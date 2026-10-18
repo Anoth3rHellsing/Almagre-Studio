@@ -7,7 +7,7 @@
      su luz azul (que parpadea con lo que emite) es la única de la habitación · pósters, estantería, plantas mustias, tendedero
    Insertos a pantalla completa: la pantalla de la tele (película de miedo y el anuncio de Severino) y el aviso del casero.
    ===================================================================== */
-const CASA = { x0: -400, x1: 400, zb: 500, h: 260, sofa: { x0: -140, x1: 140, z0: 400, z1: 480, seat: -44 }, table: { x0: -80, x1: 80, z0: 260, z1: 320, top: -40 }, tv: { x: 0, z: 130 }, win: { x0: 180, x1: 360, y0: -220, y1: -80 } };
+const CASA = { x0: -400, x1: 400, zb: 500, h: 260, sofa: { x0: -140, x1: 140, z0: 400, z1: 480, seat: -44 }, table: { x0: -80, x1: 80, z0: 260, z1: 320, top: -40 }, tv: { x: -250, z: 200 }, win: { x0: 180, x1: 360, y0: -220, y1: -80 } };
 const KX = {};
 function casaPaint() {
   KX.back = mansionWall(800, 260, { seed: 121, paper: [[176, 160, 130], [196, 184, 156]], motif: 'stripe', pw: 12, wains: 0, crown: 8, rail: false, water: 2, mold: 3, peel: 1, frames: [] });
@@ -64,9 +64,9 @@ function drawCasa(t, o = {}) {
   put(R.table.z0 + 20, () => { const T_ = R.table; box3({ x0: T_.x0, x1: T_.x1, y0: T_.top, y1: T_.top + 5, z0: T_.z0, z1: T_.z1 }, { front: [96, 66, 44], top: [120, 86, 56], left: [80, 54, 36], right: [80, 54, 36] }); for (const x of [T_.x0 + 4, T_.x1 - 10]) box3({ x0: x, x1: x + 6, y0: T_.top + 5, y1: 0, z0: T_.z0 + 4, z1: T_.z0 + 10 }, { front: [80, 54, 36] });
     if (CAM.y < T_.top) hplane(KX.letter, -50, -14, T_.z0 + 14, T_.z0 + 40, T_.top - .3, { n: 2 }); bill(KX.noodles, 30, T_.top, T_.z0 + 30); const r = PJ(-6, T_.top - 1, T_.z0 + 12), s = PS(T_.z0); ctx.fillStyle = 'rgb(30,30,34)'; ctx.fillRect(r[0], r[1] - 2 * s, 12 * s, 3 * s); });
   /* la tele en primer plano, de espaldas */
-  put(R.tv.z, () => { box3({ x0: -70, x1: 70, y0: -50, y1: 0, z0: R.tv.z - 30, z1: R.tv.z + 30 }, { front: [70, 50, 36], top: [90, 64, 46], left: [60, 42, 30], right: [60, 42, 30] }); bill(KX.tv, 0, -50, R.tv.z + 10); });
+  put(R.tv.z, () => { box3({ x0: R.tv.x - 70, x1: R.tv.x + 70, y0: -50, y1: 0, z0: R.tv.z - 30, z1: R.tv.z + 30 }, { front: [70, 50, 36], top: [90, 64, 46], left: [60, 42, 30], right: [60, 42, 30] }); bill(KX.tv, R.tv.x, -50, R.tv.z + 10); });
   /* la luz de la tele: azul, parpadea con lo que emite, ilumina el sofá */
-  const k = o.tv ?? .8, s0 = PJ(0, -120, R.tv.z + 40); noxCircle(s0[0], s0[1] + 200 * PS(300), 520 * PS(300), .72 * k, .25); LGT(s0[0], s0[1] + 120 * PS(300), 460 * PS(300), o.tvCol || '140,180,255', .4 * k);
+  const k = o.tv ?? .8, s0 = PJ(R.tv.x * .4, -120, R.tv.z + 120); noxCircle(s0[0], s0[1] + 200 * PS(300), 520 * PS(300), .72 * k, .25); LGT(s0[0], s0[1] + 120 * PS(300), 460 * PS(300), o.tvCol || '140,180,255', .4 * k);
   if (o.cast) o.cast(t);
 }
 /* ---------- insertos a pantalla completa ---------- */
@@ -100,20 +100,20 @@ function showMovie(g, w, h, t, scare) {
 }
 /* el anuncio: Severino presenta «Una noche, un millón» */
 function showAd(g, w, h, t, a) {
-  const p = Math.max(2, Math.round(h / 110)), q = Math.max(3, Math.round(h / 60));
+  const p = Math.max(2, Math.round(h / 150)), q = Math.max(3, Math.round(h / 95));
   const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, 'rgb(60,10,40)'); bg.addColorStop(1, 'rgb(20,4,30)'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
   for (let k = 0; k < 14; k++) { const ang = k / 14 * TAU + a * 1.6; g.fillStyle = k % 2 ? 'rgba(255,200,60,.12)' : 'rgba(255,80,140,.1)'; g.beginPath(); g.moveTo(w * .7, h * .55); g.lineTo(w * .7 + Math.cos(ang) * w, h * .55 + Math.sin(ang) * w); g.lineTo(w * .7 + Math.cos(ang + .22) * w, h * .55 + Math.sin(ang + .22) * w); g.fill(); }
   /* la mansión en silueta con sus ventanas */
   g.fillStyle = 'rgb(16,10,24)'; const mx = w * .55, my = h * .86, mw = w * .38; g.fillRect(mx, my - h * .22, mw, h * .22); g.fillRect(mx + mw * .42, my - h * .38, mw * .16, h * .16); g.beginPath(); g.moveTo(mx + mw * .42, my - h * .38); g.lineTo(mx + mw * .5, my - h * .48); g.lineTo(mx + mw * .58, my - h * .38); g.fill();
   for (let k = 0; k < 8; k++) { g.fillStyle = k === 3 ? 'rgb(255,220,140)' : 'rgb(70,60,90)'; g.fillRect(mx + mw * (.06 + k * .115), my - h * .17, mw * .05, h * .06); g.fillRect(mx + mw * (.06 + k * .115), my - h * .08, mw * .05, h * .05); }
   /* Severino en primer plano (pixel grande) */
-  const c = elencoCanvas('severino', { happy: Math.floor(t * 3) % 2 === 0, card: a > .55 }), cell = Math.round(h / 44); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(w * .06), Math.round(h - c.height * cell - h * .04), c.width * cell, c.height * cell);
+  const c = elencoCanvas('severino', { happy: Math.floor(t * 3) % 2 === 0, card: a > .55 }), cell = Math.round(h / 52); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(w * .06), Math.round(h - c.height * cell - h * .04), c.width * cell, c.height * cell);
   /* letreros */
   const L1 = 'UNA NOCHE', L2 = 'UN MILLÓN', L3 = '1.000.000 ALMADÓLARES', L4 = 'LLAME YA · 555 0 ULLOA';
-  if (a > .05) pxText(g, L1, Math.round(w * .44), Math.round(h * .08), q, '#ffe08a', { shake: Math.floor(t * 10) });
-  if (a > .2) pxText(g, L2, Math.round(w * .44), Math.round(h * .08 + q * 13), q, '#ff7ab8', { shake: Math.floor(t * 10) + 3 });
-  if (a > .45) pxText(g, L3, Math.round(w * .44), Math.round(h * .08 + q * 28), p, '#fff');
-  if (a > .7 && Math.floor(t * 3) % 2 === 0) pxText(g, L4, Math.round(w * .44), Math.round(h * .08 + q * 28 + p * 16), p, '#9ff');
+  if (a > .05) pxText(g, L1, Math.round(w * .4), Math.round(h * .08), q, '#ffe08a', { shake: Math.floor(t * 10) });
+  if (a > .2) pxText(g, L2, Math.round(w * .4), Math.round(h * .08 + q * 13), q, '#ff7ab8', { shake: Math.floor(t * 10) + 3 });
+  if (a > .45) pxText(g, L3, Math.round(w * .4), Math.round(h * .08 + q * 28), p, '#fff');
+  if (a > .7 && Math.floor(t * 3) % 2 === 0) pxText(g, L4, Math.round(w * .4), Math.round(h * .08 + q * 28 + p * 16), p, '#9ff');
 }
 /* el aviso del casero, de cerca */
 function letterInsert(t, a = 1) {
@@ -121,10 +121,10 @@ function letterInsert(t, a = 1) {
   const pw = Math.round(H * .78), ph = Math.round(H * .96), px = Math.round(W / 2 - pw / 2), py = Math.round(H * .04 + (1 - a) * H * .3);
   ctx.translate(W / 2, H / 2); ctx.rotate(-.04); ctx.translate(-W / 2, -H / 2);
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(px + 12, py + 14, pw, ph); ctx.fillStyle = 'rgb(244,238,220)'; ctx.fillRect(px, py, pw, ph);
-  const p = Math.max(2, Math.round(H / 200)), q = p * 2, x0 = px + p * 12;
-  pxText(ctx, 'AVISO', x0, py + p * 10, q, '#222'); pxText(ctx, 'Calle Almagre 23, 4.º B', x0, py + p * 36, p, '#444'); pxText(ctx, 'Sr. Fermín Arrieta:', x0, py + p * 60, p, '#222');
+  const p = Math.max(2, Math.round(H / 250)), q = p * 2, x0 = px + p * 14;
+  pxText(ctx, 'AVISO', x0, py + p * 10, q, '#222'); pxText(ctx, 'Calle Almagre 23, piso 4B', x0, py + p * 36, p, '#444'); pxText(ctx, 'Sr. Fermín Arrieta:', x0, py + p * 60, p, '#222');
   const lines = ['Le recordamos que debe', 'TRES (3) meses de alquiler.', 'Plazo: el viernes.', 'Si no paga, a la calle.', '', 'El casero, R. Benítez'];
   lines.forEach((s, i) => pxText(ctx, s, x0, py + p * (80 + i * 16), p, i === 1 ? '#a11' : '#333'));
-  ctx.save(); ctx.translate(px + pw * .66, py + ph * .72); ctx.rotate(-.25); ctx.strokeStyle = 'rgba(200,30,30,.85)'; ctx.lineWidth = p * 2; ctx.strokeRect(-p * 30, -p * 12, p * 60, p * 24); pxText(ctx, 'IMPAGADO', -p * 24, -p * 7, p * 1.5, 'rgba(200,30,30,.9)'); ctx.restore();
+  ctx.save(); ctx.translate(px + pw * .62, py + ph * .8); ctx.rotate(-.25); ctx.strokeStyle = 'rgba(200,30,30,.85)'; ctx.lineWidth = p * 2; ctx.strokeRect(-p * 34, -p * 13, p * 68, p * 26); pxText(ctx, 'IMPAGADO', -p * 30, -p * 8, p * 1.4, 'rgba(200,30,30,.9)'); ctx.restore();
   ctx.restore(); T0();
 }
