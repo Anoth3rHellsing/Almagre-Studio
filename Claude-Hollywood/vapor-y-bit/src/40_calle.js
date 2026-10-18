@@ -173,14 +173,14 @@ function callePaint() {
 /* ---------- charcos (en la acera, por donde corre Teo) ---------- */
 const CPUD2 = []; { const add = (x, z, rx, rz) => CPUD2.push({ x, z, rx, rz, pts: wob(ellP(x, z, rx, rz, 26), Math.min(rx, rz) * .35, x * .1, .02, true, 12) }); add(1400, 640, 120, 26); add(3000, 570, 150, 34); add(4700, 650, 90, 20); add(7300, 600, 130, 30); add(8900, 640, 100, 24); }
 const GRATE = { x: 6000, z: 590 };
-function callePuddles(t, refl) {
+function callePuddles(t, refl, mirror) {
   const P = new Path2D(); let n = 0;
   for (const D of CPUD2) { const c = PJ(D.x, 0, D.z); if (c[0] < -SW / 2 - 400 || c[0] > SW / 2 + 400) continue; const pts = D.pts.map(([x, z]) => PJ(x, 0, z)); P.moveTo(...pts[0]); for (const p of pts) P.lineTo(...p); P.closePath(); n++; }
   if (!n) return;
   ctx.save(); ctx.clip(P);
   const top = PJ(0, 0, CA.ZF)[1], gr = ctx.createLinearGradient(0, top, 0, 500); gr.addColorStop(0, 'rgb(150,166,180)'); gr.addColorStop(1, 'rgb(206,216,222)'); ctx.fillStyle = gr; ctx.fillRect(-SW, -500, SW * 2, 1000);
-  for (const B of CAX.blds) billMirror(B.S, B.x, CA.ZF, .55);
-  billMirror(CAX.molienda.S, CAX.molienda.x, CA.ZF, .6);
+  if (mirror) mirror();
+  else { for (const B of CAX.blds) billMirror(B.S, B.x, CA.ZF, .55); billMirror(CAX.molienda.S, CAX.molienda.x, CA.ZF, .6); }
   if (refl) refl();
   ctx.restore();
   ctx.strokeStyle = 'rgba(60,64,70,.45)'; ctx.lineWidth = 1.6; ctx.stroke(P);
@@ -195,14 +195,18 @@ function drawCalle(t, o = {}) {
   const hz = PJ(0, -400, 6000)[1]; const mist = ctx.createLinearGradient(0, hz - 200, 0, hz + 120); mist.addColorStop(0, 'rgba(220,226,230,0)'); mist.addColorStop(1, 'rgba(220,226,230,.85)'); ctx.fillStyle = mist; ctx.fillRect(-SW, hz - 200, SW * 2, 400);
   /* fachadas (o.behind: lo que va detrás de los huecos troquelados, como los interiores) */
   if (o.behind) o.behind(t);
-  for (const B of CAX.blds) bill(B.S, B.x, 0, CA.ZF);
-  bill(CAX.molienda.S, CAX.molienda.x, 0, CA.ZF);
-  /* luz cálida del escaparate de Molienda sobre la acera */
-  const mg = PJ(CAX.molienda.x + 450, -150, CA.ZF); LGT(mg[0], mg[1], 520 * PS(CA.ZF), '255,190,110', .55);
+  /* o.facades: otra calle (fachadas con volumen, 23_fachadas.js) en lugar de los cartones pintados */
+  if (o.facades) o.facades(t);
+  else {
+    for (const B of CAX.blds) bill(B.S, B.x, 0, CA.ZF);
+    bill(CAX.molienda.S, CAX.molienda.x, 0, CA.ZF);
+    /* luz cálida del escaparate de Molienda sobre la acera */
+    const mg = PJ(CAX.molienda.x + 450, -150, CA.ZF); LGT(mg[0], mg[1], 520 * PS(CA.ZF), '255,190,110', .55);
+  }
   /* suelo: asfalto (delante), bordillo, acera */
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200; hplane(CAX.walk, a, b, CA.R1, CA.ZF, 0); hplane(CAX.road, a, b, CA.R0, CA.R1, 15); vplane(CAX.curbF, [a, CA.R1], [b, CA.R1], 0, 15); hplane(CAX.walk, a, b, 20, CA.R0, 0); }
   for (const M of MANHOLES) if (!M.walk) manholeDraw(M);
-  callePuddles(t, o.refl);
+  callePuddles(t, o.refl, o.facadesMirror);
   /* la tapa de registro de la acera (de ahí sale el vapor que cruza Teo) */
   manholeDraw(MANHOLES[2]);
   if (o.floorFx) o.floorFx(t);
