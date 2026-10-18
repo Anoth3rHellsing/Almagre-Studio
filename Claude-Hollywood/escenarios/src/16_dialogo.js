@@ -88,7 +88,7 @@ function dlgDraw(D, t, o = {}) {
   g.fillRect(bx, yy, bw, bd); g.fillRect(bx, yy + hh - bd, bw, bd); g.fillRect(bx, yy, bd, hh); g.fillRect(bx + bw - bd, yy, bd, hh);
   if (grow < .98) { g.restore(); return; }
   let tx = bx + 9 * p;
-  if (d.face !== false && ELENCO[d.who]) { const f = elencoFace(d.who, d.face || {}), fs = Math.max(1, Math.round(p * 1.7)), fw = f.width * fs, fh = f.height * fs; g.imageSmoothingEnabled = false; g.drawImage(f, bx + 7 * p, by + Math.round((bh - fh) / 2), fw, fh); tx = bx + 7 * p + fw + 7 * p; }
+  if (d.face !== false && ELENCO[d.who]) { const f = elencoFace(d.who, d.face || {}), fs = ELENCO[d.who].portrait ? Math.max(1, Math.floor((bh - 8 * p) / f.height)) : Math.max(1, Math.round(p * 1.7)), fw = f.width * fs, fh = f.height * fs; g.imageSmoothingEnabled = false; g.drawImage(f, bx + 7 * p, by + Math.round((bh - fh) / 2), fw, fh); tx = bx + 7 * p + fw + 7 * p; }
   const cpl = Math.floor((bx + bw - 8 * p - tx) / (6 * p)) - 2, lines = dlgWrap(d.txt, cpl);
   const shown = d.rev.filter(r => t - d.t >= r).length, M = MOODS[d.mood || 'normal'];
   /* caben tres líneas: si el texto es más largo, sube como en los RPG (se ven las tres últimas que se están escribiendo) */

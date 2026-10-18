@@ -267,7 +267,14 @@ function elencoCanvas(id, o = {}) {
 }
 /* retrato para cajas de diálogo: recorte de la cara (filas del cuerpo) */
 function elencoFace(id, o = {}) {
-  const c = elencoCanvas(id, o), E = ELENCO[id], key = 'face' + id + JSON.stringify(o); let f = PX_CACHE.get(key); if (f) return f;
+  const E = ELENCO[id], key = 'face' + id + JSON.stringify(o); let f = PX_CACHE.get(key); if (f) return f;
+  if (E.portrait) {   /* humanos: retrato propio a más resolución (personajes/src/humanos.js) */
+    const g = E.portrait(o), h = g.length, w = g[0].length; f = document.createElement('canvas'); f.width = w; f.height = h;
+    const x = f.getContext('2d'), im = x.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const col = E.pal[g[y][i]]; if (!col) continue; const k = (y * w + i) * 4; im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = col[3] ?? 255; }
+    x.putImageData(im, 0, 0); PX_CACHE.set(key, f); return f;
+  }
+  const c = elencoCanvas(id, o);
   const r = E.faceRect || (id === 'teo' ? [3, 4, 22, 26] : [0, 0, c.width, c.height]);   // x0, y0, x1, y1 (en el cuadro con margen)
   f = document.createElement('canvas'); f.width = r[2] - r[0]; f.height = r[3] - r[1]; f.getContext('2d').drawImage(c, r[0], r[1], f.width, f.height, 0, 0, f.width, f.height);
   PX_CACHE.set(key, f); return f;

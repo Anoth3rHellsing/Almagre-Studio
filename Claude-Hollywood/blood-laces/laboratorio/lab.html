@@ -1,0 +1,68 @@
+<title>Elenco de Blood Laces</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mármol de la mansión Blackwell con el rosa de Dot como único acento; fichas en columna que se apilan en el móvil */
+:root {
+  --bg: #eef0f2; --panel: #f9fafb; --ink: #20242f; --dim: #646b7a; --line: #d4d8df; --rose: #c2477f; --floor: #dfe2e6;
+  --display: "Cormorant Garamond", "Times New Roman", serif; --body: "Atkinson Hyperlegible", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161a24; --panel: #1e2330; --ink: #e8e9ee; --dim: #9aa1b2; --line: #2e3445; --rose: #ee7fb0; --floor: #262c3a; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #161a24; --panel: #1e2330; --ink: #e8e9ee; --dim: #9aa1b2; --line: #2e3445; --rose: #ee7fb0; --floor: #262c3a; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; display: grid; gap: 40px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--rose); }
+h1 { font: 600 clamp(34px, 6vw, 56px)/1.02 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 30px/1.1 var(--display); margin: 0; text-wrap: balance; }
+h3 { font: 700 17px/1.2 var(--body); margin: 0; }
+p { margin: 0; max-width: 65ch; }
+.dim { color: var(--dim); }
+section { display: grid; gap: 16px; }
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+.stage canvas { display: block; margin: 0 auto; }
+canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.card .rol { color: var(--dim); font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+figure { margin: 0; display: grid; gap: 4px; justify-items: center; }
+figcaption { font: 400 11px/1.2 var(--mono); color: var(--dim); text-align: center; max-width: 12ch; }
+.poses { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+.notes { display: grid; gap: 8px; font-size: 15px; }
+.notes li { max-width: 70ch; }
+.scene { display: grid; gap: 8px; }
+</style>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Blood Laces · capítulo 1 · laboratorio</span>
+    <h1>Elenco de Blood Laces</h1>
+    <p class="dim">Los siete personajes del capítulo 1 como sprites pixel para el mundo 3D y como retratos para las cajas de diálogo. Todos tienen la misma densidad de píxel, 4 cm por píxel: Karl es más alto porque tiene más filas, no píxeles más grandes.</p>
+  </header>
+  <section>
+    <h2>A escala, uno al lado del otro</h2>
+    <div class="stage"><canvas id="lineup"></canvas></div>
+  </section>
+  <section>
+    <h2>Fichas y retratos</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+  <section>
+    <h2>Poses de Dot para el capítulo 1</h2>
+    <p class="dim">Cada pose sale del guion: el despertar, la ayuda con la fiesta, el cupcake, el llanto en el mármol, el nudo de Hank, el teléfono al lago.</p>
+    <div class="poses" id="poses"></div>
+  </section>
+  <section class="scene">
+    <h2>En movimiento</h2>
+    <p class="dim">Caminar a 6 cuadros por segundo; los sollozos alternan los hombros.</p>
+    <div class="stage"><canvas id="anim"></canvas></div>
+  </section>
+  <section class="scene">
+    <h2>Cómo se ve en el diálogo</h2>
+    <div class="stage"><canvas id="dlg"></canvas></div>
+  </section>
+</div>
+<script>
+/*__JS__*/
+</script>
