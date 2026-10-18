@@ -13,6 +13,7 @@ const ROOMS = {
   alc: { draw: (t, o) => drawAlcoba(t, o), recv: () => alcRecv(), moon: () => alcMoon() },
   pit: { draw: (t, o) => drawPituca(t, o), recv: () => roomRecv(PIT), moon: () => [] },
   sot: { draw: (t, o) => drawSotano(t, o), recv: () => sotRecv(), moon: () => sotMoon() },
+  casa: { draw: (t, o) => drawCasa(t, o), recv: () => roomRecv(CASA), moon: () => [] },
 };
 function sceneExtLab(t) {
   camSet(LAB.cam); black();
@@ -23,6 +24,9 @@ function sceneExtLab(t) {
 }
 function sceneLab(t) {
   if (LAB.room === 'ext') return sceneExtLab(t);
+  if (LAB.room === 'tv') return tvInsert(t, (g, w, h, tt) => showAd(g, w, h, tt, .8));
+  if (LAB.room === 'tv2') return tvInsert(t, (g, w, h, tt) => showMovie(g, w, h, tt, { door: .6, flash: 0, face: .8, title: true }));
+  if (LAB.room === 'carta') return letterInsert(t, 1);
   camSet(LAB.cam); black(); lightsBegin(); noxBegin();
   const fl = LAB.flash, RM = ROOMS[LAB.room];
   RM.draw(t, { time: [0, 0], look: LAB.fer ? [LAB.fer[0], -40] : [0, -60], ...(LAB.o || {}) });
@@ -38,7 +42,7 @@ const FILM = {
   DUR: 30, CHAPTERS: [[0, 'Pruebas']],
   fonts: ['20px "Space Mono"'],
   load: [['Pintando el vestíbulo…', () => vestPaint()], ['Llenando la biblioteca…', () => bibPaint()], ['Poniendo la mesa del banquete…', () => comPaint()], ['Afinando el piano…', () => musPaint()],
-    ['Colgando los retratos…', () => galPaint()], ['Haciendo la cama con dosel…', () => alcPaint()], ['Inundando el sótano…', () => sotPaint()], ['Levantando la fachada de la Mansión Ulloa…', () => fachadaPaint()]],
+    ['Colgando los retratos…', () => galPaint()], ['Haciendo la cama con dosel…', () => alcPaint()], ['Inundando el sótano…', () => sotPaint()], ['Levantando la fachada de la Mansión Ulloa…', () => fachadaPaint()], ['Ordenando el piso de Fermín…', () => casaPaint()]],
   draw(t) { sceneLab(t); },
 };
 bootFilm();
