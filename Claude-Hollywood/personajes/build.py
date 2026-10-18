@@ -26,6 +26,11 @@ const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { 
   ramiro: [['nada', {}], ['cuac', { quack: true }], ['patito', { chick: true }]],
   valeria: [['quieta', {}], ['guiño', { wink: true }], ['feliz', { happy: true }], ['sorpresa', { wide: true, mouthO: true }]],
   rosa: [['quieta', {}], ['parpadeo', { blink: true }], ['feliz', { happy: true }], ['camina', { legL: 1 }]],
+  fermin: [['quieto', {}], ['parpadeo', { blink: true }], ['linterna', { arms: 'torch' }], ['grito', { mouthO: true, wide: true, arms: 'up', melt: true, sweat: true }], ['corre', { legL: 2, arms: 'torch', wide: true }], ['feliz', { happy: true }], ['sonrisa', { smile: true, arms: 'torch' }], ['aspiradora', { arms: 'hose', happy: true }], ['teléfono', { arms: 'phone', flat: true }], ['sábana', { sheet: true, arms: 'up', ph: 1 }], ['empapado', { wet: true, wide: true }], ['espalda', { back: true, arms: 'torch' }]],
+  severino: [['quieto', {}], ['paraguas', { umbrella: true, lantern: true }], ['sorpresa', { wide: true, mouthO: true }], ['feliz', { happy: true, card: true }], ['parpadeo', { blink: true }]],
+  rosaura: [['flota', { ph: 0 }], ['flota 2', { ph: 2 }], ['enfadada', { angry: true, arms: 'up', ph: 1 }], ['canta', { mouthO: true, ph: 3 }], ['adiós', { arms: 'wave', laugh: true }]],
+  evaristo: [['flota', { ph: 0 }], ['¡buu!', { arms: 'up', mouthO: true, ph: 1 }], ['susto', { wide: true, mouthO: true }], ['enfadado', { angry: true }], ['adiós', { arms: 'wave', ph: 2 }]],
+  pituca: [['flota', { ph: 0 }], ['risa', { laugh: true, ph: 2 }], ['¡te encontré!', { arms: 'up', mouthO: true }], ['susto', { wide: true, mouthO: true }], ['adiós', { arms: 'wave', laugh: true }]],
   brote: [['quieto', {}], ['feliz', { happy: true }]], tetera: [['quieta', {}], ['parpadeo', { blink: true }]], aguada: [['quieta', {}], ['parpadeo', { blink: true }]] };
 const G = document.getElementById('g');
 for (const id in ELENCO) { const E = ELENCO[id], d = document.createElement('div'); d.className = 'card';
