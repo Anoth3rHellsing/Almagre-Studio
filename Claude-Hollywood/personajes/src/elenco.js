@@ -221,6 +221,164 @@ ELENCO.aguada = {
 };
 
 /* =====================================================================
+   ¡TIEMBLA, FERMÍN! · el flan cobarde, el notario reloj y los fantasmas Ulloa
+   Se arman por forma (filas de medio ancho) y el contorno sale solo, como los transeúntes.
+   ===================================================================== */
+/* contorno: todo vacío que toca algo pintado (salvo el propio contorno) se vuelve K */
+function gridOutline(g, k = 'K') {
+  const H_ = g.length, W_ = g[0].length, out = g.map(r => r.slice());
+  for (let y = 0; y < H_; y++) for (let x = 0; x < W_; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== k)) out[y][x] = k;
+  return out;
+}
+const gridBlank = (w, h) => Array.from({ length: h }, () => Array(w).fill('.'));
+/* ojo de 3×2 como el de Teo (brillo arriba a la derecha) para que gridEyes sepa parpadear, sonreír o abrirlo */
+function gridEye(g, x, y) { g[y][x] = 'K'; g[y][x + 1] = 'K'; g[y][x + 2] = 'T'; g[y + 1][x] = 'K'; g[y + 1][x + 1] = 'K'; g[y + 1][x + 2] = 'K'; }
+/* =====================================================================
+   FERMÍN ARRIETA · flan de caramelo con bracitos. Cobarde de nacimiento: tiembla por todo y, cuando se asusta
+   de verdad, el caramelo se le escurre por los lados. Debe tres meses de alquiler. Linterna Kronotek.
+   Opciones: legL/legR, blink, happy, wide, mouthO (grito), smile, flat, worry (cejas), sweat, melt (goterones),
+   arms: 'up' (manos arriba) | 'torch' (linterna al frente) | 'hose' (boquilla de la aspiradora) | 'phone',
+   sheet (disfrazado de fantasma con una sábana), wet (empapado), back (de espaldas).
+   ===================================================================== */
+ELENCO.fermin = {
+  nombre: 'Fermín Arrieta', rol: 'Flan de caramelo; inquilino del 4.º B de la calle Almagre · protagonista', pelicula: '¡Tiembla, Fermín!',
+  voz: { base: 587, paso: 1.06, onda: 'square' },
+  pal: { K: PXK, C: [156, 82, 26], c: [212, 134, 52], D: [104, 50, 16], Y: [250, 218, 128], y: [226, 182, 86], Z: [198, 148, 64], W: [255, 240, 190], T: [255, 255, 255], E: [244, 142, 128],
+    g: [150, 156, 166], G: [96, 100, 112], L: [255, 246, 196], l: [130, 196, 236], S: [244, 244, 240], s: [206, 210, 222], B: [72, 30, 10], h: [70, 70, 78], r: [210, 60, 50] },
+  cell: 3.3, foot: 12,
+  faceRect: [2, 1, 22, 21],
+  frame(o = {}) {
+    const W_ = 32, cx = 12, top = 3, HW = [5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9], B = HW.length, g = gridBlank(W_, top + B + 4);
+    for (let r = 0; r < B; r++) { const hw = HW[r], y = top + r; for (let x = cx - hw; x < cx + hw; x++) {
+      let c = o.sheet ? 'S' : r < 4 ? (r === 0 ? 'c' : r === 1 && x > cx - hw + 1 && x < cx - 1 ? 'c' : 'C') : 'Y';
+      if (!o.sheet && r >= 4) { if (x >= cx + hw - 2) c = 'y'; if (x === cx + hw - 1 || r === B - 1) c = 'Z'; if (x === cx - hw && r > 4) c = 'W'; }
+      if (o.sheet && x >= cx + hw - 2) c = 's';
+      g[y][x] = c; } }
+    if (!o.sheet) {
+      /* goterones de caramelo que bajan por el flan (más largos si se derrite de miedo) */
+      const drips = [[-5, 2], [-2, 4], [1, 1], [4, 3], [6, 2]];
+      for (const [dx, L] of drips) { const x = cx + dx, n = L + (o.melt ? 3 : 0); for (let k = 0; k < n; k++) { const y = top + 4 + k; if (g[y] && g[y][x] !== '.') g[y][x] = k === n - 1 ? 'D' : 'C'; } }
+      for (let x = cx - 5; x < cx + 5; x++) g[top + 3][x] = 'C'; g[top + 3][cx + 4] = 'D'; g[top + 3][cx - 6] = 'D';
+    } else {
+      /* sábana: bajo ondulado y la coronilla de caramelo que asoma */
+      for (const x of [cx - 1, cx]) g[top - 1][x] = 'C';
+    }
+    /* bracitos */
+    const ay = top + 9, hwA = HW[9], arm = (side, kind) => { const xa = side < 0 ? cx - hwA - 1 : cx + hwA, col = o.sheet ? 'S' : 'Y';
+      if (kind === 'up') { g[ay][xa] = col; for (let k = 1; k < 5; k++) g[ay - k][xa + side * (k > 2 ? 1 : 0)] = col; }
+      else if (kind === 'fwd') { g[ay][xa] = col; g[ay][xa + side] = col; g[ay + 1][xa + side] = col; }
+      else { g[ay][xa] = col; g[ay + 1][xa] = col; g[ay + 2][xa + side] = col; } };
+    arm(-1, o.arms === 'up' ? 'up' : 'down'); arm(1, o.arms === 'up' ? 'up' : o.arms === 'torch' || o.arms === 'hose' || o.arms === 'phone' ? 'fwd' : 'down');
+    /* patitas */
+    const legY = top + B; [[cx - 4, o.legL], [cx + 2, o.legR]].forEach(([x, lift]) => { const n = 3 - (lift ? Math.min(2, lift) : 0); for (let k = 0; k < n; k++) { g[legY + k][x] = o.sheet ? 's' : 'y'; g[legY + k][x + 1] = o.sheet ? 's' : 'Z'; } });
+    if (o.sheet) for (let x = cx - 9; x < cx + 9; x++) if ((x + (o.ph || 0)) % 3 === 0) g[top + B - 1][x] = '.';
+    let P = gridOutline(g);
+    if (o.back) return P;
+    /* cara */
+    const ey = top + 7, E = [[cx - 5, ey], [cx + 2, ey]];
+    if (o.sheet) { for (const [x, y] of E) { P[y][x + 1] = 'K'; P[y][x + 2] = 'K'; P[y + 1][x + 1] = 'K'; P[y + 1][x + 2] = 'K'; } P[ey + 3][cx] = 'K'; P[ey + 3][cx - 1] = 'K'; P[ey + 4][cx] = 'K'; P[ey + 4][cx - 1] = 'K'; }
+    else {
+      for (const [x, y] of E) gridEye(P, x, y);
+      gridEyes(P, E, 'Y', o);
+      if (o.worry || (!o.happy && !o.smile && !o.flat)) { P[ey - 2][cx - 5] = 'D'; P[ey - 2][cx - 4] = 'D'; P[ey - 3][cx - 3] = 'D'; P[ey - 2][cx + 4] = 'D'; P[ey - 2][cx + 3] = 'D'; P[ey - 3][cx + 2] = 'D'; }
+      P[ey + 2][cx - 7] = 'E'; P[ey + 2][cx - 6] = 'E'; P[ey + 2][cx + 5] = 'E'; P[ey + 2][cx + 6] = 'E';
+      const my = ey + 3;
+      if (o.mouthO) { for (const [x, y] of [[cx - 1, my], [cx, my], [cx - 2, my + 1], [cx + 1, my + 1], [cx - 2, my + 2], [cx + 1, my + 2], [cx - 1, my + 3], [cx, my + 3]]) P[y][x] = 'K'; P[my + 1][cx - 1] = 'B'; P[my + 1][cx] = 'B'; P[my + 2][cx - 1] = 'B'; P[my + 2][cx] = 'r'; }
+      else if (o.happy || o.smile) { P[my][cx - 2] = 'K'; P[my + 1][cx - 1] = 'K'; P[my + 1][cx] = 'K'; P[my][cx + 1] = 'K'; }
+      else if (o.flat) { for (let x = cx - 2; x < cx + 2; x++) P[my + 1][x] = 'K'; }
+      else { P[my + 1][cx - 2] = 'K'; P[my][cx - 1] = 'K'; P[my + 1][cx] = 'K'; P[my][cx + 1] = 'K'; }   // boca temblona en zigzag
+    }
+    if (o.sweat) gridPut(P, cx + 9, top + 1, ['.l', 'll', 'l.']), gridPut(P, cx - 11, top + 3, ['l.', 'll']);
+    if (o.wet) for (const [x, y] of [[cx - 7, top + 6], [cx + 6, top + 9], [cx - 3, top + 12], [cx + 3, top + 14], [cx - 8, top + 13]]) { if (P[y][x] !== '.') P[y][x] = 'l'; if (P[y + 1] && P[y + 1][x] !== '.') P[y + 1][x] = 'l'; }
+    if (o.wet) gridPut(P, cx - 10, top + B + 2, ['l']), gridPut(P, cx + 10, top + B + 1, ['l']);
+    /* linterna Kronotek (o el teléfono, o la boquilla de la aspiradora) en la mano derecha */
+    if (o.arms === 'torch') gridPut(P, cx + 10, ay - 1, ['KKKKKK', 'KGggLLK', 'KGggLLK', 'KKKKKK']);
+    if (o.arms === 'hose') gridPut(P, cx + 10, ay - 1, ['KKKKKKKK', 'KhhhhhhK', 'KhhhhhhKK', 'KKKKKKKK']);
+    if (o.arms === 'phone') gridPut(P, cx + 9, ay - 6, ['KKKK', 'KhhK', 'KlhK', 'KhhK', 'KhhK', 'KKKK']);
+    return P;
+  },
+};
+/* =====================================================================
+   SEVERINO MANSILLA · reloj de bolsillo de oro; notario y presentador del concurso «Una noche, un millón».
+   Las agujas, a las ocho y veinte, le hacen de bigote. Paraguas negro y farol.
+   Opciones: blink, happy, wide, mouthO, umbrella, lantern, card (el cheque), point.
+   ===================================================================== */
+ELENCO.severino = {
+  nombre: 'Severino Mansilla', rol: 'Reloj de bolsillo; notario y presentador de «Una noche, un millón»', pelicula: '¡Tiembla, Fermín!',
+  voz: { base: 294, paso: 1.03, onda: 'triangle' },
+  pal: { K: PXK, G: [214, 168, 60], g: [168, 120, 36], H: [250, 222, 130], T: [252, 250, 240], t: [214, 210, 200], k: [60, 56, 60], E: [244, 142, 128], R: [176, 40, 46], U: [40, 38, 46], u: [70, 68, 80], L: [255, 214, 120], l: [120, 100, 70], P: [236, 230, 210], p: [120, 160, 110] },
+  cell: 3.1, foot: 13,
+  faceRect: [5, 11, 26, 33],
+  frame(o = {}) {
+    /* 6 filas libres arriba para el paraguas; la esfera centrada en cy */
+    const W_ = 34, cx = 15, cy = 22, R = 9.4, g = gridBlank(W_, 36), TW = Math.PI * 2;
+    /* corona (arete y botón) y la pajarita en el cuello del reloj */
+    gridPut(g, cx - 2, 6, ['.GGG.', 'G...G', '.GGG.']); gridPut(g, cx - 1, 9, ['ggg']);
+    for (let y = 0; y < 36; y++) for (let x = 0; x < W_; x++) { const d = Math.hypot(x + .5 - (cx + .5), y + .5 - cy); if (d <= R) g[y][x] = d > R - 1.6 ? (x > cx + 2 || y > cy + 4 ? 'g' : 'G') : d > R - 2.4 ? 'H' : 'T'; }
+    for (let a = 0; a < 12; a++) { const x = Math.round(cx + Math.sin(a / 12 * TW) * (R - 3.2)), y = Math.round(cy - .5 - Math.cos(a / 12 * TW) * (R - 3.2)); if (g[y][x] === 'T') g[y][x] = a % 3 ? 't' : 'k'; }
+    gridPut(g, cx - 3, 10, ['RR.RR', 'RRgRR', 'RR.RR']);
+    /* patas finas */
+    for (const [x, lift] of [[cx - 3, o.legL], [cx + 2, o.legR]]) { const n = 3 - (lift ? Math.min(2, lift) : 0); for (let k = 0; k < n; k++) g[cy + 10 + k][x] = 'u'; }
+    const P = gridOutline(g);
+    /* ojos en la esfera y las agujas como bigote (8:20) */
+    const E = [[cx - 4, cy - 5], [cx + 2, cy - 5]];
+    for (const [x, y] of E) gridEye(P, x, y); gridEyes(P, E, 'T', o);
+    gridPut(P, cx - 5, cy - 1, ['KK......KK', '.KKK..KKK.', '...KKKK...']);
+    if (o.mouthO) gridPut(P, cx - 1, cy + 2, ['KK', 'KK']); else if (o.happy) gridPut(P, cx - 2, cy + 2, ['K..K', '.KK.']);
+    P[cy - 2][cx - 6] = 'E'; P[cy - 2][cx + 6] = 'E';
+    /* paraguas negro abierto (mango en la mano izquierda), farol encendido, el cheque */
+    if (o.umbrella) { gridPut(P, cx - 12, 0, ['.......KKKKKKKKKK.......', '....KKKUUUUUUUUUUKKK....', '..KKUUUuUUUUUuUUUUUUKK..', '.KUUUUUUUUUUUUUUUUUUUUK.', 'KUUuUUUUUUuUUUUUUuUUUUUK', 'KKKK.KKKKK.KKKKK.KKKKKKK']);
+      for (let y = 6; y < cy + 6; y++) P[y][cx - 12] = 'K'; gridPut(P, cx - 13, cy + 6, ['K.', '.K']); }
+    if (o.lantern) gridPut(P, cx + 10, cy, ['..KK..', '.KKKK.', 'KLLLLK', 'KLlLLK', 'KLLLLK', 'KKKKKK']);
+    if (o.card) gridPut(P, cx + 10, cy - 2, ['KKKKKKKKKKK', 'KPPPPPPPPPK', 'KPpppPPPPPK', 'KPPPPPppPPK', 'KKKKKKKKKKK']);
+    return P;
+  },
+};
+/* =====================================================================
+   LOS ULLOA · tres fantasmas de sábana (translúcidos: la paleta lleva alfa). Flotan, no caminan: el bajo
+   ondula con la fase ph (0–3). Opciones: ph, arms ('up' = ¡buu!, 'wave' = adiós), blink, wide, mouthO, angry, laugh.
+   ===================================================================== */
+const GHOST_PAL = { K: [52, 60, 104, 235], S: [232, 242, 255, 205], s: [180, 198, 236, 195], T: [255, 255, 255, 255], E: [255, 170, 190, 190], k: [24, 26, 44, 255] };
+function ghostFrame(spec, o, extra) {
+  const W_ = spec.w, cx = spec.cx, top = spec.top, HW = spec.hw, B = HW.length, g = gridBlank(W_, top + B + 3);
+  for (let r = 0; r < B; r++) { const hw = HW[r], y = top + r; for (let x = cx - hw; x < cx + hw; x++) g[y][x] = x >= cx + hw - 2 ? 's' : 'S'; }
+  /* bajo ondulado que corre con la fase */
+  const ph = o.ph || 0, hy = top + B; for (let x = cx - HW[B - 1]; x < cx + HW[B - 1]; x++) { const k = (x + ph) % 4; if (k === 0) { g[hy][x] = 'S'; g[hy + 1][x] = 's'; } else if (k === 1) g[hy][x] = 's'; else if (k === 3) g[hy - 1][x] = '.'; }
+  /* bracitos de sábana */
+  const ay = top + spec.arm;
+  if (o.arms === 'up' || o.arms === 'wave') { for (let k = 0; k < 4; k++) { g[ay - k][cx - HW[spec.arm] - 1] = 'S'; if (o.arms === 'up' || ((o.ph || 0) % 2 === 0)) g[ay - k][cx + HW[spec.arm]] = 'S'; else if (k < 2) g[ay - k][cx + HW[spec.arm] + k] = 'S'; } }
+  else { g[ay][cx - HW[spec.arm] - 1] = 'S'; g[ay + 1][cx - HW[spec.arm] - 1] = 's'; g[ay][cx + HW[spec.arm]] = 's'; g[ay + 1][cx + HW[spec.arm]] = 's'; }
+  let P = gridOutline(g);
+  /* ojos: óvalos negros (huecos de la sábana) con un brillo; enfadados o muy abiertos */
+  const ey = top + spec.eye, E = [[cx - 4, ey], [cx + 1, ey]];
+  for (const [x, y] of E) { if (o.blink) { P[y + 2][x] = 'k'; P[y + 2][x + 1] = 'k'; P[y + 2][x + 2] = 'k'; continue; }
+    const h = o.wide ? 4 : 3; for (let k = 0; k < h; k++) { P[y + k][x] = 'k'; P[y + k][x + 1] = 'k'; if (o.wide) P[y + k][x + 2] = 'k'; } P[y][x + 1] = 'T';
+    if (o.angry) { P[y - 1][x] = x < cx ? '.' : 'k'; P[y - 1][x + 1] = 'k'; P[y - 1][x + 2] = x < cx ? 'k' : '.'; } }
+  const my = ey + 5;
+  if (o.mouthO) gridPut(P, cx - 2, my, ['.kk.', 'kkkk', 'kkkk', '.kk.']);
+  else if (o.laugh) gridPut(P, cx - 2, my, ['kkkk', '.kk.']);
+  else if (o.angry) gridPut(P, cx - 2, my + 1, ['.kk.', 'k..k']);
+  else gridPut(P, cx - 1, my, ['kk']);
+  P[ey + 3][cx - 6] = 'E'; P[ey + 3][cx + 4] = 'E';
+  if (extra) extra(P, cx, top, o);
+  return P;
+}
+const ghostDef = (id, nombre, rol, voz, spec, pal, extra) => { ELENCO[id] = { nombre, rol, pelicula: '¡Tiembla, Fermín!', ghost: true, voz, pal: { ...GHOST_PAL, ...pal }, cell: spec.cell, foot: spec.cx, frame(o = {}) { return ghostFrame(spec, o, extra); } }; };
+ghostDef('rosaura', 'Doña Rosaura Ulloa', 'Fantasma de la señora de la casa; collar de perlas y velo. Tararea el vals de la familia.', { base: 330, onda: 'triangle' },
+  { w: 26, cx: 13, top: 6, cell: 3.6, eye: 6, arm: 9, hw: [3, 5, 6, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11] },
+  { V: [190, 160, 230, 190], v: [150, 120, 200, 200], P: [252, 248, 236, 255], p: [200, 190, 180, 255] },
+  (P, cx, top) => { gridPut(P, cx - 4, top - 4, ['...vv...', '.vVVVVv.', 'vVVVVVVv', 'V.VVVV.V']); for (let x = cx - 6; x <= cx + 5; x += 2) if (P[top + 13] && P[top + 13][x] !== '.') { P[top + 13][x] = 'P'; P[top + 13][x + 1] = 'p'; } P[top + 14][cx] = 'P'; });
+ghostDef('evaristo', 'Don Evaristo Ulloa', 'Fantasma del señor de la casa; chistera, monóculo y bigote de manubrio. Lee el periódico de 1887.', { base: 220, onda: 'pulse' },
+  { w: 26, cx: 13, top: 8, cell: 3.5, eye: 4, arm: 8, hw: [5, 6, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10] },
+  { H: [34, 32, 40, 235], h: [70, 66, 84, 235], R: [150, 40, 50, 235], M: [230, 190, 80, 255], m: [200, 230, 255, 140] },
+  (P, cx, top, o) => { gridPut(P, cx - 6, top - 8, ['..HHHHHHHH..', '..HhHHHHHH..', '..HhHHHHHH..', '..HhHHHHHH..', '..RRRRRRRR..', 'HHHHHHHHHHHH']);
+    if (!o.mouthO) gridPut(P, cx - 5, top + 8, ['kk......kk', '.kkk..kkk.', '...kkkk...']);
+    if (!o.wide && !o.blink) gridPut(P, cx, top + 3, ['MMMMM', 'Mm..M', 'M...M', 'MMMMM']); gridPut(P, cx + 4, top + 7, ['M', 'M', '.M']); });
+ghostDef('pituca', 'Pituca Ulloa', 'Fantasmita de la hija pequeña; lazo rosa y coletas. Juega con canicas y se ríe de todo.', { base: 880, onda: 'square' },
+  { w: 20, cx: 10, top: 5, cell: 3.0, eye: 4, arm: 7, hw: [3, 5, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8] },
+  { R: [244, 120, 170, 240], r: [200, 80, 130, 240] },
+  (P, cx, top) => { gridPut(P, cx - 5, top - 3, ['RR......RR', 'RrR.RR.RrR', '.RRRrrRRR.', '..RR..RR..']); });
+/* =====================================================================
    TRANSEÚNTES · vecinos de Almagre (fondo vivo: caminan, esperan, miran pasar a Teo). Se generan por forma:
    una lista de [medio ancho, carácter] por fila; el contorno, los ojos, las mejillas, la sombra lateral y las
    piernas salen igual para todos, así encajan con el resto del elenco.
