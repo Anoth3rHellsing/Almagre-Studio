@@ -440,3 +440,14 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Tamaño real en pantalla:** con la cámara de la película, una ventana mide unos 65 px a 1080p. El nivel completo empieza en 54 px; en planos abiertos (zoom 0,5) bajan a ~38 px y pasan a tarjeta sin que se note.
 - **Coste:** ~3 ms con 30 ventanas completas (CPU); tarjeta 1,1 ms con 48; plano 0,8 ms. La calle en sí cuesta 40–50 ms en CPU: los interiores no son el problema.
 - **Comprobar que una película no cambió** tras tocar un módulo compartido: renderizar los mismos instantes con el HTML publicado y con el reconstruido, y comparar píxel a píxel (aquí, diferencia cero).
+
+## Fachadas con volumen y tiendas (banco en la calle Almagre)
+- **Lo que vende el volumen son las sombras, no las caras.** Una cornisa de 40 cm vista de frente es una franja; su sombra barrida hacia abajo en la pared es lo que la despega. Todas las sombras de un edificio van en un solo `Path2D` con el mismo vector de sol y se pintan con un único `fill`.
+- **Retranquear solo hacia atrás.** Con la acera fija, un edificio adelantado se come la acera; uno atrasado solo pide alargar la acera (`floorFx`) y deja ver la esquina del vecino, que es justo lo que quita el efecto cartón.
+- **Las escaleras de incendios como losas se ven negras desde abajo.** La plataforma es una reja: un canto delgado delante y barras hacia la pared. Todo el hierro va en un solo trazo, y su sombra es el mismo trazo proyectado en la pared.
+- **El velo de noche y lo que cuelga delante de lo encendido:** si el escaparate queda entero fuera del velo, el toldo se ve claro a medias. El rectángulo encendido empieza bajo el faldón.
+- **Escalones que se solapan en volumen se pintan mal** por mucho que se ordenen: cada escalón ocupa solo su franja de profundidad y se pintan de la pared hacia fuera.
+- **Variedad con baraja:** las tiendas salen de una baraja mezclada con la semilla (todas antes de repetir). Elegirlas al azar daba cuatro lavanderías en una manzana.
+- **La gramática de estilos funciona mejor que el azar total:** cada estilo fija pisos, altura de piso, tamaño de ventana, cornisa y elementos propios; el azar solo elige dentro.
+- **Lo caro de la calle no eran las fachadas:** al medir por `put`, los coches de noche costaban ~28 ms del cuadro en CPU. Hay que medir por pieza antes de optimizar lo que parece caro.
+- **Desde arriba se acaba el decorado:** la manzana tiene 9 m de fondo (`FAC.DEEP`) y detrás no hay nada. Vale para la cámara de calle; un plano cenital necesita la manzana de atrás.
