@@ -452,3 +452,17 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Lo caro de la calle no eran las fachadas:** al medir por `put`, los coches de noche costaban ~28 ms del cuadro en CPU. Hay que medir por pieza antes de optimizar lo que parece caro.
 - **Un velo de noche con huecos tiene que ir en su sitio de la profundidad** (visto en un iPhone): con un solo velo al final del cuadro, un coche que pasaba delante de un escaparate encendido quedaba sin velo justo en ese rectángulo, y el brillo de la ventana le caía encima. Parecía una capa de papel con luz. Se arregla cortando en dos capas: el fondo recibe el velo con huecos y la luz de las ventanas; el primer plano, el mismo velo (multiplicar y luego `destination-in` con su propio alfa) por encima. La luz que sale de un escaparate a la acera va con el fondo (`LGF` antes del primer plano), no encima de los coches.
 - **Desde arriba se acaba el decorado:** la manzana tiene 9 m de fondo (`FAC.DEEP`) y detrás no hay nada. Vale para la cámara de calle; un plano cenital necesita la manzana de atrás.
+
+## Blood Laces · capítulo 1 (humanos pixel, mansión, partitura)
+- **Humanos pixel por formas, no por cuadrícula a mano** (`personajes/src/humanos.js`): elipses, cápsulas y polígonos en «unidades de sprite» que se rasterizan a 1 px para el cuerpo y a ~2,6 px para el retrato. Una pose nueva es cambiar dónde caen codos y manos; el retrato y el sprite nunca se contradicen.
+- **Misma densidad de píxel para todos** (4 cm por píxel): el adulto alto tiene más filas, no píxeles más grandes. Mezclar escalas se nota enseguida al ponerlos juntos.
+- **Las manos delante de la cara van en una segunda pasada**, después de estampar ojos y boca; si no, los ojos se dibujan encima de las manos y el llanto no se lee. Y las piezas de un mismo brazo comparten grupo, o cada codo saca un contorno negro.
+- **El sprite pequeño no puede llorar; el retrato sí.** Para el momento fuerte, el retrato del diálogo a pantalla completa (estilo Undertale) con el fondo apagado.
+- **Contraluz de una figura** (`sil`): todo en sombra y un filo cálido del lado de la luz. Sirve para el padre «sin cara» en la puerta.
+- **Suelo de ajedrez:** como textura en `hplane` hace muaré y dientes de sierra; cada baldosa negra como `poly3` sobre un mármol liso queda nítida y cuesta poco.
+- **Paredes limpias de mansión:** `matPlaster` trae manchas y suciedad; para el mármol y el yeso de una casa rica, un degradado y un lavado muy suave.
+- **Escalera: los peldaños detrás de quien baja y la barandilla delante.** Con todo en un solo `put`, el frente del peldaño de arriba tapaba media pierna.
+- **Congelar el mundo es gratis** cuando todo es función de `t`: el decorado recibe un tiempo propio (`worldT`) que se detiene, y solo la llama sigue con el tiempo real.
+- **Precargar los cuadros de los personajes en la carga** (`warmCast`): rasterizar una pose nueva a mitad de la película cuesta cientos de milisegundos.
+- **WebAudio: un nodo de saturación compartido acumula conexiones.** Cada golpe del 808 hacía `SAT.connect(nuevaGanancia)` y el volumen crecía golpe a golpe hasta saturar (−9 LUFS). Cada golpe con su propio `WaveShaper`.
+- **`waterPlane` espera `sky: [arriba, abajo]`**: con un solo color el degradado sale negro sin dar error.
