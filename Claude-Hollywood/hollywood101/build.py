@@ -4,7 +4,7 @@ Incrusta: la voz (../../voz/L01..L18.mp3), los fotogramas de las películas (ass
 que salen de la duración real de cada audio y de sus pausas (ffmpeg silencedetect)."""
 import os, sys, json, base64, re, subprocess
 here = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(here, '..', '..'))          # carpeta Code-Corn
+ROOT = os.path.abspath(os.path.join(here, '..', '..'))          # carpeta Claude-Hollywood
 VOZ = os.path.join(ROOT, 'voz')
 LAB = os.path.join(here, '..', 'laboratorio', 'src')
 

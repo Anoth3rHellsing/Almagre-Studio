@@ -9,7 +9,7 @@
   <img alt="Single HTML" src="https://img.shields.io/badge/output-single%20HTML-2b2b2b">
   <img alt="Zero libraries" src="https://img.shields.io/badge/libraries-0-2b2b2b">
   <img alt="Synthesized sound" src="https://img.shields.io/badge/sound-100%25%20synthesized-6a4c93">
-  <a href="LICENSE"><img alt="GPL-3.0 License" src="https://img.shields.io/badge/license-GPL--3.0-blue"></a>
+  <a href="LICENSE"><img alt="CC BY-NC-SA 4.0 License" src="https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-blue"></a>
 </p>
 
 <p align="center">
@@ -170,7 +170,11 @@ Completely optional, and hugely appreciated! 🍿
 
 ## License
 
-[GPL-3.0](LICENSE) — Copyright (c) 2026 Nicolas Mejia Vargas.  
-This project and the `sumi-e-canvas-film` skill are free software and open source. You are free to use, study, modify, and fork this project under the terms of the GNU General Public License v3. Direct commercial sale or charging paywalled fees for access to this skill is not permitted; it must remain free and accessible to the creative community.
+[CC BY-NC-SA 4.0](LICENSE) — Copyright (c) 2026 Nicolas Mejia Vargas.
 
-All characters, fictional brands, and film worlds are original creations of this project. Not official Anthropic content.
+- **You may** use, study, modify and fork this project, as long as you give credit and link to the repository.
+- **You may not** sell the skill, the engines or the code, or charge for access to them.
+- **Forks and derivatives** must be released under this same license.
+- **What you make with the skill is yours:** you may use and sell your films, videos and intros, including commercially. This project's own characters and worlds (Aguada, Teo…) are not covered by that permission. See [`LICENSE`](LICENSE) for the details.
+
+The characters, fictional brands, and film worlds are original creations of this project, except *El Juramento Roto*: an unofficial, non-profit fan film set in the Harry Potter universe, not affiliated with J.K. Rowling, Warner Bros., or their licensees. Claude Hollywood is not official Anthropic content.
