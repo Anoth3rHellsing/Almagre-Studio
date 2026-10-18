@@ -1,4 +1,4 @@
-# Elenco pixel del mundo Clawd
+# Elenco pixel del mundo de Almagre
 
 Todos los personajes de este mundo son **sprites de 8 bits nítidos** sobre escenarios en acuarela:
 
