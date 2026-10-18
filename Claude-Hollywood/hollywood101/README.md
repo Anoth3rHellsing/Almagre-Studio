@@ -8,7 +8,7 @@ python build.py            # → dist/claude-hollywood-101.html (+ -artifact.htm
 python build.py --subs     # además imprime cómo quedaron partidos los subtítulos
 ```
 
-`build.py` incrusta la voz (`../../voz/L01–L18.mp3`), mide su duración real, parte cada línea en subtítulos
+`build.py` incrusta la voz (`voz/L01–L18.mp3`), mide su duración real, parte cada línea en subtítulos
 según sus pausas (ffmpeg silencedetect) y calcula el volumen a 30 Hz (el agua de Aguada se mueve al hablar
 y la onda de L15 sale de ahí). Si falta un MP3, la línea queda solo con subtítulo.
 

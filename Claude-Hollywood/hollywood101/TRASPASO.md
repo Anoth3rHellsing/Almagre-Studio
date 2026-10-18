@@ -61,7 +61,7 @@ Motor: copia de `D:\Claude-Hollywood\invernadero\` (cámara 3D `PJ/PS`, muro de 
 ### La tacita en el mundo
 
 <p align="center">
-  <img src="../../sprite_original.png" alt="Tacita con boina - Sprite original" width="220" />
+  <img src="sprite_original.png" alt="Tacita con boina - Sprite original" width="220" />
 </p>
 
 - Sprite **nítido**: `imageSmoothingEnabled = false` y escala entera o redondeada. Solo cambia de tamaño con `PS(z)`; **no** se deforma con la perspectiva.

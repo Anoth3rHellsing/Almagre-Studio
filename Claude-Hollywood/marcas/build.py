@@ -1,4 +1,4 @@
-"""Libro de marcas del mundo Clawd: python build.py → catalogo.html"""
+"""Libro de marcas del mundo de Almagre: python build.py → catalogo.html"""
 import os
 here = os.path.dirname(os.path.abspath(__file__))
 js = open(os.path.join(here, 'src', 'marcas.js'), encoding='utf-8').read()
@@ -22,7 +22,7 @@ h1 { font-size:30px; margin:0 0 4px; } p.sub { color:var(--dim); margin:0 0 24px
 .donde { color:var(--dim); font-size:13px; margin-top:8px; }
 </style></head><body>
 <h1>Marcas de Almagre</h1>
-<p class="sub">Identidades ficticias del mundo Clawd para decorar las películas: cada marca tiene carácter, lema, paleta y un emblema dibujado con código. Nada copia logos reales.</p>
+<p class="sub">Identidades ficticias del mundo de Almagre para decorar las películas: cada marca tiene carácter, lema, paleta y un emblema dibujado con código. Nada copia logos reales.</p>
 <div class="grid" id="g"></div>
 <script>
 const TAU = Math.PI * 2, PI = Math.PI;
