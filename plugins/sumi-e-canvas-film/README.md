@@ -67,3 +67,7 @@ Al terminar tu primera película, el skill te preguntará **una sola vez** si qu
 - **Si aceptas:** cada lección se te enseña antes de enviarse, sin datos personales. Se manda como issue con la plantilla «Aportar una lección».
 - **Si no:** no vuelve a preguntar, salvo que tú lo pidas.
 
+
+## Licencia / License
+
+[CC BY-NC-SA 4.0](LICENSE) © 2026 Nicolas Mejia Vargas. Lo que crees con la skill es tuyo y puedes venderlo; la skill y el código no se venden. / What you make with the skill is yours to sell; the skill and its code are not for sale.
