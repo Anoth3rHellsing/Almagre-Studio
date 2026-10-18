@@ -229,6 +229,7 @@ Manual en `references/ESCENARIOS.md`; código en `assets/plantilla/motor/escenar
 - **Agua espejo:** `waterPlane`, con reflejos de sprites y ondas.
 - **Transiciones de mosaico pixel:** `pxWipe`.
 - **Interiores detrás de las ventanas** (`22_interiores.js`): habitaciones 3D reales recortadas al hueco, dibujadas antes que la fachada troquelada; nivel de detalle por tamaño, reflejo con Fresnel, oscuras de día y encendidas de noche (`interiorNightVeil`). Ver «Interiores» en `references/ESCENARIOS.md`.
+- **Fachadas con volumen y tiendas** (`23_fachadas.js`): cornisas, impostas, dinteles, pilastras, escaleras de incendios y toldos como geometría con su sombra en la pared; retranqueos con medianeras; planta baja con escaparates hundidos, rótulos con las marcas y género en la acera. Ver «Fachadas» en `references/ESCENARIOS.md`.
 - **Personajes pixel** (`elenco.js`):
   - escala en píxeles enteros, sombra cuadrada, reflejo fila a fila, luz del haz sobre sus píxeles;
   - transeúntes generados por forma (`npcDef`) para llenar el mundo.

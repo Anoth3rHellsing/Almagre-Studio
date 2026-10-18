@@ -30,6 +30,7 @@ Toda superficie es una **textura pintada una vez** puesta en un **rectángulo 3D
 | `17_audio.js` | Núcleo WebAudio: buses (música, efectos, voz, ambiente), reverb, lechos, voz de 8 bits, bostezo y foley (pasos, zuecos, golpes, tela, puerta, tope de goma, marco que traquetea, despertador). Programación con anticipación y grabación sin conexión. |
 | `18_post.js` | Papel, grano, viñeta y tono en una sola pasada, más fundidos y viñeta de cámara lenta. |
 | `22_interiores.js` | **Habitaciones 3D detrás de las ventanas** (ver «Interiores» abajo): `interiorAtlas`, `interiorWindow`, `interiorWindows`, `interiorsOf`, `interiorNightVeil`. |
+| `23_fachadas.js` | **Fachadas con volumen y tiendas** (ver «Fachadas» abajo): `facadeStreet`, `facadePaint`, `facadesDraw`, `facadesMirror`, `facBox`. |
 | `21_agua.js` | **`waterPlane`**: agua quieta como espejo (estanques, charcos grandes): cielo, reflejos (`billMirror`), ondas concéntricas, brillos y tono. |
 | `20_transiciones.js` | **`pxWipe`**: transición de mosaico pixel entre dos escenas (desde un borde o desde el centro, con ruido). |
 | `19_reproductor.js` | Carga por pasos (`FILM.load`), bucle, controles y modo prueba (`?t=`, `__seek`, `__perf`, `__audioTest`, `__renderSong`). La película llama a `bootFilm()` al final. |
@@ -50,10 +51,11 @@ No hace falta fingir el interior como en los juegos (*interior mapping*): el mot
 
 **Cómo se usa en un mapa:**
 1. El pintor de la fachada guarda sus ventanas en `S.wins` (`[x, y, w, h]` en cm del sprite) y, con `o.holes`, **troquela el vidrio** (`destination-out`). Así lo que va delante de la ventana (marco, escalera de incendios, aire acondicionado, maceta) se queda delante sin hacer nada.
-2. `interiorAtlas()` en la carga: pinta una vez cinco tipos de habitación (salón, cocina, dormitorio, oficina, escalera), dos variantes de color cada uno.
+2. `interiorAtlas()` en la carga: pinta una vez cinco tipos de habitación (salón, cocina, dormitorio, oficina, escalera), dos variantes de color cada uno. Con `interiorAtlas(INT_TIPOS.concat(INT_TIENDAS))` pinta también cinco tiendas (floristería, colmado, librería, electrónica, lavandería), que solo salen si se piden por su nombre.
 3. `interiorsOf(S, x, z)` convierte las ventanas de cada edificio a rectángulos del mundo.
 4. Los interiores se dibujan **antes que las fachadas** (en la calle Almagre, con el gancho `drawCalle(t, { behind })`): `interiorWindows(lista, { night, t })`.
 5. De noche: `interiorNightVeil(col, a, st.lit)` en vez de `tint`. Oscurece todo menos las ventanas encendidas, que conservan su detalle; su brillo hacia fuera va a la capa `LGF` (`lightsComp(1)` después del velo).
+6. **Si algo pasa por delante** (coches, vecinos), el velo va por capas: `put(zCorte, nightLayerSplit)` en la lista de profundidad, justo delante de las fachadas, y al final del cuadro `nightLayerCompose(col, a, st.lit)` en lugar de `interiorNightVeil` + `lightsComp(1)`. El fondo recibe el velo con huecos y el brillo de las ventanas; el primer plano, el mismo velo sin huecos y por encima del brillo. Cuesta cuatro copias de pantalla completa (baratas con GPU; ~15–30 ms en CPU).
 
 **Nivel de detalle** por ancho del hueco en pantalla: desde `INT.LOD_FULL` (54 px), la habitación completa; desde `INT.LOD_CARD` (20 px), solo el fondo y los muebles a su profundidad real (el paralaje sigue siendo correcto); por debajo, un tono plano. Se fuerza con `o.lod`.
 
@@ -62,7 +64,22 @@ No hace falta fingir el interior como en los juegos (*interior mapping*): el mot
 - **De noche** se encienden unas 45 % (de día, 14 %); algunas con la tele puesta (parpadeo azul, función de t).
 - **El grosor del muro** (jambas de 22 cm) y una cortina justo detrás del vidrio.
 
-**Banco de pruebas:** `escenarios/banco-interiores/` (`python build.py`) usa la calle Almagre sin tocar la película. Teclas: I (interiores), L (detalle), N (noche); `?interiores=0` para comparar con las fachadas originales.
+**Banco de pruebas:** `escenarios/banco-interiores/` (`python build.py`) usa la calle Almagre sin tocar la película. Teclas: I (interiores), L (detalle), N (noche), F (fachadas), C (noche por capas); `?interiores=0`, `?fachadas=0` y `?capas=0` para comparar con las fachadas originales.
+
+## Fachadas con volumen y tiendas (`23_fachadas.js`)
+
+Una fachada pintada en un sprite se nota plana en cuanto la cámara se mueve: las cornisas no sobresalen y las sombras no cambian. Aquí la pared es un plano con los huecos troquelados y **todo lo que sobresale es geometría**.
+
+**Cómo se usa en un mapa:**
+1. `facadeStreet(semilla, x0, x1, { z })` reparte edificios con una gramática por estilo: `tenement` (ladrillo, escalera de incendios, cornisa con ménsulas), `brownstone` (piedra parda, escalinata, frontones), `loft` (hierro fundido, pilastras, ventanales pareados, dentículos) y `deco` (estuco, pilares que pasan la cornisa, antepechos de color). Los retranqueos van solo hacia atrás (0, 18, 40 o 70 cm), así la acera nunca se mete en un edificio.
+2. `facadePaint(B)` en la carga: la pared (ladrillo, piedra o estuco a la acuarela), los huecos troquelados y el rótulo de la tienda (`marcaLogo` o letras pintadas).
+3. `facadesDraw(lista, t, { night, lod, stats, litRects })` manda las piezas a la lista de profundidad: interiores y escaparates (z + 500), pared y sombras (z + 0,5), relieve (z − 2), rótulo, escalera de incendios (z − 60), escalinata, género en la acera y toldo (z − 130); azotea y depósitos de agua detrás. `facadeSides` añade las medianeras que deja ver un retranqueo o un edificio más alto.
+4. En los charcos, `facadesMirror(lista)` refleja cada pared.
+5. En la calle Almagre entra con los ganchos `drawCalle(t, { facades, facadesMirror })`. Sin ellos la película sale idéntica.
+
+**Relieve:** `facBox(x0, x1, y0, y1, zDelante, zPared, color, noche)` dibuja solo las caras que ve la cámara, con un tono por orientación. Cada pieza deja su sombra en la pared con el mismo sol (`FAC.SUN`): un único `Path2D` por edificio y un solo `fill`. La escalera de incendios es un trazo único (plataformas de reja, barandillas, tramos en zigzag y escalera colgante) y su sombra es el mismo trazo proyectado sobre la pared.
+
+**Tiendas:** escaparate hundido 44 cm con su interior (`interiorWindow(…, { shop: true })`: mostrador con caja, alguien atendiendo, género delante y suelo hidráulico en el colmado), zócalo, dintel, montantes y travesaño. Encima, el rótulo y un toldo de lona a rayas con su faldón y su sombra. De noche el escaparate queda fuera del velo **desde el faldón del toldo hacia abajo** y alumbra la acera (`LGT`).
 
 ## Recursos de «Entre el Vapor y el Bit» que conviene copiar
 
@@ -100,4 +117,5 @@ La voz base de cada personaje está en su ficha (`ELENCO[id].voz`). La caja admi
 - **Las tiras del suelo se estiran:** son paralelogramos; el ancho sale del borde cercano (el más largo), así cubren la pantalla y dos trozos contiguos se solapan en vez de dejar triángulos vacíos.
 - **Luces aditivas y zoom:** el radio de `LGT` va en unidades de mundo; en un primer plano una luz cubre toda la pantalla. Bájale el alfa o el radio en los planos cerrados.
 - **Interiores:** unos 3 ms por cuadro con 30 ventanas completas en el travelling de la calle (CPU, 1080p); 48 ventanas en tarjeta, 1,1 ms. El velo de noche con capa `LGF` suma otros ~10 ms en CPU por la composición a pantalla completa.
+- **Fachadas con volumen:** en el banco, unos 15 ms más por cuadro que los cartones con interiores (CPU, 1080p): relieve ~2,5 ms, interiores y escaparates ~7 ms (hay más ventanas en pantalla) y el resto, paredes y sombras. La carga suma ~0,4 s (17 edificios) y unos 55 MB de texturas con `FAC.D = .7`.
 - Sin GPU las cifras solo sirven para comparar. Planos cerrados: 3–16 ms; abiertos con sol y polvo: ~60 ms.
