@@ -14,7 +14,7 @@
 const HUM_CELL = 4;
 const HUM_PAL = { K: PXK, T: [255, 255, 255], Q: [150, 206, 246], X: [120, 60, 66], e: [34, 24, 40],
   O: [176, 128, 84], o: [128, 88, 56], Y: [246, 166, 200], y: [240, 236, 226], Z: [255, 214, 120], z: [255, 250, 220],
-  V: [40, 40, 50], v: [130, 200, 236], N: [246, 240, 226], n: [196, 186, 166], G: [214, 176, 84], j: [70, 70, 80],
+  V: [40, 40, 50], v: [130, 200, 236], D: [34, 30, 40], d: [236, 170, 110], N: [246, 240, 226], n: [196, 186, 166], G: [214, 176, 84], j: [70, 70, 80],
   1: [228, 64, 64], 2: [244, 154, 60], 3: [244, 222, 80], 4: [92, 188, 96], 5: [76, 142, 222], 6: [150, 96, 200] };
 /* ---------- rasterizador de formas ---------- */
 function humInside(s, x, y) {
@@ -178,6 +178,10 @@ function humFrame(id, o, k, portrait) {
   if (!o.back) humFace(g, P, K, o, k, win);
   const over = sh.filter(s => (s.z ?? 0) >= 50); if (over.length) humRaster(over, K.W, K.R, k, win, g);   /* manos delante de la cara: después de la cara */
   if (P.after) P.after(g, K, o, k, win);
+  if (o.sil) {   /* contraluz: todo en sombra y un filo de luz cálida del lado de la luz (o.sil = -1 izquierda, 1 derecha) */
+    const h = g.length, w = g[0].length, src = g.map(r => r.slice());
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (src[y][x] !== '.') { const nx = x + o.sil; g[y][x] = (nx < 0 || nx >= w || src[y][nx] === '.') ? 'd' : 'D'; }
+  }
   g = humOutline(g);
   return { g, K };
 }
