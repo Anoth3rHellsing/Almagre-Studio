@@ -1,11 +1,10 @@
 """Claude Hollywood 101 · construye la película en un solo HTML.
 uso:  python build.py            → dist/claude-hollywood-101.html (+ _test_ para Playwright)
-Incrusta: la voz (../../voz/L01..L18.mp3), los fotogramas de las películas (assets/*.jpg) y los tiempos de los subtítulos,
+Incrusta: la voz (voz/L01..L18.mp3), los fotogramas de las películas (assets/*.jpg) y los tiempos de los subtítulos,
 que salen de la duración real de cada audio y de sus pausas (ffmpeg silencedetect)."""
 import os, sys, json, base64, re, subprocess
 here = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(here, '..', '..'))          # carpeta Claude-Hollywood
-VOZ = os.path.join(ROOT, 'voz')
+VOZ = os.path.join(here, 'voz')                                  # las 18 líneas de Aguada (ElevenLabs)
 LAB = os.path.join(here, '..', 'laboratorio', 'src')
 
 def dur(f):
@@ -59,7 +58,7 @@ def split_sub(text, d, sil):
     return [[round(edges[i], 2), round(edges[i + 1], 2), m[i]] for i in range(len(m))]
 
 def assets():
-    g = json.load(open(os.path.join(ROOT, 'guion.json'), encoding='utf-8'))
+    g = json.load(open(os.path.join(here, 'guion.json'), encoding='utf-8'))
     V = {}
     for L in g['lineas']:
         f = os.path.join(VOZ, L['id'] + '.mp3')

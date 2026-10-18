@@ -1,6 +1,6 @@
 # Marcas de Almagre
 
-Identidades ficticias del mundo Clawd para decorar las películas (como las marcas inventadas de un mundo de Rockstar): un letrero, una taza, un lomo, una placa. Cada marca tiene **nombre, rubro, personalidad, lema, paleta, tipografía y un emblema dibujado con código**. Nada copia logos reales: son genéricas en la forma y con alma en el carácter.
+Identidades ficticias del mundo de Almagre para decorar las películas (como las marcas inventadas de un mundo de Rockstar): un letrero, una taza, un lomo, una placa. Cada marca tiene **nombre, rubro, personalidad, lema, paleta, tipografía y un emblema dibujado con código**. Nada copia logos reales: son genéricas en la forma y con alma en el carácter.
 
 - `src/marcas.js` contiene `MARCAS` (las fichas) y `marcaLogo(g, id, x, y, h, o)`, que dibuja emblema + nombre en cualquier lienzo. Opciones:
   - `layout: 'h' | 'v' | 'emblema'`;
