@@ -3,7 +3,7 @@ uso:  python build.py            → dist/lo-fi-codes.html (+ _test_ para Playwr
 Concatena laboratorio/src/01_base.js + src/*.js, comprueba la sintaxis con node --check y mete el JS en src/shell.html."""
 import os, sys, json, base64, re, subprocess
 here = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(here, '..', '..'))          # carpeta Code-Corn
+ROOT = os.path.abspath(os.path.join(here, '..', '..'))          # carpeta Claude-Hollywood
 VOZ = os.path.join(ROOT, 'voz')
 LAB = os.path.join(here, '..', 'laboratorio', 'src')
 

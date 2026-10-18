@@ -1,7 +1,7 @@
 ---
 name: sumi-e-canvas-film
 description: "Crear películas, cortometrajes, intros o fondos animados en un solo HTML con Canvas 2D y sonido 100 % sintetizado: acuarela / sumi-e, papel recortado o mapas 3D detallados con luz por persianas, polvo, tela, agua y personajes pixel con diálogos de bleeps de 8 bits (motor Escenarios, plantilla incluida). Guion en actos, cámara, transiciones, música y foley procedural, verificación con capturas. Modos: control (por defecto), auto y asistido; puede leer un tiquete de producción."
-license: GPL-3.0
+license: CC-BY-NC-SA-4.0
 ---
 
 # Películas animadas en Canvas (un solo HTML): acuarela, papel y mapas 3D
