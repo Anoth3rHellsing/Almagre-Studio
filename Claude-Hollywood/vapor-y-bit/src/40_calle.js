@@ -16,6 +16,7 @@ function paintBuilding(seed, w, h, o = {}) {
   const r = mulberry32(seed), S = spr([-10, -h - 60, w + 10, 2], o.d ?? .9), g = S.g, kind = o.kind ?? (r() < .65 ? 'brick' : 'stucco');
   const wall = kind === 'brick' ? pick3(r, [[150, 76, 60], [128, 70, 58], [170, 96, 72], [118, 64, 56]]) : pick3(r, [[196, 184, 160], [170, 176, 168], [186, 160, 138]]);
   g.fillStyle = cssc(wall); g.fillRect(0, -h, w, h);
+  S.wins = []; S.wall = wall;   // huecos de ventana (para 22_interiores.js)
   if (kind === 'brick') { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = g.createPattern(CAX.brickTile.c, 'repeat'); g.translate(r() * 100, r() * 100); g.fillRect(-200, -h - 200, w + 400, h + 400); g.restore(); g.save(); g.globalAlpha = .45; g.fillStyle = cssc(wall); g.fillRect(0, -h, w, h); g.restore(); }
   else wcWash(g, rectP(0, -h, w, h), wall, .6, { reserve: false, amt: 2, seed, edge: false, step: 40, bloom: shc(wall, -.15) });
   /* cornisa, impostas por piso */
@@ -31,6 +32,7 @@ function paintBuilding(seed, w, h, o = {}) {
     if (!lit) { g.fillStyle = 'rgba(200,220,236,.35)'; g.beginPath(); g.moveTo(wx + 8, wy + 150); g.lineTo(wx + 50, wy + 8); g.lineTo(wx + 70, wy + 8); g.lineTo(wx + 28, wy + 150); g.fill(); }
     if (r() < .4) { g.fillStyle = cssc(pick3(r, [[200, 120, 120], [220, 210, 180], [120, 150, 170], [180, 160, 200]]), .8); g.fillRect(wx + (r() < .5 ? 0 : 55), wy, 35, 150); }   // cortinas
     g.strokeStyle = 'rgba(240,236,226,.9)'; g.lineWidth = 4; g.strokeRect(wx, wy, 90, 160); g.beginPath(); g.moveTo(wx, wy + 80); g.lineTo(wx + 90, wy + 80); g.stroke();
+    S.wins.push([wx, wy, 90, 160]); if (o.holes) { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillRect(wx + 2, wy + 2, 86, 156); g.restore(); }   // o.holes: hueco troquelado para ver el interior
     if (r() < .18) { g.fillStyle = 'rgb(200,200,196)'; g.fillRect(wx + 15, wy + 95, 60, 40); g.fillStyle = 'rgba(80,80,86,.6)'; for (let k = 0; k < 6; k++) g.fillRect(wx + 18, wy + 100 + k * 6, 54, 2); }   // aire acondicionado
     if (r() < .3) { g.fillStyle = 'rgb(120,74,50)'; g.fillRect(wx - 4, wy + 160, 98, 12); for (let k = 0; k < 7; k++) { g.fillStyle = cssc(pick3(r, [[200, 60, 50], [90, 140, 70], [240, 180, 60]])); g.beginPath(); g.arc(wx + 6 + k * 13, wy + 156, 7, 0, TAU); g.fill(); } }
   }
@@ -160,9 +162,9 @@ function callePaint() {
   CAX.road = matAsphalt(1200, 420, { seed: 41, lineY: 205 }); CAX.curbF = matWash(1200, 18, [176, 178, 180], { seed: 5 });
   CAX.blds = []; const r = mulberry32(5); let x = CA.X0;
   const shops = ['bodega', 'laundry', 'door', 'shutter', 'bodega', 'door', 'laundry', 'shutter'];
-  for (let i = 0; x < CA.END - 500; i++) { const w = 640 + r() * 300, h = 1100 + r() * 450, S = paintBuilding(100 + i, w, h, { shop: shops[i % shops.length] }); CAX.blds.push({ x, S }); x += w + (r() < .2 ? 40 : 0); }
+  for (let i = 0; x < CA.END - 500; i++) { const w = 640 + r() * 300, h = 1100 + r() * 450, S = paintBuilding(100 + i, w, h, { shop: shops[i % shops.length], holes: CA.holes }); CAX.blds.push({ x, S }); x += w + (r() < .2 ? 40 : 0); }
   CAX.molienda = { x: CA.END - 680, S: paintMoliendaFront() };
-  x = CA.END - 680 + 900; for (let i = 0; x < CA.X1; i++) { const w = 700, S = paintBuilding(300 + i, w, 1300); CAX.blds.push({ x, S }); x += w; }
+  x = CA.END - 680 + 900; for (let i = 0; x < CA.X1; i++) { const w = 700, S = paintBuilding(300 + i, w, 1300, { holes: CA.holes }); CAX.blds.push({ x, S }); x += w; }
   CAX.meter = sprBlur(paintMeter(), 6); CAX.hydrant = sprBlur(paintHydrant(), 6); CAX.pole = sprBlur(paintPole(), 2);
   for (const k of ['walk', 'curb', 'road', 'curbF']) texShade(CAX[k], COOL, .22);
   vehiclesPaint();
@@ -191,7 +193,8 @@ function drawCalle(t, o = {}) {
   ctx.fillStyle = 'rgb(214,220,222)'; ctx.fillRect(-SW, PJ(0, 0, 9000)[1] - 10, SW * 2, 600);
   bill(CAX.skyline.S || CAX.skyline, 0, 0, 9000, { a: .85 });
   const hz = PJ(0, -400, 6000)[1]; const mist = ctx.createLinearGradient(0, hz - 200, 0, hz + 120); mist.addColorStop(0, 'rgba(220,226,230,0)'); mist.addColorStop(1, 'rgba(220,226,230,.85)'); ctx.fillStyle = mist; ctx.fillRect(-SW, hz - 200, SW * 2, 400);
-  /* fachadas */
+  /* fachadas (o.behind: lo que va detrás de los huecos troquelados, como los interiores) */
+  if (o.behind) o.behind(t);
   for (const B of CAX.blds) bill(B.S, B.x, 0, CA.ZF);
   bill(CAX.molienda.S, CAX.molienda.x, 0, CA.ZF);
   /* luz cálida del escaparate de Molienda sobre la acera */

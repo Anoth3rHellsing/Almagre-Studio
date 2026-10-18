@@ -29,6 +29,7 @@ Toda superficie es una **textura pintada una vez** puesta en un **rectángulo 3D
 | `16_dialogo.js` | **Fuente pixel propia** (5×7 con minúsculas, tildes, ñ, ¿ ¡). Caja de diálogo estilo RPG con retrato y bleeps por letra según el ánimo, y **rótulos de hora**. |
 | `17_audio.js` | Núcleo WebAudio: buses (música, efectos, voz, ambiente), reverb, lechos, voz de 8 bits, bostezo y foley (pasos, zuecos, golpes, tela, puerta, tope de goma, marco que traquetea, despertador). Programación con anticipación y grabación sin conexión. |
 | `18_post.js` | Papel, grano, viñeta y tono en una sola pasada, más fundidos y viñeta de cámara lenta. |
+| `22_interiores.js` | **Habitaciones 3D detrás de las ventanas** (ver «Interiores» abajo): `interiorAtlas`, `interiorWindow`, `interiorWindows`, `interiorsOf`, `interiorNightVeil`. |
 | `21_agua.js` | **`waterPlane`**: agua quieta como espejo (estanques, charcos grandes): cielo, reflejos (`billMirror`), ondas concéntricas, brillos y tono. |
 | `20_transiciones.js` | **`pxWipe`**: transición de mosaico pixel entre dos escenas (desde un borde o desde el centro, con ruido). |
 | `19_reproductor.js` | Carga por pasos (`FILM.load`), bucle, controles y modo prueba (`?t=`, `__seek`, `__perf`, `__audioTest`, `__renderSong`). La película llama a `bootFilm()` al final. |
@@ -42,6 +43,26 @@ Toda superficie es una **textura pintada una vez** puesta en un **rectángulo 3D
 5. **Receptores de sol** (`solOn`) justo después de pintar cada superficie, con sus oclusores (`occ`) y los dinámicos (`SOL.dyn`: tela, personaje).
 6. **Muebles y personajes** a la lista con `put(z, …)`. Lo que está en el suelo (una sábana caída) se ordena como suelo.
 7. **Polvo y haces** al final.
+
+## Interiores detrás de las ventanas (`22_interiores.js`)
+
+No hace falta fingir el interior como en los juegos (*interior mapping*): el motor ya tiene cámara 3D, así que detrás de cada ventana va **una habitación de verdad** (fondo, paredes laterales, suelo, techo, muebles, lámpara y, a veces, alguien que pasa) proyectada con `PJ` y recortada al hueco. Al moverse la cámara, las paredes se abren y se cierran solas.
+
+**Cómo se usa en un mapa:**
+1. El pintor de la fachada guarda sus ventanas en `S.wins` (`[x, y, w, h]` en cm del sprite) y, con `o.holes`, **troquela el vidrio** (`destination-out`). Así lo que va delante de la ventana (marco, escalera de incendios, aire acondicionado, maceta) se queda delante sin hacer nada.
+2. `interiorAtlas()` en la carga: pinta una vez cinco tipos de habitación (salón, cocina, dormitorio, oficina, escalera), dos variantes de color cada uno.
+3. `interiorsOf(S, x, z)` convierte las ventanas de cada edificio a rectángulos del mundo.
+4. Los interiores se dibujan **antes que las fachadas** (en la calle Almagre, con el gancho `drawCalle(t, { behind })`): `interiorWindows(lista, { night, t })`.
+5. De noche: `interiorNightVeil(col, a, st.lit)` en vez de `tint`. Oscurece todo menos las ventanas encendidas, que conservan su detalle; su brillo hacia fuera va a la capa `LGF` (`lightsComp(1)` después del velo).
+
+**Nivel de detalle** por ancho del hueco en pantalla: desde `INT.LOD_FULL` (54 px), la habitación completa; desde `INT.LOD_CARD` (20 px), solo el fondo y los muebles a su profundidad real (el paralaje sigue siendo correcto); por debajo, un tono plano. Se fuerza con `o.lod`.
+
+**Lo que lo hace creíble:**
+- **De día el interior es oscuro** y el vidrio refleja el cielo, más cuanto más de lado se mira (Fresnel), con una franja de brillo que corre al revés que la pared.
+- **De noche** se encienden unas 45 % (de día, 14 %); algunas con la tele puesta (parpadeo azul, función de t).
+- **El grosor del muro** (jambas de 22 cm) y una cortina justo detrás del vidrio.
+
+**Banco de pruebas:** `escenarios/banco-interiores/` (`python build.py`) usa la calle Almagre sin tocar la película. Teclas: I (interiores), L (detalle), N (noche); `?interiores=0` para comparar con las fachadas originales.
 
 ## Recursos de «Entre el Vapor y el Bit» que conviene copiar
 
@@ -78,4 +99,5 @@ La voz base de cada personaje está en su ficha (`ELENCO[id].voz`). La caja admi
 - **Papel, grano, viñeta y tono** en un solo lienzo que se arma al cambiar el tamaño.
 - **Las tiras del suelo se estiran:** son paralelogramos; el ancho sale del borde cercano (el más largo), así cubren la pantalla y dos trozos contiguos se solapan en vez de dejar triángulos vacíos.
 - **Luces aditivas y zoom:** el radio de `LGT` va en unidades de mundo; en un primer plano una luz cubre toda la pantalla. Bájale el alfa o el radio en los planos cerrados.
+- **Interiores:** unos 3 ms por cuadro con 30 ventanas completas en el travelling de la calle (CPU, 1080p); 48 ventanas en tarjeta, 1,1 ms. El velo de noche con capa `LGF` suma otros ~10 ms en CPU por la composición a pantalla completa.
 - Sin GPU las cifras solo sirven para comparar. Planos cerrados: 3–16 ms; abiertos con sol y polvo: ~60 ms.
