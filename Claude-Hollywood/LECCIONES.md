@@ -430,3 +430,13 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Toda tienda que se usa necesita su puerta** (y si se entra por ella, que se vea dónde está).
 - **La caja de diálogo admite tres líneas:** si el texto es más largo, sube como en los RPG. Aun así, mejor partir las frases largas en dos cajas.
 
+## Interiores detrás de las ventanas (issue #1, banco en la calle Almagre)
+- **No hace falta fingir:** el *interior mapping* de los juegos calcula en un shader qué pared «golpearía» cada píxel porque no hay geometría. Con nuestra cámara 3D basta poner la caja de la habitación detrás del vidrio y proyectarla con `PJ`. Perspectiva exacta, código que ya existía.
+- **Dibujar el interior antes que la fachada,** con el vidrio troquelado en el sprite de la fachada: los hierros, marcos, aires acondicionados y macetas quedan delante sin ordenar nada. Troquelar **después** de pintar el marco pero **antes** de la escalera de incendios.
+- **Recortar cada ventana a su hueco:** las cajas de habitaciones vecinas se solapan en pantalla, y sin recorte la pared de una se pinta en el hueco de la otra. Y solo se dibujan las caras que miran a la cámara (pared izquierda si `CAM.x > x0`, techo si `CAM.y > techo`…).
+- **De día una ventana es oscura y refleja; de noche, al revés.** Interiores claros de día se ven falsos al instante.
+- **El velo de noche tapaba el detalle de las encendidas:** sumarles luz uniforme encima las volvía rectángulos planos. Funciona dejarlas fuera del velo (`interiorNightVeil` con `evenodd`) y poner solo el brillo hacia fuera en la capa `LGF`.
+- **La luz de un monitor en la capa `LGF` se veía fuera de la ventana** (rectángulos azules flotando en la pared): esa capa no tiene recorte ni la tapa la fachada. Lo que está dentro de la habitación se ilumina dentro del recorte; a `LGF` solo va lo que sale por la ventana.
+- **Tamaño real en pantalla:** con la cámara de la película, una ventana mide unos 65 px a 1080p. El nivel completo empieza en 54 px; en planos abiertos (zoom 0,5) bajan a ~38 px y pasan a tarjeta sin que se note.
+- **Coste:** ~3 ms con 30 ventanas completas (CPU); tarjeta 1,1 ms con 48; plano 0,8 ms. La calle en sí cuesta 40–50 ms en CPU: los interiores no son el problema.
+- **Comprobar que una película no cambió** tras tocar un módulo compartido: renderizar los mismos instantes con el HTML publicado y con el reconstruido, y comparar píxel a píxel (aquí, diferencia cero).
