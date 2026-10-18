@@ -244,5 +244,27 @@ function interiorWindow(w, tipo, seed, o = {}) {
 function interiorWindows(list, o = {}) { const st = o.stats || { full: 0, card: 0, flat: 0 }, lr = []; let n = 0; for (const W_ of list) n += interiorWindow(W_, W_.tipo, W_.seed, { ...o, wall: W_.wall || o.wall, stats: st, litRects: lr }); st.n = n; st.lit = lr; return st; }
 /* velo de noche que respeta las ventanas encendidas (se ven con su detalle; lo que tienen delante, hierros y macetas, queda a contraluz) */
 function interiorNightVeil(col, a, rects) { if (a <= .005) return; ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = clamp(a); ctx.fillStyle = `rgb(${col})`; const P = new Path2D(); P.rect(-SW, -600, SW * 2, 1200); for (const R of rects || []) P.rect(R.x, R.y, R.w, R.h); ctx.fill(P, 'evenodd'); ctx.restore(); }
+/* noche por capas: el velo y la luz de las ventanas van ENTRE el fondo y lo que pasa delante.
+   Con un solo velo al final, un coche o un vecino delante de una ventana encendida quedaba fuera del velo
+   justo en ese rectángulo (y la luz de la ventana encima de él): parecía papel con luz.
+   - put(zCorte, nightLayerSplit) en la lista de profundidad: guarda el fondo y deja el lienzo vacío;
+   - al terminar el cuadro, nightLayerCompose(col, a, rects): fondo + velo con huecos + capa LGF,
+     y encima el primer plano con su propio velo (sin huecos). */
+const NIGHTL = { bg: null, fg: null, on: 0 };
+function nightLayerSplit() {
+  if (!NIGHTL.bg || NIGHTL.bg.width !== cv.width || NIGHTL.bg.height !== cv.height) { NIGHTL.bg = mk(cv.width, cv.height); NIGHTL.fg = mk(cv.width, cv.height); }
+  const g = NIGHTL.bg.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(cv, 0, 0);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); NIGHTL.on = 1;
+}
+function nightLayerCompose(col, a, rects) {
+  if (!NIGHTL.on) { interiorNightVeil(col, a, rects); lightsComp(1); return; }
+  NIGHTL.on = 0;
+  const f = NIGHTL.fg.getContext('2d'); f.globalCompositeOperation = 'copy'; f.globalAlpha = 1; f.drawImage(cv, 0, 0);
+  f.globalCompositeOperation = 'multiply'; f.globalAlpha = clamp(a); f.fillStyle = `rgb(${col})`; f.fillRect(0, 0, cv.width, cv.height); f.globalAlpha = 1;   // el mismo velo que el fondo…
+  f.globalCompositeOperation = 'destination-in'; f.drawImage(cv, 0, 0);   // …solo donde hay algo pintado (el lienzo aún tiene el primer plano sin velo)
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'copy'; ctx.drawImage(NIGHTL.bg, 0, 0); ctx.restore(); T0();
+  interiorNightVeil(col, a, rects); lightsComp(1);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(NIGHTL.fg, 0, 0); ctx.restore(); T0();
+}
 /* las ventanas que un pintor de fachadas guardó en S.wins ([x, y, w, h] en cm del sprite) → rectángulos en el mundo */
 function interiorsOf(S, x, z, o = {}) { const ins = o.inset ?? 2; return (S.wins || []).map((q, i) => ({ x0: x + q[0] + ins, x1: x + q[0] + q[2] - ins, y0: q[1] + ins, y1: q[1] + q[3] - ins, z, seed: (o.seed ?? 0) + i * 13 + x * .01, tipo: o.tipo, wall: S.wall })); }

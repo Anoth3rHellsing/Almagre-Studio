@@ -153,7 +153,7 @@ function facadeDraw(B, t, o = {}) {
       facBox(sx0, sx1, -42, 0, zr - 2, zr + 2, shc(sh.col, .1), night); facBox(sx0, sx1, -300, -276, zr - 2, zr + 2, shc(sh.col, -.1), night);
       for (const [xa, vis] of [[sx0, CAM.x > sx0], [sx1, CAM.x < sx1]]) if (vis) { const P = poly3([[xa, -300, Z], [xa, -300, zr], [xa, 0, zr], [xa, 0, Z]]); if (P) { ctx.fillStyle = facLight(B.wall, night ? -.75 : -.3); ctx.fill(P); } }
       { const P = poly3([[sx0, -300, Z], [sx1, -300, Z], [sx1, -300, zr], [sx0, -300, zr]]); if (P && CAM.y > -300) { ctx.fillStyle = facLight(B.wall, night ? -.8 : -.5); ctx.fill(P); } }
-      if (night > .3) { const m = PJ((sx0 + sx1) / 2, -40, Z - 60); LGT(m[0], m[1], (sx1 - sx0) * .75 * PS(Z), '255,196,130', .32 * night); }   // el escaparate alumbra la acera
+      if (night > .3) { const m = PJ((sx0 + sx1) / 2, -40, Z - 60); LGF(m[0], m[1], (sx1 - sx0) * .75 * PS(Z), '255,196,130', .3 * night); }   // el escaparate alumbra la acera
     }
     if (o.ms) o.ms.int += performance.now() - t0;
   });
@@ -188,14 +188,14 @@ function facadeDraw(B, t, o = {}) {
   if (B.shop && B.signT) put(Z - 6.5, () => { const sx0 = x0 + B.shop.x0 - 15, sx1 = x0 + B.shop.x1 + 15; vplane(B.signT, [sx0, Z - 6.2], [sx1, Z - 6.2], -350, -306, { n: 1 });
     if (night > .3) { const p = PJ(sx0, -350, Z - 6.2), q = PJ(sx1, -306, Z - 6.2); if (o.litRects) o.litRects.push({ x: p[0], y: p[1], w: q[0] - p[0], h: q[1] - p[1] }); LGF((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (q[0] - p[0]) * .7, '255,214,170', .18 * night); } });
   /* escalinata de piedra parda */
-  if (S.stoop) put(Z - 100, () => { const D = B.door, dx0 = x0 + D.x0 - 30, dx1 = x0 + D.x1 + 30; for (let s = 0; s < 6; s++) facBox(dx0, dx1, -(6 - s) * 18, 0, Z - (s + 1) * 30, Z - s * 30, shc(B.wall, -.05 + s * .02), night);
+  if (S.stoop) put(Math.min(Z - 100, o.frontZ ?? 1e9), () => { const D = B.door, dx0 = x0 + D.x0 - 30, dx1 = x0 + D.x1 + 30; for (let s = 0; s < 6; s++) facBox(dx0, dx1, -(6 - s) * 18, 0, Z - (s + 1) * 30, Z - s * 30, shc(B.wall, -.05 + s * .02), night);
     ctx.strokeStyle = night ? 'rgb(20,18,22)' : 'rgb(36,32,34)'; ctx.lineWidth = Math.max(1, 2.4 * PS(Z) ); ctx.beginPath(); for (const xx of [dx0 + 4, dx1 - 4]) { const p = PJ(xx, -100, Z - 10), q = PJ(xx, -12, Z - 190), p2 = PJ(xx, -10, Z - 190); ctx.moveTo(...p); ctx.lineTo(...q); ctx.lineTo(...p2); } ctx.stroke(); });
   /* escalera de incendios de hierro */
   if (B.escape) put(Z - 60, () => facEscape(B, false, night));
   /* toldo de lona a rayas */
-  if (B.awn) put(Z - 130, () => facAwning(B, night));
+  if (B.awn) put(Math.min(Z - 130, o.frontZ ?? 1e9), () => facAwning(B, night));
   /* género en la acera y pizarra */
-  if (B.shop && B.shop.props && A[B.shop.props]) put(Z - 70, () => bill(A[B.shop.props], x0 + (B.shop.props === 'pizarra' ? B.shop.x1 - 30 : B.shop.x0 + 70), 0, Z - 70));
+  if (B.shop && B.shop.props && A[B.shop.props]) put(Math.min(Z - 70, o.frontZ ?? 1e9), () => bill(A[B.shop.props], x0 + (B.shop.props === 'pizarra' ? B.shop.x1 - 30 : B.shop.x0 + 70), 0, Z - 70));
   /* azotea: tela asfáltica y el pretil (solo se ve desde arriba) */
   if (CAM.y < -B.h) put(Z + FAC.DEEP - 20, () => { const P = poly3([[x0, -B.h, Z], [x1, -B.h, Z], [x1, -B.h, Z + FAC.DEEP], [x0, -B.h, Z + FAC.DEEP]]); if (P) { ctx.fillStyle = facLight([96, 92, 96], night ? -.6 : 0); ctx.fill(P); }
     const Q = poly3([[x0, -B.h, Z + 30], [x1, -B.h, Z + 30], [x1, -B.h, Z + FAC.DEEP], [x0, -B.h, Z + FAC.DEEP]]); if (Q) { ctx.fillStyle = 'rgba(40,36,44,.18)'; ctx.fill(Q); } });
@@ -226,7 +226,7 @@ function facEscape(B, shadow, night) {
   ctx.stroke(P); ctx.restore();
 }
 function facAwning(B, night) {
-  const sh = B.shop, x0 = B.x + sh.x0 - 15, x1 = B.x + sh.x1 + 15, Z = B.z, yb = -300, yf = -232, zf = Z - 130, n = Math.max(4, Math.round((x1 - x0) / 34)), [c1, c2] = sh.awning, dk = night ? -.6 : 0;
+  const sh = B.shop, x0 = B.x + sh.x0 - 15, x1 = B.x + sh.x1 + 15, Z = B.z, yb = -300, yf = -232, zf = Z - 130, n = Math.max(4, Math.round((x1 - x0) / 34)), [c1, c2] = sh.awning, dk = night ? -.1 : 0;
   for (let i = 0; i < n; i++) { const a = lerp(x0, x1, i / n), b = lerp(x0, x1, (i + 1) / n), c = i % 2 ? c2 : c1, P = poly3([[a, yb, Z - 1], [b, yb, Z - 1], [b, yf, zf], [a, yf, zf]]); if (P) { ctx.fillStyle = facLight(c, (CAM.y < yf ? .12 : -.25) + dk); ctx.fill(P); } }
   for (let i = 0; i < n; i++) { const a = lerp(x0, x1, i / n), b = lerp(x0, x1, (i + 1) / n), c = i % 2 ? c2 : c1, pts = [[a, yf, zf], [b, yf, zf]]; for (let s = 0; s <= 6; s++) { const u = s / 6; pts.push([lerp(b, a, u), yf + 20 + Math.sin(u * PI) * 6, zf]); } const P = poly3(pts); if (P) { ctx.fillStyle = facLight(c, -.05 + dk); ctx.fill(P); } }
   for (const [xx, vis] of [[x0, CAM.x < x0], [x1, CAM.x > x1]]) if (vis) { const P = poly3([[xx, yb, Z - 1], [xx, yf, zf], [xx, yf + 20, zf]]); if (P) { ctx.fillStyle = facLight(c1, -.35 + dk); ctx.fill(P); } }
