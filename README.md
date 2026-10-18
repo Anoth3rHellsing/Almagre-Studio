@@ -10,7 +10,7 @@
   <img alt="Sin librerías" src="https://img.shields.io/badge/librer%C3%ADas-0-2b2b2b">
   <img alt="Sonido sintetizado" src="https://img.shields.io/badge/sonido-100%25%20sintetizado-6a4c93">
   <a href="#voces-reales-con-elevenlabs--real-voices-with-elevenlabs"><img alt="Voces con ElevenLabs" src="https://img.shields.io/badge/voces-ElevenLabs-000000"></a>
-  <a href="LICENSE"><img alt="Licencia GPL-3.0" src="https://img.shields.io/badge/licencia-GPL--3.0-blue"></a>
+  <a href="LICENSE"><img alt="Licencia CC BY-NC-SA 4.0" src="https://img.shields.io/badge/licencia-CC%20BY--NC--SA%204.0-blue"></a>
 </p>
 
 <p align="center">
@@ -199,7 +199,11 @@ Totalmente opcional, y muy agradecido. 🍿
 
 ## Licencia
 
-[GPL-3.0](LICENSE) — Copyright (c) 2026 Nicolas Mejia Vargas.  
-Este proyecto y la skill `sumi-e-canvas-film` son software libre y código abierto. Puedes usarlo, estudiarlo, modificarlo y crear forks libremente bajo la licencia GNU GPLv3. Queda prohibida su venta directa o cobro comercial por el acceso; debe permanecer libre, gratuito y abierto para toda la comunidad.
+[CC BY-NC-SA 4.0](LICENSE) — Copyright (c) 2026 Nicolas Mejia Vargas.
 
-Los personajes, las marcas y los mundos de las películas son originales de este proyecto. No es contenido oficial de Anthropic.
+- **Puedes** usar, estudiar, modificar y hacer forks de este proyecto, dando crédito y enlazando el repositorio.
+- **No puedes** vender la skill, los motores ni el código, ni cobrar por acceder a ellos.
+- **Los forks y derivados** se publican con esta misma licencia.
+- **Lo que crees con la skill es tuyo:** tus películas, videos e intros puedes usarlos y venderlos, también comercialmente. Los personajes y mundos de este proyecto (Aguada, Teo…) no entran en ese permiso. Los detalles están en [`LICENSE`](LICENSE).
+
+Los personajes, las marcas y los mundos de las películas son originales de este proyecto, salvo *El Juramento Roto*: un fan film no oficial y sin fines de lucro, ambientado en el mundo de Harry Potter, que no está afiliado a J.K. Rowling, Warner Bros. ni sus licenciatarios. Claude Hollywood tampoco es contenido oficial de Anthropic.
