@@ -228,6 +228,7 @@ Manual en `references/ESCENARIOS.md`; código en `assets/plantilla/motor/escenar
 - **Tela horneada** (Verlet simulada en la carga). Se hornea otra vez para cada gesto.
 - **Agua espejo:** `waterPlane`, con reflejos de sprites y ondas.
 - **Transiciones de mosaico pixel:** `pxWipe`.
+- **Interiores detrás de las ventanas** (`22_interiores.js`): habitaciones 3D reales recortadas al hueco, dibujadas antes que la fachada troquelada; nivel de detalle por tamaño, reflejo con Fresnel, oscuras de día y encendidas de noche (`interiorNightVeil`). Ver «Interiores» en `references/ESCENARIOS.md`.
 - **Personajes pixel** (`elenco.js`):
   - escala en píxeles enteros, sombra cuadrada, reflejo fila a fila, luz del haz sobre sus píxeles;
   - transeúntes generados por forma (`npcDef`) para llenar el mundo.
