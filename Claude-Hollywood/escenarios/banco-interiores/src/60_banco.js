@@ -6,10 +6,10 @@
      20–30 travelling de noche (encendidas y apagadas)
      30–40 plano abierto de noche (muchas ventanas pequeñas: se nota el nivel de detalle)
    El marcador de arriba a la izquierda cuenta ventanas por nivel y mide el tiempo de los interiores y del cuadro.
-   Teclas: I interiores · L nivel de detalle · N noche · F fachadas (con volumen y tiendas ↔ los cartones de la película).
-   URL: ?interiores=0 · ?lod=full|card|flat · ?noche=1|0 · ?fachadas=0
+   Teclas: I interiores · L nivel de detalle · N noche · F fachadas (con volumen y tiendas ↔ los cartones de la película) · C noche por capas.
+   URL: ?interiores=0 · ?lod=full|card|flat · ?noche=1|0 · ?fachadas=0 · ?capas=0
    ===================================================================== */
-const BANCO = (() => { const q = new URLSearchParams(location.search); return { on: q.get('interiores') !== '0', fac: q.get('fachadas') !== '0', lod: q.get('lod') || 'auto', noche: q.get('noche') || 'auto' }; })();
+const BANCO = (() => { const q = new URLSearchParams(location.search); return { on: q.get('interiores') !== '0', fac: q.get('fachadas') !== '0', capas: q.get('capas') !== '0', lod: q.get('lod') || 'auto', noche: q.get('noche') || 'auto' }; })();
 const BLODS = ['auto', 'full', 'card', 'flat'], BNOCHE = ['auto', '1', '0'];
 let FBLDS = [], BWINS = [], BSTATS = { full: 0, card: 0, flat: 0, n: 0 }, BMS = { int: 0, frame: 0 };
 const hud = document.getElementById('hud');
@@ -30,7 +30,7 @@ function bancoFachadas() { FBLDS = facadeStreet(17, CA.X0, CA.X1, { z: CA.ZF }).
 function bancoAcera() { for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) hplane(CAX.walk, k * 1200, k * 1200 + 1200, CA.ZF - 2, CA.ZF + 90, 0); }
 function bancoHud(t) {
   if (!hud) return;
-  hud.textContent = `fachadas ${BANCO.fac ? 'con volumen' : 'cartón'} · interiores ${BANCO.on ? 'sí' : 'no'} · detalle ${BANCO.lod} · ${bancoNight(t) ? 'noche' : 'día'}\n` +
+  hud.textContent = `fachadas ${BANCO.fac ? 'con volumen' : 'cartón'} · interiores ${BANCO.on ? 'sí' : 'no'} · detalle ${BANCO.lod} · ${bancoNight(t) ? (BANCO.capas ? 'noche por capas' : 'noche') : 'día'}\n` +
     `ventanas en pantalla ${BSTATS.n || 0}  (completas ${BSTATS.full || 0} · tarjeta ${BSTATS.card || 0} · plano ${BSTATS.flat || 0})\n` +
     `interiores ${BMS.int.toFixed(1)} ms · cuadro ${BMS.frame.toFixed(1)} ms`;
 }
@@ -38,6 +38,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'i') { BANCO.on = !BANCO.on; }
   if (k === 'f') BANCO.fac = !BANCO.fac;
+  if (k === 'c') BANCO.capas = !BANCO.capas;
   if (k === 'l') BANCO.lod = BLODS[(BLODS.indexOf(BANCO.lod) + 1) % BLODS.length];
   if (k === 'n') BANCO.noche = BNOCHE[(BNOCHE.indexOf(BANCO.noche) + 1) % BNOCHE.length];
 });
@@ -51,16 +52,19 @@ const FILM = {
     if (typeof SOL !== 'undefined') SOL.on = 0;
     camSet(window.__bancoCamO || bancoCam(t));
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#c8d2d8'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
+    /* de noche, el corte de capas va justo delante de las fachadas: los vecinos de la acera y los coches quedan delante del velo */
+    const ZV = CA.ZF - 45, split = n && BANCO.capas ? p => p(ZV, nightLayerSplit) : null;
     if (BANCO.fac) {
       const st = { full: 0, card: 0, flat: 0, n: 0, lit: [] }, ms = { int: 0 };
-      drawCalle(t, { facades: () => facadesDraw(FBLDS, t, { night: n, lod: BANCO.on ? BANCO.lod : 'flat', stats: st, litRects: st.lit, ms }), facadesMirror: () => facadesMirror(FBLDS), floorFx: bancoAcera });
+
+      drawCalle(t, { facades: () => facadesDraw(FBLDS, t, { night: n, lod: BANCO.on ? BANCO.lod : 'flat', stats: st, litRects: st.lit, ms, frontZ: ZV - 1 }), facadesMirror: () => facadesMirror(FBLDS), floorFx: bancoAcera, items: split });
       st.n = st.full + st.card + st.flat; BSTATS = st; BMS.last = ms.int; BMS.int = lerp(BMS.int, ms.int, .1);
     } else {
-      drawCalle(t, { behind: BANCO.on ? () => { const a = performance.now(); BSTATS = interiorWindows(BWINS, { night: n, t, lod: BANCO.lod }); BMS.last = performance.now() - a; BMS.int = lerp(BMS.int, BMS.last, .1); } : null });
+      drawCalle(t, { behind: BANCO.on ? () => { const a = performance.now(); BSTATS = interiorWindows(BWINS, { night: n, t, lod: BANCO.lod }); BMS.last = performance.now() - a; BMS.int = lerp(BMS.int, BMS.last, .1); } : null, items: split });
       if (!BANCO.on) BSTATS = { full: 0, card: 0, flat: 0, n: 0 };
     }
-    if (n) interiorNightVeil([30, 40, 86], .8 * n, BANCO.on || BANCO.fac ? BSTATS.lit : []);   // velo de noche; las encendidas quedan fuera
-    lightsComp(1);
+    if (n) nightLayerCompose([30, 40, 86], .8 * n, BANCO.on || BANCO.fac ? BSTATS.lit : []);   // velo de noche; las encendidas quedan fuera, lo de delante no
+    else lightsComp(1);
     postFx(t, { tone: n ? [206, 214, 255] : [228, 240, 248], vig: .5 });
     BMS.frame = lerp(BMS.frame, performance.now() - f0, .1); bancoHud(t);
   },

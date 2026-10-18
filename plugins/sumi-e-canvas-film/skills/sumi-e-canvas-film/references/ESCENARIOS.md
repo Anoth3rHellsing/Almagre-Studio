@@ -55,6 +55,7 @@ No hace falta fingir el interior como en los juegos (*interior mapping*): el mot
 3. `interiorsOf(S, x, z)` convierte las ventanas de cada edificio a rectángulos del mundo.
 4. Los interiores se dibujan **antes que las fachadas** (en la calle Almagre, con el gancho `drawCalle(t, { behind })`): `interiorWindows(lista, { night, t })`.
 5. De noche: `interiorNightVeil(col, a, st.lit)` en vez de `tint`. Oscurece todo menos las ventanas encendidas, que conservan su detalle; su brillo hacia fuera va a la capa `LGF` (`lightsComp(1)` después del velo).
+6. **Si algo pasa por delante** (coches, vecinos), el velo va por capas: `put(zCorte, nightLayerSplit)` en la lista de profundidad, justo delante de las fachadas, y al final del cuadro `nightLayerCompose(col, a, st.lit)` en lugar de `interiorNightVeil` + `lightsComp(1)`. El fondo recibe el velo con huecos y el brillo de las ventanas; el primer plano, el mismo velo sin huecos y por encima del brillo. Cuesta cuatro copias de pantalla completa (baratas con GPU; ~15–30 ms en CPU).
 
 **Nivel de detalle** por ancho del hueco en pantalla: desde `INT.LOD_FULL` (54 px), la habitación completa; desde `INT.LOD_CARD` (20 px), solo el fondo y los muebles a su profundidad real (el paralaje sigue siendo correcto); por debajo, un tono plano. Se fuerza con `o.lod`.
 
@@ -63,7 +64,7 @@ No hace falta fingir el interior como en los juegos (*interior mapping*): el mot
 - **De noche** se encienden unas 45 % (de día, 14 %); algunas con la tele puesta (parpadeo azul, función de t).
 - **El grosor del muro** (jambas de 22 cm) y una cortina justo detrás del vidrio.
 
-**Banco de pruebas:** `escenarios/banco-interiores/` (`python build.py`) usa la calle Almagre sin tocar la película. Teclas: I (interiores), L (detalle), N (noche), F (fachadas); `?interiores=0` y `?fachadas=0` para comparar con las fachadas originales.
+**Banco de pruebas:** `escenarios/banco-interiores/` (`python build.py`) usa la calle Almagre sin tocar la película. Teclas: I (interiores), L (detalle), N (noche), F (fachadas), C (noche por capas); `?interiores=0`, `?fachadas=0` y `?capas=0` para comparar con las fachadas originales.
 
 ## Fachadas con volumen y tiendas (`23_fachadas.js`)
 
