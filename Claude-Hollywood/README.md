@@ -76,7 +76,8 @@ python herramientas/hoja.py prueba hoja.png 30 90 175                   # hoja d
 python herramientas/rendimiento.py ruta/pelicula.html 30 90 420         # ms por fotograma (CPU)
 python herramientas/audio.py ruta/pelicula.html                         # todos los eventos de sonido + reproducción a saltos
 node herramientas/notas.js motor/juramento-ep2/dist/_all.js             # notas que faltan en NOTE
-python herramientas/video.py peliculas/tiembla-fermin.html fermin.mp4 # MP4 para YouTube (1080p30; --fps 60, --w 2560 --h 1440, --jobs N; requiere ffmpeg)
+cd peliculas && python ../herramientas/video.py                        # todas las películas de la carpeta → .mp4 al lado (YouTube, 1080p30; requiere ffmpeg)
+python herramientas/video.py peliculas/tiembla-fermin.html            # solo una (opciones: --fps 60, --w 2560 --h 1440, --desde/--hasta, --jobs N)
 ```
 
 Cualquier película acepta `?t=SEGUNDOS` en la URL para abrir en modo prueba en ese instante.
