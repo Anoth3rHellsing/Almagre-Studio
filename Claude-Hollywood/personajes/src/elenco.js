@@ -480,6 +480,82 @@ npcDef('becario', 'Becario de Sinergia', 'Caja de cartón con corbata y diadema;
     for (let r = 9; r <= 12; r++) { g[r][cx - 1] = 'R'; g[r][cx] = 'R'; } g[12][cx - 2] = 'R'; g[12][cx + 1] = 'R'; g[9][cx - 1] = 'R';   // corbata
     g[2][cx - 7] = 'h'; g[3][cx - 7] = 'h'; g[4][cx - 7] = 'm'; g[0][cx - 6] = 'h'; for (let c = cx - 5; c < cx + 6; c++) g[0][c] = c === cx - 5 ? 'h' : g[0][c]; g[5][cx - 7] = 'h'; g[6][cx - 6] = 'h';   // diadema con micro
     if (o.angry) { g[3][cx - 4] = 'K'; g[3][cx - 3] = 'K'; g[3][cx + 2] = 'K'; g[3][cx + 3] = 'K'; } });
+/* =====================================================================
+   FRECUENCIA MEDIALUNA · la DJ y la abuela del hotel
+   ===================================================================== */
+/* LOLA FRECUENCIA · radio de transistores rosa; la antena es su coleta. Locutora pop: burbujeante, coqueta, rápida.
+   Opciones: blink, happy, wide, sad, sing (boca abierta), tears (lágrimas), sleep, phones (cascos puestos), shades (gafas en el asa),
+   legL/legR. Mira a la derecha. */
+ELENCO.lola = {
+  nombre: 'Lola Frecuencia', rol: 'Locutora de radio pop (Radio Chicle → Radio Medialuna 88.8)', pelicula: 'Frecuencia Medialuna',
+  voz: { base: 622, paso: 1.06, onda: 'square' },
+  pal: { K: PXK, P: [236, 120, 168], p: [190, 84, 132], C: [252, 236, 214], c: [214, 192, 170], k: [60, 40, 56], R: [230, 60, 70], E: [255, 150, 160], T: [255, 255, 255],
+    A: [200, 204, 214], a: [130, 134, 146], B: [110, 210, 255], H: [60, 60, 70], h: [110, 110, 122], Y: [255, 214, 80] },
+  cell: 3.1, foot: 11,
+  frame(o = {}) {
+    const W = 24, Hh = 32, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    const X0 = 2, X1 = 19, Y0 = 9, Y1 = 26;
+    /* antena-coleta: sale del lado derecho de arriba y se inclina hacia atrás (izquierda), con bola en la punta */
+    for (let i = 0; i < 8; i++) set(17 - Math.round(i * .55), 8 - i, 'A'); set(12, 0, 'K'); set(13, 0, 'R'); set(12, 1, 'R'); set(13, 1, 'R');
+    /* asa */
+    for (let x = 6; x <= 14; x++) set(x, 6, 'K'); set(5, 7, 'K'); set(15, 7, 'K'); set(5, 8, 'K'); set(15, 8, 'K');
+    if (o.shades) { for (let x = 7; x <= 13; x++) set(x, 5, 'k'); set(8, 5, 'T'); }
+    /* cuerpo */
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) set(x, y, x === X0 || x === X1 || y === Y0 || y === Y1 ? 'K' : x > X1 - 3 ? 'p' : 'P');
+    set(X0, Y0, '.'); set(X1, Y0, '.'); set(X0, Y1, '.'); set(X1, Y1, '.');
+    /* el panel de la cara (crema) con ojos, mejillas y boca */
+    for (let y = 11; y <= 17; y++) for (let x = 4; x <= 15; x++) set(x, y, y === 11 || y === 17 || x === 4 || x === 15 ? 'c' : 'C');
+    const eyes = [[5, 13], [12, 13]];
+    for (const [ex, ey] of eyes) { if (o.blink || o.sleep) { set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 2, ey + 1, 'K'); }
+      else if (o.happy) { set(ex, ey + 1, 'K'); set(ex + 1, ey, 'K'); set(ex + 2, ey + 1, 'K'); }
+      else { set(ex, ey, 'K'); set(ex + 1, ey, o.wide ? 'T' : 'K'); set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 1, ey, 'T'); if (o.wide) { set(ex, ey - 1, 'K'); set(ex + 1, ey - 1, 'K'); } }
+      if (o.sad) { set(ex + (ex < 9 ? 1 : 0), ey - 1, 'K'); }
+      if (o.tears) { set(ex, ey + 2, 'B'); set(ex, ey + 3, 'B'); } }
+    set(5, 16, 'E'); set(14, 16, 'E');
+    if (o.sing) { set(9, 15, 'K'); set(10, 15, 'K'); set(9, 16, 'R'); set(10, 16, 'R'); } else if (o.sad) { set(9, 16, 'K'); set(10, 16, 'K'); set(8, 17, 'c'); } else { set(9, 16, 'K'); set(10, 16, 'K'); set(8, 15, 'K'); set(11, 15, 'K'); }   // sonrisa
+    /* el dial de sintonía arriba a la derecha y la rejilla del altavoz abajo */
+    for (let x = 16; x <= 17; x++) for (let y = 11; y <= 14; y++) set(x, y, 'C'); set(16, 12, 'R'); set(17, 13, 'R');
+    for (let y = 19; y <= 24; y++) for (let x = 4; x <= 15; x++) set(x, y, (x + y) % 2 ? 'p' : 'k');
+    set(17, 20, 'Y'); set(17, 23, 'Y');
+    /* cascos */
+    if (o.phones) { for (let x = 3; x <= 18; x++) set(x, 8, 'H'); set(1, 12, 'H'); set(1, 13, 'H'); set(1, 14, 'h'); set(2, 9, 'H'); set(2, 10, 'H'); set(2, 11, 'H'); set(20, 12, 'H'); set(20, 13, 'H'); set(20, 14, 'h'); set(19, 9, 'H'); set(19, 10, 'H'); set(19, 11, 'H'); }
+    /* patitas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[6, 0], [13, 1]].forEach(([x0, i]) => { for (let y = Y1 + 1; y <= Y1 + 3 - lift[i]; y++) { set(x0, y, 'K'); set(x0 + 1, y, 'K'); } });
+    return g;
+  },
+};
+/* DOÑA PAZ · ovillo de lana lila con dos agujas de tejer en el moño, gafas redondas y chal. Dueña del Hotel Medialuna;
+   de niña escuchaba radionovelas a escondidas. Opciones: blink, happy, wide, sad, tears, legL/legR */
+ELENCO.paz = {
+  nombre: 'Doña Paz', rol: 'Dueña del Hotel Medialuna', pelicula: 'Frecuencia Medialuna',
+  voz: { base: 330, paso: 1.03, onda: 'triangle' },
+  pal: { K: PXK, L: [196, 160, 214], l: [150, 112, 172], N: [214, 170, 100], G: [214, 176, 96], T: [255, 255, 255], E: [244, 142, 150], S: [150, 50, 70], s: [110, 34, 52], B: [110, 210, 255], j: [70, 60, 74] },
+  cell: 3.1, foot: 11,
+  frame(o = {}) {
+    const W = 24, Hh = 28, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    const cx = 11.5, cy = 14, R = 9.2;
+    /* el ovillo: disco con hebras curvas */
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const d = Math.hypot(x - cx, (y - cy) * 1.05); if (d <= R) set(x, y, d > R - 1 ? 'K' : ((Math.round((x * .7 + y * 1.3)) % 4 === 0) ? 'l' : 'L')); }
+    /* el moño de lana con las agujas cruzadas */
+    for (let y = 2; y <= 5; y++) for (let x = 9; x <= 14; x++) { const d = Math.hypot(x - 11.5, y - 3.6); if (d <= 2.6) set(x, y, d > 1.8 ? 'K' : 'L'); }
+    for (let i = 0; i < 6; i++) { set(7 + i, 1 + i * .6 | 0, 'N'); set(16 - i, 1 + i * .6 | 0, 'N'); }
+    /* gafas redondas y ojos */
+    for (const ex of [7, 14]) { for (const [dx, dy] of [[-1, -1], [0, -2], [1, -2], [2, -1], [2, 0], [2, 1], [1, 2], [0, 2], [-1, 1], [-1, 0]]) set(ex + dx, 12 + dy, 'G');
+      if (o.blink) { set(ex, 13, 'K'); set(ex + 1, 13, 'K'); } else if (o.happy) { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex - 0, 13, 'L'); } else { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex, 13, 'K'); set(ex + 1, 13, 'K'); set(ex + (o.wide ? 0 : 1), 12, 'T'); }
+      if (o.tears) { set(ex, 15, 'B'); set(ex, 16, 'B'); } }
+    for (let x = 9; x <= 12; x++) set(x, 12, 'G');
+    set(6, 15, 'E'); set(16, 15, 'E');
+    if (o.happy) { set(10, 16, 'K'); set(11, 17, 'K'); set(12, 17, 'K'); set(13, 16, 'K'); } else if (o.sad) { set(10, 17, 'K'); set(11, 16, 'K'); set(12, 16, 'K'); set(13, 17, 'K'); } else { set(11, 16, 'K'); set(12, 16, 'K'); }
+    /* el chal sobre los hombros */
+    for (let y = 18; y <= 21; y++) for (let x = 3; x <= 20; x++) { const d = Math.hypot(x - cx, (y - cy) * 1.05); if (d <= R && d > R - 1) continue; if (d < R) set(x, y, y === 18 ? 's' : (x + y) % 3 ? 'S' : 's'); }
+    set(11, 22, 'S'); set(12, 22, 'S'); set(11, 23, 's');
+    /* patitas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[8, 0], [14, 1]].forEach(([x0, i]) => { for (let y = 24; y <= 26 - lift[i]; y++) { set(x0, y, 'j'); set(x0 + 1, y, 'j'); } });
+    /* contorno exterior de todo */
+    const out = g.map(r => r.slice()); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
+    return out;
+  },
+};
 const NPCS = ['mateo', 'ines', 'lucia', 'anselmo', 'carmen', 'ivan', 'nora'];
 /* ---------- cuadro → lienzo (con caché) ---------- */
 const PX_CACHE = new Map();
