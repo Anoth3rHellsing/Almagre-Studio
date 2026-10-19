@@ -192,7 +192,8 @@ ELENCO.valeria = {
 ELENCO.ramiro = {
   nombre: 'Ramiro Lagos', rol: 'Ánade del estanque del Parque del Invernadero', pelicula: 'Entre el Vapor y el Bit',
   voz: { base: 196, paso: 1.02, onda: 'pulse' },
-  pal: { K: PXK, G: [44, 118, 76], g: [30, 82, 56], T: [255, 255, 255], Y: [236, 196, 60], W: [244, 244, 240], B: [130, 72, 52], S: [184, 184, 178], s: [112, 112, 118] },
+  pal: { K: PXK, G: [44, 118, 76], g: [30, 82, 56], T: [255, 255, 255], Y: [236, 196, 60], W: [244, 244, 240], B: [130, 72, 52], S: [184, 184, 178], s: [112, 112, 118],
+    C: [196, 164, 112], c: [148, 116, 74], F: [74, 64, 60], f: [28, 24, 28], k: [34, 32, 40], O: [232, 130, 40] },
   cell: 2.6, foot: 8,
   base: [
     '........KKKK......',
@@ -208,7 +209,24 @@ ELENCO.ramiro = {
     '.KSSSSSSSSSSSSK...',
     '..KKSSSSSSSSKK....',
     '....KKKKKKKKK.....'],
-  frame(o = {}) { const g = gridOf(this.base); if (o.quack) { g[3][14] = 'Y'; g[3][15] = 'K'; g[3][16] = '.'; g[4][15] = 'K'; g[4][16] = 'Y'; g[4][17] = '.'; } if (o.blink) { g[2][9] = 'G'; g[2][10] = 'K'; } if (o.chick) for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if ('GgBSs'.includes(g[y][x])) g[y][x] = y < 5 ? 'Y' : 'Y'; return gridPad(g, 6); },
+  /* agente secreto (Licencia para graznar): spy = gabardina y fedora · shades = gafas · angry = ceño · chop = ala de kárate
+     feet = patas para andar en tierra (step 0/1 = paso; kick = patada) · quack, blink, chick como siempre */
+  frame(o = {}) { const g = gridOf(this.base);
+    if (o.quack) { g[3][14] = 'Y'; g[3][15] = 'K'; g[3][16] = '.'; g[4][15] = 'K'; g[4][16] = 'Y'; g[4][17] = '.'; }
+    if (o.blink) { g[2][9] = 'G'; g[2][10] = 'K'; }
+    if (o.chick) for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if ('GgBSs'.includes(g[y][x])) g[y][x] = 'Y';
+    if (o.spy) { for (let y = 5; y < g.length; y++) for (let x = 0; x < g[y].length; x++) { const c = g[y][x]; if (c === 'B' || c === 'S') g[y][x] = 'C'; else if (c === 's' || c === 'W') g[y][x] = 'c'; }
+      for (let x = 7; x <= 13; x++) if (g[9][x] === 'C') g[9][x] = 'f'; g[9][11] = 'Y'; }
+    if (o.shades) { g[2][7] = 'k'; g[2][8] = 'k'; g[2][9] = 'T'; g[2][10] = 'k'; g[2][11] = 'k'; g[2][12] = 'k'; g[3][8] = 'k'; g[3][9] = 'k'; g[3][10] = 'k'; }
+    if (o.angry) { g[1][9] = 'K'; g[1][10] = 'K'; g[1][11] = 'K'; }
+    if (o.chop) { const w = o.spy ? 'C' : 'S'; g[6][14] = 'K'; g[6][15] = 'K'; g[6][16] = 'K'; g[7][14] = w; g[7][15] = w; g[7][16] = w; g[7][17] = 'K'; g[8][16] = 'K'; g[8][17] = 'K'; }
+    if (o.feet) { const st = o.step ? 1 : 0;
+      const F = o.kick ? ['......KYK...KYYYYK', '.....KYYK.........'] : st ? ['.....KYK....KYK...', '....KYYK...KYYK...'] : ['......KYK..KYK....', '.....KYYK.KYYK....'];
+      for (const r of F) g.push(r.split('')); }
+    const out = gridPad(g, 6);
+    if (o.spy || o.fedora) { const put = (y, x0, str) => str.split('').forEach((c, i) => { if (c !== '.') out[y][x0 + i] = c; });
+      put(2, 7, 'KKKKKK'); put(3, 6, 'KFFFFFFK'); put(4, 6, 'KffffffK'); put(5, 3, 'KKFFFFFFFFFFKK'); put(6, 4, 'KKKKKKKKKKKK'); }
+    return out; },
 };
 /* =====================================================================
    PERSONAJES ANTERIORES (para mantener la familia consistente)
@@ -438,6 +456,49 @@ npcDef('ivan', 'Iván Salcedo', 'Botella de leche; repartidor madrugador', { R: 
   [[2, 'R'], [2, 'M'], [2, 'M'], [3, 'M'], [4, 'M'], [5, 'M'], [5, 'L'], [5, 'L'], [5, 'M'], [5, 'M'], [5, 'M'], [5, 'M'], [5, 'M']], 8, { base: 380, onda: 'square' });
 npcDef('nora', 'Nora Echeverría', 'Lata de té con flores; maestra de primaria', { S: [230, 214, 170], s: [190, 172, 130], R: [90, 140, 120], r: [64, 110, 92], Y: [240, 150, 160], y: [200, 120, 130] },
   [[5, 'S'], [5, 'R'], [5, 'R'], [5, 'Y'], [5, 'R'], [5, 'R'], [5, 'R'], [5, 'Y'], [5, 'R'], [5, 'R'], [5, 'S']], 4, { base: 560, onda: 'triangle' });
+/* =====================================================================
+   LICENCIA PARA GRAZNAR · el villano y sus becarios
+   ===================================================================== */
+/* DOCTOR BEIGE · archivador de tres cajones, monóculo y bigote de manillar. Quiere que todo Almagre sea gris,
+   tridimensional, inanimado y corporativo. Opciones: blink, angry, laugh (boca abierta bajo el bigote), wide, point (brazo
+   hacia la derecha), party (al final, el rayo invertido lo deja de colores y con gorro de fiesta), legL/legR */
+ELENCO.beige = {
+  nombre: 'Doctor Beige', rol: 'Archivador villano; dueño de Sinergia S.A. y de la Isla Gris', pelicula: 'Licencia para graznar',
+  voz: { base: 147, paso: 1.02, onda: 'pulse' },
+  pal: { K: PXK, B: [214, 200, 170], b: [172, 158, 128], H: [150, 152, 160], h: [96, 98, 108], M: [214, 176, 96], m: [214, 236, 244], T: [255, 255, 255], R: [118, 40, 50], r: [80, 26, 34], E: [226, 150, 130],
+    P: [236, 92, 124], Y: [252, 214, 80], G: [96, 196, 120], U: [96, 150, 236], k: [40, 40, 46] },
+  cell: 3.4, foot: 13,
+  frame(o = {}) {
+    const W = 27, Hh = 36, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    const X0 = 3, X1 = 23, Y0 = 2, Y1 = 31, body = o.party ? (y => 'PYGU'[Math.floor((y - Y0) / 4) % 4]) : (() => 'B');
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) set(x, y, x === X0 || x === X1 || y === Y0 || y === Y1 ? 'K' : x > X1 - 3 ? 'b' : body(y));
+    for (const yd of [12, 22]) for (let x = X0 + 1; x < X1; x++) { set(x, yd, 'K'); set(x, yd + 1, 'b'); }   // juntas de los cajones
+    for (const yh of [27]) { for (let x = 11; x <= 15; x++) set(x, yh, 'H'); set(10, yh, 'K'); set(16, yh, 'K'); for (let x = 11; x <= 15; x++) set(x, yh + 1, 'h'); }   // tiradores
+    /* la cara en el cajón de arriba: ojos, monóculo, cejas, bigote y la boca */
+    const eyes = [[8, 6], [16, 6]];
+    for (const [ex, ey] of eyes) { if (o.blink) { set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 2, ey + 1, 'K'); } else { set(ex, ey, 'K'); set(ex + 1, ey, o.wide ? 'T' : 'K'); set(ex + 2, ey, 'K'); set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 2, ey + 1, 'K'); if (o.wide) { set(ex, ey - 1, 'K'); set(ex + 2, ey - 1, 'K'); } else set(ex + 1, ey, 'T'); }
+      if (o.angry) { set(ex - (ex < 12 ? 0 : 1), ey - 2, 'K'); set(ex + 1, ey - 2, 'K'); set(ex + 2 + (ex < 12 ? 1 : 0), ey - 3 + (ex < 12 ? 1 : 0), 'K'); } }
+    for (const [dx, dy] of [[-1, -1], [0, -2], [1, -2], [2, -2], [3, -1], [4, 0], [4, 1], [3, 2], [2, 3], [1, 3], [0, 3], [-1, 2], [-2, 1], [-2, 0]]) set(17 + dx, 6 + dy, 'M');   // monóculo
+    set(20, 9, 'M'); set(21, 10, 'M'); set(21, 11, 'M');   // la cadenita
+    const mY = 10; for (let x = 8; x <= 18; x++) set(x, mY, 'k'); for (const [x, y] of [[7, 9], [6, 8], [19, 9], [20, 8], [9, 11], [17, 11]]) set(x, y, 'k');   // bigote de manillar
+    if (o.laugh) { set(10, 11, 'K'); set(16, 11, 'K'); for (let x = 11; x <= 15; x++) set(x, 11, 'r'); }
+    /* corbata gris oscuro en el cajón del medio */
+    if (!o.party) for (let y = 13; y <= 21; y++) { const w = y < 15 ? 1 : y < 20 ? 2 : 1; for (let x = 13 - w; x <= 13 + w - (y < 15 ? 0 : 1); x++) set(x, y, y === 13 ? 'K' : 'R'); }
+    if (o.party) { for (const [x, y] of [[13, -1], [12, 0], [13, 0], [14, 0], [11, 1], [12, 1], [13, 1], [14, 1], [15, 1]]) set(x, y + 0, 'P'); set(13, 0, 'Y'); }
+    /* el brazo que señala (una regla de oficina) */
+    if (o.point) for (let x = X1 + 1; x < W; x++) { set(x, 16, 'K'); set(x, 17, 'h'); set(x, 18, 'K'); }
+    /* patitas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[6, 0], [18, 1]].forEach(([x0, i]) => { for (let y = Y1 + 1; y <= Y1 + 3 - lift[i]; y++) for (let x = x0; x < x0 + 3; x++) set(x, y, 'K'); });
+    return g;
+  },
+};
+/* LOS BECARIOS DE SINERGIA · cajas de cartón con corbata y diadema (los secuaces). Opciones: blink, happy, wide, angry, legL/legR, open (la caja abierta: el disfraz de Ramiro) */
+const BOX = [[6, 'c'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C']];
+npcDef('becario', 'Becario de Sinergia', 'Caja de cartón con corbata y diadema; secuaz del Doctor Beige', { C: [200, 156, 100], c: [166, 120, 70], A: [228, 210, 160], R: [70, 72, 86], h: [40, 40, 46], m: [120, 124, 132] }, BOX, 5, { base: 233, onda: 'square' },
+  (g, cx, o) => { for (let r = 1; r <= 13; r++) { g[r][cx - 1] = 'A'; } for (let c = cx - 6; c < cx + 6; c++) g[1][c] = 'c';   // la cinta y las solapas
+    for (let r = 9; r <= 12; r++) { g[r][cx - 1] = 'R'; g[r][cx] = 'R'; } g[12][cx - 2] = 'R'; g[12][cx + 1] = 'R'; g[9][cx - 1] = 'R';   // corbata
+    g[2][cx - 7] = 'h'; g[3][cx - 7] = 'h'; g[4][cx - 7] = 'm'; g[0][cx - 6] = 'h'; for (let c = cx - 5; c < cx + 6; c++) g[0][c] = c === cx - 5 ? 'h' : g[0][c]; g[5][cx - 7] = 'h'; g[6][cx - 6] = 'h';   // diadema con micro
+    if (o.angry) { g[3][cx - 4] = 'K'; g[3][cx - 3] = 'K'; g[3][cx + 2] = 'K'; g[3][cx + 3] = 'K'; } });
 const NPCS = ['mateo', 'ines', 'lucia', 'anselmo', 'carmen', 'ivan', 'nora'];
 /* ---------- cuadro → lienzo (con caché) ---------- */
 const PX_CACHE = new Map();
@@ -458,7 +519,9 @@ function elencoFace(id, o = {}) {
 }
 
 const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { sleep: true }], ['sorpresa', { wide: true, mouthO: true }], ['feliz', { happy: true }], ['agotado', { tired: true, flat: true }], ['corre', { legL: 2 }], ['zuecos', { clogs: true, legR: 1 }], ['cuaderno', { top: 'cuaderno', clogs: true }], ['café', { cup: true, clogs: true }], ['sorbo', { cup: true, sip: true, happy: true, clogs: true }], ['sonrojo', { blush: true, happy: true }], ['enamorado', { love: true, blush: true }]],
-  ramiro: [['nada', {}], ['cuac', { quack: true }], ['patito', { chick: true }]],
+  beige: [['quieto', {}], ['risa', { laugh: true }], ['furioso', { angry: true, point: true }], ['sorpresa', { wide: true }], ['de fiesta', { party: true, laugh: true }]],
+  becario: [['quieto', {}], ['enfadado', { angry: true }], ['camina', { legL: 1 }]],
+  ramiro: [['nada', {}], ['cuac', { quack: true }], ['patito', { chick: true }], ['agente', { spy: true, feet: true }], ['gafas', { spy: true, shades: true, feet: true }], ['kárate', { spy: true, chop: true, angry: true, feet: true, kick: true }]],
   valeria: [['quieta', {}], ['guiño', { wink: true }], ['feliz', { happy: true }], ['sorpresa', { wide: true, mouthO: true }], ['sonrojo', { blush: true, happy: true }], ['enamorada', { love: true, blush: true }], ['triste', { sad: true }]],
   rosa: [['quieta', {}], ['parpadeo', { blink: true }], ['feliz', { happy: true }], ['camina', { legL: 1 }]],
   fermin: [['quieto', {}], ['parpadeo', { blink: true }], ['linterna', { arms: 'torch' }], ['grito', { mouthO: true, wide: true, arms: 'up', melt: true, sweat: true }], ['corre', { legL: 2, arms: 'torch', wide: true }], ['feliz', { happy: true }], ['sonrisa', { smile: true, arms: 'torch' }], ['aspiradora', { arms: 'hose', happy: true }], ['teléfono', { arms: 'phone', flat: true }], ['sábana', { sheet: true, arms: 'up', ph: 1 }], ['empapado', { wet: true, wide: true }], ['espalda', { back: true, arms: 'torch' }]],
