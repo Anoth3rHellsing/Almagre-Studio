@@ -14,11 +14,12 @@ function ferS1(t) {
   return { x: -175, z: 440, y: 56, f: { arms: 'phone', worry: true, flat: t > 52.2, blink }, fear: .8, flip: true };
 }
 function camS1(t) {
+  const F = (d, o = {}) => encuadre(o.x ?? 0, 448, d, { ys: -100, sy: 40, cy: -130, ...o });
   if (t < 8) return camKeys(t, [[0, { x: 0, y: -150, z: -150, zoom: 1.12, ty: 50 }], [8, { x: 0, y: -132, z: -40, zoom: 1.45, ty: 64 }]]);
-  if (t < 20) return camKeys(t, [[12.6, { x: 10, y: -110, z: 120, zoom: 1.9, ty: 70 }], [20, { x: 20, y: -110, z: 130, zoom: 2.0, ty: 70 }]]);
-  if (t < 30) return camKeys(t, [[26, { x: 0, y: -116, z: 180, zoom: 2.4, ty: 74 }], [30, { x: 0, y: -116, z: 200, zoom: 2.6, ty: 74 }]]);
-  if (t < 48.4) return camKeys(t, [[41.5, { x: 0, y: -110, z: 240, zoom: 2.8, ty: 70 }], [46.8, { x: 0, y: -110, z: 250, zoom: 3.2, ty: 70 }], [48, { x: -60, y: -120, z: 100, zoom: 1.6, ty: 60, cut: true }]]);
-  return camKeys(t, [[48, { x: -60, y: -120, z: 100, zoom: 1.6, ty: 60 }], [53.4, { x: -120, y: -126, z: 200, zoom: 2.2, ty: 60 }]]);
+  if (t < 20) return camKeys(t, [[12.6, F(360, { x: 10 })], [20, F(310, { x: 20 })]]);
+  if (t < 30) return camKeys(t, [[26, F(300)], [30, F(270)]]);
+  if (t < 48) return camKeys(t, [[41.5, F(320)], [46.8, F(240, { sy: 30 })]]);
+  return camKeys(t, [[48, encuadre(-90, 444, 520, { ys: -100, sy: 60, cy: -140 })], [53.4, encuadre(-150, 440, 380, { ys: -110, sy: 50, cy: -140 })]]);
 }
 function scene1(t) {
   const ins = s1Insert(t);
@@ -41,8 +42,12 @@ function ferS2(t) {
 }
 const sevS2 = t => ({ x: -40, z: -2000, y: 0, f: { umbrella: true, lantern: t < 96, happy: (t > 77.4 && t < 79.5) || (t > 94.5 && t < 96.5), card: t > 96.2 && t < 98.6, blink: (t * .3) % 1 < .05, wide: t > 81 && t < 82 } });
 function camS2(t) {
-  return camKeys(t, [[56.5, { x: 0, y: -1480, z: -1100, zoom: 1.3, ty: 50 }], [62, { x: -200, y: -1150, z: -1500, zoom: 1.08, ty: 40 }], [68.5, { x: -650, y: -720, z: -1350, zoom: 1.0, ty: 10 }], [73.5, { x: -300, y: -260, z: -2650, zoom: 1.1, ty: 100 }],
-    [97, { x: -260, y: -170, z: -2480, zoom: 1.25, ty: 80 }], [101, { x: -20, y: -260, z: -2560, zoom: 1.0, ty: 70 }], [109, { x: 0, y: -300, z: -1100, zoom: 1.1, ty: 60 }], [117, { x: 0, y: -330, z: -760, zoom: 1.15, ty: 40 }]]);
+  const two = d => encuadre(-105, -2005, d, { ys: -60, sy: 130, cy: -170 }), follow = tt => { const B = ferS2(tt); return encuadre(B.x * .5, B.z, 640, { ys: -60, sy: 190, cy: -270 }); };
+  if (t < 80.5) return camKeys(t, [[56.5, { x: 0, y: -1480, z: -1100, zoom: 1.3, ty: 50 }], [62, { x: -200, y: -1150, z: -1500, zoom: 1.08, ty: 40 }], [68.5, { x: -650, y: -720, z: -1350, zoom: 1.0, ty: 10 }], [73.5, encuadre(-380, -2020, 900, { ys: -60, sy: 170, cy: -220 })], [80.5, two(470)]]);
+  if (t < 99.5) return camKeys(t, [[80.5, two(470)], [99.5, two(400)]]);
+  if (t < 101.5) return camKeys(t, [[99.5, two(400)], [101.5, follow(101.5)]]);
+  if (t < 109.5) return follow(t);
+  return camKeys(t, [[109.5, follow(109.5)], [111, encuadre(0, -40, 560, { ys: -135, sy: 120, cy: -230 })], [117, encuadre(0, -40, 430, { ys: -135, sy: 110, cy: -220 })]]);
 }
 function extRoomsNight(t, o = {}) {
   return {

@@ -363,19 +363,19 @@ function ghostFrame(spec, o, extra) {
   if (extra) extra(P, cx, top, o);
   return P;
 }
-const ghostDef = (id, nombre, rol, voz, spec, pal, extra) => { ELENCO[id] = { nombre, rol, pelicula: '¡Tiembla, Fermín!', ghost: true, voz, pal: { ...GHOST_PAL, ...pal }, cell: spec.cell, foot: spec.cx, frame(o = {}) { return ghostFrame(spec, o, extra); } }; };
+const ghostDef = (id, nombre, rol, voz, spec, pal, extra) => { ELENCO[id] = { nombre, rol, pelicula: '¡Tiembla, Fermín!', ghost: true, voz, pal: { ...GHOST_PAL, ...pal }, cell: spec.cell, foot: spec.cx, faceRect: spec.face, frame(o = {}) { return ghostFrame(spec, o, extra); } }; };
 ghostDef('rosaura', 'Doña Rosaura Ulloa', 'Fantasma de la señora de la casa; collar de perlas y velo. Tararea el vals de la familia.', { base: 330, onda: 'triangle' },
-  { w: 26, cx: 13, top: 6, cell: 3.6, eye: 6, arm: 9, hw: [3, 5, 6, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11] },
+  { w: 26, cx: 13, top: 6, cell: 3.6, face: [1, 1, 27, 23], eye: 6, arm: 9, hw: [3, 5, 6, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11] },
   { V: [190, 160, 230, 190], v: [150, 120, 200, 200], P: [252, 248, 236, 255], p: [200, 190, 180, 255] },
   (P, cx, top) => { gridPut(P, cx - 4, top - 4, ['...vv...', '.vVVVVv.', 'vVVVVVVv', 'V.VVVV.V']); for (let x = cx - 6; x <= cx + 5; x += 2) if (P[top + 13] && P[top + 13][x] !== '.') { P[top + 13][x] = 'P'; P[top + 13][x + 1] = 'p'; } P[top + 14][cx] = 'P'; });
 ghostDef('evaristo', 'Don Evaristo Ulloa', 'Fantasma del señor de la casa; chistera, monóculo y bigote de manubrio. Lee el periódico de 1887.', { base: 220, onda: 'pulse' },
-  { w: 26, cx: 13, top: 8, cell: 3.5, eye: 4, arm: 8, hw: [5, 6, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10] },
+  { w: 26, cx: 13, top: 8, cell: 3.5, face: [1, 0, 27, 22], eye: 4, arm: 8, hw: [5, 6, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10] },
   { H: [34, 32, 40, 235], h: [70, 66, 84, 235], R: [150, 40, 50, 235], M: [230, 190, 80, 255], m: [200, 230, 255, 140] },
   (P, cx, top, o) => { gridPut(P, cx - 6, top - 8, ['..HHHHHHHH..', '..HhHHHHHH..', '..HhHHHHHH..', '..HhHHHHHH..', '..RRRRRRRR..', 'HHHHHHHHHHHH']);
     if (!o.mouthO) gridPut(P, cx - 5, top + 8, ['kk......kk', '.kkk..kkk.', '...kkkk...']);
     if (!o.wide && !o.blink) gridPut(P, cx, top + 3, ['MMMMM', 'Mm..M', 'M...M', 'MMMMM']); gridPut(P, cx + 4, top + 7, ['M', 'M', '.M']); });
 ghostDef('pituca', 'Pituca Ulloa', 'Fantasmita de la hija pequeña; lazo rosa y coletas. Juega con canicas y se ríe de todo.', { base: 880, onda: 'square' },
-  { w: 20, cx: 10, top: 5, cell: 3.0, eye: 4, arm: 7, hw: [3, 5, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8] },
+  { w: 20, cx: 10, top: 5, cell: 3.0, face: [0, 1, 21, 18], eye: 4, arm: 7, hw: [3, 5, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8] },
   { R: [244, 120, 170, 240], r: [200, 80, 130, 240] },
   (P, cx, top) => { gridPut(P, cx - 5, top - 3, ['RR......RR', 'RrR.RR.RrR', '.RRRrrRRR.', '..RR..RR..']); });
 /* =====================================================================

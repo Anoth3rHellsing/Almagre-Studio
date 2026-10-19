@@ -10,6 +10,9 @@ function camKeys(t, K) {
   for (let i = 0; i < K.length - 1; i++) { const [a, A] = K[i], [b, B] = K[i + 1]; if (t < b) { if (B.cut) return A; const u = eio((t - a) / (b - a)), o = {}; for (const k of ['x', 'y', 'z', 'zoom', 'ty']) o[k] = lerp(A[k] ?? 0, B[k] ?? 0, u); return o; } }
   return K[K.length - 1][1];
 }
+/* encuadre: cámara a distancia d delante del sujeto (x, z), a la altura cy, con el punto (x, ys, z) a la altura sy de la pantalla
+   (sy en unidades: 0 = centro, +500 = borde de abajo). Así el personaje nunca se sale por abajo al acercar la cámara. */
+function encuadre(x, z, d, o = {}) { const zoom = o.zoom ?? 1, cy = o.cy ?? -150, ys = o.ys ?? -55, sy = o.sy ?? 100, s = FOC * zoom / d; return { x: x + (o.dx ?? 0), y: cy, z: z - d, zoom, ty: sy - (ys - cy) * s, ...(o.cut ? { cut: true } : {}) }; }
 /* ruta: [[t, x, z, y], …] → posición, si se mueve y hacia dónde */
 function route(t, P) {
   if (t <= P[0][0]) return { x: P[0][1], z: P[0][2], y: P[0][3] ?? 0, moving: false, dir: 1 };
@@ -21,19 +24,19 @@ const legs = (t, k = 1) => { const st = Math.floor(t * 8 * k); return { legL: st
 const trem = (t, k) => k ? (Math.sin(t * 61) * 1.4 + Math.sin(t * 37.3) * .8) * k : 0;
 /* la bolsa de la aspiradora con Pituca dentro: brilla rosa y se retuerce */
 function bagDraw(t, x, y, z, k = 1) {
-  if (z - CAM.z < 15) return; const p = PJ(x, y, z), s = PS(z), w = Math.sin(t * 7) * .12, R = 22 * s;
-  ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(w); ctx.fillStyle = 'rgb(196,186,160)'; ctx.beginPath(); ctx.ellipse(0, 0, R * (1 + .08 * Math.sin(t * 9)), R * 1.2, 0, 0, TAU); ctx.fill();
+  if (z - CAM.z < 15) return; const p = PJ(x, y, z), s = PS(z), w = Math.sin(t * 7) * .12, R = 15 * s;
+  ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(w); ctx.fillStyle = 'rgb(206,168,190)'; ctx.beginPath(); ctx.ellipse(0, 0, R * (1 + .08 * Math.sin(t * 9)), R * 1.2, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = 'rgba(90,80,60,.6)'; ctx.lineWidth = Math.max(.6, 1.2 * s); for (let k2 = -2; k2 <= 2; k2++) { ctx.beginPath(); ctx.moveTo(k2 * 6 * s, -R); ctx.lineTo(k2 * 5 * s, R); ctx.stroke(); }
   ctx.fillStyle = 'rgb(80,70,60)'; ctx.fillRect(-6 * s, -R * 1.3, 12 * s, 6 * s);
-  ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 2.4); gr.addColorStop(0, `rgba(255,140,200,${.45 * k})`); gr.addColorStop(1, 'rgba(255,140,200,0)'); ctx.fillStyle = gr; ctx.fillRect(-R * 2.4, -R * 2.4, R * 4.8, R * 4.8); ctx.restore();
-  noxCircle(p[0], p[1], 90 * s, .45 * k, .2); LGF(p[0], p[1], 120 * s, '255,140,200', .16 * k);
+  ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 2.4); gr.addColorStop(0, `rgba(255,140,200,${.3 * k})`); gr.addColorStop(1, 'rgba(255,140,200,0)'); ctx.fillStyle = gr; ctx.fillRect(-R * 2.4, -R * 2.4, R * 4.8, R * 4.8); ctx.restore();
+  noxCircle(p[0], p[1], 60 * s, .3 * k, .2); LGF(p[0], p[1], 80 * s, '255,140,200', .12 * k);
 }
 /* Fermín en el mundo. B = {x, z, y (altura sobre el suelo), f (cuadro), flip, crop, rot, sq, a, hide, fear (temblor), bag} */
 function ferPut(t, B, o = {}) {
   if (!B || B.hide) return;
   put(B.z + (o.dz ?? 0), () => { const x = B.x + trem(t, B.fear ?? 0); if (!B.noShadow && !B.swim) pxShadow('fermin', x, B.z, B.y || 0);
     pxDraw('fermin', B.f || {}, x, B.y || 0, B.z, { flip: B.flip, crop: B.crop, rot: B.rot, sq: B.sq, a: B.a });
-    if (B.bag) bagDraw(t, x + (B.flip ? 10 : -10), -(B.y || 0) - 92, B.z - 2, B.bag); });
+    if (B.bag) bagDraw(t, x + (B.flip ? 46 : -46), -(B.y || 0) - 34, B.z - 2, B.bag); });
 }
 /* la linterna de Fermín: sale de la mano (derecha, o izquierda si mira a la izquierda) en la dirección (yaw, pitch) */
 function ferTorch(B, aim, recv) {

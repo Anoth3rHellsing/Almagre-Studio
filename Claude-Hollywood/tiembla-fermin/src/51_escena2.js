@@ -10,7 +10,7 @@ function ferS3(t) {
   const P = [[118, 0, 30], [121, 0, 30], [128, 40, 200], [150.4, 40, 200], [153.6, -420, 250], [155, -560, 250]], R = route(t, P);
   if (t > 154.9) return { hide: true };
   const scream = t > 148.8 && t < 150.6, run = t > 150.4;
-  return { x: R.x, z: R.z, f: { ...(R.moving ? legs(t, run ? 1.8 : 1) : {}), arms: scream ? 'up' : 'torch', wide: t > 137 || scream, mouthO: scream, melt: scream, worry: true, sweat: t > 141, blink: (t * .4) % 1 < .05 && t < 137 }, fear: scream ? 1.6 : t > 137 ? 1 : .35, flip: run, y: scream ? hop(seg(t, 148.8, 149.4), 40) : 0 };
+  return { x: R.x, z: R.z, f: { ...(R.moving ? legs(t, run ? 1.8 : 1) : {}), arms: scream ? 'up' : 'torch', back: R.moving && t < 128.5, wide: t > 137 || scream, mouthO: scream, melt: scream, worry: true, sweat: t > 141, blink: (t * .4) % 1 < .05 && t < 137 }, fear: scream ? 1.6 : t > 137 ? 1 : .35, flip: run, y: scream ? hop(seg(t, 148.8, 149.4), 40) : 0 };
 }
 function rosS3(t) {
   if (t < 137 || t > 158.6) return { hide: true };
@@ -18,10 +18,12 @@ function rosS3(t) {
   return { x: R.x, z: R.z, y: R.y, a: seg(t, 137, 138.6) * (1 - seg(t, 156.6, 158.6)), f: { mouthO: t > 137.5 && t < 144.5 && Math.floor(t * 3) % 2 === 0, angry: t > 145 && t < 151, arms: t > 145 && t < 148 ? 'up' : undefined }, flip: t > 151, seed: 1 };
 }
 function camS3(t) {
-  if (t < 137) return camKeys(t, [[118, { x: 0, y: -160, z: -240, zoom: 1.15, ty: 60 }], [127.5, { x: 20, y: -170, z: -150, zoom: 1.25, ty: 60 }], [128, { x: 0, y: -260, z: -430, zoom: .9, ty: 20, cut: true }], [137, { x: 10, y: -270, z: -420, zoom: .92, ty: 20 }]]);
-  if (t < 148.8) return camKeys(t, [[137, { x: 0, y: -330, z: -400, zoom: 1.0, ty: -40 }], [148.8, { x: 0, y: -260, z: -380, zoom: 1.0, ty: 10 }]]);
-  if (t < 150.4) return { x: 40, y: -96, z: 90, zoom: 2.4, ty: 70 };
-  return camKeys(t, [[150.4, { x: -120, y: -240, z: -420, zoom: .95, ty: 30 }], [163, { x: -60, y: -230, z: -400, zoom: 1.0, ty: 30 }]]);
+  const hall = (x, d, o = {}) => encuadre(x, 200, d, { ys: -55, sy: 250, cy: -260, ...o });
+  if (t < 128) { const B = ferS3(Math.max(t, 118)); return encuadre(B.x, B.z, 400, { ys: -55, sy: 200, cy: -180 }); }
+  if (t < 137) return camKeys(t, [[128, hall(20, 640)], [137, hall(20, 610)]]);
+  if (t < 148.8) return camKeys(t, [[137, hall(20, 640, { sy: 310, cy: -330, zoom: .95 })], [148.8, hall(20, 600, { sy: 300, cy: -320, zoom: .95 })]]);
+  if (t < 150.4) return encuadre(40, 200, 190, { ys: -60, sy: 40, cy: -80 });
+  return camKeys(t, [[150.4, hall(-150, 660, { sy: 240, cy: -240 })], [163, hall(-120, 620, { sy: 240, cy: -240 })]]);
 }
 function scene3(t) {
   const B = ferS3(t), G = rosS3(t), fl = flashAt(t, S3_FLASH), on = t > 119.6;
@@ -45,8 +47,9 @@ function evaS4(t) {
   return { x: R.x, z: R.z, y: R.y, a: 1 - seg(t, 193.2, 194.5), flip: t > 181 && t < 189.5 || t > 192, f: { wide: scared, mouthO: scared && t < 193, blink: !scared && (t * .3) % 1 < .05 }, seed: 2, seated: t < 180.6 };
 }
 function camS4(t) {
-  return camKeys(t, [[165, { x: -60, y: -180, z: -320, zoom: .92, ty: 40 }], [180.5, { x: -60, y: -180, z: -300, zoom: .95, ty: 40 }], [181, { x: -360, y: -150, z: 140, zoom: 1.55, ty: 60, cut: true }], [188, { x: -330, y: -140, z: 120, zoom: 1.5, ty: 70 }],
-    [196, { x: -360, y: -116, z: 280, zoom: 2.2, ty: 70, cut: true }], [205, { x: -360, y: -116, z: 300, zoom: 2.3, ty: 70 }], [205.2, { x: 0, y: -180, z: -300, zoom: .95, ty: 40, cut: true }], [213, { x: 60, y: -180, z: -280, zoom: 1, ty: 40 }]]);
+  const wide = { x: -60, y: -180, z: -320, zoom: .92, ty: 40 };
+  return camKeys(t, [[165, wide], [180.5, { ...wide, z: -300, zoom: .95 }], [181, encuadre(-240, 610, 540, { ys: -80, sy: 130, cy: -170, cut: true })], [188, encuadre(-300, 590, 500, { ys: -80, sy: 130, cy: -170 })],
+    [188.01, encuadre(-330, 545, 450, { ys: -70, sy: 120, cy: -150, cut: true })], [196, encuadre(-330, 545, 430, { ys: -70, sy: 120, cy: -150 })], [196.01, encuadre(-380, 540, 190, { ys: -55, sy: 90, cy: -120, zoom: .6, cut: true })], [205, encuadre(-380, 540, 180, { ys: -55, sy: 90, cy: -120, zoom: .6 })], [205.2, { ...wide, cut: true }], [213, { x: 60, y: -180, z: -280, zoom: 1, ty: 40 }]]);
 }
 function scene4(t) {
   const B = ferS4(t), E = evaS4(t), shake = t > 170 && t < 186.5 ? (t > 178 && t < 183 ? 1.4 : .5) : 0;
@@ -78,8 +81,8 @@ function camS5(t) {
   const B = ferS5(t), fx = B.hide ? 420 : B.x;
   if (t < 229) return { x: clamp(fx + 120, -330, 330), y: -170, z: -260, zoom: 1.0, ty: 50 };
   if (t < 247) return camKeys(t, [[229, { x: 60, y: -180, z: -300, zoom: .96, ty: 50 }], [247, { x: 220, y: -170, z: -260, zoom: 1.05, ty: 50 }]]);
-  if (t < 256) return { x: 330, y: -130, z: 40, zoom: 1.6, ty: 60 };
-  return { x: clamp(fx, 200, 360), y: -150, z: -150, zoom: 1.25, ty: 55 };
+  if (t < 256) return camKeys(t, [[247, encuadre(400, 350, 470, { ys: -60, sy: 120, cy: -150 })], [256, encuadre(420, 350, 430, { ys: -60, sy: 120, cy: -150 })]]);
+  return encuadre(clamp(fx, 380, 520), 330, 560, { ys: -60, sy: 170, cy: -180 });
 }
 function scene5(t) {
   const B = ferS5(t), G = pitS5(t), ward = t < 236.4 ? 0 : t < 238.4 ? eio(seg(t, 236.4, 237.2)) * (1 - seg(t, 237.9, 238.4)) : t < 244.8 ? 0 : t < 256 ? eio(seg(t, 244.8, 245.6)) : 1 - seg(t, 256, 257);
