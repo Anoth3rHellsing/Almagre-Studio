@@ -18,7 +18,8 @@ for n in ['ESCENARIOS.md', 'LECCIONES.md', 'FONDOS.md', 'RIG.md']:   # en la edi
 cp(os.path.join(HW, 'tiquetes', 'tiquete.html'), os.path.join(SK, 'assets', 'tiquete.html'))
 cp(os.path.join(HW, 'tiquetes', 'ticket.html'), os.path.join(SK, 'assets', 'ticket.html'))
 cp(os.path.join(root, 'LICENSE'), os.path.join(here, 'LICENSE')); cp(os.path.join(root, 'LICENSE'), os.path.join(SK, 'LICENSE.txt'))   # la licencia viaja con el plugin y con el zip
-for f in sorted(glob.glob(os.path.join(HW, 'herramientas', '*'))): cp(f, os.path.join(SK, 'scripts', os.path.basename(f)))
+for f in sorted(glob.glob(os.path.join(HW, 'herramientas', '*'))):
+    if os.path.isfile(f): cp(f, os.path.join(SK, 'scripts', os.path.basename(f)))   # solo archivos (no __pycache__)
 r = subprocess.run([sys.executable, os.path.join(PL, 'build.py')], capture_output=True, text=True); print('plantilla:', (r.stdout + r.stderr).strip())
 if r.returncode: sys.exit(1)
 shutil.rmtree(os.path.join(PL, 'dist'), ignore_errors=True)

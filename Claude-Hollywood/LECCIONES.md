@@ -452,3 +452,47 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Lo caro de la calle no eran las fachadas:** al medir por `put`, los coches de noche costaban ~28 ms del cuadro en CPU. Hay que medir por pieza antes de optimizar lo que parece caro.
 - **Un velo de noche con huecos tiene que ir en su sitio de la profundidad** (visto en un iPhone): con un solo velo al final del cuadro, un coche que pasaba delante de un escaparate encendido quedaba sin velo justo en ese rectángulo, y el brillo de la ventana le caía encima. Parecía una capa de papel con luz. Se arregla cortando en dos capas: el fondo recibe el velo con huecos y la luz de las ventanas; el primer plano, el mismo velo (multiplicar y luego `destination-in` con su propio alfa) por encima. La luz que sale de un escaparate a la acera va con el fondo (`LGF` antes del primer plano), no encima de los coches.
 - **Desde arriba se acaba el decorado:** la manzana tiene 9 m de fondo (`FAC.DEEP`) y detrás no hay nada. Vale para la cámara de calle; un plano cenital necesita la manzana de atrás.
+
+## ¡Tiembla, Fermín! (terror en Almagre, 7:12)
+- **Interiores de verdad desde fuera:** cada sala de la mansión es un mapa completo con sus coordenadas propias (z = 0 es la pared de la fachada). Desde fuera se dibuja la misma sala con la cámara desplazada (`CAM − desplazamiento de la sala`), con su propia lista de profundidad, y se recorta a la unión de sus ventanas. Lo que se ve por la ventana es la sala real con quien esté dentro en ese instante (Evaristo leyendo, Pituca cruzando la galería, al amanecer los fantasmas que saludan).
+- **Paredes que se alejan sin dientes:** una tira paralelogramo recortada al cuadrilátero deja escalones en la base. Funciona mapear cada tira con dos triángulos (transformación afín exacta por triángulo) y solapar las tiras un 30 %. Primero se pinta la tira entera con el triángulo de abajo; luego el de arriba encima.
+- **Las tiras, iguales en pantalla, no en el mundo:** con tiras de 9 unidades había hasta 440 recortes por pared y picos de 200–500 ms por cuadro. El reparto en pantalla es `f = s·dA / (dB − s·(dB − dA))`, con dA y dB las distancias de los extremos a la cámara. Con eso bastan tiras de ~26 unidades (máximo 80) y no se ve la diferencia.
+- **Los picos de un cuadro en Chrome sin GPU pueden ser falsos:** el lienzo acumula órdenes y las rasteriza de golpe (todo el tiempo cae en `restore`). Para medir de verdad hay que forzar el rasterizado con `getImageData(0, 0, 1, 1)` tras cada fase. La media real era de 25–50 ms.
+- **Encuadrar al personaje, no la sala:** con `PS = FOC·zoom/d`, a 270 cm un flan de 1 m mide 500 unidades y los pies caen fuera del cuadro aunque la cámara «mire» al sitio correcto. Así salieron más de la mitad de los planos de la primera versión. La regla es `encuadre(x, z, d, {ys, sy, cy})`: la cámara se pone a distancia `d` y `ty` se calcula para que el punto `ys` del sujeto quede a la altura `sy` de la pantalla.
+- **Lo que queda detrás de la cámara no se dibuja:** `PS` limita la distancia a 6 cm, así que una verja detrás del objetivo se agranda hasta tapar medio cuadro de negro. `bill` ya descarta lo que está detrás; las cajas y trazos propios (`facBox`, verjas) necesitan su propia comprobación.
+- **Un objeto entre la cámara y el personaje en un primer plano** (el globo terráqueo de la biblioteca) se resuelve acercando la cámara más allá del objeto y bajando el zoom para conservar la escala.
+- **Velo de noche con agujeros:** un velo multiplicado a media resolución con huecos `destination-out`. Los huecos son la linterna (un rayo contra las superficies de la sala, que proyecta una elipse), la luna (cada cristal proyectado en la dirección de la luz sobre suelo y paredes), las velas y el brillo de los fantasmas. La escena se pinta normal y la oscuridad se recorta encima.
+- **Espejo de agua sin segundo motor:** se redefine `T0` para voltear alrededor de la línea del agua y se refleja `CAM.y`. La misma función de la sala dibuja el reflejo (`mirrorScene`).
+- **Cámara lenta como función del tiempo:** `phys(t)` convierte el tiempo de la película en tiempo físico (más lento dentro de la ventana). El sonido usa la inversa (`real9`) para caer justo en el chapuzón.
+- **Un personaje cómico que da miedo:** al piano le bastan la tapa como mandíbula (abierta solo ⅔, con el interior oscuro en degradado) y los colmillos dibujados *después* de la tapa. Con la tapa abierta del todo y roja se leía como una losa.
+- **El retrato del cuadro de diálogo necesita `faceRect`:** sin él, el fantasma entero no cabía en la caja.
+- **Una línea de diálogo lenta (`agotado`, 7 letras por segundo) tapa la siguiente:** comprueba `t + tw < siguiente − 0,35` para todas las líneas tras `dlgPrep`, y recorta `end` a la siguiente.
+- **Correcciones tras el estreno (capturas de Nico):**
+  - el ventanal redondo de la torre dejaba ver el tejado de atrás: la sala de la torre se pintaba antes que el tejado. Las salas que asoman por encima de otras cubiertas se dibujan dentro del `put` de su muro;
+  - el hueco negro de una puerta lateral (`doorX`) se pintaba sobre la pared: todo lo que hay «detrás» de un vano se recorta al vano (`clip3`);
+  - Fermín pasaba por detrás de Severino y parecía flotar sobre él: dos personajes que se cruzan necesitan separación en x, y aquí es más natural que uno se aparte;
+  - los churretes de la piedra eran rectángulos y se leían como barras: mejor cuñas finas y de poco alfa;
+  - un piano negro en una casa a oscuras solo se veía como dientes flotando: le hace falta su propio halo en el velo de noche y un barniz con más reflejo;
+  - una manta rectangular con una cabeza encima parece un error; una capucha con un hueco para los ojos cuenta lo mismo (tiene miedo) y se lee al instante.
+- **Película → MP4 (`herramientas/video.py`):**
+  - no se graba la pantalla: se llama a `drawFrame(t)` en cada tiempo exacto y se toma `cv.toDataURL('image/jpeg')`, así sale sin tirones aunque el ordenador sea lento;
+  - el audio sale de `__renderSong` (sin conexión) a 48 kHz;
+  - se trabaja en tramos paralelos (un navegador por tramo, medio segundo de calentamiento antes del primer fotograma) y se unen con el `concat` de ffmpeg sin recodificar;
+  - el lienzo se fija a la medida pedida reemplazando `resize`, sin el tope de 1080p del reproductor;
+  - el bucle `requestAnimationFrame` queda en reposo con `READY = false`.
+- **Una herramienta para todos necesita ventana y lanzador:**
+  - `convertir-a-mp4.pyw` (Tkinter, que viene con Python en Windows y Mac) maneja a `video.py` desde un hilo aparte y se comunica por una cola: Tk solo se toca desde su propio hilo;
+  - el ffmpeg puede venir con `imageio-ffmpeg`, y así no hay que configurar el PATH;
+  - si `pip` falla sin permisos de administrador, se reintenta con `--user`;
+  - los lanzadores de doble clic (`.bat`, `.command`, `.sh`) abren python.org si falta Python;
+  - en Windows se usa `pythonw`/`pyw` y `CREATE_NO_WINDOW` para que ffmpeg no abra consolas negras;
+  - `.gitattributes` fija CRLF para los `.bat`.
+
+## Almagre Studios · imágenes del canal (banner y perfil)
+- **El banner de YouTube es una película de un fotograma:**
+  - se reutiliza la calle Almagre (fachadas con volumen y noche por capas) y se exporta con el mismo método que `video.py`: el lienzo a la medida exacta y `cv.toDataURL('image/png')`;
+  - todo lo importante (letrero y reparto) va en la zona segura de 1546×423 del centro;
+  - `?guias=1` la marca para revisar.
+- **Quitar piezas de un mapa ajeno sin tocarlo:** `put` es `const`, pero `DLIST` es `let`. Una subclase de `Array` cuyo `push` descarta ciertas profundidades (el bordillo, z 250/410/420) deja fuera los parquímetros y los postes, y `flush()` la sustituye por una lista normal.
+- **Un letrero de píxeles se mide por las dos cotas:** la escala de la letra sale del mínimo entre lo que cabe a lo ancho y lo que cabe a lo alto, o el subtítulo pisa las bombillas.
+- **Foto de perfil:** se ve como un círculo de ~98 px. Una sola letra grande (Playfair, la de los títulos) con un personaje asomando se lee; un texto pequeño («STUDIOS») no, y se quita.
