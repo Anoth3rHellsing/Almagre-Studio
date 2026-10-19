@@ -23,6 +23,8 @@ canvas { image-rendering:pixelated; display:block; background:repeating-conic-gr
 <script>
 ''' + js + r'''
 const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { sleep: true }], ['sorpresa', { wide: true, mouthO: true }], ['feliz', { happy: true }], ['agotado', { tired: true, flat: true }], ['corre', { legL: 2 }], ['zuecos', { clogs: true, legR: 1 }], ['cuaderno', { top: 'cuaderno', clogs: true }], ['café', { cup: true, clogs: true }], ['sorbo', { cup: true, sip: true, happy: true, clogs: true }], ['sonrojo', { blush: true, happy: true }], ['enamorado', { love: true, blush: true }]],
+  lola: [['quieta', {}], ['feliz', { happy: true, phones: true }], ['canta', { sing: true, phones: true }], ['triste', { sad: true }], ['llora', { sad: true, tears: true }], ['gafas', { shades: true, happy: true }]],
+  paz: [['quieta', {}], ['feliz', { happy: true }], ['emocionada', { happy: true, tears: true }], ['triste', { sad: true }]],
   beige: [['quieto', {}], ['risa', { laugh: true }], ['furioso', { angry: true, point: true }], ['sorpresa', { wide: true }], ['de fiesta', { party: true, laugh: true }]],
   becario: [['quieto', {}], ['enfadado', { angry: true }], ['camina', { legL: 1 }]],
   ramiro: [['nada', {}], ['cuac', { quack: true }], ['patito', { chick: true }], ['agente', { spy: true, feet: true }], ['gafas', { spy: true, shades: true, feet: true }], ['kárate', { spy: true, chop: true, angry: true, feet: true, kick: true }]],
