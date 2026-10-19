@@ -640,4 +640,4 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - los tres episodios, sin errores en el barrido cada medio segundo y sin diálogos solapados;
   - audio: 1559, 1337 y 1442 eventos, todos sin fallos;
   - 30–65 ms por cuadro en el render por software;
-  - volumen integrado: −15,7 LUFS (I) y −16,3 LUFS (II); el III, en su línea (ver el README).
+  - volumen integrado: −15,7 LUFS (I), −16,3 LUFS (II) y −16,1 LUFS (III), con picos por debajo de 0,95.
