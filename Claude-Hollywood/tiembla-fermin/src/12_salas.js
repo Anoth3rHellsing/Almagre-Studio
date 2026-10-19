@@ -24,11 +24,13 @@ function texTri(img, s0, t0, s1, t1, s2, t2, x0, y0, x1, y1, x2, y2, quad) {
 function vplaneC(T, a, b, y0, y1, o = {}) {
   const flat = Math.abs(a[1] - b[1]) < .5; if (flat) { vplane(T, a, b, y0, y1, o); return; }
   const u0 = o.u0 ?? 0, u1 = o.u1 ?? 1, v0 = o.v0 ?? 0, v1 = o.v1 ?? 1, iw = T.c.width, ih = T.c.height;
-  const za = Math.max(CAM.z + 10, a[1]), zb = Math.max(CAM.z + 10, b[1]), n = o.n ?? clamp(Math.ceil(Math.abs(PJ(a[0], 0, za)[0] - PJ(b[0], 0, zb)[0]) / 9), 2, 220);
+  const za = Math.max(CAM.z + 10, a[1]), zb = Math.max(CAM.z + 10, b[1]), n = o.n ?? clamp(Math.ceil(Math.abs(PJ(a[0], 0, za)[0] - PJ(b[0], 0, zb)[0]) / 26), 2, 80);
   if (o.a !== undefined) ctx.globalAlpha = o.a;
+  /* tiras del mismo ancho en PANTALLA (no en el mundo): s es la fracción en pantalla y f la del mundo, f = s·za / (zb − s·(zb − za)) */
+  const dA = za - CAM.z, dB = zb - CAM.z, fw = s => s * dA / (dB - s * (dB - dA));
   const ov = .3 / n;   // las tiras se solapan un poco: sin costuras
   for (let i = 0; i < n; i++) {
-    const f0 = Math.max(0, i / n - ov), f1 = Math.min(1, (i + 1) / n + ov), xa = lerp(a[0], b[0], f0), zA = lerp(a[1], b[1], f0), xb = lerp(a[0], b[0], f1), zB = lerp(a[1], b[1], f1);
+    const f0 = fw(Math.max(0, i / n - ov)), f1 = fw(Math.min(1, (i + 1) / n + ov)), xa = lerp(a[0], b[0], f0), zA = lerp(a[1], b[1], f0), xb = lerp(a[0], b[0], f1), zB = lerp(a[1], b[1], f1);
     if (Math.min(zA, zB) - CAM.z < 8) continue;
     const p0 = PJ(xa, y0, zA), p1 = PJ(xb, y0, zB), p2 = PJ(xa, y1, zA), p3 = PJ(xb, y1, zB);
     if (Math.max(p0[0], p1[0]) < -SW / 2 - 2 || Math.min(p0[0], p1[0]) > SW / 2 + 2) continue;

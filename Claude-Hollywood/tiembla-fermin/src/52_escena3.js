@@ -47,7 +47,7 @@ function ferS7(t) {
   if (t < 292.5 || t > 329.2) return { hide: true };
   if (t < 297.6) { const R = route(t, [[292.5, 600, 630], [297.6, 30, 360]]); return { x: R.x, z: R.z, f: { ...legs(t, .8), tired: true, flat: true }, fear: .1, flip: true, bag: 1 }; }
   if (t < 298.3) { const u = seg(t, 297.6, 298.3); return { x: lerp(30, 0, u), z: 368, y: 46 * u + hop(u, 30), f: { legL: 2, legR: 2, tired: true } }; }
-  if (t < 323.5) { const scared = t > 312.4, play = t > 309.2 && t < 309.8; return { x: 0, z: 368, y: 46 + (play ? 4 : 0), f: { tired: t < 304, flat: t < 304, wide: scared, worry: !scared && t > 304, sweat: t > 316, melt: t > 318, blink: !scared && (t * .3) % 1 < .06, arms: t > 304.6 && t < 306 ? 'up' : undefined }, fear: t > 318 ? 1.4 : t > 312.4 ? .8 : .1, back: t > 304.5 && t < 311.5 }; }
+  if (t < 323.5) { const scared = t > 312.4, play = t > 309.2 && t < 309.8; return { x: 0, z: 368, y: 46 + (play ? 4 : 0), f: { tired: t < 304, flat: t < 304, wide: scared, worry: !scared && t > 304, sweat: t > 316, melt: t > 318, blink: !scared && (t * .3) % 1 < .06, arms: t > 304.6 && t < 306 ? 'up' : undefined, back: t > 304.5 && t < 311.5 }, fear: t > 318 ? 1.4 : t > 312.4 ? .8 : .1 }; }
   const R = route(t, [[323.5, 0, 368, 46], [324.4, 130, 300, 0], [325.2, 140, 300, 0], [329.2, 600, 640, 0]]);
   return { x: R.x, z: R.z, y: t < 324.4 ? lerp(46, 0, seg(t, 323.5, 324.4)) + hop(seg(t, 323.5, 324.4), 50) : 0, f: { ...(t > 325.2 ? legs(t, 2) : {}), wide: true, mouthO: t < 326.5, melt: true, arms: t < 324.4 ? 'up' : undefined }, fear: .4, bag: t > 325 ? 1 : 0 };
 }
@@ -58,7 +58,7 @@ function pianoS7(t) {
   return P;
 }
 function scene7(t) {
-  const B = ferS7(t), P = pianoS7(t), cam = t < 298 ? camKeys(t, [[292, { x: 200, y: -200, z: -260, zoom: .95, ty: 40 }], [298, { x: 80, y: -190, z: -200, zoom: 1.05, ty: 40 }]]) : t < 312.4 ? camKeys(t, [[298, { x: 0, y: -150, z: 60, zoom: 1.6, ty: 70 }], [312.4, { x: 0, y: -146, z: 100, zoom: 1.7, ty: 70 }]]) : t < 323.5 ? camKeys(t, [[312.4, { x: 0, y: -110, z: 130, zoom: 1.8, ty: 20 }], [323.5, { x: 0, y: -104, z: 170, zoom: 2.0, ty: 10 }]]) : camKeys(t, [[323.5, { x: 120, y: -200, z: -260, zoom: .95, ty: 40 }], [333, { x: 300, y: -200, z: -260, zoom: .98, ty: 40 }]]);
+  const B = ferS7(t), P = pianoS7(t), cam = t < 298 ? camKeys(t, [[292, { x: 200, y: -200, z: -260, zoom: .95, ty: 40 }], [298, { x: 80, y: -190, z: -200, zoom: 1.05, ty: 40 }]]) : t < 312.4 ? camKeys(t, [[298, encuadre(0, 368, 400, { ys: -100, sy: 170, cy: -150 })], [312.4, encuadre(0, 368, 350, { ys: -100, sy: 170, cy: -150 })]]) : t < 323.5 ? camKeys(t, [[312.4, encuadre(0, 368, 380, { ys: -100, sy: 230, cy: -90 })], [323.5, encuadre(0, 368, 320, { ys: -100, sy: 240, cy: -80 })]]) : camKeys(t, [[323.5, { x: 120, y: -200, z: -260, zoom: .95, ty: 40 }], [333, { x: 300, y: -200, z: -260, zoom: .98, ty: 40 }]]);
   const fl = flashAt(t, [323.45]);
   salaShot(t, 'mus', cam, { night: .86, moonK: .85, moonG: .2, flash: fl * .6, room: { piano: P, door: t > 292 && t < 293.6 ? 1 - seg(t, 293, 293.6) : t > 327.5 ? 1.3 : 0 },
     cast: () => { put(BENCH.z0, () => { box3({ x0: BENCH.x0, x1: BENCH.x1, y0: BENCH.top, y1: BENCH.top + 8, z0: BENCH.z0, z1: BENCH.z1 }, { front: [30, 26, 30], top: [60, 30, 40], left: [26, 22, 26], right: [26, 22, 26] }); for (const x of [BENCH.x0 + 4, BENCH.x1 - 10]) box3({ x0: x, x1: x + 6, y0: BENCH.top + 8, y1: 0, z0: BENCH.z0 + 4, z1: BENCH.z0 + 10 }, { front: [26, 22, 26] }); if (t > 298.3 && t < 325) bagDraw(t, -60, -64, BENCH.z0 + 4, 1); });
@@ -119,8 +119,9 @@ function scene9(t) {
   const splash = [[JUMP.t0 + JUMP.d, -150, 760], [JUMP.t0 + .2 + 1.6, -240, 860]];
   const rings = []; for (const [tp, x, z] of splash) { const tr = tp <= SL9[0] ? tp : tp < SL9[0] + (SL9[1] - SL9[0]) * SL9[2] ? SL9[0] + (tp - SL9[0]) / SL9[2] : tp - (SL9[0] + (SL9[1] - SL9[0]) * SL9[2]) + SL9[1]; rings.push([tr, x, z, .7], [tr + .4, x, z, .5]); }
   if (t > 383.5 && t < 390) rings.push([t - ((t * 1.5) % 1), B.x ?? 0, B.z ?? 720, .4]);
-  const cam = t < 364 ? camKeys(t, [[352, { x: -480, y: -240, z: 180, zoom: 1.25, ty: 60 }], [364, { x: -420, y: -200, z: 260, zoom: 1.45, ty: 60 }]]) : t < 371.4 ? camKeys(t, [[364, { x: -300, y: -270, z: -120, zoom: 1.0, ty: 40 }], [371.4, { x: -360, y: -230, z: 60, zoom: 1.15, ty: 50 }]]) : t < 383 ? camKeys(t, [[371.4, { x: -280, y: -170, z: 280, zoom: 1.35, ty: 80 }], [376, { x: -230, y: -190, z: 230, zoom: 1.3, ty: 80 }], [383, { x: -160, y: -230, z: 150, zoom: 1.2, ty: 60 }]]) : camKeys(t, [[383, { x: -100, y: -230, z: 120, zoom: 1.2, ty: 60 }], [387, { x: 0, y: -250, z: 0, zoom: 1.0, ty: 40 }], [392, { x: 330, y: -250, z: 360, zoom: 1.5, ty: 20 }]]);
-  salaShot(t, 'sot', cam, { night: .9 - .25 * dawn, flash: flashAt(t, [364.05]) * .5, room: { door: t > 352 && t < 353 ? eio(seg(t, 352, 352.6)) * 1.3 : t > 364 ? 1.7 : 0, dawn, grate: seg(t, 391.2, 392), rings,
+  const swim = tt => { const F = ferS9(tt); return encuadre(clamp(F.x ?? 0, -150, 380) * .85, 800, 620, { ys: 0, sy: 160, cy: -210 }); };
+  const cam = t < 364 ? camKeys(t, [[352, encuadre(-520, 930, 560, { ys: -100, sy: 140, cy: -210 })], [364, encuadre(-400, 930, 500, { ys: -55, sy: 150, cy: -200 })]]) : t < 371.4 ? camKeys(t, [[364, encuadre(-480, 920, 780, { ys: -80, sy: 160, cy: -260 })], [371.4, encuadre(-400, 920, 680, { ys: -80, sy: 160, cy: -240 })]]) : t < 383 ? camKeys(t, [[371.4, encuadre(-280, 860, 580, { ys: -80, sy: 110, cy: -200 })], [376, encuadre(-250, 850, 600, { ys: -60, sy: 140, cy: -200 })], [383, encuadre(-200, 820, 640, { ys: -40, sy: 160, cy: -210 })]]) : t < 390 ? camKeys(t, [[383, encuadre(-200, 820, 640, { ys: -40, sy: 160, cy: -210 })], [386.8, swim(386.8)], [390, swim(390)]]) : camKeys(t, [[390, swim(390)], [392, encuadre(400, 900, 520, { ys: -220, sy: 80, cy: -260 })]]);
+  salaShot(t, 'sot', cam, { night: .82 - .25 * dawn, flash: flashAt(t, [364.05]) * .5, room: { door: t > 352 && t < 353 ? eio(seg(t, 352, 352.6)) * 1.3 : t > 364 ? 1.7 : 0, dawn, grate: seg(t, 391.2, 392), rings,
       objects: (tt, mirror) => { if (P && !mirror) put(P.z + 130, () => { const wl = PJ(P.x, 0, P.z)[1]; ctx.save(); if (P.y > 0) { ctx.beginPath(); ctx.rect(-SW, -600, SW * 2, wl + 600); ctx.clip(); } drawPiano(t, P); ctx.restore(); }); } },
     cast: () => { if (!B.hide) { if (B.swim) put(B.z, () => { const c = elencoCanvas('fermin', B.f), cut = Math.round(B.cropBelow / 3.3); pxDraw('fermin', B.f, B.x, B.y, B.z, { crop: c.height - cut }); if (B.bag) bagDraw(t, B.x + 30, -10, B.z - 4, 1); }); else ferPut(t, B); }
       /* gotas del chapuzón (sin estado, en tiempo físico) */
@@ -136,7 +137,7 @@ function ferS10(t) {
   if (t < 393.4 || t > 406.4) return { hide: true };
   if (t < 394.2) { const u = seg(t, 393.4, 394.2); return { x: -600, z: -20 - u * 50, y: hop(u, 50), f: { wet: true, wide: true, legL: 2, legR: 2 }, bag: 1 }; }
   if (t < 399.8) return { x: -600, z: -70, f: { wet: true, wide: t > 397, worry: t < 397, blink: (t * .4) % 1 < .05, sweat: true }, fear: t > 395 && t < 396.6 ? 2.4 : .5, bag: 1 };
-  const R = route(t, [[399.8, -600, -70], [403.6, -60, -1720], [406.4, 400, -2500]]);
+  const R = route(t, [[399.8, -600, -70], [403.6, 90, -1820], [406.4, 20, -2480]]);
   return { x: R.x, z: R.z, f: { ...legs(t, 2.4), wet: true, mouthO: true, wide: true, melt: true, arms: 'up' }, fear: .4, bag: 1, flip: false };
 }
 const sevS10 = t => ({ x: -40, z: -2000, f: { card: true, happy: t > 397 && t < 401, wide: t > 403.6 && t < 406.6, mouthO: t > 401.5 && t < 404, blink: (t * .3) % 1 < .05 } });
@@ -149,7 +150,7 @@ function extRoomsDawn(t) {
 }
 function scene10(t) {
   const B = ferS10(t), S = sevS10(t), hh = [6, 0];
-  const cam = camKeys(t, [[392, { x: -520, y: -190, z: -880, zoom: 1.15, ty: 60 }], [399.6, { x: -460, y: -200, z: -900, zoom: 1.1, ty: 60 }], [400, { x: -260, y: -190, z: -2720, zoom: 1.05, ty: 80, cut: true }], [406.5, { x: -120, y: -200, z: -2680, zoom: 1.08, ty: 80 }], [412, { x: 250, y: -720, z: -1350, zoom: 1.12, ty: 20 }], [420, { x: 0, y: -860, z: -3100, zoom: .86, ty: 40 }]]);
+  const cam = camKeys(t, [[392, encuadre(-560, -60, 440, { ys: -55, sy: 120, cy: -170 })], [399.6, encuadre(-520, -60, 470, { ys: -55, sy: 120, cy: -170 })], [400, { x: -260, y: -190, z: -2720, zoom: 1.05, ty: 80, cut: true }], [406.5, { x: -120, y: -200, z: -2680, zoom: 1.08, ty: 80 }], [412, { x: 250, y: -720, z: -1350, zoom: 1.12, ty: 20 }], [420, { x: 0, y: -860, z: -3100, zoom: .86, ty: 40 }]]);
   camSet(cam); black();
   drawMansionExt(t, { time: hh, dawn: 1, rain: 0, night: .5, doorOpen: 0, rooms: extRoomsDawn(t), lamps: 0,
     cast: () => { put(S.z, () => { pxShadow('severino', S.x, S.z); pxDraw('severino', S.f, S.x, 0, S.z); }); ferPut(t, B);
@@ -166,8 +167,8 @@ function endCard(t) {
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = clamp(a / 1.2);
   const ti = '¡TIEMBLA, FERMÍN!', q = p * 3; pxText(g, ti, Math.round(W / 2 - ti.length * 3 * q), Math.round(H * .16), q, '#ffe08a', { shake: Math.floor(t * 6) });
   const su = 'Una noche en la Mansión Ulloa'; pxText(g, su, Math.round(W / 2 - su.length * 3 * p), Math.round(H * .16 + q * 13), p, '#ccc');
-  const cast = [['fermin', {}, 'Fermín Arrieta'], ['severino', {}, 'Severino Mansilla'], ['rosaura', { ph: 1 }, 'Doña Rosaura'], ['evaristo', { ph: 2 }, 'Don Evaristo'], ['pituca', { laugh: true }, 'Pituca']];
-  cast.forEach(([id, f, n], i) => { const c = elencoCanvas(id, f), cell = Math.round(H / 170), x = Math.round(W * (.14 + i * .18)), y = Math.round(H * .58); g.imageSmoothingEnabled = false; g.globalAlpha = clamp((a - .8 - i * .25) / .6); g.drawImage(c, x - c.width * cell / 2, y - c.height * cell, c.width * cell, c.height * cell); pxText(g, n, Math.round(x - n.length * 3 * p * .75), y + p * 4, Math.round(p * .75), '#fff'); });
+  const cast = [['fermin', {}, 'Fermín'], ['severino', {}, 'Severino'], ['rosaura', { ph: 1 }, 'Rosaura'], ['evaristo', { ph: 2 }, 'Evaristo'], ['pituca', { laugh: true }, 'Pituca']];
+  cast.forEach(([id, f, n], i) => { const c = elencoCanvas(id, f), cell = Math.round(H / 200), x = Math.round(W * (.14 + i * .18)), y = Math.round(H * .62); g.imageSmoothingEnabled = false; g.globalAlpha = clamp((a - .8 - i * .25) / .6); g.drawImage(c, x - c.width * cell / 2, y - c.height * cell, c.width * cell, c.height * cell); pxText(g, n, Math.round(x - n.length * 3 * p * .75), y + p * 4, Math.round(p * .75), '#fff'); });
   g.globalAlpha = clamp((a - 3.4) / .8); const L1 = 'El millón sigue esperando en la notaría Mansilla.', L2 = 'Fermín no ha vuelto a por él.'; pxText(g, L1, Math.round(W / 2 - L1.length * 3 * p * .8), Math.round(H * .76), Math.round(p * .8) || 1, '#9cf'); pxText(g, L2, Math.round(W / 2 - L2.length * 3 * p * .8), Math.round(H * .76 + p * 12), Math.round(p * .8) || 1, '#9cf');
   g.globalAlpha = clamp((a - 5.6) / .8); pxText(g, 'FIN', Math.round(W / 2 - 9 * q), Math.round(H * .86), q, '#ff6a5a');
   g.restore(); T0();
