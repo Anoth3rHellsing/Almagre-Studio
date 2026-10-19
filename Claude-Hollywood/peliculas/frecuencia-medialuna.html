@@ -2381,7 +2381,7 @@ function npcFrame(spec, o = {}, extra) {
   if (extra) extra(g, cx, o);
   const ey = o.eyeRow;   // ojos 2×2 con brillo, mejillas y boca
   for (const ex of [cx - 4, cx + 2]) { if (o.blink) { g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; } else { g[ey][ex] = 'K'; g[ey][ex + 1] = o.wide ? 'T' : 'K'; g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; if (o.wide) { g[ey - 1][ex] = 'K'; g[ey - 1][ex + 1] = 'K'; }
-    else if (!o.corp) { const ew = o.narrow ? 2 : 3, x0 = ex < cx && !o.narrow ? ex - 1 : ex; for (let dy = -1; dy <= 1; dy++) for (let dx = 0; dx < ew; dx++) if (dy < 1 || dx === 1 || ew === 2) g[ey + dy][x0 + dx] = 'K'; else g[ey + dy][x0 + dx] = g[ey + 2][x0 + dx]; g[ey - 1][x0] = 'T'; } } }   // ojos con vida: 3×3 con brillo arriba a la izquierda (los corporativos, no)
+    else if (!o.corp) g[ey][ex] = 'T'; } }   // ojos con vida: 2×2 con brillo arriba a la izquierda (los corporativos, no)
   g[ey + 2][cx - 5] = 'E'; g[ey + 2][cx + 4] = 'E'; if (o.happy) { g[ey + 2][cx - 1] = 'K'; g[ey + 2][cx] = 'K'; } else g[ey + 3][cx - 1] = 'K';
   const out = g.map(r => r.slice());   // contorno: todo vacío que toca algo pintado
   for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
@@ -2475,7 +2475,7 @@ ELENCO.lola = {
     const eyes = [[5, 13], [12, 13]];
     for (const [ex, ey] of eyes) { if (o.blink || o.sleep) { set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 2, ey + 1, 'K'); }
       else if (o.happy) { set(ex, ey + 1, 'K'); set(ex + 1, ey, 'K'); set(ex + 2, ey + 1, 'K'); }
-      else { for (let dy = -1; dy <= 1; dy++) for (let dx = 0; dx < 3; dx++) set(ex + dx, ey + dy, dy < 1 || dx === 1 ? 'K' : 'C'); set(ex, ey - 1, 'T'); set(ex, ey - 2, 'K'); set(ex - 1, ey - 1, 'K'); if (o.wide) { set(ex, ey, 'T'); set(ex, ey - 2, 'K'); set(ex + 1, ey - 2, 'K'); set(ex + 2, ey - 2, 'K'); } }
+      else { set(ex, ey, 'T'); set(ex + 1, ey, 'K'); set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); if (o.wide) { set(ex, ey - 1, 'K'); set(ex + 1, ey - 1, 'K'); } }
       if (o.sad) { set(ex + (ex < 9 ? 1 : 0), ey - 1, 'K'); }
       if (o.tears) { set(ex, ey + 2, 'B'); set(ex, ey + 3, 'B'); } }
     set(5, 16, 'E'); set(14, 16, 'E');
@@ -2508,7 +2508,7 @@ ELENCO.paz = {
     for (let i = 0; i < 6; i++) { set(7 + i, 1 + i * .6 | 0, 'N'); set(16 - i, 1 + i * .6 | 0, 'N'); }
     /* gafas redondas y ojos */
     for (const ex of [7, 14]) { for (const [dx, dy] of [[-1, -1], [0, -2], [1, -2], [2, -1], [2, 0], [2, 1], [1, 2], [0, 2], [-1, 1], [-1, 0]]) set(ex + dx, 12 + dy, 'G');
-      if (o.blink) { set(ex, 13, 'K'); set(ex + 1, 13, 'K'); } else if (o.happy) { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex - 0, 13, 'L'); } else { set(ex, 11, 'T'); set(ex + 1, 11, 'K'); set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex, 13, 'K'); set(ex + 1, 13, 'K'); if (o.wide) set(ex + 1, 12, 'T'); }
+      if (o.blink) { set(ex, 13, 'K'); set(ex + 1, 13, 'K'); } else if (o.happy) { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex - 0, 13, 'L'); } else { set(ex, 12, 'T'); set(ex + 1, 12, 'K'); set(ex, 13, 'K'); set(ex + 1, 13, 'K'); if (o.wide) { set(ex, 11, 'K'); set(ex + 1, 11, 'K'); } }
       if (o.tears) { set(ex, 15, 'B'); set(ex, 16, 'B'); } }
     for (let x = 9; x <= 12; x++) set(x, 12, 'G');
     set(6, 15, 'E'); set(16, 15, 'E');
