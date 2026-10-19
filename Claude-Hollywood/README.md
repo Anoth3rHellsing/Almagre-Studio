@@ -19,7 +19,9 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `LECCIONES.md` | **Todo lo aprendido**: flujo de trabajo, cómo está hecho el motor, acuarela, personajes, magia, sonido, rendimiento, verificación, catálogo de errores y arreglos, notas de dirección y lo pendiente para el Episodio III. |
 | `juramento-roto/BIBLIA.md` | Biblia de la serie: personajes y guiones por tiempos de los tres episodios. |
 | `motor/` | Código fuente de cada película y `build.py` para reconstruirlas. |
-| `herramientas/` | Scripts de prueba: capturas, hojas de contacto, rendimiento, audio, notas. |
+| `herramientas/` | Scripts de prueba (capturas, hojas de contacto, rendimiento, audio, notas), `video.py` (película → MP4 para YouTube) y su ventana `convertir-a-mp4.pyw`. |
+| `Convertir a MP4` (`.bat`, `.command`, `.sh`) | Doble clic para abrir la ventana que pasa las películas a MP4. |
+| `canal/` | **Almagre Studios**: el banner (2560×1440) y la foto de perfil (800×800) del canal de YouTube, dibujados con el motor Escenarios sobre la calle Almagre (`python build.py && python render.py`). |
 | `capturas/episodio-2/`, `capturas/episodio-3/` | Hojas de contacto usadas para revisar el Ep. II y el Ep. III. |
 | `skill/SKILL.md` | La skill `sumi-e-canvas-film` tal como está guardada (versión condensada para Claude). |
 
@@ -38,9 +40,27 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 - `claude-hollywood-101.html` — **Claude Hollywood 101** (3:26): Aguada, una tacita en 8 bits, explica cómo se hacen estas películas (voz de ElevenLabs). Código en `hollywood101/`.
 - `lo-fi-codes.html` — **Lo-Fi Codes** (3:36): video musical lo-fi con Brote; canción y dibujos 100 % código, sin voces. Código en `lofi-codes/` (con la canción en MP3). *La música lo-fi fue una prueba de música sin inferencia de terceros; no es el color de todas las películas. Sus fondos de ciudad, carretera y mar quedan como legacy.*
 - `entre-el-vapor-y-el-bit.html` — **Entre el Vapor y el Bit · Crónica de dos Estrellas**, completa (7:58): **el estudio** (Teo se despierta tarde), **la calle Almagre**, **la cafetería Molienda** con Valeria, **el parque y el Invernadero** con Ramiro el pato, **la cocina Brasa y Bruma** con Rosa (sellado, llamarada, arroser y el emplatado para la Guía Brújula), **el turno en avance rápido** y **la noche**: el parque iluminado por farolas, el estudio con la luna y el neón, medianoche y dos estrellas. Primer mapa del motor **Escenarios**; diálogos con bleeps de 8 bits. Código en `vapor-y-bit/`, guion en `vapor-y-bit/GUION.md`.
+- `tiembla-fermin.html` — **¡Tiembla, Fermín!** (7:12): comedia de terror en Almagre. Fermín, un flan cobarde, acepta un millón de almadólares por pasar una noche en la Mansión Ulloa. Huye de tres fantasmas, se disfraza con una sábana, atrapa a uno con una aspiradora, escapa de un piano con dientes saltando al agua del sótano y sale corriendo al amanecer. La fachada muestra las **salas reales a través de las ventanas** (cada habitación es un mapa completo dibujado detrás del vidrio), con linterna, luna y velo de noche. Código en `tiembla-fermin/`, guion en `tiembla-fermin/GUION.md`.
 - `juramento-roto-trailer-v2.html` — **Tráiler v2** (1:49): escenas de las tres películas con personajes nuevos + primeros planos de manos (juramento de los niños, el hilo rojo, el perdón).
 
 Controles: espacio pausa, ← → salta 10 s, M silencia, F pantalla completa. Las fuentes se cargan de Google Fonts: sin internet se ve con las de reserva.
+
+## Pasar una película a vídeo (para YouTube)
+
+Sin consola y sin saber programar:
+
+1. Haz doble clic en **«Convertir a MP4»**, en esta misma carpeta:
+   - Windows: `Convertir a MP4.bat`;
+   - Mac: `Convertir a MP4.command` (la primera vez, clic derecho → *Abrir*);
+   - Linux: `convertir-a-mp4.sh`.
+
+   Si no tienes Python, el lanzador abre la página de descarga: instálalo (en Windows, marca *Add python.exe to PATH*) y vuelve a hacer doble clic.
+2. Si la ventana dice **«Falta instalar…»**, pulsa **«Instalar lo necesario»**. Se hace una sola vez: son unos minutos y ~200 MB (Playwright, Chromium y un ffmpeg propio).
+3. Elige la película, la calidad (1080p a 30 fps va bien para YouTube) y pulsa **«Convertir»**. El MP4 queda junto a la película; «Abrir carpeta del vídeo» te lleva a él.
+
+También puedes arrastrar una película `.html` sobre el lanzador. Una película de 7 minutos tarda entre 20 y 40 minutos: cada fotograma se dibuja a su tiempo exacto, así que el vídeo sale igual que en el navegador aunque el ordenador sea lento. Se pueden convertir las películas del motor Escenarios (*Entre el Vapor y el Bit*, *¡Tiembla, Fermín!* y las que vengan); las de los motores anteriores salen marcadas como «motor anterior».
+
+Desde la consola es lo mismo: `cd peliculas` y `python ../herramientas/video.py` (ver más abajo).
 
 ## Reconstruir una película
 
@@ -75,6 +95,8 @@ python herramientas/hoja.py prueba hoja.png 30 90 175                   # hoja d
 python herramientas/rendimiento.py ruta/pelicula.html 30 90 420         # ms por fotograma (CPU)
 python herramientas/audio.py ruta/pelicula.html                         # todos los eventos de sonido + reproducción a saltos
 node herramientas/notas.js motor/juramento-ep2/dist/_all.js             # notas que faltan en NOTE
+cd peliculas && python ../herramientas/video.py                        # todas las películas de la carpeta → .mp4 al lado (YouTube, 1080p30; requiere ffmpeg)
+python herramientas/video.py peliculas/tiembla-fermin.html            # solo una (opciones: --fps 60, --w 2560 --h 1440, --desde/--hasta, --jobs N)
 ```
 
 Cualquier película acepta `?t=SEGUNDOS` en la URL para abrir en modo prueba en ese instante.
