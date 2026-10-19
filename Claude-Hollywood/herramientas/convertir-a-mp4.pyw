@@ -172,7 +172,7 @@ class App:
             self.q.put(('fila', iid, 'convirtiendo…')); t0 = time.time()
             def prog(d, tot, eta, iid=iid, n=n): self.q.put(('prog', iid, n, len(trabajos), d, tot, eta))
             try:
-                out = asyncio.run(video.convertir(o, log=lambda s: self.q.put(('log', s)), progreso=prog, cancel=self.cancel))
+                out = asyncio.run(video.convertir(o, log=lambda s: self.q.put(('log', s)), progreso=prog, cancel=self.cancel, etapa=lambda s, iid=iid, n=n: self.q.put(('etapa', iid, n, len(trabajos), s))))
                 if out: hechos += 1; self.ultimo = out; self.q.put(('fila', iid, 'hecha ✓ (%s)' % mmss(time.time() - t0)))
                 else: self.q.put(('fila', iid, 'motor anterior: no se puede'))
             except video.Cancelado: self.q.put(('fila', iid, 'cancelada'))
@@ -200,6 +200,10 @@ class App:
                     self.bar['value'] = 1000 * (n + f) / N
                     if self.tv.exists(iid): self.tv.set(iid, 'estado', 'convirtiendo… %d %%' % (100 * f))
                     self.estado.configure(text='Película %d de %d · %d %% · %s' % (n + 1, N, 100 * f, ('quedan ~' + mmss(eta)) if eta is not None else 'preparando (pintando decorados y sonido)…'))
+                elif k == 'etapa':
+                    _, iid, n, N, txt = m; self.bar['value'] = 1000 * (n + 1) / N
+                    if self.tv.exists(iid): self.tv.set(iid, 'estado', 'sonido…' if 'sonido' in txt and 'Uniendo' not in txt else 'uniendo…')
+                    self.estado.configure(text='Película %d de %d · %s' % (n + 1, N, txt))
                 elif k == 'dep':
                     falta = m[1]
                     if falta: self.dep_txt.configure(text='Falta instalar: %s. Hace falta una sola vez (unos minutos y ~200 MB).' % ', '.join(falta), foreground='#f0b25a'); self.dep_btn.grid(row=0, column=1, sticky='e'); self.go.configure(state='disabled')
