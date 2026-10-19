@@ -44,7 +44,7 @@ function growlU(at, dur, v = 1) {
   noiseHit(at, dur, { type: 'lowpass', f: 300, vol: .06 * v, atk: dur * .3, brown: true });
 }
 function chompU(at, v = 1) { noiseHit(at, .05, { type: 'bandpass', f: 1600, q: 2, vol: .2 * v }); thump(at + .01, .8 * v, 70); pianoCluster(at, .8 * v, 26); tone(1200, at, .08, .04 * v, 'square', 300); }
-function thunderU(at, v = 1) { noiseHit(at, .3, { type: 'bandpass', f: 2400, f2: 500, q: .6, vol: .1 * v }); noiseHit(at + .05, 3.4, { type: 'lowpass', f: 280, f2: 45, vol: .55 * v, atk: .08, brown: true }); noiseHit(at + .7, 2.6, { type: 'lowpass', f: 170, f2: 40, vol: .3 * v, atk: .5, brown: true }); }
+function thunderU(at, v = 1) { noiseHit(at, .3, { type: 'bandpass', f: 2400, f2: 500, q: .6, vol: .1 * v }); noiseHit(at + .05, 3.4, { type: 'lowpass', f: 280, f2: 45, vol: .38 * v, atk: .08, brown: true }); noiseHit(at + .7, 2.6, { type: 'lowpass', f: 170, f2: 40, vol: .22 * v, atk: .5, brown: true }); }
 function chimeU(at, n = 50, v = 1) { for (const [k, a, d] of [[1, .085, 4.5], [2.01, .04, 3], [2.76, .032, 2.4], [5.4, .012, 1.3], [.5, .03, 5.5]]) tone(NT(n) * k, at, d, a * v, 'sine', null, AU.bS, .004); }
 function tickU(at, hi = true, v = 1) { noiseHit(at, .02, { type: 'bandpass', f: hi ? 3600 : 2600, q: 8, vol: .035 * v }); tone(hi ? 1900 : 1500, at, .03, .01 * v, 'sine'); }
 function creakU(at, dur = 1.2, v = 1, f0 = 62) {
@@ -305,9 +305,9 @@ function filmBeds(t, n) {
   const s1 = t < S1.END, s2 = t >= S1.END && t < S2.END, inside = t >= S3.A && t < S9.A, sot = t >= S9.A && t < S10.A, dawn = t >= S10.A && t < S11.A;
   bedSet('hiss', .004, n);
   bedSet('room', s1 ? .05 : inside ? .05 : sot ? .04 : 0, n); bedSet('city', s1 ? .02 : 0, n); bedSet('tv', s1 && t < 48.4 && t < 53.4 ? .006 : 0, n);
-  bedSet('rain', s2 ? .05 : 0, n); bedSet('rainLow', s2 ? .06 : s1 ? .012 : 0, n);
+  bedSet('rain', s2 ? .03 : 0, n); bedSet('rainLow', s2 ? .035 : s1 ? .012 : 0, n);
   bedSet('rainIn', s1 ? .02 : inside ? .025 : sot ? .012 * (1 - seg(t, 380, 386)) : 0, n);
-  bedSet('wind', s2 ? .035 + .015 * Math.sin(t * .4) : inside ? .01 : dawn ? .006 : 0, n);
+  bedSet('wind', s2 ? .022 + .01 * Math.sin(t * .4) : inside ? .01 : dawn ? .006 : 0, n);
   if (AU.bedL.wind) AU.bedL.wind.fl.frequency.setTargetAtTime(420 + 260 * Math.sin(t * .31) + 120 * Math.sin(t * .87), n, .5);
   bedSet('fire', t > S4.A && t < S4.END ? .05 : 0, n);
   bedSet('water', sot ? .05 : 0, n);
