@@ -6366,7 +6366,7 @@ function filmEventsAQ() {
   /* LA TORMENTA */
   titoTheme(E, TO.A, TO.IN, { bpm: 80, v: .45, minor: true, pad: true, box: false, flute: true, chords: false });
   E.push([281.0, at => farThunder(at, .8)]); E.push([282.8, at => doorSlam(at, .5)]); E.push([283.0, at => doorSlam(at, .4)]);
-  for (const a of TO.FL) E.push([a + .35 + hsh(a, 1) * .4, at => thunderA(at, a < TO.OUT ? .7 : 1)]);
+  for (const a of TO.FL) E.push([a + .35 + hsh(a, 1) * .4, at => thunderA(at, a < TO.OUT ? .45 : .6)]);
   for (let t = TO.DRIP; t < TO.OUT; t += .9) E.push([t, at => tone(1400, at, .08, .03, 'sine', 900)]);
   for (let t = TO.RISE[0]; t < TO.OUT; t += .3) E.push([t, at => bubbleA(at, .6)]);
   E.push([TO.WAKE, at => stinger(at, .6)]);
@@ -6409,13 +6409,13 @@ function placeAQ(t) {
 function filmBedsAQ(t, n) {
   const P = placeAQ(t), quiet = t > FE.STOP && t < 358.8;
   bedSet('hiss', .004, n);
-  bedSet('water', P === 'ribera' || P === 'atardecer' || P === 'noche' ? .035 : P === 'gris' ? .05 : P === 'tormenta' ? .09 : P === 'cuartel' ? .03 : P === 'plaza' || P === 'plazaNoche' || P === 'feria' ? .015 : 0, n);
+  bedSet('water', P === 'ribera' || P === 'atardecer' || P === 'noche' ? .035 : P === 'gris' ? .05 : P === 'tormenta' ? .05 : P === 'cuartel' ? .03 : P === 'plaza' || P === 'plazaNoche' || P === 'feria' ? .015 : 0, n);
   bedSet('birds', P === 'ribera' || P === 'plaza' || P === 'reserva' ? .006 : P === 'feria' ? .003 : 0, n);
   bedSet('night', P === 'noche' || P === 'plazaNoche' ? .01 : 0, n);
   bedSet('room', P === 'casa' || P === 'cafe' || P === 'cuartel' ? .04 : P === 'casaTormenta' ? .03 : 0, n);
   bedSet('crowd', P === 'feria' ? (quiet ? .008 : .06) : P === 'plaza' && t < TIA.A ? .05 : P === 'cafe' ? .025 : 0, n);
-  bedSet('wind', P === 'viento' ? .02 + .04 * seg(t, TO.A, TO.IN) : P === 'tormenta' ? .07 : P === 'casaTormenta' ? .03 : P === 'gris' ? .015 : 0, n);
-  bedSet('rain', P === 'tormenta' ? .07 : P === 'casaTormenta' ? .05 : P === 'viento' ? .03 * seg(t, TO.A, TO.IN) : P === 'gris' ? .015 : 0, n);
+  bedSet('wind', P === 'viento' ? .02 + .04 * seg(t, TO.A, TO.IN) : P === 'tormenta' ? .035 : P === 'casaTormenta' ? .02 : P === 'gris' ? .015 : 0, n);
+  bedSet('rain', P === 'tormenta' ? .03 : P === 'casaTormenta' ? .025 : P === 'viento' ? .03 * seg(t, TO.A, TO.IN) : P === 'gris' ? .015 : 0, n);
 }
 
 /* =====================================================================
