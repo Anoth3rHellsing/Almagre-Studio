@@ -81,7 +81,7 @@ const DLG = [
   { t: DU.SUELTA, who: 'pabilo', mood: 'prisa', txt: '¡Suelta!', face: { angry: true, flame: 'verdin', scarf: 'verdin' }, hold: .4 },
   { t: 303.4, who: 'cirila', txt: 'Velarde.', face: {}, hold: 0 },
   { t: 305.0, who: 'cirila', mood: 'grave', txt: 'El Soplo Negro está prohibido. Aquí y en todas partes.', face: {}, hold: .2 },
-  { t: 309.0, who: 'lucio', mood: 'grave', txt: 'Esto no ha terminado, Pábilo.', face: { angry: true, fk: .6 }, hold: .4 },
+  { t: 309.2, who: 'lucio', mood: 'grave', txt: 'Esto no ha terminado, Pábilo.', face: { angry: true, fk: .6 }, hold: .4 },
   { t: DE.SAY, who: 'candela', txt: 'Pábilo, yo...', face: { sad: true }, hold: .8 },
   /* las luces del cine */
   { t: 375.6, who: 'pipa', mood: 'prisa', txt: '¿¡Continuará!?', face: { wide: true }, hold: .2 },

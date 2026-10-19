@@ -116,6 +116,12 @@ Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno ti
   - lo de Tito: `lanterns` ({n, k, garland}), `scarves`, `birdhouses`, `hung`, `oven`, `plums`, `shake`, `fireflies`;
   - lo que brilla de noche se guarda en `ORX.emit` y se pinta después del tinte;
   - `drawCasita` es la habitación de dentro: cocina con olla, baldas que se llenan de regalos (`gifts`, `kinds`), mesa, cama con colcha de retales, farol, ventana al río (con la lluvia y los relámpagos), gotera y agua que entra (`flood`).
+- **El mundo de la Academia Cirial** (`juramento-almagre/comun/`, decorados de la trilogía «El Juramento Roto» que se proyecta en el Teatro Principal):
+  - `drawPorche` (el porche de Velilla: nieve, abandono, primavera, farol), `drawLago` (el lago y el castillo de torres-vela), `drawPatio` (el claustro con antorchas y pista de duelo), `drawSalon` (gran salón, biblioteca y Casa Lacre), `drawTorre` (azotea almenada con lluvia, tormenta o nieve), `drawCelda`, `drawParamo` y `drawVerdin` (la sala común bajo el lago, con ojos de buey y fuego verde);
+  - todos usan `putz` (descarta lo que queda detrás de la cámara) y la lista `EMIT` para lo que brilla después del tinte de noche;
+  - la magia (`comun/10_magia.js`): el hilo rojo (`hiloRojo`, con `gold`, `cut`, `tug`), rayos, bolas, escudos de celdas, choques, el Soplo Negro y las varitas;
+  - el cine (`comun/30_cine.js`): la pantalla, el haz, la cinta inaugural, las bandas de la película, el contraplano del público y el montaje (`drawSeq`);
+  - para encuadrar personajes pequeños, `fcm(x, z, ps, …)` fija la escala de pantalla a la profundidad del sujeto (ver LECCIONES).
 
 Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco que recorre las zonas (las tres primeras de abandonadas a renovadas y de día a noche, y el teatro con sus luces). Admite `?zona=plaza|playa|reserva|teatro|platea|ribera|casita`, `?ren=` y `?noche=`. En una película basta con añadir `mods('mapas', 'src')` a la lista de módulos y llamar a su `*Paint()` en `load`. En la plantilla del skill ya van incluidas (`motor/mapas/`).
 

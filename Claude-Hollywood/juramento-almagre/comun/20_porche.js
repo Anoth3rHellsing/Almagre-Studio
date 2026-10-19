@@ -11,7 +11,7 @@
    drawPorche(t, o): o.hour (la hora; usa oriLight), o.snow (0…1 nieve en el suelo y en los tejados), o.fall (0…1 nieve que cae), o.old (0…1 abandonada:
      tablas en las ventanas, barandilla rota, puerta entornada, sin luz), o.lit (ventanas 0…1), o.lamp (farol 0…1), o.lampBurst (0…1: el farol estalla),
      o.moon (false o {x, y, r, col, k}), o.season ('invierno' | 'primavera' | 'verano'), o.wind, o.mist, o.items(put, t), o.fx0(t) (antes del tinte), o.fx(t) (encima).
-   Personajes: en el patio y 0 (z 650…1120); en la tarima y 55 (z 1270…1480); en los escalones y 18 (z 1230) y 36 (z 1190); sentado en el borde, y 55 (z 1262).
+   Personajes: en el patio y 0 (z 650…1120); en la tarima y 55 (z 1270…1480); en los escalones y 18 (z 1150), 36 (z 1190) y 54 (z 1230), con `zs` por debajo del frente del escalón (1131, 1171, 1211) para que su huella no lo tape; sentado en el borde, y 55 (z 1262).
    ===================================================================== */
 const PRC = { Z: 1500, X: 650, DECK: -55, DZ: 1250, POSTS: [-640, -150, 150, 640], STEPS: { x0: -110, x1: 110, z0: 1130, z1: 1250 }, DOOR: [-55, 55], WINS: [[-500, -260], [260, 500]],
   LAMP: { x: -330, z: 1080, h: 210 }, TREE: { x: 1000, z: 1260 }, RIDGE: -700, EAVE: -400 };

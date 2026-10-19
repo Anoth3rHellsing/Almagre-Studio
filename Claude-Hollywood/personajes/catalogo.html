@@ -828,6 +828,132 @@ ELENCO.tarifa = {
     return out;
   },
 };
+/* =====================================================================
+   EL JURAMENTO ROTO (la película que estrena el Cine de Almagre) · los magos-vela de la Academia Cirial
+   Cada mago es una vela: su magia es su llama (el color dice su casa) y su varita flota a su lado (la dibuja la escena).
+   Casas (originales): Brasa (rojo y oro), Cobalto (azul y bronce), Verdín (verde y plata), Ámbar (amarillo y negro).
+   Opciones comunes: blink, happy, wide, sad, angry, hurt (ojos > <), talk, smirk, tears, sleep, legL/legR, lidded (párpado),
+     flame ('brasa' | 'cobalto' | 'verdin' | 'ambar' | 'oro' | 'blanco' | 'negro' | 'off'), fk (tamaño de la llama 0…1,6), fl (cuadro del parpadeo 0…3),
+     smoke (hilo de humo; con la llama apagada), scarf (casa de la bufanda o false), thread (hilo rojo en la base), ribbon (cinta verde atada encima),
+     mark (marca roja en la base), gold (el hilo ya de oro), nino (de pequeños: velitas de cumpleaños con espiral)
+   El grid lleva grid.flameRow (la fila del centro de la llama): velaTip() da su altura en el mundo.
+   ===================================================================== */
+const VELA_FLAME = { brasa: ['1', '2', '3'], cobalto: ['4', '5', '6'], verdin: ['7', '8', '9'], ambar: ['!', '"', '#'], oro: ['$', '%', '&'], blanco: ['(', ')', '*'], negro: ['-', '=', '+'] };
+const VELA_FK = new Set(Object.values(VELA_FLAME).flat().concat(['G', 'g']));
+const VELA_SCARF = { brasa: ['<', '>'], cobalto: ['[', ']'], verdin: ['{', '}'], ambar: ['^', '~'] };
+const VELA_PAL = { K: PXK, T: [255, 255, 255], E: [244, 128, 128], B: [110, 210, 255], k: [46, 34, 32], j: [70, 54, 44], X: [222, 34, 52], x: [150, 20, 36], V: [70, 180, 96], v: [40, 124, 66],
+  S: [214, 222, 232], s: [150, 160, 176], G: [176, 176, 186, 200], g: [130, 130, 142, 150], H: [204, 146, 74], h: [150, 100, 52], Y: [255, 214, 90],
+  '1': [222, 64, 30], '2': [255, 146, 40], '3': [255, 236, 156], '4': [44, 84, 226], '5': [96, 166, 255], '6': [224, 242, 255],
+  '7': [34, 148, 74], '8': [96, 226, 118], '9': [226, 255, 214], '!': [224, 152, 20], '"': [255, 208, 62], '#': [255, 248, 204],
+  '$': [214, 150, 36], '%': [255, 216, 90], '&': [255, 255, 232], '(': [176, 190, 216], ')': [226, 234, 250], '*': [255, 255, 255], '-': [22, 34, 26], '=': [44, 96, 54], '+': [130, 210, 130],
+  '<': [198, 38, 46], '>': [244, 192, 60], '[': [52, 82, 184], ']': [196, 134, 70], '{': [40, 134, 72], '}': [206, 212, 222], '^': [244, 198, 50], '~': [44, 40, 44] };
+function velaFrame(S, o = {}) {
+  const kid = !!(o.nino && S.kid), w = kid ? S.kid.w : S.w, bh = kid ? S.kid.h : S.h, FH = kid ? 10 : 14, W = 30, cx = 15, top = FH + 1;
+  const holder = !kid && S.holder ? 4 : 0, Hh = top + bh + holder + 4, x0 = cx - w, x1 = cx + w - 1;
+  const g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; }, at = (x, y) => g[y] && g[y][x];
+  /* el cuerpo: cilindro con canto en sombra y una veta de brillo (de pequeños, la espiral de las velitas de cumpleaños) */
+  for (let y = top; y < top + bh; y++) for (let x = x0; x <= x1; x++) { if (y === top && (x === x0 || x === x1)) continue;
+    set(x, y, kid ? (y > top + 6 && ((x - y) % 4 + 4) % 4 < 2 ? 'P' : 'C') : x >= x1 - 1 ? 'c' : x === x0 + 1 && y > top + 1 ? 'L' : 'C'); }
+  if (kid) for (let y = top; y < top + bh; y++) set(x1, y, 'c');
+  /* la boca de la vela: el charco de cera derretida y las gotas que caen por el borde */
+  for (let x = x0 + 1; x <= x1 - 1; x++) set(x, top, 'D');
+  for (const [dx, len] of (kid ? [] : S.drips || [])) { const x = dx < 0 ? x1 + dx + 1 : x0 + dx; for (let k = 1; k <= len; k++) set(x, top + k, 'D'); if (len > 2) set(x, top + len + 1, 'L'); }
+  /* el pelo de Ofelia: una gota larga y lisa que cae por un lado, por delante del hombro */
+  if (S.hair && !kid) { const L = Math.round(bh * .7);
+    for (let x = x0; x <= cx + 1; x++) { set(x, top - 1, x === cx + 1 ? 'd' : 'D'); set(x, top, x > cx - 2 ? 'd' : 'D'); }   // el flequillo de lado
+    for (let y = top - 1; y <= top + L; y++) { set(x0 - 1, y, 'D'); set(x0, y, y % 4 === 1 ? 'd' : 'D'); }   // el mechón que cae por delante
+    set(x0 - 1, top + L + 1, 'd'); set(x0 - 2, top + L - 1, 'D'); set(x0 - 2, top + L, 'd'); }
+  /* el pábilo */
+  const wx = cx - 1 + (S.bent && !kid ? 1 : 0); set(cx - 1, top - 1, 'k'); if (S.bent && !kid) { set(cx, top - 2, 'k'); set(cx + 1, top - 2, 'k'); } else set(cx - 1, top - 2, 'k');
+  /* la llama */
+  const fname = o.flame === undefined ? S.house : o.flame, FK = VELA_FLAME[fname];
+  let flameRow = top - 5;
+  if (FK && (o.fk ?? 1) > .05) {
+    const st = kid ? 'small' : S.flameStyle || 'straight', fk = o.fk ?? 1, ph = (o.fl ?? 0) % 4,
+      fh = Math.max(3, Math.round(({ wild: 11, neat: 12, small: 7, straight: 9, big: 12 })[st] * fk)), fw = ({ wild: 3.4, neat: 2.4, small: 2.1, straight: 2.8, big: 4.6 })[st] * Math.min(1.25, .5 + .5 * fk),
+      fb = top - (S.bent && !kid ? 3 : 2), lean = S.lean ?? 0;
+    flameRow = Math.round(fb - fh * .38);
+    for (let y = fb; y >= fb - fh; y--) { const u = (fb - y) / fh, r = fw * (u < .3 ? .55 + u / .3 * .45 : Math.pow(Math.max(0, 1 - (u - .3) / .7), .85)),
+        c0 = wx + .5 + lean * u * fh * .35 + Math.sin(ph * 1.7 + u * 5) * .9 * u;
+      for (let x = 0; x < W; x++) { let d = Math.abs(x + .5 - c0);
+        if (st === 'wild' && u > .3) for (const sx of [-1, 1]) { const uu = (u - .3) / .7, cc = c0 + sx * fw * (.55 + .5 * uu) + Math.sin(ph * 2.3 + sx) * .6, rr = fw * .42 * Math.max(0, 1 - uu * (1.05 + .3 * Math.sin(ph * 1.3 + sx * 2))); if (Math.abs(x + .5 - cc) <= rr) d = Math.min(d, r * .8); }
+        if (d <= r) set(x, y, d <= r * .34 && u < .5 ? FK[2] : d <= r * .64 && u < .78 ? FK[1] : FK[0]); } }
+  } else if (o.smoke) { const ph = (o.fl ?? 0) % 4; for (let k = 0; k < 7; k++) { const y = top - 3 - k, x = wx + Math.round(Math.sin(k * .9 + ph * 1.6) * 1.2); set(x, y, k % 2 ? 'g' : 'G'); } }
+  if (!FK || (o.fk ?? 1) <= .05) set(wx, top - 2, o.smoke ? 'x' : 'k');
+  /* el cono de los Apagadores (tapa la llama) */
+  if (S.cone && !kid) { for (let y = top - 9; y <= top; y++) { const hw = Math.round((y - (top - 9)) * .62) + 1; for (let x = cx - hw; x <= cx + hw - 1; x++) set(x, y, x >= cx + hw - 2 ? 'g' : 'G'); }
+    for (let k = 0; k < 7; k++) set(cx + 1 + k, top - 10 - Math.round(k * .6), 'h'); set(cx, top - 10, 'k'); for (let x = cx - 8; x <= cx + 7; x++) set(x, top + 1, 's'); }
+  /* la cara */
+  const ey = top + (kid ? 3 : Math.max(4, Math.round(bh * (S.eyeK ?? .26)))), es = S.es ?? Math.max(2, Math.round(w * .45)), E = kid ? [cx - 3, cx + 1] : [cx - es - 2, cx + es];
+  const lid = o.lidded ?? (S.lidded && !o.wide && !o.happy && !o.sad && !o.hurt);
+  for (const [i, x] of E.entries()) {
+    if (o.blink || o.sleep) { set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); if (!kid) set(i ? x + 1 : x, ey + 1, 'K'); }
+    else if (o.hurt) { const L = i === 0; set(x, ey, 'K'); set(x + 1, ey + 1, 'K'); set(x, ey + 2, 'K'); if (!L) { set(x, ey, '.'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 2, 'K'); set(x, ey + 2, '.'); } for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 2; dx++) if (at(x + dx, ey + dy) === '.') set(x + dx, ey + dy, 'C'); }
+    else if (o.happy) { set(x, ey + 1, 'K'); set(x + 1, ey, 'K'); set(x + 2 > x1 ? x + 1 : x + 2, ey + 1, kid ? at(x + 2, ey + 1) : 'K'); }
+    else { const tall = kid ? 2 : 3, up = o.wide ? 1 : 0; for (let dy = -up; dy < tall; dy++) for (let dx = 0; dx < 2; dx++) set(x + dx, ey + dy, 'K'); set(x, ey - up, 'T'); if (o.wide && !kid) set(x + 1, ey + 1, 'T');
+      if (lid) { set(x, ey, 'K'); set(x + 1, ey, 'K'); set(i ? x + 2 : x - 1, ey, 'K'); set(x, ey + 1, 'T'); }
+      if (S.lashes) set(i ? x + 2 : x - 1, ey - up - 1, 'K'); }
+    if ((o.angry || o.sad) && !kid) { const inner = i === 0 ? x + 1 : x, outer = i === 0 ? x : x + 1, hi = o.angry ? outer : inner, lo = o.angry ? inner : outer; set(hi, ey - 3, 'K'); set(lo, ey - 2, 'K'); }
+    if (o.tears) { set(x, ey + 3, 'B'); set(x, ey + 4, 'B'); }
+    if (S.glasses && !kid) { for (let dx = -1; dx <= 2; dx++) { set(x + dx, ey - 1, 'S'); set(x + dx, ey + 3, 'S'); } for (let dy = -1; dy <= 3; dy++) { set(x - 1, ey + dy, 'S'); set(x + 2, ey + dy, 'S'); } }
+  }
+  if (S.glasses && !kid) for (let x = E[0] + 3; x < E[1] - 1; x++) set(x, ey, 'S');
+  if (S.earrings && !kid) { set(x0 - 1, ey + 3, 'S'); set(x0 - 1, ey + 4, 's'); set(x1 + 1, ey + 3, 'S'); set(x1 + 1, ey + 4, 's'); }
+  set(E[0] - 1, ey + (kid ? 2 : 3), 'E'); set(E[1] + 2, ey + (kid ? 2 : 3), 'E');
+  const my = ey + (kid ? 3 : 4), mx = cx - 1;
+  if (o.talk || o.wide) { if (kid) { set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx, my + 1, 'E'); set(mx + 1, my + 1, 'K'); } else { set(mx - 1, my, 'K'); set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx - 1, my + 1, 'K'); set(mx, my + 1, 'E'); set(mx + 1, my + 1, 'K'); set(mx, my + 2, 'K'); } }
+  else if (o.smirk) { set(mx - 1, my + 1, 'K'); set(mx, my + 1, 'K'); set(mx + 1, my, 'K'); }
+  else if (o.sad || o.hurt) { set(mx - 1, my + 1, 'K'); set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx + 2, my + 1, 'K'); }
+  else if (o.happy) { set(mx - 2, my, 'K'); set(mx - 1, my + 1, 'K'); set(mx, my + 1, 'K'); set(mx + 1, my + 1, 'K'); set(mx + 2, my, 'K'); }
+  else if (o.angry) { set(mx - 1, my + 1, 'K'); set(mx, my + 1, 'K'); set(mx + 1, my + 1, 'K'); }
+  else { set(mx, my + 1, 'K'); set(mx + 1, my + 1, 'K'); }
+  /* la bufanda de la casa (dos vueltas a rayas y una punta que cuelga) */
+  const sc = o.scarf === undefined ? (kid ? false : S.house) : o.scarf, SC = VELA_SCARF[sc];
+  if (SC && !S.cone) { const sy = my + 3; for (let y = sy; y <= sy + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) set(x, y, Math.floor((x + (y - sy)) / 2) % 2 ? SC[1] : SC[0]);
+    for (let y = sy + 2; y <= sy + 5; y++) { set(x1 - 3, y, y % 2 ? SC[1] : SC[0]); set(x1 - 2, y, y % 2 ? SC[0] : SC[1]); } }
+  /* el hilo rojo del juramento (de oro al final), la cinta verde de Ofelia y la marca */
+  const ty = top + bh - (kid ? 2 : 3);
+  if (o.thread) { const c = o.gold ? 'Y' : 'X'; for (let x = x0 - 1; x <= x1 + 1; x++) set(x, ty, c); set(x0 - 1, ty + 1, c); set(x0 - 2, ty + 2, c); set(x0, ty - 1, o.gold ? 'H' : 'x'); }
+  if (o.ribbon) { for (let x = x0 - 1; x <= x1 + 1; x++) set(x, ty - 1, x % 2 ? 'V' : 'v'); set(x1 + 1, ty - 2, 'V'); set(x1 + 2, ty - 2, 'V'); set(x1 + 2, ty, 'V'); set(x1 + 3, ty + 1, 'v'); }
+  if (o.mark) for (const [dx, dy] of [[2, -4], [3, -5], [3, -3], [4, -4], [2, -2]]) set(x0 + dx, ty + dy + 2, 'X');
+  /* el candelero de bronce (Lucio) */
+  let base = top + bh;
+  if (holder) { for (let x = x0 - 2; x <= x1 + 2; x++) { set(x, base, 'H'); set(x, base + 1, x >= x1 ? 'h' : 'H'); } for (let y = base + 2; y < base + 4; y++) for (let x = cx - 3; x <= cx + 2; x++) set(x, y, x >= cx + 1 ? 'h' : 'H'); base += 4; }
+  /* patitas */
+  const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0], lx = kid ? [cx - 3, cx + 1] : [cx - 4, cx + 2];
+  lx.forEach((xa, i) => { for (let y = base; y <= base + 2 - lift[i]; y++) { set(xa, y, 'j'); set(xa + 1, y, 'j'); } });
+  /* contorno exterior (la llama y el humo, sin contorno) */
+  const out = g.map(r => r.slice());
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const c = g[y + dy] && g[y + dy][x + dx]; return c && c !== '.' && c !== 'K' && !VELA_FK.has(c); })) out[y][x] = 'K';
+  out.flameRow = flameRow; return out;
+}
+const velaDef = (id, nombre, rol, pal, spec, voz, extra = {}) => { ELENCO[id] = { nombre, rol, pelicula: 'El Juramento Roto (Cine de Almagre)', voz, pal: { ...VELA_PAL, ...pal }, cell: 2.5, foot: 14, house: spec.house, vw: spec.w, vh: spec.h + (spec.holder ? 4 : 0), ...extra, frame(o = {}) { return velaFrame(spec, o); } }; };
+/* la altura de la llama en el mundo (para su luz) */
+function velaTip(id, f = {}, k = 1) { const c = elencoCanvas(id, f); return (c.height - (c.grid.flameRow ?? 0)) * ELENCO[id].cell * k; }
+/* CANDELA ROJAS · vela gruesa de cera carmesí, llama salvaje de tres lenguas (su melena). Brasa. No le tiene miedo a nada. */
+velaDef('candela', 'Candela Rojas', 'Maga de Brasa; salta antes de mirar', { C: [222, 72, 64], c: [176, 46, 48], L: [255, 152, 132], D: [255, 196, 176], P: [255, 214, 90] },
+  { w: 9, h: 18, house: 'brasa', flameStyle: 'wild', drips: [[2, 3], [5, 1], [-3, 4]], kid: { w: 4, h: 12 } }, { base: 520, paso: 1.06, onda: 'square' });
+/* LUCIO VELARDE · cirio alto y estrecho de cera azul en un candelero de bronce; llama azul, lisa y echada hacia atrás. Cobalto. Ambicioso. */
+velaDef('lucio', 'Lucio Velarde', 'Mago de Cobalto; quiere ser la Primera Llama', { C: [118, 150, 214], c: [80, 106, 168], L: [196, 214, 246], D: [226, 236, 255], P: [214, 180, 110] },
+  { w: 6, h: 24, house: 'cobalto', flameStyle: 'neat', lean: -.5, lidded: true, holder: true, drips: [[1, 2], [-2, 3]], es: 2, kid: { w: 4, h: 14 } }, { base: 196, paso: 1.03, onda: 'square' });
+/* PÁBILO · velita de cera color marfil, bajita, con el pábilo torcido (su pelo revuelto) y una llama pequeña. Callado; observa. Brasa → Verdín. */
+velaDef('pabilo', 'Pábilo', 'Mago callado; su llama cambia de color', { C: [240, 228, 202], c: [204, 188, 158], L: [255, 250, 234], D: [255, 253, 244], P: [222, 70, 64] },
+  { w: 7, h: 14, house: 'brasa', flameStyle: 'small', bent: true, drips: [[1, 2], [-2, 1]], es: 3, kid: { w: 4, h: 11 } }, { base: 330, paso: 1.04, onda: 'triangle' });
+/* OFELIA LACRE · vela de lacre verde oscuro con una gota larga y rubia platino que le cae por un lado (su melena), aros de plata y la cabeza ladeada.
+   Verdín. Fría por fuera, cálida por dentro. */
+velaDef('ofelia', 'Ofelia Lacre', 'Maga de Verdín; mira desde lejos', { C: [44, 112, 82], c: [28, 80, 58], L: [92, 164, 124], D: [238, 226, 172], d: [196, 180, 124], P: [214, 222, 232] },
+  { w: 7, h: 21, house: 'verdin', flameStyle: 'straight', hair: true, earrings: true, lashes: true, es: 3, drips: [[-2, 2]], kid: { w: 4, h: 13 } }, { base: 440, paso: 1.05, onda: 'triangle' });
+/* DOÑA CIRILA MAYORAL · cirio de iglesia, ancho y lleno de goterones, con gafas; directora de la Academia Cirial. Llama de oro. */
+velaDef('cirila', 'Doña Cirila Mayoral', 'Directora de la Academia Cirial', { C: [246, 240, 226], c: [208, 198, 178], L: [255, 255, 250], D: [255, 255, 255] },
+  { w: 11, h: 26, house: 'oro', flameStyle: 'big', glasses: true, es: 4, drips: [[1, 4], [3, 2], [6, 6], [-2, 3], [-5, 5], [9, 2]] }, { base: 240, paso: 1.02, onda: 'triangle' }, { cell: 2.6 });
+/* LOS APAGADORES · velas grises con el cono de apagar por casco: la guardia del Consejo de la Mecha */
+velaDef('apagador', 'Apagador', 'Guardia del Consejo de la Mecha', { C: [150, 150, 160], c: [116, 116, 128], L: [196, 196, 206], D: [210, 210, 220] },
+  { w: 7, h: 18, house: 'blanco', cone: true, es: 3 }, { base: 150, paso: 1.02, onda: 'square' });
+/* alumnos de la Academia (relleno): formas y ceras distintas; la casa va en la llama y en la bufanda */
+const VELA_ALUMNOS = [['brasa', 7, 15, [236, 206, 150]], ['cobalto', 6, 18, [190, 200, 226]], ['verdin', 8, 13, [200, 220, 200]], ['ambar', 7, 16, [250, 224, 150]],
+  ['brasa', 8, 12, [240, 170, 150]], ['cobalto', 7, 14, [150, 170, 220]], ['verdin', 6, 17, [170, 196, 186]], ['ambar', 8, 14, [236, 196, 120]]];
+VELA_ALUMNOS.forEach(([house, w, h, col], i) => velaDef('vela' + (i + 1), 'Alumno de ' + house, 'Alumno de la Academia Cirial', { C: col, c: col.map(v => Math.round(v * .78)), L: col.map(v => Math.min(255, v + 30)), D: col.map(v => Math.min(255, v + 44)) },
+  { w, h, house, flameStyle: i % 3 ? 'straight' : 'small', bent: i % 4 === 1, drips: [[1 + (i % 3), 1 + (i % 2) * 2], [-2, 2 + (i % 3)]], es: Math.max(2, Math.round(w * .4)) }, { base: 300 + i * 40, paso: 1.04, onda: i % 2 ? 'square' : 'triangle' }));
 const NPCS = ['mateo', 'ines', 'lucia', 'anselmo', 'carmen', 'ivan', 'nora'];
 /* ---------- cuadro → lienzo (con caché) ---------- */
 const PX_CACHE = new Map();
@@ -867,6 +993,11 @@ const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { 
   rosaura: [['flota', { ph: 0 }], ['flota 2', { ph: 2 }], ['enfadada', { angry: true, arms: 'up', ph: 1 }], ['canta', { mouthO: true, ph: 3 }], ['adiós', { arms: 'wave', laugh: true }]],
   evaristo: [['flota', { ph: 0 }], ['¡buu!', { arms: 'up', mouthO: true, ph: 1 }], ['susto', { wide: true, mouthO: true }], ['enfadado', { angry: true }], ['adiós', { arms: 'wave', ph: 2 }]],
   pituca: [['flota', { ph: 0 }], ['risa', { laugh: true, ph: 2 }], ['¡te encontré!', { arms: 'up', mouthO: true }], ['susto', { wide: true, mouthO: true }], ['adiós', { arms: 'wave', laugh: true }]],
+  candela: [['quieta', {}], ['feliz', { happy: true }], ['enfadada', { angry: true }], ['con hilo', { thread: true }], ['llama negra', { flame: 'negro', hurt: true, thread: true }], ['sin llama', { flame: 'off', smoke: true, sad: true }], ['de niña', { nino: true, happy: true }]],
+  lucio: [['quieto', { lidded: true }], ['sonrisa', { smirk: true }], ['furioso', { angry: true }], ['con hilo', { thread: true, lidded: true }], ['hilo de oro', { thread: true, gold: true, sad: true }], ['de niño', { nino: true }]],
+  pabilo: [['quieto', {}], ['tímido', { sad: true }], ['Verdín', { flame: 'verdin', scarf: 'verdin' }], ['con cinta', { flame: 'verdin', scarf: 'verdin', ribbon: true, happy: true }], ['de niño', { nino: true }]],
+  ofelia: [['quieta', {}], ['media sonrisa', { smirk: true }], ['feliz', { happy: true }], ['la marca', { mark: true, sad: true }], ['con cinta', { ribbon: true, happy: true }]],
+  cirila: [['quieta', {}], ['habla', { talk: true }]], apagador: [['quieto', {}], ['sorpresa', { wide: true }]],
   brote: [['quieto', {}], ['feliz', { happy: true }]], tetera: [['quieta', {}], ['parpadeo', { blink: true }]], aguada: [['quieta', {}], ['parpadeo', { blink: true }]] };
 const G = document.getElementById('g');
 for (const id in ELENCO) { const E = ELENCO[id], d = document.createElement('div'); d.className = 'card';

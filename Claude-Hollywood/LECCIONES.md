@@ -608,3 +608,36 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Un cambio pequeño en un mapa prestado, sin romper nada:** Molienda tiene ahora `o.noGrinder` (el molinillo robado). Por defecto todo sigue igual en *¿Para llevar?*.
 - **El texto de pantalla usa la fuente pixel:** el «…» y las notas musicales no existen en ella (salen como «?»). Se escriben tres puntos y las notas se dibujan a mano.
 
+
+## El Juramento Roto en Almagre (trilogía en el Cine de Almagre: 6:34, 5:44 y 5:50)
+- **Rehacer sin copiar: se queda la forma, cambia la identidad.** De la serie antigua solo quedan la forma de la historia (un juramento de niños, una traición, una deuda, un perdón) y sus motivos (el hilo rojo, el farol del porche, la carta medio quemada). Personajes, casas, escuela, hechizos y nombres son nuevos. Los magos son velas y su magia es su llama: el color de la llama dice la casa y se lee al instante en pixel. Las cuatro casas y la cuarta voz (Ofelia, la que no juró) salen de esa misma regla.
+- **Una película dentro de otra:**
+  - cada episodio es una función del Cine de Almagre en el Teatro Principal;
+  - lo de dentro lleva bandas negras, parpadeo de proyector y rótulos propios (`cineBandas`, `rotuloPeli`);
+  - el público corta la película en los momentos fuertes (Tito suelta las palomitas, Fermín se tapa los ojos);
+  - cada función abre con un chiste que sigue la historia: Tito se ata un hilo de lana en la segunda y trae cinta verde en la tercera;
+  - el final del tercero es una ovación de pie (`cinePlatea` con `cheer` creciente) y el alcalde cierra el ciclo que abrió cortando la cinta.
+- **Una trilogía comparte todo menos sus escenas:**
+  - `comun/` tiene los decorados, la magia, los insertos, el cine y la música;
+  - cada `epN/` tiene solo sus escenas, su partitura y su guion de diálogos;
+  - lo que un episodio toma de otro se muda a `comun` (`cartaMundo`, `cinePlatea`, `drawSeq`, `powerDownJ`). El build no avisa de una función que falta: aparece en el barrido como «X is not defined». **Después de mudar algo, se repite el barrido de los tres episodios.**
+- **`destination-out` hereda el `fillStyle`:** los arcos del claustro no se recortaban porque el relleno era un degradado que acababa transparente. Antes de recortar: `g.fillStyle = '#000'`.
+- **`evenodd` con polígonos que se solapan invierte el recorte:** las ventanas del pueblo se veían a través de la casa. Ahora cada punto de luz se comprueba con `isPointInPath` contra cada polígono que tapa.
+- **Lo que queda detrás de la cámara se vuelve gigante:** `PS(z)` limita la distancia a 6 cm, así que una farola detrás de la cámara salía como un rectángulo que llenaba la pantalla. `putz` (el `put` de todos los decorados de Cirial) descarta lo que está a menos de 12 cm, y lo que se dibuja directamente lleva su propia guarda. Ojo: `putz` también descarta las claves simbólicas (`put(1, …)` para «dibujar primero»); esas piezas se dibujan directamente.
+- **Lo que brilla después del tinte no sabe de profundidad:** las ventanas y llamas que se repintan después de la noche (`EMIT`) se veían a través de los muros. Cada caso se arregla aparte: una prueba contra el polígono que tapa (las torres detrás de la azotea), un recorte por encima del alero (la Torre Mayor) o dibujar lo lejano antes que lo cercano.
+- **Encuadrar por escala de pantalla, no por zoom:**
+  - las velas miden unos 90 cm y en los primeros montajes eran puntitos;
+  - `fcm(x, z, ps, yc, sy, dx, cz)` fija cuántas unidades de pantalla mide un centímetro a la profundidad del sujeto: 1,2–1,7 para un general, 2,6 para un plano medio, 3,4–4,5 para un primer plano;
+  - la cámara queda en `cz`, así que se puede acercar sin que nada de delante tape;
+  - antes de un plano a tres, se suma lo que ocupan de punta a punta y se divide el ancho de pantalla entre eso: si sale menos de 1,5, se acercan los personajes o se parte en planos.
+- **Un tríptico necesita desplazar cada cámara:** con tres franjas recortadas, la cámara centra al sujeto en el centro de la pantalla entera, así que las franjas de los lados salían vacías. Cada franja lleva `tx = ±W / U / 3`.
+- **La luna se desplaza con el `ty` de la cámara como todo lo demás:** en un contrapicado (`ty` grande) la luna a 40 000 cm baja tanto como la casa y queda detrás del tejado. Para verla encima del tejado hay que subirla mucho (y −17 500), y no se ve en los planos normales.
+- **En una sala pequeña, las luces se suman en niebla:** la sala Verdín (tres faroles, dos ojos de buey, el fuego y diez ondas del agua) salía lavada de verde. En un interior pequeño se bajan a la mitad el radio y el alfa de cada `LGT`, y se aclara el velo para que los personajes se vean sin tanta luz.
+- **La utilería, a la escala del elenco, otra vez:** el pupitre de la biblioteca mide 82 cm y Candela 90, así que el tablero le tapaba la cara. Ahora lee sentada en el suelo, con el libro abierto delante. En un escalón, la huella del escalón tapa a quien se sienta: se dibuja después con `zs` por debajo del frente del escalón.
+- **La documentación de un mapa también tiene errores:** el porche decía «escalón y 18 en z 1230» y era z 1150. Si un personaje «se hunde» en un escalón, antes de tocar la cámara hay que mirar la geometría (`box3` de los escalones).
+- **Drama para niños sin violencia:** la maldición no apaga a nadie; le quita la magia a quien la atrae. La cerilla de la primavera le devuelve una llama pequeña, sin magia pero suya. El daño se ve como humo, una llama negra y motas de oro, nunca como herida.
+- **Verificado:**
+  - los tres episodios, sin errores en el barrido cada medio segundo y sin diálogos solapados;
+  - audio: 1559, 1337 y 1442 eventos, todos sin fallos;
+  - 30–65 ms por cuadro en el render por software;
+  - volumen integrado: −15,7 LUFS (I) y −16,3 LUFS (II); el III, en su línea (ver el README).
