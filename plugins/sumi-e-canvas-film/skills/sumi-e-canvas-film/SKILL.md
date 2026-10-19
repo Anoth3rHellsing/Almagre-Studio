@@ -20,7 +20,7 @@ Procedimiento probado en «Kurenai» (samurái, 6:26), la serie «El Juramento R
   - `hoja.py`: hojas de contacto;
   - `audio.py`: prueba de eventos y render del audio;
   - `rendimiento.py`: ms por cuadro;
-  - `video.py`: la película entera a MP4 para YouTube (cada fotograma a su tiempo exacto + el audio renderizado sin conexión; requiere ffmpeg);
+  - `video.py`: película → MP4 para YouTube; sin argumentos convierte todas las de la carpeta actual (cada fotograma a su tiempo exacto + el audio renderizado sin conexión; requiere ffmpeg);
   - `notas.js`.
 - `assets/tiquete.html`: plantilla del tiquete de producción (§0 bis); `assets/ticket.html` es la misma en inglés.
 
