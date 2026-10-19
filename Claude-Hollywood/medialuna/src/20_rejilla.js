@@ -30,7 +30,6 @@ function rejillaPaint() {
   RJX.far = Array.from({ length: 5 }, (_, i) => paintTower(700 + i * 60, 3800 + (i % 3) * 900, 700 + i, { lit: .05, c: [70, 76, 88], d: .12 }));
   RJX.mid = Array.from({ length: 4 }, (_, i) => paintTower(900, 3600 + (i % 2) * 600, 720 + i, { lit: .08, c: [86, 90, 100], d: .14 }));
   RJX.radio = paintTower(900, 4400, 730, { lit: .03, c: [90, 94, 104], d: .16, pink: RJ.TOWER.win, antenna: true });
-  RJX.front = Array.from({ length: 3 }, (_, i) => paintTower(1000, 1600, 740 + i, { lit: .1, c: [110, 114, 122], d: .3, cw: 90, ch: 110 }));
   RJX.bill = paintBillboard(['LA PRODUCTIVIDAD ES FELICIDAD', 'SINERGIA S.A. · Ciudad Rejilla']); RJX.bill2 = paintBillboard(['SONREÍR NO COTIZA', 'Sinergia S.A. · Mercados 24 h'], 700, 260);
   RJX.walk = matConcrete(1200, 300, { seed: 750, c: [120, 122, 126], slab: 100 }); RJX.road = matAsphalt(1200, 340, { seed: 751 });
   for (const T of [RJX.walk, RJX.road]) texShade(T, [70, 80, 110], .45);
@@ -48,27 +47,32 @@ function streetLampRJ(x, z, t) { const top = PJ(x, -420, z), b = PJ(x, 0, z), s 
 function drawRejilla(t, o = {}) {
   lightsBegin(); T0();
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const sk = ctx.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, 'rgb(20,24,34)'); sk.addColorStop(.6, 'rgb(46,52,66)'); sk.addColorStop(1, 'rgb(70,76,92)'); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
-  for (let k = -4; k <= 4; k++) bill(RJX.far[(k + 20) % 5], k * 1600 + 300, 0, 9000);
+  for (let k = -4; k <= 4; k++) { const S = RJX.far[(k + 20) % 5]; bill(S, k * 1600 + 300, 0, 9000); if ((t * .8 + k * .37) % 1.6 < .8) { const p = PJ(k * 1600 + 300, S.box[1] - 20, 9000); ctx.fillStyle = 'rgb(255,60,50)'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); LGT(p[0], p[1], 40, '255,50,40', .6); } }
   ctx.fillStyle = 'rgba(80,88,104,.45)'; ctx.fillRect(-SW, -1200, SW * 2, 2400);   // la neblina de la lluvia sobre lo lejano
-  for (let k = -3; k <= 3; k++) { if (k === 0) continue; bill(RJX.mid[(k + 12) % 4], k * 1150, 0, RJ.ZM); }
+  for (let k = -3; k <= 3; k++) { if (k === 0) continue; const S = RJX.mid[(k + 12) % 4]; bill(S, k * 1150, 0, RJ.ZM); if ((t * .7 + k * .29) % 1.4 < .7) { const p = PJ(k * 1150, S.box[1] - 10, RJ.ZM); ctx.fillStyle = 'rgb(255,60,50)'; ctx.fillRect(p[0] - 2, p[1] - 2, 4, 4); LGT(p[0], p[1], 60, '255,50,40', .7); } }
   bill(RJX.radio, RJ.TOWER.x, 0, RJ.ZM);
   { const p = PJ(0, (RJ.TOWER.win[2] + RJ.TOWER.win[3]) / 2, RJ.ZM); LGT(p[0], p[1], 600 * PS(RJ.ZM), '255,120,190', o.pinkOff ? 0 : .9);
     if (o.lolaWin) { const c = Math.max(1, Math.round(3.1 * PS(RJ.ZM) * U * 1.6)), q = toPx(PJ(30, RJ.TOWER.win[3], RJ.ZM)), b = Math.floor(t * 132 / 60) % 2; pxBlit(silLola(b), q[0], q[1] - b * c, c, { flip: b === 1 }); } }
-  bill(RJX.bill, -1500, -1700, RJ.ZM - 100);
+  bill(RJX.bill, -1500, -1700, RJ.ZM - 100); { const p = PJ(-1500, -1860, RJ.ZM - 100); LGT(p[0], p[1], 900 * PS(RJ.ZM), '220,230,255', .45); }
   ctx.fillStyle = 'rgba(80,88,104,.3)'; ctx.fillRect(-SW, -1200, SW * 2, 2400);
-  for (let k = Math.floor((CAM.x - 3000) / 1050); k * 1050 < CAM.x + 3000; k++) bill(RJX.front[((k % 3) + 3) % 3], k * 1050, 0, RJ.ZF);
-  bill(RJX.bill2, 600, -1000, RJ.ZF - 10);
+  /* la primera fila: bloques de oficinas con interiores de verdad (26_ciudad.js), un letrero de cotizaciones y el cartel */
+  rejillaFacades(t);
+  for (const B of AVE.rj) if (B.i % 3 === 1) put(RJ.ZF - 26, () => rjTicker(t + B.i * 3, B.x + 40, B.x + B.w - 40, -B.GH - 14, RJ.ZF - 26));
+  put(RJ.ZF - 30, () => { bill(RJX.bill2, 600, -1000, RJ.ZF - 30); const p = PJ(600, -1130, RJ.ZF - 30); LGT(p[0], p[1], 520 * PS(RJ.ZF), '220,230,255', .5); });
   /* suelo: acera del fondo, calzada, acera de delante */
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200; hplane(RJX.walk, a, b, RJ.ZR1, RJ.ZF, 0); hplane(RJX.road, a, b, RJ.ZR0, RJ.ZR1, 8); hplane(RJX.walk, a, b, 150, RJ.ZR0, 0); }
   /* charcos: el cielo y las torres reflejadas (bandas) */
   for (const [x, z, w] of [[-300, 640, 140], [500, 700, 200], [1100, 660, 120], [2000, 690, 180]]) { const P = poly3(Array.from({ length: 12 }, (_, i) => { const a = i / 12 * TAU; return [x + Math.cos(a) * w, -.5, z + Math.sin(a) * w * .25]; })); if (P) { ctx.save(); ctx.fillStyle = 'rgba(110,120,140,.6)'; ctx.fill(P); ctx.clip(P); for (let i = 0; i < 4; i++) { const q = PJ(x + Math.sin(t * 2 + i) * 20, -.5, z); ctx.fillStyle = 'rgba(200,214,236,.25)'; ctx.fillRect(q[0] - w * PS(z) * .8, q[1] - 2 + i * 3, w * PS(z) * 1.6, 1.5); } ctx.restore(); } }
-  for (let k = Math.floor((CAM.x - 3000) / 900); k * 900 < CAM.x + 3000; k++) put(520, () => streetLampRJ(k * 900 + 300, 520, t));
+  rjCrossing(t, -1300);
+  for (let k = Math.floor((CAM.x - 3000) / 900); k * 900 < CAM.x + 3000; k++) put(520, () => { rjCone(k * 900 + 300, 520); streetLampRJ(k * 900 + 300, 520, t); });
+  put(740, () => rjSemaforo(t, -1080, 740));
+  for (const C of RJ_CARS) put(C.lane ? 1010 : 850, () => rjCar(C, t));
   put(RJ.STOP.z + 40, () => bill(RJX.shelter, RJ.STOP.x, 0, RJ.STOP.z + 40));
   if (!o.noWalkers) for (const N of WALKERS_RJ) put(N.z, () => walkerRJ(N, t));
   if (o.items) o.items(put, t);
   flush();
   if (o.fx) o.fx(t);
-  lightsComp(0);
+  lightsComp(0); lightsComp(1);
 }
 /* Lola bailando en la ventana, en silueta oscura sobre el rosa */
 const SILL = [];

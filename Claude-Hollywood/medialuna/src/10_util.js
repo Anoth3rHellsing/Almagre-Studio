@@ -81,3 +81,14 @@ function listenersHUD(n, t, a = 1) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(x, y, w, 20 * p); ctx.fillStyle = Math.floor(t * 2) % 2 ? '#ff4a6a' : '#802030'; ctx.fillRect(x + 4 * p, y + 7 * p, 5 * p, 5 * p);
   pxText(ctx, s, x + 12 * p, y + 4 * p, p, '#ffd0e0'); ctx.restore(); T0();
 }
+/* parpadeo natural: cada personaje con su fase, ~0,12 s cada 3–4 s */
+const blinkAt = (t, k = 0) => ((t + hsh(k, 7) * 3) % (3 + hsh(k, 8) * 1.2)) < .12;
+/* un corazón de píxeles que sube y se desvanece (a = 0–1 de su vida) */
+const HEART_PX = ['.KK.KK.', 'KPPKPPK', 'KPPPPPK', '.KPPPK.', '..KPK..', '...K...'];
+function pxHeart(x, y, z, a) {
+  if (a <= 0 || a >= 1) return; const s = PS(z) * 3.2, p = PJ(x, -y - a * 70, z);
+  ctx.save(); ctx.globalAlpha = a < .7 ? 1 : 1 - (a - .7) / .3;
+  HEART_PX.forEach((r, j) => r.split('').forEach((c, i) => { if (c === '.') return; ctx.fillStyle = c === 'K' ? 'rgb(30,24,28)' : 'rgb(255,96,140)'; ctx.fillRect(p[0] + (i - 3.5) * s, p[1] + (j - 6) * s, s + .3, s + .3); }));
+  ctx.restore();
+}
+

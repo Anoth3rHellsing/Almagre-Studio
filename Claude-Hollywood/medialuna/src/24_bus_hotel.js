@@ -31,18 +31,21 @@ function paintHotelFront() {
   const S = spr([-450, -1560, 450, 0], .5), g = S.g, r = mulberry32(880);
   g.fillStyle = 'rgb(140,70,60)'; g.fillRect(-440, -1500, 880, 1500); for (let y = -1500; y < 0; y += 9) for (let x = -440 + (Math.floor(y / 9) % 2) * 12; x < 440; x += 24) { g.fillStyle = `rgba(${r() < .5 ? '90,40,34' : '180,100,80'},${.25 + r() * .2})`; g.fillRect(x, y, 22, 7); }
   g.fillStyle = 'rgb(200,180,150)'; g.fillRect(-450, -1520, 900, 30); g.fillRect(-450, -320, 900, 16);
-  for (let f = 0; f < 4; f++) for (let i = 0; i < 4; i++) { const x = -370 + i * 200, y = -1420 + f * 280; g.fillStyle = 'rgb(60,50,56)'; g.fillRect(x, y, 120, 170); g.fillStyle = r() < .5 ? 'rgba(255,214,150,.75)' : 'rgb(80,70,80)'; g.fillRect(x + 8, y + 8, 104, 154); g.fillStyle = 'rgb(200,180,150)'; g.fillRect(x - 8, y + 170, 136, 12); }
+  /* ventanas: marco pintado y vidrio troquelado (detrás va una habitación de verdad, 26_ciudad.js); macetas en algún alféizar */
+  S.wins = []; for (let f = 0; f < 4; f++) for (let i = 0; i < 4; i++) { const x = -370 + i * 200, y = -1420 + f * 280; g.fillStyle = 'rgb(236,226,206)'; g.fillRect(x - 6, y - 6, 132, 182); g.fillStyle = 'rgb(200,180,150)'; g.fillRect(x - 12, y + 170, 144, 14); g.fillRect(x - 10, y - 18, 140, 14); S.wins.push([x + 6, y + 6, 108, 158]); }
+  g.save(); g.globalCompositeOperation = 'destination-out'; for (const q of S.wins) g.fillRect(...q); g.restore();
+  for (const q of S.wins) if (r() < .45) { const x = q[0] + 10 + r() * 40, y = q[1] + q[3] + 6; g.fillStyle = 'rgb(150,80,56)'; g.fillRect(x, y - 22, 48, 22); for (let k = 0; k < 7; k++) { g.fillStyle = ['rgb(70,120,70)', 'rgb(236,110,150)', 'rgb(250,214,90)', 'rgb(90,140,80)'][k % 4]; g.beginPath(); g.arc(x + 6 + k * 6, y - 26 - r() * 10, 6, 0, TAU); g.fill(); } }
   g.fillStyle = 'rgb(40,30,34)'; g.fillRect(-90, -300, 180, 300); g.fillStyle = 'rgba(255,214,150,.7)'; g.fillRect(-76, -286, 152, 160);
   g.fillStyle = 'rgb(120,40,70)'; g.beginPath(); g.moveTo(-160, -320); g.lineTo(160, -320); g.lineTo(190, -250); g.lineTo(-190, -250); g.closePath(); g.fill(); g.fillStyle = '#f6e6d6'; g.font = '700 46px "Playfair Display", serif'; g.textAlign = 'center'; g.fillText('HOTEL', 0, -268);
   return S;
 }
 /* el neón de la fachada (vivo: parpadea) y, al final, el letrero nuevo de la radio en la azotea */
-function hotelNeon(t, on, radioK = 0) {
-  const z = CA.ZF - 6, s = PS(z), c = PJ(HX + 240, -1000, z);
+function hotelNeon(t, on, radioK = 0, L = LGT) {
+  const z = CA.ZF - 6, s = PS(z), c = PJ(HX + 240, -1168, z);
   ctx.save(); ctx.font = `${Math.round(70 * s)}px "Pacifico", cursive`; ctx.textAlign = 'center'; ctx.shadowBlur = 20 * s; ctx.shadowColor = on ? 'rgba(80,255,255,1)' : 'rgba(0,0,0,0)'; ctx.fillStyle = on ? 'rgb(190,255,255)' : 'rgba(120,130,150,.6)'; ctx.fillText('Medialuna', c[0], c[1]);
   ctx.strokeStyle = on ? 'rgb(255,120,230)' : 'rgba(130,110,130,.6)'; ctx.shadowColor = 'rgba(255,80,220,1)'; ctx.lineWidth = 7 * s; ctx.beginPath(); ctx.arc(c[0] - 190 * s, c[1] - 26 * s, 34 * s, PI * .3, PI * 1.7); ctx.stroke(); ctx.restore();
-  if (on) { LGT(c[0], c[1], 500 * s, '120,255,255', .45); LGT(c[0] - 190 * s, c[1] - 26 * s, 200 * s, '255,100,220', .4); }
-  if (radioK > 0) { const p = PJ(HX, -1620, z); ctx.save(); ctx.globalAlpha = radioK; ctx.font = `${Math.round(78 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.shadowBlur = 24 * s; ctx.shadowColor = 'rgba(255,90,170,1)'; ctx.fillStyle = 'rgb(255,190,220)'; ctx.fillText('RADIO MEDIALUNA 88.8', p[0], p[1]); ctx.restore(); LGT(p[0], p[1], 700 * s, '255,100,180', .5 * radioK);
+  if (on) { L(c[0], c[1], 500 * s, '120,255,255', .45); L(c[0] - 190 * s, c[1] - 26 * s, 200 * s, '255,100,220', .4); }
+  if (radioK > 0) { const p = PJ(HX, -1620, z); ctx.save(); ctx.globalAlpha = radioK; ctx.font = `${Math.round(78 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.shadowBlur = 24 * s; ctx.shadowColor = 'rgba(255,90,170,1)'; ctx.fillStyle = 'rgb(255,190,220)'; ctx.fillText('RADIO MEDIALUNA 88.8', p[0], p[1]); ctx.restore(); L(p[0], p[1], 700 * s, '255,100,180', .5 * radioK);
     ctx.strokeStyle = 'rgb(60,60,66)'; ctx.lineWidth = Math.max(1, 3 * s); const a = PJ(HX + 300, -1520, z), b = PJ(HX + 300, -2100, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
 }
 function dumpster(x, z, open) { box3({ x0: x - 70, x1: x + 70, y0: -90, y1: 0, z0: z - 40, z1: z + 40 }, { front: [52, 96, 70], top: [70, 120, 90], right: [40, 76, 56], left: [40, 76, 56] }); const s = PS(z), a = PJ(x - 72, -90, z - 40), b = PJ(x + 72, -90, z - 40); ctx.fillStyle = 'rgb(40,70,52)'; if (open) { ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(-.9); ctx.fillRect(0, -6 * s, (b[0] - a[0]), 6 * s); ctx.restore(); } else ctx.fillRect(a[0], a[1] - 6 * s, b[0] - a[0], 6 * s); }
@@ -65,6 +68,7 @@ function hotelPaint() {
   HLX.wains = matWood(880, 90, { seed: 883, c: [90, 56, 40], plank: 90 }); HLX.floor = matParquet(880, 670, { seed: 884 }); HLX.ceil = matPlaster(880, 670, { seed: 885, c: [220, 200, 180] });
   HLX.keys = paintKeyBoard(); HLX.walnut = matWood(380, 80, { seed: 886, c: [110, 64, 40], plank: 80 });
   for (const T of [HLX.wall, HLX.wallS, HLX.floor]) texShade(T, [150, 100, 90], .2);
+  vestibuloPaint();
 }
 /* la radio vieja de Doña Paz: mueble de madera con dial que brilla */
 function oldRadio(x, y, z, t, on) { const s = PS(z), p = PJ(x, -y, z); ctx.fillStyle = 'rgb(120,74,44)'; ctx.beginPath(); ctx.roundRect(p[0] - 22 * s, p[1] - 30 * s, 44 * s, 30 * s, [14 * s, 14 * s, 2 * s, 2 * s]); ctx.fill(); ctx.fillStyle = 'rgb(200,170,120)'; ctx.fillRect(p[0] - 16 * s, p[1] - 24 * s, 32 * s, 10 * s); ctx.fillStyle = on ? 'rgb(255,200,120)' : 'rgb(150,120,80)'; ctx.fillRect(p[0] - 14 * s, p[1] - 10 * s, 28 * s, 5 * s); if (on) LGF(p[0], p[1] - 8 * s, 40 * s, '255,200,120', .6); for (const dx of [-10, 10]) { ctx.fillStyle = 'rgb(60,40,30)'; ctx.beginPath(); ctx.arc(p[0] + dx * s, p[1] - 3 * s, 2.4 * s, 0, TAU); ctx.fill(); } }
@@ -87,6 +91,7 @@ function drawHotel(t, o = {}) {
   put(640, () => { box3({ x0: -380, x1: -250, y0: -44, y1: 0, z0: 600, z1: 680 }, { front: [150, 60, 70], top: [176, 80, 90], right: [120, 46, 56] }); box3({ x0: -380, x1: -250, y0: -100, y1: -44, z0: 660, z1: 680 }, { front: [150, 60, 70] }); });
   put(700, () => { const p = PJ(-200, -180, 700), s = PS(700); ctx.strokeStyle = 'rgb(60,50,40)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], PJ(-200, 0, 700)[1]); ctx.stroke(); ctx.fillStyle = 'rgb(240,210,160)'; ctx.beginPath(); ctx.moveTo(p[0] - 18 * s, p[1] + 10 * s); ctx.lineTo(p[0] + 18 * s, p[1] + 10 * s); ctx.lineTo(p[0] + 10 * s, p[1] - 14 * s); ctx.lineTo(p[0] - 10 * s, p[1] - 14 * s); ctx.closePath(); ctx.fill(); LGT(p[0], p[1], 260 * s, '255,210,150', .55); });
   put(760, () => { const p = PJ(380, 0, 760), s = PS(760); ctx.fillStyle = 'rgb(150,90,60)'; ctx.fillRect(p[0] - 16 * s, p[1] - 30 * s, 32 * s, 30 * s); ctx.fillStyle = 'rgb(70,120,70)'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(p[0] + (i - 4) * 7 * s, p[1] - (40 + (4 - Math.abs(i - 4)) * 12) * s, 6 * s, 22 * s, (i - 4) * .25, 0, TAU); ctx.fill(); } });
+  lobbyDecor(t, o);
   /* el mostrador con el timbre, la radio vieja y el letrero */
   put(C.z0, () => { box3({ x0: C.x0, x1: C.x1, y0: C.top, y1: 0, z0: C.z0, z1: C.z1 }, { front: HLX.walnut, top: [150, 100, 70], left: [90, 56, 38] }); deskBell(30, -C.top, C.z0 + 20); oldRadio(240, -C.top, C.z0 + 30, t, o.radioOn ?? true); roomSign(-30, -C.top, C.z0 + 10, o.full); });
   if (o.items) o.items(put, t);
@@ -103,10 +108,10 @@ function stringLights(t, on) { const pts = []; for (let i = 0; i <= 20; i++) { c
 function drawAzotea(t, o = {}) {
   lightsBegin(); T0();
   if (o.night) nightSky(t); else { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgb(40,40,80)'); g.addColorStop(.6, 'rgb(200,120,140)'); g.addColorStop(1, 'rgb(255,190,140)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
-  bill(CAX.skyline, 0, 0, 9000, { a: .8 });
-  for (let k = -3; k <= 3; k++) bill(CAX.blds[(k + 30) % CAX.blds.length].S, k * 900 - 200, 0, 3200);
-  if (o.night) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(70,80,140)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
-    for (let i = 0; i < 90; i++) { const x = (hsh(i, 1) - .5) * 9000, y = -100 - hsh(i, 2) * 1300, p = PJ(x, y, 3200); if (hsh(i, 3) < (o.cityLit ?? .4)) { ctx.fillStyle = 'rgba(255,214,150,.9)'; ctx.fillRect(p[0], p[1], 2, 2.6); } } }
+  /* la ciudad desde el tejado: horizonte lejano y dos filas de edificios de verdad, vistos a 15 m (26_ciudad.js) */
+  { const y0 = CAM.y; CAM.y = y0 - AZ_H; bill(CAX.skyline, 0, 0, 9000, { a: .8 }); CAM.y = y0; }
+  if (o.night) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(70,80,140)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  roofCity(t, { litP: lerp(.25, .6, o.cityLit ?? .4) });
   hplane(AZX.floor, -800, 800, AZ.Z0, AZ.ZE, 0);
   vplane(AZX.wall, [-800, AZ.ZE], [800, AZ.ZE], -60, 0);
   /* el depósito de agua, la antena, las guirnaldas */
@@ -121,5 +126,5 @@ function drawAzotea(t, o = {}) {
   flush();
   if (o.fx) o.fx(t);
   if (o.lights) { const c = PJ(0, -200, 700); LGT(c[0], c[1], 700 * PS(700), '255,200,160', .3); }
-  lightsComp(0);
+  lightsComp(0); lightsComp(1);
 }
