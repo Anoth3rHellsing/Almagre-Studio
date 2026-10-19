@@ -15,6 +15,7 @@ Al crear un personaje nuevo se le da un **nombre realista** al azar.
   - `elencoCanvas(id, o)`: el cuadro en un lienzo, con caché;
   - `elencoFace(id, o)`: el retrato para las cajas de diálogo.
 - **Opciones de cuadro comunes:** `legL/legR` (correr), `blink`, `sleep`, `happy`, `tired`, `wide` (sorpresa), `mouthO`, `flat`. Teo además tiene `clogs`, `top: 'cuaderno'` y `cup`.
+- **Velas magas** (`velaDef`, `velaFrame`): `flame` (casa, `'oro'`, `'blanco'`, `'negro'`, `'off'`), `fk` (tamaño de la llama), `fl` (parpadeo 0–3), `smoke`, `thread` (el hilo rojo), `gold` (de oro), `ribbon` (la cinta verde), `mark` (la marca roja), `scarf`, `nino` (velita de cumpleaños); expresiones `sad`, `angry`, `hurt`, `smirk`, `lidded`, `tears`. `velaTip(id, f, k)` da la altura de la llama.
 - `catalogo.html` es la galería. Se reconstruye con `python build.py`.
 
 | Personaje | Qué es | Película |
@@ -25,6 +26,11 @@ Al crear un personaje nuevo se le da un **nombre realista** al azar.
 | **Rosa Mijares** | Pancito de masa madre con gorro; segunda de cocina. Voz 392 Hz, triángulo. | Entre el Vapor y el Bit |
 | **Tito Mimbre** | Cestita de mimbre con asa, recién llegada a la Ribera. Lo que lleva dentro asoma por arriba (`fill`: ciruelas, pan, lana, tarro, todo); también `wet`, `mud`, `tears` y `scarf`. Voz 587 Hz, triángulo. | Algo que traer |
 | **Don Tarifa** | Máquina expendedora de Sinergia: cristal con chucherías, ojos de LED, ranura y trampilla por boca, cuatro patitas cuadradas. `angry`, `laugh`, `talk`, `wet`, `broken` (FUERA DE SERVICIO), `empty`. Voz 110 Hz, cuadrada. | Algo que traer |
+| **Candela Rojas** | Vela gruesa carmesí de la casa Brasa, con llama salvaje de tres lenguas. Salta antes de mirar. Voz propia de bleeps. | El Juramento Roto (Cine de Almagre) |
+| **Lucio Velarde** | Cirio alto azul de Cobalto en un candelero de bronce, con la llama echada hacia atrás; quiere ser la Primera Llama. | El Juramento Roto (Cine de Almagre) |
+| **Pábilo** | Velita marfil con el pábilo torcido; de Brasa pasa a Verdín y lleva la cinta verde de Ofelia. | El Juramento Roto (Cine de Almagre) |
+| **Ofelia Lacre** | Vela de lacre verde con melena de cera platino y aros de plata; fría por fuera, cálida por dentro. | El Juramento Roto (Cine de Almagre) |
+| **Doña Cirila Mayoral**, **los Apagadores** y `vela1`…`vela8` | La directora de la Academia Cirial, la guardia del Consejo de la Mecha y los alumnos. | El Juramento Roto (Cine de Almagre) |
 | Brote | maceta con audífonos | Lo-Fi Codes |
 | Tetera | barista del carrito de café | Lo-Fi Codes |
 | Aguada | tacita con boina (diseño de Nico) | Claude Hollywood 101 |

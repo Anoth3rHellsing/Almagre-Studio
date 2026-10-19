@@ -42,6 +42,11 @@ const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { 
   rosaura: [['flota', { ph: 0 }], ['flota 2', { ph: 2 }], ['enfadada', { angry: true, arms: 'up', ph: 1 }], ['canta', { mouthO: true, ph: 3 }], ['adiós', { arms: 'wave', laugh: true }]],
   evaristo: [['flota', { ph: 0 }], ['¡buu!', { arms: 'up', mouthO: true, ph: 1 }], ['susto', { wide: true, mouthO: true }], ['enfadado', { angry: true }], ['adiós', { arms: 'wave', ph: 2 }]],
   pituca: [['flota', { ph: 0 }], ['risa', { laugh: true, ph: 2 }], ['¡te encontré!', { arms: 'up', mouthO: true }], ['susto', { wide: true, mouthO: true }], ['adiós', { arms: 'wave', laugh: true }]],
+  candela: [['quieta', {}], ['feliz', { happy: true }], ['enfadada', { angry: true }], ['con hilo', { thread: true }], ['llama negra', { flame: 'negro', hurt: true, thread: true }], ['sin llama', { flame: 'off', smoke: true, sad: true }], ['de niña', { nino: true, happy: true }]],
+  lucio: [['quieto', { lidded: true }], ['sonrisa', { smirk: true }], ['furioso', { angry: true }], ['con hilo', { thread: true, lidded: true }], ['hilo de oro', { thread: true, gold: true, sad: true }], ['de niño', { nino: true }]],
+  pabilo: [['quieto', {}], ['tímido', { sad: true }], ['Verdín', { flame: 'verdin', scarf: 'verdin' }], ['con cinta', { flame: 'verdin', scarf: 'verdin', ribbon: true, happy: true }], ['de niño', { nino: true }]],
+  ofelia: [['quieta', {}], ['media sonrisa', { smirk: true }], ['feliz', { happy: true }], ['la marca', { mark: true, sad: true }], ['con cinta', { ribbon: true, happy: true }]],
+  cirila: [['quieta', {}], ['habla', { talk: true }]], apagador: [['quieto', {}], ['sorpresa', { wide: true }]],
   brote: [['quieto', {}], ['feliz', { happy: true }]], tetera: [['quieta', {}], ['parpadeo', { blink: true }]], aguada: [['quieta', {}], ['parpadeo', { blink: true }]] };
 const G = document.getElementById('g');
 for (const id in ELENCO) { const E = ELENCO[id], d = document.createElement('div'); d.className = 'card';
