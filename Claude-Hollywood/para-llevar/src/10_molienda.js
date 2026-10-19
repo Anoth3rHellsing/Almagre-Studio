@@ -233,7 +233,8 @@ function drawCafe(t, o = {}) {
   /* vitrina curva con dulces, vidrio empañado en las esquinas de abajo */
   put(C.z0 + 1, () => drawVitrine(t));
   put(745, () => drawMachine(t, o));
-  put(744, () => { bill(MOX.grinder, 320, C.top, 730); steamCols(t, { x: 64, y: C.top - 20, z: 742 }, { n: 5, h: 230, w: 3, a: o.wand ? o.wand(t) : .08, sway: 10, spread: 6, drift: .1 }); });
+  put(744, () => { if (!o.noGrinder) bill(MOX.grinder, 320, C.top, 730);   // o.noGrinder: el molinillo no está (lo robaron en «Algo que traer»)
+    steamCols(t, { x: 64, y: C.top - 20, z: 742 }, { n: 5, h: 230, w: 3, a: o.wand ? o.wand(t) : .08, sway: 10, spread: 6, drift: .1 }); });
   /* bombillas Edison */
   for (let x = -560; x <= 700; x += 150) { put(850, () => edison(x, 850, 90 + (x / 150 % 3 + 3) % 3 * 20, t, o.bulbs ?? 1)); put(640, () => edison(x + 75, 640, 120 + (x / 150 % 2 + 2) % 2 * 25, t, .8 * (o.bulbs ?? 1))); }
   /* mesas y clientes con portátiles */
