@@ -107,8 +107,17 @@ Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno ti
   - en el escenario la gente está en y 110 (`TE.SY` = −110); el público, en z 300–960; el jurado, en z 1144;
   - para planos del escenario, cámara en el pasillo (`frz` con `cz` 1000) para que las cabezas del patio no tapen el número;
   - `drawPlatea` es la vista inversa desde el escenario (público con nombre, palco, cabina) y `drawBastidores` el lado de detrás del telón (mesa del regidor con luces de aviso, espejo de camerino, burro de vestuario, mesa de utilería, peine con sacos).
+- **La Ribera y la casita de Tito** (`drawRibera`, `oriPaint`, `drawCasita`, `casitaPaint`):
+  - la orilla del río a las afueras: prado con sendero, sauce llorón, huerto de ciruelos, banco de carpintero, horno de barro, tendedero, puente de madera arqueado, río con corriente, hojas y peces, el molino con su rueda y, al fondo, las colinas con los tejados de Almagre;
+  - la casita sobre pilotes es geometría viva: porche con barandilla, escalera, contraventanas, jardineras, chimenea con humo, farolillos en el alero y en una guirnalda hasta el sauce;
+  - opciones de luz y tiempo: `hour` (amanecer, día, atardecer, noche), `mist`, `storm`, `rain`, `wind`, `flash`;
+  - el río: `flood` (sube y cubre el prado), `fish`, `debris`; después, `mud`;
+  - la casa: `house` ('ok', 'gone', 'new', 'build' con `build` 0…1 por fases), `hpos` (arrastrada: `dx`, `dz`, `dy`, `roll`, `snap`), `lit`, `shut`, `smoke`, `sign`, `bunting`;
+  - lo de Tito: `lanterns` ({n, k, garland}), `scarves`, `birdhouses`, `hung`, `oven`, `plums`, `shake`, `fireflies`;
+  - lo que brilla de noche se guarda en `ORX.emit` y se pinta después del tinte;
+  - `drawCasita` es la habitación de dentro: cocina con olla, baldas que se llenan de regalos (`gifts`, `kinds`), mesa, cama con colcha de retales, farol, ventana al río (con la lluvia y los relámpagos), gotera y agua que entra (`flood`).
 
-Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco que recorre las zonas (las tres primeras de abandonadas a renovadas y de día a noche, y el teatro con sus luces). Admite `?zona=plaza|playa|reserva|teatro|platea`, `?ren=` y `?noche=`. En una película basta con añadir `mods('mapas', 'src')` a la lista de módulos y llamar a su `*Paint()` en `load`. En la plantilla del skill ya van incluidas (`motor/mapas/`).
+Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco que recorre las zonas (las tres primeras de abandonadas a renovadas y de día a noche, y el teatro con sus luces). Admite `?zona=plaza|playa|reserva|teatro|platea|ribera|casita`, `?ren=` y `?noche=`. En una película basta con añadir `mods('mapas', 'src')` a la lista de módulos y llamar a su `*Paint()` en `load`. En la plantilla del skill ya van incluidas (`motor/mapas/`).
 
 ## Diálogos y voz
 

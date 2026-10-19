@@ -23,6 +23,8 @@ Al crear un personaje nuevo se le da un **nombre realista** al azar.
 | **Valeria Ocampo** | Jarrita de leche de acero con delantal de Molienda; barista, trabaja de pie sobre el mostrador. Voz 698 Hz, triángulo. Tema propio con swing. | Entre el Vapor y el Bit |
 | **Ramiro Lagos** | Ánade real del estanque del parque, con sus patitos. Solo dice «Cuac.». Voz 196 Hz, pulso. | Entre el Vapor y el Bit |
 | **Rosa Mijares** | Pancito de masa madre con gorro; segunda de cocina. Voz 392 Hz, triángulo. | Entre el Vapor y el Bit |
+| **Tito Mimbre** | Cestita de mimbre con asa, recién llegada a la Ribera. Lo que lleva dentro asoma por arriba (`fill`: ciruelas, pan, lana, tarro, todo); también `wet`, `mud`, `tears` y `scarf`. Voz 587 Hz, triángulo. | Algo que traer |
+| **Don Tarifa** | Máquina expendedora de Sinergia: cristal con chucherías, ojos de LED, ranura y trampilla por boca, cuatro patitas cuadradas. `angry`, `laugh`, `talk`, `wet`, `broken` (FUERA DE SERVICIO), `empty`. Voz 110 Hz, cuadrada. | Algo que traer |
 | Brote | maceta con audífonos | Lo-Fi Codes |
 | Tetera | barista del carrito de café | Lo-Fi Codes |
 | Aguada | tacita con boina (diseño de Nico) | Claude Hollywood 101 |

@@ -32,6 +32,8 @@ const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { 
   hortensia: [['quieta', {}], ['feliz', { happy: true }], ['habla', { talk: true }], ['tierra', { dirt: true, happy: true }], ['triste', { sad: true }]],
   beige: [['quieto', {}], ['risa', { laugh: true }], ['furioso', { angry: true, point: true }], ['sorpresa', { wide: true }], ['de fiesta', { party: true, laugh: true }]],
   becario: [['quieto', {}], ['enfadado', { angry: true }], ['camina', { legL: 1 }]],
+  tito: [['quieto', {}], ['feliz', { happy: true }], ['habla', { talk: true }], ['ciruelas', { happy: true, fill: 'ciruelas' }], ['tarro', { wide: true, fill: 'tarro' }], ['mojado', { sad: true, wet: true, mud: true, tears: true }], ['rebosa', { happy: true, fill: 'todo', scarf: true }]],
+  tarifa: [['quieto', {}], ['risa', { laugh: true }], ['furioso', { angry: true, talk: true }], ['corre', { legL: 1, angry: true }], ['mojado', { wet: true, wide: true }], ['fuera de servicio', { wet: true, broken: true, empty: true }]],
   ramiro: [['nada', {}], ['cuac', { quack: true }], ['patito', { chick: true }], ['agente', { spy: true, feet: true }], ['gafas', { spy: true, shades: true, feet: true }], ['kárate', { spy: true, chop: true, angry: true, feet: true, kick: true }]],
   valeria: [['quieta', {}], ['guiño', { wink: true }], ['feliz', { happy: true }], ['sorpresa', { wide: true, mouthO: true }], ['sonrojo', { blush: true, happy: true }], ['enamorada', { love: true, blush: true }], ['triste', { sad: true }]],
   rosa: [['quieta', {}], ['parpadeo', { blink: true }], ['feliz', { happy: true }], ['camina', { legL: 1 }]],
