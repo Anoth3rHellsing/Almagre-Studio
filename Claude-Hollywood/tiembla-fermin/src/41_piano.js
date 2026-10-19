@@ -40,7 +40,9 @@ function pianoLeg(P, lx, lz, swing, wet) {
 /* el piano completo (llamar dentro de un put con la z del piano) */
 function drawPiano(t, P) {
   if (P.z - CAM.z < 40) return;
-  const lid = clamp(P.lid ?? 0), ch = P.chomp ?? 0, open = lid * (.62 + .18 * Math.sin(ch)), rim = -100, bot = -64, gal = P.gallop ?? 0, lac = P.wet ? [14, 16, 24] : [24, 21, 27];
+  const lid = clamp(P.lid ?? 0), ch = P.chomp ?? 0, open = lid * (.62 + .18 * Math.sin(ch)), rim = -100, bot = -64, gal = P.gallop ?? 0, lac = P.wet ? [20, 22, 32] : [34, 29, 38];
+  /* el piano es negro sobre una casa a oscuras: un halo propio lo saca del fondo (más fuerte cuando tiene los ojos encendidos) */
+  { const c = PJ(...pnW(P, 0, -80, 130)), s = PS(P.z), k = .22 + .3 * clamp(P.eyes ?? 0); noxCircle(c[0], c[1], 230 * s, k, .25); if (P.eyes) LGF(c[0], c[1], 260 * s, '255,60,50', .08 * clamp(P.eyes)); }
   /* patas (las de atrás primero) */
   const legs = PIANO_LEGS.map(([x, z], i) => ({ x, z, w: pnW(P, x, 0, z), sw: P.gallop !== undefined ? Math.sin(gal + i * 2.1) * .5 : 0 })).sort((a, b) => b.w[2] - a.w[2]);
   for (const L of legs) if (L.z > 100) pianoLeg(P, L.x, L.z, L.sw, P.wet);
@@ -49,10 +51,10 @@ function drawPiano(t, P) {
   /* caja: costados visibles del contorno */
   const O = PIANO_OUT, n = O.length;
   for (let i = 0; i < n; i++) { const a = O[i], b = O[(i + 1) % n], f = pnFacing(P, a, b, rim); if (f < 0) continue;
-    const k = .2 + .8 * f, col = mixc(lac, [120, 116, 140], .1 + .25 * k);
+    const k = .2 + .8 * f, col = mixc(lac, [130, 126, 156], .16 + .34 * k);
     pnPoly(P, [[a[0], rim, a[1]], [b[0], rim, b[1]], [b[0], bot, b[1]], [a[0], bot, a[1]]], col);
     /* reflejo del barniz: una línea clara bajo el borde */
-    const p = PJ(...pnW(P, a[0], rim + 6, a[1])), q = PJ(...pnW(P, b[0], rim + 6, b[1])); ctx.strokeStyle = `rgba(210,210,240,${.18 * k})`; ctx.lineWidth = Math.max(.6, 1.4 * PS(P.z)); ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); }
+    const p = PJ(...pnW(P, a[0], rim + 6, a[1])), q = PJ(...pnW(P, b[0], rim + 6, b[1])); ctx.strokeStyle = `rgba(210,210,240,${.42 * k})`; ctx.lineWidth = Math.max(.8, 2 * PS(P.z)); ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); }
   /* interior: arpa dorada y cuerdas (si la tapa deja verlo) */
   if (open > .02 && CAM.y < (P.y || 0) + rim + (P.bob || 0)) { const pts = O.map(([x, z]) => pnW(P, x * .94, rim + 26, z * .96 + 4)), Q = poly3(pts); if (Q) { ctx.save(); ctx.clip(Q); const c = Math.cos(P.yaw || 0), s = Math.sin(P.yaw || 0);
       const A = pnW(P, -78, rim + 26, 246), B = pnW(P, 78, rim + 26, 246), C = pnW(P, 78, rim + 26, 0), D = pnW(P, -78, rim + 26, 0); quad3T(PNX.board, A, B, C, D, { nu: 3, nv: 6 }); ctx.restore();

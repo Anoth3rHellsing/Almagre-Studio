@@ -467,3 +467,16 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Un personaje cómico que da miedo:** al piano le bastan la tapa como mandíbula (abierta solo ⅔, con el interior oscuro en degradado) y los colmillos dibujados *después* de la tapa. Con la tapa abierta del todo y roja se leía como una losa.
 - **El retrato del cuadro de diálogo necesita `faceRect`:** sin él, el fantasma entero no cabía en la caja.
 - **Una línea de diálogo lenta (`agotado`, 7 letras por segundo) tapa la siguiente:** comprueba `t + tw < siguiente − 0,35` para todas las líneas tras `dlgPrep`, y recorta `end` a la siguiente.
+- **Correcciones tras el estreno (capturas de el director):**
+  - el ventanal redondo de la torre dejaba ver el tejado de atrás: la sala de la torre se pintaba antes que el tejado. Las salas que asoman por encima de otras cubiertas se dibujan dentro del `put` de su muro;
+  - el hueco negro de una puerta lateral (`doorX`) se pintaba sobre la pared: todo lo que hay «detrás» de un vano se recorta al vano (`clip3`);
+  - Fermín pasaba por detrás de Severino y parecía flotar sobre él: dos personajes que se cruzan necesitan separación en x, y aquí es más natural que uno se aparte;
+  - los churretes de la piedra eran rectángulos y se leían como barras: mejor cuñas finas y de poco alfa;
+  - un piano negro en una casa a oscuras solo se veía como dientes flotando: le hace falta su propio halo en el velo de noche y un barniz con más reflejo;
+  - una manta rectangular con una cabeza encima parece un error; una capucha con un hueco para los ojos cuenta lo mismo (tiene miedo) y se lee al instante.
+- **Película → MP4 (`herramientas/video.py`):**
+  - no se graba la pantalla: se llama a `drawFrame(t)` en cada tiempo exacto y se toma `cv.toDataURL('image/jpeg')`, así sale sin tirones aunque el ordenador sea lento;
+  - el audio sale de `__renderSong` (sin conexión) a 48 kHz;
+  - se trabaja en tramos paralelos (un navegador por tramo, medio segundo de calentamiento antes del primer fotograma) y se unen con el `concat` de ffmpeg sin recodificar;
+  - el lienzo se fija a la medida pedida reemplazando `resize`, sin el tope de 1080p del reproductor;
+  - el bucle `requestAnimationFrame` queda en reposo con `READY = false`.

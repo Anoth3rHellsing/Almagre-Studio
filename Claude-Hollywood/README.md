@@ -19,7 +19,7 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `LECCIONES.md` | **Todo lo aprendido**: flujo de trabajo, cómo está hecho el motor, acuarela, personajes, magia, sonido, rendimiento, verificación, catálogo de errores y arreglos, notas de dirección y lo pendiente para el Episodio III. |
 | `juramento-roto/BIBLIA.md` | Biblia de la serie: personajes y guiones por tiempos de los tres episodios. |
 | `motor/` | Código fuente de cada película y `build.py` para reconstruirlas. |
-| `herramientas/` | Scripts de prueba: capturas, hojas de contacto, rendimiento, audio, notas. |
+| `herramientas/` | Scripts de prueba (capturas, hojas de contacto, rendimiento, audio, notas) y `video.py`, que pasa una película a MP4 para YouTube. |
 | `capturas/episodio-2/`, `capturas/episodio-3/` | Hojas de contacto usadas para revisar el Ep. II y el Ep. III. |
 | `skill/SKILL.md` | La skill `sumi-e-canvas-film` tal como está guardada (versión condensada para Claude). |
 
@@ -76,6 +76,7 @@ python herramientas/hoja.py prueba hoja.png 30 90 175                   # hoja d
 python herramientas/rendimiento.py ruta/pelicula.html 30 90 420         # ms por fotograma (CPU)
 python herramientas/audio.py ruta/pelicula.html                         # todos los eventos de sonido + reproducción a saltos
 node herramientas/notas.js motor/juramento-ep2/dist/_all.js             # notas que faltan en NOTE
+python herramientas/video.py peliculas/tiembla-fermin.html fermin.mp4 # MP4 para YouTube (1080p30; --fps 60, --w 2560 --h 1440, --jobs N; requiere ffmpeg)
 ```
 
 Cualquier película acepta `?t=SEGUNDOS` en la URL para abrir en modo prueba en ese instante.
