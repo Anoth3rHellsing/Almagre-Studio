@@ -480,6 +480,11 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - se trabaja en tramos paralelos (un navegador por tramo, medio segundo de calentamiento antes del primer fotograma) y se unen con el `concat` de ffmpeg sin recodificar;
   - el lienzo se fija a la medida pedida reemplazando `resize`, sin el tope de 1080p del reproductor;
   - el bucle `requestAnimationFrame` queda en reposo con `READY = false`.
+  - **«Se queda en el 100 %»**: la barra contaba solo fotogramas y el sonido seguía renderizándose sin aviso.
+    - El coste de `__renderSong` crece con el cuadrado de la duración: 30 s tardan 2,6 s, 60 s tardan 16 s y 120 s tardan 56 s. Una película de 7 min de una vez son unos 12 min.
+    - Ahora se renderiza en tramos de 30 s con 12 s de colchón previo, para que las notas que empezaron antes sigan sonando, y las uniones se funden en 50 ms: 2,5 min en total, sin chasquidos y con el mismo LUFS.
+    - Una tarea larga sin fotogramas que contar tiene que decir en qué fase está («Imagen lista ✓ · terminando el sonido (tramo 3 de 15)», «Uniendo imagen y sonido…»).
+    - El ffmpeg final lleva `-nostdin` y su error se muestra en vez de esperar en silencio.
 - **Una herramienta para todos necesita ventana y lanzador:**
   - `convertir-a-mp4.pyw` (Tkinter, que viene con Python en Windows y Mac) maneja a `video.py` desde un hilo aparte y se comunica por una cola: Tk solo se toca desde su propio hilo;
   - el ffmpeg puede venir con `imageio-ffmpeg`, y así no hay que configurar el PATH;
