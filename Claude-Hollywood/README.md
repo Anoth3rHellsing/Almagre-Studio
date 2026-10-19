@@ -21,6 +21,7 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `motor/` | Código fuente de cada película y `build.py` para reconstruirlas. |
 | `herramientas/` | Scripts de prueba (capturas, hojas de contacto, rendimiento, audio, notas), `video.py` (película → MP4 para YouTube) y su ventana `convertir-a-mp4.pyw`. |
 | `Convertir a MP4` (`.bat`, `.command`, `.sh`) | Doble clic para abrir la ventana que pasa las películas a MP4. |
+| `canal/` | **Almagre Studios**: el banner (2560×1440) y la foto de perfil (800×800) del canal de YouTube, dibujados con el motor Escenarios sobre la calle Almagre (`python build.py && python render.py`). |
 | `capturas/episodio-2/`, `capturas/episodio-3/` | Hojas de contacto usadas para revisar el Ep. II y el Ep. III. |
 | `skill/SKILL.md` | La skill `sumi-e-canvas-film` tal como está guardada (versión condensada para Claude). |
 

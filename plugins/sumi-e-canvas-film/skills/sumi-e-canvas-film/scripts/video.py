@@ -66,10 +66,10 @@ async def chromium_ok():
     async with async_playwright() as p: b = await launch(p, {}); await b.close()
     return True
 
-async def open_film(b, url, w, h):
+async def open_film(b, url, w, h, q=''):
     pg = await b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    await pg.goto(url + '?t=0')
+    await pg.goto(url + '?t=0' + q)
     if not await pg.evaluate("typeof drawFrame === 'function' && typeof bootFilm === 'function' && typeof window.__seek === 'function' && typeof FILM === 'object'"):
         await pg.close(); raise OtroMotor()
     await pg.wait_for_function('window.__ready === true', timeout=600000)

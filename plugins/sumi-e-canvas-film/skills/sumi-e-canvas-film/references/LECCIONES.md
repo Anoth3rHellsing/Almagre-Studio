@@ -487,3 +487,12 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - los lanzadores de doble clic (`.bat`, `.command`, `.sh`) abren python.org si falta Python;
   - en Windows se usa `pythonw`/`pyw` y `CREATE_NO_WINDOW` para que ffmpeg no abra consolas negras;
   - `.gitattributes` fija CRLF para los `.bat`.
+
+## Almagre Studios · imágenes del canal (banner y perfil)
+- **El banner de YouTube es una película de un fotograma:**
+  - se reutiliza la calle Almagre (fachadas con volumen y noche por capas) y se exporta con el mismo método que `video.py`: el lienzo a la medida exacta y `cv.toDataURL('image/png')`;
+  - todo lo importante (letrero y reparto) va en la zona segura de 1546×423 del centro;
+  - `?guias=1` la marca para revisar.
+- **Quitar piezas de un mapa ajeno sin tocarlo:** `put` es `const`, pero `DLIST` es `let`. Una subclase de `Array` cuyo `push` descarta ciertas profundidades (el bordillo, z 250/410/420) deja fuera los parquímetros y los postes, y `flush()` la sustituye por una lista normal.
+- **Un letrero de píxeles se mide por las dos cotas:** la escala de la letra sale del mínimo entre lo que cabe a lo ancho y lo que cabe a lo alto, o el subtítulo pisa las bombillas.
+- **Foto de perfil:** se ve como un círculo de ~98 px. Una sola letra grande (Playfair, la de los títulos) con un personaje asomando se lee; un texto pequeño («STUDIOS») no, y se quita.
