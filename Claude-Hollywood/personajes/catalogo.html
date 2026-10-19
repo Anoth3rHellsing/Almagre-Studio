@@ -609,7 +609,7 @@ function citrusFrame(S, o = {}) {
   else { set(mx, my, 'K'); set(mx + 1, my, 'K'); }
   /* collar de perlas, banda de alcalde */
   if (S.pearls) for (let x = Math.round(cx - S.rx * .7); x <= Math.round(cx + S.rx * .7); x += 2) set(x, Math.round(cy + S.ry * .62) + (Math.abs(x - cx) < S.rx * .4 ? 1 : 0), 'W');
-  if (o.sash) for (let k = 0; k < S.ry * 2; k++) { const x = Math.round(cx - S.rx * .9 + k * .9), y = Math.round(cy + S.ry * .15 + k * .45); for (let d = 0; d < 3; d++) if (g[y + d] && 'CcL'.includes(g[y + d][x])) set(x, y + d, d === 1 ? 'Y' : 'S'); }
+  if (o.sash) for (let k = 0; k < S.ry * 2; k++) { const x = Math.round(cx - S.rx * .9 + k * .9), y = Math.round(cy + S.ry * .42 + k * .3); for (let d = 0; d < 3; d++) if (g[y + d] && 'CcL'.includes(g[y + d][x])) set(x, y + d, d === 1 ? 'Y' : 'S'); }
   /* el sombrero de copa (o la gorra) */
   if (S.hat && !o.noHat) { const Hs = S.hat, x0 = Math.round(cx) - Hs.hw, x1 = Math.round(cx) + Hs.hw - 1, yb = top + 1;
     for (let y = yb - Hs.h; y < yb; y++) for (let x = x0; x <= x1; x++) set(x, y, x === x0 + 1 ? 'h' : 'H');

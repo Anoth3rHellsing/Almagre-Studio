@@ -47,10 +47,10 @@ function sceneParqueObras(t) {
 /* ---------- la playa ---------- */
 function scenePlayaObras(t) {
   SOL.on = 0; fill('#bfe0f0'); const u = t - OB.PLAYA[0], ren = sm(seg(t, OB.PLAYA[0] + 6, OB.PLAYA[0] + 19));
-  const cam = u < 6 ? fr(0, 700, 1.3, -60, 60) : u < 20 ? { x: -200, y: -200, zoom: .78, ty: 120 } : u < 24 ? fr(200, 760, 1.4, -60, 60) : fr(400, 1760, 1.4, -80, 40);
+  const cam = u < 6 ? fr(0, 310, 1.25, -90, 60) : u < 20 ? { x: -200, y: -200, zoom: .78, ty: 120 } : u < 24 ? fr(0, 310, 1.25, -90, 60) : { x: 450, y: -110, z: 900, zoom: 1.4, ty: 60 };
   camSet(cam);
   drawPlaya(t, { ren, items: put_ => {
-    if (u < 24) { gente(put_, t, [['bruno', 0, 700, { blink: u < 6 && blinkAt(t, 14), wide: u > 20, happy: u > 21.5, mark: 70 }], ['pipa', 160, 720, { happy: true, legL: Math.floor(t * 5) % 2, mark: 62 }], ['prospero', -180, 690, { happy: ren > .5, sash: true, talk: win(u, 1, 3), mark: 180 }]], { cx: 0 });
+    if (u < 24) { const onDeck = u < 6 || u > 20; gente(put_, t, [['bruno', 0, onDeck ? 300 : 700, { blink: u < 6 && blinkAt(t, 14), wide: u > 20 && u < 21.5, happy: u > 21.5, mark: 70, y: onDeck ? 40 : 0 }], ['pipa', 120, onDeck ? 320 : 720, { happy: true, legL: Math.floor(t * 5) % 2, mark: 62, y: onDeck ? 40 : 0 }], ['prospero', -130, onDeck ? 290 : 690, { happy: ren > .5, sash: true, talk: win(u, 1, 3), mark: 180, y: onDeck ? 40 : 0 }]], { cx: 0 });
       if (u > 6 && u < 20) gente(put_, t, [['mateo', -900, 900], ['ines', 700, 1000], ['ivan', -400, 1150], ['clemencia', 1100, 860, { happy: true }]].map(([id, x, z, f = {}]) => [id, x + Math.sin(t + x) * 120, z, { ...f, ...walk(t + x, .34) }]), { cx: 0 }); }
     else { /* el baño: Pipa salpica y Próspero flota con el sombrero puesto */
       put_(1800, () => { const bob = Math.sin(t * 2) * 4; pxDraw('prospero', { happy: true, blink: blinkAt(t, 15) }, 380, -26 + bob, 1800); posMark('prospero', 380, -26, 1800, 180); const s = PS(1800), p = PJ(380, 4, 1800); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.ellipse(p[0], p[1], 40 * s, 8 * s, 0, 0, TAU); ctx.stroke(); });

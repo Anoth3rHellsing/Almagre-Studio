@@ -52,7 +52,7 @@ function cartelFinCopa(t, t0, t1) {
   titleText('UN ALCALDE', W / 2, H * .2, 100 * k, `rgba(255,244,220,${a1 * out})`);
   titleText('de copa', W / 2, H * .32, 92 * k, `rgba(250,176,74,${a1 * out})`, { font: '"Pacifico", cursive' });
   titleText('Plaza Mayor de Almagre', W / 2, H * .43, 40 * k, '#c8b8a8', { a: a2 * out, font: '"Space Mono", monospace', weight: 700 });
-  const c = Math.max(2, Math.round(H / 190)), y = H * .74; ['clemencia', 'prospero', 'pipa', 'bruno', 'hortensia'].forEach((id, i) => blitPx(elencoCanvas(id, id === 'prospero' ? { happy: true, sash: true, flower: true } : { happy: true }), W * (.36 + i * .07), y, c, { a: a3 * out }));
+  const c = Math.max(2, Math.round(H / 260)), y = H * .76; ['clemencia', 'prospero', 'pipa', 'bruno', 'hortensia'].forEach((id, i) => blitPx(elencoCanvas(id, id === 'prospero' ? { happy: true, sash: true, flower: true } : { happy: true }), W * (.36 + i * .07), y, c, { a: a3 * out }));
   const p = Math.max(2, Math.round(H / 300)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a4 * out * .85;
   ['Don Próspero · Doña Clemencia · Pipa · Bruno · Hortensia', 'y Almagre entero, con sombrero o sin él', 'Dibujo, voces y música hechos solo con código · Almagre Studios'].forEach((s, i) => pxText(ctx, s, W / 2 - s.length * 3 * p, H * (.82 + i * .05), p, ['#f3e4d4', '#f9b04a', '#a89c98'][i]));
   ctx.restore(); T0();

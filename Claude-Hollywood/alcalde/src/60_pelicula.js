@@ -4,7 +4,7 @@
 const DLG = [
   /* Rejilla */
   { t: 7.2, who: 'prospero', txt: 'Tome, joven. A mí la lluvia me resbala por el sombrero.', face: { happy: true }, hold: .3 },
-  { t: 10.4, who: 'becario', txt: '...Nadie me había dado nada nunca.', face: { wide: true }, hold: .6 },
+  { t: 10.6, who: 'becario', txt: '...Nadie me había dado nada nunca.', face: { wide: true }, hold: .6 },
   { t: 14.6, who: 'prospero', txt: 'Ea. Para que la acera sonría un poco.', face: { happy: true }, hold: .6 },
   { t: 26.0, who: 'clemencia', txt: 'Bueno. Hacemos las maletas.', face: { talk: true }, hold: .4 },
   { t: 28.6, who: 'pipa', mood: 'prisa', txt: '¿Y adónde vamos?', face: { wide: true }, hold: .3 },
@@ -56,7 +56,7 @@ const DLG = [
   { t: 241.4, who: 'hortensia', mood: 'prisa', txt: '¡Cuidado con los helechos!', face: { wide: true, dirt: true }, hold: .3 },
   { t: 244.6, who: 'prospero', txt: '¡Perdón! ¿Usted cuida todo esto?', face: { talk: true, sash: true }, hold: .3 },
   { t: 247.4, who: 'hortensia', txt: 'Yo sola. Nadie más venía. Las plantas no se quejan.', face: { sad: true, dirt: true }, hold: .3 },
-  { t: 250.6, who: 'prospero', txt: '¿Y qué necesitaría?', face: { talk: true, sash: true }, hold: .3 },
+  { t: 250.8, who: 'prospero', txt: '¿Y qué necesitaría?', face: { talk: true, sash: true }, hold: .3 },
   { t: 253.0, who: 'hortensia', txt: '...Vidrio. Agua. Y que venga la gente.', face: { talk: true, dirt: true }, hold: .6 },
   { t: 257.2, who: 'prospero', txt: 'Hecho.', face: { happy: true, sash: true }, hold: 1.2 },
   { t: 279.8, who: 'hortensia', txt: 'Aquí cabe todo lo que crece.', face: { happy: true }, hold: .6 },
