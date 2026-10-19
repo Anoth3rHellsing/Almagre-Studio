@@ -10,6 +10,7 @@
    - facadePaint(B)                     pinta una vez la pared (con huecos) y los rótulos
    - facadeDraw(B, t, o)                manda sus piezas a la lista de profundidad (put)
    - facadesDraw(lista, t, o) / facadesMirror(lista, a) / facadeSides(lista)
+     o: night, lod, stats, litRects, frontZ y, para las ventanas, tipo (habitación fija: 'oficina'), litP, litCol, glow, npc (ver interiorWindow)
    Estilos: 'tenement' (ladrillo, escalera de incendios, cornisa con ménsulas), 'brownstone' (piedra
    parda, escalinata, ventanas con frontón), 'loft' (hierro fundido, pilastras, ventanales), 'deco'
    (estuco, pilares que suben sobre la cornisa, antepechos de color).
@@ -141,7 +142,7 @@ function facadeDraw(B, t, o = {}) {
   /* 1 · lo que se ve por los huecos (detrás de la pared) */
   put(Z + 500, () => {
     const st = o.stats, t0 = o.ms ? performance.now() : 0;
-    for (const W_ of B.winsW) interiorWindow(W_, null, W_.seed, { night, t, lod: o.lod, stats: st, wall: B.wall, litRects: o.litRects, mullion: S.style === 'loft' ? { v: 2 } : undefined, sill: W_.low ? 0 : undefined });
+    for (const W_ of B.winsW) interiorWindow(W_, o.tipo || null, W_.seed, { night, t, lod: o.lod, stats: st, wall: B.wall, litRects: o.litRects, litP: o.litP, litCol: o.litCol, glow: o.glow, npc: o.npc, mullion: S.style === 'loft' ? { v: 2 } : undefined, sill: W_.low ? 0 : undefined });
     if (B.shopW) {
       const sh = B.shop, W_ = B.shopW;
       const lr = [];

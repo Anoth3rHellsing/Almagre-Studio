@@ -6,6 +6,7 @@
    marcos, hierros y macetas de la fachada quedan delante sin hacer nada.
    - interiorAtlas(tipos, o)            pinta una vez las texturas de cada tipo de habitación (2 variantes)
    - interiorWindow(win, tipo, semilla, o)  una ventana: {x0, x1, y0, y1, z} en cm (y hacia abajo; z = plano del vidrio)
+     o: night, t, lod, lit / litP (encendida o proporción), litCol (luz de noche, multiplicada), glow ('r,g,b' del brillo), npc (quién pasa)
    - interiorWindows(lista, o)          todas las de la lista que estén en pantalla, con nivel de detalle
    - interiorsOf(S, x, z)               las ventanas que un pintor de fachadas guardó en S.wins → mundo
    Nivel de detalle por ancho del hueco en pantalla (px):
@@ -183,13 +184,13 @@ function interiorWindow(w, tipo, seed, o = {}) {
   const R = intRect(w); if (R.x + R.w < -SW / 2 || R.x > SW / 2 || R.y + R.h < -520 || R.y > 520) return 0;
   const night = clamp(o.night ?? 0), tp = tipo || INT.tipos[(intH(seed, 1) * INT.tipos.length) | 0], A = INT.atlas[tp][intH(seed, 2) < .5 ? 0 : 1];
   const lit = o.lit ?? (o.litP !== undefined ? intH(seed, 3) < o.litP : intLit(seed, night)), lod = o.lod && o.lod !== 'auto' ? o.lod : R.px >= INT.LOD_FULL ? 'full' : R.px >= INT.LOD_CARD ? 'card' : 'flat';
-  const F = intFresnel(w), dim = lit ? (night ? [252, 200, 136] : [196, 186, 170]) : (night ? [26, 30, 48] : [156, 158, 168]);
+  const F = intFresnel(w), dim = lit ? (night ? (o.litCol || [252, 200, 136]) : [196, 186, 170]) : (night ? [26, 30, 48] : [156, 158, 168]);
   if (o.stats) o.stats[lod] = (o.stats[lod] || 0) + 1;
   if (lod === 'flat') {
     ctx.fillStyle = cssc(mixc(A.avg, [0, 0, 0], 0)); ctx.fillRect(R.x, R.y, R.w, R.h);
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(dim); ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
     intReflect(R, w, seed, night, F);
-    if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, '255,196,128', .12 * night); LGF(R.x + R.w / 2, R.y + R.h / 2, R.w * 1.6, '255,180,110', .16 * night); }
+    if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, o.glow || '255,196,128', .12 * night); LGF(R.x + R.w / 2, R.y + R.h / 2, R.w * 1.6, o.glow || '255,180,110', .16 * night); }
     return 1;
   }
   const ww = w.x1 - w.x0, rw = Math.max(ww + 60, o.shop ? (o.room ?? ww + 120) : Math.min(o.room ?? 330, 420)), cx = (w.x0 + w.x1) / 2, rx0 = cx - rw / 2 + (intH(seed, 6) - .5) * 40, rx1 = rx0 + rw;
@@ -214,15 +215,15 @@ function interiorWindow(w, tipo, seed, o = {}) {
   if (A.mid) bill(A.mid, mx, fy, zm);
   if (lod === 'full' && !o.shop) {
     /* alguien que pasa de vez en cuando (sin estado: función de t) */
-    if (o.t !== undefined && INT.npc.length) { const per = 26 + intH(seed, 9) * 30, ph = ((o.t + intH(seed, 10) * per) % per), dur = 5;
-      if (ph < dur) { const u = ph / dur, dir = intH(seed, 11) < .5 ? 1 : -1, x = dir > 0 ? lerp(rx0 - 40, rx1 + 40, u) : lerp(rx1 + 40, rx0 - 40, u), id = INT.npc[(intH(seed, 12) * INT.npc.length) | 0], st = Math.floor(o.t * 5);
+    const npc = o.npc || INT.npc; if (o.t !== undefined && npc.length) { const per = 26 + intH(seed, 9) * 30, ph = ((o.t + intH(seed, 10) * per) % per), dur = 5;
+      if (ph < dur) { const u = ph / dur, dir = intH(seed, 11) < .5 ? 1 : -1, x = dir > 0 ? lerp(rx0 - 40, rx1 + 40, u) : lerp(rx1 + 40, rx0 - 40, u), id = npc[(intH(seed, 12) * npc.length) | 0], st = Math.floor(o.t * 5);
         pxDraw(id, { legL: st % 2, legR: (st + 1) % 2 }, x, -fy, lerp(z0, zm, .55), { flip: dir < 0 }); } }
   }
   if (lod === 'full' && A.near && (o.shop || intH(seed, 13) < .55)) bill(A.near, intH(seed, 14) < .5 ? rx0 + 60 : rx1 - 60, fy, lerp(z0, zm, .35));
   /* luz: de día el interior es oscuro; de noche las encendidas brillan */
   ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(dim); ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over';
   if (A.mid && A.mid.screen && (lit || night > .5)) { const s = A.mid.screen, p = PJ(mx + s[0], fy + s[1], zm), q = PJ(mx + s[0] + s[2], fy + s[1] + s[3], zm); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(120,180,230,${.35 + .5 * night})`; ctx.fillRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); ctx.globalCompositeOperation = 'source-over'; }
-  if (lit) { const p = lamp ? PJ(lx, cy + 72, zm - 40) : PJ(cx, cy + 120, zm); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R.w * .95); gr.addColorStop(0, `rgba(255,206,140,${night ? .42 : .22})`); gr.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = gr; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over'; }
+  if (lit) { const p = lamp ? PJ(lx, cy + 72, zm - 40) : PJ(cx, cy + 120, zm); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R.w * .95); gr.addColorStop(0, `rgba(${o.glow || '255,206,140'},${night ? .42 : .22})`); gr.addColorStop(1, `rgba(${o.glow || '255,214,150'},0)`); ctx.fillStyle = gr; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over'; }
   /* alguna casa con la tele puesta: parpadeo azul (función de t) */
   if (lit && night && !o.shop && o.t !== undefined && intH(seed, 17) < .2) { const fl = .5 + .5 * N2(o.t * 3.1 + seed, 7.7); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(110,150,255,${(.1 + .16 * fl) * night})`; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over'; }
   if (lod === 'full') {
@@ -237,7 +238,7 @@ function interiorWindow(w, tipo, seed, o = {}) {
   intReflect(R, w, seed, night, F);
   intMullion(w, night, o.mullion);
   ctx.restore();
-  if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, '255,190,120', .08 * night); LGF((R.x + R.w / 2), (R.y + R.h / 2), R.w * 1.5, '255,180,110', .2 * night); }
+  if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, o.glow || '255,190,120', .08 * night); LGF((R.x + R.w / 2), (R.y + R.h / 2), R.w * 1.5, o.glow || '255,180,110', .2 * night); }
   return 1;
 }
 /* todas las ventanas de una lista (las que están en pantalla), con contadores por nivel de detalle */

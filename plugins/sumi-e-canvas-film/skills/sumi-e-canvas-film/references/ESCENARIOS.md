@@ -87,6 +87,29 @@ Una fachada pintada en un sprite se nota plana en cuanto la cámara se mueve: la
 - **Ganchos de un mapa** (`drawCocina(t, o)`): `power(t)` para cada luz, `fog`, `dark`, `flare`, `door`, `clock`, `floor` y callbacks por mueble (`onRange`, `onPass`). Un mismo mapa sirve para la mañana, el servicio, el avance rápido y la cocina a oscuras.
 - **De día a noche** (`drawParque(t, { night: true })`): cielo nocturno, un `multiply` azul después de la lista de profundidad y luces encima (farolas con polillas, luciérnagas, brillo bioluminiscente).
 
+## Zonas compartidas de Almagre (`mapas/src/`)
+Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno tiene su función `draw*(t, o)` con `o.items(put, t)` para los personajes, su `*Paint()` para la carga y una cabecera con la planta en centímetros (dónde se pone la gente).
+- **La Plaza Mayor y el Ayuntamiento** (`drawPlaza`, `plazaPaint`):
+  - fuente, quiosco, naranjos, bancos, faroles, balcón con bandera y fachadas vecinas con interiores;
+  - opciones: `ren` (0 abandonada … 1 renovada), `water`, `night`, `fiesta` (papel picado y bombillas), `lit`, `lampRot` (farolas dobladas), `balcony(t)` (quién habla en el balcón; ahí la gente está en y 640) y `hour` (el reloj).
+- **La playa** (`drawPlaya`, `playaPaint`):
+  - paseo marítimo, arena, orilla que va y viene, muelle, torre del socorrista, chiringuito «La Ola», sombrillas, faro y gaviotas;
+  - opciones: `ren`, `sunset` (0 mediodía … 1 atardecer) y `tide` (0 … 1: el mar se retira hasta 36 m y deja el fondo al aire, con charcas, estrellas y peces que saltan).
+  - En el paseo, la gente está en y 40.
+- **La Reserva Natural del Invernadero** (`drawReserva`, `reservaPaint`):
+  - el invernadero del parque por dentro: bóveda de hierro y vidrio, pasarela, estanque con carpas y puente, el rincón de Hortensia, macetas colgantes, mariposas y pájaros;
+  - opciones: `ren` (vidrios rotos y plantas secas … reserva viva) y `dusk`.
+- **El Teatro Principal** (`drawTeatro`, `drawPlatea`, `drawBastidores`, `teatroPaint`):
+  - la sala: embocadura dorada con marquesina de bombillas, reloj y aplausómetro; telón de terciopelo con flecos que se abre (`curtain` 0…1); bambalina, candilejas, foso con atriles y piano opcional, mesa del jurado, siete filas de butacas con público en silueta, palcos, apliques, araña y señales de salida; detrás, varas de focos, patas negras y una pantalla LED de fondo (`screen`: `logo`, `fiesta`, `llamas`, `corazon`, `taza`, `luna`, `estrellas`, `dojo`, `disco`, `ecualizador`, `jardin`, `reloj` o una función `(g, w, h, t)`);
+  - opciones de luz: `house` (luces de sala), `wash` (luz general del escenario), `spots`, `follow` (cañón de seguimiento desde la cabina), `movers` y `moverMode` (`barrido`, `abanico`, `centro`, `publico`), `lasers`, `mirror` (bola de espejos), `fog`, `haze`, `ghostLight` (la luz fantasma) y `dark`;
+  - la caja de efectos se puede llamar desde `fx0` y `fx`: `teConfetti`, `teSparks`, `teFire`, `teStreamers`, `teBeam`, `tePool`;
+  - la oscuridad es un velo con agujeros (`teHole`, `teHoleRect`): lo que brilla abre su agujero; la capa de luz se compone antes del velo;
+  - en el escenario la gente está en y 110 (`TE.SY` = −110); el público, en z 300–960; el jurado, en z 1144;
+  - para planos del escenario, cámara en el pasillo (`frz` con `cz` 1000) para que las cabezas del patio no tapen el número;
+  - `drawPlatea` es la vista inversa desde el escenario (público con nombre, palco, cabina) y `drawBastidores` el lado de detrás del telón (mesa del regidor con luces de aviso, espejo de camerino, burro de vestuario, mesa de utilería, peine con sacos).
+
+Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco que recorre las zonas (las tres primeras de abandonadas a renovadas y de día a noche, y el teatro con sus luces). Admite `?zona=plaza|playa|reserva|teatro|platea`, `?ren=` y `?noche=`. En una película basta con añadir `mods('mapas', 'src')` a la lista de módulos y llamar a su `*Paint()` en `load`. En la plantilla del skill ya van incluidas (`motor/mapas/`).
+
 ## Diálogos y voz
 
 ```js

@@ -1,13 +1,14 @@
 """Plantilla Escenarios · construye la película en un solo HTML.
 uso:  python build.py  → dist/pelicula.html (completo) + dist/pelicula-artifact.html (sin <html>/<head>, para publicar como artifact)
-Concatena motor/01_base.js + motor/escenarios/*.js + motor/elenco.js + motor/marcas.js + src/*.js (en orden por nombre),
+Concatena motor/01_base.js + motor/escenarios/*.js + motor/elenco.js + motor/marcas.js + motor/mapas/*.js (zonas listas: plaza, playa, reserva)
++ src/*.js (en orden por nombre),
 comprueba la sintaxis con node --check si está instalado y mete el JS en shell.html."""
 import os, sys, subprocess, shutil
 here = os.path.dirname(os.path.abspath(__file__))
 def rd(p): return open(os.path.join(here, p), encoding='utf-8').read() + '\n'
 def mods(d): return [os.path.join(d, f) for f in sorted(os.listdir(os.path.join(here, d))) if f.endswith('.js') and f[:2].isdigit()]
 def main():
-    parts = ['motor/01_base.js'] + mods('motor/escenarios') + ['motor/elenco.js', 'motor/marcas.js'] + mods('src')
+    parts = ['motor/01_base.js'] + mods('motor/escenarios') + ['motor/elenco.js', 'motor/marcas.js'] + (mods('motor/mapas') if os.path.isdir(os.path.join(here, 'motor/mapas')) else []) + mods('src')
     js = ''.join(rd(p) for p in parts)
     os.makedirs(os.path.join(here, 'dist'), exist_ok=True)
     jp = os.path.join(here, 'dist', '_all.js'); open(jp, 'w', encoding='utf-8').write(js)

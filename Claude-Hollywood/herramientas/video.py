@@ -84,7 +84,7 @@ async def video_part(b, url, o, k0, k1, path, prog, idx, ff, encs, cancel, log):
     pg, errs = await open_film(b, url, o['w'], o['h'])
     fps, t0 = o['fps'], o['desde']; ticks = max(1, round(60 / fps))
     enc = subprocess.Popen([ff, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(fps), '-i', '-',
-                            '-c:v', 'libx264', '-preset', 'medium', '-crf', str(o['crf']), '-pix_fmt', 'yuv420p', '-r', str(fps), path], stdin=subprocess.PIPE, **NOWIN)
+                            '-c:v', 'libx264', '-preset', 'medium', '-crf', str(o['crf']), '-pix_fmt', 'yuv420p', '-r', str(fps), path], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=open(path + '.log', 'w'), **NOWIN)
     encs.append(enc)
     # calentar medio segundo antes del primer fotograma (telas y física quedan como si viniera de atrás)
     await pg.evaluate('t => { for (let i = 30; i > 0; i--) drawFrame(t - i / 60, 1); }', t0 + k0 / fps)
@@ -98,29 +98,43 @@ async def video_part(b, url, o, k0, k1, path, prog, idx, ff, encs, cancel, log):
         k += n; prog[idx] = k - k0
     enc.stdin.close(); await asyncio.to_thread(enc.wait); await pg.close()
     if errs: log('  errores en la página (tramo %d): %s' % (idx, '; '.join(errs[:3])))
-    if enc.returncode: raise RuntimeError('ffmpeg falló en el tramo %d' % idx)
+    if enc.returncode: raise RuntimeError('ffmpeg falló en el tramo %d: %s' % (idx, open(path + '.log', errors='replace').read().strip()[-400:]))
 
-async def audio(b, url, o, dur, path, log):
+SEG_AUDIO, PRE_AUDIO, XF_AUDIO = 30.0, 12.0, .05   # tramo, colchón previo y fundido de las uniones (s)
+
+async def audio(b, url, o, dur, path, log, estado, cancel=None):
+    """El sonido sin conexión, por tramos: el coste de __renderSong crece con el cuadrado de la duración
+    (30 s ≈ 3 s, 120 s ≈ 56 s, una película de 7 min ≈ 12 min de una vez). Cada tramo se renderiza con 12 s de colchón
+    previo (las notas que empezaron antes siguen sonando) y las uniones se funden en 50 ms."""
     pg, errs = await open_film(b, url, 640, 360)
     if not await pg.evaluate('typeof window.__renderSong === "function"'): log('  esta película no tiene __renderSong: el vídeo sale sin sonido'); await pg.close(); return False
-    sr = 48000
-    n = await pg.evaluate('([a, d, sr]) => window.__renderSong(a, d, sr)', [o['desde'], dur, sr])
-    ch = []
-    for c in (0, 1):
-        buf = bytearray(); step = 1 << 20
-        for i0 in range(0, n, step): buf += base64.b64decode(await pg.evaluate('([c, i, m]) => window.__songChunk(c, i, m)', [c, i0, step]))
-        ch.append(memoryview(bytes(buf)).cast('h'))
-    inter = bytearray(n * 4)
-    mv = memoryview(inter).cast('h')
-    mv[0::2] = ch[0]; mv[1::2] = ch[1]
+    sr, t0 = 48000, o['desde']; N = max(1, int(-(-dur // SEG_AUDIO))); xf = int(XF_AUDIO * sr)
+    L = [bytearray(), bytearray()]; peak = 0.0
+    for i in range(N):
+        if cancel and cancel.is_set(): await pg.close(); raise Cancelado()
+        estado['audio'] = (i, N)
+        a = t0 + i * SEG_AUDIO; e = min(t0 + dur, a + SEG_AUDIO); ra = max(0.0, a - PRE_AUDIO); last = i == N - 1
+        n = await pg.evaluate('([a, d, sr]) => window.__renderSong(a, d, sr)', [ra, (e - ra) + (0 if last else XF_AUDIO), sr])
+        k0 = int(round((a - ra) * sr)); k1 = min(n, k0 + int(round((e - a) * sr)) + (0 if last else xf))
+        for c in (0, 1):
+            seg = memoryview(base64.b64decode(await pg.evaluate('([c, i, m]) => window.__songChunk(c, i, m)', [c, k0, k1 - k0]))).cast('h')
+            if L[c] and xf:   # fundido: la cola del tramo anterior con la cabeza de este
+                prev = memoryview(L[c]).cast('h'); m = len(prev); f = min(xf, len(seg), m)
+                for j in range(f): w = j / f; prev[m - f + j] = int(prev[m - f + j] * (1 - w) + seg[j] * w)
+                prev.release(); L[c] += seg[f:].tobytes()
+            else: L[c] += seg.tobytes()
+        peak = max(peak, await pg.evaluate('window.__songPeak'))
+    estado['audio'] = (N, N); await pg.close()
+    ch = [memoryview(bytes(x)).cast('h') for x in L]; n = min(len(ch[0]), len(ch[1]), int(round(dur * sr)))
+    inter = bytearray(n * 4); mv = memoryview(inter).cast('h'); mv[0::2] = ch[0][:n]; mv[1::2] = ch[1][:n]
     with open(path, 'wb') as f:
         f.write(b'RIFF' + struct.pack('<I', 36 + len(inter)) + b'WAVEfmt ' + struct.pack('<IHHIIHH', 16, 1, 2, sr, sr * 4, 4, 16) + b'data' + struct.pack('<I', len(inter)) + inter)
-    peak = await pg.evaluate('window.__songPeak'); await pg.close()
-    log('  sonido listo: %.1f s · pico %.2f' % (n / sr, peak)); return True
+    log('  sonido listo: %.1f s en %d tramos · pico %.2f' % (n / sr, N, peak)); return True
 
-async def convertir(o, log=print, progreso=None, cancel=None):
+async def convertir(o, log=print, progreso=None, cancel=None, etapa=None):
     """Convierte o['src'] en o['out']. Devuelve la ruta del MP4, o None si la película es de otro motor.
-    log(texto) · progreso(hechos, total, segundos_que_quedan) · cancel: objeto con is_set() (threading.Event)."""
+    log(texto) · progreso(hechos, total, segundos_que_quedan) · cancel: objeto con is_set() (threading.Event)
+    etapa(texto): en qué está cuando la imagen ya terminó (el sonido y la unión no tienen fotogramas que contar)."""
     from playwright.async_api import async_playwright
     ff = ffmpeg_exe()
     if not ff: raise RuntimeError('Falta ffmpeg: instala lo necesario (pip install imageio-ffmpeg) o pon ffmpeg en el PATH')
@@ -137,16 +151,22 @@ async def convertir(o, log=print, progreso=None, cancel=None):
                 nf = int(round(dur * o['fps'])); J = max(1, min(o['jobs'], nf // (o['fps'] * 2) or 1))
                 log('%s → %s · %.1f s · %d×%d a %d fps · %d fotogramas · %d tramos en paralelo' % (os.path.basename(o['src']), os.path.basename(out), dur, o['w'], o['h'], o['fps'], nf, J))
                 cuts = [round(nf * j / J) for j in range(J + 1)]; parts = [os.path.join(tmp, 'p%02d.mp4' % j) for j in range(J)]; prog = [0] * J
+                estado = {'audio': (0, 1)}
                 async def report():
                     last = 0
                     while True:
                         await asyncio.sleep(.5); done = sum(prog); el = time.time() - t_start; eta = (el / done) * (nf - done) if done else None
-                        if progreso: progreso(done, nf, eta)
+                        ai, an = estado['audio']; falta_audio = o['audio'] and ai < an
+                        if done >= nf and falta_audio:   # la imagen ya está: que se vea que sigue trabajando
+                            txt = 'Imagen lista ✓ · terminando el sonido (tramo %d de %d)…' % (ai + 1, an)
+                            if etapa: etapa(txt)
+                            elif time.time() - last > 10: last = time.time(); log('  ' + txt)
+                        elif progreso: progreso(done, nf, eta)
                         elif done and time.time() - last > 10: last = time.time(); log('  %5.1f %% · %d/%d fotogramas · quedan ~%d min' % (100 * done / nf, done, nf, eta / 60))
                 rep = asyncio.create_task(report())
                 tasks = [video_part(b, url, o, cuts[j], cuts[j + 1], parts[j], prog, j, ff, encs, cancel, log) for j in range(J)]
                 wav = os.path.join(tmp, 'audio.wav')
-                if o['audio']: tasks.append(audio(b, url, o, dur, wav, log))
+                if o['audio']: tasks.append(audio(b, url, o, dur, wav, log, estado, cancel))
                 try: res = await asyncio.gather(*tasks)
                 finally: rep.cancel()
                 has_audio = o['audio'] and res[-1]
@@ -154,10 +174,12 @@ async def convertir(o, log=print, progreso=None, cancel=None):
                 await b.close()
         if progreso: progreso(nf, nf, 0)
         log('  uniendo imagen y sonido…')
+        if etapa: etapa('Uniendo imagen y sonido…')
         lst = os.path.join(tmp, 'lista.txt'); open(lst, 'w', encoding='utf-8').write(''.join("file '%s'\n" % q.replace('\\', '/') for q in parts))
         cmd = [ff, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst]
         cmd += ['-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest'] if has_audio else ['-c:v', 'copy']
-        subprocess.run(cmd + ['-movflags', '+faststart', out], check=True, **NOWIN)
+        r = subprocess.run(cmd[:1] + ['-nostdin'] + cmd[1:] + ['-movflags', '+faststart', out], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors='replace', **NOWIN)
+        if r.returncode: raise RuntimeError('ffmpeg no pudo unir el vídeo: %s' % (r.stderr.strip()[-400:] or r.returncode))
         log('listo: %s (%.1f MB, %.1f min de trabajo)' % (out, os.path.getsize(out) / 1e6, (time.time() - t_start) / 60))
         return out
     finally:
