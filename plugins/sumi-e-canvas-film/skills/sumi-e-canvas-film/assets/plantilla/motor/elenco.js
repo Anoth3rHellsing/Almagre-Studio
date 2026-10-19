@@ -483,6 +483,56 @@ npcDef('becario', 'Becario de Sinergia', 'Caja de cartón con corbata y diadema;
     g[2][cx - 7] = 'h'; g[3][cx - 7] = 'h'; g[4][cx - 7] = 'm'; g[0][cx - 6] = 'h'; for (let c = cx - 5; c < cx + 6; c++) g[0][c] = c === cx - 5 ? 'h' : g[0][c]; g[5][cx - 7] = 'h'; g[6][cx - 6] = 'h';   // diadema con micro
     if (o.angry) { g[3][cx - 4] = 'K'; g[3][cx - 3] = 'K'; g[3][cx + 2] = 'K'; g[3][cx + 3] = 'K'; } });
 /* =====================================================================
+   SOLO SE NADA DOS VECES · el Barón Secamanos
+   ===================================================================== */
+/* EL BARÓN SECAMANOS · secamanos eléctrico de pared (esmalte blanco, boquilla cromada hacia abajo, botón grande, piloto rojo),
+   bigote fino. Veintisiete años en el baño de la planta 40 de Sinergia sin que nadie se secara con él. Flota sobre su propio
+   chorro (se dibuja con y > 0; el aire va aparte). Opciones: blink, angry, wide, happy (ojos en arco), laugh (boca abierta),
+   blow (boquilla al rojo y piloto encendido), wet (gotas y churretes), sad. Mira al frente; la base es la punta de la boquilla. */
+ELENCO.secamanos = {
+  nombre: 'Barón Secamanos', rol: 'Secamanos del baño de la planta 40 de Sinergia S.A.; quiere secar Almagre', pelicula: 'Solo se nada dos veces',
+  voz: { base: 123, paso: 1.02, onda: 'square' },
+  pal: { K: PXK, W: [238, 236, 228], w: [200, 198, 192], L: [255, 255, 250], S: [196, 204, 214], s: [120, 128, 140], T: [255, 255, 255], k: [40, 38, 44],
+    R: [214, 40, 40], Y: [255, 214, 90], O: [255, 140, 50], r: [120, 30, 40], M: [214, 176, 96], h: [150, 152, 160], B: [120, 190, 240], b: [80, 140, 210], E: [244, 142, 128] },
+  cell: 3.2, foot: 13,
+  frame(o = {}) {
+    const W = 26, Hh = 29, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    /* la carcasa: más ancha que alta, esquinas redondeadas, brillo arriba y sombra a la derecha */
+    const X0 = 2, X1 = 23, Y0 = 2, Y1 = 19;
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) { const cut = (y === Y0 || y === Y1) && (x === X0 || x === X1); if (cut) continue; set(x, y, y === Y0 ? 'L' : x > X1 - 3 ? 'w' : y > Y1 - 2 ? 'w' : 'W'); }
+    for (let x = X0 + 1; x < X1; x++) set(x, Y0 + 1, 'S');   // la tira cromada de arriba
+    set(X0 - 1, 5, 'h'); set(X0 - 1, 6, 'h'); set(X1 + 1, 5, 'h'); set(X1 + 1, 6, 'h');   // las orejetas del soporte de pared
+    set(20, 5, o.blow ? 'Y' : 'R');   // el piloto
+    /* la cara: ojos 2×2 con brillo arriba a la izquierda, cejas, bigote fino con las puntas hacia arriba y boca */
+    const ey = 6; for (const x of [7, 16]) {
+      if (o.blink) { set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); }
+      else if (o.happy) { set(x - 1, ey + 1, 'K'); set(x, ey, 'K'); set(x + 1, ey, 'K'); set(x + 2, ey + 1, 'K'); }
+      else { set(x, ey, 'T'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); if (o.wide) { set(x, ey - 1, 'K'); set(x + 1, ey - 1, 'K'); } }
+      const L = x < 12; if (o.angry) { set(L ? x - 1 : x + 2, ey - 2, 'k'); set(x, ey - 2, 'k'); set(x + 1, ey - 1, 'k'); set(L ? x + 2 : x - 1, ey - 1, 'k'); }
+      if (o.sad) { set(L ? x + 1 : x, ey - 2, 'k'); set(L ? x + 2 : x - 1, ey - 2, 'k'); set(L ? x - 1 : x + 2, ey - 1, 'k'); } }
+    if (o.wet || o.happy) { set(5, 9, 'E'); set(20, 9, 'E'); }
+    for (let x = 8; x <= 17; x++) set(x, 10, 'k'); for (const x of [9, 10, 11, 14, 15, 16]) set(x, 9, 'k'); set(7, 9, 'k'); set(18, 9, 'k'); set(6, 8, 'k'); set(19, 8, 'k');   // bigote de manillar, grueso
+    if (o.laugh) { for (let x = 11; x <= 14; x++) { set(x, 11, 'K'); set(x, 12, x === 11 || x === 14 ? 'K' : 'r'); } set(12, 13, 'K'); set(13, 13, 'K'); }
+    else if (o.happy) { set(10, 11, 'K'); set(11, 12, 'K'); set(12, 12, 'K'); set(13, 12, 'K'); set(14, 12, 'K'); set(15, 11, 'K'); }
+    else if (o.angry || o.sad) { set(10, 13, 'K'); set(11, 12, 'K'); set(12, 12, 'K'); set(13, 12, 'K'); set(14, 12, 'K'); set(15, 13, 'K'); }
+    else for (let x = 11; x <= 14; x++) set(x, 12, 'K');
+    /* el botón grande cromado, la rejilla de ventilación a la izquierda y la pegatina de las manos con aire a la derecha */
+    for (let y = 13; y <= 18; y++) for (let x = 9; x <= 16; x++) { const d = Math.hypot(x - 12.5, (y - 15.6) * 1.2); if (d <= 2.9) set(x, y, d > 2 ? 's' : 'S'); }
+    set(11, 14, 'T'); set(11, 15, 'T');
+    for (const y of [14, 16]) for (let x = 4; x <= 7; x++) set(x, y, 's');
+    for (let y = 13; y <= 17; y++) for (let x = 18; x <= 21; x++) set(x, y, 'b');
+    set(19, 14, 'T'); set(20, 14, 'T'); set(19, 15, 'T'); set(18, 16, 'B'); set(20, 16, 'B'); set(21, 17, 'B');
+    /* la boquilla cromada hacia abajo */
+    for (let x = 9; x <= 16; x++) set(x, 20, 's');
+    for (let y = 21; y <= 23; y++) for (let x = 10; x <= 15; x++) set(x, y, x === 15 ? 's' : x === 11 ? 'T' : 'S');
+    for (let x = 11; x <= 14; x++) { set(x, 24, 'S'); set(x, 25, o.blow ? 'O' : 'k'); }
+    set(12, 24, 'T');
+    /* mojado: gotas en la carcasa y dos churretes */
+    if (o.wet) { for (const [x, y] of [[4, 3], [6, 12], [21, 10], [17, 18], [3, 17], [22, 4]]) { set(x, y, 'B'); set(x, y + 1, 'b'); } for (let y = 11; y <= 19; y++) { set(4, y, y % 3 ? 'B' : 'b'); set(22, y - 3, y % 2 ? 'B' : 'b'); } }
+    return gridOutline(g);
+  },
+};
+/* =====================================================================
    FRECUENCIA MEDIALUNA · la DJ y la abuela del hotel
    ===================================================================== */
 /* LOLA FRECUENCIA · radio de transistores rosa; la antena es su coleta. Locutora pop: burbujeante, coqueta, rápida.

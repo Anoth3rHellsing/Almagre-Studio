@@ -94,7 +94,7 @@ Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno ti
   - opciones: `ren` (0 abandonada … 1 renovada), `water`, `night`, `fiesta` (papel picado y bombillas), `lit`, `lampRot` (farolas dobladas), `balcony(t)` (quién habla en el balcón; ahí la gente está en y 640) y `hour` (el reloj).
 - **La playa** (`drawPlaya`, `playaPaint`):
   - paseo marítimo, arena, orilla que va y viene, muelle, torre del socorrista, chiringuito «La Ola», sombrillas, faro y gaviotas;
-  - opciones: `ren` y `sunset` (0 mediodía … 1 atardecer).
+  - opciones: `ren`, `sunset` (0 mediodía … 1 atardecer) y `tide` (0 … 1: el mar se retira hasta 36 m y deja el fondo al aire, con charcas, estrellas y peces que saltan).
   - En el paseo, la gente está en y 40.
 - **La Reserva Natural del Invernadero** (`drawReserva`, `reservaPaint`):
   - el invernadero del parque por dentro: bóveda de hierro y vidrio, pasarela, estanque con carpas y puente, el rincón de Hortensia, macetas colgantes, mariposas y pájaros;

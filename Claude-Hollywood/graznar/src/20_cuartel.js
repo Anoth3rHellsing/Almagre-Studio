@@ -17,13 +17,15 @@ function cuartelPaint() {
   g.fillStyle = 'rgb(232,226,200)'; g.beginPath(); g.moveTo(-142, -30); g.bezierCurveTo(-120, 0, -118, 26, -142, 30); g.bezierCurveTo(-166, 26, -164, 0, -142, -30); g.fill(); g.fillStyle = 'rgb(104,156,146)'; g.beginPath(); g.ellipse(-142, 14, 9, 6, 0, 0, TAU); g.fill(); g.beginPath(); g.arc(-136, 6, 4, 0, TAU); g.fill();
   CUX.logo = S;
 }
-/* la pantalla de misión (se repinta cuando cambia lo que enseña): 'logo', 'mapa', 'grises', 'beige', 'alerta' */
+/* la pantalla de misión (se repinta cuando cambia lo que enseña): 'logo', 'mapa', 'grises', 'beige', 'alerta',
+   o una función (g, w, h, t) que pinta lo que quiera otra película (Solo se nada dos veces) */
 function cuScreen(t, mode) {
   const T = CUX.scr, g = T.g, w = T.w, h = T.h; g.save(); g.setTransform(T.d, 0, 0, T.d, 0, 0);
   g.fillStyle = 'rgb(10,24,30)'; g.fillRect(0, 0, w, h);
   g.strokeStyle = 'rgba(80,220,200,.12)'; g.lineWidth = .6; for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (mode === 'mapa') {   /* Almagre desde arriba: calles, el parque, el estanque; puntos grises que se encienden */
+  if (typeof mode === 'function') mode(g, w, h, t);
+  else if (mode === 'mapa') {   /* Almagre desde arriba: calles, el parque, el estanque; puntos grises que se encienden */
     g.strokeStyle = 'rgba(120,230,210,.7)'; g.lineWidth = 2; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(20, 20 + i * 24); g.lineTo(w - 20, 26 + i * 22); g.stroke(); } for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(30 + i * 52, 10); g.lineTo(40 + i * 50, h - 10); g.stroke(); }
     g.fillStyle = 'rgba(80,200,120,.35)'; g.fillRect(290, 30, 140, 80); g.fillStyle = 'rgba(80,170,240,.55)'; g.beginPath(); g.ellipse(360, 72, 48, 22, 0, 0, TAU); g.fill();
     for (let i = 0; i < 12; i++) { const k = clamp((t - SC2.MAP - i * .25) / .3); if (k <= 0) continue; const x = 40 + hsh(i, 1) * (w - 80), y = 20 + hsh(i, 2) * (h - 40); g.fillStyle = `rgba(200,200,196,${k})`; g.fillRect(x - 5, y - 5, 10, 10); g.strokeStyle = `rgba(255,90,80,${k * (.5 + .5 * Math.sin(t * 6 + i))})`; g.lineWidth = 2; g.strokeRect(x - 9, y - 9, 18, 18); }

@@ -6,7 +6,8 @@
      · el mar desde la orilla hasta el horizonte; un cabo a la derecha (x 5000…14000, z 9000) con el faro en x 8200;
      · el muelle de madera en x −1800…−1600, de z 1450 a 3600, sobre pilotes (tablero en y −120);
      · la torre del socorrista en (900, z 1150); el chiringuito «La Ola» en (−900, z 900); palmeras en el paseo.
-   drawPlaya(t, o): o.ren (0 sucia y rota … 1 renovada), o.sunset (0 mediodía … 1 atardecer), o.items(put, t), o.fx(t), o.umbrellas.
+   drawPlaya(t, o): o.ren (0 sucia y rota … 1 renovada), o.sunset (0 mediodía … 1 atardecer), o.items(put, t), o.fx(t), o.umbrellas,
+     o.tide (0 … 1: el mar se retira hasta 36 m y deja el fondo al aire, con charcas, estrellas y peces que saltan; «Solo se nada dos veces»).
    Personajes: en la arena y 0 (z 600…1400), en el paseo y 40 (z 200…400), en el agua y 30 (z 1750…1900).
    ===================================================================== */
 const PY = { ZB0: 150, ZB1: 420, BY: -40, ZW: 1700, ZS: 1550, TOWER: { x: 900, z: 1150 }, BAR: { x: -900, z: 900 }, PIER: { x0: -1800, x1: -1600, z0: 1450, z1: 3600, y: -120 },
@@ -69,9 +70,20 @@ function pyPier(t, ren) {
 /* gaviotas: uves que planean (función de t) */
 function pyGulls(t, n = 7) { ctx.strokeStyle = 'rgba(250,250,250,.95)'; ctx.lineCap = 'round'; for (let i = 0; i < n; i++) { const z = 3000 + hsh(i, 1) * 5000, x = ((hsh(i, 2) * 12000 + t * (80 + hsh(i, 3) * 60)) % 12000) - 6000 + CAM.x, y = -900 - hsh(i, 4) * 900 + Math.sin(t * .7 + i) * 60, p = PJ(x, y, z), s = PS(z) * 40, f = Math.sin(t * 6 + i * 2) * .5;
   ctx.lineWidth = Math.max(1, s * .12); ctx.beginPath(); ctx.moveTo(p[0] - s, p[1] - s * (.3 + f * .4)); ctx.quadraticCurveTo(p[0] - s * .4, p[1] - s * .5, p[0], p[1]); ctx.quadraticCurveTo(p[0] + s * .4, p[1] - s * .5, p[0] + s, p[1] - s * (.3 + f * .4)); ctx.stroke(); } ctx.lineCap = 'butt'; }
+/* el fondo del mar al aire cuando baja la marea: charcas que brillan, estrellas, conchas y peces que saltan (TD = cuánto se retiró) */
+function pySeabed(t, TD) {
+  for (let i = 0; i < 26; i++) { const z = PY.ZW + 80 + hsh(i, 41) * (TD - 120), x = CAM.x + (hsh(i, 42) - .5) * 5000; if (z > PY.ZW + TD - 60) continue;
+    const P = poly3(Array.from({ length: 10 }, (_, k) => { const a = k / 10 * TAU, r = (60 + hsh(i, 43) * 140) * (1 + .2 * Math.sin(a * 3 + i)); return [x + Math.cos(a) * r * 1.8, -.5, z + Math.sin(a) * r * .7]; }));
+    if (P) { ctx.fillStyle = 'rgba(120,190,200,.75)'; ctx.fill(P); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.stroke(P); } }
+  for (let i = 0; i < 40; i++) { const z = PY.ZW + 40 + hsh(i, 44) * (TD - 80), x = CAM.x + (hsh(i, 45) - .5) * 4000; if (z > PY.ZW + TD - 40) continue; const p = PJ(x, 0, z), s = PS(z), k = i % 4;
+    if (k === 0) { ctx.fillStyle = 'rgb(236,120,80)'; ctx.beginPath(); for (let a = 0; a < 10; a++) { const r = (a % 2 ? 4 : 10) * s, an = a / 10 * TAU - PI / 2; ctx.lineTo(p[0] + Math.cos(an) * r, p[1] + Math.sin(an) * r * .5); } ctx.closePath(); ctx.fill(); }
+    else if (k === 1) { ctx.fillStyle = 'rgb(250,236,220)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 6 * s, 3 * s, 0, PI, 0); ctx.fill(); }
+    else { const per = 1.6 + hsh(i, 46), ph = ((t + hsh(i, 47) * per) % per) / per, up = ph < .3 ? Math.sin(ph / .3 * PI) * 30 * s : 0, q = [p[0], p[1] - up];
+      ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(ph < .3 ? (ph / .3 - .5) * 2.4 : (i % 2 ? .2 : -.2)); ctx.fillStyle = k === 2 ? 'rgb(200,210,220)' : 'rgb(250,170,70)'; ctx.beginPath(); ctx.ellipse(0, 0, 9 * s, 4 * s, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(-8 * s, 0); ctx.lineTo(-14 * s, -4 * s); ctx.lineTo(-14 * s, 4 * s); ctx.closePath(); ctx.fill(); ctx.restore(); } }
+}
 function drawPlaya(t, o = {}) {
   lightsBegin(); T0();
-  const ren = clamp(o.ren ?? 1), SU = clamp(o.sunset ?? 0), hz = PJ(0, 0, 1e6)[1];
+  const ren = clamp(o.ren ?? 1), SU = clamp(o.sunset ?? 0), hz = PJ(0, 0, 1e6)[1], TD = clamp(o.tide ?? 0) * 3600;
   /* cielo, sol y nubes */
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const top = toPx([0, hz])[1], sk = ctx.createLinearGradient(0, 0, 0, top); sk.addColorStop(0, cssc(mixc([90, 160, 220], [60, 60, 120], SU))); sk.addColorStop(.7, cssc(mixc([170, 210, 240], [240, 140, 120], SU))); sk.addColorStop(1, cssc(mixc([236, 240, 236], [255, 200, 130], SU))); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, Math.max(1, top + 2)); ctx.globalAlpha = .8 - SU * .3; ctx.drawImage(PYX.clouds, ((-CAM.x * .02 + t * 4) % 1400) - 1400, 0, 1400 * W / 1400, 400 * H / 900); ctx.drawImage(PYX.clouds, ((-CAM.x * .02 + t * 4) % 1400), 0, W, 400 * H / 900); ctx.restore(); T0();
   const sun = PJ(CAM.x * .2 + 1800 - SU * 600, lerp(-14000, -1200, SU), 60000), sr = lerp(60, 90, SU); { const g = ctx.createRadialGradient(sun[0], sun[1], 0, sun[0], sun[1], sr * 4); g.addColorStop(0, cssc(mixc([255, 255, 230], [255, 220, 150], SU), .9)); g.addColorStop(1, 'rgba(255,230,180,0)'); ctx.fillStyle = g; ctx.fillRect(sun[0] - sr * 4, sun[1] - sr * 4, sr * 8, sr * 8); ctx.fillStyle = cssc(mixc([255, 252, 236], [255, 160, 90], SU)); ctx.beginPath(); ctx.arc(sun[0], sun[1], sr * .4, 0, TAU); ctx.fill(); }
@@ -79,12 +91,13 @@ function drawPlaya(t, o = {}) {
   bill(PYX.cape, 9500, 0, 9000); bill(PYX.light, 8200, -330, 9000);
   if (SU > .3) { const p = PJ(8200, -1000, 9000), a = t * .9; ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,236,170,${(SU - .3) * .3})`; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + Math.cos(a) * 900, p[1] - 30 + Math.sin(a) * 40); ctx.lineTo(p[0] + Math.cos(a + .08) * 900, p[1] + 30 + Math.sin(a) * 40); ctx.closePath(); ctx.fill(); ctx.restore(); }
   /* el mar: degradado hacia el horizonte, reflejo del sol y crestas que avanzan */
-  { const sh = PJ(0, 0, PY.ZW + 200)[1]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const a = toPx([0, hz])[1], b = toPx([0, sh])[1] + 40, gr = ctx.createLinearGradient(0, a, 0, b); gr.addColorStop(0, cssc(mixc([60, 110, 170], [110, 80, 120], SU))); gr.addColorStop(.6, cssc(mixc([50, 150, 180], [170, 110, 120], SU))); gr.addColorStop(1, cssc(mixc([90, 200, 200], [220, 150, 120], SU))); ctx.fillStyle = gr; ctx.fillRect(0, a, W, b - a); ctx.restore(); T0(); }
+  { const sh = PJ(0, 0, PY.ZW + 200 + TD)[1]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const a = toPx([0, hz])[1], b = toPx([0, sh])[1] + 40, gr = ctx.createLinearGradient(0, a, 0, b); gr.addColorStop(0, cssc(mixc([60, 110, 170], [110, 80, 120], SU))); gr.addColorStop(.6, cssc(mixc([50, 150, 180], [170, 110, 120], SU))); gr.addColorStop(1, cssc(mixc([90, 200, 200], [220, 150, 120], SU))); ctx.fillStyle = gr; ctx.fillRect(0, a, W, b - a); ctx.restore(); T0(); }
   for (let i = 0; i < 60; i++) { const z = 2500 + hsh(i, 1) * 30000, x = sun[0] / PS(z) + CAM.x + (hsh(i, 2) - .5) * z * .08, p = PJ(x, 0, z); if (Math.sin(t * 2 + i * 1.7) < .3) continue; ctx.fillStyle = cssc(mixc([255, 255, 240], [255, 200, 140], SU), .7); ctx.fillRect(p[0] - 12 * PS(z) * 10, p[1], 24 * PS(z) * 10, Math.max(.6, PS(z) * 6)); }
-  for (let k = 0; k < 4; k++) { const ph = (t / 6 + k / 4) % 1, z = lerp(5200, PY.ZW + 60, ph), a = Math.sin(ph * PI) * .5; ctx.strokeStyle = `rgba(250,252,255,${a})`; ctx.lineWidth = Math.max(.8, 3 * PS(z)); ctx.beginPath(); for (let x = CAM.x - 6000; x <= CAM.x + 6000; x += 200) { const p = PJ(x, 0, z + Math.sin(x * .002 + k) * 40); x === CAM.x - 6000 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); } ctx.stroke(); }
+  for (let k = 0; k < 4; k++) { const ph = (t / 6 + k / 4) % 1, z = lerp(5200 + TD, PY.ZW + 60 + TD, ph), a = Math.sin(ph * PI) * .5; ctx.strokeStyle = `rgba(250,252,255,${a})`; ctx.lineWidth = Math.max(.8, 3 * PS(z)); ctx.beginPath(); for (let x = CAM.x - 6000; x <= CAM.x + 6000; x += 200) { const p = PJ(x, 0, z + Math.sin(x * .002 + k) * 40); x === CAM.x - 6000 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); } ctx.stroke(); }
   /* arena mojada, la orilla que va y viene y su espuma */
-  for (let k = Math.floor((CAM.x - 6000) / 1200); k * 1200 < CAM.x + 6000; k++) hplane(PYX.wet, k * 1200, k * 1200 + 1200, PY.ZS, PY.ZW + 120, 0);
-  { const pts = []; for (let x = CAM.x - 6000; x <= CAM.x + 6000; x += 150) pts.push([x, 0, pyShore(x, t)]); const back = [[CAM.x + 6000, 0, PY.ZW + 400], [CAM.x - 6000, 0, PY.ZW + 400]], P = poly3(pts.concat(back)); if (P) { ctx.fillStyle = cssc(mixc([110, 200, 200], [230, 160, 130], SU), .85); ctx.fill(P); }
+  for (let k = Math.floor((CAM.x - 6000) / 1200); k * 1200 < CAM.x + 6000; k++) hplane(PYX.wet, k * 1200, k * 1200 + 1200, PY.ZS, PY.ZW + 120 + TD, 0);
+  if (TD > 1) pySeabed(t, TD);
+  { const pts = []; for (let x = CAM.x - 6000; x <= CAM.x + 6000; x += 150) pts.push([x, 0, pyShore(x, t) + TD]); const back = [[CAM.x + 6000, 0, PY.ZW + 400 + TD], [CAM.x - 6000, 0, PY.ZW + 400 + TD]], P = poly3(pts.concat(back)); if (P) { ctx.fillStyle = cssc(mixc([110, 200, 200], [230, 160, 130], SU), .85); ctx.fill(P); }
     ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.4; ctx.beginPath(); pts.forEach((q, i) => { const p = PJ(...q); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1.2; ctx.beginPath(); pts.forEach((q, i) => { const p = PJ(q[0], 0, q[2] + 40 + Math.sin(t * 2 + q[0] * .01) * 10); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }
   for (let k = Math.floor((CAM.x - 6000) / 1200); k * 1200 < CAM.x + 6000; k++) hplane(PYX.sand, k * 1200, k * 1200 + 1200, PY.ZB1, PY.ZS + 10, 0);
