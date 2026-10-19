@@ -171,7 +171,7 @@ function drawPlaza(t, o = {}) {
       const cl = PJ(0, -1650, Z - 3); LGF(cl[0], cl[1], 160 * s, '255,240,200', .5 * N * ren); } });
   for (let k = 0; k < 3; k++) put(Z - 40 - k * 46, () => box3({ x0: -260 + k * 30, x1: 260 - k * 30, y0: -(3 - k) * 18, y1: 0, z0: Z - 46 - k * 46, z1: Z - k * 46 }, { front: mixc([170, 160, 146], [214, 204, 188], ren), top: mixc([186, 176, 160], [232, 224, 208], ren), left: [150, 140, 126], right: [150, 140, 126] }));
   put(PZ.BAL.z0 - 1, () => { const B = PZ.BAL; box3({ x0: B.x0, x1: B.x1, y0: B.y - 14, y1: B.y + 6, z0: B.z0, z1: Z }, { front: mixc([176, 166, 150], [240, 232, 214], ren), bottom: [130, 120, 108], top: mixc([186, 176, 160], [236, 226, 210], ren) });
-    const s = PS(B.z0); ctx.strokeStyle = 'rgb(40,38,40)'; ctx.lineWidth = Math.max(1, 2.5 * s); const a = PJ(B.x0, B.y - 14, B.z0), b = PJ(B.x1, B.y - 14, B.z0), h = 70 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1] - h); ctx.lineTo(b[0], b[1] - h); for (let x = B.x0; x <= B.x1; x += 22) { const p = PJ(x, B.y - 14, B.z0); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - h); } ctx.stroke();
+    const s = PS(B.z0); ctx.strokeStyle = 'rgb(40,38,40)'; ctx.lineWidth = Math.max(1, 2.5 * s); const a = PJ(B.x0, B.y - 14, B.z0), b = PJ(B.x1, B.y - 14, B.z0), h = 45 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1] - h); ctx.lineTo(b[0], b[1] - h); for (let x = B.x0; x <= B.x1; x += 22) { const p = PJ(x, B.y - 14, B.z0); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - h); } ctx.stroke();
     if (o.flag ?? ren > .5) plazaFlag(t, B.x1 - 10, B.y - 14, B.z0 + 10, .8); if (o.balcony) o.balcony(t); });
   /* las fachadas vecinas */
   if (PZX.sides) facadesDraw(PZX.sides, t, { night: N, lod: 'auto', litP: .4 });

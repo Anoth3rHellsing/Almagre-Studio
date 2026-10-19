@@ -558,6 +558,98 @@ ELENCO.paz = {
     return out;
   },
 };
+/* =====================================================================
+   UN ALCALDE DE COPA · la familia Copete (cítricos) y Hortensia (la botánica del invernadero)
+   ===================================================================== */
+/* generador de cítricos: un óvalo con poros, sombra a la derecha y brillo arriba a la izquierda; ojos 2×2 con brillo.
+   spec: rx, ry, pal (C cuerpo, c sombra, L brillo), top ('leaf' rabito y hoja · 'tip' punta de limón), hat {hw, h, bw, band}
+   (sombrero de copa), mustache, pearls, freckles, cap (gorra del revés). Opciones: blink, happy, wide, sad, talk (boca abierta),
+   legL/legR, noHat (el sombrero se lo llevó el viento), sash (banda de alcalde), flower (flor en la cinta), tears, love. */
+function citrusFrame(S, o = {}) {
+  const W = 26, hatH = S.hat && !o.noHat ? S.hat.h + 2 : (S.cap ? 4 : 3), bodyTop = hatH, cx = 12.5, cy = bodyTop + S.ry, Hh = Math.ceil(cy + S.ry) + 4;
+  const g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+  /* el cuerpo */
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const d = Math.hypot((x - cx + .5) / S.rx, (y - cy + .5) / S.ry); if (d <= 1) set(x, y, x - cx > S.rx * .5 ? 'c' : ((x * 7 + y * 13) % 11 === 0 ? 'c' : 'C')); }
+  set(Math.round(cx - S.rx * .5), Math.round(cy - S.ry * .6), 'L'); set(Math.round(cx - S.rx * .5) + 1, Math.round(cy - S.ry * .6), 'L'); set(Math.round(cx - S.rx * .5), Math.round(cy - S.ry * .6) + 1, 'L');
+  const top = Math.round(cy - S.ry);
+  if (S.top === 'tip' && !(S.hat && !o.noHat)) { set(12, top - 1, 'C'); set(13, top - 1, 'C'); set(12, top - 2, 'c'); }
+  if ((S.top === 'leaf' || o.noHat) && !(S.hat && !o.noHat)) { set(12, top - 1, 'N'); set(12, top - 2, 'N'); set(13, top - 2, 'G'); set(14, top - 2, 'G'); set(14, top - 3, 'G'); set(15, top - 3, 'G'); }
+  /* la cara */
+  const ey = Math.round(cy - 1), ex = [Math.round(cx) - 4, Math.round(cx) + 2];
+  for (const x of ex) { if (o.blink) { set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); } else if (o.love) { set(x, ey, 'P'); set(x + 1, ey, 'P'); set(x, ey + 1, 'P'); set(x + 1, ey + 1, 'P'); }
+    else if (o.happy) { set(x, ey + 1, 'K'); set(x + 1, ey, 'K'); }
+    else { set(x, ey, 'T'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); if (o.wide) { set(x, ey - 1, 'K'); set(x + 1, ey - 1, 'K'); } }
+    if (o.sad) set(x === ex[0] ? x + 1 : x, ey - 2, 'K'); if (o.tears) { set(x, ey + 2, 'B'); set(x, ey + 3, 'B'); } }
+  set(ex[0] - 1, ey + 2, 'E'); set(ex[1] + 2, ey + 2, 'E');
+  if (S.freckles) for (const [dx, dy] of [[-2, 3], [-1, 4], [3, 3], [4, 4]]) set(Math.round(cx) + dx - 1, ey + dy - 1, 'c');
+  let my = ey + 3; const mx = Math.round(cx) - 1;
+  if (S.mustache) { for (let x = mx - 3; x <= mx + 4; x++) set(x, ey + 3, 'W'); set(mx - 4, ey + 2, 'W'); set(mx + 5, ey + 2, 'W'); set(mx - 4, ey + 3, 'W'); set(mx + 5, ey + 3, 'W'); set(mx, ey + 3, 'w'); set(mx + 1, ey + 3, 'w'); my = ey + 4; }
+  if (o.talk || o.wide) { set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx, my + 1, 'R'); set(mx + 1, my + 1, 'R'); }
+  else if (o.sad) { set(mx - 1, my + 1, 'K'); set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx + 2, my + 1, 'K'); }
+  else if (o.happy) { set(mx - 1, my, 'K'); set(mx, my + 1, 'K'); set(mx + 1, my + 1, 'K'); set(mx + 2, my, 'K'); }
+  else { set(mx, my, 'K'); set(mx + 1, my, 'K'); }
+  /* collar de perlas, banda de alcalde */
+  if (S.pearls) for (let x = Math.round(cx - S.rx * .7); x <= Math.round(cx + S.rx * .7); x += 2) set(x, Math.round(cy + S.ry * .62) + (Math.abs(x - cx) < S.rx * .4 ? 1 : 0), 'W');
+  if (o.sash) for (let k = 0; k < S.ry * 2; k++) { const x = Math.round(cx - S.rx * .9 + k * .9), y = Math.round(cy + S.ry * .42 + k * .3); for (let d = 0; d < 3; d++) if (g[y + d] && 'CcL'.includes(g[y + d][x])) set(x, y + d, d === 1 ? 'Y' : 'S'); }
+  /* el sombrero de copa (o la gorra) */
+  if (S.hat && !o.noHat) { const Hs = S.hat, x0 = Math.round(cx) - Hs.hw, x1 = Math.round(cx) + Hs.hw - 1, yb = top + 1;
+    for (let y = yb - Hs.h; y < yb; y++) for (let x = x0; x <= x1; x++) set(x, y, x === x0 + 1 ? 'h' : 'H');
+    for (let y = yb - 4; y < yb - 1; y++) for (let x = x0; x <= x1; x++) set(x, y, Hs.band);
+    for (let x = Math.round(cx) - Hs.bw; x <= Math.round(cx) + Hs.bw - 1; x++) { set(x, yb, 'H'); set(x, yb - 1, x < x0 || x > x1 ? 'H' : g[yb - 1][x]); }
+    if (o.flower) { const fx = x1 - 1, fy = yb - 3; set(fx, fy - 1, 'F'); set(fx - 1, fy, 'F'); set(fx + 1, fy, 'F'); set(fx, fy + 1, 'F'); set(fx, fy, 'Y'); set(fx + 2, fy + 1, 'G'); } }
+  if (S.cap) { for (let y = top - 3; y <= top; y++) for (let x = Math.round(cx) - 6; x <= Math.round(cx) + 5; x++) if (Math.hypot((x - cx + .5) / 6.5, (y - top - .5) / 3.6) <= 1) set(x, y, 'U'); for (let x = Math.round(cx) - 10; x <= Math.round(cx) - 6; x++) set(x, top, 'u'); set(Math.round(cx), top - 3, 'u'); }
+  /* patitas */
+  const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0], ly = Math.round(cy + S.ry); [[Math.round(cx) - 4, 0], [Math.round(cx) + 2, 1]].forEach(([x0, i]) => { for (let y = ly; y <= ly + 2 - lift[i]; y++) { set(x0, y, 'j'); set(x0 + 1, y, 'j'); } });
+  /* contorno exterior */
+  const out = g.map(r => r.slice()); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
+  return out;
+}
+const CITRUS_PAL = { K: PXK, T: [255, 255, 255], E: [244, 120, 120], R: [200, 60, 70], B: [110, 210, 255], W: [250, 248, 240], w: [210, 206, 200], H: [40, 36, 44], h: [86, 80, 96], j: [70, 54, 40],
+  N: [110, 84, 50], G: [86, 160, 80], S: [196, 40, 56], Y: [250, 214, 80], F: [255, 140, 190], P: [255, 90, 140], U: [60, 110, 190], u: [40, 80, 150] };
+const citrusDef = (id, nombre, rol, pal, spec, voz, extra = {}) => { ELENCO[id] = { nombre, rol, pelicula: 'Un alcalde de copa', voz, pal: { ...CITRUS_PAL, ...pal }, cell: 3.1, foot: 12, ...extra, frame(o = {}) { return citrusFrame(spec, o); } }; };
+/* DON PRÓSPERO COPETE · mandarina con bigote blanco y un sombrero de copa más alto que él (36 píxeles): no cabe por ninguna puerta.
+   Bueno hasta la exageración; lo echaron de Ciudad Rejilla por eso. Alcalde de Almagre. Opciones extra: noHat, sash, flower */
+citrusDef('prospero', 'Don Próspero Copete', 'Alcalde de Almagre (antes, expulsado de Ciudad Rejilla por exceso de amabilidad)', { C: [244, 140, 40], c: [210, 104, 30], L: [255, 200, 120], R: [180, 40, 50] },
+  { rx: 8.6, ry: 8.2, top: 'leaf', hat: { hw: 6, h: 36, bw: 9, band: 'R' }, mustache: true }, { base: 170, paso: 1.04, onda: 'square' }, { faceRect: [2, 28, 24, 60] });
+/* DOÑA CLEMENCIA COPETE · limón con collar de perlas; la que hace las maletas sin dramas */
+citrusDef('clemencia', 'Doña Clemencia Copete', 'Esposa de Próspero; ordena el caos con calma', { C: [250, 222, 80], c: [214, 180, 50], L: [255, 246, 170] },
+  { rx: 7.4, ry: 9.2, top: 'tip', pearls: true }, { base: 420, paso: 1.04, onda: 'triangle' });
+/* PIPA COPETE · quinoto (kumquat) con un sombrero de copa en miniatura y pecas; ocho años y ninguna paciencia */
+citrusDef('pipa', 'Pipa Copete', 'Hija pequeña; quiere ver el mar', { C: [255, 160, 40], c: [222, 120, 30], L: [255, 214, 140], R: [236, 100, 160] },
+  { rx: 5.6, ry: 6.4, hat: { hw: 3, h: 8, bw: 5, band: 'R' }, freckles: true }, { base: 780, paso: 1.08, onda: 'square' });
+/* BRUNO COPETE · pomelo rosado con la gorra del revés; quince años, aburrido por principio… hasta que ve la playa */
+citrusDef('bruno', 'Bruno Copete', 'Hijo mayor; patinador', { C: [246, 164, 140], c: [214, 124, 108], L: [255, 214, 196] },
+  { rx: 9.2, ry: 8.4, cap: true }, { base: 250, paso: 1.03, onda: 'triangle' });
+/* HORTENSIA VERDEJO · maceta de barro con una hortensia azul por pelo. Botánica; cuidó sola el invernadero roto durante años.
+   Tímida, paciente, habla con las plantas. Opciones: blink, happy, wide, sad, talk, legL/legR, dirt (manchas de tierra) */
+ELENCO.hortensia = {
+  nombre: 'Hortensia Verdejo', rol: 'Botánica; guarda de la Reserva Natural del Invernadero', pelicula: 'Un alcalde de copa',
+  voz: { base: 520, paso: 1.05, onda: 'sine' },
+  pal: { K: PXK, C: [204, 112, 70], c: [168, 86, 52], R: [178, 92, 58], r: [140, 70, 44], L: [236, 160, 120], T: [255, 255, 255], E: [244, 120, 120], B: [110, 210, 255],
+    F: [130, 160, 240], f: [80, 96, 186], V: [180, 150, 236], w: [236, 236, 255], G: [86, 150, 80], g: [60, 116, 62], j: [70, 54, 40], D: [110, 74, 50] },
+  cell: 3.1, foot: 12,
+  frame(o = {}) {
+    const W = 26, Hh = 32, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    /* la hortensia: un racimo de florecillas azules y lilas con dos hojas */
+    for (let y = 0; y < 12; y++) for (let x = 0; x < W; x++) { const a = Math.atan2(y - 6.5, x - 12.5), d = Math.hypot((x - 12.5) / 10, (y - 6.5) / 5.6); if (d <= 1 + .1 * Math.sin(a * 7)) set(x, y, 'f'); }
+    for (let y = 1; y < 12; y += 3) for (let x = (y % 2 ? 2 : 3); x < W; x += 3) { if (g[y][x] !== 'f') continue; const c = (x + y) % 2 ? 'F' : 'V'; set(x, y, 'w'); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (g[y + dy] && g[y + dy][x + dx] === 'f') set(x + dx, y + dy, c); }
+    for (const [x, y] of [[3, 9], [4, 10], [2, 10], [21, 9], [22, 10], [23, 10]]) set(x, y, 'G'); set(3, 10, 'g'); set(22, 9, 'g');
+    /* el borde de la maceta y el cuerpo, que se estrecha hacia abajo */
+    for (let y = 11; y <= 13; y++) for (let x = 3; x <= 22; x++) set(x, y, y === 13 ? 'r' : 'R');
+    for (let y = 14; y <= 27; y++) { const inset = Math.round((y - 14) * .28); for (let x = 5 + inset; x <= 20 - inset; x++) set(x, y, x > 17 - inset ? 'c' : 'C'); }
+    set(7, 16, 'L'); set(7, 17, 'L'); set(8, 16, 'L');
+    if (o.dirt) for (const [x, y] of [[9, 24], [10, 25], [15, 22], [16, 26]]) set(x, y, 'D');
+    /* la cara */
+    const ey = 17; for (const x of [9, 15]) { if (o.blink) { set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); } else if (o.happy) { set(x, ey + 1, 'K'); set(x + 1, ey, 'K'); }
+      else { set(x, ey, 'T'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); if (o.wide) { set(x, ey - 1, 'K'); set(x + 1, ey - 1, 'K'); } } if (o.sad) set(x === 9 ? x + 1 : x, ey - 2, 'K'); }
+    set(7, 20, 'E'); set(18, 20, 'E');
+    if (o.talk || o.wide) { set(12, 21, 'K'); set(13, 21, 'K'); set(12, 22, 'r'); set(13, 22, 'r'); } else if (o.happy) { set(11, 21, 'K'); set(12, 22, 'K'); set(13, 22, 'K'); set(14, 21, 'K'); } else if (o.sad) { set(11, 22, 'K'); set(12, 21, 'K'); set(13, 21, 'K'); set(14, 22, 'K'); } else { set(12, 21, 'K'); set(13, 21, 'K'); }
+    /* patitas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[9, 0], [15, 1]].forEach(([x0, i]) => { for (let y = 28; y <= 30 - lift[i]; y++) { set(x0, y, 'j'); set(x0 + 1, y, 'j'); } });
+    const out = g.map(r => r.slice()); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
+    return out;
+  },
+};
 const NPCS = ['mateo', 'ines', 'lucia', 'anselmo', 'carmen', 'ivan', 'nora'];
 /* ---------- cuadro → lienzo (con caché) ---------- */
 const PX_CACHE = new Map();

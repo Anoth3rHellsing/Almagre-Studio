@@ -546,3 +546,18 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - **Un vestíbulo con vida** son objetos con historia: la foto de Paz de niña con su radio, un bordado con su frase («Aquí nadie se queda en la calle»), la cesta de lana con las agujas, un gato que respira y mueve la cola cada siete segundos, el libro de huéspedes, reloj, alfombra, estantería y perchero.
   - **Una capa cara y quieta se guarda:** la ciudad del tejado costaba 50–110 ms sin GPU. Si la cámara no se mueve (casi todos esos planos), se reutiliza la imagen del cuadro anterior y también su brillo en `LGF` (`roofCityLayer`). Los planos fijos bajan a ~3 ms.
 
+## Un alcalde de copa (comedia en Almagre, 6:32) y las zonas compartidas
+- **Zonas pensadas para durar:** la plaza, la playa y la reserva no son decorados de una película, sino mapas con su planta escrita en la cabecera y opciones de estado. Así una misma zona sirve para «antes», «durante las obras», «después», la fiesta y la noche:
+  - `ren` mezcla dos versiones pintadas en la carga (abandonada y renovada) y decide lo vivo: agua de la fuente, sombrillas, hierbajos, vidrios rotos;
+  - un banco propio (`mapas/build.py`) las muestra sin película.
+- **Una familia entera con un solo generador:** los Copete son cítricos (`citrusFrame`): radio, color, punta o rabito, sombrero de copa a medida, bigote, perlas, pecas y gorra. Añadir un pariente son cuatro líneas.
+- **Un sombrero de 36 píxeles necesita su propio dibujo:** para que pueda volar, chocar y doblarse, el sombrero existe también suelto (`hatPx`/`hatAt`), con el mismo tamaño de celda que el personaje (`pxCell`) y una escala extra para los planos lejanos. El personaje lleva `noHat` para cuando lo pierde.
+- **La utilería se mide con el personaje:**
+  - Próspero mide 65 cm sin sombrero, así que la barandilla del balcón (70 cm) lo tapaba entero; ahora mide 45 cm;
+  - la barrera de SALIDA tiene que apuntar hacia el coche para que la punta dé en la copa.
+- **La gente no puede estar dentro de la fuente:** el pueblo de la fiesta estaba colocado dentro del pilón y Próspero lo atravesaba al bajar del balcón. Las rutas rodean la fuente (escalinata, lado, frente) y la multitud se pone delante del anillo de losas.
+- **`(x / 50 | 0) % 2` con x negativo da −1:** una pierna «levantada −1» se salía de la cuadrícula y rompía el cuadro. Para fases alternas: `((a % 2) + 2) % 2`.
+- **Calle cortada por obras:** para un plano sin tráfico se vacían las listas de coches de `LANES` antes de `drawCalle` y se devuelven después. El bache se coloca entre dos parquímetros y lejos de los postes del primer plano.
+- **Personajes en el decorado de un mapa ajeno:** el parque infantil se mete con `put` antes de `drawParque` (su `flush` aún no ha pasado), así se ordena en profundidad con el parque.
+- **La pantalla de píxeles no tiene comillas «»:** salían como «?». En los diálogos van sin comillas.
+

@@ -87,6 +87,21 @@ Una fachada pintada en un sprite se nota plana en cuanto la cámara se mueve: la
 - **Ganchos de un mapa** (`drawCocina(t, o)`): `power(t)` para cada luz, `fog`, `dark`, `flare`, `door`, `clock`, `floor` y callbacks por mueble (`onRange`, `onPass`). Un mismo mapa sirve para la mañana, el servicio, el avance rápido y la cocina a oscuras.
 - **De día a noche** (`drawParque(t, { night: true })`): cielo nocturno, un `multiply` azul después de la lista de profundidad y luces encima (farolas con polillas, luciérnagas, brillo bioluminiscente).
 
+## Zonas compartidas de Almagre (`mapas/src/`)
+Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno tiene su función `draw*(t, o)` con `o.items(put, t)` para los personajes, su `*Paint()` para la carga y una cabecera con la planta en centímetros (dónde se pone la gente).
+- **La Plaza Mayor y el Ayuntamiento** (`drawPlaza`, `plazaPaint`):
+  - fuente, quiosco, naranjos, bancos, faroles, balcón con bandera y fachadas vecinas con interiores;
+  - opciones: `ren` (0 abandonada … 1 renovada), `water`, `night`, `fiesta` (papel picado y bombillas), `lit`, `lampRot` (farolas dobladas), `balcony(t)` (quién habla en el balcón; ahí la gente está en y 640) y `hour` (el reloj).
+- **La playa** (`drawPlaya`, `playaPaint`):
+  - paseo marítimo, arena, orilla que va y viene, muelle, torre del socorrista, chiringuito «La Ola», sombrillas, faro y gaviotas;
+  - opciones: `ren` y `sunset` (0 mediodía … 1 atardecer).
+  - En el paseo, la gente está en y 40.
+- **La Reserva Natural del Invernadero** (`drawReserva`, `reservaPaint`):
+  - el invernadero del parque por dentro: bóveda de hierro y vidrio, pasarela, estanque con carpas y puente, el rincón de Hortensia, macetas colgantes, mariposas y pájaros;
+  - opciones: `ren` (vidrios rotos y plantas secas … reserva viva) y `dusk`.
+
+Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco que recorre las tres de abandonadas a renovadas y de día a noche. Admite `?zona=plaza|playa|reserva`, `?ren=` y `?noche=`. En una película basta con añadir `mods('mapas', 'src')` a la lista de módulos y llamar a su `*Paint()` en `load`. En la plantilla del skill ya van incluidas (`motor/mapas/`).
+
 ## Diálogos y voz
 
 ```js

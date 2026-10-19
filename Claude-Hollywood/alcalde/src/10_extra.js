@@ -13,7 +13,7 @@ function hatPx(cx, by, cell, rot = 0, o = {}) {
   ctx.restore();
 }
 /* lo mismo en el mundo: (x, y del ala, z) */
-function hatAt(x, y, z, rot = 0, o = {}) { const p = toPx(PJ(x, -y, z)); hatPx(p[0], p[1], pxCell('prospero', z), rot, o); }
+function hatAt(x, y, z, rot = 0, o = {}) { const p = toPx(PJ(x, -y, z)); hatPx(p[0], p[1], pxCell('prospero', z) * (o.k ?? 1), rot, o); }
 /* ---------- el coche familiar: ranchera verde menta con la baca llena de maletas; el sombrero asoma por el techo solar ---------- */
 function paintCarFam() {
   const S = spr([-250, -250, 250, 4], 1.4), g = S.g;
@@ -96,4 +96,4 @@ function posterBusca(t, a = 1) { const z = PZ.ZA - 3, p0 = PJ(-150, -270, z), p1
 /* ---------- confeti (función de t: cada papelito cae desde t0 con su giro) ---------- */
 function confeti(t, t0, o = {}) { const k = H / 1000, n = o.n ?? 140; if (t < t0) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < n; i++) { const st = t0 + hsh(i, 1) * (o.spread ?? 2.5), a = t - st; if (a < 0) continue; const x = hsh(i, 2) * W + Math.sin(a * 2 + i) * 30 * k, y = -20 * k + a * (120 + hsh(i, 3) * 120) * k; if (y > H + 20) continue; ctx.fillStyle = ['rgb(236,90,120)', 'rgb(250,200,70)', 'rgb(90,180,220)', 'rgb(120,200,110)', 'rgb(200,120,230)', 'rgb(250,140,40)'][i % 6]; ctx.save(); ctx.translate(x, y); ctx.rotate(a * 4 + i); ctx.fillRect(-5 * k, -3 * k * Math.abs(Math.sin(a * 6 + i)), 10 * k, 6 * k * Math.abs(Math.sin(a * 6 + i)) + 1); ctx.restore(); } ctx.restore(); }
 /* ---------- la gente de la plaza: [id, x, z, opciones]; rebotan al ritmo si o.beat, parpadean solos ---------- */
-function gente(put_, t, list, o = {}) { const beat = o.beat ? Math.floor(t * (o.bpm ?? 120) / 60) % 2 : 0; for (const [id, x, z, f = {}] of list) put_(z, () => { const ff = { blink: blinkAt(t, x * .01 + z), ...(o.f || {}), ...f }; if (o.beat) ff.legL = (beat + (x / 50 | 0)) % 2; pxDraw(id, ff, x, o.beat ? ((beat + (x / 50 | 0)) % 2) * 5 : (f.y ?? 0), z, { flip: f.flip ?? x > (o.cx ?? 0) }); if (f.mark) posMark(id, x, f.y ?? 0, z, f.mark); }); }
+function gente(put_, t, list, o = {}) { const beat = o.beat ? Math.floor(t * (o.bpm ?? 120) / 60) % 2 : 0; for (const [id, x, z, f = {}] of list) put_(z, () => { const ff = { blink: blinkAt(t, x * .01 + z), ...(o.f || {}), ...f }; const ph = ((beat + (x / 50 | 0)) % 2 + 2) % 2; if (o.beat) ff.legL = ph; pxDraw(id, ff, x, o.beat ? ph * 5 : (f.y ?? 0), z, { flip: f.flip ?? x > (o.cx ?? 0) }); if (f.mark) posMark(id, x, f.y ?? 0, z, f.mark); }); }

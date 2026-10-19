@@ -88,7 +88,7 @@ function sceneLlegada(t) {
     put_(PZ.ZA - 3, () => posterBusca(t, 1));
     put_(1160, () => carFam(cx, 1160, t, { hat: !out, bounce: Math.abs(Math.sin(t * 9)) * 3 * (out ? 0 : 1), hatRot: t > FA.CLONC && t < FA.CLONC + .8 ? -.25 * Math.cos((t - FA.CLONC) * 18) * Math.exp(-(t - FA.CLONC) * 3) : 0 }));
     if (out) { const sash = t > FA.BANDA + 3; gente(put_, t, [['prospero', FAMPZ.prospero[0], FAMPZ.prospero[1], { happy: t > 112 || cheer, talk: win(t, 104.4, 112), sash, mark: 180 }], ['clemencia', FAMPZ.clemencia[0], FAMPZ.clemencia[1], { happy: true, tears: t > FA.BANDA + 3, mark: 80 }], ['pipa', FAMPZ.pipa[0], FAMPZ.pipa[1], { wide: t < 110, happy: t > 110, mark: 62, y: cheer ? beat * 14 : 0 }], ['bruno', FAMPZ.bruno[0], FAMPZ.bruno[1], { blink: t < 113, wide: win(t, 113, 115), mark: 70 }]], { cx: -300 });
-      gente(put_, t, VECINOS_PZ.map(([id, x, z]) => [id, x, z, { sad: t < 113, wide: win(t, 113, 116), happy: t > 116, mark: 66, y: cheer ? ((beat + (x / 100 | 0)) % 2) * 16 : 0 }]), { cx: -300 });
+      gente(put_, t, VECINOS_PZ.map(([id, x, z]) => [id, x, z, { sad: t < 113, wide: win(t, 113, 116), happy: t > 116, mark: 66, y: cheer ? (((beat + (x / 100 | 0)) % 2 + 2) % 2) * 16 : 0 }]), { cx: -300 });
       if (t > FA.BANDA - 2) put_(1180, () => { const P = route(t, [[FA.BANDA - 2, 60, 990], [FA.BANDA + 1, -330, 960]]); pxDraw('paz', { happy: true, blink: blinkAt(t, 9), ...(P.moving ? walk(t, .3) : {}) }, P.x, 0, P.z, { flip: true }); posMark('paz', P.x, 0, P.z, 87); });
       put_(820, () => { pxDraw('ramiro', { quack: cheer && beat === 1, blink: blinkAt(t, 10) }, 330, 0, 820, { flip: true }); POS.ramiro = PJ(0, -60, 820)[1]; }); }
   } });
