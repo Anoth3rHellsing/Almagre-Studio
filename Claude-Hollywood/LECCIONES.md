@@ -480,3 +480,10 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - se trabaja en tramos paralelos (un navegador por tramo, medio segundo de calentamiento antes del primer fotograma) y se unen con el `concat` de ffmpeg sin recodificar;
   - el lienzo se fija a la medida pedida reemplazando `resize`, sin el tope de 1080p del reproductor;
   - el bucle `requestAnimationFrame` queda en reposo con `READY = false`.
+- **Una herramienta para todos necesita ventana y lanzador:**
+  - `convertir-a-mp4.pyw` (Tkinter, que viene con Python en Windows y Mac) maneja a `video.py` desde un hilo aparte y se comunica por una cola: Tk solo se toca desde su propio hilo;
+  - el ffmpeg puede venir con `imageio-ffmpeg`, y así no hay que configurar el PATH;
+  - si `pip` falla sin permisos de administrador, se reintenta con `--user`;
+  - los lanzadores de doble clic (`.bat`, `.command`, `.sh`) abren python.org si falta Python;
+  - en Windows se usa `pythonw`/`pyw` y `CREATE_NO_WINDOW` para que ffmpeg no abra consolas negras;
+  - `.gitattributes` fija CRLF para los `.bat`.

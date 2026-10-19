@@ -17,6 +17,7 @@ Este repositorio es un estudio de películas animadas hechas solo con código: u
 python Claude-Hollywood/vapor-y-bit/build.py            # construye una película → dist/*.html (+ -artifact.html)
 python plugins/sumi-e-canvas-film/sync.py               # copia motor y guías al skill público, prueba la plantilla y rehace dist/sumi-e-canvas-film.zip
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py   # cada película de la carpeta → .mp4 (YouTube)
+python Claude-Hollywood/herramientas/convertir-a-mp4.pyw          # lo mismo con ventana (o doble clic en «Claude-Hollywood/Convertir a MP4»)
 claude plugin validate . && claude plugin validate plugins/sumi-e-canvas-film --strict
 ```
 Modo prueba de cualquier película: abrir con `?t=SEG`. Funciones disponibles: `window.__seek(t)`, `__perf(t)`, `__audioTest()`, `__renderSong(t0, dur)`.
