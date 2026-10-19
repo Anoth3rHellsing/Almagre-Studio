@@ -1,6 +1,6 @@
 """Sincroniza el skill publicado con el código vivo de Claude-Hollywood y arma el zip para claude.ai.
 uso (desde la raíz del repo):  python plugins/sumi-e-canvas-film/sync.py
-1. copia el motor (núcleo, Escenarios, elenco, marcas) a la plantilla, las guías a references/ y las herramientas a scripts/
+1. copia el motor (núcleo, Escenarios, elenco, marcas, zonas compartidas) a la plantilla, las guías a references/ y las herramientas a scripts/
 2. construye la plantilla (comprueba que el motor funciona)
 3. crea dist/sumi-e-canvas-film.zip con la carpeta del skill en la raíz (formato de subida de claude.ai)"""
 import os, shutil, subprocess, sys, zipfile, glob
@@ -12,6 +12,8 @@ shutil.rmtree(os.path.join(PL, 'motor', 'escenarios'), ignore_errors=True)
 for f in sorted(glob.glob(os.path.join(HW, 'escenarios', 'src', '*.js'))): cp(f, os.path.join(PL, 'motor', 'escenarios', os.path.basename(f)))
 cp(os.path.join(HW, 'personajes', 'src', 'elenco.js'), os.path.join(PL, 'motor', 'elenco.js'))
 cp(os.path.join(HW, 'marcas', 'src', 'marcas.js'), os.path.join(PL, 'motor', 'marcas.js'))
+shutil.rmtree(os.path.join(PL, 'motor', 'mapas'), ignore_errors=True)   # las zonas compartidas de Almagre (plaza, playa, reserva)
+for f in sorted(glob.glob(os.path.join(HW, 'mapas', 'src', '*.js'))): cp(f, os.path.join(PL, 'motor', 'mapas', os.path.basename(f)))
 for n in ['ESCENARIOS.md', 'LECCIONES.md', 'FONDOS.md', 'RIG.md']:   # en la edición pública, las notas personales se atribuyen al «director»
     txt = open(os.path.join(HW, n), encoding='utf-8').read().replace('Notas de dirección de Nico', 'Notas de dirección').replace('el PC de Nico', 'el PC del director').replace('Nico', 'el director')
     os.makedirs(os.path.join(SK, 'references'), exist_ok=True); open(os.path.join(SK, 'references', n), 'w', encoding='utf-8').write(txt)

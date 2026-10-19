@@ -22,9 +22,18 @@ canvas { image-rendering:pixelated; display:block; background:repeating-conic-gr
 <div class="grid" id="g"></div>
 <script>
 ''' + js + r'''
-const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { sleep: true }], ['sorpresa', { wide: true, mouthO: true }], ['feliz', { happy: true }], ['agotado', { tired: true, flat: true }], ['corre', { legL: 2 }], ['zuecos', { clogs: true, legR: 1 }], ['cuaderno', { top: 'cuaderno', clogs: true }], ['café', { cup: true, clogs: true }], ['sorbo', { cup: true, sip: true, happy: true, clogs: true }]],
-  ramiro: [['nada', {}], ['cuac', { quack: true }], ['patito', { chick: true }]],
-  valeria: [['quieta', {}], ['guiño', { wink: true }], ['feliz', { happy: true }], ['sorpresa', { wide: true, mouthO: true }]],
+const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { sleep: true }], ['sorpresa', { wide: true, mouthO: true }], ['feliz', { happy: true }], ['agotado', { tired: true, flat: true }], ['corre', { legL: 2 }], ['zuecos', { clogs: true, legR: 1 }], ['cuaderno', { top: 'cuaderno', clogs: true }], ['café', { cup: true, clogs: true }], ['sorbo', { cup: true, sip: true, happy: true, clogs: true }], ['sonrojo', { blush: true, happy: true }], ['enamorado', { love: true, blush: true }]],
+  lola: [['quieta', {}], ['feliz', { happy: true, phones: true }], ['canta', { sing: true, phones: true }], ['triste', { sad: true }], ['llora', { sad: true, tears: true }], ['gafas', { shades: true, happy: true }]],
+  paz: [['quieta', {}], ['feliz', { happy: true }], ['emocionada', { happy: true, tears: true }], ['triste', { sad: true }]],
+  prospero: [['quieto', {}], ['feliz', { happy: true }], ['habla', { talk: true }], ['alcalde', { happy: true, sash: true }], ['con flor', { happy: true, sash: true, flower: true }], ['sin sombrero', { sad: true, noHat: true }], ['sorpresa', { wide: true }]],
+  clemencia: [['quieta', {}], ['feliz', { happy: true }], ['habla', { talk: true }], ['triste', { sad: true }]],
+  pipa: [['quieta', {}], ['feliz', { happy: true }], ['sorpresa', { wide: true }], ['corre', { legL: 1 }]],
+  bruno: [['quieto', {}], ['feliz', { happy: true }], ['aburrido', { blink: true }], ['sorpresa', { wide: true }]],
+  hortensia: [['quieta', {}], ['feliz', { happy: true }], ['habla', { talk: true }], ['tierra', { dirt: true, happy: true }], ['triste', { sad: true }]],
+  beige: [['quieto', {}], ['risa', { laugh: true }], ['furioso', { angry: true, point: true }], ['sorpresa', { wide: true }], ['de fiesta', { party: true, laugh: true }]],
+  becario: [['quieto', {}], ['enfadado', { angry: true }], ['camina', { legL: 1 }]],
+  ramiro: [['nada', {}], ['cuac', { quack: true }], ['patito', { chick: true }], ['agente', { spy: true, feet: true }], ['gafas', { spy: true, shades: true, feet: true }], ['kárate', { spy: true, chop: true, angry: true, feet: true, kick: true }]],
+  valeria: [['quieta', {}], ['guiño', { wink: true }], ['feliz', { happy: true }], ['sorpresa', { wide: true, mouthO: true }], ['sonrojo', { blush: true, happy: true }], ['enamorada', { love: true, blush: true }], ['triste', { sad: true }]],
   rosa: [['quieta', {}], ['parpadeo', { blink: true }], ['feliz', { happy: true }], ['camina', { legL: 1 }]],
   fermin: [['quieto', {}], ['parpadeo', { blink: true }], ['linterna', { arms: 'torch' }], ['grito', { mouthO: true, wide: true, arms: 'up', melt: true, sweat: true }], ['corre', { legL: 2, arms: 'torch', wide: true }], ['feliz', { happy: true }], ['sonrisa', { smile: true, arms: 'torch' }], ['aspiradora', { arms: 'hose', happy: true }], ['teléfono', { arms: 'phone', flat: true }], ['sábana', { sheet: true, arms: 'up', ph: 1 }], ['empapado', { wet: true, wide: true }], ['espalda', { back: true, arms: 'torch' }]],
   severino: [['quieto', {}], ['paraguas', { umbrella: true, lantern: true }], ['sorpresa', { wide: true, mouthO: true }], ['feliz', { happy: true, card: true }], ['parpadeo', { blink: true }]],

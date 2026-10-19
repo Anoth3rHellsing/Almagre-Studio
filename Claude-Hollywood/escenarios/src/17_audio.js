@@ -7,7 +7,10 @@ const AU = { ac: null, sched: -1, vol: 2.0 };
 const NT = n => 440 * Math.pow(2, (n - 69) / 12);
 function auInit(given) {
   const ac = given || new (window.AudioContext || window.webkitAudioContext)(); AU.ac = ac;
-  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 8; comp.knee.value = 6; comp.attack.value = .004; comp.release.value = .2; comp.connect(ac.destination);
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 8; comp.knee.value = 6; comp.attack.value = .004; comp.release.value = .2;
+  /* limitador suave detrás del compresor: su ataque de 4 ms deja pasar picos de los golpes (bombo, ¡CLAC!) que saturaban a 1,0;
+     por debajo de 0,8 la curva es recta y no cambia nada */
+  const clip = ac.createWaveShaper(), cv = new Float32Array(2049); for (let i = 0; i < cv.length; i++) { const x = i / 1024 - 1, m = Math.abs(x); cv[i] = Math.sign(x) * (m <= .8 ? m : .8 + .19 * Math.tanh((m - .8) / .19)); } clip.curve = cv; comp.connect(clip); clip.connect(ac.destination);
   AU.master = ac.createGain(); AU.master.gain.value = 0; AU.master.connect(comp);
   const rev = ac.createConvolver(), len = ac.sampleRate * 2.2, ir = ac.createBuffer(2, len, ac.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) * (i < 300 ? i / 300 : 1); }
