@@ -2,7 +2,7 @@
 uso:  python build.py  → dist/mapas.html (+ -artifact.html)
 Las zonas solo dependen del motor Escenarios (y, si están, de los cartones de la calle de «Entre el Vapor y el Bit» para el horizonte).
 Una película las usa añadiendo mods('mapas', 'src') a su lista de módulos, antes de los suyos.
-Parámetros: ?zona=plaza|playa|reserva · ?ren=0..1 · ?noche=0|1 · teclas 1 2 3 (zona), R (abandonada/renovada), N (noche)."""
+Parámetros: ?zona=plaza|playa|reserva|teatro|platea · ?ren=0..1 · ?noche=0|1 · teclas 1–5 (zona), R (abandonada/renovada), N (noche)."""
 import os, sys, subprocess
 here = os.path.dirname(os.path.abspath(__file__)); HW = os.path.abspath(os.path.join(here, '..'))
 def rd(*p): return open(os.path.join(HW, *p), encoding='utf-8').read() + '\n'
