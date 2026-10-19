@@ -22,9 +22,9 @@ canvas { image-rendering:pixelated; display:block; background:repeating-conic-gr
 <div class="grid" id="g"></div>
 <script>
 ''' + js + r'''
-const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { sleep: true }], ['sorpresa', { wide: true, mouthO: true }], ['feliz', { happy: true }], ['agotado', { tired: true, flat: true }], ['corre', { legL: 2 }], ['zuecos', { clogs: true, legR: 1 }], ['cuaderno', { top: 'cuaderno', clogs: true }], ['café', { cup: true, clogs: true }], ['sorbo', { cup: true, sip: true, happy: true, clogs: true }]],
+const FR = { teo: [['quieto', {}], ['parpadeo', { blink: true }], ['dormido', { sleep: true }], ['sorpresa', { wide: true, mouthO: true }], ['feliz', { happy: true }], ['agotado', { tired: true, flat: true }], ['corre', { legL: 2 }], ['zuecos', { clogs: true, legR: 1 }], ['cuaderno', { top: 'cuaderno', clogs: true }], ['café', { cup: true, clogs: true }], ['sorbo', { cup: true, sip: true, happy: true, clogs: true }], ['sonrojo', { blush: true, happy: true }], ['enamorado', { love: true, blush: true }]],
   ramiro: [['nada', {}], ['cuac', { quack: true }], ['patito', { chick: true }]],
-  valeria: [['quieta', {}], ['guiño', { wink: true }], ['feliz', { happy: true }], ['sorpresa', { wide: true, mouthO: true }]],
+  valeria: [['quieta', {}], ['guiño', { wink: true }], ['feliz', { happy: true }], ['sorpresa', { wide: true, mouthO: true }], ['sonrojo', { blush: true, happy: true }], ['enamorada', { love: true, blush: true }], ['triste', { sad: true }]],
   rosa: [['quieta', {}], ['parpadeo', { blink: true }], ['feliz', { happy: true }], ['camina', { legL: 1 }]],
   fermin: [['quieto', {}], ['parpadeo', { blink: true }], ['linterna', { arms: 'torch' }], ['grito', { mouthO: true, wide: true, arms: 'up', melt: true, sweat: true }], ['corre', { legL: 2, arms: 'torch', wide: true }], ['feliz', { happy: true }], ['sonrisa', { smile: true, arms: 'torch' }], ['aspiradora', { arms: 'hose', happy: true }], ['teléfono', { arms: 'phone', flat: true }], ['sábana', { sheet: true, arms: 'up', ph: 1 }], ['empapado', { wet: true, wide: true }], ['espalda', { back: true, arms: 'torch' }]],
   severino: [['quieto', {}], ['paraguas', { umbrella: true, lantern: true }], ['sorpresa', { wide: true, mouthO: true }], ['feliz', { happy: true, card: true }], ['parpadeo', { blink: true }]],

@@ -4,7 +4,8 @@
    sin suavizado, y solo cambian de tamaño con la distancia (PS(z)), en píxeles enteros.
    Cada ficha: nombre, rol, película de origen, paleta, cuadrícula base y cómo se arma un cuadro (frame).
    Opciones de cuadro comunes: legL/legR (pierna levantada 1–2), blink, sleep, happy, tired, wide (sorpresa),
-   mouthO, clogs (zuecos negros), top ('cuaderno'), cup (vaso de café en la mano).
+   mouthO, clogs (zuecos negros), top ('cuaderno'), cup (vaso de café en la mano), blush (rubor), love (ojos de corazón).
+   Valeria además: wink, tilt, sad.
    ===================================================================== */
 const PXK = [30, 24, 28];
 const ELENCO = {};
@@ -25,6 +26,8 @@ function gridEyes(g, E, b, o) {
     else if (o.wide) { set(0, -1, 'K'); set(1, -1, 'K'); set(2, -1, 'K'); set(0, 0, 'T'); set(1, 0, 'K'); set(2, 0, 'T'); set(0, 1, 'T'); set(1, 1, 'K'); set(2, 1, 'T'); }
   }
 }
+/* ojos de corazón 3×3 (P) sobre la posición de un ojo; b = color del cuerpo */
+function gridHeart(g, x, y, b) { [['P', b, 'P'], ['P', 'P', 'P'], [b, 'P', b]].forEach((r, j) => r.forEach((c, i) => { if (g[y - 1 + j] && g[y - 1 + j][x + i] !== undefined) g[y - 1 + j][x + i] = c; })); }
 function gridPad(g, top) { const w = g[0].length; for (let i = 0; i < top; i++) g.unshift(Array(w).fill('.')); return g; }
 function gridPut(g, x0, y0, rows) { rows.forEach((r, j) => r.split('').forEach((c, i) => { if (c !== '.' && g[y0 + j] && g[y0 + j][x0 + i] !== undefined) g[y0 + j][x0 + i] = c; })); }
 
@@ -38,7 +41,7 @@ ELENCO.teo = {
   voz: { base: 523, paso: 1.06, onda: 'square' },
   pal: { K: PXK, T: [250, 248, 242], t: [206, 204, 214], O: [216, 122, 66], o: [164, 80, 46], Y: [252, 198, 136], y: [236, 156, 92],
     h: [100, 62, 42], H: [146, 96, 62], I: [150, 150, 160], r: [204, 56, 50], E: [244, 142, 128], k: [40, 40, 46], j: [96, 96, 108],
-    N: [244, 238, 222], n: [190, 176, 150], B: [70, 52, 44], C: [250, 248, 240], c: [196, 150, 96], L: [236, 236, 230] },
+    N: [244, 238, 222], n: [190, 176, 150], B: [70, 52, 44], C: [250, 248, 240], c: [196, 150, 96], L: [236, 236, 230], P: [236, 92, 124] },
   cell: 3.2, foot: 13,   // cm de mundo por píxel; columna del centro de la base
   base: [
     '.........KKK..KKK.......',
@@ -70,7 +73,8 @@ ELENCO.teo = {
     const g = gridOf(this.base);
     if (o.clogs) for (const [a] of this.legs) { g[22][a + 1] = 'k'; g[23][a] = 'K'; g[23][a + 1] = 'j'; g[23][a + 2] = 'k'; g[23][a + 3] = 'K'; g[22][a + 2] = 'K'; }
     if (o.legL) gridLift(g, 9, 12, o.legL, 21); if (o.legR) gridLift(g, 15, 18, o.legR, 21);
-    gridEyes(g, this.eyes, 'O', { ...o, bag: 'y' });
+    if (o.love) for (const [x, y] of this.eyes) gridHeart(g, x, y, 'O'); else gridEyes(g, this.eyes, 'O', { ...o, bag: 'y' });
+    if (o.blush) for (const x of [8, 9, 10, 17, 18, 19]) g[15][x] = 'P';
     if (o.mouthO) { g[16][12] = 'O'; g[16][15] = 'O'; g[16][13] = 'K'; g[16][14] = 'K'; g[17][12] = 'K'; g[17][13] = 'B'; g[17][14] = 'B'; g[17][15] = 'K'; g[18][13] = 'K'; g[18][14] = 'K'; }
     if (o.flat) { g[16][12] = 'O'; g[16][15] = 'O'; g[17][12] = 'K'; g[17][13] = 'K'; g[17][14] = 'K'; g[17][15] = 'K'; }
     if (o.sweat) gridPut(g, 21, 6, ['L.', 'LL', '.L']);
@@ -126,7 +130,7 @@ ELENCO.rosa = {
 ELENCO.valeria = {
   nombre: 'Valeria Ocampo', rol: 'Barista de Molienda Reserva', pelicula: 'Entre el Vapor y el Bit',
   voz: { base: 698, paso: 1.05, onda: 'triangle' },
-  pal: { K: PXK, W: [250, 248, 240], M: [196, 146, 98], S: [196, 202, 210], s: [128, 134, 148], T: [255, 255, 255], E: [244, 142, 128], R: [128, 38, 52], r: [201, 163, 90], k: [40, 40, 46], H: [236, 240, 246] },
+  pal: { K: PXK, W: [250, 248, 240], M: [196, 146, 98], S: [196, 202, 210], s: [128, 134, 148], T: [255, 255, 255], E: [244, 142, 128], R: [128, 38, 52], r: [201, 163, 90], k: [40, 40, 46], H: [236, 240, 246], P: [236, 92, 124] },
   cell: 3.2, foot: 13,
   base: [
     '.......KKKKKKKKKK.....',
@@ -152,7 +156,10 @@ ELENCO.valeria = {
   frame(o = {}) {
     const g = gridOf(this.base);
     if (o.legL) gridLift(g, 9, 11, o.legL, 16); if (o.legR) gridLift(g, 14, 16, o.legR, 16);
-    gridEyes(g, this.eyes, 'S', o);
+    if (o.love) for (const [x, y] of this.eyes) gridHeart(g, x, y, 'S');
+    else if (o.sad) for (const [x, y] of this.eyes) { g[y][x] = 'S'; g[y][x + 1] = 'S'; g[y][x + 2] = 'S'; g[y + 1][x] = 'K'; g[y + 1][x + 1] = 'K'; g[y + 1][x + 2] = 'K'; g[y - 1][x === 8 ? x + 2 : x] = 'K'; }
+    else gridEyes(g, this.eyes, 'S', o);
+    if (o.blush) for (const x of [7, 8, 9, 15, 16, 17]) g[8][x] = 'P';
     if (o.mouthO) { g[8][12] = 'K'; g[8][11] = 'K'; }
     if (o.wink) { g[6][14] = 'S'; g[6][15] = 'S'; g[6][16] = 'S'; g[7][14] = 'K'; g[7][15] = 'K'; g[7][16] = 'S'; }
     if (o.tilt) for (let y = 0; y < 3; y++) { g[y].push(g[y].shift()); }
