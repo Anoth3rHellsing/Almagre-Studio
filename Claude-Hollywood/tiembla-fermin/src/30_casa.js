@@ -27,9 +27,19 @@ function casaPaint() {
     g.fillStyle = 'rgb(50,34,24)'; for (const x of [-150, 140]) g.fillRect(x, -6, 10, 8); g.fillStyle = 'rgba(200,180,120,.6)'; g.beginPath(); g.ellipse(-90, -42, 16, 4, .2, 0, TAU); g.fill();   // mancha de café
     return S; })();
   /* la manta de cuadros con la que se tapa Fermín */
-  KX.blanket = (() => { const S = spr([-60, -50, 60, 2], 2), g = S.g, r = mulberry32(3); g.save(); g.beginPath(); g.moveTo(-56, 0); g.quadraticCurveTo(-60, -30, -40, -46); g.quadraticCurveTo(0, -40, 40, -46); g.quadraticCurveTo(60, -30, 56, 0); g.closePath(); g.clip();
-    g.fillStyle = 'rgb(150,40,46)'; g.fillRect(-60, -50, 120, 52); g.fillStyle = 'rgba(30,40,70,.6)'; for (let x = -60; x < 60; x += 16) g.fillRect(x, -50, 6, 52); for (let y = -50; y < 2; y += 16) g.fillRect(-60, y, 120, 6); g.fillStyle = 'rgba(240,220,160,.35)'; for (let x = -54; x < 60; x += 16) g.fillRect(x, -50, 1, 52);
-    g.restore(); g.strokeStyle = 'rgba(40,10,14,.5)'; g.lineWidth = 1; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(-40 + k * 20, -40); g.quadraticCurveTo(-36 + k * 20, -20, -42 + k * 20, 0); g.stroke(); } return S; })();
+  /* la manta: le cubre la cabeza como una capucha y solo asoman los ojos (hueco troquelado) */
+  KX.blanket = (() => { const S = spr([-74, -110, 74, 2], 2), g = S.g, shape = () => { g.beginPath(); g.moveTo(-70, 0); g.bezierCurveTo(-76, -40, -64, -84, -40, -100); g.quadraticCurveTo(0, -116, 40, -100); g.bezierCurveTo(64, -84, 76, -40, 70, 0); g.closePath(); };
+    g.save(); shape(); g.clip();
+    g.fillStyle = 'rgb(150,40,46)'; g.fillRect(-76, -112, 152, 116); g.fillStyle = 'rgba(30,40,70,.6)'; for (let x = -76; x < 76; x += 16) g.fillRect(x, -112, 6, 116); for (let y = -112; y < 4; y += 16) g.fillRect(-76, y, 152, 6); g.fillStyle = 'rgba(240,220,160,.35)'; for (let x = -70; x < 76; x += 16) g.fillRect(x, -112, 1, 116);
+    /* volumen: sombra en los costados y bajo la capucha, luz en la coronilla */
+    const sh = g.createLinearGradient(-74, 0, 74, 0); sh.addColorStop(0, 'rgba(20,6,10,.45)'); sh.addColorStop(.3, 'rgba(20,6,10,0)'); sh.addColorStop(.7, 'rgba(20,6,10,0)'); sh.addColorStop(1, 'rgba(20,6,10,.5)'); g.fillStyle = sh; g.fillRect(-76, -112, 152, 116);
+    const hi = g.createRadialGradient(-10, -96, 2, -10, -96, 50); hi.addColorStop(0, 'rgba(255,220,200,.22)'); hi.addColorStop(1, 'rgba(255,220,200,0)'); g.fillStyle = hi; g.fillRect(-76, -112, 152, 116);
+    g.restore();
+    g.strokeStyle = 'rgba(40,10,14,.5)'; g.lineWidth = 1.2; for (const k of [-44, -22, 22, 44]) { g.beginPath(); g.moveTo(k * .9, -70); g.quadraticCurveTo(k * 1.1, -30, k, 0); g.stroke(); }
+    /* el borde de la capucha alrededor de la cara, y el hueco por donde miran los ojos */
+    g.fillStyle = 'rgba(60,14,20,.9)'; g.beginPath(); g.ellipse(0, -57, 31, 18, 0, 0, TAU); g.fill();
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse(0, -57, 26, 13, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+    shape(); g.strokeStyle = 'rgba(30,8,12,.8)'; g.lineWidth = 2; g.stroke(); return S; })();
   /* la tele de tubo vista de espaldas (carcasa de plástico, rejilla, antena de cuernos) */
   KX.tv = (() => { const S = spr([-60, -160, 60, 2], 2), g = S.g; g.fillStyle = 'rgb(70,60,50)'; g.fillRect(-56, -60, 112, 60); woodGrain(g, -56, -60, 112, 60, [90, 64, 44], mulberry32(4), { gap: 2 }); g.fillStyle = 'rgb(30,26,24)'; g.fillRect(-50, -54, 46, 30);
     g.fillStyle = 'rgb(60,58,56)'; g.beginPath(); g.moveTo(-46, -60); g.lineTo(46, -60); g.lineTo(34, -130); g.lineTo(-34, -130); g.fill(); g.fillStyle = 'rgb(40,38,38)'; for (let k = 0; k < 9; k++) g.fillRect(-26 + k * 6, -116, 3, 30);

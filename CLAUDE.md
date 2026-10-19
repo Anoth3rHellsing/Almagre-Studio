@@ -16,6 +16,7 @@ Este repositorio es un estudio de películas animadas hechas solo con código: u
 ```bash
 python Claude-Hollywood/vapor-y-bit/build.py            # construye una película → dist/*.html (+ -artifact.html)
 python plugins/sumi-e-canvas-film/sync.py               # copia motor y guías al skill público, prueba la plantilla y rehace dist/sumi-e-canvas-film.zip
+python Claude-Hollywood/herramientas/video.py Claude-Hollywood/peliculas/tiembla-fermin.html fermin.mp4   # película → MP4 (YouTube)
 claude plugin validate . && claude plugin validate plugins/sumi-e-canvas-film --strict
 ```
 Modo prueba de cualquier película: abrir con `?t=SEG`. Funciones disponibles: `window.__seek(t)`, `__perf(t)`, `__audioTest()`, `__renderSong(t0, dur)`.

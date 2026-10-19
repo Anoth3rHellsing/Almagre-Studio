@@ -75,13 +75,13 @@ function sprDoorLeaf(w, h, wood = [92, 56, 36], seed = 1) {
 /* una puerta en la pared del fondo (z) que gira sobre su bisagra izquierda hacia dentro de la habitación de atrás */
 function doorZ(T, x0, x1, yT, z, ang, o = {}) {
   const w = x1 - x0, b = [x0 + Math.cos(ang) * w, z + Math.sin(ang) * w], yB = o.yB ?? 0;
-  if (ang > .02) { voidBehind(x0, x1, yT, z, o.depth ?? 260, o.void, yB); ctx.save(); clip3([[x0, yT, z], [x1, yT, z], [x1, yB, z], [x0, yB, z]]); vplane(T, [x0, z + .5], b, yT, yB, { n: 16 }); ctx.restore(); }
+  if (ang > .02) { ctx.save(); clip3([[x0, yT, z], [x1, yT, z], [x1, yB, z], [x0, yB, z]]); voidBehind(x0, x1, yT, z, o.depth ?? 260, o.void, yB); ctx.restore(); ctx.save(); clip3([[x0, yT, z], [x1, yT, z], [x1, yB, z], [x0, yB, z]]); vplane(T, [x0, z + .5], b, yT, yB, { n: 16 }); ctx.restore(); }
   else vplane(T, [x0, z - .5], [x1, z - .5], yT, yB, { n: 1 });
 }
 /* una puerta en una pared lateral (x = const), abre hacia fuera de la sala */
 function doorX(T, x, z0, z1, yT, ang, o = {}) {
   const w = z1 - z0, s = x < 0 ? -1 : 1, b = [x + s * Math.sin(ang) * w, z0 + Math.cos(ang) * w];
-  if (ang > .02) { const F = (pts, c) => { const P = poly3(pts); if (P) { ctx.fillStyle = cssc(c); ctx.fill(P); } }; F([[x + s * 300, yT - 30, z0 - 60], [x + s * 300, yT - 30, z1 + 60], [x + s * 300, 0, z1 + 60], [x + s * 300, 0, z0 - 60]], o.void || [30, 26, 30]); F([[x, 0, z0], [x + s * 300, 0, z0], [x + s * 300, 0, z1], [x, 0, z1]], shc(o.void || [30, 26, 30], .08));
+  if (ang > .02) { const F = (pts, c) => { const P = poly3(pts); if (P) { ctx.fillStyle = cssc(c); ctx.fill(P); } }; ctx.save(); clip3([[x, yT, z0], [x, yT, z1], [x, 0, z1], [x, 0, z0]]); F([[x + s * 300, yT - 30, z0 - 60], [x + s * 300, yT - 30, z1 + 60], [x + s * 300, 0, z1 + 60], [x + s * 300, 0, z0 - 60]], o.void || [30, 26, 30]); F([[x, 0, z0], [x + s * 300, 0, z0], [x + s * 300, 0, z1], [x, 0, z1]], shc(o.void || [30, 26, 30], .08)); ctx.restore();
     vplaneC(T, [x, z0], b, yT, 0); }
   else vplaneC(T, [x + s * .5, z0], [x + s * .5, z1], yT, 0);
 }

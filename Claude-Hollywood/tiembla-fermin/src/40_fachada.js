@@ -37,7 +37,7 @@ function facStone(w, h, o = {}) {
     for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(${r() < .5 ? '60,56,52' : '220,214,200'},${.08 + r() * .12})`; g.beginPath(); g.ellipse(x + r() * bw, y + r() * CH, 1 + r() * 5, .6 + r() * 2, 0, 0, TAU); g.fill(); }
     g.fillStyle = 'rgba(255,250,236,.14)'; g.fillRect(x + 1.2, y + 1.2, bw - 2.4, 1.4); g.fillStyle = 'rgba(30,26,30,.28)'; g.fillRect(x + 1.2, y + CH - 3.4, bw - 2.4, 2.2); x += bw; }
   /* churretes de lluvia y hollín desde las cornisas, verdín abajo */
-  g.globalCompositeOperation = 'multiply'; for (let i = 0; i < w / 10; i++) { const x = r() * w, y = r() * h * .85, L = 60 + r() * 300, gr = g.createLinearGradient(0, y, 0, y + L); gr.addColorStop(0, `rgba(70,66,76,${.25 + r() * .35})`); gr.addColorStop(1, 'rgba(70,66,76,0)'); g.fillStyle = gr; g.fillRect(x, y, 3 + r() * 14, L); }
+  g.globalCompositeOperation = 'multiply'; for (let i = 0; i < w / 10; i++) { const x = r() * w, y = r() * h * .85, L = 60 + r() * 260, ww = 2 + r() * 5, gr = g.createLinearGradient(0, y, 0, y + L); gr.addColorStop(0, `rgba(70,66,76,${.12 + r() * .18})`); gr.addColorStop(1, 'rgba(70,66,76,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ww, y); g.lineTo(x + ww * .5 + (r() - .5) * 4, y + L); g.closePath(); g.fill(); }
   for (let i = 0; i < 30; i++) { const x = r() * w, y = r() * h, rr = 40 + r() * 120, rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, `rgba(${r() < .5 ? '120,110,100' : '90,96,110'},.35)`); rg.addColorStop(1, 'rgba(120,110,100,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } g.globalCompositeOperation = 'source-over';
   { const gr = g.createLinearGradient(0, h - 160, 0, h); gr.addColorStop(0, 'rgba(60,80,50,0)'); gr.addColorStop(1, 'rgba(60,80,50,.55)'); g.fillStyle = gr; g.fillRect(0, h - 160, w, 160); }
   /* hiedra: tallos que trepan y racimos de hojas */
@@ -99,11 +99,13 @@ const ROOM_DRAW = { ves: drawVestibulo, bib: drawBiblioteca, com: drawComedor, m
 function holeScreen(h) { const a = PJ(h.x0, h.y0, h.z), b = PJ(h.x1, h.y1, h.z); return { x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1] }; }
 function holePath(P, h) { const R = holeScreen(h); if (h.round) P.ellipse(R.x + R.w / 2, R.y + R.h / 2, R.w / 2, R.h / 2, 0, 0, TAU); else if (h.arch) { const rw = R.w / 2; P.moveTo(R.x, R.y + R.h); P.lineTo(R.x, R.y + rw); P.arc(R.x + rw, R.y + rw, rw, PI, TAU); P.lineTo(R.x + R.w, R.y + R.h); P.closePath(); } else P.rect(R.x, R.y, R.w, R.h); return R; }
 /* o.rooms = {id: opciones de esa sala (cast, door, piano, …)}; o.doorOpen = 0–1 (la puerta principal) */
-function manInteriors(t, o) {
-  for (const R of MROOMS) {
-    const hs = manHoles().filter(h => h.room === R.id && (!h.door || (o.doorOpen ?? 0) > .02)); if (!hs.length) continue;
+function manInteriors(t, o) { for (const R of MROOMS) if (R.id !== 'pit') manRoom(t, o, R); }
+/* una sala detrás de sus ventanas (la de la torre se dibuja dentro de la torre: el tejado de detrás la taparía) */
+function manRoom(t, o, R) {
+  {
+    const hs = manHoles().filter(h => h.room === R.id && (!h.door || (o.doorOpen ?? 0) > .02)); if (!hs.length) return;
     const P = new Path2D(); let any = false; for (const h of hs) { const S = holeScreen(h); if (S.x + S.w < -SW / 2 || S.x > SW / 2 || S.y + S.h < -520 || S.y > 520) continue; holePath(P, h); any = true; }
-    if (!any) continue;
+    if (!any) return;
     ctx.save(); ctx.clip(P);
     ctx.fillStyle = 'rgb(16,14,20)'; ctx.fillRect(-SW, -600, SW * 2, 1200);
     const cx = CAM.x, cy = CAM.y, cz = CAM.z, D = DLIST; CAM.x -= R.off[0]; CAM.y -= R.off[1]; CAM.z -= R.off[2]; DLIST = [];
@@ -124,9 +126,9 @@ function manReveals(o) {
     if (CAM.y < h.y1) F([[h.x0, h.y1, 0], [h.x1, h.y1, 0], [h.x1, h.y1, D], [h.x0, h.y1, D]], shc(c, .1)); }
 }
 /* parteluces de las ventanas (delante de las salas, detrás de la fachada) */
-function manMullions() {
+function manMullions(only) {
   const P = new Path2D(), L = (x0, y0, x1, y1) => { const a = PJ(x0, y0, MAN.wall * .6), b = PJ(x1, y1, MAN.wall * .6); P.moveTo(...a); P.lineTo(...b); };
-  for (const h of manHoles()) { if (h.door) continue; const c = h.cols ?? 2, rw = h.rows ?? 3;
+  for (const h of manHoles()) { if (h.door || (only && h.room !== only)) continue; const c = h.cols ?? 2, rw = h.rows ?? 3;
     if (h.round) { L(h.x0, (h.y0 + h.y1) / 2, h.x1, (h.y0 + h.y1) / 2); L((h.x0 + h.x1) / 2, h.y0, (h.x0 + h.x1) / 2, h.y1); continue; }
     for (let k = 1; k < c; k++) { const x = lerp(h.x0, h.x1, k / c); L(x, h.arch ? h.y0 + (h.x1 - h.x0) / 2 * 0 : h.y0, x, h.y1); } for (let k = 1; k < rw; k++) { const y = lerp(h.y0, h.y1, k / rw); L(h.x0, y, h.x1, y); } }
   ctx.save(); ctx.strokeStyle = 'rgb(46,40,36)'; ctx.lineWidth = Math.max(1, 3.4 * PS(0)); ctx.stroke(P); ctx.restore();
@@ -146,7 +148,8 @@ function drawFachada(t, o = {}) {
       const W_ = poly3([[x - 36, y0 + 20, z - 11], [x + 36, y0 + 20, z - 11], [x + 36, y1 + 10, z - 11], [x - 36, y1 + 10, z - 11]]); if (W_) { ctx.fillStyle = 'rgb(20,20,30)'; ctx.fill(W_); ctx.strokeStyle = 'rgb(60,56,52)'; ctx.lineWidth = Math.max(.6, 2 * PS(z)); ctx.stroke(W_); }
       if (x === -900 || x === 1200) { ctx.strokeStyle = 'rgb(80,60,44)'; ctx.lineWidth = Math.max(.8, 5 * PS(z)); const a = PJ(x - 36, y0 + 24, z - 12), b = PJ(x + 36, y1 + 6, z - 12), c = PJ(x + 36, y0 + 24, z - 12), d = PJ(x - 36, y1 + 6, z - 12); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.moveTo(...c); ctx.lineTo(...d); ctx.stroke(); } } });   // tablones en dos
   /* la torre: muro, cornisa, reloj, aguja y veleta */
-  put(30, () => { vplane(EX.tower, [-G.TW, 0], [G.TW, 0], G.TWH - 20, G.COR + 0, { n: 1 });
+  put(30, () => { manRoom(t, o, MROOMS.find(R => R.id === 'pit')); manMullions('pit');
+    vplane(EX.tower, [-G.TW, 0], [G.TW, 0], G.TWH - 20, G.COR + 0, { n: 1 });
     facBox(-G.TW - 14, G.TW + 14, G.TWH - 40, G.TWH, -26, 0, [190, 182, 170], night);
     const sp = [[-G.TW, G.TWH - 40, -20], [G.TW, G.TWH - 40, -20], [0, G.SPIRE, 260]]; quad3T(EX.slateT, [0, G.SPIRE, 240], [0, G.SPIRE, 240], [G.TW, G.TWH - 40, -20], [-G.TW, G.TWH - 40, -20], { nu: 4, nv: 4 });
     const v = PJ(0, G.SPIRE, 240), s = PS(240), wa = Math.sin(t * .7) * .4; ctx.strokeStyle = 'rgb(20,20,26)'; ctx.lineWidth = Math.max(.8, 2 * s); ctx.beginPath(); ctx.moveTo(...v); ctx.lineTo(v[0], v[1] - 90 * s); ctx.stroke(); ctx.fillStyle = 'rgb(20,20,26)'; ctx.save(); ctx.translate(v[0], v[1] - 80 * s); ctx.scale(Math.cos(wa), 1); ctx.beginPath(); ctx.moveTo(-40 * s, 0); ctx.lineTo(30 * s, -6 * s); ctx.lineTo(44 * s, 0); ctx.lineTo(30 * s, 6 * s); ctx.fill(); ctx.beginPath(); ctx.arc(-30 * s, -10 * s, 7 * s, 0, TAU); ctx.fill(); ctx.restore();   // veleta (gallo)

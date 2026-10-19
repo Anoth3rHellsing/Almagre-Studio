@@ -29,18 +29,18 @@ function scene1(t) {
   if (t >= 53.4) { black(); const f = flashAt(t, [53.45]); if (f > 0) fadeTo('rgba(230,236,255,1)', f); bigWord('¡PUM!', t, 53.45, 56.5, '#ffe08a', { size: 26 }); return; }
   const B = ferS1(t), tvFl = .55 + .3 * N2(t * 4, 2) + (t > 11.6 && t < 13 ? .6 : 0);
   salaShot(t, 'casa', camS1(t), { night: .9, moon: false, room: { tv: tvFl, tvCol: t > 30 && t < 42 ? '255,140,200' : '140,180,255', phoneUp: t > 49.4,
-    onSofa: () => { if (B.blanket) { const x = B.x + trem(t, B.fear); pxDraw('fermin', B.f, x, B.y, B.z, { crop: B.crop }); bill(KX.blanket, 0, -40, B.z - 6); } } },
+    onSofa: () => { if (B.blanket) { const x = B.x + trem(t, B.fear), hp = PJ(0, -88, B.z - 6), hs = PS(B.z - 6); ctx.fillStyle = 'rgb(22,10,14)'; ctx.beginPath(); ctx.ellipse(hp[0], hp[1], 22 * hs, 11 * hs, 0, 0, TAU); ctx.fill(); pxDraw('fermin', B.f, x, B.y, B.z, { crop: B.crop }); bill(KX.blanket, 0, -42, B.z - 6, { k: .8 }); } } },
     cast: () => { if (!B.blanket) ferPut(t, B); } });
 }
 /* ---------- escena 2: la colina ---------- */
 const S2_FLASH = [60.2, 66.0, 88.6, 115.55];
 function ferS2(t) {
-  const P = [[74, -760, -2060], [80.5, -170, -2010], [99.5, -170, -2010], [101.5, 0, -1960], [108.5, 0, -300], [110.5, 0, -40, 80], [112.5, 0, -40, 80], [114.6, 0, 140, 80]], R = route(t, P);
+  const P = [[74, -760, -2060], [80.5, -170, -2010], [99.5, -170, -2010], [101.5, -60, -1900], [102.6, 0, -1780], [108.5, 0, -300], [110.5, 0, -40, 80], [112.5, 0, -40, 80], [114.6, 0, 140, 80]], R = route(t, P);
   if (t < 74 || t > 114.6) return { hide: true };
   const scared = t > 88 && t < 92;
   return { x: R.x, z: R.z, y: R.y, f: { ...(R.moving ? legs(t) : {}), arms: 'torch', wide: scared || t > 110.5, worry: !scared, blink: (t * .4) % 1 < .05, mouthO: scared && t < 90, back: t > 100.5 && t < 114.6 }, fear: R.moving ? .25 : .8, flip: R.dir < 0, back: t > 100.5 };
 }
-const sevS2 = t => ({ x: -40, z: -2000, y: 0, f: { umbrella: true, lantern: t < 96, happy: (t > 77.4 && t < 79.5) || (t > 94.5 && t < 96.5), card: t > 96.2 && t < 98.6, blink: (t * .3) % 1 < .05, wide: t > 81 && t < 82 } });
+const sevS2 = t => ({ x: -40 + 110 * eio(seg(t, 98.6, 99.6)), z: -2000, y: 0, f: { umbrella: true, lantern: t < 96, happy: (t > 77.4 && t < 79.5) || (t > 94.5 && t < 96.5), card: t > 96.2 && t < 98.6, blink: (t * .3) % 1 < .05, wide: t > 81 && t < 82 } });
 function camS2(t) {
   const two = d => encuadre(-105, -2005, d, { ys: -60, sy: 130, cy: -170 }), follow = tt => { const B = ferS2(tt); return encuadre(B.x * .5, B.z, 640, { ys: -60, sy: 190, cy: -270 }); };
   if (t < 80.5) return camKeys(t, [[56.5, { x: 0, y: -1480, z: -1100, zoom: 1.3, ty: 50 }], [62, { x: -200, y: -1150, z: -1500, zoom: 1.08, ty: 40 }], [68.5, { x: -650, y: -720, z: -1350, zoom: 1.0, ty: 10 }], [73.5, encuadre(-380, -2020, 900, { ys: -60, sy: 170, cy: -220 })], [80.5, two(470)]]);

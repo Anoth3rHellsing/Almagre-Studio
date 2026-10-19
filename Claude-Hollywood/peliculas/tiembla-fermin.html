@@ -3011,13 +3011,13 @@ function sprDoorLeaf(w, h, wood = [92, 56, 36], seed = 1) {
 /* una puerta en la pared del fondo (z) que gira sobre su bisagra izquierda hacia dentro de la habitación de atrás */
 function doorZ(T, x0, x1, yT, z, ang, o = {}) {
   const w = x1 - x0, b = [x0 + Math.cos(ang) * w, z + Math.sin(ang) * w], yB = o.yB ?? 0;
-  if (ang > .02) { voidBehind(x0, x1, yT, z, o.depth ?? 260, o.void, yB); ctx.save(); clip3([[x0, yT, z], [x1, yT, z], [x1, yB, z], [x0, yB, z]]); vplane(T, [x0, z + .5], b, yT, yB, { n: 16 }); ctx.restore(); }
+  if (ang > .02) { ctx.save(); clip3([[x0, yT, z], [x1, yT, z], [x1, yB, z], [x0, yB, z]]); voidBehind(x0, x1, yT, z, o.depth ?? 260, o.void, yB); ctx.restore(); ctx.save(); clip3([[x0, yT, z], [x1, yT, z], [x1, yB, z], [x0, yB, z]]); vplane(T, [x0, z + .5], b, yT, yB, { n: 16 }); ctx.restore(); }
   else vplane(T, [x0, z - .5], [x1, z - .5], yT, yB, { n: 1 });
 }
 /* una puerta en una pared lateral (x = const), abre hacia fuera de la sala */
 function doorX(T, x, z0, z1, yT, ang, o = {}) {
   const w = z1 - z0, s = x < 0 ? -1 : 1, b = [x + s * Math.sin(ang) * w, z0 + Math.cos(ang) * w];
-  if (ang > .02) { const F = (pts, c) => { const P = poly3(pts); if (P) { ctx.fillStyle = cssc(c); ctx.fill(P); } }; F([[x + s * 300, yT - 30, z0 - 60], [x + s * 300, yT - 30, z1 + 60], [x + s * 300, 0, z1 + 60], [x + s * 300, 0, z0 - 60]], o.void || [30, 26, 30]); F([[x, 0, z0], [x + s * 300, 0, z0], [x + s * 300, 0, z1], [x, 0, z1]], shc(o.void || [30, 26, 30], .08));
+  if (ang > .02) { const F = (pts, c) => { const P = poly3(pts); if (P) { ctx.fillStyle = cssc(c); ctx.fill(P); } }; ctx.save(); clip3([[x, yT, z0], [x, yT, z1], [x, 0, z1], [x, 0, z0]]); F([[x + s * 300, yT - 30, z0 - 60], [x + s * 300, yT - 30, z1 + 60], [x + s * 300, 0, z1 + 60], [x + s * 300, 0, z0 - 60]], o.void || [30, 26, 30]); F([[x, 0, z0], [x + s * 300, 0, z0], [x + s * 300, 0, z1], [x, 0, z1]], shc(o.void || [30, 26, 30], .08)); ctx.restore();
     vplaneC(T, [x, z0], b, yT, 0); }
   else vplaneC(T, [x + s * .5, z0], [x + s * .5, z1], yT, 0);
 }
@@ -3933,9 +3933,19 @@ function casaPaint() {
     g.fillStyle = 'rgb(50,34,24)'; for (const x of [-150, 140]) g.fillRect(x, -6, 10, 8); g.fillStyle = 'rgba(200,180,120,.6)'; g.beginPath(); g.ellipse(-90, -42, 16, 4, .2, 0, TAU); g.fill();   // mancha de café
     return S; })();
   /* la manta de cuadros con la que se tapa Fermín */
-  KX.blanket = (() => { const S = spr([-60, -50, 60, 2], 2), g = S.g, r = mulberry32(3); g.save(); g.beginPath(); g.moveTo(-56, 0); g.quadraticCurveTo(-60, -30, -40, -46); g.quadraticCurveTo(0, -40, 40, -46); g.quadraticCurveTo(60, -30, 56, 0); g.closePath(); g.clip();
-    g.fillStyle = 'rgb(150,40,46)'; g.fillRect(-60, -50, 120, 52); g.fillStyle = 'rgba(30,40,70,.6)'; for (let x = -60; x < 60; x += 16) g.fillRect(x, -50, 6, 52); for (let y = -50; y < 2; y += 16) g.fillRect(-60, y, 120, 6); g.fillStyle = 'rgba(240,220,160,.35)'; for (let x = -54; x < 60; x += 16) g.fillRect(x, -50, 1, 52);
-    g.restore(); g.strokeStyle = 'rgba(40,10,14,.5)'; g.lineWidth = 1; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(-40 + k * 20, -40); g.quadraticCurveTo(-36 + k * 20, -20, -42 + k * 20, 0); g.stroke(); } return S; })();
+  /* la manta: le cubre la cabeza como una capucha y solo asoman los ojos (hueco troquelado) */
+  KX.blanket = (() => { const S = spr([-74, -110, 74, 2], 2), g = S.g, shape = () => { g.beginPath(); g.moveTo(-70, 0); g.bezierCurveTo(-76, -40, -64, -84, -40, -100); g.quadraticCurveTo(0, -116, 40, -100); g.bezierCurveTo(64, -84, 76, -40, 70, 0); g.closePath(); };
+    g.save(); shape(); g.clip();
+    g.fillStyle = 'rgb(150,40,46)'; g.fillRect(-76, -112, 152, 116); g.fillStyle = 'rgba(30,40,70,.6)'; for (let x = -76; x < 76; x += 16) g.fillRect(x, -112, 6, 116); for (let y = -112; y < 4; y += 16) g.fillRect(-76, y, 152, 6); g.fillStyle = 'rgba(240,220,160,.35)'; for (let x = -70; x < 76; x += 16) g.fillRect(x, -112, 1, 116);
+    /* volumen: sombra en los costados y bajo la capucha, luz en la coronilla */
+    const sh = g.createLinearGradient(-74, 0, 74, 0); sh.addColorStop(0, 'rgba(20,6,10,.45)'); sh.addColorStop(.3, 'rgba(20,6,10,0)'); sh.addColorStop(.7, 'rgba(20,6,10,0)'); sh.addColorStop(1, 'rgba(20,6,10,.5)'); g.fillStyle = sh; g.fillRect(-76, -112, 152, 116);
+    const hi = g.createRadialGradient(-10, -96, 2, -10, -96, 50); hi.addColorStop(0, 'rgba(255,220,200,.22)'); hi.addColorStop(1, 'rgba(255,220,200,0)'); g.fillStyle = hi; g.fillRect(-76, -112, 152, 116);
+    g.restore();
+    g.strokeStyle = 'rgba(40,10,14,.5)'; g.lineWidth = 1.2; for (const k of [-44, -22, 22, 44]) { g.beginPath(); g.moveTo(k * .9, -70); g.quadraticCurveTo(k * 1.1, -30, k, 0); g.stroke(); }
+    /* el borde de la capucha alrededor de la cara, y el hueco por donde miran los ojos */
+    g.fillStyle = 'rgba(60,14,20,.9)'; g.beginPath(); g.ellipse(0, -57, 31, 18, 0, 0, TAU); g.fill();
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse(0, -57, 26, 13, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+    shape(); g.strokeStyle = 'rgba(30,8,12,.8)'; g.lineWidth = 2; g.stroke(); return S; })();
   /* la tele de tubo vista de espaldas (carcasa de plástico, rejilla, antena de cuernos) */
   KX.tv = (() => { const S = spr([-60, -160, 60, 2], 2), g = S.g; g.fillStyle = 'rgb(70,60,50)'; g.fillRect(-56, -60, 112, 60); woodGrain(g, -56, -60, 112, 60, [90, 64, 44], mulberry32(4), { gap: 2 }); g.fillStyle = 'rgb(30,26,24)'; g.fillRect(-50, -54, 46, 30);
     g.fillStyle = 'rgb(60,58,56)'; g.beginPath(); g.moveTo(-46, -60); g.lineTo(46, -60); g.lineTo(34, -130); g.lineTo(-34, -130); g.fill(); g.fillStyle = 'rgb(40,38,38)'; for (let k = 0; k < 9; k++) g.fillRect(-26 + k * 6, -116, 3, 30);
@@ -4074,7 +4084,7 @@ function facStone(w, h, o = {}) {
     for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(${r() < .5 ? '60,56,52' : '220,214,200'},${.08 + r() * .12})`; g.beginPath(); g.ellipse(x + r() * bw, y + r() * CH, 1 + r() * 5, .6 + r() * 2, 0, 0, TAU); g.fill(); }
     g.fillStyle = 'rgba(255,250,236,.14)'; g.fillRect(x + 1.2, y + 1.2, bw - 2.4, 1.4); g.fillStyle = 'rgba(30,26,30,.28)'; g.fillRect(x + 1.2, y + CH - 3.4, bw - 2.4, 2.2); x += bw; }
   /* churretes de lluvia y hollín desde las cornisas, verdín abajo */
-  g.globalCompositeOperation = 'multiply'; for (let i = 0; i < w / 10; i++) { const x = r() * w, y = r() * h * .85, L = 60 + r() * 300, gr = g.createLinearGradient(0, y, 0, y + L); gr.addColorStop(0, `rgba(70,66,76,${.25 + r() * .35})`); gr.addColorStop(1, 'rgba(70,66,76,0)'); g.fillStyle = gr; g.fillRect(x, y, 3 + r() * 14, L); }
+  g.globalCompositeOperation = 'multiply'; for (let i = 0; i < w / 10; i++) { const x = r() * w, y = r() * h * .85, L = 60 + r() * 260, ww = 2 + r() * 5, gr = g.createLinearGradient(0, y, 0, y + L); gr.addColorStop(0, `rgba(70,66,76,${.12 + r() * .18})`); gr.addColorStop(1, 'rgba(70,66,76,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ww, y); g.lineTo(x + ww * .5 + (r() - .5) * 4, y + L); g.closePath(); g.fill(); }
   for (let i = 0; i < 30; i++) { const x = r() * w, y = r() * h, rr = 40 + r() * 120, rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, `rgba(${r() < .5 ? '120,110,100' : '90,96,110'},.35)`); rg.addColorStop(1, 'rgba(120,110,100,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } g.globalCompositeOperation = 'source-over';
   { const gr = g.createLinearGradient(0, h - 160, 0, h); gr.addColorStop(0, 'rgba(60,80,50,0)'); gr.addColorStop(1, 'rgba(60,80,50,.55)'); g.fillStyle = gr; g.fillRect(0, h - 160, w, 160); }
   /* hiedra: tallos que trepan y racimos de hojas */
@@ -4136,11 +4146,13 @@ const ROOM_DRAW = { ves: drawVestibulo, bib: drawBiblioteca, com: drawComedor, m
 function holeScreen(h) { const a = PJ(h.x0, h.y0, h.z), b = PJ(h.x1, h.y1, h.z); return { x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1] }; }
 function holePath(P, h) { const R = holeScreen(h); if (h.round) P.ellipse(R.x + R.w / 2, R.y + R.h / 2, R.w / 2, R.h / 2, 0, 0, TAU); else if (h.arch) { const rw = R.w / 2; P.moveTo(R.x, R.y + R.h); P.lineTo(R.x, R.y + rw); P.arc(R.x + rw, R.y + rw, rw, PI, TAU); P.lineTo(R.x + R.w, R.y + R.h); P.closePath(); } else P.rect(R.x, R.y, R.w, R.h); return R; }
 /* o.rooms = {id: opciones de esa sala (cast, door, piano, …)}; o.doorOpen = 0–1 (la puerta principal) */
-function manInteriors(t, o) {
-  for (const R of MROOMS) {
-    const hs = manHoles().filter(h => h.room === R.id && (!h.door || (o.doorOpen ?? 0) > .02)); if (!hs.length) continue;
+function manInteriors(t, o) { for (const R of MROOMS) if (R.id !== 'pit') manRoom(t, o, R); }
+/* una sala detrás de sus ventanas (la de la torre se dibuja dentro de la torre: el tejado de detrás la taparía) */
+function manRoom(t, o, R) {
+  {
+    const hs = manHoles().filter(h => h.room === R.id && (!h.door || (o.doorOpen ?? 0) > .02)); if (!hs.length) return;
     const P = new Path2D(); let any = false; for (const h of hs) { const S = holeScreen(h); if (S.x + S.w < -SW / 2 || S.x > SW / 2 || S.y + S.h < -520 || S.y > 520) continue; holePath(P, h); any = true; }
-    if (!any) continue;
+    if (!any) return;
     ctx.save(); ctx.clip(P);
     ctx.fillStyle = 'rgb(16,14,20)'; ctx.fillRect(-SW, -600, SW * 2, 1200);
     const cx = CAM.x, cy = CAM.y, cz = CAM.z, D = DLIST; CAM.x -= R.off[0]; CAM.y -= R.off[1]; CAM.z -= R.off[2]; DLIST = [];
@@ -4161,9 +4173,9 @@ function manReveals(o) {
     if (CAM.y < h.y1) F([[h.x0, h.y1, 0], [h.x1, h.y1, 0], [h.x1, h.y1, D], [h.x0, h.y1, D]], shc(c, .1)); }
 }
 /* parteluces de las ventanas (delante de las salas, detrás de la fachada) */
-function manMullions() {
+function manMullions(only) {
   const P = new Path2D(), L = (x0, y0, x1, y1) => { const a = PJ(x0, y0, MAN.wall * .6), b = PJ(x1, y1, MAN.wall * .6); P.moveTo(...a); P.lineTo(...b); };
-  for (const h of manHoles()) { if (h.door) continue; const c = h.cols ?? 2, rw = h.rows ?? 3;
+  for (const h of manHoles()) { if (h.door || (only && h.room !== only)) continue; const c = h.cols ?? 2, rw = h.rows ?? 3;
     if (h.round) { L(h.x0, (h.y0 + h.y1) / 2, h.x1, (h.y0 + h.y1) / 2); L((h.x0 + h.x1) / 2, h.y0, (h.x0 + h.x1) / 2, h.y1); continue; }
     for (let k = 1; k < c; k++) { const x = lerp(h.x0, h.x1, k / c); L(x, h.arch ? h.y0 + (h.x1 - h.x0) / 2 * 0 : h.y0, x, h.y1); } for (let k = 1; k < rw; k++) { const y = lerp(h.y0, h.y1, k / rw); L(h.x0, y, h.x1, y); } }
   ctx.save(); ctx.strokeStyle = 'rgb(46,40,36)'; ctx.lineWidth = Math.max(1, 3.4 * PS(0)); ctx.stroke(P); ctx.restore();
@@ -4183,7 +4195,8 @@ function drawFachada(t, o = {}) {
       const W_ = poly3([[x - 36, y0 + 20, z - 11], [x + 36, y0 + 20, z - 11], [x + 36, y1 + 10, z - 11], [x - 36, y1 + 10, z - 11]]); if (W_) { ctx.fillStyle = 'rgb(20,20,30)'; ctx.fill(W_); ctx.strokeStyle = 'rgb(60,56,52)'; ctx.lineWidth = Math.max(.6, 2 * PS(z)); ctx.stroke(W_); }
       if (x === -900 || x === 1200) { ctx.strokeStyle = 'rgb(80,60,44)'; ctx.lineWidth = Math.max(.8, 5 * PS(z)); const a = PJ(x - 36, y0 + 24, z - 12), b = PJ(x + 36, y1 + 6, z - 12), c = PJ(x + 36, y0 + 24, z - 12), d = PJ(x - 36, y1 + 6, z - 12); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.moveTo(...c); ctx.lineTo(...d); ctx.stroke(); } } });   // tablones en dos
   /* la torre: muro, cornisa, reloj, aguja y veleta */
-  put(30, () => { vplane(EX.tower, [-G.TW, 0], [G.TW, 0], G.TWH - 20, G.COR + 0, { n: 1 });
+  put(30, () => { manRoom(t, o, MROOMS.find(R => R.id === 'pit')); manMullions('pit');
+    vplane(EX.tower, [-G.TW, 0], [G.TW, 0], G.TWH - 20, G.COR + 0, { n: 1 });
     facBox(-G.TW - 14, G.TW + 14, G.TWH - 40, G.TWH, -26, 0, [190, 182, 170], night);
     const sp = [[-G.TW, G.TWH - 40, -20], [G.TW, G.TWH - 40, -20], [0, G.SPIRE, 260]]; quad3T(EX.slateT, [0, G.SPIRE, 240], [0, G.SPIRE, 240], [G.TW, G.TWH - 40, -20], [-G.TW, G.TWH - 40, -20], { nu: 4, nv: 4 });
     const v = PJ(0, G.SPIRE, 240), s = PS(240), wa = Math.sin(t * .7) * .4; ctx.strokeStyle = 'rgb(20,20,26)'; ctx.lineWidth = Math.max(.8, 2 * s); ctx.beginPath(); ctx.moveTo(...v); ctx.lineTo(v[0], v[1] - 90 * s); ctx.stroke(); ctx.fillStyle = 'rgb(20,20,26)'; ctx.save(); ctx.translate(v[0], v[1] - 80 * s); ctx.scale(Math.cos(wa), 1); ctx.beginPath(); ctx.moveTo(-40 * s, 0); ctx.lineTo(30 * s, -6 * s); ctx.lineTo(44 * s, 0); ctx.lineTo(30 * s, 6 * s); ctx.fill(); ctx.beginPath(); ctx.arc(-30 * s, -10 * s, 7 * s, 0, TAU); ctx.fill(); ctx.restore();   // veleta (gallo)
@@ -4323,7 +4336,9 @@ function pianoLeg(P, lx, lz, swing, wet) {
 /* el piano completo (llamar dentro de un put con la z del piano) */
 function drawPiano(t, P) {
   if (P.z - CAM.z < 40) return;
-  const lid = clamp(P.lid ?? 0), ch = P.chomp ?? 0, open = lid * (.62 + .18 * Math.sin(ch)), rim = -100, bot = -64, gal = P.gallop ?? 0, lac = P.wet ? [14, 16, 24] : [24, 21, 27];
+  const lid = clamp(P.lid ?? 0), ch = P.chomp ?? 0, open = lid * (.62 + .18 * Math.sin(ch)), rim = -100, bot = -64, gal = P.gallop ?? 0, lac = P.wet ? [20, 22, 32] : [34, 29, 38];
+  /* el piano es negro sobre una casa a oscuras: un halo propio lo saca del fondo (más fuerte cuando tiene los ojos encendidos) */
+  { const c = PJ(...pnW(P, 0, -80, 130)), s = PS(P.z), k = .22 + .3 * clamp(P.eyes ?? 0); noxCircle(c[0], c[1], 230 * s, k, .25); if (P.eyes) LGF(c[0], c[1], 260 * s, '255,60,50', .08 * clamp(P.eyes)); }
   /* patas (las de atrás primero) */
   const legs = PIANO_LEGS.map(([x, z], i) => ({ x, z, w: pnW(P, x, 0, z), sw: P.gallop !== undefined ? Math.sin(gal + i * 2.1) * .5 : 0 })).sort((a, b) => b.w[2] - a.w[2]);
   for (const L of legs) if (L.z > 100) pianoLeg(P, L.x, L.z, L.sw, P.wet);
@@ -4332,10 +4347,10 @@ function drawPiano(t, P) {
   /* caja: costados visibles del contorno */
   const O = PIANO_OUT, n = O.length;
   for (let i = 0; i < n; i++) { const a = O[i], b = O[(i + 1) % n], f = pnFacing(P, a, b, rim); if (f < 0) continue;
-    const k = .2 + .8 * f, col = mixc(lac, [120, 116, 140], .1 + .25 * k);
+    const k = .2 + .8 * f, col = mixc(lac, [130, 126, 156], .16 + .34 * k);
     pnPoly(P, [[a[0], rim, a[1]], [b[0], rim, b[1]], [b[0], bot, b[1]], [a[0], bot, a[1]]], col);
     /* reflejo del barniz: una línea clara bajo el borde */
-    const p = PJ(...pnW(P, a[0], rim + 6, a[1])), q = PJ(...pnW(P, b[0], rim + 6, b[1])); ctx.strokeStyle = `rgba(210,210,240,${.18 * k})`; ctx.lineWidth = Math.max(.6, 1.4 * PS(P.z)); ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); }
+    const p = PJ(...pnW(P, a[0], rim + 6, a[1])), q = PJ(...pnW(P, b[0], rim + 6, b[1])); ctx.strokeStyle = `rgba(210,210,240,${.42 * k})`; ctx.lineWidth = Math.max(.8, 2 * PS(P.z)); ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); }
   /* interior: arpa dorada y cuerdas (si la tapa deja verlo) */
   if (open > .02 && CAM.y < (P.y || 0) + rim + (P.bob || 0)) { const pts = O.map(([x, z]) => pnW(P, x * .94, rim + 26, z * .96 + 4)), Q = poly3(pts); if (Q) { ctx.save(); ctx.clip(Q); const c = Math.cos(P.yaw || 0), s = Math.sin(P.yaw || 0);
       const A = pnW(P, -78, rim + 26, 246), B = pnW(P, 78, rim + 26, 246), C = pnW(P, 78, rim + 26, 0), D = pnW(P, -78, rim + 26, 0); quad3T(PNX.board, A, B, C, D, { nu: 3, nv: 6 }); ctx.restore();
@@ -4485,18 +4500,18 @@ function scene1(t) {
   if (t >= 53.4) { black(); const f = flashAt(t, [53.45]); if (f > 0) fadeTo('rgba(230,236,255,1)', f); bigWord('¡PUM!', t, 53.45, 56.5, '#ffe08a', { size: 26 }); return; }
   const B = ferS1(t), tvFl = .55 + .3 * N2(t * 4, 2) + (t > 11.6 && t < 13 ? .6 : 0);
   salaShot(t, 'casa', camS1(t), { night: .9, moon: false, room: { tv: tvFl, tvCol: t > 30 && t < 42 ? '255,140,200' : '140,180,255', phoneUp: t > 49.4,
-    onSofa: () => { if (B.blanket) { const x = B.x + trem(t, B.fear); pxDraw('fermin', B.f, x, B.y, B.z, { crop: B.crop }); bill(KX.blanket, 0, -40, B.z - 6); } } },
+    onSofa: () => { if (B.blanket) { const x = B.x + trem(t, B.fear), hp = PJ(0, -88, B.z - 6), hs = PS(B.z - 6); ctx.fillStyle = 'rgb(22,10,14)'; ctx.beginPath(); ctx.ellipse(hp[0], hp[1], 22 * hs, 11 * hs, 0, 0, TAU); ctx.fill(); pxDraw('fermin', B.f, x, B.y, B.z, { crop: B.crop }); bill(KX.blanket, 0, -42, B.z - 6, { k: .8 }); } } },
     cast: () => { if (!B.blanket) ferPut(t, B); } });
 }
 /* ---------- escena 2: la colina ---------- */
 const S2_FLASH = [60.2, 66.0, 88.6, 115.55];
 function ferS2(t) {
-  const P = [[74, -760, -2060], [80.5, -170, -2010], [99.5, -170, -2010], [101.5, 0, -1960], [108.5, 0, -300], [110.5, 0, -40, 80], [112.5, 0, -40, 80], [114.6, 0, 140, 80]], R = route(t, P);
+  const P = [[74, -760, -2060], [80.5, -170, -2010], [99.5, -170, -2010], [101.5, -60, -1900], [102.6, 0, -1780], [108.5, 0, -300], [110.5, 0, -40, 80], [112.5, 0, -40, 80], [114.6, 0, 140, 80]], R = route(t, P);
   if (t < 74 || t > 114.6) return { hide: true };
   const scared = t > 88 && t < 92;
   return { x: R.x, z: R.z, y: R.y, f: { ...(R.moving ? legs(t) : {}), arms: 'torch', wide: scared || t > 110.5, worry: !scared, blink: (t * .4) % 1 < .05, mouthO: scared && t < 90, back: t > 100.5 && t < 114.6 }, fear: R.moving ? .25 : .8, flip: R.dir < 0, back: t > 100.5 };
 }
-const sevS2 = t => ({ x: -40, z: -2000, y: 0, f: { umbrella: true, lantern: t < 96, happy: (t > 77.4 && t < 79.5) || (t > 94.5 && t < 96.5), card: t > 96.2 && t < 98.6, blink: (t * .3) % 1 < .05, wide: t > 81 && t < 82 } });
+const sevS2 = t => ({ x: -40 + 110 * eio(seg(t, 98.6, 99.6)), z: -2000, y: 0, f: { umbrella: true, lantern: t < 96, happy: (t > 77.4 && t < 79.5) || (t > 94.5 && t < 96.5), card: t > 96.2 && t < 98.6, blink: (t * .3) % 1 < .05, wide: t > 81 && t < 82 } });
 function camS2(t) {
   const two = d => encuadre(-105, -2005, d, { ys: -60, sy: 130, cy: -170 }), follow = tt => { const B = ferS2(tt); return encuadre(B.x * .5, B.z, 640, { ys: -60, sy: 190, cy: -270 }); };
   if (t < 80.5) return camKeys(t, [[56.5, { x: 0, y: -1480, z: -1100, zoom: 1.3, ty: 50 }], [62, { x: -200, y: -1150, z: -1500, zoom: 1.08, ty: 40 }], [68.5, { x: -650, y: -720, z: -1350, zoom: 1.0, ty: 10 }], [73.5, encuadre(-380, -2020, 900, { ys: -60, sy: 170, cy: -220 })], [80.5, two(470)]]);
