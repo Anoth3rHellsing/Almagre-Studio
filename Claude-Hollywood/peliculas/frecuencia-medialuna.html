@@ -1450,6 +1450,7 @@ function waterPlane(t, o) {
    marcos, hierros y macetas de la fachada quedan delante sin hacer nada.
    - interiorAtlas(tipos, o)            pinta una vez las texturas de cada tipo de habitación (2 variantes)
    - interiorWindow(win, tipo, semilla, o)  una ventana: {x0, x1, y0, y1, z} en cm (y hacia abajo; z = plano del vidrio)
+     o: night, t, lod, lit / litP (encendida o proporción), litCol (luz de noche, multiplicada), glow ('r,g,b' del brillo), npc (quién pasa)
    - interiorWindows(lista, o)          todas las de la lista que estén en pantalla, con nivel de detalle
    - interiorsOf(S, x, z)               las ventanas que un pintor de fachadas guardó en S.wins → mundo
    Nivel de detalle por ancho del hueco en pantalla (px):
@@ -1627,13 +1628,13 @@ function interiorWindow(w, tipo, seed, o = {}) {
   const R = intRect(w); if (R.x + R.w < -SW / 2 || R.x > SW / 2 || R.y + R.h < -520 || R.y > 520) return 0;
   const night = clamp(o.night ?? 0), tp = tipo || INT.tipos[(intH(seed, 1) * INT.tipos.length) | 0], A = INT.atlas[tp][intH(seed, 2) < .5 ? 0 : 1];
   const lit = o.lit ?? (o.litP !== undefined ? intH(seed, 3) < o.litP : intLit(seed, night)), lod = o.lod && o.lod !== 'auto' ? o.lod : R.px >= INT.LOD_FULL ? 'full' : R.px >= INT.LOD_CARD ? 'card' : 'flat';
-  const F = intFresnel(w), dim = lit ? (night ? [252, 200, 136] : [196, 186, 170]) : (night ? [26, 30, 48] : [156, 158, 168]);
+  const F = intFresnel(w), dim = lit ? (night ? (o.litCol || [252, 200, 136]) : [196, 186, 170]) : (night ? [26, 30, 48] : [156, 158, 168]);
   if (o.stats) o.stats[lod] = (o.stats[lod] || 0) + 1;
   if (lod === 'flat') {
     ctx.fillStyle = cssc(mixc(A.avg, [0, 0, 0], 0)); ctx.fillRect(R.x, R.y, R.w, R.h);
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(dim); ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
     intReflect(R, w, seed, night, F);
-    if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, '255,196,128', .12 * night); LGF(R.x + R.w / 2, R.y + R.h / 2, R.w * 1.6, '255,180,110', .16 * night); }
+    if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, o.glow || '255,196,128', .12 * night); LGF(R.x + R.w / 2, R.y + R.h / 2, R.w * 1.6, o.glow || '255,180,110', .16 * night); }
     return 1;
   }
   const ww = w.x1 - w.x0, rw = Math.max(ww + 60, o.shop ? (o.room ?? ww + 120) : Math.min(o.room ?? 330, 420)), cx = (w.x0 + w.x1) / 2, rx0 = cx - rw / 2 + (intH(seed, 6) - .5) * 40, rx1 = rx0 + rw;
@@ -1658,15 +1659,15 @@ function interiorWindow(w, tipo, seed, o = {}) {
   if (A.mid) bill(A.mid, mx, fy, zm);
   if (lod === 'full' && !o.shop) {
     /* alguien que pasa de vez en cuando (sin estado: función de t) */
-    if (o.t !== undefined && INT.npc.length) { const per = 26 + intH(seed, 9) * 30, ph = ((o.t + intH(seed, 10) * per) % per), dur = 5;
-      if (ph < dur) { const u = ph / dur, dir = intH(seed, 11) < .5 ? 1 : -1, x = dir > 0 ? lerp(rx0 - 40, rx1 + 40, u) : lerp(rx1 + 40, rx0 - 40, u), id = INT.npc[(intH(seed, 12) * INT.npc.length) | 0], st = Math.floor(o.t * 5);
+    const npc = o.npc || INT.npc; if (o.t !== undefined && npc.length) { const per = 26 + intH(seed, 9) * 30, ph = ((o.t + intH(seed, 10) * per) % per), dur = 5;
+      if (ph < dur) { const u = ph / dur, dir = intH(seed, 11) < .5 ? 1 : -1, x = dir > 0 ? lerp(rx0 - 40, rx1 + 40, u) : lerp(rx1 + 40, rx0 - 40, u), id = npc[(intH(seed, 12) * npc.length) | 0], st = Math.floor(o.t * 5);
         pxDraw(id, { legL: st % 2, legR: (st + 1) % 2 }, x, -fy, lerp(z0, zm, .55), { flip: dir < 0 }); } }
   }
   if (lod === 'full' && A.near && (o.shop || intH(seed, 13) < .55)) bill(A.near, intH(seed, 14) < .5 ? rx0 + 60 : rx1 - 60, fy, lerp(z0, zm, .35));
   /* luz: de día el interior es oscuro; de noche las encendidas brillan */
   ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(dim); ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over';
   if (A.mid && A.mid.screen && (lit || night > .5)) { const s = A.mid.screen, p = PJ(mx + s[0], fy + s[1], zm), q = PJ(mx + s[0] + s[2], fy + s[1] + s[3], zm); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(120,180,230,${.35 + .5 * night})`; ctx.fillRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); ctx.globalCompositeOperation = 'source-over'; }
-  if (lit) { const p = lamp ? PJ(lx, cy + 72, zm - 40) : PJ(cx, cy + 120, zm); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R.w * .95); gr.addColorStop(0, `rgba(255,206,140,${night ? .42 : .22})`); gr.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = gr; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over'; }
+  if (lit) { const p = lamp ? PJ(lx, cy + 72, zm - 40) : PJ(cx, cy + 120, zm); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R.w * .95); gr.addColorStop(0, `rgba(${o.glow || '255,206,140'},${night ? .42 : .22})`); gr.addColorStop(1, `rgba(${o.glow || '255,214,150'},0)`); ctx.fillStyle = gr; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over'; }
   /* alguna casa con la tele puesta: parpadeo azul (función de t) */
   if (lit && night && !o.shop && o.t !== undefined && intH(seed, 17) < .2) { const fl = .5 + .5 * N2(o.t * 3.1 + seed, 7.7); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(110,150,255,${(.1 + .16 * fl) * night})`; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over'; }
   if (lod === 'full') {
@@ -1681,7 +1682,7 @@ function interiorWindow(w, tipo, seed, o = {}) {
   intReflect(R, w, seed, night, F);
   intMullion(w, night, o.mullion);
   ctx.restore();
-  if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, '255,190,120', .08 * night); LGF((R.x + R.w / 2), (R.y + R.h / 2), R.w * 1.5, '255,180,110', .2 * night); }
+  if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, o.glow || '255,190,120', .08 * night); LGF((R.x + R.w / 2), (R.y + R.h / 2), R.w * 1.5, o.glow || '255,180,110', .2 * night); }
   return 1;
 }
 /* todas las ventanas de una lista (las que están en pantalla), con contadores por nivel de detalle */
@@ -1725,6 +1726,7 @@ function interiorsOf(S, x, z, o = {}) { const ins = o.inset ?? 2; return (S.wins
    - facadePaint(B)                     pinta una vez la pared (con huecos) y los rótulos
    - facadeDraw(B, t, o)                manda sus piezas a la lista de profundidad (put)
    - facadesDraw(lista, t, o) / facadesMirror(lista, a) / facadeSides(lista)
+     o: night, lod, stats, litRects, frontZ y, para las ventanas, tipo (habitación fija: 'oficina'), litP, litCol, glow, npc (ver interiorWindow)
    Estilos: 'tenement' (ladrillo, escalera de incendios, cornisa con ménsulas), 'brownstone' (piedra
    parda, escalinata, ventanas con frontón), 'loft' (hierro fundido, pilastras, ventanales), 'deco'
    (estuco, pilares que suben sobre la cornisa, antepechos de color).
@@ -1856,7 +1858,7 @@ function facadeDraw(B, t, o = {}) {
   /* 1 · lo que se ve por los huecos (detrás de la pared) */
   put(Z + 500, () => {
     const st = o.stats, t0 = o.ms ? performance.now() : 0;
-    for (const W_ of B.winsW) interiorWindow(W_, null, W_.seed, { night, t, lod: o.lod, stats: st, wall: B.wall, litRects: o.litRects, mullion: S.style === 'loft' ? { v: 2 } : undefined, sill: W_.low ? 0 : undefined });
+    for (const W_ of B.winsW) interiorWindow(W_, o.tipo || null, W_.seed, { night, t, lod: o.lod, stats: st, wall: B.wall, litRects: o.litRects, litP: o.litP, litCol: o.litCol, glow: o.glow, npc: o.npc, mullion: S.style === 'loft' ? { v: 2 } : undefined, sill: W_.low ? 0 : undefined });
     if (B.shopW) {
       const sh = B.shop, W_ = B.shopW;
       const lr = [];
@@ -2378,14 +2380,16 @@ function npcFrame(spec, o = {}, extra) {
   [[cx - 3, lens[0]], [cx + 1, lens[1]]].forEach(([c0, L]) => { for (let k = 0; k < L; k++) { g[legR + k][c0] = 'j'; g[legR + k][c0 + 1] = 'j'; } });
   if (extra) extra(g, cx, o);
   const ey = o.eyeRow;   // ojos 2×2 con brillo, mejillas y boca
-  for (const ex of [cx - 4, cx + 2]) { if (o.blink) { g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; } else { g[ey][ex] = 'K'; g[ey][ex + 1] = o.wide ? 'T' : 'K'; g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; if (o.wide) { g[ey - 1][ex] = 'K'; g[ey - 1][ex + 1] = 'K'; } } }
+  for (const ex of [cx - 4, cx + 2]) { if (o.blink) { g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; } else { g[ey][ex] = 'K'; g[ey][ex + 1] = o.wide ? 'T' : 'K'; g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; if (o.wide) { g[ey - 1][ex] = 'K'; g[ey - 1][ex + 1] = 'K'; }
+    else if (!o.corp) { const ew = o.narrow ? 2 : 3, x0 = ex < cx && !o.narrow ? ex - 1 : ex; for (let dy = -1; dy <= 1; dy++) for (let dx = 0; dx < ew; dx++) if (dy < 1 || dx === 1 || ew === 2) g[ey + dy][x0 + dx] = 'K'; else g[ey + dy][x0 + dx] = g[ey + 2][x0 + dx]; g[ey - 1][x0] = 'T'; } } }   // ojos con vida: 3×3 con brillo arriba a la izquierda (los corporativos, no)
   g[ey + 2][cx - 5] = 'E'; g[ey + 2][cx + 4] = 'E'; if (o.happy) { g[ey + 2][cx - 1] = 'K'; g[ey + 2][cx] = 'K'; } else g[ey + 3][cx - 1] = 'K';
   const out = g.map(r => r.slice());   // contorno: todo vacío que toca algo pintado
   for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
   return out;
 }
 const NPC_PAL = { K: PXK, T: [255, 255, 255], E: [244, 142, 128], j: [60, 56, 64] };
-const npcDef = (id, nombre, rol, pal, spec, eyeRow, voz, extra) => { ELENCO[id] = { nombre, rol, pelicula: 'Entre el Vapor y el Bit', npc: true, voz, pal: { ...NPC_PAL, ...pal }, cell: 3.3, foot: 10, frame(o = {}) { return npcFrame(spec, { ...o, eyeRow }, extra); } }; };
+const npcDef = (id, nombre, rol, pal, spec, eyeRow, voz, extra) => { ELENCO[id] = { nombre, rol, pelicula: 'Entre el Vapor y el Bit', npc: true, voz, pal: { ...NPC_PAL, ...pal }, cell: 3.3, foot: 10, frame(o = {}) { return npcFrame(spec, { ...o, eyeRow, corp: CORP.has(id), narrow: id === 'ivan' }, extra); } }; };
+const CORP = new Set(['becario']);   // los de Sinergia conservan los ojos vacíos
 const MUG = [[6, 'w'], [6, 'W'], [6, 'W'], [6, 'B'], [6, 'B'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [5, 'W']];
 const mugHandle = (g, cx) => { for (let r = 4; r <= 9; r++) g[r][cx + 8] = 'K'; g[4][cx + 7] = 'K'; g[9][cx + 7] = 'K'; };
 npcDef('mateo', 'Mateo Quiroga', 'Taza de oficina; siempre llega tarde a la parada', { W: [244, 244, 240], w: [200, 200, 204], B: [70, 110, 170], b: [50, 84, 140] }, MUG, 7, { base: 330, onda: 'square' }, mugHandle);
@@ -2471,7 +2475,7 @@ ELENCO.lola = {
     const eyes = [[5, 13], [12, 13]];
     for (const [ex, ey] of eyes) { if (o.blink || o.sleep) { set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 2, ey + 1, 'K'); }
       else if (o.happy) { set(ex, ey + 1, 'K'); set(ex + 1, ey, 'K'); set(ex + 2, ey + 1, 'K'); }
-      else { set(ex, ey, 'K'); set(ex + 1, ey, o.wide ? 'T' : 'K'); set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 1, ey, 'T'); if (o.wide) { set(ex, ey - 1, 'K'); set(ex + 1, ey - 1, 'K'); } }
+      else { for (let dy = -1; dy <= 1; dy++) for (let dx = 0; dx < 3; dx++) set(ex + dx, ey + dy, dy < 1 || dx === 1 ? 'K' : 'C'); set(ex, ey - 1, 'T'); set(ex, ey - 2, 'K'); set(ex - 1, ey - 1, 'K'); if (o.wide) { set(ex, ey, 'T'); set(ex, ey - 2, 'K'); set(ex + 1, ey - 2, 'K'); set(ex + 2, ey - 2, 'K'); } }
       if (o.sad) { set(ex + (ex < 9 ? 1 : 0), ey - 1, 'K'); }
       if (o.tears) { set(ex, ey + 2, 'B'); set(ex, ey + 3, 'B'); } }
     set(5, 16, 'E'); set(14, 16, 'E');
@@ -2504,7 +2508,7 @@ ELENCO.paz = {
     for (let i = 0; i < 6; i++) { set(7 + i, 1 + i * .6 | 0, 'N'); set(16 - i, 1 + i * .6 | 0, 'N'); }
     /* gafas redondas y ojos */
     for (const ex of [7, 14]) { for (const [dx, dy] of [[-1, -1], [0, -2], [1, -2], [2, -1], [2, 0], [2, 1], [1, 2], [0, 2], [-1, 1], [-1, 0]]) set(ex + dx, 12 + dy, 'G');
-      if (o.blink) { set(ex, 13, 'K'); set(ex + 1, 13, 'K'); } else if (o.happy) { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex - 0, 13, 'L'); } else { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex, 13, 'K'); set(ex + 1, 13, 'K'); set(ex + (o.wide ? 0 : 1), 12, 'T'); }
+      if (o.blink) { set(ex, 13, 'K'); set(ex + 1, 13, 'K'); } else if (o.happy) { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex - 0, 13, 'L'); } else { set(ex, 11, 'T'); set(ex + 1, 11, 'K'); set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex, 13, 'K'); set(ex + 1, 13, 'K'); if (o.wide) set(ex + 1, 12, 'T'); }
       if (o.tears) { set(ex, 15, 'B'); set(ex, 16, 'B'); } }
     for (let x = 9; x <= 12; x++) set(x, 12, 'G');
     set(6, 15, 'E'); set(16, 15, 'E');
@@ -3514,6 +3518,17 @@ function listenersHUD(n, t, a = 1) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(x, y, w, 20 * p); ctx.fillStyle = Math.floor(t * 2) % 2 ? '#ff4a6a' : '#802030'; ctx.fillRect(x + 4 * p, y + 7 * p, 5 * p, 5 * p);
   pxText(ctx, s, x + 12 * p, y + 4 * p, p, '#ffd0e0'); ctx.restore(); T0();
 }
+/* parpadeo natural: cada personaje con su fase, ~0,12 s cada 3–4 s */
+const blinkAt = (t, k = 0) => ((t + hsh(k, 7) * 3) % (3 + hsh(k, 8) * 1.2)) < .12;
+/* un corazón de píxeles que sube y se desvanece (a = 0–1 de su vida) */
+const HEART_PX = ['.KK.KK.', 'KPPKPPK', 'KPPPPPK', '.KPPPK.', '..KPK..', '...K...'];
+function pxHeart(x, y, z, a) {
+  if (a <= 0 || a >= 1) return; const s = PS(z) * 3.2, p = PJ(x, -y - a * 70, z);
+  ctx.save(); ctx.globalAlpha = a < .7 ? 1 : 1 - (a - .7) / .3;
+  HEART_PX.forEach((r, j) => r.split('').forEach((c, i) => { if (c === '.') return; ctx.fillStyle = c === 'K' ? 'rgb(30,24,28)' : 'rgb(255,96,140)'; ctx.fillRect(p[0] + (i - 3.5) * s, p[1] + (j - 6) * s, s + .3, s + .3); }));
+  ctx.restore();
+}
+
 
 /* =====================================================================
    FRECUENCIA MEDIALUNA · CIUDAD REJILLA (de noche, lloviendo)
@@ -3547,7 +3562,6 @@ function rejillaPaint() {
   RJX.far = Array.from({ length: 5 }, (_, i) => paintTower(700 + i * 60, 3800 + (i % 3) * 900, 700 + i, { lit: .05, c: [70, 76, 88], d: .12 }));
   RJX.mid = Array.from({ length: 4 }, (_, i) => paintTower(900, 3600 + (i % 2) * 600, 720 + i, { lit: .08, c: [86, 90, 100], d: .14 }));
   RJX.radio = paintTower(900, 4400, 730, { lit: .03, c: [90, 94, 104], d: .16, pink: RJ.TOWER.win, antenna: true });
-  RJX.front = Array.from({ length: 3 }, (_, i) => paintTower(1000, 1600, 740 + i, { lit: .1, c: [110, 114, 122], d: .3, cw: 90, ch: 110 }));
   RJX.bill = paintBillboard(['LA PRODUCTIVIDAD ES FELICIDAD', 'SINERGIA S.A. · Ciudad Rejilla']); RJX.bill2 = paintBillboard(['SONREÍR NO COTIZA', 'Sinergia S.A. · Mercados 24 h'], 700, 260);
   RJX.walk = matConcrete(1200, 300, { seed: 750, c: [120, 122, 126], slab: 100 }); RJX.road = matAsphalt(1200, 340, { seed: 751 });
   for (const T of [RJX.walk, RJX.road]) texShade(T, [70, 80, 110], .45);
@@ -3565,27 +3579,32 @@ function streetLampRJ(x, z, t) { const top = PJ(x, -420, z), b = PJ(x, 0, z), s 
 function drawRejilla(t, o = {}) {
   lightsBegin(); T0();
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const sk = ctx.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, 'rgb(20,24,34)'); sk.addColorStop(.6, 'rgb(46,52,66)'); sk.addColorStop(1, 'rgb(70,76,92)'); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
-  for (let k = -4; k <= 4; k++) bill(RJX.far[(k + 20) % 5], k * 1600 + 300, 0, 9000);
+  for (let k = -4; k <= 4; k++) { const S = RJX.far[(k + 20) % 5]; bill(S, k * 1600 + 300, 0, 9000); if ((t * .8 + k * .37) % 1.6 < .8) { const p = PJ(k * 1600 + 300, S.box[1] - 20, 9000); ctx.fillStyle = 'rgb(255,60,50)'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); LGT(p[0], p[1], 40, '255,50,40', .6); } }
   ctx.fillStyle = 'rgba(80,88,104,.45)'; ctx.fillRect(-SW, -1200, SW * 2, 2400);   // la neblina de la lluvia sobre lo lejano
-  for (let k = -3; k <= 3; k++) { if (k === 0) continue; bill(RJX.mid[(k + 12) % 4], k * 1150, 0, RJ.ZM); }
+  for (let k = -3; k <= 3; k++) { if (k === 0) continue; const S = RJX.mid[(k + 12) % 4]; bill(S, k * 1150, 0, RJ.ZM); if ((t * .7 + k * .29) % 1.4 < .7) { const p = PJ(k * 1150, S.box[1] - 10, RJ.ZM); ctx.fillStyle = 'rgb(255,60,50)'; ctx.fillRect(p[0] - 2, p[1] - 2, 4, 4); LGT(p[0], p[1], 60, '255,50,40', .7); } }
   bill(RJX.radio, RJ.TOWER.x, 0, RJ.ZM);
   { const p = PJ(0, (RJ.TOWER.win[2] + RJ.TOWER.win[3]) / 2, RJ.ZM); LGT(p[0], p[1], 600 * PS(RJ.ZM), '255,120,190', o.pinkOff ? 0 : .9);
     if (o.lolaWin) { const c = Math.max(1, Math.round(3.1 * PS(RJ.ZM) * U * 1.6)), q = toPx(PJ(30, RJ.TOWER.win[3], RJ.ZM)), b = Math.floor(t * 132 / 60) % 2; pxBlit(silLola(b), q[0], q[1] - b * c, c, { flip: b === 1 }); } }
-  bill(RJX.bill, -1500, -1700, RJ.ZM - 100);
+  bill(RJX.bill, -1500, -1700, RJ.ZM - 100); { const p = PJ(-1500, -1860, RJ.ZM - 100); LGT(p[0], p[1], 900 * PS(RJ.ZM), '220,230,255', .45); }
   ctx.fillStyle = 'rgba(80,88,104,.3)'; ctx.fillRect(-SW, -1200, SW * 2, 2400);
-  for (let k = Math.floor((CAM.x - 3000) / 1050); k * 1050 < CAM.x + 3000; k++) bill(RJX.front[((k % 3) + 3) % 3], k * 1050, 0, RJ.ZF);
-  bill(RJX.bill2, 600, -1000, RJ.ZF - 10);
+  /* la primera fila: bloques de oficinas con interiores de verdad (26_ciudad.js), un letrero de cotizaciones y el cartel */
+  rejillaFacades(t);
+  for (const B of AVE.rj) if (B.i % 3 === 1) put(RJ.ZF - 26, () => rjTicker(t + B.i * 3, B.x + 40, B.x + B.w - 40, -B.GH - 14, RJ.ZF - 26));
+  put(RJ.ZF - 30, () => { bill(RJX.bill2, 600, -1000, RJ.ZF - 30); const p = PJ(600, -1130, RJ.ZF - 30); LGT(p[0], p[1], 520 * PS(RJ.ZF), '220,230,255', .5); });
   /* suelo: acera del fondo, calzada, acera de delante */
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200; hplane(RJX.walk, a, b, RJ.ZR1, RJ.ZF, 0); hplane(RJX.road, a, b, RJ.ZR0, RJ.ZR1, 8); hplane(RJX.walk, a, b, 150, RJ.ZR0, 0); }
   /* charcos: el cielo y las torres reflejadas (bandas) */
   for (const [x, z, w] of [[-300, 640, 140], [500, 700, 200], [1100, 660, 120], [2000, 690, 180]]) { const P = poly3(Array.from({ length: 12 }, (_, i) => { const a = i / 12 * TAU; return [x + Math.cos(a) * w, -.5, z + Math.sin(a) * w * .25]; })); if (P) { ctx.save(); ctx.fillStyle = 'rgba(110,120,140,.6)'; ctx.fill(P); ctx.clip(P); for (let i = 0; i < 4; i++) { const q = PJ(x + Math.sin(t * 2 + i) * 20, -.5, z); ctx.fillStyle = 'rgba(200,214,236,.25)'; ctx.fillRect(q[0] - w * PS(z) * .8, q[1] - 2 + i * 3, w * PS(z) * 1.6, 1.5); } ctx.restore(); } }
-  for (let k = Math.floor((CAM.x - 3000) / 900); k * 900 < CAM.x + 3000; k++) put(520, () => streetLampRJ(k * 900 + 300, 520, t));
+  rjCrossing(t, -1300);
+  for (let k = Math.floor((CAM.x - 3000) / 900); k * 900 < CAM.x + 3000; k++) put(520, () => { rjCone(k * 900 + 300, 520); streetLampRJ(k * 900 + 300, 520, t); });
+  put(740, () => rjSemaforo(t, -1080, 740));
+  for (const C of RJ_CARS) put(C.lane ? 1010 : 850, () => rjCar(C, t));
   put(RJ.STOP.z + 40, () => bill(RJX.shelter, RJ.STOP.x, 0, RJ.STOP.z + 40));
   if (!o.noWalkers) for (const N of WALKERS_RJ) put(N.z, () => walkerRJ(N, t));
   if (o.items) o.items(put, t);
   flush();
   if (o.fx) o.fx(t);
-  lightsComp(0);
+  lightsComp(0); lightsComp(1);
 }
 /* Lola bailando en la ventana, en silueta oscura sobre el rosa */
 const SILL = [];
@@ -3710,18 +3729,21 @@ function paintHotelFront() {
   const S = spr([-450, -1560, 450, 0], .5), g = S.g, r = mulberry32(880);
   g.fillStyle = 'rgb(140,70,60)'; g.fillRect(-440, -1500, 880, 1500); for (let y = -1500; y < 0; y += 9) for (let x = -440 + (Math.floor(y / 9) % 2) * 12; x < 440; x += 24) { g.fillStyle = `rgba(${r() < .5 ? '90,40,34' : '180,100,80'},${.25 + r() * .2})`; g.fillRect(x, y, 22, 7); }
   g.fillStyle = 'rgb(200,180,150)'; g.fillRect(-450, -1520, 900, 30); g.fillRect(-450, -320, 900, 16);
-  for (let f = 0; f < 4; f++) for (let i = 0; i < 4; i++) { const x = -370 + i * 200, y = -1420 + f * 280; g.fillStyle = 'rgb(60,50,56)'; g.fillRect(x, y, 120, 170); g.fillStyle = r() < .5 ? 'rgba(255,214,150,.75)' : 'rgb(80,70,80)'; g.fillRect(x + 8, y + 8, 104, 154); g.fillStyle = 'rgb(200,180,150)'; g.fillRect(x - 8, y + 170, 136, 12); }
+  /* ventanas: marco pintado y vidrio troquelado (detrás va una habitación de verdad, 26_ciudad.js); macetas en algún alféizar */
+  S.wins = []; for (let f = 0; f < 4; f++) for (let i = 0; i < 4; i++) { const x = -370 + i * 200, y = -1420 + f * 280; g.fillStyle = 'rgb(236,226,206)'; g.fillRect(x - 6, y - 6, 132, 182); g.fillStyle = 'rgb(200,180,150)'; g.fillRect(x - 12, y + 170, 144, 14); g.fillRect(x - 10, y - 18, 140, 14); S.wins.push([x + 6, y + 6, 108, 158]); }
+  g.save(); g.globalCompositeOperation = 'destination-out'; for (const q of S.wins) g.fillRect(...q); g.restore();
+  for (const q of S.wins) if (r() < .45) { const x = q[0] + 10 + r() * 40, y = q[1] + q[3] + 6; g.fillStyle = 'rgb(150,80,56)'; g.fillRect(x, y - 22, 48, 22); for (let k = 0; k < 7; k++) { g.fillStyle = ['rgb(70,120,70)', 'rgb(236,110,150)', 'rgb(250,214,90)', 'rgb(90,140,80)'][k % 4]; g.beginPath(); g.arc(x + 6 + k * 6, y - 26 - r() * 10, 6, 0, TAU); g.fill(); } }
   g.fillStyle = 'rgb(40,30,34)'; g.fillRect(-90, -300, 180, 300); g.fillStyle = 'rgba(255,214,150,.7)'; g.fillRect(-76, -286, 152, 160);
   g.fillStyle = 'rgb(120,40,70)'; g.beginPath(); g.moveTo(-160, -320); g.lineTo(160, -320); g.lineTo(190, -250); g.lineTo(-190, -250); g.closePath(); g.fill(); g.fillStyle = '#f6e6d6'; g.font = '700 46px "Playfair Display", serif'; g.textAlign = 'center'; g.fillText('HOTEL', 0, -268);
   return S;
 }
 /* el neón de la fachada (vivo: parpadea) y, al final, el letrero nuevo de la radio en la azotea */
-function hotelNeon(t, on, radioK = 0) {
-  const z = CA.ZF - 6, s = PS(z), c = PJ(HX + 240, -1000, z);
+function hotelNeon(t, on, radioK = 0, L = LGT) {
+  const z = CA.ZF - 6, s = PS(z), c = PJ(HX + 240, -1168, z);
   ctx.save(); ctx.font = `${Math.round(70 * s)}px "Pacifico", cursive`; ctx.textAlign = 'center'; ctx.shadowBlur = 20 * s; ctx.shadowColor = on ? 'rgba(80,255,255,1)' : 'rgba(0,0,0,0)'; ctx.fillStyle = on ? 'rgb(190,255,255)' : 'rgba(120,130,150,.6)'; ctx.fillText('Medialuna', c[0], c[1]);
   ctx.strokeStyle = on ? 'rgb(255,120,230)' : 'rgba(130,110,130,.6)'; ctx.shadowColor = 'rgba(255,80,220,1)'; ctx.lineWidth = 7 * s; ctx.beginPath(); ctx.arc(c[0] - 190 * s, c[1] - 26 * s, 34 * s, PI * .3, PI * 1.7); ctx.stroke(); ctx.restore();
-  if (on) { LGT(c[0], c[1], 500 * s, '120,255,255', .45); LGT(c[0] - 190 * s, c[1] - 26 * s, 200 * s, '255,100,220', .4); }
-  if (radioK > 0) { const p = PJ(HX, -1620, z); ctx.save(); ctx.globalAlpha = radioK; ctx.font = `${Math.round(78 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.shadowBlur = 24 * s; ctx.shadowColor = 'rgba(255,90,170,1)'; ctx.fillStyle = 'rgb(255,190,220)'; ctx.fillText('RADIO MEDIALUNA 88.8', p[0], p[1]); ctx.restore(); LGT(p[0], p[1], 700 * s, '255,100,180', .5 * radioK);
+  if (on) { L(c[0], c[1], 500 * s, '120,255,255', .45); L(c[0] - 190 * s, c[1] - 26 * s, 200 * s, '255,100,220', .4); }
+  if (radioK > 0) { const p = PJ(HX, -1620, z); ctx.save(); ctx.globalAlpha = radioK; ctx.font = `${Math.round(78 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.shadowBlur = 24 * s; ctx.shadowColor = 'rgba(255,90,170,1)'; ctx.fillStyle = 'rgb(255,190,220)'; ctx.fillText('RADIO MEDIALUNA 88.8', p[0], p[1]); ctx.restore(); L(p[0], p[1], 700 * s, '255,100,180', .5 * radioK);
     ctx.strokeStyle = 'rgb(60,60,66)'; ctx.lineWidth = Math.max(1, 3 * s); const a = PJ(HX + 300, -1520, z), b = PJ(HX + 300, -2100, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
 }
 function dumpster(x, z, open) { box3({ x0: x - 70, x1: x + 70, y0: -90, y1: 0, z0: z - 40, z1: z + 40 }, { front: [52, 96, 70], top: [70, 120, 90], right: [40, 76, 56], left: [40, 76, 56] }); const s = PS(z), a = PJ(x - 72, -90, z - 40), b = PJ(x + 72, -90, z - 40); ctx.fillStyle = 'rgb(40,70,52)'; if (open) { ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(-.9); ctx.fillRect(0, -6 * s, (b[0] - a[0]), 6 * s); ctx.restore(); } else ctx.fillRect(a[0], a[1] - 6 * s, b[0] - a[0], 6 * s); }
@@ -3744,6 +3766,7 @@ function hotelPaint() {
   HLX.wains = matWood(880, 90, { seed: 883, c: [90, 56, 40], plank: 90 }); HLX.floor = matParquet(880, 670, { seed: 884 }); HLX.ceil = matPlaster(880, 670, { seed: 885, c: [220, 200, 180] });
   HLX.keys = paintKeyBoard(); HLX.walnut = matWood(380, 80, { seed: 886, c: [110, 64, 40], plank: 80 });
   for (const T of [HLX.wall, HLX.wallS, HLX.floor]) texShade(T, [150, 100, 90], .2);
+  vestibuloPaint();
 }
 /* la radio vieja de Doña Paz: mueble de madera con dial que brilla */
 function oldRadio(x, y, z, t, on) { const s = PS(z), p = PJ(x, -y, z); ctx.fillStyle = 'rgb(120,74,44)'; ctx.beginPath(); ctx.roundRect(p[0] - 22 * s, p[1] - 30 * s, 44 * s, 30 * s, [14 * s, 14 * s, 2 * s, 2 * s]); ctx.fill(); ctx.fillStyle = 'rgb(200,170,120)'; ctx.fillRect(p[0] - 16 * s, p[1] - 24 * s, 32 * s, 10 * s); ctx.fillStyle = on ? 'rgb(255,200,120)' : 'rgb(150,120,80)'; ctx.fillRect(p[0] - 14 * s, p[1] - 10 * s, 28 * s, 5 * s); if (on) LGF(p[0], p[1] - 8 * s, 40 * s, '255,200,120', .6); for (const dx of [-10, 10]) { ctx.fillStyle = 'rgb(60,40,30)'; ctx.beginPath(); ctx.arc(p[0] + dx * s, p[1] - 3 * s, 2.4 * s, 0, TAU); ctx.fill(); } }
@@ -3766,6 +3789,7 @@ function drawHotel(t, o = {}) {
   put(640, () => { box3({ x0: -380, x1: -250, y0: -44, y1: 0, z0: 600, z1: 680 }, { front: [150, 60, 70], top: [176, 80, 90], right: [120, 46, 56] }); box3({ x0: -380, x1: -250, y0: -100, y1: -44, z0: 660, z1: 680 }, { front: [150, 60, 70] }); });
   put(700, () => { const p = PJ(-200, -180, 700), s = PS(700); ctx.strokeStyle = 'rgb(60,50,40)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], PJ(-200, 0, 700)[1]); ctx.stroke(); ctx.fillStyle = 'rgb(240,210,160)'; ctx.beginPath(); ctx.moveTo(p[0] - 18 * s, p[1] + 10 * s); ctx.lineTo(p[0] + 18 * s, p[1] + 10 * s); ctx.lineTo(p[0] + 10 * s, p[1] - 14 * s); ctx.lineTo(p[0] - 10 * s, p[1] - 14 * s); ctx.closePath(); ctx.fill(); LGT(p[0], p[1], 260 * s, '255,210,150', .55); });
   put(760, () => { const p = PJ(380, 0, 760), s = PS(760); ctx.fillStyle = 'rgb(150,90,60)'; ctx.fillRect(p[0] - 16 * s, p[1] - 30 * s, 32 * s, 30 * s); ctx.fillStyle = 'rgb(70,120,70)'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(p[0] + (i - 4) * 7 * s, p[1] - (40 + (4 - Math.abs(i - 4)) * 12) * s, 6 * s, 22 * s, (i - 4) * .25, 0, TAU); ctx.fill(); } });
+  lobbyDecor(t, o);
   /* el mostrador con el timbre, la radio vieja y el letrero */
   put(C.z0, () => { box3({ x0: C.x0, x1: C.x1, y0: C.top, y1: 0, z0: C.z0, z1: C.z1 }, { front: HLX.walnut, top: [150, 100, 70], left: [90, 56, 38] }); deskBell(30, -C.top, C.z0 + 20); oldRadio(240, -C.top, C.z0 + 30, t, o.radioOn ?? true); roomSign(-30, -C.top, C.z0 + 10, o.full); });
   if (o.items) o.items(put, t);
@@ -3782,10 +3806,10 @@ function stringLights(t, on) { const pts = []; for (let i = 0; i <= 20; i++) { c
 function drawAzotea(t, o = {}) {
   lightsBegin(); T0();
   if (o.night) nightSky(t); else { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgb(40,40,80)'); g.addColorStop(.6, 'rgb(200,120,140)'); g.addColorStop(1, 'rgb(255,190,140)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
-  bill(CAX.skyline, 0, 0, 9000, { a: .8 });
-  for (let k = -3; k <= 3; k++) bill(CAX.blds[(k + 30) % CAX.blds.length].S, k * 900 - 200, 0, 3200);
-  if (o.night) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(70,80,140)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
-    for (let i = 0; i < 90; i++) { const x = (hsh(i, 1) - .5) * 9000, y = -100 - hsh(i, 2) * 1300, p = PJ(x, y, 3200); if (hsh(i, 3) < (o.cityLit ?? .4)) { ctx.fillStyle = 'rgba(255,214,150,.9)'; ctx.fillRect(p[0], p[1], 2, 2.6); } } }
+  /* la ciudad desde el tejado: horizonte lejano y dos filas de edificios de verdad, vistos a 15 m (26_ciudad.js) */
+  { const y0 = CAM.y; CAM.y = y0 - AZ_H; bill(CAX.skyline, 0, 0, 9000, { a: .8 }); CAM.y = y0; }
+  if (o.night) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(70,80,140)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  roofCity(t, { litP: lerp(.25, .6, o.cityLit ?? .4) });
   hplane(AZX.floor, -800, 800, AZ.Z0, AZ.ZE, 0);
   vplane(AZX.wall, [-800, AZ.ZE], [800, AZ.ZE], -60, 0);
   /* el depósito de agua, la antena, las guirnaldas */
@@ -3800,8 +3824,212 @@ function drawAzotea(t, o = {}) {
   flush();
   if (o.fx) o.fx(t);
   if (o.lights) { const c = PJ(0, -200, 700); LGT(c[0], c[1], 700 * PS(700), '255,200,160', .3); }
-  lightsComp(0);
+  lightsComp(0); lightsComp(1);
 }
+
+/* =====================================================================
+   FRECUENCIA MEDIALUNA · LA VIDA DEL VESTÍBULO (lo que Doña Paz fue juntando en cuarenta años)
+   Cuadros (la media luna sobre el mar, la foto de Paz de niña con su radio, un bordado), reloj de pared,
+   lámpara de techo, alfombra, estantería, perchero, la cesta de lana, el libro de huéspedes y el gato.
+   ===================================================================== */
+function paintFrameArt(w, h, art) { const T = tex(w, h, 3), g = T.g; g.fillStyle = 'rgb(150,110,60)'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgb(200,160,90)'; g.fillRect(3, 3, w - 6, h - 6); g.fillStyle = 'rgb(120,84,46)'; g.fillRect(7, 7, w - 14, h - 14); g.save(); g.beginPath(); g.rect(9, 9, w - 18, h - 18); g.clip(); g.translate(9, 9); art(g, w - 18, h - 18); g.restore(); return T; }
+function vestibuloPaint() {
+  /* la media luna sobre el mar */
+  HLX.pic1 = paintFrameArt(160, 100, (g, w, h) => { const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, 'rgb(40,40,90)'); s.addColorStop(.6, 'rgb(150,90,140)'); s.addColorStop(1, 'rgb(240,170,140)'); g.fillStyle = s; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgb(255,236,190)'; g.beginPath(); g.arc(w * .65, h * .3, 12, 0, TAU); g.fill(); g.fillStyle = 'rgb(40,40,90)'; g.beginPath(); g.arc(w * .65 + 6, h * .3 - 3, 11, 0, TAU); g.fill();
+    g.fillStyle = 'rgb(60,70,120)'; g.fillRect(0, h * .66, w, h * .34); g.fillStyle = 'rgba(255,230,190,.6)'; for (let i = 0; i < 5; i++) g.fillRect(w * .6 + (i % 2) * 6, h * .7 + i * 4, 18 - i * 3, 1.5); });
+  /* la foto de Paz de niña, debajo de las sábanas con la radio (sepia) */
+  HLX.pic2 = paintFrameArt(80, 90, (g, w, h) => { g.fillStyle = 'rgb(206,180,140)'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgb(170,140,104)'; g.beginPath(); g.ellipse(w / 2, h * .62, w * .45, h * .3, 0, 0, TAU); g.fill();
+    g.fillStyle = 'rgb(150,116,150)'; g.beginPath(); g.arc(w * .38, h * .42, 11, 0, TAU); g.fill(); g.fillStyle = 'rgb(110,80,60)'; g.fillRect(w * .52, h * .38, 18, 13); g.fillStyle = 'rgb(220,196,150)'; g.fillRect(w * .55, h * .41, 12, 4); g.fillStyle = 'rgba(80,60,40,.25)'; g.fillRect(0, 0, w, h); });
+  /* el bordado: «Aquí nadie se queda en la calle» */
+  HLX.sampler = paintFrameArt(130, 90, (g, w, h) => { g.fillStyle = 'rgb(244,232,206)'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgb(190,80,100)'; g.setLineDash([2, 2]); g.strokeRect(4, 4, w - 8, h - 8); g.setLineDash([]);
+    g.fillStyle = 'rgb(150,50,70)'; g.font = '700 13px "Caveat", cursive'; g.textAlign = 'center'; g.fillText('Aquí nadie', w / 2, h * .38); g.fillText('se queda en la calle', w / 2, h * .62);
+    for (const x of [16, w - 16]) { g.fillStyle = 'rgb(90,140,90)'; g.beginPath(); g.arc(x, h * .82, 4, 0, TAU); g.fill(); g.fillStyle = 'rgb(236,110,150)'; g.beginPath(); g.arc(x, h * .82 - 6, 3, 0, TAU); g.fill(); } });
+  /* la alfombra granate con cenefa */
+  { const T = tex(520, 160, 1.4), g = T.g; g.fillStyle = 'rgb(130,40,52)'; g.fillRect(0, 0, 520, 160); g.strokeStyle = 'rgb(214,170,100)'; g.lineWidth = 6; g.strokeRect(14, 14, 492, 132); g.lineWidth = 2; g.strokeRect(26, 26, 468, 108);
+    for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? 'rgb(214,170,100)' : 'rgb(70,110,120)'; g.beginPath(); g.moveTo(60 + i * 50, 80); g.lineTo(80 + i * 50, 60); g.lineTo(100 + i * 50, 80); g.lineTo(80 + i * 50, 100); g.closePath(); g.fill(); } HLX.rug = T; }
+  /* la estantería: libros, una tetera, fotos */
+  { const T = tex(150, 200, 2), g = T.g, r = mulberry32(892); g.fillStyle = 'rgb(96,60,40)'; g.fillRect(0, 0, 150, 200); g.fillStyle = 'rgb(70,42,28)'; for (let k = 0; k < 4; k++) { g.fillRect(6, 8 + k * 48, 138, 40); }
+    for (let k = 0; k < 4; k++) { let x = 8; while (x < 136) { const w = 5 + r() * 8, hh = 22 + r() * 14; if (r() < .12 && x < 110) { g.fillStyle = ['rgb(236,226,206)', 'rgb(236,120,168)'][(r() * 2) | 0]; g.beginPath(); g.ellipse(x + 10, 46 + k * 48 - 8, 10, 8, 0, 0, TAU); g.fill(); x += 24; continue; } g.fillStyle = cssc([[150, 50, 60], [60, 90, 120], [200, 170, 90], [70, 110, 80], [160, 110, 140]][(r() * 5) | 0]); g.fillRect(x, 46 + k * 48 - hh, w, hh); x += w + 1; } }
+    HLX.books = T; }
+}
+/* el gato del hotel, enroscado y dormido (respira; la cola se mueve de vez en cuando) */
+function sleepyCat(x, y, z, t) {
+  const s = PS(z), p = PJ(x, -y, z), br = 1 + Math.sin(t * 2.2) * .04;
+  ctx.fillStyle = 'rgb(214,130,60)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] - 9 * s * br, 20 * s, 10 * s * br, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgb(190,104,44)'; for (let i = 0; i < 3; i++) ctx.fillRect(p[0] - 10 * s + i * 7 * s, p[1] - 17 * s * br, 3 * s, 6 * s);
+  ctx.fillStyle = 'rgb(214,130,60)'; ctx.beginPath(); ctx.arc(p[0] + 15 * s, p[1] - 10 * s, 7.5 * s, 0, TAU); ctx.fill();
+  for (const dx of [10, 19]) { ctx.beginPath(); ctx.moveTo(p[0] + (dx - 3) * s, p[1] - 14 * s); ctx.lineTo(p[0] + dx * s, p[1] - 21 * s); ctx.lineTo(p[0] + (dx + 3) * s, p[1] - 14 * s); ctx.closePath(); ctx.fill(); }
+  ctx.strokeStyle = 'rgb(40,24,20)'; ctx.lineWidth = Math.max(1, 1.2 * s); ctx.beginPath(); ctx.moveTo(p[0] + 11 * s, p[1] - 10 * s); ctx.lineTo(p[0] + 14 * s, p[1] - 9 * s); ctx.moveTo(p[0] + 17 * s, p[1] - 10 * s); ctx.lineTo(p[0] + 20 * s, p[1] - 9 * s); ctx.stroke();
+  const sw = (t % 7) < 1 ? Math.sin((t % 7) * PI * 2) * 6 : 0; ctx.strokeStyle = 'rgb(190,104,44)'; ctx.lineWidth = Math.max(1, 4 * s); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p[0] - 18 * s, p[1] - 4 * s); ctx.quadraticCurveTo(p[0] - 30 * s, p[1] - (14 + sw) * s, p[0] - 14 * s, p[1] - 20 * s); ctx.stroke(); ctx.lineCap = 'butt';
+}
+function lobbyDecor(t, o = {}) {
+  const ZB = HL.ZB, C = HL.CTR;
+  /* paredes: cuadros, reloj, estantería */
+  vplane(HLX.pic1, [-390, ZB - 2], [-230, ZB - 2], -250, -150); vplane(HLX.pic2, [-200, ZB - 2], [-120, ZB - 2], -240, -150); vplane(HLX.sampler, [270, ZB - 2], [400, ZB - 2], -240, -150);
+  { const c = PJ(-40, -232, ZB - 3), s = PS(ZB); ctx.fillStyle = 'rgb(120,80,50)'; ctx.beginPath(); ctx.arc(c[0], c[1], 26 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(246,236,214)'; ctx.beginPath(); ctx.arc(c[0], c[1], 21 * s, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgb(40,30,30)'; ctx.lineWidth = Math.max(1, 2 * s); const hh = (o.hour ?? 8) + t / 3600, mm = (hh % 1) * 60 + t / 60; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0] + Math.sin(hh / 12 * TAU) * 11 * s, c[1] - Math.cos(hh / 12 * TAU) * 11 * s); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0] + Math.sin(mm / 60 * TAU) * 17 * s, c[1] - Math.cos(mm / 60 * TAU) * 17 * s); ctx.stroke(); }
+  vplane(HLX.books, [HL.X1 - 2, 780], [HL.X1 - 2, 640], -200, 0);
+  /* suelo: la alfombra */
+  hplane(HLX.rug, -330, 210, 380, 540, -.5);
+  /* lámpara de techo con tulipa de cristal ámbar */
+  put(600, () => { const a = PJ(60, HL.Y0, 600), b = PJ(60, -236, 600), s = PS(600); ctx.strokeStyle = 'rgb(60,50,40)'; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.fillStyle = 'rgb(236,170,90)'; ctx.beginPath(); ctx.moveTo(b[0] - 22 * s, b[1] + 16 * s); ctx.quadraticCurveTo(b[0], b[1] - 8 * s, b[0] + 22 * s, b[1] + 16 * s); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgb(255,236,180)'; ctx.fillRect(b[0] - 6 * s, b[1] + 14 * s, 12 * s, 4 * s); LGT(b[0], b[1] + 20 * s, 360 * s, '255,200,130', .5); });
+  /* perchero junto a la puerta: sombrero y paraguas */
+  put(500, () => { const x = -400, z = 500, s = PS(z), b = PJ(x, 0, z), a = PJ(x, -190, z); ctx.strokeStyle = 'rgb(80,50,34)'; ctx.lineWidth = Math.max(1, 4 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.moveTo(b[0] - 20 * s, b[1]); ctx.lineTo(b[0] + 20 * s, b[1]); ctx.stroke();
+    ctx.fillStyle = 'rgb(60,50,70)'; ctx.beginPath(); ctx.ellipse(a[0] + 8 * s, a[1] + 6 * s, 16 * s, 5 * s, 0, 0, TAU); ctx.fill(); ctx.fillRect(a[0] - 2 * s, a[1] - 6 * s, 20 * s, 10 * s);
+    const u = PJ(x + 14, -120, z); ctx.fillStyle = 'rgb(150,50,70)'; ctx.beginPath(); ctx.moveTo(u[0], u[1]); ctx.lineTo(u[0] + 9 * s, u[1] + 70 * s); ctx.lineTo(u[0] - 5 * s, u[1] + 70 * s); ctx.closePath(); ctx.fill(); });
+  /* mesita con flores, la cesta de lana con las agujas y el gato en el sillón */
+  put(690, () => { box3({ x0: -236, x1: -196, y0: -60, y1: 0, z0: 640, z1: 680 }, { front: [110, 70, 46], top: [140, 96, 64], right: [90, 56, 38] }); const p = PJ(-216, -60, 660), s = PS(660); ctx.fillStyle = 'rgb(110,150,200)'; ctx.fillRect(p[0] - 5 * s, p[1] - 16 * s, 10 * s, 16 * s);
+    for (let i = 0; i < 5; i++) { ctx.fillStyle = ['rgb(236,110,150)', 'rgb(250,214,90)', 'rgb(255,250,240)'][i % 3]; ctx.beginPath(); ctx.arc(p[0] + (i - 2) * 5 * s, p[1] - (22 + (i % 2) * 6) * s, 4 * s, 0, TAU); ctx.fill(); } });
+  put(570, () => { const x = -300, z = 570, s = PS(z), p = PJ(x, 0, z); ctx.fillStyle = 'rgb(176,130,80)'; ctx.beginPath(); ctx.moveTo(p[0] - 24 * s, p[1] - 22 * s); ctx.lineTo(p[0] + 24 * s, p[1] - 22 * s); ctx.lineTo(p[0] + 19 * s, p[1]); ctx.lineTo(p[0] - 19 * s, p[1]); ctx.closePath(); ctx.fill();
+    for (const [dx, col] of [[-10, '196,160,214'], [6, '236,120,168'], [-1, '120,190,220']]) { ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(p[0] + dx * s, p[1] - 26 * s, 9 * s, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = 'rgb(214,170,100)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); ctx.moveTo(p[0] - 4 * s, p[1] - 30 * s); ctx.lineTo(p[0] + 14 * s, p[1] - 50 * s); ctx.moveTo(p[0] + 2 * s, p[1] - 30 * s); ctx.lineTo(p[0] - 10 * s, p[1] - 52 * s); ctx.stroke(); });
+  put(639, () => sleepyCat(-315, 44, 640, t));
+  /* en el mostrador: el libro de huéspedes y una lámpara de banquero */
+  put(C.z0 - .5, () => { const s = PS(C.z0), b = PJ(150, C.top, C.z0 + 18); ctx.fillStyle = 'rgb(120,40,50)'; ctx.fillRect(b[0] - 22 * s, b[1] - 3 * s, 44 * s, 4 * s); ctx.fillStyle = 'rgb(246,236,214)'; ctx.fillRect(b[0] - 20 * s, b[1] - 5 * s, 19 * s, 3 * s); ctx.fillRect(b[0] + 1 * s, b[1] - 5 * s, 19 * s, 3 * s);
+    const l = PJ(-50, C.top, C.z0 + 30); ctx.fillStyle = 'rgb(200,170,90)'; ctx.fillRect(l[0] - 2 * s, l[1] - 24 * s, 4 * s, 24 * s); ctx.fillRect(l[0] - 8 * s, l[1] - 2 * s, 16 * s, 2 * s); ctx.fillStyle = 'rgb(40,110,70)'; ctx.beginPath(); ctx.ellipse(l[0], l[1] - 26 * s, 13 * s, 6 * s, 0, PI, 0); ctx.fill(); LGT(l[0], l[1] - 20 * s, 120 * s, '255,214,150', .45); });
+}
+
+/* =====================================================================
+   FRECUENCIA MEDIALUNA · LA CIUDAD DE VERDAD (fachadas con volumen e interiores del motor, 22/23)
+   - la calle Almagre: dos tramos de fachadas a los lados del Hotel Medialuna (con escaparates y habitaciones);
+   - el hotel: su fachada pintada con las ventanas troqueladas y una habitación de verdad detrás de cada una;
+   - desde la azotea: dos filas de edificios vistas a 15 m de altura (tejados, depósitos, ventanas encendidas);
+   - Ciudad Rejilla: bloques de oficinas grises con la retícula de ventanas y becarios trabajando a medianoche.
+   ===================================================================== */
+const AVE = { L: [], R: [], hotelW: [], roofA: [], roofB: [], rj: [] };
+const AZ_H = 1560;   // altura del tejado del hotel sobre la calle (cm)
+Object.assign(FAC_STYLES, {
+  corpo: { floors: [3, 4], FL: 330, mat: 'stucco', walls: [[124, 128, 138], [110, 114, 124], [134, 136, 142]], win: [150, 210], cols: 210, cornice: null, escape: 0, shop: 0, piers: true },
+  corpo2: { floors: [3, 4], FL: 300, mat: 'stucco', walls: [[100, 106, 118], [118, 120, 126]], win: [170, 190], cols: 200, pair: false, cornice: { d: 20, h: 24, brackets: false }, escape: 0, shop: 0, pilasters: true },
+});
+/* oscurecer una textura de fachada una vez (filas que solo se ven de noche), sin rellenar los huecos */
+function nightTex(T, col) {
+  const c = T.c, k = mk(c.width, c.height), g = k.getContext('2d'); g.drawImage(c, 0, 0);
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${col})`; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(c, 0, 0);
+  const x = c.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'copy'; x.drawImage(k, 0, 0); x.restore();
+}
+/* un tramo de calle que no se mete en el hueco del hotel: el último edificio se recorta (o se quita si queda estrecho) */
+function streetSpan(seed, x0, x1, o = {}) {
+  const L = facadeStreet(seed, x0, x1, o).filter(B => B.x < x1 - 380); const B = L[L.length - 1]; if (B && B.x + B.w > x1) B.w = x1 - B.x; return L;
+}
+/* Rejilla: bloques de oficinas, todos iguales salvo el gris (sin tiendas, sin hierros, sin retranqueo) */
+function rejillaRow(seed, x0, x1, z) {
+  const r = mulberry32(seed), out = []; let x = x0, k = 0;
+  while (x < x1) { const st = k % 2 ? 'corpo2' : 'corpo', S = FAC_STYLES[st], nf = S.floors[0] + ((r() * (S.floors[1] - S.floors[0] + 1)) | 0), w = Math.round(900 + r() * 300);
+    out.push({ i: k, seed: seed * 31 + k * 7, style: st, S, x, w, z, nf, GH: FAC.GH, h: FAC.GH + nf * S.FL + 40, wall: S.walls[(r() * S.walls.length) | 0], shop: null, escape: false, tower: false, awn: false }); x += w; k++; }
+  return out;
+}
+function ciudadPaint() {
+  AVE.L = streetSpan(41, HX - 4600, HX - 450, { z: CA.ZF }).map(facadePaint);
+  AVE.R = streetSpan(43, HX + 450, HX + 4600, { z: CA.ZF }).map(facadePaint);
+  AVE.hotelW = interiorsOf(HLX.front, HX, CA.ZF - 5, { seed: 7, tipo: 'dormitorio', inset: 0 });
+  AVE.roofA = facadeStreet(51, -6400, 6400, { z: 2600 }).map(facadePaint); AVE.roofB = facadeStreet(53, -9600, 9600, { z: 4600, styles: ['loft', 'deco', 'tenement', 'tenement'] }).map(facadePaint);
+  for (const B of AVE.roofA.concat(AVE.roofB)) nightTex(B.T, [78, 86, 140]);
+  AVE.rj = rejillaRow(61, -4200, 4400, RJ.ZF).map(facadePaint);
+}
+/* ---------- la calle Almagre ---------- */
+/* la acera sigue hasta las fachadas retranqueadas */
+function aveAcera() { for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) hplane(CAX.walk, k * 1200, k * 1200 + 1200, CA.ZF - 2, CA.ZF + 90, 0); }
+/* la fachada del hotel con sus habitaciones detrás (y los cantos de ladrillo que deja ver el retranqueo de los vecinos) */
+function hotelFacade(t, o = {}) {
+  put(CA.ZF - 4, () => {
+    const st = interiorWindows(AVE.hotelW, { night: o.night ?? 0, t, lit: o.lit, litP: o.litP, wall: [140, 70, 60], curtains: true }); if (o.litRects) o.litRects.push(...st.lit);
+    for (const [x, vis] of [[HX - 450, CAM.x < HX - 450], [HX + 450, CAM.x > HX + 450]]) if (vis) { const P = poly3([[x, -1500, CA.ZF - 5], [x, -1500, CA.ZF + 80], [x, 0, CA.ZF + 80], [x, 0, CA.ZF - 5]]); if (P) { ctx.fillStyle = (o.night ?? 0) > .5 ? 'rgb(40,20,22)' : 'rgb(96,46,40)'; ctx.fill(P); } }
+    bill(HLX.front, HX, 0, CA.ZF - 5);
+  });
+  put(CA.ZF - 6, () => hotelNeon(t, o.neon ?? true, o.radioK ?? 0, o.lights));
+}
+/* todo junto, para drawCalle: o.facades y o.floorFx */
+function avenida(t, o = {}) {
+  const night = o.night ?? 0, q = { night, lod: 'auto', litRects: o.litRects, frontZ: CA.ZF - 46 };
+  return {
+    facades: () => { facadesDraw(AVE.L, t, q); facadesDraw(AVE.R, t, q); hotelFacade(t, { night, lit: o.hotelLit, litP: o.hotelLitP, litRects: o.litRects, neon: o.neon, radioK: o.radioK, lights: o.lights }); },
+    facadesMirror: () => { facadesMirror(AVE.L); facadesMirror(AVE.R); },
+    floorFx: () => { aveAcera(); if (o.floorFx) o.floorFx(t); },
+  };
+}
+/* ---------- desde la azotea: la ciudad a 15 m (se dibuja con la cámara subida a la altura del tejado) ---------- */
+function roofCity(t, o = {}) {
+  const y0 = CAM.y, lr = []; CAM.y = y0 - AZ_H;
+  const q = { night: 1, lod: 'auto', litRects: lr, litP: o.litP ?? .42 };
+  roofCityLayer(t, () => { facadesDraw(AVE.roofB, t, q); facadesDraw(AVE.roofA, t, q); flush(); }, q.litP);
+  /* luces rojas de balizamiento en algún tejado alto */
+  for (const B of AVE.roofA.concat(AVE.roofB)) if (B.nf >= 5 && hsh(B.seed, 9) < .5) { const p = PJ(B.x + B.w * .5, -B.h - 120, B.z), on = (t + hsh(B.seed, 3) * 2) % 2 < 1; ctx.strokeStyle = 'rgb(40,40,46)'; ctx.lineWidth = 1; const b = PJ(B.x + B.w * .5, -B.h, B.z); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); if (on) { ctx.fillStyle = 'rgb(255,70,60)'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); LGF(p[0], p[1], 40 * PS(B.z), '255,60,50', .7); } }
+  CAM.y = y0; return lr;
+}
+/* la ciudad desde el tejado cuesta 40–80 ms sin GPU: con la cámara quieta se reutiliza la del cuadro anterior
+   (la imagen y su brillo en la capa LGF); solo se repinta si se mueve la cámara o cambia el tamaño */
+const ROOFC = { key: '' };
+function roofCityLayer(t, paint, extra = 0) {
+  const key = [CAM.x, CAM.y, CAM.z, CAM.zoom, CAM.tx, CAM.ty, W, H, extra].map(v => v.toFixed(2)).join();
+  if (!ROOFC.c || ROOFC.c.width !== cv.width || ROOFC.c.height !== cv.height) { ROOFC.c = mk(cv.width, cv.height); ROOFC.bg = mk(cv.width, cv.height); ROOFC.key = ''; }
+  if (!ROOFC.l || ROOFC.l.width !== LCB.width || ROOFC.l.height !== LCB.height) { ROOFC.l = mk(LCB.width, LCB.height); ROOFC.key = ''; }
+  const id = (g, f) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); f(g); g.restore(); };
+  if (key !== ROOFC.key) {
+    const b = ROOFC.bg.getContext('2d'); b.globalCompositeOperation = 'copy'; b.drawImage(cv, 0, 0);
+    const l0 = ROOFC.l.getContext('2d'); l0.globalCompositeOperation = 'copy'; l0.drawImage(LCB, 0, 0);   // lo que ya hubiera en LGF
+    id(ctx, g => g.clearRect(0, 0, cv.width, cv.height)); id(lcb, g => g.clearRect(0, 0, LCB.width, LCB.height));
+    paint();
+    const c = ROOFC.c.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(cv, 0, 0);
+    const tmp = mk(LCB.width, LCB.height), tg = tmp.getContext('2d'); tg.drawImage(LCB, 0, 0);   // el brillo de la ciudad
+    id(lcb, g => { g.globalCompositeOperation = 'copy'; g.drawImage(ROOFC.l, 0, 0); });
+    l0.globalCompositeOperation = 'copy'; l0.drawImage(tmp, 0, 0);
+    id(ctx, g => { g.globalCompositeOperation = 'copy'; g.drawImage(ROOFC.bg, 0, 0); });
+    ROOFC.key = key;
+  }
+  id(ctx, g => g.drawImage(ROOFC.c, 0, 0));
+  id(lcb, g => g.drawImage(ROOFC.l, 0, 0)); LUSE[1] = LDIRTY[1] = 1;
+}
+/* ---------- Ciudad Rejilla: oficinas con luz fría ---------- */
+const RJ_OFFICE = { tipo: 'oficina', litP: .58, litCol: [214, 228, 255], glow: '200,222,255', npc: ['becario'] };
+function rejillaFacades(t) { facadesDraw(AVE.rj, t, { night: 1, lod: 'auto', ...RJ_OFFICE }); }
+/* coches grises con faros (blancos delante, rojos detrás) y su reflejo en el asfalto mojado */
+const RJ_CARS = Array.from({ length: 9 }, (_, i) => ({ lane: i % 2, x0: hsh(i, 1) * 9000, v: 520 + hsh(i, 2) * 260, k: i % 3 }));
+/* un sedán gris de perfil (mira a la derecha), pintado una vez */
+function paintCarRJ(c) {
+  const S = spr([-230, -160, 230, 2], 1.2), g = S.g, d = c.map(v => v * .72 | 0);
+  g.fillStyle = cssc(c); g.beginPath(); g.moveTo(-222, -36); g.lineTo(-222, -84); g.quadraticCurveTo(-216, -100, -190, -104); g.lineTo(-120, -108); g.lineTo(-80, -150); g.lineTo(70, -150); g.lineTo(120, -108); g.lineTo(196, -102); g.quadraticCurveTo(222, -96, 224, -70); g.lineTo(224, -36); g.closePath(); g.fill();
+  g.fillStyle = cssc(d); g.fillRect(-222, -56, 446, 20);
+  g.fillStyle = 'rgb(46,54,70)'; g.beginPath(); g.moveTo(-108, -110); g.lineTo(-74, -142); g.lineTo(-10, -142); g.lineTo(-10, -110); g.closePath(); g.fill(); g.beginPath(); g.moveTo(0, -110); g.lineTo(0, -142); g.lineTo(64, -142); g.lineTo(104, -110); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(200,214,240,.18)'; g.beginPath(); g.moveTo(-60, -142); g.lineTo(-40, -142); g.lineTo(-70, -112); g.lineTo(-90, -112); g.closePath(); g.fill();
+  g.strokeStyle = cssc(d); g.lineWidth = 3; g.beginPath(); g.moveTo(-5, -108); g.lineTo(-5, -40); g.moveTo(-120, -100); g.lineTo(-120, -40); g.stroke();
+  for (const x of [-140, 140]) { g.fillStyle = 'rgb(16,16,20)'; g.beginPath(); g.arc(x, -30, 32, 0, TAU); g.fill(); g.fillStyle = 'rgb(110,114,120)'; g.beginPath(); g.arc(x, -30, 14, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgb(236,242,255)'; g.fillRect(212, -86, 12, 12); g.fillStyle = 'rgb(220,50,50)'; g.fillRect(-224, -88, 8, 16);
+  return S;
+}
+function rjCar(C, t) {
+  if (!AVE.cars) AVE.cars = [[78, 82, 92], [104, 108, 116], [58, 62, 70]].map(paintCarRJ);
+  const dir = C.lane ? -1 : 1, z = C.lane ? 1010 : 850, span = 9000, x = ((C.x0 + dir * C.v * t) % span + span) % span - 4500;
+  if (Math.abs(x - CAM.x) > 2600) return;
+  bill(AVE.cars[C.k], x, 0, z, { sx: dir });
+  const s = PS(z), h = PJ(x + dir * 218, -80, z), r = PJ(x - dir * 220, -80, z), g0 = PJ(x, 0, z)[1];
+  LGT(h[0], h[1], 160 * s, '220,232,255', .6); LGT(h[0] + dir * 260 * s, g0, 260 * s, '200,214,240', .35); LGT(r[0], r[1], 90 * s, '255,60,60', .5);
+  /* reflejos en el asfalto mojado: estelas verticales bajo cada luz */
+  for (const [p, col] of [[h, '230,238,255'], [r, '255,80,80']]) { const gr = ctx.createLinearGradient(0, g0, 0, g0 + 90 * s); gr.addColorStop(0, `rgba(${col},.4)`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(p[0] - 5 * s, g0, 10 * s, 90 * s); }
+}
+/* el letrero de cotizaciones: una banda de LED ámbar que corre en lo alto de un bloque */
+function rjTicker(t, x0, x1, y, z) {
+  const a = PJ(x0, y - 60, z), b = PJ(x1, y, z), s = PS(z); ctx.fillStyle = 'rgb(14,12,10)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  ctx.save(); ctx.beginPath(); ctx.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.clip(); ctx.fillStyle = 'rgb(255,176,60)'; ctx.font = `700 ${Math.max(4, 40 * s)}px "Space Mono", monospace`; ctx.textBaseline = 'middle';
+  const txt = 'MERCADOS 24 H  ▲ 0,02 %   ·   SINERGIA S.A.  ▼ 0,01 %   ·   LA PRODUCTIVIDAD ES FELICIDAD   ·   SONREÍR NO COTIZA   ·   ', w = ctx.measureText(txt).width, off = (t * 160 * s) % w;
+  for (let k = -1; k < 3; k++) ctx.fillText(txt, a[0] - off + k * w, (a[1] + b[1]) / 2); ctx.restore();
+  LGT((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) * .55, '255,170,60', .28);
+}
+/* el paso de cebra y el semáforo de la esquina */
+function rjCrossing(t, x) {
+  for (let i = 0; i < 7; i++) { const P = poly3([[x - 160, -1, RJ.ZR0 + 20 + i * 46], [x + 160, -1, RJ.ZR0 + 20 + i * 46], [x + 160, -1, RJ.ZR0 + 44 + i * 46], [x - 160, -1, RJ.ZR0 + 44 + i * 46]]); if (P) { ctx.fillStyle = 'rgba(206,210,216,.55)'; ctx.fill(P); } }
+}
+function rjSemaforo(t, x, z) {
+  const b = PJ(x, 0, z), p = PJ(x, -360, z), s = PS(z); ctx.strokeStyle = 'rgb(54,58,64)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+  ctx.fillStyle = 'rgb(30,32,36)'; ctx.fillRect(p[0] - 14 * s, p[1] - 10 * s, 28 * s, 78 * s);
+  const ph = t % 12, col = ph < 6 ? 2 : ph < 7.5 ? 1 : 0, cols = ['255,60,50', '255,180,40', '80,255,140'];
+  for (let i = 0; i < 3; i++) { const c = PJ(x, -360 + 6 + i * 24, z); ctx.fillStyle = i === col ? `rgb(${cols[i]})` : 'rgb(50,50,54)'; ctx.beginPath(); ctx.arc(c[0], c[1], 8 * s, 0, TAU); ctx.fill(); if (i === col) { LGT(c[0], c[1], 90 * s, cols[i], .55); LGT(c[0], b[1] + 40 * s, 140 * s, cols[i], .18); } }
+}
+/* el cono de luz de una farola bajo la lluvia */
+function rjCone(x, z) { const top = PJ(x + 60, -416, z), a = PJ(x - 60, 0, z), b = PJ(x + 180, 0, z); const gr = ctx.createLinearGradient(0, top[1], 0, a[1]); gr.addColorStop(0, 'rgba(200,216,255,.16)'); gr.addColorStop(1, 'rgba(200,216,255,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(top[0] - 4, top[1]); ctx.lineTo(top[0] + 4, top[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.closePath(); ctx.fill(); }
 
 /* =====================================================================
    FRECUENCIA MEDIALUNA · INSERTOS a pantalla completa (en px de dispositivo, k = H / 1000)
@@ -4044,8 +4272,7 @@ function sceneAlba(t) {
   if (win(t, SF.KIT[0], SF.KIT[1])) { kitInserto(t, seg(t, SF.KIT[0], SF.KIT[1])); return; }
   SOL.on = 0; camSet(camAlba(t)); fill('#f0c8b4');
   const L = lolaAlba(t), bx = t < SF.BUSGO[1] ? lerp(LX0 + 200, LX0 + 3000, sm(seg(t, SF.BUSGO[0], SF.BUSGO[1]))) : null;
-  drawCalle(t, { teoX: () => -1e5,
-    floorFx: () => { bill(HLX.front, HX, 0, CA.ZF - 5); hotelNeon(t, Math.floor(t * 2.3) % 7 !== 0); },
+  drawCalle(t, { teoX: () => -1e5, ...avenida(t, { night: .3, hotelLitP: .3, neon: Math.floor(t * 2.3) % 7 !== 0 }),
     items: put_ => {
       if (bx !== null) put_(900, () => { if (!PROPX.busN) PROPX.busN = paintBusN(); bill(PROPX.busN, bx, 0, 900); });
       put_(640, () => dumpster(DX, 640, t > SF.PEEK));
@@ -4058,9 +4285,12 @@ function lolaHotel(t) {
   const P = [[SG.IN[0], -470, 400], [SG.IN[1], 0, 500]]; if (t < SG.HUG[0]) { const R = route(t, P); return { x: R.x, z: R.z, f: { ...(R.moving ? walk(t, .3) : {}), sad: win(t, 173.4, 182.6), wide: win(t, 182.6, 185), happy: t > 190, tears: t > 196.6, blink: (t * .4) % 1 < .05 }, kit: true }; }
   return { x: 30, z: 520, f: { happy: true, tears: t < 207, blink: (t * .4) % 1 < .05 }, kit: true };
 }
+const PAZ_RUTA = [[201.6, HL.PAZ.x, HL.PAZ.z], [202.2, 190, 672], [203.4, 352, 672], [204.4, 352, 545], [206.0, 100, 520]];
 function pazHotel(t) {
-  if (t < SG.HUG[0]) return { x: HL.PAZ.x, y: HL.PAZ.y, z: HL.PAZ.z, f: { blink: (t * .35) % 1 < .05, happy: win(t, 170, 173.4) || t > 185.4, wide: win(t, 182.6, 185.4), tears: win(t, 197, 204) } };
-  const u = seg(t, SG.HUG[0], SG.HUG[1]); return { x: lerp(HL.PAZ.x, 100, u), y: lerp(HL.PAZ.y, 0, u), z: lerp(HL.PAZ.z, 520, u), f: { happy: true, ...(u > 0 && u < 1 ? walk(t, .3) : {}) }, behind: u < .5 };
+  if (t < 201.6) return { x: HL.PAZ.x, y: HL.PAZ.y, z: HL.PAZ.z, f: { blink: (t * .35) % 1 < .05, happy: win(t, 170, 173.4) || t > 185.4, wide: win(t, 182.6, 185.4), tears: win(t, 197, 204) } };
+  /* rodea el mostrador por su extremo derecho (no lo atraviesa) */
+  const R = route(t, PAZ_RUTA), y = t < 202.2 ? lerp(HL.PAZ.y, 0, seg(t, 201.6, 202.2)) + Math.sin(seg(t, 201.6, 202.2) * PI) * 16 : 0;
+  return { x: R.x, y, z: R.z, f: { happy: true, blink: blinkAt(t, 5), ...(R.moving ? walk(t, .3) : {}) } };
 }
 const hotelDoor = (t0) => t => { const d = t - t0; return d < 0 || d > 3 ? 0 : d < .4 ? 1.1 * eio(d / .4) : d < 2.2 ? 1.1 : 1.1 * (1 - eio((d - 2.2) / .8)); };
 function camHotel(t) {
@@ -4070,16 +4300,17 @@ function camHotel(t) {
   if (t < 190.2) return paz;
   if (t < 197.0) return duo;
   if (t < 200.4) return lola;
-  if (t < SG.HUG[0]) return paz;
-  return camKeys(t, [[SG.HUG[0], duo], [SG.END + 1, push(duo, 1.15)]]);
+  if (t < 201.6) return paz;
+  if (t < 204.6) { const go = fr(150, 580, 1.45, -80, 0); return camKeys(t, [[201.6, go], [204.6, push(go, 1.08)]]); }
+  return camKeys(t, [[204.6, duo], [SG.END + 1, push(duo, 1.15)]]);
 }
 function sceneHotel(t) {
   SOL.on = 0; camSet(camHotel(t)); fill('#2a1a1c');
   const L = lolaHotel(t), P = pazHotel(t);
   drawHotel(t, { outside: [255, 210, 180], doorAng: hotelDoor(SG.A), radioOn: true,
     items: put_ => {
-      put_(P.behind === false ? P.z : HL.PAZ.z, () => { pxDraw('paz', P.f, P.x, P.y, P.z, { flip: true }); posMark('paz', P.x, P.y, P.z, 87);
-        if (t < SG.HUG[0]) { const s = PS(P.z), p = PJ(P.x + 22, -P.y - 30, P.z - 4), wob = Math.sin(t * 9) * 2 * s; ctx.strokeStyle = 'rgb(214,170,100)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); ctx.moveTo(p[0] - 8 * s, p[1] + wob); ctx.lineTo(p[0] + 10 * s, p[1] - 6 * s - wob); ctx.moveTo(p[0] - 8 * s, p[1] - 6 * s - wob); ctx.lineTo(p[0] + 10 * s, p[1] + wob); ctx.stroke(); ctx.fillStyle = 'rgb(236,120,168)'; ctx.fillRect(p[0] - 6 * s, p[1] - 3 * s, 12 * s, 6 * s); } });
+      put_(P.z, () => { pxDraw('paz', P.f, P.x, P.y, P.z, { flip: t < 201.6 || t > 204.4 }); posMark('paz', P.x, P.y, P.z, 87);
+        if (t < 201.6) { const s = PS(P.z), p = PJ(P.x + 22, -P.y - 30, P.z - 4), wob = Math.sin(t * 9) * 2 * s; ctx.strokeStyle = 'rgb(214,170,100)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); ctx.moveTo(p[0] - 8 * s, p[1] + wob); ctx.lineTo(p[0] + 10 * s, p[1] - 6 * s - wob); ctx.moveTo(p[0] - 8 * s, p[1] - 6 * s - wob); ctx.lineTo(p[0] + 10 * s, p[1] + wob); ctx.stroke(); ctx.fillStyle = 'rgb(236,120,168)'; ctx.fillRect(p[0] - 6 * s, p[1] - 3 * s, 12 * s, 6 * s); } });
       put_(L.z, () => { pxShadow('lola', L.x, L.z, 0); pxDraw('lola', L.f, L.x, 0, L.z); posMark('lola', L.x, 0, L.z, 90); kitBox(L.x + 30, 48, L.z - 4, t, { ant: .3 }); });
       if (t > SG.KEY && t < SG.HUG[0]) put_(HL.CTR.z0 - 1, () => { const p = PJ(40, HL.CTR.top - 2, HL.CTR.z0 + 6), s = PS(HL.CTR.z0); ctx.fillStyle = 'rgb(214,176,96)'; ctx.fillRect(p[0] - 2 * s, p[1] - 10 * s, 4 * s, 10 * s); ctx.fillStyle = 'rgb(160,40,60)'; ctx.fillRect(p[0] - 5 * s, p[1] - 2 * s, 10 * s, 6 * s); ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.max(3, 4 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.fillText('7', p[0], p[1] + 3 * s); });
     } });
@@ -4136,10 +4367,14 @@ function sceneMontaje(t) {
     drawCafe(t, { viewTint: [255, 226, 170, .2], custo: [[-470, 470, 0, true, 'mateo'], [600, 830, 1, false, 'ines'], [-200, 380, 1, false, 'anselmo']], opens: [274.0], doorAng: hotelDoor(274.0),
       ivan: { x: 560, z: 600, f: { happy: true, legL: beat }, flip: true }, startle: () => false,
       items: put_ => {
-        put_(VALC.z - .5, () => { pxDraw('valeria', { happy: beat === 0, blink: beat === 1 }, VALC.x, VALC.y + beat * 3, VALC.z, { flip: beat === 1 }); posMark('valeria', VALC.x, VALC.y, VALC.z, 80); });
+        /* Valeria baja del mostrador de un salto y baila con Teo, frente a frente (ya son pareja) */
+        const hop = seg(t, 277.0, 277.8), vx = lerp(VALC.x, 285, hop), vy = lerp(VALC.y, 0, hop) + Math.sin(hop * PI) * 60, vz = lerp(VALC.z, 590, hop), duo = t > 277.8, love = duo && Math.floor(t * 132 / 60 / 4) % 2 === 1;
+        put_(vz - .5, () => { pxDraw('valeria', duo ? { happy: !love, love, blink: !love && blinkAt(t, 2), legL: beat } : { happy: beat === 0, blink: beat === 1 }, vx, vy + (duo ? (1 - beat) * 4 : hop > 0 ? 0 : beat * 3), vz, { flip: duo ? true : beat === 1, rot: duo ? (beat ? .06 : -.06) : 0 }); posMark('valeria', vx, vy, vz, 80); });
+        if (duo) for (let k = 0; k < 4; k++) { const a = ((t - 278.2 - k * .9) % 3.6) / 1.4; if (t > 278.2 + k * .9) put_(589, () => pxHeart(252 + (hsh(k, 3) - .5) * 30, 90, 589, a)); }
         put_(704, () => miniRadio(250, 105, 704, t));
-        if (t > 274.0) put_(585, () => { const run = teoIn < 1; pxDraw('teo', { clogs: true, happy: !run, wide: run, ...(run ? legs(t) : { legL: beat * 2 }) }, tx, run ? 0 : beat * 4, 585); posMark('teo', tx, 0, 585, 96); });
+        if (t > 274.0) put_(585, () => { const run = teoIn < 1; pxDraw('teo', { clogs: true, happy: !run && !love, love, wide: run, blink: !run && !love && blinkAt(t, 1), ...(run ? legs(t) : { legL: beat * 2 }) }, tx, run ? 0 : (duo ? (1 - beat) : beat) * 4, 585, { rot: duo ? (beat ? .06 : -.06) : 0 }); posMark('teo', tx, 0, 585, 96); });
       } });
+    if (POS.teo !== undefined) POS.ivan = POS.teo;   // la caja de Iván arriba: abajo están bailando
     postFx(t, { tone: [255, 232, 206], vig: .62 }); listenersHUD(37, t); return;
   }
   if (t < SJ.CALLE) {   /* el estanque: Ramiro se mece */
@@ -4151,7 +4386,7 @@ function sceneMontaje(t) {
   }
   if (t < SJ.HOTEL) {   /* la calle: vecinos con radios que van bailando */
     SOL.on = 0; camSet({ x: CA.END - 300 + (t - SJ.CALLE) * 30, y: -150, zoom: 1.1, ty: 110 }); fill('#c8d2d8');
-    drawCalle(t, { teoX: () => -1e5, items: put_ => { ['mateo', 'ines', 'anselmo', 'carmen', 'nora', 'lucia'].forEach((id, i) => { const x = CA.END - 900 + i * 260 + Math.sin(t * .5 + i) * 40, z = 560 + (i % 2) * 40; put_(z, () => { pxDraw(id, { happy: true, legL: (beat + i) % 2 }, x, ((beat + i) % 2) * 4, z, { flip: i % 2 === 1 }); if (i % 2 === 0) miniRadio(x + 24, 40, z - 2, t, { notes: i === 0 }); }); }); } });
+    drawCalle(t, { teoX: () => -1e5, ...avenida(t, { night: 0 }), items: put_ => { ['mateo', 'ines', 'anselmo', 'carmen', 'nora', 'lucia'].forEach((id, i) => { const x = CA.END - 900 + i * 260 + Math.sin(t * .5 + i) * 40, z = 560 + (i % 2) * 40; put_(z, () => { pxDraw(id, { happy: i % 3 !== 1, blink: blinkAt(t, i), legL: (beat + i) % 2 }, x, ((beat + i) % 2) * 4, z, { flip: i % 2 === 1 }); if (i % 2 === 0) miniRadio(x + 24, 40, z - 2, t, { notes: i === 0 }); }); }); } });
     postFx(t, { tone: [255, 246, 228], vig: .5 }); listenersHUD(1287, t); return;
   }
   /* el hotel se llena */
@@ -4163,17 +4398,23 @@ function sceneMontaje(t) {
   postFx(t, { tone: [255, 232, 214], vig: .62 }); listenersHUD(2048, t);
 }
 /* ---------- K · la noche del 88.8 ---------- */
-const CROWD = [['teo', -170, 330], ['valeria', -60, 350], ['ivan', 50, 320], ['mateo', 150, 370], ['ines', 260, 330], ['anselmo', -280, 380], ['nora', 370, 380], ['carmen', -390, 330], ['lucia', 470, 350], ['rosa', 560, 370]];
+const CROWD = [['teo', -170, 340], ['valeria', -80, 340], ['ivan', 50, 320], ['mateo', 150, 370], ['ines', 260, 330], ['anselmo', -280, 380], ['nora', 370, 380], ['carmen', -390, 330], ['lucia', 470, 350], ['rosa', 560, 370]];
 function sceneNoche(t) {
   if (win(t, SK.CNT[0], SK.CNT[1])) { contadorBig(t, 4096); return; }
   const beat = Math.floor(t * 132 / 60) % 2;
   if (t < SK.ROOF) {
-    SOL.on = 0; const sign = { x: HX, y: -1450, zoom: 1.0, ty: 160 }, crowd = fr(HX + 90, 350, .9, -110, 40); camSet(camKeys(t, [[SK.A, sign], [321.8, sign], [325.2, crowd], [SK.ROOF, push(crowd, 1.06)]])); fill('#0a0c1a');
+    SOL.on = 0; const sign = { x: HX, y: -1450, zoom: 1.0, ty: 160 }, crowd = fr(HX + 40, 350, .86, -110, 40); camSet(camKeys(t, [[SK.A, sign], [321.8, sign], [325.2, crowd], [SK.ROOF, push(crowd, 1.06)]])); fill('#0a0c1a');
     const neonK = clamp((t - SK.NEON[0]) / (SK.NEON[1] - SK.NEON[0])), flick = neonK < 1 ? (hsh(Math.floor(t * 14), 2) > .4 ? 1 : 0) : 1;
-    drawCalle(t, { teoX: () => -1e5,
-      floorFx: () => { bill(HLX.front, HX, 0, CA.ZF - 5); hotelNeon(t, true, neonK > 0 ? flick : 0); },
-      items: put_ => { for (const [id, dx, z] of CROWD) put_(z, () => { const f = id === 'teo' ? { clogs: true, happy: true, legL: beat * 2 } : { happy: true, legL: beat, blink: false }; pxDraw(id, f, HX + dx, ((beat + dx / 60 | 0) % 2) * 6, z, { flip: (dx / 60 | 0) % 2 === 0 }); }); },
-      fx: () => { grade([60, 64, 120]); hotelNeon(t, true, neonK > 0 ? flick : 0); for (const [, dx, z] of CROWD) { const p = PJ(HX + dx, -60, z); LGT(p[0], p[1], 160 * PS(z), ['255,120,180', '120,220,255', '255,214,120'][Math.abs(dx) % 3], .35); } } });
+    const lit = [], radioK = neonK > 0 ? flick : 0;
+    drawCalle(t, { teoX: () => -1e5, ...avenida(t, { night: 1, hotelLit: true, litRects: lit, radioK, lights: LGF }),
+      items: put_ => { put_(CA.ZF - 45, nightLayerSplit); const love = Math.floor(t * 132 / 60 / 4) % 2 === 1;
+        for (const [id, dx, z] of CROWD) put_(z, () => { const pair = id === 'teo' || id === 'valeria', f = id === 'teo' ? { clogs: true, happy: !love, love, legL: beat * 2 } : pair ? { happy: !love, love, legL: beat } : { happy: true, legL: beat, blink: blinkAt(t, dx) }; pxDraw(id, f, HX + dx, (pair ? 1 - beat : (beat + dx / 60 | 0) % 2) * 6, z, { flip: pair ? id === 'valeria' : (dx / 60 | 0) % 2 === 0, rot: pair ? (beat ? .07 : -.07) : 0 }); });
+        for (let k = 0; k < 3; k++) if (t > SK.A + 4 + k * 1.1) put_(339, () => pxHeart(HX - 125 + (hsh(k, 4) - .5) * 30, 100, 339, ((t - SK.A - 4 - k * 1.1) % 3.3) / 1.5)); },
+    });
+    nightLayerCompose([34, 40, 92], .72, lit);
+    hotelNeon(t, true, radioK, () => {});   // el neón, nítido por encima del velo
+    /* la fiesta: luces de colores que bañan a los vecinos (encima del velo) */
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; for (const [, dx, z] of CROWD) { const p = PJ(HX + dx, -60, z), r = 130 * PS(z), g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, `rgba(${['255,120,180', '120,220,255', '255,214,120'][Math.abs(dx) % 3]},.35)`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); } ctx.restore();
     postFx(t, { tone: [230, 220, 255], vig: .6 }); return;
   }
   /* el tejado: Lola al micro, Doña Paz a su lado; luego la cámara sube sobre Almagre y fuegos */
@@ -4413,7 +4654,7 @@ const FILM = {
     [SI.A, 'La primera emisión'], [SJ.CAFE, 'Almagre escucha'], [SK.A, 'La noche del 88.8'], [SL.A, 'Mientras tanto'], [FIN.A, 'Fin']],
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '700 20px "Josefin Sans"', '600 20px "Josefin Sans"', '20px "Pacifico"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"'],
   load: [['Mojando Ciudad Rejilla…', () => rejillaPaint()], ['Encendiendo el AL AIRE de Radio Chicle…', () => cabinaPaint()], ['Pintando la calle Almagre…', () => callePaint()],
-    ['Regando el parque…', () => parquePaint()], ['Encendiendo las bombillas de Molienda…', () => cafePaint()], ['Tejiendo el Hotel Medialuna…', () => { hotelPaint(); azoteaPaint(); }],
+    ['Regando el parque…', () => parquePaint()], ['Encendiendo las bombillas de Molienda…', () => cafePaint()], ['Tejiendo el Hotel Medialuna…', () => { hotelPaint(); azoteaPaint(); }], ['Amueblando las ventanas de la ciudad…', () => { interiorAtlas(INT_TIPOS.concat(INT_TIENDAS)); ciudadPaint(); }],
     ['Afinando los bleeps…', () => { FILM.bleeps = dlgPrep(DLG).concat(...LABELS.map(labelBleeps)); }]],
   door: () => 0,
   events: () => filmEventsM(), audioInit: () => filmAudioInitM(), beds: (t, n) => filmBedsM(t, n), fade: t => 1 - sm((t - (FIN.END - 2.8)) / 2.8),

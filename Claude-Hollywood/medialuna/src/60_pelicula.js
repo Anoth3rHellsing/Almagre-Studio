@@ -77,7 +77,7 @@ const FILM = {
     [SI.A, 'La primera emisión'], [SJ.CAFE, 'Almagre escucha'], [SK.A, 'La noche del 88.8'], [SL.A, 'Mientras tanto'], [FIN.A, 'Fin']],
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '700 20px "Josefin Sans"', '600 20px "Josefin Sans"', '20px "Pacifico"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"'],
   load: [['Mojando Ciudad Rejilla…', () => rejillaPaint()], ['Encendiendo el AL AIRE de Radio Chicle…', () => cabinaPaint()], ['Pintando la calle Almagre…', () => callePaint()],
-    ['Regando el parque…', () => parquePaint()], ['Encendiendo las bombillas de Molienda…', () => cafePaint()], ['Tejiendo el Hotel Medialuna…', () => { hotelPaint(); azoteaPaint(); }],
+    ['Regando el parque…', () => parquePaint()], ['Encendiendo las bombillas de Molienda…', () => cafePaint()], ['Tejiendo el Hotel Medialuna…', () => { hotelPaint(); azoteaPaint(); }], ['Amueblando las ventanas de la ciudad…', () => { interiorAtlas(INT_TIPOS.concat(INT_TIENDAS)); ciudadPaint(); }],
     ['Afinando los bleeps…', () => { FILM.bleeps = dlgPrep(DLG).concat(...LABELS.map(labelBleeps)); }]],
   door: () => 0,
   events: () => filmEventsM(), audioInit: () => filmAudioInitM(), beds: (t, n) => filmBedsM(t, n), fade: t => 1 - sm((t - (FIN.END - 2.8)) / 2.8),

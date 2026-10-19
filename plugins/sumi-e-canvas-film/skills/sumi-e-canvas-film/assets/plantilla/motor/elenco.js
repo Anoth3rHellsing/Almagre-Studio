@@ -415,14 +415,16 @@ function npcFrame(spec, o = {}, extra) {
   [[cx - 3, lens[0]], [cx + 1, lens[1]]].forEach(([c0, L]) => { for (let k = 0; k < L; k++) { g[legR + k][c0] = 'j'; g[legR + k][c0 + 1] = 'j'; } });
   if (extra) extra(g, cx, o);
   const ey = o.eyeRow;   // ojos 2×2 con brillo, mejillas y boca
-  for (const ex of [cx - 4, cx + 2]) { if (o.blink) { g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; } else { g[ey][ex] = 'K'; g[ey][ex + 1] = o.wide ? 'T' : 'K'; g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; if (o.wide) { g[ey - 1][ex] = 'K'; g[ey - 1][ex + 1] = 'K'; } } }
+  for (const ex of [cx - 4, cx + 2]) { if (o.blink) { g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; } else { g[ey][ex] = 'K'; g[ey][ex + 1] = o.wide ? 'T' : 'K'; g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; if (o.wide) { g[ey - 1][ex] = 'K'; g[ey - 1][ex + 1] = 'K'; }
+    else if (!o.corp) { const ew = o.narrow ? 2 : 3, x0 = ex < cx && !o.narrow ? ex - 1 : ex; for (let dy = -1; dy <= 1; dy++) for (let dx = 0; dx < ew; dx++) if (dy < 1 || dx === 1 || ew === 2) g[ey + dy][x0 + dx] = 'K'; else g[ey + dy][x0 + dx] = g[ey + 2][x0 + dx]; g[ey - 1][x0] = 'T'; } } }   // ojos con vida: 3×3 con brillo arriba a la izquierda (los corporativos, no)
   g[ey + 2][cx - 5] = 'E'; g[ey + 2][cx + 4] = 'E'; if (o.happy) { g[ey + 2][cx - 1] = 'K'; g[ey + 2][cx] = 'K'; } else g[ey + 3][cx - 1] = 'K';
   const out = g.map(r => r.slice());   // contorno: todo vacío que toca algo pintado
   for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
   return out;
 }
 const NPC_PAL = { K: PXK, T: [255, 255, 255], E: [244, 142, 128], j: [60, 56, 64] };
-const npcDef = (id, nombre, rol, pal, spec, eyeRow, voz, extra) => { ELENCO[id] = { nombre, rol, pelicula: 'Entre el Vapor y el Bit', npc: true, voz, pal: { ...NPC_PAL, ...pal }, cell: 3.3, foot: 10, frame(o = {}) { return npcFrame(spec, { ...o, eyeRow }, extra); } }; };
+const npcDef = (id, nombre, rol, pal, spec, eyeRow, voz, extra) => { ELENCO[id] = { nombre, rol, pelicula: 'Entre el Vapor y el Bit', npc: true, voz, pal: { ...NPC_PAL, ...pal }, cell: 3.3, foot: 10, frame(o = {}) { return npcFrame(spec, { ...o, eyeRow, corp: CORP.has(id), narrow: id === 'ivan' }, extra); } }; };
+const CORP = new Set(['becario']);   // los de Sinergia conservan los ojos vacíos
 const MUG = [[6, 'w'], [6, 'W'], [6, 'W'], [6, 'B'], [6, 'B'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [5, 'W']];
 const mugHandle = (g, cx) => { for (let r = 4; r <= 9; r++) g[r][cx + 8] = 'K'; g[4][cx + 7] = 'K'; g[9][cx + 7] = 'K'; };
 npcDef('mateo', 'Mateo Quiroga', 'Taza de oficina; siempre llega tarde a la parada', { W: [244, 244, 240], w: [200, 200, 204], B: [70, 110, 170], b: [50, 84, 140] }, MUG, 7, { base: 330, onda: 'square' }, mugHandle);
@@ -508,7 +510,7 @@ ELENCO.lola = {
     const eyes = [[5, 13], [12, 13]];
     for (const [ex, ey] of eyes) { if (o.blink || o.sleep) { set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 2, ey + 1, 'K'); }
       else if (o.happy) { set(ex, ey + 1, 'K'); set(ex + 1, ey, 'K'); set(ex + 2, ey + 1, 'K'); }
-      else { set(ex, ey, 'K'); set(ex + 1, ey, o.wide ? 'T' : 'K'); set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 1, ey, 'T'); if (o.wide) { set(ex, ey - 1, 'K'); set(ex + 1, ey - 1, 'K'); } }
+      else { for (let dy = -1; dy <= 1; dy++) for (let dx = 0; dx < 3; dx++) set(ex + dx, ey + dy, dy < 1 || dx === 1 ? 'K' : 'C'); set(ex, ey - 1, 'T'); set(ex, ey - 2, 'K'); set(ex - 1, ey - 1, 'K'); if (o.wide) { set(ex, ey, 'T'); set(ex, ey - 2, 'K'); set(ex + 1, ey - 2, 'K'); set(ex + 2, ey - 2, 'K'); } }
       if (o.sad) { set(ex + (ex < 9 ? 1 : 0), ey - 1, 'K'); }
       if (o.tears) { set(ex, ey + 2, 'B'); set(ex, ey + 3, 'B'); } }
     set(5, 16, 'E'); set(14, 16, 'E');
@@ -541,7 +543,7 @@ ELENCO.paz = {
     for (let i = 0; i < 6; i++) { set(7 + i, 1 + i * .6 | 0, 'N'); set(16 - i, 1 + i * .6 | 0, 'N'); }
     /* gafas redondas y ojos */
     for (const ex of [7, 14]) { for (const [dx, dy] of [[-1, -1], [0, -2], [1, -2], [2, -1], [2, 0], [2, 1], [1, 2], [0, 2], [-1, 1], [-1, 0]]) set(ex + dx, 12 + dy, 'G');
-      if (o.blink) { set(ex, 13, 'K'); set(ex + 1, 13, 'K'); } else if (o.happy) { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex - 0, 13, 'L'); } else { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex, 13, 'K'); set(ex + 1, 13, 'K'); set(ex + (o.wide ? 0 : 1), 12, 'T'); }
+      if (o.blink) { set(ex, 13, 'K'); set(ex + 1, 13, 'K'); } else if (o.happy) { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex - 0, 13, 'L'); } else { set(ex, 11, 'T'); set(ex + 1, 11, 'K'); set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex, 13, 'K'); set(ex + 1, 13, 'K'); if (o.wide) set(ex + 1, 12, 'T'); }
       if (o.tears) { set(ex, 15, 'B'); set(ex, 16, 'B'); } }
     for (let x = 9; x <= 12; x++) set(x, 12, 'G');
     set(6, 15, 'E'); set(16, 15, 'E');
