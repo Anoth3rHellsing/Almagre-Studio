@@ -641,3 +641,30 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - audio: 1559, 1337 y 1442 eventos, todos sin fallos;
   - 30–65 ms por cuadro en el render por software;
   - volumen integrado: −15,7 LUFS (I), −16,3 LUFS (II) y −16,1 LUFS (III), con picos por debajo de 0,95.
+
+## ¡Corten! (una película dentro de otra, en el Cine de Almagre, 7:24)
+- **Una toma, dos cámaras:**
+  - cada toma es una función de su tiempo de acción (`toma1(t, tl, v, o)`) que devuelve `items`, `fx` y la cámara del personaje (`film`);
+  - el rodaje la llama con el equipo alrededor, y la película muda del festival la llama con `o.film`, sin equipo, a saltos (`mudoT`) y a otra velocidad (`tl = tl0 + (t − t0) · v`);
+  - los gags que solo existen dentro de la película (el calcetín que se mete en el plano, las gotas en la lente) dependen de `o.film`;
+  - así la película de Pipa son de verdad las tomas que vimos rodar.
+- **Cine mudo sin `ctx.filter`:**
+  - `saturation` con gris quita el color;
+  - un `multiply` crema da la sepia;
+  - el grano es un patrón de ruido pintado una vez y desplazado cada cuadro (`overlay`);
+  - encima van rayas, polvo, parpadeo y la viñeta;
+  - el iris es un rectángulo con un círculo en `evenodd`;
+  - el 4:3 se hace con dos bandas negras.
+  - Cuesta casi nada: lo caro sigue siendo el decorado.
+- **El cuadro congelado:** se dibuja la escena con el tiempo parado (`tf = min(t, FREEZE)`), el blanco y negro entra poco a poco y el iris se cierra sobre el personaje. Su posición en pantalla se apunta dentro de la propia función de dibujo (`rp = toPx(PJ(...))`), que la lista ejecuta antes de que la escena termine.
+- **Una constante en un módulo posterior deja la película colgada en «Preparando…»:** `SPY_R` se definía en `54_tomas.js` y `52_casting.js` la usaba al cargar. El error («Cannot access before initialization») no rompe el build, solo la carga. Las constantes que se usan fuera de una función van en el primer módulo, el de la utilería.
+- **`CA` otra vez:** el nombre de la calle de *Vapor y Bit* volvió a chocar. El buscador de duplicados se pasa sobre el conjunto real de módulos antes de la primera captura, y las constantes de escena llevan nombres de dos o tres letras propios de la película (`CAS`, `T1`…`T5`, `FS`, `OV`, `FT`).
+- **El equipo de rodaje no puede tapar la acción:** en el plano general del rodaje, la caja de Tito tapaba a Valeria y Teo. El equipo va a los lados y la línea de la cámara a la acción queda libre. En los planos cortos no se dibuja la pértiga, porque cerca de la cámara se convierte en una diagonal enorme.
+- **La cámara no puede quedar detrás de un decorado:** para mirar el balcón «desde más cerca» se adelantó la cámara pasada la fuente, y la fuente quedó detrás de ella y salió como manchas gigantes. En la plaza, la cámara se queda delante del pilón (z < 770) y se acerca con la escala (`ps`), no avanzando.
+- **Rótulo de día y diálogo a la vez se pisan:** el rótulo de arriba a la izquierda tapaba la caja de diálogo. Cuando una escena empieza hablando, no lleva rótulo, y la información la da la utilería (la claqueta con la escena escrita).
+- **Escala del elenco, una vez más:** la mesa del casting mide 30 cm, porque Pipa mide 64.
+- **Verificado:**
+  - 0 errores en el barrido cada medio segundo;
+  - 2123 eventos de audio, todos sin fallos;
+  - ningún diálogo solapado;
+  - 22–63 ms por cuadro en el render por software (picos de 92 en la tormenta de la película muda).
