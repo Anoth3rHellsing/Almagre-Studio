@@ -31,6 +31,8 @@ Al crear un personaje nuevo se le da un **nombre realista** al azar.
 | **Pábilo** | Velita marfil con el pábilo torcido; de Brasa pasa a Verdín y lleva la cinta verde de Ofelia. | El Juramento Roto (Cine de Almagre) |
 | **Ofelia Lacre** | Vela de lacre verde con melena de cera platino y aros de plata; fría por fuera, cálida por dentro. | El Juramento Roto (Cine de Almagre) |
 | **Doña Cirila Mayoral**, **los Apagadores** y `vela1`…`vela8` | La directora de la Academia Cirial, la guardia del Consejo de la Mecha y los alumnos. | El Juramento Roto (Cine de Almagre) |
+| **Madame Dúplex** | Fotocopiadora de la planta 50 de Sinergia: a doble cara y con dos caras (`back`: la fría, con la etiqueta BANDEJA 2). Pestañas, labios rojos, sombrerito con redecilla, bandeja de originales y ruedas. `scan`, `print`, `jam` (atasco: folios por las ranuras y ojos en espiral), `laugh`, `angry`. Voz 392 Hz, triángulo. | Desde Rejilla con amor |
+| **Lina** | La becaria 47: caja de cartón clarito con lazo rosa en la diadema y pajarita. Ojos con brillo (ya no es del todo corporativa). Voz 349 Hz, triángulo. | Desde Rejilla con amor |
 | Brote | maceta con audífonos | Lo-Fi Codes |
 | Tetera | barista del carrito de café | Lo-Fi Codes |
 | Aguada | tacita con boina (diseño de Nico) | Claude Hollywood 101 |
