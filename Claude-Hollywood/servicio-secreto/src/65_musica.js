@@ -43,8 +43,8 @@ function filmEventsSE() {
   E.push([PR.INS[0], at => spyChord(at, .7, 3)]); nanaTempano(E, PR.INS[0] + .5, PR.INS[1], .8);
   E.push([PR.CRACK, at => { crujeHielo(at, 1.2); crujeHielo(at + .5, .8); }]); E.push([47.6, at => quack(at, .5, 260)]);
   /* ---- los títulos ---- */
-  E.push([TIT_S.A, at => alientoJ(at, 3, .8)]); E.push([TIT_S.A + .3, at => spyChord(at, 1, 2.8)]); theme(E, TIT_S.A + 2.4, TIT_S.END - .3, { v: .55, drums: true });
-  for (let k = 0; k < 14; k++) E.push([TIT_S.A + 4.4 + k * .32, at => stepTap(at, .25, 1300)]);
+  theme(E, TIT_S.A, TIT_S.END, { drums: true, chords: true }); E.push([TIT_S.END - .1, at => spyChord(at, .9, 2.6)]);
+  { const D = (TIT_S.END - TIT_S.A) / 4; E.push([TIT_S.A + .2, at => esquiJ(at, 1.6, 1)]); E.push([TIT_S.A + D, at => { for (let k = 0; k < 6; k++) clincJ(at + k * .22, .8); }]); E.push([TIT_S.A + 2 * D, at => { whoosh(at, .5, .8, 600, 1800); quack(at + 1, .7, 320); }]); E.push([TIT_S.A + 3 * D, at => alientoJ(at, 2, .8)]); }
   /* ---- la plaza ---- */
   valsPatin(E, PLZ.A + .4, PLZ.FUENTE[0], .8); for (let t = PLZ.A + .5; t < PLZ.END; t += 2.2) E.push([t + hsh(t, 5) * .6, at => chirp(at, .3)]);
   E.push([85.0, at => quack(at, .6, 300)]); E.push([98.4, at => quack(at, .5, 300)]); E.push([PLZ.FUENTE[0], at => spyChord(at, .6, 2.4)]); E.push([104.0, at => quack(at, .5, 260)]);
@@ -104,6 +104,8 @@ function filmEventsSE() {
   E.push([EPS.CARD, at => spyChord(at, 1.1, 3)]); theme(E, EPS.CARD + 1.4, EPS.END, { v: .55, drums: true });
   /* ---- créditos ---- */
   theme(E, CRED.A, CRED.END - 1, { v: .5, drums: true }); E.push([CRED.END - 1.4, at => spyChord(at, .8, 1.4)]);
+  /* ---- las voces: un bleep por letra de cada diálogo ---- */
+  for (const b of FILM.bleeps || []) E.push([b.t, at => bleep(at, b)]);
   return E;
 }
 function placeSE(t) {

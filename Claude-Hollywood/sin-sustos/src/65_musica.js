@@ -114,6 +114,8 @@ function filmEventsSS() {
   E.push([VU.BOO, at => booJ(at, 1)]); E.push([450.0, at => { selloJ(at, 1.3); confetiJ(at + .4, .8); }]); E.push([VU.FIN[0], at => { pad([53, 57, 60, 65], at, 3, .9); piano(77, at, .6); piano(81, at + .1, .5); }]);
   /* ---- créditos ---- */
   motivo(E, CRD.A, CRD.END - 1, FERMIN_T, { v: .36, brass: .8, box: true, drums: true, bass: true, bpm: 132 });
+  /* ---- las voces: un bleep por letra de cada diálogo ---- */
+  for (const b of FILM.bleeps || []) E.push([b.t, at => bleep(at, b)]);
   return E.filter(Boolean);
 }
 function riserJS(at, dur, v = 1) { tone(220, at, dur, .02 * v, 'triangle', 660); noiseHit(at, dur, { type: 'bandpass', f: 800, f2: 3000, q: 2, vol: .02 * v, atk: dur * .8 }); }

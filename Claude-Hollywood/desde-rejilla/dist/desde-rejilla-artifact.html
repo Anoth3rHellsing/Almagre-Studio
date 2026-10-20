@@ -2966,6 +2966,108 @@ npcDef('lina', 'Lina', 'Becaria nº 47 de Sinergia; escribe a A.G.U.A. «desde R
     for (const [x, y, c] of [[cx + 2, 0, 'P'], [cx + 3, 0, 'p'], [cx + 4, 0, 'P'], [cx + 1, 0, 'P'], [cx + 5, 0, 'P']]) g[y][x] = c;   // el lazo
     if (o.sad) { g[4][cx - 3] = 'K'; g[4][cx + 2] = 'K'; } });
 Object.assign(ELENCO.lina, { pelicula: 'Desde Rejilla con amor' });
+/* =====================================================================
+   AL SERVICIO SECRETO DEL ESTANQUE · el Profesor Témpano, los cubitos, Ramiro de pingüino y Lina de invierno
+   ===================================================================== */
+/* EL PROFESOR TÉMPANO · congelador industrial vertical (el del sótano de la cafetería de Sinergia, 1994). Esmalte blanco con sombras
+   azules, escarcha en la cabeza (cejas) y bigote de carámbanos; la cara va en el panel de arriba y la puerta, debajo, con el tirador
+   cromado, el termómetro y la placa. Opciones: blink, happy, angry, wide, sad, talk (el bigote se mueve), blow (aliento por la boca
+   y la rejilla), open (puerta abierta: estantes, luz y la tarta de 1994), warm 0…1 (se le derrite la escarcha y el termómetro sube). */
+ELENCO.tempano = {
+  nombre: 'Profesor Témpano', rol: 'Congelador industrial jubilado de la cafetería de Sinergia; quiere congelar Almagre para que nada cambie', pelicula: 'Al servicio secreto del estanque',
+  voz: { base: 131, paso: 1.02, onda: 'sine' },
+  pal: { K: PXK, E: [230, 238, 242], e: [190, 208, 222], d: [146, 168, 188], F: [248, 252, 255], f: [206, 226, 242], I: [214, 238, 252, 220], H: [222, 228, 236], h: [120, 132, 148],
+    k: [40, 46, 60], B: [90, 190, 255], b: [40, 120, 210], T: [255, 255, 255], R: [226, 60, 64], r: [150, 30, 40], G: [150, 162, 176], C: [236, 240, 244], i: [34, 58, 96], j: [56, 90, 140], n: [150, 176, 204], m: [120, 146, 176],
+    L: [210, 240, 255], P: [246, 160, 190], p: [214, 110, 150], Y: [255, 214, 120], W: [250, 246, 236] },
+  cell: 3.4, foot: 13, faceRect: [1, 0, 27, 19],
+  frame(o = {}) {
+    const W = 28, Hh = 45, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; }, warm = clamp(o.warm ?? 0);
+    const X0 = 3, X1 = 24;
+    /* el mueble: panel de arriba (cara), junta, puerta, rejilla y patas */
+    for (let y = 5; y <= 40; y++) for (let x = X0; x <= X1; x++) set(x, y, x >= X1 - 1 ? 'd' : x === X0 || y === 5 ? 'e' : 'E');
+    for (let x = X0; x <= X1; x++) set(x, 18, 'G');
+    for (let y = 41; y <= 42; y++) for (let x = X0; x <= X1; x++) set(x, y, 'k'); for (let x = X0 + 2; x <= X1 - 2; x += 2) set(x, 41, o.blow ? 'F' : 'h');
+    for (const x of [5, 6, 21, 22]) { set(x, 43, 'k'); set(x, 44, 'k'); }
+    /* la escarcha de la cabeza: costra irregular con picos, y carámbanos que cuelgan (menos cuanto más caliente) */
+    const crust = [3, 2, 2, 1, 2, 3, 2, 1, 1, 2, 3, 2, 2, 1, 2, 2, 3, 2, 1, 2, 2, 3, 2, 3];
+    for (let x = X0 - 1; x <= X1 + 1; x++) { const hgt = Math.round((crust[(x + 1) % crust.length] + 2) * (1 - warm * .7)); for (let y = 6 - hgt; y <= 6; y++) set(x, y, y === 6 ? 'f' : 'F'); }
+    if (warm < .6) for (const x of [4, 9, 14, 19, 23]) { set(x, 7, 'I'); if (x % 2) set(x, 8, 'I'); }
+    if (warm > .3) for (const [x, y] of [[6, 8], [12, 7], [20, 8], [24, 9]]) set(x, y, 'L');
+    /* la cara: panel de mandos azul acero (para que la escarcha blanca se lea), cejas de escarcha, ojos, bigote de carámbanos */
+    for (let y = 8; y <= 17; y++) for (let x = 5; x <= 22; x++) set(x, y, y === 8 || x === 5 ? 'm' : 'n');
+    const EY = 11, ex = [8, 16];
+    for (const x0 of ex) { const L = x0 < 12, ang = o.angry ? 1 : 0, sad = o.sad ? 1 : 0;
+      for (let d = -1; d <= 3; d++) { const tilt = ang ? (L ? (d >= 2 ? 1 : 0) : (d <= 0 ? 1 : 0)) : sad ? (L ? (d <= 0 ? 1 : 0) : (d >= 2 ? 1 : 0)) : 0, yy = EY - 2 + tilt; set(x0 + d, yy, 'F'); set(x0 + d, yy - 1, 'F'); }
+      if (o.blink) { set(x0, EY + 1, 'k'); set(x0 + 1, EY + 1, 'k'); set(x0 + 2, EY + 1, 'k'); }
+      else if (o.happy) { set(x0, EY + 1, 'k'); set(x0 + 1, EY, 'k'); set(x0 + 2, EY + 1, 'k'); }
+      else { for (let dy = 0; dy <= 1; dy++) for (let d = 0; d <= 2; d++) set(x0 + d, EY + dy, 'T'); set(x0 + 1, EY + 1, 'k'); set(x0 + 2, EY + 1, 'k'); set(x0 + 2, EY, 'B');
+        if (o.wide) { for (let d = 0; d <= 2; d++) set(x0 + d, EY - 1, 'T'); set(x0 + 1, EY, 'k'); } } }
+    set(21, 9, Math.floor((o.t ?? 0) * 2) % 2 ? 'R' : 'r');   // el piloto rojo
+    const mw = o.talk ? 1 : 0;
+    for (let x = 8; x <= 19; x++) set(x, 13, 'F'); for (let x = 7; x <= 20; x++) set(x, 14, 'F'); for (let x = 9; x <= 18; x++) set(x, 15, x === 13 || x === 14 ? 'n' : 'f');
+    if (warm < .8) { for (const x of [7, 20]) { set(x, 15, 'F'); set(x, 16, 'I'); set(x, 17 - mw, 'I'); } for (const x of [10, 17]) set(x, 16 + (mw && x % 2 ? -1 : 0), 'I'); }
+    if (o.blow || o.wide) for (let y = 15; y <= 16; y++) for (let x = 12; x <= 15; x++) set(x, y, 'k');
+    else if (o.talk) for (let x = 12; x <= 15; x++) set(x, 16, 'k');
+    else if (o.happy) { set(11, 16, 'k'); for (let x = 12; x <= 15; x++) set(x, 17, 'k'); set(16, 16, 'k'); }
+    else if (o.sad) { for (let x = 12; x <= 15; x++) set(x, 16, 'k'); set(11, 17, 'k'); set(16, 17, 'k'); }
+    else for (let x = 12; x <= 15; x++) set(x, 16, 'h');
+    /* la puerta */
+    if (o.open) {
+      for (let y = 19; y <= 40; y++) for (let x = X0 + 1; x <= X1 - 1; x++) set(x, y, y < 21 ? 'L' : x < X0 + 3 || x > X1 - 3 ? 'j' : 'i');
+      for (const y of [26, 33, 39]) for (let x = X0 + 1; x <= X1 - 1; x++) set(x, y, 'G');
+      /* la tarta de 1994 en el estante de arriba: bizcocho rosa, nata, una vela */
+      for (let y = 22; y <= 25; y++) for (let x = 8; x <= 17; x++) set(x, y, y === 22 ? 'W' : y === 24 ? 'P' : 'p'); for (let x = 9; x <= 16; x += 2) set(x, 23, 'W'); set(12, 21, 'R'); set(12, 20, 'Y');
+      for (const [x0, c] of [[6, 'B'], [11, 'Y'], [16, 'P'], [19, 'W']]) for (let y = 29; y <= 32; y++) { set(x0, y, c); set(x0 + 1, y, c); }   // tarros y helados
+      for (let y = 34; y <= 38; y++) for (let x = 7; x <= 20; x++) set(x, y, (x + y) % 3 ? 'f' : 'F');   // el cajón con hielo
+      /* la puerta abierta, de canto, a la izquierda (con su tirador) */
+      for (let y = 18; y <= 41; y++) for (let x = 0; x <= 2; x++) set(x, y, x === 0 ? 'e' : 'E'); for (let y = 24; y <= 34; y++) set(1, y, 'H');
+    } else {
+      for (let y = 22; y <= 34; y++) { set(21, y, 'H'); set(22, y, 'h'); } set(21, 21, 'h'); set(21, 35, 'h');   // el tirador
+      const lvl = Math.round(lerp(4, 13, warm)); for (let y = 22; y <= 36; y++) { set(6, y, 'K'); set(8, y, 'K'); set(7, y, y > 36 - lvl ? (warm > .5 ? 'R' : 'b') : 'C'); } set(7, 21, 'K'); for (let x = 6; x <= 8; x++) set(x, 37, warm > .5 ? 'R' : 'b');   // el termómetro
+      for (let x = 11; x <= 17; x++) { set(x, 36, 'h'); set(x, 38, 'h'); set(x, 37, x % 2 ? 'C' : 'k'); }   // la placa TÉMPANO · 1994
+      for (let y = 20; y <= 39; y++) set(X1 - 1, y, 'd');
+    }
+    return gridOutline(g);
+  },
+};
+/* LOS CUBITOS · cubitos de hielo con patas, translúcidos, con cejas de escarcha; dicen «¡Clinc!». Opciones: blink, wide, happy, talk,
+   legL/legR, angry (por defecto, serios), tie (pajarita: el recepcionista), ski (esquís rojos), cold (aliento). */
+ELENCO.cubito = {
+  nombre: 'Cubito', rol: 'Secuaz del Profesor Témpano: un cubito de hielo con patas', pelicula: 'Al servicio secreto del estanque',
+  voz: { base: 784, paso: 1.08, onda: 'square' },
+  pal: { K: [40, 70, 110], A: [186, 224, 248, 225], a: [140, 192, 230, 230], L: [246, 252, 255, 245], F: [252, 254, 255], k: [24, 34, 56], j: [60, 92, 130], T: [255, 255, 255], R: [220, 60, 60], h: [30, 30, 36] },
+  cell: 2.4, foot: 8,
+  frame(o = {}) {
+    const W = 17, Hh = 19, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    for (let y = 2; y <= 13; y++) for (let x = 2; x <= 14; x++) set(x, y, y <= 3 ? 'L' : x >= 13 || y >= 12 ? 'a' : 'A');
+    for (let y = 4; y <= 9; y++) set(4, y, 'L'); set(5, 4, 'L'); set(4, 10, 'L');   // el brillo
+    for (const x of [3, 9, 12]) set(x, 1, 'F'); set(8, 1, 'F');   // escarcha encima
+    const EY = 7; for (const x0 of [5, 10]) {
+      set(x0 - 1, EY - 2, 'F'); set(x0, EY - 2, 'F'); set(x0 + 1, EY - 2, 'F'); if (!o.happy && !o.wide) { o.angry === false || (set(x0 === 5 ? x0 + 1 : x0 - 1, EY - 1, 'F')); }
+      if (o.blink) { set(x0, EY + 1, 'k'); set(x0 + 1, EY + 1, 'k'); } else if (o.happy) { set(x0, EY, 'k'); set(x0 - 1, EY + 1, 'k'); set(x0 + 1, EY + 1, 'k'); }
+      else { set(x0, EY, 'k'); set(x0, EY + 1, 'k'); set(x0 + 1, EY + 1, 'k'); set(x0 + 1, EY, o.wide ? 'T' : 'k'); if (o.wide) { set(x0, EY - 1, 'k'); set(x0 + 1, EY - 1, 'k'); } } }
+    if (o.talk || o.wide) { set(7, 10, 'k'); set(8, 10, 'k'); set(7, 11, 'k'); set(8, 11, 'k'); } else if (o.happy) { set(6, 10, 'k'); set(7, 11, 'k'); set(8, 11, 'k'); set(9, 10, 'k'); } else { set(7, 10, 'k'); set(8, 10, 'k'); }
+    if (o.tie) { set(6, 13, 'h'); set(7, 13, 'h'); set(8, 13, 'k'); set(9, 13, 'h'); set(10, 13, 'h'); }
+    set(1, 8, 'a'); set(1, 9, 'a'); set(15, 8, 'a'); set(15, 9, 'a');   // bracitos
+    const lens = [3 - (o.legL ? 2 : 0), 3 - (o.legR ? 2 : 0)]; [[5, lens[0]], [10, lens[1]]].forEach(([c0, L]) => { for (let k = 0; k < L; k++) { set(c0, 14 + k, 'j'); set(c0 + 1, 14 + k, 'j'); } });
+    if (o.ski) for (let x = 1; x <= 16; x++) set(x, 17, 'R');
+    return gridOutline(g);
+  },
+};
+/* RAMIRO DE PINGÜINO (el disfraz de la Tetera): cabeza y lomo negros, pechera blanca, pajarita roja; sin fedora */
+ELENCO.pinguino = { ...ELENCO.ramiro, nombre: 'El señor Pingüino', rol: 'Ramiro Lagos disfrazado de pingüino ejecutivo («de la Antártida»)', pelicula: 'Al servicio secreto del estanque',
+  pal: { ...ELENCO.ramiro.pal, G: [36, 38, 50], g: [22, 24, 32], B: [246, 246, 240], W: [246, 246, 240], S: [44, 46, 60], s: [26, 28, 38], R: [214, 50, 60], r: [140, 30, 40] },
+  frame(o = {}) { const g = ELENCO.ramiro.frame({ ...o, spy: false, fedora: false, nohat: true }); for (const [x, c] of [[8, 'R'], [9, 'R'], [10, 'r'], [11, 'R'], [12, 'R']]) if (g[11][x] !== '.') g[11][x] = c; if (!o.blink) { g[8][8] = 'W'; g[9][8] = 'W'; } return g; } };
+/* la bufanda roja de Ramiro (o.scarf) para el invierno: se añade al cuadro de siempre */
+{ const F0 = ELENCO.ramiro.frame; ELENCO.ramiro.pal.R = [206, 46, 54]; ELENCO.ramiro.pal.r = [140, 26, 36];
+  ELENCO.ramiro.frame = function (o = {}) { const g = F0.call(this, o); if (o.scarf) { for (let x = 7; x <= 12; x++) if (g[11][x] !== '.') g[11][x] = x % 2 ? 'R' : 'r'; for (const [x, y] of [[6, 12], [6, 13], [5, 14]]) if (g[y] && g[y][x] !== undefined) g[y][x] = y % 2 ? 'R' : 'r'; } return g; }; }
+/* LINA DE INVIERNO: el gorro de lana rosa con pompón y la bufanda a rayas */
+ELENCO.linaI = { ...ELENCO.lina, nombre: 'Lina', rol: 'Agente en prácticas de A.G.U.A. (antes becaria 47); gorro de pompón y paraguas rosa', pelicula: 'Al servicio secreto del estanque',
+  pal: { ...ELENCO.lina.pal, Q: [214, 60, 84], q: [246, 236, 230] },
+  frame(o = {}) { const g = gridPad(ELENCO.lina.frame(o), 5);
+    gridPut(g, 3, 0, ['.....KKK......', '....KTTTK.....', '....KTTTK.....', '..KKKPPPKKK...', '.KPPpPPpPPpPK.', 'KPPpPPpPPpPPPK', 'KQqQqQqQqQqQqK']);
+    for (let x = 4; x <= 15; x++) { g[13][x] = x % 2 ? 'Q' : 'q'; g[14][x] = x % 2 ? 'q' : 'Q'; } for (let y = 15; y <= 18; y++) { g[y][12] = y % 2 ? 'Q' : 'q'; g[y][13] = 'Q'; }
+    return g; } };
 const NPCS = ['mateo', 'ines', 'lucia', 'anselmo', 'carmen', 'ivan', 'nora'];
 /* ---------- cuadro → lienzo (con caché) ---------- */
 const PX_CACHE = new Map();
@@ -5883,6 +5985,8 @@ function filmEventsSS() {
   E.push([VU.BOO, at => booJ(at, 1)]); E.push([450.0, at => { selloJ(at, 1.3); confetiJ(at + .4, .8); }]); E.push([VU.FIN[0], at => { pad([53, 57, 60, 65], at, 3, .9); piano(77, at, .6); piano(81, at + .1, .5); }]);
   /* ---- créditos ---- */
   motivo(E, CRD.A, CRD.END - 1, FERMIN_T, { v: .36, brass: .8, box: true, drums: true, bass: true, bpm: 132 });
+  /* ---- las voces: un bleep por letra de cada diálogo ---- */
+  for (const b of FILM.bleeps || []) E.push([b.t, at => bleep(at, b)]);
   return E.filter(Boolean);
 }
 function riserJS(at, dur, v = 1) { tone(220, at, dur, .02 * v, 'triangle', 660); noiseHit(at, dur, { type: 'bandpass', f: 800, f2: 3000, q: 2, vol: .02 * v, atk: dur * .8 }); }
@@ -5919,7 +6023,9 @@ function filmAudioInitSS() { filmAudioInitJ(); AU.vol = 4.2; auBed('traffic', AU
      · naranjos en alcorques, bancos mirando a la fuente, faroles de hierro.
    drawPlaza(t, o): o.ren (0 abandonada … 1 renovada), o.water (0…1 agua de la fuente; por defecto = ren), o.night (0…1),
      o.fiesta (guirnaldas de papel picado), o.flag (bandera en el balcón), o.items(put, t), o.fx(t), o.lit (ventanas encendidas 0…1),
-     o.lampRot ([ángulo por farola], para doblarlas), o.balcony(t) y o.kiosco(t) (lo que pasa en el balcón y en el quiosco), o.hour.
+     o.lampRot ([ángulo por farola], para doblarlas), o.balcony(t) y o.kiosco(t) (lo que pasa en el balcón y en el quiosco), o.hour,
+     o.snow (0…1: nieve en el suelo, la fuente helada, gorros de nieve en el quiosco, los naranjos, los bancos, los faroles y la cornisa;
+     llamar antes a plazaNievePaint() en la carga).
    Personajes: de pie en el adoquín (y 0) entre z 400 y 900; en el balcón, y 640 en z 1720; en el quiosco, y 70.
    ===================================================================== */
 const PZ = { ZA: 1800, X0: -4600, X1: 4600, Z0: 150, FU: { x: 0, z: 1000, r: 230, h: 50 }, KI: { x: -1500, z: 1250, r: 260, h: 70, col: 320 },
@@ -6058,6 +6164,19 @@ function plazaFlag(t, x, y, z, k = 1) {
   const m = P[5]; ctx.fillStyle = 'rgb(250,206,80)'; ctx.beginPath(); ctx.arc(m[0], m[1] + H_ / 2, 16 * k * s, 0, TAU); ctx.fill();
 }
 /* ---------- la plaza entera ---------- */
+/* ---------- la nieve (o.snow): el suelo nevado con el camino pisado, la fuente helada y los gorros de nieve ---------- */
+function plazaNievePaint() { if (PZX.snowT) return; const T = tex(1200, 1000, .8), g = T.g, r = mulberry32(240); g.fillStyle = 'rgb(236,242,250)'; g.fillRect(0, 0, 1200, 1000);
+  for (let i = 0; i < 90; i++) { const x = r() * 1200, y = r() * 1000, rx = 60 + r() * 200, gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, `rgba(${r() < .6 ? '180,198,228' : '255,255,255'},${.25 + r() * .25})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rx, y - rx, rx * 2, rx * 2); }
+  for (let i = 0; i < 26; i++) { const x = r() * 1200, y = r() * 1000, a = r() * TAU; for (let k = 0; k < 7; k++) { g.fillStyle = 'rgba(150,170,206,.28)'; g.beginPath(); g.ellipse(x + Math.cos(a) * k * 22 + (k % 2 ? 5 : -5), y + Math.sin(a) * k * 22, 4, 7, a, 0, TAU); g.fill(); } }
+  for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(255,255,255,${.4 + r() * .6})`; g.fillRect(r() * 1200, r() * 1000, 1.2, 1.2); }
+  PZX.snowT = T; }
+function pzNieveCap(x, y, z, w, h = 8) { const p = PJ(x, y, z), s = PS(z); ctx.fillStyle = 'rgb(246,250,255)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], w * s, h * s, 0, PI, TAU); ctx.fill(); ctx.fillStyle = 'rgba(170,196,226,.5)'; ctx.fillRect(p[0] - w * s, p[1] - 1 * s, w * 2 * s, 2 * s); }
+function pzNieveFuente(t, k) { const F = PZ.FU, inn = octo(F.x, F.z, F.r - 26, -F.h + 4), rim = octo(F.x, F.z, F.r - 12, -F.h - 2), P = poly3(inn); ctx.save(); ctx.globalAlpha = k;
+  if (P) { ctx.fillStyle = 'rgb(200,226,244)'; ctx.fill(P); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.2; ctx.stroke(P); } const R = poly3(rim); if (R) { ctx.strokeStyle = 'rgb(248,252,255)'; ctx.lineWidth = Math.max(2, 18 * PS(F.z)); ctx.stroke(R); }
+  pzNieveCap(F.x, -172, F.z, 78, 12); const s = PS(F.z); for (let i = 0; i < 9; i++) { const a = PJ(F.x - 70 + i * 17, -166, F.z - 30); ctx.fillStyle = 'rgba(214,238,252,.9)'; ctx.beginPath(); ctx.moveTo(a[0] - 3 * s, a[1]); ctx.lineTo(a[0] + 3 * s, a[1]); ctx.lineTo(a[0], a[1] + (14 + (i % 3) * 10) * s); ctx.fill(); } ctx.restore(); }
+function pzNieveKiosco(k) { const K = PZ.KI, roofB = octo(K.x, K.z, K.r + 30, -K.h - K.col), apex = [K.x, -K.h - K.col - 190, K.z], cut = roofB.map(p => [lerp(p[0], apex[0], .3), lerp(p[1], apex[1], .3), lerp(p[2], apex[2], .3)]);
+  const order = [0, 1, 2, 3, 4, 5, 6, 7].sort((a, b) => (roofB[b][2] + roofB[(b + 1) % 8][2]) - (roofB[a][2] + roofB[(a + 1) % 8][2])); ctx.save(); ctx.globalAlpha = k;
+  for (const i of order) { const j = (i + 1) % 8, P = poly3([cut[i], cut[j], apex]); if (P) { ctx.fillStyle = roofB[i][2] > K.z ? 'rgb(214,226,240)' : 'rgb(246,250,255)'; ctx.fill(P); } } ctx.restore(); }
 function drawPlaza(t, o = {}) {
   lightsBegin(); T0();
   const ren = clamp(o.ren ?? 1), water = clamp(o.water ?? ren * 2 - 1), N = clamp(o.night ?? 0), Z = PZ.ZA;
@@ -6068,6 +6187,7 @@ function drawPlaza(t, o = {}) {
   /* el suelo de adoquín y el anillo de la fuente */
   for (let k = Math.floor(PZ.X0 / 1200); k * 1200 < PZ.X1; k++) hplane(PZX.cob, k * 1200, k * 1200 + 1200, PZ.Z0, Z + 520, 0);
   { const R = PZ.FU.r + 170, P = poly3(octo(PZ.FU.x, PZ.FU.z, R, -.5)); if (P) { ctx.fillStyle = cssc(mixc([150, 140, 126], [200, 186, 160], ren), .9); ctx.fill(P); ctx.strokeStyle = 'rgba(80,70,60,.4)'; ctx.lineWidth = 1.5; ctx.stroke(P); } }
+  const SN = clamp(o.snow ?? 0); if (SN > 0 && PZX.snowT) for (let k = Math.floor(PZ.X0 / 1200); k * 1200 < PZ.X1; k++) hplane(PZX.snowT, k * 1200, k * 1200 + 1200, PZ.Z0, Z + 520, -.3, { a: SN * .92 });
   /* el Ayuntamiento, la escalinata y el balcón */
   put(Z + 1, () => { for (const [x, vis] of [[-900, CAM.x < -900], [900, CAM.x > 900]]) if (vis) { const P = poly3([[x, -1300, Z], [x, -1300, Z + 420], [x, 0, Z + 420], [x, 0, Z]]); if (P) { ctx.fillStyle = cssc(mixc([150, 136, 116], [196, 160, 120], ren)); ctx.fill(P); } } });
   put(Z + .5, () => { if (ren < 1) bill(PZX.ayto[0], 0, 0, Z); if (ren > 0) bill(PZX.ayto[1], 0, 0, Z, { a: ren }); ctx.globalAlpha = 1;
@@ -6080,16 +6200,19 @@ function drawPlaza(t, o = {}) {
   for (let k = 0; k < 3; k++) put(Z - 40 - k * 46, () => box3({ x0: -260 + k * 30, x1: 260 - k * 30, y0: -(3 - k) * 18, y1: 0, z0: Z - 46 - k * 46, z1: Z - k * 46 }, { front: mixc([170, 160, 146], [214, 204, 188], ren), top: mixc([186, 176, 160], [232, 224, 208], ren), left: [150, 140, 126], right: [150, 140, 126] }));
   put(PZ.BAL.z0 - 1, () => { const B = PZ.BAL; box3({ x0: B.x0, x1: B.x1, y0: B.y - 14, y1: B.y + 6, z0: B.z0, z1: Z }, { front: mixc([176, 166, 150], [240, 232, 214], ren), bottom: [130, 120, 108], top: mixc([186, 176, 160], [236, 226, 210], ren) });
     const s = PS(B.z0); ctx.strokeStyle = 'rgb(40,38,40)'; ctx.lineWidth = Math.max(1, 2.5 * s); const a = PJ(B.x0, B.y - 14, B.z0), b = PJ(B.x1, B.y - 14, B.z0), h = 45 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1] - h); ctx.lineTo(b[0], b[1] - h); for (let x = B.x0; x <= B.x1; x += 22) { const p = PJ(x, B.y - 14, B.z0); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - h); } ctx.stroke();
+    if (SN > 0) { ctx.globalAlpha = SN; pzNieveCap(0, B.y - 14, B.z0 + 2, (B.x1 - B.x0) / 2 + 10, 7); ctx.globalAlpha = 1; }
     if (o.flag ?? ren > .5) plazaFlag(t, B.x1 - 10, B.y - 14, B.z0 + 10, .8); if (o.balcony) o.balcony(t); });
+  if (SN > 0) put(Z - .2, () => { const a = PJ(-900, -1304, Z - 1), b = PJ(900, -1280, Z - 1); ctx.fillStyle = cssc([246, 250, 255], SN); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); for (let i = 0; i < 30; i++) { const q = PJ(-880 + i * 60, -1280, Z - 1), s = PS(Z); ctx.fillStyle = cssc([214, 238, 252], .9 * SN); ctx.beginPath(); ctx.moveTo(q[0] - 3 * s, q[1]); ctx.lineTo(q[0] + 3 * s, q[1]); ctx.lineTo(q[0], q[1] + (12 + (i % 4) * 9) * s); ctx.fill(); } });
   /* las fachadas vecinas */
   if (PZX.sides) facadesDraw(PZX.sides, t, { night: N, lod: 'auto', litP: .4 });
   /* la fuente y el quiosco */
-  put(PZ.FU.z, () => plazaFountain(t, ren, water));
-  put(PZ.KI.z, () => plazaKiosco(t, ren, { bulbs: o.fiesta, night: N, items: o.kiosco ? () => o.kiosco(t) : null }));
+  put(PZ.FU.z, () => { plazaFountain(t, ren, water); if (SN > 0) pzNieveFuente(t, SN); });
+  put(PZ.KI.z, () => { plazaKiosco(t, ren, { bulbs: o.fiesta, night: N, items: o.kiosco ? () => o.kiosco(t) : null }); if (SN > 0) pzNieveKiosco(SN); });
   /* naranjos, bancos, faroles, hierbajos y basura */
-  PZ.TREES.forEach(([x, z], i) => put(z, () => { if (ren < 1) bill(PZX.tree[i][0], x, 0, z); if (ren > 0) bill(PZX.tree[i][1], x, 0, z, { a: ren }); ctx.globalAlpha = 1; }));
-  PZ.BENCHES.forEach(([x, z, rot], i) => put(z, () => bill(PZX.bench, x, 0, z, { sx: Math.cos(rot) < 0 ? -1 : 1 })));
-  PZ.LAMPS.forEach(([x, z], i) => put(z, () => { const rot = o.lampRot ? o.lampRot[i] || 0 : 0; bill(PZX.farol, x, 0, z, rot ? { rot, px: 0, py: 0 } : {}); if (N > .05) { const p = PJ(x, -390, z), s = PS(z); LGT(p[0], p[1], 300 * s, '255,214,150', .55 * N); LGT(p[0], PJ(x, 0, z)[1], 240 * s, '255,200,140', .3 * N); } }));
+  PZ.TREES.forEach(([x, z], i) => put(z, () => { if (ren < 1) bill(PZX.tree[i][0], x, 0, z); if (ren > 0) bill(PZX.tree[i][1], x, 0, z, { a: ren }); ctx.globalAlpha = 1;
+    if (SN > 0) { ctx.globalAlpha = SN; for (const [dx, dy, w] of [[-120, -470, 90], [40, -530, 110], [150, -460, 80], [-40, -420, 70]]) pzNieveCap(x + dx, dy, z - 2, w, 22); ctx.globalAlpha = 1; } }));
+  PZ.BENCHES.forEach(([x, z, rot], i) => put(z, () => { bill(PZX.bench, x, 0, z, { sx: Math.cos(rot) < 0 ? -1 : 1 }); if (SN > 0) { ctx.globalAlpha = SN; pzNieveCap(x, -50, z - 1, 104, 6); pzNieveCap(x, -88, z - 1, 102, 4); ctx.globalAlpha = 1; } }));
+  PZ.LAMPS.forEach(([x, z], i) => put(z, () => { const rot = o.lampRot ? o.lampRot[i] || 0 : 0; bill(PZX.farol, x, 0, z, rot ? { rot, px: 0, py: 0 } : {}); if (SN > 0 && !rot) { ctx.globalAlpha = SN; pzNieveCap(x, -420, z - 1, 20, 8); ctx.globalAlpha = 1; } if (N > .05) { const p = PJ(x, -390, z), s = PS(z); LGT(p[0], p[1], 300 * s, '255,214,150', .55 * N); LGT(p[0], PJ(x, 0, z)[1], 240 * s, '255,200,140', .3 * N); } }));
   if (ren < 1) for (let i = 0; i < 26; i++) { const x = (hsh(i, 31) - .5) * 6000, z = 300 + hsh(i, 32) * 1400; if (Math.hypot(x - PZ.FU.x, (z - PZ.FU.z) * 1.4) < 300) continue; put(z, () => bill(i % 4 === 3 ? PZX.trash[i % 2] : PZX.weeds[i % 3], x, 0, z, { a: 1 - ren })); }
   if (o.fiesta) put(560, () => { papelPicado(t, PZ.LAMPS[0], PZ.LAMPS[4], -380, 60); papelPicado(t, PZ.LAMPS[1], PZ.LAMPS[5], -380, 60); papelPicado(t, PZ.LAMPS[0], PZ.LAMPS[1], -390, 80, 22); });
   if (o.items) o.items(put, t);
@@ -7598,21 +7721,29 @@ function sceneJunta(t) {
   postFx(t, { tone: [214, 220, 255], vig: .6 });
   fadeTo('#000', 1 - seg(t, 0, 1.6)); if (t > SJ.END - 1.4) fadeTo('#000', seg(t, SJ.END - 1.4, SJ.END));
 }
-/* ---------- los títulos: la barra de luz de una fotocopiadora barre el cristal y deja el título; luego sale la copia, gris ---------- */
+/* ---------- los títulos, como los del primer caso: cuatro fondos de color, siluetas en pose, aviones y folios que caen, y el tema de espías ---------- */
 function sceneTitulos(t) {
-  const u = t - TIT_D.A, k = insK(); fill('#0c0e12');
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const gl = ctx.createLinearGradient(0, 0, 0, H); gl.addColorStop(0, 'rgb(24,30,40)'); gl.addColorStop(1, 'rgb(14,16,22)'); ctx.fillStyle = gl; ctx.fillRect(W * .08, H * .1, W * .84, H * .8);
-  ctx.strokeStyle = 'rgba(150,240,255,.15)'; ctx.lineWidth = 2 * k; ctx.strokeRect(W * .08, H * .1, W * .84, H * .8);
-  const sweep = clamp(u / 3.2), by = H * .1 + sweep * H * .8;
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, by); ctx.clip();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgb(250,246,236)'; ctx.font = `${120 * k}px "Bebas Neue", sans-serif`; ctx.fillText('DESDE REJILLA', W / 2, H * .36); ctx.fillStyle = 'rgb(246,120,170)'; ctx.fillText('CON AMOR', W / 2, H * .5);
-  ctx.fillStyle = 'rgb(214,226,236)'; ctx.font = `600 ${30 * k}px "Josefin Sans", sans-serif`; ctx.fillText('Ramiro Lagos · Agente de A.G.U.A.', W / 2, H * .64); ctx.restore();
-  if (sweep < 1) { ctx.fillStyle = 'rgba(150,240,255,.9)'; ctx.fillRect(W * .08, by - 3 * k, W * .84, 6 * k); const g2 = ctx.createLinearGradient(0, by - 80 * k, 0, by); g2.addColorStop(0, 'rgba(150,240,255,0)'); g2.addColorStop(1, 'rgba(150,240,255,.25)'); ctx.fillStyle = g2; ctx.fillRect(W * .08, by - 80 * k, W * .84, 80 * k); }
-  /* la copia: el mismo título, gris y torcido, que sale por abajo */
-  if (u > 5.4) { const c = sm(clamp((u - 5.4) / 1.2)); ctx.globalAlpha = c * .8; ctx.translate(W / 2, H * .8); ctx.rotate(-.04); ctx.fillStyle = 'rgb(140,142,146)'; ctx.font = `${48 * k}px "Bebas Neue", sans-serif`; ctx.fillText('DESDE REJILLA CON AMOR  (copia)', 0, 0); }
-  ctx.restore(); T0();
-  fadeTo('#000', 1 - seg(t, TIT_D.A, TIT_D.A + .4)); if (t > TIT_D.END - .6) fadeTo('#000', seg(t, TIT_D.END - .6, TIT_D.END));
+  const k = insK(), A = TIT_D.A, D = (TIT_D.END - A) / 4, ph = Math.min(3, Math.floor((t - A) / D)), a = t - A - ph * D, cell = Math.round(H / 42);
+  fill(['#f07aa8', '#8a909c', '#2f8f88', '#0c0e12'][ph]);
+  /* folios que bajan girando en todas las fases */
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 22; i++) { const sp = .07 + hsh(i, 1) * .08, p = ((t - A) * sp + hsh(i, 2)) % 1, x = hsh(i, 3) * W + Math.sin((t - A) * 1.6 + i) * 30 * k, y = H * (p * 1.3 - .15), w = (26 + hsh(i, 4) * 26) * k;
+    ctx.save(); ctx.translate(x, y); ctx.rotate((t - A) * (hsh(i, 5) - .5) * 2 + i); ctx.scale(1, Math.cos((t - A) * 2 + i)); ctx.fillStyle = ph === 3 ? 'rgba(246,120,170,.25)' : 'rgba(255,255,255,.35)'; ctx.fillRect(-w / 2, -w * .7, w, w * 1.4); ctx.restore(); } ctx.restore(); T0();
+  if (ph === 0) { const x = lerp(-W * .15, W * .24, eio(clamp(a / 1.2)));
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 5; i++) { const u = ((a * .35 + i / 5) % 1), px = lerp(-W * .1, W * 1.1, u), py = H * (.2 + i * .12) + Math.sin(u * 8 + i) * 20 * k; ctx.save(); ctx.translate(px, py); ctx.rotate(-.15 + Math.sin(u * 8 + i) * .1); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(40 * k, 0); ctx.lineTo(-30 * k, -18 * k); ctx.lineTo(-18 * k, 0); ctx.lineTo(-30 * k, 14 * k); ctx.closePath(); ctx.fill(); ctx.restore(); } ctx.restore(); T0();
+    blitPx(silCanvas('ramiro', { spy: true, feet: true, step: Math.floor(a * 6) % 2 }, '#3a1020'), x, H * .86, cell); titleText('ALMAGRE STUDIOS PRESENTA', W * .66, H * .5, 64 * k, '#3a1020', { a: clamp((a - .5) / .5), spacing: 6 * k }); }
+  if (ph === 1) { blitPx(silCanvas('duplex', { laugh: true }, '#2a2c34'), W * .84, H * .92, cell * .8, { a: clamp(a / .6) }); titleText('RAMIRO LAGOS', W * .38, H * .5, 150 * k, '#f6ead6', { a: clamp(a / .5), spacing: 10 * k }); }
+  if (ph === 2) { const mx = W * .5;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(mx - 30 * k, 0, mx + 30 * k, 0); g.addColorStop(0, 'rgba(220,250,255,0)'); g.addColorStop(.5, `rgba(220,250,255,${.55 + .2 * Math.sin(a * 9)})`); g.addColorStop(1, 'rgba(220,250,255,0)'); ctx.fillStyle = g; ctx.fillRect(mx - 30 * k, 0, 60 * k, H); ctx.restore(); T0();
+    blitPx(silCanvas('ramiro', { spy: true, chop: true, feet: true, kick: true }, '#0f2a2a'), W * .3, H * .9, cell, { rot: -.1 + Math.sin(a * 3) * .05 });
+    blitPx(copiaCanvas({ chop: true, kick: true }), W * .7, H * .9, cell, { flip: true, rot: .1 - Math.sin(a * 3) * .05, a: clamp((a - .3) / .4) });
+    titleText('EN', W * .5, H * .18, 110 * k, '#f6ead6', { a: clamp((a - .6) / .4), spacing: 8 * k }); }
+  if (ph === 3) { const sweep = clamp(a / 1.4), by = H * .12 + sweep * H * .62;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, W, by); ctx.clip(); titleText('DESDE REJILLA', W / 2, H * .36, 130 * k, '#f6ead6', { spacing: 10 * k }); titleText('CON AMOR', W / 2, H * .52, 130 * k, '#f67aaa', { spacing: 10 * k }); ctx.restore();
+    if (sweep < 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(150,240,255,.9)'; ctx.fillRect(W * .08, by - 3 * k, W * .84, 6 * k); ctx.restore(); }
+    titleText('una misión de A.G.U.A.', W / 2, H * .68, 52 * k, '#f6ead6', { a: clamp((a - 1.4) / .5), font: '"Caveat", cursive', weight: 600 });
+    if (a > 2.1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clamp((a - 2.1) / .4) * .8; ctx.translate(W * .72, H * .84); ctx.rotate(-.05); ctx.fillStyle = 'rgb(140,142,146)'; ctx.font = `${40 * k}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.fillText('(y su copia)', 0, 0); ctx.restore(); } T0(); }
+  if (a < .18 && ph > 0) fadeTo('#fff', (1 - a / .18) * .6);
+  fadeTo('#000', 1 - seg(t, A, A + .4)); if (t > TIT_D.END - .5) fadeTo('#000', seg(t, TIT_D.END - .5, TIT_D.END));
 }
 /* ---------- la plaza: Ramiro dormido en la fuente; el avión rosa ---------- */
 const FUENTE_Y = 50;
@@ -7918,8 +8049,8 @@ function filmEventsDR() {
   valsDuplex(E, SJ.IN[0] + .4, SJ.FLASH - .4, 1); E.push([SJ.TURN[0], at => spyChord(at, .5, 1.6)]); E.push([SJ.FLASH - .4, at => barridoJ(at, .8, 1.2)]); E.push([SJ.FLASH, at => { thump(at, .5, 60); noiseHit(at, .4, { type: 'highpass', f: 3000, vol: .08 }); }]);
   villain(E, 33.0, SJ.END - .6, .6); E.push([35.0, at => { for (let k = 0; k < 3; k++) tone(520 - k * 40, at + k * .3, .2, .04, 'triangle'); }]);
   /* ---- los títulos ---- */
-  E.push([TIT_D.A, at => barridoJ(at, 3.2, 1.3)]); E.push([TIT_D.A + .2, at => spyChord(at, 1, 2.6)]); theme(E, TIT_D.A + 2.4, TIT_D.END - .3, { v: .55, drums: true });
-  E.push([TIT_D.A + 5.4, at => { chucJ(at, 1); chucJ(at + .4, 1); }]);
+  theme(E, TIT_D.A, TIT_D.END, { drums: true, chords: true }); E.push([TIT_D.END - .1, at => spyChord(at, .9, 2.6)]);
+  E.push([TIT_D.A + .2, at => avionJ(at, 2.6, 1)]); E.push([TIT_D.A + 3, at => papelJ(at, 2.4, .6)]); E.push([TIT_D.A + 6, at => { chucJ(at, 1); chucJ(at + .4, 1); }]); E.push([TIT_D.A + 9, at => barridoJ(at, 1.4, 1.2)]);
   /* ---- la plaza ---- */
   for (let t = PL.A + .3; t < PL.END; t += 1.8) E.push([t + hsh(t, 5) * .5, at => chirp(at, .45)]);
   E.push([PL.AV[0], at => avionJ(at, PL.AV[1] - PL.AV[0], 1)]); E.push([PL.AV[1], at => { tone(900, at, .08, .03, 'sine'); thump(at, .1, 300); }]); E.push([60.4, at => quack(at, .7, 320)]);
@@ -7974,6 +8105,8 @@ function filmEventsDR() {
   E.push([431.0, at => quack(at, .7, 300)]); E.push([EP.CARD, at => spyChord(at, 1.1, 3)]); theme(E, EP.CARD + 1.4, EP.END, { v: .55, drums: true });
   /* ---- créditos ---- */
   theme(E, CRD.A, CRD.END - 1, { v: .5, drums: true }); E.push([CRD.END - 1.4, at => spyChord(at, .8, 1.4)]);
+  /* ---- las voces: un bleep por letra de cada diálogo ---- */
+  for (const b of FILM.bleeps || []) E.push([b.t, at => bleep(at, b)]);
   return E;
 }
 /* la persecución por el cuartel: surf rápido */

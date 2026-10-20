@@ -28,8 +28,8 @@ function filmEventsDR() {
   valsDuplex(E, SJ.IN[0] + .4, SJ.FLASH - .4, 1); E.push([SJ.TURN[0], at => spyChord(at, .5, 1.6)]); E.push([SJ.FLASH - .4, at => barridoJ(at, .8, 1.2)]); E.push([SJ.FLASH, at => { thump(at, .5, 60); noiseHit(at, .4, { type: 'highpass', f: 3000, vol: .08 }); }]);
   villain(E, 33.0, SJ.END - .6, .6); E.push([35.0, at => { for (let k = 0; k < 3; k++) tone(520 - k * 40, at + k * .3, .2, .04, 'triangle'); }]);
   /* ---- los títulos ---- */
-  E.push([TIT_D.A, at => barridoJ(at, 3.2, 1.3)]); E.push([TIT_D.A + .2, at => spyChord(at, 1, 2.6)]); theme(E, TIT_D.A + 2.4, TIT_D.END - .3, { v: .55, drums: true });
-  E.push([TIT_D.A + 5.4, at => { chucJ(at, 1); chucJ(at + .4, 1); }]);
+  theme(E, TIT_D.A, TIT_D.END, { drums: true, chords: true }); E.push([TIT_D.END - .1, at => spyChord(at, .9, 2.6)]);
+  E.push([TIT_D.A + .2, at => avionJ(at, 2.6, 1)]); E.push([TIT_D.A + 3, at => papelJ(at, 2.4, .6)]); E.push([TIT_D.A + 6, at => { chucJ(at, 1); chucJ(at + .4, 1); }]); E.push([TIT_D.A + 9, at => barridoJ(at, 1.4, 1.2)]);
   /* ---- la plaza ---- */
   for (let t = PL.A + .3; t < PL.END; t += 1.8) E.push([t + hsh(t, 5) * .5, at => chirp(at, .45)]);
   E.push([PL.AV[0], at => avionJ(at, PL.AV[1] - PL.AV[0], 1)]); E.push([PL.AV[1], at => { tone(900, at, .08, .03, 'sine'); thump(at, .1, 300); }]); E.push([60.4, at => quack(at, .7, 320)]);
@@ -84,6 +84,8 @@ function filmEventsDR() {
   E.push([431.0, at => quack(at, .7, 300)]); E.push([EP.CARD, at => spyChord(at, 1.1, 3)]); theme(E, EP.CARD + 1.4, EP.END, { v: .55, drums: true });
   /* ---- créditos ---- */
   theme(E, CRD.A, CRD.END - 1, { v: .5, drums: true }); E.push([CRD.END - 1.4, at => spyChord(at, .8, 1.4)]);
+  /* ---- las voces: un bleep por letra de cada diálogo ---- */
+  for (const b of FILM.bleeps || []) E.push([b.t, at => bleep(at, b)]);
   return E;
 }
 /* la persecución por el cuartel: surf rápido */
