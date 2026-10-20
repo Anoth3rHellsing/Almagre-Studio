@@ -1,8 +1,8 @@
 /* =====================================================================
    DESDE REJILLA CON AMOR · EPÍLOGO (Lina se muda a Almagre; el avión de los becarios) Y CRÉDITOS
    ===================================================================== */
-const EP = { A: 410.0, LINA: [410.6, 414.0], AV: [419.0, 422.2], NOTA: [423.0, 428.4], ROSA: [428.4, 429.6], CARD: 432.6, END: 438.0 };
-const CRD = { A: 438.0, END: 452.0 };
+const EP = { A: 450.0, LINA: [450.6, 454.0], AV: [459.0, 462.2], NOTA: [463.0, 468.4], ROSA: [468.4, 469.6], CARD: 472.6, END: 478.0 };
+const CRD = { A: 478.0, END: 492.0 };
 /* la nota de los becarios (inserto): «Desde Rejilla, con amor» con caritas */
 function notaBecarios(t, t0, t1) {
   insFondo([60, 80, 90]); const k = insK(), u = t - t0, w = 820 * k, h = 560 * k, rot = -.025;
@@ -21,9 +21,9 @@ function sceneEpilogo(t) {
   SOL.on = 1; camSet(t < EP.LINA[1] ? camKeys(t, [[EP.A, push(wide, .96)], [EP.LINA[1], wide]]) : t < EP.AV[0] ? duo : t < EP.NOTA[0] ? duck : t < EP.CARD ? duo : camKeys(t, [[EP.CARD, duo], [EP.END, push(wide, .95)]]));
   drawPlaza(t, { ren: 1, water: 1, hour: 9.6, flag: true,
     items: put_ => {
-      actor(put_, 'ramiro', { ...(t > EP.ROSA[1] + 1.4 ? { spy: true, shades: true } : {}), blink: t < 414.4, quack: win(t, 418.0, 418.6) || win(t, 431.0, 431.6), happy: win(t, 418.0, 421.0), wide: win(t, 422.0, 423.0) }, 0, FUENTE_Y + Math.sin(t * 2) * 2, 1000, { shadow: false });
-      actor(put_, 'lina', { ...(lu > 0 && lu < 1 ? walk(t, .25) : {}), happy: true, talk: talk(414.6, 417.6), blink: blinkAt(t, 47) }, lerp(-900, -230, lu), 0, 760, { flip: false, after: () => ssMaleta(lerp(-900, -230, lu) - 26, 2, 759) });
-      if (t > EP.ROSA[0]) actor(put_, 'rosa', { happy: true, talk: talk(429.0, 430.8), blink: blinkAt(t, 7) }, lerp(-1200, -380, sm(ru)), 0, 820, { flip: false });
+      actor(put_, 'ramiro', { ...(t > EP.ROSA[1] + 1.4 ? { spy: true, shades: true } : {}), blink: t < 454.4, quack: win(t, 458.0, 458.6) || win(t, 471.0, 471.6), happy: win(t, 458.0, 461.0), wide: win(t, 462.0, 463.0) }, 0, FUENTE_Y + Math.sin(t * 2) * 2, 1000, { shadow: false });
+      actor(put_, 'lina', { ...(lu > 0 && lu < 1 ? walk(t, .25) : {}), happy: true, talk: talk(454.6, 457.6), blink: blinkAt(t, 47) }, lerp(-900, -230, lu), 0, 760, { flip: false, after: () => ssMaleta(lerp(-900, -230, lu) - 26, 2, 759) });
+      if (t > EP.ROSA[0]) actor(put_, 'rosa', { happy: true, talk: talk(469.0, 470.8), blink: blinkAt(t, 7) }, lerp(-1200, -380, sm(ru)), 0, 820, { flip: false });
       if (au > 0 && au < 1) put_(900, () => { const [x, y, z, r] = avionVuelo(au, [900, 300, 640], [0, FUENTE_Y + 38, 990]); avionPapel(x, y, z, r, [248, 248, 244]); });
       if (t > EP.AV[1] && t < EP.NOTA[0]) put_(999, () => avionPapel(4, FUENTE_Y + 38, 999, -.3, [248, 248, 244]));
     } });

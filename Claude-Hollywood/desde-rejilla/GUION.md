@@ -35,10 +35,12 @@ Tercera película de Ramiro Lagos, después de *Licencia para graznar* y *Solo s
 | 3:34–4:12 | El vestíbulo | La torre de Sinergia tiene un arco de escáner para las visitas. El becario de seguridad: «Visitas, por el escáner». Ramiro pasa y el arco parpadea: «COPIA REALIZADA». Por la ranura de atrás, sin que nadie lo vea, sale **Ramiro Copia**, que se va hacia el autobús. Ramiro y Lina suben en el ascensor. |
 | 4:12–5:18 | La copistería | En la planta 50, Madame Dúplex los espera: «Bienvenido, agente. Gracias por dejarse copiar». Los becarios meten a Ramiro en una caja con el sello ARCHIVO. Ella da el monólogo: «Una copia no se moja, no grazna, no sonríe. Su copia ya va camino de su cuartel». Sube al tejado. Lina corta la cinta con un clip: «¿Por qué me ayudas?». «Porque vi una fiesta. Y quiero otra». Cuac-fu contra los becarios en una tormenta de folios. |
 | 5:18–5:46 | Mientras tanto, el cuartel | Ramiro Copia llega a A.G.U.A.: «Cuec». Rosa: «¿Qué tal Rejilla, agente?». La Tetera le ofrece un vaso de agua: «¿Agua? Qué asco». Se miran: «Ese no es Ramiro». La Tetera saca la goma de borrar. |
-| 5:46–6:44 | El tejado | Amanece. El Gran Escáner se calienta: «COPIANDO ALMAGRE 12 %… 47 %… 88 %». Madame Dúplex está en la consola. Ramiro y Lina llegan. Ella se da la vuelta: «¿Original o copia?». Dispara folios; Ramiro los esquiva. Saca el espejo de bolsillo y lo pone en el haz: Madame Dúplex se ve, se copia, se copia otra vez… «ATASCO DE PAPEL · BANDEJA 2». ¡PFFFT! Se queda en el 99 %. |
-| 6:44–6:58 | Los folios | Sobre la calle de Rejilla llueven folios de colores, y los becarios los cogen y sonríen. En el cuartel, Ramiro Copia se queda en un folio en blanco justo antes de que la Tetera lo borre: «…Ya no hace falta». |
-| 6:58–7:24 | Epílogo | La plaza de Almagre, por la mañana. Ramiro flota en la fuente y Lina, ya vecina, riega las macetas del kiosco. Llega un avión de papel: «Desde Rejilla, con amor. Los becarios», con caritas sonrientes. Rosa: «Buen trabajo, agente». «Cuac». Rótulo: «RAMIRO LAGOS VOLVERÁ EN *AL SERVICIO SECRETO DEL ESTANQUE*». |
-| 7:24–7:38 | Créditos | |
+| 5:34–5:50 | El tejado | Amanece. El Gran Escáner se calienta: «COPIANDO ALMAGRE 12 %… 47 %… 88 %». Madame Dúplex está en la consola. Ramiro y Lina llegan. Ella se da la vuelta: «¿Original… o copia?». |
+| 5:50–6:30 | El duelo en espejo | «Da igual. ¡Copia de ataque!»: Madame Dúplex imprime una copia de Ramiro, que nace de un folio («Cuec»). «Dos patos. Un tejado». Cuac-fu en espejo: cada golpe es el mismo golpe (¡PAF!, ¡PAF!, ¡ZAS! en el aire). Lina: «¡Hace todo lo que usted hace!». Ramiro mira los charcos de la lluvia de anoche, que reflejan el amanecer y a los dos: «Todo, no». Salta hacia atrás a un charco (¡CHOF!) y la copia, que lo imita, salta al otro. Un pato está en su casa en el agua; a la copia se le corre la tinta («¡¿Cuec?!… Cuec…») hasta quedarse en un folio mojado. «¡Mis copias no se mojan!». «Esta sí». «¡Pues tres!»: tres copias marchan hacia Ramiro. Lina corre al depósito del agua del tejado y abre la llave: el chorro moja a dos; Ramiro remata a la tercera a aletazos desde su charco (¡PLAF!). «¡Choque de ala, agente!». «¡Basta de copias! ¡Al archivo!». |
+| 6:30–7:14 | El espejo | Madame Dúplex dispara folios; Ramiro los esquiva. Lina lo lanza y él pone el espejo de bolsillo en el haz: la Madame se ve, se copia, se copia otra vez… «ATASCO DE PAPEL · BANDEJA 2». ¡PFFFT! Se queda en el 99 %. Llueven folios de colores. |
+| 7:14–7:30 | Los folios | Sobre la calle de Rejilla llueven folios de colores, y los becarios los cogen y sonríen. En el cuartel, Ramiro Copia se queda en un folio en blanco justo antes de que la Tetera lo borre: «…Ya no hace falta». |
+| 7:30–7:58 | Epílogo | La plaza de Almagre, por la mañana. Ramiro flota en la fuente y Lina, ya vecina, riega las macetas del kiosco. Llega un avión de papel: «Desde Rejilla, con amor. Los becarios», con caritas sonrientes. Rosa: «Buen trabajo, agente». «Cuac». Rótulo: «RAMIRO LAGOS VOLVERÁ EN *AL SERVICIO SECRETO DEL ESTANQUE*». |
+| 7:58–8:12 | Créditos | |
 
 ## Música
 - **El acorde de espías** de las anteriores (`spyChord`), el bajo de surf y la caja.
@@ -47,6 +49,7 @@ Tercera película de Ramiro Lagos, después de *Licencia para graznar* y *Solo s
 - **Foley:**
   - la copiadora (barrido de luz, el chuc-chuc, el pitido de atasco y el PFFFT);
   - la lluvia y el autobús;
+  - el duelo: golpes con chispas de tóner, el ¡CHOF! de los charcos, la tinta que corre (siseo que baja), la rueda del depósito y el chorro;
   - el arco del escáner y el ascensor;
   - el cuac-fu, las cajas y los folios;
   - el avión de papel.

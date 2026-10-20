@@ -17,11 +17,11 @@ function cubitoPR(t) {
 }
 function ramiroPR(t) {
   if (t < PR.BURST) return null;
-  if (t < PR.RUN[0]) return { x: MUNECO[0], z: MUNECO[1], f: { ...SPYW, shades: true, quack: win(t, 19.6, 20.2), blink: blinkAt(t, 1) } };
+  if (t < PR.RUN[0]) return { x: MUNECO[0], z: MUNECO[1], f: { ...SPYW, shades: true, quack: win(t, 19.6, 20.2) || hablaPico('ramiro', t), blink: blinkAt(t, 1) } };
   if (t < PR.SLIP) { const u = seg(t, PR.RUN[0], PR.SLIP); return { x: lerp(MUNECO[0], 400, u), z: lerp(MUNECO[1], 820, u), f: { ...SPYW, shades: true, ...waddle(t) } }; }
   if (t < 31.0) { const u = seg(t, PR.SLIP, 31.0); return { x: lerp(400, 1300, 1 - (1 - u) * (1 - u)), z: lerp(820, 840, u), y: u < .1 ? hop(u * 10, 20) : 0, f: { ...SPYW, shades: true, wide: true }, rot: -PI / 2 * clamp(u * 6) }; }
   if (t < 32.4) { const u = seg(t, 31.0, 32.4); return { x: 1300, z: 840, f: { ...SPYW, shades: true }, rot: -PI / 2 * (1 - sm(u)) }; }
-  return { x: 1300, z: 840, f: { ...SPYW, shades: true, quack: win(t, 47.6, 48.2), wide: win(t, PR.CRACK, 47.4), blink: blinkAt(t, 1) }, flip: t < PR.PICK && t > 33 ? false : false };
+  return { x: 1300, z: 840, f: { ...SPYW, shades: true, quack: win(t, 47.6, 48.2) || hablaPico('ramiro', t), wide: win(t, PR.CRACK, 47.4), blink: blinkAt(t, 1) }, flip: t < PR.PICK && t > 33 ? false : false };
 }
 function scenePrologo(t) {
   if (t >= PR.INS[0] && t < PR.INS[1]) return tarjetaTempano(t, ...PR.INS);
@@ -98,7 +98,7 @@ function scenePlazaS(t) {
       /* el puesto de chocolate y Valeria */
       put_(STALL_P[1], () => { bill(EQX.stall, STALL_P[0], 0, STALL_P[1], { k: .8 }); const st = PJ(STALL_P[0] + 40, -100, STALL_P[1] - 2); steamPuffs(t, toPx(st)[0], toPx(st)[1], 20 * PS(STALL_P[1]) * U, 1, { n: 10 }); });
       actor(put_, 'valeria', { happy: true, blink: blinkAt(t, 8) }, STALL_P[0] + 30, 0, STALL_P[1] - 120, { flip: true });
-      actor(put_, 'ramiro', { feet: true, scarf: true, ...(rWalk ? waddle(t) : {}), quack: win(t, 85.0, 85.6) || win(t, 98.4, 99.0) || win(t, 104.0, 104.6), blink: blinkAt(t, 1), wide: win(t, PLZ.BEEP, PLZ.BEEP + 1) }, Rx, 0, Rz, { flip: t > PLZ.RUN[0], after: () => relojPato(t, Rx + 6, 22, Rz - 1, t > PLZ.BEEP && t < PLZ.RUN[0] + 1) });
+      actor(put_, 'ramiro', { feet: true, scarf: true, ...(rWalk ? waddle(t) : {}), quack: win(t, 98.4, 99.0) || hablaPico('ramiro', t), blink: blinkAt(t, 1), wide: win(t, PLZ.BEEP, PLZ.BEEP + 1) }, Rx, 0, Rz, { flip: t > PLZ.RUN[0], after: () => relojPato(t, Rx + 6, 22, Rz - 1, t > PLZ.BEEP && t < PLZ.RUN[0] + 1) });
       if (t > PLZ.CHOCO[0] + 4 && t < PLZ.RUN[0]) put_(Rz - 1, () => { const p = PJ(Rx + 20, -30, Rz - 1), s = PS(Rz); ctx.fillStyle = 'rgb(236,90,120)'; ctx.fillRect(p[0] - 4 * s, p[1] - 9 * s, 8 * s, 9 * s); steamPuffs(t, toPx(p)[0], toPx(p)[1] - 9 * s * U, 6 * s * U, .8, { n: 6 }); });
       if (li > 0) actor(put_, 'linaI', { ...(li < 1 || ru > 0 ? walk(t, .26) : {}), happy: t > 93 && !win(t, 99.6, 103), wide: win(t, 99.6, 101.6) || win(t, 107.6, 109.0), blink: blinkAt(t, 47) }, Lx, 0, Lz, { flip: t < PLZ.RUN[0] });
       /* huellas cuadradas en la nieve del borde de la fuente */
@@ -124,7 +124,7 @@ function ramiroCT(t) {
   if (t < CTL.WALK[1]) { const u = seg(t, CTL.WALK[0], CTL.WALK[1]); return { x: lerp(CU.TUBE.x - 14, -360, u), z: lerp(CU.TUBE.z, 660, u), f: { ...SPYW, ...(u > 0 && u < 1 ? waddle(t) : {}) } }; }
   if (t < CTL.LAB[0]) return { x: -360, z: 660, f: { ...SPYW, shades: t > 133, blink: blinkAt(t, 1) } };
   if (t < CTL.LAB[1]) { const u = seg(t, ...CTL.LAB); return { x: lerp(-360, LAB_S.x, u), z: lerp(660, LAB_S.z, u), f: { ...SPYW, ...waddle(t) } }; }
-  if (t < CTL.GO[0]) return { x: LAB_S.x, z: LAB_S.z, f: pen ? { feet: true, quack: win(t, 168.4, 169.0) || win(t, 180.4, 181.0), blink: blinkAt(t, 1), wide: win(t, CTL.BEEP[0], CTL.BEEP[0] + 1.2) } : { ...SPYW, shades: true, blink: blinkAt(t, 1) }, pen, flip: win(t, CTL.BEEP[0], 182) };
+  if (t < CTL.GO[0]) return { x: LAB_S.x, z: LAB_S.z, f: pen ? { feet: true, quack: hablaPico('pinguino', t), blink: blinkAt(t, 1), wide: win(t, CTL.BEEP[0], CTL.BEEP[0] + 1.2) } : { ...SPYW, shades: true, blink: blinkAt(t, 1) }, pen, flip: win(t, CTL.BEEP[0], 182) };
   const u = seg(t, ...CTL.GO); return { x: lerp(LAB_S.x, CU.TUBE.x - 14, u), z: lerp(LAB_S.z, CU.TUBE.z, u), f: { feet: true, ...(u < 1 ? waddle(t) : {}) }, pen: true, flip: true };
 }
 function linaCT(t) {

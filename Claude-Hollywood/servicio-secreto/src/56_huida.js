@@ -31,19 +31,19 @@ function sceneCamaraF(t) {
   postFx(t, { tone: [226, 238, 255], vig: .55 }); fadeTo('#000', 1 - seg(t, CMF.A, CMF.A + .4)); if (t > CMF.END - .5) fadeTo('#fff', seg(t, CMF.END - .5, CMF.END));
 }
 /* ---------- la persecución ---------- */
-const XR_K = [[406.0, -150], [411.0, 700], [420.0, 2600], [432.0, 5200], [440.0, 6900], [452.0, 8500], [459.0, 9450], [461.6, 9900]];
+const XR_K = [[406.0, -150], [411.0, 1300], [420.0, 5200], [432.0, 10400], [440.0, 13800], [452.0, 17000], [459.0, 18900], [461.6, 19800]];
 const keyLerp = (t, K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 0; i < K.length - 1; i++) if (t < K[i + 1][0]) return lerp(K[i][1], K[i + 1][1], (t - K[i][0]) / (K[i + 1][0] - K[i][0])); return K[K.length - 1][1]; };
 const xr = t => keyLerp(t, XR_K);
 function sceneHuida(t) {
   const talk = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0, X = xr(t), jumped = t > PER.JUMP, ju = t - PER.JUMP;
-  const gap1 = lerp(800, 320, seg(t, 412, 434)), gap2 = lerp(1000, 560, seg(t, 414, 452)), X1 = t < PER.SLIP ? X - gap1 : Math.min(LAD.SNOWMAN - 30, xr(PER.SLIP) - gap1 + (t - PER.SLIP) * 300), X2 = X - gap2, av = t < PER.AV0 ? null : Math.min(LAD.JUMP - 150, X - 2000 + seg(t, PER.AV0, PER.JUMP) ** .6 * 1600);
+  const gap1 = lerp(1000, 420, seg(t, 412, 434)), gap2 = lerp(1300, 700, seg(t, 414, 452)), X1 = t < PER.SLIP ? X - gap1 : Math.min(LAD.SNOWMAN - 30, xr(PER.SLIP) - gap1 + (t - PER.SLIP) * 700), X2 = X - gap2, av = t < PER.AV0 ? null : Math.min(LAD.JUMP - 150, X - 2000 + seg(t, PER.AV0, PER.JUMP) ** .6 * 1600);
   const camX = jumped ? xr(PER.JUMP) + ju * 260 + 100 : X + (t < 412 ? -200 : -240), k = t < 412 ? 1.2 : t < 445 ? 1.5 : t < 449 ? 1.25 : 1.3;
   SHX = t > PER.RUMBLE && t < 458 ? (hsh(Math.floor(t * 30), 3) - .5) * 8 * insK() : 0;
   fill('#89a');
-  laderaDraw(t, { cam: { x: camX, k, dy: jumped ? ladY(camX) - ladY(LAD.JUMP) + ju * 20 : 0 }, dusk: seg(t, PER.A, PER.END), av, spa: t < 414, trail: X, snowmanHit: t > PER.CRASH ? t - PER.CRASH : -1,
+  laderaDraw(t, { cam: { x: camX, k, dy: jumped ? ladY(camX) - ladY(LAD.JUMP) + ju * 20 : 0 }, dusk: seg(t, PER.A, PER.END), av, spa: t < 414, trail: X, speed: jumped ? 0 : seg(t, 409, 413), snowmanHit: t > PER.CRASH ? t - PER.CRASH : -1,
     items: (S, kk) => {
       /* los cubitos esquiadores */
-      for (let i = 0; i < 3; i++) { const Xs = X - lerp(1100, 700, seg(t, 414, 450)) - i * 160; if (av !== null && Xs < av + 120) continue; if (t < 413 + i * .4) continue; const p = S(Xs); ladSprite('cubito', { ski: true, wide: av !== null, legL: Math.floor(t * 6 + i) % 2 }, p[0], p[1], kk, { rot: ladAng(Xs) }); }
+      for (let i = 0; i < 3; i++) { const Xs = X - lerp(1400, 900, seg(t, 414, 450)) - i * 200; if (av !== null && Xs < av + 120) continue; if (t < 413 + i * .4) continue; const p = S(Xs); ladSprite('cubito', { ski: true, wide: av !== null, legL: Math.floor(t * 6 + i) % 2 }, p[0], p[1], kk, { rot: ladAng(Xs) }); }
       /* las motos de nieve (la primera se estrella contra el muñeco) */
       const moto = (Xm, spin, rid) => { const p = S(Xm), a = ladAng(Xm) + spin, ks = kk; camPantalla(); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(a); ctx.scale(ks, ks); motoNieve(t, 0, 0, FOC, { riders: [], lights: true, spray: true }); ctx.restore(); T0();
         rid.forEach(([id, f], i) => { const lx = (-20 - i * 34) * ks, ly = -44 * ks; ladSprite(id, f, p[0] + lx * Math.cos(a) - ly * Math.sin(a), p[1] + lx * Math.sin(a) + ly * Math.cos(a), kk, { rot: a }); }); };

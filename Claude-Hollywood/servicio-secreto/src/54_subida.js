@@ -13,7 +13,7 @@ function sceneTeleferico(t) {
   postFx(t, { tone: [255, 246, 236], vig: .45 }); fadeTo('#000', 1 - seg(t, TLF.A, TLF.A + .6)); if (t > TLF.END - .6) fadeTo('#000', seg(t, TLF.END - .6, TLF.END));
 }
 /* ---------- la llegada: la explanada, las bañeras, la puerta ---------- */
-const PEN_F = (t, o = {}) => ({ feet: true, blink: blinkAt(t, 1), ...o });
+const PEN_F = (t, o = {}) => ({ feet: true, blink: blinkAt(t, 1), ...o, quack: o.quack || hablaPico('pinguino', t) });
 function sceneLlegada(t) {
   const talk = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0, u = seg(t, ...BLN.WALK), path = v => [lerp(-1340, -100, v), lerp(760, 1340, v)];
   const wide = ctEnc(-500, 1400, .7, -380, 40, 0, -200), baths = cEnc(-260, 880, 2.0, -40, 70, 200, -90);
@@ -53,19 +53,20 @@ function sceneRecepcion(t) {
 }
 function sceneBalneario(t) { if (t < BLN.DESK[0]) return sceneLlegada(t); return sceneRecepcion(t); }
 /* ---------- el salón del Profesor: el monólogo, el «cuac», el aliento y el bloque de hielo ---------- */
-const R_SAL = { x: -180, z: 820 }, L_SAL = { x: -320, z: 830 }, L_HIDE = { x: -720, z: 1060 }, CAM_DOOR = { x: SLH.X - 40, z: 1080 };
+const R_SAL = { x: -160, z: 860 }, L_SAL = { x: -300, z: 870 }, L_HIDE = { x: -760, z: 1050 }, CAM_DOOR = { x: SPROF.X - 40, z: 1230 };
 function sceneSalon(t) {
-  const talk = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0, T = SLH.TEMPANO, turned = t > SAL.TURN, carry = seg(t, ...SAL.CARRY);
+  const talk = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0, T = SPROF.TEMPANO, turned = t > SAL.TURN, carry = seg(t, ...SAL.CARRY);
   const tTalk = talk(306.0, 308.8) || talk(309.2, 313.6) || talk(314.0, 319.0) || talk(319.4, 322.2) || talk(322.6, 324.8) || talk(327.0, 332.0) || talk(332.4, 335.4) || talk(335.8, 336.8) || talk(338.6, 340.0) || talk(340.4, 342.8) || talk(348.0, 350.0) || talk(350.4, 353.6) || talk(354.0, 356.0);
   const tf = { t, talk: tTalk, angry: win(t, 322.6, 325.6) || win(t, 338.6, 346.4), happy: win(t, 309.2, 313.6) || win(t, 332.4, 337.0) || t > 353.6, blow: win(t, ...SAL.BLOW), wide: win(t, SAL.LOOK, 340.0), blink: blinkAt(t, 9) };
-  const wide = cEnc(0, 1100, 1.0, -150, 40, -300, -150), tem = cEnc(T.x, T.z, 3.2, -90, 60, 700, -110), duo = cEnc(-240, 830, 3.0, -40, 70, 560, -80), chairs = cEnc(0, 1060, 1.8, -60, 60, 300, -100), blast = cEnc(-200, 1000, 1.3, -90, 50, 0, -120), carryC = x => cEnc(x, 950, 1.5, -60, 50, 200, -110);
-  SOL.on = 0; camSet(t < SAL.TURN - 1.6 ? camKeys(t, [[SAL.A, push(wide, .95)], [SAL.TURN - 1.6, wide]]) : t < 318.0 ? push(tem, 1 + seg(t, SAL.TURN, 318) * .06) : t < 319.4 ? chairs : t < 326.0 ? tem : t < 336.6 ? push(tem, 1.06) : t < 338.4 ? duo : t < 343.6 ? tem : t < 349.0 ? blast : t < SAL.CARRY[0] ? tem : carryC(lerp(-200, 500, carry)));
+  const wide = cEnc(0, 1300, .82, -220, 40, -500, -180), tem = cEnc(T.x, T.z, 3.0, -100, 70, 800, -120), duo = cEnc(-230, 870, 3.0, -40, 70, 600, -80), chairs = cEnc(0, 1100, 1.6, -80, 60, 400, -110), blast = cEnc(-120, 1150, 1.15, -110, 50, 0, -140), carryC = x => cEnc(x, 1150, 1.3, -80, 50, 200, -120);
+  SOL.on = 0; camSet(t < SAL.TURN - 1.6 ? camKeys(t, [[SAL.A, push(wide, .95)], [SAL.TURN - 1.6, wide]]) : t < 318.0 ? push(tem, 1 + seg(t, SAL.TURN, 318) * .06) : t < 319.4 ? chairs : t < 326.0 ? tem : t < 336.6 ? push(tem, 1.06) : t < 338.4 ? duo : t < 343.6 ? tem : t < 349.0 ? blast : t < SAL.CARRY[0] ? cEnc(-70, 1250, 1.5, -100, 60, 300, -130) : carryC(lerp(-200, 500, carry)));
   const blk = { x: lerp(R_SAL.x, CAM_DOOR.x, carry), z: lerp(R_SAL.z, CAM_DOOR.z, carry), y: carry > 0 && carry < 1 ? 30 + Math.abs(Math.sin(t * 8)) * 4 : 0 };
-  drawSalonHielo(t, { win: 'tarde', sled: { lights: t > 327 }, door: { open: win(t, 361.0, 364.0) ? 1 : 0 }, frost: Math.max(0, 1 - Math.abs(t - 345.4) / 1.2) * .6,
+  drawSalonProfesor(t, { sled: { lights: t > 327 }, door: { open: win(t, 361.0, 364.0) ? 1 : 0 }, console: { lever: win(t, 327, 332) ? 1 : 0 },
+    refl: [['pinguino', PEN_F(t), R_SAL.x, R_SAL.z], ['linaI', {}, L_SAL.x, L_SAL.z], ['tempano', { t }, T.x, T.z, .3]].filter((r, i) => (i !== 0 || t < SAL.FROZEN) && (i !== 2 || turned)), frost: Math.max(0, 1 - Math.abs(t - 345.4) / 1.2) * .6,
     tempano: () => { if (turned) { const f = elencoCanvas('tempano', tf), cell = pxCell('tempano', T.z), [fx, fy] = pxFoot(T.x, 0, T.z); pxShadow('tempano', T.x, T.z, 0, { w: 26 }); pxBlit(f, fx, fy, cell, { flip: t > 343.6 && t < 347 }); posMark('tempano', T.x, 0, T.z, 150); }
       else { const c = silCanvas('tempano', {}, 'rgb(40,50,80)'), cell = pxCell('tempano', T.z), [fx, fy] = pxFoot(T.x, 0, T.z); pxBlit(c, fx, fy, cell, {}); posMark('tempano', T.x, 0, T.z, 150); } },
     items: put_ => {
-      SLH.CHAIRS.forEach(([x, z], i) => put_(z - 1, () => { const c = elencoCanvas('becarioA', { blink: blinkAt(t, i + 40), wide: win(t, 322.6, 326.0) || win(t, SAL.LOOK, 341.0), happy: win(t, 312.0, 313.6) }), cell = pxCell('becarioA', z), [fx, fy] = pxFoot(x, 30, z); pxBlit(c, fx, fy, cell, { crop: 13, flip: i > 1 }); posMark('becarioA', x, 30, z, 30); }));
+      SPROF.CHAIRS.forEach(([x, z], i) => put_(z - 1, () => { const c = elencoCanvas('becarioA', { blink: blinkAt(t, i + 40), wide: win(t, 322.6, 326.0) || win(t, SAL.LOOK, 341.0), happy: win(t, 312.0, 313.6) }), cell = pxCell('becarioA', z), [fx, fy] = pxFoot(x, 30, z); pxBlit(c, fx, fy, cell, { crop: 13, flip: i > 1 }); posMark('becarioA', x, 30, z, 30); }));
       /* Ramiro: de pie, el «cuac», luego helado en su bloque (y se lo llevan) */
       if (t < SAL.FROZEN) actor(put_, 'pinguino', PEN_F(t, { quack: win(t, SAL.CUAC, SAL.CUAC + .6), wide: win(t, 340.4, SAL.FROZEN) }), R_SAL.x, 0, R_SAL.z, { flip: false });
       else if (carry < 1) put_(blk.z - .3, () => { bloqueHielo(t, 'pinguino', PEN_F(t, { wide: true }), blk.x, blk.y, blk.z, { w: 66, h: 78 }); posMark('pinguino', blk.x, blk.y, blk.z, 46); });

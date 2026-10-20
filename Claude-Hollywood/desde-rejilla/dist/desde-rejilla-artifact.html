@@ -7912,10 +7912,121 @@ function sceneCuartelCopia(t) {
 }
 
 /* =====================================================================
+   DESDE REJILLA CON AMOR · EL DUELO EN EL TEJADO (Ramiro contra su Copia)
+   Madame Dúplex imprime una copia de ataque. Pelean en espejo (cada golpe, el mismo golpe) hasta que Ramiro
+   salta a un charco de la lluvia de anoche: la copia lo imita y el agua le corre la tinta. Luego imprime tres;
+   Lina abre el depósito del agua y Ramiro remata la última a aletazos desde su charco.
+   Los charcos reflejan a quien tienen cerca (el cielo del amanecer, recortado a cada charco).
+   ===================================================================== */
+const DUE = { A: 350.0, PRINT: [350.2, 352.2], WALK: [353.0, 355.0], HITS: [355.6, 357.2, 358.8], HOP: [363.6, 365.0], MELT: [366.0, 368.6],
+  PRINT3: [375.0, 376.8], MARCH: 377.0, LINA: [377.0, 378.8], WHEEL: [379.2, 381.6], JET: [379.6, 381.4], JHIT: [380.2, 380.9], SLAP: 381.6,
+  BACK: [382.8, 384.8], FIVE: 385.0, HOME: [387.0, 388.6], END: 390.0 };
+const DUE_R = [-740, 770], DUE_C = [-520, 770], DUE_IN = [-60, 720], DUE_LT = [-640, 990];
+/* los charcos (x, z, rx, rz): dos en la zona del duelo, uno donde aterriza cada pato */
+const CHARCOS_TJ = [[-740, 650, 62, 28], [-520, 650, 62, 28], [-120, 990, 80, 30], [380, 600, 76, 28], [-300, 1180, 96, 32], [-180, 560, 54, 22]];
+const TANQUE_TJ = { x: -720, z: 1060 };
+const DUE_COP = [{ s: [-60, 700], z1: 600, v: 130, t0: 377.0 }, { s: [0, 660], z1: 640, v: 90, t0: 377.2 }, { s: [60, 730], z1: 720, v: 90, t0: 377.4 }];
+/* reflejo de un sprite ya hecho (filas invertidas y onduladas), en px de pantalla; c = lienzo, cell = tamaño de la celda */
+function reflejoPx(c, cell, fx, fy, t, o = {}) {
+  cell = Math.max(1, Math.round(cell)); const sx = o.flip ? -1 : 1, cx = (c.foot ?? c.width / 2) + .5, sq = o.sq || 1;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = o.a ?? .5;
+  for (let r = 0; r < c.height; r++) { const off = Math.round(Math.sin(t * 3.4 + r * .9) * (o.amp ?? .5)) * cell, dy = fy + (c.height - 1 - r) * cell * sq + (o.up ?? 0);
+    ctx.save(); ctx.translate(Math.round(fx - cx * cell * sx) + off, Math.round(dy)); ctx.scale(sx, 1); ctx.drawImage(c, 0, r, c.width, 1, 0, 0, c.width * cell, Math.ceil(cell * sq)); ctx.restore(); }
+  ctx.restore(); T0();
+}
+/* un charco: el cielo del amanecer, los reflejos de quien está cerca, el borde mojado y las ondas (rip = [t0, ...]) */
+function charcoTJ(t, P, dw, refl, rip = []) {
+  const [x, z, rx, rz] = P, pts = Array.from({ length: 30 }, (_, i) => { const a = i / 30 * TAU, w = 1 + .12 * Math.sin(a * 3 + x) + .08 * Math.sin(a * 5 + z); return [x + Math.cos(a) * rx * w, -.4, z + Math.sin(a) * rz * w]; }), Q = poly3(pts);
+  if (!Q) return; const a = PJ(x, -.4, z - rz), b = PJ(x, -.4, z + rz);
+  ctx.save(); const g = ctx.createLinearGradient(0, b[1], 0, a[1]); g.addColorStop(0, cssc(mixc([40, 46, 84], [120, 150, 210], dw))); g.addColorStop(1, cssc(mixc([70, 60, 96], [250, 196, 170], dw))); ctx.fillStyle = g; ctx.fill(Q);
+  ctx.clip(Q);
+  for (const r of refl) { if (Math.abs(r.x - x) > rx + 40 || r.z - z < -10 || r.z - z > 220) continue; const [fx, fy] = pxFoot(r.x, 0, r.z), up = Math.round((r.y || 0) * PS(r.z) * U); reflejoPx(r.c, r.cell, fx, fy + up, t, { flip: r.flip, a: (r.a ?? 1) * .55, sq: r.sq }); }
+  ctx.restore(); T0();
+  /* el brillo del cielo y el borde mojado */
+  ctx.save(); ctx.strokeStyle = `rgba(255,236,210,${.25 + .25 * dw})`; ctx.lineWidth = Math.max(1, 1.6 * PS(z)); for (let k = 0; k < 2; k++) { const p = PJ(x - rx * (.5 - k * .3), -.5, z - rz * (.2 - k * .3)), w = rx * (.3 - k * .1) * PS(z); ctx.beginPath(); ctx.moveTo(p[0] - w, p[1]); ctx.lineTo(p[0] + w, p[1]); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(40,40,50,.35)'; ctx.lineWidth = Math.max(1, 2 * PS(z)); ctx.stroke(Q);
+  for (const r0 of rip) { const u = (t - r0) / 1.4; if (u < 0 || u > 1) continue; for (const k of [0, .3]) { const v = clamp(u - k); if (v <= 0) continue; const R = poly3(Array.from({ length: 24 }, (_, i) => { const a = i / 24 * TAU; return [x + Math.cos(a) * rx * v, -.5, z + Math.sin(a) * rz * v]; })); if (R) { ctx.strokeStyle = `rgba(240,248,255,${.6 * (1 - v)})`; ctx.lineWidth = Math.max(1, 1.4 * PS(z)); ctx.stroke(R); } } }
+  ctx.restore();
+}
+/* salpicadura: gotas cuadradas que saltan del charco */
+function salpicaTJ(t, t0, x, z, k = 1) { const age = t - t0; if (age < 0 || age > 1.2) return; const [fx, fy] = pxFoot(x, 0, z); pxBurst(fx, fy, pxCell('ramiro', z), age, Math.round(22 * k), Math.round(x + z), [[210, 230, 250], [255, 255, 255], [150, 190, 230]], 16 * k, 26 * k, 1.1); }
+/* la copia que se derrite (u 0…1): se aplasta, se aclara, gotea tinta gris al charco; al final, un folio mojado */
+function copiaMoja(put_, t, f, x, y, z, u, o = {}) {
+  if (u <= 0) return copiaActor(put_, f, x, y, z, o);
+  put_(z - .3, () => {
+    const P = poly3(Array.from({ length: 20 }, (_, i) => { const a = i / 20 * TAU; return [x + Math.cos(a) * (8 + u * 22), -.6, z + Math.sin(a) * (4 + u * 9)]; })); if (P) { ctx.fillStyle = `rgba(70,70,78,${.45 * clamp(u * 2)})`; ctx.fill(P); }
+    if (u >= 1) { folioSuelo(x, z); const Q = poly3([[x - 18, -.7, z - 10], [x + 6, -.7, z - 12], [x + 2, -.7, z + 6], [x - 16, -.7, z + 4]]); if (Q) { ctx.fillStyle = 'rgba(150,150,160,.35)'; ctx.fill(Q); } return; }
+    const c = copiaCanvas(f, u), cell = pxCell('ramiro', z), [fx, fy] = pxFoot(x, y, z); pxBlit(c, fx, fy, cell, { flip: o.flip, a: 1 - u * .35, sq: 1 - u * .62 });
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const cw = Math.round(cell); for (let i = 0; i < 7; i++) { const dx = (hsh(i, 41) - .5) * 30 * cell, h0 = c.height * cell * (1 - u * .62) * (.2 + hsh(i, 42) * .6), len = (6 + hsh(i, 43) * 10) * cell * clamp(u * 1.6 - hsh(i, 44) * .4);
+      ctx.fillStyle = `rgba(80,80,90,${.75 * (1 - u * .4)})`; ctx.fillRect(Math.round((fx + dx) / cw) * cw, Math.round(fy - h0), cw, Math.round(len)); }
+    ctx.restore(); T0();
+  });
+}
+/* el depósito del agua del tejado: cuba en patas, tubería, rueda de la llave y el caño de arriba */
+function depositoTJ(t, open) { const { x, z } = TANQUE_TJ, s = PS(z);
+  for (const [dx, dz] of [[-50, -30], [50, -30], [-50, 30], [50, 30]]) box3({ x0: x + dx - 5, x1: x + dx + 5, y0: -190, y1: 0, z0: z + dz - 5, z1: z + dz + 5 }, { front: [80, 82, 90], right: [60, 62, 70], left: [60, 62, 70] });
+  box3({ x0: x - 70, x1: x + 70, y0: -320, y1: -190, z0: z - 44, z1: z + 44 }, { front: [150, 162, 172], top: [176, 188, 196], right: [116, 126, 136], left: [116, 126, 136] });
+  for (const yy of [-300, -210]) { const a = PJ(x - 70, yy, z - 45), b = PJ(x + 70, yy, z - 45); ctx.strokeStyle = 'rgb(96,104,114)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  { const p = PJ(x, -255, z - 45); ctx.fillStyle = 'rgb(40,90,150)'; ctx.font = `700 ${Math.max(4, 22 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('AGUA', p[0], p[1]); }
+  /* la tubería que baja a la rueda y sube al caño */
+  const pipe = [[x + 70, -210, z - 20], [x + 92, -210, z - 20], [x + 92, -70, z - 20], [x + 92, -340, z - 20], [x + 120, -350, z - 20]]; ctx.strokeStyle = 'rgb(110,116,124)'; ctx.lineWidth = Math.max(1.5, 8 * s); ctx.lineCap = 'round'; ctx.beginPath(); pipe.forEach((q, i) => { const p = PJ(...q); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); ctx.lineCap = 'butt';
+  const w = PJ(x + 92, -70, z - 24), r = 16 * s, rot = open * 6; ctx.strokeStyle = 'rgb(210,50,56)'; ctx.lineWidth = Math.max(1.5, 4 * s); ctx.beginPath(); ctx.arc(w[0], w[1], r, 0, TAU); ctx.stroke(); for (let k = 0; k < 3; k++) { const a = rot + k * PI / 3; ctx.beginPath(); ctx.moveTo(w[0] - Math.cos(a) * r, w[1] - Math.sin(a) * r); ctx.lineTo(w[0] + Math.cos(a) * r, w[1] + Math.sin(a) * r); ctx.stroke(); }
+}
+/* el chorro: parábola del caño al blanco, con gotas que corren y salpicadura al llegar (k = fuerza 0…1) */
+function chorroTJ(t, T, k) { if (k < .02) return; const N = [TANQUE_TJ.x + 124, 350, TANQUE_TJ.z - 20], pts = [];
+  for (let i = 0; i <= 24; i++) { const s = i / 24; pts.push(PJ(lerp(N[0], T[0], s), -(lerp(N[1], T[1], s) + Math.sin(s * PI) * 160), lerp(N[2], T[2], s))); }
+  const s0 = PS(N[2]), s1 = PS(T[2]); ctx.save(); ctx.lineCap = 'round';
+  for (const [wd, col] of [[13, `rgba(150,196,236,${.55 * k})`], [6, `rgba(232,246,255,${.85 * k})`]]) { ctx.strokeStyle = col; for (let i = 0; i < 24; i++) { ctx.lineWidth = Math.max(1, wd * lerp(s0, s1, i / 24) * (.7 + .3 * k)); ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke(); } }
+  ctx.fillStyle = `rgba(240,250,255,${.9 * k})`; for (let i = 0; i < 14; i++) { const s = ((t * 1.6 + i / 14) % 1), j = Math.floor(s * 24), p = pts[j], q = pts[j + 1] || p, d = lerp(s0, s1, s) * 4; ctx.fillRect(p[0] + (q[0] - p[0]) * (s * 24 - j) - d / 2 + (hsh(i, 9) - .5) * 10 * d, p[1] + (q[1] - p[1]) * (s * 24 - j) - d / 2, d, d); }
+  ctx.restore(); salpicaTJ(t, t - (t % .4), T[0], T[2], .6);
+}
+/* dónde está cada copia de las tres y cuándo la moja el agua (o el ala de Ramiro) */
+function copia3(t, i) { const C = DUE_COP[i], hit = i === 0 ? DUE.SLAP : DUE.JHIT[i - 1], tm = Math.min(t, hit), m = Math.max(0, tm - C.t0), x = C.s[0] - C.v * m, z = lerp(C.s[1], C.z1, clamp(m / 4));
+  return { x, z, born: seg(t, DUE.PRINT3[0] + i * .6, DUE.PRINT3[0] + i * .6 + .8), melt: seg(t, hit, hit + 1.0), walk: t > C.t0 && t < hit }; }
+/* lo que pasa en el duelo en el instante t: Ramiro, la copia, Lina, la cámara */
+function dueloTJ(t) {
+  const sp = { spy: true, feet: true, shades: true }, talkR = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0;
+  /* el baile en espejo: d = cuánto se acercan al centro; y = el salto del tercer golpe */
+  let d = 0, y = 0, chop = false, kick = false;
+  DUE.HITS.forEach((h, i) => { if (win(t, h - .45, h + .55)) { d = 86 * (t < h ? sm(seg(t, h - .45, h)) : 1 - sm(seg(t, h, h + .55))); if (i === 2) { y = hop(seg(t, h - .45, h + .55), 70); kick = true; } else chop = win(t, h - .2, h + .3); } });
+  const wu = seg(t, ...DUE.WALK), hu = seg(t, ...DUE.HOP), inPud = t >= DUE.HOP[1];
+  let rx, rz, ry = y, rf = { ...sp, angry: win(t, DUE.WALK[1], DUE.HOP[0]), chop, kick, ...(wu > 0 && wu < 1 ? { step: Math.floor(t * 8) % 2 } : {}) }, rflip = wu > 0 && wu < 1;
+  if (t < DUE.WALK[0]) { rx = RAM_T[0]; rz = RAM_T[1]; }
+  else if (t < DUE.HOP[0]) { rx = lerp(RAM_T[0], DUE_R[0], sm(wu)) + d; rz = lerp(RAM_T[1], DUE_R[1], sm(wu)); }
+  else if (t < DUE.BACK[0]) { rx = DUE_R[0]; rz = lerp(DUE_R[1], CHARCOS_TJ[0][1], sm(hu)); ry = hop(hu, 60) - (inPud ? 2 : 0); if (inPud) rf = { ...sp, happy: true, quack: talkR(369.4, 370.0) || talkR(380.6, 381.2), chop: win(t, DUE.SLAP - .25, DUE.SLAP + .3) }; }
+  else if (t < DUE.HOME[0]) { const u = seg(t, ...DUE.BACK); rx = lerp(CHARCOS_TJ[0][0], -480, sm(u)); rz = lerp(CHARCOS_TJ[0][1], 604, sm(u)); ry = hop(seg(t, DUE.FIVE - .3, DUE.FIVE + .3), 30); rf = { ...sp, ...(u > 0 && u < 1 ? { step: Math.floor(t * 8) % 2 } : {}), chop: win(t, DUE.FIVE - .15, DUE.FIVE + .4) }; }
+  else { const u = seg(t, ...DUE.HOME); rx = lerp(-480, RAM_T[0], sm(u)); rz = lerp(604, RAM_T[1], sm(u)); rf = { ...sp, ...(u > 0 && u < 1 ? { step: Math.floor(t * 8) % 2 } : {}) }; }
+  if (talkR(353.6, 355.0) || talkR(362.0, 363.0) || talkR(373.6, 374.4)) rf.quack = true;
+  const R = { x: rx, y: Math.max(0, ry), z: rz, f: rf, flip: rflip && t < DUE.WALK[1] };
+  /* la copia de ataque: nace junto a la Madame, camina a su puesto (espejo de Ramiro) y salta al otro charco */
+  const born = seg(t, ...DUE.PRINT), melt = seg(t, ...DUE.MELT); let cx, cz, cy = y;
+  if (t < DUE.WALK[0]) { cx = DUE_IN[0]; cz = DUE_IN[1]; } else if (t < DUE.HOP[0]) { cx = lerp(DUE_IN[0], DUE_C[0], sm(wu)) - d; cz = lerp(DUE_IN[1], DUE_C[1], sm(wu)); } else { cx = DUE_C[0]; cz = lerp(DUE_C[1], CHARCOS_TJ[1][1], sm(hu)); cy = t < DUE.HOP[1] ? hop(hu, 60) : 0; }
+  const C = { x: cx, y: cy, z: cz, born, melt, f: { spy: true, feet: true, shades: true, angry: win(t, DUE.WALK[1], DUE.HOP[0]), chop, kick, wide: t > DUE.HOP[1] + .3, quack: win(t, 352.6, 353.2) || win(t, 365.6, 366.2), ...(wu > 0 && wu < 1 ? { step: Math.floor(t * 8) % 2 } : {}) }, flip: true };
+  /* Lina: mira desde la consola, corre al depósito, abre la llave y vuelve para chocar el ala */
+  let lx = LINA_TJ[0], lz = LINA_TJ[1], lf = { wide: win(t, 359.8, 363.0) || win(t, 365.0, 368.0), happy: win(t, 369.0, 371.0) || t > DUE.SLAP + .4, arms: win(t, ...DUE.WHEEL) || win(t, DUE.FIVE - .2, DUE.FIVE + .4) ? 'up' : undefined }, lflip = false;
+  if (win(t, DUE.LINA[0], DUE.BACK[0])) { const u = seg(t, ...DUE.LINA); lx = lerp(LINA_TJ[0], DUE_LT[0], sm(u)); lz = lerp(LINA_TJ[1], DUE_LT[1], sm(u)); lflip = true; if (u < 1) Object.assign(lf, walk(t, .22)); }
+  else if (t >= DUE.BACK[0]) { const u = seg(t, ...DUE.BACK); lx = lerp(DUE_LT[0], LINA_TJ[0], sm(u)); lz = lerp(DUE_LT[1], LINA_TJ[1], sm(u)); if (u < 1) Object.assign(lf, walk(t, .22)); }
+  const L = { x: lx, z: lz, f: lf, flip: lflip, y: hop(seg(t, DUE.FIVE - .3, DUE.FIVE + .3), 20) };
+  /* el chorro: del suelo a la copia 2, de la 2 a la 3 */
+  const p1 = copia3(DUE.JHIT[0], 1), p2 = copia3(DUE.JHIT[1], 2), jt = t < DUE.JHIT[0] ? [lerp(-420, p1.x, sm(seg(t, DUE.JET[0], DUE.JHIT[0]))), 30, lerp(900, p1.z, sm(seg(t, DUE.JET[0], DUE.JHIT[0])))] : [lerp(p1.x, p2.x, sm(seg(t, DUE.JHIT[0], DUE.JHIT[1]))), 30, lerp(p1.z, p2.z, sm(seg(t, DUE.JHIT[0], DUE.JHIT[1])))];
+  const J = { T: jt, k: clamp((t - DUE.JET[0]) / .2) * clamp((DUE.JET[1] - t) / .25) };
+  return { R, C, L, J };
+}
+/* las cámaras del duelo (cEnc: x, z, escala, altura del centro, margen, z y altura de la cámara) */
+function camDuelo(t) {
+  const print = cEnc(-30, 720, 5.0, -50, 40, 420, -60), wide = cEnc(-420, 820, 2.1, -100, 40, 0, -120), duel = cEnc(-630, 760, 5.0, -34, 40, 330, -70), lina = cEnc(-420, 600, 5.0, -30, 40, 320, -50),
+    ram = cEnc(-690, 700, 5.2, -30, 40, 360, -60), pud = cEnc(-630, 690, 4.4, -20, 40, 330, -150), dux = cEnc(DUX_T[0], DUX_T[1], 4.2, -60, 40, 380, -70), five = cEnc(-450, 600, 5.0, -35, 40, 330, -60), roof = cEnc(-200, 680, 1.8, -90, 40, -100, -110);
+  let hitK = 0; for (const h of DUE.HITS) if (win(t, h, h + .35)) hitK = Math.max(hitK, 1 - (t - h) / .35);
+  if (t < 353.0) return print; if (t < 355.0) return camKeys(t, [[353.0, cEnc(-560, 740, 3.2, -40, 40, 150, -80)], [355.0, duel]]); if (t < 359.8) return shake(duel, t, hitK * .8);
+  if (t < 361.8) return lina; if (t < 363.4) return ram; if (t < 369.0) return shake(pud, t, win(t, 365.0, 365.4) ? .6 : 0); if (t < 371.6) return ram; if (t < 373.4) return dux; if (t < 374.6) return ram;
+  if (t < 377.0) return print; if (t < 382.6) return shake(wide, t, win(t, DUE.SLAP, DUE.SLAP + .3) ? .4 : 0); if (t < 386.2) return five; if (t < 388.4) return dux; return roof;
+}
+
+/* =====================================================================
    DESDE REJILLA CON AMOR · EL TEJADO (el Gran Escáner, los folios-bala, el espejo y el atasco) Y LOS FOLIOS DE COLORES
    ===================================================================== */
-const TS = { A: 334.0, POWER: [335.0, 339.4], HAZ: 339.6, PROG: [340.0, 366.0], DOOR: [343.4, 345.0], SHOTS: [351.0, 352.6, 354.2, 355.8], THROW: [359.8, 360.8], HANG: [360.8, 363.2], FALL: [363.2, 363.9], JAM: 367.6, PFF: 368.2, COLOR: 377.6, END: 394.0 };
-const FO = { A: 394.0, STOP: 395.6, COPIA: [402.6, 404.4], END: 410.0 };
+const TS = { A: 334.0, POWER: [335.0, 339.4], HAZ: 339.6, PROG: [340.0, 406.0], DOOR: [343.4, 345.0], SHOTS: [391.0, 392.6, 394.2, 395.8], THROW: [399.8, 400.8], HANG: [400.8, 403.2], FALL: [403.2, 403.9], JAM: 407.6, PFF: 408.2, COLOR: 417.6, END: 434.0 };
+const FO = { A: 434.0, STOP: 435.6, COPIA: [442.6, 444.4], END: 450.0 };
 const DUX_T = [40, 760], LINA_TJ = [-420, 600], RAM_T = [-500, 560];
 /* los folios-bala: de Madame Dúplex hacia Ramiro (u 0…1) */
 function folioBala(t, t0, A, B) { const u = (t - t0) / .7; if (u < 0 || u > 1) return; const x = lerp(A[0], B[0], u), y = lerp(A[1], B[1], u) + Math.sin(u * PI) * 20, z = lerp(A[2], B[2], u), p = PJ(x, -y, z), s = PS(z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(u * 9); ctx.fillStyle = 'rgb(250,250,246)'; ctx.fillRect(-9 * s, -6 * s, 18 * s, 12 * s); ctx.fillStyle = 'rgba(120,120,126,.5)'; ctx.fillRect(-6 * s, -2 * s, 12 * s, 1 * s); ctx.restore(); }
@@ -7926,23 +8037,45 @@ function ramiroTejado(t) {
   if (t < TS.HANG[0]) { const u = seg(t, ...TS.THROW); return { x: lerp(LINA_TJ[0], 200, u), y: lerp(60, 300, Math.sin(u * PI / 2)), z: lerp(LINA_TJ[1], 760, u), f: { ...base, wide: true }, mirror: true }; }
   if (t < TS.HANG[1]) return { x: 200 + Math.sin(t * 3) * 3, y: 300 + Math.sin(t * 5) * 4, z: 760, f: { ...base, chop: true }, mirror: true, hang: true };
   if (t < TS.FALL[1]) { const u = seg(t, ...TS.FALL); return { x: lerp(200, LINA_TJ[0] + 30, u), y: lerp(300, 66, u * u), z: lerp(760, LINA_TJ[1] - 4, u), f: { ...base, wide: true } }; }
-  return { x: LINA_TJ[0] + 50, y: 0, z: LINA_TJ[1] - 10, f: { ...base, quack: win(t, 375.6, 376.2), blink: blinkAt(t, 1) } };
+  return { x: LINA_TJ[0] + 50, y: 0, z: LINA_TJ[1] - 10, f: { ...base, quack: win(t, 415.6, 416.2), blink: blinkAt(t, 1) } };
 }
 function sceneTejado(t) {
-  const talk = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0, jam = t > TS.JAM, back = win(t, 349.0, 357.0), prog = jam ? .99 : .12 * clamp((t - TS.PROG[0]) / 2) + .87 * seg(t, ...TS.PROG), R = ramiroTejado(t), du = seg(t, ...TS.DOOR);
+  const talk = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0, jam = t > TS.JAM, back = win(t, 388.4, 397.0), prog = jam ? .99 : .12 * clamp((t - TS.PROG[0]) / 2) + .87 * seg(t, ...TS.PROG), D = win(t, DUE.A, DUE.END) ? dueloTJ(t) : null, R = D ? D.R : ramiroTejado(t), du = seg(t, ...TS.DOOR), dw = lerp(.55, 1, seg(t, TS.A, TS.END));
   const wide = cEnc(-100, 800, .95, -170, 40, -500, -170), roof = cEnc(-200, 680, 1.8, -90, 40, -100, -110), dux = cEnc(DUX_T[0], DUX_T[1], 4.2, -60, 40, 380, -70), duo = cEnc(-460, 580, 4.0, -45, 40, 250, -60), hang = cEnc(150, 760, 2.2, -220, 40, 120, -200), hangC = cEnc(210, 760, 5.0, -330, 40, 420, -320), sky = { x: 0, y: -300, z: -400, zoom: .55, ty: 200 };
-  SOL.on = 0; camSet(t < 342.0 ? camKeys(t, [[TS.A, wide], [342.0, push(wide, 1.05)]]) : t < 346.2 ? roof : t < 351.0 ? dux : t < 357.0 ? roof : t < 358.8 ? duo : t < TS.HANG[0] + 1.3 && t > TS.HANG[0] ? hangC : t < TS.FALL[1] ? hang : t < 367.4 ? dux : t < 371.0 ? camKeys(t, [[367.4, roof], [371.0, push(roof, .95)]]) : t < 377.4 ? duo : camKeys(t, [[377.4, roof], [TS.END, sky]]));
+  SOL.on = 0; camSet(D ? camDuelo(t) : t < 342.0 ? camKeys(t, [[TS.A, wide], [342.0, push(wide, 1.05)]]) : t < 346.2 ? roof : t < 391.0 ? dux : t < 397.0 ? roof : t < 398.8 ? duo : t < TS.HANG[0] + 1.3 && t > TS.HANG[0] ? hangC : t < TS.FALL[1] ? hang : t < 407.4 ? dux : t < 411.0 ? camKeys(t, [[407.4, roof], [411.0, push(roof, .95)]]) : t < 417.4 ? duo : camKeys(t, [[417.4, roof], [TS.END, sky]]));
+  /* las caras de la Madame y de Lina (en el duelo, Lina va por su cuenta) */
+  const dTalk = talk(336.0, 338.4) || talk(346.4, 349.0) || talk(349.4, 351.0) || talk(371.8, 373.4) || talk(374.8, 375.8) || talk(386.4, 388.6) || talk(401.4, 403.6) || talk(404.0, 407.4) || talk(411.0, 413.0);
+  const fD = { happy: (t < 346.0 || win(t, 352.2, 359.8)) && !jam, angry: back || win(t, 397, 401) || win(t, 366.6, 377.0) || win(t, 386.0, 388.4), back, wide: win(t, 345.0, 346.4) || win(t, 365.4, 366.6), laugh: win(t, TS.HANG[0] + .4, 404.0) && !back, jam,
+    print: win(t, 390.4, 396.6) || win(t, DUE.PRINT[0] - .2, DUE.PRINT[1]) || win(t, DUE.PRINT3[0] - .2, DUE.PRINT3[1] + .2), talk: dTalk, blink: blinkAt(t, 8) };
+  const fL = D ? { ...D.L.f, talk: talk(360.0, 361.6) || talk(370.2, 371.2) || talk(377.0, 378.4) || talk(383.4, 384.8), blink: blinkAt(t, 47) } : null;
+  /* la copia de ataque y las tres de después (folios mojados en el suelo hasta el final del tejado) */
+  const copias = [];
+  if (t > DUE.PRINT[0] && t < TS.END) { const C = D ? D.C : { x: DUE_C[0], y: 0, z: CHARCOS_TJ[1][1], born: 1, melt: 1, f: {} }; copias.push(C); }
+  if (t > DUE.PRINT3[0] && t < TS.END) for (let i = 0; i < 3; i++) { const q = copia3(t, i); if (q.born <= 0) continue; copias.push({ x: q.x, y: 0, z: q.z, born: q.born, melt: q.melt, f: { spy: true, feet: true, shades: true, angry: true, wide: q.melt > 0, ...(q.walk ? { step: Math.floor(t * 8 + i) % 2 } : {}) } }); }
+  const refl = [{ c: elencoCanvas('duplex', fD), cell: pxCell('duplex', DUX_T[1]), x: DUX_T[0], z: DUX_T[1], flip: true }];
+  if (R) refl.push({ c: elencoCanvas('ramiro', R.f), cell: pxCell('ramiro', R.z), x: R.x, y: R.y, z: R.z, flip: R.flip });
+  { const lx = D ? D.L.x : lerp(-960, LINA_TJ[0], du), lz = D ? D.L.z : LINA_TJ[1]; if (t > TS.DOOR[0]) refl.push({ c: elencoCanvas('lina', fL || {}), cell: pxCell('lina', lz), x: lx, z: lz, flip: D ? D.L.flip : false }); }
+  for (const c of copias) if (c.melt < 1) refl.push({ c: copiaCanvas(c.f, Math.max(c.melt, 1 - c.born)), cell: pxCell('ramiro', c.z), x: c.x, y: c.y, z: c.z, flip: true, sq: c.melt > 0 ? 1 - c.melt * .62 : c.born, a: c.born });
   const mirrorPos = R && R.mirror && t > TS.HANG[0] ? [R.x + 16, R.y + 30, R.z - 1] : null;
   drawTejado(t, { dawn: lerp(.55, 1, seg(t, TS.A, TS.END)), esc: { power: seg(t, ...TS.POWER), jam, dim: win(t, TS.THROW[0], TS.JAM), recoil: jam ? Math.exp(-(t - TS.JAM) * 1.5) : win(t, TS.HANG[0], TS.JAM) ? .5 : 0 }, haz: jam ? 0 : seg(t, TS.HAZ, TS.HAZ + .6), mirror: mirrorPos, prog, jam,
     items: put_ => {
+      /* los charcos de la lluvia de anoche, con lo que reflejan; el depósito del agua */
+      put_(1295, () => CHARCOS_TJ.forEach((P, i) => charcoTJ(t, P, dw, refl, i === 0 ? [DUE.HOP[1], DUE.SLAP] : i === 1 ? [DUE.HOP[1]] : [])));
+      put_(TANQUE_TJ.z, () => depositoTJ(t, seg(t, ...DUE.WHEEL)));
+      for (const c of copias) { if (c.born < 1) copiaActor(put_, c.f, c.x, c.y, c.z, { flip: true, fade: 1 - c.born, sq: .15 + .85 * c.born, a: .4 + .6 * c.born, shadow: c.born > .5 });
+        else copiaMoja(put_, t, c.f, c.x, c.y, c.z, c.melt, { flip: true, shadow: c.y < 10 }); }
+      if (D && D.J.k > .02) put_(D.J.T[2] - 1, () => chorroTJ(t, D.J.T, D.J.k));
       /* la caseta de la escalera, de donde salen Ramiro y Lina */
       put_(720, () => { box3({ x0: -1000, x1: -820, y0: -230, y1: 0, z0: 640, z1: 760 }, { front: [130, 132, 140], top: [100, 102, 110], right: [110, 112, 120] }); const a = PJ(-940, -190, 639), b = PJ(-880, 0, 639); ctx.fillStyle = du > 0 && du < 1 ? 'rgb(255,226,170)' : 'rgb(70,72,80)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); });
-      actor(put_, 'duplex', { happy: t < 346.0 && !jam, angry: back || win(t, 357, 361), back, wide: win(t, 345.0, 346.4), laugh: win(t, TS.HANG[0] + .4, 364.0) && !back, jam, print: win(t, 350.4, 356.6), talk: talk(336.0, 338.4) || talk(346.4, 349.0) || talk(349.4, 351.0) || talk(361.4, 363.6) || talk(364.0, 367.4) || talk(371.0, 373.0), blink: blinkAt(t, 8) }, DUX_T[0] + (jam ? Math.sin(t * 40) * Math.exp(-(t - TS.JAM)) * 4 : 0), 0, DUX_T[1], { flip: true });
-      if (t > TS.DOOR[0]) actor(put_, 'lina', { ...(du < 1 ? walk(t, .25) : {}), wide: win(t, 345.0, 351.0) || win(t, TS.THROW[0], TS.FALL[1]), happy: t > 373.0, talk: talk(357.0, 358.6) || talk(359.2, 360.0) || talk(373.6, 375.4) || talk(381.0, 383.2), arms: win(t, TS.THROW[0] - .2, TS.THROW[0] + .4) ? 'up' : undefined, blink: blinkAt(t, 47) }, lerp(-960, LINA_TJ[0], du), 0, LINA_TJ[1], { flip: false });
-      if (R) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { shadow: R.y < 10, after: () => { if (R.mirror || win(t, 358.6, TS.THROW[0])) espejo(t, R.x + 16, R.y + 30, R.z - 1, 1.4, 0); } });
+      actor(put_, 'duplex', fD, DUX_T[0] + (jam ? Math.sin(t * 40) * Math.exp(-(t - TS.JAM)) * 4 : 0), 0, DUX_T[1], { flip: true });
+      if (D) actor(put_, 'lina', fL, D.L.x, D.L.y, D.L.z, { flip: D.L.flip }); else if (t > TS.DOOR[0]) actor(put_, 'lina', { ...(du < 1 ? walk(t, .25) : {}), wide: win(t, 345.0, 350.0) || win(t, TS.THROW[0], TS.FALL[1]), happy: t > 413.0, talk: talk(397.0, 398.6) || talk(399.2, 400.0) || talk(413.6, 415.4) || talk(421.0, 423.2), arms: win(t, TS.THROW[0] - .2, TS.THROW[0] + .4) ? 'up' : undefined, blink: blinkAt(t, 47) }, lerp(-960, LINA_TJ[0], du), 0, LINA_TJ[1], { flip: false });
+      if (R) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { shadow: R.y < 10, flip: R.flip, after: () => { if (R.mirror || win(t, 398.6, TS.THROW[0])) espejo(t, R.x + 16, R.y + 30, R.z - 1, 1.4, 0); } });
       for (const s of TS.SHOTS) put_(600, () => folioBala(t, s, [DUX_T[0] - 40, 60, DUX_T[1]], [RAM_T[0], 30, RAM_T[1]]));
     },
     fx: () => {
+      /* los golpes del duelo (chispas de tóner) y las salpicaduras */
+      DUE.HITS.forEach((h, i) => { const age = t - h; if (age < 0 || age > .9) return; const [fx, fy] = pxFoot(-630, i === 2 ? 76 : 26, 770); pxBurst(fx, fy, pxCell('ramiro', 770), age, 18, 70 + i, [[255, 240, 180], [255, 255, 255], [120, 120, 130]], 18, 22, .9); });
+      for (const P of CHARCOS_TJ.slice(0, 2)) salpicaTJ(t, DUE.HOP[1], P[0], P[1], 1.2); salpicaTJ(t, DUE.SLAP, CHARCOS_TJ[0][0] + 60, CHARCOS_TJ[0][1] + 10, 1);
       /* el reflejo: del espejo de vuelta a la Madame */
       if (mirrorPos && t < TS.JAM) { const m = PJ(mirrorPos[0], -mirrorPos[1], mirrorPos[2]), d = PJ(DUX_T[0], -60, DUX_T[1]); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(170,250,255,.7)'; ctx.lineWidth = 10 * PS(760); ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(d[0], d[1]); ctx.stroke(); ctx.restore(); LGT(d[0], d[1], 160 * PS(760), '170,250,255', .6); }
     } });
@@ -7950,6 +8083,8 @@ function sceneTejado(t) {
   if (t > TS.COLOR) folios(t, TS.COLOR, { n: 90, burst: burstAt(200, 330, 830), dur: 14, spread: 8, col: true });
   postFx(t, { tone: [255, 236, 224], vig: .45 });
   if (win(t, TS.JAM, TS.JAM + 2.4)) { const k = insK(), a = clamp((t - TS.JAM) / .1) * clamp((TS.JAM + 2.4 - t) / .3); insText('ATASCO DE PAPEL · BANDEJA 2', W / 2, H * .2, 54 * k, '"Bebas Neue", sans-serif', 'rgb(255,90,80)', { a, glow: 'rgba(0,0,0,.8)' }); }
+  DUE.HITS.forEach((h, i) => bigWord(i === 2 ? '¡ZAS!' : '¡PAF!', t, h, h + .7, i === 2 ? '#ffd35a' : '#f3ead6', { y: .84, size: 44, dx: i === 1 ? .12 : -.08 }));
+  bigWord('¡CHOF!', t, DUE.HOP[1], DUE.HOP[1] + .9, '#9fd4ff', { y: .2, size: 44 }); bigWord('¡PLAF!', t, DUE.SLAP, DUE.SLAP + .8, '#9fd4ff', { y: .2, size: 44, dx: -.1 });
   if (win(t, TS.PFF, TS.PFF + .9)) bigWord('¡PFFFT!', t, TS.PFF, TS.PFF + .9, '#f3ead6', { y: .55, size: 46 });
   fadeTo('#000', 1 - seg(t, TS.A, TS.A + .6)); if (t > TS.END - 1) fadeTo('#000', seg(t, TS.END - 1, TS.END));
 }
@@ -7959,14 +8094,14 @@ function sceneFolios(t) {
   if (t < FO.COPIA[0] - .4) {
     SOL.on = 0; camSet(ctEnc(300, 680, 2.0, -80, 40, 0, 150));
     drawRJ(t, { night: .25, power: 1, cars: false, walkers: false, bill2: 'si',
-      items: put_ => { for (let i = 0; i < 6; i++) { const x = -120 + i * 120, z = 660 + (i % 2) * 40, look = t > FO.STOP; actor(put_, 'becario', { ...(look ? {} : walk(t, .4)), wide: look && t < 397.0 + i * .3, happy: t > 397.0 + i * .3, talk: (i === 2 && talk(397.4, 399.0)) || (i === 4 && talk(399.6, 401.0)) }, x + (look ? 0 : (t - FO.A) * 110), look ? hop(seg(t, 398 + i * .2, 398.4 + i * .2), 12) : 0, z, { noMark: i !== 2 && i !== 4 }); } } });
+      items: put_ => { for (let i = 0; i < 6; i++) { const x = -120 + i * 120, z = 660 + (i % 2) * 40, look = t > FO.STOP; actor(put_, 'becario', { ...(look ? {} : walk(t, .4)), wide: look && t < 437.0 + i * .3, happy: t > 437.0 + i * .3, talk: (i === 2 && talk(437.4, 439.0)) || (i === 4 && talk(439.6, 441.0)) }, x + (look ? 0 : (t - FO.A) * 110), look ? hop(seg(t, 438 + i * .2, 438.4 + i * .2), 12) : 0, z, { noMark: i !== 2 && i !== 4 }); } } });
     folios(t, FO.A - 4, { n: 80, col: true, dur: 16, spread: 6 });
     postFx(t, { tone: [255, 236, 224], vig: .4 });
   } else {
     const f = seg(t, ...FO.COPIA); SOL.on = 0; camSet(ctEnc(60, 640, 3.6, -60, 40, 0, 250));
     drawCuartel(t, { screen: () => 'logo', lab: { noJar: true },
-      items: put_ => { actor(put_, 'tetera', { angry: f < 1, wide: f >= 1, talk: talk(405.0, 406.8), blink: blinkAt(t, 4) }, 200, 0, 650, { flip: true, after: () => goma(230, 76, 649, 2.2) });
-        actor(put_, 'rosa', { wide: true, talk: talk(407.0, 409.4), blink: blinkAt(t, 7) }, -260, 0, 720, { flip: false });
+      items: put_ => { actor(put_, 'tetera', { angry: f < 1, wide: f >= 1, talk: talk(445.0, 446.8), blink: blinkAt(t, 4) }, 200, 0, 650, { flip: true, after: () => goma(230, 76, 649, 2.2) });
+        actor(put_, 'rosa', { wide: true, talk: talk(447.0, 449.4), blink: blinkAt(t, 7) }, -260, 0, 720, { flip: false });
         if (f < 1) { copiaActor(put_, { shades: true, wide: true }, 0, 0, 620, { fade: f, a: 1 - f * .3 }); } else put_(620, () => folioSuelo(0, 620));
         if (f > 0 && f < 1) put_(619, () => { const p = PJ(0, -24, 619), s = PS(619); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + t * 3, r = (20 + f * 30) * s; ctx.fillStyle = `rgba(255,255,255,${.6 * (1 - f)})`; ctx.fillRect(p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, 3 * s, 3 * s); } }); } });
     postFx(t, { tone: [220, 255, 246], vig: .5 });
@@ -7977,8 +8112,8 @@ function sceneFolios(t) {
 /* =====================================================================
    DESDE REJILLA CON AMOR · EPÍLOGO (Lina se muda a Almagre; el avión de los becarios) Y CRÉDITOS
    ===================================================================== */
-const EP = { A: 410.0, LINA: [410.6, 414.0], AV: [419.0, 422.2], NOTA: [423.0, 428.4], ROSA: [428.4, 429.6], CARD: 432.6, END: 438.0 };
-const CRD = { A: 438.0, END: 452.0 };
+const EP = { A: 450.0, LINA: [450.6, 454.0], AV: [459.0, 462.2], NOTA: [463.0, 468.4], ROSA: [468.4, 469.6], CARD: 472.6, END: 478.0 };
+const CRD = { A: 478.0, END: 492.0 };
 /* la nota de los becarios (inserto): «Desde Rejilla, con amor» con caritas */
 function notaBecarios(t, t0, t1) {
   insFondo([60, 80, 90]); const k = insK(), u = t - t0, w = 820 * k, h = 560 * k, rot = -.025;
@@ -7997,9 +8132,9 @@ function sceneEpilogo(t) {
   SOL.on = 1; camSet(t < EP.LINA[1] ? camKeys(t, [[EP.A, push(wide, .96)], [EP.LINA[1], wide]]) : t < EP.AV[0] ? duo : t < EP.NOTA[0] ? duck : t < EP.CARD ? duo : camKeys(t, [[EP.CARD, duo], [EP.END, push(wide, .95)]]));
   drawPlaza(t, { ren: 1, water: 1, hour: 9.6, flag: true,
     items: put_ => {
-      actor(put_, 'ramiro', { ...(t > EP.ROSA[1] + 1.4 ? { spy: true, shades: true } : {}), blink: t < 414.4, quack: win(t, 418.0, 418.6) || win(t, 431.0, 431.6), happy: win(t, 418.0, 421.0), wide: win(t, 422.0, 423.0) }, 0, FUENTE_Y + Math.sin(t * 2) * 2, 1000, { shadow: false });
-      actor(put_, 'lina', { ...(lu > 0 && lu < 1 ? walk(t, .25) : {}), happy: true, talk: talk(414.6, 417.6), blink: blinkAt(t, 47) }, lerp(-900, -230, lu), 0, 760, { flip: false, after: () => ssMaleta(lerp(-900, -230, lu) - 26, 2, 759) });
-      if (t > EP.ROSA[0]) actor(put_, 'rosa', { happy: true, talk: talk(429.0, 430.8), blink: blinkAt(t, 7) }, lerp(-1200, -380, sm(ru)), 0, 820, { flip: false });
+      actor(put_, 'ramiro', { ...(t > EP.ROSA[1] + 1.4 ? { spy: true, shades: true } : {}), blink: t < 454.4, quack: win(t, 458.0, 458.6) || win(t, 471.0, 471.6), happy: win(t, 458.0, 461.0), wide: win(t, 462.0, 463.0) }, 0, FUENTE_Y + Math.sin(t * 2) * 2, 1000, { shadow: false });
+      actor(put_, 'lina', { ...(lu > 0 && lu < 1 ? walk(t, .25) : {}), happy: true, talk: talk(454.6, 457.6), blink: blinkAt(t, 47) }, lerp(-900, -230, lu), 0, 760, { flip: false, after: () => ssMaleta(lerp(-900, -230, lu) - 26, 2, 759) });
+      if (t > EP.ROSA[0]) actor(put_, 'rosa', { happy: true, talk: talk(469.0, 470.8), blink: blinkAt(t, 7) }, lerp(-1200, -380, sm(ru)), 0, 820, { flip: false });
       if (au > 0 && au < 1) put_(900, () => { const [x, y, z, r] = avionVuelo(au, [900, 300, 640], [0, FUENTE_Y + 38, 990]); avionPapel(x, y, z, r, [248, 248, 244]); });
       if (t > EP.AV[1] && t < EP.NOTA[0]) put_(999, () => avionPapel(4, FUENTE_Y + 38, 999, -.3, [248, 248, 244]));
     } });
@@ -8090,24 +8225,41 @@ function filmEventsDR() {
   /* ---- el tejado ---- */
   E.push([TS.POWER[0], at => { tone(60, at, 4.4, .05, 'sawtooth', 160); barridoJ(at + 2.4, 2, 1); }]); E.push([TS.HAZ, at => zumbidoJ(at, TS.JAM - TS.HAZ, 4)]);
   valsDuplex(E, TS.A + .4, TS.DOOR[0], .8); E.push([TS.DOOR[0], at => doorSlam(at, .8)]); E.push([344.6, at => quack(at, 1, 340)]);
-  theme(E, 345.0, TS.THROW[0], { v: .5, drums: true }); for (const s of TS.SHOTS) { E.push([s, at => chucJ(at, 1.4)]); E.push([s + .05, at => whoosh(at, .6, .5, 800, 2400)]); }
+  theme(E, 345.0, DUE.PRINT[0], { v: .5, drums: true }); duelSE(E); theme(E, DUE.HOME[0] - .6, TS.THROW[0], { v: .5, drums: true }); for (const s of TS.SHOTS) { E.push([s, at => chucJ(at, 1.4)]); E.push([s + .05, at => whoosh(at, .6, .5, 800, 2400)]); }
   E.push([TS.THROW[0], at => whoosh(at, 1, .6, 400, 1800)]); E.push([TS.HANG[0], at => { spyChord(at, 1, 2.4); clingJ(at, .8); }]); E.push([TS.FALL[1], at => thump(at, .4, 120)]);
-  valsDuplex(E, 361.4, TS.JAM, 1.3); for (let k = 0; k < 10; k++) E.push([364.0 + k * .36, at => chucJ(at, .8 + k * .08)]);
-  E.push([TS.JAM, at => atascoJ(at, 1.3)]); E.push([TS.PFF, at => pfftJ(at, 1.2)]); E.push([371.0, at => tone(200, at, 1.2, .04, 'sawtooth', 60)]);
-  motivo(E, 373.4, TS.END - .6, LINA_T, { v: .5, box: true, bass: true, pad: .4, flute: .4 }); E.push([375.6, at => quack(at, .7, 300)]); E.push([TS.COLOR, at => { confetiJ(at, 1); papelJ(at, 6, .6); }]);
+  valsDuplex(E, 401.4, TS.JAM, 1.3); for (let k = 0; k < 10; k++) E.push([404.0 + k * .36, at => chucJ(at, .8 + k * .08)]);
+  E.push([TS.JAM, at => atascoJ(at, 1.3)]); E.push([TS.PFF, at => pfftJ(at, 1.2)]); E.push([411.0, at => tone(200, at, 1.2, .04, 'sawtooth', 60)]);
+  motivo(E, 413.4, TS.END - .6, LINA_T, { v: .5, box: true, bass: true, pad: .4, flute: .4 }); E.push([415.6, at => quack(at, .7, 300)]); E.push([TS.COLOR, at => { confetiJ(at, 1); papelJ(at, 6, .6); }]);
   /* ---- los folios ---- */
   E.push([FO.A, at => papelJ(at, 7, .5)]); theme(E, FO.A + .4, FO.COPIA[0] - .6, { v: .4, box: true, bass: true });
-  E.push([FO.COPIA[0], at => { tone(600, at, 1.6, .03, 'sine', 1800); papelJ(at, 1.4, .4); }]); E.push([405.0, at => clingJ(at, .4)]);
+  E.push([FO.COPIA[0], at => { tone(600, at, 1.6, .03, 'sine', 1800); papelJ(at, 1.4, .4); }]); E.push([445.0, at => clingJ(at, .4)]);
   /* ---- epílogo ---- */
   for (let t = EP.A + .3; t < EP.END; t += 1.9) E.push([t + hsh(t, 6) * .5, at => chirp(at, .45)]);
-  motivo(E, EP.A + .4, EP.NOTA[0], LINA_T, { v: .45, box: true, bass: true, pad: .3, flute: .4 }); E.push([EP.AV[0], at => avionJ(at, EP.AV[1] - EP.AV[0], 1)]); E.push([418.0, at => quack(at, .6, 300)]);
+  motivo(E, EP.A + .4, EP.NOTA[0], LINA_T, { v: .45, box: true, bass: true, pad: .3, flute: .4 }); E.push([EP.AV[0], at => avionJ(at, EP.AV[1] - EP.AV[0], 1)]); E.push([458.0, at => quack(at, .6, 300)]);
   motivo(E, EP.NOTA[0], EP.NOTA[1], LINA_T, { v: .4, box: true, bass: false }); E.push([EP.NOTA[0], at => paperFlip(at, .8)]);
-  E.push([431.0, at => quack(at, .7, 300)]); E.push([EP.CARD, at => spyChord(at, 1.1, 3)]); theme(E, EP.CARD + 1.4, EP.END, { v: .55, drums: true });
+  E.push([471.0, at => quack(at, .7, 300)]); E.push([EP.CARD, at => spyChord(at, 1.1, 3)]); theme(E, EP.CARD + 1.4, EP.END, { v: .55, drums: true });
   /* ---- créditos ---- */
   theme(E, CRD.A, CRD.END - 1, { v: .5, drums: true }); E.push([CRD.END - 1.4, at => spyChord(at, .8, 1.4)]);
   /* ---- las voces: un bleep por letra de cada diálogo ---- */
   for (const b of FILM.bleeps || []) E.push([b.t, at => bleep(at, b)]);
   return E;
+}
+/* el duelo del tejado: la copia que se imprime, los golpes en espejo, los charcos, la tinta que corre y el depósito */
+function tintaJ(at, dur, v = 1) { noiseHit(at, dur, { type: 'highpass', f: 2400, f2: 700, vol: .05 * v, atk: .05 }); tone(320, at + .2, dur * .8, .03 * v, 'triangle', 110); }
+function duelSE(E) {
+  const imprime = a => { for (let k = 0; k < 4; k++) E.push([a + k * .42, at => chucJ(at, 1.1)]); E.push([a, at => barridoJ(at, 1.8, 1.1)]); E.push([a + .4, at => tone(300, at, 1.4, .025, 'square', 900)]); };
+  imprime(DUE.PRINT[0]); surfChase(E, DUE.WALK[0], DUE.HITS[2] + 1.0);
+  for (const h of DUE.HITS) { E.push([h - .4, at => whoosh(at, .4, .4, 700, 1900)]); E.push([h, at => { golpeJ(at, 1.3); papelJ(at + .05, .5, .6); }]); }
+  E.push([DUE.HITS[2] + 1.0, at => spyChord(at, .7, 2.2)]); E.push([361.9, at => tone(98, at, 1.6, .04, 'sawtooth', 82)]);
+  E.push([DUE.HOP[0], at => whoosh(at, 1.2, .5, 500, 1500)]); E.push([DUE.HOP[1], at => { splash(at, 1.3); splash(at + .05, 1.1); }]); E.push([DUE.HOP[1] + .3, at => bubbles(at, 1.2, .6)]);
+  E.push([DUE.MELT[0], at => tintaJ(at, DUE.MELT[1] - DUE.MELT[0], 1.2)]); E.push([DUE.MELT[1], at => paperFlip(at, .6)]); E.push([369.0, at => spyChord(at, .8, 1.8)]);
+  valsDuplex(E, 371.6, DUE.PRINT3[0], .9); imprime(DUE.PRINT3[0]); imprime(DUE.PRINT3[0] + .6);
+  surfChase(E, DUE.MARCH, DUE.SLAP + .6); for (let k = 0; k < 3; k++) E.push([DUE.WHEEL[0] + k * .35, at => tone(1100 + k * 140, at, .12, .02, 'square', 1500)]);
+  E.push([DUE.JET[0], at => noiseHit(at, DUE.JET[1] - DUE.JET[0] + .2, { type: 'bandpass', f: 900, f2: 1300, q: .8, vol: .09, atk: .08 })]);
+  for (const h of [...DUE.JHIT, DUE.SLAP]) { E.push([h, at => splash(at, 1)]); E.push([h + .15, at => tintaJ(at, 1, .8)]); }
+  E.push([DUE.SLAP - .2, at => whoosh(at, .3, .4, 900, 2200)]);
+  E.push([DUE.FIVE, at => { noiseHit(at, .06, { type: 'bandpass', f: 2200, q: 1.2, vol: .14 }); thump(at, .25, 220); }]); motivo(E, DUE.FIVE - .4, 386.2, LINA_T, { v: .45, box: true, bass: true });
+  E.push([386.2, at => spyChord(at, .8, 1.6)]);
 }
 /* la persecución por el cuartel: surf rápido */
 function surfChase(E, a, b) { const q = 60 / 168; let k = 0; for (let t = a; t < b - .05; t += q, k++) { const n = [64, 67, 64, 71, 64, 69, 67, 62][k % 8]; E.push([t, at => surf(n, at, q * .9, .6, false)]); if (k % 2 === 0) E.push([t, at => nkick(at, .6)]); else E.push([t, at => nsnare(at, .5)]); } }
@@ -8221,25 +8373,41 @@ const DLG = [
   { t: 336.0, who: 'duplex', txt: 'Despierta, mi Gran Escáner.', face: { happy: true }, hold: .2 },
   { t: 344.6, who: 'ramiro', mood: 'prisa', txt: '¡Cuac!', face: { spy: true, shades: true, quack: true }, hold: 0 },
   { t: 346.4, who: 'duplex', txt: 'Vaya, vaya. ¿Original... o copia?', face: { wide: true }, hold: 0 },
-  { t: 349.4, who: 'duplex', mood: 'prisa', txt: 'Da igual. ¡Al archivo!', face: { back: true, angry: true }, hold: .2 },
-  { t: 357.0, who: 'lina', mood: 'prisa', txt: '¡Agente! ¡El espejo!', face: { wide: true }, hold: 0 },
-  { t: 359.0, who: 'lina', mood: 'prisa', txt: '¡Arriba!', face: { wide: true }, hold: 0 },
-  { t: 361.4, who: 'duplex', txt: '¿Qué...? ¡Pero qué guapa estoy!', face: { laugh: true }, hold: 0 },
-  { t: 364.0, who: 'duplex', mood: 'prisa', txt: '¡Copia! ¡Copia de la copia! ¡Copia de la copia de la...!', face: { wide: true }, hold: 0 },
-  { t: 371.0, who: 'duplex', mood: 'bajito', txt: '...Bandeja... dos...', face: { jam: true }, hold: .4 },
-  { t: 373.6, who: 'lina', mood: 'prisa', txt: '¡Lo ha conseguido!', face: { happy: true }, hold: .2 },
-  { t: 375.6, who: 'ramiro', txt: 'Cuac.', face: { spy: true, shades: true, quack: true }, hold: .4 },
-  { t: 381.0, who: 'lina', txt: '¡Mire, agente! ¡De colores!', face: { happy: true }, hold: .6 },
+  { t: 349.4, who: 'duplex', mood: 'prisa', txt: 'Da igual. ¡Copia de ataque!', face: { happy: true }, hold: 0 },
+  /* el duelo en espejo */
+  { t: 352.6, who: 'copia', txt: 'Cuec.', face: { spy: true, shades: true, quack: true }, hold: 0 },
+  { t: 353.6, who: 'ramiro', txt: 'Dos patos. Un tejado.', face: { spy: true, shades: true }, hold: .2 },
+  { t: 360.0, who: 'lina', mood: 'prisa', txt: '¡Hace todo lo que usted hace!', face: { wide: true }, hold: 0 },
+  { t: 362.0, who: 'ramiro', txt: 'Todo, no.', face: { spy: true, shades: true }, hold: .3 },
+  { t: 365.6, who: 'copia', mood: 'miedo', txt: '¡¿Cuec?!', face: { spy: true, shades: true, wide: true }, hold: 0 },
+  { t: 367.0, who: 'copia', mood: 'bajito', txt: 'Cuec...', face: { spy: true, wide: true }, hold: .3 },
+  { t: 369.4, who: 'ramiro', txt: 'Cuac.', face: { spy: true, shades: true, quack: true }, hold: 0 },
+  { t: 370.2, who: 'lina', txt: '¡Bien hecho, agente!', face: { happy: true }, hold: 0 },
+  { t: 371.8, who: 'duplex', mood: 'prisa', txt: '¡Mis copias no se mojan!', face: { angry: true }, hold: 0 },
+  { t: 373.6, who: 'ramiro', txt: 'Esta sí.', face: { spy: true, shades: true }, hold: 0 },
+  { t: 374.8, who: 'duplex', mood: 'prisa', txt: '¡Pues tres!', face: { angry: true }, hold: .2 },
+  { t: 377.0, who: 'lina', mood: 'prisa', txt: '¡El depósito del agua!', face: { wide: true }, hold: 0 },
+  { t: 380.6, who: 'ramiro', mood: 'prisa', txt: '¡Cuac!', face: { spy: true, shades: true, quack: true }, hold: 0 },
+  { t: 383.4, who: 'lina', txt: '¡Choque de ala, agente!', face: { happy: true }, hold: .2 },
+  { t: 386.4, who: 'duplex', mood: 'prisa', txt: '¡Basta de copias! ¡Al archivo!', face: { back: true, angry: true }, hold: .2 },
+  { t: 397.0, who: 'lina', mood: 'prisa', txt: '¡Agente! ¡El espejo!', face: { wide: true }, hold: 0 },
+  { t: 399.0, who: 'lina', mood: 'prisa', txt: '¡Arriba!', face: { wide: true }, hold: 0 },
+  { t: 401.4, who: 'duplex', txt: '¿Qué...? ¡Pero qué guapa estoy!', face: { laugh: true }, hold: 0 },
+  { t: 404.0, who: 'duplex', mood: 'prisa', txt: '¡Copia! ¡Copia de la copia! ¡Copia de la copia de la...!', face: { wide: true }, hold: 0 },
+  { t: 411.0, who: 'duplex', mood: 'bajito', txt: '...Bandeja... dos...', face: { jam: true }, hold: .4 },
+  { t: 413.6, who: 'lina', mood: 'prisa', txt: '¡Lo ha conseguido!', face: { happy: true }, hold: .2 },
+  { t: 415.6, who: 'ramiro', txt: 'Cuac.', face: { spy: true, shades: true, quack: true }, hold: .4 },
+  { t: 421.0, who: 'lina', txt: '¡Mire, agente! ¡De colores!', face: { happy: true }, hold: .6 },
   /* los folios */
-  { t: 397.4, who: 'becario', mood: 'bajito', txt: '...¿Papel de colores?', face: { wide: true }, hold: .2 },
-  { t: 399.6, who: 'becario', txt: '...¡Qué bonito!', face: { happy: true }, hold: .4 },
-  { t: 405.0, who: 'tetera', mood: 'bajito', txt: '...Ya no hace falta.', face: { wide: true }, hold: .2 },
-  { t: 407.0, who: 'rosa', txt: 'Que alguien llame al de verdad.', face: { wide: true }, hold: .4 },
+  { t: 437.4, who: 'becario', mood: 'bajito', txt: '...¿Papel de colores?', face: { wide: true }, hold: .2 },
+  { t: 439.6, who: 'becario', txt: '...¡Qué bonito!', face: { happy: true }, hold: .4 },
+  { t: 445.0, who: 'tetera', mood: 'bajito', txt: '...Ya no hace falta.', face: { wide: true }, hold: .2 },
+  { t: 447.0, who: 'rosa', txt: 'Que alguien llame al de verdad.', face: { wide: true }, hold: .4 },
   /* epílogo */
-  { t: 414.6, who: 'lina', txt: '¡Buenos días, agente! Me mudo a Almagre.', face: { happy: true }, hold: .2 },
-  { t: 418.0, who: 'ramiro', txt: 'Cuac.', face: { quack: true }, hold: .4 },
-  { t: 429.0, who: 'rosa', txt: 'Buen trabajo, agente.', face: { happy: true }, hold: .2 },
-  { t: 431.0, who: 'ramiro', txt: 'Cuac.', face: { spy: true, shades: true, quack: true }, hold: .4 },
+  { t: 454.6, who: 'lina', txt: '¡Buenos días, agente! Me mudo a Almagre.', face: { happy: true }, hold: .2 },
+  { t: 458.0, who: 'ramiro', txt: 'Cuac.', face: { quack: true }, hold: .4 },
+  { t: 469.0, who: 'rosa', txt: 'Buen trabajo, agente.', face: { happy: true }, hold: .2 },
+  { t: 471.0, who: 'ramiro', txt: 'Cuac.', face: { spy: true, shades: true, quack: true }, hold: .4 },
 ];
 const LABELS = [
   { t0: 52.4, t1: 55.0, big: 'DOMINGO · 9:00', small: 'ALMAGRE · PLAZA MAYOR', col: '#ffd84a' },
@@ -8247,7 +8415,7 @@ const LABELS = [
   { t0: 196.4, t1: 199.6, big: 'TORRE DE SINERGIA', small: 'PLANTA BAJA · 23:30', col: '#d8dce6' },
   { t0: 304.2, t1: 307.4, big: 'MIENTRAS TANTO', small: 'EL CUARTEL DE A.G.U.A.', col: '#7af0d0' },
   { t0: 334.3, t1: 335.9, big: 'LUNES · 6:40', small: 'EL TEJADO', col: '#ffb07a' },
-  { t0: 410.4, t1: 413.6, big: 'LUNES · 9:00', small: 'ALMAGRE', col: '#ffd84a' },
+  { t0: 450.4, t1: 453.6, big: 'LUNES · 9:00', small: 'ALMAGRE', col: '#ffd84a' },
 ];
 const SEQ = [
   [0, t => sceneJunta(t)], [TIT_D.A, t => sceneTitulos(t), 'cut'], [PL.A, t => scenePlaza(t), 'cut'], [QG.A, t => sceneCuartel(t), 'cut'], [BV.A, t => sceneBus(t), 'cut'], [PD.A, t => sceneParada(t), 'cut'],
