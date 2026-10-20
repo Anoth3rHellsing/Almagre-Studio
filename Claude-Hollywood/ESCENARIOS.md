@@ -99,6 +99,11 @@ Una fachada pintada en un sprite se nota plana en cuanto la cámara se mueve: la
   - `frz`/`ctEnc` ponen la cámara a 1,5 m; con personajes de 55–65 cm y mesas de 56, la mesa los tapa. `cEnc(x, z, ps, yc, sy, cz, cy)` encuadra igual pero con la cámara a la altura de los personajes (`cy` ≈ −85);
   - el alto real de un personaje es filas × `cell` de su sprite (un becario mide unos 55 cm), no el `ALTO` de los diálogos. En la oficina se sientan en taburetes (`y` 32);
   - lo que el personaje tiene encima o detrás (sofá, cama) va a la lista con su `z` del fondo, para que se dibuje antes que él.
+- **Invierno y montaña** (`servicio-secreto/src/`):
+  - `drawEstanque(t, o)`: el estanque del parque helado, con el hielo recortado a la elipse (`clip3` + `hplane`), juncos, pantalán, el Invernadero y Almagre nevados y el Pico Nevado al fondo. Admite `night`, `fiesta` (farolillos en hilo, puestos, brasero, pancarta), `dawn`, `freeze` (la ola de escarcha) y `snow`;
+  - `drawBalnearioExt`, `drawSalonHielo` y `drawCamara`: bloques de hielo pintados uno a uno, suelo de hielo pulido, lámpara de carámbanos, maqueta bajo cúpula y la cámara frigorífica de acero escarchado;
+  - `laderaDraw`: una ladera vista de lado en coordenadas de pantalla (sin la cámara 3D), con pendiente, pinos delante y detrás, cornisa y un alud de nubes de dibujo animado;
+  - los personajes helados (`heladoCanvas`) y la nieve que cae (`nieve`) son función de `t`, sin estado.
 - **Apagón en cadena** (`drawRJ(t, { off: i => … })`): cada torre y cada bloque de oficinas tienen su hora; `facadeDraw` se llama por edificio con `litP · (1 − off)`, así las ventanas se apagan de una en una. Para la luz que vuelve se hace lo mismo al revés.
 
 ## Zonas compartidas de Almagre (`mapas/src/`)
@@ -106,6 +111,7 @@ Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno ti
 - **La Plaza Mayor y el Ayuntamiento** (`drawPlaza`, `plazaPaint`):
   - fuente, quiosco, naranjos, bancos, faroles, balcón con bandera y fachadas vecinas con interiores;
   - opciones: `ren` (0 abandonada … 1 renovada), `water`, `night`, `fiesta` (papel picado y bombillas), `lit`, `lampRot` (farolas dobladas), `balcony(t)` (quién habla en el balcón; ahí la gente está en y 640) y `hour` (el reloj).
+  - `snow` (0…1, con `plazaNievePaint()` en la carga): suelo nevado con huellas, la fuente helada con carámbanos y gorros de nieve en el quiosco, los naranjos, los bancos, los faroles y la cornisa.
 - **La playa** (`drawPlaya`, `playaPaint`):
   - paseo marítimo, arena, orilla que va y viene, muelle, torre del socorrista, chiringuito «La Ola», sombrillas, faro y gaviotas;
   - opciones: `ren`, `sunset` (0 mediodía … 1 atardecer) y `tide` (0 … 1: el mar se retira hasta 36 m y deja el fondo al aire, con charcas, estrellas y peces que saltan).
