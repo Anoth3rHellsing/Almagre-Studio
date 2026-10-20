@@ -699,3 +699,18 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - 1492 eventos de audio, todos sin fallos;
   - ningún diálogo solapado;
   - 19–49 ms por cuadro de mediana en el render por software (picos de 76).
+
+## Desde Rejilla con amor (Ramiro Lagos en la Torre Sinergia, 7:32)
+- **Una regla de mundo que se ve con un solo aparato:** la copiadora con espejo copia a quien escanea; las copias salen grises y, si se mojan o se atascan, se quedan en blanco. Se enseña tres veces antes del clímax (el título con su «(copia)», la copiadora de juguete del cuartel, la copia que sale por la ranura del vestíbulo), y el clímax solo la invierte: el haz rebota en el espejo y la máquina se copia a sí misma hasta atascarse.
+- **Copias de un personaje sin dibujarlo dos veces:**
+  - `copiaCanvas` pasa el sprite a gris con rayas de tóner, una vez, y se cachea por clave;
+  - para los diálogos, `ELENCO.copia` es el mismo personaje con la paleta cambiada a grises. La cara del bocadillo dice quién habla sin texto extra.
+- **El alto real manda, otra vez:** Ramiro mide unos 46–50 cm de sprite y Madame Dúplex 96. En la junta y en el tejado se encuadra con `cEnc` a la altura del elenco y se mide cada sprite (filas × `cell`) antes de colocar mesas y consolas.
+- **Dos piezas de un mismo mueble, dos `z`:** la máquina de la ranura y el arco del escáner iban en un solo `put` y la máquina tapaba a la copia que salía por la ranura. Se separaron (`maquinaRanura` a `VE.SLOT.z + 50`): cada cosa que algo debe atravesar o rodear tiene su propia `z`.
+- **La luz de un aparato lava los primeros planos:** con Ramiro colgado del espejo, el `LGT` del gran escáner, el haz completo y el brillo del espejo lo dejaban blanco. En el primer plano se apaga lo que no cuenta (escáner `dim`, haz reducido a una línea fina hasta el espejo, brillo 0) y se usa un encuadre propio (`hangC`) durante el primer segundo y medio.
+- **El que está cerca de la cámara sale gigante (segunda vez):** Lina, junto a la cámara en los planos de Madame Dúplex, ocupaba medio cuadro. En los planos de un personaje, el resto se aparta al lado contrario o se queda atrás.
+- **Ventana de autobús de noche:** el brillo del faro hecho con un rectángulo semitransparente se veía como un cristal gris. Un cono con degradado lineal funciona. La cabeza del pasajero se recorta del sprite (filas 0–12) con `cell` más pequeño y se apoya en una tira de caja, en vez de dibujarlo entero y taparlo.
+- **El fondo que va «detrás de todo» se pinta antes que todo:** en el tejado, las colinas y la llanura se pintaban después de las torres y las cortaban con una banda verde; y el suelo empezaba demasiado cerca, así que las torres asomaban por debajo. El suelo arranca en `z` −800 y el paisaje se pinta antes de las torres.
+- **Choques de nombres encontrados antes de compilar:** `TT` ya existía en el reproductor de Escenarios (quedó `TIT_D`) y `LINA_T` estaba dos veces (quedó `LINA_TJ`). Con 54 módulos concatenados, el buscador de duplicados se pasa antes de cada build.
+- **`drawCuartel` espera funciones:** `o.screen` es una función que devuelve `'logo'` o un pintor `(g, w, h)`; pasarle la cadena rompe el plano.
+- **Sprites que se leen mal en pequeño:** las pestañas sobre los ojos felices de Madame Dúplex parecían X y su cuerpo, una tostadora. Se rehicieron los ojos (párpado grueso y una sola pestaña) y se le puso una bandeja de papel arriba para que se lea como copiadora. La corbata rosa de Lina parecía una lengua; ahora es pajarita.
