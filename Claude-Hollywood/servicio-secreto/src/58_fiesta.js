@@ -78,13 +78,13 @@ function sceneCuartelHelado(t) { const talk = (a, b) => win(t, a, b) && Math.flo
 function sceneEpilogoS(t) {
   const talk = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0, su = ((t - EPS.A) * .12) % 1.4, sl = clamp(su);
   const rx = lerp(-1200, 900, sl), rz = 1050, lx = lerp(-1500, 600, clamp(su - .12)), lz = 1120;
-  const wide = cEnc(-100, 1300, .8, -150, 40, -500, -220), skate = cEnc(rx - 100, 1080, 1.8, -50, 60, 300, -100), shore = cEnc(-120, 600, 2.6, -60, 60, 150, -100), stand = cEnc(1050, 560, 2.6, -80, 60, 120, -110);
+  const wide = cEnc(-100, 1300, .8, -150, 40, -500, -220), skate = cEnc(rx - 60, 1080, 3.0, -40, 60, 820, -80), shore = cEnc(-120, 600, 2.6, -60, 60, 150, -100), stand = cEnc(1050, 560, 2.6, -80, 60, 120, -110);
   SOL.on = 0; camSet(t < 576.0 ? camKeys(t, [[EPS.A, push(wide, .95)], [576.0, wide]]) : t < 581.0 ? skate : t < EPS.ROSA[0] ? stand : t < EPS.CARD ? shore : camKeys(t, [[EPS.CARD, shore], [EPS.END, push(wide, .96)]]));
   drawEstanque(t, { night: 0, fiesta: true, dawn: true, snow: .1,
     items: put_ => {
-      if (t < EPS.ROSA[0]) { put_(rz - .3, () => { pxShadow('ramiro', rx, rz, 0); pxDraw('ramiro', { ...SPYW, shades: true, quack: win(t, 579.0, 579.6) }, rx, 0, rz, { rot: -PI / 2 }); posMark('ramiro', rx, 0, rz, 30); });
+      if (t < EPS.ROSA[0]) { put_(rz - .3, () => { pxShadow('ramiro', rx, rz, 0); pxDraw('ramiro', { ...SPYW, shades: true, quack: win(t, 579.0, 579.6) || hablaPico('ramiro', t) }, rx, 0, rz, { rot: -.16 + Math.sin(t * 3) * .05 }); posMark('ramiro', rx, 0, rz, 46); });
         actor(put_, 'linaI', { happy: true, legL: Math.floor(t * 3) % 2, blink: blinkAt(t, 47), mouthO: talk(576.4, 578.8) }, lx, 0, lz, {}); }
-      else { actor(put_, 'ramiro', { ...SPYW, shades: true, quack: win(t, 590.2, 590.8), blink: blinkAt(t, 1) }, -60, 0, 640, { flip: true }); actor(put_, 'linaI', { happy: true, blink: blinkAt(t, 47) }, 40, 0, 650, { flip: true }); }
+      else { actor(put_, 'ramiro', { ...SPYW, shades: true, quack: win(t, 590.2, 590.8) || hablaPico('ramiro', t), blink: blinkAt(t, 1) }, -60, 0, 640, { flip: true }); actor(put_, 'linaI', { happy: true, blink: blinkAt(t, 47) }, 40, 0, 650, { flip: true }); }
       actor(put_, 'rosa', { happy: true, talk: talk(587.6, 590.0), blink: blinkAt(t, 7) }, -260, 0, 600, {}); actor(put_, 'tetera', { happy: true, talk: talk(593.0, 596.0), blink: blinkAt(t, 4) }, -420, 0, 620, {});
       /* el puesto de Témpano: ahora solo refrigera */
       put_(560, () => { const x = 1100, z = 560, s = PS(z); box3({ x0: x - 120, x1: x + 120, y0: -70, y1: 0, z0: z - 40, z1: z + 40 }, { front: [150, 110, 80], top: [240, 244, 250] }); const p = PJ(x, -40, z - 41); ctx.fillStyle = 'rgb(246,236,214)'; ctx.fillRect(p[0] - 100 * s, p[1] - 14 * s, 200 * s, 28 * s); ctx.fillStyle = 'rgb(60,110,170)'; ctx.font = `${Math.max(3, 16 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('REFRESCOS TÉMPANO · A 4 °C', p[0], p[1]);

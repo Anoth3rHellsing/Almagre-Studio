@@ -69,24 +69,41 @@ function filmEventsDR() {
   /* ---- el tejado ---- */
   E.push([TS.POWER[0], at => { tone(60, at, 4.4, .05, 'sawtooth', 160); barridoJ(at + 2.4, 2, 1); }]); E.push([TS.HAZ, at => zumbidoJ(at, TS.JAM - TS.HAZ, 4)]);
   valsDuplex(E, TS.A + .4, TS.DOOR[0], .8); E.push([TS.DOOR[0], at => doorSlam(at, .8)]); E.push([344.6, at => quack(at, 1, 340)]);
-  theme(E, 345.0, TS.THROW[0], { v: .5, drums: true }); for (const s of TS.SHOTS) { E.push([s, at => chucJ(at, 1.4)]); E.push([s + .05, at => whoosh(at, .6, .5, 800, 2400)]); }
+  theme(E, 345.0, DUE.PRINT[0], { v: .5, drums: true }); duelSE(E); theme(E, DUE.HOME[0] - .6, TS.THROW[0], { v: .5, drums: true }); for (const s of TS.SHOTS) { E.push([s, at => chucJ(at, 1.4)]); E.push([s + .05, at => whoosh(at, .6, .5, 800, 2400)]); }
   E.push([TS.THROW[0], at => whoosh(at, 1, .6, 400, 1800)]); E.push([TS.HANG[0], at => { spyChord(at, 1, 2.4); clingJ(at, .8); }]); E.push([TS.FALL[1], at => thump(at, .4, 120)]);
-  valsDuplex(E, 361.4, TS.JAM, 1.3); for (let k = 0; k < 10; k++) E.push([364.0 + k * .36, at => chucJ(at, .8 + k * .08)]);
-  E.push([TS.JAM, at => atascoJ(at, 1.3)]); E.push([TS.PFF, at => pfftJ(at, 1.2)]); E.push([371.0, at => tone(200, at, 1.2, .04, 'sawtooth', 60)]);
-  motivo(E, 373.4, TS.END - .6, LINA_T, { v: .5, box: true, bass: true, pad: .4, flute: .4 }); E.push([375.6, at => quack(at, .7, 300)]); E.push([TS.COLOR, at => { confetiJ(at, 1); papelJ(at, 6, .6); }]);
+  valsDuplex(E, 401.4, TS.JAM, 1.3); for (let k = 0; k < 10; k++) E.push([404.0 + k * .36, at => chucJ(at, .8 + k * .08)]);
+  E.push([TS.JAM, at => atascoJ(at, 1.3)]); E.push([TS.PFF, at => pfftJ(at, 1.2)]); E.push([411.0, at => tone(200, at, 1.2, .04, 'sawtooth', 60)]);
+  motivo(E, 413.4, TS.END - .6, LINA_T, { v: .5, box: true, bass: true, pad: .4, flute: .4 }); E.push([415.6, at => quack(at, .7, 300)]); E.push([TS.COLOR, at => { confetiJ(at, 1); papelJ(at, 6, .6); }]);
   /* ---- los folios ---- */
   E.push([FO.A, at => papelJ(at, 7, .5)]); theme(E, FO.A + .4, FO.COPIA[0] - .6, { v: .4, box: true, bass: true });
-  E.push([FO.COPIA[0], at => { tone(600, at, 1.6, .03, 'sine', 1800); papelJ(at, 1.4, .4); }]); E.push([405.0, at => clingJ(at, .4)]);
+  E.push([FO.COPIA[0], at => { tone(600, at, 1.6, .03, 'sine', 1800); papelJ(at, 1.4, .4); }]); E.push([445.0, at => clingJ(at, .4)]);
   /* ---- epílogo ---- */
   for (let t = EP.A + .3; t < EP.END; t += 1.9) E.push([t + hsh(t, 6) * .5, at => chirp(at, .45)]);
-  motivo(E, EP.A + .4, EP.NOTA[0], LINA_T, { v: .45, box: true, bass: true, pad: .3, flute: .4 }); E.push([EP.AV[0], at => avionJ(at, EP.AV[1] - EP.AV[0], 1)]); E.push([418.0, at => quack(at, .6, 300)]);
+  motivo(E, EP.A + .4, EP.NOTA[0], LINA_T, { v: .45, box: true, bass: true, pad: .3, flute: .4 }); E.push([EP.AV[0], at => avionJ(at, EP.AV[1] - EP.AV[0], 1)]); E.push([458.0, at => quack(at, .6, 300)]);
   motivo(E, EP.NOTA[0], EP.NOTA[1], LINA_T, { v: .4, box: true, bass: false }); E.push([EP.NOTA[0], at => paperFlip(at, .8)]);
-  E.push([431.0, at => quack(at, .7, 300)]); E.push([EP.CARD, at => spyChord(at, 1.1, 3)]); theme(E, EP.CARD + 1.4, EP.END, { v: .55, drums: true });
+  E.push([471.0, at => quack(at, .7, 300)]); E.push([EP.CARD, at => spyChord(at, 1.1, 3)]); theme(E, EP.CARD + 1.4, EP.END, { v: .55, drums: true });
   /* ---- créditos ---- */
   theme(E, CRD.A, CRD.END - 1, { v: .5, drums: true }); E.push([CRD.END - 1.4, at => spyChord(at, .8, 1.4)]);
   /* ---- las voces: un bleep por letra de cada diálogo ---- */
   for (const b of FILM.bleeps || []) E.push([b.t, at => bleep(at, b)]);
   return E;
+}
+/* el duelo del tejado: la copia que se imprime, los golpes en espejo, los charcos, la tinta que corre y el depósito */
+function tintaJ(at, dur, v = 1) { noiseHit(at, dur, { type: 'highpass', f: 2400, f2: 700, vol: .05 * v, atk: .05 }); tone(320, at + .2, dur * .8, .03 * v, 'triangle', 110); }
+function duelSE(E) {
+  const imprime = a => { for (let k = 0; k < 4; k++) E.push([a + k * .42, at => chucJ(at, 1.1)]); E.push([a, at => barridoJ(at, 1.8, 1.1)]); E.push([a + .4, at => tone(300, at, 1.4, .025, 'square', 900)]); };
+  imprime(DUE.PRINT[0]); surfChase(E, DUE.WALK[0], DUE.HITS[2] + 1.0);
+  for (const h of DUE.HITS) { E.push([h - .4, at => whoosh(at, .4, .4, 700, 1900)]); E.push([h, at => { golpeJ(at, 1.3); papelJ(at + .05, .5, .6); }]); }
+  E.push([DUE.HITS[2] + 1.0, at => spyChord(at, .7, 2.2)]); E.push([361.9, at => tone(98, at, 1.6, .04, 'sawtooth', 82)]);
+  E.push([DUE.HOP[0], at => whoosh(at, 1.2, .5, 500, 1500)]); E.push([DUE.HOP[1], at => { splash(at, 1.3); splash(at + .05, 1.1); }]); E.push([DUE.HOP[1] + .3, at => bubbles(at, 1.2, .6)]);
+  E.push([DUE.MELT[0], at => tintaJ(at, DUE.MELT[1] - DUE.MELT[0], 1.2)]); E.push([DUE.MELT[1], at => paperFlip(at, .6)]); E.push([369.0, at => spyChord(at, .8, 1.8)]);
+  valsDuplex(E, 371.6, DUE.PRINT3[0], .9); imprime(DUE.PRINT3[0]); imprime(DUE.PRINT3[0] + .6);
+  surfChase(E, DUE.MARCH, DUE.SLAP + .6); for (let k = 0; k < 3; k++) E.push([DUE.WHEEL[0] + k * .35, at => tone(1100 + k * 140, at, .12, .02, 'square', 1500)]);
+  E.push([DUE.JET[0], at => noiseHit(at, DUE.JET[1] - DUE.JET[0] + .2, { type: 'bandpass', f: 900, f2: 1300, q: .8, vol: .09, atk: .08 })]);
+  for (const h of [...DUE.JHIT, DUE.SLAP]) { E.push([h, at => splash(at, 1)]); E.push([h + .15, at => tintaJ(at, 1, .8)]); }
+  E.push([DUE.SLAP - .2, at => whoosh(at, .3, .4, 900, 2200)]);
+  E.push([DUE.FIVE, at => { noiseHit(at, .06, { type: 'bandpass', f: 2200, q: 1.2, vol: .14 }); thump(at, .25, 220); }]); motivo(E, DUE.FIVE - .4, 386.2, LINA_T, { v: .45, box: true, bass: true });
+  E.push([386.2, at => spyChord(at, .8, 1.6)]);
 }
 /* la persecución por el cuartel: surf rápido */
 function surfChase(E, a, b) { const q = 60 / 168; let k = 0; for (let t = a; t < b - .05; t += q, k++) { const n = [64, 67, 64, 71, 64, 69, 67, 62][k % 8]; E.push([t, at => surf(n, at, q * .9, .6, false)]); if (k % 2 === 0) E.push([t, at => nkick(at, .6)]); else E.push([t, at => nsnare(at, .5)]); } }

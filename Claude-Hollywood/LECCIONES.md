@@ -700,7 +700,7 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - ningún diálogo solapado;
   - 19–49 ms por cuadro de mediana en el render por software (picos de 76).
 
-## Desde Rejilla con amor (Ramiro Lagos en la Torre Sinergia, 7:32)
+## Desde Rejilla con amor (Ramiro Lagos en la Torre Sinergia, 7:32; 8:12 con el duelo)
 - **Una regla de mundo que se ve con un solo aparato:** la copiadora con espejo copia a quien escanea; las copias salen grises y, si se mojan o se atascan, se quedan en blanco. Se enseña tres veces antes del clímax (el título con su «(copia)», la copiadora de juguete del cuartel, la copia que sale por la ranura del vestíbulo), y el clímax solo la invierte: el haz rebota en el espejo y la máquina se copia a sí misma hasta atascarse.
 - **Copias de un personaje sin dibujarlo dos veces:**
   - `copiaCanvas` pasa el sprite a gris con rayas de tóner, una vez, y se cachea por clave;
@@ -742,3 +742,38 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - hojas de contacto de todas las escenas revisadas, con los arreglos de arriba comprobados plano a plano.
 - **Las voces no se programan solas (las tres últimas salieron mudas):** `dlgPrep(DLG)` prepara los bleeps en `FILM.bleeps`, pero el reproductor no los toca: la lista de eventos de la película tiene que añadirlos (`for (const b of FILM.bleeps) E.push([b.t, at => bleep(at, b)])`). *Fermín, sin sustos*, *Desde Rejilla con amor* y esta lo habían perdido al copiar la partitura de una película que no hablaba en el bucle de eventos. `__audioTest` no lo detecta (prueba lo que hay, no lo que falta): compara `FILM.bleeps.length` con lo que entra en `FILM.events()`.
 - **Los títulos de la serie tienen una forma reconocible:** cuatro fondos de color planos, siluetas en pose, formas del tema que caen y «ALMAGRE STUDIOS PRESENTA» → «RAMIRO LAGOS» → «EN» → el título, sobre el tema de surf con batería y acordes. Las intros de *Desde Rejilla* y de esta se rehicieron así, con la misma duración, para no mover nada detrás. Las siluetas a `H/42` por píxel; a `H/30` tapaban el texto.
+
+## Revisión de calidad de las dos últimas de Ramiro (fase 1)
+- **Nada flota: todo nace del suelo.** En el teleférico, los pinos se colocaban a alturas fijas de pantalla y, al subir la cabina, se veían colgados del aire. Ahora cada pino se planta en una ladera, con `gy(x)` como función de la pendiente, y la ladera se dibuja antes que él. Con las cordilleras de fondo pasa lo mismo: tienen que arrancar del horizonte del valle (`H·0,68`), no de una línea suelta.
+- **Una sala nueva necesita una idea propia.** Repetir la recepción con otro rótulo no basta: el público lo ve. El salón del Profesor tiene un ventanal en arco que mete luz en el suelo y haces de aire con polvo, columnas que se reflejan en el hielo pulido (`pxReflect`) y estandartes que ondean con `t`.
+- **La velocidad se ve en lo que pasa por delante.** Si la cámara sigue a los personajes, la bajada parece lenta aunque vayan deprisa. Se nota la velocidad con:
+  - una capa delante con paralaje mayor que 1 (pinos desenfocados una sola vez con `sprBlur`);
+  - líneas de velocidad;
+  - perseguidores más pegados.
+- **El protagonista habla.** Las últimas películas dejaban a Ramiro en «Cuac» y él perdía carácter. Una o dos frases secas por escena, con el pico moviéndose (`hablaPico` lee el tiempo y la duración de cada línea del diálogo), lo devuelven al tono de *Licencia para graznar*.
+- **La acción que promete la intro tiene que estar en la película.** La intro de *Desde Rejilla* enseñaba a Ramiro contra su copia, pero no había duelo. Se añadieron 40 s de duelo en el tejado y se desplazó todo lo de detrás:
+  - el desplazamiento se hizo con un guion sobre los números decimales `≥ 350` de los cuatro archivos afectados;
+  - los enteros sueltos (`win(t, 357, 361)`, `seg(t, 398 + …)`) se escaparon y hubo que buscarlos aparte;
+  - las ventanas que cruzaban el punto de corte (`win(t, 349, 357)` → `349–397`) se estiraron y hubo que partirlas a mano.
+
+  Escribe los tiempos como constantes de la escena (`DUE.HITS`, `TS.SHOTS`) y no como números sueltos: así se mueven solos.
+- **Un duelo en espejo se escribe una vez.** La copia es la misma coreografía reflejada en un centro: `xCopia = 2·centro − xRamiro`. Los golpes se definen como una lista de instantes, y en cada uno ambos se acercan, chocan y rebotan. El chiste final sale de la regla ya enseñada en la película («una copia no se moja»): si lo imita todo, también salta al charco.
+- **Charcos con reflejo, dentro de su forma:**
+  1. Se dibuja una elipse irregular con `poly3`.
+  2. Se rellena con el degradado del cielo.
+  3. Se recorta (`clip`) y se dibujan las filas invertidas del sprite de quien esté cerca, en su propia `z`. El reflejo de un espejo plano está en el mismo sitio, con la altura cambiada de signo.
+  4. Se añaden un brillo, el borde mojado y ondas que se abren desde un instante.
+
+  Los personajes van después y tapan su propio reflejo. `reflejoPx` hace lo mismo que `pxReflect`, pero con un lienzo ya hecho (así sirve para la copia gris).
+- **La consola tapaba el duelo.** El primer encuadre ponía el duelo detrás de la consola y de Lina, y con escala 2,7 los patos medían 40 px. El duelo se movió a la zona libre del tejado, a escala 5 y con la cámara a 300–450 cm. Así el atrezo queda fuera del cuadro.
+- **Los rótulos de golpe no van donde salta el personaje:** un ¡ZAS! a media altura tapaba el salto. Los golpes llevan el rótulo abajo, en el suelo vacío.
+- **Verificado:** en *Desde Rejilla* (8:12):
+  - 0 errores en el barrido;
+  - 3434 eventos de audio, 964 de ellos bleeps;
+  - sin solapes;
+  - volumen: −15,5 y −16,0 LUFS por mitades.
+
+  En *Al servicio secreto*:
+  - 0 errores;
+  - 4894 eventos de audio;
+  - sin solapes.

@@ -71,7 +71,7 @@ function montanaPaint() {
   for (const T of [MTX.steel, MTX.steelS, MTX.grate]) { const g = T.c.getContext('2d'), r = mulberry32(710); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const fg = g.createLinearGradient(0, 0, 0, T.c.height); fg.addColorStop(0, 'rgba(240,248,255,.35)'); fg.addColorStop(.3, 'rgba(240,248,255,.08)'); fg.addColorStop(1, 'rgba(240,248,255,.22)'); g.fillStyle = fg; g.fillRect(0, 0, T.c.width, T.c.height); g.strokeStyle = 'rgba(246,250,255,.35)'; g.lineWidth = 1; for (let i = 0; i < 160; i++) { const x = r() * T.c.width, y = r() * T.c.height, a = r() * TAU, L = 6 + r() * 18; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.moveTo(x, y); g.lineTo(x + Math.cos(a + 1.05) * L * .6, y + Math.sin(a + 1.05) * L * .6); g.stroke(); } g.restore(); }
   { const g = MTX.grate.c.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = 'rgba(40,46,60,.6)'; g.lineWidth = 2; for (let x = 0; x < MTX.grate.c.width; x += 18) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, MTX.grate.c.height); g.stroke(); } g.restore(); }
   MTX.cord = paintCordillera(); paintValle();
-  MTX.pines = [0, 1, 2].map(i => paintPinoNevado(740 + i, 900 + i * 180));
+  MTX.pines = [0, 1, 2].map(i => paintPinoNevado(740 + i, 900 + i * 180)); MTX.pineBlur = sprBlur(MTX.pines[1], 7);
 }
 /* carámbanos colgando de un borde (x0…x1 a la altura y, profundidad z) */
 function carambanos(x0, x1, y, z, n = 20, L = 30, seed = 1) { const s = PS(z); for (let i = 0; i < n; i++) { const x = lerp(x0, x1, (i + .5) / n), l = L * (.4 + hsh(i, seed) * .9), p = PJ(x, y, z); ctx.fillStyle = 'rgba(220,240,255,.9)'; ctx.beginPath(); ctx.moveTo(p[0] - 3 * s, p[1]); ctx.lineTo(p[0] + 3 * s, p[1]); ctx.lineTo(p[0], p[1] + l * s); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(p[0] - 1.6 * s, p[1], 1 * s, l * s * .5); } }
@@ -226,4 +226,63 @@ function drawCamara(t, o = {}) {
   if (o.fx) o.fx(t);
   lightsComp(0); lightsComp(1);
   for (const x of [-300, 0, 300]) { const p = PJ(x, CFR.CEIL + 4, 300); LGF(p[0], p[1] + 10, 120 * PS(300), '220,240,255', .2); }
+}
+/* =========================== EL SALÓN DEL PROFESOR (la sala del monólogo) ===========================
+   Otra sala, no la recepción: el ventanal en arco sobre el valle al atardecer con su luz en haces y la escarcha que flota en ellos,
+   el suelo de hielo oscuro que lo refleja todo, columnas de hielo, estandartes con el copo de Témpano que se mecen con la corriente
+   del ventanal, dos lámparas-copo, la alfombra azul, la consola del Profesor y la puerta de la cámara frigorífica en la pared derecha. */
+const SPROF = { X: 900, ZB: 1700, Z0: -400, CEIL: -620, WIN: { x0: -620, x1: 620, y0: -340, y1: -40, ry: 230 }, TEMPANO: { x: 0, z: 1560 }, CONSOLE: { x: 430, z: 1520 },
+  CHAIRS: [[-470, 1060], [-290, 1100], [290, 1100], [470, 1060]], COLS: [[-700, 560], [-700, 980], [-700, 1400], [700, 560], [700, 980], [700, 1400]], DOOR: { z0: 1120, z1: 1330 } };
+function salonProfesorPaint() { if (MTX.floorD) return; MTX.floorD = paintSueloHielo(1800, 2100, 761); texShade(MTX.floorD, [30, 50, 100], .55); MTX.iceD = paintBloquesHielo(1800, 620, 762, { bh: 60 }); texShade(MTX.iceD, [40, 60, 120], .42); MTX.iceDS = paintBloquesHielo(2100, 620, 763, { bh: 60 }); texShade(MTX.iceDS, [30, 50, 110], .5); MTX.ceilD = matWash(1800, 2100, [70, 96, 140], { seed: 764 }); }
+/* el contorno del ventanal en arco (puntos 3D en la pared del fondo) */
+function arcoVentanal(z) { const W_ = SPROF.WIN, pts = [[W_.x0, W_.y1, z]]; for (let i = 0; i <= 24; i++) { const a = PI + i / 24 * PI; pts.push([Math.cos(a) * (W_.x1 - W_.x0) / 2, W_.y0 + Math.sin(a) * W_.ry, z]); } pts.push([W_.x1, W_.y1, z]); return pts; }
+function estandarte(t, x, z, side) { const top = -540, bot = -240, w = 150, n = 10, pts = []; for (let i = 0; i <= n; i++) { const v = i / n, sway = Math.sin(t * 1.4 + v * 2.2 + z * .01) * 14 * v * v; pts.push([x - side * 2, lerp(top, bot, v), z - w / 2 + sway]); }
+  const right = pts.map(([px, py, pz]) => [px, py, pz + w]); const P = poly3(pts.concat(right.reverse())); if (P) { ctx.fillStyle = 'rgb(120,30,46)'; ctx.fill(P); }
+  const c = PJ(x - side * 3, -420, z + Math.sin(t * 1.4 + 1.1 + z * .01) * 6), s = PS(z); ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(.45, 1); copoT(0, 0, 40 * s, 0, 'rgba(236,246,255,.9)'); ctx.restore();
+  const tip = PJ(x - side * 2, bot + 20, z + Math.sin(t * 1.4 + 2.2 + z * .01) * 14); ctx.fillStyle = 'rgb(214,170,80)'; ctx.fillRect(tip[0] - 2, tip[1], 4, 10 * s); }
+function columnaHielo(x, z) { const r = 46; box3({ x0: x - r, x1: x + r, y0: SPROF.CEIL, y1: 0, z0: z - r, z1: z + r }, { front: [150, 196, 230], left: [120, 170, 214], right: [120, 170, 214] }); const a = PJ(x - r * .5, SPROF.CEIL, z - r - 1), b = PJ(x - r * .25, 0, z - r - 1); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  box3({ x0: x - r - 14, x1: x + r + 14, y0: SPROF.CEIL, y1: SPROF.CEIL + 40, z0: z - r - 14, z1: z + r + 14 }, { front: [200, 228, 248], bottom: [150, 190, 226] }); box3({ x0: x - r - 14, x1: x + r + 14, y0: -30, y1: 0, z0: z - r - 14, z1: z + r + 14 }, { front: [200, 228, 248], top: [220, 240, 252] });
+  /* su reflejo en el hielo */ const f = poly3([[x - r, 0, z - r - 2], [x + r, 0, z - r - 2], [x + r * 1.2, 0, z - r - 260], [x - r * 1.2, 0, z - r - 260]]); if (f) { const p0 = PJ(x, 0, z - r), p1 = PJ(x, 0, z - r - 260), g = ctx.createLinearGradient(0, p0[1], 0, p1[1]); g.addColorStop(0, 'rgba(170,214,244,.45)'); g.addColorStop(1, 'rgba(170,214,244,0)'); ctx.fillStyle = g; ctx.fill(f); } }
+function lamparaCopo(t, x, z, on = 1) { const y = SPROF.CEIL + 170, c = PJ(x, y, z), s = PS(z); ctx.strokeStyle = 'rgba(200,220,240,.8)'; ctx.lineWidth = Math.max(1, 2 * s); const top = PJ(x, SPROF.CEIL, z); ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(c[0], c[1]); ctx.stroke();
+  copoT(c[0], c[1], 90 * s, t * .1, 'rgba(230,246,255,.95)'); for (let i = 0; i < 6; i++) { const a = t * .1 + i * PI / 3, q = [c[0] + Math.cos(a) * 90 * s, c[1] + Math.sin(a) * 90 * s * .4]; ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(q[0], q[1], 4 * s, 0, TAU); ctx.fill(); LGF(q[0], q[1], 20 * s, '210,240,255', .5 * on); }
+  LGT(c[0], c[1], 520 * s, '170,210,255', .32 * on); }
+function consolaTempano(t, o = {}) { const C = SPROF.CONSOLE, z = C.z; box3({ x0: C.x - 110, x1: C.x + 110, y0: -96, y1: 0, z0: z - 40, z1: z + 40 }, { front: [60, 70, 90], top: [90, 104, 130], left: [44, 52, 70], right: [44, 52, 70] });
+  const s = PS(z); for (let i = 0; i < 8; i++) { const p = PJ(C.x - 90 + i * 24, -84, z - 41); ctx.fillStyle = ['rgb(120,220,255)', 'rgb(255,90,90)', 'rgb(250,214,90)'][(i + Math.floor(t * 2)) % 3]; ctx.beginPath(); ctx.arc(p[0], p[1], 4 * s, 0, TAU); ctx.fill(); }
+  const l = PJ(C.x + 80, -96, z - 10), l2 = PJ(C.x + 80 + Math.sin(o.lever ?? 0) * 30, -150, z - 10); ctx.strokeStyle = 'rgb(170,176,190)'; ctx.lineWidth = Math.max(1, 5 * s); ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l2[0], l2[1]); ctx.stroke(); ctx.fillStyle = 'rgb(220,60,60)'; ctx.beginPath(); ctx.arc(l2[0], l2[1], 9 * s, 0, TAU); ctx.fill();
+  const scr = PJ(C.x - 90, -60, z - 41), scr2 = PJ(C.x + 50, -20, z - 41); ctx.fillStyle = 'rgb(10,30,50)'; ctx.fillRect(scr[0], scr[1], scr2[0] - scr[0], scr2[1] - scr[1]); ctx.fillStyle = 'rgb(120,220,255)'; ctx.font = `700 ${Math.max(3, 8 * s)}px "Space Mono", monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('ESTANQUE: −18 °C · 00:00', scr[0] + 4 * s, (scr[1] + scr2[1]) / 2); }
+/* drawSalonProfesor: o.sled, o.tempano(), o.items, o.fx, o.frost, o.door ({open}), o.refl (lista de [id, f, x, z] que se reflejan en el hielo), o.shafts (0…1) */
+function drawSalonProfesor(t, o = {}) {
+  lightsBegin(); T0(); const X = SPROF.X, ZB = SPROF.ZB, Wn = SPROF.WIN, sh = o.shafts ?? 1;
+  hplane(MTX.ceilD, -X, X, SPROF.Z0, ZB, SPROF.CEIL); hplane(MTX.floorD, -X, X, SPROF.Z0, ZB, 0);
+  ladosSala(MTX.iceDS, X, SPROF.Z0, ZB, SPROF.CEIL); vplane(MTX.iceD, [-X, ZB], [X, ZB], SPROF.CEIL, 0);
+  /* el ventanal: el valle al atardecer y la terraza con el trineo */
+  { const arc = arcoVentanal(ZB - 1), P = poly3(arc); if (P) { ctx.save(); ctx.clip(P); const a = PJ(Wn.x0, Wn.y0 - Wn.ry, ZB), b = PJ(Wn.x1, Wn.y1, ZB), ta = toPx(a), tb = toPx(b); valleDraw(MTX.valle, .62 + CAM.x * .0001, .5, 1.2, [ta[0], ta[1], tb[0] - ta[0], tb[1] - ta[1]]);
+      const F = poly3([[-3000, -.5, ZB], [3000, -.5, ZB], [3000, -.5, ZB + 1200], [-3000, -.5, ZB + 1200]]); if (F) { ctx.fillStyle = 'rgb(236,240,248)'; ctx.fill(F); } if (o.sled) trineoGlaciar(t, 520, ZB + 1100, o.sled);
+      ctx.fillStyle = 'rgba(255,200,150,.12)'; ctx.fill(P); ctx.restore();
+      ctx.strokeStyle = 'rgb(150,196,230)'; ctx.lineWidth = Math.max(2, 14 * PS(ZB)); ctx.stroke(P); for (const x of [-310, 0, 310]) { const p = PJ(x, Wn.y0 - Math.sqrt(Math.max(0, 1 - (x / 620) ** 2)) * Wn.ry, ZB - 1), q = PJ(x, Wn.y1, ZB - 1); ctx.lineWidth = Math.max(1, 8 * PS(ZB)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+      const m = PJ(0, -300, ZB); LGT(m[0], m[1], 1100 * PS(ZB), '255,190,140', .35); } }
+  /* la alfombra azul hasta el ventanal */ { const P = poly3([[-120, -.4, SPROF.Z0 + 400], [120, -.4, SPROF.Z0 + 400], [120, -.4, ZB - 60], [-120, -.4, ZB - 60]]); if (P) { ctx.fillStyle = 'rgba(40,70,130,.85)'; ctx.fill(P); ctx.strokeStyle = 'rgba(214,180,90,.8)'; ctx.lineWidth = 2; ctx.stroke(P); } }
+  /* el suelo recibe la luz del atardecer en manchas alargadas */
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x0, x1] of [[-600, -320], [-290, -15], [15, 290], [320, 600]]) { const P = poly3([[x0, -.3, ZB - 20], [x1, -.3, ZB - 20], [x1 * 1.25 + 60, -.3, ZB - 1000], [x0 * 1.25 + 60, -.3, ZB - 1000]]); if (P) { const p0 = PJ(0, 0, ZB), p1 = PJ(0, 0, ZB - 1000), g = ctx.createLinearGradient(0, p0[1], 0, p1[1]); g.addColorStop(0, `rgba(255,180,120,${.22 * sh})`); g.addColorStop(1, 'rgba(255,180,120,0)'); ctx.fillStyle = g; ctx.fill(P); } } ctx.restore();
+  /* la puerta de la cámara frigorífica en la pared derecha */
+  put(SPROF.DOOR.z1, () => { const D = SPROF.DOOR, xw = X - 1, op = clamp(o.door?.open ?? 0), P = poly3([[xw, -280, D.z0], [xw, -280, D.z1], [xw, 0, D.z1], [xw, 0, D.z0]]); if (P) { ctx.fillStyle = op > .02 ? 'rgb(20,36,60)' : 'rgb(160,172,186)'; ctx.fill(P); ctx.strokeStyle = 'rgb(90,100,114)'; ctx.lineWidth = 3; ctx.stroke(P); }
+    const lab = PJ(xw, -310, (D.z0 + D.z1) / 2), s = PS(D.z0); ctx.fillStyle = 'rgb(220,70,76)'; ctx.font = `${Math.max(3, 16 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('CÁMARA FRIGORÍFICA', lab[0], lab[1]); });
+  for (const [x, z] of SPROF.COLS) put(z + 46, () => columnaHielo(x, z));
+  for (const [x, z] of [[-X, 780], [-X, 1200], [X, 780]]) put(z + 80, () => estandarte(t, x, z, x < 0 ? -1 : 1));
+  for (const [x, z] of SPROF.CHAIRS) put(z + 34, () => sillonHielo(x, z));
+  put(SPROF.CONSOLE.z + 40, () => consolaTempano(t, o.console || {}));
+  /* los reflejos de los personajes en el hielo (debajo de ellos) */
+  for (const [id, f, x, z, a] of o.refl || []) put(z + .6, () => pxReflect(id, f, x, 0, z, t, { a: a ?? .28, amp: .3 }));
+  if (o.tempano) put(SPROF.TEMPANO.z, () => o.tempano());
+  if (o.items) o.items(put, t);
+  for (const x of [-360, 360]) put(820, () => lamparaCopo(t, x, 900, 1));
+  flush();
+  /* los haces del atardecer en el aire, con la escarcha que flota dentro */
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x0, x1] of [[-600, -320], [-290, -15], [15, 290], [320, 600]]) { const P = poly3([[x0, -300, ZB - 4], [x1, -300, ZB - 4], [x1 * 1.25 + 60, 0, ZB - 1000], [x0 * 1.25 + 60, 0, ZB - 1000]]); if (P) { const p0 = PJ(0, -300, ZB), p1 = PJ(0, 0, ZB - 1000), g = ctx.createLinearGradient(0, p0[1], 0, p1[1]); g.addColorStop(0, `rgba(255,190,140,${.13 * sh})`); g.addColorStop(1, 'rgba(255,190,140,.01)'); ctx.fillStyle = g; ctx.fill(P); } }
+  for (let i = 0; i < 70; i++) { const u = hsh(i, 3), lane = i % 4, x0 = [-600, -290, 15, 320][lane], x1 = [-320, -15, 290, 600][lane], zz = lerp(ZB - 40, ZB - 960, u), yy = lerp(-300, 0, u) - 20 - hsh(i, 4) * 120 + Math.sin(t * .4 + i) * 20, xx = lerp(lerp(x0, x1, hsh(i, 5)), lerp(x0, x1, hsh(i, 5)) * 1.25 + 60, u) + Math.sin(t * .3 + i * 2) * 14;
+    const p = PJ(xx, yy, zz), s = PS(zz), fl = .5 + .5 * Math.sin(t * 2 + i); ctx.fillStyle = `rgba(255,236,210,${.55 * fl * sh})`; ctx.fillRect(p[0] - 1.2 * s, p[1] - 1.2 * s, 2.4 * s, 2.4 * s); } ctx.restore();
+  tint([196, 210, 250], .1);
+  if ((o.frost ?? 0) > .01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(236,248,255,${.6 * o.frost})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  if (o.fx) o.fx(t);
+  lightsComp(0); lightsComp(1);
 }

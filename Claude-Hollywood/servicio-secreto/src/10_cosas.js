@@ -7,6 +7,8 @@
 const SVX = {};
 Object.assign(ALTO, { tempano: 150, cubito: 44, pinguino: 46, linaI: 66, ramiro: 46, lina: 56, rosa: 96, tetera: 67, valeria: 80, tito: 72, pipa: 64, fermin: 60, teo: 96, prospero: 120 });
 const SPYW = { spy: true, feet: true, scarf: true };
+/* el pico se mueve mientras su diálogo se escribe (DLG con sus tiempos de dlgPrep) */
+function hablaPico(who, t) { if (typeof DLG === 'undefined') return false; for (const d of DLG) if (d.who === who && t >= d.t && t < d.t + (d.tw ?? 1)) return Math.floor(t * 8) % 2 === 0; return false; }
 /* los becarios del balneario, en albornoz blanco con cinturón azul */
 ELENCO.becarioA = { ...ELENCO.becario, nombre: 'Becario en albornoz', rol: 'Huésped del Balneario Témpano', pal: { ...ELENCO.becario.pal, C: [244, 244, 240], c: [212, 214, 214], A: [230, 232, 232], R: [120, 170, 220] } };   // Ramiro de invierno: gabardina, fedora, patas y bufanda roja
 /* ---------- la nieve que cae (en px, sin estado): tres capas de profundidad; o.wind empuja; o.k densidad ---------- */

@@ -81,3 +81,27 @@ Cuarta película de Ramiro Lagos, después de *Licencia para graznar*, *Solo se 
    - la ladera de la persecución.
 6. **Duración:** 10:20, la más larga de Ramiro.
 7. **El próximo título:** *El Pato de Oro*.
+
+## Revisión tras el estreno (fase 1)
+- **El teleférico:** los pinos ya no flotan. Crecen sobre dos laderas que suben bajo el cable, con el tronco clavado en la nieve.
+- **El salón del Profesor es una sala propia,** no la recepción repetida:
+  - ventanal en arco sobre el valle, con luz en el suelo, haces de aire con polvo de escarcha y reflejos en el hielo pulido;
+  - columnas de hielo, estandartes que ondean y lámpara de copos;
+  - la consola de Témpano.
+- **La bajada es rápida:**
+  - la pista corre más deprisa y los perseguidores van más pegados;
+  - pinos desenfocados pasan por delante y hay líneas de velocidad;
+  - la cordillera del fondo nace del horizonte en vez de flotar.
+- **Ramiro habla,** como en *Licencia para graznar*:
+  - «Esto huele a congelador»;
+  - «Con nata, Valeria»;
+  - «Huellas cuadradas»;
+  - «Puerta abierta. Lo apunto»;
+  - «Bienvenida a A.G.U.A., agente»;
+  - «El original es más guapo»;
+  - «Esto se acaba de volver personal»;
+  - «Lagos. Ramiro Lagos»;
+  - «Así patinan los agentes».
+
+  El pico se mueve con cada línea.
+- **Epílogo:** la cámara del patinaje ya no queda detrás del brasero y la farola, y Ramiro se desliza inclinado en vez de girado 90°.
