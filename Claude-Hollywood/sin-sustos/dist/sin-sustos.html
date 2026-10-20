@@ -7655,20 +7655,20 @@ function filmEventsSS() {
   E.push([138.4, at => { for (const [d, n] of [[0, 72], [.12, 76], [.24, 79], [.36, 84]]) mbox(n, at + d, .8); }]);
   for (let t = LL.CROSS[0]; t < LL.CROSS[1]; t += .5) E.push([t, at => tone(2000, at, .06, .015, 'square')]);
   /* ---- la entrevista ---- */
-  E.push([EN.A, at => zumbidoJ(at, EN.END - EN.A, 1)]); for (let t = EN.A + .5; t < EN.STAMP[0]; t += 1) E.push([t, at => tacJ(at, 1)]);
+  E.push([EN.A, at => zumbidoJ(at, EN.END - EN.A, 1)]); hiloMusical(E, EN.A, EN.STAMP[0], .6); for (let t = EN.A + .5; t < EN.STAMP[0]; t += 1) E.push([t, at => tacJ(at, 1)]);
   E.push([EN.STAMP[0] + .6, at => { selloJ(at, 1.8); thump(at, .5, 70); }]); E.push([176.0, at => boingJ(at, .5)]); motivo(E, 176.0, EN.END, FERMIN_T, { v: .38, box: false, brass: .6, bass: true, bpm: 120 });
   /* ---- la rutina ---- */
   rutinaMusica(E);
   /* ---- la soledad ---- */
-  E.push([SO.A, at => keys(at, SO.COM - SO.A - 2)]); motivo(E, SO.A + .2, SO.COM, FERMIN_T, { v: .24, box: true, bass: false, pad: .35, minor: true, bpm: 84 });
+  E.push([SO.A, at => keys(at, SO.COM - SO.A - 2)]); motivo(E, SO.A + .2, SO.COM, FERMIN_T, { v: .36, box: true, bass: false, pad: .35, minor: true, bpm: 84 });
   for (let t = SO.COM; t < SO.CAP; t += 1) E.push([t, at => tacJ(at, 1)]); E.push([246.4, at => grilloJ(at, 1.2)]); E.push([247.6, at => grilloJ(at, 1.2)]);
   E.push([SO.RISE, at => { for (let k = 0; k < 8; k++) stepTap(at + k * .4, .3, 1400); }]); E.push([SO.RISE, at => creakChair(at)]);
-  motivo(E, SO.CAP, SO.END, FERMIN_T, { v: .26, box: false, bass: false, pad: .5, minor: true, bpm: 72, melody: true, flute: .35 });
+  motivo(E, SO.CAP, SO.END, FERMIN_T, { v: .4, box: false, bass: false, pad: .5, minor: true, bpm: 72, melody: true, flute: .35 });
   /* ---- Almagre: la fiesta vacía ---- */
   for (let t = AL.A; t < AL.END; t += 2.1) E.push([t + hsh(t, 4) * .5, at => grilloJ(at, .8)]);
   E.push([AL.HIDE, at => whoosh(at, .4, .3, 900, 400)]); for (let t = AL.SEV[0]; t < AL.SEV[1]; t += .34) E.push([t, at => stepTap(at, .25, 1700)]); E.push([AL.POP, at => vitoresJ(at, .7, .7)]);
   E.push([286.4, at => { tacJ(at, 2); tacJ(at + .5, 2); }]); for (let t = AL.TITO[0]; t < AL.TITO[1]; t += .14) E.push([t, at => stepTap(at, .3, 2200)]);
-  E.push([AL.FOLL[0], at => paperFlip(at, .8)]); motivo(E, AL.FOLL[1], 308.8, FERMIN_T, { v: .26, box: true, bass: false, pad: .4, minor: true, bpm: 76 });
+  E.push([AL.FOLL[0], at => paperFlip(at, .8)]); motivo(E, AL.A + .3, AL.HIDE, PIPA, { v: .3, box: true, bass: false, bpm: 96 }); motivo(E, 284.6, AL.FOLL[0], FERMIN_T, { v: .32, box: true, pad: .4, bass: false, minor: true, bpm: 80 }); motivo(E, AL.FOLL[1], 308.8, FERMIN_T, { v: .38, box: true, bass: false, pad: .4, minor: true, bpm: 76 });
   motivo(E, 308.8, AL.END, PIPA, { v: .45, brass: 1, box: false, drums: true, bass: true, bpm: 132 });
   /* ---- el cumpleaños ---- */
   E.push([CM.LIGHT, at => cerillaJ(at, 1)]); cumpleFeliz(E, 316.4, 19, .8, .6);
@@ -7717,7 +7717,7 @@ function filmBedsSS(t, n) {
   bedSet('rain', 0, n); bedSet('fire', 0, n);
   bedSet('traffic', P === 'rejilla' ? .03 : P === 'carretera' ? .02 : P === 'fiesta' ? .006 : 0, n);
 }
-function filmAudioInitSS() { filmAudioInitJ(); auBed('traffic', AU.brown, 'lowpass', 260, .7); }
+function filmAudioInitSS() { filmAudioInitJ(); AU.vol = 3.4; auBed('traffic', AU.brown, 'lowpass', 260, .7); }
 
 /* =====================================================================
    FERMÍN, SIN SUSTOS · la película: diálogos, rótulos, montaje
