@@ -1,6 +1,6 @@
 # Desde Rejilla con amor · guion por tiempos
 
-Tercera película de Ramiro Lagos, después de *Licencia para graznar* y *Solo se nada dos veces*. Pasa justo después de *Fermín, sin sustos*: la fiesta de Almagre en la calle gris dejó a Rejilla sonriendo. Comedia de espías. Dura 7:38.
+Tercera película de Ramiro Lagos, después de *Licencia para graznar* y *Solo se nada dos veces*. Pasa justo después de *Fermín, sin sustos*: la fiesta de Almagre en la calle gris dejó a Rejilla sonriendo. Comedia de espías. Dura 7:32.
 
 **Logline.** Desde la fiesta de Fermín, en Ciudad Rejilla las sonrisas han subido un 300 %. La Junta de Sinergia se lo encarga a Madame Dúplex, la fotocopiadora de la planta 50: al amanecer, el Gran Escáner del tejado sacará una copia gris de Almagre y el original irá al archivo. Una becaria, Lina, la nº 47, escribe a A.G.U.A. un avión de papel: «Desde Rejilla, con amor». Ramiro va disfrazado de caja de cartón. En el vestíbulo, el escáner de visitas lo fotocopia, y Ramiro Copia (gris, con rayas de tóner, «Cuec») se va a Almagre a ocupar su puesto.
 

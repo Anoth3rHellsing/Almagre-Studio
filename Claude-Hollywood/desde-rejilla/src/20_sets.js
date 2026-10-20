@@ -119,13 +119,13 @@ function granEscaner(t, o = {}) { const E = TJ.ESC, z = E.z, s = PS(z), pw = cla
   box3({ x0: E.x - 220 + sh, x1: E.x + 220 + sh, y0: -360, y1: -300, z0: z - 70, z1: z + 50 }, { front: [214, 214, 210], top: [80, 86, 96], left: [170, 170, 168], right: [170, 170, 168] });
   const bar = PJ(E.x - 210 + sh, -300, z - 71), bar2 = PJ(E.x + 210 + sh, -300, z - 71); const flick = .8 + .2 * Math.sin(t * 31);
   ctx.fillStyle = o.jam ? 'rgb(220,60,60)' : pw > .05 ? `rgba(150,240,255,${.5 + pw * .5 * flick})` : 'rgb(60,66,76)'; ctx.fillRect(bar[0], bar[1] - 4 * s, bar2[0] - bar[0], 8 * s);
-  if (pw > .05 && !o.jam) { LGT((bar[0] + bar2[0]) / 2, bar[1], 520 * s, '150,240,255', .7 * pw); LGF((bar[0] + bar2[0]) / 2, bar[1], 160 * s, '200,250,255', .6 * pw); }
+  if (pw > .05 && !o.jam && !o.dim) { LGT((bar[0] + bar2[0]) / 2, bar[1], 380 * s, '150,240,255', .4 * pw); LGF((bar[0] + bar2[0]) / 2, bar[1], 90 * s, '200,250,255', .35 * pw); }
   const lab = PJ(E.x + sh, -330, z - 71); ctx.fillStyle = 'rgb(60,62,70)'; ctx.font = `${Math.max(4, 22 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('GRAN ESCÁNER · SINERGIA', lab[0], lab[1]);
   if (o.jam) for (let i = 0; i < 6; i++) { const u = ((t * .5 + i / 6) % 1), q = PJ(E.x + Math.sin(u * 5 + i) * 40 + (i - 3) * 50, -360 - u * 260, z); ctx.fillStyle = `rgba(90,90,96,${.55 * (1 - u)})`; ctx.beginPath(); ctx.arc(q[0], q[1], (10 + u * 50) * s, 0, TAU); ctx.fill(); } }
 /* el haz del escáner hacia el horizonte (en pantalla, desde la barra hasta Almagre): o.k 0…1, o.prog 0…1 */
 function hazEscaner(t, k, mirror) { if (k < .02) return; const E = TJ.ESC, a = PJ(E.x - 210, -300, E.z - 71), b = PJ(E.x + 210, -300, E.z - 71), far = PJ(0, -30, 20000), w = 40;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, a[1], 0, far[1]); g.addColorStop(0, `rgba(150,240,255,${.35 * k})`); g.addColorStop(1, `rgba(150,240,255,${.05 * k})`); ctx.fillStyle = g;
-  if (mirror) { const m = PJ(mirror[0], -mirror[1], mirror[2]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(m[0] + 6, m[1]); ctx.lineTo(m[0] - 6, m[1]); ctx.closePath(); ctx.fill(); }
+  if (mirror) { const m = PJ(mirror[0], -mirror[1], mirror[2]), c = [(a[0] + b[0]) / 2, a[1]]; ctx.strokeStyle = `rgba(170,250,255,${.45 * k})`; ctx.lineWidth = 8 * PS(E.z); ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(m[0], m[1]); ctx.stroke(); }
   else { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(far[0] + w, far[1]); ctx.lineTo(far[0] - w, far[1]); ctx.closePath(); ctx.fill();
     for (let i = 0; i < 5; i++) { const u = ((t * .8 + i / 5) % 1), y = lerp(a[1], far[1], u), x0 = lerp(a[0], far[0] - w, u), x1 = lerp(b[0], far[0] + w, u); ctx.fillStyle = `rgba(200,250,255,${.25 * k * (1 - u)})`; ctx.fillRect(x0, y - 1, x1 - x0, 2); } }
   ctx.restore(); }
