@@ -51,8 +51,8 @@ function filmEventsCT() {
   E.push([T4.AC + 9.6, at => { for (let k = 0; k < 12; k++) tone(4200 + hsh(k, 1) * 300, at + k * .3, .05, .006, 'sine', 4600); }]); E.push([182.2, at => gong(at)]);
   /* toma 5 */
   motivo(E, T5.A, T5.CL - .2, PIPA, { v: .4, box: true, flute: .5, bass: true, bpm: 120 }); E.push([T5.CL, at => claqJ(at)]); motivo(E, T5.AC, T5.AC + 3.6, PIPA, { v: .6, brass: 1, box: false, drums: true });
-  E.push([T5.AC + 3.4, at => { soploJ(at, 7, 1); noiseHit(at, 6, { type: 'bandpass', f: 500, q: .5, vol: .1, atk: .8 }); }]); for (let k = 0; k < 10; k++) E.push([T5.AC + 4.6 + k * .5, at => noiseHit(at, .12, { type: 'bandpass', f: 1200 + k * 60, q: 1.4, vol: .06 })]);
-  E.push([T5.AC + 8.0, at => truenoJ(at, 1)]); E.push([T5.AC + 15.0, at => caidaJ(at, .8)]); E.push([T5.AC + 15.5, at => chapuzonJ(at, 1.5)]); E.push([T5.CUT, at => stingerJ(at, .8)]);
+  E.push([T5.AC + 3.4, at => { soploJ(at, 7, .5); noiseHit(at, 6, { type: 'bandpass', f: 500, q: .5, vol: .045, atk: .8 }); }]); for (let k = 0; k < 10; k++) E.push([T5.AC + 4.6 + k * .5, at => noiseHit(at, .12, { type: 'bandpass', f: 1200 + k * 60, q: 1.4, vol: .06 })]);
+  E.push([T5.AC + 8.0, at => truenoJ(at, .7)]); E.push([T5.AC + 15.0, at => caidaJ(at, .8)]); E.push([T5.AC + 15.5, at => chapuzonJ(at, 1.5)]); E.push([T5.CUT, at => stingerJ(at, .8)]);
   /* la crisis */
   E.push([CR.A + .5, at => truenoJ(at, .5)]); motivo(E, CR.A + .4, CR.END, PIPA, { v: .45, box: true, bass: true, minor: true, bpm: 62, pad: .6 }); E.push([CR.THROW + .8, at => { thump(at, .4, 140); noiseHit(at, .2, { type: 'bandpass', f: 1600, vol: .08 }); }]);
   /* la noche en la casita */
@@ -95,7 +95,7 @@ function filmBedsCT(t, n) {
   bedSet('room', P === 'casita' ? .03 : P === 'mudo' ? .02 : 0, n);
   bedSet('night', P === 'nochePlaza' || P === 'casita' ? .012 : 0, n);
   bedSet('water', P === 'playa' ? .05 : P === 'rio' ? .03 : P === 'plaza' ? .012 : 0, n);
-  bedSet('wind', P === 'viento' ? .06 : P === 'lluvia' ? .02 : P === 'rio' ? .01 : 0, n);
-  bedSet('rain', P === 'lluvia' ? .06 : 0, n);
+  bedSet('wind', P === 'viento' ? .028 : P === 'lluvia' ? .008 : P === 'rio' ? .01 : 0, n);
+  bedSet('rain', P === 'lluvia' ? .022 : 0, n);
   bedSet('fire', 0, n);
 }
