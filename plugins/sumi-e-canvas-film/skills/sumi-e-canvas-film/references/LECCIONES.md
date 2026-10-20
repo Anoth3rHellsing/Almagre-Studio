@@ -733,3 +733,10 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Nombres que ya existían:** `filmEventsSS`, `placeSS`, `filmBedsSS` y `filmAudioInitSS` eran de *Fermín, sin sustos* (el buscador de duplicados lo vio antes del primer barrido). Quedaron con sufijo `SE`. `drSides` era de un módulo no prestado; en lugar de copiarlo con el mismo nombre se llama `ladosSala`.
 - **Bocadillos y rótulos se pisan arriba:** el rótulo de hora va siempre arriba a la izquierda, y la caja de diálogo sube cuando el que habla está abajo. Si coinciden, se tapan. El primer diálogo de una escena con rótulo va después de que el rótulo se vaya, o el rótulo se acorta.
 - **Voz lenta para el villano, con cuidado:** el ánimo `lento` (14 letras/s) le da peso al Profesor, pero sus frases largas se pisaban con la siguiente. Las frases largas van en ánimo normal o se acortan.
+- **Verificado:**
+  - 0 errores en el barrido segundo a segundo de los 620 s;
+  - 3333 eventos de audio, todos sin fallos;
+  - ningún diálogo solapado;
+  - de 2 a 52 ms por cuadro de mediana en el render por software;
+  - volumen medido en dos mitades: −16,8 y −15,2 LUFS (unos −16 en conjunto), con picos de 0,949;
+  - hojas de contacto de todas las escenas revisadas, con los arreglos de arriba comprobados plano a plano.
