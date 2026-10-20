@@ -714,3 +714,9 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Choques de nombres encontrados antes de compilar:** `TT` ya existía en el reproductor de Escenarios (quedó `TIT_D`) y `LINA_T` estaba dos veces (quedó `LINA_TJ`). Con 54 módulos concatenados, el buscador de duplicados se pasa antes de cada build.
 - **`drawCuartel` espera funciones:** `o.screen` es una función que devuelve `'logo'` o un pintor `(g, w, h)`; pasarle la cadena rompe el plano.
 - **Sprites que se leen mal en pequeño:** las pestañas sobre los ojos felices de Madame Dúplex parecían X y su cuerpo, una tostadora. Se rehicieron los ojos (párpado grueso y una sola pestaña) y se le puso una bandeja de papel arriba para que se lea como copiadora. La corbata rosa de Lina parecía una lengua; ahora es pajarita.
+- **Medir en dos mitades:** el render de audio de 452 s de un tirón cerró el navegador de prueba a medio camino. En dos tramos de 226 s funciona y da lo mismo: −16,1 y −16,5 LUFS (unos −16,3 en conjunto), picos de 0,949. La parada bajo la lluvia queda en −12 por la lluvia y el tráfico, sin tocar el limitador.
+- **Verificado:**
+  - 0 errores en el barrido segundo a segundo;
+  - 2215 eventos de audio, todos sin fallos;
+  - ningún diálogo solapado;
+  - hojas de contacto de cada escena revisadas, con los arreglos de arriba comprobados plano a plano.
