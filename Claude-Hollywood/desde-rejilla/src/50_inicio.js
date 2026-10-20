@@ -28,21 +28,29 @@ function sceneJunta(t) {
   postFx(t, { tone: [214, 220, 255], vig: .6 });
   fadeTo('#000', 1 - seg(t, 0, 1.6)); if (t > SJ.END - 1.4) fadeTo('#000', seg(t, SJ.END - 1.4, SJ.END));
 }
-/* ---------- los títulos: la barra de luz de una fotocopiadora barre el cristal y deja el título; luego sale la copia, gris ---------- */
+/* ---------- los títulos, como los del primer caso: cuatro fondos de color, siluetas en pose, aviones y folios que caen, y el tema de espías ---------- */
 function sceneTitulos(t) {
-  const u = t - TIT_D.A, k = insK(); fill('#0c0e12');
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const gl = ctx.createLinearGradient(0, 0, 0, H); gl.addColorStop(0, 'rgb(24,30,40)'); gl.addColorStop(1, 'rgb(14,16,22)'); ctx.fillStyle = gl; ctx.fillRect(W * .08, H * .1, W * .84, H * .8);
-  ctx.strokeStyle = 'rgba(150,240,255,.15)'; ctx.lineWidth = 2 * k; ctx.strokeRect(W * .08, H * .1, W * .84, H * .8);
-  const sweep = clamp(u / 3.2), by = H * .1 + sweep * H * .8;
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, by); ctx.clip();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgb(250,246,236)'; ctx.font = `${120 * k}px "Bebas Neue", sans-serif`; ctx.fillText('DESDE REJILLA', W / 2, H * .36); ctx.fillStyle = 'rgb(246,120,170)'; ctx.fillText('CON AMOR', W / 2, H * .5);
-  ctx.fillStyle = 'rgb(214,226,236)'; ctx.font = `600 ${30 * k}px "Josefin Sans", sans-serif`; ctx.fillText('Ramiro Lagos · Agente de A.G.U.A.', W / 2, H * .64); ctx.restore();
-  if (sweep < 1) { ctx.fillStyle = 'rgba(150,240,255,.9)'; ctx.fillRect(W * .08, by - 3 * k, W * .84, 6 * k); const g2 = ctx.createLinearGradient(0, by - 80 * k, 0, by); g2.addColorStop(0, 'rgba(150,240,255,0)'); g2.addColorStop(1, 'rgba(150,240,255,.25)'); ctx.fillStyle = g2; ctx.fillRect(W * .08, by - 80 * k, W * .84, 80 * k); }
-  /* la copia: el mismo título, gris y torcido, que sale por abajo */
-  if (u > 5.4) { const c = sm(clamp((u - 5.4) / 1.2)); ctx.globalAlpha = c * .8; ctx.translate(W / 2, H * .8); ctx.rotate(-.04); ctx.fillStyle = 'rgb(140,142,146)'; ctx.font = `${48 * k}px "Bebas Neue", sans-serif`; ctx.fillText('DESDE REJILLA CON AMOR  (copia)', 0, 0); }
-  ctx.restore(); T0();
-  fadeTo('#000', 1 - seg(t, TIT_D.A, TIT_D.A + .4)); if (t > TIT_D.END - .6) fadeTo('#000', seg(t, TIT_D.END - .6, TIT_D.END));
+  const k = insK(), A = TIT_D.A, D = (TIT_D.END - A) / 4, ph = Math.min(3, Math.floor((t - A) / D)), a = t - A - ph * D, cell = Math.round(H / 42);
+  fill(['#f07aa8', '#8a909c', '#2f8f88', '#0c0e12'][ph]);
+  /* folios que bajan girando en todas las fases */
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 22; i++) { const sp = .07 + hsh(i, 1) * .08, p = ((t - A) * sp + hsh(i, 2)) % 1, x = hsh(i, 3) * W + Math.sin((t - A) * 1.6 + i) * 30 * k, y = H * (p * 1.3 - .15), w = (26 + hsh(i, 4) * 26) * k;
+    ctx.save(); ctx.translate(x, y); ctx.rotate((t - A) * (hsh(i, 5) - .5) * 2 + i); ctx.scale(1, Math.cos((t - A) * 2 + i)); ctx.fillStyle = ph === 3 ? 'rgba(246,120,170,.25)' : 'rgba(255,255,255,.35)'; ctx.fillRect(-w / 2, -w * .7, w, w * 1.4); ctx.restore(); } ctx.restore(); T0();
+  if (ph === 0) { const x = lerp(-W * .15, W * .24, eio(clamp(a / 1.2)));
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 5; i++) { const u = ((a * .35 + i / 5) % 1), px = lerp(-W * .1, W * 1.1, u), py = H * (.2 + i * .12) + Math.sin(u * 8 + i) * 20 * k; ctx.save(); ctx.translate(px, py); ctx.rotate(-.15 + Math.sin(u * 8 + i) * .1); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(40 * k, 0); ctx.lineTo(-30 * k, -18 * k); ctx.lineTo(-18 * k, 0); ctx.lineTo(-30 * k, 14 * k); ctx.closePath(); ctx.fill(); ctx.restore(); } ctx.restore(); T0();
+    blitPx(silCanvas('ramiro', { spy: true, feet: true, step: Math.floor(a * 6) % 2 }, '#3a1020'), x, H * .86, cell); titleText('ALMAGRE STUDIOS PRESENTA', W * .66, H * .5, 64 * k, '#3a1020', { a: clamp((a - .5) / .5), spacing: 6 * k }); }
+  if (ph === 1) { blitPx(silCanvas('duplex', { laugh: true }, '#2a2c34'), W * .84, H * .92, cell * .8, { a: clamp(a / .6) }); titleText('RAMIRO LAGOS', W * .38, H * .5, 150 * k, '#f6ead6', { a: clamp(a / .5), spacing: 10 * k }); }
+  if (ph === 2) { const mx = W * .5;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(mx - 30 * k, 0, mx + 30 * k, 0); g.addColorStop(0, 'rgba(220,250,255,0)'); g.addColorStop(.5, `rgba(220,250,255,${.55 + .2 * Math.sin(a * 9)})`); g.addColorStop(1, 'rgba(220,250,255,0)'); ctx.fillStyle = g; ctx.fillRect(mx - 30 * k, 0, 60 * k, H); ctx.restore(); T0();
+    blitPx(silCanvas('ramiro', { spy: true, chop: true, feet: true, kick: true }, '#0f2a2a'), W * .3, H * .9, cell, { rot: -.1 + Math.sin(a * 3) * .05 });
+    blitPx(copiaCanvas({ chop: true, kick: true }), W * .7, H * .9, cell, { flip: true, rot: .1 - Math.sin(a * 3) * .05, a: clamp((a - .3) / .4) });
+    titleText('EN', W * .5, H * .18, 110 * k, '#f6ead6', { a: clamp((a - .6) / .4), spacing: 8 * k }); }
+  if (ph === 3) { const sweep = clamp(a / 1.4), by = H * .12 + sweep * H * .62;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, W, by); ctx.clip(); titleText('DESDE REJILLA', W / 2, H * .36, 130 * k, '#f6ead6', { spacing: 10 * k }); titleText('CON AMOR', W / 2, H * .52, 130 * k, '#f67aaa', { spacing: 10 * k }); ctx.restore();
+    if (sweep < 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(150,240,255,.9)'; ctx.fillRect(W * .08, by - 3 * k, W * .84, 6 * k); ctx.restore(); }
+    titleText('una misión de A.G.U.A.', W / 2, H * .68, 52 * k, '#f6ead6', { a: clamp((a - 1.4) / .5), font: '"Caveat", cursive', weight: 600 });
+    if (a > 2.1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clamp((a - 2.1) / .4) * .8; ctx.translate(W * .72, H * .84); ctx.rotate(-.05); ctx.fillStyle = 'rgb(140,142,146)'; ctx.font = `${40 * k}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.fillText('(y su copia)', 0, 0); ctx.restore(); } T0(); }
+  if (a < .18 && ph > 0) fadeTo('#fff', (1 - a / .18) * .6);
+  fadeTo('#000', 1 - seg(t, A, A + .4)); if (t > TIT_D.END - .5) fadeTo('#000', seg(t, TIT_D.END - .5, TIT_D.END));
 }
 /* ---------- la plaza: Ramiro dormido en la fuente; el avión rosa ---------- */
 const FUENTE_Y = 50;
