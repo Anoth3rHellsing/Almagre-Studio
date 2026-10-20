@@ -86,6 +86,15 @@ Una fachada pintada en un sprite se nota plana en cuanto la cámara se mueve: la
 - **Insertos a pantalla completa** (`vapor-y-bit/src/46_recetas.js`): se dibujan en unidades de pantalla, sin cámara 3D, para el detalle que solo se lee de cerca (una sartén, un plato). El personaje pixel se asoma por un borde.
 - **Ganchos de un mapa** (`drawCocina(t, o)`): `power(t)` para cada luz, `fog`, `dark`, `flare`, `door`, `clock`, `floor` y callbacks por mueble (`onRange`, `onPass`). Un mismo mapa sirve para la mañana, el servicio, el avance rápido y la cocina a oscuras.
 - **De día a noche** (`drawParque(t, { night: true })`): cielo nocturno, un `multiply` azul después de la lista de profundidad y luces encima (farolas con polillas, luciérnagas, brillo bioluminiscente).
+- **Una película dentro de otra** (`corten/`):
+  - **Cada toma es una función de su tiempo de acción** (`toma1(t, tl, v, o)` devuelve `items`, `fx` y la cámara `film`). La misma toma sirve para el rodaje, con el equipo alrededor, y para la película del festival, vista desde la cámara del personaje y sin el equipo.
+  - **El cine mudo** (`corten/src/20_mudo.js`) va encima del cuadro ya dibujado, sin `ctx.filter`:
+    - el blanco y negro es `saturation` con gris; luego un `multiply` sepia suave;
+    - el grano es un patrón pintado una vez y desplazado cada cuadro;
+    - encima van rayas, polvo, parpadeo y la viñeta;
+    - el iris es un círculo en `evenodd`, y el formato 4:3 se hace con bandas;
+    - los rótulos son negros, con marco de doble línea;
+    - el movimiento a saltos se consigue con `mudoT(t)` (12–16 cuadros por segundo).
 
 ## Zonas compartidas de Almagre (`mapas/src/`)
 Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno tiene su función `draw*(t, o)` con `o.items(put, t)` para los personajes, su `*Paint()` para la carga y una cabecera con la planta en centímetros (dónde se pone la gente).
