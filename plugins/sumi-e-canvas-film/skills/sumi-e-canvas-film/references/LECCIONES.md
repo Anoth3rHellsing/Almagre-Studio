@@ -668,3 +668,4 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - 2123 eventos de audio, todos sin fallos;
   - ningún diálogo solapado;
   - 22–63 ms por cuadro en el render por software (picos de 92 en la tormenta de la película muda).
+  - volumen integrado: −14,5 LUFS, con picos por debajo de 0,95. La tormenta y la crisis bajo la lluvia daban −10: la cama de lluvia (.06), el viento (.06) y el soplo de la ráfaga se bajaron a la mitad o menos, y ese tramo quedó en −13/−14. **Una cama de lluvia nunca pasa de .025.**
