@@ -690,3 +690,12 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Apagón en cadena:** `facadeDraw` por edificio con `litP · (1 − off(i))` apaga las ventanas de una en una (cada ventana compara su hash con `litP`). Las torres lejanas cambian a su versión pintada sin luces. Para la luz que vuelve se hace lo mismo al revés, con luz cálida.
 - **`CU` ya existía** (`graznar/src/20_cuartel.js`): el buscador de duplicados lo encontró antes del primer build. Quedó en `CM`.
 - **En los planos cortos de grupo, el que está cerca de la cámara sale gigante:** Severino, a 1,6 m de la cámara, ocupaba medio cuadro. Los que no hablan se quedan atrás o a los lados.
+- **Una película íntima suena baja si no se compensa:**
+  - la primera mezcla dio −19,4 LUFS, con la soledad y la fiesta vacía a −27;
+  - se subieron la ganancia general (`AU.vol` 4,2) y la música de los tramos tranquilos, y se bajó la de los tramos que ya llegaban al limitador (reencuentro, fiesta, créditos);
+  - integrado final: −16,5 LUFS, con picos de 0,95. Los silencios buscados (el chiste con el grillo, la cápsula a oscuras) se quedan en −22/−24.
+- **Verificado:**
+  - 0 errores en el barrido segundo a segundo;
+  - 1492 eventos de audio, todos sin fallos;
+  - ningún diálogo solapado;
+  - 19–49 ms por cuadro de mediana en el render por software (picos de 76).
