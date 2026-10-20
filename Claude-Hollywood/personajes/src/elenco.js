@@ -935,6 +935,72 @@ const VELA_ALUMNOS = [['brasa', 7, 15, [236, 206, 150]], ['cobalto', 6, 18, [190
   ['brasa', 8, 12, [240, 170, 150]], ['cobalto', 7, 14, [150, 170, 220]], ['verdin', 6, 17, [170, 196, 186]], ['ambar', 8, 14, [236, 196, 120]]];
 VELA_ALUMNOS.forEach(([house, w, h, col], i) => velaDef('vela' + (i + 1), 'Alumno de ' + house, 'Alumno de la Academia Cirial', { C: col, c: col.map(v => Math.round(v * .78)), L: col.map(v => Math.min(255, v + 30)), D: col.map(v => Math.min(255, v + 44)) },
   { w, h, house, flameStyle: i % 3 ? 'straight' : 'small', bent: i % 4 === 1, drips: [[1 + (i % 3), 1 + (i % 2) * 2], [-2, 2 + (i % 3)]], es: Math.max(2, Math.round(w * .4)) }, { base: 300 + i * 40, paso: 1.04, onda: i % 2 ? 'square' : 'triangle' }));
+/* =====================================================================
+   DESDE REJILLA CON AMOR · Madame Dúplex y Lina, la becaria 47
+   ===================================================================== */
+/* MADAME DÚPLEX · fotocopiadora de la planta 50 de Sinergia S.A. Imprime a doble cara y tiene dos caras: la de delante, amable y con
+   pestañas, labios rojos y un sombrerito con redecilla; la de detrás (o.back), fría, con la etiqueta BANDEJA 2. Ruedas abajo.
+   Opciones: blink, happy, wide, angry, laugh, back (la otra cara), scan (la barra de luz encendida bajo la tapa),
+   jam (atasco: folios por todas las ranuras, ojos en espiral y el piloto rojo), print (sale un folio por la bandeja). */
+ELENCO.duplex = {
+  nombre: 'Madame Dúplex', rol: 'Fotocopiadora de la planta 50 de Sinergia S.A.; quiere fotocopiar Almagre en gris', pelicula: 'Desde Rejilla con amor',
+  voz: { base: 392, paso: 1.05, onda: 'triangle' },
+  pal: { K: PXK, W: [226, 226, 222], w: [184, 184, 182], L: [246, 246, 242], g: [70, 76, 86], G: [110, 118, 130], B: [150, 240, 255], b: [90, 200, 230], P: [252, 252, 248], p: [214, 214, 210],
+    R: [210, 40, 64], r: [140, 24, 40], k: [36, 36, 42], S: [120, 220, 150], s: [60, 120, 80], T: [255, 255, 255], E: [244, 150, 160], H: [40, 34, 44], N: [90, 84, 100], Y: [255, 214, 90], O: [255, 130, 60] },
+  cell: 3.0, foot: 15, faceRect: [3, 2, 28, 24],
+  frame(o = {}) {
+    const W = 31, Hh = 32, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; }, back = !!o.back;
+    /* el cuerpo: más ancho que alto, luz arriba y sombra a la derecha; la tapa de cristal encima */
+    const X0 = 3, X1 = 27, Y0 = 9, Y1 = 27;
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) set(x, y, y === Y0 ? 'L' : x > X1 - 2 || y > Y1 - 1 ? 'w' : back ? 'w' : 'W');
+    for (let x = X0; x <= X1; x++) { set(x, 7, 'G'); set(x, 8, o.scan ? 'B' : 'g'); }
+    for (let x = X0 + 1; x < X1; x++) set(x, 6, 'G');
+    if (o.scan) for (let x = X0; x <= X1; x++) set(x, 9, 'b');
+    /* la bandeja de originales encima de la tapa, con un folio */
+    for (let x = 4; x <= 9; x++) { set(x, 5, 'p'); set(x, 4, 'P'); } set(3, 5, 'G'); set(10, 5, 'G');
+    /* el sombrerito con redecilla (solo la cara de delante) */
+    if (!back) { for (let x = 15; x <= 22; x++) { set(x, 4, 'H'); set(x, 5, 'H'); } for (let x = 16; x <= 21; x++) set(x, 3, 'H'); set(20, 2, 'R'); set(21, 2, 'R'); set(21, 1, 'R');
+      for (let x = 14; x <= 23; x += 2) set(x, 6, 'N'); }
+    /* la bandeja de salida a la izquierda y el panel de mandos a la derecha */
+    for (let y = 18; y <= 20; y++) { set(0, y, 'p'); set(1, y, 'p'); set(2, y, 'p'); } if (o.print || o.jam) for (let x = 0; x <= 2; x++) set(x, 17, 'P');
+    for (let y = 11; y <= 14; y++) for (let x = 23; x <= 26; x++) set(x, y, y === 11 || x === 23 ? 'k' : (o.jam ? 'R' : 'S'));
+    set(24, 16, o.jam ? 'R' : 'Y'); set(26, 16, 'G'); set(24, 18, 'G'); set(26, 18, 'G');
+    /* la cara */
+    const ey = 13;
+    if (back) {   /* la cara de detrás: ojos en ranura, boca recta, la etiqueta */
+      for (const x of [8, 16]) { set(x, ey, 'K'); set(x + 1, ey, 'K'); set(x + 2, ey, 'K'); if (o.angry) { set(x, ey - 1, 'k'); set(x + 2, ey - 2, 'k'); } }
+      for (let x = 10; x <= 16; x++) set(x, ey + 5, 'K');
+      for (let y = 22; y <= 24; y++) for (let x = 7; x <= 19; x++) set(x, y, y === 22 || y === 24 ? 'k' : 'P');
+    } else if (o.jam) { for (const x of [8, 16]) { set(x, ey - 1, 'K'); set(x + 2, ey - 1, 'K'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 2, ey + 1, 'K'); } for (let x = 11; x <= 15; x++) set(x, ey + 5, x % 2 ? 'K' : 'r'); }
+    else {
+      for (const x of [8, 16]) { const L = x < 12;
+        if (o.blink) { for (let d = -1; d <= 2; d++) set(x + d, ey + 1, 'K'); set(L ? x - 2 : x + 3, ey, 'K'); }
+        else if (o.happy || o.laugh) { set(x - 1, ey + 1, 'K'); set(x, ey, 'K'); set(x + 1, ey, 'K'); set(x + 2, ey + 1, 'K'); set(L ? x - 2 : x + 3, ey, 'K'); }
+        else { set(x, ey, 'T'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); for (let d = -1; d <= 2; d++) set(x + d, ey - 1, 'K'); set(L ? x - 2 : x + 3, ey - 2, 'K');
+          if (o.wide) { set(x, ey + 2, 'K'); set(x + 1, ey + 2, 'K'); for (let d = -1; d <= 2; d++) set(x + d, ey - 1, '.'); set(x, ey - 1, 'K'); set(x + 1, ey - 1, 'K'); set(L ? x - 1 : x + 2, ey - 2, 'K'); } }
+        if (o.angry) { set(L ? x - 1 : x + 2, ey - 3, 'k'); set(x, ey - 3, 'k'); set(x + 1, ey - 2, 'k'); set(L ? x + 2 : x - 1, ey - 2, 'k'); } }
+      set(6, ey + 3, 'E'); set(7, ey + 3, 'E'); set(19, ey + 3, 'E'); set(20, ey + 3, 'E'); set(18, ey + 4, 'k');   // colorete y lunar
+      if (o.laugh) { for (let x = 11; x <= 15; x++) { set(x, ey + 4, 'R'); set(x, ey + 6, 'R'); } set(10, ey + 5, 'R'); set(16, ey + 5, 'R'); for (let x = 11; x <= 15; x++) set(x, ey + 5, 'r'); }
+      else if (o.angry) { for (let x = 11; x <= 15; x++) set(x, ey + 5, 'R'); set(11, ey + 6, 'R'); set(15, ey + 6, 'R'); }
+      else { set(11, ey + 4, 'R'); set(12, ey + 5, 'R'); set(13, ey + 5, 'R'); set(14, ey + 5, 'R'); set(15, ey + 4, 'R'); set(12, ey + 4, 'R'); set(14, ey + 4, 'R'); }
+    }
+    /* el cajón del papel y las ruedas */
+    for (let x = X0 + 2; x <= X1 - 6; x++) set(x, 25, 'k'); set(14, 26, 'G'); set(15, 26, 'G');
+    for (const x of [5, 6, 23, 24]) { set(x, 28, 'k'); set(x, 29, 'k'); }
+    /* atasco: folios por las ranuras */
+    if (o.jam) { for (const [x, y] of [[1, 8], [2, 7], [28, 8], [29, 9], [13, 6], [15, 5], [9, 26], [21, 26]]) set(x, y, 'P'); for (let y = 21; y <= 23; y++) { set(0, y, 'P'); set(1, y, 'p'); } }
+    return gridOutline(g);
+  },
+};
+/* LINA · la becaria nº 47: caja de cartón clarito con un lazo rosa en la diadema, corbata rosa y pestañas. Desde la fiesta de Fermín
+   en Rejilla sonríe a escondidas (los ojos, con brillo: ya no es del todo corporativa). Opciones de becario + sad. */
+npcDef('lina', 'Lina', 'Becaria nº 47 de Sinergia; escribe a A.G.U.A. «desde Rejilla, con amor»', { C: [218, 178, 124], c: [184, 140, 90], A: [244, 228, 186], R: [236, 110, 150], P: [246, 120, 170], p: [200, 80, 130], h: [40, 40, 46], m: [120, 124, 132] }, BOX, 5, { base: 349, paso: 1.05, onda: 'triangle' },
+  (g, cx, o) => { for (let r = 1; r <= 13; r++) g[r][cx - 1] = 'A'; for (let c = cx - 6; c < cx + 6; c++) g[1][c] = 'c';
+    for (const [x, y, c] of [[cx - 3, 10, 'R'], [cx - 2, 10, 'R'], [cx - 1, 10, 'p'], [cx, 10, 'p'], [cx + 1, 10, 'R'], [cx + 2, 10, 'R'], [cx - 3, 11, 'R'], [cx + 2, 11, 'R'], [cx - 3, 9, 'R'], [cx + 2, 9, 'R']]) g[y][x] = c;   // pajarita
+    for (let c = cx - 5; c < cx + 6; c++) g[0][c] = 'h'; g[2][cx - 7] = 'h'; g[3][cx - 7] = 'h';
+    for (const [x, y, c] of [[cx + 2, 0, 'P'], [cx + 3, 0, 'p'], [cx + 4, 0, 'P'], [cx + 1, 0, 'P'], [cx + 5, 0, 'P']]) g[y][x] = c;   // el lazo
+    if (o.sad) { g[4][cx - 3] = 'K'; g[4][cx + 2] = 'K'; } });
+Object.assign(ELENCO.lina, { pelicula: 'Desde Rejilla con amor' });
 const NPCS = ['mateo', 'ines', 'lucia', 'anselmo', 'carmen', 'ivan', 'nora'];
 /* ---------- cuadro → lienzo (con caché) ---------- */
 const PX_CACHE = new Map();
