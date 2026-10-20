@@ -102,10 +102,10 @@ function filmEventsSS() {
   for (let t = RE.OUT[0]; t < RE.OUT[1]; t += .34) E.push([t, at => stepTap(at, .2, 1700)]); E.push([389.2, at => quack(at, 1, 320)]); E.push([RE.JUMP, at => boingJ(at, .7)]);
   E.push([RE.LIGHTS - .3, at => puertaBusJ(at, .7)]); E.push([RE.LIGHTS + .4, at => { vitoresJ(at, 1.6, 1); chispaJ(at, .5); }]); for (let i = 0; i < 9; i++) E.push([RE.LIGHTS + i * .08, at => tone(1600 + i * 120, at, .2, .012, 'sine')]);
   E.push([RE.BOO, at => booJ(at, 1.2)]); E.push([RE.BOO + 1.2, at => boingJ(at, .8)]);
-  E.push([397.6, at => risasJ(at, 1.8, .7)]); motivo(E, RE.HUG[0], RE.END, FERMIN_T, { v: .5, brass: .8, box: true, flute: .5, drums: true, bass: true, pad: .4, bpm: 100 });
+  E.push([397.6, at => risasJ(at, 1.8, .7)]); motivo(E, RE.HUG[0], RE.END, FERMIN_T, { v: .4, brass: .8, box: true, flute: .5, drums: true, bass: true, pad: .4, bpm: 100 });
   E.push([414.2, at => risaBeigeJ(at, .9, 9)]);
   /* ---- la fiesta en Rejilla ---- */
-  motivo(E, FI.A, FI.END, FERMIN_T, { v: .48, brass: 1, box: true, drums: true, bass: true, bpm: 132 }); E.push([FI.CONF, at => confetiJ(at, 1)]); E.push([FI.BLOW, at => { soploJ(at, .8, .5); aplausoJ(at + .4, 2.4, .8); }]);
+  motivo(E, FI.A, FI.END, FERMIN_T, { v: .38, brass: 1, box: true, drums: true, bass: true, bpm: 132 }); E.push([FI.CONF, at => confetiJ(at, 1)]); E.push([FI.BLOW, at => { soploJ(at, .8, .5); aplausoJ(at + .4, 2.4, .8); }]);
   E.push([FI.POWER[0], at => encenderJ(at, 1)]); for (let k = 0; k < 6; k++) E.push([FI.POWER[1] + k * .1, at => noiseHit(at, .05, { type: 'bandpass', f: 3000, vol: .04 })]); E.push([FI.POWER[1] + .8, at => vitoresJ(at, 1.4, .8)]);
   /* ---- la vuelta ---- */
   for (let t = VU.A + .3; t < VU.END; t += 1.9) E.push([t + hsh(t, 5) * .5, at => chirp(at, .45)]);
@@ -113,7 +113,7 @@ function filmEventsSS() {
   E.push([442.6, at => risasJ(at, 1.4, .5)]); motivo(E, 442.4, VU.BOO, FERMIN_T, { v: .38, box: true, flute: .5, bass: true, pad: .4, bpm: 100 });
   E.push([VU.BOO, at => booJ(at, 1)]); E.push([450.0, at => { selloJ(at, 1.3); confetiJ(at + .4, .8); }]); E.push([VU.FIN[0], at => { pad([53, 57, 60, 65], at, 3, .9); piano(77, at, .6); piano(81, at + .1, .5); }]);
   /* ---- créditos ---- */
-  motivo(E, CRD.A, CRD.END - 1, FERMIN_T, { v: .44, brass: .8, box: true, drums: true, bass: true, bpm: 132 });
+  motivo(E, CRD.A, CRD.END - 1, FERMIN_T, { v: .36, brass: .8, box: true, drums: true, bass: true, bpm: 132 });
   return E.filter(Boolean);
 }
 function riserJS(at, dur, v = 1) { tone(220, at, dur, .02 * v, 'triangle', 660); noiseHit(at, dur, { type: 'bandpass', f: 800, f2: 3000, q: 2, vol: .02 * v, atk: dur * .8 }); }
@@ -135,4 +135,4 @@ function filmBedsSS(t, n) {
   bedSet('rain', 0, n); bedSet('fire', 0, n);
   bedSet('traffic', P === 'rejilla' ? .03 : P === 'carretera' ? .02 : P === 'fiesta' ? .006 : 0, n);
 }
-function filmAudioInitSS() { filmAudioInitJ(); AU.vol = 3.4; auBed('traffic', AU.brown, 'lowpass', 260, .7); }
+function filmAudioInitSS() { filmAudioInitJ(); AU.vol = 4.2; auBed('traffic', AU.brown, 'lowpass', 260, .7); }
