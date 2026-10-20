@@ -669,3 +669,24 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - ningún diálogo solapado;
   - 22–63 ms por cuadro en el render por software (picos de 92 en la tormenta de la película muda).
   - volumen integrado: −14,5 LUFS, con picos por debajo de 0,95. La tormenta y la crisis bajo la lluvia daban −10: la cama de lluvia (.06), el viento (.06) y el soplo de la ráfaga se bajaron a la mitad o menos, y ese tramo quedó en −13/−14. **Una cama de lluvia nunca pasa de .025.**
+
+## Fermín, sin sustos (Almagre y Ciudad Rejilla, 7:50)
+- **Un motivo que se cuenta con utilería:**
+  - cada susto del prólogo se congela con un sello rojo, «SUSTO Nº 1…4»;
+  - en Rejilla, el contador baja a «SUSTOS ESTA SEMANA: 0»;
+  - al final vuelve: «SUSTO Nº 5 · Y CONTANDO».
+  
+  El público entiende el arco sin una palabra. Lo mismo pasa con el temblor (`trem(t, k)`): `k` baja día a día en la rutina, vuelve con el apagón y al final tiembla de risa.
+- **El flashback enseña lo que el prólogo cortó:** cada susto se congela en el grito, y en el clímax se ve lo que pasaba justo después (la naranja que le devuelven, la manta, el helado, la risa compartida). Los planos son las mismas escenas con otra `t`, pasados por un `multiply` cálido y una viñeta ovalada (`recuerdoFx`), sin filtros por cuadro.
+- **La cámara a 1,5 m no sirve en una oficina de flanes:**
+  - `frz`/`ctEnc` fijan la cámara en `y` −150. Con personajes de 55–65 cm y mesas de 56, las mesas tapaban a todos (el becario solo asomaba una raya marrón);
+  - `cEnc(x, z, ps, yc, sy, cz, cy)` encuadra igual con la cámara a la altura del elenco (`cy` ≈ −85).
+  - El alto real de un sprite son sus filas × `cell` (un becario mide unos 55 cm, aunque `ALTO` diga 90). Para que se vean, se sientan en taburetes.
+- **Lo que hay detrás del personaje va a la lista con su `z` del fondo:** el sofá (y la cama de la cápsula) se metían con su `z` delantera, se dibujaban después de Fermín y lo tapaban. Mueble en el que se sienta alguien: `put(zFondo)`.
+- **Paredes laterales que empiezan detrás de la cámara dejan triángulos negros:** `vplane` con un extremo detrás del plano cercano se rompe. La pared empieza en `max(Z0, CAM.z + 20)`, con la `u` recortada en proporción.
+- **Esconder a alguien no es hundirlo en el suelo:** con `y` negativa, los escondidos detrás de la mesa asomaban los pies por debajo del mantel. Se dejan de dibujar y salen de golpe con un saltito (`hop`). Además, la fuente (50 cm, con chorros) tapaba demasiado; la mesa larga con mantel de 36 cm se lee mucho mejor.
+- **En un viaje en pantalla, el autobús mira hacia donde NO corre la carretera:** `carretera()` desplaza las rayas hacia la izquierda, así que el autobús debe mirar a la derecha o parece que va marcha atrás. La barrera de entrada se coloca con la integral del tiempo de carretera (`viajeT`): el autobús frena, se para y arranca sin saltos.
+- **Un sprite dibujado después de un fondo «a pantalla completa» siempre queda delante:** las torres sobre las colinas de `carretera()` parecían postes flotando. O se pinta dentro del fondo, o no se pinta. Se quitaron.
+- **Apagón en cadena:** `facadeDraw` por edificio con `litP · (1 − off(i))` apaga las ventanas de una en una (cada ventana compara su hash con `litP`). Las torres lejanas cambian a su versión pintada sin luces. Para la luz que vuelve se hace lo mismo al revés, con luz cálida.
+- **`CU` ya existía** (`graznar/src/20_cuartel.js`): el buscador de duplicados lo encontró antes del primer build. Quedó en `CM`.
+- **En los planos cortos de grupo, el que está cerca de la cámara sale gigante:** Severino, a 1,6 m de la cámara, ocupaba medio cuadro. Los que no hablan se quedan atrás o a los lados.

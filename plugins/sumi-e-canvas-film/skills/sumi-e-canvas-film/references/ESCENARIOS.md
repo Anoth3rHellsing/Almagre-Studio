@@ -95,6 +95,11 @@ Una fachada pintada en un sprite se nota plana en cuanto la cámara se mueve: la
     - el iris es un círculo en `evenodd`, y el formato 4:3 se hace con bandas;
     - los rótulos son negros, con marco de doble línea;
     - el movimiento a saltos se consigue con `mudoT(t)` (12–16 cuadros por segundo).
+- **Interiores con muebles a la altura del elenco** (`sin-sustos/src/20_sets.js`: oficina, piso cápsula, el 4.º B):
+  - `frz`/`ctEnc` ponen la cámara a 1,5 m; con personajes de 55–65 cm y mesas de 56, la mesa los tapa. `cEnc(x, z, ps, yc, sy, cz, cy)` encuadra igual pero con la cámara a la altura de los personajes (`cy` ≈ −85);
+  - el alto real de un personaje es filas × `cell` de su sprite (un becario mide unos 55 cm), no el `ALTO` de los diálogos. En la oficina se sientan en taburetes (`y` 32);
+  - lo que el personaje tiene encima o detrás (sofá, cama) va a la lista con su `z` del fondo, para que se dibuje antes que él.
+- **Apagón en cadena** (`drawRJ(t, { off: i => … })`): cada torre y cada bloque de oficinas tienen su hora; `facadeDraw` se llama por edificio con `litP · (1 − off)`, así las ventanas se apagan de una en una. Para la luz que vuelve se hace lo mismo al revés.
 
 ## Zonas compartidas de Almagre (`mapas/src/`)
 Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno tiene su función `draw*(t, o)` con `o.items(put, t)` para los personajes, su `*Paint()` para la carga y una cabecera con la planta en centímetros (dónde se pone la gente).
