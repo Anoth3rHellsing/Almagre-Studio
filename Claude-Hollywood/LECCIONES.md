@@ -884,10 +884,15 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Una película del motor ya es vertical si el lienzo lo es.** Las unidades se miden por la altura (alto = 1000), así que en 9:16 los personajes tienen el mismo tamaño y solo se estrecha el ancho. Los planos de un personaje salen bien sin tocar nada; los de dos personajes los dejan en los bordes.
 - **Reencuadrar, no recortar:** la ventana vertical se desliza dentro del encuadre 16:9 original (`CAM.tx`) y nunca sale de él, así no aparece decorado sin construir. Se dibuja a resolución completa: no es un recorte reescalado.
 - **A quién se sigue:**
-  - a quien habla (la lista de diálogos ya lo sabe, `d.who`);
-  - si no habla nadie, al último foco;
-  - si dos personajes caben juntos en el ancho, se centra la pareja; si no, corta de uno a otro, como plano y contraplano.
-- **Las posiciones salen del fotograma anterior** (`pxDraw` las anota). En un corte de plano no sirven, porque son de la escena de antes. Si cambian la cámara o los personajes, el fotograma se dibuja dos veces; solo ocurre en los cortes.
+  - al grupo más grande que quepa en la ventana, con ventaja para quien habla (la lista de diálogos ya lo sabe, `d.who`) y para la ventana de antes, así no salta;
+  - si nadie cabe con nadie, corta de uno a otro, como plano y contraplano.
+- **En una pelea, seguir a quien habla no basta.** En el duelo de Ramiro la frase «Dos patos. Un tejado.» seguía en pantalla durante el primer golpe y la cámara se quedaba con él: la copia, que es la mitad de la acción, no salía. Ahora, antes de elegir ventana, la cámara se aleja lo justo para que quepan todos:
+  - el límite lo pone el tamaño de los sprites (que no bajen de 90 unidades de alto) y nunca pasa de 0,35;
+  - en un plano general los sprites ya son pequeños, así que no se aleja;
+  - al alejarse, el grupo se queda a la misma altura que en el plano original (`CAM.ty`), o quedan arriba con medio cuadro de suelo debajo;
+  - si aun así no caben, se elige ventana con la ventana ya ensanchada: centrar el punto medio de dos que no caben deja el cuadro vacío.
+- **Se anotan los sprites, no los nombres:** `pxBlit` guarda dónde y a qué alto se dibuja cada sprite (también la copia, que no pasa por `pxDraw`); `pxDraw` solo dice quién es quién para encontrar a quien habla.
+- **Las posiciones salen del fotograma anterior**. En un corte de plano no sirven, porque son de la escena de antes. Si cambian la cámara o los personajes, el fotograma se dibuja dos veces; solo ocurre en los cortes.
 - **Lo que se dibuja en pantalla y no en el mundo no se reencuadra solo:**
   - los títulos se encajan en 16:9 sobre su propia imagen difuminada (reducir y ampliar; nada de `ctx.filter`);
   - la bajada en trineo pasa su foco a `laderaDraw`.

@@ -2144,48 +2144,71 @@ function sombraReja(t, R, o = {}) {
    ESCENARIOS · VERTICAL (9:16) Y CLIPS PARA MÓVIL
    Si el lienzo es más alto que ancho (Reels, Shorts, TikTok), la película se dibuja igual, en 3D y a resolución
    completa, pero cada plano se reencuadra: la ventana vertical se desliza dentro del encuadre 16:9 original
-   (nunca sale de él, así no aparece decorado sin construir) y sigue a quien habla. Si dos personajes caben juntos,
-   centra la pareja; si no, corta de uno a otro como plano y contraplano.
-     · pxDraw anota dónde se dibuja cada personaje (pies, en el mundo);
-     · camSet desplaza la imagen (CAM.tx) hacia el foco, con las posiciones del pase anterior;
+   (nunca sale de él, así no aparece decorado sin construir) y busca dónde está la acción: la ventana que reúne a más
+   personajes, con ventaja para quien habla. En una pelea se ve el grupo; en una conversación de dos que no caben
+   juntos, corta de uno a otro como plano y contraplano.
+     · pxBlit anota dónde se dibuja cada sprite de personaje (en pantalla, sin el desplazamiento) y pxDraw quién es;
+     · camSet desplaza la imagen (CAM.tx) hacia el encuadre elegido, con las posiciones del pase anterior;
      · en un corte de plano (otros personajes u otra cámara) el fotograma se dibuja dos veces para no
        encuadrar con las posiciones de la escena anterior;
      · quién habla sale de la lista de diálogos que la película pasa a dlgDraw.
    CLIP = {t0, t1, title, film} (lo pone herramientas/video.py): rótulo de gancho al principio y tarjeta final.
    ===================================================================== */
-const VERT = { reg: {}, prev: {}, cam0: null, camPrev: null, last: null, speaker: null, D: null };
+const VERT = { reg: {}, prev: {}, pts: [], prevPts: [], T: 0, TY: 0, k: 1, tx0: 0, ty0: 0, lastC: 0, cam0: null, camPrev: null, speaker: null, D: null };
 const vertOn = () => W < H * .9;
 let CLIP = null;
 const pxDrawH = pxDraw;
 pxDraw = function (id, f, x, y, z, o = {}) { if (vertOn() && !o.noVert) VERT.reg[id] = [x, y, z]; return pxDrawH(id, f, x, y, z, o); };
+const pxBlitH = pxBlit;
+pxBlit = function (c, fx, fy, cell, o = {}) { if (vertOn() && !o.noVert) { const h = c.height * Math.max(1, Math.round(cell)) * (o.sq || 1) / U / VERT.k; VERT.pts.push({ x: ((fx - W / 2 - SHX) / U - VERT.T) / VERT.k + VERT.tx0, y: ((fy - H / 2 - SHY) / U - VERT.TY) / VERT.k + VERT.ty0, h }); } return pxBlitH(c, fx, fy, cell, o); };
 const camSetH = camSet;
 camSet = function (o) {
   camSetH(o); if (!vertOn()) return;
   if (!VERT.cam0) VERT.cam0 = [CAM.x, CAM.z, CAM.zoom];
   vertReframe();
 };
-/* desplaza la imagen hacia el foco; HW = medio ancho del encuadre 16:9 original en unidades de pantalla */
+/* elige dónde poner la ventana vertical; HW = medio ancho del encuadre 16:9 original en unidades de pantalla.
+   Primero, cuánto alejarse: lo justo para que quepan todos (en una pelea, los dos que se pegan), sin que los sprites
+   bajen de VERT_ALTO unidades de alto ni pasar de 0,35; en un plano general (sprites pequeños) no se aleja nada.
+   Luego, dónde: cada ventana posible puntúa por personajes dentro (+1,5 si está quien habla, +0,5 si acaba de hablar,
+   +0,4 si es casi la de antes, para que no salte de un lado a otro) y se centra en lo que abarca su grupo.
+   Las posiciones se guardan «en crudo» (sin desplazamiento ni alejamiento). */
+const VERT_ALTO = 90;
 function vertReframe() {
-  const hw = SW / 2, HW = 1000 * 16 / 9 / 2, lim = Math.max(0, HW - hw), vis = [];
-  for (const id in VERT.prev) { const [x, , z] = VERT.prev[id]; if (z - CAM.z < 15) continue; const sx = (x - CAM.x) * PS(z) + CAM.tx; if (Math.abs(sx) <= HW + 40) vis.push({ id, sx }); }
-  if (!vis.length) return;
-  let f = vis.find(v => v.id === VERT.speaker) || vis.find(v => v.id === VERT.last);
-  if (!f) f = vis.reduce((a, b) => Math.abs(b.sx) < Math.abs(a.sx) ? b : a);
-  VERT.last = f.id;
-  let cx = f.sx;
-  const near = vis.filter(v => v !== f).sort((a, b) => Math.abs(a.sx - f.sx) - Math.abs(b.sx - f.sx))[0];
-  if (near && Math.abs(near.sx - f.sx) < hw * 1.3) cx = (near.sx + f.sx) / 2;
-  CAM.tx -= clamp(cx, -lim, lim);
+  const hw = SW / 2, HW = 1000 * 16 / 9 / 2, ww = hw * 1.6;
+  const Q = VERT.prevPts.filter(p => Math.abs(p.x) <= HW + 40).sort((a, b) => a.x - b.x), P = Q.map(p => p.x);
+  let spk = null; const S = VERT.speaker && VERT.prev[VERT.speaker.who];
+  if (S && S[2] - CAM.z > 15) { const x = (S[0] - CAM.x) * PS(S[2]) + CAM.tx; if (Math.abs(x) <= HW + 40) spk = x; }
+  VERT.tx0 = CAM.tx; VERT.ty0 = VERT.TY = CAM.ty; VERT.k = 1; VERT.T = CAM.tx;
+  if (!P.length && spk === null) return;
+  let k = 1;
+  if (P.length > 1) { const hs = Q.map(p => p.h).sort((a, b) => a - b), hm = hs[hs.length >> 1]; k = clamp(ww / (P[P.length - 1] - P[0] + 180), clamp(VERT_ALTO / hm, .35, 1), 1); }
+  if (spk !== null && !P.some(x => Math.abs(x - spk) < 30)) P.push(spk), P.sort((a, b) => a - b);
+  const wk = ww / k, L = Math.max(0, HW - hw / k), bon = VERT.speaker && VERT.speaker.live ? 1.5 : .5;
+  let best = null;
+  for (let i = 0; i < P.length; i++) {
+    let j = i; while (j + 1 < P.length && P[j + 1] - P[i] <= wk) j++;
+    const c = clamp((P[i] + P[j]) / 2, -L, L), inS = spk !== null && spk >= P[i] - 1 && spk <= P[j] + 1;
+    const sc = (j - i + 1) + (inS ? bon : 0) + (Math.abs(c - VERT.lastC) < 60 ? .4 : 0) - Math.abs(c) * 1e-4;
+    if (!best || sc > best.sc) best = { sc, c };
+  }
+  /* al alejarse, el grupo se queda a la misma altura que en el plano original (el centro entre la cabeza más alta y el pie más bajo) */
+  if (k < 1) { const W0 = Q.filter(p => Math.abs(p.x - best.c) <= wk / 2 + 40), top = Math.min(...W0.map(p => p.y - p.h)), bot = Math.max(...W0.map(p => p.y)), ym = W0.length ? (top + bot) / 2 : 0;
+    CAM.zoom *= k; CAM.ty = VERT.ty0 * k + ym * (1 - k); VERT.TY = CAM.ty; VERT.ym = ym; }
+  CAM.tx = -(best.c - VERT.tx0) * k; VERT.k = k; VERT.T = CAM.tx; VERT.lastC = best.c;
 }
 /* ¿hubo corte? otra cámara u otros personajes respecto al fotograma anterior */
 function vertCut() {
   const a = VERT.cam0, b = VERT.camPrev; if (!a || !b) return true;
   if (Math.abs(a[0] - b[0]) > 220 || Math.abs(a[1] - b[1]) > 220 || Math.abs(Math.log(a[2] / b[2])) > .15) return true;
-  const ka = Object.keys(VERT.reg), kb = Object.keys(VERT.prev); if (ka.length !== kb.length) return true;
-  for (const k of ka) { const p = VERT.reg[k], q = VERT.prev[k]; if (!q || Math.abs(p[0] - q[0]) + Math.abs(p[2] - q[2]) > 160) return true; }
+  const p = VERT.pts.map(o => o.x).sort((x, y) => x - y), q = VERT.prevPts.map(o => o.x).sort((x, y) => x - y);
+  if (p.length !== q.length) return true;
+  for (let i = 0; i < p.length; i++) if (Math.abs(p[i] - q[i]) > 160) return true;
   return false;
 }
-function vertSpeaker(t) { const D = VERT.D; if (!D) return null; const d = D.find(q => t >= q.t - .3 && t < q.end); return d ? d.who : null; }
+/* quién habla: la línea en curso; entre dos líneas seguidas se mantiene (0,6 s antes y 1,2 s después), así la cámara no
+   se aleja y se acerca en cada pausa */
+function vertSpeaker(t) { const D = VERT.D; if (!D) return null; let d = D.find(q => t >= q.t - .3 && t < q.end); if (d) return { who: d.who, live: true }; d = D.find(q => t >= q.t - .6 && t < q.end + 1.2); return d ? { who: d.who, live: false } : null; }
 /* ---------- planos que no se reencuadran (títulos): el 16:9 entero, centrado, sobre su propia imagen difuminada ----------
    Se encajan los capítulos llamados «Títulos» y los tramos de FILM.vertFit = [[t0, t1], …]. El difuminado sale de reducir
    la imagen y volver a ampliarla (sin ctx.filter, que no se usa en cada fotograma). */
@@ -2209,12 +2232,12 @@ function vertFitDraw(t, ticks) {
 }
 const drawFrameH = drawFrame;
 drawFrame = function (t, ticks) {
-  if (vertOn() && vertFitNow(t)) { vertFitDraw(t, ticks); VERT.camPrev = null; VERT.prev = {}; }
+  if (vertOn() && vertFitNow(t)) { VERT.T = VERT.tx0 = VERT.TY = VERT.ty0 = 0; VERT.k = 1; vertFitDraw(t, ticks); VERT.camPrev = null; VERT.prev = {}; VERT.prevPts = []; }
   else if (vertOn()) {
-    VERT.speaker = vertSpeaker(t); VERT.reg = {}; VERT.cam0 = null;
+    VERT.speaker = vertSpeaker(t); VERT.reg = {}; VERT.pts = []; VERT.cam0 = null; VERT.T = VERT.tx0 = VERT.TY = VERT.ty0 = 0; VERT.k = 1;
     drawFrameH(t, ticks);
-    if (vertCut()) { VERT.prev = VERT.reg; VERT.reg = {}; VERT.cam0 = null; drawFrameH(t, 0); }
-    VERT.prev = VERT.reg; VERT.camPrev = VERT.cam0;
+    if (vertCut()) { VERT.prev = VERT.reg; VERT.prevPts = VERT.pts; VERT.reg = {}; VERT.pts = []; VERT.cam0 = null; VERT.T = VERT.tx0 = VERT.TY = VERT.ty0 = 0; VERT.k = 1; drawFrameH(t, 0); }
+    VERT.prev = VERT.reg; VERT.prevPts = VERT.pts; VERT.camPrev = VERT.cam0;
   } else drawFrameH(t, ticks);
   if (CLIP) clipDraw(t);
 };
