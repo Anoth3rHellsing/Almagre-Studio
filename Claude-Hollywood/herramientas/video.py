@@ -15,8 +15,12 @@ Más opciones:
   python video.py pelicula.html prueba.mp4 --desde 50 --hasta 70  # un tramo
   python video.py pelicula.html salida.mp4 --fps 60 --jobs 4      # 60 fps, cuatro navegadores en paralelo
   python video.py pelicula.html salida.mp4 --w 2560 --h 1440      # 1440p (YouTube le da más bitrate)
+  python ../herramientas/video.py --vertical                     # todas en vertical 9:16 (Reels, Shorts, TikTok) → *-vertical.mp4
+  python video.py pelicula.html clip.mp4 --vertical --desde 360 --hasta 405 --titulo "Ramiro contra Ramiro"   # un clip con gancho
+Para muchos clips a la vez: herramientas/clips.py (lee herramientas/clips.json).
 
-Opciones: --fps (30) · --w/--h (1920×1080) · --desde/--hasta (s) · --jobs (núcleos − 1, máx. 6) · --crf (18; menor = mejor)
+Opciones: --fps (30) · --w/--h (1920×1080) · --vertical (1080×1920: la cámara sigue a quien habla) · --titulo TEXTO (rótulo de gancho
+          al empezar y tarjeta «episodio completo» al final; el sonido entra y sale suave) · --desde/--hasta (s) · --jobs (núcleos − 1, máx. 6) · --crf (18; menor = mejor)
           --calidad (calidad JPEG de transferencia, 0,95) · --sin-audio · --chrome RUTA (otro Chromium/Chrome)
 Requiere: pip install playwright imageio-ffmpeg  y  python -m playwright install chromium  (o un ffmpeg en el PATH).
 Funciona con las películas del motor Escenarios (las que tienen bootFilm: vapor-y-bit, tiembla-fermin…)."""
@@ -30,8 +34,10 @@ NOWIN = {'creationflags': 0x08000000} if sys.platform == 'win32' else {}   # en 
 
 def opciones(src, out=None, **kw):
     o = {'src': src, 'out': out or os.path.splitext(src)[0] + '.mp4', 'fps': 30, 'w': 1920, 'h': 1080, 'desde': 0.0, 'hasta': None,
-         'jobs': max(1, min(6, (os.cpu_count() or 2) - 1)), 'crf': 18, 'calidad': .95, 'audio': True, 'chrome': None}
-    o.update(kw); return o
+         'jobs': max(1, min(6, (os.cpu_count() or 2) - 1)), 'crf': 18, 'calidad': .95, 'audio': True, 'chrome': None, 'titulo': None}
+    o.update(kw)
+    if out is None and o['h'] > o['w']: o['out'] = os.path.splitext(src)[0] + '-vertical.mp4'
+    return o
 
 def ffmpeg_exe():
     """ffmpeg del sistema o, si no hay, el que trae el paquete imageio-ffmpeg (pip install imageio-ffmpeg)."""
@@ -82,6 +88,8 @@ async def open_film(b, url, w, h, q=''):
 
 async def video_part(b, url, o, k0, k1, path, prog, idx, ff, encs, cancel, log):
     pg, errs = await open_film(b, url, o['w'], o['h'])
+    if o.get('titulo'):   # clip: rótulo de gancho al empezar y tarjeta final (los dibuja el motor, 25_vertical.js)
+        await pg.evaluate('c => { CLIP = Object.assign(c, { film: document.title.toUpperCase() }); }', {'t0': o['desde'], 't1': o['_hasta'], 'title': o['titulo']})
     fps, t0 = o['fps'], o['desde']; ticks = max(1, round(60 / fps))
     enc = subprocess.Popen([ff, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(fps), '-i', '-',
                             '-c:v', 'libx264', '-preset', 'medium', '-crf', str(o['crf']), '-pix_fmt', 'yuv420p', '-r', str(fps), path], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=open(path + '.log', 'w'), **NOWIN)
@@ -147,7 +155,7 @@ async def convertir(o, log=print, progreso=None, cancel=None, etapa=None):
                 try: pg, _ = await open_film(b, url, 640, 360)
                 except OtroMotor: log('%s es de un motor anterior: esta herramienta no puede convertirla' % os.path.basename(o['src'])); return None
                 dur_film = await pg.evaluate('FILM.DUR'); await pg.close()
-                hasta = min(o['hasta'] if o['hasta'] is not None else dur_film, dur_film); dur = hasta - o['desde']
+                hasta = min(o['hasta'] if o['hasta'] is not None else dur_film, dur_film); dur = hasta - o['desde']; o['_hasta'] = hasta
                 nf = int(round(dur * o['fps'])); J = max(1, min(o['jobs'], nf // (o['fps'] * 2) or 1))
                 log('%s → %s · %.1f s · %d×%d a %d fps · %d fotogramas · %d tramos en paralelo' % (os.path.basename(o['src']), os.path.basename(out), dur, o['w'], o['h'], o['fps'], nf, J))
                 cuts = [round(nf * j / J) for j in range(J + 1)]; parts = [os.path.join(tmp, 'p%02d.mp4' % j) for j in range(J)]; prog = [0] * J
@@ -178,6 +186,7 @@ async def convertir(o, log=print, progreso=None, cancel=None, etapa=None):
         lst = os.path.join(tmp, 'lista.txt'); open(lst, 'w', encoding='utf-8').write(''.join("file '%s'\n" % q.replace('\\', '/') for q in parts))
         cmd = [ff, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst]
         cmd += ['-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest'] if has_audio else ['-c:v', 'copy']
+        if has_audio and o.get('titulo'): cmd += ['-af', 'afade=t=in:d=0.25,afade=t=out:st=%.2f:d=0.8' % max(0, dur - .8)]   # un clip: el sonido entra y sale suave
         r = subprocess.run(cmd[:1] + ['-nostdin'] + cmd[1:] + ['-movflags', '+faststart', out], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors='replace', **NOWIN)
         if r.returncode: raise RuntimeError('ffmpeg no pudo unir el vídeo: %s' % (r.stderr.strip()[-400:] or r.returncode))
         log('listo: %s (%.1f MB, %.1f min de trabajo)' % (out, os.path.getsize(out) / 1e6, (time.time() - t_start) / 60))
@@ -189,13 +198,14 @@ async def convertir(o, log=print, progreso=None, cancel=None, etapa=None):
                 except Exception: pass
         shutil.rmtree(tmp, ignore_errors=True)
 
-def films_here():
+def films_here(vertical=False):
     """Sin argumentos: todas las películas de la carpeta actual (no las variantes -artifact ni las que ya tienen su .mp4)."""
     fs = [f for f in sorted(os.listdir('.')) if f.endswith('.html') and not f.endswith('-artifact.html')]
     if not fs: raise SystemExit('No hay películas .html en esta carpeta (%s)' % os.getcwd())
     todo = []
     for f in fs:
-        if os.path.exists(os.path.splitext(f)[0] + '.mp4'): print('ya existe %s.mp4: me la salto (bórrala para rehacerla)' % os.path.splitext(f)[0])
+        mp4 = os.path.splitext(f)[0] + ('-vertical.mp4' if vertical else '.mp4')
+        if os.path.exists(mp4): print('ya existe %s: me la salto (bórrala para rehacerla)' % mp4)
         elif compatible(f) == 'no': print('%s es de un motor anterior: me la salto' % f)
         else: todo.append(f)
     return todo
@@ -204,19 +214,19 @@ def args(a):
     if a and a[0] in ('-h', '--help'): print(__doc__); sys.exit(0)
     pos = []
     while a and not a[0].startswith('--'): pos.append(a.pop(0))
-    o = opciones(pos[0], pos[1] if len(pos) > 1 else None)
-    i = 0
+    kw = {}; i = 0
     while i < len(a):
         k = a[i].lstrip('-')
-        if k == 'sin-audio': o['audio'] = False; i += 1; continue
+        if k == 'sin-audio': kw['audio'] = False; i += 1; continue
+        if k == 'vertical': kw['w'], kw['h'] = 1080, 1920; i += 1; continue
         v = a[i + 1]; i += 2
-        o[k] = v if k == 'chrome' else float(v) if k in ('desde', 'hasta', 'calidad') else int(v)
-    return o
+        kw[k] = v if k in ('chrome', 'titulo') else float(v) if k in ('desde', 'hasta', 'calidad') else int(v)
+    return opciones(pos[0], pos[1] if len(pos) > 1 else None, **kw)
 
 if __name__ == '__main__':
     a = sys.argv[1:]
     try:
         if not a or a[0].startswith('--') and a[0] not in ('-h', '--help'):
-            for f in films_here(): asyncio.run(convertir(args([f] + a)))
+            for f in films_here('--vertical' in a): asyncio.run(convertir(args([f] + a)))
         else: asyncio.run(convertir(args(a)))
     except (RuntimeError, KeyboardInterrupt) as e: raise SystemExit(str(e) or 'cancelado')

@@ -879,3 +879,34 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Verificado:**
   - las 17 películas del motor, barridas de principio a fin sin errores ni nombres duplicados;
   - hoja de antes y después en `capturas/zonas/luz-ventana-antes-despues.png`.
+
+## Vertical para móvil y clips (Reels, Shorts, TikTok)
+- **Una película del motor ya es vertical si el lienzo lo es.** Las unidades se miden por la altura (alto = 1000), así que en 9:16 los personajes tienen el mismo tamaño y solo se estrecha el ancho. Los planos de un personaje salen bien sin tocar nada; los de dos personajes los dejan en los bordes.
+- **Reencuadrar, no recortar:** la ventana vertical se desliza dentro del encuadre 16:9 original (`CAM.tx`) y nunca sale de él, así no aparece decorado sin construir. Se dibuja a resolución completa: no es un recorte reescalado.
+- **A quién se sigue:**
+  - al grupo más grande que quepa en la ventana, con ventaja para quien habla (la lista de diálogos ya lo sabe, `d.who`) y para la ventana de antes, así no salta;
+  - si nadie cabe con nadie, corta de uno a otro, como plano y contraplano.
+- **En una pelea, seguir a quien habla no basta.** En el duelo de Ramiro la frase «Dos patos. Un tejado.» seguía en pantalla durante el primer golpe y la cámara se quedaba con él: la copia, que es la mitad de la acción, no salía. Ahora, antes de elegir ventana, la cámara se aleja lo justo para que quepan todos:
+  - el límite lo pone el tamaño de los sprites (que no bajen de 90 unidades de alto) y nunca pasa de 0,35;
+  - en un plano general los sprites ya son pequeños, así que no se aleja;
+  - al alejarse, el grupo se queda a la misma altura que en el plano original (`CAM.ty`), o quedan arriba con medio cuadro de suelo debajo;
+  - si aun así no caben, se elige ventana con la ventana ya ensanchada: centrar el punto medio de dos que no caben deja el cuadro vacío.
+- **Una cámara que decide en cada fotograma tiembla y marea.** El encuadre se recalculaba de cero 30 veces por segundo y cualquier paso, saltito o cambio de quién habla lo movía. Medido a 30 fps en «Sin sustos»: 4207 fotogramas con tirones y 374 saltos. Con lo de abajo quedan 130 y 57, y casi todos esos saltos son cortes de la propia película:
+  - **zona muerta:** el encuadre elegido solo cambia si se mueve más de 40 unidades (o un 8 % de alejamiento);
+  - **tiempo mínimo:** como mucho un cambio cada 0,4 s, y 1,2 s si es para irse a otro grupo;
+  - **apego:** quedarse con el grupo de antes suma 0,9, así que para cambiar hace falta un personaje más o que hable otro;
+  - **dos suavizados encadenados** (0,28 s cada uno): arranca y frena suave; se calcula con el tiempo transcurrido, no con los fotogramas;
+  - **corte mejor que barrido:** si el grupo nuevo queda lejos, la cámara corta en vez de cruzar el cuadro a toda velocidad;
+  - **solo un cambio de cámara es un corte.** Que aparezca o se vaya un personaje (una copia impresa, una que se derrite) obliga a redibujar con las posiciones nuevas, pero no a recolocar de golpe; antes cada copia que nacía hacía saltar el plano.
+- **Se anotan los sprites, no los nombres:** `pxBlit` guarda dónde y a qué alto se dibuja cada sprite (también la copia, que no pasa por `pxDraw`); `pxDraw` solo dice quién es quién para encontrar a quien habla.
+- **Las posiciones salen del fotograma anterior**. En un corte de plano no sirven, porque son de la escena de antes. Si cambian la cámara o los personajes, el fotograma se dibuja dos veces; solo ocurre en los cortes.
+- **Lo que se dibuja en pantalla y no en el mundo no se reencuadra solo:**
+  - los títulos se encajan en 16:9 sobre su propia imagen difuminada (reducir y ampliar; nada de `ctx.filter`);
+  - la bajada en trineo pasa su foco a `laderaDraw`.
+- **La letra se mide por el ancho en vertical:** con la medida por la altura cabían 10 letras por línea en el diálogo y el rótulo de hora se salía de la pantalla. La caja va arriba, lejos de los botones y del texto que las apps ponen abajo y a la derecha.
+- **Clips que se entienden solos:**
+  - de 25 a 60 s;
+  - un rótulo de gancho los primeros 3 s, todas sus líneas en grande;
+  - la tarjeta «episodio completo» al final;
+  - el sonido entra y sale suave.
+- **Renderizar no gasta tokens,** pero los MP4 pesan (unos 20 MB por clip de 40 s) y no van al repositorio (`*.mp4` en `.gitignore`). El modo vertical y los clips se comprueban con capturas aquí, y las películas completas se renderizan en el equipo del usuario.

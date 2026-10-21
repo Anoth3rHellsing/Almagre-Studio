@@ -135,6 +135,8 @@ const ladAng = X => Math.atan2(ladY(X + 20) - ladY(X - 20), 40);
 const LAD_TREES = Array.from({ length: 124 }, (_, i) => ({ X: -600 + i * 175 + hsh(i, 3) * 130, d: hsh(i, 4) < .45 ? -1 : 1, k: .7 + hsh(i, 5) * .5, s: i % 3 }));
 /* o.cam = {x, k}; o.dusk 0…1; o.av (X del frente del alud o null); o.items(sx, sy) para lo que se dibuja encima; o.spa (el balneario al principio) */
 function laderaDraw(t, o = {}) {
+  /* en vertical (móvil) la cámara se desliza hacia el trineo (o.focus, en pantalla) sin salir del encuadre 16:9 */
+  if (vertOn() && o.focus != null) { const lim = Math.max(0, 1000 * 8 / 9 - SW / 2), d = clamp(o.focus, -lim, lim); o = { ...o, cam: { ...o.cam, x: o.cam.x + d / (o.cam.k ?? LAD.K) }, focus: o.focus - d }; }
   const k = o.cam.k ?? LAD.K, cx = o.cam.x, cyW = ladY(cx) - (o.cam.dy ?? 0), dk = clamp(o.dusk ?? 0), S = X => [(X - cx) * k, (ladY(X) - cyW) * k + 120];
   /* el cielo del atardecer al anochecer */
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cssc(mixc([120, 140, 200], [24, 30, 70], dk))); g.addColorStop(.7, cssc(mixc([250, 190, 160], [120, 90, 140], dk))); g.addColorStop(1, cssc(mixc([255, 214, 180], [150, 110, 150], dk))); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
