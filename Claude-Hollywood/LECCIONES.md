@@ -911,3 +911,26 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - el sonido entra y sale suave.
 - **El rótulo del clip se parte también en la línea pequeña:** «Al servicio secreto del estanque» no cabía en una línea a lo ancho del móvil y la caja se salía por los dos lados. El nombre de la película se parte como el título (`dlgWrap`).
 - **Renderizar no gasta tokens,** pero los MP4 pesan (unos 20 MB por clip de 40 s) y no van al repositorio (`*.mp4` en `.gitignore`). El modo vertical y los clips se comprueban con capturas aquí, y las películas completas se renderizan en el equipo del usuario.
+
+## Planta 99 (Ramiro Lagos en la Torre Vértigo, la primera hecha en vertical, 4:10 en cuatro capítulos)
+- **Pensada en vertical, no reencuadrada.** `FILM.vertical = true` apaga el reencuadre automático (`vertOn()`); diálogos, rótulos y clips siguen midiéndose por el ancho (`portrait()`). La página es 9:16 (`<meta name="formato" content="9:16">`), en un monitor sale como una columna centrada y `video.py` la saca siempre a 1080×1920, sin `--vertical`.
+- **Una historia vertical:** la subida por el hueco del ascensor. La pantalla alta enseña lo que en 16:9 no cabe: la cabina que cae desde arriba, el contrapeso que sube a la vez, el agua que sube por el hueco, tres cabinas que se cruzan. La cámara se mueve de arriba abajo (`CAM.y`), sin girar.
+- **El decorado se dibuja por plantas:** el hueco son 99 tramos iguales de 350 cm y solo se pintan los que se ven (`huecoRange()` con la altura de la pantalla en la pared del fondo y en la boca). La subida rápida de la 0 a la 99 en dos segundos y medio cuesta lo mismo que un plano quieto.
+- **El corte de la torre como casa de muñecas:** a los lados del hueco, el corte del muro y del forjado y los pasillos del hotel de cada planta (con su número). En los planos generales es lo que dice «estás dentro de un edificio de 99 plantas».
+- **Cuatro capítulos que funcionan solos:**
+  - la etiqueta «PLANTA 99 · n/4» los primeros 3 s, arriba del todo, para que no tape a nadie ni choque con la caja de diálogo;
+  - una frase que dice qué pasa;
+  - una trampa con su solución;
+  - el final congelado (destello, desaturado) con «CONTINUARÁ · n+1/4».
+  Seguidos, son el episodio entero. Los cuatro están en `clips.json` sin título, porque ya traen su rótulo.
+- **El congelado se hace con el tiempo:** a partir del instante de congelar, la escena se dibuja con `t = FREEZE`. Si `FREEZE` es anterior a `CONT`, la acción sigue entre los dos y luego salta hacia atrás: tienen que coincidir (o casi).
+- **Cámara lenta sin trucos:** la cabina que cae va más despacio entre el final del capítulo 1 y el salto del 2 (su planta es una función del tiempo con un tramo lento) y se oscurecen los bordes (`slowVig`). El contrapeso va atado por el cable: planta de la cabina + planta del contrapeso = 33, así se cruzan justo donde está Ramiro.
+- **Mirar desde abajo para que algo «caiga encima»:** a la altura de Ramiro, el fondo de la cabina era una franja de dos píxeles. Con la cámara 110 cm por debajo de él, se ve el fondo entero acercándose.
+- **El agua se ve sola en la oscuridad:** con el hueco a oscuras, el agua azul no se distinguía del hormigón. Ahora brilla (luces de piscina en la capa de luz, encima del velo oscuro) y lleva ondas de luz que bajan. Bajo el agua: `screen` turquesa y rayos que entran desde arriba.
+- **La superficie del agua va en tiras por profundidad:** quien flota tiene que quedar medio dentro. Una sola capa delante lo tapa entero y una detrás no lo moja: la superficie se pone en la lista en ocho tiras, cada una a su `z`.
+- **Lo que tapa a un personaje es lo que va después en la lista:** el motor de la polea (una caja en z 700) tapaba a Ramiro, que caminaba en z 703 por detrás de su borde. Y en las cabinas exprés, el travesaño del techo se lo comía: se le pone en el techo, a un lado.
+- **Las onomatopeyas se miden por el ancho** (`bigW`): «¡TA-TA-TA-TA!» medido por el alto ocupaba 936 px en una pantalla de 540.
+- **La trampa que ayuda al héroe, tres veces, y la cuarta la elige él:** la cabina trae el contrapeso, el agua hace de ascensor para un pato y la cabina que frena en seco lo lanza a la siguiente. Al final no hay trampa: Ramiro usa lo que se enseñó en el vestíbulo (pulsar todos los botones le hace cosquillas a una botonera).
+- **El tema del villano es hilo musical de ascensor:** una bossa con vibráfono (`bossaP9`), en mayor cuando hace de amable y en menor cuando amenaza. El mismo hilo musical, amable, cierra la película en la cabina.
+- **La primera vez que se dibuja un plano cuesta mucho más** (78 ms frente a 5): se construyen los sprites de cada cara y gesto. Para medir el coste de un plano, mide después de calentarlo.
+- **Para móvil, algo más de volumen:** −15 a −16 LUFS integrados, con los tramos bajo el agua a −19/−20 a propósito.

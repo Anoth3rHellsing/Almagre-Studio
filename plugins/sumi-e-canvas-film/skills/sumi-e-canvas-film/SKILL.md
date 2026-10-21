@@ -23,6 +23,7 @@ Procedimiento probado en «Kurenai» (samurái, 6:26), la serie «El Juramento R
   - `video.py`: película → MP4 para YouTube; sin argumentos convierte todas las de la carpeta actual (cada fotograma a su tiempo exacto + el audio renderizado sin conexión; ffmpeg del sistema o `imageio-ffmpeg`);
   - `convertir-a-mp4.pyw`: la misma conversión con ventana (Tkinter) para quien no usa la consola: elige películas, instala lo que falte y muestra el progreso;
   - `video.py --vertical` y `clips.py` (lee `clips.json`): la misma película en 9:16 para Reels, Shorts y TikTok, con la cámara que sigue a quien habla (motor `25_vertical.js`), y clips cortos con rótulo de gancho y tarjeta final;
+    una película pensada para el móvil se compone en 9:16 desde el principio (`FILM.vertical = true` y `<meta name="formato" content="9:16">`, como «Planta 99»): no se reencuadra y `video.py` la saca en vertical sin pedirlo;
   - `notas.js`.
 - `assets/tiquete.html`: plantilla del tiquete de producción (§0 bis); `assets/ticket.html` es la misma en inglés.
 

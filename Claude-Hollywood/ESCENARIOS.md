@@ -164,7 +164,8 @@ Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco
 - **Lo que hay que revisar en cada película** (capturas en 540×960):
   - las escenas que dibujan a los personajes en pantalla sin `pxDraw` (la bajada en trineo): pasan su foco como en `laderaDraw(t, {focus})`;
   - los títulos fuera de un capítulo «Títulos»: se marcan en `FILM.vertFit = [[t0, t1]]`.
-- **Clips:** `herramientas/clips.json` (película, desde, hasta y título de gancho) y `python herramientas/clips.py` → `peliculas/clips/*.mp4`.
+- **Clips:** `herramientas/clips.json` (película, desde, hasta y título de gancho) y `python herramientas/clips.py` → `peliculas/clips/*.mp4`. Con el título vacío no se añade rótulo.
+- **Películas hechas en vertical** («Planta 99»): `FILM.vertical = true` apaga el reencuadre y se compone para 9:16 (562 × 1000 unidades). La página lleva `<meta name="formato" content="9:16">` y su `.stage` es 9:16; `video.py` la saca siempre en vertical. `portrait()` dice si el lienzo es vertical (diálogos, rótulos) y `vertOn()` si además hay que reencuadrar.
 
 ## Diálogos y voz
 

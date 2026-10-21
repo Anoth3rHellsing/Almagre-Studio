@@ -1103,6 +1103,82 @@ ELENCO.linaI = { ...ELENCO.lina, nombre: 'Lina', rol: 'Agente en prácticas de A
     gridPut(g, 3, 0, ['.....KKK......', '....KTTTK.....', '....KTTTK.....', '..KKKPPPKKK...', '.KPPpPPpPPpPK.', 'KPPpPPpPPpPPPK', 'KQqQqQqQqQqQqK']);
     for (let x = 4; x <= 15; x++) { g[13][x] = x % 2 ? 'Q' : 'q'; g[14][x] = x % 2 ? 'q' : 'Q'; } for (let y = 15; y <= 18; y++) { g[y][12] = y % 2 ? 'Q' : 'q'; g[y][13] = 'Q'; }
     return g; } };
+/* =====================================================================
+   PLANTA 99 · Monsieur Botones y las poses nuevas de Ramiro (trepar, aletear, colgarse)
+   ===================================================================== */
+/* MONSIEUR BOTONES · la botonera de latón de la Torre Vértigo (1984): gorra roja de botones con galón dorado y barboquejo, pantallita de
+   plantas en la frente, ojos de piloto redondo, bigote retorcido que es la rejilla del altavoz, doce botones de marfil en dos columnas
+   y el de alarma, y manitas con guante blanco. Educado y rencoroso: «¿A qué planta?», «Ding».
+   Opciones: blink, happy, angry, wide, laugh (risa de cosquillas), talk, blush (pilotos rosas), off (apagado), disp ('99', '--', '^', 'v'),
+   lit (lista de botones encendidos, o 'all'), arms ('up' | 'point'). */
+const BOT_DIG = { '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'], '3': ['111', '001', '011', '001', '111'],
+  '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'], '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'],
+  '9': ['111', '101', '111', '001', '111'], '-': ['000', '000', '111', '000', '000'], '^': ['010', '111', '111', '010', '010'], 'v': ['010', '010', '111', '111', '010'], ' ': ['000', '000', '000', '000', '000'] };
+ELENCO.botones = {
+  nombre: 'Monsieur Botones', rol: 'Botonera de latón de la Torre Vértigo (1984); ha parado todos los ascensores', pelicula: 'Planta 99',
+  voz: { base: 233, paso: 1.04, onda: 'square' },
+  pal: { K: PXK, Y: [214, 168, 72], y: [156, 114, 46], L: [248, 216, 136], R: [200, 42, 54], r: [128, 24, 36], G: [252, 206, 84], g: [184, 132, 40],
+    W: [246, 238, 214], w: [192, 180, 154], A: [255, 186, 56], a: [255, 232, 150], P: [255, 128, 172], p: [214, 80, 130], T: [255, 255, 255], t: [214, 214, 222],
+    E: [252, 248, 226], e: [208, 200, 170], k: [34, 30, 30], D: [36, 18, 20], d: [255, 72, 48], M: [72, 52, 32], m: [124, 92, 54], S: [122, 96, 56], X: [228, 50, 50], x: [150, 28, 28] },
+  cell: 2.6, foot: 15, faceRect: [3, 0, 27, 30],
+  frame(o = {}) {
+    const W = 30, Hh = 48, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    const off = !!o.off, lit = o.lit === 'all' ? new Set([...Array(13).keys()]) : new Set(o.lit || []);
+    /* la gorra: pastillero rojo con galón dorado, botón arriba y barboquejo */
+    for (let x = 10; x <= 19; x++) set(x, 1, 'R'); for (let y = 2; y <= 7; y++) for (let x = 9; x <= 20; x++) set(x, y, x >= 18 ? 'r' : 'R');
+    for (let x = 9; x <= 20; x++) { set(x, 5, 'G'); set(x, 6, x >= 18 ? 'g' : 'G'); } set(14, 0, 'G'); set(15, 0, 'G');
+    for (let y = 8; y <= 12; y++) { set(8, y, 'g'); set(21, y, 'g'); }
+    /* el cuerpo de latón con las esquinas romas, brillo a la izquierda y sombra a la derecha y abajo */
+    for (let y = 8; y <= 46; y++) for (let x = 3; x <= 26; x++) { if ((y === 8 || y === 46) && (x === 3 || x === 26)) continue; set(x, y, x <= 5 ? 'L' : x >= 24 || y >= 44 ? 'y' : 'Y'); }
+    for (const [x, y] of [[4, 10], [25, 10], [4, 44], [25, 44]]) set(x, y, 'S');   // tornillos
+    /* la pantallita de plantas */
+    for (let y = 9; y <= 15; y++) for (let x = 8; x <= 21; x++) set(x, y, y === 9 || y === 15 || x === 8 || x === 21 ? 'k' : 'D');
+    if (!off) { const s = String(o.disp ?? '--').slice(0, 3), x0 = 15 - Math.round(s.length * 4 / 2) + 1; [...s].forEach((ch, i) => (BOT_DIG[ch] || BOT_DIG[' ']).forEach((r, j) => [...r].forEach((b, k) => { if (b === '1') set(x0 + i * 4 + k, 10 + j, 'd'); }))); }
+    /* los ojos: pilotos redondos con aro de latón oscuro */
+    const ey = 20;
+    for (const cx of [10, 19]) {
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const r2 = dx * dx + dy * dy; if (r2 <= 11) set(cx + dx, ey + dy, r2 >= 8 ? 'S' : off ? 'k' : o.blush ? 'P' : 'E'); }
+      if (off) continue;
+      if (o.blink) { for (let dx = -2; dx <= 2; dx++) set(cx + dx, ey, 'k'); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dy && dx * dx + dy * dy < 8) set(cx + dx, ey + dy, 'e'); }
+      else if (o.happy || o.laugh) { set(cx - 2, ey + 1, 'k'); set(cx - 1, ey, 'k'); set(cx, ey - 1, 'k'); set(cx + 1, ey, 'k'); set(cx + 2, ey + 1, 'k'); }
+      else { const px = o.wide ? 0 : 1, sz = o.wide ? 1 : 2; for (let dy = 0; dy < sz; dy++) for (let dx = 0; dx < sz; dx++) set(cx - 1 + px + dx, ey - 1 + px + dy, 'k'); set(cx + 1, ey - 2, 'T');
+        if (o.angry) { const L = cx < 15; for (let k = 0; k < 5; k++) set(cx - 2 + k, ey - 4 - (L ? (k > 2 ? 0 : 1) : (k < 2 ? 0 : 1)), 'k'); } }
+    }
+    if (o.blush && !off) for (const x of [5, 6, 23, 24]) { set(x, 24, 'P'); set(x, 25, 'p'); }
+    /* el bigote retorcido (rejilla del altavoz) y la boca */
+    for (let x = 9; x <= 20; x++) { set(x, 26, 'M'); set(x, 27, x % 2 ? 'm' : 'M'); set(x, 28, 'M'); }
+    for (const [x, y] of [[8, 27], [7, 26], [6, 25], [6, 24], [7, 23], [21, 27], [22, 26], [23, 25], [23, 24], [22, 23]]) set(x, y, 'M');
+    if (o.talk || o.laugh) { for (let x = 12; x <= 17; x++) { set(x, 30, 'k'); set(x, 31, o.laugh ? 'X' : 'x'); } set(11, 30, 'k'); set(18, 30, 'k'); if (o.laugh) for (let x = 12; x <= 17; x++) set(x, 32, 'k'); }
+    else if (o.angry) for (let x = 12; x <= 17; x++) set(x, 30, 'k');
+    else { for (let x = 12; x <= 17; x++) set(x, 30, 'k'); set(11, 29, 'k'); set(18, 29, 'k'); }
+    /* los doce botones de marfil (dos columnas) y el de alarma, rojo, abajo en el centro */
+    for (let i = 0; i < 12; i++) { const bx = i % 2 ? 17 : 9, by = 34 + Math.floor(i / 2) * 2 - (i >= 6 ? 0 : 0);
+      const c = off ? 'w' : lit.has(i) ? (o.blush ? 'P' : 'A') : 'W', c2 = off ? 'S' : lit.has(i) ? (o.blush ? 'p' : 'a') : 'w';
+      if (by > 43) continue; for (let dx = 0; dx < 4; dx++) set(bx + dx, by, dx === 3 ? c2 : c); }
+    for (let y = 33; y <= 44; y++) { set(8, y, 'y'); set(13, y, 'y'); set(16, y, 'y'); set(21, y, 'y'); }
+    const al = off ? 'x' : lit.has(12) ? 'a' : 'X'; for (let dx = 0; dx < 4; dx++) { set(13 + dx, 42, al); set(13 + dx, 43, dx === 3 ? 'x' : al); }
+    /* las manitas con guante blanco */
+    const hand = (x, y) => { for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) set(x + dx, y + dy, dx === 2 && dy === 2 ? 't' : 'T'); };
+    if (o.arms === 'up') { hand(0, 15); hand(27, 15); for (let y = 18; y <= 24; y++) { set(1, y, 'y'); set(28, y, 'y'); } }
+    else if (o.arms === 'point') { hand(0, 34); hand(27, 28); for (let y = 31; y <= 34; y++) set(28, y, 'y'); }
+    else { hand(0, 34); hand(27, 34); }
+    /* las patas: dos tacos de goma */
+    for (const x of [6, 7, 8, 21, 22, 23]) set(x, 47, 'k');
+    return gridOutline(g);
+  },
+};
+/* Ramiro para «Planta 99»: o.climb (0/1: el ala de atrás estirada hacia arriba, agarrada a un peldaño, más alta o más baja), o.flap
+   (0/1: alas abiertas arriba o abajo, aleteando) · o.hang = colgado del ala de atrás. Se borra el ala de siempre y se pinta en su sitio. */
+{ const F1 = ELENCO.ramiro.frame;
+  ELENCO.ramiro.frame = function (o = {}) { const g = F1.call(this, o), reach = o.hang ? 1 : o.climb === undefined ? null : o.climb ? 1 : 0;
+    if (reach === null && o.flap === undefined) return g;
+    const w = o.spy ? 'C' : 'B', out = g.map(r => r.slice()), put = (x, y, c) => { if (out[y] && out[y][x] !== undefined) out[y][x] = c; };
+    for (let y = 11; y <= 16; y++) for (let x = 0; x <= 5; x++) if (out[y][x] !== '.' && (x < 5 || y < 13)) out[y][x] = '.';
+    if (reach !== null) { const top = reach ? 2 : 5; for (let y = top; y <= 14; y++) { put(1, y, w); put(2, y, y > top + 1 ? w : '.'); } put(3, 13, w); put(3, 14, w); put(4, 13, w); put(1, top - 1, 'Y'); }
+    else { const u = o.flap ? -1 : 1; for (let k = 0; k < 5; k++) put(4 - k, 13 + Math.round(u * k * .6), w); for (let k = 0; k < 4; k++) put(14 + k, 14 + Math.round(u * k * .6), w); put(4, 14, w); put(3, 14 + (u > 0 ? 1 : 0), w); }
+    for (let y = 0; y < out.length; y++) for (let x = 0; x < out[y].length; x++) if (out[y][x] === 'K' && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => out[y + dy] && out[y + dy][x + dx] && out[y + dy][x + dx] !== '.' && out[y + dy][x + dx] !== 'K')) out[y][x] = '.';
+    return gridOutline(out); };
+}
 const NPCS = ['mateo', 'ines', 'lucia', 'anselmo', 'carmen', 'ivan', 'nora'];
 /* ---------- cuadro → lienzo (con caché) ---------- */
 const PX_CACHE = new Map();

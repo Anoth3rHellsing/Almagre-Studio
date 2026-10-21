@@ -13,7 +13,12 @@
    CLIP = {t0, t1, title, film} (lo pone herramientas/video.py): rótulo de gancho al principio y tarjeta final.
    ===================================================================== */
 const VERT = { reg: {}, prev: {}, pts: [], prevPts: [], T: 0, TY: 0, k: 1, tx0: 0, ty0: 0, S: [], ci: 0, t: 0, snap: false, cam0: null, camPrev: null, speaker: null, D: null };
-const vertOn = () => W < H * .9;
+/* portrait(): el lienzo es vertical (diálogos, rótulos y clips se miden por el ancho). vertOn(): además hay que reencuadrar,
+   porque la película está pensada en 16:9. Una película hecha en vertical (FILM.vertical = true) se compone para 9:16 y no se toca. */
+const portrait = () => W < H * .9;
+let VNAT = null;
+function vertNativo() { if (VNAT !== null) return VNAT; try { return VNAT = !!FILM.vertical; } catch (e) { return false; } }
+const vertOn = () => portrait() && !vertNativo();
 let CLIP = null;
 const pxDrawH = pxDraw;
 pxDraw = function (id, f, x, y, z, o = {}) { if (vertOn() && !o.noVert) VERT.reg[id] = [x, y, z]; return pxDrawH(id, f, x, y, z, o); };
@@ -133,7 +138,7 @@ function clipBox(lines, nb, y, p, cols, a) {
   g.restore(); T0();
 }
 function clipDraw(t) {
-  const C = CLIP, v = vertOn(), p = Math.max(2, Math.round(Math.min(H / 260, W / (v ? 170 : 300)))), maxc = Math.floor((W * .92 - 16 * p) / (12 * p)), film = C.film ? dlgWrap(C.film, maxc * 2) : [], y = Math.round(H * (v ? .1 : .08));
+  const C = CLIP, v = portrait(), p = Math.max(2, Math.round(Math.min(H / 260, W / (v ? 170 : 300)))), maxc = Math.floor((W * .92 - 16 * p) / (12 * p)), film = C.film ? dlgWrap(C.film, maxc * 2) : [], y = Math.round(H * (v ? .1 : .08));
   if (C.title && t < C.t0 + 3.2) { const L = dlgWrap(C.title.toUpperCase(), maxc); clipBox(L.concat(film), L.length, y, p, L.map(() => '#ffd84a'), clamp((C.t0 + 3.2 - t) / .4)); }
   if (C.t1 && t > C.t1 - 2.4) {
     const L = dlgWrap('EPISODIO COMPLETO', maxc); clipBox(L.concat(film), L.length, y, p, L.map(() => '#7af0d0'), clamp((t - (C.t1 - 2.4)) / .3));
