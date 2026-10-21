@@ -133,7 +133,7 @@ function clipBox(lines, nb, y, p, cols, a) {
   g.restore(); T0();
 }
 function clipDraw(t) {
-  const C = CLIP, v = vertOn(), p = Math.max(2, Math.round(Math.min(H / 260, W / (v ? 170 : 300)))), maxc = Math.floor((W * .92 - 16 * p) / (12 * p)), film = C.film ? [C.film] : [], y = Math.round(H * (v ? .1 : .08));
+  const C = CLIP, v = vertOn(), p = Math.max(2, Math.round(Math.min(H / 260, W / (v ? 170 : 300)))), maxc = Math.floor((W * .92 - 16 * p) / (12 * p)), film = C.film ? dlgWrap(C.film, maxc * 2) : [], y = Math.round(H * (v ? .1 : .08));
   if (C.title && t < C.t0 + 3.2) { const L = dlgWrap(C.title.toUpperCase(), maxc); clipBox(L.concat(film), L.length, y, p, L.map(() => '#ffd84a'), clamp((C.t0 + 3.2 - t) / .4)); }
   if (C.t1 && t > C.t1 - 2.4) {
     const L = dlgWrap('EPISODIO COMPLETO', maxc); clipBox(L.concat(film), L.length, y, p, L.map(() => '#7af0d0'), clamp((t - (C.t1 - 2.4)) / .3));

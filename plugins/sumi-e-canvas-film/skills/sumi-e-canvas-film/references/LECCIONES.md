@@ -909,4 +909,5 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - un rótulo de gancho los primeros 3 s, todas sus líneas en grande;
   - la tarjeta «episodio completo» al final;
   - el sonido entra y sale suave.
+- **El rótulo del clip se parte también en la línea pequeña:** «Al servicio secreto del estanque» no cabía en una línea a lo ancho del móvil y la caja se salía por los dos lados. El nombre de la película se parte como el título (`dlgWrap`).
 - **Renderizar no gasta tokens,** pero los MP4 pesan (unos 20 MB por clip de 40 s) y no van al repositorio (`*.mp4` en `.gitignore`). El modo vertical y los clips se comprueban con capturas aquí, y las películas completas se renderizan en el equipo del usuario.
