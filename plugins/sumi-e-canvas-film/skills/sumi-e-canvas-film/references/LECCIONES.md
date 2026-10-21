@@ -777,3 +777,38 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - 0 errores;
   - 4894 eventos de audio;
   - sin solapes.
+
+## La cima, rehecha de verdad (fase 1, segunda vuelta)
+- **Las montañas no son triángulos.** Los dientes de sierra con un casquete blanco se leen como decorado de cartón. Probé a pintar la silueta y el relieve con ruido sobre una imagen plana, pero seguía pareciendo cartón: picos de aguja y todo del mismo tono. Lo que funcionó fue un terreno alpino de verdad:
+  1. Un mapa de alturas con ruido «ridged» multifractal y el dominio deformado, más una envolvente grande para que haya macizos.
+  2. Cada celda recibe color según:
+     - la luz del sol, en tres bandas suaves para que siga pareciendo ilustración;
+     - la pendiente: en invierno la nieve cubre lo suave a cualquier altura y la roca asoma solo en las paredes;
+     - la altura: bosque abajo;
+     - la concavidad: las canaladas, más oscuras.
+  3. Se dibuja columna a columna, de delante hacia atrás, con un búfer de altura (como los simuladores de vuelo antiguos) y bruma según la distancia.
+
+  Es `paintCordilleraVox` (en `servicio-secreto/src/21_cumbres.js`), una vez en la carga y unos 300 ms por cordillera.
+- **Tres trampas del dibujo por columnas:**
+  - La pendiente para la luz y la nieve no puede medirse con la altura ya escalada a la pantalla, o todo sale vertical y no cuaja la nieve. Usa un factor de relieve propio (`relief`).
+  - Si se suaviza el borde de cada tramo (alfa parcial), salen curvas de nivel claras por toda la ladera. Solo se suaviza el borde final de la columna.
+  - Lo que queda delante del primer tramo debe quedarse transparente, y el decorado lo tapa con su propio suelo. Guarda la línea de base (`c.bot`) para plantar ahí el bosque.
+- **El cable de un teleférico es una recta del mundo en la dirección del viaje.** Si la cámara viaja con la cabina, todo el mundo se desplaza en esa dirección y el cable se queda quieto en pantalla. Las torres se plantan con la base en la ladera y la cabeza en el cable. El cable se comba entre torre y torre, y la cabina sube y baja al pasar. El carro (dos ruedas encima del cable, inclinadas con él) es lo que hace creíble que cuelga.
+- **Un pino flota si detrás de él no hay suelo.** En la ladera de lado, los pinos «de detrás» estaban sobre el cielo. Se añadió la franja de la montaña que sigue subiendo detrás de la pista, con su cresta, y cada pino se planta dentro de ella con su sombra azul.
+- **Las paredes laterales en perspectiva salen con dientes con `vplane`:** cada tira es un rectángulo y el borde de abajo hace escalones. `vplaneC` (de la mansión) mapea cada tira con dos triángulos exactos y no deja dientes. Ahora lo usan todas las salas de la cima.
+- **El hielo pulido refleja la sala entera:** `mirrorScene(0, …)` vuelve a dibujar la arquitectura reflejada y el suelo se pinta encima con alfa 0,75. Para los personajes, un envoltorio de `actor` deja su reflejo debajo mientras `SUELO_ESPEJO.on` está encendido. Hay que encenderlo **antes** de llamar a `o.items`, que es cuando se encolan los personajes, no antes de `flush`. Una lista fija de reflejos deja el reflejo donde estaba el personaje cuando este se mueve.
+- **Lavado no es lo mismo que luz.** Las salas de hielo salían blanquecinas por tres causas:
+  - luces `LGT` enormes de la lámpara y del ventanal, que con `screen` aclaran todo;
+  - niebla en óvalos grandes que se suman;
+  - texturas demasiado claras.
+
+  El hotel de hielo pide un ambiente azul oscuro (tinte `multiply` de 0,4), bloques con luz dentro que no toca los bordes, velas cálidas pequeñas y la luz del atardecer solo en el suelo.
+- **Interiores a la altura de la mansión:**
+  - **salón de hielo:** bloques translúcidos con juntas de nieve, zócalo y friso tallado, pilastras con apliques de vela, vigas en la bóveda, ventanal con jamba, estandartes, alfombras de piel, mesitas con cócteles y el tablero de llaves colgado en la pared (antes flotaba);
+  - **cámara frigorífica:** paneles aislantes con escarcha que crece hacia abajo, chapa estriada, estanterías de rejilla con patas en el suelo, evaporador con dos ventiladores, luces enjauladas con su cono, cortina de tiras que se aparta al abrir, termómetro de la puerta y niebla a ras de suelo;
+  - **exterior:** un palacio de hielo con torres, almenas, arco de dovelas, banderas al viento, antorchas de llama fría y la estación del teleférico con ventanas y nieve en el tejado.
+- **Verificado:**
+  - 0 errores en el barrido segundo a segundo;
+  - 4894 eventos de audio, sin solapes;
+  - unos 25 ms de mediana por cuadro en las salas con espejo, con render por software;
+  - hojas de antes y después de toda la cima en `capturas/cima/`.

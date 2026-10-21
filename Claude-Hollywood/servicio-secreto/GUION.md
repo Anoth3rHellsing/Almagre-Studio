@@ -105,3 +105,15 @@ Cuarta película de Ramiro Lagos, después de *Licencia para graznar*, *Solo se 
 
   El pico se mueve con cada línea.
 - **Epílogo:** la cámara del patinaje ya no queda detrás del brasero y la farola, y Ramiro se desliza inclinado en vez de girado 90°.
+
+## La cima, rehecha (fase 1, segunda vuelta)
+- **Montañas:** un terreno alpino de verdad (mapa de alturas) visto desde el valle, con luz en bandas, nieve según la pendiente, roca en las paredes, bosque abajo y bruma. Lo usan el valle (teleférico, ventanales, planeo), la ladera y el exterior.
+- **El valle:**
+  - Almagre con sus casas, la torre del reloj y la cúpula del Invernadero;
+  - el estanque helado y un río que serpentea;
+  - bosquecillos de pinos con tronco y nieve;
+  - de noche, ventanas encendidas, luna y estrellas.
+- **Teleférico:** torres de celosía plantadas en la ladera, el cable combado entre ellas, el carro sobre el cable y la estación de arriba al llegar. Dentro de la cabina hay paredes, techo con lámpara, barra cromada, banco de listones, escarcha en el cristal y pinos que pasan.
+- **Ladera:** la montaña sigue subiendo detrás de la pista y los pinos de detrás pisan suelo. Al fondo, un bosque intermedio y las cumbres pasan de la tarde a la noche.
+- **Balneario por fuera:** un palacio de hielo con torres, almenas, arco iluminado, banderas, antorchas de llama fría y la estación del teleférico.
+- **Salón de hielo, salón del Profesor y cámara frigorífica:** paredes sin dientes, suelo pulido que refleja la sala y a los personajes, y luz con contraste. La cámara tiene estanterías de pie, cortina de tiras y niebla a ras de suelo.

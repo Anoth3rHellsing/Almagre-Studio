@@ -62,7 +62,7 @@ function sceneSalon(t) {
   SOL.on = 0; camSet(t < SAL.TURN - 1.6 ? camKeys(t, [[SAL.A, push(wide, .95)], [SAL.TURN - 1.6, wide]]) : t < 318.0 ? push(tem, 1 + seg(t, SAL.TURN, 318) * .06) : t < 319.4 ? chairs : t < 326.0 ? tem : t < 336.6 ? push(tem, 1.06) : t < 338.4 ? duo : t < 343.6 ? tem : t < 349.0 ? blast : t < SAL.CARRY[0] ? cEnc(-70, 1250, 1.5, -100, 60, 300, -130) : carryC(lerp(-200, 500, carry)));
   const blk = { x: lerp(R_SAL.x, CAM_DOOR.x, carry), z: lerp(R_SAL.z, CAM_DOOR.z, carry), y: carry > 0 && carry < 1 ? 30 + Math.abs(Math.sin(t * 8)) * 4 : 0 };
   drawSalonProfesor(t, { sled: { lights: t > 327 }, door: { open: win(t, 361.0, 364.0) ? 1 : 0 }, console: { lever: win(t, 327, 332) ? 1 : 0 },
-    refl: [['pinguino', PEN_F(t), R_SAL.x, R_SAL.z], ['linaI', {}, L_SAL.x, L_SAL.z], ['tempano', { t }, T.x, T.z, .3]].filter((r, i) => (i !== 0 || t < SAL.FROZEN) && (i !== 2 || turned)), frost: Math.max(0, 1 - Math.abs(t - 345.4) / 1.2) * .6,
+    refl: turned ? [['tempano', { t }, T.x, T.z, .3]] : [], frost: Math.max(0, 1 - Math.abs(t - 345.4) / 1.2) * .6,
     tempano: () => { if (turned) { const f = elencoCanvas('tempano', tf), cell = pxCell('tempano', T.z), [fx, fy] = pxFoot(T.x, 0, T.z); pxShadow('tempano', T.x, T.z, 0, { w: 26 }); pxBlit(f, fx, fy, cell, { flip: t > 343.6 && t < 347 }); posMark('tempano', T.x, 0, T.z, 150); }
       else { const c = silCanvas('tempano', {}, 'rgb(40,50,80)'), cell = pxCell('tempano', T.z), [fx, fy] = pxFoot(T.x, 0, T.z); pxBlit(c, fx, fy, cell, {}); posMark('tempano', T.x, 0, T.z, 150); } },
     items: put_ => {
