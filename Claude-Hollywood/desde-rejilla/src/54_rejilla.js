@@ -16,7 +16,7 @@ function sceneParada(t) {
   const rx = wu > 0 ? lerp(1240, -300, wu) : lerp(1020, 1240, ou), rz = wu > 0 ? lerp(640, 700, wu) : lerp(780, 640, ou), lx = wu > 0 ? lerp(1360, -180, wu) : 1360, lz = wu > 0 ? lerp(610, 690, wu) : 610;
   const wide = { x: 900, y: -40, z: -200, zoom: .5, ty: 380 }, two = ctEnc(1300, 630, 3.4, -55, 40, 0, 300), lina = ctEnc(1360, 610, 5.0, -45, 40, 0, 400), walkC = ctEnc(lerp(1300, -200, wu), 680, 2.2, -70, 40, 0, 200);
   SOL.on = 0; camSet(t < 163.4 ? camKeys(t, [[PD.A, wide], [163.4, push(wide, 1.05)]]) : t < 172.0 ? two : t < 182.6 ? camKeys(t, [[172.0, lina], [182.6, push(lina, 1.06)]]) : t < PD.WALK[0] ? two : walkC);
-  drawRJ(t, { night: 1, power: 1, cars: false, walkers: false, bill2: 'si',
+  drawRJ(t, { night: 1, power: 1, cars: false, walkers: false, bill2: 'si', wet: 1, refl: [reflDe('lina', { happy: t > 171.6, blink: blinkAt(t, 47) }, lx, 0, lz, wu > 0), ...(t > PD.OUT[0] ? [reflDe('becario', { blink: true }, rx, 0, rz, wu > 0)] : [])],
     items: put_ => {
       if (t < PD.GO[1]) put_(840, () => ssBus(t, bx, 840, { dir: 1, door: clamp(seg(t, 158.6, 159.0) - seg(t, 161.4, 161.8)), v: bu < 1 || gu > 0 ? 600 : 0, lights: 1, inside: .6, night: true }));
       if (t > PD.OUT[0]) ramiroCaja(put_, t, rx, 0, rz, { walk: (ou > 0 && ou < 1) || (wu > 0 && wu < 1), quack: win(t, 170.2, 170.8) || win(t, 185.6, 186.2), flip: wu > 0 });

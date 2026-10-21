@@ -180,7 +180,7 @@ function sceneCrisis(t) {
   const talk = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0, close = ctEnc(0, 760, 3.2, -80, 60, 0, 300), wide = ctEnc(0, 720, 1.2, -170, 60, 0, -100), tito = ctEnc(-420, 640, 3.4, -60, 60, 0, 250);
   SOL.on = 0; camSet(t < 221.0 ? close : t < 225.0 ? wide : t < 233.6 ? camKeys(t, [[225.0, wide], [233.6, push(wide, 1.06)]]) : camKeys(t, [[233.6, tito], [CR.END, push(tito, 1.08)]])); fill('#7a8898');
   const th = seg(t, CR.THROW, CR.THROW + .8);
-  drawPlaza(t, { ren: 1, water: 1, hour: 19.2, night: .45, lit: .6, flag: true,
+  drawPlaza(t, { ren: 1, water: 1, hour: 19.2, night: .45, lit: .6, flag: true, wet: 1, rain: 1, refl: [reflDe('pipa', { sad: true, tears: true }, 0, 50, 765), reflDe('tito', { sad: true, wet: true }, -420, 0, 640)],
     items: put_ => {
       /* los restos del castillo, empapados */
       for (const [x, z, w, r] of [[-420, 820, 160, .3], [380, 700, 120, -.5], [-120, 900, 200, .1], [600, 860, 90, .8]]) put_(z, () => { const a = PJ(x - w, 0, z), b = PJ(x + w, 0, z + 60), s = PS(z); ctx.fillStyle = 'rgb(140,110,80)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], a[1] - 8 * s); ctx.lineTo(b[0] - 20 * s, b[1]); ctx.lineTo(a[0] + 10 * s, b[1] + 4 * s); ctx.fill(); });

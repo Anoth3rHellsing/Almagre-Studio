@@ -6061,6 +6061,8 @@ function drawRibera(t, o = {}) {
       for (let i = 0; i < 40; i++) { const z = lerp(zf, ORI.BANK, hsh(i, 81)), x = X0 + 2000 + ((hsh(i, 82) * 8000 + t * 380) % 8000), p = PJ(x, Math.min(-1, wl), z), q = PJ(x + 140, Math.min(-1, wl), z); ctx.lineWidth = Math.max(.6, 2 * PS(z)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } ctx.restore();
       ctx.strokeStyle = 'rgba(250,246,236,.85)'; ctx.lineWidth = 2.2; ctx.beginPath(); pts.forEach((q, i) => { const p = PJ(...q); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); } });
   /* el barro y los restos después */
+  /* charcos en el barro (tras la tormenta): reflejan el cielo de la hora, el sauce y a quien pase (o.refl) */
+  if ((o.mud ?? 0) > .05) for (const [x, z, w] of [[-1300, 700, 170], [-420, 760, 140], [300, 690, 200], [1250, 740, 160], [-880, 1010, 140], [2560, 1250, 150]]) put(z + 30, () => charcoPx(t, [x, z, w * o.mud, w * .3 * o.mud], { sky: [L.top, L.bot], mirror: () => { if (ORX.willow) billMirror(ORX.willow, ORI.WILLOW.x, ORI.WILLOW.z, .45); }, refl: o.refl, rain: o.rain ?? 0, glint: .35, wet: .4 }));
   if ((o.mud ?? 0) > .01) for (let i = 0; i < 26; i++) { const x = -1800 + hsh(i, 41) * 3600, z = 650 + hsh(i, 42) * 650; put(z, () => { const p = PJ(x, -.5, z), s = PS(z); ctx.fillStyle = `rgba(96,76,54,${.75 * o.mud})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], (80 + hsh(i, 43) * 160) * s, (14 + hsh(i, 44) * 20) * s, 0, 0, TAU); ctx.fill();
     if (i % 3 === 0) { ctx.fillStyle = `rgba(150,170,180,${.6 * o.mud})`; ctx.beginPath(); ctx.ellipse(p[0] + 20 * s, p[1], 50 * s, 8 * s, 0, 0, TAU); ctx.fill(); } if (i % 4 === 1) { ctx.save(); ctx.translate(p[0], p[1] - 4 * s); ctx.rotate((hsh(i, 45) - .5) * .8); ctx.fillStyle = `rgba(110,80,56,${o.mud})`; ctx.fillRect(-50 * s, -4 * s, 100 * s, 8 * s); ctx.restore(); } }); }
   /* el sauce (con casitas de pájaro colgadas y la guirnalda de farolillos), el huerto, el banco, el horno, el tendedero */
@@ -6765,15 +6767,16 @@ function sceneTormenta(t) {
         if (J) put_(J.z, () => jamJar(J.x, J.y, J.z, { k: 1.2 })); } });
     postFx(t, { tone: [200, 210, 246], vig: .7 });
     bigWord('¡CRAAAC!', t, TO.SNAP[0] + .8, TO.SNAP[0] + 1.8, '#f3ead6', { y: .24, size: 66 }); return; }
+  const TITO_F = tt => ({ sad: true, wet: true, mud: true, tears: tt > 324.6, talk: win(tt, 326.0, 328.4) && Math.floor(tt * 4) % 2 === 0, blink: blinkAt(tt, 1) });
   if (t < TO.JAR) {   /* la mañana gris: el barro, los pilotes rotos y Tito bajo el sauce */
     const cam = camKeys(t, [[TO.AFTER, frh(-200, 1300, .9, -200, 40, -300, 100)], [321.0, frc(-900, 1060, 2.4, -80, 50, 0, 300)], [TO.JAR, frc(-900, 1060, 3.2, -60, 60, 0, 300)]]); SOL.on = 0; camSet(cam); fill('#8890a0');
-    drawRibera(t, { hour: 6.7, storm: lerp(.45, .15, seg(t, TO.AFTER, TO.JAR)), rain: lerp(.4, .1, seg(t, TO.AFTER, TO.JAR)), flood: lerp(.6, .35, seg(t, TO.AFTER, TO.JAR)), house: 'gone', mud: 1, plums: .2, scarves: 0, birdhouses: 0, hung: 2, lanterns: { n: 0 },
-      items: put_ => actor(put_, 'tito', { sad: true, wet: true, mud: true, tears: t > 324.6, talk: win(t, 326.0, 328.4) && Math.floor(t * 4) % 2 === 0, blink: blinkAt(t, 1) }, -900, 0, 1060, { flip: false }) });
+    drawRibera(t, { hour: 6.7, storm: lerp(.45, .15, seg(t, TO.AFTER, TO.JAR)), rain: lerp(.4, .1, seg(t, TO.AFTER, TO.JAR)), flood: lerp(.6, .35, seg(t, TO.AFTER, TO.JAR)), house: 'gone', mud: 1, plums: .2, scarves: 0, birdhouses: 0, hung: 2, lanterns: { n: 0 }, refl: [reflDe('tito', TITO_F(t), -900, 0, 1060, false)],
+      items: put_ => actor(put_, 'tito', TITO_F(t), -900, 0, 1060, { flip: false }) });
     grade([226, 230, 240]); postFx(t, { tone: [214, 222, 236], vig: .66 }); return; }
   /* río abajo: Ramiro, de ronda, encuentra un tarro con nombre */
   const cam = camKeys(t, [[TO.JAR, frc(2560, 1320, 3.6, -40, 60, 0, 700)], [TO.END, frc(2560, 1320, 4.2, -40, 60, 0, 700)]]); SOL.on = 0; camSet(cam); fill('#8890a0');
   const u = seg(t, TO.JAR, 333.0), jx = lerp(2300, 2560, u), jz = lerp(1600, 1360, u), got = t > 333.0;
-  drawRibera(t, { hour: 7.2, storm: .1, rain: .05, flood: .3, house: 'gone', mud: .6, lanterns: { n: 0 },
+  drawRibera(t, { hour: 7.2, storm: .1, rain: .05, flood: .3, house: 'gone', mud: .6, lanterns: { n: 0 }, refl: [reflDe('ramiro', { ...SPYF, blink: blinkAt(t, 1) }, 2600, 0, 1300, true)],
     items: put_ => { actor(put_, 'ramiro', { ...SPYF, wide: win(t, 332.6, 334.0), blink: blinkAt(t, 1), quack: win(t, 333.4, 334.0) }, 2600, 0, 1300, { flip: true, h: 40 });
       put_(got ? 1299 : jz, () => got ? jamJar(2560, 30, 1299, { k: 1.1, wet: true }) : jamJar(jx, -lerp(ORI.WL, -25, .3) + 6 + Math.sin(t * 3) * 3, jz, { k: 1.1, wet: true })); } });
   grade([226, 230, 240]); postFx(t, { tone: [220, 226, 236], vig: .6 });
@@ -6995,7 +6998,7 @@ function sceneFeria(t) {
   const cam = camFE(t); if (!cam) { insertoEtiqueta(t, FE.ETQ[0], FE.ETQ[1] + .3, true); return; }
   SOL.on = 0; camSet(cam); fill('#a8c4d8');
   const T = titoFE(t), stop = t > FE.STOP && t < 374, look = t > FE.STOP + .3, beat = !stop && t < 384;
-  drawPlaza(t, { ren: 1, water: 1, night: 0, hour: 10.5, fiesta: true, flag: true,
+  drawPlaza(t, { ren: 1, water: 1, night: 0, hour: 10.5, fiesta: true, flag: true, wet: .7,
     balcony: () => pancarta(t, 'FERIA DEL REGALO', 'AQUÍ NADA SE VENDE · TODO SE REGALA'),
     kiosco: () => { const K = PZ.KI; pxDraw('lola', { happy: true, blink: blinkAt(t, 12), talk: !stop && Math.floor(t * 4) % 2 === 0 }, K.x, K.h, K.z); posMark('lola', K.x, K.h, K.z, 84); if (beat) notas(t, K.x + 40, K.h + 120, K.z, 3, '#ffd84a'); },
     items: put_ => {

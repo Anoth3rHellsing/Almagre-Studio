@@ -840,3 +840,20 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Verificado:**
   - las 16 películas que usan el motor, reconstruidas y barridas cada 2 s de principio a fin, sin errores;
   - sin nombres duplicados en ninguna.
+
+## Las películas con el motor vivo (fase 4)
+- **Un efecto del motor entra en una película por sus parámetros, no copiándolo.** Las calles con lluvia ya tenían su propio bucle de charcos (Medialuna) o no tenían ninguno (las paradas de Rejilla, la plaza de *¡Corten!*). Ahora todas llaman a `charcoPx` con lo que refleja cada sitio:
+  - en Medialuna, las torres, el neón rosa y las farolas;
+  - en Rejilla (`drawRJ` con `o.wet`), los edificios del medio, las farolas y quien espera;
+  - en la plaza (`o.wet`, `o.rain`), el Ayuntamiento.
+
+  El reflejo de cada personaje se pasa con `reflDe(id, f, x, y, z, flip)`, con la misma cara y el mismo giro que el `actor`, o el reflejo parpadea a destiempo.
+- **Un charco grande se prueba en el plano más cercano, no en el general.** En la parada de *Desde Rejilla* los charcos funcionaban en el plano general. En el plano medio de Lina (escala 5), en cambio, uno de 4 m ocupaba media pantalla y el reflejo de las torres se veía como una cuadrícula dura de píxeles. Se arregló así:
+  - el espejo de fondo, a alfa 0,12;
+  - los charcos del primer término, más pequeños.
+
+  Lo que se reconoce en un charco cercano es el personaje, no el fondo.
+- **Luz de ventana también de día:** la oficina de Sinergia lleva `luzVentana` después del `flush()`, con la mancha en el suelo y el polvo. Se apaga con `o.night`, para que no haya sol en las escenas de noche.
+- **Verificado:**
+  - todas las películas del motor reconstruidas, copiadas a `peliculas/` y barridas de principio a fin, sin errores;
+  - hoja de antes y después en `capturas/zonas/peliculas-antes-despues.png`.
