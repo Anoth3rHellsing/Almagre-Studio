@@ -62,7 +62,10 @@ function drawRejilla(t, o = {}) {
   /* suelo: acera del fondo, calzada, acera de delante */
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200; hplane(RJX.walk, a, b, RJ.ZR1, RJ.ZF, 0); hplane(RJX.road, a, b, RJ.ZR0, RJ.ZR1, 8); hplane(RJX.walk, a, b, 150, RJ.ZR0, 0); }
   /* charcos: el cielo y las torres reflejadas (bandas) */
-  for (const [x, z, w] of [[-300, 640, 140], [500, 700, 200], [1100, 660, 120], [2000, 690, 180]]) { const P = poly3(Array.from({ length: 12 }, (_, i) => { const a = i / 12 * TAU; return [x + Math.cos(a) * w, -.5, z + Math.sin(a) * w * .25]; })); if (P) { ctx.save(); ctx.fillStyle = 'rgba(110,120,140,.6)'; ctx.fill(P); ctx.clip(P); for (let i = 0; i < 4; i++) { const q = PJ(x + Math.sin(t * 2 + i) * 20, -.5, z); ctx.fillStyle = 'rgba(200,214,236,.25)'; ctx.fillRect(q[0] - w * PS(z) * .8, q[1] - 2 + i * 3, w * PS(z) * 1.6, 1.5); } ctx.restore(); } }
+  /* charcos de la lluvia: reflejan las torres (la de la radio con su ventana rosa), las farolas, los faros y a quien pase (o.refl) */
+  { const mir = () => { for (let k = -3; k <= 3; k++) if (k) billMirror(RJX.mid[(k + 12) % 4], k * 1150, RJ.ZM, .5); billMirror(RJX.radio, RJ.TOWER.x, RJ.ZM, .6); if (!o.pinkOff) { const q = PJ(0, -(RJ.TOWER.win[2] + RJ.TOWER.win[3]) / 2, RJ.ZM), r = 380 * PS(RJ.ZM), g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, 'rgba(255,120,190,.75)'); g.addColorStop(1, 'rgba(255,120,190,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); } },
+      lamps = []; for (let k = Math.floor((CAM.x - 3000) / 900); k * 900 < CAM.x + 3000; k++) lamps.push([k * 900 + 360, 410, 520, [220, 230, 255]]);
+    for (const [x, z, w] of [[-320, 575, 190], [520, 690, 230], [1100, 570, 170], [2000, 690, 200], [-1700, 580, 200], [2900, 660, 160], [60, 578, 130]]) charcoPx(t, [x, z, w, w * .3], { sky: [[50, 56, 76], [90, 96, 120]], mirror: mir, lights: lamps, refl: o.refl, rain: 1, glint: .25, wet: .45 }); }
   rjCrossing(t, -1300);
   for (let k = Math.floor((CAM.x - 3000) / 900); k * 900 < CAM.x + 3000; k++) put(520, () => { rjCone(k * 900 + 300, 520); streetLampRJ(k * 900 + 300, 520, t); });
   put(740, () => rjSemaforo(t, -1080, 740));

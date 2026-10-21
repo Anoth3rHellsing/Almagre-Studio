@@ -73,10 +73,10 @@ function camCalleR(t) {
 function sceneCalleR(t) {
   SOL.on = 0; camSet(camCalleR(t)); fill('#14161e');
   const L = lolaCalle(t);
-  drawRejilla(t, { items: put_ => {
+  drawRejilla(t, { refl: [reflDe('lola', L.f, L.x, 0, L.z)], items: put_ => {
     put_(L.z, () => { pxDraw('lola', L.f, L.x, 0, L.z, { rot: L.rot }); posMark('lola', L.x, 0, L.z, 90); if (t < SC.DROP || t > SC.PICK) recordBox(L.x + 30, 36, L.z - 4, t); else recordBox(L.x + 40, 0, L.z + 10, t);
       /* el disco que se cae al charco */
-      if (win(t, SC.DROP, SC.PICK)) { const u = seg(t, SC.DROP, SC.DROP + .5), p = PJ(L.x - 20 + u * 30, -lerp(40, 1, eio(u)), L.z + 20), s = PS(L.z); ctx.fillStyle = 'rgb(20,18,22)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 14 * s, u < 1 ? 14 * s * (1 - u * .8) : 4 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(236,120,168)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 5 * s, u < 1 ? 5 * s : 1.5 * s, 0, 0, TAU); ctx.fill();
+      if (win(t, SC.DROP, SC.PICK)) { const u = seg(t, SC.DROP, SC.DROP + .5), p = PJ(L.x - 20 + u * 30, -lerp(40, 1, eio(u)), L.z - 18), s = PS(L.z); ctx.fillStyle = 'rgb(20,18,22)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 14 * s, u < 1 ? 14 * s * (1 - u * .8) : 4 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(236,120,168)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 5 * s, u < 1 ? 5 * s : 1.5 * s, 0, 0, TAU); ctx.fill();
         if (u >= 1) for (let k = 0; k < 3; k++) { const ph = ((t - SC.DROP - .5) * .7 + k / 3) % 1; ctx.strokeStyle = `rgba(220,230,250,${.6 * (1 - ph)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p[0], p[1], (14 + ph * 40) * s, (4 + ph * 10) * s, 0, 0, TAU); ctx.stroke(); } } });
   } });
   grade([140, 146, 180]); rainScreen(t, 1); postFx(t, { tone: [210, 218, 240], vig: .72 });
@@ -95,7 +95,7 @@ function sceneParada(t) {
   if (win(t, SD.TICKET[0], SD.TICKET[1])) { billete(t, seg(t, SD.TICKET[0], SD.TICKET[1])); return; }
   SOL.on = 0; camSet(t < SD.BUS[0] ? fr(RJ.STOP.x - 60, 600, 2.0, -80, 30) : { x: RJ.STOP.x, y: -170, zoom: 1.2, ty: 80 }); fill('#14161e');
   const L = lolaParada(t);
-  drawRejilla(t, { noWalkers: true, items: put_ => {
+  drawRejilla(t, { noWalkers: true, refl: L.gone ? [] : [reflDe('lola', L.f, L.x, L.y, L.z)], items: put_ => {
     if (!L.gone) put_(L.z, () => { pxDraw('lola', L.f, L.x, L.y, L.z); posMark('lola', L.x, L.y, L.z, 90); recordBox(L.x + 34, L.y + 30, L.z - 4, t); });
     put_(900, () => { if (!PROPX.busN) PROPX.busN = paintBusN(); bill(PROPX.busN, busX(t), 0, 900); const p = PJ(busX(t) + 290, -60, 900); LGT(p[0], p[1], 260 * PS(900), '255,230,180', .6); });
   } });

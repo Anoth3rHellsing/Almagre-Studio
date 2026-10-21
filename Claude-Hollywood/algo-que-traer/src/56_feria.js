@@ -32,7 +32,7 @@ function sceneFeria(t) {
   const cam = camFE(t); if (!cam) { insertoEtiqueta(t, FE.ETQ[0], FE.ETQ[1] + .3, true); return; }
   SOL.on = 0; camSet(cam); fill('#a8c4d8');
   const T = titoFE(t), stop = t > FE.STOP && t < 374, look = t > FE.STOP + .3, beat = !stop && t < 384;
-  drawPlaza(t, { ren: 1, water: 1, night: 0, hour: 10.5, fiesta: true, flag: true,
+  drawPlaza(t, { ren: 1, water: 1, night: 0, hour: 10.5, fiesta: true, flag: true, wet: .7,
     balcony: () => pancarta(t, 'FERIA DEL REGALO', 'AQUÍ NADA SE VENDE · TODO SE REGALA'),
     kiosco: () => { const K = PZ.KI; pxDraw('lola', { happy: true, blink: blinkAt(t, 12), talk: !stop && Math.floor(t * 4) % 2 === 0 }, K.x, K.h, K.z); posMark('lola', K.x, K.h, K.z, 84); if (beat) notas(t, K.x + 40, K.h + 120, K.z, 3, '#ffd84a'); },
     items: put_ => {

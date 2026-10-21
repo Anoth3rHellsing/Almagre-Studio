@@ -11,7 +11,10 @@
      · naranjos en alcorques, bancos mirando a la fuente, faroles de hierro.
    drawPlaza(t, o): o.ren (0 abandonada … 1 renovada), o.water (0…1 agua de la fuente; por defecto = ren), o.night (0…1),
      o.fiesta (guirnaldas de papel picado), o.flag (bandera en el balcón), o.items(put, t), o.fx(t), o.lit (ventanas encendidas 0…1),
-     o.lampRot ([ángulo por farola], para doblarlas), o.balcony(t) y o.kiosco(t) (lo que pasa en el balcón y en el quiosco), o.hour.
+     o.lampRot ([ángulo por farola], para doblarlas), o.balcony(t) y o.kiosco(t) (lo que pasa en el balcón y en el quiosco), o.hour,
+     o.snow (0…1: nieve en el suelo, la fuente helada, gorros de nieve en el quiosco, los naranjos, los bancos, los faroles y la cornisa;
+     llamar antes a plazaNievePaint() en la carga), o.wet (0…1: charcos tras la lluvia que reflejan cielo, farolas y a quien pase en o.refl),
+     o.rain (ondas de las gotas en los charcos). Los naranjos se mecen con el viento (VIENTO) y por el cielo pasan nubes y pájaros.
    Personajes: de pie en el adoquín (y 0) entre z 400 y 900; en el balcón, y 640 en z 1720; en el quiosco, y 70.
    ===================================================================== */
 const PZ = { ZA: 1800, X0: -4600, X1: 4600, Z0: 150, FU: { x: 0, z: 1000, r: 230, h: 50 }, KI: { x: -1500, z: 1250, r: 260, h: 70, col: 320 },
@@ -145,21 +148,40 @@ function papelPicado(t, a, b, y, sag, n = 16) {
 /* la bandera de Almagre en el asta del balcón: rojo almagre con un sol dorado */
 function plazaFlag(t, x, y, z, k = 1) {
   const s = PS(z), b = PJ(x, y, z), top = PJ(x, y - 260 * k, z); ctx.strokeStyle = 'rgb(60,56,52)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(top[0], top[1]); ctx.stroke();
-  const W_ = 150 * k * s, H_ = 90 * k * s, P = []; for (let i = 0; i <= 10; i++) { const u = i / 10; P.push([top[0] + u * W_, top[1] + Math.sin(t * 4 - u * 5) * 8 * s * u]); }
+  const W_ = 150 * k * s, H_ = 90 * k * s, P = []; const wv = typeof vientoAt === 'function' ? clamp(.4 + vientoAt(t, x) * .8, .3, 1.4) : 1; for (let i = 0; i <= 10; i++) { const u = i / 10; P.push([top[0] + u * W_ * Math.min(1, wv), top[1] + Math.sin(t * 4 * wv - u * 5) * 8 * s * u * wv + (1 - Math.min(1, wv)) * u * H_ * .5]); }
   ctx.fillStyle = 'rgb(176,64,44)'; ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); for (let i = 10; i >= 0; i--) ctx.lineTo(P[i][0], P[i][1] + H_); ctx.closePath(); ctx.fill();
   const m = P[5]; ctx.fillStyle = 'rgb(250,206,80)'; ctx.beginPath(); ctx.arc(m[0], m[1] + H_ / 2, 16 * k * s, 0, TAU); ctx.fill();
 }
 /* ---------- la plaza entera ---------- */
+/* ---------- la nieve (o.snow): el suelo nevado con el camino pisado, la fuente helada y los gorros de nieve ---------- */
+function plazaNievePaint() { if (PZX.snowT) return; const T = tex(1200, 1000, .8), g = T.g, r = mulberry32(240); g.fillStyle = 'rgb(236,242,250)'; g.fillRect(0, 0, 1200, 1000);
+  for (let i = 0; i < 90; i++) { const x = r() * 1200, y = r() * 1000, rx = 60 + r() * 200, gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, `rgba(${r() < .6 ? '180,198,228' : '255,255,255'},${.25 + r() * .25})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rx, y - rx, rx * 2, rx * 2); }
+  for (let i = 0; i < 26; i++) { const x = r() * 1200, y = r() * 1000, a = r() * TAU; for (let k = 0; k < 7; k++) { g.fillStyle = 'rgba(150,170,206,.28)'; g.beginPath(); g.ellipse(x + Math.cos(a) * k * 22 + (k % 2 ? 5 : -5), y + Math.sin(a) * k * 22, 4, 7, a, 0, TAU); g.fill(); } }
+  for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(255,255,255,${.4 + r() * .6})`; g.fillRect(r() * 1200, r() * 1000, 1.2, 1.2); }
+  PZX.snowT = T; }
+function pzNieveCap(x, y, z, w, h = 8) { const p = PJ(x, y, z), s = PS(z); ctx.fillStyle = 'rgb(246,250,255)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], w * s, h * s, 0, PI, TAU); ctx.fill(); ctx.fillStyle = 'rgba(170,196,226,.5)'; ctx.fillRect(p[0] - w * s, p[1] - 1 * s, w * 2 * s, 2 * s); }
+function pzNieveFuente(t, k) { const F = PZ.FU, inn = octo(F.x, F.z, F.r - 26, -F.h + 4), rim = octo(F.x, F.z, F.r - 12, -F.h - 2), P = poly3(inn); ctx.save(); ctx.globalAlpha = k;
+  if (P) { ctx.fillStyle = 'rgb(200,226,244)'; ctx.fill(P); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.2; ctx.stroke(P); } const R = poly3(rim); if (R) { ctx.strokeStyle = 'rgb(248,252,255)'; ctx.lineWidth = Math.max(2, 18 * PS(F.z)); ctx.stroke(R); }
+  pzNieveCap(F.x, -172, F.z, 78, 12); const s = PS(F.z); for (let i = 0; i < 9; i++) { const a = PJ(F.x - 70 + i * 17, -166, F.z - 30); ctx.fillStyle = 'rgba(214,238,252,.9)'; ctx.beginPath(); ctx.moveTo(a[0] - 3 * s, a[1]); ctx.lineTo(a[0] + 3 * s, a[1]); ctx.lineTo(a[0], a[1] + (14 + (i % 3) * 10) * s); ctx.fill(); } ctx.restore(); }
+function pzNieveKiosco(k) { const K = PZ.KI, roofB = octo(K.x, K.z, K.r + 30, -K.h - K.col), apex = [K.x, -K.h - K.col - 190, K.z], cut = roofB.map(p => [lerp(p[0], apex[0], .3), lerp(p[1], apex[1], .3), lerp(p[2], apex[2], .3)]);
+  const order = [0, 1, 2, 3, 4, 5, 6, 7].sort((a, b) => (roofB[b][2] + roofB[(b + 1) % 8][2]) - (roofB[a][2] + roofB[(a + 1) % 8][2])); ctx.save(); ctx.globalAlpha = k;
+  for (const i of order) { const j = (i + 1) % 8, P = poly3([cut[i], cut[j], apex]); if (P) { ctx.fillStyle = roofB[i][2] > K.z ? 'rgb(214,226,240)' : 'rgb(246,250,255)'; ctx.fill(P); } } ctx.restore(); }
 function drawPlaza(t, o = {}) {
   lightsBegin(); T0();
   const ren = clamp(o.ren ?? 1), water = clamp(o.water ?? ren * 2 - 1), N = clamp(o.night ?? 0), Z = PZ.ZA;
   /* cielo */
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const sk = ctx.createLinearGradient(0, 0, 0, H * .7); sk.addColorStop(0, cssc(mixc([120, 170, 220], [14, 18, 40], N))); sk.addColorStop(1, cssc(mixc([236, 226, 210], [50, 50, 90], N))); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
   if (N > .3) for (let i = 0; i < 80; i++) { const p = PJ(CAM.x + (hsh(i, 1) - .5) * 30000, -3000 - hsh(i, 2) * 6000, 20000); ctx.fillStyle = `rgba(255,255,240,${(N - .3) * (.4 + .6 * hsh(i, 3))})`; ctx.fillRect(p[0], p[1], 1.6, 1.6); }
+  if (N < .7) { nubesVivas(t, { y0: .02, y1: .2, n: 5, a: .45 * (1 - N), seed: 3, col: mixc([255, 255, 255], [120, 110, 150], N) }); if (ren > .5) bandada(t, Math.floor(t / 24) * 24 + 4, 9, { y: .14, n: 5, a: .6 * (1 - N) }); }
   if (typeof CAX !== 'undefined' && CAX.skyline) bill(CAX.skyline, 0, 0, 9000, { a: .7 });
   /* el suelo de adoquín y el anillo de la fuente */
   for (let k = Math.floor(PZ.X0 / 1200); k * 1200 < PZ.X1; k++) hplane(PZX.cob, k * 1200, k * 1200 + 1200, PZ.Z0, Z + 520, 0);
   { const R = PZ.FU.r + 170, P = poly3(octo(PZ.FU.x, PZ.FU.z, R, -.5)); if (P) { ctx.fillStyle = cssc(mixc([150, 140, 126], [200, 186, 160], ren), .9); ctx.fill(P); ctx.strokeStyle = 'rgba(80,70,60,.4)'; ctx.lineWidth = 1.5; ctx.stroke(P); } }
+  /* charcos tras la lluvia (o.wet 0…1): reflejan el cielo, el Ayuntamiento como mancha cálida y las farolas encendidas */
+  const WET = clamp(o.wet ?? 0); if (WET > .02) { for (let k = Math.floor(PZ.X0 / 1200); k * 1200 < PZ.X1; k++) hplane(PZX.cob, k * 1200, k * 1200 + 1200, PZ.Z0, Z + 520, -.2, { a: 0 }); const Qg = poly3([[PZ.X0, -.2, PZ.Z0], [PZ.X1, -.2, PZ.Z0], [PZ.X1, -.2, Z], [PZ.X0, -.2, Z]]); if (Qg) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc([170, 176, 196], .45 * WET); ctx.fill(Qg); ctx.restore(); } }
+  const aytoMirror = () => { if (ren < 1) billMirror(PZX.ayto[0], 0, Z, .55); if (ren > 0) billMirror(PZX.ayto[1], 0, Z, .55 * ren); };
+  if (WET > .02) for (const [x, z, rx, rz] of [[-620, 560, 330, 70], [420, 700, 260, 54], [-200, 1380, 300, 50], [1500, 900, 380, 70], [-2000, 1000, 320, 60], [980, 400, 200, 40], [-1300, 320, 240, 44]]) put(z + 40, () => charcoPx(t, [x, z, rx * WET, rz * WET], { mirror: aytoMirror, sky: [mixc([150, 190, 230], [20, 26, 60], N), mixc([226, 210, 190], [60, 56, 90], N)], refl: o.refl, rain: o.rain, glint: .3 + .2 * (1 - N), lights: N > .1 ? PZ.LAMPS.map(([lx, lz]) => [lx, 400, lz, [255, 210, 140]]) : null }));
+  const SN = clamp(o.snow ?? 0); if (SN > 0 && PZX.snowT) for (let k = Math.floor(PZ.X0 / 1200); k * 1200 < PZ.X1; k++) hplane(PZX.snowT, k * 1200, k * 1200 + 1200, PZ.Z0, Z + 520, -.3, { a: SN * .92 });
   /* el Ayuntamiento, la escalinata y el balcón */
   put(Z + 1, () => { for (const [x, vis] of [[-900, CAM.x < -900], [900, CAM.x > 900]]) if (vis) { const P = poly3([[x, -1300, Z], [x, -1300, Z + 420], [x, 0, Z + 420], [x, 0, Z]]); if (P) { ctx.fillStyle = cssc(mixc([150, 136, 116], [196, 160, 120], ren)); ctx.fill(P); } } });
   put(Z + .5, () => { if (ren < 1) bill(PZX.ayto[0], 0, 0, Z); if (ren > 0) bill(PZX.ayto[1], 0, 0, Z, { a: ren }); ctx.globalAlpha = 1;
@@ -172,16 +194,19 @@ function drawPlaza(t, o = {}) {
   for (let k = 0; k < 3; k++) put(Z - 40 - k * 46, () => box3({ x0: -260 + k * 30, x1: 260 - k * 30, y0: -(3 - k) * 18, y1: 0, z0: Z - 46 - k * 46, z1: Z - k * 46 }, { front: mixc([170, 160, 146], [214, 204, 188], ren), top: mixc([186, 176, 160], [232, 224, 208], ren), left: [150, 140, 126], right: [150, 140, 126] }));
   put(PZ.BAL.z0 - 1, () => { const B = PZ.BAL; box3({ x0: B.x0, x1: B.x1, y0: B.y - 14, y1: B.y + 6, z0: B.z0, z1: Z }, { front: mixc([176, 166, 150], [240, 232, 214], ren), bottom: [130, 120, 108], top: mixc([186, 176, 160], [236, 226, 210], ren) });
     const s = PS(B.z0); ctx.strokeStyle = 'rgb(40,38,40)'; ctx.lineWidth = Math.max(1, 2.5 * s); const a = PJ(B.x0, B.y - 14, B.z0), b = PJ(B.x1, B.y - 14, B.z0), h = 45 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1] - h); ctx.lineTo(b[0], b[1] - h); for (let x = B.x0; x <= B.x1; x += 22) { const p = PJ(x, B.y - 14, B.z0); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] - h); } ctx.stroke();
+    if (SN > 0) { ctx.globalAlpha = SN; pzNieveCap(0, B.y - 14, B.z0 + 2, (B.x1 - B.x0) / 2 + 10, 7); ctx.globalAlpha = 1; }
     if (o.flag ?? ren > .5) plazaFlag(t, B.x1 - 10, B.y - 14, B.z0 + 10, .8); if (o.balcony) o.balcony(t); });
+  if (SN > 0) put(Z - .2, () => { const a = PJ(-900, -1304, Z - 1), b = PJ(900, -1280, Z - 1); ctx.fillStyle = cssc([246, 250, 255], SN); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); for (let i = 0; i < 30; i++) { const q = PJ(-880 + i * 60, -1280, Z - 1), s = PS(Z); ctx.fillStyle = cssc([214, 238, 252], .9 * SN); ctx.beginPath(); ctx.moveTo(q[0] - 3 * s, q[1]); ctx.lineTo(q[0] + 3 * s, q[1]); ctx.lineTo(q[0], q[1] + (12 + (i % 4) * 9) * s); ctx.fill(); } });
   /* las fachadas vecinas */
   if (PZX.sides) facadesDraw(PZX.sides, t, { night: N, lod: 'auto', litP: .4 });
   /* la fuente y el quiosco */
-  put(PZ.FU.z, () => plazaFountain(t, ren, water));
-  put(PZ.KI.z, () => plazaKiosco(t, ren, { bulbs: o.fiesta, night: N, items: o.kiosco ? () => o.kiosco(t) : null }));
+  put(PZ.FU.z, () => { plazaFountain(t, ren, water); if (SN > 0) pzNieveFuente(t, SN); });
+  put(PZ.KI.z, () => { plazaKiosco(t, ren, { bulbs: o.fiesta, night: N, items: o.kiosco ? () => o.kiosco(t) : null }); if (SN > 0) pzNieveKiosco(SN); });
   /* naranjos, bancos, faroles, hierbajos y basura */
-  PZ.TREES.forEach(([x, z], i) => put(z, () => { if (ren < 1) bill(PZX.tree[i][0], x, 0, z); if (ren > 0) bill(PZX.tree[i][1], x, 0, z, { a: ren }); ctx.globalAlpha = 1; }));
-  PZ.BENCHES.forEach(([x, z, rot], i) => put(z, () => bill(PZX.bench, x, 0, z, { sx: Math.cos(rot) < 0 ? -1 : 1 })));
-  PZ.LAMPS.forEach(([x, z], i) => put(z, () => { const rot = o.lampRot ? o.lampRot[i] || 0 : 0; bill(PZX.farol, x, 0, z, rot ? { rot, px: 0, py: 0 } : {}); if (N > .05) { const p = PJ(x, -390, z), s = PS(z); LGT(p[0], p[1], 300 * s, '255,214,150', .55 * N); LGT(p[0], PJ(x, 0, z)[1], 240 * s, '255,200,140', .3 * N); } }));
+  PZ.TREES.forEach(([x, z], i) => put(z, () => { if (ren < 1) billViento(PZX.tree[i][0], x, 0, z, t, { amp: 8, rigid: .35 }); if (ren > 0) billViento(PZX.tree[i][1], x, 0, z, t, { a: ren, amp: 12, rigid: .35 }); ctx.globalAlpha = 1;
+    if (SN > 0) { ctx.globalAlpha = SN; for (const [dx, dy, w] of [[-120, -470, 90], [40, -530, 110], [150, -460, 80], [-40, -420, 70]]) pzNieveCap(x + dx, dy, z - 2, w, 22); ctx.globalAlpha = 1; } }));
+  PZ.BENCHES.forEach(([x, z, rot], i) => put(z, () => { bill(PZX.bench, x, 0, z, { sx: Math.cos(rot) < 0 ? -1 : 1 }); if (SN > 0) { ctx.globalAlpha = SN; pzNieveCap(x, -50, z - 1, 104, 6); pzNieveCap(x, -88, z - 1, 102, 4); ctx.globalAlpha = 1; } }));
+  PZ.LAMPS.forEach(([x, z], i) => put(z, () => { const rot = o.lampRot ? o.lampRot[i] || 0 : 0; bill(PZX.farol, x, 0, z, rot ? { rot, px: 0, py: 0 } : {}); if (SN > 0 && !rot) { ctx.globalAlpha = SN; pzNieveCap(x, -420, z - 1, 20, 8); ctx.globalAlpha = 1; } if (N > .05) { const p = PJ(x, -390, z), s = PS(z); LGT(p[0], p[1], 300 * s, '255,214,150', .55 * N); LGT(p[0], PJ(x, 0, z)[1], 240 * s, '255,200,140', .3 * N); } }));
   if (ren < 1) for (let i = 0; i < 26; i++) { const x = (hsh(i, 31) - .5) * 6000, z = 300 + hsh(i, 32) * 1400; if (Math.hypot(x - PZ.FU.x, (z - PZ.FU.z) * 1.4) < 300) continue; put(z, () => bill(i % 4 === 3 ? PZX.trash[i % 2] : PZX.weeds[i % 3], x, 0, z, { a: 1 - ren })); }
   if (o.fiesta) put(560, () => { papelPicado(t, PZ.LAMPS[0], PZ.LAMPS[4], -380, 60); papelPicado(t, PZ.LAMPS[1], PZ.LAMPS[5], -380, 60); papelPicado(t, PZ.LAMPS[0], PZ.LAMPS[1], -390, 80, 22); });
   if (o.items) o.items(put, t);

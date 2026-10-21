@@ -5,7 +5,7 @@
    URL: ?zona=plaza|playa|reserva|teatro|platea|ribera|casita · ?ren=0..1 · ?noche=0|1 · teclas 1 a 7, R, N
    En el teatro: 0–6 s sala encendida y telón cerrado, 6–9 se apaga la sala y se abre el telón, 9–20 la función con todos los efectos.
    ===================================================================== */
-const BM = (() => { const q = new URLSearchParams(location.search); return { zona: q.get('zona'), ren: q.get('ren'), noche: q.get('noche') }; })();
+const BM = (() => { const q = new URLSearchParams(location.search); return { zona: q.get('zona'), ren: q.get('ren'), noche: q.get('noche'), wet: q.get('wet') }; })();
 const ZONAS = ['plaza', 'playa', 'reserva', 'teatro', 'platea', 'ribera', 'casita'];
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ('1234567'.includes(k)) BM.zona = ZONAS[+k - 1]; if (k === 'r') BM.ren = BM.ren === '0' ? '1' : '0'; if (k === 'n') BM.noche = BM.noche === '1' ? '0' : '1'; });
 const hudB = document.getElementById('hud');
@@ -21,7 +21,7 @@ const FILM = {
     ...(typeof playaPaint === 'function' ? [['Peinando la arena…', () => playaPaint()]] : []), ...(typeof reservaPaint === 'function' ? [['Regando la reserva…', () => reservaPaint()]] : []), ...(typeof teatroPaint === 'function' ? [['Colgando el telón…', () => teatroPaint()]] : []), ...(typeof oriPaint === 'function' ? [['Plantando el sauce de la Ribera…', () => oriPaint()]] : []), ...(typeof casitaPaint === 'function' ? [['Llenando los estantes de Tito…', () => casitaPaint()]] : [])],
   draw(t) {
     const Z = bancoZona(t); if (typeof SOL !== 'undefined') SOL.on = 0;
-    if (Z.zona === 'plaza') { camSet(camKeys(Z.u, [[0, { x: -400, y: -300, zoom: .52, ty: 170 }], [10, { x: 300, y: -260, zoom: .56, ty: 160 }], [20, { x: -600, y: -220, zoom: .7, ty: 120 }]])); drawPlaza(t, { ren: Z.ren, night: Z.night, fiesta: Z.ren > .9 }); }
+    if (Z.zona === 'plaza') { camSet(camKeys(Z.u, [[0, { x: -400, y: -300, zoom: .52, ty: 170 }], [10, { x: 300, y: -260, zoom: .56, ty: 160 }], [20, { x: -600, y: -220, zoom: .7, ty: 120 }]])); drawPlaza(t, { ren: Z.ren, night: Z.night, fiesta: Z.ren > .9, wet: BM.wet !== null ? +BM.wet : Z.night, rain: BM.wet !== null ? 0 : Z.night * .5 }); }
     else if (Z.zona === 'playa' && typeof drawPlaya === 'function') { camSet(camKeys(Z.u, [[0, { x: -300, y: -220, zoom: .7, ty: 120 }], [20, { x: 500, y: -200, zoom: .75, ty: 110 }]])); drawPlaya(t, { ren: Z.ren, sunset: Z.night }); }
     else if (Z.zona === 'reserva' && typeof drawReserva === 'function') { camSet(camKeys(Z.u, [[0, { x: 0, y: -170, zoom: .8, ty: 90, z: -200 }], [20, { x: 120, y: -200, zoom: .85, ty: 80, z: 300 }]])); drawReserva(t, { ren: Z.ren, dusk: Z.night }); }
     else if (Z.zona === 'teatro' && typeof drawTeatro === 'function') { const u = Z.u, show = u > 9; camSet(camKeys(u, [[0, { x: 0, y: -160, zoom: .55, ty: -60 }], [9, { x: 0, y: -160, zoom: .62, ty: -70 }], [20, { x: 200, y: -160, zoom: .8, ty: -110 }]]));

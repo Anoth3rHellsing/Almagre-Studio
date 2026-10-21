@@ -1450,6 +1450,7 @@ function waterPlane(t, o) {
    marcos, hierros y macetas de la fachada quedan delante sin hacer nada.
    - interiorAtlas(tipos, o)            pinta una vez las texturas de cada tipo de habitación (2 variantes)
    - interiorWindow(win, tipo, semilla, o)  una ventana: {x0, x1, y0, y1, z} en cm (y hacia abajo; z = plano del vidrio)
+     o: night, t, lod, lit / litP (encendida o proporción), litCol (luz de noche, multiplicada), glow ('r,g,b' del brillo), npc (quién pasa)
    - interiorWindows(lista, o)          todas las de la lista que estén en pantalla, con nivel de detalle
    - interiorsOf(S, x, z)               las ventanas que un pintor de fachadas guardó en S.wins → mundo
    Nivel de detalle por ancho del hueco en pantalla (px):
@@ -1627,13 +1628,13 @@ function interiorWindow(w, tipo, seed, o = {}) {
   const R = intRect(w); if (R.x + R.w < -SW / 2 || R.x > SW / 2 || R.y + R.h < -520 || R.y > 520) return 0;
   const night = clamp(o.night ?? 0), tp = tipo || INT.tipos[(intH(seed, 1) * INT.tipos.length) | 0], A = INT.atlas[tp][intH(seed, 2) < .5 ? 0 : 1];
   const lit = o.lit ?? (o.litP !== undefined ? intH(seed, 3) < o.litP : intLit(seed, night)), lod = o.lod && o.lod !== 'auto' ? o.lod : R.px >= INT.LOD_FULL ? 'full' : R.px >= INT.LOD_CARD ? 'card' : 'flat';
-  const F = intFresnel(w), dim = lit ? (night ? [252, 200, 136] : [196, 186, 170]) : (night ? [26, 30, 48] : [156, 158, 168]);
+  const F = intFresnel(w), dim = lit ? (night ? (o.litCol || [252, 200, 136]) : [196, 186, 170]) : (night ? [26, 30, 48] : [156, 158, 168]);
   if (o.stats) o.stats[lod] = (o.stats[lod] || 0) + 1;
   if (lod === 'flat') {
     ctx.fillStyle = cssc(mixc(A.avg, [0, 0, 0], 0)); ctx.fillRect(R.x, R.y, R.w, R.h);
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(dim); ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
     intReflect(R, w, seed, night, F);
-    if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, '255,196,128', .12 * night); LGF(R.x + R.w / 2, R.y + R.h / 2, R.w * 1.6, '255,180,110', .16 * night); }
+    if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, o.glow || '255,196,128', .12 * night); LGF(R.x + R.w / 2, R.y + R.h / 2, R.w * 1.6, o.glow || '255,180,110', .16 * night); }
     return 1;
   }
   const ww = w.x1 - w.x0, rw = Math.max(ww + 60, o.shop ? (o.room ?? ww + 120) : Math.min(o.room ?? 330, 420)), cx = (w.x0 + w.x1) / 2, rx0 = cx - rw / 2 + (intH(seed, 6) - .5) * 40, rx1 = rx0 + rw;
@@ -1658,15 +1659,15 @@ function interiorWindow(w, tipo, seed, o = {}) {
   if (A.mid) bill(A.mid, mx, fy, zm);
   if (lod === 'full' && !o.shop) {
     /* alguien que pasa de vez en cuando (sin estado: función de t) */
-    if (o.t !== undefined && INT.npc.length) { const per = 26 + intH(seed, 9) * 30, ph = ((o.t + intH(seed, 10) * per) % per), dur = 5;
-      if (ph < dur) { const u = ph / dur, dir = intH(seed, 11) < .5 ? 1 : -1, x = dir > 0 ? lerp(rx0 - 40, rx1 + 40, u) : lerp(rx1 + 40, rx0 - 40, u), id = INT.npc[(intH(seed, 12) * INT.npc.length) | 0], st = Math.floor(o.t * 5);
+    const npc = o.npc || INT.npc; if (o.t !== undefined && npc.length) { const per = 26 + intH(seed, 9) * 30, ph = ((o.t + intH(seed, 10) * per) % per), dur = 5;
+      if (ph < dur) { const u = ph / dur, dir = intH(seed, 11) < .5 ? 1 : -1, x = dir > 0 ? lerp(rx0 - 40, rx1 + 40, u) : lerp(rx1 + 40, rx0 - 40, u), id = npc[(intH(seed, 12) * npc.length) | 0], st = Math.floor(o.t * 5);
         pxDraw(id, { legL: st % 2, legR: (st + 1) % 2 }, x, -fy, lerp(z0, zm, .55), { flip: dir < 0 }); } }
   }
   if (lod === 'full' && A.near && (o.shop || intH(seed, 13) < .55)) bill(A.near, intH(seed, 14) < .5 ? rx0 + 60 : rx1 - 60, fy, lerp(z0, zm, .35));
   /* luz: de día el interior es oscuro; de noche las encendidas brillan */
   ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(dim); ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over';
   if (A.mid && A.mid.screen && (lit || night > .5)) { const s = A.mid.screen, p = PJ(mx + s[0], fy + s[1], zm), q = PJ(mx + s[0] + s[2], fy + s[1] + s[3], zm); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(120,180,230,${.35 + .5 * night})`; ctx.fillRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); ctx.globalCompositeOperation = 'source-over'; }
-  if (lit) { const p = lamp ? PJ(lx, cy + 72, zm - 40) : PJ(cx, cy + 120, zm); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R.w * .95); gr.addColorStop(0, `rgba(255,206,140,${night ? .42 : .22})`); gr.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = gr; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over'; }
+  if (lit) { const p = lamp ? PJ(lx, cy + 72, zm - 40) : PJ(cx, cy + 120, zm); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R.w * .95); gr.addColorStop(0, `rgba(${o.glow || '255,206,140'},${night ? .42 : .22})`); gr.addColorStop(1, `rgba(${o.glow || '255,214,150'},0)`); ctx.fillStyle = gr; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over'; }
   /* alguna casa con la tele puesta: parpadeo azul (función de t) */
   if (lit && night && !o.shop && o.t !== undefined && intH(seed, 17) < .2) { const fl = .5 + .5 * N2(o.t * 3.1 + seed, 7.7); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(110,150,255,${(.1 + .16 * fl) * night})`; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.globalCompositeOperation = 'source-over'; }
   if (lod === 'full') {
@@ -1681,7 +1682,7 @@ function interiorWindow(w, tipo, seed, o = {}) {
   intReflect(R, w, seed, night, F);
   intMullion(w, night, o.mullion);
   ctx.restore();
-  if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, '255,190,120', .08 * night); LGF((R.x + R.w / 2), (R.y + R.h / 2), R.w * 1.5, '255,180,110', .2 * night); }
+  if (lit && night) { if (o.litRects) o.litRects.push(R); intEmit(R, o.glow || '255,190,120', .08 * night); LGF((R.x + R.w / 2), (R.y + R.h / 2), R.w * 1.5, o.glow || '255,180,110', .2 * night); }
   return 1;
 }
 /* todas las ventanas de una lista (las que están en pantalla), con contadores por nivel de detalle */
@@ -1725,6 +1726,7 @@ function interiorsOf(S, x, z, o = {}) { const ins = o.inset ?? 2; return (S.wins
    - facadePaint(B)                     pinta una vez la pared (con huecos) y los rótulos
    - facadeDraw(B, t, o)                manda sus piezas a la lista de profundidad (put)
    - facadesDraw(lista, t, o) / facadesMirror(lista, a) / facadeSides(lista)
+     o: night, lod, stats, litRects, frontZ y, para las ventanas, tipo (habitación fija: 'oficina'), litP, litCol, glow, npc (ver interiorWindow)
    Estilos: 'tenement' (ladrillo, escalera de incendios, cornisa con ménsulas), 'brownstone' (piedra
    parda, escalinata, ventanas con frontón), 'loft' (hierro fundido, pilastras, ventanales), 'deco'
    (estuco, pilares que suben sobre la cornisa, antepechos de color).
@@ -1856,7 +1858,7 @@ function facadeDraw(B, t, o = {}) {
   /* 1 · lo que se ve por los huecos (detrás de la pared) */
   put(Z + 500, () => {
     const st = o.stats, t0 = o.ms ? performance.now() : 0;
-    for (const W_ of B.winsW) interiorWindow(W_, null, W_.seed, { night, t, lod: o.lod, stats: st, wall: B.wall, litRects: o.litRects, mullion: S.style === 'loft' ? { v: 2 } : undefined, sill: W_.low ? 0 : undefined });
+    for (const W_ of B.winsW) interiorWindow(W_, o.tipo || null, W_.seed, { night, t, lod: o.lod, stats: st, wall: B.wall, litRects: o.litRects, litP: o.litP, litCol: o.litCol, glow: o.glow, npc: o.npc, mullion: S.style === 'loft' ? { v: 2 } : undefined, sill: W_.low ? 0 : undefined });
     if (B.shopW) {
       const sh = B.shop, W_ = B.shopW;
       const lr = [];
@@ -1960,6 +1962,182 @@ function facadeSides(list, o = {}) {
 function facadesDraw(list, t, o = {}) { for (const B of list) facadeDraw(B, t, o); facadeSides(list, o); }
 /* en los charcos: la pared de cada edificio reflejada (una imagen por edificio) */
 function facadesMirror(list, a = .55) { ctx.save(); ctx.globalAlpha = a; for (const B of list) { const p = PJ(B.x, 0, B.z), q = PJ(B.x + B.w, 0, B.z); if (q[0] < -SW / 2 || p[0] > SW / 2) continue; vplane(B.T, [B.x, B.z], [B.x + B.w, B.z], B.h, 0, { n: 1 }); } ctx.restore(); }
+
+/* =====================================================================
+   ESCENARIOS · VIDA: paredes sin dientes, espejos, charcos que reflejan, viento, luz que entra por las ventanas y cielo vivo
+   (subidos al motor desde «¡Tiembla, Fermín!» y «Al servicio secreto del estanque» para que todas las películas los tengan)
+   · texTri / vplaneC / quad3T: superficies en perspectiva con mapeo exacto por triángulos (sin escalones en los bordes);
+   · wallHoles / holeReveal: paredes con huecos (puertas, ventanas) y su jamba;
+   · mirrorScene: la sala dibujada otra vez reflejada en un plano horizontal (suelos pulidos, agua quieta);
+   · reflejoPx / charcoPx: el reflejo de un sprite pixel y un charco que lo recorta, con brillo, borde mojado y ondas;
+   · vientoAt / billViento / banderaViento / farolillo: el viento como función de t (ráfagas) y lo que se mueve con él;
+   · luzVentana: el haz de una ventana con su mancha en el suelo y el polvo que flota dentro;
+   · nubesVivas / bandada: nubes que cruzan el cielo y pájaros que pasan.
+   Todo es función del tiempo t: se puede saltar a cualquier instante.
+   ===================================================================== */
+/* un triángulo de textura: (s, t) en px de la imagen → (x, y) en pantalla, con un pelo de margen para que no se vean costuras */
+function texTri(img, s0, t0, s1, t1, s2, t2, x0, y0, x1, y1, x2, y2, quad) {
+  const den = (s1 - s0) * (t2 - t0) - (s2 - s0) * (t1 - t0); if (Math.abs(den) < 1e-6) return;
+  const a = ((x1 - x0) * (t2 - t0) - (x2 - x0) * (t1 - t0)) / den, c = ((x2 - x0) * (s1 - s0) - (x1 - x0) * (s2 - s0)) / den;
+  const b = ((y1 - y0) * (t2 - t0) - (y2 - y0) * (t1 - t0)) / den, d = ((y2 - y0) * (s1 - s0) - (y1 - y0) * (s2 - s0)) / den;
+  const e = x0 - a * s0 - c * t0, f = y0 - b * s0 - d * t0, cx = (x0 + x1 + x2) / 3, cy = (y0 + y1 + y2) / 3, g = .9 / U, grow = (x, y) => { const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1; return [x + dx / l * g, y + dy / l * g]; };
+  const A = grow(x0, y0), B = grow(x1, y1), C = grow(x2, y2);
+  ctx.save(); ctx.beginPath(); if (quad) { ctx.moveTo(quad[0][0], quad[0][1]); for (let k = 1; k < quad.length; k++) ctx.lineTo(quad[k][0], quad[k][1]); } else { ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); } ctx.closePath(); ctx.clip();
+  ctx.transform(a, b, c, d, e, f);
+  const sx = Math.max(0, Math.floor(Math.min(s0, s1, s2)) - 1), sy = Math.max(0, Math.floor(Math.min(t0, t1, t2)) - 1), sw = Math.min(img.width, Math.ceil(Math.max(s0, s1, s2)) + 2) - sx, sh = Math.min(img.height, Math.ceil(Math.max(t0, t1, t2)) + 2) - sy;
+  if (sw > 0 && sh > 0) ctx.drawImage(img, sx, sy, sw, sh, sx, sy, sw, sh);
+  ctx.restore();
+}
+/* pared en perspectiva sin dientes: cada tira son dos triángulos con su mapeo exacto (filas de la textura continuas entre tiras) */
+function vplaneC(T, a, b, y0, y1, o = {}) {
+  const flat = Math.abs(a[1] - b[1]) < .5; if (flat) { vplane(T, a, b, y0, y1, o); return; }
+  const u0 = o.u0 ?? 0, u1 = o.u1 ?? 1, v0 = o.v0 ?? 0, v1 = o.v1 ?? 1, iw = T.c.width, ih = T.c.height;
+  const za = Math.max(CAM.z + 10, a[1]), zb = Math.max(CAM.z + 10, b[1]), n = o.n ?? clamp(Math.ceil(Math.abs(PJ(a[0], 0, za)[0] - PJ(b[0], 0, zb)[0]) / 26), 2, 80);
+  if (o.a !== undefined) ctx.globalAlpha = o.a;
+  /* tiras del mismo ancho en PANTALLA (no en el mundo): s es la fracción en pantalla y f la del mundo, f = s·za / (zb − s·(zb − za)) */
+  const dA = za - CAM.z, dB = zb - CAM.z, fw = s => s * dA / (dB - s * (dB - dA));
+  const ov = .3 / n;   // las tiras se solapan un poco: sin costuras
+  for (let i = 0; i < n; i++) {
+    const f0 = fw(Math.max(0, i / n - ov)), f1 = fw(Math.min(1, (i + 1) / n + ov)), xa = lerp(a[0], b[0], f0), zA = lerp(a[1], b[1], f0), xb = lerp(a[0], b[0], f1), zB = lerp(a[1], b[1], f1);
+    if (Math.min(zA, zB) - CAM.z < 8) continue;
+    const p0 = PJ(xa, y0, zA), p1 = PJ(xb, y0, zB), p2 = PJ(xa, y1, zA), p3 = PJ(xb, y1, zB);
+    if (Math.max(p0[0], p1[0]) < -SW / 2 - 2 || Math.min(p0[0], p1[0]) > SW / 2 + 2) continue;
+    const s0 = lerp(u0, u1, f0) * iw, s1 = lerp(u0, u1, f1) * iw, t0 = v0 * ih, t1 = v1 * ih;
+    /* primero la tira entera con el mapeo del triángulo de abajo, luego el de arriba encima (su borde diagonal mezcla colores casi iguales) */
+    texTri(T.c, s1, t0, s1, t1, s0, t1, p1[0], p1[1], p3[0], p3[1], p2[0], p2[1], [p0, p1, p3, p2]);
+    texTri(T.c, s0, t0, s1, t0, s0, t1, p0[0], p0[1], p1[0], p1[1], p2[0], p2[1]);
+  }
+  ctx.globalAlpha = 1;
+}
+/* pared vertical de a a b con huecos rectangulares: holes = [[u0, u1, yTop, yBot]] en cm desde a (u) */
+function wallHoles(T, a, b, y0, y1, holes = [], o = {}) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), at = u => [lerp(a[0], b[0], u / L), lerp(a[1], b[1], u / L)], v = y => (y - y0) / (y1 - y0), flat = Math.abs(a[1] - b[1]) < .5;
+  const piece = (u0, u1, ya, yb) => { if (u1 - u0 < .5 || yb - ya < .5) return; vplaneC(T, at(u0), at(u1), ya, yb, { u0: u0 / L, u1: u1 / L, v0: v(ya), v1: v(yb), n: o.n }); };
+  let u = 0; for (const [h0, h1, ht, hb] of holes.slice().sort((p, q) => p[0] - q[0])) { piece(u, h0, y0, y1); piece(h0, h1, y0, ht); piece(h0, h1, hb, y1); u = h1; }
+  piece(u, L, y0, y1);
+}
+/* jamba (grosor del muro) de un hueco en una pared x = const o z = const */
+function holeReveal(kind, c, h0, h1, ht, hb, depth, col) {
+  const F = (pts, k) => { const P = poly3(pts); if (P) { ctx.fillStyle = cssc(shc(col, k)); ctx.fill(P); } };
+  if (kind === 'z') { const z = c, z2 = c + depth; F([[h0, ht, z], [h0, ht, z2], [h0, hb, z2], [h0, hb, z]], -.35); F([[h1, ht, z], [h1, ht, z2], [h1, hb, z2], [h1, hb, z]], -.2); F([[h0, ht, z], [h1, ht, z], [h1, ht, z2], [h0, ht, z2]], -.5); }
+  else { const x = c, x2 = c + depth; F([[x, ht, h0], [x2, ht, h0], [x2, hb, h0], [x, hb, h0]], -.3); F([[x, ht, h1], [x2, ht, h1], [x2, hb, h1], [x, hb, h1]], -.15); F([[x, ht, h0], [x2, ht, h0], [x2, ht, h1], [x, ht, h1]], -.45); }
+}
+/* cuadrilátero 3D con textura (A arriba-izq, B arriba-der, C abajo-der, D abajo-izq): rejilla de triángulos con mapeo exacto
+   en cada uno (bóvedas, superficies inclinadas). nu × nv según su tamaño en pantalla */
+function quad3T(T, A, B, C, D, o = {}) {
+  const iw = T.c.width, ih = T.c.height, P = (u, v) => { const top = [lerp(A[0], B[0], u), lerp(A[1], B[1], u), lerp(A[2], B[2], u)], bot = [lerp(D[0], C[0], u), lerp(D[1], C[1], u), lerp(D[2], C[2], u)]; return [lerp(top[0], bot[0], v), lerp(top[1], bot[1], v), lerp(top[2], bot[2], v)]; };
+  const nu = o.nu ?? 8, nv = o.nv ?? 8, u0 = o.u0 ?? 0, u1 = o.u1 ?? 1, v0 = o.v0 ?? 0, v1 = o.v1 ?? 1;
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    const a = P(i / nu, j / nv), b = P((i + 1) / nu, j / nv), c = P((i + 1) / nu, (j + 1) / nv), d = P(i / nu, (j + 1) / nv);
+    if (Math.min(a[2], b[2], c[2], d[2]) - CAM.z < 10) continue;
+    const pa = PJ(...a), pb = PJ(...b), pc = PJ(...c), pd = PJ(...d);
+    if (Math.max(pa[0], pb[0], pc[0], pd[0]) < -SW / 2 || Math.min(pa[0], pb[0], pc[0], pd[0]) > SW / 2 || Math.max(pa[1], pb[1], pc[1], pd[1]) < -520 || Math.min(pa[1], pb[1], pc[1], pd[1]) > 520) continue;
+    const s0 = lerp(u0, u1, i / nu) * iw, s1 = lerp(u0, u1, (i + 1) / nu) * iw, t0 = lerp(v0, v1, j / nv) * ih, t1 = lerp(v0, v1, (j + 1) / nv) * ih;
+    texTri(T.c, s1, t0, s1, t1, s0, t1, pb[0], pb[1], pc[0], pc[1], pd[0], pd[1], [pa, pb, pc, pd]);
+    texTri(T.c, s0, t0, s1, t0, s0, t1, pa[0], pa[1], pb[0], pb[1], pd[0], pd[1]);
+  }
+}
+/* ---------- espejo de agua: la sala se vuelve a dibujar reflejada en el plano y = yP ----------
+   La cámara se refleja (CAM.y → 2·yP − CAM.y) y la imagen se voltea alrededor de su horizonte (ty): así cada punto cae
+   donde caería su reflejo con la perspectiva correcta. Solo vale para lo que se dibuja con la transformación del lienzo
+   (paredes, suelos, bóvedas, sprites con bill); los personajes pixel se reflejan aparte (pxReflect). */
+const MIR = { on: 0 };
+const T0base = T0;
+T0 = function (g = ctx) { if (MIR.on && g === ctx) g.setTransform(U, 0, 0, -U, W / 2 + SHX, H / 2 + SHY + 2 * CAM.ty * U); else T0base(g); };
+function mirrorScene(yP, fn) { const cy = CAM.y, D = DLIST; CAM.y = 2 * yP - cy; MIR.on = 1; T0(); DLIST = []; try { fn(); flush(); } finally { DLIST = D; MIR.on = 0; CAM.y = cy; T0(); } }
+/* ---------- reflejos ---------- */
+/* reflejo de un sprite ya hecho (filas invertidas y onduladas), en px de pantalla; c = lienzo, cell = tamaño de la celda */
+function reflejoPx(c, cell, fx, fy, t, o = {}) {
+  cell = Math.max(1, Math.round(cell)); const sx = o.flip ? -1 : 1, cx = (c.foot ?? c.width / 2) + .5, sq = o.sq || 1;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = o.a ?? .5;
+  for (let r = 0; r < c.height; r++) { const off = Math.round(Math.sin(t * 3.4 + r * .9) * (o.amp ?? .5)) * cell, dy = fy + (c.height - 1 - r) * cell * sq + (o.up ?? 0);
+    ctx.save(); ctx.translate(Math.round(fx - cx * cell * sx) + off, Math.round(dy)); ctx.scale(sx, 1); ctx.drawImage(c, 0, r, c.width, 1, 0, 0, c.width * cell, Math.ceil(cell * sq)); ctx.restore(); }
+  ctx.restore(); T0();
+}
+/* quién se refleja: un personaje del elenco en (x, y, z) */
+const reflDe = (id, f, x, y, z, flip, a) => ({ c: elencoCanvas(id, f), cell: pxCell(id, z), x, y, z, flip, a });
+/* un charco: P = [x, z, rx, rz]; o.sky = [color de arriba, color de abajo] (lo que refleja), o.refl (lista de reflDe), o.rip (instantes
+   de las ondas), o.wet (borde mojado), o.y (altura del suelo). Lo que refleja se recorta a la forma del charco. */
+function charcoPx(t, P, o = {}) {
+  const [x, z, rx, rz] = P, yy = (o.y ?? 0) - .4, pts = Array.from({ length: 30 }, (_, i) => { const a = i / 30 * TAU, w = 1 + .12 * Math.sin(a * 3 + x) + .08 * Math.sin(a * 5 + z); return [x + Math.cos(a) * rx * w, yy, z + Math.sin(a) * rz * w]; }), Q = poly3(pts);
+  if (!Q) return; const a = PJ(x, yy, z - rz), b = PJ(x, yy, z + rz), sky = o.sky || [[120, 150, 200], [230, 210, 200]];
+  ctx.save(); const g = ctx.createLinearGradient(0, b[1], 0, a[1]); g.addColorStop(0, cssc(sky[0], o.a ?? 1)); g.addColorStop(1, cssc(sky[1], o.a ?? 1)); ctx.fillStyle = g; ctx.fill(Q);
+  ctx.clip(Q); if (o.mirror) { ctx.save(); o.mirror(); ctx.restore(); }
+  for (const r of o.refl || []) { if (Math.abs(r.x - x) > rx + 40 || r.z - z < -10 || r.z - z > 260) continue; const [fx, fy] = pxFoot(r.x, 0, r.z), up = Math.round((r.y || 0) * PS(r.z) * U); reflejoPx(r.c, r.cell, fx, fy + up, t, { flip: r.flip, a: (r.a ?? 1) * .55, sq: r.sq }); }
+  if (o.lights) for (const [lx, ly, lz, col] of o.lights) { const q = PJ(lx, -ly + (o.y ?? 0) * 2, lz), s = PS(lz); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], 40 * s); gr.addColorStop(0, cssc(col, .7)); gr.addColorStop(1, cssc(col, 0)); ctx.fillStyle = gr; ctx.fillRect(q[0] - 40 * s, q[1] - 60 * s, 80 * s, 120 * s); ctx.restore(); }
+  ctx.restore(); T0();
+  ctx.save(); ctx.strokeStyle = `rgba(255,246,230,${o.glint ?? .4})`; ctx.lineWidth = Math.max(1, 1.6 * PS(z)); for (let k = 0; k < 2; k++) { const p = PJ(x - rx * (.5 - k * .3), yy - .1, z - rz * (.2 - k * .3)), w = rx * (.3 - k * .1) * PS(z); ctx.beginPath(); ctx.moveTo(p[0] - w, p[1]); ctx.lineTo(p[0] + w, p[1]); ctx.stroke(); }
+  ctx.strokeStyle = `rgba(40,36,44,${o.wet ?? .3})`; ctx.lineWidth = Math.max(1, 2 * PS(z)); ctx.stroke(Q);
+  for (const r0 of o.rip || []) { const u = (t - r0) / 1.4; if (u < 0 || u > 1) continue; for (const k of [0, .3]) { const v = clamp(u - k); if (v <= 0) continue; const R = poly3(Array.from({ length: 24 }, (_, i) => { const a2 = i / 24 * TAU; return [x + Math.cos(a2) * rx * v, yy - .1, z + Math.sin(a2) * rz * v]; })); if (R) { ctx.strokeStyle = `rgba(240,248,255,${.6 * (1 - v)})`; ctx.lineWidth = Math.max(1, 1.4 * PS(z)); ctx.stroke(R); } } }
+  if (o.rain) for (let i = 0; i < 4; i++) { const ph = ((t * 1.3 + hsh(i, x)) % 1), cx = x + (hsh(i, z) - .5) * rx * 1.4, cz = z + (hsh(i + 3, z) - .5) * rz * 1.2, R = poly3(Array.from({ length: 16 }, (_, k) => { const a2 = k / 16 * TAU; return [cx + Math.cos(a2) * 26 * ph, yy - .1, cz + Math.sin(a2) * 10 * ph]; })); if (R) { ctx.strokeStyle = `rgba(230,240,255,${.5 * (1 - ph) * o.rain})`; ctx.lineWidth = 1; ctx.stroke(R); } }
+  ctx.restore();
+}
+/* ---------- viento ---------- */
+/* fuerza del viento en x (positiva hacia la derecha): una base, ráfagas lentas que viajan por el escenario y temblor */
+const VIENTO = { base: .25, gust: .6, dir: 1 };
+function vientoAt(t, x = 0) { return VIENTO.dir * (VIENTO.base + VIENTO.gust * Math.max(0, .5 + .5 * Math.sin(t * .6 - x * .0006) + .5 * N2(t * .4 - x * .0004, 7))) ; }
+/* un sprite de pie (árbol, arbusto, junco) que se dobla con el viento: se dibuja en tiras horizontales y cada tira se desplaza
+   más cuanto más alta (curva cuadrática) y tiembla un poco; o.amp (cm en la copa), o.k (escala), o.rigid (0…1 el tronco no se mueve) */
+function billViento(S, x, y, z, t, o = {}) {
+  if (z - CAM.z < 10) return; const s = PS(z) * (o.k ?? 1), p = PJ(x, y, z), b = S.box, wd = (b[2] - b[0]) * s; if (p[0] + b[2] * s < -SW / 2 - 40 || p[0] + b[0] * s > SW / 2 + 40) return;
+  const n = o.n ?? 12, hh = b[3] - b[1], w = vientoAt(t, x) * (o.amp ?? 22), fl = Math.sin(t * (2.4 + hsh(x, 1)) + x) * (o.amp ?? 22) * .12;
+  if (o.a !== undefined) ctx.globalAlpha = o.a;
+  for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, sy0 = v0 * S.c.height, sh = S.c.height / n + .6, hgt = 1 - (v0 + v1) / 2, bend = Math.pow(Math.max(0, hgt - (o.rigid ?? .15)), 2) * (w + fl * Math.sin(t * 5 + i));
+    ctx.drawImage(S.c, 0, sy0, S.c.width, Math.min(sh, S.c.height - sy0), p[0] + b[0] * s + bend * s, p[1] + (b[1] + v0 * hh) * s, wd, hh / n * s + .6); }
+  ctx.globalAlpha = 1;
+}
+/* bandera o banderín en un mástil (en el plano z): ondea con el viento */
+function banderaViento(t, x, y, z, w, h, col, o = {}) { const s = PS(z), n = 10, wv = clamp(.35 + vientoAt(t, x) * .9, .2, 1.4), pts = [];
+  for (let i = 0; i <= n; i++) { const u = i / n, wave = Math.sin(t * 6 * wv - u * 5 + x) * h * .18 * u * wv; pts.push(PJ(x + u * w * Math.min(1, wv) * VIENTO.dir, y + wave + (1 - Math.min(1, wv)) * u * h * .6, z)); }
+  ctx.fillStyle = cssc(col); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); for (let i = n; i >= 0; i--) ctx.lineTo(pts[i][0], pts[i][1] + h * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); for (let i = 0; i <= n; i += 2) { const p = pts[i]; ctx.rect(p[0], p[1], 2 * s, h * s); } ctx.fill(); if (o.pole !== false) { const a = PJ(x, y - 10, z), c = PJ(x, y + (o.pole ?? 300), z); ctx.strokeStyle = 'rgb(70,66,70)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); } }
+/* farolillo colgado de un hilo: se mece con el viento; o.L (largo del hilo), o.on (luz) */
+function farolillo(t, x, y, z, col, o = {}) { const L = o.L ?? 30, ang = Math.sin(t * 1.8 + x * .01) * .12 + vientoAt(t, x) * .18, s = PS(z), top = PJ(x, y, z), bx = x + Math.sin(ang) * L, by = y + Math.cos(ang) * L, p = PJ(bx, by, z), r = (o.r ?? 9) * s;
+  ctx.strokeStyle = 'rgba(40,36,40,.8)'; ctx.lineWidth = Math.max(.6, s); ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+  ctx.save(); ctx.translate(p[0], p[1] + r); ctx.rotate(ang); ctx.fillStyle = cssc(col); ctx.beginPath(); ctx.ellipse(0, 0, r * .8, r, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-r * .25, -r * .3, r * .2, r * .45, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(60,50,50)'; ctx.fillRect(-r * .4, -r * 1.1, r * .8, r * .25); ctx.restore();
+  if ((o.on ?? 1) > .02) { LGF(p[0], p[1] + r, r * 2.4, col.join(','), .6 * (o.on ?? 1)); LGT(p[0], p[1] + r, r * 9, col.join(','), .18 * (o.on ?? 1)); } }
+/* ---------- luz que entra por una ventana ----------
+   o.pts: las 4 esquinas del hueco en 3D (arriba-izq, arriba-der, abajo-der, abajo-izq); o.dir: hacia dónde viaja la luz
+   ([dx, dy, dz], dy > 0 baja); o.col, o.a (fuerza), o.dust (motas), o.y (altura del suelo). Pinta la mancha en el suelo,
+   el haz en el aire (cuatro caras tenues) y el polvo que brilla dentro. */
+function luzVentana(t, o) {
+  const P = o.pts, d = o.dir, fy = o.y ?? 0, col = o.col || [255, 226, 170], A = (o.a ?? .2) * (1 + .06 * Math.sin(t * .7)), hit = q => { const k = (fy - q[1]) / d[1]; return [q[0] + d[0] * k, fy - .4, q[2] + d[2] * k]; }, F = P.map(hit);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const Q = poly3(F); if (Q) { const c0 = PJ(...F[3]), c1 = PJ(...F[0]), g = ctx.createLinearGradient(c0[0], c0[1], c1[0], c1[1]); g.addColorStop(0, cssc(col, A * 1.3)); g.addColorStop(1, cssc(col, A * .6)); ctx.fillStyle = g; ctx.fill(Q);
+    if (o.bars) { ctx.globalCompositeOperation = 'destination-out'; } }
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, S = poly3([P[i], P[j], F[j], F[i]]); if (!S) continue; const a = PJ(...P[i]), b = PJ(...F[i]), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, cssc(col, A * .35)); g.addColorStop(1, cssc(col, A * .05)); ctx.fillStyle = g; ctx.fill(S); }
+  const n = o.dust ?? 50; for (let i = 0; i < n; i++) { const u = hsh(i, 1), v = hsh(i, 2), w = (hsh(i, 3) + t * .01 * (hsh(i, 4) - .5)) % 1, top = [lerp(P[0][0], P[1][0], u), lerp(P[0][1], P[3][1], v), lerp(P[0][2], P[1][2], u)], k = (fy - top[1]) / d[1] * Math.abs(w),
+      q = [top[0] + d[0] * k + Math.sin(t * .4 + i) * 8, top[1] + d[1] * k + Math.sin(t * .3 + i * 2) * 6, top[2] + d[2] * k], p = PJ(...q), s = PS(q[2]), fl = .5 + .5 * Math.sin(t * 2.2 + i * 1.7); if (q[2] - CAM.z < 20) continue; ctx.fillStyle = cssc(col, .5 * fl * Math.min(1, A * 4)); ctx.fillRect(p[0] - 1.3 * s, p[1] - 1.3 * s, 2.6 * s, 2.6 * s); }
+  ctx.restore();
+}
+/* ---------- cielo vivo (en pantalla) ---------- */
+/* nubes que cruzan despacio una franja del cielo: o.y0, o.y1 (fracción de H), o.n, o.col, o.a, o.speed (px/s a 1080), o.seed */
+function nubesVivas(t, o = {}) { const n = o.n ?? 6, col = o.col || [255, 255, 255], sp = (o.speed ?? 14) * H / 1080, span = W + 700;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (o.clip) { ctx.beginPath(); ctx.rect(...o.clip); ctx.clip(); }
+  for (let i = 0; i < n; i++) { const sd = (o.seed ?? 1) * 31 + i, x = ((hsh(sd, 1) * span + t * sp * (.6 + hsh(sd, 2) * .8)) % span) - 350, y = H * lerp(o.y0 ?? .05, o.y1 ?? .3, hsh(sd, 3)), w = H * (.12 + hsh(sd, 4) * .14) * (o.k ?? 1);
+    for (let k = 0; k < 7; k++) { const px = x + (hsh(sd, 10 + k) - .5) * w * 1.6, py = y + (hsh(sd, 20 + k) - .7) * w * .35, r = w * (.25 + hsh(sd, 30 + k) * .3), g = ctx.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, cssc(col, (o.a ?? .5) * .9)); g.addColorStop(.6, cssc(col, (o.a ?? .5) * .45)); g.addColorStop(1, cssc(col, 0)); ctx.fillStyle = g; ctx.fillRect(px - r, py - r, r * 2, r * 2); }
+    if (o.shade) { const g = ctx.createLinearGradient(0, y, 0, y + w * .4); g.addColorStop(0, cssc(o.shade, 0)); g.addColorStop(1, cssc(o.shade, .12)); ctx.fillStyle = g; ctx.fillRect(x - w, y, w * 2, w * .4); } }
+  ctx.restore(); T0(); }
+/* una bandada que cruza la pantalla entre t0 y t0+dur, en V, aleteando; o.y (fracción de H), o.n, o.col, o.dir */
+function bandada(t, t0, dur, o = {}) { const u = (t - t0) / dur; if (u < 0 || u > 1) return; const dir = o.dir ?? 1, n = o.n ?? 7, sz = H * (o.size ?? .012);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = cssc(o.col || [40, 36, 44], o.a ?? .85); ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1, sz * .22);
+  const cx = dir > 0 ? lerp(-W * .1, W * 1.1, u) : lerp(W * 1.1, -W * .1, u), cy = H * (o.y ?? .2) + Math.sin(u * 5) * H * .02;
+  for (let i = 0; i < n; i++) { const row = Math.ceil(i / 2), side = i % 2 ? 1 : -1, x = cx - dir * row * sz * 2.6, y = cy + side * row * sz * 1.4 + Math.sin(t * 3 + i) * sz * .3, f = Math.sin(t * 11 + i * 1.7);
+    ctx.beginPath(); ctx.moveTo(x - sz, y - sz * .5 * f); ctx.quadraticCurveTo(x - sz * .4, y - sz * .2, x, y); ctx.quadraticCurveTo(x + sz * .4, y - sz * .2, x + sz, y - sz * .5 * f); ctx.stroke(); }
+  ctx.restore(); T0(); }
+/* ---------- la sombra de una retícula de hierro (invernadero, claraboya, pérgola) en el suelo ----------
+   R = {x0, x1, z0, z1, y}: zona del suelo donde cae el sol; o.cw, o.cd (tamaño de cada vidrio proyectado), o.bar (grosor de la
+   sombra del hierro), o.dx, o.dz (desplazamiento por la inclinación del sol), o.col, o.a. Cada vidrio es una mancha de luz con
+   su propio brillo (unos más limpios que otros) que respira despacio; los huecos entre ellas son la sombra del hierro. */
+function sombraReja(t, R, o = {}) {
+  const cw = o.cw ?? 110, cd = o.cd ?? 110, bar = o.bar ?? 10, col = o.col || [255, 236, 190], y = (R.y ?? 0) - .3, ox = o.dx ?? 0, oz = o.dz ?? 0;
+  ctx.save(); if (o.shade) { const Q = poly3([[R.x0, y, R.z0], [R.x1, y, R.z0], [R.x1, y, R.z1], [R.x0, y, R.z1]]); if (Q) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(o.shadeCol || [190, 196, 214], o.shade); ctx.fill(Q); } }
+  ctx.globalCompositeOperation = 'lighter';
+  for (let x = R.x0; x < R.x1; x += cw) for (let z = R.z0; z < R.z1; z += cd) { if (z + oz - CAM.z < 30) continue; const i = Math.round(x / cw), j = Math.round(z / cd), k = (o.a ?? .14) * (.55 + .45 * hsh(i, j)) * (.85 + .15 * Math.sin(t * .4 + i * .7 + j)); if (o.mask && !o.mask(x + cw / 2, z + cd / 2)) continue;
+    const P = poly3([[x + ox + bar / 2, y, z + oz + bar / 2], [x + ox + cw - bar / 2, y, z + oz + bar / 2], [x + ox + cw - bar / 2, y, z + oz + cd - bar / 2], [x + ox + bar / 2, y, z + oz + cd - bar / 2]]); if (!P) continue; ctx.fillStyle = cssc(col, k); ctx.fill(P); }
+  ctx.restore();
+}
 
 /* =====================================================================
    ELENCO · los personajes pixel del mundo de Almagre (catálogo compartido entre películas)
@@ -2136,7 +2314,8 @@ ELENCO.valeria = {
 ELENCO.ramiro = {
   nombre: 'Ramiro Lagos', rol: 'Ánade del estanque del Parque del Invernadero', pelicula: 'Entre el Vapor y el Bit',
   voz: { base: 196, paso: 1.02, onda: 'pulse' },
-  pal: { K: PXK, G: [44, 118, 76], g: [30, 82, 56], T: [255, 255, 255], Y: [236, 196, 60], W: [244, 244, 240], B: [130, 72, 52], S: [184, 184, 178], s: [112, 112, 118] },
+  pal: { K: PXK, G: [44, 118, 76], g: [30, 82, 56], T: [255, 255, 255], Y: [236, 196, 60], W: [244, 244, 240], B: [130, 72, 52], S: [184, 184, 178], s: [112, 112, 118],
+    C: [196, 164, 112], c: [148, 116, 74], F: [74, 64, 60], f: [28, 24, 28], k: [34, 32, 40], O: [232, 130, 40] },
   cell: 2.6, foot: 8,
   base: [
     '........KKKK......',
@@ -2152,7 +2331,24 @@ ELENCO.ramiro = {
     '.KSSSSSSSSSSSSK...',
     '..KKSSSSSSSSKK....',
     '....KKKKKKKKK.....'],
-  frame(o = {}) { const g = gridOf(this.base); if (o.quack) { g[3][14] = 'Y'; g[3][15] = 'K'; g[3][16] = '.'; g[4][15] = 'K'; g[4][16] = 'Y'; g[4][17] = '.'; } if (o.blink) { g[2][9] = 'G'; g[2][10] = 'K'; } if (o.chick) for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if ('GgBSs'.includes(g[y][x])) g[y][x] = y < 5 ? 'Y' : 'Y'; return gridPad(g, 6); },
+  /* agente secreto (Licencia para graznar): spy = gabardina y fedora · shades = gafas · angry = ceño · chop = ala de kárate
+     feet = patas para andar en tierra (step 0/1 = paso; kick = patada) · quack, blink, chick como siempre */
+  frame(o = {}) { const g = gridOf(this.base);
+    if (o.quack) { g[3][14] = 'Y'; g[3][15] = 'K'; g[3][16] = '.'; g[4][15] = 'K'; g[4][16] = 'Y'; g[4][17] = '.'; }
+    if (o.blink) { g[2][9] = 'G'; g[2][10] = 'K'; }
+    if (o.chick) for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if ('GgBSs'.includes(g[y][x])) g[y][x] = 'Y';
+    if (o.spy) { for (let y = 5; y < g.length; y++) for (let x = 0; x < g[y].length; x++) { const c = g[y][x]; if (c === 'B' || c === 'S') g[y][x] = 'C'; else if (c === 's' || c === 'W') g[y][x] = 'c'; }
+      for (let x = 7; x <= 13; x++) if (g[9][x] === 'C') g[9][x] = 'f'; g[9][11] = 'Y'; }
+    if (o.shades) { g[2][7] = 'k'; g[2][8] = 'k'; g[2][9] = 'T'; g[2][10] = 'k'; g[2][11] = 'k'; g[2][12] = 'k'; g[3][8] = 'k'; g[3][9] = 'k'; g[3][10] = 'k'; }
+    if (o.angry) { g[1][9] = 'K'; g[1][10] = 'K'; g[1][11] = 'K'; }
+    if (o.chop) { const w = o.spy ? 'C' : 'S'; g[6][14] = 'K'; g[6][15] = 'K'; g[6][16] = 'K'; g[7][14] = w; g[7][15] = w; g[7][16] = w; g[7][17] = 'K'; g[8][16] = 'K'; g[8][17] = 'K'; }
+    if (o.feet) { const st = o.step ? 1 : 0;
+      const F = o.kick ? ['......KYK...KYYYYK', '.....KYYK.........'] : st ? ['.....KYK....KYK...', '....KYYK...KYYK...'] : ['......KYK..KYK....', '.....KYYK.KYYK....'];
+      for (const r of F) g.push(r.split('')); }
+    const out = gridPad(g, 6);
+    if ((o.spy || o.fedora) && !o.nohat) { const put = (y, x0, str) => str.split('').forEach((c, i) => { if (c !== '.') out[y][x0 + i] = c; });
+      put(2, 7, 'KKKKKK'); put(3, 6, 'KFFFFFFK'); put(4, 6, 'KffffffK'); put(5, 3, 'KKFFFFFFFFFFKK'); put(6, 4, 'KKKKKKKKKKKK'); }
+    return out; },
 };
 /* =====================================================================
    PERSONAJES ANTERIORES (para mantener la familia consistente)
@@ -2360,14 +2556,16 @@ function npcFrame(spec, o = {}, extra) {
   [[cx - 3, lens[0]], [cx + 1, lens[1]]].forEach(([c0, L]) => { for (let k = 0; k < L; k++) { g[legR + k][c0] = 'j'; g[legR + k][c0 + 1] = 'j'; } });
   if (extra) extra(g, cx, o);
   const ey = o.eyeRow;   // ojos 2×2 con brillo, mejillas y boca
-  for (const ex of [cx - 4, cx + 2]) { if (o.blink) { g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; } else { g[ey][ex] = 'K'; g[ey][ex + 1] = o.wide ? 'T' : 'K'; g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; if (o.wide) { g[ey - 1][ex] = 'K'; g[ey - 1][ex + 1] = 'K'; } } }
+  for (const ex of [cx - 4, cx + 2]) { if (o.blink) { g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; } else { g[ey][ex] = 'K'; g[ey][ex + 1] = o.wide ? 'T' : 'K'; g[ey + 1][ex] = 'K'; g[ey + 1][ex + 1] = 'K'; if (o.wide) { g[ey - 1][ex] = 'K'; g[ey - 1][ex + 1] = 'K'; }
+    else if (!o.corp) g[ey][ex] = 'T'; } }   // ojos con vida: 2×2 con brillo arriba a la izquierda (los corporativos, no)
   g[ey + 2][cx - 5] = 'E'; g[ey + 2][cx + 4] = 'E'; if (o.happy) { g[ey + 2][cx - 1] = 'K'; g[ey + 2][cx] = 'K'; } else g[ey + 3][cx - 1] = 'K';
   const out = g.map(r => r.slice());   // contorno: todo vacío que toca algo pintado
   for (let y = 0; y < H_; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
   return out;
 }
 const NPC_PAL = { K: PXK, T: [255, 255, 255], E: [244, 142, 128], j: [60, 56, 64] };
-const npcDef = (id, nombre, rol, pal, spec, eyeRow, voz, extra) => { ELENCO[id] = { nombre, rol, pelicula: 'Entre el Vapor y el Bit', npc: true, voz, pal: { ...NPC_PAL, ...pal }, cell: 3.3, foot: 10, frame(o = {}) { return npcFrame(spec, { ...o, eyeRow }, extra); } }; };
+const npcDef = (id, nombre, rol, pal, spec, eyeRow, voz, extra) => { ELENCO[id] = { nombre, rol, pelicula: 'Entre el Vapor y el Bit', npc: true, voz, pal: { ...NPC_PAL, ...pal }, cell: 3.3, foot: 10, frame(o = {}) { return npcFrame(spec, { ...o, eyeRow, corp: CORP.has(id), narrow: id === 'ivan' }, extra); } }; };
+const CORP = new Set(['becario']);   // los de Sinergia conservan los ojos vacíos
 const MUG = [[6, 'w'], [6, 'W'], [6, 'W'], [6, 'B'], [6, 'B'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [6, 'W'], [5, 'W']];
 const mugHandle = (g, cx) => { for (let r = 4; r <= 9; r++) g[r][cx + 8] = 'K'; g[4][cx + 7] = 'K'; g[9][cx + 7] = 'K'; };
 npcDef('mateo', 'Mateo Quiroga', 'Taza de oficina; siempre llega tarde a la parada', { W: [244, 244, 240], w: [200, 200, 204], B: [70, 110, 170], b: [50, 84, 140] }, MUG, 7, { base: 330, onda: 'square' }, mugHandle);
@@ -2382,6 +2580,670 @@ npcDef('ivan', 'Iván Salcedo', 'Botella de leche; repartidor madrugador', { R: 
   [[2, 'R'], [2, 'M'], [2, 'M'], [3, 'M'], [4, 'M'], [5, 'M'], [5, 'L'], [5, 'L'], [5, 'M'], [5, 'M'], [5, 'M'], [5, 'M'], [5, 'M']], 8, { base: 380, onda: 'square' });
 npcDef('nora', 'Nora Echeverría', 'Lata de té con flores; maestra de primaria', { S: [230, 214, 170], s: [190, 172, 130], R: [90, 140, 120], r: [64, 110, 92], Y: [240, 150, 160], y: [200, 120, 130] },
   [[5, 'S'], [5, 'R'], [5, 'R'], [5, 'Y'], [5, 'R'], [5, 'R'], [5, 'R'], [5, 'Y'], [5, 'R'], [5, 'R'], [5, 'S']], 4, { base: 560, onda: 'triangle' });
+/* =====================================================================
+   LICENCIA PARA GRAZNAR · el villano y sus becarios
+   ===================================================================== */
+/* DOCTOR BEIGE · archivador de tres cajones, monóculo y bigote de manillar. Quiere que todo Almagre sea gris,
+   tridimensional, inanimado y corporativo. Opciones: blink, angry, laugh (boca abierta bajo el bigote), wide, point (brazo
+   hacia la derecha), party (al final, el rayo invertido lo deja de colores y con gorro de fiesta), legL/legR */
+ELENCO.beige = {
+  nombre: 'Doctor Beige', rol: 'Archivador villano; dueño de Sinergia S.A. y de la Isla Gris', pelicula: 'Licencia para graznar',
+  voz: { base: 147, paso: 1.02, onda: 'pulse' },
+  pal: { K: PXK, B: [214, 200, 170], b: [172, 158, 128], H: [150, 152, 160], h: [96, 98, 108], M: [214, 176, 96], m: [214, 236, 244], T: [255, 255, 255], R: [118, 40, 50], r: [80, 26, 34], E: [226, 150, 130],
+    P: [236, 92, 124], Y: [252, 214, 80], G: [96, 196, 120], U: [96, 150, 236], k: [40, 40, 46] },
+  cell: 3.4, foot: 13,
+  frame(o = {}) {
+    const W = 27, Hh = 36, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    const X0 = 3, X1 = 23, Y0 = 2, Y1 = 31, body = o.party ? (y => 'PYGU'[Math.floor((y - Y0) / 4) % 4]) : (() => 'B');
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) set(x, y, x === X0 || x === X1 || y === Y0 || y === Y1 ? 'K' : x > X1 - 3 ? 'b' : body(y));
+    for (const yd of [12, 22]) for (let x = X0 + 1; x < X1; x++) { set(x, yd, 'K'); set(x, yd + 1, 'b'); }   // juntas de los cajones
+    for (const yh of [27]) { for (let x = 11; x <= 15; x++) set(x, yh, 'H'); set(10, yh, 'K'); set(16, yh, 'K'); for (let x = 11; x <= 15; x++) set(x, yh + 1, 'h'); }   // tiradores
+    /* la cara en el cajón de arriba: ojos, monóculo, cejas, bigote y la boca */
+    const eyes = [[8, 6], [16, 6]];
+    for (const [ex, ey] of eyes) { if (o.blink) { set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 2, ey + 1, 'K'); } else { set(ex, ey, 'K'); set(ex + 1, ey, o.wide ? 'T' : 'K'); set(ex + 2, ey, 'K'); set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 2, ey + 1, 'K'); if (o.wide) { set(ex, ey - 1, 'K'); set(ex + 2, ey - 1, 'K'); } else set(ex + 1, ey, 'T'); }
+      if (o.angry) { set(ex - (ex < 12 ? 0 : 1), ey - 2, 'K'); set(ex + 1, ey - 2, 'K'); set(ex + 2 + (ex < 12 ? 1 : 0), ey - 3 + (ex < 12 ? 1 : 0), 'K'); } }
+    for (const [dx, dy] of [[-1, -1], [0, -2], [1, -2], [2, -2], [3, -1], [4, 0], [4, 1], [3, 2], [2, 3], [1, 3], [0, 3], [-1, 2], [-2, 1], [-2, 0]]) set(17 + dx, 6 + dy, 'M');   // monóculo
+    set(20, 9, 'M'); set(21, 10, 'M'); set(21, 11, 'M');   // la cadenita
+    const mY = 10; for (let x = 8; x <= 18; x++) set(x, mY, 'k'); for (const [x, y] of [[7, 9], [6, 8], [19, 9], [20, 8], [9, 11], [17, 11]]) set(x, y, 'k');   // bigote de manillar
+    if (o.laugh) { set(10, 11, 'K'); set(16, 11, 'K'); for (let x = 11; x <= 15; x++) set(x, 11, 'r'); }
+    /* corbata gris oscuro en el cajón del medio */
+    if (!o.party) for (let y = 13; y <= 21; y++) { const w = y < 15 ? 1 : y < 20 ? 2 : 1; for (let x = 13 - w; x <= 13 + w - (y < 15 ? 0 : 1); x++) set(x, y, y === 13 ? 'K' : 'R'); }
+    if (o.party) { for (const [x, y] of [[13, -1], [12, 0], [13, 0], [14, 0], [11, 1], [12, 1], [13, 1], [14, 1], [15, 1]]) set(x, y + 0, 'P'); set(13, 0, 'Y'); }
+    /* el brazo que señala (una regla de oficina) */
+    if (o.point) for (let x = X1 + 1; x < W; x++) { set(x, 16, 'K'); set(x, 17, 'h'); set(x, 18, 'K'); }
+    /* patitas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[6, 0], [18, 1]].forEach(([x0, i]) => { for (let y = Y1 + 1; y <= Y1 + 3 - lift[i]; y++) for (let x = x0; x < x0 + 3; x++) set(x, y, 'K'); });
+    return g;
+  },
+};
+/* LOS BECARIOS DE SINERGIA · cajas de cartón con corbata y diadema (los secuaces). Opciones: blink, happy, wide, angry, legL/legR, open (la caja abierta: el disfraz de Ramiro) */
+const BOX = [[6, 'c'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C'], [6, 'C']];
+npcDef('becario', 'Becario de Sinergia', 'Caja de cartón con corbata y diadema; secuaz del Doctor Beige', { C: [200, 156, 100], c: [166, 120, 70], A: [228, 210, 160], R: [70, 72, 86], h: [40, 40, 46], m: [120, 124, 132] }, BOX, 5, { base: 233, onda: 'square' },
+  (g, cx, o) => { for (let r = 1; r <= 13; r++) { g[r][cx - 1] = 'A'; } for (let c = cx - 6; c < cx + 6; c++) g[1][c] = 'c';   // la cinta y las solapas
+    for (let r = 9; r <= 12; r++) { g[r][cx - 1] = 'R'; g[r][cx] = 'R'; } g[12][cx - 2] = 'R'; g[12][cx + 1] = 'R'; g[9][cx - 1] = 'R';   // corbata
+    g[2][cx - 7] = 'h'; g[3][cx - 7] = 'h'; g[4][cx - 7] = 'm'; g[0][cx - 6] = 'h'; for (let c = cx - 5; c < cx + 6; c++) g[0][c] = c === cx - 5 ? 'h' : g[0][c]; g[5][cx - 7] = 'h'; g[6][cx - 6] = 'h';   // diadema con micro
+    if (o.angry) { g[3][cx - 4] = 'K'; g[3][cx - 3] = 'K'; g[3][cx + 2] = 'K'; g[3][cx + 3] = 'K'; } });
+/* =====================================================================
+   SOLO SE NADA DOS VECES · el Barón Secamanos
+   ===================================================================== */
+/* EL BARÓN SECAMANOS · secamanos eléctrico de pared (esmalte blanco, boquilla cromada hacia abajo, botón grande, piloto rojo),
+   bigote fino. Veintisiete años en el baño de la planta 40 de Sinergia sin que nadie se secara con él. Flota sobre su propio
+   chorro (se dibuja con y > 0; el aire va aparte). Opciones: blink, angry, wide, happy (ojos en arco), laugh (boca abierta),
+   blow (boquilla al rojo y piloto encendido), wet (gotas y churretes), sad. Mira al frente; la base es la punta de la boquilla. */
+ELENCO.secamanos = {
+  nombre: 'Barón Secamanos', rol: 'Secamanos del baño de la planta 40 de Sinergia S.A.; quiere secar Almagre', pelicula: 'Solo se nada dos veces',
+  voz: { base: 123, paso: 1.02, onda: 'square' },
+  pal: { K: PXK, W: [238, 236, 228], w: [200, 198, 192], L: [255, 255, 250], S: [196, 204, 214], s: [120, 128, 140], T: [255, 255, 255], k: [40, 38, 44],
+    R: [214, 40, 40], Y: [255, 214, 90], O: [255, 140, 50], r: [120, 30, 40], M: [214, 176, 96], h: [150, 152, 160], B: [120, 190, 240], b: [80, 140, 210], E: [244, 142, 128] },
+  cell: 3.2, foot: 13,
+  frame(o = {}) {
+    const W = 26, Hh = 29, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    /* la carcasa: más ancha que alta, esquinas redondeadas, brillo arriba y sombra a la derecha */
+    const X0 = 2, X1 = 23, Y0 = 2, Y1 = 19;
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) { const cut = (y === Y0 || y === Y1) && (x === X0 || x === X1); if (cut) continue; set(x, y, y === Y0 ? 'L' : x > X1 - 3 ? 'w' : y > Y1 - 2 ? 'w' : 'W'); }
+    for (let x = X0 + 1; x < X1; x++) set(x, Y0 + 1, 'S');   // la tira cromada de arriba
+    set(X0 - 1, 5, 'h'); set(X0 - 1, 6, 'h'); set(X1 + 1, 5, 'h'); set(X1 + 1, 6, 'h');   // las orejetas del soporte de pared
+    set(20, 5, o.blow ? 'Y' : 'R');   // el piloto
+    /* la cara: ojos 2×2 con brillo arriba a la izquierda, cejas, bigote fino con las puntas hacia arriba y boca */
+    const ey = 6; for (const x of [7, 16]) {
+      if (o.blink) { set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); }
+      else if (o.happy) { set(x - 1, ey + 1, 'K'); set(x, ey, 'K'); set(x + 1, ey, 'K'); set(x + 2, ey + 1, 'K'); }
+      else { set(x, ey, 'T'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); if (o.wide) { set(x, ey - 1, 'K'); set(x + 1, ey - 1, 'K'); } }
+      const L = x < 12; if (o.angry) { set(L ? x - 1 : x + 2, ey - 2, 'k'); set(x, ey - 2, 'k'); set(x + 1, ey - 1, 'k'); set(L ? x + 2 : x - 1, ey - 1, 'k'); }
+      if (o.sad) { set(L ? x + 1 : x, ey - 2, 'k'); set(L ? x + 2 : x - 1, ey - 2, 'k'); set(L ? x - 1 : x + 2, ey - 1, 'k'); } }
+    if (o.wet || o.happy) { set(5, 9, 'E'); set(20, 9, 'E'); }
+    for (let x = 8; x <= 17; x++) set(x, 10, 'k'); for (const x of [9, 10, 11, 14, 15, 16]) set(x, 9, 'k'); set(7, 9, 'k'); set(18, 9, 'k'); set(6, 8, 'k'); set(19, 8, 'k');   // bigote de manillar, grueso
+    if (o.laugh) { for (let x = 11; x <= 14; x++) { set(x, 11, 'K'); set(x, 12, x === 11 || x === 14 ? 'K' : 'r'); } set(12, 13, 'K'); set(13, 13, 'K'); }
+    else if (o.happy) { set(10, 11, 'K'); set(11, 12, 'K'); set(12, 12, 'K'); set(13, 12, 'K'); set(14, 12, 'K'); set(15, 11, 'K'); }
+    else if (o.angry || o.sad) { set(10, 13, 'K'); set(11, 12, 'K'); set(12, 12, 'K'); set(13, 12, 'K'); set(14, 12, 'K'); set(15, 13, 'K'); }
+    else for (let x = 11; x <= 14; x++) set(x, 12, 'K');
+    /* el botón grande cromado, la rejilla de ventilación a la izquierda y la pegatina de las manos con aire a la derecha */
+    for (let y = 13; y <= 18; y++) for (let x = 9; x <= 16; x++) { const d = Math.hypot(x - 12.5, (y - 15.6) * 1.2); if (d <= 2.9) set(x, y, d > 2 ? 's' : 'S'); }
+    set(11, 14, 'T'); set(11, 15, 'T');
+    for (const y of [14, 16]) for (let x = 4; x <= 7; x++) set(x, y, 's');
+    for (let y = 13; y <= 17; y++) for (let x = 18; x <= 21; x++) set(x, y, 'b');
+    set(19, 14, 'T'); set(20, 14, 'T'); set(19, 15, 'T'); set(18, 16, 'B'); set(20, 16, 'B'); set(21, 17, 'B');
+    /* la boquilla cromada hacia abajo */
+    for (let x = 9; x <= 16; x++) set(x, 20, 's');
+    for (let y = 21; y <= 23; y++) for (let x = 10; x <= 15; x++) set(x, y, x === 15 ? 's' : x === 11 ? 'T' : 'S');
+    for (let x = 11; x <= 14; x++) { set(x, 24, 'S'); set(x, 25, o.blow ? 'O' : 'k'); }
+    set(12, 24, 'T');
+    /* mojado: gotas en la carcasa y dos churretes */
+    if (o.wet) { for (const [x, y] of [[4, 3], [6, 12], [21, 10], [17, 18], [3, 17], [22, 4]]) { set(x, y, 'B'); set(x, y + 1, 'b'); } for (let y = 11; y <= 19; y++) { set(4, y, y % 3 ? 'B' : 'b'); set(22, y - 3, y % 2 ? 'B' : 'b'); } }
+    return gridOutline(g);
+  },
+};
+/* =====================================================================
+   FRECUENCIA MEDIALUNA · la DJ y la abuela del hotel
+   ===================================================================== */
+/* LOLA FRECUENCIA · radio de transistores rosa; la antena es su coleta. Locutora pop: burbujeante, coqueta, rápida.
+   Opciones: blink, happy, wide, sad, sing (boca abierta), tears (lágrimas), sleep, phones (cascos puestos), shades (gafas en el asa),
+   legL/legR. Mira a la derecha. */
+ELENCO.lola = {
+  nombre: 'Lola Frecuencia', rol: 'Locutora de radio pop (Radio Chicle → Radio Medialuna 88.8)', pelicula: 'Frecuencia Medialuna',
+  voz: { base: 622, paso: 1.06, onda: 'square' },
+  pal: { K: PXK, P: [236, 120, 168], p: [190, 84, 132], C: [252, 236, 214], c: [214, 192, 170], k: [60, 40, 56], R: [230, 60, 70], E: [255, 150, 160], T: [255, 255, 255],
+    A: [200, 204, 214], a: [130, 134, 146], B: [110, 210, 255], H: [60, 60, 70], h: [110, 110, 122], Y: [255, 214, 80] },
+  cell: 3.1, foot: 11,
+  frame(o = {}) {
+    const W = 24, Hh = 32, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    const X0 = 2, X1 = 19, Y0 = 9, Y1 = 26;
+    /* antena-coleta: sale del lado derecho de arriba y se inclina hacia atrás (izquierda), con bola en la punta */
+    for (let i = 0; i < 8; i++) set(17 - Math.round(i * .55), 8 - i, 'A'); set(12, 0, 'K'); set(13, 0, 'R'); set(12, 1, 'R'); set(13, 1, 'R');
+    /* asa */
+    for (let x = 6; x <= 14; x++) set(x, 6, 'K'); set(5, 7, 'K'); set(15, 7, 'K'); set(5, 8, 'K'); set(15, 8, 'K');
+    if (o.shades) { for (let x = 7; x <= 13; x++) set(x, 5, 'k'); set(8, 5, 'T'); }
+    /* cuerpo */
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) set(x, y, x === X0 || x === X1 || y === Y0 || y === Y1 ? 'K' : x > X1 - 3 ? 'p' : 'P');
+    set(X0, Y0, '.'); set(X1, Y0, '.'); set(X0, Y1, '.'); set(X1, Y1, '.');
+    /* el panel de la cara (crema) con ojos, mejillas y boca */
+    for (let y = 11; y <= 17; y++) for (let x = 4; x <= 15; x++) set(x, y, y === 11 || y === 17 || x === 4 || x === 15 ? 'c' : 'C');
+    const eyes = [[5, 13], [12, 13]];
+    for (const [ex, ey] of eyes) { if (o.blink || o.sleep) { set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); set(ex + 2, ey + 1, 'K'); }
+      else if (o.happy) { set(ex, ey + 1, 'K'); set(ex + 1, ey, 'K'); set(ex + 2, ey + 1, 'K'); }
+      else { set(ex, ey, 'T'); set(ex + 1, ey, 'K'); set(ex, ey + 1, 'K'); set(ex + 1, ey + 1, 'K'); if (o.wide) { set(ex, ey - 1, 'K'); set(ex + 1, ey - 1, 'K'); } }
+      if (o.sad) { set(ex + (ex < 9 ? 1 : 0), ey - 1, 'K'); }
+      if (o.tears) { set(ex, ey + 2, 'B'); set(ex, ey + 3, 'B'); } }
+    set(5, 16, 'E'); set(14, 16, 'E');
+    if (o.sing) { set(9, 15, 'K'); set(10, 15, 'K'); set(9, 16, 'R'); set(10, 16, 'R'); } else if (o.sad) { set(9, 16, 'K'); set(10, 16, 'K'); set(8, 17, 'c'); } else { set(9, 16, 'K'); set(10, 16, 'K'); set(8, 15, 'K'); set(11, 15, 'K'); }   // sonrisa
+    /* el dial de sintonía arriba a la derecha y la rejilla del altavoz abajo */
+    for (let x = 16; x <= 17; x++) for (let y = 11; y <= 14; y++) set(x, y, 'C'); set(16, 12, 'R'); set(17, 13, 'R');
+    for (let y = 19; y <= 24; y++) for (let x = 4; x <= 15; x++) set(x, y, (x + y) % 2 ? 'p' : 'k');
+    set(17, 20, 'Y'); set(17, 23, 'Y');
+    /* cascos */
+    if (o.phones) { for (let x = 3; x <= 18; x++) set(x, 8, 'H'); set(1, 12, 'H'); set(1, 13, 'H'); set(1, 14, 'h'); set(2, 9, 'H'); set(2, 10, 'H'); set(2, 11, 'H'); set(20, 12, 'H'); set(20, 13, 'H'); set(20, 14, 'h'); set(19, 9, 'H'); set(19, 10, 'H'); set(19, 11, 'H'); }
+    /* patitas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[6, 0], [13, 1]].forEach(([x0, i]) => { for (let y = Y1 + 1; y <= Y1 + 3 - lift[i]; y++) { set(x0, y, 'K'); set(x0 + 1, y, 'K'); } });
+    return g;
+  },
+};
+/* DOÑA PAZ · ovillo de lana lila con dos agujas de tejer en el moño, gafas redondas y chal. Dueña del Hotel Medialuna;
+   de niña escuchaba radionovelas a escondidas. Opciones: blink, happy, wide, sad, tears, legL/legR */
+ELENCO.paz = {
+  nombre: 'Doña Paz', rol: 'Dueña del Hotel Medialuna', pelicula: 'Frecuencia Medialuna',
+  voz: { base: 330, paso: 1.03, onda: 'triangle' },
+  pal: { K: PXK, L: [196, 160, 214], l: [150, 112, 172], N: [214, 170, 100], G: [214, 176, 96], T: [255, 255, 255], E: [244, 142, 150], S: [150, 50, 70], s: [110, 34, 52], B: [110, 210, 255], j: [70, 60, 74] },
+  cell: 3.1, foot: 11,
+  frame(o = {}) {
+    const W = 24, Hh = 28, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    const cx = 11.5, cy = 14, R = 9.2;
+    /* el ovillo: disco con hebras curvas */
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const d = Math.hypot(x - cx, (y - cy) * 1.05); if (d <= R) set(x, y, d > R - 1 ? 'K' : ((Math.round((x * .7 + y * 1.3)) % 4 === 0) ? 'l' : 'L')); }
+    /* el moño de lana con las agujas cruzadas */
+    for (let y = 2; y <= 5; y++) for (let x = 9; x <= 14; x++) { const d = Math.hypot(x - 11.5, y - 3.6); if (d <= 2.6) set(x, y, d > 1.8 ? 'K' : 'L'); }
+    for (let i = 0; i < 6; i++) { set(7 + i, 1 + i * .6 | 0, 'N'); set(16 - i, 1 + i * .6 | 0, 'N'); }
+    /* gafas redondas y ojos */
+    for (const ex of [7, 14]) { for (const [dx, dy] of [[-1, -1], [0, -2], [1, -2], [2, -1], [2, 0], [2, 1], [1, 2], [0, 2], [-1, 1], [-1, 0]]) set(ex + dx, 12 + dy, 'G');
+      if (o.blink) { set(ex, 13, 'K'); set(ex + 1, 13, 'K'); } else if (o.happy) { set(ex, 12, 'K'); set(ex + 1, 12, 'K'); set(ex - 0, 13, 'L'); } else { set(ex, 12, 'T'); set(ex + 1, 12, 'K'); set(ex, 13, 'K'); set(ex + 1, 13, 'K'); if (o.wide) { set(ex, 11, 'K'); set(ex + 1, 11, 'K'); } }
+      if (o.tears) { set(ex, 15, 'B'); set(ex, 16, 'B'); } }
+    for (let x = 9; x <= 12; x++) set(x, 12, 'G');
+    set(6, 15, 'E'); set(16, 15, 'E');
+    if (o.happy) { set(10, 16, 'K'); set(11, 17, 'K'); set(12, 17, 'K'); set(13, 16, 'K'); } else if (o.sad) { set(10, 17, 'K'); set(11, 16, 'K'); set(12, 16, 'K'); set(13, 17, 'K'); } else { set(11, 16, 'K'); set(12, 16, 'K'); }
+    /* el chal sobre los hombros */
+    for (let y = 18; y <= 21; y++) for (let x = 3; x <= 20; x++) { const d = Math.hypot(x - cx, (y - cy) * 1.05); if (d <= R && d > R - 1) continue; if (d < R) set(x, y, y === 18 ? 's' : (x + y) % 3 ? 'S' : 's'); }
+    set(11, 22, 'S'); set(12, 22, 'S'); set(11, 23, 's');
+    /* patitas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[8, 0], [14, 1]].forEach(([x0, i]) => { for (let y = 24; y <= 26 - lift[i]; y++) { set(x0, y, 'j'); set(x0 + 1, y, 'j'); } });
+    /* contorno exterior de todo */
+    const out = g.map(r => r.slice()); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
+    return out;
+  },
+};
+/* =====================================================================
+   UN ALCALDE DE COPA · la familia Copete (cítricos) y Hortensia (la botánica del invernadero)
+   ===================================================================== */
+/* generador de cítricos: un óvalo con poros, sombra a la derecha y brillo arriba a la izquierda; ojos 2×2 con brillo.
+   spec: rx, ry, pal (C cuerpo, c sombra, L brillo), top ('leaf' rabito y hoja · 'tip' punta de limón), hat {hw, h, bw, band}
+   (sombrero de copa), mustache, pearls, freckles, cap (gorra del revés). Opciones: blink, happy, wide, sad, talk (boca abierta),
+   legL/legR, noHat (el sombrero se lo llevó el viento), sash (banda de alcalde), flower (flor en la cinta), tears, love. */
+function citrusFrame(S, o = {}) {
+  const W = 26, hatH = S.hat && !o.noHat ? S.hat.h + 2 : (S.cap ? 4 : 3), bodyTop = hatH, cx = 12.5, cy = bodyTop + S.ry, Hh = Math.ceil(cy + S.ry) + 4;
+  const g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+  /* el cuerpo */
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const d = Math.hypot((x - cx + .5) / S.rx, (y - cy + .5) / S.ry); if (d <= 1) set(x, y, x - cx > S.rx * .5 ? 'c' : ((x * 7 + y * 13) % 11 === 0 ? 'c' : 'C')); }
+  set(Math.round(cx - S.rx * .5), Math.round(cy - S.ry * .6), 'L'); set(Math.round(cx - S.rx * .5) + 1, Math.round(cy - S.ry * .6), 'L'); set(Math.round(cx - S.rx * .5), Math.round(cy - S.ry * .6) + 1, 'L');
+  const top = Math.round(cy - S.ry);
+  if (S.top === 'tip' && !(S.hat && !o.noHat)) { set(12, top - 1, 'C'); set(13, top - 1, 'C'); set(12, top - 2, 'c'); }
+  if ((S.top === 'leaf' || o.noHat) && !(S.hat && !o.noHat)) { set(12, top - 1, 'N'); set(12, top - 2, 'N'); set(13, top - 2, 'G'); set(14, top - 2, 'G'); set(14, top - 3, 'G'); set(15, top - 3, 'G'); }
+  /* la cara */
+  const ey = Math.round(cy - 1), ex = [Math.round(cx) - 4, Math.round(cx) + 2];
+  for (const x of ex) { if (o.blink) { set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); } else if (o.love) { set(x, ey, 'P'); set(x + 1, ey, 'P'); set(x, ey + 1, 'P'); set(x + 1, ey + 1, 'P'); }
+    else if (o.happy) { set(x, ey + 1, 'K'); set(x + 1, ey, 'K'); }
+    else { set(x, ey, 'T'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); if (o.wide) { set(x, ey - 1, 'K'); set(x + 1, ey - 1, 'K'); } }
+    if (o.sad) set(x === ex[0] ? x + 1 : x, ey - 2, 'K'); if (o.tears) { set(x, ey + 2, 'B'); set(x, ey + 3, 'B'); } }
+  set(ex[0] - 1, ey + 2, 'E'); set(ex[1] + 2, ey + 2, 'E');
+  if (S.freckles) for (const [dx, dy] of [[-2, 3], [-1, 4], [3, 3], [4, 4]]) set(Math.round(cx) + dx - 1, ey + dy - 1, 'c');
+  let my = ey + 3; const mx = Math.round(cx) - 1;
+  if (S.mustache) { for (let x = mx - 3; x <= mx + 4; x++) set(x, ey + 3, 'W'); set(mx - 4, ey + 2, 'W'); set(mx + 5, ey + 2, 'W'); set(mx - 4, ey + 3, 'W'); set(mx + 5, ey + 3, 'W'); set(mx, ey + 3, 'w'); set(mx + 1, ey + 3, 'w'); my = ey + 4; }
+  if (o.talk || o.wide) { set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx, my + 1, 'R'); set(mx + 1, my + 1, 'R'); }
+  else if (o.sad) { set(mx - 1, my + 1, 'K'); set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx + 2, my + 1, 'K'); }
+  else if (o.happy) { set(mx - 1, my, 'K'); set(mx, my + 1, 'K'); set(mx + 1, my + 1, 'K'); set(mx + 2, my, 'K'); }
+  else { set(mx, my, 'K'); set(mx + 1, my, 'K'); }
+  /* collar de perlas, banda de alcalde */
+  if (S.pearls) for (let x = Math.round(cx - S.rx * .7); x <= Math.round(cx + S.rx * .7); x += 2) set(x, Math.round(cy + S.ry * .62) + (Math.abs(x - cx) < S.rx * .4 ? 1 : 0), 'W');
+  if (o.sash) for (let k = 0; k < S.ry * 2; k++) { const x = Math.round(cx - S.rx * .9 + k * .9), y = Math.round(cy + S.ry * .42 + k * .3); for (let d = 0; d < 3; d++) if (g[y + d] && 'CcL'.includes(g[y + d][x])) set(x, y + d, d === 1 ? 'Y' : 'S'); }
+  /* el sombrero de copa (o la gorra) */
+  if (S.hat && !o.noHat) { const Hs = S.hat, x0 = Math.round(cx) - Hs.hw, x1 = Math.round(cx) + Hs.hw - 1, yb = top + 1;
+    for (let y = yb - Hs.h; y < yb; y++) for (let x = x0; x <= x1; x++) set(x, y, x === x0 + 1 ? 'h' : 'H');
+    for (let y = yb - 4; y < yb - 1; y++) for (let x = x0; x <= x1; x++) set(x, y, Hs.band);
+    for (let x = Math.round(cx) - Hs.bw; x <= Math.round(cx) + Hs.bw - 1; x++) { set(x, yb, 'H'); set(x, yb - 1, x < x0 || x > x1 ? 'H' : g[yb - 1][x]); }
+    if (o.flower) { const fx = x1 - 1, fy = yb - 3; set(fx, fy - 1, 'F'); set(fx - 1, fy, 'F'); set(fx + 1, fy, 'F'); set(fx, fy + 1, 'F'); set(fx, fy, 'Y'); set(fx + 2, fy + 1, 'G'); } }
+  if (S.cap) { for (let y = top - 3; y <= top; y++) for (let x = Math.round(cx) - 6; x <= Math.round(cx) + 5; x++) if (Math.hypot((x - cx + .5) / 6.5, (y - top - .5) / 3.6) <= 1) set(x, y, 'U'); for (let x = Math.round(cx) - 10; x <= Math.round(cx) - 6; x++) set(x, top, 'u'); set(Math.round(cx), top - 3, 'u'); }
+  /* patitas */
+  const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0], ly = Math.round(cy + S.ry); [[Math.round(cx) - 4, 0], [Math.round(cx) + 2, 1]].forEach(([x0, i]) => { for (let y = ly; y <= ly + 2 - lift[i]; y++) { set(x0, y, 'j'); set(x0 + 1, y, 'j'); } });
+  /* contorno exterior */
+  const out = g.map(r => r.slice()); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
+  return out;
+}
+const CITRUS_PAL = { K: PXK, T: [255, 255, 255], E: [244, 120, 120], R: [200, 60, 70], B: [110, 210, 255], W: [250, 248, 240], w: [210, 206, 200], H: [40, 36, 44], h: [86, 80, 96], j: [70, 54, 40],
+  N: [110, 84, 50], G: [86, 160, 80], S: [196, 40, 56], Y: [250, 214, 80], F: [255, 140, 190], P: [255, 90, 140], U: [60, 110, 190], u: [40, 80, 150] };
+const citrusDef = (id, nombre, rol, pal, spec, voz, extra = {}) => { ELENCO[id] = { nombre, rol, pelicula: 'Un alcalde de copa', voz, pal: { ...CITRUS_PAL, ...pal }, cell: 3.1, foot: 12, ...extra, frame(o = {}) { return citrusFrame(spec, o); } }; };
+/* DON PRÓSPERO COPETE · mandarina con bigote blanco y un sombrero de copa más alto que él (36 píxeles): no cabe por ninguna puerta.
+   Bueno hasta la exageración; lo echaron de Ciudad Rejilla por eso. Alcalde de Almagre. Opciones extra: noHat, sash, flower */
+citrusDef('prospero', 'Don Próspero Copete', 'Alcalde de Almagre (antes, expulsado de Ciudad Rejilla por exceso de amabilidad)', { C: [244, 140, 40], c: [210, 104, 30], L: [255, 200, 120], R: [180, 40, 50] },
+  { rx: 8.6, ry: 8.2, top: 'leaf', hat: { hw: 6, h: 36, bw: 9, band: 'R' }, mustache: true }, { base: 170, paso: 1.04, onda: 'square' }, { faceRect: [2, 28, 24, 60] });
+/* DOÑA CLEMENCIA COPETE · limón con collar de perlas; la que hace las maletas sin dramas */
+citrusDef('clemencia', 'Doña Clemencia Copete', 'Esposa de Próspero; ordena el caos con calma', { C: [250, 222, 80], c: [214, 180, 50], L: [255, 246, 170] },
+  { rx: 7.4, ry: 9.2, top: 'tip', pearls: true }, { base: 420, paso: 1.04, onda: 'triangle' });
+/* PIPA COPETE · quinoto (kumquat) con un sombrero de copa en miniatura y pecas; ocho años y ninguna paciencia */
+citrusDef('pipa', 'Pipa Copete', 'Hija pequeña; quiere ver el mar', { C: [255, 160, 40], c: [222, 120, 30], L: [255, 214, 140], R: [236, 100, 160] },
+  { rx: 5.6, ry: 6.4, hat: { hw: 3, h: 8, bw: 5, band: 'R' }, freckles: true }, { base: 780, paso: 1.08, onda: 'square' });
+/* BRUNO COPETE · pomelo rosado con la gorra del revés; quince años, aburrido por principio… hasta que ve la playa */
+citrusDef('bruno', 'Bruno Copete', 'Hijo mayor; patinador', { C: [246, 164, 140], c: [214, 124, 108], L: [255, 214, 196] },
+  { rx: 9.2, ry: 8.4, cap: true }, { base: 250, paso: 1.03, onda: 'triangle' });
+/* HORTENSIA VERDEJO · maceta de barro con una hortensia azul por pelo. Botánica; cuidó sola el invernadero roto durante años.
+   Tímida, paciente, habla con las plantas. Opciones: blink, happy, wide, sad, talk, legL/legR, dirt (manchas de tierra) */
+ELENCO.hortensia = {
+  nombre: 'Hortensia Verdejo', rol: 'Botánica; guarda de la Reserva Natural del Invernadero', pelicula: 'Un alcalde de copa',
+  voz: { base: 520, paso: 1.05, onda: 'sine' },
+  pal: { K: PXK, C: [204, 112, 70], c: [168, 86, 52], R: [178, 92, 58], r: [140, 70, 44], L: [236, 160, 120], T: [255, 255, 255], E: [244, 120, 120], B: [110, 210, 255],
+    F: [130, 160, 240], f: [80, 96, 186], V: [180, 150, 236], w: [236, 236, 255], G: [86, 150, 80], g: [60, 116, 62], j: [70, 54, 40], D: [110, 74, 50] },
+  cell: 3.1, foot: 12,
+  frame(o = {}) {
+    const W = 26, Hh = 32, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    /* la hortensia: un racimo de florecillas azules y lilas con dos hojas */
+    for (let y = 0; y < 12; y++) for (let x = 0; x < W; x++) { const a = Math.atan2(y - 6.5, x - 12.5), d = Math.hypot((x - 12.5) / 10, (y - 6.5) / 5.6); if (d <= 1 + .1 * Math.sin(a * 7)) set(x, y, 'f'); }
+    for (let y = 1; y < 12; y += 3) for (let x = (y % 2 ? 2 : 3); x < W; x += 3) { if (g[y][x] !== 'f') continue; const c = (x + y) % 2 ? 'F' : 'V'; set(x, y, 'w'); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (g[y + dy] && g[y + dy][x + dx] === 'f') set(x + dx, y + dy, c); }
+    for (const [x, y] of [[3, 9], [4, 10], [2, 10], [21, 9], [22, 10], [23, 10]]) set(x, y, 'G'); set(3, 10, 'g'); set(22, 9, 'g');
+    /* el borde de la maceta y el cuerpo, que se estrecha hacia abajo */
+    for (let y = 11; y <= 13; y++) for (let x = 3; x <= 22; x++) set(x, y, y === 13 ? 'r' : 'R');
+    for (let y = 14; y <= 27; y++) { const inset = Math.round((y - 14) * .28); for (let x = 5 + inset; x <= 20 - inset; x++) set(x, y, x > 17 - inset ? 'c' : 'C'); }
+    set(7, 16, 'L'); set(7, 17, 'L'); set(8, 16, 'L');
+    if (o.dirt) for (const [x, y] of [[9, 24], [10, 25], [15, 22], [16, 26]]) set(x, y, 'D');
+    /* la cara */
+    const ey = 17; for (const x of [9, 15]) { if (o.blink) { set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); } else if (o.happy) { set(x, ey + 1, 'K'); set(x + 1, ey, 'K'); }
+      else { set(x, ey, 'T'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); if (o.wide) { set(x, ey - 1, 'K'); set(x + 1, ey - 1, 'K'); } } if (o.sad) set(x === 9 ? x + 1 : x, ey - 2, 'K'); }
+    set(7, 20, 'E'); set(18, 20, 'E');
+    if (o.talk || o.wide) { set(12, 21, 'K'); set(13, 21, 'K'); set(12, 22, 'r'); set(13, 22, 'r'); } else if (o.happy) { set(11, 21, 'K'); set(12, 22, 'K'); set(13, 22, 'K'); set(14, 21, 'K'); } else if (o.sad) { set(11, 22, 'K'); set(12, 21, 'K'); set(13, 21, 'K'); set(14, 22, 'K'); } else { set(12, 21, 'K'); set(13, 21, 'K'); }
+    /* patitas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[9, 0], [15, 1]].forEach(([x0, i]) => { for (let y = 28; y <= 30 - lift[i]; y++) { set(x0, y, 'j'); set(x0 + 1, y, 'j'); } });
+    const out = g.map(r => r.slice()); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
+    return out;
+  },
+};
+/* =====================================================================
+   ALGO QUE TRAER · Tito Mimbre (la cestita nueva de la Ribera) y Don Tarifa (la expendedora de Sinergia)
+   ===================================================================== */
+/* TITO MIMBRE · cestita de mimbre con asa, recién llegada a Almagre; vive en una casita sobre pilotes junto al río.
+   Tímido y mañoso: hace de todo. Lo que lleva dentro asoma por arriba (o.fill). Opciones: blink, happy, wide, sad, talk,
+   tears, sleep, legL/legR, wet (mimbre mojado y gotas), mud (barro), scarf (bufanda roja que le regalan),
+   fill: 'ciruelas' | 'pan' | 'lana' | 'tarro' | 'todo' (rebosa) */
+ELENCO.tito = {
+  nombre: 'Tito Mimbre', rol: 'Cestita de mimbre; vecino nuevo de la Ribera', pelicula: 'Algo que traer',
+  voz: { base: 587, paso: 1.05, onda: 'triangle' },
+  pal: { K: PXK, W: [226, 184, 122], w: [198, 152, 96], v: [156, 108, 62], R: [182, 124, 72], r: [140, 92, 52], H: [204, 156, 96], h: [154, 106, 60], b: [118, 80, 46],
+    T: [255, 255, 255], E: [244, 128, 128], j: [92, 66, 44], B: [110, 210, 255], D: [100, 72, 46], U: [168, 128, 86], u: [136, 100, 64],
+    P: [128, 62, 146], p: [92, 40, 112], G: [86, 150, 80], Y: [236, 190, 110], y: [196, 146, 80], F: [255, 140, 190], f: [250, 214, 80],
+    J: [204, 52, 72], L: [250, 248, 240], S: [214, 56, 60], s: [250, 236, 226], N: [120, 170, 236], n: [80, 120, 200] },
+  cell: 2.5, foot: 12,
+  frame(o = {}) {
+    const W = 25, Hh = 30, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    const cx = 12, top = 10, wet = !!o.wet;
+    /* el asa: un arco trenzado sobre la boca de la cesta */
+    for (let y = 1; y <= top; y++) for (let x = 2; x < 23; x++) { const d = Math.hypot((x - cx) / 9.2, (y - top) / 8.6); if (d <= 1 && d > .8) set(x, y, (x + y) % 3 ? (wet ? 'U' : 'H') : (wet ? 'u' : 'h')); }
+    /* lo que lleva dentro (asoma por la boca) */
+    const F = o.fill;
+    if (F) { const items = F === 'ciruelas' ? ['P', 'P', 'p', 'P', 'G'] : F === 'pan' ? ['Y', 'Y', 'y', 'Y'] : F === 'lana' ? ['N', 'S', 'n', 'S'] : F === 'tarro' ? ['J'] : ['Y', 'F', 'J', 'P', 'N', 'G', 'f', 'Y', 'S'];
+      const n = items.length, hi = F === 'todo' ? 5 : 3;
+      for (let i = 0; i < n; i++) { const x0 = 4 + Math.round(i * 15 / Math.max(1, n - 1)), r = F === 'tarro' ? 3 : 2.2, yc = top - 1 - (F === 'todo' ? (i % 3) * 1.4 : 0);
+        for (let y = top - hi; y <= top; y++) for (let x = x0 - 3; x <= x0 + 3; x++) { const d = Math.hypot(x - x0, (y - yc) * 1.1); if (d <= r) set(x, y, items[i]); } }
+      if (F === 'tarro') { for (let x = 9; x <= 15; x++) { set(x, top - 5, 'L'); set(x, top - 4, 'L'); } for (let y = top - 3; y <= top; y++) for (let x = 9; x <= 15; x++) set(x, y, x === 10 ? 'L' : 'J'); }
+      if (F === 'todo') { for (const [x, y] of [[6, 3], [7, 2], [8, 3], [7, 4]]) set(x, y, 'F'); set(7, 3, 'f'); for (const [x, y] of [[17, 2], [18, 1], [19, 2], [18, 3]]) set(x, y, 'F'); set(18, 2, 'f'); } }
+    if (!F) for (let x = 3; x <= 21; x++) { set(x, top - 1, 'b'); if (x > 5 && x < 19) set(x, top - 2, 'b'); }   // la boca vacía, oscura por dentro
+    /* el borde (dos vueltas de mimbre gordo) */
+    for (let y = top; y <= top + 1; y++) for (let x = 1; x <= 23; x++) set(x, y, (x + y) % 2 ? (wet ? 'u' : 'R') : (wet ? 'u' : 'r'));
+    /* el cuerpo trenzado: tiras horizontales y montantes, se estrecha hacia abajo */
+    for (let y = top + 2; y <= top + 15; y++) { const inset = Math.round((y - top - 2) * .2), x0 = 2 + inset, x1 = 22 - inset;
+      for (let x = x0; x <= x1; x++) { const stake = (x + Math.floor((y - top) / 2)) % 3 === 0, band = (y - top) % 2 === 0;
+        set(x, y, stake ? (wet ? 'u' : 'v') : band ? (wet ? 'U' : 'W') : (wet ? 'u' : 'w')); }
+      set(x1, y, wet ? 'u' : 'v'); }
+    for (let x = 6; x <= 18; x++) set(x, top + 16, 'b');
+    /* manchas de barro y gotas */
+    if (o.mud) for (const [x, y] of [[5, 22], [6, 23], [17, 21], [18, 23], [11, 24], [9, 19], [15, 16]]) set(x, y, 'D');
+    if (wet) for (const [x, y] of [[3, 14], [21, 17], [8, 25]]) set(x, y, 'B');
+    /* la cara (sobre una placa más lisa: si no, el trenzado se la come) */
+    const ey = top + 5;
+    for (let y = ey - 1; y <= ey + 5; y++) for (let x = 5; x <= 19; x++) if (g[y][x] === 'v' || g[y][x] === 'w') set(x, y, 'W');
+    for (const x of [7, 15]) { if (o.blink || o.sleep) { set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); set(x + 2, ey + 1, 'K'); }
+      else if (o.happy) { set(x, ey + 1, 'K'); set(x + 1, ey, 'K'); set(x + 2, ey + 1, 'K'); }
+      else { for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 2; dx++) set(x + dx, ey + dy - (o.wide ? 1 : 0), 'K'); set(x, ey - (o.wide ? 1 : 0), 'T'); if (o.wide) { set(x + 1, ey + 2, 'K'); } }
+      if (o.sad && !o.blink) { set(x === 7 ? x + 2 : x - 1, ey - 2, 'K'); set(x === 7 ? x + 1 : x, ey - 2, 'K'); }
+      if (o.tears) { set(x, ey + 3, 'B'); set(x, ey + 4, 'B'); set(x + 1, ey + 5, 'B'); } }
+    set(5, ey + 3, 'E'); set(6, ey + 3, 'E'); set(18, ey + 3, 'E'); set(19, ey + 3, 'E');
+    const my = ey + 4;
+    if (o.talk || o.wide) { set(11, my, 'K'); set(12, my, 'K'); set(13, my, 'K'); set(11, my + 1, 'K'); set(12, my + 1, 'E'); set(13, my + 1, 'K'); set(12, my + 2, 'K'); }
+    else if (o.sad) { set(10, my + 1, 'K'); set(11, my, 'K'); set(12, my, 'K'); set(13, my, 'K'); set(14, my + 1, 'K'); }
+    else if (o.happy || !o.blink) { set(10, my, 'K'); set(11, my + 1, 'K'); set(12, my + 1, 'K'); set(13, my + 1, 'K'); set(14, my, 'K'); }
+    /* la bufanda roja que le regalan (Doña Paz) */
+    if (o.scarf) { for (let x = 1; x <= 23; x++) { set(x, top + 2, x % 4 < 2 ? 'S' : 's'); set(x, top + 3, x % 4 < 2 ? 'S' : 's'); } for (let y = top + 4; y <= top + 9; y++) { set(20, y, y % 2 ? 'S' : 's'); set(21, y, 'S'); } }
+    /* patitas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[8, 0], [15, 1]].forEach(([x0, i]) => { for (let y = top + 17; y <= top + 19 - lift[i]; y++) { set(x0, y, 'j'); set(x0 + 1, y, 'j'); } });
+    const out = g.map(r => r.slice()); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
+    return out;
+  },
+};
+/* DON TARIFA · máquina expendedora de Sinergia S.A.: frente de cristal con chucherías, pantalla con ojos de LED, ranura
+   para monedas, trampilla por boca y cuatro patitas cuadradas. No soporta que algo sea gratis.
+   Opciones: blink, angry, laugh, wide, talk (trampilla abierta), wet (chorreando, la pantalla parpadea), broken (ojos en X:
+   FUERA DE SERVICIO), legL/legR (patas alternas al correr), empty (el cristal vacío: lo escupió todo) */
+ELENCO.tarifa = {
+  nombre: 'Don Tarifa', rol: 'Máquina expendedora de Sinergia S.A.; cobra por todo', pelicula: 'Algo que traer',
+  voz: { base: 110, paso: 1.02, onda: 'square' },
+  pal: { K: PXK, G: [122, 132, 152], g: [92, 100, 120], A: [156, 166, 186], n: [30, 36, 50], S: [170, 176, 190], W: [210, 230, 245],
+    R: [222, 72, 72], Y: [250, 210, 70], P: [236, 120, 180], O: [250, 150, 60], C: [90, 180, 230], V: [120, 200, 120],
+    k: [14, 16, 22], L: [120, 255, 170], X: [255, 84, 70], M: [196, 200, 212], m: [64, 70, 86], b: [70, 150, 230], B: [110, 210, 255], j: [56, 60, 72] },
+  cell: 4.0, foot: 14,
+  frame(o = {}) {
+    const W = 29, Hh = 46, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    /* la caja, con la tapa redondeada y el canto derecho en sombra */
+    for (let y = 1; y <= 40; y++) for (let x = 2; x <= 26; x++) { if (y === 1 && (x < 4 || x > 24)) continue; set(x, y, x >= 24 ? 'g' : x <= 3 ? 'A' : 'G'); }
+    for (let x = 4; x <= 24; x++) set(x, 2, 'A');
+    /* el cristal con sus baldas y chucherías */
+    for (let y = 5; y <= 31; y++) for (let x = 4; x <= 17; x++) set(x, y, 'n');
+    const items = ['R', 'Y', 'P', 'O', 'C', 'V'];
+    for (let row = 0; row < 4; row++) { const yb = 11 + row * 7; for (let x = 4; x <= 17; x++) set(x, yb, 'S');
+      if (!o.empty) for (let k = 0; k < 4; k++) { const c = items[(row * 2 + k) % 6], x0 = 5 + k * 3; for (let y = yb - 4; y < yb; y++) { set(x0, y, c); set(x0 + 1, y, y === yb - 4 ? 'W' : c); } } }
+    for (let y = 6; y <= 12; y++) set(16 - (y - 6), y, 'W');   // reflejo
+    /* el panel: pantalla con los ojos, ranura de monedas, botones */
+    for (let y = 5; y <= 12; y++) for (let x = 19; x <= 25; x++) set(x, y, 'k');
+    const eyes = (c) => { const L = o.broken ? 'X' : c; if (o.broken) { for (const x0 of [19, 23]) for (const [dx, dy] of [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]) set(x0 + dx, 7 + dy, L); }
+      else if (o.blink) { for (const x0 of [20, 23]) { set(x0, 9, L); set(x0 + 1, 9, L); } }
+      else if (o.laugh) { for (const x0 of [20, 23]) { set(x0, 8, L); set(x0 + 1, 7, L); set(x0 + 2 > 25 ? x0 + 1 : x0 + 2, 8, L); } }
+      else if (o.angry) { set(20, 7, L); set(21, 8, L); set(20, 8, L); set(21, 9, L); set(20, 9, L); set(24, 7, L); set(23, 8, L); set(24, 8, L); set(23, 9, L); set(24, 9, L); }
+      else { const h = o.wide ? 3 : 2; for (const x0 of [20, 23]) for (let k = 0; k < h; k++) { set(x0, 8 + k - (o.wide ? 1 : 0), L); set(x0 + 1, 8 + k - (o.wide ? 1 : 0), L); } } };
+    if (!(o.wet && o.flicker)) eyes(o.angry || o.broken ? 'X' : 'L');
+    for (let x = 19; x <= 25; x++) set(x, 11, 'k');
+    if (!o.broken) for (let x = 20; x <= 24; x++) if (x % 2 === 0) set(x, 11, o.angry ? 'X' : 'L');   // la boca de LED (el precio)
+    for (let y = 14; y <= 18; y++) for (let x = 20; x <= 24; x++) set(x, y, 'M'); for (let y = 15; y <= 17; y++) set(22, y, 'K');
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { set(20 + c * 3, 21 + r * 3, 'b'); set(21 + c * 3, 21 + r * 3, 'b'); }
+    /* la trampilla (su boca) */
+    for (let y = 34; y <= 37; y++) for (let x = 5; x <= 17; x++) set(x, y, 'k');
+    if (o.talk || o.laugh || o.wide) { for (let x = 6; x <= 16; x++) set(x, 36, 'R'); for (let x = 6; x <= 16; x++) set(x, 34, 'm'); }
+    else for (let x = 5; x <= 17; x++) { set(x, 34, 'm'); set(x, 35, 'm'); }
+    /* el logo de Sinergia: una franja gris clara arriba */
+    for (let x = 6; x <= 22; x++) set(x, 3, 'M');
+    /* el agua que chorrea */
+    if (o.wet) for (const [x, y] of [[3, 12], [3, 20], [26, 16], [10, 33], [14, 39], [22, 30], [6, 41]]) { set(x, y, 'B'); set(x, y + 1, 'B'); }
+    /* las cuatro patitas cuadradas */
+    const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0]; [[4, 0], [10, 1], [17, 0], [23, 1]].forEach(([x0, i]) => { for (let y = 41; y <= 43 - lift[i]; y++) { set(x0, y, 'j'); set(x0 + 1, y, 'j'); } });
+    const out = g.map(r => r.slice()); for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) out[y][x] = 'K';
+    return out;
+  },
+};
+/* =====================================================================
+   EL JURAMENTO ROTO (la película que estrena el Cine de Almagre) · los magos-vela de la Academia Cirial
+   Cada mago es una vela: su magia es su llama (el color dice su casa) y su varita flota a su lado (la dibuja la escena).
+   Casas (originales): Brasa (rojo y oro), Cobalto (azul y bronce), Verdín (verde y plata), Ámbar (amarillo y negro).
+   Opciones comunes: blink, happy, wide, sad, angry, hurt (ojos > <), talk, smirk, tears, sleep, legL/legR, lidded (párpado),
+     flame ('brasa' | 'cobalto' | 'verdin' | 'ambar' | 'oro' | 'blanco' | 'negro' | 'off'), fk (tamaño de la llama 0…1,6), fl (cuadro del parpadeo 0…3),
+     smoke (hilo de humo; con la llama apagada), scarf (casa de la bufanda o false), thread (hilo rojo en la base), ribbon (cinta verde atada encima),
+     mark (marca roja en la base), gold (el hilo ya de oro), nino (de pequeños: velitas de cumpleaños con espiral)
+   El grid lleva grid.flameRow (la fila del centro de la llama): velaTip() da su altura en el mundo.
+   ===================================================================== */
+const VELA_FLAME = { brasa: ['1', '2', '3'], cobalto: ['4', '5', '6'], verdin: ['7', '8', '9'], ambar: ['!', '"', '#'], oro: ['$', '%', '&'], blanco: ['(', ')', '*'], negro: ['-', '=', '+'] };
+const VELA_FK = new Set(Object.values(VELA_FLAME).flat().concat(['G', 'g']));
+const VELA_SCARF = { brasa: ['<', '>'], cobalto: ['[', ']'], verdin: ['{', '}'], ambar: ['^', '~'] };
+const VELA_PAL = { K: PXK, T: [255, 255, 255], E: [244, 128, 128], B: [110, 210, 255], k: [46, 34, 32], j: [70, 54, 44], X: [222, 34, 52], x: [150, 20, 36], V: [70, 180, 96], v: [40, 124, 66],
+  S: [214, 222, 232], s: [150, 160, 176], G: [176, 176, 186, 200], g: [130, 130, 142, 150], H: [204, 146, 74], h: [150, 100, 52], Y: [255, 214, 90],
+  '1': [222, 64, 30], '2': [255, 146, 40], '3': [255, 236, 156], '4': [44, 84, 226], '5': [96, 166, 255], '6': [224, 242, 255],
+  '7': [34, 148, 74], '8': [96, 226, 118], '9': [226, 255, 214], '!': [224, 152, 20], '"': [255, 208, 62], '#': [255, 248, 204],
+  '$': [214, 150, 36], '%': [255, 216, 90], '&': [255, 255, 232], '(': [176, 190, 216], ')': [226, 234, 250], '*': [255, 255, 255], '-': [22, 34, 26], '=': [44, 96, 54], '+': [130, 210, 130],
+  '<': [198, 38, 46], '>': [244, 192, 60], '[': [52, 82, 184], ']': [196, 134, 70], '{': [40, 134, 72], '}': [206, 212, 222], '^': [244, 198, 50], '~': [44, 40, 44] };
+function velaFrame(S, o = {}) {
+  const kid = !!(o.nino && S.kid), w = kid ? S.kid.w : S.w, bh = kid ? S.kid.h : S.h, FH = kid ? 10 : 14, W = 30, cx = 15, top = FH + 1;
+  const holder = !kid && S.holder ? 4 : 0, Hh = top + bh + holder + 4, x0 = cx - w, x1 = cx + w - 1;
+  const g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; }, at = (x, y) => g[y] && g[y][x];
+  /* el cuerpo: cilindro con canto en sombra y una veta de brillo (de pequeños, la espiral de las velitas de cumpleaños) */
+  for (let y = top; y < top + bh; y++) for (let x = x0; x <= x1; x++) { if (y === top && (x === x0 || x === x1)) continue;
+    set(x, y, kid ? (y > top + 6 && ((x - y) % 4 + 4) % 4 < 2 ? 'P' : 'C') : x >= x1 - 1 ? 'c' : x === x0 + 1 && y > top + 1 ? 'L' : 'C'); }
+  if (kid) for (let y = top; y < top + bh; y++) set(x1, y, 'c');
+  /* la boca de la vela: el charco de cera derretida y las gotas que caen por el borde */
+  for (let x = x0 + 1; x <= x1 - 1; x++) set(x, top, 'D');
+  for (const [dx, len] of (kid ? [] : S.drips || [])) { const x = dx < 0 ? x1 + dx + 1 : x0 + dx; for (let k = 1; k <= len; k++) set(x, top + k, 'D'); if (len > 2) set(x, top + len + 1, 'L'); }
+  /* el pelo de Ofelia: una gota larga y lisa que cae por un lado, por delante del hombro */
+  if (S.hair && !kid) { const L = Math.round(bh * .7);
+    for (let x = x0; x <= cx + 1; x++) { set(x, top - 1, x === cx + 1 ? 'd' : 'D'); set(x, top, x > cx - 2 ? 'd' : 'D'); }   // el flequillo de lado
+    for (let y = top - 1; y <= top + L; y++) { set(x0 - 1, y, 'D'); set(x0, y, y % 4 === 1 ? 'd' : 'D'); }   // el mechón que cae por delante
+    set(x0 - 1, top + L + 1, 'd'); set(x0 - 2, top + L - 1, 'D'); set(x0 - 2, top + L, 'd'); }
+  /* el pábilo */
+  const wx = cx - 1 + (S.bent && !kid ? 1 : 0); set(cx - 1, top - 1, 'k'); if (S.bent && !kid) { set(cx, top - 2, 'k'); set(cx + 1, top - 2, 'k'); } else set(cx - 1, top - 2, 'k');
+  /* la llama */
+  const fname = o.flame === undefined ? S.house : o.flame, FK = VELA_FLAME[fname];
+  let flameRow = top - 5;
+  if (FK && (o.fk ?? 1) > .05) {
+    const st = kid ? 'small' : S.flameStyle || 'straight', fk = o.fk ?? 1, ph = (o.fl ?? 0) % 4,
+      fh = Math.max(3, Math.round(({ wild: 11, neat: 12, small: 7, straight: 9, big: 12 })[st] * fk)), fw = ({ wild: 3.4, neat: 2.4, small: 2.1, straight: 2.8, big: 4.6 })[st] * Math.min(1.25, .5 + .5 * fk),
+      fb = top - (S.bent && !kid ? 3 : 2), lean = S.lean ?? 0;
+    flameRow = Math.round(fb - fh * .38);
+    for (let y = fb; y >= fb - fh; y--) { const u = (fb - y) / fh, r = fw * (u < .3 ? .55 + u / .3 * .45 : Math.pow(Math.max(0, 1 - (u - .3) / .7), .85)),
+        c0 = wx + .5 + lean * u * fh * .35 + Math.sin(ph * 1.7 + u * 5) * .9 * u;
+      for (let x = 0; x < W; x++) { let d = Math.abs(x + .5 - c0);
+        if (st === 'wild' && u > .3) for (const sx of [-1, 1]) { const uu = (u - .3) / .7, cc = c0 + sx * fw * (.55 + .5 * uu) + Math.sin(ph * 2.3 + sx) * .6, rr = fw * .42 * Math.max(0, 1 - uu * (1.05 + .3 * Math.sin(ph * 1.3 + sx * 2))); if (Math.abs(x + .5 - cc) <= rr) d = Math.min(d, r * .8); }
+        if (d <= r) set(x, y, d <= r * .34 && u < .5 ? FK[2] : d <= r * .64 && u < .78 ? FK[1] : FK[0]); } }
+  } else if (o.smoke) { const ph = (o.fl ?? 0) % 4; for (let k = 0; k < 7; k++) { const y = top - 3 - k, x = wx + Math.round(Math.sin(k * .9 + ph * 1.6) * 1.2); set(x, y, k % 2 ? 'g' : 'G'); } }
+  if (!FK || (o.fk ?? 1) <= .05) set(wx, top - 2, o.smoke ? 'x' : 'k');
+  /* el cono de los Apagadores (tapa la llama) */
+  if (S.cone && !kid) { for (let y = top - 9; y <= top; y++) { const hw = Math.round((y - (top - 9)) * .62) + 1; for (let x = cx - hw; x <= cx + hw - 1; x++) set(x, y, x >= cx + hw - 2 ? 'g' : 'G'); }
+    for (let k = 0; k < 7; k++) set(cx + 1 + k, top - 10 - Math.round(k * .6), 'h'); set(cx, top - 10, 'k'); for (let x = cx - 8; x <= cx + 7; x++) set(x, top + 1, 's'); }
+  /* la cara */
+  const ey = top + (kid ? 3 : Math.max(4, Math.round(bh * (S.eyeK ?? .26)))), es = S.es ?? Math.max(2, Math.round(w * .45)), E = kid ? [cx - 3, cx + 1] : [cx - es - 2, cx + es];
+  const lid = o.lidded ?? (S.lidded && !o.wide && !o.happy && !o.sad && !o.hurt);
+  for (const [i, x] of E.entries()) {
+    if (o.blink || o.sleep) { set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); if (!kid) set(i ? x + 1 : x, ey + 1, 'K'); }
+    else if (o.hurt) { const L = i === 0; set(x, ey, 'K'); set(x + 1, ey + 1, 'K'); set(x, ey + 2, 'K'); if (!L) { set(x, ey, '.'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 2, 'K'); set(x, ey + 2, '.'); } for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 2; dx++) if (at(x + dx, ey + dy) === '.') set(x + dx, ey + dy, 'C'); }
+    else if (o.happy) { set(x, ey + 1, 'K'); set(x + 1, ey, 'K'); set(x + 2 > x1 ? x + 1 : x + 2, ey + 1, kid ? at(x + 2, ey + 1) : 'K'); }
+    else { const tall = kid ? 2 : 3, up = o.wide ? 1 : 0; for (let dy = -up; dy < tall; dy++) for (let dx = 0; dx < 2; dx++) set(x + dx, ey + dy, 'K'); set(x, ey - up, 'T'); if (o.wide && !kid) set(x + 1, ey + 1, 'T');
+      if (lid) { set(x, ey, 'K'); set(x + 1, ey, 'K'); set(i ? x + 2 : x - 1, ey, 'K'); set(x, ey + 1, 'T'); }
+      if (S.lashes) set(i ? x + 2 : x - 1, ey - up - 1, 'K'); }
+    if ((o.angry || o.sad) && !kid) { const inner = i === 0 ? x + 1 : x, outer = i === 0 ? x : x + 1, hi = o.angry ? outer : inner, lo = o.angry ? inner : outer; set(hi, ey - 3, 'K'); set(lo, ey - 2, 'K'); }
+    if (o.tears) { set(x, ey + 3, 'B'); set(x, ey + 4, 'B'); }
+    if (S.glasses && !kid) { for (let dx = -1; dx <= 2; dx++) { set(x + dx, ey - 1, 'S'); set(x + dx, ey + 3, 'S'); } for (let dy = -1; dy <= 3; dy++) { set(x - 1, ey + dy, 'S'); set(x + 2, ey + dy, 'S'); } }
+  }
+  if (S.glasses && !kid) for (let x = E[0] + 3; x < E[1] - 1; x++) set(x, ey, 'S');
+  if (S.earrings && !kid) { set(x0 - 1, ey + 3, 'S'); set(x0 - 1, ey + 4, 's'); set(x1 + 1, ey + 3, 'S'); set(x1 + 1, ey + 4, 's'); }
+  set(E[0] - 1, ey + (kid ? 2 : 3), 'E'); set(E[1] + 2, ey + (kid ? 2 : 3), 'E');
+  const my = ey + (kid ? 3 : 4), mx = cx - 1;
+  if (o.talk || o.wide) { if (kid) { set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx, my + 1, 'E'); set(mx + 1, my + 1, 'K'); } else { set(mx - 1, my, 'K'); set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx - 1, my + 1, 'K'); set(mx, my + 1, 'E'); set(mx + 1, my + 1, 'K'); set(mx, my + 2, 'K'); } }
+  else if (o.smirk) { set(mx - 1, my + 1, 'K'); set(mx, my + 1, 'K'); set(mx + 1, my, 'K'); }
+  else if (o.sad || o.hurt) { set(mx - 1, my + 1, 'K'); set(mx, my, 'K'); set(mx + 1, my, 'K'); set(mx + 2, my + 1, 'K'); }
+  else if (o.happy) { set(mx - 2, my, 'K'); set(mx - 1, my + 1, 'K'); set(mx, my + 1, 'K'); set(mx + 1, my + 1, 'K'); set(mx + 2, my, 'K'); }
+  else if (o.angry) { set(mx - 1, my + 1, 'K'); set(mx, my + 1, 'K'); set(mx + 1, my + 1, 'K'); }
+  else { set(mx, my + 1, 'K'); set(mx + 1, my + 1, 'K'); }
+  /* la bufanda de la casa (dos vueltas a rayas y una punta que cuelga) */
+  const sc = o.scarf === undefined ? (kid ? false : S.house) : o.scarf, SC = VELA_SCARF[sc];
+  if (SC && !S.cone) { const sy = my + 3; for (let y = sy; y <= sy + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) set(x, y, Math.floor((x + (y - sy)) / 2) % 2 ? SC[1] : SC[0]);
+    for (let y = sy + 2; y <= sy + 5; y++) { set(x1 - 3, y, y % 2 ? SC[1] : SC[0]); set(x1 - 2, y, y % 2 ? SC[0] : SC[1]); } }
+  /* el hilo rojo del juramento (de oro al final), la cinta verde de Ofelia y la marca */
+  const ty = top + bh - (kid ? 2 : 3);
+  if (o.thread) { const c = o.gold ? 'Y' : 'X'; for (let x = x0 - 1; x <= x1 + 1; x++) set(x, ty, c); set(x0 - 1, ty + 1, c); set(x0 - 2, ty + 2, c); set(x0, ty - 1, o.gold ? 'H' : 'x'); }
+  if (o.ribbon) { for (let x = x0 - 1; x <= x1 + 1; x++) set(x, ty - 1, x % 2 ? 'V' : 'v'); set(x1 + 1, ty - 2, 'V'); set(x1 + 2, ty - 2, 'V'); set(x1 + 2, ty, 'V'); set(x1 + 3, ty + 1, 'v'); }
+  if (o.mark) for (const [dx, dy] of [[2, -4], [3, -5], [3, -3], [4, -4], [2, -2]]) set(x0 + dx, ty + dy + 2, 'X');
+  /* el candelero de bronce (Lucio) */
+  let base = top + bh;
+  if (holder) { for (let x = x0 - 2; x <= x1 + 2; x++) { set(x, base, 'H'); set(x, base + 1, x >= x1 ? 'h' : 'H'); } for (let y = base + 2; y < base + 4; y++) for (let x = cx - 3; x <= cx + 2; x++) set(x, y, x >= cx + 1 ? 'h' : 'H'); base += 4; }
+  /* patitas */
+  const lift = [o.legL ? 1 : 0, o.legR ? 1 : 0], lx = kid ? [cx - 3, cx + 1] : [cx - 4, cx + 2];
+  lx.forEach((xa, i) => { for (let y = base; y <= base + 2 - lift[i]; y++) { set(xa, y, 'j'); set(xa + 1, y, 'j'); } });
+  /* contorno exterior (la llama y el humo, sin contorno) */
+  const out = g.map(r => r.slice());
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const c = g[y + dy] && g[y + dy][x + dx]; return c && c !== '.' && c !== 'K' && !VELA_FK.has(c); })) out[y][x] = 'K';
+  out.flameRow = flameRow; return out;
+}
+const velaDef = (id, nombre, rol, pal, spec, voz, extra = {}) => { ELENCO[id] = { nombre, rol, pelicula: 'El Juramento Roto (Cine de Almagre)', voz, pal: { ...VELA_PAL, ...pal }, cell: 2.5, foot: 14, house: spec.house, vw: spec.w, vh: spec.h + (spec.holder ? 4 : 0), ...extra, frame(o = {}) { return velaFrame(spec, o); } }; };
+/* la altura de la llama en el mundo (para su luz) */
+function velaTip(id, f = {}, k = 1) { const c = elencoCanvas(id, f); return (c.height - (c.grid.flameRow ?? 0)) * ELENCO[id].cell * k; }
+/* CANDELA ROJAS · vela gruesa de cera carmesí, llama salvaje de tres lenguas (su melena). Brasa. No le tiene miedo a nada. */
+velaDef('candela', 'Candela Rojas', 'Maga de Brasa; salta antes de mirar', { C: [222, 72, 64], c: [176, 46, 48], L: [255, 152, 132], D: [255, 196, 176], P: [255, 214, 90] },
+  { w: 9, h: 18, house: 'brasa', flameStyle: 'wild', drips: [[2, 3], [5, 1], [-3, 4]], kid: { w: 4, h: 12 } }, { base: 520, paso: 1.06, onda: 'square' });
+/* LUCIO VELARDE · cirio alto y estrecho de cera azul en un candelero de bronce; llama azul, lisa y echada hacia atrás. Cobalto. Ambicioso. */
+velaDef('lucio', 'Lucio Velarde', 'Mago de Cobalto; quiere ser la Primera Llama', { C: [118, 150, 214], c: [80, 106, 168], L: [196, 214, 246], D: [226, 236, 255], P: [214, 180, 110] },
+  { w: 6, h: 24, house: 'cobalto', flameStyle: 'neat', lean: -.5, lidded: true, holder: true, drips: [[1, 2], [-2, 3]], es: 2, kid: { w: 4, h: 14 } }, { base: 196, paso: 1.03, onda: 'square' });
+/* PÁBILO · velita de cera color marfil, bajita, con el pábilo torcido (su pelo revuelto) y una llama pequeña. Callado; observa. Brasa → Verdín. */
+velaDef('pabilo', 'Pábilo', 'Mago callado; su llama cambia de color', { C: [240, 228, 202], c: [204, 188, 158], L: [255, 250, 234], D: [255, 253, 244], P: [222, 70, 64] },
+  { w: 7, h: 14, house: 'brasa', flameStyle: 'small', bent: true, drips: [[1, 2], [-2, 1]], es: 3, kid: { w: 4, h: 11 } }, { base: 330, paso: 1.04, onda: 'triangle' });
+/* OFELIA LACRE · vela de lacre verde oscuro con una gota larga y rubia platino que le cae por un lado (su melena), aros de plata y la cabeza ladeada.
+   Verdín. Fría por fuera, cálida por dentro. */
+velaDef('ofelia', 'Ofelia Lacre', 'Maga de Verdín; mira desde lejos', { C: [44, 112, 82], c: [28, 80, 58], L: [92, 164, 124], D: [238, 226, 172], d: [196, 180, 124], P: [214, 222, 232] },
+  { w: 7, h: 21, house: 'verdin', flameStyle: 'straight', hair: true, earrings: true, lashes: true, es: 3, drips: [[-2, 2]], kid: { w: 4, h: 13 } }, { base: 440, paso: 1.05, onda: 'triangle' });
+/* DOÑA CIRILA MAYORAL · cirio de iglesia, ancho y lleno de goterones, con gafas; directora de la Academia Cirial. Llama de oro. */
+velaDef('cirila', 'Doña Cirila Mayoral', 'Directora de la Academia Cirial', { C: [246, 240, 226], c: [208, 198, 178], L: [255, 255, 250], D: [255, 255, 255] },
+  { w: 11, h: 26, house: 'oro', flameStyle: 'big', glasses: true, es: 4, drips: [[1, 4], [3, 2], [6, 6], [-2, 3], [-5, 5], [9, 2]] }, { base: 240, paso: 1.02, onda: 'triangle' }, { cell: 2.6 });
+/* LOS APAGADORES · velas grises con el cono de apagar por casco: la guardia del Consejo de la Mecha */
+velaDef('apagador', 'Apagador', 'Guardia del Consejo de la Mecha', { C: [150, 150, 160], c: [116, 116, 128], L: [196, 196, 206], D: [210, 210, 220] },
+  { w: 7, h: 18, house: 'blanco', cone: true, es: 3 }, { base: 150, paso: 1.02, onda: 'square' });
+/* alumnos de la Academia (relleno): formas y ceras distintas; la casa va en la llama y en la bufanda */
+const VELA_ALUMNOS = [['brasa', 7, 15, [236, 206, 150]], ['cobalto', 6, 18, [190, 200, 226]], ['verdin', 8, 13, [200, 220, 200]], ['ambar', 7, 16, [250, 224, 150]],
+  ['brasa', 8, 12, [240, 170, 150]], ['cobalto', 7, 14, [150, 170, 220]], ['verdin', 6, 17, [170, 196, 186]], ['ambar', 8, 14, [236, 196, 120]]];
+VELA_ALUMNOS.forEach(([house, w, h, col], i) => velaDef('vela' + (i + 1), 'Alumno de ' + house, 'Alumno de la Academia Cirial', { C: col, c: col.map(v => Math.round(v * .78)), L: col.map(v => Math.min(255, v + 30)), D: col.map(v => Math.min(255, v + 44)) },
+  { w, h, house, flameStyle: i % 3 ? 'straight' : 'small', bent: i % 4 === 1, drips: [[1 + (i % 3), 1 + (i % 2) * 2], [-2, 2 + (i % 3)]], es: Math.max(2, Math.round(w * .4)) }, { base: 300 + i * 40, paso: 1.04, onda: i % 2 ? 'square' : 'triangle' }));
+/* =====================================================================
+   DESDE REJILLA CON AMOR · Madame Dúplex y Lina, la becaria 47
+   ===================================================================== */
+/* MADAME DÚPLEX · fotocopiadora de la planta 50 de Sinergia S.A. Imprime a doble cara y tiene dos caras: la de delante, amable y con
+   pestañas, labios rojos y un sombrerito con redecilla; la de detrás (o.back), fría, con la etiqueta BANDEJA 2. Ruedas abajo.
+   Opciones: blink, happy, wide, angry, laugh, back (la otra cara), scan (la barra de luz encendida bajo la tapa),
+   jam (atasco: folios por todas las ranuras, ojos en espiral y el piloto rojo), print (sale un folio por la bandeja). */
+ELENCO.duplex = {
+  nombre: 'Madame Dúplex', rol: 'Fotocopiadora de la planta 50 de Sinergia S.A.; quiere fotocopiar Almagre en gris', pelicula: 'Desde Rejilla con amor',
+  voz: { base: 392, paso: 1.05, onda: 'triangle' },
+  pal: { K: PXK, W: [226, 226, 222], w: [184, 184, 182], L: [246, 246, 242], g: [70, 76, 86], G: [110, 118, 130], B: [150, 240, 255], b: [90, 200, 230], P: [252, 252, 248], p: [214, 214, 210],
+    R: [210, 40, 64], r: [140, 24, 40], k: [36, 36, 42], S: [120, 220, 150], s: [60, 120, 80], T: [255, 255, 255], E: [244, 150, 160], H: [40, 34, 44], N: [90, 84, 100], Y: [255, 214, 90], O: [255, 130, 60] },
+  cell: 3.0, foot: 15, faceRect: [3, 2, 28, 24],
+  frame(o = {}) {
+    const W = 31, Hh = 32, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; }, back = !!o.back;
+    /* el cuerpo: más ancho que alto, luz arriba y sombra a la derecha; la tapa de cristal encima */
+    const X0 = 3, X1 = 27, Y0 = 9, Y1 = 27;
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) set(x, y, y === Y0 ? 'L' : x > X1 - 2 || y > Y1 - 1 ? 'w' : back ? 'w' : 'W');
+    for (let x = X0; x <= X1; x++) { set(x, 7, 'G'); set(x, 8, o.scan ? 'B' : 'g'); }
+    for (let x = X0 + 1; x < X1; x++) set(x, 6, 'G');
+    if (o.scan) for (let x = X0; x <= X1; x++) set(x, 9, 'b');
+    /* la bandeja de originales encima de la tapa, con un folio */
+    for (let x = 4; x <= 9; x++) { set(x, 5, 'p'); set(x, 4, 'P'); } set(3, 5, 'G'); set(10, 5, 'G');
+    /* el sombrerito con redecilla (solo la cara de delante) */
+    if (!back) { for (let x = 15; x <= 22; x++) { set(x, 4, 'H'); set(x, 5, 'H'); } for (let x = 16; x <= 21; x++) set(x, 3, 'H'); set(20, 2, 'R'); set(21, 2, 'R'); set(21, 1, 'R');
+      for (let x = 14; x <= 23; x += 2) set(x, 6, 'N'); }
+    /* la bandeja de salida a la izquierda y el panel de mandos a la derecha */
+    for (let y = 18; y <= 20; y++) { set(0, y, 'p'); set(1, y, 'p'); set(2, y, 'p'); } if (o.print || o.jam) for (let x = 0; x <= 2; x++) set(x, 17, 'P');
+    for (let y = 11; y <= 14; y++) for (let x = 23; x <= 26; x++) set(x, y, y === 11 || x === 23 ? 'k' : (o.jam ? 'R' : 'S'));
+    set(24, 16, o.jam ? 'R' : 'Y'); set(26, 16, 'G'); set(24, 18, 'G'); set(26, 18, 'G');
+    /* la cara */
+    const ey = 13;
+    if (back) {   /* la cara de detrás: ojos en ranura, boca recta, la etiqueta */
+      for (const x of [8, 16]) { set(x, ey, 'K'); set(x + 1, ey, 'K'); set(x + 2, ey, 'K'); if (o.angry) { set(x, ey - 1, 'k'); set(x + 2, ey - 2, 'k'); } }
+      for (let x = 10; x <= 16; x++) set(x, ey + 5, 'K');
+      for (let y = 22; y <= 24; y++) for (let x = 7; x <= 19; x++) set(x, y, y === 22 || y === 24 ? 'k' : 'P');
+    } else if (o.jam) { for (const x of [8, 16]) { set(x, ey - 1, 'K'); set(x + 2, ey - 1, 'K'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 2, ey + 1, 'K'); } for (let x = 11; x <= 15; x++) set(x, ey + 5, x % 2 ? 'K' : 'r'); }
+    else {
+      for (const x of [8, 16]) { const L = x < 12;
+        if (o.blink) { for (let d = -1; d <= 2; d++) set(x + d, ey + 1, 'K'); set(L ? x - 2 : x + 3, ey, 'K'); }
+        else if (o.happy || o.laugh) { set(x - 1, ey + 1, 'K'); set(x, ey, 'K'); set(x + 1, ey, 'K'); set(x + 2, ey + 1, 'K'); set(L ? x - 2 : x + 3, ey, 'K'); }
+        else { set(x, ey, 'T'); set(x + 1, ey, 'K'); set(x, ey + 1, 'K'); set(x + 1, ey + 1, 'K'); for (let d = -1; d <= 2; d++) set(x + d, ey - 1, 'K'); set(L ? x - 2 : x + 3, ey - 2, 'K');
+          if (o.wide) { set(x, ey + 2, 'K'); set(x + 1, ey + 2, 'K'); for (let d = -1; d <= 2; d++) set(x + d, ey - 1, '.'); set(x, ey - 1, 'K'); set(x + 1, ey - 1, 'K'); set(L ? x - 1 : x + 2, ey - 2, 'K'); } }
+        if (o.angry) { set(L ? x - 1 : x + 2, ey - 3, 'k'); set(x, ey - 3, 'k'); set(x + 1, ey - 2, 'k'); set(L ? x + 2 : x - 1, ey - 2, 'k'); } }
+      set(6, ey + 3, 'E'); set(7, ey + 3, 'E'); set(19, ey + 3, 'E'); set(20, ey + 3, 'E'); set(18, ey + 4, 'k');   // colorete y lunar
+      if (o.laugh) { for (let x = 11; x <= 15; x++) { set(x, ey + 4, 'R'); set(x, ey + 6, 'R'); } set(10, ey + 5, 'R'); set(16, ey + 5, 'R'); for (let x = 11; x <= 15; x++) set(x, ey + 5, 'r'); }
+      else if (o.angry) { for (let x = 11; x <= 15; x++) set(x, ey + 5, 'R'); set(11, ey + 6, 'R'); set(15, ey + 6, 'R'); }
+      else { set(11, ey + 4, 'R'); set(12, ey + 5, 'R'); set(13, ey + 5, 'R'); set(14, ey + 5, 'R'); set(15, ey + 4, 'R'); set(12, ey + 4, 'R'); set(14, ey + 4, 'R'); }
+    }
+    /* el cajón del papel y las ruedas */
+    for (let x = X0 + 2; x <= X1 - 6; x++) set(x, 25, 'k'); set(14, 26, 'G'); set(15, 26, 'G');
+    for (const x of [5, 6, 23, 24]) { set(x, 28, 'k'); set(x, 29, 'k'); }
+    /* atasco: folios por las ranuras */
+    if (o.jam) { for (const [x, y] of [[1, 8], [2, 7], [28, 8], [29, 9], [13, 6], [15, 5], [9, 26], [21, 26]]) set(x, y, 'P'); for (let y = 21; y <= 23; y++) { set(0, y, 'P'); set(1, y, 'p'); } }
+    return gridOutline(g);
+  },
+};
+/* LINA · la becaria nº 47: caja de cartón clarito con un lazo rosa en la diadema, corbata rosa y pestañas. Desde la fiesta de Fermín
+   en Rejilla sonríe a escondidas (los ojos, con brillo: ya no es del todo corporativa). Opciones de becario + sad. */
+npcDef('lina', 'Lina', 'Becaria nº 47 de Sinergia; escribe a A.G.U.A. «desde Rejilla, con amor»', { C: [218, 178, 124], c: [184, 140, 90], A: [244, 228, 186], R: [236, 110, 150], P: [246, 120, 170], p: [200, 80, 130], h: [40, 40, 46], m: [120, 124, 132] }, BOX, 5, { base: 349, paso: 1.05, onda: 'triangle' },
+  (g, cx, o) => { for (let r = 1; r <= 13; r++) g[r][cx - 1] = 'A'; for (let c = cx - 6; c < cx + 6; c++) g[1][c] = 'c';
+    for (const [x, y, c] of [[cx - 3, 10, 'R'], [cx - 2, 10, 'R'], [cx - 1, 10, 'p'], [cx, 10, 'p'], [cx + 1, 10, 'R'], [cx + 2, 10, 'R'], [cx - 3, 11, 'R'], [cx + 2, 11, 'R'], [cx - 3, 9, 'R'], [cx + 2, 9, 'R']]) g[y][x] = c;   // pajarita
+    for (let c = cx - 5; c < cx + 6; c++) g[0][c] = 'h'; g[2][cx - 7] = 'h'; g[3][cx - 7] = 'h';
+    for (const [x, y, c] of [[cx + 2, 0, 'P'], [cx + 3, 0, 'p'], [cx + 4, 0, 'P'], [cx + 1, 0, 'P'], [cx + 5, 0, 'P']]) g[y][x] = c;   // el lazo
+    if (o.sad) { g[4][cx - 3] = 'K'; g[4][cx + 2] = 'K'; } });
+Object.assign(ELENCO.lina, { pelicula: 'Desde Rejilla con amor' });
+/* =====================================================================
+   AL SERVICIO SECRETO DEL ESTANQUE · el Profesor Témpano, los cubitos, Ramiro de pingüino y Lina de invierno
+   ===================================================================== */
+/* EL PROFESOR TÉMPANO · congelador industrial vertical (el del sótano de la cafetería de Sinergia, 1994). Esmalte blanco con sombras
+   azules, escarcha en la cabeza (cejas) y bigote de carámbanos; la cara va en el panel de arriba y la puerta, debajo, con el tirador
+   cromado, el termómetro y la placa. Opciones: blink, happy, angry, wide, sad, talk (el bigote se mueve), blow (aliento por la boca
+   y la rejilla), open (puerta abierta: estantes, luz y la tarta de 1994), warm 0…1 (se le derrite la escarcha y el termómetro sube). */
+ELENCO.tempano = {
+  nombre: 'Profesor Témpano', rol: 'Congelador industrial jubilado de la cafetería de Sinergia; quiere congelar Almagre para que nada cambie', pelicula: 'Al servicio secreto del estanque',
+  voz: { base: 131, paso: 1.02, onda: 'sine' },
+  pal: { K: PXK, E: [230, 238, 242], e: [190, 208, 222], d: [146, 168, 188], F: [248, 252, 255], f: [206, 226, 242], I: [214, 238, 252, 220], H: [222, 228, 236], h: [120, 132, 148],
+    k: [40, 46, 60], B: [90, 190, 255], b: [40, 120, 210], T: [255, 255, 255], R: [226, 60, 64], r: [150, 30, 40], G: [150, 162, 176], C: [236, 240, 244], i: [34, 58, 96], j: [56, 90, 140], n: [150, 176, 204], m: [120, 146, 176],
+    L: [210, 240, 255], P: [246, 160, 190], p: [214, 110, 150], Y: [255, 214, 120], W: [250, 246, 236] },
+  cell: 3.4, foot: 13, faceRect: [1, 0, 27, 19],
+  frame(o = {}) {
+    const W = 28, Hh = 45, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; }, warm = clamp(o.warm ?? 0);
+    const X0 = 3, X1 = 24;
+    /* el mueble: panel de arriba (cara), junta, puerta, rejilla y patas */
+    for (let y = 5; y <= 40; y++) for (let x = X0; x <= X1; x++) set(x, y, x >= X1 - 1 ? 'd' : x === X0 || y === 5 ? 'e' : 'E');
+    for (let x = X0; x <= X1; x++) set(x, 18, 'G');
+    for (let y = 41; y <= 42; y++) for (let x = X0; x <= X1; x++) set(x, y, 'k'); for (let x = X0 + 2; x <= X1 - 2; x += 2) set(x, 41, o.blow ? 'F' : 'h');
+    for (const x of [5, 6, 21, 22]) { set(x, 43, 'k'); set(x, 44, 'k'); }
+    /* la escarcha de la cabeza: costra irregular con picos, y carámbanos que cuelgan (menos cuanto más caliente) */
+    const crust = [3, 2, 2, 1, 2, 3, 2, 1, 1, 2, 3, 2, 2, 1, 2, 2, 3, 2, 1, 2, 2, 3, 2, 3];
+    for (let x = X0 - 1; x <= X1 + 1; x++) { const hgt = Math.round((crust[(x + 1) % crust.length] + 2) * (1 - warm * .7)); for (let y = 6 - hgt; y <= 6; y++) set(x, y, y === 6 ? 'f' : 'F'); }
+    if (warm < .6) for (const x of [4, 9, 14, 19, 23]) { set(x, 7, 'I'); if (x % 2) set(x, 8, 'I'); }
+    if (warm > .3) for (const [x, y] of [[6, 8], [12, 7], [20, 8], [24, 9]]) set(x, y, 'L');
+    /* la cara: panel de mandos azul acero (para que la escarcha blanca se lea), cejas de escarcha, ojos, bigote de carámbanos */
+    for (let y = 8; y <= 17; y++) for (let x = 5; x <= 22; x++) set(x, y, y === 8 || x === 5 ? 'm' : 'n');
+    const EY = 11, ex = [8, 16];
+    for (const x0 of ex) { const L = x0 < 12, ang = o.angry ? 1 : 0, sad = o.sad ? 1 : 0;
+      for (let d = -1; d <= 3; d++) { const tilt = ang ? (L ? (d >= 2 ? 1 : 0) : (d <= 0 ? 1 : 0)) : sad ? (L ? (d <= 0 ? 1 : 0) : (d >= 2 ? 1 : 0)) : 0, yy = EY - 2 + tilt; set(x0 + d, yy, 'F'); set(x0 + d, yy - 1, 'F'); }
+      if (o.blink) { set(x0, EY + 1, 'k'); set(x0 + 1, EY + 1, 'k'); set(x0 + 2, EY + 1, 'k'); }
+      else if (o.happy) { set(x0, EY + 1, 'k'); set(x0 + 1, EY, 'k'); set(x0 + 2, EY + 1, 'k'); }
+      else { for (let dy = 0; dy <= 1; dy++) for (let d = 0; d <= 2; d++) set(x0 + d, EY + dy, 'T'); set(x0 + 1, EY + 1, 'k'); set(x0 + 2, EY + 1, 'k'); set(x0 + 2, EY, 'B');
+        if (o.wide) { for (let d = 0; d <= 2; d++) set(x0 + d, EY - 1, 'T'); set(x0 + 1, EY, 'k'); } } }
+    set(21, 9, Math.floor((o.t ?? 0) * 2) % 2 ? 'R' : 'r');   // el piloto rojo
+    const mw = o.talk ? 1 : 0;
+    for (let x = 8; x <= 19; x++) set(x, 13, 'F'); for (let x = 7; x <= 20; x++) set(x, 14, 'F'); for (let x = 9; x <= 18; x++) set(x, 15, x === 13 || x === 14 ? 'n' : 'f');
+    if (warm < .8) { for (const x of [7, 20]) { set(x, 15, 'F'); set(x, 16, 'I'); set(x, 17 - mw, 'I'); } for (const x of [10, 17]) set(x, 16 + (mw && x % 2 ? -1 : 0), 'I'); }
+    if (o.blow || o.wide) for (let y = 15; y <= 16; y++) for (let x = 12; x <= 15; x++) set(x, y, 'k');
+    else if (o.talk) for (let x = 12; x <= 15; x++) set(x, 16, 'k');
+    else if (o.happy) { set(11, 16, 'k'); for (let x = 12; x <= 15; x++) set(x, 17, 'k'); set(16, 16, 'k'); }
+    else if (o.sad) { for (let x = 12; x <= 15; x++) set(x, 16, 'k'); set(11, 17, 'k'); set(16, 17, 'k'); }
+    else for (let x = 12; x <= 15; x++) set(x, 16, 'h');
+    /* la puerta */
+    if (o.open) {
+      for (let y = 19; y <= 40; y++) for (let x = X0 + 1; x <= X1 - 1; x++) set(x, y, y < 21 ? 'L' : x < X0 + 3 || x > X1 - 3 ? 'j' : 'i');
+      for (const y of [26, 33, 39]) for (let x = X0 + 1; x <= X1 - 1; x++) set(x, y, 'G');
+      /* la tarta de 1994 en el estante de arriba: bizcocho rosa, nata, una vela */
+      for (let y = 22; y <= 25; y++) for (let x = 8; x <= 17; x++) set(x, y, y === 22 ? 'W' : y === 24 ? 'P' : 'p'); for (let x = 9; x <= 16; x += 2) set(x, 23, 'W'); set(12, 21, 'R'); set(12, 20, 'Y');
+      for (const [x0, c] of [[6, 'B'], [11, 'Y'], [16, 'P'], [19, 'W']]) for (let y = 29; y <= 32; y++) { set(x0, y, c); set(x0 + 1, y, c); }   // tarros y helados
+      for (let y = 34; y <= 38; y++) for (let x = 7; x <= 20; x++) set(x, y, (x + y) % 3 ? 'f' : 'F');   // el cajón con hielo
+      /* la puerta abierta, de canto, a la izquierda (con su tirador) */
+      for (let y = 18; y <= 41; y++) for (let x = 0; x <= 2; x++) set(x, y, x === 0 ? 'e' : 'E'); for (let y = 24; y <= 34; y++) set(1, y, 'H');
+    } else {
+      for (let y = 22; y <= 34; y++) { set(21, y, 'H'); set(22, y, 'h'); } set(21, 21, 'h'); set(21, 35, 'h');   // el tirador
+      const lvl = Math.round(lerp(4, 13, warm)); for (let y = 22; y <= 36; y++) { set(6, y, 'K'); set(8, y, 'K'); set(7, y, y > 36 - lvl ? (warm > .5 ? 'R' : 'b') : 'C'); } set(7, 21, 'K'); for (let x = 6; x <= 8; x++) set(x, 37, warm > .5 ? 'R' : 'b');   // el termómetro
+      for (let x = 11; x <= 17; x++) { set(x, 36, 'h'); set(x, 38, 'h'); set(x, 37, x % 2 ? 'C' : 'k'); }   // la placa TÉMPANO · 1994
+      for (let y = 20; y <= 39; y++) set(X1 - 1, y, 'd');
+    }
+    return gridOutline(g);
+  },
+};
+/* LOS CUBITOS · cubitos de hielo con patas, translúcidos, con cejas de escarcha; dicen «¡Clinc!». Opciones: blink, wide, happy, talk,
+   legL/legR, angry (por defecto, serios), tie (pajarita: el recepcionista), ski (esquís rojos), cold (aliento). */
+ELENCO.cubito = {
+  nombre: 'Cubito', rol: 'Secuaz del Profesor Témpano: un cubito de hielo con patas', pelicula: 'Al servicio secreto del estanque',
+  voz: { base: 784, paso: 1.08, onda: 'square' },
+  pal: { K: [40, 70, 110], A: [186, 224, 248, 225], a: [140, 192, 230, 230], L: [246, 252, 255, 245], F: [252, 254, 255], k: [24, 34, 56], j: [60, 92, 130], T: [255, 255, 255], R: [220, 60, 60], h: [30, 30, 36] },
+  cell: 2.4, foot: 8,
+  frame(o = {}) {
+    const W = 17, Hh = 19, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    for (let y = 2; y <= 13; y++) for (let x = 2; x <= 14; x++) set(x, y, y <= 3 ? 'L' : x >= 13 || y >= 12 ? 'a' : 'A');
+    for (let y = 4; y <= 9; y++) set(4, y, 'L'); set(5, 4, 'L'); set(4, 10, 'L');   // el brillo
+    for (const x of [3, 9, 12]) set(x, 1, 'F'); set(8, 1, 'F');   // escarcha encima
+    const EY = 7; for (const x0 of [5, 10]) {
+      set(x0 - 1, EY - 2, 'F'); set(x0, EY - 2, 'F'); set(x0 + 1, EY - 2, 'F'); if (!o.happy && !o.wide) { o.angry === false || (set(x0 === 5 ? x0 + 1 : x0 - 1, EY - 1, 'F')); }
+      if (o.blink) { set(x0, EY + 1, 'k'); set(x0 + 1, EY + 1, 'k'); } else if (o.happy) { set(x0, EY, 'k'); set(x0 - 1, EY + 1, 'k'); set(x0 + 1, EY + 1, 'k'); }
+      else { set(x0, EY, 'k'); set(x0, EY + 1, 'k'); set(x0 + 1, EY + 1, 'k'); set(x0 + 1, EY, o.wide ? 'T' : 'k'); if (o.wide) { set(x0, EY - 1, 'k'); set(x0 + 1, EY - 1, 'k'); } } }
+    if (o.talk || o.wide) { set(7, 10, 'k'); set(8, 10, 'k'); set(7, 11, 'k'); set(8, 11, 'k'); } else if (o.happy) { set(6, 10, 'k'); set(7, 11, 'k'); set(8, 11, 'k'); set(9, 10, 'k'); } else { set(7, 10, 'k'); set(8, 10, 'k'); }
+    if (o.tie) { set(6, 13, 'h'); set(7, 13, 'h'); set(8, 13, 'k'); set(9, 13, 'h'); set(10, 13, 'h'); }
+    set(1, 8, 'a'); set(1, 9, 'a'); set(15, 8, 'a'); set(15, 9, 'a');   // bracitos
+    const lens = [3 - (o.legL ? 2 : 0), 3 - (o.legR ? 2 : 0)]; [[5, lens[0]], [10, lens[1]]].forEach(([c0, L]) => { for (let k = 0; k < L; k++) { set(c0, 14 + k, 'j'); set(c0 + 1, 14 + k, 'j'); } });
+    if (o.ski) for (let x = 1; x <= 16; x++) set(x, 17, 'R');
+    return gridOutline(g);
+  },
+};
+/* RAMIRO DE PINGÜINO (el disfraz de la Tetera): cabeza y lomo negros, pechera blanca, pajarita roja; sin fedora */
+ELENCO.pinguino = { ...ELENCO.ramiro, nombre: 'El señor Pingüino', rol: 'Ramiro Lagos disfrazado de pingüino ejecutivo («de la Antártida»)', pelicula: 'Al servicio secreto del estanque',
+  pal: { ...ELENCO.ramiro.pal, G: [36, 38, 50], g: [22, 24, 32], B: [246, 246, 240], W: [246, 246, 240], S: [44, 46, 60], s: [26, 28, 38], R: [214, 50, 60], r: [140, 30, 40] },
+  frame(o = {}) { const g = ELENCO.ramiro.frame({ ...o, spy: false, fedora: false, nohat: true }); for (const [x, c] of [[8, 'R'], [9, 'R'], [10, 'r'], [11, 'R'], [12, 'R']]) if (g[11][x] !== '.') g[11][x] = c; if (!o.blink) { g[8][8] = 'W'; g[9][8] = 'W'; } return g; } };
+/* la bufanda roja de Ramiro (o.scarf) para el invierno: se añade al cuadro de siempre */
+{ const F0 = ELENCO.ramiro.frame; ELENCO.ramiro.pal.R = [206, 46, 54]; ELENCO.ramiro.pal.r = [140, 26, 36];
+  ELENCO.ramiro.frame = function (o = {}) { const g = F0.call(this, o); if (o.scarf) { for (let x = 7; x <= 12; x++) if (g[11][x] !== '.') g[11][x] = x % 2 ? 'R' : 'r'; for (const [x, y] of [[6, 12], [6, 13], [5, 14]]) if (g[y] && g[y][x] !== undefined) g[y][x] = y % 2 ? 'R' : 'r'; } return g; }; }
+/* LINA DE INVIERNO: el gorro de lana rosa con pompón y la bufanda a rayas */
+ELENCO.linaI = { ...ELENCO.lina, nombre: 'Lina', rol: 'Agente en prácticas de A.G.U.A. (antes becaria 47); gorro de pompón y paraguas rosa', pelicula: 'Al servicio secreto del estanque',
+  pal: { ...ELENCO.lina.pal, Q: [214, 60, 84], q: [246, 236, 230] },
+  frame(o = {}) { const g = gridPad(ELENCO.lina.frame(o), 5);
+    gridPut(g, 3, 0, ['.....KKK......', '....KTTTK.....', '....KTTTK.....', '..KKKPPPKKK...', '.KPPpPPpPPpPK.', 'KPPpPPpPPpPPPK', 'KQqQqQqQqQqQqK']);
+    for (let x = 4; x <= 15; x++) { g[13][x] = x % 2 ? 'Q' : 'q'; g[14][x] = x % 2 ? 'q' : 'Q'; } for (let y = 15; y <= 18; y++) { g[y][12] = y % 2 ? 'Q' : 'q'; g[y][13] = 'Q'; }
+    return g; } };
 const NPCS = ['mateo', 'ines', 'lucia', 'anselmo', 'carmen', 'ivan', 'nora'];
 /* ---------- cuadro → lienzo (con caché) ---------- */
 const PX_CACHE = new Map();
@@ -3591,9 +4453,13 @@ function drawCafe(t, o = {}) {
   put(D.z0 + .5, () => drawBell(t, o.opens || []));
   if (o.items) o.items(put, t);
   flush();
+  /* la mañana fría entra por el ventanal de la izquierda, con su polvo */
+  luzCafe(t, [220, 234, 255], .1);
   if (o.fx) o.fx(t);
   lightsComp(0);
 }
+/* la luz del ventanal (pared izquierda, z 220…560) sobre el suelo y las mesas */
+function luzCafe(t, col, a) { luzVentana(t, { pts: [[MO.X0, -260, 220], [MO.X0, -260, 560], [MO.X0, -60, 560], [MO.X0, -60, 220]], dir: [1, .62, .22], a, dust: 70, col }); }
 function drawVitrine(t) {
   const x0 = -300, x1 = -40, z0 = 652, z1 = 744, top = MO.CT.top, h = 66;
   bill(MOX.pastry, x0 + 6, top - 8, 700);
