@@ -101,6 +101,8 @@ function drawCasita(t, o = {}) {
     ctx.fillStyle = 'rgb(60,56,50)'; ctx.fillRect(p[0] + sw - 9 * s, p[1], 18 * s, 4 * s); ctx.fillStyle = cssc(mixc([200, 190, 170], [255, 230, 160], lamp), .9); ctx.beginPath(); ctx.ellipse(p[0] + sw, p[1] + 16 * s, 10 * s, 13 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(60,56,50)'; ctx.fillRect(p[0] + sw - 9 * s, p[1] + 28 * s, 18 * s, 4 * s);
     if (lamp > .02) { LGT(p[0] + sw, p[1] + 16 * s, 520 * s, '255,200,130', .75 * lamp); LGF(p[0] + sw, p[1] + 16 * s, 40 * s, '255,240,200', .5 * lamp); } });
   flush();
+  /* el sol que entra por la ventana del fondo: el haz con su polvo y la mancha en las tablas (de día y sin tormenta) */
+  { const k = (1 - night) * (1 - storm) * (1 - fl), Wn = CSI.WIN; if (k > .02) luzVentana(t, { pts: [[Wn.x0, Wn.y0, ZB - 2], [Wn.x1, Wn.y0, ZB - 2], [Wn.x1, Wn.y1, ZB - 2], [Wn.x0, Wn.y1, ZB - 2]], dir: [.22, .55, -1], y: 0, a: .2 * k, dust: 60, col: mixc([255, 230, 180], [255, 200, 140], clamp((h - 15) / 4)) }); }
   /* la luz: de noche todo se apaga salvo el farol; con tormenta, más fría */
   const dk = night * (1 - .35 * lamp); if (dk > .01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(mixc([255, 255, 255], storm > .3 ? [70, 80, 120] : [96, 90, 130], dk)); ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   lightsComp(0);

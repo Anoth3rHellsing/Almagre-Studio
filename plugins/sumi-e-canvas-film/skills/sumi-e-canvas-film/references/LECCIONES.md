@@ -812,3 +812,31 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - 4894 eventos de audio, sin solapes;
   - unos 25 ms de mediana por cuadro en las salas con espejo, con render por software;
   - hojas de antes y después de toda la cima en `capturas/cima/`.
+
+## Motor vivo y zonas compartidas (fase 2)
+- **Lo bueno de una película pasa al motor.** Las paredes sin dientes y el espejo de suelo de la mansión vivían en `tiembla-fermin/src/12_salas.js`. Los charcos con reflejo vivían en el duelo de *Desde Rejilla*. Así, las demás películas no los tenían, o los copiaban con otro nombre. Ahora están en `escenarios/src/24_vida.js`, con el viento, la luz por ventanas, la sombra de una retícula y el cielo vivo.
+
+  Al subirlas hay que **quitarlas del archivo de origen** (o se declaran dos veces) y reconstruir todas las películas que usan el motor. La comprobación de duplicados se hace sobre el HTML final de cada película (`dupsHtml.py`), no módulo a módulo.
+- **El viento como función de `t`, no como estado:** `vientoAt(t, x)` suma una base, ráfagas lentas que viajan por el escenario (la fase depende de `x`) y ruido. Todo lo que se mueve lo lee:
+  - los árboles se dibujan en tiras horizontales y cada tira se desplaza más cuanto más alta (cuadrático, con el tronco rígido);
+  - la bandera se estira más con más viento;
+  - el farolillo se inclina.
+
+  Como todos leen la misma función, una ráfaga cruza la plaza de un lado a otro.
+- **Un charco necesita reflejar algo con forma.** Un degradado de cielo dentro de una elipse se lee como una mancha de agua. Lo que lo convierte en charco es reflejar algo reconocible, recortado a su forma:
+  - el Ayuntamiento (`billMirror` dentro del recorte);
+  - las farolas de noche;
+  - los personajes que pasan.
+
+  También ayuda que el adoquín se oscurezca un poco cuando está mojado. Los charcos tienen que ser grandes (3 m o más en una plaza vista de lejos) o desaparecen en el plano general.
+- **El invernadero del alcalde frente al de la pelea:** la diferencia no estaba en las plantas, sino en el hierro y la luz. Ahora tiene:
+  - vidrieras con montantes, travesaños, una banda de arquillos y círculos, zócalo de ladrillo, vidrio con brillos y condensación (y versión abandonada con mugre y huecos);
+  - costillas gruesas y costillas intermedias;
+  - ménsulas caladas donde el muro se junta con la bóveda;
+  - un testero con abanico de radios y rosetón.
+
+  En el suelo, el sol dibuja la retícula de hierro (`sombraReja`: luz por vidrio y sombra por barra). Las palmeras se mecen, hay mesas de trasplante junto a los muros y charcos del riego en la pasarela.
+- **Un degradado que termina en un color opaco deja un borde.** La bruma baja de la Reserva acababa en un rectángulo con el último color, y se veía una línea horizontal a media pantalla. Los degradados de bruma deben volver a 0 por los dos lados.
+- **Verificado:**
+  - las 16 películas que usan el motor, reconstruidas y barridas cada 2 s de principio a fin, sin errores;
+  - sin nombres duplicados en ninguna.
