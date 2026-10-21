@@ -6513,6 +6513,8 @@ function drawRibera(t, o = {}) {
       for (let i = 0; i < 40; i++) { const z = lerp(zf, ORI.BANK, hsh(i, 81)), x = X0 + 2000 + ((hsh(i, 82) * 8000 + t * 380) % 8000), p = PJ(x, Math.min(-1, wl), z), q = PJ(x + 140, Math.min(-1, wl), z); ctx.lineWidth = Math.max(.6, 2 * PS(z)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } ctx.restore();
       ctx.strokeStyle = 'rgba(250,246,236,.85)'; ctx.lineWidth = 2.2; ctx.beginPath(); pts.forEach((q, i) => { const p = PJ(...q); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); } });
   /* el barro y los restos después */
+  /* charcos en el barro (tras la tormenta): reflejan el cielo de la hora, el sauce y a quien pase (o.refl) */
+  if ((o.mud ?? 0) > .05) for (const [x, z, w] of [[-1300, 700, 170], [-420, 760, 140], [300, 690, 200], [1250, 740, 160], [-880, 1010, 140], [2560, 1250, 150]]) put(z + 30, () => charcoPx(t, [x, z, w * o.mud, w * .3 * o.mud], { sky: [L.top, L.bot], mirror: () => { if (ORX.willow) billMirror(ORX.willow, ORI.WILLOW.x, ORI.WILLOW.z, .45); }, refl: o.refl, rain: o.rain ?? 0, glint: .35, wet: .4 }));
   if ((o.mud ?? 0) > .01) for (let i = 0; i < 26; i++) { const x = -1800 + hsh(i, 41) * 3600, z = 650 + hsh(i, 42) * 650; put(z, () => { const p = PJ(x, -.5, z), s = PS(z); ctx.fillStyle = `rgba(96,76,54,${.75 * o.mud})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], (80 + hsh(i, 43) * 160) * s, (14 + hsh(i, 44) * 20) * s, 0, 0, TAU); ctx.fill();
     if (i % 3 === 0) { ctx.fillStyle = `rgba(150,170,180,${.6 * o.mud})`; ctx.beginPath(); ctx.ellipse(p[0] + 20 * s, p[1], 50 * s, 8 * s, 0, 0, TAU); ctx.fill(); } if (i % 4 === 1) { ctx.save(); ctx.translate(p[0], p[1] - 4 * s); ctx.rotate((hsh(i, 45) - .5) * .8); ctx.fillStyle = `rgba(110,80,56,${o.mud})`; ctx.fillRect(-50 * s, -4 * s, 100 * s, 8 * s); ctx.restore(); } }); }
   /* el sauce (con casitas de pájaro colgadas y la guirnalda de farolillos), el huerto, el banco, el horno, el tendedero */
@@ -7217,7 +7219,7 @@ function sceneCrisis(t) {
   const talk = (a, b) => win(t, a, b) && Math.floor(t * 7) % 2 === 0, close = ctEnc(0, 760, 3.2, -80, 60, 0, 300), wide = ctEnc(0, 720, 1.2, -170, 60, 0, -100), tito = ctEnc(-420, 640, 3.4, -60, 60, 0, 250);
   SOL.on = 0; camSet(t < 221.0 ? close : t < 225.0 ? wide : t < 233.6 ? camKeys(t, [[225.0, wide], [233.6, push(wide, 1.06)]]) : camKeys(t, [[233.6, tito], [CR.END, push(tito, 1.08)]])); fill('#7a8898');
   const th = seg(t, CR.THROW, CR.THROW + .8);
-  drawPlaza(t, { ren: 1, water: 1, hour: 19.2, night: .45, lit: .6, flag: true,
+  drawPlaza(t, { ren: 1, water: 1, hour: 19.2, night: .45, lit: .6, flag: true, wet: 1, rain: 1, refl: [reflDe('pipa', { sad: true, tears: true }, 0, 50, 765), reflDe('tito', { sad: true, wet: true }, -420, 0, 640)],
     items: put_ => {
       /* los restos del castillo, empapados */
       for (const [x, z, w, r] of [[-420, 820, 160, .3], [380, 700, 120, -.5], [-120, 900, 200, .1], [600, 860, 90, .8]]) put_(z, () => { const a = PJ(x - w, 0, z), b = PJ(x + w, 0, z + 60), s = PS(z); ctx.fillStyle = 'rgb(140,110,80)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], a[1] - 8 * s); ctx.lineTo(b[0] - 20 * s, b[1]); ctx.lineTo(a[0] + 10 * s, b[1] + 4 * s); ctx.fill(); });

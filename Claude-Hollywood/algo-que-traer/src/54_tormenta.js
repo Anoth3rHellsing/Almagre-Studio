@@ -66,15 +66,16 @@ function sceneTormenta(t) {
         if (J) put_(J.z, () => jamJar(J.x, J.y, J.z, { k: 1.2 })); } });
     postFx(t, { tone: [200, 210, 246], vig: .7 });
     bigWord('¡CRAAAC!', t, TO.SNAP[0] + .8, TO.SNAP[0] + 1.8, '#f3ead6', { y: .24, size: 66 }); return; }
+  const TITO_F = tt => ({ sad: true, wet: true, mud: true, tears: tt > 324.6, talk: win(tt, 326.0, 328.4) && Math.floor(tt * 4) % 2 === 0, blink: blinkAt(tt, 1) });
   if (t < TO.JAR) {   /* la mañana gris: el barro, los pilotes rotos y Tito bajo el sauce */
     const cam = camKeys(t, [[TO.AFTER, frh(-200, 1300, .9, -200, 40, -300, 100)], [321.0, frc(-900, 1060, 2.4, -80, 50, 0, 300)], [TO.JAR, frc(-900, 1060, 3.2, -60, 60, 0, 300)]]); SOL.on = 0; camSet(cam); fill('#8890a0');
-    drawRibera(t, { hour: 6.7, storm: lerp(.45, .15, seg(t, TO.AFTER, TO.JAR)), rain: lerp(.4, .1, seg(t, TO.AFTER, TO.JAR)), flood: lerp(.6, .35, seg(t, TO.AFTER, TO.JAR)), house: 'gone', mud: 1, plums: .2, scarves: 0, birdhouses: 0, hung: 2, lanterns: { n: 0 },
-      items: put_ => actor(put_, 'tito', { sad: true, wet: true, mud: true, tears: t > 324.6, talk: win(t, 326.0, 328.4) && Math.floor(t * 4) % 2 === 0, blink: blinkAt(t, 1) }, -900, 0, 1060, { flip: false }) });
+    drawRibera(t, { hour: 6.7, storm: lerp(.45, .15, seg(t, TO.AFTER, TO.JAR)), rain: lerp(.4, .1, seg(t, TO.AFTER, TO.JAR)), flood: lerp(.6, .35, seg(t, TO.AFTER, TO.JAR)), house: 'gone', mud: 1, plums: .2, scarves: 0, birdhouses: 0, hung: 2, lanterns: { n: 0 }, refl: [reflDe('tito', TITO_F(t), -900, 0, 1060, false)],
+      items: put_ => actor(put_, 'tito', TITO_F(t), -900, 0, 1060, { flip: false }) });
     grade([226, 230, 240]); postFx(t, { tone: [214, 222, 236], vig: .66 }); return; }
   /* río abajo: Ramiro, de ronda, encuentra un tarro con nombre */
   const cam = camKeys(t, [[TO.JAR, frc(2560, 1320, 3.6, -40, 60, 0, 700)], [TO.END, frc(2560, 1320, 4.2, -40, 60, 0, 700)]]); SOL.on = 0; camSet(cam); fill('#8890a0');
   const u = seg(t, TO.JAR, 333.0), jx = lerp(2300, 2560, u), jz = lerp(1600, 1360, u), got = t > 333.0;
-  drawRibera(t, { hour: 7.2, storm: .1, rain: .05, flood: .3, house: 'gone', mud: .6, lanterns: { n: 0 },
+  drawRibera(t, { hour: 7.2, storm: .1, rain: .05, flood: .3, house: 'gone', mud: .6, lanterns: { n: 0 }, refl: [reflDe('ramiro', { ...SPYF, blink: blinkAt(t, 1) }, 2600, 0, 1300, true)],
     items: put_ => { actor(put_, 'ramiro', { ...SPYF, wide: win(t, 332.6, 334.0), blink: blinkAt(t, 1), quack: win(t, 333.4, 334.0) }, 2600, 0, 1300, { flip: true, h: 40 });
       put_(got ? 1299 : jz, () => got ? jamJar(2560, 30, 1299, { k: 1.1, wet: true }) : jamJar(jx, -lerp(ORI.WL, -25, .3) + 6 + Math.sin(t * 3) * 3, jz, { k: 1.1, wet: true })); } });
   grade([226, 230, 240]); postFx(t, { tone: [220, 226, 236], vig: .6 });

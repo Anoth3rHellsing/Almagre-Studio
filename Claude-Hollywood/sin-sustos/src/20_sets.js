@@ -119,6 +119,10 @@ function drawRJ(t, o = {}) {
   if (pw > .3) for (const B of AVE.rj) if (B.i % 3 === 1) put(RJ.ZF - 26, () => rjTicker(t + B.i * 3, B.x + 40, B.x + B.w - 40, -B.GH - 14, RJ.ZF - 26));
   put(RJ.ZF - 30, () => { const b2 = o.bill2 ?? 'no', f = typeof b2 === 'number' ? b2 : b2 === 'si' ? 1 : 0, S = f > .5 ? SSX.billSi : RJX.bill2; bill(S, 600, -1000, RJ.ZF - 30); if (pw > .3 || f > 0) { const p = PJ(600, -1130, RJ.ZF - 30); LGT(p[0], p[1], 520 * PS(RJ.ZF), f > .5 ? '255,200,120' : '220,230,255', .5); } });
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200; hplane(SSX.walkD, a, b, RJ.ZR1, RJ.ZF, 0); hplane(SSX.roadD, a, b, RJ.ZR0, RJ.ZR1, 8); hplane(SSX.walkD, a, b, 150, RJ.ZR0, 0); }
+  /* charcos (o.wet 0…1): reflejan las torres, la luz de las farolas y a quien pase (o.refl) */
+  { const WET = clamp(o.wet ?? 0); if (WET > .02) { const mir = () => { for (let k = -3; k <= 3; k++) { const i = (k + 12) % 4, d = clamp(off(k + 3 + 9)); billMirror(d > .5 ? SSX.midOff[i] : SSX.mid[i], k * 1150, RJ.ZM, .12); } }, lamps = [];
+      if (pw > .5 && night > .5) for (let k = Math.floor((CAM.x - 3000) / 900); k * 900 < CAM.x + 3000; k++) lamps.push([k * 900 + 360, 410, 520, [220, 230, 255]]);
+      for (const [x, z, w] of [[-320, 575, 150], [520, 690, 230], [1100, 570, 170], [1440, 600, 130], [2000, 690, 200], [-1700, 580, 200], [700, 640, 120]]) charcoPx(t, [x, z, w * WET, w * .3 * WET], { sky: [mixc([170, 176, 190], [40, 46, 66], night), mixc([200, 204, 212], [80, 86, 110], night)], mirror: mir, lights: lamps, refl: o.refl, rain: o.rain ?? WET, glint: .25, wet: .45 }); } }
   rjCrossing(t, -1300);
   for (let k = Math.floor((CAM.x - 3000) / 900); k * 900 < CAM.x + 3000; k++) put(520, () => { const x = k * 900 + 300; if (pw > .5 && night > .5) { rjCone(x, 520); streetLampRJ(x, 520, t); } else { const top = PJ(x, -420, 520), b = PJ(x, 0, 520), s = PS(520); ctx.strokeStyle = 'rgb(60,64,70)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(top[0], top[1]); ctx.lineTo(top[0] + 60 * s, top[1]); ctx.stroke(); ctx.fillStyle = 'rgb(150,156,166)'; ctx.fillRect(top[0] + 40 * s, top[1] - 3 * s, 40 * s, 6 * s); } });
   put(740, () => { if (pw > .5) rjSemaforo(t, -1080, 740); else { const b = PJ(-1080, 0, 740), p = PJ(-1080, -360, 740), s = PS(740); ctx.strokeStyle = 'rgb(54,58,64)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); ctx.fillStyle = 'rgb(30,32,36)'; ctx.fillRect(p[0] - 14 * s, p[1] - 10 * s, 28 * s, 78 * s); } });
@@ -201,6 +205,8 @@ function drawOficina(t, o = {}) {
   }
   if (o.items) o.items(put, t);
   flush();
+  /* el sol de la mañana que entra por la cristalera del fondo, con su polvo (de día y con la luz encendida o no) */
+  { const k = 1 - clamp(o.night ?? 0); if (k > .05) luzVentana(t, { pts: [[-OF.X + 40, OF.WIN.y0, OF.ZB - 2], [OF.X - 40, OF.WIN.y0, OF.ZB - 2], [OF.X - 40, OF.WIN.y1, OF.ZB - 2], [-OF.X + 40, OF.WIN.y1, OF.ZB - 2]], dir: [-.35, .5, -1], a: .12 * k, dust: 70, col: [255, 236, 200] }); }
   if (o.fx0) o.fx0(t);
   ssVeil('80,90,130', o.night ?? 0);
   if ((o.power ?? 1) > .5) for (const z of [200, 480, 760]) for (const x of [-500, 0, 500]) { const p = PJ(x, OF.CEIL + 40, z); LGT(p[0], p[1], 300 * PS(z), '226,236,255', .07); }
