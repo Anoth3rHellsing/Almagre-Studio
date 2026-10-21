@@ -4243,6 +4243,8 @@ function drawGuarida(t, o = {}) {
   put(GU.CHAIR.z + 30, () => chairBack(o.chair ?? 0));
   if (o.items) o.items(put, t);
   flush();
+  /* el atardecer del mar entra bajo y largo por el ventanal y deja polvo dorado entre los cubículos (con el apagón, más débil) */
+  luzVentana(t, { pts: [[-760, -320, GU.ZB - 2], [760, -320, GU.ZB - 2], [760, -70, GU.ZB - 2], [-760, -70, GU.ZB - 2]], dir: [.18, .36, -1], a: o.dark ? .07 : .15, dust: 110, col: [255, 186, 120] });
   if (o.fx) o.fx(t);
   if (o.beam) rayBeam(t, o.beam.k, o.beam.rainbow);
   lightsComp(0);

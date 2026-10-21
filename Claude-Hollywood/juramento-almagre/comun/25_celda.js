@@ -39,6 +39,8 @@ function drawCelda(t, o = {}) {
   if (o.items) o.items(put, t);
   flush();
   velo([120, 116, 150], 1);
+  /* el polvo que flota en el haz de luna (el haz y los barrotes del suelo ya están pintados: aquí solo un velo tenue y las motas) */
+  if (mk > .02) { const Wn = CE.WIN; luzVentana(t, { pts: [[Wn.x0, Wn.y0, ZB - 2], [Wn.x1, Wn.y0, ZB - 2], [Wn.x1, Wn.y1, ZB - 2], [Wn.x0, Wn.y1, ZB - 2]], dir: [.02, .67, -1], a: .04 * mk, dust: 40, col: [176, 194, 245] }); }
   emitFlush();
   lightsComp(0);
   if (o.fx) o.fx(t);
