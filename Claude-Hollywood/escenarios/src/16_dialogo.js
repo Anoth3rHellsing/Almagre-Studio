@@ -78,8 +78,9 @@ function dlgPrep(D) {
 function dlgWrap(s, n) { const w = s.split(' '), L = []; let cur = ''; for (const x of w) { if ((cur + ' ' + x).trim().length > n) { L.push(cur.trim()); cur = x; } else cur += ' ' + x; } if (cur.trim()) L.push(cur.trim()); return L; }
 /* la caja (abajo, borde blanco grueso, fondo negro, retrato pixel a la izquierda, «* » al inicio) */
 function dlgDraw(D, t, o = {}) {
-  const d = D.find(q => t >= q.t - .12 && t < q.end + .15); if (!d) return;
-  const p = Math.max(2, Math.round(H / 240)), bw = Math.min(W - 2 * Math.round(W * .05), 164 * p * 1.25), bh = 50 * p, bx = Math.round((W - bw) / 2), low = o.anchor ? o.anchor(d) > H * .5 : false, by = low ? Math.round(H * .045) : Math.round(H - bh - H * .045);
+  VERT.D = D; const d = D.find(q => t >= q.t - .12 && t < q.end + .15); if (!d) return;
+  /* en vertical (móvil) la letra se mide por el ancho y la caja va arriba, lejos de los botones de las apps */
+  const vt = vertOn(), p = Math.max(2, Math.round(vt ? Math.min(H / 240, W / 200) : H / 240)), bw = Math.min(W - 2 * Math.round(W * .05), 164 * p * 1.25), bh = 50 * p, bx = Math.round((W - bw) / 2), low = o.anchor ? o.anchor(d) > H * .5 : false, by = vt ? Math.round(H * .1) : low ? Math.round(H * .045) : Math.round(H - bh - H * .045);
   const inA = clamp((t - (d.t - .12)) / .12), outA = clamp((d.end + .15 - t) / .15), a = Math.min(inA, outA);
   const g = ctx; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a;
   const grow = sm(inA), hh = Math.round(bh * (.3 + .7 * grow));
@@ -101,9 +102,9 @@ function dlgDraw(D, t, o = {}) {
 /* rótulo de hora (arriba a la izquierda): «07:15 AM» grande y el lugar debajo; aparece letra a letra */
 function labelDraw(L, t) {
   if (t < L.t0 || t > L.t1) return;
-  const p = Math.max(2, Math.round(H / 260)), big = L.big, small = L.small || '', cps = 16, tb = t - L.t0, out = clamp((L.t1 - t) / .35);
+  const vt = vertOn(), big = L.big, p = Math.max(2, vt ? Math.min(Math.round(H / 260), Math.floor(W * .92 / (Math.max(big.length * 12, (L.small || '').length * 6) + 14))) : Math.round(H / 260)), small = L.small || '', cps = 16, tb = t - L.t0, out = clamp((L.t1 - t) / .35);
   const nb = Math.min(big.length, Math.floor(tb * cps)), ns = Math.min(small.length, Math.floor(Math.max(0, tb - big.length / cps - .15) * cps * 1.4));
-  const w = Math.max(big.length * 12 * p, small.length * 6 * p) + 14 * p, h = 22 * p + (small ? 14 * p : 0) + 10 * p, x = Math.round(W * .04), y = Math.round(H * .055);
+  const w = Math.max(big.length * 12 * p, small.length * 6 * p) + 14 * p, h = 22 * p + (small ? 14 * p : 0) + 10 * p, x = Math.round(W * .04), y = Math.round(H * (vt ? .58 : .055));
   const g = ctx; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = out * clamp(tb / .15);
   g.fillStyle = 'rgba(0,0,0,.9)'; g.fillRect(x, y, w, h); g.fillStyle = '#fff'; const bd = p * 2; g.fillRect(x, y, w, bd); g.fillRect(x, y + h - bd, w, bd); g.fillRect(x, y, bd, h); g.fillRect(x + w - bd, y, bd, h);
   pxText(g, big.slice(0, nb), x + 7 * p, y + 4 * p, p * 2, L.col || '#ff5a4a');

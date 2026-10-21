@@ -14,7 +14,7 @@ sys.path.insert(0, AQUI)
 import video   # noqa: E402  (el motor de conversión; no importa Playwright hasta que hace falta)
 
 NOWIN = video.NOWIN
-CALIDADES = [('1080p · 30 fps (recomendado)', 1920, 1080, 30), ('1080p · 60 fps (más fluido, tarda el doble)', 1920, 1080, 60), ('1440p · 30 fps (YouTube le da más nitidez)', 2560, 1440, 30)]
+CALIDADES = [('1080p · 30 fps (recomendado)', 1920, 1080, 30), ('1080p · 60 fps (más fluido, tarda el doble)', 1920, 1080, 60), ('1440p · 30 fps (YouTube le da más nitidez)', 2560, 1440, 30), ('Vertical 9:16 · 1080×1920 · 30 fps (Reels, Shorts, TikTok: la cámara sigue a quien habla)', 1080, 1920, 30)]
 ACENTO, FONDO, TINTA, SUAVE = '#b8452e', '#16131a', '#f3ede4', '#a59c94'
 
 def abrir(ruta):
@@ -69,7 +69,7 @@ class App:
         op = ttk.Frame(m); op.grid(row=4, column=0, sticky='ew', pady=(12, 0)); op.columnconfigure(1, weight=1)
         ttk.Label(op, text='Calidad').grid(row=0, column=0, sticky='nw', padx=(0, 14))
         self.cal = tk.IntVar(value=0); qf = ttk.Frame(op); qf.grid(row=0, column=1, sticky='w')
-        for i, (t, *_r) in enumerate(CALIDADES): ttk.Radiobutton(qf, text=t, variable=self.cal, value=i).pack(anchor='w')
+        for i, (t, *_r) in enumerate(CALIDADES): ttk.Radiobutton(qf, text=t, variable=self.cal, value=i, command=self.refrescar).pack(anchor='w')
         ttk.Label(op, text='Guardar en').grid(row=1, column=0, sticky='nw', padx=(0, 14), pady=(8, 0))
         self.dest = None; df = ttk.Frame(op); df.grid(row=1, column=1, sticky='w', pady=(8, 0))
         self.dest_lbl = ttk.Label(df, text='junto a cada película'); self.dest_lbl.pack(side='left')
@@ -121,7 +121,8 @@ class App:
         if self.trabajando: return
         for iid, r in self.films.items(): self.tv.set(iid, 'estado', self.estado_de(r))
     def salida(self, ruta):
-        n = os.path.splitext(os.path.basename(ruta))[0] + '.mp4'
+        _, w, h, _f = CALIDADES[self.cal.get()]
+        n = os.path.splitext(os.path.basename(ruta))[0] + ('-vertical.mp4' if h > w else '.mp4')
         return os.path.join(self.dest, n) if self.dest else os.path.splitext(ruta)[0] + '.mp4'
 
     # ---------- lo necesario ----------
