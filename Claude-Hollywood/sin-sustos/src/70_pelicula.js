@@ -143,7 +143,7 @@ const SEQ = [
 ];
 const speakerY = d => POS[d.who] ?? 0;
 const FILM = {
-  DUR: CRD.END,
+  DUR: CRD.END, vertFit: [[VI.TIT[0] - .8, VI.TIT[1] + 1]],
   CHAPTERS: [[0, 'Una semana de sustos'], [DE.A, 'La decisión'], [AM.A, 'El amanecer'], [VI.A, 'El viaje'], [LL.A, 'Ciudad Rejilla'], [EN.A, 'La entrevista'], [RU.A, 'La rutina'], [SO.A, 'La soledad'],
     [AL.A, 'Mientras tanto, en Almagre'], [CM.A, 'Feliz cumpleaños'], [AP.A, 'El apagón'], [RE.A, 'El reencuentro'], [FI.A, 'La fiesta en Rejilla'], [VU.A, 'La vuelta'], [CRD.A, 'Créditos']],
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '700 20px "Josefin Sans"', '600 20px "Josefin Sans"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"', '20px "Pacifico"'],

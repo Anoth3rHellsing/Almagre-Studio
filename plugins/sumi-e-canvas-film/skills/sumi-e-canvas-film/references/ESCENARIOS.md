@@ -33,6 +33,7 @@ Toda superficie es una **textura pintada una vez** puesta en un **rectángulo 3D
 | `23_fachadas.js` | **Fachadas con volumen y tiendas** (ver «Fachadas» abajo): `facadeStreet`, `facadePaint`, `facadesDraw`, `facadesMirror`, `facBox`. |
 | `21_agua.js` | **`waterPlane`**: agua quieta como espejo (estanques, charcos grandes): cielo, reflejos (`billMirror`), ondas concéntricas, brillos y tono. |
 | `24_vida.js` | **Vida para todos los decorados:**<ul><li>**`vplaneC`**, `texTri` y `quad3T`: paredes y bóvedas sin dientes;</li><li>**`wallHoles`** y `holeReveal`: paredes con huecos y su jamba;</li><li>**`mirrorScene`**: suelos pulidos que reflejan la sala entera;</li><li>**`charcoPx`** y `reflejoPx`: charcos que reflejan el cielo, a los personajes (`reflDe`), un edificio (`o.mirror`) y las farolas, con ondas y gotas;</li><li>**viento** (`VIENTO`, `vientoAt`): árboles y plantas que se doblan por tiras (`billViento`), banderas (`banderaViento`) y farolillos que se mecen;</li><li>**`luzVentana`**: el haz de una ventana con su mancha en el suelo y el polvo dentro;</li><li>**`sombraReja`**: la retícula de un invernadero o una claraboya proyectada en el suelo;</li><li>cielo vivo: **`nubesVivas`** y **`bandada`**.</li></ul> |
+| `25_vertical.js` | **Vertical 9:16 y clips para móvil.** Si el lienzo es más alto que ancho:<ul><li>cada plano se reencuadra deslizando la ventana dentro del 16:9 original, siguiendo a quien habla (la pareja si cabe; si no, plano y contraplano);</li><li>`pxDraw` anota dónde está cada personaje y `dlgDraw` dice quién habla; en un corte el fotograma se dibuja dos veces;</li><li>los capítulos «Títulos» y los tramos de `FILM.vertFit` se encajan en 16:9 sobre su propia imagen difuminada;</li><li>`CLIP = {t0, t1, title, film}` añade el rótulo de gancho y la tarjeta «episodio completo».</li></ul> |
 | `20_transiciones.js` | **`pxWipe`**: transición de mosaico pixel entre dos escenas (desde un borde o desde el centro, con ruido). |
 | `19_reproductor.js` | Carga por pasos (`FILM.load`), bucle, controles y modo prueba (`?t=`, `__seek`, `__perf`, `__audioTest`, `__renderSong`). La película llama a `bootFilm()` al final. |
 
@@ -156,6 +157,14 @@ Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno ti
   - para encuadrar personajes pequeños, `fcm(x, z, ps, …)` fija la escala de pantalla a la profundidad del sujeto (ver LECCIONES).
 
 Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco que recorre las zonas (las tres primeras de abandonadas a renovadas y de día a noche, y el teatro con sus luces). Admite `?zona=plaza|playa|reserva|teatro|platea|ribera|casita`, `?ren=` y `?noche=`. En una película basta con añadir `mods('mapas', 'src')` a la lista de módulos y llamar a su `*Paint()` en `load`. En la plantilla del skill ya van incluidas (`motor/mapas/`).
+
+## Vertical (Reels, Shorts, TikTok)
+- **No hace falta otra película.** Con un lienzo 9:16 el motor reencuadra cada plano solo (`25_vertical.js`). Para verla: `?t=SEG` en una ventana estrecha, o `video.py --vertical`.
+- **Cómo encuadra:** se aleja lo justo para que quepa el grupo (sin que los sprites bajen de `VERT_ALTO` = 90 unidades ni pase de 0,35) y desliza la ventana hacia el grupo más grande, con ventaja para quien habla. En un plano general no se aleja. El encuadre cambia con zona muerta, tiempo mínimo y doble suavizado, y corta en vez de barrer si salta a otro grupo; solo un cambio de cámara lo recoloca de golpe.
+- **Lo que hay que revisar en cada película** (capturas en 540×960):
+  - las escenas que dibujan a los personajes en pantalla sin `pxDraw` (la bajada en trineo): pasan su foco como en `laderaDraw(t, {focus})`;
+  - los títulos fuera de un capítulo «Títulos»: se marcan en `FILM.vertFit = [[t0, t1]]`.
+- **Clips:** `herramientas/clips.json` (película, desde, hasta y título de gancho) y `python herramientas/clips.py` → `peliculas/clips/*.mp4`.
 
 ## Diálogos y voz
 

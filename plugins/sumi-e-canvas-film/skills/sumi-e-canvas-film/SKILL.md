@@ -22,6 +22,7 @@ Procedimiento probado en «Kurenai» (samurái, 6:26), la serie «El Juramento R
   - `rendimiento.py`: ms por cuadro;
   - `video.py`: película → MP4 para YouTube; sin argumentos convierte todas las de la carpeta actual (cada fotograma a su tiempo exacto + el audio renderizado sin conexión; ffmpeg del sistema o `imageio-ffmpeg`);
   - `convertir-a-mp4.pyw`: la misma conversión con ventana (Tkinter) para quien no usa la consola: elige películas, instala lo que falte y muestra el progreso;
+  - `video.py --vertical` y `clips.py` (lee `clips.json`): la misma película en 9:16 para Reels, Shorts y TikTok, con la cámara que sigue a quien habla (motor `25_vertical.js`), y clips cortos con rótulo de gancho y tarjeta final;
   - `notas.js`.
 - `assets/tiquete.html`: plantilla del tiquete de producción (§0 bis); `assets/ticket.html` es la misma en inglés.
 
