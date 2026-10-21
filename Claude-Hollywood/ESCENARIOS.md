@@ -101,8 +101,19 @@ Una fachada pintada en un sprite se nota plana en cuanto la cámara se mueve: la
   - lo que el personaje tiene encima o detrás (sofá, cama) va a la lista con su `z` del fondo, para que se dibuje antes que él.
 - **Invierno y montaña** (`servicio-secreto/src/`):
   - `drawEstanque(t, o)`: el estanque del parque helado, con el hielo recortado a la elipse (`clip3` + `hplane`), juncos, pantalán, el Invernadero y Almagre nevados y el Pico Nevado al fondo. Admite `night`, `fiesta` (farolillos en hilo, puestos, brasero, pancarta), `dawn`, `freeze` (la ola de escarcha) y `snow`;
-  - `drawBalnearioExt`, `drawSalonHielo` y `drawCamara`: bloques de hielo pintados uno a uno, suelo de hielo pulido, lámpara de carámbanos, maqueta bajo cúpula y la cámara frigorífica de acero escarchado;
-  - `laderaDraw`: una ladera vista de lado en coordenadas de pantalla (sin la cámara 3D), con pendiente, pinos delante y detrás, cornisa y un alud de nubes de dibujo animado;
+  - `paintCordilleraVox(w, h, o)` (`21_cumbres.js`): montañas de verdad, un mapa de alturas alpino dibujado por columnas, con:
+    - luz en bandas, nieve según la pendiente, roca en las paredes, bosque abajo y bruma;
+    - las opciones `seed`, `pal` (`tarde` | `noche` | `dia`), `horizon`, `hs` (altura), `camH`, `start`/`near`/`far`, `snow`, `trees` y `relief`;
+    - el lienzo devuelto guarda `bot`, la línea de base, para plantar el bosque encima.
+
+    `paintValle()` compone con ella el valle de tarde y de noche, con Almagre, el estanque y el río. `pinitos()` y `bosque()` plantan bosques de pinos pequeños con tronco;
+  - `drawBalnearioExt` (un palacio de hielo con torres), `drawSalonHielo`, `drawSalonProfesor` y `drawCamara`:
+    - paredes con `vplaneC` (sin dientes);
+    - texturas de `23_hielo.js`: `paintMuroHielo` (bloques con luz dentro, juntas de nieve, zócalo y friso), `paintSueloPulido`, `paintPanelFrio` y `paintChapaFrio`;
+    - el suelo pulido refleja la sala con `mirrorScene` y a los personajes con `SUELO_ESPEJO`;
+    - piezas: pilastras con apliques de vela, alfombras de piel, estanterías de rejilla de pie, cortina de tiras y luces enjauladas;
+  - `telefericoExt`: torres de celosía plantadas en la ladera y cable combado entre ellas (`teleCable`), con el carro sobre el cable;
+  - `laderaDraw`: una ladera vista de lado en coordenadas de pantalla (sin la cámara 3D), con pendiente, la franja de montaña de detrás con sus pinos, pinos delante, cornisa y un alud de nubes de dibujo animado;
   - los personajes helados (`heladoCanvas`) y la nieve que cae (`nieve`) son función de `t`, sin estado.
 - **Apagón en cadena** (`drawRJ(t, { off: i => … })`): cada torre y cada bloque de oficinas tienen su hora; `facadeDraw` se llama por edificio con `litP · (1 − off)`, así las ventanas se apagan de una en una. Para la luz que vuelve se hace lo mismo al revés.
 

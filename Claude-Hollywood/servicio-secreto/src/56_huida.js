@@ -40,7 +40,7 @@ function sceneHuida(t) {
   const camX = jumped ? xr(PER.JUMP) + ju * 260 + 100 : X + (t < 412 ? -200 : -240), k = t < 412 ? 1.2 : t < 445 ? 1.5 : t < 449 ? 1.25 : 1.3;
   SHX = t > PER.RUMBLE && t < 458 ? (hsh(Math.floor(t * 30), 3) - .5) * 8 * insK() : 0;
   fill('#89a');
-  laderaDraw(t, { cam: { x: camX, k, dy: jumped ? ladY(camX) - ladY(LAD.JUMP) + ju * 20 : 0 }, dusk: seg(t, PER.A, PER.END), av, spa: t < 414, trail: X, speed: jumped ? 0 : seg(t, 409, 413), snowmanHit: t > PER.CRASH ? t - PER.CRASH : -1,
+  laderaDraw(t, { cam: { x: camX, k, dy: jumped ? ladY(camX) - ladY(LAD.JUMP) + ju * 20 : 0 }, dusk: seg(t, PER.A, PER.END), av, spa: t < 414, trail: X, focus: (X - camX) * k, speed: jumped ? 0 : seg(t, 409, 413), snowmanHit: t > PER.CRASH ? t - PER.CRASH : -1,
     items: (S, kk) => {
       /* los cubitos esquiadores */
       for (let i = 0; i < 3; i++) { const Xs = X - lerp(1400, 900, seg(t, 414, 450)) - i * 200; if (av !== null && Xs < av + 120) continue; if (t < 413 + i * .4) continue; const p = S(Xs); ladSprite('cubito', { ski: true, wide: av !== null, legL: Math.floor(t * 6 + i) % 2 }, p[0], p[1], kk, { rot: ladAng(Xs) }); }

@@ -18,7 +18,8 @@ PRESTADOS = [os.path.join('vapor-y-bit', 'src', '40_calle.js')] + \
     [os.path.join('juramento-almagre', 'comun', f) for f in ('30_cine.js', '35_insertos.js', '40_musica.js')] + \
     [os.path.join('corten', 'src', f) for f in ('10_cosas.js', '59_musica.js')] + [os.path.join('medialuna', 'src', f) for f in ('20_rejilla.js', '26_ciudad.js')] + \
     [os.path.join('sin-sustos', 'src', f) for f in ('10_cosas.js', '20_sets.js', '65_musica.js')] + \
-    [os.path.join('desde-rejilla', 'src', f) for f in ('10_cosas.js', '65_musica.js')]
+    [os.path.join('desde-rejilla', 'src', f) for f in ('10_cosas.js', '65_musica.js')] + \
+    [os.path.join('tiembla-fermin', 'src', '12_salas.js')]
 def main():
     parts = [os.path.join('laboratorio', 'src', '01_base.js')] + mods('escenarios', 'src') + [os.path.join('personajes', 'src', 'elenco.js'), os.path.join('marcas', 'src', 'marcas.js')] + PRESTADOS + mods('mapas', 'src') + mods('servicio-secreto', 'src')
     js = ''.join(rd(p) for p in parts)
