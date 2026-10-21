@@ -32,6 +32,7 @@ Toda superficie es una **textura pintada una vez** puesta en un **rectángulo 3D
 | `22_interiores.js` | **Habitaciones 3D detrás de las ventanas** (ver «Interiores» abajo): `interiorAtlas`, `interiorWindow`, `interiorWindows`, `interiorsOf`, `interiorNightVeil`. |
 | `23_fachadas.js` | **Fachadas con volumen y tiendas** (ver «Fachadas» abajo): `facadeStreet`, `facadePaint`, `facadesDraw`, `facadesMirror`, `facBox`. |
 | `21_agua.js` | **`waterPlane`**: agua quieta como espejo (estanques, charcos grandes): cielo, reflejos (`billMirror`), ondas concéntricas, brillos y tono. |
+| `24_vida.js` | **Vida para todos los decorados:**<ul><li>**`vplaneC`**, `texTri` y `quad3T`: paredes y bóvedas sin dientes;</li><li>**`wallHoles`** y `holeReveal`: paredes con huecos y su jamba;</li><li>**`mirrorScene`**: suelos pulidos que reflejan la sala entera;</li><li>**`charcoPx`** y `reflejoPx`: charcos que reflejan el cielo, a los personajes (`reflDe`), un edificio (`o.mirror`) y las farolas, con ondas y gotas;</li><li>**viento** (`VIENTO`, `vientoAt`): árboles y plantas que se doblan por tiras (`billViento`), banderas (`banderaViento`) y farolillos que se mecen;</li><li>**`luzVentana`**: el haz de una ventana con su mancha en el suelo y el polvo dentro;</li><li>**`sombraReja`**: la retícula de un invernadero o una claraboya proyectada en el suelo;</li><li>cielo vivo: **`nubesVivas`** y **`bandada`**.</li></ul> |
 | `20_transiciones.js` | **`pxWipe`**: transición de mosaico pixel entre dos escenas (desde un borde o desde el centro, con ruido). |
 | `19_reproductor.js` | Carga por pasos (`FILM.load`), bucle, controles y modo prueba (`?t=`, `__seek`, `__perf`, `__audioTest`, `__renderSong`). La película llama a `bootFilm()` al final. |
 
@@ -86,12 +87,43 @@ Una fachada pintada en un sprite se nota plana en cuanto la cámara se mueve: la
 - **Insertos a pantalla completa** (`vapor-y-bit/src/46_recetas.js`): se dibujan en unidades de pantalla, sin cámara 3D, para el detalle que solo se lee de cerca (una sartén, un plato). El personaje pixel se asoma por un borde.
 - **Ganchos de un mapa** (`drawCocina(t, o)`): `power(t)` para cada luz, `fog`, `dark`, `flare`, `door`, `clock`, `floor` y callbacks por mueble (`onRange`, `onPass`). Un mismo mapa sirve para la mañana, el servicio, el avance rápido y la cocina a oscuras.
 - **De día a noche** (`drawParque(t, { night: true })`): cielo nocturno, un `multiply` azul después de la lista de profundidad y luces encima (farolas con polillas, luciérnagas, brillo bioluminiscente).
+- **Una película dentro de otra** (`corten/`):
+  - **Cada toma es una función de su tiempo de acción** (`toma1(t, tl, v, o)` devuelve `items`, `fx` y la cámara `film`). La misma toma sirve para el rodaje, con el equipo alrededor, y para la película del festival, vista desde la cámara del personaje y sin el equipo.
+  - **El cine mudo** (`corten/src/20_mudo.js`) va encima del cuadro ya dibujado, sin `ctx.filter`:
+    - el blanco y negro es `saturation` con gris; luego un `multiply` sepia suave;
+    - el grano es un patrón pintado una vez y desplazado cada cuadro;
+    - encima van rayas, polvo, parpadeo y la viñeta;
+    - el iris es un círculo en `evenodd`, y el formato 4:3 se hace con bandas;
+    - los rótulos son negros, con marco de doble línea;
+    - el movimiento a saltos se consigue con `mudoT(t)` (12–16 cuadros por segundo).
+- **Interiores con muebles a la altura del elenco** (`sin-sustos/src/20_sets.js`: oficina, piso cápsula, el 4.º B):
+  - `frz`/`ctEnc` ponen la cámara a 1,5 m; con personajes de 55–65 cm y mesas de 56, la mesa los tapa. `cEnc(x, z, ps, yc, sy, cz, cy)` encuadra igual pero con la cámara a la altura de los personajes (`cy` ≈ −85);
+  - el alto real de un personaje es filas × `cell` de su sprite (un becario mide unos 55 cm), no el `ALTO` de los diálogos. En la oficina se sientan en taburetes (`y` 32);
+  - lo que el personaje tiene encima o detrás (sofá, cama) va a la lista con su `z` del fondo, para que se dibuje antes que él.
+- **Invierno y montaña** (`servicio-secreto/src/`):
+  - `drawEstanque(t, o)`: el estanque del parque helado, con el hielo recortado a la elipse (`clip3` + `hplane`), juncos, pantalán, el Invernadero y Almagre nevados y el Pico Nevado al fondo. Admite `night`, `fiesta` (farolillos en hilo, puestos, brasero, pancarta), `dawn`, `freeze` (la ola de escarcha) y `snow`;
+  - `paintCordilleraVox(w, h, o)` (`21_cumbres.js`): montañas de verdad, un mapa de alturas alpino dibujado por columnas, con:
+    - luz en bandas, nieve según la pendiente, roca en las paredes, bosque abajo y bruma;
+    - las opciones `seed`, `pal` (`tarde` | `noche` | `dia`), `horizon`, `hs` (altura), `camH`, `start`/`near`/`far`, `snow`, `trees` y `relief`;
+    - el lienzo devuelto guarda `bot`, la línea de base, para plantar el bosque encima.
+
+    `paintValle()` compone con ella el valle de tarde y de noche, con Almagre, el estanque y el río. `pinitos()` y `bosque()` plantan bosques de pinos pequeños con tronco;
+  - `drawBalnearioExt` (un palacio de hielo con torres), `drawSalonHielo`, `drawSalonProfesor` y `drawCamara`:
+    - paredes con `vplaneC` (sin dientes);
+    - texturas de `23_hielo.js`: `paintMuroHielo` (bloques con luz dentro, juntas de nieve, zócalo y friso), `paintSueloPulido`, `paintPanelFrio` y `paintChapaFrio`;
+    - el suelo pulido refleja la sala con `mirrorScene` y a los personajes con `SUELO_ESPEJO`;
+    - piezas: pilastras con apliques de vela, alfombras de piel, estanterías de rejilla de pie, cortina de tiras y luces enjauladas;
+  - `telefericoExt`: torres de celosía plantadas en la ladera y cable combado entre ellas (`teleCable`), con el carro sobre el cable;
+  - `laderaDraw`: una ladera vista de lado en coordenadas de pantalla (sin la cámara 3D), con pendiente, la franja de montaña de detrás con sus pinos, pinos delante, cornisa y un alud de nubes de dibujo animado;
+  - los personajes helados (`heladoCanvas`) y la nieve que cae (`nieve`) son función de `t`, sin estado.
+- **Apagón en cadena** (`drawRJ(t, { off: i => … })`): cada torre y cada bloque de oficinas tienen su hora; `facadeDraw` se llama por edificio con `litP · (1 − off)`, así las ventanas se apagan de una en una. Para la luz que vuelve se hace lo mismo al revés.
 
 ## Zonas compartidas de Almagre (`mapas/src/`)
 Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno tiene su función `draw*(t, o)` con `o.items(put, t)` para los personajes, su `*Paint()` para la carga y una cabecera con la planta en centímetros (dónde se pone la gente).
 - **La Plaza Mayor y el Ayuntamiento** (`drawPlaza`, `plazaPaint`):
   - fuente, quiosco, naranjos, bancos, faroles, balcón con bandera y fachadas vecinas con interiores;
   - opciones: `ren` (0 abandonada … 1 renovada), `water`, `night`, `fiesta` (papel picado y bombillas), `lit`, `lampRot` (farolas dobladas), `balcony(t)` (quién habla en el balcón; ahí la gente está en y 640) y `hour` (el reloj).
+  - `snow` (0…1, con `plazaNievePaint()` en la carga): suelo nevado con huellas, la fuente helada con carámbanos y gorros de nieve en el quiosco, los naranjos, los bancos, los faroles y la cornisa.
 - **La playa** (`drawPlaya`, `playaPaint`):
   - paseo marítimo, arena, orilla que va y viene, muelle, torre del socorrista, chiringuito «La Ola», sombrillas, faro y gaviotas;
   - opciones: `ren`, `sunset` (0 mediodía … 1 atardecer) y `tide` (0 … 1: el mar se retira hasta 36 m y deja el fondo al aire, con charcas, estrellas y peces que saltan).
@@ -116,6 +148,12 @@ Mapas completos y listos, hechos para reutilizarse entre películas. Cada uno ti
   - lo de Tito: `lanterns` ({n, k, garland}), `scarves`, `birdhouses`, `hung`, `oven`, `plums`, `shake`, `fireflies`;
   - lo que brilla de noche se guarda en `ORX.emit` y se pinta después del tinte;
   - `drawCasita` es la habitación de dentro: cocina con olla, baldas que se llenan de regalos (`gifts`, `kinds`), mesa, cama con colcha de retales, farol, ventana al río (con la lluvia y los relámpagos), gotera y agua que entra (`flood`).
+- **El mundo de la Academia Cirial** (`juramento-almagre/comun/`, decorados de la trilogía «El Juramento Roto» que se proyecta en el Teatro Principal):
+  - `drawPorche` (el porche de Velilla: nieve, abandono, primavera, farol), `drawLago` (el lago y el castillo de torres-vela), `drawPatio` (el claustro con antorchas y pista de duelo), `drawSalon` (gran salón, biblioteca y Casa Lacre), `drawTorre` (azotea almenada con lluvia, tormenta o nieve), `drawCelda`, `drawParamo` y `drawVerdin` (la sala común bajo el lago, con ojos de buey y fuego verde);
+  - todos usan `putz` (descarta lo que queda detrás de la cámara) y la lista `EMIT` para lo que brilla después del tinte de noche;
+  - la magia (`comun/10_magia.js`): el hilo rojo (`hiloRojo`, con `gold`, `cut`, `tug`), rayos, bolas, escudos de celdas, choques, el Soplo Negro y las varitas;
+  - el cine (`comun/30_cine.js`): la pantalla, el haz, la cinta inaugural, las bandas de la película, el contraplano del público y el montaje (`drawSeq`);
+  - para encuadrar personajes pequeños, `fcm(x, z, ps, …)` fija la escala de pantalla a la profundidad del sujeto (ver LECCIONES).
 
 Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco que recorre las zonas (las tres primeras de abandonadas a renovadas y de día a noche, y el teatro con sus luces). Admite `?zona=plaza|playa|reserva|teatro|platea|ribera|casita`, `?ren=` y `?noche=`. En una película basta con añadir `mods('mapas', 'src')` a la lista de módulos y llamar a su `*Paint()` en `load`. En la plantilla del skill ya van incluidas (`motor/mapas/`).
 

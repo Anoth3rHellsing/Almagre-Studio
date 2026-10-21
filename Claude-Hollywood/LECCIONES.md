@@ -608,3 +608,274 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Un cambio pequeño en un mapa prestado, sin romper nada:** Molienda tiene ahora `o.noGrinder` (el molinillo robado). Por defecto todo sigue igual en *¿Para llevar?*.
 - **El texto de pantalla usa la fuente pixel:** el «…» y las notas musicales no existen en ella (salen como «?»). Se escriben tres puntos y las notas se dibujan a mano.
 
+
+## El Juramento Roto en Almagre (trilogía en el Cine de Almagre: 6:34, 5:44 y 5:50)
+- **Rehacer sin copiar: se queda la forma, cambia la identidad.** De la serie antigua solo quedan la forma de la historia (un juramento de niños, una traición, una deuda, un perdón) y sus motivos (el hilo rojo, el farol del porche, la carta medio quemada). Personajes, casas, escuela, hechizos y nombres son nuevos. Los magos son velas y su magia es su llama: el color de la llama dice la casa y se lee al instante en pixel. Las cuatro casas y la cuarta voz (Ofelia, la que no juró) salen de esa misma regla.
+- **Una película dentro de otra:**
+  - cada episodio es una función del Cine de Almagre en el Teatro Principal;
+  - lo de dentro lleva bandas negras, parpadeo de proyector y rótulos propios (`cineBandas`, `rotuloPeli`);
+  - el público corta la película en los momentos fuertes (Tito suelta las palomitas, Fermín se tapa los ojos);
+  - cada función abre con un chiste que sigue la historia: Tito se ata un hilo de lana en la segunda y trae cinta verde en la tercera;
+  - el final del tercero es una ovación de pie (`cinePlatea` con `cheer` creciente) y el alcalde cierra el ciclo que abrió cortando la cinta.
+- **Una trilogía comparte todo menos sus escenas:**
+  - `comun/` tiene los decorados, la magia, los insertos, el cine y la música;
+  - cada `epN/` tiene solo sus escenas, su partitura y su guion de diálogos;
+  - lo que un episodio toma de otro se muda a `comun` (`cartaMundo`, `cinePlatea`, `drawSeq`, `powerDownJ`). El build no avisa de una función que falta: aparece en el barrido como «X is not defined». **Después de mudar algo, se repite el barrido de los tres episodios.**
+- **`destination-out` hereda el `fillStyle`:** los arcos del claustro no se recortaban porque el relleno era un degradado que acababa transparente. Antes de recortar: `g.fillStyle = '#000'`.
+- **`evenodd` con polígonos que se solapan invierte el recorte:** las ventanas del pueblo se veían a través de la casa. Ahora cada punto de luz se comprueba con `isPointInPath` contra cada polígono que tapa.
+- **Lo que queda detrás de la cámara se vuelve gigante:** `PS(z)` limita la distancia a 6 cm, así que una farola detrás de la cámara salía como un rectángulo que llenaba la pantalla. `putz` (el `put` de todos los decorados de Cirial) descarta lo que está a menos de 12 cm, y lo que se dibuja directamente lleva su propia guarda. Ojo: `putz` también descarta las claves simbólicas (`put(1, …)` para «dibujar primero»); esas piezas se dibujan directamente.
+- **Lo que brilla después del tinte no sabe de profundidad:** las ventanas y llamas que se repintan después de la noche (`EMIT`) se veían a través de los muros. Cada caso se arregla aparte: una prueba contra el polígono que tapa (las torres detrás de la azotea), un recorte por encima del alero (la Torre Mayor) o dibujar lo lejano antes que lo cercano.
+- **Encuadrar por escala de pantalla, no por zoom:**
+  - las velas miden unos 90 cm y en los primeros montajes eran puntitos;
+  - `fcm(x, z, ps, yc, sy, dx, cz)` fija cuántas unidades de pantalla mide un centímetro a la profundidad del sujeto: 1,2–1,7 para un general, 2,6 para un plano medio, 3,4–4,5 para un primer plano;
+  - la cámara queda en `cz`, así que se puede acercar sin que nada de delante tape;
+  - antes de un plano a tres, se suma lo que ocupan de punta a punta y se divide el ancho de pantalla entre eso: si sale menos de 1,5, se acercan los personajes o se parte en planos.
+- **Un tríptico necesita desplazar cada cámara:** con tres franjas recortadas, la cámara centra al sujeto en el centro de la pantalla entera, así que las franjas de los lados salían vacías. Cada franja lleva `tx = ±W / U / 3`.
+- **La luna se desplaza con el `ty` de la cámara como todo lo demás:** en un contrapicado (`ty` grande) la luna a 40 000 cm baja tanto como la casa y queda detrás del tejado. Para verla encima del tejado hay que subirla mucho (y −17 500), y no se ve en los planos normales.
+- **En una sala pequeña, las luces se suman en niebla:** la sala Verdín (tres faroles, dos ojos de buey, el fuego y diez ondas del agua) salía lavada de verde. En un interior pequeño se bajan a la mitad el radio y el alfa de cada `LGT`, y se aclara el velo para que los personajes se vean sin tanta luz.
+- **La utilería, a la escala del elenco, otra vez:** el pupitre de la biblioteca mide 82 cm y Candela 90, así que el tablero le tapaba la cara. Ahora lee sentada en el suelo, con el libro abierto delante. En un escalón, la huella del escalón tapa a quien se sienta: se dibuja después con `zs` por debajo del frente del escalón.
+- **La documentación de un mapa también tiene errores:** el porche decía «escalón y 18 en z 1230» y era z 1150. Si un personaje «se hunde» en un escalón, antes de tocar la cámara hay que mirar la geometría (`box3` de los escalones).
+- **Drama para niños sin violencia:** la maldición no apaga a nadie; le quita la magia a quien la atrae. La cerilla de la primavera le devuelve una llama pequeña, sin magia pero suya. El daño se ve como humo, una llama negra y motas de oro, nunca como herida.
+- **Verificado:**
+  - los tres episodios, sin errores en el barrido cada medio segundo y sin diálogos solapados;
+  - audio: 1559, 1337 y 1442 eventos, todos sin fallos;
+  - 30–65 ms por cuadro en el render por software;
+  - volumen integrado: −15,7 LUFS (I), −16,3 LUFS (II) y −16,1 LUFS (III), con picos por debajo de 0,95.
+
+## ¡Corten! (una película dentro de otra, en el Cine de Almagre, 7:24)
+- **Una toma, dos cámaras:**
+  - cada toma es una función de su tiempo de acción (`toma1(t, tl, v, o)`) que devuelve `items`, `fx` y la cámara del personaje (`film`);
+  - el rodaje la llama con el equipo alrededor, y la película muda del festival la llama con `o.film`, sin equipo, a saltos (`mudoT`) y a otra velocidad (`tl = tl0 + (t − t0) · v`);
+  - los gags que solo existen dentro de la película (el calcetín que se mete en el plano, las gotas en la lente) dependen de `o.film`;
+  - así la película de Pipa son de verdad las tomas que vimos rodar.
+- **Cine mudo sin `ctx.filter`:**
+  - `saturation` con gris quita el color;
+  - un `multiply` crema da la sepia;
+  - el grano es un patrón de ruido pintado una vez y desplazado cada cuadro (`overlay`);
+  - encima van rayas, polvo, parpadeo y la viñeta;
+  - el iris es un rectángulo con un círculo en `evenodd`;
+  - el 4:3 se hace con dos bandas negras.
+  - Cuesta casi nada: lo caro sigue siendo el decorado.
+- **El cuadro congelado:** se dibuja la escena con el tiempo parado (`tf = min(t, FREEZE)`), el blanco y negro entra poco a poco y el iris se cierra sobre el personaje. Su posición en pantalla se apunta dentro de la propia función de dibujo (`rp = toPx(PJ(...))`), que la lista ejecuta antes de que la escena termine.
+- **Una constante en un módulo posterior deja la película colgada en «Preparando…»:** `SPY_R` se definía en `54_tomas.js` y `52_casting.js` la usaba al cargar. El error («Cannot access before initialization») no rompe el build, solo la carga. Las constantes que se usan fuera de una función van en el primer módulo, el de la utilería.
+- **`CA` otra vez:** el nombre de la calle de *Vapor y Bit* volvió a chocar. El buscador de duplicados se pasa sobre el conjunto real de módulos antes de la primera captura, y las constantes de escena llevan nombres de dos o tres letras propios de la película (`CAS`, `T1`…`T5`, `FS`, `OV`, `FT`).
+- **El equipo de rodaje no puede tapar la acción:** en el plano general del rodaje, la caja de Tito tapaba a Valeria y Teo. El equipo va a los lados y la línea de la cámara a la acción queda libre. En los planos cortos no se dibuja la pértiga, porque cerca de la cámara se convierte en una diagonal enorme.
+- **La cámara no puede quedar detrás de un decorado:** para mirar el balcón «desde más cerca» se adelantó la cámara pasada la fuente, y la fuente quedó detrás de ella y salió como manchas gigantes. En la plaza, la cámara se queda delante del pilón (z < 770) y se acerca con la escala (`ps`), no avanzando.
+- **Rótulo de día y diálogo a la vez se pisan:** el rótulo de arriba a la izquierda tapaba la caja de diálogo. Cuando una escena empieza hablando, no lleva rótulo, y la información la da la utilería (la claqueta con la escena escrita).
+- **Escala del elenco, una vez más:** la mesa del casting mide 30 cm, porque Pipa mide 64.
+- **Verificado:**
+  - 0 errores en el barrido cada medio segundo;
+  - 2123 eventos de audio, todos sin fallos;
+  - ningún diálogo solapado;
+  - 22–63 ms por cuadro en el render por software (picos de 92 en la tormenta de la película muda).
+  - volumen integrado: −14,5 LUFS, con picos por debajo de 0,95. La tormenta y la crisis bajo la lluvia daban −10: la cama de lluvia (.06), el viento (.06) y el soplo de la ráfaga se bajaron a la mitad o menos, y ese tramo quedó en −13/−14. **Una cama de lluvia nunca pasa de .025.**
+
+## Fermín, sin sustos (Almagre y Ciudad Rejilla, 7:50)
+- **Un motivo que se cuenta con utilería:**
+  - cada susto del prólogo se congela con un sello rojo, «SUSTO Nº 1…4»;
+  - en Rejilla, el contador baja a «SUSTOS ESTA SEMANA: 0»;
+  - al final vuelve: «SUSTO Nº 5 · Y CONTANDO».
+  
+  El público entiende el arco sin una palabra. Lo mismo pasa con el temblor (`trem(t, k)`): `k` baja día a día en la rutina, vuelve con el apagón y al final tiembla de risa.
+- **El flashback enseña lo que el prólogo cortó:** cada susto se congela en el grito, y en el clímax se ve lo que pasaba justo después (la naranja que le devuelven, la manta, el helado, la risa compartida). Los planos son las mismas escenas con otra `t`, pasados por un `multiply` cálido y una viñeta ovalada (`recuerdoFx`), sin filtros por cuadro.
+- **La cámara a 1,5 m no sirve en una oficina de flanes:**
+  - `frz`/`ctEnc` fijan la cámara en `y` −150. Con personajes de 55–65 cm y mesas de 56, las mesas tapaban a todos (el becario solo asomaba una raya marrón);
+  - `cEnc(x, z, ps, yc, sy, cz, cy)` encuadra igual con la cámara a la altura del elenco (`cy` ≈ −85).
+  - El alto real de un sprite son sus filas × `cell` (un becario mide unos 55 cm, aunque `ALTO` diga 90). Para que se vean, se sientan en taburetes.
+- **Lo que hay detrás del personaje va a la lista con su `z` del fondo:** el sofá (y la cama de la cápsula) se metían con su `z` delantera, se dibujaban después de Fermín y lo tapaban. Mueble en el que se sienta alguien: `put(zFondo)`.
+- **Paredes laterales que empiezan detrás de la cámara dejan triángulos negros:** `vplane` con un extremo detrás del plano cercano se rompe. La pared empieza en `max(Z0, CAM.z + 20)`, con la `u` recortada en proporción.
+- **Esconder a alguien no es hundirlo en el suelo:** con `y` negativa, los escondidos detrás de la mesa asomaban los pies por debajo del mantel. Se dejan de dibujar y salen de golpe con un saltito (`hop`). Además, la fuente (50 cm, con chorros) tapaba demasiado; la mesa larga con mantel de 36 cm se lee mucho mejor.
+- **En un viaje en pantalla, el autobús mira hacia donde NO corre la carretera:** `carretera()` desplaza las rayas hacia la izquierda, así que el autobús debe mirar a la derecha o parece que va marcha atrás. La barrera de entrada se coloca con la integral del tiempo de carretera (`viajeT`): el autobús frena, se para y arranca sin saltos.
+- **Un sprite dibujado después de un fondo «a pantalla completa» siempre queda delante:** las torres sobre las colinas de `carretera()` parecían postes flotando. O se pinta dentro del fondo, o no se pinta. Se quitaron.
+- **Apagón en cadena:** `facadeDraw` por edificio con `litP · (1 − off(i))` apaga las ventanas de una en una (cada ventana compara su hash con `litP`). Las torres lejanas cambian a su versión pintada sin luces. Para la luz que vuelve se hace lo mismo al revés, con luz cálida.
+- **`CU` ya existía** (`graznar/src/20_cuartel.js`): el buscador de duplicados lo encontró antes del primer build. Quedó en `CM`.
+- **En los planos cortos de grupo, el que está cerca de la cámara sale gigante:** Severino, a 1,6 m de la cámara, ocupaba medio cuadro. Los que no hablan se quedan atrás o a los lados.
+- **Una película íntima suena baja si no se compensa:**
+  - la primera mezcla dio −19,4 LUFS, con la soledad y la fiesta vacía a −27;
+  - se subieron la ganancia general (`AU.vol` 4,2) y la música de los tramos tranquilos, y se bajó la de los tramos que ya llegaban al limitador (reencuentro, fiesta, créditos);
+  - integrado final: −16,5 LUFS, con picos de 0,95. Los silencios buscados (el chiste con el grillo, la cápsula a oscuras) se quedan en −22/−24.
+- **Verificado:**
+  - 0 errores en el barrido segundo a segundo;
+  - 1492 eventos de audio, todos sin fallos;
+  - ningún diálogo solapado;
+  - 19–49 ms por cuadro de mediana en el render por software (picos de 76).
+
+## Desde Rejilla con amor (Ramiro Lagos en la Torre Sinergia, 7:32; 8:12 con el duelo)
+- **Una regla de mundo que se ve con un solo aparato:** la copiadora con espejo copia a quien escanea; las copias salen grises y, si se mojan o se atascan, se quedan en blanco. Se enseña tres veces antes del clímax (el título con su «(copia)», la copiadora de juguete del cuartel, la copia que sale por la ranura del vestíbulo), y el clímax solo la invierte: el haz rebota en el espejo y la máquina se copia a sí misma hasta atascarse.
+- **Copias de un personaje sin dibujarlo dos veces:**
+  - `copiaCanvas` pasa el sprite a gris con rayas de tóner, una vez, y se cachea por clave;
+  - para los diálogos, `ELENCO.copia` es el mismo personaje con la paleta cambiada a grises. La cara del bocadillo dice quién habla sin texto extra.
+- **El alto real manda, otra vez:** Ramiro mide unos 46–50 cm de sprite y Madame Dúplex 96. En la junta y en el tejado se encuadra con `cEnc` a la altura del elenco y se mide cada sprite (filas × `cell`) antes de colocar mesas y consolas.
+- **Dos piezas de un mismo mueble, dos `z`:** la máquina de la ranura y el arco del escáner iban en un solo `put` y la máquina tapaba a la copia que salía por la ranura. Se separaron (`maquinaRanura` a `VE.SLOT.z + 50`): cada cosa que algo debe atravesar o rodear tiene su propia `z`.
+- **La luz de un aparato lava los primeros planos:** con Ramiro colgado del espejo, el `LGT` del gran escáner, el haz completo y el brillo del espejo lo dejaban blanco. En el primer plano se apaga lo que no cuenta (escáner `dim`, haz reducido a una línea fina hasta el espejo, brillo 0) y se usa un encuadre propio (`hangC`) durante el primer segundo y medio.
+- **El que está cerca de la cámara sale gigante (segunda vez):** Lina, junto a la cámara en los planos de Madame Dúplex, ocupaba medio cuadro. En los planos de un personaje, el resto se aparta al lado contrario o se queda atrás.
+- **Ventana de autobús de noche:** el brillo del faro hecho con un rectángulo semitransparente se veía como un cristal gris. Un cono con degradado lineal funciona. La cabeza del pasajero se recorta del sprite (filas 0–12) con `cell` más pequeño y se apoya en una tira de caja, en vez de dibujarlo entero y taparlo.
+- **El fondo que va «detrás de todo» se pinta antes que todo:** en el tejado, las colinas y la llanura se pintaban después de las torres y las cortaban con una banda verde; y el suelo empezaba demasiado cerca, así que las torres asomaban por debajo. El suelo arranca en `z` −800 y el paisaje se pinta antes de las torres.
+- **Choques de nombres encontrados antes de compilar:** `TT` ya existía en el reproductor de Escenarios (quedó `TIT_D`) y `LINA_T` estaba dos veces (quedó `LINA_TJ`). Con 54 módulos concatenados, el buscador de duplicados se pasa antes de cada build.
+- **`drawCuartel` espera funciones:** `o.screen` es una función que devuelve `'logo'` o un pintor `(g, w, h)`; pasarle la cadena rompe el plano.
+- **Sprites que se leen mal en pequeño:** las pestañas sobre los ojos felices de Madame Dúplex parecían X y su cuerpo, una tostadora. Se rehicieron los ojos (párpado grueso y una sola pestaña) y se le puso una bandeja de papel arriba para que se lea como copiadora. La corbata rosa de Lina parecía una lengua; ahora es pajarita.
+- **Medir en dos mitades:** el render de audio de 452 s de un tirón cerró el navegador de prueba a medio camino. En dos tramos de 226 s funciona y da lo mismo: −16,1 y −16,5 LUFS (unos −16,3 en conjunto), picos de 0,949. La parada bajo la lluvia queda en −12 por la lluvia y el tráfico, sin tocar el limitador.
+- **Verificado:**
+  - 0 errores en el barrido segundo a segundo;
+  - 2215 eventos de audio, todos sin fallos;
+  - ningún diálogo solapado;
+  - hojas de contacto de cada escena revisadas, con los arreglos de arriba comprobados plano a plano.
+
+## Al servicio secreto del estanque (Ramiro Lagos en el Pico Nevado, 10:20)
+- **La más larga se planifica en bloques que se verifican por separado:** trece escenas en siete archivos (inicio, subida, huida, fiesta) y cuatro de decorados. Cada bloque se construyó, se fotografió en hoja de contactos y se corrigió antes de pasar al siguiente. Así los errores de un decorado no se descubren al final.
+- **Una regla de mundo cotidiana sostiene una película larga:** «un congelador con la puerta abierta no enfría». Se enseña tres veces (la nevera de la Tetera, la cámara frigorífica, la puerta del Profesor), siempre con el mismo objeto (el paraguas de Lina) y con el mismo pitido. El público la reconoce antes que Ramiro.
+- **Hielo recortado a una elipse:** el estanque es la nieve en `hplane` y, encima, el hielo con su propia textura dentro de `clip3(anillo)`. El borde blanco es el mismo anillo con `stroke`. Los reflejos de las farolas van dentro del recorte, como manchas alargadas.
+- **Lo que queda entre la cámara y la acción la tapa:** bancos, papeleras, arbustos y juncos de la orilla de acá taparon a los personajes en los planos cortos sobre el hielo. Para los planos cortos, la cámara se pone delante del atrezo (`cz` mayor que su `z`), o el atrezo se aparta de las zonas de acción.
+- **Plano sin cámara 3D para una ladera:** la persecución se dibuja en coordenadas de pantalla con la pendiente como función (`ladY(X)`), sprites girados con el ángulo (`ladAng`) y capas con paralaje. La primera escala (0,62 unidades/cm) dejaba a Ramiro en el 3 % del alto y los pinos de delante lo tapaban todo; con 1,5, un pino de cada cuatro delante y los perseguidores a menos de 800 cm, la persecución se lee.
+- **Un alud no puede ganar a la cámara:** la primera versión crecía con `(t − t0)^1,6` y a los pocos segundos dejaba la pantalla en blanco. Ahora se acerca con una curva acotada (`X − 2000 + u^0,6 · 1600`) y se detiene en la cornisa.
+- **Los dibujos «del mundo» dentro de una transformación de pantalla:** `motoNieve` y `munecoNieve` usan `PJ`, así que con una cámara falsa (`camPantalla`: `PS = 1` en `z = FOC`) sirven en planos 2D. Pero `pxDraw` y `pxBlit` dibujan en píxeles absolutos e ignoran la transformación: los jinetes se dibujan aparte, con su posición girada a mano.
+- **Personajes helados sin estado:** `heladoCanvas` recolorea el sprite una vez (azul hielo con destellos) y `congelaDraw` funde del normal al helado con `u`. La ola de escarcha es una función de `t` y de `x`, y se deshiela en orden inverso.
+- **Nombres que ya existían:** `filmEventsSS`, `placeSS`, `filmBedsSS` y `filmAudioInitSS` eran de *Fermín, sin sustos* (el buscador de duplicados lo vio antes del primer barrido). Quedaron con sufijo `SE`. `drSides` era de un módulo no prestado; en lugar de copiarlo con el mismo nombre se llama `ladosSala`.
+- **Bocadillos y rótulos se pisan arriba:** el rótulo de hora va siempre arriba a la izquierda, y la caja de diálogo sube cuando el que habla está abajo. Si coinciden, se tapan. El primer diálogo de una escena con rótulo va después de que el rótulo se vaya, o el rótulo se acorta.
+- **Voz lenta para el villano, con cuidado:** el ánimo `lento` (14 letras/s) le da peso al Profesor, pero sus frases largas se pisaban con la siguiente. Las frases largas van en ánimo normal o se acortan.
+- **Verificado:**
+  - 0 errores en el barrido segundo a segundo de los 620 s;
+  - 3333 eventos de audio, todos sin fallos;
+  - ningún diálogo solapado;
+  - de 2 a 52 ms por cuadro de mediana en el render por software;
+  - volumen medido en dos mitades: −16,8 y −15,2 LUFS (unos −16 en conjunto), con picos de 0,949;
+  - hojas de contacto de todas las escenas revisadas, con los arreglos de arriba comprobados plano a plano.
+- **Las voces no se programan solas (las tres últimas salieron mudas):** `dlgPrep(DLG)` prepara los bleeps en `FILM.bleeps`, pero el reproductor no los toca: la lista de eventos de la película tiene que añadirlos (`for (const b of FILM.bleeps) E.push([b.t, at => bleep(at, b)])`). *Fermín, sin sustos*, *Desde Rejilla con amor* y esta lo habían perdido al copiar la partitura de una película que no hablaba en el bucle de eventos. `__audioTest` no lo detecta (prueba lo que hay, no lo que falta): compara `FILM.bleeps.length` con lo que entra en `FILM.events()`.
+- **Los títulos de la serie tienen una forma reconocible:** cuatro fondos de color planos, siluetas en pose, formas del tema que caen y «ALMAGRE STUDIOS PRESENTA» → «RAMIRO LAGOS» → «EN» → el título, sobre el tema de surf con batería y acordes. Las intros de *Desde Rejilla* y de esta se rehicieron así, con la misma duración, para no mover nada detrás. Las siluetas a `H/42` por píxel; a `H/30` tapaban el texto.
+
+## Revisión de calidad de las dos últimas de Ramiro (fase 1)
+- **Nada flota: todo nace del suelo.** En el teleférico, los pinos se colocaban a alturas fijas de pantalla y, al subir la cabina, se veían colgados del aire. Ahora cada pino se planta en una ladera, con `gy(x)` como función de la pendiente, y la ladera se dibuja antes que él. Con las cordilleras de fondo pasa lo mismo: tienen que arrancar del horizonte del valle (`H·0,68`), no de una línea suelta.
+- **Una sala nueva necesita una idea propia.** Repetir la recepción con otro rótulo no basta: el público lo ve. El salón del Profesor tiene un ventanal en arco que mete luz en el suelo y haces de aire con polvo, columnas que se reflejan en el hielo pulido (`pxReflect`) y estandartes que ondean con `t`.
+- **La velocidad se ve en lo que pasa por delante.** Si la cámara sigue a los personajes, la bajada parece lenta aunque vayan deprisa. Se nota la velocidad con:
+  - una capa delante con paralaje mayor que 1 (pinos desenfocados una sola vez con `sprBlur`);
+  - líneas de velocidad;
+  - perseguidores más pegados.
+- **El protagonista habla.** Las últimas películas dejaban a Ramiro en «Cuac» y él perdía carácter. Una o dos frases secas por escena, con el pico moviéndose (`hablaPico` lee el tiempo y la duración de cada línea del diálogo), lo devuelven al tono de *Licencia para graznar*.
+- **La acción que promete la intro tiene que estar en la película.** La intro de *Desde Rejilla* enseñaba a Ramiro contra su copia, pero no había duelo. Se añadieron 40 s de duelo en el tejado y se desplazó todo lo de detrás:
+  - el desplazamiento se hizo con un guion sobre los números decimales `≥ 350` de los cuatro archivos afectados;
+  - los enteros sueltos (`win(t, 357, 361)`, `seg(t, 398 + …)`) se escaparon y hubo que buscarlos aparte;
+  - las ventanas que cruzaban el punto de corte (`win(t, 349, 357)` → `349–397`) se estiraron y hubo que partirlas a mano.
+
+  Escribe los tiempos como constantes de la escena (`DUE.HITS`, `TS.SHOTS`) y no como números sueltos: así se mueven solos.
+- **Un duelo en espejo se escribe una vez.** La copia es la misma coreografía reflejada en un centro: `xCopia = 2·centro − xRamiro`. Los golpes se definen como una lista de instantes, y en cada uno ambos se acercan, chocan y rebotan. El chiste final sale de la regla ya enseñada en la película («una copia no se moja»): si lo imita todo, también salta al charco.
+- **Charcos con reflejo, dentro de su forma:**
+  1. Se dibuja una elipse irregular con `poly3`.
+  2. Se rellena con el degradado del cielo.
+  3. Se recorta (`clip`) y se dibujan las filas invertidas del sprite de quien esté cerca, en su propia `z`. El reflejo de un espejo plano está en el mismo sitio, con la altura cambiada de signo.
+  4. Se añaden un brillo, el borde mojado y ondas que se abren desde un instante.
+
+  Los personajes van después y tapan su propio reflejo. `reflejoPx` hace lo mismo que `pxReflect`, pero con un lienzo ya hecho (así sirve para la copia gris).
+- **La consola tapaba el duelo.** El primer encuadre ponía el duelo detrás de la consola y de Lina, y con escala 2,7 los patos medían 40 px. El duelo se movió a la zona libre del tejado, a escala 5 y con la cámara a 300–450 cm. Así el atrezo queda fuera del cuadro.
+- **Los rótulos de golpe no van donde salta el personaje:** un ¡ZAS! a media altura tapaba el salto. Los golpes llevan el rótulo abajo, en el suelo vacío.
+- **Verificado:** en *Desde Rejilla* (8:12):
+  - 0 errores en el barrido;
+  - 3434 eventos de audio, 964 de ellos bleeps;
+  - sin solapes;
+  - volumen: −15,5 y −16,0 LUFS por mitades.
+
+  En *Al servicio secreto*:
+  - 0 errores;
+  - 4894 eventos de audio;
+  - sin solapes.
+
+## La cima, rehecha de verdad (fase 1, segunda vuelta)
+- **Las montañas no son triángulos.** Los dientes de sierra con un casquete blanco se leen como decorado de cartón. Probé a pintar la silueta y el relieve con ruido sobre una imagen plana, pero seguía pareciendo cartón: picos de aguja y todo del mismo tono. Lo que funcionó fue un terreno alpino de verdad:
+  1. Un mapa de alturas con ruido «ridged» multifractal y el dominio deformado, más una envolvente grande para que haya macizos.
+  2. Cada celda recibe color según:
+     - la luz del sol, en tres bandas suaves para que siga pareciendo ilustración;
+     - la pendiente: en invierno la nieve cubre lo suave a cualquier altura y la roca asoma solo en las paredes;
+     - la altura: bosque abajo;
+     - la concavidad: las canaladas, más oscuras.
+  3. Se dibuja columna a columna, de delante hacia atrás, con un búfer de altura (como los simuladores de vuelo antiguos) y bruma según la distancia.
+
+  Es `paintCordilleraVox` (en `servicio-secreto/src/21_cumbres.js`), una vez en la carga y unos 300 ms por cordillera.
+- **Tres trampas del dibujo por columnas:**
+  - La pendiente para la luz y la nieve no puede medirse con la altura ya escalada a la pantalla, o todo sale vertical y no cuaja la nieve. Usa un factor de relieve propio (`relief`).
+  - Si se suaviza el borde de cada tramo (alfa parcial), salen curvas de nivel claras por toda la ladera. Solo se suaviza el borde final de la columna.
+  - Lo que queda delante del primer tramo debe quedarse transparente, y el decorado lo tapa con su propio suelo. Guarda la línea de base (`c.bot`) para plantar ahí el bosque.
+- **El cable de un teleférico es una recta del mundo en la dirección del viaje.** Si la cámara viaja con la cabina, todo el mundo se desplaza en esa dirección y el cable se queda quieto en pantalla. Las torres se plantan con la base en la ladera y la cabeza en el cable. El cable se comba entre torre y torre, y la cabina sube y baja al pasar. El carro (dos ruedas encima del cable, inclinadas con él) es lo que hace creíble que cuelga.
+- **Un pino flota si detrás de él no hay suelo.** En la ladera de lado, los pinos «de detrás» estaban sobre el cielo. Se añadió la franja de la montaña que sigue subiendo detrás de la pista, con su cresta, y cada pino se planta dentro de ella con su sombra azul.
+- **Las paredes laterales en perspectiva salen con dientes con `vplane`:** cada tira es un rectángulo y el borde de abajo hace escalones. `vplaneC` (de la mansión) mapea cada tira con dos triángulos exactos y no deja dientes. Ahora lo usan todas las salas de la cima.
+- **El hielo pulido refleja la sala entera:** `mirrorScene(0, …)` vuelve a dibujar la arquitectura reflejada y el suelo se pinta encima con alfa 0,75. Para los personajes, un envoltorio de `actor` deja su reflejo debajo mientras `SUELO_ESPEJO.on` está encendido. Hay que encenderlo **antes** de llamar a `o.items`, que es cuando se encolan los personajes, no antes de `flush`. Una lista fija de reflejos deja el reflejo donde estaba el personaje cuando este se mueve.
+- **Lavado no es lo mismo que luz.** Las salas de hielo salían blanquecinas por tres causas:
+  - luces `LGT` enormes de la lámpara y del ventanal, que con `screen` aclaran todo;
+  - niebla en óvalos grandes que se suman;
+  - texturas demasiado claras.
+
+  El hotel de hielo pide un ambiente azul oscuro (tinte `multiply` de 0,4), bloques con luz dentro que no toca los bordes, velas cálidas pequeñas y la luz del atardecer solo en el suelo.
+- **Interiores a la altura de la mansión:**
+  - **salón de hielo:** bloques translúcidos con juntas de nieve, zócalo y friso tallado, pilastras con apliques de vela, vigas en la bóveda, ventanal con jamba, estandartes, alfombras de piel, mesitas con cócteles y el tablero de llaves colgado en la pared (antes flotaba);
+  - **cámara frigorífica:** paneles aislantes con escarcha que crece hacia abajo, chapa estriada, estanterías de rejilla con patas en el suelo, evaporador con dos ventiladores, luces enjauladas con su cono, cortina de tiras que se aparta al abrir, termómetro de la puerta y niebla a ras de suelo;
+  - **exterior:** un palacio de hielo con torres, almenas, arco de dovelas, banderas al viento, antorchas de llama fría y la estación del teleférico con ventanas y nieve en el tejado.
+- **Verificado:**
+  - 0 errores en el barrido segundo a segundo;
+  - 4894 eventos de audio, sin solapes;
+  - unos 25 ms de mediana por cuadro en las salas con espejo, con render por software;
+  - hojas de antes y después de toda la cima en `capturas/cima/`.
+
+## Motor vivo y zonas compartidas (fase 2)
+- **Lo bueno de una película pasa al motor.** Las paredes sin dientes y el espejo de suelo de la mansión vivían en `tiembla-fermin/src/12_salas.js`. Los charcos con reflejo vivían en el duelo de *Desde Rejilla*. Así, las demás películas no los tenían, o los copiaban con otro nombre. Ahora están en `escenarios/src/24_vida.js`, con el viento, la luz por ventanas, la sombra de una retícula y el cielo vivo.
+
+  Al subirlas hay que **quitarlas del archivo de origen** (o se declaran dos veces) y reconstruir todas las películas que usan el motor. La comprobación de duplicados se hace sobre el HTML final de cada película (`dupsHtml.py`), no módulo a módulo.
+- **El viento como función de `t`, no como estado:** `vientoAt(t, x)` suma una base, ráfagas lentas que viajan por el escenario (la fase depende de `x`) y ruido. Todo lo que se mueve lo lee:
+  - los árboles se dibujan en tiras horizontales y cada tira se desplaza más cuanto más alta (cuadrático, con el tronco rígido);
+  - la bandera se estira más con más viento;
+  - el farolillo se inclina.
+
+  Como todos leen la misma función, una ráfaga cruza la plaza de un lado a otro.
+- **Un charco necesita reflejar algo con forma.** Un degradado de cielo dentro de una elipse se lee como una mancha de agua. Lo que lo convierte en charco es reflejar algo reconocible, recortado a su forma:
+  - el Ayuntamiento (`billMirror` dentro del recorte);
+  - las farolas de noche;
+  - los personajes que pasan.
+
+  También ayuda que el adoquín se oscurezca un poco cuando está mojado. Los charcos tienen que ser grandes (3 m o más en una plaza vista de lejos) o desaparecen en el plano general.
+- **El invernadero del alcalde frente al de la pelea:** la diferencia no estaba en las plantas, sino en el hierro y la luz. Ahora tiene:
+  - vidrieras con montantes, travesaños, una banda de arquillos y círculos, zócalo de ladrillo, vidrio con brillos y condensación (y versión abandonada con mugre y huecos);
+  - costillas gruesas y costillas intermedias;
+  - ménsulas caladas donde el muro se junta con la bóveda;
+  - un testero con abanico de radios y rosetón.
+
+  En el suelo, el sol dibuja la retícula de hierro (`sombraReja`: luz por vidrio y sombra por barra). Las palmeras se mecen, hay mesas de trasplante junto a los muros y charcos del riego en la pasarela.
+- **Un degradado que termina en un color opaco deja un borde.** La bruma baja de la Reserva acababa en un rectángulo con el último color, y se veía una línea horizontal a media pantalla. Los degradados de bruma deben volver a 0 por los dos lados.
+- **Verificado:**
+  - las 16 películas que usan el motor, reconstruidas y barridas cada 2 s de principio a fin, sin errores;
+  - sin nombres duplicados en ninguna.
+
+## Las películas con el motor vivo (fase 4)
+- **Un efecto del motor entra en una película por sus parámetros, no copiándolo.** Las calles con lluvia ya tenían su propio bucle de charcos (Medialuna) o no tenían ninguno (las paradas de Rejilla, la plaza de *¡Corten!*). Ahora todas llaman a `charcoPx` con lo que refleja cada sitio:
+  - en Medialuna, las torres, el neón rosa y las farolas;
+  - en Rejilla (`drawRJ` con `o.wet`), los edificios del medio, las farolas y quien espera;
+  - en la plaza (`o.wet`, `o.rain`), el Ayuntamiento.
+
+  El reflejo de cada personaje se pasa con `reflDe(id, f, x, y, z, flip)`, con la misma cara y el mismo giro que el `actor`, o el reflejo parpadea a destiempo.
+- **Un charco grande se prueba en el plano más cercano, no en el general.** En la parada de *Desde Rejilla* los charcos funcionaban en el plano general. En el plano medio de Lina (escala 5), en cambio, uno de 4 m ocupaba media pantalla y el reflejo de las torres se veía como una cuadrícula dura de píxeles. Se arregló así:
+  - el espejo de fondo, a alfa 0,12;
+  - los charcos del primer término, más pequeños.
+
+  Lo que se reconoce en un charco cercano es el personaje, no el fondo.
+- **Luz de ventana también de día:** la oficina de Sinergia lleva `luzVentana` después del `flush()`, con la mancha en el suelo y el polvo. Se apaga con `o.night`, para que no haya sol en las escenas de noche.
+- **Verificado:**
+  - todas las películas del motor reconstruidas, copiadas a `peliculas/` y barridas de principio a fin, sin errores;
+  - hoja de antes y después en `capturas/zonas/peliculas-antes-despues.png`.
+
+## La luz de ventana con polvo, en más interiores
+- **La luz de ventana se adapta a cada sitio con su color y su hora, no con un valor fijo.** Ahora `luzVentana` entra en:
+  - el piso de Fermín: la luna;
+  - la cápsula: el gris de la mañana, y la luna en el apagón (de noche, con el panel del techo, nada);
+  - la sala de la Junta: la noche fría de la ciudad;
+  - el café Molienda (*Vapor* y *¿Para llevar?*): el sol del ventanal lateral;
+  - la guarida del Doctor: el atardecer del mar;
+  - la cabina de Medialuna: la ciudad de noche, y el día plano en el epílogo gris;
+  - la celda del *Juramento*: solo el polvo, porque el haz y los barrotes ya estaban.
+
+  En *¿Para llevar?* el color y la fuerza salen del tinte de la calle de cada día (`viewTint`). La luminosidad decide cuánta luz entra y la lluvia la apaga, así que el lunes temprano no hay sol y el jueves entra dorado.
+- **La luz va después del `flush()` y, si hay velo de noche, después del velo.** Debajo del velo, el haz de luna desaparece.
+- **Una ventana en una pared lateral también vale.** Las cuatro esquinas se dan en la pared x = cte y la dirección apunta hacia dentro (`[1, .6, .2]`).
+- **Las motas solo se ven si el haz entra en el plano.** En los planos cercanos del mostrador del café no salen. Se comprueba con el plano general.
+- **No se repite lo que ya existe.** La mansión de *Tiembla, Fermín* ya tenía su luna por paneles con polvo, y las salas de hielo del Pico Nevado, sus haces con escarcha. A esas no se les añadió nada.
+- **Un nombre del motor puede chocar con una película que no se reconstruyó.** `farolillo` (fase 2) pisaba al farolillo del escalón del *Juramento* ep. III. No se notó porque ese episodio no se había vuelto a construir. Se renombró a `farolilloEscalon`.
+
+  Regla: al añadir un nombre al motor, se reconstruyen **todas** las películas que lo usan, con todos sus episodios (`build.py 2`, `build.py 3`), y se pasa `dupsHtml.py` a cada HTML.
+- **Verificado:**
+  - las 17 películas del motor, barridas de principio a fin sin errores ni nombres duplicados;
+  - hoja de antes y después en `capturas/zonas/luz-ventana-antes-despues.png`.

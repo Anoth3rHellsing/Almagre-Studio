@@ -27,6 +27,555 @@ canvas { display: block; width: 100%; height: 100%; cursor: pointer; background:
 </head><body>
 <div class="stage" id="stage"><canvas id="cv" aria-label="Lo-Fi Codes — video musical animado con Brote"></canvas><div id="sub" aria-live="polite"></div><button id="play" type="button">Preparando…</button><div class="prog"><div id="bar"></div><div id="chap"></div></div><div class="hint">espacio: pausa · ← →: 5 s</div></div>
 <script>
+const ATL = (() => {
+'use strict';
+/* =====================================================================
+   FONDOS · base: utilidades, ruido, papel y lienzo
+   Unidades: alto de pantalla = 1000u, origen en el centro, y hacia abajo.
+   ===================================================================== */
+const TAU = Math.PI * 2, PI = Math.PI;
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const sm = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const eio = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const rg = (t, a, b) => clamp((t - a) / (b - a));
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let R = mulberry32(1);
+const seed = s => { R = mulberry32(s); };
+const rnd = (a = 1, b) => b === undefined ? R() * a : a + R() * (b - a);
+const ri = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = arr => arr[Math.floor(R() * arr.length)];
+
+const NZ = (() => {
+  const p = new Uint8Array(512), r = mulberry32(1337), perm = [...Array(256).keys()];
+  for (let i = 255; i > 0; i--) { const j = (r() * (i + 1)) | 0; [perm[i], perm[j]] = [perm[j], perm[i]]; }
+  for (let i = 0; i < 512; i++) p[i] = perm[i & 255];
+  const g = (h, x, y) => { switch (h & 7) { case 0: return x + y; case 1: return -x + y; case 2: return x - y; case 3: return -x - y; case 4: return x; case 5: return -x; case 6: return y; default: return -y; } };
+  const f = t => t * t * t * (t * (t * 6 - 15) + 10);
+  function n2(x, y) {
+    let X = Math.floor(x), Y = Math.floor(y); x -= X; y -= Y; X &= 255; Y &= 255;
+    const u = f(x), v = f(y), a = p[X] + Y, b = p[X + 1] + Y;
+    return lerp(lerp(g(p[a], x, y), g(p[b], x - 1, y), u), lerp(g(p[a + 1], x, y - 1), g(p[b + 1], x - 1, y - 1), u), v) * 0.75;
+  }
+  function fbm(x, y, o = 4) { let s = 0, a = .5, fr = 1; for (let i = 0; i < o; i++) { s += a * n2(x * fr, y * fr); fr *= 2.03; a *= .5; } return s; }
+  return { n2, fbm };
+})();
+const N2 = NZ.n2, FBM = NZ.fbm;
+function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
+
+/* colores: [r,g,b] */
+const mixc = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const shadeC = (c, k) => k < 0 ? mixc(c, [0, 0, 0], -k) : mixc(c, [255, 255, 255], k);
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const PAPERC = [241, 233, 214];
+
+/* ---------- geometría 2D ---------- */
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const nrm2 = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+function area(pts) { let s = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
+const orient = pts => area(pts) < 0 ? pts.slice().reverse() : pts;
+function densify(P, mx, closed = true) {
+  const o = [], n = P.length;
+  for (let i = 0; i < (closed ? n : n - 1); i++) { const a = P[i], b = P[(i + 1) % n], d = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(d / mx)); for (let j = 0; j < k; j++) o.push([lerp(a[0], b[0], j / k), lerp(a[1], b[1], j / k)]); }
+  if (!closed) o.push(P[n - 1]);
+  return o;
+}
+const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];   // (x,y) = esquina superior izquierda
+function ell(cx, cy, rx, ry, n = 28, a0 = 0, a1 = TAU) { const o = []; for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); o.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return o; }
+function bbox(pts) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return [x0, y0, x1, y1]; }
+/* tira con grosor a lo largo de una polilínea (cables, barandillas) */
+function strip(pts, w) {
+  const L = [], Rr = [];
+  for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = nrm2(sub(b, a)), n = [-d[1] * w / 2, d[0] * w / 2]; L.push(add(pts[i], n)); Rr.push(sub(pts[i], n)); }
+  return L.concat(Rr.reverse());
+}
+/* catenaria aproximada entre dos puntos */
+function sag(a, b, s, n = 24) { const o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t) + s * 4 * t * (1 - t)]); } return o; }
+function pathPolys(polys) { const P = new Path2D(); for (const q of polys) { if (q.length < 2) continue; P.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) P.lineTo(q[i][0], q[i][1]); P.closePath(); } return P; }
+function pathLine(pts) { const P = new Path2D(); P.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) P.lineTo(pts[i][0], pts[i][1]); return P; }
+/* contorno «a mano»: desplaza los puntos con ruido suave (amt en unidades) */
+function wobble(pts, amt, s0 = 0, f = .02, closed = true) {
+  const D = densify(pts, 14, closed);
+  return D.map((p, i) => [p[0] + N2(p[0] * f + s0, p[1] * f) * amt, p[1] + N2(p[1] * f + 7 + s0, p[0] * f) * amt]);
+}
+
+/* ---------- papel y texturas (una vez por tamaño de pantalla) ---------- */
+let W = 0, H = 0, U = 1, SW = 1, PAPER = null, GRAIN = null, BLOT = null, FIBER = null;
+function makePaper(w, h) {
+  const c = mk(w, h), x = c.getContext('2d');
+  const g = x.createRadialGradient(w * .5, h * .42, 0, w * .5, h * .5, Math.hypot(w, h) * .62);
+  g.addColorStop(0, '#f3ebd8'); g.addColorStop(.6, '#ebe0c7'); g.addColorStop(1, '#d9c7a4');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const lw = Math.ceil(w / 10), lh = Math.ceil(h / 10), lc = mk(lw, lh), lg = lc.getContext('2d'), im = lg.createImageData(lw, lh);
+  for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) { const v = FBM(i * .035 + 3, j * .035 + 9, 5), k = (j * lw + i) * 4; im.data[k] = 150; im.data[k + 1] = 118; im.data[k + 2] = 70; im.data[k + 3] = clamp(v * 1.6 + .3) * 46; }
+  lg.putImageData(im, 0, 0); x.globalCompositeOperation = 'multiply'; x.drawImage(lc, 0, 0, w, h); x.globalCompositeOperation = 'source-over';
+  return c;
+}
+/* grano de papel prensado en frío: el pigmento se asienta en los valles (granulado) */
+function makeGrain() {
+  const s = 256, c = mk(s, s), x = c.getContext('2d'), id = x.createImageData(s, s), d = id.data, r = mulberry32(9);
+  for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) {
+    const k = (j * s + i) * 4, n = N2(i * .3, j * .3) * .5 + .5, q = r(), v = clamp(n * n * 1.2 + (q > .7 ? (q - .7) * 1.6 : 0));
+    d[k] = d[k + 1] = d[k + 2] = 255 - v * 120; d[k + 3] = 255;
+  }
+  x.putImageData(id, 0, 0); return c;
+}
+/* manchas de lavado (densidad irregular del pigmento), sin costuras por espejo */
+function makeBlot() {
+  const s = 384, c = mk(s, s), x = c.getContext('2d'), id = x.createImageData(s, s), d = id.data;
+  for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const k = (j * s + i) * 4, v = clamp(.5 + FBM(i * .011, j * .011, 4) * 1.1 + N2(i * .09, j * .09) * .12); d[k] = d[k + 1] = d[k + 2] = 255 - v * 70; d[k + 3] = 255; }
+  x.putImageData(id, 0, 0);
+  const m = mk(s * 2, s * 2), g = m.getContext('2d');
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.save(); g.translate(sx < 0 ? s * 2 : 0, sy < 0 ? s * 2 : 0); g.scale(sx, sy); g.drawImage(c, 0, 0); g.restore(); }
+  return m;
+}
+/* fibras de papel de color (para el papel recortado) */
+function makeFiber() {
+  const s = 256, c = mk(s, s), x = c.getContext('2d'), r = mulberry32(31);
+  x.fillStyle = '#808080'; x.fillRect(0, 0, s, s);
+  const id = x.getImageData(0, 0, s, s), d = id.data;
+  for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const k = (j * s + i) * 4, v = 128 + N2(i * .5, j * .5) * 22 + (r() - .5) * 14; d[k] = d[k + 1] = d[k + 2] = v; }
+  x.putImageData(id, 0, 0);
+  x.lineCap = 'round';
+  for (let i = 0; i < 260; i++) { const px = r() * s, py = r() * s, a = r() * TAU, l = 4 + r() * 16, b = r() < .5; x.strokeStyle = b ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.14)'; x.lineWidth = .6 + r() * .7; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a + 1) * l * .5, py + Math.sin(a + 1) * l * .5, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+  return c;
+}
+function resizeTo(w, h) {
+  W = w; H = h; U = H / 1000; SW = W / U;
+  PAPER = makePaper(W, H);
+  if (!GRAIN) { GRAIN = makeGrain(); BLOT = makeBlot(); FIBER = makeFiber(); }
+}
+
+/* =====================================================================
+   GEOMETRÍA CON SIGNIFICADO
+   Una capa guarda piezas que saben lo que son; cada estilo decide cómo pintarlas:
+     solid  · masa principal (muro, monte)        shade · plano en sombra (lateral)
+     trim   · pieza de otro color (tejado, toldo)  line  · elemento lineal (cable, poste, barandilla)
+     win    · ventana (hueco)                      lat   · celosía (torre de hierro)
+     tree   · árbol (redondo, ciprés, pino, palmera)  glow · farol / luz puntual
+   ===================================================================== */
+class Lay {
+  constructor(p, o = {}) { this.p = p; this.items = []; this.haze = o.haze ?? Math.max(0, .75 - p) * .9; this.name = o.name || ''; this.ink = o.ink ?? (p > .25); this.sway = o.sway || 0; this.shadow = o.shadow ?? 1; }
+  solid(pts, c, o = {}) { this.items.push({ t: 'solid', pts, c, ink: o.ink ?? 1, wet: o.wet ?? 1, grad: o.grad ?? .12, land: !!o.land }); return this; }
+  shade(pts, c) { this.items.push({ t: 'shade', pts, c }); return this; }
+  trim(pts, c, o = {}) { this.items.push({ t: 'trim', pts, c, ink: o.ink ?? 0 }); return this; }
+  line(pts, w, c, o = {}) { this.items.push({ t: 'line', pts, w, c, closed: !!o.closed, ink: o.ink ?? 1 }); return this; }
+  win(x, y, w, h, o = {}) { this.items.push({ t: 'win', x, y, w, h, lit: R() < (o.lit ?? .55), g: R(), arch: !!o.arch, c: o.c, warm: o.warm }); return this; }
+  lat(pts, nx, ny, c) { this.items.push({ t: 'lat', pts, nx, ny, c }); return this; }
+  tree(x, y, h, kind, c) { this.items.push({ t: 'tree', x, y, h, kind, c, s: R() * 1000 }); return this; }
+  glow(x, y, r, c) { this.items.push({ t: 'glow', x, y, r, c }); return this; }
+}
+
+/* ---------- edificios genéricos ----------
+   x = borde izquierdo, gy = suelo, w = ancho, h = alto (hacia arriba). Devuelve la cota del tejado. */
+const ROOFS = {};
+function facade(L, x, gy, w, h, o = {}) {
+  const c = o.c, top = gy - h, side = o.side ?? Math.min(18, w * .16), sideDir = o.sideDir ?? 1;
+  /* lateral en sombra: da volumen (vista ligeramente oblicua) */
+  if (side > 1) { const sx = sideDir > 0 ? x + w : x - side, k = sideDir > 0 ? 1 : -1; L.shade([[x + (sideDir > 0 ? w : 0), top], [x + (sideDir > 0 ? w : 0) + k * side, top + side * .35], [x + (sideDir > 0 ? w : 0) + k * side, gy], [x + (sideDir > 0 ? w : 0), gy]], shadeC(c, -.25)); }
+  L.solid(rect(x, top, w, h), c, { ink: o.ink ?? 1 });
+  /* tejado */
+  const roof = o.roof || 'flat', rc = o.roofC || shadeC(c, -.18);
+  let rt = top;
+  if (roof === 'flat') { L.trim(rect(x - 2, top - 5, w + 4, 6), shadeC(c, -.12)); rt = top - 5; }
+  else if (roof === 'gable') { const rh = o.rh ?? w * .32; L.trim([[x - 4, top + 2], [x + w / 2, top - rh], [x + w + 4, top + 2]], rc); rt = top - rh; }
+  else if (roof === 'hip') { const rh = o.rh ?? w * .22; L.trim([[x - 5, top + 2], [x + w * .28, top - rh], [x + w * .72, top - rh], [x + w + 5, top + 2]], rc); rt = top - rh; }
+  else if (roof === 'mansard') {   /* París: mansarda de zinc con buhardillas */
+    const rh = o.rh ?? Math.min(46, h * .22);
+    L.trim([[x - 3, top + 2], [x + 8, top - rh], [x + w - 8, top - rh], [x + w + 3, top + 2]], rc);
+    const nd = Math.max(1, Math.floor((w - 20) / 34));
+    for (let i = 0; i < nd; i++) { const dx = x + 14 + (i + .5) * (w - 28) / nd - 7; L.trim([[dx - 2, top - rh * .2], [dx - 2, top - rh * .72], [dx + 7, top - rh * .95], [dx + 16, top - rh * .72], [dx + 16, top - rh * .2]], shadeC(c, .05)); L.win(dx + 2, top - rh * .68, 10, rh * .42, { lit: o.lit }); }
+    rt = top - rh;
+  } else if (roof === 'tile') {   /* teja roja mediterránea */
+    const rh = o.rh ?? 12; L.trim([[x - 6, top + 3], [x + w * .5, top - rh], [x + w + 6, top + 3]], rc); rt = top - rh;
+    L.line([[x - 6, top + 3], [x + w + 6, top + 3]], 1.4, shadeC(rc, -.3));
+  } else if (roof === 'setback') {   /* rascacielos escalonado (art déco) */
+    let yy = top, ww = w, xx = x; const steps = o.steps ?? 3;
+    for (let i = 0; i < steps; i++) { const sh = h * (.06 + .03 * i), nx = xx + ww * .12, nw = ww * .76; L.solid(rect(nx, yy - sh, nw, sh), c, { ink: 1 }); winGrid(L, nx, yy - sh, nw, sh, { ...o, rows: 2, cols: Math.max(2, Math.round(nw / 14)) }); yy -= sh; xx = nx; ww = nw; }
+    rt = yy;
+    if (o.spire) { L.line([[xx + ww / 2, yy], [xx + ww / 2, yy - o.spire]], 3, shadeC(c, -.3)); rt = yy - o.spire; }
+  }
+  /* sombra que proyecta el alero sobre la fachada */
+  if (h > 40 && roof !== 'setback') L.shade(rect(x, top, w, Math.min(10, h * .08)), shadeC(c, -.2));
+  /* cornisas y molduras: líneas de luz y sombra que dan escala */
+  if (o.cornice !== false && h > 60) {
+    const fl = o.floorH ?? 24, nf = Math.floor((h - (o.shop ? 28 : 0)) / fl);
+    L.trim(rect(x - 3, top, w + 6, 4), shadeC(c, .18));
+    if (o.belt) for (const f of o.belt) L.trim(rect(x - 1, gy - (o.shop ? 28 : 0) - f * fl, w + 2, 3), shadeC(c, .14));
+  }
+  /* ventanas */
+  if (o.rows !== 0) winGrid(L, x, top, w, h, o);
+  /* planta baja: tiendas con toldo */
+  if (o.shop) {
+    const n = Math.max(1, Math.round(w / 40));
+    for (let i = 0; i < n; i++) { const sx = x + 4 + i * (w - 8) / n, sw = (w - 8) / n - 6; L.win(sx, gy - 24, sw, 20, { lit: (o.lit ?? .5) + .3, warm: 1 }); if (o.awning) L.trim([[sx - 2, gy - 27], [sx + sw + 2, gy - 27], [sx + sw + 6, gy - 19], [sx - 6, gy - 19]], o.awning[i % o.awning.length]); }
+  }
+  /* chimeneas y antenas */
+  if (o.chim) for (let i = 0; i < o.chim; i++) { const cx = x + rnd(.1, .85) * w, ch = rnd(10, 22); L.trim(rect(cx, rt - ch + 4, rnd(6, 10), ch), shadeC(c, -.22)); }
+  if (o.tank) { const tx = x + rnd(.2, .7) * w; waterTank(L, tx, rt, shadeC(c, -.35)); }
+  if (o.antenna) L.line([[x + w * .6, rt], [x + w * .6, rt - o.antenna]], 1.4, shadeC(c, -.4));
+  return rt;
+}
+function winGrid(L, x, top, w, h, o) {
+  const fl = o.floorH ?? 24, wh = o.winH ?? fl * .55, ww = o.winW ?? 9, gap = o.winGap ?? 18;
+  const usable = h - (o.shop ? 30 : 6) - 8, rows = o.rows ?? Math.max(1, Math.floor(usable / fl)), cols = o.cols ?? Math.max(1, Math.floor((w - 10) / gap));
+  const mx = (w - cols * gap) / 2 + (gap - ww) / 2;
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+    const wx = x + mx + k * gap, wy = top + 9 + r * fl + (fl - wh) * .3;
+    if (wy + wh > top + h - (o.shop ? 28 : 4)) continue;
+    L.win(wx, wy, ww, wh, { lit: o.lit, arch: o.arch && r === 0 });
+    if (o.balc && (r === 1 || (o.balc === 'all' && r > 0))) L.line([[wx - 3, wy + wh + 2], [wx + ww + 3, wy + wh + 2]], 1.6, shadeC(o.c, -.45));
+    if (o.shutter) { L.trim(rect(wx - 4, wy, 3.5, wh), o.shutter); L.trim(rect(wx + ww + .5, wy, 3.5, wh), o.shutter); }
+  }
+  if (o.balc === 'long') for (let r = 1; r < rows; r += 3) { const yy = top + 9 + r * fl + wh + 2; L.line([[x + 3, yy], [x + w - 3, yy]], 2, shadeC(o.c, -.5)); }
+}
+function waterTank(L, x, y, c) {   /* depósito de agua de Nueva York */
+  L.line([[x + 2, y], [x + 4, y - 9]], 1.2, c); L.line([[x + 14, y], [x + 12, y - 9]], 1.2, c);
+  L.trim([[x, y - 9], [x + 16, y - 9], [x + 15, y - 22], [x + 1, y - 22]], c); L.trim([[x - 1, y - 22], [x + 8, y - 30], [x + 17, y - 22]], shadeC(c, -.2));
+}
+/* fila de edificios con variación: devuelve los techos */
+function row(L, x0, x1, gy, o) {
+  let x = x0; const tops = [];
+  while (x < x1) { const w = rnd(o.w[0], o.w[1]), h = rnd(o.h[0], o.h[1]), c = pick(o.cols); const t = facade(L, x, gy, w, h, { ...o, cols: o.ncols, c, roof: typeof o.roof === 'function' ? o.roof() : o.roof, rh: o.rh, side: o.side ?? 0, chim: o.chim ? ri(0, o.chim) : 0, tank: o.tank && R() < o.tank, awning: o.awnings, antenna: o.antenna && R() < .3 ? rnd(10, 30) : 0 }); tops.push([x, w, t]); x += w + (o.gap ?? 0); }
+  return tops;
+}
+/* colinas, montañas y orillas: perfil → polígono hasta el fondo */
+function ridge(x0, x1, base, f, n = 80) { const o = [[x0, 560]]; for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); o.push([x, base + f(x)]); } o.push([x1, 560]); return o; }
+const peaks = (x, list) => list.reduce((m, [px, ph, pw]) => Math.min(m, -ph * Math.exp(-Math.pow(Math.abs(x - px) / pw, .9))), 0);
+/* fila de árboles */
+function trees(L, x0, x1, gy, o) { for (let x = x0; x < x1; x += rnd(o.gap[0], o.gap[1])) L.tree(x, gy, rnd(o.h[0], o.h[1]), typeof o.kind === 'function' ? o.kind() : o.kind, pick(o.cols)); }
+/* farolas a lo largo de una calle */
+function lamps(L, x0, x1, gy, step, h = 34, c = [40, 36, 40]) { for (let x = x0; x < x1; x += step) { L.line([[x, gy], [x, gy - h]], 1.6, c); L.line([[x, gy - h], [x + 5, gy - h - 3]], 1.4, c); L.glow(x + 5, gy - h - 1, 3.2, [255, 214, 150]); } }
+/* barandilla de muelle o puente */
+function railing(L, x0, x1, y, c, step = 7, hh = 8) { L.line([[x0, y - hh], [x1, y - hh]], 1.3, c); for (let x = x0; x <= x1; x += step) L.line([[x, y], [x, y - hh]], .9, c, { ink: 0 }); }
+
+/* =====================================================================
+   PINTORES · las mismas piezas, dos materiales
+   ACUARELA  · se reserva el papel, lavados en dos veladuras mal registradas, borde húmedo,
+               floraciones de otro color, granulado en el grano, plumilla con bordes perdidos,
+               ventanas a pincel seco, más detalle cerca del punto focal.
+   PAPEL     · cada capa es una hoja de color con fibras, bisel iluminado, sombra suave sobre
+               la de detrás; las ventanas son huecos troquelados y la luz va detrás (caja de luz).
+   ===================================================================== */
+let CS = 1;                 // escala de la caché (px por unidad)
+const FAR = 30000;
+const hashS = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const INK = [52, 40, 36];
+
+function itemBox(it) {
+  if (it.t === 'win') return [it.x, it.y, it.x + it.w, it.y + it.h];
+  if (it.t === 'tree') return [it.x - it.h * .6, it.y - it.h * 1.1, it.x + it.h * .6, it.y + 2];
+  if (it.t === 'glow') return [it.x - it.r * 6, it.y - it.r * 6, it.x + it.r * 6, it.y + it.r * 6];
+  return bbox(it.pts);
+}
+function layerBox(L) {
+  let b = [1e9, 1e9, -1e9, -1e9];
+  for (const it of L.items) { const q = itemBox(it); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])]; }
+  const m = 24; return [b[0] - m, b[1] - m, b[2] + m, Math.min(b[3] + m, 560)];
+}
+function newCanvas(box, scale = 1) { const c = mk((box[2] - box[0]) * CS * scale, (box[3] - box[1]) * CS * scale), g = c.getContext('2d'); g.setTransform(CS * scale, 0, 0, CS * scale, -box[0] * CS * scale, -box[1] * CS * scale); return [c, g]; }
+/* forma de árbol según tipo (compartida por los dos estilos) */
+function treeShapes(it, k = 1) {
+  const { x, y, h, kind } = it, s = it.s;
+  if (kind === 'cypress') { const w = h * .17; return { trunk: null, crown: [ell(x, y - h * .5, w, h * .52, 26)].map(p => p.map(([px, py]) => [px + N2(py * .08, s) * w * .25 * k, py])) }; }
+  if (kind === 'pine') { const cy = y - h * .82, cw = h * .62; const crown = []; for (let i = 0; i <= 26; i++) { const a = PI + i / 26 * PI, r = 1 + .14 * Math.abs(Math.sin(i * 1.7 + s)); crown.push([x + Math.cos(a) * cw * r, cy + Math.sin(a) * h * .2 * r]); } crown.push([x + cw * .7, cy + h * .06], [x - cw * .7, cy + h * .06]); return { trunk: [[x - 1.5, y], [x - .5, cy], [x + 2, cy], [x + 2.5, y]], crown: [crown], branches: [[[x, cy + h * .1], [x - cw * .4, cy + h * .02]], [[x + 1, cy + h * .14], [x + cw * .45, cy + h * .04]]] }; }
+  if (kind === 'palm') {
+    const tx = x + h * .12 * Math.sin(s), top = [tx, y - h], trunk = strip(sag([x, y], top, -h * .05, 10), h * .045);
+    const fr = []; for (let i = 0; i < 7; i++) { const a = -PI / 2 + (i - 3) * .52 + N2(i, s) * .2, L = h * (.42 + .1 * Math.sin(i * 3 + s)), d = [Math.cos(a), Math.sin(a)], tip = [top[0] + d[0] * L, top[1] + d[1] * L * .55 + L * .32], mid = [top[0] + d[0] * L * .5, top[1] + d[1] * L * .35 - L * .08]; const pts = sag(top, tip, 0, 8).map((p, j) => { const t = j / 8; const q = [lerp(lerp(top[0], mid[0], t), lerp(mid[0], tip[0], t), t), lerp(lerp(top[1], mid[1], t), lerp(mid[1], tip[1], t), t)]; return q; }); fr.push(strip(pts, h * .05)); }
+    return { trunk, crown: fr, palm: true };
+  }
+  /* redondo (plátano, castaño): copa lobulada */
+  const r = h * .42, cy = y - h * .62, crown = [];
+  for (let i = 0; i < 30; i++) { const a = i / 30 * TAU, rr = r * (1 + .13 * Math.abs(Math.sin(a * 3.5 + s)) + .06 * N2(a * 2, s)); crown.push([x + Math.cos(a) * rr * 1.05, cy + Math.sin(a) * rr * .92]); }
+  return { trunk: [[x - 2, y], [x - 1.2, cy + r * .4], [x + 1.6, cy + r * .4], [x + 2.4, y]], crown: [crown] };
+}
+function detailW(L, city, x) { const fx = city.focus + (city.pan[0] + city.pan[1]) / 2 * L.p, d = (x - fx) / city.focusR; return .3 + .7 * Math.exp(-d * d); }
+
+/* ============================ ACUARELA ============================ */
+function inkLine(g, pts, w, a, s, lost = .15) {
+  const D = densify(pts, 6, false).map((p, i) => [p[0] + N2(i * .3, s) * .7, p[1] + N2(i * .3 + 5, s) * .7]);
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = css(INK, a);
+  let pen = false; g.beginPath();
+  for (let i = 0; i < D.length; i++) { const on = N2(i * .17, s + 3) * .5 + .5 > lost; if (on) { if (pen) g.lineTo(D[i][0], D[i][1]); else { g.moveTo(D[i][0], D[i][1]); pen = true; } } else pen = false; }
+  g.lineWidth = w; g.stroke();
+}
+function renderWC(L, city) {
+  const box = layerBox(L), [cnv, g] = newCanvas(box), [lc, lg] = newCanvas(box);
+  const hz = c => mixc(c, city.haze, L.haze), sd = hashS(city.id + L.name);
+  seed(sd);
+  /* 1 · en el orden en que se crearon (de atrás adelante): cada pieza reserva su papel y luego se lava */
+  const knock = new Path2D();
+  const reserve = pts => { const P = pathPolys([orient(pts)]); knock.addPath(P); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = css(PAPERC); g.fill(P); g.globalCompositeOperation = 'multiply'; };
+  const wash = (it, a, cool = 0) => {
+    const c0 = hz(it.c), c = cool ? mixc(c0, [70, 84, 130], cool) : c0, bb = bbox(it.pts), s = R() * 99;
+    const amt = it.land ? 5 : 2.2 + L.p * 1.6, P1 = pathPolys([wobble(it.pts, amt, s, it.land ? .012 : .04)]);
+    const gr = g.createLinearGradient(0, bb[1], 0, bb[3]); gr.addColorStop(0, css(shadeC(c, .1 * (it.grad ?? 1)), 1)); gr.addColorStop(1, css(shadeC(c, -.1 * (it.grad ?? 1)), 1));
+    g.globalAlpha = a; g.fillStyle = gr; g.fill(P1);
+    const ar = (bb[2] - bb[0]) * (bb[3] - bb[1]);
+    if (ar > 400) {   /* segunda veladura, corrida: el registro imperfecto de un lavado real */
+      const dx = rnd(-4.5, 4.5), dy = rnd(-3.5, 3.5), P2 = pathPolys([wobble(it.pts.map(p => [p[0] + dx, p[1] + dy]), amt * 1.4, s + 4, .03)]);
+      g.globalAlpha = a * .45; g.fillStyle = css(c); g.fill(P2);
+    }
+    if (it.wet && ar > 1500 && R() < .85) {   /* mojado sobre mojado: otro color que florece dentro */
+      g.save(); g.clip(P1); const px = rnd(bb[0], bb[2]), py = rnd(bb[1], bb[3]), rr = Math.max(bb[2] - bb[0], bb[3] - bb[1]) * rnd(.35, .8), cc = R() < .5 ? mixc(c, [196, 118, 84], .45) : mixc(c, [84, 104, 150], .45);
+      const rgd = g.createRadialGradient(px, py, 0, px, py, rr); rgd.addColorStop(0, css(cc, .5)); rgd.addColorStop(1, css(cc, 0)); g.globalAlpha = 1; g.fillStyle = rgd; g.fillRect(px - rr, py - rr, rr * 2, rr * 2); g.restore();
+    }
+    /* borde húmedo: el pigmento se va al borde al secar */
+    g.globalAlpha = .3; g.strokeStyle = css(shadeC(c, -.35)); g.lineWidth = it.land ? 2.6 : 1.6; g.stroke(P1);
+    return P1;
+  };
+  const dab = it => {   /* ventana a pincel seco (más probable cerca del punto focal) */
+    const dw = detailW(L, city, it.x); if (R() > .35 + .65 * dw) return;
+    const c = it.c || mixc(hz(city.winC || [70, 74, 96]), [40, 40, 60], .2), j = () => rnd(-.5, .5);
+    g.globalAlpha = rnd(.45, .8); g.fillStyle = css(c);
+    g.beginPath(); g.moveTo(it.x + j(), it.y + j()); g.lineTo(it.x + it.w + j(), it.y + j() * 2); g.lineTo(it.x + it.w + j(), it.y + it.h + j()); g.lineTo(it.x + j(), it.y + it.h + j() * 2); g.closePath();
+    if (it.arch) { g.moveTo(it.x, it.y + 1); g.arc(it.x + it.w / 2, it.y + 1, it.w / 2, PI, 0); }
+    g.fill();
+    if (L.ink && dw > .7 && R() < .25 && it.w > 5) { g.globalAlpha = .5; g.strokeStyle = css(INK); g.lineWidth = .6; g.strokeRect(it.x, it.y, it.w, it.h); }
+  };
+  g.globalCompositeOperation = 'multiply';
+  for (const it of L.items) {
+    if (it.t === 'win') dab(it);
+    else if (it.t === 'solid') { reserve(it.pts); const dw = detailW(L, city, bbox(it.pts)[0]); wash(it, it.land ? .66 : (R() < .12 * dw ? .22 : rnd(.5, .72))); }
+    else if (it.t === 'shade') { reserve(it.pts); wash(it, .6, .25); }
+    else if (it.t === 'trim') { reserve(it.pts); wash(it, .72); }
+    else if (it.t === 'lat') {   /* celosía: lavado claro + trama a plumilla (sin reservar: se ve el cielo) */
+      wash(it, .28); const [a, b, c2, d] = it.pts;
+      for (let i = 0; i <= it.ny; i++) { const t = i / it.ny, p = [lerp(a[0], d[0], t), lerp(a[1], d[1], t)], q = [lerp(b[0], c2[0], t), lerp(b[1], c2[1], t)]; inkLine(g, [p, q], .9, .6, i); if (i < it.ny) { const t2 = (i + 1) / it.ny, p2 = [lerp(a[0], d[0], t2), lerp(a[1], d[1], t2)], q2 = [lerp(b[0], c2[0], t2), lerp(b[1], c2[1], t2)]; inkLine(g, [p, q2], .6, .45, i + 50, .05); inkLine(g, [q, p2], .6, .45, i + 80, .05); } }
+      g.globalCompositeOperation = 'multiply';
+    }
+    else if (it.t === 'tree') {   /* árboles: manchas húmedas con la sombra abajo */
+      const T = treeShapes(it, 1.6), c = hz(it.c);
+      for (const q of T.crown) reserve(q); if (T.trunk) reserve(T.trunk);
+      if (T.trunk) { g.globalAlpha = .8; g.fillStyle = css(shadeC(c, -.45)); g.fill(pathPolys([T.trunk])); }
+      for (const q of T.crown) {
+        const P = pathPolys([wobble(q, T.palm ? .6 : 2.4, it.s, .06)]), bb = bbox(q);
+        const gr = g.createLinearGradient(bb[0], bb[1], bb[2], bb[3]); gr.addColorStop(0, css(shadeC(c, .22))); gr.addColorStop(.55, css(c)); gr.addColorStop(1, css(shadeC(c, -.28)));
+        g.globalAlpha = .78; g.fillStyle = gr; g.fill(P); g.globalAlpha = .3; g.strokeStyle = css(shadeC(c, -.4)); g.lineWidth = 1.4; g.stroke(P);
+      }
+      if (T.branches) for (const b of T.branches) { g.globalAlpha = .7; g.strokeStyle = css(shadeC(c, -.5)); g.lineWidth = 1.2; g.beginPath(); g.moveTo(...b[0]); g.lineTo(...b[1]); g.stroke(); }
+      if (!T.palm && it.kind !== 'cypress') { g.globalAlpha = .35; g.fillStyle = css(shadeC(c, -.35)); const bb = bbox(T.crown[0]); for (let k = 0; k < 7; k++) { const px = rnd(bb[0] + 4, bb[2] - 4), py = rnd((bb[1] + bb[3]) / 2, bb[3] - 3); g.beginPath(); g.ellipse(px, py, rnd(2, 5), rnd(1.5, 3.5), rnd(TAU), 0, TAU); g.fill(); } }
+    }
+  }
+  const masses = L.items.filter(it => it.t === 'solid' || it.t === 'shade' || it.t === 'trim');
+  /* 3 · textura: manchas de densidad y granulado, solo donde hay pigmento */
+  g.save(); g.clip(knock); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply';
+  g.globalAlpha = .55; g.fillStyle = g.createPattern(BLOT, 'repeat'); g.fillRect(0, 0, cnv.width, cnv.height);
+  g.globalAlpha = .38 * (city.gran ?? 1); g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, cnv.width, cnv.height);
+  g.restore(); g.setTransform(CS, 0, 0, CS, -box[0] * CS, -box[1] * CS);
+  /* 5 · plumilla: líneas con bordes perdidos */
+  if (L.ink) {
+    for (const it of L.items) {
+      if (it.t === 'line' && !it.ink) { g.globalAlpha = .45; g.strokeStyle = css(shadeC(hz(it.c), -.1)); g.lineWidth = it.w; g.stroke(pathLine(wobble(it.pts, .5, R() * 9, .1, false))); g.globalAlpha = 1; }
+      else if (it.t === 'line' && it.ink) inkLine(g, it.closed ? [...it.pts, it.pts[0]] : it.pts, Math.max(.7, Math.min(2.2, it.w * .8)), .78, R() * 99, .08);
+      else if ((it.t === 'solid' || it.t === 'trim') && it.ink && !it.land) { const dw = detailW(L, city, bbox(it.pts)[0]); if (R() < .4 + .6 * dw) inkLine(g, [...it.pts, it.pts[0]], .9 + .5 * L.p, .55 + .3 * dw, R() * 99, .32 - .2 * dw); }
+    }
+  } else for (const it of L.items) if (it.t === 'line') { g.globalAlpha = .55; g.strokeStyle = css(shadeC(hz(it.c), -.2)); g.lineWidth = it.w; g.stroke(pathLine(it.pts)); }
+  /* 6 · salpicaduras de pigmento en los planos cercanos */
+  if (L.p > .7) { const bb = box; for (let i = 0; i < 40; i++) { const it = pick(masses); if (!it) break; const c = hz(it.c), q = it.pts[0]; g.globalAlpha = rnd(.2, .5); g.fillStyle = css(shadeC(c, -.2)); g.beginPath(); g.arc(q[0] + rnd(-40, 40), q[1] + rnd(-30, 30), rnd(.6, 2.2), 0, TAU); g.fill(); } }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  /* luces de noche: papel reservado teñido de amarillo + halo */
+  let nl = 0;
+  for (const it of L.items) {
+    if (it.t === 'win' && it.lit) { const wc = it.warm ? [255, 200, 130] : [255, 222, 150]; lg.globalAlpha = .95; lg.fillStyle = css(wc); lg.shadowColor = css(wc, .8); lg.shadowBlur = 5 * CS; lg.fillRect(it.x + .5, it.y + .5, it.w - 1, it.h - 1); nl++; }
+    if (it.t === 'glow') { lg.shadowBlur = 0; const r = it.r * 6, gr = lg.createRadialGradient(it.x, it.y, 0, it.x, it.y, r); gr.addColorStop(0, css(it.c, .9)); gr.addColorStop(.15, css(it.c, .5)); gr.addColorStop(1, css(it.c, 0)); lg.globalAlpha = 1; lg.fillStyle = gr; lg.fillRect(it.x - r, it.y - r, r * 2, r * 2); lg.fillStyle = 'rgba(255,250,235,1)'; lg.beginPath(); lg.arc(it.x, it.y, it.r * .6, 0, TAU); lg.fill(); }
+  }
+  lg.shadowBlur = 0;
+  return { box, img: cnv, light: lc };
+}
+
+/* ============================ PAPEL RECORTADO ============================ */
+function cutEdge(pts, s, land) { return land ? wobble(pts, 3.2, s, .045) : wobble(pts, .45, s, .25); }
+function renderPaper(L, city) {
+  const box = layerBox(L), [cnv, g] = newCanvas(box), sd = hashS(city.id + L.name + 'p');
+  seed(sd);
+  const hz = c => mixc(c, city.hazeP || city.haze, L.haze * .85);
+  const all = new Path2D();
+  const piece = (pts, c, lift = 0, s = R() * 99, land = false) => {
+    const q = orient(cutEdge(pts, s, land)), P = pathPolys([q]); all.addPath(P);
+    if (lift) { g.save(); g.shadowColor = 'rgba(30,20,10,.35)'; g.shadowBlur = 2.2 * CS; g.shadowOffsetX = .8 * CS; g.shadowOffsetY = 1.2 * CS; }
+    g.fillStyle = css(hz(c)); g.fill(P); if (lift) g.restore();
+  };
+  const punch = it => { g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); const j = () => rnd(-.25, .25); g.moveTo(it.x + j(), it.y + j()); g.lineTo(it.x + it.w + j(), it.y + j()); g.lineTo(it.x + it.w + j(), it.y + it.h + j()); g.lineTo(it.x + j(), it.y + it.h + j()); g.closePath(); if (it.arch) { g.moveTo(it.x, it.y + .5); g.arc(it.x + it.w / 2, it.y + .5, it.w / 2, PI, 0); } g.fill(); g.restore(); };
+  for (const it of L.items) {
+    if (it.t === 'win') punch(it);
+    else if (it.t === 'solid') piece(it.pts, it.c, 0, R() * 99, it.land);
+    else if (it.t === 'shade') piece(it.pts, it.c, 1);
+    else if (it.t === 'lat') piece(it.pts, it.c, 0);
+    else if (it.t === 'trim') piece(it.pts, it.c, 1);
+    else if (it.t === 'line') piece(strip(it.closed ? [...it.pts, it.pts[0]] : it.pts, Math.max(1.1, it.w)), it.c, 1);
+    else if (it.t === 'tree') {
+      const T = treeShapes(it), c = it.c;
+      if (T.trunk) piece(T.trunk, shadeC(c, -.45), 1);
+      T.crown.forEach((q, i) => piece(q, i % 2 ? shadeC(c, -.12) : c, 1));
+      if (!T.palm && it.kind !== 'cypress') { const q = T.crown[0], bb = bbox(q), cx = (bb[0] + bb[2]) / 2 - (bb[2] - bb[0]) * .12, cy = (bb[1] + bb[3]) / 2 - (bb[3] - bb[1]) * .12; piece(q.map(p => [cx + (p[0] - (bb[0] + bb[2]) / 2) * .62, cy + (p[1] - (bb[1] + bb[3]) / 2) * .58]), shadeC(c, .16), 1); }
+    }
+  }
+  /* troquelado: ventanas y celosías son huecos */
+  g.globalCompositeOperation = 'destination-out';
+  for (const it of L.items) if (it.t === 'lat') {
+    const [a, b, c2, d] = it.pts, P = (u, v) => { const top = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], bot = [lerp(d[0], c2[0], u), lerp(d[1], c2[1], u)]; return [lerp(top[0], bot[0], v), lerp(top[1], bot[1], v)]; };
+    const m = .16;
+    for (let i = 0; i < it.ny; i++) for (let k = 0; k < it.nx; k++) {
+      const u0 = (k + m) / it.nx, u1 = (k + 1 - m) / it.nx, v0 = (i + m) / it.ny, v1 = (i + 1 - m) / it.ny, um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+      for (const tri of [[P(u0, v0), P(u1, v0), P(um, vm)], [P(u1, v0 + .04 / it.ny), P(u1, v1), P(um + .03 / it.nx, vm)], [P(u0, v1), P(u1, v1), P(um, vm + .02 / it.ny)], [P(u0, v0 + .04 / it.ny), P(u0, v1), P(um - .03 / it.nx, vm)]]) { g.beginPath(); g.moveTo(...tri[0]); g.lineTo(...tri[1]); g.lineTo(...tri[2]); g.closePath(); g.fill(); }
+    }
+  }
+  g.globalCompositeOperation = 'source-over';
+  /* fibras del papel */
+  const tex = mk(cnv.width, cnv.height), tg = tex.getContext('2d');
+  tg.fillStyle = tg.createPattern(FIBER, 'repeat'); tg.fillRect(0, 0, tex.width, tex.height); tg.globalCompositeOperation = 'destination-in'; tg.drawImage(cnv, 0, 0);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .55; g.drawImage(tex, 0, 0); g.restore();
+  /* bisel: borde iluminado arriba a la izquierda, oscuro abajo a la derecha */
+  const d = Math.max(1, 1.1 * CS);
+  for (const [dx, dy, col, a] of [[d, d, '255,250,236', .55], [-d, -d, '20,14,10', .35]]) {
+    tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, tex.width, tex.height); tg.drawImage(cnv, 0, 0);
+    tg.globalCompositeOperation = 'source-in'; tg.fillStyle = `rgb(${col})`; tg.fillRect(0, 0, tex.width, tex.height);
+    tg.globalCompositeOperation = 'destination-out'; tg.drawImage(cnv, dx, dy);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.drawImage(tex, 0, 0); g.restore();
+  }
+  /* sombra que esta capa proyecta sobre la de detrás (media resolución, desenfocada) */
+  const hs = .5, sh = mk(cnv.width * hs, cnv.height * hs), sg = sh.getContext('2d'), blur = (3 + 9 * L.p) * CS * hs;
+  sg.shadowColor = 'rgba(20,12,8,1)'; sg.shadowBlur = blur; sg.shadowOffsetX = FAR; sg.drawImage(cnv, -FAR, 0, sh.width, sh.height);
+  /* detrás de los huecos: de día el interior oscuro; de noche la luz */
+  const [uc, ug] = newCanvas(box, .5), [gc, gg] = newCanvas(box, .5);
+  for (const it of L.items) {
+    if (it.t === 'win') { const pad = 1.5; ug.fillStyle = css(mixc(hz(city.winC || [70, 74, 96]), [20, 22, 34], .35)); ug.fillRect(it.x - pad, it.y - pad, it.w + pad * 2, it.h + pad * 2); if (it.lit) { const wc = it.warm ? [255, 196, 120] : [255, 218, 140]; gg.fillStyle = css(wc); gg.fillRect(it.x - pad, it.y - pad, it.w + pad * 2, it.h + pad * 2); } }
+    if (it.t === 'lat') { ug.fillStyle = css(hz(city.sky.day[1]), .0); }
+    if (it.t === 'glow') { const r = it.r * 5, gr = gg.createRadialGradient(it.x, it.y, 0, it.x, it.y, r); gr.addColorStop(0, css(it.c, 1)); gr.addColorStop(1, css(it.c, 0)); gg.fillStyle = gr; gg.fillRect(it.x - r, it.y - r, r * 2, r * 2); }
+  }
+  /* los faroles en papel: disco troquelado de luz encima */
+  const [fc, fg] = newCanvas(box, .5); let nf = 0;
+  for (const it of L.items) if (it.t === 'glow') { nf++; const r = it.r * 7, gr = fg.createRadialGradient(it.x, it.y, 0, it.x, it.y, r); gr.addColorStop(0, css(it.c, .85)); gr.addColorStop(.25, css(it.c, .35)); gr.addColorStop(1, css(it.c, 0)); fg.fillStyle = gr; fg.fillRect(it.x - r, it.y - r, r * 2, r * 2); fg.fillStyle = 'rgba(255,250,236,1)'; fg.beginPath(); fg.arc(it.x, it.y, it.r * .7, 0, TAU); fg.fill(); }
+  return { box, img: cnv, shadow: sh, under: uc, glow: gc, flare: nf ? fc : null, off: [(2 + 7 * L.p) * L.shadow, (3 + 9 * L.p) * L.shadow] };
+}
+
+/* ============================ CIELO ============================ */
+function skyWC(city, night) {
+  const S = city.sky, c = mk(W, H), g = c.getContext('2d'), top = night ? S.night[0] : S.day[0], bot = night ? S.night[1] : S.day[1];
+  seed(hashS(city.id + 'sky' + night));
+  const gr = g.createLinearGradient(0, 0, 0, H * (S.hor ?? .62)); gr.addColorStop(0, css(top)); gr.addColorStop(1, css(bot));
+  g.globalAlpha = .82; g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  /* floraciones grandes: nubes pintadas mojado sobre mojado */
+  g.globalCompositeOperation = 'multiply';
+  for (let i = 0; i < 9; i++) { const x = rnd(W), y = rnd(H * .05, H * .5), r = rnd(.12, .32) * W, cc = R() < .5 ? mixc(top, [120, 110, 140], .4) : mixc(bot, [200, 150, 120], .3); const rgd = g.createRadialGradient(x, y, 0, x, y, r); rgd.addColorStop(0, css(cc, .28)); rgd.addColorStop(.7, css(cc, .12)); rgd.addColorStop(1, css(cc, 0)); g.globalAlpha = 1; g.fillStyle = rgd; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  g.globalAlpha = .5; g.fillStyle = g.createPattern(BLOT, 'repeat'); g.fillRect(0, 0, W, H);
+  g.globalAlpha = .1; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, W, H);
+  /* papel levantado: claros donde la luz rompe */
+  g.globalCompositeOperation = 'destination-out';
+  g.save(); g.filter = `blur(${Math.round(14 * U)}px)`; for (let i = 0; i < 6; i++) { const x = rnd(W), y = rnd(H * .08, H * .45), rx = rnd(.05, .14) * W, ry = rx * rnd(.18, .32); const P = pathPolys([wobble(ell(x, y, rx, ry, 30), ry * .6, i * 7, .03)]); g.globalAlpha = rnd(.2, .45); g.fill(P); } g.restore();
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  /* sol o luna: papel reservado con halo */
+  const orb = night ? S.moon : S.sun;
+  if (orb) { const x = W / 2 + orb[0] * U, y = H / 2 + orb[1] * U, r = orb[2] * U; const hg = g.createRadialGradient(x, y, r, x, y, r * 5); hg.addColorStop(0, css(orb[3], .45)); hg.addColorStop(1, css(orb[3], 0)); g.fillStyle = hg; g.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .55; g.fillStyle = css(orb[3]); g.beginPath(); g.arc(x, y, r * .98, 0, TAU); g.fill(); g.globalAlpha = 1; }
+  if (night && S.stars) { g.fillStyle = 'rgba(255,250,236,.85)'; for (let i = 0; i < 120; i++) { g.globalAlpha = rnd(.2, .8); g.beginPath(); g.arc(rnd(W), rnd(H * .5), rnd(.5, 1.4) * U, 0, TAU); g.fill(); } g.globalAlpha = 1; }
+  return c;
+}
+function skyPaper(city, night) {
+  const S = city.sky, c = mk(W, H), g = c.getContext('2d'), top = night ? S.night[0] : S.day[0], bot = night ? S.night[1] : S.day[1];
+  seed(hashS(city.id + 'skyp' + night));
+  g.fillStyle = css(top); g.fillRect(0, 0, W, H);
+  /* bandas de papel: cada una tapa a la de arriba y le echa sombra */
+  const nb = 6;
+  for (let i = 1; i <= nb; i++) {
+    const t = i / nb, col = mixc(top, bot, Math.pow(t, .8)), y0 = H * (S.hor ?? .62) * (t * .9), pts = [[0, H]];
+    for (let x = 0; x <= W; x += W / 40) pts.push([x, y0 + Math.sin(x / W * TAU * (1 + i * .3) + i * 2) * H * .012 + N2(x * .004, i) * H * .02]);
+    pts.push([W, H]);
+    g.save(); g.shadowColor = 'rgba(20,14,30,.28)'; g.shadowBlur = 6 * U; g.shadowOffsetY = -2 * U; g.fillStyle = css(col); g.fill(pathPolys([pts])); g.restore();
+  }
+  const tex = g.createPattern(FIBER, 'repeat'); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .45; g.fillStyle = tex; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  const orb = night ? S.moon : S.sun;
+  if (orb) { const x = W / 2 + orb[0] * U, y = H / 2 + orb[1] * U, r = orb[2] * U; const hg = g.createRadialGradient(x, y, r, x, y, r * 4); hg.addColorStop(0, css(orb[3], .35)); hg.addColorStop(1, css(orb[3], 0)); g.fillStyle = hg; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); g.save(); g.shadowColor = 'rgba(20,14,10,.35)'; g.shadowBlur = 5 * U; g.shadowOffsetX = 2 * U; g.shadowOffsetY = 3 * U; g.fillStyle = css(shadeC(orb[3], .2)); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.restore(); g.fillStyle = css(shadeC(orb[3], .45)); g.beginPath(); g.arc(x - r * .12, y - r * .12, r * .78, 0, TAU); g.fill(); }
+  if (night && S.stars) for (let i = 0; i < 110; i++) { const x = rnd(W), y = rnd(H * .5), r = rnd(.6, 1.6) * U; const hg = g.createRadialGradient(x, y, 0, x, y, r * 4); hg.addColorStop(0, 'rgba(255,240,200,.7)'); hg.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = hg; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); g.fillStyle = 'rgba(255,252,240,1)'; g.beginPath(); g.arc(x, y, r * .7, 0, TAU); g.fill(); }
+  return c;
+}
+/* nubes: sprites que derivan (unidades de mundo × CS) */
+function cloudSprite(city, style, k) {
+  seed(hashS(city.id + 'cloud' + style + k));
+  const w = rnd(220, 380), h = w * rnd(.22, .32), c = mk(w * CS + 40, h * CS + 40), g = c.getContext('2d'), col = city.cloud || [236, 228, 216];
+  g.translate(20, 20); g.scale(CS, CS);
+  const blobs = []; for (let i = 0; i < 7; i++) blobs.push([rnd(w * .15, w * .85), rnd(h * .35, h * .7), rnd(h * .25, h * .5)]);
+  if (style === 'wc') {
+    const P = new Path2D(); for (const [x, y, r] of blobs) P.addPath(pathPolys([wobble(ell(x, y, r * 1.5, r, 22), r * .35, x, .04)]));
+    g.save(); g.filter = 'blur(2px)'; g.fillStyle = css(shadeC(col, .1), .55); g.fill(P); g.restore();      /* papel levantado: borde blando */
+    g.save(); g.clip(P); const gr = g.createLinearGradient(0, h * .2, 0, h); gr.addColorStop(0, css(col, 0)); gr.addColorStop(.6, css(mixc(col, [118, 112, 146], .5), .32)); gr.addColorStop(1, css(mixc(col, [96, 92, 130], .6), .55)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'multiply'; g.globalAlpha = .5; g.fillStyle = g.createPattern(BLOT, 'repeat'); g.fillRect(0, 0, w, h); g.restore();
+    g.strokeStyle = css(mixc(col, [96, 92, 130], .6), .22); g.lineWidth = 1.4; g.save(); g.beginPath(); g.rect(0, h * .55, w, h); g.clip(); g.stroke(P); g.restore();
+  } else {
+    for (let layer = 0; layer < 2; layer++) { const P = new Path2D(); for (const [x, y, r] of blobs) { const sc = layer ? .72 : 1; P.addPath(pathPolys([ell(x - (layer ? 6 : 0), y - (layer ? 5 : 0), r * 1.35 * sc, r * sc, 20, PI, TAU).concat([[x + r * 1.35 * sc, y + r * .5], [x - r * 1.35 * sc, y + r * .5]])])); }
+      g.save(); g.shadowColor = 'rgba(30,24,40,.3)'; g.shadowBlur = 4; g.shadowOffsetY = 3; g.fillStyle = css(layer ? shadeC(col, .12) : shadeC(col, -.06)); g.fill(P); g.restore(); }
+  }
+  return { c, w, h };
+}
+
+const C = h => hex(h);
+function person(L, x, gy, h, c, o = {}) {
+  const hd = h * .13, sh = gy - h * .82;
+  L.solid([[x - h * .1, sh], [x + h * .1, sh], [x + h * .13 + (o.coat ? h * .06 : 0), gy - h * .38], [x + h * .07, gy - h * .38], [x + h * .06, gy], [x + h * .01, gy], [x, gy - h * .3], [x - h * .01, gy], [x - h * .06, gy], [x - h * .07, gy - h * .38], [x - h * .13 - (o.coat ? h * .06 : 0), gy - h * .38]], c, { ink: 0, wet: 0 });
+  L.solid(ell(x, sh - hd * .9, hd * .8, hd, 10), c, { ink: 0, wet: 0 });
+  if (o.umb) L.trim([[x - h * .35, sh - hd * 1.3], [x, sh - hd * 3], [x + h * .35, sh - hd * 1.3]], o.umb);
+}
+/* ================================ PIEZAS COMUNES ================================ */
+/* rascacielos: ventanas pequeñas y densas; corona según tipo */
+function tower(L, x, gy, w, h, c, o = {}) {
+  const top = gy - h, side = o.side ?? Math.min(22, w * .2);
+  if (side) L.shade([[x + w, top], [x + w + side, top + side * .3], [x + w + side, gy], [x + w, gy]], shadeC(c, -.28));
+  L.solid(rect(x, top, w, h), c);
+  const fl = o.fl ?? 9, ww = o.ww ?? 3.2, gap = o.gap ?? 6.5, rows = Math.floor((h - 14) / fl), cols = Math.max(1, Math.floor((w - 6) / gap)), mx = (w - cols * gap) / 2 + (gap - ww) / 2;
+  if (o.bands) for (let r = 0; r < rows; r++) L.trim(rect(x, top + 8 + r * fl + fl * .62, w, fl * .38), shadeC(c, -.12));   /* bandas horizontales (muro cortina) */
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) if (!o.sparse || R() > o.sparse) L.win(x + mx + k * gap, top + 8 + r * fl, ww, fl * .58, { lit: o.lit ?? .55, c: o.winC });
+  if (o.ribs) for (let k = 1; k < cols; k++) L.line([[x + mx + k * gap - (gap - ww) / 2, top + 4], [x + mx + k * gap - (gap - ww) / 2, gy]], .6, shadeC(c, -.2), { ink: 0 });
+  let rt = top;
+  if (o.crown === 'box') { L.solid(rect(x + w * .2, top - 16, w * .6, 16), shadeC(c, -.05)); rt -= 16; }
+  else if (o.crown === 'slant') { L.trim([[x, top + 1], [x + w, top - w * .45], [x + w, top + 1]], shadeC(c, -.15)); rt = top - w * .45; }
+  else if (o.crown === 'steps') { let xx = x, ww2 = w, yy = top; for (let i = 0; i < 3; i++) { const sh = 18 - i * 3; xx += ww2 * .12; ww2 *= .76; L.solid(rect(xx, yy - sh, ww2, sh), c); yy -= sh; } rt = yy; }
+  if (o.mast) { L.line([[x + w / 2, rt], [x + w / 2, rt - o.mast]], 1.6, shadeC(c, -.4)); L.glow(x + w / 2, rt - o.mast, 1.6, C('#ff5a4a')); }
+  if (o.tank) waterTank(L, x + w * .3, top, shadeC(c, -.35));
+  return rt;
+}
+/* cúpula con tambor, nervios y linterna */
+function dome(L, cx, by, r, c, o = {}) {
+  const dh = r * (o.tall ?? 1.15), drum = o.drum ?? r * .55;
+  if (drum) { L.solid(rect(cx - r * .92, by - drum, r * 1.84, drum), o.drumC || shadeC(c, .1)); for (let k = -3; k <= 3; k++) { const x = cx + k * r * .25; L.win(x - r * .05, by - drum * .78, r * .1, drum * .5, { lit: .3, arch: true }); L.line([[x + r * .12, by - drum], [x + r * .12, by]], 1, shadeC(c, -.25), { ink: 0 }); } }
+  const y0 = by - drum, pts = []; for (let i = 0; i <= 24; i++) { const a = PI + i / 24 * PI; pts.push([cx + Math.cos(a) * r, y0 + Math.sin(a) * dh * (1 - .12 * Math.pow(Math.cos(a), 2))]); }
+  L.trim(pts, c); for (let k = -2; k <= 2; k++) { if (!k) continue; const rib = []; for (let i = 0; i <= 10; i++) { const t = i / 10; rib.push([cx + k / 3 * r * Math.cos(t * PI / 2), y0 - Math.sin(t * PI / 2) * dh * .96]); } L.line(rib, 1.1, shadeC(c, -.25)); }
+  if (o.lantern !== false) { L.solid(rect(cx - r * .12, y0 - dh - r * .3, r * .24, r * .32), shadeC(c, .15)); L.trim(ell(cx, y0 - dh - r * .3, r * .13, r * .14, 10, PI, TAU), c); L.line([[cx, y0 - dh - r * .44], [cx, y0 - dh - r * .62]], 1.4, shadeC(c, -.3)); if (o.cross) L.line([[cx - r * .05, y0 - dh - r * .56], [cx + r * .05, y0 - dh - r * .56]], 1.1, shadeC(c, -.3)); }
+  return y0 - dh;
+}
+/* minarete: fuste esbelto, balcones y punta de lápiz */
+function minaret(L, cx, gy, h, c, o = {}) {
+  const w = o.w ?? h * .05; L.solid([[cx - w, gy], [cx - w * .8, gy - h * .85], [cx + w * .8, gy - h * .85], [cx + w, gy]], c);
+  for (const f of o.balc || [.45, .7]) { L.trim(rect(cx - w * 1.7, gy - h * f - 3, w * 3.4, 4), shadeC(c, -.15)); L.line([[cx - w * 1.6, gy - h * f - 3], [cx + w * 1.6, gy - h * f - 3]], .8, shadeC(c, -.35)); }
+  L.trim([[cx - w * .85, gy - h * .85], [cx, gy - h], [cx + w * .85, gy - h * .85]], o.capC || shadeC(c, -.2)); L.line([[cx, gy - h], [cx, gy - h - h * .04]], 1, shadeC(c, -.4));
+}
+/* agujas góticas sobre una línea de cornisa */
+function pinnacles(L, x0, x1, y, step, hh, c) { for (let x = x0; x <= x1; x += step) L.trim([[x - 2.5, y], [x - 2.5, y - hh * .5], [x, y - hh], [x + 2.5, y - hh * .5], [x + 2.5, y]], c); }
+/* pagoda de cinco tejados */
+function pagoda(L, cx, gy, h, c, roofC) {
+  const tiers = 5, th = h * .8 / tiers; let y = gy;
+  for (let i = 0; i < tiers; i++) { const w = h * (.2 - i * .025), ry = y - th; L.solid(rect(cx - w * .6, ry + th * .35, w * 1.2, th * .65), c); L.win(cx - w * .25, ry + th * .45, w * .5, th * .35, { lit: .8, warm: 1 });
+    L.trim([[cx - w * 1.25, ry + th * .42], [cx - w * .9, ry + th * .3], [cx - w * .7, ry + th * .12], [cx + w * .7, ry + th * .12], [cx + w * .9, ry + th * .3], [cx + w * 1.25, ry + th * .42], [cx + w * .8, ry + th * .36], [cx - w * .8, ry + th * .36]], roofC); y = ry + th * .12; }
+  L.line([[cx, y], [cx, gy - h]], 2, shadeC(roofC, -.2)); for (let k = 0; k < 6; k++) L.line([[cx - 3, y - 6 - k * 5], [cx + 3, y - 6 - k * 5]], 1.2, shadeC(roofC, -.2));
+}
+/* casa colonial: muro encalado, teja, balcón de madera, puerta de color */
+function colonial(L, x, gy, w, h, o = {}) {
+  const wall = o.wall || C('#f2ece0'), roof = o.roof || C('#b4532e'), wood = o.wood || pick([C('#2f5a45'), C('#3f5f8a'), C('#7a3a2a')]);
+  L.solid(rect(x, gy - h, w, h), wall); L.trim(rect(x, gy - 10, w, 10), shadeC(wall, -.18));
+  L.trim([[x - 8, gy - h + 4], [x + w + 8, gy - h + 4], [x + w + 2, gy - h - 12], [x - 2, gy - h - 12]], roof); L.shade(rect(x, gy - h + 4, w, 6), shadeC(wall, -.25));
+  for (let i = 0; i < 6; i++) L.line([[x - 6 + i * (w + 12) / 5, gy - h + 4], [x - 1 + i * (w + 2) / 5, gy - h - 11]], .5, shadeC(roof, -.3), { ink: 0 });
+  const dw = Math.min(16, w * .22); L.trim(rect(x + w * .15, gy - 30, dw, 30), wood); L.win(x + w * .15 + 2, gy - 28, dw - 4, 8, { lit: .4, warm: 1 });
+  if (h > 60) { const bx = x + w * .45, bw = w * .45; L.win(bx + 4, gy - h + 20, bw - 8, 18, { lit: .5, warm: 1 }); L.trim(rect(bx, gy - h + 38, bw, 4), wood); for (let k = 0; k <= 8; k++) L.line([[bx + k * bw / 8, gy - h + 38], [bx + k * bw / 8, gy - h + 46]], 1, wood, { ink: 0 }); L.trim(rect(bx, gy - h + 46, bw, 3), wood); L.trim(rect(bx - 2, gy - h + 14, bw + 4, 3), wood); }
+  else L.win(x + w * .55, gy - h + 18, w * .25, 14, { lit: .5, warm: 1 });
+  L.win(x + w * .55, gy - 26, w * .25, 14, { lit: .45, warm: 1 });
+  if (o.lamp) { L.line([[x + w - 4, gy - 34], [x + w + 4, gy - 38]], 1.2, C('#2a2624')); L.glow(x + w + 5, gy - 34, 2.4, C('#ffcf8a')); }
+}
+/* tejados de teja vistos desde arriba (Roma): muchas aguas superpuestas */
+function rooftops(L, x0, x1, gy, o) { for (let x = x0; x < x1;) { const w = rnd(o.w[0], o.w[1]), h = rnd(o.h[0], o.h[1]), c = pick(o.cols); facade(L, x, gy - rnd(0, 30), w, h, { c, roof: R() < .7 ? 'tile' : 'hip', roofC: pick(o.roofs), rh: rnd(10, 18), floorH: 18, winW: 6, winH: 10, winGap: 14, shutter: R() < .6 ? pick(o.shutters) : 0, side: rnd(0, 10), chim: ri(0, 1), cornice: false, lit: .55 }); x += w - rnd(0, 8); } }
+
+return { Lay, facade, winGrid, row, peaks, trees, lamps, railing, person, tower, dome, minaret, colonial, rooftops, renderWC, skyWC, cloudSprite, seed, rnd, ri, pick, C, hex, rect, ell, sag, wobble, shadeC, mixc, css, resizeTo, strip, densify, pathPolys, N2, FBM, setCS: v => { CS = v; }, getCS: () => CS, tex: () => ({ GRAIN, BLOT, PAPER }) };
+})();
 'use strict';
 /* =====================================================================
    LABORATORIO · base: utilidades, ruido, papel, lienzo, geometría

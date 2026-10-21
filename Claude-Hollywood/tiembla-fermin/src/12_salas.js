@@ -7,53 +7,6 @@
    teatro). Desde fuera, la misma sala se dibuja detrás de la fachada y se recorta a sus ventanas (40_fachada.js):
    así lo que se ve por la ventana es la sala de verdad, con quien esté dentro en ese instante.
    ===================================================================== */
-/* un triángulo de textura: (s, t) en px de la imagen → (x, y) en pantalla, con un pelo de margen para que no se vean costuras */
-function texTri(img, s0, t0, s1, t1, s2, t2, x0, y0, x1, y1, x2, y2, quad) {
-  const den = (s1 - s0) * (t2 - t0) - (s2 - s0) * (t1 - t0); if (Math.abs(den) < 1e-6) return;
-  const a = ((x1 - x0) * (t2 - t0) - (x2 - x0) * (t1 - t0)) / den, c = ((x2 - x0) * (s1 - s0) - (x1 - x0) * (s2 - s0)) / den;
-  const b = ((y1 - y0) * (t2 - t0) - (y2 - y0) * (t1 - t0)) / den, d = ((y2 - y0) * (s1 - s0) - (y1 - y0) * (s2 - s0)) / den;
-  const e = x0 - a * s0 - c * t0, f = y0 - b * s0 - d * t0, cx = (x0 + x1 + x2) / 3, cy = (y0 + y1 + y2) / 3, g = .9 / U, grow = (x, y) => { const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1; return [x + dx / l * g, y + dy / l * g]; };
-  const A = grow(x0, y0), B = grow(x1, y1), C = grow(x2, y2);
-  ctx.save(); ctx.beginPath(); if (quad) { ctx.moveTo(quad[0][0], quad[0][1]); for (let k = 1; k < quad.length; k++) ctx.lineTo(quad[k][0], quad[k][1]); } else { ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); } ctx.closePath(); ctx.clip();
-  ctx.transform(a, b, c, d, e, f);
-  const sx = Math.max(0, Math.floor(Math.min(s0, s1, s2)) - 1), sy = Math.max(0, Math.floor(Math.min(t0, t1, t2)) - 1), sw = Math.min(img.width, Math.ceil(Math.max(s0, s1, s2)) + 2) - sx, sh = Math.min(img.height, Math.ceil(Math.max(t0, t1, t2)) + 2) - sy;
-  if (sw > 0 && sh > 0) ctx.drawImage(img, sx, sy, sw, sh, sx, sy, sw, sh);
-  ctx.restore();
-}
-/* pared en perspectiva sin dientes: cada tira son dos triángulos con su mapeo exacto (filas de la textura continuas entre tiras) */
-function vplaneC(T, a, b, y0, y1, o = {}) {
-  const flat = Math.abs(a[1] - b[1]) < .5; if (flat) { vplane(T, a, b, y0, y1, o); return; }
-  const u0 = o.u0 ?? 0, u1 = o.u1 ?? 1, v0 = o.v0 ?? 0, v1 = o.v1 ?? 1, iw = T.c.width, ih = T.c.height;
-  const za = Math.max(CAM.z + 10, a[1]), zb = Math.max(CAM.z + 10, b[1]), n = o.n ?? clamp(Math.ceil(Math.abs(PJ(a[0], 0, za)[0] - PJ(b[0], 0, zb)[0]) / 26), 2, 80);
-  if (o.a !== undefined) ctx.globalAlpha = o.a;
-  /* tiras del mismo ancho en PANTALLA (no en el mundo): s es la fracción en pantalla y f la del mundo, f = s·za / (zb − s·(zb − za)) */
-  const dA = za - CAM.z, dB = zb - CAM.z, fw = s => s * dA / (dB - s * (dB - dA));
-  const ov = .3 / n;   // las tiras se solapan un poco: sin costuras
-  for (let i = 0; i < n; i++) {
-    const f0 = fw(Math.max(0, i / n - ov)), f1 = fw(Math.min(1, (i + 1) / n + ov)), xa = lerp(a[0], b[0], f0), zA = lerp(a[1], b[1], f0), xb = lerp(a[0], b[0], f1), zB = lerp(a[1], b[1], f1);
-    if (Math.min(zA, zB) - CAM.z < 8) continue;
-    const p0 = PJ(xa, y0, zA), p1 = PJ(xb, y0, zB), p2 = PJ(xa, y1, zA), p3 = PJ(xb, y1, zB);
-    if (Math.max(p0[0], p1[0]) < -SW / 2 - 2 || Math.min(p0[0], p1[0]) > SW / 2 + 2) continue;
-    const s0 = lerp(u0, u1, f0) * iw, s1 = lerp(u0, u1, f1) * iw, t0 = v0 * ih, t1 = v1 * ih;
-    /* primero la tira entera con el mapeo del triángulo de abajo, luego el de arriba encima (su borde diagonal mezcla colores casi iguales) */
-    texTri(T.c, s1, t0, s1, t1, s0, t1, p1[0], p1[1], p3[0], p3[1], p2[0], p2[1], [p0, p1, p3, p2]);
-    texTri(T.c, s0, t0, s1, t0, s0, t1, p0[0], p0[1], p1[0], p1[1], p2[0], p2[1]);
-  }
-  ctx.globalAlpha = 1;
-}
-/* pared vertical de a a b con huecos rectangulares: holes = [[u0, u1, yTop, yBot]] en cm desde a (u) */
-function wallHoles(T, a, b, y0, y1, holes = [], o = {}) {
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), at = u => [lerp(a[0], b[0], u / L), lerp(a[1], b[1], u / L)], v = y => (y - y0) / (y1 - y0), flat = Math.abs(a[1] - b[1]) < .5;
-  const piece = (u0, u1, ya, yb) => { if (u1 - u0 < .5 || yb - ya < .5) return; vplaneC(T, at(u0), at(u1), ya, yb, { u0: u0 / L, u1: u1 / L, v0: v(ya), v1: v(yb), n: o.n }); };
-  let u = 0; for (const [h0, h1, ht, hb] of holes.slice().sort((p, q) => p[0] - q[0])) { piece(u, h0, y0, y1); piece(h0, h1, y0, ht); piece(h0, h1, hb, y1); u = h1; }
-  piece(u, L, y0, y1);
-}
-/* jamba (grosor del muro) de un hueco en una pared x = const o z = const */
-function holeReveal(kind, c, h0, h1, ht, hb, depth, col) {
-  const F = (pts, k) => { const P = poly3(pts); if (P) { ctx.fillStyle = cssc(shc(col, k)); ctx.fill(P); } };
-  if (kind === 'z') { const z = c, z2 = c + depth; F([[h0, ht, z], [h0, ht, z2], [h0, hb, z2], [h0, hb, z]], -.35); F([[h1, ht, z], [h1, ht, z2], [h1, hb, z2], [h1, hb, z]], -.2); F([[h0, ht, z], [h1, ht, z], [h1, ht, z2], [h0, ht, z2]], -.5); }
-  else { const x = c, x2 = c + depth; F([[x, ht, h0], [x2, ht, h0], [x2, hb, h0], [x, hb, h0]], -.3); F([[x, ht, h1], [x2, ht, h1], [x2, hb, h1], [x, hb, h1]], -.15); F([[x, ht, h0], [x2, ht, h0], [x2, ht, h1], [x, ht, h1]], -.45); }
-}
 /* lo que hay detrás de una puerta abierta: un pasillo en penumbra (caja oscura con suelo y pared del fondo) */
 function voidBehind(x0, x1, yT, z, depth, col = [30, 26, 30], yB = 0) {
   const F = (pts, c) => { const P = poly3(pts); if (P) { ctx.fillStyle = cssc(c); ctx.fill(P); } };
@@ -148,26 +101,3 @@ function clockHands(S, x, z, hh, mm, swing) {
   const [px, py, L] = S.pend, a = Math.sin(swing) * .16, top = [p[0] + px * s, p[1] + py * s], bob = [top[0] + Math.sin(a) * L * s, top[1] + Math.cos(a) * L * s];
   ctx.strokeStyle = 'rgb(150,110,50)'; ctx.lineWidth = Math.max(.8, 1.2 * s); ctx.beginPath(); ctx.moveTo(...top); ctx.lineTo(...bob); ctx.stroke(); ctx.fillStyle = 'rgb(200,156,70)'; ctx.beginPath(); ctx.arc(bob[0], bob[1], 7 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,240,190,.5)'; ctx.beginPath(); ctx.arc(bob[0] - 2 * s, bob[1] - 2 * s, 2.4 * s, 0, TAU); ctx.fill();
 }
-/* cuadrilátero 3D con textura (A arriba-izq, B arriba-der, C abajo-der, D abajo-izq): rejilla de triángulos con mapeo exacto
-   en cada uno (bóvedas, superficies inclinadas). nu × nv según su tamaño en pantalla */
-function quad3T(T, A, B, C, D, o = {}) {
-  const iw = T.c.width, ih = T.c.height, P = (u, v) => { const top = [lerp(A[0], B[0], u), lerp(A[1], B[1], u), lerp(A[2], B[2], u)], bot = [lerp(D[0], C[0], u), lerp(D[1], C[1], u), lerp(D[2], C[2], u)]; return [lerp(top[0], bot[0], v), lerp(top[1], bot[1], v), lerp(top[2], bot[2], v)]; };
-  const nu = o.nu ?? 8, nv = o.nv ?? 8, u0 = o.u0 ?? 0, u1 = o.u1 ?? 1, v0 = o.v0 ?? 0, v1 = o.v1 ?? 1;
-  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
-    const a = P(i / nu, j / nv), b = P((i + 1) / nu, j / nv), c = P((i + 1) / nu, (j + 1) / nv), d = P(i / nu, (j + 1) / nv);
-    if (Math.min(a[2], b[2], c[2], d[2]) - CAM.z < 10) continue;
-    const pa = PJ(...a), pb = PJ(...b), pc = PJ(...c), pd = PJ(...d);
-    if (Math.max(pa[0], pb[0], pc[0], pd[0]) < -SW / 2 || Math.min(pa[0], pb[0], pc[0], pd[0]) > SW / 2 || Math.max(pa[1], pb[1], pc[1], pd[1]) < -520 || Math.min(pa[1], pb[1], pc[1], pd[1]) > 520) continue;
-    const s0 = lerp(u0, u1, i / nu) * iw, s1 = lerp(u0, u1, (i + 1) / nu) * iw, t0 = lerp(v0, v1, j / nv) * ih, t1 = lerp(v0, v1, (j + 1) / nv) * ih;
-    texTri(T.c, s1, t0, s1, t1, s0, t1, pb[0], pb[1], pc[0], pc[1], pd[0], pd[1], [pa, pb, pc, pd]);
-    texTri(T.c, s0, t0, s1, t0, s0, t1, pa[0], pa[1], pb[0], pb[1], pd[0], pd[1]);
-  }
-}
-/* ---------- espejo de agua: la sala se vuelve a dibujar reflejada en el plano y = yP ----------
-   La cámara se refleja (CAM.y → 2·yP − CAM.y) y la imagen se voltea alrededor de su horizonte (ty): así cada punto cae
-   donde caería su reflejo con la perspectiva correcta. Solo vale para lo que se dibuja con la transformación del lienzo
-   (paredes, suelos, bóvedas, sprites con bill); los personajes pixel se reflejan aparte (pxReflect). */
-const MIR = { on: 0 };
-const T0base = T0;
-T0 = function (g = ctx) { if (MIR.on && g === ctx) g.setTransform(U, 0, 0, -U, W / 2 + SHX, H / 2 + SHY + 2 * CAM.ty * U); else T0base(g); };
-function mirrorScene(yP, fn) { const cy = CAM.y, D = DLIST; CAM.y = 2 * yP - cy; MIR.on = 1; T0(); DLIST = []; try { fn(); flush(); } finally { DLIST = D; MIR.on = 0; CAM.y = cy; T0(); } }

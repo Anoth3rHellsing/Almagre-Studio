@@ -73,6 +73,8 @@ function drawCabina(t, o = {}) {
   put(CB.DESK.z1, () => cabDesk(t, o.desk || {}));
   if (o.items) o.items(put, t);
   flush();
+  /* la ciudad entra por el ventanal (de noche, fría y tenue; en el epílogo gris, la luz plana del día) con su polvo sobre la mesa */
+  luzVentana(t, { pts: [[Wn.x0, Wn.y0, ZB - 2], [Wn.x1, Wn.y0, ZB - 2], [Wn.x1, Wn.y1, ZB - 2], [Wn.x0, Wn.y1, ZB - 2]], dir: [-.15, .5, -1], a: grey ? .09 : .06, dust: 45, col: grey ? [222, 228, 238] : [170, 190, 255] });
   if (o.fx) o.fx(t);
   const lc = PJ(0, CB.Y0 + 20, 560); LGT(lc[0], lc[1] + 120, 380 * PS(560), grey ? '220,230,240' : '255,190,220', grey ? .4 : .3);
   lightsComp(0);
