@@ -935,3 +935,16 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **El tema del villano es hilo musical de ascensor:** una bossa con vibráfono (`bossaP9`), en mayor cuando hace de amable y en menor cuando amenaza. El mismo hilo musical, amable, cierra la película en la cabina.
 - **La primera vez que se dibuja un plano cuesta mucho más** (78 ms frente a 5): se construyen los sprites de cada cara y gesto. Para medir el coste de un plano, mide después de calentarlo.
 - **Para móvil, algo más de volumen:** −15 a −16 LUFS integrados, con los tramos bajo el agua a −19/−20 a propósito.
+
+## Almagre Studios (presentación del canal, 1:20)
+- **Un vídeo de canal se hace con el reparto, no con el estudio.** Los personajes presentan los géneros (espías, sustos, amor, cine, villanos) haciendo cada uno su número en 3–5 s. La llamada a suscribirse es un chiste del propio mundo: el botón es Monsieur Botones y Ramiro pulsa solo uno.
+- **Un decorado compartido y la utilería de otra película bastan.** El vídeo reutiliza el Teatro Principal (`mapas/`) y los módulos de *¡Tic, tac, talento!* sin su montaje (`build.py` salta `60_pelicula.js`), y le pasa a `galaShot` el reloj, el aplausómetro y el presentador explícitos (`clock: null`, `noHost`), porque los automáticos dependen del horario de la gala.
+- **Tomar un archivo de otra película trae sus supuestos.** La utilería de *¡Corten!* espera una tabla `ALTO` que allí declara su reparto. Aquí se declara vacía en `00_previo.js`, que se carga justo antes.
+- **La utilería en la mano va a la altura del escenario.** El megáfono de *¡Corten!* se dibujó en `y 64`, la altura de la mano en la plaza. En el teatro el suelo está a `STG` (110 cm), así que quedaba debajo de las tablas. En el teatro, todo va a `STG + …`.
+- **En el teatro, el plano que parece cercano es lejano.** `CAMG.stage(…, 2.6)` deja a Severino en una quinta parte del alto. Para un plano medio de un personaje pequeño hace falta zoom 5–6. Con 4,5–5 caben dos personajes.
+- **La fila de delante tapa a la de detrás.** Con la cámara en el pasillo, los villanos en la fila del fondo quedaban detrás de los héroes. La solución es de puesta en escena: cuando salen los villanos, los héroes retroceden asustados 4,8 m (`asAtras`) y los villanos ocupan la primera fila.
+- **Verificado:**
+  - barrido cada 0,25 s sin errores;
+  - 659 eventos de audio;
+  - diálogos sin solapes;
+  - −15,0 LUFS integrados, pico 0,95.
