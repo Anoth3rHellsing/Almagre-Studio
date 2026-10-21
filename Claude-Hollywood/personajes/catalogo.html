@@ -1186,15 +1186,20 @@ ELENCO.botones = {
     return gridOutline(g);
   },
 };
-/* Ramiro para «Planta 99»: o.climb (0/1: el ala de atrás estirada hacia arriba, agarrada a un peldaño, más alta o más baja), o.flap
-   (0/1: alas abiertas arriba o abajo, aleteando) · o.hang = colgado del ala de atrás. Se borra el ala de siempre y se pinta en su sitio. */
+/* Ramiro para «Planta 99»: o.climb (0/1: el ala de atrás levantada en abanico, agarrada a un peldaño, más alta o más baja), o.flap
+   (0/1: el ala abierta arriba o abajo, aleteando) · o.hang = colgado del ala. Un pato no tiene brazos: el ala es ancha, con las plumas
+   abiertas en las puntas, y va por detrás de la cabeza y del sombrero (solo ocupa huecos vacíos). Se borra el ala de siempre. */
+const R99_ALA = {   // filas de arriba abajo: [fila, x0, x1]; las puntas de las plumas sueltas arriba
+  up: [[2, 1, 1], [2, 3, 3], [3, 1, 3], [4, 1, 4], [5, 1, 4], [6, 1, 5], [7, 1, 5], [8, 2, 6], [9, 2, 6], [10, 3, 6], [11, 3, 6], [12, 4, 6], [13, 4, 6]],
+  down: [[12, 3, 6], [13, 2, 6], [14, 1, 5], [15, 1, 4], [16, 1, 3], [17, 1, 2], [18, 1, 1]] };
 { const F1 = ELENCO.ramiro.frame;
   ELENCO.ramiro.frame = function (o = {}) { const g = F1.call(this, o), reach = o.hang ? 1 : o.climb === undefined ? null : o.climb ? 1 : 0;
     if (reach === null && o.flap === undefined) return g;
-    const w = o.spy ? 'C' : 'B', out = g.map(r => r.slice()), put = (x, y, c) => { if (out[y] && out[y][x] !== undefined) out[y][x] = c; };
-    for (let y = 11; y <= 16; y++) for (let x = 0; x <= 5; x++) if (out[y][x] !== '.' && (x < 5 || y < 13)) out[y][x] = '.';
-    if (reach !== null) { const top = reach ? 2 : 5; for (let y = top; y <= 14; y++) { put(1, y, w); put(2, y, y > top + 1 ? w : '.'); } put(3, 13, w); put(3, 14, w); put(4, 13, w); put(1, top - 1, 'Y'); }
-    else { const u = o.flap ? -1 : 1; for (let k = 0; k < 5; k++) put(4 - k, 13 + Math.round(u * k * .6), w); for (let k = 0; k < 4; k++) put(14 + k, 14 + Math.round(u * k * .6), w); put(4, 14, w); put(3, 14 + (u > 0 ? 1 : 0), w); }
+    const w = o.spy ? 'C' : 'S', d = o.spy ? 'c' : 's', out = g.map(r => r.slice()), free = new Set();
+    for (let y = 11; y <= 16; y++) for (let x = 0; x <= 5; x++) if (out[y][x] !== '.' && (x < 5 || y < 13)) { out[y][x] = '.'; free.add(y * 100 + x); }
+    const shape = reach !== null ? R99_ALA.up.map(([y, a, b]) => [y + (reach ? 0 : 2), a, b]) : o.flap ? R99_ALA.up.map(([y, a, b]) => [y + 1, a, b]) : R99_ALA.down;
+    for (const [y, a, b] of shape) for (let x = a; x <= b; x++) { if (!out[y] || out[y][x] === undefined) continue; if (out[y][x] !== '.' && !free.has(y * 100 + x) && out[y][x] !== 'K') continue;
+      out[y][x] = (x + y) % 3 === 0 && x > a && x < b ? d : w; }
     for (let y = 0; y < out.length; y++) for (let x = 0; x < out[y].length; x++) if (out[y][x] === 'K' && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => out[y + dy] && out[y + dy][x + dx] && out[y + dy][x + dx] !== '.' && out[y + dy][x + dx] !== 'K')) out[y][x] = '.';
     return gridOutline(out); };
 }
