@@ -13,14 +13,6 @@ const DUE_R = [-740, 770], DUE_C = [-520, 770], DUE_IN = [-60, 720], DUE_LT = [-
 const CHARCOS_TJ = [[-740, 650, 62, 28], [-520, 650, 62, 28], [-120, 990, 80, 30], [380, 600, 76, 28], [-300, 1180, 96, 32], [-180, 560, 54, 22]];
 const TANQUE_TJ = { x: -720, z: 1060 };
 const DUE_COP = [{ s: [-60, 700], z1: 600, v: 130, t0: 377.0 }, { s: [0, 660], z1: 640, v: 90, t0: 377.2 }, { s: [60, 730], z1: 720, v: 90, t0: 377.4 }];
-/* reflejo de un sprite ya hecho (filas invertidas y onduladas), en px de pantalla; c = lienzo, cell = tamaño de la celda */
-function reflejoPx(c, cell, fx, fy, t, o = {}) {
-  cell = Math.max(1, Math.round(cell)); const sx = o.flip ? -1 : 1, cx = (c.foot ?? c.width / 2) + .5, sq = o.sq || 1;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = o.a ?? .5;
-  for (let r = 0; r < c.height; r++) { const off = Math.round(Math.sin(t * 3.4 + r * .9) * (o.amp ?? .5)) * cell, dy = fy + (c.height - 1 - r) * cell * sq + (o.up ?? 0);
-    ctx.save(); ctx.translate(Math.round(fx - cx * cell * sx) + off, Math.round(dy)); ctx.scale(sx, 1); ctx.drawImage(c, 0, r, c.width, 1, 0, 0, c.width * cell, Math.ceil(cell * sq)); ctx.restore(); }
-  ctx.restore(); T0();
-}
 /* un charco: el cielo del amanecer, los reflejos de quien está cerca, el borde mojado y las ondas (rip = [t0, ...]) */
 function charcoTJ(t, P, dw, refl, rip = []) {
   const [x, z, rx, rz] = P, pts = Array.from({ length: 30 }, (_, i) => { const a = i / 30 * TAU, w = 1 + .12 * Math.sin(a * 3 + x) + .08 * Math.sin(a * 5 + z); return [x + Math.cos(a) * rx * w, -.4, z + Math.sin(a) * rz * w]; }), Q = poly3(pts);
