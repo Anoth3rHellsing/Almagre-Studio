@@ -857,3 +857,25 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Verificado:**
   - todas las películas del motor reconstruidas, copiadas a `peliculas/` y barridas de principio a fin, sin errores;
   - hoja de antes y después en `capturas/zonas/peliculas-antes-despues.png`.
+
+## La luz de ventana con polvo, en más interiores
+- **La luz de ventana se adapta a cada sitio con su color y su hora, no con un valor fijo.** Ahora `luzVentana` entra en:
+  - el piso de Fermín: la luna;
+  - la cápsula: el gris de la mañana, y la luna en el apagón (de noche, con el panel del techo, nada);
+  - la sala de la Junta: la noche fría de la ciudad;
+  - el café Molienda (*Vapor* y *¿Para llevar?*): el sol del ventanal lateral;
+  - la guarida del Doctor: el atardecer del mar;
+  - la cabina de Medialuna: la ciudad de noche, y el día plano en el epílogo gris;
+  - la celda del *Juramento*: solo el polvo, porque el haz y los barrotes ya estaban.
+
+  En *¿Para llevar?* el color y la fuerza salen del tinte de la calle de cada día (`viewTint`). La luminosidad decide cuánta luz entra y la lluvia la apaga, así que el lunes temprano no hay sol y el jueves entra dorado.
+- **La luz va después del `flush()` y, si hay velo de noche, después del velo.** Debajo del velo, el haz de luna desaparece.
+- **Una ventana en una pared lateral también vale.** Las cuatro esquinas se dan en la pared x = cte y la dirección apunta hacia dentro (`[1, .6, .2]`).
+- **Las motas solo se ven si el haz entra en el plano.** En los planos cercanos del mostrador del café no salen. Se comprueba con el plano general.
+- **No se repite lo que ya existe.** La mansión de *Tiembla, Fermín* ya tenía su luna por paneles con polvo, y las salas de hielo del Pico Nevado, sus haces con escarcha. A esas no se les añadió nada.
+- **Un nombre del motor puede chocar con una película que no se reconstruyó.** `farolillo` (fase 2) pisaba al farolillo del escalón del *Juramento* ep. III. No se notó porque ese episodio no se había vuelto a construir. Se renombró a `farolilloEscalon`.
+
+  Regla: al añadir un nombre al motor, se reconstruyen **todas** las películas que lo usan, con todos sus episodios (`build.py 2`, `build.py 3`), y se pasa `dupsHtml.py` a cada HTML.
+- **Verificado:**
+  - las 17 películas del motor, barridas de principio a fin sin errores ni nombres duplicados;
+  - hoja de antes y después en `capturas/zonas/luz-ventana-antes-despues.png`.

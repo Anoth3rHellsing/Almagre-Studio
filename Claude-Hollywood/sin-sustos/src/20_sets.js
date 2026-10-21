@@ -74,6 +74,8 @@ function drawPiso(t, o = {}) {
   flush();
   if (o.fx0) o.fx0(t);
   ssVeil(o.dawnVeil ? '120,110,150' : '60,60,110', o.night ?? .55);
+  /* la luna (o el amanecer) que entra por la ventana del fondo, con su polvo: va después del velo de la noche para que se vea */
+  { const dw = clamp(o.dawn ?? 0), Wn = PF.WIN; luzVentana(t, { pts: [[Wn.x0, Wn.y0, PF.ZB - 2], [Wn.x1, Wn.y0, PF.ZB - 2], [Wn.x1, Wn.y1, PF.ZB - 2], [Wn.x0, Wn.y1, PF.ZB - 2]], dir: [-.3, .62, -1], a: lerp(.07, .16, dw), dust: 40, col: mixc([170, 186, 255], [255, 186, 140], dw) }); }
   if (o.fx) o.fx(t);
   lightsComp(0); lightsComp(1);
 }
@@ -252,6 +254,8 @@ function drawCapsula(t, o = {}) {
   if (o.fx0) o.fx0(t);
   ssVeil(dark > .5 ? '30,34,60' : '70,74,110', Math.max(night * ((o.lamp ?? 0) > .5 ? .18 : .5), dark * .8));
   if ((o.lamp ?? 0) > .5) { const p = PJ(0, CP.CEIL + 30, 230); LGT(p[0], p[1] + 60, 360 * PS(230), '226,236,255', .22); }
+  /* la luz de la ventana: gris de mañana, nada de noche con las torres encendidas y la luna en el apagón (con su polvo) */
+  { const k = Math.max((1 - night) * ((o.lamp ?? 0) > .5 ? .6 : 1), dark); if (k > .03) luzVentana(t, { pts: [[Wn.x0, Wn.y0, ZB - 2], [Wn.x1, Wn.y0, ZB - 2], [Wn.x1, Wn.y1, ZB - 2], [Wn.x0, Wn.y1, ZB - 2]], dir: [.28, .7, -1], a: (dark > .5 ? .13 : .1) * k, dust: 34, col: dark > .5 ? [176, 196, 255] : [214, 222, 236] }); }
   if (o.fx) o.fx(t);
   lightsComp(0); lightsComp(1);
 }

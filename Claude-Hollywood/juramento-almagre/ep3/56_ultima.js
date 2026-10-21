@@ -77,7 +77,7 @@ const PR = { A: 266.0, STRIKE: 268.0, LAMP: 269.0, JUMP: [269.8, 270.6], LW: [27
 /* la cerilla (en la mano de Candela) y el farolillo del escalón */
 function cerilla(t, x, y, z, lit) { const p = PJ(x, -y, z), s = PS(z); ctx.strokeStyle = 'rgb(200,170,120)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + 14 * s, p[1] - 12 * s); ctx.stroke(); ctx.fillStyle = 'rgb(160,40,40)'; ctx.beginPath(); ctx.arc(p[0] + 14 * s, p[1] - 12 * s, 2.4 * s, 0, TAU); ctx.fill();
   if (lit > .02) { const fl = () => { ctx.fillStyle = `rgba(255,200,110,${lit})`; ctx.beginPath(); ctx.ellipse(p[0] + 15 * s, p[1] - 19 * s, 3.4 * s, 7 * s * (.8 + .2 * Math.sin(t * 20)), 0, 0, TAU); ctx.fill(); }; fl(); EMIT.push(fl); LGT(p[0] + 15 * s, p[1] - 19 * s, 120 * s, '255,190,110', .4 * lit); } }
-function farolillo(t, x, y, z, lit) { const p = PJ(x, -y, z), s = PS(z), glass = () => { ctx.fillStyle = lit > .02 ? `rgba(255,222,150,${.5 + .5 * lit})` : 'rgba(80,90,100,.7)'; ctx.fillRect(p[0] - 9 * s, p[1] - 26 * s, 18 * s, 20 * s); };
+function farolilloEscalon(t, x, y, z, lit) { const p = PJ(x, -y, z), s = PS(z), glass = () => { ctx.fillStyle = lit > .02 ? `rgba(255,222,150,${.5 + .5 * lit})` : 'rgba(80,90,100,.7)'; ctx.fillRect(p[0] - 9 * s, p[1] - 26 * s, 18 * s, 20 * s); };
   ctx.fillStyle = 'rgb(40,40,46)'; ctx.fillRect(p[0] - 12 * s, p[1] - 6 * s, 24 * s, 6 * s); glass(); ctx.fillRect(p[0] - 12 * s, p[1] - 30 * s, 24 * s, 5 * s); ctx.strokeStyle = 'rgb(40,40,46)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.arc(p[0], p[1] - 34 * s, 6 * s, PI, TAU); ctx.stroke();
   if (lit > .02) { EMIT.push(glass); LGT(p[0], p[1] - 16 * s, 260 * s, '255,200,120', .5 * lit); LGF(p[0], p[1] - 16 * s, 30 * s, '255,236,190', .4 * lit); } }
 function camPR(t) { const med = fcm(-10, 1150, 3.4, -65, 60, 0, 600), cl = fcm(-40, 1150, 4.6, -60, 50, 0, 800), wide = fcm(60, 1180, 1.8, -150, 80, 0, 300), two = fcm(-140, 1130, 2.8, -60, 60, 0, 500), four = fcm(150, 1200, 2.3, -80, 60, 0, 400), far = fcm(0, 1200, 1.15, -280, 90, 0, 100);
@@ -90,7 +90,7 @@ function scenePrimavera(t) {
     items: put_ => {
       actor(put_, 'candela', { flame: mine ? 'brasa' : 'off', fk: mine ? .32 : 0, fl: 0, wide: win(t, PR.JUMP[0], 272.4), happy: t > 272.4, tears: win(t, 272.4, 277), talk: talk(267.0, 268.6) || talk(270.8, 271.6) || talk(272.6, 274.4) || talk(283.8, 285.4), blink: blinkAt(t, 2) }, -60, 18, 1150, { zs: 1125 });
       if (mt) put_(1142, () => cerilla(t, -14, 52, 1142, lit * (1 - seg(t, 271.4, 272.0))));
-      put_(1090, () => farolillo(t, -150, 0, 1090, lamp));
+      put_(1090, () => farolilloEscalon(t, -150, 0, 1090, lamp));
       actor(put_, 'pabilo', { ...PV3, fk: .8, happy: true, talk: talk(289.0, 290.4), blink: blinkAt(t, 5) }, 250, 55, 1262, { flip: true });
       actor(put_, 'ofelia', { ribbon: true, happy: true, talk: talk(275.4, 276.8) || talk(291.4, 293.6), blink: blinkAt(t, 7) }, 380, 55, 1262, { rot: -.19, flip: true });
       actor(put_, 'lucio', { fk: .6, sad: t < 283.8, happy: t > 284.4, talk: talk(281.6, 282.6), ...(lw > 0 && lw < 1 || sit > 0 && sit < 1 ? walk(t, .3) : {}), blink: blinkAt(t, 4) }, Lx, Ly, Lz, { flip: sit > 0, zs: sit > .5 ? 1124 : Lz - .3 });

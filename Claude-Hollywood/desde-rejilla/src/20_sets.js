@@ -38,6 +38,8 @@ function drawJunta(t, o = {}) {
   if (o.items) o.items(put, t);
   flush();
   ssVeil('40,40,80', .4);
+  /* la noche de la ciudad entra fría y baja por el ventanal y deja polvo flotando sobre la mesa */
+  luzVentana(t, { pts: [[Wn.x0, Wn.y0, ZB - 2], [Wn.x1, Wn.y0, ZB - 2], [Wn.x1, Wn.y1, ZB - 2], [Wn.x0, Wn.y1, ZB - 2]], dir: [.12, .42, -1], a: .11, dust: 70, col: [150, 176, 255] });
   { const a = PJ(0, S.y1 + 40, ZB - 40); LGT(a[0], a[1] + 160, 900 * PS(ZB), '150,180,255', .4); }
   if ((o.flash ?? 0) > .02) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(170,250,255,${o.flash})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   if (o.fx) o.fx(t);

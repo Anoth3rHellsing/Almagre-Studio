@@ -254,9 +254,13 @@ function drawCafe(t, o = {}) {
   put(D.z0 + .5, () => drawBell(t, o.opens || []));
   if (o.items) o.items(put, t);
   flush();
+  /* el sol de cada día entra por el ventanal de la izquierda (del color de la calle; con lluvia o de noche, nada) */
+  { const v = o.viewTint || [230, 236, 246], k = clamp(((v[0] + v[1] + v[2]) / 3 - 90) / 120) * (1 - clamp(o.rain ?? 0)); if (k > .03) luzCafe(t, mixc(v, [255, 255, 255], .35), .13 * k); }
   if (o.fx) o.fx(t);
   lightsComp(0);
 }
+/* la luz del ventanal (pared izquierda, z 220…560) sobre el suelo y las mesas */
+function luzCafe(t, col, a) { luzVentana(t, { pts: [[MO.X0, -260, 220], [MO.X0, -260, 560], [MO.X0, -60, 560], [MO.X0, -60, 220]], dir: [1, .62, .22], a, dust: 70, col }); }
 function drawVitrine(t) {
   const x0 = -300, x1 = -40, z0 = 652, z1 = 744, top = MO.CT.top, h = 66;
   bill(MOX.pastry, x0 + 6, top - 8, 700);
