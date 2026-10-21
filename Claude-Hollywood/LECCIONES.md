@@ -879,3 +879,22 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Verificado:**
   - las 17 películas del motor, barridas de principio a fin sin errores ni nombres duplicados;
   - hoja de antes y después en `capturas/zonas/luz-ventana-antes-despues.png`.
+
+## Vertical para móvil y clips (Reels, Shorts, TikTok)
+- **Una película del motor ya es vertical si el lienzo lo es.** Las unidades se miden por la altura (alto = 1000), así que en 9:16 los personajes tienen el mismo tamaño y solo se estrecha el ancho. Los planos de un personaje salen bien sin tocar nada; los de dos personajes los dejan en los bordes.
+- **Reencuadrar, no recortar:** la ventana vertical se desliza dentro del encuadre 16:9 original (`CAM.tx`) y nunca sale de él, así no aparece decorado sin construir. Se dibuja a resolución completa: no es un recorte reescalado.
+- **A quién se sigue:**
+  - a quien habla (la lista de diálogos ya lo sabe, `d.who`);
+  - si no habla nadie, al último foco;
+  - si dos personajes caben juntos en el ancho, se centra la pareja; si no, corta de uno a otro, como plano y contraplano.
+- **Las posiciones salen del fotograma anterior** (`pxDraw` las anota). En un corte de plano no sirven, porque son de la escena de antes. Si cambian la cámara o los personajes, el fotograma se dibuja dos veces; solo ocurre en los cortes.
+- **Lo que se dibuja en pantalla y no en el mundo no se reencuadra solo:**
+  - los títulos se encajan en 16:9 sobre su propia imagen difuminada (reducir y ampliar; nada de `ctx.filter`);
+  - la bajada en trineo pasa su foco a `laderaDraw`.
+- **La letra se mide por el ancho en vertical:** con la medida por la altura cabían 10 letras por línea en el diálogo y el rótulo de hora se salía de la pantalla. La caja va arriba, lejos de los botones y del texto que las apps ponen abajo y a la derecha.
+- **Clips que se entienden solos:**
+  - de 25 a 60 s;
+  - un rótulo de gancho los primeros 3 s, todas sus líneas en grande;
+  - la tarjeta «episodio completo» al final;
+  - el sonido entra y sale suave.
+- **Renderizar no gasta tokens,** pero los MP4 pesan (unos 20 MB por clip de 40 s) y no van al repositorio (`*.mp4` en `.gitignore`). El modo vertical y los clips se comprueban con capturas aquí, y las películas completas se renderizan en el equipo del usuario.
