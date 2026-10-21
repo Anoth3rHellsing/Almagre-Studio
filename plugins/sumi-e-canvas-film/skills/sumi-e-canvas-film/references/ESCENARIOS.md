@@ -160,7 +160,7 @@ Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco
 
 ## Vertical (Reels, Shorts, TikTok)
 - **No hace falta otra película.** Con un lienzo 9:16 el motor reencuadra cada plano solo (`25_vertical.js`). Para verla: `?t=SEG` en una ventana estrecha, o `video.py --vertical`.
-- **Cómo encuadra:** se aleja lo justo para que quepa el grupo (sin que los sprites bajen de `VERT_ALTO` = 90 unidades ni pase de 0,35) y desliza la ventana hacia el grupo más grande, con ventaja para quien habla. En un plano general no se aleja.
+- **Cómo encuadra:** se aleja lo justo para que quepa el grupo (sin que los sprites bajen de `VERT_ALTO` = 90 unidades ni pase de 0,35) y desliza la ventana hacia el grupo más grande, con ventaja para quien habla. En un plano general no se aleja. El encuadre cambia con zona muerta, tiempo mínimo y doble suavizado, y corta en vez de barrer si salta a otro grupo; solo un cambio de cámara lo recoloca de golpe.
 - **Lo que hay que revisar en cada película** (capturas en 540×960):
   - las escenas que dibujan a los personajes en pantalla sin `pxDraw` (la bajada en trineo): pasan su foco como en `laderaDraw(t, {focus})`;
   - los títulos fuera de un capítulo «Títulos»: se marcan en `FILM.vertFit = [[t0, t1]]`.

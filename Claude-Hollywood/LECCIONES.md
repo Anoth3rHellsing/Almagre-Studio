@@ -891,6 +891,13 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - en un plano general los sprites ya son pequeños, así que no se aleja;
   - al alejarse, el grupo se queda a la misma altura que en el plano original (`CAM.ty`), o quedan arriba con medio cuadro de suelo debajo;
   - si aun así no caben, se elige ventana con la ventana ya ensanchada: centrar el punto medio de dos que no caben deja el cuadro vacío.
+- **Una cámara que decide en cada fotograma tiembla y marea.** El encuadre se recalculaba de cero 30 veces por segundo y cualquier paso, saltito o cambio de quién habla lo movía. Medido a 30 fps en «Sin sustos»: 4207 fotogramas con tirones y 374 saltos. Con lo de abajo quedan 130 y 57, y casi todos esos saltos son cortes de la propia película:
+  - **zona muerta:** el encuadre elegido solo cambia si se mueve más de 40 unidades (o un 8 % de alejamiento);
+  - **tiempo mínimo:** como mucho un cambio cada 0,4 s, y 1,2 s si es para irse a otro grupo;
+  - **apego:** quedarse con el grupo de antes suma 0,9, así que para cambiar hace falta un personaje más o que hable otro;
+  - **dos suavizados encadenados** (0,28 s cada uno): arranca y frena suave; se calcula con el tiempo transcurrido, no con los fotogramas;
+  - **corte mejor que barrido:** si el grupo nuevo queda lejos, la cámara corta en vez de cruzar el cuadro a toda velocidad;
+  - **solo un cambio de cámara es un corte.** Que aparezca o se vaya un personaje (una copia impresa, una que se derrite) obliga a redibujar con las posiciones nuevas, pero no a recolocar de golpe; antes cada copia que nacía hacía saltar el plano.
 - **Se anotan los sprites, no los nombres:** `pxBlit` guarda dónde y a qué alto se dibuja cada sprite (también la copia, que no pasa por `pxDraw`); `pxDraw` solo dice quién es quién para encontrar a quien habla.
 - **Las posiciones salen del fotograma anterior**. En un corte de plano no sirven, porque son de la escena de antes. Si cambian la cámara o los personajes, el fotograma se dibuja dos veces; solo ocurre en los cortes.
 - **Lo que se dibuja en pantalla y no en el mundo no se reencuadra solo:**
