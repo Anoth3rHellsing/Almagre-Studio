@@ -1056,4 +1056,4 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - 4590 eventos de audio sin errores;
   - diálogos sin solapes;
   - hojas de contacto de toda la película (una captura cada 3–4 s) y planos corregidos;
-  - volumen en LUFS: medición en curso.
+  - −15,4 LUFS integrados, pico 0,95 (medido en dos mitades).

@@ -1036,3 +1036,24 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - diálogos sin solapes;
   - hojas de contacto de toda la película (una captura cada 3 s);
   - −16,5 LUFS integrados, pico 0,95 (medido en dos mitades: la película entera de una vez pasa del límite de tiempo de la medición).
+
+## ¡A la playa! (episodio de playa de Almagre, sin espías, 7:00)
+- **Un episodio de playa vive de sus gags clásicos, pero necesita una regla y un protagonista.** La regla («la marea sube a las seis en punto») se enseña dos veces, con Severino y su tabla y con la marea baja de mediodía, antes de usarla. El protagonista es el Doctor Beige, que no sabe tener vacaciones. Lo que lo hacía villano, el orden, es lo que salva la playa: cadena de cubos por orden alfabético y dique con la arena de sus cajones. Los cajones se siembran dos veces (la ficha del prólogo y la concha «por si acaso») antes de pagarse.
+- **Lo que queda detrás de la cámara no siempre se descarta solo.** `pxDraw`, `bill` y `pxShadow` lo comprueban, pero las líneas a mano no. La barandilla del paseo (z 412) quedaba detrás de una cámara en z 440 y `PS` la proyectaba con la distancia mínima (6): sus postes eran trazos enormes de color crema que tapaban medio cuadro.
+  - Se arregló en la zona compartida: la barandilla solo se dibuja si `CAM.z < PY.ZB1 − 20`.
+  - En la utilería propia, cualquier función que dibuje con `PJ` y `PS` sin pasar por `poly3` necesita la misma guarda.
+- **Para encontrar quién pinta un cuadro roto, apaga funciones en la página.** Las funciones de nivel superior son propiedades de `window`: se sustituyen por `() => {}`, se vuelve a dibujar con `__seek(t, 0)` y se lee un píxel. Apagar `flush` (la lista de profundidad) dijo en un paso que el culpable era un objeto ordenado por `z`. El barrido no lo veía porque no había ningún error.
+- **Las cámaras no se llaman como funciones (otra vez).** La cámara del plano general se llamaba `isla` y tapaba la función `isla()` en dos escenas. Desde ahora, las cámaras terminan en `C` (`islaC`).
+- **La comprobación de nombres solo mira el primer nombre de cada declaración.** `node --check` detecta los `const` repetidos (`CAST` ya estaba en «¡Corten!», `TIT` en «Licencia para graznar»). Una `function` repetida pisa a la otra en silencio: para eso está el script.
+- **La playa no admite la cámara pasada la orilla.** El degradado del mar se calcula con la línea de la orilla; si la orilla queda detrás de la cámara, el mar llena la pantalla. Para el plano de Ramiro flotando contra el sol, la cámara se queda en la arena mojada con teleobjetivo (`ps` 3 a 14 m) y muy baja (5 cm): el pato corta el horizonte delante del sol.
+- **`bigWord` se mide al revés:** `size` mayor da letras más pequeñas (`p = H / size`). Además, a `y` 0,2 choca con la caja de diálogo cuando esta sube arriba. Para rótulos sobre diálogo, usa `y` entre 0,5 y 0,76.
+- **Montones del mismo color que el suelo desaparecen.** Los montículos del dique, mojados, tenían el color de la isla y no se veían. Llevan degradado fuerte (+0,28 / −0,3), contorno oscuro y solo media mezcla hacia lo mojado. La isla, un tono más claro.
+- **Un accesorio en la cara es una variante del sprite.** Las gafas de sol de los Ulloa son `ELENCO.evaristoSol`, una envoltura del `frame` que pinta la montura sobre los ojos. Con nombre propio, la caché de lienzos y el retrato del diálogo salen bien sin tocar el catálogo.
+- **Los figurantes no van delante del primer plano de otro.** El pánico de la marea alta ponía a diez vecinos entre la cámara y Severino: un fantasma gigante le tapaba la cara. Los figurantes solo aparecen desde el plano general y se mueven detrás de los protagonistas (z mayor).
+- **La marea como función del tiempo.** `mareaAlta(t)` vuelve deprisa (1 → 0,2), avanza despacio mientras se hace el dique y, tras la ola, baja a 0. El polígono de la isla se dibuja encima del agua que vuelve, así los castillos quedan en una isla sin recortar el mar.
+- **Verificado:**
+  - barrido cada segundo sin errores;
+  - 4590 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto de toda la película (una captura cada 3–4 s) y planos corregidos;
+  - −15,4 LUFS integrados, pico 0,95 (medido en dos mitades).
