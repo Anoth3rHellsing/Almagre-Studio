@@ -1,0 +1,38 @@
+/* =====================================================================
+   SOLO LAS PUNTAS · EL EPÍLOGO (el mirador al atardecer; Don Nack y su nube de pelo) Y EL CARTEL FINAL
+   ===================================================================== */
+const NKE = { A: 207.0, BIEN: 208.2, JUSTO: 212.4, NACK: 214.2, CUT: [215.6, 219.8], SECA: 216.4, SHADES: 220.6, WALK: [221.6, 225.6], FAROL: 222.4, END: 228.0 };
+const NKF = { A: 228.0, END: 240.0 };
+function sceneEpilogoN(t) {
+  if (win(t, ...NKE.CUT)) {
+    /* dentro: Don Nack amarrado a su silla, con la nube de pelo; los Rulos (vendados) lo peinan con peines diminutos */
+    const C = NPL.CHAIR; camSet(cEnc(C.x + 20, C.z, 2.9, -110, 70, 0, -140));
+    drawPelu(t, { luz: 'tarde', screen: (g, w, h, tt) => npMapa(g, 0, 0, w, h, tt, { prog: 0, style: 'nack', km: true }),
+      items: put_ => {
+        put_(C.z, () => npSilla(t, C.x, C.z, { strap: 1, after: () => { pxDraw('nack', { frizz: 2, blink: blinkAt(t, 5), talk: npHabla('nack', t), angry: !npHabla('nack', t) }, C.x, 40, C.z - 4); posMark('nack', C.x, 40, C.z, 110); npCapa(t, C.x, 106, C.z - 6, { w: 56, h: 50 }); } }));
+        for (let i = 0; i < 2; i++) { const side = i ? 1 : -1, x = C.x + side * 62, y = 120 + Math.sin(t * 3 + i) * 6, z = C.z - 12;
+          put_(z, () => { pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(t, 7 + i), happy: true }, x, y, z, { flip: i === 1 });
+            const s = PS(z), p = PJ(x - side * 26, -(y + 40 + Math.sin(t * 9 + i) * 10), z - 1); ctx.fillStyle = 'rgb(40,36,44)'; ctx.fillRect(p[0] - 10 * s, p[1], 20 * s, 4 * s); for (let k = 0; k < 7; k++) ctx.fillRect(p[0] - 10 * s + k * 3 * s, p[1] + 4 * s, 1.2 * s, 6 * s); }); }
+      } });
+    postFx(t, { tone: [255, 226, 210], vig: .55 }); return;
+  }
+  const out = seg(t, ...NKE.WALK), R = { x: lerp(-60, -700, sm(out)), z: lerp(600, 560, out) }, walking = out > 0 && out < 1;
+  camSet(t < NKE.JUSTO - .4 ? camKeys(t, [[NKE.A, cEnc(-40, 620, 1.1, -170, 20, 0, -150)], [NKE.JUSTO - .4, cEnc(-40, 620, 1.5, -120, 40, 0, -120)]]) : t < NKE.WALK[0] ? cEnc(-60, 600, 3.6, -30, 60, 0, -60) : camKeys(t, [[NKE.WALK[0], cEnc(-200, 600, 1.6, -110, 40, 0, -120)], [NKE.END, cEnc(-120, 620, 1.0, -200, 10, 0, -180)]]));
+  drawMirador(t, { luz: 'tarde', farol: t > NKE.FAROL ? 1 : 0,
+    items: put_ => actor(put_, 'ramiro', { ...RAM, shades: t > NKE.SHADES, blink: blinkAt(t, 1), quack: npHabla('ramiro', t), ...(walking ? waddle(t) : {}) }, R.x, 0, R.z, { flip: walking || t < NKE.CUT[0] ? walking : false }) });
+  npNiebla(t, .35 * (1 - seg(t, NKE.A, NKE.END)), { dir: -1, a: .4, y0: .35, span: .3 });
+  npGaviotas(t, 5, { col: 'rgba(60,40,50,.8)' });
+  postFx(t, { tone: [255, 226, 200], vig: .55 });
+  fadeTo('#000', 1 - seg(t, NKE.A, NKE.A + .8)); if (t > NKE.END - 1.6) fadeTo('#000', seg(t, NKE.END - 1.6, NKE.END));
+}
+function cartelFinN(t) {
+  const k = insK(), u = t - NKF.A, out = 1 - sm(clamp((t - (NKF.END - 2.2)) / 2)); fill('#140f18');
+  const a1 = sm(clamp((u - .3) / 1)), a2 = sm(clamp((u - 1.6) / 1)), a3 = sm(clamp((u - 3.2) / 1)), a4 = sm(clamp((u - 5) / 1));
+  titleText('SOLO LAS PUNTAS', W / 2, H * .2, 110 * k, '#ff8cb4', { a: a1 * out, spacing: 10 * k });
+  titleText('Ramiro Lagos volverá', W / 2, H * .33, 50 * k, '#f6ead6', { a: a2 * out, font: '"Caveat", cursive', weight: 600 });
+  const c = Math.max(2, Math.round(H / 200)); [['rulo', {}], ['ramiro', { ...RAM, shades: true }], ['nack', { frizz: 2, happy: true }], ['rulo', { tint: 'azul' }]].forEach(([id, f], i) => blitPx(elencoCanvas(id, f), W * (.38 + i * .08), H * .64, c * (id === 'nack' ? .55 : 1), { a: a3 * out }));
+  titleText('Episodio especial, fuera de serie. Para un amigo de la serie: ¡gracias por tanto!', W / 2, H * .7, 34 * k, '#ffd0a0', { a: a4 * out, font: '"Caveat", cursive', weight: 600 });
+  const p = Math.max(2, Math.round(H / 300)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a4 * out * .85;
+  ['Ramiro Lagos · Don Nack · los Rulos · Rosa Mijares · la Tetera', 'Almagre Studios'].forEach((s, i) => pxText(ctx, s, W / 2 - s.length * 3 * p, H * (.8 + i * .05), p, ['#f3e4d4', '#ff8cb4'][i]));
+  ctx.restore(); T0();
+}
