@@ -16,7 +16,7 @@ El clásico episodio de playa, con todo Almagre. Es una historia del pueblo, sin
 ## Reparto
 - **El Doctor Beige:** protagonista. Archivador de colores con su carrito de helados. Habla como un jefe de oficina («Procedamos»). Al final se ríe de verdad.
 - **Tito Mimbre y Pipa Copete:** su equipo del concurso. Pipa da las órdenes («¡Más torres!»); Tito lo trae todo en su cesta.
-- **Bruno:** el hermano pequeño de Pipa. La gaviota le roba el bocadillo.
+- **Bruno:** el hermano mayor de Pipa. La gaviota le roba el bocadillo.
 - **Don Próspero y Clemencia:** el alcalde, que convoca el concurso, y su mujer.
 - **Severino Mansilla:** el reloj de bolsillo, jurado y guardián de la tabla de mareas.
 - **Teo y Valeria:** él es un cazo de cobre y se calienta al sol; ella le fríe un huevo encima. Su castillo es una tarta de tres pisos.
