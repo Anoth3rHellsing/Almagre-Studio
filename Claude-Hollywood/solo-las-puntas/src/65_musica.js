@@ -75,8 +75,6 @@ function filmEventsN() {
   valsNack(E, NKE.A + .4, NKE.SHADES - .3, { v: .45, mayor: true, snip: false }); at(NKE.SHADES, a => spyChord(a, .7, 1.4)); theme(E, NKE.SHADES + 1.2, NKE.END - .4, { drums: true, chords: true, v: .8 });
   /* CARTEL */
   theme(E, NKF.A + .2, NKF.END - 2.4, { drums: true, chords: true, v: .9 }); at(NKF.END - 2.4, a => { spyChord(a, .9, 2); snipN(a + .3, 1.2); });
-  /* voz */
-  for (const b of FILM.bleeps) at(b.t, a => bleep(a, b));
   return E;
 }
 function stabT2(at, v = 1) { for (const n of [57, 60, 64, 69]) lead(n, at, .3, .5 * v, 'pulse'); tri(33, at, .4, .9 * v); }

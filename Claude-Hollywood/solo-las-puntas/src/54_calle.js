@@ -2,7 +2,7 @@
    SOLO LAS PUNTAS · LA CALLE LOS RIZOS: la micro deja a Ramiro en el paradero, camina hasta el 000, los Rulos en la puerta
    y, tras el cuac-fu, ruedan calle abajo por la calzada
    ===================================================================== */
-const NKA = { A: 84.0, BUS: [85.6, 89.4], DOORB: [89.6, 90.0], OFF: [90.2, 91.0], GO: [91.8, 95.6], RADIO: 92.6, WALK: [94.8, 99.6], CERRADO: 101.6, CITA: 104.2, KICK: 105.8, ROLL: [106.0, 110.0], AAH: 106.4, DOOR: [111.2, 112.0], IN: [112.0, 113.0], END: 116.0 };
+const NKA = { A: 84.0, BUS: [85.6, 89.4], DOORB: [89.6, 90.0], OFF: [90.2, 91.0], GO: [91.8, 95.6], RADIO: 92.6, WALK: [95.6, 99.6], CERRADO: 101.6, CITA: 104.2, KICK: 105.8, ROLL: [106.0, 110.0], AAH: 106.4, DOOR: [111.2, 112.0], IN: [112.0, 113.0], END: 116.0 };
 const NKA_R = [[600, 960], [800, 960]];   // los Rulos en la puerta
 /* la micro: llega frenando al paradero y se va acelerando */
 function microX(t, BUS, GO, xs = CALLE.PARADERO + 120 - 470) { if (t < BUS[1]) { const u = seg(t, ...BUS); return lerp(-3400, xs, 1 - (1 - u) * (1 - u)); } if (t < GO[0]) return xs; const u = seg(t, ...GO); return xs + u * u * 4200; }
@@ -15,7 +15,7 @@ function sceneCalle(t) {
   const mx = microX(t, NKA.BUS, NKA.GO), mov = t < NKA.BUS[1] || t > NKA.GO[0];
   /* Ramiro: baja de la micro, camina por la vereda hasta la puerta, patada, entra */
   let R = null; if (t > NKA.OFF[0]) { const off = seg(t, ...NKA.OFF), w = seg(t, ...NKA.WALK), kick = win(t, NKA.KICK - .3, NKA.KICK + .5), inn = seg(t, ...NKA.IN);
-    R = { x: t < NKA.WALK[0] ? CALLE.PARADERO + 120 : lerp(CALLE.PARADERO + 120, 700, w) + inn * 10, y: 0, z: t < NKA.WALK[0] ? 900 : lerp(900, 930, w) + inn * 60, a: 1 - inn,
+    R = { x: t < NKA.WALK[0] ? CALLE.PARADERO + 120 : lerp(430, 700, w) + inn * 10, y: 0, z: t < NKA.WALK[0] ? 900 : lerp(900, 930, w) + inn * 60, a: 1 - inn,
       f: { ...RAM, shades: true, quack: npHabla('ramiro', t), chop: kick, kick, ...((w > 0 && w < 1) || (inn > 0 && inn < 1) ? waddle(t) : {}) } }; }
   const door = cEnc(700, 960, 3.0, -50, 90, 0, -80), wide = cEnc(150, 1000, .62, -230, 40, 0, -180);
   let cam;
@@ -28,6 +28,7 @@ function sceneCalle(t) {
   camSet(cam);
   drawCalleCN(t, { luz: 'dia', door: sm(seg(t, ...NKA.DOOR)), cerrado: true,
     items: put_ => {
+      tortugaYPerros(put_, t >= NK_INS.A ? t + NK_INS.D : t);
       if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: mov ? 1 : 0, door: win(t, NKA.DOORB[0], NKA.GO[0]) ? 1 : 0 }));
       if (R) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { a: R.a });
       for (let i = 0; i < 2; i++) { const r = rodarRulo(t, i), rolling = t > NKA.ROLL[0] + i * .25;

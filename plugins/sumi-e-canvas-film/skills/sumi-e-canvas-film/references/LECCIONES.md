@@ -966,6 +966,10 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 
   La dirección vive en un solo sitio (`00_direccion.js`) y de ahí la toman la puerta, el letrero de la esquina, la ficha del cuartel, el rótulo y el diálogo.
 - **Lo que está entre la cámara y la acera tapa a quien baja.** La micro se para entre la cámara y la vereda, así que Ramiro no se ve bajar: aparece en la vereda cuando la micro se va, y al final «se lo lleva» igual. Con la cámara en la calzada, una puerta en la cara visible de la micro no tenía sentido.
+- **Meter una secuencia en medio sin retocar cien tiempos.** El inserto de la tortuga y los quiltros (30 s) se añadió con un desplazamiento (`NK_INS`): las escenas de después siguen con sus tiempos de antes y reciben `t − D`. Se desplazan los diálogos, los rótulos, los capítulos y los eventos de sonido de después; los bleeps se generan al final, ya desplazados.
+
+  Lo que mira el reloj de verdad, como las bocas que hablan o la tortuga que repta, usa el tiempo real (`NK_TNOW`), porque `t − D` de una escena y `t` del inserto se solapan.
+- **Una persecución en círculo se lee en una elipse alrededor de algo grande.** Los diez perros siguen el ángulo de Ramiro con retraso, frenan con una deceleración integrada (sin estado), se marean y caen donde paran. Las mismas posiciones de reposo sirven para dejarlos dormidos en los planos de después.
 - **Un bucle que recoloca la x debe comprobar de qué lado está.** Al acortar la casa que chocaba con la peluquería, las casas de después tenían anchos negativos y el bucle no terminaba. La condición correcta es `x < tienda.x0 && x + w > tienda.x0`.
 - **Una ladera llena de casas se hace por gradas.** Para cada x, las casas se apilan desde el suelo de la ladera hasta la calle; las de más abajo van un poco más cerca y todas quedan detrás de la vía del ascensor. Con una sola fila de casas, la ladera era un triángulo marrón vacío.
 - **Lo que está delante tapa la acción:**

@@ -1,8 +1,8 @@
 /* =====================================================================
    SOLO LAS PUNTAS · EL REPARTO NUEVO (solo de este especial, fuera del catálogo)
    DON NACK · unas tijeras de peluquero de pie sobre las hojas. Los aros dorados son sus gafas (los ojos van dentro),
-     un tupé negro perfecto, bigote de manillar, pajarita y la acreditación de Sinergia colgada del tornillo (ex CTO).
-     Opciones: blink, happy, laugh, angry, wide, talk, sweat, blush; open (0…1: las hojas abiertas, para andar y para cortar);
+     un tupé negro perfecto, bigote de manillar, barba brasileña recortada a navaja, pajarita y la acreditación de Sinergia colgada del tornillo (ex CTO).
+     Opciones: blink, happy, laugh, angry, wide, talk, sweat, blush, beard (barba brasileña, sí por defecto); open (0…1: las hojas abiertas, para andar y para cortar);
      step (0/1: pierna izquierda o derecha adelante); frizz (0 peinado · 1 despeinado · 2 encrespado del todo);
      arms: 'up' | 'point' | 'snip' (manitas de guante blanco); badge (true por defecto).
    LOS RULOS · rulos de peluquería rosas con su pinza, secuaces de Don Nack. Opciones: blink, happy, wide, talk, legL/legR, tint ('azul').
@@ -35,6 +35,10 @@ ELENCO.nack = {
     for (let y = 30; y <= 39; y++) { const u = (y - 30) / 9, xa = Math.round(lerp(10, 13, u)), xb = Math.round(lerp(20, 17, u)); for (let x = xa; x <= xb; x++) set(x, y, x === xa || x === xb ? 'k' : 'B'); }
     /* bigote de manillar y la boca */
     for (let x = 9; x <= 21; x++) { set(x, 32, 'M'); set(x, 33, x === 15 ? 'm' : 'M'); } for (const [x, y] of [[8, 32], [7, 31], [6, 30], [6, 29], [7, 28], [22, 32], [23, 31], [24, 30], [24, 29], [23, 28], [8, 31], [22, 31]]) set(x, y, 'M'); set(10, 31, 'm'); set(20, 31, 'm');
+    /* la barba brasileña: llena, recortada a navaja, con patillas que suben hasta los aros y la punta en la barbilla */
+    if (o.beard !== false) { for (let y = 34; y <= 38; y++) { const u = (y - 34) / 4, xa = Math.round(lerp(9, 12, u)), xb = Math.round(lerp(21, 18, u)); for (let x = xa; x <= xb; x++) set(x, y, (x * 3 + y * 5) % 7 === 0 ? 'm' : 'M'); }
+      for (let x = 13; x <= 17; x++) set(x, 39, 'M'); set(14, 40, 'M'); set(15, 40, 'M'); set(16, 40, 'M'); for (const [x, y] of [[8, 31], [8, 32], [8, 33], [22, 31], [22, 32], [22, 33], [9, 33], [21, 33]]) set(x, y, 'M');
+      if ((o.frizz ?? 0) >= 1) for (const [x, y] of [[7, 35], [23, 36], [11, 40], [19, 40], [15, 41]]) set(x, y, 'm'); }
     if (o.talk || o.laugh) { for (let x = 13; x <= 17; x++) { set(x, 35, 'k'); set(x, 36, o.laugh ? 'X' : 'x'); } if (o.laugh) for (let x = 13; x <= 17; x++) set(x, 37, 'k'); }
     else if (o.angry) for (let x = 13; x <= 17; x++) set(x, 35, 'k'); else { for (let x = 13; x <= 17; x++) set(x, 35, 'k'); set(12, 34, 'k'); set(18, 34, 'k'); }
     if (o.sweat) { set(5, 30, 'A'); set(5, 31, 'A'); set(25, 31, 'A'); set(25, 32, 'A'); }
@@ -77,3 +81,47 @@ ELENCO.rulo = {
     return gridOutline(g);
   },
 };
+/* LOS QUILTROS (perro0 … perro9) · diez perros de barrio, cada uno de un color; de perfil, miran a la derecha.
+   Opciones: run (0/1: zancada), bark (boca abierta), dizzy (ojos en espiral), sleep (tumbado, ojos cerrados), wag (0/1: la cola), tongue. */
+const NP_PERROS = [[[214, 160, 90], [170, 118, 60]], [[52, 46, 46], [30, 26, 28]], [[236, 232, 222], [196, 190, 180]], [[140, 92, 56], [100, 64, 38]], [[150, 150, 156], [110, 110, 118]],
+  [[236, 232, 222], [52, 46, 46]], [[226, 196, 120], [180, 150, 80]], [[196, 110, 64], [150, 76, 40]], [[100, 64, 44], [70, 44, 30]], [[240, 214, 170], [200, 170, 120]]];
+NP_PERROS.forEach(([C, c], i) => { ELENCO['perro' + i] = { nombre: 'Quiltro ' + (i + 1), rol: 'Perro del barrio (larga historia)', pelicula: 'Solo las puntas (especial)', voz: { base: 330, paso: 1.05, onda: 'square' },
+  pal: { K: PXK, C, c, w: i === 5 ? [52, 46, 46] : [250, 248, 240], k: [26, 22, 24], T: [255, 255, 255], R: [220, 70, 90], N: [30, 24, 26] }, cell: 2.4, foot: 14, faceRect: [16, 0, 28, 14],
+  frame(o = {}) { const g = gridBlank(29, 21), set = (x, y, v) => { if (g[y] && g[y][x] !== undefined) g[y][x] = v; }, dy = o.sleep ? 5 : 0;
+    /* el cuerpo y la cabeza */
+    for (let y = 8; y <= 13; y++) for (let x = 6; x <= 20; x++) { if ((y === 8 || y === 13) && (x === 6 || x === 20)) continue; set(x, y + dy, y >= 12 ? 'c' : 'C'); }
+    for (let y = 3; y <= 10; y++) for (let x = 18; x <= 25; x++) { if ((y === 3 || y === 10) && (x === 18 || x === 25)) continue; set(x, y + dy, 'C'); }
+    for (let y = 7; y <= 9; y++) for (let x = 25; x <= 27; x++) set(x, y + dy, y === 9 ? 'c' : 'C'); set(27, 7 + dy, 'N'); set(28, 7 + dy, 'N');
+    if (i === 5 || i === 0 || i === 6) for (const [x, y] of [[9, 9], [10, 9], [10, 10], [14, 8], [15, 8], [15, 9], [21, 6], [22, 6]]) set(x, y + dy, 'w');
+    for (const [x, y] of [[18, 3], [18, 4], [19, 4], [19, 5], [19, 6], [18, 5], [18, 6], [17, 5]]) set(x, y + dy, 'c');   // la oreja caída
+    /* el ojo */
+    if (o.sleep) { set(22, 6 + dy, 'k'); set(23, 6 + dy, 'k'); }
+    else if (o.dizzy) { for (const [x, y] of [[21, 4], [23, 4], [22, 5], [21, 6], [23, 6]]) set(x, y + dy, 'k'); }
+    else { set(22, 5, 'k'); set(23, 5, 'k'); set(22, 6, 'k'); set(23, 6, 'k'); set(23, 5, 'T'); if (o.bark) { set(21, 3, 'k'); set(22, 3, 'k'); set(23, 4, 'k'); } }
+    /* la boca: ladrando, la mandíbula abierta y la lengua */
+    if (o.bark) { for (let x = 23; x <= 27; x++) { set(x, 10, 'k'); set(x, 11, x < 26 ? 'R' : 'C'); } set(27, 11, 'C'); set(26, 12, 'C'); set(27, 12, 'C'); }
+    else if (o.tongue) { set(25, 10 + dy, 'R'); set(25, 11 + dy, 'R'); }
+    /* la cola */
+    const wg = o.wag ? 1 : 0; for (const [x, y] of o.sleep ? [[5, 12], [4, 12], [3, 12], [2, 11]] : [[5, 8], [4, 7 - wg], [3, 6 - wg], [3, 5 - wg], [2, 4 - wg]]) set(x, y + (o.sleep ? dy - 5 : 0), 'C');
+    /* las patas */
+    if (!o.sleep) { const r = o.run ?? 0, L = r ? [[7, -2], [10, 1], [18, 1], [21, -2]] : [[8, 0], [11, 0], [18, 0], [21, 0]];
+      for (const [x, d] of L) for (let y = 14; y <= 19; y++) set(x + Math.round(d * (y - 14) / 5), y, y === 19 ? 'k' : 'c'); }
+    else for (const x of [19, 21]) set(x, 19, 'c');
+    return gridOutline(g); } }; });
+/* LA TORTUGA GIGANTE · hiberna en mitad de la vereda; de perfil, mira a la derecha. Opciones: step (0/1: las patas, muy despacio), snore (0…1: el caparazón sube) */
+ELENCO.tortuga = { nombre: 'La Tortuga del barrio', rol: 'Tortuga gigante; hiberna', pelicula: 'Solo las puntas (especial)', voz: { base: 98, paso: 1.01, onda: 'sine' },
+  pal: { K: PXK, S: [120, 146, 82], s: [86, 108, 58], L: [160, 184, 110], k: [50, 60, 36], r: [156, 124, 72], G: [150, 164, 112], g: [112, 124, 82], T: [255, 255, 255] },
+  cell: 6.5, foot: 30, faceRect: [44, 8, 64, 28],
+  frame(o = {}) { const g = gridBlank(64, 37), set = (x, y, v) => { if (g[y] && g[y][x] !== undefined) g[y][x] = v; }, up = o.snore ? 1 : 0;
+    /* las patas, la cola y la cabeza con el cuello */
+    for (const [x0, k] of [[10, 0], [20, 1], [36, 0], [46, 1]]) { const lift = o.step && k === o.step - 1 ? 1 : 0; for (let y = 26; y <= 35 - lift; y++) for (let x = x0; x <= x0 + 5; x++) set(x, y, x === x0 + 5 ? 'g' : 'G'); for (let x = x0; x <= x0 + 5; x++) set(x, 35 - lift, 'k'); }
+    for (const [x, y] of [[4, 25], [3, 26], [2, 27]]) set(x, y, 'G');
+    for (let y = 16; y <= 25; y++) for (let x = 48; x <= 54; x++) set(x, y, 'G'); for (let y = 12; y <= 21; y++) for (let x = 52; x <= 62; x++) { const d = Math.hypot((x - 57) / 5.5, (y - 16.5) / 5); if (d <= 1) set(x, y, y >= 19 ? 'g' : 'G'); }
+    for (const x of [56, 57, 58]) set(x, 15, 'k'); set(55, 14, 'k'); set(59, 14, 'k');   // el ojo cerrado
+    for (const [x, y] of [[59, 19], [60, 19], [61, 18]]) set(x, y, 'k');   // la sonrisa dormida
+    /* el caparazón: cúpula con placas hexagonales, el borde y un brillo */
+    for (let y = 0; y <= 26; y++) for (let x = 4; x <= 52; x++) { const d = Math.hypot((x - 28) / 24, (y - 25 + up) / 23); if (d > 1 || y > 25 - up) continue; set(x, y, d > .9 ? 's' : 'S'); }
+    for (let x = 4; x <= 52; x++) { set(x, 25 - up, 'r'); set(x, 26 - up, 'r'); }
+    for (const [cx, cy] of [[16, 18], [28, 18], [40, 18], [22, 9], [34, 9], [28, 3]]) for (let a = 0; a < 6; a++) { const t0 = a / 6 * TAU, t1 = (a + 1) / 6 * TAU; for (let k = 0; k <= 6; k++) { const u = k / 6, x = Math.round(cx + lerp(Math.cos(t0), Math.cos(t1), u) * 6), y = Math.round(cy - up + lerp(Math.sin(t0), Math.sin(t1), u) * 5); if (g[y] && g[y][x] === 'S') set(x, y, 'k'); } }
+    for (const [x, y] of [[18, 5], [19, 4], [20, 4], [21, 3], [17, 6]]) set(x, y - up, 'L');
+    return gridOutline(g); } };
