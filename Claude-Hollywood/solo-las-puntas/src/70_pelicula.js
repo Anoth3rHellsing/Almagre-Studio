@@ -60,34 +60,27 @@ const DLG = [
   { t: NKE.NACK, who: 'rosa', txt: '¿Y Don Nack?', face: {}, hold: .2 },
   { t: NKE.SECA, who: 'nack', txt: 'Volveré... cuando se seque.', face: { frizz: 2, angry: true }, hold: .6 },
 ];
-/* el inserto de la tortuga y los quiltros: todo lo de después se retrasa NK_INS.D segundos */
-for (const d of DLG) if (d.t >= NK_INS.A) d.t += NK_INS.D;
-DLG.push(
-  { t: NKX.ROCA, who: 'ramiro', mood: 'tecnico', txt: '¿...Una roca?', face: { spy: true }, hold: .3 },
-  { t: NKX.ROSA, who: 'rosa', txt: 'Es la Tortuga del barrio, agente. Hiberna. No la despierte.', face: {}, hold: .3 },
-  { t: NKX.DIEZ, who: 'ramiro', mood: 'tecnico', txt: '...Diez.', face: { spy: true }, hold: .3 },
-  { t: NKX.LARGA, who: 'rosa', mood: 'prisa', txt: 'Larga historia, agente. ...¡Corra!', face: {}, hold: .2 },
-  { t: NKX.NOCHES, who: 'ramiro', mood: 'tecnico', txt: '...Buenas noches.', face: { spy: true, shades: true }, hold: .5 });
+/* los diálogos de las escenas viejas pasan a tiempo real; se añaden los de los insertos */
+for (const d of DLG) d.t = realOf(d.t);
+for (const I of NK_INSERTS) for (const d of I.dlg) DLG.push({ ...d, t: insToReal(I, d.t) });
 DLG.sort((p, q) => p.t - q.t);
 const LABELS = [
   { t0: 1.0, t1: 4.2, big: '23:40', small: 'SANTIAGO · PELUQUERÍA NACK', col: '#ff9cc0' },
   { t0: 85.0, t1: 88.6, big: 'SANTIAGO DE CHILE', small: `${NK_DIR.calle.toUpperCase()} ${NK_DIR.num} · ${NK_DIR.comuna.toUpperCase()}`, col: '#ffd884' },
 ];
-for (const L of LABELS) if (L.t0 >= NK_INS.A) { L.t0 += NK_INS.D; L.t1 += NK_INS.D; }
-const shiftSeq = S => S.flatMap(([t0, f, c]) => t0 < NK_INS.A ? [[t0, f, c]] : [[t0 + NK_INS.D, t => f(t - NK_INS.D), c]]);
+for (const L of LABELS) { L.t0 = realOf(L.t0); L.t1 = realOf(L.t1); }
 const SEQ = [[0, t => scenePrologoN(t)], [NKT.A, t => sceneTitulosN(t), 'cut'], [NKC.A, t => sceneCuartelN(t), 'cut'], [NKV.A, t => sceneViajeN(t), 'cut'], [NKA.A, t => sceneCalle(t), 'cut'],
   [NKG.A, t => sceneGuarida(t), 'cut'], [NKE.A, t => sceneEpilogoN(t), 'cut'], [NKF.A, t => cartelFinN(t), 'cut']];
-const SEQN = shiftSeq(SEQ.concat([[NK_INS.A, t => sceneCalle(t), 'cut']]).sort((p, q) => p[0] - q[0])).concat([[NK_INS.A, t => sceneTortuga(t), 'cut']]).sort((p, q) => p[0] - q[0]);
-function drawSeqN(t) { let i = 0; while (i < SEQN.length - 1 && t >= SEQN[i + 1][0]) i++; SEQN[i][1](t); }
+function drawSeqN(t) { const w = nkWhere(t); if (w.ins) { w.ins.scene(w.local); return; } const o = w.old; let i = 0; while (i < SEQ.length - 1 && o >= SEQ[i + 1][0]) i++; SEQ[i][1](o); }
 const FILM = {
-  DUR: NKF.END + NK_INS.D,
-  CHAPTERS: [[0, 'La peluquería'], [NKT.A, 'Títulos'], [NKC.A, 'El cuartel'], [NKV.A, 'El viaje'], [NKA.A, 'Cerro Navia'], [NK_INS.A, 'La tortuga y los quiltros'], ...[[NKG.A, '¿Corte o solo las puntas?'], [NKD.A, 'El duelo'], [NKN.A, 'La neblina'], [NKE.A, 'El atardecer'], [NKF.A, 'Fin']].map(([t, n]) => [t + NK_INS.D, n])],
+  DUR: NKF.END + NK_TOTAL,
+  CHAPTERS: [[0, 'La peluquería'], [NKT.A, 'Títulos'], [NKC.A, 'El cuartel'], [NKV.A, 'El viaje'], [NKA.A, 'Cerro Navia'], [NKG.A, '¿Corte o solo las puntas?'], [NKD.A, 'El duelo'], [NKN.A, 'La neblina'], [NKE.A, 'El atardecer'], [NKF.A, 'Fin']].map(([t, n]) => [realOf(t), n]).concat(NK_INSERTS.map(I => [I.start, I.nombre])).sort((p, q) => p[0] - q[0]),
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '700 20px "Josefin Sans"', '20px "Pacifico"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"'],
   load: [['Barriendo el cuartel de A.G.U.A.…', () => cuartelPaint()], ['Abriendo la Peluquería Nack…', () => peluPaint()], ['Pintando la calle Araucanía…', () => callePaintCN()],
     ['Afinando las voces…', () => { FILM.bleeps = dlgPrep(DLG).concat(...LABELS.map(labelBleeps)); }]],
   door: () => 0,
-  events: () => { const E = filmEventsN().map(([t, f]) => [t >= NK_INS.A ? t + NK_INS.D : t, f]).concat(filmEventsTortuga()); for (const b of FILM.bleeps) E.push([b.t, a => bleep(a, b)]); return E; },
-  audioInit: () => filmAudioInitN(), beds: (t, n) => filmBedsN(t >= NK_INS.A + NK_INS.D ? t - NK_INS.D : t >= NK_INS.A ? NK_INS.A - .01 : t, n), fade: t => 1 - sm((t - (NKF.END + NK_INS.D - 2.8)) / 2.8),
+  events: () => { const E = filmEventsN().map(([t, f]) => [realOf(t), f]); for (const I of NK_INSERTS) for (const [t, f] of I.events()) E.push([insToReal(I, t), f]); for (const b of FILM.bleeps) E.push([b.t, a => bleep(a, b)]); return E; },
+  audioInit: () => filmAudioInitN(), beds: (t, n) => { const w = nkWhere(t); filmBedsN(w.ins ? w.ins.bed : w.old, n); }, fade: t => 1 - sm((t - (NKF.END + NK_TOTAL - 2.8)) / 2.8),
   draw(t) {
     POS = {}; NK_TNOW = t; if (typeof noxBegin === 'function') noxBegin();
     drawSeqN(t);

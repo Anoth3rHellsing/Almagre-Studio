@@ -51,6 +51,7 @@ function npMapa(g, x, y, w, h, t, o = {}) {
     g.strokeStyle = 'rgba(255,240,200,.9)'; g.lineWidth = Math.max(1.5, s * .5); g.setLineDash([s * 1.4, s * 1.4]); g.beginPath(); for (let k = 0; k <= 40; k++) { const v = k / 40 * u, p = Q(v); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); g.setLineDash([]);
     const p = Q(u), p2 = Q(Math.min(1, u + .01)), ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]); g.save(); g.translate(p[0], p[1]); g.rotate(ang); g.fillStyle = 'rgb(255,250,236)'; const k = s * 3;
     g.beginPath(); g.moveTo(4 * k, 0); g.lineTo(-3 * k, -.8 * k); g.lineTo(-3 * k, .8 * k); g.closePath(); g.fill(); g.fillRect(-1 * k, -3 * k, 1.4 * k, 6 * k); g.fillRect(-3.2 * k, -1.4 * k, .8 * k, 2.8 * k); g.restore(); }
+  if (o.cuenta) { g.font = `${Math.max(14, h * .12)}px "Bebas Neue", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = Math.floor(t * 4) % 2 ? 'rgb(255,90,106)' : 'rgb(255,255,255)'; g.fillText(o.cuenta, x + w / 2, y + h * .9); }
   if (o.km) { g.font = `700 ${Math.max(10, h * .05)}px "Space Mono", monospace`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = C.txt; g.fillText('CHILE: ' + String(npKm(prog)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' km', x + w * .04, y + h * .05); }
   g.restore();
 }

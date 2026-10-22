@@ -66,6 +66,9 @@ function drawPelu(t, o = {}) {
     for (let i = 0; i < 3; i++) { const x0 = xm[i], x1 = xm[i + 1], k = i < 2 ? open : 0, hinge = i === 0 ? x0 : x1, dz = (x1 - x0) * Math.sin(k * 1.3), xx = (x1 - x0) * Math.cos(k * 1.3), xa = i === 0 ? x0 : x1 - xx, xb = i === 0 ? x0 + xx : x1, za = i === 0 ? ZB - 28 : ZB - 28 - dz, zb = i === 0 ? ZB - 28 - dz : ZB - 28;
       const P = poly3([[xa, Wn.y0 + 6, za], [xb, Wn.y0 + 6, zb], [xb, Wn.y1 - 6, zb], [xa, Wn.y1 - 6, za]]); if (P) { ctx.fillStyle = `rgba(200,230,240,${.12 + .1 * k})`; ctx.fill(P); ctx.strokeStyle = 'rgb(248,246,240)'; ctx.lineWidth = Math.max(2, 8 * s); ctx.stroke(P); }
       if (k < .5) { const p = PJ(lerp(xa, xb, .25), Wn.y0 + 40, lerp(za, zb, .25)), q = PJ(lerp(xa, xb, .55), Wn.y0 + 160, lerp(za, zb, .55)); ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } }
+    /* la cerradura de Sinergia (solo con la Gran Permanente en marcha): lector de tarjetas con su piloto */
+    if (o.lock) { const p = PJ(Wn.x0 + 260, -210, ZB - 34); ctx.fillStyle = 'rgb(60,62,70)'; ctx.fillRect(p[0] - 12 * s, p[1] - 18 * s, 24 * s, 36 * s); ctx.fillStyle = 'rgb(20,20,24)'; ctx.fillRect(p[0] - 8 * s, p[1] - 4 * s, 16 * s, 3 * s);
+      const col = o.lock === 'green' ? '120,255,140' : (Math.floor(t * 3) % 2 ? '255,60,60' : '120,20,20'); ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(p[0], p[1] - 11 * s, 3.5 * s, 0, TAU); ctx.fill(); LGT(p[0], p[1] - 11 * s, 40 * s, col, .6); }
     /* el pestillo (en el centro de las hojas que se abren) */
     { const p = PJ(Wn.x0 + 220, -220, ZB - 30); ctx.fillStyle = 'rgb(220,180,80)'; ctx.fillRect(p[0] - 5 * s, p[1] - 10 * s * (1 - open), 10 * s, 20 * s); }
     const sill = PJ(Wn.x0 - 30, Wn.y1, ZB - 50), sill2 = PJ(Wn.x1 + 30, Wn.y1 + 14, ZB - 50); ctx.fillStyle = 'rgb(246,240,232)'; ctx.fillRect(sill[0], sill[1], sill2[0] - sill[0], sill2[1] - sill[1]);

@@ -8217,11 +8217,12 @@ ELENCO.rulo = {
   },
 };
 /* LOS QUILTROS (perro0 … perro9) · diez perros de barrio, cada uno de un color; de perfil, miran a la derecha.
-   Opciones: run (0/1: zancada), bark (boca abierta), dizzy (ojos en espiral), sleep (tumbado, ojos cerrados), wag (0/1: la cola), tongue. */
+   Opciones: run (0/1: zancada), bark (boca abierta), dizzy (ojos en espiral), sleep (tumbado, ojos cerrados), wag (0/1: la cola), tongue,
+   sit (sentado), card (la tarjeta de Don Nack en la boca), pompon (recién peinado: pompón en la cabeza y en la cola). Cachupín es perro0. */
 const NP_PERROS = [[[214, 160, 90], [170, 118, 60]], [[52, 46, 46], [30, 26, 28]], [[236, 232, 222], [196, 190, 180]], [[140, 92, 56], [100, 64, 38]], [[150, 150, 156], [110, 110, 118]],
   [[236, 232, 222], [52, 46, 46]], [[226, 196, 120], [180, 150, 80]], [[196, 110, 64], [150, 76, 40]], [[100, 64, 44], [70, 44, 30]], [[240, 214, 170], [200, 170, 120]]];
 NP_PERROS.forEach(([C, c], i) => { ELENCO['perro' + i] = { nombre: 'Quiltro ' + (i + 1), rol: 'Perro del barrio (larga historia)', pelicula: 'Solo las puntas (especial)', voz: { base: 330, paso: 1.05, onda: 'square' },
-  pal: { K: PXK, C, c, w: i === 5 ? [52, 46, 46] : [250, 248, 240], k: [26, 22, 24], T: [255, 255, 255], R: [220, 70, 90], N: [30, 24, 26] }, cell: 2.4, foot: 14, faceRect: [16, 0, 28, 14],
+  pal: { K: PXK, C, c, w: i === 5 ? [52, 46, 46] : [250, 248, 240], k: [26, 22, 24], T: [255, 255, 255], R: [220, 70, 90], N: [30, 24, 26], W: [250, 250, 246], r: [206, 46, 58], P: [255, 170, 200] }, cell: 2.4, foot: 14, faceRect: [16, 0, 29, 14],
   frame(o = {}) { const g = gridBlank(29, 21), set = (x, y, v) => { if (g[y] && g[y][x] !== undefined) g[y][x] = v; }, dy = o.sleep ? 5 : 0;
     /* el cuerpo y la cabeza */
     for (let y = 8; y <= 13; y++) for (let x = 6; x <= 20; x++) { if ((y === 8 || y === 13) && (x === 6 || x === 20)) continue; set(x, y + dy, y >= 12 ? 'c' : 'C'); }
@@ -8240,20 +8241,25 @@ NP_PERROS.forEach(([C, c], i) => { ELENCO['perro' + i] = { nombre: 'Quiltro ' + 
     const wg = o.wag ? 1 : 0; for (const [x, y] of o.sleep ? [[5, 12], [4, 12], [3, 12], [2, 11]] : [[5, 8], [4, 7 - wg], [3, 6 - wg], [3, 5 - wg], [2, 4 - wg]]) set(x, y + (o.sleep ? dy - 5 : 0), 'C');
     /* las patas */
     if (!o.sleep) { const r = o.run ?? 0, L = r ? [[7, -2], [10, 1], [18, 1], [21, -2]] : [[8, 0], [11, 0], [18, 0], [21, 0]];
-      for (const [x, d] of L) for (let y = 14; y <= 19; y++) set(x + Math.round(d * (y - 14) / 5), y, y === 19 ? 'k' : 'c'); }
+      for (const [x, d] of L) { const y1 = o.sit && x < 15 ? 15 : 19; for (let y = 14; y <= y1; y++) set(x + Math.round(d * (y - 14) / 5), y, y === y1 ? 'k' : 'c'); } if (o.sit) for (let x = 6; x <= 12; x++) set(x, 15, 'c'); }
     else for (const x of [19, 21]) set(x, 19, 'c');
+    /* la tarjeta de Sinergia en la boca y el pompón de peluquería */
+    if (o.card) { for (let y = 9; y <= 12; y++) for (let x = 25; x <= 28; x++) set(x, y + dy, y === 9 ? 'r' : 'W'); }
+    if (o.pompon) { for (const [x, y] of [[20, 0], [21, 0], [22, 0], [19, 1], [20, 1], [21, 1], [22, 1], [23, 1], [20, 2], [21, 2], [22, 2]]) set(x, y + dy, (x + y) % 3 ? 'P' : 'W'); for (const [x, y] of [[1, 3], [2, 3], [1, 2], [2, 2], [0, 3]]) set(x, y + (o.sleep ? dy - 5 : 0), 'P'); set(18, 2 + dy, 'r'); }
     return gridOutline(g); } }; });
-/* LA TORTUGA GIGANTE · hiberna en mitad de la vereda; de perfil, mira a la derecha. Opciones: step (0/1: las patas, muy despacio), snore (0…1: el caparazón sube) */
+/* LA TORTUGA GIGANTE · hiberna en mitad de la vereda; de perfil, mira a la derecha. Opciones: step (0/1: las patas, muy despacio), snore (0…1: el caparazón sube),
+   awake (el ojo abierto), yawn (bostezo) */
 ELENCO.tortuga = { nombre: 'La Tortuga del barrio', rol: 'Tortuga gigante; hiberna', pelicula: 'Solo las puntas (especial)', voz: { base: 98, paso: 1.01, onda: 'sine' },
-  pal: { K: PXK, S: [120, 146, 82], s: [86, 108, 58], L: [160, 184, 110], k: [50, 60, 36], r: [156, 124, 72], G: [150, 164, 112], g: [112, 124, 82], T: [255, 255, 255] },
+  pal: { K: PXK, S: [120, 146, 82], s: [86, 108, 58], L: [160, 184, 110], k: [50, 60, 36], r: [156, 124, 72], G: [150, 164, 112], g: [112, 124, 82], T: [255, 255, 255], R: [190, 80, 90] },
   cell: 6.5, foot: 30, faceRect: [44, 8, 64, 28],
   frame(o = {}) { const g = gridBlank(64, 37), set = (x, y, v) => { if (g[y] && g[y][x] !== undefined) g[y][x] = v; }, up = o.snore ? 1 : 0;
     /* las patas, la cola y la cabeza con el cuello */
     for (const [x0, k] of [[10, 0], [20, 1], [36, 0], [46, 1]]) { const lift = o.step && k === o.step - 1 ? 1 : 0; for (let y = 26; y <= 35 - lift; y++) for (let x = x0; x <= x0 + 5; x++) set(x, y, x === x0 + 5 ? 'g' : 'G'); for (let x = x0; x <= x0 + 5; x++) set(x, 35 - lift, 'k'); }
     for (const [x, y] of [[4, 25], [3, 26], [2, 27]]) set(x, y, 'G');
     for (let y = 16; y <= 25; y++) for (let x = 48; x <= 54; x++) set(x, y, 'G'); for (let y = 12; y <= 21; y++) for (let x = 52; x <= 62; x++) { const d = Math.hypot((x - 57) / 5.5, (y - 16.5) / 5); if (d <= 1) set(x, y, y >= 19 ? 'g' : 'G'); }
-    for (const x of [56, 57, 58]) set(x, 15, 'k'); set(55, 14, 'k'); set(59, 14, 'k');   // el ojo cerrado
-    for (const [x, y] of [[59, 19], [60, 19], [61, 18]]) set(x, y, 'k');   // la sonrisa dormida
+    if (o.awake) { for (let y = 13; y <= 16; y++) for (let x = 56; x <= 58; x++) set(x, y, 'T'); set(57, 15, 'k'); set(57, 14, 'k'); set(58, 15, 'k'); for (const x of [55, 56, 57, 58, 59]) set(x, 12, 'k'); }   // el ojo abierto
+    else { for (const x of [56, 57, 58]) set(x, 15, 'k'); set(55, 14, 'k'); set(59, 14, 'k'); }   // el ojo cerrado
+    if (o.yawn) { for (let y = 18; y <= 21; y++) for (let x = 58; x <= 62; x++) set(x, y, y === 18 || x === 62 ? 'k' : 'R'); } else for (const [x, y] of [[59, 19], [60, 19], [61, 18]]) set(x, y, 'k');   // la boca
     /* el caparazón: cúpula con placas hexagonales, el borde y un brillo */
     for (let y = 0; y <= 26; y++) for (let x = 4; x <= 52; x++) { const d = Math.hypot((x - 28) / 24, (y - 25 + up) / 23); if (d > 1 || y > 25 - up) continue; set(x, y, d > .9 ? 's' : 'S'); }
     for (let x = 4; x <= 52; x++) { set(x, 25 - up, 'r'); set(x, 26 - up, 'r'); }
@@ -8314,6 +8320,7 @@ function npMapa(g, x, y, w, h, t, o = {}) {
     g.strokeStyle = 'rgba(255,240,200,.9)'; g.lineWidth = Math.max(1.5, s * .5); g.setLineDash([s * 1.4, s * 1.4]); g.beginPath(); for (let k = 0; k <= 40; k++) { const v = k / 40 * u, p = Q(v); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); g.setLineDash([]);
     const p = Q(u), p2 = Q(Math.min(1, u + .01)), ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]); g.save(); g.translate(p[0], p[1]); g.rotate(ang); g.fillStyle = 'rgb(255,250,236)'; const k = s * 3;
     g.beginPath(); g.moveTo(4 * k, 0); g.lineTo(-3 * k, -.8 * k); g.lineTo(-3 * k, .8 * k); g.closePath(); g.fill(); g.fillRect(-1 * k, -3 * k, 1.4 * k, 6 * k); g.fillRect(-3.2 * k, -1.4 * k, .8 * k, 2.8 * k); g.restore(); }
+  if (o.cuenta) { g.font = `${Math.max(14, h * .12)}px "Bebas Neue", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = Math.floor(t * 4) % 2 ? 'rgb(255,90,106)' : 'rgb(255,255,255)'; g.fillText(o.cuenta, x + w / 2, y + h * .9); }
   if (o.km) { g.font = `700 ${Math.max(10, h * .05)}px "Space Mono", monospace`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = C.txt; g.fillText('CHILE: ' + String(npKm(prog)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' km', x + w * .04, y + h * .05); }
   g.restore();
 }
@@ -8447,6 +8454,9 @@ function drawPelu(t, o = {}) {
     for (let i = 0; i < 3; i++) { const x0 = xm[i], x1 = xm[i + 1], k = i < 2 ? open : 0, hinge = i === 0 ? x0 : x1, dz = (x1 - x0) * Math.sin(k * 1.3), xx = (x1 - x0) * Math.cos(k * 1.3), xa = i === 0 ? x0 : x1 - xx, xb = i === 0 ? x0 + xx : x1, za = i === 0 ? ZB - 28 : ZB - 28 - dz, zb = i === 0 ? ZB - 28 - dz : ZB - 28;
       const P = poly3([[xa, Wn.y0 + 6, za], [xb, Wn.y0 + 6, zb], [xb, Wn.y1 - 6, zb], [xa, Wn.y1 - 6, za]]); if (P) { ctx.fillStyle = `rgba(200,230,240,${.12 + .1 * k})`; ctx.fill(P); ctx.strokeStyle = 'rgb(248,246,240)'; ctx.lineWidth = Math.max(2, 8 * s); ctx.stroke(P); }
       if (k < .5) { const p = PJ(lerp(xa, xb, .25), Wn.y0 + 40, lerp(za, zb, .25)), q = PJ(lerp(xa, xb, .55), Wn.y0 + 160, lerp(za, zb, .55)); ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } }
+    /* la cerradura de Sinergia (solo con la Gran Permanente en marcha): lector de tarjetas con su piloto */
+    if (o.lock) { const p = PJ(Wn.x0 + 260, -210, ZB - 34); ctx.fillStyle = 'rgb(60,62,70)'; ctx.fillRect(p[0] - 12 * s, p[1] - 18 * s, 24 * s, 36 * s); ctx.fillStyle = 'rgb(20,20,24)'; ctx.fillRect(p[0] - 8 * s, p[1] - 4 * s, 16 * s, 3 * s);
+      const col = o.lock === 'green' ? '120,255,140' : (Math.floor(t * 3) % 2 ? '255,60,60' : '120,20,20'); ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(p[0], p[1] - 11 * s, 3.5 * s, 0, TAU); ctx.fill(); LGT(p[0], p[1] - 11 * s, 40 * s, col, .6); }
     /* el pestillo (en el centro de las hojas que se abren) */
     { const p = PJ(Wn.x0 + 220, -220, ZB - 30); ctx.fillStyle = 'rgb(220,180,80)'; ctx.fillRect(p[0] - 5 * s, p[1] - 10 * s * (1 - open), 10 * s, 20 * s); }
     const sill = PJ(Wn.x0 - 30, Wn.y1, ZB - 50), sill2 = PJ(Wn.x1 + 30, Wn.y1 + 14, ZB - 50); ctx.fillStyle = 'rgb(246,240,232)'; ctx.fillRect(sill[0], sill[1], sill2[0] - sill[0], sill2[1] - sill[1]);
@@ -8550,6 +8560,7 @@ function drawCalleCN(t, o = {}) {
   if (o.items) o.items(put, t);
   flush();
   if (o.fx) o.fx(t);
+  if (luz === 'noche') tint('30,36,80', .5);
   if (luz === 'tarde') { tint('255,170,140', .16); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,170,190,.12)'); g.addColorStop(1, 'rgba(255,170,120,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   lightsComp(0); lightsComp(1);
 }
@@ -8649,7 +8660,7 @@ function sceneCalle(t) {
   const mx = microX(t, NKA.BUS, NKA.GO), mov = t < NKA.BUS[1] || t > NKA.GO[0];
   /* Ramiro: baja de la micro, camina por la vereda hasta la puerta, patada, entra */
   let R = null; if (t > NKA.OFF[0]) { const off = seg(t, ...NKA.OFF), w = seg(t, ...NKA.WALK), kick = win(t, NKA.KICK - .3, NKA.KICK + .5), inn = seg(t, ...NKA.IN);
-    R = { x: t < NKA.WALK[0] ? CALLE.PARADERO + 120 : lerp(430, 700, w) + inn * 10, y: 0, z: t < NKA.WALK[0] ? 900 : lerp(900, 930, w) + inn * 60, a: 1 - inn,
+    R = { x: t < NKA.WALK[0] ? CALLE.PARADERO + 120 : lerp(470, 700, w) + inn * 10, y: 0, z: t < NKA.WALK[0] ? 900 : lerp(900, 930, w) + inn * 60, a: 1 - inn,
       f: { ...RAM, shades: true, quack: npHabla('ramiro', t), chop: kick, kick, ...((w > 0 && w < 1) || (inn > 0 && inn < 1) ? waddle(t) : {}) } }; }
   const door = cEnc(700, 960, 3.0, -50, 90, 0, -80), wide = cEnc(150, 1000, .62, -230, 40, 0, -180);
   let cam;
@@ -8662,9 +8673,10 @@ function sceneCalle(t) {
   camSet(cam);
   drawCalleCN(t, { luz: 'dia', door: sm(seg(t, ...NKA.DOOR)), cerrado: true,
     items: put_ => {
-      tortugaYPerros(put_, t >= NK_INS.A ? t + NK_INS.D : t);
+      tortugaYPerros(put_, t, t < NKX.A ? t : NKX.END);
       if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: mov ? 1 : 0, door: win(t, NKA.DOORB[0], NKA.GO[0]) ? 1 : 0 }));
       if (R) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { a: R.a });
+      if (R && t >= NKX.A) cachupinJunto(put_, t, R, { dx: t < NKA.WALK[1] ? -70 : -100, dz: 14, moving: win(t, ...NKA.WALK) || win(t, ...NKA.IN), bark: win(t, NKA.CERRADO, NKA.CERRADO + .8) || win(t, NKA.KICK, NKA.KICK + .6), a: R.a });
       for (let i = 0; i < 2; i++) { const r = rodarRulo(t, i), rolling = t > NKA.ROLL[0] + i * .25;
         put_(r.z, () => { if (!rolling) pxShadow('rulo', r.x, r.z, 0); pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(t, 3 + i), wide: t > NKA.KICK - .2, talk: npHabla('rulo', t) && i === 0, angry: win(t, NKA.CERRADO, NKA.KICK) }, r.x, r.y, r.z, { rot: r.rot, flip: i === 1 }); posMark('rulo', r.x, r.y, r.z, 40); }); }
     },
@@ -8681,12 +8693,11 @@ function sceneCalle(t) {
    La Tortuga del barrio hiberna en mitad de la vereda (y repta en sueños, muy despacio). Ramiro la rodea de puntillas y, al otro lado,
    le cierran el paso diez quiltros (larga historia). Corre alrededor de la tortuga, los perros lo siguen en fila, Ramiro salta al
    caparazón y los perros, mareados de tanta vuelta, se desploman y se duermen con los ronquidos de la tortuga.
-   El inserto empuja todo lo que viene después NK_INS.D segundos: las escenas de después reciben el tiempo de antes (t − D).
+   Al final, el más pequeño (Cachupín, perro0) se despierta y se va con Ramiro. Es un inserto (58_insertos.js): sus tiempos son los de diseño (desde 95,6).
    ===================================================================== */
-const NK_INS = { A: 95.6, D: 30 };
 const NKX = { A: 95.6, WALK: [95.6, 97.6], ROCA: 97.8, REVEAL: [97.6, 99.2], ROSA: 99.4, AROUND: [102.4, 105.2], GRR: 105.4, DOGS: [105.4, 106.8], DIEZ: 107.0, LARGA: 108.4, GUAU: 110.6,
-  CHASE: [111.0, 117.4], JUMP: [117.4, 118.2], DIZZY: [118.2, 119.6], PLOF: [119.6, 120.6], NOCHES: 120.8, SLIDE: [122.0, 123.0], WALK2: [123.2, 125.6], END: 125.6 };
-let NK_TNOW = null;   // el tiempo real de la película (las escenas de después del inserto reciben t − D)
+  CHASE: [111.0, 117.4], JUMP: [117.4, 118.2], DIZZY: [118.2, 119.6], PLOF: [119.6, 120.6], NOCHES: 120.8, SLIDE: [122.0, 123.0], CACHU: [123.4, 125.0], NO: 125.4, FOLLOW: [125.8, 127.2], BUENO: 128.0, TIENE: 129.4, NOMBRE: 131.6, WALK2: [132.6, 135.6], END: 135.6 };
+let NK_TNOW = null;   // el tiempo real de la película (las escenas reciben su propio tiempo; las bocas miran el real)
 /* la tortuga repta en sueños por la vereda, muy despacio (t real) */
 const tortX = t => lerp(170, 60, clamp((t - 84) / (NKX.END - 84)));
 const NK_TZ = 860, NK_E = { rx: 360, rz: 170, w: 2.1 };
@@ -8705,13 +8716,17 @@ function perroAt(k, t) { const block = { x: 520 + k * 58, z: 770 + (k % 3) * 55 
 /* Zzz que suben (en px) */
 function npZzz(t, x, y, z, k = 1, seed = 0) { const p = toPx(PJ(x, -y, z)), s = PS(z) * U; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = `700 ${Math.max(8, 16 * s * k)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let i = 0; i < 3; i++) { const ph = (t * .45 + i / 3 + seed * .37) % 1; ctx.fillStyle = `rgba(255,255,255,${Math.sin(ph * PI) * .9})`; ctx.fillText('z', p[0] + (ph * 30 + Math.sin(ph * 6 + seed) * 6) * s, p[1] - ph * 60 * s * k); } ctx.restore(); T0(); }
-/* la tortuga (y, si ya pasó la persecución, los diez quiltros dormidos a su alrededor). t real */
-function tortugaYPerros(put_, t) {
-  const tx = tortX(t), snore = Math.floor(t / 1.6) % 2;
-  put_(NK_TZ, () => { pxShadow('tortuga', tx, NK_TZ, 0, { w: 200 }); pxDraw('tortuga', { snore, step: t < NKX.END ? Math.floor(t / 2.4) % 2 + 1 : 0 }, tx, 0, NK_TZ); posMark('tortuga', tx, 0, NK_TZ, 200); });
-  put_(NK_TZ - 60, () => npZzz(t, tx + 190, 150, NK_TZ - 60, 1.4, 1));
-  if (t >= NKX.END) for (let k = 0; k < 10; k++) { const P = perroAt(k, NKX.END); put_(P.z, () => { pxDraw('perro' + k, { sleep: true }, P.x, 0, P.z, { flip: P.flip }); }); if (k % 3 === 0) put_(P.z - 1, () => npZzz(t, P.x, 30, P.z, .7, k)); }
+/* la tortuga (y, si ya pasó la persecución, los quiltros dormidos a su alrededor). t: para animar; clock: el reloj de la tortuga
+   (tiempo de diseño del inserto: antes, el de la calle; después, NKX.END), que dice dónde está y quién duerme */
+function tortugaYPerros(put_, t, clock = t, o = {}) {
+  const tx = tortX(clock), snore = Math.floor(t / 1.6) % 2;
+  put_(NK_TZ, () => { pxShadow('tortuga', tx, NK_TZ, 0, { w: 200 }); pxDraw('tortuga', { snore: o.awake ? 0 : snore, step: clock < NKX.END ? Math.floor(t / 2.4) % 2 + 1 : 0, awake: o.awake, yawn: o.yawn }, tx, 0, NK_TZ); posMark('tortuga', tx, 0, NK_TZ, 200); });
+  if (!o.awake) put_(NK_TZ - 60, () => npZzz(t, tx + 190, 150, NK_TZ - 60, 1.4, 1));
+  if (clock >= NKX.PLOF[1] && !o.noDogs) for (let k = clock >= NKX.CACHU[0] ? 1 : 0; k < 10; k++) { const P = perroAt(k, NKX.PLOF[1] + 1); put_(P.z, () => { pxDraw('perro' + k, { sleep: true, pompon: !!o.pompon }, P.x, 0, P.z, { flip: P.flip }); }); if (k % 3 === 0) put_(P.z - 1, () => npZzz(t, P.x, 30, P.z, .7, k)); }
 }
+/* Cachupín despierto, junto a Ramiro (x, z de Ramiro; moving: si camina) */
+function cachupinJunto(put_, t, R, o = {}) { const x = R.x + (o.dx ?? -70), z = (R.z ?? 900) + (o.dz ?? 12);
+  put_(z, () => { pxShadow('perro0', x, z, 0, { w: 14 }); pxDraw('perro0', { run: o.moving ? Math.floor(t * 8) % 2 : 0, sit: !o.moving && !o.bark, wag: Math.floor(t * 6) % 2, bark: o.bark, card: o.card, pompon: o.pompon, dizzy: o.dizzy }, x, o.y ?? 0, z, { flip: o.flip, a: o.a }); posMark('perro0', x, 0, z, 40); }); }
 function sceneTortuga(t) {
   const tx = tortX(t);
   /* Ramiro */
@@ -8722,8 +8737,11 @@ function sceneTortuga(t) {
     R = u >= 1 || t > NKX.AROUND[1] ? { x: E.x, y: 0, z: E.z, f: { ...RAM, wide: t > NKX.GRR, shades: false } } : { x: E.x, y: 0, z: E.z, f: { ...RAM, shades: false, ...(Math.floor(t * 3) % 2 ? { step: 1 } : {}) }, flip: false }; }
   else if (t < NKX.JUMP[0]) { const a = angR(t), E = elip(a, t); R = { x: E.x, y: 0, z: E.z, f: { ...RAM, wide: true, shades: false, ...waddle(t, .09) }, flip: Math.sin(a) < 0 }; }
   else if (t < NKX.SLIDE[0]) { const u = seg(t, ...NKX.JUMP), E = elip(angR(NKX.JUMP[0]), t); R = { x: lerp(E.x, tx - 20, u), y: lerp(0, 232, u) + hop(u, 90), z: lerp(E.z, NK_TZ - 4, u), f: { ...RAM, shades: t > NKX.NOCHES - .4, wide: win(t, NKX.JUMP[1], NKX.PLOF[1]), blink: blinkAt(t, 1), quack: npHabla('ramiro', t) }, onTop: u >= 1 }; }
-  else if (t < NKX.WALK2[0]) { const u = seg(t, ...NKX.SLIDE); R = { x: lerp(tx - 20, 400, u), y: lerp(232, 0, u * u), z: lerp(NK_TZ - 4, 900, u), f: { ...RAM, shades: true }, rot: -.5 * Math.sin(u * PI), onTop: true }; }
-  else { const u = seg(t, ...NKX.WALK2); R = { x: lerp(400, 430, u), y: 0, z: 900, f: { ...RAM, shades: true, ...(u > 0 && u < 1 ? waddle(t) : {}) } }; }
+  else if (t < NKX.SLIDE[1]) { const u = seg(t, ...NKX.SLIDE); R = { x: lerp(tx - 20, 400, u), y: lerp(232, 0, u * u), z: lerp(NK_TZ - 4, 830, u), f: { ...RAM, shades: true }, rot: -.5 * Math.sin(u * PI), onTop: true }; }
+  else if (t < NKX.WALK2[0]) { const u = seg(t, ...NKX.FOLLOW); R = { x: lerp(400, 440, u), y: 0, z: 830, f: { ...RAM, shades: true, quack: npHabla('ramiro', t), ...(u > 0 && u < 1 ? waddle(t) : {}) }, flip: win(t, NKX.NO - .4, NKX.FOLLOW[0]) }; }
+  else { const u = seg(t, ...NKX.WALK2); R = { x: lerp(440, 470, u), y: 0, z: lerp(830, 900, sm(u)), f: { ...RAM, shades: true, ...(u > 0 && u < 1 ? waddle(t) : {}) } }; }
+  /* Cachupín: se despierta en la pila, se estira y va con Ramiro */
+  const C0 = perroAt(0, NKX.PLOF[1] + 1), cu = seg(t, NKX.CACHU[0] + .6, NKX.CACHU[1]), CA = t < NKX.CACHU[0] ? null : cu < 1 ? { x: lerp(C0.x, R.x - 70, sm(cu)), z: lerp(C0.z, R.z + 12, sm(cu)), moving: cu > 0 } : { x: R.x - 70, z: R.z + 12, moving: win(t, ...NKX.FOLLOW) || win(t, ...NKX.WALK2) };
   /* los planos */
   const wide = cEnc(tx + 120, 900, .95, -140, 50, 0, -140);
   let cam;
@@ -8736,12 +8754,15 @@ function sceneTortuga(t) {
   else if (t < NKX.CHASE[0]) cam = shake(cEnc(600, 840, 1.4, -80, 60, 0, -100), t, win(t, NKX.GUAU, NKX.GUAU + .4) ? .5 : 0);
   else if (t < NKX.PLOF[1]) cam = shake(cEnc(tx, 860, 1.45, -110, 70, 0, -120), t, t < NKX.JUMP[0] ? .12 : 0);
   else if (t < NKX.SLIDE[0]) cam = cEnc(tx, 860, 2.2, -260, 70, 0, -240);
-  else cam = camKeys(t, [[NKX.SLIDE[0], wide], [NKX.END, cEnc(560, 960, 1.4, -100, 60, 0, -110)]]);
+  else if (t < NKX.CACHU[1]) cam = camKeys(t, [[NKX.SLIDE[0], wide], [NKX.CACHU[0] + .4, cEnc(250, 880, 2.2, -60, 70, 0, -90)]]);
+  else if (t < NKX.WALK2[0]) cam = cEnc(R.x - 30, 900, 3.4, -30, 80, 0, -60);
+  else cam = camKeys(t, [[NKX.WALK2[0], cEnc(R.x - 30, 900, 3.0, -40, 80, 0, -70)], [NKX.END, cEnc(560, 960, 1.4, -100, 60, 0, -110)]]);
   camSet(cam);
   drawCalleCN(t, { luz: 'dia', cerrado: true,
     items: put_ => {
-      tortugaYPerros(put_, t);
-      for (let k = 0; k < 10; k++) { const P = perroAt(k, t); if (P) put_(P.z, () => { if (!P.sleep) pxShadow('perro' + k, P.x, P.z, 0, { w: 14 }); pxDraw('perro' + k, P.f, P.x, P.y ?? 0, P.z, { flip: P.flip, rot: P.rot }); posMark('perro' + k, P.x, 0, P.z, 40); }); }
+      tortugaYPerros(put_, t, Math.min(t, NKX.PLOF[1] - .01));
+      if (CA) put_(CA.z, () => { pxShadow('perro0', CA.x, CA.z, 0, { w: 14 }); pxDraw('perro0', { run: CA.moving ? Math.floor(t * 8) % 2 : 0, sit: !CA.moving, wag: Math.floor(t * 6) % 2, blink: t < NKX.CACHU[0] + .5 }, CA.x, 0, CA.z, { flip: !!R.flip }); posMark('perro0', CA.x, 0, CA.z, 40); });
+      for (let k = 0; k < 10; k++) { if (k === 0 && CA) continue; const P = perroAt(k, t); if (P) put_(P.z, () => { if (!P.sleep) pxShadow('perro' + k, P.x, P.z, 0, { w: 14 }); pxDraw('perro' + k, P.f, P.x, P.y ?? 0, P.z, { flip: P.flip, rot: P.rot }); posMark('perro' + k, P.x, 0, P.z, 40); }); }
       if (t > NKX.PLOF[1]) for (let k = 0; k < 10; k += 3) { const P = perroAt(k, t); put_(P.z - 1, () => npZzz(t, P.x, 30, P.z, .7, k)); }
       put_(R.onTop ? NK_TZ - 30 : R.z, () => { if (!R.onTop && !R.y) pxShadow('ramiro', R.x, R.z, 0, { w: 12 }); pxDraw('ramiro', R.f, R.x, R.y, R.z, { flip: R.flip, rot: R.rot }); posMark('ramiro', R.x, R.y, R.z, 40); });
       for (let i = 0; i < 2; i++) { const [x, z] = NKA_R[i]; put_(z, () => { pxShadow('rulo', x, z, 0); pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(t, 3 + i) }, x, 0, z, { flip: i === 1 }); }); }
@@ -8773,6 +8794,8 @@ function filmEventsTortuga() {
   at(NKX.JUMP[0], a => { whoosh(a, .6, .7, 500, 1800); boing(a + .5); }); at(NKX.DIZZY[0], a => silbatoN(a, 1));
   for (let k = 0; k < 10; k++) at(NKX.PLOF[0] + k * .08, a => thump(a, .35, 120 + k * 6)); at(NKX.PLOF[0] + 1, a => { for (let k = 0; k < 4; k++) tone(392 - k * 30, a + k * .3, .5, .02, 'triangle', 360 - k * 30); });
   valsNack(E, NKX.SLIDE[0], NKX.END + 1, { v: .45, mayor: true, snip: false }); at(NKX.SLIDE[0], a => whoosh(a, .9, .6, 1200, 400));
+  at(NKX.CACHU[0] + .3, a => { tone(880, a, .3, .02, 'sine', 600); ladridoN(a + .5, .5, 820); }); at(NKX.NO + .8, a => ladridoN(a, .5, 840)); at(NKX.BUENO - .5, a => ladridoN(a, .5, 860)); at(NKX.NOMBRE + .9, a => ladridoN(a, .7, 900));
+  for (let t = NKX.WALK2[0]; t < NKX.WALK2[1]; t += .32) at(t, a => stepTap(a, .4, 1800));
   return E;
 }
 
@@ -8785,7 +8808,7 @@ const NKG = { A: 116.0, DOOR: [116.4, 117.2], IN: [117.0, 119.0], PASE: 120.0, A
 const NKD = { A: 168.0, CHARGE: [168.0, 170.0], SNIP: 170.4, PUNTAS: 170.8, KICK: 172.6, CLANG: 172.8, RULOS: [174.6, 177.4], VOLVIMOS: 175.0, SPIN: [177.2, 179.2], BOING1: 177.8, BOING2: 178.4, SINK: [179.4, 179.8],
   BACKUP: [180.4, 182.0], ULTIMO: 182.2, COSTA: 184.4, QUE: 187.0, HUMEDAD: 188.4, LATCH: 189.8, OPEN: [190.0, 190.8], END: 190.8 };
 const NKN = { A: 190.8, FOG: [190.8, 193.0], NONO: 191.6, FRIZZ: 193.6, TUPE: 194.0, JAM: [194.8, 196.0], MAPA: [195.4, 198.4], PUF: 198.6, STUMBLE: [199.4, 201.0], STRAP: 201.2, PEINE: 202.0, CAPA: 204.2, PUNTAS: 204.6, END: 207.0 };
-const NK_DOOR = [580, 360], NK_MIRROR = [-470, 560], NK_SCR = [300, 880], NK_LEV = [400, 500], NK_WIN = [-430, 930];
+const NK_DOOR = [580, 360], NK_MIRROR = [-470, 560], NK_SCR = [300, 880], NK_LEV = [400, 500], NK_WIN = [-340, 950];
 /* el avance de Chile en el mapa a lo largo de toda la escena */
 function progAt(t) { if (t < NKG.ON[1]) return 0; if (t < NKN.MAPA[0]) return t < 160 ? .55 * sm(seg(t, NKG.ON[1], 160)) : lerp(.55, .93, seg(t, 160, NKD.ULTIMO));
   const v = seg(t, ...NKN.MAPA); return v >= 1 ? 0 : .93 * (1 - sm(v)) - .1 * Math.sin(v * PI * 3) * (1 - v); }
@@ -8809,7 +8832,7 @@ function ramG(t) { const F = { ...RAM, shades: true, blink: blinkAt(t, 1), quack
   if (t < NKN.CAPA - 1.6) { const k = win(t, NKD.LATCH - .2, NKD.LATCH + .5); return { x: NK_WIN[0], y: k ? hop(seg(t, NKD.LATCH - .2, NKD.LATCH + .5), 50) : 0, z: NK_WIN[1], f: { ...F, shades: t > NKD.HUMEDAD + .4, kick: k, chop: k }, flip: k }; }
   const u = sm(seg(t, NKN.CAPA - 1.6, NKN.CAPA - .2)); return { x: lerp(NK_WIN[0], NPL.CHAIR.x + 110, u), y: 0, z: lerp(NK_WIN[1], NPL.CHAIR.z - 20, u), f: { ...F, ...(u > 0 && u < 1 ? waddle(t) : {}) }, flip: true }; }
 /* Don Nack */
-function nackG(t) { const talk = npHabla('nack', t), F = { blink: blinkAt(t, 5), talk, open: .25 };
+function nackG(t) { const talk = npHabla('nack', t), F = { blink: blinkAt(t, 5), talk, open: .25, badge: t < 189.6 };
   if (t < NKG.TOCHAIR[0]) return { x: NK_MIRROR[0], z: NK_MIRROR[1], f: { ...F, open: t < NKG.TURN ? .2 + .3 * Math.abs(Math.sin(t * 7)) : .25, arms: win(t, NKG.SIENTE, NKG.PIE) ? 'point' : undefined, happy: win(t, NKG.CLIC, NKG.TOCHAIR[0]) }, flip: t < NKG.TURN };
   if (t < NKG.TOSCR[0]) { const u = seg(t, ...NKG.TOCHAIR); return { x: lerp(NK_MIRROR[0], NPL.CHAIR.x + 100, u), z: lerp(NK_MIRROR[1], NPL.CHAIR.z - 30, u), f: { ...F, happy: true, ...(u > 0 && u < 1 ? { step: Math.floor(t * 6) % 2 + 1, open: .6 } : {}), arms: win(t, NKG.CAPA - .2, NKG.CAPA + .6) ? 'up' : 'snip' } }; }
   if (t < NKG.TOLEV[0]) { const u = seg(t, ...NKG.TOSCR); return { x: lerp(NPL.CHAIR.x + 100, NK_SCR[0], u), z: lerp(NPL.CHAIR.z - 30, NK_SCR[1], u), f: { ...F, ...(u > 0 && u < 1 ? { step: Math.floor(t * 6) % 2 + 1, open: .6 } : {}), arms: t > NKG.TOSCR[1] ? 'point' : undefined, happy: t > NKG.CINTURA } }; }
@@ -8858,14 +8881,22 @@ function sceneGuarida(t) {
   else if (t < NKN.PEINE + 1.6) cam = cEnc(-80, 700, 1.9, -110, 50, 0, -130);
   else cam = S(NPL.CHAIR.x + 50, NPL.CHAIR.z, 3.2, -80, 60);
   camSet(cam);
-  drawPelu(t, { luz: 'dia', open, door: sm(seg(t, ...NKG.DOOR)) * (1 - seg(t, NKG.IN[1], NKG.IN[1] + .6)) + (win(t, NKD.RULOS[0] - .4, NKD.RULOS[0] + 1.2) ? 1 : 0), peina: on * (1 - jam), niebla: Math.max(seg(t, ...NKG.FOG) * .45, fogIn),
-    screen: (g, w, h, tt) => npMapa(g, 0, 0, w, h, tt, { prog, style: 'nack', km: true, pulse: on > .5 }),
+  /* Cachupín: entra detrás de Ramiro, se esconde tras el lavacabezas y, después de la tarjeta, no se separa de él */
+  let CP = null; { const hid = { x: NPL.SINK.x, z: NPL.SINK.z + 80 };
+    if (t < NKG.IN[1] + .2) { const u = seg(t, NKG.IN[0] + .4, NKG.IN[1] + .2); CP = { x: lerp(NK_DOOR[0], 330, u), z: lerp(NK_DOOR[1], 560, u), moving: u > 0 && u < 1, a: seg(t, NKG.IN[0] + .4, NKG.IN[0] + .8) }; }
+    else if (t < 121.8) { const u = sm(seg(t, NKG.IN[1] + .2, 121.8)); CP = { x: lerp(330, hid.x, u), z: lerp(560, hid.z, u), moving: true }; }
+    else if (t < 189.6) CP = { x: hid.x, z: hid.z, hidden: true };
+    else if (t < NKN.CAPA - 1.6) CP = { x: NK_WIN[0] - 40, z: 900, dizzy: win(t, NKN.FRIZZ, NKN.FRIZZ + 2) };
+    else { const u = sm(seg(t, NKN.CAPA - 1.6, NKN.CAPA - .2)); CP = { x: lerp(NK_WIN[0] - 40, NPL.CHAIR.x + 170, u), z: lerp(900, NPL.CHAIR.z - 10, u), moving: u > 0 && u < 1 }; } }
+  drawPelu(t, { lock: on > .5 ? (t >= 189.6 ? 'green' : 'red') : null, luz: 'dia', open, door: sm(seg(t, ...NKG.DOOR)) * (1 - seg(t, NKG.IN[1], NKG.IN[1] + .6)) + (win(t, NKD.RULOS[0] - .4, NKD.RULOS[0] + 1.2) ? 1 : 0), peina: on * (1 - jam), niebla: Math.max(seg(t, ...NKG.FOG) * .45, fogIn),
+    screen: (g, w, h, tt) => npMapa(g, 0, 0, w, h, tt, { prog, style: 'nack', km: true, pulse: on > .5, cuenta: cuentaAt(t) }),
     items: put_ => {
       /* la silla (y quien esté sentado) */
       put_(C.z, () => npSilla(t, C.x, C.z, { spin: C.spin, strap: R.seat ? sm(seg(t, NKG.CLAC - .1, NKG.CLAC + .1)) : N.seat ? sm(seg(t, NKN.STRAP - .1, NKN.STRAP + .1)) : 0,
         after: () => { if (R.seat) { pxDraw('ramiro', R.f, R.x, R.y, R.z); posMark('ramiro', R.x, R.y, R.z, 40); if (R.cape) npCapa(t, R.x, R.y + 30, R.z - 2, { w: 40, h: 34 }); }
           if (N.seat) { pxDraw('nack', N.f, C.x, 40, C.z - 4); posMark('nack', C.x, 40, C.z, 110); if (t > NKN.CAPA) npCapa(t, C.x, 40 + 66, C.z - 6, { w: 56, h: 50 }); } } }));
       if (!R.seat) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { flip: R.flip, rot: R.rot, a: R.a });
+      if (CP) put_(CP.z, () => { if (!CP.hidden) pxShadow('perro0', CP.x, CP.z, 0, { w: 14 }); pxDraw('perro0', { run: CP.moving ? Math.floor(t * 8) % 2 : 0, sit: !CP.moving, wag: Math.floor(t * 6) % 2, dizzy: CP.dizzy }, CP.x, 0, CP.z, { flip: CP.moving ? CP.x > 0 : true, a: CP.a }); posMark('perro0', CP.x, 0, CP.z, 40); });
       if (!N.seat) put_(N.z, () => { pxShadow('nack', N.x, N.z, 0, { w: 16 }); pxDraw('nack', N.f, N.x, 0, N.z, { flip: N.flip, rot: N.rot }); posMark('nack', N.x, 0, N.z, 110); if (N.capeFace) npCapa(t, N.x, 104, N.z - 2, { w: 50, h: 46 }); });
       put_(NPL.MACH.z, () => npPermanente(t, NPL.MACH.x, NPL.MACH.z, { on, lever: sm(seg(t, NKG.LEVER, NKG.LEVER + .4)), jam }));
       for (let i = 0; i < 2; i++) { const r = ruloG(t, i); if (r) put_(r.z + (r.crop ? 2 : 0), () => { pxDraw('rulo', r.f, r.x, r.y, r.z, { flip: r.flip, rot: r.rot }); posMark('rulo', r.x, r.y, r.z, 40); }); }
@@ -8892,6 +8923,258 @@ function sceneGuarida(t) {
 }
 
 /* =====================================================================
+   SOLO LAS PUNTAS · LAS ESCENAS NUEVAS (insertos; cada una con su tiempo local, que empieza en 0)
+   · las noticias en el cuartel (Chile amanece más largo; por qué echaron a Don Nack de Sinergia)
+   · la cita (Ramiro llama a la peluquería desde el paradero: agenda llena hasta el 2040)
+   · el motivo (treinta años cortando solo las puntas)
+   · la tarjeta (el ventanal tiene cerradura de Sinergia; Cachupín le arranca la tarjeta a Don Nack)
+   · la condena (Don Nack les corta el pelo gratis a los quiltros) · los poscréditos (la tortuga se despierta)
+   ===================================================================== */
+/* ---------- utilería ---------- */
+function npTelefono(x, y, z, col = 'rgb(30,30,36)') { const p = PJ(x, -y, z), s = PS(z); ctx.fillStyle = col; ctx.fillRect(p[0] - 3 * s, p[1] - 8 * s, 6 * s, 14 * s); ctx.fillStyle = 'rgba(150,220,255,.8)'; ctx.fillRect(p[0] - 2 * s, p[1] - 6 * s, 4 * s, 6 * s); }
+function npTarjeta(x, y, z, rot = 0) { const p = PJ(x, -y, z), s = PS(z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(rot); ctx.fillStyle = 'rgb(250,250,246)'; ctx.fillRect(-7 * s, -5 * s, 14 * s, 10 * s); ctx.fillStyle = 'rgb(206,46,58)'; ctx.fillRect(-7 * s, -5 * s, 14 * s, 3 * s); ctx.restore(); }
+/* la cuenta atrás de la Gran Permanente (tiempo de la escena de la peluquería) */
+function cuentaAt(t) { if (t < NKG.ON[1]) return null; if (t >= NKN.JAM[0]) return t < NKN.MAPA[0] ? 'ERROR' : null; const s = t < 189.6 ? 15 + 45 * (189.6 - t) / (189.6 - NKG.ON[1]) : 3; return 'ALASKA EN 0:' + String(Math.ceil(s)).padStart(2, '0'); }
+/* =========================== LAS NOTICIAS (en el cuartel, 22 s) =========================== */
+const NKNT = { MIRE: .4, TV: [2.0, 12.0], LOLA1: 2.6, LOLA2: 7.2, FLEQ: 12.6, VALIENTE: 17.4, SERIO: 19.2, END: 22.0 };
+function tvNoticias(g, x, y, w, h, u) {
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); const k = h / 600;
+  if (u < NKNT.LOLA2 - .4) { /* la playa de Arica, peinada a rayas perfectas */
+    const gr = g.createLinearGradient(0, y, 0, y + h * .45); gr.addColorStop(0, '#7fbfe6'); gr.addColorStop(1, '#d4eef8'); g.fillStyle = gr; g.fillRect(x, y, w, h * .45);
+    g.fillStyle = '#c7b48a'; g.beginPath(); g.moveTo(x + w * .55, y + h * .45); for (let i = 0; i <= 10; i++) g.lineTo(x + w * (.55 + i * .045), y + h * (.45 - .18 * Math.sin(i / 10 * PI))); g.lineTo(x + w, y + h * .45); g.fill();
+    g.fillStyle = '#2f7fb0'; g.fillRect(x, y + h * .45, w, h * .3); g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 14; i++) g.fillRect(x, y + h * (.47 + i * .02), w, 2 * k);
+    g.fillStyle = '#e9d6a6'; g.fillRect(x, y + h * .75, w, h * .25); g.strokeStyle = 'rgba(160,130,80,.6)'; g.lineWidth = 3 * k; for (let i = 0; i < 26; i++) { const xx = x + i * w / 25; g.beginPath(); g.moveTo(xx, y + h * .75); g.lineTo(xx + w * .1, y + h); g.stroke(); }
+    g.fillStyle = 'rgb(40,36,44)'; g.fillRect(x + w * .1, y + h * .62, w * .3, h * .03); for (let i = 0; i < 22; i++) g.fillRect(x + w * .1 + i * w * .3 / 22, y + h * .65, w * .006, h * .06);
+    g.fillStyle = '#fff'; g.font = `700 ${26 * k}px "Space Mono", monospace`; g.textAlign = 'left'; g.fillText('ARICA, 08:12', x + w * .04, y + h * .1); }
+  else { npMapa(g, x + w * .18, y + h * .02, w * .64, h * .76, u, { prog: .045 + .01 * Math.sin(u * 3), style: 'agua', pulse: true }); g.fillStyle = 'rgb(255,220,120)'; g.font = `${50 * k}px "Bebas Neue", sans-serif`; g.textAlign = 'center'; g.fillText('¿QUIÉN PEINA LA COSTA?', x + w / 2, y + h * .12); }
+  /* la presentadora en su recuadro, el rótulo de ÚLTIMA HORA y el teletipo */
+  { const bx = x + w * .02, by = y + h * .52, bw = w * .2, bh = h * .26; g.fillStyle = 'rgb(30,40,70)'; g.fillRect(bx, by, bw, bh); const c = elencoCanvas('lola', { happy: true, sing: Math.floor(u * 6) % 2 === 0 }), sc = bh * .9 / c.height; g.imageSmoothingEnabled = false; g.drawImage(c, bx + bw / 2 - c.width * sc / 2, by + bh - c.height * sc, c.width * sc, c.height * sc); g.strokeStyle = '#fff'; g.lineWidth = 2 * k; g.strokeRect(bx, by, bw, bh); }
+  g.fillStyle = 'rgb(206,30,40)'; g.fillRect(x, y + h * .8, w * .3, h * .08); g.fillStyle = '#fff'; g.font = `${40 * k}px "Bebas Neue", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('ÚLTIMA HORA', x + w * .02, y + h * .84);
+  g.fillStyle = 'rgb(250,248,240)'; g.fillRect(x + w * .3, y + h * .8, w * .7, h * .08); g.fillStyle = 'rgb(20,20,30)'; g.font = `${34 * k}px "Bebas Neue", sans-serif`; g.fillText('CHILE AMANECE 312 KM MÁS LARGO', x + w * .32, y + h * .84);
+  g.fillStyle = 'rgb(20,30,60)'; g.fillRect(x, y + h * .88, w, h * .12); g.fillStyle = 'rgb(255,220,120)'; g.font = `700 ${24 * k}px "Space Mono", monospace`; const tick = 'PERÚ, PERPLEJO · LOS BAÑISTAS: «LA PLAYA ESTÁ PEINADA» · LAS GAVIOTAS, DESPEINADAS · SE BUSCA AL PELUQUERO · '; g.fillText(tick + tick, x + w - ((u * 160 * k) % (tick.length * 14 * k)), y + h * .94);
+  g.restore(); }
+function sceneNoticias(u) {
+  if (win(u, ...NKNT.TV)) { fill('#0b0b10'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .06, w = Math.min(W - 2 * m, (H - 2 * m) * 16 / 9), h = w * 9 / 16, x = (W - w) / 2, y = (H - h) / 2;
+    ctx.fillStyle = 'rgb(40,40,46)'; ctx.fillRect(x - 14, y - 14, w + 28, h + 28); tvNoticias(ctx, x, y, w, h, u); ctx.fillStyle = 'rgba(255,255,255,.04)'; for (let yy = y; yy < y + h; yy += 4) ctx.fillRect(x, yy, w, 1); ctx.restore(); T0(); postFx(u, { vig: .5 }); return; }
+  const rosa = fr(NROSA.x, NROSA.z, 2.6, -48, 30, -40), duck = fr(RAM_CU.x, RAM_CU.z, 3.0, -22, 20, 10), scr = fr(-20, CU.ZB, 1.5, -200, -10);
+  camSet(u < NKNT.TV[0] ? scr : u < NKNT.VALIENTE ? rosa : u < NKNT.SERIO ? duck : rosa);
+  drawCuartel(u, { screen: () => (g, w, h, tt) => fichaNack(g, w, h, 999),
+    items: put_ => {
+      put_(NROSA.z, () => { pxShadow('rosa', NROSA.x, NROSA.z, 0); pxDraw('rosa', { blink: blinkAt(u, 4) }, NROSA.x, 0, NROSA.z, { flip: true }); posMark('rosa', NROSA.x, 0, NROSA.z, 96); });
+      put_(NTET.z, () => { pxShadow('tetera', NTET.x, NTET.z, 0); pxDraw('tetera', { blink: blinkAt(u, 6) }, NTET.x, 0, NTET.z, { flip: true }); posMark('tetera', NTET.x, 0, NTET.z, 67); });
+      actor(put_, 'ramiro', { ...RAM, blink: blinkAt(u, 1), quack: npHabla('ramiro', u), wide: win(u, NKNT.FLEQ + 2, NKNT.VALIENTE) }, RAM_CU.x, 0, RAM_CU.z, {}); } });
+  grade([214, 236, 236]); postFx(u, { tone: [224, 246, 240], vig: .66 });
+}
+const DLG_NOTICIAS = [
+  { t: NKNT.MIRE, who: 'rosa', txt: 'Y hay más. Mire.', face: {}, hold: .2 },
+  { t: NKNT.LOLA1, who: 'lola', mood: 'prisa', txt: '¡Última hora! Chile amaneció trescientos doce kilómetros más largo.', face: { happy: true }, hold: .2 },
+  { t: NKNT.LOLA2, who: 'lola', txt: 'En Perú no entienden nada. Y la playa... amaneció peinada.', face: { wide: true }, hold: .3 },
+  { t: NKNT.FLEQ, who: 'rosa', txt: 'Lo echaron de Sinergia por cortarle el flequillo al Doctor Beige... en plena junta.', face: {}, hold: .2 },
+  { t: NKNT.VALIENTE, who: 'ramiro', mood: 'tecnico', txt: '...Valiente.', face: { spy: true }, hold: .3 },
+  { t: NKNT.SERIO, who: 'rosa', txt: 'Y ahora va en serio.', face: {}, hold: .3 },
+];
+/* brillo de campanitas (arpegio agudo que se apaga) */
+function brilloN(at, dur, v = 1) { for (let i = 0; i < 7; i++) tone(1568 * Math.pow(1.122, i % 4) * (i > 3 ? 2 : 1), at + i * dur / 9, .35, .018 * v, 'sine'); }
+/* sintonía de telediario: bajo en corcheas y una campanita cada compás */
+function noticiasJingleN(E, t0, t1) { const B = [48, 45, 41, 43], M = [79, 76, 77, 74];
+  for (let i = 0; ; i++) { const a0 = t0 + i * .25; if (a0 >= t1) break; const bar = Math.floor(i / 8);
+    E.push([a0, a => tri(B[bar % 4] + (i % 2 ? 12 : 0), a, .2, .5)]);
+    if (i % 8 === 0) E.push([a0, a => lead(M[bar % 4], a, .5, .35, 'pulse')]); } }
+function evNoticias() { const E = [], at = (t, f) => E.push([t, f]);
+  at(NKNT.TV[0], a => { for (const [i, n] of [72, 76, 79, 84].entries()) lead(n, a + i * .1, .25, .5, 'pulse'); tri(48, a, .6, .9); }); noticiasJingleN(E, NKNT.TV[0] + .6, NKNT.TV[1] - .2);
+  at(NKNT.TV[1], a => tone(1200, a, .08, .03, 'square')); at(NKNT.VALIENTE, a => quack(a, .5, 290));
+  theme(E, NKNT.TV[1] + .2, NKNT.END, { drums: false, hats: true, chords: true, melody: false, v: .5 }); return E; }
+/* =========================== LA CITA (en el paradero, 16 s) =========================== */
+const NKCI = { TEL: .4, RING: [1.6, 2.8], CONTESTA: 3.2, CITA: 6.6, IMPOSIBLE: 9.2, CLIC: 11.8, PLANB: 12.6, END: 16.0 };
+function sceneCita(u) {
+  const RX = CALLE.PARADERO + 120, rulo = (u >= NKCI.CONTESTA - .2 && u < NKCI.CITA) || (u >= NKCI.IMPOSIBLE - .2 && u < NKCI.PLANB);
+  camSet(rulo ? cEnc(NKA_R[0][0] + 30, 960, 4.0, -30, 80, 0, -60) : u < NKCI.PLANB + 1.6 ? cEnc(RX + 20, 900, 4.0, -30, 80, 0, -60) : camKeys(u, [[NKCI.PLANB + 1.6, cEnc(RX + 20, 900, 4.0, -30, 80, 0, -60)], [NKCI.END, cEnc(RX + 200, 900, 2.6, -50, 80, 0, -90)]]));
+  drawCalleCN(NKA.A + 12 + u, { luz: 'dia', cerrado: true,
+    items: put_ => {
+      tortugaYPerros(put_, NKA.A + 12 + u, NKX.A);
+      put_(900, () => { pxShadow('ramiro', RX, 900, 0, { w: 12 }); pxDraw('ramiro', { ...RAM, shades: u > NKCI.PLANB + .6, blink: blinkAt(u, 1), quack: npHabla('ramiro', u), angry: win(u, NKCI.CLIC, NKCI.PLANB + 1) }, RX, 0, 900); posMark('ramiro', RX, 0, 900, 40); if (u > NKCI.TEL && u < NKCI.PLANB) npTelefono(RX + 22, 36, 898); });
+      for (let i = 0; i < 2; i++) { const [x, z] = NKA_R[i]; put_(z, () => { pxShadow('rulo', x, z, 0); pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(u, 3 + i), talk: i === 0 && npHabla('rulo', u), happy: i === 0 && win(u, NKCI.IMPOSIBLE, NKCI.CLIC) }, x, 0, z, { flip: i === 1 }); posMark('rulo', x, 0, z, 40); if (i === 0 && u > NKCI.RING[1] && u < NKCI.CLIC + .3) npTelefono(x + 26, 34, z - 2, 'rgb(236,110,160)'); }); }
+    } });
+  postFx(u, { tone: [255, 248, 236], vig: .45 });
+  bigWord('¡RIIING!', u, NKCI.RING[0], NKCI.RING[1], '#ffffff', { y: .3, size: 48 });
+  bigWord('¡CLIC!', u, NKCI.CLIC, NKCI.CLIC + .7, '#ffffff', { y: .3, size: 52 });
+}
+const DLG_CITA = [
+  { t: NKCI.TEL, who: 'ramiro', mood: 'tecnico', txt: '...Primero, una cita.', face: { spy: true, shades: true }, hold: .3 },
+  { t: NKCI.CONTESTA, who: 'rulo', mood: 'prisa', txt: '¡Peluquería Nack! ¿En qué le podemos peinar?', face: { happy: true }, hold: .2 },
+  { t: NKCI.CITA, who: 'ramiro', mood: 'tecnico', txt: 'Una cita. Hoy.', face: { spy: true, shades: true }, hold: .2 },
+  { t: NKCI.IMPOSIBLE, who: 'rulo', mood: 'prisa', txt: '¡Imposible! Agenda llena hasta el 2040.', face: { happy: true }, hold: .2 },
+  { t: NKCI.PLANB, who: 'ramiro', mood: 'tecnico', txt: '...Plan B.', face: { spy: true, shades: true }, hold: .6 },
+];
+function evCita() { const E = [], at = (t, f) => E.push([t, f]);
+  for (let k = 0; k < 6; k++) at(NKCI.TEL + .6 + k * .12, a => tone(1200 + (k % 3) * 200, a, .06, .02, 'square'));
+  for (const r of [NKCI.RING[0], NKCI.RING[0] + .6]) at(r, a => { for (let k = 0; k < 8; k++) tone(1400 + (k % 2) * 300, a + k * .04, .04, .025, 'square'); });
+  at(NKCI.CLIC, a => { tone(600, a, .05, .05, 'square'); tone(425, a + .2, 1.2, .02, 'sine'); }); at(NKCI.PLANB + .4, a => spyChord(a, .6, 1.4)); return E; }
+/* =========================== EL MOTIVO (en la silla, 18 s) =========================== */
+const NKMO = { CUANTAS: .4, MUCHAS: 4.4, MILLONES: 5.8, LARGO: 10.0, HUMEDAD: 13.2, DETALLES: 16.4, END: 18.0 };
+function sceneMotivo(u) {
+  const C = NPL.CHAIR, NX = C.x + 100, NZ = C.z - 30, dream = win(u, NKMO.LARGO - .2, NKMO.HUMEDAD);
+  camSet(u < NKMO.MUCHAS ? cEnc(NX, NZ, 3.4, -70, 70, 0, -100) : u < NKMO.MILLONES ? cEnc(C.x, C.z, 4.2, -70, 60, 0, -100) : u < NKMO.LARGO ? cEnc(NX - 20, NZ, 3.0, -80, 70, 0, -100) : u < NKMO.HUMEDAD ? camKeys(u, [[NKMO.LARGO, cEnc(NX - 60, NZ, 2.2, -150, 50, 0, -150)], [NKMO.HUMEDAD, cEnc(NX - 80, NZ, 1.9, -170, 50, 0, -170)]]) : u < NKMO.DETALLES ? cEnc(C.x, C.z, 4.2, -70, 60, 0, -100) : cEnc(NX, NZ, 3.6, -70, 70, 0, -100));
+  drawPelu(NKG.A + 20 + u, { luz: 'dia', screen: (g, w, h, tt) => npMapa(g, 0, 0, w, h, tt, { prog: 0, style: 'nack', km: true }),
+    items: put_ => {
+      put_(C.z, () => npSilla(u, C.x, C.z, { strap: 1, after: () => { const f = { ...RAM, shades: true, blink: blinkAt(u, 1), quack: npHabla('ramiro', u) }; pxDraw('ramiro', f, C.x, 40, C.z - 6); posMark('ramiro', C.x, 40, C.z, 40); npCapa(u, C.x, 70, C.z - 8, { w: 40, h: 34 }); } }));
+      put_(NZ, () => { pxShadow('nack', NX, NZ, 0, { w: 16 }); pxDraw('nack', { blink: blinkAt(u, 5), talk: npHabla('nack', u), happy: dream, arms: dream ? 'up' : win(u, NKMO.MILLONES, NKMO.LARGO) ? 'snip' : undefined, angry: win(u, NKMO.MILLONES + 1.6, NKMO.LARGO), open: win(u, NKMO.MILLONES, NKMO.LARGO) ? .2 + .5 * Math.abs(Math.sin(u * 8)) : .25, wide: win(u, NKMO.HUMEDAD + .6, NKMO.DETALLES) }, NX, 0, NZ, { flip: u < NKMO.LARGO || u > NKMO.HUMEDAD + .4 }); posMark('nack', NX, 0, NZ, 110); });
+      put_(NPL.MACH.z, () => npPermanente(u, NPL.MACH.x, NPL.MACH.z, { on: 0 }));
+    },
+    fx: t2 => { if (win(u, NKMO.MILLONES, NKMO.LARGO)) npPelos(u, NKMO.MILLONES + Math.floor((u - NKMO.MILLONES) / .8) * .8, NX - 10, 90, NZ - 4, 6); } });
+  postFx(u, { tone: [255, 246, 240], vig: .5 });
+}
+const DLG_MOTIVO = [
+  { t: NKMO.CUANTAS, who: 'nack', txt: '¿Sabe cuántas puntas he cortado en treinta años, agente?', face: {}, hold: .2 },
+  { t: NKMO.MUCHAS, who: 'ramiro', mood: 'tecnico', txt: '...¿Muchas?', face: { spy: true, shades: true }, hold: .2 },
+  { t: NKMO.MILLONES, who: 'nack', mood: 'prisa', txt: 'Millones. Siempre las puntas. ¡Nunca me dejan nada largo!', face: { angry: true }, hold: .2 },
+  { t: NKMO.LARGO, who: 'nack', txt: 'Por eso voy a hacer lo más largo del mundo.', face: { happy: true }, hold: .3 },
+  { t: NKMO.HUMEDAD, who: 'ramiro', mood: 'tecnico', txt: 'Odia la humedad... y quiere la costa.', face: { spy: true, shades: true }, hold: .2 },
+  { t: NKMO.DETALLES, who: 'nack', txt: '...Los detalles, después.', face: { wide: true }, hold: .4 },
+];
+function evMotivo() { const E = [], at = (t, f) => E.push([t, f]); valsNack(E, .2, NKMO.LARGO - .2, { v: .5 }); at(NKMO.LARGO, a => { pad([57, 61, 64, 69], a, 3.4, .9); brilloN(a, 2.4, .7); }); at(NKMO.DETALLES - .2, a => stabT2(a, .6)); valsNack(E, NKMO.DETALLES + .8, NKMO.END + 1, { v: .5 }); return E; }
+/* =========================== LA TARJETA (en el ventanal, 24 s) =========================== */
+const NKTA = { KICK: [0, .6], CLANG: .5, CERRADO: 1.4, JA: 2.6, CUENTA: [7.0, 9.0], PRESTO: 9.2, GUAU: 11.0, LEAP: [11.2, 12.0], NAC: 12.0, RUN: [12.2, 14.4], EH: 12.6, CHASE: [12.8, 14.2], SLIP: 14.2, BUEN: 15.6, SWIPE: [16.8, 17.8], BIP: 17.8, NOOO: 18.8, CUENTA2: [20.4, 22.4], UP: [21.6, 23.6], END: 24.0 };
+function sceneTarjeta(u) {
+  const T0_ = 189.6, W_ = NK_WIN, NX0 = -170, NZ = 880 /* Nack empieza donde lo deja el duelo (-230) y se pavonea hasta NX0 */, reader = { x: NPL.WIN.x0 + 260, y: 210, z: NPL.ZB - 34 };
+  const cnt = u < NKTA.CUENTA2[0] ? Math.ceil(15 - (u / NKTA.CUENTA2[0]) * 10) : Math.max(3, Math.ceil(5 - (u - NKTA.CUENTA2[0]))), cuenta = 'ALASKA EN 0:' + String(cnt).padStart(2, '0');
+  if (win(u, ...NKTA.CUENTA) || win(u, ...NKTA.CUENTA2)) { fill('#1a0f1c'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .04; npMapa(ctx, W * .2, m, W * .6, H - 2 * m, u, { prog: .9 + u * .0012, style: 'nack', km: true, pulse: true }); const k = insK();
+    titleText(cuenta, W / 2, H * .82, 90 * k, Math.floor(u * 4) % 2 ? '#ff5a6a' : '#ffffff', {}); ctx.restore(); T0(); postFx(u, { vig: .5 }); return; }
+  /* Ramiro en el ventanal; Don Nack; Cachupín detrás del lavacabezas */
+  const kick = u < NKTA.KICK[1], R = { x: W_[0], y: kick ? hop(seg(u, ...NKTA.KICK), 40) : 0, z: W_[1], f: { ...RAM, shades: true, kick, chop: kick, wide: win(u, NKTA.CLANG, NKTA.JA), quack: npHabla('ramiro', u), happy: win(u, NKTA.BUEN, NKTA.SWIPE[1]) } };
+  const ch = sm(seg(u, ...NKTA.CHASE)), slip = seg(u, NKTA.SLIP, NKTA.SLIP + .5), up = sm(seg(u, ...NKTA.UP)), nx = lerp(-230, NX0, sm(seg(u, NKTA.PRESTO, NKTA.PRESTO + 1.2))) + lerp(0, -40, ch) + lerp(0, -20, up), down = slip > 0 && up < 1;
+  const NF = { blink: blinkAt(u, 5), talk: npHabla('nack', u), angry: win(u, NKTA.EH, NKTA.SLIP), happy: win(u, NKTA.JA, NKTA.GUAU), laugh: win(u, NKTA.JA, NKTA.JA + 1.2) && Math.floor(u * 6) % 2 === 0, wide: win(u, NKTA.GUAU, NKTA.EH) || u > NKTA.SLIP, open: .8, badge: u < NKTA.NAC, arms: win(u, NKTA.JA + 1.4, NKTA.PRESTO + 1.6) ? 'point' : down ? 'up' : undefined, step: (ch > 0 && ch < 1) || win(u, NKTA.PRESTO, NKTA.PRESTO + 1.2) ? Math.floor(u * 8) % 2 + 1 : 0, sweat: u > NKTA.SLIP };
+  let CP; { const hid = { x: NPL.SINK.x, z: NPL.SINK.z + 80 }, bite = { x: NX0 + 18, y: 30, z: NZ - 6 }, end = { x: W_[0] - 40, z: 900 };
+    if (u < NKTA.GUAU) CP = { x: hid.x, y: 0, z: hid.z, f: { sit: true } };
+    else if (u < NKTA.LEAP[0]) CP = { x: hid.x + 20, y: hop(seg(u, NKTA.GUAU, NKTA.LEAP[0]), 60), z: hid.z - 60, f: { bark: true } };
+    else if (u < NKTA.LEAP[1]) { const v = seg(u, ...NKTA.LEAP); CP = { x: lerp(hid.x + 20, bite.x, v), y: hop(v, 80) + v * bite.y, z: lerp(hid.z - 60, bite.z, v), f: { run: 1, bark: true } }; }
+    else if (u < NKTA.RUN[1]) { const v = seg(u, ...NKTA.RUN); CP = { x: lerp(bite.x, end.x, v) + Math.sin(v * 18) * 40, y: v < .2 ? bite.y * (1 - v * 5) : 0, z: lerp(bite.z, end.z, v) + Math.cos(v * 14) * 30, f: { run: Math.floor(u * 10) % 2, card: true }, flip: true }; }
+    else CP = { x: end.x, y: 0, z: end.z, f: { sit: true, wag: Math.floor(u * 6) % 2, card: u < NKTA.BUEN + .3 }, flip: true }; }
+  camSet(u < NKTA.JA - .2 ? shake(cEnc(W_[0] + 40, W_[1], 3.2, -110, 70, 0, -120), u, win(u, NKTA.CLANG, NKTA.CLANG + .3) ? .5 : 0) : u < NKTA.CUENTA[0] ? cEnc(NX0, NZ, 3.4, -60, 70, 0, -90) : u < NKTA.GUAU ? cEnc(NX0, NZ, 3.4, -60, 70, 0, -90) :
+    u < NKTA.BUEN - .4 ? shake(cEnc(-340, 900, 2.0, -110, 60, 0, -120), u, win(u, NKTA.SLIP, NKTA.SLIP + .3) ? .5 : 0) : u < NKTA.NOOO ? cEnc(W_[0] + 40, W_[1], 3.4, -110, 70, 0, -120) : u < NKTA.CUENTA2[0] ? cEnc(nx, NZ, 3.0, -30, 70, 0, -60) : cEnc(-340, 900, 2.0, -110, 60, 0, -120));
+  drawPelu(NKG.A + 60 + u, { luz: 'dia', niebla: .45, peina: 1, lock: u < NKTA.BIP ? 'red' : 'green', screen: (g, w, h, tt) => npMapa(g, 0, 0, w, h, tt, { prog: .92, style: 'nack', km: true, pulse: true, cuenta }),
+    items: put_ => {
+      put_(NPL.CHAIR.z, () => npSilla(u, NPL.CHAIR.x, NPL.CHAIR.z, {}));
+      put_(NPL.MACH.z, () => npPermanente(u, NPL.MACH.x, NPL.MACH.z, { on: 1, lever: 1 }));
+      actor(put_, 'ramiro', R.f, R.x, R.y, R.z, {}); if (win(u, NKTA.BUEN, NKTA.BIP + .3)) put_(R.z - 2, () => { const v = seg(u, ...NKTA.SWIPE); npTarjeta(lerp(R.x + 24, reader.x, v), lerp(30, reader.y, v), lerp(R.z - 2, reader.z, v), v * .4); });
+      put_(NZ, () => { if (!down) pxShadow('nack', nx, NZ, 0, { w: 16 }); pxDraw('nack', NF, nx, down ? 0 : 0, NZ, { flip: true, rot: down ? 1.35 * Math.min(1, slip * 2) * (1 - up) : 0 }); posMark('nack', nx, 0, NZ, down ? 40 : 110); });
+      put_(CP.z, () => { pxShadow('perro0', CP.x, CP.z, 0, { w: 14 }); pxDraw('perro0', CP.f, CP.x, CP.y, CP.z, { flip: CP.flip }); posMark('perro0', CP.x, CP.y, CP.z, 40); });
+      for (let i = 0; i < 2; i++) put_(NPL.SINK.z + 2, () => pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: true }, NPL.SINK.x + (i ? 30 : -30), 70, NPL.SINK.z, { rot: i ? .4 : -.4 }));
+    },
+    fx: t2 => { npPelos(u, NKTA.SLIP, nx, 10, NZ, 18, 'rgb(60,44,36)'); if (win(u, NKTA.BIP, NKTA.BIP + .6)) { const p = toPx(PJ(reader.x, -reader.y, reader.z)); pxBurst(p[0], p[1], Math.max(2, Math.round(2 * PS(900) * U)), u - NKTA.BIP, 12, 41, [[120, 255, 140], [255, 255, 255]], 12, 10, .5); } } });
+  npNiebla(u, .15, { dir: 1, a: .3 });
+  postFx(u, { tone: [255, 246, 240], vig: .5 });
+  bigWord('¡CLANG!', u, NKTA.CLANG, NKTA.CLANG + .8, '#ffd84a', { y: .3, size: 60 });
+  bigWord('¡GUAU!', u, NKTA.GUAU, NKTA.GUAU + .8, '#ffd84a', { y: .3, size: 64 });
+  bigWord('¡ÑAC!', u, NKTA.NAC, NKTA.NAC + .7, '#ffffff', { y: .26, size: 60 });
+  bigWord('¡ZAS!', u, NKTA.SLIP, NKTA.SLIP + .8, '#ffffff', { y: .3, size: 60 });
+  bigWord('¡BIP!', u, NKTA.BIP, NKTA.BIP + .8, '#8aff9a', { y: .3, size: 60 });
+}
+const DLG_TARJETA = [
+  { t: NKTA.CERRADO, who: 'ramiro', mood: 'tecnico', txt: '...¿Cerrado?', face: { spy: true, shades: true }, hold: .2 },
+  { t: NKTA.JA, who: 'nack', mood: 'prisa', txt: '¡Ja! Con la Gran Permanente en marcha, todo se cierra. Solo abre mi tarjeta.', face: { happy: true }, hold: .2 },
+  { t: NKTA.PRESTO, who: 'nack', txt: 'Y mi tarjeta no se la presto a nadie.', face: { happy: true }, hold: .2 },
+  { t: NKTA.EH, who: 'nack', mood: 'prisa', txt: '¡Eh! ¡Mi tarjeta! ¡Perro!', face: { angry: true }, hold: .1 },
+  { t: NKTA.BUEN, who: 'ramiro', mood: 'tecnico', txt: 'Buen perro.', face: { spy: true, shades: true }, hold: .2 },
+  { t: NKTA.NOOO, who: 'nack', mood: 'prisa', txt: '¡Noooo...!', face: { wide: true }, hold: .4 },
+];
+function evTarjeta() { const E = [], at = (t, f) => E.push([t, f]);
+  at(NKTA.KICK[0], a => kick3(a, 1)); at(NKTA.CLANG, a => { clangN(a, 1); for (let k = 0; k < 3; k++) tone(300, a + .3 + k * .25, .15, .03, 'square'); });
+  at(NKTA.JA, a => { for (let k = 0; k < 4; k++) snipN(a + k * .25, .7); }); at(NKTA.CUENTA[0], a => { for (let k = 0; k < 8; k++) tone(880, a + k * .25, .08, .03, 'square'); });
+  surfChase(E, NKTA.GUAU - .4, NKTA.BUEN - .6); at(NKTA.GUAU, a => ladridoN(a, 1.2, 900)); at(NKTA.NAC, a => { clacN(a, .9); ladridoN(a + .1, .6, 960); }); for (let t = NKTA.RUN[0]; t < NKTA.RUN[1]; t += .14) at(t, a => stepTap(a, .3, 2600));
+  at(NKTA.SLIP, a => { whoosh(a, .4, .8, 1500, 300); thump(a + .35, 1, 90); }); at(NKTA.BUEN + .6, a => ladridoN(a, .6, 980));
+  at(NKTA.BIP, a => { tone(1760, a, .12, .05, 'square'); tone(2637, a + .14, .3, .04, 'square'); }); at(NKTA.NOOO + .4, a => pad([45, 48, 52], a, 1.8, .9, 'sawtooth'));
+  at(NKTA.CUENTA2[0], a => { for (let k = 0; k < 8; k++) tone(988, a + k * .25, .08, .035, 'square'); drumRoll2(a, 3.4, 1); }); return E; }
+/* =========================== LA CONDENA (en la vereda, al atardecer, 24 s) =========================== */
+const NKCO = { RADIO: .2, PUNTAS: 4.0, POMPON: 5.0, SIGUIENTE: 7.0, NEXT: [7.4, 8.4], PASA: [8.6, 10.6], BONITO: 9.6, LOSE: 11.6, SUYO: 13.2, PATO: 15.8, BAJA: [16.4, 17.0], SALTA: [17.0, 17.8], PUNTAS2: 18.6, POMPON2: 20.0, VAN: [21.4, 24.0], END: 24.0 };
+function sceneCondena(u) {
+  const CH = { x: 640, z: 930 }, NXc = 750, cliente = u < NKCO.NEXT[1] ? 1 : u < NKCO.SALTA[0] ? 2 : 0, rx = u < NKCO.PASA[0] ? 200 : u < NKCO.VAN[0] ? lerp(200, 470, sm(seg(u, ...NKCO.PASA))) : lerp(470, 120, seg(u, ...NKCO.VAN)), walking = win(u, ...NKCO.PASA) || u > NKCO.VAN[0];
+  camSet(u < NKCO.PUNTAS ? cEnc(760, 960, 1.4, -110, 60, 0, -120) : u < NKCO.SIGUIENTE ? cEnc(CH.x + 50, CH.z, 3.4, -70, 70, 0, -100) : u < NKCO.PASA[0] ? cEnc(560, 960, 3.6, -40, 80, 0, -70) : u < NKCO.SALTA[0] ? cEnc(560, 940, 2.4, -60, 70, 0, -90) : u < NKCO.VAN[0] ? cEnc(CH.x + 40, CH.z, 3.6, -70, 70, 0, -100) : cEnc(500, 960, 1.6, -100, 60, 0, -110));
+  drawCalleCN(207 + u, { luz: 'tarde', farol: 1,
+    items: put_ => {
+      tortugaYPerros(put_, 207 + u, NKX.END, { noDogs: true });
+      put_(CH.z, () => npSilla(u, CH.x, CH.z, { after: () => { if (cliente) pxDraw('perro' + cliente, { sit: true, pompon: (cliente === 1 && u > NKCO.POMPON) || (cliente === 2 && u > NKCO.BAJA[0] - 1.2), wag: Math.floor(u * 6) % 2 }, CH.x, 46, CH.z - 6);
+        else if (u > NKCO.SALTA[1]) { pxDraw('perro0', { sit: true, pompon: u > NKCO.POMPON2, wag: Math.floor(u * 6) % 2 }, CH.x, 46, CH.z - 6); posMark('perro0', CH.x, 46, CH.z, 40); } } }));
+      put_(CH.z + 2, () => { pxShadow('nack', NXc, CH.z, 0, { w: 16 }); pxDraw('nack', { frizz: 2, badge: false, blink: blinkAt(u, 5), talk: npHabla('nack', u), blush: win(u, NKCO.LOSE, NKCO.SUYO), happy: win(u, NKCO.LOSE, NKCO.SUYO + 1), arms: 'snip', open: .2 + .5 * Math.abs(Math.sin(u * 9)) }, NXc, 0, CH.z, { flip: true }); posMark('nack', NXc, 0, CH.z, 110); });
+      /* el cartel de la condena */
+      put_(CH.z - 20, () => { const x = 500, z = CH.z - 20, a = PJ(x - 60, -150, z), b = PJ(x + 60, -60, z), s = PS(z); npLine3([x - 40, 0, z], [x - 50, -150, z], 3, 'rgb(120,90,60)'); npLine3([x + 40, 0, z], [x + 50, -150, z], 3, 'rgb(120,90,60)'); ctx.fillStyle = 'rgb(250,246,236)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+        ctx.fillStyle = 'rgb(220,40,60)'; ctx.font = `700 ${12 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('CORTES GRATIS', (a[0] + b[0]) / 2, a[1] + 20 * s); ctx.fillStyle = 'rgb(40,40,50)'; ctx.font = `700 ${8 * s}px "Space Mono", monospace`; ctx.fillText('POR ORDEN DE A.G.U.A.', (a[0] + b[0]) / 2, a[1] + 42 * s); ctx.fillText('(SOLO LAS PUNTAS)', (a[0] + b[0]) / 2, a[1] + 60 * s); });
+      /* los Rulos, con peine y espejo; la cola de quiltros */
+      for (let i = 0; i < 2; i++) { const x = i ? 850 : 580, z = 980; put_(z, () => { pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(u, 3 + i), happy: true, talk: i === 1 && npHabla('rulo', u) }, x, 0, z, { flip: i === 1 }); posMark('rulo', x, 0, z, 40); }); }
+      for (let k = 3; k < 10; k++) { const x = 900 + (k - 3) * 64, z = 900 + (k % 2) * 30; put_(z, () => pxDraw('perro' + k, { sit: true, wag: Math.floor(u * 5 + k) % 2 }, x, 0, z, { flip: true })); }
+      if (u > NKCO.NEXT[0]) { const v = seg(u, NKCO.NEXT[0], NKCO.NEXT[0] + 2.4), x = lerp(CH.x, 200, v), z = lerp(CH.z - 10, 760, v); if (v < 1) put_(z, () => pxDraw('perro1', { run: Math.floor(u * 8) % 2, pompon: true }, x, v < .2 ? 46 * (1 - v * 5) : 0, z, { flip: true })); }
+      if (u > NKCO.BAJA[0]) { const v = seg(u, NKCO.BAJA[0], NKCO.BAJA[0] + 2.4), x = lerp(CH.x, 1500, v), z = lerp(CH.z - 10, 760, v); if (v < 1) put_(z, () => pxDraw('perro2', { run: Math.floor(u * 8) % 2, pompon: true }, x, v < .2 ? 46 * (1 - v * 5) : 0, z, {})); }
+      put_(910, () => { pxShadow('ramiro', rx, 910, 0, { w: 12 }); pxDraw('ramiro', { ...RAM, shades: true, blink: blinkAt(u, 1), quack: npHabla('ramiro', u), ...(walking ? waddle(u) : {}) }, rx, 0, 910, { flip: u > NKCO.VAN[0] }); posMark('ramiro', rx, 0, 910, 40); });
+      if (u < NKCO.BAJA[1] || u > NKCO.VAN[0]) { const onChair = false, sx = u < NKCO.BAJA[1] ? rx - 60 : rx + 60; put_(922, () => { pxDraw('perro0', { sit: !walking, run: walking ? Math.floor(u * 8) % 2 : 0, wag: Math.floor(u * 6) % 2, pompon: u > NKCO.POMPON2 }, sx, 0, 922, { flip: u > NKCO.VAN[0] }); posMark('perro0', sx, 0, 922, 40); }); }
+      else if (u < NKCO.SALTA[1]) { const v = seg(u, ...NKCO.SALTA), x = lerp(rx - 60, CH.x, v); put_(CH.z - 7, () => pxDraw('perro0', { run: 1 }, x, hop(v, 70) + v * 46, lerp(922, CH.z - 6, v), {})); }
+    },
+    fx: t2 => { for (const a of [NKCO.PUNTAS, NKCO.PUNTAS2]) npPelos(u, a + .3, CH.x + 10, 80, CH.z - 8, 10, 'rgb(200,160,100)'); } });
+  npGaviotas(u, 4, { col: 'rgba(60,40,50,.8)' });
+  postFx(u, { tone: [255, 226, 200], vig: .55 });
+}
+const DLG_CONDENA = [
+  { t: NKCO.RADIO, who: 'rosa', txt: 'Y su condena: cortarle el pelo gratis a todo el barrio.', face: { happy: true }, hold: .2 },
+  { t: NKCO.PUNTAS, who: 'nack', txt: '...Solo las puntas.', face: { frizz: 2 }, hold: .4 },
+  { t: NKCO.SIGUIENTE, who: 'rulo', mood: 'prisa', txt: '¡El siguiente!', face: { happy: true, tint: 'azul' }, hold: .2 },
+  { t: NKCO.BONITO, who: 'ramiro', mood: 'tecnico', txt: 'Bonito corte.', face: { spy: true, shades: true }, hold: .2 },
+  { t: NKCO.LOSE, who: 'nack', txt: '...Lo sé.', face: { frizz: 2, blush: true }, hold: .2 },
+  { t: NKCO.SUYO, who: 'nack', txt: '¿Y usted, agente? ¿Un corte?', face: { frizz: 2, happy: true }, hold: .2 },
+  { t: NKCO.PATO, who: 'ramiro', mood: 'tecnico', txt: 'Soy un pato.', face: { spy: true, shades: true }, hold: .3 },
+  { t: NKCO.PUNTAS2, who: 'nack', txt: '...Solo las puntas.', face: { frizz: 2, happy: true }, hold: .4 },
+];
+function evCondena() { const E = [], at = (t, f) => E.push([t, f]); valsNack(E, .2, NKCO.VAN[0], { v: .55, mayor: true, snip: true }); for (const a of [NKCO.PUNTAS, NKCO.PUNTAS2]) for (let k = 0; k < 4; k++) at(a + .3 + k * .22, x => snipN(x, .9));
+  at(NKCO.POMPON, a => { boing(a); brilloN(a, .8, .8); }); at(NKCO.POMPON2, a => { boing(a); brilloN(a, .8, .8); ladridoN(a + .3, .6, 960); }); at(NKCO.SALTA[0], a => whoosh(a, .5, .5, 600, 1600)); at(NKCO.SIGUIENTE + .4, a => ladridoN(a, .5, 700));
+  for (let t = 1; t < NKCO.END; t += 2.2 + hsh(t, 3)) at(t, a => chirp(a, .5)); theme(E, NKCO.VAN[0], NKCO.END + .5, { drums: false, hats: true, chords: true, v: .6 }); return E; }
+/* =========================== LOS POSCRÉDITOS (la tortuga se despierta, 10 s) =========================== */
+const NKPC = { OPEN: 2.0, YAWN: [3.0, 4.2], PRIMAVERA: 4.6, CINCO: 7.4, CLOSE: 8.6, FIN: 9.0, END: 10.0 };
+function scenePoscreditos(u) {
+  const tx = tortX(NKX.END); camSet(cEnc(tx + 150, NK_TZ, 2.4, -130, 60, 0, -140));
+  drawCalleCN(400 + u, { luz: 'noche', farol: 1, items: put_ => { tortugaYPerros(put_, 400 + u, NKX.END + 100, { pompon: true, awake: win(u, NKPC.OPEN, NKPC.CLOSE), yawn: win(u, ...NKPC.YAWN) }); } });
+  postFx(u, { tone: [200, 210, 255], vig: .65 });
+  if (u > NKPC.FIN) { const k = insK(); titleText('FIN', W / 2, H * .5, 120 * k, '#ff8cb4', { a: seg(u, NKPC.FIN, NKPC.FIN + .5) }); }
+  fadeTo('#000', 1 - seg(u, 0, 1.2)); if (u > NKPC.END - .6) fadeTo('#000', seg(u, NKPC.END - .6, NKPC.END));
+}
+const DLG_POSCREDITOS = [
+  { t: NKPC.PRIMAVERA, who: 'tortuga', txt: '¿...Ya es primavera?', face: { awake: true }, hold: .4 },
+  { t: NKPC.CINCO, who: 'tortuga', txt: '...Cinco minutitos más.', face: {}, hold: .2 },
+];
+function evPoscreditos() { const E = [], at = (t, f) => E.push([t, f]); at(.4, a => ronquidoN(a, 1)); at(NKPC.YAWN[0], a => { tone(110, a, 1.4, .06, 'sawtooth', 70); noiseHit(a, 1.2, { type: 'lowpass', f: 500, vol: .1, atk: .4, brown: true }); });
+  at(NKPC.CLOSE + .2, a => ronquidoN(a, 1)); at(NKPC.FIN, a => { spyChord(a, .7, 1.4); snipN(a + .3, 1); }); return E; }
+
+/* =====================================================================
+   SOLO LAS PUNTAS · LOS INSERTOS: escenas que se meten en medio sin retocar los tiempos de las de antes
+   Cada inserto entra en el tiempo «viejo» A (el de las escenas originales) y dura D; las escenas de después siguen con su tiempo viejo.
+   realOf(viejo) → tiempo real; nkWhere(real) → o el tiempo viejo, o el inserto y su tiempo local (base + lo que lleva).
+   Los diálogos, los rótulos, los capítulos y el sonido de las escenas viejas se pasan a tiempo real con realOf; los de cada inserto,
+   desde su tiempo de diseño (base) a su comienzo real.
+   ===================================================================== */
+const DLG_TORTUGA = [
+  { t: NKX.ROCA, who: 'ramiro', mood: 'tecnico', txt: '¿...Una roca?', face: { spy: true }, hold: .3 },
+  { t: NKX.ROSA, who: 'rosa', txt: 'Es la Tortuga del barrio, agente. Hiberna. No la despierte.', face: {}, hold: .3 },
+  { t: NKX.DIEZ, who: 'ramiro', mood: 'tecnico', txt: '...Diez.', face: { spy: true }, hold: .3 },
+  { t: NKX.LARGA, who: 'rosa', mood: 'prisa', txt: 'Larga historia, agente. ...¡Corra!', face: {}, hold: .2 },
+  { t: NKX.NOCHES, who: 'ramiro', mood: 'tecnico', txt: '...Buenas noches.', face: { spy: true, shades: true }, hold: .5 },
+  { t: NKX.NO, who: 'ramiro', mood: 'tecnico', txt: '...No.', face: { spy: true, shades: true }, hold: .4 },
+  { t: NKX.BUENO, who: 'ramiro', mood: 'tecnico', txt: '...Bueno.', face: { spy: true, shades: true }, hold: .3 },
+  { t: NKX.TIENE, who: 'rosa', txt: 'Agente... ¿eso es un perro?', face: {}, hold: .2 },
+  { t: NKX.NOMBRE, who: 'ramiro', mood: 'tecnico', txt: 'Cachupín.', face: { spy: true, shades: true }, hold: .5 },
+];
+const NK_INSERTS = [
+  { A: 56.4, base: 0, D: NKNT.END, nombre: 'Las noticias', scene: sceneNoticias, events: evNoticias, dlg: DLG_NOTICIAS, bed: 56.3 },
+  { A: 95.6, base: 0, D: NKCI.END, nombre: 'La cita', scene: sceneCita, events: evCita, dlg: DLG_CITA, bed: 95.5 },
+  { A: 95.6, base: NKX.A, D: NKX.END - NKX.A, nombre: 'La tortuga y los quiltros', scene: sceneTortuga, events: filmEventsTortuga, dlg: DLG_TORTUGA, bed: 95.5 },
+  { A: 136.8, base: 0, D: NKMO.END, nombre: 'Treinta años de puntas', scene: sceneMotivo, events: evMotivo, dlg: DLG_MOTIVO, bed: 136.7 },
+  { A: 189.6, base: 0, D: NKTA.END, nombre: 'La tarjeta', scene: sceneTarjeta, events: evTarjeta, dlg: DLG_TARJETA, bed: 189.5 },
+  { A: 219.8, base: 0, D: NKCO.END, nombre: 'La condena', scene: sceneCondena, events: evCondena, dlg: DLG_CONDENA, bed: 208 },
+  { A: 240.0, base: 0, D: NKPC.END, nombre: 'Poscréditos', scene: scenePoscreditos, events: evPoscreditos, dlg: DLG_POSCREDITOS, bed: 208 },
+];
+{ let acc = 0; for (const I of NK_INSERTS) { I.start = I.A + acc; acc += I.D; } }
+const NK_TOTAL = NK_INSERTS.reduce((a, I) => a + I.D, 0);
+const realOf = o => o + NK_INSERTS.reduce((a, I) => a + (I.A <= o ? I.D : 0), 0);
+function nkWhere(t) { let acc = 0; for (const I of NK_INSERTS) { if (t < I.start) return { old: t - acc }; if (t < I.start + I.D) return { ins: I, local: t - I.start + I.base }; acc += I.D; } return { old: t - acc }; }
+const insToReal = (I, td) => td - I.base + I.start;
+
+/* =====================================================================
    SOLO LAS PUNTAS · EL EPÍLOGO (la calle Araucanía al atardecer, la cordillera rosa; Don Nack y su nube de pelo) Y EL CARTEL FINAL
    ===================================================================== */
 const NKE = { A: 207.0, BIEN: 208.2, JUSTO: 212.4, NACK: 214.2, CUT: [215.6, 219.8], SECA: 216.4, SHADES: 220.6, BUS: [220.4, 223.0], SUBE: [223.4, 224.2], GO: [224.6, 228.0], WALK: [223.4, 224.2], FAROL: 222.4, END: 228.0 };
@@ -8912,7 +9195,7 @@ function sceneEpilogoN(t) {
   const sube = seg(t, ...NKE.SUBE), R = { x: CALLE.PARADERO + 120, z: 900 }, mx = microX(t, NKE.BUS, NKE.GO);
   camSet(t < NKE.JUSTO - .4 ? camKeys(t, [[NKE.A, cEnc(-200, 1000, .7, -230, 30, 0, -180)], [NKE.JUSTO - .4, cEnc(-380, 880, 1.6, -150, 60, 0, -150)]]) : t < NKE.BUS[0] + 1 ? cEnc(CALLE.PARADERO + 120, 880, 3.6, -30, 60, 0, -60) : camKeys(t, [[NKE.BUS[0] + 1, cEnc(-450, 1000, .85, -200, 50, 0, -180)], [NKE.END, cEnc(300, 1000, .65, -250, 20, 0, -200)]]));
   drawCalleCN(t, { luz: 'tarde', farol: t > NKE.FAROL ? 1 : 0,
-    items: put_ => { tortugaYPerros(put_, NK_TNOW ?? t + NK_INS.D); if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: t < NKE.BUS[1] || t > NKE.GO[0] ? 1 : 0, door: win(t, NKE.BUS[1] + .2, NKE.GO[0]) ? 1 : 0 }));
+    items: put_ => { tortugaYPerros(put_, t, NKX.END, { pompon: t >= 219.8 }); if (t > NKE.A && !win(t, ...NKE.CUT)) cachupinJunto(put_, t, R, { dx: 60, dz: 12, a: 1 - sm(seg(t, NKE.SUBE[1] - .3, NKE.SUBE[1])), pompon: t >= 219.8 }); if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: t < NKE.BUS[1] || t > NKE.GO[0] ? 1 : 0, door: win(t, NKE.BUS[1] + .2, NKE.GO[0]) ? 1 : 0 }));
       if (sube < 1) actor(put_, 'ramiro', { ...RAM, shades: t > NKE.SHADES, blink: blinkAt(t, 1), quack: npHabla('ramiro', t), ...(sube > 0 ? waddle(t) : {}) }, R.x, 0, R.z, { a: 1 - sm(seg(t, NKE.SUBE[1] - .3, NKE.SUBE[1])) }); } });
   npGaviotas(t, 4, { col: 'rgba(60,40,50,.8)' });
   postFx(t, { tone: [255, 226, 200], vig: .55 });
@@ -8923,10 +9206,10 @@ function cartelFinN(t) {
   const a1 = sm(clamp((u - .3) / 1)), a2 = sm(clamp((u - 1.6) / 1)), a3 = sm(clamp((u - 3.2) / 1)), a4 = sm(clamp((u - 5) / 1));
   titleText('SOLO LAS PUNTAS', W / 2, H * .2, 110 * k, '#ff8cb4', { a: a1 * out, spacing: 10 * k });
   titleText('Ramiro Lagos volverá', W / 2, H * .33, 50 * k, '#f6ead6', { a: a2 * out, font: '"Caveat", cursive', weight: 600 });
-  const c = Math.max(2, Math.round(H / 200)); [['rulo', {}], ['ramiro', { ...RAM, shades: true }], ['nack', { frizz: 2, happy: true }], ['rulo', { tint: 'azul' }]].forEach(([id, f], i) => blitPx(elencoCanvas(id, f), W * (.38 + i * .08), H * .64, c * (id === 'nack' ? .55 : 1), { a: a3 * out }));
+  const c = Math.max(2, Math.round(H / 200)); [['rulo', {}], ['ramiro', { ...RAM, shades: true }], ['perro0', { sit: true }], ['nack', { frizz: 2, happy: true }], ['rulo', { tint: 'azul' }]].forEach(([id, f], i) => blitPx(elencoCanvas(id, f), W * (.34 + i * .08), H * .64, c * (id === 'nack' ? .55 : id === 'perro0' ? .75 : 1), { a: a3 * out }));
   titleText('Episodio especial, fuera de serie. Para un amigo de la serie: ¡gracias por tanto!', W / 2, H * .7, 34 * k, '#ffd0a0', { a: a4 * out, font: '"Caveat", cursive', weight: 600 });
   const p = Math.max(2, Math.round(H / 300)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a4 * out * .85;
-  ['Ramiro Lagos · Don Nack · los Rulos · Rosa Mijares · la Tetera', 'Almagre Studios'].forEach((s, i) => pxText(ctx, s, W / 2 - s.length * 3 * p, H * (.8 + i * .05), p, ['#f3e4d4', '#ff8cb4'][i]));
+  ['Ramiro Lagos · Don Nack · los Rulos · Rosa Mijares · la Tetera', 'Cachupín · la Tortuga del barrio · los diez quiltros · Lola', 'Almagre Studios'].forEach((s, i) => pxText(ctx, s, W / 2 - s.length * 3 * p, H * (.78 + i * .045), p, ['#f3e4d4', '#f3e4d4', '#ff8cb4'][i]));
   ctx.restore(); T0();
 }
 
@@ -9078,34 +9361,27 @@ const DLG = [
   { t: NKE.NACK, who: 'rosa', txt: '¿Y Don Nack?', face: {}, hold: .2 },
   { t: NKE.SECA, who: 'nack', txt: 'Volveré... cuando se seque.', face: { frizz: 2, angry: true }, hold: .6 },
 ];
-/* el inserto de la tortuga y los quiltros: todo lo de después se retrasa NK_INS.D segundos */
-for (const d of DLG) if (d.t >= NK_INS.A) d.t += NK_INS.D;
-DLG.push(
-  { t: NKX.ROCA, who: 'ramiro', mood: 'tecnico', txt: '¿...Una roca?', face: { spy: true }, hold: .3 },
-  { t: NKX.ROSA, who: 'rosa', txt: 'Es la Tortuga del barrio, agente. Hiberna. No la despierte.', face: {}, hold: .3 },
-  { t: NKX.DIEZ, who: 'ramiro', mood: 'tecnico', txt: '...Diez.', face: { spy: true }, hold: .3 },
-  { t: NKX.LARGA, who: 'rosa', mood: 'prisa', txt: 'Larga historia, agente. ...¡Corra!', face: {}, hold: .2 },
-  { t: NKX.NOCHES, who: 'ramiro', mood: 'tecnico', txt: '...Buenas noches.', face: { spy: true, shades: true }, hold: .5 });
+/* los diálogos de las escenas viejas pasan a tiempo real; se añaden los de los insertos */
+for (const d of DLG) d.t = realOf(d.t);
+for (const I of NK_INSERTS) for (const d of I.dlg) DLG.push({ ...d, t: insToReal(I, d.t) });
 DLG.sort((p, q) => p.t - q.t);
 const LABELS = [
   { t0: 1.0, t1: 4.2, big: '23:40', small: 'SANTIAGO · PELUQUERÍA NACK', col: '#ff9cc0' },
   { t0: 85.0, t1: 88.6, big: 'SANTIAGO DE CHILE', small: `${NK_DIR.calle.toUpperCase()} ${NK_DIR.num} · ${NK_DIR.comuna.toUpperCase()}`, col: '#ffd884' },
 ];
-for (const L of LABELS) if (L.t0 >= NK_INS.A) { L.t0 += NK_INS.D; L.t1 += NK_INS.D; }
-const shiftSeq = S => S.flatMap(([t0, f, c]) => t0 < NK_INS.A ? [[t0, f, c]] : [[t0 + NK_INS.D, t => f(t - NK_INS.D), c]]);
+for (const L of LABELS) { L.t0 = realOf(L.t0); L.t1 = realOf(L.t1); }
 const SEQ = [[0, t => scenePrologoN(t)], [NKT.A, t => sceneTitulosN(t), 'cut'], [NKC.A, t => sceneCuartelN(t), 'cut'], [NKV.A, t => sceneViajeN(t), 'cut'], [NKA.A, t => sceneCalle(t), 'cut'],
   [NKG.A, t => sceneGuarida(t), 'cut'], [NKE.A, t => sceneEpilogoN(t), 'cut'], [NKF.A, t => cartelFinN(t), 'cut']];
-const SEQN = shiftSeq(SEQ.concat([[NK_INS.A, t => sceneCalle(t), 'cut']]).sort((p, q) => p[0] - q[0])).concat([[NK_INS.A, t => sceneTortuga(t), 'cut']]).sort((p, q) => p[0] - q[0]);
-function drawSeqN(t) { let i = 0; while (i < SEQN.length - 1 && t >= SEQN[i + 1][0]) i++; SEQN[i][1](t); }
+function drawSeqN(t) { const w = nkWhere(t); if (w.ins) { w.ins.scene(w.local); return; } const o = w.old; let i = 0; while (i < SEQ.length - 1 && o >= SEQ[i + 1][0]) i++; SEQ[i][1](o); }
 const FILM = {
-  DUR: NKF.END + NK_INS.D,
-  CHAPTERS: [[0, 'La peluquería'], [NKT.A, 'Títulos'], [NKC.A, 'El cuartel'], [NKV.A, 'El viaje'], [NKA.A, 'Cerro Navia'], [NK_INS.A, 'La tortuga y los quiltros'], ...[[NKG.A, '¿Corte o solo las puntas?'], [NKD.A, 'El duelo'], [NKN.A, 'La neblina'], [NKE.A, 'El atardecer'], [NKF.A, 'Fin']].map(([t, n]) => [t + NK_INS.D, n])],
+  DUR: NKF.END + NK_TOTAL,
+  CHAPTERS: [[0, 'La peluquería'], [NKT.A, 'Títulos'], [NKC.A, 'El cuartel'], [NKV.A, 'El viaje'], [NKA.A, 'Cerro Navia'], [NKG.A, '¿Corte o solo las puntas?'], [NKD.A, 'El duelo'], [NKN.A, 'La neblina'], [NKE.A, 'El atardecer'], [NKF.A, 'Fin']].map(([t, n]) => [realOf(t), n]).concat(NK_INSERTS.map(I => [I.start, I.nombre])).sort((p, q) => p[0] - q[0]),
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '700 20px "Josefin Sans"', '20px "Pacifico"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"'],
   load: [['Barriendo el cuartel de A.G.U.A.…', () => cuartelPaint()], ['Abriendo la Peluquería Nack…', () => peluPaint()], ['Pintando la calle Araucanía…', () => callePaintCN()],
     ['Afinando las voces…', () => { FILM.bleeps = dlgPrep(DLG).concat(...LABELS.map(labelBleeps)); }]],
   door: () => 0,
-  events: () => { const E = filmEventsN().map(([t, f]) => [t >= NK_INS.A ? t + NK_INS.D : t, f]).concat(filmEventsTortuga()); for (const b of FILM.bleeps) E.push([b.t, a => bleep(a, b)]); return E; },
-  audioInit: () => filmAudioInitN(), beds: (t, n) => filmBedsN(t >= NK_INS.A + NK_INS.D ? t - NK_INS.D : t >= NK_INS.A ? NK_INS.A - .01 : t, n), fade: t => 1 - sm((t - (NKF.END + NK_INS.D - 2.8)) / 2.8),
+  events: () => { const E = filmEventsN().map(([t, f]) => [realOf(t), f]); for (const I of NK_INSERTS) for (const [t, f] of I.events()) E.push([insToReal(I, t), f]); for (const b of FILM.bleeps) E.push([b.t, a => bleep(a, b)]); return E; },
+  audioInit: () => filmAudioInitN(), beds: (t, n) => { const w = nkWhere(t); filmBedsN(w.ins ? w.ins.bed : w.old, n); }, fade: t => 1 - sm((t - (NKF.END + NK_TOTAL - 2.8)) / 2.8),
   draw(t) {
     POS = {}; NK_TNOW = t; if (typeof noxBegin === 'function') noxBegin();
     drawSeqN(t);
