@@ -1009,3 +1009,24 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - −16 LUFS integrados, pico 0,95.
 
   El cuartel, que solo tenía voces, quedaba en −21; se le puso debajo el tema de espías sin melodía.
+
+## El Pato de Oro (sexta de Ramiro Lagos, película de atracos al revés, 10:12)
+- **Un género nuevo pide sus convenciones, no una película concreta.** Del género de atracos salen el equipo presentado con tarjetas («LA AGENTE», «EL ARCHIVO», «LAS MANOS»), el plan sobre una maqueta de tazas y azucarillos, el camión blindado, los láseres y la cuenta atrás. El giro («hay que robar lo que ya robaron» y «dejarse robar») es lo que lo hace de la serie.
+- **Tres reglas, tres siembras.**
+  - El oro no flota: se enseña con la moneda de chocolate de Pipa.
+  - Fermín abre cerraduras temblando: se enseña con la hucha.
+  - La pintura de la Tetera se quita con agua.
+
+  Las tres se pagan en el mismo minuto del clímax. La mosca que se posa en el pico durante el cebo es la cuarta: se paga con el ¡ACHÍS!
+- **Antes de declarar, compara los nombres con todo lo prestado.** La película toma prestados 20 módulos. `TIT`, `SPY` y `moneda` ya existían, y el build se paró uno a uno. Un script de veinte líneas saca los nombres de nivel superior de `src/` y los busca en los prestados; hay que pasarlo antes del primer build.
+- **Una variable local puede tapar una función.** La cámara del plano de la hucha se llamaba `hucha` y pisaba la función `hucha()` solo dentro de esa escena. El barrido lo dio como «hucha is not a function» entre 57 y 124 s.
+- **En la partitura, todo sonido va dentro de `at(t, a => …)`.** Una llamada directa a `rollE(t, …)` en `filmEvents` se ejecuta al crear la lista, sin contexto de audio. Falla `__audioTest` («Overload resolution failed»), no el barrido de imagen.
+- **`fill()` y `fadeTo()` llaman a `T0()`, que devuelve la transformación del mundo.** Dentro de un inserto que ya hizo `translate`/`rotate`, el periódico salía en una esquina. En un inserto, primero `fill()` y después la transformación.
+- **Un foso visto con la cámara baja no enseña el agua.** El borde del suelo de este lado proyecta casi a la misma altura que el pie del muro del otro lado. Con el agua a 70 cm bajo el suelo y la cámara a 1,8 m, el agua desaparecía. Sube el agua hasta casi el borde (18 cm) o sube la cámara. Compruébalo con una captura, no con la planta.
+- **Lo que está encima de un puente se ordena con el puente.** El tablero de la Reserva va a la lista con `z0 − 1`. Un personaje de pie sobre él en z 1660 se dibujaba antes y el tablero lo tapaba. El personaje lleva `zs` menor que el del tablero.
+- **Mira la planta de la zona compartida antes de poner utilería.** El pedestal, en (520, 840), quedaba detrás del banco de la plaza (560, 760) en todos los planos. Se movió a (320, 780), entre la fuente y el banco. Lo mismo con los mástiles y las farolas del paseo de la playa.
+- **El tamaño de un personaje nuevo se decide junto al reparto.** Don Caudal a `cell` 2,8 medía 1,18 m y tapaba la mesa de la Junta y los pedestales. A 2,0 (84 cm) queda a la altura de Beige, que también es un mueble de oficina.
+- **Las siluetas de los títulos se escalan por personaje.** `cell = H / 42` está pensado para Ramiro (13 filas). Lina, Beige y Fermín tienen el doble de filas y salían como manchas que llenaban la pantalla. Usa `cell × 0,3–0,42` para ellos.
+- **La fuente pixel no tiene «−» (el signo menos).** «PLANTA −3» salía como «PLANTA ?3». Escribe «SÓTANO 3» o usa el guion normal.
+- **Dorar un personaje es cambiar la paleta, no redibujarlo.** `goldPal(pal, wash)` lleva cada color a una rampa de oro según su luz; negros (gafas, cinturón) a oro muy oscuro. Para que la pintura «se vaya con el agua», se dibuja el Ramiro normal y encima el dorado con alfa `1 − wash`, en el mismo sitio y con la misma pose.
+- **Bajo el agua, a pantalla.** El hundimiento, la nube de pintura, la estatua que cae al fondo y Caudal que la abraza se dibujan en coordenadas de pantalla, con haces, burbujas, piedras y paredes de foso, como la ladera de la cuarta película. Es más claro que un corte del foso en 3D y cuesta menos.
