@@ -8136,8 +8136,8 @@ const NK_DIR = { calle: 'Araucanía', num: '1271', comuna: 'Cerro Navia', ciudad
 /* =====================================================================
    SOLO LAS PUNTAS · EL REPARTO NUEVO (solo de este especial, fuera del catálogo)
    DON NACK · unas tijeras de peluquero de pie sobre las hojas. Los aros dorados son sus gafas (los ojos van dentro),
-     un tupé negro perfecto, bigote de manillar, pajarita y la acreditación de Sinergia colgada del tornillo (ex CTO).
-     Opciones: blink, happy, laugh, angry, wide, talk, sweat, blush; open (0…1: las hojas abiertas, para andar y para cortar);
+     un tupé negro perfecto, bigote de manillar, barba brasileña recortada a navaja, pajarita y la acreditación de Sinergia colgada del tornillo (ex CTO).
+     Opciones: blink, happy, laugh, angry, wide, talk, sweat, blush, beard (barba brasileña, sí por defecto); open (0…1: las hojas abiertas, para andar y para cortar);
      step (0/1: pierna izquierda o derecha adelante); frizz (0 peinado · 1 despeinado · 2 encrespado del todo);
      arms: 'up' | 'point' | 'snip' (manitas de guante blanco); badge (true por defecto).
    LOS RULOS · rulos de peluquería rosas con su pinza, secuaces de Don Nack. Opciones: blink, happy, wide, talk, legL/legR, tint ('azul').
@@ -8170,6 +8170,10 @@ ELENCO.nack = {
     for (let y = 30; y <= 39; y++) { const u = (y - 30) / 9, xa = Math.round(lerp(10, 13, u)), xb = Math.round(lerp(20, 17, u)); for (let x = xa; x <= xb; x++) set(x, y, x === xa || x === xb ? 'k' : 'B'); }
     /* bigote de manillar y la boca */
     for (let x = 9; x <= 21; x++) { set(x, 32, 'M'); set(x, 33, x === 15 ? 'm' : 'M'); } for (const [x, y] of [[8, 32], [7, 31], [6, 30], [6, 29], [7, 28], [22, 32], [23, 31], [24, 30], [24, 29], [23, 28], [8, 31], [22, 31]]) set(x, y, 'M'); set(10, 31, 'm'); set(20, 31, 'm');
+    /* la barba brasileña: llena, recortada a navaja, con patillas que suben hasta los aros y la punta en la barbilla */
+    if (o.beard !== false) { for (let y = 34; y <= 38; y++) { const u = (y - 34) / 4, xa = Math.round(lerp(9, 12, u)), xb = Math.round(lerp(21, 18, u)); for (let x = xa; x <= xb; x++) set(x, y, (x * 3 + y * 5) % 7 === 0 ? 'm' : 'M'); }
+      for (let x = 13; x <= 17; x++) set(x, 39, 'M'); set(14, 40, 'M'); set(15, 40, 'M'); set(16, 40, 'M'); for (const [x, y] of [[8, 31], [8, 32], [8, 33], [22, 31], [22, 32], [22, 33], [9, 33], [21, 33]]) set(x, y, 'M');
+      if ((o.frizz ?? 0) >= 1) for (const [x, y] of [[7, 35], [23, 36], [11, 40], [19, 40], [15, 41]]) set(x, y, 'm'); }
     if (o.talk || o.laugh) { for (let x = 13; x <= 17; x++) { set(x, 35, 'k'); set(x, 36, o.laugh ? 'X' : 'x'); } if (o.laugh) for (let x = 13; x <= 17; x++) set(x, 37, 'k'); }
     else if (o.angry) for (let x = 13; x <= 17; x++) set(x, 35, 'k'); else { for (let x = 13; x <= 17; x++) set(x, 35, 'k'); set(12, 34, 'k'); set(18, 34, 'k'); }
     if (o.sweat) { set(5, 30, 'A'); set(5, 31, 'A'); set(25, 31, 'A'); set(25, 32, 'A'); }
@@ -8212,6 +8216,50 @@ ELENCO.rulo = {
     return gridOutline(g);
   },
 };
+/* LOS QUILTROS (perro0 … perro9) · diez perros de barrio, cada uno de un color; de perfil, miran a la derecha.
+   Opciones: run (0/1: zancada), bark (boca abierta), dizzy (ojos en espiral), sleep (tumbado, ojos cerrados), wag (0/1: la cola), tongue. */
+const NP_PERROS = [[[214, 160, 90], [170, 118, 60]], [[52, 46, 46], [30, 26, 28]], [[236, 232, 222], [196, 190, 180]], [[140, 92, 56], [100, 64, 38]], [[150, 150, 156], [110, 110, 118]],
+  [[236, 232, 222], [52, 46, 46]], [[226, 196, 120], [180, 150, 80]], [[196, 110, 64], [150, 76, 40]], [[100, 64, 44], [70, 44, 30]], [[240, 214, 170], [200, 170, 120]]];
+NP_PERROS.forEach(([C, c], i) => { ELENCO['perro' + i] = { nombre: 'Quiltro ' + (i + 1), rol: 'Perro del barrio (larga historia)', pelicula: 'Solo las puntas (especial)', voz: { base: 330, paso: 1.05, onda: 'square' },
+  pal: { K: PXK, C, c, w: i === 5 ? [52, 46, 46] : [250, 248, 240], k: [26, 22, 24], T: [255, 255, 255], R: [220, 70, 90], N: [30, 24, 26] }, cell: 2.4, foot: 14, faceRect: [16, 0, 28, 14],
+  frame(o = {}) { const g = gridBlank(29, 21), set = (x, y, v) => { if (g[y] && g[y][x] !== undefined) g[y][x] = v; }, dy = o.sleep ? 5 : 0;
+    /* el cuerpo y la cabeza */
+    for (let y = 8; y <= 13; y++) for (let x = 6; x <= 20; x++) { if ((y === 8 || y === 13) && (x === 6 || x === 20)) continue; set(x, y + dy, y >= 12 ? 'c' : 'C'); }
+    for (let y = 3; y <= 10; y++) for (let x = 18; x <= 25; x++) { if ((y === 3 || y === 10) && (x === 18 || x === 25)) continue; set(x, y + dy, 'C'); }
+    for (let y = 7; y <= 9; y++) for (let x = 25; x <= 27; x++) set(x, y + dy, y === 9 ? 'c' : 'C'); set(27, 7 + dy, 'N'); set(28, 7 + dy, 'N');
+    if (i === 5 || i === 0 || i === 6) for (const [x, y] of [[9, 9], [10, 9], [10, 10], [14, 8], [15, 8], [15, 9], [21, 6], [22, 6]]) set(x, y + dy, 'w');
+    for (const [x, y] of [[18, 3], [18, 4], [19, 4], [19, 5], [19, 6], [18, 5], [18, 6], [17, 5]]) set(x, y + dy, 'c');   // la oreja caída
+    /* el ojo */
+    if (o.sleep) { set(22, 6 + dy, 'k'); set(23, 6 + dy, 'k'); }
+    else if (o.dizzy) { for (const [x, y] of [[21, 4], [23, 4], [22, 5], [21, 6], [23, 6]]) set(x, y + dy, 'k'); }
+    else { set(22, 5, 'k'); set(23, 5, 'k'); set(22, 6, 'k'); set(23, 6, 'k'); set(23, 5, 'T'); if (o.bark) { set(21, 3, 'k'); set(22, 3, 'k'); set(23, 4, 'k'); } }
+    /* la boca: ladrando, la mandíbula abierta y la lengua */
+    if (o.bark) { for (let x = 23; x <= 27; x++) { set(x, 10, 'k'); set(x, 11, x < 26 ? 'R' : 'C'); } set(27, 11, 'C'); set(26, 12, 'C'); set(27, 12, 'C'); }
+    else if (o.tongue) { set(25, 10 + dy, 'R'); set(25, 11 + dy, 'R'); }
+    /* la cola */
+    const wg = o.wag ? 1 : 0; for (const [x, y] of o.sleep ? [[5, 12], [4, 12], [3, 12], [2, 11]] : [[5, 8], [4, 7 - wg], [3, 6 - wg], [3, 5 - wg], [2, 4 - wg]]) set(x, y + (o.sleep ? dy - 5 : 0), 'C');
+    /* las patas */
+    if (!o.sleep) { const r = o.run ?? 0, L = r ? [[7, -2], [10, 1], [18, 1], [21, -2]] : [[8, 0], [11, 0], [18, 0], [21, 0]];
+      for (const [x, d] of L) for (let y = 14; y <= 19; y++) set(x + Math.round(d * (y - 14) / 5), y, y === 19 ? 'k' : 'c'); }
+    else for (const x of [19, 21]) set(x, 19, 'c');
+    return gridOutline(g); } }; });
+/* LA TORTUGA GIGANTE · hiberna en mitad de la vereda; de perfil, mira a la derecha. Opciones: step (0/1: las patas, muy despacio), snore (0…1: el caparazón sube) */
+ELENCO.tortuga = { nombre: 'La Tortuga del barrio', rol: 'Tortuga gigante; hiberna', pelicula: 'Solo las puntas (especial)', voz: { base: 98, paso: 1.01, onda: 'sine' },
+  pal: { K: PXK, S: [120, 146, 82], s: [86, 108, 58], L: [160, 184, 110], k: [50, 60, 36], r: [156, 124, 72], G: [150, 164, 112], g: [112, 124, 82], T: [255, 255, 255] },
+  cell: 6.5, foot: 30, faceRect: [44, 8, 64, 28],
+  frame(o = {}) { const g = gridBlank(64, 37), set = (x, y, v) => { if (g[y] && g[y][x] !== undefined) g[y][x] = v; }, up = o.snore ? 1 : 0;
+    /* las patas, la cola y la cabeza con el cuello */
+    for (const [x0, k] of [[10, 0], [20, 1], [36, 0], [46, 1]]) { const lift = o.step && k === o.step - 1 ? 1 : 0; for (let y = 26; y <= 35 - lift; y++) for (let x = x0; x <= x0 + 5; x++) set(x, y, x === x0 + 5 ? 'g' : 'G'); for (let x = x0; x <= x0 + 5; x++) set(x, 35 - lift, 'k'); }
+    for (const [x, y] of [[4, 25], [3, 26], [2, 27]]) set(x, y, 'G');
+    for (let y = 16; y <= 25; y++) for (let x = 48; x <= 54; x++) set(x, y, 'G'); for (let y = 12; y <= 21; y++) for (let x = 52; x <= 62; x++) { const d = Math.hypot((x - 57) / 5.5, (y - 16.5) / 5); if (d <= 1) set(x, y, y >= 19 ? 'g' : 'G'); }
+    for (const x of [56, 57, 58]) set(x, 15, 'k'); set(55, 14, 'k'); set(59, 14, 'k');   // el ojo cerrado
+    for (const [x, y] of [[59, 19], [60, 19], [61, 18]]) set(x, y, 'k');   // la sonrisa dormida
+    /* el caparazón: cúpula con placas hexagonales, el borde y un brillo */
+    for (let y = 0; y <= 26; y++) for (let x = 4; x <= 52; x++) { const d = Math.hypot((x - 28) / 24, (y - 25 + up) / 23); if (d > 1 || y > 25 - up) continue; set(x, y, d > .9 ? 's' : 'S'); }
+    for (let x = 4; x <= 52; x++) { set(x, 25 - up, 'r'); set(x, 26 - up, 'r'); }
+    for (const [cx, cy] of [[16, 18], [28, 18], [40, 18], [22, 9], [34, 9], [28, 3]]) for (let a = 0; a < 6; a++) { const t0 = a / 6 * TAU, t1 = (a + 1) / 6 * TAU; for (let k = 0; k <= 6; k++) { const u = k / 6, x = Math.round(cx + lerp(Math.cos(t0), Math.cos(t1), u) * 6), y = Math.round(cy - up + lerp(Math.sin(t0), Math.sin(t1), u) * 5); if (g[y] && g[y][x] === 'S') set(x, y, 'k'); } }
+    for (const [x, y] of [[18, 5], [19, 4], [20, 4], [21, 3], [17, 6]]) set(x, y - up, 'L');
+    return gridOutline(g); } };
 
 /* =====================================================================
    SOLO LAS PUNTAS · UTILERÍA
@@ -8516,7 +8564,7 @@ const NKC = { A: 42.0, PROB: 43.4, FICHA: 46.8, EXCTO: 47.4, PELU: 50.4, VEZ: 52
 const NKV = { A: 74.0, END: 84.0 };
 const RAM = { spy: true, feet: true };
 /* ¿está hablando? (mientras se escribe su frase): para mover la boca */
-function npHabla(who, t) { if (typeof DLG === 'undefined') return false; for (const d of DLG) if (d.who === who && t >= d.t && t < d.t + (d.tw ?? 1)) return Math.floor(t * 8) % 2 === 0; return false; }
+function npHabla(who, t) { if (typeof DLG === 'undefined') return false; if (typeof NK_TNOW === 'number') t = NK_TNOW; for (const d of DLG) if (d.who === who && t >= d.t && t < d.t + (d.tw ?? 1)) return Math.floor(t * 8) % 2 === 0; return false; }
 /* Don Nack sentado en su silla, de cara o de espaldas (spin: 0 de cara · π de espaldas) */
 function nackSilla(put_, t, f, spin, o = {}) { const { x, z } = NPL.CHAIR, back = Math.cos(spin) < 0;
   put_(z, () => { if (back) { pxDraw('nack', f, x, 40, z + 4); npSilla(t, x, z, { spin }); } else npSilla(t, x, z, { spin, strap: o.strap, after: () => { pxDraw('nack', f, x, 40, z - 4); posMark('nack', x, 40, z, 110); } }); }); }
@@ -8588,7 +8636,7 @@ function sceneViajeN(t) {
    SOLO LAS PUNTAS · LA CALLE ARAUCANÍA: la micro deja a Ramiro en el paradero, camina hasta el 1271, los Rulos en la puerta
    y, tras el cuac-fu, ruedan calle abajo por la calzada
    ===================================================================== */
-const NKA = { A: 84.0, BUS: [85.6, 89.4], DOORB: [89.6, 90.0], OFF: [90.2, 91.0], GO: [91.8, 95.6], RADIO: 92.6, WALK: [94.8, 99.6], CERRADO: 101.6, CITA: 104.2, KICK: 105.8, ROLL: [106.0, 110.0], AAH: 106.4, DOOR: [111.2, 112.0], IN: [112.0, 113.0], END: 116.0 };
+const NKA = { A: 84.0, BUS: [85.6, 89.4], DOORB: [89.6, 90.0], OFF: [90.2, 91.0], GO: [91.8, 95.6], RADIO: 92.6, WALK: [95.6, 99.6], CERRADO: 101.6, CITA: 104.2, KICK: 105.8, ROLL: [106.0, 110.0], AAH: 106.4, DOOR: [111.2, 112.0], IN: [112.0, 113.0], END: 116.0 };
 const NKA_R = [[600, 960], [800, 960]];   // los Rulos en la puerta
 /* la micro: llega frenando al paradero y se va acelerando */
 function microX(t, BUS, GO, xs = CALLE.PARADERO + 120 - 470) { if (t < BUS[1]) { const u = seg(t, ...BUS); return lerp(-3400, xs, 1 - (1 - u) * (1 - u)); } if (t < GO[0]) return xs; const u = seg(t, ...GO); return xs + u * u * 4200; }
@@ -8601,7 +8649,7 @@ function sceneCalle(t) {
   const mx = microX(t, NKA.BUS, NKA.GO), mov = t < NKA.BUS[1] || t > NKA.GO[0];
   /* Ramiro: baja de la micro, camina por la vereda hasta la puerta, patada, entra */
   let R = null; if (t > NKA.OFF[0]) { const off = seg(t, ...NKA.OFF), w = seg(t, ...NKA.WALK), kick = win(t, NKA.KICK - .3, NKA.KICK + .5), inn = seg(t, ...NKA.IN);
-    R = { x: t < NKA.WALK[0] ? CALLE.PARADERO + 120 : lerp(CALLE.PARADERO + 120, 700, w) + inn * 10, y: 0, z: t < NKA.WALK[0] ? 900 : lerp(900, 930, w) + inn * 60, a: 1 - inn,
+    R = { x: t < NKA.WALK[0] ? CALLE.PARADERO + 120 : lerp(430, 700, w) + inn * 10, y: 0, z: t < NKA.WALK[0] ? 900 : lerp(900, 930, w) + inn * 60, a: 1 - inn,
       f: { ...RAM, shades: true, quack: npHabla('ramiro', t), chop: kick, kick, ...((w > 0 && w < 1) || (inn > 0 && inn < 1) ? waddle(t) : {}) } }; }
   const door = cEnc(700, 960, 3.0, -50, 90, 0, -80), wide = cEnc(150, 1000, .62, -230, 40, 0, -180);
   let cam;
@@ -8614,6 +8662,7 @@ function sceneCalle(t) {
   camSet(cam);
   drawCalleCN(t, { luz: 'dia', door: sm(seg(t, ...NKA.DOOR)), cerrado: true,
     items: put_ => {
+      tortugaYPerros(put_, t >= NK_INS.A ? t + NK_INS.D : t);
       if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: mov ? 1 : 0, door: win(t, NKA.DOORB[0], NKA.GO[0]) ? 1 : 0 }));
       if (R) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { a: R.a });
       for (let i = 0; i < 2; i++) { const r = rodarRulo(t, i), rolling = t > NKA.ROLL[0] + i * .25;
@@ -8625,6 +8674,106 @@ function sceneCalle(t) {
   bigWord('¡CUAC-FU!', t, NKA.KICK, NKA.KICK + 1.0, '#ffd84a', { y: .22, size: 64 });
   bigWord('¡TILÍN!', t, NKA.DOOR[0], NKA.DOOR[0] + .8, '#ffffff', { y: .26, size: 46 });
   fadeTo('#000', 1 - seg(t, NKA.A, NKA.A + .8)); if (t > NKA.END - .8) fadeTo('#000', seg(t, NKA.END - .8, NKA.END));
+}
+
+/* =====================================================================
+   SOLO LAS PUNTAS · LA TORTUGA Y LOS QUILTROS (un inserto de 30 s en la calle Araucanía, entre el paradero y la peluquería)
+   La Tortuga del barrio hiberna en mitad de la vereda (y repta en sueños, muy despacio). Ramiro la rodea de puntillas y, al otro lado,
+   le cierran el paso diez quiltros (larga historia). Corre alrededor de la tortuga, los perros lo siguen en fila, Ramiro salta al
+   caparazón y los perros, mareados de tanta vuelta, se desploman y se duermen con los ronquidos de la tortuga.
+   El inserto empuja todo lo que viene después NK_INS.D segundos: las escenas de después reciben el tiempo de antes (t − D).
+   ===================================================================== */
+const NK_INS = { A: 95.6, D: 30 };
+const NKX = { A: 95.6, WALK: [95.6, 97.6], ROCA: 97.8, REVEAL: [97.6, 99.2], ROSA: 99.4, AROUND: [102.4, 105.2], GRR: 105.4, DOGS: [105.4, 106.8], DIEZ: 107.0, LARGA: 108.4, GUAU: 110.6,
+  CHASE: [111.0, 117.4], JUMP: [117.4, 118.2], DIZZY: [118.2, 119.6], PLOF: [119.6, 120.6], NOCHES: 120.8, SLIDE: [122.0, 123.0], WALK2: [123.2, 125.6], END: 125.6 };
+let NK_TNOW = null;   // el tiempo real de la película (las escenas de después del inserto reciben t − D)
+/* la tortuga repta en sueños por la vereda, muy despacio (t real) */
+const tortX = t => lerp(170, 60, clamp((t - 84) / (NKX.END - 84)));
+const NK_TZ = 860, NK_E = { rx: 360, rz: 170, w: 2.1 };
+/* el ángulo de Ramiro y de cada perro alrededor de la tortuga (0 = a la derecha; negativo = pasa por delante) */
+const angR = t => -NK_E.w * (clamp(t, NKX.CHASE[0], NKX.JUMP[0]) - NKX.CHASE[0]);
+function angPerro(k, t) { const a0 = angR(t) - .5 - k * .3, d = NKX.DIZZY[1] - NKX.JUMP[0], u = clamp(t - NKX.JUMP[0], 0, d); return a0 - NK_E.w * (u - u * u / (2 * d)); }
+const elip = (a, t) => ({ x: tortX(t) + Math.cos(a) * NK_E.rx, z: NK_TZ + Math.sin(a) * NK_E.rz });
+/* dónde está cada perro: llegan por la derecha, cierran el paso, persiguen y se duermen donde caen */
+function perroAt(k, t) { const block = { x: 520 + k * 58, z: 770 + (k % 3) * 55 };
+  if (t < NKX.DOGS[0]) return null;
+  if (t < NKX.CHASE[0]) { const u = sm(seg(t, NKX.DOGS[0] + k * .08, NKX.DOGS[1] + k * .08)); return { x: lerp(1500 + k * 70, block.x, u), z: block.z, f: { run: u < 1 ? Math.floor(t * 8 + k) % 2 : 0, bark: (t > NKX.GRR && Math.floor(t * 3 + k) % 3 === 0) || win(t, NKX.GUAU, NKX.GUAU + .5), wag: 0 }, flip: true }; }
+  const a = angPerro(k, t), E = elip(a, t), join = sm(seg(t, NKX.CHASE[0] + k * .06, NKX.CHASE[0] + .9 + k * .06)), x = lerp(block.x, E.x, join), z = lerp(block.z, E.z, join);
+  const fall = seg(t, NKX.PLOF[0] + k * .08, NKX.PLOF[0] + .3 + k * .08), dx = Math.sin(a) * NK_E.rx;
+  if (fall >= 1) return { x, z, f: { sleep: true }, flip: dx < 0, sleep: true };
+  return { x, z, y: fall > 0 ? hop(fall, 20) : 0, f: { run: Math.floor(t * 9 + k) % 2, bark: t < NKX.JUMP[0] && Math.floor(t * 4 + k) % 4 === 0, dizzy: t > NKX.JUMP[0] + .4 }, flip: dx < 0, rot: t > NKX.DIZZY[0] ? Math.sin(t * 10 + k) * .15 : 0 }; }
+/* Zzz que suben (en px) */
+function npZzz(t, x, y, z, k = 1, seed = 0) { const p = toPx(PJ(x, -y, z)), s = PS(z) * U; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = `700 ${Math.max(8, 16 * s * k)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < 3; i++) { const ph = (t * .45 + i / 3 + seed * .37) % 1; ctx.fillStyle = `rgba(255,255,255,${Math.sin(ph * PI) * .9})`; ctx.fillText('z', p[0] + (ph * 30 + Math.sin(ph * 6 + seed) * 6) * s, p[1] - ph * 60 * s * k); } ctx.restore(); T0(); }
+/* la tortuga (y, si ya pasó la persecución, los diez quiltros dormidos a su alrededor). t real */
+function tortugaYPerros(put_, t) {
+  const tx = tortX(t), snore = Math.floor(t / 1.6) % 2;
+  put_(NK_TZ, () => { pxShadow('tortuga', tx, NK_TZ, 0, { w: 200 }); pxDraw('tortuga', { snore, step: t < NKX.END ? Math.floor(t / 2.4) % 2 + 1 : 0 }, tx, 0, NK_TZ); posMark('tortuga', tx, 0, NK_TZ, 200); });
+  put_(NK_TZ - 60, () => npZzz(t, tx + 190, 150, NK_TZ - 60, 1.4, 1));
+  if (t >= NKX.END) for (let k = 0; k < 10; k++) { const P = perroAt(k, NKX.END); put_(P.z, () => { pxDraw('perro' + k, { sleep: true }, P.x, 0, P.z, { flip: P.flip }); }); if (k % 3 === 0) put_(P.z - 1, () => npZzz(t, P.x, 30, P.z, .7, k)); }
+}
+function sceneTortuga(t) {
+  const tx = tortX(t);
+  /* Ramiro */
+  let R;
+  if (t < NKX.WALK[1]) { const u = seg(t, ...NKX.WALK); R = { x: lerp(CALLE.PARADERO + 120, -260, u), y: 0, z: 900, f: { ...RAM, shades: true, ...(u < 1 ? waddle(t) : {}) } }; }
+  else if (t < NKX.AROUND[0]) R = { x: -260, y: 0, z: 900, f: { ...RAM, shades: t < NKX.ROCA, wide: t > NKX.ROCA + 1.6 } };
+  else if (t < NKX.CHASE[0]) { const u = sm(seg(t, ...NKX.AROUND)), a = PI + u * PI * .95; const E = { x: tx + Math.cos(a) * 330, z: NK_TZ + Math.sin(a) * -150 };
+    R = u >= 1 || t > NKX.AROUND[1] ? { x: E.x, y: 0, z: E.z, f: { ...RAM, wide: t > NKX.GRR, shades: false } } : { x: E.x, y: 0, z: E.z, f: { ...RAM, shades: false, ...(Math.floor(t * 3) % 2 ? { step: 1 } : {}) }, flip: false }; }
+  else if (t < NKX.JUMP[0]) { const a = angR(t), E = elip(a, t); R = { x: E.x, y: 0, z: E.z, f: { ...RAM, wide: true, shades: false, ...waddle(t, .09) }, flip: Math.sin(a) < 0 }; }
+  else if (t < NKX.SLIDE[0]) { const u = seg(t, ...NKX.JUMP), E = elip(angR(NKX.JUMP[0]), t); R = { x: lerp(E.x, tx - 20, u), y: lerp(0, 232, u) + hop(u, 90), z: lerp(E.z, NK_TZ - 4, u), f: { ...RAM, shades: t > NKX.NOCHES - .4, wide: win(t, NKX.JUMP[1], NKX.PLOF[1]), blink: blinkAt(t, 1), quack: npHabla('ramiro', t) }, onTop: u >= 1 }; }
+  else if (t < NKX.WALK2[0]) { const u = seg(t, ...NKX.SLIDE); R = { x: lerp(tx - 20, 400, u), y: lerp(232, 0, u * u), z: lerp(NK_TZ - 4, 900, u), f: { ...RAM, shades: true }, rot: -.5 * Math.sin(u * PI), onTop: true }; }
+  else { const u = seg(t, ...NKX.WALK2); R = { x: lerp(400, 430, u), y: 0, z: 900, f: { ...RAM, shades: true, ...(u > 0 && u < 1 ? waddle(t) : {}) } }; }
+  /* los planos */
+  const wide = cEnc(tx + 120, 900, .95, -140, 50, 0, -140);
+  let cam;
+  if (t < NKX.REVEAL[0]) cam = cEnc(R.x + 60, 900, 2.6, -50, 80, 0, -90);
+  else if (t < NKX.REVEAL[1]) cam = camKeys(t, [[NKX.REVEAL[0], cEnc(-200, 900, 2.6, -60, 80, 0, -90)], [NKX.REVEAL[1], wide]]);
+  else if (t < NKX.AROUND[0]) cam = wide;
+  else if (t < NKX.GRR) cam = cEnc(R.x, 800, 1.9, -80, 60, 0, -100);
+  else if (t < NKX.DIEZ) cam = cEnc(760, 840, 1.5, -80, 60, 0, -100);
+  else if (t < NKX.LARGA) cam = cEnc(R.x + 30, R.z, 3.6, -30, 70, 0, -60);
+  else if (t < NKX.CHASE[0]) cam = shake(cEnc(600, 840, 1.4, -80, 60, 0, -100), t, win(t, NKX.GUAU, NKX.GUAU + .4) ? .5 : 0);
+  else if (t < NKX.PLOF[1]) cam = shake(cEnc(tx, 860, 1.45, -110, 70, 0, -120), t, t < NKX.JUMP[0] ? .12 : 0);
+  else if (t < NKX.SLIDE[0]) cam = cEnc(tx, 860, 2.2, -260, 70, 0, -240);
+  else cam = camKeys(t, [[NKX.SLIDE[0], wide], [NKX.END, cEnc(560, 960, 1.4, -100, 60, 0, -110)]]);
+  camSet(cam);
+  drawCalleCN(t, { luz: 'dia', cerrado: true,
+    items: put_ => {
+      tortugaYPerros(put_, t);
+      for (let k = 0; k < 10; k++) { const P = perroAt(k, t); if (P) put_(P.z, () => { if (!P.sleep) pxShadow('perro' + k, P.x, P.z, 0, { w: 14 }); pxDraw('perro' + k, P.f, P.x, P.y ?? 0, P.z, { flip: P.flip, rot: P.rot }); posMark('perro' + k, P.x, 0, P.z, 40); }); }
+      if (t > NKX.PLOF[1]) for (let k = 0; k < 10; k += 3) { const P = perroAt(k, t); put_(P.z - 1, () => npZzz(t, P.x, 30, P.z, .7, k)); }
+      put_(R.onTop ? NK_TZ - 30 : R.z, () => { if (!R.onTop && !R.y) pxShadow('ramiro', R.x, R.z, 0, { w: 12 }); pxDraw('ramiro', R.f, R.x, R.y, R.z, { flip: R.flip, rot: R.rot }); posMark('ramiro', R.x, R.y, R.z, 40); });
+      for (let i = 0; i < 2; i++) { const [x, z] = NKA_R[i]; put_(z, () => { pxShadow('rulo', x, z, 0); pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(t, 3 + i) }, x, 0, z, { flip: i === 1 }); }); }
+    },
+    fx: t2 => { if (win(t2, NKX.PLOF[0], NKX.PLOF[1] + .4)) { const p = toPx(PJ(tx, -20, NK_TZ - 160)); pxBurst(p[0], p[1], Math.max(2, Math.round(3 * PS(700) * U)), t2 - NKX.PLOF[0], 26, 61, [[220, 210, 190], [250, 248, 240]], 40, 10, .8); } } });
+  if (win(t, NKX.DOGS[0], NKX.LARGA + 1)) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const k = insK(); titleText('× 10', W * .84, H * .2, 70 * k, '#ffd84a', { a: clamp((t - NKX.DOGS[0] - .2) / .4) }); ctx.restore(); T0(); }
+  npGaviotas(t, 4, { col: 'rgba(60,60,70,.8)' });
+  postFx(t, { tone: [255, 248, 236], vig: .45 });
+  bigWord('¡GRRR!', t, NKX.GRR, NKX.GRR + 1.2, '#ff9a6a', { y: .3, size: 56 });
+  bigWord('¡GUAU!', t, NKX.GUAU, NKX.GUAU + 1.0, '#ffd84a', { y: .26, size: 72 });
+  bigWord('¡PLOF!', t, NKX.PLOF[0] + .2, NKX.PLOF[0] + 1.2, '#ffffff', { y: .3, size: 64 });
+}
+/* ---------- el sonido del inserto (tiempos reales) ---------- */
+function ronquidoN(at, v = 1) { noiseHit(at, 1.1, { type: 'lowpass', f: 260, f2: 160, vol: .16 * v, atk: .5, brown: true }); tone(62, at, 1.1, .04 * v, 'sawtooth', 58); noiseHit(at + 1.3, .7, { type: 'bandpass', f: 900, q: .6, vol: .025 * v, atk: .3 }); }
+function ladridoN(at, v = 1, f = 520) { tone(f, at, .09, .07 * v, 'square', f * .55, AU.bV); noiseHit(at, .08, { type: 'bandpass', f: 1100, q: 1.5, vol: .1 * v }); tone(f * .8, at + .12, .1, .05 * v, 'square', f * .45, AU.bV); }
+function grunidoN(at, dur, v = 1) { const ac = AU.ac, o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 85; l.frequency.value = 24; lg.gain.value = .04 * v; l.connect(lg); lg.connect(g.gain);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.05 * v, at + .3); g.gain.setValueAtTime(.05 * v, at + dur - .3); g.gain.linearRampToValueAtTime(0, at + dur); o.connect(g); g.connect(AU.bS); o.start(at); o.stop(at + dur + .05); l.start(at); l.stop(at + dur + .05); }
+function silbatoN(at, v = 1) { tone(1900, at, 1.4, .04 * v, 'sine', 300); }
+function filmEventsTortuga() {
+  const E = [], at = (t, f) => E.push([t, f]);
+  for (let t = NKX.A + .4; t < NKX.END; t += 3.2) at(t, a => ronquidoN(a, t > NKX.PLOF[1] ? 1.2 : 1));
+  for (let t = NKX.WALK[0]; t < NKX.WALK[1]; t += .32) at(t, a => stepTap(a, .4, 1800));
+  at(NKX.ROCA - .2, a => tone(330, a, .4, .02, 'triangle', 290)); at(NKX.REVEAL[0] + .2, a => pad([45, 52, 57], a, 2.4, .7));
+  for (let t = NKX.AROUND[0]; t < NKX.AROUND[1]; t += .5) at(t, a => { tone(1400 + hsh(t, 2) * 300, a, .05, .015, 'sine'); stepTap(a, .2, 2600); });
+  at(NKX.GRR, a => { grunidoN(a, 1.8, 1.2); spyChord(a + .2, .6, 1.4); }); for (let k = 0; k < 10; k++) at(NKX.DOGS[0] + k * .12, a => stepTap(a, .3, 2400));
+  for (let t = NKX.DOGS[1]; t < NKX.GUAU - .2; t += .55) at(t, a => ladridoN(a, .6, 480 + hsh(t, 3) * 220));
+  for (let k = 0; k < 10; k++) at(NKX.GUAU + k * .035, a => ladridoN(a, 1, 420 + k * 30));
+  surfChase(E, NKX.CHASE[0], NKX.JUMP[0] + .4); for (let t = NKX.CHASE[0] + .2; t < NKX.JUMP[0]; t += .4) at(t, a => ladridoN(a, .7, 460 + hsh(t, 5) * 300));
+  at(NKX.JUMP[0], a => { whoosh(a, .6, .7, 500, 1800); boing(a + .5); }); at(NKX.DIZZY[0], a => silbatoN(a, 1));
+  for (let k = 0; k < 10; k++) at(NKX.PLOF[0] + k * .08, a => thump(a, .35, 120 + k * 6)); at(NKX.PLOF[0] + 1, a => { for (let k = 0; k < 4; k++) tone(392 - k * 30, a + k * .3, .5, .02, 'triangle', 360 - k * 30); });
+  valsNack(E, NKX.SLIDE[0], NKX.END + 1, { v: .45, mayor: true, snip: false }); at(NKX.SLIDE[0], a => whoosh(a, .9, .6, 1200, 400));
+  return E;
 }
 
 /* =====================================================================
@@ -8763,7 +8912,7 @@ function sceneEpilogoN(t) {
   const sube = seg(t, ...NKE.SUBE), R = { x: CALLE.PARADERO + 120, z: 900 }, mx = microX(t, NKE.BUS, NKE.GO);
   camSet(t < NKE.JUSTO - .4 ? camKeys(t, [[NKE.A, cEnc(-200, 1000, .7, -230, 30, 0, -180)], [NKE.JUSTO - .4, cEnc(-380, 880, 1.6, -150, 60, 0, -150)]]) : t < NKE.BUS[0] + 1 ? cEnc(CALLE.PARADERO + 120, 880, 3.6, -30, 60, 0, -60) : camKeys(t, [[NKE.BUS[0] + 1, cEnc(-450, 1000, .85, -200, 50, 0, -180)], [NKE.END, cEnc(300, 1000, .65, -250, 20, 0, -200)]]));
   drawCalleCN(t, { luz: 'tarde', farol: t > NKE.FAROL ? 1 : 0,
-    items: put_ => { if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: t < NKE.BUS[1] || t > NKE.GO[0] ? 1 : 0, door: win(t, NKE.BUS[1] + .2, NKE.GO[0]) ? 1 : 0 }));
+    items: put_ => { tortugaYPerros(put_, NK_TNOW ?? t + NK_INS.D); if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: t < NKE.BUS[1] || t > NKE.GO[0] ? 1 : 0, door: win(t, NKE.BUS[1] + .2, NKE.GO[0]) ? 1 : 0 }));
       if (sube < 1) actor(put_, 'ramiro', { ...RAM, shades: t > NKE.SHADES, blink: blinkAt(t, 1), quack: npHabla('ramiro', t), ...(sube > 0 ? waddle(t) : {}) }, R.x, 0, R.z, { a: 1 - sm(seg(t, NKE.SUBE[1] - .3, NKE.SUBE[1])) }); } });
   npGaviotas(t, 4, { col: 'rgba(60,40,50,.8)' });
   postFx(t, { tone: [255, 226, 200], vig: .55 });
@@ -8858,8 +9007,6 @@ function filmEventsN() {
   valsNack(E, NKE.A + .4, NKE.SHADES - .3, { v: .45, mayor: true, snip: false }); at(NKE.SHADES, a => spyChord(a, .7, 1.4)); theme(E, NKE.SHADES + 1.2, NKE.END - .4, { drums: true, chords: true, v: .8 });
   /* CARTEL */
   theme(E, NKF.A + .2, NKF.END - 2.4, { drums: true, chords: true, v: .9 }); at(NKF.END - 2.4, a => { spyChord(a, .9, 2); snipN(a + .3, 1.2); });
-  /* voz */
-  for (const b of FILM.bleeps) at(b.t, a => bleep(a, b));
   return E;
 }
 function stabT2(at, v = 1) { for (const n of [57, 60, 64, 69]) lead(n, at, .3, .5 * v, 'pulse'); tri(33, at, .4, .9 * v); }
@@ -8931,23 +9078,36 @@ const DLG = [
   { t: NKE.NACK, who: 'rosa', txt: '¿Y Don Nack?', face: {}, hold: .2 },
   { t: NKE.SECA, who: 'nack', txt: 'Volveré... cuando se seque.', face: { frizz: 2, angry: true }, hold: .6 },
 ];
+/* el inserto de la tortuga y los quiltros: todo lo de después se retrasa NK_INS.D segundos */
+for (const d of DLG) if (d.t >= NK_INS.A) d.t += NK_INS.D;
+DLG.push(
+  { t: NKX.ROCA, who: 'ramiro', mood: 'tecnico', txt: '¿...Una roca?', face: { spy: true }, hold: .3 },
+  { t: NKX.ROSA, who: 'rosa', txt: 'Es la Tortuga del barrio, agente. Hiberna. No la despierte.', face: {}, hold: .3 },
+  { t: NKX.DIEZ, who: 'ramiro', mood: 'tecnico', txt: '...Diez.', face: { spy: true }, hold: .3 },
+  { t: NKX.LARGA, who: 'rosa', mood: 'prisa', txt: 'Larga historia, agente. ...¡Corra!', face: {}, hold: .2 },
+  { t: NKX.NOCHES, who: 'ramiro', mood: 'tecnico', txt: '...Buenas noches.', face: { spy: true, shades: true }, hold: .5 });
+DLG.sort((p, q) => p.t - q.t);
 const LABELS = [
   { t0: 1.0, t1: 4.2, big: '23:40', small: 'SANTIAGO · PELUQUERÍA NACK', col: '#ff9cc0' },
   { t0: 85.0, t1: 88.6, big: 'SANTIAGO DE CHILE', small: `${NK_DIR.calle.toUpperCase()} ${NK_DIR.num} · ${NK_DIR.comuna.toUpperCase()}`, col: '#ffd884' },
 ];
+for (const L of LABELS) if (L.t0 >= NK_INS.A) { L.t0 += NK_INS.D; L.t1 += NK_INS.D; }
+const shiftSeq = S => S.flatMap(([t0, f, c]) => t0 < NK_INS.A ? [[t0, f, c]] : [[t0 + NK_INS.D, t => f(t - NK_INS.D), c]]);
 const SEQ = [[0, t => scenePrologoN(t)], [NKT.A, t => sceneTitulosN(t), 'cut'], [NKC.A, t => sceneCuartelN(t), 'cut'], [NKV.A, t => sceneViajeN(t), 'cut'], [NKA.A, t => sceneCalle(t), 'cut'],
   [NKG.A, t => sceneGuarida(t), 'cut'], [NKE.A, t => sceneEpilogoN(t), 'cut'], [NKF.A, t => cartelFinN(t), 'cut']];
-function drawSeqN(t) { let i = 0; while (i < SEQ.length - 1 && t >= SEQ[i + 1][0]) i++; SEQ[i][1](t); }
+const SEQN = shiftSeq(SEQ.concat([[NK_INS.A, t => sceneCalle(t), 'cut']]).sort((p, q) => p[0] - q[0])).concat([[NK_INS.A, t => sceneTortuga(t), 'cut']]).sort((p, q) => p[0] - q[0]);
+function drawSeqN(t) { let i = 0; while (i < SEQN.length - 1 && t >= SEQN[i + 1][0]) i++; SEQN[i][1](t); }
 const FILM = {
-  DUR: NKF.END,
-  CHAPTERS: [[0, 'La peluquería'], [NKT.A, 'Títulos'], [NKC.A, 'El cuartel'], [NKV.A, 'El viaje'], [NKA.A, 'Cerro Navia'], [NKG.A, '¿Corte o solo las puntas?'], [NKD.A, 'El duelo'], [NKN.A, 'La neblina'], [NKE.A, 'El atardecer'], [NKF.A, 'Fin']],
+  DUR: NKF.END + NK_INS.D,
+  CHAPTERS: [[0, 'La peluquería'], [NKT.A, 'Títulos'], [NKC.A, 'El cuartel'], [NKV.A, 'El viaje'], [NKA.A, 'Cerro Navia'], [NK_INS.A, 'La tortuga y los quiltros'], ...[[NKG.A, '¿Corte o solo las puntas?'], [NKD.A, 'El duelo'], [NKN.A, 'La neblina'], [NKE.A, 'El atardecer'], [NKF.A, 'Fin']].map(([t, n]) => [t + NK_INS.D, n])],
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '700 20px "Josefin Sans"', '20px "Pacifico"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"'],
   load: [['Barriendo el cuartel de A.G.U.A.…', () => cuartelPaint()], ['Abriendo la Peluquería Nack…', () => peluPaint()], ['Pintando la calle Araucanía…', () => callePaintCN()],
     ['Afinando las voces…', () => { FILM.bleeps = dlgPrep(DLG).concat(...LABELS.map(labelBleeps)); }]],
   door: () => 0,
-  events: () => filmEventsN(), audioInit: () => filmAudioInitN(), beds: (t, n) => filmBedsN(t, n), fade: t => 1 - sm((t - (NKF.END - 2.8)) / 2.8),
+  events: () => { const E = filmEventsN().map(([t, f]) => [t >= NK_INS.A ? t + NK_INS.D : t, f]).concat(filmEventsTortuga()); for (const b of FILM.bleeps) E.push([b.t, a => bleep(a, b)]); return E; },
+  audioInit: () => filmAudioInitN(), beds: (t, n) => filmBedsN(t >= NK_INS.A + NK_INS.D ? t - NK_INS.D : t >= NK_INS.A ? NK_INS.A - .01 : t, n), fade: t => 1 - sm((t - (NKF.END + NK_INS.D - 2.8)) / 2.8),
   draw(t) {
-    POS = {}; if (typeof noxBegin === 'function') noxBegin();
+    POS = {}; NK_TNOW = t; if (typeof noxBegin === 'function') noxBegin();
     drawSeqN(t);
     dlgDraw(DLG, t, { anchor: d => POS[d.who] ?? 0 }); for (const L of LABELS) labelDraw(L, t);
   },

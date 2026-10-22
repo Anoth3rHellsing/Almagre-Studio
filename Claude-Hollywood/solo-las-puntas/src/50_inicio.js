@@ -8,7 +8,7 @@ const NKC = { A: 42.0, PROB: 43.4, FICHA: 46.8, EXCTO: 47.4, PELU: 50.4, VEZ: 52
 const NKV = { A: 74.0, END: 84.0 };
 const RAM = { spy: true, feet: true };
 /* ¿está hablando? (mientras se escribe su frase): para mover la boca */
-function npHabla(who, t) { if (typeof DLG === 'undefined') return false; for (const d of DLG) if (d.who === who && t >= d.t && t < d.t + (d.tw ?? 1)) return Math.floor(t * 8) % 2 === 0; return false; }
+function npHabla(who, t) { if (typeof DLG === 'undefined') return false; if (typeof NK_TNOW === 'number') t = NK_TNOW; for (const d of DLG) if (d.who === who && t >= d.t && t < d.t + (d.tw ?? 1)) return Math.floor(t * 8) % 2 === 0; return false; }
 /* Don Nack sentado en su silla, de cara o de espaldas (spin: 0 de cara · π de espaldas) */
 function nackSilla(put_, t, f, spin, o = {}) { const { x, z } = NPL.CHAIR, back = Math.cos(spin) < 0;
   put_(z, () => { if (back) { pxDraw('nack', f, x, 40, z + 4); npSilla(t, x, z, { spin }); } else npSilla(t, x, z, { spin, strap: o.strap, after: () => { pxDraw('nack', f, x, 40, z - 4); posMark('nack', x, 40, z, 110); } }); }); }
