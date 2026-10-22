@@ -948,3 +948,32 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - 659 eventos de audio;
   - diálogos sin solapes;
   - −15,0 LUFS integrados, pico 0,95.
+
+## Solo las puntas (especial de Ramiro Lagos fuera de canon, 4:00)
+- **Un especial fuera de canon deja su reparto fuera del catálogo.** Don Nack y los Rulos se declaran en el propio especial (`solo-las-puntas/src/05_nack.js`, `ELENCO.nack` y `ELENCO.rulo`), no en `personajes/src/elenco.js`. Así no aparecen en otras películas ni en el catálogo.
+- **Un objeto-personaje se diseña desde su forma de trabajar.** Las tijeras están de pie sobre las hojas:
+  - las hojas son las piernas, y abrirlas sirve para andar (`step`) y para cortar (`open`);
+  - los aros son las gafas, con los ojos dentro;
+  - el peinado es su punto débil: el tupé tiene tres estados (`frizz` 0, 1 y 2).
+- **La regla del mundo, local y visible:** la camanchaca (la niebla de la costa chilena) encrespa el tupé.
+  - Se enseña en el prólogo, cuando un Rulo abre la ventana.
+  - En el clímax es la misma ventana, y Ramiro es de A.G.U.A.
+- **Un mapa de broma necesita costa de verdad.** La cinta de Chile recorre una lista de puntos de la costa del Pacífico (lon, lat) medida por longitud de arco. El avance `prog` corta la cinta en cualquier punto y el ancho se saca de la normal hacia el interior. Al encogerse, un muelle amortiguado la deja pasar un poco de largo antes de volver (`progAt`).
+- **Una ladera llena de casas se hace por gradas.** Para cada x, las casas se apilan desde el suelo de la ladera hasta la calle; las de más abajo van un poco más cerca y todas quedan detrás de la vía del ascensor. Con una sola fila de casas, la ladera era un triángulo marrón vacío.
+- **Lo que está delante tapa la acción:**
+  - las casas en primer plano tapaban la estación del ascensor;
+  - las escaleras de colores seguían el mismo trazado que la vía y la tapaban;
+  - la baranda del mirador quedaba por delante de quien estaba en la puerta;
+  - la silla de barbero tapaba el ventanal donde acaba el duelo.
+
+  Se arregla recolocando, no con la cámara: hay que mirar qué hay entre la cámara y el personaje en cada plano.
+- **Un nombre de otra película entra con los préstamos.** `drawSeq` ya existía en un módulo prestado; el del especial se llama `drawSeqN`. Igual que `ROSA` y `TET`, que viven en el montaje de *Licencia para graznar* y no en sus decorados.
+- **Un recorrido con `.entries()` desestructura el índice:** `for (const [i, dx] of [[0, -1], [1, 1]].entries())` da a `dx` el par entero y los Rulos de los títulos desaparecían. Lo correcto es `[-1, 1].entries()`.
+- **Verificado:**
+  - barrido cada 0,25 s sin errores;
+  - 2398 eventos de audio;
+  - diálogos sin solapes;
+  - unos 4 ms por fotograma;
+  - −16 LUFS integrados, pico 0,95.
+
+  El cuartel, que solo tenía voces, quedaba en −21; se le puso debajo el tema de espías sin melodía.
