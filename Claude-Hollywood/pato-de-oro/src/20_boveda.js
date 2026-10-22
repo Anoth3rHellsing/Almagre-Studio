@@ -1,0 +1,248 @@
+/* =====================================================================
+   EL PATO DE ORO · LA BÓVEDA CAUDAL (bajo Ciudad Rejilla) y EL SÓTANO DE SINERGIA
+   Cuatro decorados que comparten texturas (se pintan una vez en bovedaPaint()):
+   1. LA GALERÍA (drawGaleria) · planta en cm, la cámara mira hacia +z:
+        sala de mármol x −900…900, z −200…1600 (fondo), techo de casetones a y −460;
+        el fondo: cinco hornacinas con vitrinas iluminadas (x −640, −320, 0, 320, 640) y el friso «BÓVEDA CAUDAL · CUSTODIA DESDE 1962»;
+        las paredes laterales con pilastras de mármol verde y apliques; a la izquierda el despacho (puerta de cristal esmerilado, z 700…900)
+        y el reloj (z 1200); a la derecha el arco de salida al pasillo (z 600…860) con la luz roja;
+        en el centro, dos pedestales: el Pato de Oro en (−110, 1000) y el sitio de «la pareja» en (110, 1000); cordones de terciopelo;
+        la araña dorada en (0, y −380, 900). Personajes de pie en y 0 entre z 500 y 1300.
+        o: clock ('23:52'), office (0…1 puerta del despacho), alarm (0…1 la luz roja que gira), statue ({x, z, …} o false), pareja (fn),
+           exitDoor (0…1: la reja del arco baja), lockdown (0…1: las persianas de acero bajan sobre las vitrinas), items, fx.
+   2. EL PASILLO DE LOS LÁSERES (drawPasillo): corredor de acero x −260…260, z 0…2400, techo y −330; rejilla en el suelo;
+        al fondo, la puerta acorazada redonda vista desde dentro. o.lasers = [{z, y0, y1, on, hit}], o.sensors (n apagados), o.vent (0…1 la rejilla
+        del techo abierta en z 1200), o.door (0…1 abierta), o.red (0…1 alarma).
+   3. EL FOSO (drawFoso): sala de piedra x −900…900, z 0…2000; el suelo de este lado hasta z 900, el foso de agua entre z 900 y 1300 (agua a y 70),
+        la pasarela de acero x −45…45 cruzando el foso, el otro lado hasta la puerta acorazada en el fondo (z 2000, radio 260, abriéndose o cerrándose).
+        o.water ({rings}), o.door (0…1), o.count (texto de la cuenta atrás), o.gold (0…1 agua dorada), items, fx.
+   4. LA PUERTA POR FUERA (drawPuertaFuera): pasillo de hormigón del sótano de Rejilla con la puerta acorazada empotrada (z 1000, radio 260)
+        y su cerradura de tiempo: dial grande, pantalla con «CERRADURA DE TIEMPO · 100 AÑOS» y la cuenta. Personajes en y 0 entre z 500 y 900.
+   5. EL SÓTANO DE SINERGIA (drawSotano): hormigón, bombilla colgada, trastos (archivadores viejos, cajas, un ventilador, una papelera),
+        el montacargas al fondo (o.lift 0…1 baja).
+   ===================================================================== */
+const BV = { X: 900, ZB: 1600, Z0: -200, CE: -460, VIT: [-640, -320, 0, 320, 640], PED: [[-110, 1000], [110, 1000]], OFF: { z0: 700, z1: 900, h: 300 }, EXIT: { z0: 600, z1: 860, h: 300 }, CLOCK: 1200 };
+const PS2 = { X: 260, Z1: 2400, CE: -330 };
+const FS = { X: 900, ZB: 2000, Z0: 0, CE: -520, M0: 900, M1: 1300, WY: 18, PW: 45, DR: 260 };
+const BVX = {};
+function bovedaPaint() {
+  /* mármol crema de las paredes con zócalo verde y filete dorado */
+  const wall = (w, seed) => { const T = matMarble(w, 460, { seed, c: [232, 224, 206], veins: 26 }), g = T.g;
+    g.fillStyle = 'rgb(38,82,62)'; g.fillRect(0, 380, w, 80); g.fillStyle = 'rgba(255,255,255,.08)'; for (let x = 0; x < w; x += 60) g.fillRect(x, 380, 2, 80);
+    g.fillStyle = 'rgb(206,166,70)'; g.fillRect(0, 374, w, 6); g.fillRect(0, 40, w, 4); g.fillStyle = 'rgb(160,120,44)'; g.fillRect(0, 380, w, 2);
+    texShade(T, [90, 70, 60], .1); return T; };
+  BVX.muro = wall(1800, 901); BVX.muroL = wall(1800, 902);
+  /* el suelo: damero de mármol crema y verde con junta dorada, pulido */
+  BVX.suelo = (() => { const T = tex(1800, 1800, 1), g = T.g, r = mulberry32(903); for (let y = 0; y < 1800; y += 100) for (let x = 0; x < 1800; x += 100) { const d = ((x + y) / 100) % 2; g.fillStyle = d ? 'rgb(44,90,68)' : 'rgb(232,226,212)'; g.fillRect(x, y, 100, 100);
+      g.strokeStyle = d ? 'rgba(120,170,140,.35)' : 'rgba(150,140,130,.3)'; g.lineWidth = 1; for (let k = 0; k < 2; k++) { g.beginPath(); let px = x + r() * 100, py = y + r() * 100; g.moveTo(px, py); for (let j = 0; j < 6; j++) { px += (r() - .5) * 40; py += (r() - .3) * 30; g.lineTo(px, py); } g.stroke(); } }
+    g.strokeStyle = 'rgb(206,166,70)'; g.lineWidth = 2; for (let k = 0; k <= 1800; k += 100) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 1800); g.moveTo(0, k); g.lineTo(1800, k); g.stroke(); }
+    texShade(T, [60, 50, 50], .12); return T; })();
+  /* el techo de casetones (madera oscura con molduras doradas) */
+  BVX.techo = (() => { const T = tex(1800, 1800, .8), g = T.g; g.fillStyle = 'rgb(56,40,32)'; g.fillRect(0, 0, 1800, 1800); for (let y = 0; y < 1800; y += 150) for (let x = 0; x < 1800; x += 150) { g.fillStyle = 'rgb(76,56,44)'; g.fillRect(x + 14, y + 14, 122, 122); g.fillStyle = 'rgb(40,28,24)'; g.fillRect(x + 30, y + 30, 90, 90); g.fillStyle = 'rgb(206,166,70)'; g.fillRect(x + 72, y + 72, 6, 6); } return T; })();
+  /* acero del pasillo: paneles con remaches, y la rejilla del suelo */
+  BVX.acero = (() => { const T = matSteel(2400, 330, { seed: 904, c: [120, 126, 134], bands: [[.3, .05], [.8, .04]] }), g = T.g; for (let x = 0; x < 2400; x += 200) { g.fillStyle = 'rgba(30,34,40,.6)'; g.fillRect(x, 0, 3, 330); for (let y = 12; y < 330; y += 40) { g.fillStyle = 'rgba(220,226,232,.6)'; g.fillRect(x + 8, y, 3, 3); g.fillRect(x + 190, y, 3, 3); } } g.fillStyle = 'rgba(30,34,40,.5)'; g.fillRect(0, 300, 2400, 30); return T; })();
+  BVX.rejilla = (() => { const T = tex(520, 2400, 1), g = T.g; g.fillStyle = 'rgb(40,44,50)'; g.fillRect(0, 0, 520, 2400); g.fillStyle = 'rgb(96,102,110)'; for (let y = 0; y < 2400; y += 14) g.fillRect(0, y, 520, 4); for (let x = 0; x < 520; x += 40) g.fillRect(x, 0, 3, 2400); return T; })();
+  BVX.techoP = matSteel(520, 2400, { seed: 905, c: [70, 74, 82], vert: true });
+  /* piedra del foso y hormigón del sótano */
+  BVX.piedra = (() => { const T = tex(1800, 520, 1), g = T.g, r = mulberry32(906); g.fillStyle = 'rgb(96,92,86)'; g.fillRect(0, 0, 1800, 520); for (let y = 0; y < 520; y += 52) { const off = (y / 52) % 2 ? 0 : 60; for (let x = -off; x < 1800; x += 120) { g.fillStyle = cssc(shc([128, 122, 112], (r() - .5) * .25)); g.fillRect(x + 2, y + 2, 116, 48); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x + 4, y + 4, 100, 6); } } texShade(T, [60, 60, 70], .2); return T; })();
+  BVX.losa = (() => { const T = tex(1800, 2000, .8), g = T.g, r = mulberry32(907); for (let y = 0; y < 2000; y += 120) for (let x = 0; x < 1800; x += 120) { g.fillStyle = cssc(shc([150, 142, 130], (r() - .5) * .2)); g.fillRect(x + 2, y + 2, 116, 116); } texShade(T, [70, 66, 70], .15); return T; })();
+  BVX.horm = matConcrete(2400, 500, { seed: 908, c: [140, 140, 136], slab: 160 });
+  BVX.hormS = matConcrete(2400, 1600, { seed: 909, c: [120, 118, 114], slab: 200 });
+}
+/* ---------- piezas ---------- */
+/* una vitrina en su hornacina: peana, urna de cristal, foco y el objeto */
+function vitrinaObj(kind, cx, cy, s, t) { ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); const G = ORO.G, g = ORO.g, Y = ORO.Y;
+  if (kind === 'lingotes') { for (const [x, y] of [[-26, 0], [0, 0], [26, 0], [-13, -12], [13, -12], [0, -24]]) { ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 14, y); ctx.lineTo(x + 14, y); ctx.lineTo(x + 10, y - 12); ctx.lineTo(x - 10, y - 12); ctx.fill(); ctx.fillStyle = G; ctx.fillRect(x - 10, y - 12, 20, 3); ctx.fillStyle = Y; ctx.fillRect(x - 8, y - 11, 6, 1.5); } }
+  else if (kind === 'despertador') { ctx.fillStyle = G; ctx.beginPath(); ctx.arc(0, -22, 20, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(250,244,226)'; ctx.beginPath(); ctx.arc(0, -22, 15, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(40,30,20)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(0, -33); ctx.moveTo(0, -22); ctx.lineTo(8, -22); ctx.stroke(); for (const sx of [-1, 1]) { ctx.fillStyle = G; ctx.beginPath(); ctx.arc(sx * 14, -42, 7, 0, TAU); ctx.fill(); ctx.fillRect(sx * 14 - 2, 0 - 6, 4, 6); } }
+  else if (kind === 'diente') { ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(-14, -40); ctx.quadraticCurveTo(0, -48, 14, -40); ctx.lineTo(12, -18); ctx.lineTo(8, 0); ctx.lineTo(2, -14); ctx.lineTo(-2, -14); ctx.lineTo(-8, 0); ctx.lineTo(-12, -18); ctx.fill(); ctx.fillStyle = Y; ctx.fillRect(-9, -38, 5, 10); }
+  else if (kind === 'trofeo') { ctx.fillStyle = G; ctx.fillRect(-16, -8, 32, 8); ctx.fillRect(-4, -26, 8, 18); ctx.beginPath(); ctx.moveTo(-18, -56); ctx.lineTo(18, -56); ctx.quadraticCurveTo(16, -26, 0, -26); ctx.quadraticCurveTo(-16, -26, -18, -56); ctx.fill(); ctx.strokeStyle = G; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-20, -46, 7, PI * .5, PI * 1.5); ctx.stroke(); ctx.beginPath(); ctx.arc(20, -46, 7, -PI * .5, PI * .5); ctx.stroke();
+    ctx.fillStyle = 'rgb(60,40,10)'; ctx.font = '700 4.5px "Space Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText('EMPLEADO', 0, -46); ctx.fillText('DEL MES', 0, -41); ctx.fillText('1984', 0, -35); }
+  else if (kind === 'copa') { ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(-14, -50); ctx.lineTo(14, -50); ctx.lineTo(4, -24); ctx.lineTo(4, -6); ctx.lineTo(12, 0); ctx.lineTo(-12, 0); ctx.lineTo(-4, -6); ctx.lineTo(-4, -24); ctx.fill(); ctx.fillStyle = Y; ctx.fillRect(-9, -48, 4, 14); }
+  else if (kind === 'telefono') { ctx.fillStyle = G; ctx.fillRect(-20, -14, 40, 14); ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(14, -14); ctx.lineTo(10, -22); ctx.lineTo(-10, -22); ctx.fill(); ctx.fillRect(-24, -30, 48, 7); ctx.fillStyle = 'rgb(250,244,226)'; ctx.beginPath(); ctx.arc(0, -8, 5, 0, TAU); ctx.fill(); }
+  ctx.restore(); }
+function vitrina(t, x, z, kind, o = {}) {
+  const s = PS(z), lit = o.lit ?? 1;
+  box3({ x0: x - 70, x1: x + 70, y0: -110, y1: 0, z0: z - 40, z1: z + 40 }, { front: [52, 40, 34], top: [206, 166, 70], left: [40, 30, 26], right: [40, 30, 26] });
+  { const p = PJ(x, -60, z - 41); ctx.fillStyle = ORO.g; ctx.fillRect(p[0] - 24 * s, p[1] - 6 * s, 48 * s, 12 * s); ctx.fillStyle = 'rgb(60,40,10)'; ctx.font = `700 ${5 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.label ?? kind.toUpperCase(), p[0], p[1]); }
+  /* el objeto (a escala de mundo) y la urna */
+  { const c = PJ(x, -112, z), k = s * (o.k ?? 1.3); vitrinaObj(kind, c[0], c[1], k, t); }
+  { const P = poly3([[x - 60, -230, z - 34], [x + 60, -230, z - 34], [x + 60, -112, z - 34], [x - 60, -112, z - 34]]); if (P) { ctx.fillStyle = `rgba(210,236,240,${.12})`; ctx.fill(P); ctx.strokeStyle = 'rgba(206,166,70,.9)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.stroke(P); }
+    const a = PJ(x - 50, -220, z - 35), b = PJ(x - 34, -130, z - 35); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] + 8 * s, a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(b[0] - 8 * s, b[1]); ctx.fill(); }
+  box3({ x0: x - 64, x1: x + 64, y0: -238, y1: -230, z0: z - 38, z1: z + 38 }, { front: [206, 166, 70], top: [226, 190, 96] });
+  if (lit > .01) { const c = PJ(x, -170, z); LGT(c[0], c[1], 140 * s, '255,226,150', .5 * lit); }
+}
+/* la araña dorada colgada del techo (velas eléctricas) */
+function arana(t, x, y, z, k = 1) { const s = PS(z) * k; epLine([x, BV.CE, z], [x, y - 60, z], 2, 'rgb(150,110,40)'); const c = PJ(x, y, z);
+  ctx.strokeStyle = ORO.G; ctx.lineWidth = Math.max(1, 3 * s); ctx.beginPath(); ctx.ellipse(c[0], c[1], 90 * s, 18 * s, 0, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.ellipse(c[0], c[1] - 30 * s, 50 * s, 10 * s, 0, 0, TAU); ctx.stroke();
+  for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2, px = c[0] + Math.cos(a) * 90 * s, py = c[1] + Math.sin(a) * 18 * s; ctx.fillStyle = 'rgb(250,246,230)'; ctx.fillRect(px - 2 * s, py - 14 * s, 4 * s, 12 * s); ctx.fillStyle = 'rgb(255,226,140)'; ctx.beginPath(); ctx.arc(px, py - 17 * s, 3 * s, 0, TAU); ctx.fill(); LGT(px, py - 17 * s, 40 * s, '255,214,130', .5); }
+  ctx.fillStyle = ORO.g; ctx.beginPath(); ctx.arc(c[0], c[1] + 10 * s, 12 * s, 0, TAU); ctx.fill(); LGT(c[0], c[1], 500 * s, '255,214,140', .25); }
+/* un cordón de terciopelo entre dos postes dorados */
+function cordon(x0, z0, x1, z1) { for (const [x, z] of [[x0, z0], [x1, z1]]) { epLine([x, 0, z], [x, -80, z], 6, 'rgb(206,166,70)'); const p = PJ(x, -84, z), s = PS(z); ctx.fillStyle = ORO.Y; ctx.beginPath(); ctx.arc(p[0], p[1], 5 * s, 0, TAU); ctx.fill(); }
+  const a = PJ(x0, -76, z0), b = PJ(x1, -76, z1), m = PJ((x0 + x1) / 2, -50, (z0 + z1) / 2), s = PS((z0 + z1) / 2); ctx.strokeStyle = 'rgb(160,24,40)'; ctx.lineWidth = Math.max(1.5, 5 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(m[0], m[1], b[0], b[1]); ctx.stroke(); }
+/* la luz giratoria de alarma (en el mundo) */
+function sirena(t, x, y, z, a) { if (a <= .01) return; const s = PS(z), p = PJ(x, y, z), ang = t * 7; ctx.fillStyle = `rgba(255,60,50,${.6 + .4 * a})`; ctx.beginPath(); ctx.arc(p[0], p[1], 10 * s, PI, TAU); ctx.fill(); ctx.fillStyle = 'rgb(60,60,66)'; ctx.fillRect(p[0] - 12 * s, p[1], 24 * s, 5 * s);
+  LGT(p[0] + Math.cos(ang) * 200 * s, p[1] + 40 * s, 400 * s, '255,40,30', .5 * a * (.5 + .5 * Math.max(0, Math.cos(ang)))); LGT(p[0], p[1], 60 * s, '255,60,50', .8 * a); }
+/* la puerta acorazada redonda: de frente en el plano z, centro (x, y), radio r; open 0…1 (gira sobre la bisagra de la izquierda y se aparta) */
+function puertaRedonda(t, x, y, z, r, o = {}) { const s = PS(z), c = PJ(x, y, z), R = r * s, op = clamp(o.open ?? 0);
+  /* el marco empotrado */ ctx.fillStyle = 'rgb(70,74,80)'; ctx.beginPath(); ctx.arc(c[0], c[1], R * 1.14, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(30,30,34)'; ctx.beginPath(); ctx.arc(c[0], c[1], R * 1.02, 0, TAU); ctx.fill();
+  /* lo que hay detrás del hueco */ if (op > 0) { ctx.save(); ctx.beginPath(); ctx.arc(c[0], c[1], R, 0, TAU); ctx.clip(); const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], R); g.addColorStop(0, o.behind ?? 'rgb(255,230,170)'); g.addColorStop(1, 'rgb(90,70,50)'); ctx.fillStyle = g; ctx.fillRect(c[0] - R, c[1] - R, 2 * R, 2 * R); ctx.restore(); if (o.glow !== false) LGT(c[0], c[1], R * 2, '255,226,160', .5 * op); }
+  /* la hoja: se estrecha al girar y se desplaza a la izquierda */ const sq = Math.cos(op * 1.45), dx = -R * (1 - sq) * 1.05;
+  ctx.save(); ctx.translate(c[0] + dx, c[1]); ctx.scale(Math.max(.06, sq), 1);
+  const g2 = ctx.createRadialGradient(-R * .3, -R * .3, R * .1, 0, 0, R); g2.addColorStop(0, 'rgb(196,200,208)'); g2.addColorStop(1, 'rgb(110,114,122)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgb(80,84,92)'; ctx.lineWidth = Math.max(1, 6 * s); for (const k of [.92, .72]) { ctx.beginPath(); ctx.arc(0, 0, R * k, 0, TAU); ctx.stroke(); }
+  for (let i = 0; i < 12; i++) { const a = i * TAU / 12; ctx.fillStyle = 'rgb(220,224,230)'; ctx.beginPath(); ctx.arc(Math.cos(a) * R * .82, Math.sin(a) * R * .82, R * .04, 0, TAU); ctx.fill(); }
+  /* la rueda grande de tres radios y el dial */ const wa = o.wheel ?? 0; ctx.strokeStyle = ORO.G; ctx.lineWidth = Math.max(2, R * .06); for (let i = 0; i < 3; i++) { const a = wa + i * TAU / 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * R * .5, Math.sin(a) * R * .5); ctx.stroke(); ctx.fillStyle = ORO.Y; ctx.beginPath(); ctx.arc(Math.cos(a) * R * .5, Math.sin(a) * R * .5, R * .05, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = ORO.G; ctx.beginPath(); ctx.arc(0, 0, R * .14, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(244,236,214)'; ctx.beginPath(); ctx.arc(0, 0, R * .1, 0, TAU); ctx.fill();
+  ctx.fillStyle = ORO.G; ctx.font = `${R * .14}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('CAUDAL & HIJOS · 1962', 0, R * .66);
+  ctx.restore();
+  /* los cerrojos que entran y salen */ const bolt = clamp(1 - op * 3); ctx.fillStyle = 'rgb(200,204,212)'; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + PI / 8; ctx.save(); ctx.translate(c[0] + Math.cos(a) * R * 1.0, c[1] + Math.sin(a) * R * 1.0); ctx.rotate(a); ctx.fillRect(-R * .06 * bolt, -R * .025, R * .14 * bolt, R * .05); ctx.restore(); }
+}
+/* la cerradura de tiempo: pantalla con la cuenta y el dial grande (para el plano de Fermín) */
+function cerraduraTiempo(t, x, y, z, o = {}) { const s = PS(z), p = PJ(x, y, z);
+  ctx.fillStyle = 'rgb(50,52,58)'; ctx.fillRect(p[0] - 70 * s, p[1] - 110 * s, 140 * s, 220 * s); ctx.strokeStyle = 'rgb(206,166,70)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.strokeRect(p[0] - 70 * s, p[1] - 110 * s, 140 * s, 220 * s);
+  ctx.fillStyle = 'rgb(16,20,18)'; ctx.fillRect(p[0] - 60 * s, p[1] - 100 * s, 120 * s, 50 * s); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgb(255,90,70)'; ctx.font = `700 ${8 * s}px "Space Mono", monospace`; ctx.fillText('CERRADURA DE TIEMPO', p[0], p[1] - 90 * s); ctx.font = `700 ${18 * s}px "Space Mono", monospace`; ctx.fillStyle = o.green ? 'rgb(120,255,140)' : (Math.floor(t * 2) % 2 ? 'rgb(255,90,70)' : 'rgb(255,170,150)'); ctx.fillText(o.count ?? '100 AÑOS', p[0], p[1] - 70 * s);
+  const c = [p[0], p[1] + 30 * s], R = 44 * s; ctx.fillStyle = ORO.g; ctx.beginPath(); ctx.arc(c[0], c[1], R, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(244,236,214)'; ctx.beginPath(); ctx.arc(c[0], c[1], R * .82, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgb(40,30,20)'; for (let i = 0; i < 40; i++) { const a = i * TAU / 40 + (o.spin ?? 0), r0 = R * (i % 5 ? .72 : .62); ctx.save(); ctx.translate(c[0] + Math.cos(a) * r0, c[1] + Math.sin(a) * r0); ctx.rotate(a); ctx.fillRect(0, -.5 * s, R * .1, Math.max(1, s)); ctx.restore(); }
+  ctx.font = `700 ${7 * s}px "Space Mono", monospace`; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 - PI / 2 + (o.spin ?? 0); ctx.fillText(String(i * 25).padStart(2, '0'), c[0] + Math.cos(a) * R * .48, c[1] + Math.sin(a) * R * .48); }
+  ctx.fillStyle = ORO.G; ctx.beginPath(); ctx.arc(c[0], c[1], R * .2, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(220,40,40)'; ctx.beginPath(); ctx.moveTo(c[0], c[1] - R * 1.02); ctx.lineTo(c[0] - 4 * s, c[1] - R * 1.18); ctx.lineTo(c[0] + 4 * s, c[1] - R * 1.18); ctx.fill();
+  return c; }
+/* un láser rojo entre dos puntos 3D, con su brillo; o.k = intensidad */
+function laser(a, b, k = 1) { if (k <= .01) return; const A = PJ(...a), B = PJ(...b), s = PS((a[2] + b[2]) / 2);
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,40,40,${.25 * k})`; ctx.lineWidth = Math.max(3, 10 * s); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  ctx.strokeStyle = `rgba(255,120,110,${.9 * k})`; ctx.lineWidth = Math.max(1, 2.2 * s); ctx.stroke(); ctx.restore(); LGT((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, Math.hypot(B[0] - A[0], B[1] - A[1]) * .6, '255,40,40', .18 * k); }
+/* ---------- 1 · la galería ---------- */
+function drawGaleria(t, o = {}) {
+  lightsBegin(); T0(); const X = BV.X, ZB = BV.ZB, CE = BV.CE, zc = Math.max(BV.Z0, CAM.z + 20), us = (zc - BV.Z0) / (ZB - BV.Z0); fill('#120e0c');
+  hplane(BVX.techo, -X, X, BV.Z0, ZB, CE); hplane(BVX.suelo, -X, X, BV.Z0, ZB, 0);
+  /* la alfombra roja del centro, hasta los pedestales (geometría: en la textura se torcía con el estirado de las tiras) */
+  { const zn = Math.max(BV.Z0, CAM.z + 15); for (const [x0, x1, c] of [[-150, 150, 'rgb(206,166,70)'], [-140, 140, 'rgb(150,28,44)']]) { const P = poly3([[x0, -.5, zn], [x1, -.5, zn], [x1, -.5, 900], [x0, -.5, 900]]); if (P) { ctx.fillStyle = c; ctx.fill(P); } } }
+  /* el fondo con las hornacinas (troqueladas) */
+  wallHoles(BVX.muro, [-X, ZB], [X, ZB], CE, 0, BV.VIT.map(x => [x - 110 + X, x + 110 + X, -330, 0]));
+  for (const x of BV.VIT) { holeReveal('z', ZB - 60, x - 110, x + 110, -330, 0, 60, [196, 186, 168]); const a = PJ(x - 110, -330, ZB), b = PJ(x + 110, 0, ZB); ctx.fillStyle = 'rgb(70,24,30)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    const P = poly3([[x - 110, -330, ZB - 60], [x + 110, -330, ZB - 60], [x, -400, ZB - 60]]); if (P) { ctx.fillStyle = 'rgb(206,166,70)'; ctx.fill(P); } }
+  /* el friso con las letras */ { const p = PJ(0, -420, ZB - 2), s = PS(ZB); ctx.fillStyle = 'rgb(60,40,30)'; ctx.fillRect(p[0] - 470 * s, p[1] - 26 * s, 940 * s, 52 * s); ctx.fillStyle = ORO.G; ctx.font = `${44 * s}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BÓVEDA CAUDAL · CUSTODIA DESDE 1962', p[0], p[1] + 2 * s); }
+  /* las paredes de los lados: la izquierda con el despacho, la derecha con el arco de salida */
+  { const O = BV.OFF, E = BV.EXIT;
+    wallHoles(BVX.muroL, [-X, zc], [-X, ZB], CE, 0, [[O.z0 - zc, O.z1 - zc, -O.h, 0]], { u0: us });
+    wallHoles(BVX.muroL, [X, ZB], [X, zc], CE, 0, [[ZB - E.z1, ZB - E.z0, -E.h, 0]], { u1: 1 - us });
+    /* el despacho: luz cálida detrás del cristal esmerilado; la puerta se abre hacia dentro */
+    { const op = clamp(o.office ?? 0), P = poly3([[-X, -O.h, O.z0], [-X, -O.h, O.z1], [-X, 0, O.z1], [-X, 0, O.z0]]); if (P) { ctx.fillStyle = 'rgb(255,214,150)'; ctx.fill(P); }
+      const ang = op * 1.2, zz = O.z0 + (O.z1 - O.z0) * Math.cos(ang), xx = -X + (O.z1 - O.z0) * Math.sin(ang), Q = poly3([[-X, -O.h, O.z0], [xx, -O.h, zz], [xx, 0, zz], [-X, 0, O.z0]]);
+      if (Q) { ctx.fillStyle = 'rgb(70,50,36)'; ctx.fill(Q); } const G3 = poly3([[lerp(-X, xx, .15), -O.h + 30, lerp(O.z0, zz, .15)], [lerp(-X, xx, .85), -O.h + 30, lerp(O.z0, zz, .85)], [lerp(-X, xx, .85), -O.h + 170, lerp(O.z0, zz, .85)], [lerp(-X, xx, .15), -O.h + 170, lerp(O.z0, zz, .15)]]); if (G3) { ctx.fillStyle = 'rgba(240,232,210,.85)'; ctx.fill(G3); }
+      if (op < .5) { const p = PJ(-X + 2, -O.h + 90, (O.z0 + O.z1) / 2), s = PS(O.z0); ctx.fillStyle = 'rgb(150,110,40)'; ctx.font = `${12 * s}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.fillText('DESPACHO', p[0], p[1] - 8 * s); ctx.fillText('D. CAUDAL', p[0], p[1] + 8 * s); }
+      { const p = PJ(-X + 4, -O.h / 2, O.z1 - 30); LGT(p[0], p[1], 300 * PS(O.z1), '255,200,130', .3 + .4 * op); } }
+    /* el arco de salida: luz roja y, si se cierra, la reja de acero que baja */
+    { const P = poly3([[X, -E.h, E.z1], [X, -E.h, E.z0], [X, 0, E.z0], [X, 0, E.z1]]); if (P) { ctx.fillStyle = 'rgb(50,20,22)'; ctx.fill(P); } const d = clamp(o.exitDoor ?? 0);
+      if (d > 0) { const yb = -E.h + E.h * d; for (let z = E.z0 + 10; z < E.z1; z += 26) epLine([X - 2, -E.h, z], [X - 2, yb, z], 5, 'rgb(150,156,166)'); epLine([X - 2, yb, E.z0], [X - 2, yb, E.z1], 8, 'rgb(120,126,136)'); }
+      const p = PJ(X - 4, -E.h - 30, (E.z0 + E.z1) / 2), s = PS(E.z0); ctx.fillStyle = 'rgb(40,160,90)'; ctx.fillRect(p[0] - 20 * s, p[1] - 8 * s, 40 * s, 16 * s); ctx.fillStyle = '#fff'; ctx.font = `700 ${7 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SALIDA', p[0], p[1]); }
+    /* el reloj de la pared izquierda */ { const p = PJ(-X + 2, -300, BV.CLOCK), s = PS(BV.CLOCK); ctx.fillStyle = 'rgb(30,26,24)'; ctx.fillRect(p[0] - 40 * s, p[1] - 18 * s, 80 * s, 36 * s); ctx.strokeStyle = ORO.G; ctx.lineWidth = Math.max(1, 3 * s); ctx.strokeRect(p[0] - 40 * s, p[1] - 18 * s, 80 * s, 36 * s);
+      ctx.fillStyle = 'rgb(255,120,90)'; ctx.font = `700 ${22 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.clock ?? '23:52', p[0], p[1]); } }
+  /* pilastras de mármol verde y apliques */
+  for (const side of [-1, 1]) for (const z of [300, 1000, 1450]) { if (side < 0 && z === 1000 && false) continue; const x = side * X;
+    put(z + 40, () => { box3({ x0: side < 0 ? x : x - 40, x1: side < 0 ? x + 40 : x, y0: CE, y1: 0, z0: z - 40, z1: z + 40 }, { front: [44, 92, 70], left: [36, 76, 58], right: [36, 76, 58] }); box3({ x0: side < 0 ? x : x - 50, x1: side < 0 ? x + 50 : x, y0: CE, y1: CE + 30, z0: z - 50, z1: z + 50 }, { front: [206, 166, 70], left: [170, 130, 50], right: [170, 130, 50], bottom: [150, 110, 40] });
+      const p = PJ(x - side * 46, -260, z - 42), s = PS(z); ctx.fillStyle = ORO.G; ctx.fillRect(p[0] - 5 * s, p[1], 10 * s, 20 * s); ctx.fillStyle = 'rgb(255,236,190)'; ctx.beginPath(); ctx.arc(p[0], p[1] - 4 * s, 7 * s, 0, TAU); ctx.fill(); LGT(p[0], p[1], 160 * s, '255,214,140', .5); }); }
+  /* las vitrinas en sus hornacinas */
+  const kinds = [['lingotes', 'LINGOTES'], ['despertador', 'DESPERTADOR'], ['trofeo', 'EMPLEADO DEL MES'], ['diente', 'DIENTE DE ORO'], ['copa', 'COPA']];
+  BV.VIT.forEach((x, i) => put(ZB - 40, () => { vitrina(t, x, ZB - 50, kinds[i][0], { label: kinds[i][1] }); const sh = clamp(o.lockdown ?? 0); if (sh > 0) { const a = PJ(x - 110, -330, ZB - 70), b = PJ(x + 110, -330 + 330 * sh, ZB - 70); ctx.fillStyle = 'rgb(130,136,146)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(40,44,50,.5)'; for (let y = a[1]; y < b[1]; y += 8 * PS(ZB)) ctx.fillRect(a[0], y, b[0] - a[0], Math.max(1, PS(ZB))); } }));
+  /* los cordones y los pedestales */
+  put(820, () => cordon(-260, 820, 260, 820));
+  if (o.statue !== false) { const S = o.statue || {}; put(BV.PED[0][1], () => pedestal(t, BV.PED[0][0], BV.PED[0][1], { k: 1, ...S })); }
+  if (o.pareja) put(BV.PED[1][1], () => o.pareja(BV.PED[1][0], BV.PED[1][1]));
+  put(900, () => arana(t, 0, -380, 900));
+  sirena(t, X - 60, CE + 40, 700, o.alarm ?? 0); sirena(t, -X + 60, CE + 40, 1300, o.alarm ?? 0);
+  if (o.items) o.items(put, t);
+  flush();
+  if (o.fx) o.fx(t);
+  tint('70,50,40', .12);
+  if ((o.alarm ?? 0) > .01) tint('255,80,70', .18 * o.alarm * (.6 + .4 * Math.sin(t * 7)), 'multiply');
+  lightsComp(0); lightsComp(1);
+}
+/* ---------- 2 · el pasillo de los láseres ---------- */
+function drawPasillo(t, o = {}) {
+  lightsBegin(); T0(); const X = PS2.X, Z1 = PS2.Z1, CE = PS2.CE, zc = Math.max(0, CAM.z + 20), us = zc / Z1; fill('#0c0c10');
+  hplane(BVX.techoP, -X, X, 0, Z1, CE); hplane(BVX.rejilla, -X, X, 0, Z1, 0);
+  vplaneC(BVX.acero, [-X, zc], [-X, Z1], CE, 0, { u0: us }); vplaneC(BVX.acero, [X, Z1], [X, zc], CE, 0, { u1: 1 - us });
+  /* el fondo: el arco que da a la galería (luz cálida, el damero y una vitrina al fondo) */ { const P = poly3([[-X, CE, Z1], [X, CE, Z1], [X, 0, Z1], [-X, 0, Z1]]); if (P) { ctx.fillStyle = 'rgb(70,74,82)'; ctx.fill(P); }
+    const a = PJ(-150, -260, Z1 - 1), b = PJ(150, 0, Z1 - 1), s = PS(Z1); const g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, 'rgb(150,110,70)'); g.addColorStop(.7, 'rgb(236,214,170)'); g.addColorStop(1, 'rgb(200,180,150)'); ctx.fillStyle = g; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    ctx.fillStyle = 'rgb(44,90,68)'; for (let i = 0; i < 6; i++) ctx.fillRect(a[0] + i * (b[0] - a[0]) / 6, b[1] - 14 * s, (b[0] - a[0]) / 12, 14 * s); ctx.fillStyle = 'rgb(206,166,70)'; ctx.fillRect((a[0] + b[0]) / 2 - 20 * s, a[1] + 120 * s, 40 * s, 60 * s);
+    LGT((a[0] + b[0]) / 2, b[1] - 60 * s, 260 * s, '255,214,150', .2); }
+  /* tiras de luz en el techo y la rejilla de ventilación */
+  for (let z = 200; z < Z1; z += 400) put(z, () => { const a = PJ(-60, CE + 2, z), b = PJ(60, CE + 2, z + 30); ctx.fillStyle = 'rgb(220,236,255)'; ctx.fillRect(a[0], a[1], b[0] - a[0], Math.max(2, b[1] - a[1])); LGT((a[0] + b[0]) / 2, a[1], 260 * PS(z), '200,220,255', .35 * clamp((Z1 - z) / 1200)); });
+  { const z = 1200, v = clamp(o.vent ?? 0); put(z - 50, () => { const P = poly3([[-70, CE + 1, z - 50], [70, CE + 1, z - 50], [70, CE + 1, z + 50], [-70, CE + 1, z + 50]]); if (P) { ctx.fillStyle = 'rgb(20,20,24)'; ctx.fill(P); }
+      if (v < 1) { const yy = CE + 1 + v * 110, Q = poly3([[-70, yy, z - 50], [70, yy, z - 50], [70, CE + 1 + v * 20, z + 50], [-70, CE + 1 + v * 20, z + 50]]); if (Q) { ctx.fillStyle = 'rgb(150,156,166)'; ctx.fill(Q); ctx.strokeStyle = 'rgb(60,64,70)'; ctx.lineWidth = Math.max(1, 2 * PS(z)); ctx.stroke(Q); } } }); }
+  /* los sensores del techo (se apagan uno a uno) */
+  const ns = 6; for (let i = 0; i < ns; i++) { const z = 400 + i * 300, td = o.dead ? o.dead(i) : null, on = td === null || t < td; put(z, () => { box3({ x0: -20, x1: 20, y0: CE, y1: CE + 16, z0: z - 14, z1: z + 14 }, { front: [40, 42, 48], bottom: [30, 32, 36] }); const p = PJ(0, CE + 18, z - 15), s = PS(z); ctx.fillStyle = on ? (Math.floor(t * 3 + i) % 2 ? 'rgb(255,60,50)' : 'rgb(160,20,20)') : 'rgb(40,40,40)'; ctx.beginPath(); ctx.arc(p[0], p[1], 3 * s, 0, TAU); ctx.fill(); if (on) LGT(p[0], p[1], 30 * s, '255,40,30', .5); else { const u = t - td; if (u > 0 && u < .6) for (let k = 0; k < 6; k++) { ctx.fillStyle = 'rgb(255,220,120)'; ctx.fillRect(p[0] + (hsh(k, i) - .5) * 40 * s * u * 3, p[1] + u * u * 80 * s * hsh(k, 9), 2 * s, 2 * s); } } }); }
+  /* los láseres de pared a pared con sus emisores */
+  for (const L of o.lasers ?? []) put(L.z, () => { for (const x of [-X + 2, X - 2]) box3({ x0: x - 8, x1: x + 8, y0: (x < 0 ? L.y0 : L.y1) - 10, y1: (x < 0 ? L.y0 : L.y1) + 10, z0: L.z - 8, z1: L.z + 8 }, { front: [30, 30, 34], left: [20, 20, 24], right: [20, 20, 24] }); laser([-X + 8, L.y0, L.z], [X - 8, L.y1, L.z], L.on ?? 1); if (L.hit) L.hit(); });
+  if (o.items) o.items(put, t);
+  flush();
+  if (o.fx) o.fx(t);
+  tint('40,50,80', .2); if ((o.red ?? 0) > .01) tint('255,70,60', .2 * o.red * (.6 + .4 * Math.sin(t * 7)));
+  lightsComp(0); lightsComp(1);
+}
+/* ---------- 3 · el foso ---------- */
+function drawFoso(t, o = {}) {
+  lightsBegin(); T0(); const X = FS.X, ZB = FS.ZB, CE = FS.CE, zc = Math.max(FS.Z0, CAM.z + 20), us = (zc - FS.Z0) / (ZB - FS.Z0), gold = clamp(o.gold ?? 0); fill('#0e0c0c');
+  hplane(BVX.techo, -X, X, FS.Z0, ZB, CE);
+  /* el agua del foso (más abajo que el suelo) y sus paredes de piedra */
+  { const ws = [[-X, FS.M0], [X, FS.M0], [X, FS.M1], [-X, FS.M1]]; waterPlane(t, { pts: ws, y: FS.WY, sky: [mixc([70, 130, 140], [230, 190, 80], gold), mixc([30, 70, 84], [170, 130, 40], gold)], rings: o.rings || [], zg0: FS.M0, zg1: FS.M1, edge: false, refl: o.refl });
+    for (const z of [FS.M1]) vplane(BVX.piedra, [-X, z], [X, z], 0, FS.WY, { v0: .8, v1: 1 }); }
+  hplane(BVX.losa, -X, X, FS.Z0, FS.M0, 0); hplane(BVX.losa, -X, X, FS.M1, ZB, 0);
+  box3({ x0: -X, x1: X, y0: 0, y1: FS.WY, z0: FS.M0 - 4, z1: FS.M0 }, { front: [86, 82, 76] });
+  vplaneC(BVX.piedra, [-X, zc], [-X, ZB], CE, FS.WY, { u0: us }); vplaneC(BVX.piedra, [X, ZB], [X, zc], CE, FS.WY, { u1: 1 - us });
+  { const P = poly3([[-X, CE, ZB], [X, CE, ZB], [X, 0, ZB], [-X, 0, ZB]]); if (P) { ctx.fillStyle = 'rgb(84,80,74)'; ctx.fill(P); } vplane(BVX.piedra, [-X, ZB - 1], [X, ZB - 1], CE, 0); }
+  /* la puerta acorazada del fondo y la cuenta atrás encima */
+  puertaRedonda(t, 0, -FS.DR - 10, ZB - 4, FS.DR, { open: o.door ?? 0, wheel: o.wheel ?? 0, behind: 'rgb(170,190,200)', glow: false });
+  if (o.count) { const p = PJ(0, -FS.DR * 2 - 70, ZB - 4), s = PS(ZB); ctx.fillStyle = 'rgb(16,18,18)'; ctx.fillRect(p[0] - 150 * s, p[1] - 32 * s, 300 * s, 64 * s); ctx.strokeStyle = 'rgb(206,166,70)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.strokeRect(p[0] - 150 * s, p[1] - 32 * s, 300 * s, 64 * s); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgb(255,90,70)'; ctx.font = `700 ${11 * s}px "Space Mono", monospace`; ctx.fillText('CERRADURA DE TIEMPO · 100 AÑOS', p[0], p[1] - 14 * s); ctx.font = `700 ${28 * s}px "Space Mono", monospace`; ctx.fillStyle = Math.floor(t * 2) % 2 ? 'rgb(255,90,70)' : 'rgb(255,190,170)'; ctx.fillText(o.count, p[0], p[1] + 12 * s); LGT(p[0], p[1], 300 * s, '255,60,50', .3); }
+  /* la pasarela: una tabla de acero estrecha sobre el agua */
+  put(FS.M0, () => { box3({ x0: -FS.PW, x1: FS.PW, y0: -6, y1: 8, z0: FS.M0 - 20, z1: FS.M1 + 20 }, { top: [150, 156, 166], front: [100, 104, 112], left: [90, 94, 100], right: [90, 94, 100] }); const s = PS(FS.M0); for (let z = FS.M0; z < FS.M1; z += 50) { const a = PJ(-FS.PW, -6, z), b = PJ(FS.PW, -6, z); ctx.strokeStyle = 'rgba(60,64,70,.6)'; ctx.lineWidth = Math.max(1, s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } });
+  /* lámparas verdes de banquero en las paredes */
+  for (const side of [-1, 1]) for (const z of [500, 1500]) put(z, () => { const x = side * (X - 10), p = PJ(x, -300, z), s = PS(z); ctx.fillStyle = 'rgb(40,120,80)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 26 * s, 10 * s, 0, PI, TAU); ctx.fill(); ctx.fillStyle = ORO.G; ctx.fillRect(p[0] - 2 * s, p[1], 4 * s, 30 * s); LGT(p[0], p[1] + 20 * s, 300 * s, '255,226,170', .5); });
+  if (o.items) o.items(put, t);
+  flush();
+  if (o.fx) o.fx(t);
+  tint('50,60,70', .15); if ((o.red ?? 0) > .01) tint('255,70,60', .2 * o.red * (.6 + .4 * Math.sin(t * 7)));
+  lightsComp(0); lightsComp(1);
+}
+/* ---------- 4 · la puerta por fuera ---------- */
+function drawPuertaFuera(t, o = {}) {
+  lightsBegin(); T0(); const X = 900, ZB = 1000, CE = -420, zc = Math.max(0, CAM.z + 20), us = zc / ZB; fill('#101010');
+  hplane(BVX.hormS, -X, X, 0, ZB, CE); hplane(BVX.hormS, -X, X, 0, ZB, 0);
+  vplaneC(BVX.horm, [-X, zc], [-X, ZB], CE, 0, { u0: us }); vplaneC(BVX.horm, [X, ZB], [X, zc], CE, 0, { u1: 1 - us }); vplane(BVX.horm, [-X, ZB], [X, ZB], CE, 0);
+  /* tuberías y una señal */ for (const y of [-380, -350]) epLine([-X, y, ZB - 20], [X, y, ZB - 20], 10, 'rgb(90,96,104)');
+  { const p = PJ(-560, -300, ZB - 2), s = PS(ZB); ctx.fillStyle = 'rgb(250,210,40)'; ctx.fillRect(p[0] - 70 * s, p[1] - 20 * s, 140 * s, 40 * s); ctx.fillStyle = 'rgb(30,30,30)'; ctx.font = `700 ${10 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BÓVEDA CAUDAL', p[0], p[1] - 7 * s); ctx.fillText('PROHIBIDO EL PASO', p[0], p[1] + 8 * s); }
+  puertaRedonda(t, 0, -FS.DR - 10, ZB - 4, FS.DR, { open: o.door ?? 0, wheel: o.wheel ?? 0 });
+  const C = cerraduraTiempo(t, 420, -190, ZB - 6, { count: o.count, spin: o.spin ?? 0, green: o.green });
+  { const p = PJ(0, CE + 10, 600); epLine([0, CE, 600], [0, CE + 40, 600], 2, 'rgb(40,40,40)'); ctx.fillStyle = 'rgb(255,240,190)'; ctx.beginPath(); ctx.arc(p[0], p[1] + 34 * PS(600), 6 * PS(600), 0, TAU); ctx.fill(); LGT(p[0], p[1] + 40 * PS(600), 700 * PS(600), '255,230,170', .5); }
+  if (o.items) o.items(put, t, C);
+  flush();
+  if (o.fx) o.fx(t);
+  tint('60,60,80', .18); if ((o.red ?? 0) > .01) tint('255,70,60', .2 * o.red * (.6 + .4 * Math.sin(t * 7)));
+  lightsComp(0); lightsComp(1);
+}
+/* ---------- 5 · el sótano de Sinergia ---------- */
+function drawSotano(t, o = {}) {
+  lightsBegin(); T0(); const X = 700, ZB = 1100, CE = -380, zc = Math.max(0, CAM.z + 20), us = zc / ZB; fill('#0c0c0e');
+  hplane(BVX.hormS, -X, X, 0, ZB, CE); hplane(BVX.hormS, -X, X, 0, ZB, 0);
+  vplaneC(BVX.horm, [-X, zc], [-X, ZB], CE, 0, { u0: us }); vplaneC(BVX.horm, [X, ZB], [X, zc], CE, 0, { u1: 1 - us }); vplane(BVX.horm, [-X, ZB], [X, ZB], CE, 0);
+  /* el montacargas al fondo: hueco, reja y la plataforma que baja */
+  { const L = clamp(o.lift ?? 1), x0 = -160, x1 = 160, P = poly3([[x0, -330, ZB - 2], [x1, -330, ZB - 2], [x1, 0, ZB - 2], [x0, 0, ZB - 2]]); if (P) { ctx.fillStyle = 'rgb(20,20,22)'; ctx.fill(P); }
+    const yb = -330 * (1 - L); box3({ x0, x1, y0: yb - 10, y1: yb, z0: ZB - 60, z1: ZB - 2 }, { front: [110, 110, 104], top: [140, 140, 130] }); for (let x = x0; x <= x1; x += 24) epLine([x, -330, ZB - 4], [x, -330 + 330 * (o.gate ?? 0), ZB - 4], 2, 'rgb(150,150,140)'); epLine([x0, -330, ZB - 3], [x1, -330, ZB - 3], 4, 'rgb(150,150,140)');
+    for (const x of [x0 - 14, x1 + 14]) box3({ x0: x - 10, x1: x + 10, y0: -360, y1: 0, z0: ZB - 20, z1: ZB - 2 }, { front: [210, 170, 40], left: [170, 130, 30], right: [170, 130, 30] }); box3({ x0: x0 - 24, x1: x1 + 24, y0: -380, y1: -350, z0: ZB - 20, z1: ZB - 2 }, { front: [210, 170, 40], bottom: [150, 110, 20] });
+    for (let k = 0; k < 7; k++) { const a = PJ(x0 - 24 + k * 52, -350, ZB - 21), b = PJ(x0 - 4 + k * 52, -380, ZB - 21); ctx.fillStyle = 'rgb(30,30,30)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(b[0] + 8 * PS(ZB), b[1]); ctx.lineTo(a[0] + 8 * PS(ZB), a[1]); ctx.fill(); } }
+  /* trastos: archivadores viejos, cajas, una silla rota, un ventilador */
+  const junk = [[-560, 900, 'arch'], [-440, 980, 'arch'], [460, 940, 'caja'], [560, 860, 'caja'], [520, 1000, 'caja'], [-560, 640, 'silla'], [380, 640, 'vent']];
+  for (const [x, z, k] of junk) put(z, () => { if (k === 'arch') box3({ x0: x - 40, x1: x + 40, y0: -140, y1: 0, z0: z - 34, z1: z + 34 }, { front: [150, 150, 140], top: [170, 170, 160], left: [120, 120, 112], right: [120, 120, 112] });
+    else if (k === 'caja') box3({ x0: x - 45, x1: x + 45, y0: -70, y1: 0, z0: z - 35, z1: z + 35 }, { front: [176, 140, 96], top: [196, 160, 110], left: [150, 116, 78], right: [150, 116, 78] });
+    else if (k === 'silla') { box3({ x0: x - 30, x1: x + 30, y0: -50, y1: -44, z0: z - 30, z1: z + 30 }, { front: [80, 60, 50], top: [100, 76, 60] }); epLine([x - 26, 0, z - 26], [x - 26, -44, z - 26], 3, 'rgb(60,60,60)'); epLine([x + 26, 0, z - 26], [x + 30, -30, z - 26], 3, 'rgb(60,60,60)'); }
+    else { epLine([x, 0, z], [x, -110, z], 4, 'rgb(70,70,76)'); const c = PJ(x, -120, z - 2), s = PS(z); ctx.strokeStyle = 'rgb(90,90,96)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.arc(c[0], c[1], 22 * s, 0, TAU); ctx.stroke(); } });
+  /* la bombilla colgada que se mece */
+  { const sw = Math.sin(t * 1.1) * 14, p = PJ(sw, -150, 640), s = PS(640); epLine([0, CE, 640], [sw, -160, 640], 2, 'rgb(30,30,30)'); ctx.fillStyle = 'rgb(255,236,170)'; ctx.beginPath(); ctx.arc(p[0], p[1], 8 * s, 0, TAU); ctx.fill(); LGT(p[0], p[1], 600 * s, '255,220,150', .6); }
+  if (o.items) o.items(put, t);
+  flush();
+  if (o.fx) o.fx(t);
+  tint('40,40,60', .25);
+  lightsComp(0); lightsComp(1);
+}
