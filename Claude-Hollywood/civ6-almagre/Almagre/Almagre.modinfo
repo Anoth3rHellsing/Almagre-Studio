@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Almagre para Civilization VI: Gathering Storm.
+     Este .modinfo sirve tal cual para probar la parte de juego (civ, líder, Ramiro, textos y colores) copiando
+     la carpeta a Documentos/My Games/Sid Meier's Civilization VI/Mods (los íconos saldrán en blanco y Ramiro,
+     invisible). Los íconos, Próspero en grande y el aspecto de Ramiro necesitan pasar por ModBuddy (ver
+     ../README.md): al compilar, ModBuddy rehace este archivo y le añade la acción UpdateArt con su
+     «(Mod Art Dependency File)». -->
+<Mod id="58593058-8f18-4a7c-a71e-c4894d32bef4" version="1">
+	<Properties>
+		<Name>Almagre</Name>
+		<Teaser>El pueblo de las películas de Claude Hollywood, con Don Próspero Copete de alcalde y Ramiro Lagos en vez del Robot Gigante de la Muerte.</Teaser>
+		<Description>Una civilización nueva: Almagre, un pueblo de cazos, tazas, flanes y un pato agente secreto. Líder: Don Próspero Copete. Unidad única: Ramiro Lagos, agente de A.G.U.A. (sustituye al Robot Gigante de la Muerte). Cuac.</Description>
+		<Authors>Almagre Studios · Claude Hollywood</Authors>
+		<AffectsSavedGames>1</AffectsSavedGames>
+		<CompatibleVersions>2.0</CompatibleVersions>
+	</Properties>
+	<Dependencies>
+		<Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm"/>
+	</Dependencies>
+	<FrontEndActions>
+		<UpdateDatabase id="Almagre_Config">
+			<File>Data/Almagre_Config.sql</File>
+		</UpdateDatabase>
+		<UpdateText id="Almagre_Textos_Menu">
+			<File>Text/Almagre_Textos.xml</File>
+			<File>Text/Almagre_Textos_en.sql</File>
+		</UpdateText>
+		<UpdateIcons id="Almagre_Iconos_Menu">
+			<File>Data/Almagre_Iconos.xml</File>
+		</UpdateIcons>
+		<UpdateColors id="Almagre_Colores_Menu">
+			<File>Data/Almagre_Colores.sql</File>
+		</UpdateColors>
+	</FrontEndActions>
+	<InGameActions>
+		<UpdateDatabase id="Almagre_Juego">
+			<File>Data/Almagre_Civilizacion.sql</File>
+			<File>Data/Almagre_Prospero.sql</File>
+			<File>Data/Almagre_Ramiro.sql</File>
+		</UpdateDatabase>
+		<UpdateText id="Almagre_Textos">
+			<File>Text/Almagre_Textos.xml</File>
+			<File>Text/Almagre_Textos_en.sql</File>
+		</UpdateText>
+		<UpdateIcons id="Almagre_Iconos">
+			<File>Data/Almagre_Iconos.xml</File>
+		</UpdateIcons>
+		<UpdateColors id="Almagre_Colores">
+			<File>Data/Almagre_Colores.sql</File>
+		</UpdateColors>
+	</InGameActions>
+	<Files>
+		<File>Data/Almagre_Config.sql</File>
+		<File>Data/Almagre_Civilizacion.sql</File>
+		<File>Data/Almagre_Prospero.sql</File>
+		<File>Data/Almagre_Ramiro.sql</File>
+		<File>Data/Almagre_Iconos.xml</File>
+		<File>Data/Almagre_Colores.sql</File>
+		<File>Text/Almagre_Textos.xml</File>
+		<File>Text/Almagre_Textos_en.sql</File>
+	</Files>
+</Mod>

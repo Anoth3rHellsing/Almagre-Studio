@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por build.py desde ELENCO_UNIDADES: no lo edites a mano. -->
+<GameInfo>
+	<IconTextureAtlases>
+		<Row Name="ICON_ATLAS_ELENCO_ALMAGRE" IconSize="22" IconsPerRow="2" IconsPerColumn="14" Filename="Elenco_Unidades22.dds"/>
+		<Row Name="ICON_ATLAS_ELENCO_ALMAGRE" IconSize="32" IconsPerRow="2" IconsPerColumn="14" Filename="Elenco_Unidades32.dds"/>
+		<Row Name="ICON_ATLAS_ELENCO_ALMAGRE" IconSize="38" IconsPerRow="2" IconsPerColumn="14" Filename="Elenco_Unidades38.dds"/>
+		<Row Name="ICON_ATLAS_ELENCO_ALMAGRE" IconSize="50" IconsPerRow="2" IconsPerColumn="14" Filename="Elenco_Unidades50.dds"/>
+		<Row Name="ICON_ATLAS_ELENCO_ALMAGRE" IconSize="70" IconsPerRow="2" IconsPerColumn="14" Filename="Elenco_Unidades70.dds"/>
+		<Row Name="ICON_ATLAS_ELENCO_ALMAGRE" IconSize="80" IconsPerRow="2" IconsPerColumn="14" Filename="Elenco_Unidades80.dds"/>
+		<Row Name="ICON_ATLAS_ELENCO_ALMAGRE" IconSize="95" IconsPerRow="2" IconsPerColumn="14" Filename="Elenco_Unidades95.dds"/>
+		<Row Name="ICON_ATLAS_ELENCO_ALMAGRE" IconSize="200" IconsPerRow="2" IconsPerColumn="14" Filename="Elenco_Unidades200.dds"/>
+		<Row Name="ICON_ATLAS_ELENCO_ALMAGRE" IconSize="256" IconsPerRow="2" IconsPerColumn="14" Filename="Elenco_Unidades256.dds"/>
+	</IconTextureAtlases>
+	<IconDefinitions>
+		<Replace Name="ICON_UNIT_WARRIOR_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="0"/>
+		<Replace Name="ICON_UNIT_WARRIOR" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="1"/>
+		<Replace Name="ICON_UNIT_SCOUT_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="2"/>
+		<Replace Name="ICON_UNIT_SCOUT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="3"/>
+		<Replace Name="ICON_UNIT_SETTLER_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="4"/>
+		<Replace Name="ICON_UNIT_SETTLER" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="5"/>
+		<Replace Name="ICON_UNIT_BUILDER_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="6"/>
+		<Replace Name="ICON_UNIT_BUILDER" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="7"/>
+		<Replace Name="ICON_UNIT_ARCHER_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="8"/>
+		<Replace Name="ICON_UNIT_ARCHER" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="9"/>
+		<Replace Name="ICON_UNIT_SWORDSMAN_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="10"/>
+		<Replace Name="ICON_UNIT_SWORDSMAN" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="11"/>
+		<Replace Name="ICON_UNIT_CATAPULT_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="12"/>
+		<Replace Name="ICON_UNIT_CATAPULT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="13"/>
+		<Replace Name="ICON_UNIT_KNIGHT_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="14"/>
+		<Replace Name="ICON_UNIT_KNIGHT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="15"/>
+		<Replace Name="ICON_UNIT_MUSKETMAN_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="16"/>
+		<Replace Name="ICON_UNIT_MUSKETMAN" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="17"/>
+		<Replace Name="ICON_UNIT_TRADER_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="18"/>
+		<Replace Name="ICON_UNIT_TRADER" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="19"/>
+		<Replace Name="ICON_UNIT_LINE_INFANTRY_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="20"/>
+		<Replace Name="ICON_UNIT_LINE_INFANTRY" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="21"/>
+		<Replace Name="ICON_UNIT_INFANTRY_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="22"/>
+		<Replace Name="ICON_UNIT_INFANTRY" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="23"/>
+		<Replace Name="ICON_UNIT_SPY_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="24"/>
+		<Replace Name="ICON_UNIT_SPY" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="25"/>
+		<Replace Name="ICON_UNIT_TANK_PORTRAIT" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="26"/>
+		<Replace Name="ICON_UNIT_TANK" Atlas="ICON_ATLAS_ELENCO_ALMAGRE" Index="27"/>
+	</IconDefinitions>
+</GameInfo>
