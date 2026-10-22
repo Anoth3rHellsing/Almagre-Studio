@@ -1030,3 +1030,9 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **La fuente pixel no tiene «−» (el signo menos).** «PLANTA −3» salía como «PLANTA ?3». Escribe «SÓTANO 3» o usa el guion normal.
 - **Dorar un personaje es cambiar la paleta, no redibujarlo.** `goldPal(pal, wash)` lleva cada color a una rampa de oro según su luz; negros (gafas, cinturón) a oro muy oscuro. Para que la pintura «se vaya con el agua», se dibuja el Ramiro normal y encima el dorado con alfa `1 − wash`, en el mismo sitio y con la misma pose.
 - **Bajo el agua, a pantalla.** El hundimiento, la nube de pintura, la estatua que cae al fondo y Caudal que la abraza se dibujan en coordenadas de pantalla, con haces, burbujas, piedras y paredes de foso, como la ladera de la cuarta película. Es más claro que un corte del foso en 3D y cuesta menos.
+- **Verificado:**
+  - barrido cada segundo sin errores;
+  - 4730 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto de toda la película (una captura cada 3 s);
+  - −16,5 LUFS integrados, pico 0,95 (medido en dos mitades: la película entera de una vez pasa del límite de tiempo de la medición).
