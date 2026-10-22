@@ -1,7 +1,7 @@
 /* =====================================================================
-   SOLO LAS PUNTAS · EL EPÍLOGO (el mirador al atardecer; Don Nack y su nube de pelo) Y EL CARTEL FINAL
+   SOLO LAS PUNTAS · EL EPÍLOGO (la calle Araucanía al atardecer, la cordillera rosa; Don Nack y su nube de pelo) Y EL CARTEL FINAL
    ===================================================================== */
-const NKE = { A: 207.0, BIEN: 208.2, JUSTO: 212.4, NACK: 214.2, CUT: [215.6, 219.8], SECA: 216.4, SHADES: 220.6, WALK: [221.6, 225.6], FAROL: 222.4, END: 228.0 };
+const NKE = { A: 207.0, BIEN: 208.2, JUSTO: 212.4, NACK: 214.2, CUT: [215.6, 219.8], SECA: 216.4, SHADES: 220.6, BUS: [220.4, 223.0], SUBE: [223.4, 224.2], GO: [224.6, 228.0], WALK: [223.4, 224.2], FAROL: 222.4, END: 228.0 };
 const NKF = { A: 228.0, END: 240.0 };
 function sceneEpilogoN(t) {
   if (win(t, ...NKE.CUT)) {
@@ -16,12 +16,12 @@ function sceneEpilogoN(t) {
       } });
     postFx(t, { tone: [255, 226, 210], vig: .55 }); return;
   }
-  const out = seg(t, ...NKE.WALK), R = { x: lerp(-60, -700, sm(out)), z: lerp(600, 560, out) }, walking = out > 0 && out < 1;
-  camSet(t < NKE.JUSTO - .4 ? camKeys(t, [[NKE.A, cEnc(-40, 620, 1.1, -170, 20, 0, -150)], [NKE.JUSTO - .4, cEnc(-40, 620, 1.5, -120, 40, 0, -120)]]) : t < NKE.WALK[0] ? cEnc(-60, 600, 3.6, -30, 60, 0, -60) : camKeys(t, [[NKE.WALK[0], cEnc(-200, 600, 1.6, -110, 40, 0, -120)], [NKE.END, cEnc(-120, 620, 1.0, -200, 10, 0, -180)]]));
-  drawMirador(t, { luz: 'tarde', farol: t > NKE.FAROL ? 1 : 0,
-    items: put_ => actor(put_, 'ramiro', { ...RAM, shades: t > NKE.SHADES, blink: blinkAt(t, 1), quack: npHabla('ramiro', t), ...(walking ? waddle(t) : {}) }, R.x, 0, R.z, { flip: walking || t < NKE.CUT[0] ? walking : false }) });
-  npNiebla(t, .35 * (1 - seg(t, NKE.A, NKE.END)), { dir: -1, a: .4, y0: .35, span: .3 });
-  npGaviotas(t, 5, { col: 'rgba(60,40,50,.8)' });
+  const sube = seg(t, ...NKE.SUBE), R = { x: CALLE.PARADERO + 120, z: 900 }, mx = microX(t, NKE.BUS, NKE.GO);
+  camSet(t < NKE.JUSTO - .4 ? camKeys(t, [[NKE.A, cEnc(-200, 1000, .7, -230, 30, 0, -180)], [NKE.JUSTO - .4, cEnc(-380, 880, 1.6, -150, 60, 0, -150)]]) : t < NKE.BUS[0] + 1 ? cEnc(CALLE.PARADERO + 120, 880, 3.6, -30, 60, 0, -60) : camKeys(t, [[NKE.BUS[0] + 1, cEnc(-450, 1000, .85, -200, 50, 0, -180)], [NKE.END, cEnc(300, 1000, .65, -250, 20, 0, -200)]]));
+  drawCalleCN(t, { luz: 'tarde', farol: t > NKE.FAROL ? 1 : 0,
+    items: put_ => { if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: t < NKE.BUS[1] || t > NKE.GO[0] ? 1 : 0, door: win(t, NKE.BUS[1] + .2, NKE.GO[0]) ? 1 : 0 }));
+      if (sube < 1) actor(put_, 'ramiro', { ...RAM, shades: t > NKE.SHADES, blink: blinkAt(t, 1), quack: npHabla('ramiro', t), ...(sube > 0 ? waddle(t) : {}) }, R.x, 0, R.z, { a: 1 - sm(seg(t, NKE.SUBE[1] - .3, NKE.SUBE[1])) }); } });
+  npGaviotas(t, 4, { col: 'rgba(60,40,50,.8)' });
   postFx(t, { tone: [255, 226, 200], vig: .55 });
   fadeTo('#000', 1 - seg(t, NKE.A, NKE.A + .8)); if (t > NKE.END - 1.6) fadeTo('#000', seg(t, NKE.END - 1.6, NKE.END));
 }

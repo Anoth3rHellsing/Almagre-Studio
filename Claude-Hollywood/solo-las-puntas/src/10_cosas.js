@@ -2,7 +2,7 @@
    SOLO LAS PUNTAS · UTILERÍA
    · el mapa de América: Chile como una cinta roja por la costa del Pacífico que la Gran Permanente estira hacia el norte
      (prog 0 = el Chile de siempre, de Tierra del Fuego a Arica; 1 = hasta Alaska)
-   · el poste de barbero, la silla-trampa, la capa, la Gran Permanente, el ascensor del cerro, las gaviotas y la camanchaca
+   · el poste de barbero, la silla-trampa, la capa, la Gran Permanente, los pájaros y la neblina
    ===================================================================== */
 const NPX = {};
 /* ---------- el mapa ---------- */
@@ -44,10 +44,10 @@ function npMapa(g, x, y, w, h, t, o = {}) {
   const pul = o.pulse ? .75 + .25 * Math.sin(t * 8) : 1; g.fillStyle = `rgba(226,40,52,${pul})`; g.fill(); g.strokeStyle = 'rgba(255,240,240,.9)'; g.lineWidth = Math.max(1, s * .35); g.stroke();
   /* la punta que avanza: un peine diminuto */
   if (prog > .01 && outer.length) { const p = outer[outer.length - 1]; g.fillStyle = 'rgb(255,240,200)'; g.fillRect(p[0] - 4 * s, p[1] - 1.2 * s, 8 * s, 1.6 * s); for (let k = 0; k < 6; k++) g.fillRect(p[0] - 4 * s + k * 1.5 * s, p[1] + .4 * s, .6 * s, 2 * s); }
-  /* Valparaíso */
-  { const p = P([-71.6, -33.05]), r = Math.max(2, s * 1.1); g.fillStyle = 'rgb(255,220,90)'; g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fill(); if (o.valpo) { g.font = `700 ${Math.max(9, s * 3.2)}px "Space Mono", monospace`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = C.txt; g.fillText('VALPARAÍSO', p[0] + r * 2, p[1]); } }
+  /* Santiago */
+  { const p = P([-70.65, -33.45]), r = Math.max(2, s * 1.1); g.fillStyle = 'rgb(255,220,90)'; g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fill(); if (o.ciudad) { g.font = `700 ${Math.max(9, s * 3.2)}px "Space Mono", monospace`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = C.txt; g.fillText('SANTIAGO', p[0] + r * 2, p[1]); } }
   /* el viaje: línea de puntos desde el nordeste y el avioncito */
-  if (o.plane !== undefined) { const a = [x + w * .98, y + h * .06], b = P([-71.6, -33.05]), c = [x + w * .82, y + h * .55], u = clamp(o.plane), Q = v => [lerp(lerp(a[0], c[0], v), lerp(c[0], b[0], v), v), lerp(lerp(a[1], c[1], v), lerp(c[1], b[1], v), v)];
+  if (o.plane !== undefined) { const a = [x + w * .98, y + h * .06], b = P([-70.65, -33.45]), c = [x + w * .82, y + h * .55], u = clamp(o.plane), Q = v => [lerp(lerp(a[0], c[0], v), lerp(c[0], b[0], v), v), lerp(lerp(a[1], c[1], v), lerp(c[1], b[1], v), v)];
     g.strokeStyle = 'rgba(255,240,200,.9)'; g.lineWidth = Math.max(1.5, s * .5); g.setLineDash([s * 1.4, s * 1.4]); g.beginPath(); for (let k = 0; k <= 40; k++) { const v = k / 40 * u, p = Q(v); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); g.setLineDash([]);
     const p = Q(u), p2 = Q(Math.min(1, u + .01)), ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]); g.save(); g.translate(p[0], p[1]); g.rotate(ang); g.fillStyle = 'rgb(255,250,236)'; const k = s * 3;
     g.beginPath(); g.moveTo(4 * k, 0); g.lineTo(-3 * k, -.8 * k); g.lineTo(-3 * k, .8 * k); g.closePath(); g.fill(); g.fillRect(-1 * k, -3 * k, 1.4 * k, 6 * k); g.fillRect(-3.2 * k, -1.4 * k, .8 * k, 2.8 * k); g.restore(); }
@@ -99,19 +99,11 @@ function npPermanente(t, x, z, o = {}) { const s = PS(z), on = o.on ?? 0, jam = 
     ctx.fillStyle = jam > .3 ? 'rgb(250,250,250)' : 'rgb(40,36,44)'; ctx.fillRect(b[0] - 150 * s, b[1] - 10 * s, 160 * s, 18 * s); for (let k = 0; k < 24; k++) { const kx = b[0] - 148 * s + k * 6.6 * s, bend = jam > 0 ? Math.sin(k * 2.3 + t * 20) * 8 * s * jam : 0; ctx.fillRect(kx + bend * .4, b[1] + 8 * s, 3 * s, (40 + (k % 2) * 6) * s + bend); } }
   if (jam > .05) for (let k = 0; k < 6; k++) { const ph = (t * 3 + k / 6) % 1, c = P(-40 + k * 16, 240 + ph * 120); ctx.fillStyle = `rgba(255,${200 + k * 8},120,${(1 - ph) * jam})`; ctx.fillRect(c[0], c[1], 3 * s, 3 * s); }
 }
-/* ---------- el ascensor del cerro: cabina de madera inclinada sobre su vía (en el plano z de la vía) ---------- */
-function npCabina(t, x, y, z, ang, o = {}) { const s = PS(z), p = PJ(x, -y, z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(-ang);
-  const w = 110 * s, h = 90 * s; ctx.fillStyle = o.col || 'rgb(200,64,48)'; ctx.fillRect(-w / 2, -h, w, h); ctx.fillStyle = 'rgb(250,234,190)'; ctx.fillRect(-w / 2, -h - 8 * s, w, 10 * s); ctx.fillStyle = 'rgb(90,60,40)'; ctx.fillRect(-w / 2, -6 * s, w, 8 * s);
-  for (let k = 0; k < 3; k++) { ctx.fillStyle = 'rgb(150,200,220)'; ctx.fillRect(-w / 2 + 10 * s + k * 33 * s, -h + 14 * s, 26 * s, 34 * s); }
-  if (o.inside) { ctx.save(); ctx.beginPath(); ctx.rect(-w / 2 + 43 * s, -h + 14 * s, 26 * s, 34 * s); ctx.clip(); o.inside(); ctx.restore(); }
-  ctx.fillStyle = 'rgb(30,26,30)'; for (const dx of [-36, 36]) { ctx.beginPath(); ctx.arc(dx * s, 2 * s, 8 * s, 0, TAU); ctx.fill(); }
-  ctx.fillStyle = 'rgb(250,240,214)'; ctx.font = `700 ${9 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ASCENSOR', 0, -h + 64 * s);
-  ctx.restore(); }
-/* ---------- gaviotas (en px, cruzan el cielo) ---------- */
+/* ---------- pájaros (en px, cruzan el cielo) ---------- */
 function npGaviotas(t, n = 7, o = {}) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = o.col || 'rgba(250,250,250,.9)'; ctx.lineWidth = 2 * U; ctx.lineCap = 'round';
   for (let i = 0; i < n; i++) { const sp = .03 + hsh(i, 1) * .03, x = ((t * sp + hsh(i, 2)) % 1.2 - .1) * W, y = H * (.08 + hsh(i, 3) * .25) + Math.sin(t * 1.3 + i) * 6 * U, w = (10 + hsh(i, 4) * 8) * U, f = Math.sin(t * 6 + i * 2) * .5;
     ctx.beginPath(); ctx.moveTo(x - w, y - w * (.3 + f * .4)); ctx.quadraticCurveTo(x - w * .4, y - w * .5, x, y); ctx.quadraticCurveTo(x + w * .4, y - w * .5, x + w, y - w * (.3 + f * .4)); ctx.stroke(); } ctx.restore(); T0(); }
-/* ---------- la camanchaca: bancos de niebla blanca que entran (k 0…1) desde un lado (dir −1 izquierda) ---------- */
+/* ---------- la neblina: bancos de niebla blanca que entran (k 0…1) desde un lado (dir −1 izquierda) ---------- */
 function npNiebla(t, k, o = {}) { if (k < .01) return; if (!NPX.fog) { const S = spr([-200, -60, 200, 60], 1), g = S.g, rn = mulberry32(77); for (let i = 0; i < 30; i++) { const x = -150 + rn() * 300, y = -30 + rn() * 60, r = 30 + rn() * 40, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); } NPX.fog = S; }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const F = NPX.fog, dir = o.dir ?? -1;
   for (let i = 0; i < 14; i++) { const ph = (t * (.04 + hsh(i, 1) * .03) + hsh(i, 2)) % 1, x = dir < 0 ? W * (1.2 - ph * 1.6) : W * (-.2 + ph * 1.6), y = H * (o.y0 ?? .2) + H * (o.span ?? .7) * hsh(i, 3), sc = (2 + hsh(i, 4) * 2.5) * U * (o.size ?? 1);

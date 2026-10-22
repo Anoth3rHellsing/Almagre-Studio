@@ -1,5 +1,5 @@
 /* =====================================================================
-   SOLO LAS PUNTAS · EN LA PELUQUERÍA (de día): «¿Corte o solo las puntas?», la silla-trampa, el plan, el duelo y la camanchaca
+   SOLO LAS PUNTAS · EN LA PELUQUERÍA (de día): «¿Corte o solo las puntas?», la silla-trampa, el plan, el duelo y la neblina
    ===================================================================== */
 const NKG = { A: 116.0, DOOR: [116.4, 117.2], IN: [117.0, 119.0], PASE: 120.0, AGUA: 123.6, TURN: 125.6, SIENTE: 125.8, PIE: 128.4, CLIC: 130.4, GO: [130.8, 131.2], BACK: [131.4, 132.2], CLAC: 132.3,
   TOCHAIR: [132.6, 133.4], CAPA: 133.4, PUNTAS: 134.2, TOSCR: [137.0, 138.4], PERFECTO: 138.6, CINTURA: 142.6, TOLEV: [145.6, 146.6], LEVER: 146.8, ON: [147.0, 148.0], RESTO: 149.4, INTERIOR: 151.8,

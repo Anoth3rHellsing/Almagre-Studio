@@ -8130,6 +8130,9 @@ function drawCasita(t, o = {}) {
   if ((o.flash ?? 0) > .02) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(190,200,240,${.35 * o.flash})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
 }
 
+/* SOLO LAS PUNTAS · la dirección de la Peluquería Nack (sale en la puerta, en el letrero de la esquina, en la ficha y en el diálogo) */
+const NK_DIR = { calle: 'Araucanía', num: '1271', comuna: 'Cerro Navia', ciudad: 'Santiago' };
+
 /* =====================================================================
    SOLO LAS PUNTAS · EL REPARTO NUEVO (solo de este especial, fuera del catálogo)
    DON NACK · unas tijeras de peluquero de pie sobre las hojas. Los aros dorados son sus gafas (los ojos van dentro),
@@ -8214,7 +8217,7 @@ ELENCO.rulo = {
    SOLO LAS PUNTAS · UTILERÍA
    · el mapa de América: Chile como una cinta roja por la costa del Pacífico que la Gran Permanente estira hacia el norte
      (prog 0 = el Chile de siempre, de Tierra del Fuego a Arica; 1 = hasta Alaska)
-   · el poste de barbero, la silla-trampa, la capa, la Gran Permanente, el ascensor del cerro, las gaviotas y la camanchaca
+   · el poste de barbero, la silla-trampa, la capa, la Gran Permanente, los pájaros y la neblina
    ===================================================================== */
 const NPX = {};
 /* ---------- el mapa ---------- */
@@ -8256,10 +8259,10 @@ function npMapa(g, x, y, w, h, t, o = {}) {
   const pul = o.pulse ? .75 + .25 * Math.sin(t * 8) : 1; g.fillStyle = `rgba(226,40,52,${pul})`; g.fill(); g.strokeStyle = 'rgba(255,240,240,.9)'; g.lineWidth = Math.max(1, s * .35); g.stroke();
   /* la punta que avanza: un peine diminuto */
   if (prog > .01 && outer.length) { const p = outer[outer.length - 1]; g.fillStyle = 'rgb(255,240,200)'; g.fillRect(p[0] - 4 * s, p[1] - 1.2 * s, 8 * s, 1.6 * s); for (let k = 0; k < 6; k++) g.fillRect(p[0] - 4 * s + k * 1.5 * s, p[1] + .4 * s, .6 * s, 2 * s); }
-  /* Valparaíso */
-  { const p = P([-71.6, -33.05]), r = Math.max(2, s * 1.1); g.fillStyle = 'rgb(255,220,90)'; g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fill(); if (o.valpo) { g.font = `700 ${Math.max(9, s * 3.2)}px "Space Mono", monospace`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = C.txt; g.fillText('VALPARAÍSO', p[0] + r * 2, p[1]); } }
+  /* Santiago */
+  { const p = P([-70.65, -33.45]), r = Math.max(2, s * 1.1); g.fillStyle = 'rgb(255,220,90)'; g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fill(); if (o.ciudad) { g.font = `700 ${Math.max(9, s * 3.2)}px "Space Mono", monospace`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = C.txt; g.fillText('SANTIAGO', p[0] + r * 2, p[1]); } }
   /* el viaje: línea de puntos desde el nordeste y el avioncito */
-  if (o.plane !== undefined) { const a = [x + w * .98, y + h * .06], b = P([-71.6, -33.05]), c = [x + w * .82, y + h * .55], u = clamp(o.plane), Q = v => [lerp(lerp(a[0], c[0], v), lerp(c[0], b[0], v), v), lerp(lerp(a[1], c[1], v), lerp(c[1], b[1], v), v)];
+  if (o.plane !== undefined) { const a = [x + w * .98, y + h * .06], b = P([-70.65, -33.45]), c = [x + w * .82, y + h * .55], u = clamp(o.plane), Q = v => [lerp(lerp(a[0], c[0], v), lerp(c[0], b[0], v), v), lerp(lerp(a[1], c[1], v), lerp(c[1], b[1], v), v)];
     g.strokeStyle = 'rgba(255,240,200,.9)'; g.lineWidth = Math.max(1.5, s * .5); g.setLineDash([s * 1.4, s * 1.4]); g.beginPath(); for (let k = 0; k <= 40; k++) { const v = k / 40 * u, p = Q(v); k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); g.setLineDash([]);
     const p = Q(u), p2 = Q(Math.min(1, u + .01)), ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]); g.save(); g.translate(p[0], p[1]); g.rotate(ang); g.fillStyle = 'rgb(255,250,236)'; const k = s * 3;
     g.beginPath(); g.moveTo(4 * k, 0); g.lineTo(-3 * k, -.8 * k); g.lineTo(-3 * k, .8 * k); g.closePath(); g.fill(); g.fillRect(-1 * k, -3 * k, 1.4 * k, 6 * k); g.fillRect(-3.2 * k, -1.4 * k, .8 * k, 2.8 * k); g.restore(); }
@@ -8311,19 +8314,11 @@ function npPermanente(t, x, z, o = {}) { const s = PS(z), on = o.on ?? 0, jam = 
     ctx.fillStyle = jam > .3 ? 'rgb(250,250,250)' : 'rgb(40,36,44)'; ctx.fillRect(b[0] - 150 * s, b[1] - 10 * s, 160 * s, 18 * s); for (let k = 0; k < 24; k++) { const kx = b[0] - 148 * s + k * 6.6 * s, bend = jam > 0 ? Math.sin(k * 2.3 + t * 20) * 8 * s * jam : 0; ctx.fillRect(kx + bend * .4, b[1] + 8 * s, 3 * s, (40 + (k % 2) * 6) * s + bend); } }
   if (jam > .05) for (let k = 0; k < 6; k++) { const ph = (t * 3 + k / 6) % 1, c = P(-40 + k * 16, 240 + ph * 120); ctx.fillStyle = `rgba(255,${200 + k * 8},120,${(1 - ph) * jam})`; ctx.fillRect(c[0], c[1], 3 * s, 3 * s); }
 }
-/* ---------- el ascensor del cerro: cabina de madera inclinada sobre su vía (en el plano z de la vía) ---------- */
-function npCabina(t, x, y, z, ang, o = {}) { const s = PS(z), p = PJ(x, -y, z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(-ang);
-  const w = 110 * s, h = 90 * s; ctx.fillStyle = o.col || 'rgb(200,64,48)'; ctx.fillRect(-w / 2, -h, w, h); ctx.fillStyle = 'rgb(250,234,190)'; ctx.fillRect(-w / 2, -h - 8 * s, w, 10 * s); ctx.fillStyle = 'rgb(90,60,40)'; ctx.fillRect(-w / 2, -6 * s, w, 8 * s);
-  for (let k = 0; k < 3; k++) { ctx.fillStyle = 'rgb(150,200,220)'; ctx.fillRect(-w / 2 + 10 * s + k * 33 * s, -h + 14 * s, 26 * s, 34 * s); }
-  if (o.inside) { ctx.save(); ctx.beginPath(); ctx.rect(-w / 2 + 43 * s, -h + 14 * s, 26 * s, 34 * s); ctx.clip(); o.inside(); ctx.restore(); }
-  ctx.fillStyle = 'rgb(30,26,30)'; for (const dx of [-36, 36]) { ctx.beginPath(); ctx.arc(dx * s, 2 * s, 8 * s, 0, TAU); ctx.fill(); }
-  ctx.fillStyle = 'rgb(250,240,214)'; ctx.font = `700 ${9 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ASCENSOR', 0, -h + 64 * s);
-  ctx.restore(); }
-/* ---------- gaviotas (en px, cruzan el cielo) ---------- */
+/* ---------- pájaros (en px, cruzan el cielo) ---------- */
 function npGaviotas(t, n = 7, o = {}) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = o.col || 'rgba(250,250,250,.9)'; ctx.lineWidth = 2 * U; ctx.lineCap = 'round';
   for (let i = 0; i < n; i++) { const sp = .03 + hsh(i, 1) * .03, x = ((t * sp + hsh(i, 2)) % 1.2 - .1) * W, y = H * (.08 + hsh(i, 3) * .25) + Math.sin(t * 1.3 + i) * 6 * U, w = (10 + hsh(i, 4) * 8) * U, f = Math.sin(t * 6 + i * 2) * .5;
     ctx.beginPath(); ctx.moveTo(x - w, y - w * (.3 + f * .4)); ctx.quadraticCurveTo(x - w * .4, y - w * .5, x, y); ctx.quadraticCurveTo(x + w * .4, y - w * .5, x + w, y - w * (.3 + f * .4)); ctx.stroke(); } ctx.restore(); T0(); }
-/* ---------- la camanchaca: bancos de niebla blanca que entran (k 0…1) desde un lado (dir −1 izquierda) ---------- */
+/* ---------- la neblina: bancos de niebla blanca que entran (k 0…1) desde un lado (dir −1 izquierda) ---------- */
 function npNiebla(t, k, o = {}) { if (k < .01) return; if (!NPX.fog) { const S = spr([-200, -60, 200, 60], 1), g = S.g, rn = mulberry32(77); for (let i = 0; i < 30; i++) { const x = -150 + rn() * 300, y = -30 + rn() * 60, r = 30 + rn() * 40, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); } NPX.fog = S; }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const F = NPX.fog, dir = o.dir ?? -1;
   for (let i = 0; i < 14; i++) { const ph = (t * (.04 + hsh(i, 1) * .03) + hsh(i, 2)) % 1, x = dir < 0 ? W * (1.2 - ph * 1.6) : W * (-.2 + ph * 1.6), y = H * (o.y0 ?? .2) + H * (o.span ?? .7) * hsh(i, 3), sc = (2 + hsh(i, 4) * 2.5) * U * (o.size ?? 1);
@@ -8337,42 +8332,44 @@ function npPelos(t, t0, x, y, z, n = 14, col = 'rgb(60,44,36)') { const a = t - 
 function npLine3(a, b, w, col) { const p = PJ(...a), q = PJ(...b); ctx.strokeStyle = col; ctx.lineWidth = Math.max(.6, w * PS((a[2] + b[2]) / 2)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
 
 /* =====================================================================
-   SOLO LAS PUNTAS · LA PELUQUERÍA NACK (la guarida, en lo alto del Cerro Alegre de Valparaíso)
+   SOLO LAS PUNTAS · LA PELUQUERÍA NACK (la guarida, en Araucanía 1271, Cerro Navia, Santiago de Chile)
    Planta en cm (la cámara entra desde la sala y mira hacia +z): suelo de damero de z 150 a 1000, paredes en x ±600, techo en y −420.
-     · el ventanal sobre la bahía en la pared del fondo: x −560…100, y −380…−70 (tres hojas; las dos de la izquierda se abren)
+     · el ventanal sobre Santiago y la cordillera en la pared del fondo: x −560…100, y −380…−70 (tres hojas; las dos de la izquierda se abren)
      · la pantalla con el mapa en el fondo, a la derecha: x 180…540, y −360…−150
      · el tocador con espejo de bombillas en la pared izquierda (z 330…780); el lavacabezas en (−470, z 880)
      · la puerta con campanilla en la pared derecha (z 280…440); el poste de barbero junto al ventanal (x 150, z 975)
      · la silla-trampa en (−120, z 640) y la Gran Permanente en (420, z 700)
    drawPelu(t, o): o.luz ('noche' | 'dia' | 'tarde'), o.open (0…1 ventanal abierto), o.door (0…1), o.screen (función del mapa: (g, w, h, t)),
-   o.peina (0…1: el peine raya el mar), o.niebla (0…1: la camanchaca en la bahía y entrando), o.dark, o.items(put), o.fx(t)
+   o.peina (0…1: el viento de la máquina raya el cielo hacia la costa), o.niebla (0…1: la neblina sobre la ciudad y entrando), o.dark, o.items(put), o.fx(t)
    ===================================================================== */
 const NPL = { X: 600, Z0: 150, ZB: 1000, CE: -420, WIN: { x0: -560, x1: 100, y0: -380, y1: -70 }, SCR: { x0: 180, x1: 540, y0: -360, y1: -150 }, DOOR: { z0: 280, z1: 440, h: 240 },
   CHAIR: { x: -120, z: 640 }, SINK: { x: -470, z: 880 }, MACH: { x: 520, z: 520 }, POLE: { x: 150, z: 975 }, MIRROR: { z0: 330, z1: 780 } };
-/* la bahía de Valparaíso vista desde el cerro (se pinta una vez por luz) */
-function npBahia(luz) {
-  const T = tex(1600, 700, 1), g = T.g, r = mulberry32(luz === 'noche' ? 11 : luz === 'tarde' ? 12 : 13), hz = 300;
-  const sky = luz === 'noche' ? [[0, '#0b1230'], [1, '#26305a']] : luz === 'tarde' ? [[0, '#3c3a78'], [.55, '#e08a7a'], [1, '#ffcf8a']] : [[0, '#6fb2e6'], [1, '#d6ecf6']];
-  { const gr = g.createLinearGradient(0, 0, 0, hz); for (const [k, c] of sky) gr.addColorStop(k, c); g.fillStyle = gr; g.fillRect(0, 0, 1600, hz); }
-  if (luz === 'noche') { for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,240,${.3 + r() * .6})`; g.fillRect(r() * 1600, r() * hz * .9, 2, 2); } g.fillStyle = 'rgb(244,240,220)'; g.beginPath(); g.arc(1180, 80, 34, 0, TAU); g.fill(); }
-  else if (luz === 'tarde') { const gr = g.createRadialGradient(560, hz - 10, 0, 560, hz - 10, 220); gr.addColorStop(0, 'rgba(255,240,180,1)'); gr.addColorStop(.25, 'rgba(255,200,120,.7)'); gr.addColorStop(1, 'rgba(255,160,100,0)'); g.fillStyle = gr; g.fillRect(300, 60, 520, 260); g.fillStyle = 'rgb(255,236,170)'; g.beginPath(); g.arc(560, hz - 4, 30, PI, TAU); g.fill(); }
-  else for (let i = 0; i < 6; i++) { const x = r() * 1600, y = 40 + r() * 140; g.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(x + k * 26, y + Math.sin(k) * 6, 40, 16, 0, 0, TAU); g.fill(); } }
-  /* el mar */
-  { const gr = g.createLinearGradient(0, hz, 0, 700); const C = luz === 'noche' ? ['#141c3a', '#070b18'] : luz === 'tarde' ? ['#c47a7a', '#3c3a6a'] : ['#3d86b8', '#1d4f7c']; gr.addColorStop(0, C[0]); gr.addColorStop(1, C[1]); g.fillStyle = gr; g.fillRect(0, hz, 1600, 400);
-    for (let i = 0; i < 260; i++) { const y = hz + 4 + Math.pow(r(), 1.6) * 400, w = 6 + r() * 30 * (y - hz) / 400; g.fillStyle = luz === 'noche' ? 'rgba(200,210,255,.12)' : luz === 'tarde' ? 'rgba(255,220,170,.35)' : 'rgba(255,255,255,.3)'; g.fillRect(r() * 1600, y, w, 1.5); }
-    if (luz === 'tarde') { g.fillStyle = 'rgba(255,230,160,.5)'; for (let y = hz + 4; y < 520; y += 6) g.fillRect(560 - (y - hz) * .5 - r() * 20, y, (y - hz) + 40 * r(), 2); } }
-  /* los cerros de la derecha con sus casas de colores, y el puerto con sus grúas a la izquierda */
-  const HC = [[214, 70, 60], [240, 196, 70], [70, 150, 200], [120, 190, 110], [230, 120, 160], [250, 240, 220], [150, 100, 190], [240, 140, 60]];
-  for (const [x0, x1, top, sd] of [[700, 1600, 150, 1], [980, 1600, 210, 2], [1250, 1600, 120, 3]]) {
-    g.fillStyle = luz === 'noche' ? '#1a1a2e' : luz === 'tarde' ? '#6a4a6a' : '#7f9a7a'; g.beginPath(); g.moveTo(x0, hz + 20); for (let x = x0; x <= x1; x += 20) g.lineTo(x, hz + 20 - (top + 30 * Math.sin(x * .01 + sd)) * Math.min(1, (x - x0) / 260)); g.lineTo(x1, hz + 20); g.fill();
-    for (let i = 0; i < 260; i++) { const x = x0 + 30 + r() * (x1 - x0 - 30), ytop = hz + 20 - (top + 30 * Math.sin(x * .01 + sd)) * Math.min(1, (x - x0) / 260), y = ytop + r() * (hz + 20 - ytop); const c = HC[Math.floor(r() * HC.length)];
-      if (luz === 'noche') { if (r() < .5) { g.fillStyle = `rgba(255,${200 + r() * 40 | 0},120,${.5 + r() * .5})`; g.fillRect(x, y, 2, 2); } } else { g.fillStyle = `rgb(${c.map(v => v * (luz === 'tarde' ? .8 : 1) | 0)})`; g.fillRect(x, y, 6 + r() * 6, 5 + r() * 4); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y, 6, 1.5); } } }
-  g.fillStyle = luz === 'noche' ? '#141420' : '#4a4a5a'; g.fillRect(0, hz + 14, 520, 10); for (const x of [80, 170, 300, 420]) { g.fillRect(x, hz - 70, 6, 84); g.fillRect(x - 30, hz - 70, 70, 5); g.fillRect(x + 34, hz - 70, 3, 40); }
-  for (const [x, c] of [[200, '#c84040'], [470, '#305090'], [640, '#e0e0e0']]) { g.fillStyle = luz === 'noche' ? '#202030' : c; g.fillRect(x, hz + 30, 70, 10); g.fillRect(x + 10, hz + 20, 36, 10); if (luz === 'noche') { g.fillStyle = 'rgba(255,220,140,.9)'; g.fillRect(x + 14, hz + 24, 3, 2); g.fillRect(x + 30, hz + 24, 3, 2); } }
+/* Santiago desde Cerro Navia, mirando al oriente: la ciudad baja, la torre de cristal, el cerro con la virgen y la cordillera nevada
+   (de día, al atardecer con el arrebol rosa en la nieve, y de noche con las luces). Se pinta una vez por luz. hz = la línea de la ciudad */
+function npVista(luz) {
+  const T = tex(1600, 700, 1), g = T.g, r = mulberry32(luz === 'noche' ? 11 : luz === 'tarde' ? 12 : 13), hz = 330, N = luz === 'noche', A = luz === 'tarde';
+  { const gr = g.createLinearGradient(0, 0, 0, hz); for (const [k, c] of N ? [[0, '#0b1230'], [1, '#2a2f58']] : A ? [[0, '#5a4c8a'], [.6, '#e89a8a'], [1, '#ffd2a0']] : [[0, '#5fa6de'], [1, '#d8ecf4']]) gr.addColorStop(k, c); g.fillStyle = gr; g.fillRect(0, 0, 1600, hz); }
+  if (N) { for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,240,${.3 + r() * .6})`; g.fillRect(r() * 1600, r() * hz * .5, 2, 2); } g.fillStyle = 'rgb(244,240,220)'; g.beginPath(); g.arc(1320, 70, 30, 0, TAU); g.fill(); }
+  /* la cordillera: dos cadenas, la de atrás más alta y nevada */
+  for (const [base, amp, col, snow, sd] of [[250, 170, N ? '#2a2f4a' : A ? '#a07a9a' : '#8a93a8', N ? 'rgba(200,210,240,.55)' : A ? 'rgba(255,200,214,.95)' : 'rgba(250,252,255,.95)', 1], [300, 110, N ? '#22263c' : A ? '#7a5a7c' : '#6f7a8e', null, 2]]) {
+    const yAt = x => base - amp * (.55 + .45 * Math.abs(Math.sin(x * .0042 + sd))) - 28 * Math.sin(x * .021 + sd * 3) - 12 * Math.sin(x * .07 + sd);
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, hz); for (let x = 0; x <= 1600; x += 8) g.lineTo(x, yAt(x)); g.lineTo(1600, hz); g.fill();
+    if (snow) { g.fillStyle = snow; g.beginPath(); g.moveTo(0, yAt(0)); for (let x = 0; x <= 1600; x += 8) g.lineTo(x, yAt(x)); for (let x = 1600; x >= 0; x -= 8) g.lineTo(x, yAt(x) + 22 + 16 * Math.sin(x * .05) + 10 * Math.sin(x * .17)); g.fill(); } }
+  /* el cerro con la virgen blanca, la torre de cristal y la ciudad */
+  g.fillStyle = N ? '#1c1f30' : A ? '#6a5466' : '#7c8a70'; g.beginPath(); g.moveTo(200, hz); g.quadraticCurveTo(330, hz - 120, 470, hz); g.fill(); g.fillStyle = N ? 'rgba(240,240,255,.9)' : '#f6f4f0'; g.fillRect(328, hz - 128, 5, 14); g.fillRect(325, hz - 124, 11, 3);
+  { const x = 1080; g.fillStyle = N ? '#1a2238' : A ? '#8a8ab0' : '#6f8fb0'; g.beginPath(); g.moveTo(x, hz); g.lineTo(x, hz - 200); g.lineTo(x + 14, hz - 236); g.lineTo(x + 28, hz - 200); g.lineTo(x + 28, hz); g.fill();
+    g.fillStyle = N ? 'rgba(255,220,150,.5)' : 'rgba(255,255,255,.35)'; for (let y = hz - 196; y < hz; y += 8) g.fillRect(x + 3, y, 22, 2); }
+  for (let i = 0; i < 90; i++) { const x = r() * 1600, w = 14 + r() * 40, h = 10 + r() * (r() < .1 ? 90 : 34); g.fillStyle = N ? '#14182a' : A ? `rgb(${150 + r() * 40 | 0},${120 + r() * 30 | 0},${130 + r() * 30 | 0})` : `rgb(${170 + r() * 50 | 0},${170 + r() * 40 | 0},${160 + r() * 40 | 0})`; g.fillRect(x, hz - h, w, h);
+    if (N) for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(255,${200 + r() * 40 | 0},130,${r() * .9})`; g.fillRect(x + r() * w, hz - r() * h, 2, 2); } }
+  /* abajo, los techos de la comuna (lo que se ve desde la ventana) */
+  { const gr = g.createLinearGradient(0, hz, 0, 700); gr.addColorStop(0, N ? '#121626' : A ? '#9a7a7a' : '#a8a296'); gr.addColorStop(1, N ? '#080a14' : A ? '#5a4448' : '#6a645a'); g.fillStyle = gr; g.fillRect(0, hz, 1600, 370);
+    const C = [[214, 120, 100], [200, 190, 160], [150, 170, 190], [220, 200, 130], [190, 150, 170], [170, 190, 150]];
+    for (let i = 0; i < 520; i++) { const y = hz + 4 + Math.pow(r(), 1.3) * 360, sc = .4 + (y - hz) / 360, x = r() * 1600, c = C[Math.floor(r() * C.length)];
+      if (N) { if (r() < .4) { g.fillStyle = `rgba(255,${200 + r() * 40 | 0},120,${.4 + r() * .6})`; g.fillRect(x, y, 2 * sc + 1, 2 * sc + 1); } } else { g.fillStyle = `rgb(${c.map(v => v * (A ? .8 : .95) | 0)})`; g.fillRect(x, y, 16 * sc, 6 * sc); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x, y + 6 * sc, 16 * sc, 2 * sc); } } }
   T.hz = hz / 700; return T;
 }
 function peluPaint() {
-  NPX.bahia = { noche: npBahia('noche'), dia: npBahia('dia'), tarde: npBahia('tarde') };
+  NPX.vista = { noche: npVista('noche'), dia: npVista('dia'), tarde: npVista('tarde') };
   NPX.muro = matPlaster(1200, 420, { seed: 801, c: [170, 222, 204], cracks: 0 }); NPX.muroS = matPlaster(850, 420, { seed: 802, c: [156, 208, 192], cracks: 0 });
   for (const T of [NPX.muro, NPX.muroS]) { const g = T.g; g.fillStyle = 'rgba(255,190,210,.95)'; g.fillRect(0, T.h * .74, T.w, T.h * .26); g.fillStyle = 'rgba(255,255,255,.6)'; for (let x = 0; x < T.w; x += 30) g.fillRect(x, T.h * .74, 1.5, T.h * .26); for (let y = T.h * .74; y < T.h; y += 30) g.fillRect(0, y, T.w, 1.5); g.fillStyle = 'rgb(230,170,70)'; g.fillRect(0, T.h * .735, T.w, 6); texShade(T, '120,150,140', .18); }
   NPX.suelo = (() => { const T = tex(1200, 850, 1), g = T.g; for (let y = 0; y < 850; y += 50) for (let x = 0; x < 1200; x += 50) { g.fillStyle = ((x + y) / 50) % 2 ? 'rgb(30,28,34)' : 'rgb(240,236,226)'; g.fillRect(x, y, 50, 50); } texShade(T, '40,40,50', .12); return T; })();
@@ -8385,11 +8382,11 @@ function npNeon(s, x, y, z, size, col, k = 1) { const p = PJ(x, y, z), sz = size
 function drawPelu(t, o = {}) {
   lightsBegin(); T0(); const X = NPL.X, ZB = NPL.ZB, CE = NPL.CE, Wn = NPL.WIN, luz = o.luz || 'dia', open = clamp(o.open ?? 0), niebla = clamp(o.niebla ?? 0), zc = Math.max(NPL.Z0, CAM.z + 20), us = (zc - NPL.Z0) / (ZB - NPL.Z0);
   fill('#151215');
-  /* la bahía por el ventanal (con un poco de paralaje), la raya del peine en el mar y la niebla que avanza */
-  { const a = toPx(PJ(Wn.x0, Wn.y0, ZB)), b = toPx(PJ(Wn.x1, Wn.y1, ZB)), T = NPX.bahia[luz], w = b[0] - a[0], h = b[1] - a[1];
+  /* Santiago por el ventanal (con un poco de paralaje), el viento de la máquina y la neblina que avanza */
+  { const a = toPx(PJ(Wn.x0, Wn.y0, ZB)), b = toPx(PJ(Wn.x1, Wn.y1, ZB)), T = NPX.vista[luz], w = b[0] - a[0], h = b[1] - a[1];
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(a[0], a[1], w, h); ctx.clip();
     const sw = Math.max(w, h * T.w / T.h) * 1.25, sh = sw * T.h / T.w, ox = a[0] + w / 2 - sw / 2 - CAM.x * .08 * U, oy = a[1] + h * .55 - sh * T.hz; ctx.drawImage(T.c, ox, oy, sw, sh);
-    if ((o.peina ?? 0) > .01) { const yh = oy + sh * T.hz; for (let i = 0; i < 26; i++) { const y = yh + 6 * U + i * i * .9 * U, ph = (t * 1.4 + i * .13) % 1; ctx.fillStyle = `rgba(255,255,255,${.35 * o.peina * (1 - ph)})`; ctx.fillRect(a[0], y, w, Math.max(1, (1 + i * .15) * U)); } }
+    if ((o.peina ?? 0) > .01) for (let i = 0; i < 22; i++) { const y = a[1] + h * (.08 + i * .04), sp = 1.6 + hsh(i, 2), x = a[0] + w * (1.2 - ((t * sp * .4 + hsh(i, 1)) % 1) * 1.6), L = w * (.12 + hsh(i, 3) * .2); ctx.fillStyle = `rgba(255,255,255,${.4 * o.peina})`; ctx.fillRect(x, y, L, Math.max(1, 1.6 * U)); ctx.fillRect(x + L * 1.2, y, L * .3, Math.max(1, 1.6 * U)); }
     if (niebla > .01) { const yh = oy + sh * T.hz; for (let i = 0; i < 9; i++) { const ph = clamp(niebla * 1.4 - i * .05), x = a[0] + w * (1.1 - ph * 1.3) + Math.sin(t * .5 + i) * 20 * U, y = yh - 30 * U + i * 14 * U, rr = (80 + i * 18) * U; const gr = ctx.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(236,240,246,${.55 * Math.min(1, niebla * 2)})`); gr.addColorStop(1, 'rgba(244,246,250,0)'); ctx.fillStyle = gr; ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2); } }
     ctx.restore(); T0(); }
   /* techo, suelo, paredes (el fondo con el hueco del ventanal) */
@@ -8440,91 +8437,72 @@ function drawPelu(t, o = {}) {
 }
 
 /* =====================================================================
-   SOLO LAS PUNTAS · VALPARAÍSO: EL CERRO ALEGRE Y EL MIRADOR
-   EL CERRO (drawCerro), visto de lado desde el plan (la cámara mira hacia +z):
-     · el ascensor sube por su vía en el plano z 900, de la estación de abajo (x −760, y 0) a la de arriba (x 340, y −650): CERRO.track(u)
-     · la ladera sube de izquierda a derecha: casas de colores escalonadas detrás de la vía (z 1050…1300) y delante, abajo (z 760)
-     · arriba, la meseta (y −650) con la PELUQUERÍA NACK (fachada en z 1060, puerta en x 700) y una baranda de mirador en z 840
-     · los personajes pisan la calle de abajo (y 0, z 700…800) o la meseta (y 650, z 880…1000); las escaleras bajan por x −300…300 en z 820
-   EL MIRADOR (drawMirador): la bahía al fondo, el suelo de baldosas (y 0, z 300…700), la baranda en z 700 y un farol.
+   SOLO LAS PUNTAS · LA CALLE ARAUCANÍA (Cerro Navia, Santiago de Chile)
+   Planta en cm (la cámara mira hacia +z, hacia las casas; detrás, al oriente, la cordillera):
+     · la calzada de z 300 a 800 (y 0) y la vereda de z 820 a 1000; las fachadas de las casas, de un piso, en z 1000
+     · la PELUQUERÍA NACK entre x 480 y 920 (puerta en x 700, el número 1271 sobre la puerta, el poste de barbero en x 790)
+     · el paradero de la micro en x −500 (z 850), el letrero ARAUCANÍA en la esquina (x 1080, z 850), postes de la luz con cables
+   drawCalleCN(t, o): o.luz ('dia' | 'tarde'), o.door (0…1), o.cerrado, o.farol (0…1), o.items(put), o.fx(t)
    ===================================================================== */
-const CERRO = { Z: 900, A: [-760, 0], B: [340, -650], TOP: -650, SHOP: { x0: 480, x1: 920, z: 1060, door: 700 }, RAIL: 840,
-  track: u => [lerp(-760, 340, u), lerp(0, -650, u)], ang: Math.atan2(650, 1100) };
-const NP_CASAS = [[214, 70, 60], [240, 196, 70], [70, 150, 200], [120, 190, 110], [230, 120, 160], [246, 238, 220], [150, 100, 190], [240, 140, 60], [90, 180, 180]];
-/* el suelo de la ladera en x (y, negativo hacia arriba) */
-const cerroY = x => -clamp((x + 760) / 1100) * 650;
-function valpoPaint() {
-  /* el fondo: cielo y otros cerros llenos de casitas */
-  for (const luz of ['dia', 'tarde']) { const T = tex(1600, 700, 1), g = T.g, r = mulberry32(luz === 'dia' ? 21 : 22);
-    const gr = g.createLinearGradient(0, 0, 0, 700); if (luz === 'dia') { gr.addColorStop(0, '#6fb2e6'); gr.addColorStop(1, '#e2f2fa'); } else { gr.addColorStop(0, '#4a3f80'); gr.addColorStop(.6, '#e38c7c'); gr.addColorStop(1, '#ffd18c'); } g.fillStyle = gr; g.fillRect(0, 0, 1600, 700);
-    for (let i = 0; i < 7; i++) { const x = r() * 1600, y = 50 + r() * 160; g.fillStyle = luz === 'dia' ? 'rgba(255,255,255,.8)' : 'rgba(255,210,190,.6)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(x + k * 28, y + Math.sin(k) * 6, 44, 16, 0, 0, TAU); g.fill(); } }
-    for (const [base, amp, col, n, sd] of [[380, 120, luz === 'dia' ? '#9ab09a' : '#8a6a80', 400, 1], [470, 90, luz === 'dia' ? '#7f9a7a' : '#6a4a6a', 500, 2]]) {
-      const yAt = x => base - amp * (.6 + .4 * Math.sin(x * .004 + sd * 2)) - 40 * Math.sin(x * .013 + sd); g.fillStyle = col; g.beginPath(); g.moveTo(0, 700); for (let x = 0; x <= 1600; x += 16) g.lineTo(x, yAt(x)); g.lineTo(1600, 700); g.fill();
-      for (let i = 0; i < n; i++) { const x = r() * 1600, y = yAt(x) + 6 + r() * (700 - yAt(x)) * .5, c = NP_CASAS[Math.floor(r() * NP_CASAS.length)].map(v => v * (luz === 'tarde' ? .82 : 1) | 0); g.fillStyle = `rgb(${c})`; g.fillRect(x, y, 7 + r() * 7, 6 + r() * 5); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, y, 8, 1.5); } }
-    NPX['cielo_' + luz] = T; }
-  /* chapa ondulada de colores para las fachadas (una por color) */
-  NPX.chapas = NP_CASAS.map((c, i) => { const T = tex(120, 120, 1), g = T.g; g.fillStyle = cssc(c); g.fillRect(0, 0, 120, 120); for (let x = 0; x < 120; x += 6) { g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(x, 0, 2, 120); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x + 3, 0, 2, 120); }
-    const r = mulberry32(300 + i); for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(120,70,40,${r() * .12})`; g.fillRect(r() * 120, r() * 120, 2 + r() * 8, 2 + r() * 10); } return T; });
-  NPX.tierra = matGravel(1200, 400, { seed: 830 });
-  NPX.baldosa = matHydraulic(800, 400, { seed: 831 });
-  /* las casas de la ladera, fijas: [x0, x1, yBase, alto, z, color, ventanas]. Se apilan en gradas desde el suelo de la ladera hasta la calle
-     (las de más abajo, un poco más cerca), siempre detrás de la vía del ascensor */
-  const r = mulberry32(840); NPX.casas = [];
-  for (let x = -1900; x < 2300; x += 95 + r() * 60) { const w = 100 + r() * 60, top = cerroY(x + w / 2);
-    for (let k = 0, yb = top + 30; yb < 60; k++, yb += 105 + r() * 30) { if (x > 380 && x < 980 && k === 0) continue; const h = 120 + r() * 70;
-      NPX.casas.push([x + (r() - .5) * 30, x + w, yb, h, 1320 - k * 45 - r() * 20, Math.floor(r() * NP_CASAS.length), 1 + Math.floor(r() * 3)]); } }
-  NPX.casasDelante = []; for (let x = -1700; x < -800; x += 150 + r() * 60) NPX.casasDelante.push([x, x + 120 + r() * 40, 0, 120 + r() * 80, 700, Math.floor(r() * NP_CASAS.length), 1 + Math.floor(r() * 2)]);
+const CALLE = { ZF: 1000, ZV: 820, SHOP: { x0: 480, x1: 920, door: 700, h: 300 }, PARADERO: -500, LETRERO: 1080, POSTES: [-1500, -260, 1300, 2500] };
+const NP_CASAS = [[236, 196, 120], [214, 120, 96], [150, 190, 210], [240, 220, 170], [190, 160, 200], [170, 206, 160], [246, 238, 220], [230, 160, 120]];
+function callePaintCN() {
+  NPX.paredes = NP_CASAS.map((c, i) => { const T = matPlaster(200, 200, { seed: 860 + i, c, cracks: 1 }); texShade(T, '120,110,100', .15); return T; });
+  NPX.vereda = matConcrete(1200, 400, { seed: 870 }); NPX.calzada = matAsphalt(1200, 500, { seed: 871 });
+  const r = mulberry32(880); NPX.casasCN = [];
+  for (let x = -2600; x < 2800; ) { let w = 260 + r() * 160; if (x >= CALLE.SHOP.x0 - 6 && x < CALLE.SHOP.x1 + 6) { x = CALLE.SHOP.x1 + 6; continue; } if (x < CALLE.SHOP.x0 && x + w > CALLE.SHOP.x0 - 6) w = CALLE.SHOP.x0 - 6 - x;
+    NPX.casasCN.push({ x0: x, x1: x + w, h: 230 + r() * 80, c: Math.floor(r() * NP_CASAS.length), gate: r() < .6, win: 1 + Math.floor(r() * 2), roof: r() < .5 }); x += w + 6; }
 }
-/* una casa de chapa con ventanas, alero y tejado */
-function npCasa([x0, x1, yb, h, z, ci, nw], night) { const y0 = yb - h; vplane(NPX.chapas[ci], [x0, z], [x1, z], y0, yb); box3({ x0: x0 - 6, x1: x1 + 6, y0: y0 - 10, y1: y0, z0: z - 16, z1: z }, { front: [120, 90, 80], bottom: [80, 60, 56] });
-  for (let i = 0; i < nw; i++) for (let j = 0; j < Math.max(1, Math.floor(h / 70)); j++) { const wx = lerp(x0 + 18, x1 - 18, nw === 1 ? .5 : i / (nw - 1)), wy = y0 + 28 + j * 64, p = PJ(wx - 12, wy, z - 1), q = PJ(wx + 12, wy + 34, z - 1); ctx.fillStyle = night ? 'rgb(255,214,140)' : 'rgb(246,244,236)'; ctx.fillRect(p[0] - 2, p[1] - 2, q[0] - p[0] + 4, q[1] - p[1] + 4); ctx.fillStyle = night ? 'rgb(255,190,110)' : 'rgb(120,150,170)'; ctx.fillRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); } }
-function drawCerro(t, o = {}) {
-  lightsBegin(); T0(); const luz = o.luz || 'dia', T = NPX['cielo_' + luz];
-  /* el cielo y los cerros de enfrente, con paralaje */
-  { const sw = W * 1.5, sh = sw * T.h / T.w; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(T.c, W / 2 - sw / 2 - CAM.x * .05 * U, H * .62 - sh * .62 - (CAM.y + 150) * .05 * U, sw, sh); ctx.restore(); T0(); }
-  /* la ladera de tierra */
-  { const P = poly3([[-2400, 30, 1340], [-760, 30, 1340], [340, -620, 1340], [2400, -620, 1340], [2400, 400, 1340], [-2400, 400, 1340]]); if (P) { ctx.fillStyle = luz === 'dia' ? 'rgb(150,140,110)' : 'rgb(120,96,96)'; ctx.fill(P); } }
-  for (const C of NPX.casas.slice().sort((a, b) => b[4] - a[4])) npCasa(C, false);
-  /* la meseta de arriba y la calle de abajo */
-  hplane(NPX.baldosa, 300, 2400, 820, 1100, -650); hplane(NPX.tierra, -2400, 2400, 560, 1000, 0);
-  /* la peluquería: fachada rosa con franja, toldo de rayas, letrero, escaparate y puerta */
-  { const S = CERRO.SHOP, y0 = -650 - 300, z = S.z; box3({ x0: S.x0, x1: S.x1, y0, y1: -650, z0: z, z1: z + 200 }, { front: [244, 170, 196], top: [200, 130, 156] }); const s = PS(z);
-    box3({ x0: S.x0 - 10, x1: S.x1 + 10, y0: y0 - 20, y1: y0, z0: z - 10, z1: z + 200 }, { front: [250, 246, 236], bottom: [210, 200, 190] });
-    { const p = PJ((S.x0 + S.x1) / 2, y0 + 48, z - 1); ctx.fillStyle = 'rgb(40,30,44)'; const a = PJ(S.x0 + 40, y0 + 18, z - 1), b = PJ(S.x1 - 40, y0 + 80, z - 1); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-      ctx.font = `${44 * s}px "Pacifico", cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgb(255,200,220)'; ctx.fillText('Peluquería Nack', p[0], p[1]); ctx.font = `700 ${11 * s}px "Space Mono", monospace`; ctx.fillStyle = 'rgb(255,240,200)'; ctx.fillText('CORTES · PERMANENTES · CONQUISTAS', p[0], p[1] + 30 * s); LGT(p[0], p[1], 300 * s, '255,150,190', .3); }
-    { const a = PJ(S.x0 + 30, -650 - 190, z - 1), b = PJ(S.door - 70, -650 - 30, z - 1); ctx.fillStyle = 'rgb(176,214,226)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(a[0] + 10 * s, a[1] + 8 * s, 6 * s, b[1] - a[1] - 16 * s);
-      ctx.fillStyle = 'rgb(220,40,60)'; ctx.font = `${20 * s}px "Pacifico", cursive`; ctx.textAlign = 'center'; ctx.fillText('¿Corte o solo las puntas?', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
-    { const u = clamp(o.door ?? 0), a = PJ(S.door - 50, -650 - 220, z - 1), b = PJ(S.door + 50, -650, z - 1); ctx.fillStyle = 'rgb(40,24,30)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(150,96,60)'; ctx.fillRect(a[0], a[1], (b[0] - a[0]) * (1 - u * .85), b[1] - a[1]); ctx.fillStyle = 'rgb(230,190,80)'; ctx.beginPath(); ctx.arc(a[0] + (b[0] - a[0]) * (1 - u * .85) - 10 * s, (a[1] + b[1]) / 2, 4 * s, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(255,250,240,.9)'; ctx.fillRect(a[0] + 14 * s, a[1] + 40 * s, 60 * s * (1 - u * .85), 22 * s); ctx.fillStyle = 'rgb(220,40,60)'; ctx.font = `700 ${12 * s}px "Space Mono", monospace`; if (u < .3) ctx.fillText(o.cerrado ? 'CERRADO' : 'ABIERTO', a[0] + 44 * s, a[1] + 52 * s); }
-    /* el toldo de rayas */
-    { const a = PJ(S.x0 + 20, -650 - 240, z - 2), b = PJ(S.x1 - 20, -650 - 240, z - 2), d = PJ(S.x1 - 20, -650 - 200, z - 60), c = PJ(S.x0 + 20, -650 - 200, z - 60); const n = 12; for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? 'rgb(250,246,236)' : 'rgb(220,50,70)'; ctx.beginPath(); ctx.moveTo(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)); ctx.lineTo(lerp(a[0], b[0], (i + 1) / n), lerp(a[1], b[1], (i + 1) / n)); ctx.lineTo(lerp(c[0], d[0], (i + 1) / n), lerp(c[1], d[1], (i + 1) / n)); ctx.lineTo(lerp(c[0], d[0], i / n), lerp(c[1], d[1], i / n)); ctx.fill(); } }
-    put(z - 10, () => npPoste(t, S.door + 90, -650, z - 10, 130)); }
-  /* la vía del ascensor con sus traviesas, y las dos estaciones */
-  { const z = CERRO.Z; for (let k = 0; k <= 40; k++) { const [x, y] = CERRO.track(k / 40); npLine3([x - 8, y, z - 34], [x + 8, y, z + 34], 12, 'rgb(90,70,56)'); } for (const dz of [-24, 24]) npLine3([-760, 0, z + dz], [340, -650, z + dz], 7, 'rgb(170,170,180)');
-    box3({ x0: -900, x1: -760, y0: -160, y1: 0, z0: z - 60, z1: z + 80 }, { front: [240, 196, 70], top: [180, 70, 60] }); box3({ x0: 340, x1: 470, y0: -650 - 150, y1: -650, z0: z - 60, z1: z + 80 }, { front: [240, 196, 70], top: [180, 70, 60] });
-    { const p = PJ(-830, -130, z - 61), s = PS(z); ctx.fillStyle = 'rgb(40,30,30)'; ctx.font = `700 ${14 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ASCENSOR', p[0], p[1]); ctx.fillText('CERRO ALEGRE', p[0], p[1] + 18 * s); } }
-  /* la baranda del mirador, en el borde de la meseta */
-  put(CERRO.RAIL, () => { npLine3([300, -650 - 90, CERRO.RAIL], [420, -650 - 90, CERRO.RAIL], 6, 'rgb(240,236,226)'); npLine3([1000, -650 - 90, CERRO.RAIL], [2400, -650 - 90, CERRO.RAIL], 6, 'rgb(240,236,226)'); for (let x = 320; x < 2400; x += 40) if (x < 420 || x > 1000) npLine3([x, -650, CERRO.RAIL], [x, -650 - 90, CERRO.RAIL], 4, 'rgb(230,226,216)'); });
-  /* las escaleras de colores que bajan por delante */
-  put(800, () => { for (let k = 0; k < 22; k++) { const u = k / 22, [x0, y] = CERRO.track(u), x = x0 + 230, c = NP_CASAS[k % NP_CASAS.length]; box3({ x0: x - 40, x1: x + 30, y0: y - 6, y1: y + 24, z0: 790, z1: 820 }, { front: c.map(v => v * .9), top: c }); } });
+/* una casa de un piso: muro, alero, ventana con reja, puerta o portón */
+function npCasaCN(Cs, z) { const { x0, x1, h } = Cs, y0 = -h; vplane(NPX.paredes[Cs.c], [x0, z], [x1, z], y0, 0);
+  if (Cs.roof) { const P = poly3([[x0 - 10, y0, z - 2], [x1 + 10, y0, z - 2], [x1 - 30, y0 - 70, z + 60], [x0 + 30, y0 - 70, z + 60]]); if (P) { ctx.fillStyle = 'rgb(150,80,60)'; ctx.fill(P); } }
+  else box3({ x0: x0 - 4, x1: x1 + 4, y0: y0 - 18, y1: y0, z0: z - 6, z1: z + 10 }, { front: NP_CASAS[Cs.c].map(v => v * .8) });
+  const s = PS(z), wx = x0 + (x1 - x0) * .3, a = PJ(wx - 50, -200, z - 1), b = PJ(wx + 50, -100, z - 1); ctx.fillStyle = 'rgb(120,150,170)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(a[0] + 6 * s, a[1] + 6 * s, 8 * s, b[1] - a[1] - 12 * s);
+  ctx.strokeStyle = 'rgb(40,40,46)'; ctx.lineWidth = Math.max(1, 2.2 * s); for (let k = 1; k < 7; k++) { const xx = lerp(a[0], b[0], k / 7); ctx.beginPath(); ctx.moveTo(xx, a[1]); ctx.lineTo(xx, b[1]); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(a[0], (a[1] + b[1]) / 2); ctx.lineTo(b[0], (a[1] + b[1]) / 2); ctx.stroke();
+  const dx = x0 + (x1 - x0) * .72, d0 = PJ(dx - 40, -200, z - 1), d1 = PJ(dx + 40, 0, z - 1); ctx.fillStyle = Cs.gate ? 'rgb(60,62,70)' : 'rgb(140,90,60)'; ctx.fillRect(d0[0], d0[1], d1[0] - d0[0], d1[1] - d0[1]);
+  if (Cs.gate) { ctx.strokeStyle = 'rgb(110,112,120)'; for (let k = 1; k < 8; k++) { const xx = lerp(d0[0], d1[0], k / 8); ctx.beginPath(); ctx.moveTo(xx, d0[1]); ctx.lineTo(xx, d1[1]); ctx.stroke(); } } }
+/* la micro: blanca con franja roja, ventanas y el letrero de recorrido */
+function npMicro(t, x, z, o = {}) { const L = 1100, Hh = 300, y0 = -Hh - 30, s = PS(z), mov = o.mov ?? 0, bob = mov ? Math.sin(t * 20) * 2 : 0;
+  box3({ x0: x - L / 2, x1: x + L / 2, y0: y0 + bob, y1: -30 + bob, z0: z - 120, z1: z + 120 }, { front: [246, 244, 240], top: [220, 218, 214] });
+  const P = (dx, y) => PJ(x + dx, y + bob, z - 121), band = [P(-L / 2, -120), P(L / 2, -90)]; ctx.fillStyle = 'rgb(214,40,52)'; ctx.fillRect(band[0][0], band[0][1], band[1][0] - band[0][0], band[1][1] - band[0][1]);
+  for (let k = 0; k < 8; k++) { const a = P(-L / 2 + 40 + k * 130, -290), b = P(-L / 2 + 150 + k * 130, -160); ctx.fillStyle = 'rgb(60,80,100)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(a[0] + 4 * s, a[1] + 4 * s, 6 * s, b[1] - a[1] - 8 * s); }
+  { const a = P(-L / 2 + 30, -320), b = P(-L / 2 + 330, -296); ctx.fillStyle = 'rgb(20,20,24)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(255,190,60)'; ctx.font = `700 ${16 * s}px "Space Mono", monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('ARAUCANÍA', a[0] + 6 * s, (a[1] + b[1]) / 2); }
+  for (const dx of [-L / 2 + 170, L / 2 - 200]) { const c = PJ(x + dx, -30, z - 122), r = 46 * s, sp = mov * t * 14; ctx.fillStyle = 'rgb(26,24,28)'; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(160,160,170)'; ctx.lineWidth = Math.max(1, 4 * s); ctx.beginPath(); ctx.arc(c[0], c[1], r * .45, sp, sp + 4); ctx.stroke(); } }
+function drawCalleCN(t, o = {}) {
+  lightsBegin(); T0(); const luz = o.luz || 'dia', T = NPX.vista[luz], ZF = CALLE.ZF;
+  /* el cielo y la cordillera (la ciudad queda tapada por las casas) con paralaje */
+  { const roof = toPx(PJ(CAM.x, -260, 2400)), sw = W * 1.6, sh = sw * T.h / T.w; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(T.c, W / 2 - sw / 2 - CAM.x * .04 * U, roof[1] - sh * T.hz, sw, sh); ctx.restore(); T0(); }
+  hplane(NPX.calzada, -4000, 4000, 40, CALLE.ZV, 0); hplane(NPX.vereda, -3000, 3000, CALLE.ZV, ZF, 0);
+  box3({ x0: -3000, x1: 3000, y0: -8, y1: 0, z0: CALLE.ZV - 6, z1: CALLE.ZV + 4 }, { front: [200, 196, 186], top: [216, 212, 204] });
+  for (const Cs of NPX.casasCN) npCasaCN(Cs, ZF);
+  /* la peluquería: fachada rosa con franja blanca, toldo de rayas, letrero, escaparate, puerta con el número y el poste de barbero */
+  { const S = CALLE.SHOP, y0 = -S.h, z = ZF; vplane(NPX.paredes[0], [S.x0, z], [S.x1, z], y0, 0, {}); { const P = poly3([[S.x0, y0, z - 1], [S.x1, y0, z - 1], [S.x1, 0, z - 1], [S.x0, 0, z - 1]]); if (P) { ctx.fillStyle = 'rgb(244,170,196)'; ctx.fill(P); } }
+    box3({ x0: S.x0 - 10, x1: S.x1 + 10, y0: y0 - 50, y1: y0, z0: z - 10, z1: z + 6 }, { front: [250, 246, 236], bottom: [210, 200, 190] }); const s = PS(z);
+    { const p = PJ((S.x0 + S.x1) / 2, y0 - 24, z - 11); ctx.font = `${30 * s}px "Pacifico", cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgb(220,60,110)'; ctx.fillText('Peluquería Nack', p[0], p[1]); }
+    { const a = PJ(S.x0 + 30, -230, z - 1), b = PJ(S.door - 70, -40, z - 1); ctx.fillStyle = 'rgb(176,214,226)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(a[0] + 10 * s, a[1] + 8 * s, 6 * s, b[1] - a[1] - 16 * s);
+      ctx.fillStyle = 'rgb(220,40,60)'; ctx.font = `${16 * s}px "Pacifico", cursive`; ctx.fillText('¿Corte o solo las puntas?', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 16 * s); ctx.font = `700 ${9 * s}px "Space Mono", monospace`; ctx.fillStyle = 'rgb(40,30,44)'; ctx.fillText('CORTES · PERMANENTES · CONQUISTAS', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 16 * s); }
+    { const u = clamp(o.door ?? 0), a = PJ(S.door - 50, -220, z - 1), b = PJ(S.door + 50, 0, z - 1); ctx.fillStyle = 'rgb(40,24,30)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(150,96,60)'; ctx.fillRect(a[0], a[1], (b[0] - a[0]) * (1 - u * .85), b[1] - a[1]);
+      ctx.fillStyle = 'rgb(230,190,80)'; ctx.beginPath(); ctx.arc(a[0] + (b[0] - a[0]) * (1 - u * .85) - 10 * s, (a[1] + b[1]) / 2, 4 * s, 0, TAU); ctx.fill();
+      if (u < .3) { ctx.fillStyle = 'rgba(255,250,240,.9)'; ctx.fillRect(a[0] + 14 * s, a[1] + 40 * s, 60 * s, 22 * s); ctx.fillStyle = 'rgb(220,40,60)'; ctx.font = `700 ${12 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.fillText(o.cerrado ? 'CERRADO' : 'ABIERTO', a[0] + 44 * s, a[1] + 52 * s); }
+      const n0 = PJ(S.door - 34, -258, z - 2), n1 = PJ(S.door + 34, -228, z - 2); ctx.fillStyle = 'rgb(30,60,120)'; ctx.fillRect(n0[0], n0[1], n1[0] - n0[0], n1[1] - n0[1]); ctx.fillStyle = 'rgb(250,250,250)'; ctx.font = `700 ${18 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(NK_DIR.num, (n0[0] + n1[0]) / 2, (n0[1] + n1[1]) / 2); }
+    { const a = PJ(S.x0 + 20, -270, z - 2), b = PJ(S.x1 - 20, -270, z - 2), d = PJ(S.x1 - 20, -230, z - 70), c = PJ(S.x0 + 20, -230, z - 70), n = 12; for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? 'rgb(250,246,236)' : 'rgb(220,50,70)'; ctx.beginPath(); ctx.moveTo(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)); ctx.lineTo(lerp(a[0], b[0], (i + 1) / n), lerp(a[1], b[1], (i + 1) / n)); ctx.lineTo(lerp(c[0], d[0], (i + 1) / n), lerp(c[1], d[1], (i + 1) / n)); ctx.lineTo(lerp(c[0], d[0], i / n), lerp(c[1], d[1], i / n)); ctx.fill(); } }
+    put(z - 12, () => npPoste(t, S.door + 90, 0, z - 12, 130)); }
+  /* el paradero */
+  put(850, () => { const x = CALLE.PARADERO; npLine3([x, 0, 850], [x, -300, 850], 6, 'rgb(90,96,104)'); const a = PJ(x - 60, -330, 850), b = PJ(x + 60, -290, 850), s = PS(850); ctx.fillStyle = 'rgb(20,80,150)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(255,255,255)'; ctx.font = `700 ${14 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PARADERO', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    box3({ x0: x + 20, x1: x + 260, y0: -230, y1: -214, z0: 860, z1: 960 }, { front: [120, 130, 140], bottom: [90, 96, 104] }); for (const dx of [30, 250]) npLine3([x + dx, 0, 950], [x + dx, -214, 950], 4, 'rgb(110,116,124)'); });
+  /* el letrero de la calle, en la esquina */
+  put(850, () => { const x = CALLE.LETRERO; npLine3([x, 0, 850], [x, -290, 850], 5, 'rgb(80,84,90)'); const a = PJ(x - 110, -320, 849), b = PJ(x + 110, -284, 849), s = PS(850); ctx.fillStyle = 'rgb(20,110,70)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.strokeStyle = 'rgb(250,250,250)'; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.strokeRect(a[0] + 3 * s, a[1] + 3 * s, b[0] - a[0] - 6 * s, b[1] - a[1] - 6 * s);
+    ctx.fillStyle = 'rgb(250,250,250)'; ctx.font = `700 ${17 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(NK_DIR.calle.toUpperCase(), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); ctx.font = `700 ${8 * s}px "Space Mono", monospace`; ctx.fillText(NK_DIR.comuna.toUpperCase(), (a[0] + b[0]) / 2, b[1] + 8 * s); });
+  /* los postes de la luz, los cables y los faroles */
+  for (const x of CALLE.POSTES) put(840, () => { npLine3([x, 0, 840], [x, -560, 840], 9, 'rgb(150,140,130)'); npLine3([x - 60, -520, 840], [x + 60, -520, 840], 6, 'rgb(130,120,110)'); npLine3([x, -440, 840], [x - 90, -450, 840], 4, 'rgb(90,90,96)');
+    const c = PJ(x - 100, -444, 840), s = PS(840); ctx.fillStyle = (o.farol ?? 0) > .5 ? 'rgb(255,226,150)' : 'rgb(200,200,190)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], 14 * s, 5 * s, 0, 0, TAU); ctx.fill(); if ((o.farol ?? 0) > .5) LGT(c[0], c[1] + 20 * s, 300 * s, '255,214,140', .55); });
+  put(839, () => { for (const dy of [-520, -500]) for (let i = 0; i < CALLE.POSTES.length - 1; i++) { const x0 = CALLE.POSTES[i], x1 = CALLE.POSTES[i + 1]; let prev = null; for (let k = 0; k <= 16; k++) { const u = k / 16, p = PJ(lerp(x0, x1, u), dy + Math.sin(u * PI) * 50, 840); if (prev) { ctx.strokeStyle = 'rgba(40,40,46,.85)'; ctx.lineWidth = Math.max(1, 1.4 * PS(840)); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); } prev = p; } } });
+  /* dos árboles en la vereda */
+  for (const x of [-1100, 1700]) put(880, () => { npLine3([x, 0, 880], [x, -170, 880], 14, 'rgb(110,80,56)'); const c = PJ(x, -240, 880), s = PS(880); for (let k = 0; k < 7; k++) { ctx.fillStyle = luz === 'tarde' ? `rgba(${90 + k * 8},${110 + k * 6},70,.95)` : `rgba(${70 + k * 8},${130 + k * 8},70,.95)`; ctx.beginPath(); ctx.arc(c[0] + Math.cos(k * 2.1) * 50 * s, c[1] + Math.sin(k * 2.1) * 30 * s, (60 - k * 3) * s, 0, TAU); ctx.fill(); } });
   if (o.items) o.items(put, t);
   flush();
   if (o.fx) o.fx(t);
-  if (luz === 'tarde') tint('255,170,130', .18);
-  lightsComp(0); lightsComp(1);
-}
-/* EL MIRADOR: la bahía al fondo (al atardecer), baldosas, baranda y farol */
-function drawMirador(t, o = {}) {
-  lightsBegin(); T0(); const luz = o.luz || 'tarde', T = NPX.bahia[luz];
-  { const sw = W * 1.4, sh = sw * T.h / T.w; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(T.c, W / 2 - sw / 2 - CAM.x * .06 * U, H * .5 - sh * T.hz - (CAM.y + 150) * .04 * U, sw, sh); ctx.restore(); T0(); }
-  hplane(NPX.baldosa, -1200, 1200, 200, 720, 0);
-  box3({ x0: -1200, x1: 1200, y0: -24, y1: 0, z0: 700, z1: 740 }, { front: [236, 230, 216], top: [246, 240, 230] });
-  put(700, () => { npLine3([-1200, -100, 702], [1200, -100, 702], 7, 'rgb(244,240,232)'); for (let x = -1180; x < 1200; x += 34) npLine3([x, -24, 702], [x, -100, 702], 5, 'rgb(236,232,222)'); });
-  put(650, () => { const x = 380, z = 650; npLine3([x, 0, z], [x, -280, z], 8, 'rgb(40,50,50)'); const c = PJ(x, -300, z), s = PS(z); ctx.fillStyle = 'rgb(40,50,50)'; ctx.fillRect(c[0] - 14 * s, c[1] - 30 * s, 28 * s, 34 * s); ctx.fillStyle = (o.farol ?? 0) > .5 ? 'rgb(255,226,150)' : 'rgb(200,200,180)'; ctx.fillRect(c[0] - 10 * s, c[1] - 26 * s, 20 * s, 24 * s); if ((o.farol ?? 0) > .5) LGT(c[0], c[1] - 14 * s, 260 * s, '255,214,140', .6); });
-  if (o.items) o.items(put, t);
-  flush();
-  if (o.fx) o.fx(t);
-  if (luz === 'tarde') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(W * .4, H * .45, 0, W * .4, H * .45, W * .7); g.addColorStop(0, 'rgba(255,200,130,.25)'); g.addColorStop(1, 'rgba(255,120,90,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  if (luz === 'tarde') { tint('255,170,140', .16); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,170,190,.12)'); g.addColorStop(1, 'rgba(255,170,120,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   lightsComp(0); lightsComp(1);
 }
 
@@ -8561,7 +8539,7 @@ function scenePrologoN(t) {
     fx: t2 => { if (t2 > NKP.RISA) for (const a of [NKP.RISA + .2, NKP.RISA + 1.4]) npPelos(t2, a, NPL.CHAIR.x + 20, 120, NPL.CHAIR.z - 10, 8); } });
   npNiebla(t, seg(t, NKP.FOG, NKP.FOG + 1.2) * (1 - seg(t, NKP.CLOSE[0], NKP.CLOSE[1] + 1.4)) * .7, { dir: 1, a: .55 });
   postFx(t, { tone: [214, 220, 255], vig: .6 });
-  bigWord('¡BOING!', t, NKP.FRIZZ, NKP.FRIZZ + .8, '#ffffff', { y: .24, size: 52 });
+  bigWord('¡BOING!', t, NKP.FRIZZ, NKP.FRIZZ + .8, '#ffffff', { y: .36, size: 52 });
   bigWord('¡SNIP, SNIP!', t, NKP.RISA + .4, NKP.RISA + 1.8, '#ffb0c8', { y: .34, size: 56 });
   fadeTo('#000', 1 - seg(t, 0, 1.6)); if (t > NKP.END - 1.4) fadeTo('#000', seg(t, NKP.END - 1.4, NKP.END));
 }
@@ -8584,10 +8562,10 @@ function sceneTitulosN(t) {
 const RAM_CU = { x: -330, z: 660 }, NROSA = { x: -150, z: 760 }, NTET = { x: 470, z: 744 };
 function fichaNack(g, w, h, t) { const c = elencoCanvas('nack', { angry: true, arms: 'snip' }), s = h * .9 / c.height; g.imageSmoothingEnabled = false; g.drawImage(c, 30, h * .05, c.width * s, c.height * s);
   g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = 'rgb(255,110,90)'; g.font = '700 26px "Bebas Neue", sans-serif'; g.fillText('SOSPECHOSO: DON NACK', 150, 30);
-  g.fillStyle = 'rgb(170,230,220)'; g.font = '700 13px "Space Mono", monospace'; ['Tijeras de peluquero', 'Ex CTO de Sinergia S.A.', 'Base: Valparaíso, Chile', 'Le pierde: su tupé', 'Peligrosidad: SOLO LAS PUNTAS'].forEach((s_, i) => { if (t > NKC.FICHA + .3 + i * .35) g.fillText(s_, 150, 62 + i * 22); }); }
+  g.fillStyle = 'rgb(170,230,220)'; g.font = '700 13px "Space Mono", monospace'; ['Tijeras de peluquero', 'Ex CTO de Sinergia S.A.', 'Base: ' + NK_DIR.calle + ' ' + NK_DIR.num + ', ' + NK_DIR.comuna, 'Le pierde: su tupé', 'Peligrosidad: SOLO LAS PUNTAS'].forEach((s_, i) => { if (t > NKC.FICHA + .3 + i * .35) g.fillText(s_, 150, 62 + i * 22); }); }
 function sceneCuartelN(t) {
   const map = t >= NKC.MAPA && t < NKC.MUCHO, ins = win(t, NKC.MAPA + .6, NKC.MUCHO - .2);
-  if (ins) { fill('#061418'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .04; npMapa(ctx, W * .2, m, W * .6, H - 2 * m, t, { prog: sm(seg(t, NKC.MAPA + 1.2, NKC.MUCHO - 1)), style: 'agua', km: true, valpo: true }); ctx.restore(); T0(); postFx(t, { tone: [220, 246, 240], vig: .5 }); return; }
+  if (ins) { fill('#061418'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .04; npMapa(ctx, W * .2, m, W * .6, H - 2 * m, t, { prog: sm(seg(t, NKC.MAPA + 1.2, NKC.MUCHO - 1)), style: 'agua', km: true, ciudad: true }); ctx.restore(); T0(); postFx(t, { tone: [220, 246, 240], vig: .5 }); return; }
   const two = fr(-240, 700, 2.0, -60, 30), rosa = fr(NROSA.x, NROSA.z, 2.6, -48, 30, -40), duck = fr(RAM_CU.x, RAM_CU.z, 3.0, -22, 20, 10), scr = fr(-20, CU.ZB, 1.5, -200, -10);
   camSet(t < NKC.PROB + 2.6 ? camKeys(t, [[NKC.A, push(two, .9)], [NKC.PROB + 2.6, two]]) : t < NKC.PELU + 2 ? scr : t < NKC.MARTES ? duck : t < NKC.MAPA ? rosa : t < NKC.VUELE ? duck : t < NKC.PATO ? rosa : duck);
   drawCuartel(t, { screen: () => t < NKC.FICHA ? 'logo' : fichaNack,
@@ -8601,45 +8579,48 @@ function sceneCuartelN(t) {
 }
 /* =========================== EL VIAJE =========================== */
 function sceneViajeN(t) {
-  fill('#0c0a10'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .03; npMapa(ctx, W * .18, m, W * .64, H - 2 * m, t, { prog: 0, style: 'papel', plane: eio(seg(t, NKV.A + .6, NKV.END - 2)), valpo: t > NKV.END - 2.4 }); ctx.restore(); T0();
+  fill('#0c0a10'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .03; npMapa(ctx, W * .18, m, W * .64, H - 2 * m, t, { prog: 0, style: 'papel', plane: eio(seg(t, NKV.A + .6, NKV.END - 2)), ciudad: t > NKV.END - 2.4 }); ctx.restore(); T0();
   postFx(t, { tone: [255, 240, 220], vig: .55 });
   fadeTo('#000', 1 - seg(t, NKV.A, NKV.A + .6)); if (t > NKV.END - .6) fadeTo('#000', seg(t, NKV.END - .6, NKV.END));
 }
 
 /* =====================================================================
-   SOLO LAS PUNTAS · VALPARAÍSO: el ascensor del cerro, la puerta de la peluquería y los Rulos que ruedan cerro abajo
+   SOLO LAS PUNTAS · LA CALLE ARAUCANÍA: la micro deja a Ramiro en el paradero, camina hasta el 1271, los Rulos en la puerta
+   y, tras el cuac-fu, ruedan calle abajo por la calzada
    ===================================================================== */
-const NKA = { A: 84.0, WALK0: [87.6, 89.4], RIDE: [89.8, 98.6], RADIO: 92.6, OUT: [99.2, 101.2], CERRADO: 101.6, CITA: 104.2, KICK: 105.8, ROLL: [106.0, 110.0], AAH: 106.4, DOOR: [111.2, 112.0], IN: [112.0, 113.0], END: 116.0 };
-const NKA_R = [[640, 960], [780, 960]];   // los Rulos en la puerta
-const cabU = t => sm(seg(t, ...NKA.RIDE));
-/* dónde va cada Rulo cuando ruedan escaleras abajo (por las escaleras de colores, a la derecha de la vía) */
+const NKA = { A: 84.0, BUS: [85.6, 89.4], DOORB: [89.6, 90.0], OFF: [90.2, 91.0], GO: [91.8, 95.6], RADIO: 92.6, WALK: [94.8, 99.6], CERRADO: 101.6, CITA: 104.2, KICK: 105.8, ROLL: [106.0, 110.0], AAH: 106.4, DOOR: [111.2, 112.0], IN: [112.0, 113.0], END: 116.0 };
+const NKA_R = [[600, 960], [800, 960]];   // los Rulos en la puerta
+/* la micro: llega frenando al paradero y se va acelerando */
+function microX(t, BUS, GO, xs = CALLE.PARADERO + 120 - 470) { if (t < BUS[1]) { const u = seg(t, ...BUS); return lerp(-3400, xs, 1 - (1 - u) * (1 - u)); } if (t < GO[0]) return xs; const u = seg(t, ...GO); return xs + u * u * 4200; }
+/* cada Rulo, tras la patada: sale volando a la calzada y rueda calle abajo */
 function rodarRulo(t, i) { const [x0, z0] = NKA_R[i], u = seg(t, NKA.ROLL[0] + i * .25, NKA.ROLL[1] + i * .25);
-  if (u <= 0) return { x: x0, y: 650, z: z0, rot: 0 };
-  if (u < .18) { const v = u / .18; return { x: lerp(x0, 560, v), y: 650 + hop(v, 90), z: lerp(z0, 830, v), rot: -v * 4 }; }
-  const v = (u - .18) / .82, [tx, ty] = CERRO.track(1 - v); return { x: tx + 230, y: -ty + 30 + Math.abs(Math.sin(v * 22)) * 30, z: 805, rot: -4 - v * 26 }; }
-function sceneValpo(t) {
-  const u = cabU(t), [cx, cy] = CERRO.track(u), ch = -cy;
-  /* Ramiro: por la calle hasta la estación, dentro de la cabina, y arriba hasta la puerta */
-  let R = null; if (t < NKA.WALK0[1]) { const w = seg(t, ...NKA.WALK0); R = { x: lerp(-1100, -800, w), y: 0, z: lerp(760, 860, w), f: { ...RAM, shades: true, ...(w > 0 && w < 1 ? waddle(t) : {}) } }; }
-  else if (t > NKA.OUT[0]) { const w = seg(t, ...NKA.OUT), kick = win(t, NKA.KICK - .3, NKA.KICK + .5), inn = seg(t, ...NKA.IN); R = { x: lerp(400, 700, w) + inn * 10, y: 650, z: lerp(930, 1000, w) + inn * 30, a: 1 - inn, f: { ...RAM, shades: true, quack: npHabla('ramiro', t), chop: kick, kick, ...((w > 0 && w < 1) || (inn > 0 && inn < 1) ? waddle(t) : {}) } }; }
-  const top = cEnc(690, 960, 3.0, -650 - 50, 90, 0, -650 - 80), wide = cEnc(-160, 900, .82, -330, 40, 0, -330);
+  if (u <= 0) return { x: x0, y: 0, z: z0, rot: 0 };
+  if (u < .2) { const v = u / .2; return { x: lerp(x0, x0 + 160, v), y: hop(v, 160), z: lerp(z0, 640 + i * 60, v), rot: v * 5 }; }
+  const v = (u - .2) / .8; return { x: x0 + 160 + v * 1900, y: Math.abs(Math.sin(v * 14)) * 30 * (1 - v), z: 640 + i * 60, rot: 5 + v * 30 }; }
+function sceneCalle(t) {
+  const mx = microX(t, NKA.BUS, NKA.GO), mov = t < NKA.BUS[1] || t > NKA.GO[0];
+  /* Ramiro: baja de la micro, camina por la vereda hasta la puerta, patada, entra */
+  let R = null; if (t > NKA.OFF[0]) { const off = seg(t, ...NKA.OFF), w = seg(t, ...NKA.WALK), kick = win(t, NKA.KICK - .3, NKA.KICK + .5), inn = seg(t, ...NKA.IN);
+    R = { x: t < NKA.WALK[0] ? CALLE.PARADERO + 120 : lerp(CALLE.PARADERO + 120, 700, w) + inn * 10, y: 0, z: t < NKA.WALK[0] ? 900 : lerp(900, 930, w) + inn * 60, a: 1 - inn,
+      f: { ...RAM, shades: true, quack: npHabla('ramiro', t), chop: kick, kick, ...((w > 0 && w < 1) || (inn > 0 && inn < 1) ? waddle(t) : {}) } }; }
+  const door = cEnc(700, 960, 3.0, -50, 90, 0, -80), wide = cEnc(150, 1000, .62, -230, 40, 0, -180);
   let cam;
-  if (t < NKA.WALK0[0]) cam = camKeys(t, [[NKA.A, push(wide, .92)], [NKA.WALK0[0], wide]]);
-  else if (t < NKA.RIDE[0] + .3) cam = cEnc(-860, 860, 2.3, -70, 70, 0, -100);
-  else if (t < NKA.OUT[0]) cam = cEnc(cx + 40, 900, 1.7, -ch - 50, 60, 0, -ch - 80);
-  else if (t < NKA.KICK + .2) cam = shake(top, t, 0);
-  else if (t < NKA.ROLL[1] + .4) { const r = rodarRulo(t, 1); cam = shake(cEnc(r.x + 60, 900, 1.3, -r.y - 40, 40, 0, -r.y - 80), t, win(t, NKA.KICK, NKA.KICK + .4) ? .6 : 0); }
-  else cam = top;
+  if (t < NKA.BUS[0] + .6) cam = camKeys(t, [[NKA.A, push(wide, .94)], [NKA.BUS[0] + .6, wide]]);
+  else if (t < NKA.WALK[0] + .4) cam = cEnc(CALLE.PARADERO - 100, 1000, .85, -200, 50, 0, -180);
+  else if (t < NKA.WALK[1]) cam = cEnc(R ? R.x + 40 : 0, 900, 2.6, -50, 80, 0, -90);
+  else if (t < NKA.KICK + .2) cam = door;
+  else if (t < NKA.ROLL[1] + .4) { const r = rodarRulo(t, 1); cam = shake(cEnc(Math.min(r.x, 1900), 820, 1.7, -70, 60, 0, -100), t, win(t, NKA.KICK, NKA.KICK + .4) ? .6 : 0); }
+  else cam = door;
   camSet(cam);
-  drawCerro(t, { luz: 'dia', door: sm(seg(t, ...NKA.DOOR)), cerrado: true,
+  drawCalleCN(t, { luz: 'dia', door: sm(seg(t, ...NKA.DOOR)), cerrado: true,
     items: put_ => {
-      put_(CERRO.Z, () => npCabina(t, cx, ch, CERRO.Z, CERRO.ang, { inside: t > NKA.WALK0[1] && t < NKA.OUT[0] ? () => { pxDraw('ramiro', { ...RAM, shades: true, blink: blinkAt(t, 1), quack: npHabla('ramiro', t) }, cx, ch + 6, CERRO.Z - 6); posMark('ramiro', cx, ch, CERRO.Z, 40); } : null }));
-      if (R) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { a: R.a, flip: false });
+      if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: mov ? 1 : 0, door: win(t, NKA.DOORB[0], NKA.GO[0]) ? 1 : 0 }));
+      if (R) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { a: R.a });
       for (let i = 0; i < 2; i++) { const r = rodarRulo(t, i), rolling = t > NKA.ROLL[0] + i * .25;
-        put_(r.z, () => { if (!rolling) pxShadow('rulo', r.x, r.z, 650); pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(t, 3 + i), wide: t > NKA.KICK - .2, talk: npHabla('rulo', t) && i === 0, angry: win(t, NKA.CERRADO, NKA.KICK) }, r.x, r.y, r.z, { rot: r.rot, flip: i === 1 }); posMark('rulo', r.x, r.y, r.z, 40); }); }
+        put_(r.z, () => { if (!rolling) pxShadow('rulo', r.x, r.z, 0); pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(t, 3 + i), wide: t > NKA.KICK - .2, talk: npHabla('rulo', t) && i === 0, angry: win(t, NKA.CERRADO, NKA.KICK) }, r.x, r.y, r.z, { rot: r.rot, flip: i === 1 }); posMark('rulo', r.x, r.y, r.z, 40); }); }
     },
-    fx: t2 => { if (win(t2, NKA.KICK, NKA.KICK + .6)) { const p = toPx(PJ(NKA_R[0][0], -680, 960)); pxBurst(p[0], p[1], Math.max(2, Math.round(3 * PS(960) * U)), t2 - NKA.KICK, 16, 9, [[255, 240, 180], [255, 255, 255]], 16, 14, .6); } } });
-  npGaviotas(t, 8);
+    fx: t2 => { if (win(t2, NKA.KICK, NKA.KICK + .6)) { const p = toPx(PJ(NKA_R[0][0] + 60, -30, 960)); pxBurst(p[0], p[1], Math.max(2, Math.round(3 * PS(960) * U)), t2 - NKA.KICK, 16, 9, [[255, 240, 180], [255, 255, 255]], 16, 14, .6); } } });
+  npGaviotas(t, 4, { col: 'rgba(60,60,70,.8)' });
   postFx(t, { tone: [255, 248, 236], vig: .45 });
   bigWord('¡CUAC-FU!', t, NKA.KICK, NKA.KICK + 1.0, '#ffd84a', { y: .22, size: 64 });
   bigWord('¡TILÍN!', t, NKA.DOOR[0], NKA.DOOR[0] + .8, '#ffffff', { y: .26, size: 46 });
@@ -8647,7 +8628,7 @@ function sceneValpo(t) {
 }
 
 /* =====================================================================
-   SOLO LAS PUNTAS · EN LA PELUQUERÍA (de día): «¿Corte o solo las puntas?», la silla-trampa, el plan, el duelo y la camanchaca
+   SOLO LAS PUNTAS · EN LA PELUQUERÍA (de día): «¿Corte o solo las puntas?», la silla-trampa, el plan, el duelo y la neblina
    ===================================================================== */
 const NKG = { A: 116.0, DOOR: [116.4, 117.2], IN: [117.0, 119.0], PASE: 120.0, AGUA: 123.6, TURN: 125.6, SIENTE: 125.8, PIE: 128.4, CLIC: 130.4, GO: [130.8, 131.2], BACK: [131.4, 132.2], CLAC: 132.3,
   TOCHAIR: [132.6, 133.4], CAPA: 133.4, PUNTAS: 134.2, TOSCR: [137.0, 138.4], PERFECTO: 138.6, CINTURA: 142.6, TOLEV: [145.6, 146.6], LEVER: 146.8, ON: [147.0, 148.0], RESTO: 149.4, INTERIOR: 151.8,
@@ -8762,9 +8743,9 @@ function sceneGuarida(t) {
 }
 
 /* =====================================================================
-   SOLO LAS PUNTAS · EL EPÍLOGO (el mirador al atardecer; Don Nack y su nube de pelo) Y EL CARTEL FINAL
+   SOLO LAS PUNTAS · EL EPÍLOGO (la calle Araucanía al atardecer, la cordillera rosa; Don Nack y su nube de pelo) Y EL CARTEL FINAL
    ===================================================================== */
-const NKE = { A: 207.0, BIEN: 208.2, JUSTO: 212.4, NACK: 214.2, CUT: [215.6, 219.8], SECA: 216.4, SHADES: 220.6, WALK: [221.6, 225.6], FAROL: 222.4, END: 228.0 };
+const NKE = { A: 207.0, BIEN: 208.2, JUSTO: 212.4, NACK: 214.2, CUT: [215.6, 219.8], SECA: 216.4, SHADES: 220.6, BUS: [220.4, 223.0], SUBE: [223.4, 224.2], GO: [224.6, 228.0], WALK: [223.4, 224.2], FAROL: 222.4, END: 228.0 };
 const NKF = { A: 228.0, END: 240.0 };
 function sceneEpilogoN(t) {
   if (win(t, ...NKE.CUT)) {
@@ -8779,12 +8760,12 @@ function sceneEpilogoN(t) {
       } });
     postFx(t, { tone: [255, 226, 210], vig: .55 }); return;
   }
-  const out = seg(t, ...NKE.WALK), R = { x: lerp(-60, -700, sm(out)), z: lerp(600, 560, out) }, walking = out > 0 && out < 1;
-  camSet(t < NKE.JUSTO - .4 ? camKeys(t, [[NKE.A, cEnc(-40, 620, 1.1, -170, 20, 0, -150)], [NKE.JUSTO - .4, cEnc(-40, 620, 1.5, -120, 40, 0, -120)]]) : t < NKE.WALK[0] ? cEnc(-60, 600, 3.6, -30, 60, 0, -60) : camKeys(t, [[NKE.WALK[0], cEnc(-200, 600, 1.6, -110, 40, 0, -120)], [NKE.END, cEnc(-120, 620, 1.0, -200, 10, 0, -180)]]));
-  drawMirador(t, { luz: 'tarde', farol: t > NKE.FAROL ? 1 : 0,
-    items: put_ => actor(put_, 'ramiro', { ...RAM, shades: t > NKE.SHADES, blink: blinkAt(t, 1), quack: npHabla('ramiro', t), ...(walking ? waddle(t) : {}) }, R.x, 0, R.z, { flip: walking || t < NKE.CUT[0] ? walking : false }) });
-  npNiebla(t, .35 * (1 - seg(t, NKE.A, NKE.END)), { dir: -1, a: .4, y0: .35, span: .3 });
-  npGaviotas(t, 5, { col: 'rgba(60,40,50,.8)' });
+  const sube = seg(t, ...NKE.SUBE), R = { x: CALLE.PARADERO + 120, z: 900 }, mx = microX(t, NKE.BUS, NKE.GO);
+  camSet(t < NKE.JUSTO - .4 ? camKeys(t, [[NKE.A, cEnc(-200, 1000, .7, -230, 30, 0, -180)], [NKE.JUSTO - .4, cEnc(-380, 880, 1.6, -150, 60, 0, -150)]]) : t < NKE.BUS[0] + 1 ? cEnc(CALLE.PARADERO + 120, 880, 3.6, -30, 60, 0, -60) : camKeys(t, [[NKE.BUS[0] + 1, cEnc(-450, 1000, .85, -200, 50, 0, -180)], [NKE.END, cEnc(300, 1000, .65, -250, 20, 0, -200)]]));
+  drawCalleCN(t, { luz: 'tarde', farol: t > NKE.FAROL ? 1 : 0,
+    items: put_ => { if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: t < NKE.BUS[1] || t > NKE.GO[0] ? 1 : 0, door: win(t, NKE.BUS[1] + .2, NKE.GO[0]) ? 1 : 0 }));
+      if (sube < 1) actor(put_, 'ramiro', { ...RAM, shades: t > NKE.SHADES, blink: blinkAt(t, 1), quack: npHabla('ramiro', t), ...(sube > 0 ? waddle(t) : {}) }, R.x, 0, R.z, { a: 1 - sm(seg(t, NKE.SUBE[1] - .3, NKE.SUBE[1])) }); } });
+  npGaviotas(t, 4, { col: 'rgba(60,40,50,.8)' });
   postFx(t, { tone: [255, 226, 200], vig: .55 });
   fadeTo('#000', 1 - seg(t, NKE.A, NKE.A + .8)); if (t > NKE.END - 1.6) fadeTo('#000', seg(t, NKE.END - 1.6, NKE.END));
 }
@@ -8802,10 +8783,10 @@ function cartelFinN(t) {
 
 /* =====================================================================
    SOLO LAS PUNTAS · LA MÚSICA Y EL FOLEY (todo sintetizado)
-   · el tema de espías de Ramiro (bajo de surf, caja y acorde de espía) en los títulos, el ascensor, el duelo y el final
+   · el tema de espías de Ramiro (bajo de surf, caja y acorde de espía) en los títulos, la calle, el duelo y el final
    · el tema de Don Nack: un vals de peluquería de barrio con las tijeras de percusión (¡snip, snip!); el órgano del Doctor Beige
      cuando arranca la Gran Permanente
-   · foley: tijeras, el ascensor que traquetea, gaviotas y mar, la campanilla, la máquina que sopla, la niebla, el ¡BOING! del tupé,
+   · foley: tijeras, la micro (motor, frenazo, puerta), pájaros, la campanilla, la máquina que sopla, la niebla, el ¡BOING! del tupé,
      el muelle de Chile al encogerse, el ¡PUF! de talco
    ===================================================================== */
 function snipN(at, v = 1) { for (const d of [0, .07]) { noiseHit(at + d, .025, { type: 'highpass', f: 5200, vol: .09 * v, dest: AU.bM }); tone(3400 - d * 4000, at + d, .03, .02 * v, 'square', 2600); } }
@@ -8813,8 +8794,10 @@ function clangN(at, v = 1) { for (const [f, d, a] of [[1180, 1.2, .06], [1770, .
 function crackN(at, v = 1) { noiseHit(at, .12, { type: 'bandpass', f: 1600, q: 2, vol: .25 * v }); tone(240, at, .12, .1 * v, 'square', 90); }
 function clacN(at, v = 1) { noiseHit(at, .04, { type: 'bandpass', f: 2200, q: 1.5, vol: .28 * v }); tone(420, at, .06, .08 * v, 'square', 200); thump(at, .4 * v, 120); }
 function bellN(at, v = 1) { for (const [f, d, a] of [[2637, .9, .04], [3951, .6, .02]]) tone(f, at, d, a * v, 'sine', f * .998); tone(2637, at + .14, .7, .025 * v, 'sine'); }
-function gullN(at, v = 1) { tone(1900, at, .22, .02 * v, 'triangle', 1300); tone(1700, at + .25, .3, .016 * v, 'triangle', 1100); }
-function rattleN(at, v = 1) { noiseHit(at, .04, { type: 'bandpass', f: 700, q: 3, vol: .06 * v }); tone(180, at, .05, .02 * v, 'square', 120); }
+/* la micro: el motor (sube o baja de vueltas), el frenazo con su resoplido y la puerta neumática */
+function microN(at, dur, v = 1, sale) { tone(sale ? 60 : 110, at, dur, .05 * v, 'sawtooth', sale ? 130 : 55); tone(sale ? 120 : 220, at, dur, .018 * v, 'square', sale ? 260 : 110); noiseHit(at, dur, { type: 'lowpass', f: 400, vol: .08 * v, atk: sale ? .1 : dur * .5, brown: true }); }
+function frenoN(at, v = 1) { noiseHit(at, .5, { type: 'bandpass', f: 3200, q: 4, vol: .05 * v, atk: .05 }); noiseHit(at + .5, .5, { type: 'highpass', f: 2500, vol: .08 * v, atk: .02 }); }
+function puertaMicroN(at, v = 1) { noiseHit(at, .35, { type: 'highpass', f: 2000, vol: .09 * v, atk: .01 }); thump(at + .3, .3 * v, 140); }
 function springN(at, v = 1) { const ac = AU.ac, o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(900, at); o.frequency.exponentialRampToValueAtTime(140, at + 2.2);
   l.frequency.value = 9; lg.gain.value = 60; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.09 * v, at + .03); g.gain.exponentialRampToValueAtTime(.001, at + 2.4); o.connect(g); g.connect(AU.bS); o.start(at); o.stop(at + 2.5); l.start(at); l.stop(at + 2.5); }
 function pufN(at, v = 1) { noiseHit(at, .9, { type: 'lowpass', f: 1400, f2: 300, vol: .3 * v, atk: .01 }); noiseHit(at, 1.6, { type: 'bandpass', f: 600, q: .5, vol: .08 * v, atk: .1 }); }
@@ -8845,12 +8828,12 @@ function filmEventsN() {
   at(NKC.MAPA + 1.2, a => { tone(220, a, 3.6, .05, 'triangle', 660); pad([57, 61, 64], a, 4, .6); }); at(NKC.MUCHO, a => quack(a, .7, 280));
   /* VIAJE: el avioncito con el tema de espías y un motor que pasa */
   theme(E, NKV.A + .3, NKV.END - .3, { drums: true, chords: false, v: .8 }); at(NKV.A + .6, a => tone(140, a, 6, .03, 'sawtooth', 110));
-  /* VALPARAÍSO: gaviotas, mar, el ascensor que traquetea, la campanilla y el cuac-fu */
-  for (let t = NKA.A + .6; t < NKA.END; t += 1.8 + hsh(t, 3) * 2) at(t, a => gullN(a, 1));
-  valsNack(E, NKA.A + .3, NKA.RIDE[0], { v: .5, mayor: true, snip: false });
-  for (let t = NKA.RIDE[0]; t < NKA.RIDE[1]; t += .32) at(t, a => rattleN(a, 1)); at(NKA.RIDE[0], a => tone(80, a, NKA.RIDE[1] - NKA.RIDE[0], .03, 'sawtooth', 84));
-  theme(E, NKA.RIDE[0], NKA.KICK - .3, { drums: false, hats: true, chords: true, v: .6 });
-  at(NKA.KICK, a => { kick3(a, 1.2); quack(a + .1, 1, 300); }); for (let k = 0; k < 9; k++) at(NKA.ROLL[0] + .3 + k * .42, a => { thump(a, .4, 160); tone(500 - k * 30, a, .06, .02, 'square'); });
+  /* LA CALLE ARAUCANÍA: pájaros, la micro que llega frenando y se va, los pasos y el tema de espías */
+  for (let t = NKA.A + .6; t < NKA.END; t += 1.6 + hsh(t, 3) * 2) at(t, a => chirp(a, .7));
+  valsNack(E, NKA.A + .3, NKA.GO[0], { v: .45, mayor: true, snip: false });
+  at(NKA.BUS[0], a => microN(a, NKA.BUS[1] - NKA.BUS[0], 1)); at(NKA.BUS[1] - .5, a => frenoN(a, 1)); at(NKA.DOORB[0], a => puertaMicroN(a, 1)); at(NKA.GO[0], a => microN(a, NKA.GO[1] - NKA.GO[0], 1, true));
+  theme(E, NKA.GO[0], NKA.KICK - .3, { drums: false, hats: true, chords: true, v: .6 }); for (let t = NKA.WALK[0]; t < NKA.WALK[1]; t += .32) at(t, a => stepTap(a, .4, 1800));
+  at(NKA.KICK, a => { kick3(a, 1.2); quack(a + .1, 1, 300); }); for (let k = 0; k < 9; k++) at(NKA.ROLL[0] + .3 + k * .42, a => { thump(a, .35, 170); tone(520 - k * 30, a, .06, .02, 'square'); });
   at(NKA.DOOR[0], a => bellN(a, 1));
   /* LA PELUQUERÍA: el vals, la trampa, el plan con el órgano, la máquina, la niebla de la bahía */
   valsNack(E, NKG.A + .4, NKG.CLIC - .2, { v: .6 }); at(NKG.CLIC, a => snipN(a, 1.2)); at(NKG.GO[0], a => whoosh(a, .5, .8, 400, 1600)); at(NKG.BACK[0], a => whoosh(a, .8, .7, 1600, 400)); at(NKG.CLAC, a => clacN(a, 1.2));
@@ -8869,9 +8852,10 @@ function filmEventsN() {
   at(NKN.FOG[0], a => nieblaN(a, 4, 1.2)); at(NKN.FRIZZ, a => { boing(a); boing(a + .12); }); at(NKN.JAM[0], a => { for (let k = 0; k < 10; k++) noiseHit(a + k * .11, .04, { type: 'highpass', f: 3000 + k * 200, vol: .06 }); tone(110, a, 1.4, .05, 'sawtooth', 40); });
   at(NKN.MAPA[0] + .4, a => springN(a, 1)); at(NKN.PUF, a => pufN(a, 1)); at(NKN.STRAP, a => clacN(a, 1));
   valsNack(E, NKN.PEINE - .4, NKN.END - .4, { v: .5, mayor: true, snip: false });
-  /* EPÍLOGO: mar, gaviotas, el vals amable y, al irse Ramiro, su tema */
-  for (let t = NKE.A + .5; t < NKE.END; t += 2 + hsh(t, 5) * 2) at(t, a => gullN(a, .8));
-  valsNack(E, NKE.A + .4, NKE.SHADES - .3, { v: .45, mayor: true, snip: false }); at(NKE.SHADES, a => spyChord(a, .7, 1.4)); theme(E, NKE.WALK[0], NKE.END - .4, { drums: true, chords: true, v: .8 });
+  /* EPÍLOGO: pájaros, el vals amable, la micro y, al irse Ramiro, su tema */
+  for (let t = NKE.A + .5; t < NKE.END; t += 2 + hsh(t, 5) * 2) at(t, a => chirp(a, .5));
+  at(NKE.BUS[0], a => microN(a, NKE.BUS[1] - NKE.BUS[0], .9)); at(NKE.BUS[1] - .5, a => frenoN(a, .9)); at(NKE.BUS[1] + .2, a => puertaMicroN(a, .9)); at(NKE.GO[0], a => microN(a, NKE.GO[1] - NKE.GO[0], .9, true));
+  valsNack(E, NKE.A + .4, NKE.SHADES - .3, { v: .45, mayor: true, snip: false }); at(NKE.SHADES, a => spyChord(a, .7, 1.4)); theme(E, NKE.SHADES + 1.2, NKE.END - .4, { drums: true, chords: true, v: .8 });
   /* CARTEL */
   theme(E, NKF.A + .2, NKF.END - 2.4, { drums: true, chords: true, v: .9 }); at(NKF.END - 2.4, a => { spyChord(a, .9, 2); snipN(a + .3, 1.2); });
   /* voz */
@@ -8880,9 +8864,10 @@ function filmEventsN() {
 }
 function stabT2(at, v = 1) { for (const n of [57, 60, 64, 69]) lead(n, at, .3, .5 * v, 'pulse'); tri(33, at, .4, .9 * v); }
 function drumRoll2(at, dur, v = 1) { for (let k = 0; k < dur * 22; k++) { const u = k / (dur * 22); noiseHit(at + k / 22, .05, { type: 'highpass', f: 1800, vol: (.03 + .07 * u) * v, dest: AU.bM }); } }
-function filmAudioInitN() { AU.vol = 2.6; auBed('room', AU.brown, 'lowpass', 180, .5); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('sea', AU.brown, 'bandpass', 320, .8); auBed('wind', AU.white, 'bandpass', 900, .4); }
+function filmAudioInitN() { AU.vol = 2.6; auBed('room', AU.brown, 'lowpass', 180, .5); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('sea', AU.brown, 'lowpass', 260, .7);   // el rumor de la ciudad
+  auBed('wind', AU.white, 'bandpass', 900, .4); }
 function filmBedsN(t, n) { const ext = (t >= NKA.A && t < NKA.END) || (t >= NKE.A && t < NKE.END && !win(t, ...NKE.CUT)), pelu = (t < NKP.END) || (t >= NKG.A && t < NKN.END) || win(t, ...NKE.CUT);
-  bedSet('hiss', .004, n); bedSet('sea', ext ? .05 : pelu ? .012 : 0, n); bedSet('wind', ext ? .006 : t >= NKN.FOG[0] && t < NKN.END ? .02 : 0, n); bedSet('room', pelu ? .025 : t >= NKC.A && t < NKC.END ? .03 : 0, n); }
+  bedSet('hiss', .004, n); bedSet('sea', ext ? .03 : pelu ? .008 : 0, n); bedSet('wind', ext ? .006 : t >= NKN.FOG[0] && t < NKN.END ? .02 : 0, n); bedSet('room', pelu ? .025 : t >= NKC.A && t < NKC.END ? .03 : 0, n); }
 
 /* =====================================================================
    SOLO LAS PUNTAS · la película: diálogos, rótulos y montaje
@@ -8892,7 +8877,7 @@ const DLG = [
   { t: NKP.L1, who: 'nack', txt: 'Chile. Cuatro mil trescientos kilómetros de costa.', face: { happy: true }, hold: .3 },
   { t: NKP.L2, who: 'nack', txt: 'Larguísimo. Elegante. ...Pero se queda corto.', face: {}, hold: .3 },
   { t: NKP.AIRE, who: 'rulo', txt: '¿Un poquito de aire, jefe?', face: { tint: 'azul' }, hold: .2 },
-  { t: NKP.CIERRA, who: 'nack', mood: 'prisa', txt: '¡¡CIERRA!! ¡La camanchaca me encrespa el tupé!', face: { angry: true, frizz: 1 }, hold: .2 },
+  { t: NKP.CIERRA, who: 'nack', mood: 'prisa', txt: '¡¡CIERRA!! ¡La neblina me encrespa el tupé!', face: { angry: true, frizz: 1 }, hold: .2 },
   { t: NKP.EJEM, who: 'nack', txt: '...Ejem.', face: { blink: true }, hold: .4 },
   { t: NKP.MACH, who: 'nack', txt: 'Mañana, con mi Gran Permanente...', face: { happy: true }, hold: .2 },
   { t: NKP.ALASKA, who: 'nack', mood: 'prisa', txt: '...¡Chile llegará hasta Alaska!', face: { happy: true }, hold: .4 },
@@ -8905,11 +8890,11 @@ const DLG = [
   { t: NKC.MARTES, who: 'rosa', txt: 'Los martes y jueves, peluquero.', face: { happy: true }, hold: .3 },
   { t: NKC.MAPA, who: 'rosa', txt: 'Quiere estirar Chile por toda la costa de América. De Tierra del Fuego a Alaska.', face: {}, hold: .2 },
   { t: NKC.MUCHO, who: 'ramiro', mood: 'tecnico', txt: '...Es mucho Chile.', face: { spy: true }, hold: .4 },
-  { t: NKC.VUELE, who: 'rosa', txt: 'Vuele a Valparaíso. Y, agente...', face: {}, hold: .2 },
+  { t: NKC.VUELE, who: 'rosa', txt: 'Vuele a Santiago. Y, agente...', face: {}, hold: .2 },
   { t: NKC.PELO, who: 'rosa', txt: '...no se deje cortar el pelo.', face: {}, hold: .3 },
   { t: NKC.PATO, who: 'ramiro', mood: 'tecnico', txt: 'Soy un pato.', face: { spy: true, shades: true }, hold: .6 },
-  /* Valparaíso */
-  { t: NKA.RADIO, who: 'rosa', txt: 'El ascensor lo deja en su puerta.', face: {}, hold: .3 },
+  /* la calle */
+  { t: NKA.RADIO, who: 'rosa', txt: `${NK_DIR.calle} ${NK_DIR.num}, ${NK_DIR.comuna}. Es ahí, agente.`, face: {}, hold: .3 },
   { t: 96.2, who: 'ramiro', mood: 'tecnico', txt: 'Cuac.', face: { spy: true, shades: true }, hold: .4 },
   { t: NKA.CERRADO, who: 'rulo', mood: 'prisa', txt: '¡Cerrado! ¡Solo con cita!', face: { angry: true }, hold: .3 },
   { t: NKA.CITA, who: 'ramiro', mood: 'tecnico', txt: 'Tengo cita.', face: { spy: true, shades: true }, hold: .3 },
@@ -8925,7 +8910,7 @@ const DLG = [
   { t: NKG.RESTO, who: 'ramiro', mood: 'tecnico', txt: '¿Y el resto del continente?', face: { spy: true, shades: true }, hold: .2 },
   { t: NKG.INTERIOR, who: 'nack', txt: 'Interior.', face: {}, hold: .4 },
   { t: NKG.PACIFICO, who: 'nack', mood: 'prisa', txt: 'Todo el Pacífico será Chile. ¡Y todo Chile se cortará el pelo conmigo!', face: { happy: true }, hold: .2 },
-  { t: NKG.CAMAN, who: 'ramiro', mood: 'tecnico', txt: '...Camanchaca.', face: { spy: true }, hold: .5 },
+  { t: NKG.CAMAN, who: 'ramiro', mood: 'tecnico', txt: '...Neblina.', face: { spy: true }, hold: .5 },
   { t: NKG.MMF, who: 'nack', txt: '¡Mmmf!', face: { wide: true }, hold: .2 },
   { t: NKG.PAGAR, who: 'nack', mood: 'prisa', txt: '¡Nadie se levanta de mi silla sin pagar!', face: { angry: true }, hold: .3 },
   /* el duelo */
@@ -8935,7 +8920,7 @@ const DLG = [
   { t: NKD.COSTA, who: 'ramiro', mood: 'tecnico', txt: '¿Sabe qué es lo malo de la costa?', face: { spy: true }, hold: .2 },
   { t: NKD.QUE, who: 'nack', txt: '¿...Qué?', face: { wide: true }, hold: .2 },
   { t: NKD.HUMEDAD, who: 'ramiro', mood: 'tecnico', txt: 'La humedad.', face: { spy: true, shades: true }, hold: .4 },
-  /* la camanchaca */
+  /* la neblina */
   { t: NKN.NONO, who: 'nack', mood: 'prisa', txt: '¡No, no, no...!', face: { wide: true, frizz: 1 }, hold: .2 },
   { t: NKN.TUPE, who: 'nack', mood: 'prisa', txt: '¡¡MI TUPÉ!!', face: { wide: true, frizz: 2 }, hold: .4 },
   { t: NKN.PEINE, who: 'nack', txt: '...¿Me pasa un peine?', face: { frizz: 2 }, hold: .4 },
@@ -8947,17 +8932,17 @@ const DLG = [
   { t: NKE.SECA, who: 'nack', txt: 'Volveré... cuando se seque.', face: { frizz: 2, angry: true }, hold: .6 },
 ];
 const LABELS = [
-  { t0: 1.0, t1: 4.2, big: '23:40', small: 'VALPARAÍSO · PELUQUERÍA NACK', col: '#ff9cc0' },
-  { t0: 85.0, t1: 88.4, big: 'VALPARAÍSO', small: 'CERRO ALEGRE · CHILE', col: '#ffd884' },
+  { t0: 1.0, t1: 4.2, big: '23:40', small: 'SANTIAGO · PELUQUERÍA NACK', col: '#ff9cc0' },
+  { t0: 85.0, t1: 88.6, big: 'SANTIAGO DE CHILE', small: `${NK_DIR.calle.toUpperCase()} ${NK_DIR.num} · ${NK_DIR.comuna.toUpperCase()}`, col: '#ffd884' },
 ];
-const SEQ = [[0, t => scenePrologoN(t)], [NKT.A, t => sceneTitulosN(t), 'cut'], [NKC.A, t => sceneCuartelN(t), 'cut'], [NKV.A, t => sceneViajeN(t), 'cut'], [NKA.A, t => sceneValpo(t), 'cut'],
+const SEQ = [[0, t => scenePrologoN(t)], [NKT.A, t => sceneTitulosN(t), 'cut'], [NKC.A, t => sceneCuartelN(t), 'cut'], [NKV.A, t => sceneViajeN(t), 'cut'], [NKA.A, t => sceneCalle(t), 'cut'],
   [NKG.A, t => sceneGuarida(t), 'cut'], [NKE.A, t => sceneEpilogoN(t), 'cut'], [NKF.A, t => cartelFinN(t), 'cut']];
 function drawSeqN(t) { let i = 0; while (i < SEQ.length - 1 && t >= SEQ[i + 1][0]) i++; SEQ[i][1](t); }
 const FILM = {
   DUR: NKF.END,
-  CHAPTERS: [[0, 'La peluquería'], [NKT.A, 'Títulos'], [NKC.A, 'El cuartel'], [NKV.A, 'El viaje'], [NKA.A, 'Valparaíso'], [NKG.A, '¿Corte o solo las puntas?'], [NKD.A, 'El duelo'], [NKN.A, 'La camanchaca'], [NKE.A, 'El mirador'], [NKF.A, 'Fin']],
+  CHAPTERS: [[0, 'La peluquería'], [NKT.A, 'Títulos'], [NKC.A, 'El cuartel'], [NKV.A, 'El viaje'], [NKA.A, 'Cerro Navia'], [NKG.A, '¿Corte o solo las puntas?'], [NKD.A, 'El duelo'], [NKN.A, 'La neblina'], [NKE.A, 'El atardecer'], [NKF.A, 'Fin']],
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '700 20px "Josefin Sans"', '20px "Pacifico"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"'],
-  load: [['Barriendo el cuartel de A.G.U.A.…', () => cuartelPaint()], ['Abriendo la Peluquería Nack…', () => peluPaint()], ['Pintando las casas del Cerro Alegre…', () => valpoPaint()],
+  load: [['Barriendo el cuartel de A.G.U.A.…', () => cuartelPaint()], ['Abriendo la Peluquería Nack…', () => peluPaint()], ['Pintando la calle Araucanía…', () => callePaintCN()],
     ['Afinando las voces…', () => { FILM.bleeps = dlgPrep(DLG).concat(...LABELS.map(labelBleeps)); }]],
   door: () => 0,
   events: () => filmEventsN(), audioInit: () => filmAudioInitN(), beds: (t, n) => filmBedsN(t, n), fade: t => 1 - sm((t - (NKF.END - 2.8)) / 2.8),
