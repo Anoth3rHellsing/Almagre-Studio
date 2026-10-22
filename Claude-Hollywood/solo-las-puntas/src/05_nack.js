@@ -82,11 +82,12 @@ ELENCO.rulo = {
   },
 };
 /* LOS QUILTROS (perro0 … perro9) · diez perros de barrio, cada uno de un color; de perfil, miran a la derecha.
-   Opciones: run (0/1: zancada), bark (boca abierta), dizzy (ojos en espiral), sleep (tumbado, ojos cerrados), wag (0/1: la cola), tongue. */
+   Opciones: run (0/1: zancada), bark (boca abierta), dizzy (ojos en espiral), sleep (tumbado, ojos cerrados), wag (0/1: la cola), tongue,
+   sit (sentado), card (la tarjeta de Don Nack en la boca), pompon (recién peinado: pompón en la cabeza y en la cola). Cachupín es perro0. */
 const NP_PERROS = [[[214, 160, 90], [170, 118, 60]], [[52, 46, 46], [30, 26, 28]], [[236, 232, 222], [196, 190, 180]], [[140, 92, 56], [100, 64, 38]], [[150, 150, 156], [110, 110, 118]],
   [[236, 232, 222], [52, 46, 46]], [[226, 196, 120], [180, 150, 80]], [[196, 110, 64], [150, 76, 40]], [[100, 64, 44], [70, 44, 30]], [[240, 214, 170], [200, 170, 120]]];
 NP_PERROS.forEach(([C, c], i) => { ELENCO['perro' + i] = { nombre: 'Quiltro ' + (i + 1), rol: 'Perro del barrio (larga historia)', pelicula: 'Solo las puntas (especial)', voz: { base: 330, paso: 1.05, onda: 'square' },
-  pal: { K: PXK, C, c, w: i === 5 ? [52, 46, 46] : [250, 248, 240], k: [26, 22, 24], T: [255, 255, 255], R: [220, 70, 90], N: [30, 24, 26] }, cell: 2.4, foot: 14, faceRect: [16, 0, 28, 14],
+  pal: { K: PXK, C, c, w: i === 5 ? [52, 46, 46] : [250, 248, 240], k: [26, 22, 24], T: [255, 255, 255], R: [220, 70, 90], N: [30, 24, 26], W: [250, 250, 246], r: [206, 46, 58], P: [255, 170, 200] }, cell: 2.4, foot: 14, faceRect: [16, 0, 29, 14],
   frame(o = {}) { const g = gridBlank(29, 21), set = (x, y, v) => { if (g[y] && g[y][x] !== undefined) g[y][x] = v; }, dy = o.sleep ? 5 : 0;
     /* el cuerpo y la cabeza */
     for (let y = 8; y <= 13; y++) for (let x = 6; x <= 20; x++) { if ((y === 8 || y === 13) && (x === 6 || x === 20)) continue; set(x, y + dy, y >= 12 ? 'c' : 'C'); }
@@ -105,20 +106,25 @@ NP_PERROS.forEach(([C, c], i) => { ELENCO['perro' + i] = { nombre: 'Quiltro ' + 
     const wg = o.wag ? 1 : 0; for (const [x, y] of o.sleep ? [[5, 12], [4, 12], [3, 12], [2, 11]] : [[5, 8], [4, 7 - wg], [3, 6 - wg], [3, 5 - wg], [2, 4 - wg]]) set(x, y + (o.sleep ? dy - 5 : 0), 'C');
     /* las patas */
     if (!o.sleep) { const r = o.run ?? 0, L = r ? [[7, -2], [10, 1], [18, 1], [21, -2]] : [[8, 0], [11, 0], [18, 0], [21, 0]];
-      for (const [x, d] of L) for (let y = 14; y <= 19; y++) set(x + Math.round(d * (y - 14) / 5), y, y === 19 ? 'k' : 'c'); }
+      for (const [x, d] of L) { const y1 = o.sit && x < 15 ? 15 : 19; for (let y = 14; y <= y1; y++) set(x + Math.round(d * (y - 14) / 5), y, y === y1 ? 'k' : 'c'); } if (o.sit) for (let x = 6; x <= 12; x++) set(x, 15, 'c'); }
     else for (const x of [19, 21]) set(x, 19, 'c');
+    /* la tarjeta de Sinergia en la boca y el pompón de peluquería */
+    if (o.card) { for (let y = 9; y <= 12; y++) for (let x = 25; x <= 28; x++) set(x, y + dy, y === 9 ? 'r' : 'W'); }
+    if (o.pompon) { for (const [x, y] of [[20, 0], [21, 0], [22, 0], [19, 1], [20, 1], [21, 1], [22, 1], [23, 1], [20, 2], [21, 2], [22, 2]]) set(x, y + dy, (x + y) % 3 ? 'P' : 'W'); for (const [x, y] of [[1, 3], [2, 3], [1, 2], [2, 2], [0, 3]]) set(x, y + (o.sleep ? dy - 5 : 0), 'P'); set(18, 2 + dy, 'r'); }
     return gridOutline(g); } }; });
-/* LA TORTUGA GIGANTE · hiberna en mitad de la vereda; de perfil, mira a la derecha. Opciones: step (0/1: las patas, muy despacio), snore (0…1: el caparazón sube) */
+/* LA TORTUGA GIGANTE · hiberna en mitad de la vereda; de perfil, mira a la derecha. Opciones: step (0/1: las patas, muy despacio), snore (0…1: el caparazón sube),
+   awake (el ojo abierto), yawn (bostezo) */
 ELENCO.tortuga = { nombre: 'La Tortuga del barrio', rol: 'Tortuga gigante; hiberna', pelicula: 'Solo las puntas (especial)', voz: { base: 98, paso: 1.01, onda: 'sine' },
-  pal: { K: PXK, S: [120, 146, 82], s: [86, 108, 58], L: [160, 184, 110], k: [50, 60, 36], r: [156, 124, 72], G: [150, 164, 112], g: [112, 124, 82], T: [255, 255, 255] },
+  pal: { K: PXK, S: [120, 146, 82], s: [86, 108, 58], L: [160, 184, 110], k: [50, 60, 36], r: [156, 124, 72], G: [150, 164, 112], g: [112, 124, 82], T: [255, 255, 255], R: [190, 80, 90] },
   cell: 6.5, foot: 30, faceRect: [44, 8, 64, 28],
   frame(o = {}) { const g = gridBlank(64, 37), set = (x, y, v) => { if (g[y] && g[y][x] !== undefined) g[y][x] = v; }, up = o.snore ? 1 : 0;
     /* las patas, la cola y la cabeza con el cuello */
     for (const [x0, k] of [[10, 0], [20, 1], [36, 0], [46, 1]]) { const lift = o.step && k === o.step - 1 ? 1 : 0; for (let y = 26; y <= 35 - lift; y++) for (let x = x0; x <= x0 + 5; x++) set(x, y, x === x0 + 5 ? 'g' : 'G'); for (let x = x0; x <= x0 + 5; x++) set(x, 35 - lift, 'k'); }
     for (const [x, y] of [[4, 25], [3, 26], [2, 27]]) set(x, y, 'G');
     for (let y = 16; y <= 25; y++) for (let x = 48; x <= 54; x++) set(x, y, 'G'); for (let y = 12; y <= 21; y++) for (let x = 52; x <= 62; x++) { const d = Math.hypot((x - 57) / 5.5, (y - 16.5) / 5); if (d <= 1) set(x, y, y >= 19 ? 'g' : 'G'); }
-    for (const x of [56, 57, 58]) set(x, 15, 'k'); set(55, 14, 'k'); set(59, 14, 'k');   // el ojo cerrado
-    for (const [x, y] of [[59, 19], [60, 19], [61, 18]]) set(x, y, 'k');   // la sonrisa dormida
+    if (o.awake) { for (let y = 13; y <= 16; y++) for (let x = 56; x <= 58; x++) set(x, y, 'T'); set(57, 15, 'k'); set(57, 14, 'k'); set(58, 15, 'k'); for (const x of [55, 56, 57, 58, 59]) set(x, 12, 'k'); }   // el ojo abierto
+    else { for (const x of [56, 57, 58]) set(x, 15, 'k'); set(55, 14, 'k'); set(59, 14, 'k'); }   // el ojo cerrado
+    if (o.yawn) { for (let y = 18; y <= 21; y++) for (let x = 58; x <= 62; x++) set(x, y, y === 18 || x === 62 ? 'k' : 'R'); } else for (const [x, y] of [[59, 19], [60, 19], [61, 18]]) set(x, y, 'k');   // la boca
     /* el caparazón: cúpula con placas hexagonales, el borde y un brillo */
     for (let y = 0; y <= 26; y++) for (let x = 4; x <= 52; x++) { const d = Math.hypot((x - 28) / 24, (y - 25 + up) / 23); if (d > 1 || y > 25 - up) continue; set(x, y, d > .9 ? 's' : 'S'); }
     for (let x = 4; x <= 52; x++) { set(x, 25 - up, 'r'); set(x, 26 - up, 'r'); }

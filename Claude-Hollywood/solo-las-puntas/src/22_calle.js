@@ -64,6 +64,7 @@ function drawCalleCN(t, o = {}) {
   if (o.items) o.items(put, t);
   flush();
   if (o.fx) o.fx(t);
+  if (luz === 'noche') tint('30,36,80', .5);
   if (luz === 'tarde') { tint('255,170,140', .16); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,170,190,.12)'); g.addColorStop(1, 'rgba(255,170,120,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   lightsComp(0); lightsComp(1);
 }

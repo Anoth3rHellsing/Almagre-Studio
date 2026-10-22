@@ -3,12 +3,11 @@
    La Tortuga del barrio hiberna en mitad de la vereda (y repta en sueños, muy despacio). Ramiro la rodea de puntillas y, al otro lado,
    le cierran el paso diez quiltros (larga historia). Corre alrededor de la tortuga, los perros lo siguen en fila, Ramiro salta al
    caparazón y los perros, mareados de tanta vuelta, se desploman y se duermen con los ronquidos de la tortuga.
-   El inserto empuja todo lo que viene después NK_INS.D segundos: las escenas de después reciben el tiempo de antes (t − D).
+   Al final, el más pequeño (Cachupín, perro0) se despierta y se va con Ramiro. Es un inserto (58_insertos.js): sus tiempos son los de diseño (desde 95,6).
    ===================================================================== */
-const NK_INS = { A: 95.6, D: 30 };
 const NKX = { A: 95.6, WALK: [95.6, 97.6], ROCA: 97.8, REVEAL: [97.6, 99.2], ROSA: 99.4, AROUND: [102.4, 105.2], GRR: 105.4, DOGS: [105.4, 106.8], DIEZ: 107.0, LARGA: 108.4, GUAU: 110.6,
-  CHASE: [111.0, 117.4], JUMP: [117.4, 118.2], DIZZY: [118.2, 119.6], PLOF: [119.6, 120.6], NOCHES: 120.8, SLIDE: [122.0, 123.0], WALK2: [123.2, 125.6], END: 125.6 };
-let NK_TNOW = null;   // el tiempo real de la película (las escenas de después del inserto reciben t − D)
+  CHASE: [111.0, 117.4], JUMP: [117.4, 118.2], DIZZY: [118.2, 119.6], PLOF: [119.6, 120.6], NOCHES: 120.8, SLIDE: [122.0, 123.0], CACHU: [123.4, 125.0], NO: 125.4, FOLLOW: [125.8, 127.2], BUENO: 128.0, TIENE: 129.4, NOMBRE: 131.6, WALK2: [132.6, 135.6], END: 135.6 };
+let NK_TNOW = null;   // el tiempo real de la película (las escenas reciben su propio tiempo; las bocas miran el real)
 /* la tortuga repta en sueños por la vereda, muy despacio (t real) */
 const tortX = t => lerp(170, 60, clamp((t - 84) / (NKX.END - 84)));
 const NK_TZ = 860, NK_E = { rx: 360, rz: 170, w: 2.1 };
@@ -27,13 +26,17 @@ function perroAt(k, t) { const block = { x: 520 + k * 58, z: 770 + (k % 3) * 55 
 /* Zzz que suben (en px) */
 function npZzz(t, x, y, z, k = 1, seed = 0) { const p = toPx(PJ(x, -y, z)), s = PS(z) * U; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = `700 ${Math.max(8, 16 * s * k)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (let i = 0; i < 3; i++) { const ph = (t * .45 + i / 3 + seed * .37) % 1; ctx.fillStyle = `rgba(255,255,255,${Math.sin(ph * PI) * .9})`; ctx.fillText('z', p[0] + (ph * 30 + Math.sin(ph * 6 + seed) * 6) * s, p[1] - ph * 60 * s * k); } ctx.restore(); T0(); }
-/* la tortuga (y, si ya pasó la persecución, los diez quiltros dormidos a su alrededor). t real */
-function tortugaYPerros(put_, t) {
-  const tx = tortX(t), snore = Math.floor(t / 1.6) % 2;
-  put_(NK_TZ, () => { pxShadow('tortuga', tx, NK_TZ, 0, { w: 200 }); pxDraw('tortuga', { snore, step: t < NKX.END ? Math.floor(t / 2.4) % 2 + 1 : 0 }, tx, 0, NK_TZ); posMark('tortuga', tx, 0, NK_TZ, 200); });
-  put_(NK_TZ - 60, () => npZzz(t, tx + 190, 150, NK_TZ - 60, 1.4, 1));
-  if (t >= NKX.END) for (let k = 0; k < 10; k++) { const P = perroAt(k, NKX.END); put_(P.z, () => { pxDraw('perro' + k, { sleep: true }, P.x, 0, P.z, { flip: P.flip }); }); if (k % 3 === 0) put_(P.z - 1, () => npZzz(t, P.x, 30, P.z, .7, k)); }
+/* la tortuga (y, si ya pasó la persecución, los quiltros dormidos a su alrededor). t: para animar; clock: el reloj de la tortuga
+   (tiempo de diseño del inserto: antes, el de la calle; después, NKX.END), que dice dónde está y quién duerme */
+function tortugaYPerros(put_, t, clock = t, o = {}) {
+  const tx = tortX(clock), snore = Math.floor(t / 1.6) % 2;
+  put_(NK_TZ, () => { pxShadow('tortuga', tx, NK_TZ, 0, { w: 200 }); pxDraw('tortuga', { snore: o.awake ? 0 : snore, step: clock < NKX.END ? Math.floor(t / 2.4) % 2 + 1 : 0, awake: o.awake, yawn: o.yawn }, tx, 0, NK_TZ); posMark('tortuga', tx, 0, NK_TZ, 200); });
+  if (!o.awake) put_(NK_TZ - 60, () => npZzz(t, tx + 190, 150, NK_TZ - 60, 1.4, 1));
+  if (clock >= NKX.PLOF[1] && !o.noDogs) for (let k = clock >= NKX.CACHU[0] ? 1 : 0; k < 10; k++) { const P = perroAt(k, NKX.PLOF[1] + 1); put_(P.z, () => { pxDraw('perro' + k, { sleep: true, pompon: !!o.pompon }, P.x, 0, P.z, { flip: P.flip }); }); if (k % 3 === 0) put_(P.z - 1, () => npZzz(t, P.x, 30, P.z, .7, k)); }
 }
+/* Cachupín despierto, junto a Ramiro (x, z de Ramiro; moving: si camina) */
+function cachupinJunto(put_, t, R, o = {}) { const x = R.x + (o.dx ?? -70), z = (R.z ?? 900) + (o.dz ?? 12);
+  put_(z, () => { pxShadow('perro0', x, z, 0, { w: 14 }); pxDraw('perro0', { run: o.moving ? Math.floor(t * 8) % 2 : 0, sit: !o.moving && !o.bark, wag: Math.floor(t * 6) % 2, bark: o.bark, card: o.card, pompon: o.pompon, dizzy: o.dizzy }, x, o.y ?? 0, z, { flip: o.flip, a: o.a }); posMark('perro0', x, 0, z, 40); }); }
 function sceneTortuga(t) {
   const tx = tortX(t);
   /* Ramiro */
@@ -44,8 +47,11 @@ function sceneTortuga(t) {
     R = u >= 1 || t > NKX.AROUND[1] ? { x: E.x, y: 0, z: E.z, f: { ...RAM, wide: t > NKX.GRR, shades: false } } : { x: E.x, y: 0, z: E.z, f: { ...RAM, shades: false, ...(Math.floor(t * 3) % 2 ? { step: 1 } : {}) }, flip: false }; }
   else if (t < NKX.JUMP[0]) { const a = angR(t), E = elip(a, t); R = { x: E.x, y: 0, z: E.z, f: { ...RAM, wide: true, shades: false, ...waddle(t, .09) }, flip: Math.sin(a) < 0 }; }
   else if (t < NKX.SLIDE[0]) { const u = seg(t, ...NKX.JUMP), E = elip(angR(NKX.JUMP[0]), t); R = { x: lerp(E.x, tx - 20, u), y: lerp(0, 232, u) + hop(u, 90), z: lerp(E.z, NK_TZ - 4, u), f: { ...RAM, shades: t > NKX.NOCHES - .4, wide: win(t, NKX.JUMP[1], NKX.PLOF[1]), blink: blinkAt(t, 1), quack: npHabla('ramiro', t) }, onTop: u >= 1 }; }
-  else if (t < NKX.WALK2[0]) { const u = seg(t, ...NKX.SLIDE); R = { x: lerp(tx - 20, 400, u), y: lerp(232, 0, u * u), z: lerp(NK_TZ - 4, 900, u), f: { ...RAM, shades: true }, rot: -.5 * Math.sin(u * PI), onTop: true }; }
-  else { const u = seg(t, ...NKX.WALK2); R = { x: lerp(400, 430, u), y: 0, z: 900, f: { ...RAM, shades: true, ...(u > 0 && u < 1 ? waddle(t) : {}) } }; }
+  else if (t < NKX.SLIDE[1]) { const u = seg(t, ...NKX.SLIDE); R = { x: lerp(tx - 20, 400, u), y: lerp(232, 0, u * u), z: lerp(NK_TZ - 4, 830, u), f: { ...RAM, shades: true }, rot: -.5 * Math.sin(u * PI), onTop: true }; }
+  else if (t < NKX.WALK2[0]) { const u = seg(t, ...NKX.FOLLOW); R = { x: lerp(400, 440, u), y: 0, z: 830, f: { ...RAM, shades: true, quack: npHabla('ramiro', t), ...(u > 0 && u < 1 ? waddle(t) : {}) }, flip: win(t, NKX.NO - .4, NKX.FOLLOW[0]) }; }
+  else { const u = seg(t, ...NKX.WALK2); R = { x: lerp(440, 470, u), y: 0, z: lerp(830, 900, sm(u)), f: { ...RAM, shades: true, ...(u > 0 && u < 1 ? waddle(t) : {}) } }; }
+  /* Cachupín: se despierta en la pila, se estira y va con Ramiro */
+  const C0 = perroAt(0, NKX.PLOF[1] + 1), cu = seg(t, NKX.CACHU[0] + .6, NKX.CACHU[1]), CA = t < NKX.CACHU[0] ? null : cu < 1 ? { x: lerp(C0.x, R.x - 70, sm(cu)), z: lerp(C0.z, R.z + 12, sm(cu)), moving: cu > 0 } : { x: R.x - 70, z: R.z + 12, moving: win(t, ...NKX.FOLLOW) || win(t, ...NKX.WALK2) };
   /* los planos */
   const wide = cEnc(tx + 120, 900, .95, -140, 50, 0, -140);
   let cam;
@@ -58,12 +64,15 @@ function sceneTortuga(t) {
   else if (t < NKX.CHASE[0]) cam = shake(cEnc(600, 840, 1.4, -80, 60, 0, -100), t, win(t, NKX.GUAU, NKX.GUAU + .4) ? .5 : 0);
   else if (t < NKX.PLOF[1]) cam = shake(cEnc(tx, 860, 1.45, -110, 70, 0, -120), t, t < NKX.JUMP[0] ? .12 : 0);
   else if (t < NKX.SLIDE[0]) cam = cEnc(tx, 860, 2.2, -260, 70, 0, -240);
-  else cam = camKeys(t, [[NKX.SLIDE[0], wide], [NKX.END, cEnc(560, 960, 1.4, -100, 60, 0, -110)]]);
+  else if (t < NKX.CACHU[1]) cam = camKeys(t, [[NKX.SLIDE[0], wide], [NKX.CACHU[0] + .4, cEnc(250, 880, 2.2, -60, 70, 0, -90)]]);
+  else if (t < NKX.WALK2[0]) cam = cEnc(R.x - 30, 900, 3.4, -30, 80, 0, -60);
+  else cam = camKeys(t, [[NKX.WALK2[0], cEnc(R.x - 30, 900, 3.0, -40, 80, 0, -70)], [NKX.END, cEnc(560, 960, 1.4, -100, 60, 0, -110)]]);
   camSet(cam);
   drawCalleCN(t, { luz: 'dia', cerrado: true,
     items: put_ => {
-      tortugaYPerros(put_, t);
-      for (let k = 0; k < 10; k++) { const P = perroAt(k, t); if (P) put_(P.z, () => { if (!P.sleep) pxShadow('perro' + k, P.x, P.z, 0, { w: 14 }); pxDraw('perro' + k, P.f, P.x, P.y ?? 0, P.z, { flip: P.flip, rot: P.rot }); posMark('perro' + k, P.x, 0, P.z, 40); }); }
+      tortugaYPerros(put_, t, Math.min(t, NKX.PLOF[1] - .01));
+      if (CA) put_(CA.z, () => { pxShadow('perro0', CA.x, CA.z, 0, { w: 14 }); pxDraw('perro0', { run: CA.moving ? Math.floor(t * 8) % 2 : 0, sit: !CA.moving, wag: Math.floor(t * 6) % 2, blink: t < NKX.CACHU[0] + .5 }, CA.x, 0, CA.z, { flip: !!R.flip }); posMark('perro0', CA.x, 0, CA.z, 40); });
+      for (let k = 0; k < 10; k++) { if (k === 0 && CA) continue; const P = perroAt(k, t); if (P) put_(P.z, () => { if (!P.sleep) pxShadow('perro' + k, P.x, P.z, 0, { w: 14 }); pxDraw('perro' + k, P.f, P.x, P.y ?? 0, P.z, { flip: P.flip, rot: P.rot }); posMark('perro' + k, P.x, 0, P.z, 40); }); }
       if (t > NKX.PLOF[1]) for (let k = 0; k < 10; k += 3) { const P = perroAt(k, t); put_(P.z - 1, () => npZzz(t, P.x, 30, P.z, .7, k)); }
       put_(R.onTop ? NK_TZ - 30 : R.z, () => { if (!R.onTop && !R.y) pxShadow('ramiro', R.x, R.z, 0, { w: 12 }); pxDraw('ramiro', R.f, R.x, R.y, R.z, { flip: R.flip, rot: R.rot }); posMark('ramiro', R.x, R.y, R.z, 40); });
       for (let i = 0; i < 2; i++) { const [x, z] = NKA_R[i]; put_(z, () => { pxShadow('rulo', x, z, 0); pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(t, 3 + i) }, x, 0, z, { flip: i === 1 }); }); }
@@ -95,5 +104,7 @@ function filmEventsTortuga() {
   at(NKX.JUMP[0], a => { whoosh(a, .6, .7, 500, 1800); boing(a + .5); }); at(NKX.DIZZY[0], a => silbatoN(a, 1));
   for (let k = 0; k < 10; k++) at(NKX.PLOF[0] + k * .08, a => thump(a, .35, 120 + k * 6)); at(NKX.PLOF[0] + 1, a => { for (let k = 0; k < 4; k++) tone(392 - k * 30, a + k * .3, .5, .02, 'triangle', 360 - k * 30); });
   valsNack(E, NKX.SLIDE[0], NKX.END + 1, { v: .45, mayor: true, snip: false }); at(NKX.SLIDE[0], a => whoosh(a, .9, .6, 1200, 400));
+  at(NKX.CACHU[0] + .3, a => { tone(880, a, .3, .02, 'sine', 600); ladridoN(a + .5, .5, 820); }); at(NKX.NO + .8, a => ladridoN(a, .5, 840)); at(NKX.BUENO - .5, a => ladridoN(a, .5, 860)); at(NKX.NOMBRE + .9, a => ladridoN(a, .7, 900));
+  for (let t = NKX.WALK2[0]; t < NKX.WALK2[1]; t += .32) at(t, a => stepTap(a, .4, 1800));
   return E;
 }

@@ -19,7 +19,7 @@ function sceneEpilogoN(t) {
   const sube = seg(t, ...NKE.SUBE), R = { x: CALLE.PARADERO + 120, z: 900 }, mx = microX(t, NKE.BUS, NKE.GO);
   camSet(t < NKE.JUSTO - .4 ? camKeys(t, [[NKE.A, cEnc(-200, 1000, .7, -230, 30, 0, -180)], [NKE.JUSTO - .4, cEnc(-380, 880, 1.6, -150, 60, 0, -150)]]) : t < NKE.BUS[0] + 1 ? cEnc(CALLE.PARADERO + 120, 880, 3.6, -30, 60, 0, -60) : camKeys(t, [[NKE.BUS[0] + 1, cEnc(-450, 1000, .85, -200, 50, 0, -180)], [NKE.END, cEnc(300, 1000, .65, -250, 20, 0, -200)]]));
   drawCalleCN(t, { luz: 'tarde', farol: t > NKE.FAROL ? 1 : 0,
-    items: put_ => { tortugaYPerros(put_, NK_TNOW ?? t + NK_INS.D); if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: t < NKE.BUS[1] || t > NKE.GO[0] ? 1 : 0, door: win(t, NKE.BUS[1] + .2, NKE.GO[0]) ? 1 : 0 }));
+    items: put_ => { tortugaYPerros(put_, t, NKX.END, { pompon: t >= 219.8 }); if (t > NKE.A && !win(t, ...NKE.CUT)) cachupinJunto(put_, t, R, { dx: 60, dz: 12, a: 1 - sm(seg(t, NKE.SUBE[1] - .3, NKE.SUBE[1])), pompon: t >= 219.8 }); if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: t < NKE.BUS[1] || t > NKE.GO[0] ? 1 : 0, door: win(t, NKE.BUS[1] + .2, NKE.GO[0]) ? 1 : 0 }));
       if (sube < 1) actor(put_, 'ramiro', { ...RAM, shades: t > NKE.SHADES, blink: blinkAt(t, 1), quack: npHabla('ramiro', t), ...(sube > 0 ? waddle(t) : {}) }, R.x, 0, R.z, { a: 1 - sm(seg(t, NKE.SUBE[1] - .3, NKE.SUBE[1])) }); } });
   npGaviotas(t, 4, { col: 'rgba(60,40,50,.8)' });
   postFx(t, { tone: [255, 226, 200], vig: .55 });
@@ -30,9 +30,9 @@ function cartelFinN(t) {
   const a1 = sm(clamp((u - .3) / 1)), a2 = sm(clamp((u - 1.6) / 1)), a3 = sm(clamp((u - 3.2) / 1)), a4 = sm(clamp((u - 5) / 1));
   titleText('SOLO LAS PUNTAS', W / 2, H * .2, 110 * k, '#ff8cb4', { a: a1 * out, spacing: 10 * k });
   titleText('Ramiro Lagos volverá', W / 2, H * .33, 50 * k, '#f6ead6', { a: a2 * out, font: '"Caveat", cursive', weight: 600 });
-  const c = Math.max(2, Math.round(H / 200)); [['rulo', {}], ['ramiro', { ...RAM, shades: true }], ['nack', { frizz: 2, happy: true }], ['rulo', { tint: 'azul' }]].forEach(([id, f], i) => blitPx(elencoCanvas(id, f), W * (.38 + i * .08), H * .64, c * (id === 'nack' ? .55 : 1), { a: a3 * out }));
+  const c = Math.max(2, Math.round(H / 200)); [['rulo', {}], ['ramiro', { ...RAM, shades: true }], ['perro0', { sit: true }], ['nack', { frizz: 2, happy: true }], ['rulo', { tint: 'azul' }]].forEach(([id, f], i) => blitPx(elencoCanvas(id, f), W * (.34 + i * .08), H * .64, c * (id === 'nack' ? .55 : id === 'perro0' ? .75 : 1), { a: a3 * out }));
   titleText('Episodio especial, fuera de serie. Para un amigo de la serie: ¡gracias por tanto!', W / 2, H * .7, 34 * k, '#ffd0a0', { a: a4 * out, font: '"Caveat", cursive', weight: 600 });
   const p = Math.max(2, Math.round(H / 300)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a4 * out * .85;
-  ['Ramiro Lagos · Don Nack · los Rulos · Rosa Mijares · la Tetera', 'Almagre Studios'].forEach((s, i) => pxText(ctx, s, W / 2 - s.length * 3 * p, H * (.8 + i * .05), p, ['#f3e4d4', '#ff8cb4'][i]));
+  ['Ramiro Lagos · Don Nack · los Rulos · Rosa Mijares · la Tetera', 'Cachupín · la Tortuga del barrio · los diez quiltros · Lola', 'Almagre Studios'].forEach((s, i) => pxText(ctx, s, W / 2 - s.length * 3 * p, H * (.78 + i * .045), p, ['#f3e4d4', '#f3e4d4', '#ff8cb4'][i]));
   ctx.restore(); T0();
 }

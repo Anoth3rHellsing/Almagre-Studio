@@ -15,7 +15,7 @@ function sceneCalle(t) {
   const mx = microX(t, NKA.BUS, NKA.GO), mov = t < NKA.BUS[1] || t > NKA.GO[0];
   /* Ramiro: baja de la micro, camina por la vereda hasta la puerta, patada, entra */
   let R = null; if (t > NKA.OFF[0]) { const off = seg(t, ...NKA.OFF), w = seg(t, ...NKA.WALK), kick = win(t, NKA.KICK - .3, NKA.KICK + .5), inn = seg(t, ...NKA.IN);
-    R = { x: t < NKA.WALK[0] ? CALLE.PARADERO + 120 : lerp(430, 700, w) + inn * 10, y: 0, z: t < NKA.WALK[0] ? 900 : lerp(900, 930, w) + inn * 60, a: 1 - inn,
+    R = { x: t < NKA.WALK[0] ? CALLE.PARADERO + 120 : lerp(470, 700, w) + inn * 10, y: 0, z: t < NKA.WALK[0] ? 900 : lerp(900, 930, w) + inn * 60, a: 1 - inn,
       f: { ...RAM, shades: true, quack: npHabla('ramiro', t), chop: kick, kick, ...((w > 0 && w < 1) || (inn > 0 && inn < 1) ? waddle(t) : {}) } }; }
   const door = cEnc(700, 960, 3.0, -50, 90, 0, -80), wide = cEnc(150, 1000, .62, -230, 40, 0, -180);
   let cam;
@@ -28,9 +28,10 @@ function sceneCalle(t) {
   camSet(cam);
   drawCalleCN(t, { luz: 'dia', door: sm(seg(t, ...NKA.DOOR)), cerrado: true,
     items: put_ => {
-      tortugaYPerros(put_, t >= NK_INS.A ? t + NK_INS.D : t);
+      tortugaYPerros(put_, t, t < NKX.A ? t : NKX.END);
       if (mx > -3300 && mx < 4000) put_(640, () => npMicro(t, mx, 640, { mov: mov ? 1 : 0, door: win(t, NKA.DOORB[0], NKA.GO[0]) ? 1 : 0 }));
       if (R) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { a: R.a });
+      if (R && t >= NKX.A) cachupinJunto(put_, t, R, { dx: t < NKA.WALK[1] ? -70 : -100, dz: 14, moving: win(t, ...NKA.WALK) || win(t, ...NKA.IN), bark: win(t, NKA.CERRADO, NKA.CERRADO + .8) || win(t, NKA.KICK, NKA.KICK + .6), a: R.a });
       for (let i = 0; i < 2; i++) { const r = rodarRulo(t, i), rolling = t > NKA.ROLL[0] + i * .25;
         put_(r.z, () => { if (!rolling) pxShadow('rulo', r.x, r.z, 0); pxDraw('rulo', { tint: i ? 'azul' : undefined, blink: blinkAt(t, 3 + i), wide: t > NKA.KICK - .2, talk: npHabla('rulo', t) && i === 0, angry: win(t, NKA.CERRADO, NKA.KICK) }, r.x, r.y, r.z, { rot: r.rot, flip: i === 1 }); posMark('rulo', r.x, r.y, r.z, 40); }); }
     },

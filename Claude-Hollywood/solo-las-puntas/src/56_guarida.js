@@ -7,7 +7,7 @@ const NKG = { A: 116.0, DOOR: [116.4, 117.2], IN: [117.0, 119.0], PASE: 120.0, A
 const NKD = { A: 168.0, CHARGE: [168.0, 170.0], SNIP: 170.4, PUNTAS: 170.8, KICK: 172.6, CLANG: 172.8, RULOS: [174.6, 177.4], VOLVIMOS: 175.0, SPIN: [177.2, 179.2], BOING1: 177.8, BOING2: 178.4, SINK: [179.4, 179.8],
   BACKUP: [180.4, 182.0], ULTIMO: 182.2, COSTA: 184.4, QUE: 187.0, HUMEDAD: 188.4, LATCH: 189.8, OPEN: [190.0, 190.8], END: 190.8 };
 const NKN = { A: 190.8, FOG: [190.8, 193.0], NONO: 191.6, FRIZZ: 193.6, TUPE: 194.0, JAM: [194.8, 196.0], MAPA: [195.4, 198.4], PUF: 198.6, STUMBLE: [199.4, 201.0], STRAP: 201.2, PEINE: 202.0, CAPA: 204.2, PUNTAS: 204.6, END: 207.0 };
-const NK_DOOR = [580, 360], NK_MIRROR = [-470, 560], NK_SCR = [300, 880], NK_LEV = [400, 500], NK_WIN = [-430, 930];
+const NK_DOOR = [580, 360], NK_MIRROR = [-470, 560], NK_SCR = [300, 880], NK_LEV = [400, 500], NK_WIN = [-340, 950];
 /* el avance de Chile en el mapa a lo largo de toda la escena */
 function progAt(t) { if (t < NKG.ON[1]) return 0; if (t < NKN.MAPA[0]) return t < 160 ? .55 * sm(seg(t, NKG.ON[1], 160)) : lerp(.55, .93, seg(t, 160, NKD.ULTIMO));
   const v = seg(t, ...NKN.MAPA); return v >= 1 ? 0 : .93 * (1 - sm(v)) - .1 * Math.sin(v * PI * 3) * (1 - v); }
@@ -31,7 +31,7 @@ function ramG(t) { const F = { ...RAM, shades: true, blink: blinkAt(t, 1), quack
   if (t < NKN.CAPA - 1.6) { const k = win(t, NKD.LATCH - .2, NKD.LATCH + .5); return { x: NK_WIN[0], y: k ? hop(seg(t, NKD.LATCH - .2, NKD.LATCH + .5), 50) : 0, z: NK_WIN[1], f: { ...F, shades: t > NKD.HUMEDAD + .4, kick: k, chop: k }, flip: k }; }
   const u = sm(seg(t, NKN.CAPA - 1.6, NKN.CAPA - .2)); return { x: lerp(NK_WIN[0], NPL.CHAIR.x + 110, u), y: 0, z: lerp(NK_WIN[1], NPL.CHAIR.z - 20, u), f: { ...F, ...(u > 0 && u < 1 ? waddle(t) : {}) }, flip: true }; }
 /* Don Nack */
-function nackG(t) { const talk = npHabla('nack', t), F = { blink: blinkAt(t, 5), talk, open: .25 };
+function nackG(t) { const talk = npHabla('nack', t), F = { blink: blinkAt(t, 5), talk, open: .25, badge: t < 189.6 };
   if (t < NKG.TOCHAIR[0]) return { x: NK_MIRROR[0], z: NK_MIRROR[1], f: { ...F, open: t < NKG.TURN ? .2 + .3 * Math.abs(Math.sin(t * 7)) : .25, arms: win(t, NKG.SIENTE, NKG.PIE) ? 'point' : undefined, happy: win(t, NKG.CLIC, NKG.TOCHAIR[0]) }, flip: t < NKG.TURN };
   if (t < NKG.TOSCR[0]) { const u = seg(t, ...NKG.TOCHAIR); return { x: lerp(NK_MIRROR[0], NPL.CHAIR.x + 100, u), z: lerp(NK_MIRROR[1], NPL.CHAIR.z - 30, u), f: { ...F, happy: true, ...(u > 0 && u < 1 ? { step: Math.floor(t * 6) % 2 + 1, open: .6 } : {}), arms: win(t, NKG.CAPA - .2, NKG.CAPA + .6) ? 'up' : 'snip' } }; }
   if (t < NKG.TOLEV[0]) { const u = seg(t, ...NKG.TOSCR); return { x: lerp(NPL.CHAIR.x + 100, NK_SCR[0], u), z: lerp(NPL.CHAIR.z - 30, NK_SCR[1], u), f: { ...F, ...(u > 0 && u < 1 ? { step: Math.floor(t * 6) % 2 + 1, open: .6 } : {}), arms: t > NKG.TOSCR[1] ? 'point' : undefined, happy: t > NKG.CINTURA } }; }
@@ -80,14 +80,22 @@ function sceneGuarida(t) {
   else if (t < NKN.PEINE + 1.6) cam = cEnc(-80, 700, 1.9, -110, 50, 0, -130);
   else cam = S(NPL.CHAIR.x + 50, NPL.CHAIR.z, 3.2, -80, 60);
   camSet(cam);
-  drawPelu(t, { luz: 'dia', open, door: sm(seg(t, ...NKG.DOOR)) * (1 - seg(t, NKG.IN[1], NKG.IN[1] + .6)) + (win(t, NKD.RULOS[0] - .4, NKD.RULOS[0] + 1.2) ? 1 : 0), peina: on * (1 - jam), niebla: Math.max(seg(t, ...NKG.FOG) * .45, fogIn),
-    screen: (g, w, h, tt) => npMapa(g, 0, 0, w, h, tt, { prog, style: 'nack', km: true, pulse: on > .5 }),
+  /* Cachupín: entra detrás de Ramiro, se esconde tras el lavacabezas y, después de la tarjeta, no se separa de él */
+  let CP = null; { const hid = { x: NPL.SINK.x, z: NPL.SINK.z + 80 };
+    if (t < NKG.IN[1] + .2) { const u = seg(t, NKG.IN[0] + .4, NKG.IN[1] + .2); CP = { x: lerp(NK_DOOR[0], 330, u), z: lerp(NK_DOOR[1], 560, u), moving: u > 0 && u < 1, a: seg(t, NKG.IN[0] + .4, NKG.IN[0] + .8) }; }
+    else if (t < 121.8) { const u = sm(seg(t, NKG.IN[1] + .2, 121.8)); CP = { x: lerp(330, hid.x, u), z: lerp(560, hid.z, u), moving: true }; }
+    else if (t < 189.6) CP = { x: hid.x, z: hid.z, hidden: true };
+    else if (t < NKN.CAPA - 1.6) CP = { x: NK_WIN[0] - 40, z: 900, dizzy: win(t, NKN.FRIZZ, NKN.FRIZZ + 2) };
+    else { const u = sm(seg(t, NKN.CAPA - 1.6, NKN.CAPA - .2)); CP = { x: lerp(NK_WIN[0] - 40, NPL.CHAIR.x + 170, u), z: lerp(900, NPL.CHAIR.z - 10, u), moving: u > 0 && u < 1 }; } }
+  drawPelu(t, { lock: on > .5 ? (t >= 189.6 ? 'green' : 'red') : null, luz: 'dia', open, door: sm(seg(t, ...NKG.DOOR)) * (1 - seg(t, NKG.IN[1], NKG.IN[1] + .6)) + (win(t, NKD.RULOS[0] - .4, NKD.RULOS[0] + 1.2) ? 1 : 0), peina: on * (1 - jam), niebla: Math.max(seg(t, ...NKG.FOG) * .45, fogIn),
+    screen: (g, w, h, tt) => npMapa(g, 0, 0, w, h, tt, { prog, style: 'nack', km: true, pulse: on > .5, cuenta: cuentaAt(t) }),
     items: put_ => {
       /* la silla (y quien esté sentado) */
       put_(C.z, () => npSilla(t, C.x, C.z, { spin: C.spin, strap: R.seat ? sm(seg(t, NKG.CLAC - .1, NKG.CLAC + .1)) : N.seat ? sm(seg(t, NKN.STRAP - .1, NKN.STRAP + .1)) : 0,
         after: () => { if (R.seat) { pxDraw('ramiro', R.f, R.x, R.y, R.z); posMark('ramiro', R.x, R.y, R.z, 40); if (R.cape) npCapa(t, R.x, R.y + 30, R.z - 2, { w: 40, h: 34 }); }
           if (N.seat) { pxDraw('nack', N.f, C.x, 40, C.z - 4); posMark('nack', C.x, 40, C.z, 110); if (t > NKN.CAPA) npCapa(t, C.x, 40 + 66, C.z - 6, { w: 56, h: 50 }); } } }));
       if (!R.seat) actor(put_, 'ramiro', R.f, R.x, R.y, R.z, { flip: R.flip, rot: R.rot, a: R.a });
+      if (CP) put_(CP.z, () => { if (!CP.hidden) pxShadow('perro0', CP.x, CP.z, 0, { w: 14 }); pxDraw('perro0', { run: CP.moving ? Math.floor(t * 8) % 2 : 0, sit: !CP.moving, wag: Math.floor(t * 6) % 2, dizzy: CP.dizzy }, CP.x, 0, CP.z, { flip: CP.moving ? CP.x > 0 : true, a: CP.a }); posMark('perro0', CP.x, 0, CP.z, 40); });
       if (!N.seat) put_(N.z, () => { pxShadow('nack', N.x, N.z, 0, { w: 16 }); pxDraw('nack', N.f, N.x, 0, N.z, { flip: N.flip, rot: N.rot }); posMark('nack', N.x, 0, N.z, 110); if (N.capeFace) npCapa(t, N.x, 104, N.z - 2, { w: 50, h: 46 }); });
       put_(NPL.MACH.z, () => npPermanente(t, NPL.MACH.x, NPL.MACH.z, { on, lever: sm(seg(t, NKG.LEVER, NKG.LEVER + .4)), jam }));
       for (let i = 0; i < 2; i++) { const r = ruloG(t, i); if (r) put_(r.z + (r.crop ? 2 : 0), () => { pxDraw('rulo', r.f, r.x, r.y, r.z, { flip: r.flip, rot: r.rot }); posMark('rulo', r.x, r.y, r.z, 40); }); }

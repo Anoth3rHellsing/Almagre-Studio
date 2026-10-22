@@ -949,7 +949,7 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - diálogos sin solapes;
   - −15,0 LUFS integrados, pico 0,95.
 
-## Solo las puntas (especial de Ramiro Lagos fuera de canon, 4:00)
+## Solo las puntas (especial de Ramiro Lagos fuera de canon, 6:34)
 - **Un especial fuera de canon deja su reparto fuera del catálogo.** Don Nack y los Rulos se declaran en el propio especial (`solo-las-puntas/src/05_nack.js`, `ELENCO.nack` y `ELENCO.rulo`), no en `personajes/src/elenco.js`. Así no aparecen en otras películas ni en el catálogo.
 - **Un objeto-personaje se diseña desde su forma de trabajar.** Las tijeras están de pie sobre las hojas:
   - las hojas son las piernas, y abrirlas sirve para andar (`step`) y para cortar (`open`);
@@ -966,9 +966,29 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 
   La dirección vive en un solo sitio (`00_direccion.js`) y de ahí la toman la puerta, el letrero de la esquina, la ficha del cuartel, el rótulo y el diálogo.
 - **Lo que está entre la cámara y la acera tapa a quien baja.** La micro se para entre la cámara y la vereda, así que Ramiro no se ve bajar: aparece en la vereda cuando la micro se va, y al final «se lo lleva» igual. Con la cámara en la calzada, una puerta en la cara visible de la micro no tenía sentido.
-- **Meter una secuencia en medio sin retocar cien tiempos.** El inserto de la tortuga y los quiltros (30 s) se añadió con un desplazamiento (`NK_INS`): las escenas de después siguen con sus tiempos de antes y reciben `t − D`. Se desplazan los diálogos, los rótulos, los capítulos y los eventos de sonido de después; los bleeps se generan al final, ya desplazados.
+- **Alargar una película ya montada con insertos, sin retocar cien tiempos.** La versión larga pasó de 4:30 a 6:34 con siete escenas nuevas en medio, y ninguna escena vieja cambió sus tiempos. Todo sale de una tabla (`58_insertos.js`):
 
-  Lo que mira el reloj de verdad, como las bocas que hablan o la tortuga que repta, usa el tiempo real (`NK_TNOW`), porque `t − D` de una escena y `t` del inserto se solapan.
+  ```js
+  const NK_INSERTS = [{ A: 56.4, base: 0, D: NKNT.END, scene: sceneNoticias, events: evNoticias, dlg: DLG_NOTICIAS, bed: 56.3 }, ...];
+  const realOf = o => o + NK_INSERTS.reduce((a, I) => a + (I.A <= o ? I.D : 0), 0);   // tiempo viejo → real
+  function nkWhere(t) { /* → { old } o { ins, local } */ }
+  const insToReal = (I, td) => td - I.base + I.start;                                 // tiempo del inserto → real
+  ```
+
+  - Cada inserto entra en un tiempo viejo `A` y dura `D`. Dos insertos con la misma `A` van uno detrás de otro.
+  - Las escenas nuevas se escriben en tiempo local desde 0, con sus diálogos y eventos; `base` sirve para un inserto que sigue un reloj de diseño propio (la tortuga empieza en 95,6).
+  - Diálogos, rótulos, capítulos y eventos viejos pasan por `realOf`; los del inserto, por `insToReal`; los bleeps se generan al final, ya en tiempo real.
+  - La cama de sonido de un inserto dice qué tiempo viejo imitar (`bed`).
+  - Lo que mira el reloj de verdad, como las bocas que hablan, usa el tiempo real (`NK_TNOW`).
+
+  El primer intento era un solo desplazamiento (`NK_INS`). La tabla es lo mismo generalizado; empieza por ella.
+- **Separa el reloj de la animación del estado de la historia.** La tortuga y los perros dormidos salen en cinco escenas. `tortugaYPerros(put, t, clock)` recibe dos tiempos: `t` anima los ronquidos y las colas, y `clock` dice dónde está la tortuga y quién duerme. Antes del inserto, `clock = t`; después, `NKX.END` fijo, y la escena sigue viva sin que nada se mueva de sitio.
+- **Un personaje nuevo que cambia el final necesita sembrarse.** Cachupín sale de la pila de perros dormidos, sigue a Ramiro, recibe nombre, se esconde detrás del lavacabezas durante el duelo y es quien roba la tarjeta. Sin las tres primeras apariciones, el robo sería un truco; con ellas, es el pago.
+- **Un obstáculo nuevo en el clímax vuelve a usar lo que ya existe.** La cerradura de tarjeta es la acreditación de Sinergia que Don Nack lleva colgada desde el primer plano (`badge`). La cuenta atrás (ALASKA EN 0:15) sale en el mismo mapa de la pantalla (`cuenta`).
+- **En un interior, la z crece hacia la pared del fondo.** «Junto al ventanal» es z alta, así que queda detrás de todo lo que está más cerca de la cámara. Ramiro, en `NK_WIN = [-430, 930]`, quedaba detrás del lavacabezas (z 880) también en la versión ya entregada. En la calle pasa lo mismo: para que un personaje quede delante de los perros dormidos, se le baja la z. Comprueba el orden en la hoja de contacto, no en el número.
+- **Una condición repetida deja una rama muerta sin dar error.** Dos `else if (t < NKX.WALK2[0])` seguidos: el segundo, donde Ramiro le dice «...No» a Cachupín y se da la vuelta, no se ejecutaba nunca. Solo lo delató la hoja de contacto.
+- **Un instrumento prestado de otra película no viene con el build.** `jingleEvents` y `shimmer` existen en otras películas pero no en los módulos de este especial. El barrido de imagen no falla, porque los eventos solo se crean al iniciar el audio: lo detecta `__audioTest()`. Pasa la prueba de audio cada vez que añadas una función de eventos, o escribe el instrumento en local (`noticiasJingleN`, `brilloN`).
+- **Al caer, que caiga hacia el lado libre.** Don Nack resbalaba y caía hacia Ramiro, con las hojas tapándolo. Se cambia el signo del giro y se coloca un poco a la derecha, y al levantarse acaba donde lo deja la escena vieja (−230). Así el corte de vuelta no salta.
 - **Una persecución en círculo se lee en una elipse alrededor de algo grande.** Los diez perros siguen el ángulo de Ramiro con retraso, frenan con una deceleración integrada (sin estado), se marean y caen donde paran. Las mismas posiciones de reposo sirven para dejarlos dormidos en los planos de después.
 - **Un bucle que recoloca la x debe comprobar de qué lado está.** Al acortar la casa que chocaba con la peluquería, las casas de después tenían anchos negativos y el bucle no terminaba. La condición correcta es `x < tienda.x0 && x + w > tienda.x0`.
 - **Una ladera llena de casas se hace por gradas.** Para cada x, las casas se apilan desde el suelo de la ladera hasta la calle; las de más abajo van un poco más cerca y todas quedan detrás de la vía del ascensor. Con una sola fila de casas, la ladera era un triángulo marrón vacío.
@@ -981,11 +1001,11 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   Se arregla recolocando, no con la cámara: hay que mirar qué hay entre la cámara y el personaje en cada plano.
 - **Un nombre de otra película entra con los préstamos.** `drawSeq` ya existía en un módulo prestado; el del especial se llama `drawSeqN`. Igual que `ROSA` y `TET`, que viven en el montaje de *Licencia para graznar* y no en sus decorados.
 - **Un recorrido con `.entries()` desestructura el índice:** `for (const [i, dx] of [[0, -1], [1, 1]].entries())` da a `dx` el par entero y los Rulos de los títulos desaparecían. Lo correcto es `[-1, 1].entries()`.
-- **Verificado:**
-  - barrido cada 0,25 s sin errores;
-  - 2398 eventos de audio;
+- **Verificado (versión larga, 6:34):**
+  - barrido cada 0,5 s sin errores;
+  - 3510 eventos de audio sin errores;
   - diálogos sin solapes;
-  - unos 4 ms por fotograma;
+  - hojas de contacto de cada inserto y de la película entera;
   - −16 LUFS integrados, pico 0,95.
 
   El cuartel, que solo tenía voces, quedaba en −21; se le puso debajo el tema de espías sin melodía.
