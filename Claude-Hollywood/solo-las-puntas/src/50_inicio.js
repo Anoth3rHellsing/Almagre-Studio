@@ -31,7 +31,7 @@ function scenePrologoN(t) {
     fx: t2 => { if (t2 > NKP.RISA) for (const a of [NKP.RISA + .2, NKP.RISA + 1.4]) npPelos(t2, a, NPL.CHAIR.x + 20, 120, NPL.CHAIR.z - 10, 8); } });
   npNiebla(t, seg(t, NKP.FOG, NKP.FOG + 1.2) * (1 - seg(t, NKP.CLOSE[0], NKP.CLOSE[1] + 1.4)) * .7, { dir: 1, a: .55 });
   postFx(t, { tone: [214, 220, 255], vig: .6 });
-  bigWord('¡BOING!', t, NKP.FRIZZ, NKP.FRIZZ + .8, '#ffffff', { y: .24, size: 52 });
+  bigWord('¡BOING!', t, NKP.FRIZZ, NKP.FRIZZ + .8, '#ffffff', { y: .36, size: 52 });
   bigWord('¡SNIP, SNIP!', t, NKP.RISA + .4, NKP.RISA + 1.8, '#ffb0c8', { y: .34, size: 56 });
   fadeTo('#000', 1 - seg(t, 0, 1.6)); if (t > NKP.END - 1.4) fadeTo('#000', seg(t, NKP.END - 1.4, NKP.END));
 }
@@ -54,10 +54,10 @@ function sceneTitulosN(t) {
 const RAM_CU = { x: -330, z: 660 }, NROSA = { x: -150, z: 760 }, NTET = { x: 470, z: 744 };
 function fichaNack(g, w, h, t) { const c = elencoCanvas('nack', { angry: true, arms: 'snip' }), s = h * .9 / c.height; g.imageSmoothingEnabled = false; g.drawImage(c, 30, h * .05, c.width * s, c.height * s);
   g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = 'rgb(255,110,90)'; g.font = '700 26px "Bebas Neue", sans-serif'; g.fillText('SOSPECHOSO: DON NACK', 150, 30);
-  g.fillStyle = 'rgb(170,230,220)'; g.font = '700 13px "Space Mono", monospace'; ['Tijeras de peluquero', 'Ex CTO de Sinergia S.A.', 'Base: Valparaíso, Chile', 'Le pierde: su tupé', 'Peligrosidad: SOLO LAS PUNTAS'].forEach((s_, i) => { if (t > NKC.FICHA + .3 + i * .35) g.fillText(s_, 150, 62 + i * 22); }); }
+  g.fillStyle = 'rgb(170,230,220)'; g.font = '700 13px "Space Mono", monospace'; ['Tijeras de peluquero', 'Ex CTO de Sinergia S.A.', 'Base: ' + NK_DIR.calle + ' ' + NK_DIR.num + ', ' + NK_DIR.comuna, 'Le pierde: su tupé', 'Peligrosidad: SOLO LAS PUNTAS'].forEach((s_, i) => { if (t > NKC.FICHA + .3 + i * .35) g.fillText(s_, 150, 62 + i * 22); }); }
 function sceneCuartelN(t) {
   const map = t >= NKC.MAPA && t < NKC.MUCHO, ins = win(t, NKC.MAPA + .6, NKC.MUCHO - .2);
-  if (ins) { fill('#061418'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .04; npMapa(ctx, W * .2, m, W * .6, H - 2 * m, t, { prog: sm(seg(t, NKC.MAPA + 1.2, NKC.MUCHO - 1)), style: 'agua', km: true, valpo: true }); ctx.restore(); T0(); postFx(t, { tone: [220, 246, 240], vig: .5 }); return; }
+  if (ins) { fill('#061418'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .04; npMapa(ctx, W * .2, m, W * .6, H - 2 * m, t, { prog: sm(seg(t, NKC.MAPA + 1.2, NKC.MUCHO - 1)), style: 'agua', km: true, ciudad: true }); ctx.restore(); T0(); postFx(t, { tone: [220, 246, 240], vig: .5 }); return; }
   const two = fr(-240, 700, 2.0, -60, 30), rosa = fr(NROSA.x, NROSA.z, 2.6, -48, 30, -40), duck = fr(RAM_CU.x, RAM_CU.z, 3.0, -22, 20, 10), scr = fr(-20, CU.ZB, 1.5, -200, -10);
   camSet(t < NKC.PROB + 2.6 ? camKeys(t, [[NKC.A, push(two, .9)], [NKC.PROB + 2.6, two]]) : t < NKC.PELU + 2 ? scr : t < NKC.MARTES ? duck : t < NKC.MAPA ? rosa : t < NKC.VUELE ? duck : t < NKC.PATO ? rosa : duck);
   drawCuartel(t, { screen: () => t < NKC.FICHA ? 'logo' : fichaNack,
@@ -71,7 +71,7 @@ function sceneCuartelN(t) {
 }
 /* =========================== EL VIAJE =========================== */
 function sceneViajeN(t) {
-  fill('#0c0a10'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .03; npMapa(ctx, W * .18, m, W * .64, H - 2 * m, t, { prog: 0, style: 'papel', plane: eio(seg(t, NKV.A + .6, NKV.END - 2)), valpo: t > NKV.END - 2.4 }); ctx.restore(); T0();
+  fill('#0c0a10'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const m = H * .03; npMapa(ctx, W * .18, m, W * .64, H - 2 * m, t, { prog: 0, style: 'papel', plane: eio(seg(t, NKV.A + .6, NKV.END - 2)), ciudad: t > NKV.END - 2.4 }); ctx.restore(); T0();
   postFx(t, { tone: [255, 240, 220], vig: .55 });
   fadeTo('#000', 1 - seg(t, NKV.A, NKV.A + .6)); if (t > NKV.END - .6) fadeTo('#000', seg(t, NKV.END - .6, NKV.END));
 }

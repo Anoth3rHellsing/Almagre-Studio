@@ -1,9 +1,9 @@
 /* =====================================================================
    SOLO LAS PUNTAS · LA MÚSICA Y EL FOLEY (todo sintetizado)
-   · el tema de espías de Ramiro (bajo de surf, caja y acorde de espía) en los títulos, el ascensor, el duelo y el final
+   · el tema de espías de Ramiro (bajo de surf, caja y acorde de espía) en los títulos, la calle, el duelo y el final
    · el tema de Don Nack: un vals de peluquería de barrio con las tijeras de percusión (¡snip, snip!); el órgano del Doctor Beige
      cuando arranca la Gran Permanente
-   · foley: tijeras, el ascensor que traquetea, gaviotas y mar, la campanilla, la máquina que sopla, la niebla, el ¡BOING! del tupé,
+   · foley: tijeras, la micro (motor, frenazo, puerta), pájaros, la campanilla, la máquina que sopla, la niebla, el ¡BOING! del tupé,
      el muelle de Chile al encogerse, el ¡PUF! de talco
    ===================================================================== */
 function snipN(at, v = 1) { for (const d of [0, .07]) { noiseHit(at + d, .025, { type: 'highpass', f: 5200, vol: .09 * v, dest: AU.bM }); tone(3400 - d * 4000, at + d, .03, .02 * v, 'square', 2600); } }
@@ -11,8 +11,10 @@ function clangN(at, v = 1) { for (const [f, d, a] of [[1180, 1.2, .06], [1770, .
 function crackN(at, v = 1) { noiseHit(at, .12, { type: 'bandpass', f: 1600, q: 2, vol: .25 * v }); tone(240, at, .12, .1 * v, 'square', 90); }
 function clacN(at, v = 1) { noiseHit(at, .04, { type: 'bandpass', f: 2200, q: 1.5, vol: .28 * v }); tone(420, at, .06, .08 * v, 'square', 200); thump(at, .4 * v, 120); }
 function bellN(at, v = 1) { for (const [f, d, a] of [[2637, .9, .04], [3951, .6, .02]]) tone(f, at, d, a * v, 'sine', f * .998); tone(2637, at + .14, .7, .025 * v, 'sine'); }
-function gullN(at, v = 1) { tone(1900, at, .22, .02 * v, 'triangle', 1300); tone(1700, at + .25, .3, .016 * v, 'triangle', 1100); }
-function rattleN(at, v = 1) { noiseHit(at, .04, { type: 'bandpass', f: 700, q: 3, vol: .06 * v }); tone(180, at, .05, .02 * v, 'square', 120); }
+/* la micro: el motor (sube o baja de vueltas), el frenazo con su resoplido y la puerta neumática */
+function microN(at, dur, v = 1, sale) { tone(sale ? 60 : 110, at, dur, .05 * v, 'sawtooth', sale ? 130 : 55); tone(sale ? 120 : 220, at, dur, .018 * v, 'square', sale ? 260 : 110); noiseHit(at, dur, { type: 'lowpass', f: 400, vol: .08 * v, atk: sale ? .1 : dur * .5, brown: true }); }
+function frenoN(at, v = 1) { noiseHit(at, .5, { type: 'bandpass', f: 3200, q: 4, vol: .05 * v, atk: .05 }); noiseHit(at + .5, .5, { type: 'highpass', f: 2500, vol: .08 * v, atk: .02 }); }
+function puertaMicroN(at, v = 1) { noiseHit(at, .35, { type: 'highpass', f: 2000, vol: .09 * v, atk: .01 }); thump(at + .3, .3 * v, 140); }
 function springN(at, v = 1) { const ac = AU.ac, o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(900, at); o.frequency.exponentialRampToValueAtTime(140, at + 2.2);
   l.frequency.value = 9; lg.gain.value = 60; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.09 * v, at + .03); g.gain.exponentialRampToValueAtTime(.001, at + 2.4); o.connect(g); g.connect(AU.bS); o.start(at); o.stop(at + 2.5); l.start(at); l.stop(at + 2.5); }
 function pufN(at, v = 1) { noiseHit(at, .9, { type: 'lowpass', f: 1400, f2: 300, vol: .3 * v, atk: .01 }); noiseHit(at, 1.6, { type: 'bandpass', f: 600, q: .5, vol: .08 * v, atk: .1 }); }
@@ -43,12 +45,12 @@ function filmEventsN() {
   at(NKC.MAPA + 1.2, a => { tone(220, a, 3.6, .05, 'triangle', 660); pad([57, 61, 64], a, 4, .6); }); at(NKC.MUCHO, a => quack(a, .7, 280));
   /* VIAJE: el avioncito con el tema de espías y un motor que pasa */
   theme(E, NKV.A + .3, NKV.END - .3, { drums: true, chords: false, v: .8 }); at(NKV.A + .6, a => tone(140, a, 6, .03, 'sawtooth', 110));
-  /* VALPARAÍSO: gaviotas, mar, el ascensor que traquetea, la campanilla y el cuac-fu */
-  for (let t = NKA.A + .6; t < NKA.END; t += 1.8 + hsh(t, 3) * 2) at(t, a => gullN(a, 1));
-  valsNack(E, NKA.A + .3, NKA.RIDE[0], { v: .5, mayor: true, snip: false });
-  for (let t = NKA.RIDE[0]; t < NKA.RIDE[1]; t += .32) at(t, a => rattleN(a, 1)); at(NKA.RIDE[0], a => tone(80, a, NKA.RIDE[1] - NKA.RIDE[0], .03, 'sawtooth', 84));
-  theme(E, NKA.RIDE[0], NKA.KICK - .3, { drums: false, hats: true, chords: true, v: .6 });
-  at(NKA.KICK, a => { kick3(a, 1.2); quack(a + .1, 1, 300); }); for (let k = 0; k < 9; k++) at(NKA.ROLL[0] + .3 + k * .42, a => { thump(a, .4, 160); tone(500 - k * 30, a, .06, .02, 'square'); });
+  /* LA CALLE LOS RIZOS: pájaros, la micro que llega frenando y se va, los pasos y el tema de espías */
+  for (let t = NKA.A + .6; t < NKA.END; t += 1.6 + hsh(t, 3) * 2) at(t, a => chirp(a, .7));
+  valsNack(E, NKA.A + .3, NKA.GO[0], { v: .45, mayor: true, snip: false });
+  at(NKA.BUS[0], a => microN(a, NKA.BUS[1] - NKA.BUS[0], 1)); at(NKA.BUS[1] - .5, a => frenoN(a, 1)); at(NKA.DOORB[0], a => puertaMicroN(a, 1)); at(NKA.GO[0], a => microN(a, NKA.GO[1] - NKA.GO[0], 1, true));
+  theme(E, NKA.GO[0], NKA.KICK - .3, { drums: false, hats: true, chords: true, v: .6 }); for (let t = NKA.WALK[0]; t < NKA.WALK[1]; t += .32) at(t, a => stepTap(a, .4, 1800));
+  at(NKA.KICK, a => { kick3(a, 1.2); quack(a + .1, 1, 300); }); for (let k = 0; k < 9; k++) at(NKA.ROLL[0] + .3 + k * .42, a => { thump(a, .35, 170); tone(520 - k * 30, a, .06, .02, 'square'); });
   at(NKA.DOOR[0], a => bellN(a, 1));
   /* LA PELUQUERÍA: el vals, la trampa, el plan con el órgano, la máquina, la niebla de la bahía */
   valsNack(E, NKG.A + .4, NKG.CLIC - .2, { v: .6 }); at(NKG.CLIC, a => snipN(a, 1.2)); at(NKG.GO[0], a => whoosh(a, .5, .8, 400, 1600)); at(NKG.BACK[0], a => whoosh(a, .8, .7, 1600, 400)); at(NKG.CLAC, a => clacN(a, 1.2));
@@ -67,9 +69,10 @@ function filmEventsN() {
   at(NKN.FOG[0], a => nieblaN(a, 4, 1.2)); at(NKN.FRIZZ, a => { boing(a); boing(a + .12); }); at(NKN.JAM[0], a => { for (let k = 0; k < 10; k++) noiseHit(a + k * .11, .04, { type: 'highpass', f: 3000 + k * 200, vol: .06 }); tone(110, a, 1.4, .05, 'sawtooth', 40); });
   at(NKN.MAPA[0] + .4, a => springN(a, 1)); at(NKN.PUF, a => pufN(a, 1)); at(NKN.STRAP, a => clacN(a, 1));
   valsNack(E, NKN.PEINE - .4, NKN.END - .4, { v: .5, mayor: true, snip: false });
-  /* EPÍLOGO: mar, gaviotas, el vals amable y, al irse Ramiro, su tema */
-  for (let t = NKE.A + .5; t < NKE.END; t += 2 + hsh(t, 5) * 2) at(t, a => gullN(a, .8));
-  valsNack(E, NKE.A + .4, NKE.SHADES - .3, { v: .45, mayor: true, snip: false }); at(NKE.SHADES, a => spyChord(a, .7, 1.4)); theme(E, NKE.WALK[0], NKE.END - .4, { drums: true, chords: true, v: .8 });
+  /* EPÍLOGO: pájaros, el vals amable, la micro y, al irse Ramiro, su tema */
+  for (let t = NKE.A + .5; t < NKE.END; t += 2 + hsh(t, 5) * 2) at(t, a => chirp(a, .5));
+  at(NKE.BUS[0], a => microN(a, NKE.BUS[1] - NKE.BUS[0], .9)); at(NKE.BUS[1] - .5, a => frenoN(a, .9)); at(NKE.BUS[1] + .2, a => puertaMicroN(a, .9)); at(NKE.GO[0], a => microN(a, NKE.GO[1] - NKE.GO[0], .9, true));
+  valsNack(E, NKE.A + .4, NKE.SHADES - .3, { v: .45, mayor: true, snip: false }); at(NKE.SHADES, a => spyChord(a, .7, 1.4)); theme(E, NKE.SHADES + 1.2, NKE.END - .4, { drums: true, chords: true, v: .8 });
   /* CARTEL */
   theme(E, NKF.A + .2, NKF.END - 2.4, { drums: true, chords: true, v: .9 }); at(NKF.END - 2.4, a => { spyChord(a, .9, 2); snipN(a + .3, 1.2); });
   /* voz */
@@ -78,6 +81,7 @@ function filmEventsN() {
 }
 function stabT2(at, v = 1) { for (const n of [57, 60, 64, 69]) lead(n, at, .3, .5 * v, 'pulse'); tri(33, at, .4, .9 * v); }
 function drumRoll2(at, dur, v = 1) { for (let k = 0; k < dur * 22; k++) { const u = k / (dur * 22); noiseHit(at + k / 22, .05, { type: 'highpass', f: 1800, vol: (.03 + .07 * u) * v, dest: AU.bM }); } }
-function filmAudioInitN() { AU.vol = 2.6; auBed('room', AU.brown, 'lowpass', 180, .5); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('sea', AU.brown, 'bandpass', 320, .8); auBed('wind', AU.white, 'bandpass', 900, .4); }
+function filmAudioInitN() { AU.vol = 2.6; auBed('room', AU.brown, 'lowpass', 180, .5); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('sea', AU.brown, 'lowpass', 260, .7);   // el rumor de la ciudad
+  auBed('wind', AU.white, 'bandpass', 900, .4); }
 function filmBedsN(t, n) { const ext = (t >= NKA.A && t < NKA.END) || (t >= NKE.A && t < NKE.END && !win(t, ...NKE.CUT)), pelu = (t < NKP.END) || (t >= NKG.A && t < NKN.END) || win(t, ...NKE.CUT);
-  bedSet('hiss', .004, n); bedSet('sea', ext ? .05 : pelu ? .012 : 0, n); bedSet('wind', ext ? .006 : t >= NKN.FOG[0] && t < NKN.END ? .02 : 0, n); bedSet('room', pelu ? .025 : t >= NKC.A && t < NKC.END ? .03 : 0, n); }
+  bedSet('hiss', .004, n); bedSet('sea', ext ? .03 : pelu ? .008 : 0, n); bedSet('wind', ext ? .006 : t >= NKN.FOG[0] && t < NKN.END ? .02 : 0, n); bedSet('room', pelu ? .025 : t >= NKC.A && t < NKC.END ? .03 : 0, n); }

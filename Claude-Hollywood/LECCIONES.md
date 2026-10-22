@@ -955,10 +955,18 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - las hojas son las piernas, y abrirlas sirve para andar (`step`) y para cortar (`open`);
   - los aros son las gafas, con los ojos dentro;
   - el peinado es su punto débil: el tupé tiene tres estados (`frizz` 0, 1 y 2).
-- **La regla del mundo, local y visible:** la camanchaca (la niebla de la costa chilena) encrespa el tupé.
+- **La regla del mundo, local y visible:** la neblina encrespa el tupé.
   - Se enseña en el prólogo, cuando un Rulo abre la ventana.
   - En el clímax es la misma ventana, y Ramiro es de A.G.U.A.
 - **Un mapa de broma necesita costa de verdad.** La cinta de Chile recorre una lista de puntos de la costa del Pacífico (lon, lat) medida por longitud de arco. El avance `prog` corta la cinta en cualquier punto y el ancho se saca de la normal hacia el interior. Al encogerse, un muelle amortiguado la deja pasar un poco de largo antes de volver (`progAt`).
+- **Cambiar de ciudad es cambiar la regla y el decorado, no solo el rótulo.** El especial pasó de Valparaíso a Santiago (Cerro Navia):
+  - la camanchaca es niebla de la costa, así que en Santiago pasó a ser la neblina de invierno;
+  - el ascensor del cerro no tiene sentido en una comuna llana, así que se cambió por la micro y el paradero;
+  - la bahía del ventanal pasó a ser la ciudad baja con la cordillera, que al atardecer se pone rosa.
+
+  La dirección vive en un solo sitio (`00_direccion.js`) y de ahí la toman la puerta, el letrero de la esquina, la ficha del cuartel, el rótulo y el diálogo.
+- **Lo que está entre la cámara y la acera tapa a quien baja.** La micro se para entre la cámara y la vereda, así que Ramiro no se ve bajar: aparece en la vereda cuando la micro se va, y al final «se lo lleva» igual. Con la cámara en la calzada, una puerta en la cara visible de la micro no tenía sentido.
+- **Un bucle que recoloca la x debe comprobar de qué lado está.** Al acortar la casa que chocaba con la peluquería, las casas de después tenían anchos negativos y el bucle no terminaba. La condición correcta es `x < tienda.x0 && x + w > tienda.x0`.
 - **Una ladera llena de casas se hace por gradas.** Para cada x, las casas se apilan desde el suelo de la ladera hasta la calle; las de más abajo van un poco más cerca y todas quedan detrás de la vía del ascensor. Con una sola fila de casas, la ladera era un triángulo marrón vacío.
 - **Lo que está delante tapa la acción:**
   - las casas en primer plano tapaban la estación del ascensor;
