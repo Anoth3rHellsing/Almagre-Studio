@@ -1075,3 +1075,9 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **El pueblo que entra no se queda entre la cámara y el primer plano (otra vez).** Los vecinos que llegan a A.L.M.A. acababan en z 230–260, justo delante de la cámara del plano de Ramiro: una cesta y un sombrero de copa gigantes tapaban medio cuadro. Ahora terminan en z 470–520, detrás de él.
 - **Las hojas de contacto, con teselas de 480 px como mucho.** Una hoja de 80 capturas a 2400 px por tesela no se podía abrir para revisarla.
 - **Una traición sin vuelta necesita su última línea.** Rosa no se redime: termina en el calabozo de la comisaría que ayudó a fundar sin querer. Dos frases cortas («Yo solo quería que nos necesitaran» / «Ya no») cierran su arco sin explicar nada más.
+- **Verificado:**
+  - barrido cada medio segundo sin errores;
+  - 4297 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto de toda la película (una captura cada 3 s) y planos corregidos;
+  - −15,4 LUFS integrados (−17,1 en la primera mitad, lenta, y −14,2 en la segunda, la batalla), pico 0,95.
