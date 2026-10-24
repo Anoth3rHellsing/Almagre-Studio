@@ -35,14 +35,14 @@ Séptima película de Ramiro Lagos y la más grande de la serie. Viene después 
 ## Reparto
 - **Ramiro Lagos:** el agente. Habla menos que nunca.
   - Pierde la gabardina beige de A.G.U.A. cuando inunda el cuartel: se queda colgada en su perchero mientras sube el agua.
-  - **Gabardina nueva de A.L.M.A.:** color ladrillo oscuro, forro rosa neón y la placa en la solapa. Lina la cose con la lona del toldo del almacén. Se la pone antes de subir a la presa (variante `ramiroAlma` del sprite).
+  - **Gabardina nueva de A.L.M.A.** (variante C de los bocetos): color ladrillo oscuro, **cinta rosa neón en el sombrero y forro rosa neón asomando por el cuello**, con la placa en la solapa. Lina la cose con la lona del toldo del almacén. Se la pone antes de subir a la presa (variante `ramiroAlma` del sprite).
 - **El Gran Grifo:** grifo de latón antiguo de 3 m, con manilla en cruz sobre la cabeza, caño curvo, ojos de rosca y bigote de juntas.
   - Gotea siempre: la gota es su reloj.
   - Habla despacio, con eco de tubería.
   - Es el hombre de Rejilla en Almagre; fundó A.G.U.A. con su dinero.
   - Opciones del sprite: `open`, `turn`, `drip`, `angry`, `frozen`, `rust`, y **`hit`** nueva (golpe recibido, con aplastamiento).
 - **Las Gotas (nuevas):** secuaces de agua, del tamaño de Ramiro, con ojos de enfado. Al golpearlas se parten en dos más pequeñas. El Barón las evapora (¡PFFF!) y Témpano las deja en cubitos que se pueden patear.
-- **Rosa Mijares:** la jefa de A.G.U.A., el pancito con gorro de chef. Lo sabía desde siempre: el Grifo le prometió que A.G.U.A. nunca cerraría. No se arrepiente. Termina en el calabozo de A.L.M.A.: «Yo solo quería que nos necesitaran». Ramiro: «Ya no».
+- **Rosa Mijares:** la jefa de A.G.U.A., el pancito con gorro de chef. **No es malvada: tiene miedo a volverse inútil.** Es el síndrome del bombero pirómano. El año antes de que llegara Ramiro, A.G.U.A. no tuvo ni un caso y Rejilla amenazaba con cerrarla. El Grifo le ofreció villanos, y con ellos un sentido. Ella dejó que pasaran porque luego Ramiro los paraba: el pueblo se salvaba y la agencia seguía siendo necesaria. No se arrepiente. Termina en el calabozo de A.L.M.A.: «Yo solo quería que nos necesitaran». Ramiro: «Ya no».
 - **Lina:** la agente en prácticas, una caja de cartón. **No puede mojarse**, así que va siempre con su paraguas rosa (escudo, gancho y bote), y por eso no baja al cuartel con Ramiro. Encuentra los sellos en el archivo y cose la gabardina nueva.
 - **La Tetera:** la de los artilugios. No sabía nada. Saca a Ramiro y a Lina por un tubo de vapor y monta su laboratorio en la comisaría con una cafetera.
 - **Don Próspero Copete, el alcalde (papel nuevo):** lo echaron de Rejilla por bueno (*Un alcalde de copa*).
@@ -76,7 +76,7 @@ Todos al nivel de la habitación de Teo de *Entre el Vapor y el Bit*: luz por pe
 6. **La comisaría de A.L.M.A. por fuera** (se rehace). Edificio de esquina en volumen, dos fachadas visibles:
    - ladrillo con dinteles de piedra, escalera de incendios en zigzag, depósito de agua en el tejado;
    - letrero vertical de neón A.L.M.A. en la esquina más el horizontal sobre la puerta;
-   - toldos rojos (de uno de ellos sale la gabardina), escalones, farolas, una boca de incendios, cubos de basura;
+   - toldos rojos (de uno de ellos sale la gabardina), escalones, farolas, una boca de incendios, cubos de basura. **Toldos y puertas van en el plano de su fachada**, alineados con el ladrillo (en el boceto se veían inclinados);
    - charcos que reflejan el neón y vapor que sale de una alcantarilla.
 7. **La Presa del Norte** (se rehace entera).
    - Un **cañón** de roca con paredes altas a los dos lados: la presa encaja entre ellas, curva y de hormigón con juntas, manchas de humedad y musgo.
@@ -109,6 +109,7 @@ Se conserva la v1, más corta y con la lluvia ya cayendo hacia abajo.
 - Lola en la radio: «Tercer día de lluvia. Y mañana, más».
 - La fuente rebosa; Severino con su tabla: «Sube… y no baja».
 - El cuartel con goteras; en la pantalla, el nivel del embalse, rojo.
+- **Siembra de Rosa:** en su despacho, una carta de Rejilla con un sello rojo, PRESUPUESTO EN REVISIÓN. Rosa la guarda en un cajón al ver entrar a Ramiro. Le dice, sin mirarlo: «Una agencia sin casos es una agencia cerrada, agente».
 - Llega a la mesa de Ramiro un sobre mojado con lacre de gota. Dentro: «Mira tus casos».
 
 ### Acto II · El archivo (2:55–4:50) · 21:10
@@ -120,16 +121,23 @@ Se conserva la v1, más corta y con la lluvia ya cayendo hacia abajo.
 
 ### Acto III · La traición (4:50–7:10) · 22:00
 1. Ramiro lleva los sobres a Rosa. «Lo sé, agente. Lo he sabido siempre».
+   - **Su motivo, sin maldad:** «¿Sabes cuántos casos tuvimos el año antes de que llegaras? Ninguno. Iban a cerrarnos». Abre el cajón: la carta de PRESUPUESTO EN REVISIÓN, y debajo muchas más, de todos los años. «Él nos daba villanos. Tú los parabas. Almagre se salvaba y nosotros seguíamos aquí. Nadie salía herido».
+   - Ramiro: «Apagábamos los fuegos que encendíais vosotros». Rosa no contesta. Es la última vez que se miran hasta el epílogo.
 2. Se abre la puerta que nadie abría: el Gran Grifo, en luz. «Agente Lagos. Mi mejor agente… y mi mejor excusa».
-3. Su plan: a medianoche abrirá la presa. «Un pueblo bajo el agua necesitará A.G.U.A. para siempre». No dice quién paga.
+3. Su plan: a medianoche abrirá la presa. «Un pueblo bajo el agua necesitará A.G.U.A. para siempre». No dice quién paga. Rosa, en voz baja: «Nadie dijo nada de inundar el pueblo». El Grifo: «Usted quería que nos necesitaran. Así nos necesitarán siempre». Ella duda un segundo… y aun así cierra la puerta de la sala de interrogatorios. Su miedo pesa más que su duda.
 4. Rosa los encierra en la sala de interrogatorios: «Sin agencia no hay agentes».
 5. La Tetera abre la rejilla de vapor: tubo, «solo cabe una tetera… y un pato». Lina se pliega («soy una caja»).
 6. Salen por el estanque. Plano de la laguna nueva bajo la lluvia. El Grifo, desde la presa, por radio: «Corran, agentes. El agua siempre encuentra un hueco».
 
 ### Acto IV · A.L.M.A. y el plan (7:10–9:30) · 22:40 → 23:00
-1. **Solo** (22:40). Ramiro empapado en un banco de la plaza. Lina le tiende el paraguas. Silencio largo.
-2. Beige se acerca con su carrito tapado: «En la playa aprendí que el orden sirve para algo más que para archivar». Ramiro, por primera vez: «Necesito ayuda». Beige silba con los dedos.
-3. **Llegadas** bajo la lluvia, cada una con su tema: el Barón, Témpano, Tarifa («¿Qué le cobro? ¿Una inundación?»), Dúplex («Por triplicado»), Botones («¿A qué planta, agente?»), Caudal («Tengo un almacén. Vacío»).
+1. **Solo** (22:40). **El puente entre las dos mitades; no se acelera.** Unos 35 s casi sin música, solo lluvia.
+   - Plano general fijo: la plaza vacía y Ramiro empapado en un banco, sin gabardina, muy pequeño en el cuadro.
+   - Primer plano de un charco: su reflejo sin gabardina ni sombrero. Una gota lo rompe.
+   - Lina se sienta a su lado y le pone el paraguas encima sin decir nada. Diez segundos de silencio.
+   - Ramiro, muy bajo, por primera vez en la serie: «Necesito ayuda». Lina no contesta: lo mira.
+   - Otro silencio, más largo de lo cómodo (unos 5 s). Solo la lluvia en el paraguas.
+2. Se oyen unas ruedas sobre los adoquines. Beige se acerca con su carrito tapado: «En la playa aprendí que el orden sirve para algo más que para archivar». Beige silba con los dedos. **Ese silbido es el primer sonido del tempo nuevo:** entra la percusión de la marcha de A.L.M.A., primero sola y muy lenta.
+3. **Llegadas** bajo la lluvia, cada una con su tema. **Van acelerando:** la primera llegada dura unos 12 s y la última unos 4, para pasar del cine policiaco al montaje de equipo sin un salto brusco. El Barón, Témpano, Tarifa («¿Qué le cobro? ¿Una inundación?»), Dúplex («Por triplicado»), Botones («¿A qué planta, agente?») y Caudal («Tengo un almacén. Vacío»).
 4. **El exterior nuevo de A.L.M.A.** (23:00): el neón chisporrotea y se enciende.
 5. Dentro: lámparas una a una, acta fundacional, sello de Severino.
 6. **Próspero** entra con el sombrero chorreando. Ve la factura: «Conozco este papel. Me despidieron con él». Se quita el sombrero: «Rejilla no quiere ganar. Quiere que perdamos. Así que no vamos a perder nada: ni una casa, ni un vecino».
