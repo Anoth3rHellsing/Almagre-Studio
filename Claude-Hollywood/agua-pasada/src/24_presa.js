@@ -1,85 +1,178 @@
 /* =====================================================================
-   AGUA PASADA · LA PRESA DEL NORTE (de noche, en plena tormenta)
-   DESDE EL VALLE (drawPresaFuera): el muro de hormigón curvo en z ≈ 4200 (x −3200…3200, coronación a y −1900), tres compuertas
-     arriba (x −1100, 0, 1100; 420 de ancho) que se abren (o.gates 0…1) y sueltan cortinas de agua por la cara; el río que baja
-     hacia la cámara con el frente de la ola (o.wave = z del frente); montes negros detrás y relámpagos.
-   LA CORONACIÓN (drawCorona): el paseo de hormigón de la presa, de z 150 a 760 (y 0), con el pretil del lado del valle en z 760.
-     Más allá del pretil, el vacío: el valle a 26 m de caída, el río y, lejos, las luces de Almagre. Sobre el paseo:
-     la llave maestra en (−260, 560), la toma del Grifo en (330, 600) (un tubo gordo que sale del suelo), los tornos de las compuertas
-     en x ±950 (con cadenas que bajan por el pretil), farolas cada 500 y la caseta de mandos en x 1250 (ventana encendida: Botones).
-     o.open (0…1 compuertas abiertas: cortinas de agua bajo el pretil y espuma que sube), o.ice (0…1 hielo en el paseo),
-     o.wheel (ángulo de la llave), o.items, o.fx, o.flash
+   AGUA PASADA v2 · LA PRESA DEL NORTE (de noche, en plena tormenta), encajada en un cañón
+   Tres vistas del mismo sitio:
+   DESDE EL VALLE (drawPresaFuera): el muro curvo de hormigón (x −2600…2600) entre dos paredes de roca, con la cara cóncava hacia
+     la cámara (el centro más lejos, z 4300; los estribos en z 4000). Coronación a y −1900 con farolas, dos torres de compuertas
+     (x ±1600), la llave maestra en el centro y la caseta de mandos (x 2000). Tres desagües a media altura (x −1600, 0, 1600) que,
+     abiertos (o.gates 0…1), echan chorros en arco al cuenco; el aliviadero escalonado a la derecha; la regla de nivel pintada a
+     la izquierda; el río que baja entre rocas hacia la cámara.
+   LA CORONACIÓN (drawCorona): el escenario de la pelea. El paseo (x −2450…2450, z 150…760, y 0) con el pretil del lado del valle
+     en z 760; en los extremos, las paredes de roca del cañón que caen hasta el río (y 2600). Las torres de compuertas en x ±1600
+     (asomadas sobre el pretil), la llave maestra en (0, 600) con sus flechas ABRIR y CERRAR, la caseta de mandos en x 2050
+     (Botones dentro), farolas y charcos. Más allá del pretil, el vacío: el río y, lejos, las luces de Almagre.
+     o.open (desagües abiertos), o.level (nivel del embalse 0…1 en el indicador de la torre), o.ice, o.wheel (ángulo), o.alarm.
+   EL EMBALSE (drawEmbalse): desde la orilla, el agua a rebosar con la lluvia, las paredes del cañón y la presa al fondo (z 6200).
+     o.level (0…1, baja cuando el Barón seca), o.steam (vapor que sube), o.items.
    ===================================================================== */
-const PR = { Z: 4200, X0: -3200, X1: 3200, TOP: -1900, GATES: [-1100, 0, 1100], GW: 420, CZ: 760, WHEEL: { x: -260, z: 560, y: 170, R: 120 }, TOMA: { x: 330, z: 600 }, HOUSE: { x: 1250, z: 520 } };
+const PR = { X0: -2600, X1: 2600, TOP: -1900, ZE: 4000, ZC: 4300, OUT: [-1600, 0, 1600], OY: -820, TOW: [-1600, 1600], HOUSE: 2050, CZ: 760, WX: 2450,
+  WHEEL: { x: 0, z: 600, y: 170, R: 120 }, TOMA: { x: 380, z: 560 } };
 const PRX = {};
-function presaPaint() { PRX.face = matConcrete(PR.X1 - PR.X0, -PR.TOP, { seed: 951, c: [130, 134, 138], slab: 160 }); const g = PRX.face.g;
-  for (let i = 0; i < 140; i++) { const x = hsh(i, 1) * PRX.face.w, y = hsh(i, 2) * 300, L = 300 + hsh(i, 3) * 1200, gr = g.createLinearGradient(0, y, 0, y + L); gr.addColorStop(0, 'rgba(40,46,50,.35)'); gr.addColorStop(1, 'rgba(40,46,50,0)'); g.fillStyle = gr; g.fillRect(x, y, 4 + hsh(i, 4) * 10, L); }
-  for (let y = 200; y < PRX.face.h; y += 200) { g.fillStyle = 'rgba(30,34,38,.4)'; g.fillRect(0, y, PRX.face.w, 3); }
-  g.fillStyle = 'rgb(60,64,68)'; g.font = '120px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.fillText('PRESA DEL NORTE · 1951', PRX.face.w / 2, 420);
-  texShade(PRX.face, [30, 40, 70], .55);
-  PRX.walk = matConcrete(3600, 620, { seed: 952, c: [120, 122, 126], slab: 140 }); texShade(PRX.walk, [30, 40, 70], .5);
-  PRX.wall = matConcrete(3600, 120, { seed: 953, c: [130, 132, 136], slab: 60 }); texShade(PRX.wall, [30, 40, 70], .45);
+/* z de la cara de la presa en x (arco: los estribos más cerca, el centro más lejos) */
+const presaZ = x => PR.ZE + (PR.ZC - PR.ZE) * (1 - (x / PR.X1) ** 2);
+/* una pared de roca: estratos inclinados, grietas, facetas, musgo, regueros de agua; el borde de arriba recortado en dientes */
+function rocaTex(w, h, o = {}) { const T = tex(w, h, o.d ?? .22), g = T.g, r = mulberry32(o.seed ?? 31);
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgb(62,60,66)'); gr.addColorStop(1, 'rgb(38,38,44)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  /* facetas: bloques claros arriba a la izquierda, oscuros abajo */
+  for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, s = 60 + r() * 260, a = r() * .8 - .4; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = `rgba(${r() < .55 ? '110,106,112' : '20,20,26'},${.12 + r() * .18})`; g.beginPath(); g.moveTo(-s, -s * .3); g.lineTo(s * .8, -s * .5); g.lineTo(s, s * .2); g.lineTo(-s * .6, s * .5); g.closePath(); g.fill(); g.restore(); }
+  /* estratos */ for (let i = 0; i < 70; i++) { const y = r() * h, tilt = (o.tilt ?? -.12) * w; g.strokeStyle = `rgba(${r() < .5 ? '14,14,18' : '120,116,120'},${.18 + r() * .2})`; g.lineWidth = 3 + r() * 10; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 120) g.lineTo(x, y + tilt * x / w + (r() - .5) * 30); g.stroke(); }
+  /* grietas verticales */ for (let i = 0; i < 40; i++) { let x = r() * w, y = r() * h * .6; g.strokeStyle = 'rgba(8,8,12,.5)'; g.lineWidth = 3 + r() * 5; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (r() - .5) * 60; y += 40 + r() * 80; g.lineTo(x, y); } g.stroke(); }
+  /* musgo y matas en las repisas */ for (let i = 0; i < 120; i++) { const x = r() * w, y = r() * h; g.fillStyle = `rgba(${40 + r() * 20},${70 + r() * 30},${44 + r() * 10},${.25 + r() * .3})`; g.beginPath(); g.ellipse(x, y, 20 + r() * 70, 8 + r() * 18, (r() - .5) * .4, 0, TAU); g.fill(); }
+  /* regueros de agua que brillan */ for (let i = 0; i < 60; i++) { const x = r() * w, y = r() * h * .5, L = 200 + r() * 900, q = g.createLinearGradient(0, y, 0, y + L); q.addColorStop(0, 'rgba(170,190,220,.0)'); q.addColorStop(.3, 'rgba(170,190,220,.22)'); q.addColorStop(1, 'rgba(170,190,220,0)'); g.fillStyle = q; g.fillRect(x, y, 4 + r() * 6, L); }
+  /* el borde de arriba en dientes (lo de encima, transparente) y pinos en la cresta */
+  texShade(T, o.shade ?? [40, 50, 90], .5); if (o.dark) texShade(T, [10, 12, 24], o.dark);
+  /* el canto de dentro (u = 1) recortado en entrantes, para que la pared no termine en una línea recta */
+  if (o.ragged) { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.moveTo(w, 0); for (let y = 0; y <= h + 60; y += 60 + r() * 140) g.lineTo(w - w * (.04 + r() * .22) * (.6 + .4 * Math.sin(y * .002)), y); g.lineTo(w, h); g.closePath(); g.fill(); g.restore(); }
+  if (o.teeth !== false) { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= w + 40; x += 50 + r() * 120) g.lineTo(x, h * (.03 + r() * .1 + .12 * (.5 + .5 * Math.sin(x * .0015 + 1.3)))); g.lineTo(w, 0); g.closePath(); g.fill(); g.restore(); }
+  return T; }
+function presaPaint() {
+  /* la cara de la presa: hormigón con tongadas, juntas entre bloques, manchas, musgo abajo, la regla de nivel y el rótulo */
+  const FW = PR.X1 - PR.X0, FH = -PR.TOP; PRX.face = matConcrete(FW, FH, { seed: 951, c: [132, 134, 138], slab: 160, d: .3 }); const g = PRX.face.g, r = mulberry32(952);
+  for (let y = 150; y < FH; y += 150) { g.fillStyle = 'rgba(30,34,38,.35)'; g.fillRect(0, y, FW, 4); g.fillStyle = 'rgba(200,200,204,.12)'; g.fillRect(0, y + 4, FW, 3); }
+  for (let x = 320; x < FW; x += 320) { g.fillStyle = 'rgba(30,34,38,.4)'; g.fillRect(x, 0, 5, FH); }
+  for (let i = 0; i < 160; i++) { const x = r() * FW, y = r() * FH * .4, L = 300 + r() * 1300, q = g.createLinearGradient(0, y, 0, y + L); q.addColorStop(0, 'rgba(36,40,44,.4)'); q.addColorStop(1, 'rgba(36,40,44,0)'); g.fillStyle = q; g.fillRect(x, y, 6 + r() * 16, L); }
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(52,84,58,${.15 + r() * .25})`; g.beginPath(); g.ellipse(r() * FW, FH - r() * 260, 30 + r() * 120, 10 + r() * 30, 0, 0, TAU); g.fill(); }
+  /* los desagües: marco de acero y boca negra */ for (const ox of PR.OUT) { const cx = ox - PR.X0, cy = PR.OY - PR.TOP; g.fillStyle = 'rgb(70,72,78)'; g.fillRect(cx - 170, cy - 130, 340, 260); g.fillStyle = 'rgb(12,14,18)'; g.fillRect(cx - 130, cy - 100, 260, 200); g.fillStyle = 'rgba(160,90,60,.5)'; for (let k = 0; k < 6; k++) g.fillRect(cx - 170 + k * 66, cy + 130, 10, 120 + r() * 160); }
+  /* la regla de nivel: franjas rojas y blancas con números */ { const rx = -1950 - PR.X0; for (let k = 0; k < 16; k++) { g.fillStyle = k % 2 ? 'rgb(190,52,46)' : 'rgb(226,224,214)'; g.fillRect(rx, 120 + k * 100, 70, 100); g.fillStyle = 'rgb(226,224,214)'; g.font = '60px "Bebas Neue", sans-serif'; g.fillText(String(16 - k), rx + 90, 190 + k * 100); } }
+  g.fillStyle = 'rgba(50,54,58,.9)'; g.font = '150px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.fillText('PRESA DEL NORTE · 1951', FW / 2, 420);
+  texShade(PRX.face, [30, 40, 72], .5);
+  PRX.rocaL = rocaTex(6000, 4200, { seed: 31, tilt: -.1, ragged: true }); PRX.rocaR = rocaTex(6000, 4200, { seed: 37, tilt: .12, ragged: true });
+  PRX.capas = [[43, [36, 46, 86], .2], [47, [24, 30, 60], .32], [53, [14, 16, 34], .45]].map(([sd, sh, k]) => rocaTex(4200, 3200, { seed: sd, tilt: sd % 2 ? .1 : -.1, shade: sh, ragged: true, dark: k, d: .6 }));
+  PRX.rocaC = rocaTex(9600, 4400, { seed: 41, tilt: .05, teeth: false });
+  PRX.walk = matConcrete(4900, 620, { seed: 953, c: [118, 120, 124], slab: 140 }); texShade(PRX.walk, [30, 40, 72], .45);
+  PRX.wall = matConcrete(4900, 120, { seed: 954, c: [128, 130, 134], slab: 60 }); texShade(PRX.wall, [30, 40, 72], .4);
+  PRX.tower = matConcrete(300, 700, { seed: 955, c: [124, 126, 130], slab: 70 }); { const q = PRX.tower.g; q.fillStyle = 'rgb(46,48,54)'; q.fillRect(100, 460, 100, 240); q.fillStyle = 'rgb(255,214,150)'; q.fillRect(118, 120, 64, 50); q.fillStyle = 'rgba(30,30,34,.7)'; q.fillRect(116, 118, 68, 4); for (let k = 0; k < 9; k++) { q.fillStyle = k % 2 ? 'rgb(190,52,46)' : 'rgb(226,224,214)'; q.fillRect(20, 220 + k * 24, 26, 24); } texShade(PRX.tower, [30, 40, 72], .35); }
   PRX.mont = presaMontes(); }
-function presaMontes() { const c = mk(1600, 400), g = c.getContext('2d'), r = mulberry32(961); for (const [col, y0, amp] of [['rgb(26,30,46)', 220, 140], ['rgb(16,20,32)', 300, 90]]) { g.fillStyle = col; g.beginPath(); g.moveTo(0, 400); for (let x = 0; x <= 1600; x += 20) g.lineTo(x, y0 - Math.abs(Math.sin(x * .004 + y0)) * amp - r() * 12); g.lineTo(1600, 400); g.fill(); } return c; }
+function presaMontes() { const c = mk(1600, 400), g = c.getContext('2d'), r = mulberry32(961); for (const [col, y0, amp] of [['rgb(30,34,52)', 220, 140], ['rgb(18,22,34)', 300, 90]]) { g.fillStyle = col; g.beginPath(); g.moveTo(0, 400); for (let x = 0; x <= 1600; x += 20) g.lineTo(x, y0 - Math.abs(Math.sin(x * .004 + y0)) * amp - r() * 12); g.lineTo(1600, 400); g.fill(); } return c; }
 /* los montes negros sobre el horizonte (en px) */
 function montesPx(c) { const hz = toPx(PJ(CAM.x, 0, 1e7))[1]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, hz - H * .3, W, H * .3); ctx.restore(); T0(); }
 /* el cielo de tormenta con nubes que se mueven y el resplandor del relámpago */
 function cieloTormenta(t, fl = 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cssc(mixc([12, 14, 26], [120, 130, 170], fl))); g.addColorStop(1, cssc(mixc([34, 34, 54], [160, 160, 200], fl))); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 9; i++) { const x = ((hsh(i, 1) * W * 1.6 + t * 22 * (1 + hsh(i, 2))) % (W * 1.6)) - W * .3, y = H * (.05 + hsh(i, 3) * .3), w = W * (.2 + hsh(i, 4) * .3); ctx.fillStyle = `rgba(${fl > .2 ? '200,210,240' : '40,44,66'},${.4 + .2 * hsh(i, 5)})`; ctx.beginPath(); ctx.ellipse(x, y, w, w * .18, 0, 0, TAU); ctx.fill(); } ctx.restore(); T0(); }
-/* ---------- desde el valle ---------- */
-function drawPresaFuera(t, o = {}) { lightsBegin(); T0(); const fl = o.flash ?? 0, op = o.gates ?? 0;
-  cieloTormenta(t, fl);
-  montesPx(PRX.mont);
-  /* el valle: laderas oscuras y el cauce del río hacia la cámara */
-  { const P = poly3([[-6000, 0, 300], [6000, 0, 300], [6000, 0, PR.Z], [-6000, 0, PR.Z]]); if (P) { ctx.fillStyle = 'rgb(22,26,30)'; ctx.fill(P); } }
-  const riv = poly3([[-500, -1, 300], [500, -1, 300], [380, -1, PR.Z], [-380, -1, PR.Z]]); if (riv) { ctx.fillStyle = 'rgb(40,56,70)'; ctx.fill(riv); }
-  /* el muro curvo (segmentos en arco) */
-  vplane(PRX.face, [PR.X0, PR.Z + 300], [PR.X1, PR.Z + 300], PR.TOP, 0, { n: 1 });
-  /* las compuertas: hueco oscuro, la compuerta que sube y la cortina de agua */
-  for (const gx of PR.GATES) { const x0 = gx - PR.GW / 2, x1 = gx + PR.GW / 2, z = PR.Z + 299, P = poly3([[x0, PR.TOP + 60, z], [x1, PR.TOP + 60, z], [x1, PR.TOP + 360, z], [x0, PR.TOP + 360, z]]); if (P) { ctx.fillStyle = 'rgb(14,16,20)'; ctx.fill(P); }
-    const gy = PR.TOP + 60 - op * 280, G = poly3([[x0, gy, z - 2], [x1, gy, z - 2], [x1, gy + 300, z - 2], [x0, gy + 300, z - 2]]); if (G) { ctx.fillStyle = 'rgb(70,74,80)'; ctx.fill(G); }
-    if (op > .02) { const a = PJ(x0, PR.TOP + 360, z - 4), b = PJ(x1, 0, z - 4); ctx.save(); const gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, `rgba(200,230,250,${.85 * op})`); gr.addColorStop(1, `rgba(230,246,255,${.6 * op})`); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-      ctx.fillStyle = `rgba(255,255,255,${.5 * op})`; for (let k = 0; k < 14; k++) { const xx = a[0] + (b[0] - a[0]) * hsh(k, gx), ph = (t * 1.4 + hsh(k, 3)) % 1; ctx.fillRect(xx, lerp(a[1], b[1], ph), 2 * U, (b[1] - a[1]) * .12); } ctx.restore(); const m = PJ(gx, -100, z - 60); LGT(m[0], m[1], 900 * PS(z), '190,220,255', .35 * op); } }
-  /* la espuma al pie */ if (op > .05) for (let i = 0; i < 40; i++) { const gx = PR.GATES[i % 3], p = PJ(gx + (hsh(i, 1) - .5) * 600, -Math.abs(Math.sin(t * 3 + i)) * 200 * op, PR.Z + 200 - hsh(i, 2) * 300), r = (40 + hsh(i, 3) * 80) * PS(PR.Z) * op; ctx.fillStyle = `rgba(230,240,255,${.25 * op})`; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill(); }
-  /* la coronación con sus farolas y la caseta de mandos encendida */
-  for (let x = PR.X0 + 300; x < PR.X1; x += 600) { const p = PJ(x, PR.TOP - 120, PR.Z + 300); ctx.fillStyle = 'rgba(255,214,150,.95)'; ctx.beginPath(); ctx.arc(p[0], p[1], 3 * PS(PR.Z) * 10, 0, TAU); ctx.fill(); LGT(p[0], p[1], 300 * PS(PR.Z), '255,200,120', .4); }
-  { const a = PJ(2200, PR.TOP - 260, PR.Z + 300), b = PJ(2600, PR.TOP, PR.Z + 300); ctx.fillStyle = 'rgb(40,42,48)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); const w = PJ(2300, PR.TOP - 180, PR.Z + 299); ctx.fillStyle = 'rgb(255,214,140)'; ctx.fillRect(w[0], w[1], (b[0] - a[0]) * .4, (b[1] - a[1]) * .3); LGT(w[0], w[1], 300 * PS(PR.Z), '255,200,120', .4); }
-  /* la ola que baja por el río (frente en z = o.wave) */
-  if (o.wave !== undefined && o.wave < PR.Z) { const zf = o.wave, pts = []; for (let x = -1400; x <= 1400; x += 100) pts.push([x, -Math.max(0, 260 - Math.abs(x) * .15) * (o.waveH ?? 1), zf + Math.sin(x * .01 + t * 4) * 40]); const P = poly3(pts.concat([[1400, 0, PR.Z], [-1400, 0, PR.Z]])); if (P) { ctx.fillStyle = 'rgba(70,110,140,.95)'; ctx.fill(P); }
-    ctx.strokeStyle = 'rgba(240,250,255,.9)'; ctx.lineWidth = Math.max(2, 8 * PS(zf)); ctx.beginPath(); pts.forEach((q, i) => { const p = PJ(...q); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }
-  if (o.items) { o.items(put, t); flush(); }
-  if (o.fx) o.fx(t);
-  lightsComp(0); }
-/* ---------- en la coronación ---------- */
-function presaFarola(t, x, z, fl) { const a = PJ(x, -380, z), b = PJ(x, 0, z), s = PS(z); ctx.fillStyle = 'rgb(30,32,36)'; ctx.fillRect(a[0] - 3 * s, a[1], 6 * s, b[1] - a[1]); ctx.fillStyle = 'rgba(255,214,150,.95)'; ctx.beginPath(); ctx.ellipse(a[0], a[1], 12 * s, 6 * s, 0, 0, TAU); ctx.fill(); LGT(a[0], a[1] + 10 * s, 420 * s, '255,196,120', .45 * (1 - fl * .5)); const f = PJ(x, 0, z); LGT(f[0], f[1], 300 * s, '255,196,120', .22); }
-function presaTorno(t, x, z, op) { box3({ x0: x - 110, x1: x + 110, y0: -170, y1: 0, z0: z - 60, z1: z + 60 }, { front: [76, 80, 86], top: [100, 104, 110], left: [56, 60, 66], right: [56, 60, 66] }); const c = PJ(x, -110, z - 61), s = PS(z), R = 60 * s, a = t * op * 2;
-  ctx.fillStyle = 'rgb(150,60,44)'; ctx.beginPath(); for (let i = 0; i < 24; i++) { const an = a + i / 24 * TAU, r = i % 2 ? R : R * .86; ctx.lineTo(c[0] + Math.cos(an) * r, c[1] + Math.sin(an) * r); } ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgb(60,60,64)'; ctx.beginPath(); ctx.arc(c[0], c[1], R * .3, 0, TAU); ctx.fill();
-  const ch0 = PJ(x + 40, -40, z - 61), ch1 = PJ(x + 40, 40, PR.CZ + 10); ctx.strokeStyle = 'rgb(40,40,44)'; ctx.lineWidth = Math.max(1, 4 * s); ctx.setLineDash([3 * s, 2 * s]); ctx.lineDashOffset = -t * op * 30 * s; ctx.beginPath(); ctx.moveTo(ch0[0], ch0[1]); ctx.lineTo(ch1[0], ch1[1]); ctx.stroke(); ctx.setLineDash([]); }
-function presaToma(t, x, z) { const a = PJ(x, -120, z), b = PJ(x, 0, z), s = PS(z), w = 70 * s, g = ctx.createLinearGradient(a[0] - w, 0, a[0] + w, 0); g.addColorStop(0, 'rgb(110,90,50)'); g.addColorStop(.3, 'rgb(200,160,80)'); g.addColorStop(1, 'rgb(60,44,24)'); ctx.fillStyle = g; ctx.fillRect(a[0] - w, a[1], 2 * w, b[1] - a[1]); ctx.fillStyle = 'rgb(90,70,36)'; ctx.fillRect(a[0] - w * 1.25, a[1] - 8 * s, w * 2.5, 16 * s); }
-function presaCaseta(t, o = {}) { const H_ = PR.HOUSE; box3({ x0: H_.x - 160, x1: H_.x + 160, y0: -300, y1: 0, z0: H_.z - 120, z1: H_.z + 120 }, { front: [96, 98, 104], left: [70, 72, 78], top: [80, 82, 88] }); const w = poly3([[H_.x - 130, -230, H_.z - 121], [H_.x - 10, -230, H_.z - 121], [H_.x - 10, -130, H_.z - 121], [H_.x - 130, -130, H_.z - 121]]); if (w) { ctx.fillStyle = o.alarm ? (Math.floor(t * 4) % 2 ? 'rgb(255,90,80)' : 'rgb(255,200,140)') : 'rgb(255,214,150)'; ctx.fill(w); }
-  const c = PJ(H_.x - 70, -180, H_.z - 121); LGT(c[0], c[1], 260 * PS(H_.z), o.alarm ? '255,90,80' : '255,200,140', .45); const d = poly3([[H_.x + 40, -210, H_.z - 121], [H_.x + 120, -210, H_.z - 121], [H_.x + 120, 0, H_.z - 121], [H_.x + 40, 0, H_.z - 121]]); if (d) { ctx.fillStyle = 'rgb(50,52,58)'; ctx.fill(d); }
-  const p = PJ(H_.x, -300, H_.z - 121), s = PS(H_.z); ctx.fillStyle = 'rgb(220,214,196)'; ctx.font = `${Math.max(3, 20 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.fillText('SALA DE MANDOS', p[0], p[1] - 6 * s); }
-function drawCorona(t, o = {}) { lightsBegin(); T0(); const fl = o.flash ?? 0, op = o.open ?? 0;
-  cieloTormenta(t, fl);
-  /* el valle allá abajo: laderas, el río (crecido si las compuertas abren) y las luces de Almagre a lo lejos */
-  montesPx(PRX.mont);
-  { const P = poly3([[-30000, 2600, 2000], [30000, 2600, 2000], [30000, 2600, 40000], [-30000, 2600, 40000]]); if (P) { ctx.fillStyle = 'rgb(16,18,24)'; ctx.fill(P); } const R = poly3([[-600 - op * 500, 2599, 1200], [600 + op * 500, 2599, 1200], [300 + op * 600, 2599, 40000], [-300 - op * 600, 2599, 40000]]); if (R) { ctx.fillStyle = cssc(mixc([40, 56, 70], [120, 160, 190], op)); ctx.fill(R); } }
-  for (let i = 0; i < 70; i++) { const x = (hsh(i, 1) - .5) * 9000, z = 26000 + hsh(i, 2) * 8000, p = PJ(x, 2590, z), on = (o.townOff ?? 0) < hsh(i, 3); if (!on) continue; ctx.fillStyle = `rgba(255,${200 + (i % 3) * 15},140,${.6 + .4 * Math.sin(t * 2 + i)})`; ctx.fillRect(p[0], p[1], 2, 2); }
-  /* las cortinas de agua de las compuertas, cayendo bajo el pretil */
-  if (op > .02) for (const gx of [-950, 950]) { const a = PJ(gx - 150, 60, PR.CZ + 60), b = PJ(gx + 150, 2600, PR.CZ + 300); ctx.save(); const gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, `rgba(210,236,255,${.8 * op})`); gr.addColorStop(1, `rgba(230,246,255,${.15 * op})`); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore(); }
-  /* el paseo, el pretil (y su canto), y el borde */
-  hplane(PRX.walk, -1800, 1800, 150, PR.CZ, 0);
-  vplane(PRX.wall, [-1800, PR.CZ], [1800, PR.CZ], -100, 0); { const P = poly3([[-1800, -100, PR.CZ], [1800, -100, PR.CZ], [1800, -100, PR.CZ + 30], [-1800, -100, PR.CZ + 30]]); if (P) { ctx.fillStyle = 'rgb(150,152,156)'; ctx.fill(P); } }
-  /* el hielo de Témpano en el paseo */ if ((o.ice ?? 0) > 0) { const P = poly3([[-1800, -1, 150], [1800, -1, 150], [1800, -1, PR.CZ], [-1800, -1, PR.CZ]]); if (P) { ctx.fillStyle = `rgba(200,230,250,${.45 * o.ice})`; ctx.fill(P); } }
-  /* el agua que salta sobre el pretil (espuma) */ if (op > .1) put(PR.CZ + 10, () => { for (let i = 0; i < 40; i++) { const gx = i % 2 ? -950 : 950, ph = (t * 1.2 + hsh(i, 1)) % 1, p = PJ(gx + (hsh(i, 2) - .5) * 400, -100 - ph * 300 * op, PR.CZ + 20), r = (10 + ph * 40) * PS(PR.CZ); ctx.fillStyle = `rgba(230,240,255,${.5 * (1 - ph) * op})`; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill(); } });
-  for (const x of [-1500, -500, 500, 1500]) put(PR.CZ - 10, () => presaFarola(t, x, PR.CZ - 10, fl));
-  for (const x of [-950, 950]) put(PR.CZ - 60, () => presaTorno(t, x, PR.CZ - 60, op));
-  put(PR.TOMA.z, () => presaToma(t, PR.TOMA.x, PR.TOMA.z));
-  put(PR.HOUSE.z - 120, () => presaCaseta(t, o));
-  put(PR.WHEEL.z, () => llaveMaestra(t, PR.WHEEL.x, PR.WHEEL.y, PR.WHEEL.z, PR.WHEEL.R, o.wheel ?? 0, { ice: (o.ice ?? 0) > .5 }));
-  for (const [x, z, rx, rz] of [[-700, 300, 200, 50], [200, 420, 260, 50], [900, 260, 160, 40]]) put(z + 50, () => charcoLluvia(t, x, z, rx, rz, { glow: [255, 196, 120], rain: o.rain ?? 1 }));
+  for (let i = 0; i < 12; i++) { const x = ((hsh(i, 1) * W * 1.6 + t * 22 * (1 + hsh(i, 2))) % (W * 1.6)) - W * .3, y = H * (.03 + hsh(i, 3) * .32), w = W * (.18 + hsh(i, 4) * .3); ctx.fillStyle = `rgba(${fl > .2 ? '200,210,240' : '44,48,72'},${.35 + .25 * hsh(i, 5)})`; ctx.beginPath(); ctx.ellipse(x, y, w, w * .16, 0, 0, TAU); ctx.fill(); } ctx.restore(); T0(); }
+/* agua que corre: un polígono con su color y rayas que bajan (dir = sentido en z) */
+function aguaCorre(t, pts, col, o = {}) { const P = poly3(pts); if (!P) return; ctx.save(); ctx.fillStyle = cssc(col); ctx.fill(P); ctx.clip(P);
+  const [x0, x1, z0, z1] = [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0])), Math.min(...pts.map(p => p[2])), Math.max(...pts.map(p => p[2]))], y = pts[0][1];
+  for (let i = 0; i < (o.n ?? 60); i++) { const x = lerp(x0, x1, hsh(i, 1)), ph = ((hsh(i, 2) + t * (o.sp ?? .25)) % 1), z = lerp(z1, z0, ph), a = PJ(x, y, z), b = PJ(x + (hsh(i, 3) - .5) * 40, y, z - (o.len ?? 220)); ctx.strokeStyle = `rgba(${o.streak ?? '190,214,236'},${(.12 + .22 * hsh(i, 4)) * (o.k ?? 1)})`; ctx.lineWidth = Math.max(.6, 3 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  ctx.restore(); }
+/* un chorro en arco desde (x, y0, z0) hacia la cámara; k = fuerza 0…1 */
+function chorroArco(t, x, y0, z0, k, o = {}) { if (k < .02) return; const L = (o.len ?? 1100) * (.4 + .6 * k), n = 18, pts = []; for (let i = 0; i <= n; i++) { const s = i / n; pts.push([x + Math.sin(s * 3 + t * 2) * 10, y0 + (-y0) * s * s, z0 - L * s]); }
+  const P = pts.map(p => PJ(...p)); ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [dx, wf, al] of [[-60, .5, .35], [60, .5, .35], [0, 1, .55]]) for (const [wd, col] of [[(o.w ?? 230) * wf, `rgba(170,206,236,${al * .6 * k})`], [(o.w ?? 230) * wf * .45, `rgba(225,242,252,${al * k})`]]) { ctx.strokeStyle = col; ctx.beginPath(); pts.forEach((q, i) => { const s = i / n, p = PJ(q[0] + dx * s * 3 + Math.sin(t * 7 + i + dx) * 16 * s, q[1], q[2]); ctx.lineWidth = Math.max(1, wd * (1 + s * 1.6) * PS(q[2])); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }
+  /* gotas sueltas que salen del chorro */ for (let j = 0; j < 30; j++) { const s = (t * .9 + hsh(j, x)) % 1, i = Math.min(n - 1, Math.floor(s * n)), p = P[i], sc = PS(pts[i][2]); ctx.fillStyle = `rgba(240,248,255,${.55 * k * (1 - s * .5)})`; ctx.fillRect(p[0] + (hsh(j, 2) - .5) * 160 * s * sc, p[1] + (hsh(j, 5) - .5) * 60 * sc, 5 * sc, 9 * sc); }
+  /* la espuma donde cae: nubes blandas que suben y se abren */ const e = pts[n]; for (let j = 0; j < 22; j++) { const ph = (t * .9 + hsh(j, x + 1)) % 1, q = PJ(e[0] + (hsh(j, 3) - .5) * 600 * (.5 + ph), -ph * 620 * k, e[2] + (hsh(j, 4) - .5) * 300), r = (90 + ph * 300) * PS(e[2]), gg = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); gg.addColorStop(0, `rgba(232,240,252,${.38 * (1 - ph) * k})`); gg.addColorStop(1, 'rgba(232,240,252,0)'); ctx.fillStyle = gg; ctx.fillRect(q[0] - r, q[1] - r, r * 2, r * 2); }
+  ctx.restore(); const m = PJ(e[0], -300, e[2]); LGT(m[0], m[1], 900 * PS(e[2]), '190,220,255', .3 * k); }
+/* ---------- DESDE EL VALLE ---------- */
+function drawPresaFuera(t, o = {}) { lightsBegin(); T0(); const fl = o.flash ?? 0, op = o.gates ?? 0, spill = o.spill ?? .5;
+  cieloTormenta(t, fl); montesPx(PRX.mont);
+  /* el embalse asomando sobre la coronación */ { const P = poly3([[-2600, PR.TOP + 30, PR.ZC + 200], [2600, PR.TOP + 30, PR.ZC + 200], [2600, PR.TOP + 30, 9000], [-2600, PR.TOP + 30, 9000]]); if (P) { ctx.fillStyle = 'rgb(30,44,62)'; ctx.fill(P); } }
+  /* el suelo del valle y las orillas */ { const P = poly3([[-9000, 0, 200], [9000, 0, 200], [9000, 0, PR.ZC + 100], [-9000, 0, PR.ZC + 100]]); if (P) { ctx.fillStyle = 'rgb(24,26,30)'; ctx.fill(P); } }
+  /* el cuenco y el río que baja hacia la cámara */
+  aguaCorre(t, [[-1500, -2, PR.ZE + 120], [1500, -2, PR.ZE + 120], [1100, -2, 2800], [-1100, -2, 2800]], mixc([34, 52, 70], [70, 100, 130], op), { sp: .2 + op * .4, n: 50, len: 160 });
+  aguaCorre(t, [[-1100, -1, 2800], [1100, -1, 2800], [1500, -1, 300], [-1500, -1, 300]], mixc([36, 54, 72], [62, 92, 120], op), { sp: .25 + op * .5, n: 80 });
+  /* la cara de la presa en arco */ const n = 16; for (let i = 0; i < n; i++) { const xa = lerp(PR.X0, PR.X1, i / n), xb = lerp(PR.X0, PR.X1, (i + 1) / n); vplane(PRX.face, [xa, presaZ(xa)], [xb, presaZ(xb)], PR.TOP, 0, { u0: i / n, u1: (i + 1) / n, n: 1 }); }
+  /* la coronación: pretil, farolas, torres, la rueda y la caseta */
+  { const pts = []; for (let i = 0; i <= n; i++) { const x = lerp(PR.X0, PR.X1, i / n); pts.push(PJ(x, PR.TOP, presaZ(x) - 10)); } ctx.strokeStyle = 'rgb(150,152,158)'; ctx.lineWidth = Math.max(2, 30 * PS(PR.ZC)); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); }
+  for (let x = -2300; x <= 2300; x += 460) { const z = presaZ(x) - 20, a = PJ(x, PR.TOP - 260, z), b = PJ(x, PR.TOP, z), s = PS(z); ctx.fillStyle = 'rgb(20,22,26)'; ctx.fillRect(a[0] - 4 * s, a[1], 8 * s, b[1] - a[1]); ctx.fillStyle = 'rgba(255,220,160,.95)'; ctx.fillRect(a[0] - 16 * s, a[1] - 8 * s, 32 * s, 12 * s); LGT(a[0], a[1], 520 * s, '255,200,120', .45); const f = PJ(x, PR.TOP + 400, z); LGT(f[0], f[1], 600 * s, '255,200,120', .12); }
+  for (const tx of PR.TOW) { const z = presaZ(tx); box3({ x0: tx - 170, x1: tx + 170, y0: PR.TOP - 620, y1: PR.TOP, z0: z - 120, z1: z + 120 }, { front: PRX.tower, top: [90, 92, 98], left: [64, 66, 72], right: [64, 66, 72] });
+    const c = PJ(tx, PR.TOP - 700, z - 121), s = PS(z); ctx.fillStyle = 'rgb(40,40,46)'; ctx.beginPath(); for (let i = 0; i < 20; i++) { const an = t * op * .8 + i / 20 * TAU, r = (i % 2 ? 120 : 100) * s; ctx.lineTo(c[0] + Math.cos(an) * r, c[1] + Math.sin(an) * r); } ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgb(150,60,44)'; ctx.beginPath(); ctx.arc(c[0], c[1], 40 * s, 0, TAU); ctx.fill();
+    const l = PJ(tx, PR.TOP - 420, z - 121); LGT(l[0], l[1], 380 * s, '255,210,150', .35); }
+  { const z = presaZ(PR.HOUSE); box3({ x0: PR.HOUSE - 220, x1: PR.HOUSE + 120, y0: PR.TOP - 340, y1: PR.TOP, z0: z - 160, z1: z + 60 }, { front: [92, 94, 100], left: [66, 68, 74], top: [74, 76, 82] }); const w = PJ(PR.HOUSE - 160, PR.TOP - 260, z - 161), w2 = PJ(PR.HOUSE - 40, PR.TOP - 150, z - 161); ctx.fillStyle = o.alarm ? (Math.floor(t * 4) % 2 ? 'rgb(255,90,80)' : 'rgb(255,200,140)') : 'rgb(255,214,150)'; ctx.fillRect(w[0], w[1], w2[0] - w[0], w2[1] - w[1]); LGT((w[0] + w2[0]) / 2, (w[1] + w2[1]) / 2, 300 * PS(z), o.alarm ? '255,90,80' : '255,200,140', .45); }
+  { const z = presaZ(0) - 20, c = PJ(0, PR.TOP - 190, z), s = PS(z); ctx.strokeStyle = 'rgb(26,26,30)'; ctx.lineWidth = Math.max(1, 14 * s); ctx.beginPath(); ctx.arc(c[0], c[1], 120 * s, 0, TAU); ctx.stroke(); for (let k = 0; k < 6; k++) { const a = (o.wheel ?? 0) + k * PI / 3; ctx.lineWidth = Math.max(1, 8 * s); ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0] + Math.cos(a) * 120 * s, c[1] + Math.sin(a) * 120 * s); ctx.stroke(); } }
+  /* el aliviadero escalonado (derecha): escalones con agua blanca */
+  for (let k = 0; k < 10; k++) { const y0 = PR.TOP + 120 + k * 178, x0 = 2120 + k * 14, z = presaZ(2300) - 60 - k * 70; box3({ x0, x1: x0 + 380, y0, y1: y0 + 178, z0: z - 70, z1: z }, { front: [k % 2 ? 92 : 104, 96, 104], top: [120, 124, 130] }); const a = PJ(x0, y0, z - 70), b = PJ(x0 + 380, y0 + 30, z - 70); ctx.fillStyle = `rgba(220,236,250,${.35 + .4 * spill})`; ctx.fillRect(a[0], a[1], b[0] - a[0], (b[1] - a[1])); for (let j = 0; j < 4; j++) { const ph = (t * 1.6 + j * .25 + k * .1) % 1; const p = PJ(x0 + 380 * hsh(j, k), y0 + ph * 178, z - 72); ctx.fillStyle = `rgba(255,255,255,${.4 * spill * (1 - ph)})`; ctx.fillRect(p[0], p[1], 40 * PS(z), 70 * PS(z)); } }
+  /* los focos al pie que alumbran la cara */ for (const fx of [-1100, 1100]) { const f = PJ(fx, -40, PR.ZE - 200); LGT(f[0], f[1] - 300 * PS(PR.ZE), 1600 * PS(PR.ZE), '200,214,240', .22); }
+  /* los chorros de los desagües */ for (const ox of PR.OUT) put(presaZ(ox) - 1, () => chorroArco(t, ox, PR.OY + 60, presaZ(ox) - 10, op, { len: 760, w: 170 }));
+  /* las paredes del cañón, delante de los estribos */
+  /* tres capas por lado: lejos (pegada al estribo), en medio y cerca (enmarca); cada una con su borde dentado */
+  const CAP = [[2450, PR.ZE + 700, 3300, 2600, -2900], [2800, 2800, 4300, 1300, -2300], [3400, 1500, 5600, 300, -1700]];
+  CAP.forEach(([xa, za, xb, zb, top], i) => { put(Math.min(za, zb) + 1, () => { vplane(PRX.capas[i], [-xb, zb], [-xa, za], top, 300, { n: 24 }); vplane(PRX.capas[i], [xa, za], [xb, zb], top, 300, { n: 24, u0: 1, u1: 0 }); }); });
+  /* niebla al pie de la presa y entre capas */ put(PR.ZE - 300, () => { for (const [y, a] of [[-200, .22], [-600, .12]]) { const p = PJ(0, y, PR.ZE - 300), g = ctx.createLinearGradient(0, p[1] - 200 * PS(PR.ZE), 0, p[1] + 260 * PS(PR.ZE)); g.addColorStop(0, 'rgba(120,130,160,0)'); g.addColorStop(.5, `rgba(120,130,160,${a})`); g.addColorStop(1, 'rgba(120,130,160,0)'); ctx.fillStyle = g; ctx.fillRect(-SW, p[1] - 200 * PS(PR.ZE), SW * 2, 460 * PS(PR.ZE)); } });
+  /* rocas grandes en las orillas */ for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1, z = 600 + hsh(i, 1) * 3000, x = side * (1500 + hsh(i, 2) * 700 + (3800 - z) * .15), R = 120 + hsh(i, 3) * 260; put(z, () => { const pts = []; for (let k = 0; k < 9; k++) { const a = PI + k / 8 * PI; pts.push([x + Math.cos(a) * R * (1 + .2 * hsh(i, k)), Math.sin(a) * R * .8 * (1 + .25 * hsh(k, i)), z]); } const P = poly3(pts); if (P) { ctx.fillStyle = cssc(mixc([30, 30, 36], [60, 60, 70], hsh(i, 5))); ctx.fill(P); ctx.strokeStyle = 'rgba(150,160,190,.25)'; ctx.lineWidth = 1; ctx.stroke(P); } }); }
   if (o.items) o.items(put, t);
   flush();
-  salpicaduras(t, { x0: -1800, x1: 1800, z0: 200, z1: PR.CZ }, o.rain ?? 1, { n: 80 });
   if (o.fx) o.fx(t);
-  tint('80,90,140', .3); lightsComp(0); }
+  tint('70,80,130', .25); if (fl > 0) tint('230,236,255', fl * .5, 'screen'); lightsComp(0); }
+/* ---------- EN LA CORONACIÓN ---------- */
+function presaFarola(t, x, z, fl) { const a = PJ(x, -380, z), b = PJ(x, 0, z), s = PS(z); ctx.fillStyle = 'rgb(30,32,36)'; ctx.fillRect(a[0] - 3 * s, a[1], 6 * s, b[1] - a[1]); ctx.fillRect(a[0] - 3 * s, a[1], 30 * s, 5 * s); ctx.fillStyle = 'rgba(255,214,150,.95)'; ctx.beginPath(); ctx.ellipse(a[0] + 26 * s, a[1] + 8 * s, 12 * s, 6 * s, 0, 0, TAU); ctx.fill(); LGT(a[0] + 26 * s, a[1] + 14 * s, 460 * s, '255,196,120', .45 * (1 - fl * .5)); const f = PJ(x + 26, 0, z - 60); LGT(f[0], f[1], 320 * s, '255,196,120', .22); }
+/* una torre de compuertas asomada sobre el pretil: hormigón, puerta, ventana, el engranaje arriba y la cadena; el indicador de nivel */
+function presaTorre(t, x, op, lvl) { const z0 = PR.CZ - 80, z1 = PR.CZ + 180; box3({ x0: x - 150, x1: x + 150, y0: -700, y1: 0, z0, z1 }, { front: PRX.tower, top: [96, 98, 104], left: [66, 68, 74], right: [66, 68, 74] });
+  const c = PJ(x, -760, z0 + 30), s = PS(z0); ctx.fillStyle = 'rgb(44,44,50)'; ctx.beginPath(); for (let i = 0; i < 24; i++) { const an = t * op * 1.2 + i / 24 * TAU, r = (i % 2 ? 110 : 92) * s; ctx.lineTo(c[0] + Math.cos(an) * r, c[1] + Math.sin(an) * r); } ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgb(150,60,44)'; ctx.beginPath(); ctx.arc(c[0], c[1], 34 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(70,70,76)'; ctx.beginPath(); ctx.arc(c[0], c[1], 12 * s, 0, TAU); ctx.fill();
+  const ch0 = PJ(x + 70, -760, z0 + 30), ch1 = PJ(x + 70, -40, z0 - 2); ctx.strokeStyle = 'rgb(36,36,40)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.setLineDash([4 * s, 3 * s]); ctx.lineDashOffset = -t * op * 40 * s; ctx.beginPath(); ctx.moveTo(ch0[0], ch0[1]); ctx.lineTo(ch1[0], ch1[1]); ctx.stroke(); ctx.setLineDash([]);
+  /* el indicador de nivel del embalse: una aguja roja que sube por las franjas */ if (lvl !== undefined) { const p = PJ(x - 117, -480 + lvl * 216 * -1 + 216, z0 - 1); ctx.fillStyle = 'rgb(255,70,60)'; ctx.fillRect(p[0] - 14 * s, p[1] - 3 * s, 34 * s, 6 * s); LGT(p[0], p[1], 60 * s, '255,80,60', .5); }
+  const w = PJ(x, -580, z0 - 1); LGT(w[0], w[1], 260 * s, '255,214,150', .4); }
+/* la llave maestra sobre su pedestal, con la chapa de las flechas fija detrás (ABRIR azul a la izquierda, CERRAR rojo a la derecha) */
+function presaRueda(t, ang, o = {}) { const { x, z, y, R } = PR.WHEEL, c = PJ(x, -y, z), s = PS(z), r = R * s;
+  /* la chapa */ ctx.fillStyle = 'rgb(56,58,64)'; ctx.fillRect(c[0] - r * 1.7, c[1] - r * 1.45, r * 3.4, r * 2.7); ctx.strokeStyle = 'rgb(120,122,128)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.strokeRect(c[0] - r * 1.7, c[1] - r * 1.45, r * 3.4, r * 2.7);
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, r * .09);
+  ctx.strokeStyle = 'rgb(90,170,240)'; ctx.beginPath(); ctx.arc(c[0], c[1], r * 1.32, PI * .95, PI * 1.55); ctx.stroke(); { const a = PI * .95, p = [c[0] + Math.cos(a) * r * 1.32, c[1] + Math.sin(a) * r * 1.32]; ctx.fillStyle = 'rgb(90,170,240)'; ctx.beginPath(); ctx.moveTo(p[0] - r * .14, p[1] - r * .12); ctx.lineTo(p[0] + r * .14, p[1] - r * .12); ctx.lineTo(p[0], p[1] + r * .14); ctx.fill(); }
+  ctx.strokeStyle = 'rgb(240,80,70)'; ctx.beginPath(); ctx.arc(c[0], c[1], r * 1.32, -PI * .55, PI * .05); ctx.stroke(); { const a = PI * .05, p = [c[0] + Math.cos(a) * r * 1.32, c[1] + Math.sin(a) * r * 1.32]; ctx.fillStyle = 'rgb(240,80,70)'; ctx.beginPath(); ctx.moveTo(p[0] - r * .14, p[1] - r * .12); ctx.lineTo(p[0] + r * .14, p[1] - r * .12); ctx.lineTo(p[0], p[1] + r * .14); ctx.fill(); }
+  ctx.font = `700 ${Math.max(4, r * .2)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgb(140,200,255)'; ctx.fillText('ABRIR', c[0] - r * 1.2, c[1] - r * 1.18); ctx.fillStyle = 'rgb(255,120,110)'; ctx.fillText('CERRAR', c[0] + r * 1.15, c[1] - r * 1.18); ctx.restore();
+  if (o.glow) LGT(c[0] + r * 1.1, c[1] - r * .6, r * 2, '255,90,80', .4 * o.glow);
+  llaveMaestra(t, x, y, z - 2, R, ang, o); }
+function presaToma(t, x, z) { const a = PJ(x, -120, z), b = PJ(x, 0, z), s = PS(z), w = 70 * s, g = ctx.createLinearGradient(a[0] - w, 0, a[0] + w, 0); g.addColorStop(0, 'rgb(110,90,50)'); g.addColorStop(.3, 'rgb(200,160,80)'); g.addColorStop(1, 'rgb(60,44,24)'); ctx.fillStyle = g; ctx.fillRect(a[0] - w, a[1], 2 * w, b[1] - a[1]); ctx.fillStyle = 'rgb(90,70,36)'; ctx.fillRect(a[0] - w * 1.25, a[1] - 8 * s, w * 2.5, 16 * s); }
+function presaCaseta(t, o = {}) { const X = PR.HOUSE, Z = 520; box3({ x0: X - 200, x1: X + 200, y0: -320, y1: 0, z0: Z - 130, z1: Z + 130 }, { front: [96, 98, 104], left: [70, 72, 78], top: [80, 82, 88] });
+  const w = poly3([[X - 170, -250, Z - 131], [X - 20, -250, Z - 131], [X - 20, -140, Z - 131], [X - 170, -140, Z - 131]]); if (w) { ctx.fillStyle = o.alarm ? (Math.floor(t * 4) % 2 ? 'rgb(255,90,80)' : 'rgb(255,200,140)') : 'rgb(255,214,150)'; ctx.fill(w); }
+  /* el cuadro de mandos visto por la ventana: pilotos */ for (let k = 0; k < 12; k++) { const p = PJ(X - 160 + (k % 6) * 24, -225 + Math.floor(k / 6) * 26, Z - 130.5), on = (o.leds ?? 1) > hsh(k, 7); ctx.fillStyle = on ? ['rgb(80,240,120)', 'rgb(255,80,70)', 'rgb(255,214,90)'][k % 3] : 'rgb(40,40,44)'; ctx.fillRect(p[0], p[1], 8 * PS(Z), 8 * PS(Z)); }
+  const c = PJ(X - 95, -195, Z - 131); LGT(c[0], c[1], 300 * PS(Z), o.alarm ? '255,90,80' : '255,200,140', .45); const d = poly3([[X + 50, -230, Z - 131], [X + 150, -230, Z - 131], [X + 150, 0, Z - 131], [X + 50, 0, Z - 131]]); if (d) { ctx.fillStyle = 'rgb(50,52,58)'; ctx.fill(d); }
+  const p = PJ(X, -320, Z - 131), s = PS(Z); ctx.fillStyle = 'rgb(220,214,196)'; ctx.font = `${Math.max(3, 24 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.fillText('SALA DE MANDOS', p[0], p[1] - 8 * s); }
+/* la barandilla de tubo sobre el pretil (de ella cuelga Ramiro): postes cada 200 y dos barras */
+function presaBaranda(t) { const z = PR.CZ + 5; for (let x = -PR.WX; x <= PR.WX; x += 200) { const a = PJ(x, -260, z), b = PJ(x, -110, z); ctx.strokeStyle = 'rgb(70,74,82)'; ctx.lineWidth = Math.max(1, 6 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  for (const [y, w, c] of [[-260, 8, 'rgb(96,100,110)'], [-190, 5, 'rgb(80,84,94)']]) { const a = PJ(-PR.WX, y, z), b = PJ(PR.WX, y, z); ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, w * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.strokeStyle = 'rgba(255,220,170,.25)'; ctx.lineWidth = Math.max(.5, 1.5 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1] - w * .3 * PS(z)); ctx.lineTo(b[0], b[1] - w * .3 * PS(z)); ctx.stroke(); } }
+function drawCorona(t, o = {}) { lightsBegin(); T0(); const fl = o.flash ?? 0, op = o.open ?? 0;
+  cieloTormenta(t, fl); montesPx(PRX.mont);
+  /* el valle allá abajo: suelo, el río (crecido si abren) y las luces de Almagre a lo lejos */
+  { const P = poly3([[-30000, 2600, 1200], [30000, 2600, 1200], [30000, 2600, 40000], [-30000, 2600, 40000]]); if (P) { ctx.fillStyle = 'rgb(16,18,24)'; ctx.fill(P); } }
+  aguaCorre(t, [[-700 - op * 500, 2599, 1000], [700 + op * 500, 2599, 1000], [400 + op * 700, 2599, 40000], [-400 - op * 700, 2599, 40000]], mixc([36, 52, 68], [110, 150, 180], op), { sp: .05 + op * .1, n: 50, len: 1500, k: .6 });
+  for (let i = 0; i < 90; i++) { const x = (hsh(i, 1) - .5) * 9000, z = 26000 + hsh(i, 2) * 8000, p = PJ(x, 2590, z), on = (o.townOff ?? 0) < hsh(i, 3); if (!on) continue; ctx.fillStyle = `rgba(255,${200 + (i % 3) * 15},140,${.6 + .4 * Math.sin(t * 2 + i)})`; ctx.fillRect(p[0], p[1], 2, 2); }
+  /* las paredes del cañón que bajan hasta el río, a los lados del paseo y siguiendo valle abajo */
+  vplane(PRX.rocaC, [-PR.WX, 12000], [-PR.WX, -400], -1600, 2600, { n: 40 }); vplane(PRX.rocaC, [PR.WX, -400], [PR.WX, 12000], -1600, 2600, { n: 40 });
+  /* el agua de los desagües cayendo bajo el pretil y la espuma que sube */
+  if (op > .02) for (const gx of PR.TOW.concat([0])) { const a = PJ(gx - 160, 60, PR.CZ + 80), b = PJ(gx + 160, 2600, PR.CZ + 500); ctx.save(); const gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, `rgba(210,236,255,${.8 * op})`); gr.addColorStop(1, `rgba(230,246,255,${.12 * op})`); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore(); }
+  /* el paseo, el pretil (y su canto) */
+  hplane(PRX.walk, -PR.WX, PR.WX, 150, PR.CZ, 0);
+  vplane(PRX.wall, [-PR.WX, PR.CZ], [PR.WX, PR.CZ], -110, 0); { const P = poly3([[-PR.WX, -110, PR.CZ], [PR.WX, -110, PR.CZ], [PR.WX, -110, PR.CZ + 30], [-PR.WX, -110, PR.CZ + 30]]); if (P) { ctx.fillStyle = 'rgb(150,152,156)'; ctx.fill(P); } }
+  /* la junta entre losas y el canal de desagüe del paseo */ for (let x = -PR.WX + 400; x < PR.WX; x += 400) { const a = PJ(x, 0, 150), b = PJ(x, 0, PR.CZ); ctx.strokeStyle = 'rgba(20,22,28,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  if ((o.ice ?? 0) > 0) { const P = poly3([[-PR.WX, -1, 150], [PR.WX, -1, 150], [PR.WX, -1, PR.CZ], [-PR.WX, -1, PR.CZ]]); if (P) { ctx.fillStyle = `rgba(200,230,250,${.45 * o.ice})`; ctx.fill(P); } }
+  if (op > .1) put(PR.CZ + 10, () => { for (let i = 0; i < 46; i++) { const gx = PR.TOW.concat([0])[i % 3], ph = (t * 1.2 + hsh(i, 1)) % 1, p = PJ(gx + (hsh(i, 2) - .5) * 400, -110 - ph * 340 * op, PR.CZ + 20), r = (10 + ph * 40) * PS(PR.CZ); ctx.fillStyle = `rgba(230,240,255,${.5 * (1 - ph) * op})`; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill(); } });
+  for (const x of [-2200, -800, 800, 2200]) put(PR.CZ - 10, () => presaFarola(t, x, PR.CZ - 10, fl));
+  put(PR.CZ + 5, () => presaBaranda(t));
+  for (let x = -2100; x <= 2100; x += 600) if (Math.abs(x) > 300) put(PR.CZ - 40, () => { box3({ x0: x - 22, x1: x + 22, y0: -60, y1: 0, z0: PR.CZ - 60, z1: PR.CZ - 16 }, { front: [210, 196, 70], top: [236, 220, 90], left: [150, 140, 50], right: [150, 140, 50] }); });
+  for (const x of [-1150, 1150]) put(PR.CZ - 1, () => { const c = PJ(x, -160, PR.CZ - 1), s = PS(PR.CZ); ctx.lineWidth = 14 * s; ctx.strokeStyle = 'rgb(230,90,60)'; ctx.beginPath(); ctx.arc(c[0], c[1], 34 * s, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgb(236,232,222)'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(c[0], c[1], 34 * s, k * PI / 2 - .25, k * PI / 2 + .25); ctx.stroke(); } });
+  put(PR.CZ - 2, () => { const a = PJ(420, -330, PR.CZ - 2), b = PJ(640, -230, PR.CZ - 2), s = PS(PR.CZ); ctx.fillStyle = 'rgb(236,200,60)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(30,30,30)'; ctx.font = `700 ${Math.max(3, 22 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.fillText('PELIGRO', (a[0] + b[0]) / 2, a[1] + 30 * s); ctx.font = `${Math.max(3, 14 * s)}px "Space Mono", monospace`; ctx.fillText('NO ASOMARSE', (a[0] + b[0]) / 2, a[1] + 60 * s); const q = PJ(530, 0, PR.CZ - 2); ctx.fillStyle = 'rgb(40,40,44)'; ctx.fillRect(q[0] - 3 * s, b[1], 6 * s, q[1] - b[1]); });
+  for (const x of PR.TOW) put(PR.CZ - 80, () => presaTorre(t, x, op, x < 0 ? o.level : undefined));
+  put(PR.TOMA.z, () => presaToma(t, PR.TOMA.x, PR.TOMA.z));
+  put(390, () => presaCaseta(t, o));
+  put(PR.WHEEL.z, () => presaRueda(t, o.wheel ?? 0, { ice: (o.ice ?? 0) > .5, glow: o.wheelGlow }));
+  for (const [x, z, rx, rz] of [[-1500, 300, 200, 50], [-400, 420, 260, 50], [700, 260, 160, 40], [1500, 460, 200, 46]]) put(z + 50, () => charcoLluvia(t, x, z, rx, rz, { glow: [255, 196, 120], rain: o.rain ?? 1 }));
+  if (o.items) o.items(put, t);
+  flush();
+  salpicaduras(t, { x0: -PR.WX, x1: PR.WX, z0: 200, z1: PR.CZ }, o.rain ?? 1, { n: 90 });
+  if (o.fx) o.fx(t);
+  tint('80,90,140', .28); if (fl > 0) tint('230,236,255', fl * .45, 'screen'); lightsComp(0); }
+/* ---------- EL EMBALSE (desde la orilla) ---------- */
+function drawEmbalse(t, o = {}) { lightsBegin(); T0(); const fl = o.flash ?? 0, lv = o.level ?? 1, wy = (1 - lv) * 120;
+  cieloTormenta(t, fl); montesPx(PRX.mont);
+  vplane(PRX.rocaL, [-4200, 9000], [-1800, 300], -2600, 400, { n: 30 }); vplane(PRX.rocaR, [1800, 300], [4200, 9000], -2600, 400, { n: 30, u0: 1, u1: 0 });
+  /* la presa al fondo: el canto de la coronación, sus farolas y las torres vistas desde atrás */ { const z = 6200; const P = poly3([[-2600, -150, z], [2600, -150, z], [2600, 40, z], [-2600, 40, z]]); if (P) { ctx.fillStyle = 'rgb(70,72,80)'; ctx.fill(P); } for (let x = -2200; x <= 2200; x += 550) { const p = PJ(x, -420, z), s = PS(z); ctx.fillStyle = 'rgba(255,214,150,.95)'; ctx.fillRect(p[0] - 10 * s, p[1], 20 * s, 10 * s); LGT(p[0], p[1], 400 * s, '255,200,120', .4); }
+    for (const tx of PR.TOW) box3({ x0: tx - 150, x1: tx + 150, y0: -760, y1: 40, z0: z - 40, z1: z + 200 }, { front: [80, 82, 90], top: [96, 98, 104] }); }
+  /* el agua: superficie con lluvia (anillos), el reflejo de las farolas, la marca del nivel en las rocas */
+  aguaCorre(t, [[-4200, wy, 260], [4200, wy, 260], [4200, wy, 6150], [-4200, wy, 6150]], [30, 44, 60], { sp: .02, n: 40, len: 400, k: .5 });
+  for (let i = 0; i < 70; i++) { const ph = (t * 1.5 + hsh(i, 1)) % 1, x = (hsh(i, 2) - .5) * 4000, z = 400 + hsh(i, 3) * 3000, p = PJ(x, wy, z), s = PS(z); ctx.strokeStyle = `rgba(190,210,236,${.35 * (1 - ph)})`; ctx.lineWidth = Math.max(.5, 1.4 * s); ctx.beginPath(); ctx.ellipse(p[0], p[1], ph * 60 * s, ph * 16 * s, 0, 0, TAU); ctx.stroke(); }
+  for (let x = -2200; x <= 2200; x += 550) { const a = PJ(x, wy, 6000), b = PJ(x, wy, 2600); ctx.fillStyle = 'rgba(255,200,120,.12)'; ctx.fillRect(a[0] - 3, a[1], 6, b[1] - a[1]); }
+  if (lv < .99) for (const sx of [-1, 1]) { const a = PJ(sx * 1850, 0, 400), b = PJ(sx * 1850, wy, 400); ctx.fillStyle = 'rgba(120,110,80,.5)'; ctx.fillRect(a[0] - 300 * PS(400) * (sx < 0 ? 0 : 1), a[1], 300 * PS(400), b[1] - a[1]); }
+  /* la orilla de grava donde están (delante) */ { const P = poly3([[-4200, 1, 0], [4200, 1, 0], [4200, wy + 1, 330], [-4200, wy + 1, 330]]); if (P) { ctx.fillStyle = 'rgb(54,50,46)'; ctx.fill(P); } for (let i = 0; i < 120; i++) { const p = PJ((hsh(i, 1) - .5) * 4000, 0, 60 + hsh(i, 2) * 260); ctx.fillStyle = `rgba(${hsh(i, 3) < .5 ? '90,86,80' : '30,28,26'},.7)`; ctx.fillRect(p[0], p[1], 4 * PS(200), 3 * PS(200)); } }
+  /* las boyas de la línea de seguridad */ for (let x = -1700; x <= 1700; x += 170) { const z = 2400 + Math.abs(x) * .3, p = PJ(x, wy - 10 + Math.sin(t * 2 + x) * 6, z), s = PS(z); ctx.fillStyle = (x / 170) % 2 ? 'rgb(220,90,60)' : 'rgb(230,226,214)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 14 * s, 9 * s, 0, 0, TAU); ctx.fill(); }
+  if ((o.steam ?? 0) > 0) put(2000, () => { for (let i = 0; i < 90; i++) { const ph = (t * .2 + hsh(i, 1)) % 1, z = 900 + hsh(i, 3) * 3000, p = PJ((hsh(i, 2) - .5) * 3600 + Math.sin(t + i) * 60, wy - ph * 1400, z), r = (60 + ph * 300) * PS(z), a = .1 * o.steam * Math.sin(ph * PI), g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, `rgba(226,230,240,${a})`); g.addColorStop(1, 'rgba(226,230,240,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); } });
+  if (o.items) o.items(put, t);
+  flush();
+  if (o.fx) o.fx(t);
+  tint('70,80,130', .28); if (fl > 0) tint('230,236,255', fl * .45, 'screen'); lightsComp(0); }

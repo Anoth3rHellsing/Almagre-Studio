@@ -26,7 +26,7 @@ function sceneActo4(t) { T_ = t; SOL.on = 0; const B = PZ.BENCHES[0], bx = B[0],
   if (t < AC4.DENTRO[0]) { const nf = seg(t, ...AC4.NEON), flick = nf > 0 && nf < 1 ? .7 : 0;
     camSet(camKeys(t, [[700, cEnc(0, 1150, .55, -400, 100, -200, -180)], [722, cEnc(0, 1150, .75, -330, 90, 0, -170)]]));
     fill('#000'); drawAlmaFuera(t, { neon: t > AC4.NEON[0] ? 1 : 0, flick: nf < 1 ? flick : 0, lit: seg(t, 705, 707), items: put_ => { const ws = seg(t, 700, 706);
-      const grupo = [['caudal', -40, {}], ['ramiro', 60, { feet: true }], ['lina', 150, {}], ['beige', -170, { party: true }], ['tempano', 260, {}], ['tarifa', -300, {}], ['duplex', 360, {}], ['botones', -420, { disp: '--' }]];
+      const grupo = [['caudal', -40, {}], ['ramiro', 60, ramF(T_)], ['lina', 150, {}], ['beige', -170, { party: true }], ['tempano', 260, {}], ['tarifa', -300, {}], ['duplex', 360, {}], ['botones', -420, { disp: '--' }]];
       grupo.forEach(([id, x, f], i) => { const z = lerp(400, 1000 - (i % 3) * 30, ws); vecino(put_, t, id, { ...f, ...(ws < 1 ? andar(t + i * .1) : {}) }, x, z, {}); }); baronV(put_, t, 480, 60, lerp(420, 980, ws), {}); } });
     lluvia3D(t, lluviaK(t)); postFx(t, { tone: [200, 190, 220], vig: .6 }); fadeTo('#000', 1 - seg(t, 700, 701)); return; }
   /* dentro: las lámparas una a una, el acta y el sello */
@@ -36,7 +36,7 @@ function sceneActo4(t) { T_ = t; SOL.on = 0; const B = PZ.BENCHES[0], bx = B[0],
     camSet(camKeys(t, [[722, cEnc(-100, 800, .85, -140, 80, 100, -160)], [734, cEnc(-60, 760, 1.1, -120, 70, 200, -150)]]));
     fill('#000'); drawAlma(t, { mode: 'noche', lamps: LA, board: 0, hour: 11.1, names: ['', '', '', ''], items: put_ => {
       vecino(put_, t, 'beige', { party: true, happy: true }, -440, 600, { flip: true }); vecino(put_, t, 'caudal', { happy: true, spin: Math.floor(t * 3) }, 120, 420, {}); vecino(put_, t, 'tempano', {}, 260, 760, { flip: true }); vecino(put_, t, 'tarifa', { smirk: true }, -620, 420, {});
-      vecino(put_, t, 'duplex', {}, 580, 420, { flip: true }); vecino(put_, t, 'botones', { disp: '--', happy: true }, 640, 980, { flip: true }); baronV(put_, t, -200, 60, 900, {}); vecino(put_, t, 'lina', { happy: true }, 0, 360, {}); vecino(put_, t, 'ramiro', { feet: true, wet: true }, 90, 340, { flip: true }); vecino(put_, t, 'tetera', {}, AL.LAB.x, AL.LAB.z + 10, { y: 82 }); } });
+      vecino(put_, t, 'duplex', {}, 580, 420, { flip: true }); vecino(put_, t, 'botones', { disp: '--', happy: true }, 640, 980, { flip: true }); baronV(put_, t, -200, 60, 900, {}); vecino(put_, t, 'lina', { happy: true }, 0, 360, {}); vecino(put_, t, 'ramiro', ramF(t, { wet: true }), 90, 340, { flip: true }); vecino(put_, t, 'tetera', {}, AL.LAB.x, AL.LAB.z + 10, { y: 82 }); } });
     postFx(t, { tone: [220, 200, 180], vig: .6 }); fadeTo('#000', 1 - seg(t, 722, 722.6)); if (t > AC4.ACTA[1] && t < AC4.ACTA[1] + .4) fadeTo('#000', 1 - seg(t, AC4.ACTA[1], AC4.ACTA[1] + .4)); return; }
   /* de madrugada: el plan en el corcho; luego llega el pueblo */
   const board = cEnc(0, AL.ZB, 2.1, -220, 30, 700, -210), grp = cEnc(-60, 800, 1.3, -110, 60, 250, -150), beigeC = cEnc(-170, 960, 2.8, -90, 40, 640, -130), door = cEnc(0, 400, 1.5, -80, 60, 0, -150), ram = cEnc(80, 400, 3.0, -40, 40, 270, -100);
@@ -45,7 +45,7 @@ function sceneActo4(t) { T_ = t; SOL.on = 0; const B = PZ.BENCHES[0], bx = B[0],
   drawAlma(t, { mode: 'madrugada', lamps: .8, board: seg(t, 750, 772), names: ['LINA', 'R. LAGOS', 'BEIGE', 'TÉMPANO'], hour: 11.35, items: put_ => {
     vecino(put_, t, 'beige', { party: true, point: win(t, 750, 778), happy: t > 774 }, -170, 960, {}); vecino(put_, t, 'caudal', { happy: true }, 160, 900, { flip: true }); vecino(put_, t, 'tempano', {}, 300, 860, { flip: true }); vecino(put_, t, 'tarifa', { smirk: true }, -380, 880, {});
     vecino(put_, t, 'duplex', {}, 440, 960, { flip: true }); vecino(put_, t, 'botones', { disp: '--' }, -500, 980, {}); baronV(put_, t, 560, 60, 820, {}, { flip: true }); vecino(put_, t, 'lina', { happy: t > 795 }, -60, 600, {}); vecino(put_, t, 'tetera', {}, AL.LAB.x, AL.LAB.z + 10, { y: 82 });
-    const coat = seg(t, 806, 809); vecino(put_, t, 'ramiro', { ...(t > 807.6 ? { spy: true } : {}), feet: true, blink: blinkAt(t, 1), quack: epHabla('ramiro', t) }, lerp(80, 120, coat), 400, { flip: true });
+    vecino(put_, t, 'ramiro', ramF(t), 100, 400, { flip: true });
     if (pz > 0) [['pipa', -120, 520], ['tito', -20, 500], ['prospero', 230, 480], ['clemencia', 330, 510], ['teo', -260, 490], ['valeria', 430, 470], ['fermin', -380, 470], ['severino', 520, 500]].forEach(([id, x, z], i) => { const u = clamp(pz * 1.6 - i * .08); if (u <= 0) return; vecino(put_, t, id, { wet: true, happy: true, ...(u < 1 ? andar(t + i * .1) : {}) }, x, lerp(140, z, u), {}); }); } });
   postFx(t, { tone: [200, 210, 240], vig: .6 }); fadeTo('#000', 1 - seg(t, 746, 746.6)); if (t > AC4.END - 1) fadeTo('#000', seg(t, AC4.END - 1, AC4.END));
 }
