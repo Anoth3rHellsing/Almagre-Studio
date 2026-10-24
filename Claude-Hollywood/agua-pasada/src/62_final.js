@@ -7,10 +7,10 @@
    ===================================================================== */
 function sceneEpilogo(t) { T_ = t; SOL.on = 1;
   if (win(t, 1024.0, 1030.0)) { insPlaca(t, clamp((t - 1024) / .4) * (1 - seg(t, 1029.6, 1030))); return; }
-  const wide = cEnc(-120, 800, .82, -140, 80, 100, -160), desks = cEnc(-240, 620, 1.6, -90, 50, 200, -140), cell = cEnc(-560, 1000, 2.6, -90, 40, 640, -130), ram = cEnc(-40, 560, 3.4, -80, 30, 300, -110), win_ = cEnc(-650, 640, 2.2, -150, 40, 260, -170), tet = cEnc(80, 540, 2.6, -80, 40, 240, -120);
+  const wide = cEnc(-120, 800, .82, -140, 80, 100, -160), desks = cEnc(-240, 620, 1.6, -90, 50, 200, -140), cell = cEnc(-580, 1060, 3.6, -70, 30, 760, -110), ram = cEnc(-40, 560, 3.4, -80, 30, 300, -110), win_ = cEnc(-650, 640, 2.2, -150, 40, 260, -170), tet = cEnc(80, 540, 2.6, -80, 40, 240, -120);
   camSet(plano(t, [[1010, t2 => camKeys(t2, [[1010, push(wide, .94)], [1016, wide]])], [1016, desks], [1020.6, tet], [1030, cell], [1040, win_], [1046, t2 => camKeys(t2, [[1046, desks], [1050, ram]])], [1050, ram]]));
   fill('#000'); const sit = t > 1046.6;
-  drawAlma(t, { mode: 'dia', board: 1, names: ['LINA', 'R. LAGOS', 'BEIGE', 'TÉMPANO'], hour: 9.1, items: put_ => {
+  drawAlma(t, { mode: 'dia', shaft: win(t, 1030, 1040) ? .07 : .17, board: 1, names: ['LINA', 'R. LAGOS', 'BEIGE', 'TÉMPANO'], hour: 9.1, items: put_ => {
     vecino(put_, t, 'beige', { party: true, happy: true }, -440, 860, { flip: true }); vecino(put_, t, 'tempano', { happy: true, blow: win(t, 1012, 1015) }, 40, 860, { flip: true });
     vecino(put_, t, 'botones', { happy: true, talk: epHabla('botones', t), disp: '--' }, -360, 620, {}); vecino(put_, t, 'caudal', { happy: true, spin: Math.floor(t) }, 300, 380, { flip: true });
     vecino(put_, t, 'tarifa', { smirk: true }, 620, 460, { flip: true }); vecino(put_, t, 'duplex', { happy: true, print: Math.floor(t * 2) % 2 === 0 }, 560, 640, { flip: true }); baronV(put_, t, 200, 60, 1000, { happy: true });

@@ -9864,7 +9864,7 @@ function almaLab(t, on = 1) { const { x, z } = AL.LAB; box3({ x0: x - 80, x1: x 
 /* ---------- la sala ---------- */
 function drawAlma(t, o = {}) {
   const mode = o.mode || 'noche', dia = mode === 'dia', LA = Array.isArray(o.lamps) ? o.lamps : null, lamps = LA ? Math.max(...LA) : (o.lamps ?? (dia ? 0 : 1)), lampI = i => LA ? (LA[i] ?? 0) : lamps;
-  almaSol(mode); lightsBegin(); T0();
+  almaSol(mode); if (o.shaft != null) SOL.shaft = o.shaft; lightsBegin(); T0();
   /* lo de fuera del ventanal */
   vplane(dia ? ALX.outD : ALX.outN, [-900, 300], [-900, 1000], -480, 60);
   /* techo, vigas y suelo */
@@ -10090,9 +10090,9 @@ function paraguasSobre(x, y, z, col = [40, 40, 46], k = 1) { const p = PJ(x, -y,
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(p[0] - 14 * s, p[1] - 60 * s, 16 * s, 5 * s, -.3, 0, TAU); ctx.fill(); }
 /* ---------- EL PRÓLOGO: la Dirección ---------- */
 function sceneProlog(t) {
-  const desc = cEnc(-520, 420, 1.1, -260, 60, -140, -320), dais = cEnc(0, 840, 1.15, -150, 60, 0, -160), rosa = cEnc(-120, 640, 2.6, -70, 40, 260, -110), grif = cEnc(0, 840, 2.0, -200, 30, 300, -160), tank = cEnc(DR.TANK.x, DR.TANK.z, 2.4, -160, 40, 420, -160), drop = cEnc(DR.BUCKET.x, DR.BUCKET.z, 6.0, -40, 30, 420, -80);
+  const desc = cEnc(-420, 470, 1.7, -200, 60, 160, -280), dais = cEnc(0, 840, 1.15, -150, 60, 0, -160), rosa = cEnc(-120, 640, 2.6, -70, 40, 260, -110), grif = cEnc(0, 840, 2.0, -200, 30, 300, -160), tank = cEnc(DR.TANK.x, DR.TANK.z, 3.6, -150, 40, 560, -150), drop = cEnc(DR.BUCKET.x, DR.BUCKET.z, 6.0, -40, 30, 420, -80);
   SOL.on = 0;
-  camSet(plano(t, [[0, t2 => camKeys(t2, [[0, { ...desc, ty: desc.ty + 900 }], [6, desc]])], [6, t2 => camKeys(t2, [[6, desc], [18, push(desc, 1.15)]])], [18, dais], [24, grif], [30, rosa], [37, push(grif, 1.08)], [44, rosa], [47.6, push(grif, 1.2)], [54, tank], [66, drop], [74, dais]]));
+  camSet(plano(t, [[0, t2 => camKeys(t2, [[0, { ...desc, ty: desc.ty + 700 }], [6, desc]])], [6, t2 => { const q = drEscPos(seg(t2, ...PRO.BAJA)); return cEnc(q.x + 60, q.z, 1.9, -q.y - 80, 60, 160, -q.y - 160); }], [18, dais], [24, grif], [30, rosa], [37, push(grif, 1.08)], [44, rosa], [47.6, push(grif, 1.2)], [54, tank], [66, drop], [74, dais]]));
   fill('#000');
   const u = seg(t, ...PRO.BAJA), P = drEscPos(u), rx = t < PRO.BAJA[1] ? P.x : lerp(-360, -150, seg(t, 18, 21)), rz = t < PRO.BAJA[1] ? P.z : lerp(480, 640, seg(t, 18, 21)), ry = t < PRO.BAJA[1] ? P.y : 0;
   drawDireccion(t, { reveal: 0, hundir: sm(seg(t, ...PRO.VALV)) * .5, spinV: win(t, 52, 58) ? 2 : 0, pres: .4 + seg(t, 50, 66) * .4, grifo: { f: { talk: epHabla('grifo', t), angry: win(t, 48, 54), drip: Math.floor(t * 3) % 4, look: -1, turn: win(t, 52, 56) ? Math.floor(t * 6) % 4 : 0 } },
@@ -10167,13 +10167,13 @@ function sceneActo1(t) { T_ = t; SOL.on = 0;
     camSet(cEnc(1100, 900, 2.0, -100, 50, 450, -150)); plazaLluvia(t, { night: .5, items: put_ => { put_(930, () => puestoCalle(1100, 930, 'REFRESCOS TÉMPANO · A 4 °C', [120, 190, 230])); vecino(put_, t, 'tempano', { sad: true, talk: epHabla('tempano', t) }, 1180, 900, { flip: true }); } });
     postFx(t, { tone: [200, 210, 236], vig: .55 }); return; }
   /* la Reserva: el estanque crecido; Ramiro flota y se zambulle */
-  if (t < AC1.CUA[0]) { camSet(camKeys(t, [[AC1.RES[0], cEnc(0, 1500, 1.1, -60, 80, 300, -190)], [AC1.RES[1], cEnc(-60, 1600, 2.2, -40, 40, 900, -120)]]));
-    drawReserva(t, { ren: 1, dusk: .1, items: put_ => { const dive = seg(t, 163, 165), rx = lerp(-200, -80, seg(t, 150, 163)); put_(1600, () => { const P = poly3([[-560, -40, 1350], [560, -40, 1350], [560, -40, 2150], [-560, -40, 2150]]); if (P) { ctx.fillStyle = 'rgba(70,120,130,.6)'; ctx.fill(P); } });
-      if (dive < 1) put_(1600, () => { pxDraw('ramiro', ramF(t, { feet: false }), rx, -40 - 14 - dive * 30, 1600, { crop: Math.round(15 * (1 - dive)) || 1 }); posMark('ramiro', rx, 0, 1600, 30); }); } });
+  if (t < AC1.CUA[0]) { camSet(camKeys(t, [[AC1.RES[0], cEnc(360, 1700, 2.0, -30, 90, 1050, -340)], [AC1.RES[1], cEnc(360, 1700, 3.0, -30, 70, 1200, -300)]]));
+    drawReserva(t, { ren: 1, dusk: .1, items: put_ => { const dive = seg(t, 163, 165), rx = lerp(260, 420, seg(t, 150, 163)); put_(1720, () => { const P = poly3([[170, -40, 1360], [560, -40, 1360], [560, -40, 2140], [170, -40, 2140]]); if (P) { ctx.fillStyle = 'rgba(70,120,130,.6)'; ctx.fill(P); } });
+      if (dive < 1) put_(1700, () => { pxDraw('ramiro', ramF(t, { feet: false }), rx, 40 - 14 - dive * 30, 1700, { crop: Math.round(15 * (1 - dive)) || 1 }); posMark('ramiro', rx, 0, 1700, 30); }); } });
     for (let i = 0; i < 30; i++) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const x = hsh(i, 1) * W, y = ((hsh(i, 2) * H + t * 140 * U) % H); ctx.fillStyle = 'rgba(200,220,240,.25)'; ctx.fillRect(x, y, 1.4 * U, 12 * U); ctx.restore(); } T0();
     tint('70,80,120', .4); postFx(t, { tone: [200, 214, 236], vig: .55 }); return; }
   /* el cuartel con goteras */
-  if (t < AC1.NOCHE[0]) { const wide = cEnc(0, 640, 1.0, -150, 60, 0, -160), rosa = cEnc(-120, 560, 2.8, -70, 40, 240, -120), ram = cEnc(60, 560, 3.2, -30, 40, 260, -100), lab = cEnc(380, 640, 2.6, -70, 40, 300, -130), scr = cEnc(-20, CU.ZB, 1.7, -200, 30, 400, -200), toy = cEnc(350, 680, 6.0, -50, 20, 470, -60);
+  if (t < AC1.NOCHE[0]) { const wide = cEnc(-60, 600, 1.6, -110, 60, 150, -150), rosa = cEnc(-120, 560, 2.8, -70, 40, 240, -120), ram = cEnc(60, 560, 3.2, -30, 40, 260, -100), lab = cEnc(380, 640, 2.6, -70, 40, 300, -130), scr = cEnc(-20, CU.ZB, 1.7, -200, 30, 400, -200), toy = cEnc(350, 680, 6.0, -50, 20, 470, -60);
     camSet(plano(t, [[168, wide], [171.6, rosa], [177, ram], [179.4, rosa], [183, wide], [186.4, rosa], [190, lab], [193.8, toy], [200, lab], [203, ram], [206, wide], [212, scr], [220, wide]]));
     const tube = seg(t, 168, 170.6); fill('#000');
     drawCuartel(t, { screen: () => t > 210 ? scrNivel(t) : 'logo', lab: { noJar: true },
@@ -10234,11 +10234,11 @@ function sceneActo2(t) { T_ = t; SOL.on = 1;
     rainScreen(t, .8, '150,170,210'); fadeTo('#000', 1 - clamp((t - 352 - i * 4.7) / .25)); return; }
   /* el corcho con los siete sobres; trueno; se va la luz */
   if (t < AC2.APAGON) { insCorcho(t, clamp((t - AC2.CORCHO[0]) / .5), Math.min(7, 1 + Math.floor((t - AC2.CORCHO[0]) / 1.4))); const fl = relampago(t, [387.8]); flashRelampago(fl, '255,255,255'); return; }
-  if (t < 400) { fill('#000'); return; }
+  if (t < 391) { fill('#000'); return; }
   /* camino del estanque, bajo la lluvia, con los sobres */
-  camSet(camKeys(t, [[400, cEnc(-100, 900, 1.4, -60, 70, 200, -150)], [AC2.END, cEnc(0, 1100, 1.6, -60, 70, 380, -150)]]));
-  drawReserva(t, { ren: 1, dusk: .9, items: put_ => { const u = seg(t, 400, 414); vecino(put_, t, 'ramiro', ramF(t, u < 1 ? waddle(t) : {}), lerp(-140, 20, u), lerp(700, 1250, u), { after: () => sobreW(lerp(-140, 20, u) + 20, 30, lerp(700, 1250, u) - 4, { k: .8 }) }); vecino(put_, t, 'lina', { ...(u < 1 ? andar(t) : {}) }, lerp(-280, -120, u), lerp(660, 1200, u), { after: () => paraguas(lerp(-280, -120, u) + 26, 0, lerp(660, 1200, u) - 2) }); } });
-  tint('30,40,90', .6); lluvia3D(t, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .65 }); fadeTo('#000', 1 - seg(t, 400, 401.5)); if (t > AC2.END - 1) fadeTo('#000', seg(t, AC2.END - 1, AC2.END));
+  camSet(camKeys(t, [[391, cEnc(-60, 900, 2.2, -60, 60, 400, -140)], [AC2.END, cEnc(0, 1150, 2.4, -60, 60, 640, -140)]]));
+  drawReserva(t, { ren: 1, dusk: .9, items: put_ => { const u = seg(t, 392, 414); vecino(put_, t, 'ramiro', ramF(t, u < 1 ? waddle(t) : {}), lerp(-140, 20, u), lerp(700, 1250, u), { after: () => sobreW(lerp(-140, 20, u) + 20, 30, lerp(700, 1250, u) - 4, { k: .8 }) }); vecino(put_, t, 'lina', { ...(u < 1 ? andar(t) : {}) }, lerp(-280, -120, u), lerp(660, 1200, u), { after: () => paraguas(lerp(-280, -120, u) + 26, 0, lerp(660, 1200, u) - 2) }); } });
+  tint('30,40,90', .6); lluvia3D(t, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .65 }); fadeTo('#000', 1 - seg(t, 391, 392.5)); if (t > AC2.END - 1) fadeTo('#000', seg(t, AC2.END - 1, AC2.END));
 }
 
 /* =====================================================================
@@ -10291,7 +10291,7 @@ function sceneActo3(t) { T_ = t; SOL.on = 0;
         if (cage > 0) put_(560, () => jaula(-300, -40, 560, 680, lerp(-460, 0, cage * cage))); } });
     postFx(t, { tone: [200, 236, 226], vig: .65 }); fadeTo('#000', 1 - seg(t, 452, 453)); if (t > AC3.INTL[0] - .8) fadeTo('#000', seg(t, AC3.INTL[0] - .8, AC3.INTL[0])); return; }
   /* la sala de interrogatorios: la rejilla de vapor y la Tetera */
-  if (t < AC3.TUBO[0]) { const wide = cEnc(0, 520, 1.5, -100, 40, 0, -160), grate = cEnc(260, 740, 3.0, -60, 30, 380, -80);
+  if (t < AC3.TUBO[0]) { const wide = cEnc(60, 520, 2.3, -80, 40, 130, -140), grate = cEnc(260, 740, 3.0, -60, 30, 380, -80);
     camSet(plano(t, [[520, wide], [527, grate], [533.4, wide]]));
     fill('#000'); const gr = seg(t, ...AC3.REJ), go = seg(t, 541, 546);
     drawInterrogatorio(t, { grate: gr, steam: gr, swing: .12, items: put_ => { vecino(put_, t, 'lina', { sad: t < 528, wide: win(t, 528, 534), ...(go > 0 && go < 1 ? andar(t) : {}) }, lerp(-60, 240, go), lerp(560, 740, go), { a: 1 - seg(t, 545, 546) });
@@ -10311,9 +10311,9 @@ function sceneActo3(t) { T_ = t; SOL.on = 0;
     if (logo) tint('20,80,100', .5 * seg(t, AC3.LOGO[0], AC3.LOGO[1]));
     postFx(t, { tone: [200, 226, 220], vig: .65 }); fadeTo('#000', 1 - seg(t, 556, 556.4)); if (t > AC3.SALEN[0] - .8) fadeTo('#000', seg(t, AC3.SALEN[0] - .8, AC3.SALEN[0])); return; }
   /* salen al estanque; el remolino se traga la entrada */
-  camSet(camKeys(t, [[584, cEnc(0, 1700, 1.4, -60, 60, 700, -170)], [600, cEnc(0, 1700, 1.6, -60, 60, 820, -170)]]));
-  drawReserva(t, { ren: 1, dusk: .95, items: put_ => { put_(1760, () => { const P = poly3([[-560, -40, 1350], [560, -40, 1350], [560, -40, 2150], [-560, -40, 2150]]); if (P) { ctx.fillStyle = 'rgba(60,100,110,.7)'; ctx.fill(P); } remolino(t, 0, 1760, 300, 1 - seg(t, 592, 600)); });
-    const up = seg(t, 586, 589); for (const [id, x, f] of [['ramiro', -160, { feet: false }], ['lina', 0, { wide: true }], ['tetera', 160, {}]]) if (up > 0) put_(1600, () => { pxDraw(id, f, x, -40 - 40 + up * 26 + Math.sin(t * 2 + x) * 3, 1600, { crop: 14 }); posMark(id, x, 0, 1600, 30); }); } });
+  camSet(camKeys(t, [[584, cEnc(380, 1700, 2.4, -30, 90, 1100, -340)], [600, cEnc(380, 1700, 2.8, -30, 80, 1200, -320)]]));
+  drawReserva(t, { ren: 1, dusk: .95, items: put_ => { put_(1800, () => { const P = poly3([[170, -40, 1360], [560, -40, 1360], [560, -40, 2140], [170, -40, 2140]]); if (P) { ctx.fillStyle = 'rgba(60,100,110,.7)'; ctx.fill(P); } remolino(t, 380, 1800, 200, 1 - seg(t, 592, 600)); });
+    const up = seg(t, 586, 589); for (const [id, x, f] of [['ramiro', 250, { feet: false }], ['lina', 380, { wide: true }], ['tetera', 500, {}]]) if (up > 0) put_(1650, () => { pxDraw(id, f, x, 40 - 40 + up * 26 + Math.sin(t * 2 + x) * 3, 1650, { crop: 14 }); posMark(id, x, 0, 1650, 30); }); } });
   tint('30,40,90', .6); lluvia3D(t, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .65 }); fadeTo('#000', 1 - seg(t, 584, 585)); if (t > AC3.END - 1.5) fadeTo('#000', seg(t, AC3.END - 1.5, AC3.END));
 }
 /* ---------- INTERLUDIO: solo ---------- */
@@ -10366,14 +10366,14 @@ function sceneActo4(t) { T_ = t; SOL.on = 0; const B = PZ.BENCHES[0], bx = B[0],
       vecino(put_, t, 'duplex', {}, 580, 420, { flip: true }); vecino(put_, t, 'botones', { disp: '--', happy: true }, 640, 980, { flip: true }); baronV(put_, t, -200, 60, 900, {}); vecino(put_, t, 'lina', { happy: true }, 0, 360, {}); vecino(put_, t, 'ramiro', { feet: true, wet: true }, 90, 340, { flip: true }); vecino(put_, t, 'tetera', {}, AL.LAB.x, AL.LAB.z + 10, { y: 82 }); } });
     postFx(t, { tone: [220, 200, 180], vig: .6 }); fadeTo('#000', 1 - seg(t, 722, 722.6)); if (t > AC4.ACTA[1] && t < AC4.ACTA[1] + .4) fadeTo('#000', 1 - seg(t, AC4.ACTA[1], AC4.ACTA[1] + .4)); return; }
   /* de madrugada: el plan en el corcho; luego llega el pueblo */
-  const board = cEnc(0, AL.ZB, 2.1, -220, 30, 700, -210), grp = cEnc(-60, 800, 1.3, -110, 60, 250, -150), beigeC = cEnc(-170, 960, 2.8, -90, 40, 640, -130), door = cEnc(0, 400, 1.5, -80, 60, 0, -150), ram = cEnc(80, 400, 3.0, -40, 40, 120, -100);
+  const board = cEnc(0, AL.ZB, 2.1, -220, 30, 700, -210), grp = cEnc(-60, 800, 1.3, -110, 60, 250, -150), beigeC = cEnc(-170, 960, 2.8, -90, 40, 640, -130), door = cEnc(0, 400, 1.5, -80, 60, 0, -150), ram = cEnc(80, 400, 3.0, -40, 40, 270, -100);
   camSet(plano(t, [[746, grp], [749.4, board], [771, beigeC], [780.8, grp], [790, door], [803.4, ram], [810, grp]]));
   fill('#000'); const pz = seg(t, 790, 798);
   drawAlma(t, { mode: 'madrugada', lamps: .8, board: seg(t, 750, 772), names: ['LINA', 'R. LAGOS', 'BEIGE', 'TÉMPANO'], hour: 11.35, items: put_ => {
     vecino(put_, t, 'beige', { party: true, point: win(t, 750, 778), happy: t > 774 }, -170, 960, {}); vecino(put_, t, 'caudal', { happy: true }, 160, 900, { flip: true }); vecino(put_, t, 'tempano', {}, 300, 860, { flip: true }); vecino(put_, t, 'tarifa', { smirk: true }, -380, 880, {});
     vecino(put_, t, 'duplex', {}, 440, 960, { flip: true }); vecino(put_, t, 'botones', { disp: '--' }, -500, 980, {}); baronV(put_, t, 560, 60, 820, {}, { flip: true }); vecino(put_, t, 'lina', { happy: t > 795 }, -60, 600, {}); vecino(put_, t, 'tetera', {}, AL.LAB.x, AL.LAB.z + 10, { y: 82 });
     const coat = seg(t, 806, 809); vecino(put_, t, 'ramiro', { ...(t > 807.6 ? { spy: true } : {}), feet: true, blink: blinkAt(t, 1), quack: epHabla('ramiro', t) }, lerp(80, 120, coat), 400, { flip: true });
-    if (pz > 0) [['pipa', -120, 260], ['tito', -20, 250], ['prospero', 120, 240], ['clemencia', 220, 250], ['teo', -260, 240], ['valeria', 320, 230], ['fermin', -380, 230], ['severino', 420, 240]].forEach(([id, x, z], i) => { const u = clamp(pz * 1.6 - i * .08); if (u <= 0) return; vecino(put_, t, id, { wet: true, happy: true, ...(u < 1 ? andar(t + i * .1) : {}) }, x, lerp(140, z, u), {}); }); } });
+    if (pz > 0) [['pipa', -120, 520], ['tito', -20, 500], ['prospero', 230, 480], ['clemencia', 330, 510], ['teo', -260, 490], ['valeria', 430, 470], ['fermin', -380, 470], ['severino', 520, 500]].forEach(([id, x, z], i) => { const u = clamp(pz * 1.6 - i * .08); if (u <= 0) return; vecino(put_, t, id, { wet: true, happy: true, ...(u < 1 ? andar(t + i * .1) : {}) }, x, lerp(140, z, u), {}); }); } });
   postFx(t, { tone: [200, 210, 240], vig: .6 }); fadeTo('#000', 1 - seg(t, 746, 746.6)); if (t > AC4.END - 1) fadeTo('#000', seg(t, AC4.END - 1, AC4.END));
 }
 
@@ -10478,10 +10478,10 @@ function sceneActo5(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [822.6, 838
    ===================================================================== */
 function sceneEpilogo(t) { T_ = t; SOL.on = 1;
   if (win(t, 1024.0, 1030.0)) { insPlaca(t, clamp((t - 1024) / .4) * (1 - seg(t, 1029.6, 1030))); return; }
-  const wide = cEnc(-120, 800, .82, -140, 80, 100, -160), desks = cEnc(-240, 620, 1.6, -90, 50, 200, -140), cell = cEnc(-560, 1000, 2.6, -90, 40, 640, -130), ram = cEnc(-40, 560, 3.4, -80, 30, 300, -110), win_ = cEnc(-650, 640, 2.2, -150, 40, 260, -170), tet = cEnc(80, 540, 2.6, -80, 40, 240, -120);
+  const wide = cEnc(-120, 800, .82, -140, 80, 100, -160), desks = cEnc(-240, 620, 1.6, -90, 50, 200, -140), cell = cEnc(-580, 1060, 3.6, -70, 30, 760, -110), ram = cEnc(-40, 560, 3.4, -80, 30, 300, -110), win_ = cEnc(-650, 640, 2.2, -150, 40, 260, -170), tet = cEnc(80, 540, 2.6, -80, 40, 240, -120);
   camSet(plano(t, [[1010, t2 => camKeys(t2, [[1010, push(wide, .94)], [1016, wide]])], [1016, desks], [1020.6, tet], [1030, cell], [1040, win_], [1046, t2 => camKeys(t2, [[1046, desks], [1050, ram]])], [1050, ram]]));
   fill('#000'); const sit = t > 1046.6;
-  drawAlma(t, { mode: 'dia', board: 1, names: ['LINA', 'R. LAGOS', 'BEIGE', 'TÉMPANO'], hour: 9.1, items: put_ => {
+  drawAlma(t, { mode: 'dia', shaft: win(t, 1030, 1040) ? .07 : .17, board: 1, names: ['LINA', 'R. LAGOS', 'BEIGE', 'TÉMPANO'], hour: 9.1, items: put_ => {
     vecino(put_, t, 'beige', { party: true, happy: true }, -440, 860, { flip: true }); vecino(put_, t, 'tempano', { happy: true, blow: win(t, 1012, 1015) }, 40, 860, { flip: true });
     vecino(put_, t, 'botones', { happy: true, talk: epHabla('botones', t), disp: '--' }, -360, 620, {}); vecino(put_, t, 'caudal', { happy: true, spin: Math.floor(t) }, 300, 380, { flip: true });
     vecino(put_, t, 'tarifa', { smirk: true }, 620, 460, { flip: true }); vecino(put_, t, 'duplex', { happy: true, print: Math.floor(t * 2) % 2 === 0 }, 560, 640, { flip: true }); baronV(put_, t, 200, 60, 1000, { happy: true });

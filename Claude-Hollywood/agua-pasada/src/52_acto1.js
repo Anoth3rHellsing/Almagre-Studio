@@ -48,13 +48,13 @@ function sceneActo1(t) { T_ = t; SOL.on = 0;
     camSet(cEnc(1100, 900, 2.0, -100, 50, 450, -150)); plazaLluvia(t, { night: .5, items: put_ => { put_(930, () => puestoCalle(1100, 930, 'REFRESCOS TÉMPANO · A 4 °C', [120, 190, 230])); vecino(put_, t, 'tempano', { sad: true, talk: epHabla('tempano', t) }, 1180, 900, { flip: true }); } });
     postFx(t, { tone: [200, 210, 236], vig: .55 }); return; }
   /* la Reserva: el estanque crecido; Ramiro flota y se zambulle */
-  if (t < AC1.CUA[0]) { camSet(camKeys(t, [[AC1.RES[0], cEnc(0, 1500, 1.1, -60, 80, 300, -190)], [AC1.RES[1], cEnc(-60, 1600, 2.2, -40, 40, 900, -120)]]));
-    drawReserva(t, { ren: 1, dusk: .1, items: put_ => { const dive = seg(t, 163, 165), rx = lerp(-200, -80, seg(t, 150, 163)); put_(1600, () => { const P = poly3([[-560, -40, 1350], [560, -40, 1350], [560, -40, 2150], [-560, -40, 2150]]); if (P) { ctx.fillStyle = 'rgba(70,120,130,.6)'; ctx.fill(P); } });
-      if (dive < 1) put_(1600, () => { pxDraw('ramiro', ramF(t, { feet: false }), rx, -40 - 14 - dive * 30, 1600, { crop: Math.round(15 * (1 - dive)) || 1 }); posMark('ramiro', rx, 0, 1600, 30); }); } });
+  if (t < AC1.CUA[0]) { camSet(camKeys(t, [[AC1.RES[0], cEnc(360, 1700, 2.0, -30, 90, 1050, -340)], [AC1.RES[1], cEnc(360, 1700, 3.0, -30, 70, 1200, -300)]]));
+    drawReserva(t, { ren: 1, dusk: .1, items: put_ => { const dive = seg(t, 163, 165), rx = lerp(260, 420, seg(t, 150, 163)); put_(1720, () => { const P = poly3([[170, -40, 1360], [560, -40, 1360], [560, -40, 2140], [170, -40, 2140]]); if (P) { ctx.fillStyle = 'rgba(70,120,130,.6)'; ctx.fill(P); } });
+      if (dive < 1) put_(1700, () => { pxDraw('ramiro', ramF(t, { feet: false }), rx, 40 - 14 - dive * 30, 1700, { crop: Math.round(15 * (1 - dive)) || 1 }); posMark('ramiro', rx, 0, 1700, 30); }); } });
     for (let i = 0; i < 30; i++) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const x = hsh(i, 1) * W, y = ((hsh(i, 2) * H + t * 140 * U) % H); ctx.fillStyle = 'rgba(200,220,240,.25)'; ctx.fillRect(x, y, 1.4 * U, 12 * U); ctx.restore(); } T0();
     tint('70,80,120', .4); postFx(t, { tone: [200, 214, 236], vig: .55 }); return; }
   /* el cuartel con goteras */
-  if (t < AC1.NOCHE[0]) { const wide = cEnc(0, 640, 1.0, -150, 60, 0, -160), rosa = cEnc(-120, 560, 2.8, -70, 40, 240, -120), ram = cEnc(60, 560, 3.2, -30, 40, 260, -100), lab = cEnc(380, 640, 2.6, -70, 40, 300, -130), scr = cEnc(-20, CU.ZB, 1.7, -200, 30, 400, -200), toy = cEnc(350, 680, 6.0, -50, 20, 470, -60);
+  if (t < AC1.NOCHE[0]) { const wide = cEnc(-60, 600, 1.6, -110, 60, 150, -150), rosa = cEnc(-120, 560, 2.8, -70, 40, 240, -120), ram = cEnc(60, 560, 3.2, -30, 40, 260, -100), lab = cEnc(380, 640, 2.6, -70, 40, 300, -130), scr = cEnc(-20, CU.ZB, 1.7, -200, 30, 400, -200), toy = cEnc(350, 680, 6.0, -50, 20, 470, -60);
     camSet(plano(t, [[168, wide], [171.6, rosa], [177, ram], [179.4, rosa], [183, wide], [186.4, rosa], [190, lab], [193.8, toy], [200, lab], [203, ram], [206, wide], [212, scr], [220, wide]]));
     const tube = seg(t, 168, 170.6); fill('#000');
     drawCuartel(t, { screen: () => t > 210 ? scrNivel(t) : 'logo', lab: { noJar: true },

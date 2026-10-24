@@ -173,7 +173,7 @@ function almaLab(t, on = 1) { const { x, z } = AL.LAB; box3({ x0: x - 80, x1: x 
 /* ---------- la sala ---------- */
 function drawAlma(t, o = {}) {
   const mode = o.mode || 'noche', dia = mode === 'dia', LA = Array.isArray(o.lamps) ? o.lamps : null, lamps = LA ? Math.max(...LA) : (o.lamps ?? (dia ? 0 : 1)), lampI = i => LA ? (LA[i] ?? 0) : lamps;
-  almaSol(mode); lightsBegin(); T0();
+  almaSol(mode); if (o.shaft != null) SOL.shaft = o.shaft; lightsBegin(); T0();
   /* lo de fuera del ventanal */
   vplane(dia ? ALX.outD : ALX.outN, [-900, 300], [-900, 1000], -480, 60);
   /* techo, vigas y suelo */

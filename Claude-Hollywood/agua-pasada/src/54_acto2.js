@@ -40,9 +40,9 @@ function sceneActo2(t) { T_ = t; SOL.on = 1;
     rainScreen(t, .8, '150,170,210'); fadeTo('#000', 1 - clamp((t - 352 - i * 4.7) / .25)); return; }
   /* el corcho con los siete sobres; trueno; se va la luz */
   if (t < AC2.APAGON) { insCorcho(t, clamp((t - AC2.CORCHO[0]) / .5), Math.min(7, 1 + Math.floor((t - AC2.CORCHO[0]) / 1.4))); const fl = relampago(t, [387.8]); flashRelampago(fl, '255,255,255'); return; }
-  if (t < 400) { fill('#000'); return; }
+  if (t < 391) { fill('#000'); return; }
   /* camino del estanque, bajo la lluvia, con los sobres */
-  camSet(camKeys(t, [[400, cEnc(-100, 900, 1.4, -60, 70, 200, -150)], [AC2.END, cEnc(0, 1100, 1.6, -60, 70, 380, -150)]]));
-  drawReserva(t, { ren: 1, dusk: .9, items: put_ => { const u = seg(t, 400, 414); vecino(put_, t, 'ramiro', ramF(t, u < 1 ? waddle(t) : {}), lerp(-140, 20, u), lerp(700, 1250, u), { after: () => sobreW(lerp(-140, 20, u) + 20, 30, lerp(700, 1250, u) - 4, { k: .8 }) }); vecino(put_, t, 'lina', { ...(u < 1 ? andar(t) : {}) }, lerp(-280, -120, u), lerp(660, 1200, u), { after: () => paraguas(lerp(-280, -120, u) + 26, 0, lerp(660, 1200, u) - 2) }); } });
-  tint('30,40,90', .6); lluvia3D(t, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .65 }); fadeTo('#000', 1 - seg(t, 400, 401.5)); if (t > AC2.END - 1) fadeTo('#000', seg(t, AC2.END - 1, AC2.END));
+  camSet(camKeys(t, [[391, cEnc(-60, 900, 2.2, -60, 60, 400, -140)], [AC2.END, cEnc(0, 1150, 2.4, -60, 60, 640, -140)]]));
+  drawReserva(t, { ren: 1, dusk: .9, items: put_ => { const u = seg(t, 392, 414); vecino(put_, t, 'ramiro', ramF(t, u < 1 ? waddle(t) : {}), lerp(-140, 20, u), lerp(700, 1250, u), { after: () => sobreW(lerp(-140, 20, u) + 20, 30, lerp(700, 1250, u) - 4, { k: .8 }) }); vecino(put_, t, 'lina', { ...(u < 1 ? andar(t) : {}) }, lerp(-280, -120, u), lerp(660, 1200, u), { after: () => paraguas(lerp(-280, -120, u) + 26, 0, lerp(660, 1200, u) - 2) }); } });
+  tint('30,40,90', .6); lluvia3D(t, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .65 }); fadeTo('#000', 1 - seg(t, 391, 392.5)); if (t > AC2.END - 1) fadeTo('#000', seg(t, AC2.END - 1, AC2.END));
 }
