@@ -1081,3 +1081,37 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - diálogos sin solapes;
   - hojas de contacto de toda la película (una captura cada 3 s) y planos corregidos;
   - −15,4 LUFS integrados (−17,1 en la primera mitad, lenta, y −14,2 en la segunda, la batalla), pico 0,95.
+
+## Agua pasada v2 (rehecha en modo asistido, 18:15)
+- **«Escenas planas» casi siempre son decorados de un solo plano frente a la cámara.** La revisión de la v1 trajo quince notas, y la mitad eran lo mismo: fachada plana, presa sin laderas, dique pequeño, calabozo de rincón. La v2 rehízo menos decorados, pero en volumen:
+  - el exterior de A.L.M.A. es un edificio de esquina: chaflán hacia la cámara y dos fachadas que se alejan (una función `alfP(lado, u, y, salida)` da cualquier punto de cada fachada);
+  - la presa encaja entre tres capas de roca por lado, con bordes dentados, y lleva chorros en arco, aliviadero y regla;
+  - el dique es una muralla de sacos de verdad (tono propio por saco, costura, estacas, lona), con agua alta detrás;
+  - el calabozo es una sala propia con celdas, catre, lavabo, ventana enrejada y cono de luz.
+- **El modo asistido funciona si se dibuja antes de programar.** Tres bocetos de composición (presa, A.L.M.A. por fuera, dique) y tres variantes de la gabardina, como PNG, bastaron para que el usuario eligiera y corrigiera detalles («los toldos van alineados con la fachada») antes de construir nada.
+- **Lluvia que sube: un signo.** En este motor `y` crece hacia abajo. La gota debe ir de `CAM.y − 700` hacia abajo con `+ t · velocidad`; con el módulo restado, la lluvia subía.
+- **`destination-out` borra con la opacidad del relleno que haya.** Los recortes de la roca (bordes dentados) apenas borraban porque el último `fillStyle` era un degradado casi transparente. Antes de recortar: `g.fillStyle = '#000'`.
+- **`texShade` (multiply) rellena lo transparente.** Si se sombrea una textura después de recortarla, los huecos vuelven opacos. Primero se sombrea y luego se recorta.
+- **Un plano largo en profundidad necesita muchas tiras.** Las estanterías del archivo (2300 de largo) se veían torcidas con 40 tiras; con 180 quedan rectas. Y nada de líneas que empiecen detrás de la cámara: `PS` se recorta a 6 y las curva como un túnel. Recorta el punto de inicio a `CAM.z + 30`.
+- **Volumen real en vez de pintado.** Los montantes y los cantos de las baldas como `box3` delante de la textura dan más profundidad que pintarlos en ella.
+- **Rehacer sin tirar lo que funciona: una lista de cortes.** `EDL = [[inicioNuevo, finNuevo, inicioViejo | null, escenaNueva]]`.
+  - Los tramos viejos se dibujan con su tiempo viejo.
+  - Sus diálogos, rótulos y eventos de sonido se recolocan con la misma lista (`edlRemap`, `edlRemapEvents`); lo que cae fuera de un tramo se descarta solo.
+  - Dos trampas:
+    - la boca que habla debe mirar el tiempo nuevo (`CUR_T`), no el de la escena vieja;
+    - lo que depende de la historia (la gabardina de Ramiro) va por tiempo nuevo con una función (`ramCoat`).
+- **Beat 'em up con sprites pixel.** No hacen falta articulaciones:
+  - aplastar y estirar desde los pies (`flanAplasta`), girar y voltear;
+  - onomatopeyas ancladas al mundo (`ono`), chispas y salpicaduras;
+  - una cámara lateral cerca (ps ≈ 2);
+  - enemigos como **árbol de golpes**: cada nodo tiene su hora de golpe y dos hijos más pequeños. El Barón «evapora» por barrido (hora según x) y Témpano congela los que se marcan. Así cien gotas salen de ocho entradas de una tabla.
+- **El guiño de recreativa cuenta la historia.** La barra de vida del jefe (con barra fantasma que baja con retraso) y la de Ramiro, el «CONTINUE? 9…» cuando cae y el «INSERT COIN» que paga Don Tarifa («Esta la pago yo») convierten la llegada del equipo en un chiste que también emociona.
+- **Mira la altura del personaje antes de colocarlo.** Ramiro mide 40 (`ALTO.ramiro`), no 70. Colgado del pretil apenas asomaba el sombrero. Para esconder el cuerpo tras una pared es más fácil repintar ese trozo de pared encima del sprite que recortar.
+- **Una luz cerca de la cámara lo lava todo.** El radio de `LGT` escala con `PS(z)`: un foco a 30 cm de la cámara llena la pantalla de blanco. Aparta los focos de los planos cercanos. La ribera en tormenta ya trae neblina; con `mist: 0` y menos focos, el dique se lee.
+- **La motivación del traidor se siembra y se paga.** Rosa (el «síndrome del bombero pirómano»):
+  - una carta de PRESUPUESTO EN REVISIÓN en su mesa en el acto I;
+  - el cajón lleno de cartas en el acto III;
+  - un segundo de duda («Nadie dijo nada de inundar el pueblo») antes de cerrar la puerta.
+
+  Con eso, «Yo solo quería que nos necesitaran» del epílogo llega cargada.
+- **El puente entre dos tonos no se acelera.** El banco dura 35 s casi mudos: plano fijo, el charco, «Necesito ayuda», cinco segundos incómodos. El silbido de Beige es el primer golpe de la percusión nueva. Las llegadas van acortándose (9, 7, 6, 5, 4 s) y la batería acelera con ellas.

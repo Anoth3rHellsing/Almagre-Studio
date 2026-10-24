@@ -1,7 +1,7 @@
 /* =====================================================================
    AGUA PASADA · LOS TIEMPOS, LAS AYUDAS, EL PRÓLOGO (la Dirección) Y LOS TÍTULOS
    ===================================================================== */
-const PRO = { A: 0, BAJA: [6.0, 18.0], VALV: [54.0, 66.0], GOTA: 66.0, END: 80.0 };
+const PRO = { A: 0, BAJA: [6.0, 18.0], VALV: [54.0, 66.0], TEL: [53.6, 64.6], GOTA: 66.0, END: 70.0 };
 const TITS = { A: 80.0, END: 100.0 };
 const AC1 = { A: 100.0, SEV: 112.0, MONT: [124.0, 150.0], RES: [150.0, 168.0], CUA: [168.0, 220.0], NOCHE: [220.0, 240.0], END: 240.0 };
 const AC2 = { A: 240.0, ARCH: [240.0, 290.0], SELLOS: [[258.0, 266.4], [270.0, 274.0], [274.0, 278.0], [278.0, 282.0]], RONDA: [290.0, 366.0], CORCHO: [366.0, 390.0], APAGON: 388.6, END: 420.0 };
@@ -15,7 +15,7 @@ const LLU_FIN = 1000.0;
 /* ---------- v2: los tiempos nuevos (en tiempo de película nuevo) ---------- */
 const MOT = { A: 336.4, END: 354.4 }, DUDA = { A: 418.6, END: 428.6 }, LAG = { A: 481, END: 497 }, BAN = { A: 497, NECESITO: 524.0, RUEDAS: 532.0, SILBA: 546.0, END: 551 };
 const LLE = { A: 551, END: 588 }, PLAN = { A: 634, ENTRA: 638, END: 684 };
-const V = { A: 710, CUELGA: 772.0, NUEVA: 826.0, END: 840 };
+const V = { A: 710, CUELGA: 770.0, NUEVA: 821.0, END: 840 };
 const PR2 = { A: 840, GOTAS: [846, 902], JEFE: [902, 950], KO: 940, COIN: 950, TODOS: [950, 975], RUEDA: [975, 995], ULTIMA: 997, END: 1010 };
 const JUN = { A: 1060, END: 1075 };
 /* boca: ¿está hablando ahora este personaje? */
@@ -35,13 +35,14 @@ function paraguasSobre(x, y, z, col = [40, 40, 46], k = 1) { const p = PJ(x, -y,
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(p[0] - 14 * s, p[1] - 60 * s, 16 * s, 5 * s, -.3, 0, TAU); ctx.fill(); }
 /* ---------- EL PRÓLOGO: la Dirección ---------- */
 function sceneProlog(t) {
-  const desc = cEnc(-420, 470, 1.7, -200, 60, 160, -280), dais = cEnc(0, 840, 1.15, -150, 60, 0, -160), rosa = cEnc(-120, 640, 2.6, -70, 40, 260, -110), grif = cEnc(0, 840, 2.0, -200, 30, 300, -160), tank = cEnc(DR.TANK.x, DR.TANK.z, 3.6, -150, 40, 560, -150), drop = cEnc(DR.BUCKET.x, DR.BUCKET.z, 6.0, -40, 30, 420, -80);
+  const desc = cEnc(-420, 470, 1.7, -200, 60, 160, -280), dais = cEnc(0, 840, 1.15, -150, 60, 0, -160), rosa = cEnc(-120, 640, 2.6, -70, 40, 260, -110), grif = cEnc(0, 840, 2.0, -200, 30, 300, -160), tank = cEnc(DR.TANK.x, DR.TANK.z, 3.6, -150, 40, 560, -150), drop = cEnc(DR.BUCKET.x, DR.BUCKET.z, 6.0, -40, 30, 420, -80), tel = cEnc(150, 760, 4.4, -70, 30, 500, -110);
   SOL.on = 0;
-  camSet(plano(t, [[0, t2 => camKeys(t2, [[0, { ...desc, ty: desc.ty + 700 }], [6, desc]])], [6, t2 => { const q = drEscPos(seg(t2, ...PRO.BAJA)); return cEnc(q.x + 120, q.z, 1.7, -q.y - 70, 60, Math.min(q.z - 380, 480), Math.max(-q.y - 140, -400)); }], [18, dais], [24, grif], [30, rosa], [37, push(grif, 1.08)], [44, rosa], [47.6, push(grif, 1.2)], [54, tank], [66, drop], [74, dais]]));
+  camSet(plano(t, [[0, t2 => camKeys(t2, [[0, { ...desc, ty: desc.ty + 700 }], [6, desc]])], [6, t2 => { const q = drEscPos(seg(t2, ...PRO.BAJA)); return cEnc(q.x + 120, q.z, 1.7, -q.y - 70, 60, Math.min(q.z - 380, 480), Math.max(-q.y - 140, -400)); }], [18, dais], [24, grif], [30, rosa], [37, push(grif, 1.08)], [44, rosa], [47.6, push(grif, 1.2)], [53.4, tel], [57.8, grif], [60.2, tel], [64.6, drop]]));
   fill('#000');
   const u = seg(t, ...PRO.BAJA), P = drEscPos(u), rx = t < PRO.BAJA[1] ? P.x : lerp(-360, -150, seg(t, 18, 21)), rz = t < PRO.BAJA[1] ? P.z : lerp(480, 640, seg(t, 18, 21)), ry = t < PRO.BAJA[1] ? P.y : 0;
-  drawDireccion(t, { reveal: 0, hundir: sm(seg(t, ...PRO.VALV)) * .5, spinV: win(t, 52, 58) ? 2 : 0, pres: .4 + seg(t, 50, 66) * .4, grifo: { f: { talk: epHabla('grifo', t), angry: win(t, 48, 54), drip: Math.floor(t * 3) % 4, look: -1, turn: win(t, 52, 56) ? Math.floor(t * 6) % 4 : 0 } },
-    items: put_ => { vecino(put_, t, 'rosa', { ...(win(t, 6, 21) ? andar(t, .34) : {}) }, rx, rz, { y: ry, flip: t < 18 ? P.flip : false, after: () => { if (t > 20) expedienteW(rx + 30, 40, rz - 4, [60, 90, 150], { k: .9, sello: true }); } }); } });
+  drawDireccion(t, { reveal: 0, hundir: .2, spinV: 0, pres: .4 + seg(t, 50, 66) * .4, grifo: { f: { talk: epHabla('grifo', t), angry: win(t, 48, 54), drip: Math.floor(t * 3) % 4, look: -1, turn: 0, look: win(t, 53.6, 64.6) ? 1 : -1 } },
+    items: put_ => { put_(770, () => telBaquelita(t, 150, 770, win(t, ...PRO.TEL) ? (t < 55.6 ? 2 : 1) : 0));
+      vecino(put_, t, 'rosa', { ...(win(t, 6, 21) ? andar(t, .34) : {}) }, rx, rz, { y: ry, flip: t < 18 ? P.flip : false, after: () => { if (t > 20) expedienteW(rx + 30, 40, rz - 4, [60, 90, 150], { k: .9, sello: true }); } }); } });
   postFx(t, { tone: [200, 236, 226], vig: .7 });
   fadeTo('#000', 1 - seg(t, 0, 3)); if (t > PRO.END - 2) fadeTo('#000', seg(t, PRO.END - 2, PRO.END));
 }
@@ -61,3 +62,9 @@ function sceneTitulos(t) {
   rainScreen(t, .5 + .3 * seg(t, TITS.A, TITS.END), '150,190,220');
   fadeTo('#000', 1 - seg(t, TITS.A, TITS.A + .6)); if (t > TITS.END - 1) fadeTo('#000', seg(t, TITS.END - 1, TITS.END));
 }
+
+/* el altavoz de baquelita de la Dirección (la línea directa con Rejilla): st 2 suena (luz roja que parpadea), 1 habla (rejilla iluminada) */
+function telBaquelita(t, x, z, st) { box3({ x0: x - 30, x1: x + 30, y0: -90, y1: 0, z0: z - 20, z1: z + 20 }, { front: [40, 40, 44], top: [56, 56, 60], left: [30, 30, 34], right: [30, 30, 34] });
+  const p = PJ(x, -130, z - 21), s = PS(z); ctx.fillStyle = 'rgb(24,22,22)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 34 * s, 30 * s, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(70,60,50)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.stroke();
+  ctx.strokeStyle = st === 1 ? `rgba(255,214,140,${.5 + .5 * Math.abs(Math.sin(t * 18))})` : 'rgb(50,46,42)'; ctx.lineWidth = Math.max(.6, 2 * s); for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(p[0] - 24 * s, p[1] + k * 7 * s); ctx.lineTo(p[0] + 24 * s, p[1] + k * 7 * s); ctx.stroke(); }
+  const l = PJ(x, -96, z - 21); ctx.fillStyle = st === 2 && Math.floor(t * 6) % 2 ? 'rgb(255,60,50)' : 'rgb(80,30,30)'; ctx.beginPath(); ctx.arc(l[0], l[1], 5 * s, 0, TAU); ctx.fill(); if (st) LGT(p[0], p[1], 120 * s, st === 2 ? '255,60,50' : '255,214,140', .4); }
