@@ -12,7 +12,7 @@ function lluviaK(t) { if (t < 100) return .25 + .25 * seg(t, 0, 100); if (t < LL
 function lluvia3D(t, k = 1, o = {}) { if (k < .02) return; const n = Math.round((o.n ?? 260) * k), wind = o.wind ?? .18, col = o.col || '200,214,236';
   ctx.save(); ctx.lineCap = 'round';
   for (let i = 0; i < n; i++) { const z = CAM.z + 60 + hsh(i, 1) * (o.depth ?? 1600), sp = 900 + hsh(i, 2) * 300, L = 30 + hsh(i, 3) * 30, span = 1400 * (z - CAM.z) / 600;
-    const x = CAM.x + (hsh(i, 4) - .5) * span * 2, y0 = -((hsh(i, 5) * 1400 + t * sp) % 1400) + (CAM.y + 700) , p = PJ(x + wind * y0, y0, z), q = PJ(x + wind * (y0 - L), y0 - L, z), s = PS(z);
+    const x = CAM.x + (hsh(i, 4) - .5) * span * 2, y0 = ((hsh(i, 5) * 1400 + t * sp) % 1400) + (CAM.y - 700), p = PJ(x + wind * y0, y0, z), q = PJ(x + wind * (y0 - L), y0 - L, z), s = PS(z);
     ctx.strokeStyle = `rgba(${col},${(.18 + .3 * hsh(i, 6)) * Math.min(1, s * .8)})`; ctx.lineWidth = Math.max(.5, .7 * s); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); }
   ctx.restore(); }
 /* salpicaduras en el suelo (y = 0) en una caja B {x0,x1,z0,z1}: coronitas que nacen y se abren */
@@ -61,7 +61,7 @@ function llaveMaestra(t, x, y, z, R, ang, o = {}) { const c = PJ(x, -y, z), s = 
   ctx.strokeStyle = 'rgba(255,220,180,.35)'; ctx.lineWidth = r * .03; ctx.beginPath(); ctx.arc(0, 0, r * 1.02, -2.4, -1.2); ctx.stroke();
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ctx.strokeStyle = 'rgb(46,46,50)'; ctx.lineWidth = r * .08; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * .16, Math.sin(a) * r * .16); ctx.lineTo(Math.cos(a) * r * .95, Math.sin(a) * r * .95); ctx.stroke();
     ctx.fillStyle = 'rgb(120,48,40)'; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 1.1, Math.sin(a) * r * 1.1, r * .07, 0, TAU); ctx.fill(); }
-  ctx.fillStyle = 'rgb(70,70,76)'; ctx.beginPath(); ctx.arc(0, 0, r * .2, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(200,180,120)'; ctx.font = `700 ${Math.max(3, r * .1)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ABRIR ←  → CERRAR', 0, r * .55);
+  ctx.fillStyle = 'rgb(70,70,76)'; ctx.beginPath(); ctx.arc(0, 0, r * .2, 0, TAU); ctx.fill();
   ctx.restore(); }
 /* ---------- un chorro de agua a presión de A a B (px), con espuma ---------- */
 function chorroAgua(t, A, B, k = 1, wid = 1) { if (k < .02) return; const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), w0 = 10 * U * wid, w1 = 40 * U * wid;

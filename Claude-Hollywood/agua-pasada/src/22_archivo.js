@@ -30,15 +30,17 @@ function drawArchivo(t, o = {}) { archivoSol(); SOL.k = .9 * (o.moon ?? 1); ligh
   hplane(AVX.ceil, AV.X0, AV.X1, AV.ZF, AV.ZB, AV.Y0); hplane(AVX.floor, AV.X0, AV.X1, AV.ZF, AV.ZB, 0); solOn({ id: 'floor', t: 'h', y: 0, x0: -AV.AX, x1: AV.AX, z0: AV.ZF, z1: AV.ZB });
   vplane(AVX.back, [AV.X0, AV.ZB], [AV.X1, AV.ZB], AV.Y0, 0);
   /* las estanterías (caras hacia el pasillo) y la pared alta por encima, con la ventana */
-  vplane(AVX.shL, [-AV.AX, AV.ZF], [-AV.AX, AV.ZB], -AV.SH, 0); solOn({ id: 'shL', t: 'vx', x: -AV.AX, z0: AV.ZF, z1: AV.ZB, y0: -AV.SH, y1: 0 });
-  vplane(AVX.shR, [AV.AX, AV.ZB], [AV.AX, AV.ZF], -AV.SH, 0);
-  vplane(AVX.wall, [-AV.AX, AV.ZF], [-AV.AX, AV.ZB], AV.Y0, -AV.SH); solOn({ id: 'wl', t: 'vx', x: -AV.AX, z0: AV.ZF, z1: AV.ZB, y0: AV.Y0, y1: -AV.SH });
-  const W_ = AV.WIN, wl = (z0, z1, y0, y1) => vplane(AVX.wall, [AV.AX, z1], [AV.AX, z0], y0, y1, { u0: (AV.ZB - z1) / (AV.ZB - AV.ZF), u1: (AV.ZB - z0) / (AV.ZB - AV.ZF) });
+  vplane(AVX.shL, [-AV.AX, AV.ZF], [-AV.AX, AV.ZB], -AV.SH, 0, { n: 180 }); solOn({ id: 'shL', t: 'vx', x: -AV.AX, z0: AV.ZF, z1: AV.ZB, y0: -AV.SH, y1: 0 });
+  vplane(AVX.shR, [AV.AX, AV.ZB], [AV.AX, AV.ZF], -AV.SH, 0, { n: 180 });
+  vplane(AVX.wall, [-AV.AX, AV.ZF], [-AV.AX, AV.ZB], AV.Y0, -AV.SH, { n: 120 }); solOn({ id: 'wl', t: 'vx', x: -AV.AX, z0: AV.ZF, z1: AV.ZB, y0: AV.Y0, y1: -AV.SH });
+  const W_ = AV.WIN, wl = (z0, z1, y0, y1) => vplane(AVX.wall, [AV.AX, z1], [AV.AX, z0], y0, y1, { u0: (AV.ZB - z1) / (AV.ZB - AV.ZF), u1: (AV.ZB - z0) / (AV.ZB - AV.ZF), n: Math.max(8, Math.round((z1 - z0) / 20)) });
   wl(AV.ZF, W_.z0, AV.Y0, -AV.SH); wl(W_.z1, AV.ZB, AV.Y0, -AV.SH); wl(W_.z0, W_.z1, AV.Y0, W_.y0); wl(W_.z0, W_.z1, W_.y1, -AV.SH);
   { const P = poly3([[AV.AX + 4, W_.y0, W_.z0], [AV.AX + 4, W_.y0, W_.z1], [AV.AX + 4, W_.y1, W_.z1], [AV.AX + 4, W_.y1, W_.z0]]); if (P) { ctx.fillStyle = 'rgb(120,150,210)'; ctx.fill(P); } const n = SOL.n, Pk = (W_.y1 - W_.y0) / n; for (let k = 0; k < n; k++) { const y = W_.y0 + k * Pk, Q = poly3([[AV.AX + 2, y, W_.z0], [AV.AX + 2, y, W_.z1], [AV.AX + 2, y + Pk * (1 - SOL.open), W_.z1], [AV.AX + 2, y + Pk * (1 - SOL.open), W_.z0]]); if (Q) { ctx.fillStyle = 'rgb(40,44,60)'; ctx.fill(Q); } }
     const c = PJ(AV.AX, (W_.y0 + W_.y1) / 2, (W_.z0 + W_.z1) / 2); LGT(c[0], c[1], 300 * PS(W_.z0), '170,196,255', .35 * (o.moon ?? 1)); }
-  /* cantos de las baldas que sobresalen (dan volumen) */
-  for (const sx of [-1, 1]) for (let y = -AV.SH + 44; y < 0; y += 50) put(AV.ZF + 2, () => { const a = PJ(sx * AV.AX, y, AV.ZF + 2), b = PJ(sx * AV.AX, y, AV.ZB); ctx.strokeStyle = 'rgba(150,120,90,.5)'; ctx.lineWidth = Math.max(.5, PS(AV.ZF + 200) * 2); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+  /* volumen: montantes cada 160 y cantos de balda que sobresalen hacia el pasillo (cajas de verdad, no pintadas) */
+  for (const sx of [-1, 1]) { for (let z = AV.ZF + 160; z < AV.ZB; z += 160) put(z - 4, () => box3({ x0: sx < 0 ? -AV.AX : AV.AX - 18, x1: sx < 0 ? -AV.AX + 18 : AV.AX, y0: -AV.SH - 6, y1: 0, z0: z - 4, z1: z + 4 }, { front: [86, 62, 40], left: [60, 44, 30], right: [60, 44, 30] }));
+    for (let y = -AV.SH + 44; y < 0; y += 50) put(AV.ZF + 1, () => box3({ x0: sx < 0 ? -AV.AX : AV.AX - 14, x1: sx < 0 ? -AV.AX + 14 : AV.AX, y0: y, y1: y + 6, z0: AV.ZF, z1: AV.ZB }, { top: [120, 92, 62], bottom: [50, 36, 24], left: [104, 78, 52], right: [104, 78, 52] })); }
+  /* el riel de la escalera móvil, arriba en la estantería de la izquierda */ put(AV.ZF + 3, () => { const a = PJ(-AV.AX + 24, -AV.SH + 20, Math.max(AV.ZF + 20, CAM.z + 30)), b = PJ(-AV.AX + 24, -AV.SH + 20, AV.ZB); ctx.strokeStyle = 'rgb(150,120,70)'; ctx.lineWidth = Math.max(1, 3 * PS(600)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
   put(AV.ZB - 20, () => archivoArmario(t, o.drawer ?? 0));
   /* papeles por el suelo y una escalera de mano */
   put(1700, () => { for (let i = 0; i < 8; i++) { const x = (hsh(i, 1) - .5) * 300, z = 1500 + hsh(i, 2) * 700, P = poly3([[x - 12, -.5, z - 8], [x + 12, -.5, z - 6], [x + 10, -.5, z + 8], [x - 13, -.5, z + 6]]); if (P) { ctx.fillStyle = 'rgba(220,214,196,.8)'; ctx.fill(P); } } });

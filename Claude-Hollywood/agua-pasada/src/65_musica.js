@@ -83,16 +83,6 @@ function filmEventsAP() {
   at(AC4.ACTA[0] + .4, a => keys(a, 8)); for (let k = 0; k < 5; k++) at(AC4.ACTA[0] + 1.5 + k * 1.6, a => { tone(1700, a, .12, .02, 'triangle'); noiseHit(a + .1, .2, { type: 'bandpass', f: 900, vol: .05 }); }); at(AC4.SELLO, a => selloJ(a, 1.5));
   golpe(E, AC4.PLAN[0] + .4, 789.4, { v: .6, motif: true, bpm: 104 }); for (let k = 0; k < 7; k++) at(758 + k * 2.2, a => thump(a, .2, 300));
   at(790, a => { doorSlam(a, .5); vitoresAP(a + .6, 3, .5); }); at(804, a => quack(a, 1, 300)); at(806, a => cloth(a, .8, 1)); at(813.6, a => spyChord(a, .8, 2));
-  /* ACTO V: tormenta, el Grifo, las compuertas, la batalla (marcha), el duelo, la rueda, la última gota */
-  temaGrifo(E, 821, 856, { v: .6 }); at(AC5.ABREN, a => { chirridoRueda(a, 6, .8); boom(a + 3, .6); }); at(852, a => inundaP(a, 16, 1.1));
-  at(857, a => olaJ(a, 1.2)); marchaALMA(E, 868.2, 917.8, { v: .85 }); at(AC5.HIELO, a => hieloP(a, 1.4)); at(880, a => copiaP(a, 10, .8)); at(880.2, a => megafonoJ(a, .8)); for (let t = 884; t < 900; t += .55) at(t, a => thump(a, .2, 140));
-  at(890, a => secadorAP(a, 10, 1)); at(896, a => { clacE(a, 1); }); at(905, a => crujeHielo(a, 1)); at(AC5.GRIETA, a => { crujeHielo(a, 1.4); cristalesP(a + .2, 1); boom(a + .5, .8); }); at(916, a => { olaJ(a - 1, 1); boingJ(a + .1, 1.6); splash(a + .2, 1.2); });
-  at(918, a => { for (let k = 0; k < 20; k++) tone(1200 + hsh(k, 3) * 1400, a + k * .35, .1, .02, 'square'); noiseHit(a, 8, { type: 'highpass', f: 2500, vol: .03 }); }); at(926, a => vitoresAP(a, 3, .7));
-  theme(E, 930.2, 944.6, { drums: true, chords: true, v: .75, up: -2 }); at(942, a => { inundaP(a, 3.6, 1); }); at(AC5.CAE, a => whoosh(a, 2, 1, 2000, 300)); at(AC5.SUBE[0], a => secadorAP(a, 6, 1.2)); motivoBaron(E, 950.4, 1);
-  marchaALMA(E, 956, 971.6, { v: .7 }); at(956.4, a => monedasP(a, 5, 1.2)); at(958, a => hieloP(a, 1.2)); at(962.4, a => crujeHielo(a, 1)); at(965.4, a => { whoosh(a, .5, .8, 600, 2200); thump(a + 2.6, .6, 120); });
-  at(972, a => { chirridoRueda(a, 4, .6); }); for (const [, , , t0] of RUEDA_EQ) at(t0, a => { stepTap(a, 1, 900); tone(NT(62 + Math.round((t0 - 978) / 1.5) * 2), a + .2, .5, .03, 'triangle'); });
-  at(AC5.GIRA[0], a => chirridoRueda(a, 6, 1.4)); marchaALMA(E, 990, 999.5, { v: 1, mel: true }); at(997.6, a => chirridoRueda(a, 2, 1.6)); at(999.6, a => { clacE(a, 1.6); boom(a + .1, .7); });
-  at(AC5.ULTIMA, a => gotaP(a, 2.2)); at(1004.6, a => pad([50, 54, 57, 62, 66], a, 6, .9)); at(1006, a => vitoresAP(a, 3.6, .5));
   /* EPÍLOGO: el sol, el tema de Ramiro entero (en mayor, caja de música), el teléfono, la placa, «Ya no», el cuac */
   theme(E, EPI.A + .6, 1023.6, { drums: false, box: true, chords: true, v: .55, up: 3 }); at(1014.4, a => { for (let k = 0; k < 3; k++) tone(1400, a + k * .5, .3, .02, 'square'); }); at(1024.2, a => { for (const n of [79, 83, 86, 91]) mbox(n, a + (n - 79) * .03, .7); });
   at(1032, a => pad([45, 48, 52], a, 8, .5)); hiloMusical(E, 1040, 1049.6, .35); at(1042, a => { tone(1000, a, .1, .015, 'square'); noiseHit(a, .4, { type: 'bandpass', f: 2400, q: .6, vol: .025 }); }); at(1054, a => quack(a, 1, 300));

@@ -49,11 +49,23 @@ function drTanque(t, front, hundir) { const T_ = DR.TANK, z = front ? T_.z - T_.
   ctx.fillStyle = 'rgba(200,250,250,.1)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(a[0] + (b[0] - a[0]) * .15, a[1], (b[0] - a[0]) * .06, b[1] - a[1]);
   for (const y of [-T_.h, -T_.h * .5, -10]) { const p = PJ(T_.x - T_.r - 6, y, z), q = PJ(T_.x + T_.r + 6, y, z); ctx.fillStyle = 'rgb(176,136,64)'; ctx.fillRect(p[0], p[1] - 6 * s, q[0] - p[0], 12 * s); } }
 /* la escalera de caracol de hierro (peldaños alrededor de un poste) */
-function drEscalera(t, back) { const S = DR.STAIR, n = 24; for (let i = 0; i < n; i++) { const a = i / n * TAU * 1.6 + 1.2, y = -i * (-DR.Y0 / n), z = S.z + Math.sin(a) * S.r, x = S.x + Math.cos(a) * S.r; if ((Math.sin(a) > 0) !== back) continue;
-  const p0 = PJ(S.x, y, S.z), p1 = PJ(x, y, z), s = PS(z); ctx.strokeStyle = 'rgb(40,44,40)'; ctx.lineWidth = Math.max(1, 7 * s); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); ctx.strokeStyle = 'rgba(160,200,180,.25)'; ctx.lineWidth = Math.max(.5, 1.4 * s); ctx.beginPath(); ctx.moveTo(p0[0], p0[1] - 3 * s); ctx.lineTo(p1[0], p1[1] - 3 * s); ctx.stroke(); }
-  if (!back) { const a = PJ(S.x, DR.Y0, S.z), b = PJ(S.x, 0, S.z), s = PS(S.z); ctx.fillStyle = 'rgb(36,40,36)'; ctx.fillRect(a[0] - 4 * s, a[1], 8 * s, b[1] - a[1]); } }
-/* posición en la escalera (u 0 arriba … 1 abajo) */
-const drEscPos = u => { const S = DR.STAIR, a = (1 - u) * TAU * 1.6 + 1.2 + .3; return { x: S.x + Math.cos(a) * S.r * .7, y: (1 - u) * -DR.Y0 * .95, z: S.z + Math.sin(a) * S.r * .7, flip: Math.cos(a + PI / 2) < 0 }; };
+/* v2 · la escalera de pared: peldaños de hierro adosados a la pared izquierda (x −700), que bajan desde la trampilla del techo
+   (atrás, z 1080) hasta el suelo (delante, z 300). Del lado abierto (x −560), la zanca y una barandilla de tubo con postes.
+   Cada peldaño y cada tramo de barandilla van en la lista de profundidad por separado: quien baja queda siempre detrás de la barandilla. */
+const DRS = { X0: -700, X1: -560, ZT: 1080, ZB: 300, N: 24 };
+function drEscaleraPuts(put_, t) { const n = DRS.N, dz = (DRS.ZT - DRS.ZB) / n, rise = -DR.Y0 / n;
+  /* el hueco del techo, oscuro, con luz verdosa que cae */ put_(DRS.ZT + 40, () => { const P = poly3([[DRS.X0, DR.Y0 + 1, DRS.ZT - 60], [DRS.X1 + 20, DR.Y0 + 1, DRS.ZT - 60], [DRS.X1 + 20, DR.Y0 + 1, DRS.ZT + 60], [DRS.X0, DR.Y0 + 1, DRS.ZT + 60]]); if (P) { ctx.fillStyle = 'rgb(8,14,12)'; ctx.fill(P); } const c = PJ(-630, DR.Y0, DRS.ZT); LGT(c[0], c[1] + 40 * PS(DRS.ZT), 260 * PS(DRS.ZT), '120,255,200', .3); });
+  for (let i = 0; i < n; i++) { const z1 = DRS.ZT - i * dz, z0 = z1 - dz, y = DR.Y0 + (i + 1) * rise;
+    put_((z0 + z1) / 2 + 2, () => { box3({ x0: DRS.X0, x1: DRS.X1, y0: y, y1: y + 7, z0, z1 }, { top: [70, 78, 72], front: [40, 46, 42], right: [50, 56, 52], bottom: [30, 34, 30] });
+      /* la chapa estriada del peldaño */ const a = PJ(DRS.X0 + 10, y, (z0 + z1) / 2), b = PJ(DRS.X1 - 10, y, (z0 + z1) / 2); ctx.strokeStyle = 'rgba(160,200,180,.25)'; ctx.lineWidth = Math.max(.5, 1.2 * PS(z0)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+    /* la zanca del lado abierto (chapa inclinada bajo los peldaños) */
+    put_((z0 + z1) / 2 + 1, () => { const P = poly3([[DRS.X1, y + 7, z1], [DRS.X1, y + 7 - rise, z0 - .5], [DRS.X1, y + 40 - rise, z0 - .5], [DRS.X1, y + 40, z1]]); if (P) { ctx.fillStyle = 'rgb(44,50,46)'; ctx.fill(P); } });
+    /* la barandilla: tubo a 90 sobre la huella y un poste cada tres peldaños (delante de quien baja) */
+    put_(z0 - 40, () => { const s = PS(z0), a = PJ(DRS.X1 + 6, y - 90 - rise, z0), b = PJ(DRS.X1 + 6, y - 90, z1); ctx.strokeStyle = 'rgb(150,120,60)'; ctx.lineWidth = Math.max(1, 5 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      if (i % 3 === 0) { const p = PJ(DRS.X1 + 6, y - 90, z1), q = PJ(DRS.X1 + 6, y, z1); ctx.strokeStyle = 'rgb(120,96,50)'; ctx.lineWidth = Math.max(1, 4 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } }); }
+  /* la última barandilla: un poste al pie */ put_(DRS.ZB - 40, () => { const p = PJ(DRS.X1 + 6, -90, DRS.ZB), q = PJ(DRS.X1 + 6, 0, DRS.ZB); ctx.strokeStyle = 'rgb(120,96,50)'; ctx.lineWidth = Math.max(1, 5 * PS(DRS.ZB)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }); }
+/* posición en la escalera (u 0 arriba … 1 abajo): en medio del peldaño, de cara a la cámara */
+const drEscPos = u => ({ x: -632, y: (1 - u) * -DR.Y0, z: DRS.ZT - u * (DRS.ZT - DRS.ZB) - 14, flip: false });
 /* el estrado redondo del Grifo */
 function drEstrado(t, glow) { const D = DR.DAIS, pts = (y) => Array.from({ length: 28 }, (_, i) => { const a = i / 28 * TAU; return [D.x + Math.cos(a) * D.r, y, D.z + Math.sin(a) * D.r * .55]; });
   const side = poly3(pts(-D.h).slice(14).concat(pts(0).slice(14).reverse())); const top = poly3(pts(-D.h)); if (top) { ctx.fillStyle = 'rgb(70,80,72)'; ctx.fill(top); ctx.strokeStyle = 'rgb(176,136,64)'; ctx.lineWidth = Math.max(1, 3 * PS(D.z)); ctx.stroke(top); }
@@ -72,7 +84,7 @@ function drawDireccion(t, o = {}) {
   put(DR.ZB - 5, () => { for (let i = 0; i < 6; i++) drManometro(t, 380 + (i % 3) * 90, -300 + Math.floor(i / 3) * 80, DR.ZB - 6, (o.pres ?? .4) + i * .05, i); drValvula(420, -120, DR.ZB - 6, t * (o.spinV ?? 0)); drValvula(560, -120, DR.ZB - 6, -t * (o.spinV ?? 0)); });
   /* el tanque, la escalera, el estrado, el cubo de la gota */
   put(DR.TANK.z + DR.TANK.r, () => drTanque(t, false, o.hundir ?? 0)); put(DR.TANK.z - DR.TANK.r, () => drTanque(t, true));
-  put(DR.STAIR.z + DR.STAIR.r, () => drEscalera(t, true)); put(DR.STAIR.z - DR.STAIR.r, () => drEscalera(t, false));
+  drEscaleraPuts(put, t);
   put(DR.DAIS.z + DR.DAIS.r * .55, () => drEstrado(t, .4 + .6 * rv));
   put(DR.BUCKET.z, () => { cubo(DR.BUCKET.x, 0, DR.BUCKET.z, 'rgb(150,156,160)', { k: 2.2, full: true, water: true }); gotaCae(t, DR.BUCKET.x, DR.Y0 + 60, -38, DR.BUCKET.z, o.dripPer ?? 1); });
   /* el Grifo sobre el estrado: silueta en la oscuridad o iluminado */

@@ -8,7 +8,7 @@ Object.assign(MOODS, {
   grave: { cps: 12, every: 2, pitch: .8, wave: 'sine', vol: .06, dur: .09 },
 });
 const BG = { party: true }, RS = { spy: true, feet: true }, GF = { look: -1 };
-const DLG = [
+const DLG1 = [
   /* el prólogo: la Dirección */
   { t: 22.0, who: 'grifo', mood: 'grave', txt: 'Siete planes.', face: GF, hold: .3 },
   { t: 24.6, who: 'grifo', mood: 'grave', txt: 'Siete villanos.', face: GF, hold: .3 },
@@ -123,10 +123,10 @@ const DLG = [
   { t: 781.2, who: 'tetera', txt: 'Café para todos, cielos.', face: {}, hold: .4 },
   { t: 792.0, who: 'pipa', mood: 'prisa', txt: '¡Y nosotros sabemos hacer diques!', face: { happy: true }, hold: .1 },
   { t: 795.6, who: 'tito', mood: 'prisa', txt: '¡Por orden alfabético!', face: { happy: true }, hold: .2 },
-  { t: 799.2, who: 'prospero', txt: 'Almagre entero, agente.', face: { happy: true }, hold: .3 },
+  { t: 799.2, who: 'clemencia', txt: 'Almagre entero, agente.', face: { happy: true }, hold: .3 },
   { t: 803.8, who: 'ramiro', mood: 'tecnico', txt: '...Cuac.', face: { feet: true, quack: true }, hold: .4 },
   { t: 811.4, who: 'lina', txt: '¿Agente?', face: {}, hold: .1 },
-  { t: 813.2, who: 'ramiro', mood: 'tecnico', txt: 'A la presa.', face: RS, hold: .6 },
+  { t: 813.2, who: 'ramiro', mood: 'tecnico', txt: 'Al cuartel.', face: RS, hold: .6 },
   /* acto V */
   { t: 838.0, who: 'grifo', mood: 'grave', txt: 'Medianoche.', face: { ...GF, angry: true }, hold: .1 },
   { t: 840.4, who: 'grifo', mood: 'grave', txt: 'Abran.', face: { ...GF, angry: true }, hold: .5 },
@@ -158,31 +158,32 @@ const DLG = [
   { t: 1050.4, who: 'ramiro', mood: 'tecnico', txt: 'Lagos. Ramiro Lagos.', face: { ...RS, shades: true }, hold: .3 },
   { t: 1054.0, who: 'ramiro', mood: 'tecnico', txt: 'Cuac.', face: { ...RS, shades: true, quack: true }, hold: .8 },
 ];
-const LABELS = [
+const LABELS1 = [
   { t0: 8.0, t1: 12.0, big: 'NIVEL -7', small: 'A.G.U.A. · LA DIRECCIÓN', col: '#8affd0' },
   { t0: 100.8, t1: 104.0, big: 'TERCER DÍA DE LLUVIA', small: 'ALMAGRE', col: '#bfd4ff' },
   { t0: 241.0, t1: 244.4, big: '21:10', small: 'ARCHIVO DE A.G.U.A.', col: '#bfd4ff' },
   { t0: 420.6, t1: 423.6, big: '22:00', small: 'CUARTEL DE A.G.U.A.', col: '#8affd0' },
-  { t0: 700.6, t1: 703.6, big: '23:05', small: 'ALMACÉN CAUDAL & HIJOS', col: '#ffb0c8' },
+  { t0: 700.6, t1: 703.6, big: '23:00', small: 'ALMACÉN CAUDAL & HIJOS', col: '#ffb0c8' },
   { t0: 746.6, t1: 749.4, big: '23:20', small: 'ESTACIÓN A.L.M.A.', col: '#ffd84a' },
   { t0: 820.8, t1: 824.0, big: '00:00', small: 'PRESA DEL NORTE', col: '#bfd4ff' },
   { t0: 1010.6, t1: 1013.6, big: 'AL DÍA SIGUIENTE', small: 'ESTACIÓN A.L.M.A.', col: '#ffd84a' },
 ];
-const SEQ = [[0, sceneProlog], [TITS.A, sceneTitulos], [AC1.A, sceneActo1], [AC2.A, sceneActo2], [AC3.A, sceneActo3], [INTL.A, sceneInterludio], [AC4.A, sceneActo4], [AC5.A, sceneActo5], [EPI.A, sceneEpilogo], [CAR.A, sceneCartel]];
+const DLG = edlRemap(DLG1).concat(DLG2).sort((a, b) => a.t - b.t), LABELS = edlRemap(LABELS1, 't0', L => L.t1 - L.t0).concat(LABELS2);
+const SEQ = [[0, sceneProlog], [TITS.A, sceneTitulos], [AC1.A, sceneActo1], [AC2.A, sceneActo2], [AC3.A, sceneActo3], [INTL.A, sceneInterludio], [AC4.A, sceneActo4], [EPI.A, sceneEpilogo], [CAR.A, sceneCartel]];
 function drawSeqAP(t) { let i = 0; while (i < SEQ.length - 1 && t >= SEQ[i + 1][0]) i++; SEQ[i][1](t); }
 const FILM = {
-  DUR: CAR.END,
-  CHAPTERS: [[0, 'La Dirección'], [TITS.A, 'Títulos'], [AC1.A, 'La lluvia que no para'], [AC2.A, 'El archivo'], [AC3.A, 'La traición'], [INTL.A, 'Solo'], [AC4.A, 'A.L.M.A.'], [AC5.A, 'La presa'], [EPI.A, 'Agua pasada'], [CAR.A, 'Fin']],
+  DUR: DUR2,
+  CHAPTERS: [[0, 'La Dirección'], [70, 'Títulos'], [90, 'La lluvia que no para'], [196, 'El archivo'], [317, 'La traición'], [497, 'Solo'], [551, 'A.L.M.A.'], [710, 'En paralelo'], [840, 'La presa'], [1010, 'Agua pasada'], [1075, 'Fin']],
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"'],
-  load: [['Abriendo la Dirección…', () => { direccionPaint(); cuartelPaint(); }], ['Llenando el archivo de expedientes…', () => archivoPaint()], ['Encendiendo el neón de A.L.M.A.…', () => almaPaint()],
-    ['Subiendo a la Presa del Norte…', () => presaPaint()], ['Mojando Almagre…', () => { plazaPaint(); playaPaint(); reservaPaint(); NX.cart = paintCart(); }],
+  load: [['Abriendo la Dirección…', () => { direccionPaint(); cuartelPaint(); valvulasPaint(); }], ['Llenando el archivo de expedientes…', () => archivoPaint()], ['Encendiendo el neón de A.L.M.A.…', () => { almaPaint(); calabozoPaint(); }],
+    ['Subiendo a la Presa del Norte…', () => presaPaint()], ['Mojando Almagre…', () => { plazaPaint(); playaPaint(); reservaPaint(); oriPaint(); NX.cart = paintCart(); }],
     ['Afinando los bleeps…', () => { FILM.bleeps = dlgPrep(DLG).concat(...LABELS.map(labelBleeps)); }]],
   door: () => 0,
-  events: () => { const E = filmEventsAP(); for (const b of FILM.bleeps) E.push([b.t, a => bleep(a, b)]); return E; },
-  audioInit: () => filmAudioInitAP(), beds: (t, n) => filmBedsAP(t, n), fade: t => 1 - sm((t - (CAR.END - 2.4)) / 2.4),
+  events: () => { const E = edlRemapEvents(filmEventsAP()).concat(filmEventsV2()); for (const b of FILM.bleeps) E.push([b.t, a => bleep(a, b)]); return E; },
+  audioInit: () => filmAudioInitAP(), beds: (t, n) => filmBedsAP(t, n), fade: t => 1 - sm((t - (DUR2 - 2.4)) / 2.4),
   draw(t) {
     POS = {};
-    drawSeqAP(t);
+    drawEDL(t);
     dlgDraw(DLG, t, { anchor: d => POS[d.who] ?? 0 }); for (const L of LABELS) labelDraw(L, t);
   },
 };
