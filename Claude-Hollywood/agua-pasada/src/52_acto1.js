@@ -59,7 +59,7 @@ function sceneActo1(t) { T_ = t; SOL.on = 0;
     const tube = seg(t, 168, 170.6); fill('#000');
     drawCuartel(t, { screen: () => t > 210 ? scrNivel(t) : 'logo', lab: { noJar: true },
       items: put_ => { cuartelGoteras(put_, t);
-        vecino(put_, t, 'rosa', {}, -120, 560, { flip: t > 183 && t < 186 });
+        put_(660, () => mesaRosa(t, seg(t, 184.6, 185.2) * (1 - seg(t, 185.4, 186)), t < 185.2)); vecino(put_, t, 'rosa', {}, -120, 560, { flip: t > 183 && t < 186 });
         if (tube < 1) put_(CU.TUBE.z, () => { pxDraw('ramiro', ramF(t), CU.TUBE.x, 260 * (1 - tube), CU.TUBE.z); }); else vecino(put_, t, 'ramiro', ramF(t, { angry: win(t, 203, 206) }), 60, 560, { flip: true, who: 'ramiro' });
         if (t > 182) vecino(put_, t, 'lina', { wide: win(t, 183.4, 186) }, lerp(-480, -300, seg(t, 182, 183.4)), 520, {});
         vecino(put_, t, 'tetera', {}, 420, 700, { flip: true, y: 40 });

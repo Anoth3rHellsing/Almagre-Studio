@@ -8,7 +8,8 @@ const CASOS = [['LICENCIA PARA GRAZNAR', 'SÁBADO 7, 09:00'], ['SOLO SE NADA DOS
 function sceneActo2(t) { T_ = t; SOL.on = 1;
   /* el archivo */
   if (t < AC2.RONDA[0]) {
-    const si = AC2.SELLOS.findIndex(([a, b]) => t >= a && t < b); if (si >= 0) { const [a, b] = AC2.SELLOS[si], [caso, fecha] = CASOS[si]; insSello(t, clamp((t - a) / .3) * (1 - seg(t, b - .2, b)), caso, fecha, si ? a + .3 : a + 3.4, si); return; }
+    const si = AC2.SELLOS.findIndex(([a, b]) => t >= a && t < b); if (si === 3) { const [a, b] = AC2.SELLOS[si]; insFactura(t, clamp((t - a) / .3) * (1 - seg(t, b - .2, b)), seg(t, a + 1, a + 1.4)); return; }
+    if (si >= 0) { const [a, b] = AC2.SELLOS[si], [caso, fecha] = CASOS[si]; insSello(t, clamp((t - a) / .3) * (1 - seg(t, b - .2, b)), caso, fecha, si ? a + .3 : a + 3.4, si); return; }
     const walk = seg(t, 240, 252), lx = -50, lz = lerp(500, 1900, sm(walk)), rz = lz + 40, wide = cEnc(0, 1300, .9, -160, 60, 0, -170), near = cEnc(0, 1960, 2.4, -60, 40, 1420, -120), lina = cEnc(-40, 1940, 3.4, -50, 30, 1560, -100);
     camSet(plano(t, [[240, t2 => camKeys(t2, [[240, wide], [252, push(wide, 1.15)]])], [252, near], [255.6, lina], [266.4, near], [282, lina], [288.6, near]]));
     fill('#000');

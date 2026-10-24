@@ -1,6 +1,6 @@
 # Agua pasada · guion por tiempos (v2)
 
-Séptima película de Ramiro Lagos y la más grande de la serie. Viene después de *¡A la playa!*, y lo que Almagre aprendió allí (el dique, la cadena de cubos, el orden que salva) es lo que lo salva aquí. Horizontal, **17:20**.
+Séptima película de Ramiro Lagos y la más grande de la serie. Viene después de *¡A la playa!*, y lo que Almagre aprendió allí (el dique, la cadena de cubos, el orden que salva) es lo que lo salva aquí. Horizontal, **18:15**.
 
 > **v2, rehecha en modo asistido.** La v1 (18:00) tenía escenas planas, decorados básicos y un clímax sin pelea. Esta versión reconstruye sobre lo que funcionaba (el interior de A.L.M.A., el reparto, la música) y rehace lo demás. Las notas de la revisión están al final, en «Qué cambia respecto a la v1».
 
@@ -94,17 +94,17 @@ Todos al nivel de la habitación de Teo de *Entre el Vapor y el Bit*: luz por pe
 ## Escenas
 Las horas en pantalla: 21:10, 22:00, 22:40, 23:00, 23:15–23:58, 00:00, AL DÍA SIGUIENTE.
 
-### Prólogo · La llamada (0:00–0:55)
+### Prólogo · La llamada (0:00–1:10)
 1. La gota en el cubo, en negro: tic… tic. Abre a la Dirección, cámara bajando entre tuberías.
 2. Rosa baja por la escalera de pared con un expediente. Plano lateral: barandilla delante, ella detrás.
 3. Suena el teléfono de baquelita. Una manaza de latón lo coge. Solo se ve la silueta enorme del Grifo contra el tanque.
 4. Voz por el teléfono, con filtro (la Junta): «¿Ha fallado ya?». Grifo: «No». Junta: «Entonces haga que falle». Clic.
 5. El Grifo mira el plano de Almagre en el tanque. La gota cae. Negro.
 
-### Títulos (0:55–1:15)
+### Títulos (1:10–1:30)
 Una gota cae sobre agua negra. Las ondas dibujan **AGUA PASADA**. Contrabajo y lluvia.
 
-### Acto I · La lluvia que no para (1:15–2:55)
+### Acto I · La lluvia que no para (1:30–3:16)
 Se conserva la v1, más corta y con la lluvia ya cayendo hacia abajo.
 - Lola en la radio: «Tercer día de lluvia. Y mañana, más».
 - La fuente rebosa; Severino con su tabla: «Sube… y no baja».
@@ -112,14 +112,14 @@ Se conserva la v1, más corta y con la lluvia ya cayendo hacia abajo.
 - **Siembra de Rosa:** en su despacho, una carta de Rejilla con un sello rojo, PRESUPUESTO EN REVISIÓN. Rosa la guarda en un cajón al ver entrar a Ramiro. Le dice, sin mirarlo: «Una agencia sin casos es una agencia cerrada, agente».
 - Llega a la mesa de Ramiro un sobre mojado con lacre de gota. Dentro: «Mira tus casos».
 
-### Acto II · El archivo (2:55–4:50) · 21:10
+### Acto II · El archivo (3:16–5:17) · 21:10
 1. Pasillo del archivo nuevo, Lina con la linterna, rayas de luna. Ramiro sube por una escalera móvil.
 2. Insertos de sellos: cada expediente lleva la gota, con fecha del día antes del crimen.
 3. **Nuevo:** dentro de cada expediente, una factura grapada con un membrete gris: una rejilla y la palabra SINERGIA. «Pagado».
 4. Montaje corto bajo la lluvia: Beige, el Barón, Tarifa y Témpano enseñan el mismo sobre que recibieron antes de sus planes.
 5. El corcho: siete sobres. Lina: «Alguien de dentro». Trueno, se va la luz (2 s de negro como mucho).
 
-### Acto III · La traición (4:50–7:10) · 22:00
+### Acto III · La traición (5:17–8:17) · 22:00
 1. Ramiro lleva los sobres a Rosa. «Lo sé, agente. Lo he sabido siempre».
    - **Su motivo, sin maldad:** «¿Sabes cuántos casos tuvimos el año antes de que llegaras? Ninguno. Iban a cerrarnos». Abre el cajón: la carta de PRESUPUESTO EN REVISIÓN, y debajo muchas más, de todos los años. «Él nos daba villanos. Tú los parabas. Almagre se salvaba y nosotros seguíamos aquí. Nadie salía herido».
    - Ramiro: «Apagábamos los fuegos que encendíais vosotros». Rosa no contesta. Es la última vez que se miran hasta el epílogo.
@@ -129,10 +129,10 @@ Se conserva la v1, más corta y con la lluvia ya cayendo hacia abajo.
 5. La Tetera abre la rejilla de vapor: tubo, «solo cabe una tetera… y un pato». Lina se pliega («soy una caja»).
 6. Salen por el estanque. Plano de la laguna nueva bajo la lluvia. El Grifo, desde la presa, por radio: «Corran, agentes. El agua siempre encuentra un hueco».
 
-### Acto IV · A.L.M.A. y el plan (7:10–9:30) · 22:40 → 23:00
+### Acto IV · A.L.M.A. y el plan (8:17–11:50) · 22:40 → 23:20
 1. **Solo** (22:40). **El puente entre las dos mitades; no se acelera.** Unos 35 s casi sin música, solo lluvia.
-   - Plano general fijo: la plaza vacía y Ramiro empapado en un banco, sin gabardina, muy pequeño en el cuadro.
-   - Primer plano de un charco: su reflejo sin gabardina ni sombrero. Una gota lo rompe.
+   - Plano general fijo: la plaza vacía y Ramiro empapado en un banco, con la gabardina de A.G.U.A. chorreando, muy pequeño en el cuadro.
+   - Primer plano de un charco: su reflejo con la gabardina de A.G.U.A., la agencia que era mentira. Una gota lo rompe.
    - Lina se sienta a su lado y le pone el paraguas encima sin decir nada. Diez segundos de silencio.
    - Ramiro, muy bajo, por primera vez en la serie: «Necesito ayuda». Lina no contesta: lo mira.
    - Otro silencio, más largo de lo cómodo (unos 5 s). Solo la lluvia en el paraguas.
@@ -149,7 +149,7 @@ Se conserva la v1, más corta y con la lluvia ya cayendo hacia abajo.
    - 00:00 la presa: Témpano, Tarifa, Botones y Ramiro.
 8. Beige: «Cada uno hace una sola cosa. Pero la hace muy bien». Pipa y Tito, empapados en la puerta: «¡Y nosotros sabemos hacer diques!». Todo el pueblo detrás.
 
-### Acto V · En paralelo (9:30–12:30) · 23:15–23:58
+### Acto V · En paralelo (11:50–14:00) · 23:15–23:58
 Montaje cruzado con el reloj en pantalla en cada corte y la regla de nivel del río. Música: marcha de A.L.M.A. que va sumando los temas de cada villano.
 
 1. **El sacrificio (23:15).** Ramiro solo baja al cuartel de A.G.U.A., ya oscuro, con la gabardina beige. Recorre el pasillo de siempre por última vez.
@@ -163,10 +163,10 @@ Montaje cruzado con el reloj en pantalla en cada corte y la regla de nivel del r
 9. **La gabardina nueva (23:55).** Ramiro sale empapado. Lina, bajo el paraguas, le da la gabardina color ladrillo, cosida con la lona del toldo. Se la pone. El neón de A.L.M.A. se refleja en la placa.
 10. 23:58, Ramiro y el equipo de la presa suben por la carretera del cañón.
 
-### Acto VI · La presa (12:30–16:00) · 00:00
+### Acto VI · La presa (14:00–16:50) · 00:00
 Beat 'em up. Cámara lateral sobre la coronación, cortes rápidos, onomatopeyas, temblores en cada golpe. **Guiño arcade:** al entrar el jefe aparece arriba una barra de vida de recreativa, «GRAN GRIFO ▮▮▮▮▮▮▮▮», y abajo una pequeña para Ramiro.
 
-**Fase 1 · Las Gotas (12:30–13:30)**
+**Fase 1 · Las Gotas (14:06–15:02)**
 1. 00:00. Plano general del cañón: el Grifo en la coronación gira la llave hacia ABRIR. Las compuertas se levantan y el agua cae al valle.
 2. De los rebosaderos saltan las Gotas a la pasarela.
 3. Ramiro avanza a golpes. Cada Gota golpeada se parte en dos: ¡PLOC! ¡PLOC! Cada vez hay más.
@@ -174,7 +174,7 @@ Beat 'em up. Cámara lateral sobre la coronación, cortes rápidos, onomatopeyas
 5. El Barón llega con su chorro y evapora una fila de Gotas (¡PFFF!). Témpano congela otra (¡CRIC!) y Ramiro patea los cubitos por el borde.
 6. Las Copias se ablandan con la lluvia y se pliegan: «Cuec…».
 
-**Fase 2 · El Gran Grifo (13:30–14:50)**
+**Fase 2 · El Gran Grifo (15:02–15:50)**
 1. Aparece la barra del jefe. El Grifo abre el caño: el chorro a presión barre la pasarela. Ramiro esquiva saltando de farola en farola.
 2. El Grifo usa su manilla como garrote. Ramiro la esquiva, se mete bajo el caño y le da tres golpes: la barra baja.
 3. Persecución por la coronación hasta la llave maestra. El Grifo gira la manilla de su cabeza y crece la presión.
@@ -182,7 +182,7 @@ Beat 'em up. Cámara lateral sobre la coronación, cortes rápidos, onomatopeyas
 5. Rosa, en la caseta, tira de la palanca de emergencia. La regla del pueblo sube tres rayas. Silencio: solo la gota del Grifo.
 6. En pantalla parpadea **«CONTINUE? 9… 8… 7…»**.
 
-**Fase 3 · Todos (14:50–16:00)**
+**Fase 3 · Todos (15:50–16:50)**
 1. Una moneda entra en una ranura: ¡CLINC! Don Tarifa: «Esta la pago yo». **«INSERT COIN · PLAYER 2… 3… 4… 8 JOIN!»**
 2. El Barón sube a Ramiro con su aire caliente. Uno a uno, cada villano da su golpe:
    - Témpano congela el caño del Grifo (¡CRIC!): se agrieta y gotea;
@@ -195,17 +195,17 @@ Beat 'em up. Cámara lateral sobre la coronación, cortes rápidos, onomatopeyas
 5. La barra del Grifo se vacía. Su caño suelta la última gota… y no cae ninguna más. Se oxida en un fundido (`rust`). Para de llover.
 6. Abajo, en el dique, el agua se queda a un dedo de la última fila de sacos. Fermín en el último hueco: «Ya sé hacerlo». Vítores.
 
-### Epílogo · La comisaría al sol (16:00–16:45) · AL DÍA SIGUIENTE
+### Epílogo · La comisaría al sol (16:50–17:40) · AL DÍA SIGUIENTE
 Se conserva la v1, con estos cambios:
 - Ramiro lleva la gabardina ladrillo; la beige cuelga, seca y enmarcada, en la pared.
 - El calabozo es ya la sala nueva: Rosa tras los barrotes, luz cenital. «Yo solo quería que nos necesitaran». «Ya no».
 - Lina pone una maceta; Lola: «Hoy, sol».
 - Ramiro en su mesa con la luz de la persiana en la cara: «Lagos. Ramiro Lagos». «Cuac».
 
-### La Junta (16:45–17:00)
+### La Junta (17:40–17:55)
 Una sala gris de Rejilla en sombra. Tres archivadores. Suena el teléfono, nadie contesta. Una voz: «Ha vuelto a no fallar». Un cajón se cierra solo. Negro.
 
-### Cartel (17:00–17:20)
+### Cartel (17:55–18:15)
 El neón de A.L.M.A. sobre el ladrillo mojado al amanecer: **AGUA PASADA**, «Agua pasada no mueve molino». «Ramiro Lagos volverá… con A.L.M.A.».
 
 ## Sonido
@@ -242,3 +242,6 @@ Notas de la revisión de la v1, todas resueltas en este guion:
 ## Para el futuro
 - **Un beat 'em up de Ramiro, solo por las risas:** el guiño arcade de la presa (barra de vida, «CONTINUE?», «INSERT COIN») da para un especial entero. Ramiro y las Copias contra oleadas de secuaces de todas las películas, por fases y con jefe final.
 - **La Junta de Sinergia:** quién manda en Rejilla y por qué quiere Almagre.
+
+## Cómo se montó (v2)
+La v2 reutiliza tramos de la v1 sin tocar su código: una lista de cortes (`src/68_montaje.js`) dice qué tramo de la v1 va en cada momento de la película nueva, y los diálogos, rótulos y sonidos de esos tramos se recolocan solos. Las escenas nuevas (`57_v2.js`, `59_paralelo.js`, `60_presa.js`) van en tiempo nuevo; sus diálogos, rótulos y sonido están en `69_v2.js`.

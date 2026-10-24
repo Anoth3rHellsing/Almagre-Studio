@@ -92,5 +92,7 @@ function filmEventsAP() {
 }
 function clang(at, v = 1) { for (const [f, d, a] of [[880, .9, .05], [1320, .6, .03], [440, 1.1, .03]]) tone(f, at, d, a * v, 'triangle', f * .99); }
 function filmAudioInitAP() { AU.vol = 2.6; auBed('lluvia', AU.white, 'bandpass', 2600, .4); auBed('lluviaB', AU.brown, 'lowpass', 400, .6); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('room', AU.brown, 'lowpass', 180, .5); }
-function filmBedsAP(t, n) { const k = lluviaK(t), interior = win(t, 0, 80) || win(t, 168, 220) || win(t, 240, 290) || win(t, 420, 584) || win(t, 722, 820) || t >= EPI.A, ins = win(t, 352, 400) || win(t, 734, 746) || win(t, 918, 926) || win(t, 1024, 1030);
+function filmBedsAP(t, n) { const k = lluviaK(t), m = edlAt(t), o = m.old;
+  const interior = o !== null ? (win(o, 0, 80) || win(o, 168, 220) || win(o, 240, 290) || win(o, 420, 584) || win(o, 722, 820) || o >= EPI.A) : (win(t, 336, 355) || win(t, 418, 429) || win(t, 634, 684) || win(t, 710, 722) || win(t, 734, 746) || win(t, 760, 800) || win(t, 1060, 1075));
+  const ins = o !== null ? (win(o, 352, 400) || win(o, 734, 746) || win(o, 1024, 1030)) : (win(t, 344.2, 347.6) || win(t, 655, 673.4) || win(t, 946, 950));
   bedSet('hiss', .003, n); bedSet('lluvia', (interior ? .006 : .05) * k * (ins ? .4 : 1), n); bedSet('lluviaB', (interior ? .01 : .04) * k, n); bedSet('room', interior ? .02 : 0, n); }

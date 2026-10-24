@@ -24,7 +24,7 @@ function sceneActo4(t) { T_ = t; SOL.on = 0; const B = PZ.BENCHES[0], bx = B[0],
     postFx(t, { tone: [180, 190, 230], vig: .65 }); return; }
   /* el almacén por fuera: las puertas y el neón */
   if (t < AC4.DENTRO[0]) { const nf = seg(t, ...AC4.NEON), flick = nf > 0 && nf < 1 ? .7 : 0;
-    camSet(camKeys(t, [[700, cEnc(0, 1150, .55, -400, 100, -200, -180)], [722, cEnc(0, 1150, .75, -330, 90, 0, -170)]]));
+    camSet(camKeys(t, [[700, cEnc(0, 1150, .5, -520, 100, -300, -200)], [722, cEnc(0, 1150, .62, -470, 90, -120, -190)]]));
     fill('#000'); drawAlmaFuera(t, { neon: t > AC4.NEON[0] ? 1 : 0, flick: nf < 1 ? flick : 0, lit: seg(t, 705, 707), items: put_ => { const ws = seg(t, 700, 706);
       const grupo = [['caudal', -40, {}], ['ramiro', 60, ramF(T_)], ['lina', 150, {}], ['beige', -170, { party: true }], ['tempano', 260, {}], ['tarifa', -300, {}], ['duplex', 360, {}], ['botones', -420, { disp: '--' }]];
       grupo.forEach(([id, x, f], i) => { const z = lerp(400, 1000 - (i % 3) * 30, ws); vecino(put_, t, id, { ...f, ...(ws < 1 ? andar(t + i * .1) : {}) }, x, z, {}); }); baronV(put_, t, 480, 60, lerp(420, 980, ws), {}); } });
