@@ -1057,3 +1057,21 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - diálogos sin solapes;
   - hojas de contacto de toda la película (una captura cada 3–4 s) y planos corregidos;
   - −15,4 LUFS integrados, pico 0,95 (medido en dos mitades).
+
+## Agua pasada (séptima de Ramiro Lagos, slow burn de 18:00)
+- **Dieciocho minutos se sostienen con un reloj en pantalla.** Cada escena abre con un rótulo de hora (21:10, 22:00, 23:05, 23:20, 00:00, AL DÍA SIGUIENTE): el espectador sabe que todo pasa en una noche y la lentitud se lee como tensión, no como relleno. La lluvia hace lo mismo: `lluviaK(t)` sube durante toda la película y se corta en seco con la última gota (`LLU_FIN`).
+- **Pedir prestados módulos de tres películas multiplica los choques de nombres.** «Agua pasada» toma reparto, cosas, bóveda y música de «El Pato de Oro», «Al servicio secreto del estanque» y «¡A la playa!». Salieron tres choques:
+  - `DRX` (de «Desde Rejilla») → `DIRX`;
+  - `INT` (del motor) → `INTL`;
+  - `puesto` (de «Algo que traer») → `puestoCalle`.
+
+  Pasa `dupsBuild.py` cada vez que añadas un préstamo, no solo al final.
+- **Una función que no está en los préstamos solo aparece en el barrido.** `flanSquish` vivía en `20_castillos.js` de la playa, pero no en la lista de préstamos al principio: «not defined» solo en el instante en que se usa. Se copió con nombre propio (`flanAplasta`) para no depender de un módulo entero por una función.
+- **Las lámparas en un interior oscuro de ladrillo se suman.** Una lámpara colgante por mesa, con el radio y el alfa de una sola, quemó la comisaría en blanco. Con muchas luces, baja el radio y el alfa de cada `LGT` hasta que el ladrillo vuelva a leerse entre los conos.
+- **Los haces de sol junto a la ventana lavan el plano.** Con la cámara cerca del ventanal, los haces de `solShafts` se acumulan delante del objetivo y todo queda color crema (el plano de Rosa en el calabozo). `drawAlma` acepta `shaft` para bajarlos solo en ese plano (0,17 → 0,07).
+- **Las montañas lejanas se pintan en píxeles, en el horizonte.** Proyectar un lienzo de cordillera con `drawImage` en 3D daba cuentas raras y saltos con la cámara. `montesPx` las dibuja en el espacio de la pantalla anclándolas a la línea del horizonte.
+- **En la reserva, el estanque se encuadra desde arriba y a la derecha.** Con la cámara baja junto al puente, los arbustos y la barandilla tapaban a los personajes y salían franjas enormes. Funciona con `cEnc(360–380, 1700, 2–2,4, −30, 90, 1050–1200, −300 a −340)`, los personajes en z 1650–1700 y el agua solo en su franja de x.
+- **Un negro largo parece un vídeo roto.** El apagón tras el corcho duraba 11 s; se quedó en 2,4 s (388,6–391) y el miedo lo hace el trueno, no la pantalla negra.
+- **El pueblo que entra no se queda entre la cámara y el primer plano (otra vez).** Los vecinos que llegan a A.L.M.A. acababan en z 230–260, justo delante de la cámara del plano de Ramiro: una cesta y un sombrero de copa gigantes tapaban medio cuadro. Ahora terminan en z 470–520, detrás de él.
+- **Las hojas de contacto, con teselas de 480 px como mucho.** Una hoja de 80 capturas a 2400 px por tesela no se podía abrir para revisarla.
+- **Una traición sin vuelta necesita su última línea.** Rosa no se redime: termina en el calabozo de la comisaría que ayudó a fundar sin querer. Dos frases cortas («Yo solo quería que nos necesitaran» / «Ya no») cierran su arco sin explicar nada más.

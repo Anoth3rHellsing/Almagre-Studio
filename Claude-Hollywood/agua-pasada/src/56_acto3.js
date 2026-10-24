@@ -48,7 +48,7 @@ function sceneActo3(t) { T_ = t; SOL.on = 0;
         if (cage > 0) put_(560, () => jaula(-300, -40, 560, 680, lerp(-460, 0, cage * cage))); } });
     postFx(t, { tone: [200, 236, 226], vig: .65 }); fadeTo('#000', 1 - seg(t, 452, 453)); if (t > AC3.INTL[0] - .8) fadeTo('#000', seg(t, AC3.INTL[0] - .8, AC3.INTL[0])); return; }
   /* la sala de interrogatorios: la rejilla de vapor y la Tetera */
-  if (t < AC3.TUBO[0]) { const wide = cEnc(0, 520, 1.5, -100, 40, 0, -160), grate = cEnc(260, 740, 3.0, -60, 30, 380, -80);
+  if (t < AC3.TUBO[0]) { const wide = cEnc(60, 520, 2.3, -80, 40, 130, -140), grate = cEnc(260, 740, 3.0, -60, 30, 380, -80);
     camSet(plano(t, [[520, wide], [527, grate], [533.4, wide]]));
     fill('#000'); const gr = seg(t, ...AC3.REJ), go = seg(t, 541, 546);
     drawInterrogatorio(t, { grate: gr, steam: gr, swing: .12, items: put_ => { vecino(put_, t, 'lina', { sad: t < 528, wide: win(t, 528, 534), ...(go > 0 && go < 1 ? andar(t) : {}) }, lerp(-60, 240, go), lerp(560, 740, go), { a: 1 - seg(t, 545, 546) });
@@ -68,9 +68,9 @@ function sceneActo3(t) { T_ = t; SOL.on = 0;
     if (logo) tint('20,80,100', .5 * seg(t, AC3.LOGO[0], AC3.LOGO[1]));
     postFx(t, { tone: [200, 226, 220], vig: .65 }); fadeTo('#000', 1 - seg(t, 556, 556.4)); if (t > AC3.SALEN[0] - .8) fadeTo('#000', seg(t, AC3.SALEN[0] - .8, AC3.SALEN[0])); return; }
   /* salen al estanque; el remolino se traga la entrada */
-  camSet(camKeys(t, [[584, cEnc(0, 1700, 1.4, -60, 60, 700, -170)], [600, cEnc(0, 1700, 1.6, -60, 60, 820, -170)]]));
-  drawReserva(t, { ren: 1, dusk: .95, items: put_ => { put_(1760, () => { const P = poly3([[-560, -40, 1350], [560, -40, 1350], [560, -40, 2150], [-560, -40, 2150]]); if (P) { ctx.fillStyle = 'rgba(60,100,110,.7)'; ctx.fill(P); } remolino(t, 0, 1760, 300, 1 - seg(t, 592, 600)); });
-    const up = seg(t, 586, 589); for (const [id, x, f] of [['ramiro', -160, { feet: false }], ['lina', 0, { wide: true }], ['tetera', 160, {}]]) if (up > 0) put_(1600, () => { pxDraw(id, f, x, -40 - 40 + up * 26 + Math.sin(t * 2 + x) * 3, 1600, { crop: 14 }); posMark(id, x, 0, 1600, 30); }); } });
+  camSet(camKeys(t, [[584, cEnc(380, 1700, 2.4, -30, 90, 1100, -340)], [600, cEnc(380, 1700, 2.8, -30, 80, 1200, -320)]]));
+  drawReserva(t, { ren: 1, dusk: .95, items: put_ => { put_(1800, () => { const P = poly3([[170, -40, 1360], [560, -40, 1360], [560, -40, 2140], [170, -40, 2140]]); if (P) { ctx.fillStyle = 'rgba(60,100,110,.7)'; ctx.fill(P); } remolino(t, 380, 1800, 200, 1 - seg(t, 592, 600)); });
+    const up = seg(t, 586, 589); for (const [id, x, f] of [['ramiro', 250, { feet: false }], ['lina', 380, { wide: true }], ['tetera', 500, {}]]) if (up > 0) put_(1650, () => { pxDraw(id, f, x, 40 - 40 + up * 26 + Math.sin(t * 2 + x) * 3, 1650, { crop: 14 }); posMark(id, x, 0, 1650, 30); }); } });
   tint('30,40,90', .6); lluvia3D(t, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .65 }); fadeTo('#000', 1 - seg(t, 584, 585)); if (t > AC3.END - 1.5) fadeTo('#000', seg(t, AC3.END - 1.5, AC3.END));
 }
 /* ---------- INTERLUDIO: solo ---------- */
