@@ -1115,3 +1115,10 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 
   Con eso, «Yo solo quería que nos necesitaran» del epílogo llega cargada.
 - **El puente entre dos tonos no se acelera.** El banco dura 35 s casi mudos: plano fijo, el charco, «Necesito ayuda», cinco segundos incómodos. El silbido de Beige es el primer golpe de la percusión nueva. Las llegadas van acortándose (9, 7, 6, 5, 4 s) y la batería acelera con ellas.
+- **Verificado (v2):**
+  - barrido cada segundo sin errores;
+  - 6094 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto de toda la película (una captura cada 4 s) y planos corregidos;
+  - −15,5 LUFS integrados (−16,9 en la primera mitad y −14,5 en la segunda, la de la acción), pico 0,95;
+  - render a MP4 de 18:15.
