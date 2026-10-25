@@ -194,6 +194,8 @@ La voz base de cada personaje está en su ficha (`ELENCO[id].voz`). La caja admi
 - **La luz del sol trabaja solo en el rectángulo donde cae.** Componer un búfer a pantalla completa por receptor costaba más de 100 ms en CPU; con el rectángulo, unos 60.
 - **Sombra ambiente horneada**, no multiplicada cada cuadro.
 - **Papel, grano, viñeta y tono** en un solo lienzo que se arma al cambiar el tamaño.
+- **Las tiras de pared se recortan:** `vplane` arma cada tira con su borde más alto y la recorta al cuadrilátero real; sin eso, una pared muy en escorzo y cerca enseña el pie en dientes de sierra.
+- **El suelo llega a los pies de la cámara:** si la cámara está detrás del borde del suelo (`CAM.z + 12 < z0`), añade una franja delante con la misma textura; si no, debajo se ve el cielo.
 - **Las tiras del suelo se estiran:** son paralelogramos; el ancho sale del borde cercano (el más largo), así cubren la pantalla y dos trozos contiguos se solapan en vez de dejar triángulos vacíos.
 - **Luces aditivas y zoom:** el radio de `LGT` va en unidades de mundo; en un primer plano una luz cubre toda la pantalla. Bájale el alfa o el radio en los planos cerrados.
 - **Interiores:** unos 3 ms por cuadro con 30 ventanas completas en el travelling de la calle (CPU, 1080p); 48 ventanas en tarjeta, 1,1 ms. El velo de noche con capa `LGF` suma otros ~10 ms en CPU por la composición a pantalla completa.
