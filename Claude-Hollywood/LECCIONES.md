@@ -1138,3 +1138,9 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **La coreografía como datos.** Tres tablas: el recorrido de Ramiro (con los empujones dentro), sus movimientos `[hora, tipo, dirección]` y las gotas `[nace, x, lado, distancia, z, tamaño]` con lo que les pasa (golpes, ataques, cómo acaban). La posición de cada gota sale de una formación alrededor de Ramiro y, antes de cada golpe, se planta donde él estará en ese instante. De ahí salen también la lista de golpes (`IMP`), que mueve la cámara, el hit-stop, las onomatopeyas, el combo, los puntos y los sonidos.
 - **Un zoom de golpe es alrededor del centro de la pantalla.** Si solo se multiplica `CAM.zoom`, el desplazamiento `ty` no escala y, con cámaras picadas (`ty` grande), el personaje se sale del cuadro. Hay que multiplicar también `tx` y `ty`.
 - **Escala en la pelea.** Con la cámara lateral a ps 2 Ramiro (40 de alto) se perdía entre gotas más grandes que él. Gotas al 80 % y cámara a ps 2,9 en la fase 1; los derribos, a ras de suelo (ps 4,6).
+- **Verificado (v3):**
+  - barrido cada segundo sin errores;
+  - 6156 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto cada 6 s de toda la película y de la pelea golpe a golpe;
+  - −16,9 LUFS en la primera mitad y −14,5 en la segunda (≈ −15,5 integrados), pico 0,95.
