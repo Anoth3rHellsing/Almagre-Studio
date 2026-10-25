@@ -250,7 +250,7 @@ function almaFuera() { const LEN = Math.hypot(ALF.L[0] - ALF.X0, ALF.L[1] - ALF.
   ALX.facL = fach(741, -1); ALX.facR = fach(744, 1);
   ALX.facC = matBrick(ALF.X1 - ALF.X0, ALF.HT, { seed: 745, soot: 10, wash: .2 }); { const g = ALX.facC.g, Y = y => y + ALF.HT; g.fillStyle = 'rgb(150,140,126)'; g.fillRect(0, 0, ALX.facC.w, 34); for (const y of [-500, -1000]) g.fillRect(0, Y(y), ALX.facC.w, 14);
     g.fillStyle = 'rgb(200,190,170)'; g.font = '700 16px "Space Mono", monospace'; g.textAlign = 'center'; g.fillText('1962', ALX.facC.w / 2, Y(-1420)); texShade(ALX.facC, [40, 40, 80], .5); }
-  ALX.facA = matAsphalt(6000, 1400, { seed: 742 }); ALX.facS = matConcrete(6000, 1400, { seed: 743 }); texShade(ALX.facA, [30, 30, 60], .5); texShade(ALX.facS, [30, 30, 60], .45); }
+  ALX.facA = matAsphalt(6000, 1400, { seed: 742 }); ALX.facS = matConcrete(6000, 1400, { seed: 743 }); texShade(ALX.facA, [60, 60, 90], .35); texShade(ALX.facS, [50, 50, 80], .35); }
 /* el neón: vertical en el chaflán (A L M A, de arriba abajo, en una caja que sale de la esquina) y el letrero ESTACIÓN sobre la puerta */
 function almaNeon(t, on, flick = 0) { const f = on * (flick ? (Math.sin(t * 37) > -.2 ? 1 : .25) * (hsh(Math.floor(t * 9), 3) < flick ? .2 : 1) : 1), z0 = ALF.Z - 130, z1 = ALF.Z - 4;
   box3({ x0: -60, x1: 60, y0: -1300, y1: -560, z0, z1 }, { front: [26, 22, 30], left: [40, 34, 44], right: [40, 34, 44], bottom: [30, 26, 34] });
@@ -290,7 +290,8 @@ function drawAlmaFuera(t, o = {}) {
   { const w = 300, pts = [alfP(-1, ALF.LEN + 400, 0, w), alfP(-1, 0, 0, w), [ALF.X0 - w * .4, 0, Z - w], [ALF.X1 + w * .4, 0, Z - w], alfP(1, 0, 0, w), alfP(1, ALF.LEN + 400, 0, w), alfP(1, ALF.LEN + 400, 0, 0), alfP(1, 0, 0, 0), alfP(-1, 0, 0, 0), alfP(-1, ALF.LEN + 400, 0, 0)].map(p => [p[0], -14, p[2]]); const P = poly3(pts); if (P) { ctx.save(); ctx.clip(P); hplane(ALX.facS, -4000, 4000, -200, 2600, -14); ctx.restore(); }
     const C = poly3(pts.slice(0, 6).map(p => [p[0], -14, p[2]]).concat(pts.slice(0, 6).reverse().map(p => [p[0], 0, p[2] - 1]))); if (C) { ctx.fillStyle = 'rgb(76,76,86)'; ctx.fill(C); } }
   /* las dos fachadas y el chaflán */
-  vplane(ALX.facL, ALF.L.slice(), [ALF.X0, Z], -ALF.HT, 0, { u0: 1, u1: 0 }); vplane(ALX.facR, [ALF.X1, Z], ALF.R.slice(), -ALF.HT, 0);
+  /* tiras finas: cada tira es un paralelogramo y, con la pared muy en escorzo y cerca, las gruesas dejan el pie en dientes de sierra */
+  vplane(ALX.facL, ALF.L.slice(), [ALF.X0, Z], -ALF.HT, 0, { u0: 1, u1: 0, n: 260 }); vplane(ALX.facR, [ALF.X1, Z], ALF.R.slice(), -ALF.HT, 0, { n: 260 });
   vplane(ALX.facC, [ALF.X0, Z], [ALF.X1, Z], -ALF.HT, 0);
   /* la cornisa que sobresale por arriba */ for (const sd of [-1, 1]) { const P = poly3([alfP(sd, 0, -ALF.HT, 0), alfP(sd, ALF.LEN, -ALF.HT, 0), alfP(sd, ALF.LEN, -ALF.HT, 40), alfP(sd, 0, -ALF.HT, 40)]); if (P) { ctx.fillStyle = 'rgb(120,112,102)'; ctx.fill(P); } }
   almaDeposito(t);
@@ -313,7 +314,15 @@ function drawAlmaFuera(t, o = {}) {
   for (const [x, z] of [[560, ALF.ZC + 160], [640, ALF.ZC + 200]]) put(z, () => { const p = PJ(x, -14, z), s = PS(z); ctx.fillStyle = 'rgb(70,76,80)'; ctx.fillRect(p[0] - 18 * s, p[1] - 60 * s, 36 * s, 60 * s); ctx.fillStyle = 'rgb(90,96,100)'; ctx.fillRect(p[0] - 20 * s, p[1] - 64 * s, 40 * s, 6 * s); ctx.fillStyle = 'rgba(40,44,48,.8)'; for (let k = 0; k < 3; k++) ctx.fillRect(p[0] - 18 * s, p[1] - (14 + k * 16) * s, 36 * s, 2 * s); });
   put(620, () => { const c = PJ(260, 0, 620), s = PS(620); ctx.fillStyle = 'rgb(30,30,34)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], 60 * s, 14 * s, 0, 0, TAU); ctx.fill(); for (let i = 0; i < 14; i++) { const ph = (t * .35 + i / 14) % 1, p = PJ(260 + Math.sin(t + i) * 40 * ph, -ph * 700, 620), r = (30 + ph * 140) * s, g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, `rgba(210,206,220,${.16 * Math.sin(ph * PI)})`); g.addColorStop(1, 'rgba(210,206,220,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); } });
   /* el asfalto mojado refleja el neón vertical (franja larga, rota por las ondas) y los charcos */
-  if (nf > .05) { const c = PJ(0, 0, ALF.ZC - 20), s = PS(ALF.ZC); ctx.save(); ctx.globalCompositeOperation = 'screen'; for (let i = 0; i < 46; i++) { const y = c[1] + i * 5 * s * 3, w = 90 * s * (1 + i * .02) * (.7 + .3 * Math.sin(t * 2 + i * 1.7)), a = .22 * nf * (1 - i / 46); ctx.fillStyle = `rgba(255,100,170,${a})`; ctx.fillRect(c[0] - w / 2 + Math.sin(t * 3 + i * .9) * 12 * s, y, w, 3 * s * (1 + i * .06)); } ctx.restore(); }
+  /* el paso de cebra delante de la puerta, gastado, el bordillo mojado y la rejilla del sumidero */
+  for (let k = 0; k < 7; k++) { const x0 = -330 + k * 100, P = poly3([[x0, -.4, 120], [x0 + 52, -.4, 120], [x0 + 52, -.4, ALF.ZC - 30], [x0, -.4, ALF.ZC - 30]]); if (P) { ctx.fillStyle = `rgba(206,204,214,${.34 + .1 * hsh(k, 4)})`; ctx.fill(P); } }
+  { const P = poly3([[-4000, -.3, ALF.ZC - 60], [4000, -.3, ALF.ZC - 60], [4000, -.3, ALF.ZC - 4], [-4000, -.3, ALF.ZC - 4]]); if (P) { ctx.fillStyle = 'rgba(14,14,24,.45)'; ctx.fill(P); } }
+  { const P = poly3([[-700, -.5, ALF.ZC - 50], [-560, -.5, ALF.ZC - 50], [-560, -.5, ALF.ZC - 8], [-700, -.5, ALF.ZC - 8]]); if (P) { ctx.fillStyle = 'rgb(20,20,26)'; ctx.fill(P); ctx.strokeStyle = 'rgba(120,120,140,.6)'; ctx.lineWidth = 1; for (let x = -690; x < -560; x += 16) { const a = PJ(x, -.6, ALF.ZC - 48), b = PJ(x, -.6, ALF.ZC - 10); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } } }
+  /* el asfalto mojado: reflejos largos y temblorosos de las farolas y del neón (columnas suaves, no barras) */
+  { const refl = (x, zTop, col, a, w0) => { const c = PJ(x, 0, zTop), e = PJ(x, 0, CAM.z + 40), s = PS(zTop), h = Math.max(1, e[1] - c[1]); if (h < 2) return; ctx.save(); ctx.globalCompositeOperation = 'screen'; const n = 60;
+      for (let i = 0; i < n; i++) { const u = i / n, y = c[1] + u * h, w = w0 * s * (1 + u * 3) * (.75 + .25 * Math.sin(t * 2.3 + i * 1.3)); ctx.fillStyle = `rgba(${col},${a * (1 - u) * (.6 + .4 * Math.sin(t * 4 + i * 2.1))})`; ctx.fillRect(c[0] - w / 2 + Math.sin(t * 3 + i * .7) * 6 * s * (1 + u * 3), y, w, h / n + 1); } ctx.restore(); };
+    if (nf > .05) refl(0, ALF.ZC - 20, '255,100,170', .3 * nf, 90);
+    for (const x of [-900, 900]) refl(x + (x < 0 ? 40 : -40), ALF.ZC - 10, '255,196,120', .22, 40); }
   for (const [x, z, rx, rz, gx] of [[-300, 600, 240, 50, 0], [460, 420, 280, 60, -200], [-800, 800, 160, 34, 300]]) put(z + 50, () => charcoLluvia(t, x, z, rx, rz, { glow: [255, 110, 160], gx, rain: o.rain ?? 1, a: .6 }));
   if (o.items) o.items(put, t);
   flush();

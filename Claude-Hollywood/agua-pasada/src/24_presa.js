@@ -35,6 +35,7 @@ function rocaTex(w, h, o = {}) { const T = tex(w, h, o.d ?? .22), g = T.g, r = m
   if (o.teeth !== false) { g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= w + 40; x += 50 + r() * 120) g.lineTo(x, h * (.03 + r() * .1 + .12 * (.5 + .5 * Math.sin(x * .0015 + 1.3)))); g.lineTo(w, 0); g.closePath(); g.fill(); g.restore(); }
   return T; }
 function presaPaint() {
+  /* la grava mojada del fondo del valle (antes, un color plano) */ PRX.grava = matAsphalt(2000, 2000, { seed: 958 }); { const g = PRX.grava.g, r = mulberry32(959); for (let i = 0; i < 900; i++) { const x = r() * 2000, y = r() * 2000, w = 6 + r() * 22; g.fillStyle = `rgba(${r() < .5 ? '150,146,140' : '40,38,36'},${.25 + r() * .3})`; g.beginPath(); g.ellipse(x, y, w, w * .6, r() * 3, 0, TAU); g.fill(); } texShade(PRX.grava, [40, 44, 60], .45); }
   /* la cara de la presa: hormigón con tongadas, juntas entre bloques, manchas, musgo abajo, la regla de nivel y el rótulo */
   const FW = PR.X1 - PR.X0, FH = -PR.TOP; PRX.face = matConcrete(FW, FH, { seed: 951, c: [132, 134, 138], slab: 160, d: .3 }); const g = PRX.face.g, r = mulberry32(952);
   for (let y = 150; y < FH; y += 150) { g.fillStyle = 'rgba(30,34,38,.35)'; g.fillRect(0, y, FW, 4); g.fillStyle = 'rgba(200,200,204,.12)'; g.fillRect(0, y + 4, FW, 3); }
@@ -74,10 +75,14 @@ function chorroArco(t, x, y0, z0, k, o = {}) { if (k < .02) return; const L = (o
 function drawPresaFuera(t, o = {}) { lightsBegin(); T0(); const fl = o.flash ?? 0, op = o.gates ?? 0, spill = o.spill ?? .5;
   cieloTormenta(t, fl); montesPx(PRX.mont);
   /* el embalse asomando sobre la coronación */ { const P = poly3([[-2600, PR.TOP + 30, PR.ZC + 200], [2600, PR.TOP + 30, PR.ZC + 200], [2600, PR.TOP + 30, 9000], [-2600, PR.TOP + 30, 9000]]); if (P) { ctx.fillStyle = 'rgb(30,44,62)'; ctx.fill(P); } }
-  /* el suelo del valle y las orillas */ { const P = poly3([[-9000, 0, 200], [9000, 0, 200], [9000, 0, PR.ZC + 100], [-9000, 0, PR.ZC + 100]]); if (P) { ctx.fillStyle = 'rgb(24,26,30)'; ctx.fill(P); } }
+  /* el suelo del valle y las orillas */ for (let k = -5; k < 5; k++) { hplane(PRX.grava, k * 2000, k * 2000 + 2000, 200, 2200, 0); hplane(PRX.grava, k * 2000, k * 2000 + 2000, 2200, PR.ZC + 100, 0); if (CAM.z + 12 < 200) hplane(PRX.grava, k * 2000, k * 2000 + 2000, -1800, 206, 0); }
   /* el cuenco y el río que baja hacia la cámara */
   aguaCorre(t, [[-1500, -2, PR.ZE + 120], [1500, -2, PR.ZE + 120], [1100, -2, 2800], [-1100, -2, 2800]], mixc([34, 52, 70], [70, 100, 130], op), { sp: .2 + op * .4, n: 50, len: 160 });
-  aguaCorre(t, [[-1100, -1, 2800], [1100, -1, 2800], [1500, -1, 300], [-1500, -1, 300]], mixc([36, 54, 72], [62, 92, 120], op), { sp: .25 + op * .5, n: 80 });
+  aguaCorre(t, [[-1100, -1, 2800], [1100, -1, 2800], [1500, -1, 300], [o.road ? -700 : -1500, -1, 300]], mixc([36, 54, 72], [62, 92, 120], op), { sp: .25 + op * .5, n: 80 });
+  /* el camino de servicio por la orilla izquierda: losas, bordillo hacia el río y farolillos */
+  if (o.road) { { const P = poly3([[-1500, -3, -600], [-800, -3, -600], [-1100, -3, 2800], [-1500, -3, 2800]]); if (P) { ctx.save(); ctx.clip(P); hplane(PRX.walk, -1600, -700, -600, 2800, -3); ctx.restore(); } }
+    { const P = poly3([[-810, -18, -600], [-780, -18, -600], [-1090, -18, 2800], [-1120, -18, 2800]]); if (P) { ctx.fillStyle = 'rgb(120,122,128)'; ctx.fill(P); } }
+    for (let z = 400; z < 3400; z += 700) put(z, () => { const a = PJ(-1520, -160, z), b = PJ(-1520, 0, z), s = PS(z); ctx.fillStyle = 'rgb(24,26,30)'; ctx.fillRect(a[0] - 3 * s, a[1], 6 * s, b[1] - a[1]); ctx.fillStyle = 'rgba(255,214,150,.95)'; ctx.fillRect(a[0] - 8 * s, a[1] - 10 * s, 16 * s, 10 * s); LGT(a[0], a[1], 260 * s, '255,200,130', .4); LGT(b[0], b[1], 240 * s, '255,200,130', .25); }); }
   /* la cara de la presa en arco */ const n = 16; for (let i = 0; i < n; i++) { const xa = lerp(PR.X0, PR.X1, i / n), xb = lerp(PR.X0, PR.X1, (i + 1) / n); vplane(PRX.face, [xa, presaZ(xa)], [xb, presaZ(xb)], PR.TOP, 0, { u0: i / n, u1: (i + 1) / n, n: 1 }); }
   /* la coronación: pretil, farolas, torres, la rueda y la caseta */
   { const pts = []; for (let i = 0; i <= n; i++) { const x = lerp(PR.X0, PR.X1, i / n); pts.push(PJ(x, PR.TOP, presaZ(x) - 10)); } ctx.strokeStyle = 'rgb(150,152,158)'; ctx.lineWidth = Math.max(2, 30 * PS(PR.ZC)); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); }
@@ -138,10 +143,10 @@ function drawCorona(t, o = {}) { lightsBegin(); T0(); const fl = o.flash ?? 0, o
   /* el agua de los desagües cayendo bajo el pretil y la espuma que sube */
   if (op > .02) for (const gx of PR.TOW.concat([0])) { const a = PJ(gx - 160, 60, PR.CZ + 80), b = PJ(gx + 160, 2600, PR.CZ + 500); ctx.save(); const gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, `rgba(210,236,255,${.8 * op})`); gr.addColorStop(1, `rgba(230,246,255,${.12 * op})`); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore(); }
   /* el paseo, el pretil (y su canto) */
-  hplane(PRX.walk, -PR.WX, PR.WX, 150, PR.CZ, 0);
+  hplane(PRX.walk, -PR.WX, PR.WX, 150, PR.CZ, 0); /* la cámara está de pie en la corona: el paseo sigue bajo ella */ if (CAM.z + 12 < 150) hplane(PRX.walk, -PR.WX, PR.WX, 150 - (PR.CZ - 150), 156, 0);
   vplane(PRX.wall, [-PR.WX, PR.CZ], [PR.WX, PR.CZ], -110, 0); { const P = poly3([[-PR.WX, -110, PR.CZ], [PR.WX, -110, PR.CZ], [PR.WX, -110, PR.CZ + 30], [-PR.WX, -110, PR.CZ + 30]]); if (P) { ctx.fillStyle = 'rgb(150,152,156)'; ctx.fill(P); } }
-  /* la junta entre losas y el canal de desagüe del paseo */ for (let x = -PR.WX + 400; x < PR.WX; x += 400) { const a = PJ(x, 0, 150), b = PJ(x, 0, PR.CZ); ctx.strokeStyle = 'rgba(20,22,28,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
-  if ((o.ice ?? 0) > 0) { const P = poly3([[-PR.WX, -1, 150], [PR.WX, -1, 150], [PR.WX, -1, PR.CZ], [-PR.WX, -1, PR.CZ]]); if (P) { ctx.fillStyle = `rgba(200,230,250,${.45 * o.ice})`; ctx.fill(P); } }
+  /* la junta entre losas y el canal de desagüe del paseo */ for (let x = -PR.WX + 400; x < PR.WX; x += 400) { const a = PJ(x, 0, Math.max(CAM.z + 14, 150 - (PR.CZ - 150))), b = PJ(x, 0, PR.CZ); ctx.strokeStyle = 'rgba(20,22,28,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  if ((o.ice ?? 0) > 0) { const P = poly3([[-PR.WX, -1, 150 - (PR.CZ - 150)], [PR.WX, -1, 150 - (PR.CZ - 150)], [PR.WX, -1, PR.CZ], [-PR.WX, -1, PR.CZ]]); if (P) { ctx.fillStyle = `rgba(200,230,250,${.45 * o.ice})`; ctx.fill(P); } }
   if (op > .1) put(PR.CZ + 10, () => { for (let i = 0; i < 46; i++) { const gx = PR.TOW.concat([0])[i % 3], ph = (t * 1.2 + hsh(i, 1)) % 1, p = PJ(gx + (hsh(i, 2) - .5) * 400, -110 - ph * 340 * op, PR.CZ + 20), r = (10 + ph * 40) * PS(PR.CZ); ctx.fillStyle = `rgba(230,240,255,${.5 * (1 - ph) * op})`; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill(); } });
   for (const x of [-2200, -800, 800, 2200]) put(PR.CZ - 10, () => presaFarola(t, x, PR.CZ - 10, fl));
   put(PR.CZ + 5, () => presaBaranda(t));

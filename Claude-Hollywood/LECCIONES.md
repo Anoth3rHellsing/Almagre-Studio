@@ -1122,3 +1122,19 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - hojas de contacto de toda la película (una captura cada 4 s) y planos corregidos;
   - −15,5 LUFS integrados (−16,9 en la primera mitad y −14,5 en la segunda, la de la acción), pico 0,95;
   - render a MP4 de 18:15.
+
+## Agua pasada v3 (suelos que llegan a la cámara y una pelea de verdad)
+- **«El suelo no carga» = el suelo empieza delante de la cámara.** Los mapas compartidos (plaza, ribera, playa, coronación de la presa) ponían el suelo desde z 150; con la cámara más atrás, debajo se veía el cielo o un color plano. Regla: si `CAM.z + 12 < z0`, se añade una franja delante con la misma escala de textura (`hplane(T, x0, x1, z0 − largo, z0 + 6, y)`). Nada de rellenar con un polígono de color: se lee como una banda muerta.
+- **Paredes en escorzo con «pelos» o dientes de sierra: tiras de paralelogramo.** `vplane` pega cada tira como un paralelogramo; cuando los dos bordes de la tira miden distinto (pared muy en escorzo y cerca), el pie y la cabeza salen en sierra. Ahora el motor arma el paralelogramo con el borde más alto (cubre todo) y lo recorta al cuadrilátero real (ensanchado 1,2 px para que no queden rendijas). Cuesta un 5–20 % más en los planos con muchas paredes.
+- **Una fila de cosas en el suelo dice qué es el suelo.** El asfalto liso y oscuro delante de A.L.M.A. parecía un vacío; con paso de cebra, bordillo mojado, sumidero y reflejos temblorosos de farolas y neón se lee como calle. Los reflejos en franjas separadas parecían una escalera: mejor columnas finas pegadas.
+- **Personajes que caminan «dentro» del río.** Antes de poner a alguien en un decorado grande, mira qué hay bajo sus pies: el equipo iba por el agua. Camino de servicio en la orilla y cámara más baja.
+- **Una pelea no es «se acerca y la parte».** Lo que la hace intensa (y se puede escribir como tablas en función de `t`):
+  - **los enemigos atacan**: amago con «!» y cuerpo encogido, embestida estirada con líneas de velocidad, vuelta a su sitio; el protagonista recibe, sale despedido, parpadea y a veces cae al suelo;
+  - **variedad de golpes**: carrerilla, combo con gancho que lanza al aire, coz, salto que hace chocar a dos, patada voladora, giro contra un corro, agarre y lanzamiento en bolera;
+  - **cada golpe fuerte congela la acción** un instante (hit-stop: `tf = hitStop(t)` devuelve la hora del golpe durante 0,05–0,13 s) y empuja la cámara;
+  - **cuadro de impacto** en los golpes grandes: destello y líneas de foco hacia el punto;
+  - **jefe con ataques avisados**: cada ataque se anuncia (tiembla, «!», mofletes) y se puede esquivar o devolver;
+  - **HUD que cuenta la pelea**: vida que baja, combo, puntos, «ROUND 1», «¡OLEADA SUPERADA!», «¡CUIDADO! JEFE».
+- **La coreografía como datos.** Tres tablas: el recorrido de Ramiro (con los empujones dentro), sus movimientos `[hora, tipo, dirección]` y las gotas `[nace, x, lado, distancia, z, tamaño]` con lo que les pasa (golpes, ataques, cómo acaban). La posición de cada gota sale de una formación alrededor de Ramiro y, antes de cada golpe, se planta donde él estará en ese instante. De ahí salen también la lista de golpes (`IMP`), que mueve la cámara, el hit-stop, las onomatopeyas, el combo, los puntos y los sonidos.
+- **Un zoom de golpe es alrededor del centro de la pantalla.** Si solo se multiplica `CAM.zoom`, el desplazamiento `ty` no escala y, con cámaras picadas (`ty` grande), el personaje se sale del cuadro. Hay que multiplicar también `tx` y `ty`.
+- **Escala en la pelea.** Con la cámara lateral a ps 2 Ramiro (40 de alto) se perdía entre gotas más grandes que él. Gotas al 80 % y cámara a ps 2,9 en la fase 1; los derribos, a ras de suelo (ps 4,6).

@@ -166,21 +166,32 @@ Montaje cruzado con el reloj en pantalla en cada corte y la regla de nivel del r
 ### Acto VI · La presa (14:00–16:50) · 00:00
 Beat 'em up. Cámara lateral sobre la coronación, cortes rápidos, onomatopeyas, temblores en cada golpe. **Guiño arcade:** al entrar el jefe aparece arriba una barra de vida de recreativa, «GRAN GRIFO ▮▮▮▮▮▮▮▮», y abajo una pequeña para Ramiro.
 
-**Fase 1 · Las Gotas (14:06–15:02)**
+**Fase 1 · Las Gotas (14:06–15:02)** (v3: rehecha para que sea una pelea, no un paseo)
 1. 00:00. Plano general del cañón: el Grifo en la coronación gira la llave hacia ABRIR. Las compuertas se levantan y el agua cae al valle.
-2. De los rebosaderos saltan las Gotas a la pasarela.
-3. Ramiro avanza a golpes. Cada Gota golpeada se parte en dos: ¡PLOC! ¡PLOC! Cada vez hay más.
-4. Dúplex desde la caseta: «¡Copia, por favor!». Saca una tira de Ramiros Copia grises («¡Cuec!») que se lanzan a la pelea. Coreografía en lateral: patadas, cabezazos, saltos.
-5. El Barón llega con su chorro y evapora una fila de Gotas (¡PFFF!). Témpano congela otra (¡CRIC!) y Ramiro patea los cubitos por el borde.
-6. Las Copias se ablandan con la lluvia y se pliegan: «Cuec…».
+2. Las Gotas saltan el pretil por oleadas y rodean a Ramiro. Primer plano: «ROUND 1 · ¡PELEA!».
+3. Las Gotas atacan: se encogen con un «!» rojo encima (el aviso) y embisten estiradas. Si le pillan, Ramiro sale despedido y parpadea; dos veces acaba en el suelo, con cámara a ras de suelo.
+4. Lo que hace Ramiro, por orden:
+   - puñetazo con carrerilla y líneas de velocidad (¡POW!);
+   - combo de tres con gancho que lanza la gota al aire, donde revienta (¡PAF! ¡PAF! ¡ZAS! ¡PLOC!);
+   - una le pilla por la espalda (¡CHOF!) y responde con una coz (¡PUM!);
+   - dos le embisten a la vez desde los lados: salta, chocan entre ellas y se funden en un **Gotón** que lo tumba (¡SPLASH!);
+   - se levanta y revienta el Gotón con una patada voladora (cuadro de impacto con líneas de foco);
+   - le rodea un corro de seis: giro de gabardina (¡ZAS!), plano desde arriba;
+   - agarra una gota, la levanta y la lanza en bolera contra tres (¡STRIKE!), con la cámara siguiendo el lanzamiento.
+5. Dúplex desde la caseta: «¡Copia, por favor!». Las Copias corren a su gota y la despejan (¡CUEC!) mientras Ramiro hace otro combo y otra carrerilla.
+6. La tercera oleada lo acorrala: dos golpes y al suelo. Cuando ya no se levanta, el Barón barre la pasarela con aire caliente y las evapora (¡PFFF!).
+7. Témpano congela las últimas (¡CRIC!) y Ramiro patea un cubito por el borde (¡GOOOL!). «¡OLEADA SUPERADA!». Las Copias se ablandan con la lluvia: «Cuec…».
+8. Encima, el HUD de recreativa: su barra de vida (baja con cada golpe), el contador de combo («4 GOLPES · ¡GENIAL!») y los puntos («1UP 0006500»).
 
 **Fase 2 · El Gran Grifo (15:02–15:50)**
-1. Aparece la barra del jefe. El Grifo abre el caño: el chorro a presión barre la pasarela. Ramiro esquiva saltando de farola en farola.
-2. El Grifo usa su manilla como garrote. Ramiro la esquiva, se mete bajo el caño y le da tres golpes: la barra baja.
-3. Persecución por la coronación hasta la llave maestra. El Grifo gira la manilla de su cabeza y crece la presión.
-4. El chorro lanza a Ramiro por el borde. Queda colgado de la barandilla sobre el abismo. Su barra se vacía.
-5. Rosa, en la caseta, tira de la palanca de emergencia. La regla del pueblo sube tres rayas. Silencio: solo la gota del Grifo.
-6. En pantalla parpadea **«CONTINUE? 9… 8… 7…»**.
+1. Bandas rojas: «¡CUIDADO! JEFE». Aparece la barra del jefe. «¿Un pato? ¿Contra el agua?» «Contra usted.»
+2. El chorro a presión barre la pasarela: Ramiro salta la primera pasada, la segunda le pilla (¡SPLASH!) y salta la tercera.
+3. Carrera bajo el caño y cuatro golpes, el último un gancho (¡KAPOW!, cuadro de impacto).
+4. **El pisotón**, avisado: el Grifo tiembla y se encoge con un «!», salta y cae (¡BRUM!). Salen dos ondas de agua por el suelo: Ramiro salta la primera; la segunda lo tumba.
+5. **Las balas de agua**, avisadas (se le hinchan los mofletes): rueda bajo la primera, salta la segunda y devuelve la tercera de un puñetazo (¡TOMA!).
+6. La furia: el Grifo va a la llave, la gira a tope y el chorro crece hasta lanzar a Ramiro por el borde. Queda colgado de la barandilla sobre el abismo. Su barra se vacía.
+7. Rosa, en la caseta, tira de la palanca de emergencia. La regla del pueblo sube tres rayas. Silencio: solo la gota del Grifo.
+8. En pantalla parpadea **«CONTINUE? 9… 8… 7…»**.
 
 **Fase 3 · Todos (15:50–16:50)**
 1. Una moneda entra en una ranura: ¡CLINC! Don Tarifa: «Esta la pago yo». **«INSERT COIN · PLAYER 2… 3… 4… 8 JOIN!»**

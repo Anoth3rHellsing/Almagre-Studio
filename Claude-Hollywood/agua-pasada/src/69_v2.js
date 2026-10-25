@@ -150,9 +150,9 @@ function filmEventsV2() { const E = [], at = (t, f) => E.push([t, f]);
   for (let t = 827; t < 839; t += .5) at(t, a => stepTap(a, .4, 700));
   /* la presa */ for (const t of [842.0, 870.4, 906.2, 936.6, 960.4]) at(t + .3, a => truenoJ(a, 1)); at(840.6, a => chirridoRueda(a, 2.4, .9)); at(841.4, a => { inundaP(a, 4.6, 1.2); boom(a + 1, .6); });
   jefeMusica(E, 846, 932.4, { v: .75 });
-  { const walk = n => { if (n.hit) at(n.hit, a => { plocP(a, 1); golpeP(a, .6); }); const te = gotaEvap(n); if (te && !n.hit && n.k >= .7) at(te, a => pfffP(a, .9)); if (n.freeze) at(n.freeze, a => hieloP(a, .8)); if (n.kick) at(n.kick, a => { golpeP(a, 1); whoosh(a + .1, 1, .8, 900, 300); }); n.kids.forEach(walk); }; GOTAS.forEach(walk); }
+  peleaSonidos(at);
   at(866.6, a => copiaP(a, 1.8, 1)); for (let i = 0; i < 5; i++) at(868 + i * .4, a => quack(a, .6, 240)); at(886, a => secadorAP(a, 6, 1.2)); at(898.6, a => { for (let k = 0; k < 4; k++) quack(a + k * .3, .3, 180 - k * 20); });
-  at(909, a => chorroP(a, 7, 1)); for (const t of [910.4, 912.4, 914.4]) at(t, a => whoosh(a, .5, .7, 600, 1400)); for (const t of [919.8, 920.4, 921.0]) at(t, a => golpeP(a, 1.3)); at(924, a => { chirridoRueda(a, 8, .6); chorroP(a + 1, 9, 1.2); });
+  at(909, a => chorroP(a, 7, 1));
   at(932.6, a => { boom(a, 1); whoosh(a, 1.4, 1.2, 2000, 300); }); at(936, a => sirenaP(a, 10, 1)); for (let t = 940.4; t < 946; t += 1) at(t, a => gotaP(a, 1.4)); for (let k = 0; k < 5; k++) at(946 + k * .8, a => tickP(a, 1));
   at(950, a => { monedaP(a, 1.2); clang(a + .2, .4); }); at(951, a => joinP(a, 1)); at(952.4, a => joinP(a, 1.1));
   marchaALMA(E, 953, 975, { v: .9, mel: true }); at(953.2, a => secadorAP(a, 2, 1)); at(956, a => { clang(a, 1.2); boom(a, .5); }); at(959, a => hieloP(a, 1.4)); at(959.4, a => monedasP(a, 2, 1.2));

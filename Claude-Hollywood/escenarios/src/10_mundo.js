@@ -50,7 +50,12 @@ function vplane(T, a, b, y0, y1, o = {}) {
     if (Math.min(za, zb) - CAM.z < 8) continue;
     const p0 = PJ(xa, y0, za), p1 = PJ(xb, y0, zb), p2 = PJ(xa, y1, za);
     if (Math.max(p0[0], p1[0]) < -SW / 2 - 2 || Math.min(p0[0], p1[0]) > SW / 2 + 2) continue;
-    texStrip(T, lerp(u0, u1, f0), lerp(u0, u1, f1), v0, v1, p0, p1, p2);
+    if (flat) { texStrip(T, lerp(u0, u1, f0), lerp(u0, u1, f1), v0, v1, p0, p1, p2); continue; }
+    /* en escorzo los dos bordes de la tira miden distinto: el paralelogramo se arma con el más alto (cubre todo)
+       y se recorta al cuadrilátero de verdad; si no, el pie de la pared sale en dientes de sierra */
+    const p3 = PJ(xb, y1, zb), hl = p2[1] - p0[1], hr = p3[1] - p1[1], q2 = Math.abs(hr) > Math.abs(hl) ? [p0[0] + p3[0] - p1[0], p0[1] + hr] : p2, e = 1.2 / U, sg = p1[0] >= p0[0] ? 1 : -1;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(p0[0] - e * sg, p0[1]); ctx.lineTo(p1[0] + e * sg, p1[1]); ctx.lineTo(p3[0] + e * sg, p3[1]); ctx.lineTo(p2[0] - e * sg, p2[1]); ctx.closePath(); ctx.clip();
+    texStrip(T, lerp(u0, u1, f0), lerp(u0, u1, f1), v0, v1, p0, p1, q2); ctx.restore();
   }
   ctx.globalAlpha = 1;
 }
