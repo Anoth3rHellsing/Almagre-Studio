@@ -32,28 +32,43 @@ function insFactura(t, a, st) { const k = insK(); fill('#14181e'); ctx.save(); c
   /* la grapa que la sujeta al expediente y el sello de la gota que asoma debajo */ ctx.fillStyle = 'rgb(150,150,160)'; ctx.fillRect(-w / 2 + 30 * k, -h / 2 - 6 * k, 60 * k, 8 * k); lacreGota(ctx, w / 2 - 70 * k, -h / 2 + 80 * k, 26 * k);
   if (st > 0) { const sc = 1 + .5 * Math.exp(-st * 10); ctx.save(); ctx.translate(120 * k, 230 * k); ctx.scale(sc, sc); selloRojo(0, 0, k * 1.6, 'PAGADO', -.2, clamp(st * 4)); ctx.restore(); }
   ctx.restore(); T0(); }
+/* v4 · el dorso de la factura de Rejilla: una orden de trabajo a máquina. Aquí se entiende por fin qué pasa a medianoche */
+function insFacturaDorso(t, a) { const k = insK(); fill('#14181e'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.translate(W / 2, H / 2); ctx.rotate(-.025 + Math.sin(t * .9) * .006); const w = 760 * k, h = 820 * k;
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(-w / 2 + 14 * k, -h / 2 + 16 * k, w, h); ctx.fillStyle = 'rgb(230,226,210)'; ctx.fillRect(-w / 2, -h / 2, w, h);
+  /* lo de delante se transparenta del revés */ ctx.save(); ctx.globalAlpha *= .08; ctx.scale(-1, 1); membrete(-w / 2 + 40 * k, -h / 2 + 40 * k, k * 1.2); ctx.restore();
+  ctx.fillStyle = 'rgb(46,46,54)'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `${40 * k}px "Bebas Neue", sans-serif`; ctx.fillText('ORDEN DE TRABAJO Nº 7', -w / 2 + 50 * k, -h / 2 + 80 * k);
+  const L = ['OBRA ....... PRESA DEL NORTE', 'TAREA ...... APERTURA TOTAL', '             DE COMPUERTAS', 'DÍA ........ HOY', 'HORA ....... 00:00', 'AVISO ...... NINGUNO'], n = Math.min(L.length, Math.floor(t * 3.2) + 1);
+  ctx.font = `${21 * k}px "Space Mono", monospace`; for (let i = 0; i < n; i++) { ctx.fillStyle = i === 4 ? 'rgb(170,30,36)' : 'rgb(40,40,48)'; ctx.fillText(L[i], -w / 2 + 50 * k, -h / 2 + (170 + i * 58) * k); }
+  ctx.strokeStyle = 'rgba(170,30,36,.8)'; ctx.lineWidth = 4 * k; if (t > 1.8) { const u = clamp((t - 1.8) * 2); ctx.beginPath(); ctx.ellipse(-w / 2 + 300 * k, -h / 2 + 402 * k, 150 * k * u, 30 * k * u, -.04, 0, TAU); ctx.stroke(); }
+  lacreGota(ctx, w / 2 - 90 * k, h / 2 - 110 * k, 34 * k); ctx.restore(); T0(); }
 /* el plan por horas en el corcho: cinco fichas con su hora, su tarea y quién; el hilo rojo las une hasta la foto de la presa */
 const PLAN_F = [['23:15', 'VACIAR EL CUARTEL', 'LAGOS'], ['23:20', 'EL DIQUE', 'BEIGE · DÚPLEX · EL PUEBLO'], ['23:30', 'SECAR EL EMBALSE', 'SECAMANOS'], ['23:40', 'EVACUAR LA RIBERA', 'CAUDAL · ALCALDE · LOLA'], ['00:00', 'LA PRESA', 'TÉMPANO · TARIFA · BOTONES · LAGOS']];
-function insPlan(t, a, n) { const k = insK(); fill('#20160e'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.translate(W / 2, H / 2); const w = 1500 * k, h = 820 * k;
+function insPlan(t, a, n, ocultas = []) { const k = insK(); fill('#20160e'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.translate(W / 2, H / 2); const w = 1500 * k, h = 820 * k;
   ctx.fillStyle = 'rgb(176,128,80)'; ctx.fillRect(-w / 2, -h / 2, w, h); for (let i = 0; i < 400; i++) { ctx.fillStyle = `rgba(${hsh(i, 1) < .5 ? '120,80,40' : '210,160,110'},.35)`; ctx.fillRect(-w / 2 + hsh(i, 2) * w, -h / 2 + hsh(i, 3) * h, 3 * k, 3 * k); } ctx.strokeStyle = 'rgb(90,60,36)'; ctx.lineWidth = 18 * k; ctx.strokeRect(-w / 2, -h / 2, w, h);
   /* la foto de la presa en el centro, arriba */ const px = 0, py = -h / 2 + 150 * k; ctx.fillStyle = 'rgb(240,236,226)'; ctx.fillRect(px - 120 * k, py - 90 * k, 240 * k, 180 * k); ctx.fillStyle = 'rgb(60,70,90)'; ctx.fillRect(px - 106 * k, py - 76 * k, 212 * k, 130 * k); ctx.fillStyle = 'rgb(150,154,160)'; ctx.fillRect(px - 80 * k, py - 50 * k, 160 * k, 80 * k); ctx.fillStyle = 'rgb(200,220,240)'; for (const dx of [-40, 0, 40]) ctx.fillRect(px + dx * k - 6 * k, py - 10 * k, 12 * k, 40 * k); ctx.fillStyle = 'rgb(40,40,50)'; ctx.font = `700 ${12 * k}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.fillText('PRESA DEL NORTE', px, py + 74 * k);
   PLAN_F.forEach(([hora, que, quien], i) => { if (i >= n) return; const fx = -w / 2 + (170 + i * 290) * k, fy = h / 2 - 260 * k + (i % 2) * 60 * k, ap = clamp((n - i) * 2);
     ctx.save(); ctx.globalAlpha = a * ap; ctx.strokeStyle = 'rgb(200,30,30)'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(px, py + 60 * k); ctx.quadraticCurveTo((px + fx) / 2, fy - 200 * k, fx, fy - 70 * k); ctx.stroke();
     ctx.translate(fx, fy); ctx.rotate((hsh(i, 5) - .5) * .12); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-114 * k, -74 * k, 236 * k, 170 * k); ctx.fillStyle = 'rgb(244,240,222)'; ctx.fillRect(-120 * k, -80 * k, 236 * k, 170 * k);
+    if (ocultas.includes(i)) { /* boca abajo: el dorso de la ficha, con un interrogante a lápiz */ ctx.fillStyle = 'rgb(214,196,160)'; ctx.fillRect(-120 * k, -80 * k, 236 * k, 170 * k); ctx.strokeStyle = 'rgba(120,90,60,.5)'; ctx.lineWidth = 2 * k; for (let l = 0; l < 6; l++) { ctx.beginPath(); ctx.moveTo(-110 * k, (-60 + l * 26) * k); ctx.lineTo(106 * k, (-60 + l * 26) * k); ctx.stroke(); }
+      ctx.fillStyle = 'rgb(90,70,50)'; ctx.font = `${70 * k}px "Caveat", cursive`; ctx.textAlign = 'center'; ctx.fillText('?', -2 * k, 30 * k); ctx.fillStyle = 'rgb(220,40,40)'; ctx.beginPath(); ctx.arc(-2 * k, -70 * k, 8 * k, 0, TAU); ctx.fill(); ctx.restore(); return; }
     ctx.fillStyle = 'rgb(200,30,30)'; ctx.font = `${50 * k}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.fillText(hora, -2 * k, -26 * k); ctx.fillStyle = 'rgb(40,40,48)'; ctx.font = `${24 * k}px "Bebas Neue", sans-serif`; ctx.fillText(que, -2 * k, 18 * k); ctx.font = `700 ${10 * k}px "Space Mono", monospace`; ctx.fillStyle = 'rgb(90,90,100)'; ctx.fillText(quien, -2 * k, 52 * k);
     ctx.fillStyle = 'rgb(220,40,40)'; ctx.beginPath(); ctx.arc(-2 * k, -70 * k, 8 * k, 0, TAU); ctx.fill(); ctx.restore(); });
   ctx.restore(); T0(); }
 /* la carta de presupuesto en la mesa de Rosa (en el mundo) */
 function cartaMesa(x, y, z, k = 1) { const p = PJ(x, -y, z), s = PS(z) * k; ctx.save(); ctx.translate(p[0], p[1]); ctx.transform(1, 0, -.4, .35, 0, 0); ctx.fillStyle = 'rgb(236,232,218)'; ctx.fillRect(-20 * s, -26 * s, 40 * s, 52 * s); ctx.fillStyle = 'rgb(190,40,46)'; ctx.fillRect(-14 * s, 8 * s, 28 * s, 8 * s); ctx.fillStyle = 'rgb(110,112,120)'; ctx.fillRect(-16 * s, -22 * s, 10 * s, 10 * s); ctx.restore(); }
 /* la mesa de Rosa en el cuartel, con su cajón (op 0…1) */
-/* ---------- sceneMotivo: el bombero pirómano ---------- */
-function sceneMotivo(t) { T_ = t; SOL.on = 0; const a = t - MOT.A;
-  if (win(t, 344.2, 347.6)) { insCartas(t - 344.2, clamp((t - 344.2) / .3) * (1 - seg(t, 347.3, 347.6))); return; }
-  const rosa = cEnc(-160, 600, 3.0, -80, 40, 300, -120), two = cEnc(-60, 600, 1.9, -90, 50, 200, -140), ram = cEnc(40, 560, 3.4, -30, 40, 280, -100), desk = cEnc(-170, 630, 3.2, -80, 50, 330, -150);
-  camSet(plano(t, [[MOT.A, rosa], [341.2, desk], [347.6, two], [350.9, ram]])); fill('#000');
-  drawCuartelAP(t, { screen: () => 'logo', lab: { noJar: true }, items: put_ => { cuartelGoteras(put_, t); put_(660, () => mesaRosa(t, seg(t, 342.6, 343.6), 1));
-    vecino(put_, t, 'rosa', { sad: t > 347.6 }, -120, 560, { flip: t > 343 && t < 348 }); vecino(put_, t, 'ramiro', ramF(t, { angry: t > 350.6 }), 60, 560, { flip: true }); vecino(put_, t, 'lina', { sad: true }, -330, 520, {}); } });
+/* ---------- sceneMotivo (v4): Rosa no se explica. Entreabre el cajón (cartas con un sello rojo que no se lee), lo cierra, pulsa el timbre
+   de debajo de la mesa y mira la puerta que nadie abre: «Él se lo explicará». El porqué se guarda para el epílogo. ---------- */
+function sceneMotivo(t) { T_ = t; SOL.on = 0;
+  const rosa = cEnc(-160, 600, 3.0, -80, 40, 300, -120), two = cEnc(-60, 600, 1.9, -90, 50, 200, -140), ram = cEnc(40, 560, 3.4, -30, 40, 280, -100), desk = cEnc(-170, 630, 3.2, -80, 50, 330, -150), cajon = cEnc(-150, 620, 6.4, -50, 30, 470, -110), lina = cEnc(-330, 520, 3.2, -40, 40, 260, -100);
+  camSet(plano(t, [[MOT.A, rosa], [339.6, lina], [341.4, cajon], [344.6, desk], [346.0, rosa], [348.6, two], [349.8, ram]])); fill('#000');
+  const op = seg(t, 341.6, 342.4) * (1 - seg(t, 343.4, 343.9)), buzz = t > 344.6 && t < 347.4;
+  drawCuartelAP(t, { screen: () => 'logo', lab: { noJar: true }, items: put_ => { cuartelGoteras(put_, t); put_(660, () => { mesaRosa(t, op, 1); timbreMesa(t, -90, 70, 600, buzz); });
+    vecino(put_, t, 'rosa', { sad: t > 347.6, look: win(t, 346, 348.6) ? 1 : 0 }, -120, 560, { flip: win(t, 341, 344.4) }); vecino(put_, t, 'ramiro', ramF(t, { angry: t > 349.6, wide: win(t, 349.6, 351.4) }), 60, 560, { flip: true }); vecino(put_, t, 'lina', { angry: win(t, 340.6, 343) }, -330, 520, {}); } });
   tint('60,80,110', .25); postFx(t, { tone: [200, 226, 220], vig: .62 }); }
+/* el timbre de debajo de la mesa de Rosa: una luz roja que parpadea mientras suena */
+function timbreMesa(t, x, y, z, on) { const p = PJ(x, -y, z), s = PS(z); ctx.fillStyle = 'rgb(40,36,34)'; ctx.fillRect(p[0] - 5 * s, p[1] - 3 * s, 10 * s, 6 * s); const lit = on && Math.floor(t * 8) % 2 === 0;
+  ctx.fillStyle = lit ? 'rgb(255,70,60)' : 'rgb(110,30,30)'; ctx.beginPath(); ctx.arc(p[0], p[1] - 4 * s, 2.6 * s, 0, TAU); ctx.fill(); if (lit) LGT(p[0], p[1] - 4 * s, 60 * s, '255,70,60', .45); }
 /* ---------- sceneDuda: Rosa duda un segundo ---------- */
 function sceneDuda(t) { T_ = t; SOL.on = 0; const rosa = cEnc(240, 700, 3.2, -70, 40, 420, -110), grif = cEnc(0, 840, 2.0, -200, 30, 300, -160), two = cEnc(120, 760, 1.7, -120, 50, 260, -150);
   camSet(plano(t, [[DUDA.A, rosa], [422.2, grif], [425.6, two]])); fill('#000');
@@ -97,9 +112,12 @@ function sceneLlegadas(t) { T_ = t; SOL.on = 0; const B = PZ.BENCHES[0], bx = B[
   lluvia3D(t, lluviaK(t) * .6); postFx(t, { tone: [180, 190, 230], vig: .65 }); }
 /* ---------- scenePlan: Próspero y el plan por horas ---------- */
 function scenePlan(t) { T_ = t; SOL.on = 1;
-  if (win(t, 655, 673.4)) { insPlan(t, clamp((t - 655) / .4) * (1 - seg(t, 673, 673.4)), 1 + Math.floor((t - 655.6) / 3.2)); return; }
+  /* v4: el dorso de la factura: la orden de abrir la presa a medianoche (lo que el Grifo no llegó a decir) */
+  if (win(t, 646.6, 650.2)) { insFacturaDorso(t - 646.6, clamp((t - 646.6) / .3) * (1 - seg(t, 649.9, 650.2))); return; }
+  /* el plan: la ficha de las 23:15 (la de Ramiro) se queda boca abajo */
+  if (win(t, 655, 673.4)) { insPlan(t, clamp((t - 655) / .4) * (1 - seg(t, 673, 673.4)), 1 + Math.floor((t - 655.6) / 3.2), [0]); return; }
   const door = cEnc(0, 420, 1.4, -100, 60, -60, -160), pro = cEnc(0, 400, 3.2, -90, 40, 160, -120), grp = cEnc(-60, 760, 1.3, -110, 60, 250, -150), beigeC = cEnc(-170, 960, 2.8, -90, 40, 640, -130), ram = cEnc(80, 560, 3.2, -40, 40, 300, -100);
-  camSet(plano(t, [[PLAN.A, door], [640.2, pro], [646.4, grp], [650.4, pro], [673.4, ram], [674.6, beigeC], [680.4, grp]])); fill('#000');
+  camSet(plano(t, [[PLAN.A, door], [640.2, pro], [646.4, grp], [650.2, cEnc(-60, 620, 3.2, -50, 40, 300, -110)], [652.8, pro], [673.4, ram], [674.6, beigeC], [680.4, grp]])); fill('#000');
   const pe = seg(t, PLAN.ENTRA, PLAN.ENTRA + 2.4);
   drawAlma(t, { mode: 'madrugada', lamps: .8, board: 1, names: ['LINA', 'R. LAGOS', 'BEIGE', 'TÉMPANO'], hour: 11.25, items: put_ => {
     vecino(put_, t, 'beige', { party: true, point: win(t, 674, 680) }, -170, 960, {}); vecino(put_, t, 'caudal', { happy: true }, 160, 900, { flip: true }); vecino(put_, t, 'tempano', {}, 300, 860, { flip: true }); vecino(put_, t, 'tarifa', { smirk: true }, -380, 880, {});
