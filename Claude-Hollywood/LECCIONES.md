@@ -1144,3 +1144,40 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - diálogos sin solapes;
   - hojas de contacto cada 6 s de toda la película y de la pelea golpe a golpe;
   - −16,9 LUFS en la primera mitad y −14,5 en la segunda (≈ −15,5 integrados), pico 0,95.
+
+## Cuac-fu (short vertical de Ramiro Lagos fuera de canon, 0:52, en bucle)
+- **Un sprite de 18 píxeles no da para artes marciales.** Para una patada alta, una reverencia o un salto con giro, Ramiro se rehízo como **rig pixel por piezas** sobre una cuadrícula de 60 × 60 (1,1 cm por píxel), solo para este especial (`ramiroKF`, `patitoKF`):
+  - la pose son números: cadera, inclinación, cabeza, cada ala como cadena hombro → codo → mano → primarias en abanico, y cada pata por IK con la rodilla hacia atrás, como un ave;
+  - se rasteriza a caracteres de paleta (elipses giradas, cápsulas, polígonos) y se contornea con `gridOutline`, así que `elencoCanvas`, `pxDraw` y las caras de los diálogos siguen sirviendo sin tocar el motor;
+  - **el contorno de dentro:** lo que va delante (ala, pata, pico, gabardina) se pinta antes ensanchado en `K` y luego encima con su color. Sin eso, un ala sobre el cuerpo es una mancha gris;
+  - el detalle sale de pintar lo que el ave es: espejuelo azul con ribetes blancos, collar, pecho castaño, vermiculado del flanco, obispillo negro y la pluma rizada del macho.
+- **Las poses se cuantizan antes de la caché** (posiciones a medio píxel, ángulos a 0,06 rad, la fase de la cinta en 0–3). Si no, cada fotograma interpolado crea un lienzo nuevo. Se mezclan por fotogramas clave (`kfMix`, `kfKeys`).
+- **Lo que el personaje sostiene sale de la pose, no a ojo.** `kfJoints(pose)` da la punta de cada ala, la coronilla y la punta del pico en la cuadrícula, y `kfW` lo pasa al mundo. Así las tazas siguen las alas, el cuenco va en la cabeza, la libélula se posa en el pico y los palillos salen de la mano.
+- **`pxBlit` gira alrededor de un punto fijo** (al 45 % del alto del lienzo). Un patito, que ocupa la parte baja de su lienzo, salía volando al rodar. Se compensa el pie con `d·sin θ` y `d·(1 − cos θ)`, donde `d` es la distancia del cuerpo a ese punto.
+- **`FILM.draw` tiene que llamar a `T0()` al empezar.** Sin eso, todo se dibuja en píxeles desde la esquina: el acantilado salía en el sitio equivocado y la cámara «no hacía caso».
+- **La cámara lenta frena los efectos, no la coreografía.** Un reloj de efectos (`kfClock`, la integral de un ritmo por tramos) mueve la cascada, la espuma, los pétalos y el shishi-odoshi. La gota y el ala que la parte siguen el tiempo real, así que el golpe cae donde se escribió.
+- **`__seek` precalienta con tiempos negativos.** `(x) % 1` da negativo, el radio de un degradado sale negativo y salta una excepción. El barrido rápido (`__seek(t, 1)`) no lo vio; las capturas (`__seek(t)`, 30 fotogramas atrás) sí. Usa `x − floor(x)` y `t = max(0, t)` en `draw`.
+- **Bandas semitransparentes que se solapan dejan rayas.** La cascada en 60 franjas tenía líneas horizontales. Ahora cada mitad es un solo `Path2D`, rellenado con un degradado, unas cuerdas de agua más claras y un patrón de hebras que corre con `pattern.setTransform`.
+- **Una cascada que se parte necesita algo detrás.** El hueco es función de la altura y de dos frentes: abre de abajo arriba y cierra de arriba abajo. En la roca hay un ensō tallado que solo se ve al abrirse, más una onda, el arcoíris en la bruma y el ¡CHOF! cuando se cierra encima.
+- **La utilería, a la escala del personaje.** La tarima es de personas, pero lo que usa Ramiro (el muñeco de madera, el perchero, el shishi-odoshi) va a escala de pato. Con el muñeco a 1,5 m, Ramiro parecía un juguete.
+- **Lo que está entre la cámara y la acción la tapa.** Los postes del estanque cruzaban el plano medio de la roca. Con la cámara adelantada (`cz` 1250) quedan detrás de ella y no se dibujan.
+- **En vertical, los textos se pelean por la parte de arriba:**
+  - la caja de diálogo va a 0,1·H y choca con la etiqueta de la escena;
+  - un grito de patito se lee mejor como onomatopeya que como diálogo;
+  - `labelDraw` (a 0,58·H) tapaba a los patitos de los postes en el plano general: el reloj del avance rápido va arriba, como etiqueta.
+- **El bucle:** los últimos 0,8 s dibujan el primer fotograma del gancho bajo un destello blanco que se apaga, y el gancho empieza sin etiqueta. Al repetirse, el corte no se ve.
+- **Tres horas en cinco segundos se cuentan con todo a la vez:**
+  - el reloj de la etiqueta;
+  - el cielo, del rosa al dorado;
+  - las nubes que corren (su tiempo va 40 veces más rápido);
+  - el vapor del té que se apaga;
+  - las sombras de los postes que giran sobre el agua;
+  - un tic-tac que se acelera.
+  
+  Ramiro no se mueve: ese es el chiste.
+- **Verificado:**
+  - barrido cada 0,1 s sin errores;
+  - 347 eventos de audio sin errores;
+  - hojas de contacto de cada escena;
+  - −14,4 LUFS integrados, pico −0,5 dBFS;
+  - MP4 1080 × 1920 a 30 fps.
