@@ -1,14 +1,16 @@
 /* =====================================================================
-   AGUA PASADA v3 · ACTO VI · LA PRESA (00:00) · el beat 'em up
+   AGUA PASADA v4 · ACTO VI · LA PRESA (00:00) · el beat 'em up
    840  el Grifo gira la llave hacia ABRIR; los desagües echan agua al valle.
    FASE 1 · LAS GOTAS (846–902) · «ROUND 1». Saltan el pretil por oleadas, rodean a Ramiro y le atacan (amago con «!» y embestida).
         Ramiro: puñetazo con carrerilla, combo de tres con gancho que la lanza al aire, coz hacia atrás, salto que hace chocar a dos
         (se funden en un Gotón que lo tumba), patada voladora que revienta el Gotón, giro de gabardina contra el corro, agarre y
         lanzamiento en bolera (¡STRIKE!). Dúplex fotocopia a Ramiro y las Copias pelean a su lado; la tercera oleada lo derriba y el
         Barón barre con aire caliente (¡PFFF!); Témpano congela las últimas (¡CRIC!) y Ramiro patea un cubito al vacío.
-   FASE 2 · EL GRAN GRIFO (902–934) · «¡CUIDADO! JEFE». El chorro que barre (salta, le pilla, salta), la carrera bajo el caño, cuatro
-        golpes con gancho final, el pisotón con dos ondas (salta la primera, la segunda lo tumba), tres balas de agua (rueda, salta y
-        devuelve la tercera de un puñetazo) y la furia: la llave a tope y el chorro que lo saca por el pretil.
+   FASE 2 · EL GRAN GRIFO (902–934) · «¡CUIDADO! JEFE» (v4). El Grifo avanza a saltitos. El chorro barre: Ramiro lo salta, se desliza
+        por debajo y a la tercera le pilla; sube a la manivela y el Grifo la gira como una hélice hasta lanzarlo (¡ZUUUM!); combo de tres,
+        patada y puñetazos en el aire y gancho a cámara lenta (¡KAPOW!) que le deja abolladuras y vapor; el pisotón con cascotes y dos
+        ondas; la bala devuelta (¡TOMA!); la parada del latigazo del caño con chispas (¡CLANG!) y el empuje contra el chorro a tope,
+        que lo saca por el pretil. Sin barras de vida.
    Desde 934, como en v2: colgado del pretil, la compuerta, CONTINUE?, INSERT COIN, todos, la rueda.
    Cada golpe fuerte congela la acción un instante (hit-stop), empuja la cámara y deja su onomatopeya; los más fuertes, un cuadro de
    impacto con líneas de foco. Todo se calcula con el tiempo: las tablas de abajo son la coreografía.

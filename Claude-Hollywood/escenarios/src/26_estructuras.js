@@ -193,6 +193,9 @@ function volIn(p) {
    que el mapeo es exacto. Bordes suavizados por cobertura, textura con rip-mapas (prefiltrada a lo ancho y a lo alto por
    separado: sin moiré de lejos ni emborronar las paredes vistas muy de lado) e interpolación vertical. Un solo drawImage. */
 const PXBUF = { c: null, g: null, id: null, d: null, w: 0, h: 0 };
+/* caché de paredes ya pintadas: en un plano fijo cada pared sale igual en cada cuadro. Se guarda a la segunda vez que se pide
+   lo mismo (así una cámara en movimiento no reserva nada) y se reutiliza desde la tercera. Las texturas se dan por fijas, como en texPx. */
+const SWC = { m: new Map(), id: 0, px: 0 };
 /* los píxeles de la textura (Uint32, RGBA) prefiltrados ku veces a lo ancho y kv a lo alto (se crean al usarse) */
 function texPx(T, ku, kv) {
   const key = ku * 16 + kv; T.rip = T.rip || {}; if (T.rip[key]) return T.rip[key];
@@ -220,6 +223,10 @@ function vplaneSW(T, a, b, y0, y1, o = {}) {
   const xa = Math.min(c0[0], c1[0]), xb = Math.max(c0[0], c1[0]), bx0 = Math.max(0, Math.floor(xa)), bx1 = Math.min(W, Math.ceil(xb));
   const by0 = Math.max(0, Math.floor(Math.min(c0[1], c1[1], c2[1], c3[1]))), by1 = Math.min(H, Math.ceil(Math.max(c0[1], c1[1], c2[1], c3[1])));
   if (bx1 <= bx0 || by1 <= by0) return;
+  const key = `${T._sw || (T._sw = ++SWC.id)}|${A}|${B}|${y0}|${y1}|${U0}|${U1}|${v0}|${v1}|${CAM.x}|${CAM.y}|${CAM.z}|${CAM.zoom}|${CAM.tx}|${CAM.ty}|${ma}|${md}|${me}|${mf}|${W}|${H}`;
+  const E = SWC.m.get(key);
+  if (E) { SWC.m.delete(key); SWC.m.set(key, E); }
+  if (E && E.c) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (o.a !== undefined) ctx.globalAlpha = o.a; ctx.drawImage(E.c, E.x, E.y); ctx.restore(); return; }
   if (!PXBUF.c || PXBUF.w !== W || PXBUF.h !== H) { PXBUF.c = mk(W, H); PXBUF.g = PXBUF.c.getContext('2d'); PXBUF.id = new ImageData(W, H); PXBUF.d = new Uint32Array(PXBUF.id.data.buffer); PXBUF.w = W; PXBUF.h = H; }
   const out = PXBUF.d, BW = W, iw = T.c.width, ih = T.c.height;
   for (let y = by0; y < by1; y++) out.fill(0, y * BW + bx0, y * BW + bx1);
@@ -247,6 +254,10 @@ function vplaneSW(T, a, b, y0, y1, o = {}) {
     }
   }
   const bw = bx1 - bx0, bh = by1 - by0; PXBUF.g.putImageData(PXBUF.id, 0, 0, bx0, by0, bw, bh);
+  if (E) { E.c = mk(bw, bh); E.c.getContext('2d').drawImage(PXBUF.c, bx0, by0, bw, bh, 0, 0, bw, bh); E.x = bx0; E.y = by0; SWC.px += bw * bh; }
+  else SWC.m.set(key, { c: null });
+  /* como mucho ocho pantallas de píxeles guardados y 400 claves recordadas: se van las que hace más que no se piden */
+  const lim = 8 * W * H; if (SWC.px > lim || SWC.m.size > 400) for (const [k, e] of SWC.m) { if (SWC.px <= lim && SWC.m.size <= 400) break; if (e.c) SWC.px -= e.c.width * e.c.height; SWC.m.delete(k); }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (o.a !== undefined) ctx.globalAlpha = o.a;
   ctx.drawImage(PXBUF.c, bx0, by0, bw, bh, bx0, by0, bw, bh); ctx.restore();
 }
