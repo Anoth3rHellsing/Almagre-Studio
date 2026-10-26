@@ -13384,7 +13384,7 @@ function filmEventsAP() {
   return E;
 }
 function clang(at, v = 1) { for (const [f, d, a] of [[880, .9, .05], [1320, .6, .03], [440, 1.1, .03]]) tone(f, at, d, a * v, 'triangle', f * .99); }
-function filmAudioInitAP() { AU.vol = 2.6; auBed('lluvia', AU.white, 'bandpass', 2600, .4); auBed('lluviaB', AU.brown, 'lowpass', 400, .6); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('room', AU.brown, 'lowpass', 180, .5); }
+function filmAudioInitAP() { AU.vol = 3.4; /* v4: +2,3 dB al bajar la lluvia a un cuarto */ auBed('lluvia', AU.white, 'bandpass', 2600, .4); auBed('lluviaB', AU.brown, 'lowpass', 400, .6); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('room', AU.brown, 'lowpass', 180, .5); }
 function filmBedsAP(t, n) { const k = lluviaK(t), m = edlAt(t), o = m.old;
   const interior = o !== null ? (win(o, 0, 80) || win(o, 168, 220) || win(o, 240, 290) || win(o, 420, 584) || win(o, 722, 820) || o >= EPI.A) : (win(t, 336, 355) || win(t, 418, 429) || win(t, 634, 684) || win(t, 710, 722) || win(t, 734, 746) || win(t, 760, 800) || win(t, 1060, 1075));
   const ins = o !== null ? (win(o, 352, 400) || win(o, 734, 746) || win(o, 1022, 1026) || win(o, 1033.4, 1036.6)) : (win(t, 646.8, 650.2) || win(t, 655, 673.4) || win(t, 946, 950));
