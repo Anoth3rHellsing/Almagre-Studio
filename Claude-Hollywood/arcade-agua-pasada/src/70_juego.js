@@ -53,8 +53,9 @@ if (TOUCH) {
   for (const [id, a] of [['bA', 'atk'], ['bB', 'jump'], ['bC', 'spc'], ['bD', 'ayuda'], ['bS', 'pause']]) { const b = document.getElementById(id);
     b.addEventListener('pointerdown', e => { e.preventDefault(); auInit2(); b.classList.add('on'); inDown(a === 'ayuda' ? (G.meter >= 100 ? 'ayuB' : 'ayuT') : a); });
     b.addEventListener('pointerup', () => { b.classList.remove('on'); for (const x of ['atk', 'jump', 'spc', 'ayuT', 'ayuB', 'pause']) if (a === 'ayuda' ? x.startsWith('ayu') : x === a) inUp(x); }); }
-  cv.addEventListener('pointerdown', () => { auInit2(); if (G.phase === 'title' || G.phase === 'continue' || G.phase === 'over') inDown('start'); setTimeout(() => inUp('start'), 50); });
 }
+/* un clic o toque en el juego le da el teclado (dentro de un visor hace falta), enciende el sonido y, en la portada, empieza */
+cv.addEventListener('pointerdown', () => { cv.focus(); auInit2(); if (G.phase === 'title' || G.phase === 'continue' || G.phase === 'over') { inDown('start'); setTimeout(() => inUp('start'), 50); } });
 /* ---------- un paso de simulación ---------- */
 function simTick() {
   if (G.phase === 'play' && G.hs > 0) { G.hs--; return; }   // hit-stop: todo se queda quieto un instante (las pulsaciones esperan)

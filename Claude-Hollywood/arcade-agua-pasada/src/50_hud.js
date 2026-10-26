@@ -97,7 +97,7 @@ function hudTitulo() {
   txt('EL ARCADE', W / 2, H * .12 + 13 * p, Math.round(p * .6), '#ffd84a', { align: 'c' });
   txt('RAMIRO LAGOS CONTRA LAS GOTAS DEL GRAN GRIFO', W / 2, H * .45, q, '#ffffff', { align: 'c' });
   txt('SALA DE PRUEBAS · EL INVERNADERO', W / 2, H * .45 + 14 * q, hpx(1.2), '#f05a96', { align: 'c' });
-  if (Math.floor(a * 2) % 2) txt(TOUCH ? 'TOCA LA PANTALLA PARA JUGAR' : 'PULSA ENTER O GOLPE (J) PARA JUGAR', W / 2, H * .8, hpx(1.7), '#ffd84a', { align: 'c' });
+  if (Math.floor(a * 2) % 2) txt(TOUCH ? 'TOCA LA PANTALLA PARA JUGAR' : 'HAZ CLIC O PULSA ENTER PARA JUGAR', W / 2, H * .8, hpx(1.7), '#ffd84a', { align: 'c' });
   txt(TOUCH ? 'II: PAUSA Y CONTROLES · CON SONIDO' : 'TAB: CONTROLES · CON SONIDO', W / 2, H * .88, hpx(1.1), 'rgba(255,255,255,.85)', { align: 'c' });
   ctx.restore(); T0();
 }
