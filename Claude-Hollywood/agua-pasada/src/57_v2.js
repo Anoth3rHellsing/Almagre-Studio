@@ -46,15 +46,12 @@ function insPlan(t, a, n) { const k = insK(); fill('#20160e'); ctx.save(); ctx.s
 /* la carta de presupuesto en la mesa de Rosa (en el mundo) */
 function cartaMesa(x, y, z, k = 1) { const p = PJ(x, -y, z), s = PS(z) * k; ctx.save(); ctx.translate(p[0], p[1]); ctx.transform(1, 0, -.4, .35, 0, 0); ctx.fillStyle = 'rgb(236,232,218)'; ctx.fillRect(-20 * s, -26 * s, 40 * s, 52 * s); ctx.fillStyle = 'rgb(190,40,46)'; ctx.fillRect(-14 * s, 8 * s, 28 * s, 8 * s); ctx.fillStyle = 'rgb(110,112,120)'; ctx.fillRect(-16 * s, -22 * s, 10 * s, 10 * s); ctx.restore(); }
 /* la mesa de Rosa en el cuartel, con su cajón (op 0…1) */
-function mesaRosa(t, op = 0, carta = 1) { box3({ x0: -300, x1: -80, y0: -76, y1: -68, z0: 600, z1: 680 }, { top: [92, 70, 50], front: [70, 52, 36], left: [60, 44, 30], right: [60, 44, 30] }); box3({ x0: -296, x1: -84, y0: -68, y1: 0, z0: 640, z1: 676 }, { front: [64, 48, 32] });
-  const dz = op * 50; box3({ x0: -200, x1: -100, y0: -64, y1: -40, z0: 600 - dz, z1: 640 }, { front: [86, 64, 44], top: [40, 30, 22], left: [70, 52, 36], right: [70, 52, 36] }); if (op > .3) for (let i = 0; i < 5; i++) cartaMesa(-150 + (i - 2) * 6, 64 - i * 2, 620 - dz * .5, .7);
-  if (carta) cartaMesa(-190, 77, 640, 1); }
 /* ---------- sceneMotivo: el bombero pirómano ---------- */
 function sceneMotivo(t) { T_ = t; SOL.on = 0; const a = t - MOT.A;
   if (win(t, 344.2, 347.6)) { insCartas(t - 344.2, clamp((t - 344.2) / .3) * (1 - seg(t, 347.3, 347.6))); return; }
   const rosa = cEnc(-160, 600, 3.0, -80, 40, 300, -120), two = cEnc(-60, 600, 1.9, -90, 50, 200, -140), ram = cEnc(40, 560, 3.4, -30, 40, 280, -100), desk = cEnc(-170, 630, 3.2, -80, 50, 330, -150);
   camSet(plano(t, [[MOT.A, rosa], [341.2, desk], [347.6, two], [350.9, ram]])); fill('#000');
-  drawCuartel(t, { screen: () => 'logo', lab: { noJar: true }, items: put_ => { cuartelGoteras(put_, t); put_(660, () => mesaRosa(t, seg(t, 342.6, 343.6), 1));
+  drawCuartelAP(t, { screen: () => 'logo', lab: { noJar: true }, items: put_ => { cuartelGoteras(put_, t); put_(660, () => mesaRosa(t, seg(t, 342.6, 343.6), 1));
     vecino(put_, t, 'rosa', { sad: t > 347.6 }, -120, 560, { flip: t > 343 && t < 348 }); vecino(put_, t, 'ramiro', ramF(t, { angry: t > 350.6 }), 60, 560, { flip: true }); vecino(put_, t, 'lina', { sad: true }, -330, 520, {}); } });
   tint('60,80,110', .25); postFx(t, { tone: [200, 226, 220], vig: .62 }); }
 /* ---------- sceneDuda: Rosa duda un segundo ---------- */
