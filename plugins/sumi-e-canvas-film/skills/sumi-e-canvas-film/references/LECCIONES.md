@@ -1146,13 +1146,16 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - −16,9 LUFS en la primera mitad y −14,5 en la segunda (≈ −15,5 integrados), pico 0,95.
 
 ## Cuac-fu (short vertical de Ramiro Lagos fuera de canon, 0:52, en bucle)
-- **Un sprite de 18 píxeles no da para artes marciales.** Para una patada alta, una reverencia o un salto con giro, Ramiro se rehízo como **rig pixel por piezas** sobre una cuadrícula de 60 × 60 (1,1 cm por píxel), solo para este especial (`ramiroKF`, `patitoKF`):
-  - la pose son números: cadera, inclinación, cabeza, cada ala como cadena hombro → codo → mano → primarias en abanico, y cada pata por IK con la rodilla hacia atrás, como un ave;
-  - se rasteriza a caracteres de paleta (elipses giradas, cápsulas, polígonos) y se contornea con `gridOutline`, así que `elencoCanvas`, `pxDraw` y las caras de los diálogos siguen sirviendo sin tocar el motor;
-  - **el contorno de dentro:** lo que va delante (ala, pata, pico, gabardina) se pinta antes ensanchado en `K` y luego encima con su color. Sin eso, un ala sobre el cuerpo es una mancha gris;
-  - el detalle sale de pintar lo que el ave es: espejuelo azul con ribetes blancos, collar, pecho castaño, vermiculado del flanco, obispillo negro y la pluma rizada del macho.
-- **Las poses se cuantizan antes de la caché** (posiciones a medio píxel, ángulos a 0,06 rad, la fase de la cinta en 0–3). Si no, cada fotograma interpolado crea un lienzo nuevo. Se mezclan por fotogramas clave (`kfMix`, `kfKeys`).
-- **Lo que el personaje sostiene sale de la pose, no a ojo.** `kfJoints(pose)` da la punta de cada ala, la coronilla y la punta del pico en la cuadrícula, y `kfW` lo pasa al mundo. Así las tazas siguen las alas, el cuenco va en la cabeza, la libélula se posa en el pico y los palillos salen de la mano.
+- **El personaje de la casa se queda como es.** El primer corte rehízo a Ramiro en alta (un rig por piezas de 60 × 60 con el espejuelo, el vermiculado y la pluma rizada). Quedaba bien, pero no era Ramiro: el autor lo pidió con el sprite original. Regla: un personaje del elenco conserva su resolución, su contorno y su paleta en todas las películas, también en los especiales fuera de canon; el detalle se pone en el decorado y en el movimiento, no en el personaje.
+- **Las poses nuevas se hacen editando el cuadro original,** como `chop`, `kick` y las alas de *Planta 99* (`kfBuild`):
+  - se toma `ELENCO.ramiro.frame(...)` sin patas y se ensancha seis columnas por lado;
+  - la cabeza (con sombrero y collar) se baja y se adelanta para la reverencia y para agacharse;
+  - cada ala es una cápsula de píxeles desde el hombro, con contorno propio y la punta oscura. La lejana y las que suben por detrás de la cabeza solo ocupan huecos vacíos, así quedan detrás; para que asomen por encima de la cabeza hay que alargarlas;
+  - las patas tienen sus posturas: abiertas, a la pata coja, patada alta (la pata sale de la barriga y sube por delante del pecho) y recogidas en el salto;
+  - la cinta roja ocupa la fila de la frente, con un nudo y dos colas que ondean.
+  
+  Las poses son discretas: `kfMix` cambia de cuadro a mitad del tramo, nada se interpola. Los patitos son el mismo cuadro con `chick` a escala 0,55.
+- **Lo que el personaje sostiene sale de la pose, no a ojo.** `kfBuild` devuelve, junto al cuadro, dónde quedan la punta de cada ala, la coronilla, el pico y el ala del sombrero, y `kfW` lo pasa al mundo. Así las tazas siguen las alas, el cuenco va en la cabeza, la libélula se posa en el pico, los palillos salen del ala y la gota cae del sombrero. Un punto suelto, sin el alto ni la escala del cuadro, da `NaN` y rompe el degradado del destello (lo cazó la hoja de contacto, no el barrido).
 - **`pxBlit` gira alrededor de un punto fijo** (al 45 % del alto del lienzo). Un patito, que ocupa la parte baja de su lienzo, salía volando al rodar. Se compensa el pie con `d·sin θ` y `d·(1 − cos θ)`, donde `d` es la distancia del cuerpo a ese punto.
 - **`FILM.draw` tiene que llamar a `T0()` al empezar.** Sin eso, todo se dibuja en píxeles desde la esquina: el acantilado salía en el sitio equivocado y la cámara «no hacía caso».
 - **La cámara lenta frena los efectos, no la coreografía.** Un reloj de efectos (`kfClock`, la integral de un ritmo por tramos) mueve la cascada, la espuma, los pétalos y el shishi-odoshi. La gota y el ala que la parte siguen el tiempo real, así que el golpe cae donde se escribió.

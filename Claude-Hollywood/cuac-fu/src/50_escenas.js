@@ -19,7 +19,7 @@ function kfKeys(t, K, mv = 1) { if (t <= K[0][0]) return K[0][1]; for (let i = 0
 const kfWalk = (t, per = .16, kid = false) => (Math.floor(t / per) % 2 ? (kid ? KPK : KP).walk1 : (kid ? KPK : KP).walk0);
 /* un personaje a la lista de profundidad: sombra, sprite, y lo que lleva en la mano (after) */
 let KPOS = {};
-function kfAct(put_, id, f, x, yw, z, o = {}) { if (o.rot) { const d = (id === 'patitoKF' ? 17 : 8) * 1.1; x += d * Math.sin(o.rot); yw += d * (1 - Math.cos(o.rot)); }
+function kfAct(put_, id, f, x, yw, z, o = {}) { if (o.rot) { const d = id === 'patitoKF' ? 5 : 9; x += d * Math.sin(o.rot); yw += d * (1 - Math.cos(o.rot)); }
   put_(o.zs ?? z - .3, () => { if (o.shadow !== false) kfShadow(x, o.sy ?? yw, z, id === 'patitoKF' ? 18 : 36, o.sa ?? .3);
   if (o.before) o.before(); pxDraw(id, f, x, -yw, z, { flip: o.flip, rot: o.rot, k: o.k, a: o.a, crop: o.crop }); if (o.after) o.after(); KPOS[id] = PJ(x, yw - 30, z)[1] * U + H / 2; }); }
 /* la etiqueta de cada parte, arriba (como el gancho de un clip) */
@@ -72,7 +72,7 @@ function sPercha(t) {
 }
 const push2 = (c, k) => ({ ...c, zoom: c.zoom * k, ty: (c.ty ?? 0) * k });
 /* ---------------------------------------------------------------- 3 · POSTES ---------------------------------------------------------------- */
-const PO = { X: 482, Z: 900, TL: [15.6, 20.4], DF: [16.2, 16.8, 20.0, 20.8], FALL: 18.6, SPL: 18.95 };
+const PO = { X: 478, Z: 900, TL: [15.6, 20.4], DF: [16.2, 16.8, 20.0, 20.8], FALL: 18.6, SPL: 18.95 };
 function sPostes(t) {
   const sun = .1 + .9 * sm(kfSeg(t, ...PO.TL)), Y = DJ.RTOP, push = sm(kfSeg(t, 20.6, 21.6));
   camSet(kfCamMix(kfEnc(504, PO.Z, 2.45, -118, -20, 0, -175), kfEnc(488, PO.Z, 5.2, Y - 30, 40, 0, Y - 40), push));
@@ -95,7 +95,7 @@ function sPostes(t) {
         after: () => { if (t > 19.4) for (let k = 0; k < 3; k++) { const ph = ((t - 19.4) * .7 + k / 3) % 1, p = PJ(600 + ph * 14, -86 - ph * 40, 860), s = PS(860); ctx.globalAlpha = Math.sin(ph * PI); pxText(ctx, 'z', p[0] / 1, p[1], Math.max(.4, s * .9), '#fff'); ctx.globalAlpha = 1; } } });
       if (t < PO.FALL) { const wob = kfSeg(t, 17.8, PO.FALL); kfAct(put, 'patitoKF', PAT(1, { ...KPK.horse, ph: t * 6, eye: wob > .3 ? 'w' : 'o' }), p1x, p1top, p1z, { shadow: false, rot: Math.sin(t * 22) * .28 * wob });
       } else if (t < PO.SPL) { const u = kfSeg(t, PO.FALL, PO.SPL); kfAct(put, 'patitoKF', PAT(1, { ...KPK.flap, eye: 'w', beak: 1 }), p1x + u * 8, lerp(p1top, 4, u * u), p1z, { shadow: false, rot: u * 1.3 });
-      } else { const a = t - PO.SPL, x = p1x + 6 + Math.sin(a * 1.1) * 26, b = Math.sin(a * 5) * .8; kfAct(put, 'patitoKF', PAT(1, { ...KPK.stand, wet: a < 1.5, beak: kfWin(t, 19.4, 20.2) && Math.floor(t * 8) % 2 ? 1 : 0 }), x, 5 + b, p1z + Math.cos(a * 1.1) * 8, { shadow: false, crop: 53, flip: Math.cos(a * 1.1) < 0 });
+      } else { const a = t - PO.SPL, x = p1x + 6 + Math.sin(a * 1.1) * 26, b = Math.sin(a * 5) * .8; kfAct(put, 'patitoKF', PAT(1, { ...KPK.float, wet: a < 1.5, beak: kfWin(t, 19.4, 20.2) && Math.floor(t * 8) % 2 ? 1 : 0 }), x, 7 + b, p1z + Math.cos(a * 1.1) * 8, { shadow: false, flip: Math.cos(a * 1.1) < 0 });
         put(p1z - 20, () => kfSpray(t, PO.SPL, p1x + 6, 0, p1z, 26, 150, 1.2, 9, 1.0)); } } });
   kfWord('¡PÍO, PÍO!', t, 19.45, 20.5, '#ffffff', { y: .6, size: 70, w: .6, dx: .1 });
   kfWord('¡PLOF!', t, PO.SPL, PO.SPL + .9, '#9be8ff', { y: .74, size: 60, w: .5, dx: .12 });
@@ -107,7 +107,7 @@ function sPostes(t) {
   if (t > 20.9) kfTag(t, 20.9, 21.95, '3 HORAS', '0 GOTAS DERRAMADAS', '#7af0d0');
 }
 /* ---------------------------------------------------------------- 4 · MUÑECO ---------------------------------------------------------------- */
-const MU = { X: -142, Z: 820, T0: 22.45, DT: .2, SEQ: ['punchN', 'punchF', 'punchN', 'block', 'punchF', 'chopUp', 'chopDn', 'punchN', 'punchF', 'punchN', 'punchF', 'block', 'punchN', 'chopUp', 'chopDn', 'punchF'], KICK: 25.85, P0: -38, BAM: -12, CHOP: 26.92, BONK: 27.3 };
+const MU = { X: -150, Z: 820, T0: 22.45, DT: .2, SEQ: ['punchN', 'punchF', 'punchN', 'block', 'punchF', 'chopUp', 'chopDn', 'punchN', 'punchF', 'punchN', 'punchF', 'block', 'punchN', 'chopUp', 'chopDn', 'punchF'], KICK: 25.85, P0: -38, BAM: -12, CHOP: 26.92, BONK: 27.3 };
 function sMuneco(t) {
   const Y = DJ.DY, N = MU.SEQ.length, end = MU.T0 + N * MU.DT, i = Math.floor((t - MU.T0) / MU.DT);
   let pose, hitT = [];
@@ -178,7 +178,7 @@ function sCascada(t) {
   else if (t < CA.JUMP) pose = kfMix(KP.stand, KP.crouch, kfSeg(t, CA.CROUCH, CA.CROUCH + .3));
   else if (t < CA.KICK) pose = KP.tuck; else if (t < CA.LAND[0]) pose = KP.spinK; else if (t < CA.LAND[1]) pose = KP.tuck;
   else if (t < CA.SHAKE[0]) pose = kfKeys(t, [[41.2, KP.crane], [43.0, KP.crane], [43.3, KP.stand]]);
-  else if (t < CA.SHAKE[1]) pose = Math.floor(t * 16) % 2 ? KP.shake : { ...KP.shake, wn: [-1.2, .2, .2, 1.4], wf: [-2.2, -.2, .2, 1.4] };
+  else if (t < CA.SHAKE[1]) pose = Math.floor(t * 16) % 2 ? KP.shake : KP.shake2;
   else pose = kfKeys(t, [[CA.SHAKE[1], KP.stand], [44.95, KP.tie], [45.2, KP.tie], [45.4, KP.stand]]);
   const rx = t < 35.4 ? lerp(600, CA.RX, kfSeg(t, 34.3, 35.4)) : CA.RX, jit = kfWin(t, ...CA.SHAKE) ? (Math.floor(t * 30) % 2 ? 1.6 : -1.6) : 0;
   const spin = t > CA.JUMP && t < CA.LAND[1] ? (t < CA.KICK ? kfSeg(t, CA.JUMP, CA.KICK) * TAU : t < CA.LAND[0] ? 0 : -kfSeg(t, ...CA.LAND) * TAU) : 0;
@@ -195,7 +195,7 @@ function sCascada(t) {
       if (wide && kfWin(t, CA.KICK, 40.2)) { const p = PJ(CA.RX, ry - 30, CA.RZ), u = kfSeg(t, CA.KICK, 40.2), r = (40 + u * 600) * PS(CA.RZ); ctx.strokeStyle = `rgba(255,255,255,${.8 * (1 - u)})`; ctx.lineWidth = Math.max(1, 12 * PS(CA.RZ) * (1 - u)); ctx.beginPath(); ctx.ellipse(p[0], p[1], r, r * .35, 0, 0, TAU); ctx.stroke(); } },
     items: put => {
       if (!ducks) kfAct(put, 'ramiroKF', rf, rx + jit, ry, CA.RZ, { rot: spin, sy: CA.RY, sa: ry < CA.RY - 40 ? .1 : .3, after: () => {
-        if (kfWin(t, 36.6, 37.3)) { const J = kfJoints(rf), e = kfW(rx, ry, [J.head[0] + 2.5, J.head[1] - 1.6]); kfStar(e[0], e[1], CA.RZ - 4, .5, Math.sin(kfSeg(t, 36.6, 37.3) * PI)); } } });
+        if (kfWin(t, 36.6, 37.3)) { const J = kfJoints(rf), e = kfW(rx, ry, [J.head[0] - .5, J.head[1] - .5, J.head[2], J.head[3]]); kfStar(e[0], e[1], CA.RZ - 4, .5, Math.sin(kfSeg(t, 36.6, 37.3) * PI)); } } });
       if (ducks) for (let i = 0; i < 3; i++) kfAct(put, 'patitoKF', PAT(i, { ...KPK.stand, eye: t > 41 ? 'w' : 'o', beak: t > 41 ? 1 : 0, ph: t * 5 }), -62 + i * 30, DJ.DY, 420 + i * 6);
       put(CA.RZ - 30, () => { kfSpray(t, CA.CLOSE[1], CA.RX, -10, CA.RZ, 60, 420, 1.4, 11, 1.4); kfSpray(t, CA.LAND[1], CA.RX, -10, CA.RZ, 20, 160, 1, 12, 1);
         if (kfWin(t, ...CA.SHAKE) || kfWin(t, CA.SHAKE[1], CA.SHAKE[1] + .6)) for (let k = 0; k < 4; k++) kfSpray(t, CA.SHAKE[0] + k * .2, CA.RX, CA.RY - 24, CA.RZ - 4, 14, 110, 1, 20 + k, .9); }); } });
@@ -208,8 +208,8 @@ function sCascada(t) {
 const FN = { X: -345, Z: 1180, HAT: 46.1, DRIP: 46.75, HIT: 47.4, P0: -307 };
 function sFin(t) {
   const Y = DJ.DY, hat = t > FN.HAT, card = t > KT.CARD;
-  const pose = card ? kfMix(KP.stand, KP.bow, kfSeg(t, 49.1, 49.5) * (1 - kfSeg(t, 50.3, 50.6))) : kfKeys(t, [[45.6, KP.stand], [45.85, KP.reach], [46.1, KP.reach], [46.3, KP.stand], [48.35, KP.stand], [48.45, { ny: -20 }], [48.6, KP.stand]]);
-  const brim = kfW(FN.X, Y, [KFG.FOOT + 7 + 9.6, 47 - 21 - 5]), hp = brim[0], hy0 = brim[1];
+  const pose = card ? kfMix(KP.stand, KP.bow, kfSeg(t, 49.1, 49.5) * (1 - kfSeg(t, 50.3, 50.6))) : kfKeys(t, [[45.6, KP.stand], [45.85, KP.reach], [46.1, KP.reach], [46.3, KP.stand], [48.35, KP.stand], [48.45, { p: 'stand', nod: 1 }], [48.6, KP.stand]]);
+  const brim = kfW(FN.X, Y, kfJoints({ ...KP.stand, hat: 1 }).brim), hp = brim[0], hy0 = brim[1];
   const pj = kfJoints(KPK.chop, true), ptip = kfW(FN.P0, Y, pj.tipN, true);
   camSet(kfCamMix(kfEnc(-300, FN.Z, 3.9, Y - 40, 120, 0, Y - 58), kfEnc(-296, FN.Z, 3.4, Y - 40, 170, 0, Y - 58), card ? sm(kfSeg(t, KT.CARD, 49.3)) : 0));
   drawDojo(t, { sun: 1, petals: 30, petalZ: 1000, peg: { coat: 10.8, hat: hat ? null : 11.5 }, items: put => {

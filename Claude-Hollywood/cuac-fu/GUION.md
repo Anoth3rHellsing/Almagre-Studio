@@ -11,8 +11,8 @@ Short vertical (9:16, 52 s) para redes. Especial **fuera de canon**: no hay A.G.
 **Bucle.** El final (51,2–52,0) es el primer fotograma del gancho, con un destello blanco que se apaga. Al repetirse, el corte no se nota.
 
 ## Reparto
-- **Ramiro Lagos (rig en alta):** el ánade real de siempre, ahora en una cuadrícula de 60 × 60 (1,1 cm por píxel) para que le quepan una patada alta, una reverencia y un salto con giro. Lleva la cabeza verde con reflejos, el collar blanco, el pecho castaño, los flancos grises vermiculados, el obispillo negro, la cola blanca con la pluma rizada del macho, el espejuelo azul con ribetes blancos y las patas naranjas palmeadas. Entrena con una cinta roja en la frente, sin gabardina y con las gafas puestas; se las quita solo para la cascada. Solo dice «Cuac.».
-- **Los tres patitos:** el valiente (0), el torpe (1) y el dormilón (2). Copian todo con su cinta roja y les sale regular, salvo al final.
+- **Ramiro Lagos:** el sprite de siempre (18 píxeles de ancho, 2,6 cm por píxel, contorno negro, colores planos y patas amarillas). Las poses de cuac-fu se arman editando sus píxeles, como el `chop` y el `kick` de *Licencia para graznar* o las alas de *Planta 99*. Entrena con una cinta roja en la frente, sin gabardina y con las gafas puestas; se las quita solo para la cascada. Solo dice «Cuac.».
+- **Los tres patitos:** el mismo sprite en amarillo (`chick`) a escala 0,55, como en *Entre el Vapor y el Bit*: el valiente (0), el torpe (1) y el dormilón (2). Copian todo con su cinta roja y les sale regular, salvo al final.
 
 ## El decorado (`src/20_dojo.js`)
 - **La tarima (engawa):** tablas pulidas con clavos, canto de madera y cimiento de piedras con musgo sobre el estanque.

@@ -3,7 +3,7 @@
    ===================================================================== */
 const DLG = [
   { t: 13.25, who: 'ramiroKF', txt: 'Cuac.', face: { band: 1, eye: 'x' }, hold: .6 },
-  { t: 33.15, who: 'ramiroKF', txt: '...Cuac.', face: { band: 1, eye: 'x' }, hold: .25 },
+  { t: 33.6, who: 'ramiroKF', txt: '...Cuac.', face: { band: 1, eye: 'x' }, hold: .25 },
   { t: 45.25, who: 'ramiroKF', txt: 'Cuac.', face: { band: 1, eye: 'x', wet: 1 }, hold: .25 },
   { t: 48.1, who: 'ramiroKF', txt: '...Cuac.', face: { band: 1, eye: 'o' }, hold: .3 },
 ];
