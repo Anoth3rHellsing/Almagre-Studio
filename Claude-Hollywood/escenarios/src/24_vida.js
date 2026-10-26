@@ -23,10 +23,25 @@ function texTri(img, s0, t0, s1, t1, s2, t2, x0, y0, x1, y1, x2, y2, quad) {
   if (sw > 0 && sh > 0) ctx.drawImage(img, sx, sy, sw, sh, sx, sy, sw, sh);
   ctx.restore();
 }
+/* la textura prefiltrada a lo ancho (mitad, cuarto…): mipmaps de un solo eje para paredes vistas muy de lado (sin moiré) */
+function texMipU(T, k) {
+  T.mipU = T.mipU || []; if (T.mipU[k]) return T.mipU[k];
+  const src = k === 1 ? T.c : texMipU(T, k - 1), c = mk(Math.max(1, src.width / 2), src.height), g = c.getContext('2d');
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height); return (T.mipU[k] = c);
+}
 /* pared en perspectiva sin dientes: cada tira son dos triángulos con su mapeo exacto (filas de la textura continuas entre tiras) */
 function vplaneC(T, a, b, y0, y1, o = {}) {
   const flat = Math.abs(a[1] - b[1]) < .5; if (flat) { vplane(T, a, b, y0, y1, o); return; }
   const u0 = o.u0 ?? 0, u1 = o.u1 ?? 1, v0 = o.v0 ?? 0, v1 = o.v1 ?? 1, iw = T.c.width, ih = T.c.height;
+  /* con la cámara pegada a la pared casi todo queda fuera de cuadro: las tiras se reparten solo en el trozo que se ve
+     (si no, las pocas visibles son anchas y el mapeo afín de cada triángulo deja las hiladas en zigzag) */
+  if (!o._vis) {
+    const K = FOC * CAM.zoom, dx = b[0] - a[0], dz = b[1] - a[1], fAt = X => { const q = (X - CAM.tx) / K, den = dx - q * dz; return Math.abs(den) < 1e-9 ? -1 : (q * (a[1] - CAM.z) - (a[0] - CAM.x)) / den; };
+    const fs = [0, 1, fAt(-SW / 2 - 30), fAt(SW / 2 + 30), Math.abs(dz) > 1e-9 ? (CAM.z + 10.5 - a[1]) / dz : -1].filter(f => f >= 0 && f <= 1).sort((p, q) => p - q), vis = f => { const z = a[1] + dz * f; if (z - CAM.z < 10) return false; const X = PJ(a[0] + dx * f, 0, z)[0]; return X > -SW / 2 - 31 && X < SW / 2 + 31; };
+    let f0 = 2, f1 = -1; for (let i = 0; i < fs.length - 1; i++) if (fs[i + 1] - fs[i] > 1e-6 && vis((fs[i] + fs[i + 1]) / 2)) { f0 = Math.min(f0, fs[i]); f1 = Math.max(f1, fs[i + 1]); }
+    if (f1 < f0) return;
+    vplaneC(T, [a[0] + dx * f0, a[1] + dz * f0], [a[0] + dx * f1, a[1] + dz * f1], y0, y1, { ...o, u0: lerp(u0, u1, f0), u1: lerp(u0, u1, f1), _vis: 1 }); return;
+  }
   const za = Math.max(CAM.z + 10, a[1]), zb = Math.max(CAM.z + 10, b[1]), n = o.n ?? clamp(Math.ceil(Math.abs(PJ(a[0], 0, za)[0] - PJ(b[0], 0, zb)[0]) / 26), 2, 80);
   if (o.a !== undefined) ctx.globalAlpha = o.a;
   /* tiras del mismo ancho en PANTALLA (no en el mundo): s es la fracción en pantalla y f la del mundo, f = s·za / (zb − s·(zb − za)) */
@@ -37,10 +52,12 @@ function vplaneC(T, a, b, y0, y1, o = {}) {
     if (Math.min(zA, zB) - CAM.z < 8) continue;
     const p0 = PJ(xa, y0, zA), p1 = PJ(xb, y0, zB), p2 = PJ(xa, y1, zA), p3 = PJ(xb, y1, zB);
     if (Math.max(p0[0], p1[0]) < -SW / 2 - 2 || Math.min(p0[0], p1[0]) > SW / 2 + 2) continue;
-    const s0 = lerp(u0, u1, f0) * iw, s1 = lerp(u0, u1, f1) * iw, t0 = v0 * ih, t1 = v1 * ih;
+    /* muy de lado, una tira estrecha en pantalla abarca muchos texeles a lo ancho: se usa la textura prefiltrada a lo ancho */
+    const tx = Math.abs(lerp(u0, u1, f1) - lerp(u0, u1, f0)) * iw, k = Math.min(6, Math.max(0, Math.floor(Math.log2(tx / Math.max(.5, Math.abs(p1[0] - p0[0]) * U * 1.3))))), img = k ? texMipU(T, k) : T.c, sc = img.width / iw;
+    const s0 = lerp(u0, u1, f0) * iw * sc, s1 = lerp(u0, u1, f1) * iw * sc, t0 = v0 * ih, t1 = v1 * ih;
     /* primero la tira entera con el mapeo del triángulo de abajo, luego el de arriba encima (su borde diagonal mezcla colores casi iguales) */
-    texTri(T.c, s1, t0, s1, t1, s0, t1, p1[0], p1[1], p3[0], p3[1], p2[0], p2[1], [p0, p1, p3, p2]);
-    texTri(T.c, s0, t0, s1, t0, s0, t1, p0[0], p0[1], p1[0], p1[1], p2[0], p2[1]);
+    texTri(img, s1, t0, s1, t1, s0, t1, p1[0], p1[1], p3[0], p3[1], p2[0], p2[1], [p0, p1, p3, p2]);
+    texTri(img, s0, t0, s1, t0, s0, t1, p0[0], p0[1], p1[0], p1[1], p2[0], p2[1]);
   }
   ctx.globalAlpha = 1;
 }
