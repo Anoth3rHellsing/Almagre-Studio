@@ -20,16 +20,22 @@ const lerpK = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 0; i < 
 const RAM_K = [[846, -2300], [849.5, -1900], [851.25, -1900], [851.6, -1650], [854.45, -1650], [854.75, -1560], [858.45, -1560], [858.8, -1760], [860.3, -1760], [860.9, -1500],
   [865.6, -1500], [865.9, -1640], [867.4, -1640], [868.3, -1450], [871.4, -1450], [873.6, -1150], [877.65, -1150], [878.0, -900], [883.0, -900], [883.25, -990], [884.2, -990],
   [884.45, -900], [884.6, -900], [884.85, -960], [888.8, -960], [892, -500], [895.4, -420], [895.9, -380], [902, -300],
-  /* fase 2 */ [902.01, -500], [912.6, -520], [912.95, -720], [917.0, -640], [919.45, -60], [925.0, -60], [925.35, -300], [926.4, -300], [926.95, -200], [929.6, -200], [932.6, -460]];
+  /* fase 2 (v4): desliza bajo el chorro, sube a la manivela (lo lleva el Grifo, ver ramPos), combo aéreo, el pisotón, las balas, la parada y el empuje */
+  [902.01, -520], [910.9, -520], [911.35, -380], [912.6, -380], [912.95, -620], [913.6, -620], [914.1, -560], [915.2, -560], [915.7, -300], [917.8, -300], [918.3, -420], [918.45, -420],
+  [919.0, -20], [920.15, -20], [920.6, 10], [921.5, 30], [922.0, 0], [922.6, -60], [923.6, -300], [925.0, -300], [925.15, -380], [928.9, -380], [929.3, -330], [929.6, -420], [932.6, -470]];
+/* la altura de Ramiro en el combo aéreo (patada en salto, dos golpes en el aire y el gancho que lo sube aún más) */
+const RAM_YK = [[920.0, 0], [920.3, 150], [920.6, 175], [920.9, 185], [921.4, 180], [921.75, 300], [922.05, 280], [922.35, 0]];
 const RAM_X = t => lerpK(RAM_K, t);
 /* sus movimientos: [cuándo golpea, qué, hacia dónde, duración] */
 const MOV = [[850.2, 'ready', 1, 1.2], [851.6, 'dash', 1], [852.6, 'jab', 1], [852.9, 'jab', 1], [853.3, 'upper', 1], [854.45, 'hurt', 1], [855.0, 'back', -1],
   [856.45, 'jump', 1], [858.45, 'down', -1, 1.45], [860.9, 'fly', 1], [863.9, 'spin', 1], [865.6, 'hurt', -1], [868.6, 'grab', 1, 1], [869.6, 'throw', 1],
   [874.0, 'jab', 1], [874.3, 'jab', 1], [874.7, 'upper', 1], [878.0, 'dash', 1], [883.0, 'hurt', -1], [884.2, 'hurt', 1], [884.6, 'down', -1, 3.9], [895.9, 'kick', 1], [896.6, 'win', 1, 3],
-  [910.5, 'jump', 1], [912.6, 'hurt', -1], [914.5, 'jump', 1], [919.45, 'dash', 1], [919.8, 'jab', 1], [920.4, 'jab', 1], [921.0, 'jab', 1], [921.8, 'upper', 1],
-  [924.65, 'jump', 1], [925.0, 'hurt', -1], [926.65, 'roll', 1], [927.5, 'jump', 1], [928.5, 'jab', 1]];
-const MOV_W = { ready: [0, 1], dash: [.35, .2], jab: [.1, .14], upper: [.12, .35], back: [.12, .3], jump: [.4, .4], hurt: [0, .55], down: [0, 0], fly: [.5, .3], spin: [.35, .35], grab: [0, 0], throw: [.1, .3], kick: [.15, .3], roll: [.25, .25], win: [0, 0] };
-function ramMov(t) { let m = null; for (const M of MOV) { const [h, ty, , d] = M, [pre, post] = MOV_W[ty], a = h - pre, b = h + (ty === 'down' ? d + .5 : ty === 'grab' || ty === 'win' || ty === 'ready' ? d : post); if (t >= a && t < b) m = M; } return m; }
+  /* fase 2 (v4) */ [907.8, 'ready', 1, 1.0], [909.8, 'jump', 1], [911.1, 'slide', 1], [912.6, 'hurt', -1], [913.85, 'roll', 1], [914.6, 'jump', 1], [915.45, 'dash', 1],
+  [916.15, 'jump', 1], [917.8, 'thrown', -1], [916.4, 'ride', 1, 1.4], [918.45, 'roll', -1], [918.8, 'dash', 1], [919.05, 'jab', 1], [919.4, 'jab', 1], [919.75, 'kick', 1],
+  [920.2, 'airkick', 1], [920.6, 'airjab', 1], [920.9, 'airjab', 1], [921.5, 'upper', 1], [922.2, 'land', 1],
+  [924.65, 'jump', 1], [925.1, 'hurt', -1], [925.5, 'flip', -1], [926.6, 'roll', 1], [927.6, 'jump', 1], [928.6, 'jab', 1], [929.3, 'block', 1], [929.9, 'push', 1, 2.6]];
+const MOV_W = { ready: [0, 1], dash: [.35, .2], jab: [.1, .14], upper: [.12, .35], back: [.12, .3], jump: [.4, .4], hurt: [0, .55], down: [0, 0], fly: [.5, .3], spin: [.35, .35], grab: [0, 0], throw: [.1, .3], kick: [.15, .3], roll: [.25, .25], win: [0, 0], slide: [.2, .45], thrown: [0, .55], ride: [0, 0], airkick: [.12, .25], airjab: [.06, .2], land: [0, .3], flip: [0, .55], block: [.1, .4], push: [0, 0] };
+function ramMov(t) { let m = null; for (const M of MOV) { const [h, ty, , d] = M, [pre, post] = MOV_W[ty], a = h - pre, b = h + (ty === 'down' ? d + .5 : ty === 'grab' || ty === 'win' || ty === 'ready' || ty === 'ride' || ty === 'push' ? d : post); if (t >= a && t < b) m = M; } return m; }
 /* la pose de Ramiro en t: cara, altura, giro, volteo, escala, transparencia (parpadea al recibir) */
 function ramPose(t) { const P = { f: {}, y: 0, rot: 0, flip: false, sx: 1, sy: 1, a: 1 }, m = ramMov(t); if (!m) return P; const [h, ty, dir, d] = m, u = t - h;
   if (ty === 'ready') { P.f = { angry: true, quack: u > .5 && u < .8 }; P.y = Math.abs(Math.sin(u * 9)) * 10 * (1 - u); }
@@ -45,6 +51,15 @@ function ramPose(t) { const P = { f: {}, y: 0, rot: 0, flip: false, sx: 1, sy: 1
   else if (ty === 'grab') { P.f = { wide: true, angry: true }; P.sy = 1 - .08 * Math.sin(Math.min(1, u * 4) * PI / 2); }
   else if (ty === 'throw') { P.f = { chop: true, angry: true }; P.rot = dir * .25 * Math.exp(-Math.max(0, u) * 6); }
   else if (ty === 'roll') { P.f = { blink: true }; P.rot = dir * clamp((u + .25) / .5) * TAU; P.sy = .8; }
+  else if (ty === 'slide') { P.f = { angry: true, chop: u > -.1 }; P.sy = .66; P.sx = 1.25; P.rot = dir * .2; }
+  else if (ty === 'thrown') { P.f = { wide: true, quack: u < .3 }; P.rot = -dir * u * 14; }
+  else if (ty === 'ride') { P.f = { wide: Math.floor(u * 4) % 2 === 0, quack: Math.floor(u * 6) % 3 === 0 }; P.rot = u * 13; }
+  else if (ty === 'airkick') { P.f = { kick: true, angry: true }; P.rot = -dir * .35; P.sx = 1.12; }
+  else if (ty === 'airjab') { P.f = { chop: true, angry: true }; P.rot = -dir * .12; }
+  else if (ty === 'land') { P.f = { angry: true }; P.sy = 1 - .3 * Math.exp(-u * 10); P.sx = 1 + .2 * Math.exp(-u * 10); }
+  else if (ty === 'flip') { P.f = { wide: true }; P.rot = dir * clamp(u / .5) * TAU; P.y = 110 * Math.sin(clamp(u / .5) * PI); }
+  else if (ty === 'block') { P.f = { chop: true, angry: true, wide: u > 0 && u < .2 }; P.sx = .9; P.rot = -dir * .1 * Math.exp(-Math.max(0, u) * 6); }
+  else if (ty === 'push') { P.f = { angry: true, ...waddle(t * 2.2) }; P.rot = dir * .22 + Math.sin(t * 30) * .03; P.sx = 1.05; }
   else if (ty === 'win') { P.f = { quack: Math.floor(u * 3) % 2 === 0 }; P.y = Math.abs(Math.sin(u * 5)) * 30 * (1 - clamp(u / d)); }
   return P; }
 /* ---------- las Gotas: [nace, x en el pretil, lado (−1 a la izquierda de Ramiro · 1 a la derecha), distancia, z, tamaño] ---------- */
@@ -110,21 +125,33 @@ const COP = [[866.6, [[868.0, 12], [876.0, 20]]], [867.0, [[869.5, 11], [876.6, 
   const K = [[ts, -2100, PZ2.Z + 60 - i * 26]]; for (const [h, gi] of hits) { const g = GT[gi], p = gotaForm(g, h); K.push([h - .45, p.x - g.side * 70, p.z + 4], [h + .35, p.x - g.side * 70, p.z + 4]); } return { i, ts, hits, K }; });
 const copiaEn = (c, t) => { if (t < c.ts) return null; const K = c.K; let i = 0; while (i < K.length - 1 && t >= K[i + 1][0]) i++; if (i >= K.length - 1) return { x: K[i][1], z: K[i][2] }; const u = sm((t - K[i][0]) / (K[i + 1][0] - K[i][0])); return { x: lerp(K[i][1], K[i + 1][1], u), z: lerp(K[i][2], K[i + 1][2], u), run: true }; };
 /* ---------- el Grifo ---------- */
-const GRIFO_K = [[840, 200], [902, 260], [916, 260], [918.6, 160], [929.6, 160], [931, -40], [970.6, -40], [972.4, 620], [1010, 620]];
+const GRIFO_K = [[840, 200], [902, 300], [904.0, 300], [904.6, 250], [905.4, 200], [906.2, 160], [915.8, 160], [916.4, 40], [917.2, -40], [917.8, 40], [918.6, 120], [921.5, 120], [921.85, 250],
+  [922.6, 260], [923.4, 260], [924.4, 60], [928.78, 60], [928.95, 110], [929.0, 110], [929.3, -10], [929.6, 20], [931, -40], [970.6, -40], [972.4, 620], [1010, 620]];
+/* v4 · lo que hace el cuerpo del Grifo: avanza a saltitos, se hincha, gira la manivela como una hélice, retrocede al encajar, latigazo con el caño */
+const GPOSE = [[904.0, 906.2, 'hop'], [907.6, 909.0, 'puff'], [916.0, 918.6, 'spin'], [921.5, 922.6, 'recoil'], [928.78, 929.0, 'recoil'], [929.0, 929.6, 'whip']];
+function grifoPose(t) { const P = { rot: 0, sx: 1, sy: 1, y: 0, turn: null, spin: false }; for (const [a, b, ty] of GPOSE) { if (t < a || t >= b) continue; const u = t - a;
+    if (ty === 'hop') { const ph = (u / .73) % 1; P.y = 40 * Math.sin(ph * PI); P.sy = 1 - .14 * Math.max(0, 1 - ph * 5); P.sx = 1 + .1 * Math.max(0, 1 - ph * 5); }
+    else if (ty === 'puff') { P.sx = 1 + .08 * Math.sin(clamp(u / (b - a)) * PI); P.sy = 1 - .04 * Math.sin(clamp(u / (b - a)) * PI); }
+    else if (ty === 'spin') { P.rot = Math.sin(u * 18) * .28; P.turn = Math.floor(t * 18) % 4; P.spin = true; P.y = 16 * Math.abs(Math.sin(u * 9)); }
+    else if (ty === 'recoil') { const k = Math.sin(clamp(u / Math.min(.6, b - a)) * PI); P.rot = .34 * k; P.sx = 1 + .1 * k; P.sy = 1 - .1 * k; }
+    else if (ty === 'whip') { const k = Math.sin(clamp(u / (b - a)) * PI); P.rot = -.5 * k; P.sx = 1 + .08 * k; } }
+  return P; }
+/* las abolladuras que le van quedando: [cuándo, x (desde su eje, hacia la espalda +), altura, tamaño] */
+const ABOLL = [[921.5, -22, 172, 1], [928.78, 20, 140, .85], [956.0, -4, 212, .7], [962.0, 32, 118, .75]];
+/* ralentí: el gancho se ve a cámara lenta y el corte devuelve el tiempo real */
+const RALENTI = [921.5, 922.5, .3];
+const ralenti = t => t >= RALENTI[0] && t < RALENTI[1] ? RALENTI[0] + (t - RALENTI[0]) * RALENTI[2] : t;
 const GRIFO_X = t => lerpK(GRIFO_K, t);
 /* el pisotón: amago 922.4–923.4, salto, cae en 924.4 y suelta dos ondas por el suelo */
-const PISO = { amago: 922.4, salto: 923.4, cae: 924.4, ondas: [924.4, 924.75], v: 900 };
+const PISO = { amago: 922.6, salto: 923.4, cae: 924.4, ondas: [924.4, 924.75], v: 900 };
 const grifoY = t => win(t, PISO.salto, PISO.cae) ? 320 * Math.sin((t - PISO.salto) / (PISO.cae - PISO.salto) * PI) : 0;
 /* las balas de agua: [sale, qué hace Ramiro] · la tercera vuelve al Grifo de un puñetazo */
-const BALAS = [[926.2, 'rueda'], [927.2, 'salta'], [928.2, 'devuelve']], BALA_V = 700, BALA_VUELTA = 928.5, BALA_TOCA = 928.65;
+const BALAS = [[926.2, 'rueda'], [927.2, 'salta'], [928.2, 'devuelve']], BALA_V = 700, BALA_VUELTA = 928.6, BALA_TOCA = 928.78;
 function balaEn(b, t) { const [t0, ty] = b, x0 = GRIFO_X(t0) - 160; if (t < t0) return null; const a = t - t0;
   if (ty === 'devuelve' && t >= BALA_VUELTA) { if (t >= BALA_TOCA) return null; const xr = x0 - (BALA_VUELTA - t0) * BALA_V; return { x: lerp(xr, x0, (t - BALA_VUELTA) / (BALA_TOCA - BALA_VUELTA)), y: 48 + 20 * Math.sin((t - BALA_VUELTA) * 20), back: true }; }
   const x = x0 - a * BALA_V; if (x < -1400) return null; return { x, y: 48 + 10 * Math.sin(a * 9) - (ty === 'rueda' ? 18 : 0) }; }
-/* ---------- la barra del jefe y la del jugador ---------- */
-const JEFE_HITS = [[919.8, .07], [920.4, .07], [921.0, .07], [921.8, .1], [BALA_TOCA, .07], [956.0, .07], [959.0, .1], [962.0, .07], [965.0, .07], [968.0, .06]];
-function jefeVida(t) { let v = 1; for (const [tt, d] of JEFE_HITS) if (t >= tt) v -= d; if (t >= 988) v *= 1 - seg(t, 988, 995.6); return Math.max(0, v); }
-const RAM_DMG = [[854.45, .1], [858.45, .2], [865.6, .1], [883.0, .1], [884.2, .1], [884.6, .15], [912.6, .15], [925.0, .2]];
-function ramVida(t) { if (t >= 953) return seg(t, 953, 955) * .8; let v = 1; for (const [tt, d] of RAM_DMG) if (t >= tt && (t < 902) === (tt < 902)) v -= d; if (t > 932.6) v *= 1 - seg(t, 932.6, 934); return Math.max(0, v); }
+/* ---------- los golpes que encaja el Grifo (cara de golpe y aplastamiento; v4: ya sin barras de vida) ---------- */
+const JEFE_HITS = [[919.05], [919.4], [919.75], [920.2], [920.6], [920.9], [921.5], [BALA_TOCA], [956.0], [959.0], [962.0], [965.0], [968.0]];
 /* ---------- todos los golpes: [t, x, y, z, fuerza, quién, onomatopeya, color] ---------- */
 const IMP = (() => { const L = [], add = (t, x, y, z, pw, by, ono = '', col = '#ffd84a') => L.push({ t, x, y, z, pw, by, ono, col });
   for (const g of GOTAS_ALL) { for (const h of g.hits) { const p = gotaEn(g, h - .001); add(h, p.x, 40, p.z, 1, 'r', '¡PAF!'); }
@@ -133,10 +160,12 @@ const IMP = (() => { const L = [], add = (t, x, y, z, pw, by, ono = '', col = '#
     if (g.kick) { const p = gotaForm(g, g.die); add(g.kick, p.x, 40, p.z, 2, 'r', '¡GOOOL!', '#ffffff'); } }
   add(856.45, RAM_X(856.45), 40, PZ2.Z, 1.5, 'x', '¡CHOF!', '#9fe4ff');
   add(863.9, RAM_X(863.9), 80, PZ2.Z, 2, 'r', '¡ZAS!', '#ffffff');
-  /* fase 2 */ add(912.6, RAM_X(912.6), 60, PZ2.Z, 2, 'j', '¡SPLASH!', '#9fe4ff');
-  for (const h of [919.8, 920.4, 921.0]) add(h, GRIFO_X(h) - 60, 160, 560, 1.5, 'rj', '¡POW!');
-  add(921.8, GRIFO_X(921.8) - 40, 240, 560, 3, 'rj', '¡KAPOW!');
-  add(PISO.cae, GRIFO_X(PISO.cae), 0, 560, 3, 'j', '¡BRUM!', '#ff8070'); add(925.0, RAM_X(925.0), 40, PZ2.Z, 3, 'j', '¡CHOF!', '#9fe4ff');
+  /* fase 2 (v4) */ add(912.6, RAM_X(912.6), 60, PZ2.Z, 2, 'j', '¡SPLASH!', '#9fe4ff'); add(917.8, GRIFO_X(917.8) - 10, 290, 558, 1.5, 'j', '¡ZUUUM!', '#ffffff');
+  for (const [h, o] of [[919.05, '¡POW!'], [919.4, '¡PAF!'], [919.75, '¡PUM!']]) add(h, GRIFO_X(h) - 70, 120, 560, 1.5, 'rj', o);
+  add(920.2, GRIFO_X(920.2) - 60, 190, 560, 2, 'rj', '¡ZAS!'); for (const h of [920.6, 920.9]) add(h, GRIFO_X(h) - 50, 210, 560, 1.5, 'rj', '¡PAF!');
+  add(921.5, GRIFO_X(921.5) - 40, 240, 560, 3, 'rj', '¡KAPOW!');
+  add(PISO.cae, GRIFO_X(PISO.cae), 0, 560, 3, 'j', '¡BRUM!', '#ff8070'); add(925.1, RAM_X(925.1), 40, PZ2.Z, 2.5, 'j', '¡CHOF!', '#9fe4ff');
+  add(929.3, RAM_X(929.3) + 30, 70, PZ2.Z, 2, 'b', '¡CLANG!', '#e0e0e0');
   add(BALA_VUELTA, RAM_X(BALA_VUELTA) + 40, 50, PZ2.Z, 1.5, 'r', '¡PAF!'); add(BALA_TOCA, GRIFO_X(BALA_TOCA) - 120, 120, 560, 2.5, 'rj', '¡TOMA!', '#7dff9a');
   /* fase 3: los golpes del equipo */ for (const h of [962.0, 965.0, 968.0]) add(h, GRIFO_X(h) - 80, 150, 560, 1.5, 'e');
   return L.sort((a, b) => a.t - b.t); })();
@@ -153,8 +182,8 @@ function puntosEn(t) { let p = 0; for (const I of IMP) { if (I.t > t) break; if 
 function lineasFoco(cx, cy, a) { if (a <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(10,10,16,${.55 * a})`; const R = Math.hypot(W, H), r0 = H * .16;
   for (let i = 0; i < 46; i++) { const an = i / 46 * TAU + hsh(i, 3) * .1, w = .012 + hsh(i, 5) * .018, r1 = r0 * (1 + hsh(i, 7) * .9); ctx.beginPath(); ctx.moveTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1); ctx.lineTo(cx + Math.cos(an - w) * R, cy + Math.sin(an - w) * R); ctx.lineTo(cx + Math.cos(an + w) * R, cy + Math.sin(an + w) * R); ctx.closePath(); ctx.fill(); }
   ctx.restore(); T0(); }
-function cuadroImpacto(t) { for (const I of IMP) { if (I.pw < 2.5) continue; const a = t - I.t; if (a < 0 || a > .3) continue; const c = toPx(PJ(I.x, -I.y, I.z));
-  if (a < .07) tint('255,255,255', .45, 'screen'); lineasFoco(c[0], c[1], a < .07 ? 1 : 1 - (a - .07) / .23); } }
+function cuadroImpacto(t, suave = 1) { for (const I of IMP) { if (I.pw < 2.5) continue; const a = t - I.t; if (a < 0 || a > .3) continue; const c = toPx(PJ(I.x, -I.y, I.z));
+  if (a < .07) tint('255,255,255', .45 * suave, 'screen'); lineasFoco(c[0], c[1], (a < .07 ? 1 : 1 - (a - .07) / .23) * suave); } }
 /* líneas de velocidad detrás de quien embiste (dir = hacia dónde va) */
 function lineasVel(t, x, y, z, dir, k = 1) { if (k <= .02) return; const s = PS(z); ctx.save(); ctx.lineCap = 'round';
   for (let i = 0; i < 9; i++) { const yy = -y - 10 - hsh(i, 1) * 80, len = (160 + hsh(i, 2) * 260) * k, ph = (t * 7 + hsh(i, 3)) % 1, a = PJ(x - dir * (40 + ph * 60), yy, z), b = PJ(x - dir * (40 + ph * 60 + len), yy, z);
@@ -183,21 +212,29 @@ function peleaSonidos(at) {
   for (const I of IMP) { if (I.by === 'r' || I.by === 'rj') at(I.t, a => { golpeP(a, .8 + .25 * I.pw); if (I.by === 'r') plocP(a + .02, .7); if (I.pw >= 2.5) boom(a, .5); });
     else if (I.by === 'g' || I.by === 'j') at(I.t, a => { thump(a, .6 + .2 * I.pw, 70); splash(a, .5 + .2 * I.pw); quack(a + .05, .7, 160); if (I.pw >= 3) boom(a, .6); });
     else if (I.by === 'c') at(I.t, a => { golpeP(a, .7); quack(a, .5, 240); });
+    else if (I.by === 'b') at(I.t, a => { clang(a, 1.3); golpeP(a, .8); });
     else at(I.t, a => { golpeP(a, .9); plocP(a, .8); }); }
   for (const g of GOTAS_ALL) { if (g.kind === 'launch') at(g.die + .5, a => plocP(a, 1.1)); if (g.kind === 'evap') at(g.die, a => pfffP(a, .7)); if (g.kind === 'freeze') at(g.die, a => hieloP(a, .8)); if (g.kick) at(g.kick + .1, a => whoosh(a, 1, .8, 900, 300));
     for (const [ta] of g.atk) at(ta - .5, a => tone(1200, a, .06, .025, 'square')); }
-  for (const [h, ty] of MOV) { if (['dash', 'fly', 'spin', 'jump', 'roll', 'throw'].includes(ty)) at(h - (MOV_W[ty][0] || .1), a => whoosh(a, .45, .7, 500, 1800)); if (ty === 'ready') at(h, a => { tone(NT(72), a, .12, .05, 'square'); tone(NT(79), a + .14, .3, .05, 'square'); }); if (ty === 'win') at(h, a => [0, 4, 7, 12].forEach((n, k) => tone(NT(72 + n), a + k * .09, .14, .04, 'square'))); }
+  for (const [h, ty] of MOV) { if (['dash', 'fly', 'spin', 'jump', 'roll', 'throw', 'slide', 'flip', 'airkick', 'thrown'].includes(ty)) at(h - (MOV_W[ty][0] || .1), a => whoosh(a, .45, .7, 500, 1800)); if (ty === 'ready') at(h, a => { tone(NT(72), a, .12, .05, 'square'); tone(NT(79), a + .14, .3, .05, 'square'); }); if (ty === 'win') at(h, a => [0, 4, 7, 12].forEach((n, k) => tone(NT(72 + n), a + k * .09, .14, .04, 'square'))); }
   at(902.0, a => { for (let k = 0; k < 4; k++) tone(880, a + k * .5, .25, .04, 'square', 660); });
   at(PISO.amago, a => { for (let k = 0; k < 5; k++) tone(1500, a + k * .2, .07, .03, 'square'); }); at(PISO.salto, a => whoosh(a, .8, .9, 300, 1200));
   for (const [t0] of BALAS) at(t0 - .35, a => { tone(300, a, .35, .04, 'sine', 700); }), at(t0, a => { plocP(a, 1); whoosh(a, .4, .6, 1500, 600); });
-  at(929.6, a => { chirridoRueda(a, 3, .8); chorroP(a + .2, 3.2, 1.3); }); }
+  at(929.6, a => { chirridoRueda(a, 3, .8); chorroP(a + .2, 3.2, 1.3); });
+  /* v4: los saltitos del Grifo, la hélice, el ralentí del gancho, los cascotes del pisotón, el latigazo */
+  for (let k = 0; k < 3; k++) at(904.0 + k * .73 + .36, a => { thump(a, .5, 60); clang(a, .25); }); at(907.6, a => tone(140, a, 1.2, .04, 'sine', 320));
+  for (let k = 0; k < 26; k++) at(916.0 + k * .1, a => tone(k % 2 ? 220 : 330, a, .07, .025, 'square', 180)); at(916.0, a => whoosh(a, 2.6, 1, 400, 1600));
+  at(921.5, a => { boom(a, .9); whoosh(a + .1, 1, .9, 1800, 200); tone(55, a, 1.1, .08, 'sine', 40); }); at(922.5, a => noiseHit(a, .2, { type: 'highpass', f: 2000, vol: .08 }));
+  at(PISO.cae, a => { for (let k = 0; k < 6; k++) noiseHit(a + k * .07, .12, { type: 'bandpass', f: 600 + k * 300, q: 1, vol: .08 }); });
+  at(929.0, a => whoosh(a, .6, 1.1, 2400, 400)); }
 /* la gente del equipo en la rueda (orden de llegada) */
 const RUEDA2 = [['beige', -250, 640, 979.6], ['secamanos', 260, 650, 981.0], ['tempano', -330, 600, 982.4], ['tarifa', 330, 600, 983.8], ['duplex', -420, 660, 985.2], ['botones', 420, 660, 986.6], ['caudal', -170, 560, 988.0], ['lina', 180, 560, 989.4]];
 /* el chorro del Grifo: un haz grueso que tiembla, de (x, y) hacia dir, largo len, ángulo ang */
 function chorroGrifo(t, x, y, z, dir, len, ang, k = 1) { if (k < .02) return; const n = 14, pts = []; for (let i = 0; i <= n; i++) { const u = i / n; pts.push([x + dir * len * u * Math.cos(ang), -y + len * u * Math.sin(ang) + u * u * 60, z]); }
   ctx.save(); ctx.lineCap = 'round'; for (const [w, col] of [[70, `rgba(150,200,236,${.45 * k})`], [38, `rgba(220,240,252,${.8 * k})`], [12, `rgba(255,255,255,${.9 * k})`]]) { ctx.strokeStyle = col; ctx.beginPath(); pts.forEach((q, i) => { const p = PJ(q[0], q[1] + Math.sin(t * 30 + i) * 6, q[2]); ctx.lineWidth = Math.max(1, w * (1 + i / n * .8) * PS(z)); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }
+  /* v4: gotas que se escapan a lo largo del chorro y bruma */ for (let j = 0; j < 46; j++) { const u = (t * 1.6 + hsh(j, 4)) % 1, q = pts[Math.min(n, Math.floor(u * n))], off = (hsh(j, 5) - .5) * 70 * (.3 + u), p = PJ(q[0] + (hsh(j, 6) - .5) * 40, q[1] + off + Math.sin(t * 20 + j) * 4, q[2]), r = (2 + hsh(j, 7) * 4) * PS(z) * (1 + u); ctx.fillStyle = `rgba(230,246,255,${.75 * k * (1 - u * .5)})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], r * 1.6, r, Math.atan2(Math.sin(ang), dir * Math.cos(ang)), 0, TAU); ctx.fill(); }
   const e = PJ(...pts[n]); for (let j = 0; j < 14; j++) { const ph = (t * 3 + j / 14) % 1, r = (20 + ph * 80) * PS(z); ctx.fillStyle = `rgba(230,244,252,${.5 * (1 - ph) * k})`; ctx.beginPath(); ctx.arc(e[0] + (hsh(j, 2) - .5) * 120 * PS(z) * ph, e[1] - ph * 60 * PS(z), r, 0, TAU); ctx.fill(); } ctx.restore(); }
-function scenePresa(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [842.0, 870.4, 906.2, 936.6, 960.4]), tf = hitStop(t), gx = GRIFO_X(tf), op = t < 990 ? seg(t, 841, 845) : 1 - seg(t, 990, 995), lvl = .55 + seg(t, 936, 940) * .25 - seg(t, 988, 996) * .5;
+function scenePresa(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [842.0, 870.4, 906.2, 921.55, 936.6, 960.4]), tf = hitStop(ralenti(t)), gx = GRIFO_X(tf), op = t < 990 ? seg(t, 841, 845) : 1 - seg(t, 990, 995), lvl = .55 + seg(t, 936, 940) * .25 - seg(t, 988, 996) * .5;
   /* el plano general desde el valle (840–846) */
   if (t < 846) { camSet(camKeys(t, [[840, cEnc(0, 2600, .34, -900, 120, -1300, -1200)], [846, cEnc(0, 2600, .5, -1100, 100, -200, -1400)]])); fill('#000'); drawPresaFuera(t, { gates: seg(t, 841.4, 845), flash: fl, wheel: -seg(t, 840.6, 843) * 3 }); lluvia3D(t, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .6 }); fadeTo('#000', 1 - seg(t, 840, 841)); return; }
   /* la regla del río sube (937–940) y el dique al final (1001–1010) */
@@ -210,12 +247,21 @@ function scenePresa(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [842.0, 870
   const bajo = x => cEnc(x, PZ2.Z, 4.6, -30, 140, 420, -45), camF1 = t2 => latC(clamp(RAM_X(t2) + 110, -1950, 600)), camF2 = t2 => lat(clamp((RAM_X(t2) + GRIFO_X(t2)) / 2, -1200, 400)), bolera = t2 => latC(clamp(RAM_X(869.6) + 60 + Math.max(0, t2 - 869.6) * 1500 - 250, -1900, 600));
   let cam = plano(tf, [[846, wide], [847.4, camF1], [849.6, cEnc(-1900, 520, 3.0, -60, 70, 330, -90)], [851.2, camF1], [858.5, t2 => bajo(RAM_X(t2) - 60)], [859.9, camF1], [863.2, cEnc(-1500, 520, 3.2, -60, 60, 320, -300)], [864.6, camF1],
     [869.55, bolera], [870.7, camF1], [884.5, t2 => bajo(RAM_X(t2) + 40)], [886, t2 => lat(clamp(BARON_X(t2), -1900, 600))], [892, cEnc(-700, 540, 1.5, -100, 60, 40, -150)], [895.4, cEnc(-300, 520, 2.6, -60, 50, 260, -100)], [898, camF1],
-    [902, cEnc(gx, 560, 1.6, -260, 40, 0, -240)], [908, camF2], [921.5, cEnc(GRIFO_X(921.5) - 60, 560, 2.6, -200, 70, 220, -170)], [922.8, cEnc(-20, 540, 1.25, -160, 70, -100, -220)], [926.0, camF2], [932, t2 => shake(camF2(t2), t2, .4)], [934, hang], [940.4, hang], [950, cEnc(1900, 480, 2.8, -90, 40, 220, -140)], [952.6, hang], [955, camF2],
+    /* fase 2 (v4): el jefe en contrapicado, Ramiro de cerca, por encima del hombro, lateral en los barridos, a ras de suelo en los derribos, de arriba en la
+       hélice y el pisotón, el gancho a cámara lenta y muy cerca */
+    [902, cEnc(300, 560, 2.2, -170, 110, 260, -30)], [904.8, cEnc(-520, PZ2.Z, 6.0, -26, 40, 420, -50)], [907.0, cEnc(-250, 560, 1.6, -150, 40, 330, -70)], [909.0, camF2], [912.6, t2 => bajo(RAM_X(t2) + 40)], [914.2, camF2],
+    [916.2, cEnc(40, 560, 2.0, -260, 70, 230, -330)], [917.8, camF2], [918.6, t2 => latC(clamp(RAM_X(t2) + 60, -1200, 400))], [920.1, cEnc(50, 560, 2.3, -210, 90, 260, -40)],
+    [921.5, cEnc(60, 560, 3.4, -275, 10, 400, -240)], [922.4, camF2], [923.3, cEnc(170, 560, 1.1, -330, 50, 0, -430)], [924.5, t2 => bajo(RAM_X(t2) + 60)], [925.6, camF2],
+    [928.45, cEnc(-60, 560, 3.2, -140, 40, 360, -140)], [929.0, camF2], [929.6, cEnc(-40, 560, 2.0, -200, 120, 240, -30)], [931.0, t2 => shake(camF2(t2), t2, .25)], [932, t2 => shake(camF2(t2), t2, .4)], [934, hang], [940.4, hang], [950, cEnc(1900, 480, 2.8, -90, 40, 220, -140)], [952.6, hang], [955, camF2],
     [956, cEnc(gx, 560, 1.4, -200, 50, 60, -200)], [962, caseta], [965, camF2], [968, caseta], [971, rueda], [975, rueda], [990, ruedaC], [992.6, rueda], [995.4, wide]]);
   if (t >= 902 && t < 934) cam = shake(cam, t, .06 + seg(t, 929.6, 932) * .3);
   camSet(camGolpe(cam, t)); fill('#000');
   /* Ramiro: dónde está y en qué pose */
-  const ramPos = () => { if (t < 932.6) return { x: RAM_X(tf), y: 0, z: PZ2.Z };
+  const ramPos = () => { if (t < 932.6) {
+      if (win(tf, 915.9, 916.4)) { const u = seg(tf, 915.9, 916.4); return { x: lerp(-300, GRIFO_X(916.4) - 10, u), y: lerp(0, 290, u) + Math.sin(u * PI) * 120, z: lerp(PZ2.Z, 558, u) }; }
+      if (win(tf, 916.4, 917.8)) return { x: GRIFO_X(tf) - 10, y: 290 + grifoPose(tf).y, z: 558 };
+      if (win(tf, 917.8, 918.3)) { const u = seg(tf, 917.8, 918.3); return { x: lerp(GRIFO_X(917.8) - 10, -420, u), y: lerp(290, 0, u) + Math.sin(u * PI) * 140, z: lerp(558, PZ2.Z, u) }; }
+      return { x: RAM_X(tf), y: win(tf, 920.0, 922.35) ? lerpK(RAM_YK, tf) : 0, z: PZ2.Z }; }
     if (t < 934) { const u = seg(t, 932.6, 934); return { x: lerp(RAM_X(932.6), 600, u), y: Math.sin(u * PI) * 220, z: lerp(PZ2.Z, PR.CZ + 30, u), fly: u }; }
     if (t < 953) return { x: 600, y: 94 + Math.sin(t * 3) * 3, z: PR.CZ + 30, hang: true };
     if (t < 955) { const u = seg(t, 953, 955); return { x: lerp(600, 300, u), y: lerp(94, 0, u) + Math.sin(u * PI) * 200, z: lerp(PR.CZ + 30, PZ2.Z, u) }; }
@@ -239,8 +285,12 @@ function scenePresa(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [842.0, 870
       if (t > 862 && t < 872) vecino(put_, t, 'duplex', { print: win(t, 866, 869) && Math.floor(t * 4) % 2 === 0 }, -2200, 600, {});
       /* el Barón */ if (win(t, 885, 893)) baronV(put_, t, BARON_X(t), 110, 460, { happy: true, blow: true }, {}); else if (win(t, 953, 976)) baronV(put_, t, t < 955 ? lerp(700, 360, seg(t, 953, 955)) : 360, t < 955 ? lerp(-200, 90, seg(t, 953, 955)) : 90, 470, { happy: true, blow: t < 955 }, { flip: true });
       /* Témpano */ if (t > 889 && t < 899) vecino(put_, t, 'tempano', { angry: true, blow: win(t, 893, 895.4) }, lerp(-2000, -900, seg(t, 889, 892)), 600, {}); else if (win(t, 955, 976)) vecino(put_, t, 'tempano', { blow: win(t, 958.6, 960) }, gx - 330, 620, {});
-      /* el Grifo: amago (tiembla y se encoge), salto y pisotón, mofletes antes de cada bala */ if (t < 997) { const hitG = JEFE_HITS.find(([h]) => tf > h - .05 && tf < h + .35), id = t > 959 ? 'grifoHelado' : 'grifo', rot = win(tf, 916, 919) ? Math.sin((tf - 916) * 6) * .25 : 0;
-          luchador(put_, id, { angry: true, hit: !!hitG, talk: epHabla('grifo', t) || puff, turn: win(tf, 929.6, 932.6) ? Math.floor(tf * 8) % 4 : 0, drip: Math.floor(tf * 3) % 4, look: -1 }, gx + (amago ? Math.sin(tf * 60) * 8 : 0), gy, 560, { flip: true, sx: hitG ? 1.12 : amago ? 1.15 : cae ? 1.3 : puff ? 1.08 : 1, sy: hitG ? .88 : amago ? .85 : cae ? .72 : 1, rot, k: 1 }); }
+      /* el Grifo: amago (tiembla y se encoge), salto y pisotón, mofletes antes de cada bala; v4: saltitos, hélice con estela, retroceso, latigazo, abolladuras y vapor */
+      if (t < 997) { const hitG = JEFE_HITS.find(([h]) => tf > h - .05 && tf < h + .35), id = t > 959 ? 'grifoHelado' : 'grifo', GP = grifoPose(tf);
+          const fz = { angry: true, hit: !!hitG, talk: epHabla('grifo', t) || puff, turn: GP.turn ?? (win(tf, 929.6, 932.6) ? Math.floor(tf * 8) % 4 : 0), drip: Math.floor(tf * 3) % 4, look: -1 };
+          const sx = (hitG ? 1.12 : amago ? 1.15 : cae ? 1.3 : puff ? 1.08 : 1) * GP.sx, sy = (hitG ? .88 : amago ? .85 : cae ? .72 : 1) * GP.sy, gxx = gx + (amago ? Math.sin(tf * 60) * 8 : 0), gyy = gy + GP.y;
+          if (GP.spin) for (let k = 3; k >= 1; k--) { const tk = tf - k * .055, Pk = grifoPose(tk); put_(560.5 + k * .1, () => { ctx.globalAlpha = .14 * (4 - k) / 3; flanAplasta(id, { ...fz, turn: Pk.turn ?? 0 }, GRIFO_X(tk), Pk.y, 560, sx, sy, { flip: true, rot: Pk.rot }); ctx.globalAlpha = 1; }); }
+          luchador(put_, id, fz, gxx, gyy, 560, { flip: true, sx, sy, rot: GP.rot, k: 1, after: () => abolladuras(tf, gxx, gyy, 560, GP.rot) }); }
       else put_(560, () => { const u = seg(t, 996, 999); ctx.globalAlpha = 1; flanAplasta('grifo', { drip: 0, look: -1 }, gx, 0, 560, 1, 1, { flip: true }); ctx.globalAlpha = u; flanAplasta('grifoOxido', { blink: true, look: -1 }, gx, 0, 560, 1, 1, { flip: true }); ctx.globalAlpha = 1; posMark('grifo', gx, 0, 560, 300); });
       /* el chorro del Grifo y las balas de agua */ const jk = t < 909 ? 0 : t < 916 ? 1 : win(t, 929.6, 934) ? .6 + seg(t, 929.6, 932.4) * .6 : win(t, 955.4, 958.6) ? 1 : 0;
       if (jk > 0) put_(559, () => chorroGrifo(t, gx - 160, 48, 560, -1, t < 916 ? 900 : t < 934 ? 700 + seg(t, 929.6, 932.4) * 500 : 400, t < 916 ? Math.sin(t * 2.6) * .22 : -.05, jk));
@@ -260,16 +310,19 @@ function scenePresa(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [842.0, 870
       if (mv && ['dash', 'fly'].includes(mv[1])) lineasVel(tf, R.x, R.y + RP.y, R.z, mv[2], 1); if (mv && mv[1] === 'spin') remolinoGab(tf, R.x, R.z, 1 - Math.abs(tf - mv[0]) / .35);
       if (t < 902) for (const g of GOTAS_ALL) { const S = gotaEn(g, tf); if (!S) continue; if (S.warn) avisoDraw(t, S.x, S.y + 70 * S.k, S.z); if (S.sx > 1.4) lineasVel(tf, S.x, S.y, S.z, -g.side, .6); }
       if (amago) avisoDraw(t, gx - 40, 420, 560); for (const [b] of BALAS) if (tf > b - .35 && tf < b) avisoDraw(t, gx - 160, 140, 560); if (win(tf, 919.0, 919.45)) lineasVel(tf, R.x, 0, R.z, 1, 1);
-      /* lo que deja cada golpe */ for (const I of IMP) { const a = tf - I.t; if (a < 0 || a > .8) continue; if (I.ono) ono(I.ono, tf, I.t, I.x, I.y + 70, I.z, I.col); chispaGolpe(tf, I.t, I.x, I.y + 20, I.z); if (I.by !== 'rj' && I.by !== 'e') salpica(tf, I.t, I.x, I.y, I.z, .5 + .3 * I.pw); }
+      /* lo que deja cada golpe */ for (const I of IMP) { const a = tf - I.t; if (a < 0 || a > .8) continue; if (I.ono) ono(I.ono, tf, I.t, I.x, I.y + 70, I.z, I.col); chispaGolpe(tf, I.t, I.x, I.y + 20, I.z); if (I.by !== 'rj' && I.by !== 'e') salpica(tf, I.t, I.x, I.y, I.z, .5 + .3 * I.pw);
+        if (I.by === 'rj' || I.by === 'b' || I.by === 'e') chispasLaton(tf, I.t, I.x, I.y + 20, I.z - 2, .7 + .25 * I.pw); }
+      if (win(tf, PISO.cae, PISO.cae + 1.6)) cascotesPresa(tf, PISO.cae, GRIFO_X(PISO.cae), 556);
+      if (mv && mv[1] === 'slide') { const a = tf - mv[0]; for (let i = 0; i < 10; i++) { const u = (tf * 3 + i / 10) % 1, p = PJ(R.x - 30 - u * 120, -20 - Math.sin(u * PI) * 50, R.z), s2 = PS(R.z); ctx.fillStyle = `rgba(200,236,255,${.6 * (1 - u)})`; ctx.beginPath(); ctx.arc(p[0], p[1], (3 + u * 6) * s2, 0, TAU); ctx.fill(); } }
       if (t < 902) for (const g of GOTAS_ALL) { if (g.kind === 'launch' && win(tf, g.die + .5, g.die + 1.2)) { const p = gotaEn({ ...g, die: undefined, kind: undefined }, g.die - .001); salpica(tf, g.die + .5, p.x + g.dir * 60, 380, p.z, 1.3); ono('¡PLOC!', tf, g.die + .5, p.x + g.dir * 60, 430, p.z, '#9fe4ff'); }
         if (g.kind === 'evap' && win(tf, g.die, g.die + .8)) { const p = gotaForm(g, g.die); salpica(tf, g.die, p.x, 30, p.z, g.k, true); if (g.i % 3 === 0) ono('¡PFFF!', tf, g.die, p.x, 80, p.z, '#ffd2a0', .6); }
         if (g.kind === 'freeze' && win(tf, g.die, g.die + .7)) { const p = gotaForm(g, g.die); ono('¡CRIC!', tf, g.die, p.x, 90, p.z, '#d8f4ff'); } }
       if (win(tf, 866, 869)) ono('¡COPIA!', t, 866.6, -2100, 160, 600, '#ffffff', 1.2); if (win(t, 898, 902)) ono('CUEC...', t, 898.6, -900, 80, PZ2.Z + 40, '#a0a0a0', 1.4);
       if (win(t, 955.4, 958.6)) ono('¡CLANG!', t, 956.0, gx - 520, 160, 540, '#e0e0e0'); if (win(t, 959, 960.4)) ono('¡CRIC!', t, 959.0, gx - 160, 120, 560, '#d8f4ff'); if (win(t, 994.6, 996)) ono('¡CLAC!', t, 995.2, 0, 300, 600, '#ff8070');
-      cuadroImpacto(t);
+      cuadroImpacto(tf, win(t, RALENTI[0], RALENTI[1]) ? .35 : 1); ralentiPantalla(t);
       /* HUD de recreativa */ letreroArcade(t, 850.2, 851.5, 'ROUND 1', '¡PELEA!'); letreroArcade(t, 896.6, 899.2, '¡OLEADA SUPERADA!', '', '#7dff9a'); bandasAviso(t, 902, 904.6);
       /* v4: sin barras de vida (lo pidió el usuario); quedan el combo y los puntos */
       if (win(t, 850.4, 997)) { hudPuntos(t); hudCombo(t); }
       if (win(t, 946, 950)) hudContinue(t, 946); hudMoneda(t, 950.0);
       if (t > 932.6 && t < 934) tint('255,255,255', .5 * (1 - seg(t, 932.6, 933.2)), 'screen'); if (win(t, 995.2, 996)) tint('255,250,230', .35 * (1 - seg(t, 995.2, 996)), 'screen'); } });
-  lluvia3D(t, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .6 }); }
+  lluvia3D(tf, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .6 }); }
