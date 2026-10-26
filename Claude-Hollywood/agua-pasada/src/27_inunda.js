@@ -1,66 +1,178 @@
 /* =====================================================================
-   AGUA PASADA v2 · EL SACRIFICIO: LA SALA DE VÁLVULAS, LA INUNDACIÓN POR DENTRO Y LA LAGUNA DE NOCHE
-   LA SALA DE VÁLVULAS (drawValvulas): un cuarto de hormigón remachado (x −520…520, z 150…820, 340 de alto) en lo más hondo del
-     cuartel. En la pared del fondo, seis ruedas rojas de emergencia (VV.W) con su rótulo y su manómetro; arriba, las tuberías
-     gordas que bajan del estanque y del río. Luz de emergencia roja que gira. o.open = [0…1 × 6] (cuánto ha girado cada rueda:
-     el agua entra en arco por la boca de encima), o.lv (nivel del agua en cm), o.alarm, o.items, o.fx.
-   EL AGUA QUE ENTRA (aguaArco) y EL AGUA QUE SUBE (aguaNivel): sirven también para el cuartel de siempre (drawCuartel).
-   EL PERCHERO con la gabardina beige y el sombrero (perchero): lo último de A.G.U.A. que se queda.
-   LA LAGUNA (drawLaguna): el estanque de la Reserva de noche bajo la lluvia, a ras de agua. Juncos y espadañas en las orillas,
-     nenúfares, anillos de lluvia, el puente de madera y el invernadero encendido al fondo, dos farolas con su reflejo.
-     o.heads ([[id, x, z, sube 0…1, f]]: cabezas que salen del agua), o.items, o.fx.
+   AGUA PASADA v4 · EL SACRIFICIO: LA SALA DE VÁLVULAS, EL AGUA QUE ENTRA Y SUBE, Y LA LAGUNA DE NOCHE
+   LA SALA DE VÁLVULAS (drawValvulas): un cuarto de hormigón encofrado (x −520…520, z 0…820, 340 de alto) en lo más hondo del
+     cuartel. En la pared del fondo, seis válvulas de emergencia (VV.W) con volumen: la tubería que baja del colector, la boca por
+     donde entra el agua, el cuerpo con sus bridas, el vástago y la rueda roja (drRueda), el rótulo esmaltado y el manómetro.
+     Luz motivada: la lumbrera alta de la pared izquierda da al estanque de noche (haces azules con el polvo dentro), dos
+     lámparas enjauladas con su cono y la baliza roja que gira y barre las paredes. Vapor en los prensaestopas que se abren.
+     o.open = [0…1 × 6] (cuánto ha girado cada rueda: el agua entra en arco por la boca de encima), o.lv (nivel del agua en cm),
+     o.alarm (0…1), o.items(put, t), o.fx(t).
+   EL AGUA QUE ENTRA (aguaArco): chorro en arco con cuerpo, núcleo, vetas que corren, gotas que salen despedidas y, donde cae,
+     espuma, anillos, bruma y la corona de la salpicadura (desde debajo del agua, la columna de burbujas).
+   EL AGUA QUE SUBE (aguaNivel): la superficie en franjas de profundidad (cada una en la lista con su z), con Fresnel, ondas, los
+     reflejos de las luces y la espuma contra las paredes; vista desde debajo, la ventana de Snell. aguaDentro: el aspecto de
+     estar bajo el agua (tinte, bruma, rayos desde la superficie, burbujas) y el menisco al cruzarla.
+   EL PERCHERO con la placa de A.G.U.A. (perchero): o.placa (o.coat, sinónimo): la gabardina ya no se cuelga, Ramiro la conserva.
+   LA LAGUNA (drawLaguna): el estanque de la Reserva de noche bajo la lluvia, a ras de agua (sin cambios).
    ===================================================================== */
-const VV = { X0: -520, X1: 520, ZF: 150, ZB: 820, Y0: -340, W: [['ESTANQUE', -400], ['RÍO', -240], ['DESAGÜE', -80], ['NORTE', 80], ['SUR', 240], ['RESERVA', 400]] };
+const VV = { X0: -520, X1: 520, Z0: 0, ZF: 150, ZB: 820, Y0: -340, W: [['ESTANQUE', -400], ['RÍO', -240], ['DESAGÜE', -80], ['NORTE', 80], ['SUR', 240], ['RESERVA', 400]],
+  WIN: { x: -520, z0: 300, z1: 640, y0: -326, y1: -262 }, LAMPS: [[-250, 610], [250, 610]], BEACON: { x: 0, y: -326, z: 470 }, VY: -104, VZ: 772, BOCA: -228 };
 const VVX = {};
-function valvulasPaint() { VVX.back = matConcrete(VV.X1 - VV.X0, -VV.Y0, { seed: 781, c: [96, 120, 116], slab: 110 }); VVX.side = matConcrete(VV.ZB - VV.ZF, -VV.Y0, { seed: 782, c: [86, 110, 106], slab: 110 }); VVX.floor = matSubway(VV.X1 - VV.X0, VV.ZB - VV.ZF, { seed: 783, c: [56, 80, 82], grout: [34, 48, 50], tw: 40, th: 40 });
-  for (const T of [VVX.back, VVX.side]) { const g = T.g; for (let x = 20; x < T.w; x += 60) for (let y = 20; y < T.h; y += 110) { g.fillStyle = 'rgba(30,40,40,.6)'; g.beginPath(); g.arc(x, y, 2.4, 0, TAU); g.fill(); } g.fillStyle = 'rgba(200,180,60,.8)'; for (let x = 0; x < T.w; x += 40) { g.save(); g.translate(x, T.h - 26); g.transform(1, 0, -.6, 1, 0, 0); g.fillRect(0, 0, 20, 26); g.restore(); } texShade(T, [60, 80, 110], .35); }
-  texShade(VVX.floor, [60, 80, 110], .35); }
-/* una rueda roja de válvula vista de frente (ang = giro) con su rótulo y el manómetro encima */
-function valvulaRueda(t, x, y, z, R, ang, label, pres) { const c = PJ(x, y, z), s = PS(z), r = R * s; ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(ang);
-  ctx.strokeStyle = 'rgb(150,30,30)'; ctx.lineWidth = r * .22; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(255,160,150,.4)'; ctx.lineWidth = r * .06; ctx.beginPath(); ctx.arc(0, 0, r * 1.04, -2.4, -1.2); ctx.stroke();
-  for (let k = 0; k < 4; k++) { const a = k * PI / 2; ctx.strokeStyle = 'rgb(130,26,26)'; ctx.lineWidth = r * .14; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); ctx.stroke(); }
-  ctx.fillStyle = 'rgb(70,70,76)'; ctx.beginPath(); ctx.arc(0, 0, r * .22, 0, TAU); ctx.fill(); ctx.restore();
-  const lb = PJ(x, y + R + 30, z); ctx.fillStyle = 'rgb(226,220,196)'; ctx.fillRect(lb[0] - 46 * s, lb[1] - 9 * s, 92 * s, 18 * s); ctx.fillStyle = 'rgb(30,30,30)'; ctx.font = `700 ${Math.max(2, 10 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, lb[0], lb[1] + s);
-  const m = PJ(x, y - R - 46, z), mr = 22 * s; ctx.fillStyle = 'rgb(220,216,200)'; ctx.beginPath(); ctx.arc(m[0], m[1], mr, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(60,60,64)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.stroke(); const na = PI * (.75 + 1.5 * pres) + Math.sin(t * 13 + x) * .04; ctx.strokeStyle = 'rgb(200,40,30)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(m[0] + Math.cos(na) * mr * .8, m[1] + Math.sin(na) * mr * .8); ctx.stroke(); }
-/* el agua que entra en arco: desde (x, y, z) hacia dir (+1 a la derecha, −1 a la izquierda, 0 hacia la cámara) con fuerza k */
-function aguaArco(t, x, y, z, dir, k, o = {}) { if (k < .02) return; const n = 16, L = (o.len ?? 260) * (.5 + .5 * k), fall = o.fall ?? -y, pts = []; for (let i = 0; i <= n; i++) { const u = i / n; pts.push([x + dir * L * u, y + fall * u * u, z - (dir === 0 ? L * u : 0)]); }
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  for (const [wd, col] of [[(o.w ?? 50), `rgba(150,200,214,${.55 * k})`], [(o.w ?? 50) * .5, `rgba(220,240,246,${.8 * k})`]]) { ctx.strokeStyle = col; ctx.beginPath(); pts.forEach((q, i) => { const p = PJ(q[0] + Math.sin(t * 9 + i) * 3, q[1], q[2]); ctx.lineWidth = Math.max(1, wd * (1 + i / n * .8) * PS(q[2])); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }
-  for (let j = 0; j < 10; j++) { const s = (t * 1.8 + hsh(j, x)) % 1, i = Math.floor(s * n), q = pts[i], p = PJ(q[0], q[1], q[2]), sc = PS(q[2]); ctx.fillStyle = `rgba(240,250,255,${.6 * k})`; ctx.fillRect(p[0] + (hsh(j, 3) - .5) * 30 * sc, p[1], 3 * sc, 6 * sc); }
-  const e = pts[n], ep = PJ(e[0], e[1], e[2]), es = PS(e[2]); for (let j = 0; j < 12; j++) { const ph = (t * 2.2 + hsh(j, x + 2)) % 1, r = (8 + ph * 40) * es; ctx.fillStyle = `rgba(230,244,250,${.4 * (1 - ph) * k})`; ctx.beginPath(); ctx.arc(ep[0] + (hsh(j, 4) - .5) * 60 * es, ep[1] - ph * 50 * es, r, 0, TAU); ctx.fill(); }
-  ctx.restore(); }
-/* el agua que sube: superficie a la altura lv (cm) en la caja B, con color, ondas, brillo de las luces y espuma en los bordes */
-function aguaNivel(t, lv, B, o = {}) { if (lv < 1) return; const y = -lv, P = poly3([[B.x0, y, B.z0], [B.x1, y, B.z0], [B.x1, y, B.z1], [B.x0, y, B.z1]]); if (!P) return;
-  ctx.save(); ctx.fillStyle = cssc(o.col ?? [40, 110, 120], .82); ctx.fill(P); ctx.clip(P);
-  for (let i = 0; i < 50; i++) { const z = lerp(B.z0, B.z1, hsh(i, 1)), x = lerp(B.x0, B.x1, hsh(i, 2)) + Math.sin(t * 1.4 + i) * 40, a = PJ(x, y, z), b = PJ(x + 90, y, z), sc = PS(z); ctx.strokeStyle = `rgba(190,236,240,${.12 + .18 * hsh(i, 3)})`; ctx.lineWidth = Math.max(.6, 2 * sc); ctx.beginPath(); ctx.moveTo(a[0], a[1] + Math.sin(t * 3 + i) * 2 * sc); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
-  if (o.glow) for (const [gx, gz, col] of o.glow) { const p = PJ(gx, y, gz), r = 220 * PS(gz), g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, `rgba(${col},.35)`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r * .4, r * 2, r * .8); }
+function valvulasPaint() {
+  if (typeof cqPaint === 'function' && !CQX.floor) cqPaint();   /* el cuartel de esta película se pinta aquí (la carga ya llama a valvulasPaint) */
+  const W_ = VV.X1 - VV.X0, H_ = -VV.Y0, D_ = VV.ZB - VV.Z0, X = x => x - VV.X0;
+  VVX.back = cqHormigon(W_, H_, { seed: 781, c: [88, 112, 108], board: 18 }); { const g = VVX.back.g; cqZocalo(g, W_, H_ - 70, 70, 782);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; VV.W.forEach(([, x], i) => { g.fillStyle = 'rgba(232,226,200,.6)'; g.font = '26px "Bebas Neue", sans-serif'; g.fillText('V·' + (i + 1), X(x), 34); });
+    g.fillStyle = 'rgba(232,226,200,.4)'; g.font = '700 10px "Space Mono", monospace'; g.fillText('SALA DE VÁLVULAS DE EMERGENCIA · NIVEL −5 · NO MANIPULAR SIN ORDEN', X(0), 14);
+    for (let x = 0; x < W_; x += 34) { g.save(); g.translate(x, H_ - 78); g.transform(1, 0, -.7, 1, 0, 0); g.fillStyle = 'rgba(214,176,60,.85)'; g.fillRect(0, 0, 17, 8); g.restore(); }
+    drVerdin(g, W_, H_, 50, 783); drHumedad(g, W_, H_, 784); cqAO(VVX.back, [70, 50, 60, 60], .6); }
+  VVX.left = cqHormigon(D_, H_, { seed: 785, c: [82, 106, 102], board: 18 }); { const g = VVX.left.g, u = z => z - VV.Z0, v = y => y - VV.Y0; cqZocalo(g, D_, H_ - 70, 70, 786);
+    /* la puerta de hierro por la que se baja, pintada con su marco, el ojo de buey y el rótulo */ const d0 = u(370), d1 = u(470), dt = v(-150); g.fillStyle = 'rgb(46,58,56)'; g.fillRect(d0 - 6, dt - 6, d1 - d0 + 12, H_ - dt + 6); const gd = g.createLinearGradient(d0, 0, d1, 0); gd.addColorStop(0, 'rgb(70,86,84)'); gd.addColorStop(1, 'rgb(54,68,66)'); g.fillStyle = gd; g.fillRect(d0, dt, d1 - d0, H_ - dt);
+    for (let y = dt + 6; y < H_; y += 14) for (const x of [d0 + 5, d1 - 5]) { g.fillStyle = 'rgba(200,220,210,.4)'; g.beginPath(); g.arc(x, y, 1.3, 0, TAU); g.fill(); } g.fillStyle = cssc(CQ_LATON); g.beginPath(); g.arc((d0 + d1) / 2, dt + 34, 15, 0, TAU); g.fill(); g.fillStyle = 'rgb(20,34,40)'; g.beginPath(); g.arc((d0 + d1) / 2, dt + 34, 11, 0, TAU); g.fill(); g.fillStyle = 'rgb(160,160,150)'; g.fillRect(d1 - 18, dt + 76, 12, 4);
+    g.fillStyle = 'rgb(30,40,36)'; g.fillRect(u(394), v(-190), 52, 22); g.fillStyle = 'rgb(50,210,120)'; g.fillRect(u(396), v(-188), 48, 18); g.fillStyle = 'rgb(236,255,240)'; g.font = '700 10px "Space Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SALIDA', u(420), v(-178.5));
+    const x0 = u(VV.WIN.z0) - 12, x1 = u(VV.WIN.z1) + 12, y0 = v(VV.WIN.y0) - 10, y1 = v(VV.WIN.y1) + 10; g.fillStyle = 'rgb(56,70,68)'; g.fillRect(x0, y0, x1 - x0, y1 - y0); for (let x = x0 + 8; x < x1; x += 16) for (const y of [y0 + 5, y1 - 5]) { g.fillStyle = 'rgba(200,220,210,.45)'; g.beginPath(); g.arc(x, y, 1.4, 0, TAU); g.fill(); }
+    drVerdin(g, D_, H_, 30, 787); drHumedad(g, D_, H_, 788); cqAO(VVX.left, [70, 50, 0, 70], .6); }
+  VVX.right = cqHormigon(D_, H_, { seed: 789, c: [82, 106, 102], board: 18 }); { const g = VVX.right.g; cqZocalo(g, D_, H_ - 70, 70, 790); drVerdin(g, D_, H_, 30, 791); drHumedad(g, D_, H_, 792); cqAO(VVX.right, [70, 50, 70, 0], .6); }
+  VVX.ceil = cqHormigon(W_, D_, { seed: 793, c: [64, 84, 82], board: 20, d: .7 }); cqAO(VVX.ceil, [60, 0, 70, 70], .6);
+  VVX.floor = (() => { const T = matConcrete(W_, D_, { seed: 794, c: [104, 116, 112], slab: 100, cracks: 0, d: .9 }), g = T.g, U_ = x => x - VV.X0, V = z => VV.ZB - z;
+    for (let x = 0; x < W_; x += 30) { g.save(); g.translate(x, V(735)); g.transform(1, 0, -.9, 1, 0, 0); g.fillStyle = 'rgba(214,176,60,.85)'; g.fillRect(0, 0, 15, 26); g.fillStyle = 'rgba(30,26,20,.8)'; g.fillRect(15, 0, 15, 26); g.restore(); }
+    { const cx = U_(0), cy = V(520); g.fillStyle = 'rgb(20,26,26)'; g.beginPath(); g.arc(cx, cy, 30, 0, TAU); g.fill(); g.strokeStyle = 'rgb(70,78,76)'; g.lineWidth = 3; for (let k = -24; k <= 24; k += 8) { const hw = Math.sqrt(900 - k * k); g.beginPath(); g.moveTo(cx - hw, cy + k); g.lineTo(cx + hw, cy + k); g.stroke(); } g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 30, 0, TAU); g.stroke(); }
+    for (let i = 0; i < 10; i++) { const x = hsh(i, 1) * W_, y = hsh(i, 2) * D_, rr = 30 + hsh(i, 3) * 70, rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, 'rgba(30,50,50,.35)'); rg.addColorStop(1, 'rgba(30,50,50,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+    cqAO(T, [50, 0, 50, 50], .55); return T; })();
+  for (const [T, k] of [[VVX.back, .36], [VVX.left, .44], [VVX.right, .46], [VVX.ceil, .55], [VVX.floor, .36]]) texShade(T, [40, 56, 80], k);
+  { const g = VVX.left.g; g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fillRect(VV.WIN.z0 - VV.Z0, VV.WIN.y0 - VV.Y0, VV.WIN.z1 - VV.WIN.z0, VV.WIN.y1 - VV.WIN.y0); g.restore(); }
+}
+/* la luz de luna del estanque por la lumbrera (con barrotes) */
+function vvSol(t) { const W_ = VV.WIN; SOL.win = { x: W_.x - 10, z0: W_.z0, z1: W_.z1, y0: W_.y0, y1: W_.y1 }; SOL.n = 1; SOL.open = 1; SOL.gapTop = 0; SOL.d = null;
+  SOL.dir = [1, .62 + .01 * Math.sin(t * 1.2), .3 + .012 * Math.sin(t * .8)]; SOL.col = [118, 172, 238]; SOL.k = .8 * (1 + .06 * Math.sin(t * 2.3)); SOL.shaft = .13; SOL.amb = [30, 50, 80]; SOL.ambA = 0; }
+function vvOccBarras() { const W_ = VV.WIN, o = []; for (let z = W_.z0 + 20; z < W_.z1; z += 34) o.push({ pts: [[W_.x - 10, W_.y0, z - 2.5], [W_.x - 10, W_.y0, z + 2.5], [W_.x - 10, W_.y1, z + 2.5], [W_.x - 10, W_.y1, z - 2.5]], a: .9 }); return o; }
+/* una válvula de emergencia con volumen: cuerpo con bridas, vástago (sube al abrirse), rueda roja, rótulo y manómetro.
+   (x, y, z) = centro de la rueda; R = radio; ang = giro; label; pres = presión 0…1 */
+function valvulaRueda(t, x, y, z, R, ang, label, pres) { const pc = [86, 110, 104], ZB = VV.ZB, op = clamp((pres - .35) / .6);
+  cil3([x, y, ZB - 2], [x, y, z + 22], 19, pc, { caps: true, shine: .8 }); for (const zz of [ZB - 12, z + 26]) cil3([x, y, zz + 3], [x, y, zz - 3], 24, shc(pc, -.2), { caps: true });
+  const stem = 8 + op * 12; cil3([x, y, z + 22], [x, y, z - stem], 2.6, [190, 194, 196], { shine: 1.3 }); cil3([x, y, z + 20], [x, y, z + 14], 6, [150, 120, 60], { caps: true });
+  drRueda(x, y, z, R, ang, [184, 34, 30], 3.1);
+  /* el rótulo esmaltado y el manómetro */ const lb = PJ(x, y - R - 46, ZB - 1.5), s = PS(ZB); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(lb[0] - 40 * s, lb[1] - 7 * s, 84 * s, 18 * s); ctx.fillStyle = 'rgb(232,228,210)'; ctx.fillRect(lb[0] - 42 * s, lb[1] - 9 * s, 84 * s, 18 * s); ctx.strokeStyle = 'rgb(40,60,110)'; ctx.lineWidth = Math.max(.6, 1.2 * s); ctx.strokeRect(lb[0] - 40 * s, lb[1] - 7 * s, 80 * s, 14 * s);
+  ctx.fillStyle = 'rgb(30,40,80)'; ctx.font = `700 ${Math.max(2, 9.5 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, lb[0], lb[1] + .6 * s);
+  cil3([x + 18, VV.BOCA, ZB - 22], [x + 50, VV.BOCA + 20, ZB - 8], 1.6, [150, 150, 150]); drManometro(t, x + 50, VV.BOCA + 30, ZB - 6, pres, x * .01); }
+/* la tubería que baja del colector, el codo y la boca por la que entra el agua */
+function vvBoca(x) { const pc = [86, 110, 104], ZB = VV.ZB, yb = VV.BOCA;
+  cil3([x, -300, ZB - 22], [x, yb - 6, ZB - 22], 13, pc, { shine: .8 }); { const p = PJ(x, yb, ZB - 22), s = PS(ZB - 22); ctx.fillStyle = cssc(shc(pc, -.1)); ctx.beginPath(); ctx.arc(p[0], p[1], 14 * s, 0, TAU); ctx.fill(); }
+  cil3([x, yb, ZB - 22], [x, yb, ZB - 44], 13, pc, { shine: .8 }); cil3([x, yb, ZB - 42], [x, yb, ZB - 48], 17.5, shc(pc, -.25), { caps: true });
+  const m = PJ(x, yb, ZB - 48.5), s = PS(ZB - 48); ctx.fillStyle = 'rgb(10,16,18)'; ctx.beginPath(); ctx.arc(m[0], m[1], 12 * s, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(160,120,70,.6)'; ctx.lineWidth = Math.max(.5, 1.4 * s); ctx.beginPath(); ctx.arc(m[0], m[1], 12.5 * s, 0, TAU); ctx.stroke();
+  cil3([x, -94, ZB - 2], [x, 0, ZB - 2], 12, pc, { shine: .8 }); cil3([x, -6, ZB - 2], [x, 0, ZB - 2], 17, shc(pc, -.25)); }
+/* la lámpara enjaulada: sombrerete, rejilla de alambre y bombilla */
+function vvLampara(x, y, z, on) { const top = PJ(x, VV.Y0, z), c = PJ(x, y, z), s = PS(z); ctx.strokeStyle = 'rgb(20,24,24)'; ctx.lineWidth = Math.max(.6, 1.2 * s); ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(c[0], c[1] - 12 * s); ctx.stroke();
+  ctx.fillStyle = 'rgb(46,56,52)'; ctx.beginPath(); ctx.moveTo(c[0] - 18 * s, c[1]); ctx.lineTo(c[0] - 6 * s, c[1] - 12 * s); ctx.lineTo(c[0] + 6 * s, c[1] - 12 * s); ctx.lineTo(c[0] + 18 * s, c[1]); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = on > .05 ? `rgba(255,236,190,${.5 + .5 * on})` : 'rgb(80,80,74)'; ctx.beginPath(); ctx.ellipse(c[0], c[1] + 8 * s, 6 * s, 8 * s, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgb(40,44,42)'; ctx.lineWidth = Math.max(.5, .9 * s); for (const k of [-1, -.4, .4, 1]) { ctx.beginPath(); ctx.moveTo(c[0] + k * 14 * s, c[1]); ctx.quadraticCurveTo(c[0] + k * 13 * s, c[1] + 16 * s, c[0], c[1] + 19 * s); ctx.stroke(); } ctx.beginPath(); ctx.ellipse(c[0], c[1] + 9 * s, 12 * s, 3 * s, 0, 0, TAU); ctx.stroke(); }
+/* ---------- el agua que entra en arco ----------
+   desde (x, y, z) hacia dir (+1 derecha, −1 izquierda, 0 hacia la cámara) con fuerza k; o.len, o.w (grosor), o.surf (altura de la
+   superficie donde cae; por defecto, el suelo o y + o.fall) */
+function aguaArco(t, x, y, z, dir, k, o = {}) { if (k < .02) return; const n = 24, L = (o.len ?? 260) * (.5 + .5 * k), ys = o.surf ?? (o.fall !== undefined ? y + o.fall : 0), fall = ys - y, w = (o.w ?? 40) * (.6 + .4 * k), pts = [];
+  for (let i = 0; i <= n; i++) { const u = i / n; pts.push([x + dir * L * u, y + fall * u * u, z - (dir === 0 ? L * u : 0)]); } const E = pts[n]; if (E[2] - CAM.z < 15) return;
+  const P = pts.map(q => PJ(...q)), S = pts.map(q => PS(q[2])), below = CAM.y > ys;
+  const ribbon = (wf, col, wob) => { const Lp = [], Rp = []; for (let i = 0; i <= n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, u = i / n, hw = w * wf * (.55 + u * .7) * S[i] / 2 * (1 + wob * Math.sin(t * 13 + i * 1.9 + x)); Lp.push([P[i][0] + nx * hw, P[i][1] + ny * hw]); Rp.push([P[i][0] - nx * hw, P[i][1] - ny * hw]); }
+    ctx.fillStyle = col; ctx.beginPath(); Lp.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); for (let i = n; i >= 0; i--) ctx.lineTo(Rp[i][0], Rp[i][1]); ctx.closePath(); ctx.fill(); };
+  ctx.save(); ribbon(1.9, `rgba(170,220,232,${.16 * k})`, .25); ribbon(1, `rgba(150,206,220,${.62 * k})`, .12); ribbon(.42, `rgba(236,250,255,${.85 * k})`, .2);
+  /* las vetas que corren hacia abajo */ ctx.lineCap = 'round'; for (let j = 0; j < 14; j++) { const s0 = (t * (1.6 + hsh(j, 2) * .8) + hsh(j, x)) % 1, i0 = Math.floor(s0 * n), i1 = Math.min(n, i0 + 2), off = (hsh(j, 3) - .5) * .6; if (i0 >= n) continue; const a = P[i0], b = P[i1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * w * off * S[i0] / 2, ny = dx / l * w * off * S[i0] / 2;
+    ctx.strokeStyle = `rgba(255,255,255,${.75 * k})`; ctx.lineWidth = Math.max(.6, 1.6 * S[i0]); ctx.beginPath(); ctx.moveTo(a[0] + nx, a[1] + ny); ctx.lineTo(b[0] + nx, b[1] + ny); ctx.stroke(); }
+  /* gotas despedidas */ for (let j = 0; j < 22; j++) { const age = (t * (1.1 + hsh(j, 5) * .6) + hsh(j, x + 1)) % 1, u0 = .25 + hsh(j, 6) * .7, i0 = Math.floor(u0 * n), q = pts[i0], vx = (hsh(j, 7) - .5) * w * 2.4, vz = (hsh(j, 8) - .5) * w * 1.6, p = PJ(q[0] + vx * age, Math.min(ys - 1, q[1] - 14 * age + 160 * age * age), q[2] + vz * age), s = PS(q[2]); ctx.fillStyle = `rgba(230,248,255,${.8 * (1 - age) * k})`; ctx.fillRect(p[0] - .9 * s, p[1] - 1.4 * s, 1.8 * s, 2.8 * s); }
+  /* donde cae: espuma sobre la superficie, anillos, corona y bruma (desde debajo, la columna de burbujas) */
+  const ep = PJ(...E), es = PS(E[2]), fl = clamp(Math.abs(ys - CAM.y) / Math.max(60, Math.hypot(E[2] - CAM.z, ys - CAM.y)), .08, 1);
+  if (!below) { for (let r = 0; r < 3; r++) { const ph = (t * .9 + r / 3) % 1, R = w * (1 + ph * 4.5) * es; ctx.strokeStyle = `rgba(230,248,255,${.5 * (1 - ph) * k})`; ctx.lineWidth = Math.max(.6, 1.4 * es); ctx.beginPath(); ctx.ellipse(ep[0], ep[1], R, R * fl, 0, 0, TAU); ctx.stroke(); }
+    for (let j = 0; j < 14; j++) { const a = hsh(j, 9) * TAU, d = w * (.3 + hsh(j, 10) * 1.5), R = w * (.35 + hsh(j, 11) * .55) * (.8 + .25 * Math.sin(t * 7 + j)) * es, cx = ep[0] + Math.cos(a) * d * es, cy = ep[1] + Math.sin(a) * d * es * fl; ctx.fillStyle = `rgba(240,250,252,${(.45 + .3 * hsh(j, 12)) * k})`; ctx.beginPath(); ctx.ellipse(cx, cy, R, R * Math.max(.3, fl), 0, 0, TAU); ctx.fill(); }
+    for (let j = 0; j < 9; j++) { const ph = (t * 2.4 + hsh(j, 13)) % 1, a = j / 9 * TAU, p = PJ(E[0] + Math.cos(a) * w * (.6 + ph * 1.2), ys - Math.sin(ph * PI) * w * 1.3, E[2] + Math.sin(a) * w * (.6 + ph * 1.2)); ctx.fillStyle = `rgba(240,252,255,${.8 * (1 - ph) * k})`; ctx.fillRect(p[0] - es, p[1] - 1.5 * es, 2 * es, 3 * es); }
+    const mist = ctx.createRadialGradient(ep[0], ep[1] - w * .8 * es, 0, ep[0], ep[1] - w * .8 * es, w * 3.4 * es); mist.addColorStop(0, `rgba(230,246,250,${.32 * k})`); mist.addColorStop(1, 'rgba(230,246,250,0)'); ctx.fillStyle = mist; ctx.fillRect(ep[0] - w * 3.4 * es, ep[1] - w * 4.2 * es, w * 6.8 * es, w * 6.8 * es); }
+  else for (let j = 0; j < 26; j++) { const ph = (t * (.7 + hsh(j, 14) * .5) + hsh(j, 15)) % 1, d = ph * w * 5, p = PJ(E[0] + (hsh(j, 16) - .5) * w * (1 + ph * 3) + Math.sin(t * 4 + j) * 3, ys + d, E[2] + (hsh(j, 17) - .5) * w * (1 + ph * 2)), r = (1 + hsh(j, 18) * 3) * es * (1 - ph * .5); ctx.strokeStyle = `rgba(230,250,255,${.7 * (1 - ph) * k})`; ctx.lineWidth = Math.max(.5, .7 * es); ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.stroke(); }
+  ctx.restore(); LGT(ep[0], ep[1], w * 4 * es, '220,246,250', .12 * k); }
+/* ---------- el agua que sube ---------- */
+function aguaNivel(t, lv, B, o = {}) {
+  if (lv < .5) return; const y = -lv, below = CAM.y > y, z0 = Math.max(B.z0, CAM.z + 14); if (z0 >= B.z1) return;
+  const col = o.col ?? [30, 92, 100], rc = o.refl ?? [74, 116, 118], refl = [];
+  /* dónde se ve el reflejo de cada luz: el rayo de la cámara a la luz espejada corta el plano del agua */
+  if (!below) for (const [lx, ly, lz, c, k] of o.lights || []) { if (ly >= y) continue; const my = 2 * y - ly, s = (y - CAM.y) / (my - CAM.y); if (s <= 0 || s >= 1) continue; refl.push({ x: CAM.x + (lx - CAM.x) * s, z: CAM.z + (lz - CAM.z) * s, c, k }); }
+  const strips = []; for (let za = z0; za < B.z1 - .01;) { const dz = clamp((za - CAM.z) * .055, 7, 40), zb = Math.min(B.z1, za + dz); strips.push([za, zb]); za = zb; }
+  const foam = o.foam || []; strips.forEach(([a, b], i) => { const f = () => aguaFranja(t, y, B, a, b, i, below, col, rc, refl, b >= B.z1 - .01, foam); if (o.put) o.put((a + b) / 2, f); });
+  if (!o.put) for (let i = strips.length - 1; i >= 0; i--) aguaFranja(t, y, B, strips[i][0], strips[i][1], i, below, col, rc, refl, i === strips.length - 1, foam);
+}
+/* una franja de la superficie (za…zb): color con Fresnel, ondas, el reflejo de las luces en rayas que tiemblan, espuma en las paredes */
+function aguaFranja(t, y, B, za, zb, i, below, col, rc, refl, back, foam = []) {
+  const P = poly3([[B.x0, y, za], [B.x1, y, za], [B.x1, y, zb], [B.x0, y, zb]]); if (!P) return; const zc = (za + zb) / 2, dd = Math.hypot(zc - CAM.z, y - CAM.y), cs = Math.abs(y - CAM.y) / dd, s = PS(zc), bob = Math.sin(t * 2.6 + zc * .03) * 1.2;
+  if (!below) { const gz = Math.pow(1 - cs, 1.8); ctx.fillStyle = cssc(mixc(col, rc, gz * .7), .44 + .32 * gz); }
+  else { const sn = sm((cs - .55) / .25); ctx.fillStyle = cssc(mixc([20, 66, 74], [150, 228, 216], sn), .9); }
+  ctx.fill(P);
+  ctx.save(); ctx.clip(P); ctx.globalCompositeOperation = 'lighter'; const wx = B.x1 - B.x0, n = Math.min(40, Math.ceil(wx * (zb - za) / 1800));
+  for (let k = 0; k < n; k++) { const h1 = hsh(i * 31 + k, 7.3), h2 = hsh(k + .3, i + .5), x = B.x0 + ((h1 * wx + t * (6 + h2 * 12) * (k % 2 ? 1 : -1)) % wx + wx) % wx, z = za + h2 * (zb - za), Lw = 14 + h1 * 46, ph = Math.sin(t * 2.2 + k + i * .7);
+    const a = PJ(x - Lw / 2, y, z), m = PJ(x, y, z), b = PJ(x + Lw / 2, y, z); ctx.strokeStyle = below ? `rgba(220,255,250,${.16 + .22 * h2})` : `rgba(190,240,240,${.08 + .14 * h2})`; ctx.lineWidth = Math.max(.5, (1 + h1) * s * .6); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(m[0], m[1] - (1 + ph) * 1.6 * s, b[0], b[1]); ctx.stroke(); }
+  /* el reflejo de cada luz: una estela blanda que se alarga hacia la cámara (la franja recorta su trozo) y destellos que tiemblan */
+  for (const r of refl) { if (r.z < za - 150 || r.z > zb + 20) continue; const c0 = PJ(r.x, y, r.z), c1 = PJ(r.x, y, r.z - 150), rx = 16 * PS(r.z), ry = Math.max(4, Math.abs(c1[1] - c0[1]) * .55), cy = (c0[1] + c1[1]) / 2, g = ctx.createRadialGradient(c0[0], cy, 0, c0[0], cy, ry);
+    g.addColorStop(0, cssc(r.c, clamp(.34 * r.k))); g.addColorStop(.5, cssc(r.c, clamp(.14 * r.k))); g.addColorStop(1, cssc(r.c, 0)); ctx.save(); ctx.translate(c0[0], cy); ctx.scale(rx / ry, 1); ctx.translate(-c0[0], -cy); ctx.fillStyle = g; ctx.fillRect(c0[0] - ry, cy - ry, ry * 2, ry * 2); ctx.restore();
+    for (let j = 0; j < 9; j++) { const z = r.z - hsh(j, r.x) * 140 + Math.sin(t * .7 + j) * 4; if (z < za || z >= zb) continue; const d = (r.z - z) / 140, f = (1 - d) * Math.max(0, Math.sin(t * (5 + j) + j * 2.3)), x = r.x + Math.sin(t * 2.6 + z * .13) * 6 * (1 + d * 2), hw = (5 + 10 * (1 - d)) * (.5 + .5 * hsh(j, 7)), p = PJ(x - hw, y, z), q = PJ(x + hw, y, z), ss = PS(z);
+      ctx.fillStyle = cssc(shc(r.c, .4), clamp(.6 * r.k * f)); ctx.beginPath(); ctx.ellipse((p[0] + q[0]) / 2, p[1], (q[0] - p[0]) / 2, Math.max(.5, .8 * ss), 0, 0, TAU); ctx.fill(); } }
+  ctx.globalCompositeOperation = 'source-over';
+  /* la espuma que deriva desde donde caen los chorros: racimos de manchas blancas sobre el agua */
+  for (const [fx, fz, fr, fa] of foam) { if (fz < za || fz >= zb) continue; const fl = clamp(Math.abs(y - CAM.y) / Math.max(60, Math.hypot(fz - CAM.z, y - CAM.y)), .06, 1), fs = PS(fz);
+    for (let k = 0; k < 9; k++) { const a = hsh(k, fx) * TAU, d = fr * hsh(k, fz) * .8, p = PJ(fx + Math.cos(a) * d, y, fz + Math.sin(a) * d * .5), r = fr * (.25 + .3 * hsh(k, 3)) * fs; ctx.fillStyle = below ? `rgba(220,250,250,${.3 * fa})` : `rgba(240,250,250,${.62 * fa})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], r, r * fl, 0, 0, TAU); ctx.fill(); } }
   ctx.restore();
-  /* la línea de agua contra las paredes */ for (const [xa, za, xb, zb] of [[B.x0, B.z1, B.x1, B.z1], [B.x0, B.z0, B.x0, B.z1], [B.x1, B.z0, B.x1, B.z1]]) { ctx.strokeStyle = 'rgba(230,246,250,.55)'; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i <= 20; i++) { const u = i / 20, p = PJ(lerp(xa, xb, u), y - Math.abs(Math.sin(t * 4 + i)) * 3, lerp(za, zb, u)); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); } }
-/* el perchero con la gabardina beige y el sombrero (a = 1 colgada; flota si o.float) */
-function perchero(t, x, z, o = {}) { const lv = o.lv ?? 0, fl = o.float ? Math.max(0, lv - 120) : 0, bob = o.float ? Math.sin(t * 1.6) * 4 : 0, y0 = -fl + bob, rot = o.float ? Math.sin(t * .8) * .25 + .5 * clamp(fl / 80) : 0, s = PS(z), base = PJ(x, y0, z);
-  ctx.save(); ctx.translate(base[0], base[1]); ctx.rotate(rot); ctx.strokeStyle = 'rgb(70,50,34)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -200 * s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-26 * s, 0); ctx.lineTo(26 * s, 0); ctx.stroke(); for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, -190 * s); ctx.lineTo(d * 22 * s, -204 * s); ctx.stroke(); }
-  if (o.coat !== false) { const C1 = 'rgb(196,164,112)', C2 = 'rgb(160,128,82)', C3 = 'rgb(130,100,62)';
-    /* las mangas que cuelgan a los lados */ for (const d of [-1, 1]) { ctx.fillStyle = C2; ctx.beginPath(); ctx.moveTo(d * 18 * s, -184 * s); ctx.quadraticCurveTo(d * 40 * s, -150 * s, d * 36 * s, -96 * s); ctx.lineTo(d * 26 * s, -94 * s); ctx.quadraticCurveTo(d * 28 * s, -140 * s, d * 10 * s, -170 * s); ctx.closePath(); ctx.fill(); }
-    /* el cuerpo: hombros, cintura y faldón que se abre */ ctx.fillStyle = C1; ctx.beginPath(); ctx.moveTo(-16 * s, -192 * s); ctx.lineTo(16 * s, -192 * s); ctx.quadraticCurveTo(26 * s, -170 * s, 22 * s, -120 * s); ctx.lineTo(30 * s, -48 * s); ctx.quadraticCurveTo(0, -40 * s, -30 * s, -48 * s); ctx.lineTo(-22 * s, -120 * s); ctx.quadraticCurveTo(-26 * s, -170 * s, -16 * s, -192 * s); ctx.fill();
-    /* solapas y cuello */ ctx.fillStyle = C2; ctx.beginPath(); ctx.moveTo(-14 * s, -192 * s); ctx.lineTo(0, -160 * s); ctx.lineTo(14 * s, -192 * s); ctx.lineTo(8 * s, -196 * s); ctx.lineTo(0, -176 * s); ctx.lineTo(-8 * s, -196 * s); ctx.closePath(); ctx.fill();
-    /* el cinturón con hebilla, los botones y los pliegues */ ctx.fillStyle = C3; ctx.fillRect(-23 * s, -122 * s, 46 * s, 7 * s); ctx.fillStyle = 'rgb(236,196,60)'; ctx.fillRect(-4 * s, -123 * s, 8 * s, 9 * s); ctx.fillStyle = C3; for (const by of [-150, -136, -100, -80]) { ctx.beginPath(); ctx.arc(-6 * s, by * s, 2 * s, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(6 * s, by * s, 2 * s, 0, TAU); ctx.fill(); }
-    ctx.strokeStyle = 'rgba(120,90,56,.7)'; ctx.lineWidth = Math.max(.5, 1.6 * s); for (const fx of [-14, 2, 16]) { ctx.beginPath(); ctx.moveTo(fx * s, -112 * s); ctx.quadraticCurveTo((fx + 2) * s, -80 * s, (fx * 1.3) * s, -50 * s); ctx.stroke(); }
-    /* el sombrero en el gancho de arriba */ ctx.fillStyle = 'rgb(74,64,60)'; ctx.beginPath(); ctx.ellipse(0, -204 * s, 24 * s, 5 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(40,34,34)'; ctx.beginPath(); ctx.moveTo(-14 * s, -206 * s); ctx.lineTo(-12 * s, -226 * s); ctx.quadraticCurveTo(0, -232 * s, 12 * s, -226 * s); ctx.lineTo(14 * s, -206 * s); ctx.fill(); ctx.fillStyle = 'rgb(74,64,60)'; ctx.fillRect(-14 * s, -212 * s, 28 * s, 4 * s); }
-  ctx.restore(); }
-function drawValvulas(t, o = {}) { SOL.on = 0; lightsBegin(); T0(); const op = o.open ?? [], lv = o.lv ?? 0, al = o.alarm ?? 1;
-  hplane(VVX.floor, VV.X0, VV.X1, VV.ZF, VV.ZB, 0); vplane(VVX.back, [VV.X0, VV.ZB], [VV.X1, VV.ZB], VV.Y0, 0); vplane(VVX.side, [VV.X0, VV.ZF], [VV.X0, VV.ZB], VV.Y0, 0, { n: 40 }); vplane(VVX.side, [VV.X1, VV.ZB], [VV.X1, VV.ZF], VV.Y0, 0, { n: 40 });
-  { const P = poly3([[VV.X0, VV.Y0, VV.ZF], [VV.X1, VV.Y0, VV.ZF], [VV.X1, VV.Y0, VV.ZB], [VV.X0, VV.Y0, VV.ZB]]); if (P) { ctx.fillStyle = 'rgb(40,52,52)'; ctx.fill(P); } }
-  /* las tuberías gordas del techo y las bocas sobre cada rueda */
-  for (const [y, r, col] of [[-300, 26, [90, 110, 104]], [-250, 18, [120, 100, 60]]]) { const a = PJ(VV.X0, y, VV.ZB - 40), b = PJ(VV.X1, y, VV.ZB - 40), s = PS(VV.ZB); const g = ctx.createLinearGradient(0, a[1] - r * s, 0, a[1] + r * s); g.addColorStop(0, cssc(mixc(col, [255, 255, 255], .3))); g.addColorStop(.5, cssc(col)); g.addColorStop(1, cssc(mixc(col, [0, 0, 0], .5))); ctx.fillStyle = g; ctx.fillRect(a[0], a[1] - r * s, b[0] - a[0], 2 * r * s); }
-  VV.W.forEach(([lab, x], i) => { const s = PS(VV.ZB), a = PJ(x - 18, -250, VV.ZB - 30), b = PJ(x + 18, -190, VV.ZB - 30); ctx.fillStyle = 'rgb(80,96,92)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); const m = PJ(x, -190, VV.ZB - 30); ctx.fillStyle = 'rgb(14,18,18)'; ctx.beginPath(); ctx.ellipse(m[0], m[1], 16 * s, 6 * s, 0, 0, TAU); ctx.fill();
-    valvulaRueda(t, x, -110, VV.ZB - 4, 42, (op[i] ?? 0) * TAU * 2.5, lab, .35 + (op[i] ?? 0) * .6); });
-  /* el agua que entra por las bocas */ VV.W.forEach(([, x], i) => put(VV.ZB - 40, () => aguaArco(t, x, -190, VV.ZB - 34, 0, clamp((op[i] ?? 0) * 1.4), { len: 200, fall: 190, w: 16 })));
-  /* la baliza roja que gira */ { const c = PJ(0, VV.Y0 + 20, 400), s = PS(400), a = t * 5; ctx.fillStyle = 'rgb(160,30,24)'; ctx.beginPath(); ctx.arc(c[0], c[1] + 12 * s, 16 * s, PI, 0); ctx.fill(); if (al > 0) { const bx = c[0] + Math.cos(a) * 900 * s; LGT(bx, c[1] + 400 * s, 900 * s, '255,40,30', .4 * al * (.6 + .4 * Math.cos(a))); LGT(c[0], c[1] + 14 * s, 120 * s, '255,60,40', .7 * al); } }
+  /* la espuma contra las paredes (y contra la del fondo en la última franja) */ ctx.strokeStyle = below ? 'rgba(220,250,250,.3)' : 'rgba(236,250,250,.55)'; ctx.lineWidth = Math.max(.7, 1.8 * s);
+  for (const x of [B.x0, B.x1]) { const a = PJ(x, y - bob, za), b = PJ(x, y - bob, zb); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  if (back) { ctx.beginPath(); for (let k = 0; k <= 30; k++) { const p = PJ(lerp(B.x0, B.x1, k / 30), y - Math.abs(Math.sin(t * 3.4 + k * .9)) * 2.5, zb - .5); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); } }
+/* estar bajo el agua: tinte, bruma más clara hacia la superficie, rayos que bajan, burbujas y motas; el menisco al cruzarla */
+function aguaDentro(t, lv, o = {}) { const y = -lv, d = CAM.y - y; if (d < -8) return; const k = clamp(d / 20), hz = toPx([0, CAM.ty])[1];
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (k > 0) { const col = o.col || [40, 120, 126]; ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .5 * k; ctx.fillStyle = cssc(shc(col, .3)); ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = k; const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(80,180,176,.3)'); g.addColorStop(.55, 'rgba(30,96,104,.12)'); g.addColorStop(1, 'rgba(10,40,50,.04)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 8; i++) { const x = (hsh(i, 1) * 1.5 - .2 + Math.sin(t * .17 + i) * .04) * W, w = (.025 + hsh(i, 2) * .06) * W, al = .11 * Math.pow(.5 + .5 * Math.sin(t * (.8 + hsh(i, 3)) + i * 2), 2), gr = ctx.createLinearGradient(0, 0, 0, H * .95); gr.addColorStop(0, `rgba(200,255,240,${al})`); gr.addColorStop(1, 'rgba(200,255,240,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + w, 0); ctx.lineTo(x + w - .22 * W, H); ctx.lineTo(x - .22 * W - w * .6, H); ctx.closePath(); ctx.fill(); }
+    ctx.globalCompositeOperation = 'source-over'; ctx.lineWidth = Math.max(1, H / 900);
+    for (let i = 0; i < 46; i++) { const sp = .1 + hsh(i, 4) * .16, ph = (t * sp + hsh(i, 5)) % 1, r = (1.5 + hsh(i, 6) * 5) * H / 1080, x = hsh(i, 7) * W + Math.sin(t * 3 + i) * 6 * H / 1080, yy = H * (1.05 - ph * 1.15); ctx.strokeStyle = `rgba(220,252,250,${.45 * k * (1 - ph * .5)})`; ctx.beginPath(); ctx.arc(x, yy, r, 0, TAU); ctx.stroke(); ctx.fillStyle = `rgba(255,255,255,${.3 * k})`; ctx.fillRect(x - r * .4, yy - r * .5, r * .5, r * .4); }
+    for (let i = 0; i < 60; i++) { const x = ((hsh(i, 8) * W + t * 9 * (hsh(i, 9) - .5) * H / 1080) % W + W) % W, yy = ((hsh(i, 10) * H + Math.sin(t * .4 + i) * 20) % H + H) % H; ctx.fillStyle = `rgba(200,240,230,${.25 * k * hsh(i, 11)})`; ctx.fillRect(x, yy, 2 * H / 1080, 2 * H / 1080); } }
+  /* el menisco: la línea del agua que cruza el objetivo */ if (Math.abs(d) < 8) { const a = 1 - Math.abs(d) / 8; ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = `rgba(230,250,250,${.75 * a})`; ctx.lineWidth = 3 * H / 1080; ctx.beginPath(); for (let x = 0; x <= W; x += W / 60) { const yy = hz + Math.sin(x * .012 + t * 4) * 6 * H / 1080; x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); } ctx.stroke();
+    ctx.fillStyle = `rgba(230,250,250,${.35 * a})`; for (let i = 0; i < 14; i++) { const x = hsh(i, 12) * W, yy = hz + (hsh(i, 13) * 40 + ((t * 60 + i * 13) % 80)) * H / 1080; ctx.beginPath(); ctx.ellipse(x, yy, 4 * H / 1080, 7 * H / 1080, 0, 0, TAU); ctx.fill(); } }
+  ctx.restore(); T0(); }
+/* ---------- el perchero con la placa de A.G.U.A. (la gabardina ya no se cuelga: Ramiro la conserva) ----------
+   o.placa (o.coat, sinónimo para las escenas de antes), o.lv + o.float (flota con el agua) */
+function perchero(t, x, z, o = {}) { cqPerchero(t, x, z, o.float === false ? 0 : (o.lv ?? 0), !!(o.placa ?? o.coat ?? false)); }
+/* ---------- la sala de válvulas ---------- */
+function drawValvulas(t, o = {}) {
+  vvSol(t); SOL.on = 1; lightsBegin(); T0(); const op = o.open ?? [], lv = o.lv ?? 0, al = o.alarm ?? 1, ZB = VV.ZB, W_ = VV.WIN, B = VV.BEACON;
+  /* el estanque detrás de la lumbrera, los barrotes y la jamba */
+  vplane(CQX.outN, [VV.X0 - 120, W_.z0 - 80], [VV.X0 - 120, W_.z1 + 80], W_.y0 - 60, W_.y1 + 90, { strips: true, n: 16 });
+  for (let z = W_.z0 + 20; z < W_.z1; z += 34) cil3([W_.x - 10, W_.y0, z], [W_.x - 10, W_.y1, z], 2.4, [44, 50, 52]);
+  holeReveal('x', VV.X0, W_.z0, W_.z1, W_.y0, W_.y1, -30, [70, 86, 84]); { const P = poly3([[VV.X0, W_.y1, W_.z0], [VV.X0 - 30, W_.y1, W_.z0], [VV.X0 - 30, W_.y1, W_.z1], [VV.X0, W_.y1, W_.z1]]); if (P) { ctx.fillStyle = 'rgb(80,98,96)'; ctx.fill(P); } }
+  /* techo con vigas, suelo con la luz de la lumbrera y los conos de las lámparas */
+  hplane(VVX.ceil, VV.X0, VV.X1, VV.Z0, ZB, VV.Y0); for (const z of [260, 520, 760]) box3({ x0: VV.X0, x1: VV.X1, y0: VV.Y0, y1: VV.Y0 + 18, z0: z - 12, z1: z + 12 }, { front: [56, 72, 70], bottom: [46, 60, 58] });
+  hplane(VVX.floor, VV.X0, VV.X1, VV.Z0, ZB, 0, { n: cqTiras(0, VV.Z0, ZB) }); SOL.dyn = o.dyn || []; solOn({ id: 'floor', t: 'h', y: 0, x0: VV.X0, x1: VV.X1, z0: VV.Z0, z1: ZB, occ: vvOccBarras() });
+  const flick = al > 0 ? (hsh(Math.floor(t * 9), 5) > .12 ? 1 : .35) : 1, LAMPS = VV.LAMPS.map(([x, z]) => ({ x, y: -282, z, r0: 12, rf: 150, col: [255, 206, 140], k: .78 * flick, vol: .3, glow: 120 }));
+  for (const L of LAMPS) conoLuz(L);
+  /* paredes */ vplane(VVX.back, [VV.X0, ZB], [VV.X1, ZB], VV.Y0, 0); solOn({ id: 'back', t: 'vz', z: ZB, x0: VV.X0, x1: VV.X1, y0: VV.Y0, y1: 0, occ: vvOccBarras() });
+  vplane(VVX.left, [VV.X0, VV.Z0], [VV.X0, ZB], VV.Y0, 0); vplane(VVX.right, [VV.X1, ZB], [VV.X1, VV.Z0], VV.Y0, 0); solOn({ id: 'right', t: 'vx', x: VV.X1, z0: VV.Z0, z1: ZB, y0: VV.Y0, y1: 0, occ: vvOccBarras() });
+  { const c = PJ(VV.X0, (W_.y0 + W_.y1) / 2, (W_.z0 + W_.z1) / 2); LGT(c[0], c[1], 300 * PS((W_.z0 + W_.z1) / 2), SOL.col.join(','), .3 * SOL.k); }
+  /* el rótulo de salida sobre la puerta (verde) y los tubos de cables por el techo */ { const p = PJ(VV.X0 + 2, -178, 420), s = PS(420); LGT(p[0], p[1], 120 * s, '80,255,150', .35 * flick); }
+  for (const x of [-450, 420]) { cil3([x, VV.Y0 + 22, VV.Z0], [x, VV.Y0 + 22, ZB], 6, [70, 84, 82]); cil3([x + 16, VV.Y0 + 16, VV.Z0], [x + 16, VV.Y0 + 16, ZB], 3.5, [120, 96, 60]); for (let z = 120; z < ZB; z += 140) cil3([x - 10, VV.Y0 + 28, z], [x + 26, VV.Y0 + 28, z], 1.4, [40, 46, 46]); }
+  /* los colectores del techo, las bocas y las seis válvulas */
+  put(ZB - 18, () => { cil3([VV.X0, -312, ZB - 22], [VV.X1, -312, ZB - 22], 21, [80, 104, 98], { shine: .9 }); cil3([VV.X0, -268, ZB - 8], [VV.X1, -268, ZB - 8], 11, [130, 104, 64], { shine: .9 });
+    for (let x = VV.X0 + 100; x < VV.X1; x += 160) cil3([x - 5, -312, ZB - 22], [x + 5, -312, ZB - 22], 27, [60, 80, 76]); for (const [, x] of VV.W) vvBoca(x); });
+  VV.W.forEach(([lab, x], i) => { const k = op[i] ?? 0; put(VV.VZ + 4, () => valvulaRueda(t, x, VV.VY, VV.VZ, 34, k * TAU * 2.5, lab, .35 + k * .6));
+    if (k > .02) { const L = 120 * (.6 + .4 * clamp(k * 1.4)), ze = ZB - 48 - L * (.5 + .5 * clamp(k * 1.4)); put(ze - 3, () => aguaArco(t, x, VV.BOCA, ZB - 49, 0, clamp(k * 1.4), { len: L, w: 15, surf: -lv }));
+      put(VV.VZ, () => steamCols(t, { x: x + 4, y: VV.VY - 22, z: VV.VZ + 16 }, { n: 2, h: 70, w: 1.6, col: [230, 236, 240], a: .2 * k, sway: 10 })); } });
+  /* las lámparas enjauladas y la baliza */ for (const L of LAMPS) put(L.z + .5, () => vvLampara(L.x, L.y, L.z, L.k));
+  put(B.z + 1, () => { cil3([B.x, VV.Y0, B.z], [B.x, B.y + 6, B.z], 9, [50, 54, 56], { caps: true }); const c = PJ(B.x, B.y + 12, B.z), s = PS(B.z), on = .5 + .5 * Math.cos(t * 4.5); ctx.fillStyle = `rgba(${200 + 55 * on * al | 0},40,34,.95)`; ctx.beginPath(); ctx.arc(c[0], c[1], 9 * s, 0, PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(c[0], c[1], 9 * s, 3 * s, 0, PI, TAU); ctx.fill(); ctx.fillStyle = `rgba(255,220,200,${.4 + .6 * on * al})`; ctx.fillRect(c[0] - 2 * s + Math.cos(t * 4.5) * 5 * s, c[1] - 1 * s, 4 * s, 6 * s); });
   if (o.items) o.items(put, t);
-  put(VV.ZF + 1, () => aguaNivel(t, lv, { x0: VV.X0, x1: VV.X1, z0: VV.ZF, z1: VV.ZB }, { col: [36, 90, 96], glow: [[0, 600, '255,60,40']] }));
+  /* el agua que sube */ const foam = []; VV.W.forEach(([, x], i) => { const k = clamp((op[i] ?? 0) * 1.4); if (k < .05) return; const ze = ZB - 48 - 120 * (.6 + .4 * k) * (.5 + .5 * k); for (let j = 0; j < 7; j++) { const ph = (t * .1 + j / 7 + hsh(x, 1)) % 1; foam.push([x + Math.sin(t * .3 + j * 1.7) * 20 + (hsh(j, x) - .5) * 70 * ph, ze - ph * 320, 10 + ph * 26, (1 - ph) * k]); } });
+  if (lv > 0) aguaNivel(t, lv, { x0: VV.X0, x1: VV.X1, z0: VV.Z0, z1: ZB }, { put, foam, col: [34, 86, 96], lights: LAMPS.map(L => [L.x, L.y + 8, L.z, L.col, L.k]).concat([[B.x, B.y + 12, B.z, [255, 60, 50], al * (.5 + .5 * Math.cos(t * 4.5))], [VV.X0, (W_.y0 + W_.y1) / 2, (W_.z0 + W_.z1) / 2, SOL.col, .6]]) });
+  dustPut(cqPolvo(t, { x0: VV.X0 + 20, x1: VV.X1 - 20, y0: VV.Y0 + 10, y1: -6, z0: 160, z1: ZB - 30 }, 900, 23), { bands: [[0, 520], [520, 700], [700, 2000]], dim: .03, bright: 1, size: 1.3, dcol: [170, 190, 210] });
   flush();
   if (o.fx) o.fx(t);
-  tint('40,60,90', .25); if (al > 0) tint('255,60,40', .06 * al * (1 + Math.sin(t * 5)), 'screen'); lightsComp(0); }
+  tint('50,66,96', .22); solShafts(ZB, SOL.shaft); for (const L of LAMPS) conoVol(L);
+  /* la baliza: dos haces rojos que giran y la mancha que barren por las paredes */ if (al > 0) { const a0 = t * 4.5, c3 = [B.x, B.y + 12, B.z]; ctx.save(); ctx.globalCompositeOperation = 'screen';
+    for (const a of [a0, a0 + PI]) { const dir = (aa, dy) => [Math.cos(aa), dy, Math.sin(aa)], hit = dv => { let s = 1e9; if (dv[0] > 0) s = Math.min(s, (VV.X1 - c3[0]) / dv[0]); if (dv[0] < 0) s = Math.min(s, (VV.X0 - c3[0]) / dv[0]); if (dv[2] > 0) s = Math.min(s, (ZB - c3[2]) / dv[2]); if (dv[2] < 0) s = Math.min(s, (VV.Z0 + 40 - c3[2]) / dv[2]); if (dv[1] > 0) s = Math.min(s, -c3[1] / dv[1]); return [c3[0] + dv[0] * s, c3[1] + dv[1] * s, c3[2] + dv[2] * s]; };
+      const em = hit(dir(a, .35)); for (const [sp, aa] of [[.34, .1], [.2, .14], [.08, .16]]) { const P = poly3([c3, hit(dir(a - sp, .35 - sp * .3)), hit(dir(a, .35 + sp * .6)), hit(dir(a + sp, .35 - sp * .3))]); if (!P) continue; const p0 = PJ(...c3), p1 = PJ(...em), g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]); g.addColorStop(0, `rgba(255,70,50,${aa * al})`); g.addColorStop(.7, `rgba(255,70,50,${aa * .3 * al})`); g.addColorStop(1, 'rgba(255,70,50,0)'); ctx.fillStyle = g; ctx.fill(P); }
+      if (em[2] - CAM.z > 20) { const p = PJ(...em); LGT(p[0], p[1], 260 * PS(em[2]), '255,60,40', .45 * al); } }
+    ctx.restore(); const c = PJ(...c3); LGT(c[0], c[1], 140 * PS(B.z), '255,60,40', .7 * al); }
+  lightsComp(0);
+  if (lv > 0) aguaDentro(t, lv, { col: [40, 110, 130] });
+  if (al > 0) tint('255,60,40', .05 * al * (1 + Math.sin(t * 4.5)), 'screen'); }
 /* ---------- LA LAGUNA de noche ---------- */
 function drawLaguna(t, o = {}) { SOL.on = 0; lightsBegin(); T0(); const fl = o.flash ?? 0, WY = 0;
   cieloTormenta(t, fl);
