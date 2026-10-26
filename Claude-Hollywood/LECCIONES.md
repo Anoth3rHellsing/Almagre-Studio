@@ -1171,6 +1171,13 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - tipos de movimiento nuevos en la tabla: deslizarse, montarse, salir lanzado, golpes en el aire, aterrizar, voltereta, parar, empujar;
   - el ralentí es otra función del tiempo (`tf = hitStop(ralenti(t))`) y durante él el cuadro de impacto se suaviza;
   - en vez de barras de vida, el daño se ve en el jefe (abolladuras que echan vapor) y en el escenario (cascotes, chispas de latón).
+- **Una inundación se lee por franjas de profundidad.** Una superficie plana de un color tapaba todo. Por franjas, lo sumergido sale teñido y lo que asoma queda limpio, con reflejos, ondas y espuma contra las paredes. Y el nivel se mide en el personaje: Ramiro mide 40, así que «el agua por el pecho» es 16–28, no 70.
+- **Un mueble que dibujan dos funciones se dibuja dos veces.** Si la escena pide la mesa de Rosa dentro del cuartel, `mesaRosa` solo apunta su estado (cajón, cartas) y el cuartel la dibuja una vez, en su sitio de la lista.
+- **A medio montar se cuenta con objetos, no con oscuridad.** El cuartel nuevo de A.L.M.A. es un almacén de objetos perdidos: bombillas desnudas en vez de lámparas, una lona pintada a mano en vez de neón, ventanas con tablas, una puerta sobre dos cajones como mesa, sillas desparejadas que trae el pueblo. Así el capítulo siguiente puede enseñar cómo mejora.
+- **Una sala dentro de otra: la misma geometría con otra cámara.** El calabozo es la esquina de la jaula del mismo almacén, dibujada con la cámara desplazada (`CB_OFF`): las coordenadas de las escenas no cambian y la jaula está donde estaba en los planos generales.
+- **Cada pared por software cuesta unos 3 ms fijos en CPU.** Para cristales, mallas y costados de cajas, que son pequeños, sale más a cuenta `strips: true`; el software, para las paredes grandes.
+- **Lo que queda a menos de 1,5 m delante de la cámara no se dibuja:** tapa medio cuadro y no cuenta nada.
+- **La fuente pixel no tiene «&».** Un rótulo «CAUDAL & HIJOS» salía «CAUDAL ? HIJ»: «Y» en los rótulos de la fuente pixel.
 - **Una tapa no es una elipse lisa.** La trampilla de vapor era un óvalo amarillo; ahora tiene marco, pernos, anillos, volante y una tapa redonda que gira sobre la bisagra del fondo y se queda detrás del agujero, sin tapar el plano.
 
 ## Cuac-fu (short vertical de Ramiro Lagos fuera de canon, 0:52, en bucle)
