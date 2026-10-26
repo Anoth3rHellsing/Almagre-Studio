@@ -197,11 +197,13 @@ const PXBUF = { c: null, g: null, id: null, d: null, w: 0, h: 0 };
    lo mismo (así una cámara en movimiento no reserva nada) y se reutiliza desde la tercera. Las texturas se dan por fijas, como en texPx. */
 const SWC = { m: new Map(), id: 0, px: 0 };
 /* los píxeles de la textura (Uint32, RGBA) prefiltrados ku veces a lo ancho y kv a lo alto (se crean al usarse) */
+/* cada nivel sale del anterior reduciendo UNA dirección: (ku, kv) de (ku − 1, kv) a lo ancho, o de (0, kv − 1) a lo alto.
+   (Antes, con ku y kv a la vez, se reducía también el alto ya reducido y la pared salía con la mitad de arriba estirada.) */
 function texPx(T, ku, kv) {
   const key = ku * 16 + kv; T.rip = T.rip || {}; if (T.rip[key]) return T.rip[key];
   let L;
   if (!ku && !kv) { const c = T.c, im = c.getContext('2d').getImageData(0, 0, c.width, c.height); L = { w: c.width, h: c.height, d: new Uint32Array(im.data.buffer) }; }
-  else { const S = ku ? texPx(T, ku - 1, kv) : texPx(T, ku, kv - 1), w = ku ? Math.max(1, S.w >> 1) : S.w, h = kv ? Math.max(1, S.h >> 1) : S.h, d = new Uint32Array(w * h);
+  else { const S = ku ? texPx(T, ku - 1, kv) : texPx(T, ku, kv - 1), w = ku ? Math.max(1, S.w >> 1) : S.w, h = ku ? S.h : Math.max(1, S.h >> 1), d = new Uint32Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i0 = ku ? y * S.w + Math.min(S.w - 1, x * 2) : Math.min(S.h - 1, y * 2) * S.w + x, i1 = ku ? y * S.w + Math.min(S.w - 1, x * 2 + 1) : Math.min(S.h - 1, y * 2 + 1) * S.w + x, p = S.d[i0], q = S.d[i1];
       d[y * w + x] = ((((p >>> 24) + (q >>> 24)) >> 1) << 24 | ((((p >> 16) & 255) + ((q >> 16) & 255)) >> 1) << 16 | ((((p >> 8) & 255) + ((q >> 8) & 255)) >> 1) << 8 | (((p & 255) + (q & 255)) >> 1)) >>> 0; }
