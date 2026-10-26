@@ -64,7 +64,7 @@ function sceneActo3(t) { T_ = t; SOL.on = 0;
   if (t < AC3.TUBO[0]) { const wide = cEnc(60, 520, 2.3, -80, 40, 130, -140), grate = cEnc(260, 740, 3.0, -60, 30, 380, -80);
     camSet(plano(t, [[520, wide], [527, grate], [533.4, wide]]));
     fill('#000'); const gr = seg(t, ...AC3.REJ), go = seg(t, 541, 546);
-    drawInterrogatorio(t, { grate: gr, steam: gr, swing: .12, items: put_ => { vecino(put_, t, 'lina', { sad: t < 528, wide: win(t, 528, 534), ...(go > 0 && go < 1 ? andar(t) : {}) }, lerp(-60, 240, go), lerp(560, 740, go), { a: 1 - seg(t, 545, 546) });
+    drawInterrogatorio(t, { grate: gr, steam: gr, swing: .12, dyn: [pxOcc('ramiro', lerp(60, 270, go), 0, lerp(470, 740, go))], items: put_ => { vecino(put_, t, 'lina', { sad: t < 528, wide: win(t, 528, 534), ...(go > 0 && go < 1 ? andar(t) : {}) }, lerp(-60, 240, go), lerp(560, 740, go), { a: 1 - seg(t, 545, 546) });
       vecino(put_, t, 'ramiro', ramF(t, { ...(go > 0 && go < 1 ? waddle(t) : {}) }), lerp(60, 270, go), lerp(470, 740, go), { flip: go === 0, a: 1 - seg(t, 544, 545) });
       if (gr > .5) vecino(put_, t, 'tetera', {}, 250, 760, { crop: 12, y: 10, a: 1 - seg(t, 546, 547) }); } });
     postFx(t, { tone: [210, 214, 220], vig: .7 }); fadeTo('#000', 1 - seg(t, 520, 521)); return; }

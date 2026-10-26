@@ -13,7 +13,7 @@ function sceneActo2(t) { T_ = t; SOL.on = 1;
     const walk = seg(t, 240, 252), lx = -50, lz = lerp(500, 1900, sm(walk)), rz = lz + 40, wide = cEnc(0, 1300, .9, -160, 60, 0, -170), near = cEnc(0, 1960, 2.4, -60, 40, 1420, -120), lina = cEnc(-40, 1940, 3.4, -50, 30, 1560, -100);
     camSet(plano(t, [[240, t2 => camKeys(t2, [[240, wide], [252, push(wide, 1.15)]])], [252, near], [255.6, lina], [266.4, near], [282, lina], [288.6, near]]));
     fill('#000');
-    drawArchivo(t, { drawer: seg(t, 253, 255), items: put_ => { vecino(put_, t, 'lina', { wide: win(t, 256, 260) || win(t, 266.4, 270), ...(walk < 1 ? andar(t) : {}) }, lx, lz, { after: () => { if (t > 255) expedienteW(lx + 22, 44, lz - 4, [60, 90, 150], { k: .8, sello: true }); } });
+    drawArchivo(t, { drawer: seg(t, 253, 255), dyn: [pxOcc('lina', lx, 0, lz), pxOcc('ramiro', 50, 0, rz)], items: put_ => { vecino(put_, t, 'lina', { wide: win(t, 256, 260) || win(t, 266.4, 270), ...(walk < 1 ? andar(t) : {}) }, lx, lz, { after: () => { if (t > 255) expedienteW(lx + 22, 44, lz - 4, [60, 90, 150], { k: .8, sello: true }); } });
       vecino(put_, t, 'ramiro', ramF(t, { ...(walk < 1 ? waddle(t) : {}) }), 50, rz, { flip: true }); },
       fx: () => { const A = toPx(PJ(lx + 18, -40, lz - 6)), B = t > 253 ? toPx(PJ(0, -150, AV.ZB - 80)) : toPx(PJ(lx + 60, -10, lz + 500)); linterna(A, B, 1, .9); } });
     postFx(t, { tone: [180, 196, 236], vig: .65 }); fadeTo('#000', 1 - seg(t, AC2.A, AC2.A + 1)); return; }
