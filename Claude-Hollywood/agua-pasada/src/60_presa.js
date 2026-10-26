@@ -268,8 +268,8 @@ function scenePresa(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [842.0, 870
       if (win(t, 955.4, 958.6)) ono('¡CLANG!', t, 956.0, gx - 520, 160, 540, '#e0e0e0'); if (win(t, 959, 960.4)) ono('¡CRIC!', t, 959.0, gx - 160, 120, 560, '#d8f4ff'); if (win(t, 994.6, 996)) ono('¡CLAC!', t, 995.2, 0, 300, 600, '#ff8070');
       cuadroImpacto(t);
       /* HUD de recreativa */ letreroArcade(t, 850.2, 851.5, 'ROUND 1', '¡PELEA!'); letreroArcade(t, 896.6, 899.2, '¡OLEADA SUPERADA!', '', '#7dff9a'); bandasAviso(t, 902, 904.6);
-      if (win(t, 850.4, 997)) { const a1 = clamp((t - 850.4) / .4) * (1 - seg(t, 996, 997)); if (win(t, 850.4, 902)) hudBarra(t, 'LAGOS', ramVida(t), { a: a1, x: W * .05, y: H * .9, w: W * .22, h: 16, c1: 'rgb(150,240,170)', c2: 'rgb(40,160,80)', col: '#ff8cc0', ghost: ramVida(t - .6) }); hudPuntos(t); hudCombo(t); }
-      if (win(t, 902, 997)) { const hv = jefeVida(t), ga = clamp((t - 902) / .4) * (1 - seg(t, 996, 997)); hudBarra(t, 'GRAN GRIFO', hv, { a: ga, ghost: jefeVida(t - .6) }); hudBarra(t, 'LAGOS', ramVida(t), { a: ga, x: W * .05, y: H * .9, w: W * .22, h: 16, c1: 'rgb(150,240,170)', c2: 'rgb(40,160,80)', col: '#ff8cc0', ghost: ramVida(t - .6) }); }
+      /* v4: sin barras de vida (lo pidió el usuario); quedan el combo y los puntos */
+      if (win(t, 850.4, 997)) { hudPuntos(t); hudCombo(t); }
       if (win(t, 946, 950)) hudContinue(t, 946); hudMoneda(t, 950.0);
       if (t > 932.6 && t < 934) tint('255,255,255', .5 * (1 - seg(t, 932.6, 933.2)), 'screen'); if (win(t, 995.2, 996)) tint('255,250,230', .35 * (1 - seg(t, 995.2, 996)), 'screen'); } });
   lluvia3D(t, lluviaK(t)); postFx(t, { tone: [180, 196, 236], vig: .6 }); }
