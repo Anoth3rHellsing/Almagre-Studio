@@ -12785,7 +12785,7 @@ function filmEventsV2() { const E = [], at = (t, f) => E.push([t, f]);
   at(803.6, a => pad([50, 54, 57, 62], a, 4, .6)); at(820.6, a => cloth(a, 1, 1)); at(821.2, a => { spyChord(a, .9, 2); neonP(a, 1, .6); }); at(823.8, a => quack(a, 1, 300));
   for (let t = 827; t < 839; t += .5) at(t, a => stepTap(a, .4, 700));
   /* la presa */ for (const t of [842.0, 870.4, 906.2, 936.6, 960.4]) at(t + .3, a => truenoJ(a, 1)); at(840.6, a => chirridoRueda(a, 2.4, .9)); at(841.4, a => { inundaP(a, 4.6, 1.2); boom(a + 1, .6); });
-  jefeMusica(E, 846, 932.4, { v: .75 });
+  jefeMusica(E, 846, 932.4, { v: .62 });
   peleaSonidos(at);
   at(866.6, a => copiaP(a, 1.8, 1)); for (let i = 0; i < 5; i++) at(868 + i * .4, a => quack(a, .6, 240)); at(886, a => secadorAP(a, 6, 1.2)); at(898.6, a => { for (let k = 0; k < 4; k++) quack(a + k * .3, .3, 180 - k * 20); });
   at(909, a => chorroP(a, 7, 1));
