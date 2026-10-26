@@ -1178,7 +1178,19 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Cada pared por software cuesta unos 3 ms fijos en CPU.** Para cristales, mallas y costados de cajas, que son pequeños, sale más a cuenta `strips: true`; el software, para las paredes grandes.
 - **Lo que queda a menos de 1,5 m delante de la cámara no se dibuja:** tapa medio cuadro y no cuenta nada.
 - **La fuente pixel no tiene «&».** Un rótulo «CAUDAL & HIJOS» salía «CAUDAL ? HIJ»: «Y» en los rótulos de la fuente pixel.
+- **Un punto detrás de la cámara dibuja trazos gigantes.** El triángulo beige del archivo en la v3 era la escalera apoyada: proyectaba con `PJ` puntos que quedaban detrás de la cámara. Todo lo que se proyecta a mano se recorta antes contra el plano cercano (`CAM.z + 12`).
+- **Suelos de damero vistos de cerca: fila a fila.** `hplane` en un suelo de baldosas grandes y muy cerca dejaba dientes en las juntas; pintado por filas de pantalla (como las paredes por columnas) sale limpio.
+- **Haces hacia la cámara.** `solShafts` supone la luz entrando hacia +z; con la luna al fondo del archivo (hacia −z) hace falta recortar los haces contra los planos que tocan y apagarlos cuando pasan por la cámara.
+- **El polvo pegado a la cámara se ve como manchas.** Se limita el tamaño de las motas cerca del objetivo.
+- **A veces la calidad cuesta lo que cuesta.** Las estanterías ocupan el 60 % del plano general del archivo: pintarlas varias columnas a la vez abarataba, pero devolvía los dientes a 1080p. Se dejó la versión limpia; el plano cuesta lo mismo que en la v3.
 - **Una tapa no es una elipse lisa.** La trampilla de vapor era un óvalo amarillo; ahora tiene marco, pernos, anillos, volante y una tapa redonda que gira sobre la bisagra del fondo y se queda detrás del agujero, sin tapar el plano.
+
+- **Verificado (v4):**
+  - barrido cada 0,5 s sin errores; nombres sin duplicar; diálogos sin solapes;
+  - 6141 eventos de audio sin errores;
+  - hojas de contacto cada 8 s de toda la película y de cada escena tocada;
+  - −17,0 / −18,0 / −15,4 / −15,3 / −14,5 / −16,2 LUFS por tramos (la noche, más baja a propósito), pico 0,95;
+  - en CPU sin GPU, el cuadro más caro es el plano general del archivo (≈ 65 ms, igual que en la v3); el resto, 20–45 ms.
 
 ## Cuac-fu (short vertical de Ramiro Lagos fuera de canon, 0:52, en bucle)
 - **El personaje de la casa se queda como es.** El primer corte rehízo a Ramiro en alta (un rig por piezas de 60 × 60 con el espejuelo, el vermiculado y la pluma rizada). Quedaba bien, pero no era Ramiro: el autor lo pidió con el sprite original. Regla: un personaje del elenco conserva su resolución, su contorno y su paleta en todas las películas, también en los especiales fuera de canon; el detalle se pone en el decorado y en el movimiento, no en el personaje.
