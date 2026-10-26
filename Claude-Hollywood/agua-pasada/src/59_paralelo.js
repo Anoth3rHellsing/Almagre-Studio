@@ -39,7 +39,7 @@ function sceneParalelo(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [730.4, 
     drawDique(t, { dique: lerp(.08, .3, seg(t, 722, 734)), high: 60, flash: fl, items: put_ => dqGente(put_, t, 'inicio') }); postFx(t, { tone: [190, 200, 236], vig: .62 }); return; }
   /* 734 · las válvulas: ESTANQUE y RÍO */
   if (t < 746) { camSet(plano(t, [[734, cEnc(0, 560, 1.1, -150, 60, -40, -170)], [738, cEnc(-400, 700, 3.2, -110, 30, 420, -110)], [742, cEnc(-240, 700, 2.6, -110, 40, 380, -120)]])); fill('#000');
-    const op = [seg(t, 738, 741), seg(t, 742, 745), 0, 0, 0, 0], lv = seg(t, 739, 760) * 40; drawValvulas(t, { open: op, lv, items: put_ => { vecino(put_, t, 'ramiro', ramF(t, { angry: true }), t < 742 ? -400 : -240, 650, { flip: false }); put_(560, () => perchero(t, 470, 560, { placa: false })); } });
+    const op = [seg(t, 738, 741), seg(t, 742, 745), 0, 0, 0, 0], lv = seg(t, 739, 760) * 16; drawValvulas(t, { open: op, lv, items: put_ => { vecino(put_, t, 'ramiro', ramF(t, { angry: true }), t < 742 ? -400 : -240, 650, { flip: false }); put_(560, () => perchero(t, 470, 560, { placa: false })); } });
     postFx(t, { tone: [220, 200, 200], vig: .6 }); tarjetaVuelta(t, 738.6, ['23:15', 'VACIAR EL CUARTEL', 'DE A.G.U.A. · LAGOS']); return; }
   /* 746 · el embalse: la máquina del Barón */
   if (t < 760) { const turn = seg(t, 756.4, 757.6), on = seg(t, 758, 759); camSet(plano(t, [[746, cEnc(-200, 700, .9, -200, 80, -300, -220)], [750, cEnc(-500, 520, 2.2, -120, 50, 160, -150)], [754, cEnc(-300, 520, 1.4, -150, 60, 0, -170)], [758, cEnc(400, 1600, .6, -400, 80, -400, -500)]])); fill('#000');
@@ -48,7 +48,7 @@ function sceneParalelo(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [730.4, 
     bigWord('¡FUUUM!', t, 758, 759.8, '#ffb070', { y: .3, size: 60 }); postFx(t, { tone: [190, 196, 236], vig: .62 }); return; }
   /* 760 · las válvulas: DESAGÜE; cuelga su placa de A.G.U.A. en el perchero */
   if (t < 772) { camSet(plano(t, [[760, cEnc(-80, 700, 2.6, -110, 40, 380, -120)], [764, cEnc(0, 560, 1.1, -150, 60, -40, -170)], [767, cEnc(300, 600, 2.8, -110, 40, 360, -120)]])); fill('#000');
-    const op = [1, 1, seg(t, 761, 764), 0, 0, 0], lv = 40 + seg(t, 760, 772) * 30, hang = t > V.CUELGA - .2; drawValvulas(t, { open: op, lv, items: put_ => { const w = seg(t, 765, 768.6); vecino(put_, t, 'ramiro', ramF(t, { sad: t > V.CUELGA, ...(w > 0 && w < 1 ? waddle(t) : {}) }), lerp(-80, 360, w), lerp(650, 540, w), { flip: w >= 1 }); put_(570, () => perchero(t, 470, 570, { placa: hang })); } });
+    const op = [1, 1, seg(t, 761, 764), 0, 0, 0], lv = 16 + seg(t, 760, 772) * 12, hang = t > V.CUELGA - .2; drawValvulas(t, { open: op, lv, items: put_ => { const w = seg(t, 765, 768.6); vecino(put_, t, 'ramiro', ramF(t, { sad: t > V.CUELGA, ...(w > 0 && w < 1 ? waddle(t) : {}) }), lerp(-80, 360, w), lerp(650, 540, w), { flip: w >= 1 }); put_(570, () => perchero(t, 470, 570, { placa: hang })); } });
     postFx(t, { tone: [220, 200, 200], vig: .62 }); return; }
   /* 772 · la evacuación: la bóveda Caudal */
   if (t < 784) { camSet(plano(t, [[772, cEnc(0, 760, .9, -150, 60, -40, -170)], [777, cEnc(-200, 700, 2.4, -80, 40, 300, -120)], [780.4, cEnc(200, 700, 2.4, -80, 40, 300, -120)]])); fill('#000');
@@ -58,7 +58,7 @@ function sceneParalelo(t) { T_ = t; SOL.on = 0; const fl = relampago(t, [730.4, 
   /* 784 · el cuartel se inunda por dentro */
   if (t < 800) { if (win(t, 795, 800)) { letreroHunde(t, seg(t, 795, 799.6)); fadeTo('#000', 1 - seg(t, 795, 795.3)); return; }
     camSet(plano(t, [[784, cEnc(0, 640, .95, -150, 60, -80, -170)], [788, cEnc(-20, CU.ZB, 1.6, -200, 30, 400, -200)], [791, cEnc(300, 620, 2.4, -100, 40, 320, -120)]])); fill('#000');
-    const lv = 70 + seg(t, 784, 795) * 240; cuartelV2(t, { lv, arcs: 1, off: seg(t, 787, 791), placa: true, items: put_ => { if (t < 790) { const y = lv - 50; put_(560, () => { const p = PJ(-200 + (t - 784) * 40, -lv, 560); pxDraw('ramiro', ramF(t, { feet: false }), -200 + (t - 784) * 40, Math.max(-60, lv - 70), 560, {}); }); } } });
+    const lv = 70 + seg(t, 784, 795) * 240; cuartelV2(t, { lv, arcs: 1, off: seg(t, 787, 791), placa: true, items: put_ => { if (t < 790) { const y = lv - 50; put_(560, () => { const p = PJ(-200 + (t - 784) * 40, -lv, 560); pxDraw('ramiro', ramF(t, { feet: false }), -200 + (t - 784) * 40, lv - 26, 560, {}); }); } } });
     if (Math.floor(t * 7) % 9 === 0 && win(t, 787, 791)) tint('200,240,255', .25, 'screen'); postFx(t, { tone: [180, 220, 220], vig: .66 }); return; }
   /* 800 · la ribera: la regla baja dos rayas */
   if (t < 808) { camSet(plano(t, [[800, cEnc(DQ.GAUGE.x, DQ.GAUGE.z, 3.0, -120, 30, 60, -140)], [803.6, cEnc(-900, 330, 2.2, -80, 50, -40, -140)]])); fill('#000');

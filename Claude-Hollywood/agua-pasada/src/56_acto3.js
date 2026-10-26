@@ -5,10 +5,23 @@
    estanque, que se traga la entrada. INTERLUDIO: Ramiro, sin gabardina, en un banco de la plaza; Lina le pone el paraguas.
    ===================================================================== */
 /* la trampilla redonda de latón en el suelo del cuartel (op 0…1) */
-function trampilla(t, x, z, op) { const R = 70, pts = Array.from({ length: 24 }, (_, i) => { const a = i / 24 * TAU; return [x + Math.cos(a) * R, -.6, z + Math.sin(a) * R * .9]; }); const P = poly3(pts); if (!P) return;
-  ctx.fillStyle = op > .02 ? 'rgb(10,30,26)' : 'rgb(150,116,56)'; ctx.fill(P); ctx.strokeStyle = 'rgb(110,84,40)'; ctx.lineWidth = Math.max(1, 3 * PS(z)); ctx.stroke(P);
-  if (op > .02) { const c = PJ(x, -2, z), s = PS(z); const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], R * s); g.addColorStop(0, 'rgba(110,255,200,.6)'); g.addColorStop(1, 'rgba(110,255,200,0)'); ctx.fillStyle = g; ctx.fill(P); LGT(c[0], c[1] - 40 * s, 200 * s, '110,255,200', .5 * op);
-    const lid = poly3([[x - R, -.6, z - R * .9], [x + R, -.6, z - R * .9], [x + R, -R * 1.6 * op, z - R * .9 - R * .2 * op], [x - R, -R * 1.6 * op, z - R * .9 - R * .2 * op]]); if (lid) { ctx.fillStyle = 'rgb(170,134,66)'; ctx.fill(lid); } } }
+function trampilla(t, x, z, op) { const R = 70, s = PS(z), ring = (r, y = -.6, n = 36) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU; return [x + Math.cos(a) * r, y, z + Math.sin(a) * r * .9]; });
+  /* v4: tapa de latón con marco de hierro, pernos, anillos y volante (antes, una elipse lisa) */
+  const F = poly3(ring(R + 8)); if (!F) return; ctx.fillStyle = 'rgb(34,40,40)'; ctx.fill(F); ctx.strokeStyle = 'rgba(150,170,166,.35)'; ctx.lineWidth = Math.max(.6, 1.2 * s); ctx.stroke(F);
+  const P = poly3(ring(R)); if (!P) return; const a = PJ(x - R, 0, z - R * .9), b = PJ(x + R, 0, z + R * .9);
+  if (op > .02) { ctx.fillStyle = 'rgb(10,30,26)'; ctx.fill(P); const c = PJ(x, -2, z), g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], R * s); g.addColorStop(0, 'rgba(110,255,200,.6)'); g.addColorStop(1, 'rgba(110,255,200,0)'); ctx.fillStyle = g; ctx.fill(P); LGT(c[0], c[1] - 40 * s, 200 * s, '110,255,200', .5 * op);
+    /* la tapa redonda gira sobre la bisagra del fondo y se queda de pie detrás del agujero */ const zh = z + R * .9, th = op * 1.75, lidAt = r => ring(r).map(([px, , pz]) => { const d = zh - pz; return [px, -.6 - d * Math.sin(th), zh - d * Math.cos(th)]; });
+    const L = poly3(lidAt(R)); if (L) { const top = Math.min(...pj3(lidAt(R)).map(q => q[1])), lg = ctx.createLinearGradient(0, top, 0, b[1]); lg.addColorStop(0, 'rgb(214,176,96)'); lg.addColorStop(1, 'rgb(112,84,38)'); ctx.fillStyle = lg; ctx.fill(L); ctx.strokeStyle = 'rgb(84,62,28)'; ctx.lineWidth = Math.max(1, 2.6 * s); ctx.stroke(L);
+      const L2 = poly3(lidAt(R - 14)); if (L2) { ctx.strokeStyle = 'rgba(80,58,26,.55)'; ctx.lineWidth = Math.max(.6, 1.6 * s); ctx.stroke(L2); } }
+    return; }
+  const g = ctx.createLinearGradient(a[0], b[1], b[0], a[1]); g.addColorStop(0, 'rgb(112,84,40)'); g.addColorStop(.45, 'rgb(170,132,62)'); g.addColorStop(.7, 'rgb(206,170,92)'); g.addColorStop(1, 'rgb(126,94,44)'); ctx.fillStyle = g; ctx.fill(P);
+  ctx.strokeStyle = 'rgb(84,62,28)'; ctx.lineWidth = Math.max(1, 2.6 * s); ctx.stroke(P);
+  for (const [r, al] of [[R - 14, .55], [R - 30, .35]]) { const Q = poly3(ring(r)); if (Q) { ctx.strokeStyle = `rgba(80,58,26,${al})`; ctx.lineWidth = Math.max(.6, 1.6 * s); ctx.stroke(Q); } }
+  for (let i = 0; i < 12; i++) { const an = i / 12 * TAU, q = PJ(x + Math.cos(an) * (R - 7), -1, z + Math.sin(an) * (R - 7) * .9); ctx.fillStyle = 'rgb(70,52,24)'; ctx.beginPath(); ctx.ellipse(q[0], q[1], 3 * s, 1.6 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,230,170,.55)'; ctx.fillRect(q[0] - s, q[1] - s, 1.4 * s, .8 * s); }
+  /* el volante del centro, un poco levantado */ const W2 = poly3(ring(18, -3)); if (W2) { ctx.strokeStyle = 'rgb(60,44,20)'; ctx.lineWidth = Math.max(1.2, 4 * s); ctx.stroke(W2); ctx.strokeStyle = 'rgb(214,178,98)'; ctx.lineWidth = Math.max(.6, 1.6 * s); ctx.stroke(W2); }
+  for (let i = 0; i < 4; i++) { const an = i / 4 * TAU + .4, p0 = PJ(x, -3, z), p1 = PJ(x + Math.cos(an) * 18, -3, z + Math.sin(an) * 18 * .9); ctx.strokeStyle = 'rgb(150,114,52)'; ctx.lineWidth = Math.max(.8, 2.4 * s); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); }
+  { const c = PJ(x, -3, z); ctx.fillStyle = 'rgb(96,72,32)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], 5 * s, 2.6 * s, 0, 0, TAU); ctx.fill(); const t1 = PJ(x, -1, z + 42); ctx.fillStyle = 'rgba(70,50,22,.75)'; ctx.font = `700 ${Math.max(3, 9 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.save(); ctx.translate(t1[0], t1[1]); ctx.scale(1, .45); ctx.fillText('VAPOR', 0, 0); ctx.restore(); }
+  /* brillo húmedo que se mueve un poco */ { const c = PJ(x - 20 + Math.sin(t * .7) * 6, -1, z - 18), h = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], 34 * s); h.addColorStop(0, 'rgba(255,240,200,.28)'); h.addColorStop(1, 'rgba(255,240,200,0)'); ctx.save(); ctx.clip(P); ctx.fillStyle = h; ctx.fillRect(c[0] - 40 * s, c[1] - 40 * s, 80 * s, 80 * s); ctx.restore(); } }
 /* la jaula que cae del techo (v4: en volumen, cada barrote en la lista de profundidad; dy = cuánto le falta para tocar el suelo) */
 const JAULA_DR = { x0: -285, x1: -55, z0: 565, z1: 675, y0: -150 };
 function jaula(put_, dy) { jaula3D(put_, { ...JAULA_DR, dy }, { r: 2.2, step: 14, col: [44, 48, 50], frame: [70, 74, 72], rails: [0, .5, 1] }); }
@@ -35,7 +48,7 @@ function sceneActo3(t) { T_ = t; SOL.on = 0;
     fill('#000'); const op = seg(t, 441, 443), dn = seg(t, 446, 451);
     drawCuartelAP(t, { screen: () => t > 440 ? (g, w, h) => { const on = Math.floor(t * 3) % 2; g.fillStyle = on ? 'rgb(30,90,70)' : 'rgb(10,40,30)'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgb(140,255,200)'; g.font = '54px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.fillText('DIRECCIÓN', w / 2, h / 2 + 18); } : 'logo', lab: { noJar: true },
       items: put_ => { cuartelGoteras(put_, t); put_(400, () => trampilla(t, -300, 400, op));
-        put_(560, () => { for (let i = 0; i < 7; i++) sobreW(-60 + (i % 4) * 28, 44, 556, { k: .8, rot: (hsh(i, 2) - .5) * .4 }); box3({ x0: -110, x1: 70, y0: -44, y1: -38, z0: 530, z1: 590 }, { front: [70, 76, 80], top: [96, 104, 108] }); });
+        put_(560, () => { for (let i = 0; i < 7; i++) sobreW(-60 + (i % 4) * 28, 44, 556, { k: .8, rot: (hsh(i, 2) - .5) * .4 }); mesitaAP(-110, 70, 530, 590, -44); });
         vecino(put_, t, 'rosa', {}, -160 + dn * -140, 560 - dn * 160, { y: -dn * 120, a: 1 - dn });
         vecino(put_, t, 'ramiro', ramF(t, { ...(dn > 0 ? waddle(t) : {}) }), 40 + dn * -300, 560 - dn * 150, { flip: true, y: -dn * 100, a: 1 - dn }); vecino(put_, t, 'lina', { wide: win(t, 430, 440), ...(dn > 0 ? andar(t) : {}) }, 140 + dn * -400, 580 - dn * 170, { flip: true, y: -dn * 100, a: 1 - dn }); } });
     postFx(t, { tone: [200, 226, 220], vig: .6 }); fadeTo('#000', 1 - seg(t, 420, 421)); if (t > AC3.DIR[0] - 1) fadeTo('#000', seg(t, AC3.DIR[0] - 1, AC3.DIR[0])); return; }
