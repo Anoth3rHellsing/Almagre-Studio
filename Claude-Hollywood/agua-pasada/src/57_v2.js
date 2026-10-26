@@ -60,11 +60,11 @@ function cartaMesa(x, y, z, k = 1) { const p = PJ(x, -y, z), s = PS(z) * k; ctx.
 /* ---------- sceneMotivo (v4): Rosa no se explica. Entreabre el cajón (cartas con un sello rojo que no se lee), lo cierra, pulsa el timbre
    de debajo de la mesa y mira la puerta que nadie abre: «Él se lo explicará». El porqué se guarda para el epílogo. ---------- */
 function sceneMotivo(t) { T_ = t; SOL.on = 0;
-  const rosa = cEnc(-160, 600, 3.0, -80, 40, 300, -120), two = cEnc(-60, 600, 1.9, -90, 50, 200, -140), ram = cEnc(40, 560, 3.4, -30, 40, 280, -100), desk = cEnc(-170, 630, 3.2, -80, 50, 330, -150), cajon = cEnc(-150, 620, 6.4, -50, 30, 470, -110), lina = cEnc(-330, 520, 3.2, -40, 40, 260, -100);
+  const rosa = cEnc(-90, 640, 3.0, -70, 40, 340, -120), two = cEnc(-60, 600, 1.9, -90, 50, 200, -140), ram = cEnc(40, 560, 3.4, -30, 40, 280, -100), desk = cEnc(-128, 600, 4.6, -36, 40, 410, -100), cajon = cEnc(-150, 600, 6.4, -50, 30, 470, -110), lina = cEnc(-330, 520, 3.2, -40, 40, 260, -100);
   camSet(plano(t, [[MOT.A, rosa], [339.6, lina], [341.4, cajon], [344.6, desk], [346.0, rosa], [348.6, two], [349.8, ram]])); fill('#000');
   const op = seg(t, 341.6, 342.4) * (1 - seg(t, 343.4, 343.9)), buzz = t > 344.6 && t < 347.4;
-  drawCuartelAP(t, { screen: () => 'logo', lab: { noJar: true }, items: put_ => { cuartelGoteras(put_, t); put_(660, () => { mesaRosa(t, op, 1); timbreMesa(t, -90, 70, 600, buzz); });
-    vecino(put_, t, 'rosa', { sad: t > 347.6, look: win(t, 346, 348.6) ? 1 : 0 }, -120, 560, { flip: win(t, 341, 344.4) }); vecino(put_, t, 'ramiro', ramF(t, { angry: t > 349.6, wide: win(t, 349.6, 351.4) }), 60, 560, { flip: true }); vecino(put_, t, 'lina', { angry: win(t, 340.6, 343) }, -330, 520, {}); } });
+  drawCuartelAP(t, { screen: () => 'logo', lab: { noJar: true }, items: put_ => { cuartelGoteras(put_, t); put_(660, () => mesaRosa(t, op, 1)); put_(598, () => timbreMesa(t, -96, 38, 599, buzz));
+    vecino(put_, t, 'rosa', { sad: t > 347.6, look: win(t, 346, 348.6) ? 1 : 0 }, -62, 640, { flip: win(t, 341, 344.4) }); vecino(put_, t, 'ramiro', ramF(t, { angry: t > 349.6, wide: win(t, 349.6, 351.4) }), 60, 560, { flip: true }); vecino(put_, t, 'lina', { angry: win(t, 340.6, 343) }, -330, 520, {}); } });
   tint('60,80,110', .25); postFx(t, { tone: [200, 226, 220], vig: .62 }); }
 /* el timbre de debajo de la mesa de Rosa: una luz roja que parpadea mientras suena */
 function timbreMesa(t, x, y, z, on) { const p = PJ(x, -y, z), s = PS(z); ctx.fillStyle = 'rgb(40,36,34)'; ctx.fillRect(p[0] - 5 * s, p[1] - 3 * s, 10 * s, 6 * s); const lit = on && Math.floor(t * 8) % 2 === 0;
