@@ -169,6 +169,7 @@ Temas de la serie:
 | Personajes amontonados | Posiciones finales demasiado cercanas | Separarlos tras el contacto |
 | Escena a 110 ms por fotograma | `drawImage` de partículas | Degradados radiales |
 | Choque de nombres | `drop()` gráfico vs `drop()` de audio | Renombrar (`inkDrop`) |
+| Lienzo a 4K pese al tope de 1080p | Un `//` en medio de la línea se comía `w = Math.round(w * k); …` | El comentario al final de la línea o como `/* */` |
 
 ---
 
@@ -1238,3 +1239,48 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - hojas de contacto de cada escena;
   - −14,4 LUFS integrados, pico −0,5 dBFS;
   - MP4 1080 × 1920 a 30 fps.
+
+## Agua pasada · El arcade (el primer juego: sala de pruebas en el Invernadero)
+- **Un juego no es una función del tiempo, pero sí de los pasos.** La simulación va a pasos fijos de 1/60 s con acumulador. El dibujo va a lo que dé la pantalla. Nada depende de los Hz. Las pulsaciones se guardan hasta el siguiente paso y **no se consumen durante el hit-stop**: si no, el golpe pulsado justo después de acertar se perdía.
+- **El bot tiene que llevar el reloj.** Con `page.evaluate` paso a paso, el bucle real (`requestAnimationFrame`) seguía simulando entre llamada y llamada: G.t avanzaba 0,1 s por paso y la carrerilla «no salía». `__step` pone `MANUAL = true` y el bucle deja de simular. Para jugar minutos enteros, el bot vive dentro de la página (`__stepRaw`) y sale de ella cada 10 s.
+- **Un `//` en una línea con varias sentencias se traga el resto, y `node --check` no lo ve.** Un comentario añadido al final de `resize` dejó sin escalar la resolución interna; otro, en `ramAtk`, se comió la llave de cierre. En código denso, comentarios `/* */`.
+- **Las piezas prestadas leen cosas de su película.** Los efectos del Invernadero piden `FILM.DUR`, `agAt` y las pantallas colgadas. Lo que hay que hacer:
+  - un `FILM` mínimo;
+  - no llamar a sus `…Init`;
+  - un reloj del decorado que dé la vuelta antes de que la película encienda sus pantallas (98,4 s) y mucho antes del derrumbe.
+- **Las franjas del suelo dependen de la cámara.** Con la cámara del juego, más cerca y más picada, las 70 franjas del suelo lejano hacían escalones, y la luz del sol en modo `screen` se sumaba dos veces en cada solape de 1,2 unidades: rayas brillantes. Ahora las franjas miden unas 2,5 unidades de pantalla y la luz va sin solape. Se reasigna `drawFloor`, como el reproductor reasigna `resize`, sin tocar el módulo prestado.
+- **Un sprite que gira, rueda o se tumba pivota en lo pintado, no en el lienzo.** El lienzo lleva márgenes (las alas de Cuac-fu ensanchan seis columnas por lado). El centro es el de la caja de lo que no es «.», y la altura de ese centro es la media altura de la caja girada: tumbado, rodando o de pie, siempre toca el suelo.
+- **Los enemigos de un beat 'em up no reculan.** Con un sitio fijo a cada lado del protagonista, se alejaban cuando Ramiro se acercaba, y el combo nunca entraba. Además, al cambiar de lado al azar le pasaban por encima. Las reglas:
+  - su lado es donde están;
+  - si él se acerca, se quedan;
+  - solo se apartan si se le meten dentro.
+- **El combo pide golpes que empujan poco y un paso adelante.** Con el empujón de la película (70), la segunda ala dejaba la gota fuera del alcance del gancho. Con 22 y un paso de Ramiro en cada golpe, los tres entran.
+- **El combo sigue aunque el golpe haya terminado.** Si el ala acertó, la siguiente pulsación en los 0,24 s siguientes sigue la cadena, como en las recreativas. Si falló, vuelve a empezar.
+- **La dificultad se mide con un bot torpe.** Uno que solo persigue, pega y salta cuando hay un aviso llegaba a la oleada 14 sin despeinarse. Lo que la ajustó:
+  - enfriamiento de 0,7–1,8 s entre ataques;
+  - tres atacantes a partir de la tercera oleada;
+  - ritmo que sube un 7 % por oleada;
+  - un café de la Tetera al terminar cada oleada.
+
+  Con eso, el bot pierde la primera vida hacia la décima.
+- **El texto pixel no baja de 2 px por píxel de fuente.** En una ventana de 560 px todo se pisaba. La resolución interna queda entre 960 × 540 y 1280 × 720, y el navegador escala el lienzo.
+- **La fuente pixel no tiene « » × © ni «…».** Salían como «?». En el HUD van comillas rectas, «X» y tres puntos.
+- **El compresor tiene que ver la señal fuerte.** Con la ganancia después del compresor, este no hacía nada: −25,6 LUFS con pico 0,95 (bombo y caja muy picudos). La cadena buena: ganancia → compresor (−22 dB, 8:1) → recuperación → limitador suave, con la batería más baja frente al bajo y la melodía. Así queda a −14,9 LUFS con golpes y −16,9 solo la música.
+- **Un juego se mide grabando sin tiempo real.** `__renderAudio(seg)` monta la misma cadena en un `OfflineAudioContext`, toca la música y una ráfaga de golpes a horas fijas (`AU2.tOver`) y devuelve un WAV para `ffmpeg ebur128`.
+- **Verificado:**
+  - bot de los verbos (14 situaciones con captura);
+  - el bot jugando solo 4 minutos, más de 10 oleadas;
+  - teclado real a 1280 y a 560 px;
+  - móvil emulado con los botones táctiles;
+  - 31 efectos y la música;
+  - todo sin errores.
+
+## Motor · el tope de 1080p que nunca se aplicó
+- **El mismo `//` que en el arcade, pero en el reproductor del motor.** Al añadir el tope vertical, `resize` quedó así: `const k = …;   // tope: 1080p, también en vertical (1080×1920) w = Math.round(w * k); h = Math.round(h * k);`. El escalado era parte del comentario y nunca se ejecutaba. En una pantalla 4K, o con `devicePixelRatio` 2, el lienzo salía a resolución completa y cada cuadro costaba mucho más. Ni `node --check` ni el build lo ven, porque la sintaxis sigue siendo válida. Tampoco las capturas: solo cambia el coste, no la imagen. El arcade ya lo había sufrido en su propia `resize`, pero el arreglo no llegó al motor.
+- **La regla:**
+  - el comentario va al final de la última sentencia de la línea, o en su propia línea;
+  - si tiene que ir en medio, como `/* … */`.
+- **Cómo buscarlo:** `grep -rnE "; *// .*; " --include=*.js Claude-Hollywood` da los candidatos. Hay que mirarlos a mano, porque casi todos son comentarios con «;» en el texto. Lo que delata el fallo es código detrás del comentario: una asignación, una llamada o una llave.
+- **Cada película construida lleva su propia copia del motor.** Arreglar `19_reproductor.js` no arregla `peliculas/*.html` ni los `dist/`. Reconstruirlas tampoco era buena idea: algunas `dist/` están desfasadas respecto al motor, y Cuac-fu habría cambiado 315 líneas. Se cambió solo la línea rota en las 43 copias y se comprobó cada una con Playwright.
+- **Cómo comprobar el tope:** abrir la película en una ventana grande (2560 × 1440 con `deviceScaleFactor` 2) y leer `cv.width` y `cv.height`. Con el arreglo dan 1920 × 1080; en vertical, 1080 × 1920.
+
