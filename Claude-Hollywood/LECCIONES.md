@@ -1193,7 +1193,11 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - 6141 eventos de audio sin errores;
   - hojas de contacto cada 8 s de toda la película y de cada escena tocada;
   - −17,0 / −18,0 / −15,4 / −15,3 / −14,5 / −16,2 LUFS por tramos (la noche, más baja a propósito), pico 0,95;
-  - en CPU sin GPU, el cuadro más caro es el plano general del archivo (≈ 65 ms, igual que en la v3); el resto, 20–45 ms.
+  - en CPU sin GPU, el cuadro más caro es el plano general del archivo (≈ 65 ms, igual que en la v3); el resto, 20–45 ms;
+  - el mismo cuadro llegando de un salto, a 60 Hz o a 144 Hz (12 momentos, 0 % de diferencia);
+  - MP4 1920 × 1080 a 30 fps, 18:15 exactos, −17,2 LUFS integrados (render en 33 min con tres navegadores).
+- **La lluvia de fondo pesa en el volumen.** Con la lluvia a un cuarto (lo pidió el usuario: «más de fondo, no tan pesada»), cada tramo bajó de 1 a 3,7 dB. Subir el volumen general 2,3 dB solo recuperó 0,3–1,4 dB: el compresor del máster (umbral −20, razón 8) se come la subida. Si una capa de fondo domina el volumen, hay que medir de nuevo después de tocarla, y la compensación sale mejor en la música y los efectos que en el máster.
+- **Un archivo de más de 400 MiB no se puede enviar por el chat.** 18 minutos a 1080p con CRF 18 son 462 MiB; la copia para enviar va con CRF 20 y el original se queda en `peliculas/`.
 
 ## Cuac-fu (short vertical de Ramiro Lagos fuera de canon, 0:52, en bucle)
 - **El personaje de la casa se queda como es.** El primer corte rehízo a Ramiro en alta (un rig por piezas de 60 × 60 con el espejuelo, el vermiculado y la pluma rizada). Quedaba bien, pero no era Ramiro: el autor lo pidió con el sprite original. Regla: un personaje del elenco conserva su resolución, su contorno y su paleta en todas las películas, también en los especiales fuera de canon; el detalle se pone en el decorado y en el movimiento, no en el personaje.
