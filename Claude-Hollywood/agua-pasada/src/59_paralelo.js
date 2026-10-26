@@ -23,16 +23,6 @@ function maquinaSecado(t, x, z, on) { const s = PS(z), b = PJ(x, 0, z), top = PJ
   const pp = PJ(x - 260, 0, z - 10); ctx.fillStyle = 'rgb(80,60,40)'; ctx.fillRect(pp[0] - 3 * s, pl[1], 6 * s, pp[1] - pl[1]);
   if (on > 0) { /* el chorro de aire caliente: ondas que tiemblan hacia el agua */ ctx.save(); ctx.globalCompositeOperation = 'screen'; for (let i = 0; i < 18; i++) { const ph = (t * 1.6 + i / 18) % 1, p = PJ(x + 270 + ph * 1600, -230 + ph * 200, z + ph * 900), r = (40 + ph * 260) * PS(z + ph * 900); ctx.strokeStyle = `rgba(255,200,150,${.3 * on * (1 - ph)})`; ctx.lineWidth = Math.max(1, 4 * PS(z)); ctx.beginPath(); ctx.arc(p[0], p[1], r, -.8, .8); ctx.stroke(); } ctx.restore(); const n = PJ(x + 260, -230, z); LGT(n[0], n[1], 500 * s, '255,170,110', .45 * on); } }
 /* el cuartel a oscuras o inundándose (lv en cm), con las pantallas que se apagan una a una (off 0…1) */
-function cuartelV2(t, o = {}) { const lv = o.lv ?? 0, off = o.off ?? 0;
-  drawCuartel(t, { screen: () => (off > .5 ? (g, w, h) => { g.fillStyle = 'rgb(4,6,8)'; g.fillRect(0, 0, w, h); if (Math.floor(t * 9) % 5 === 0 && off < 1) { g.fillStyle = 'rgba(200,240,230,.7)'; g.fillRect(0, h * hsh(Math.floor(t * 9), 2), w, 3); } } : 'logo'), lab: { noJar: true },
-    items: put_ => { cuartelGoteras(put_, t);
-      /* el agua que entra por las tuberías rotas del techo (en arco) */ if (o.arcs) for (const [x, z] of [[-420, 880], [-120, 890], [300, 880], [520, 860]]) put_(z - 1, () => aguaArco(t, x, CU.Y0 + 40, z, 0, o.arcs, { len: 220, fall: -CU.Y0 - 40, w: 14 }));
-      /* lo que flota */ if (lv > 40) { put_(500, () => { const y = -lv + Math.sin(t * 1.3) * 4, p = PJ(-60, y, 520), s = PS(520); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.sin(t * .7) * .3 + .4); ctx.fillStyle = 'rgb(60,62,70)'; ctx.fillRect(-40 * s, -14 * s, 80 * s, 14 * s); ctx.fillRect(-40 * s, -60 * s, 12 * s, 48 * s); ctx.restore(); });
-        for (let i = 0; i < 8; i++) put_(400 + i * 50, () => { const x = -400 + hsh(i, 3) * 800 + Math.sin(t * .4 + i) * 40, z = 360 + hsh(i, 4) * 450, P = poly3([[x - 14, -lv - .5, z - 10], [x + 14, -lv - .5, z - 8], [x + 12, -lv - .5, z + 10], [x - 14, -lv - .5, z + 8]]); if (P) { ctx.fillStyle = 'rgba(230,226,210,.85)'; ctx.fill(P); } }); }
-      if (o.coat) put_(600, () => perchero(t, 380, 600, { lv, float: lv > 120 }));
-      if (o.items) o.items(put_, t);
-      put_(CU.ZF + 2, () => aguaNivel(t, lv, { x0: CU.X0, x1: CU.X1, z0: CU.ZF, z1: CU.ZB }, { col: [30, 96, 104], glow: [[0, 860, '120,220,200']] })); } });
-  if (off > 0) tint('10,20,30', .35 * off); }
 /* el letrero de A.G.U.A. que se hunde (a pantalla) */
 function letreroHunde(t, u) { const k = insK(); fill('#06141a'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const y = lerp(H * .42, H * .75, sm(u));
   ctx.fillStyle = 'rgb(232,226,200)'; ctx.font = `${150 * k}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save(); ctx.translate(W / 2, y); ctx.rotate(u * .12); ctx.fillText('A . G . U . A .', 0, 0); ctx.restore();
