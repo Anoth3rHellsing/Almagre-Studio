@@ -64,21 +64,27 @@ Séptima película de Ramiro Lagos y la más grande de la serie. Viene después 
 ## Decorados
 Todos al nivel de la habitación de Teo de *Entre el Vapor y el Bit*: luz por persianas, polvo en los haces, reflejos en el suelo mojado, lámparas con su charco de luz y muchos objetos pequeños. Para cada uno, «se conserva», «se rehace» o «nuevo».
 
-1. **La Dirección de A.G.U.A.** (se rehace la escalera). Sala abovedada de tuberías de latón, manómetros, tanque con el plano de Almagre y la gota en el cubo.
-   - **Escalera de pared nueva:** peldaños de hierro adosados al muro del tanque, con zanca, barandilla de tubo y remaches. Rosa baja pegada a la pared, siempre detrás de la barandilla (orden de profundidad correcto).
+1. **La Dirección de A.G.U.A.** (v4: rehecha). Sala abovedada de ladrillo bajo Almagre («NIVEL −7»), con verdín, tuberías de latón, manómetros y el tanque con el plano de Almagre y la gota en el cubo.
+   - **La luz:** sodio que entra por la rejilla del techo en haces, con polvo que solo brilla dentro; lámparas con su cono.
+   - **Escalera de pared en 3D:** peldaños calados, zanca y barandilla de tubo; quien baja va siempre detrás de la barandilla cercana y delante de la lejana.
+   - **La jaula** que cae del techo, con volumen: cada barrote en su sitio de profundidad y tapando los haces.
    - Un teléfono de baquelita en el estrado: la línea directa con Rejilla.
-2. **El cuartel de A.G.U.A.** (se rehace la inundación).
-   - La sala de válvulas de emergencia, nueva: seis ruedas rojas en la pared con rótulos (ESTANQUE, RÍO, DESAGÜE…), manómetros y luz de emergencia.
-   - La inundación por dentro: el agua entra en **arcos** desde tuberías rotas, con espuma donde cae; el nivel sube con una superficie visible que ondula y refleja; flotan sillas, papeles y el perchero; las pantallas chisporrotean y se apagan una a una.
-   - La lluvia de esa escena, más suave: el agua ya está dentro.
+2. **El cuartel de A.G.U.A.** (v4: rehecho entero).
+   - Ventanal al estanque en la pared izquierda (peces, algas, burbujas): por él entra el sol con franjas en el suelo, cáusticas y plancton brillando en los haces. De noche, la luna.
+   - Hormigón verde agua con zócalo de esmalte, la pantalla con altavoces, ojos de buey, el reloj con la hora de cada escena, tres lámparas con su cono.
+   - La mesa de Rosa con cajonera y **el cajón central en 3D** que se abre con las cartas dentro; el timbre debajo del tablero. Goteras en cubos de cinc con su gota y sus anillos.
+   - **La sala de válvulas:** seis válvulas con volumen (colector, bridas, vástago, rueda, rótulo y manómetro), lumbrera con luna y polvo, lámparas enjauladas y una baliza roja que barre las paredes.
+   - **La inundación:** arcos de agua desde las tuberías rotas, superficie por franjas de profundidad (lo sumergido se tiñe), reflejos, espuma y el perchero con la placa a la deriva. Bajo el agua, rayos y burbujas.
 3. **El archivo** (se rehace). Pasillo de estanterías altísimas proyectadas bien en perspectiva: cajas de expedientes con etiqueta, escaleras móviles con ruedas en su riel, ventanas altas con rejas y rayas de luna, la linterna de Lina.
-4. **La comisaría de A.L.M.A. por dentro** (se conserva). Ladrillo, columnas remachadas, ventiladores, lámparas verdes, persianas venecianas y corcho con hilo rojo. Se añade el perchero con la gabardina nueva.
-5. **El calabozo de A.L.M.A.** (nuevo, sala propia). Pasillo con dos celdas de barrotes, banco de madera, catre, lavabo, una ventana alta con rejas, luz cenital en cono y el cartel «CALABOZO» estarcido.
-6. **La comisaría de A.L.M.A. por fuera** (se rehace). Edificio de esquina en volumen, dos fachadas visibles:
-   - ladrillo con dinteles de piedra, escalera de incendios en zigzag, depósito de agua en el tejado;
-   - letrero vertical de neón A.L.M.A. en la esquina más el horizontal sobre la puerta;
-   - toldos rojos (de uno de ellos sale la gabardina), escalones, farolas, una boca de incendios, cubos de basura. **Toldos y puertas van en el plano de su fachada**, alineados con el ladrillo (en el boceto se veían inclinados);
-   - charcos que reflejan el neón y vapor que sale de una alcantarilla.
+4. **A.L.M.A. por dentro** (v4: **a medio montar**; mejora en el capítulo siguiente). El almacén vacío de objetos perdidos de Don Caudal: ladrillo sucio, vigas en I, columnas de fundición, suelo de hormigón con manchas de aceite y rayas viejas.
+   - Cajas con rótulos (PARAGUAS, GUANTES (IZQ.), 1987…), estanterías medio vacías, un piano bajo una sábana, palés y el bidón de paraguas perdidos.
+   - **De noche:** la farola de sodio entra por tres ventanas altas con cristales rotos y tablas; **cinco bombillas desnudas** se encienden una a una. Una puerta sobre dos cajones hace de mesa. La cafetera de la Tetera sobre un cajón.
+   - **De día (epílogo):** sol dorado por las mismas ventanas, mesas plegables y sillas desparejadas que trajo el pueblo y la sábana pintada «A.L.M.A.».
+5. **El calabozo** (v4): la **jaula de objetos perdidos** del almacén, de malla con marco de angular, puerta de malla y candado, con la balda de OBJETOS DE VALOR. Rosa, dentro, sentada en su cajón de cartas.
+6. **A.L.M.A. por fuera** (v4: descuidada). El mismo edificio de esquina en volumen:
+   - letrero viejo pintado y desconchado «CAUDAL & HIJOS · OBJETOS PERDIDOS» y letreros fantasma en las fachadas; ventanas con tablas o rotas, persianas metálicas con óxido y pintadas;
+   - **sin neón:** sobre la puerta de tablas, una lona pintada a mano A.L.M.A. que mueve el viento y una bombilla enjaulada;
+   - escalera de incendios oxidada en 3D, depósito de agua en el tejado, charcos con reflejos y vapor de la alcantarilla. Al amanecer, el cartel final.
 7. **La Presa del Norte** (se rehace entera).
    - Un **cañón** de roca con paredes altas a los dos lados: la presa encaja entre ellas, curva y de hormigón con juntas, manchas de humedad y musgo.
    - Detrás, el **embalse** a rebosar; delante, el valle y las luces de Almagre al fondo.
@@ -140,8 +146,8 @@ Se conserva la v1, más corta y con la lluvia ya cayendo hacia abajo.
    - Otro silencio, más largo de lo cómodo (unos 5 s). Solo la lluvia en el paraguas.
 2. Se oyen unas ruedas sobre los adoquines. Beige se acerca con su carrito tapado: «En la playa aprendí que el orden sirve para algo más que para archivar». Beige silba con los dedos. **Ese silbido es el primer sonido del tempo nuevo:** entra la percusión de la marcha de A.L.M.A., primero sola y muy lenta.
 3. **Llegadas** bajo la lluvia, cada una con su tema. **Van acelerando:** la primera llegada dura unos 12 s y la última unos 4, para pasar del cine policiaco al montaje de equipo sin un salto brusco. El Barón, Témpano, Tarifa («¿Qué le cobro? ¿Una inundación?»), Dúplex («Por triplicado»), Botones («¿A qué planta, agente?») y Caudal («Tengo un almacén. Vacío»).
-4. **El exterior nuevo de A.L.M.A.** (23:00): el neón chisporrotea y se enciende.
-5. Dentro: lámparas una a una, acta fundacional, sello de Severino.
+4. **A.L.M.A. por fuera** (23:00): el almacén viejo de Caudal; la bombilla enjaulada parpadea y se enciende sobre la lona pintada a mano.
+5. Dentro: las bombillas desnudas, una a una; acta fundacional, sello de Severino.
 6. **Próspero** entra con el sombrero chorreando. Ve la factura: «Conozco este papel. Me despidieron con él». **v4 · la revelación a mitad de película:** le da la vuelta. «Es de Rejilla. Y por detrás…». En el dorso, una orden de trabajo a máquina. Lina, muy bajo: «…La presa. A medianoche». Próspero: «No vamos a perder nada. Ni una casa».
 7. **El plan en el corcho**, con hilo rojo y horas. **v4: una ficha queda boca abajo.** Próspero: «Once y cuarto…». Ramiro: «Eso lo hago yo. Solo». Nadie más sabe qué es hasta que la ficha se da la vuelta en el acto V:
    - 23:15 ganar tiempo: vaciar el cuartel de A.G.U.A. abriendo sus válvulas, que el estanque y el río bajen (la ficha boca abajo);
@@ -221,7 +227,7 @@ Beat 'em up. Cámara lateral sobre la coronación, cortes rápidos, onomatopeyas
 Una sala gris de Rejilla en sombra. Tres archivadores. Suena el teléfono, nadie contesta. Una voz: «Ha vuelto a no fallar». Otra: «Busquen otro grifo». Un cajón se cierra solo. Negro.
 
 ### Cartel (17:55–18:15)
-El neón de A.L.M.A. sobre el ladrillo mojado al amanecer: **AGUA PASADA**, «Agua pasada no mueve molino». «Ramiro Lagos volverá… con A.L.M.A.».
+La lona de A.L.M.A. sobre el ladrillo mojado al amanecer: **AGUA PASADA**, «Agua pasada no mueve molino». «Ramiro Lagos volverá… con A.L.M.A.».
 
 ## Sonido
 1. **Música:**
@@ -231,7 +237,7 @@ El neón de A.L.M.A. sobre el ladrillo mojado al amanecer: **AGUA PASADA**, «Ag
    - **marcha de A.L.M.A.** para el montaje en paralelo, que va sumando los temas;
    - para la presa, **una música de jefe final** al estilo de recreativa de 16 bits con batería moderna.
 2. **Foley:**
-   - la gota como reloj, lluvia, truenos, zumbido del neón;
+   - la gota como reloj, lluvia, truenos, el zumbido de la bombilla;
    - las ruedas de válvula, el agua entrando en arco, las pantallas que chisporrotean;
    - golpes de pelea con su onomatopeya, ¡PLOC! de las Gotas, ¡PFFF! del Barón, ¡CRIC! de Témpano;
    - la moneda en la ranura y el «JOIN» de recreativa;
@@ -256,7 +262,8 @@ Notas de la revisión de la v1, todas resueltas en este guion:
 
 ## Para el futuro
 - **Un beat 'em up de Ramiro, solo por las risas:** el guiño arcade de la presa (barra de vida, «CONTINUE?», «INSERT COIN») da para un especial entero. Ramiro y las Copias contra oleadas de secuaces de todas las películas, por fases y con jefe final.
-- **La Junta de Sinergia:** quién manda en Rejilla y por qué quiere Almagre.
+- **La Junta de Sinergia:** quién manda en Rejilla y por qué quiere Almagre («Busquen otro grifo»).
+- **A.L.M.A. se va montando:** lámparas de campana en vez de bombillas, mesas de verdad, la nave barrida y pintada, cristales nuevos, la lona convertida en letrero y al final en neón; la jaula pasa a calabozo de barrotes.
 
 ## Cómo se montó (v2)
 La v2 reutiliza tramos de la v1 sin tocar su código: una lista de cortes (`src/68_montaje.js`) dice qué tramo de la v1 va en cada momento de la película nueva, y los diálogos, rótulos y sonidos de esos tramos se recolocan solos. Las escenas nuevas (`57_v2.js`, `59_paralelo.js`, `60_presa.js`) van en tiempo nuevo; sus diálogos, rótulos y sonido están en `69_v2.js`.
