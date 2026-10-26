@@ -1145,6 +1145,34 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - hojas de contacto cada 6 s de toda la película y de la pelea golpe a golpe;
   - −16,9 LUFS en la primera mitad y −14,5 en la segunda (≈ −15,5 integrados), pico 0,95.
 
+## Agua pasada v4 (interiores al nivel del estándar, más intriga y una pelea con más golpes)
+- **Paredes en escorzo sin dientes: se pintan por software.** El recorte de la v3 no bastaba: las tiras de `vplane` (y los triángulos de `vplaneC`) aproximan la perspectiva por trozos, y en una pared cercana y alta las hiladas salían dobladas en «v». Ahora `vplane` pasa las paredes en escorzo a `vplaneSW`:
+  - en una pared vertical, cada columna de pantalla es una columna de la textura escalada, así que el mapeo es exacto;
+  - rip-mapas (`texPx`) prefiltrados a lo ancho y a lo alto por separado: sin moiré de lejos y sin emborronar lo que se ve muy de lado;
+  - bordes suavizados por cobertura y un solo `drawImage` desde un búfer del tamaño de la pantalla (`PXBUF`); redimensionar un lienzo por llamada salía más caro;
+  - `strips: true` vuelve al camino viejo si hace falta.
+- **En un plano fijo, la pared ya pintada se reutiliza** (`SWC`). La clave es la textura, la pared y la cámara. Se guarda a la segunda vez que se pide lo mismo (una cámara en movimiento no reserva nada), con un tope de ocho pantallas de píxeles.
+- **Para medir lo que cuesta dibujar hay que forzar el dibujo.** Sin un `getImageData` al final, el perfil solo mide grabar las órdenes. Y con otros procesos usando la CPU (agentes haciendo capturas), los números absolutos no sirven: se comparan dos versiones en la misma tanda.
+- **Cada escena enciende su propia luz.** Las escenas que ponían `SOL.on = 0` apagaban la luz de la Dirección; ahora la enciende `drawDireccion`. Y el tinte de color va antes de los haces, o los lava.
+- **Escaleras y barandillas, pieza a pieza en la lista de profundidad.** `escalera3D` devuelve `{ put, pos, key, near }`: cada peldaño, zanca y tubo con su clave, la barandilla cercana después del personaje y la lejana antes, y `pos(u)` dice dónde (y con qué clave) va quien sube. Los tubos son `cil3` con sombreado, no líneas.
+- **Jaulas con volumen:** `jaula3D` mete cada barrote en la lista, así quien está dentro queda entre los de delante y los de detrás. `jaulaOcc` hace que la jaula también tape los haces de luz.
+- **El polvo brilla solo dentro de la luz.** `conoLuz`/`conoVol` registran cada cono y `volIn(p)` dice si una mota está dentro; `dustPut` la colorea con el color del cono.
+- **Un cartel cortado por el borde se lee como un fallo.** En el plano cerrado de Ramiro colgado, del cartel «PELIGRO» solo se veía el canto de abajo: parecía una barra amarilla del HUD. En los planos cerrados hay que mirar qué queda cortado por el borde y sacarlo o encuadrarlo entero.
+- **`pxDraw` sube con `y` positiva; `PJ`, con `y` negativa.** Se confunde al poner a alguien en una escalera.
+- **Intriga: lo que se guarda pesa más que lo que se cuenta.** Lo que funcionó:
+  - el prólogo sin caras: los diálogos sin retrato (`face: false`) y una silueta sin sombrero;
+  - la mitad del plan («A medianoche…») y el resto descubierto tarde, con un objeto (el dorso de la factura);
+  - una pista falsa a la vista: el mismo sello en las cajas de la Tetera;
+  - una ficha boca abajo en el corcho que se da la vuelta justo en el sacrificio;
+  - el motivo de la antagonista guardado hasta el epílogo; en la traición solo abre un cajón y lo cierra;
+  - preguntas sin respuesta en boca de un personaje («¿Qué pasa a medianoche, señor?»).
+- **El símbolo del cambio no tiene que ser el vestuario.** Cambiar la gabardina rompía la silueta del personaje. La placa (la de metal colgada en el perchero, la de cartón que le recorta Lina, la vieja enmarcada) cuenta lo mismo sin tocar el sprite.
+- **Una pelea plana pide más verbos, cámara lenta y daño a la vista:**
+  - tipos de movimiento nuevos en la tabla: deslizarse, montarse, salir lanzado, golpes en el aire, aterrizar, voltereta, parar, empujar;
+  - el ralentí es otra función del tiempo (`tf = hitStop(ralenti(t))`) y durante él el cuadro de impacto se suaviza;
+  - en vez de barras de vida, el daño se ve en el jefe (abolladuras que echan vapor) y en el escenario (cascotes, chispas de latón).
+- **Una tapa no es una elipse lisa.** La trampilla de vapor era un óvalo amarillo; ahora tiene marco, pernos, anillos, volante y una tapa redonda que gira sobre la bisagra del fondo y se queda detrás del agujero, sin tapar el plano.
+
 ## Cuac-fu (short vertical de Ramiro Lagos fuera de canon, 0:52, en bucle)
 - **El personaje de la casa se queda como es.** El primer corte rehízo a Ramiro en alta (un rig por piezas de 60 × 60 con el espejuelo, el vermiculado y la pluma rizada). Quedaba bien, pero no era Ramiro: el autor lo pidió con el sprite original. Regla: un personaje del elenco conserva su resolución, su contorno y su paleta en todas las películas, también en los especiales fuera de canon; el detalle se pone en el decorado y en el movimiento, no en el personaje.
 - **Las poses nuevas se hacen editando el cuadro original,** como `chop`, `kick` y las alas de *Planta 99* (`kfBuild`):
