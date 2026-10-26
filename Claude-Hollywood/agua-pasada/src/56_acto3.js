@@ -9,9 +9,9 @@ function trampilla(t, x, z, op) { const R = 70, pts = Array.from({ length: 24 },
   ctx.fillStyle = op > .02 ? 'rgb(10,30,26)' : 'rgb(150,116,56)'; ctx.fill(P); ctx.strokeStyle = 'rgb(110,84,40)'; ctx.lineWidth = Math.max(1, 3 * PS(z)); ctx.stroke(P);
   if (op > .02) { const c = PJ(x, -2, z), s = PS(z); const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], R * s); g.addColorStop(0, 'rgba(110,255,200,.6)'); g.addColorStop(1, 'rgba(110,255,200,0)'); ctx.fillStyle = g; ctx.fill(P); LGT(c[0], c[1] - 40 * s, 200 * s, '110,255,200', .5 * op);
     const lid = poly3([[x - R, -.6, z - R * .9], [x + R, -.6, z - R * .9], [x + R, -R * 1.6 * op, z - R * .9 - R * .2 * op], [x - R, -R * 1.6 * op, z - R * .9 - R * .2 * op]]); if (lid) { ctx.fillStyle = 'rgb(170,134,66)'; ctx.fill(lid); } } }
-/* la jaula que cae del techo (y0 = altura del borde de abajo) */
-function jaula(x0, x1, z0, z1, y0) { const top = y0 - 260; for (const [z, sx] of [[z1, 1], [z0, 0]]) for (let x = x0; x <= x1; x += 18) { const a = PJ(x, top, z), b = PJ(x, y0, z), s = PS(z); ctx.strokeStyle = sx ? 'rgb(30,34,32)' : 'rgb(50,56,52)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
-  for (const z of [z0, z1]) for (const y of [top, y0]) { const a = PJ(x0, y, z), b = PJ(x1, y, z); ctx.strokeStyle = 'rgb(40,46,42)'; ctx.lineWidth = Math.max(1, 4 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
+/* la jaula que cae del techo (v4: en volumen, cada barrote en la lista de profundidad; dy = cuánto le falta para tocar el suelo) */
+const JAULA_DR = { x0: -285, x1: -55, z0: 565, z1: 675, y0: -150 };
+function jaula(put_, dy) { jaula3D(put_, { ...JAULA_DR, dy }, { r: 2.2, step: 14, col: [44, 48, 50], frame: [70, 74, 72], rails: [0, .5, 1] }); }
 /* el agua que sube en el cuartel (lv en cm) con su superficie que brilla */
 function aguaSube(t, lv, X0, X1, Z0, Z1) { if (lv < 1) return; const P = poly3([[X0, -lv, Z0], [X1, -lv, Z0], [X1, -lv, Z1], [X0, -lv, Z1]]); if (P) { ctx.fillStyle = 'rgba(40,120,130,.6)'; ctx.fill(P); }
   const F = poly3([[X0, -lv, Z0 + 2], [X1, -lv, Z0 + 2], [X1, 0, Z0 + 2], [X0, 0, Z0 + 2]]); if (F) { ctx.fillStyle = 'rgba(30,100,110,.5)'; ctx.fill(F); }
@@ -45,7 +45,7 @@ function sceneActo3(t) { T_ = t; SOL.on = 0;
     fill('#000'); const cage = seg(t, AC3.JAULA, AC3.JAULA + .5);
     drawDireccion(t, { reveal: rv, hundir: .5 + seg(t, 488, 500) * .3, pres: .7, alarm: t > 505 ? .6 : 0, grifo: { f: { talk: epHabla('grifo', t), angry: win(t, 492, 501), drip: Math.floor(t * 3) % 4, look: -1, turn: win(t, 494, 498) ? Math.floor(t * 6) % 4 : 0 } },
       items: put_ => { vecino(put_, t, 'rosa', { }, 260, 700, { flip: true }); vecino(put_, t, 'ramiro', ramF(t, { angry: t > 470 }), -120, 600, {}); vecino(put_, t, 'lina', { wide: t > 503, angry: win(t, 503.6, 506) }, -220, 620, {});
-        if (cage > 0) put_(560, () => jaula(-300, -40, 560, 680, lerp(-460, 0, cage * cage))); } });
+        if (cage > 0) jaula(put_, lerp(-460, 0, cage * cage)); }, dyn: cage > 0 ? jaulaOcc({ ...JAULA_DR, dy: lerp(-460, 0, cage * cage) }) : [] });
     postFx(t, { tone: [200, 236, 226], vig: .65 }); fadeTo('#000', 1 - seg(t, 452, 453)); if (t > AC3.INTL[0] - .8) fadeTo('#000', seg(t, AC3.INTL[0] - .8, AC3.INTL[0])); return; }
   /* la sala de interrogatorios: la rejilla de vapor y la Tetera */
   if (t < AC3.TUBO[0]) { const wide = cEnc(60, 520, 2.3, -80, 40, 130, -140), grate = cEnc(260, 740, 3.0, -60, 30, 380, -80);

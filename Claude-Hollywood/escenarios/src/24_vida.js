@@ -26,7 +26,7 @@ function texTri(img, s0, t0, s1, t1, s2, t2, x0, y0, x1, y1, x2, y2, quad) {
 /* la textura prefiltrada a lo ancho (mitad, cuarto…): mipmaps de un solo eje para paredes vistas muy de lado (sin moiré) */
 function texMipU(T, k) {
   T.mipU = T.mipU || []; if (T.mipU[k]) return T.mipU[k];
-  const src = k === 1 ? T.c : texMipU(T, k - 1), c = mk(Math.max(1, src.width / 2), src.height), g = c.getContext('2d');
+  const src = k === 1 ? T.c : texMipU(T, k - 1), c = mk(Math.max(1, src.width / 2), src.height), g = c.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height); return (T.mipU[k] = c);
 }
 /* pared en perspectiva sin dientes: cada tira son dos triángulos con su mapeo exacto (filas de la textura continuas entre tiras) */
