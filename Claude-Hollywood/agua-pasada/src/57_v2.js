@@ -117,7 +117,7 @@ function scenePlan(t) { T_ = t; SOL.on = 1;
   /* el plan: la ficha de las 23:15 (la de Ramiro) se queda boca abajo */
   if (win(t, 655, 673.4)) { insPlan(t, clamp((t - 655) / .4) * (1 - seg(t, 673, 673.4)), 1 + Math.floor((t - 655.6) / 3.2), [0]); return; }
   const door = cEnc(0, 420, 1.4, -100, 60, -60, -160), pro = cEnc(0, 400, 3.2, -90, 40, 160, -120), grp = cEnc(-60, 760, 1.3, -110, 60, 250, -150), beigeC = cEnc(-170, 960, 2.8, -90, 40, 640, -130), ram = cEnc(80, 560, 3.2, -40, 40, 300, -100);
-  camSet(plano(t, [[PLAN.A, door], [640.2, pro], [646.4, grp], [650.2, cEnc(-60, 620, 3.2, -50, 40, 300, -110)], [652.8, pro], [673.4, ram], [674.6, beigeC], [680.4, grp]])); fill('#000');
+  camSet(plano(t, [[PLAN.A, door], [640.2, pro], [646.4, grp], [650.2, cEnc(-60, 620, 3.2, -50, 40, 450, -110)], [652.8, pro], [673.4, ram], [674.6, beigeC], [680.4, grp]])); fill('#000');
   const pe = seg(t, PLAN.ENTRA, PLAN.ENTRA + 2.4);
   drawAlma(t, { mode: 'madrugada', lamps: .8, board: 1, names: ['LINA', 'R. LAGOS', 'BEIGE', 'TÉMPANO'], hour: 11.25, items: put_ => {
     vecino(put_, t, 'beige', { party: true, point: win(t, 674, 680) }, -170, 960, {}); vecino(put_, t, 'caudal', { happy: true }, 160, 900, { flip: true }); vecino(put_, t, 'tempano', {}, 300, 860, { flip: true }); vecino(put_, t, 'tarifa', { smirk: true }, -380, 880, {});
@@ -128,7 +128,7 @@ function scenePlan(t) { T_ = t; SOL.on = 1;
 /* ---------- sceneJunta: la sala en sombra ---------- */
 function sceneJunta(t) { T_ = t; SOL.on = 0; const a = t - JUN.A;
   camSet(camKeys(t, [[JUN.A, cEnc(0, 500, 1.0, -120, 60, -200, -150)], [JUN.END, cEnc(0, 500, 1.35, -120, 60, -60, -150)]])); fill('#000');
-  drawJunta(t, { items: put_ => { for (const [x, i] of [[-180, 0], [0, 1], [180, 2]]) vecino(put_, t, 'junta', { talk: i === 1 && epHabla('junta', t) }, x, 600, { y: 52 });
+  drawJuntaAP(t, { items: put_ => { for (const [x, i] of [[-180, 0], [0, 1], [180, 2]]) vecino(put_, t, 'junta', { talk: i === 1 && epHabla('junta', t) }, x, 600, { y: 52 });
     put_(380, () => { const p = PJ(0, -60, 380), s = PS(380), ring = win(t, 1061, 1064) && Math.floor(t * 8) % 2; ctx.fillStyle = 'rgb(20,20,22)'; ctx.fillRect(p[0] - 26 * s, p[1] - 14 * s, 52 * s, 14 * s); ctx.fillRect(p[0] - 30 * s, p[1] - 24 * s, 60 * s, 10 * s); if (ring) { ctx.fillStyle = 'rgba(255,60,50,.9)'; ctx.beginPath(); ctx.arc(p[0] + 22 * s, p[1] - 30 * s, 4 * s, 0, TAU); ctx.fill(); } });
     if (t > 1070) put_(560, () => { const sh = Math.exp(-(t - 1070) * 6) * 6; const p = PJ(180 + sh, -50, 560), s = PS(560); ctx.fillStyle = 'rgb(16,16,20)'; ctx.fillRect(p[0] - 30 * s, p[1], 60 * s, 18 * s); }); } });
-  tint('70,80,120', .22, 'screen'); { const c = toPx(PJ(0, -160, JU.ZB)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], H * .7); g.addColorStop(0, 'rgba(120,140,190,.45)'); g.addColorStop(1, 'rgba(120,140,190,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); } postFx(t, { tone: [190, 190, 210], vig: .65 }); fadeTo('#000', 1 - seg(t, JUN.A, JUN.A + 1.4)); if (t > JUN.END - 1.4) fadeTo('#000', seg(t, JUN.END - 1.4, JUN.END)); }
+  postFx(t, { tone: [190, 190, 210], vig: .65 }); fadeTo('#000', 1 - seg(t, JUN.A, JUN.A + 1.4)); if (t > JUN.END - 1.4) fadeTo('#000', seg(t, JUN.END - 1.4, JUN.END)); }

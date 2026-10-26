@@ -165,7 +165,7 @@ const LABELS1 = [
   { t0: 100.8, t1: 104.0, big: 'TERCER DÍA DE LLUVIA', small: 'ALMAGRE', col: '#bfd4ff' },
   { t0: 241.0, t1: 244.4, big: '21:10', small: 'ARCHIVO DE A.G.U.A.', col: '#bfd4ff' },
   { t0: 420.6, t1: 423.6, big: '22:00', small: 'CUARTEL DE A.G.U.A.', col: '#8affd0' },
-  { t0: 700.6, t1: 703.6, big: '23:00', small: 'ALMACÉN CAUDAL & HIJOS', col: '#ffb0c8' },
+  { t0: 700.6, t1: 703.6, big: '23:00', small: 'ALMACÉN CAUDAL Y HIJOS', col: '#ffb0c8' },
   { t0: 746.6, t1: 749.4, big: '23:20', small: 'ESTACIÓN A.L.M.A.', col: '#ffd84a' },
   { t0: 820.8, t1: 824.0, big: '00:00', small: 'PRESA DEL NORTE', col: '#bfd4ff' },
   { t0: 1010.6, t1: 1013.6, big: 'AL DÍA SIGUIENTE', small: 'ESTACIÓN A.L.M.A.', col: '#ffd84a' },

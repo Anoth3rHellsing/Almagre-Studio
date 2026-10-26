@@ -95,4 +95,4 @@ function filmAudioInitAP() { AU.vol = 2.6; auBed('lluvia', AU.white, 'bandpass',
 function filmBedsAP(t, n) { const k = lluviaK(t), m = edlAt(t), o = m.old;
   const interior = o !== null ? (win(o, 0, 80) || win(o, 168, 220) || win(o, 240, 290) || win(o, 420, 584) || win(o, 722, 820) || o >= EPI.A) : (win(t, 336, 355) || win(t, 418, 429) || win(t, 634, 684) || win(t, 710, 722) || win(t, 734, 746) || win(t, 760, 800) || win(t, 1060, 1075));
   const ins = o !== null ? (win(o, 352, 400) || win(o, 734, 746) || win(o, 1022, 1026) || win(o, 1033.4, 1036.6)) : (win(t, 646.8, 650.2) || win(t, 655, 673.4) || win(t, 946, 950));
-  bedSet('hiss', .003, n); bedSet('lluvia', (interior ? .006 : .05) * k * (ins ? .4 : 1), n); bedSet('lluviaB', (interior ? .01 : .04) * k, n); bedSet('room', interior ? .02 : 0, n); }
+  bedSet('hiss', .003, n); const pr = win(t, 840, 1010) ? .78 : 1; /* v4: en la presa la tormenta tapaba la pelea (−13,5 LUFS) */ bedSet('lluvia', (interior ? .006 : .05) * k * (ins ? .4 : 1) * pr, n); bedSet('lluviaB', (interior ? .01 : .04) * k * pr, n); bedSet('room', interior ? .02 : 0, n); }
