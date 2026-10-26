@@ -44,6 +44,16 @@ function texStrip(T, u0, u1, v0, v1, p0, p1, p2, ov = .6) {
 /* pared vertical entre dos puntos del suelo a (izq) y b (der); la textura va de a a b y de yTop a yBot */
 function vplane(T, a, b, y0, y1, o = {}) {
   const u0 = o.u0 ?? 0, u1 = o.u1 ?? 1, v0 = o.v0 ?? 0, v1 = o.v1 ?? 1, flat = Math.abs(a[1] - b[1]) < .5, n = o.n ?? (flat ? 1 : 40);
+  /* en escorzo, las tiras de paralelogramo dejan las juntas (ladrillo, azulejo) en dientes de sierra: mapeo exacto por
+     triángulos (vplaneC, en 24_vida.js). `strips: true` conserva el camino viejo */
+  if (!flat && !o.strips && typeof vplaneC === 'function') {
+    /* lo que queda detrás de la cámara se corta antes (con su u), para que las tiras se repartan solo en lo visible */
+    const zm = CAM.z + 12; if (a[1] < zm && b[1] < zm) return;
+    let A = a, B = b, U0 = u0, U1 = u1;
+    if (a[1] < zm) { const f = (zm - a[1]) / (b[1] - a[1]); A = [lerp(a[0], b[0], f), zm]; U0 = lerp(u0, u1, f); }
+    if (b[1] < zm) { const f = (zm - a[1]) / (b[1] - a[1]); B = [lerp(a[0], b[0], f), zm]; U1 = lerp(u0, u1, f); }
+    vplaneC(T, A, B, y0, y1, { ...o, u0: U0, u1: U1 }); return;
+  }
   if (o.a !== undefined) ctx.globalAlpha = o.a;
   for (let i = 0; i < n; i++) {
     const f0 = i / n, f1 = (i + 1) / n, xa = lerp(a[0], b[0], f0), za = lerp(a[1], b[1], f0), xb = lerp(a[0], b[0], f1), zb = lerp(a[1], b[1], f1);
@@ -66,6 +76,11 @@ function hplane(T, x0, x1, z0, z1, y, o = {}) {
   const Ya = PJ(0, y, z1)[1], Yb = PJ(0, y, zn)[1], n = o.n ?? Math.max(4, Math.min(140, Math.ceil(Math.abs(Yb - Ya) / 9)));
   const zOf = Y => CAM.z + dy * FOC * CAM.zoom / (Y - CAM.ty);
   if (o.a !== undefined) ctx.globalAlpha = o.a;
+  /* las tiras son paralelogramos: en un plano estrecho visto de lado su borde lejano sale en escalera (alféizares, sobres,
+     manchas de luz). Se recorta todo al cuadrilátero de verdad, ensanchado 1,2 px para no dejar rendijas con lo de al lado */
+  const Q = clipNear([[x0, y, z1], [x1, y, z1], [x1, y, zn], [x0, y, zn]]); if (Q.length < 3) return;
+  const q = pj3(Q), cx = q.reduce((s, p) => s + p[0], 0) / q.length, cy = q.reduce((s, p) => s + p[1], 0) / q.length, e = 1.2 / U;
+  ctx.save(); ctx.beginPath(); q.forEach((p, i) => { const d = Math.hypot(p[0] - cx, p[1] - cy) || 1, X = p[0] + (p[0] - cx) / d * e, Y = p[1] + (p[1] - cy) / d * e; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath(); ctx.clip();
   for (let i = 0; i < n; i++) {
     const Y0 = lerp(Ya, Yb, i / n), Y1 = lerp(Ya, Yb, (i + 1) / n); if (Math.max(Y0, Y1) < -520 || Math.min(Y0, Y1) > 520) continue;
     const za = clamp(zOf(Y0), zn, z1), zb = clamp(zOf(Y1), zn, z1), sa = PS(za), sb = PS(zb), Xr = SW / 2 + 6 - CAM.tx;
@@ -75,7 +90,7 @@ function hplane(T, x0, x1, z0, z1, y, o = {}) {
     const p0 = PJ(xl, y, za), p2 = PJ(xl, y, zb), q = PJ(xr, y, zb), p1 = [p0[0] + Math.max(q[0] - p2[0], PJ(xr, y, za)[0] - p0[0]), p0[1]];
     texStrip(T, (xl - x0) / (x1 - x0), (xr - x0) / (x1 - x0), (z1 - za) / (z1 - z0), (z1 - zb) / (z1 - z0), p0, p1, p2, .8);
   }
-  ctx.globalAlpha = 1;
+  ctx.restore(); ctx.globalAlpha = 1;
 }
 /* mueble: caja con caras (cada cara: textura {c..} o color [r,g,b] o función) — solo se dibujan las que se ven */
 function box3(B, F = {}) {

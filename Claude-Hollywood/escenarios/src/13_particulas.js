@@ -36,9 +36,9 @@ function dustPut(motes, o = {}) {
   for (const [za, zb] of bands) put((za + zb) / 2 + .1, () => {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter';
     for (const m of motes) { if (m.z < za || m.z >= zb || m.z - CAM.z < 20) continue;
-      const lit = o.lit === false ? 0 : solIn([m.x, m.y, m.z]), base = o.dim ?? .1, al = (base + lit * (o.bright ?? .85) * (.6 + .4 * Math.sin(T * 3 + m.tw * 30))) * (m.a ?? 1);
+      const ls = o.lit === false ? 0 : solIn([m.x, m.y, m.z]), vl = ls < .5 && o.lit !== false && VOLS.length ? volIn([m.x, m.y, m.z]) : null, lit = Math.max(ls, vl ? Math.min(1, vl.k) : 0), base = o.dim ?? .1, al = (base + lit * (o.bright ?? .85) * (.6 + .4 * Math.sin(T * 3 + m.tw * 30))) * (m.a ?? 1);
       if (al < .02) continue; const p = toPx(PJ(m.x, m.y, m.z)), r = Math.max(.6, m.r * PS(m.z) * U * (o.size ?? 1));
-      ctx.fillStyle = cssc(lit > .5 ? (o.col || SOL.col) : (o.dcol || [200, 190, 210]), clamp(al)); ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); }
+      ctx.fillStyle = cssc(ls > .5 ? (o.col || SOL.col) : vl && vl.k > .15 ? vl.col : (o.dcol || [200, 190, 210]), clamp(al)); ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); }
     ctx.restore(); T0();
   });
 }
