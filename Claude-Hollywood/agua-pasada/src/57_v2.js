@@ -116,7 +116,7 @@ function scenePlan(t) { T_ = t; SOL.on = 1;
   if (win(t, 646.6, 650.2)) { insFacturaDorso(t - 646.6, clamp((t - 646.6) / .3) * (1 - seg(t, 649.9, 650.2))); return; }
   /* el plan: la ficha de las 23:15 (la de Ramiro) se queda boca abajo */
   if (win(t, 655, 673.4)) { insPlan(t, clamp((t - 655) / .4) * (1 - seg(t, 673, 673.4)), 1 + Math.floor((t - 655.6) / 3.2), [0]); return; }
-  const door = cEnc(0, 420, 1.4, -100, 60, -60, -160), pro = cEnc(0, 400, 3.2, -90, 40, 160, -120), grp = cEnc(-60, 760, 1.3, -110, 60, 250, -150), beigeC = cEnc(-170, 960, 2.8, -90, 40, 640, -130), ram = cEnc(80, 560, 3.2, -40, 40, 300, -100);
+  const door = cEnc(0, 420, 1.4, -100, 60, -60, -160), pro = cEnc(0, 400, 3.2, -90, 40, 160, -120), grp = cEnc(-60, 760, 1.3, -110, 60, 110, -150), beigeC = cEnc(-170, 960, 2.8, -90, 40, 640, -130), ram = cEnc(80, 560, 3.2, -40, 40, 440, -100);
   camSet(plano(t, [[PLAN.A, door], [640.2, pro], [646.4, grp], [650.2, cEnc(-60, 620, 3.2, -50, 40, 450, -110)], [652.8, pro], [673.4, ram], [674.6, beigeC], [680.4, grp]])); fill('#000');
   const pe = seg(t, PLAN.ENTRA, PLAN.ENTRA + 2.4);
   drawAlma(t, { mode: 'madrugada', lamps: .8, board: 1, names: ['LINA', 'R. LAGOS', 'BEIGE', 'TÉMPANO'], hour: 11.25, items: put_ => {
