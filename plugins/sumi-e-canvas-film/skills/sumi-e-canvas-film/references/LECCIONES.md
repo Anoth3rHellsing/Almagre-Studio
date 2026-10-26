@@ -1185,6 +1185,9 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **A veces la calidad cuesta lo que cuesta.** Las estanterías ocupan el 60 % del plano general del archivo: pintarlas varias columnas a la vez abarataba, pero devolvía los dientes a 1080p. Se dejó la versión limpia; el plano cuesta lo mismo que en la v3.
 - **Una tapa no es una elipse lisa.** La trampilla de vapor era un óvalo amarillo; ahora tiene marco, pernos, anillos, volante y una tapa redonda que gira sobre la bisagra del fondo y se queda detrás del agujero, sin tapar el plano.
 
+- **Un rip-mapa se reduce en una sola dirección por nivel.** En `texPx`, el nivel (ku, kv) sale de (ku − 1, kv) reduciendo solo el ancho; antes se reducía también el alto, que ya venía reducido, y la pared mostraba la mitad de arriba de su textura estirada. Solo pasa cuando la pared se encoge en las dos direcciones a la vez (ventanas pequeñas, paredes lejanas), así que a 1280 no se veía: el zócalo bajo el ventanal del cuartel desaparecía en negro en una ventana de 550 px. **Revisa siempre también a tamaño pequeño.**
+- **Una bóveda de cañón necesita su tímpano.** El medio punto entre lo alto de la pared del fondo y la bóveda quedaba en negro; se pinta con su propia textura (sin los rótulos de la pared, que salían repetidos) y un arco de remate.
+- **Una lona no es un cuadrilátero de un color:** borde de arriba que cuelga entre ojales, pliegues que se abren hacia abajo, brillo de mojado, gotas que resbalan y cuerdas a las estacas.
 - **Verificado (v4):**
   - barrido cada 0,5 s sin errores; nombres sin duplicar; diálogos sin solapes;
   - 6141 eventos de audio sin errores;

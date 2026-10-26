@@ -46,6 +46,8 @@ function direccionPaint() {
   /* paredes de los lados (la izquierda lleva el hueco de la rejilla) */
   DIRX.left = matBrick(D_, H_, { seed: 804, ...brk }); drZocalo(DIRX.left.g, 0, H_ - 120, D_, 120); drVerdin(DIRX.left.g, D_, H_, 24, 805); drHumedad(DIRX.left.g, D_, H_, 806);
   DIRX.right = matBrick(D_, H_, { seed: 807, ...brk }); drZocalo(DIRX.right.g, 0, H_ - 120, D_, 120); drVerdin(DIRX.right.g, D_, H_, 24, 808); drHumedad(DIRX.right.g, D_, H_, 809);
+  /* el tímpano del fondo (bajo la bóveda): ladrillo como el del muro, sin rótulos, y más hollín arriba */
+  DIRX.timpano = matBrick(W_, DR.YW - DR.YV + 4, { seed: 812, ...brk }); drHumedad(DIRX.timpano.g, W_, DR.YW - DR.YV + 4, 813);
   /* la bóveda: ladrillo a sardinel con arcos fajones pintados (se pone en tiras con mapeo exacto) */
   DIRX.vault = matBrick(900, D_, { seed: 810, ...brk, cols: [[70, 46, 40], [80, 52, 44], [62, 42, 36], [86, 60, 48]], soot: 30, wash: .5 });
   { const g = DIRX.vault.g; for (const z of [400, 700, 1000]) { const v = DR.ZB - z; g.fillStyle = 'rgba(30,24,20,.6)'; g.fillRect(0, v - 14, 900, 28); g.fillStyle = 'rgba(160,130,100,.18)'; g.fillRect(0, v - 14, 900, 2); } }
@@ -55,7 +57,7 @@ function direccionPaint() {
     for (const [x, z] of DR_REJ) { g.fillStyle = 'rgb(16,24,22)'; g.fillRect(U_(x) - 44, V(z) - 22, 88, 44); g.fillStyle = 'rgb(100,220,180)'; for (let k = 0; k < 8; k++) g.fillRect(U_(x) - 40 + k * 10.4, V(z) - 19, 4.2, 38); g.strokeStyle = 'rgb(60,64,60)'; g.lineWidth = 3; g.strokeRect(U_(x) - 44, V(z) - 22, 88, 44); }
     /* el camino gastado del pie de la escalera al estrado y regueros de agua hacia los sumideros */
     for (let i = 0; i < 40; i++) { const u = i / 40, x = lerp(-630, 0, u), z = lerp(330, 720, u); g.fillStyle = 'rgba(200,210,200,.05)'; g.beginPath(); g.ellipse(U_(x), V(z), 50, 24, 0, 0, TAU); g.fill(); } }
-  for (const [T, k] of [[DIRX.back, .4], [DIRX.left, .55], [DIRX.right, .5], [DIRX.vault, .6], [DIRX.floor, .45]]) texShade(T, [20, 52, 56], k);
+  for (const [T, k] of [[DIRX.back, .4], [DIRX.left, .55], [DIRX.right, .5], [DIRX.vault, .6], [DIRX.timpano, .7], [DIRX.floor, .45]]) texShade(T, [20, 52, 56], k);
   /* el hueco de la rejilla se recorta de la pared izquierda después de sombrear (si no, el multiply lo vuelve opaco) */
   { const g = DIRX.left.g, G = DR.GRATE; g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fillRect(G.z0 - DR.ZF, G.y0 - DR.YW, G.z1 - G.z0, G.y1 - G.y0); g.restore(); }
   /* lo de fuera de la rejilla: la acera de noche vista desde abajo y la farola de sodio */
@@ -142,6 +144,15 @@ function drLampara(x, y, z, on) { const top = PJ(x, DR.YV + 60, z), c = PJ(x, y,
   ctx.fillStyle = on > .05 ? `rgba(255,240,200,${.4 + .6 * on})` : 'rgb(60,60,56)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], 28 * s, 5 * s, 0, 0, TAU); ctx.fill(); }
 /* posición en la escalera (u 0 arriba … 1 abajo): en medio del peldaño, de cara a la cámara; key = su clave de profundidad */
 function drEscPos(u) { const E = DR_ESC(), p = E.pos(1 - u); return { x: p.x + 6, y: -p.y, z: p.z - 4, flip: false, key: E.key(1 - u) - .01 }; }
+/* v4 · el tímpano: el medio punto de ladrillo que la bóveda deja sobre la pared del fondo (sin él, allí se veía negro) y su arco de remate */
+function drTimpano() { const R = (DR.X1 - DR.X0) / 2, n = 28, arc = []; for (let i = 0; i <= n; i++) { const a = PI - i / n * PI; arc.push(PJ(Math.cos(a) * R, DR.YW - Math.sin(a) * (DR.YW - DR.YV), DR.ZB)); }
+  if (DR.ZB - CAM.z < 20) return; const s = PS(DR.ZB);
+  ctx.save(); ctx.beginPath(); arc.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  vplane(DIRX.timpano, [DR.X0, DR.ZB], [DR.X1, DR.ZB], DR.YV - 2, DR.YW + 2);
+  const g = ctx.createLinearGradient(0, arc[n >> 1][1], 0, arc[0][1]); g.addColorStop(0, 'rgba(6,10,10,.55)'); g.addColorStop(1, 'rgba(6,10,10,.15)'); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+  /* el arco de remate: una rosca de ladrillo a sardinel, más oscura, y la línea de luz de su canto */
+  ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgb(44,32,28)'; ctx.lineWidth = Math.max(1.5, 16 * s); ctx.beginPath(); arc.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+  ctx.strokeStyle = 'rgba(150,120,96,.35)'; ctx.lineWidth = Math.max(.6, 1.6 * s); ctx.setLineDash([3 * s, 5 * s]); ctx.beginPath(); arc.forEach((p, i) => i ? ctx.lineTo(p[0], p[1] + 7 * s) : ctx.moveTo(p[0], p[1] + 7 * s)); ctx.stroke(); ctx.setLineDash([]); }
 /* ---------- la sala ---------- */
 function drawDireccion(t, o = {}) {
   direccionSol(); SOL.on = 1; SOL.k = 1.15 * (o.street ?? 1); lightsBegin(); T0();
@@ -158,7 +169,7 @@ function drawDireccion(t, o = {}) {
     { x: 0, y: -520, z: 840, r0: 40, rf: 230, col: [255, 238, 200], k: rv, vol: .32, glow: 260 }];
   for (const L of LAMPS) conoLuz(L);
   /* paredes */
-  vplane(DIRX.back, [DR.X0, DR.ZB], [DR.X1, DR.ZB], DR.YW, 0);
+  vplane(DIRX.back, [DR.X0, DR.ZB], [DR.X1, DR.ZB], DR.YW, 0); drTimpano();
   solOn({ id: 'back', t: 'vz', z: DR.ZB, x0: DR.X0, x1: DR.X1, y0: DR.YW, y1: 0, occ: occF });
   /* la pared izquierda de una pieza: el hueco de la rejilla ya está recortado en su textura */
   holeReveal('x', DR.X0, G.z0, G.z1, G.y0, G.y1, -40, [60, 66, 62]); vplane(DIRX.left, [DR.X0, DR.ZF], [DR.X0, DR.ZB], DR.YW, 0);
