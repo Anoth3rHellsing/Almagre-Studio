@@ -1273,3 +1273,29 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - móvil emulado con los botones táctiles;
   - 31 efectos y la música;
   - todo sin errores.
+
+## Archivos de A.G.U.A. (el primer juego de pasear: Almagre de punta a punta, cinco expedientes)
+- **Las zonas de las películas sirven para un juego sin tocarlas.** La Ribera, la Plaza, la Playa y la Reserva (`mapas/src`), la calle y el parque de *Entre el Vapor y el Bit*, Molienda y el cuartel de *Licencia para graznar* compilan juntos en un build, como en *Agua pasada*. Lo que hay que dejar fuera:
+  - `19_reproductor.js`, que espera los botones de la película;
+  - `25_vertical.js`, que envuelve su `drawFrame`.
+- **Una zona sin gancho de personajes también sirve.** `drawParque` no tiene `o.items`, pero su lista de profundidad es global y se vacía en su único `flush`. Si los personajes se meten con `put` antes de llamarlo, salen ordenados con todo lo demás.
+- **Una calle de película es demasiado larga para un juego.** La calle Almagre mide 125 m: cruzarla andando costaba casi un minuto. Lo que funcionó:
+  - recortar cada zona al tramo con más vida (la calle, de 5 000 a 11 300);
+  - andar un 45 % más deprisa cuando no hay gotas a la vista.
+- **La cámara de cada zona se busca con capturas.** La de la película (zoom 2,2) dejaba el banco del parque tapando medio cuadro; zoom 1,5 con el horizonte alto se lee como un lugar.
+  - **En los exteriores**, la cámara frena a 2 m del borde: si frena antes, Ramiro queda medio fuera de cuadro justo al salir.
+  - **En la playa** la barandilla del paseo quedaba entre la cámara y la arena. La cámara se adelanta (`zcam`) por detrás de la barandilla, que así no se dibuja.
+- **Las fachadas de la calle están al otro lado de la calzada** (z 1 400) y Ramiro anda por la acera de acá (z 560). Para entrar en Molienda «cruza la calle» con una acción.
+- **Un bot que juega la partida entera, andando, es la mejor prueba.** `pruebas/recorrido.js` va de zona en zona por los bordes y las puertas (busca la ruta en el grafo de salidas), habla, pelea y cierra los cinco expedientes. Encontró lo que las capturas no ven:
+  - la mesa del laboratorio bloqueaba tanto que no se podía llegar a la Tetera;
+  - al caer, Ramiro se reanimaba con un `setTimeout`, que va por el reloj real; con el bot llevando los pasos no llegaba nunca. **En un juego, todo lo que pasa «después» va por el reloj de la simulación**, aquí en el propio fundido de vuelta al cuartel.
+- **El bot también se equivoca.** Usaba la lista de cosas cercanas del paso anterior, que un diálogo había dejado vieja. Tenía que pedirla de nuevo (`cosasZona()`).
+- **`pkill -f texto` se lleva por delante el comando que lo contiene** si el texto aparece en él.
+- **Lo que el modo de una pantalla prestada pide de su película.** La pantalla de misión del cuartel en modo `mapa` lee `SC2` de *Licencia para graznar*. `cuScreen` acepta una función que pinta: con ella van los expedientes del año.
+- **El volumen por modo de música.** Paseo −16,9 LUFS, pelea con golpes −14,5, café −18,2 y cuartel −20,3 (subido desde −22,8: por debajo de −20 se pierde), pico 0,95. `__renderAudio(seg, conFx, modo)` graba cada modo.
+- **Verificado:**
+  - la partida entera por el bot (5 expedientes, unos 14 minutos de juego, una caída con vuelta al cuartel), sin errores;
+  - 39 efectos y los cuatro modos de música;
+  - guardar y «Continuar»;
+  - teclado real, ventana de 560 px y móvil emulado;
+  - unos 32 ms por cuadro en CPU sin GPU.
