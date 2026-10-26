@@ -13236,7 +13236,7 @@ function sceneEpilogo(t) { T_ = t; SOL.on = 1;
     vecino(put_, t, 'tetera', {}, AL.LAB.x, AL.LAB.z + 10, { y: 82 }); put_(AL.ZB - 2, () => cuadroPlaca(t, 300, -250, AL.ZB - 2));
     vecino(put_, t, 'rosa', {}, -600, 1112, { y: 30 }); /* tras la malla, sentada en su cajón */
     const lu = seg(t, 1044, 1047); vecino(put_, t, 'lina', { happy: true, ...(lu > 0 && lu < 1 ? andar(t) : {}) }, lerp(-300, -640, lu), lerp(500, 640, lu), { flip: lu > 0, after: () => { if (t > 1046) { const p = PJ(-700, -120, 640), s = PS(640); ctx.fillStyle = 'rgb(176,96,60)'; ctx.fillRect(p[0] - 9 * s, p[1] - 14 * s, 18 * s, 14 * s); ctx.fillStyle = 'rgb(80,150,80)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(p[0] + (i - 2.5) * 4 * s, p[1] - 22 * s - (i % 2) * 6 * s, 3 * s, 9 * s, (i - 2.5) * .3, 0, TAU); ctx.fill(); } ctx.fillStyle = 'rgb(240,90,120)'; ctx.beginPath(); ctx.arc(p[0], p[1] - 34 * s, 3 * s, 0, TAU); ctx.fill(); } } });
-    { const rx = sit ? -40 : lerp(-200, -40, seg(t, 1044, 1048)), rz = sit ? 600 : 520, ry = sit ? 30 : 0;
+    { const rx = sit ? -40 : lerp(-200, -40, seg(t, 1044, 1048)), rz = sit ? 600 : 520, ry = sit ? 42 : 0;
       vecino(put_, t, 'ramiro', ramF(t, { shades: sit && t > 1053, quack: epHabla('ramiro', t) }), rx, rz, { y: ry, flip: !sit, after: () => t < 1022 ? placaCarton(rx + (sit ? 5 : -5), 20 + ry, rz - 1.2, 1) : placaMetal(rx + (sit ? 5 : -5), 20 + ry, rz - 1.2, 1) }); } } });
   postFx(t, { tone: [255, 236, 214], vig: .5 }); fadeTo('#000', 1 - seg(t, 1010, 1011.4)); if (t > EPI.END - 1.2) fadeTo('#000', seg(t, EPI.END - 1.2, EPI.END));
 }
