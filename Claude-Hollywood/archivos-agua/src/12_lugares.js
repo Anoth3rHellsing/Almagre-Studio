@@ -38,7 +38,7 @@ Object.assign(ZONAS, {
     draw: (t, items) => drawPiso(t, { items, night: G.hora > 19 || G.hora < 7 ? .5 : 0, lamp: 1, tv: 0 }) },
   hotel: { nombre: 'HOTEL MEDIALUNA', sub: 'LA RECEPCIÓN', interior: true, x0: -400, x1: 400, z0: 300, z1: 520, cam: { zc: 420, zoom: 1.6, yc: -60, sy: 120 }, cx: [-150, 150],
     amb: 'casa', musica: 'casa', pinta: 'hotel',
-    draw: (t, items) => drawHotel(t, { items, outside: [255, 236, 200], radioOn: true }) },
+    draw: (t, items) => drawHotel(t, { items, outside: [255, 236, 200], radioOn: true, full: EPIS_HECHO('medialuna') || !!ML.completo }) },
   azotea: { nombre: 'LA AZOTEA DEL MEDIALUNA', sub: 'LA ANTENA DE LOLA', x0: -700, x1: 700, z0: 380, z1: 700, cam: { zc: 540, zoom: 1.6, yc: -60, sy: 150 }, cx: [-260, 260],
     amb: 'calle', musica: 'casa', pinta: 'hotel',
     draw: (t, items) => azoteaJuego(t, items) },
