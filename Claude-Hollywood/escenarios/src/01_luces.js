@@ -7,6 +7,7 @@ let LCA = null, lca = null, LCB = null, lcb = null, LUSE = [1, 1], LDIRTY = [1, 
 function lightsInit() { LCA = mk(W / 2, H / 2); lca = LCA.getContext('2d'); LCB = mk(W / 2, H / 2); lcb = LCB.getContext('2d'); }
 function lightsBegin() {
   if (!LCA || LCA.width !== Math.ceil(W / 2) || LCA.height !== Math.ceil(H / 2)) lightsInit();
+  VOLS.length = 0;   /* los conos de luz (26_estructuras.js) se registran de nuevo en cada cuadro */
   [lca, lcb].forEach((g, i) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; if (LDIRTY[i]) g.clearRect(0, 0, LCA.width, LCA.height); LDIRTY[i] = 0; LUSE[i] = 0; g.setTransform(U / 2, 0, 0, U / 2, W / 4 + SHX / 2, H / 4 + SHY / 2); g.globalCompositeOperation = 'lighter'; });
 }
 function radial(g, x, y, r, col, a) {

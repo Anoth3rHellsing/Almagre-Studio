@@ -4,17 +4,16 @@
 const GF2 = { look: -1 }, RS2 = { spy: true, feet: true };
 const DLG2 = [
   /* prólogo: la llamada de la Junta (el altavoz de baquelita de la Dirección) */
-  { t: 55.8, who: 'junta', mood: 'grave', txt: '¿Ha fallado ya?', hold: .5 },
-  { t: 58.6, who: 'grifo', mood: 'grave', txt: 'No.', face: GF2, hold: .5 },
-  { t: 60.6, who: 'junta', mood: 'grave', txt: 'Entonces haga que falle.', hold: .6 },
-  /* acto III: el motivo de Rosa */
-  { t: 336.8, who: 'rosa', mood: 'lento', txt: '¿Sabe cuántos casos tuvimos el año antes de que llegara?', hold: .2 },
-  { t: 341.6, who: 'rosa', mood: 'lento', txt: 'Ninguno. Iban a cerrarnos.', hold: .2 },
-  { t: 344.6, who: 'rosa', txt: 'Él nos daba villanos. Usted los paraba.', hold: .2 },
-  { t: 347.9, who: 'rosa', txt: 'Almagre se salvaba. Nosotros seguíamos aquí.', hold: .3 },
-  { t: 351.0, who: 'ramiro', mood: 'tecnico', txt: 'Apagábamos fuegos que encendían ustedes.', face: RS2, hold: .3 },
+  { t: 55.8, who: 'junta', mood: 'grave', txt: '¿Ha fallado ya?', face: false, hold: .5 },
+  { t: 58.6, who: 'grifo', mood: 'grave', txt: 'No.', face: false, hold: .5 },
+  { t: 60.6, who: 'junta', mood: 'grave', txt: 'Entonces haga que falle.', face: false, hold: .6 },
+  /* acto III (v4): Rosa no explica nada; abre el cajón, lo cierra y llama a alguien (el porqué llega en el epílogo) */
+  { t: 337.6, who: 'rosa', mood: 'lento', txt: 'No lo entendería, agente.', hold: .4 },
+  { t: 340.8, who: 'lina', mood: 'prisa', txt: 'Inténtelo.', face: { angry: true }, hold: .3 },
+  { t: 346.2, who: 'rosa', mood: 'lento', txt: 'Él se lo explicará.', hold: .4 },
+  { t: 350.0, who: 'ramiro', mood: 'tecnico', txt: '...¿Quién?', face: RS2, hold: .6 },
   /* la duda */
-  { t: 418.9, who: 'rosa', mood: 'lento', txt: 'Nadie dijo nada de inundar el pueblo.', hold: .3 },
+  { t: 418.8, who: 'rosa', txt: '¿Qué pasa a medianoche, señor?', hold: .1 },
   { t: 422.4, who: 'grifo', mood: 'grave', txt: 'Usted quería que nos necesitaran.', face: GF2, hold: .2 },
   { t: 425.5, who: 'grifo', mood: 'grave', txt: 'Así nos necesitarán siempre.', face: GF2, hold: .2 },
   /* la laguna: el Grifo por la radio */
@@ -35,13 +34,14 @@ const DLG2 = [
   { t: 579.0, who: 'botones', txt: '¿A qué planta, agente?', face: { happy: true }, hold: .3 },
   { t: 583.0, who: 'caudal', mood: 'lento', txt: 'Tengo un almacén. Vacío.', face: { happy: true }, hold: .6 },
   /* el plan de Próspero */
+  /* v4: la revelación a mitad de película: el papel es de Rejilla y, por detrás, la orden de abrir la presa a medianoche */
   { t: 640.6, who: 'prospero', txt: 'Ese papel...', face: { wet: true }, hold: .2 },
-  { t: 642.6, who: 'prospero', mood: 'lento', txt: 'Conozco ese papel. Me despidieron con él.', face: { wet: true }, hold: .3 },
-  { t: 646.6, who: 'prospero', txt: 'Rejilla no quiere ganar. Quiere que perdamos.', face: { noHat: true }, hold: .2 },
-  { t: 650.6, who: 'prospero', txt: 'Así que no vamos a perder nada.', face: { noHat: true }, hold: .1 },
-  { t: 652.8, who: 'prospero', mood: 'lento', txt: 'Ni una casa. Ni un vecino.', face: { noHat: true }, hold: .2 },
-  { t: 656.0, who: 'prospero', mood: 'prisa', txt: 'Once y cuarto: vaciar el cuartel.', face: { noHat: true }, hold: .2 },
-  { t: 658.4, who: 'ramiro', mood: 'tecnico', txt: 'Es mi cuartel. Lo hago yo.', face: RS2, hold: .3 },
+  { t: 642.2, who: 'prospero', txt: 'Conozco ese papel. Me despidieron con él.', face: { wet: true }, hold: .1 },
+  { t: 645.6, who: 'prospero', txt: 'Es de Rejilla. Y por detrás...', face: { noHat: true }, hold: 0 },
+  { t: 650.4, who: 'lina', mood: 'bajito', txt: '...La presa. A medianoche.', face: { wide: true }, hold: .2 },
+  { t: 653.0, who: 'prospero', mood: 'lento', txt: 'No vamos a perder nada. Ni una casa.', face: { noHat: true }, hold: .1 },
+  { t: 656.0, who: 'prospero', mood: 'prisa', txt: 'Once y cuarto...', face: { noHat: true }, hold: .1 },
+  { t: 658.0, who: 'ramiro', mood: 'tecnico', txt: 'Eso lo hago yo. Solo.', face: RS2, hold: .4 },
   { t: 661.4, who: 'prospero', mood: 'prisa', txt: 'Y veinte: el dique, en la ribera.', face: { noHat: true }, hold: .1 },
   { t: 663.6, who: 'beige', mood: 'prisa', txt: 'Por orden alfabético.', face: { party: true }, hold: .2 },
   { t: 665.4, who: 'prospero', mood: 'prisa', txt: 'Y media: el Barón seca el embalse.', face: { noHat: true }, hold: .1 },
@@ -65,7 +65,7 @@ const DLG2 = [
   { t: 801.4, who: 'prospero', mood: 'prisa', txt: '¡Baja! ¡Dos rayas!', face: { wet: true }, hold: .2 },
   { t: 804.2, who: 'prospero', txt: 'Hemos ganado veinte minutos.', face: { wet: true, happy: true }, hold: .4 },
   { t: 812.6, who: 'lina', txt: 'Agente.', face: {}, hold: .3 },
-  { t: 814.4, who: 'lina', txt: 'La cosí con la lona del toldo.', face: { happy: true }, hold: .2 },
+  { t: 814.4, who: 'lina', txt: 'La he recortado de mi caja.', face: { happy: true }, hold: .2 },
   { t: 817.6, who: 'lina', txt: 'No es de A.G.U.A. Es nuestra.', face: { happy: true }, hold: .5 },
   { t: 823.8, who: 'ramiro', mood: 'tecnico', txt: 'Cuac.', hold: .6 },
   /* la presa */
@@ -74,9 +74,9 @@ const DLG2 = [
   { t: 866.6, who: 'duplex', mood: 'prisa', txt: '¡Copia, por favor!', face: {}, hold: .3 },
   { t: 886.4, who: 'secamanos', mood: 'prisa', txt: '¡Secando!', face: { happy: true }, hold: .3 },
   { t: 893.0, who: 'tempano', txt: 'Quietas.', face: {}, hold: .3 },
-  { t: 902.6, who: 'grifo', mood: 'grave', txt: '¿Un pato?', face: GF2, hold: .2 },
-  { t: 905.0, who: 'grifo', mood: 'grave', txt: '¿Contra el agua?', face: GF2, hold: .2 },
-  { t: 907.2, who: 'ramiro', mood: 'tecnico', txt: 'Contra usted.', hold: .6 },
+  { t: 904.7, who: 'grifo', mood: 'grave', txt: '¿Un pato?', face: GF2, hold: .2 },
+  { t: 906.5, who: 'grifo', mood: 'grave', txt: '¿Contra el agua?', face: GF2, hold: .2 },
+  { t: 908.1, who: 'ramiro', mood: 'tecnico', txt: 'Contra usted.', hold: .4 },
   { t: 936.2, who: 'rosa', mood: 'prisa', txt: '¡Compuerta de emergencia!', face: {}, hold: .4 },
   { t: 942.0, who: 'grifo', mood: 'grave', txt: 'El agua siempre encuentra un hueco.', face: GF2, hold: .6 },
   { t: 951.2, who: 'tarifa', txt: 'Esta la pago yo.', face: { smirk: true }, hold: .4 },
@@ -92,7 +92,8 @@ const DLG2 = [
   { t: 993.6, who: 'ramiro', mood: 'tecnico', txt: 'Una vuelta más.', hold: .5 },
   { t: 1003.4, who: 'fermin', txt: 'Ya sé hacerlo.', face: { happy: true }, hold: .6 },
   /* la Junta */
-  { t: 1064.2, who: 'junta', mood: 'grave', txt: 'Ha vuelto a no fallar.', hold: 1.2 },
+  { t: 1064.2, who: 'junta', mood: 'grave', txt: 'Ha vuelto a no fallar.', hold: .6 },
+  { t: 1068.4, who: 'junta', mood: 'grave', txt: 'Busquen otro grifo.', hold: 1.0 },
 ];
 const LABELS2 = [
   { t0: 498.0, t1: 501.4, big: '22:40', small: 'PLAZA MAYOR', col: '#bfd4ff' },
@@ -126,7 +127,12 @@ function chorroP(at, dur, v = 1) { noiseHit(at, dur, { type: 'bandpass', f: 900,
 function filmEventsV2() { const E = [], at = (t, f) => E.push([t, f]);
   /* prólogo: el teléfono de la Junta */ telefonoP && at(53.6, a => telefonoP(a, 2, .9)); at(64.6, a => { tone(300, a, .05, .05, 'square'); thump(a, .3, 200); });
   /* acto I: el cajón de Rosa */ at(148.6, a => { noiseHit(a, .4, { type: 'lowpass', f: 800, vol: .08 }); thump(a + .5, .3, 160); });
-  /* el motivo */ at(336.6, a => pad([38, 41, 45], a, 17, .6, 'sawtooth')); for (let t = 337; t < 354; t += 1.1) at(t, a => gotaP(a, .6)); at(342.6, a => noiseHit(a, .5, { type: 'lowpass', f: 700, vol: .1 })); at(344.3, a => paperFlip(a, 1));
+  /* el cajón (v4): se entreabre y se cierra; el timbre de debajo de la mesa; la puerta que nadie abre */ at(336.6, a => pad([38, 41, 45], a, 17, .6, 'sawtooth')); for (let t = 337; t < 354; t += 1.1) at(t, a => gotaP(a, .6));
+  at(341.6, a => noiseHit(a, .5, { type: 'lowpass', f: 700, vol: .1 })); at(343.4, a => { noiseHit(a, .25, { type: 'lowpass', f: 500, vol: .12 }); thump(a + .2, .3, 160); });
+  for (let k = 0; k < 6; k++) at(344.7 + k * .45, a => tone(196, a, .3, .035, 'square', 190)); at(348.4, a => thump(a, .6, 60));
+  /* la revelación a mitad de película: el dorso de la factura; la tarjeta boca abajo se da la vuelta cuando Ramiro gira la primera rueda */
+  at(646.6, a => paperFlip(a, 1)); at(647.2, a => pad([37, 40, 44], a, 4, .5, 'sawtooth')); at(649.6, a => thump(a, .7, 70)); at(738.6, a => { paperFlip(a, 1); spyChord(a + .3, .6, 1); });
+  /* el epílogo: el cajón de cartas, por fin */ at(1026.2, a => pad([38, 41, 45], a, 16, .45)); at(1033.4, a => paperFlip(a, 1)); at(1040, a => mbox(69, a, .4)); at(1043.6, a => mbox(64, a, .4));
   /* la duda */ temaGrifo(E, 418.8, 428.4, { v: .5, organ: false }); at(421.6, a => pad([37, 40, 44], a, 6, .5, 'sawtooth'));
   /* la laguna */ for (const t of [483.4, 484.2, 485.0]) at(t, a => splash(a, .8)); at(486.8, a => truenoJ(a, 1)); at(488.4, a => noiseHit(a, 5.6, { type: 'bandpass', f: 1800, q: .4, vol: .03 }));
   /* el banco: casi mudo; la gota que rompe el reflejo; las ruedas; el silbido y la percusión de A.L.M.A. */
@@ -149,7 +155,7 @@ function filmEventsV2() { const E = [], at = (t, f) => E.push([t, f]);
   at(803.6, a => pad([50, 54, 57, 62], a, 4, .6)); at(820.6, a => cloth(a, 1, 1)); at(821.2, a => { spyChord(a, .9, 2); neonP(a, 1, .6); }); at(823.8, a => quack(a, 1, 300));
   for (let t = 827; t < 839; t += .5) at(t, a => stepTap(a, .4, 700));
   /* la presa */ for (const t of [842.0, 870.4, 906.2, 936.6, 960.4]) at(t + .3, a => truenoJ(a, 1)); at(840.6, a => chirridoRueda(a, 2.4, .9)); at(841.4, a => { inundaP(a, 4.6, 1.2); boom(a + 1, .6); });
-  jefeMusica(E, 846, 932.4, { v: .75 });
+  jefeMusica(E, 846, 932.4, { v: .62 });
   peleaSonidos(at);
   at(866.6, a => copiaP(a, 1.8, 1)); for (let i = 0; i < 5; i++) at(868 + i * .4, a => quack(a, .6, 240)); at(886, a => secadorAP(a, 6, 1.2)); at(898.6, a => { for (let k = 0; k < 4; k++) quack(a + k * .3, .3, 180 - k * 20); });
   at(909, a => chorroP(a, 7, 1));

@@ -22,8 +22,9 @@ function edlRemap(L, key = 't', tail = d => d.tw ?? 0) { const out = []; for (co
 function edlRemapEvents(E) { const out = []; for (const [t, f] of E) { const nt = edlMapT(t); if (nt !== null) out.push([nt, f]); } return out; }
 /* el tiempo de película «de verdad» (nuevo) mientras se dibuja: para bocas, diálogos y la gabardina */
 let CUR_T = 0;
-/* la gabardina de Ramiro según la historia: beige de A.G.U.A. hasta que la cuelga en el cuartel (V.CUELGA), sin ella hasta que Lina le da la de A.L.M.A. (V.NUEVA) */
-function ramCoat(t) { return t < V.CUELGA ? 'beige' : t < V.NUEVA ? 'none' : 'alma'; }
+/* v4: Ramiro conserva su gabardina beige toda la película (lo pidió el usuario). El cambio de bando lo cuenta la placa: en el cuartel
+   cuelga la de A.G.U.A. (V.CUELGA) y Lina le prende una de cartón de A.L.M.A. (V.NUEVA) */
+function ramCoat(t) { return 'beige'; }
 function drawEDL(t) { CUR_T = t; const { e, old } = edlAt(t); if (old === null) { e[3](t); return; } drawSeqAP(old);
   /* un respiro de negro en los cortes que entran a mitad de una escena vieja */
   const a = t - e[0]; if (a < .35 && e[0] > 0 && EDL[EDL.indexOf(e) - 1][2] !== null) fadeTo('#000', 1 - a / .35); }

@@ -9,16 +9,11 @@ Object.assign(MOODS, {
 });
 const BG = { party: true }, RS = { spy: true, feet: true }, GF = { look: -1 };
 const DLG1 = [
-  /* el prólogo: la Dirección */
-  { t: 22.0, who: 'grifo', mood: 'grave', txt: 'Siete planes.', face: GF, hold: .3 },
-  { t: 24.6, who: 'grifo', mood: 'grave', txt: 'Siete villanos.', face: GF, hold: .3 },
-  { t: 27.4, who: 'grifo', mood: 'grave', txt: 'Y siempre, al final, A.G.U.A. salva el día.', face: GF, hold: .4 },
-  { t: 34.6, who: 'rosa', txt: 'Sí, señor Director.', face: {}, hold: .4 },
-  { t: 37.6, who: 'grifo', mood: 'grave', txt: 'Pero Almagre ya no tiene villanos.', face: GF, hold: .1 },
-  { t: 41.6, who: 'grifo', mood: 'grave', txt: 'Ahora venden helados.', face: GF, hold: .4 },
-  { t: 45.0, who: 'rosa', mood: 'lento', txt: '...¿Y entonces?', face: {}, hold: .6 },
-  { t: 48.4, who: 'grifo', mood: 'grave', txt: 'Entonces...', face: { ...GF, angry: true }, hold: 0 },
-  { t: 50.4, who: 'grifo', mood: 'grave', txt: '...que nos necesiten.', face: { ...GF, angry: true }, hold: .6 },
+  /* el prólogo (v4): la Dirección a oscuras; quien habla no se ve (sin retrato) y no se dice quién, ni qué, ni dónde */
+  { t: 26.0, who: 'grifo', mood: 'grave', txt: 'Siete expedientes.', face: false, hold: .4 },
+  { t: 29.4, who: 'grifo', mood: 'grave', txt: 'Siete planes.', face: false, hold: .3 },
+  { t: 32.6, who: 'grifo', mood: 'grave', txt: 'Y siempre, al final, alguien los para.', face: false, hold: .5 },
+  { t: 40.6, who: 'grifo', mood: 'grave', txt: '...Siempre él.', face: false, hold: .8 },
   /* acto I */
   { t: 102.4, who: 'lola', txt: 'Tercer día de lluvia en Almagre.', face: { sad: true }, hold: .2 },
   { t: 105.8, who: 'lola', mood: 'lento', txt: 'Y mañana... más.', face: { sad: true }, hold: .3 },
@@ -38,6 +33,9 @@ const DLG1 = [
   { t: 194.0, who: 'tetera', mood: 'lento', txt: 'Medio cerrado...', face: {}, hold: .1 },
   { t: 196.8, who: 'tetera', mood: 'lento', txt: '...gotea.', face: {}, hold: .2 },
   { t: 199.6, who: 'tetera', txt: 'Hay que cerrarlo del todo.', face: {}, hold: .6 },
+  /* v4 · la pista falsa: la gota también está en las cajas de la Tetera */
+  { t: 202.6, who: 'lina', mood: 'bajito', txt: '...¿Y esa gota?', face: { wide: true }, hold: .2 },
+  { t: 204.4, who: 'tetera', txt: 'Las cajas me llegan así, cielo.', face: {}, hold: .2 },
   { t: 208.4, who: 'lina', mood: 'bajito', txt: '¿Agente? ¿No dice cuac?', face: { sad: true }, hold: .6 },
   /* acto II */
   { t: 255.8, who: 'lina', mood: 'bajito', txt: 'Agente... mire el sello.', face: { wide: true }, hold: .2 },
@@ -48,7 +46,7 @@ const DLG1 = [
   { t: 293.8, who: 'beige', txt: '¿Ese sobre? Me llegó uno igual.', face: { ...BG, wide: true }, hold: .2 },
   { t: 297.8, who: 'beige', txt: 'Mojado. Con una gota de lacre.', face: { ...BG }, hold: .1 },
   { t: 301.6, who: 'beige', txt: 'Decía: la isla es suya.', face: { ...BG }, hold: .2 },
-  { t: 304.8, who: 'beige', mood: 'lento', txt: 'Creí que era de Sinergia.', face: { ...BG }, hold: .3 },
+  { t: 304.8, who: 'beige', mood: 'lento', txt: 'Nunca supe de quién era.', face: { ...BG }, hold: .3 },
   { t: 309.6, who: 'secamanos', txt: 'A mí también, agente.', face: {}, hold: .1 },
   { t: 312.4, who: 'secamanos', txt: 'Con dinero para el cohete.', face: {}, hold: .2 },
   { t: 316.2, who: 'secamanos', txt: '¿Quién regala cohetes?', face: { wide: true }, hold: .4 },
@@ -79,9 +77,9 @@ const DLG1 = [
   { t: 482.6, who: 'grifo', mood: 'grave', txt: 'Un villano.', face: GF, hold: 0 },
   { t: 484.8, who: 'grifo', mood: 'grave', txt: 'Y un héroe.', face: GF, hold: .2 },
   { t: 487.8, who: 'grifo', mood: 'grave', txt: 'Pero ahora los villanos venden helados.', face: GF, hold: .1 },
-  { t: 492.6, who: 'grifo', mood: 'grave', txt: 'A medianoche abriré la Presa del Norte.', face: { ...GF, angry: true }, hold: 0 },
-  { t: 496.8, who: 'grifo', mood: 'grave', txt: 'Un pueblo bajo el agua necesita A.G.U.A.', face: { ...GF, angry: true }, hold: 0 },
-  { t: 500.8, who: 'grifo', mood: 'grave', txt: '...para siempre.', face: { ...GF, angry: true }, hold: .3 },
+  /* v4: el plan no se dice entero; lo que pasa a medianoche se descubre en A.L.M.A. */
+  { t: 492.6, who: 'grifo', mood: 'grave', txt: 'A medianoche...', face: { ...GF, angry: true }, hold: .6 },
+  { t: 496.8, who: 'grifo', mood: 'grave', txt: '...Almagre nos necesitará para siempre.', face: { ...GF, angry: true }, hold: .4 },
   { t: 503.8, who: 'lina', mood: 'prisa', txt: '¡Rosa! ¡Usted no puede...!', face: { angry: true }, hold: 0 },
   { t: 506.4, who: 'rosa', txt: 'Puedo, agente.', face: {}, hold: 0 },
   { t: 508.6, who: 'rosa', mood: 'lento', txt: 'Sin agencia, no hay agentes.', face: {}, hold: .3 },
@@ -152,18 +150,22 @@ const DLG1 = [
   /* epílogo */
   { t: 1014.4, who: 'botones', txt: 'A.L.M.A., ¿dígame?', face: { happy: true }, hold: .3 },
   { t: 1020.8, who: 'tetera', txt: 'Su placa, agente. Y café.', face: {}, hold: .3 },
-  { t: 1032.0, who: 'rosa', mood: 'lento', txt: 'Yo solo quería que nos necesitaran.', face: {}, hold: .3 },
-  { t: 1036.6, who: 'ramiro', mood: 'tecnico', txt: 'Ya no.', face: RS, hold: .8 },
-  { t: 1042.0, who: 'lola', txt: 'Hoy... sol.', face: { happy: true }, hold: .6 },
+  /* v4: el motivo de Rosa se guarda hasta aquí */
+  { t: 1026.6, who: 'rosa', mood: 'lento', txt: '¿Sabe cuántos casos tuvimos el año antes de que llegara?', face: { sad: true }, hold: .2 },
+  { t: 1030.9, who: 'rosa', mood: 'lento', txt: 'Ninguno. Iban a cerrarnos.', face: { sad: true }, hold: .4 },
+  { t: 1036.8, who: 'rosa', txt: 'Él nos daba villanos. Usted los paraba.', face: { sad: true }, hold: .2 },
+  { t: 1040.0, who: 'rosa', mood: 'lento', txt: 'Yo solo quería que nos necesitaran.', face: { sad: true }, hold: .3 },
+  { t: 1043.6, who: 'ramiro', mood: 'tecnico', txt: 'Ya no.', face: RS, hold: .8 },
+  { t: 1047.2, who: 'lola', txt: 'Hoy... sol.', face: { happy: true }, hold: .6 },
   { t: 1050.4, who: 'ramiro', mood: 'tecnico', txt: 'Lagos. Ramiro Lagos.', face: { ...RS, shades: true }, hold: .3 },
   { t: 1054.0, who: 'ramiro', mood: 'tecnico', txt: 'Cuac.', face: { ...RS, shades: true, quack: true }, hold: .8 },
 ];
 const LABELS1 = [
-  { t0: 8.0, t1: 12.0, big: 'NIVEL -7', small: 'A.G.U.A. · LA DIRECCIÓN', col: '#8affd0' },
+  { t0: 8.0, t1: 12.0, big: 'NIVEL -7', small: 'BAJO ALMAGRE', col: '#8affd0' },
   { t0: 100.8, t1: 104.0, big: 'TERCER DÍA DE LLUVIA', small: 'ALMAGRE', col: '#bfd4ff' },
   { t0: 241.0, t1: 244.4, big: '21:10', small: 'ARCHIVO DE A.G.U.A.', col: '#bfd4ff' },
   { t0: 420.6, t1: 423.6, big: '22:00', small: 'CUARTEL DE A.G.U.A.', col: '#8affd0' },
-  { t0: 700.6, t1: 703.6, big: '23:00', small: 'ALMACÉN CAUDAL & HIJOS', col: '#ffb0c8' },
+  { t0: 700.6, t1: 703.6, big: '23:00', small: 'ALMACÉN CAUDAL Y HIJOS', col: '#ffb0c8' },
   { t0: 746.6, t1: 749.4, big: '23:20', small: 'ESTACIÓN A.L.M.A.', col: '#ffd84a' },
   { t0: 820.8, t1: 824.0, big: '00:00', small: 'PRESA DEL NORTE', col: '#bfd4ff' },
   { t0: 1010.6, t1: 1013.6, big: 'AL DÍA SIGUIENTE', small: 'ESTACIÓN A.L.M.A.', col: '#ffd84a' },

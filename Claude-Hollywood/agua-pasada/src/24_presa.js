@@ -130,8 +130,18 @@ function presaCaseta(t, o = {}) { const X = PR.HOUSE, Z = 520; box3({ x0: X - 20
   const c = PJ(X - 95, -195, Z - 131); LGT(c[0], c[1], 300 * PS(Z), o.alarm ? '255,90,80' : '255,200,140', .45); const d = poly3([[X + 50, -230, Z - 131], [X + 150, -230, Z - 131], [X + 150, 0, Z - 131], [X + 50, 0, Z - 131]]); if (d) { ctx.fillStyle = 'rgb(50,52,58)'; ctx.fill(d); }
   const p = PJ(X, -320, Z - 131), s = PS(Z); ctx.fillStyle = 'rgb(220,214,196)'; ctx.font = `${Math.max(3, 24 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.fillText('SALA DE MANDOS', p[0], p[1] - 8 * s); }
 /* la barandilla de tubo sobre el pretil (de ella cuelga Ramiro): postes cada 200 y dos barras */
-function presaBaranda(t) { const z = PR.CZ + 5; for (let x = -PR.WX; x <= PR.WX; x += 200) { const a = PJ(x, -260, z), b = PJ(x, -110, z); ctx.strokeStyle = 'rgb(70,74,82)'; ctx.lineWidth = Math.max(1, 6 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
-  for (const [y, w, c] of [[-260, 8, 'rgb(96,100,110)'], [-190, 5, 'rgb(80,84,94)']]) { const a = PJ(-PR.WX, y, z), b = PJ(PR.WX, y, z); ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, w * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.strokeStyle = 'rgba(255,220,170,.25)'; ctx.lineWidth = Math.max(.5, 1.5 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1] - w * .3 * PS(z)); ctx.lineTo(b[0], b[1] - w * .3 * PS(z)); ctx.stroke(); } }
+/* un bolardo de la coronación: base de hierro, cuerpo amarillo con dos franjas negras, sombrerete y un catadióptrico rojo */
+function bolardoPresa(x, z) { if (z - CAM.z < 30) return; const ring = (y, r) => Array.from({ length: 20 }, (_, i) => { const a = i / 20 * TAU; return [x + Math.cos(a) * r, y, z + Math.sin(a) * r]; }), Y = [236, 186, 40], s = PS(z);
+  const sh = poly3(ring(-.4, 26)); if (sh) { ctx.fillStyle = 'rgba(8,10,16,.4)'; ctx.fill(sh); }
+  cil3([x, 0, z], [x, -8, z], 21, [70, 72, 78]); cil3([x, -8, z], [x, -50, z], 16, Y);
+  for (const [a, b] of [[-18, -25], [-33, -40]]) cil3([x, a, z], [x, b, z], 16.3, [32, 32, 36], { shine: .4 });
+  cil3([x, -50, z], [x, -56, z], 18, shc(Y, -.12)); const top = poly3(ring(-56, 18)); if (top) { ctx.fillStyle = cssc(shc(Y, .12)); ctx.fill(top); }
+  const dx = CAM.x - x, dz = CAM.z - z, dl = Math.hypot(dx, dz) || 1, r = PJ(x + dx / dl * 16.4, -45, z + dz / dl * 16.4); ctx.fillStyle = 'rgb(220,40,40)'; ctx.fillRect(r[0] - 3 * s, r[1] - 2 * s, 6 * s, 4 * s); ctx.fillStyle = 'rgba(255,200,190,.7)'; ctx.fillRect(r[0] - 2 * s, r[1] - 1.5 * s, 1.5 * s, 1.5 * s); }
+function presaBaranda(t) { const z = PR.CZ + 5;
+  /* v4: tubos con volumen (cil3): postes con su pie atornillado, pasamanos y barra media; solo lo que cae en pantalla */
+  const xs = CAM.x - (SW / 2 + 200) / PS(z), xe = CAM.x + (SW / 2 + 200) / PS(z);
+  for (let x = -PR.WX; x <= PR.WX; x += 200) { if (x < xs || x > xe) continue; cil3([x, -110, z], [x, -262, z], 3.2, [76, 80, 90], { shine: .8 }); cil3([x, -110, z], [x, -116, z], 6, [60, 62, 70]); }
+  cil3([Math.max(-PR.WX, xs), -262, z], [Math.min(PR.WX, xe), -262, z], 4.2, [100, 104, 114], { shine: 1.1 }); cil3([Math.max(-PR.WX, xs), -190, z], [Math.min(PR.WX, xe), -190, z], 2.8, [84, 88, 98]); }
 function drawCorona(t, o = {}) { lightsBegin(); T0(); const fl = o.flash ?? 0, op = o.open ?? 0;
   cieloTormenta(t, fl); montesPx(PRX.mont);
   /* el valle allá abajo: suelo, el río (crecido si abren) y las luces de Almagre a lo lejos */
@@ -150,9 +160,9 @@ function drawCorona(t, o = {}) { lightsBegin(); T0(); const fl = o.flash ?? 0, o
   if (op > .1) put(PR.CZ + 10, () => { for (let i = 0; i < 46; i++) { const gx = PR.TOW.concat([0])[i % 3], ph = (t * 1.2 + hsh(i, 1)) % 1, p = PJ(gx + (hsh(i, 2) - .5) * 400, -110 - ph * 340 * op, PR.CZ + 20), r = (10 + ph * 40) * PS(PR.CZ); ctx.fillStyle = `rgba(230,240,255,${.5 * (1 - ph) * op})`; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill(); } });
   for (const x of [-2200, -800, 800, 2200]) put(PR.CZ - 10, () => presaFarola(t, x, PR.CZ - 10, fl));
   put(PR.CZ + 5, () => presaBaranda(t));
-  for (let x = -2100; x <= 2100; x += 600) if (Math.abs(x) > 300) put(PR.CZ - 40, () => { box3({ x0: x - 22, x1: x + 22, y0: -60, y1: 0, z0: PR.CZ - 60, z1: PR.CZ - 16 }, { front: [210, 196, 70], top: [236, 220, 90], left: [150, 140, 50], right: [150, 140, 50] }); });
+  /* v4: bolardos amarillos con franjas (antes, cubos lisos que desde la cámara lateral parecían un fallo) */ for (let x = -2100; x <= 2100; x += 600) if (Math.abs(x) > 300) put(PR.CZ - 40, () => bolardoPresa(x, PR.CZ - 38));
   for (const x of [-1150, 1150]) put(PR.CZ - 1, () => { const c = PJ(x, -160, PR.CZ - 1), s = PS(PR.CZ); ctx.lineWidth = 14 * s; ctx.strokeStyle = 'rgb(230,90,60)'; ctx.beginPath(); ctx.arc(c[0], c[1], 34 * s, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgb(236,232,222)'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(c[0], c[1], 34 * s, k * PI / 2 - .25, k * PI / 2 + .25); ctx.stroke(); } });
-  put(PR.CZ - 2, () => { const a = PJ(420, -330, PR.CZ - 2), b = PJ(640, -230, PR.CZ - 2), s = PS(PR.CZ); ctx.fillStyle = 'rgb(236,200,60)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(30,30,30)'; ctx.font = `700 ${Math.max(3, 22 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.fillText('PELIGRO', (a[0] + b[0]) / 2, a[1] + 30 * s); ctx.font = `${Math.max(3, 14 * s)}px "Space Mono", monospace`; ctx.fillText('NO ASOMARSE', (a[0] + b[0]) / 2, a[1] + 60 * s); const q = PJ(530, 0, PR.CZ - 2); ctx.fillStyle = 'rgb(40,40,44)'; ctx.fillRect(q[0] - 3 * s, b[1], 6 * s, q[1] - b[1]); });
+  put(PR.CZ - 2, () => { const a = PJ(830, -330, PR.CZ - 2), b = PJ(1050, -230, PR.CZ - 2), s = PS(PR.CZ); ctx.fillStyle = 'rgb(236,200,60)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(30,30,30)'; ctx.font = `700 ${Math.max(3, 22 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.fillText('PELIGRO', (a[0] + b[0]) / 2, a[1] + 30 * s); ctx.font = `${Math.max(3, 14 * s)}px "Space Mono", monospace`; ctx.fillText('NO ASOMARSE', (a[0] + b[0]) / 2, a[1] + 60 * s); const q = PJ(940, 0, PR.CZ - 2); ctx.fillStyle = 'rgb(40,40,44)'; ctx.fillRect(q[0] - 3 * s, b[1], 6 * s, q[1] - b[1]); });
   for (const x of PR.TOW) put(PR.CZ - 80, () => presaTorre(t, x, op, x < 0 ? o.level : undefined));
   put(PR.TOMA.z, () => presaToma(t, PR.TOMA.x, PR.TOMA.z));
   put(390, () => presaCaseta(t, o));

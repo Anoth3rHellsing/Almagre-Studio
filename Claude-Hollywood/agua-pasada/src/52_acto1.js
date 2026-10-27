@@ -29,8 +29,6 @@ function scrNivel(t) { return (g, w, h) => { const lv = 1.0 + seg(t, 168, 232) *
   g.strokeStyle = 'rgb(160,230,220)'; g.lineWidth = 2; g.strokeRect(w / 2 - 40, 40, 80, 110); const fh = Math.min(1, lv / 1.6) * 106; g.fillStyle = lv > 1.3 && on ? 'rgb(255,110,90)' : 'rgb(80,180,240)'; g.fillRect(w / 2 - 38, 148 - fh, 76, fh);
   g.fillStyle = 'rgb(255,110,90)'; g.fillRect(w / 2 - 48, 148 - 106 / 1.6, 96, 2); g.font = '700 22px "Space Mono", monospace'; g.fillStyle = lv > 1.3 ? 'rgb(255,110,90)' : 'rgb(160,230,220)'; g.fillText(Math.round(lv * 100) + ' %', w / 2 + 130, 100); }; }
 /* el cuartel con goteras y cubos */
-function cuartelGoteras(put_, t, k = 1) { for (const [x, z, sd] of [[-200, 560, 1], [120, 420, 2], [380, 520, 3], [-420, 360, 4]]) { put_(z, () => { cubo(x, 0, z, 'rgb(150,156,160)', { k: 1.6, full: true, water: true }); gotaCae(t + sd * .3, x, CU.Y0 + 30, -26, z, .7 + sd * .1); }); }
-  for (const [x, z] of [[0, 600], [-300, 700]]) put_(z + 40, () => charcoLluvia(t, x, z, 120, 26, { col: [60, 90, 96], rain: 0, a: .5 })); }
 function sceneActo1(t) { T_ = t; SOL.on = 0;
   /* plaza, Lola en la radio, Severino */
   if (t < AC1.MONT[0]) { const wide = cEnc(0, 900, .62, -100, 120, 0, -260), sev = cEnc(300, 700, 2.4, -50, 50, 300, -120);
@@ -55,14 +53,17 @@ function sceneActo1(t) { T_ = t; SOL.on = 0;
     tint('70,80,120', .4); postFx(t, { tone: [200, 214, 236], vig: .55 }); return; }
   /* el cuartel con goteras */
   if (t < AC1.NOCHE[0]) { const wide = cEnc(-60, 600, 1.6, -110, 60, 150, -150), rosa = cEnc(-120, 560, 2.8, -70, 40, 240, -120), ram = cEnc(60, 560, 3.2, -30, 40, 260, -100), lab = cEnc(380, 640, 2.6, -70, 40, 300, -130), scr = cEnc(-20, CU.ZB, 1.7, -200, 30, 400, -200), toy = cEnc(350, 680, 6.0, -50, 20, 470, -60);
-    camSet(plano(t, [[168, wide], [171.6, rosa], [177, ram], [179.4, rosa], [183, wide], [186.4, rosa], [190, lab], [193.8, toy], [200, lab], [203, ram], [206, wide], [212, scr], [220, wide]]));
+    const caja = cEnc(470, 650, 5.0, -40, 30, 420, -70);
+    camSet(plano(t, [[168, wide], [171.6, rosa], [177, ram], [179.4, rosa], [183, wide], [186.4, rosa], [190, lab], [193.8, toy], [200, lab], [202.4, caja], [205.6, ram], [206.8, wide], [212, scr], [220, wide]]));
     const tube = seg(t, 168, 170.6); fill('#000');
-    drawCuartel(t, { screen: () => t > 210 ? scrNivel(t) : 'logo', lab: { noJar: true },
+    drawCuartelAP(t, { screen: () => t > 210 ? scrNivel(t) : 'logo', lab: { noJar: true },
       items: put_ => { cuartelGoteras(put_, t);
         put_(660, () => mesaRosa(t, seg(t, 184.6, 185.2) * (1 - seg(t, 185.4, 186)), t < 185.2)); vecino(put_, t, 'rosa', {}, -120, 560, { flip: t > 183 && t < 186 });
-        if (tube < 1) put_(CU.TUBE.z, () => { pxDraw('ramiro', ramF(t), CU.TUBE.x, 260 * (1 - tube), CU.TUBE.z); }); else vecino(put_, t, 'ramiro', ramF(t, { angry: win(t, 203, 206) }), 60, 560, { flip: true, who: 'ramiro' });
+        if (tube < 1) put_(CU.TUBE.z, () => { pxDraw('ramiro', ramF(t), CU.TUBE.x, 260 * (1 - tube), CU.TUBE.z); }); else vecino(put_, t, 'ramiro', ramF(t, { wide: win(t, 205.4, 207) }), 60, 560, { flip: true, who: 'ramiro' });
         if (t > 182) vecino(put_, t, 'lina', { wide: win(t, 183.4, 186) }, lerp(-480, -300, seg(t, 182, 183.4)), 520, {});
         vecino(put_, t, 'tetera', {}, 420, 700, { flip: true, y: 40 });
+        /* v4 · la pista falsa: una caja de artilugios de la Tetera con el mismo sello de la gota que los sobres */
+        put_(662, () => cajaGota(470, 662));
         put_(681, () => { const p = PJ(350, -42, 680), s = PS(680); ctx.fillStyle = 'rgb(176,180,186)'; ctx.fillRect(p[0] - 4 * s, p[1] - 22 * s, 8 * s, 22 * s); ctx.fillRect(p[0] - 4 * s, p[1] - 22 * s, 18 * s, 6 * s); ctx.fillStyle = 'rgb(200,60,60)'; ctx.fillRect(p[0] - 6 * s, p[1] - 26 * s, 12 * s, 3 * s);
           if (win(t, 195, 204)) gotaCae(t, 362, -58, -42, 679, .8); }); } });
     tint('60,80,110', .2); postFx(t, { tone: [210, 236, 230], vig: .55 }); fadeTo('#000', 1 - seg(t, 168, 168.6)); return; }
@@ -72,3 +73,8 @@ function sceneActo1(t) { T_ = t; SOL.on = 0;
   postFx(t, { tone: [190, 200, 236], vig: .6 }); fadeTo('#000', 1 - seg(t, 220, 221)); if (t > AC1.END - 1.5) fadeTo('#000', seg(t, AC1.END - 1.5, AC1.END));
 }
 const CARRO_AP = { x: -300, z: 720 };
+/* una caja de cartón de la Tetera con el sello azul de la gota estampado (la pista falsa del acto I) */
+function cajaGota(x, z) { box3({ x0: x - 34, x1: x + 34, y0: -52, y1: 0, z0: z, z1: z + 56 }, { front: [170, 132, 86], top: [192, 154, 104], left: [140, 106, 68], right: [140, 106, 68] });
+  const c = PJ(x + 8, -26, z - .5), s = PS(z); ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(-.18); ctx.strokeStyle = 'rgba(40,80,170,.85)'; ctx.lineWidth = Math.max(.6, 2 * s); ctx.beginPath(); ctx.arc(0, 0, 13 * s, 0, TAU); ctx.stroke();
+  ctx.fillStyle = 'rgba(40,80,170,.85)'; ctx.beginPath(); ctx.moveTo(0, -9 * s); ctx.bezierCurveTo(6 * s, -1 * s, 6 * s, 6 * s, 0, 7 * s); ctx.bezierCurveTo(-6 * s, 6 * s, -6 * s, -1 * s, 0, -9 * s); ctx.fill(); ctx.restore();
+  const tp = PJ(x - 30, -52, z + 28), tq = PJ(x + 30, -52, z + 28); ctx.strokeStyle = 'rgba(200,180,120,.8)'; ctx.lineWidth = Math.max(.6, 3 * s); ctx.beginPath(); ctx.moveTo(tp[0], tp[1]); ctx.lineTo(tq[0], tq[1]); ctx.stroke(); }
