@@ -97,7 +97,7 @@ function simTick() {
   if (hit.act && G.cerca && (R.st === 'idle' || R.st === 'walk')) { R.vx = R.vz = 0; ramSet(R, 'idle'); G.cerca.accion(); return; }
   if (hit.miga) lanzaMiga();
   if (R.disfraz && (hit.atk || hit.jump || hit.spc || R.st === 'hurt')) R.disfraz = false;
-  ramUpdate(R, dt); trailTick(); ocioTick(R, dt);
+  ramUpdate(R, dt); regenTick(R, dt); trailTick(); ocioTick(R, dt);
   /* los bordes llevan a otra zona (durante una pelea no se puede huir) */
   const h = INP.held;
   if (!G.enc && R.alive && (R.st === 'walk' || R.st === 'idle')) {
@@ -176,7 +176,7 @@ async function load() {
 }
 requestAnimationFrame(frame); load();
 /* ---------- modo prueba (para los bots de Playwright) ---------- */
-window.__game = () => ({ phase: G.phase, zona: G.zona, hora: G.hora, t: G.t, R: { x: G.R.x, y: G.R.y, z: G.R.z, st: G.R.st, hp: G.R.hp, coat: G.R.coat, alive: G.R.alive }, gotas: gotaVivas().map(g => ({ v: g.v, k: g.k, st: g.st, x: Math.round(g.x), y: Math.round(g.y), z: Math.round(g.z), hp: g.hp })),
+window.__game = () => ({ phase: G.phase, zona: G.zona, hora: G.hora, t: G.t, R: { x: G.R.x, y: G.R.y, z: G.R.z, st: G.R.st, hp: Math.round(G.R.hp), coat: G.R.coat, alive: G.R.alive }, gotas: gotaVivas().map(g => ({ v: g.v, k: g.k, st: g.st, x: Math.round(g.x), y: Math.round(g.y), z: Math.round(g.z), hp: g.hp })),
   cerca: G.cerca && G.cerca.label, dlg: enDialogo() ? DLG.q[DLG.i].txt : null, cine: G.cine ? G.cine.i : null, enc: G.enc && G.enc.id, casos: { ...PRG.casos }, obj: objetivo(), score: G.score, fade: !!G.fade, caidas: G.caidas || 0 });
 window.__step = (n = 1, held = '', press = '') => { MANUAL = true; const H_ = held.split(' ').filter(Boolean), P_ = press.split(' ').filter(Boolean);
   for (let i = 0; i < n; i++) { for (const a of Object.keys(IN.held)) IN.held[a] = false; for (const a of H_) IN.held[a] = true; if (i === 0) for (const a of P_) { IN.press[a] = true; IN.held[a] = true; } simTick(); G.rt += DT; }

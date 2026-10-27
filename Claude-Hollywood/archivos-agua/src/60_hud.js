@@ -24,6 +24,9 @@ function hudJuego() {
   const bx = x0 + 15 * fc + 4 * p, bw = Math.round(W * .2), bh = 4 * p;
   txt(R.coat === 'none' ? 'RAMIRO' : 'AGENTE LAGOS', bx, y0, p, '#ffd84a');
   HPG = Math.max(R.hp, HPG - 28 / 60); barra(bx, y0 + 12 * p, bw, bh, R.hp / RAM.HP, R.hp < 30 && Math.floor(G.rt * 4) % 2 ? 'rgb(255,250,150)' : 'rgb(255,220,90)', 'rgb(230,130,30)', { ghost: HPG / RAM.HP });
+  /* mientras se cura: la barra brilla en verde y una muesca marca hasta dónde llegará */
+  if (R.regen) { const tope = (G.enc || gotaVivas().length ? REGEN.pelea : REGEN.calma), by = y0 + 12 * p; ctx.fillStyle = `rgba(140,255,154,${.25 + .2 * Math.sin(G.rt * 8)})`; ctx.fillRect(bx, by, Math.round(bw * R.hp / RAM.HP), bh);
+    ctx.fillStyle = '#8cff9a'; ctx.fillRect(Math.round(bx + bw * tope) - p / 2, by - p, p, bh + 2 * p); }
   let ix = bx, iy = y0 + 12 * p + bh + 5 * p;
   if (PRG.f.migasOK) ix += txt(`MIGAS ${PRG.f.migas}`, ix, iy, p, '#f0c890') + 6 * p;
   if (PRG.f.periodico) ix += txt(G.R.disfraz ? 'PERIÓDICO: ESCONDIDO' : 'N PERIÓDICO', ix, iy, p, G.R.disfraz ? '#9fe3ff' : '#d8d0c0') + 6 * p;
