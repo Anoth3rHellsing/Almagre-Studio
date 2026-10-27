@@ -1344,3 +1344,6 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Un juego de golpes para todos los jefes nuevos.** Chorro, arcos, ola, embestida, giro, géiseres, remolino, bumerán, telón y llamada, como datos (`MOV`): un jefe nuevo son su sprite, su ciclo por fase y su estado flojo.
 - **Lo que cae a lo ancho se esquiva de lado.** El telón ocupa toda la profundidad del escenario y el bot, que huía siempre hacia el fondo o hacia delante, se lo comía dieciocho veces: los avisos que cubren toda la franja se esquivan en x.
 - **Probar los jefes con el encuentro de verdad.** El banco de pruebas los lanzaba con otro nombre de encuentro y sin el multiplicador de dificultad del Rey: allí ganaba siempre y en la partida caía cinco veces. El bot ahora abre el paraguas cuando algo le va a caer encima, como haría una persona.
+
+### Quinta vuelta: ayuda al apuntar
+- **En un beat 'em up con profundidad, el carril exacto frustra.** Con el golpe limitado a ~33 cm de profundidad, rodeado de gotas en carriles distintos se falla casi siempre. La ayuda alarga el alcance en z (46 cm más) solo para los golpes de Ramiro, nunca para los de las gotas, y acerca medio carril a la que recibe el golpe para que el combo siga. Activada de serie y desactivable, con su clave aparte en `localStorage`, como el volumen.

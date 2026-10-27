@@ -67,6 +67,7 @@ A.G.U.A. (Agencia Gubernamental de Urgencias Acuáticas) lleva un año sin un so
 - Desde que es agente, de vez en cuando caen **goteras sueltas** por la calle; cada zona tiene sus visitas.
 - **Se cura solo:** si pasan 5 s sin recibir un golpe, la vida sube poco a poco (5 por segundo) hasta el 75 % fuera de las peleas y hasta el 50 % en plena pelea. La barra se pone verde y una muesca marca hasta dónde llegará. Para llenarla del todo, el té de la Tetera o el café de Valeria.
 - Si Ramiro cae, despierta en el cuartel con un té con miel.
+- **Ayuda al apuntar** (activada de serie; se quita en la portada o en la pausa): con las gotas repartidas un poco más al fondo y un poco más delante, los golpes de Ramiro alcanzan también a las de los carriles de al lado (unos 80 cm de profundidad en vez de 33) sin cambiar de carril, y la que recibe así el golpe se acerca medio carril para que el combo siga entrando. A los jefes no los mueve.
 
 ## Los jefes
 

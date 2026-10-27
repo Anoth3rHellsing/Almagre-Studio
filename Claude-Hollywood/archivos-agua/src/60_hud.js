@@ -114,9 +114,11 @@ function hudPausa() {
   let y = H * .23;
   [['MÚSICA', 'mus'], ['EFECTOS', 'sfx']].forEach(([a, k], i) => { const sel = PAUSA.i === i; if (sel) txt('▶', x0 - 9 * p, y, p, '#ffd84a'); txt(a, x0, y, p, sel ? '#ffd84a' : '#d8d0c0'); const w = volBarra(xb, y, p, VOL[k], sel);
     if (sel) txt(TOUCH ? 'CRUCETA' : 'FLECHAS', xb + w + 6 * p, y, p, 'rgba(255,255,255,.55)'); y += 12 * p; });
-  y += 6 * p;
-  MANDOS.forEach(([a, b], i) => { txt(a, x0, y + i * 11 * p, p, '#ffd84a'); txt(b, xb, y + i * 11 * p, p, '#ffffff'); });
-  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB HERRAMIENTA · LT CAMBIAR · LB MAPA', W / 2, H * .95, hpx(.95), 'rgba(255,255,255,.7)', { align: 'c' });
+  { const sel = PAUSA.i === 2; if (sel) txt('▶', x0 - 9 * p, y, p, '#ffd84a'); txt('APUNTAR', x0, y, p, sel ? '#ffd84a' : '#d8d0c0');
+    const w = txt(AYUDA.apunta ? 'SÍ: TAMBIÉN LOS CARRILES DE AL LADO' : 'NO', xb, y, p, AYUDA.apunta ? '#8cff9a' : '#d8d0c0'); if (sel) txt(TOUCH ? 'CRUCETA' : 'FLECHAS', xb + w + 6 * p, y, p, 'rgba(255,255,255,.55)'); y += 12 * p; }
+  y += 4 * p;
+  MANDOS.forEach(([a, b], i) => { txt(a, x0, y + i * 10 * p, p, '#ffd84a'); txt(b, xb, y + i * 10 * p, p, '#ffffff'); });
+  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB HERRAMIENTA · LT CAMBIAR · LB MAPA', W / 2, H * .95, hpx(.78), 'rgba(255,255,255,.7)', { align: 'c' });
   ctx.restore(); T0();
 }
 /* la portada: el parque al amanecer con el pato del estanque */
@@ -126,10 +128,11 @@ function hudPortada() {
   const p = Math.round(H / 80); txt('ARCHIVOS DE A.G.U.A.', W / 2, H * .1, p, '#bfe8ff', { align: 'c' });
   txt('EL PRIMER AÑO DE RAMIRO LAGOS', W / 2, H * .1 + 14 * p, hpx(1.8), '#ffd84a', { align: 'c' });
   const ops = MENU.ops(), q = hpx(1.6);
-  ops.forEach((o, i) => { const sel = i === MENU.i, y = H * .62 + i * 13 * q;
+  ops.forEach((o, i) => { const sel = i === MENU.i, y = H * .6 + i * 11.5 * q;
     if (!o[2]) { txt((sel ? '▶ ' : '  ') + o[0], W / 2, y, q, sel ? '#ffd84a' : 'rgba(255,255,255,.8)', { align: 'c' }); return; }
     /* las filas del volumen, más pequeñas: nombre a la izquierda del centro y las casillas a la derecha */
-    const r = hpx(1.1), yy = y + 3 * r; txt((sel ? '▶ ' : '  ') + o[0], W / 2 - 4 * r, yy, r, sel ? '#ffd84a' : 'rgba(255,255,255,.7)', { align: 'r' }); volBarra(W / 2 + 2 * r, yy, r, VOL[o[2]], sel); });
+    const r = hpx(1.1), yy = y + 3 * r; txt((sel ? '▶ ' : '  ') + o[0], W / 2 - 4 * r, yy, r, sel ? '#ffd84a' : 'rgba(255,255,255,.7)', { align: 'r' });
+    if (o[2] === 'ayuda') txt(AYUDA.apunta ? 'SÍ' : 'NO', W / 2 + 2 * r, yy, r, sel ? '#ffd84a' : AYUDA.apunta ? '#8cff9a' : '#d8d0c0'); else volBarra(W / 2 + 2 * r, yy, r, VOL[o[2]], sel); });
   txt(TOUCH ? 'TOCA PARA EMPEZAR · CON SONIDO' : 'FLECHAS Y ENTER · CON SONIDO', W / 2, H * .93, hpx(1.05), 'rgba(255,255,255,.8)', { align: 'c' });
   ctx.restore(); T0();
 }
