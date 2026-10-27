@@ -26,14 +26,18 @@ Cada zona es el mapa de una película, sin tocar su código:
 
 Cuando se va al borde aparece un cartel con la zona de al lado. Al llegar, su nombre y la hora.
 
-### Todos los sitios de la serie
+### La calle Almagre renovada y todos los sitios de la serie
 
-Los decorados de las demás películas también se pueden visitar (se pintan la primera vez que se entra, con un rótulo):
-- **por la plaza:** el **Teatro Principal** (Ramiro pisa las tablas) y, detrás, **entre bambalinas**;
-- **por la calle Almagre** (postes con el nombre de cada sitio): la cocina de **Brasa y Bruma** (Rosa y Teo, de día), **el estudio de Teo**, **el cuarto B** (el piso de Fermín) y el **Hotel Medialuna** con su azotea (Doña Paz y Lola);
-- **más allá de la Ribera, hacia el oeste:** **la Mansión Ulloa**, con el jardín y siete salas (vestíbulo, biblioteca, comedor, salón de música, galería, alcoba y sótano) y sus tres fantasmas, Doña Rosaura, Don Evaristo y Pituca.
+**La calle Almagre es la renovada** de *Frecuencia Medialuna* y *Un alcalde de copa*: edificios con volumen, escaparates con su tienda y alguien atendiendo, una habitación de verdad detrás de cada ventana (que se encienden de noche), Molienda con su fachada de siempre y el **Hotel Medialuna** con la suya y su neón.
 
-**Las guaridas de los villanos** (la del Doctor Beige y su isla, el cráter del Barón, Ciudad Rejilla, la planta 30 de Sinergia, la junta de Rejilla, el balneario de Témpano, la torre de la Planta 99, la bóveda del Pato de Oro, la presa de A.L.M.A.) salen con candado en la segunda hoja del mapa (K) y el episodio que las abrirá. También **la casita de Tito**, que en el primer año aún no ha llegado.
+**Se entra como en Molienda: cruzando hacia el edificio de enfrente** (con su paso de cebra). Nada de postes ni carteles que no salen en la serie:
+- **en la calle:** el portal de Teo (su estudio), el portal de Fermín (el cuarto B), Molienda y el Hotel Medialuna;
+- **en la plaza**, en dos de sus fachadas: el **Teatro Principal** (con su marquesina; detrás, entre bambalinas) y **Brasa y Bruma** (la cocina de Rosa y Teo, de día);
+- **más allá de la Ribera, hacia el oeste:** la **Mansión Ulloa**, con el jardín y siete salas (vestíbulo, biblioteca, comedor, salón de música, galería, alcoba y sótano) y sus tres fantasmas, Doña Rosaura, Don Evaristo y Pituca.
+
+**La azotea del Medialuna** (la antena de Lola) está cerrada hasta *Licencia para graznar*: Doña Paz no deja subir a nadie. Después se abre, y con ella la lavadora secreta.
+
+**Las guaridas de los villanos** salen con candado en la segunda hoja del mapa (K), con el episodio que las abre: la guarida y la Isla Gris del Doctor Beige (*Licencia para graznar*, ya jugable), el cráter del Barón, Ciudad Rejilla, la planta 30 de Sinergia, la junta de Rejilla, el balneario de Témpano, la torre de la Planta 99, la bóveda del Pato de Oro y la presa de A.L.M.A. También **la casita de Tito**, que en el primer año aún no ha llegado.
 
 ## Los expedientes (un año, de uno en uno)
 
@@ -68,6 +72,20 @@ A.G.U.A. (Agencia Gubernamental de Urgencias Acuáticas) lleva un año sin un so
 - **Se cura solo:** si pasan 5 s sin recibir un golpe, la vida sube poco a poco (5 por segundo) hasta el 75 % fuera de las peleas y hasta el 50 % en plena pelea. La barra se pone verde y una muesca marca hasta dónde llegará. Para llenarla del todo, el té de la Tetera o el café de Valeria.
 - Si Ramiro cae, despierta en el cuartel con un té con miel.
 - **Ayuda al apuntar** (activada de serie; se quita en la portada o en la pausa): con las gotas repartidas un poco más al fondo y un poco más delante, los golpes de Ramiro alcanzan también a las de los carriles de al lado (unos 80 cm de profundidad en vez de 33) sin cambiar de carril, y la que recibe así el golpe se acerca medio carril para que el combo siga entrando. A los jefes no los mueve.
+
+## Los episodios: las películas, jugables
+
+Al acabar el primer año, en el estanque se puede dormir hasta el **episodio** siguiente. Cada uno es una película de la serie, con su prólogo, sus sitios y su villano.
+
+**Episodio 1 · *Licencia para graznar*.**
+1. **El prólogo:** el estanque a las 23:47. Dos becarios cruzan el parque con un vecino gris («¿Y ese pato?» «Es un pato. Los patos no ven nada»). Ramiro se hunde y sale con gabardina: «Esto huele a sinergia». En el cuartel, Rosa y la Tetera.
+2. **La calle, al amanecer:** detrás del periódico, delante de Molienda. Iván saluda al «señor periódico»; la furgoneta de Sinergia le deja gris. Pelea con los **becarios** (cajas de cartón con corbata: no se parten ni se funden). Ramiro se agarra al parachoques.
+3. **La Isla Gris:** el muelle lleno de becarios y una caja de Sinergia con dos ranuras, del tamaño de un pato.
+4. **La guarida, dentro de la caja:** un becario da la bienvenida («Aquí no se ríe»); la baldosa equivocada; **la gelatina de lima** y el monólogo del Doctor («Su plan tiene un fallo.» «¿Cuál?» «Es aburridísimo.» «¡Exacto!»). A golpes se revienta la gelatina; suena la alarma («¡Rellene el formulario de fuga!»).
+5. **El Doctor Beige** (jefe): grapas en abanico, **el Rayo Sinergia** (si toca, Ramiro se queda gris un rato: lento y sin poder pegar), embestida con los cajones (y se le atascan: «¡Mi... ergonomía!»), Grapita como bumerán y, en la fase 2, una reunión de becarios.
+6. **La consola:** la palanca devuelve el color a los vecinos con el rayo en arcoíris; el botón que dice NO PULSAR; el paraguas, la isla que estalla y el Doctor que sale volando («¡Wiii!»). El epílogo, en el estanque: «Anoche soñé que era minimalista».
+
+Al acabar: la Isla Gris y la guarida en el mapa, y la azotea del Medialuna abierta. Si Ramiro cae en la isla o en la guarida, se levanta allí mismo.
 
 ## Los jefes
 
@@ -157,6 +175,8 @@ Una canción por zona, todas sintetizadas. En cuanto aparecen gotas suena **el t
 | La Reserva | Celesta y colchón, muy despacio |
 | Molienda | Bossa nova |
 | La Mansión Ulloa | El vals de los Ulloa: órgano, celesta y un theremin (3/4) |
+| La Isla Gris | El tema de Ramiro, en menor, con trémolo y olas |
+| La guarida de Sinergia | Música de espera de Sinergia S.A.: vibráfono de ascensor y un fax |
 | El Teatro Principal | Obertura de music hall: tuba, metales y trompeta |
 | Brasa y Bruma | Tarantela de los fogones: acordeón y pandereta (6/8) |
 | El estudio de Teo, el cuarto B, el hotel | Lo-fi de andar por casa |
@@ -208,6 +228,7 @@ Se concatenan, sin tocarlos:
 | `src/20_ramiro.js` · `40_combate.js` | Los verbos y los golpes del arcade de *Agua pasada*. Paseando sin gotas a la vista, Ramiro anda un 45 % más ligero; en el barro, a la mitad. |
 | `src/36_jefes_nuevos.js` · `62_secretos.js` | Doña Regadera, Doña Tragedia y los tres secretos, con el juego de golpes común; sus cinemáticas y dónde se esconden los secretos. |
 | `src/42_herramientas.js` | Las herramientas de la Tetera, el equipo de cada misión y su sitio en el HUD. |
+| `src/77_episodios.js` | Los episodios: *Licencia para graznar* entero (sus sitios, sus encuentros con becarios, la gelatina, el Doctor Beige y sus cinemáticas). |
 | `src/61_dias.js` | El calendario: la hoja de cada fecha, las mañanas y dormir hasta el siguiente expediente. |
 | `src/35_jefes.js` | Los cinco primeros jefes: sus sprites pintados a mano en cuadrícula, sus ataques, los peligros avisados en el suelo (que también lee el bot), las bolas en arco y la barra de vida. |
 | `src/57_cine.js` · `58_escenas.js` · `59_escenas_jefes.js` | El motor de cinemáticas (planos con zona, cámara, actores, subtítulos, efectos y carteles; todo por el reloj de la cinemática) y sus guiones. |

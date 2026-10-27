@@ -72,7 +72,7 @@ function hudCartel() {
   const N = G.nota; if (N && G.t - N.t0 < N.dur) { ctx.globalAlpha = clamp((N.t0 + N.dur - G.t) / .25); txt(N.s, W / 2, H * .38, hpx(1.3), '#ffffff', { align: 'c' }); ctx.globalAlpha = 1; }
   /* el sello de un expediente que se cierra */
   const S = G.sello; if (S && G.rt - S.t0 < 2.6) { const a = G.rt - S.t0, k = 1 + 1.2 * Math.exp(-a * 14), al = clamp((2.6 - a) / .4), cx = W * .5, cy = H * .5;
-    ctx.globalAlpha = al; ctx.translate(cx, cy); ctx.rotate(-.12); ctx.scale(k, k); const p = hpx(1.3), s1 = `EXPEDIENTE ${S.id}`, s2 = 'CERRADO', w = s2.length * 6 * p;
+    ctx.globalAlpha = al; ctx.translate(cx, cy); ctx.rotate(-.12); ctx.scale(k, k); const p = hpx(1.3), s1 = S.id[0] === 'E' ? `EPISODIO ${S.id.slice(1)}` : `EXPEDIENTE ${S.id}`, s2 = 'CERRADO', w = s2.length * 6 * p;
     ctx.strokeStyle = 'rgb(200,40,40)'; ctx.lineWidth = 2 * p; ctx.strokeRect(-w / 2 - 6 * p, -18 * p, w + 12 * p, 34 * p); txt(s1, 0, -14 * p, Math.round(p * .5), 'rgb(220,50,50)', { align: 'c', sombra: false }); txt(s2, 0, -2 * p, p, 'rgb(220,50,50)', { align: 'c', sombra: false }); }
   ctx.restore(); T0();
 }
@@ -86,7 +86,7 @@ function hudArchivo() {
   txt('ARCHIVOS DE A.G.U.A.', fx0 + 6 * p, fy0 + 4 * p, p, '#3a2a18', { sombra: false });
   txt('ALTO SECRETO', fx0 + fw - 6 * p, fy0 + 22 * p, p, 'rgb(190,40,40)', { align: 'r', sombra: false });
   let y = fy0 + 35 * p;
-  for (const C of CASOS) { const st = PRG.casos[C.id], col = st === 'bloqueado' ? 'rgba(58,42,24,.4)' : '#3a2a18';
+  for (const C of CASOS.filter(C => !C.episodio)) { const st = PRG.casos[C.id], col = st === 'bloqueado' ? 'rgba(58,42,24,.4)' : '#3a2a18';
     txt(`EXP. ${C.id}`, fx0 + 8 * p, y, p, col, { sombra: false }); txt(st === 'bloqueado' ? `???????? · ${C.fecha}` : `${C.titulo} · ${C.fecha}`, tit, y, p, col, { sombra: false });
     if (st !== 'bloqueado') { const res = `${C.lugar} · ${C.resumen}`; txt(res.length > maxc ? res.slice(0, maxc - 3) + '...' : res, tit, y + 10 * p, ps, 'rgba(58,42,24,.8)', { sombra: false });
       const sc = st === 'cerrado' ? 'rgb(190,40,40)' : 'rgb(40,110,60)', ss = st === 'cerrado' ? 'CERRADO' : 'ABIERTO'; ctx.strokeStyle = sc; ctx.lineWidth = p; const sw = ss.length * 6 * p + 6 * p; ctx.strokeRect(fx0 + fw - sw - 10 * p, y - 3 * p, sw, 13 * p); txt(ss, fx0 + fw - 13 * p, y, p, sc, { align: 'r', sombra: false }); }

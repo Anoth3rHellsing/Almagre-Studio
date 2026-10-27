@@ -17590,13 +17590,17 @@ Object.assign(ZONAS, {
 });
 /* la Ribera sigue hacia el oeste: el camino de la Mansión Ulloa */
 ZONAS.ribera.izq = { a: 'ulloa', x: 1450, z: -600 };
+/* la calle de siempre pasa a ser la renovada */
+ZONAS.calle.draw = (t, items) => drawCalleJuego(t, items);
+/* lo que aún no se puede visitar en el primer año: la azotea del Medialuna (con la antena de Lola) llega después de «Licencia para graznar» */
+const CERRADOS = { azotea: () => !EPIS_HECHO('graznar') ? 'LA PUERTA DE LA AZOTEA ESTÁ CERRADA CON LLAVE. DOÑA PAZ: "AHÍ ARRIBA NO SUBE NADIE, CIELO. TODAVÍA."' : null };
 /* ---------- pintar al entrar (una vez) ---------- */
 const PINTURAS = {
   teatro: ['ENCENDIENDO EL TEATRO PRINCIPAL', [() => teatroPaint()]],
   cocina: ['PULIENDO EL ACERO DE BRASA Y BRUMA', [() => cocinaPaint()]],
   estudio: ['ABRIENDO LA PERSIANA DE TEO', [() => estudioNochePaint()]],
   piso: ['ORDENANDO EL CUARTO B', [() => pisoPaint()]],
-  hotel: ['ENCENDIENDO EL NEÓN DEL MEDIALUNA', [() => hotelPaintJuego(), () => azoteaPaint()]],
+  hotel: ['ENCENDIENDO EL NEÓN DEL MEDIALUNA', [() => azoteaPaint()]],
   ulloa: ['DESPERTANDO A LOS ULLOA', ['vestPaint', 'bibPaint', 'comPaint', 'musPaint', 'galPaint', 'alcPaint', 'sotPaint', 'fachadaPaint'].map(f => () => ULLOA[f]())],
 };
 const PINTADO = {};
@@ -17625,22 +17629,67 @@ function estudioDia(t, items) {
   if (noche) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(150,156,206)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   lightsComp(0);
 }
-/* ---------- las puertas y los postes que llevan a cada sitio ----------
-   un poste indicador (en las calles: las puertas de verdad quedan al fondo, tras la calzada) o una puerta en un interior */
-const VIAS = {
-  plaza: [{ x: 1700, z: 880, a: 'teatro', ax: 0, az: 1650, rotulo: 'TEATRO PRINCIPAL', col: [150, 30, 44] }],
-  calle: [{ x: 6700, z: 470, a: 'cocina', ax: 650, az: 330, rotulo: 'BRASA Y BRUMA', col: [40, 40, 46] }, { x: 8300, z: 470, a: 'estudio', ax: 560, az: 420, rotulo: 'PORTAL 3 · TEO', col: [120, 70, 46] },
-    { x: 8850, z: 470, a: 'piso', ax: -250, az: 300, rotulo: 'PORTAL 4 · CUARTO B', col: [96, 60, 110] }, { x: 10700, z: 470, a: 'hotel', ax: -330, az: 400, rotulo: 'HOTEL MEDIALUNA', col: [60, 40, 90] }],
-  ribera: [{ x: -2250, z: 620, a: 'ulloa', ax: 1400, az: -600, rotulo: 'MANSIÓN ULLOA ←', col: [60, 56, 70], soloPoste: true }],
-};
+/* ---------- la calle Almagre renovada y las fachadas de la plaza ----------
+   La calle es la de «Frecuencia Medialuna» y «Un alcalde de copa»: edificios con volumen (23_fachadas), con sus tiendas y una
+   habitación de verdad detrás de cada ventana, Molienda con su fachada de siempre y el Hotel Medialuna con la suya (y su neón).
+   Se entra como en Molienda: cruzando la calle hacia el edificio de enfrente (con su paso de cebra). Los portales de Teo y de
+   Fermín son dos edificios de la calle con su puerta; el Teatro Principal y Brasa y Bruma, dos fachadas de la plaza. */
+const CALLE_R = { blds: [], hotelW: [], portales: {} };
+const PLAZA_R = { portales: {} };
+/* convertir el edificio que cae en x en un portal: sin tienda ni escalinata, la puerta en el centro */
+function portalEn(L, x, id, o = {}) {
+  const B = L.find(B => x >= B.x && x < B.x + B.w) || L[0], S = FAC_STYLES[o.estilo || 'tenement'];
+  for (const k of ['shopW', 'winsW', 'wins', 'door', 'signT', 'T', 'bays']) delete B[k];   // si ya estaba pintado (la plaza), se pinta otra vez
+  Object.assign(B, { style: o.estilo || 'tenement', S, GH: FAC.GH, shop: null, awn: false, escape: o.escape ?? B.escape, portal: id }); B.nf = clamp(B.nf, S.floors[0], S.floors[1]); B.h = B.GH + B.nf * S.FL + 40;
+  return B;
+}
+/* el rótulo que el sitio tiene de verdad, pintado sobre la puerta (el teatro, con su marquesina de bombillas) */
+function rotuloPortal(B, txt_, o = {}) {
+  const g = B.T.g, w = B.w, h = B.h, cx = w / 2, y1 = h - 280, rw = o.ancho ?? Math.max(260, txt_.length * 22 + 60), rh = o.alto ?? 60;
+  g.fillStyle = o.fondo || 'rgb(34,30,30)'; g.fillRect(cx - rw / 2, y1 - rh, rw, rh); g.strokeStyle = o.borde || 'rgb(200,164,90)'; g.lineWidth = 4; g.strokeRect(cx - rw / 2 + 4, y1 - rh + 4, rw - 8, rh - 8);
+  if (o.bombillas) { g.fillStyle = 'rgb(255,226,150)'; for (let x = cx - rw / 2 + 12; x < cx + rw / 2 - 6; x += 20) { g.beginPath(); g.arc(x, y1 - rh + 9, 4, 0, TAU); g.arc(x, y1 - 9, 4, 0, TAU); g.fill(); } }
+  g.fillStyle = o.letra || 'rgb(240,214,150)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${o.tam ?? 30}px "Playfair Display", Georgia, serif`; g.fillText(txt_, cx, y1 - rh / 2 + 1);
+}
+function fachadasJuegoPaint() {
+  hotelPaintJuego();
+  const M = CAX.molienda, z = CA.ZF;
+  const L = streetSpan(41, 3600, M.x - 30, { z }).concat(streetSpan(43, M.x + 930, HX - 450, { z }), streetSpan(47, HX + 450, 14600, { z }));
+  CALLE_R.portales.estudio = portalEn(L, 6300, 'estudio'); CALLE_R.portales.piso = portalEn(L, 7700, 'piso', { escape: true });
+  CALLE_R.blds = L.map(B => facadePaint(B));
+  CALLE_R.hotelW = interiorsOf(HLX.front, HX, CA.ZF - 5, { seed: 7, tipo: 'dormitorio', inset: 0 });
+  /* la plaza: el teatro a la derecha del Ayuntamiento y Brasa y Bruma a la izquierda */
+  if (PZX.sides) { const S = PZX.sides, rehace = (x, id, o) => { const B = S.find(B => x >= B.x && x < B.x + B.w); if (!B) return null; const i = S.indexOf(B); portalEn([B], x, id, o); S[i] = facadePaint(B); return S[i]; };
+    const T_ = rehace(1900, 'teatro', { estilo: 'deco' }); if (T_) { rotuloPortal(T_, 'TEATRO PRINCIPAL', { bombillas: true, alto: 74, fondo: 'rgb(120,20,34)', tam: 32 }); PLAZA_R.portales.teatro = T_; }
+    const B_ = rehace(-1900, 'cocina', { estilo: 'loft' }); if (B_) { rotuloPortal(B_, 'Brasa y Bruma', { fondo: 'rgb(28,28,32)', letra: 'rgb(226,190,120)', tam: 34 }); PLAZA_R.portales.cocina = B_; } }
+}
+const puertaX = B => B.x + B.w / 2;
+/* la calle en el juego: la renovada, con la noche en sus ventanas */
+function drawCalleJuego(t, items) {
+  const night = G.hora < 6.5 ? 1 : clamp((G.hora - 18.6) / 2), q = { night, lod: 'auto', frontZ: CA.ZF - 46 };
+  drawCalle(t, { items, teoX: () => G.R.x,
+    facades: () => { facadesDraw(CALLE_R.blds, t, q); bill(CAX.molienda.S, CAX.molienda.x, 0, CA.ZF); const mg = PJ(CAX.molienda.x + 450, -150, CA.ZF); LGT(mg[0], mg[1], 520 * PS(CA.ZF), '255,190,110', .55);
+      hotelFacade(t, { night, lit: night > .3, litP: .5, neon: true }); },
+    facadesMirror: () => { facadesMirror(CALLE_R.blds); billMirror(CAX.molienda.S, CAX.molienda.x, CA.ZF, .6); },
+    floorFx: () => { aveAcera(); for (const x of entradasCalleX()) pasoCebra(x); } });
+}
+/* el paso de cebra delante de cada sitio al que se puede cruzar */
+function pasoCebra(x) { if (Math.abs(x - CAM.x) > 2600) return; ctx.fillStyle = 'rgba(236,236,226,.82)'; for (let k = -3; k <= 3; k++) { const a = x + k * 56 - 20, P = poly3([[a, 14.5, CA.R0 + 30], [a + 34, 14.5, CA.R0 + 30], [a + 34, 14.5, CA.R1 - 30], [a, 14.5, CA.R1 - 30]]); if (P) ctx.fill(P); } }
+const entradasCalleX = () => [puertaX(CALLE_R.portales.estudio || { x: 6000, w: 600 }), puertaX(CALLE_R.portales.piso || { x: 7400, w: 600 }), CA.END - 230, HX];
+/* adónde se entra desde cada zona: [x de la puerta, ancho, etiqueta, zona, x y z al llegar] */
+function entradasZona() {
+  const C = CALLE_R.portales, P = PLAZA_R.portales;
+  if (G.zona === 'calle') return [[puertaX(C.estudio), 160, 'CRUZAR AL PORTAL DE TEO', 'estudio', 560, 520], [puertaX(C.piso), 160, 'CRUZAR AL PORTAL DE FERMÍN (CUARTO B)', 'piso', -250, 420], [HX, 220, 'CRUZAR AL HOTEL MEDIALUNA', 'hotel', -360, 400]];
+  if (G.zona === 'plaza') return [P.teatro && [puertaX(P.teatro), 200, 'ENTRAR EN EL TEATRO PRINCIPAL', 'teatro', -700, 1700], P.cocina && [puertaX(P.cocina), 200, 'ENTRAR EN BRASA Y BRUMA', 'cocina', 600, 380]].filter(Boolean);
+  return [];
+}
 /* las salidas de los interiores nuevos (y de una sala a otra en la mansión) */
 const SALIDAS = {
-  teatro: [{ x: 880, z: 1900, label: 'IR ENTRE BAMBALINAS', a: 'bastidores', ax: 0, az: 900 }, { x: -880, z: 1700, label: 'BAJAR A LA PLAZA', a: 'plaza', ax: 1700, az: 820 }],
+  teatro: [{ x: 880, z: 1900, label: 'IR ENTRE BAMBALINAS', a: 'bastidores', ax: 0, az: 900 }, { x: -880, z: 1700, label: 'SALIR A LA PLAZA', a: 'plaza', ax: 1900, az: 860 }],
   bastidores: [{ x: 0, z: 960, label: 'SALIR AL ESCENARIO', a: 'teatro', ax: 700, az: 1900 }],
-  cocina: [{ x: 680, z: 400, label: 'SALIR A LA CALLE', a: 'calle', ax: 6700, az: 520 }],
-  estudio: [{ x: 600, z: 560, label: 'SALIR A LA CALLE', a: 'calle', ax: 8300, az: 520 }],
-  piso: [{ x: -260, z: 470, label: 'SALIR A LA CALLE', a: 'calle', ax: 8850, az: 520 }],
-  hotel: [{ x: -380, z: 420, label: 'SALIR A LA CALLE', a: 'calle', ax: 10700, az: 520 }, { x: 380, z: 500, label: 'SUBIR A LA AZOTEA', a: 'azotea', ax: 0, az: 420 }],
+  cocina: [{ x: 615, z: 400, label: 'SALIR A LA PLAZA', a: 'plaza', ax: -1900, az: 860 }],
+  estudio: [{ x: 565, z: 560, label: 'SALIR A LA CALLE', a: 'calle', ax: 6300, az: 620 }],
+  piso: [{ x: -250, z: 470, label: 'SALIR A LA CALLE', a: 'calle', ax: 7700, az: 620 }],
+  hotel: [{ x: -390, z: 400, label: 'SALIR A LA CALLE', a: 'calle', ax: HX, az: 620 }, { x: 380, z: 500, label: 'SUBIR A LA AZOTEA', a: 'azotea', ax: 0, az: 420 }],
   azotea: [{ x: 0, z: 380, label: 'BAJAR A LA RECEPCIÓN', a: 'hotel', ax: 300, az: 460 }],
   ulloa: [{ x: 0, z: -360, label: 'ENTRAR EN LA MANSIÓN', a: 'vestibulo', ax: 0, az: 200 }],
   vestibulo: [{ x: 0, z: 170, label: 'SALIR AL JARDÍN', a: 'ulloa', ax: 0, az: -420 }, { x: -370, z: 400, label: 'A LA BIBLIOTECA', a: 'biblioteca', ax: 450, az: 400 }, { x: 370, z: 400, label: 'AL COMEDOR', a: 'comedor', ax: -450, az: 400 },
@@ -17653,21 +17702,12 @@ const SALIDAS = {
   sotano: [{ x: -720, z: 300, label: 'SUBIR AL VESTÍBULO', a: 'vestibulo', ax: -260, az: 260 }],
 };
 function viasZona(L) {
-  for (const V of VIAS[G.zona] || []) L.push({ x: V.x, z: V.z + 40, label: V.soloPoste ? `IR A LA ${ZONAS[V.a].nombre.replace(/^LA /, '')}` : `ENTRAR: ${ZONAS[V.a].nombre}`, r: 90, rz: 80,
-    actor: { z: V.z, draw: () => posteDraw(V.x, V.z, V.rotulo, V.col) }, accion: () => { sfxPuerta(); cambiaZona(V.a, V.ax, V.az); } });
-  for (const S of SALIDAS[G.zona] || []) L.push({ x: S.x, z: S.z, label: S.label, r: 110, rz: 90, actor: { z: S.z + 1, draw: () => salidaDraw(S.x, S.z) }, accion: () => { sfxPuerta(); cambiaZona(S.a, S.ax, S.az); } });
+  const Z = ZN();
+  for (const [x, w, label, a, ax, az] of entradasZona()) L.push({ x, z: Z.z1, label, r: w, rz: 60, actor: null, accion: () => entraEn(a, ax, az) });
+  for (const S of SALIDAS[G.zona] || []) L.push({ x: S.x, z: S.z, label: S.label, r: 110, rz: 90, actor: null, accion: () => entraEn(S.a, S.ax, S.az) });
 }
-/* el poste: hierro verde de Almagre, un rótulo con el color del sitio y una flecha */
-function posteDraw(x, z, rotulo, col) {
-  box3({ x0: x - 5, x1: x + 5, y0: -250, y1: 0, z0: z - 5, z1: z + 5 }, { front: [40, 70, 56], left: [30, 54, 44], top: [60, 96, 76] });
-  const w = Math.max(150, rotulo.length * 15 + 30), P = poly3([[x - w / 2, -250, z - 7], [x + w / 2, -250, z - 7], [x + w / 2, -200, z - 7], [x - w / 2, -200, z - 7]]);
-  if (P) { ctx.fillStyle = cssc(col); ctx.fill(P); ctx.strokeStyle = 'rgb(236,214,150)'; ctx.lineWidth = Math.max(1, 2 * PS(z)); ctx.stroke(P); }
-  const c = toPx(PJ(x, -225, z - 8)), k = PS(z) * U; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(246,236,206)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.max(7, Math.round(19 * k))}px "Space Mono", monospace`; ctx.fillText(rotulo, c[0], c[1]); ctx.restore(); T0();
-  box3({ x0: x - 16, x1: x + 16, y0: -8, y1: 0, z0: z - 16, z1: z + 16 }, { front: [40, 70, 56], top: [60, 96, 76] });
-}
-/* la salida de un interior: un felpudo con una flecha que brilla un poco */
-function salidaDraw(x, z) { const q = [PJ(x - 60, -.5, z - 30), PJ(x + 60, -.5, z - 30), PJ(x + 60, -.5, z + 30), PJ(x - 60, -.5, z + 30)]; ctx.fillStyle = 'rgba(120,80,50,.75)'; ctx.fill(pPolys([q])); cosaBrillo(x, 4, z, '255,236,180'); }
+/* entrar en un sitio: si aún no se puede (la azotea antes de «Licencia para graznar»), lo dice */
+function entraEn(a, ax, az) { const cierre = CERRADOS[a] && CERRADOS[a](); if (cierre) { sfxNo(); decir([['narr', cierre]]); return; } sfxPuerta(); cambiaZona(a, ax, az); }
 /* ---------- las guaridas: en el mapa, con candado, y el episodio que las abrirá ---------- */
 const GUARIDAS = [
   ['LA GUARIDA DEL DOCTOR BEIGE', 'LICENCIA PARA GRAZNAR'], ['LA ISLA DEL DOCTOR BEIGE', 'LICENCIA PARA GRAZNAR'], ['EL CRÁTER DEL BARÓN SECAMANOS', 'SOLO SE NADA DOS VECES'],
@@ -17964,7 +18004,8 @@ const GOTA = { HP: { s: 6, n: 16, g: 52 }, SPEED: 150, GRAV: 1500 };
 const GK = { s: .52, n: .8, g: 1.4 };
 /* cada variante: vida, velocidad y daño (multiplican a los de su tamaño) y los puntos */
 const GVAR = { agua: { hp: 1, sp: 1, dmg: 1, pts: 1 }, barro: { hp: 1.6, sp: .78, dmg: 1.25, pts: 1.5 }, granizo: { hp: .7, sp: 1.7, dmg: .7, pts: .8 },
-  chorro: { hp: .8, sp: .95, dmg: .7, pts: 1.6 }, nube: { hp: 1.4, sp: 1, dmg: .7, pts: 2 } };
+  chorro: { hp: .8, sp: .95, dmg: .7, pts: 1.6 }, nube: { hp: 1.4, sp: 1, dmg: .7, pts: 2 },
+  becario: { hp: 1.4, sp: .85, dmg: 1, pts: 1.6 } };   // los becarios de Sinergia (episodios): cajas de cartón con corbata; ni se parten ni se funden
 const gotaTipo = g => g.k >= 1.15 ? 'g' : g.k >= .7 ? 'n' : 's';
 let GOTA_ID = 1;
 function gotaNew(x, z, k = GK.n, o = {}) {
@@ -18012,6 +18053,7 @@ function gotaRecibe(g, a, dir, R) {
 function gotaMuere(g, como, dir = 1) {
   const tipo = gotaTipo(g), P = GVAR[g.v].pts;
   if (g.v === 'granizo' && como !== 'evap') como = 'shatter';
+  if (g.v === 'becario') { gotaSet(g, 'dead'); fxOno('¡RAS!', g.x, 60, g.z, '#e8c890'); fxSalpica(g.x, 25, g.z, 1, false, true); sfxGolpe(2); puntos(350, g); return; }
   if (como === 'split' && tipo === 'n') {
     gotaSet(g, 'dead'); fxOno('¡PLOC!', g.x, 50, g.z, g.v === 'barro' ? '#e0c09a' : '#bfe8ff'); fxSalpica(g.x, 25, g.z, 1, false, g.v === 'barro'); sfxPloc(1);
     for (const s of [-1, 1]) { const h = gotaNew(g.x + s * 12, clamp(g.z + s * 14, ZN().z0, ZN().z1), GK.s, { v: g.v === 'barro' ? 'barro' : 'agua' }); gotaSet(h, 'air', { vy: 360, vx: (s + dir * .6) * 210, launched: false, cool: 1.2 }); }
@@ -18068,7 +18110,7 @@ function gotaUpdate(g, dt, R) {
       g.x = clamp(g.x, ZN().x0, ZN().x1);
       if (!g.hitR && R.alive && Math.abs(R.x - g.x) < gotaW(g) + 14 && Math.abs(R.z - g.z) < 20 && R.y < 34) { if (ramRecibe(R, Math.round((tipo === 's' ? 5 : 9) * V.dmg), g.dir)) { g.hitR = true; impacto(R.x, 30, R.z, 1, true); fxOno(g.v === 'granizo' ? '¡TOC!' : '¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } }
       /* dos que embisten a la vez desde lados contrarios y se cruzan: se funden en un Gotón (de su misma agua) */
-      if (tipo === 'n') for (const o of gotaVivas()) { if (o === g || o.st !== 'lunge' || gotaTipo(o) !== 'n' || o.dir === g.dir || o.v !== g.v) continue;
+      if (tipo === 'n' && g.v !== 'becario') for (const o of gotaVivas()) { if (o === g || o.st !== 'lunge' || gotaTipo(o) !== 'n' || o.dir === g.dir || o.v !== g.v) continue;
         if (Math.abs(o.x - g.x) < 30 && Math.abs(o.z - g.z) < 24) { gotaFunde(g, o, R); return; } }
       if (u >= 1) gotaSet(g, 'recover', { cool: (.7 + G.rng() * 1.1) / DIF.k });
       return; }
@@ -18177,6 +18219,9 @@ function gotaActor(g) {
   }
   if (g.v === 'granizo' && g.walk && g.st === 'idle') o.rot = Math.sin(t * 9 + g.ph) * .25;
   const c = gotaCanvas(f, hielo, g.v), y = g.y + (g.st === 'idle' || g.st === 'recover' ? Math.abs(Math.sin(t * 5 + g.ph)) * 5 : 0);
+  if (g.v === 'becario') return { z: g.z, draw: () => { pxShadow('becario', g.x, g.z, g.y);
+    pxDraw('becario', { wide: f.wide || f.hit, angry: aviso || g.st === 'lunge', blink: (t * .4 + g.ph) % 1 < .05 }, g.x, y, g.z, { flip: g.face > 0, rot: o.rot, a: o.a, k: g.k * 1.15 });
+    if (g.st === 'mareo') estrellasMareo(g.x, y + 60, g.z); if (aviso) avisoPx(g.x, y + 74, g.z); if (g.st === 'lunge') lineasVel(g.x - Math.sign(g.vx || 1) * 20, y + 24, g.z, Math.sign(g.vx || 1), .8); } };
   return { z: g.z, draw: () => { sombraPx(g.x, g.z, g.y, 14, g.k); spritePose(c, g.x, y, g.z, o);
       if (g.v === 'chorro') chorroSurtidor(g, y);
       if (g.st === 'mareo') estrellasMareo(g.x, y + 34 * g.k, g.z);
@@ -18269,7 +18314,7 @@ function arcosTick() {
     return false; });
 }
 function arcosActores() { return (G.arcos || []).map(A => { const u = clamp((G.t - A.t0) / A.dur), x = lerp(A.x0, A.x1, u), z = lerp(A.z0, A.z1, u), y = lerp(A.y0, 0, u) + A.h * 4 * u * (1 - u);
-  return { z, draw: () => { if (A.tipo === 'calcetin') return calcetinDraw(x, y, z, u * 9); const s = Math.max(2, cellAt(z)), p = devAt(x, y, z); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  return { z, draw: () => { if (A.tipo === 'calcetin') return calcetinDraw(x, y, z, u * 9); if (A.tipo === 'grapa') return grapaDraw(x, y, z, u * 12); const s = Math.max(2, cellAt(z)), p = devAt(x, y, z); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (A.tipo === 'taza') { ctx.translate(p[0], p[1]); ctx.rotate(u * 9); ctx.fillStyle = '#1e1a1a'; ctx.fillRect(-4 * s, -3 * s, 8 * s, 7 * s); ctx.fillStyle = '#f4f0e6'; ctx.fillRect(-3 * s, -2 * s, 6 * s, 5 * s); ctx.fillStyle = '#6a3c20'; ctx.fillRect(-3 * s, -2 * s, 6 * s, 2 * s); ctx.fillStyle = '#f4f0e6'; ctx.fillRect(3 * s, -1 * s, 2 * s, 2 * s); }
     else { ctx.fillStyle = '#1a2a40'; ctx.fillRect(Math.round(p[0] - 4 * s), Math.round(p[1] - 4 * s), 8 * s, 8 * s); ctx.fillStyle = 'rgb(120,190,236)'; ctx.fillRect(Math.round(p[0] - 3 * s), Math.round(p[1] - 3 * s), 6 * s, 6 * s); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(p[0] - 3 * s), Math.round(p[1] - 3 * s), 2 * s, 2 * s); }
     ctx.restore(); T0(); } }; }); }
@@ -18579,7 +18624,7 @@ const MOV = {
     zona: (g, L) => g.eje === 'x' ? { t: 'rect', x0: Math.min(g.lx, g.lx + g.dir * L), x1: Math.max(g.lx, g.lx + g.dir * L), z0: g.lz - 32, z1: g.lz + 32 } : { t: 'rect', x0: g.lx - 40, x1: g.lx + 40, z0: Math.min(g.lz, g.lz + g.dir * L), z1: Math.max(g.lz, g.lz + g.dir * L) },
     aviso(g) { peligro(this.zona(g, o.len ?? 700)); },
     run(g, dt, R, Z, u) { const P = this.zona(g, (o.len ?? 700) * clamp(u * 6)); peligro(P);
-      if (!g.hitR && R.alive && R.x > P.x0 - 10 && R.x < P.x1 + 10 && R.z > P.z0 && R.z < P.z1 && R.y < 50 && ramRecibe(R, o.dmg ?? 12, g.eje === 'x' ? g.dir : Math.sign(R.x - g.x) || 1, { down: true })) { g.hitR = true; fxOno('¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } },
+      if (!g.hitR && R.alive && R.x > P.x0 - 10 && R.x < P.x1 + 10 && R.z > P.z0 && R.z < P.z1 && R.y < 50 && ramRecibe(R, o.dmg ?? 12, g.eje === 'x' ? g.dir : Math.sign(R.x - g.x) || 1, { down: !o.alDar })) { g.hitR = true; if (o.alDar) o.alDar(R); else fxOno('¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } },
     dibuja(g, u) { const L = (o.len ?? 700) * clamp(u * 6), y = o.y ?? 50, a = devAt(g.lx, y, g.lz), b = g.eje === 'x' ? devAt(g.lx + g.dir * L, y * .3, g.lz) : devAt(g.lx, y * .3, g.lz + g.dir * L), s = PS(g.lz) * U;
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = 'round'; ctx.strokeStyle = o.col || 'rgba(90,160,220,.9)'; ctx.lineWidth = 18 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
       ctx.strokeStyle = 'rgba(230,246,255,.9)'; ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1] - 3 * s); ctx.lineTo(b[0], b[1] - 3 * s); ctx.stroke(); ctx.restore(); T0(); } }),
@@ -19054,7 +19099,7 @@ const CASOS = [
 const RECORTES = [
   ['ribera', 1450, 820, 'EL MOLINO DE LA RIBERA CUMPLE CIEN AÑOS Y SIGUE MOLIENDO.'],
   ['plaza', -2400, 520, 'EL RELOJ DEL AYUNTAMIENTO, OTRA VEZ EN HORA.'],
-  ['calle', 6300, 600, 'UN COCINERO DE BRASA Y BRUMA LLEGA TARDE POR TERCERA VEZ ESTA SEMANA.'],
+  ['calle', 5600, 600, 'UN COCINERO DE BRASA Y BRUMA LLEGA TARDE POR TERCERA VEZ ESTA SEMANA.'],
   ['parque', 8000, 500, 'EL INVERNADERO DE CRISTAL Y HIERRO ABRE OTRA VEZ SUS PUERTAS.'],
   ['playa', -2200, 700, 'EL CHIRINGUITO "LA OLA" BUSCA CAMARERO. RAZÓN: EN LA BARRA.'],
   ['reserva', 230, 1180, 'HORTENSIA VERDEJO: "LAS PLANTAS TAMBIÉN TIENEN PRISA".'],
@@ -19080,6 +19125,8 @@ function migraPartida(P) {
     for (const id of ['002', '003', '004', '006', '008']) if (c[id] === 'abierto') c[id] = 'bloqueado';   // lo empezado y no acabado vuelve a empezar en su mañana
     P.v = 3; }
   if (c['001'] === 'cerrado') F.mapa = true;
+  for (const C of CASOS) if (!(C.id in c)) c[C.id] = 'bloqueado';   // los expedientes y episodios que no existían
+  F.epis = F.epis || {};
   const hecho = id => c[id] === 'cerrado';
   if (hecho('002') || F.migasOK) { F.herr.migas = true; F.migasOK = true; } if (hecho('003')) F.herr.fedora = true; if (hecho('004')) F.herr.paraguas = true; if (hecho('005')) F.herr.silbato = true;
 }
@@ -19089,7 +19136,7 @@ function abreCaso(id) { if (PRG.casos[id] === 'bloqueado') { PRG.casos[id] = 'ab
 function cierraCaso(id) { if (PRG.casos[id] === 'cerrado') return; PRG.casos[id] = 'cerrado'; sfxSello(); G.sello = { id, t0: G.rt }; guarda(); }
 /* el expediente de hoy (el abierto) y el siguiente por hacer (el primero que no esté cerrado) */
 const casoHoy = () => { const C = CASOS.find(C => PRG.casos[C.id] === 'abierto'); return C ? C.id : null; };
-const casoSiguiente = () => { const C = CASOS.find(C => PRG.casos[C.id] !== 'cerrado'); return C ? C.id : null; };
+const casoSiguiente = () => { const C = CASOS.find(C => PRG.casos[C.id] !== 'cerrado' && (!C.episodio || PRG.f.final)); return C ? C.id : null; };   // los episodios, después del año
 /* el objetivo de ahora (abajo en la pantalla) */
 function objetivo() {
   const F = PRG.f, c = PRG.casos, hoy = casoHoy();
@@ -19105,8 +19152,10 @@ function objetivo() {
   if (hoy === '005') return ['005', !F.regaderaOlas ? (G.zona === 'reserva' ? 'HABLA CON HORTENSIA' : 'VE AL INVERNADERO (EL PARQUE) Y HABLA CON HORTENSIA') : !F.regadera ? 'DOÑA REGADERA TE ESPERA EN LA RESERVA' : 'HABLA CON HORTENSIA'];
   if (hoy === '006') return ['006', !F.hidrante ? 'VE A LA CALLE ALMAGRE DE NOCHE: IVÁN TE ESPERA' : 'VUELVE AL CUARTEL'];
   if (hoy === '007') return ['007', !F.telonOlas ? (G.zona === 'teatro' ? 'HABLA CON FERMÍN, EN EL ESCENARIO' : 'VE AL TEATRO PRINCIPAL (POR LA PLAZA MAYOR)') : !F.tragedia ? 'DOÑA TRAGEDIA LLORA SOBRE LAS TABLAS' : 'HABLA CON FERMÍN'];
+  if (hoy === 'E1') return ['E1', objetivoEpisodio()];
   if (hoy === '008') { if (!F.crecidaOlas) return ['008', 'VE A LA RIBERA AL ATARDECER: EL RÍO SUBE']; if (!F.crecida) return ['008', 'EL REY GOTÓN TE ESPERA EN LA RIBERA']; return ['008', 'VUELVE AL CUARTEL: ROSA TE ESPERA']; }
-  const sig = casoSiguiente(); if (sig) return ['', `${F.final ? 'HAY UN EXPEDIENTE QUE NO CONOCÍAS' : 'TIEMPO LIBRE · EL SIGUIENTE EXPEDIENTE'} (${CASOS.find(C => C.id === sig).fecha}): DUERME EN EL ESTANQUE`];
+  const sig = casoSiguiente(), CS = sig && CASOS.find(C => C.id === sig); if (CS && CS.episodio) return ['', `EPISODIO NUEVO: «${CS.titulo}» · DUERME EN EL ESTANQUE`];
+  if (sig) return ['', `${F.final ? 'HAY UN EXPEDIENTE QUE NO CONOCÍAS' : 'TIEMPO LIBRE · EL SIGUIENTE EXPEDIENTE'} (${CS.fecha}): DUERME EN EL ESTANQUE`];
   return ['', `MODO LIBRE · Q: HERRAMIENTA · JEFES SECRETOS ${Object.keys(F.secretos).length}/${SECRETOS.length} · RECORTES ${F.recortes.length}/6`];
 }
 /* ---------- los vecinos y las cosas de cada zona ----------
@@ -19193,7 +19242,7 @@ function cosasZona() {
     if (!F.botella) L.push({ x: 3300, z: 640, label: 'SACAR LA BOTELLA DEL AGUA', actor: { z: 820, draw: () => botellaDraw(3300, 820) }, accion: () => { F.botella = true; sfxCoge(); guarda();
       decir([['narr', 'UNA BOTELLA CON UN MENSAJE: "AL FONDO DEL ESTANQUE. AHORA. TRAIGA SU PLUMÓN. - R.M."'], ['ramiro', 'Cuac.'], ['narr', 'DONDE FLOTABA LA BOTELLA, EL AGUA HACE UN REMOLINO. (E: BUCEAR)']]); } });
     else L.push({ x: 3420, z: 640, label: F.rosa1 ? 'BAJAR AL CUARTEL DE A.G.U.A.' : 'BUCEAR EN EL ESTANQUE', actor: { z: 820, draw: () => remolinoAgua(3420, 830) }, accion: () => { sfxZambullida(); cambiaZona('cuartel', -420, 640); } });
-    if (c['001'] === 'cerrado' && !casoHoy() && casoSiguiente()) L.push({ x: 3900, z: 640, label: `DORMIR HASTA EL ${CASOS.find(C => C.id === casoSiguiente()).fecha}`, actor: { z: 830, draw: () => cosaBrillo(3900, 6, 830, '200,240,255') }, accion: siguienteDia });
+    if (c['001'] === 'cerrado' && !casoHoy() && casoSiguiente()) L.push({ x: 3900, z: 640, label: (C => C.episodio ? `DORMIR: «${C.titulo}»` : `DORMIR HASTA EL ${C.fecha}`)(CASOS.find(C => C.id === casoSiguiente())), actor: { z: 830, draw: () => cosaBrillo(3900, 6, 830, '200,240,255') }, accion: siguienteDia });
     if (c['003'] === 'abierto' && F.patitos.length === 3) L.push({ x: 3000, z: 640, label: 'DEJAR A LOS PATITOS EN EL AGUA', actor: { z: 660, draw: () => cosaBrillo(3000, 6, 700, '200,240,255') }, accion: () => {
       PRG.f.casoPatitos = 'cerrado'; G.siguen = 0; decir([['patito', '¡Pío! ¡Pío! ¡Pío!', { quack: true }], ['ramiro', 'Cuac.', { quack: true }], ['narr', 'LOS TRES PATITOS NADAN OTRA VEZ EN SU ESTANQUE.']], () => cierraCaso('003')); } });
     L.push({ x: 6600, z: 620, label: 'ENTRAR EN EL INVERNADERO', r: 150, rz: 90, actor: { z: 799, draw: () => puertaInvernadero(6600) }, accion: () => { sfxPuerta(); cambiaZona('reserva', 0, 340); } });
@@ -19220,7 +19269,7 @@ function cosasZona() {
     if (casoHoy() === '006' && !F.hidrante) L.push(npc('ivan', 7300, 600, { wide: true }, { label: 'HABLAR CON IVÁN', accion: () => F.hidranteVisto ? decir([['ivan', '¡Ahí vuelve! ¡Ramiro, cuidado!', { wide: true }]], () => empiezaEncuentro('hidrante')) : cine(ESC.hidranteSale(), () => { F.hidranteVisto = true; empiezaEncuentro('hidrante'); }) }));
     else L.push(npc('ivan', 6000, 600, {}, { accion: () => decir(F.coat ? [['ivan', 'Llevo veinte años repartiendo leche. Ya lo he visto todo.'], ['ivan', '...Bueno, casi todo. Lo del sombrero es nuevo.']]
       : [['ivan', '¿Ramiro? ¿Tan lejos del estanque?'], ['ivan', 'Vuelve, hombre, que te pierdes. Y cuidado con las bicis.']]) }));
-    L.push(npc('lucia', 7700, 610, {}, { accion: () => decir(c['004'] === 'abierto' && !PRG.f.goteras ? [['lucia', '¿Vas a Molienda? Hoy el café sabe a gotera.'], ['lucia', 'Valeria está que trina. Cruza la calle, está justo enfrente.']] : [['lucia', 'Llego tarde a clase. Como siempre.']]) }));
+    L.push(npc('lucia', 8300, 610, {}, { accion: () => decir(c['004'] === 'abierto' && !PRG.f.goteras ? [['lucia', '¿Vas a Molienda? Hoy el café sabe a gotera.'], ['lucia', 'Valeria está que trina. Cruza la calle, está justo enfrente.']] : [['lucia', 'Llego tarde a clase. Como siempre.']]) }));
   }
   if (z === 'molienda') {
     L.push(npc('valeria', VALC.x, VALC.z, { happy: !!F.goteras }, { y: VALC.y, rz: 200, flip: true, accion: hablaValeria }));
@@ -19236,7 +19285,7 @@ function cosasZona() {
     L.push(npc('aguada', -260, 1100, {}, { accion: () => decir([['aguada', 'Hola. Soy Aguada.'], ['aguada', '¿Sabías que todo este invernadero está hecho con código? Se pinta una vez y se ordena por profundidad.'], ['ramiro', 'Cuac.'], ['aguada', 'Exacto.']]) }));
   }
   if (z === 'teatro' && casoHoy() === '007') L.push(npc('fermin', -300, 1950, { sweat: !PRG.f.tragedia }, { label: 'HABLAR CON FERMÍN', accion: hablaFerminTeatro }));
-  lugaresGente(L, z); secretosZona(L);
+  lugaresGente(L, z); secretosZona(L); episodioCosas(L);
   return L;
 }
 /* la gente de los lugares nuevos: Rosa y Teo en la cocina de Brasa y Bruma (de día), Fermín en su piso, Doña Paz en el hotel,
@@ -19337,7 +19386,7 @@ function alEntrar(z) {
   if (z === 'ribera' && hoy === '008' && !F.crecida && G.hora >= 19) { G.zonaOpt.ribera = { storm: .55, rain: .5, flood: .25, debris: true };
     if (!F.crecidaOlas) decir([['narr', 'EL RÍO HA SUBIDO HASTA EL PRADO. ENTRE LAS OLAS, ALGO SE RÍE.'], ['ramiro', 'Cuac.', { angry: true }]], () => empiezaEncuentro('crecida'));
     else decir([['narr', 'EL REMOLINO SIGUE AHÍ. Y EL REY GOTÓN, DENTRO.']], () => empiezaEncuentro('rey')); }
-  jefeSecretoAlEntrar(z);
+  jefeSecretoAlEntrar(z); episodioAlEntrar(z);
 }
 /* el final del año, en el cuartel */
 function finalDelAno() { cine(ESC.final(), () => { PRG.f.final = true; cierraCaso('008'); for (const h of HERR_ORDEN) PRG.f.herr[h] = true; G.creditos = { t0: G.rt }; guarda(); }); }
@@ -19347,10 +19396,10 @@ function castilloDraw(x, z) { for (const [dx, w, h] of [[-30, 26, 30], [0, 34, 4
 /* ---------- los encuentros: oleadas de gotas que caen del techo, saltan de la fuente o suben del río ---------- */
 /* las olas se escriben con el nombre de cada enemigo: [tamaño, variante, de dónde sale (si no, el del encuentro)] */
 const ENEM = { s: [GK.s, 'agua'], n: [GK.n, 'agua'], g: [GK.g, 'agua'], barro: [GK.n, 'barro'], barroG: [GK.g, 'barro'], granizo: [.6, 'granizo', 'cielo'],
-  chorro: [GK.n, 'chorro'], nube: [1, 'nube'], charco: [GK.n, 'agua', 'charco'] };
+  chorro: [GK.n, 'chorro'], nube: [1, 'nube'], charco: [GK.n, 'agua', 'charco'], becario: [1, 'becario', 'lado'] };
 /* la primera vez que sale cada uno, una pista */
 const PISTA = { chorro: '¡CHORRITOS! SALTA SU AGUA O DEVUÉLVELA DE UN GOLPE', granizo: '¡GRANIZO! RUEDA MUY DEPRISA: SALTA Y RÓMPELO', nube: '¡NUBARRÓN! PATADA EN EL AIRE (O MIGAS) PARA BAJARLO',
-  barro: '¡GOTAS DE BARRO! MÁS DURAS, Y SU CHARCO FRENA', charco: '¡OJO CON LOS CHARCOS: ALGUNOS MIRAN!' };
+  barro: '¡GOTAS DE BARRO! MÁS DURAS, Y SU CHARCO FRENA', charco: '¡OJO CON LOS CHARCOS: ALGUNOS MIRAN!', becario: '¡BECARIOS DE SINERGIA! NO SE PARTEN: A GOLPES FUERTES' };
 const ENCUENTROS = {
   entreno: { zona: 'cuartel', olas: [['n', 'n'], ['n', 'n', 's', 's']], de: 'tanque', titulo: ['ENTRENAMIENTO', 'J: GOLPE · K: SALTO · L: GIRO'],
     fin: () => decir([['tetera', '¡Bravo, cielo!', { happy: true }], ['rosa', 'No está mal. Tiene tres expedientes en el archivo (TAB).'], ['rosa', 'La fuente de la plaza, unos patitos perdidos y unas goteras en Molienda.'], ['ramiro', 'Cuac.']],
@@ -19418,7 +19467,8 @@ function gotaDe(k, de, v = 'agua') {
   if (de === 'tanque') { x = clamp(R.x + side * (120 + r() * 120), Z.x0 + 40, 300); }
   if (de === 'charco') { x = clamp(R.x + side * (170 + r() * 160), Z.x0 + 40, Z.x1 - 40); z = clamp(R.z + (r() - .5) * 80, Z.z0, Z.z1); }
   if (v === 'nube') { x = clamp(R.x + side * (260 + r() * 100), Z.x0, Z.x1); z = clamp(R.z, Z.z0, Z.z1); }
-  const g = gotaNew(x, z, k, { drop: de !== 'charco', v }); g.side = Math.sign(x - R.x) || 1;
+  if (de === 'lado') { x = clamp(R.x + side * (520 + r() * 160), Z.x0 + 20, Z.x1 - 20); }   // llegan andando desde un lado (los becarios)
+  const g = gotaNew(x, z, k, { drop: de !== 'charco' && de !== 'lado', v }); g.side = Math.sign(x - R.x) || 1;
   if (de === 'charco') gotaSet(g, 'puddle');
   else if (v !== 'nube' && (de === 'fuente' || de === 'rio')) { g.y = 60 + r() * 60; g.vy = 420; }
   return g;
@@ -19427,14 +19477,14 @@ function gotaDe(k, de, v = 'agua') {
 const SUELTAS = { plaza: [['n', 'chorro'], ['n', 'n', 's']], calle: [['charco', 'charco', 'n'], ['n', 'n']], parque: [['nube', 'n'], ['n', 'n', 's']],
   playa: [['granizo', 'granizo', 'granizo'], ['nube', 'granizo', 'granizo']], ribera: [['barro', 'barro'], ['barro', 'n', 's']] };
 function goterasSueltas(dt) {
-  if (PRG.casos['001'] !== 'cerrado' || ZN().interior || G.enc || enDialogo() || G.zona === 'ribera' && casoHoy() === '008' && !PRG.f.crecida) return;
+  if (PRG.casos['001'] !== 'cerrado' || ZN().interior || G.zona === 'isla' || G.enc || enDialogo() || G.zona === 'ribera' && casoHoy() === '008' && !PRG.f.crecida) return;
   G.goteraT = (G.goteraT ?? 55) - dt;
   if (G.goteraT <= 0) { G.goteraT = 70 + G.rng() * 60; const L = SUELTAS[G.zona] || [['n', 'n']]; empiezaEncuentro('gotera', [L[Math.floor(G.rng() * L.length)]]); }
 }
 /* la pantalla de misión del cuartel: los expedientes del año, con su estado (cuScreen admite una función que pinta) */
 function pantallaExpedientes(g, w, h, t) {
   g.textAlign = 'left'; g.font = '700 16px "Space Mono", ui-monospace, monospace'; g.fillStyle = 'rgb(140,240,220)'; g.fillText('EXPEDIENTES DEL AÑO', 18, 18);
-  CASOS.forEach((C, i) => { const st = PRG.casos[C.id], y = 42 + i * 21, on = st === 'abierto' && Math.floor(t * 2) % 2;
+  CASOS.filter(C => !C.episodio).forEach((C, i) => { const st = PRG.casos[C.id], y = 42 + i * 21, on = st === 'abierto' && Math.floor(t * 2) % 2;
     g.fillStyle = st === 'bloqueado' ? 'rgba(140,240,220,.25)' : st === 'cerrado' ? 'rgba(140,240,220,.55)' : 'rgb(200,255,240)'; g.font = '700 13px "Space Mono", ui-monospace, monospace';
     g.fillText(`${C.id}  ${st === 'bloqueado' ? '········' : C.titulo}`, 18, y);
     g.textAlign = 'right'; g.fillStyle = st === 'cerrado' ? 'rgb(255,120,100)' : on ? 'rgb(255,230,120)' : 'rgba(255,230,120,.6)'; g.fillText(st === 'cerrado' ? 'CERRADO' : st === 'abierto' ? 'ABIERTO' : '', w - 18, y); g.textAlign = 'left'; });
@@ -19831,7 +19881,7 @@ function hudCartel() {
   const N = G.nota; if (N && G.t - N.t0 < N.dur) { ctx.globalAlpha = clamp((N.t0 + N.dur - G.t) / .25); txt(N.s, W / 2, H * .38, hpx(1.3), '#ffffff', { align: 'c' }); ctx.globalAlpha = 1; }
   /* el sello de un expediente que se cierra */
   const S = G.sello; if (S && G.rt - S.t0 < 2.6) { const a = G.rt - S.t0, k = 1 + 1.2 * Math.exp(-a * 14), al = clamp((2.6 - a) / .4), cx = W * .5, cy = H * .5;
-    ctx.globalAlpha = al; ctx.translate(cx, cy); ctx.rotate(-.12); ctx.scale(k, k); const p = hpx(1.3), s1 = `EXPEDIENTE ${S.id}`, s2 = 'CERRADO', w = s2.length * 6 * p;
+    ctx.globalAlpha = al; ctx.translate(cx, cy); ctx.rotate(-.12); ctx.scale(k, k); const p = hpx(1.3), s1 = S.id[0] === 'E' ? `EPISODIO ${S.id.slice(1)}` : `EXPEDIENTE ${S.id}`, s2 = 'CERRADO', w = s2.length * 6 * p;
     ctx.strokeStyle = 'rgb(200,40,40)'; ctx.lineWidth = 2 * p; ctx.strokeRect(-w / 2 - 6 * p, -18 * p, w + 12 * p, 34 * p); txt(s1, 0, -14 * p, Math.round(p * .5), 'rgb(220,50,50)', { align: 'c', sombra: false }); txt(s2, 0, -2 * p, p, 'rgb(220,50,50)', { align: 'c', sombra: false }); }
   ctx.restore(); T0();
 }
@@ -19845,7 +19895,7 @@ function hudArchivo() {
   txt('ARCHIVOS DE A.G.U.A.', fx0 + 6 * p, fy0 + 4 * p, p, '#3a2a18', { sombra: false });
   txt('ALTO SECRETO', fx0 + fw - 6 * p, fy0 + 22 * p, p, 'rgb(190,40,40)', { align: 'r', sombra: false });
   let y = fy0 + 35 * p;
-  for (const C of CASOS) { const st = PRG.casos[C.id], col = st === 'bloqueado' ? 'rgba(58,42,24,.4)' : '#3a2a18';
+  for (const C of CASOS.filter(C => !C.episodio)) { const st = PRG.casos[C.id], col = st === 'bloqueado' ? 'rgba(58,42,24,.4)' : '#3a2a18';
     txt(`EXP. ${C.id}`, fx0 + 8 * p, y, p, col, { sombra: false }); txt(st === 'bloqueado' ? `???????? · ${C.fecha}` : `${C.titulo} · ${C.fecha}`, tit, y, p, col, { sombra: false });
     if (st !== 'bloqueado') { const res = `${C.lugar} · ${C.resumen}`; txt(res.length > maxc ? res.slice(0, maxc - 3) + '...' : res, tit, y + 10 * p, ps, 'rgba(58,42,24,.8)', { sombra: false });
       const sc = st === 'cerrado' ? 'rgb(190,40,40)' : 'rgb(40,110,60)', ss = st === 'cerrado' ? 'CERRADO' : 'ABIERTO'; ctx.strokeStyle = sc; ctx.lineWidth = p; const sw = ss.length * 6 * p + 6 * p; ctx.strokeRect(fx0 + fw - sw - 10 * p, y - 3 * p, sw, 13 * p); txt(ss, fx0 + fw - 13 * p, y, p, sc, { align: 'r', sombra: false }); }
@@ -19977,7 +20027,7 @@ const planoCalendario = (C, est) => ({ d: 3.2, negro: true, musica: null, actore
 ESC.manana = id => {
   const C = CASOS.find(C => C.id === id), D = DIAS[id], gente = () => [aRam(150, 620, {}), aNpc('rosa', -150, 760), aNpc('tetera', 470, 744, { happy: true }, { flip: true })];
   let t0 = 1.2; const subs = D.cuartel.map(([w, s, f]) => { const S = [t0, w, s, f || {}]; t0 += 1 + s.length / 24; return S; });
-  const planos = [planoCalendario(C, D.est), ...D.planos(),
+  const planos = [...(C.episodio ? [] : [planoCalendario(C, D.est)]), ...D.planos(),
     { d: 2.2, zona: 'cuartel', hora: D.hora, x: -150, zoom: 2.6, zc: 760, yc: -30, sy: 40, actores: () => [aNpc('rosa', -150, 760, { wide: true })], fx: [[.1, sfxTelefono]], encima: t => cineOno('¡RIIING!', -40, 120, 740, t, .1, '#ff6a5a', 1.6) },
     { d: t0 + .6, x: 120, zoom: 1.4, zc: 660, sy: 100, actores: gente, subs, musica: 'cuartel' }];
   if (D.nueva) planos.push({ d: 3.6, x: 150, zoom: 3.0, zc: 620, yc: -40, sy: 20, musica: 'creditos', blanco: t => 1 - t / .35, fx: [[0, () => sfxEspia(1.5)]],
@@ -19990,8 +20040,8 @@ function siguienteDia() {
   const id = casoSiguiente(); if (!id || casoHoy() || !DIAS[id]) return;
   sfxZambullida();
   cine(ESC.manana(id), () => { const D = DIAS[id]; abreCaso(id); G.hora = D.hora; G.zonaOpt = {}; G.ents = []; G.bocas = []; G.proj = []; G.arcos = []; G.peligros = [];
-    if (D.rFlag) PRG.f[D.rFlag] = true; if (D.nueva) darHerramienta(D.nueva); PRG.f.herrSel = D.equipo[D.equipo.length - 1];
-    llega(); guarda(); decir([['narr', `EXPEDIENTE ${id} ABIERTO: ${CASOS.find(C => C.id === id).titulo}. EQUIPO DE HOY: ${D.equipo.map(h => HERR[h].corto).join(', ')}.`]]); });
+    if (D.rFlag) PRG.f[D.rFlag] = true; if (D.alAbrir) D.alAbrir(); if (D.nueva) darHerramienta(D.nueva); PRG.f.herrSel = D.equipo[D.equipo.length - 1];
+    llega(); guarda(); decir([['narr', `${CASOS.find(C => C.id === id).episodio ? 'EPISODIO' : 'EXPEDIENTE ' + id} ABIERTO: ${CASOS.find(C => C.id === id).titulo}. EQUIPO DE HOY: ${D.equipo.map(h => HERR[h].corto).join(', ')}.`]]); });
 }
 
 /* =====================================================================
@@ -20004,6 +20054,8 @@ function siguienteDia() {
      · la cocina de Brasa y Bruma: «DESTAPAR LA OLLA» (Teo no la toca nunca).
    Antes del modo libre, esas cosas solo dan una pista. Cada uno vencido se apunta en PRG.f.secretos (y en el archivo).
    ===================================================================== */
+/* un jefe en una cinemática: su sprite (o, si es un personaje del elenco, como el Doctor Beige, su dibujo de siempre) */
+function jefeCine(id, f, x, y, z, o = {}) { const D = JEFES[id]; return D.actorCine ? D.actorCine(f, x, y, z, o) : aJefe(D.cara(f), x, y, z, D.k * (o.k ?? 1), o); }
 /* el molde: aparece (crece desde el suelo con un temblor), su cartel y la conversación */
 function escenaSale(id, o) {
   const D = JEFES[id], [x, y, z] = o.pos, cara = f => D.cara(f), cam = { x: o.camX ?? (x + o.ram[0]) / 2, zoom: o.zoom ?? 1.6, zc: o.zc ?? z, sy: o.sy ?? 120 };
@@ -20011,17 +20063,17 @@ function escenaSale(id, o) {
     { d: 2.6, zona: o.zona, hora: o.hora, ...cam, sacude: t => t > .5 ? 3 : 0, al: o.al, actores: () => [aRam(o.ram[0], o.ram[1], { wide: true }), ...(o.gente ? o.gente(0) : [])],
       encima: t => cineOno(o.ono1 || '¡GLU GLU!', x, (y || 0) + 120, z, t, .5, '#bfe8ff', 1.2), fx: [[.5, sfxGlub]] },
     { d: 2.4, x, zoom: (o.zoom ?? 1.6) + .7, zc: z, sy: o.sy2 ?? 60, sacude: t => t < 1.2 ? 5 : 0,
-      actores: t => [aJefe(cara({ wide: t < .6, talk: t > .6 }), x, y || 0, z, D.k, { sy: .1 + .9 * sm(clamp(t / .7)), sombra: D.sombra })], fx: [[.3, sfxPuff], [.4, sfxRugido]],
+      actores: t => [jefeCine(id, { wide: t < .6, talk: t > .6 }, x, y || 0, z, { sy: .1 + .9 * sm(clamp(t / .7)), sombra: D.sombra })], fx: [[.3, sfxPuff], [.4, sfxRugido]],
       encima: t => cineOno(o.ono2 || '¡AAAH!', x, (y || 0) + D.h + 40, z, t, .5, '#ffd84a', 1.4) },
-    { d: 3.0, x, zoom: (o.zoom ?? 1.6) + .3, zc: z, sy: o.sy3 ?? 110, musica: 'jefe', fx: [[0, sfxJefe]], actores: () => [aJefe(cara({ talk: true }), x, (y || 0) + Math.abs(Math.sin(G.rt * 6)) * 5, z, D.k)], card: { s1: D.nombre, s2: D.lema, t0: .15, col: o.col } },
-    { d: o.dur ?? 9, ...cam, musica: 'jefe', actores: t => [aJefe(cara({ talk: Math.floor(t * 8) % 2 === 0 }), x, y || 0, z, D.k), aRam(o.ram[0], o.ram[1], { p: t > (o.dur ?? 9) - 2 ? 'guard' : 'stand', angry: t > (o.dur ?? 9) - 2 }), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
+    { d: 3.0, x, zoom: (o.zoom ?? 1.6) + .3, zc: z, sy: o.sy3 ?? 110, musica: 'jefe', fx: [[0, sfxJefe]], actores: () => [jefeCine(id, { talk: true }, x, (y || 0) + Math.abs(Math.sin(G.rt * 6)) * 5, z)], card: { s1: D.nombre, s2: D.lema, t0: .15, col: o.col } },
+    { d: o.dur ?? 9, ...cam, musica: 'jefe', actores: t => [jefeCine(id, { talk: Math.floor(t * 8) % 2 === 0 }, x, y || 0, z), aRam(o.ram[0], o.ram[1], { p: t > (o.dur ?? 9) - 2 ? 'guard' : 'stand', angry: t > (o.dur ?? 9) - 2 }), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
   ] };
 }
 function escenaCae(id, o) {
   const D = JEFES[id], [x, y, z] = o.pos;
   return { musica: 'titulo', planos: [
     { d: o.dur ?? 9, zona: o.zona, x: o.camX ?? (x + o.ram[0]) / 2, zoom: o.zoom ?? 1.9, zc: o.zc ?? z, sy: o.sy ?? 110, al: o.al,
-      actores: t => [aJefe(D.cara(o.cara ? o.cara(t) : { happy: t > 2 }), x, y || 0, z, D.k * (o.k ?? 1)), aRam(o.ram[0], o.ram[1], {}), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
+      actores: t => [jefeCine(id, o.cara ? o.cara(t) : { happy: t > 2 }, x, y || 0, z, { k: o.k }), aRam(o.ram[0], o.ram[1], {}), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
   ] };
 }
 Object.assign(ESC, {
@@ -20499,6 +20551,22 @@ function cCocina(at, s, c, q) {
   if (s % 3) mPulsa(TAR.ch[k], at, q * .9, .6, 'p25'); mPand(at, s % 3 ? .45 : .9);
   if (c >= 2) for (const [, n, d] of notasEn(TAR.mel[k], s)) mAcordeon(n, at, d * q * .9, .9);
 }
+/* la Isla Gris: «EL TEMA DE RAMIRO, EN MENOR (LA ISLA GRIS)»: el riff despacio, con trémolo, sobre un colchón de olas y el bajo de espías */
+function cIsla(at, s, c, q) {
+  const k = c % 4;
+  if (s === 0) { mPad(ESPIA, at, q * 16, 1.4, 'sine'); mBajo(40 + [0, 0, 3, -2][k], at, q * 7, .8); } if (s === 8) mBajo(47 + [0, 0, 3, -2][k], at, q * 7, .6);
+  if (s % 4 === 2) nz(at, .5, { type: 'lowpass', f: 600, vol: .02 }, AU2.mus);   // la ola
+  if (c >= 2 && s % 2 === 0) for (const [, n, d] of notasEn(RT.riff, (c % 4) * 8 + s / 2)) mSurf(n - 12, at, d * q * 2, .7, q);
+}
+/* la guarida: «MÚSICA DE ESPERA DE SINERGIA S.A.»: vibráfono de ascensor, bajo que no se mueve y un pitido de fax cada cuatro compases */
+const MUZAK = { ch: [[60, 64, 67, 71], [57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65]], mel: [[[0, 76, 4], [4, 74, 4], [8, 72, 8]], [[0, 71, 8], [8, 72, 8]], [[0, 74, 4], [4, 76, 4], [8, 77, 8]], [[0, 74, 16]]] };
+function cGuarida(at, s, c, q) {
+  const k = c % 4, ch = MUZAK.ch[k];
+  if (s === 0 || s === 8) mBajo(ch[0] - 12, at, q * 7, .6); if (s % 4 === 0) mHat(at, .25); if (s === 4 || s === 12) mAro(at, .4);
+  if (s === 0) for (const n of ch) mVibra(n, at, q * 14, .45);
+  for (const [, n, d] of notasEn(MUZAK.mel[k], s)) mVibra(n + 12, at, d * q, .7);
+  if (c % 4 === 3 && s === 14) tn(2100, at, .3, .015, 'square', null, AU2.mus);   // el fax
+}
 /* ---------- las canciones ---------- */
 const CANC = {
   pelea: { nombre: 'EL TEMA DE RAMIRO (VERSIÓN EXTENDIDA)', bpm: 150, div: 4, bar: 16, len: 24, vuelta: 2, g: 0.78, paso: cPelea },
@@ -20516,6 +20584,8 @@ const CANC = {
   mansion: { nombre: 'EL VALS DE LOS ULLOA', bpm: 112, div: 2, bar: 6, len: 16, vuelta: 4, g: 0.54, paso: cMansion },
   teatro: { nombre: 'OBERTURA DEL TEATRO PRINCIPAL', bpm: 116, div: 4, bar: 16, len: 8, vuelta: 0, g: 0.75, paso: cTeatro },
   casa: { nombre: 'LO-FI DE ANDAR POR CASA', bpm: 78, div: 4, bar: 16, len: 8, vuelta: 4, g: 0.97, paso: cCasa },
+  isla: { nombre: 'EL TEMA DE RAMIRO, EN MENOR (LA ISLA GRIS)', bpm: 96, div: 4, bar: 16, len: 8, vuelta: 2, g: 0.63, paso: cIsla },
+  guarida: { nombre: 'MÚSICA DE ESPERA DE SINERGIA S.A.', bpm: 92, div: 4, bar: 16, len: 8, vuelta: 0, g: 0.9, paso: cGuarida },
   cocina: { nombre: 'TARANTELA DE LOS FOGONES', bpm: 138, div: 3, bar: 6, len: 16, vuelta: 2, g: 0.72, paso: cCocina },
 };
 const cancQ = C => 60 / C.bpm / C.div;
@@ -20555,6 +20625,7 @@ const MAPA = { sel: 'parque', pag: 0 };
 /* el nombre corto de cada zona en el pergamino y si va encima (-1) o debajo (1) del círculo */
 const MAPA_ROT = { ribera: ['RIBERA', 1], plaza: ['PLAZA', -1], calle: ['CALLE', 1], molienda: ['MOLIENDA', -1], parque: ['PARQUE', -1], cuartel: ['CUARTEL', 1], reserva: ['INVERNADERO', -1], playa: ['PLAYA', 1],
   teatro: ['TEATRO', -1], cocina: ['BRASA Y BRUMA', 1], estudio: ['TEO', 1], piso: ['CUARTO B', 1], hotel: ['MEDIALUNA', -1], ulloa: ['MANSIÓN ULLOA', 1] };
+const mapaNodos = () => Object.entries(MAPA_N).filter(([z]) => !(typeof MAPA_OCULTO !== 'undefined' && MAPA_OCULTO[z] && MAPA_OCULTO[z]()));
 const mapaVisitada = z => !!(PRG.f.visitadas && PRG.f.visitadas[z]);
 function mapaAbre() {
   if (!PRG.f.mapa) { fxNota('AÚN NO TIENES EL MAPA DE LAS TUBERÍAS', 1.6); sfxNo(); return; }
@@ -20567,7 +20638,7 @@ function mapaTick(hit) {
   if (MAPA.pag) return;
   for (const [k, dx, dy] of [['L', -1, 0], ['R', 1, 0], ['U', 0, -1], ['D', 0, 1]]) if (hit[k]) {
     const [x0, y0] = MAPA_N[MAPA.sel]; let best = null, bs = 1e9;
-    for (const [z, [x, y]] of Object.entries(MAPA_N)) { if (z === MAPA.sel) continue; const ex = x - x0, ey = (y - y0) * .8, d = Math.hypot(ex, ey), dot = (ex * dx + ey * dy) / (d || 1); if (dot < .35) continue; const sc = d / dot; if (sc < bs) { bs = sc; best = z; } }
+    for (const [z, [x, y]] of mapaNodos()) { if (z === MAPA.sel) continue; const ex = x - x0, ey = (y - y0) * .8, d = Math.hypot(ex, ey), dot = (ex * dx + ey * dy) / (d || 1); if (dot < .35) continue; const sc = d / dot; if (sc < bs) { bs = sc; best = z; } }
     if (best) { MAPA.sel = best; sfxTic(2); } }
   if (hit.act || hit.atk) { const z = MAPA.sel; if (z === mapaDe(G.zona) || !mapaVisitada(z)) { sfxNo(); return; } viajeA(z); }
 }
@@ -20588,7 +20659,8 @@ function mapaObjetivos() {
   if (hoy === '006') S.add(F.hidrante ? 'cuartel' : 'calle');
   if (hoy === '007') S.add('teatro');
   if (hoy === '008') S.add(F.crecida ? 'cuartel' : 'ribera');
-  if (F.final) for (const X of SECRETOS) if (!F.secretos[X.id]) S.add(mapaDe(X.zona));
+  if (F.final) for (const X of SECRETOS) if (!F.secretos[X.id] && (X.zona !== 'azotea' || EPIS_HECHO('graznar'))) S.add(mapaDe(X.zona));
+  if (hoy === 'E1' && !F.gCalle) S.add('calle');
   return S;
 }
 /* la tapa de alcantarilla con la gota de A.G.U.A. (se pinta en el suelo de cada zona exterior) */
@@ -20611,14 +20683,14 @@ function hudMapa() {
   txt('RÍO', mx + mw * .055, my + mh * .1, p, '#2a4a66', { align: 'c', sombra: false }); txt('MAR', mx + mw * .985, my + mh * .1, p, '#2a4a66', { align: 'c', sombra: false });
   /* las tuberías de A.G.U.A. (en azul, discontinuas: todas pasan por el cuartel) y los caminos (en marrón) */
   ctx.setLineDash([4 * p, 3 * p]); ctx.strokeStyle = 'rgba(60,120,170,.55)'; ctx.lineWidth = 2 * p;
-  for (const z of Object.keys(MAPA_N)) if (z !== 'cuartel') { const a = P(...MAPA_N.cuartel), b = P(...MAPA_N[z]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0], b[1] + (b[1] < a[1] ? mh * .04 : 0)); ctx.lineTo(b[0], b[1] + (b[1] < a[1] ? mh * .04 : 0)); ctx.stroke(); }
+  for (const [z] of mapaNodos()) if (z !== 'cuartel') { const a = P(...MAPA_N.cuartel), b = P(...MAPA_N[z]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0], b[1] + (b[1] < a[1] ? mh * .04 : 0)); ctx.lineTo(b[0], b[1] + (b[1] < a[1] ? mh * .04 : 0)); ctx.stroke(); }
   ctx.setLineDash([]); ctx.strokeStyle = 'rgb(156,118,74)'; ctx.lineWidth = 4 * p; ctx.lineCap = 'round';
-  for (const [a, b] of MAPA_CAMINOS) { const A = P(...MAPA_N[a]), B = P(...MAPA_N[b]); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); }
+  const vis_ = new Set(mapaNodos().map(([z]) => z)); for (const [a, b] of MAPA_CAMINOS.filter(([a, b]) => vis_.has(a) && vis_.has(b))) { const A = P(...MAPA_N[a]), B = P(...MAPA_N[b]); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); }
   /* el estanque del parque */
   { const c = P(.71, .7); ctx.fillStyle = 'rgb(126,176,206)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], mw * .05, mh * .045, 0, 0, TAU); ctx.fill(); }
   /* las zonas */
-  const obj = mapaObjetivos(), r = 8 * p, COL = { ribera: '#7fae6a', plaza: '#d49a5a', calle: '#a08a7a', molienda: '#8a5a3a', parque: '#5f9e5a', cuartel: '#4a8a9a', reserva: '#6ab08a', playa: '#e8c47a', teatro: '#a8303c', cocina: '#8a8f98', estudio: '#b07a50', piso: '#7a5a8e', hotel: '#5a3c7a', ulloa: '#4a4658' };
-  for (const [z, [x, y]] of Object.entries(MAPA_N)) { const [cx, cy] = P(x, y), vis = mapaVisitada(z), sel = MAPA.sel === z;
+  const obj = mapaObjetivos(), r = 8 * p, COL = { ribera: '#7fae6a', plaza: '#d49a5a', calle: '#a08a7a', molienda: '#8a5a3a', parque: '#5f9e5a', cuartel: '#4a8a9a', reserva: '#6ab08a', playa: '#e8c47a', teatro: '#a8303c', cocina: '#8a8f98', estudio: '#b07a50', piso: '#7a5a8e', hotel: '#5a3c7a', ulloa: '#4a4658', isla: '#9a9aa4' };
+  for (const [z, [x, y]] of mapaNodos()) { const [cx, cy] = P(x, y), vis = mapaVisitada(z), sel = MAPA.sel === z;
     ctx.fillStyle = '#2a2018'; ctx.beginPath(); ctx.arc(cx, cy, r + p, 0, TAU); ctx.fill(); ctx.fillStyle = vis ? COL[z] : 'rgb(170,160,140)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
     if (TAPAS[z].puerta) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(cx - 2 * p, cy - 3 * p, 4 * p, 6 * p); } else { ctx.fillStyle = 'rgb(58,60,64)'; ctx.beginPath(); ctx.arc(cx, cy, 4 * p, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(120,190,236)'; ctx.fillRect(cx - p, cy - p, 2 * p, 2 * p); }
     if (sel && Math.floor(t * 3) % 2 === 0) { ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 2 * p; ctx.beginPath(); ctx.arc(cx, cy, r + 4 * p, 0, TAU); ctx.stroke(); }
@@ -20638,11 +20710,230 @@ function hudMapa() {
 function hudGuaridas(mx, my, mw, mh, p) {
   ctx.fillStyle = 'rgb(40,34,30)'; ctx.fillRect(mx, my, mw, mh); ctx.strokeStyle = 'rgb(150,120,80)'; ctx.lineWidth = 2 * p; ctx.strokeRect(mx + p, my + p, mw - 2 * p, mh - 2 * p);
   txt('GUARIDAS Y SITIOS CERRADOS · AÚN NO HAY TUBERÍA', mx + 10 * p, my + 8 * p, hpx(1.1), '#ffd84a');
-  const n = GUARIDAS.length, fila = (mh - 34 * p) / n;
-  GUARIDAS.forEach(([sitio, ep], i) => { const y = my + 26 * p + i * fila;
+  const L = GUARIDAS.filter(([, ep]) => !(ep === 'LICENCIA PARA GRAZNAR' && EPIS_HECHO('graznar'))), n = L.length, fila = (mh - 34 * p) / n;
+  L.forEach(([sitio, ep], i) => { const y = my + 26 * p + i * fila;
     ctx.fillStyle = 'rgb(200,170,90)'; ctx.fillRect(mx + 12 * p, y + 2 * p, 6 * p, 5 * p); ctx.strokeStyle = 'rgb(200,170,90)'; ctx.lineWidth = p; ctx.beginPath(); ctx.arc(mx + 15 * p, y + 2 * p, 2 * p, PI, 0); ctx.stroke();   // el candado
     txt(sitio, mx + 24 * p, y, hpx(.9), 'rgba(255,255,255,.85)'); txt(`SE ABRE CON «${ep}»`, mx + mw - 10 * p, y, hpx(.8), 'rgba(255,216,74,.7)', { align: 'r' }); });
 }
+
+/* =====================================================================
+   ARCHIVOS DE A.G.U.A. · LOS EPISODIOS (después del primer año: las películas de la serie, jugables)
+   Un episodio es un expediente más (CASOS, con episodio: true): se llega durmiendo en el estanque cuando acaba el año,
+   su «mañana» es el prólogo de la película y el teléfono rojo, y al cerrarse abre sus sitios (las guaridas del mapa) y lo que
+   la serie cuenta después. PRG.f.epis[id] = 'hecho'.
+     E1 · LICENCIA PARA GRAZNAR  el estanque a las 23:47 (dos becarios con un vecino gris); el cuartel; la calle Almagre al
+          amanecer, detrás del periódico (la furgoneta de Sinergia deja gris a Iván); el parachoques; la Isla Gris (el muelle y
+          la caja de cartón); la guarida (la baldosa, la gelatina, el monólogo); la alarma; EL DOCTOR BEIGE; la palanca
+          (el rayo arcoíris devuelve el color a los vecinos); el botón que no hay que pulsar; el paraguas; el epílogo.
+          Al acabar: la Isla Gris y la guarida en el mapa, y la azotea del Hotel Medialuna (con su lavadora).
+   ===================================================================== */
+const EPIS_HECHO = id => !!(PRG.f.epis && PRG.f.epis[id] === 'hecho');
+const EPISODIOS = { E1: 'graznar' };
+CASOS.push({ id: 'E1', episodio: true, titulo: 'LICENCIA PARA GRAZNAR', fecha: 'UN AÑO DESPUÉS', lugar: 'LA CALLE ALMAGRE · LA ISLA GRIS', resumen: 'Vecinos convertidos en objetos grises. Un archivador al que ascendieron.' });
+/* ---------- los sitios del episodio ---------- */
+Object.assign(ZONAS, {
+  isla: { nombre: 'LA ISLA GRIS', sub: 'EL MUELLE DE SINERGIA', x0: -900, x1: 900, z0: 650, z1: 880, cam: { zc: 760, zoom: 1.6, yc: -60, sy: 150 }, cx: [-500, 500],
+    amb: 'mar', musica: 'isla', pinta: 'graznar',
+    draw: (t, items) => drawIsla(t, { shore: true, items: put_ => { for (const [x, z, h] of CAJAS_MUELLE) put_(z, () => box3({ x0: x - 22, x1: x + 22, y0: -(h ?? 44) - (h ? 44 : 0), y1: h ? -44 : 0, z0: z - 20, z1: z + 20 }, { front: [196, 150, 96], top: [214, 172, 116], left: [166, 120, 74], right: [166, 120, 74] })); items(put_); } }) },
+  guarida: { nombre: 'LA GUARIDA DE SINERGIA', sub: 'LA TORRE DE LA ISLA GRIS', interior: true, x0: -740, x1: 740, z0: 260, z1: 540, cam: { zc: 420, zoom: 1.45, yc: -60, sy: 140 }, cx: [-420, 420],
+    amb: 'cuartel', musica: 'guarida', pinta: 'graznar',
+    draw: (t, items) => guaridaJuego(t, items) },
+});
+PINTURAS.graznar = ['AMUEBLANDO LA OFICINA DEL DOCTOR BEIGE', [() => guaridaPaint(), () => { paintIsland(); utileriaGPaint(); }]];
+const CAJAS_MUELLE = [[350, 780], [410, 800], [380, 760, 46]];
+TAPAS.isla = { x: 0, z: 760 }; TAPAS.guarida = { x: -600, z: 420, puerta: true };
+MAPA_N.isla = [.93, .88]; MAPA_ROT.isla = ['ISLA GRIS', -1]; MAPA_PADRE.guarida = 'isla'; MAPA_CAMINOS.push(['playa', 'isla']);
+const MAPA_OCULTO = { isla: () => !EPIS_HECHO('graznar') };
+/* la guarida en el juego: el rayo, la consola, la silla del Doctor, la gelatina y los vecinos grises en sus pedestales */
+function guaridaJuego(t, items) {
+  const F = PRG.f, rescate = F.gArcoiris ? clamp((G.rt - (G.gArcoT ?? -9)) / 2) : 0;
+  drawGuarida(t, { dark: !!G.alarma && !F.drbeige, chair: F.gTrampa ? 1 : 0, ray: { charge: F.gArcoiris ? 0 : .5, alarm: !!G.alarma, rainbow: F.gArcoiris && !F.gBoton }, con: { lev: F.gArcoiris ? 1 : 0, cap: F.gBoton ? 1 : 0, press: !!F.gBoton },
+    items: put_ => {
+      /* la baldosa NO PISAR */
+      put_(GU.JEL.z + 80, () => { const x = GU.JEL.x, z = GU.JEL.z, P = poly3([[x - 40, -.4, z - 30], [x + 40, -.4, z - 30], [x + 40, -.4, z + 30], [x - 40, -.4, z + 30]]); if (P) { ctx.fillStyle = F.gTrampa ? 'rgb(200,60,50)' : 'rgb(220,190,60)'; ctx.fill(P); } });
+      if (G.qte) put_(GU.JEL.z - GU.JEL.d / 2, () => jellyBox(G.rt, { drop: 1, wob: .3 + G.qte.n * .12 }));
+      /* los becarios de los cubículos (de espaldas, tecleando) mientras no suena la alarma */
+      if (!G.alarma && !F.drbeige) for (const [i, [x, z]] of BEC_TECLEAN.entries()) put_(z, () => pxDraw('becario', { blink: (G.rt * .4 + i * .2) % 1 < .05 }, x, Math.floor(G.rt * 8 + i) % 2, z, {}));
+      /* los vecinos convertidos, en su estantería de trofeos (el arcoíris les devuelve el color) */
+      if (rescate < 1) for (const [x, z, id] of GU.TRO) put_(z, () => { box3({ x0: x - 30, x1: x + 30, y0: -20, y1: 0, z0: z - 24, z1: z + 24 }, { front: [80, 80, 86], top: [110, 110, 116] }); zapDraw(id, { wide: rescate > 0 }, x, 20, z, 1 - rescate, { rainbow: true }); });
+      items(put_);
+    } });
+}
+const BEC_TECLEAN = [[-620, 600], [-490, 600], [-360, 600], [-560, 800], [-300, 800]];
+/* ---------- el día del episodio (su «mañana»: el prólogo de la película) ---------- */
+DIAS.E1 = { hora: 7.4, est: '', equipo: ['migas', 'fedora', 'paraguas', 'silbato'], alAbrir: () => { PRG.f.periodico = true; asegura('guarida'); },
+  planos: () => [
+    { d: 7.8, zona: 'parque', hora: 23.8, x: 3400, zoom: 1.6, zc: 760, sy: 100, musica: null, al: () => { G.zonaOpt = {}; },
+      actores: t => { const x = lerp(2700, 4300, clamp(t / 7.6)), mv = { legL: Math.floor(t * 8) % 2 ? 2 : 0 };
+        return [aFlota(ESTQ.x, ESTQ.z, { coat: 'none', blink: t < 3.6, wide: t > 3.6 }, { bob: Math.sin(t * 2) }), aNpc('becario', x - 60, 600, mv), aNpc('becario', x + 60, 600, mv),
+          aDibuja(601, () => plasticDraw('anselmo', {}, x, 30, 601, { rot: Math.PI / 2 }))]; },
+      subs: [[.3, 'narr', 'EL ESTANQUE DEL PARQUE. LAS 23:47. UN AÑO DESPUÉS.'], [2.4, 'becario', '¿Y ese pato?'], [4.0, 'becario', 'Es un pato. Los patos no ven nada.'], [6.2, 'ramiro', 'Cuac.', { coat: 'none' }]] },
+    { d: 4.6, x: ESTQ.x + 30, zoom: 3.4, zc: ESTQ.z, yc: -20, sy: 30,
+      actores: t => t < 1.2 ? [aFlota(ESTQ.x, ESTQ.z, { coat: 'none' }, { bob: Math.sin(t * 2) - t * 10 })] : t < 2.2 ? [] : [aFlota(ESTQ.x, ESTQ.z, { angry: true }, { bob: Math.sin(t * 2) })],
+      encima: t => { cineOno('¡GLUB!', ESTQ.x, 20, ESTQ.z, t, 1.1, '#bfe8ff'); cineOno('¡FLOP!', ESTQ.x, 60, ESTQ.z, t, 2.2, '#ffffff'); }, fx: [[1.1, sfxZambullida], [2.2, sfxPuff]],
+      subs: [[2.6, 'ramiro', 'Esto huele a sinergia.', { angry: true }]] },
+    { d: 3.6, negro: true, musica: 'creditos', fx: [[0, () => sfxEspia(2)]], card: { s1: 'LICENCIA PARA GRAZNAR', s2: 'EPISODIO 1 · DESPUÉS DEL PRIMER AÑO', t0: .2, col: '#ffd84a' } },
+  ],
+  cuartel: [['rosa', 'Llega tarde, Lagos.'], ['ramiro', 'Lagos. Ramiro Lagos.'], ['rosa', 'Ya sé cómo se llama. Trabaja aquí.'],
+    ['rosa', 'Vecinos convertidos en objetos grises. Y un nombre: el Doctor Beige. Un archivador normal... hasta que lo ascendieron.'],
+    ['tetera', 'Le he planchado el periódico de los agujeros, cielo. Y lleve el paraguas: las islas tienen ventanas.', { happy: true }],
+    ['rosa', 'Al amanecer, vigile la calle Almagre. Delante de Molienda. Escondido.']] };
+/* ---------- el objetivo del episodio ---------- */
+function objetivoEpisodio() {
+  const F = PRG.f;
+  if (!F.gCalle) return F.gCalleVisto ? 'LOS BECARIOS DE SINERGIA: DELANTE DE MOLIENDA' : G.zona === 'calle' ? 'DELANTE DE MOLIENDA: ESCÓNDETE DETRÁS DEL PERIÓDICO Y VIGILA' : 'VE A LA CALLE ALMAGRE, DELANTE DE MOLIENDA';
+  if (!F.gMuelle) return 'LA ISLA GRIS: LIMPIA EL MUELLE';
+  if (!F.gCaja) return 'MÉTETE EN UNA CAJA DE SINERGIA (EN EL MUELLE)';
+  if (!F.gTrampa) return 'DENTRO DE LA CAJA: CRUZA LA OFICINA HACIA LA CONSOLA';
+  if (!F.drbeige) return G.qte ? '¡ROMPE LA GELATINA! (GOLPE, MUCHAS VECES)' : !F.gAlarma ? '¡ALARMA! LOS BECARIOS DE LA OFICINA' : 'EL DOCTOR BEIGE';
+  if (!F.gArcoiris) return 'LA CONSOLA: TIRA DE LA PALANCA «INVERTIR SINERGIA»';
+  return 'LA CONSOLA: EL BOTÓN «AUTODESTRUCCIÓN · NO PULSAR»';
+}
+/* ---------- lo que hay en cada sitio durante el episodio ---------- */
+function episodioCosas(L) {
+  const F = PRG.f, z = G.zona;
+  if (casoHoy() !== 'E1') return;
+  if (z === 'calle' && !F.gCalle) L.push({ x: 9300, z: 600, label: 'ESCONDERSE DETRÁS DEL PERIÓDICO Y VIGILAR', r: 140, rz: 80, actor: { z: 600, draw: () => cosaBrillo(9300, 20, 600, '255,240,180') },
+    accion: () => F.gCalleVisto ? decir([['narr', '¡LOS BECARIOS DE LA FURGONETA SIGUEN AHÍ!']], () => empiezaEncuentro('gCalle')) : cine(ESC.gCalle(), () => { F.gCalleVisto = true; guarda(); empiezaEncuentro('gCalle'); }) });
+  if (z === 'isla' && F.gMuelle && !F.gCaja) L.push({ x: 380, z: 740, label: 'METERSE EN UNA CAJA DE SINERGIA', r: 120, rz: 80, actor: { z: 742, draw: () => cosaBrillo(380, 30, 742, '255,230,170') },
+    accion: () => cine(ESC.gCaja(), () => { F.gCaja = true; llegaTrasCine(); guarda(); }) });
+  if (z === 'guarida' && F.drbeige && !F.gArcoiris) L.push({ x: 425, z: 540, label: 'TIRAR DE LA PALANCA: «INVERTIR SINERGIA»', r: 120, rz: 90, actor: null,
+    accion: () => cine(ESC.gArcoiris(), () => { F.gArcoiris = true; G.gArcoT = G.rt; guarda(); }) });
+  if (z === 'guarida' && F.gArcoiris && !F.gBoton) L.push({ x: 470, z: 540, label: 'PULSAR EL BOTÓN «AUTODESTRUCCIÓN · NO PULSAR»', r: 120, rz: 90, actor: null,
+    accion: () => { F.gBoton = true; cine(ESC.gHuida(), finEpisodioGraznar); } });
+}
+/* al entrar: la isla (el muelle), la guarida con la caja (el becario de la bienvenida y la baldosa) */
+function episodioAlEntrar(z) {
+  const F = PRG.f; if (casoHoy() !== 'E1') return;
+  if (z === 'isla' && F.gFurgo && !F.gMuelle) decir([['ramiro', 'Una isla con forma de grapadora. Qué sutil.'], ['narr', '¡LOS BECARIOS DEL MUELLE TE HAN VISTO!']], () => empiezaEncuentro('gMuelle'));
+  if (z === 'guarida' && F.gCaja && !F.gTrampa) { G.R.caja = true; G.saludo = false; }
+  /* si ha caído en la guarida, vuelve a la oficina: la reunión de emergencia sigue (o el Doctor le espera) */
+  if (z === 'guarida' && F.gTrampa && !F.drbeige && !G.qte) { G.alarma = true; decir([['becario', '¡Ahí está otra vez! ¡A la sala de reuniones!', { wide: true }]], () => F.gAlarma ? cine(ESC.beigeSale(), () => empiezaEncuentro('drbeige')) : empiezaEncuentro('gAlarma')); }
+}
+/* cada paso del episodio que no es una cosa: el saludo del becario, la baldosa y la gelatina */
+function episodioTick(R, hit) {
+  const F = PRG.f; if (G.zona !== 'guarida' || casoHoy() !== 'E1') return false;
+  if (R.caja && !G.saludo && R.x > -420) { G.saludo = true; decir([['becario', '¿Eres el nuevo? Aquí no se ríe.'], ['ramiro', 'Cuac.'], ['becario', 'Eso ha sido casi una risa. Siga.']]); return true; }
+  if (R.caja && !F.gTrampa && R.x > GU.JEL.x - 50) { R.caja = false; F.gTrampa = true; R.x = GU.JEL.x; R.z = clamp(GU.JEL.z, ZN().z0, ZN().z1); cine(ESC.gGelatina(), () => { G.qte = { n: 0, need: 12 }; guarda(); }); return true; }
+  /* la gelatina: a golpes (o saltando) hasta que revienta */
+  if (G.qte) { if (hit.atk || hit.jump || hit.spc) { G.qte.n++; sacude(2); sfxPloc(.6); fxOno(['¡ÑIC!', '¡BLOB!', '¡ÑAC!'][G.qte.n % 3], R.x + (G.rng() - .5) * 60, 90, R.z, '#a0f080', .4); }
+    if (G.qte.n >= G.qte.need) { G.qte = null; sacude(14); sfxBoom(); fxOno('¡SPLOTCH!', R.x, 110, R.z, '#a0f080', 1.4); fxSalpica(R.x, 40, R.z, 2.4, false, false); G.alarma = true;
+      decir([['becario', '¡Alto! ¡Rellene el formulario de fuga!', { wide: true }]], () => empiezaEncuentro('gAlarma')); }
+    return true; }
+  return false;
+}
+/* el final: el epílogo, el sello y lo que se abre */
+function finEpisodioGraznar() {
+  cine(ESC.gEpilogo(), () => { const F = PRG.f; llegaTrasCine(); (F.epis || (F.epis = {})).graznar = 'hecho'; G.alarma = false; G.R.caja = false; F.visitadas.isla = true; F.visitadas.guarida = true;
+    cierraCaso('E1'); G.hora = 9; guarda();
+    decir([['narr', 'EPISODIO 1 CERRADO. LA ISLA GRIS Y LA GUARIDA YA SALEN EN EL MAPA.'], ['narr', 'Y EN EL HOTEL MEDIALUNA, DOÑA PAZ HA ABIERTO LA PUERTA DE LA AZOTEA. ALGUIEN ESTÁ MONTANDO UNA ANTENA...']]); });
+}
+/* una cinemática que acaba en otra zona: se llega de verdad (se limpia la pelea y salta lo que pase al entrar) */
+function llegaTrasCine() { G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.bocas = []; G.peligros = []; G.sombrero = null; llega(); }
+/* ---------- los encuentros del episodio ---------- */
+Object.assign(ENCUENTROS, {
+  gCalle: { zona: 'calle', olas: [['becario', 'becario', 'becario'], ['becario', 'becario', 'becario', 'becario']], de: 'lado', titulo: ['¡BECARIOS DE SINERGIA!', '¡PELEA!'],
+    fin: () => cine(ESC.gFurgo(), () => { PRG.f.gCalle = true; PRG.f.gFurgo = true; G.hora = 19.2; llegaTrasCine(); guarda(); }) },
+  gMuelle: { zona: 'isla', olas: [['becario', 'becario', 'becario'], ['becario', 'becario', 'becario', 'becario', 'becario']], de: 'lado', titulo: ['EL MUELLE', '¡PELEA!'],
+    fin: () => { PRG.f.gMuelle = true; guarda(); decir([['narr', 'EN EL MUELLE QUEDAN CAJAS DE SINERGIA VACÍAS. CON DOS RANURAS. DEL TAMAÑO DE UN PATO.']]); } },
+  gAlarma: { zona: 'guarida', olas: [['becario', 'becario', 'becario', 'becario'], ['becario', 'becario', 'becario', 'becario', 'becario']], de: 'lado', titulo: ['¡ALARMA!', 'REUNIÓN DE EMERGENCIA'],
+    fin: () => { PRG.f.gAlarma = true; guarda(); cine(ESC.beigeSale(), () => empiezaEncuentro('drbeige')); } },
+  drbeige: { zona: 'guarida', olas: [['jefe:drbeige']], de: 'lado', titulo: ['EL DOCTOR BEIGE', '¡PELEA!'], musica: 'jefe',
+    fin: () => cine(ESC.beigeCae(), () => { PRG.f.drbeige = true; G.alarma = false; G.R.hp = RAM.HP; guarda(); decir([['narr', 'EL DOCTOR BEIGE HA HUIDO A SU CÁPSULA. LA CONSOLA ESTÁ JUNTO AL RAYO.']]); }) },
+});
+/* ======================================================================
+   EL DOCTOR BEIGE (jefe): un archivador de tres cajones con Grapita. Grapas en abanico, el Rayo Sinergia de lado (si toca,
+   Ramiro se queda gris un rato: lento y sin poder pegar), embestida con los cajones abiertos (y se le atascan: ahí),
+   Grapita como bumerán y, en la fase 2, una reunión de becarios.
+   ====================================================================== */
+JEFES.drbeige = { voz: { base: 150, onda: 'square' }, cara: f => elencoCanvas('beige', { laugh: f.talk || f.quack, wide: f.wide, angry: !f.happy }), spawn: (R, Z) => [clamp(R.x + 380, Z.x0 + 120, Z.x1 - 120), R.z],
+  nombre: 'EL DOCTOR BEIGE', lema: 'UN ARCHIVADOR AL QUE ASCENDIERON', hp: 300, k: 1, w: 46, h: 120, sombra: 26, clonk: '¡CLANK!', clonkF: 1.1, fase2: '¡EL DOCTOR BEIGE CONVOCA UNA REUNIÓN!', dist: 280, vel: 120,
+  golpes: { grapas: MOV.arcos({ n: 3, n2: 5, sep: 110, r: 44, dmg: 7, tipo: 'grapa', h: 180, sfx: () => sfxClonk(1.6) }),
+    rayo: MOV.chorro({ eje: 'x', len: 820, dmg: 8, av: 1.0, col: 'rgba(150,226,255,.85)', y: 70, alDar: R => { R.gris = G.t + 2.6; fxOno('¡RENDERIZADO!', R.x, 90, R.z, '#b8c4cc', 1); } }),
+    cajones: MOV.carga({ vel: 700, dmg: 12, despues: 'atascado', ono: '¡CLANK CLANK!' }), grapita: MOV.bumeran({ dist: 560, dmg: 9, pinta: (x, y, z, rot) => grapita(x, y, z, G.t, Math.sin(rot) > 0) }),
+    reunion: MOV.llamada({ e: ['becario', 'becario'], de: 'lado', ono: '¡REUNIÓN!' }) },
+  ciclo: ['grapas', 'cajones', 'rayo', 'grapas', 'cajones'], ciclo2: ['rayo', 'reunion', 'cajones', 'grapita', 'cajones', 'grapas'], flojo: { atascado: 2.5 }, textoFlojo: { atascado: '¡MI... ERGONOMÍA!' },
+  vul: g => g.st === 'atascado', update: jefeMovil,
+  actorCine: (f, x, y, z, o = {}) => ({ z, draw: () => { pxShadow('beige', x, z, y); pxDraw('beige', { laugh: f.talk, wide: f.wide, angry: !f.happy }, x, y, z, { flip: true, sq: o.sy }); grapita(x - 40, 52, z - 2, G.rt, !!f.talk); } }),
+  alAvisar(g, m) { if (m === 'reunion' && gotaVivas().length > 3) gotaSet(g, 'grapas_av', { mov: 'grapas' }); if (m === 'rayo') sfxVapor(.4); },
+  actor(g) { const st = g.st, muere = st === 'muere', a = muere ? 1 - clamp((g.stT - 1.2) / .6) : 1, white = G.t - g.flash < .08;
+    const f = { angry: !muere && st !== 'atascado', laugh: st === 'grapas' || st === 'reunion_av', wide: st.endsWith('_av') || st === 'atascado', point: st === 'rayo' || st === 'rayo_av', legL: g.anda ? Math.floor(G.t * 8) % 2 * 2 : 0 };
+    return { z: g.z, draw: () => { pxShadow('beige', g.x, g.z, g.y); pxDraw('beige', f, g.x + (st === 'atascado' ? Math.sin(G.t * 30) * 3 : 0), g.y, g.z, { flip: g.face > 0, a, rot: st === 'carga' || st === 'cajones' ? g.dir * .12 : 0 });
+      if (white) { ctx.save(); ctx.globalAlpha = .5; pxDraw('beige', f, g.x, g.y, g.z, { flip: g.face > 0, a: .5 }); ctx.restore(); }
+      if (st !== 'grapita' && !muere) grapita(g.x + (g.face > 0 ? 40 : -40), 52, g.z - 2, G.t, st === 'grapas' || st === 'grapas_av');
+      if (st.endsWith('_av')) avisoPx(g.x, g.y + 140, g.z); jefeMovilFx(g); } }; },
+};
+/* la grapa en arco (las de Grapita) */
+function grapaDraw(x, y, z, rot) { const p = devAt(x, y, z), s = Math.max(2, cellAt(z) * 1.2); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(p[0], p[1]); ctx.rotate(rot); ctx.fillStyle = '#1e1a1e'; ctx.fillRect(-5 * s, -3 * s, 10 * s, 5 * s); ctx.fillStyle = '#c8ccd4'; ctx.fillRect(-4 * s, -2 * s, 8 * s, s); ctx.fillRect(-4 * s, -2 * s, s, 3 * s); ctx.fillRect(3 * s, -2 * s, s, 3 * s); ctx.restore(); T0(); }
+/* ---------- las cinemáticas del episodio ---------- */
+const VAN_Z = 960;
+Object.assign(ESC, {
+  /* la calle al amanecer: Iván saluda al periódico; la furgoneta; el rayo */
+  gCalle: () => ({ musica: null, planos: [
+    { d: 6.0, zona: 'calle', hora: 7.4, x: 9200, zoom: 2.0, zc: 600, sy: 100,
+      actores: t => [aDibuja(600, () => newspaper(t, 9300, 600, {})), aNpc('ivan', lerp(8600, 9150, clamp(t / 3)), 610, { legL: t < 3 ? Math.floor(t * 8) % 2 * 2 : 0 })],
+      subs: [[1.8, 'ivan', 'Buenos días, señor periódico.'], [4.2, 'ramiro', 'Cuac.']] },
+    { d: 7.4, x: 9100, zoom: 1.4, zc: 700, sy: 110, fx: [[4.6, () => sfxVapor(1)], [4.6, sfxPuff]],
+      actores: t => [aDibuja(VAN_Z, () => bill(PROPX.van, lerp(7600, 9000, sm(clamp(t / 2.2))), 0, VAN_Z)), aDibuja(600, () => newspaper(t, 9300, 600, {})),
+        aNpc('becario', 9000, 760, {}, {}), aDibuja(610, () => zapDraw('ivan', { wide: true }, 9150, 0, 610, clamp((t - 4.6) / 1.2), {})),
+        aDibuja(700, () => { if (t > 4.4 && t < 5.4) zapBolt(t, [9000, -40, 760], [9150, -40, 610], 1); })],
+      subs: [[2.4, 'becario', '¿Tiene un minuto para hablar de productividad?'], [4.0, 'ivan', '¿Eh?', { wide: true }]] },
+    { d: 4.0, x: 9300, zoom: 3.0, zc: 600, yc: -30, sy: 40, actores: () => [aRam(9300, 600, { angry: true }), aDibuja(612, () => plasticDraw('ivan', {}, 9150, 0, 612))],
+      subs: [[.4, 'ramiro', 'Esto se acaba de volver personal.', { angry: true }]] },
+  ] }),
+  /* el parachoques: la furgoneta se lleva a Iván (gris) y a Ramiro colgado; la Isla Gris, nadando */
+  gFurgo: () => ({ musica: 'pelea', zonaFin: 'isla', rFin: [-300, 760], planos: [
+    { d: 4.4, zona: 'calle', x: 9400, x2: 10600, zoom: 1.3, zc: 760, sy: 120,
+      actores: t => { const vx = lerp(9000, 11600, clamp((t - .6) / 3.6)); return [aDibuja(VAN_Z, () => bill(PROPX.van, vx, 0, VAN_Z)), aRam(vx - 200, VAN_Z - 2, { p: 'guard', wide: true }, { y: 20 + Math.abs(Math.sin(t * 9)) * 6 })]; },
+      encima: t => cineOno('¡VRRRUM!', 9800, 140, VAN_Z, t, .5, '#ffffff'), subs: [[.4, 'ramiro', 'Cuac.', { angry: true }]] },
+    { d: 2.4, negro: true, card: { s1: 'LA ISLA GRIS', s2: 'AL ATARDECER', t0: .1 } },
+    { d: 5.2, zona: 'isla', hora: 19.2, x: 0, zoom: 1.3, zc: 600, sy: 120, musica: 'isla',
+      actores: t => [aDibuja(560, () => swimDuck(t, lerp(-600, -300, clamp(t / 4.6)), 560, { f: { blink: (t * .4) % 1 < .05 } }))],
+      subs: [[.6, 'narr', 'RAMIRO NADA HASTA LA ISLA. CON LA FEDORA PUESTA.']] },
+  ] }),
+  gCaja: () => ({ musica: null, planos: [
+    { d: 3.6, zona: 'isla', x: 380, zoom: 2.6, zc: 760, sy: 80, actores: t => [aDibuja(762, () => boxDisguise(t, 380, 762, { lift: 1 - sm(clamp(t / 1.6)), walking: t > 2.2 }))],
+      encima: t => cineOno('¡FLOP!', 380, 70, 762, t, 1.6), fx: [[1.6, sfxPuff]], subs: [[2.2, 'narr', 'UNA CAJA CON PATAS ENTRA EN LA TORRE DE SINERGIA.']] },
+  ], zonaFin: 'guarida', rFin: [-650, 420] }),
+  /* la baldosa, la gelatina y el monólogo */
+  gGelatina: () => ({ musica: null, planos: [
+    { d: 2.2, x: GU.JEL.x, zoom: 2.4, zc: GU.JEL.z, sy: 60, fx: [[.3, sfxToc], [1.1, sfxPloc]], actores: t => [aDibuja(GU.JEL.z - 40, () => jellyBox(t, { drop: clamp((t - .6) / .5), squash: t > 1.1 ? .4 * Math.exp(-(t - 1.1) * 4) * Math.cos((t - 1.1) * 18) : 0 })), ...(t < 1.1 ? [aDibuja(GU.JEL.z, () => boxDisguise(t, GU.JEL.x, GU.JEL.z, {}))] : [aRam(GU.JEL.x, GU.JEL.z + 1, { wide: true })])],
+      encima: t => { cineOno('¡CLIC!', GU.JEL.x, 30, GU.JEL.z, t, .3); cineOno('¡SPLURT!', GU.JEL.x, 150, GU.JEL.z, t, 1.1, '#a0f080', 1.2); } },
+    { d: 14.4, x: 80, zoom: 1.5, zc: 600, sy: 100, musica: 'guarida',
+      actores: t => [aRam(GU.JEL.x, GU.JEL.z + 1, { wide: t < 6 }), aDibuja(GU.JEL.z - 40, () => jellyBox(t, { drop: 1, wob: .3 })), aNpc('beige', GU.CHAIR.x - 40, GU.CHAIR.z - 90, { laugh: t > 11.6 && t < 13 }, { flip: true }), aDibuja(GU.CHAIR.z - 92, () => grapita(GU.CHAIR.x - 80, 52, GU.CHAIR.z - 92, t, true))],
+      subs: [[.3, 'beige', 'Agente Lagos. Le esperaba.'], [2.4, 'ramiro', 'Lagos. Ramiro Lagos.'], [3.8, 'beige', 'Eso he dicho.'], [5.4, 'beige', 'Mi plan: un Almagre gris. En 3D. Inanimado. Corporativo.'],
+        [8.6, 'ramiro', 'Su plan tiene un fallo.'], [10.0, 'beige', '¿Cuál?'], [10.8, 'ramiro', 'Es aburridísimo.'], [12.2, 'beige', '¡Exacto! Le dejo con el rayo cargando. Tengo una reunión.', { laugh: true }]] },
+  ] }),
+  beigeSale: () => escenaSale('drbeige', { zona: 'guarida', pos: [260, 0, 460], ram: [-160, 420], zc: 420, zoom: 1.3, ono1: '¡CLANK!', ono2: '¡¿QUIÉN?!', col: '#d8c8a0',
+    subs: [[.2, 'beige', '¿Quién ha roto mi gelatina de lima?', { wide: true }], [3.0, 'ramiro', 'Cuac.'], [4.0, 'beige', '¡Grapita, al ataque! ¡Esto va al acta!', { laugh: true }]], dur: 7.6 }),
+  beigeCae: () => escenaCae('drbeige', { zona: 'guarida', pos: [220, 0, 460], ram: [-80, 420], zc: 420, zoom: 1.5, cara: t => ({ wide: true, happy: false }),
+    subs: [[.2, 'beige', '¡Mi... ergonomía!', { wide: true }], [2.4, 'ramiro', 'Reunión terminada.'], [4.4, 'beige', '¡Esto no ha terminado, Lagos! ¡Mi cápsula!', { wide: true }]], dur: 6.6 }),
+  /* la palanca: el rayo sale arcoíris y devuelve el color a los vecinos */
+  gArcoiris: () => ({ musica: 'creditos', planos: [
+    { d: 3.4, negro: true, actores: t => [aDibuja(0, () => consolaTop(t, { lev: sm(clamp((t - .6) / .8)), txt: '00:42' }))], fx: [[.8, sfxCoge]] },
+    { d: 7.8, x: 420, zoom: 1.4, zc: 700, sy: 110, al: () => { G.gArcoT = G.rt; },
+      actores: t => GU.TRO.map(([x, z, id], i) => aDibuja(z, () => { box3({ x0: x - 30, x1: x + 30, y0: -20, y1: 0, z0: z - 24, z1: z + 24 }, { front: [80, 80, 86], top: [110, 110, 116] }); zapDraw(id, { wide: t > 3, happy: t > 4 }, x, 20, z, 1 - clamp((t - .6 - i * .4) / 1.4), { rainbow: true }); })),
+      encima: t => rayBeam(t, 1, true), fx: [[.5, () => sfxVapor(1.2)]],
+      subs: [[3.2, 'ivan', '...eche. ¿Qué me perdí?', { wide: true }], [5.0, 'anselmo', '¡Vuelvo a tener piernas!', { happy: true }], [6.6, 'beige', '¡¿Quién ha tocado mi trimestre?!', { wide: true }]] },
+  ] }),
+  /* el botón, el paraguas y la explosión (y el Doctor que sale volando) */
+  gHuida: () => ({ musica: 'creditos', zonaFin: 'parque', rFin: [3500, 600], planos: [
+    { d: 3.0, negro: true, actores: t => [aDibuja(0, () => consolaTop(t, { lev: 1, cap: 1, press: t > 1.2, txt: t > 1.2 ? '00:10' : '00:42', alarm: t > 1.2 }))], fx: [[1.2, sfxNo], [1.3, () => sfxEspia(2.4)]] },
+    { d: 9.4, zona: 'isla', x: 300, zoom: 1.0, zc: 1600, sy: 40, yc: -400, fx: [[3.2, sfxBoom], [3.3, () => sacude(20)]],
+      actores: t => [aDibuja(800, () => glideDuck(t, lerp(0, 600, clamp(t / 9)), lerp(700, 220, clamp(t / 9)), lerp(1400, 800, clamp(t / 9)), { f: { shades: true, quack: t > 7 && t < 7.6 } }))],
+      encima: t => { const c = toPx(PJ(IS.X, -380, IS.Z)), R_ = 1500 * PS(IS.Z) * U; islandBoom(t, t - 3.2, c[0], c[1], R_);
+        if (t > 4.4 && t < 7.4) { const u = (t - 4.4) / 3, bx = lerp(c[0], W * 1.1, u), by = c[1] - Math.sin(u * PI) * H * .45, cell = Math.max(1, Math.round(H / 260)); blitPx(elencoCanvas('beige', { party: true, laugh: true }), bx, by, cell, { rot: u * 9 }); } },
+      subs: [[1.0, 'narr', 'AUTODESTRUCCIÓN EN DIEZ... NUEVE...'], [4.8, 'beige', '¡WIIIIIII!', { laugh: true }], [7.0, 'ramiro', 'Cuac.', { shades: true }]] },
+  ] }),
+  /* el epílogo, en el estanque, por la mañana */
+  gEpilogo: () => ({ musica: 'titulo', zonaFin: 'parque', rFin: [3500, 600], planos: [
+    { d: 9.6, zona: 'parque', hora: 8.0, x: 3400, zoom: 1.7, zc: 700, sy: 90,
+      actores: t => [aFlota(ESTQ.x, ESTQ.z, { coat: 'none', blink: (t * .4) % 1 < .05 }, { bob: Math.sin(t * 2) }), aNpc('teo', lerp(2600, 4300, clamp(t / 3)), 600, { clogs: true, cup: true, legL: Math.floor(t * 8) % 2 * 2 }), aNpc('ivan', 3700, 580, { happy: true }, { flip: true })],
+      subs: [[.3, 'teo', '¡Buenos días, Ramiro!', { happy: true }], [3.0, 'ivan', 'Anoche soñé que era minimalista.'], [6.0, 'ramiro', 'Cuac.', { coat: 'none' }]] },
+    { d: 3.0, x: ESTQ.x, zoom: 3.6, zc: ESTQ.z, yc: -20, sy: 30, actores: t => [aFlota(ESTQ.x, ESTQ.z, { blink: t > 1.4 && t < 1.7 }, { bob: Math.sin(t * 2) })], fx: [[1.4, () => sfxEspia(1)]] },
+    { d: 4.4, negro: true, musica: 'creditos', card: { s1: 'LICENCIA PARA GRAZNAR', s2: 'RAMIRO LAGOS VOLVERÁ EN «SOLO SE NADA DOS VECES»', t0: .2 } },
+  ] }),
+});
 
 /* =====================================================================
    ARCHIVOS DE A.G.U.A. · EL BUCLE
@@ -20691,7 +20982,8 @@ function fadeTick() {
   if (!F.hecho && a >= .35) { F.hecho = true; G.zona = F.z; const Z = ZN(); G.R.x = F.x; G.R.z = clamp(F.zz ?? G.R.z, Z.z0, Z.z1); G.R.vx = G.R.vz = 0; ramSet(G.R, 'idle');
     G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.peligros = []; G.jefe = null; G.spawnQ = []; G.enc = null; G.bocas = []; G.sombrero = null; G.camX = clamp(G.R.x, camLim(Z)[0], camLim(Z)[1]); trailReset();
     /* si había caído: despierta en el cuartel (en tiempo de juego, no con un temporizador: el bot lleva los pasos) */
-    if (F.revive) { Object.assign(G.R, { hp: RAM.HP, alive: true }); HPG = RAM.HP; ramSet(G.R, 'idle'); G.R.inv = G.t + 1.5; G.llegada = null; decir([['tetera', 'Le hemos sacado del estanque, cielo. Un té con miel y como nuevo.'], ['ramiro', 'Cuac.']]); guarda(); }
+    if (F.revive) { Object.assign(G.R, { hp: RAM.HP, alive: true }); HPG = RAM.HP; ramSet(G.R, 'idle'); G.R.inv = G.t + 1.5; G.llegada = null;
+      if (G.zona === 'cuartel') decir([['tetera', 'Le hemos sacado del estanque, cielo. Un té con miel y como nuevo.'], ['ramiro', 'Cuac.']]); else alEntrar(G.zona); guarda(); }
     else { llega(); guarda(); if (F.viaje) { fxSalpica(G.R.x, 4, G.R.z, 1.2); fxOno('¡BLUP!', G.R.x, 60, G.R.z, '#bfe8ff'); sfxChapoteo(); } } }
   if (a >= .7) G.fade = null;
 }
@@ -20741,11 +21033,13 @@ function simTick() {
   const cs = cosasZona(); G.cosas = cs; G.cerca = null;
   if (R.alive && !G.enc) { let best = 1e9; for (const c of cs) { if (!c.accion) continue; const dx = Math.abs(c.x - R.x), dz = Math.abs(c.z - R.z); if (dx < (c.r ?? 80) && dz < (c.rz ?? 70) && dx + dz < best) { best = dx + dz; G.cerca = c; } } }
   sorpresaTick(cs);
+  if (episodioTick(R, hit)) return;
   if (hit.act && G.cerca && (R.st === 'idle' || R.st === 'walk')) { R.vx = R.vz = 0; ramSet(R, 'idle'); G.cerca.accion(); return; }
   herrTick(R, dt, hit, INP.held);
   if (R.disfraz && (hit.atk || hit.jump || hit.spc || R.st === 'hurt')) R.disfraz = false;
-  const px = R.x, pz = R.z; if (R.paraguas) INP.held.atk = INP.hit.atk = false;
-  ramUpdate(R, dt); if (R.paraguas) { R.x = px + (R.x - px) * .45; R.z = pz + (R.z - pz) * .45; } regenTick(R, dt); trailTick(); ocioTick(R, dt);
+  const px = R.x, pz = R.z, gris = G.t < (R.gris || 0), lento = R.paraguas || gris || R.caja;
+  if (R.paraguas || gris || R.caja) { INP.held.atk = INP.hit.atk = false; INP.hit.spc = INP.hit.jump = INP.held.jump = false; }   // con el paraguas, gris del rayo o dentro de la caja, no se pega
+  ramUpdate(R, dt); if (lento) { const k = R.caja ? .6 : .45; R.x = px + (R.x - px) * k; R.z = pz + (R.z - pz) * k; } regenTick(R, dt); trailTick(); ocioTick(R, dt);
   /* los bordes llevan a otra zona (durante una pelea no se puede huir) */
   const h = INP.held;
   if (!G.enc && R.alive && (R.st === 'walk' || R.st === 'idle')) {
@@ -20761,7 +21055,9 @@ function simTick() {
   /* pájaros en el parque y la ribera */
   if ((G.zona === 'parque' || G.zona === 'ribera') && G.rng() < dt * .25) sfxPajaro();
   /* si cae: despierta en el cuartel, con la Tetera */
-  if (!R.alive && G.t - G.deadT > 1.6 && !G.fade) { G.enc = null; G.spawnQ = []; G.jefe = null; G.caidas = (G.caidas || 0) + 1; cambiaZona('cuartel', 300, 640, true); }
+  if (!R.alive && G.t - G.deadT > 1.6 && !G.fade) { G.enc = null; G.spawnQ = []; G.jefe = null; G.caidas = (G.caidas || 0) + 1;
+    /* en la Isla Gris y en la guarida no hay alcantarilla al cuartel: se levanta allí mismo, al principio */
+    if (G.zona === 'isla' || G.zona === 'guarida') cambiaZona(G.zona, G.zona === 'isla' ? -500 : -100, G.zona === 'isla' ? 760 : 400, true); else cambiaZona('cuartel', 300, 640, true); }
 }
 /* ---------- un cuadro ---------- */
 function musModo() { if (!READY) return null; if (G.phase === 'title') return 'titulo'; if (G.cine) return cineMusica(); if (G.creditos) return 'creditos'; if (G.enc && G.enc.E.musica) return G.enc.E.musica; if (G.jefe && G.jefe.st !== 'dead') return 'jefe'; if (G.enc || gotaVivas().length) return 'pelea'; return ZN().musica; }
@@ -20773,7 +21069,8 @@ function drawFrame() {
   const Z = ZN(), cs = G.phase === 'title' ? [] : (G.cosas || cosasZona());
   const items = put_ => {
     put_(Z.z1 + 60, () => { fxSuelo(); peligrosSuelo(); silbatoOnda(); });
-    const A = ramActor(R); put_(A.z, () => { A.draw(); periodicoDraw(R); paraguasDraw(R); });
+    const A = ramActor(R); put_(A.z, () => { if (R.caja) return boxDisguise(G.rt, R.x, R.z, { walking: R.st === 'walk' });
+      if (G.t < (R.gris || 0)) { sombraPx(R.x, R.z, R.y, 16); plasticDraw('ramiro', { spy: true }, R.x, R.y, R.z, { flip: R.face < 0 }); } else A.draw(); periodicoDraw(R); paraguasDraw(R); });
     for (const g of G.ents) if (g.kind === 'gota') { const a = gotaActor(g); if (a) put_(a.z, a.draw); }
     for (const c of cs) if (c.actor) put_(c.actor.z, c.actor.draw);
     for (const a of patitosActores().concat(migasActores(), proyectilesActores(), arcosActores(), fedoraActor())) put_(a.z, a.draw);
@@ -20819,7 +21116,7 @@ function cargaMsg(s, k) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#
 async function load() {
   resize();
   const pasos = [['MEZCLANDO LOS PIGMENTOS', () => { GRAIN = makeGrain(); WASHTEX = makeWashTex(); BLOT = makeBlot(); }], ['PINTANDO LA CALLE ALMAGRE', callePaint], ['AMUEBLANDO LAS VENTANAS Y LOS ESCAPARATES', () => interiorAtlas(INT_TIPOS.concat(INT_TIENDAS))], ['PINTANDO EL PARQUE Y EL ESTANQUE', parquePaint],
-    ['PINTANDO LA PLAZA MAYOR', plazaPaint], ['PINTANDO LA RIBERA', oriPaint], ['PINTANDO LA PLAYA', playaPaint], ['PINTANDO EL INVERNADERO', reservaPaint], ['PINTANDO MOLIENDA', cafePaint], ['PINTANDO EL CUARTEL DE A.G.U.A.', cuartelPaint]];
+    ['PINTANDO LA PLAZA MAYOR', plazaPaint], ['LEVANTANDO LA CALLE ALMAGRE RENOVADA', fachadasJuegoPaint], ['PINTANDO LA RIBERA', oriPaint], ['PINTANDO LA PLAYA', playaPaint], ['PINTANDO EL INVERNADERO', reservaPaint], ['PINTANDO MOLIENDA', cafePaint], ['PINTANDO EL CUARTEL DE A.G.U.A.', cuartelPaint]];
   for (let i = 0; i < pasos.length; i++) { cargaMsg(pasos[i][0] + '...', i / pasos.length); await new Promise(r => setTimeout(r, 0)); pasos[i][1](); }
   portada(); READY = true; window.__ready = true;
 }

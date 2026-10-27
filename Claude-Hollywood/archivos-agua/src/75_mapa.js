@@ -20,6 +20,7 @@ const MAPA = { sel: 'parque', pag: 0 };
 /* el nombre corto de cada zona en el pergamino y si va encima (-1) o debajo (1) del círculo */
 const MAPA_ROT = { ribera: ['RIBERA', 1], plaza: ['PLAZA', -1], calle: ['CALLE', 1], molienda: ['MOLIENDA', -1], parque: ['PARQUE', -1], cuartel: ['CUARTEL', 1], reserva: ['INVERNADERO', -1], playa: ['PLAYA', 1],
   teatro: ['TEATRO', -1], cocina: ['BRASA Y BRUMA', 1], estudio: ['TEO', 1], piso: ['CUARTO B', 1], hotel: ['MEDIALUNA', -1], ulloa: ['MANSIÓN ULLOA', 1] };
+const mapaNodos = () => Object.entries(MAPA_N).filter(([z]) => !(typeof MAPA_OCULTO !== 'undefined' && MAPA_OCULTO[z] && MAPA_OCULTO[z]()));
 const mapaVisitada = z => !!(PRG.f.visitadas && PRG.f.visitadas[z]);
 function mapaAbre() {
   if (!PRG.f.mapa) { fxNota('AÚN NO TIENES EL MAPA DE LAS TUBERÍAS', 1.6); sfxNo(); return; }
@@ -32,7 +33,7 @@ function mapaTick(hit) {
   if (MAPA.pag) return;
   for (const [k, dx, dy] of [['L', -1, 0], ['R', 1, 0], ['U', 0, -1], ['D', 0, 1]]) if (hit[k]) {
     const [x0, y0] = MAPA_N[MAPA.sel]; let best = null, bs = 1e9;
-    for (const [z, [x, y]] of Object.entries(MAPA_N)) { if (z === MAPA.sel) continue; const ex = x - x0, ey = (y - y0) * .8, d = Math.hypot(ex, ey), dot = (ex * dx + ey * dy) / (d || 1); if (dot < .35) continue; const sc = d / dot; if (sc < bs) { bs = sc; best = z; } }
+    for (const [z, [x, y]] of mapaNodos()) { if (z === MAPA.sel) continue; const ex = x - x0, ey = (y - y0) * .8, d = Math.hypot(ex, ey), dot = (ex * dx + ey * dy) / (d || 1); if (dot < .35) continue; const sc = d / dot; if (sc < bs) { bs = sc; best = z; } }
     if (best) { MAPA.sel = best; sfxTic(2); } }
   if (hit.act || hit.atk) { const z = MAPA.sel; if (z === mapaDe(G.zona) || !mapaVisitada(z)) { sfxNo(); return; } viajeA(z); }
 }
@@ -53,7 +54,8 @@ function mapaObjetivos() {
   if (hoy === '006') S.add(F.hidrante ? 'cuartel' : 'calle');
   if (hoy === '007') S.add('teatro');
   if (hoy === '008') S.add(F.crecida ? 'cuartel' : 'ribera');
-  if (F.final) for (const X of SECRETOS) if (!F.secretos[X.id]) S.add(mapaDe(X.zona));
+  if (F.final) for (const X of SECRETOS) if (!F.secretos[X.id] && (X.zona !== 'azotea' || EPIS_HECHO('graznar'))) S.add(mapaDe(X.zona));
+  if (hoy === 'E1' && !F.gCalle) S.add('calle');
   return S;
 }
 /* la tapa de alcantarilla con la gota de A.G.U.A. (se pinta en el suelo de cada zona exterior) */
@@ -76,14 +78,14 @@ function hudMapa() {
   txt('RÍO', mx + mw * .055, my + mh * .1, p, '#2a4a66', { align: 'c', sombra: false }); txt('MAR', mx + mw * .985, my + mh * .1, p, '#2a4a66', { align: 'c', sombra: false });
   /* las tuberías de A.G.U.A. (en azul, discontinuas: todas pasan por el cuartel) y los caminos (en marrón) */
   ctx.setLineDash([4 * p, 3 * p]); ctx.strokeStyle = 'rgba(60,120,170,.55)'; ctx.lineWidth = 2 * p;
-  for (const z of Object.keys(MAPA_N)) if (z !== 'cuartel') { const a = P(...MAPA_N.cuartel), b = P(...MAPA_N[z]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0], b[1] + (b[1] < a[1] ? mh * .04 : 0)); ctx.lineTo(b[0], b[1] + (b[1] < a[1] ? mh * .04 : 0)); ctx.stroke(); }
+  for (const [z] of mapaNodos()) if (z !== 'cuartel') { const a = P(...MAPA_N.cuartel), b = P(...MAPA_N[z]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0], b[1] + (b[1] < a[1] ? mh * .04 : 0)); ctx.lineTo(b[0], b[1] + (b[1] < a[1] ? mh * .04 : 0)); ctx.stroke(); }
   ctx.setLineDash([]); ctx.strokeStyle = 'rgb(156,118,74)'; ctx.lineWidth = 4 * p; ctx.lineCap = 'round';
-  for (const [a, b] of MAPA_CAMINOS) { const A = P(...MAPA_N[a]), B = P(...MAPA_N[b]); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); }
+  const vis_ = new Set(mapaNodos().map(([z]) => z)); for (const [a, b] of MAPA_CAMINOS.filter(([a, b]) => vis_.has(a) && vis_.has(b))) { const A = P(...MAPA_N[a]), B = P(...MAPA_N[b]); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); }
   /* el estanque del parque */
   { const c = P(.71, .7); ctx.fillStyle = 'rgb(126,176,206)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], mw * .05, mh * .045, 0, 0, TAU); ctx.fill(); }
   /* las zonas */
-  const obj = mapaObjetivos(), r = 8 * p, COL = { ribera: '#7fae6a', plaza: '#d49a5a', calle: '#a08a7a', molienda: '#8a5a3a', parque: '#5f9e5a', cuartel: '#4a8a9a', reserva: '#6ab08a', playa: '#e8c47a', teatro: '#a8303c', cocina: '#8a8f98', estudio: '#b07a50', piso: '#7a5a8e', hotel: '#5a3c7a', ulloa: '#4a4658' };
-  for (const [z, [x, y]] of Object.entries(MAPA_N)) { const [cx, cy] = P(x, y), vis = mapaVisitada(z), sel = MAPA.sel === z;
+  const obj = mapaObjetivos(), r = 8 * p, COL = { ribera: '#7fae6a', plaza: '#d49a5a', calle: '#a08a7a', molienda: '#8a5a3a', parque: '#5f9e5a', cuartel: '#4a8a9a', reserva: '#6ab08a', playa: '#e8c47a', teatro: '#a8303c', cocina: '#8a8f98', estudio: '#b07a50', piso: '#7a5a8e', hotel: '#5a3c7a', ulloa: '#4a4658', isla: '#9a9aa4' };
+  for (const [z, [x, y]] of mapaNodos()) { const [cx, cy] = P(x, y), vis = mapaVisitada(z), sel = MAPA.sel === z;
     ctx.fillStyle = '#2a2018'; ctx.beginPath(); ctx.arc(cx, cy, r + p, 0, TAU); ctx.fill(); ctx.fillStyle = vis ? COL[z] : 'rgb(170,160,140)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
     if (TAPAS[z].puerta) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(cx - 2 * p, cy - 3 * p, 4 * p, 6 * p); } else { ctx.fillStyle = 'rgb(58,60,64)'; ctx.beginPath(); ctx.arc(cx, cy, 4 * p, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(120,190,236)'; ctx.fillRect(cx - p, cy - p, 2 * p, 2 * p); }
     if (sel && Math.floor(t * 3) % 2 === 0) { ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 2 * p; ctx.beginPath(); ctx.arc(cx, cy, r + 4 * p, 0, TAU); ctx.stroke(); }
@@ -103,8 +105,8 @@ function hudMapa() {
 function hudGuaridas(mx, my, mw, mh, p) {
   ctx.fillStyle = 'rgb(40,34,30)'; ctx.fillRect(mx, my, mw, mh); ctx.strokeStyle = 'rgb(150,120,80)'; ctx.lineWidth = 2 * p; ctx.strokeRect(mx + p, my + p, mw - 2 * p, mh - 2 * p);
   txt('GUARIDAS Y SITIOS CERRADOS · AÚN NO HAY TUBERÍA', mx + 10 * p, my + 8 * p, hpx(1.1), '#ffd84a');
-  const n = GUARIDAS.length, fila = (mh - 34 * p) / n;
-  GUARIDAS.forEach(([sitio, ep], i) => { const y = my + 26 * p + i * fila;
+  const L = GUARIDAS.filter(([, ep]) => !(ep === 'LICENCIA PARA GRAZNAR' && EPIS_HECHO('graznar'))), n = L.length, fila = (mh - 34 * p) / n;
+  L.forEach(([sitio, ep], i) => { const y = my + 26 * p + i * fila;
     ctx.fillStyle = 'rgb(200,170,90)'; ctx.fillRect(mx + 12 * p, y + 2 * p, 6 * p, 5 * p); ctx.strokeStyle = 'rgb(200,170,90)'; ctx.lineWidth = p; ctx.beginPath(); ctx.arc(mx + 15 * p, y + 2 * p, 2 * p, PI, 0); ctx.stroke();   // el candado
     txt(sitio, mx + 24 * p, y, hpx(.9), 'rgba(255,255,255,.85)'); txt(`SE ABRE CON «${ep}»`, mx + mw - 10 * p, y, hpx(.8), 'rgba(255,216,74,.7)', { align: 'r' }); });
 }

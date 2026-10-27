@@ -284,6 +284,22 @@ function cCocina(at, s, c, q) {
   if (s % 3) mPulsa(TAR.ch[k], at, q * .9, .6, 'p25'); mPand(at, s % 3 ? .45 : .9);
   if (c >= 2) for (const [, n, d] of notasEn(TAR.mel[k], s)) mAcordeon(n, at, d * q * .9, .9);
 }
+/* la Isla Gris: «EL TEMA DE RAMIRO, EN MENOR (LA ISLA GRIS)»: el riff despacio, con trémolo, sobre un colchón de olas y el bajo de espías */
+function cIsla(at, s, c, q) {
+  const k = c % 4;
+  if (s === 0) { mPad(ESPIA, at, q * 16, 1.4, 'sine'); mBajo(40 + [0, 0, 3, -2][k], at, q * 7, .8); } if (s === 8) mBajo(47 + [0, 0, 3, -2][k], at, q * 7, .6);
+  if (s % 4 === 2) nz(at, .5, { type: 'lowpass', f: 600, vol: .02 }, AU2.mus);   // la ola
+  if (c >= 2 && s % 2 === 0) for (const [, n, d] of notasEn(RT.riff, (c % 4) * 8 + s / 2)) mSurf(n - 12, at, d * q * 2, .7, q);
+}
+/* la guarida: «MÚSICA DE ESPERA DE SINERGIA S.A.»: vibráfono de ascensor, bajo que no se mueve y un pitido de fax cada cuatro compases */
+const MUZAK = { ch: [[60, 64, 67, 71], [57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65]], mel: [[[0, 76, 4], [4, 74, 4], [8, 72, 8]], [[0, 71, 8], [8, 72, 8]], [[0, 74, 4], [4, 76, 4], [8, 77, 8]], [[0, 74, 16]]] };
+function cGuarida(at, s, c, q) {
+  const k = c % 4, ch = MUZAK.ch[k];
+  if (s === 0 || s === 8) mBajo(ch[0] - 12, at, q * 7, .6); if (s % 4 === 0) mHat(at, .25); if (s === 4 || s === 12) mAro(at, .4);
+  if (s === 0) for (const n of ch) mVibra(n, at, q * 14, .45);
+  for (const [, n, d] of notasEn(MUZAK.mel[k], s)) mVibra(n + 12, at, d * q, .7);
+  if (c % 4 === 3 && s === 14) tn(2100, at, .3, .015, 'square', null, AU2.mus);   // el fax
+}
 /* ---------- las canciones ---------- */
 const CANC = {
   pelea: { nombre: 'EL TEMA DE RAMIRO (VERSIÓN EXTENDIDA)', bpm: 150, div: 4, bar: 16, len: 24, vuelta: 2, g: 0.78, paso: cPelea },
@@ -301,6 +317,8 @@ const CANC = {
   mansion: { nombre: 'EL VALS DE LOS ULLOA', bpm: 112, div: 2, bar: 6, len: 16, vuelta: 4, g: 0.54, paso: cMansion },
   teatro: { nombre: 'OBERTURA DEL TEATRO PRINCIPAL', bpm: 116, div: 4, bar: 16, len: 8, vuelta: 0, g: 0.75, paso: cTeatro },
   casa: { nombre: 'LO-FI DE ANDAR POR CASA', bpm: 78, div: 4, bar: 16, len: 8, vuelta: 4, g: 0.97, paso: cCasa },
+  isla: { nombre: 'EL TEMA DE RAMIRO, EN MENOR (LA ISLA GRIS)', bpm: 96, div: 4, bar: 16, len: 8, vuelta: 2, g: 0.63, paso: cIsla },
+  guarida: { nombre: 'MÚSICA DE ESPERA DE SINERGIA S.A.', bpm: 92, div: 4, bar: 16, len: 8, vuelta: 0, g: 0.9, paso: cGuarida },
   cocina: { nombre: 'TARANTELA DE LOS FOGONES', bpm: 138, div: 3, bar: 6, len: 16, vuelta: 2, g: 0.72, paso: cCocina },
 };
 const cancQ = C => 60 / C.bpm / C.div;

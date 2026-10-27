@@ -20,7 +20,8 @@ const GOTA = { HP: { s: 6, n: 16, g: 52 }, SPEED: 150, GRAV: 1500 };
 const GK = { s: .52, n: .8, g: 1.4 };
 /* cada variante: vida, velocidad y daño (multiplican a los de su tamaño) y los puntos */
 const GVAR = { agua: { hp: 1, sp: 1, dmg: 1, pts: 1 }, barro: { hp: 1.6, sp: .78, dmg: 1.25, pts: 1.5 }, granizo: { hp: .7, sp: 1.7, dmg: .7, pts: .8 },
-  chorro: { hp: .8, sp: .95, dmg: .7, pts: 1.6 }, nube: { hp: 1.4, sp: 1, dmg: .7, pts: 2 } };
+  chorro: { hp: .8, sp: .95, dmg: .7, pts: 1.6 }, nube: { hp: 1.4, sp: 1, dmg: .7, pts: 2 },
+  becario: { hp: 1.4, sp: .85, dmg: 1, pts: 1.6 } };   // los becarios de Sinergia (episodios): cajas de cartón con corbata; ni se parten ni se funden
 const gotaTipo = g => g.k >= 1.15 ? 'g' : g.k >= .7 ? 'n' : 's';
 let GOTA_ID = 1;
 function gotaNew(x, z, k = GK.n, o = {}) {
@@ -68,6 +69,7 @@ function gotaRecibe(g, a, dir, R) {
 function gotaMuere(g, como, dir = 1) {
   const tipo = gotaTipo(g), P = GVAR[g.v].pts;
   if (g.v === 'granizo' && como !== 'evap') como = 'shatter';
+  if (g.v === 'becario') { gotaSet(g, 'dead'); fxOno('¡RAS!', g.x, 60, g.z, '#e8c890'); fxSalpica(g.x, 25, g.z, 1, false, true); sfxGolpe(2); puntos(350, g); return; }
   if (como === 'split' && tipo === 'n') {
     gotaSet(g, 'dead'); fxOno('¡PLOC!', g.x, 50, g.z, g.v === 'barro' ? '#e0c09a' : '#bfe8ff'); fxSalpica(g.x, 25, g.z, 1, false, g.v === 'barro'); sfxPloc(1);
     for (const s of [-1, 1]) { const h = gotaNew(g.x + s * 12, clamp(g.z + s * 14, ZN().z0, ZN().z1), GK.s, { v: g.v === 'barro' ? 'barro' : 'agua' }); gotaSet(h, 'air', { vy: 360, vx: (s + dir * .6) * 210, launched: false, cool: 1.2 }); }
@@ -124,7 +126,7 @@ function gotaUpdate(g, dt, R) {
       g.x = clamp(g.x, ZN().x0, ZN().x1);
       if (!g.hitR && R.alive && Math.abs(R.x - g.x) < gotaW(g) + 14 && Math.abs(R.z - g.z) < 20 && R.y < 34) { if (ramRecibe(R, Math.round((tipo === 's' ? 5 : 9) * V.dmg), g.dir)) { g.hitR = true; impacto(R.x, 30, R.z, 1, true); fxOno(g.v === 'granizo' ? '¡TOC!' : '¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } }
       /* dos que embisten a la vez desde lados contrarios y se cruzan: se funden en un Gotón (de su misma agua) */
-      if (tipo === 'n') for (const o of gotaVivas()) { if (o === g || o.st !== 'lunge' || gotaTipo(o) !== 'n' || o.dir === g.dir || o.v !== g.v) continue;
+      if (tipo === 'n' && g.v !== 'becario') for (const o of gotaVivas()) { if (o === g || o.st !== 'lunge' || gotaTipo(o) !== 'n' || o.dir === g.dir || o.v !== g.v) continue;
         if (Math.abs(o.x - g.x) < 30 && Math.abs(o.z - g.z) < 24) { gotaFunde(g, o, R); return; } }
       if (u >= 1) gotaSet(g, 'recover', { cool: (.7 + G.rng() * 1.1) / DIF.k });
       return; }
@@ -233,6 +235,9 @@ function gotaActor(g) {
   }
   if (g.v === 'granizo' && g.walk && g.st === 'idle') o.rot = Math.sin(t * 9 + g.ph) * .25;
   const c = gotaCanvas(f, hielo, g.v), y = g.y + (g.st === 'idle' || g.st === 'recover' ? Math.abs(Math.sin(t * 5 + g.ph)) * 5 : 0);
+  if (g.v === 'becario') return { z: g.z, draw: () => { pxShadow('becario', g.x, g.z, g.y);
+    pxDraw('becario', { wide: f.wide || f.hit, angry: aviso || g.st === 'lunge', blink: (t * .4 + g.ph) % 1 < .05 }, g.x, y, g.z, { flip: g.face > 0, rot: o.rot, a: o.a, k: g.k * 1.15 });
+    if (g.st === 'mareo') estrellasMareo(g.x, y + 60, g.z); if (aviso) avisoPx(g.x, y + 74, g.z); if (g.st === 'lunge') lineasVel(g.x - Math.sign(g.vx || 1) * 20, y + 24, g.z, Math.sign(g.vx || 1), .8); } };
   return { z: g.z, draw: () => { sombraPx(g.x, g.z, g.y, 14, g.k); spritePose(c, g.x, y, g.z, o);
       if (g.v === 'chorro') chorroSurtidor(g, y);
       if (g.st === 'mareo') estrellasMareo(g.x, y + 34 * g.k, g.z);

@@ -40,13 +40,13 @@ window.P = {
         else if (i % 7 === 0 && g.st !== 'puddle') { if (Math.sign(dx) !== R.face) h.push(dx > 0 ? 'R' : 'L'); p.push('atk'); } }
       this.paso(h, p); } this.dialogos(); },
   /* el viaje rápido por las alcantarillas (el mapa): M, elegir la zona, E */
-  viajar(z) { if (G.zona === z) return; if (!mapaVisitada(z) || !MAPA_N[z]) return this.irZona(z); this.paso([], ['mapa']); MAPA.sel = z; this.paso([], ['act']); this.dialogos(); if (G.zona !== z) throw new Error('el mapa no me lleva a ' + z); },
+  viajar(z) { if (G.zona === z) return; if (!mapaVisitada(z) || !MAPA_N[z]) return this.irZona(z); for (let i = 0; i < 60 && G.hs > 0; i++) this.paso(); this.paso([], ['mapa']); for (let i = 0; i < 30 && G.phase !== 'mapa'; i++) this.paso(); MAPA.sel = z; this.paso([], ['act']); this.dialogos(); if (G.zona !== z) throw new Error('el mapa no me lleva a ' + z); },
   /* las rutas entre zonas: por los bordes (de lado) y por las puertas */
-  mapa: { ribera: { plaza: 'der', ulloa: 'izq' }, plaza: { ribera: 'izq', calle: 'der', teatro: ['puerta', 1700, 900, 'TEATRO'] },
-    calle: { plaza: 'izq', parque: 'der', molienda: ['puerta', CA.END - 230, 600, 'MOLIENDA'], cocina: ['puerta', 6700, 510, 'BRASA'], hotel: ['puerta', 10700, 510, 'MEDIALUNA'] },
+  mapa: { ribera: { plaza: 'der', ulloa: 'izq' }, plaza: { ribera: 'izq', calle: 'der', teatro: ['puerta', 1900, 880, 'TEATRO'], cocina: ['puerta', -1900, 880, 'BRASA'] },
+    calle: { plaza: 'izq', parque: 'der', molienda: ['puerta', CA.END - 230, 600, 'MOLIENDA'], hotel: ['puerta', HX, 620, 'MEDIALUNA'], estudio: ['puerta', 6300, 620, 'TEO'], piso: ['puerta', 7700, 620, 'FERMÍN'] },
     parque: { calle: 'izq', playa: 'der', cuartel: ['puerta', 3420, 640, 'ESTANQUE|CUARTEL'], reserva: ['puerta', 6600, 620, 'INVERNADERO'] }, playa: { parque: 'izq' },
     molienda: { calle: 'izq' }, cuartel: { parque: ['puerta', -440, 600, 'SUBIR'] }, reserva: { parque: 'abajo' },
-    teatro: { plaza: ['puerta', -880, 1700, 'PLAZA'] }, cocina: { calle: ['puerta', 680, 400, 'CALLE'] }, hotel: { calle: ['puerta', -380, 420, 'CALLE'], azotea: ['puerta', 380, 500, 'AZOTEA'] }, azotea: { hotel: ['puerta', 0, 380, 'RECEPCIÓN'] },
+    teatro: { plaza: ['puerta', -880, 1700, 'PLAZA'] }, cocina: { plaza: ['puerta', 615, 400, 'PLAZA'] }, hotel: { calle: ['puerta', -390, 400, 'CALLE'], azotea: ['puerta', 380, 500, 'AZOTEA'] }, azotea: { hotel: ['puerta', 0, 380, 'RECEPCIÓN'] },
     ulloa: { ribera: 'der', vestibulo: ['puerta', 0, -360, 'MANSIÓN'] }, vestibulo: { ulloa: ['puerta', 0, 170, 'JARDÍN'], sotano: ['puerta', -330, 230, 'SÓTANO'] }, sotano: { vestibulo: ['puerta', -720, 300, 'VESTÍBULO'] } },
   ruta(a, b) { const prev = { [a]: null }, q = [a]; while (q.length) { const z = q.shift(); if (z === b) break; for (const n in this.mapa[z]) if (!(n in prev)) { prev[n] = z; q.push(n); } }
     const r = []; for (let z = b; z !== a; z = prev[z]) r.unshift(z); return r; },

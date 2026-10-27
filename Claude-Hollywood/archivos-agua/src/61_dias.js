@@ -69,7 +69,7 @@ const planoCalendario = (C, est) => ({ d: 3.2, negro: true, musica: null, actore
 ESC.manana = id => {
   const C = CASOS.find(C => C.id === id), D = DIAS[id], gente = () => [aRam(150, 620, {}), aNpc('rosa', -150, 760), aNpc('tetera', 470, 744, { happy: true }, { flip: true })];
   let t0 = 1.2; const subs = D.cuartel.map(([w, s, f]) => { const S = [t0, w, s, f || {}]; t0 += 1 + s.length / 24; return S; });
-  const planos = [planoCalendario(C, D.est), ...D.planos(),
+  const planos = [...(C.episodio ? [] : [planoCalendario(C, D.est)]), ...D.planos(),
     { d: 2.2, zona: 'cuartel', hora: D.hora, x: -150, zoom: 2.6, zc: 760, yc: -30, sy: 40, actores: () => [aNpc('rosa', -150, 760, { wide: true })], fx: [[.1, sfxTelefono]], encima: t => cineOno('¡RIIING!', -40, 120, 740, t, .1, '#ff6a5a', 1.6) },
     { d: t0 + .6, x: 120, zoom: 1.4, zc: 660, sy: 100, actores: gente, subs, musica: 'cuartel' }];
   if (D.nueva) planos.push({ d: 3.6, x: 150, zoom: 3.0, zc: 620, yc: -40, sy: 20, musica: 'creditos', blanco: t => 1 - t / .35, fx: [[0, () => sfxEspia(1.5)]],
@@ -82,6 +82,6 @@ function siguienteDia() {
   const id = casoSiguiente(); if (!id || casoHoy() || !DIAS[id]) return;
   sfxZambullida();
   cine(ESC.manana(id), () => { const D = DIAS[id]; abreCaso(id); G.hora = D.hora; G.zonaOpt = {}; G.ents = []; G.bocas = []; G.proj = []; G.arcos = []; G.peligros = [];
-    if (D.rFlag) PRG.f[D.rFlag] = true; if (D.nueva) darHerramienta(D.nueva); PRG.f.herrSel = D.equipo[D.equipo.length - 1];
-    llega(); guarda(); decir([['narr', `EXPEDIENTE ${id} ABIERTO: ${CASOS.find(C => C.id === id).titulo}. EQUIPO DE HOY: ${D.equipo.map(h => HERR[h].corto).join(', ')}.`]]); });
+    if (D.rFlag) PRG.f[D.rFlag] = true; if (D.alAbrir) D.alAbrir(); if (D.nueva) darHerramienta(D.nueva); PRG.f.herrSel = D.equipo[D.equipo.length - 1];
+    llega(); guarda(); decir([['narr', `${CASOS.find(C => C.id === id).episodio ? 'EPISODIO' : 'EXPEDIENTE ' + id} ABIERTO: ${CASOS.find(C => C.id === id).titulo}. EQUIPO DE HOY: ${D.equipo.map(h => HERR[h].corto).join(', ')}.`]]); });
 }

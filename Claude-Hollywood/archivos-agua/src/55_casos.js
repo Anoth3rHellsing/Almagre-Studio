@@ -31,7 +31,7 @@ const CASOS = [
 const RECORTES = [
   ['ribera', 1450, 820, 'EL MOLINO DE LA RIBERA CUMPLE CIEN AÑOS Y SIGUE MOLIENDO.'],
   ['plaza', -2400, 520, 'EL RELOJ DEL AYUNTAMIENTO, OTRA VEZ EN HORA.'],
-  ['calle', 6300, 600, 'UN COCINERO DE BRASA Y BRUMA LLEGA TARDE POR TERCERA VEZ ESTA SEMANA.'],
+  ['calle', 5600, 600, 'UN COCINERO DE BRASA Y BRUMA LLEGA TARDE POR TERCERA VEZ ESTA SEMANA.'],
   ['parque', 8000, 500, 'EL INVERNADERO DE CRISTAL Y HIERRO ABRE OTRA VEZ SUS PUERTAS.'],
   ['playa', -2200, 700, 'EL CHIRINGUITO "LA OLA" BUSCA CAMARERO. RAZÓN: EN LA BARRA.'],
   ['reserva', 230, 1180, 'HORTENSIA VERDEJO: "LAS PLANTAS TAMBIÉN TIENEN PRISA".'],
@@ -57,6 +57,8 @@ function migraPartida(P) {
     for (const id of ['002', '003', '004', '006', '008']) if (c[id] === 'abierto') c[id] = 'bloqueado';   // lo empezado y no acabado vuelve a empezar en su mañana
     P.v = 3; }
   if (c['001'] === 'cerrado') F.mapa = true;
+  for (const C of CASOS) if (!(C.id in c)) c[C.id] = 'bloqueado';   // los expedientes y episodios que no existían
+  F.epis = F.epis || {};
   const hecho = id => c[id] === 'cerrado';
   if (hecho('002') || F.migasOK) { F.herr.migas = true; F.migasOK = true; } if (hecho('003')) F.herr.fedora = true; if (hecho('004')) F.herr.paraguas = true; if (hecho('005')) F.herr.silbato = true;
 }
@@ -66,7 +68,7 @@ function abreCaso(id) { if (PRG.casos[id] === 'bloqueado') { PRG.casos[id] = 'ab
 function cierraCaso(id) { if (PRG.casos[id] === 'cerrado') return; PRG.casos[id] = 'cerrado'; sfxSello(); G.sello = { id, t0: G.rt }; guarda(); }
 /* el expediente de hoy (el abierto) y el siguiente por hacer (el primero que no esté cerrado) */
 const casoHoy = () => { const C = CASOS.find(C => PRG.casos[C.id] === 'abierto'); return C ? C.id : null; };
-const casoSiguiente = () => { const C = CASOS.find(C => PRG.casos[C.id] !== 'cerrado'); return C ? C.id : null; };
+const casoSiguiente = () => { const C = CASOS.find(C => PRG.casos[C.id] !== 'cerrado' && (!C.episodio || PRG.f.final)); return C ? C.id : null; };   // los episodios, después del año
 /* el objetivo de ahora (abajo en la pantalla) */
 function objetivo() {
   const F = PRG.f, c = PRG.casos, hoy = casoHoy();
@@ -82,8 +84,10 @@ function objetivo() {
   if (hoy === '005') return ['005', !F.regaderaOlas ? (G.zona === 'reserva' ? 'HABLA CON HORTENSIA' : 'VE AL INVERNADERO (EL PARQUE) Y HABLA CON HORTENSIA') : !F.regadera ? 'DOÑA REGADERA TE ESPERA EN LA RESERVA' : 'HABLA CON HORTENSIA'];
   if (hoy === '006') return ['006', !F.hidrante ? 'VE A LA CALLE ALMAGRE DE NOCHE: IVÁN TE ESPERA' : 'VUELVE AL CUARTEL'];
   if (hoy === '007') return ['007', !F.telonOlas ? (G.zona === 'teatro' ? 'HABLA CON FERMÍN, EN EL ESCENARIO' : 'VE AL TEATRO PRINCIPAL (POR LA PLAZA MAYOR)') : !F.tragedia ? 'DOÑA TRAGEDIA LLORA SOBRE LAS TABLAS' : 'HABLA CON FERMÍN'];
+  if (hoy === 'E1') return ['E1', objetivoEpisodio()];
   if (hoy === '008') { if (!F.crecidaOlas) return ['008', 'VE A LA RIBERA AL ATARDECER: EL RÍO SUBE']; if (!F.crecida) return ['008', 'EL REY GOTÓN TE ESPERA EN LA RIBERA']; return ['008', 'VUELVE AL CUARTEL: ROSA TE ESPERA']; }
-  const sig = casoSiguiente(); if (sig) return ['', `${F.final ? 'HAY UN EXPEDIENTE QUE NO CONOCÍAS' : 'TIEMPO LIBRE · EL SIGUIENTE EXPEDIENTE'} (${CASOS.find(C => C.id === sig).fecha}): DUERME EN EL ESTANQUE`];
+  const sig = casoSiguiente(), CS = sig && CASOS.find(C => C.id === sig); if (CS && CS.episodio) return ['', `EPISODIO NUEVO: «${CS.titulo}» · DUERME EN EL ESTANQUE`];
+  if (sig) return ['', `${F.final ? 'HAY UN EXPEDIENTE QUE NO CONOCÍAS' : 'TIEMPO LIBRE · EL SIGUIENTE EXPEDIENTE'} (${CS.fecha}): DUERME EN EL ESTANQUE`];
   return ['', `MODO LIBRE · Q: HERRAMIENTA · JEFES SECRETOS ${Object.keys(F.secretos).length}/${SECRETOS.length} · RECORTES ${F.recortes.length}/6`];
 }
 /* ---------- los vecinos y las cosas de cada zona ----------
@@ -170,7 +174,7 @@ function cosasZona() {
     if (!F.botella) L.push({ x: 3300, z: 640, label: 'SACAR LA BOTELLA DEL AGUA', actor: { z: 820, draw: () => botellaDraw(3300, 820) }, accion: () => { F.botella = true; sfxCoge(); guarda();
       decir([['narr', 'UNA BOTELLA CON UN MENSAJE: "AL FONDO DEL ESTANQUE. AHORA. TRAIGA SU PLUMÓN. - R.M."'], ['ramiro', 'Cuac.'], ['narr', 'DONDE FLOTABA LA BOTELLA, EL AGUA HACE UN REMOLINO. (E: BUCEAR)']]); } });
     else L.push({ x: 3420, z: 640, label: F.rosa1 ? 'BAJAR AL CUARTEL DE A.G.U.A.' : 'BUCEAR EN EL ESTANQUE', actor: { z: 820, draw: () => remolinoAgua(3420, 830) }, accion: () => { sfxZambullida(); cambiaZona('cuartel', -420, 640); } });
-    if (c['001'] === 'cerrado' && !casoHoy() && casoSiguiente()) L.push({ x: 3900, z: 640, label: `DORMIR HASTA EL ${CASOS.find(C => C.id === casoSiguiente()).fecha}`, actor: { z: 830, draw: () => cosaBrillo(3900, 6, 830, '200,240,255') }, accion: siguienteDia });
+    if (c['001'] === 'cerrado' && !casoHoy() && casoSiguiente()) L.push({ x: 3900, z: 640, label: (C => C.episodio ? `DORMIR: «${C.titulo}»` : `DORMIR HASTA EL ${C.fecha}`)(CASOS.find(C => C.id === casoSiguiente())), actor: { z: 830, draw: () => cosaBrillo(3900, 6, 830, '200,240,255') }, accion: siguienteDia });
     if (c['003'] === 'abierto' && F.patitos.length === 3) L.push({ x: 3000, z: 640, label: 'DEJAR A LOS PATITOS EN EL AGUA', actor: { z: 660, draw: () => cosaBrillo(3000, 6, 700, '200,240,255') }, accion: () => {
       PRG.f.casoPatitos = 'cerrado'; G.siguen = 0; decir([['patito', '¡Pío! ¡Pío! ¡Pío!', { quack: true }], ['ramiro', 'Cuac.', { quack: true }], ['narr', 'LOS TRES PATITOS NADAN OTRA VEZ EN SU ESTANQUE.']], () => cierraCaso('003')); } });
     L.push({ x: 6600, z: 620, label: 'ENTRAR EN EL INVERNADERO', r: 150, rz: 90, actor: { z: 799, draw: () => puertaInvernadero(6600) }, accion: () => { sfxPuerta(); cambiaZona('reserva', 0, 340); } });
@@ -197,7 +201,7 @@ function cosasZona() {
     if (casoHoy() === '006' && !F.hidrante) L.push(npc('ivan', 7300, 600, { wide: true }, { label: 'HABLAR CON IVÁN', accion: () => F.hidranteVisto ? decir([['ivan', '¡Ahí vuelve! ¡Ramiro, cuidado!', { wide: true }]], () => empiezaEncuentro('hidrante')) : cine(ESC.hidranteSale(), () => { F.hidranteVisto = true; empiezaEncuentro('hidrante'); }) }));
     else L.push(npc('ivan', 6000, 600, {}, { accion: () => decir(F.coat ? [['ivan', 'Llevo veinte años repartiendo leche. Ya lo he visto todo.'], ['ivan', '...Bueno, casi todo. Lo del sombrero es nuevo.']]
       : [['ivan', '¿Ramiro? ¿Tan lejos del estanque?'], ['ivan', 'Vuelve, hombre, que te pierdes. Y cuidado con las bicis.']]) }));
-    L.push(npc('lucia', 7700, 610, {}, { accion: () => decir(c['004'] === 'abierto' && !PRG.f.goteras ? [['lucia', '¿Vas a Molienda? Hoy el café sabe a gotera.'], ['lucia', 'Valeria está que trina. Cruza la calle, está justo enfrente.']] : [['lucia', 'Llego tarde a clase. Como siempre.']]) }));
+    L.push(npc('lucia', 8300, 610, {}, { accion: () => decir(c['004'] === 'abierto' && !PRG.f.goteras ? [['lucia', '¿Vas a Molienda? Hoy el café sabe a gotera.'], ['lucia', 'Valeria está que trina. Cruza la calle, está justo enfrente.']] : [['lucia', 'Llego tarde a clase. Como siempre.']]) }));
   }
   if (z === 'molienda') {
     L.push(npc('valeria', VALC.x, VALC.z, { happy: !!F.goteras }, { y: VALC.y, rz: 200, flip: true, accion: hablaValeria }));
@@ -213,7 +217,7 @@ function cosasZona() {
     L.push(npc('aguada', -260, 1100, {}, { accion: () => decir([['aguada', 'Hola. Soy Aguada.'], ['aguada', '¿Sabías que todo este invernadero está hecho con código? Se pinta una vez y se ordena por profundidad.'], ['ramiro', 'Cuac.'], ['aguada', 'Exacto.']]) }));
   }
   if (z === 'teatro' && casoHoy() === '007') L.push(npc('fermin', -300, 1950, { sweat: !PRG.f.tragedia }, { label: 'HABLAR CON FERMÍN', accion: hablaFerminTeatro }));
-  lugaresGente(L, z); secretosZona(L);
+  lugaresGente(L, z); secretosZona(L); episodioCosas(L);
   return L;
 }
 /* la gente de los lugares nuevos: Rosa y Teo en la cocina de Brasa y Bruma (de día), Fermín en su piso, Doña Paz en el hotel,
@@ -314,7 +318,7 @@ function alEntrar(z) {
   if (z === 'ribera' && hoy === '008' && !F.crecida && G.hora >= 19) { G.zonaOpt.ribera = { storm: .55, rain: .5, flood: .25, debris: true };
     if (!F.crecidaOlas) decir([['narr', 'EL RÍO HA SUBIDO HASTA EL PRADO. ENTRE LAS OLAS, ALGO SE RÍE.'], ['ramiro', 'Cuac.', { angry: true }]], () => empiezaEncuentro('crecida'));
     else decir([['narr', 'EL REMOLINO SIGUE AHÍ. Y EL REY GOTÓN, DENTRO.']], () => empiezaEncuentro('rey')); }
-  jefeSecretoAlEntrar(z);
+  jefeSecretoAlEntrar(z); episodioAlEntrar(z);
 }
 /* el final del año, en el cuartel */
 function finalDelAno() { cine(ESC.final(), () => { PRG.f.final = true; cierraCaso('008'); for (const h of HERR_ORDEN) PRG.f.herr[h] = true; G.creditos = { t0: G.rt }; guarda(); }); }
@@ -324,10 +328,10 @@ function castilloDraw(x, z) { for (const [dx, w, h] of [[-30, 26, 30], [0, 34, 4
 /* ---------- los encuentros: oleadas de gotas que caen del techo, saltan de la fuente o suben del río ---------- */
 /* las olas se escriben con el nombre de cada enemigo: [tamaño, variante, de dónde sale (si no, el del encuentro)] */
 const ENEM = { s: [GK.s, 'agua'], n: [GK.n, 'agua'], g: [GK.g, 'agua'], barro: [GK.n, 'barro'], barroG: [GK.g, 'barro'], granizo: [.6, 'granizo', 'cielo'],
-  chorro: [GK.n, 'chorro'], nube: [1, 'nube'], charco: [GK.n, 'agua', 'charco'] };
+  chorro: [GK.n, 'chorro'], nube: [1, 'nube'], charco: [GK.n, 'agua', 'charco'], becario: [1, 'becario', 'lado'] };
 /* la primera vez que sale cada uno, una pista */
 const PISTA = { chorro: '¡CHORRITOS! SALTA SU AGUA O DEVUÉLVELA DE UN GOLPE', granizo: '¡GRANIZO! RUEDA MUY DEPRISA: SALTA Y RÓMPELO', nube: '¡NUBARRÓN! PATADA EN EL AIRE (O MIGAS) PARA BAJARLO',
-  barro: '¡GOTAS DE BARRO! MÁS DURAS, Y SU CHARCO FRENA', charco: '¡OJO CON LOS CHARCOS: ALGUNOS MIRAN!' };
+  barro: '¡GOTAS DE BARRO! MÁS DURAS, Y SU CHARCO FRENA', charco: '¡OJO CON LOS CHARCOS: ALGUNOS MIRAN!', becario: '¡BECARIOS DE SINERGIA! NO SE PARTEN: A GOLPES FUERTES' };
 const ENCUENTROS = {
   entreno: { zona: 'cuartel', olas: [['n', 'n'], ['n', 'n', 's', 's']], de: 'tanque', titulo: ['ENTRENAMIENTO', 'J: GOLPE · K: SALTO · L: GIRO'],
     fin: () => decir([['tetera', '¡Bravo, cielo!', { happy: true }], ['rosa', 'No está mal. Tiene tres expedientes en el archivo (TAB).'], ['rosa', 'La fuente de la plaza, unos patitos perdidos y unas goteras en Molienda.'], ['ramiro', 'Cuac.']],
@@ -395,7 +399,8 @@ function gotaDe(k, de, v = 'agua') {
   if (de === 'tanque') { x = clamp(R.x + side * (120 + r() * 120), Z.x0 + 40, 300); }
   if (de === 'charco') { x = clamp(R.x + side * (170 + r() * 160), Z.x0 + 40, Z.x1 - 40); z = clamp(R.z + (r() - .5) * 80, Z.z0, Z.z1); }
   if (v === 'nube') { x = clamp(R.x + side * (260 + r() * 100), Z.x0, Z.x1); z = clamp(R.z, Z.z0, Z.z1); }
-  const g = gotaNew(x, z, k, { drop: de !== 'charco', v }); g.side = Math.sign(x - R.x) || 1;
+  if (de === 'lado') { x = clamp(R.x + side * (520 + r() * 160), Z.x0 + 20, Z.x1 - 20); }   // llegan andando desde un lado (los becarios)
+  const g = gotaNew(x, z, k, { drop: de !== 'charco' && de !== 'lado', v }); g.side = Math.sign(x - R.x) || 1;
   if (de === 'charco') gotaSet(g, 'puddle');
   else if (v !== 'nube' && (de === 'fuente' || de === 'rio')) { g.y = 60 + r() * 60; g.vy = 420; }
   return g;
@@ -404,14 +409,14 @@ function gotaDe(k, de, v = 'agua') {
 const SUELTAS = { plaza: [['n', 'chorro'], ['n', 'n', 's']], calle: [['charco', 'charco', 'n'], ['n', 'n']], parque: [['nube', 'n'], ['n', 'n', 's']],
   playa: [['granizo', 'granizo', 'granizo'], ['nube', 'granizo', 'granizo']], ribera: [['barro', 'barro'], ['barro', 'n', 's']] };
 function goterasSueltas(dt) {
-  if (PRG.casos['001'] !== 'cerrado' || ZN().interior || G.enc || enDialogo() || G.zona === 'ribera' && casoHoy() === '008' && !PRG.f.crecida) return;
+  if (PRG.casos['001'] !== 'cerrado' || ZN().interior || G.zona === 'isla' || G.enc || enDialogo() || G.zona === 'ribera' && casoHoy() === '008' && !PRG.f.crecida) return;
   G.goteraT = (G.goteraT ?? 55) - dt;
   if (G.goteraT <= 0) { G.goteraT = 70 + G.rng() * 60; const L = SUELTAS[G.zona] || [['n', 'n']]; empiezaEncuentro('gotera', [L[Math.floor(G.rng() * L.length)]]); }
 }
 /* la pantalla de misión del cuartel: los expedientes del año, con su estado (cuScreen admite una función que pinta) */
 function pantallaExpedientes(g, w, h, t) {
   g.textAlign = 'left'; g.font = '700 16px "Space Mono", ui-monospace, monospace'; g.fillStyle = 'rgb(140,240,220)'; g.fillText('EXPEDIENTES DEL AÑO', 18, 18);
-  CASOS.forEach((C, i) => { const st = PRG.casos[C.id], y = 42 + i * 21, on = st === 'abierto' && Math.floor(t * 2) % 2;
+  CASOS.filter(C => !C.episodio).forEach((C, i) => { const st = PRG.casos[C.id], y = 42 + i * 21, on = st === 'abierto' && Math.floor(t * 2) % 2;
     g.fillStyle = st === 'bloqueado' ? 'rgba(140,240,220,.25)' : st === 'cerrado' ? 'rgba(140,240,220,.55)' : 'rgb(200,255,240)'; g.font = '700 13px "Space Mono", ui-monospace, monospace';
     g.fillText(`${C.id}  ${st === 'bloqueado' ? '········' : C.titulo}`, 18, y);
     g.textAlign = 'right'; g.fillStyle = st === 'cerrado' ? 'rgb(255,120,100)' : on ? 'rgb(255,230,120)' : 'rgba(255,230,120,.6)'; g.fillText(st === 'cerrado' ? 'CERRADO' : st === 'abierto' ? 'ABIERTO' : '', w - 18, y); g.textAlign = 'left'; });
