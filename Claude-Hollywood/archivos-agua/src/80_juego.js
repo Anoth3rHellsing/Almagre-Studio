@@ -42,11 +42,12 @@ function cambiaZona(z, x, zz, revive = false) { if (G.fade) return; G.fade = { t
 function fadeTick() {
   const F = G.fade; if (!F) return; const a = G.rt - F.t0;
   if (!F.hecho && a >= .35 && porPintar(F.z)) { const k = porPintar(F.z); if (F.pintando) F.pinta = pintaPaso(k); F.pintando = PINTURAS[k][0]; F.t0 = G.rt - .35; if (porPintar(F.z)) return; }
-  if (!F.hecho && a >= .35) { F.hecho = true; G.zona = F.z; const Z = ZN(); G.R.x = F.x; G.R.z = clamp(F.zz ?? G.R.z, Z.z0, Z.z1); G.R.vx = G.R.vz = 0; ramSet(G.R, 'idle');
+  if (!F.hecho && a >= .35) { F.hecho = true; G.zona = F.z; const Z = ZN(); G.R.x = F.x; G.R.z = clamp(F.zz ?? G.R.z, Z.z0, Z.z1); G.R.vx = G.R.vz = 0; G.R.come = 0; ramSet(G.R, 'idle');
     G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.peligros = []; G.jefe = null; G.spawnQ = []; G.enc = null; G.bocas = []; G.sombrero = null; G.camX = clamp(G.R.x, camLim(Z)[0], camLim(Z)[1]); trailReset();
     /* si había caído: despierta en el cuartel (en tiempo de juego, no con un temporizador: el bot lleva los pasos) */
     if (F.revive) { Object.assign(G.R, { hp: RAM.HP, alive: true }); HPG = RAM.HP; ramSet(G.R, 'idle'); G.R.inv = G.t + 1.5; G.llegada = null;
-      if (G.zona === 'cuartel') decir([['tetera', 'Le hemos sacado del estanque, cielo. Un té con miel y como nuevo.'], ['ramiro', 'Cuac.']]); else alEntrar(G.zona); guarda(); }
+      const pan = PRG.f.herr && PRG.f.herr.pan && (PRG.f.pan || 0) < PANES.max; if (pan) PRG.f.pan = PANES.max;
+      if (G.zona === 'cuartel') decir([['tetera', 'Le hemos sacado del estanque, cielo. Un té con miel y como nuevo.'], ...(pan ? [['tetera', 'Y tres trozos de pan para el camino.', { happy: true }], ['rosa', '...', { tired: true }]] : []), ['ramiro', 'Cuac.']]); else alEntrar(G.zona); guarda(); }
     else { llega(); guarda(); if (F.viaje) { fxSalpica(G.R.x, 4, G.R.z, 1.2); fxOno('¡BLUP!', G.R.x, 60, G.R.z, '#bfe8ff'); sfxChapoteo(); } } }
   if (a >= .7) G.fade = null;
 }
@@ -100,9 +101,9 @@ function simTick() {
   if (hit.act && G.cerca && (R.st === 'idle' || R.st === 'walk')) { R.vx = R.vz = 0; ramSet(R, 'idle'); G.cerca.accion(); return; }
   herrTick(R, dt, hit, INP.held);
   if (R.disfraz && (hit.atk || hit.jump || hit.spc || R.st === 'hurt')) R.disfraz = false;
-  const px = R.x, pz = R.z, gris = G.t < (R.gris || 0), lento = R.paraguas || gris || R.caja;
-  if (R.paraguas || gris || R.caja) { INP.held.atk = INP.hit.atk = false; INP.hit.spc = INP.hit.jump = INP.held.jump = false; }   // con el paraguas, gris del rayo o dentro de la caja, no se pega
-  ramUpdate(R, dt); if (lento) { const k = R.caja ? .6 : .45; R.x = px + (R.x - px) * k; R.z = pz + (R.z - pz) * k; } regenTick(R, dt); trailTick(); ocioTick(R, dt);
+  const px = R.x, pz = R.z, gris = G.t < (R.gris || 0), lento = R.paraguas || gris || R.caja || R.come;
+  if (R.paraguas || gris || R.caja || R.come) { INP.held.atk = INP.hit.atk = false; INP.hit.spc = INP.hit.jump = INP.held.jump = false; }   // con el paraguas, gris del rayo, dentro de la caja o masticando, no se pega
+  ramUpdate(R, dt); if (lento) { const k = R.come ? 0 : R.caja ? .6 : .45; R.x = px + (R.x - px) * k; R.z = pz + (R.z - pz) * k; } regenTick(R, dt); trailTick(); ocioTick(R, dt);
   /* los bordes llevan a otra zona (durante una pelea no se puede huir) */
   const h = INP.held;
   if (!G.enc && R.alive && (R.st === 'walk' || R.st === 'idle')) {
@@ -133,7 +134,7 @@ function drawFrame() {
   const items = put_ => {
     put_(Z.z1 + 60, () => { fxSuelo(); peligrosSuelo(); silbatoOnda(); });
     const A = ramActor(R); put_(A.z, () => { if (R.caja) return boxDisguise(G.rt, R.x, R.z, { walking: R.st === 'walk' });
-      if (G.t < (R.gris || 0)) { sombraPx(R.x, R.z, R.y, 16); plasticDraw('ramiro', { spy: true }, R.x, R.y, R.z, { flip: R.face < 0 }); } else A.draw(); periodicoDraw(R); paraguasDraw(R); });
+      if (G.t < (R.gris || 0)) { sombraPx(R.x, R.z, R.y, 16); plasticDraw('ramiro', { spy: true }, R.x, R.y, R.z, { flip: R.face < 0 }); } else A.draw(); panEnPico(R); periodicoDraw(R); paraguasDraw(R); });
     for (const g of G.ents) if (g.kind === 'gota') { const a = gotaActor(g); if (a) put_(a.z, a.draw); }
     for (const c of cs) if (c.actor) put_(c.actor.z, c.actor.draw);
     for (const a of patitosActores().concat(migasActores(), proyectilesActores(), arcosActores(), fedoraActor())) put_(a.z, a.draw);
