@@ -65,10 +65,87 @@ Gancho: **A MEDIANOCHE / SE ABRE LA PRESA**.
 | 0:28.8 | tarjeta | **HOY** · el agua roza la raya roja. |
 
 ## Textos para publicar
-- **Martes 27:** «Alguien quiere que Ramiro falle. 🦆 El viernes 30, el final de temporada: *Agua pasada*. #RamiroLagos #AguaPasada #CuentaAtrás»
-- **Miércoles 28:** «Su jefa lo sabía. Todo. El viernes 30, *Agua pasada*, el final de temporada. #RamiroLagos #AguaPasada»
-- **Jueves 29:** «Los villanos de siempre. Un equipo nuevo. Mañana, A.L.M.A. #RamiroLagos #AguaPasada #ALMA»
-- **Viernes 30:** «Hoy, a medianoche, se abre la presa. *Agua pasada*, el final de temporada, ya. #RamiroLagos #AguaPasada»
+Formato de Shorts: título con gancho (menos de 100 caracteres, con `#shorts`); descripción en tres partes (la escena, la fecha del estreno y cómo está hecho) y los hashtags al final.
+
+### 1 · Martes 27 · `1-faltan-3-dias.mp4`
+**Título:** Alguien quiere que Ramiro falle · Faltan 3 días #shorts
+
+**Descripción:**
+> Tercer día de lluvia en Almagre. Bajo la ciudad, en el nivel −7, alguien lleva la cuenta: siete expedientes, siete planes… y siempre él. Al otro lado del teléfono, una voz pide lo único que nunca ha pasado: que el agente falle.
+>
+> Faltan 3 días para «Agua pasada», el final de la primera temporada de Ramiro Lagos. Estreno el viernes 30.
+>
+> Animación y música hechas solo con código: un HTML, Canvas y WebAudio.
+>
+> #RamiroLagos #AguaPasada #AlmagreStudios #Shorts #PixelArt #Animación
+
+### 2 · Miércoles 28 · `2-faltan-2-dias.mp4`
+**Título:** Su jefa lo sabía · Faltan 2 días #shorts
+
+**Descripción:**
+> Rosa lo sabía. Lo supo siempre. Detrás de la puerta que nadie abría, alguien llama a Ramiro «mi mejor agente… y mi mejor excusa». A medianoche pasará algo. Y, por primera vez, Ramiro dice dos palabras que nunca había dicho.
+>
+> Faltan 2 días para «Agua pasada», el final de la primera temporada. Estreno el viernes 30.
+>
+> Animación y música hechas solo con código: un HTML, Canvas y WebAudio.
+>
+> #RamiroLagos #AguaPasada #AlmagreStudios #Shorts #PixelArt #Animación
+
+### 3 · Jueves 29 · `3-manana.mp4`
+**Título:** Los villanos de siempre, un equipo nuevo · Mañana #shorts
+
+**Descripción:**
+> El Barón seca. Témpano enfría. Don Tarifa cobra. Madame Dúplex copia. Monsieur Botones pulsa. Don Caudal custodia. Todos los que Ramiro venció llegan bajo la lluvia, porque cada uno hace una sola cosa… pero la hace muy bien.
+>
+> Mañana nace A.L.M.A. «Agua pasada», el final de la primera temporada, se estrena el viernes 30.
+>
+> Animación y música hechas solo con código: un HTML, Canvas y WebAudio.
+>
+> #RamiroLagos #AguaPasada #ALMA #AlmagreStudios #Shorts #PixelArt
+
+### 4 · Viernes 30 · `4-hoy.mp4`
+**Título:** A medianoche se abre la presa · HOY #shorts
+
+**Descripción:**
+> 00:00, Presa del Norte. ROUND 1. Un pato contra el agua. Y cuando todo parece perdido… INSERT COIN.
+>
+> Hoy se estrena «Agua pasada», el final de la primera temporada de Ramiro Lagos. Medio cerrado, gotea: falta una vuelta más.
+>
+> Animación y música hechas solo con código: un HTML, Canvas y WebAudio.
+>
+> #RamiroLagos #AguaPasada #AlmagreStudios #Shorts #PixelArt #Animación
+
+## El episodio · viernes 30 · `agua-pasada.mp4` (18:15)
+**Título:** Agua pasada · El final de la primera temporada de Ramiro Lagos
+
+**Descripción:**
+> Lleva tres días lloviendo en Almagre y el embalse de la Presa del Norte está a punto de reventar. Ramiro Lagos descubre que todos sus casos llevan el mismo sello: una gota. Alguien sabía cada plan antes que nadie. Y a medianoche, alguien quiere que el agente falle.
+>
+> Sin agencia y sin artilugios, Ramiro hará algo que nunca había hecho: pedir ayuda. A los que venció.
+>
+> El final de la primera temporada: cine negro bajo la lluvia y una pelea de recreativa en lo alto de una presa.
+>
+> 0:00 La Dirección
+> 1:10 Títulos
+> 1:30 La lluvia que no para
+> 3:16 El archivo
+> 5:17 La traición
+> 8:17 Solo
+> 9:11 A.L.M.A.
+> 11:50 En paralelo
+> 14:00 La presa
+> 16:50 Al día siguiente
+> 17:55 Fin
+>
+> Con Ramiro Lagos, Lina, Rosa Mijares, el Gran Grifo, la Tetera, el alcalde Próspero, el Doctor Beige, el Barón Secamanos, el Profesor Témpano, Madame Dúplex, Don Tarifa, Monsieur Botones, Don Caudal y todo Almagre.
+>
+> Animación, música y sonido hechos solo con código: un HTML, Canvas 2D y WebAudio, sin librerías.
+>
+> #RamiroLagos #AguaPasada #AlmagreStudios #FinalDeTemporada #PixelArt #Animación
+
+**Etiquetas:** Ramiro Lagos, Agua pasada, Almagre Studios, final de temporada, animación, pixel art, cine negro, beat em up, animación con código, Canvas, WebAudio
+
+Los capítulos son los de la película (`FILM.CHAPTERS`). «Agua pasada» (16:50) se llama aquí «Al día siguiente» para no repetir el título.
 
 ## Cómo se hizo
 - `build.py` concatena todo lo de *Agua pasada* sin tocarlo y añade `src/80_campana.js`. Ese módulo guarda `FILM.draw`, `FILM.events` y `FILM.beds` de la película y los sustituye por los de la campaña. Cada fotograma de una toma es la película dibujada a su hora (`AP.draw(src)`).
