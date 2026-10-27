@@ -169,7 +169,7 @@ function cargaMsg(s, k) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#
   ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(W * .3, H * .58, W * .4, 6); ctx.fillStyle = '#ffd84a'; ctx.fillRect(W * .3, H * .58, W * .4 * k, 6); }
 async function load() {
   resize();
-  const pasos = [['MEZCLANDO LOS PIGMENTOS', () => { GRAIN = makeGrain(); WASHTEX = makeWashTex(); BLOT = makeBlot(); }], ['PINTANDO LA CALLE ALMAGRE', callePaint], ['PINTANDO EL PARQUE Y EL ESTANQUE', parquePaint],
+  const pasos = [['MEZCLANDO LOS PIGMENTOS', () => { GRAIN = makeGrain(); WASHTEX = makeWashTex(); BLOT = makeBlot(); }], ['PINTANDO LA CALLE ALMAGRE', callePaint], ['AMUEBLANDO LAS VENTANAS Y LOS ESCAPARATES', () => interiorAtlas(INT_TIPOS.concat(INT_TIENDAS))], ['PINTANDO EL PARQUE Y EL ESTANQUE', parquePaint],
     ['PINTANDO LA PLAZA MAYOR', plazaPaint], ['PINTANDO LA RIBERA', oriPaint], ['PINTANDO LA PLAYA', playaPaint], ['PINTANDO EL INVERNADERO', reservaPaint], ['PINTANDO MOLIENDA', cafePaint], ['PINTANDO EL CUARTEL DE A.G.U.A.', cuartelPaint]];
   for (let i = 0; i < pasos.length; i++) { cargaMsg(pasos[i][0] + '...', i / pasos.length); await new Promise(r => setTimeout(r, 0)); pasos[i][1](); }
   portada(); READY = true; window.__ready = true;

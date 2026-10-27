@@ -158,7 +158,7 @@ function cosasZona() {
     else L.push({ x: 3420, z: 640, label: F.rosa1 ? 'BAJAR AL CUARTEL DE A.G.U.A.' : 'BUCEAR EN EL ESTANQUE', actor: { z: 820, draw: () => remolinoAgua(3420, 830) }, accion: () => { sfxZambullida(); cambiaZona('cuartel', -420, 640); } });
     if (c['003'] === 'abierto' && F.patitos.length === 3) L.push({ x: 3000, z: 640, label: 'DEJAR A LOS PATITOS EN EL AGUA', actor: { z: 660, draw: () => cosaBrillo(3000, 6, 700, '200,240,255') }, accion: () => {
       PRG.f.casoPatitos = 'cerrado'; G.siguen = 0; decir([['patito', '¡Pío! ¡Pío! ¡Pío!', { quack: true }], ['ramiro', 'Cuac.', { quack: true }], ['narr', 'LOS TRES PATITOS NADAN OTRA VEZ EN SU ESTANQUE.']], () => cierraCaso('003')); } });
-    L.push({ x: 6600, z: 450, label: 'ENTRAR EN EL INVERNADERO', rz: 40, actor: null, accion: () => { sfxPuerta(); cambiaZona('reserva', 0, 340); } });
+    L.push({ x: 6600, z: 620, label: 'ENTRAR EN EL INVERNADERO', r: 150, rz: 90, actor: { z: 799, draw: () => puertaInvernadero(6600) }, accion: () => { sfxPuerta(); cambiaZona('reserva', 0, 340); } });
     if (G.hora < 12) L.push(npc('teo', 2200, 600, { clogs: true, top: 'cuaderno', cup: true }, { accion: () => decir(F.coat ? [['teo', '¡Buenos días, agente Ramiro!', { happy: true }], ['ramiro', 'Lagos. Ramiro Lagos.'], ['teo', '¡Te queda genial! ¡Me voy, que llego tarde a la cocina!', { wide: true }]]
       : [['teo', '¡Buenos días, Ramiro! ¡Buenos días, patitos!', { happy: true }], ['ramiro', 'Cuac.'], ['teo', '...Lo mismo digo.', { tired: true }]]) }));
     L.push(npc('anselmo', 5200, 470, {}, { accion: () => decir(F.coat ? [['anselmo', 'Paseo por aquí todas las mañanas desde hace cuarenta años.'], ['anselmo', 'Y nunca había visto a un pato con sombrero. Será la moda.']]
@@ -198,6 +198,18 @@ function cosasZona() {
     L.push(npc('aguada', -260, 1100, {}, { accion: () => decir([['aguada', 'Hola. Soy Aguada.'], ['aguada', '¿Sabías que todo este invernadero está hecho con código? Se pinta una vez y se ordena por profundidad.'], ['ramiro', 'Cuac.'], ['aguada', 'Exacto.']]) }));
   }
   return L;
+}
+/* la puerta del Invernadero: un felpudo, dos macetas y un cartel que se ve desde lejos («RESERVA NATURAL · ENTRADA») */
+function puertaInvernadero(x) {
+  const z = 796, W2 = 80, poly = (x0, x1, y0, y1, zz) => poly3([[x0, y0, zz], [x1, y0, zz], [x1, y1, zz], [x0, y1, zz]]);
+  let P = poly(x - W2 - 12, x + W2 + 12, -290, 0, z); if (P) { ctx.fillStyle = 'rgb(34,58,44)'; ctx.fill(P); }
+  for (const dx of [-W2, 4]) { P = poly(x + dx, x + dx + W2 - 4, -270, -6, z - 1); if (P) { ctx.fillStyle = 'rgba(200,236,214,.55)'; ctx.fill(P); } }
+  P = poly(x - 4, x + 4, -270, -6, z - 2); if (P) { ctx.fillStyle = 'rgb(34,58,44)'; ctx.fill(P); }
+  P = poly(x - 130, x + 130, -360, -300, z - 3); if (P) { ctx.fillStyle = 'rgb(40,96,60)'; ctx.fill(P); ctx.strokeStyle = 'rgb(214,196,140)'; ctx.lineWidth = 2; ctx.stroke(P); }
+  const c = toPx(PJ(x, -330, z - 4)), k = PS(z) * U; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(240,232,200)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.max(8, Math.round(22 * k))}px "Space Mono", monospace`; ctx.fillText('RESERVA NATURAL', c[0], c[1] - 7 * k); ctx.font = `700 ${Math.max(7, Math.round(15 * k))}px "Space Mono", monospace`; ctx.fillText('ENTRADA', c[0], c[1] + 12 * k); ctx.restore(); T0();
+  for (const dx of [-150, 150]) { box3({ x0: x + dx - 26, x1: x + dx + 26, y0: -52, y1: 0, z0: 740, z1: 790 }, { front: [176, 92, 60], left: [140, 72, 48], top: [90, 60, 40] }); const q = PJ(x + dx, -86, 765), r = 40 * PS(765); ctx.fillStyle = 'rgb(70,140,70)'; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(220,90,110)'; ctx.beginPath(); ctx.arc(q[0] - r * .3, q[1] - r * .3, r * .2, 0, TAU); ctx.fill(); }
+  const m = [PJ(x - 90, -.5, 660), PJ(x + 90, -.5, 660), PJ(x + 90, -.5, 790), PJ(x - 90, -.5, 790)]; ctx.fillStyle = 'rgba(150,96,60,.85)'; ctx.fill(pPolys([m]));
 }
 function remolinoAgua(x, z) { const s = PS(z); ctx.save(); ctx.strokeStyle = 'rgba(230,246,255,.7)'; ctx.lineWidth = Math.max(1, 2 * s); for (let k = 0; k < 3; k++) { const a0 = G.t * 3 + k * 2.1, c = PJ(x, -6, z); ctx.beginPath(); ctx.ellipse(c[0], c[1], (40 + k * 18) * s, (10 + k * 4) * s, 0, a0, a0 + 2.4); ctx.stroke(); } ctx.restore(); cosaBrillo(x, 8, z, '200,240,255'); }
 /* ---------- las conversaciones que hacen avanzar los expedientes ---------- */
