@@ -4,10 +4,12 @@
    A.G.U.A. (Agencia Gubernamental de Urgencias Acuáticas) lleva un año sin un solo caso y Rosa teme que la cierren.
    (En «Agua pasada» se sabrá por qué. Aquí solo hay una pista: un sello con una gota.)
      001 · EL RECLUTA           una botella en el estanque; el cuartel; la gabardina y la fedora; las gotas de prueba de la Tetera
-     002 · LA FUENTE QUE LLORA  la fuente de la Plaza Mayor se desborda y de ella saltan gotas; la llave de paso, abierta del todo
-     003 · LOS PATITOS          tres patitos escapados: en Molienda, en la playa y en la Ribera; vuelven al estanque detrás de él
-     004 · GOTERAS EN MOLIENDA  a Valeria le llueve dentro del café; desde entonces, café gratis (cura)
-     005 · LA CRECIDA           al atardecer el río sube y trae un Gotón; luego, en el cuartel, el final del año
+     002 · LA FUENTE QUE LLORA  la fuente de la Plaza Mayor se desborda y de ella saltan gotas; el León del Caño; la llave de paso
+     003 · LOS PATITOS          tres patitos escapados: en Molienda, en la playa (con Olga la Ola) y en la Ribera; vuelven al estanque
+     004 · GOTERAS EN MOLIENDA  a Valeria le llueve dentro del café; Vaporetta, la cafetera; desde entonces, café gratis (cura)
+     005 · EL HIDRANTE          de noche, un hidrante va suelto por la calle Almagre: Don Hidrante
+     006 · LA CRECIDA           al atardecer el río sube y trae al Rey Gotón; luego, en el cuartel, el final del año
+   Cada jefe se presenta y cae con su cinemática (59_escenas_jefes.js). Si Ramiro cae, el jefe le espera en su sitio.
    Además: seis recortes del «Eco de Almagre» repartidos por las zonas (el premio: el periódico con dos agujeros),
    las migas de pan explosivas de la Tetera (I) y las goteras sueltas que caen de vez en cuando por las calles.
    ===================================================================== */
@@ -16,7 +18,8 @@ const CASOS = [
   { id: '002', titulo: 'LA FUENTE QUE LLORA', lugar: 'LA PLAZA MAYOR', resumen: 'La fuente de la plaza lleva tres días desbordándose.' },
   { id: '003', titulo: 'LOS PATITOS', lugar: 'TODO ALMAGRE', resumen: 'Tres patitos se han escapado del estanque.' },
   { id: '004', titulo: 'GOTERAS EN MOLIENDA', lugar: 'MOLIENDA RESERVA', resumen: 'A Valeria le llueve dentro del café.' },
-  { id: '005', titulo: 'LA CRECIDA', lugar: 'LA RIBERA', resumen: 'Al atardecer el río sube. Y algo sube con él.' },
+  { id: '005', titulo: 'EL HIDRANTE', lugar: 'LA CALLE ALMAGRE, DE NOCHE', resumen: 'Un hidrante va suelto por la calle.' },
+  { id: '006', titulo: 'LA CRECIDA', lugar: 'LA RIBERA', resumen: 'Al atardecer el río sube. Y algo sube con él.' },
 ];
 /* los recortes del «Eco de Almagre»: [zona, x, z, titular] */
 const RECORTES = [
@@ -29,12 +32,25 @@ const RECORTES = [
 ];
 /* los patitos: [zona, x, y, z] */
 const PATITOS = [['molienda', -150, 105, 700], ['playa', 1750, 0, 980], ['ribera', -1950, 0, 900]];
-const PROGRESO0 = () => ({ casos: { '001': 'abierto', '002': 'bloqueado', '003': 'bloqueado', '004': 'bloqueado', '005': 'bloqueado' }, f: { recortes: [], patitos: [], migas: 0, vistos: {} } });
+const PROGRESO0 = () => ({ v: 2, casos: { '001': 'abierto', '002': 'bloqueado', '003': 'bloqueado', '004': 'bloqueado', '005': 'bloqueado', '006': 'bloqueado' }, f: { recortes: [], patitos: [], migas: 0, vistos: {}, visitadas: {}, bestiario: {} } });
+/* las partidas guardadas con cinco expedientes: el 005 era la crecida (ahora 006); el hidrante es nuevo; los jefes de lo ya cerrado, vencidos */
+function migraPartida(P) {
+  const F = P.f, c = P.casos; F.vistos = F.vistos || {}; F.visitadas = F.visitadas || {}; F.bestiario = F.bestiario || {};
+  if (!P.v) { const v5 = c['005'];
+    if (v5 === 'cerrado') { c['006'] = 'cerrado'; c['005'] = 'abierto'; }
+    else { c['006'] = 'bloqueado'; c['005'] = v5 === 'abierto' ? 'abierto' : 'bloqueado'; if (!F.final) F.crecida = false; }
+    if (c['002'] === 'cerrado') F.leon = true; if (c['003'] === 'cerrado' || F.patitos.includes(1)) F.olga = true; if (c['004'] === 'cerrado') F.vapor = true;
+    if (c['006'] === 'cerrado') { F.rey = true; F.crecidaOlas = true; }
+    if (c['001'] === 'cerrado') for (const z of Object.keys(ZONAS)) F.visitadas[z] = true;
+    P.v = 2; }
+  if (c['001'] === 'cerrado') F.mapa = true;
+}
 let PRG = PROGRESO0();
 const caso = id => PRG.casos[id];
 function abreCaso(id) { if (PRG.casos[id] === 'bloqueado') { PRG.casos[id] = 'abierto'; } }
 function cierraCaso(id) { if (PRG.casos[id] === 'cerrado') return; PRG.casos[id] = 'cerrado'; sfxSello(); G.sello = { id, t0: G.rt }; guarda();
-  if (['002', '003', '004'].every(k => PRG.casos[k] === 'cerrado')) abreCaso('005'); }
+  if (['002', '003', '004'].every(k => PRG.casos[k] === 'cerrado')) abreCaso('005');
+  if (PRG.casos['005'] === 'cerrado') abreCaso('006'); }
 /* el objetivo de ahora (abajo en la pantalla) */
 function objetivo() {
   const F = PRG.f, c = PRG.casos;
@@ -44,16 +60,17 @@ function objetivo() {
     if (!F.coat) return ['001', 'HABLA CON LA TETERA, EN SU LABORATORIO'];
     return ['001', 'SUPERA EL ENTRENAMIENTO DE LA TETERA'];
   }
-  if (c['005'] === 'abierto') { if (!F.crecida) return ['005', 'VE A LA RIBERA AL ATARDECER: EL RÍO SUBE']; return ['005', 'VUELVE AL CUARTEL: ROSA TE ESPERA']; }
+  if (c['006'] === 'abierto') { if (!F.r006) return ['006', 'HABLA CON ROSA, EN EL CUARTEL']; if (!F.crecidaOlas) return ['006', 'VE A LA RIBERA AL ATARDECER: EL RÍO SUBE']; if (!F.crecida) return ['006', 'EL REY GOTÓN TE ESPERA EN LA RIBERA']; return ['006', 'VUELVE AL CUARTEL: ROSA TE ESPERA']; }
+  if (c['005'] === 'abierto') { if (!F.r005) return ['005', 'HABLA CON ROSA, EN EL CUARTEL']; if (!F.hidrante) return ['005', 'VE A LA CALLE ALMAGRE DE NOCHE: IVÁN TE ESPERA']; return ['005', 'VUELVE AL CUARTEL']; }
   const o = [];
-  if (c['002'] === 'abierto') o.push(['002', !F.severino ? 'HABLA CON SEVERINO, JUNTO A LA FUENTE DE LA PLAZA' : !F.fuenteGotas ? 'DETÉN A LAS GOTAS DE LA FUENTE' : 'CIERRA LA LLAVE DE PASO DE LA FUENTE']);
-  if (c['003'] === 'abierto') { const n = F.patitos.length; o.push(['003', n < 3 ? `BUSCA A LOS PATITOS (${n}/3): MOLIENDA, LA PLAYA, LA RIBERA` : 'LLEVA A LOS PATITOS AL ESTANQUE DEL PARQUE']); }
-  if (c['004'] === 'abierto') o.push(['004', !F.goteras ? 'CRUZA A MOLIENDA (CALLE ALMAGRE) Y HABLA CON VALERIA' : 'HABLA CON VALERIA']);
+  if (c['002'] === 'abierto') o.push(['002', !F.severino ? 'HABLA CON SEVERINO, JUNTO A LA FUENTE DE LA PLAZA' : !F.fuenteGotas ? 'DETÉN A LAS GOTAS DE LA FUENTE' : !F.leon ? 'EL LEÓN DEL CAÑO: ACÉRCATE A LA FUENTE' : 'CIERRA LA LLAVE DE PASO DE LA FUENTE']);
+  if (c['003'] === 'abierto') { const n = F.patitos.length; o.push(['003', n < 3 ? (G.zona === 'playa' && !F.olga ? 'RESCATA AL PATITO DEL CASTILLO DE ARENA' : `BUSCA A LOS PATITOS (${n}/3): MOLIENDA, LA PLAYA, LA RIBERA`) : 'LLEVA A LOS PATITOS AL ESTANQUE DEL PARQUE']); }
+  if (c['004'] === 'abierto') o.push(['004', !F.goteras ? (G.zona === 'molienda' ? 'HABLA CON VALERIA' : 'CRUZA A MOLIENDA (CALLE ALMAGRE) Y HABLA CON VALERIA') : !F.vapor ? 'VAPORETTA SIGUE SUELTA: HABLA CON VALERIA' : 'HABLA CON VALERIA']);
   /* primero el expediente de la zona en la que está (y, si no, van turnándose cada 6 s) */
   const aqui = { plaza: '002', molienda: '004', calle: '004' }[G.zona], pref = o.find(x => x[0] === aqui) || (o.length && o.find(x => x[0] === '003' && PATITOS.some(P => P[0] === G.zona)));
   if (pref) return pref;
   if (o.length) return o[Math.floor(G.rt / 6) % o.length];
-  if (!F.final) return ['', 'VUELVE AL CUARTEL'];
+  if (!F.final && c['006'] !== 'cerrado') return ['', 'VUELVE AL CUARTEL'];
   return ['', `ALMAGRE ES TUYA · RECORTES ${F.recortes.length}/6`];
 }
 /* ---------- los vecinos y las cosas de cada zona ----------
@@ -96,6 +113,14 @@ function sorpresaTick(cs) {
     G.bocas.push({ who: 'ramiro', s: limpiaTxt(contesta), t0: t1 + d1 - .3, dur: 1.6 });
     return; }
 }
+/* si se le deja quieto un rato (sin pelea), Ramiro piensa en voz alta */
+const OCIO = ['Cuac.', '(...¿Habrá migas en el cuartel?)', 'Lagos. Ramiro Lagos.', '(Esta gabardina pica un poco.)', '(Tararea el tema de espías.)', '...Cuac.', '(¿Y si la fedora me hace la cabeza más grande?)', '(Doce bolsillos. Ninguno con migas.)'];
+function ocioTick(R, dt) {
+  if (R.st !== 'idle' || G.enc || enDialogo() || gotaVivas().length) { R.ocio = 0; return; }
+  R.ocio = (R.ocio || 0) + dt; if (R.ocio < 14) return;
+  R.ocio = 0; G.nOcio = (G.nOcio || 0) + 1; const s = R.coat === 'none' ? 'Cuac.' : OCIO[Math.floor(hsh(G.nOcio, 11) * OCIO.length)];
+  G.bocas.push({ who: 'ramiro', s: limpiaTxt(s), t0: G.rt, dur: 2.6 }); R.quackT = G.t;
+}
 /* los bocadillos: blancos, con rabito hacia quien habla; sin parar el juego */
 function bocadillosDraw() {
   G.bocas = G.bocas.filter(b => G.rt < b.t0 + b.dur); if (enDialogo()) return;
@@ -123,6 +148,8 @@ function cosasZona() {
       decir([['narr', `UN RECORTE DEL "ECO DE ALMAGRE": ${txt_}`], ['narr', `RECORTES: ${F.recortes.length} DE 6.${F.recortes.length === 6 ? ' LA TETERA QUERRÁ VERLOS.' : ''}`]]); } }); });
   /* los patitos escondidos */
   if (c['003'] === 'abierto') PATITOS.forEach(([zz, x, y, zp], i) => { if (zz !== z || F.patitos.includes(i)) return;
+    if (zz === 'playa' && !F.olga) { L.push({ x, z: zp, y, rz: 140, label: 'RESCATAR AL PATITO', actor: { z: zp, draw: () => { castilloDraw(x + 30, zp + 10); patitoDraw(x, 26, zp); } },
+      accion: () => F.olgaVista ? decir([['narr', '¡PRRRIT! OLGA LA OLA VUELVE A LEVANTARSE.']], () => empiezaEncuentro('olga')) : cine(ESC.olgaSale(), () => { F.olgaVista = true; empiezaEncuentro('olga'); }) }); return; }
     L.push({ x, z: zp, y, rz: y ? 140 : 60, label: 'RECOGER AL PATITO', actor: { z: zp, draw: () => patitoDraw(x, y, zp) }, accion: () => { F.patitos.push(i); sfxCoge(); guarda(); trailReset();
       decir([['patito', '¡Pío!', { quack: true }], ['ramiro', 'Cuac.'], ['narr', `PATITOS: ${F.patitos.length} DE 3. TE SIGUEN A TODAS PARTES.`]]); } }); });
   if (z === 'parque') {
@@ -144,14 +171,16 @@ function cosasZona() {
   }
   if (z === 'plaza') {
     L.push(npc('severino', 260, 720, {}, { accion: hablaSeverino }));
-    if (c['002'] === 'abierto' && F.fuenteGotas && !F.llave) L.push({ x: -40, z: 640, label: 'CERRAR LA LLAVE DE PASO', actor: { z: 640, draw: () => cosaBrillo(-40, 20, 640) }, accion: () => { F.llave = true; sfxCoge(); G.zonaOpt.plaza = {};
-      decir([['narr', 'UNA LLAVE DE PASO DE LATÓN, ABIERTA DEL TODO. ALGUIEN LA ABRIÓ A PROPÓSITO.'], ['narr', 'EN LA LLAVE HAY UNA ARANDELA CON UNA GOTA GRABADA. LA GUARDAS EN EL EXPEDIENTE.'], ['ramiro', 'Cuac.', { angry: true }], ['severino', 'Doy fe: la fuente ha dejado de llorar.']], () => { F.pistaArandela = true; cierraCaso('002'); }); } });
+    if (c['002'] === 'abierto' && F.fuenteGotas && !F.leon) L.push({ x: 0, z: 700, label: 'ACERCARSE A LA FUENTE', actor: { z: 700, draw: () => cosaBrillo(0, 30, 720, '200,240,255') }, accion: () => decir([['narr', 'EL CAÑO DE LA FUENTE GRUÑE. ¡GLU GLU!']], () => empiezaEncuentro('leon')) });
+    if (c['002'] === 'abierto' && F.fuenteGotas && F.leon && !F.llave) L.push({ x: -40, z: 640, label: 'CERRAR LA LLAVE DE PASO', actor: { z: 640, draw: () => cosaBrillo(-40, 20, 640) }, accion: () => { F.llave = true; sfxCoge(); G.zonaOpt.plaza = {};
+      decir([['narr', 'UNA LLAVE DE PASO DE LATÓN, ABIERTA DEL TODO. ALGUIEN LA ABRIÓ A PROPÓSITO.'], ['narr', 'Y LE QUITÓ LA ARANDELA, QUE ACABÓ EN EL GAZNATE DEL LEÓN. TIENE UNA GOTA GRABADA.'], ['ramiro', 'Cuac.', { angry: true }], ['severino', 'Doy fe: la fuente ha dejado de llorar.']], () => { F.pistaArandela = true; cierraCaso('002'); }); } });
     L.push(npc('ines', -2200, 600, {}, { accion: () => decir([['ines', 'Abro la floristería a las nueve. Las flores de la fuente están empapadas...'], ['ines', 'Si ves a Fermín, dile que hoy no hay sustos.']]) }));
     L.push(npc('fermin', 2700, 560, { sweat: true }, { accion: () => decir([['fermin', '¡AY! ...Ah. Un pato.', { wide: true, mouthO: true }], ['fermin', 'Perdone. Me asusto de todo. Hasta de la fuente.']]) }));
   }
   if (z === 'calle') {
     L.push({ x: CA.END - 230, z: 640, label: 'CRUZAR A MOLIENDA', rz: 50, actor: null, accion: () => { sfxPuerta(); cambiaZona('molienda', -480, 540); } });
-    L.push(npc('ivan', 6000, 600, {}, { accion: () => decir(F.coat ? [['ivan', 'Llevo veinte años repartiendo leche. Ya lo he visto todo.'], ['ivan', '...Bueno, casi todo. Lo del sombrero es nuevo.']]
+    if (c['005'] === 'abierto' && F.r005 && !F.hidrante) L.push(npc('ivan', 7300, 600, { wide: true }, { label: 'HABLAR CON IVÁN', accion: () => F.hidranteVisto ? decir([['ivan', '¡Ahí vuelve! ¡Ramiro, cuidado!', { wide: true }]], () => empiezaEncuentro('hidrante')) : cine(ESC.hidranteSale(), () => { F.hidranteVisto = true; empiezaEncuentro('hidrante'); }) }));
+    else L.push(npc('ivan', 6000, 600, {}, { accion: () => decir(F.coat ? [['ivan', 'Llevo veinte años repartiendo leche. Ya lo he visto todo.'], ['ivan', '...Bueno, casi todo. Lo del sombrero es nuevo.']]
       : [['ivan', '¿Ramiro? ¿Tan lejos del estanque?'], ['ivan', 'Vuelve, hombre, que te pierdes. Y cuidado con las bicis.']]) }));
     L.push(npc('lucia', 7700, 610, {}, { accion: () => decir(c['004'] === 'abierto' && !PRG.f.goteras ? [['lucia', '¿Vas a Molienda? Hoy el café sabe a gotera.'], ['lucia', 'Valeria está que trina. Cruza la calle, está justo enfrente.']] : [['lucia', 'Llego tarde a clase. Como siempre.']]) }));
   }
@@ -175,8 +204,9 @@ function remolinoAgua(x, z) { const s = PS(z); ctx.save(); ctx.strokeStyle = 'rg
 function hablaRosa() {
   const F = PRG.f, c = PRG.casos;
   if (!F.rosa1) return;   // la primera vez habla sola al llegar (ver alEntrar)
-  if (c['005'] === 'abierto' && F.crecida && !F.final) return finalDelAno();
-  if (c['005'] === 'abierto') return decir([['rosa', 'Llueve río arriba, Lagos. La Ribera se inunda al atardecer.'], ['rosa', 'Y dicen que el agua se ríe. Vaya a ver.']], () => { G.hora = 19.4; });
+  if (c['006'] === 'abierto' && F.crecida && !F.final) return finalDelAno();
+  if (c['006'] === 'abierto') return decir([['rosa', 'Llueve río arriba, Lagos. La Ribera se inunda al atardecer.'], ['rosa', 'Y dicen que el agua se ríe. Vaya a ver.'], ['tetera', 'Y abríguese, cielo. Que el río no perdona.']], () => { F.r006 = true; G.hora = 19.4; guarda(); });
+  if (c['005'] === 'abierto' && !F.hidrante) return decir([['rosa', 'Lagos. Ha llamado Iván, el de la leche.'], ['rosa', 'Dice que un hidrante va suelto por la calle Almagre. Que le ha perseguido dos manzanas.'], ['ramiro', 'Cuac.'], ['rosa', 'Es de noche. Lleve cuidado. Y no se moje.'], ['tetera', 'Es un pato, Rosa.'], ['rosa', '...Lleve cuidado igual.']], () => { F.r005 = true; G.hora = 22.4; guarda(); });
   if (!F.coat) return decir([['rosa', 'La Tetera le dará el equipo. A la derecha.']]);
   if (c['001'] !== 'cerrado') return decir([['rosa', 'Primero, el entrenamiento.']]);
   if (F.final) return decir([['rosa', 'Lagos.'], ['ramiro', 'Lagos. Ramiro Lagos.'], ['rosa', '...Ya lo sé.']]);
@@ -186,8 +216,8 @@ function hablaRosa() {
 function hablaTetera() {
   const F = PRG.f, c = PRG.casos;
   if (!F.rosa1) return;
-  if (!F.coat) return decir([['tetera', '¡Un pato! Qué ilusión, cielo.', { happy: true }], ['tetera', 'Tome: gabardina beige y fedora. El uniforme de la casa.'], ['narr', 'GABARDINA Y FEDORA. YA ERES UN AGENTE DE A.G.U.A.'],
-    ['tetera', 'Y ahora, a entrenar. Mis gotas de prueba no muerden... mucho.']], () => { F.coat = true; G.R.coat = 'beige'; sfxCoge(); guarda(); empiezaEncuentro('entreno'); });
+  if (!F.coat) return decir([['tetera', '¡Un pato! Qué ilusión, cielo.', { happy: true }], ['tetera', 'Le tengo preparado el uniforme de la casa.']],
+    () => cine(ESC.equipo(), () => { F.coat = true; G.R.coat = 'beige'; guarda(); decir([['narr', 'GABARDINA Y FEDORA. YA ERES UN AGENTE DE A.G.U.A.'], ['tetera', 'Y ahora, a entrenar. Mis gotas de prueba no muerden... mucho.']], () => empiezaEncuentro('entreno')); }));
   if (c['001'] !== 'cerrado') return decir([['tetera', '¡Vamos, cielo! Tres seguidos y el gancho las sube.']]);
   if (F.recortes.length === 6 && !F.periodico) return decir([['tetera', '¡Seis recortes del Eco! Los he pegado en un periódico.'], ['tetera', 'Y le he hecho dos agujeros para los ojos. Escóndase detrás (N) y no le verán.'], ['narr', 'EL PERIÓDICO CON DOS AGUJEROS. N: ESCONDERSE.']], () => { F.periodico = true; sfxCoge(); guarda(); });
   if (c['002'] === 'cerrado' && !F.migasOK) return decir([['tetera', '¿Una arandela con una gota grabada? Qué cosa más rara.'], ['tetera', 'Tome: migas de pan explosivas. Lánceselas a las gotas (I). Y no se las coma.'], ['ramiro', 'Cuac.'], ['tetera', '...Se ha comido una, ¿verdad?']], () => { F.migasOK = true; F.migas = 5; sfxCoge(); guarda(); });
@@ -208,6 +238,7 @@ function hablaSeverino() {
 function hablaValeria() {
   const F = PRG.f, c = PRG.casos;
   if (c['004'] === 'abierto' && !F.goteras) return decir([['valeria', '¡Ramiro! Del techo caen gotas... y las gotas tienen cara.', { wide: true }], ['valeria', 'Me están espantando a la clientela.'], ['narr', '¡LAS GOTERAS SE DESCUELGAN DEL TECHO!']], () => empiezaEncuentro('goteras'));
+  if (c['004'] === 'abierto' && F.goteras && !F.vapor) return decir([['valeria', '¡Vaporetta otra vez! ¡Ramiro, haz algo!', { wide: true }]], () => empiezaEncuentro('vapor'));
   if (c['004'] === 'abierto' && F.goteras) return decir([['valeria', '¡Se acabó la lluvia! Gracias, Ramiro.', { happy: true }], ['valeria', 'Invita la casa: un café cuando quieras. Con espuma en forma de pato.'], ['narr', 'CAFÉ GRATIS EN MOLIENDA: HABLA CON VALERIA PARA RECUPERAR LA VIDA.']], () => { F.cafeOK = true; cierraCaso('004'); });
   if (F.cafeOK) { G.R.hp = RAM.HP; return decir([['valeria', 'Un café con espuma de pato. Invita la casa.', { happy: true }], ['narr', 'TE SIENTA DE MARAVILLA. VIDA AL MÁXIMO.']]); }
   return decir([['valeria', 'Bienvenido a Molienda. ¿Qué te pongo? ...¿Migas?', { happy: true }]]);
@@ -220,15 +251,15 @@ function alEntrar(z) {
       ['rosa', 'A.G.U.A.: Agencia Gubernamental de Urgencias Acuáticas. Llevamos un año sin un solo caso.'], ['rosa', 'Si este año tampoco hay casos, nos cierran.'],
       ['rosa', 'Necesito a alguien que conozca el agua de Almagre. ¿Nombre?'], ['ramiro', 'Lagos. Ramiro Lagos.'], ['rosa', '...Con el apellido bastaba.'], ['rosa', 'La Tetera le dará el equipo. A la derecha, en el laboratorio.']], () => { F.rosa1 = true; guarda(); }); }
   if (z === 'plaza' && c['002'] === 'abierto' && !F.llave) G.zonaOpt.plaza = { wet: 1 };
-  if (z === 'ribera' && c['005'] === 'abierto' && !F.crecida && G.hora >= 19) { G.zonaOpt.ribera = { storm: .55, rain: .5, flood: .25, debris: true };
-    decir([['narr', 'EL RÍO HA SUBIDO HASTA EL PRADO. ENTRE LAS OLAS, ALGO SE RÍE.'], ['ramiro', 'Cuac.', { angry: true }]], () => empiezaEncuentro('crecida')); }
+  if (z === 'ribera' && c['006'] === 'abierto' && !F.crecida && G.hora >= 19) { G.zonaOpt.ribera = { storm: .55, rain: .5, flood: .25, debris: true };
+    if (!F.crecidaOlas) decir([['narr', 'EL RÍO HA SUBIDO HASTA EL PRADO. ENTRE LAS OLAS, ALGO SE RÍE.'], ['ramiro', 'Cuac.', { angry: true }]], () => empiezaEncuentro('crecida'));
+    else decir([['narr', 'EL REMOLINO SIGUE AHÍ. Y EL REY GOTÓN, DENTRO.']], () => empiezaEncuentro('rey')); }
 }
 /* el final del año, en el cuartel */
-function finalDelAno() {
-  decir([['rosa', 'Cinco expedientes en un año, Lagos. La agencia sigue abierta.'], ['tetera', '¡Hay que celebrarlo, cielo! Hay tarta.', { happy: true }], ['rosa', 'Buen trabajo, agente...'], ['ramiro', 'Lagos. Ramiro Lagos.'], ['rosa', '...Ya lo sé. Trabaja aquí.'],
-    ['narr', 'ESA NOCHE LLEGA UNA CARTA PARA ROSA. UN SOBRE GRIS CON UN SELLO ROJO: "PRESUPUESTO EN REVISIÓN".'], ['narr', 'Y EN EL REVÉS DEL SOBRE, OTRO SELLO, MÁS PEQUEÑO: UNA GOTA.'], ['narr', 'ROSA LEE LA CARTA. LA GUARDA EN EL CAJÓN. CIERRA EL CAJÓN.']],
-    () => { PRG.f.final = true; cierraCaso('005'); G.creditos = { t0: G.rt }; guarda(); });
-}
+function finalDelAno() { cine(ESC.final(), () => { PRG.f.final = true; cierraCaso('006'); G.creditos = { t0: G.rt }; guarda(); }); }
+/* el castillo de arena de la playa (donde se ha subido el patito) */
+function castilloDraw(x, z) { for (const [dx, w, h] of [[-30, 26, 30], [0, 34, 48], [30, 26, 30]]) box3({ x0: x + dx - w / 2, x1: x + dx + w / 2, y0: -h, y1: 0, z0: z - 14, z1: z + 14 }, { front: [226, 196, 140], left: [196, 166, 114], top: [240, 214, 160] });
+  const p = PJ(x, -62, z), s = PS(z); ctx.fillStyle = 'rgb(220,50,50)'; ctx.fillRect(p[0], p[1] - 10 * s, 10 * s, 6 * s); ctx.fillStyle = '#3a2a18'; ctx.fillRect(p[0] - s, p[1] - 10 * s, s * 1.5, 14 * s); }
 /* ---------- los encuentros: oleadas de gotas que caen del techo, saltan de la fuente o suben del río ---------- */
 /* las olas se escriben con el nombre de cada enemigo: [tamaño, variante, de dónde sale (si no, el del encuentro)] */
 const ENEM = { s: [GK.s, 'agua'], n: [GK.n, 'agua'], g: [GK.g, 'agua'], barro: [GK.n, 'barro'], barroG: [GK.g, 'barro'], granizo: [.6, 'granizo', 'cielo'],
@@ -239,17 +270,31 @@ const PISTA = { chorro: '¡CHORRITOS! SALTA SU AGUA O DEVUÉLVELA DE UN GOLPE', 
 const ENCUENTROS = {
   entreno: { zona: 'cuartel', olas: [['n', 'n'], ['n', 'n', 's', 's']], de: 'tanque', titulo: ['ENTRENAMIENTO', 'J: GOLPE · K: SALTO · L: GIRO'],
     fin: () => decir([['tetera', '¡Bravo, cielo!', { happy: true }], ['rosa', 'No está mal. Tiene tres expedientes en el archivo (TAB).'], ['rosa', 'La fuente de la plaza, unos patitos perdidos y unas goteras en Molienda.'], ['ramiro', 'Cuac.']],
-      () => { cierraCaso('001'); ['002', '003', '004'].forEach(abreCaso); G.hora = 10.5; G.pantalla = pantallaExpedientes; guarda(); }) },
+      () => decir([['rosa', 'Y tome: el mapa de las tuberías de A.G.U.A. Todas las alcantarillas de Almagre llevan a alguna parte.'], ['rosa', 'Las que ya conozca, claro. (M: EL MAPA)'], ['tetera', 'Por dentro huelen un poco, cielo. Tápese el pico.']],
+        () => { PRG.f.mapa = true; cierraCaso('001'); ['002', '003', '004'].forEach(abreCaso); G.hora = 10.5; G.pantalla = pantallaExpedientes; guarda(); })) },
   fuente: { zona: 'plaza', olas: [['n', 'n', 'n'], ['n', 'chorro', 'n', 'chorro', 's']], de: 'fuente', titulo: ['LA FUENTE', '¡PELEA!'],
-    fin: () => { PRG.f.fuenteGotas = true; guarda(); decir([['severino', 'Doy fe: se han ido. Pero la fuente sigue llorando.'], ['narr', 'LA LLAVE DE PASO ESTÁ DELANTE DEL PILÓN.']]); } },
+    fin: () => { PRG.f.fuenteGotas = true; guarda(); decir([['severino', 'Doy fe: se han ido. Pero la fuente sigue llorando.'], ['severino', '...Y ahora gruñe.', { wide: true }]], () => cine(ESC.leonSale(), () => empiezaEncuentro('leon'))); } },
   goteras: { zona: 'molienda', olas: [['charco', 'charco', 'n'], ['n', 'nube', 'n'], ['g', 'charco']], de: 'techo', titulo: ['GOTERAS', '¡PELEA!'],
-    fin: () => { PRG.f.goteras = true; guarda(); decir([['valeria', '¡Ya no llueve! Ni siquiera esa nube de la cafetera.', { happy: true }], ['narr', 'HABLA CON VALERIA.']]); } },
+    fin: () => { PRG.f.goteras = true; guarda(); decir([['valeria', '¡Ya no llueve! Ni siquiera esa nube de la cafetera.', { happy: true }], ['valeria', '...¿Vaporetta? ¿Por qué silbas así?', { wide: true }]], () => cine(ESC.vaporSale(), () => empiezaEncuentro('vapor'))); } },
   crecida: { zona: 'ribera', olas: [['barro', 'barro', 'n', 'barro'], ['granizo', 'granizo', 'granizo', 'chorro', 'g'], ['barroG', 'chorro', 'nube', 'barro', 'g']], de: 'rio', titulo: ['LA CRECIDA', '¡PELEA!'],
-    fin: () => { PRG.f.crecida = true; G.zonaOpt.ribera = { mud: .6 }; G.hora = 20.4; guarda(); decir([['narr', 'EL RÍO SE CALMA Y VUELVE A SU CAUCE. EN EL BARRO HAY UNA ARANDELA DE LATÓN CON UNA GOTA GRABADA.'], ['ramiro', 'Cuac.', { angry: true }], ['narr', 'VUELVE AL CUARTEL: ROSA TE ESPERA.']]); } },
+    fin: () => { PRG.f.crecidaOlas = true; guarda(); cine(ESC.reySale(), () => empiezaEncuentro('rey')); } },
+  /* los jefes: una oleada de uno (y lo que él llame) */
+  leon: { zona: 'plaza', olas: [['jefe:leon']], de: 'fuente', titulo: ['EL LEÓN DEL CAÑO', '¡PELEA!'], musica: 'jefe',
+    fin: () => cine(ESC.leonCae(), () => { PRG.f.leon = true; guarda(); decir([['narr', 'LA LLAVE DE PASO SIGUE ABIERTA DEL TODO. ESTÁ DELANTE DEL PILÓN.']]); }) },
+  olga: { zona: 'playa', olas: [['jefe:olga']], de: 'techo', titulo: ['OLGA LA OLA', '¡PELEA!'], musica: 'jefe',
+    fin: () => cine(ESC.olgaCae(), () => { PRG.f.olga = true; PRG.f.pistaSilbato = true; guarda(); decir([['narr', 'EL PATITO YA PUEDE BAJAR DEL CASTILLO. Y OLGA HA DEJADO SU SILBATO EN LA ARENA: TIENE UNA GOTA GRABADA.']]); }) },
+  vapor: { zona: 'molienda', olas: [['jefe:vapor']], de: 'techo', titulo: ['VAPORETTA', '¡PELEA!'], musica: 'jefe',
+    fin: () => cine(ESC.vaporCae(), () => { PRG.f.vapor = true; PRG.f.pistaEtiqueta = true; G.R.hp = RAM.HP; guarda(); decir([['narr', 'EN EL DEPÓSITO DE VAPORETTA, UNA ETIQUETA: "REVISADA. G." Y UNA GOTA DIBUJADA.'], ['narr', 'HABLA CON VALERIA.']]); }) },
+  hidrante: { zona: 'calle', olas: [['jefe:hidrante']], de: 'techo', titulo: ['DON HIDRANTE', '¡PELEA!'], musica: 'jefe',
+    fin: () => cine(ESC.hidranteCae(), () => { PRG.f.hidrante = true; PRG.f.pistaTapa = true; G.hora = 23.2; guarda(); cierraCaso('005'); }) },
+  rey: { zona: 'ribera', olas: [['jefe:rey']], de: 'rio', titulo: ['EL REY GOTÓN', '¡PELEA!'], musica: 'jefe',
+    fin: () => cine(ESC.reyCae(), () => { PRG.f.crecida = true; PRG.f.rey = true; G.zonaOpt.ribera = { mud: .6 }; G.hora = 20.4; guarda(); decir([['narr', 'VUELVE AL CUARTEL: ROSA TE ESPERA.']]); }) },
 };
 function empiezaEncuentro(id, olas) {
   const E = ENCUENTROS[id] || { zona: G.zona, olas, de: 'techo', titulo: ['¡GOTERAS!', ''], fin: () => { G.R.hp = Math.min(RAM.HP, G.R.hp + 15); } };
-  G.enc = { id, E, ola: -1, t0: G.t }; DIF.k = id === 'crecida' ? 1.25 : id === 'entreno' ? .7 : 1; DIF.atk = id === 'entreno' ? 1 : id === 'crecida' ? 3 : 2;
+  G.enc = { id, E, ola: -1, t0: G.t }; DIF.k = id === 'crecida' || id === 'rey' ? 1.25 : id === 'entreno' ? .7 : 1; DIF.atk = id === 'entreno' ? 1 : id === 'crecida' ? 3 : 2;
+  /* antes de un jefe, Ramiro se sacude el agua: empieza con la vida entera */
+  if (E.musica === 'jefe') { G.R.hp = RAM.HP; HPG = RAM.HP; }
   G.banner = { s1: E.titulo[0], s2: E.titulo[1], t0: G.t, t1: G.t + 2.2 }; sfxRound(); siguienteOla();
 }
 function siguienteOla() {
@@ -265,6 +310,7 @@ function encuentroTick() {
 }
 /* un enemigo por su nombre (ver ENEM), con su pista la primera vez */
 function enemigoDe(e, de) {
+  if (e.startsWith('jefe:')) { const id = e.slice(5), R = G.R, Z = ZN(), D = JEFES[id], [x, z] = D.spawn ? D.spawn(R, Z) : [clamp(R.x + 340, Z.x0 + 100, Z.x1 - 100), R.z]; return jefeNew(id, x, z); }
   const [k, v, de2] = ENEM[e] || ENEM.n, B = PRG.f.bestiario || (PRG.f.bestiario = {}), id = e === 'charco' ? 'charco' : v;
   if (PISTA[id] && !B[id]) { B[id] = true; fxNota(PISTA[id], 2.6); }
   return gotaDe(k, de2 || de, v);

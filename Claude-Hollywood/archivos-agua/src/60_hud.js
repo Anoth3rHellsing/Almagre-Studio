@@ -18,7 +18,7 @@ function hudJuego() {
   const R = G.R, p = hpx(), x0 = Math.round(W * .03), y0 = Math.round(H * .04), Z = ZN();
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   /* Ramiro */
-  const face = ramCanvas({ p: 'stand', coat: R.coat, angry: R.coat !== 'none', quack: G.t - R.quackT < .3 }), fc = Math.round(p * 1.5), bb = gridBox(face);
+  const face = ramCanvas({ p: 'stand', coat: R.coat, angry: enPelea(R), quack: G.t - R.quackT < .3 }), fc = Math.round(p * 1.5), bb = gridBox(face);
   ctx.fillStyle = '#000'; ctx.fillRect(x0 - p, y0 - p, 15 * fc + 2 * p, 13 * fc + 2 * p); ctx.fillStyle = 'rgb(46,70,66)'; ctx.fillRect(x0, y0, 15 * fc, 13 * fc);
   ctx.drawImage(face, bb.x0 + 3, 0, 15, 13, x0, y0, 15 * fc, 13 * fc);
   const bx = x0 + 15 * fc + 4 * p, bw = Math.round(W * .2), bh = 4 * p;
@@ -35,7 +35,7 @@ function hudJuego() {
   const n = G.combo.n; if (n >= 2 && G.t - G.combo.t < 1.4) { const q = hpx(1.7), s = `${n} GOLPES`, r = n >= 8 ? '¡TREMENDO!' : n >= 4 ? '¡GENIAL!' : '';
     txt(s, W - x0, H * .3, q, n >= 4 ? '#ff8cc0' : '#ffd84a', { align: 'r', shake: Math.floor(G.t * 12) }); if (r) txt(r, W - x0, H * .3 + 13 * q, hpx(1.2), '#ffffff', { align: 'r' }); }
   /* el objetivo */
-  if (!enDialogo()) { const [id, s] = objetivo(), q = hpx(1.05), lab = id ? `EXP. ${id} · ` : ''; const w = (lab.length + s.length) * 6 * q;
+  if (!enDialogo() && G.phase === 'play' && !(G.jefe && G.jefe.st !== 'dead')) { const [id, s] = objetivo(), q = hpx(1.05), lab = id ? `EXP. ${id} · ` : ''; const w = (lab.length + s.length) * 6 * q;
     ctx.fillStyle = 'rgba(14,16,26,.55)'; ctx.fillRect(Math.round(W / 2 - w / 2 - 6 * q), Math.round(H - 26 * q), Math.round(w + 12 * q), 15 * q);
     const xx = W / 2 - w / 2; txt(lab, xx, H - 24 * q, q, '#ffd84a'); txt(s, xx + lab.length * 6 * q, H - 24 * q, q, '#ffffff'); }
   ctx.restore(); T0();
@@ -82,15 +82,16 @@ function hudArchivo() {
   ctx.fillStyle = 'rgba(120,90,50,.25)'; for (let i = 0; i < 40; i++) ctx.fillRect(fx0 + hsh(i, 1) * fw, fy0 + 16 * p + hsh(i, 2) * (fh - 20 * p), 3 * p, 1);
   txt('ARCHIVOS DE A.G.U.A.', fx0 + 6 * p, fy0 + 4 * p, p, '#3a2a18', { sombra: false });
   txt('ALTO SECRETO', fx0 + fw - 6 * p, fy0 + 22 * p, p, 'rgb(190,40,40)', { align: 'r', sombra: false });
-  let y = fy0 + 36 * p;
+  let y = fy0 + 33 * p;
   for (const C of CASOS) { const st = PRG.casos[C.id], col = st === 'bloqueado' ? 'rgba(58,42,24,.4)' : '#3a2a18';
     txt(`EXP. ${C.id}`, fx0 + 8 * p, y, p, col, { sombra: false }); txt(st === 'bloqueado' ? '????????' : C.titulo, tit, y, p, col, { sombra: false });
-    if (st !== 'bloqueado') { const res = `${C.lugar} · ${C.resumen}`; txt(res.length > maxc ? res.slice(0, maxc - 3) + '...' : res, tit, y + 12 * p, ps, 'rgba(58,42,24,.8)', { sombra: false });
+    if (st !== 'bloqueado') { const res = `${C.lugar} · ${C.resumen}`; txt(res.length > maxc ? res.slice(0, maxc - 3) + '...' : res, tit, y + 10 * p, ps, 'rgba(58,42,24,.8)', { sombra: false });
       const sc = st === 'cerrado' ? 'rgb(190,40,40)' : 'rgb(40,110,60)', ss = st === 'cerrado' ? 'CERRADO' : 'ABIERTO'; ctx.strokeStyle = sc; ctx.lineWidth = p; const sw = ss.length * 6 * p + 6 * p; ctx.strokeRect(fx0 + fw - sw - 10 * p, y - 3 * p, sw, 13 * p); txt(ss, fx0 + fw - 13 * p, y, p, sc, { align: 'r', sombra: false }); }
-    y += 25 * p; }
-  const F = PRG.f, pistas = [F.pistaArandela && 'ARANDELA DE LATÓN CON UNA GOTA (LA FUENTE)', F.crecida && 'OTRA ARANDELA IGUAL (EL BARRO DE LA RIBERA)', F.final && 'UN SOBRE CON UN SELLO DE GOTA (EL CAJÓN DE ROSA)'].filter(Boolean);
+    y += 21 * p; }
+  const F = PRG.f, pistas = [F.pistaArandela && 'ARANDELA DE LATÓN CON UNA GOTA (EL GAZNATE DEL LEÓN)', F.pistaSilbato && 'UN SILBATO CON UNA GOTA (OLGA, EN LA PLAYA)', F.pistaEtiqueta && 'UNA ETIQUETA: "REVISADA. G." (VAPORETTA)',
+    F.pistaTapa && 'UNA GOTA EN LA TAPA DE DON HIDRANTE', F.crecida && 'OTRA ARANDELA IGUAL (EL BARRO DE LA RIBERA)', F.final && 'UN SOBRE CON UN SELLO DE GOTA (EL CAJÓN DE ROSA)'].filter(Boolean);
   txt('PISTAS', fx0 + 8 * p, y, p, 'rgb(190,40,40)', { sombra: false }); y += 12 * p;
-  if (!pistas.length) { txt('NINGUNA, DE MOMENTO.', fx0 + 8 * p, y, p, 'rgba(58,42,24,.7)', { sombra: false }); y += 11 * p; } for (const s of pistas) { txt('· ' + s, fx0 + 8 * p, y, p, '#3a2a18', { sombra: false }); y += 11 * p; }
+  if (!pistas.length) { txt('NINGUNA, DE MOMENTO.', fx0 + 8 * p, y, p, 'rgba(58,42,24,.7)', { sombra: false }); y += 11 * p; } for (const s of pistas) { txt('· ' + s, fx0 + 8 * p, y, ps, '#3a2a18', { sombra: false }); y += 10 * ps; }
   y += 6 * p; txt(`RECORTES DEL ECO: ${F.recortes.length}/6 · PATITOS: ${PRG.casos['003'] === 'cerrado' ? 'EN CASA' : `${F.patitos.length}/3`} · PUNTOS: ${G.score}`, fx0 + 8 * p, y, p, '#3a2a18', { sombra: false });
   txt('TAB: CERRAR', fx0 + fw - 6 * p, fy0 + 4 * p, p, 'rgba(255,255,255,.85)', { align: 'r' });
   ctx.restore(); T0();
@@ -98,7 +99,7 @@ function hudArchivo() {
 /* la ayuda de los mandos (pausa) */
 const MANDOS = [['MOVER', 'FLECHAS / WASD'], ['HABLAR, ENTRAR', 'E / ENTER'], ['GOLPE', 'J / Z · TRES: COMBO CON GANCHO'], ['SALTO', 'K / X / ESPACIO · +GOLPE: PATADA'],
   ['CARRERILLA', 'DOS TOQUES A UN LADO + GOLPE'], ['COZ', 'ATRÁS + GOLPE'], ['GIRO', 'L / C'], ['AGARRAR', 'ANDA CONTRA UNA GOTA · GOLPE: LANZARLA'], ['MIGAS', 'I (CUANDO TE LAS DÉ LA TETERA)'],
-  ['PERIÓDICO', 'N (CUANDO LO TENGAS)'], ['ARCHIVO', 'TAB'], ['PAUSA', 'P / ESC']];
+  ['PERIÓDICO', 'N (CUANDO LO TENGAS)'], ['MAPA', 'M: VIAJAR POR LAS ALCANTARILLAS'], ['ARCHIVO', 'TAB'], ['PAUSA', 'P / ESC']];
 /* el volumen: diez casillas (encendidas hasta el nivel) y el número */
 function volBarra(x, y, p, n, sel) { for (let i = 0; i < 10; i++) { ctx.fillStyle = '#000'; ctx.fillRect(x + i * 5 * p + p, y + p, 4 * p, 7 * p); ctx.fillStyle = i < n ? (sel ? '#ffd84a' : '#d8d0c0') : 'rgba(255,255,255,.18)'; ctx.fillRect(x + i * 5 * p, y, 4 * p, 7 * p); }
   return txt(n ? String(n) : 'NO', x + 52 * p, y, p, sel ? '#ffd84a' : '#d8d0c0') + 52 * p; }
@@ -111,7 +112,7 @@ function hudPausa() {
     if (sel) txt(TOUCH ? 'CRUCETA' : 'FLECHAS', xb + w + 6 * p, y, p, 'rgba(255,255,255,.55)'); y += 12 * p; });
   y += 6 * p;
   MANDOS.forEach(([a, b], i) => { txt(a, x0, y + i * 11 * p, p, '#ffd84a'); txt(b, xb, y + i * 11 * p, p, '#ffffff'); });
-  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB MIGAS', W / 2, H * .95, hpx(.95), 'rgba(255,255,255,.7)', { align: 'c' });
+  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB MIGAS · LB MAPA', W / 2, H * .95, hpx(.95), 'rgba(255,255,255,.7)', { align: 'c' });
   ctx.restore(); T0();
 }
 /* la portada: el parque al amanecer con el pato del estanque */

@@ -16,11 +16,12 @@ function gridCanvas(key, build, pal) {
   x.putImageData(im, 0, 0); c.grid = g; GCACHE.set(key, c); return c;
 }
 /* ---------- Ramiro: las poses de Cuac-fu sobre el sprite de siempre, con la gabardina clásica (beige y fedora) ----------
-   f = { p: pose de KFPOSE, angry, quack, blink, wide, coat: 'beige' | 'none' } · coat 'none': el pato del estanque, antes de A.G.U.A. */
+   f = { p: pose de KFPOSE, angry, quack, blink, wide, coat: 'beige' | 'none' | 'fedora', nohat, shades } · coat 'none': el pato del estanque, antes de A.G.U.A.
+   (nohat: la gabardina sin la fedora; 'fedora': solo el sombrero; shades: gafas de sol. Para la escena del equipo.) */
 const RAM_PAL = { ...KF_PAL_X };
 function ramCanvas(f) {
   const key = 'ram' + JSON.stringify(f);
-  return gridCanvas(key, () => kfBuild({ p: f.p || 'stand', angry: f.angry, quack: f.quack, blink: f.blink, wide: f.wide, spy: f.coat !== 'none' }).g, RAM_PAL);
+  return gridCanvas(key, () => kfBuild({ p: f.p || 'stand', angry: f.angry, quack: f.quack, blink: f.blink, wide: f.wide, spy: f.coat !== 'none' && f.coat !== 'fedora', nohat: f.nohat, fedora: f.coat === 'fedora', shades: f.shades }).g, RAM_PAL);
 }
 /* los patitos: el mismo cuadro con chick, a escala 0,55 (como en «Entre el Vapor y el Bit») */
 function patitoCanvas(f) { return gridCanvas('pat' + JSON.stringify(f), () => kfBuild({ p: f.p || 'stand', chick: true, blink: f.blink, quack: f.quack, wide: f.wide }).g, RAM_PAL); }

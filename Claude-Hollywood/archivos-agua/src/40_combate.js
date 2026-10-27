@@ -19,7 +19,8 @@ function combateTick(dt) {
   }
   /* la onda del pisotón del Gotón corre por el suelo: hay que saltarla */
   for (const f of G.fx) { if (f.ty !== 'onda' || f.hitR) continue; const a = G.t - f.t0, r = a * 430; if (a > .9) continue;
-    const d = Math.hypot(R.x - f.x, (R.z - f.z) * 2.4); if (R.y < 14 && Math.abs(d - r) < 28 && R.alive) { if (ramRecibe(R, 13, Math.sign(R.x - f.x) || 1, { down: true })) { f.hitR = true; fxOno('¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } } }
+    const d = Math.hypot(R.x - f.x, (R.z - f.z) * 2.4); if (d > r && d - r < 120 && G.peligros) G.peligros.push({ t: 'salta', x0: R.x - 2, x1: R.x + 2, z0: R.z - 2, z1: R.z + 2 });   // la onda que llega (para el bot)
+    if (R.y < 14 && Math.abs(d - r) < 28 && R.alive) { if (ramRecibe(R, 13, Math.sign(R.x - f.x) || 1, { down: true })) { f.hitR = true; fxOno('¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } } }
   if (G.t - G.combo.t > 1.4) G.combo.n = 0;
 }
 function golpe(R, g, a, dir) {
@@ -59,7 +60,7 @@ function fxDibuja() {
       for (let i = 0; i < n; i++) { const an = -PI * (.05 + .9 * hsh(i, f.sd)), v = (80 + hsh(i, f.sd + 1) * 140) * f.k, px = f.x + Math.cos(an) * v * a * 1.6 * (i % 2 ? 1 : -1),
           py = f.y - Math.sin(an) * v * a * 2.2 + (f.vapor ? -60 * a : 600 * a * a), q = PJ(px, -Math.max(0, py), f.z + (hsh(i, f.sd + 2) - .5) * 30);
         if (f.vapor) { const r = (10 + a * 50) * s * f.k; ctx.fillStyle = `rgba(236,236,242,${.45 * al})`; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, TAU); ctx.fill(); }
-        else { const r = Math.max(1.5, (3 + hsh(i, 5) * 4) * s * f.k); ctx.fillStyle = f.barro ? `rgba(150,108,66,${al})` : `rgba(150,206,244,${al})`; ctx.fillRect(q[0] - r, q[1] - r, r * 2, r * 2); ctx.fillStyle = `rgba(255,255,255,${al * .8})`; ctx.fillRect(q[0] - r, q[1] - r, r, r); } } }
+        else { const r = Math.max(1.5, (3 + hsh(i, 5) * 4) * s * f.k); ctx.fillStyle = f.barro === 'cafe' ? `rgba(110,64,36,${al})` : f.barro ? `rgba(150,108,66,${al})` : `rgba(150,206,244,${al})`; ctx.fillRect(q[0] - r, q[1] - r, r * 2, r * 2); ctx.fillStyle = `rgba(255,255,255,${al * .8})`; ctx.fillRect(q[0] - r, q[1] - r, r, r); } } }
     else if (f.ty === 'hielo') { const s = PS(f.z), al = 1 - a / f.dur;
       for (let i = 0; i < 14; i++) { const an = -PI * hsh(i, f.sd), v = 120 + hsh(i, f.sd + 1) * 200, q = PJ(f.x + Math.cos(an) * v * a, -Math.max(0, f.y - Math.sin(an) * v * a + 700 * a * a), f.z), r = (4 + hsh(i, 3) * 6) * s;
         ctx.fillStyle = `rgba(214,240,255,${al})`; ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(a * 9 + i); ctx.fillRect(-r, -r * .6, r * 2, r * 1.2); ctx.restore(); } }
@@ -70,7 +71,7 @@ function fxSuelo() {
   for (const f of G.fx) { const a = G.t - f.t0;
     if (f.ty === 'charco') { const al = .5 * (1 - sm(a / f.dur)), rx = 46 * f.k * (1 + .2 * sm(a / .3)), rz = 14 * f.k * (1 + .2 * sm(a / .3)), pts = [];
       for (let i = 0; i < 20; i++) { const an = i / 20 * TAU, w = 1 + .18 * Math.sin(an * 3 + f.sd); pts.push(PJ(f.x + Math.cos(an) * rx * w, 0, f.z + Math.sin(an) * rz * w)); }
-      ctx.fillStyle = f.barro ? `rgba(118,84,52,${Math.min(.85, al * 1.6)})` : `rgba(110,160,200,${al})`; ctx.fill(pPolys([pts])); ctx.strokeStyle = f.barro ? `rgba(196,160,120,${al})` : `rgba(230,244,255,${al})`; ctx.lineWidth = 1.5; ctx.stroke(pPolys([pts])); }
+      ctx.fillStyle = f.barro === 'cafe' ? `rgba(86,50,28,${Math.min(.85, al * 1.6)})` : f.barro ? `rgba(118,84,52,${Math.min(.85, al * 1.6)})` : `rgba(110,160,200,${al})`; ctx.fill(pPolys([pts])); ctx.strokeStyle = f.barro ? `rgba(196,160,120,${al})` : `rgba(230,244,255,${al})`; ctx.lineWidth = 1.5; ctx.stroke(pPolys([pts])); }
     else if (f.ty === 'onda') { const r = a * 430, al = 1 - a / f.dur, pts = []; for (let i = 0; i <= 40; i++) { const an = i / 40 * TAU; pts.push(PJ(f.x + Math.cos(an) * r, -2, f.z + Math.sin(an) * r / 2.4)); }
       ctx.save(); ctx.strokeStyle = `rgba(160,214,250,${al})`; ctx.lineWidth = Math.max(2, 14 * PS(f.z) * al); ctx.stroke(pLine(pts)); ctx.strokeStyle = `rgba(255,255,255,${al})`; ctx.lineWidth = Math.max(1, 4 * PS(f.z)); ctx.stroke(pLine(pts)); ctx.restore(); }
   }
