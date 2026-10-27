@@ -1365,6 +1365,14 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Un nombre corto choca seguro.** `PAN` ya existía en las recetas de *Vapor y bit*; el control de nombres repetidos de `build.py` lo paró. Pasó a `PANES`.
 - **Un objeto en el pico, a escala de la celda.** El primer trozo de pan medía una celda de Ramiro por píxel y le tapaba la cara entera, como una caja. A 0,6 de la celda, a la altura del pico y algo por delante, se lee como pan.
 
+### Octava vuelta: el episodio 2, *Frecuencia Medialuna* (una película sin villano)
+- **Si la película no tiene malo, el juego no se lo inventa en la historia.** *Frecuencia Medialuna* es triste y nadie es malo: Ramiro echa una mano (busca piezas, protege el soldador). El rival sale del ambiente: una semana de lluvia, y de ella **Doña Borrasca**, «siete días lloviendo y nadie la mira». Su derrota repite el tema de la película: nadie la escuchaba, y la primera canción va para ella.
+- **El orden de la serie manda en el mapa.** La azotea del hotel (la antena de Lola) estaba abierta desde *Licencia para graznar*; ahora se abre dentro del episodio 2, cuando Lola tiene las piezas, y la lavadora secreta llega después.
+- **Un encuentro con «hasta».** Proteger algo un rato no se cuenta en oleadas: `ENCUENTROS[id].hasta()` hace que las oleadas vuelvan a empezar hasta que se cumple, y entonces se evaporan todas. La barra (la antena que sube) baja si una gota llega al soldador.
+- **Planos de película en la cinemática del juego.** Un plano puede llevar `cam(t, u)` con las cámaras de la película (`camKeys`), y una zona puede existir solo para las cinemáticas (Rejilla, la cabina) con sus pinturas perezosas, sin salir en el mapa.
+- **Un jefe que flota no puede ser enorme ni ir pegado a la pared.** Doña Borrasca empezó al doble de tamaño y se iba al borde del tejado, medio fuera de cámara: el bot no conseguía acabar con ella. Más pequeña, más baja y con la x limitada a lo que se ve. El dibujo flota; la caja de golpes sigue en el suelo y baja de verdad cuando está flojo («¡SIN CHISPA!»).
+- **Para fotografiar una cinemática, lánzala a mano.** El piloto pasa las cinemáticas dentro de su pelea (`dialogos`), así que las capturas «a media duración» no llegan nunca. Y si se salta de zona con `__ir` justo antes de una cinemática, la lista de cosas que se dibuja es la de la zona anterior (Rosa apareció en la azotea): es un artefacto de la prueba, no del juego.
+
 ## Campaña del final de temporada (cuatro shorts verticales con escenas de *Agua pasada*)
 - **Un montaje vertical de una película horizontal no vuelve a dibujar nada.**
   - Se concatena la película entera, sin tocarla, y después un módulo que guarda su `FILM.draw`, `FILM.events` y `FILM.beds` y los sustituye.

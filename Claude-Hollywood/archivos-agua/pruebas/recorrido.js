@@ -57,7 +57,7 @@ const PILOTO = require('./piloto.js');
   const secreto = (z, label, id) => `P.irZona('${z}'); P.dialogos(); P.usar('${label}'); P.dialogos(); P.pelear(); P.dialogos(); P.hasta(() => PRG.f.secretos['${id}'], () => { P.irZona('${z}'); P.usar('${label}'); P.dialogos(); });`;
   await ev('34_banyera', new Function(`P.viajar('ribera'); ${secreto('sotano', 'BAÑERA', 'banyera')}`));
   await ev('35_olla', new Function(`P.viajar('plaza'); ${secreto('cocina', 'OLLA', 'olla')}`));
-  /* el episodio 1: Licencia para graznar (y, después, la azotea del Medialuna con su lavadora) */
+  /* el episodio 1: Licencia para graznar */
   await ev('36_e1_prologo', () => { P.viajar('parque'); P.usar('DORMIR'); P.dialogos(); if (casoHoy() !== 'E1') throw new Error('no ha empezado el episodio'); });
   await ev('37_e1_calle', () => { P.viajar('calle'); P.usar('PERIÓDICO|BECARIOS'); P.dialogos(); P.pelear(); P.dialogos(); P.hasta(() => PRG.f.gFurgo, () => { P.viajar('calle'); P.usar('PERIÓDICO|BECARIOS'); P.dialogos(); }); });
   await ev('38_e1_muelle', () => { P.pelear(); P.dialogos(); P.hasta(() => PRG.f.gMuelle, () => { P.dialogos(); }); });
@@ -65,7 +65,16 @@ const PILOTO = require('./piloto.js');
   await ev('40_e1_gelatina', () => { for (let i = 0; i < 400 && G.qte; i++) P.paso([], i % 4 === 0 ? ['atk'] : []); P.dialogos(); });
   await ev('41_e1_beige', () => { P.pelear(); P.dialogos(); P.pelear(); P.dialogos(); P.hasta(() => PRG.f.drbeige, () => { P.dialogos(); }); });
   await ev('42_e1_consola', () => { P.usar('PALANCA'); P.dialogos(); P.usar('BOTÓN'); P.dialogos(); for (let i = 0; i < 120; i++) P.paso(); if (!EPIS_HECHO('graznar')) throw new Error('el episodio no se cierra'); });
-  await ev('43_lavadora', new Function(`P.viajar('calle'); ${secreto('azotea', 'LAVADORA', 'lavadora')}`));
+  /* el episodio 2: Frecuencia Medialuna (las tres piezas, el tejado, Doña Borrasca) y, después, la lavadora de la azotea */
+  await ev('44_e2_prologo', () => { P.viajar('parque'); P.usar('DORMIR'); P.dialogos(); if (casoHoy() !== 'E2') throw new Error('no ha empezado el episodio 2'); });
+  await ev('45_e2_lola', () => { P.viajar('hotel'); P.hablarEn(-170, 470, 'HABLAR CON LOLA'); P.dialogos(); });
+  await ev('46_e2_cobre', () => { P.viajar('estudio'); P.hablarEn(200, 480, 'HABLAR CON TEO'); P.dialogos(); });
+  await ev('47_e2_valvula', () => { P.viajar('molienda'); P.dialogos(); P.usar('VALERIA'); P.dialogos(); P.pelear(); P.dialogos(); P.hasta(() => piezasML().includes('valvula'), () => { P.viajar('molienda'); P.usar('VALERIA'); P.dialogos(); }); });
+  await ev('48_e2_calle', () => { P.viajar('calle'); P.dialogos(); P.pelear(); P.dialogos(); });
+  await ev('49_e2_varilla', () => { P.viajar('piso'); P.usar('FERMÍN'); P.dialogos(); });
+  await ev('50_e2_tejado', () => { P.viajar('hotel'); P.hablarEn(-170, 470, 'HABLAR CON LOLA'); P.dialogos(); P.irZona('azotea'); P.dialogos(); P.pelear(); P.dialogos();
+    P.hasta(() => EPIS_HECHO('medialuna'), () => { P.irZona('azotea'); P.dialogos(); }); P.dialogos(); });
+  await ev('51_lavadora', new Function(`P.viajar('hotel'); ${secreto('azotea', 'LAVADORA', 'lavadora')}`));
   console.log('pasos de juego:', await p.evaluate(() => P.n), '≈', Math.round(await p.evaluate(() => P.n) / 60), 's');
   console.log('ERRORES:', errs.length ? errs.join('\n') : 'ninguno'); await b.close();
 })();

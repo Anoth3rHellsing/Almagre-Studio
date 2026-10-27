@@ -7,7 +7,7 @@
           amanecer, detrás del periódico (la furgoneta de Sinergia deja gris a Iván); el parachoques; la Isla Gris (el muelle y
           la caja de cartón); la guarida (la baldosa, la gelatina, el monólogo); la alarma; EL DOCTOR BEIGE; la palanca
           (el rayo arcoíris devuelve el color a los vecinos); el botón que no hay que pulsar; el paraguas; el epílogo.
-          Al acabar: la Isla Gris y la guarida en el mapa, y la azotea del Hotel Medialuna (con su lavadora).
+          Al acabar: la Isla Gris y la guarida en el mapa. (El episodio 2, «Frecuencia Medialuna», va en 78_medialuna.js.)
    ===================================================================== */
 const EPIS_HECHO = id => !!(PRG.f.epis && PRG.f.epis[id] === 'hecho');
 const EPISODIOS = { E1: 'graznar' };
@@ -108,7 +108,7 @@ function episodioTick(R, hit) {
 function finEpisodioGraznar() {
   cine(ESC.gEpilogo(), () => { const F = PRG.f; llegaTrasCine(); (F.epis || (F.epis = {})).graznar = 'hecho'; G.alarma = false; G.R.caja = false; F.visitadas.isla = true; F.visitadas.guarida = true;
     cierraCaso('E1'); G.hora = 9; guarda();
-    decir([['narr', 'EPISODIO 1 CERRADO. LA ISLA GRIS Y LA GUARIDA YA SALEN EN EL MAPA.'], ['narr', 'Y EN EL HOTEL MEDIALUNA, DOÑA PAZ HA ABIERTO LA PUERTA DE LA AZOTEA. ALGUIEN ESTÁ MONTANDO UNA ANTENA...']]); });
+    decir([['narr', 'EPISODIO 1 CERRADO. LA ISLA GRIS Y LA GUARIDA YA SALEN EN EL MAPA.'], ['narr', 'Y EN ALMAGRE EMPIEZA A LLOVER. DICEN QUE TODA LA SEMANA...']]); });
 }
 /* una cinemática que acaba en otra zona: se llega de verdad (se limpia la pelea y salta lo que pase al entrar) */
 function llegaTrasCine() { G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.bocas = []; G.peligros = []; G.sombrero = null; llega(); }

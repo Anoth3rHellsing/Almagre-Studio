@@ -35,9 +35,9 @@ Cuando se va al borde aparece un cartel con la zona de al lado. Al llegar, su no
 - **en la plaza**, en dos de sus fachadas: el **Teatro Principal** (con su marquesina; detrás, entre bambalinas) y **Brasa y Bruma** (la cocina de Rosa y Teo, de día);
 - **más allá de la Ribera, hacia el oeste:** la **Mansión Ulloa**, con el jardín y siete salas (vestíbulo, biblioteca, comedor, salón de música, galería, alcoba y sótano) y sus tres fantasmas, Doña Rosaura, Don Evaristo y Pituca.
 
-**La azotea del Medialuna** (la antena de Lola) está cerrada hasta *Licencia para graznar*: Doña Paz no deja subir a nadie. Después se abre, y con ella la lavadora secreta.
+**La azotea del Medialuna** está cerrada hasta *Frecuencia Medialuna* («Ahí arriba no sube nadie, cielo. Todavía»): se abre en el episodio, cuando Lola tiene las piezas de la antena, y queda abierta después, con Radio Medialuna y la lavadora secreta.
 
-**Las guaridas de los villanos** salen con candado en la segunda hoja del mapa (K), con el episodio que las abre: la guarida y la Isla Gris del Doctor Beige (*Licencia para graznar*, ya jugable), el cráter del Barón, Ciudad Rejilla, la planta 30 de Sinergia, la junta de Rejilla, el balneario de Témpano, la torre de la Planta 99, la bóveda del Pato de Oro y la presa de A.L.M.A. También **la casita de Tito**, que en el primer año aún no ha llegado.
+**Las guaridas de los villanos** salen con candado en la segunda hoja del mapa (K), con el episodio que las abre: la guarida y la Isla Gris del Doctor Beige (*Licencia para graznar*, ya jugable), el cráter del Barón, Ciudad Rejilla (*Frecuencia Medialuna*, ya jugable), la planta 30 de Sinergia, la junta de Rejilla, el balneario de Témpano, la torre de la Planta 99, la bóveda del Pato de Oro y la presa de A.L.M.A. También **la casita de Tito**, que en el primer año aún no ha llegado.
 
 ## Los expedientes (un año, de uno en uno)
 
@@ -86,7 +86,17 @@ Al acabar el primer año, en el estanque se puede dormir hasta el **episodio** s
 5. **El Doctor Beige** (jefe): grapas en abanico, **el Rayo Sinergia** (si toca, Ramiro se queda gris un rato: lento y sin poder pegar), embestida con los cajones (y se le atascan: «¡Mi... ergonomía!»), Grapita como bumerán y, en la fase 2, una reunión de becarios.
 6. **La consola:** la palanca devuelve el color a los vecinos con el rayo en arcoíris; el botón que dice NO PULSAR; el paraguas, la isla que estalla y el Doctor que sale volando («¡Wiii!»). El epílogo, en el estanque: «Anoche soñé que era minimalista».
 
-Al acabar: la Isla Gris y la guarida en el mapa, y la azotea del Medialuna abierta. Si Ramiro cae en la isla o en la guarida, se levanta allí mismo.
+Al acabar: la Isla Gris y la guarida en el mapa. Si Ramiro cae en la isla o en la guarida, se levanta allí mismo. Y en Almagre empieza a llover...
+
+**Episodio 2 · *Frecuencia Medialuna*.** La película es la primera historia triste de Almagre y no tiene villano: aquí Ramiro echa una mano.
+1. **El prólogo:** Ciudad Rejilla bajo la lluvia, a las 23:58; la cabina de Radio Chicle («¡Holiii, Rejilla!»), el contador de oyentes en cero y el becario: «Reestructuración. Nadie la escucha». El autobús «hasta donde llegue» (3,40 en monedas). Almagre a las 6:10: el contenedor («Hola, preciosa. ¿También te tiraron?») y Doña Paz: «Aquí nadie se queda en la calle». En el cuartel: lleva una semana lloviendo.
+2. **La semana de lluvia:** en la calle, la plaza, el parque, la Ribera, la playa y la azotea llueve de verdad.
+3. **Las tres piezas de la antena:** el cobre de **Teo** («...Yo soy de cobre»), la válvula de repuesto de Vaporetta en **Molienda** (tras unas goteras) y la antena de conejo de la tele de **Fermín** («a lo mejor me viene bien una semana sin sustos»). Con dos, la calle se llena de nubarrones.
+4. **El tejado:** Lola suelda y la antena sube (la barra rosa y el objetivo dicen cuánto lleva). Las gotas van a por el soldador: si llega una, **¡PUF!** y la antena baja. Las oleadas no paran hasta que está montada.
+5. **Doña Borrasca** (jefe): el nubarrón de toda la semana, «siete días lloviendo y nadie la mira». Rayos en círculos rojos (fuera de ellos, o el paraguas) y, después, se queda **sin chispa** y baja: ahí. Chaparrón a lo ancho del tejado (de lado), granizo en arco, un golpe de viento que empuja y, en la fase 2, más nubarrones. Al final, pequeñita: «Plic». Lola: «Pues la primera canción va para ti».
+6. **La primera emisión:** «Hola... ¿Almagre? Esto es Radio Medialuna, en el 88.8. Desde un tejado». El contador sube a uno y suena el teléfono: «Te escucho, mija. Ponme algo bonito». Almagre escucha (Molienda, el estanque, el hotel completo «por primera vez en veinte años»), el neón RADIO MEDIALUNA 88.8 con fuegos artificiales y, en Rejilla, el becario: «...Temazo».
+
+Al acabar: la azotea queda abierta, con la antena y Lola en el 88.8; el hotel luce su neón; y la lavadora (el jefe secreto) ya tiembla.
 
 ## Los jefes
 
@@ -178,6 +188,8 @@ Una canción por zona, todas sintetizadas. En cuanto aparecen gotas suena **el t
 | La Mansión Ulloa | El vals de los Ulloa: órgano, celesta y un theremin (3/4) |
 | La Isla Gris | El tema de Ramiro, en menor, con trémolo y olas |
 | La guarida de Sinergia | Música de espera de Sinergia S.A.: vibráfono de ascensor y un fax |
+| Radio Chicle y el tejado (episodio 2) | «Chicle», el pop de Lola: 132 BPM en sol mayor, bombo a negras, palmas y el gancho en pulso |
+| Radio Medialuna | «Medialuna»: el mismo gancho, más lento y cálido, en caja de música con palmas y escobillas |
 | El Teatro Principal | Obertura de music hall: tuba, metales y trompeta |
 | Brasa y Bruma | Tarantela de los fogones: acordeón y pandereta (6/8) |
 | El estudio de Teo, el cuarto B, el hotel | Lo-fi de andar por casa |
@@ -230,6 +242,7 @@ Se concatenan, sin tocarlos:
 | `src/36_jefes_nuevos.js` · `62_secretos.js` | Doña Regadera, Doña Tragedia y los tres secretos, con el juego de golpes común; sus cinemáticas y dónde se esconden los secretos. |
 | `src/42_herramientas.js` | Las herramientas de la Tetera, el equipo de cada misión y su sitio en el HUD. |
 | `src/77_episodios.js` | Los episodios: *Licencia para graznar* entero (sus sitios, sus encuentros con becarios, la gelatina, el Doctor Beige y sus cinemáticas). |
+| `src/78_medialuna.js` | El episodio 2, *Frecuencia Medialuna*: Ciudad Rejilla y la cabina de Radio Chicle (solo en cinemáticas), la lluvia de la semana, las piezas de la antena, la defensa del tejado (un encuentro con «hasta»), Doña Borrasca, la emisión y las dos canciones de Lola. |
 | `src/61_dias.js` | El calendario: la hoja de cada fecha, las mañanas y dormir hasta el siguiente expediente. |
 | `src/35_jefes.js` | Los cinco primeros jefes: sus sprites pintados a mano en cuadrícula, sus ataques, los peligros avisados en el suelo (que también lee el bot), las bolas en arco y la barra de vida. |
 | `src/57_cine.js` · `58_escenas.js` · `59_escenas_jefes.js` | El motor de cinemáticas (planos con zona, cámara, actores, subtítulos, efectos y carteles; todo por el reloj de la cinemática) y sus guiones. |
