@@ -1358,3 +1358,25 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Lo gris del Rayo Sinergia, como estado.** Si el rayo toca, Ramiro se dibuja con el «render» de plastilina de la película (`plasticDraw`) y anda lento sin poder pegar un par de segundos: el chiste de la película convertido en mecánica.
 - **Donde no hay alcantarilla, se levanta allí.** Caer en la Isla Gris mandaba al cuartel, sin camino de vuelta (la isla aún no está en el mapa): ahora se levanta en la misma zona y la pelea vuelve a empezar.
 - **El bot no espera al «hit-stop».** Tras el último golpe del entrenamiento quedan unos cuadros congelados (`G.hs`): el bot pulsaba M, elegía el estanque y pulsaba E en esos cuadros; el mapa se abría después con la selección reiniciada a «estás aquí» y se tragaba la E. Toda la partida siguiente fallaba en cadena desde ahí. El piloto espera a que pase la pausa y a que el mapa esté abierto antes de elegir. Para un jugador no pasa: las pulsaciones esperan y la mano no es tan rápida.
+
+## Campaña del final de temporada (cuatro shorts verticales con escenas de *Agua pasada*)
+- **Un montaje vertical de una película horizontal no vuelve a dibujar nada.**
+  - Se concatena la película entera, sin tocarla, y después un módulo que guarda su `FILM.draw`, `FILM.events` y `FILM.beds` y los sustituye.
+  - Cada toma es la película dibujada a su hora (`AP.draw(src)`).
+  - La página es 9:16 y la película no lleva `FILM.vertical`, así que el motor reencuadra cada plano solo.
+- **El reencuadre busca a quien habla con la hora del cuadro.** En un montaje esa hora es la del short, no la de la película: hay que darle la de la película (`VERT.speaker = vertSpeaker(src)`). Si no, sigue a quien no habla.
+- **Cambiar `FILM` después de `bootFilm()` funciona.** La carga lee `FILM.load` después de su primer `await`, y el bucle lee `FILM.DUR` en cada cuadro. Las marcas de capítulo sí hay que rehacerlas (`chap.innerHTML`).
+- **El sonido de una toma son los eventos de la película que caen dentro, movidos a su sitio,** más los lechos a la hora de la película. Las notas largas que empezaron antes del corte no suenan. Lo tapan un «tic» de gota en cada corte y un golpe grave al empezar cada short.
+- **Las tomas se eligen en la película compilada, no en el guion.** La v4 de *Agua pasada* había cambiado:
+  - el prólogo («Siete expedientes… Siempre él», sin caras);
+  - la traición (el motivo de Rosa pasa al epílogo);
+  - el plan, que se queda en «A medianoche…»;
+  - el símbolo del cambio, que pasa de la gabardina a la placa.
+
+  Los tiempos se sacan del `DLG` de la página construida.
+- **Vista previa en vertical (`?ap`):** la película entera, a su hora, en la página 9:16. Las capturas de la página original salen en 16:9 porque su escenario es 16:9, y no sirven para elegir encuadres verticales.
+- **Una campaña necesita una idea que se repita y avance.** Aquí es la regla del río del episodio: el agua sube un poco en cada tarjeta (3 días → 2 → mañana → hoy) hasta rozar la raya roja. Lo demás también se repite:
+  - el gancho, en la mitad de abajo, porque en vertical la caja de diálogo va arriba;
+  - la etiqueta FINAL DE TEMPORADA con la cuenta, en la esquina de arriba;
+  - el parpadeo negro en cada corte;
+  - el mismo cierre de sonido (subida, golpe, neón que zumba y un acorde que se queda).

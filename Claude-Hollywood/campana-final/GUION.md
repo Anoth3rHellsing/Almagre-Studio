@@ -11,30 +11,30 @@ Cuatro shorts verticales (9:16) para la cuenta atrás del final de la primera te
 - en cada corte, un parpadeo negro corto con un «tic» de gota;
 - cierra la tarjeta (4,2 s): subida, golpe, el neón que zumba al encenderse, la fecha y un acorde de re mayor que se queda. Al final, fundido a negro.
 
-## 1 · Faltan 3 días (0:29) · martes 27 · el misterio
-Gancho: **ALGUIEN QUIERE / QUE RAMIRO FALLE**.
+## 1 · Faltan 3 días (0:32) · martes 27 · el misterio
+Gancho: **ALGUIEN QUIERE / QUE RAMIRO FALLE**. En la v4 el prólogo no tiene caras: es la mejor siembra.
 | Toma | En la película | Qué se ve y se oye |
 |---|---|---|
 | 0:00 | 0:00.4 | Negro. La gota en el cubo: tic… tic. |
-| 0:02.6 | 0:21.7 | La Dirección. El Grifo, en silueta: «Siete planes. Siete villanos». |
-| 0:08.3 | 0:54.9 | El teléfono de baquelita. La Junta: «¿Ha fallado ya?». «No». «Entonces haga que falle». |
-| 0:17.0 | 1:32.2 | Lola por la radio: «Tercer día de lluvia en Almagre». |
-| 0:20.6 | 1:43.4 | La fuente rebosa. Severino: «Sube… y no baja». |
-| 0:24.9 | tarjeta | FALTAN **3** DÍAS · el agua, en la primera raya. |
+| 0:02.6 | 0:25.7 | NIVEL −7, bajo Almagre. Una silueta: «Siete expedientes. Siete planes». |
+| 0:07.8 | 0:39.9 | «…Siempre él». |
+| 0:11.2 | 0:54.9 | El teléfono de baquelita. La Junta: «¿Ha fallado ya?». «No». «Entonces haga que falle». |
+| 0:19.9 | 1:32.2 | Lola por la radio: «Tercer día de lluvia en Almagre». |
+| 0:23.5 | 1:43.4 | La fuente rebosa. Severino: «Sube… y no baja». |
+| 0:27.8 | tarjeta | FALTAN **3** DÍAS · el agua, en la primera raya. |
 
-## 2 · Faltan 2 días (0:38) · miércoles 28 · la traición
-Gancho: **SU JEFA / LO SABÍA**.
+## 2 · Faltan 2 días (0:37) · miércoles 28 · la traición
+Gancho: **SU JEFA / LO SABÍA**. Sin contar el motivo de Rosa (la v4 lo guarda para el epílogo) ni el plan entero.
 | Toma | En la película | Qué se ve y se oye |
 |---|---|---|
 | 0:00 | 5:26.9 | Rosa: «Lo sé, agente. Lo he sabido siempre». |
-| 0:06.6 | 5:44.4 | Las cartas de PRESUPUESTO EN REVISIÓN: «Él nos daba villanos. Usted los paraba». |
-| 0:10.2 | 5:50.8 | Ramiro: «Apagábamos fuegos que encendían ustedes». |
-| 0:14.8 | 6:15.8 | Se abre la puerta que nadie abría. El Grifo: «Agente Lagos. Mi mejor agente… y mi mejor excusa». |
-| 0:21.4 | 6:47.3 | «A medianoche abriré la Presa del Norte». |
-| 0:25.9 | 8:39.8 | La plaza vacía bajo la lluvia. Ramiro, muy bajo: «Necesito ayuda». |
-| 0:33.5 | tarjeta | FALTAN **2** DÍAS · el agua, en la segunda raya. |
+| 0:06.6 | 5:45.9 | «Él se lo explicará». Ramiro: «…¿Quién?». |
+| 0:12.2 | 6:15.8 | Se abre la puerta que nadie abría. El Grifo: «Agente Lagos. Mi mejor agente… y mi mejor excusa». |
+| 0:18.8 | 6:47.3 | «A medianoche… Almagre nos necesitará para siempre». |
+| 0:25.6 | 8:39.8 | La plaza vacía bajo la lluvia. Ramiro, muy bajo: «Necesito ayuda». |
+| 0:33.2 | tarjeta | FALTAN **2** DÍAS · el agua, en la segunda raya. |
 
-## 3 · Mañana (0:39) · jueves 29 · A.L.M.A.
+## 3 · Mañana (0:42) · jueves 29 · A.L.M.A.
 Gancho: **LOS VILLANOS DE SIEMPRE / UN EQUIPO NUEVO**.
 | Toma | En la película | Qué se ve y se oye |
 |---|---|---|
@@ -46,23 +46,23 @@ Gancho: **LOS VILLANOS DE SIEMPRE / UN EQUIPO NUEVO**.
 | 0:16.2 | 9:39.0 | Monsieur Botones: «¿A qué planta, agente?». |
 | 0:18.8 | 9:43.0 | Don Caudal: «Tengo un almacén. Vacío». |
 | 0:22.0 | 11:14.8 | Beige: «Cada uno hace una sola cosa… pero la hace muy bien». |
-| 0:26.6 | 13:36.6 | Lina le da la gabardina color ladrillo: «No es de A.G.U.A. Es nuestra». «Cuac». |
-| 0:35.2 | tarjeta | **MAÑANA** · el agua, en la tercera raya. |
+| 0:26.6 | 13:33.9 | Lina le da una placa de cartón: «La he recortado de mi caja. No es de A.G.U.A. Es nuestra». «Cuac». |
+| 0:37.8 | tarjeta | **MAÑANA** · el agua, en la tercera raya. |
 
-## 4 · Hoy (0:34) · viernes 30 · la presa
+## 4 · Hoy (0:33) · viernes 30 · la presa
 Gancho: **A MEDIANOCHE / SE ABRE LA PRESA**.
 | Toma | En la película | Qué se ve y se oye |
 |---|---|---|
-| 0:00 | 14:02.0 | 00:00. El Grifo: «Medianoche. Abran». |
-| 0:03.6 | 14:12.0 | Las Gotas: ¡POW! |
-| 0:05.6 | 14:30.0 | El combo. |
-| 0:07.6 | 14:40.0 | Las Copias de Dúplex. |
-| 0:09.4 | 15:02.4 | ¡CUIDADO! JEFE. «¿Un pato? ¿Contra el agua?». «Contra usted». |
-| 0:16.0 | 15:44.0 | CONTINUE? 9… 8… |
-| 0:19.0 | 15:51.0 | ¡CLINC! Don Tarifa: «Esta la pago yo». INSERT COIN. |
-| 0:22.4 | 16:11.6 | Ramiro: «La llave». |
-| 0:25.0 | 16:31.4 | La rueda, todos a una: «Medio cerrado, gotea». «Una vuelta más». |
-| 0:29.4 | tarjeta | **HOY** · el agua roza la raya roja. |
+| 0:00 | 14:02.0 | 00:00, Presa del Norte. El Grifo: «Medianoche. Abran». |
+| 0:03.4 | 14:10.4 | ROUND 1 · ¡PELEA! |
+| 0:05.6 | 14:38.4 | 3 GOLPES · ¡ZAS! |
+| 0:07.4 | 15:02.6 | ¡GOOOL! El Grifo: «¿Un pato? ¿Contra el agua?». «Contra usted». |
+| 0:14.0 | 15:29.4 | 2 GOLPES al jefe. |
+| 0:16.0 | 15:46.2 | CONTINUE? 8… |
+| 0:18.6 | 15:51.0 | ¡CLINC! Don Tarifa: «Esta la pago yo». PLAYER 8 JOIN. |
+| 0:21.8 | 16:11.6 | Ramiro: «La llave». |
+| 0:24.4 | 16:31.4 | La rueda, todos a una: «Medio cerrado, gotea». «Una vuelta más». |
+| 0:28.8 | tarjeta | **HOY** · el agua roza la raya roja. |
 
 ## Textos para publicar
 - **Martes 27:** «Alguien quiere que Ramiro falle. 🦆 El viernes 30, el final de temporada: *Agua pasada*. #RamiroLagos #AguaPasada #CuentaAtrás»
