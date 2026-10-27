@@ -120,7 +120,7 @@ function ramRecibe(R, dmg, dir, o = {}) {
   if (G.t < R.inv || R.st === 'down' || R.st === 'getup' || !R.alive) return false;
   if (R.paraguas) { HT.aguante = Math.max(0, HT.aguante - PARAGUAS.golpe); sfxPlic(); fxOno('¡PLIC!', R.x, 110, R.z, '#ffffff', .5); R.inv = G.t + .25; return false; }   // el paraguas lo para todo mientras aguante
   if (DEBUG.god) dmg = 0;
-  R.hp = Math.max(0, R.hp - dmg); R.flash = G.t; R.quackT = G.t;
+  R.hp = Math.max(0, R.hp - dmg); R.flash = G.t; R.quackT = G.t; panSeCae(R);
   if (R.grab) { gotaSuelta(R.grab); R.grab = null; }
   R.atk = null; R.hurtN = G.t - R.hurtT < 1.3 ? R.hurtN + 1 : 1; R.hurtT = G.t;
   const tumba = o.down || R.hurtN >= 3 || R.hp <= 0;
@@ -166,6 +166,7 @@ function ramPose(R) {
       if (a.name === 'jab1' || a.name === 'jab2') { P.sx = 1 + .08 * Math.exp(-R.stT * 12); }
       break; }
   }
+  if (R.come) { f.p = 'stand'; f.angry = false; f.happy = true; f.quack = Math.floor(t * 9) % 2 === 0; P.sy = 1 + .04 * Math.sin(t * 18); }   // masticando pan
   return P;
 }
 /* el actor de Ramiro para la lista de profundidad */

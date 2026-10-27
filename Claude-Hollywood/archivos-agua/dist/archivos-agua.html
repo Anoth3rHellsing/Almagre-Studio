@@ -17926,7 +17926,7 @@ function ramRecibe(R, dmg, dir, o = {}) {
   if (G.t < R.inv || R.st === 'down' || R.st === 'getup' || !R.alive) return false;
   if (R.paraguas) { HT.aguante = Math.max(0, HT.aguante - PARAGUAS.golpe); sfxPlic(); fxOno('¡PLIC!', R.x, 110, R.z, '#ffffff', .5); R.inv = G.t + .25; return false; }   // el paraguas lo para todo mientras aguante
   if (DEBUG.god) dmg = 0;
-  R.hp = Math.max(0, R.hp - dmg); R.flash = G.t; R.quackT = G.t;
+  R.hp = Math.max(0, R.hp - dmg); R.flash = G.t; R.quackT = G.t; panSeCae(R);
   if (R.grab) { gotaSuelta(R.grab); R.grab = null; }
   R.atk = null; R.hurtN = G.t - R.hurtT < 1.3 ? R.hurtN + 1 : 1; R.hurtT = G.t;
   const tumba = o.down || R.hurtN >= 3 || R.hp <= 0;
@@ -17972,6 +17972,7 @@ function ramPose(R) {
       if (a.name === 'jab1' || a.name === 'jab2') { P.sx = 1 + .08 * Math.exp(-R.stT * 12); }
       break; }
   }
+  if (R.come) { f.p = 'stand'; f.angry = false; f.happy = true; f.quack = Math.floor(t * 9) % 2 === 0; P.sy = 1 + .04 * Math.sin(t * 18); }   // masticando pan
   return P;
 }
 /* el actor de Ramiro para la lista de profundidad */
@@ -18933,6 +18934,8 @@ function ramCajas(R) { if (!DEBUG.cajas) return; cajaDebug(R.x - RAM.W, R.x + RA
      · FEDORA BUMERÁN (003)    Ramiro lanza el sombrero: sale, da la vuelta y vuelve a su cabeza; pega a la ida y a la vuelta
      · PARAGUAS (004)          mantener I: no le entra nada (ni gotas, ni golpes) mientras le dure el aguante; anda despacio
      · SILBATO DE OLGA (005)   ¡PRRRIT!: las gotas de alrededor se marean un rato; a un jefe le corta lo que estaba preparando
+     · TROZOS DE PAN (008)     tres; I: Ramiro se come uno (¡ÑAM!) y recupera vida. Tarda: si le pegan mientras mastica, se le cae.
+                               Para la crecida: el Rey del Río no baja la guardia, pero Ramiro aguanta más. (Rosa, que es de pan, mira raro.)
    En cada expediente solo vale el equipo que da la Tetera esa mañana (DIAS[id].equipo), como en la serie; en el tiempo libre
    y después del primer año (modo libre), todas las que tenga. PRG.f.herr: las que tiene; PRG.f.herrSel: la elegida.
    ===================================================================== */
@@ -18941,10 +18944,12 @@ const HERR = {
   fedora: { nombre: 'FEDORA BUMERÁN', corto: 'FEDORA', col: '#e8d9b0', cd: 1.2 },
   paraguas: { nombre: 'EL PARAGUAS DE LA TETERA', corto: 'PARAGUAS', col: '#ff9a8a' },
   silbato: { nombre: 'EL SILBATO DE OLGA', corto: 'SILBATO', col: '#ffd84a', cd: 7 },
+  pan: { nombre: 'TROZOS DE PAN', corto: 'PAN', col: '#e8b870' },
 };
-const HERR_ORDEN = ['migas', 'fedora', 'paraguas', 'silbato'];
+const HERR_ORDEN = ['migas', 'fedora', 'paraguas', 'silbato', 'pan'];
+const PANES = { max: 3, cura: 35, dura: .9 };
 const PARAGUAS = { max: 3, gasto: .55, golpe: .6, carga: .45 };
-function darHerramienta(h) { const F = PRG.f; F.herr = F.herr || {}; F.herr[h] = true; if (h === 'migas') { F.migasOK = true; F.migas = Math.max(F.migas || 0, 5); } }
+function darHerramienta(h) { const F = PRG.f; F.herr = F.herr || {}; F.herr[h] = true; if (h === 'migas') { F.migasOK = true; F.migas = Math.max(F.migas || 0, 5); } if (h === 'pan') F.pan = Math.max(F.pan || 0, PANES.max); }
 function herrDisponibles() {
   const F = PRG.f, tiene = HERR_ORDEN.filter(h => F.herr && F.herr[h]), hoy = casoHoy();
   return hoy && DIAS[hoy] && !F.final ? tiene.filter(h => DIAS[hoy].equipo.includes(h)) : tiene;
@@ -18959,9 +18964,24 @@ function herrTick(R, dt, hit, held) {
   if (R.paraguas && !R.paraguasYa) sfxParaguas(); R.paraguasYa = R.paraguas;
   HT.aguante = R.paraguas ? Math.max(0, HT.aguante - PARAGUAS.gasto * dt) : Math.min(PARAGUAS.max, HT.aguante + PARAGUAS.carga * dt);
   if (hit.herr) herrCambia();
-  if (hit.miga && h && h !== 'paraguas' && R.alive && R.st !== 'down') { if (h === 'migas') lanzaMiga(); else if (G.t >= (HT.cd[h] || 0)) { HT.cd[h] = G.t + HERR[h].cd; h === 'fedora' ? lanzaFedora(R) : pitaSilbato(R); } else sfxNo(); }
+  if (R.come && G.t >= R.come) { R.come = 0; R.hp = Math.min(RAM.HP, R.hp + PANES.cura); sfxCoge(); fxOno('+' + PANES.cura, R.x, 80, R.z, '#8cff9a', .9); }
+  if (hit.miga && h && h !== 'paraguas' && R.alive && R.st !== 'down') { if (h === 'migas') lanzaMiga(); else if (h === 'pan') comePan(R); else if (G.t >= (HT.cd[h] || 0)) { HT.cd[h] = G.t + HERR[h].cd; h === 'fedora' ? lanzaFedora(R) : pitaSilbato(R); } else sfxNo(); }
   fedoraTick(R, dt);
 }
+/* ---------- los trozos de pan: quieto un momento, masticando; la vida sube al tragar ---------- */
+function comePan(R) {
+  if (R.come || (PRG.f.pan || 0) <= 0 || !(R.st === 'idle' || R.st === 'walk')) { sfxNo(); return; }
+  PRG.f.pan--; R.come = G.t + PANES.dura; R.vx = R.vz = 0; ramSet(R, 'idle'); sfxMiga(); fxOno('¡ÑAM!', R.x, 90, R.z, '#e8b870', .7);
+}
+/* se le cae si le pegan a media miga (lo llama ramRecibe) */
+function panSeCae(R) { if (!R.come) return; R.come = 0; fxOno('¡MI PAN!', R.x, 100, R.z, '#e8b870', .8); }
+/* el trozo en el pico, cada vez más pequeño */
+function panEnPico(R) { if (!R.come) return; const u = 1 - clamp((R.come - G.t) / PANES.dura); if (u >= .85) return;
+  panTrozo(devAt(R.x + R.face * 21, R.y + 27 + Math.sin(G.t * 16) * 1.5, R.z), panTam(R.z, u)); }
+const panTam = (z, u) => Math.max(1, Math.round(cellAt(z) * .6 * (1 - u * .6)));
+function panTrozo(p, s) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const x = Math.round(p[0] - 4 * s), y = Math.round(p[1] - 2 * s);
+  ctx.fillStyle = '#000'; ctx.fillRect(x - s, y - s, 10 * s, 6 * s); ctx.fillStyle = '#c88a3e'; ctx.fillRect(x, y, 8 * s, 4 * s); ctx.fillStyle = '#e8b870'; ctx.fillRect(x, y, 8 * s, s);
+  ctx.fillStyle = '#f6e2b0'; ctx.fillRect(x + 6 * s, y + s, 2 * s, 3 * s); ctx.fillStyle = '#9a6428'; ctx.fillRect(x + 2 * s, y, s, 2 * s); ctx.fillRect(x + 4 * s, y, s, 2 * s); ctx.restore(); T0(); }
 /* ---------- la fedora: sale 430 cm, vuelve a Ramiro (le sigue si se mueve) ---------- */
 function lanzaFedora(R) { G.sombrero = { t0: G.t, dir: R.face, z: R.z, x: R.x, y: 46, ida: new Set(), vuelta: new Set() }; sfxFedora(); sfxSwing(1); }
 function fedoraTick(R) {
@@ -18997,13 +19017,14 @@ function herrIcono(h, x, y, z, k = 1) {
   const p = devAt(x, y, z), s = Math.max(2, cellAt(z) * k); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (h === 'migas') { ctx.fillStyle = '#d6aa64'; ctx.fillRect(p[0] - 4 * s, p[1] - 3 * s, 8 * s, 6 * s); ctx.fillStyle = '#fae2aa'; ctx.fillRect(p[0] - 4 * s, p[1] - 3 * s, 4 * s, 3 * s); ctx.fillStyle = '#222'; ctx.fillRect(p[0] + 3 * s, p[1] - 6 * s, s, 3 * s); ctx.fillStyle = '#ff9a3a'; ctx.fillRect(p[0] + 3 * s, p[1] - 7 * s, s, s); }
   if (h === 'paraguas') { ctx.fillStyle = '#d8342c'; ctx.beginPath(); ctx.arc(p[0], p[1], 7 * s, PI, 0); ctx.fill(); ctx.fillStyle = '#f4f0e6'; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.arc(p[0], p[1], 7 * s, PI * 1.33, PI * 1.66); ctx.fill(); ctx.fillStyle = '#3a2a18'; ctx.fillRect(p[0] - s / 2, p[1], s, 8 * s); }
+  if (h === 'pan') { ctx.restore(); return panTrozo(p, s); }
   if (h === 'silbato') { ctx.fillStyle = '#d8342c'; ctx.fillRect(p[0] - 5 * s, p[1] - 3 * s, 8 * s, 6 * s); ctx.fillRect(p[0] + 3 * s, p[1] - 3 * s, 4 * s, 3 * s); ctx.fillStyle = '#fff'; ctx.fillRect(p[0] - 3 * s, p[1] - 2 * s, 2 * s, 2 * s); ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = s; ctx.beginPath(); ctx.arc(p[0] - 5 * s, p[1] + 4 * s, 4 * s, 0, PI); ctx.stroke(); }
   ctx.restore(); T0();
 }
 /* ---------- en el HUD: la herramienta elegida, lo que le queda (migas, aguante, espera) y «Q» si hay más ---------- */
 function hudHerramienta(x, y, p) {
   const h = herrActual(); if (!h) return 0; const L = herrDisponibles(), H_ = HERR[h];
-  let s = `${TOUCH ? '' : 'I '}${H_.corto}`; if (h === 'migas') s += ` ${PRG.f.migas}`;
+  let s = `${TOUCH ? '' : 'I '}${H_.corto}`; if (h === 'migas') s += ` ${PRG.f.migas}`; if (h === 'pan') s += ` ${PRG.f.pan || 0}`;
   let w = txt(s, x, y, p, H_.col);
   if (h === 'paraguas' || (H_.cd && G.t < (HT.cd[h] || 0))) { const k = h === 'paraguas' ? HT.aguante / PARAGUAS.max : 1 - ((HT.cd[h] - G.t) / H_.cd); ctx.fillStyle = '#000'; ctx.fillRect(x + w + 3 * p, y + p, 22 * p, 4 * p); ctx.fillStyle = H_.col; ctx.fillRect(x + w + 3 * p, y + p, Math.round(22 * p * clamp(k)), 4 * p); w += 26 * p; }
   if (L.length > 1) w += txt(TOUCH ? ' ⇄' : ' Q', x + w, y, p, 'rgba(255,255,255,.55)');
@@ -19129,6 +19150,7 @@ function migraPartida(P) {
   F.epis = F.epis || {};
   const hecho = id => c[id] === 'cerrado';
   if (hecho('002') || F.migasOK) { F.herr.migas = true; F.migasOK = true; } if (hecho('003')) F.herr.fedora = true; if (hecho('004')) F.herr.paraguas = true; if (hecho('005')) F.herr.silbato = true;
+  if (hecho('008') || c['008'] === 'abierto') { F.herr.pan = true; F.pan = F.pan ?? PANES.max; }
 }
 let PRG = PROGRESO0();
 const caso = id => PRG.casos[id];
@@ -19340,6 +19362,7 @@ function hablaTetera() {
   if (F.recortes.length === 6 && !F.periodico) return decir([['tetera', '¡Seis recortes del Eco! Los he pegado en un periódico.'], ['tetera', 'Y le he hecho dos agujeros para los ojos. Escóndase detrás (N) y no le verán.'], ['narr', 'EL PERIÓDICO CON DOS AGUJEROS. N: ESCONDERSE.']], () => { F.periodico = true; sfxCoge(); guarda(); });
   const lines = [];
   if (F.migasOK && F.migas < 5) { F.migas = 5; lines.push(['tetera', 'Le relleno las migas, cielo. Cinco.']); }
+  if (F.herr.pan && (F.pan || 0) < PANES.max) { F.pan = PANES.max; lines.push(['tetera', 'Y le repongo el pan. Tres trozos.', { happy: true }]); }
   if (G.R.hp < RAM.HP) { G.R.hp = RAM.HP; lines.push(['tetera', 'Y un té con miel. Como nuevo.']); }
   const eq = herrDisponibles(); if (eq.length && casoHoy()) lines.push(['tetera', `Para hoy lleva: ${eq.map(h => HERR[h].corto).join(', ')}. (Q: CAMBIAR · I: USAR)`]);
   if (!lines.length) lines.push(['tetera', F.recortes.length < 6 ? `Si encuentra recortes del Eco de Almagre, tráigamelos. Lleva ${F.recortes.length} de 6.` : 'Todo en orden, cielo.']);
@@ -19965,7 +19988,8 @@ function hudFin() {
      3 · ¡RIIING! El teléfono rojo del cuartel: Rosa explica el caso y la Tetera da el equipo del día (y, si es nueva, la herramienta).
    Al acabar, el expediente queda abierto y Ramiro está en el cuartel. El 001 (14 de marzo) es la intro de siempre, con su hoja.
    DIAS[id]: hora (a la que empieza), equipo (las herramientas de la misión: el selector solo deja esas), nueva (la que estrena),
-   planos (la mañana en Almagre) y cuartel (lo que se dice al teléfono).
+   planos (la mañana en Almagre), cuartel (lo que se dice al teléfono) y mirada (después de la herramienta nueva, Rosa
+   ve a Ramiro comerse el pan: Rosa es un pancito de masa madre).
    ===================================================================== */
 const DIAS = {
   '002': { hora: 9.3, est: 'PRIMAVERA', equipo: ['migas'], nueva: 'migas',
@@ -20003,11 +20027,11 @@ const DIAS = {
       actores: t => [aNpc('fermin', 300, 600, t < 3.4 ? { sheet: true } : { wide: true, mouthO: true, sweat: true }), aNpc('severino', 560, 680, {}, { flip: true })],
       subs: [[.3, 'fermin', '¡Buuuh! ¡Soy un fantasma!', { sheet: true }], [3.4, 'fermin', '¡AAAH! ¡Me he asustado yo solo!', { wide: true, mouthO: true }], [5.6, 'severino', 'Doy fe.']] }],
     cuartel: [['rosa', 'El Teatro Principal, Lagos. Función de difuntos... y el escenario se inunda.'], ['rosa', 'Dicen que una máscara llora. Se entra por la plaza.'], ['tetera', 'Lleve de todo, cielo. En los teatros nunca se sabe.', { happy: true }]] },
-  '008': { hora: 19.1, est: 'LLUEVE DESDE HACE UNA SEMANA', equipo: ['migas', 'fedora', 'paraguas', 'silbato'], rFlag: 'rCrecida',
+  '008': { hora: 19.1, est: 'LLUEVE DESDE HACE UNA SEMANA', equipo: ['migas', 'fedora', 'paraguas', 'silbato', 'pan'], nueva: 'pan', rFlag: 'rCrecida', mirada: true,
     planos: () => [{ d: 6.6, zona: 'ribera', hora: 18.6, x: 1000, zoom: 1.8, zc: 820, sy: 110, al: () => { G.zonaOpt.ribera = { storm: .4, rain: .5 }; },
       actores: () => [aNpc('mateo', 1100, 880, { worry: true })],
       subs: [[.3, 'mateo', 'El río viene crecido. Y hace un ruido raro...'], [3.4, 'mateo', '...Como si se riera.', { wide: true }]] }],
-    cuartel: [['rosa', 'Llueve río arriba, Lagos. La Ribera se inunda al atardecer.'], ['rosa', 'Y dicen que el agua se ríe. Vaya a ver.'], ['tetera', 'Y abríguese, cielo. Que el río no perdona.']] },
+    cuartel: [['rosa', 'Llueve río arriba, Lagos. La Ribera se inunda al atardecer.'], ['rosa', 'Y dicen que el agua se ríe. Vaya a ver.'], ['tetera', 'Y abríguese, cielo. Que el río no perdona.'], ['tetera', 'Y tome: trozos de pan. Para reponer fuerzas a media pelea.', { happy: true }]] },
 };
 /* la hoja del calendario: la de ayer sale volando y queda la del día (mes en rojo, el número grande, la estación) */
 function calendarioDraw(C, t, est) {
@@ -20032,8 +20056,16 @@ ESC.manana = id => {
     { d: t0 + .6, x: 120, zoom: 1.4, zc: 660, sy: 100, actores: gente, subs, musica: 'cuartel' }];
   if (D.nueva) planos.push({ d: 3.6, x: 150, zoom: 3.0, zc: 620, yc: -40, sy: 20, musica: 'creditos', blanco: t => 1 - t / .35, fx: [[0, () => sfxEspia(1.5)]],
     actores: () => [aRam(150, 620, { p: 'guard', angry: true }), aDibuja(621, () => herrIcono(D.nueva, 190, 50, 620, 1.6))], card: { s1: 'NUEVA HERRAMIENTA', s2: `${HERR[D.nueva].nombre} · ${TOUCH ? 'HERR.: USAR' : 'I: USAR · Q: CAMBIAR'}`, t0: .3 } });
+  if (D.mirada) planos.push(planoMirada());
   return { musica: 'titulo', zonaFin: 'cuartel', rFin: [150, 640], planos };
 };
+/* Ramiro se come un trozo de pan delante de Rosa (que es de pan). Silencio. Rosa le mira con los párpados a media asta. */
+const planoMirada = () => ({ d: 9.6, x: 10, zoom: 2.4, zc: 690, yc: -30, sy: 60, musica: null,
+  actores: t => { const ñam = t > 1 && t < 4.6, u = clamp((t - 1) / 3.6);
+    return [aNpc('rosa', -120, 700, { tired: t > 2.2, wide: t > 1.2 && t <= 2.2 }), aRam(130, 690, { happy: ñam, quack: ñam && Math.floor(t * 9) % 2 === 0, wide: t > 5.6 && t < 7.4 }, { flip: true }),
+      aDibuja(700, () => { if (t < 4.6) panTrozo(devAt(130 - 25, 27 + (ñam ? Math.sin(t * 16) * 1.5 : 0), 690), panTam(690, u)); })]; },
+  encima: t => { cineOno('¡ÑAM!', 150, 90, 690, t, 1.1, '#e8b870', .8); cineOno('¡ÑAM!', 150, 90, 690, t, 2.6, '#e8b870', .8); cineOno('...', -120, 80, 700, t, 3.2, '#ffffff', 1.6); },
+  subs: [[4.9, 'rosa', 'Lagos. ¿Usted sabe de qué estoy hecha yo?', { tired: true }], [7.2, 'ramiro', '...Cuac.', { wide: true }], [8.2, 'rosa', 'Siga. Siga. Yo no miro.', { tired: true }]] });
 { const intro = ESC.intro; ESC.intro = () => { const d = intro(); d.planos.unshift(planoCalendario(CASOS[0], 'PRIMAVERA')); d.planos[1].fundido = false; return d; }; }
 /* dormir en el estanque (o decírselo a Rosa): la mañana del siguiente expediente */
 function siguienteDia() {
@@ -20979,11 +21011,12 @@ function cambiaZona(z, x, zz, revive = false) { if (G.fade) return; G.fade = { t
 function fadeTick() {
   const F = G.fade; if (!F) return; const a = G.rt - F.t0;
   if (!F.hecho && a >= .35 && porPintar(F.z)) { const k = porPintar(F.z); if (F.pintando) F.pinta = pintaPaso(k); F.pintando = PINTURAS[k][0]; F.t0 = G.rt - .35; if (porPintar(F.z)) return; }
-  if (!F.hecho && a >= .35) { F.hecho = true; G.zona = F.z; const Z = ZN(); G.R.x = F.x; G.R.z = clamp(F.zz ?? G.R.z, Z.z0, Z.z1); G.R.vx = G.R.vz = 0; ramSet(G.R, 'idle');
+  if (!F.hecho && a >= .35) { F.hecho = true; G.zona = F.z; const Z = ZN(); G.R.x = F.x; G.R.z = clamp(F.zz ?? G.R.z, Z.z0, Z.z1); G.R.vx = G.R.vz = 0; G.R.come = 0; ramSet(G.R, 'idle');
     G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.peligros = []; G.jefe = null; G.spawnQ = []; G.enc = null; G.bocas = []; G.sombrero = null; G.camX = clamp(G.R.x, camLim(Z)[0], camLim(Z)[1]); trailReset();
     /* si había caído: despierta en el cuartel (en tiempo de juego, no con un temporizador: el bot lleva los pasos) */
     if (F.revive) { Object.assign(G.R, { hp: RAM.HP, alive: true }); HPG = RAM.HP; ramSet(G.R, 'idle'); G.R.inv = G.t + 1.5; G.llegada = null;
-      if (G.zona === 'cuartel') decir([['tetera', 'Le hemos sacado del estanque, cielo. Un té con miel y como nuevo.'], ['ramiro', 'Cuac.']]); else alEntrar(G.zona); guarda(); }
+      const pan = PRG.f.herr && PRG.f.herr.pan && (PRG.f.pan || 0) < PANES.max; if (pan) PRG.f.pan = PANES.max;
+      if (G.zona === 'cuartel') decir([['tetera', 'Le hemos sacado del estanque, cielo. Un té con miel y como nuevo.'], ...(pan ? [['tetera', 'Y tres trozos de pan para el camino.', { happy: true }], ['rosa', '...', { tired: true }]] : []), ['ramiro', 'Cuac.']]); else alEntrar(G.zona); guarda(); }
     else { llega(); guarda(); if (F.viaje) { fxSalpica(G.R.x, 4, G.R.z, 1.2); fxOno('¡BLUP!', G.R.x, 60, G.R.z, '#bfe8ff'); sfxChapoteo(); } } }
   if (a >= .7) G.fade = null;
 }
@@ -21037,9 +21070,9 @@ function simTick() {
   if (hit.act && G.cerca && (R.st === 'idle' || R.st === 'walk')) { R.vx = R.vz = 0; ramSet(R, 'idle'); G.cerca.accion(); return; }
   herrTick(R, dt, hit, INP.held);
   if (R.disfraz && (hit.atk || hit.jump || hit.spc || R.st === 'hurt')) R.disfraz = false;
-  const px = R.x, pz = R.z, gris = G.t < (R.gris || 0), lento = R.paraguas || gris || R.caja;
-  if (R.paraguas || gris || R.caja) { INP.held.atk = INP.hit.atk = false; INP.hit.spc = INP.hit.jump = INP.held.jump = false; }   // con el paraguas, gris del rayo o dentro de la caja, no se pega
-  ramUpdate(R, dt); if (lento) { const k = R.caja ? .6 : .45; R.x = px + (R.x - px) * k; R.z = pz + (R.z - pz) * k; } regenTick(R, dt); trailTick(); ocioTick(R, dt);
+  const px = R.x, pz = R.z, gris = G.t < (R.gris || 0), lento = R.paraguas || gris || R.caja || R.come;
+  if (R.paraguas || gris || R.caja || R.come) { INP.held.atk = INP.hit.atk = false; INP.hit.spc = INP.hit.jump = INP.held.jump = false; }   // con el paraguas, gris del rayo, dentro de la caja o masticando, no se pega
+  ramUpdate(R, dt); if (lento) { const k = R.come ? 0 : R.caja ? .6 : .45; R.x = px + (R.x - px) * k; R.z = pz + (R.z - pz) * k; } regenTick(R, dt); trailTick(); ocioTick(R, dt);
   /* los bordes llevan a otra zona (durante una pelea no se puede huir) */
   const h = INP.held;
   if (!G.enc && R.alive && (R.st === 'walk' || R.st === 'idle')) {
@@ -21070,7 +21103,7 @@ function drawFrame() {
   const items = put_ => {
     put_(Z.z1 + 60, () => { fxSuelo(); peligrosSuelo(); silbatoOnda(); });
     const A = ramActor(R); put_(A.z, () => { if (R.caja) return boxDisguise(G.rt, R.x, R.z, { walking: R.st === 'walk' });
-      if (G.t < (R.gris || 0)) { sombraPx(R.x, R.z, R.y, 16); plasticDraw('ramiro', { spy: true }, R.x, R.y, R.z, { flip: R.face < 0 }); } else A.draw(); periodicoDraw(R); paraguasDraw(R); });
+      if (G.t < (R.gris || 0)) { sombraPx(R.x, R.z, R.y, 16); plasticDraw('ramiro', { spy: true }, R.x, R.y, R.z, { flip: R.face < 0 }); } else A.draw(); panEnPico(R); periodicoDraw(R); paraguasDraw(R); });
     for (const g of G.ents) if (g.kind === 'gota') { const a = gotaActor(g); if (a) put_(a.z, a.draw); }
     for (const c of cs) if (c.actor) put_(c.actor.z, c.actor.draw);
     for (const a of patitosActores().concat(migasActores(), proyectilesActores(), arcosActores(), fedoraActor())) put_(a.z, a.draw);
