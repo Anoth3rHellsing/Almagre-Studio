@@ -39,8 +39,10 @@ function sacude(a) { G.shake = Math.max(G.shake, a); }
 function fxPush(o) { G.fx.push({ t0: G.t, ...o }); }
 const fxOno = (s, x, y, z, col = '#ffffff', dur = .75) => fxPush({ ty: 'ono', s, x, y, z, col, dur });
 const impacto = (x, y, z, pw, rojo) => fxPush({ ty: 'chispa', x, y, z, pw, rojo, dur: .3 });
-const fxSalpica = (x, y, z, k = 1, vapor = false) => fxPush({ ty: 'salpica', x, y, z, k, vapor, dur: vapor ? 1.1 : .8, sd: G.rng() * 99 });
-const fxCharco = (x, z, k) => fxPush({ ty: 'charco', x, z, k, dur: 5, sd: G.rng() * 99 });
+const fxSalpica = (x, y, z, k = 1, vapor = false, barro = false) => fxPush({ ty: 'salpica', x, y, z, k, vapor, barro, dur: vapor ? 1.1 : .8, sd: G.rng() * 99 });
+const fxCharco = (x, z, k, barro = false) => fxPush({ ty: 'charco', x, z, k, barro, dur: barro ? 7 : 5, sd: G.rng() * 99 });
+/* ¿está Ramiro dentro de un charco de barro? (anda más despacio) */
+const enLodo = R => R.y < 4 && G.fx.some(f => f.ty === 'charco' && f.barro && G.t - f.t0 < f.dur - .6 && Math.abs(R.x - f.x) < 46 * f.k && Math.abs(R.z - f.z) < 15 * f.k);
 const fxHielo = (x, y, z) => fxPush({ ty: 'hielo', x, y, z, dur: .9, sd: G.rng() * 99 });
 const fxOnda = (x, z) => fxPush({ ty: 'onda', x, z, dur: .9 });
 const fxNota = (s, dur = 1.6) => { G.nota = { s, t0: G.t, dur }; };
@@ -57,7 +59,7 @@ function fxDibuja() {
       for (let i = 0; i < n; i++) { const an = -PI * (.05 + .9 * hsh(i, f.sd)), v = (80 + hsh(i, f.sd + 1) * 140) * f.k, px = f.x + Math.cos(an) * v * a * 1.6 * (i % 2 ? 1 : -1),
           py = f.y - Math.sin(an) * v * a * 2.2 + (f.vapor ? -60 * a : 600 * a * a), q = PJ(px, -Math.max(0, py), f.z + (hsh(i, f.sd + 2) - .5) * 30);
         if (f.vapor) { const r = (10 + a * 50) * s * f.k; ctx.fillStyle = `rgba(236,236,242,${.45 * al})`; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, TAU); ctx.fill(); }
-        else { const r = Math.max(1.5, (3 + hsh(i, 5) * 4) * s * f.k); ctx.fillStyle = `rgba(150,206,244,${al})`; ctx.fillRect(q[0] - r, q[1] - r, r * 2, r * 2); ctx.fillStyle = `rgba(255,255,255,${al * .8})`; ctx.fillRect(q[0] - r, q[1] - r, r, r); } } }
+        else { const r = Math.max(1.5, (3 + hsh(i, 5) * 4) * s * f.k); ctx.fillStyle = f.barro ? `rgba(150,108,66,${al})` : `rgba(150,206,244,${al})`; ctx.fillRect(q[0] - r, q[1] - r, r * 2, r * 2); ctx.fillStyle = `rgba(255,255,255,${al * .8})`; ctx.fillRect(q[0] - r, q[1] - r, r, r); } } }
     else if (f.ty === 'hielo') { const s = PS(f.z), al = 1 - a / f.dur;
       for (let i = 0; i < 14; i++) { const an = -PI * hsh(i, f.sd), v = 120 + hsh(i, f.sd + 1) * 200, q = PJ(f.x + Math.cos(an) * v * a, -Math.max(0, f.y - Math.sin(an) * v * a + 700 * a * a), f.z), r = (4 + hsh(i, 3) * 6) * s;
         ctx.fillStyle = `rgba(214,240,255,${al})`; ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(a * 9 + i); ctx.fillRect(-r, -r * .6, r * 2, r * 1.2); ctx.restore(); } }
@@ -68,7 +70,7 @@ function fxSuelo() {
   for (const f of G.fx) { const a = G.t - f.t0;
     if (f.ty === 'charco') { const al = .5 * (1 - sm(a / f.dur)), rx = 46 * f.k * (1 + .2 * sm(a / .3)), rz = 14 * f.k * (1 + .2 * sm(a / .3)), pts = [];
       for (let i = 0; i < 20; i++) { const an = i / 20 * TAU, w = 1 + .18 * Math.sin(an * 3 + f.sd); pts.push(PJ(f.x + Math.cos(an) * rx * w, 0, f.z + Math.sin(an) * rz * w)); }
-      ctx.fillStyle = `rgba(110,160,200,${al})`; ctx.fill(pPolys([pts])); ctx.strokeStyle = `rgba(230,244,255,${al})`; ctx.lineWidth = 1.5; ctx.stroke(pPolys([pts])); }
+      ctx.fillStyle = f.barro ? `rgba(118,84,52,${Math.min(.85, al * 1.6)})` : `rgba(110,160,200,${al})`; ctx.fill(pPolys([pts])); ctx.strokeStyle = f.barro ? `rgba(196,160,120,${al})` : `rgba(230,244,255,${al})`; ctx.lineWidth = 1.5; ctx.stroke(pPolys([pts])); }
     else if (f.ty === 'onda') { const r = a * 430, al = 1 - a / f.dur, pts = []; for (let i = 0; i <= 40; i++) { const an = i / 40 * TAU; pts.push(PJ(f.x + Math.cos(an) * r, -2, f.z + Math.sin(an) * r / 2.4)); }
       ctx.save(); ctx.strokeStyle = `rgba(160,214,250,${al})`; ctx.lineWidth = Math.max(2, 14 * PS(f.z) * al); ctx.stroke(pLine(pts)); ctx.strokeStyle = `rgba(255,255,255,${al})`; ctx.lineWidth = Math.max(1, 4 * PS(f.z)); ctx.stroke(pLine(pts)); ctx.restore(); }
   }

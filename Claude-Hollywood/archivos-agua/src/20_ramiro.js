@@ -97,7 +97,7 @@ function ramUpdate(R, dt) {
       else { if (dx) R.face = dx; ramAtk(R, 'jab1'); } }
     else {
       /* paseando (sin gotas a la vista) anda más ligero: las zonas son calles enteras */
-      const paseo = !G.enc && !G.ents.length ? 1.45 : 1, sp = (R.run ? RAM.RUN : RAM.WALK) * paseo;
+      const paseo = (!G.enc && !G.ents.length ? 1.45 : 1) * (enLodo(R) ? .5 : 1), sp = (R.run ? RAM.RUN : RAM.WALK) * paseo;   // el barro frena
       R.vx = dx * sp; R.vz = dz * RAM.WALKZ * paseo; if (dx) R.face = dx;
       R.st = dx || dz ? 'walk' : 'idle';
       if (dx || dz) R.walkPh += dt * (R.run ? 9 : 6);

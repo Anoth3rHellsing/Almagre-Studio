@@ -19,16 +19,19 @@ resize = function () {
   PAPER = makePaper(W, H); FX = mk(W, H); fx = FX.getContext('2d'); POSTPAT2 = null; VIG2 = null; return true;
 };
 let READY = false, ACC = 0, LAST = performance.now(), MANUAL = false;
-Object.assign(G, { hora: 7.6, zonaOpt: {}, spawnQ: [], siguen: 0, fade: null, llegada: null, sello: null, creditos: null, pantalla: 'logo', cerca: null, migasV: [] });
+Object.assign(G, { hora: 7.6, zonaOpt: {}, spawnQ: [], siguen: 0, bocas: [], susto: {}, fade: null, llegada: null, sello: null, creditos: null, pantalla: 'logo', cerca: null, migasV: [] });
 /* ---------- guardar y cargar (localStorage puede no estar: siempre con try) ---------- */
 const SAVE = 'archivos-agua-v1';
 function guarda() { try { localStorage.setItem(SAVE, JSON.stringify({ PRG, zona: G.zona, x: G.R.x, z: G.R.z, hora: G.hora, hp: G.R.hp, score: G.score })); } catch (e) { } }
 function leeGuardado() { try { const s = localStorage.getItem(SAVE); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 /* ---------- la portada ---------- */
-const MENU = { i: 0, ops: () => { const S = leeGuardado(); return S ? [['CONTINUAR', () => partida(S)], ['NUEVA PARTIDA', () => partida(null)]] : [['NUEVA PARTIDA', () => partida(null)]]; } };
+const MENU = { i: 0, ops: () => { const S = leeGuardado(), V = [['MÚSICA', null, 'mus'], ['EFECTOS', null, 'sfx']]; return (S ? [['CONTINUAR', () => partida(S)], ['NUEVA PARTIDA', () => partida(null)]] : [['NUEVA PARTIDA', () => partida(null)]]).concat(V); } };
+/* la pausa: arriba, el volumen de la música y el de los efectos (arriba/abajo para elegir, izquierda/derecha para cambiarlo) */
+const PAUSA = { i: 0 };
+function volTecla(hit, k) { if (hit.L) volCambia(k, -1); if (hit.R) volCambia(k, 1); }
 function portada() { G.phase = 'title'; G.zona = 'parque'; G.hora = 7.4; G.ents = []; G.fx = []; G.R = ramNew(2400, 560); G.R.coat = 'none'; G.camX = 2600; MENU.i = 0; }
 function partida(S) {
-  PRG = S ? S.PRG : PROGRESO0(); G.score = S ? S.score || 0 : 0; G.ents = []; G.fx = []; G.enc = null; G.spawnQ = []; G.zonaOpt = {}; DLG.q = [];
+  PRG = S ? S.PRG : PROGRESO0(); PRG.f.vistos = PRG.f.vistos || {}; G.bocas = []; G.susto = {}; G.score = S ? S.score || 0 : 0; G.ents = []; G.fx = []; G.proj = []; G.enc = null; G.spawnQ = []; G.zonaOpt = {}; DLG.q = [];
   G.R = ramNew(S ? S.x : 2500, S ? S.z : 560); G.R.coat = PRG.f.coat ? 'beige' : 'none'; G.R.hp = S ? S.hp || RAM.HP : RAM.HP; HPG = G.R.hp; G.hora = S ? S.hora : 7.6;
   G.siguen = PRG.casos['003'] === 'abierto' ? PRG.f.patitos.length : 0; trailReset();
   G.zona = S ? S.zona : 'parque'; G.camX = G.R.x; G.phase = 'play'; llega();
@@ -39,7 +42,7 @@ function cambiaZona(z, x, zz, revive = false) { if (G.fade) return; G.fade = { t
 function fadeTick() {
   const F = G.fade; if (!F) return; const a = G.rt - F.t0;
   if (!F.hecho && a >= .35) { F.hecho = true; G.zona = F.z; const Z = ZN(); G.R.x = F.x; G.R.z = clamp(F.zz ?? G.R.z, Z.z0, Z.z1); G.R.vx = G.R.vz = 0; ramSet(G.R, 'idle');
-    G.ents = []; G.fx = []; G.spawnQ = []; G.enc = null; G.camX = clamp(G.R.x, camLim(Z)[0], camLim(Z)[1]); trailReset();
+    G.ents = []; G.fx = []; G.proj = []; G.spawnQ = []; G.enc = null; G.bocas = []; G.camX = clamp(G.R.x, camLim(Z)[0], camLim(Z)[1]); trailReset();
     /* si había caído: despierta en el cuartel (en tiempo de juego, no con un temporizador: el bot lleva los pasos) */
     if (F.revive) { Object.assign(G.R, { hp: RAM.HP, alive: true }); HPG = RAM.HP; ramSet(G.R, 'idle'); G.R.inv = G.t + 1.5; G.llegada = null; decir([['tetera', 'Le hemos sacado del estanque, cielo. Un té con miel y como nuevo.'], ['ramiro', 'Cuac.']]); guarda(); }
     else { llega(); guarda(); } }
@@ -74,8 +77,9 @@ function simTick() {
   inTick(); const hit = INP.hit;
   if (hit.act || hit.atk || hit.jump) auInit2();
   G.shake *= Math.pow(.004, DT); G.camK *= Math.pow(.02, DT);
-  if (G.phase === 'title') { G.t += DT; const n = MENU.ops().length; if (hit.U) MENU.i = (MENU.i + n - 1) % n; if (hit.D) MENU.i = (MENU.i + 1) % n; if (hit.act || hit.atk) MENU.ops()[MENU.i][1](); return; }
-  if (G.phase === 'pausa') { if (hit.pause || hit.act) G.phase = 'play'; return; }
+  if (G.phase === 'title') { G.t += DT; const ops = MENU.ops(), n = ops.length, o = ops[MENU.i]; if (hit.U) MENU.i = (MENU.i + n - 1) % n; if (hit.D) MENU.i = (MENU.i + 1) % n;
+    if (o[2]) volTecla(hit, o[2]); else if (hit.act || hit.atk) o[1](); return; }
+  if (G.phase === 'pausa') { if (hit.pause || hit.act) G.phase = 'play'; if (hit.U || hit.D) PAUSA.i = 1 - PAUSA.i; volTecla(hit, PAUSA.i ? 'sfx' : 'mus'); return; }
   if (G.phase === 'archivo') { if (hit.archivo || hit.pause || hit.act) G.phase = 'play'; return; }
   fadeTick(); if (G.fade) return;
   if (enDialogo()) { dialogoTick(); return; }
@@ -86,6 +90,7 @@ function simTick() {
   /* usar lo que hay cerca (antes de moverse: E no es golpe) */
   const cs = cosasZona(); G.cosas = cs; G.cerca = null;
   if (R.alive && !G.enc) { let best = 1e9; for (const c of cs) { if (!c.accion) continue; const dx = Math.abs(c.x - R.x), dz = Math.abs(c.z - R.z); if (dx < (c.r ?? 80) && dz < (c.rz ?? 70) && dx + dz < best) { best = dx + dz; G.cerca = c; } } }
+  sorpresaTick(cs);
   if (hit.act && G.cerca && (R.st === 'idle' || R.st === 'walk')) { R.vx = R.vz = 0; ramSet(R, 'idle'); G.cerca.accion(); return; }
   if (hit.miga) lanzaMiga();
   if (R.disfraz && (hit.atk || hit.jump || hit.spc || R.st === 'hurt')) R.disfraz = false;
@@ -98,7 +103,7 @@ function simTick() {
     else if (Z.abajo && R.z <= Z.z0 + 1 && h.D) cambiaZona(Z.abajo.a, Z.abajo.x, Z.abajo.z);
   }
   for (const g of G.ents) if (g.kind === 'gota' && g.st !== 'dead') { if (R.disfraz && R.st === 'idle') g.cool = Math.max(g.cool, .5); gotaUpdate(g, dt, R); }
-  combateTick(dt); encuentroTick(); goterasSueltas(dt); migasTick(dt); fxTick();
+  combateTick(dt); proyectilesTick(dt); encuentroTick(); goterasSueltas(dt); migasTick(dt); fxTick();
   G.ents = G.ents.filter(e => e.st !== 'dead');
   const tx = clamp(R.x + R.face * 40, camLim(Z)[0], camLim(Z)[1]); G.camX += (tx - G.camX) * (1 - Math.exp(-dt * 4));
   /* pájaros en el parque y la ribera */
@@ -107,7 +112,7 @@ function simTick() {
   if (!R.alive && G.t - G.deadT > 1.6 && !G.fade) { G.enc = null; G.spawnQ = []; G.caidas = (G.caidas || 0) + 1; cambiaZona('cuartel', 300, 640, true); }
 }
 /* ---------- un cuadro ---------- */
-function musModo() { if (!READY) return null; if (G.phase === 'title') return 'titulo'; if (G.enc || gotaVivas().length) return 'pelea'; return ZN().musica; }
+function musModo() { if (!READY) return null; if (G.phase === 'title') return 'titulo'; if (G.creditos) return 'creditos'; if (G.enc || gotaVivas().length) return 'pelea'; return ZN().musica; }
 function drawFrame() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
   const sh = G.shake; SHX = sh > .3 ? Math.sin(G.rt * 61) * sh * U : 0; SHY = sh > .3 ? Math.cos(G.rt * 47) * sh * U : 0;
@@ -118,14 +123,14 @@ function drawFrame() {
     const A = ramActor(R); put_(A.z, () => { A.draw(); periodicoDraw(R); });
     for (const g of G.ents) if (g.kind === 'gota') { const a = gotaActor(g); if (a) put_(a.z, a.draw); }
     for (const c of cs) if (c.actor) put_(c.actor.z, c.actor.draw);
-    for (const a of patitosActores().concat(migasActores())) put_(a.z, a.draw);
+    for (const a of patitosActores().concat(migasActores(), proyectilesActores())) put_(a.z, a.draw);
   };
   Z.draw(G.rt, items);
   T0(); fxDibuja(); ramCajas(R);
   postFx(G.rt, { tone: Z.interior ? [255, 240, 222] : [246, 242, 232], vig: .5 });
   fxTextos();
   if (G.phase === 'title') { hudPortada(); return; }
-  hudCerca(G.cerca); hudBordes(); hudJuego(); hudCartel(); dialogoDraw(); hudFin();
+  bocadillosDraw(); hudCerca(G.cerca); hudBordes(); hudJuego(); hudCartel(); dialogoDraw(); hudFin();
   if (G.phase === 'archivo') hudArchivo();
   if (G.phase === 'pausa') hudPausa();
   if (G.fade) { const a = G.rt - G.fade.t0, k = a < .35 ? a / .35 : 1 - (a - .35) / .35; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(6,6,10,${clamp(k)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
@@ -140,7 +145,7 @@ function frame(now) {
 addEventListener('keydown', e => {
   if (e.code === 'Tab') { e.preventDefault(); inDown('archivo'); setTimeout(() => inUp('archivo'), 30); }
   if (e.code === 'KeyN' && G.phase === 'play' && PRG.f.periodico && !enDialogo()) { G.R.disfraz = !G.R.disfraz; sfxAgarre(); }
-  if (DEBUG.teclas && G.phase === 'play') { if (e.code === 'KeyH') DEBUG.cajas = !DEBUG.cajas; if (e.code === 'KeyG') DEBUG.god = !DEBUG.god; if (e.code === 'Digit1') gotaDe(GK.n, 'techo'); }
+  if (DEBUG.teclas && G.phase === 'play') { if (e.code === 'KeyH') DEBUG.cajas = !DEBUG.cajas; if (e.code === 'KeyG') DEBUG.god = !DEBUG.god; if (e.code === 'Digit1') enemigoDe('n', 'techo'); if (e.code === 'Digit2') enemigoDe('chorro', 'techo'); if (e.code === 'Digit3') enemigoDe('nube', 'techo'); if (e.code === 'Digit4') enemigoDe('granizo', 'techo'); if (e.code === 'Digit5') enemigoDe('barro', 'techo'); if (e.code === 'Digit6') enemigoDe('charco', 'techo'); }
 });
 /* táctil: cruceta y botones (GOLPE, SALTO, GIRO, USAR, II) */
 if (TOUCH) {
@@ -164,12 +169,12 @@ async function load() {
 }
 requestAnimationFrame(frame); load();
 /* ---------- modo prueba (para los bots de Playwright) ---------- */
-window.__game = () => ({ phase: G.phase, zona: G.zona, hora: G.hora, t: G.t, R: { x: G.R.x, y: G.R.y, z: G.R.z, st: G.R.st, hp: G.R.hp, coat: G.R.coat, alive: G.R.alive }, gotas: gotaVivas().map(g => ({ k: g.k, st: g.st, x: Math.round(g.x), z: Math.round(g.z) })),
+window.__game = () => ({ phase: G.phase, zona: G.zona, hora: G.hora, t: G.t, R: { x: G.R.x, y: G.R.y, z: G.R.z, st: G.R.st, hp: G.R.hp, coat: G.R.coat, alive: G.R.alive }, gotas: gotaVivas().map(g => ({ v: g.v, k: g.k, st: g.st, x: Math.round(g.x), y: Math.round(g.y), z: Math.round(g.z), hp: g.hp })),
   cerca: G.cerca && G.cerca.label, dlg: enDialogo() ? DLG.q[DLG.i].txt : null, enc: G.enc && G.enc.id, casos: { ...PRG.casos }, obj: objetivo(), score: G.score, fade: !!G.fade, caidas: G.caidas || 0 });
 window.__step = (n = 1, held = '', press = '') => { MANUAL = true; const H_ = held.split(' ').filter(Boolean), P_ = press.split(' ').filter(Boolean);
   for (let i = 0; i < n; i++) { for (const a of Object.keys(IN.held)) IN.held[a] = false; for (const a of H_) IN.held[a] = true; if (i === 0) for (const a of P_) { IN.press[a] = true; IN.held[a] = true; } simTick(); G.rt += DT; }
   for (const a of Object.keys(IN.held)) IN.held[a] = false; drawFrame(); return window.__game(); };
 window.__stepRaw = (held = [], press = []) => { MANUAL = true; for (const a of Object.keys(IN.held)) IN.held[a] = false; for (const a of held) IN.held[a] = true; for (const a of press) { IN.press[a] = true; IN.held[a] = true; } simTick(); G.rt += DT; };
-window.__ir = (z, x, zz) => { G.zona = z; const Z = ZN(); G.R.x = x; G.R.z = clamp(zz ?? (Z.z0 + Z.z1) / 2, Z.z0, Z.z1); G.camX = clamp(x, camLim(Z)[0], camLim(Z)[1]); G.ents = []; G.fx = []; G.enc = null; G.spawnQ = []; G.fade = null; llega(); };
+window.__ir = (z, x, zz) => { G.zona = z; const Z = ZN(); G.R.x = x; G.R.z = clamp(zz ?? (Z.z0 + Z.z1) / 2, Z.z0, Z.z1); G.camX = clamp(x, camLim(Z)[0], camLim(Z)[1]); G.ents = []; G.fx = []; G.proj = []; G.enc = null; G.spawnQ = []; G.fade = null; llega(); };
 window.__prg = () => PRG;
 window.__perf = (n = 20) => { const a = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); drawFrame(); ctx.getImageData(0, 0, 1, 1); a.push(performance.now() - t0); } a.sort((x, y) => x - y); return { med: a[n >> 1], max: a[n - 1] }; };

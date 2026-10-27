@@ -43,8 +43,55 @@ A.G.U.A. (Agencia Gubernamental de Urgencias Acuáticas) lleva un año sin un so
 **Además:**
 - **Seis recortes del *Eco de Almagre*** repartidos por las zonas. El premio es **el periódico con dos agujeros** de *Licencia para graznar*: escondido detrás de él (N), las gotas no le ven.
 - **Las migas de pan explosivas** de la Tetera (I), desde el expediente 002. Ella las rellena en el cuartel.
-- Desde que es agente, de vez en cuando caen **goteras sueltas** por la calle.
+- Desde que es agente, de vez en cuando caen **goteras sueltas** por la calle; cada zona tiene sus visitas.
 - Si Ramiro cae, despierta en el cuartel con un té con miel.
+
+**Los vecinos ya le conocían, pero como el pato del estanque.** Nadie en Almagre sabía que Ramiro fuera agente (ni él). La primera vez que cada uno le ve con la gabardina y la fedora da un respingo y suelta lo suyo en un bocadillo, sin parar el juego, y Ramiro contesta:
+- Teo: «¿¡Ramiro!? ¿Gabardina? ¿Sombrero? ...Esto lo cuento en la cocina.»
+- Fermín: «¡AAAH! ¡Un pato con gabardina! ...Ah, eres tú, Ramiro. ...¡AAAH! ¡ERES TÚ!»
+- Severino: «Doy fe de que es el pato del estanque. Y de que lleva gabardina. Lo que no doy es crédito.»
+- y así Anselmo, Iván, Lucía, Inés, Valeria, Nora, Mateo, Hortensia y Aguada.
+
+## Los enemigos
+
+| | Cómo es | Cómo se gana |
+|---|---|---|
+| **Gota** | La de *Agua pasada*: avisa («!») y embiste. | Golpe flojo: se parte en dos gotitas; fuerte: revienta. Dos que embisten a la vez y fallan se funden en un **Gotón**, que hay que saltar cuando pisa. |
+| **Gota de barro** | Marrón, más dura y más lenta. | Al reventar deja un charco de barro que frena a Ramiro. Dos de barro hacen un Gotón de barro. |
+| **Granizo** | Un cubito pequeño que llega en granizada y embiste rodando muy deprisa. | Se rompe de un golpe. Se salta. |
+| **Chorrito** | Lleva un surtidor en la coronilla, se queda lejos y dispara bolas de agua. | Se saltan, o se devuelven de un golpe: la devuelta les da a ellos. |
+| **Nubarrón** | Flota a la altura de un salto, se pone encima y llueve. | Patada en el aire (o migas): cada golpe lo baja al suelo un rato, y abajo, a golpes. |
+| **El charco que mira** | Un charco con dos ojos, tumbado en el suelo. | Se levanta cuando Ramiro pasa cerca. |
+
+La primera vez que sale cada uno, una pista lo explica.
+
+| Encuentro | Oleadas |
+|---|---|
+| Entrenamiento | gotas y gotitas |
+| La fuente | gotas; luego gotas y **chorritos** |
+| Goteras en Molienda | **charcos que miran**; un **nubarrón** de la cafetera; un Gotón |
+| La crecida | **barro**; una **granizada** con chorrito y Gotón; un Gotón de barro, chorrito y nubarrón |
+| Goteras sueltas | en la plaza, chorritos; en la calle, charcos; en el parque, nubarrones; en la playa, granizo; en la Ribera, barro |
+
+## La música
+
+Una canción por zona, todas sintetizadas. En cuanto aparecen gotas suena **el tema de Ramiro** de *Licencia para graznar* (guitarra surf en mi menor) en **versión extendida**: intro con el acorde de espías, el riff, el riff doblado con acordes, una parte B nueva, un puente con redoble que sube por cromatismos, el riff un tono más arriba y un final con paradas. Al repetir vuelve al riff.
+
+| Dónde | Canción |
+|---|---|
+| Portada | El tema de Ramiro en caja de música |
+| Peleas | El tema de Ramiro (versión extendida, 150 BPM) |
+| La Plaza Mayor | Vals con acordeón (3/4) |
+| La calle Almagre | Swing con contrabajo, ride y trompeta con sordina |
+| El parque | Arpa y flauta |
+| La Ribera | Giga con silbato y bodhrán (6/8) |
+| La playa | Surf en la mayor |
+| La Reserva | Celesta y colchón, muy despacio |
+| Molienda | Bossa nova |
+| El cuartel | Pulso grave y sónar |
+| Créditos | El tema de Ramiro a su tempo de siempre |
+
+**El volumen se cambia** en la portada y en la pausa: música y efectos por separado, de 0 a 10 (izquierda y derecha). Se guarda en el navegador. La pausa dice qué canción suena.
 
 ## Mandos
 
@@ -60,7 +107,7 @@ A.G.U.A. (Agencia Gubernamental de Urgencias Acuáticas) lleva un año sin un so
 | andar contra una gota | agarrarla; con golpe la lanza en bolera |
 | I | migas · N: periódico |
 | Tab | el archivo de expedientes |
-| P / Esc | pausa y mandos |
+| P / Esc | pausa, mandos y volumen |
 
 También se juega con mando (A salto, X golpe, B giro, Y hablar, RB migas, Select archivo) y en el móvil, con cruceta y botones.
 
@@ -81,14 +128,17 @@ Se concatenan, sin tocarlos:
 |---|---|
 | `src/10_zonas.js` | La tabla de zonas:<ul><li>la franja donde se anda y lo que la bloquea (la fuente, la mesa del laboratorio);</li><li>la cámara de cada una (en la playa, sobre el paseo, para que la barandilla no tape la arena);</li><li>los bordes y las puertas, el ambiente y la música.</li></ul>El parque no tiene gancho de personajes: se meten en su lista de profundidad antes de llamarlo. |
 | `src/15_sprites.js` | Los sprites del arcade: Ramiro con las poses de Cuac-fu y la gabardina clásica, los patitos y las Gotas. Pivote en lo pintado, sombra cuadrada. |
-| `src/20_ramiro.js` · `30_gotas.js` · `40_combate.js` | Los verbos, las Gotas y los golpes del arcade de *Agua pasada*. Paseando sin gotas a la vista, Ramiro anda un 45 % más ligero. |
+| `src/20_ramiro.js` · `40_combate.js` | Los verbos y los golpes del arcade de *Agua pasada*. Paseando sin gotas a la vista, Ramiro anda un 45 % más ligero; en el barro, a la mitad. |
+| `src/30_gotas.js` | Las Gotas y su familia: una sola entidad con variante (`g.v`: agua, barro, granizo, chorro, nube) y el charco como forma de llegar. Las bolas del chorro y el nubarrón, con su propio dibujo. |
 | `src/50_dialogo.js` | La caja de diálogo estilo RPG: retrato, letra a letra y bleeps con la voz de cada personaje. |
-| `src/55_casos.js` | El guion del juego: los expedientes, lo que dice cada vecino según el momento, los patitos, los recortes, los encuentros (oleadas que caen del techo, saltan de la fuente o suben del río) y el final. |
+| `src/55_casos.js` | El guion del juego: los expedientes, lo que dice cada vecino según el momento (y su susto la primera vez), los patitos, los recortes, los encuentros (oleadas con nombre de enemigo que caen del techo, saltan de la fuente, suben del río o esperan en un charco) y el final. |
 | `src/60_hud.js` | El HUD, los carteles de los bordes, el sello de «EXPEDIENTE CERRADO», el archivo en una carpeta de cartón, la pausa, la portada y los créditos. |
-| `src/70_sonido.js` | El sintetizador del arcade y un tema de espías propio (mi menor, surf de 8 bits) en cuatro modos: paseo, pelea, cuartel y café. Lechos de ambiente por zona. |
+| `src/70_sonido.js` | El sintetizador del arcade, los efectos y los lechos de ambiente por zona. |
+| `src/72_musica.js` | Las canciones: instrumentos (guitarra surf con trémolo, acordeón, trompeta, flauta, silbato, vibráfono, celesta, batería), una función por canción y el programador que va 0,2 s por delante. El volumen de música y efectos. |
 | `src/80_juego.js` | El bucle a pasos fijos de 1/60 s y dos relojes: el de la pelea, que se para, y el del mundo. Fundidos entre zonas, guardado, migas, periódico, patitos y el modo prueba. |
 
 **Modo prueba:**
 - `__game()`, `__step(n, 'R atk', 'act')`, `__stepRaw(held, press)`;
 - `__ir(zona, x, z)`, `__prg()`;
-- `__perf(n)`, `__audioTest()`, `__renderAudio(seg)`.
+- `__perf(n)`, `__audioTest()` (todos los efectos y cada canción entera), `__renderAudio(seg, conFx, canción)`.
+- Con `DEBUG.teclas`: del 1 al 6, una gota, un chorrito, un nubarrón, granizo, barro y un charco que mira.
