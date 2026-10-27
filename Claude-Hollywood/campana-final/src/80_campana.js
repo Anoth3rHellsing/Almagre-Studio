@@ -86,7 +86,7 @@ function cfCard(t, s, u) {
   ctx.globalAlpha = 1; ctx.restore(); T0();
   cfRain(t, .9);
   /* la frase de la película, abajo, y el fundido final */
-  const fa = clamp((u - 1.4) / .4); if (fa > 0) { const q = '«AGUA PASADA NO MUEVE MOLINO»', pq = Math.max(1, Math.floor(cfP(q, 1) * .9)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = fa * .9; pxText(ctx, q, Math.round(W / 2 - q.length * 3 * pq), Math.round(H * .86), pq, '#f0e8d2'); ctx.restore(); T0(); }
+  const fa = clamp((u - 1.4) / .4); if (fa > 0) { const q = 'AGUA PASADA NO MUEVE MOLINO', pq = Math.max(1, Math.floor(cfP(q, 1) * .9)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = fa * .9; pxText(ctx, q, Math.round(W / 2 - q.length * 3 * pq), Math.round(H * .86), pq, '#f0e8d2'); ctx.restore(); T0(); }
   if (u > CFC.CARD - .35) fadeTo('#000', (u - (CFC.CARD - .35)) / .35);
 }
 /* ---------- la película de la campaña ---------- */
