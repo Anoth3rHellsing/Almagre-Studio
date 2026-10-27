@@ -84,15 +84,15 @@ function filmEventsAP() {
   golpe(E, AC4.PLAN[0] + .4, 789.4, { v: .6, motif: true, bpm: 104 }); for (let k = 0; k < 7; k++) at(758 + k * 2.2, a => thump(a, .2, 300));
   at(790, a => { doorSlam(a, .5); vitoresAP(a + .6, 3, .5); }); at(804, a => quack(a, 1, 300)); at(806, a => cloth(a, .8, 1)); at(813.6, a => spyChord(a, .8, 2));
   /* EPÍLOGO: el sol, el tema de Ramiro entero (en mayor, caja de música), el teléfono, la placa, «Ya no», el cuac */
-  theme(E, EPI.A + .6, 1023.6, { drums: false, box: true, chords: true, v: .55, up: 3 }); at(1014.4, a => { for (let k = 0; k < 3; k++) tone(1400, a + k * .5, .3, .02, 'square'); }); at(1024.2, a => { for (const n of [79, 83, 86, 91]) mbox(n, a + (n - 79) * .03, .7); });
-  at(1032, a => pad([45, 48, 52], a, 8, .5)); hiloMusical(E, 1040, 1049.6, .35); at(1042, a => { tone(1000, a, .1, .015, 'square'); noiseHit(a, .4, { type: 'bandpass', f: 2400, q: .6, vol: .025 }); }); at(1054, a => quack(a, 1, 300));
+  theme(E, EPI.A + .6, 1023.6, { drums: false, box: true, chords: true, v: .55, up: 3 }); at(1014.4, a => { for (let k = 0; k < 3; k++) tone(1400, a + k * .5, .3, .02, 'square'); }); at(1022.2, a => { for (const n of [79, 83, 86, 91]) mbox(n, a + (n - 79) * .03, .7); });
+  hiloMusical(E, 1044.4, 1049.6, .35); at(1047.2, a => { tone(1000, a, .1, .015, 'square'); noiseHit(a, .4, { type: 'bandpass', f: 2400, q: .6, vol: .025 }); }); at(1054, a => quack(a, 1, 300));
   /* CARTEL: el neón y el tema completo */
   at(CAR.A + .8, a => neonP(a, 1.4, 1)); theme(E, CAR.A + 1.6, CAR.END - 1.5, { drums: true, chords: true, v: .85 }); at(CAR.END - 1.6, a => spyChord(a, .9, 2));
   return E;
 }
 function clang(at, v = 1) { for (const [f, d, a] of [[880, .9, .05], [1320, .6, .03], [440, 1.1, .03]]) tone(f, at, d, a * v, 'triangle', f * .99); }
-function filmAudioInitAP() { AU.vol = 2.6; auBed('lluvia', AU.white, 'bandpass', 2600, .4); auBed('lluviaB', AU.brown, 'lowpass', 400, .6); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('room', AU.brown, 'lowpass', 180, .5); }
+function filmAudioInitAP() { AU.vol = 3.4; /* v4: +2,3 dB al bajar la lluvia a un cuarto */ auBed('lluvia', AU.white, 'bandpass', 2600, .4); auBed('lluviaB', AU.brown, 'lowpass', 400, .6); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('room', AU.brown, 'lowpass', 180, .5); }
 function filmBedsAP(t, n) { const k = lluviaK(t), m = edlAt(t), o = m.old;
   const interior = o !== null ? (win(o, 0, 80) || win(o, 168, 220) || win(o, 240, 290) || win(o, 420, 584) || win(o, 722, 820) || o >= EPI.A) : (win(t, 336, 355) || win(t, 418, 429) || win(t, 634, 684) || win(t, 710, 722) || win(t, 734, 746) || win(t, 760, 800) || win(t, 1060, 1075));
-  const ins = o !== null ? (win(o, 352, 400) || win(o, 734, 746) || win(o, 1024, 1030)) : (win(t, 344.2, 347.6) || win(t, 655, 673.4) || win(t, 946, 950));
-  bedSet('hiss', .003, n); bedSet('lluvia', (interior ? .006 : .05) * k * (ins ? .4 : 1), n); bedSet('lluviaB', (interior ? .01 : .04) * k, n); bedSet('room', interior ? .02 : 0, n); }
+  const ins = o !== null ? (win(o, 352, 400) || win(o, 734, 746) || win(o, 1022, 1026) || win(o, 1033.4, 1036.6)) : (win(t, 646.8, 650.2) || win(t, 655, 673.4) || win(t, 946, 950));
+  bedSet('hiss', .003, n); const pr = win(t, 840, 1010) ? .78 : 1; /* v4: en la presa la tormenta tapaba la pelea (−13,5 LUFS) */ const LL = .25; /* v4: la lluvia, a un cuarto, de fondo (lo pidió el usuario) */ bedSet('lluvia', (interior ? .006 : .05) * k * (ins ? .4 : 1) * pr * LL, n); bedSet('lluviaB', (interior ? .01 : .04) * k * pr * LL, n); bedSet('room', interior ? .02 : 0, n); }

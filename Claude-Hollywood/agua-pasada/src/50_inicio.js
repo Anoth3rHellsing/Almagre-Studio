@@ -35,17 +35,32 @@ function paraguasSobre(x, y, z, col = [40, 40, 46], k = 1) { const p = PJ(x, -y,
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(p[0] - 14 * s, p[1] - 60 * s, 16 * s, 5 * s, -.3, 0, TAU); ctx.fill(); }
 /* ---------- EL PRÓLOGO: la Dirección ---------- */
 function sceneProlog(t) {
-  const desc = cEnc(-420, 470, 1.7, -200, 60, 160, -280), dais = cEnc(0, 840, 1.15, -150, 60, 0, -160), rosa = cEnc(-120, 640, 2.6, -70, 40, 260, -110), grif = cEnc(0, 840, 2.0, -200, 30, 300, -160), tank = cEnc(DR.TANK.x, DR.TANK.z, 3.6, -150, 40, 560, -150), drop = cEnc(DR.BUCKET.x, DR.BUCKET.z, 6.0, -40, 30, 420, -80), tel = cEnc(150, 760, 4.4, -70, 30, 500, -110);
-  SOL.on = 0;
-  camSet(plano(t, [[0, t2 => camKeys(t2, [[0, { ...desc, ty: desc.ty + 700 }], [6, desc]])], [6, t2 => { const q = drEscPos(seg(t2, ...PRO.BAJA)); return cEnc(q.x + 120, q.z, 1.7, -q.y - 70, 60, Math.min(q.z - 380, 480), Math.max(-q.y - 140, -400)); }], [18, dais], [24, grif], [30, rosa], [37, push(grif, 1.08)], [44, rosa], [47.6, push(grif, 1.2)], [53.4, tel], [57.8, grif], [60.2, tel], [64.6, drop]]));
+  /* v4: nadie tiene cara. Una silueta (sin sombrero: no se la reconoce) baja la escalera a contraluz de la rejilla, deja un expediente
+     en el estrado y vuelve a subir. Lo que hay en el estrado es una sombra enorme que habla sin retrato. Suena el teléfono. */
+  const desc = cEnc(-420, 470, 1.7, -200, 60, 160, -280), dais = cEnc(0, 840, 1.15, -150, 60, 0, -160), grif = cEnc(0, 840, 2.0, -200, 30, 300, -160), tank = cEnc(DR.TANK.x, DR.TANK.z, 3.6, -150, 40, 560, -150), drop = cEnc(DR.BUCKET.x, DR.BUCKET.z, 6.0, -40, 30, 420, -80), tel = cEnc(150, 760, 4.4, -70, 30, 500, -110);
+  const sube = cEnc(-560, 760, 1.6, -260, 60, 200, -120), carpeta = cEnc(-80, 700, 5.2, -30, 30, 520, -70);
+  camSet(plano(t, [[0, t2 => camKeys(t2, [[0, { ...desc, ty: desc.ty + 700 }], [6, desc]])], [6, t2 => { const q = drEscPos(seg(t2, ...PRO.BAJA)); return cEnc(q.x + 120, q.z, 1.7, -q.y - 70, 60, Math.min(q.z - 380, 480), Math.max(-q.y - 140, -400)); }],
+    [18, dais], [22.4, carpeta], [25.4, grif], [28.6, sube], [33.4, push(grif, 1.08)], [37.4, tank], [40.2, push(grif, 1.2)], [45, dais], [49, push(grif, 1.2)], [53.4, tel], [57.8, grif], [60.2, tel], [64.6, drop]]));
   fill('#000');
-  const u = seg(t, ...PRO.BAJA), P = drEscPos(u), rx = t < PRO.BAJA[1] ? P.x : lerp(-360, -150, seg(t, 18, 21)), rz = t < PRO.BAJA[1] ? P.z : lerp(480, 640, seg(t, 18, 21)), ry = t < PRO.BAJA[1] ? P.y : 0;
-  drawDireccion(t, { reveal: 0, hundir: .2, spinV: 0, pres: .4 + seg(t, 50, 66) * .4, grifo: { f: { talk: epHabla('grifo', t), angry: win(t, 48, 54), drip: Math.floor(t * 3) % 4, look: -1, turn: 0, look: win(t, 53.6, 64.6) ? 1 : -1 } },
+  /* el recorrido de la silueta: baja (6–18), cruza hasta el estrado (18–21,5), deja la carpeta, vuelve (24–26,5), sube (26,5–35) y sale (35–36,5) */
+  const pie = drEscPos(1), est = { x: -170, z: 690 };
+  let F = null;
+  if (t < PRO.BAJA[1]) { const q = drEscPos(seg(t, ...PRO.BAJA)); F = { x: q.x, y: q.y, z: q.z, key: q.key, walk: t > PRO.BAJA[0] }; }
+  else if (t < 21.5) { const u = seg(t, 18, 21.5); F = { x: lerp(pie.x, est.x, u), y: 0, z: lerp(pie.z, est.z, u), walk: true }; }
+  else if (t < 24) F = { x: est.x, y: 0, z: est.z, walk: false };
+  else if (t < 26.5) { const u = seg(t, 24, 26.5); F = { x: lerp(est.x, pie.x, u), y: 0, z: lerp(est.z, pie.z, u), walk: true, flip: true }; }
+  else if (t < 36.5) { const q = drEscPos(1 - seg(t, 26.5, 35)); F = { x: q.x, y: q.y, z: q.z, key: q.key, walk: t < 35, flip: true, a: 1 - seg(t, 35, 36.5) }; }
+  drawDireccion(t, { reveal: 0, hundir: .2, spinV: 0, pres: .4 + seg(t, 50, 66) * .4, lamps: .45, grifo: { f: { talk: epHabla('grifo', t), angry: win(t, 40, 44), drip: Math.floor(t * 3) % 4, turn: 0, look: win(t, 53.6, 64.6) ? 1 : -1 } },
     items: put_ => { put_(770, () => telBaquelita(t, 150, 770, win(t, ...PRO.TEL) ? (t < 55.6 ? 2 : 1) : 0));
-      vecino(put_, t, 'rosa', { ...(win(t, 6, 21) ? andar(t, .34) : {}) }, rx, rz, { y: ry, flip: t < 18 ? P.flip : false, after: () => { if (t > 20) expedienteW(rx + 30, 40, rz - 4, [60, 90, 150], { k: .9, sello: true }); } }); } });
+      if (t > 22.2) put_(700, () => expedienteW(-80, 23, 700, [60, 90, 150], { k: .9, sello: true, rot: -.2 }));
+      if (F) put_(F.key ?? F.z - .3, () => { const f = F.walk ? andar(t, .34) : {}; siluetaPx('rosa', f, F.x, F.y, F.z, { flip: F.flip, a: F.a });
+        if (t > 18 && t < 22.2) { const a = PJ(F.x + 26, -34, F.z - 4), s = PS(F.z); ctx.fillStyle = 'rgb(12,18,18)'; ctx.fillRect(a[0] - 9 * s, a[1] - 6 * s, 18 * s, 12 * s); } }); } });
   postFx(t, { tone: [200, 236, 226], vig: .7 });
   fadeTo('#000', 1 - seg(t, 0, 3)); if (t > PRO.END - 2) fadeTo('#000', seg(t, PRO.END - 2, PRO.END));
 }
+/* un personaje en silueta a contraluz, sin la parte de arriba (el sombrero lo delataría): se ve la forma, no quién es */
+function siluetaPx(id, f, x, y, z, o = {}) { const c = silCanvas(id, f, o.col || 'rgb(6,10,10)'), cell = pxCell(id, z), [fx, fy] = pxFoot(x, y, z), top = fy - c.height * cell * (1 - (o.cut ?? .36));
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, top, W, H - top); ctx.clip(); pxBlit(c, fx, fy, cell, { a: o.a ?? 1, flip: o.flip }); ctx.restore(); T0(); }
 /* ---------- LOS TÍTULOS: una gota cae en agua negra y las ondas escriben AGUA PASADA ---------- */
 function sceneTitulos(t) {
   const k = insK(), a = t - TITS.A; fill('#04070a');

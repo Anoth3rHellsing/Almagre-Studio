@@ -20,7 +20,23 @@ function dqMuralla(put_, t, d) { const k = DQ.K, step = 32 * k, perRow = Math.ce
   for (let f = 0; f < DQ.ROWS; f++) { const z = DQ.Z - f * 3; put_(z - 1 - f * .01, () => { /* la sombra entre filas */ if (f > 0 && n > f * perRow) { const a = PJ(DQ.X0, -f * 13 * k + 2, z), b = PJ(DQ.X1, -f * 13 * k + 2, z); ctx.strokeStyle = 'rgba(30,22,14,.5)'; ctx.lineWidth = Math.max(1, 4 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
       for (let i = 0; i < perRow; i++) { const idx = f * perRow + i; if (idx >= n) break; const x = DQ.X0 + (i + (f % 2) * .5) * step + (hsh(i, f) - .5) * 8; dqSaco(x, f * 13 * k + (hsh(i, f + 3) - .5) * 3, z, k, (hsh(i, f + 7) - .5) * .16, idx); } }); }
   const done = d >= .98; put_(DQ.Z - 30, () => { for (let x = DQ.X0 + 300; x < DQ.X1; x += 700) { const a = PJ(x, -170, DQ.Z - 26), b = PJ(x, 20, DQ.Z - 26), s = PS(DQ.Z); ctx.strokeStyle = 'rgb(90,64,40)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
-    if (done) for (const [x0, x1] of [[-4600, -3900], [-1600, -900], [300, 900]]) { const P = poly3([[x0, -150, DQ.Z - 24], [x1, -150, DQ.Z - 24], [x1 + 20, -60, DQ.Z - 28], [x0 - 20, -40, DQ.Z - 28]]); if (P) { ctx.fillStyle = 'rgba(50,90,150,.8)'; ctx.fill(P); ctx.strokeStyle = 'rgba(150,190,230,.4)'; ctx.lineWidth = 1; ctx.stroke(P); } } }); }
+    if (done) for (const [x0, x1] of [[-4600, -3900], [-1600, -900], [300, 900]]) dqLona(t, x0, x1); }); }
+/* v4 · una lona azul echada sobre los sacos: borde de arriba que cuelga entre ojales, pliegues, brillo de mojado y cuerdas a las estacas
+   (antes, un cuadrilátero liso que en el plano final parecía un rectángulo azul pegado) */
+function dqLona(t, x0, x1) { const z = DQ.Z - 25, n = 22, top = [], bot = [], s = PS(z), oj = [];
+  for (let i = 0; i <= n; i++) { const u = i / n, x = lerp(x0, x1, u), k = i % 4 === 0; if (k) oj.push(x);
+    top.push([x, -150 + (k ? 0 : 7 * Math.sin((i % 4) / 4 * PI)) + Math.sin(t * 2 + i) * 1.2, z]); bot.push([x + (hsh(i, 31) - .5) * 30, -46 - hsh(i, 32) * 22 + Math.sin(t * 1.4 + i * .7) * 2, z - 3]); }
+  const P = poly3(top.concat(bot.slice().reverse())); if (!P) return;
+  const a = PJ(x0, -150, z), b = PJ(x0, -40, z), g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, 'rgb(70,118,178)'); g.addColorStop(.55, 'rgb(46,84,140)'); g.addColorStop(1, 'rgb(30,56,96)'); ctx.fillStyle = g; ctx.fill(P);
+  ctx.save(); ctx.clip(P);
+  /* los pliegues: caen desde cada ojal y se abren hacia abajo */ for (let i = 0; i < n; i++) { const xa = lerp(x0, x1, i / n), xb = lerp(x0, x1, (i + 1) / n), q = poly3([[xa, -152, z], [xb, -152, z], [xb + 12, -30, z - 3], [xa + 12, -30, z - 3]]); if (!q) continue; ctx.fillStyle = i % 2 ? 'rgba(10,20,40,.22)' : 'rgba(170,210,255,.10)'; ctx.fill(q); }
+  /* el brillo de mojado: una banda clara que tiembla y gotas que resbalan */ for (let i = 0; i < 3; i++) { const u = (hsh(i, 41) + t * .02) % 1, x = lerp(x0, x1, .15 + u * .7), q = poly3([[x - 30, -146, z], [x + 10, -146, z], [x + 40, -60, z - 3], [x, -60, z - 3]]); if (q) { ctx.fillStyle = 'rgba(200,230,255,.10)'; ctx.fill(q); } }
+  for (let i = 0; i < 14; i++) { const ph = (t * .5 + hsh(i, 43)) % 1, p = PJ(lerp(x0, x1, hsh(i, 44)), -145 + ph * 95, z - 1); ctx.fillStyle = `rgba(220,240,255,${.5 * (1 - ph)})`; ctx.fillRect(p[0], p[1], Math.max(.8, 1.4 * s), Math.max(1.5, 4 * s)); }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(160,200,240,.45)'; ctx.lineWidth = Math.max(.8, 1.6 * s); ctx.beginPath(); pj3(top).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+  ctx.strokeStyle = 'rgba(14,26,48,.7)'; ctx.beginPath(); pj3(bot).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+  /* ojales de latón y cuerdas tensas hasta el suelo, delante de la muralla */ for (const x of oj) { const p = PJ(x, -148, z), q = PJ(x + 14, 0, z - 60); ctx.strokeStyle = 'rgb(170,150,110)'; ctx.lineWidth = Math.max(.6, 1.1 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    ctx.fillStyle = 'rgb(206,180,110)'; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(1, 2.6 * s), 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(70,50,30)'; ctx.fillRect(q[0] - 2 * s, q[1] - 10 * s, 4 * s, 10 * s); } }
 /* el agua alta detrás de la muralla (y = −h), con la espuma contra los sacos y troncos que bajan */
 function dqAguaAlta(t, h) { if (h < 1) return; const y = -h, P = poly3([[CAM.x - 9000, y, ORI.FAR], [CAM.x + 9000, y, ORI.FAR], [CAM.x + 9000, y, DQ.Z + 30], [CAM.x - 9000, y, DQ.Z + 30]]); if (!P) return;
   ctx.save(); const ga = PJ(0, y, ORI.FAR), gb = PJ(0, y, DQ.Z + 30), gg = ctx.createLinearGradient(0, ga[1], 0, gb[1]); gg.addColorStop(0, 'rgb(34,36,40)'); gg.addColorStop(1, 'rgb(78,64,46)'); ctx.fillStyle = gg; ctx.fill(P); ctx.clip(P);
