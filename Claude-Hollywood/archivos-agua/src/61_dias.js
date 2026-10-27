@@ -7,7 +7,8 @@
      3 · ¡RIIING! El teléfono rojo del cuartel: Rosa explica el caso y la Tetera da el equipo del día (y, si es nueva, la herramienta).
    Al acabar, el expediente queda abierto y Ramiro está en el cuartel. El 001 (14 de marzo) es la intro de siempre, con su hoja.
    DIAS[id]: hora (a la que empieza), equipo (las herramientas de la misión: el selector solo deja esas), nueva (la que estrena),
-   planos (la mañana en Almagre) y cuartel (lo que se dice al teléfono).
+   planos (la mañana en Almagre), cuartel (lo que se dice al teléfono) y mirada (después de la herramienta nueva, Rosa
+   ve a Ramiro comerse el pan: Rosa es un pancito de masa madre).
    ===================================================================== */
 const DIAS = {
   '002': { hora: 9.3, est: 'PRIMAVERA', equipo: ['migas'], nueva: 'migas',
@@ -45,11 +46,11 @@ const DIAS = {
       actores: t => [aNpc('fermin', 300, 600, t < 3.4 ? { sheet: true } : { wide: true, mouthO: true, sweat: true }), aNpc('severino', 560, 680, {}, { flip: true })],
       subs: [[.3, 'fermin', '¡Buuuh! ¡Soy un fantasma!', { sheet: true }], [3.4, 'fermin', '¡AAAH! ¡Me he asustado yo solo!', { wide: true, mouthO: true }], [5.6, 'severino', 'Doy fe.']] }],
     cuartel: [['rosa', 'El Teatro Principal, Lagos. Función de difuntos... y el escenario se inunda.'], ['rosa', 'Dicen que una máscara llora. Se entra por la plaza.'], ['tetera', 'Lleve de todo, cielo. En los teatros nunca se sabe.', { happy: true }]] },
-  '008': { hora: 19.1, est: 'LLUEVE DESDE HACE UNA SEMANA', equipo: ['migas', 'fedora', 'paraguas', 'silbato'], rFlag: 'rCrecida',
+  '008': { hora: 19.1, est: 'LLUEVE DESDE HACE UNA SEMANA', equipo: ['migas', 'fedora', 'paraguas', 'silbato', 'pan'], nueva: 'pan', rFlag: 'rCrecida', mirada: true,
     planos: () => [{ d: 6.6, zona: 'ribera', hora: 18.6, x: 1000, zoom: 1.8, zc: 820, sy: 110, al: () => { G.zonaOpt.ribera = { storm: .4, rain: .5 }; },
       actores: () => [aNpc('mateo', 1100, 880, { worry: true })],
       subs: [[.3, 'mateo', 'El río viene crecido. Y hace un ruido raro...'], [3.4, 'mateo', '...Como si se riera.', { wide: true }]] }],
-    cuartel: [['rosa', 'Llueve río arriba, Lagos. La Ribera se inunda al atardecer.'], ['rosa', 'Y dicen que el agua se ríe. Vaya a ver.'], ['tetera', 'Y abríguese, cielo. Que el río no perdona.']] },
+    cuartel: [['rosa', 'Llueve río arriba, Lagos. La Ribera se inunda al atardecer.'], ['rosa', 'Y dicen que el agua se ríe. Vaya a ver.'], ['tetera', 'Y abríguese, cielo. Que el río no perdona.'], ['tetera', 'Y tome: trozos de pan. Para reponer fuerzas a media pelea.', { happy: true }]] },
 };
 /* la hoja del calendario: la de ayer sale volando y queda la del día (mes en rojo, el número grande, la estación) */
 function calendarioDraw(C, t, est) {
@@ -74,8 +75,16 @@ ESC.manana = id => {
     { d: t0 + .6, x: 120, zoom: 1.4, zc: 660, sy: 100, actores: gente, subs, musica: 'cuartel' }];
   if (D.nueva) planos.push({ d: 3.6, x: 150, zoom: 3.0, zc: 620, yc: -40, sy: 20, musica: 'creditos', blanco: t => 1 - t / .35, fx: [[0, () => sfxEspia(1.5)]],
     actores: () => [aRam(150, 620, { p: 'guard', angry: true }), aDibuja(621, () => herrIcono(D.nueva, 190, 50, 620, 1.6))], card: { s1: 'NUEVA HERRAMIENTA', s2: `${HERR[D.nueva].nombre} · ${TOUCH ? 'HERR.: USAR' : 'I: USAR · Q: CAMBIAR'}`, t0: .3 } });
+  if (D.mirada) planos.push(planoMirada());
   return { musica: 'titulo', zonaFin: 'cuartel', rFin: [150, 640], planos };
 };
+/* Ramiro se come un trozo de pan delante de Rosa (que es de pan). Silencio. Rosa le mira con los párpados a media asta. */
+const planoMirada = () => ({ d: 9.6, x: 10, zoom: 2.4, zc: 690, yc: -30, sy: 60, musica: null,
+  actores: t => { const ñam = t > 1 && t < 4.6, u = clamp((t - 1) / 3.6);
+    return [aNpc('rosa', -120, 700, { tired: t > 2.2, wide: t > 1.2 && t <= 2.2 }), aRam(130, 690, { happy: ñam, quack: ñam && Math.floor(t * 9) % 2 === 0, wide: t > 5.6 && t < 7.4 }, { flip: true }),
+      aDibuja(700, () => { if (t < 4.6) panTrozo(devAt(130 - 25, 27 + (ñam ? Math.sin(t * 16) * 1.5 : 0), 690), panTam(690, u)); })]; },
+  encima: t => { cineOno('¡ÑAM!', 150, 90, 690, t, 1.1, '#e8b870', .8); cineOno('¡ÑAM!', 150, 90, 690, t, 2.6, '#e8b870', .8); cineOno('...', -120, 80, 700, t, 3.2, '#ffffff', 1.6); },
+  subs: [[4.9, 'rosa', 'Lagos. ¿Usted sabe de qué estoy hecha yo?', { tired: true }], [7.2, 'ramiro', '...Cuac.', { wide: true }], [8.2, 'rosa', 'Siga. Siga. Yo no miro.', { tired: true }]] });
 { const intro = ESC.intro; ESC.intro = () => { const d = intro(); d.planos.unshift(planoCalendario(CASOS[0], 'PRIMAVERA')); d.planos[1].fundido = false; return d; }; }
 /* dormir en el estanque (o decírselo a Rosa): la mañana del siguiente expediente */
 function siguienteDia() {

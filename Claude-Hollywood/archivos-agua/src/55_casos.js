@@ -61,6 +61,7 @@ function migraPartida(P) {
   F.epis = F.epis || {};
   const hecho = id => c[id] === 'cerrado';
   if (hecho('002') || F.migasOK) { F.herr.migas = true; F.migasOK = true; } if (hecho('003')) F.herr.fedora = true; if (hecho('004')) F.herr.paraguas = true; if (hecho('005')) F.herr.silbato = true;
+  if (hecho('008') || c['008'] === 'abierto') { F.herr.pan = true; F.pan = F.pan ?? PANES.max; }
 }
 let PRG = PROGRESO0();
 const caso = id => PRG.casos[id];
@@ -272,6 +273,7 @@ function hablaTetera() {
   if (F.recortes.length === 6 && !F.periodico) return decir([['tetera', '¡Seis recortes del Eco! Los he pegado en un periódico.'], ['tetera', 'Y le he hecho dos agujeros para los ojos. Escóndase detrás (N) y no le verán.'], ['narr', 'EL PERIÓDICO CON DOS AGUJEROS. N: ESCONDERSE.']], () => { F.periodico = true; sfxCoge(); guarda(); });
   const lines = [];
   if (F.migasOK && F.migas < 5) { F.migas = 5; lines.push(['tetera', 'Le relleno las migas, cielo. Cinco.']); }
+  if (F.herr.pan && (F.pan || 0) < PANES.max) { F.pan = PANES.max; lines.push(['tetera', 'Y le repongo el pan. Tres trozos.', { happy: true }]); }
   if (G.R.hp < RAM.HP) { G.R.hp = RAM.HP; lines.push(['tetera', 'Y un té con miel. Como nuevo.']); }
   const eq = herrDisponibles(); if (eq.length && casoHoy()) lines.push(['tetera', `Para hoy lleva: ${eq.map(h => HERR[h].corto).join(', ')}. (Q: CAMBIAR · I: USAR)`]);
   if (!lines.length) lines.push(['tetera', F.recortes.length < 6 ? `Si encuentra recortes del Eco de Almagre, tráigamelos. Lleva ${F.recortes.length} de 6.` : 'Todo en orden, cielo.']);
