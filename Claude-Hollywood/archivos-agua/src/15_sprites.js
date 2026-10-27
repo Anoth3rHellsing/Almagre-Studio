@@ -84,5 +84,4 @@ function reflejoSpr(c, x, y, z, o, t) {
     ctx.save(); ctx.translate(Math.round(fx) + off, dy); if (o.flip) ctx.scale(-1, 1); ctx.drawImage(c, 0, r, c.width, 1, -foot * cell, 0, c.width * cell, cell); ctx.restore(); }
   ctx.restore(); T0();
 }
-/* el parpadeo de los vecinos (el mismo de las películas): k desfasa a cada uno */
-const blinkAt = (t, k = 0) => ((t + hsh(k, 7) * 3) % (3 + hsh(k, 8) * 1.2)) < .12;
+/* el parpadeo de los vecinos es blinkAt(t, k), de «Solo se nada dos veces» (nada-dos-veces/src/10_extra.js) */

@@ -15,7 +15,7 @@ function combateTick(dt) {
     const a = R.atk, rel = (g.x - R.x) * R.face, w = gotaW(g);
     const okx = a.name === 'spin' ? Math.abs(g.x - R.x) < a.rx[1] + w : rel > a.rx[0] - w && rel < a.rx[1] + w;
     const okz = Math.abs(g.z - R.z) < 24 + 6 * g.k, oky = g.y < R.y + a.ry[1] && g.y + gotaH(g) > R.y + a.ry[0];
-    if (okx && okz && oky) { R.hitIds.add(g.id); golpe(R, g, a, a.name === 'spin' ? Math.sign(g.x - R.x) || R.face : a.behind ? -R.face : R.face); }
+    if (okx && okz && oky) { R.hitIds.add(g.id); golpeA(R, g, a, a.name === 'spin' ? Math.sign(g.x - R.x) || R.face : a.behind ? -R.face : R.face); }
   }
   /* la onda del pisotón del Gotón corre por el suelo: hay que saltarla */
   for (const f of G.fx) { if (f.ty !== 'onda' || f.hitR) continue; const a = G.t - f.t0, r = a * 430; if (a > .9) continue;
@@ -23,7 +23,7 @@ function combateTick(dt) {
     if (R.y < 14 && Math.abs(d - r) < 28 && R.alive) { if (ramRecibe(R, 13, Math.sign(R.x - f.x) || 1, { down: true })) { f.hitR = true; fxOno('¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } } }
   if (G.t - G.combo.t > 1.4) G.combo.n = 0;
 }
-function golpe(R, g, a, dir) {
+function golpeA(R, g, a, dir) {
   const helada = g.st === 'frozen'; G.lastHit = { g, t: G.t };
   G.hs = a.pw >= 2 ? 6 : 3; sacude(a.pw * 3.5); G.camK = Math.max(G.camK, .018 * a.pw);
   impacto(g.x, g.y + gotaH(g) * .55, g.z, a.pw);
