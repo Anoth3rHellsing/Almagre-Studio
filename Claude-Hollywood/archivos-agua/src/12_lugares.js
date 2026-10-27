@@ -56,13 +56,17 @@ Object.assign(ZONAS, {
 });
 /* la Ribera sigue hacia el oeste: el camino de la Mansión Ulloa */
 ZONAS.ribera.izq = { a: 'ulloa', x: 1450, z: -600 };
+/* la calle de siempre pasa a ser la renovada */
+ZONAS.calle.draw = (t, items) => drawCalleJuego(t, items);
+/* lo que aún no se puede visitar en el primer año: la azotea del Medialuna (con la antena de Lola) llega después de «Licencia para graznar» */
+const CERRADOS = { azotea: () => !EPIS_HECHO('graznar') ? 'LA PUERTA DE LA AZOTEA ESTÁ CERRADA CON LLAVE. DOÑA PAZ: "AHÍ ARRIBA NO SUBE NADIE, CIELO. TODAVÍA."' : null };
 /* ---------- pintar al entrar (una vez) ---------- */
 const PINTURAS = {
   teatro: ['ENCENDIENDO EL TEATRO PRINCIPAL', [() => teatroPaint()]],
   cocina: ['PULIENDO EL ACERO DE BRASA Y BRUMA', [() => cocinaPaint()]],
   estudio: ['ABRIENDO LA PERSIANA DE TEO', [() => estudioNochePaint()]],
   piso: ['ORDENANDO EL CUARTO B', [() => pisoPaint()]],
-  hotel: ['ENCENDIENDO EL NEÓN DEL MEDIALUNA', [() => hotelPaintJuego(), () => azoteaPaint()]],
+  hotel: ['ENCENDIENDO EL NEÓN DEL MEDIALUNA', [() => azoteaPaint()]],
   ulloa: ['DESPERTANDO A LOS ULLOA', ['vestPaint', 'bibPaint', 'comPaint', 'musPaint', 'galPaint', 'alcPaint', 'sotPaint', 'fachadaPaint'].map(f => () => ULLOA[f]())],
 };
 const PINTADO = {};
@@ -91,22 +95,67 @@ function estudioDia(t, items) {
   if (noche) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(150,156,206)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   lightsComp(0);
 }
-/* ---------- las puertas y los postes que llevan a cada sitio ----------
-   un poste indicador (en las calles: las puertas de verdad quedan al fondo, tras la calzada) o una puerta en un interior */
-const VIAS = {
-  plaza: [{ x: 1700, z: 880, a: 'teatro', ax: 0, az: 1650, rotulo: 'TEATRO PRINCIPAL', col: [150, 30, 44] }],
-  calle: [{ x: 6700, z: 470, a: 'cocina', ax: 650, az: 330, rotulo: 'BRASA Y BRUMA', col: [40, 40, 46] }, { x: 8300, z: 470, a: 'estudio', ax: 560, az: 420, rotulo: 'PORTAL 3 · TEO', col: [120, 70, 46] },
-    { x: 8850, z: 470, a: 'piso', ax: -250, az: 300, rotulo: 'PORTAL 4 · CUARTO B', col: [96, 60, 110] }, { x: 10700, z: 470, a: 'hotel', ax: -330, az: 400, rotulo: 'HOTEL MEDIALUNA', col: [60, 40, 90] }],
-  ribera: [{ x: -2250, z: 620, a: 'ulloa', ax: 1400, az: -600, rotulo: 'MANSIÓN ULLOA ←', col: [60, 56, 70], soloPoste: true }],
-};
+/* ---------- la calle Almagre renovada y las fachadas de la plaza ----------
+   La calle es la de «Frecuencia Medialuna» y «Un alcalde de copa»: edificios con volumen (23_fachadas), con sus tiendas y una
+   habitación de verdad detrás de cada ventana, Molienda con su fachada de siempre y el Hotel Medialuna con la suya (y su neón).
+   Se entra como en Molienda: cruzando la calle hacia el edificio de enfrente (con su paso de cebra). Los portales de Teo y de
+   Fermín son dos edificios de la calle con su puerta; el Teatro Principal y Brasa y Bruma, dos fachadas de la plaza. */
+const CALLE_R = { blds: [], hotelW: [], portales: {} };
+const PLAZA_R = { portales: {} };
+/* convertir el edificio que cae en x en un portal: sin tienda ni escalinata, la puerta en el centro */
+function portalEn(L, x, id, o = {}) {
+  const B = L.find(B => x >= B.x && x < B.x + B.w) || L[0], S = FAC_STYLES[o.estilo || 'tenement'];
+  for (const k of ['shopW', 'winsW', 'wins', 'door', 'signT', 'T', 'bays']) delete B[k];   // si ya estaba pintado (la plaza), se pinta otra vez
+  Object.assign(B, { style: o.estilo || 'tenement', S, GH: FAC.GH, shop: null, awn: false, escape: o.escape ?? B.escape, portal: id }); B.nf = clamp(B.nf, S.floors[0], S.floors[1]); B.h = B.GH + B.nf * S.FL + 40;
+  return B;
+}
+/* el rótulo que el sitio tiene de verdad, pintado sobre la puerta (el teatro, con su marquesina de bombillas) */
+function rotuloPortal(B, txt_, o = {}) {
+  const g = B.T.g, w = B.w, h = B.h, cx = w / 2, y1 = h - 280, rw = o.ancho ?? Math.max(260, txt_.length * 22 + 60), rh = o.alto ?? 60;
+  g.fillStyle = o.fondo || 'rgb(34,30,30)'; g.fillRect(cx - rw / 2, y1 - rh, rw, rh); g.strokeStyle = o.borde || 'rgb(200,164,90)'; g.lineWidth = 4; g.strokeRect(cx - rw / 2 + 4, y1 - rh + 4, rw - 8, rh - 8);
+  if (o.bombillas) { g.fillStyle = 'rgb(255,226,150)'; for (let x = cx - rw / 2 + 12; x < cx + rw / 2 - 6; x += 20) { g.beginPath(); g.arc(x, y1 - rh + 9, 4, 0, TAU); g.arc(x, y1 - 9, 4, 0, TAU); g.fill(); } }
+  g.fillStyle = o.letra || 'rgb(240,214,150)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${o.tam ?? 30}px "Playfair Display", Georgia, serif`; g.fillText(txt_, cx, y1 - rh / 2 + 1);
+}
+function fachadasJuegoPaint() {
+  hotelPaintJuego();
+  const M = CAX.molienda, z = CA.ZF;
+  const L = streetSpan(41, 3600, M.x - 30, { z }).concat(streetSpan(43, M.x + 930, HX - 450, { z }), streetSpan(47, HX + 450, 14600, { z }));
+  CALLE_R.portales.estudio = portalEn(L, 6300, 'estudio'); CALLE_R.portales.piso = portalEn(L, 7700, 'piso', { escape: true });
+  CALLE_R.blds = L.map(B => facadePaint(B));
+  CALLE_R.hotelW = interiorsOf(HLX.front, HX, CA.ZF - 5, { seed: 7, tipo: 'dormitorio', inset: 0 });
+  /* la plaza: el teatro a la derecha del Ayuntamiento y Brasa y Bruma a la izquierda */
+  if (PZX.sides) { const S = PZX.sides, rehace = (x, id, o) => { const B = S.find(B => x >= B.x && x < B.x + B.w); if (!B) return null; const i = S.indexOf(B); portalEn([B], x, id, o); S[i] = facadePaint(B); return S[i]; };
+    const T_ = rehace(1900, 'teatro', { estilo: 'deco' }); if (T_) { rotuloPortal(T_, 'TEATRO PRINCIPAL', { bombillas: true, alto: 74, fondo: 'rgb(120,20,34)', tam: 32 }); PLAZA_R.portales.teatro = T_; }
+    const B_ = rehace(-1900, 'cocina', { estilo: 'loft' }); if (B_) { rotuloPortal(B_, 'Brasa y Bruma', { fondo: 'rgb(28,28,32)', letra: 'rgb(226,190,120)', tam: 34 }); PLAZA_R.portales.cocina = B_; } }
+}
+const puertaX = B => B.x + B.w / 2;
+/* la calle en el juego: la renovada, con la noche en sus ventanas */
+function drawCalleJuego(t, items) {
+  const night = G.hora < 6.5 ? 1 : clamp((G.hora - 18.6) / 2), q = { night, lod: 'auto', frontZ: CA.ZF - 46 };
+  drawCalle(t, { items, teoX: () => G.R.x,
+    facades: () => { facadesDraw(CALLE_R.blds, t, q); bill(CAX.molienda.S, CAX.molienda.x, 0, CA.ZF); const mg = PJ(CAX.molienda.x + 450, -150, CA.ZF); LGT(mg[0], mg[1], 520 * PS(CA.ZF), '255,190,110', .55);
+      hotelFacade(t, { night, lit: night > .3, litP: .5, neon: true }); },
+    facadesMirror: () => { facadesMirror(CALLE_R.blds); billMirror(CAX.molienda.S, CAX.molienda.x, CA.ZF, .6); },
+    floorFx: () => { aveAcera(); for (const x of entradasCalleX()) pasoCebra(x); } });
+}
+/* el paso de cebra delante de cada sitio al que se puede cruzar */
+function pasoCebra(x) { if (Math.abs(x - CAM.x) > 2600) return; ctx.fillStyle = 'rgba(236,236,226,.82)'; for (let k = -3; k <= 3; k++) { const a = x + k * 56 - 20, P = poly3([[a, 14.5, CA.R0 + 30], [a + 34, 14.5, CA.R0 + 30], [a + 34, 14.5, CA.R1 - 30], [a, 14.5, CA.R1 - 30]]); if (P) ctx.fill(P); } }
+const entradasCalleX = () => [puertaX(CALLE_R.portales.estudio || { x: 6000, w: 600 }), puertaX(CALLE_R.portales.piso || { x: 7400, w: 600 }), CA.END - 230, HX];
+/* adónde se entra desde cada zona: [x de la puerta, ancho, etiqueta, zona, x y z al llegar] */
+function entradasZona() {
+  const C = CALLE_R.portales, P = PLAZA_R.portales;
+  if (G.zona === 'calle') return [[puertaX(C.estudio), 160, 'CRUZAR AL PORTAL DE TEO', 'estudio', 560, 520], [puertaX(C.piso), 160, 'CRUZAR AL PORTAL DE FERMÍN (CUARTO B)', 'piso', -250, 420], [HX, 220, 'CRUZAR AL HOTEL MEDIALUNA', 'hotel', -360, 400]];
+  if (G.zona === 'plaza') return [P.teatro && [puertaX(P.teatro), 200, 'ENTRAR EN EL TEATRO PRINCIPAL', 'teatro', -700, 1700], P.cocina && [puertaX(P.cocina), 200, 'ENTRAR EN BRASA Y BRUMA', 'cocina', 600, 380]].filter(Boolean);
+  return [];
+}
 /* las salidas de los interiores nuevos (y de una sala a otra en la mansión) */
 const SALIDAS = {
-  teatro: [{ x: 880, z: 1900, label: 'IR ENTRE BAMBALINAS', a: 'bastidores', ax: 0, az: 900 }, { x: -880, z: 1700, label: 'BAJAR A LA PLAZA', a: 'plaza', ax: 1700, az: 820 }],
+  teatro: [{ x: 880, z: 1900, label: 'IR ENTRE BAMBALINAS', a: 'bastidores', ax: 0, az: 900 }, { x: -880, z: 1700, label: 'SALIR A LA PLAZA', a: 'plaza', ax: 1900, az: 860 }],
   bastidores: [{ x: 0, z: 960, label: 'SALIR AL ESCENARIO', a: 'teatro', ax: 700, az: 1900 }],
-  cocina: [{ x: 680, z: 400, label: 'SALIR A LA CALLE', a: 'calle', ax: 6700, az: 520 }],
-  estudio: [{ x: 600, z: 560, label: 'SALIR A LA CALLE', a: 'calle', ax: 8300, az: 520 }],
-  piso: [{ x: -260, z: 470, label: 'SALIR A LA CALLE', a: 'calle', ax: 8850, az: 520 }],
-  hotel: [{ x: -380, z: 420, label: 'SALIR A LA CALLE', a: 'calle', ax: 10700, az: 520 }, { x: 380, z: 500, label: 'SUBIR A LA AZOTEA', a: 'azotea', ax: 0, az: 420 }],
+  cocina: [{ x: 615, z: 400, label: 'SALIR A LA PLAZA', a: 'plaza', ax: -1900, az: 860 }],
+  estudio: [{ x: 565, z: 560, label: 'SALIR A LA CALLE', a: 'calle', ax: 6300, az: 620 }],
+  piso: [{ x: -250, z: 470, label: 'SALIR A LA CALLE', a: 'calle', ax: 7700, az: 620 }],
+  hotel: [{ x: -390, z: 400, label: 'SALIR A LA CALLE', a: 'calle', ax: HX, az: 620 }, { x: 380, z: 500, label: 'SUBIR A LA AZOTEA', a: 'azotea', ax: 0, az: 420 }],
   azotea: [{ x: 0, z: 380, label: 'BAJAR A LA RECEPCIÓN', a: 'hotel', ax: 300, az: 460 }],
   ulloa: [{ x: 0, z: -360, label: 'ENTRAR EN LA MANSIÓN', a: 'vestibulo', ax: 0, az: 200 }],
   vestibulo: [{ x: 0, z: 170, label: 'SALIR AL JARDÍN', a: 'ulloa', ax: 0, az: -420 }, { x: -370, z: 400, label: 'A LA BIBLIOTECA', a: 'biblioteca', ax: 450, az: 400 }, { x: 370, z: 400, label: 'AL COMEDOR', a: 'comedor', ax: -450, az: 400 },
@@ -119,21 +168,12 @@ const SALIDAS = {
   sotano: [{ x: -720, z: 300, label: 'SUBIR AL VESTÍBULO', a: 'vestibulo', ax: -260, az: 260 }],
 };
 function viasZona(L) {
-  for (const V of VIAS[G.zona] || []) L.push({ x: V.x, z: V.z + 40, label: V.soloPoste ? `IR A LA ${ZONAS[V.a].nombre.replace(/^LA /, '')}` : `ENTRAR: ${ZONAS[V.a].nombre}`, r: 90, rz: 80,
-    actor: { z: V.z, draw: () => posteDraw(V.x, V.z, V.rotulo, V.col) }, accion: () => { sfxPuerta(); cambiaZona(V.a, V.ax, V.az); } });
-  for (const S of SALIDAS[G.zona] || []) L.push({ x: S.x, z: S.z, label: S.label, r: 110, rz: 90, actor: { z: S.z + 1, draw: () => salidaDraw(S.x, S.z) }, accion: () => { sfxPuerta(); cambiaZona(S.a, S.ax, S.az); } });
+  const Z = ZN();
+  for (const [x, w, label, a, ax, az] of entradasZona()) L.push({ x, z: Z.z1, label, r: w, rz: 60, actor: null, accion: () => entraEn(a, ax, az) });
+  for (const S of SALIDAS[G.zona] || []) L.push({ x: S.x, z: S.z, label: S.label, r: 110, rz: 90, actor: null, accion: () => entraEn(S.a, S.ax, S.az) });
 }
-/* el poste: hierro verde de Almagre, un rótulo con el color del sitio y una flecha */
-function posteDraw(x, z, rotulo, col) {
-  box3({ x0: x - 5, x1: x + 5, y0: -250, y1: 0, z0: z - 5, z1: z + 5 }, { front: [40, 70, 56], left: [30, 54, 44], top: [60, 96, 76] });
-  const w = Math.max(150, rotulo.length * 15 + 30), P = poly3([[x - w / 2, -250, z - 7], [x + w / 2, -250, z - 7], [x + w / 2, -200, z - 7], [x - w / 2, -200, z - 7]]);
-  if (P) { ctx.fillStyle = cssc(col); ctx.fill(P); ctx.strokeStyle = 'rgb(236,214,150)'; ctx.lineWidth = Math.max(1, 2 * PS(z)); ctx.stroke(P); }
-  const c = toPx(PJ(x, -225, z - 8)), k = PS(z) * U; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(246,236,206)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.max(7, Math.round(19 * k))}px "Space Mono", monospace`; ctx.fillText(rotulo, c[0], c[1]); ctx.restore(); T0();
-  box3({ x0: x - 16, x1: x + 16, y0: -8, y1: 0, z0: z - 16, z1: z + 16 }, { front: [40, 70, 56], top: [60, 96, 76] });
-}
-/* la salida de un interior: un felpudo con una flecha que brilla un poco */
-function salidaDraw(x, z) { const q = [PJ(x - 60, -.5, z - 30), PJ(x + 60, -.5, z - 30), PJ(x + 60, -.5, z + 30), PJ(x - 60, -.5, z + 30)]; ctx.fillStyle = 'rgba(120,80,50,.75)'; ctx.fill(pPolys([q])); cosaBrillo(x, 4, z, '255,236,180'); }
+/* entrar en un sitio: si aún no se puede (la azotea antes de «Licencia para graznar»), lo dice */
+function entraEn(a, ax, az) { const cierre = CERRADOS[a] && CERRADOS[a](); if (cierre) { sfxNo(); decir([['narr', cierre]]); return; } sfxPuerta(); cambiaZona(a, ax, az); }
 /* ---------- las guaridas: en el mapa, con candado, y el episodio que las abrirá ---------- */
 const GUARIDAS = [
   ['LA GUARIDA DEL DOCTOR BEIGE', 'LICENCIA PARA GRAZNAR'], ['LA ISLA DEL DOCTOR BEIGE', 'LICENCIA PARA GRAZNAR'], ['EL CRÁTER DEL BARÓN SECAMANOS', 'SOLO SE NADA DOS VECES'],

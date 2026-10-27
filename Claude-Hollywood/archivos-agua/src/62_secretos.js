@@ -8,6 +8,8 @@
      · la cocina de Brasa y Bruma: «DESTAPAR LA OLLA» (Teo no la toca nunca).
    Antes del modo libre, esas cosas solo dan una pista. Cada uno vencido se apunta en PRG.f.secretos (y en el archivo).
    ===================================================================== */
+/* un jefe en una cinemática: su sprite (o, si es un personaje del elenco, como el Doctor Beige, su dibujo de siempre) */
+function jefeCine(id, f, x, y, z, o = {}) { const D = JEFES[id]; return D.actorCine ? D.actorCine(f, x, y, z, o) : aJefe(D.cara(f), x, y, z, D.k * (o.k ?? 1), o); }
 /* el molde: aparece (crece desde el suelo con un temblor), su cartel y la conversación */
 function escenaSale(id, o) {
   const D = JEFES[id], [x, y, z] = o.pos, cara = f => D.cara(f), cam = { x: o.camX ?? (x + o.ram[0]) / 2, zoom: o.zoom ?? 1.6, zc: o.zc ?? z, sy: o.sy ?? 120 };
@@ -15,17 +17,17 @@ function escenaSale(id, o) {
     { d: 2.6, zona: o.zona, hora: o.hora, ...cam, sacude: t => t > .5 ? 3 : 0, al: o.al, actores: () => [aRam(o.ram[0], o.ram[1], { wide: true }), ...(o.gente ? o.gente(0) : [])],
       encima: t => cineOno(o.ono1 || '¡GLU GLU!', x, (y || 0) + 120, z, t, .5, '#bfe8ff', 1.2), fx: [[.5, sfxGlub]] },
     { d: 2.4, x, zoom: (o.zoom ?? 1.6) + .7, zc: z, sy: o.sy2 ?? 60, sacude: t => t < 1.2 ? 5 : 0,
-      actores: t => [aJefe(cara({ wide: t < .6, talk: t > .6 }), x, y || 0, z, D.k, { sy: .1 + .9 * sm(clamp(t / .7)), sombra: D.sombra })], fx: [[.3, sfxPuff], [.4, sfxRugido]],
+      actores: t => [jefeCine(id, { wide: t < .6, talk: t > .6 }, x, y || 0, z, { sy: .1 + .9 * sm(clamp(t / .7)), sombra: D.sombra })], fx: [[.3, sfxPuff], [.4, sfxRugido]],
       encima: t => cineOno(o.ono2 || '¡AAAH!', x, (y || 0) + D.h + 40, z, t, .5, '#ffd84a', 1.4) },
-    { d: 3.0, x, zoom: (o.zoom ?? 1.6) + .3, zc: z, sy: o.sy3 ?? 110, musica: 'jefe', fx: [[0, sfxJefe]], actores: () => [aJefe(cara({ talk: true }), x, (y || 0) + Math.abs(Math.sin(G.rt * 6)) * 5, z, D.k)], card: { s1: D.nombre, s2: D.lema, t0: .15, col: o.col } },
-    { d: o.dur ?? 9, ...cam, musica: 'jefe', actores: t => [aJefe(cara({ talk: Math.floor(t * 8) % 2 === 0 }), x, y || 0, z, D.k), aRam(o.ram[0], o.ram[1], { p: t > (o.dur ?? 9) - 2 ? 'guard' : 'stand', angry: t > (o.dur ?? 9) - 2 }), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
+    { d: 3.0, x, zoom: (o.zoom ?? 1.6) + .3, zc: z, sy: o.sy3 ?? 110, musica: 'jefe', fx: [[0, sfxJefe]], actores: () => [jefeCine(id, { talk: true }, x, (y || 0) + Math.abs(Math.sin(G.rt * 6)) * 5, z)], card: { s1: D.nombre, s2: D.lema, t0: .15, col: o.col } },
+    { d: o.dur ?? 9, ...cam, musica: 'jefe', actores: t => [jefeCine(id, { talk: Math.floor(t * 8) % 2 === 0 }, x, y || 0, z), aRam(o.ram[0], o.ram[1], { p: t > (o.dur ?? 9) - 2 ? 'guard' : 'stand', angry: t > (o.dur ?? 9) - 2 }), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
   ] };
 }
 function escenaCae(id, o) {
   const D = JEFES[id], [x, y, z] = o.pos;
   return { musica: 'titulo', planos: [
     { d: o.dur ?? 9, zona: o.zona, x: o.camX ?? (x + o.ram[0]) / 2, zoom: o.zoom ?? 1.9, zc: o.zc ?? z, sy: o.sy ?? 110, al: o.al,
-      actores: t => [aJefe(D.cara(o.cara ? o.cara(t) : { happy: t > 2 }), x, y || 0, z, D.k * (o.k ?? 1)), aRam(o.ram[0], o.ram[1], {}), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
+      actores: t => [jefeCine(id, o.cara ? o.cara(t) : { happy: t > 2 }, x, y || 0, z, { k: o.k }), aRam(o.ram[0], o.ram[1], {}), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
   ] };
 }
 Object.assign(ESC, {

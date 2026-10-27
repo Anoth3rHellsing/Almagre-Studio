@@ -20,7 +20,7 @@ const MOV = {
     zona: (g, L) => g.eje === 'x' ? { t: 'rect', x0: Math.min(g.lx, g.lx + g.dir * L), x1: Math.max(g.lx, g.lx + g.dir * L), z0: g.lz - 32, z1: g.lz + 32 } : { t: 'rect', x0: g.lx - 40, x1: g.lx + 40, z0: Math.min(g.lz, g.lz + g.dir * L), z1: Math.max(g.lz, g.lz + g.dir * L) },
     aviso(g) { peligro(this.zona(g, o.len ?? 700)); },
     run(g, dt, R, Z, u) { const P = this.zona(g, (o.len ?? 700) * clamp(u * 6)); peligro(P);
-      if (!g.hitR && R.alive && R.x > P.x0 - 10 && R.x < P.x1 + 10 && R.z > P.z0 && R.z < P.z1 && R.y < 50 && ramRecibe(R, o.dmg ?? 12, g.eje === 'x' ? g.dir : Math.sign(R.x - g.x) || 1, { down: true })) { g.hitR = true; fxOno('¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } },
+      if (!g.hitR && R.alive && R.x > P.x0 - 10 && R.x < P.x1 + 10 && R.z > P.z0 && R.z < P.z1 && R.y < 50 && ramRecibe(R, o.dmg ?? 12, g.eje === 'x' ? g.dir : Math.sign(R.x - g.x) || 1, { down: !o.alDar })) { g.hitR = true; if (o.alDar) o.alDar(R); else fxOno('¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } },
     dibuja(g, u) { const L = (o.len ?? 700) * clamp(u * 6), y = o.y ?? 50, a = devAt(g.lx, y, g.lz), b = g.eje === 'x' ? devAt(g.lx + g.dir * L, y * .3, g.lz) : devAt(g.lx, y * .3, g.lz + g.dir * L), s = PS(g.lz) * U;
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = 'round'; ctx.strokeStyle = o.col || 'rgba(90,160,220,.9)'; ctx.lineWidth = 18 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
       ctx.strokeStyle = 'rgba(230,246,255,.9)'; ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1] - 3 * s); ctx.lineTo(b[0], b[1] - 3 * s); ctx.stroke(); ctx.restore(); T0(); } }),
