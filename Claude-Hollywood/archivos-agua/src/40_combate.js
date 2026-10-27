@@ -7,6 +7,13 @@ const G = { t: 0, rt: 0, rng: mulberry32(7), ents: [], fx: [], R: null, hs: 0, s
   phase: 'title', zona: 'parque', nota: null, banner: null, deadT: -9, slow: 1, slowT: -9, lastHit: null, enc: null };
 const DIF = { k: 1, atk: 2 };
 const DEBUG = { cajas: false, god: false, calma: false };
+/* la ayuda al apuntar: con las gotas repartidas un poco más al fondo y un poco más delante, el golpe de Ramiro alcanza también
+   a las de los carriles de al lado (46 cm más de profundidad) sin tener que cambiar de carril; la que recibe así el golpe
+   se acerca medio carril, para que el combo siga entrando. Se quita en la pausa o en la portada; se guarda aparte. */
+const AYUDA = { apunta: true, extra: 46 };
+const AYUDAKEY = 'archivos-agua-ayuda';
+try { const v = JSON.parse(localStorage.getItem(AYUDAKEY) || 'null'); if (v && typeof v.apunta === 'boolean') AYUDA.apunta = v.apunta; } catch (e) { }
+function ayudaCambia() { AYUDA.apunta = !AYUDA.apunta; try { localStorage.setItem(AYUDAKEY, JSON.stringify({ apunta: AYUDA.apunta })); } catch (e) { } sfxTic(2); }
 /* ---------- golpes de Ramiro a las gotas ---------- */
 function combateTick(dt) {
   const R = G.R;
@@ -14,8 +21,9 @@ function combateTick(dt) {
     if ((!gotaPeleable(g) && g.st !== 'frozen') || R.hitIds.has(g.id)) continue;
     const a = R.atk, rel = (g.x - R.x) * R.face, w = gotaW(g);
     const okx = a.name === 'spin' ? Math.abs(g.x - R.x) < a.rx[1] + w : rel > a.rx[0] - w && rel < a.rx[1] + w;
-    const okz = Math.abs(g.z - R.z) < 24 + 6 * g.k, oky = g.y < R.y + a.ry[1] && g.y + gotaH(g) > R.y + a.ry[0];
-    if (okx && okz && oky) { R.hitIds.add(g.id); golpeA(R, g, a, a.name === 'spin' ? Math.sign(g.x - R.x) || R.face : a.behind ? -R.face : R.face); }
+    const dz = Math.abs(g.z - R.z), base = 24 + 6 * g.k, okz = dz < base + (AYUDA.apunta ? AYUDA.extra : 0), oky = g.y < R.y + a.ry[1] && g.y + gotaH(g) > R.y + a.ry[0];
+    if (okx && okz && oky) { R.hitIds.add(g.id); if (dz >= base && g.v !== 'jefe') { g.z += (R.z - g.z) * .5; zonaLimita(g); }
+      golpeA(R, g, a, a.name === 'spin' ? Math.sign(g.x - R.x) || R.face : a.behind ? -R.face : R.face); }
   }
   /* la onda del pisotón del Gotón corre por el suelo: hay que saltarla */
   for (const f of G.fx) { if (f.ty !== 'onda' || f.hitR) continue; const a = G.t - f.t0, r = a * 430; if (a > .9) continue;

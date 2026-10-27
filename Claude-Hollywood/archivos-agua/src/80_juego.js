@@ -25,10 +25,10 @@ const SAVE = 'archivos-agua-v1';
 function guarda() { try { localStorage.setItem(SAVE, JSON.stringify({ PRG, zona: G.zona, x: G.R.x, z: G.R.z, hora: G.hora, hp: G.R.hp, score: G.score })); } catch (e) { } }
 function leeGuardado() { try { const s = localStorage.getItem(SAVE); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 /* ---------- la portada ---------- */
-const MENU = { i: 0, ops: () => { const S = leeGuardado(), V = [['MÚSICA', null, 'mus'], ['EFECTOS', null, 'sfx']]; return (S ? [['CONTINUAR', () => partida(S)], ['NUEVA PARTIDA', () => partida(null)]] : [['NUEVA PARTIDA', () => partida(null)]]).concat(V); } };
+const MENU = { i: 0, ops: () => { const S = leeGuardado(), V = [['MÚSICA', null, 'mus'], ['EFECTOS', null, 'sfx'], ['AYUDA AL APUNTAR', null, 'ayuda']]; return (S ? [['CONTINUAR', () => partida(S)], ['NUEVA PARTIDA', () => partida(null)]] : [['NUEVA PARTIDA', () => partida(null)]]).concat(V); } };
 /* la pausa: arriba, el volumen de la música y el de los efectos (arriba/abajo para elegir, izquierda/derecha para cambiarlo) */
 const PAUSA = { i: 0 };
-function volTecla(hit, k) { if (hit.L) volCambia(k, -1); if (hit.R) volCambia(k, 1); }
+function volTecla(hit, k) { if (k === 'ayuda') { if (hit.L || hit.R) ayudaCambia(); return; } if (hit.L) volCambia(k, -1); if (hit.R) volCambia(k, 1); }
 function portada() { G.phase = 'title'; G.zona = 'parque'; G.hora = 7.4; G.ents = []; G.fx = []; G.R = ramNew(2400, 560); G.R.coat = 'none'; G.camX = 2600; MENU.i = 0; }
 function partida(S) {
   PRG = S ? S.PRG : PROGRESO0(); migraPartida(PRG); G.bocas = []; G.susto = {}; G.score = S ? S.score || 0 : 0; G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.peligros = []; G.jefe = null; G.cine = null; G.enc = null; G.spawnQ = []; G.zonaOpt = {}; DLG.q = [];
@@ -80,7 +80,7 @@ function simTick() {
   G.shake *= Math.pow(.004, DT); G.camK *= Math.pow(.02, DT);
   if (G.phase === 'title') { G.t += DT; const ops = MENU.ops(), n = ops.length, o = ops[MENU.i]; if (hit.U) MENU.i = (MENU.i + n - 1) % n; if (hit.D) MENU.i = (MENU.i + 1) % n;
     if (o[2]) volTecla(hit, o[2]); else if (hit.act || hit.atk) o[1](); return; }
-  if (G.phase === 'pausa') { if (hit.pause || hit.act) G.phase = 'play'; if (hit.U || hit.D) PAUSA.i = 1 - PAUSA.i; volTecla(hit, PAUSA.i ? 'sfx' : 'mus'); return; }
+  if (G.phase === 'pausa') { if (hit.pause || hit.act) G.phase = 'play'; if (hit.U) PAUSA.i = (PAUSA.i + 2) % 3; if (hit.D) PAUSA.i = (PAUSA.i + 1) % 3; volTecla(hit, ['mus', 'sfx', 'ayuda'][PAUSA.i]); return; }
   if (G.phase === 'archivo') { if (hit.archivo || hit.pause || hit.act) G.phase = 'play'; return; }
   if (G.phase === 'mapa') { mapaTick(hit); return; }
   fadeTick(); if (G.fade) return;
