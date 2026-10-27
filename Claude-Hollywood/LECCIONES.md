@@ -1364,3 +1364,25 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **El chiste sale del reparto.** Rosa es un pancito de masa madre: la herramienta nueva trae una escena de silencio (sin música) en la que Ramiro se come el pan delante de ella, con los párpados a media asta (`tired`). Antes de inventar un gag, leer la ficha del personaje en el elenco.
 - **Un nombre corto choca seguro.** `PAN` ya existía en las recetas de *Vapor y bit*; el control de nombres repetidos de `build.py` lo paró. Pasó a `PANES`.
 - **Un objeto en el pico, a escala de la celda.** El primer trozo de pan medía una celda de Ramiro por píxel y le tapaba la cara entera, como una caja. A 0,6 de la celda, a la altura del pico y algo por delante, se lee como pan.
+
+## Campaña del final de temporada (cuatro shorts verticales con escenas de *Agua pasada*)
+- **Un montaje vertical de una película horizontal no vuelve a dibujar nada.**
+  - Se concatena la película entera, sin tocarla, y después un módulo que guarda su `FILM.draw`, `FILM.events` y `FILM.beds` y los sustituye.
+  - Cada toma es la película dibujada a su hora (`AP.draw(src)`).
+  - La página es 9:16 y la película no lleva `FILM.vertical`, así que el motor reencuadra cada plano solo.
+- **El reencuadre busca a quien habla con la hora del cuadro.** En un montaje esa hora es la del short, no la de la película: hay que darle la de la película (`VERT.speaker = vertSpeaker(src)`). Si no, sigue a quien no habla.
+- **Cambiar `FILM` después de `bootFilm()` funciona.** La carga lee `FILM.load` después de su primer `await`, y el bucle lee `FILM.DUR` en cada cuadro. Las marcas de capítulo sí hay que rehacerlas (`chap.innerHTML`).
+- **El sonido de una toma son los eventos de la película que caen dentro, movidos a su sitio,** más los lechos a la hora de la película. Las notas largas que empezaron antes del corte no suenan. Lo tapan un «tic» de gota en cada corte y un golpe grave al empezar cada short.
+- **Las tomas se eligen en la película compilada, no en el guion.** La v4 de *Agua pasada* había cambiado:
+  - el prólogo («Siete expedientes… Siempre él», sin caras);
+  - la traición (el motivo de Rosa pasa al epílogo);
+  - el plan, que se queda en «A medianoche…»;
+  - el símbolo del cambio, que pasa de la gabardina a la placa.
+
+  Los tiempos se sacan del `DLG` de la página construida.
+- **Vista previa en vertical (`?ap`):** la película entera, a su hora, en la página 9:16. Las capturas de la página original salen en 16:9 porque su escenario es 16:9, y no sirven para elegir encuadres verticales.
+- **Una campaña necesita una idea que se repita y avance.** Aquí es la regla del río del episodio: el agua sube un poco en cada tarjeta (3 días → 2 → mañana → hoy) hasta rozar la raya roja. Lo demás también se repite:
+  - el gancho, en la mitad de abajo, porque en vertical la caja de diálogo va arriba;
+  - la etiqueta FINAL DE TEMPORADA con la cuenta, en la esquina de arriba;
+  - el parpadeo negro en cada corte;
+  - el mismo cierre de sonido (subida, golpe, neón que zumba y un acorde que se queda).
