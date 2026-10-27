@@ -4,6 +4,8 @@
      · FEDORA BUMERÁN (003)    Ramiro lanza el sombrero: sale, da la vuelta y vuelve a su cabeza; pega a la ida y a la vuelta
      · PARAGUAS (004)          mantener I: no le entra nada (ni gotas, ni golpes) mientras le dure el aguante; anda despacio
      · SILBATO DE OLGA (005)   ¡PRRRIT!: las gotas de alrededor se marean un rato; a un jefe le corta lo que estaba preparando
+     · TROZOS DE PAN (008)     tres; I: Ramiro se come uno (¡ÑAM!) y recupera vida. Tarda: si le pegan mientras mastica, se le cae.
+                               Para la crecida: el Rey del Río no baja la guardia, pero Ramiro aguanta más. (Rosa, que es de pan, mira raro.)
    En cada expediente solo vale el equipo que da la Tetera esa mañana (DIAS[id].equipo), como en la serie; en el tiempo libre
    y después del primer año (modo libre), todas las que tenga. PRG.f.herr: las que tiene; PRG.f.herrSel: la elegida.
    ===================================================================== */
@@ -12,10 +14,12 @@ const HERR = {
   fedora: { nombre: 'FEDORA BUMERÁN', corto: 'FEDORA', col: '#e8d9b0', cd: 1.2 },
   paraguas: { nombre: 'EL PARAGUAS DE LA TETERA', corto: 'PARAGUAS', col: '#ff9a8a' },
   silbato: { nombre: 'EL SILBATO DE OLGA', corto: 'SILBATO', col: '#ffd84a', cd: 7 },
+  pan: { nombre: 'TROZOS DE PAN', corto: 'PAN', col: '#e8b870' },
 };
-const HERR_ORDEN = ['migas', 'fedora', 'paraguas', 'silbato'];
+const HERR_ORDEN = ['migas', 'fedora', 'paraguas', 'silbato', 'pan'];
+const PANES = { max: 3, cura: 35, dura: .9 };
 const PARAGUAS = { max: 3, gasto: .55, golpe: .6, carga: .45 };
-function darHerramienta(h) { const F = PRG.f; F.herr = F.herr || {}; F.herr[h] = true; if (h === 'migas') { F.migasOK = true; F.migas = Math.max(F.migas || 0, 5); } }
+function darHerramienta(h) { const F = PRG.f; F.herr = F.herr || {}; F.herr[h] = true; if (h === 'migas') { F.migasOK = true; F.migas = Math.max(F.migas || 0, 5); } if (h === 'pan') F.pan = Math.max(F.pan || 0, PANES.max); }
 function herrDisponibles() {
   const F = PRG.f, tiene = HERR_ORDEN.filter(h => F.herr && F.herr[h]), hoy = casoHoy();
   return hoy && DIAS[hoy] && !F.final ? tiene.filter(h => DIAS[hoy].equipo.includes(h)) : tiene;
@@ -30,9 +34,24 @@ function herrTick(R, dt, hit, held) {
   if (R.paraguas && !R.paraguasYa) sfxParaguas(); R.paraguasYa = R.paraguas;
   HT.aguante = R.paraguas ? Math.max(0, HT.aguante - PARAGUAS.gasto * dt) : Math.min(PARAGUAS.max, HT.aguante + PARAGUAS.carga * dt);
   if (hit.herr) herrCambia();
-  if (hit.miga && h && h !== 'paraguas' && R.alive && R.st !== 'down') { if (h === 'migas') lanzaMiga(); else if (G.t >= (HT.cd[h] || 0)) { HT.cd[h] = G.t + HERR[h].cd; h === 'fedora' ? lanzaFedora(R) : pitaSilbato(R); } else sfxNo(); }
+  if (R.come && G.t >= R.come) { R.come = 0; R.hp = Math.min(RAM.HP, R.hp + PANES.cura); sfxCoge(); fxOno('+' + PANES.cura, R.x, 80, R.z, '#8cff9a', .9); }
+  if (hit.miga && h && h !== 'paraguas' && R.alive && R.st !== 'down') { if (h === 'migas') lanzaMiga(); else if (h === 'pan') comePan(R); else if (G.t >= (HT.cd[h] || 0)) { HT.cd[h] = G.t + HERR[h].cd; h === 'fedora' ? lanzaFedora(R) : pitaSilbato(R); } else sfxNo(); }
   fedoraTick(R, dt);
 }
+/* ---------- los trozos de pan: quieto un momento, masticando; la vida sube al tragar ---------- */
+function comePan(R) {
+  if (R.come || (PRG.f.pan || 0) <= 0 || !(R.st === 'idle' || R.st === 'walk')) { sfxNo(); return; }
+  PRG.f.pan--; R.come = G.t + PANES.dura; R.vx = R.vz = 0; ramSet(R, 'idle'); sfxMiga(); fxOno('¡ÑAM!', R.x, 90, R.z, '#e8b870', .7);
+}
+/* se le cae si le pegan a media miga (lo llama ramRecibe) */
+function panSeCae(R) { if (!R.come) return; R.come = 0; fxOno('¡MI PAN!', R.x, 100, R.z, '#e8b870', .8); }
+/* el trozo en el pico, cada vez más pequeño */
+function panEnPico(R) { if (!R.come) return; const u = 1 - clamp((R.come - G.t) / PANES.dura); if (u >= .85) return;
+  panTrozo(devAt(R.x + R.face * 21, R.y + 27 + Math.sin(G.t * 16) * 1.5, R.z), panTam(R.z, u)); }
+const panTam = (z, u) => Math.max(1, Math.round(cellAt(z) * .6 * (1 - u * .6)));
+function panTrozo(p, s) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const x = Math.round(p[0] - 4 * s), y = Math.round(p[1] - 2 * s);
+  ctx.fillStyle = '#000'; ctx.fillRect(x - s, y - s, 10 * s, 6 * s); ctx.fillStyle = '#c88a3e'; ctx.fillRect(x, y, 8 * s, 4 * s); ctx.fillStyle = '#e8b870'; ctx.fillRect(x, y, 8 * s, s);
+  ctx.fillStyle = '#f6e2b0'; ctx.fillRect(x + 6 * s, y + s, 2 * s, 3 * s); ctx.fillStyle = '#9a6428'; ctx.fillRect(x + 2 * s, y, s, 2 * s); ctx.fillRect(x + 4 * s, y, s, 2 * s); ctx.restore(); T0(); }
 /* ---------- la fedora: sale 430 cm, vuelve a Ramiro (le sigue si se mueve) ---------- */
 function lanzaFedora(R) { G.sombrero = { t0: G.t, dir: R.face, z: R.z, x: R.x, y: 46, ida: new Set(), vuelta: new Set() }; sfxFedora(); sfxSwing(1); }
 function fedoraTick(R) {
@@ -68,13 +87,14 @@ function herrIcono(h, x, y, z, k = 1) {
   const p = devAt(x, y, z), s = Math.max(2, cellAt(z) * k); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (h === 'migas') { ctx.fillStyle = '#d6aa64'; ctx.fillRect(p[0] - 4 * s, p[1] - 3 * s, 8 * s, 6 * s); ctx.fillStyle = '#fae2aa'; ctx.fillRect(p[0] - 4 * s, p[1] - 3 * s, 4 * s, 3 * s); ctx.fillStyle = '#222'; ctx.fillRect(p[0] + 3 * s, p[1] - 6 * s, s, 3 * s); ctx.fillStyle = '#ff9a3a'; ctx.fillRect(p[0] + 3 * s, p[1] - 7 * s, s, s); }
   if (h === 'paraguas') { ctx.fillStyle = '#d8342c'; ctx.beginPath(); ctx.arc(p[0], p[1], 7 * s, PI, 0); ctx.fill(); ctx.fillStyle = '#f4f0e6'; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.arc(p[0], p[1], 7 * s, PI * 1.33, PI * 1.66); ctx.fill(); ctx.fillStyle = '#3a2a18'; ctx.fillRect(p[0] - s / 2, p[1], s, 8 * s); }
+  if (h === 'pan') { ctx.restore(); return panTrozo(p, s); }
   if (h === 'silbato') { ctx.fillStyle = '#d8342c'; ctx.fillRect(p[0] - 5 * s, p[1] - 3 * s, 8 * s, 6 * s); ctx.fillRect(p[0] + 3 * s, p[1] - 3 * s, 4 * s, 3 * s); ctx.fillStyle = '#fff'; ctx.fillRect(p[0] - 3 * s, p[1] - 2 * s, 2 * s, 2 * s); ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = s; ctx.beginPath(); ctx.arc(p[0] - 5 * s, p[1] + 4 * s, 4 * s, 0, PI); ctx.stroke(); }
   ctx.restore(); T0();
 }
 /* ---------- en el HUD: la herramienta elegida, lo que le queda (migas, aguante, espera) y «Q» si hay más ---------- */
 function hudHerramienta(x, y, p) {
   const h = herrActual(); if (!h) return 0; const L = herrDisponibles(), H_ = HERR[h];
-  let s = `${TOUCH ? '' : 'I '}${H_.corto}`; if (h === 'migas') s += ` ${PRG.f.migas}`;
+  let s = `${TOUCH ? '' : 'I '}${H_.corto}`; if (h === 'migas') s += ` ${PRG.f.migas}`; if (h === 'pan') s += ` ${PRG.f.pan || 0}`;
   let w = txt(s, x, y, p, H_.col);
   if (h === 'paraguas' || (H_.cd && G.t < (HT.cd[h] || 0))) { const k = h === 'paraguas' ? HT.aguante / PARAGUAS.max : 1 - ((HT.cd[h] - G.t) / H_.cd); ctx.fillStyle = '#000'; ctx.fillRect(x + w + 3 * p, y + p, 22 * p, 4 * p); ctx.fillStyle = H_.col; ctx.fillRect(x + w + 3 * p, y + p, Math.round(22 * p * clamp(k)), 4 * p); w += 26 * p; }
   if (L.length > 1) w += txt(TOUCH ? ' ⇄' : ' Q', x + w, y, p, 'rgba(255,255,255,.55)');

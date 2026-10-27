@@ -54,17 +54,18 @@ A.G.U.A. (Agencia Gubernamental de Urgencias Acuáticas) lleva un año sin un so
 | 005 | 23 de julio | **La sed del Invernadero** | Ola de calor. Alguien riega la Reserva hasta ahogarla: **Doña Regadera**, la de Hortensia de toda la vida. | paraguas, silbato |
 | 006 | 14 de septiembre | **El hidrante** | De noche, Iván llama: un hidrante va suelto por la calle Almagre (**Don Hidrante**). | migas, fedora |
 | 007 | 31 de octubre | **El telón mojado** | Noche de difuntos en el Teatro Principal: el escenario se inunda y la máscara del telón llora (**Doña Tragedia**). Fermín ha venido «a curarse de espanto». | fedora, paraguas, silbato |
-| 008 | 28 de noviembre | **La crecida** | Al atardecer el río sube hasta el prado y trae al **Rey Gotón**. Después, en el cuartel, el final del año. | todo |
+| 008 | 28 de noviembre | **La crecida** | Al atardecer el río sube hasta el prado y trae al **Rey Gotón**. Después, en el cuartel, el final del año. | todo, y **trozos de pan** |
 
 **La pista que lleva a *Agua pasada*:** cada jefe deja una gota grabada (dos arandelas de latón, el silbato de Olga, una etiqueta «Revisada. G.» en Vaporetta, el asa de Doña Regadera, la tapa de Don Hidrante, una entrada de teatro de la fila G) y el Rey Gotón cuenta que su corona se la dio «un señor muy alto, con una gota en el sombrero». Al final, un sobre con un sello de gota que Rosa guarda en el cajón.
 
 **Además:**
 - **Seis recortes del *Eco de Almagre*** repartidos por las zonas. El premio es **el periódico con dos agujeros** de *Licencia para graznar*: escondido detrás de él (N), las gotas no le ven.
-- **Las herramientas de la Tetera** (I: usar · Q: cambiar), una nueva cada mañana hasta julio, con su cartel:
+- **Las herramientas de la Tetera** (I: usar · Q: cambiar), una nueva cada mañana hasta julio (y una más para la crecida), con su cartel:
   - **migas explosivas** (002): ¡PUM! en corro; cinco, y ella las rellena;
   - **la fedora bumerán** (003): Ramiro lanza el sombrero, que sale, da la vuelta y vuelve a su cabeza; pega a la ida y a la vuelta;
   - **el paraguas** (004): mantener I y no le entra nada, ni gotas ni golpes, mientras le dure el aguante (anda despacio y no pega);
-  - **el silbato de Olga** (005), afinado por la Tetera: ¡PRRRIT!, las gotas de alrededor se marean (estrellitas) y al jefe se le corta lo que preparaba.
+  - **el silbato de Olga** (005), afinado por la Tetera: ¡PRRRIT!, las gotas de alrededor se marean (estrellitas) y al jefe se le corta lo que preparaba;
+  - **trozos de pan** (008), para la crecida: tres; I y Ramiro se come uno (¡ÑAM!) y recupera 35 de vida. Mientras mastica no se mueve: si le pegan, se le cae el pan. El Rey Gotón sigue igual de duro; Ramiro aguanta más. La Tetera se los repone (y al levantarse en el cuartel). Rosa, que es un pancito de masa madre, lo ve comer en silencio: «Lagos. ¿Usted sabe de qué estoy hecha yo?».
 
   En cada expediente solo vale **el equipo de esa mañana**, como en la serie. En el tiempo libre y en el modo libre, todas las que tenga.
 - **El modo libre**, después del final del año: todas las herramientas y **tres jefes secretos** escondidos en sitios nuevos.

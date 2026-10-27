@@ -27,6 +27,9 @@ window.P = {
       if ((salta || hx || hz) && !tira && suelo && herrDisponibles().includes('paraguas') && HT.aguante > .7) { if (herrActual() !== 'paraguas') this.paso([], ['herr']); else this.paso(['miga']); continue; }
       if (salta && suelo) p.push('jump');
       if (hx || hz) { if (hx) h.push(hx > 0 ? 'R' : 'L'); if (hz) h.push(hz > 0 ? 'U' : 'D'); this.paso(h, p); continue; }
+      /* con pan en el equipo: si está flojo y nadie le toca, se come un trozo (si no, sigue la pelea) */
+      if (R.come) { this.paso(); continue; }
+      if (suelo && R.hp < 45 && (PRG.f.pan || 0) > 0 && herrDisponibles().includes('pan') && !vivas.some(g => Math.abs(g.x - R.x) < 220 && Math.abs(g.z - R.z) < 120)) { if (herrActual() !== 'pan') this.paso([], ['herr']); else { this.paso([], ['miga']); P.panes = (P.panes || 0) + 1; } continue; }
       const pelota = (G.proj || []).find(b => b.tipo === 'pelota' && !b.devuelta && b.t0 <= G.t && Math.hypot(b.x - R.x, b.z - R.z) < 110);
       if (pelota) { if (Math.abs(pelota.z - R.z) > 8) h.push(pelota.z > R.z ? 'U' : 'D'); if (Math.sign(pelota.x - R.x) !== R.face) h.push(pelota.x > R.x ? 'R' : 'L'); else if (i % 4 === 0) p.push('atk'); this.paso(h, p); continue; }
       const J = G.jefe && G.jefe.st !== 'dead' && gotaPeleable(G.jefe) ? G.jefe : null, minions = pel.filter(g => g.v !== 'jefe');
