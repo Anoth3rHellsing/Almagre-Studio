@@ -3,7 +3,7 @@
    cine(def, alAcabar): una lista de planos. Cada plano:
      d (duración), zona, hora, x → x2 y zoom → zoom2 (la cámara, con suavizado), zc (profundidad del encuadre), sacude(t),
      actores(t, u) → [{ z, draw }], subs [[t, quién, texto, cara]], fx [[t, función]], card { s1, s2, col }, negro, blanco(t),
-     musica (o la de la cinemática), al() (al empezar el plano).
+     musica (o la de la cinemática), al() (al empezar el plano), cam(t, u) (la cámara a mano, para los planos de película).
    El juego se para y todo va por el reloj de la cinemática, a pasos de 1/60 s (así el bot las ve igual que una persona).
    Mantener E, J o K: a triple velocidad. P o Esc: saltar. Lo que cambia el juego va en alAcabar, que siempre se ejecuta.
    ===================================================================== */
@@ -45,10 +45,10 @@ function cineDraw() {
   else {
     const e = P.lin ? u : sm(u), x = lerp(P.x, P.x2 ?? P.x, e), z0 = Z.cam.zoom, zoom = lerp(P.zoom ?? z0, P.zoom2 ?? P.zoom ?? z0, e), sa = P.sacude ? P.sacude(t) : 0;
     SHX = sa ? Math.sin(G.rt * 61) * sa * U : 0; SHY = sa ? Math.cos(G.rt * 47) * sa * U : 0;
-    camSet(camCine(Z, x, zoom, P.zc, P.yc, P.sy)); T0();
+    camSet(P.cam ? P.cam(t, u) : camCine(Z, x, zoom, P.zc, P.yc, P.sy)); T0();
     const acts = P.actores ? P.actores(t, u) : [];
     Z.draw(G.rt, put_ => { for (const a of acts) put_(a.z, a.draw); }); if (Z.suelo) CAM.y += Z.suelo;
-    nocheVelo(G.zona); T0();
+    nocheVelo(G.zona); climaVelo(G.zona); T0();
     if (P.encima) P.encima(t, u);
     postFx(G.rt, { tone: Z.interior ? [255, 240, 222] : [246, 242, 232], vig: .6 });
     SHX = SHY = 0;

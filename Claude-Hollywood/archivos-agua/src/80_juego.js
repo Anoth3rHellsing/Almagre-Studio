@@ -97,7 +97,7 @@ function simTick() {
   const cs = cosasZona(); G.cosas = cs; G.cerca = null;
   if (R.alive && !G.enc) { let best = 1e9; for (const c of cs) { if (!c.accion) continue; const dx = Math.abs(c.x - R.x), dz = Math.abs(c.z - R.z); if (dx < (c.r ?? 80) && dz < (c.rz ?? 70) && dx + dz < best) { best = dx + dz; G.cerca = c; } } }
   sorpresaTick(cs);
-  if (episodioTick(R, hit)) return;
+  if (episodioTick(R, hit) || medialunaTick(dt)) return;
   if (hit.act && G.cerca && (R.st === 'idle' || R.st === 'walk')) { R.vx = R.vz = 0; ramSet(R, 'idle'); G.cerca.accion(); return; }
   herrTick(R, dt, hit, INP.held);
   if (R.disfraz && (hit.atk || hit.jump || hit.spc || R.st === 'hurt')) R.disfraz = false;
@@ -139,7 +139,7 @@ function drawFrame() {
     for (const c of cs) if (c.actor) put_(c.actor.z, c.actor.draw);
     for (const a of patitosActores().concat(migasActores(), proyectilesActores(), arcosActores(), fedoraActor())) put_(a.z, a.draw);
   };
-  Z.draw(G.rt, items); if (Z.suelo) CAM.y += Z.suelo; nocheVelo(G.zona);
+  Z.draw(G.rt, items); if (Z.suelo) CAM.y += Z.suelo; nocheVelo(G.zona); climaVelo(G.zona);
   T0(); fxDibuja(); ramCajas(R);
   postFx(G.rt, { tone: Z.interior ? [255, 240, 222] : [246, 242, 232], vig: .5 });
   fxTextos();

@@ -54,8 +54,9 @@ function mapaObjetivos() {
   if (hoy === '006') S.add(F.hidrante ? 'cuartel' : 'calle');
   if (hoy === '007') S.add('teatro');
   if (hoy === '008') S.add(F.crecida ? 'cuartel' : 'ribera');
-  if (F.final) for (const X of SECRETOS) if (!F.secretos[X.id] && (X.zona !== 'azotea' || EPIS_HECHO('graznar'))) S.add(mapaDe(X.zona));
+  if (F.final) for (const X of SECRETOS) if (!F.secretos[X.id] && (X.zona !== 'azotea' || EPIS_HECHO('medialuna'))) S.add(mapaDe(X.zona));
   if (hoy === 'E1' && !F.gCalle) S.add('calle');
+  mapaObjetivosML(S);
   return S;
 }
 /* la tapa de alcantarilla con la gota de A.G.U.A. (se pinta en el suelo de cada zona exterior) */
@@ -105,7 +106,7 @@ function hudMapa() {
 function hudGuaridas(mx, my, mw, mh, p) {
   ctx.fillStyle = 'rgb(40,34,30)'; ctx.fillRect(mx, my, mw, mh); ctx.strokeStyle = 'rgb(150,120,80)'; ctx.lineWidth = 2 * p; ctx.strokeRect(mx + p, my + p, mw - 2 * p, mh - 2 * p);
   txt('GUARIDAS Y SITIOS CERRADOS · AÚN NO HAY TUBERÍA', mx + 10 * p, my + 8 * p, hpx(1.1), '#ffd84a');
-  const L = GUARIDAS.filter(([, ep]) => !(ep === 'LICENCIA PARA GRAZNAR' && EPIS_HECHO('graznar'))), n = L.length, fila = (mh - 34 * p) / n;
+  const L = GUARIDAS.filter(([, ep]) => !(ep === 'LICENCIA PARA GRAZNAR' && EPIS_HECHO('graznar')) && !(ep === 'FRECUENCIA MEDIALUNA' && EPIS_HECHO('medialuna'))), n = L.length, fila = (mh - 34 * p) / n;
   L.forEach(([sitio, ep], i) => { const y = my + 26 * p + i * fila;
     ctx.fillStyle = 'rgb(200,170,90)'; ctx.fillRect(mx + 12 * p, y + 2 * p, 6 * p, 5 * p); ctx.strokeStyle = 'rgb(200,170,90)'; ctx.lineWidth = p; ctx.beginPath(); ctx.arc(mx + 15 * p, y + 2 * p, 2 * p, PI, 0); ctx.stroke();   // el candado
     txt(sitio, mx + 24 * p, y, hpx(.9), 'rgba(255,255,255,.85)'); txt(`SE ABRE CON «${ep}»`, mx + mw - 10 * p, y, hpx(.8), 'rgba(255,216,74,.7)', { align: 'r' }); });

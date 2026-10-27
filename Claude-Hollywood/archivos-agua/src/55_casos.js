@@ -86,6 +86,7 @@ function objetivo() {
   if (hoy === '006') return ['006', !F.hidrante ? 'VE A LA CALLE ALMAGRE DE NOCHE: IVÁN TE ESPERA' : 'VUELVE AL CUARTEL'];
   if (hoy === '007') return ['007', !F.telonOlas ? (G.zona === 'teatro' ? 'HABLA CON FERMÍN, EN EL ESCENARIO' : 'VE AL TEATRO PRINCIPAL (POR LA PLAZA MAYOR)') : !F.tragedia ? 'DOÑA TRAGEDIA LLORA SOBRE LAS TABLAS' : 'HABLA CON FERMÍN'];
   if (hoy === 'E1') return ['E1', objetivoEpisodio()];
+  if (hoy === 'E2') return ['E2', objetivoMedialuna()];
   if (hoy === '008') { if (!F.crecidaOlas) return ['008', 'VE A LA RIBERA AL ATARDECER: EL RÍO SUBE']; if (!F.crecida) return ['008', 'EL REY GOTÓN TE ESPERA EN LA RIBERA']; return ['008', 'VUELVE AL CUARTEL: ROSA TE ESPERA']; }
   const sig = casoSiguiente(), CS = sig && CASOS.find(C => C.id === sig); if (CS && CS.episodio) return ['', `EPISODIO NUEVO: «${CS.titulo}» · DUERME EN EL ESTANQUE`];
   if (sig) return ['', `${F.final ? 'HAY UN EXPEDIENTE QUE NO CONOCÍAS' : 'TIEMPO LIBRE · EL SIGUIENTE EXPEDIENTE'} (${CS.fecha}): DUERME EN EL ESTANQUE`];
@@ -218,7 +219,7 @@ function cosasZona() {
     L.push(npc('aguada', -260, 1100, {}, { accion: () => decir([['aguada', 'Hola. Soy Aguada.'], ['aguada', '¿Sabías que todo este invernadero está hecho con código? Se pinta una vez y se ordena por profundidad.'], ['ramiro', 'Cuac.'], ['aguada', 'Exacto.']]) }));
   }
   if (z === 'teatro' && casoHoy() === '007') L.push(npc('fermin', -300, 1950, { sweat: !PRG.f.tragedia }, { label: 'HABLAR CON FERMÍN', accion: hablaFerminTeatro }));
-  lugaresGente(L, z); secretosZona(L); episodioCosas(L);
+  lugaresGente(L, z); secretosZona(L); episodioCosas(L); medialunaCosas(L);
   return L;
 }
 /* la gente de los lugares nuevos: Rosa y Teo en la cocina de Brasa y Bruma (de día), Fermín en su piso, Doña Paz en el hotel,
@@ -320,7 +321,7 @@ function alEntrar(z) {
   if (z === 'ribera' && hoy === '008' && !F.crecida && G.hora >= 19) { G.zonaOpt.ribera = { storm: .55, rain: .5, flood: .25, debris: true };
     if (!F.crecidaOlas) decir([['narr', 'EL RÍO HA SUBIDO HASTA EL PRADO. ENTRE LAS OLAS, ALGO SE RÍE.'], ['ramiro', 'Cuac.', { angry: true }]], () => empiezaEncuentro('crecida'));
     else decir([['narr', 'EL REMOLINO SIGUE AHÍ. Y EL REY GOTÓN, DENTRO.']], () => empiezaEncuentro('rey')); }
-  jefeSecretoAlEntrar(z); episodioAlEntrar(z);
+  jefeSecretoAlEntrar(z); episodioAlEntrar(z); medialunaAlEntrar(z);
 }
 /* el final del año, en el cuartel */
 function finalDelAno() { cine(ESC.final(), () => { PRG.f.final = true; cierraCaso('008'); for (const h of HERR_ORDEN) PRG.f.herr[h] = true; G.creditos = { t0: G.rt }; guarda(); }); }
@@ -380,8 +381,11 @@ function siguienteOla() {
 function encuentroTick() {
   for (const q of G.spawnQ) if (!q.done && G.t >= q.t) { q.done = true; enemigoDe(q.e, q.de); }
   G.spawnQ = G.spawnQ.filter(q => !q.done);
-  const N = G.enc; if (!N || G.spawnQ.length || gotaVivas().length) return;
-  if (N.ola < N.E.olas.length - 1) { G.banner = { s1: `OLEADA ${N.ola + 2}`, s2: '', t0: G.t, t1: G.t + 1.2 }; siguienteOla(); return; }
+  const N = G.enc; if (!N) return;
+  /* un encuentro con «hasta» (proteger algo un rato): las oleadas vuelven a empezar hasta que se cumple, y entonces se evaporan todas */
+  const ya = N.E.hasta && N.E.hasta(); if (ya) { G.spawnQ = []; for (const g of gotaVivas()) gotaMuere(g, 'evap', 1); }
+  else { if (G.spawnQ.length || gotaVivas().length) return;
+    if (N.ola < N.E.olas.length - 1 || N.E.hasta) { if (N.ola >= N.E.olas.length - 1) N.ola = -1; G.banner = { s1: N.E.hasta ? '¡MÁS GOTAS!' : `OLEADA ${N.ola + 2}`, s2: '', t0: G.t, t1: G.t + 1.2 }; siguienteOla(); return; } }
   G.enc = null; G.slow = .35; G.slowT = G.t; sfxOleada(); G.banner = { s1: '¡DESPEJADO!', s2: '', t0: G.t, t1: G.t + 1.6 }; N.E.fin();
 }
 /* un enemigo por su nombre (ver ENEM), con su pista la primera vez */

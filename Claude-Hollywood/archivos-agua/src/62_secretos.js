@@ -71,8 +71,8 @@ for (const S of SECRETOS) ENCUENTROS[S.id] = { zona: S.zona, olas: [['jefe:' + S
 /* lo que se puede mirar (y, en el modo libre, despertar) */
 function secretosZona(L) {
   const F = PRG.f;
-  for (const S of SECRETOS) { if (S.zona !== G.zona || F.secretos[S.id]) continue;
+  for (const S of SECRETOS) { if (S.zona !== G.zona || F.secretos[S.id] || (S.zona === 'azotea' && !EPIS_HECHO('medialuna'))) continue;
     L.push({ x: S.x, z: S.z, label: S.label, r: 110, rz: 90, actor: { z: S.z + 2, draw: () => cosaBrillo(S.x, 30, S.z, F.final ? '255,150,150' : '200,240,255') },
       accion: () => F.final ? cine(ESC[S.id + 'Sale'](), () => empiezaEncuentro(S.id)) : decir([['narr', S.pista]]) }); }
 }
-function jefeSecretoAlEntrar(z) { if (PRG.f.final && SECRETOS.some(S => S.zona === z && !PRG.f.secretos[S.id])) fxNota('AQUÍ HAY ALGO QUE NO DEBERÍA MOVERSE...', 2.4); }
+function jefeSecretoAlEntrar(z) { if (PRG.f.final && SECRETOS.some(S => S.zona === z && !PRG.f.secretos[S.id] && (z !== 'azotea' || EPIS_HECHO('medialuna')))) fxNota('AQUÍ HAY ALGO QUE NO DEBERÍA MOVERSE...', 2.4); }

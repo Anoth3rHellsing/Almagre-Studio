@@ -39,9 +39,9 @@ Object.assign(ZONAS, {
   hotel: { nombre: 'HOTEL MEDIALUNA', sub: 'LA RECEPCIÓN', interior: true, x0: -400, x1: 400, z0: 300, z1: 520, cam: { zc: 420, zoom: 1.6, yc: -60, sy: 120 }, cx: [-150, 150],
     amb: 'casa', musica: 'casa', pinta: 'hotel',
     draw: (t, items) => drawHotel(t, { items, outside: [255, 236, 200], radioOn: true }) },
-  azotea: { nombre: 'LA AZOTEA DEL MEDIALUNA', sub: 'LA ANTENA DE LOLA', x0: -700, x1: 700, z0: 380, z1: 700, cam: { zc: 540, zoom: 1.9, yc: -60, sy: 150 }, cx: [-300, 300],
+  azotea: { nombre: 'LA AZOTEA DEL MEDIALUNA', sub: 'LA ANTENA DE LOLA', x0: -700, x1: 700, z0: 380, z1: 700, cam: { zc: 540, zoom: 1.6, yc: -60, sy: 150 }, cx: [-260, 260],
     amb: 'calle', musica: 'casa', pinta: 'hotel',
-    draw: (t, items) => drawAzotea(t, { items, night: G.hora > 19.5 || G.hora < 6.5, cityLit: .5, mast: 520, lights: G.hora > 19, kit: { on: true, ant: .6 } }) },
+    draw: (t, items) => azoteaJuego(t, items) },
   ulloa: { nombre: 'LA MANSIÓN ULLOA', sub: 'EL JARDÍN DE LOS FANTASMAS', x0: -1500, x1: 1500, z0: -1750, z1: -330, block: [[-900, -1150, 170]],
     cam: { sigue: 800, zc: 0, zoom: 1.7, yc: -60, sy: 160, cy: -170 }, cx: [-900, 900], amb: 'mansion', musica: 'mansion', pinta: 'ulloa',
     der: { a: 'ribera', x: -2400 },
@@ -58,8 +58,8 @@ Object.assign(ZONAS, {
 ZONAS.ribera.izq = { a: 'ulloa', x: 1450, z: -600 };
 /* la calle de siempre pasa a ser la renovada */
 ZONAS.calle.draw = (t, items) => drawCalleJuego(t, items);
-/* lo que aún no se puede visitar en el primer año: la azotea del Medialuna (con la antena de Lola) llega después de «Licencia para graznar» */
-const CERRADOS = { azotea: () => !EPIS_HECHO('graznar') ? 'LA PUERTA DE LA AZOTEA ESTÁ CERRADA CON LLAVE. DOÑA PAZ: "AHÍ ARRIBA NO SUBE NADIE, CIELO. TODAVÍA."' : null };
+/* lo que aún no se puede visitar: la azotea del Medialuna se abre en «Frecuencia Medialuna», cuando Lola tiene las piezas de la antena */
+const CERRADOS = { azotea: () => !EPIS_HECHO('medialuna') && !(casoHoy() === 'E2' && PRG.f.mSubir) ? 'LA PUERTA DE LA AZOTEA ESTÁ CERRADA CON LLAVE. DOÑA PAZ: "AHÍ ARRIBA NO SUBE NADIE, CIELO. TODAVÍA."' : null };
 /* ---------- pintar al entrar (una vez) ---------- */
 const PINTURAS = {
   teatro: ['ENCENDIENDO EL TEATRO PRINCIPAL', [() => teatroPaint()]],
@@ -134,7 +134,7 @@ function drawCalleJuego(t, items) {
   const night = G.hora < 6.5 ? 1 : clamp((G.hora - 18.6) / 2), q = { night, lod: 'auto', frontZ: CA.ZF - 46 };
   drawCalle(t, { items, teoX: () => G.R.x,
     facades: () => { facadesDraw(CALLE_R.blds, t, q); bill(CAX.molienda.S, CAX.molienda.x, 0, CA.ZF); const mg = PJ(CAX.molienda.x + 450, -150, CA.ZF); LGT(mg[0], mg[1], 520 * PS(CA.ZF), '255,190,110', .55);
-      hotelFacade(t, { night, lit: night > .3, litP: .5, neon: true }); },
+      const radio = EPIS_HECHO('medialuna') || !!ML.neon; hotelFacade(t, { night, lit: night > .3 || radio, litP: radio ? 1 : .5, neon: true, radioK: radio ? 1 : 0 }); },
     facadesMirror: () => { facadesMirror(CALLE_R.blds); billMirror(CAX.molienda.S, CAX.molienda.x, CA.ZF, .6); },
     floorFx: () => { aveAcera(); for (const x of entradasCalleX()) pasoCebra(x); } });
 }
@@ -172,7 +172,7 @@ function viasZona(L) {
   for (const [x, w, label, a, ax, az] of entradasZona()) L.push({ x, z: Z.z1, label, r: w, rz: 60, actor: null, accion: () => entraEn(a, ax, az) });
   for (const S of SALIDAS[G.zona] || []) L.push({ x: S.x, z: S.z, label: S.label, r: 110, rz: 90, actor: null, accion: () => entraEn(S.a, S.ax, S.az) });
 }
-/* entrar en un sitio: si aún no se puede (la azotea antes de «Licencia para graznar»), lo dice */
+/* entrar en un sitio: si aún no se puede (la azotea antes de «Frecuencia Medialuna»), lo dice */
 function entraEn(a, ax, az) { const cierre = CERRADOS[a] && CERRADOS[a](); if (cierre) { sfxNo(); decir([['narr', cierre]]); return; } sfxPuerta(); cambiaZona(a, ax, az); }
 /* ---------- las guaridas: en el mapa, con candado, y el episodio que las abrirá ---------- */
 const GUARIDAS = [
