@@ -43,7 +43,7 @@ window.P = {
         else if (i % 7 === 0 && g.st !== 'puddle') { if (Math.sign(dx) !== R.face) h.push(dx > 0 ? 'R' : 'L'); p.push('atk'); } }
       this.paso(h, p); } this.dialogos(); },
   /* el viaje rápido por las alcantarillas (el mapa): M, elegir la zona, E */
-  viajar(z) { if (G.zona === z) return; if (!mapaVisitada(z) || !MAPA_N[z]) return this.irZona(z); for (let i = 0; i < 60 && G.hs > 0; i++) this.paso(); this.paso([], ['mapa']); for (let i = 0; i < 30 && G.phase !== 'mapa'; i++) this.paso(); MAPA.sel = z; this.paso([], ['act']); this.dialogos(); if (G.zona !== z) throw new Error('el mapa no me lleva a ' + z); },
+  viajar(z) { if (G.zona === z) return; if (!mapaVisitada(z) || !MAPA_N[z] || mapaDe(G.zona) === z) return this.irZona(z); for (let i = 0; i < 60 && G.hs > 0; i++) this.paso(); this.paso([], ['mapa']); for (let i = 0; i < 30 && G.phase !== 'mapa'; i++) this.paso(); MAPA.sel = z; this.paso([], ['act']); this.dialogos(); if (G.zona !== z) throw new Error('el mapa no me lleva a ' + z); },
   /* las rutas entre zonas: por los bordes (de lado) y por las puertas */
   mapa: { ribera: { plaza: 'der', ulloa: 'izq' }, plaza: { ribera: 'izq', calle: 'der', teatro: ['puerta', 1900, 880, 'TEATRO'], cocina: ['puerta', -1900, 880, 'BRASA'] },
     calle: { plaza: 'izq', parque: 'der', molienda: ['puerta', CA.END - 230, 600, 'MOLIENDA'], hotel: ['puerta', HX, 620, 'MEDIALUNA'], estudio: ['puerta', 6300, 620, 'TEO'], piso: ['puerta', 7700, 620, 'FERMÍN'] },

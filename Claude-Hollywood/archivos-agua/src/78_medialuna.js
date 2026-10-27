@@ -259,7 +259,7 @@ Object.assign(ESC, {
     { d: 5.0, zona: 'parque', hora: 20.2, x: ESTQ.x, zoom: 2.4, zc: ESTQ.z, sy: 70,
       actores: t => [aFlota(ESTQ.x - 60, ESTQ.z, { coat: 'none', happy: true }, { bob: Math.sin(t * 5) * 1.4 }), ...[0, 1, 2].map(i => aPat(ESTQ.x + 40 + i * 34, ESTQ.z + 30, { happy: true }, { flip: true, y: Math.abs(Math.sin(t * 5 + i)) * 6 }))],
       subs: [[.6, 'narr', 'EN EL ESTANQUE, HASTA LOS PATITOS SE MECEN.']] },
-    { d: 5.4, zona: 'hotel', hora: 22.8, x: 60, zoom: 1.8, zc: 600, sy: 100, actores: () => [aNpc('paz', HL.PAZ.x, HL.PAZ.z, { happy: true, tears: true }, { y: HL.PAZ.y, flip: true })],
+    { d: 5.4, zona: 'hotel', hora: 22.8, x: 60, zoom: 1.8, zc: 600, sy: 100, al: () => { ML.completo = true; }, actores: () => [aNpc('paz', HL.PAZ.x, HL.PAZ.z, { happy: true, tears: true }, { y: HL.PAZ.y, flip: true })],
       subs: [[.5, 'paz', '¡Completo! ¡Por primera vez en veinte años!', { happy: true }]] },
     { d: 7.0, zona: 'calle', hora: 23.0, x: HX, zoom: .9, zc: 900, sy: 160, yc: -900, al: () => { ML.neon = true; },
       encima: t => fuegosML(t), fx: [[.6, () => sfxBoom()], [1.6, () => sfxBoom()], [2.6, () => sfxBoom()]], subs: [[.5, 'narr', 'RADIO MEDIALUNA · 88.8 · DESDE EL TEJADO DEL HOTEL']] },
