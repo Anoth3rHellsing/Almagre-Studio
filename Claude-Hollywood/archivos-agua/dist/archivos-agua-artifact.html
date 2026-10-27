@@ -20,10 +20,11 @@ canvas { display: block; width: 100%; height: 100%; background: #000; image-rend
 #bF { left: 53%; top: 2%; width: 6%; aspect-ratio: 1; font-size: 10px; }
 #bG { left: 61%; top: 2%; width: 6%; aspect-ratio: 1; font-size: 10px; }
 #bM { right: 24%; bottom: 8%; width: 8%; aspect-ratio: 1; font-size: 11px; }
+#bQ { right: 24%; bottom: 26%; width: 6%; aspect-ratio: 1; font-size: 14px; }
 </style>
 
 <div class="stage" id="stage"><canvas id="cv" tabindex="0" aria-label="Archivos de A.G.U.A.: el primer año de Ramiro Lagos, un juego por las calles de Almagre"></canvas>
-<div id="pad" aria-hidden="true"><div class="pb" id="dpad">✥</div><div class="pb" id="bA">GOLPE</div><div class="pb" id="bB">SALTO</div><div class="pb" id="bC">GIRO</div><div class="pb" id="bD">USAR</div><div class="pb" id="bM">MIGAS</div><div class="pb" id="bS">II</div><div class="pb" id="bF">ARCH.</div><div class="pb" id="bG">MAPA</div></div></div>
+<div id="pad" aria-hidden="true"><div class="pb" id="dpad">✥</div><div class="pb" id="bA">GOLPE</div><div class="pb" id="bB">SALTO</div><div class="pb" id="bC">GIRO</div><div class="pb" id="bD">USAR</div><div class="pb" id="bM">HERR.</div><div class="pb" id="bQ">⇄</div><div class="pb" id="bS">II</div><div class="pb" id="bF">ARCH.</div><div class="pb" id="bG">MAPA</div></div></div>
 <script>
 'use strict';
 /* =====================================================================
@@ -17291,8 +17292,94 @@ function bigWord(s, t, t0, t1, col = '#fff', o = {}) {
   pxText(ctx, s, x + p, y + p, p, '#000'); pxText(ctx, s, x, y, p, col, { shake: Math.floor(t * 18) }); ctx.restore(); T0();
 }
 
+/* =====================================================================
+   ESCENA 1 · CASA DE FERMÍN (0:00–0:56) y ESCENA 2 · LA MANSIÓN ULLOA (0:56–1:58)
+   ===================================================================== */
+const S1 = { END: 56.5 }, S2 = { A: 56.5, END: 118 };
+/* ---------- escena 1 ---------- */
+const S1_TV = [[8, 12.6, 'movie'], [21, 26, 'letter'], [30, 41.5, 'ad'], [46.8, 48, 'letter']];
+const s1Insert = t => { for (const [a, b, k] of S1_TV) if (t >= a && t < b) return k; return null; };
+function ferS1(t) {
+  const blink = (t * .37) % 1 < .05;
+  if (t < 12.6) return { x: 0, z: 448, y: 44, crop: 999, f: { blink, worry: true }, fear: .3, blanket: 1 };
+  if (t < 17.2) { const u = seg(t, 12.6, 12.9), d = 1 - seg(t, 16.4, 17.2); return { x: 0, z: 448, y: 44 + hop(seg(t, 12.6, 13.1), 30), crop: lerp(23, 5, u * d + (1 - d) * 0), f: { wide: true, mouthO: t < 13.6, melt: true }, fear: 1, blanket: 1 }; }
+  if (t < 48.4) { const big = t > 41.5 && t < 47; return { x: 0, z: 448, y: 44, f: { wide: big || t < 19, mouthO: t > 42 && t < 43.2, worry: !big, blink: !big && blink, sweat: big }, fear: big ? 1 : .4, blanket: 1 }; }
+  if (t < 49.4) { const u = seg(t, 48.4, 49.4); return { x: lerp(0, -175, u), z: lerp(448, 440, u), y: lerp(44, 56, u) + hop(u, 36), f: { wide: true, legL: 2, legR: 2 }, fear: .2, flip: true }; }
+  return { x: -175, z: 440, y: 56, f: { arms: 'phone', worry: true, flat: t > 52.2, blink }, fear: .8, flip: true };
+}
+function camS1(t) {
+  const F = (d, o = {}) => encuadre(o.x ?? 0, 448, d, { ys: -100, sy: 40, cy: -130, ...o });
+  if (t < 8) return camKeys(t, [[0, { x: 0, y: -150, z: -150, zoom: 1.12, ty: 50 }], [8, { x: 0, y: -132, z: -40, zoom: 1.45, ty: 64 }]]);
+  if (t < 20) return camKeys(t, [[12.6, F(360, { x: 10 })], [20, F(310, { x: 20 })]]);
+  if (t < 30) return camKeys(t, [[26, F(300)], [30, F(270)]]);
+  if (t < 48) return camKeys(t, [[41.5, F(320)], [46.8, F(240, { sy: 30 })]]);
+  return camKeys(t, [[48, encuadre(-90, 444, 520, { ys: -100, sy: 60, cy: -140 })], [53.4, encuadre(-150, 440, 380, { ys: -110, sy: 50, cy: -140 })]]);
+}
+function scene1(t) {
+  const ins = s1Insert(t);
+  if (ins === 'movie') return tvInsert(t, (g, w, h, tt) => showMovie(g, w, h, tt, { door: seg(t, 8.5, 11), flash: t > 11.55 && t < 11.75 ? 1 : 0, face: t > 11.6 ? 1 : 0, title: t < 9.5 }));
+  if (ins === 'letter') return letterInsert(t, t < 30 ? eio(seg(t, 21, 21.6)) : 1);
+  if (ins === 'ad') return tvInsert(t, (g, w, h, tt) => showAd(g, w, h, tt, seg(t, 30.2, 40)));
+  if (t >= 53.4) { black(); const f = flashAt(t, [53.45]); if (f > 0) fadeTo('rgba(230,236,255,1)', f); bigWord('¡PUM!', t, 53.45, 56.5, '#ffe08a', { size: 26 }); return; }
+  const B = ferS1(t), tvFl = .55 + .3 * N2(t * 4, 2) + (t > 11.6 && t < 13 ? .6 : 0);
+  salaShot(t, 'casa', camS1(t), { night: .9, moon: false, room: { tv: tvFl, tvCol: t > 30 && t < 42 ? '255,140,200' : '140,180,255', phoneUp: t > 49.4,
+    onSofa: () => { if (B.blanket) { const x = B.x + trem(t, B.fear), hp = PJ(0, -88, B.z - 6), hs = PS(B.z - 6); ctx.fillStyle = 'rgb(22,10,14)'; ctx.beginPath(); ctx.ellipse(hp[0], hp[1], 22 * hs, 11 * hs, 0, 0, TAU); ctx.fill(); pxDraw('fermin', B.f, x, B.y, B.z, { crop: B.crop }); bill(KX.blanket, 0, -42, B.z - 6, { k: .8 }); } } },
+    cast: () => { if (!B.blanket) ferPut(t, B); } });
+}
+/* ---------- escena 2: la colina ---------- */
+const S2_FLASH = [60.2, 66.0, 88.6, 115.55];
+function ferS2(t) {
+  const P = [[74, -760, -2060], [80.5, -170, -2010], [99.5, -170, -2010], [101.5, -60, -1900], [102.6, 0, -1780], [108.5, 0, -300], [110.5, 0, -40, 80], [112.5, 0, -40, 80], [114.6, 0, 140, 80]], R = route(t, P);
+  if (t < 74 || t > 114.6) return { hide: true };
+  const scared = t > 88 && t < 92;
+  return { x: R.x, z: R.z, y: R.y, f: { ...(R.moving ? legs(t) : {}), arms: 'torch', wide: scared || t > 110.5, worry: !scared, blink: (t * .4) % 1 < .05, mouthO: scared && t < 90, back: t > 100.5 && t < 114.6 }, fear: R.moving ? .25 : .8, flip: R.dir < 0, back: t > 100.5 };
+}
+const sevS2 = t => ({ x: -40 + 110 * eio(seg(t, 98.6, 99.6)), z: -2000, y: 0, f: { umbrella: true, lantern: t < 96, happy: (t > 77.4 && t < 79.5) || (t > 94.5 && t < 96.5), card: t > 96.2 && t < 98.6, blink: (t * .3) % 1 < .05, wide: t > 81 && t < 82 } });
+function camS2(t) {
+  const two = d => encuadre(-105, -2005, d, { ys: -60, sy: 130, cy: -170 }), follow = tt => { const B = ferS2(tt); return encuadre(B.x * .5, B.z, 640, { ys: -60, sy: 190, cy: -270 }); };
+  if (t < 80.5) return camKeys(t, [[56.5, { x: 0, y: -1480, z: -1100, zoom: 1.3, ty: 50 }], [62, { x: -200, y: -1150, z: -1500, zoom: 1.08, ty: 40 }], [68.5, { x: -650, y: -720, z: -1350, zoom: 1.0, ty: 10 }], [73.5, encuadre(-380, -2020, 900, { ys: -60, sy: 170, cy: -220 })], [80.5, two(470)]]);
+  if (t < 99.5) return camKeys(t, [[80.5, two(470)], [99.5, two(400)]]);
+  if (t < 101.5) return camKeys(t, [[99.5, two(400)], [101.5, follow(101.5)]]);
+  if (t < 109.5) return follow(t);
+  return camKeys(t, [[109.5, follow(109.5)], [111, encuadre(0, -40, 560, { ys: -135, sy: 120, cy: -230 })], [117, encuadre(0, -40, 430, { ys: -135, sy: 110, cy: -220 })]]);
+}
+function extRoomsNight(t, o = {}) {
+  return {
+    bib: { fire: 1, evaristo: () => pxDraw('evaristo', { ph: Math.floor(t * 4) % 4, blink: (t * .3) % 1 < .05 }, BIB.chair.x, 50, BIB.chair.z - 10) },
+    gal: { cast: () => { const u = ((t - 58) / 9) % 1; if (u > 0 && u < .8) { put(240, () => pxDraw('pituca', { ph: Math.floor(t * 6) % 4, laugh: true }, lerp(-500, 500, u / .8), 50, 240)); ghostGlow(lerp(-500, 500, u / .8), -110, 240, 1); } } },
+    com: { candles: .8 }, alc: { rock: Math.sin(t * 1.6) * .14 }, mus: {},
+    ...o,
+  };
+}
+function scene2(t) {
+  const fl = flashAt(t, S2_FLASH), B = ferS2(t), S = sevS2(t), door = t < 111 ? 0 : t < 115.5 ? eio(seg(t, 111, 112.4)) * .9 : Math.max(0, .9 * (1 - seg(t, 115.4, 115.6)));
+  const hh = t < 116.4 ? [23, 58 + Math.floor(seg(t, 56.5, 116.4) * 2)] : [0, 0];
+  camSet(camS2(t)); black();
+  drawMansionExt(t, { time: hh, flash: fl, doorOpen: door, night: .84, rooms: extRoomsNight(t),
+    cast: () => { put(S.z, () => { pxShadow('severino', S.x, S.z); pxDraw('severino', S.f, S.x, 0, S.z); }); const L = PJ(S.x + 46, -70, S.z); if (S.f.lantern) { noxCircle(L[0], L[1], 160 * PS(S.z), .8, .2); LGT(L[0], L[1], 150 * PS(S.z), '255,200,120', .5); }
+      if (!B.hide) { ferPut(t, B); const C = ferTorch(B, [B.back ? 0 : B.flip ? -.9 : .9, B.back ? -.12 : .05], [{ t: 'h', y: 0, x0: -3000, x1: 3000, z0: -3000, z1: 0 }, { t: 'vz', z: 0, x0: -1650, x1: 1650, y0: -1000, y1: 0 }]); torchLight(C); } } });
+  postFx(t, { tone: [206, 210, 236], vig: .76 });
+}
 
-return { vestPaint, drawVestibulo, bibPaint, drawBiblioteca, comPaint, drawComedor, musPaint, drawMusica, galPaint, drawGaleria, alcPaint, drawAlcoba, drawPituca, sotPaint, drawSotano, casaPaint, drawCasa, fachadaPaint, drawFachada, drawJardin, drawMansionExt, pianoPaint };
+/* =====================================================================
+   ARCHIVOS DE A.G.U.A. · ADAPTADOR DE LA MANSIÓN ULLOA (va dentro del ámbito ULLOA, con «¡Tiembla, Fermín!»)
+   salaJuego(t, id, items, o): una sala de la mansión como en salaShot (la noche, la luna por las ventanas), pero sin cámara
+     ni postFx (los pone el juego) y con lo que meta el juego (Ramiro, las gotas, los fantasmas) en la lista de profundidad.
+   mansionJuego(t, items, o): la fachada y el jardín, con las salas detrás de cada ventana y el juego en el jardín.
+   fantasmaJuego(t, id, x, z, o): un fantasma Ulloa flotando, con su halo (para meterlo en items).
+   ===================================================================== */
+function salaJuego(t, id, items, o = {}) {
+  const S = SALAS[id]; black(); lightsBegin(); noxBegin();
+  S.draw(t, o.room || {});
+  items(put);
+  const M = S.moon(); moonHoles(M, o.moonK ?? .7);
+  flush(); noxApply(o.night ?? .78); lightsComp(0); moonGlow(M, o.moonG ?? .14); lightsComp(1);
+}
+function mansionJuego(t, items, o = {}) { drawMansionExt(t, { time: [23, 40], night: .8, rain: 0, doorOpen: 1, rooms: extRoomsNight(t), ...o, cast: () => items(put) }); }
+function fantasmaJuego(t, id, x, z, o = {}) { ghostPut(t, id, { x, z, y: o.y ?? 30, f: o.f, flip: o.flip, seed: x * .01 }); }
+
+
+return { vestPaint, drawVestibulo, bibPaint, drawBiblioteca, comPaint, drawComedor, musPaint, drawMusica, galPaint, drawGaleria, alcPaint, drawAlcoba, drawPituca, sotPaint, drawSotano, casaPaint, drawCasa, fachadaPaint, drawFachada, drawJardin, drawMansionExt, pianoPaint, salaJuego, mansionJuego, fantasmaJuego, VES, BIB, COM, MUS, GAL, ALC, SOT, MAN };
 })();
 const MEDIALUNA = (() => {
 /* =====================================================================
@@ -17414,7 +17501,10 @@ function zonaLimita(A) {
 const camLim = Z => Z.cx || [Z.x0 + 200, Z.x1 - 200];
 /* la cámara: sigue a Ramiro de lado (y, en la Reserva, hacia el fondo) dentro de los topes de la zona; zcam: la cámara adelantada a esa z */
 function camZona(x, zR, k = 0) {
-  const Z = ZN(), C = Z.cam, lim = camLim(Z), cx = clamp(x, lim[0], lim[1]), zc = C.zc - (C.zcam || 0), c = fr(cx, zc, C.zoom * (1 + k), C.yc, C.sy);
+  const Z = ZN(), C = Z.cam, lim = camLim(Z), cx = clamp(x, lim[0], lim[1]), zc = C.zc - (C.zcam || 0);
+  if (C.cz != null) return frZ(cx, C.cz, C.zc, C.zoom * (1 + k), C.yc - (Z.suelo || 0), C.sy, C.cy);
+  if (C.sigue) return frZ(cx, zR - C.sigue, zR, C.zoom * (1 + k), C.yc, C.sy, C.cy);
+  const c = fr(cx, zc, C.zoom * (1 + k), C.yc, C.sy);
   if (C.zcam) c.z = C.zcam;   // la playa: la cámara, sobre el paseo, por detrás de la barandilla (que así no tapa la arena)
   if (C.followZ) c.z = clamp(zR - C.zc + 120, -400, 700);
   return c;
@@ -17441,6 +17531,150 @@ function nocheVelo(zona) {
   if (c !== '255,170,120') { const p = devAt(G.R.x, 40, G.R.z), r = H * .45, g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); ctx.globalCompositeOperation = 'screen'; g.addColorStop(0, `rgba(255,214,150,${k * .35})`); g.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); }   // solo el cuadrado de la luz: rellenar todo el lienzo cuesta el doble
   ctx.restore(); T0();
 }
+
+/* =====================================================================
+   ARCHIVOS DE A.G.U.A. · LOS LUGARES DE LA SERIE (todos los decorados hechos, para pasear por ellos)
+   Se suman a ZONAS sin tocar su código: cada uno es el decorado de una película, con su franja para andar y su cámara.
+     · por la plaza: EL TEATRO PRINCIPAL (Ramiro pisa las tablas, a 1,10 m sobre la sala) y, detrás, ENTRE BAMBALINAS;
+     · por la calle Almagre: la cocina de BRASA Y BRUMA, EL ESTUDIO DE TEO, EL 4.º B (el piso de Fermín) y el HOTEL MEDIALUNA
+       (con su azotea, donde Lola tiene la antena);
+     · más allá de la Ribera, por el camino del oeste: LA MANSIÓN ULLOA (el jardín y siete salas, con sus tres fantasmas).
+   Cada uno se pinta la primera vez que se entra (pinta), con el fundido en negro y un rótulo; luego queda pintado.
+   Las guaridas de los villanos y lo que aún no ha pasado en el primer año (la casita de Tito llega con «Algo que traer»)
+   salen en el mapa con candado: GUARIDAS. Se abrirán con los episodios jugables.
+   Cámaras: fr() pone la cámara en z 0; con cam.cz va en esa z (el teatro, desde la platea) y con cam.sigue va a esa
+   distancia por delante de Ramiro (el jardín de la mansión, que es muy hondo). suelo: la altura del suelo sobre y 0
+   (las tablas del teatro): todo lo del juego se dibuja con la cámara bajada esa altura.
+   ===================================================================== */
+const frZ = (x, cz, zc, zoom, yc, sy, cy = -150) => ({ x, y: cy, z: cz, zoom, ty: sy - (yc - cy) * FOC * zoom / Math.max(50, zc - cz) });
+/* lo del juego sobre un suelo alto: cada dibujo con la cámara más baja (es lo mismo que subirlo, también en perspectiva) */
+const elevado = (items, dy) => put_ => items((z, f) => put_(z, () => { CAM.y += dy; try { f(); } finally { CAM.y -= dy; } }));
+/* una sala de la mansión: x de x0 a x1, la fachada en z 0 detrás de la cámara, el fondo en zb */
+const salaUlloa = (id, R, nombre, sub, o = {}) => ({ nombre, sub, interior: true, ulloa: true, x0: R.x0 + 70, x1: R.x1 - 70, z0: o.z0 ?? 170, z1: o.z1 ?? Math.min(R.zb - 230, 620),
+  cam: { cz: -330, zc: 420, zoom: o.zoom ?? 1.9, yc: -60, sy: 150, cy: -200 }, cx: o.cx ?? [R.x0 + 380, R.x1 - 380], amb: 'mansion', musica: 'mansion', pinta: 'ulloa', block: o.block,
+  draw: (t, items) => ULLOA.salaJuego(t, id, items, { room: o.room ? o.room(t) : {}, night: .74 }) });
+Object.assign(ZONAS, {
+  teatro: { nombre: 'EL TEATRO PRINCIPAL', sub: 'SOBRE LAS TABLAS', interior: true, x0: -900, x1: 900, z0: 1620, z1: 2300, suelo: 110,
+    cam: { cz: 1330, zc: 1900, zoom: 1.6, yc: -60, sy: 140, cy: -300 }, cx: [-420, 420], amb: 'teatro', musica: 'teatro', pinta: 'teatro',
+    abajo: { a: 'plaza', x: 1700, z: 860 },
+    draw: (t, items) => drawTeatro(t, { items: elevado(items, 110), curtain: 1, house: .35, wash: { col: [255, 236, 210], k: .55 }, screen: 'logo', foot: .8, audience: false, ...(G.zonaOpt.teatro || {}) }) },
+  bastidores: { nombre: 'ENTRE BAMBALINAS', sub: 'EL TEATRO PRINCIPAL', interior: true, x0: -1050, x1: 1050, z0: 430, z1: 960, cam: { zc: 680, zoom: 2.2, yc: -60, sy: 150 }, cx: [-750, 750],
+    amb: 'teatro', musica: 'teatro', pinta: 'teatro',
+    draw: (t, items) => drawBastidores(t, { items, murmur: 0, cue: 'verde' }) },
+  cocina: { nombre: 'BRASA Y BRUMA', sub: 'LA COCINA', interior: true, x0: -620, x1: 720, z0: 250, z1: 400, cam: { zc: 330, zoom: 1.3, yc: -60, sy: 110 }, cx: [-250, 350],
+    amb: 'cocina', musica: 'cocina', pinta: 'cocina',
+    draw: (t, items) => drawCocina(t, { items }) },
+  estudio: { nombre: 'EL ESTUDIO DE TEO', sub: 'CALLE ALMAGRE, 3', interior: true, x0: -500, x1: 640, z0: 360, z1: 570, cam: { zc: 470, zoom: 1.6, yc: -60, sy: 115 }, cx: [-200, 340],
+    amb: 'casa', musica: 'casa', pinta: 'estudio',
+    draw: estudioDia },
+  piso: { nombre: 'EL CUARTO B', sub: 'EL PISO DE FERMÍN', interior: true, x0: -290, x1: 300, z0: 160, z1: 470, cam: { zc: 330, zoom: 1.6, yc: -60, sy: 115 }, cx: [-120, 130],
+    amb: 'casa', musica: 'casa', pinta: 'piso',
+    draw: (t, items) => drawPiso(t, { items, night: G.hora > 19 || G.hora < 7 ? .5 : 0, lamp: 1, tv: 0 }) },
+  hotel: { nombre: 'HOTEL MEDIALUNA', sub: 'LA RECEPCIÓN', interior: true, x0: -400, x1: 400, z0: 300, z1: 520, cam: { zc: 420, zoom: 1.6, yc: -60, sy: 120 }, cx: [-150, 150],
+    amb: 'casa', musica: 'casa', pinta: 'hotel',
+    draw: (t, items) => drawHotel(t, { items, outside: [255, 236, 200], radioOn: true }) },
+  azotea: { nombre: 'LA AZOTEA DEL MEDIALUNA', sub: 'LA ANTENA DE LOLA', x0: -700, x1: 700, z0: 380, z1: 700, cam: { zc: 540, zoom: 1.9, yc: -60, sy: 150 }, cx: [-300, 300],
+    amb: 'calle', musica: 'casa', pinta: 'hotel',
+    draw: (t, items) => drawAzotea(t, { items, night: G.hora > 19.5 || G.hora < 6.5, cityLit: .5, mast: 520, lights: G.hora > 19, kit: { on: true, ant: .6 } }) },
+  ulloa: { nombre: 'LA MANSIÓN ULLOA', sub: 'EL JARDÍN DE LOS FANTASMAS', x0: -1500, x1: 1500, z0: -1750, z1: -330, block: [[-900, -1150, 170]],
+    cam: { sigue: 800, zc: 0, zoom: 1.7, yc: -60, sy: 160, cy: -170 }, cx: [-900, 900], amb: 'mansion', musica: 'mansion', pinta: 'ulloa',
+    der: { a: 'ribera', x: -2400 },
+    draw: (t, items) => ULLOA.mansionJuego(t, items) },
+  vestibulo: salaUlloa('ves', ULLOA.VES, 'EL VESTÍBULO', 'LA MANSIÓN ULLOA', { z1: 520, cx: [-80, 80] }),
+  biblioteca: salaUlloa('bib', ULLOA.BIB, 'LA BIBLIOTECA', 'LA MANSIÓN ULLOA', { room: t => ({ fire: 1 }) }),
+  comedor: salaUlloa('com', ULLOA.COM, 'EL COMEDOR', 'LA MANSIÓN ULLOA', { room: t => ({ candles: .9 }) }),
+  musica: salaUlloa('mus', ULLOA.MUS, 'EL SALÓN DE MÚSICA', 'LA MANSIÓN ULLOA'),
+  galeria: salaUlloa('gal', ULLOA.GAL, 'LA GALERÍA DE RETRATOS', 'LA MANSIÓN ULLOA', { z0: 140, z1: 300 }),
+  alcoba: salaUlloa('alc', ULLOA.ALC, 'LA ALCOBA', 'LA MANSIÓN ULLOA', { cx: [-20, 20] }),
+  sotano: salaUlloa('sot', ULLOA.SOT, 'EL SÓTANO', 'LA MANSIÓN ULLOA (CON UN PALMO DE AGUA)'),
+});
+/* la Ribera sigue hacia el oeste: el camino de la Mansión Ulloa */
+ZONAS.ribera.izq = { a: 'ulloa', x: 1450, z: -600 };
+/* ---------- pintar al entrar (una vez) ---------- */
+const PINTURAS = {
+  teatro: ['ENCENDIENDO EL TEATRO PRINCIPAL', [() => teatroPaint()]],
+  cocina: ['PULIENDO EL ACERO DE BRASA Y BRUMA', [() => cocinaPaint()]],
+  estudio: ['ABRIENDO LA PERSIANA DE TEO', [() => estudioNochePaint()]],
+  piso: ['ORDENANDO EL CUARTO B', [() => pisoPaint()]],
+  hotel: ['ENCENDIENDO EL NEÓN DEL MEDIALUNA', [() => hotelPaintJuego(), () => azoteaPaint()]],
+  ulloa: ['DESPERTANDO A LOS ULLOA', ['vestPaint', 'bibPaint', 'comPaint', 'musPaint', 'galPaint', 'alcPaint', 'sotPaint', 'fachadaPaint'].map(f => () => ULLOA[f]())],
+};
+const PINTADO = {};
+/* el hotel de «Frecuencia Medialuna»: su vestíbulo (cuadros, plantas, el sofá) va en el ámbito MEDIALUNA, porque su vestibuloPaint
+   se llama igual que el de «Planta 99»; aquí se pinta lo mismo que hotelPaint, con el bueno */
+function hotelPaintJuego() {
+  HLX.front = paintHotelFront();
+  HLX.wall = paintWallpaper(880, 290, [150, 92, 96], 881); HLX.wallS = paintWallpaper(670, 290, [136, 82, 88], 882);
+  HLX.wains = matWood(880, 90, { seed: 883, c: [90, 56, 40], plank: 90 }); HLX.floor = matParquet(880, 670, { seed: 884 }); HLX.ceil = matPlaster(880, 670, { seed: 885, c: [220, 200, 180] });
+  HLX.keys = paintKeyBoard(); HLX.walnut = matWood(380, 80, { seed: 886, c: [110, 64, 40], plank: 80 });
+  for (const T_ of [HLX.wall, HLX.wallS, HLX.floor]) texShade(T_, [150, 100, 90], .2);
+  MEDIALUNA.vestibuloPaint();
+}
+function lobbyDecor(t, o) { return MEDIALUNA.lobbyDecor(t, o); }
+/* PINTADO[k]: cuántos pasos lleva; el fundido pinta uno por paso de simulación (y enseña cuánto falta), asegura() los que queden */
+const porPintar = z => { const k = ZONAS[z] && ZONAS[z].pinta; return k && (PINTADO[k] || 0) < PINTURAS[k][1].length ? k : null; };
+function pintaPaso(k) { const i = PINTADO[k] || 0; PINTURAS[k][1][i](); PINTADO[k] = i + 1; return (i + 1) / PINTURAS[k][1].length; }
+function asegura(z) { let k; while ((k = porPintar(z))) pintaPaso(k); }
+/* el estudio de Teo: el de «¿Para llevar?» (los muebles de la noche), con el sol de la mañana del primer capítulo; de noche, su neón */
+/* el polvo del motor (dustPut) parpadea con el reloj de la película, T: aquí es el del mundo */
+let T = 0;
+function estudioDia(t, items) {
+  T = t;
+  const noche = G.hora > 20 || G.hora < 6.5; estudioSol(noche); SOL.on = 1; SOL.ambA = noche ? .25 : 0; lightsBegin(); T0();
+  drawEstudioN(t, { items, lamp: noche ? 1 : 0, clock: horaTxt(G.hora), clockBlink: false });
+  if (noche) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(150,156,206)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  lightsComp(0);
+}
+/* ---------- las puertas y los postes que llevan a cada sitio ----------
+   un poste indicador (en las calles: las puertas de verdad quedan al fondo, tras la calzada) o una puerta en un interior */
+const VIAS = {
+  plaza: [{ x: 1700, z: 880, a: 'teatro', ax: 0, az: 1650, rotulo: 'TEATRO PRINCIPAL', col: [150, 30, 44] }],
+  calle: [{ x: 6700, z: 470, a: 'cocina', ax: 650, az: 330, rotulo: 'BRASA Y BRUMA', col: [40, 40, 46] }, { x: 8300, z: 470, a: 'estudio', ax: 560, az: 420, rotulo: 'PORTAL 3 · TEO', col: [120, 70, 46] },
+    { x: 8850, z: 470, a: 'piso', ax: -250, az: 300, rotulo: 'PORTAL 4 · CUARTO B', col: [96, 60, 110] }, { x: 10700, z: 470, a: 'hotel', ax: -330, az: 400, rotulo: 'HOTEL MEDIALUNA', col: [60, 40, 90] }],
+  ribera: [{ x: -2250, z: 620, a: 'ulloa', ax: 1400, az: -600, rotulo: 'MANSIÓN ULLOA ←', col: [60, 56, 70], soloPoste: true }],
+};
+/* las salidas de los interiores nuevos (y de una sala a otra en la mansión) */
+const SALIDAS = {
+  teatro: [{ x: 880, z: 1900, label: 'IR ENTRE BAMBALINAS', a: 'bastidores', ax: 0, az: 900 }, { x: -880, z: 1700, label: 'BAJAR A LA PLAZA', a: 'plaza', ax: 1700, az: 820 }],
+  bastidores: [{ x: 0, z: 960, label: 'SALIR AL ESCENARIO', a: 'teatro', ax: 700, az: 1900 }],
+  cocina: [{ x: 680, z: 400, label: 'SALIR A LA CALLE', a: 'calle', ax: 6700, az: 520 }],
+  estudio: [{ x: 600, z: 560, label: 'SALIR A LA CALLE', a: 'calle', ax: 8300, az: 520 }],
+  piso: [{ x: -260, z: 470, label: 'SALIR A LA CALLE', a: 'calle', ax: 8850, az: 520 }],
+  hotel: [{ x: -380, z: 420, label: 'SALIR A LA CALLE', a: 'calle', ax: 10700, az: 520 }, { x: 380, z: 500, label: 'SUBIR A LA AZOTEA', a: 'azotea', ax: 0, az: 420 }],
+  azotea: [{ x: 0, z: 380, label: 'BAJAR A LA RECEPCIÓN', a: 'hotel', ax: 300, az: 460 }],
+  ulloa: [{ x: 0, z: -360, label: 'ENTRAR EN LA MANSIÓN', a: 'vestibulo', ax: 0, az: 200 }],
+  vestibulo: [{ x: 0, z: 170, label: 'SALIR AL JARDÍN', a: 'ulloa', ax: 0, az: -420 }, { x: -370, z: 400, label: 'A LA BIBLIOTECA', a: 'biblioteca', ax: 450, az: 400 }, { x: 370, z: 400, label: 'AL COMEDOR', a: 'comedor', ax: -450, az: 400 },
+    { x: 0, z: 520, label: 'SUBIR LA ESCALERA', a: 'galeria', ax: 0, az: 200 }, { x: -330, z: 230, label: 'BAJAR AL SÓTANO', a: 'sotano', ax: -620, az: 300 }],
+  biblioteca: [{ x: 520, z: 400, label: 'AL VESTÍBULO', a: 'vestibulo', ax: -300, az: 400 }],
+  comedor: [{ x: -520, z: 400, label: 'AL VESTÍBULO', a: 'vestibulo', ax: 300, az: 400 }],
+  galeria: [{ x: 0, z: 140, label: 'BAJAR AL VESTÍBULO', a: 'vestibulo', ax: 0, az: 470 }, { x: -570, z: 220, label: 'AL SALÓN DE MÚSICA', a: 'musica', ax: 450, az: 400 }, { x: 570, z: 220, label: 'A LA ALCOBA', a: 'alcoba', ax: -200, az: 400 }],
+  musica: [{ x: 520, z: 400, label: 'A LA GALERÍA', a: 'galeria', ax: -450, az: 220 }],
+  alcoba: [{ x: -270, z: 400, label: 'A LA GALERÍA', a: 'galeria', ax: 450, az: 220 }],
+  sotano: [{ x: -720, z: 300, label: 'SUBIR AL VESTÍBULO', a: 'vestibulo', ax: -260, az: 260 }],
+};
+function viasZona(L) {
+  for (const V of VIAS[G.zona] || []) L.push({ x: V.x, z: V.z + 40, label: V.soloPoste ? `IR A LA ${ZONAS[V.a].nombre.replace(/^LA /, '')}` : `ENTRAR: ${ZONAS[V.a].nombre}`, r: 90, rz: 80,
+    actor: { z: V.z, draw: () => posteDraw(V.x, V.z, V.rotulo, V.col) }, accion: () => { sfxPuerta(); cambiaZona(V.a, V.ax, V.az); } });
+  for (const S of SALIDAS[G.zona] || []) L.push({ x: S.x, z: S.z, label: S.label, r: 110, rz: 90, actor: { z: S.z + 1, draw: () => salidaDraw(S.x, S.z) }, accion: () => { sfxPuerta(); cambiaZona(S.a, S.ax, S.az); } });
+}
+/* el poste: hierro verde de Almagre, un rótulo con el color del sitio y una flecha */
+function posteDraw(x, z, rotulo, col) {
+  box3({ x0: x - 5, x1: x + 5, y0: -250, y1: 0, z0: z - 5, z1: z + 5 }, { front: [40, 70, 56], left: [30, 54, 44], top: [60, 96, 76] });
+  const w = Math.max(150, rotulo.length * 15 + 30), P = poly3([[x - w / 2, -250, z - 7], [x + w / 2, -250, z - 7], [x + w / 2, -200, z - 7], [x - w / 2, -200, z - 7]]);
+  if (P) { ctx.fillStyle = cssc(col); ctx.fill(P); ctx.strokeStyle = 'rgb(236,214,150)'; ctx.lineWidth = Math.max(1, 2 * PS(z)); ctx.stroke(P); }
+  const c = toPx(PJ(x, -225, z - 8)), k = PS(z) * U; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(246,236,206)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.max(7, Math.round(19 * k))}px "Space Mono", monospace`; ctx.fillText(rotulo, c[0], c[1]); ctx.restore(); T0();
+  box3({ x0: x - 16, x1: x + 16, y0: -8, y1: 0, z0: z - 16, z1: z + 16 }, { front: [40, 70, 56], top: [60, 96, 76] });
+}
+/* la salida de un interior: un felpudo con una flecha que brilla un poco */
+function salidaDraw(x, z) { const q = [PJ(x - 60, -.5, z - 30), PJ(x + 60, -.5, z - 30), PJ(x + 60, -.5, z + 30), PJ(x - 60, -.5, z + 30)]; ctx.fillStyle = 'rgba(120,80,50,.75)'; ctx.fill(pPolys([q])); cosaBrillo(x, 4, z, '255,236,180'); }
+/* ---------- las guaridas: en el mapa, con candado, y el episodio que las abrirá ---------- */
+const GUARIDAS = [
+  ['LA GUARIDA DEL DOCTOR BEIGE', 'LICENCIA PARA GRAZNAR'], ['LA ISLA DEL DOCTOR BEIGE', 'LICENCIA PARA GRAZNAR'], ['EL CRÁTER DEL BARÓN SECAMANOS', 'SOLO SE NADA DOS VECES'],
+  ['CIUDAD REJILLA Y RADIO MEDIALUNA', 'FRECUENCIA MEDIALUNA'], ['LA PLANTA 30 DE SINERGIA', 'FERMÍN, SIN SUSTOS'], ['LA JUNTA DE REJILLA', 'DESDE REJILLA CON AMOR'],
+  ['EL BALNEARIO DE TÉMPANO', 'AL SERVICIO SECRETO DEL ESTANQUE'], ['LA TORRE DE LA PLANTA 99', 'PLANTA 99'], ['LA BÓVEDA DEL PATO DE ORO', 'EL PATO DE ORO'],
+  ['LA PRESA Y A.L.M.A.', 'AGUA PASADA'], ['LA CASITA DE TITO (AÚN NO HA LLEGADO)', 'ALGO QUE TRAER'],
+];
 
 /* =====================================================================
    ARCHIVOS DE A.G.U.A. · LOS SPRITES DEL JUEGO (del arcade de «Agua pasada», sobre el motor de escenarios)
@@ -17545,7 +17779,7 @@ function reflejoSpr(c, x, y, z, o, t) {
 const DT = 1 / 60;
 /* ---------- entrada ---------- */
 const KEYMAP = { ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', ArrowUp: 'U', KeyW: 'U', ArrowDown: 'D', KeyS: 'D',
-  KeyJ: 'atk', KeyZ: 'atk', KeyK: 'jump', KeyX: 'jump', Space: 'jump', KeyL: 'spc', KeyC: 'spc', KeyE: 'act', Enter: 'act', KeyI: 'miga', KeyV: 'miga', KeyM: 'mapa',
+  KeyJ: 'atk', KeyZ: 'atk', KeyK: 'jump', KeyX: 'jump', Space: 'jump', KeyL: 'spc', KeyC: 'spc', KeyE: 'act', Enter: 'act', KeyI: 'miga', KeyV: 'miga', KeyQ: 'herr', KeyM: 'mapa',
   KeyP: 'pause', Escape: 'pause' };
 const IN = { held: {}, press: {}, pad: {}, touch: {} };
 function inDown(a) { if (!IN.held[a]) IN.press[a] = true; IN.held[a] = true; }
@@ -17557,7 +17791,7 @@ addEventListener('blur', () => { for (const k in IN.held) IN.held[k] = false; })
 function padPoll() {
   const ps = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of ps) if (q && q.connected) { p = q; break; } if (!p) return;
   const b = i => !!(p.buttons[i] && p.buttons[i].pressed), ax = p.axes[0] || 0, ay = p.axes[1] || 0;
-  const st = { L: b(14) || ax < -.4, R: b(15) || ax > .4, U: b(12) || ay < -.4, D: b(13) || ay > .4, jump: b(0), atk: b(2), spc: b(1), act: b(3), miga: b(5) || b(7), mapa: b(4), pause: b(9), archivo: b(8) };
+  const st = { L: b(14) || ax < -.4, R: b(15) || ax > .4, U: b(12) || ay < -.4, D: b(13) || ay > .4, jump: b(0), atk: b(2), spc: b(1), act: b(3), miga: b(5) || b(7), herr: b(6), mapa: b(4), pause: b(9), archivo: b(8) };
   for (const a in st) { if (st[a] && !IN.pad[a]) inDown(a); if (!st[a] && IN.pad[a]) inUp(a); IN.pad[a] = st[a]; }
 }
 /* lo que el paso actual ve: held = mantenido; hit = pulsado desde el paso anterior */
@@ -17650,6 +17884,7 @@ const ramPega = R => R.st === 'atk' && R.atk && R.stT >= R.atk.act[0] && R.stT <
 /* recibir: empujón, parpadeo; dos golpes seguidos o uno fuerte lo tumban */
 function ramRecibe(R, dmg, dir, o = {}) {
   if (G.t < R.inv || R.st === 'down' || R.st === 'getup' || !R.alive) return false;
+  if (R.paraguas) { HT.aguante = Math.max(0, HT.aguante - PARAGUAS.golpe); sfxPlic(); fxOno('¡PLIC!', R.x, 110, R.z, '#ffffff', .5); R.inv = G.t + .25; return false; }   // el paraguas lo para todo mientras aguante
   if (DEBUG.god) dmg = 0;
   R.hp = Math.max(0, R.hp - dmg); R.flash = G.t; R.quackT = G.t;
   if (R.grab) { gotaSuelta(R.grab); R.grab = null; }
@@ -17674,7 +17909,7 @@ function regenTick(R, dt) {
 /* ¿hay pelea? (con gotas cerca o un encuentro en marcha): solo entonces pone cara de pocos amigos */
 const enPelea = R => R.coat !== 'none' && (!!G.enc || gotaVivas().some(g => Math.abs(g.x - R.x) < 500));
 function ramPose(R) {
-  const t = G.t, pelea = enPelea(R), f = { p: 'stand', coat: R.coat, angry: pelea }, P = { f, rot: 0, sx: 1, sy: 1, a: 1, white: 0 };
+  const t = G.t, pelea = enPelea(R), f = { p: 'stand', coat: R.coat, angry: pelea, nohat: !!G.sombrero }, P = { f, rot: 0, sx: 1, sy: 1, a: 1, white: 0 };
   const blink = (t % 3.7) < .12 && R.st === 'idle';
   if (G.t - R.flash < .1) P.white = .7 * (1 - (G.t - R.flash) / .1);
   if (G.t < R.inv && R.st !== 'atk' && Math.floor(t * 20) % 2) P.a = .45;
@@ -17805,6 +18040,7 @@ function gotaUpdate(g, dt, R) {
     case 'rise': if (g.stT > .45) gotaSet(g, 'idle', { cool: .5 }); return;
     case 'born': g.k = lerp(GK.n, GK.g, sm(g.stT / .5)); if (g.stT > .5) { gotaSet(g, 'idle', { cool: 1.4 }); g.hp = g.hpMax = Math.round(GOTA.HP.g * V.hp); } return;
     case 'grabbed': { const H = g.holder; g.x = H.x + H.face * 30; g.z = H.z - 1; g.y = 34 + Math.sin(G.t * 21) * 3; g.face = -H.face; return; }
+    case 'mareo': g.x += Math.sin(G.t * 9 + g.ph) * 20 * dt; if (G.t > g.thaw) gotaSet(g, 'idle', { cool: .6 }); return;
     case 'frozen': if (G.t > g.thaw) { gotaSet(g, 'stun', { vx: 0 }); fxOno('¡CRAC!', g.x, 40, g.z, '#9fe3ff'); sfxHielo(.5); } return;
     case 'evap': g.k *= Math.pow(.02, dt); g.y += 60 * dt; if (g.stT > .5) gotaMuere(g, 'evap'); return;
     case 'thrown': case 'kicked': {
@@ -17930,6 +18166,7 @@ function gotaActor(g) {
     case 'thrown': f.hit = true; o.rot = (g.x - g.x0) * .02; break;
     case 'air': f.hit = true; o.rot = g.launched ? g.face * g.stT * 7 : -g.face * .5; o.sx = 1.15; o.sy = .9; break;
     case 'down': f.hit = g.stT < .3; o.sy = .7 + .3 * clamp(g.stT / .7); o.sx = 1.3 - .3 * clamp(g.stT / .7); break;
+    case 'mareo': f.hit = true; o.rot = Math.sin(t * 7 + g.ph) * .25; break;
     case 'stun': f.hit = true; { const u = g.stT / .32; o.sx = 1 + .3 * Math.sin(u * PI); o.sy = 1 - .3 * Math.sin(u * PI); } break;
     case 'warn': aviso = true; f.wide = true; o.sx = 1.15; o.sy = .76; break;
     case 'dispara': f.talk = true; o.sx = .85; o.sy = 1.2; break;
@@ -17942,6 +18179,7 @@ function gotaActor(g) {
   const c = gotaCanvas(f, hielo, g.v), y = g.y + (g.st === 'idle' || g.st === 'recover' ? Math.abs(Math.sin(t * 5 + g.ph)) * 5 : 0);
   return { z: g.z, draw: () => { sombraPx(g.x, g.z, g.y, 14, g.k); spritePose(c, g.x, y, g.z, o);
       if (g.v === 'chorro') chorroSurtidor(g, y);
+      if (g.st === 'mareo') estrellasMareo(g.x, y + 34 * g.k, g.z);
       if (aviso) avisoPx(g.x, y + gotaH(g) * .9 + 14, g.z);
       if (g.st === 'lunge' || g.st === 'thrown' || g.st === 'kicked') lineasVel(g.x - Math.sign(g.vx || g.gx - g.sx0) * 20, y + 20 * g.k, g.z, Math.sign(g.vx || g.gx - g.sx0), .8);
       if (DEBUG.cajas) cajaDebug(g.x - gotaW(g), g.x + gotaW(g), g.y, g.y + gotaH(g), g.z, 'rgba(80,180,255,.8)'); },
@@ -18031,7 +18269,7 @@ function arcosTick() {
     return false; });
 }
 function arcosActores() { return (G.arcos || []).map(A => { const u = clamp((G.t - A.t0) / A.dur), x = lerp(A.x0, A.x1, u), z = lerp(A.z0, A.z1, u), y = lerp(A.y0, 0, u) + A.h * 4 * u * (1 - u);
-  return { z, draw: () => { const s = Math.max(2, cellAt(z)), p = devAt(x, y, z); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  return { z, draw: () => { if (A.tipo === 'calcetin') return calcetinDraw(x, y, z, u * 9); const s = Math.max(2, cellAt(z)), p = devAt(x, y, z); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (A.tipo === 'taza') { ctx.translate(p[0], p[1]); ctx.rotate(u * 9); ctx.fillStyle = '#1e1a1a'; ctx.fillRect(-4 * s, -3 * s, 8 * s, 7 * s); ctx.fillStyle = '#f4f0e6'; ctx.fillRect(-3 * s, -2 * s, 6 * s, 5 * s); ctx.fillStyle = '#6a3c20'; ctx.fillRect(-3 * s, -2 * s, 6 * s, 2 * s); ctx.fillStyle = '#f4f0e6'; ctx.fillRect(3 * s, -1 * s, 2 * s, 2 * s); }
     else { ctx.fillStyle = '#1a2a40'; ctx.fillRect(Math.round(p[0] - 4 * s), Math.round(p[1] - 4 * s), 8 * s, 8 * s); ctx.fillStyle = 'rgb(120,190,236)'; ctx.fillRect(Math.round(p[0] - 3 * s), Math.round(p[1] - 3 * s), 6 * s, 6 * s); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(p[0] - 3 * s), Math.round(p[1] - 3 * s), 2 * s, 2 * s); }
     ctx.restore(); T0(); } }; }); }
@@ -18320,6 +18558,222 @@ function hudJefe() {
 }
 
 /* =====================================================================
+   ARCHIVOS DE A.G.U.A. · MÁS JEFES (dos de la historia y tres secretos del modo libre)
+     · DOÑA REGADERA (005, la Reserva)         la regadera de Hortensia: con la ola de calor, riega hasta ahogar
+     · DOÑA TRAGEDIA (007, el Teatro Principal) la máscara triste del telón: llora a mares; cuando ríe, es Comedia (ahí)
+     · LA BAÑERA DE PATAS (secreta, el sótano de la Mansión Ulloa)   cien años sin que nadie la vacíe
+     · LA LAVADORA DEL MEDIALUNA (secreta, la azotea del hotel)      centrifuga, tira calcetines y hace espuma
+     · LA OLLA EXPRÉS (secreta, la cocina de Brasa y Bruma)          silba, tira la tapa como un bumerán y escupe sopa
+   Todos se escriben con el mismo juego de golpes (MOV: chorro, arcos, ola, embestida, giro, géiseres, remolino, bumerán,
+   telón, llamada): cada jefe dice cuáles usa en cada fase, cuánto tarda en avisar y en qué estado se queda flojo (ahí).
+   Como los de 35_jefes.js: avisan en el suelo (G.peligros, que lee el bot), acorazados salvo en su momento flojo, fase 2 a media vida.
+   ===================================================================== */
+/* ---------- el juego de golpes ----------
+   cada golpe: av (lo que avisa, en s; en fase 2 un 25 % menos), dur (lo que dura), ini(g, R, Z) al empezar el aviso,
+   aviso(g, R, Z, u) cada paso del aviso, run(g, dt, R, Z, u) cada paso del golpe, dibuja(g) el efecto, y despues: el estado
+   flojo al acabar (o nada: vuelve a acechar) */
+const MOV = {
+  /* un chorro recto hacia donde mira (eje x) o hacia el fondo/delante (eje z), a ras de suelo: se esquiva de lado o saltando */
+  chorro: (o = {}) => ({ av: o.av ?? .9, dur: o.dur ?? .9, despues: o.despues,
+    ini: (g, R) => { g.eje = o.eje || 'x'; g.dir = g.eje === 'x' ? Math.sign(R.x - g.x) || 1 : Math.sign(R.z - g.z) || 1; g.lx = g.x; g.lz = g.eje === 'x' ? R.z : g.z; g.hitR = false; if (g.eje === 'x') { g.lz = g.z = clamp(R.z, ZN().z0, ZN().z1); g.face = g.dir; } },
+    zona: (g, L) => g.eje === 'x' ? { t: 'rect', x0: Math.min(g.lx, g.lx + g.dir * L), x1: Math.max(g.lx, g.lx + g.dir * L), z0: g.lz - 32, z1: g.lz + 32 } : { t: 'rect', x0: g.lx - 40, x1: g.lx + 40, z0: Math.min(g.lz, g.lz + g.dir * L), z1: Math.max(g.lz, g.lz + g.dir * L) },
+    aviso(g) { peligro(this.zona(g, o.len ?? 700)); },
+    run(g, dt, R, Z, u) { const P = this.zona(g, (o.len ?? 700) * clamp(u * 6)); peligro(P);
+      if (!g.hitR && R.alive && R.x > P.x0 - 10 && R.x < P.x1 + 10 && R.z > P.z0 && R.z < P.z1 && R.y < 50 && ramRecibe(R, o.dmg ?? 12, g.eje === 'x' ? g.dir : Math.sign(R.x - g.x) || 1, { down: true })) { g.hitR = true; fxOno('¡CHOF!', R.x, 60, R.z, '#bfe8ff'); } },
+    dibuja(g, u) { const L = (o.len ?? 700) * clamp(u * 6), y = o.y ?? 50, a = devAt(g.lx, y, g.lz), b = g.eje === 'x' ? devAt(g.lx + g.dir * L, y * .3, g.lz) : devAt(g.lx, y * .3, g.lz + g.dir * L), s = PS(g.lz) * U;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = 'round'; ctx.strokeStyle = o.col || 'rgba(90,160,220,.9)'; ctx.lineWidth = 18 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.strokeStyle = 'rgba(230,246,255,.9)'; ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1] - 3 * s); ctx.lineTo(b[0], b[1] - 3 * s); ctx.stroke(); ctx.restore(); T0(); } }),
+  /* bolas en arco que caen alrededor de Ramiro (agua, tazas, calcetines, sopa, lágrimas) */
+  arcos: (o = {}) => ({ av: o.av ?? .6, dur: o.dur ?? 1, despues: o.despues,
+    run(g, dt, R, Z, u) { if (g.lanzado) return; g.lanzado = true; const n = g.fase === 2 ? (o.n2 ?? (o.n ?? 3) + 2) : (o.n ?? 3); if (o.sfx) o.sfx(); else sfxPtui();
+      for (let i = 0; i < n; i++) arcoLanza({ x0: g.x, y0: o.y0 ?? 80, z0: g.z, x1: clamp(R.x + (i - (n - 1) / 2) * (o.sep ?? 110) + (G.rng() - .5) * 40, Z.x0, Z.x1), z1: clamp(R.z + (G.rng() - .5) * (o.dz ?? 100), Z.z0, Z.z1), dur: (o.t ?? 1) + i * .1, h: o.h ?? 220, r: o.r ?? 50, dmg: o.dmg ?? 8, tipo: o.tipo || 'agua' }); },
+    ini: g => { g.lanzado = false; } }),
+  /* una ola que barre la franja del fondo hacia delante: se salta */
+  ola: (o = {}) => ({ av: o.av ?? .9, dur: 1.5, despues: o.despues,
+    ini: (g, R, Z) => { g.x0b = Math.max(Z.x0, g.x - (o.ancho ?? 600)); g.x1b = Math.min(Z.x1, g.x + (o.ancho ?? 600)); g.hitR = false; g.fz = Z.z1 + 30; if (o.sfx) o.sfx(); else sfxSilbato(); },
+    aviso: (g, R, Z, u) => { if (Math.floor(u * 6) % 2 === 0) peligro({ t: 'salta', x0: g.x0b, x1: g.x1b, z0: Z.z1 - 40, z1: Z.z1 + 30 }); },   // la espuma asoma al fondo
+    run(g, dt, R, Z, u) { g.fz = lerp(Z.z1 + 30, Z.z0 - 30, u); peligro({ t: 'salta', x0: g.x0b, x1: g.x1b, z0: g.fz - 70, z1: g.fz + 8 });
+      if (!g.hitR && R.alive && R.x > g.x0b && R.x < g.x1b && Math.abs(g.fz - R.z) < 24 && R.y < 30 && ramRecibe(R, o.dmg ?? 10, Math.sign(R.x - g.x) || 1, { down: true })) { g.hitR = true; fxOno('¡SPLASH!', R.x, 60, R.z, '#ffffff'); } },
+    dibuja: g => olaBarrida({ ...g, z: ZN().z1 + 200 }) }),
+  /* embiste a lo largo hasta la pared (o hasta pasar a Ramiro de largo): se esquiva cambiando de carril o saltando */
+  carga: (o = {}) => ({ av: o.av ?? .9, dur: 9, despues: o.despues,
+    ini: (g, R) => { g.dir = Math.sign(R.x - g.x) || 1; g.z = clamp(R.z, ZN().z0, ZN().z1); g.hitR = false; },
+    aviso(g, R, Z) { g.face = g.dir; const x1 = g.dir > 0 ? Z.x1 : Z.x0; peligro({ t: 'rect', x0: Math.min(g.x, x1), x1: Math.max(g.x, x1), z0: g.z - 34, z1: g.z + 34 }); if (Math.floor(g.stT * 4) !== Math.floor((g.stT - DT) * 4)) { sacude(3); sfxAterriza(); } },
+    run(g, dt, R, Z) { g.x += g.dir * (o.vel ?? 760) * dt; const x1 = g.dir > 0 ? Z.x1 : Z.x0; peligro({ t: 'rect', x0: Math.min(g.x, x1), x1: Math.max(g.x, x1), z0: g.z - 34, z1: g.z + 34, carga: { x: g.x, dir: g.dir } });
+      if (!g.hitR && R.alive && Math.abs(R.x - g.x) < JEFES[g.j].w && Math.abs(R.z - g.z) < 32 && R.y < 40 && ramRecibe(R, o.dmg ?? 12, g.dir, { down: true })) g.hitR = true;
+      if (g.x <= Z.x0 + 40 || g.x >= Z.x1 - 40) { g.x = clamp(g.x, Z.x0 + 40, Z.x1 - 40); sacude(12); sfxBrum(); fxOno(o.ono || '¡CATACLONK!', g.x, JEFES[g.j].h, g.z, '#ffffff', 1.2); return true; } } }),
+  /* gira y persigue a Ramiro (lejos de él, o saltando por encima); acaba mareado */
+  giro: (o = {}) => ({ av: o.av ?? .7, dur: o.dur ?? 2.2, despues: o.despues, ini: g => { g.hitT = -9; },
+    aviso: g => peligro({ t: 'circ', x: g.x, z: g.z, r: o.r ?? 150 }),
+    run(g, dt, R) { g.x += Math.sign(R.x - g.x) * (o.vel ?? 120) * dt; g.z += Math.sign(R.z - g.z) * 50 * dt; zonaLimita(g); peligro({ t: 'circ', x: g.x, z: g.z, r: o.r ?? 150 });
+      if (R.alive && Math.hypot(R.x - g.x, (R.z - g.z) * 2.4) < (o.r ?? 150) + 10 && R.y < 40 && G.t - g.hitT > .7 && ramRecibe(R, o.dmg ?? 7, Math.sign(R.x - g.x) || 1)) g.hitT = G.t; },
+    dibuja: g => chorrosGiro(g) }),
+  /* géiseres (de agua, de espuma) bajo los pies de Ramiro y alrededor */
+  geiser: (o = {}) => ({ av: o.av ?? 1, dur: .7, despues: o.despues,
+    ini: (g, R, Z) => { g.gs = [[R.x, R.z]]; const n = g.fase === 2 ? (o.n2 ?? 5) : (o.n ?? 3); for (let i = 0; i < n; i++) g.gs.push([clamp(R.x + (G.rng() - .5) * 520, Z.x0, Z.x1), clamp(R.z + (G.rng() - .5) * 160, Z.z0, Z.z1)]); g.hitR = false; },
+    aviso: g => { for (const [x, z] of g.gs) peligro({ t: 'circ', x, z, r: 62 }); },
+    run(g, dt, R) { if (g.stT < dt * 1.5) { sfxChorro(); sfxVapor(.6); } for (const [x, z] of g.gs) { peligro({ t: 'circ', x, z, r: 62 }); if (!g.hitR && R.alive && Math.hypot(R.x - x, (R.z - z) * 2.4) < 70 && R.y < 70 && ramRecibe(R, o.dmg ?? 9, Math.sign(R.x - x) || 1, { down: true })) { g.hitR = true; R.vy = 520; } } },
+    dibuja: g => geiseres(g) }),
+  /* un remolino que tira de Ramiro hacia él (y trae a alguien) */
+  remolino: (o = {}) => ({ av: o.av ?? .6, dur: o.dur ?? 3, despues: o.despues,
+    ini: (g, R, Z) => { g.wx = clamp(R.x, Z.x0 + 100, Z.x1 - 100); g.wz = clamp(R.z + 60, Z.z0, Z.z1); g.hitT = -9; if (o.trae) for (const e of o.trae) enemigoDe(e, 'techo'); sfxGlub(); },
+    run(g, dt, R) { peligro({ t: 'circ', x: g.wx, z: g.wz, r: 80 }); peligro({ t: 'tira', x: g.wx, z: g.wz });
+      if (R.alive && R.st !== 'down' && R.st !== 'getup' && !R.paraguas) { const dx = g.wx - R.x, dz = g.wz - R.z, d = Math.hypot(dx, dz) || 1, k = 85 * dt; R.x += dx / d * k; R.z += dz / d * k * .7; zonaLimita(R); }
+      if (R.alive && Math.hypot(R.x - g.wx, (R.z - g.wz) * 2.4) < 80 && R.y < 30 && G.t - g.hitT > 1 && ramRecibe(R, o.dmg ?? 5, Math.sign(R.x - g.wx) || 1)) g.hitT = G.t; },
+    dibuja: g => remolinoRey(g) }),
+  /* algo que sale como un bumerán a lo largo y vuelve (la tapa de la olla, un calcetín gigante): se salta */
+  bumeran: (o = {}) => ({ av: o.av ?? .5, dur: 1.6, despues: o.despues, ini: (g, R) => { g.cdir = Math.sign(R.x - g.x) || 1; g.cz = clamp(R.z, ZN().z0, ZN().z1); g.cx0 = g.x; g.hitR = false; sfxSwing(2); },
+    run(g, dt, R, Z, u) { g.cx = g.cx0 + g.cdir * (o.dist ?? 560) * Math.sin(u * PI); peligro({ t: 'salta', x0: g.cx - 70, x1: g.cx + 70, z0: g.cz - 30, z1: g.cz + 30 });
+      if (!g.hitR && R.alive && Math.abs(R.x - g.cx) < 34 && Math.abs(R.z - g.cz) < 26 && R.y < 50 && ramRecibe(R, o.dmg ?? 8, g.cdir)) g.hitR = true; },
+    dibuja: g => { if (o.pinta) o.pinta(g.cx, 40, g.cz, G.t * 20); } }),
+  /* cae algo encima (el telón, una caja): una franja a lo ancho del escenario donde está Ramiro */
+  telon: (o = {}) => ({ av: o.av ?? 1.1, dur: .5, despues: o.despues, ini: (g, R, Z) => { g.tx = clamp(R.x, Z.x0 + 100, Z.x1 - 100); g.hitR = false; },
+    aviso: (g, R, Z) => peligro({ t: 'rect', x0: g.tx - (o.ancho ?? 130), x1: g.tx + (o.ancho ?? 130), z0: Z.z0 - 20, z1: Z.z1 + 20 }),
+    run(g, dt, R, Z, u) { const P = { t: 'rect', x0: g.tx - (o.ancho ?? 130), x1: g.tx + (o.ancho ?? 130), z0: Z.z0 - 20, z1: Z.z1 + 20 }; peligro(P);
+      if (u > .5 && !g.cayo) { g.cayo = true; sacude(10); sfxBrum(); fxOno('¡PATAPLAF!', g.tx, 120, R.z, '#ffffff', 1); if (R.alive && R.x > P.x0 && R.x < P.x1 && ramRecibe(R, o.dmg ?? 14, Math.sign(R.x - g.tx) || 1, { down: true })) g.hitR = true; } },
+    ini2: g => { g.cayo = false; },
+    dibuja: (g, u) => telonCae(g.tx, o.ancho ?? 130, u) }),
+  /* llama a los suyos */
+  llamada: (o = {}) => ({ av: o.av ?? .7, dur: .4, despues: o.despues, run(g) { if (g.llamo) return; g.llamo = true; for (const e of o.e || ['n', 'n']) enemigoDe(e, o.de || 'techo'); fxOno(o.ono || '¡A MÍ!', g.x, JEFES[g.j].h + 30, g.z, '#e0c09a', 1.2); }, ini: g => { g.llamo = false; } }),
+};
+/* el telón que cae: una franja de terciopelo rojo desde arriba */
+function telonCae(x, w, u) { const y = lerp(900, 0, clamp(u * 2)), z = ZN().z1 + 40, P = poly3([[x - w, -y - 420, z], [x + w, -y - 420, z], [x + w, -y, z], [x - w, -y, z]]); if (!P) return; ctx.fillStyle = 'rgb(150,24,36)'; ctx.fill(P); ctx.strokeStyle = 'rgb(220,180,90)'; ctx.lineWidth = 3; ctx.stroke(P); }
+/* un jefe del juego de golpes: D.golpes = { nombre: MOV.x({...}) }, D.ciclo = [fase 1], D.ciclo2 = [fase 2], D.flojo = { estado: duración } */
+function jefeMovil(g, dt, R, toR, Z) {
+  const D = JEFES[g.j], f2 = g.fase === 2, st = g.st;
+  if (st === 'idle') { const tx = clamp(R.x - toR * (D.dist ?? 240), Z.x0 + 60, Z.x1 - 60), ex = tx - g.x; g.x += Math.sign(ex) * Math.min(Math.abs(ex), (D.vel ?? 140) * dt); g.z += Math.sign(R.z - g.z) * Math.min(Math.abs(R.z - g.z), 70 * dt); g.face = toR; g.anda = Math.abs(ex) > 6; g.cool -= dt;
+    if (g.cool <= 0) { const C = f2 ? D.ciclo2 : D.ciclo, m = C[g.ciclo++ % C.length], M = D.golpes[m]; gotaSet(g, m + '_av', { mov: m }); if (M.ini) M.ini(g, R, Z); if (M.ini2) M.ini2(g); if (D.alAvisar) D.alAvisar(g, m); }
+    return; }
+  if (D.flojo[st] != null) { if (D.alFlojo) D.alFlojo(g, dt); if (g.stT > D.flojo[st] * (f2 ? .85 : 1)) gotaSet(g, 'idle', { cool: f2 ? .7 : 1 }); return; }
+  const M = D.golpes[g.mov]; if (!M) return gotaSet(g, 'idle', { cool: 1 });
+  if (st.endsWith('_av')) { if (M.aviso) M.aviso(g, R, Z, g.stT / M.av); if (g.stT > M.av * (f2 ? .75 : 1)) gotaSet(g, g.mov); return; }
+  const u = clamp(g.stT / M.dur), hecho = M.run ? M.run(g, dt, R, Z, u) : false;
+  if (hecho || g.stT >= M.dur) { if (M.despues) { gotaSet(g, M.despues); if (D.textoFlojo && D.textoFlojo[M.despues]) fxOno(D.textoFlojo[M.despues], g.x, D.h + 20, g.z, '#ffffff', 1.2); } else gotaSet(g, 'idle', { cool: f2 ? .8 : 1.2 }); }
+}
+/* el efecto del golpe que está haciendo (detrás o delante del jefe) */
+function jefeMovilFx(g) { const M = JEFES[g.j].golpes[g.mov]; if (M && M.dibuja && g.st === g.mov) M.dibuja(g, clamp(g.stT / M.dur)); }
+const jefeAnda = g => g.anda && g.st === 'idle' ? Math.abs(Math.sin(G.t * 10)) * 6 : 0;
+/* ======================================================================
+   DOÑA REGADERA: chorro a lo hondo del Invernadero (eje z), aspersor (arcos alrededor) y brotes; tras el chorro se queda
+   seca (¡GLU... VACÍA!) y ahí. En la fase 2 el chorro va de lado también y riega más.
+   ====================================================================== */
+const REGA_PAL = { K: PXK, G: [86, 164, 110], g: [56, 118, 80], L: [150, 210, 160], Y: [236, 206, 120], y: [190, 150, 80], R: [220, 80, 96], k: [24, 30, 26], W: [252, 252, 244], B: [130, 200, 240], b: [80, 150, 210] };
+const regaderaCanvas = f => gridCanvas('rega' + JSON.stringify(f), () => pinta(46, 40, ({ set, elip, rect, ojo }) => {
+  for (let i = 0; i < 14; i++) { const a = PI * .15 + i / 13 * PI * 1.05; for (let r = 9; r < 12; r++) set(36 + Math.cos(a) * r * .9, 16 - Math.sin(a) * r, 'g'); }   // el asa, detrás
+  rect(16, 14, 40, 37, (x, y) => y > 34 ? 'g' : x > 37 ? 'g' : x < 19 ? 'L' : 'G'); elip(28, 14, 12, 3, 'g'); elip(28, 14, 10, 2, 'k'); rect(15, 37, 41, 38, 'g');
+  for (let i = 0; i < 16; i++) { const x = 16 - i, y = 30 - i * .95; rect(Math.round(x), Math.round(y), Math.round(x) + 1, Math.round(y) + 2, 'G'); }   // el pitorro
+  elip(2.5, 14, 2.5, 4.5, f.vacia ? 'y' : 'Y'); for (const dy of [-2, 0, 2]) set(1, 14 + dy, f.vacia ? 'k' : 'b');
+  rect(19, 8, 37, 10, 'Y'); elip(28, 7, 6, 3, 'Y'); rect(23, 6, 33, 6, 'R');   // el sombrero de paja con su cinta
+  ojo(24, 21, f, 1); ojo(32, 21, f, 1); if (!f.x && !f.feliz) { set(22, 18, 'k'); set(23, 18, 'k'); set(34, 18, 'k'); set(33, 18, 'k'); }
+  if (f.boca) elip(28, 28, 2.5, 2, 'k'); else if (f.feliz) { rect(25, 27, 31, 27, 'k'); set(24, 26, 'k'); set(32, 26, 'k'); } else rect(25, 28, 31, 28, 'k');
+  if (f.sudor) { set(39, 20, 'B'); set(39, 21, 'B'); set(40, 22, 'B'); }
+}), REGA_PAL);
+JEFES.regadera = { voz: { base: 520, onda: 'triangle' }, cara: f => regaderaCanvas({ boca: f.quack || f.talk, wide: f.wide, x: f.x, feliz: f.happy }), spawn: (R, Z) => [0, clamp(R.z + 260, Z.z0 + 60, Z.z1 - 60)],
+  nombre: 'DOÑA REGADERA', lema: 'RIEGA CON TODO SU CARIÑO', hp: 230, k: 1.15, w: 44, h: 70, sombra: 24, clonk: '¡CLANC!', clonkF: 1.1, fase2: '¡DOÑA REGADERA ABRE EL GRIFO DEL TODO!', dist: 200, vel: 120,
+  golpes: { chorro: MOV.chorro({ eje: 'z', len: 760, dmg: 12, despues: 'vacia', av: .9 }), chorroX: MOV.chorro({ eje: 'x', len: 520, dmg: 12, despues: 'vacia', av: .8 }),
+    aspersor: MOV.arcos({ n: 4, n2: 6, sep: 90, dz: 220, r: 46, dmg: 7, h: 260 }), brotes: MOV.llamada({ e: ['s', 's', 'chorro'], ono: '¡A BROTAR!' }) },
+  ciclo: ['aspersor', 'chorro', 'aspersor', 'brotes', 'chorro'], ciclo2: ['chorroX', 'aspersor', 'chorro', 'aspersor', 'brotes'], flojo: { vacia: 2.5 }, textoFlojo: { vacia: '¡GLU... VACÍA!' },
+  vul: g => g.st === 'vacia', update: jefeMovil,
+  alAvisar(g, m) { if (m.startsWith('chorro')) sfxVapor(.5); if (m === 'brotes' && gotaVivas().length > 4) gotaSet(g, 'aspersor_av', { mov: 'aspersor' }); },
+  actor(g) { const st = g.st, f = { x: st === 'muere', wide: st.endsWith('_av'), boca: st === 'chorro' || st === 'chorroX' || st === 'aspersor', vacia: st === 'vacia', sudor: st === 'vacia' || g.fase === 2 };
+    return jefePose(g, regaderaCanvas(f), { dy: jefeAnda(g), rot: st === 'vacia' ? -.25 + Math.sin(G.t * 6) * .05 : st === 'chorro' ? -.08 : 0, sx: st === 'aspersor' ? Math.cos(g.stT * 14) : 1,
+      despues: () => { jefeMovilFx(g); if (st === 'idle' || st.endsWith('_av')) goteoLeon(g); } }); },
+};
+/* ======================================================================
+   DOÑA TRAGEDIA: la máscara triste del telón. Llora a mares (lágrimas que caen en arco), manda una ola por el escenario
+   y deja caer el telón donde está Ramiro. Después de la ola se le escapa la risa: es Comedia un rato (¡JA, JA!) y ahí.
+   En la fase 2 llama a dos gotas «de reparto» y llora más.
+   ====================================================================== */
+const TRAG_PAL = { K: PXK, W: [246, 242, 236], w: [206, 200, 200], Y: [240, 200, 80], y: [190, 150, 50], R: [190, 40, 56], k: [26, 22, 30], B: [130, 200, 240], b: [90, 160, 230], P: [200, 150, 230] };
+const tragediaCanvas = f => gridCanvas('trag' + JSON.stringify(f), () => pinta(40, 46, ({ set, elip, rect }) => {
+  const C = f.comedia ? 'Y' : 'W', c = f.comedia ? 'y' : 'w';
+  for (let y = 4; y < 40; y++) { const v = (y - 20) / 18; const hw = 15 * Math.sqrt(Math.max(0, 1 - v * v * (y > 20 ? 1.1 : .8))); for (let x = Math.round(20 - hw); x <= Math.round(20 + hw); x++) set(x, y, x > 20 + hw * .6 ? c : C); }
+  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) set(20 + s * (15 + i % 2), 18 + i * 3, 'R');   // las cintas
+  /* los ojos: dos huecos negros, con la ceja triste (o alegre) */
+  for (const s of [-1, 1]) { const ex = 20 + s * 6; elip(ex, 17, 3, f.comedia ? 1.6 : 2.2, 'k'); if (f.comedia) { set(ex - 2, 14, 'k'); set(ex - 1, 13, 'k'); set(ex, 13, 'k'); set(ex + 1, 13, 'k'); set(ex + 2, 14, 'k'); }
+    else for (let i = 0; i < 5; i++) set(ex - 2 + i, 13 + Math.round((s > 0 ? i : 4 - i) * .5), 'k'); }
+  if (f.comedia) { for (let x = 13; x <= 27; x++) { const y = 28 + Math.round(Math.sin((x - 13) / 14 * PI) * 4); set(x, y, 'k'); set(x, y - 1, 'k'); } elip(20, 30, 4, 2, 'R'); }
+  else { for (let x = 14; x <= 26; x++) set(x, 31 - Math.round(Math.sin((x - 14) / 12 * PI) * 3), 'k'); if (f.boca) elip(20, 31, 3, 2.5, 'k'); }
+  if (!f.comedia) for (const s of [-1, 1]) for (let y = 20; y < 20 + (f.llora ? 22 : 9); y++) set(20 + s * 6 + (y % 3 === 0 ? s : 0), y, y % 2 ? 'B' : 'b');   // las lágrimas
+  if (f.x) for (const s of [-1, 1]) { const ex = 20 + s * 6; elip(ex, 17, 3, 2.2, C); set(ex - 1, 16, 'k'); set(ex + 1, 18, 'k'); set(ex + 1, 16, 'k'); set(ex - 1, 18, 'k'); set(ex, 17, 'k'); }
+}), TRAG_PAL);
+JEFES.tragedia = { voz: { base: 260, onda: 'sawtooth' }, cara: f => tragediaCanvas({ boca: f.quack || f.talk, comedia: f.happy, llora: f.wide, x: f.x }), spawn: (R, Z) => [clamp(R.x + 360, Z.x0 + 120, Z.x1 - 120), Z.z1 - 80],
+  nombre: 'DOÑA TRAGEDIA', lema: 'LLORA EN CADA FUNCIÓN', hp: 260, k: 1.9, w: 56, h: 120, sombra: 26, simetrico: true, clonk: '¡TOC!', clonkF: .9, fase2: '¡DOÑA TRAGEDIA LLORA A MARES!', dist: 300, vel: 130,
+  golpes: { llanto: MOV.arcos({ n: 4, n2: 6, sep: 120, dz: 220, r: 44, dmg: 7, h: 300, y0: 140, sfx: () => sfxPloc(1) }), ola: MOV.ola({ despues: 'comedia', dmg: 11, ancho: 900, sfx: () => sfxBrum() }),
+    telon: MOV.telon({ ancho: 140, dmg: 14 }), reparto: MOV.llamada({ e: ['n', 'chorro'], ono: '¡AL ESCENARIO!' }) },
+  ciclo: ['llanto', 'telon', 'llanto', 'ola'], ciclo2: ['telon', 'llanto', 'reparto', 'ola', 'telon', 'ola'], flojo: { comedia: 2.6 }, textoFlojo: { comedia: '¡JA, JA, JA!' },
+  vul: g => g.st === 'comedia', update: jefeMovil,
+  alAvisar(g, m) { if (m === 'reparto' && gotaVivas().length > 3) gotaSet(g, 'llanto_av', { mov: 'llanto' }); },
+  actor(g) { const st = g.st, f = { comedia: st === 'comedia', llora: st === 'llanto' || st === 'llanto_av' || st === 'ola', boca: st.endsWith('_av'), x: st === 'muere' };
+    const flota = 40 + Math.sin(G.t * 2.2) * 10;
+    return jefePose(g, tragediaCanvas(f), { dy: flota, rot: st === 'comedia' ? Math.sin(G.t * 14) * .08 : Math.sin(G.t * 1.3) * .05, despues: jefeMovilFx.bind(null, g) }); },
+};
+/* ======================================================================
+   LOS JEFES SECRETOS (después del primer año, modo libre): se encuentran mirando lo que no se debe mirar
+   ====================================================================== */
+/* LA BAÑERA DE PATAS: embiste hasta la pared y se atasca (ahí); remolino de desagüe que tira; pompas en arco */
+const BANO_PAL = { K: PXK, W: [244, 242, 236], w: [200, 200, 206], Y: [214, 170, 70], y: [160, 120, 40], k: [26, 24, 28], B: [150, 206, 240], b: [210, 236, 250], R: [200, 70, 80] };
+const banyeraCanvas = f => gridCanvas('bano' + JSON.stringify(f), () => pinta(52, 36, ({ set, elip, rect, ojo }) => {
+  for (const x of [8, 40]) { rect(x, 28, x + 4, 33, 'Y'); rect(x - 1, 33, x + 5, 34, 'y'); }   // las patas de león
+  for (let y = 12; y < 29; y++) { const v = (y - 12) / 16, hw = 24 - v * v * 5; for (let x = Math.round(26 - hw); x <= Math.round(26 + hw); x++) set(x, y, y < 14 ? 'w' : x > 26 + hw * .7 ? 'w' : 'W'); }
+  rect(2, 11, 50, 13, 'W'); if (!f.vacia) for (let i = 0; i < 9; i++) elip(6 + i * 5, 9 - (i % 2), 3, 2.5, 'b');   // la espuma
+  rect(44, 4, 46, 11, 'Y'); rect(41, 4, 46, 5, 'Y'); set(41, 6, f.grifo ? 'B' : 'Y');   // el grifo
+  ojo(19, 19, f, 1); ojo(31, 19, f, 1); if (!f.x) { set(17, 16, 'k'); set(18, 17, 'k'); set(33, 16, 'k'); set(32, 17, 'k'); }
+  rect(20, 24, 30, 24, 'k'); if (f.boca) rect(22, 24, 28, 26, 'k'); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) set(25 + s * (2 + i), 23 - (i > 2 ? 1 : 0), 'k');   // el bigote de 1887
+  if (f.vacia) { elip(26, 30, 2, 1, 'k'); set(26, 32, 'R'); set(26, 33, 'R'); }   // sin tapón (la cadenita)
+}), BANO_PAL);
+JEFES.banyera = { voz: { base: 150, onda: 'sawtooth' }, cara: f => banyeraCanvas({ boca: f.quack || f.talk, wide: f.wide, x: f.x }), spawn: (R, Z) => [clamp(R.x + 380, Z.x0 + 120, Z.x1 - 120), R.z],
+  nombre: 'LA BAÑERA DE PATAS', lema: 'CIEN AÑOS SIN VACIARSE', hp: 300, k: 1.5, w: 68, h: 58, sombra: 40, clonk: '¡CLONC!', clonkF: .8, fase2: '¡LA BAÑERA ABRE EL GRIFO CALIENTE!', dist: 300, vel: 110,
+  golpes: { carga: MOV.carga({ vel: 700, dmg: 13, despues: 'atascada', ono: '¡GLONK!' }), pompas: MOV.arcos({ n: 4, n2: 6, sep: 100, r: 48, dmg: 7, h: 200, sfx: () => sfxGlub() }),
+    desague: MOV.remolino({ dur: 3, trae: ['s', 's'] }), grifo: MOV.chorro({ eje: 'x', len: 640, dmg: 11, av: .8 }) },
+  ciclo: ['pompas', 'carga', 'desague', 'carga'], ciclo2: ['grifo', 'carga', 'pompas', 'desague', 'carga'], flojo: { atascada: 2.4 }, textoFlojo: { atascada: '¡SE LE SALE EL TAPÓN!' },
+  vul: g => g.st === 'atascada', update: jefeMovil,
+  actor(g) { const st = g.st, f = { x: st === 'muere', wide: st.endsWith('_av'), boca: st === 'pompas' || st === 'desague' || st === 'grifo', vacia: st === 'atascada', grifo: st === 'grifo' };
+    return jefePose(g, banyeraCanvas(f), { dy: jefeAnda(g) * .6, rot: st === 'atascada' ? Math.sin(G.t * 16) * .05 : st === 'carga' ? g.dir * .1 : 0, despues: jefeMovilFx.bind(null, g) }); },
+};
+/* LA LAVADORA DEL MEDIALUNA: centrifuga (y acaba mareada: ahí), tira calcetines en arco, espuma bajo los pies y un calcetín bumerán */
+const LAVA_PAL = { K: PXK, W: [240, 240, 244], w: [196, 198, 206], g: [120, 124, 136], k: [26, 26, 32], B: [110, 180, 236], b: [180, 220, 250], R: [220, 70, 80], Y: [240, 210, 90], P: [230, 140, 190] };
+const lavadoraCanvas = f => gridCanvas('lava' + JSON.stringify(f), () => pinta(38, 44, ({ set, elip, rect, ojo }) => {
+  rect(3, 4, 34, 41, (x, y) => x > 31 ? 'w' : 'W'); rect(3, 4, 34, 11, 'w'); rect(5, 42, 9, 43, 'g'); rect(28, 42, 32, 43, 'g');
+  rect(22, 6, 31, 8, 'g'); set(24, 7, 'R'); set(27, 7, 'Y'); set(30, 7, 'B');   // el panel
+  ojo(9, 7, f, 1); ojo(16, 7, f, 1);
+  elip(18.5, 26, 11, 11, 'g'); elip(18.5, 26, 9, 9, (x, y) => (y > 26 + Math.sin((x + (f.ph || 0)) * .7) * 2) ? 'B' : 'b');   // la puerta con el agua
+  if (!f.x) { set(14, 24, 'P'); set(15, 24, 'P'); set(15, 25, 'P'); set(22, 29, 'R'); set(23, 29, 'R'); set(23, 28, 'R'); } else { elip(18.5, 26, 9, 9, 'b'); for (let i = -3; i <= 3; i++) { set(18 + i, 26 + i, 'k'); set(18 + i, 26 - i, 'k'); } }
+  if (f.boca) rect(14, 36, 23, 38, 'k'); else rect(14, 37, 23, 37, 'k');
+}), LAVA_PAL);
+function calcetinDraw(x, y, z, rot) { const p = devAt(x, y, z), s = Math.max(2, cellAt(z) * 1.4); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(p[0], p[1]); ctx.rotate(rot); ctx.fillStyle = '#1e1a1e'; ctx.fillRect(-3 * s, -7 * s, 6 * s, 12 * s); ctx.fillRect(-3 * s, 3 * s, 9 * s, 5 * s);
+  ctx.fillStyle = '#e88cbe'; ctx.fillRect(-2 * s, -6 * s, 4 * s, 10 * s); ctx.fillRect(-2 * s, 4 * s, 7 * s, 3 * s); ctx.fillStyle = '#fff'; ctx.fillRect(-2 * s, -6 * s, 4 * s, 2 * s); ctx.restore(); T0(); }
+JEFES.lavadora = { voz: { base: 330, onda: 'square' }, cara: f => lavadoraCanvas({ boca: f.quack || f.talk, wide: f.wide, x: f.x }), spawn: (R, Z) => [clamp(R.x + 380, Z.x0 + 120, Z.x1 - 120), R.z],
+  nombre: 'LA LAVADORA DEL MEDIALUNA', lema: 'PROGRAMA LARGO, MUY LARGO', hp: 300, k: 1.3, w: 38, h: 80, sombra: 24, clonk: '¡CLANG!', clonkF: 1.2, fase2: '¡CENTRIFUGADO A 1400 VUELTAS!', dist: 260, vel: 130,
+  golpes: { centrifugado: MOV.giro({ r: 150, dmg: 7, dur: 2.2, despues: 'mareada' }), calcetines: MOV.arcos({ n: 3, n2: 5, sep: 120, r: 46, dmg: 7, tipo: 'calcetin', sfx: () => sfxSwing(1) }),
+    espuma: MOV.geiser({ n: 3, n2: 5, dmg: 8 }), calcetinazo: MOV.bumeran({ dist: 520, dmg: 9, pinta: calcetinDraw }) },
+  ciclo: ['calcetines', 'centrifugado', 'espuma', 'centrifugado'], ciclo2: ['calcetinazo', 'centrifugado', 'espuma', 'calcetines', 'centrifugado'], flojo: { mareada: 2.4 }, textoFlojo: { mareada: '¡FIN DEL PROGRAMA!' },
+  vul: g => g.st === 'mareada', update: jefeMovil,
+  actor(g) { const st = g.st, f = { x: st === 'mareada' || st === 'muere', wide: st.endsWith('_av'), boca: st === 'calcetines' || st === 'espuma', ph: Math.floor(G.t * (st === 'centrifugado' ? 30 : 4)) % 9 };
+    return jefePose(g, lavadoraCanvas(f), { dy: jefeAnda(g) + (st === 'centrifugado' ? Math.abs(Math.sin(G.t * 30)) * 6 : 0), rot: st === 'mareada' ? Math.sin(G.t * 9) * .1 : st === 'centrifugado' ? Math.sin(G.t * 40) * .06 : 0, despues: jefeMovilFx.bind(null, g) }); },
+};
+/* LA OLLA EXPRÉS: pita y suelta el vapor por delante (y se queda sin presión: ahí), tira la tapa como un bumerán y escupe sopa */
+const OLLA_PAL = { K: PXK, S: [196, 200, 210], s: [150, 154, 166], g: [96, 100, 112], k: [24, 24, 30], W: [252, 250, 244], R: [220, 60, 50], O: [230, 140, 60], Y: [240, 200, 80] };
+const ollaCanvas = f => gridCanvas('olla' + JSON.stringify(f), () => pinta(46, 38, ({ set, elip, rect, ojo }) => {
+  rect(1, 18, 6, 20, 'g'); rect(39, 18, 44, 20, 'g');   // las asas
+  rect(6, 13, 39, 35, (x, y) => y > 32 ? 's' : x > 35 ? 's' : x < 9 ? 'W' : 'S'); rect(6, 36, 39, 36, 'g');
+  if (!f.sintapa) { elip(22.5, 12, 18, 3, 'g'); elip(22.5, 11, 16, 2, 's'); rect(20, 5, 25, 9, 'g'); rect(21, 3, 24, 5, f.pita ? 'R' : 'k'); rect(28, 9, 36, 10, 'k'); }
+  ojo(16, 21, f, 1); ojo(29, 21, f, 1); if (!f.x) { for (let i = 0; i < 4; i++) { set(14 + i, 17 + (i > 1 ? 1 : 0), 'k'); set(31 - i, 17 + (i > 1 ? 1 : 0), 'k'); } }
+  if (f.boca) elip(22.5, 29, 4, 2.5, 'k'); else rect(18, 29, 27, 29, 'k');
+  if (f.roja) for (let x = 9; x < 36; x += 3) set(x, 34, 'O');
+}), OLLA_PAL);
+function tapaOllaDraw(x, y, z, rot) { const p = devAt(x, y, z), s = Math.max(2, cellAt(z) * 1.3), w = 16 * s * Math.abs(Math.cos(rot * .3)) + 4 * s; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1e1a1e'; ctx.fillRect(p[0] - w - s, p[1] - 3 * s, 2 * w + 2 * s, 6 * s); ctx.fillStyle = '#9aa0ae'; ctx.fillRect(p[0] - w, p[1] - 2 * s, 2 * w, 4 * s); ctx.fillStyle = '#d0d4dc'; ctx.fillRect(p[0] - w, p[1] - 2 * s, 2 * w, s); ctx.restore(); T0(); }
+JEFES.olla = { voz: { base: 200, onda: 'square' }, cara: f => ollaCanvas({ boca: f.quack || f.talk, wide: f.wide, x: f.x }), spawn: (R, Z) => [clamp(R.x + 380, Z.x0 + 120, Z.x1 - 120), R.z],
+  nombre: 'LA OLLA EXPRÉS', lema: 'DOS ESTRELLAS. UNA, SUYA', hp: 280, k: 1.05, w: 40, h: 50, sombra: 24, clonk: '¡CLING!', clonkF: 1.3, fase2: '¡LA OLLA SUBE LA PRESIÓN!', dist: 240, vel: 130,
+  golpes: { pitido: MOV.chorro({ eje: 'x', len: 380, dmg: 11, despues: 'sinvapor', av: 1.0, col: 'rgba(250,250,252,.85)', y: 60 }), tapa: MOV.bumeran({ dist: 600, dmg: 9, pinta: tapaOllaDraw }),
+    sopa: MOV.arcos({ n: 3, n2: 5, sep: 110, r: 50, dmg: 8, tipo: 'taza' }), embestida: MOV.carga({ vel: 720, dmg: 12, despues: 'sinvapor', ono: '¡CLANG!' }) },
+  ciclo: ['sopa', 'pitido', 'tapa', 'pitido'], ciclo2: ['tapa', 'embestida', 'sopa', 'pitido', 'tapa'], flojo: { sinvapor: 2.4 }, textoFlojo: { sinvapor: '¡PFFF... SIN PRESIÓN!' },
+  vul: g => g.st === 'sinvapor', update: jefeMovil, alAvisar(g, m) { if (m === 'pitido') sfxSilbato(); },
+  actor(g) { const st = g.st, f = { x: st === 'sinvapor' || st === 'muere', wide: st.endsWith('_av'), boca: st === 'pitido' || st === 'sopa', pita: st === 'pitido_av' || st === 'pitido', sintapa: st === 'tapa', roja: g.fase === 2 };
+    return jefePose(g, ollaCanvas(f), { dy: jefeAnda(g) + (st === 'pitido_av' ? Math.abs(Math.sin(G.t * 30)) * 4 : 0), rot: st === 'sinvapor' ? Math.sin(G.t * 8) * .06 : 0, despues: () => { jefeMovilFx(g); if (st === 'sinvapor' || st === 'pitido_av') humito(g); } }); },
+};
+
+/* =====================================================================
    ARCHIVOS DE A.G.U.A. · EL COMBATE (del arcade de «Agua pasada»)
    Cada golpe que entra: congela la acción un instante (hit-stop), sacude la cámara, deja su onomatopeya,
    su destello y su salpicadura, y suma al combo y a los puntos del expediente.
@@ -18421,6 +18875,89 @@ function ramCajas(R) { if (!DEBUG.cajas) return; cajaDebug(R.x - RAM.W, R.x + RA
     else { const xa = R.x + R.face * a.rx[0], xb = R.x + R.face * a.rx[1]; cajaDebug(Math.min(xa, xb), Math.max(xa, xb), R.y + a.ry[0], R.y + a.ry[1], R.z, 'rgba(255,80,80,.9)'); } } }
 
 /* =====================================================================
+   ARCHIVOS DE A.G.U.A. · LAS HERRAMIENTAS DE LA TETERA (I: usar · Q: cambiar)
+     · MIGAS EXPLOSIVAS (002)  pan con pólvora de repostería: ¡PUM! en corro (cinco; la Tetera las rellena)
+     · FEDORA BUMERÁN (003)    Ramiro lanza el sombrero: sale, da la vuelta y vuelve a su cabeza; pega a la ida y a la vuelta
+     · PARAGUAS (004)          mantener I: no le entra nada (ni gotas, ni golpes) mientras le dure el aguante; anda despacio
+     · SILBATO DE OLGA (005)   ¡PRRRIT!: las gotas de alrededor se marean un rato; a un jefe le corta lo que estaba preparando
+   En cada expediente solo vale el equipo que da la Tetera esa mañana (DIAS[id].equipo), como en la serie; en el tiempo libre
+   y después del primer año (modo libre), todas las que tenga. PRG.f.herr: las que tiene; PRG.f.herrSel: la elegida.
+   ===================================================================== */
+const HERR = {
+  migas: { nombre: 'MIGAS EXPLOSIVAS', corto: 'MIGAS', col: '#f0c890' },
+  fedora: { nombre: 'FEDORA BUMERÁN', corto: 'FEDORA', col: '#e8d9b0', cd: 1.2 },
+  paraguas: { nombre: 'EL PARAGUAS DE LA TETERA', corto: 'PARAGUAS', col: '#ff9a8a' },
+  silbato: { nombre: 'EL SILBATO DE OLGA', corto: 'SILBATO', col: '#ffd84a', cd: 7 },
+};
+const HERR_ORDEN = ['migas', 'fedora', 'paraguas', 'silbato'];
+const PARAGUAS = { max: 3, gasto: .55, golpe: .6, carga: .45 };
+function darHerramienta(h) { const F = PRG.f; F.herr = F.herr || {}; F.herr[h] = true; if (h === 'migas') { F.migasOK = true; F.migas = Math.max(F.migas || 0, 5); } }
+function herrDisponibles() {
+  const F = PRG.f, tiene = HERR_ORDEN.filter(h => F.herr && F.herr[h]), hoy = casoHoy();
+  return hoy && DIAS[hoy] && !F.final ? tiene.filter(h => DIAS[hoy].equipo.includes(h)) : tiene;
+}
+function herrActual() { const L = herrDisponibles(); if (!L.length) return null; if (!L.includes(PRG.f.herrSel)) PRG.f.herrSel = L[0]; return PRG.f.herrSel; }
+function herrCambia() { const L = herrDisponibles(); if (L.length < 2) { sfxNo(); return; } PRG.f.herrSel = L[(L.indexOf(herrActual()) + 1) % L.length]; sfxTic(2); fxNota(HERR[PRG.f.herrSel].nombre, 1.2); }
+const HT = { cd: {}, aguante: PARAGUAS.max };
+/* lo de cada paso: el paraguas (mantenido), la fedora en el aire y lo que se pulsa */
+function herrTick(R, dt, hit, held) {
+  const h = herrActual();
+  R.paraguas = h === 'paraguas' && held.miga && HT.aguante > 0 && R.alive && (R.st === 'idle' || R.st === 'walk') && !hit.atk && !hit.jump;
+  if (R.paraguas && !R.paraguasYa) sfxParaguas(); R.paraguasYa = R.paraguas;
+  HT.aguante = R.paraguas ? Math.max(0, HT.aguante - PARAGUAS.gasto * dt) : Math.min(PARAGUAS.max, HT.aguante + PARAGUAS.carga * dt);
+  if (hit.herr) herrCambia();
+  if (hit.miga && h && h !== 'paraguas' && R.alive && R.st !== 'down') { if (h === 'migas') lanzaMiga(); else if (G.t >= (HT.cd[h] || 0)) { HT.cd[h] = G.t + HERR[h].cd; h === 'fedora' ? lanzaFedora(R) : pitaSilbato(R); } else sfxNo(); }
+  fedoraTick(R, dt);
+}
+/* ---------- la fedora: sale 430 cm, vuelve a Ramiro (le sigue si se mueve) ---------- */
+function lanzaFedora(R) { G.sombrero = { t0: G.t, dir: R.face, z: R.z, x: R.x, y: 46, ida: new Set(), vuelta: new Set() }; sfxFedora(); sfxSwing(1); }
+function fedoraTick(R) {
+  const S = G.sombrero; if (!S) return; const u = (G.t - S.t0) / 1.0;
+  if (u >= 1) { G.sombrero = null; sfxCoge(); return; }
+  S.x = R.x + S.dir * 430 * Math.sin(u * PI); S.z = lerp(S.z, R.z, .08); S.rot = G.t * 24;
+  const hechos = u < .5 ? S.ida : S.vuelta;
+  for (const g of gotaVivas()) { if (hechos.has(g) || !gotaPeleable(g) || Math.abs(g.x - S.x) > gotaW(g) + 30 || Math.abs(g.z - S.z) > 40 || g.y > 100) continue;
+    hechos.add(g); fxOno('¡ZUM!', g.x, 70, g.z, '#e8d9b0', .5); impacto(g.x, 40, g.z, 1); gotaRecibe(g, { dmg: 9, kb: 140, pw: 1 }, Math.sign(g.x - R.x) || S.dir, R); }
+}
+function fedoraActor() { const S = G.sombrero; if (!S) return []; return [{ z: S.z, draw: () => { sombraPx(S.x, S.z, 0, 10, .8); spritePose(fedoraCanvas(), S.x, S.y + Math.sin(S.rot * .2) * 6, S.z, { k: 1.7, foot: 7, rot: Math.sin(S.rot) * .25, sx: Math.cos(S.rot * .5) }); } }]; }
+/* ---------- el silbato: marea a las gotas de alrededor; al jefe le corta lo que preparaba ---------- */
+function pitaSilbato(R) {
+  sfxSilbato(); fxOno('¡PRRRIT!', R.x, 90, R.z, '#ffd84a', 1); sacude(3); G.silbato = { x: R.x, z: R.z, t0: G.t };
+  for (const g of gotaVivas()) { if (Math.abs(g.x - R.x) > 420 || Math.abs(g.z - R.z) > 220) continue;
+    if (g.v === 'jefe') { if (g.st.endsWith('_av')) { gotaSet(g, 'idle', { cool: 1.4 }); fxOno('¡EH!', g.x, JEFES[g.j].h + 20, g.z, '#ffffff', 1); } continue; }
+    if (gotaPeleable(g) && g.st !== 'grabbed') gotaSet(g, 'mareo', { thaw: G.t + 2.6, vx: 0 }); }
+}
+function silbatoOnda() { const S = G.silbato; if (!S) return; const u = (G.t - S.t0) / .5; if (u >= 1) { G.silbato = null; return; }
+  const pts = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU; pts.push(PJ(S.x + Math.cos(a) * 420 * u, -2, S.z + Math.sin(a) * 160 * u)); }
+  ctx.strokeStyle = `rgba(255,216,74,${.8 * (1 - u)})`; ctx.lineWidth = Math.max(2, 6 * PS(S.z)); ctx.stroke(pLine(pts)); }
+/* las estrellitas de una gota mareada */
+function estrellasMareo(x, y, z) { const s = Math.max(2, cellAt(z)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 3; i++) { const a = G.t * 5 + i * TAU / 3, p = devAt(x + Math.cos(a) * 22, y + Math.sin(a) * 6, z);
+  ctx.fillStyle = '#ffe070'; ctx.fillRect(Math.round(p[0] - s), Math.round(p[1] - 2 * s), 2 * s, 4 * s); ctx.fillRect(Math.round(p[0] - 2 * s), Math.round(p[1] - s), 4 * s, 2 * s); } ctx.restore(); T0(); }
+/* ---------- el paraguas: rojo con rayas blancas, abierto sobre Ramiro ---------- */
+function paraguasDraw(R) { if (!R.paraguas) return; const c = devAt(R.x + R.face * 6, R.y + 80, R.z), r = 46 * PS(R.z) * U, s = Math.max(1, PS(R.z) * U);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(c[0], c[1], r + 2 * s, r * .62 + 2 * s, 0, PI, 0); ctx.fill();
+  for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? '#f4f0e6' : '#d8342c'; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.ellipse(c[0], c[1], r, r * .62, 0, PI + k * PI / 6, PI + (k + 1) * PI / 6); ctx.fill(); }
+  ctx.fillStyle = '#3a2a18'; ctx.fillRect(c[0] - s, c[1], 2 * s, r * .9); ctx.fillRect(c[0] - s, c[1] - r * .7, 2 * s, r * .1); ctx.restore(); T0(); }
+/* un icono de herramienta en el mundo (para la cinemática de la mañana y el HUD) */
+function herrIcono(h, x, y, z, k = 1) {
+  if (h === 'fedora') return spritePose(fedoraCanvas(), x, y, z, { k: 1.4 * k, foot: 7, rot: Math.sin(G.rt * 3) * .2 });
+  const p = devAt(x, y, z), s = Math.max(2, cellAt(z) * k); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (h === 'migas') { ctx.fillStyle = '#d6aa64'; ctx.fillRect(p[0] - 4 * s, p[1] - 3 * s, 8 * s, 6 * s); ctx.fillStyle = '#fae2aa'; ctx.fillRect(p[0] - 4 * s, p[1] - 3 * s, 4 * s, 3 * s); ctx.fillStyle = '#222'; ctx.fillRect(p[0] + 3 * s, p[1] - 6 * s, s, 3 * s); ctx.fillStyle = '#ff9a3a'; ctx.fillRect(p[0] + 3 * s, p[1] - 7 * s, s, s); }
+  if (h === 'paraguas') { ctx.fillStyle = '#d8342c'; ctx.beginPath(); ctx.arc(p[0], p[1], 7 * s, PI, 0); ctx.fill(); ctx.fillStyle = '#f4f0e6'; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.arc(p[0], p[1], 7 * s, PI * 1.33, PI * 1.66); ctx.fill(); ctx.fillStyle = '#3a2a18'; ctx.fillRect(p[0] - s / 2, p[1], s, 8 * s); }
+  if (h === 'silbato') { ctx.fillStyle = '#d8342c'; ctx.fillRect(p[0] - 5 * s, p[1] - 3 * s, 8 * s, 6 * s); ctx.fillRect(p[0] + 3 * s, p[1] - 3 * s, 4 * s, 3 * s); ctx.fillStyle = '#fff'; ctx.fillRect(p[0] - 3 * s, p[1] - 2 * s, 2 * s, 2 * s); ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = s; ctx.beginPath(); ctx.arc(p[0] - 5 * s, p[1] + 4 * s, 4 * s, 0, PI); ctx.stroke(); }
+  ctx.restore(); T0();
+}
+/* ---------- en el HUD: la herramienta elegida, lo que le queda (migas, aguante, espera) y «Q» si hay más ---------- */
+function hudHerramienta(x, y, p) {
+  const h = herrActual(); if (!h) return 0; const L = herrDisponibles(), H_ = HERR[h];
+  let s = `${TOUCH ? '' : 'I '}${H_.corto}`; if (h === 'migas') s += ` ${PRG.f.migas}`;
+  let w = txt(s, x, y, p, H_.col);
+  if (h === 'paraguas' || (H_.cd && G.t < (HT.cd[h] || 0))) { const k = h === 'paraguas' ? HT.aguante / PARAGUAS.max : 1 - ((HT.cd[h] - G.t) / H_.cd); ctx.fillStyle = '#000'; ctx.fillRect(x + w + 3 * p, y + p, 22 * p, 4 * p); ctx.fillStyle = H_.col; ctx.fillRect(x + w + 3 * p, y + p, Math.round(22 * p * clamp(k)), 4 * p); w += 26 * p; }
+  if (L.length > 1) w += txt(TOUCH ? ' ⇄' : ' Q', x + w, y, p, 'rgba(255,255,255,.55)');
+  return w;
+}
+
+/* =====================================================================
    ARCHIVOS DE A.G.U.A. · LA CAJA DE DIÁLOGO (estilo RPG, con la fuente pixel de los escenarios)
    decir([[quién, texto, cara], …], alTerminar): la acción se para mientras alguien habla.
    Las letras salen a 30 por segundo, con un bleep cada dos en la voz del personaje (ELENCO[id].voz).
@@ -18481,23 +19018,29 @@ function dialogoCaja(L, n, flechaOn) {
    Antes de todo: antes del Doctor Beige, del Barón, de Rejilla y de A.L.M.A. Ramiro es el pato del estanque del parque.
    A.G.U.A. (Agencia Gubernamental de Urgencias Acuáticas) lleva un año sin un solo caso y Rosa teme que la cierren.
    (En «Agua pasada» se sabrá por qué. Aquí solo hay una pista: un sello con una gota.)
-     001 · EL RECLUTA           una botella en el estanque; el cuartel; la gabardina y la fedora; las gotas de prueba de la Tetera
-     002 · LA FUENTE QUE LLORA  la fuente de la Plaza Mayor se desborda y de ella saltan gotas; el León del Caño; la llave de paso
-     003 · LOS PATITOS          tres patitos escapados: en Molienda, en la playa (con Olga la Ola) y en la Ribera; vuelven al estanque
-     004 · GOTERAS EN MOLIENDA  a Valeria le llueve dentro del café; Vaporetta, la cafetera; desde entonces, café gratis (cura)
-     005 · EL HIDRANTE          de noche, un hidrante va suelto por la calle Almagre: Don Hidrante
-     006 · LA CRECIDA           al atardecer el río sube y trae al Rey Gotón; luego, en el cuartel, el final del año
-   Cada jefe se presenta y cae con su cinemática (59_escenas_jefes.js). Si Ramiro cae, el jefe le espera en su sitio.
-   Además: seis recortes del «Eco de Almagre» repartidos por las zonas (el premio: el periódico con dos agujeros),
-   las migas de pan explosivas de la Tetera (I) y las goteras sueltas que caen de vez en cuando por las calles.
+   Ocho expedientes repartidos por el año, de uno en uno: cada uno es un día, con su mañana (la cinemática del calendario,
+   en 61_dias.js), su equipo de la Tetera y su jefe. Entre uno y otro, tiempo libre: Almagre entera para pasear.
+     001 · 14 DE MARZO      EL RECLUTA           una botella en el estanque; el cuartel; la gabardina y la fedora; el entrenamiento
+     002 · 2 DE ABRIL       LA FUENTE QUE LLORA  la fuente de la plaza se desborda: gotas, el León del Caño y la llave de paso
+     003 · 9 DE MAYO        LOS PATITOS          tres patitos escapados: Molienda, la playa (con Olga la Ola) y la Ribera
+     004 · 21 DE JUNIO      GOTERAS EN MOLIENDA  a Valeria le llueve dentro del café; Vaporetta, la cafetera
+     005 · 23 DE JULIO      LA SED DEL INVERNADERO  la ola de calor y Doña Regadera, que riega hasta ahogar las plantas
+     006 · 14 DE SEPTIEMBRE EL HIDRANTE          de noche, un hidrante va suelto por la calle Almagre: Don Hidrante
+     007 · 31 DE OCTUBRE    EL TELÓN MOJADO      la noche de difuntos, el Teatro Principal se inunda: Doña Tragedia
+     008 · 28 DE NOVIEMBRE  LA CRECIDA           el río sube y trae al Rey Gotón; luego, en el cuartel, el final del año
+   Cada jefe se presenta y cae con su cinemática. Si Ramiro cae, el jefe le espera en su sitio.
+   Además: seis recortes del «Eco de Almagre» (el premio: el periódico con dos agujeros), las herramientas de la Tetera
+   (42_herramientas.js) y las goteras sueltas que caen de vez en cuando por las calles.
    ===================================================================== */
 const CASOS = [
-  { id: '001', titulo: 'EL RECLUTA', lugar: 'EL PARQUE DEL INVERNADERO', resumen: 'Una botella flota en el estanque, con un mensaje para un pato.' },
-  { id: '002', titulo: 'LA FUENTE QUE LLORA', lugar: 'LA PLAZA MAYOR', resumen: 'La fuente de la plaza lleva tres días desbordándose.' },
-  { id: '003', titulo: 'LOS PATITOS', lugar: 'TODO ALMAGRE', resumen: 'Tres patitos se han escapado del estanque.' },
-  { id: '004', titulo: 'GOTERAS EN MOLIENDA', lugar: 'MOLIENDA RESERVA', resumen: 'A Valeria le llueve dentro del café.' },
-  { id: '005', titulo: 'EL HIDRANTE', lugar: 'LA CALLE ALMAGRE, DE NOCHE', resumen: 'Un hidrante va suelto por la calle.' },
-  { id: '006', titulo: 'LA CRECIDA', lugar: 'LA RIBERA', resumen: 'Al atardecer el río sube. Y algo sube con él.' },
+  { id: '001', titulo: 'EL RECLUTA', fecha: '14 DE MARZO', lugar: 'EL PARQUE DEL INVERNADERO', resumen: 'Una botella flota en el estanque, con un mensaje para un pato.' },
+  { id: '002', titulo: 'LA FUENTE QUE LLORA', fecha: '2 DE ABRIL', lugar: 'LA PLAZA MAYOR', resumen: 'La fuente de la plaza lleva tres días desbordándose.' },
+  { id: '003', titulo: 'LOS PATITOS', fecha: '9 DE MAYO', lugar: 'TODO ALMAGRE', resumen: 'Tres patitos se han escapado del estanque.' },
+  { id: '004', titulo: 'GOTERAS EN MOLIENDA', fecha: '21 DE JUNIO', lugar: 'MOLIENDA RESERVA', resumen: 'A Valeria le llueve dentro del café.' },
+  { id: '005', titulo: 'LA SED DEL INVERNADERO', fecha: '23 DE JULIO', lugar: 'LA RESERVA NATURAL', resumen: 'Ola de calor. Alguien riega el Invernadero hasta ahogarlo.' },
+  { id: '006', titulo: 'EL HIDRANTE', fecha: '14 DE SEPTIEMBRE', lugar: 'LA CALLE ALMAGRE, DE NOCHE', resumen: 'Un hidrante va suelto por la calle.' },
+  { id: '007', titulo: 'EL TELÓN MOJADO', fecha: '31 DE OCTUBRE', lugar: 'EL TEATRO PRINCIPAL', resumen: 'Noche de difuntos. El escenario llora.' },
+  { id: '008', titulo: 'LA CRECIDA', fecha: '28 DE NOVIEMBRE', lugar: 'LA RIBERA', resumen: 'Al atardecer el río sube. Y algo sube con él.' },
 ];
 /* los recortes del «Eco de Almagre»: [zona, x, z, titular] */
 const RECORTES = [
@@ -18510,46 +19053,53 @@ const RECORTES = [
 ];
 /* los patitos: [zona, x, y, z] */
 const PATITOS = [['molienda', -150, 105, 700], ['playa', 1750, 0, 980], ['ribera', -1950, 0, 900]];
-const PROGRESO0 = () => ({ v: 2, casos: { '001': 'abierto', '002': 'bloqueado', '003': 'bloqueado', '004': 'bloqueado', '005': 'bloqueado', '006': 'bloqueado' }, f: { recortes: [], patitos: [], migas: 0, vistos: {}, visitadas: {}, bestiario: {} } });
-/* las partidas guardadas con cinco expedientes: el 005 era la crecida (ahora 006); el hidrante es nuevo; los jefes de lo ya cerrado, vencidos */
+const PROGRESO0 = () => ({ v: 3, casos: Object.fromEntries(CASOS.map((C, i) => [C.id, i ? 'bloqueado' : 'abierto'])), f: { recortes: [], patitos: [], migas: 0, vistos: {}, visitadas: {}, bestiario: {}, herr: {}, secretos: {} } });
+/* las partidas guardadas de antes: v1 (cinco expedientes: el 005 era la crecida), v2 (seis: 005 el hidrante, 006 la crecida) y
+   v3 (ocho, de uno en uno). Lo cerrado sigue cerrado; los dos expedientes nuevos (005 y 007) quedan por hacer, y el primero que
+   falte es el siguiente día. Las herramientas: las que ya le habría dado la Tetera. */
 function migraPartida(P) {
-  const F = P.f, c = P.casos; F.vistos = F.vistos || {}; F.visitadas = F.visitadas || {}; F.bestiario = F.bestiario || {};
+  const F = P.f, c = P.casos; F.vistos = F.vistos || {}; F.visitadas = F.visitadas || {}; F.bestiario = F.bestiario || {}; F.herr = F.herr || {}; F.secretos = F.secretos || {};
   if (!P.v) { const v5 = c['005'];
     if (v5 === 'cerrado') { c['006'] = 'cerrado'; c['005'] = 'abierto'; }
     else { c['006'] = 'bloqueado'; c['005'] = v5 === 'abierto' ? 'abierto' : 'bloqueado'; if (!F.final) F.crecida = false; }
     if (c['002'] === 'cerrado') F.leon = true; if (c['003'] === 'cerrado' || F.patitos.includes(1)) F.olga = true; if (c['004'] === 'cerrado') F.vapor = true;
     if (c['006'] === 'cerrado') { F.rey = true; F.crecidaOlas = true; }
-    if (c['001'] === 'cerrado') for (const z of Object.keys(ZONAS)) F.visitadas[z] = true;
+    if (c['001'] === 'cerrado') for (const z of ['ribera', 'plaza', 'calle', 'parque', 'playa', 'molienda', 'cuartel', 'reserva']) F.visitadas[z] = true;
     P.v = 2; }
+  if (P.v === 2) { const h = c['005'], cr = c['006'];
+    F.rHidrante = F.r005; F.rCrecida = F.r006; delete F.r005; delete F.r006;
+    c['008'] = cr || 'bloqueado'; c['006'] = h || 'bloqueado'; c['005'] = 'bloqueado'; c['007'] = 'bloqueado';
+    for (const id of ['002', '003', '004', '006', '008']) if (c[id] === 'abierto') c[id] = 'bloqueado';   // lo empezado y no acabado vuelve a empezar en su mañana
+    P.v = 3; }
   if (c['001'] === 'cerrado') F.mapa = true;
+  const hecho = id => c[id] === 'cerrado';
+  if (hecho('002') || F.migasOK) { F.herr.migas = true; F.migasOK = true; } if (hecho('003')) F.herr.fedora = true; if (hecho('004')) F.herr.paraguas = true; if (hecho('005')) F.herr.silbato = true;
 }
 let PRG = PROGRESO0();
 const caso = id => PRG.casos[id];
 function abreCaso(id) { if (PRG.casos[id] === 'bloqueado') { PRG.casos[id] = 'abierto'; } }
-function cierraCaso(id) { if (PRG.casos[id] === 'cerrado') return; PRG.casos[id] = 'cerrado'; sfxSello(); G.sello = { id, t0: G.rt }; guarda();
-  if (['002', '003', '004'].every(k => PRG.casos[k] === 'cerrado')) abreCaso('005');
-  if (PRG.casos['005'] === 'cerrado') abreCaso('006'); }
+function cierraCaso(id) { if (PRG.casos[id] === 'cerrado') return; PRG.casos[id] = 'cerrado'; sfxSello(); G.sello = { id, t0: G.rt }; guarda(); }
+/* el expediente de hoy (el abierto) y el siguiente por hacer (el primero que no esté cerrado) */
+const casoHoy = () => { const C = CASOS.find(C => PRG.casos[C.id] === 'abierto'); return C ? C.id : null; };
+const casoSiguiente = () => { const C = CASOS.find(C => PRG.casos[C.id] !== 'cerrado'); return C ? C.id : null; };
 /* el objetivo de ahora (abajo en la pantalla) */
 function objetivo() {
-  const F = PRG.f, c = PRG.casos;
+  const F = PRG.f, c = PRG.casos, hoy = casoHoy();
   if (c['001'] !== 'cerrado') {
     if (!F.botella) return ['001', 'LEE LA BOTELLA QUE FLOTA EN LA ORILLA DEL ESTANQUE'];
     if (!F.rosa1) return ['001', 'BUCEA EN EL ESTANQUE: JUNTO A LA ORILLA, DONDE FLOTABA LA BOTELLA'];
     if (!F.coat) return ['001', 'HABLA CON LA TETERA, EN SU LABORATORIO'];
     return ['001', 'SUPERA EL ENTRENAMIENTO DE LA TETERA'];
   }
-  if (c['006'] === 'abierto') { if (!F.r006) return ['006', 'HABLA CON ROSA, EN EL CUARTEL']; if (!F.crecidaOlas) return ['006', 'VE A LA RIBERA AL ATARDECER: EL RÍO SUBE']; if (!F.crecida) return ['006', 'EL REY GOTÓN TE ESPERA EN LA RIBERA']; return ['006', 'VUELVE AL CUARTEL: ROSA TE ESPERA']; }
-  if (c['005'] === 'abierto') { if (!F.r005) return ['005', 'HABLA CON ROSA, EN EL CUARTEL']; if (!F.hidrante) return ['005', 'VE A LA CALLE ALMAGRE DE NOCHE: IVÁN TE ESPERA']; return ['005', 'VUELVE AL CUARTEL']; }
-  const o = [];
-  if (c['002'] === 'abierto') o.push(['002', !F.severino ? 'HABLA CON SEVERINO, JUNTO A LA FUENTE DE LA PLAZA' : !F.fuenteGotas ? 'DETÉN A LAS GOTAS DE LA FUENTE' : !F.leon ? 'EL LEÓN DEL CAÑO: ACÉRCATE A LA FUENTE' : 'CIERRA LA LLAVE DE PASO DE LA FUENTE']);
-  if (c['003'] === 'abierto') { const n = F.patitos.length; o.push(['003', n < 3 ? (G.zona === 'playa' && !F.olga ? 'RESCATA AL PATITO DEL CASTILLO DE ARENA' : `BUSCA A LOS PATITOS (${n}/3): MOLIENDA, LA PLAYA, LA RIBERA`) : 'LLEVA A LOS PATITOS AL ESTANQUE DEL PARQUE']); }
-  if (c['004'] === 'abierto') o.push(['004', !F.goteras ? (G.zona === 'molienda' ? 'HABLA CON VALERIA' : 'CRUZA A MOLIENDA (CALLE ALMAGRE) Y HABLA CON VALERIA') : !F.vapor ? 'VAPORETTA SIGUE SUELTA: HABLA CON VALERIA' : 'HABLA CON VALERIA']);
-  /* primero el expediente de la zona en la que está (y, si no, van turnándose cada 6 s) */
-  const aqui = { plaza: '002', molienda: '004', calle: '004' }[G.zona], pref = o.find(x => x[0] === aqui) || (o.length && o.find(x => x[0] === '003' && PATITOS.some(P => P[0] === G.zona)));
-  if (pref) return pref;
-  if (o.length) return o[Math.floor(G.rt / 6) % o.length];
-  if (!F.final && c['006'] !== 'cerrado') return ['', 'VUELVE AL CUARTEL'];
-  return ['', `ALMAGRE ES TUYA · RECORTES ${F.recortes.length}/6`];
+  if (hoy === '002') return ['002', !F.severino ? 'HABLA CON SEVERINO, JUNTO A LA FUENTE DE LA PLAZA' : !F.fuenteGotas ? 'DETÉN A LAS GOTAS DE LA FUENTE' : !F.leon ? 'EL LEÓN DEL CAÑO: ACÉRCATE A LA FUENTE' : 'CIERRA LA LLAVE DE PASO DE LA FUENTE'];
+  if (hoy === '003') { const n = F.patitos.length; return ['003', n < 3 ? (G.zona === 'playa' && !F.olga ? 'RESCATA AL PATITO DEL CASTILLO DE ARENA' : `BUSCA A LOS PATITOS (${n}/3): MOLIENDA, LA PLAYA, LA RIBERA`) : 'LLEVA A LOS PATITOS AL ESTANQUE DEL PARQUE']; }
+  if (hoy === '004') return ['004', !F.goteras ? (G.zona === 'molienda' ? 'HABLA CON VALERIA' : 'CRUZA A MOLIENDA (CALLE ALMAGRE) Y HABLA CON VALERIA') : !F.vapor ? 'VAPORETTA SIGUE SUELTA: HABLA CON VALERIA' : 'HABLA CON VALERIA'];
+  if (hoy === '005') return ['005', !F.regaderaOlas ? (G.zona === 'reserva' ? 'HABLA CON HORTENSIA' : 'VE AL INVERNADERO (EL PARQUE) Y HABLA CON HORTENSIA') : !F.regadera ? 'DOÑA REGADERA TE ESPERA EN LA RESERVA' : 'HABLA CON HORTENSIA'];
+  if (hoy === '006') return ['006', !F.hidrante ? 'VE A LA CALLE ALMAGRE DE NOCHE: IVÁN TE ESPERA' : 'VUELVE AL CUARTEL'];
+  if (hoy === '007') return ['007', !F.telonOlas ? (G.zona === 'teatro' ? 'HABLA CON FERMÍN, EN EL ESCENARIO' : 'VE AL TEATRO PRINCIPAL (POR LA PLAZA MAYOR)') : !F.tragedia ? 'DOÑA TRAGEDIA LLORA SOBRE LAS TABLAS' : 'HABLA CON FERMÍN'];
+  if (hoy === '008') { if (!F.crecidaOlas) return ['008', 'VE A LA RIBERA AL ATARDECER: EL RÍO SUBE']; if (!F.crecida) return ['008', 'EL REY GOTÓN TE ESPERA EN LA RIBERA']; return ['008', 'VUELVE AL CUARTEL: ROSA TE ESPERA']; }
+  const sig = casoSiguiente(); if (sig) return ['', `${F.final ? 'HAY UN EXPEDIENTE QUE NO CONOCÍAS' : 'TIEMPO LIBRE · EL SIGUIENTE EXPEDIENTE'} (${CASOS.find(C => C.id === sig).fecha}): DUERME EN EL ESTANQUE`];
+  return ['', `MODO LIBRE · Q: HERRAMIENTA · JEFES SECRETOS ${Object.keys(F.secretos).length}/${SECRETOS.length} · RECORTES ${F.recortes.length}/6`];
 }
 /* ---------- los vecinos y las cosas de cada zona ----------
    cada cosa: { x, z, y, rz, label, accion(), actor? (para dibujarla), who? (un vecino) } */
@@ -18620,6 +19170,7 @@ function botellaDraw(x, z) { const b = Math.sin(G.t * 2) * 3, p = PJ(x, -6 + b, 
 function patitoDraw(x, y, z, f = {}) { const c = patitoCanvas({ p: Math.floor(G.t * 4 + x) % 7 === 0 ? 'walk1' : 'stand', blink: blinkAt(G.t, x), ...f }); sombraPx(x, z, y, 8, KFS.KID); spritePose(c, x, y, z, { k: KFS.KID, foot: KFS.FOOT, flip: G.R.x < x }); }
 function cosasZona() {
   const L = [], F = PRG.f, c = PRG.casos, z = G.zona;
+  viasZona(L);
   /* los recortes */
   RECORTES.forEach(([zz, x, zr, txt_], i) => { if (zz !== z || F.recortes.includes(i)) return;
     L.push({ x, z: zr, label: 'LEER EL RECORTE', actor: { z: zr + 5, draw: () => recorteDraw(x, zr) }, accion: () => { F.recortes.push(i); sfxCoge(); guarda();
@@ -18634,6 +19185,7 @@ function cosasZona() {
     if (!F.botella) L.push({ x: 3300, z: 640, label: 'SACAR LA BOTELLA DEL AGUA', actor: { z: 820, draw: () => botellaDraw(3300, 820) }, accion: () => { F.botella = true; sfxCoge(); guarda();
       decir([['narr', 'UNA BOTELLA CON UN MENSAJE: "AL FONDO DEL ESTANQUE. AHORA. TRAIGA SU PLUMÓN. - R.M."'], ['ramiro', 'Cuac.'], ['narr', 'DONDE FLOTABA LA BOTELLA, EL AGUA HACE UN REMOLINO. (E: BUCEAR)']]); } });
     else L.push({ x: 3420, z: 640, label: F.rosa1 ? 'BAJAR AL CUARTEL DE A.G.U.A.' : 'BUCEAR EN EL ESTANQUE', actor: { z: 820, draw: () => remolinoAgua(3420, 830) }, accion: () => { sfxZambullida(); cambiaZona('cuartel', -420, 640); } });
+    if (c['001'] === 'cerrado' && !casoHoy() && casoSiguiente()) L.push({ x: 3900, z: 640, label: `DORMIR HASTA EL ${CASOS.find(C => C.id === casoSiguiente()).fecha}`, actor: { z: 830, draw: () => cosaBrillo(3900, 6, 830, '200,240,255') }, accion: siguienteDia });
     if (c['003'] === 'abierto' && F.patitos.length === 3) L.push({ x: 3000, z: 640, label: 'DEJAR A LOS PATITOS EN EL AGUA', actor: { z: 660, draw: () => cosaBrillo(3000, 6, 700, '200,240,255') }, accion: () => {
       PRG.f.casoPatitos = 'cerrado'; G.siguen = 0; decir([['patito', '¡Pío! ¡Pío! ¡Pío!', { quack: true }], ['ramiro', 'Cuac.', { quack: true }], ['narr', 'LOS TRES PATITOS NADAN OTRA VEZ EN SU ESTANQUE.']], () => cierraCaso('003')); } });
     L.push({ x: 6600, z: 620, label: 'ENTRAR EN EL INVERNADERO', r: 150, rz: 90, actor: { z: 799, draw: () => puertaInvernadero(6600) }, accion: () => { sfxPuerta(); cambiaZona('reserva', 0, 340); } });
@@ -18657,7 +19209,7 @@ function cosasZona() {
   }
   if (z === 'calle') {
     L.push({ x: CA.END - 230, z: 640, label: 'CRUZAR A MOLIENDA', rz: 50, actor: null, accion: () => { sfxPuerta(); cambiaZona('molienda', -480, 540); } });
-    if (c['005'] === 'abierto' && F.r005 && !F.hidrante) L.push(npc('ivan', 7300, 600, { wide: true }, { label: 'HABLAR CON IVÁN', accion: () => F.hidranteVisto ? decir([['ivan', '¡Ahí vuelve! ¡Ramiro, cuidado!', { wide: true }]], () => empiezaEncuentro('hidrante')) : cine(ESC.hidranteSale(), () => { F.hidranteVisto = true; empiezaEncuentro('hidrante'); }) }));
+    if (casoHoy() === '006' && !F.hidrante) L.push(npc('ivan', 7300, 600, { wide: true }, { label: 'HABLAR CON IVÁN', accion: () => F.hidranteVisto ? decir([['ivan', '¡Ahí vuelve! ¡Ramiro, cuidado!', { wide: true }]], () => empiezaEncuentro('hidrante')) : cine(ESC.hidranteSale(), () => { F.hidranteVisto = true; empiezaEncuentro('hidrante'); }) }));
     else L.push(npc('ivan', 6000, 600, {}, { accion: () => decir(F.coat ? [['ivan', 'Llevo veinte años repartiendo leche. Ya lo he visto todo.'], ['ivan', '...Bueno, casi todo. Lo del sombrero es nuevo.']]
       : [['ivan', '¿Ramiro? ¿Tan lejos del estanque?'], ['ivan', 'Vuelve, hombre, que te pierdes. Y cuidado con las bicis.']]) }));
     L.push(npc('lucia', 7700, 610, {}, { accion: () => decir(c['004'] === 'abierto' && !PRG.f.goteras ? [['lucia', '¿Vas a Molienda? Hoy el café sabe a gotera.'], ['lucia', 'Valeria está que trina. Cruza la calle, está justo enfrente.']] : [['lucia', 'Llego tarde a clase. Como siempre.']]) }));
@@ -18669,13 +19221,33 @@ function cosasZona() {
     L.push(npc('nora', -700, 760, {}, { accion: () => decir([['nora', 'Hoy no hay clase: ¡día de playa!'], ['nora', 'Mis alumnos dicen que vieron un patito en un castillo de arena. Hacia el faro.']]) }));
   }
   if (z === 'ribera') {
-    L.push(npc('mateo', 1100, 880, {}, { accion: () => decir(c['005'] === 'abierto' && !F.crecida ? [['mateo', 'El río viene crecido. Y hace un ruido raro... como si se riera.']] : [['mateo', 'Vengo a pescar los domingos. Aquí no pica nada, pero se está muy bien.']]) }));
+    L.push(npc('mateo', 1100, 880, {}, { accion: () => decir(casoHoy() === '008' && !F.crecida ? [['mateo', 'El río viene crecido. Y hace un ruido raro... como si se riera.']] : [['mateo', 'Vengo a pescar los domingos. Aquí no pica nada, pero se está muy bien.']]) }));
   }
   if (z === 'reserva') {
-    L.push(npc('hortensia', 560, 660, {}, { accion: () => decir([['hortensia', 'Hortensia Verdejo. Cuido de cada hoja de este invernadero.'], ['hortensia', 'Las plantas también tienen prisa. Pero la disimulan mejor que nosotros.']]) }));
+    L.push(npc('hortensia', 160, 560, { sweat: casoHoy() === '005' && !F.regadera }, { accion: hablaHortensia }));
     L.push(npc('aguada', -260, 1100, {}, { accion: () => decir([['aguada', 'Hola. Soy Aguada.'], ['aguada', '¿Sabías que todo este invernadero está hecho con código? Se pinta una vez y se ordena por profundidad.'], ['ramiro', 'Cuac.'], ['aguada', 'Exacto.']]) }));
   }
+  if (z === 'teatro' && casoHoy() === '007') L.push(npc('fermin', -300, 1950, { sweat: !PRG.f.tragedia }, { label: 'HABLAR CON FERMÍN', accion: hablaFerminTeatro }));
+  lugaresGente(L, z); secretosZona(L);
   return L;
+}
+/* la gente de los lugares nuevos: Rosa y Teo en la cocina de Brasa y Bruma (de día), Fermín en su piso, Doña Paz en el hotel,
+   Lola en la azotea y los tres Ulloa en su mansión (fantasmas: flotan, sin sombra) */
+function fantasma(id, x, z, dice, o = {}) {
+  return { x, z, who: id, label: `HABLAR CON ${ELENCO[id].nombre.toUpperCase().replace(/^(DOÑA|DON) /, '$1 ')}`, rz: 120, accion: () => decir(dice()),
+    actor: { z, draw: () => { const ph = Math.floor(G.rt * 6 + x * .01) % 4, y = 30 + Math.sin(G.rt * 2.2 + x) * 6; pxDraw(id, { ph, ...(o.f || {}) }, x, y, z, { flip: G.R.x < x, a: .9 }); } } };
+}
+function lugaresGente(L, z) {
+  const F = PRG.f, dia = G.hora > 8 && G.hora < 19;
+  if (z === 'cocina') { if (dia) L.push(npc('rosa', -200, 300, {}, { accion: () => decir([['rosa', 'Aquí soy segunda de cocina, Lagos. No me hable de gotas delante del chef.'], ['rosa', '...Y no toque la robata.']]) }));
+    if (dia) L.push(npc('teo', 300, 290, { clogs: true }, { accion: () => decir([['teo', '¡Ramiro! ¿Vienes a por migas? Aquí solo hay pan de masa madre de tres días.', { happy: true }], ['ramiro', 'Cuac.'], ['teo', '...Te guardo los bordes.', { happy: true }]]) })); }
+  if (z === 'estudio') L.push({ x: 380, z: 560, label: 'MIRAR EL ESCRITORIO DE TEO', actor: null, accion: () => decir([['narr', 'UN CUADERNO LLENO DE RECETAS, UNA TAZA FRÍA Y UN POST-IT: "NO OLVIDAR: MIGAS PARA RAMIRO".'], ['ramiro', 'Cuac.', { happy: true }]]) });
+  if (z === 'piso') L.push(npc('fermin', 120, 420, { worry: true }, { accion: () => decir([['fermin', '¡AY! ¡Un pato en mi salón! ...Ah, eres tú. ¿Te ha abierto el portero?', { wide: true }], ['fermin', 'Siéntate, siéntate. Pero no hagas ruido, que la tele asusta.']]) }));
+  if (z === 'hotel') L.push(npc('paz', HL.PAZ.x, HL.PAZ.z, {}, { y: HL.PAZ.y, rz: 200, accion: () => decir([['paz', 'Hotel Medialuna, buenas. ¿Habitación para uno? ¿Con estanque?'], ['paz', 'Las vistas son de la calle. Pero la radio suena toda la noche.']]) }));
+  if (z === 'azotea') L.push(npc('lola', 120, 560, { phones: true }, { accion: () => decir([['lola', '¡Shh! Estoy buscando la frecuencia buena. Algún día, aquí arriba, habrá una radio.', { happy: true }], ['ramiro', 'Cuac.'], ['lola', '¡Eso! Con esa voz, tú serías el de las noticias.', { happy: true }]]) }));
+  if (z === 'vestibulo') L.push(fantasma('rosaura', 260, 420, () => [['rosaura', 'Bienvenido a la casa Ulloa, señor pato. Límpiese las patas, que el suelo es de 1887.'], ['ramiro', 'Cuac.'], ['rosaura', 'Qué educado. No como el notario.']]));
+  if (z === 'biblioteca') L.push(fantasma('evaristo', -300, 480, () => [['evaristo', '¿Un pato? En mis tiempos los patos no llevaban sombrero. Ni los fantasmas.'], ['evaristo', 'Ahí abajo, en el sótano, hay algo que lleva cien años sin vaciarse. Yo no bajaría.']]));
+  if (z === 'galeria') L.push(fantasma('pituca', 300, 230, () => [['pituca', '¡Un pato! ¡Un pato! ¿Juegas al escondite? ¡Cuento yo!', { laugh: true }], ['ramiro', '...Cuac.'], ['pituca', '¡Uno, dos... CIEN! ¡Te he visto!', { laugh: true }]]));
 }
 /* la puerta del Invernadero: un felpudo, dos macetas y un cartel que se ve desde lejos («RESERVA NATURAL · ENTRADA») */
 function puertaInvernadero(x) {
@@ -18692,16 +19264,15 @@ function puertaInvernadero(x) {
 function remolinoAgua(x, z) { const s = PS(z); ctx.save(); ctx.strokeStyle = 'rgba(230,246,255,.7)'; ctx.lineWidth = Math.max(1, 2 * s); for (let k = 0; k < 3; k++) { const a0 = G.t * 3 + k * 2.1, c = PJ(x, -6, z); ctx.beginPath(); ctx.ellipse(c[0], c[1], (40 + k * 18) * s, (10 + k * 4) * s, 0, a0, a0 + 2.4); ctx.stroke(); } ctx.restore(); cosaBrillo(x, 8, z, '200,240,255'); }
 /* ---------- las conversaciones que hacen avanzar los expedientes ---------- */
 function hablaRosa() {
-  const F = PRG.f, c = PRG.casos;
+  const F = PRG.f, c = PRG.casos, hoy = casoHoy();
   if (!F.rosa1) return;   // la primera vez habla sola al llegar (ver alEntrar)
-  if (c['006'] === 'abierto' && F.crecida && !F.final) return finalDelAno();
-  if (c['006'] === 'abierto') return decir([['rosa', 'Llueve río arriba, Lagos. La Ribera se inunda al atardecer.'], ['rosa', 'Y dicen que el agua se ríe. Vaya a ver.'], ['tetera', 'Y abríguese, cielo. Que el río no perdona.']], () => { F.r006 = true; G.hora = 19.4; guarda(); });
-  if (c['005'] === 'abierto' && !F.hidrante) return decir([['rosa', 'Lagos. Ha llamado Iván, el de la leche.'], ['rosa', 'Dice que un hidrante va suelto por la calle Almagre. Que le ha perseguido dos manzanas.'], ['ramiro', 'Cuac.'], ['rosa', 'Es de noche. Lleve cuidado. Y no se moje.'], ['tetera', 'Es un pato, Rosa.'], ['rosa', '...Lleve cuidado igual.']], () => { F.r005 = true; G.hora = 22.4; guarda(); });
   if (!F.coat) return decir([['rosa', 'La Tetera le dará el equipo. A la derecha.']]);
   if (c['001'] !== 'cerrado') return decir([['rosa', 'Primero, el entrenamiento.']]);
-  if (F.final) return decir([['rosa', 'Lagos.'], ['ramiro', 'Lagos. Ramiro Lagos.'], ['rosa', '...Ya lo sé.']]);
-  const n = ['002', '003', '004'].filter(k => c[k] === 'cerrado').length;
-  return decir([['rosa', n ? `${n} expediente${n > 1 ? 's' : ''} cerrado${n > 1 ? 's' : ''}. Siga así y no nos cierran.` : 'Tiene tres expedientes abiertos. Mírelos en el archivo (TAB).'], ['rosa', 'De día estoy en la cocina de Brasa y Bruma. Pero el teléfono rojo lo oigo desde allí.']]);
+  if (hoy === '008' && F.crecida && !F.final) return finalDelAno();
+  if (hoy) return decir([['rosa', `Expediente ${hoy}, Lagos: ${CASOS.find(C => C.id === hoy).titulo.toLowerCase()}. Está en el archivo (TAB).`], ['rosa', 'No vuelva sin cerrarlo.']]);
+  if (!casoSiguiente()) return decir([['rosa', 'Lagos.'], ['ramiro', 'Lagos. Ramiro Lagos.'], ['rosa', '...Ya lo sé.']]);
+  const n = CASOS.filter(C => c[C.id] === 'cerrado').length;
+  return decir([['rosa', `${n} expediente${n > 1 ? 's' : ''} cerrado${n > 1 ? 's' : ''}. El teléfono rojo no suena todos los días, Lagos.`], ['rosa', '¿Quiere esperar al siguiente? Duerma. Ya le despertará.'], ['ramiro', 'Cuac.']], siguienteDia);
 }
 function hablaTetera() {
   const F = PRG.f, c = PRG.casos;
@@ -18710,12 +19281,25 @@ function hablaTetera() {
     () => cine(ESC.equipo(), () => { F.coat = true; G.R.coat = 'beige'; guarda(); decir([['narr', 'GABARDINA Y FEDORA. YA ERES UN AGENTE DE A.G.U.A.'], ['tetera', 'Y ahora, a entrenar. Mis gotas de prueba no muerden... mucho.']], () => empiezaEncuentro('entreno')); }));
   if (c['001'] !== 'cerrado') return decir([['tetera', '¡Vamos, cielo! Tres seguidos y el gancho las sube.']]);
   if (F.recortes.length === 6 && !F.periodico) return decir([['tetera', '¡Seis recortes del Eco! Los he pegado en un periódico.'], ['tetera', 'Y le he hecho dos agujeros para los ojos. Escóndase detrás (N) y no le verán.'], ['narr', 'EL PERIÓDICO CON DOS AGUJEROS. N: ESCONDERSE.']], () => { F.periodico = true; sfxCoge(); guarda(); });
-  if (c['002'] === 'cerrado' && !F.migasOK) return decir([['tetera', '¿Una arandela con una gota grabada? Qué cosa más rara.'], ['tetera', 'Tome: migas de pan explosivas. Lánceselas a las gotas (I). Y no se las coma.'], ['ramiro', 'Cuac.'], ['tetera', '...Se ha comido una, ¿verdad?']], () => { F.migasOK = true; F.migas = 5; sfxCoge(); guarda(); });
   const lines = [];
   if (F.migasOK && F.migas < 5) { F.migas = 5; lines.push(['tetera', 'Le relleno las migas, cielo. Cinco.']); }
   if (G.R.hp < RAM.HP) { G.R.hp = RAM.HP; lines.push(['tetera', 'Y un té con miel. Como nuevo.']); }
+  const eq = herrDisponibles(); if (eq.length && casoHoy()) lines.push(['tetera', `Para hoy lleva: ${eq.map(h => HERR[h].corto).join(', ')}. (Q: CAMBIAR · I: USAR)`]);
   if (!lines.length) lines.push(['tetera', F.recortes.length < 6 ? `Si encuentra recortes del Eco de Almagre, tráigamelos. Lleva ${F.recortes.length} de 6.` : 'Todo en orden, cielo.']);
   decir(lines, guarda);
+}
+function hablaHortensia() {
+  const F = PRG.f;
+  if (casoHoy() === '005' && !F.regaderaOlas) return decir([['hortensia', '¡Agente! Alguien riega sin parar. Mis helechos se ahogan y los cactus... nadan.', { sweat: true }], ['hortensia', 'Y con este calor, las gotas no se evaporan: ¡se escapan!'], ['narr', '¡DEL TECHO DE CRISTAL CAEN GOTAS CON CARA!']], () => empiezaEncuentro('riego'));
+  if (casoHoy() === '005' && F.regaderaOlas && !F.regadera) return decir([['hortensia', '¡Ahí está otra vez! ¡Mi regadera!', { wide: true }]], () => empiezaEncuentro('regadera'));
+  if (casoHoy() === '005' && F.regadera) return decir([['hortensia', 'Ya está. Doña Regadera regará los martes y los viernes. Por la mañana.', { happy: true }], ['hortensia', 'Gracias, agente. Las plantas también tienen prisa... pero no tanta.']], () => cierraCaso('005'));
+  return decir([['hortensia', 'Hortensia Verdejo. Cuido de cada hoja de este invernadero.'], ['hortensia', 'Las plantas también tienen prisa. Pero la disimulan mejor que nosotros.']]);
+}
+function hablaFerminTeatro() {
+  const F = PRG.f;
+  if (!F.telonOlas) return decir([['fermin', '¡Agente! He venido a la función de difuntos para curarme de espanto...', { sweat: true }], ['fermin', '...y el telón está llorando. ¡LLORANDO!', { wide: true, mouthO: true }], ['narr', '¡DE LAS BAMBALINAS SALEN GOTAS CON CARA!']], () => empiezaEncuentro('telon'));
+  if (!F.tragedia) return decir([['fermin', '¡La máscara! ¡Ha vuelto la máscara!', { wide: true, mouthO: true }]], () => empiezaEncuentro('tragedia'));
+  return decir([['fermin', 'Doy fe... digo, doy miedo. Digo... ¡gracias, agente!', { happy: true }], ['fermin', 'Ha sido la mejor función de mi vida. Y no he entendido nada.']], () => cierraCaso('007'));
 }
 function hablaSeverino() {
   const F = PRG.f, c = PRG.casos;
@@ -18735,18 +19319,20 @@ function hablaValeria() {
 }
 /* ---------- al entrar en una zona ---------- */
 function alEntrar(z) {
-  const F = PRG.f, c = PRG.casos;
+  const F = PRG.f, hoy = casoHoy();
   if (z === 'cuartel' && !F.rosa1) { G.pantalla = 'logo';
     decir([['rosa', 'Llega tarde.'], ['ramiro', 'Cuac.'], ['rosa', 'Rosa Mijares. De día, segunda de cocina en Brasa y Bruma. De noche, esto.'],
       ['rosa', 'A.G.U.A.: Agencia Gubernamental de Urgencias Acuáticas. Llevamos un año sin un solo caso.'], ['rosa', 'Si este año tampoco hay casos, nos cierran.'],
       ['rosa', 'Necesito a alguien que conozca el agua de Almagre. ¿Nombre?'], ['ramiro', 'Lagos. Ramiro Lagos.'], ['rosa', '...Con el apellido bastaba.'], ['rosa', 'La Tetera le dará el equipo. A la derecha, en el laboratorio.']], () => { F.rosa1 = true; guarda(); }); }
-  if (z === 'plaza' && c['002'] === 'abierto' && !F.llave) G.zonaOpt.plaza = { wet: 1 };
-  if (z === 'ribera' && c['006'] === 'abierto' && !F.crecida && G.hora >= 19) { G.zonaOpt.ribera = { storm: .55, rain: .5, flood: .25, debris: true };
+  if (z === 'plaza' && hoy === '002' && !F.llave) G.zonaOpt.plaza = { wet: 1 };
+  if (z === 'teatro') G.zonaOpt.teatro = hoy === '007' && !F.tragedia ? { house: .1, wash: { col: [150, 170, 255], k: .6 }, screen: 'luna', fog: .5, foot: .4 } : {};
+  if (z === 'ribera' && hoy === '008' && !F.crecida && G.hora >= 19) { G.zonaOpt.ribera = { storm: .55, rain: .5, flood: .25, debris: true };
     if (!F.crecidaOlas) decir([['narr', 'EL RÍO HA SUBIDO HASTA EL PRADO. ENTRE LAS OLAS, ALGO SE RÍE.'], ['ramiro', 'Cuac.', { angry: true }]], () => empiezaEncuentro('crecida'));
     else decir([['narr', 'EL REMOLINO SIGUE AHÍ. Y EL REY GOTÓN, DENTRO.']], () => empiezaEncuentro('rey')); }
+  jefeSecretoAlEntrar(z);
 }
 /* el final del año, en el cuartel */
-function finalDelAno() { cine(ESC.final(), () => { PRG.f.final = true; cierraCaso('006'); G.creditos = { t0: G.rt }; guarda(); }); }
+function finalDelAno() { cine(ESC.final(), () => { PRG.f.final = true; cierraCaso('008'); for (const h of HERR_ORDEN) PRG.f.herr[h] = true; G.creditos = { t0: G.rt }; guarda(); }); }
 /* el castillo de arena de la playa (donde se ha subido el patito) */
 function castilloDraw(x, z) { for (const [dx, w, h] of [[-30, 26, 30], [0, 34, 48], [30, 26, 30]]) box3({ x0: x + dx - w / 2, x1: x + dx + w / 2, y0: -h, y1: 0, z0: z - 14, z1: z + 14 }, { front: [226, 196, 140], left: [196, 166, 114], top: [240, 214, 160] });
   const p = PJ(x, -62, z), s = PS(z); ctx.fillStyle = 'rgb(220,50,50)'; ctx.fillRect(p[0], p[1] - 10 * s, 10 * s, 6 * s); ctx.fillStyle = '#3a2a18'; ctx.fillRect(p[0] - s, p[1] - 10 * s, s * 1.5, 14 * s); }
@@ -18761,7 +19347,8 @@ const ENCUENTROS = {
   entreno: { zona: 'cuartel', olas: [['n', 'n'], ['n', 'n', 's', 's']], de: 'tanque', titulo: ['ENTRENAMIENTO', 'J: GOLPE · K: SALTO · L: GIRO'],
     fin: () => decir([['tetera', '¡Bravo, cielo!', { happy: true }], ['rosa', 'No está mal. Tiene tres expedientes en el archivo (TAB).'], ['rosa', 'La fuente de la plaza, unos patitos perdidos y unas goteras en Molienda.'], ['ramiro', 'Cuac.']],
       () => decir([['rosa', 'Y tome: el mapa de las tuberías de A.G.U.A. Todas las alcantarillas de Almagre llevan a alguna parte.'], ['rosa', 'Las que ya conozca, claro. (M: EL MAPA)'], ['tetera', 'Por dentro huelen un poco, cielo. Tápese el pico.']],
-        () => { PRG.f.mapa = true; cierraCaso('001'); ['002', '003', '004'].forEach(abreCaso); G.hora = 10.5; G.pantalla = pantallaExpedientes; guarda(); })) },
+        () => { PRG.f.mapa = true; cierraCaso('001'); G.hora = 10.5; G.pantalla = pantallaExpedientes; guarda();
+          decir([['rosa', 'Su primer día ha terminado, Lagos. Ahora, a esperar a que suene el teléfono rojo.'], ['rosa', 'Mientras tanto, conozca Almagre. Y cuando quiera, duerma en su estanque: le avisaremos.'], ['narr', 'TIEMPO LIBRE. EL SIGUIENTE EXPEDIENTE LLEGA CUANDO DUERMAS EN EL ESTANQUE.']]); })) },
   fuente: { zona: 'plaza', olas: [['n', 'n', 'n'], ['n', 'chorro', 'n', 'chorro', 's']], de: 'fuente', titulo: ['LA FUENTE', '¡PELEA!'],
     fin: () => { PRG.f.fuenteGotas = true; guarda(); decir([['severino', 'Doy fe: se han ido. Pero la fuente sigue llorando.'], ['severino', '...Y ahora gruñe.', { wide: true }]], () => cine(ESC.leonSale(), () => empiezaEncuentro('leon'))); } },
   goteras: { zona: 'molienda', olas: [['charco', 'charco', 'n'], ['n', 'nube', 'n'], ['g', 'charco']], de: 'techo', titulo: ['GOTERAS', '¡PELEA!'],
@@ -18776,13 +19363,21 @@ const ENCUENTROS = {
   vapor: { zona: 'molienda', olas: [['jefe:vapor']], de: 'techo', titulo: ['VAPORETTA', '¡PELEA!'], musica: 'jefe',
     fin: () => cine(ESC.vaporCae(), () => { PRG.f.vapor = true; PRG.f.pistaEtiqueta = true; G.R.hp = RAM.HP; guarda(); decir([['narr', 'EN EL DEPÓSITO DE VAPORETTA, UNA ETIQUETA: "REVISADA. G." Y UNA GOTA DIBUJADA.'], ['narr', 'HABLA CON VALERIA.']]); }) },
   hidrante: { zona: 'calle', olas: [['jefe:hidrante']], de: 'techo', titulo: ['DON HIDRANTE', '¡PELEA!'], musica: 'jefe',
-    fin: () => cine(ESC.hidranteCae(), () => { PRG.f.hidrante = true; PRG.f.pistaTapa = true; G.hora = 23.2; guarda(); cierraCaso('005'); }) },
+    fin: () => cine(ESC.hidranteCae(), () => { PRG.f.hidrante = true; PRG.f.pistaTapa = true; G.hora = 23.2; guarda(); cierraCaso('006'); }) },
+  riego: { zona: 'reserva', olas: [['nube', 'n', 'chorro'], ['chorro', 'nube', 'n', 's', 's'], ['g', 'chorro', 'nube']], de: 'techo', titulo: ['EL RIEGO', '¡PELEA!'],
+    fin: () => { PRG.f.regaderaOlas = true; guarda(); decir([['hortensia', '¡Se han ido! Pero sigue lloviendo...', { wide: true }], ['hortensia', '...desde mi regadera.', { wide: true }]], () => cine(ESC.regaderaSale(), () => empiezaEncuentro('regadera'))); } },
+  regadera: { zona: 'reserva', olas: [['jefe:regadera']], de: 'techo', titulo: ['DOÑA REGADERA', '¡PELEA!'], musica: 'jefe',
+    fin: () => cine(ESC.regaderaCae(), () => { PRG.f.regadera = true; PRG.f.pistaRegadera = true; guarda(); decir([['narr', 'EN EL ASA DE DOÑA REGADERA, UNA GOTA GRABADA. HABLA CON HORTENSIA.']]); }) },
+  telon: { zona: 'teatro', olas: [['n', 'n', 'chorro'], ['nube', 's', 's', 'n', 'chorro'], ['g', 'barro', 'nube']], de: 'techo', titulo: ['FUNCIÓN DE DIFUNTOS', '¡PELEA!'],
+    fin: () => { PRG.f.telonOlas = true; guarda(); decir([['fermin', '¡Bravo! ¡Bravo! ...¿Y esa máscara que llora?', { wide: true }]], () => cine(ESC.tragediaSale(), () => empiezaEncuentro('tragedia'))); } },
+  tragedia: { zona: 'teatro', olas: [['jefe:tragedia']], de: 'techo', titulo: ['DOÑA TRAGEDIA', '¡PELEA!'], musica: 'jefe',
+    fin: () => cine(ESC.tragediaCae(), () => { PRG.f.tragedia = true; PRG.f.pistaEntrada = true; G.zonaOpt.teatro = {}; guarda(); decir([['narr', 'ENTRE LAS LÁGRIMAS, UNA ENTRADA DE TEATRO: FILA G. CON UNA GOTA EN EL SELLO. HABLA CON FERMÍN.']]); }) },
   rey: { zona: 'ribera', olas: [['jefe:rey']], de: 'rio', titulo: ['EL REY GOTÓN', '¡PELEA!'], musica: 'jefe',
     fin: () => cine(ESC.reyCae(), () => { PRG.f.crecida = true; PRG.f.rey = true; G.zonaOpt.ribera = { mud: .6 }; G.hora = 20.4; guarda(); decir([['narr', 'VUELVE AL CUARTEL: ROSA TE ESPERA.']]); }) },
 };
 function empiezaEncuentro(id, olas) {
   const E = ENCUENTROS[id] || { zona: G.zona, olas, de: 'techo', titulo: ['¡GOTERAS!', ''], fin: () => { G.R.hp = Math.min(RAM.HP, G.R.hp + 15); } };
-  G.enc = { id, E, ola: -1, t0: G.t }; DIF.k = id === 'crecida' || id === 'rey' ? 1.25 : id === 'entreno' ? .7 : 1; DIF.atk = id === 'entreno' ? 1 : id === 'crecida' ? 3 : 2;
+  G.enc = { id, E, ola: -1, t0: G.t }; DIF.k = id === 'crecida' || id === 'rey' || id === 'telon' ? 1.25 : id === 'entreno' ? .7 : 1; DIF.atk = id === 'entreno' ? 1 : id === 'crecida' || id === 'telon' ? 3 : 2;
   /* antes de un jefe, Ramiro se sacude el agua: empieza con la vida entera */
   if (E.musica === 'jefe') { G.R.hp = RAM.HP; HPG = RAM.HP; }
   G.banner = { s1: E.titulo[0], s2: E.titulo[1], t0: G.t, t1: G.t + 2.2 }; sfxRound(); siguienteOla();
@@ -18824,14 +19419,14 @@ function gotaDe(k, de, v = 'agua') {
 const SUELTAS = { plaza: [['n', 'chorro'], ['n', 'n', 's']], calle: [['charco', 'charco', 'n'], ['n', 'n']], parque: [['nube', 'n'], ['n', 'n', 's']],
   playa: [['granizo', 'granizo', 'granizo'], ['nube', 'granizo', 'granizo']], ribera: [['barro', 'barro'], ['barro', 'n', 's']] };
 function goterasSueltas(dt) {
-  if (PRG.casos['001'] !== 'cerrado' || ZN().interior || G.enc || enDialogo() || G.zona === 'ribera' && PRG.casos['005'] === 'abierto' && !PRG.f.crecida) return;
+  if (PRG.casos['001'] !== 'cerrado' || ZN().interior || G.enc || enDialogo() || G.zona === 'ribera' && casoHoy() === '008' && !PRG.f.crecida) return;
   G.goteraT = (G.goteraT ?? 55) - dt;
   if (G.goteraT <= 0) { G.goteraT = 70 + G.rng() * 60; const L = SUELTAS[G.zona] || [['n', 'n']]; empiezaEncuentro('gotera', [L[Math.floor(G.rng() * L.length)]]); }
 }
 /* la pantalla de misión del cuartel: los expedientes del año, con su estado (cuScreen admite una función que pinta) */
 function pantallaExpedientes(g, w, h, t) {
   g.textAlign = 'left'; g.font = '700 16px "Space Mono", ui-monospace, monospace'; g.fillStyle = 'rgb(140,240,220)'; g.fillText('EXPEDIENTES DEL AÑO', 18, 18);
-  CASOS.forEach((C, i) => { const st = PRG.casos[C.id], y = 46 + i * 26, on = st === 'abierto' && Math.floor(t * 2) % 2;
+  CASOS.forEach((C, i) => { const st = PRG.casos[C.id], y = 42 + i * 21, on = st === 'abierto' && Math.floor(t * 2) % 2;
     g.fillStyle = st === 'bloqueado' ? 'rgba(140,240,220,.25)' : st === 'cerrado' ? 'rgba(140,240,220,.55)' : 'rgb(200,255,240)'; g.font = '700 13px "Space Mono", ui-monospace, monospace';
     g.fillText(`${C.id}  ${st === 'bloqueado' ? '········' : C.titulo}`, 18, y);
     g.textAlign = 'right'; g.fillStyle = st === 'cerrado' ? 'rgb(255,120,100)' : on ? 'rgb(255,230,120)' : 'rgba(255,230,120,.6)'; g.fillText(st === 'cerrado' ? 'CERRADO' : st === 'abierto' ? 'ABIERTO' : '', w - 18, y); g.textAlign = 'left'; });
@@ -18848,7 +19443,7 @@ function pantallaExpedientes(g, w, h, t) {
    Mantener E, J o K: a triple velocidad. P o Esc: saltar. Lo que cambia el juego va en alAcabar, que siempre se ejecuta.
    ===================================================================== */
 function cine(def, fin) { G.cine = { def, i: 0, t: 0, fin, zona0: G.zona }; cinePlano(); }
-function cinePlano() { const C = G.cine, P = C.def.planos[C.i]; if (P.zona) G.zona = P.zona; if (P.hora != null) G.hora = P.hora; if (P.al) P.al(); }
+function cinePlano() { const C = G.cine, P = C.def.planos[C.i]; if (P.zona) { asegura(P.zona); G.zona = P.zona; } if (P.hora != null) G.hora = P.hora; if (P.al) P.al(); }
 const cinePl = () => G.cine && G.cine.def.planos[G.cine.i];
 function cineTick(hit) {
   const C = G.cine, h = INP.held, k = h.act || h.atk || h.jump ? 3 : 1;
@@ -18870,7 +19465,10 @@ function cineSub(P, t) { let S = null; for (const s of P.subs || []) if (t >= s[
 function cineMusica() { const P = cinePl(); return P.musica !== undefined ? P.musica : G.cine.def.musica ?? null; }
 /* la cámara de un plano: la de la zona, pero con la x y el zoom que diga el plano (sin topes) */
 function camCine(Z, x, zoom, zc, yc, sy) {
-  const C = Z.cam, c = fr(x, (zc ?? C.zc) - (zc == null ? C.zcam || 0 : 0), zoom, yc ?? C.yc, sy ?? C.sy);
+  const C = Z.cam;
+  if (C.cz != null) return frZ(x, C.cz, zc ?? C.zc, zoom, (yc ?? C.yc) - (Z.suelo || 0), sy ?? C.sy, C.cy);
+  if (C.sigue) { const z = zc ?? (Z.z0 + Z.z1) / 2; return frZ(x, z - C.sigue, z, zoom, yc ?? C.yc, sy ?? C.sy, C.cy); }
+  const c = fr(x, (zc ?? C.zc) - (zc == null ? C.zcam || 0 : 0), zoom, yc ?? C.yc, sy ?? C.sy);
   if (C.zcam && zc == null) c.z = C.zcam;
   if (C.followZ) c.z = clamp((zc ?? 620) - C.zc + 120, -400, 700);
   return c;
@@ -18884,7 +19482,7 @@ function cineDraw() {
     SHX = sa ? Math.sin(G.rt * 61) * sa * U : 0; SHY = sa ? Math.cos(G.rt * 47) * sa * U : 0;
     camSet(camCine(Z, x, zoom, P.zc, P.yc, P.sy)); T0();
     const acts = P.actores ? P.actores(t, u) : [];
-    Z.draw(G.rt, put_ => { for (const a of acts) put_(a.z, a.draw); });
+    Z.draw(G.rt, put_ => { for (const a of acts) put_(a.z, a.draw); }); if (Z.suelo) CAM.y += Z.suelo;
     nocheVelo(G.zona); T0();
     if (P.encima) P.encima(t, u);
     postFx(G.rt, { tone: Z.interior ? [255, 240, 222] : [246, 242, 232], vig: .6 });
@@ -19130,7 +19728,7 @@ Object.assign(ESC, {
   final: () => ({ musica: 'cuartel', planos: [
     { d: 6.8, zona: 'cuartel', x: 170, zoom: 1.35, zc: 640, sy: 100, fundido: true,
       actores: () => [aRam(150, 620, {}), aNpc('rosa', -150, 760), aNpc('tetera', 470, 744, { happy: true }, { flip: true })],
-      subs: [[.3, 'rosa', 'Seis expedientes en un año, Lagos. La agencia sigue abierta.'], [3.4, 'tetera', '¡Hay que celebrarlo, cielo! He hecho tarta.', { happy: true }]] },
+      subs: [[.3, 'rosa', 'Ocho expedientes en un año, Lagos. La agencia sigue abierta.'], [3.4, 'tetera', '¡Hay que celebrarlo, cielo! He hecho tarta.', { happy: true }]] },
     { d: 5.2, x: 300, zoom: 2.6, zc: 640, sy: 70, musica: 'titulo',
       actores: t => [aRam(250, 620, { wide: t > 1.6, quack: t > 3.4 && t < 3.8 }), aDibuja(630, () => tartaDraw(330, 0, 630))],
       subs: [[.2, 'tetera', 'De pan. Para usted. Con migas por encima.', { happy: true }], [3.4, 'ramiro', '¡Cuac!', { quack: true }]] },
@@ -19181,7 +19779,7 @@ function hudJuego() {
   if (R.regen) { const tope = (G.enc || gotaVivas().length ? REGEN.pelea : REGEN.calma), by = y0 + 12 * p; ctx.fillStyle = `rgba(140,255,154,${.25 + .2 * Math.sin(G.rt * 8)})`; ctx.fillRect(bx, by, Math.round(bw * R.hp / RAM.HP), bh);
     ctx.fillStyle = '#8cff9a'; ctx.fillRect(Math.round(bx + bw * tope) - p / 2, by - p, p, bh + 2 * p); }
   let ix = bx, iy = y0 + 12 * p + bh + 5 * p;
-  if (PRG.f.migasOK) ix += txt(`MIGAS ${PRG.f.migas}`, ix, iy, p, '#f0c890') + 6 * p;
+  { const w = hudHerramienta(ix, iy, p); if (w) ix += w + 6 * p; }
   if (PRG.f.periodico) ix += txt(G.R.disfraz ? 'PERIÓDICO: ESCONDIDO' : 'N PERIÓDICO', ix, iy, p, G.R.disfraz ? '#9fe3ff' : '#d8d0c0') + 6 * p;
   if (G.siguen) txt(`PATITOS ${G.siguen}`, ix, iy, p, '#ffe070');
   /* la zona y la hora */
@@ -19233,28 +19831,29 @@ function hudCartel() {
 function hudArchivo() {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = 'rgba(10,8,14,.7)'; ctx.fillRect(0, 0, W, H);
-  const fx0 = W * .05, fy0 = H * .04, fw = W * .9, fh = H * .92, p = hpx(.95), ps = Math.max(2, p - 1), tit = fx0 + 15 * 6 * p, maxc = Math.floor((fx0 + fw - 12 * p - tit) / (6 * ps));
+  const fx0 = W * .05, fy0 = H * .04, fw = W * .9, fh = H * .92, p = hpx(.95), ps = Math.max(2, p - 1), tit = fx0 + 11 * 6 * p, maxc = Math.floor((fx0 + fw - 70 * p - tit) / (6 * ps));
   ctx.fillStyle = 'rgb(214,186,132)'; ctx.fillRect(fx0, fy0 + 16 * p, fw, fh - 16 * p); ctx.fillRect(fx0, fy0, fw * .3, 18 * p);
   ctx.fillStyle = 'rgba(120,90,50,.25)'; for (let i = 0; i < 40; i++) ctx.fillRect(fx0 + hsh(i, 1) * fw, fy0 + 16 * p + hsh(i, 2) * (fh - 20 * p), 3 * p, 1);
   txt('ARCHIVOS DE A.G.U.A.', fx0 + 6 * p, fy0 + 4 * p, p, '#3a2a18', { sombra: false });
   txt('ALTO SECRETO', fx0 + fw - 6 * p, fy0 + 22 * p, p, 'rgb(190,40,40)', { align: 'r', sombra: false });
-  let y = fy0 + 33 * p;
+  let y = fy0 + 35 * p;
   for (const C of CASOS) { const st = PRG.casos[C.id], col = st === 'bloqueado' ? 'rgba(58,42,24,.4)' : '#3a2a18';
-    txt(`EXP. ${C.id}`, fx0 + 8 * p, y, p, col, { sombra: false }); txt(st === 'bloqueado' ? '????????' : C.titulo, tit, y, p, col, { sombra: false });
+    txt(`EXP. ${C.id}`, fx0 + 8 * p, y, p, col, { sombra: false }); txt(st === 'bloqueado' ? `???????? · ${C.fecha}` : `${C.titulo} · ${C.fecha}`, tit, y, p, col, { sombra: false });
     if (st !== 'bloqueado') { const res = `${C.lugar} · ${C.resumen}`; txt(res.length > maxc ? res.slice(0, maxc - 3) + '...' : res, tit, y + 10 * p, ps, 'rgba(58,42,24,.8)', { sombra: false });
       const sc = st === 'cerrado' ? 'rgb(190,40,40)' : 'rgb(40,110,60)', ss = st === 'cerrado' ? 'CERRADO' : 'ABIERTO'; ctx.strokeStyle = sc; ctx.lineWidth = p; const sw = ss.length * 6 * p + 6 * p; ctx.strokeRect(fx0 + fw - sw - 10 * p, y - 3 * p, sw, 13 * p); txt(ss, fx0 + fw - 13 * p, y, p, sc, { align: 'r', sombra: false }); }
-    y += 21 * p; }
+    y += 16 * p; }
   const F = PRG.f, pistas = [F.pistaArandela && 'ARANDELA DE LATÓN CON UNA GOTA (EL GAZNATE DEL LEÓN)', F.pistaSilbato && 'UN SILBATO CON UNA GOTA (OLGA, EN LA PLAYA)', F.pistaEtiqueta && 'UNA ETIQUETA: "REVISADA. G." (VAPORETTA)',
-    F.pistaTapa && 'UNA GOTA EN LA TAPA DE DON HIDRANTE', F.crecida && 'OTRA ARANDELA IGUAL (EL BARRO DE LA RIBERA)', F.final && 'UN SOBRE CON UN SELLO DE GOTA (EL CAJÓN DE ROSA)'].filter(Boolean);
-  txt('PISTAS', fx0 + 8 * p, y, p, 'rgb(190,40,40)', { sombra: false }); y += 12 * p;
-  if (!pistas.length) { txt('NINGUNA, DE MOMENTO.', fx0 + 8 * p, y, p, 'rgba(58,42,24,.7)', { sombra: false }); y += 11 * p; } for (const s of pistas) { txt('· ' + s, fx0 + 8 * p, y, ps, '#3a2a18', { sombra: false }); y += 10 * ps; }
-  y += 6 * p; txt(`RECORTES DEL ECO: ${F.recortes.length}/6 · PATITOS: ${PRG.casos['003'] === 'cerrado' ? 'EN CASA' : `${F.patitos.length}/3`} · PUNTOS: ${G.score}`, fx0 + 8 * p, y, p, '#3a2a18', { sombra: false });
+    F.pistaRegadera && 'UNA GOTA GRABADA EN EL ASA DE DOÑA REGADERA', F.pistaTapa && 'UNA GOTA EN LA TAPA DE DON HIDRANTE', F.pistaEntrada && 'UNA ENTRADA DE TEATRO: FILA G, CON UNA GOTA (DOÑA TRAGEDIA)', F.crecida && 'OTRA ARANDELA IGUAL (EL BARRO DE LA RIBERA)', F.final && 'UN SOBRE CON UN SELLO DE GOTA (EL CAJÓN DE ROSA)'].filter(Boolean);
+  txt('PISTAS', fx0 + 8 * p, y, p, 'rgb(190,40,40)', { sombra: false }); y += 11 * p;
+  if (!pistas.length) { txt('NINGUNA, DE MOMENTO.', fx0 + 8 * p, y, p, 'rgba(58,42,24,.7)', { sombra: false }); y += 11 * p; }
+  else { const col = fw / 2, filas = Math.ceil(pistas.length / 2), mx = Math.floor((col - 16 * p) / (6 * ps)); pistas.forEach((s_, i) => { const t_ = '· ' + s_; txt(t_.length > mx ? t_.slice(0, mx - 3) + '...' : t_, fx0 + 8 * p + (i >= filas ? col : 0), y + (i % filas) * 10 * ps, ps, '#3a2a18', { sombra: false }); }); y += filas * 10 * ps; }
+  y += 4 * p; txt(`RECORTES DEL ECO: ${F.recortes.length}/6 · PATITOS: ${PRG.casos['003'] === 'cerrado' ? 'EN CASA' : `${F.patitos.length}/3`}${F.final ? ` · JEFES SECRETOS: ${Object.keys(F.secretos).length}/${SECRETOS.length}` : ''} · PUNTOS: ${G.score}`, fx0 + 8 * p, y, ps, '#3a2a18', { sombra: false });
   txt('TAB: CERRAR', fx0 + fw - 6 * p, fy0 + 4 * p, p, 'rgba(255,255,255,.85)', { align: 'r' });
   ctx.restore(); T0();
 }
 /* la ayuda de los mandos (pausa) */
 const MANDOS = [['MOVER', 'FLECHAS / WASD'], ['HABLAR, ENTRAR', 'E / ENTER'], ['GOLPE', 'J / Z · TRES: COMBO CON GANCHO'], ['SALTO', 'K / X / ESPACIO · +GOLPE: PATADA'],
-  ['CARRERILLA', 'DOS TOQUES A UN LADO + GOLPE'], ['COZ', 'ATRÁS + GOLPE'], ['GIRO', 'L / C'], ['AGARRAR', 'ANDA CONTRA UNA GOTA · GOLPE: LANZARLA'], ['MIGAS', 'I (CUANDO TE LAS DÉ LA TETERA)'],
+  ['CARRERILLA', 'DOS TOQUES A UN LADO + GOLPE'], ['COZ', 'ATRÁS + GOLPE'], ['GIRO', 'L / C'], ['AGARRAR', 'ANDA CONTRA UNA GOTA · GOLPE: LANZARLA'], ['HERRAMIENTA', 'I: USAR (PARAGUAS: MANTENER) · Q: CAMBIAR'],
   ['PERIÓDICO', 'N (CUANDO LO TENGAS)'], ['MAPA', 'M: VIAJAR POR LAS ALCANTARILLAS'], ['ARCHIVO', 'TAB'], ['PAUSA', 'P / ESC']];
 /* el volumen: diez casillas (encendidas hasta el nivel) y el número */
 function volBarra(x, y, p, n, sel) { for (let i = 0; i < 10; i++) { ctx.fillStyle = '#000'; ctx.fillRect(x + i * 5 * p + p, y + p, 4 * p, 7 * p); ctx.fillStyle = i < n ? (sel ? '#ffd84a' : '#d8d0c0') : 'rgba(255,255,255,.18)'; ctx.fillRect(x + i * 5 * p, y, 4 * p, 7 * p); }
@@ -19268,7 +19867,7 @@ function hudPausa() {
     if (sel) txt(TOUCH ? 'CRUCETA' : 'FLECHAS', xb + w + 6 * p, y, p, 'rgba(255,255,255,.55)'); y += 12 * p; });
   y += 6 * p;
   MANDOS.forEach(([a, b], i) => { txt(a, x0, y + i * 11 * p, p, '#ffd84a'); txt(b, xb, y + i * 11 * p, p, '#ffffff'); });
-  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB MIGAS · LB MAPA', W / 2, H * .95, hpx(.95), 'rgba(255,255,255,.7)', { align: 'c' });
+  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB HERRAMIENTA · LT CAMBIAR · LB MAPA', W / 2, H * .95, hpx(.95), 'rgba(255,255,255,.7)', { align: 'c' });
   ctx.restore(); T0();
 }
 /* la portada: el parque al amanecer con el pato del estanque */
@@ -19291,9 +19890,175 @@ function hudFin() {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(6,6,10,${Math.min(.85, a)})`; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = clamp(a - .5) * clamp((9 - a) / .8);
   txt('ARCHIVOS DE A.G.U.A.', W / 2, H * .3, Math.round(H / 90), '#bfe8ff', { align: 'c' }); txt('FIN DEL PRIMER AÑO', W / 2, H * .42, hpx(2), '#ffd84a', { align: 'c' });
   txt('RAMIRO LAGOS VOLVERÁ EN "LICENCIA PARA GRAZNAR".', W / 2, H * .55, hpx(1.3), '#ffffff', { align: 'c' });
-  txt('ALMAGRE SIGUE ABIERTA: PASEA, BUSCA LOS RECORTES Y VIGILA LAS GOTERAS.', W / 2, H * .63, hpx(1.05), '#e8d9b0', { align: 'c' });
+  txt('MODO LIBRE: TODAS LAS HERRAMIENTAS (Q) Y TRES JEFES SECRETOS ESCONDIDOS.', W / 2, H * .63, hpx(1.05), '#e8d9b0', { align: 'c' });
+  txt('PISTA: EL SÓTANO DE LOS ULLOA, LA AZOTEA DEL MEDIALUNA Y UNA OLLA QUE NADIE DESTAPA.', W / 2, H * .69, hpx(.95), 'rgba(232,217,176,.8)', { align: 'c' });
   ctx.restore(); T0();
 }
+
+/* =====================================================================
+   ARCHIVOS DE A.G.U.A. · LOS DÍAS DEL PRIMER AÑO (el calendario y las mañanas)
+   Cada expediente es un día. Se llega a él durmiendo en el estanque (o con Rosa): se arranca la hoja del calendario
+   hasta su fecha y empieza su mañana, como un capítulo de la serie:
+     1 · la hoja del calendario (la fecha, la estación);
+     2 · Almagre esa mañana: lo que pasa en el estanque, en la calle o en la plaza, y alguien que lo comenta;
+     3 · ¡RIIING! El teléfono rojo del cuartel: Rosa explica el caso y la Tetera da el equipo del día (y, si es nueva, la herramienta).
+   Al acabar, el expediente queda abierto y Ramiro está en el cuartel. El 001 (14 de marzo) es la intro de siempre, con su hoja.
+   DIAS[id]: hora (a la que empieza), equipo (las herramientas de la misión: el selector solo deja esas), nueva (la que estrena),
+   planos (la mañana en Almagre) y cuartel (lo que se dice al teléfono).
+   ===================================================================== */
+const DIAS = {
+  '002': { hora: 9.3, est: 'PRIMAVERA', equipo: ['migas'], nueva: 'migas',
+    planos: () => [{ d: 7.6, zona: 'parque', hora: 8.4, x: ESTQ.x + 200, zoom: 2.0, zc: 760, yc: -40, sy: 70,
+      actores: t => [aFlota(ESTQ.x, ESTQ.z, { blink: true }, { bob: Math.sin(t * 2) }), aNpc('anselmo', 3700, 560, {}, { flip: true })], encima: t => cineZzz(ESTQ.x + 10, 40, ESTQ.z, t),
+      subs: [[.3, 'anselmo', 'Mira, Ramiro: "LA FUENTE DE LA PLAZA LLORA DESDE HACE TRES DÍAS". ¿Las fuentes lloran?'], [4.2, 'ramiro', '...Cuac.', { blink: true }], [5.6, 'narr', 'EN EL CUARTEL, SUENA EL TELÉFONO ROJO.']] }],
+    cuartel: [['rosa', 'Lagos. Primer expediente de verdad: la fuente de la Plaza Mayor.'], ['rosa', 'Severino, el notario, dice que llora. Y que le guiña un ojo.'],
+      ['tetera', 'Y tome, cielo: migas de pan explosivas. Lánceselas a las gotas. Y no se las coma.', { happy: true }], ['ramiro', 'Cuac.'], ['tetera', '...Se ha comido una, ¿verdad?']] },
+  '003': { hora: 9.0, est: 'PRIMAVERA', equipo: ['migas', 'fedora'], nueva: 'fedora',
+    planos: () => [{ d: 7.4, zona: 'parque', hora: 8.2, x: 3400, zoom: 1.7, zc: 700, sy: 90,
+      actores: t => [aFlota(ESTQ.x, ESTQ.z, { wide: t > 4 }, { bob: Math.sin(t * 2) }), aNpc('teo', lerp(2600, 4200, clamp(t / 3.4)), 600, { clogs: true, cup: true, wide: true, legL: Math.floor(t * 8) % 2 ? 2 : 0 }), aNpc('anselmo', 3800, 560, { wide: t > 4 }, { flip: true })],
+      subs: [[.2, 'teo', '¡Buenos días, Ramiro! ¡Llego tarde a la cocina!', { wide: true }], [3.6, 'anselmo', 'Uno, dos, tres... ¿Dónde están los otros tres patitos?', { wide: true }], [6.0, 'ramiro', '¡Cuac!', { wide: true, quack: true }]] }],
+    cuartel: [['rosa', 'Tres patitos se han escapado del estanque, Lagos. Uno en Molienda, otro en la playa y otro en la Ribera.'], ['rosa', 'Tráigalos. En fila.'],
+      ['tetera', 'Le he puesto un muelle a su fedora, cielo: lánzela y vuelve sola. Como los patitos.', { happy: true }], ['ramiro', 'Cuac.']] },
+  '004': { hora: 10.0, est: 'EL PRIMER DÍA DEL VERANO', equipo: ['fedora', 'paraguas'], nueva: 'paraguas',
+    planos: () => [{ d: 7.2, zona: 'calle', hora: 9.6, x: 7500, zoom: 1.7, zc: 600, sy: 110,
+      actores: () => [aNpc('lucia', 7700, 610, {}, { flip: true }), aNpc('ivan', 7300, 600, { wide: true })],
+      subs: [[.2, 'lucia', 'Hoy en Molienda llueve dentro. Y fuera hace sol. Me lo ha dicho mi café.'], [3.8, 'ivan', '¡Y a mí me ha salpicado un azucarillo!', { wide: true }]] }],
+    cuartel: [['rosa', 'Goteras en Molienda, Lagos. Valeria está que trina.'], ['tetera', 'Un paraguas de la casa, cielo. Mantenga el botón y no le cae ni una gota. Ni un golpe, un ratito.', { happy: true }],
+      ['rosa', 'Es un paraguas, Tetera.'], ['tetera', 'Es UN PARAGUAS, Rosa.']] },
+  '005': { hora: 12.2, est: 'OLA DE CALOR', equipo: ['paraguas', 'silbato'], nueva: 'silbato',
+    planos: () => [{ d: 7.6, zona: 'parque', hora: 12.0, x: ESTQ.x + 200, zoom: 2.0, zc: 760, yc: -40, sy: 70,
+      actores: t => [aFlota(ESTQ.x, ESTQ.z, { wide: true, quack: Math.floor(t * 3) % 2 === 0 }, { bob: Math.sin(t * 2) }), aNpc('anselmo', 3700, 560, { sweat: true }, { flip: true })],
+      subs: [[.3, 'anselmo', 'Cuarenta grados, Ramiro. Hasta el estanque suda.', { sweat: true }], [3.4, 'ramiro', 'Cuac...', { wide: true }], [4.8, 'narr', 'MIENTRAS, EN EL INVERNADERO, ALGUIEN RIEGA. Y RIEGA. Y RIEGA.']] }],
+    cuartel: [['rosa', 'Ha llamado Hortensia, del Invernadero. Alguien riega sin parar y las plantas se ahogan.'], ['rosa', 'Con este calor, Lagos. Ahogarse.'],
+      ['tetera', 'He afinado el silbato de Olga, cielo. Un pitido y las gotas se marean.', { happy: true }], ['ramiro', 'Cuac.'], ['tetera', 'Y póngase crema. Es un pato muy blanco.']] },
+  '006': { hora: 22.3, est: 'LA ÚLTIMA NOCHE DEL VERANO', equipo: ['migas', 'fedora'], rFlag: 'rHidrante',
+    planos: () => [{ d: 6.0, zona: 'calle', hora: 22.0, x: 7400, x2: 7000, zoom: 1.6, zc: 600, sy: 110,
+      actores: t => [aNpc('ivan', lerp(8300, 6300, clamp(t / 4)), 600, { wide: true, mouthO: true, legL: Math.floor(t * 9) % 2 ? 2 : 0 }, { flip: true })],
+      encima: t => { cineOno('¡CLONK!', 8500, 60, 600, t, 2.2, '#ff8a70'); cineOno('¡CLONK!', 8400, 60, 600, t, 3.0, '#ff8a70'); }, fx: [[2.2, sfxAterriza], [3.0, sfxAterriza]],
+      subs: [[.3, 'ivan', '¡AYUDAAA! ¡UN HIDRANTE! ¡ME PERSIGUE UN HIDRANTE!', { wide: true, mouthO: true }]] }],
+    cuartel: [['rosa', 'Lagos. Ha llamado Iván, el de la leche. Un hidrante va suelto por la calle Almagre.'], ['ramiro', 'Cuac.'], ['rosa', 'Es de noche. Lleve cuidado. Y no se moje.'], ['tetera', 'Es un pato, Rosa.'], ['rosa', '...Lleve cuidado igual.']] },
+  '007': { hora: 20.2, est: 'NOCHE DE DIFUNTOS', equipo: ['fedora', 'paraguas', 'silbato'],
+    planos: () => [{ d: 7.4, zona: 'plaza', hora: 19.8, x: 300, zoom: 1.9, zc: 640, sy: 100,
+      actores: t => [aNpc('fermin', 300, 600, t < 3.4 ? { sheet: true } : { wide: true, mouthO: true, sweat: true }), aNpc('severino', 560, 680, {}, { flip: true })],
+      subs: [[.3, 'fermin', '¡Buuuh! ¡Soy un fantasma!', { sheet: true }], [3.4, 'fermin', '¡AAAH! ¡Me he asustado yo solo!', { wide: true, mouthO: true }], [5.6, 'severino', 'Doy fe.']] }],
+    cuartel: [['rosa', 'El Teatro Principal, Lagos. Función de difuntos... y el escenario se inunda.'], ['rosa', 'Dicen que una máscara llora. Se entra por la plaza.'], ['tetera', 'Lleve de todo, cielo. En los teatros nunca se sabe.', { happy: true }]] },
+  '008': { hora: 19.1, est: 'LLUEVE DESDE HACE UNA SEMANA', equipo: ['migas', 'fedora', 'paraguas', 'silbato'], rFlag: 'rCrecida',
+    planos: () => [{ d: 6.6, zona: 'ribera', hora: 18.6, x: 1000, zoom: 1.8, zc: 820, sy: 110, al: () => { G.zonaOpt.ribera = { storm: .4, rain: .5 }; },
+      actores: () => [aNpc('mateo', 1100, 880, { worry: true })],
+      subs: [[.3, 'mateo', 'El río viene crecido. Y hace un ruido raro...'], [3.4, 'mateo', '...Como si se riera.', { wide: true }]] }],
+    cuartel: [['rosa', 'Llueve río arriba, Lagos. La Ribera se inunda al atardecer.'], ['rosa', 'Y dicen que el agua se ríe. Vaya a ver.'], ['tetera', 'Y abríguese, cielo. Que el río no perdona.']] },
+};
+/* la hoja del calendario: la de ayer sale volando y queda la del día (mes en rojo, el número grande, la estación) */
+function calendarioDraw(C, t, est) {
+  const [dia, , ...mes] = C.fecha.split(' '), p = Math.round(H / 82), w = 32 * p, h = 40 * p, x = W / 2 - w / 2, y = H * .45 - h / 2;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const hoja = (dx, dy, rot, a, sinTexto) => { ctx.save(); ctx.globalAlpha = a; ctx.translate(x + w / 2 + dx, y + dy); ctx.rotate(rot); ctx.fillStyle = '#000'; ctx.fillRect(-w / 2 - p / 2, -p / 2, w + p, h + p);
+    ctx.fillStyle = '#f4eedc'; ctx.fillRect(-w / 2, 0, w, h); ctx.fillStyle = '#c8302c'; ctx.fillRect(-w / 2, 0, w, 9 * p);
+    if (!sinTexto) { txt(mes.join(' ').replace('DE ', ''), 0, 2.4 * p, Math.round(p * .55), '#fff4e0', { align: 'c', sombra: false }); txt(dia, 0, 13 * p, Math.round(p * 2.3), '#2a2430', { align: 'c', sombra: false }); }
+    ctx.fillStyle = '#6a5a4a'; for (const k of [-1, 1]) ctx.fillRect(k * w / 4 - p, -2 * p, 2 * p, 4 * p); ctx.restore(); };
+  hoja(0, 0, 0, 1);
+  if (t < 1.4) { const u = sm(clamp(t / 1.4)); hoja(u * W * .5, -u * H * .4, u * 1.6, 1 - u, true); }
+  if (t > 1) { ctx.globalAlpha = clamp((t - 1) / .4); txt(est || '', W / 2, y + h + 5 * p, hpx(1.3), '#e8d9b0', { align: 'c' }); txt(`EXPEDIENTE ${C.id}`, W / 2, y - 6 * p, hpx(1.1), '#ffd84a', { align: 'c' }); }
+  ctx.restore(); T0();
+}
+const planoCalendario = (C, est) => ({ d: 3.2, negro: true, musica: null, actores: t => [aDibuja(0, () => calendarioDraw(C, t, est))], fx: [[.05, sfxPagina]] });
+/* la mañana de un expediente (el 001 tiene la intro de siempre, con su hoja delante) */
+ESC.manana = id => {
+  const C = CASOS.find(C => C.id === id), D = DIAS[id], gente = () => [aRam(150, 620, {}), aNpc('rosa', -150, 760), aNpc('tetera', 470, 744, { happy: true }, { flip: true })];
+  let t0 = 1.2; const subs = D.cuartel.map(([w, s, f]) => { const S = [t0, w, s, f || {}]; t0 += 1 + s.length / 24; return S; });
+  const planos = [planoCalendario(C, D.est), ...D.planos(),
+    { d: 2.2, zona: 'cuartel', hora: D.hora, x: -150, zoom: 2.6, zc: 760, yc: -30, sy: 40, actores: () => [aNpc('rosa', -150, 760, { wide: true })], fx: [[.1, sfxTelefono]], encima: t => cineOno('¡RIIING!', -40, 120, 740, t, .1, '#ff6a5a', 1.6) },
+    { d: t0 + .6, x: 120, zoom: 1.4, zc: 660, sy: 100, actores: gente, subs, musica: 'cuartel' }];
+  if (D.nueva) planos.push({ d: 3.6, x: 150, zoom: 3.0, zc: 620, yc: -40, sy: 20, musica: 'creditos', blanco: t => 1 - t / .35, fx: [[0, () => sfxEspia(1.5)]],
+    actores: () => [aRam(150, 620, { p: 'guard', angry: true }), aDibuja(621, () => herrIcono(D.nueva, 190, 50, 620, 1.6))], card: { s1: 'NUEVA HERRAMIENTA', s2: `${HERR[D.nueva].nombre} · ${TOUCH ? 'HERR.: USAR' : 'I: USAR · Q: CAMBIAR'}`, t0: .3 } });
+  return { musica: 'titulo', zonaFin: 'cuartel', rFin: [150, 640], planos };
+};
+{ const intro = ESC.intro; ESC.intro = () => { const d = intro(); d.planos.unshift(planoCalendario(CASOS[0], 'PRIMAVERA')); d.planos[1].fundido = false; return d; }; }
+/* dormir en el estanque (o decírselo a Rosa): la mañana del siguiente expediente */
+function siguienteDia() {
+  const id = casoSiguiente(); if (!id || casoHoy() || !DIAS[id]) return;
+  sfxZambullida();
+  cine(ESC.manana(id), () => { const D = DIAS[id]; abreCaso(id); G.hora = D.hora; G.zonaOpt = {}; G.ents = []; G.bocas = []; G.proj = []; G.arcos = []; G.peligros = [];
+    if (D.rFlag) PRG.f[D.rFlag] = true; if (D.nueva) darHerramienta(D.nueva); PRG.f.herrSel = D.equipo[D.equipo.length - 1];
+    llega(); guarda(); decir([['narr', `EXPEDIENTE ${id} ABIERTO: ${CASOS.find(C => C.id === id).titulo}. EQUIPO DE HOY: ${D.equipo.map(h => HERR[h].corto).join(', ')}.`]]); });
+}
+
+/* =====================================================================
+   ARCHIVOS DE A.G.U.A. · LOS JEFES NUEVOS EN ESCENA Y LOS SECRETOS DEL MODO LIBRE
+   Las cinemáticas de Doña Regadera (005) y Doña Tragedia (007), con el mismo molde: «sale» (aparece con su temblor y su
+   cartel, y dos o tres frases) y «cae» (el chiste de después, y la pista con la gota).
+   Los tres jefes secretos solo despiertan después del primer año (modo libre). Se encuentran mirando lo que no se debe:
+     · el sótano de la Mansión Ulloa: «MIRAR LA BAÑERA» (Don Evaristo ya avisó);
+     · la azotea del Hotel Medialuna: «ABRIR LA LAVADORA» (Lola la oye protestar de noche);
+     · la cocina de Brasa y Bruma: «DESTAPAR LA OLLA» (Teo no la toca nunca).
+   Antes del modo libre, esas cosas solo dan una pista. Cada uno vencido se apunta en PRG.f.secretos (y en el archivo).
+   ===================================================================== */
+/* el molde: aparece (crece desde el suelo con un temblor), su cartel y la conversación */
+function escenaSale(id, o) {
+  const D = JEFES[id], [x, y, z] = o.pos, cara = f => D.cara(f), cam = { x: o.camX ?? (x + o.ram[0]) / 2, zoom: o.zoom ?? 1.6, zc: o.zc ?? z, sy: o.sy ?? 120 };
+  return { musica: null, planos: [
+    { d: 2.6, zona: o.zona, hora: o.hora, ...cam, sacude: t => t > .5 ? 3 : 0, al: o.al, actores: () => [aRam(o.ram[0], o.ram[1], { wide: true }), ...(o.gente ? o.gente(0) : [])],
+      encima: t => cineOno(o.ono1 || '¡GLU GLU!', x, (y || 0) + 120, z, t, .5, '#bfe8ff', 1.2), fx: [[.5, sfxGlub]] },
+    { d: 2.4, x, zoom: (o.zoom ?? 1.6) + .7, zc: z, sy: o.sy2 ?? 60, sacude: t => t < 1.2 ? 5 : 0,
+      actores: t => [aJefe(cara({ wide: t < .6, talk: t > .6 }), x, y || 0, z, D.k, { sy: .1 + .9 * sm(clamp(t / .7)), sombra: D.sombra })], fx: [[.3, sfxPuff], [.4, sfxRugido]],
+      encima: t => cineOno(o.ono2 || '¡AAAH!', x, (y || 0) + D.h + 40, z, t, .5, '#ffd84a', 1.4) },
+    { d: 3.0, x, zoom: (o.zoom ?? 1.6) + .3, zc: z, sy: o.sy3 ?? 110, musica: 'jefe', fx: [[0, sfxJefe]], actores: () => [aJefe(cara({ talk: true }), x, (y || 0) + Math.abs(Math.sin(G.rt * 6)) * 5, z, D.k)], card: { s1: D.nombre, s2: D.lema, t0: .15, col: o.col } },
+    { d: o.dur ?? 9, ...cam, musica: 'jefe', actores: t => [aJefe(cara({ talk: Math.floor(t * 8) % 2 === 0 }), x, y || 0, z, D.k), aRam(o.ram[0], o.ram[1], { p: t > (o.dur ?? 9) - 2 ? 'guard' : 'stand', angry: t > (o.dur ?? 9) - 2 }), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
+  ] };
+}
+function escenaCae(id, o) {
+  const D = JEFES[id], [x, y, z] = o.pos;
+  return { musica: 'titulo', planos: [
+    { d: o.dur ?? 9, zona: o.zona, x: o.camX ?? (x + o.ram[0]) / 2, zoom: o.zoom ?? 1.9, zc: o.zc ?? z, sy: o.sy ?? 110, al: o.al,
+      actores: t => [aJefe(D.cara(o.cara ? o.cara(t) : { happy: t > 2 }), x, y || 0, z, D.k * (o.k ?? 1)), aRam(o.ram[0], o.ram[1], {}), ...(o.gente ? o.gente(t) : [])], subs: o.subs },
+  ] };
+}
+Object.assign(ESC, {
+  regaderaSale: () => escenaSale('regadera', { zona: 'reserva', pos: [60, 0, 860], ram: [-160, 620], zc: 640, zoom: 1.3, sy: 130, ono1: '¡FSSSHHH!', ono2: '¡A REGAR!', col: '#8fe0a0',
+    gente: () => [aNpc('hortensia', 200, 720, { wide: true }, { flip: true })],
+    subs: [[.2, 'hortensia', '¡Mi regadera! ¡La de toda la vida!', { wide: true }], [2.6, 'regadera', '¡Cuarenta grados, Hortensia! ¡Las plantas tienen SED!', { talk: true }], [5.4, 'ramiro', 'Cuac.'], [6.4, 'regadera', '¡Y tú también! ¡Ven, que te riego!', { talk: true }]] }),
+  regaderaCae: () => escenaCae('regadera', { zona: 'reserva', pos: [60, 0, 800], ram: [-140, 640], zc: 620, zoom: 1.5, cara: t => ({ happy: t > 3 }),
+    gente: () => [aNpc('hortensia', 200, 700, { happy: true }, { flip: true })],
+    subs: [[.2, 'regadera', 'Yo solo quería que nadie pasara sed...'], [3.0, 'hortensia', 'Los martes y los viernes, querida. Por la mañana. Como siempre.', { happy: true }], [6.2, 'regadera', '...¿Y los domingos un poquito?', { happy: true }], [8.0, 'ramiro', 'Cuac.']], dur: 9.6 }),
+  tragediaSale: () => escenaSale('tragedia', { zona: 'teatro', pos: [200, 40, 2000], ram: [-150, 1850], zc: 1900, zoom: 1.0, sy: 130, camX: 0, ono1: '¡BUAAAH!', ono2: '¡SNIF!', col: '#c8a0f0',
+    al: () => { G.zonaOpt.teatro = { house: .1, wash: { col: [150, 170, 255], k: .6 }, screen: 'luna', fog: .5, foot: .4 }; },
+    gente: () => [aNpc('fermin', -300, 1950, { wide: true, mouthO: true, sweat: true })],
+    subs: [[.2, 'fermin', '¡La máscara del telón! ¡Está viva! ¡Y llora!', { wide: true, mouthO: true }], [2.8, 'tragedia', 'Cada función lloro... y nadie aplaude. ¡NADIE!', { wide: true }], [5.6, 'ramiro', 'Cuac.'], [6.6, 'tragedia', '¿Eso es una crítica? ¡BUAAAH!', { wide: true }]] }),
+  tragediaCae: () => escenaCae('tragedia', { zona: 'teatro', pos: [150, 40, 2000], ram: [-120, 1860], zc: 1900, zoom: 1.1, camX: -60, cara: t => ({ happy: t > 4.6, wide: t < 4.6 }),
+    gente: t => [aNpc('fermin', -300, 1950, { happy: t > 4.6, wide: t < 4.6 })],
+    encima: null, subs: [[.2, 'tragedia', 'Snif... ¿Nadie se ríe nunca conmigo?', { wide: true }], [3.0, 'ramiro', '...Cuac.'], [4.4, 'fermin', '¡JA, JA, JA! ¡El pato ha dicho cuac!', { happy: true }], [6.4, 'tragedia', '¡JA, JA! ¡Cuac! ¡Qué gracia!', { happy: true }], [8.4, 'narr', 'DESDE ESA NOCHE, LA MÁSCARA DEL TELÓN SONRÍE. CASI SIEMPRE.']], dur: 11 }),
+  banyeraSale: () => escenaSale('banyera', { zona: 'sotano', pos: [220, 0, 520], ram: [-160, 420], zc: 440, zoom: 1.5, ono1: '¡GLUB GLUB!', ono2: '¡QUIÉN ME DESPIERTA!', col: '#bfe8ff',
+    subs: [[.2, 'banyera', '¡Cien años! ¡Cien años sin que nadie me vacíe!', { talk: true }], [3.4, 'ramiro', 'Cuac.'], [4.4, 'banyera', '¿Un pato? ¡Por fin alguien que se baña! ¡ADENTRO!', { talk: true }]] }),
+  banyeraCae: () => escenaCae('banyera', { zona: 'sotano', pos: [200, 0, 520], ram: [-120, 430], zc: 460, zoom: 1.6,
+    subs: [[.2, 'banyera', 'Glu... Qué alivio. Cien años de agua fría, ¿sabes?'], [3.4, 'banyera', 'Dile a Don Evaristo que me compre sales. De lavanda.', { happy: true }], [6.4, 'ramiro', 'Cuac.']], dur: 7.6 }),
+  lavadoraSale: () => escenaSale('lavadora', { zona: 'azotea', pos: [200, 0, 600], ram: [-160, 520], zc: 560, zoom: 1.1, camX: -40, ono1: '¡BRRRRRUM!', ono2: '¡CENTRIFUGADO!', col: '#e88cbe',
+    gente: () => [aNpc('lola', -330, 470, { wide: true })],
+    subs: [[.2, 'lola', '¡Es la lavadora del hotel! ¡Lleva toda la semana protestando!', { wide: true }], [3.2, 'lavadora', '¡Calcetines desparejados! ¡TODOS! ¡Cada lavado, uno menos!', { talk: true }], [6.2, 'ramiro', 'Cuac.'], [7.0, 'lavadora', '¡Tú tienes cara de habértelos llevado!', { talk: true }]], dur: 9.4 }),
+  lavadoraCae: () => escenaCae('lavadora', { zona: 'azotea', pos: [180, 0, 600], ram: [-100, 540], zc: 560, zoom: 1.15, camX: -40, gente: () => [aNpc('lola', -300, 470, { happy: true })],
+    subs: [[.2, 'lavadora', 'Fin del programa... ¿Y los calcetines?'], [2.8, 'lola', '¡Estaban en la antena! Los usaba para tapar el viento del micro.', { happy: true }], [6.0, 'lavadora', '...Programa corto, entonces.', { happy: true }]], dur: 8 }),
+  ollaSale: () => escenaSale('olla', { zona: 'cocina', pos: [200, 0, 350], ram: [-100, 320], zc: 330, zoom: .85, sy: 100, camX: 0, ono1: '¡FIIIIIU!', ono2: '¡A FUEGO VIVO!', col: '#ffb070',
+    gente: () => [aNpc('teo', -230, 300, { wide: true, clogs: true })],
+    subs: [[.2, 'teo', '¡Ramiro, no! ¡Esa olla no se destapa! ¡Nunca!', { wide: true }], [3.0, 'olla', '¡Doce horas de caldo y nadie me da las gracias!', { talk: true }], [6.0, 'ramiro', 'Cuac.'], [7.0, 'olla', '¡Ni un cuac! ¡Un plato de sopa vas a ser!', { talk: true }]], dur: 9.4 }),
+  ollaCae: () => escenaCae('olla', { zona: 'cocina', pos: [200, 0, 350], ram: [-60, 320], zc: 330, zoom: .9, sy: 100, camX: 0, gente: () => [aNpc('teo', -220, 300, { happy: true, clogs: true })],
+    subs: [[.2, 'olla', 'Pfff... Doce horas de caldo...'], [2.6, 'teo', '¡Y es el mejor caldo de Almagre! Gracias, Olla. De verdad.', { happy: true }], [5.6, 'olla', '...¿De verdad? Snif. Qué detalle.', { happy: true }], [7.6, 'ramiro', 'Cuac.', { happy: true }]], dur: 8.8 }),
+});
+/* ---------- los secretos ---------- */
+const SECRETOS = [
+  { id: 'banyera', zona: 'sotano', x: 300, z: 560, label: 'MIRAR LA BAÑERA', pista: 'UNA BAÑERA CON PATAS DE LEÓN, LLENA HASTA ARRIBA. ALGO BURBUJEA DENTRO. (MEJOR VOLVER CUANDO SEAS UN AGENTE DE VERDAD.)' },
+  { id: 'lavadora', zona: 'azotea', x: 300, z: 640, label: 'ABRIR LA LAVADORA', pista: 'LA LAVADORA DEL HOTEL TIEMBLA SOLA. DENTRO SE OYE: "...UNO MENOS...". (MEJOR VOLVER MÁS ADELANTE.)' },
+  { id: 'olla', zona: 'cocina', x: 380, z: 400, label: 'DESTAPAR LA OLLA', pista: 'UNA OLLA EXPRÉS QUE SILBA BAJITO. TEO HA PEGADO UN PAPEL: "NO TOCAR. NUNCA." (MEJOR VOLVER MÁS ADELANTE.)' },
+];
+for (const S of SECRETOS) ENCUENTROS[S.id] = { zona: S.zona, olas: [['jefe:' + S.id]], de: 'techo', titulo: [JEFES[S.id].nombre, '¡JEFE SECRETO!'], musica: 'jefe',
+  fin: () => cine(ESC[S.id + 'Cae'](), () => { PRG.f.secretos[S.id] = true; G.R.hp = RAM.HP; guarda(); const n = Object.keys(PRG.f.secretos).length;
+    decir([['narr', `JEFE SECRETO VENCIDO: ${JEFES[S.id].nombre}. (${n} DE ${SECRETOS.length})`]].concat(n === SECRETOS.length ? [['narr', 'LOS TRES. EN EL CUARTEL, LA TETERA YA ESTÁ HACIENDO OTRA TARTA DE PAN.']] : [])); }) };
+/* lo que se puede mirar (y, en el modo libre, despertar) */
+function secretosZona(L) {
+  const F = PRG.f;
+  for (const S of SECRETOS) { if (S.zona !== G.zona || F.secretos[S.id]) continue;
+    L.push({ x: S.x, z: S.z, label: S.label, r: 110, rz: 90, actor: { z: S.z + 2, draw: () => cosaBrillo(S.x, 30, S.z, F.final ? '255,150,150' : '200,240,255') },
+      accion: () => F.final ? cine(ESC[S.id + 'Sale'](), () => empiezaEncuentro(S.id)) : decir([['narr', S.pista]]) }); }
+}
+function jefeSecretoAlEntrar(z) { if (PRG.f.final && SECRETOS.some(S => S.zona === z && !PRG.f.secretos[S.id])) fxNota('AQUÍ HAY ALGO QUE NO DEBERÍA MOVERSE...', 2.4); }
 
 /* =====================================================================
    ARCHIVOS DE A.G.U.A. · EL SONIDO (todo sintetizado, en tiempo real; el núcleo es el del arcade de «Agua pasada»)
@@ -19362,7 +20127,7 @@ const AMB = { node: null, kind: '' };
 function ambTick(kind) {
   if (!sOK() || AMB.kind === kind) return; const ac = AU2.ac, at = ac.currentTime;
   if (AMB.node) { const old = AMB.node; old.g.gain.setTargetAtTime(0, at, .3); setTimeout(() => { try { old.src.stop(); } catch (e) { } }, 1500); AMB.node = null; }
-  AMB.kind = kind; const P = { calle: ['lowpass', 500, .06], rio: ['bandpass', 900, .05], mar: ['lowpass', 700, .09], parque: ['highpass', 4000, .012], cuartel: ['lowpass', 180, .07], cafe: ['bandpass', 1200, .02] }[kind]; if (!P) return;
+  AMB.kind = kind; const P = { calle: ['lowpass', 500, .06], rio: ['bandpass', 900, .05], mar: ['lowpass', 700, .09], parque: ['highpass', 4000, .012], cuartel: ['lowpass', 180, .07], cafe: ['bandpass', 1200, .02], teatro: ['lowpass', 380, .025], cocina: ['bandpass', 3200, .018], casa: ['lowpass', 220, .02], mansion: ['bandpass', 420, .045] }[kind]; if (!P) return;
   const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
   src.buffer = AU2.noise; src.loop = true; f.type = P[0]; f.frequency.value = P[1]; g.gain.value = 0; g.gain.setTargetAtTime(P[2], at, .6);
   if (kind === 'mar') { lfo.frequency.value = .16; lg.gain.value = P[2] * .8; lfo.connect(lg); lg.connect(g.gain); lfo.start(); }
@@ -19422,12 +20187,20 @@ window.__renderAudio = async (seg = 20, conFx = true, modo = 'pelea') => {
 window.__audioTest = () => { auInit2(); const err = [];
   const casos = [[sfxSwing, 1], [sfxSwing, 2], [sfxGolpe, 1], [sfxGolpe, 2], [sfxPloc, .4], [sfxPloc, 1], [sfxPloc, 2], [sfxChapoteo], [sfxSalto], [sfxAterriza], [sfxCuac], [sfxCae], [sfxAgarre],
     [sfxEmbiste, 's'], [sfxEmbiste, 'n'], [sfxEmbiste, 'g'], [sfxBrum], [sfxHielo], [sfxHielo, .5], [sfxPfff], [sfxStrike], [sfxNo], [sfxMoneda], [sfxRound], [sfxOleada], [sfxTic, 5], [sfxTic, 2], [sfxOver], [sfxPajaro], [sfxBleep, 'rosa'], [sfxBleep, 'ramiro'], [sfxPuerta], [sfxCoge], [sfxCaso], [sfxSello], [sfxZambullida], [sfxMiga], [sfxBoom], [sfxSorpresa], [sfxChorro], [sfxLluvia], [sfxToc], [sfxPuff], [sfxEspia], [sfxJefe], [sfxPtui], [sfxSilbato], [sfxClonk], [sfxVapor], [sfxGlub], [sfxRugido], [sfxCaida]];
+  casos.push([sfxTelefono], [sfxPagina], [sfxFedora], [sfxParaguas], [sfxPlic], [sfxBleep, 'pituca'], [sfxBleep, 'regadera'], [sfxBleep, 'tragedia'], [sfxBleep, 'olla']);   // los de este año nuevo
   for (const [f, a] of casos) try { a === undefined ? f() : f(a); } catch (e) { err.push(f.name + '(' + a + '): ' + e.message); }
   /* cada canción entera, compás a compás (sin que suene: en un contexto que no se escucha) */
   const oac = new OfflineAudioContext(1, 4410, 44100), saved = { ...AU2 }; Object.assign(AU2, auGraph(oac), { on: true });
   for (const [id, C] of Object.entries(CANC)) try { for (let st = 0; st < C.len * C.bar; st++) cancPaso(C, .01, st); } catch (e) { err.push('canción ' + id + ': ' + e.message); }
   Object.assign(AU2, saved);
   return { n: casos.length + Object.keys(CANC).length, err }; };
+/* el teléfono rojo del cuartel (dos timbrazos de campanilla) y la hoja del calendario que se arranca */
+function sfxTelefono() { if (!sOK()) return; const at = auT(); for (let r = 0; r < 2; r++) for (let k = 0; k < 14; k++) { const a = at + r * .9 + k * .035; tn(k % 2 ? 1420 : 1180, a, .03, .05, 'square'); } }
+function sfxPagina() { if (!sOK()) return; const at = auT(); nz(at, .22, { type: 'bandpass', f: 2600, q: .8, vol: .16, atk: .02 }); nz(at + .12, .1, { type: 'highpass', f: 4200, vol: .07 }); }
+/* el bumerán de la fedora (un silbido que sube y baja), el paraguas que se abre y lo que rebota en él */
+function sfxFedora() { if (!sOK()) return; const at = auT(); tn(900, at, .5, .03, 'sine', 1700); tn(1700, at + .5, .5, .03, 'sine', 900); nz(at, 1, { type: 'bandpass', f: 1800, q: 3, vol: .03 }); }
+function sfxParaguas() { if (!sOK()) return; const at = auT(); nz(at, .14, { type: 'bandpass', f: 900, q: 1.2, vol: .14 }); tn(300, at, .06, .05, 'triangle', 160); }
+function sfxPlic() { if (!sOK()) return; const at = auT(); tn(1900, at, .05, .07, 'sine', 900); nz(at, .04, { type: 'highpass', f: 5000, vol: .05 }); }
 
 /* =====================================================================
    ARCHIVOS DE A.G.U.A. · LA MÚSICA (todo sintetizado y en tiempo real, en el bus de la música)
@@ -19671,6 +20444,50 @@ function cJefe(at, s, c, q) {
     if (s % 2 === 0) for (const n of ESPIA.slice(1)) mNota(n + 12, at, q * .7, .02, 'p12'); if (s % 4 === 0) mBajo(40, at, x * 1.6, 1);
   }
 }
+/* la Mansión Ulloa: «EL VALS DE LOS ULLOA» (re menor, 3/4): órgano en el primer tiempo, celesta en los otros dos y un theremin
+   (seno con mucho vibrato) que canta el vals de la familia; las campanadas del reloj de la torre cada ocho compases */
+const ULL = { ch: [[62, 65, 69], [62, 67, 70], [61, 64, 67], [62, 65, 69], [62, 65, 70], [62, 67, 70], [59, 64, 68], [61, 64, 69]], bajo: [38, 43, 45, 38, 46, 43, 40, 45],
+  mel: [[[0, 74, 4], [4, 77, 2]], [[0, 79, 3], [3, 77, 1], [4, 74, 2]], [[0, 76, 6]], [[0, 74, 4], [4, 69, 2]], [[0, 77, 4], [4, 74, 2]], [[0, 79, 2], [2, 77, 2], [4, 74, 2]], [[0, 76, 3], [3, 74, 1], [4, 71, 2]], [[0, 73, 6]]] };
+function cMansion(at, s, c, q) {
+  const k = c % 8, ch = ULL.ch[k];
+  if (s === 0) { for (const d of [0, 12]) mNota(ULL.bajo[k] + d, at, q * 5.5, d ? .02 : .05, 'p25', { atk: .03, rel: .2 }); }
+  if (s === 2 || s === 4) for (const n of ch) mCajita(n + 12, at, .45, .9);
+  if (c >= 4) for (const [, n, d] of notasEn(ULL.mel[k], s)) mNota(n, at, d * q * .98, .07, 'sine', { atk: .09, vib: [5.5, 28], rel: .12 });
+  if (s === 0 && c % 8 === 7) for (let i = 0; i < 2; i++) tn(NF(62), at + i * q * 3, 1.8, .05, 'sine', null, AU2.mus);
+}
+/* el teatro: «OBERTURA DEL TEATRO PRINCIPAL», una marcha de music hall en do (tuba, metales a contratiempo, caja y la trompeta) */
+const TEA = { bajo: [[36, 43], [43, 38], [36, 43], [41, 36], [36, 43], [43, 38], [41, 43], [36, 36]],
+  ch: [[64, 67, 72], [62, 65, 71], [64, 67, 72], [65, 69, 72], [64, 67, 72], [62, 65, 71], [65, 69, 74], [64, 67, 72]],
+  mel: [[[0, 72, 4], [4, 76, 4], [8, 79, 6], [14, 76, 2]], [[0, 77, 4], [4, 74, 4], [8, 71, 8]], [[0, 72, 2], [2, 74, 2], [4, 76, 4], [8, 79, 4], [12, 84, 4]], [[0, 81, 6], [6, 77, 2], [8, 72, 8]],
+    [[0, 79, 4], [4, 76, 2], [6, 79, 2], [8, 84, 8]], [[0, 83, 4], [4, 79, 4], [8, 74, 8]], [[0, 77, 2], [2, 81, 2], [4, 84, 4], [8, 83, 4], [12, 79, 4]], [[0, 84, 8], [8, 72, 4]]] };
+function cTeatro(at, s, c, q) {
+  const k = c % 8;
+  if (s === 0 || s === 8) mBajo(TEA.bajo[k][s / 8] - 12, at, q * 3.5, 1.1);
+  if (s === 4 || s === 12) for (const n of TEA.ch[k]) mNota(n, at, q * 1.6, .028, 'p25', { rel: .04 });
+  if (s === 4 || s === 12) mCaja(at, .5); if (s === 0) mBombo(at, .7); if (k === 7 && s >= 8 && s % 2 === 0) mCaja(at, .25 + s / 40);
+  if (c >= 2) for (const [, n, d] of notasEn(TEA.mel[k], s)) mTrompeta(n, at, d * q * .9, .9);
+  if (s === 0 && k === 0) mPlato(at, .5);
+}
+/* los interiores (el estudio de Teo, el 4.º B, el hotel): «LO-FI DE ANDAR POR CASA», piano eléctrico, bajo y escobillas, muy tranquilo */
+const LOFI = { ch: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], bajo: [41, 40, 38, 36],
+  mel: [[[0, 72, 6], [8, 69, 4], [12, 67, 4]], [[0, 71, 8], [10, 67, 6]], [[0, 69, 4], [4, 72, 4], [8, 74, 8]], [[0, 71, 12]]] };
+function cCasa(at, s, c, q) {
+  const k = c % 4, ch = LOFI.ch[k], sw = s % 2 ? q * .18 : 0;
+  if (s === 0 || s === 10) mBajo(LOFI.bajo[k], at, q * 5, .8); if (s === 0 || s === 7) mBombo(at, .45); if (s === 4 || s === 12) mEscob(at, .9);
+  mHat(at + sw, s % 2 ? .25 : .4);
+  if (s === 0 || s === 6) for (const n of ch) mVibra(n, at + sw, q * 5, .55);
+  if (c >= 4) for (const [, n, d] of notasEn(LOFI.mel[k], s)) mVibra(n + 12, at + sw, d * q, .7);
+}
+/* Brasa y Bruma: «TARANTELA DE LOS FOGONES» (la menor, 6/8 deprisa): acordeón, pandereta y el bajo que salta */
+const TAR = { ch: [[57, 60, 64], [56, 59, 64], [57, 60, 64], [56, 59, 62], [53, 57, 60], [52, 56, 59], [57, 60, 64], [56, 59, 64]], bajo: [45, 40, 45, 40, 41, 40, 45, 40],
+  mel: [[[0, 76, 1], [1, 77, 1], [2, 76, 1], [3, 72, 3]], [[0, 71, 1], [1, 72, 1], [2, 71, 1], [3, 68, 3]], [[0, 69, 1], [1, 72, 1], [2, 76, 1], [3, 81, 2], [5, 79, 1]], [[0, 77, 3], [3, 76, 3]],
+    [[0, 77, 1], [1, 76, 1], [2, 74, 1], [3, 72, 2], [5, 74, 1]], [[0, 76, 2], [2, 74, 1], [3, 71, 3]], [[0, 69, 1], [1, 71, 1], [2, 72, 1], [3, 74, 1], [4, 76, 2]], [[0, 69, 3], [3, 64, 3]]] };
+function cCocina(at, s, c, q) {
+  const k = c % 8;
+  if (s === 0) mBajo(TAR.bajo[k], at, q * 2.5); if (s === 3) mBajo(TAR.bajo[k] + 7, at, q * 2.5, .8);
+  if (s % 3) mPulsa(TAR.ch[k], at, q * .9, .6, 'p25'); mPand(at, s % 3 ? .45 : .9);
+  if (c >= 2) for (const [, n, d] of notasEn(TAR.mel[k], s)) mAcordeon(n, at, d * q * .9, .9);
+}
 /* ---------- las canciones ---------- */
 const CANC = {
   pelea: { nombre: 'EL TEMA DE RAMIRO (VERSIÓN EXTENDIDA)', bpm: 150, div: 4, bar: 16, len: 24, vuelta: 2, g: 0.78, paso: cPelea },
@@ -19685,6 +20502,10 @@ const CANC = {
   playa: { nombre: 'SURF DEL PASEO MARÍTIMO', bpm: 138, div: 4, bar: 16, len: 8, vuelta: 0, g: 0.82, paso: cPlaya },
   reserva: { nombre: 'BAJO EL CRISTAL', bpm: 66, div: 4, bar: 16, len: 4, vuelta: 0, g: 0.53, paso: cReserva },
   cafe: { nombre: 'BOSSA DE MOLIENDA', bpm: 126, div: 4, bar: 16, len: 16, vuelta: 0, g: 1.03, paso: cCafe },
+  mansion: { nombre: 'EL VALS DE LOS ULLOA', bpm: 112, div: 2, bar: 6, len: 16, vuelta: 4, g: 0.54, paso: cMansion },
+  teatro: { nombre: 'OBERTURA DEL TEATRO PRINCIPAL', bpm: 116, div: 4, bar: 16, len: 8, vuelta: 0, g: 0.75, paso: cTeatro },
+  casa: { nombre: 'LO-FI DE ANDAR POR CASA', bpm: 78, div: 4, bar: 16, len: 8, vuelta: 4, g: 0.97, paso: cCasa },
+  cocina: { nombre: 'TARANTELA DE LOS FOGONES', bpm: 138, div: 3, bar: 6, len: 16, vuelta: 2, g: 0.72, paso: cCocina },
 };
 const cancQ = C => 60 / C.bpm / C.div;
 /* el paso número st de la canción: en qué compás cae (con la vuelta) y en qué paso del compás */
@@ -19709,26 +20530,35 @@ function musTick() {
    En cada zona hay una tapa con la gota de A.G.U.A.; las de los interiores son su puerta (o el estanque, para el cuartel).
    ===================================================================== */
 const TAPAS = { ribera: { x: 200, z: 640 }, plaza: { x: -900, z: 620 }, calle: { x: 7400, z: 560 }, parque: { x: 2700, z: 520 }, playa: { x: -1400, z: 700 },
-  molienda: { x: -400, z: 540, puerta: true }, cuartel: { x: -380, z: 640, puerta: true }, reserva: { x: 0, z: 360, puerta: true } };
+  molienda: { x: -400, z: 540, puerta: true }, cuartel: { x: -380, z: 640, puerta: true }, reserva: { x: 0, z: 360, puerta: true },
+  teatro: { x: -700, z: 1700, puerta: true }, cocina: { x: 600, z: 330, puerta: true }, estudio: { x: 520, z: 450, puerta: true }, piso: { x: -200, z: 260, puerta: true },
+  hotel: { x: -300, z: 400, puerta: true }, ulloa: { x: 0, z: -500 } };
+/* las salas que no salen en el mapa cuentan como su sitio (para el «ESTÁS AQUÍ») */
+const MAPA_PADRE = { bastidores: 'teatro', azotea: 'hotel', vestibulo: 'ulloa', biblioteca: 'ulloa', comedor: 'ulloa', musica: 'ulloa', galeria: 'ulloa', alcoba: 'ulloa', sotano: 'ulloa' };
+const mapaDe = z => MAPA_PADRE[z] || z;
 /* las zonas en el mapa (en fracciones del pergamino) y sus caminos */
-const MAPA_N = { ribera: [.13, .58], plaza: [.33, .55], calle: [.52, .55], molienda: [.52, .29], parque: [.71, .55], cuartel: [.71, .82], reserva: [.83, .3], playa: [.91, .6] };
-const MAPA_CAMINOS = [['ribera', 'plaza'], ['plaza', 'calle'], ['calle', 'parque'], ['parque', 'playa'], ['calle', 'molienda'], ['parque', 'reserva']];
-const MAPA = { sel: 'parque' };
+const MAPA_N = { ribera: [.13, .58], plaza: [.33, .55], calle: [.52, .55], molienda: [.52, .29], parque: [.71, .55], cuartel: [.71, .82], reserva: [.83, .3], playa: [.91, .6],
+  teatro: [.27, .3], cocina: [.42, .8], estudio: [.53, .84], piso: [.62, .8], hotel: [.63, .27], ulloa: [.19, .24] };
+const MAPA_CAMINOS = [['ribera', 'plaza'], ['plaza', 'calle'], ['calle', 'parque'], ['parque', 'playa'], ['calle', 'molienda'], ['parque', 'reserva'], ['plaza', 'teatro'], ['calle', 'cocina'], ['calle', 'estudio'], ['calle', 'piso'], ['calle', 'hotel'], ['ribera', 'ulloa']];
+const MAPA = { sel: 'parque', pag: 0 };
 /* el nombre corto de cada zona en el pergamino y si va encima (-1) o debajo (1) del círculo */
-const MAPA_ROT = { ribera: ['RIBERA', 1], plaza: ['PLAZA', -1], calle: ['CALLE', 1], molienda: ['MOLIENDA', -1], parque: ['PARQUE', -1], cuartel: ['CUARTEL', 1], reserva: ['INVERNADERO', -1], playa: ['PLAYA', 1] };
+const MAPA_ROT = { ribera: ['RIBERA', 1], plaza: ['PLAZA', -1], calle: ['CALLE', 1], molienda: ['MOLIENDA', -1], parque: ['PARQUE', -1], cuartel: ['CUARTEL', 1], reserva: ['INVERNADERO', -1], playa: ['PLAYA', 1],
+  teatro: ['TEATRO', -1], cocina: ['BRASA Y BRUMA', 1], estudio: ['TEO', 1], piso: ['CUARTO B', 1], hotel: ['MEDIALUNA', -1], ulloa: ['MANSIÓN ULLOA', 1] };
 const mapaVisitada = z => !!(PRG.f.visitadas && PRG.f.visitadas[z]);
 function mapaAbre() {
   if (!PRG.f.mapa) { fxNota('AÚN NO TIENES EL MAPA DE LAS TUBERÍAS', 1.6); sfxNo(); return; }
   if (G.enc || enDialogo() || G.cine || G.fade) { sfxNo(); return; }
-  MAPA.sel = G.zona; G.phase = 'mapa'; sfxPuerta();
+  MAPA.sel = mapaDe(G.zona); MAPA.pag = 0; G.phase = 'mapa'; sfxPuerta();
 }
 function mapaTick(hit) {
   if (hit.mapa || hit.pause || hit.archivo) { G.phase = 'play'; return; }
+  if (hit.jump) { MAPA.pag = 1 - MAPA.pag; sfxTic(1); return; }
+  if (MAPA.pag) return;
   for (const [k, dx, dy] of [['L', -1, 0], ['R', 1, 0], ['U', 0, -1], ['D', 0, 1]]) if (hit[k]) {
     const [x0, y0] = MAPA_N[MAPA.sel]; let best = null, bs = 1e9;
     for (const [z, [x, y]] of Object.entries(MAPA_N)) { if (z === MAPA.sel) continue; const ex = x - x0, ey = (y - y0) * .8, d = Math.hypot(ex, ey), dot = (ex * dx + ey * dy) / (d || 1); if (dot < .35) continue; const sc = d / dot; if (sc < bs) { bs = sc; best = z; } }
     if (best) { MAPA.sel = best; sfxTic(2); } }
-  if (hit.act || hit.atk) { const z = MAPA.sel; if (z === G.zona || !mapaVisitada(z)) { sfxNo(); return; } viajeA(z); }
+  if (hit.act || hit.atk) { const z = MAPA.sel; if (z === mapaDe(G.zona) || !mapaVisitada(z)) { sfxNo(); return; } viajeA(z); }
 }
 /* el viaje: se mete por la alcantarilla y sale por la otra (el fundido de siempre, con su chapoteo) */
 function viajeA(z) {
@@ -19737,13 +20567,17 @@ function viajeA(z) {
 }
 /* las zonas con algo que hacer (la «!» del mapa) */
 function mapaObjetivos() {
-  const F = PRG.f, c = PRG.casos, S = new Set();
+  const F = PRG.f, c = PRG.casos, S = new Set(), hoy = casoHoy();
   if (c['001'] !== 'cerrado') S.add(F.rosa1 ? 'cuartel' : 'parque');
-  if (c['002'] === 'abierto') S.add('plaza');
-  if (c['003'] === 'abierto') { if (F.patitos.length < 3) PATITOS.forEach(([z], i) => { if (!F.patitos.includes(i)) S.add(z); }); else S.add('parque'); }
-  if (c['004'] === 'abierto') S.add('molienda');
-  if (c['005'] === 'abierto') S.add(F.r005 && !F.hidrante ? 'calle' : 'cuartel');
-  if (c['006'] === 'abierto') S.add(F.r006 && !F.crecida ? 'ribera' : 'cuartel');
+  else if (!hoy && casoSiguiente()) S.add('parque');   // a dormir al estanque: el siguiente día
+  if (hoy === '002') S.add('plaza');
+  if (hoy === '003') { if (F.patitos.length < 3) PATITOS.forEach(([z], i) => { if (!F.patitos.includes(i)) S.add(z); }); else S.add('parque'); }
+  if (hoy === '004') S.add('molienda');
+  if (hoy === '005') S.add('reserva');
+  if (hoy === '006') S.add(F.hidrante ? 'cuartel' : 'calle');
+  if (hoy === '007') S.add('teatro');
+  if (hoy === '008') S.add(F.crecida ? 'cuartel' : 'ribera');
+  if (F.final) for (const X of SECRETOS) if (!F.secretos[X.id]) S.add(mapaDe(X.zona));
   return S;
 }
 /* la tapa de alcantarilla con la gota de A.G.U.A. (se pinta en el suelo de cada zona exterior) */
@@ -19772,21 +20606,31 @@ function hudMapa() {
   /* el estanque del parque */
   { const c = P(.71, .7); ctx.fillStyle = 'rgb(126,176,206)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], mw * .05, mh * .045, 0, 0, TAU); ctx.fill(); }
   /* las zonas */
-  const obj = mapaObjetivos(), r = 8 * p, COL = { ribera: '#7fae6a', plaza: '#d49a5a', calle: '#a08a7a', molienda: '#8a5a3a', parque: '#5f9e5a', cuartel: '#4a8a9a', reserva: '#6ab08a', playa: '#e8c47a' };
+  const obj = mapaObjetivos(), r = 8 * p, COL = { ribera: '#7fae6a', plaza: '#d49a5a', calle: '#a08a7a', molienda: '#8a5a3a', parque: '#5f9e5a', cuartel: '#4a8a9a', reserva: '#6ab08a', playa: '#e8c47a', teatro: '#a8303c', cocina: '#8a8f98', estudio: '#b07a50', piso: '#7a5a8e', hotel: '#5a3c7a', ulloa: '#4a4658' };
   for (const [z, [x, y]] of Object.entries(MAPA_N)) { const [cx, cy] = P(x, y), vis = mapaVisitada(z), sel = MAPA.sel === z;
     ctx.fillStyle = '#2a2018'; ctx.beginPath(); ctx.arc(cx, cy, r + p, 0, TAU); ctx.fill(); ctx.fillStyle = vis ? COL[z] : 'rgb(170,160,140)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
     if (TAPAS[z].puerta) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(cx - 2 * p, cy - 3 * p, 4 * p, 6 * p); } else { ctx.fillStyle = 'rgb(58,60,64)'; ctx.beginPath(); ctx.arc(cx, cy, 4 * p, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(120,190,236)'; ctx.fillRect(cx - p, cy - p, 2 * p, 2 * p); }
     if (sel && Math.floor(t * 3) % 2 === 0) { ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 2 * p; ctx.beginPath(); ctx.arc(cx, cy, r + 4 * p, 0, TAU); ctx.stroke(); }
     const [rot, lado] = MAPA_ROT[z]; txt(vis ? rot : '???', cx, lado > 0 ? cy + r + 4 * p : cy - r - 11 * p, p, sel ? '#7a1a10' : '#3a2a18', { align: 'c', sombra: false });
     if (obj.has(z)) txt('!', cx + r, cy - r - 8 * p, Math.round(p * 1.6), Math.floor(t * 4) % 2 ? '#d22' : '#f44', { sombra: false });
-    if (z === G.zona) { const face = ramCanvas({ p: 'stand', coat: G.R.coat }), bb = gridBox(face), fc = Math.round(p * 1.2), fy = lado < 0 ? cy + r + 2 * p : cy - r - 15 * fc; ctx.imageSmoothingEnabled = false; ctx.drawImage(face, bb.x0 + 3, 0, 15, 13, cx - 7 * fc, fy + Math.sin(t * 4) * p, 15 * fc, 13 * fc); } }
+    if (z === mapaDe(G.zona)) { const face = ramCanvas({ p: 'stand', coat: G.R.coat }), bb = gridBox(face), fc = Math.round(p * 1.2), fy = lado < 0 ? cy + r + 2 * p : cy - r - 15 * fc; ctx.imageSmoothingEnabled = false; ctx.drawImage(face, bb.x0 + 3, 0, 15, 13, cx - 7 * fc, fy + Math.sin(t * 4) * p, 15 * fc, 13 * fc); } }
   txt('TUBERÍAS DE A.G.U.A. · ALMAGRE', mx + 8 * p, my + 6 * p, p, '#3a2a18', { sombra: false });
   /* abajo: la zona elegida y qué se puede hacer */
   const z = MAPA.sel, vis = mapaVisitada(z), q = hpx(1.15), y = my + mh + 8 * p;
   txt(vis ? `${ZONAS[z].nombre} · ${ZONAS[z].sub}` : 'SIN EXPLORAR: LLEGA ANDANDO LA PRIMERA VEZ', W / 2, y, q, '#ffffff', { align: 'c' });
-  txt(z === G.zona ? 'ESTÁS AQUÍ' : vis ? (TOUCH ? 'USAR: VIAJAR POR LA ALCANTARILLA' : 'E: VIAJAR POR LA ALCANTARILLA') : '', W / 2, y + 12 * q, q, '#ffd84a', { align: 'c' });
-  txt(TOUCH ? 'CRUCETA: ELEGIR · MAPA: CERRAR' : 'FLECHAS: ELEGIR · M: CERRAR', W - 10, H - 12 * p, hpx(.85), 'rgba(255,255,255,.6)', { align: 'r' });
+  txt(z === mapaDe(G.zona) ? 'ESTÁS AQUÍ' : vis ? (TOUCH ? 'USAR: VIAJAR POR LA ALCANTARILLA' : 'E: VIAJAR POR LA ALCANTARILLA') : '', W / 2, y + 12 * q, q, '#ffd84a', { align: 'c' });
+  txt(TOUCH ? 'CRUCETA: ELEGIR · SALTO: GUARIDAS · MAPA: CERRAR' : 'FLECHAS: ELEGIR · K: GUARIDAS · M: CERRAR', W - 10, H - 12 * p, hpx(.85), 'rgba(255,255,255,.6)', { align: 'r' });
+  if (MAPA.pag) hudGuaridas(mx, my, mw, mh, p);
   ctx.restore(); T0();
+}
+/* la segunda hoja: las guaridas de los villanos (y lo que aún no ha pasado), con candado y el episodio que las abrirá */
+function hudGuaridas(mx, my, mw, mh, p) {
+  ctx.fillStyle = 'rgb(40,34,30)'; ctx.fillRect(mx, my, mw, mh); ctx.strokeStyle = 'rgb(150,120,80)'; ctx.lineWidth = 2 * p; ctx.strokeRect(mx + p, my + p, mw - 2 * p, mh - 2 * p);
+  txt('GUARIDAS Y SITIOS CERRADOS · AÚN NO HAY TUBERÍA', mx + 10 * p, my + 8 * p, hpx(1.1), '#ffd84a');
+  const n = GUARIDAS.length, fila = (mh - 34 * p) / n;
+  GUARIDAS.forEach(([sitio, ep], i) => { const y = my + 26 * p + i * fila;
+    ctx.fillStyle = 'rgb(200,170,90)'; ctx.fillRect(mx + 12 * p, y + 2 * p, 6 * p, 5 * p); ctx.strokeStyle = 'rgb(200,170,90)'; ctx.lineWidth = p; ctx.beginPath(); ctx.arc(mx + 15 * p, y + 2 * p, 2 * p, PI, 0); ctx.stroke();   // el candado
+    txt(sitio, mx + 24 * p, y, hpx(.9), 'rgba(255,255,255,.85)'); txt(`SE ABRE CON «${ep}»`, mx + mw - 10 * p, y, hpx(.8), 'rgba(255,216,74,.7)', { align: 'r' }); });
 }
 
 /* =====================================================================
@@ -19832,8 +20676,9 @@ function partida(S) {
 function cambiaZona(z, x, zz, revive = false) { if (G.fade) return; G.fade = { t0: G.rt, z, x, zz, hecho: false, revive }; }
 function fadeTick() {
   const F = G.fade; if (!F) return; const a = G.rt - F.t0;
+  if (!F.hecho && a >= .35 && porPintar(F.z)) { const k = porPintar(F.z); if (F.pintando) F.pinta = pintaPaso(k); F.pintando = PINTURAS[k][0]; F.t0 = G.rt - .35; if (porPintar(F.z)) return; }
   if (!F.hecho && a >= .35) { F.hecho = true; G.zona = F.z; const Z = ZN(); G.R.x = F.x; G.R.z = clamp(F.zz ?? G.R.z, Z.z0, Z.z1); G.R.vx = G.R.vz = 0; ramSet(G.R, 'idle');
-    G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.peligros = []; G.jefe = null; G.spawnQ = []; G.enc = null; G.bocas = []; G.camX = clamp(G.R.x, camLim(Z)[0], camLim(Z)[1]); trailReset();
+    G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.peligros = []; G.jefe = null; G.spawnQ = []; G.enc = null; G.bocas = []; G.sombrero = null; G.camX = clamp(G.R.x, camLim(Z)[0], camLim(Z)[1]); trailReset();
     /* si había caído: despierta en el cuartel (en tiempo de juego, no con un temporizador: el bot lleva los pasos) */
     if (F.revive) { Object.assign(G.R, { hp: RAM.HP, alive: true }); HPG = RAM.HP; ramSet(G.R, 'idle'); G.R.inv = G.t + 1.5; G.llegada = null; decir([['tetera', 'Le hemos sacado del estanque, cielo. Un té con miel y como nuevo.'], ['ramiro', 'Cuac.']]); guarda(); }
     else { llega(); guarda(); if (F.viaje) { fxSalpica(G.R.x, 4, G.R.z, 1.2); fxOno('¡BLUP!', G.R.x, 60, G.R.z, '#bfe8ff'); sfxChapoteo(); } } }
@@ -19886,9 +20731,10 @@ function simTick() {
   if (R.alive && !G.enc) { let best = 1e9; for (const c of cs) { if (!c.accion) continue; const dx = Math.abs(c.x - R.x), dz = Math.abs(c.z - R.z); if (dx < (c.r ?? 80) && dz < (c.rz ?? 70) && dx + dz < best) { best = dx + dz; G.cerca = c; } } }
   sorpresaTick(cs);
   if (hit.act && G.cerca && (R.st === 'idle' || R.st === 'walk')) { R.vx = R.vz = 0; ramSet(R, 'idle'); G.cerca.accion(); return; }
-  if (hit.miga) lanzaMiga();
+  herrTick(R, dt, hit, INP.held);
   if (R.disfraz && (hit.atk || hit.jump || hit.spc || R.st === 'hurt')) R.disfraz = false;
-  ramUpdate(R, dt); regenTick(R, dt); trailTick(); ocioTick(R, dt);
+  const px = R.x, pz = R.z; if (R.paraguas) INP.held.atk = INP.hit.atk = false;
+  ramUpdate(R, dt); if (R.paraguas) { R.x = px + (R.x - px) * .45; R.z = pz + (R.z - pz) * .45; } regenTick(R, dt); trailTick(); ocioTick(R, dt);
   /* los bordes llevan a otra zona (durante una pelea no se puede huir) */
   const h = INP.held;
   if (!G.enc && R.alive && (R.st === 'walk' || R.st === 'idle')) {
@@ -19915,13 +20761,13 @@ function drawFrame() {
   const R = G.R; camSet(camZona(G.camX, R.z, G.camK)); T0();
   const Z = ZN(), cs = G.phase === 'title' ? [] : (G.cosas || cosasZona());
   const items = put_ => {
-    put_(Z.z1 + 60, () => { fxSuelo(); peligrosSuelo(); });
-    const A = ramActor(R); put_(A.z, () => { A.draw(); periodicoDraw(R); });
+    put_(Z.z1 + 60, () => { fxSuelo(); peligrosSuelo(); silbatoOnda(); });
+    const A = ramActor(R); put_(A.z, () => { A.draw(); periodicoDraw(R); paraguasDraw(R); });
     for (const g of G.ents) if (g.kind === 'gota') { const a = gotaActor(g); if (a) put_(a.z, a.draw); }
     for (const c of cs) if (c.actor) put_(c.actor.z, c.actor.draw);
-    for (const a of patitosActores().concat(migasActores(), proyectilesActores(), arcosActores())) put_(a.z, a.draw);
+    for (const a of patitosActores().concat(migasActores(), proyectilesActores(), arcosActores(), fedoraActor())) put_(a.z, a.draw);
   };
-  Z.draw(G.rt, items); nocheVelo(G.zona);
+  Z.draw(G.rt, items); if (Z.suelo) CAM.y += Z.suelo; nocheVelo(G.zona);
   T0(); fxDibuja(); ramCajas(R);
   postFx(G.rt, { tone: Z.interior ? [255, 240, 222] : [246, 242, 232], vig: .5 });
   fxTextos();
@@ -19932,7 +20778,8 @@ function drawFrame() {
   if (G.phase === 'pausa') hudPausa();
   dibujaFundido();
 }
-function dibujaFundido() { if (G.fade) { const a = G.rt - G.fade.t0, k = a < .35 ? a / .35 : 1 - (a - .35) / .35; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(6,6,10,${clamp(k)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); } }
+function dibujaFundido() { if (G.fade) { const a = G.rt - G.fade.t0, k = a < .35 ? a / .35 : G.fade.hecho ? 1 - (a - .35) / .35 : 1; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(6,6,10,${clamp(k)})`; ctx.fillRect(0, 0, W, H);
+  if (G.fade.pintando && !G.fade.hecho) { txt(G.fade.pintando + '...', W / 2, H * .5, hpx(1.3), '#e8d9b0', { align: 'c' }); ctx.fillStyle = '#ffd84a'; ctx.fillRect(W * .35, H * .56, W * .3 * (G.fade.pinta || 0), 4); } ctx.restore(); T0(); } }
 function frame(now) {
   const dt = Math.min(.1, (now - LAST) / 1000); LAST = now; resize();
   if (READY && !MANUAL) { G.rt += dt; ACC += dt; let n = 0; while (ACC >= DT && n < 5) { simTick(); ACC -= DT; n++; } if (n === 5) ACC = 0; drawFrame(); }
@@ -19951,7 +20798,7 @@ if (TOUCH) {
   const dpad = e => { const r = dp.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, on = { L: x < -.15, R: x > .15, U: y < -.15, D: y > .15 }; for (const d of dirs) { if (on[d]) inDown(d); else inUp(d); } };
   dp.addEventListener('pointerdown', e => { dp.setPointerCapture(e.pointerId); dpad(e); }); dp.addEventListener('pointermove', e => { if (e.buttons || e.pressure) dpad(e); });
   dp.addEventListener('pointerup', () => dirs.forEach(inUp)); dp.addEventListener('pointercancel', () => dirs.forEach(inUp));
-  for (const [id, a] of [['bA', 'atk'], ['bB', 'jump'], ['bC', 'spc'], ['bD', 'act'], ['bS', 'pause'], ['bF', 'archivo'], ['bM', 'miga'], ['bG', 'mapa']]) { const b = document.getElementById(id); if (!b) continue;
+  for (const [id, a] of [['bA', 'atk'], ['bB', 'jump'], ['bC', 'spc'], ['bD', 'act'], ['bS', 'pause'], ['bF', 'archivo'], ['bM', 'miga'], ['bQ', 'herr'], ['bG', 'mapa']]) { const b = document.getElementById(id); if (!b) continue;
     b.addEventListener('pointerdown', e => { e.preventDefault(); auInit2(); b.classList.add('on'); inDown(a); }); b.addEventListener('pointerup', () => { b.classList.remove('on'); inUp(a); }); }
 }
 cv.addEventListener('pointerdown', () => { cv.focus(); auInit2(); if (G.phase === 'title') { inDown('act'); setTimeout(() => inUp('act'), 50); } });
@@ -19973,7 +20820,7 @@ window.__step = (n = 1, held = '', press = '') => { MANUAL = true; const H_ = he
   for (let i = 0; i < n; i++) { for (const a of Object.keys(IN.held)) IN.held[a] = false; for (const a of H_) IN.held[a] = true; if (i === 0) for (const a of P_) { IN.press[a] = true; IN.held[a] = true; } simTick(); G.rt += DT; }
   for (const a of Object.keys(IN.held)) IN.held[a] = false; drawFrame(); return window.__game(); };
 window.__stepRaw = (held = [], press = []) => { MANUAL = true; for (const a of Object.keys(IN.held)) IN.held[a] = false; for (const a of held) IN.held[a] = true; for (const a of press) { IN.press[a] = true; IN.held[a] = true; } simTick(); G.rt += DT; };
-window.__ir = (z, x, zz) => { G.zona = z; const Z = ZN(); G.R.x = x; G.R.z = clamp(zz ?? (Z.z0 + Z.z1) / 2, Z.z0, Z.z1); G.camX = clamp(x, camLim(Z)[0], camLim(Z)[1]); G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.jefe = null; G.enc = null; G.spawnQ = []; G.fade = null; llega(); };
+window.__ir = (z, x, zz) => { asegura(z); G.zona = z; const Z = ZN(); G.R.x = x; G.R.z = clamp(zz ?? (Z.z0 + Z.z1) / 2, Z.z0, Z.z1); G.camX = clamp(x, camLim(Z)[0], camLim(Z)[1]); G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.jefe = null; G.enc = null; G.spawnQ = []; G.fade = null; llega(); };
 window.__prg = () => PRG;
 window.__perf = (n = 20) => { const a = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); drawFrame(); ctx.getImageData(0, 0, 1, 1); a.push(performance.now() - t0); } a.sort((x, y) => x - y); return { med: a[n >> 1], max: a[n - 1] }; };
 

@@ -28,7 +28,7 @@ function hudJuego() {
   if (R.regen) { const tope = (G.enc || gotaVivas().length ? REGEN.pelea : REGEN.calma), by = y0 + 12 * p; ctx.fillStyle = `rgba(140,255,154,${.25 + .2 * Math.sin(G.rt * 8)})`; ctx.fillRect(bx, by, Math.round(bw * R.hp / RAM.HP), bh);
     ctx.fillStyle = '#8cff9a'; ctx.fillRect(Math.round(bx + bw * tope) - p / 2, by - p, p, bh + 2 * p); }
   let ix = bx, iy = y0 + 12 * p + bh + 5 * p;
-  if (PRG.f.migasOK) ix += txt(`MIGAS ${PRG.f.migas}`, ix, iy, p, '#f0c890') + 6 * p;
+  { const w = hudHerramienta(ix, iy, p); if (w) ix += w + 6 * p; }
   if (PRG.f.periodico) ix += txt(G.R.disfraz ? 'PERIÓDICO: ESCONDIDO' : 'N PERIÓDICO', ix, iy, p, G.R.disfraz ? '#9fe3ff' : '#d8d0c0') + 6 * p;
   if (G.siguen) txt(`PATITOS ${G.siguen}`, ix, iy, p, '#ffe070');
   /* la zona y la hora */
@@ -80,28 +80,29 @@ function hudCartel() {
 function hudArchivo() {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = 'rgba(10,8,14,.7)'; ctx.fillRect(0, 0, W, H);
-  const fx0 = W * .05, fy0 = H * .04, fw = W * .9, fh = H * .92, p = hpx(.95), ps = Math.max(2, p - 1), tit = fx0 + 15 * 6 * p, maxc = Math.floor((fx0 + fw - 12 * p - tit) / (6 * ps));
+  const fx0 = W * .05, fy0 = H * .04, fw = W * .9, fh = H * .92, p = hpx(.95), ps = Math.max(2, p - 1), tit = fx0 + 11 * 6 * p, maxc = Math.floor((fx0 + fw - 70 * p - tit) / (6 * ps));
   ctx.fillStyle = 'rgb(214,186,132)'; ctx.fillRect(fx0, fy0 + 16 * p, fw, fh - 16 * p); ctx.fillRect(fx0, fy0, fw * .3, 18 * p);
   ctx.fillStyle = 'rgba(120,90,50,.25)'; for (let i = 0; i < 40; i++) ctx.fillRect(fx0 + hsh(i, 1) * fw, fy0 + 16 * p + hsh(i, 2) * (fh - 20 * p), 3 * p, 1);
   txt('ARCHIVOS DE A.G.U.A.', fx0 + 6 * p, fy0 + 4 * p, p, '#3a2a18', { sombra: false });
   txt('ALTO SECRETO', fx0 + fw - 6 * p, fy0 + 22 * p, p, 'rgb(190,40,40)', { align: 'r', sombra: false });
-  let y = fy0 + 33 * p;
+  let y = fy0 + 35 * p;
   for (const C of CASOS) { const st = PRG.casos[C.id], col = st === 'bloqueado' ? 'rgba(58,42,24,.4)' : '#3a2a18';
-    txt(`EXP. ${C.id}`, fx0 + 8 * p, y, p, col, { sombra: false }); txt(st === 'bloqueado' ? '????????' : C.titulo, tit, y, p, col, { sombra: false });
+    txt(`EXP. ${C.id}`, fx0 + 8 * p, y, p, col, { sombra: false }); txt(st === 'bloqueado' ? `???????? · ${C.fecha}` : `${C.titulo} · ${C.fecha}`, tit, y, p, col, { sombra: false });
     if (st !== 'bloqueado') { const res = `${C.lugar} · ${C.resumen}`; txt(res.length > maxc ? res.slice(0, maxc - 3) + '...' : res, tit, y + 10 * p, ps, 'rgba(58,42,24,.8)', { sombra: false });
       const sc = st === 'cerrado' ? 'rgb(190,40,40)' : 'rgb(40,110,60)', ss = st === 'cerrado' ? 'CERRADO' : 'ABIERTO'; ctx.strokeStyle = sc; ctx.lineWidth = p; const sw = ss.length * 6 * p + 6 * p; ctx.strokeRect(fx0 + fw - sw - 10 * p, y - 3 * p, sw, 13 * p); txt(ss, fx0 + fw - 13 * p, y, p, sc, { align: 'r', sombra: false }); }
-    y += 21 * p; }
+    y += 16 * p; }
   const F = PRG.f, pistas = [F.pistaArandela && 'ARANDELA DE LATÓN CON UNA GOTA (EL GAZNATE DEL LEÓN)', F.pistaSilbato && 'UN SILBATO CON UNA GOTA (OLGA, EN LA PLAYA)', F.pistaEtiqueta && 'UNA ETIQUETA: "REVISADA. G." (VAPORETTA)',
-    F.pistaTapa && 'UNA GOTA EN LA TAPA DE DON HIDRANTE', F.crecida && 'OTRA ARANDELA IGUAL (EL BARRO DE LA RIBERA)', F.final && 'UN SOBRE CON UN SELLO DE GOTA (EL CAJÓN DE ROSA)'].filter(Boolean);
-  txt('PISTAS', fx0 + 8 * p, y, p, 'rgb(190,40,40)', { sombra: false }); y += 12 * p;
-  if (!pistas.length) { txt('NINGUNA, DE MOMENTO.', fx0 + 8 * p, y, p, 'rgba(58,42,24,.7)', { sombra: false }); y += 11 * p; } for (const s of pistas) { txt('· ' + s, fx0 + 8 * p, y, ps, '#3a2a18', { sombra: false }); y += 10 * ps; }
-  y += 6 * p; txt(`RECORTES DEL ECO: ${F.recortes.length}/6 · PATITOS: ${PRG.casos['003'] === 'cerrado' ? 'EN CASA' : `${F.patitos.length}/3`} · PUNTOS: ${G.score}`, fx0 + 8 * p, y, p, '#3a2a18', { sombra: false });
+    F.pistaRegadera && 'UNA GOTA GRABADA EN EL ASA DE DOÑA REGADERA', F.pistaTapa && 'UNA GOTA EN LA TAPA DE DON HIDRANTE', F.pistaEntrada && 'UNA ENTRADA DE TEATRO: FILA G, CON UNA GOTA (DOÑA TRAGEDIA)', F.crecida && 'OTRA ARANDELA IGUAL (EL BARRO DE LA RIBERA)', F.final && 'UN SOBRE CON UN SELLO DE GOTA (EL CAJÓN DE ROSA)'].filter(Boolean);
+  txt('PISTAS', fx0 + 8 * p, y, p, 'rgb(190,40,40)', { sombra: false }); y += 11 * p;
+  if (!pistas.length) { txt('NINGUNA, DE MOMENTO.', fx0 + 8 * p, y, p, 'rgba(58,42,24,.7)', { sombra: false }); y += 11 * p; }
+  else { const col = fw / 2, filas = Math.ceil(pistas.length / 2), mx = Math.floor((col - 16 * p) / (6 * ps)); pistas.forEach((s_, i) => { const t_ = '· ' + s_; txt(t_.length > mx ? t_.slice(0, mx - 3) + '...' : t_, fx0 + 8 * p + (i >= filas ? col : 0), y + (i % filas) * 10 * ps, ps, '#3a2a18', { sombra: false }); }); y += filas * 10 * ps; }
+  y += 4 * p; txt(`RECORTES DEL ECO: ${F.recortes.length}/6 · PATITOS: ${PRG.casos['003'] === 'cerrado' ? 'EN CASA' : `${F.patitos.length}/3`}${F.final ? ` · JEFES SECRETOS: ${Object.keys(F.secretos).length}/${SECRETOS.length}` : ''} · PUNTOS: ${G.score}`, fx0 + 8 * p, y, ps, '#3a2a18', { sombra: false });
   txt('TAB: CERRAR', fx0 + fw - 6 * p, fy0 + 4 * p, p, 'rgba(255,255,255,.85)', { align: 'r' });
   ctx.restore(); T0();
 }
 /* la ayuda de los mandos (pausa) */
 const MANDOS = [['MOVER', 'FLECHAS / WASD'], ['HABLAR, ENTRAR', 'E / ENTER'], ['GOLPE', 'J / Z · TRES: COMBO CON GANCHO'], ['SALTO', 'K / X / ESPACIO · +GOLPE: PATADA'],
-  ['CARRERILLA', 'DOS TOQUES A UN LADO + GOLPE'], ['COZ', 'ATRÁS + GOLPE'], ['GIRO', 'L / C'], ['AGARRAR', 'ANDA CONTRA UNA GOTA · GOLPE: LANZARLA'], ['MIGAS', 'I (CUANDO TE LAS DÉ LA TETERA)'],
+  ['CARRERILLA', 'DOS TOQUES A UN LADO + GOLPE'], ['COZ', 'ATRÁS + GOLPE'], ['GIRO', 'L / C'], ['AGARRAR', 'ANDA CONTRA UNA GOTA · GOLPE: LANZARLA'], ['HERRAMIENTA', 'I: USAR (PARAGUAS: MANTENER) · Q: CAMBIAR'],
   ['PERIÓDICO', 'N (CUANDO LO TENGAS)'], ['MAPA', 'M: VIAJAR POR LAS ALCANTARILLAS'], ['ARCHIVO', 'TAB'], ['PAUSA', 'P / ESC']];
 /* el volumen: diez casillas (encendidas hasta el nivel) y el número */
 function volBarra(x, y, p, n, sel) { for (let i = 0; i < 10; i++) { ctx.fillStyle = '#000'; ctx.fillRect(x + i * 5 * p + p, y + p, 4 * p, 7 * p); ctx.fillStyle = i < n ? (sel ? '#ffd84a' : '#d8d0c0') : 'rgba(255,255,255,.18)'; ctx.fillRect(x + i * 5 * p, y, 4 * p, 7 * p); }
@@ -115,7 +116,7 @@ function hudPausa() {
     if (sel) txt(TOUCH ? 'CRUCETA' : 'FLECHAS', xb + w + 6 * p, y, p, 'rgba(255,255,255,.55)'); y += 12 * p; });
   y += 6 * p;
   MANDOS.forEach(([a, b], i) => { txt(a, x0, y + i * 11 * p, p, '#ffd84a'); txt(b, xb, y + i * 11 * p, p, '#ffffff'); });
-  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB MIGAS · LB MAPA', W / 2, H * .95, hpx(.95), 'rgba(255,255,255,.7)', { align: 'c' });
+  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB HERRAMIENTA · LT CAMBIAR · LB MAPA', W / 2, H * .95, hpx(.95), 'rgba(255,255,255,.7)', { align: 'c' });
   ctx.restore(); T0();
 }
 /* la portada: el parque al amanecer con el pato del estanque */
@@ -138,6 +139,7 @@ function hudFin() {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(6,6,10,${Math.min(.85, a)})`; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = clamp(a - .5) * clamp((9 - a) / .8);
   txt('ARCHIVOS DE A.G.U.A.', W / 2, H * .3, Math.round(H / 90), '#bfe8ff', { align: 'c' }); txt('FIN DEL PRIMER AÑO', W / 2, H * .42, hpx(2), '#ffd84a', { align: 'c' });
   txt('RAMIRO LAGOS VOLVERÁ EN "LICENCIA PARA GRAZNAR".', W / 2, H * .55, hpx(1.3), '#ffffff', { align: 'c' });
-  txt('ALMAGRE SIGUE ABIERTA: PASEA, BUSCA LOS RECORTES Y VIGILA LAS GOTERAS.', W / 2, H * .63, hpx(1.05), '#e8d9b0', { align: 'c' });
+  txt('MODO LIBRE: TODAS LAS HERRAMIENTAS (Q) Y TRES JEFES SECRETOS ESCONDIDOS.', W / 2, H * .63, hpx(1.05), '#e8d9b0', { align: 'c' });
+  txt('PISTA: EL SÓTANO DE LOS ULLOA, LA AZOTEA DEL MEDIALUNA Y UNA OLLA QUE NADIE DESTAPA.', W / 2, H * .69, hpx(.95), 'rgba(232,217,176,.8)', { align: 'c' });
   ctx.restore(); T0();
 }

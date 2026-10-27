@@ -41,8 +41,9 @@ function partida(S) {
 function cambiaZona(z, x, zz, revive = false) { if (G.fade) return; G.fade = { t0: G.rt, z, x, zz, hecho: false, revive }; }
 function fadeTick() {
   const F = G.fade; if (!F) return; const a = G.rt - F.t0;
+  if (!F.hecho && a >= .35 && porPintar(F.z)) { const k = porPintar(F.z); if (F.pintando) F.pinta = pintaPaso(k); F.pintando = PINTURAS[k][0]; F.t0 = G.rt - .35; if (porPintar(F.z)) return; }
   if (!F.hecho && a >= .35) { F.hecho = true; G.zona = F.z; const Z = ZN(); G.R.x = F.x; G.R.z = clamp(F.zz ?? G.R.z, Z.z0, Z.z1); G.R.vx = G.R.vz = 0; ramSet(G.R, 'idle');
-    G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.peligros = []; G.jefe = null; G.spawnQ = []; G.enc = null; G.bocas = []; G.camX = clamp(G.R.x, camLim(Z)[0], camLim(Z)[1]); trailReset();
+    G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.peligros = []; G.jefe = null; G.spawnQ = []; G.enc = null; G.bocas = []; G.sombrero = null; G.camX = clamp(G.R.x, camLim(Z)[0], camLim(Z)[1]); trailReset();
     /* si había caído: despierta en el cuartel (en tiempo de juego, no con un temporizador: el bot lleva los pasos) */
     if (F.revive) { Object.assign(G.R, { hp: RAM.HP, alive: true }); HPG = RAM.HP; ramSet(G.R, 'idle'); G.R.inv = G.t + 1.5; G.llegada = null; decir([['tetera', 'Le hemos sacado del estanque, cielo. Un té con miel y como nuevo.'], ['ramiro', 'Cuac.']]); guarda(); }
     else { llega(); guarda(); if (F.viaje) { fxSalpica(G.R.x, 4, G.R.z, 1.2); fxOno('¡BLUP!', G.R.x, 60, G.R.z, '#bfe8ff'); sfxChapoteo(); } } }
@@ -95,9 +96,10 @@ function simTick() {
   if (R.alive && !G.enc) { let best = 1e9; for (const c of cs) { if (!c.accion) continue; const dx = Math.abs(c.x - R.x), dz = Math.abs(c.z - R.z); if (dx < (c.r ?? 80) && dz < (c.rz ?? 70) && dx + dz < best) { best = dx + dz; G.cerca = c; } } }
   sorpresaTick(cs);
   if (hit.act && G.cerca && (R.st === 'idle' || R.st === 'walk')) { R.vx = R.vz = 0; ramSet(R, 'idle'); G.cerca.accion(); return; }
-  if (hit.miga) lanzaMiga();
+  herrTick(R, dt, hit, INP.held);
   if (R.disfraz && (hit.atk || hit.jump || hit.spc || R.st === 'hurt')) R.disfraz = false;
-  ramUpdate(R, dt); regenTick(R, dt); trailTick(); ocioTick(R, dt);
+  const px = R.x, pz = R.z; if (R.paraguas) INP.held.atk = INP.hit.atk = false;
+  ramUpdate(R, dt); if (R.paraguas) { R.x = px + (R.x - px) * .45; R.z = pz + (R.z - pz) * .45; } regenTick(R, dt); trailTick(); ocioTick(R, dt);
   /* los bordes llevan a otra zona (durante una pelea no se puede huir) */
   const h = INP.held;
   if (!G.enc && R.alive && (R.st === 'walk' || R.st === 'idle')) {
@@ -124,13 +126,13 @@ function drawFrame() {
   const R = G.R; camSet(camZona(G.camX, R.z, G.camK)); T0();
   const Z = ZN(), cs = G.phase === 'title' ? [] : (G.cosas || cosasZona());
   const items = put_ => {
-    put_(Z.z1 + 60, () => { fxSuelo(); peligrosSuelo(); });
-    const A = ramActor(R); put_(A.z, () => { A.draw(); periodicoDraw(R); });
+    put_(Z.z1 + 60, () => { fxSuelo(); peligrosSuelo(); silbatoOnda(); });
+    const A = ramActor(R); put_(A.z, () => { A.draw(); periodicoDraw(R); paraguasDraw(R); });
     for (const g of G.ents) if (g.kind === 'gota') { const a = gotaActor(g); if (a) put_(a.z, a.draw); }
     for (const c of cs) if (c.actor) put_(c.actor.z, c.actor.draw);
-    for (const a of patitosActores().concat(migasActores(), proyectilesActores(), arcosActores())) put_(a.z, a.draw);
+    for (const a of patitosActores().concat(migasActores(), proyectilesActores(), arcosActores(), fedoraActor())) put_(a.z, a.draw);
   };
-  Z.draw(G.rt, items); nocheVelo(G.zona);
+  Z.draw(G.rt, items); if (Z.suelo) CAM.y += Z.suelo; nocheVelo(G.zona);
   T0(); fxDibuja(); ramCajas(R);
   postFx(G.rt, { tone: Z.interior ? [255, 240, 222] : [246, 242, 232], vig: .5 });
   fxTextos();
@@ -141,7 +143,8 @@ function drawFrame() {
   if (G.phase === 'pausa') hudPausa();
   dibujaFundido();
 }
-function dibujaFundido() { if (G.fade) { const a = G.rt - G.fade.t0, k = a < .35 ? a / .35 : 1 - (a - .35) / .35; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(6,6,10,${clamp(k)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); } }
+function dibujaFundido() { if (G.fade) { const a = G.rt - G.fade.t0, k = a < .35 ? a / .35 : G.fade.hecho ? 1 - (a - .35) / .35 : 1; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(6,6,10,${clamp(k)})`; ctx.fillRect(0, 0, W, H);
+  if (G.fade.pintando && !G.fade.hecho) { txt(G.fade.pintando + '...', W / 2, H * .5, hpx(1.3), '#e8d9b0', { align: 'c' }); ctx.fillStyle = '#ffd84a'; ctx.fillRect(W * .35, H * .56, W * .3 * (G.fade.pinta || 0), 4); } ctx.restore(); T0(); } }
 function frame(now) {
   const dt = Math.min(.1, (now - LAST) / 1000); LAST = now; resize();
   if (READY && !MANUAL) { G.rt += dt; ACC += dt; let n = 0; while (ACC >= DT && n < 5) { simTick(); ACC -= DT; n++; } if (n === 5) ACC = 0; drawFrame(); }
@@ -160,7 +163,7 @@ if (TOUCH) {
   const dpad = e => { const r = dp.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, on = { L: x < -.15, R: x > .15, U: y < -.15, D: y > .15 }; for (const d of dirs) { if (on[d]) inDown(d); else inUp(d); } };
   dp.addEventListener('pointerdown', e => { dp.setPointerCapture(e.pointerId); dpad(e); }); dp.addEventListener('pointermove', e => { if (e.buttons || e.pressure) dpad(e); });
   dp.addEventListener('pointerup', () => dirs.forEach(inUp)); dp.addEventListener('pointercancel', () => dirs.forEach(inUp));
-  for (const [id, a] of [['bA', 'atk'], ['bB', 'jump'], ['bC', 'spc'], ['bD', 'act'], ['bS', 'pause'], ['bF', 'archivo'], ['bM', 'miga'], ['bG', 'mapa']]) { const b = document.getElementById(id); if (!b) continue;
+  for (const [id, a] of [['bA', 'atk'], ['bB', 'jump'], ['bC', 'spc'], ['bD', 'act'], ['bS', 'pause'], ['bF', 'archivo'], ['bM', 'miga'], ['bQ', 'herr'], ['bG', 'mapa']]) { const b = document.getElementById(id); if (!b) continue;
     b.addEventListener('pointerdown', e => { e.preventDefault(); auInit2(); b.classList.add('on'); inDown(a); }); b.addEventListener('pointerup', () => { b.classList.remove('on'); inUp(a); }); }
 }
 cv.addEventListener('pointerdown', () => { cv.focus(); auInit2(); if (G.phase === 'title') { inDown('act'); setTimeout(() => inUp('act'), 50); } });
@@ -182,6 +185,6 @@ window.__step = (n = 1, held = '', press = '') => { MANUAL = true; const H_ = he
   for (let i = 0; i < n; i++) { for (const a of Object.keys(IN.held)) IN.held[a] = false; for (const a of H_) IN.held[a] = true; if (i === 0) for (const a of P_) { IN.press[a] = true; IN.held[a] = true; } simTick(); G.rt += DT; }
   for (const a of Object.keys(IN.held)) IN.held[a] = false; drawFrame(); return window.__game(); };
 window.__stepRaw = (held = [], press = []) => { MANUAL = true; for (const a of Object.keys(IN.held)) IN.held[a] = false; for (const a of held) IN.held[a] = true; for (const a of press) { IN.press[a] = true; IN.held[a] = true; } simTick(); G.rt += DT; };
-window.__ir = (z, x, zz) => { G.zona = z; const Z = ZN(); G.R.x = x; G.R.z = clamp(zz ?? (Z.z0 + Z.z1) / 2, Z.z0, Z.z1); G.camX = clamp(x, camLim(Z)[0], camLim(Z)[1]); G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.jefe = null; G.enc = null; G.spawnQ = []; G.fade = null; llega(); };
+window.__ir = (z, x, zz) => { asegura(z); G.zona = z; const Z = ZN(); G.R.x = x; G.R.z = clamp(zz ?? (Z.z0 + Z.z1) / 2, Z.z0, Z.z1); G.camX = clamp(x, camLim(Z)[0], camLim(Z)[1]); G.ents = []; G.fx = []; G.proj = []; G.arcos = []; G.jefe = null; G.enc = null; G.spawnQ = []; G.fade = null; llega(); };
 window.__prg = () => PRG;
 window.__perf = (n = 20) => { const a = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); drawFrame(); ctx.getImageData(0, 0, 1, 1); a.push(performance.now() - t0); } a.sort((x, y) => x - y); return { med: a[n >> 1], max: a[n - 1] }; };

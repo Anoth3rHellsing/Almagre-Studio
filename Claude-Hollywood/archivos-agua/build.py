@@ -23,9 +23,9 @@ PRESTADOS = [J('vapor-y-bit', 'src', f) for f in ('40_calle.js', '43_parque.js',
     [J('agua-pasada', 'src', f) for f in ('05_reparto.js', '10_cosas.js', '21_direccion.js', '22_archivo.js', '23_alma.js', '24_presa.js', '25_dique.js', '26_calabozo.js', '27_inunda.js', '28_cuartel.js')] + \
     [J('cuac-fu', 'src', '10_ramiro.js')]
 # los decorados que chocan con otros nombres van en su propio ámbito: solo salen las funciones de la lista
-ENCAPSULADOS = [('ULLOA', [J('tiembla-fermin', 'src', f) for f in ('10_noche.js', '11_casona.js', '20_vestibulo.js', '21_biblioteca.js', '22_comedor.js', '23_musica.js', '24_galeria.js', '25_alcoba.js', '26_sotano.js', '30_casa.js', '40_fachada.js', '41_piano.js', '45_reparto.js')],
+ENCAPSULADOS = [('ULLOA', [J('tiembla-fermin', 'src', f) for f in ('10_noche.js', '11_casona.js', '20_vestibulo.js', '21_biblioteca.js', '22_comedor.js', '23_musica.js', '24_galeria.js', '25_alcoba.js', '26_sotano.js', '30_casa.js', '40_fachada.js', '41_piano.js', '45_reparto.js', '50_escena1.js')] + [J('archivos-agua', 'adaptadores', 'ulloa.js')],
     ['vestPaint', 'drawVestibulo', 'bibPaint', 'drawBiblioteca', 'comPaint', 'drawComedor', 'musPaint', 'drawMusica', 'galPaint', 'drawGaleria', 'alcPaint', 'drawAlcoba', 'drawPituca', 'sotPaint', 'drawSotano',
-     'casaPaint', 'drawCasa', 'fachadaPaint', 'drawFachada', 'drawJardin', 'drawMansionExt', 'pianoPaint']),
+     'casaPaint', 'drawCasa', 'fachadaPaint', 'drawFachada', 'drawJardin', 'drawMansionExt', 'pianoPaint', 'salaJuego', 'mansionJuego', 'fantasmaJuego', 'VES', 'BIB', 'COM', 'MUS', 'GAL', 'ALC', 'SOT', 'MAN']),
     ('MEDIALUNA', [J('medialuna', 'src', '25_vestibulo.js')], ['vestibuloPaint', 'lobbyDecor'])]
 DECL = re.compile(r'^(?:async\s+)?(?:function\s+([A-Za-z_$][\w$]*)|(?:const|let|var)\s+([A-Za-z_$][\w$]*))', re.M)
 def main():

@@ -56,7 +56,7 @@ function arcosTick() {
     return false; });
 }
 function arcosActores() { return (G.arcos || []).map(A => { const u = clamp((G.t - A.t0) / A.dur), x = lerp(A.x0, A.x1, u), z = lerp(A.z0, A.z1, u), y = lerp(A.y0, 0, u) + A.h * 4 * u * (1 - u);
-  return { z, draw: () => { const s = Math.max(2, cellAt(z)), p = devAt(x, y, z); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  return { z, draw: () => { if (A.tipo === 'calcetin') return calcetinDraw(x, y, z, u * 9); const s = Math.max(2, cellAt(z)), p = devAt(x, y, z); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (A.tipo === 'taza') { ctx.translate(p[0], p[1]); ctx.rotate(u * 9); ctx.fillStyle = '#1e1a1a'; ctx.fillRect(-4 * s, -3 * s, 8 * s, 7 * s); ctx.fillStyle = '#f4f0e6'; ctx.fillRect(-3 * s, -2 * s, 6 * s, 5 * s); ctx.fillStyle = '#6a3c20'; ctx.fillRect(-3 * s, -2 * s, 6 * s, 2 * s); ctx.fillStyle = '#f4f0e6'; ctx.fillRect(3 * s, -1 * s, 2 * s, 2 * s); }
     else { ctx.fillStyle = '#1a2a40'; ctx.fillRect(Math.round(p[0] - 4 * s), Math.round(p[1] - 4 * s), 8 * s, 8 * s); ctx.fillStyle = 'rgb(120,190,236)'; ctx.fillRect(Math.round(p[0] - 3 * s), Math.round(p[1] - 3 * s), 6 * s, 6 * s); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(p[0] - 3 * s), Math.round(p[1] - 3 * s), 2 * s, 2 * s); }
     ctx.restore(); T0(); } }; }); }

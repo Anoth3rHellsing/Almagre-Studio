@@ -123,7 +123,7 @@ Object.assign(ESC, {
   final: () => ({ musica: 'cuartel', planos: [
     { d: 6.8, zona: 'cuartel', x: 170, zoom: 1.35, zc: 640, sy: 100, fundido: true,
       actores: () => [aRam(150, 620, {}), aNpc('rosa', -150, 760), aNpc('tetera', 470, 744, { happy: true }, { flip: true })],
-      subs: [[.3, 'rosa', 'Seis expedientes en un año, Lagos. La agencia sigue abierta.'], [3.4, 'tetera', '¡Hay que celebrarlo, cielo! He hecho tarta.', { happy: true }]] },
+      subs: [[.3, 'rosa', 'Ocho expedientes en un año, Lagos. La agencia sigue abierta.'], [3.4, 'tetera', '¡Hay que celebrarlo, cielo! He hecho tarta.', { happy: true }]] },
     { d: 5.2, x: 300, zoom: 2.6, zc: 640, sy: 70, musica: 'titulo',
       actores: t => [aRam(250, 620, { wide: t > 1.6, quack: t > 3.4 && t < 3.8 }), aDibuja(630, () => tartaDraw(330, 0, 630))],
       subs: [[.2, 'tetera', 'De pan. Para usted. Con migas por encima.', { happy: true }], [3.4, 'ramiro', '¡Cuac!', { quack: true }]] },

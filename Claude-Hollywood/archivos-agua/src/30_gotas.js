@@ -96,6 +96,7 @@ function gotaUpdate(g, dt, R) {
     case 'rise': if (g.stT > .45) gotaSet(g, 'idle', { cool: .5 }); return;
     case 'born': g.k = lerp(GK.n, GK.g, sm(g.stT / .5)); if (g.stT > .5) { gotaSet(g, 'idle', { cool: 1.4 }); g.hp = g.hpMax = Math.round(GOTA.HP.g * V.hp); } return;
     case 'grabbed': { const H = g.holder; g.x = H.x + H.face * 30; g.z = H.z - 1; g.y = 34 + Math.sin(G.t * 21) * 3; g.face = -H.face; return; }
+    case 'mareo': g.x += Math.sin(G.t * 9 + g.ph) * 20 * dt; if (G.t > g.thaw) gotaSet(g, 'idle', { cool: .6 }); return;
     case 'frozen': if (G.t > g.thaw) { gotaSet(g, 'stun', { vx: 0 }); fxOno('¡CRAC!', g.x, 40, g.z, '#9fe3ff'); sfxHielo(.5); } return;
     case 'evap': g.k *= Math.pow(.02, dt); g.y += 60 * dt; if (g.stT > .5) gotaMuere(g, 'evap'); return;
     case 'thrown': case 'kicked': {
@@ -221,6 +222,7 @@ function gotaActor(g) {
     case 'thrown': f.hit = true; o.rot = (g.x - g.x0) * .02; break;
     case 'air': f.hit = true; o.rot = g.launched ? g.face * g.stT * 7 : -g.face * .5; o.sx = 1.15; o.sy = .9; break;
     case 'down': f.hit = g.stT < .3; o.sy = .7 + .3 * clamp(g.stT / .7); o.sx = 1.3 - .3 * clamp(g.stT / .7); break;
+    case 'mareo': f.hit = true; o.rot = Math.sin(t * 7 + g.ph) * .25; break;
     case 'stun': f.hit = true; { const u = g.stT / .32; o.sx = 1 + .3 * Math.sin(u * PI); o.sy = 1 - .3 * Math.sin(u * PI); } break;
     case 'warn': aviso = true; f.wide = true; o.sx = 1.15; o.sy = .76; break;
     case 'dispara': f.talk = true; o.sx = .85; o.sy = 1.2; break;
@@ -233,6 +235,7 @@ function gotaActor(g) {
   const c = gotaCanvas(f, hielo, g.v), y = g.y + (g.st === 'idle' || g.st === 'recover' ? Math.abs(Math.sin(t * 5 + g.ph)) * 5 : 0);
   return { z: g.z, draw: () => { sombraPx(g.x, g.z, g.y, 14, g.k); spritePose(c, g.x, y, g.z, o);
       if (g.v === 'chorro') chorroSurtidor(g, y);
+      if (g.st === 'mareo') estrellasMareo(g.x, y + 34 * g.k, g.z);
       if (aviso) avisoPx(g.x, y + gotaH(g) * .9 + 14, g.z);
       if (g.st === 'lunge' || g.st === 'thrown' || g.st === 'kicked') lineasVel(g.x - Math.sign(g.vx || g.gx - g.sx0) * 20, y + 20 * g.k, g.z, Math.sign(g.vx || g.gx - g.sx0), .8);
       if (DEBUG.cajas) cajaDebug(g.x - gotaW(g), g.x + gotaW(g), g.y, g.y + gotaH(g), g.z, 'rgba(80,180,255,.8)'); },
