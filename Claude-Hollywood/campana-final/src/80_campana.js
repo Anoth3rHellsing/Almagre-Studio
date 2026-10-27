@@ -10,18 +10,20 @@
    y la tarjeta final con la regla del río: el agua sube un poco cada día (3 días → hoy) hasta rozar la última raya.
    El sonido de cada toma es el de la película en esa hora (eventos y lechos), más los golpes y el neón de la campaña.
    ===================================================================== */
-const AP = { draw: FILM.draw, events: FILM.events, beds: FILM.beds };
+const AP = { draw: FILM.draw, events: FILM.events, beds: FILM.beds, DUR: FILM.DUR };
+/* ?ap = vista previa: la película entera en vertical, a su propia hora (para elegir tomas) */
+const CF_AP = /[?&]ap\b/.test(location.search);
 const CFC = { neon: '#ff4fa3', yel: '#ffd84a', cyan: '#7af0d0', CARD: 4.2 };
 /* tomas: [hora en la película, duración] */
 const CF = [
   { id: 'faltan-3-dias', title: '1 · Faltan 3 días', big: '3', unit: 'DÍAS', pre: 'FALTAN', level: .3, hook: ['ALGUIEN QUIERE', 'QUE RAMIRO FALLE'],
-    shots: [[.4, 2.6], [21.7, 5.7], [54.9, 8.7], [92.2, 3.6], [103.4, 4.3]] },
+    shots: [[.4, 2.6], [25.7, 5.2], [39.9, 3.4], [54.9, 8.7], [92.2, 3.6], [103.4, 4.3]] },
   { id: 'faltan-2-dias', title: '2 · Faltan 2 días', big: '2', unit: 'DÍAS', pre: 'FALTAN', level: .52, hook: ['SU JEFA', 'LO SABÍA'],
-    shots: [[326.9, 6.6], [344.4, 3.6], [350.8, 4.6], [375.8, 6.6], [407.3, 4.5], [519.8, 7.6]] },
+    shots: [[326.9, 6.6], [345.9, 5.6], [375.8, 6.6], [407.3, 6.8], [519.8, 7.6]] },
   { id: 'manana', title: '3 · Mañana', big: 'MAÑANA', unit: '', pre: '', level: .74, hook: ['LOS VILLANOS DE SIEMPRE', 'UN EQUIPO NUEVO'],
-    shots: [[536.8, 5.0], [553.0, 2.6], [561.6, 2.6], [568.4, 3.2], [574.2, 2.8], [579.0, 2.6], [583.0, 3.2], [674.8, 4.6], [816.6, 8.6]] },
+    shots: [[536.8, 5.0], [553.0, 2.6], [561.6, 2.6], [568.4, 3.2], [574.2, 2.8], [579.0, 2.6], [583.0, 3.2], [674.8, 4.6], [813.9, 11.2]] },
   { id: 'hoy', title: '4 · Hoy', big: 'HOY', unit: '', pre: '', level: .95, hook: ['A MEDIANOCHE', 'SE ABRE LA PRESA'],
-    shots: [[842.0, 3.6], [852.0, 2.0], [870.0, 2.0], [880.0, 1.8], [902.4, 6.6], [944.0, 3.0], [951.0, 3.4], [971.6, 2.6], [991.4, 4.4]] },
+    shots: [[842.0, 3.4], [850.4, 2.2], [878.4, 1.8], [902.6, 6.6], [929.4, 2.0], [946.2, 2.6], [951.0, 3.2], [971.6, 2.6], [991.4, 4.4]] },
 ];
 /* la línea de tiempo de la campaña: cada short empieza donde acaba el anterior */
 let CF_T = 0;
@@ -89,10 +91,11 @@ function cfCard(t, s, u) {
 }
 /* ---------- la película de la campaña ---------- */
 Object.assign(FILM, {
-  DUR: CF_T,
+  DUR: CF_AP ? AP.DUR : CF_T,
   CHAPTERS: CF.map(s => [s.A, s.title]),
   fade: () => 1,
   draw(t) {
+    if (CF_AP) { VERT.speaker = vertSpeaker(t); AP.draw(t); return; }
     const a = cfAt(t);
     if (a.card != null) { T0(); cfCard(t, a.s, a.card); return; }
     VERT.speaker = vertSpeaker(a.src); AP.draw(a.src); VERT.speaker = vertSpeaker(a.src);
