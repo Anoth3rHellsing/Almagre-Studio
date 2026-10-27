@@ -1327,4 +1327,4 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Ramiro, tranquilo:** la cara de enfado era la de siempre; ahora solo la pone si hay gotas cerca o un encuentro en marcha.
 - **Un mapa con nombres largos se pisa.** Nombres cortos y, alternando, encima o debajo de cada zona.
 - **Renumerar expedientes pide migrar las partidas guardadas.** El 005 era la crecida y ahora es el 006; `migraPartida` lo mueve, da por vencidos los jefes de lo ya cerrado y marca las zonas como visitadas.
-
+- **Curarse solo, pero con tope.** Tras 5 s sin golpes Ramiro recupera 5 de vida por segundo, hasta el 75 % paseando y el 50 % peleando: perdona los errores sin quitarle sentido al té de la Tetera ni al café de Valeria. El reloj es el de la pelea (`G.t`), así que no corre en diálogos ni cinemáticas, y la muesca en la barra dice hasta dónde llegará.

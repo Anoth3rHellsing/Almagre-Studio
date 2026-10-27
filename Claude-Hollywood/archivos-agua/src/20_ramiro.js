@@ -129,6 +129,15 @@ function ramRecibe(R, dmg, dir, o = {}) {
   if (R.hp <= 0) { R.alive = false; G.deadT = G.t; }
   return true;
 }
+/* se cura solo: si pasan 5 s sin recibir un golpe, la vida sube poco a poco (5 por segundo) hasta el 50 % en plena
+   pelea y hasta el 75 % fuera de ella; por encima de eso no baja ni sube (para más, el té de la Tetera o el café de Valeria) */
+const REGEN = { espera: 5, ritmo: 5, pelea: .5, calma: .75 };
+function regenTick(R, dt) {
+  R.regen = false; if (!R.alive || G.t - R.hurtT < REGEN.espera) return;
+  const tope = RAM.HP * (G.enc || gotaVivas().length ? REGEN.pelea : REGEN.calma); if (R.hp >= tope) return;
+  R.hp = Math.min(tope, R.hp + REGEN.ritmo * dt); R.regen = true;
+  if (G.rng() < dt * 3) fxOno('+', R.x + (G.rng() - .5) * 30, 50 + G.rng() * 20, R.z, '#8cff9a', .6);
+}
 /* la pose para dibujar: { f (cuadro), rot, sx, sy, a, white } */
 /* ¿hay pelea? (con gotas cerca o un encuentro en marcha): solo entonces pone cara de pocos amigos */
 const enPelea = R => R.coat !== 'none' && (!!G.enc || gotaVivas().some(g => Math.abs(g.x - R.x) < 500));
