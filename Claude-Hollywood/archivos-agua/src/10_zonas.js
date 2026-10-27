@@ -50,7 +50,10 @@ function zonaLimita(A) {
 const camLim = Z => Z.cx || [Z.x0 + 200, Z.x1 - 200];
 /* la cámara: sigue a Ramiro de lado (y, en la Reserva, hacia el fondo) dentro de los topes de la zona; zcam: la cámara adelantada a esa z */
 function camZona(x, zR, k = 0) {
-  const Z = ZN(), C = Z.cam, lim = camLim(Z), cx = clamp(x, lim[0], lim[1]), zc = C.zc - (C.zcam || 0), c = fr(cx, zc, C.zoom * (1 + k), C.yc, C.sy);
+  const Z = ZN(), C = Z.cam, lim = camLim(Z), cx = clamp(x, lim[0], lim[1]), zc = C.zc - (C.zcam || 0);
+  if (C.cz != null) return frZ(cx, C.cz, C.zc, C.zoom * (1 + k), C.yc - (Z.suelo || 0), C.sy, C.cy);
+  if (C.sigue) return frZ(cx, zR - C.sigue, zR, C.zoom * (1 + k), C.yc, C.sy, C.cy);
+  const c = fr(cx, zc, C.zoom * (1 + k), C.yc, C.sy);
   if (C.zcam) c.z = C.zcam;   // la playa: la cámara, sobre el paseo, por detrás de la barandilla (que así no tapa la arena)
   if (C.followZ) c.z = clamp(zR - C.zc + 120, -400, 700);
   return c;

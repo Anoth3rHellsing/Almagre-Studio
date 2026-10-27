@@ -15,13 +15,16 @@ window.P = {
      (el jefe, si está flojo; sus gotas, si las hay; si no, también el jefe). Las pelotas de Olga se devuelven de un golpe. */
   pelear(max = 40000) { let i = 0; while ((G.enc || gotaVivas().length || G.spawnQ.length) && i++ < max) { if (enDialogo() || G.fade || G.cine) { this.dialogos(); continue; }
       const R = G.R, Z = ZN(), vivas = gotaVivas(), pel = vivas.filter(g => gotaPeleable(g)), h = [], p = [], suelo = R.st === 'idle' || R.st === 'walk';
-      let hx = 0, hz = 0, salta = false;
+      let hx = 0, hz = 0, salta = false, tira = false;
       for (const P of G.peligros) {
-        if (P.t === 'salta') { if (R.x > P.x0 && R.x < P.x1 && R.z > P.z0 && R.z < P.z1) salta = true; }
+        if (P.t === 'salta') { if (R.x > P.x0 && R.x < P.x1 && R.z > P.z0 - 30 && R.z < P.z1 + 10) salta = true; }
         else if (P.t === 'rect') { if (P.carga && Math.abs(R.z - (P.z0 + P.z1) / 2) < 40) { const d = (R.x - P.carga.x) * P.carga.dir; if (d > 0 && d < 170) salta = true; }
-          if (R.x > P.x0 - 24 && R.x < P.x1 + 24 && R.z > P.z0 - 16 && R.z < P.z1 + 16) { let d = (P.z0 + P.z1) / 2 > R.z ? -1 : 1; if (d < 0 && R.z - Z.z0 < (P.z1 - P.z0) + 20) d = 1; if (d > 0 && Z.z1 - R.z < (P.z1 - P.z0) + 20) d = -1; hz = d; } }
+          if (R.x > P.x0 - 24 && R.x < P.x1 + 24 && P.z0 <= Z.z0 + 5 && P.z1 >= Z.z1 - 5) { hx = R.x > (P.x0 + P.x1) / 2 ? 1 : -1; if (Z.x1 - P.x1 < 60) hx = -1; if (P.x0 - Z.x0 < 60) hx = 1; }   /* lo que cae a lo ancho (el telón): de lado */
+          else if (R.x > P.x0 - 24 && R.x < P.x1 + 24 && R.z > P.z0 - 16 && R.z < P.z1 + 16) { let d = (P.z0 + P.z1) / 2 > R.z ? -1 : 1; if (d < 0 && R.z - Z.z0 < (P.z1 - P.z0) + 20) d = 1; if (d > 0 && Z.z1 - R.z < (P.z1 - P.z0) + 20) d = -1; hz = d; } }
         else if (P.t === 'circ') { if (Math.hypot(R.x - P.x, (R.z - P.z) * 2.4) < P.r + 34) { hx = Math.sign(R.x - P.x) || (R.x < (Z.x0 + Z.x1) / 2 ? 1 : -1); if (R.x - Z.x0 < 80) hx = 1; if (Z.x1 - R.x < 80) hx = -1; hz = Math.sign(R.z - P.z) || 1; } }
-        else if (P.t === 'tira') { hx = Math.sign(R.x - P.x) || 1; hz = -1; } }
+        else if (P.t === 'tira') { hx = Math.sign(R.x - P.x) || 1; hz = -1; tira = true; } }
+      /* con el paraguas en el equipo: si algo avisa encima, se abre (mientras aguante) en vez de huir */
+      if ((salta || hx || hz) && !tira && suelo && herrDisponibles().includes('paraguas') && HT.aguante > .7) { if (herrActual() !== 'paraguas') this.paso([], ['herr']); else this.paso(['miga']); continue; }
       if (salta && suelo) p.push('jump');
       if (hx || hz) { if (hx) h.push(hx > 0 ? 'R' : 'L'); if (hz) h.push(hz > 0 ? 'U' : 'D'); this.paso(h, p); continue; }
       const pelota = (G.proj || []).find(b => b.tipo === 'pelota' && !b.devuelta && b.t0 <= G.t && Math.hypot(b.x - R.x, b.z - R.z) < 110);
@@ -37,11 +40,14 @@ window.P = {
         else if (i % 7 === 0 && g.st !== 'puddle') { if (Math.sign(dx) !== R.face) h.push(dx > 0 ? 'R' : 'L'); p.push('atk'); } }
       this.paso(h, p); } this.dialogos(); },
   /* el viaje rápido por las alcantarillas (el mapa): M, elegir la zona, E */
-  viajar(z) { if (G.zona === z) return; this.paso([], ['mapa']); MAPA.sel = z; this.paso([], ['act']); this.dialogos(); if (G.zona !== z) throw new Error('el mapa no me lleva a ' + z); },
+  viajar(z) { if (G.zona === z) return; if (!mapaVisitada(z) || !MAPA_N[z]) return this.irZona(z); this.paso([], ['mapa']); MAPA.sel = z; this.paso([], ['act']); this.dialogos(); if (G.zona !== z) throw new Error('el mapa no me lleva a ' + z); },
   /* las rutas entre zonas: por los bordes (de lado) y por las puertas */
-  mapa: { ribera: { plaza: 'der' }, plaza: { ribera: 'izq', calle: 'der' }, calle: { plaza: 'izq', parque: 'der', molienda: ['puerta', CA.END - 230, 600, 'MOLIENDA'] },
-    parque: { calle: 'izq', playa: 'der', cuartel: ['puerta', 3420, 640, 'ESTANQUE|CUARTEL'], reserva: ['puerta', 6600, 470, 'INVERNADERO'] }, playa: { parque: 'izq' },
-    molienda: { calle: 'izq' }, cuartel: { parque: ['puerta', -440, 600, 'SUBIR'] }, reserva: { parque: 'abajo' } },
+  mapa: { ribera: { plaza: 'der', ulloa: 'izq' }, plaza: { ribera: 'izq', calle: 'der', teatro: ['puerta', 1700, 900, 'TEATRO'] },
+    calle: { plaza: 'izq', parque: 'der', molienda: ['puerta', CA.END - 230, 600, 'MOLIENDA'], cocina: ['puerta', 6700, 510, 'BRASA'], hotel: ['puerta', 10700, 510, 'MEDIALUNA'] },
+    parque: { calle: 'izq', playa: 'der', cuartel: ['puerta', 3420, 640, 'ESTANQUE|CUARTEL'], reserva: ['puerta', 6600, 620, 'INVERNADERO'] }, playa: { parque: 'izq' },
+    molienda: { calle: 'izq' }, cuartel: { parque: ['puerta', -440, 600, 'SUBIR'] }, reserva: { parque: 'abajo' },
+    teatro: { plaza: ['puerta', -880, 1700, 'PLAZA'] }, cocina: { calle: ['puerta', 680, 400, 'CALLE'] }, hotel: { calle: ['puerta', -380, 420, 'CALLE'], azotea: ['puerta', 380, 500, 'AZOTEA'] }, azotea: { hotel: ['puerta', 0, 380, 'RECEPCIÓN'] },
+    ulloa: { ribera: 'der', vestibulo: ['puerta', 0, -360, 'MANSIÓN'] }, vestibulo: { ulloa: ['puerta', 0, 170, 'JARDÍN'], sotano: ['puerta', -330, 230, 'SÓTANO'] }, sotano: { vestibulo: ['puerta', -720, 300, 'VESTÍBULO'] } },
   ruta(a, b) { const prev = { [a]: null }, q = [a]; while (q.length) { const z = q.shift(); if (z === b) break; for (const n in this.mapa[z]) if (!(n in prev)) { prev[n] = z; q.push(n); } }
     const r = []; for (let z = b; z !== a; z = prev[z]) r.unshift(z); return r; },
   irZona(dest, n = 0) { for (const z of this.ruta(G.zona, dest)) { const how = this.mapa[G.zona][z], Z = ZN(); if (!how) return n < 3 ? this.irZona(dest, n + 1) : null;

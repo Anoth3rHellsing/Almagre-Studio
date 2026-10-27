@@ -65,7 +65,7 @@ const AMB = { node: null, kind: '' };
 function ambTick(kind) {
   if (!sOK() || AMB.kind === kind) return; const ac = AU2.ac, at = ac.currentTime;
   if (AMB.node) { const old = AMB.node; old.g.gain.setTargetAtTime(0, at, .3); setTimeout(() => { try { old.src.stop(); } catch (e) { } }, 1500); AMB.node = null; }
-  AMB.kind = kind; const P = { calle: ['lowpass', 500, .06], rio: ['bandpass', 900, .05], mar: ['lowpass', 700, .09], parque: ['highpass', 4000, .012], cuartel: ['lowpass', 180, .07], cafe: ['bandpass', 1200, .02] }[kind]; if (!P) return;
+  AMB.kind = kind; const P = { calle: ['lowpass', 500, .06], rio: ['bandpass', 900, .05], mar: ['lowpass', 700, .09], parque: ['highpass', 4000, .012], cuartel: ['lowpass', 180, .07], cafe: ['bandpass', 1200, .02], teatro: ['lowpass', 380, .025], cocina: ['bandpass', 3200, .018], casa: ['lowpass', 220, .02], mansion: ['bandpass', 420, .045] }[kind]; if (!P) return;
   const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
   src.buffer = AU2.noise; src.loop = true; f.type = P[0]; f.frequency.value = P[1]; g.gain.value = 0; g.gain.setTargetAtTime(P[2], at, .6);
   if (kind === 'mar') { lfo.frequency.value = .16; lg.gain.value = P[2] * .8; lfo.connect(lg); lg.connect(g.gain); lfo.start(); }
@@ -125,9 +125,17 @@ window.__renderAudio = async (seg = 20, conFx = true, modo = 'pelea') => {
 window.__audioTest = () => { auInit2(); const err = [];
   const casos = [[sfxSwing, 1], [sfxSwing, 2], [sfxGolpe, 1], [sfxGolpe, 2], [sfxPloc, .4], [sfxPloc, 1], [sfxPloc, 2], [sfxChapoteo], [sfxSalto], [sfxAterriza], [sfxCuac], [sfxCae], [sfxAgarre],
     [sfxEmbiste, 's'], [sfxEmbiste, 'n'], [sfxEmbiste, 'g'], [sfxBrum], [sfxHielo], [sfxHielo, .5], [sfxPfff], [sfxStrike], [sfxNo], [sfxMoneda], [sfxRound], [sfxOleada], [sfxTic, 5], [sfxTic, 2], [sfxOver], [sfxPajaro], [sfxBleep, 'rosa'], [sfxBleep, 'ramiro'], [sfxPuerta], [sfxCoge], [sfxCaso], [sfxSello], [sfxZambullida], [sfxMiga], [sfxBoom], [sfxSorpresa], [sfxChorro], [sfxLluvia], [sfxToc], [sfxPuff], [sfxEspia], [sfxJefe], [sfxPtui], [sfxSilbato], [sfxClonk], [sfxVapor], [sfxGlub], [sfxRugido], [sfxCaida]];
+  casos.push([sfxTelefono], [sfxPagina], [sfxFedora], [sfxParaguas], [sfxPlic], [sfxBleep, 'pituca'], [sfxBleep, 'regadera'], [sfxBleep, 'tragedia'], [sfxBleep, 'olla']);   // los de este año nuevo
   for (const [f, a] of casos) try { a === undefined ? f() : f(a); } catch (e) { err.push(f.name + '(' + a + '): ' + e.message); }
   /* cada canción entera, compás a compás (sin que suene: en un contexto que no se escucha) */
   const oac = new OfflineAudioContext(1, 4410, 44100), saved = { ...AU2 }; Object.assign(AU2, auGraph(oac), { on: true });
   for (const [id, C] of Object.entries(CANC)) try { for (let st = 0; st < C.len * C.bar; st++) cancPaso(C, .01, st); } catch (e) { err.push('canción ' + id + ': ' + e.message); }
   Object.assign(AU2, saved);
   return { n: casos.length + Object.keys(CANC).length, err }; };
+/* el teléfono rojo del cuartel (dos timbrazos de campanilla) y la hoja del calendario que se arranca */
+function sfxTelefono() { if (!sOK()) return; const at = auT(); for (let r = 0; r < 2; r++) for (let k = 0; k < 14; k++) { const a = at + r * .9 + k * .035; tn(k % 2 ? 1420 : 1180, a, .03, .05, 'square'); } }
+function sfxPagina() { if (!sOK()) return; const at = auT(); nz(at, .22, { type: 'bandpass', f: 2600, q: .8, vol: .16, atk: .02 }); nz(at + .12, .1, { type: 'highpass', f: 4200, vol: .07 }); }
+/* el bumerán de la fedora (un silbido que sube y baja), el paraguas que se abre y lo que rebota en él */
+function sfxFedora() { if (!sOK()) return; const at = auT(); tn(900, at, .5, .03, 'sine', 1700); tn(1700, at + .5, .5, .03, 'sine', 900); nz(at, 1, { type: 'bandpass', f: 1800, q: 3, vol: .03 }); }
+function sfxParaguas() { if (!sOK()) return; const at = auT(); nz(at, .14, { type: 'bandpass', f: 900, q: 1.2, vol: .14 }); tn(300, at, .06, .05, 'triangle', 160); }
+function sfxPlic() { if (!sOK()) return; const at = auT(); tn(1900, at, .05, .07, 'sine', 900); nz(at, .04, { type: 'highpass', f: 5000, vol: .05 }); }

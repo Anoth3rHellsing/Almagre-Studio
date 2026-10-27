@@ -240,6 +240,50 @@ function cJefe(at, s, c, q) {
     if (s % 2 === 0) for (const n of ESPIA.slice(1)) mNota(n + 12, at, q * .7, .02, 'p12'); if (s % 4 === 0) mBajo(40, at, x * 1.6, 1);
   }
 }
+/* la Mansión Ulloa: «EL VALS DE LOS ULLOA» (re menor, 3/4): órgano en el primer tiempo, celesta en los otros dos y un theremin
+   (seno con mucho vibrato) que canta el vals de la familia; las campanadas del reloj de la torre cada ocho compases */
+const ULL = { ch: [[62, 65, 69], [62, 67, 70], [61, 64, 67], [62, 65, 69], [62, 65, 70], [62, 67, 70], [59, 64, 68], [61, 64, 69]], bajo: [38, 43, 45, 38, 46, 43, 40, 45],
+  mel: [[[0, 74, 4], [4, 77, 2]], [[0, 79, 3], [3, 77, 1], [4, 74, 2]], [[0, 76, 6]], [[0, 74, 4], [4, 69, 2]], [[0, 77, 4], [4, 74, 2]], [[0, 79, 2], [2, 77, 2], [4, 74, 2]], [[0, 76, 3], [3, 74, 1], [4, 71, 2]], [[0, 73, 6]]] };
+function cMansion(at, s, c, q) {
+  const k = c % 8, ch = ULL.ch[k];
+  if (s === 0) { for (const d of [0, 12]) mNota(ULL.bajo[k] + d, at, q * 5.5, d ? .02 : .05, 'p25', { atk: .03, rel: .2 }); }
+  if (s === 2 || s === 4) for (const n of ch) mCajita(n + 12, at, .45, .9);
+  if (c >= 4) for (const [, n, d] of notasEn(ULL.mel[k], s)) mNota(n, at, d * q * .98, .07, 'sine', { atk: .09, vib: [5.5, 28], rel: .12 });
+  if (s === 0 && c % 8 === 7) for (let i = 0; i < 2; i++) tn(NF(62), at + i * q * 3, 1.8, .05, 'sine', null, AU2.mus);
+}
+/* el teatro: «OBERTURA DEL TEATRO PRINCIPAL», una marcha de music hall en do (tuba, metales a contratiempo, caja y la trompeta) */
+const TEA = { bajo: [[36, 43], [43, 38], [36, 43], [41, 36], [36, 43], [43, 38], [41, 43], [36, 36]],
+  ch: [[64, 67, 72], [62, 65, 71], [64, 67, 72], [65, 69, 72], [64, 67, 72], [62, 65, 71], [65, 69, 74], [64, 67, 72]],
+  mel: [[[0, 72, 4], [4, 76, 4], [8, 79, 6], [14, 76, 2]], [[0, 77, 4], [4, 74, 4], [8, 71, 8]], [[0, 72, 2], [2, 74, 2], [4, 76, 4], [8, 79, 4], [12, 84, 4]], [[0, 81, 6], [6, 77, 2], [8, 72, 8]],
+    [[0, 79, 4], [4, 76, 2], [6, 79, 2], [8, 84, 8]], [[0, 83, 4], [4, 79, 4], [8, 74, 8]], [[0, 77, 2], [2, 81, 2], [4, 84, 4], [8, 83, 4], [12, 79, 4]], [[0, 84, 8], [8, 72, 4]]] };
+function cTeatro(at, s, c, q) {
+  const k = c % 8;
+  if (s === 0 || s === 8) mBajo(TEA.bajo[k][s / 8] - 12, at, q * 3.5, 1.1);
+  if (s === 4 || s === 12) for (const n of TEA.ch[k]) mNota(n, at, q * 1.6, .028, 'p25', { rel: .04 });
+  if (s === 4 || s === 12) mCaja(at, .5); if (s === 0) mBombo(at, .7); if (k === 7 && s >= 8 && s % 2 === 0) mCaja(at, .25 + s / 40);
+  if (c >= 2) for (const [, n, d] of notasEn(TEA.mel[k], s)) mTrompeta(n, at, d * q * .9, .9);
+  if (s === 0 && k === 0) mPlato(at, .5);
+}
+/* los interiores (el estudio de Teo, el 4.º B, el hotel): «LO-FI DE ANDAR POR CASA», piano eléctrico, bajo y escobillas, muy tranquilo */
+const LOFI = { ch: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], bajo: [41, 40, 38, 36],
+  mel: [[[0, 72, 6], [8, 69, 4], [12, 67, 4]], [[0, 71, 8], [10, 67, 6]], [[0, 69, 4], [4, 72, 4], [8, 74, 8]], [[0, 71, 12]]] };
+function cCasa(at, s, c, q) {
+  const k = c % 4, ch = LOFI.ch[k], sw = s % 2 ? q * .18 : 0;
+  if (s === 0 || s === 10) mBajo(LOFI.bajo[k], at, q * 5, .8); if (s === 0 || s === 7) mBombo(at, .45); if (s === 4 || s === 12) mEscob(at, .9);
+  mHat(at + sw, s % 2 ? .25 : .4);
+  if (s === 0 || s === 6) for (const n of ch) mVibra(n, at + sw, q * 5, .55);
+  if (c >= 4) for (const [, n, d] of notasEn(LOFI.mel[k], s)) mVibra(n + 12, at + sw, d * q, .7);
+}
+/* Brasa y Bruma: «TARANTELA DE LOS FOGONES» (la menor, 6/8 deprisa): acordeón, pandereta y el bajo que salta */
+const TAR = { ch: [[57, 60, 64], [56, 59, 64], [57, 60, 64], [56, 59, 62], [53, 57, 60], [52, 56, 59], [57, 60, 64], [56, 59, 64]], bajo: [45, 40, 45, 40, 41, 40, 45, 40],
+  mel: [[[0, 76, 1], [1, 77, 1], [2, 76, 1], [3, 72, 3]], [[0, 71, 1], [1, 72, 1], [2, 71, 1], [3, 68, 3]], [[0, 69, 1], [1, 72, 1], [2, 76, 1], [3, 81, 2], [5, 79, 1]], [[0, 77, 3], [3, 76, 3]],
+    [[0, 77, 1], [1, 76, 1], [2, 74, 1], [3, 72, 2], [5, 74, 1]], [[0, 76, 2], [2, 74, 1], [3, 71, 3]], [[0, 69, 1], [1, 71, 1], [2, 72, 1], [3, 74, 1], [4, 76, 2]], [[0, 69, 3], [3, 64, 3]]] };
+function cCocina(at, s, c, q) {
+  const k = c % 8;
+  if (s === 0) mBajo(TAR.bajo[k], at, q * 2.5); if (s === 3) mBajo(TAR.bajo[k] + 7, at, q * 2.5, .8);
+  if (s % 3) mPulsa(TAR.ch[k], at, q * .9, .6, 'p25'); mPand(at, s % 3 ? .45 : .9);
+  if (c >= 2) for (const [, n, d] of notasEn(TAR.mel[k], s)) mAcordeon(n, at, d * q * .9, .9);
+}
 /* ---------- las canciones ---------- */
 const CANC = {
   pelea: { nombre: 'EL TEMA DE RAMIRO (VERSIÓN EXTENDIDA)', bpm: 150, div: 4, bar: 16, len: 24, vuelta: 2, g: 0.78, paso: cPelea },
@@ -254,6 +298,10 @@ const CANC = {
   playa: { nombre: 'SURF DEL PASEO MARÍTIMO', bpm: 138, div: 4, bar: 16, len: 8, vuelta: 0, g: 0.82, paso: cPlaya },
   reserva: { nombre: 'BAJO EL CRISTAL', bpm: 66, div: 4, bar: 16, len: 4, vuelta: 0, g: 0.53, paso: cReserva },
   cafe: { nombre: 'BOSSA DE MOLIENDA', bpm: 126, div: 4, bar: 16, len: 16, vuelta: 0, g: 1.03, paso: cCafe },
+  mansion: { nombre: 'EL VALS DE LOS ULLOA', bpm: 112, div: 2, bar: 6, len: 16, vuelta: 4, g: 0.54, paso: cMansion },
+  teatro: { nombre: 'OBERTURA DEL TEATRO PRINCIPAL', bpm: 116, div: 4, bar: 16, len: 8, vuelta: 0, g: 0.75, paso: cTeatro },
+  casa: { nombre: 'LO-FI DE ANDAR POR CASA', bpm: 78, div: 4, bar: 16, len: 8, vuelta: 4, g: 0.97, paso: cCasa },
+  cocina: { nombre: 'TARANTELA DE LOS FOGONES', bpm: 138, div: 3, bar: 6, len: 16, vuelta: 2, g: 0.72, paso: cCocina },
 };
 const cancQ = C => 60 / C.bpm / C.div;
 /* el paso número st de la canción: en qué compás cae (con la vuelta) y en qué paso del compás */

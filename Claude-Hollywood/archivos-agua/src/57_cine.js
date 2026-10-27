@@ -8,7 +8,7 @@
    Mantener E, J o K: a triple velocidad. P o Esc: saltar. Lo que cambia el juego va en alAcabar, que siempre se ejecuta.
    ===================================================================== */
 function cine(def, fin) { G.cine = { def, i: 0, t: 0, fin, zona0: G.zona }; cinePlano(); }
-function cinePlano() { const C = G.cine, P = C.def.planos[C.i]; if (P.zona) G.zona = P.zona; if (P.hora != null) G.hora = P.hora; if (P.al) P.al(); }
+function cinePlano() { const C = G.cine, P = C.def.planos[C.i]; if (P.zona) { asegura(P.zona); G.zona = P.zona; } if (P.hora != null) G.hora = P.hora; if (P.al) P.al(); }
 const cinePl = () => G.cine && G.cine.def.planos[G.cine.i];
 function cineTick(hit) {
   const C = G.cine, h = INP.held, k = h.act || h.atk || h.jump ? 3 : 1;
@@ -30,7 +30,10 @@ function cineSub(P, t) { let S = null; for (const s of P.subs || []) if (t >= s[
 function cineMusica() { const P = cinePl(); return P.musica !== undefined ? P.musica : G.cine.def.musica ?? null; }
 /* la cámara de un plano: la de la zona, pero con la x y el zoom que diga el plano (sin topes) */
 function camCine(Z, x, zoom, zc, yc, sy) {
-  const C = Z.cam, c = fr(x, (zc ?? C.zc) - (zc == null ? C.zcam || 0 : 0), zoom, yc ?? C.yc, sy ?? C.sy);
+  const C = Z.cam;
+  if (C.cz != null) return frZ(x, C.cz, zc ?? C.zc, zoom, (yc ?? C.yc) - (Z.suelo || 0), sy ?? C.sy, C.cy);
+  if (C.sigue) { const z = zc ?? (Z.z0 + Z.z1) / 2; return frZ(x, z - C.sigue, z, zoom, yc ?? C.yc, sy ?? C.sy, C.cy); }
+  const c = fr(x, (zc ?? C.zc) - (zc == null ? C.zcam || 0 : 0), zoom, yc ?? C.yc, sy ?? C.sy);
   if (C.zcam && zc == null) c.z = C.zcam;
   if (C.followZ) c.z = clamp((zc ?? 620) - C.zc + 120, -400, 700);
   return c;
@@ -44,7 +47,7 @@ function cineDraw() {
     SHX = sa ? Math.sin(G.rt * 61) * sa * U : 0; SHY = sa ? Math.cos(G.rt * 47) * sa * U : 0;
     camSet(camCine(Z, x, zoom, P.zc, P.yc, P.sy)); T0();
     const acts = P.actores ? P.actores(t, u) : [];
-    Z.draw(G.rt, put_ => { for (const a of acts) put_(a.z, a.draw); });
+    Z.draw(G.rt, put_ => { for (const a of acts) put_(a.z, a.draw); }); if (Z.suelo) CAM.y += Z.suelo;
     nocheVelo(G.zona); T0();
     if (P.encima) P.encima(t, u);
     postFx(G.rt, { tone: Z.interior ? [255, 240, 222] : [246, 242, 232], vig: .6 });

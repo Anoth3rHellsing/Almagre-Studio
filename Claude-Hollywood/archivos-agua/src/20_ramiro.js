@@ -13,7 +13,7 @@
 const DT = 1 / 60;
 /* ---------- entrada ---------- */
 const KEYMAP = { ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', ArrowUp: 'U', KeyW: 'U', ArrowDown: 'D', KeyS: 'D',
-  KeyJ: 'atk', KeyZ: 'atk', KeyK: 'jump', KeyX: 'jump', Space: 'jump', KeyL: 'spc', KeyC: 'spc', KeyE: 'act', Enter: 'act', KeyI: 'miga', KeyV: 'miga', KeyM: 'mapa',
+  KeyJ: 'atk', KeyZ: 'atk', KeyK: 'jump', KeyX: 'jump', Space: 'jump', KeyL: 'spc', KeyC: 'spc', KeyE: 'act', Enter: 'act', KeyI: 'miga', KeyV: 'miga', KeyQ: 'herr', KeyM: 'mapa',
   KeyP: 'pause', Escape: 'pause' };
 const IN = { held: {}, press: {}, pad: {}, touch: {} };
 function inDown(a) { if (!IN.held[a]) IN.press[a] = true; IN.held[a] = true; }
@@ -25,7 +25,7 @@ addEventListener('blur', () => { for (const k in IN.held) IN.held[k] = false; })
 function padPoll() {
   const ps = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of ps) if (q && q.connected) { p = q; break; } if (!p) return;
   const b = i => !!(p.buttons[i] && p.buttons[i].pressed), ax = p.axes[0] || 0, ay = p.axes[1] || 0;
-  const st = { L: b(14) || ax < -.4, R: b(15) || ax > .4, U: b(12) || ay < -.4, D: b(13) || ay > .4, jump: b(0), atk: b(2), spc: b(1), act: b(3), miga: b(5) || b(7), mapa: b(4), pause: b(9), archivo: b(8) };
+  const st = { L: b(14) || ax < -.4, R: b(15) || ax > .4, U: b(12) || ay < -.4, D: b(13) || ay > .4, jump: b(0), atk: b(2), spc: b(1), act: b(3), miga: b(5) || b(7), herr: b(6), mapa: b(4), pause: b(9), archivo: b(8) };
   for (const a in st) { if (st[a] && !IN.pad[a]) inDown(a); if (!st[a] && IN.pad[a]) inUp(a); IN.pad[a] = st[a]; }
 }
 /* lo que el paso actual ve: held = mantenido; hit = pulsado desde el paso anterior */
@@ -118,6 +118,7 @@ const ramPega = R => R.st === 'atk' && R.atk && R.stT >= R.atk.act[0] && R.stT <
 /* recibir: empujón, parpadeo; dos golpes seguidos o uno fuerte lo tumban */
 function ramRecibe(R, dmg, dir, o = {}) {
   if (G.t < R.inv || R.st === 'down' || R.st === 'getup' || !R.alive) return false;
+  if (R.paraguas) { HT.aguante = Math.max(0, HT.aguante - PARAGUAS.golpe); sfxPlic(); fxOno('¡PLIC!', R.x, 110, R.z, '#ffffff', .5); R.inv = G.t + .25; return false; }   // el paraguas lo para todo mientras aguante
   if (DEBUG.god) dmg = 0;
   R.hp = Math.max(0, R.hp - dmg); R.flash = G.t; R.quackT = G.t;
   if (R.grab) { gotaSuelta(R.grab); R.grab = null; }
@@ -142,7 +143,7 @@ function regenTick(R, dt) {
 /* ¿hay pelea? (con gotas cerca o un encuentro en marcha): solo entonces pone cara de pocos amigos */
 const enPelea = R => R.coat !== 'none' && (!!G.enc || gotaVivas().some(g => Math.abs(g.x - R.x) < 500));
 function ramPose(R) {
-  const t = G.t, pelea = enPelea(R), f = { p: 'stand', coat: R.coat, angry: pelea }, P = { f, rot: 0, sx: 1, sy: 1, a: 1, white: 0 };
+  const t = G.t, pelea = enPelea(R), f = { p: 'stand', coat: R.coat, angry: pelea, nohat: !!G.sombrero }, P = { f, rot: 0, sx: 1, sy: 1, a: 1, white: 0 };
   const blink = (t % 3.7) < .12 && R.st === 'idle';
   if (G.t - R.flash < .1) P.white = .7 * (1 - (G.t - R.flash) / .1);
   if (G.t < R.inv && R.st !== 'atk' && Math.floor(t * 20) % 2) P.a = .45;

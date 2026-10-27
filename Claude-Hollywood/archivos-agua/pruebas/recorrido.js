@@ -1,6 +1,7 @@
 /* El bot juega la partida entera desde la portada, como un jugador: anda de zona en zona por los bordes y las puertas
-   (y, cuando ya las conoce, por las alcantarillas del mapa), habla, ve las cinemáticas, pelea con los cinco jefes
-   (si cae, vuelve y lo intenta otra vez), recoge los patitos y cierra los seis expedientes.
+   (y, cuando ya las conoce, por las alcantarillas del mapa), habla, ve las cinemáticas, duerme en el estanque para pasar
+   de un expediente al siguiente (con su mañana), pelea con los siete jefes de la historia (si cae, vuelve y lo intenta
+   otra vez), cierra los ocho expedientes y, en el modo libre, busca y vence a los tres jefes secretos.
    node pruebas/recorrido.js [carpeta de capturas]  → imprime cada paso, los errores y el tiempo de juego. */
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
 const OUT = process.argv[2] || 'capturas'; fs.mkdirSync(OUT, { recursive: true });
@@ -23,25 +24,40 @@ const PILOTO = require('./piloto.js');
   await ev('03_cuartel_rosa', () => { P.usar('ESTANQUE|BUCEAR'); P.dialogos(); });
   await ev('04_tetera_equipo', () => { P.hablarEn(420, 600, 'TETERA'); P.dialogos(); });
   await ev('05_entreno_mapa', () => { P.pelear(); P.dialogos(); });
-  await ev('06_a_la_plaza', () => { P.irZona('plaza'); });
-  await ev('07_severino_fuente', () => { P.hablarEn(200, 700, 'SEVERINO'); P.dialogos(); P.pelear(); P.dialogos(); });
+  const dia = id => `P.viajar('parque'); P.usar('DORMIR'); P.dialogos(); if (casoHoy() !== '${id}') throw new Error('no ha empezado el ${id}');`;
+  await ev('06_dia_002', new Function(dia('002')));
+  await ev('07_severino_fuente', () => { P.viajar('plaza'); P.hablarEn(200, 700, 'SEVERINO'); P.dialogos(); P.pelear(); P.dialogos(); });
   await ev('08_leon', () => { P.pelear(); P.dialogos(); P.hasta(() => PRG.f.leon, () => { P.viajar('plaza'); P.usar('FUENTE'); P.dialogos(); }); });
   await ev('09_llave', () => { P.hablarEn(-40, 640, 'LLAVE'); P.dialogos(); });
-  await ev('10_ribera_patito', () => { P.irZona('ribera'); P.hablarEn(-1950, 900, 'PATITO'); P.dialogos(); });
-  await ev('11_molienda', () => { P.irZona('molienda'); P.dialogos(); P.hablarEn(-150, 600, 'PATITO'); P.dialogos(); });
-  await ev('12_goteras', () => { P.hablarEn(340, 600, 'VALERIA'); P.dialogos(); P.pelear(); P.dialogos(); });
-  await ev('13_vaporetta', () => { P.pelear(); P.dialogos(); P.hasta(() => PRG.f.vapor, () => { P.viajar('molienda'); P.hablarEn(340, 600, 'VALERIA'); P.dialogos(); }); });
-  await ev('14_valeria_cafe', () => { P.hablarEn(340, 600, 'VALERIA'); P.dialogos(); });
-  await ev('15_playa_olga', () => { P.irZona('playa'); P.hablarEn(1750, 900, 'PATITO'); P.dialogos(); P.pelear(); P.dialogos(); P.hasta(() => PRG.f.olga, () => { P.viajar('playa'); P.hablarEn(1750, 900, 'PATITO'); P.dialogos(); }); });
-  await ev('16_playa_patito', () => { P.hablarEn(1750, 900, 'PATITO'); P.dialogos(); });
-  await ev('17_estanque_patitos', () => { P.viajar('parque'); P.hablarEn(3000, 640, 'PATITOS'); P.dialogos(); });
-  await ev('18_tetera_migas', () => { P.viajar('cuartel'); P.hablarEn(420, 600, 'TETERA'); P.dialogos(); });
-  await ev('19_rosa_hidrante', () => { P.hablarEn(-150, 740, 'ROSA'); P.dialogos(); });
-  await ev('20_hidrante', () => { P.viajar('calle'); P.hasta(() => PRG.f.hidrante, () => { P.viajar('calle'); P.hablarEn(7300, 600, 'IVÁN'); P.dialogos(); }); });
-  await ev('21_rosa_crecida', () => { P.viajar('cuartel'); P.hablarEn(-150, 740, 'ROSA'); P.dialogos(); });
-  await ev('22_crecida_rey', () => { P.viajar('ribera'); P.dialogos(); P.pelear(); P.dialogos(); P.hasta(() => PRG.f.crecida, () => { if (G.zona === 'ribera') P.viajar('plaza'); P.viajar('ribera'); P.dialogos(); }); });
-  await ev('23_final', () => { P.viajar('cuartel'); P.hablarEn(-150, 740, 'ROSA'); P.dialogos(); for (let i = 0; i < 120; i++) P.paso(); });
-  await ev('24_creditos', () => { for (let i = 0; i < 240; i++) P.paso(); });
+  await ev('10_dia_003', new Function(dia('003')));
+  await ev('11_ribera_patito', () => { P.viajar('ribera'); P.hablarEn(-1950, 900, 'PATITO'); P.dialogos(); });
+  await ev('12_molienda_patito', () => { P.viajar('molienda'); P.dialogos(); P.hablarEn(-150, 600, 'PATITO'); P.dialogos(); });
+  await ev('13_playa_olga', () => { P.viajar('playa'); P.hablarEn(1750, 900, 'PATITO'); P.dialogos(); P.pelear(); P.dialogos(); P.hasta(() => PRG.f.olga, () => { P.viajar('playa'); P.hablarEn(1750, 900, 'PATITO'); P.dialogos(); }); });
+  await ev('14_playa_patito', () => { P.hablarEn(1750, 900, 'PATITO'); P.dialogos(); });
+  await ev('15_estanque_patitos', () => { P.viajar('parque'); P.hablarEn(3000, 640, 'PATITOS'); P.dialogos(); });
+  await ev('16_dia_004', new Function(dia('004')));
+  await ev('17_goteras', () => { P.viajar('molienda'); P.hablarEn(340, 600, 'VALERIA'); P.dialogos(); P.pelear(); P.dialogos(); });
+  await ev('18_vaporetta', () => { P.pelear(); P.dialogos(); P.hasta(() => PRG.f.vapor, () => { P.viajar('molienda'); P.hablarEn(340, 600, 'VALERIA'); P.dialogos(); }); });
+  await ev('19_valeria_cafe', () => { P.hablarEn(340, 600, 'VALERIA'); P.dialogos(); });
+  await ev('20_dia_005', new Function(dia('005')));
+  await ev('21_riego', () => { P.viajar('parque'); P.irZona('reserva'); P.hablarEn(160, 560, 'HORTENSIA'); P.dialogos(); P.pelear(); P.dialogos(); });
+  await ev('22_regadera', () => { P.pelear(); P.dialogos(); P.hasta(() => PRG.f.regadera, () => { P.viajar('reserva'); P.hablarEn(160, 560, 'HORTENSIA'); P.dialogos(); }); });
+  await ev('23_hortensia', () => { P.hablarEn(160, 560, 'HORTENSIA'); P.dialogos(); });
+  await ev('24_dia_006', new Function(dia('006')));
+  await ev('25_hidrante', () => { P.viajar('calle'); P.hasta(() => PRG.f.hidrante, () => { P.viajar('calle'); P.hablarEn(7300, 600, 'IVÁN'); P.dialogos(); }); });
+  await ev('26_dia_007', new Function(dia('007')));
+  await ev('27_telon', () => { P.viajar('plaza'); P.irZona('teatro'); P.hablarEn(-300, 1950, 'FERMÍN'); P.dialogos(); P.pelear(); P.dialogos(); });
+  await ev('28_tragedia', () => { P.pelear(); P.dialogos(); P.hasta(() => PRG.f.tragedia, () => { P.viajar('teatro'); P.hablarEn(-300, 1950, 'FERMÍN'); P.dialogos(); }); });
+  await ev('29_fermin', () => { P.hablarEn(-300, 1950, 'FERMÍN'); P.dialogos(); });
+  await ev('30_dia_008', new Function(dia('008')));
+  await ev('31_crecida_rey', () => { P.viajar('ribera'); P.dialogos(); P.pelear(); P.dialogos(); P.hasta(() => PRG.f.crecida, () => { if (G.zona === 'ribera') P.viajar('plaza'); P.viajar('ribera'); P.dialogos(); }); });
+  await ev('32_final', () => { P.viajar('cuartel'); P.hablarEn(-150, 740, 'ROSA'); P.dialogos(); for (let i = 0; i < 120; i++) P.paso(); });
+  await ev('33_creditos', () => { for (let i = 0; i < 600; i++) P.paso(); });
+  /* el modo libre: los tres jefes secretos */
+  const secreto = (z, label, id) => `P.irZona('${z}'); P.dialogos(); P.usar('${label}'); P.dialogos(); P.pelear(); P.dialogos(); P.hasta(() => PRG.f.secretos['${id}'], () => { P.irZona('${z}'); P.usar('${label}'); P.dialogos(); });`;
+  await ev('34_banyera', new Function(`P.viajar('ribera'); ${secreto('sotano', 'BAÑERA', 'banyera')}`));
+  await ev('35_lavadora', new Function(`P.viajar('calle'); ${secreto('azotea', 'LAVADORA', 'lavadora')}`));
+  await ev('36_olla', new Function(`P.viajar('calle'); ${secreto('cocina', 'OLLA', 'olla')}`));
   console.log('pasos de juego:', await p.evaluate(() => P.n), '≈', Math.round(await p.evaluate(() => P.n) / 60), 's');
   console.log('ERRORES:', errs.length ? errs.join('\n') : 'ninguno'); await b.close();
 })();

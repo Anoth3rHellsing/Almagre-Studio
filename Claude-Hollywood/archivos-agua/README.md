@@ -6,7 +6,7 @@ Todo es código, como en las películas: un HTML, Canvas 2D y WebAudio, sin libr
 
 ```
 python build.py                         # → dist/archivos-agua.html (+ -artifact.html para publicar)
-node pruebas/recorrido.js [carpeta]     # el bot juega la partida entera (con los jefes y el mapa) y saca capturas de cada paso
+node pruebas/recorrido.js [carpeta]     # el bot juega la partida entera (los ocho días, los jefes, el mapa y los tres secretos) y saca capturas de cada paso
 ```
 
 ## Almagre, de oeste a este
@@ -26,31 +26,51 @@ Cada zona es el mapa de una película, sin tocar su código:
 
 Cuando se va al borde aparece un cartel con la zona de al lado. Al llegar, su nombre y la hora.
 
-## Los expedientes
+### Todos los sitios de la serie
 
-A.G.U.A. (Agencia Gubernamental de Urgencias Acuáticas) lleva un año sin un solo caso y Rosa teme que la cierren.
+Los decorados de las demás películas también se pueden visitar (se pintan la primera vez que se entra, con un rótulo):
+- **por la plaza:** el **Teatro Principal** (Ramiro pisa las tablas) y, detrás, **entre bambalinas**;
+- **por la calle Almagre** (postes con el nombre de cada sitio): la cocina de **Brasa y Bruma** (Rosa y Teo, de día), **el estudio de Teo**, **el cuarto B** (el piso de Fermín) y el **Hotel Medialuna** con su azotea (Doña Paz y Lola);
+- **más allá de la Ribera, hacia el oeste:** **la Mansión Ulloa**, con el jardín y siete salas (vestíbulo, biblioteca, comedor, salón de música, galería, alcoba y sótano) y sus tres fantasmas, Doña Rosaura, Don Evaristo y Pituca.
 
-| | Expediente | Qué pasa |
-|---|---|---|
-| 001 | **El recluta** | Una botella le da en la cabeza mientras duerme en el estanque: «Al fondo del estanque. Ahora». Rosa lo recluta («¿Nombre?» «Lagos. Ramiro Lagos.»), la Tetera le viste (escena del equipo) y le entrena con sus gotas de prueba. Rosa le da el mapa de las tuberías. |
-| 002 | **La fuente que llora** | La fuente de la Plaza Mayor se desborda. Severino da fe; del pilón saltan gotas con cara y luego ruge el **León del Caño**. Alguien abrió la llave de paso del todo. |
-| 003 | **Los patitos** | Tres patitos se han escapado: uno en Molienda, otro en la playa (en un castillo de arena que vigila **Olga la Ola**) y otro en la Ribera. Le siguen en fila y vuelven al estanque. |
-| 004 | **Goteras en Molienda** | A Valeria le llueve dentro del café. Desde entonces, el café es gratis y cura. |
-| 005 | **El hidrante** | Se abre al cerrar los otros tres. De noche, Iván llama: un hidrante va suelto por la calle Almagre. |
-| 006 | **La crecida** | Al atardecer el río sube hasta el prado y trae al Rey Gotón. Después, en el cuartel, el final del año. |
+**Las guaridas de los villanos** (la del Doctor Beige y su isla, el cráter del Barón, Ciudad Rejilla, la planta 30 de Sinergia, la junta de Rejilla, el balneario de Témpano, la torre de la Planta 99, la bóveda del Pato de Oro, la presa de A.L.M.A.) salen con candado en la segunda hoja del mapa (K) y el episodio que las abrirá. También **la casita de Tito**, que en el primer año aún no ha llegado.
 
-**La pista que lleva a *Agua pasada*:** cada jefe deja una gota grabada (dos arandelas de latón, el silbato de Olga, una etiqueta «Revisada. G.» en Vaporetta, la tapa de Don Hidrante) y el Rey Gotón cuenta que su corona se la dio «un señor muy alto, con una gota en el sombrero». Al final, un sobre con un sello de gota que Rosa guarda en el cajón.
+## Los expedientes (un año, de uno en uno)
+
+A.G.U.A. (Agencia Gubernamental de Urgencias Acuáticas) lleva un año sin un solo caso y Rosa teme que la cierren. Los casos de Ramiro llegan repartidos por su primer año, **de uno en uno**: cada expediente es un día. Al cerrarlo hay tiempo libre para pasear por Almagre; cuando se quiera, se **duerme en el estanque** (o se le dice a Rosa) y se arranca la hoja del calendario hasta el siguiente.
+
+**Cada mañana es como un capítulo de la serie:** la hoja del calendario con su fecha, lo que pasa esa mañana en Almagre (Anselmo leyendo el *Eco*, Teo que llega tarde, Iván perseguido por un hidrante, Fermín disfrazado de fantasma que se asusta solo…) y **¡RIIING!**, el teléfono rojo del cuartel: Rosa cuenta el caso y la Tetera da **el equipo del día**.
+
+| | Fecha | Expediente | Qué pasa | Equipo |
+|---|---|---|---|---|
+| 001 | 14 de marzo | **El recluta** | Una botella le da en la cabeza mientras duerme en el estanque: «Al fondo del estanque. Ahora». Rosa lo recluta («¿Nombre?» «Lagos. Ramiro Lagos.»), la Tetera le viste y le entrena. | — |
+| 002 | 2 de abril | **La fuente que llora** | La fuente de la Plaza Mayor se desborda. Severino da fe; del pilón saltan gotas con cara y luego ruge el **León del Caño**. | migas |
+| 003 | 9 de mayo | **Los patitos** | Tres patitos escapados: en Molienda, en la playa (con **Olga la Ola**) y en la Ribera. Le siguen en fila y vuelven al estanque. | migas, fedora |
+| 004 | 21 de junio | **Goteras en Molienda** | A Valeria le llueve dentro del café: charcos que miran, un nubarrón y **Vaporetta**. Desde entonces, el café es gratis y cura. | fedora, paraguas |
+| 005 | 23 de julio | **La sed del Invernadero** | Ola de calor. Alguien riega la Reserva hasta ahogarla: **Doña Regadera**, la de Hortensia de toda la vida. | paraguas, silbato |
+| 006 | 14 de septiembre | **El hidrante** | De noche, Iván llama: un hidrante va suelto por la calle Almagre (**Don Hidrante**). | migas, fedora |
+| 007 | 31 de octubre | **El telón mojado** | Noche de difuntos en el Teatro Principal: el escenario se inunda y la máscara del telón llora (**Doña Tragedia**). Fermín ha venido «a curarse de espanto». | fedora, paraguas, silbato |
+| 008 | 28 de noviembre | **La crecida** | Al atardecer el río sube hasta el prado y trae al **Rey Gotón**. Después, en el cuartel, el final del año. | todo |
+
+**La pista que lleva a *Agua pasada*:** cada jefe deja una gota grabada (dos arandelas de latón, el silbato de Olga, una etiqueta «Revisada. G.» en Vaporetta, el asa de Doña Regadera, la tapa de Don Hidrante, una entrada de teatro de la fila G) y el Rey Gotón cuenta que su corona se la dio «un señor muy alto, con una gota en el sombrero». Al final, un sobre con un sello de gota que Rosa guarda en el cajón.
 
 **Además:**
 - **Seis recortes del *Eco de Almagre*** repartidos por las zonas. El premio es **el periódico con dos agujeros** de *Licencia para graznar*: escondido detrás de él (N), las gotas no le ven.
-- **Las migas de pan explosivas** de la Tetera (I), desde el expediente 002. Ella las rellena en el cuartel.
+- **Las herramientas de la Tetera** (I: usar · Q: cambiar), una nueva cada mañana hasta julio, con su cartel:
+  - **migas explosivas** (002): ¡PUM! en corro; cinco, y ella las rellena;
+  - **la fedora bumerán** (003): Ramiro lanza el sombrero, que sale, da la vuelta y vuelve a su cabeza; pega a la ida y a la vuelta;
+  - **el paraguas** (004): mantener I y no le entra nada, ni gotas ni golpes, mientras le dure el aguante (anda despacio y no pega);
+  - **el silbato de Olga** (005), afinado por la Tetera: ¡PRRRIT!, las gotas de alrededor se marean (estrellitas) y al jefe se le corta lo que preparaba.
+
+  En cada expediente solo vale **el equipo de esa mañana**, como en la serie. En el tiempo libre y en el modo libre, todas las que tenga.
+- **El modo libre**, después del final del año: todas las herramientas y **tres jefes secretos** escondidos en sitios nuevos.
 - Desde que es agente, de vez en cuando caen **goteras sueltas** por la calle; cada zona tiene sus visitas.
 - **Se cura solo:** si pasan 5 s sin recibir un golpe, la vida sube poco a poco (5 por segundo) hasta el 75 % fuera de las peleas y hasta el 50 % en plena pelea. La barra se pone verde y una muesca marca hasta dónde llegará. Para llenarla del todo, el té de la Tetera o el café de Valeria.
 - Si Ramiro cae, despierta en el cuartel con un té con miel.
 
 ## Los jefes
 
-Uno por expediente, todos nuevos (ninguno es del lore de la serie). Casi siempre están acorazados: el golpe entra al 12 %, con su «¡CLONK!». Cada uno tiene un momento de flojera que se aprende, y entonces la barra parpadea y dice **¡AHORA!**. A media vida pasan a la fase 2. Todo lo que hace daño se avisa antes en el suelo: en rojo, apártate; en amarillo, salta.
+Uno por expediente, todos nuevos (ninguno es del lore de la serie), y tres secretos. Casi siempre están acorazados: el golpe entra al 12 %, con su «¡CLONK!». Cada uno tiene un momento de flojera que se aprende, y entonces la barra parpadea y dice **¡AHORA!**. A media vida pasan a la fase 2. Todo lo que hace daño se avisa antes en el suelo: en rojo, apártate; en amarillo, salta.
 
 | Jefe | Dónde | Qué hace | Cuándo se le pega |
 |---|---|---|---|
@@ -58,7 +78,19 @@ Uno por expediente, todos nuevos (ninguno es del lore de la serie). Casi siempre
 | **Olga la Ola** · «Socorrista. Nadie sabe de quién» | La playa | Pita y manda una ola por la arena (se salta); tira pelotas de playa; se alza y rompe encima. | Tendida en la arena después de romper, o mareada si le devuelves una pelota de un golpe. |
 | **Vaporetta** · «Cafetera exprés. Muy exprés» | Molienda | Vapor por delante (ni saltando: apártate o ponte detrás), tazas que dejan charcos de café que frenan y, en la fase 2, embestidas. | Sin presión después del vapor; atontada después de chocar con la pared. |
 | **Don Hidrante** · «Treinta años sin un incendio» | La calle, de noche | Pisa tres veces y embiste (cambia de carril o sáltalo en el último momento), géiseres bajo los pies y, en la fase 2, gira con las dos bocas. | Destapado después de la embestida o del giro. |
+| **Doña Regadera** · «Riega con todo su cariño» | La Reserva | Chorro a lo hondo del Invernadero, aspersor (gotas en arco por todas partes) y brotes; en la fase 2, el chorro también de lado. | Se queda seca después del chorro: «¡GLU... VACÍA!» |
+| **Doña Tragedia** · «Llora en cada función» | El Teatro Principal | Llora a mares (lágrimas en arco), manda una ola por el escenario (se salta) y deja caer el telón donde está Ramiro (apártate de lado). | Después de la ola se le escapa la risa y es Comedia un rato: «¡JA, JA, JA!» |
 | **El Rey Gotón** · «Su corona es una chapa» | La Ribera, en la crecida | Pisotón real con dos ondas (se saltan), remolino que arrastra hacia el río, la corona como bumerán y súbditos de barro. | Cuando se le cae la corona: «¡MI CORONA!» |
+
+**Los jefes secretos** (solo en el modo libre; antes, mirarlos solo da una pista):
+
+| Jefe | Dónde | Cómo se encuentra | Cuándo se le pega |
+|---|---|---|---|
+| **La bañera de patas** · «Cien años sin vaciarse» | El sótano de la Mansión Ulloa | «Mirar la bañera» (Don Evaristo ya avisó). Embiste hasta la pared, remolino de desagüe, pompas, el grifo. | Atascada contra la pared: se le sale el tapón |
+| **La lavadora del Medialuna** · «Programa largo, muy largo» | La azotea del hotel | «Abrir la lavadora». Centrifuga persiguiendo, tira calcetines, hace espuma bajo los pies y un calcetín bumerán. | Mareada al acabar el centrifugado: «¡FIN DEL PROGRAMA!» |
+| **La olla exprés** · «Dos estrellas. Una, suya» | La cocina de Brasa y Bruma | «Destapar la olla» (Teo no la toca nunca). Pita y suelta vapor, tira la tapa como un bumerán, escupe sopa y embiste. | Sin presión después del pitido |
+
+Los cinco nuevos comparten un juego de golpes (`MOV` en `src/36_jefes_nuevos.js`: chorro, arcos, ola, embestida, giro, géiseres, remolino, bumerán, telón y llamada); cada jefe dice cuáles usa en cada fase y en qué estado se queda flojo.
 
 Su música es «La pelea gorda»: un ostinato que sube por cromatismos, órgano a golpes y, en la segunda parte, el riff de Ramiro. Si Ramiro cae, despierta en el cuartel y el jefe le espera en su sitio.
 
@@ -68,7 +100,8 @@ Todas en el motor del juego, con franjas negras, subtítulos con retrato y voz, 
 - **La intro:** Ramiro duerme en el estanque; una botella le da en la cabeza; Anselmo opina que «será el reciclaje».
 - **El equipo:** la Tetera le viste: la gabardina, la fedora que cae del techo y unas gafas de sol que Rosa no aprueba («Eso es de otra agencia»).
 - **Cada jefe** se presenta con su cartel y cae con su chiste: el León escupe la arandela, Olga permite el baño «con manguitos», Vaporetta hace un capuchino con un pato en la espuma (y a Ramiro le queda bigote), Don Hidrante consigue trabajo regando las macetas de Iván y el Rey Gotón pide quedarse la corona.
-- **El final del año:** una tarta de pan, «Lagos. Ramiro Lagos.» y la carta que Rosa guarda en el cajón.
+- **Cada mañana** (desde el 002): la hoja del calendario, Almagre esa mañana y el teléfono rojo, con la herramienta nueva si la hay.
+- **El final del año:** una tarta de pan, «Lagos. Ramiro Lagos.» (ocho expedientes) y la carta que Rosa guarda en el cajón.
 
 P o Esc las saltan; mantener E, J o K las pasa a triple velocidad.
 
@@ -122,6 +155,10 @@ Una canción por zona, todas sintetizadas. En cuanto aparecen gotas suena **el t
 | La playa | Surf en la mayor |
 | La Reserva | Celesta y colchón, muy despacio |
 | Molienda | Bossa nova |
+| La Mansión Ulloa | El vals de los Ulloa: órgano, celesta y un theremin (3/4) |
+| El Teatro Principal | Obertura de music hall: tuba, metales y trompeta |
+| Brasa y Bruma | Tarantela de los fogones: acordeón y pandereta (6/8) |
+| El estudio de Teo, el cuarto B, el hotel | Lo-fi de andar por casa |
 | El cuartel | Pulso grave y sónar |
 | Créditos | El tema de Ramiro a su tempo de siempre |
 
@@ -139,12 +176,13 @@ Una canción por zona, todas sintetizadas. En cuanto aparecen gotas suena **el t
 | atrás + golpe | coz |
 | L / C | giro de gabardina |
 | andar contra una gota | agarrarla; con golpe la lanza en bolera |
-| I | migas · N: periódico |
-| M | el mapa de las tuberías (viaje rápido) |
+| I | usar la herramienta (el paraguas: mantener) · N: periódico |
+| Q | cambiar de herramienta |
+| M | el mapa de las tuberías (viaje rápido); K, en el mapa: las guaridas |
 | Tab | el archivo de expedientes |
 | P / Esc | pausa, mandos y volumen (y saltar una cinemática) |
 
-También se juega con mando (A salto, X golpe, B giro, Y hablar, RB migas, LB mapa, Select archivo) y en el móvil, con cruceta y botones.
+También se juega con mando (A salto, X golpe, B giro, Y hablar, RB herramienta, LT cambiarla, LB mapa, Select archivo) y en el móvil, con cruceta y botones.
 
 Si se deja a Ramiro quieto un rato, piensa en voz alta. Fuera de las peleas pasea tranquilo; solo pone cara de pocos amigos cuando hay gotas.
 
@@ -159,14 +197,18 @@ Se concatenan, sin tocarlos:
 - las zonas de arriba;
 - las Gotas de *Agua pasada* y las poses de *Cuac-fu*.
 
-`build.py` falla si un nombre se declara dos veces.
+`build.py` falla si un nombre se declara dos veces. Los decorados de *¡Tiembla, Fermín!* (la mansión) y el vestíbulo de *Frecuencia Medialuna*, que se llaman igual que otros, van cada uno en su propio ámbito (`ULLOA`, `MEDIALUNA`) y solo sale lo que se exporta.
 
 | Archivo | Qué hace |
 |---|---|
 | `src/10_zonas.js` | La tabla de zonas:<ul><li>la franja donde se anda y lo que la bloquea (la fuente, la mesa del laboratorio);</li><li>la cámara de cada una (en la playa, sobre el paseo, para que la barandilla no tape la arena);</li><li>los bordes y las puertas, el ambiente y la música.</li></ul>El parque no tiene gancho de personajes: se meten en su lista de profundidad antes de llamarlo. |
+| `src/12_lugares.js` | Los lugares de la serie: cada decorado como zona (con cámara a una z fija, la del teatro, o que sigue a Ramiro, la del jardín de la mansión, y el suelo alto de las tablas), pintados la primera vez que se entra, los postes y las salidas, la gente y las guaridas con candado. Las salas de la mansión van en su propio ámbito (`adaptadores/ulloa.js`). |
 | `src/15_sprites.js` | Los sprites del arcade: Ramiro con las poses de Cuac-fu y la gabardina clásica, los patitos y las Gotas. Pivote en lo pintado, sombra cuadrada. |
 | `src/20_ramiro.js` · `40_combate.js` | Los verbos y los golpes del arcade de *Agua pasada*. Paseando sin gotas a la vista, Ramiro anda un 45 % más ligero; en el barro, a la mitad. |
-| `src/35_jefes.js` | Los cinco jefes: sus sprites pintados a mano en cuadrícula, sus ataques, los peligros avisados en el suelo (que también lee el bot), las bolas en arco y la barra de vida. |
+| `src/36_jefes_nuevos.js` · `62_secretos.js` | Doña Regadera, Doña Tragedia y los tres secretos, con el juego de golpes común; sus cinemáticas y dónde se esconden los secretos. |
+| `src/42_herramientas.js` | Las herramientas de la Tetera, el equipo de cada misión y su sitio en el HUD. |
+| `src/61_dias.js` | El calendario: la hoja de cada fecha, las mañanas y dormir hasta el siguiente expediente. |
+| `src/35_jefes.js` | Los cinco primeros jefes: sus sprites pintados a mano en cuadrícula, sus ataques, los peligros avisados en el suelo (que también lee el bot), las bolas en arco y la barra de vida. |
 | `src/57_cine.js` · `58_escenas.js` · `59_escenas_jefes.js` | El motor de cinemáticas (planos con zona, cámara, actores, subtítulos, efectos y carteles; todo por el reloj de la cinemática) y sus guiones. |
 | `src/75_mapa.js` | El mapa de las tuberías: el pergamino, las tapas de alcantarilla y el viaje. |
 | `src/30_gotas.js` | Las Gotas y su familia: una sola entidad con variante (`g.v`: agua, barro, granizo, chorro, nube) y el charco como forma de llegar. Las bolas del chorro y el nubarrón, con su propio dibujo. |
