@@ -74,7 +74,7 @@ function ambTick(kind) {
 /* pájaros del parque y de la ribera: trinos sueltos */
 function sfxPajaro() { if (!sOK()) return; const at = auT(), f = 2400 + Math.random() * 1400; for (let k = 0; k < 3; k++) tn(f * (1 + k * .08), at + k * .07, .06, .025, 'sine', f * 1.3); }
 /* la voz de los diálogos: un bleep por letra con la voz del personaje (ELENCO[id].voz) */
-function sfxBleep(id, i = 0) { if (!sOK()) return; const v = (ELENCO[id] && ELENCO[id].voz) || { base: 300, onda: 'square' }, at = auT(), f = v.base * (1 + ((i * 7) % 5) * .04);
+function sfxBleep(id, i = 0) { if (!sOK()) return; const v = (ELENCO[id] && ELENCO[id].voz) || (JEFES[id] && JEFES[id].voz) || { base: 300, onda: 'square' }, at = auT(), f = v.base * (1 + ((i * 7) % 5) * .04);
   tn(f, at, .05, .05, v.onda === 'pulse' ? 'square' : v.onda || 'square'); }
 function sfxPuerta() { if (!sOK()) return; const at = auT(); tn(220, at, .12, .1, 'triangle', 160); nz(at + .05, .2, { type: 'lowpass', f: 900, vol: .1 }); tn(1320, at + .2, .4, .04, 'sine'); }
 function sfxCoge() { if (!sOK()) return; const at = auT(); [76, 81, 88].forEach((n, i) => tn(NF(n), at + i * .06, .18, .08, 'square')); }
@@ -84,6 +84,22 @@ function sfxZambullida() { if (!sOK()) return; const at = auT(); nz(at, .5, { ty
 /* el chorro dispara (un «pfiu» de agua) y el nubarrón descarga (un chaparrón corto) */
 function sfxChorro() { if (!sOK()) return; const at = auT(); tn(700, at, .16, .08, 'sine', 1500); nz(at, .18, { f: 2400, f2: 1200, q: 1.5, vol: .08 }); }
 function sfxLluvia() { if (!sOK()) return; const at = auT(); nz(at, 1.3, { type: 'highpass', f: 3000, vol: .07, atk: .15 }); for (let k = 0; k < 10; k++) tn(1800 + hsh(k, 4) * 1600, at + k * .12, .04, .02, 'sine', 900); }
+/* ---------- los de las cinemáticas y los jefes ---------- */
+function sfxToc() { if (!sOK()) return; const at = auT(); tn(1200, at, .06, .2, 'triangle', 900); tn(2400, at, .04, .08, 'sine'); nz(at, .03, { f: 3000, q: 4, vol: .15 }); }
+function sfxPuff() { if (!sOK()) return; const at = auT(); nz(at, .5, { type: 'lowpass', f: 1600, f2: 300, vol: .22, atk: .02 }); tn(300, at, .2, .08, 'sine', 120); }
+/* el acorde de espías (mi menor con séptima mayor y novena) en trémolo, de «Licencia para graznar» */
+function sfxEspia(dur = 1.6) { if (!sOK()) return; const at = auT(); for (let k = 0; k < dur * 10; k++) for (const n of [64, 67, 71, 75, 78]) tn(NF(n), at + k / 10, .08, .035 * (1 - k / (dur * 10)), 'square'); tn(NF(40), at, dur, .25, 'triangle'); }
+/* la presentación de un jefe: órgano grave, golpe y subida */
+function sfxJefe() { if (!sOK()) return; const at = auT(); for (const n of [40, 47, 52, 55, 58]) tn(NF(n), at, 2.2, .06, 'sawtooth'); tn(70, at, 1.4, .5, 'sine', 30); nz(at, 1.4, { type: 'lowpass', f: 900, f2: 120, vol: .3 }); for (let k = 0; k < 8; k++) tn(NF(64 + k), at + .9 + k * .05, .1, .05, 'square'); }
+function sfxPtui() { if (!sOK()) return; const at = auT(); nz(at, .12, { f: 1500, q: 2, vol: .2 }); tn(500, at, .25, .12, 'sine', 1400); }
+function sfxSilbato() { if (!sOK()) return; const at = auT(), ac = AU2.ac, o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+  o.type = 'sine'; o.frequency.value = 2800; l.frequency.value = 38; lg.gain.value = 260; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.09, at + .02); g.gain.setValueAtTime(.09, at + .5); g.gain.linearRampToValueAtTime(0, at + .6);
+  o.connect(g); g.connect(AU2.sfx); o.start(at); l.start(at); o.stop(at + .65); l.stop(at + .65); }
+function sfxClonk(k = 1) { if (!sOK()) return; const at = auT(); for (const [f, v] of [[620, .12], [1490, .06], [2210, .04]]) tn(f * k, at, .35, v, 'sine'); nz(at, .04, { f: 2000, q: 3, vol: .12 }); }
+function sfxVapor(dur = 1) { if (!sOK()) return; const at = auT(); nz(at, dur, { type: 'highpass', f: 2500, f2: 5000, vol: .16, atk: .05 }); tn(1800, at, .3, .04, 'sine', 2600); }
+function sfxGlub() { if (!sOK()) return; const at = auT(); for (let k = 0; k < 4; k++) tn(300 + k * 90, at + k * .07, .1, .08, 'sine', 700 + k * 90); nz(at, .3, { type: 'lowpass', f: 900, vol: .15 }); }
+function sfxRugido() { if (!sOK()) return; const at = auT(); tn(110, at, .9, .3, 'sawtooth', 70); nz(at, .9, { type: 'lowpass', f: 700, f2: 200, vol: .25 }); for (let k = 0; k < 10; k++) tn(260 + (k % 3) * 60, at + .3 + k * .06, .05, .05, 'sine', 500); }
+function sfxCaida() { if (!sOK()) return; const at = auT(); tn(1200, at, .8, .06, 'square', 150); tn(90, at + .8, .4, .4, 'sine', 40); nz(at + .8, .3, { type: 'lowpass', f: 1200, vol: .25 }); }
 /* el respingo de un vecino al ver a Ramiro de agente */
 function sfxSorpresa() { if (!sOK()) return; const at = auT(); tn(NF(79), at, .09, .1, 'square'); tn(NF(86), at + .08, .2, .1, 'square'); nz(at, .15, { f: 2000, f2: 4000, q: 1, vol: .05 }); }
 function sfxMiga() { if (!sOK()) return; const at = auT(); tn(900, at, .15, .05, 'square', 1500); }
@@ -108,7 +124,7 @@ window.__renderAudio = async (seg = 20, conFx = true, modo = 'pelea') => {
 /* ---------- prueba de todos los efectos (sin errores) ---------- */
 window.__audioTest = () => { auInit2(); const err = [];
   const casos = [[sfxSwing, 1], [sfxSwing, 2], [sfxGolpe, 1], [sfxGolpe, 2], [sfxPloc, .4], [sfxPloc, 1], [sfxPloc, 2], [sfxChapoteo], [sfxSalto], [sfxAterriza], [sfxCuac], [sfxCae], [sfxAgarre],
-    [sfxEmbiste, 's'], [sfxEmbiste, 'n'], [sfxEmbiste, 'g'], [sfxBrum], [sfxHielo], [sfxHielo, .5], [sfxPfff], [sfxStrike], [sfxNo], [sfxMoneda], [sfxRound], [sfxOleada], [sfxTic, 5], [sfxTic, 2], [sfxOver], [sfxPajaro], [sfxBleep, 'rosa'], [sfxBleep, 'ramiro'], [sfxPuerta], [sfxCoge], [sfxCaso], [sfxSello], [sfxZambullida], [sfxMiga], [sfxBoom], [sfxSorpresa], [sfxChorro], [sfxLluvia]];
+    [sfxEmbiste, 's'], [sfxEmbiste, 'n'], [sfxEmbiste, 'g'], [sfxBrum], [sfxHielo], [sfxHielo, .5], [sfxPfff], [sfxStrike], [sfxNo], [sfxMoneda], [sfxRound], [sfxOleada], [sfxTic, 5], [sfxTic, 2], [sfxOver], [sfxPajaro], [sfxBleep, 'rosa'], [sfxBleep, 'ramiro'], [sfxPuerta], [sfxCoge], [sfxCaso], [sfxSello], [sfxZambullida], [sfxMiga], [sfxBoom], [sfxSorpresa], [sfxChorro], [sfxLluvia], [sfxToc], [sfxPuff], [sfxEspia], [sfxJefe], [sfxPtui], [sfxSilbato], [sfxClonk], [sfxVapor], [sfxGlub], [sfxRugido], [sfxCaida]];
   for (const [f, a] of casos) try { a === undefined ? f() : f(a); } catch (e) { err.push(f.name + '(' + a + '): ' + e.message); }
   /* cada canción entera, compás a compás (sin que suene: en un contexto que no se escucha) */
   const oac = new OfflineAudioContext(1, 4410, 44100), saved = { ...AU2 }; Object.assign(AU2, auGraph(oac), { on: true });

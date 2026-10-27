@@ -17,14 +17,14 @@ const ZONAS = {
     draw: (t, items) => drawRibera(t, { items, house: 'gone', hour: G.hora, mist: G.hora < 8 ? .5 : 0, fish: true, fireflies: G.hora > 20 ? 1 : 0, ...(G.zonaOpt.ribera || {}) }) },
   plaza: { nombre: 'LA PLAZA MAYOR', sub: 'EL AYUNTAMIENTO', x0: -3000, x1: 3000, z0: 430, z1: 900, block: [[0, 1000, 400]], cam: { zc: 660, zoom: 1.4, yc: -60, sy: 180 },
     izq: { a: 'ribera', x: 2450 }, der: { a: 'calle', x: 5050 }, amb: 'calle', musica: 'plaza',
-    draw: (t, items) => drawPlaza(t, { items, ren: 1, hour: G.hora, night: clamp((G.hora - 19.5) / 2), lit: .8, ...(G.zonaOpt.plaza || {}) }) },
+    draw: (t, items) => drawPlaza(t, { items, ren: 1, hour: G.hora, night: clamp((G.hora - 19) / 1.5), lit: .8, ...(G.zonaOpt.plaza || {}) }) },
   calle: { nombre: 'LA CALLE ALMAGRE', sub: 'MOLIENDA, ENFRENTE', x0: 5000, x1: 11300, z0: 470, z1: 640, cam: { zc: 560, zoom: 1.5, yc: -60, sy: 180 },
     izq: { a: 'plaza', x: 2950 }, der: { a: 'parque', x: 1550 }, amb: 'calle', musica: 'calle',
     draw: (t, items) => drawCalle(t, { items, teoX: () => G.R.x }) },
   parque: { nombre: 'EL PARQUE DEL INVERNADERO', sub: 'EL ESTANQUE', x0: 1500, x1: 9650, z0: 450, z1: 640, cam: { zc: 545, zoom: 1.5, yc: -60, sy: 180 },
     izq: { a: 'calle', x: 11250 }, der: { a: 'playa', x: -2550 }, amb: 'parque', musica: 'parque',
     /* el parque no tiene gancho de personajes: se meten en la lista de profundidad antes de llamarlo (su único flush los ordena) */
-    draw: (t, items) => { items(put); drawParque(t, { teo: () => ({ hide: true }), duck: patosEstanque, night: G.hora >= 21 || G.hora < 6 }); } },
+    draw: (t, items) => { items(put); drawParque(t, { teo: () => ({ hide: true }), duck: patosEstanque, night: G.hora >= 19.5 || G.hora < 6 }); } },
   playa: { nombre: 'LA PLAYA', sub: 'EL PASEO MARÍTIMO', x0: -2600, x1: 2800, z0: 600, z1: 1100, block: [[900, 1150, 160]], cam: { zc: 850, zcam: 440, zoom: 1.0, yc: -60, sy: 180 },
     izq: { a: 'parque', x: 9500 }, amb: 'mar', musica: 'playa',
     draw: (t, items) => drawPlaya(t, { items, ren: 1, sunset: clamp((G.hora - 17) / 3), ...(G.zonaOpt.playa || {}) }) },
@@ -64,3 +64,16 @@ function patosEstanque(t, i) {
 }
 /* la hora del día en el reloj de la plaza y en el cielo (cada expediente pone la suya; pasear la hace correr despacio) */
 const horaTxt = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
+/* la noche donde el mapa no la trae (la calle, la playa, la Reserva) y el atardecer del parque antes de su noche:
+   un velo que multiplica, azul de noche o naranja de tarde, encima de todo lo pintado y antes de la interfaz */
+function nocheVelo(zona) {
+  const h = G.hora; let k = 0, c = '60,72,130';
+  if (zona === 'calle') k = clamp((h - 18.8) / 2.2) * .62;
+  else if (zona === 'playa') k = clamp((h - 19.5) / 2) * .55;
+  else if (zona === 'reserva') k = clamp((h - 20) / 2) * .45;
+  else if (zona === 'parque' && h < 19.5) { k = clamp((h - 17.5) / 2) * .3; c = '255,170,120'; }
+  if (k <= .01) return;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(${c},${k})`; ctx.fillRect(0, 0, W, H);
+  if (c !== '255,170,120') { const p = devAt(G.R.x, 40, G.R.z), r = H * .45, g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); ctx.globalCompositeOperation = 'screen'; g.addColorStop(0, `rgba(255,214,150,${k * .35})`); g.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); }   // solo el cuadrado de la luz: rellenar todo el lienzo cuesta el doble
+  ctx.restore(); T0();
+}

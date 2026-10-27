@@ -222,9 +222,28 @@ function cCafe(at, s, c, q) {
   mHat(at, s % 2 ? .18 : .3);
   if (c >= 8) for (const [, n, d] of notasEn(BOSSA.mel[k], s)) mVibra(n, at, d * q * 1.2, .9);
 }
+/* los jefes: «LA PELEA GORDA» (mi menor, 168 BPM): ostinato de bajo que sube por cromatismos (mi · sol · la · si bemol · si),
+   órgano a golpes sincopados y la guitarra en notas largas; en la segunda parte, el riff de Ramiro sobre ese bajo (y medio tono
+   más arriba la segunda vez); y un respiro de tambores con el acorde de espías antes de volver. 20 compases. */
+const JEFE_M = { bajo: [40, 40, 43, 40, 45, 40, 46, 47], mel: [[0, 76, 16], [16, 74, 8], [24, 71, 8], [32, 72, 16], [48, 71, 8], [56, 75, 8], [64, 76, 16], [80, 79, 8], [88, 78, 8], [96, 77, 8], [104, 76, 8], [112, 75, 8], [120, 71, 8]] };
+function cJefe(at, s, c, q) {
+  const parte = c < 8 ? 'A' : c < 16 ? 'B' : 'R', b = c % 4, x = q * 2, up = parte === 'B' && c >= 12 ? 1 : 0;
+  if (parte !== 'R') {
+    if (s === 0 || s === 6 || s === 8 || (c % 2 && s === 14)) mBombo(at, 1.05); if (s === 4 || s === 12) mCaja(at, 1.1); if (s % 2 === 0) mHat(at, s % 4 ? .5 : .9); else mHat(at, .3);
+    if (s === 0 && c % 4 === 0) mPlato(at, .9);
+    if (s % 2 === 0) mBajo(JEFE_M.bajo[s / 2] + up + (b === 3 && s >= 8 ? 2 : 0), at, x * .8, 1.1);
+    if (s === 0 || s === 3 || s === 6) for (const n of [52, 59, 64]) mNota(n + up, at, q * 1.5, .032, 'square', { rel: .03 });
+    if (parte === 'A') { for (const [p0, n, d] of JEFE_M.mel) if (p0 === c * 16 + s) mSurf(n, at, d * q, 1, q); }
+    else if (s % 2 === 0) for (const [, n, d] of notasEn(RT.riff, (c % 4) * 8 + s / 2)) { mSurf(n + up, at, d * x, 1, q); mNota(n + 12 + up, at, d * x * .9, .03, 'p25'); }
+  } else {
+    if (s % 4 === 0) mTom(48 - (s / 4) * 3 - (c - 16) * 2, at, .9); if (c >= 18 && s % 2 === 0) mCaja(at, .3 + (c - 18) * .3 + s / 40); if (s === 0) mPad(ESPIA, at, q * 16, 1.6, 'sawtooth');
+    if (s % 2 === 0) for (const n of ESPIA.slice(1)) mNota(n + 12, at, q * .7, .02, 'p12'); if (s % 4 === 0) mBajo(40, at, x * 1.6, 1);
+  }
+}
 /* ---------- las canciones ---------- */
 const CANC = {
   pelea: { nombre: 'EL TEMA DE RAMIRO (VERSIÓN EXTENDIDA)', bpm: 150, div: 4, bar: 16, len: 24, vuelta: 2, g: 0.78, paso: cPelea },
+  jefe: { nombre: 'LA PELEA GORDA', bpm: 168, div: 4, bar: 16, len: 20, vuelta: 0, g: .75, paso: cJefe },
   creditos: { nombre: 'EL TEMA DE RAMIRO', bpm: 140, div: 4, bar: 16, len: 24, vuelta: 2, g: 0.8, paso: cPelea },
   titulo: { nombre: 'EL TEMA DE RAMIRO (CAJA DE MÚSICA)', bpm: 100, div: 4, bar: 16, len: 8, vuelta: 0, g: 0.56, paso: cTitulo },
   cuartel: { nombre: 'CUARTEL DE A.G.U.A.', bpm: 96, div: 4, bar: 16, len: 8, vuelta: 0, g: 1.08, paso: cCuartel },

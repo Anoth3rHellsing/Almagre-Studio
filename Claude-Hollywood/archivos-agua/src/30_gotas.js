@@ -32,9 +32,9 @@ function gotaNew(x, z, k = GK.n, o = {}) {
   G.ents.push(g); return g;
 }
 const gotaVivas = () => G.ents.filter(e => e.kind === 'gota' && e.st !== 'dead');
-const gotaW = g => (g.v === 'nube' ? 30 : 21) * g.k;   // medio ancho
-const gotaH = g => (g.v === 'nube' ? 40 : 58) * g.k;   // alto
-const gotaPeleable = g => !['dead', 'grabbed', 'evap', 'born', 'thrown', 'kicked', 'puddle', 'rise'].includes(g.st) && !(g.st === 'fall' && g.y > 90);
+const gotaW = g => g.v === 'jefe' ? JEFES[g.j].w : (g.v === 'nube' ? 30 : 21) * g.k;   // medio ancho
+const gotaH = g => g.v === 'jefe' ? JEFES[g.j].h : (g.v === 'nube' ? 40 : 58) * g.k;   // alto
+const gotaPeleable = g => !['dead', 'grabbed', 'evap', 'born', 'thrown', 'kicked', 'puddle', 'rise', 'entra', 'muere'].includes(g.st) && !(g.st === 'fall' && g.y > 90);
 const gotaAtaca = g => ['warn', 'lunge', 'slam', 'dispara', 'llueve'].includes(g.st);
 function gotaSet(g, st, extra = {}) { g.st = st; g.stT = 0; Object.assign(g, extra); }
 /* ---------- la que está detrás (para la coz) y la que se puede agarrar ---------- */
@@ -49,6 +49,7 @@ function gotaSuelta(g) { if (g.st !== 'grabbed') return; gotaSet(g, 'stun', { vx
 function gotaLanza(g, dir) { gotaSet(g, 'thrown', { vx: dir * 980, vy: 120, face: dir, tumba: 0, x0: g.x }); }
 /* ---------- una gota recibe un golpe de Ramiro (a = el golpe) ---------- */
 function gotaRecibe(g, a, dir, R) {
+  if (g.v === 'jefe') return jefeRecibe(g, a, dir, R);
   const tipo = gotaTipo(g);
   if (g.st === 'frozen') { gotaSet(g, 'kicked', { vx: dir * 900, x0: g.x, tumba: 0 }); fxOno('¡GOOOL!', g.x, 60, g.z, '#9fe3ff'); sfxHielo(); return; }
   g.hp -= a.dmg; g.flash = G.t; g.face = -dir; g.hits++;
@@ -85,6 +86,7 @@ function gotaMuere(g, como, dir = 1) {
 function gotaUpdate(g, dt, R) {
   g.stT += dt; const tipo = gotaTipo(g), V = GVAR[g.v], slow = (tipo === 'g' ? .55 : tipo === 's' ? 1.35 : 1) * V.sp;
   const toR = Math.sign(R.x - g.x) || 1;
+  if (g.v === 'jefe') return jefeUpdate(g, dt, R);
   if (g.v === 'nube') return nubeUpdate(g, dt, R, toR);
   switch (g.st) {
     case 'fall': g.vy -= GOTA.GRAV * dt; g.y += g.vy * dt; if (g.y <= 0) { g.y = 0; g.vy = 0; gotaSet(g, 'land'); fxSalpica(g.x, 4, g.z, .7 * g.k); sfxPloc(.4); } return;
@@ -179,24 +181,30 @@ function nubeUpdate(g, dt, R, toR) {
 function chorroDispara(g, dir) { G.proj = G.proj || []; G.proj.push({ x: g.x + dir * 24 * g.k, y: 32 * g.k, z: g.z, vx: dir * 430, t0: G.t, de: g.id }); sfxChorro(); fxSalpica(g.x + dir * 20, 36, g.z, .4); }
 function proyectilesTick(dt) {
   const R = G.R, P = G.proj || []; if (!P.length) return;
-  for (const b of P) { b.x += b.vx * dt;
+  for (const b of P) { if (b.t0 > G.t) continue; b.x += b.vx * dt; b.z += (b.vz || 0) * dt;
+    if (b.tipo === 'pelota') { b.y = 18 + Math.abs(Math.sin((G.t - b.t0) * 6)) * 46;
+      /* la pelota devuelta va derecha a Olga y la marea */
+      if (b.devuelta) { const J = G.jefe; if (J && J.st !== 'dead' && J.st !== 'muere') { const dx = J.x - b.x, dz = J.z - b.z, d = Math.hypot(dx, dz) || 1; b.vx = dx / d * 620; b.vz = dz / d * 620; if (d < 50) { b.fin = true; if (J.j === 'olga') JEFES.olga.pelotazo(J); } } else b.fin = true; continue; } }
     /* devolverla de un golpe: cualquier golpe que la pille en su ventana */
     if (!b.devuelta && ramPega(R) && Math.abs(b.z - R.z) < 26 && b.y > R.y + R.atk.ry[0] - 10 && b.y < R.y + R.atk.ry[1] + 10) { const rel = (b.x - R.x) * R.face;
-      if (rel > -24 && rel < R.atk.rx[1] + 24) { b.devuelta = true; b.vx = R.face * 620; b.t0 = G.t; fxOno('¡PLAF!', b.x, b.y + 30, b.z, '#9fe3ff'); impacto(b.x, b.y, b.z, 1); sfxGolpe(1); puntos(50); continue; } }
+      if (rel > -24 && rel < R.atk.rx[1] + 24) { b.devuelta = true; b.vx = R.face * 620; b.vz = 0; b.t0 = G.t; fxOno('¡PLAF!', b.x, b.y + 30, b.z, '#9fe3ff'); impacto(b.x, b.y, b.z, 1); sfxGolpe(1); puntos(50); continue; } }
     if (b.devuelta) { for (const o of gotaVivas()) if (gotaPeleable(o) && o.y < 60 && Math.abs(o.x - b.x) < gotaW(o) + 10 && Math.abs(o.z - b.z) < 26) { b.fin = true; impacto(o.x, 30, o.z, 2); gotaRecibe(o, { dmg: 12, kb: 240, pw: 2, fly: true }, Math.sign(b.vx), R); fxSalpica(b.x, b.y, b.z, .7); break; } }
-    else if (R.alive && Math.abs(b.x - R.x) < 22 && Math.abs(b.z - R.z) < 20 && R.y < 46) { if (ramRecibe(R, Math.round(9 * GVAR.chorro.dmg), Math.sign(b.vx))) fxOno('¡CHOF!', R.x, 60, R.z, '#bfe8ff'); b.fin = true; fxSalpica(b.x, b.y, b.z, .6); }
-    if (G.t - b.t0 > 1.5 || b.x < ZN().x0 - 60 || b.x > ZN().x1 + 60) { b.fin = true; fxSalpica(b.x, Math.max(4, b.y - 20), b.z, .4); }
+    else if (R.alive && Math.abs(b.x - R.x) < (b.tipo === 'pelota' ? 28 : 22) && Math.abs(b.z - R.z) < 20 && R.y < (b.tipo === 'pelota' ? 60 : 46)) { if (ramRecibe(R, b.tipo === 'pelota' ? 7 : Math.round(9 * GVAR.chorro.dmg), Math.sign(b.vx) || 1)) fxOno(b.tipo === 'pelota' ? '¡BOING!' : '¡CHOF!', R.x, 60, R.z, '#bfe8ff'); b.fin = true; if (b.tipo !== 'pelota') fxSalpica(b.x, b.y, b.z, .6); }
+    if (G.t - b.t0 > (b.vida || 1.5) || b.z < ZN().z0 - 80 || b.z > ZN().z1 + 80 || b.x < ZN().x0 - 60 || b.x > ZN().x1 + 60) { b.fin = true; fxSalpica(b.x, Math.max(4, b.y - 20), b.z, .4); }
   }
   G.proj = P.filter(b => !b.fin);
 }
-function proyectilesActores() { return (G.proj || []).map(b => ({ z: b.z, draw: () => {
+function proyectilesActores() { return (G.proj || []).filter(b => b.t0 <= G.t).map(b => ({ z: b.z, draw: () => {
   const s = Math.max(2, cellAt(b.z)), p = devAt(b.x, b.y, b.z), d = Math.sign(b.vx); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (b.tipo === 'pelota') { sombraPx(b.x, b.z, b.y, 8); const r = 6 * s; ctx.translate(p[0], p[1]); ctx.rotate(G.t * 8 * d); ctx.fillStyle = '#1e1a1e'; ctx.fillRect(-r - s, -r - s, 2 * r + 2 * s, 2 * r + 2 * s);
+    ['#f4f2ee', '#e23c3c', '#f4f2ee', '#3c7ce2'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-r + i * r / 2, -r, r / 2, 2 * r); }); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(-r + s, -r + s, 2 * s, 2 * s); ctx.restore(); T0(); return; }
   for (let i = 1; i <= 3; i++) { const q = devAt(b.x - d * i * 14, b.y, b.z); ctx.fillStyle = `rgba(150,206,244,${.5 - i * .13})`; ctx.fillRect(Math.round(q[0] - s * (2 - i * .4)), Math.round(q[1] - s * (2 - i * .4)), Math.round(s * (4 - i * .8)), Math.round(s * (4 - i * .8))); }
   ctx.fillStyle = '#1a2a40'; ctx.fillRect(Math.round(p[0] - 3 * s), Math.round(p[1] - 3 * s), 6 * s, 6 * s); ctx.fillStyle = b.devuelta ? 'rgb(255,236,150)' : 'rgb(120,190,236)'; ctx.fillRect(Math.round(p[0] - 2 * s), Math.round(p[1] - 2 * s), 4 * s, 4 * s);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(p[0] - 2 * s), Math.round(p[1] - 2 * s), s, s); ctx.restore(); T0(); } })); }
 /* ---------- dibujo ---------- */
 function gotaActor(g) {
   if (g.st === 'dead') return null;
+  if (g.v === 'jefe') return JEFES[g.j].actor(g);
   if (g.v === 'nube') return nubeActor(g);
   if (g.st === 'puddle') return { z: g.z, draw: () => charcoQueMira(g) };
   const t = G.t, tipo = gotaTipo(g), f = { angry: true, ph: Math.floor(t * 6 + g.ph) % 2 };

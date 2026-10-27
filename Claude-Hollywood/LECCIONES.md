@@ -1311,3 +1311,20 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Un aviso que no para el juego tiene que verse.** El primer bocadillo de los vecinos salía debajo del cartel de la zona, o de un vecino fuera de cuadro. Espera a que acabe el cartel y a que el vecino esté dentro del cuadro.
 - **El volumen del jugador, aparte de la partida.** Música y efectos de 0 a 10 (2 dB por punto, el 8 es la mezcla medida) en su propia clave de `localStorage`: borrar la partida no cambia el volumen.
 
+### Tercera vuelta: cinco jefes, cinemáticas, el mapa de las tuberías, la noche y un sexto expediente
+- **Una cinemática es una lista de planos como datos** (zona, cámara de x a x2 y de zoom a zoom2, actores, subtítulos, efectos a tiempo, carteles) y corre con su propio reloj a pasos de 1/60 s: el bot las ve igual que una persona, y lo que cambia el juego va en `alAcabar`, que también se ejecuta si se saltan.
+- **Los subtítulos van en la franja negra, no en una caja.** La caja de diálogo del juego tapaba la mitad del plano; en una franja inferior más alta que la superior se lee y se ve todo.
+- **Cada plano necesita su altura de encuadre.** Con la cámara de la zona, los planos cerrados dejaban al personaje en el borde de abajo; `yc` y `sy` por plano lo ponen donde toca.
+- **Los jefes hablan con su cara.** Si `retrato()` sabe pintar al jefe con su propio sprite (`JEFES[id].cara`), sus frases dejan de ser del narrador entre comillas y ganan voz (bleeps con su tono).
+- **Un jefe es una gota más** (`g.v = 'jefe'`): los golpes, las migas, las gotas lanzadas, los encuentros y el bot les llegan sin código nuevo.
+- **La armadura tiene que doler poco.** Con el golpe acorazado al 30 % el bot tumbaba a tres jefes en unos 30 s, dando golpes sin parar. Al 12 % (y al 140 % en su momento de flojera) cada pelea dura entre medio minuto y dos y medio, y hay que aprender cuándo pegar.
+- **La flojera tiene que pillar a mano.** Don Hidrante embestía 1000 unidades y se quedaba destapado fuera del cuadro: nadie llegaba a tiempo. Ahora frena 260 unidades después de pasar a Ramiro.
+- **Los avisos, como datos.** Cada ataque deja en `G.peligros` lo que va a doler (rectángulo o círculo en rojo: apártate; amarillo: salta). Se pintan en el suelo y el bot los lee: aviso y bot no pueden discrepar.
+- **El bot también se queda enganchado en un combo.** No le daba tiempo a cambiar de carril ante una embestida; ahora la salta en el último momento (la embestida no alcanza a Ramiro en el aire, como a una persona).
+- **Ojo con las pruebas que llaman al bot paso a paso.** `P.pelear(1)` reiniciaba su contador en cada llamada y el bot no golpeaba nunca (golpea cada siete pasos): parecía que los jefes eran inmortales.
+- **Un reintento solo si no hay pelea.** Tras una caída, el bot volvía a por el jefe; si la pelea seguía en marcha, el mapa (con razón) no le dejaba viajar.
+- **La noche que no se veía:** el parque solo pasaba a noche a las 21:00 y la calle no tenía noche. Ahora el parque es de noche desde las 19:30 (con atardecer naranja antes) y las zonas sin noche propia llevan un velo azul que multiplica (con un poco de luz alrededor de Ramiro).
+- **Ramiro, tranquilo:** la cara de enfado era la de siempre; ahora solo la pone si hay gotas cerca o un encuentro en marcha.
+- **Un mapa con nombres largos se pisa.** Nombres cortos y, alternando, encima o debajo de cada zona.
+- **Renumerar expedientes pide migrar las partidas guardadas.** El 005 era la crecida y ahora es el 006; `migraPartida` lo mueve, da por vencidos los jefes de lo ya cerrado y marca las zonas como visitadas.
+
