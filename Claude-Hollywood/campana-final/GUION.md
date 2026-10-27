@@ -115,6 +115,38 @@ Formato de Shorts: título con gancho (menos de 100 caracteres, con `#shorts`); 
 >
 > #RamiroLagos #AguaPasada #AlmagreStudios #Shorts #PixelArt #Animación
 
+## El episodio · viernes 30 · `agua-pasada.mp4` (18:15)
+**Título:** Agua pasada · El final de la primera temporada de Ramiro Lagos
+
+**Descripción:**
+> Lleva tres días lloviendo en Almagre y el embalse de la Presa del Norte está a punto de reventar. Ramiro Lagos descubre que todos sus casos llevan el mismo sello: una gota. Alguien sabía cada plan antes que nadie. Y a medianoche, alguien quiere que el agente falle.
+>
+> Sin agencia y sin artilugios, Ramiro hará algo que nunca había hecho: pedir ayuda. A los que venció.
+>
+> El final de la primera temporada: cine negro bajo la lluvia y una pelea de recreativa en lo alto de una presa.
+>
+> 0:00 La Dirección
+> 1:10 Títulos
+> 1:30 La lluvia que no para
+> 3:16 El archivo
+> 5:17 La traición
+> 8:17 Solo
+> 9:11 A.L.M.A.
+> 11:50 En paralelo
+> 14:00 La presa
+> 16:50 Al día siguiente
+> 17:55 Fin
+>
+> Con Ramiro Lagos, Lina, Rosa Mijares, el Gran Grifo, la Tetera, el alcalde Próspero, el Doctor Beige, el Barón Secamanos, el Profesor Témpano, Madame Dúplex, Don Tarifa, Monsieur Botones, Don Caudal y todo Almagre.
+>
+> Animación, música y sonido hechos solo con código: un HTML, Canvas 2D y WebAudio, sin librerías.
+>
+> #RamiroLagos #AguaPasada #AlmagreStudios #FinalDeTemporada #PixelArt #Animación
+
+**Etiquetas:** Ramiro Lagos, Agua pasada, Almagre Studios, final de temporada, animación, pixel art, cine negro, beat em up, animación con código, Canvas, WebAudio
+
+Los capítulos son los de la película (`FILM.CHAPTERS`). «Agua pasada» (16:50) se llama aquí «Al día siguiente» para no repetir el título.
+
 ## Cómo se hizo
 - `build.py` concatena todo lo de *Agua pasada* sin tocarlo y añade `src/80_campana.js`. Ese módulo guarda `FILM.draw`, `FILM.events` y `FILM.beds` de la película y los sustituye por los de la campaña. Cada fotograma de una toma es la película dibujada a su hora (`AP.draw(src)`).
 - La página es 9:16 y la película no está marcada como vertical, así que el motor reencuadra cada plano (sigue a quien habla). La campaña le pasa la hora de la película para saber quién habla (`vertSpeaker(src)`), no la del short.
