@@ -2,7 +2,7 @@
    ARCHIVOS DE A.G.U.A. · EL SONIDO (todo sintetizado, en tiempo real; el núcleo es el del arcade de «Agua pasada»)
    Un juego no puede programar su banda sonora de antemano como las películas: cada golpe suena cuando ocurre.
    Cadena: efectos y música → ganancia → compresor firme (−22 dB, 8:1) → recuperación → limitador suave (WaveShaper recto hasta 0,8 y tanh hasta 0,99) → salida.
-   La música: un tema de espías propio del primer año, en cuatro modos según la zona y si hay pelea. Se programa 0,2 s por delante.
+   La música está en 72_musica.js: una canción por zona y, en las peleas, el tema de Ramiro en versión extendida.
    `__renderAudio(seg)` la graba sin tiempo real (con una ráfaga de efectos) para medir el volumen en LUFS.
    ===================================================================== */
 const AU2 = { ac: null, out: null, sfx: null, mus: null, noise: null, nextT: 0, step: 0, musK: 0, musGain: null, on: false };
@@ -14,7 +14,10 @@ function auGraph(ac) {
   const master = ac.createGain(); master.gain.value = 1.95; pre.connect(comp); comp.connect(master); master.connect(lim); lim.connect(ac.destination);
   const sfx = ac.createGain(); sfx.gain.value = .9; sfx.connect(pre); const mus = ac.createGain(); mus.gain.value = 0; mus.connect(pre);
   const nb = ac.createBuffer(1, ac.sampleRate * 1.5, ac.sampleRate), d = nb.getChannelData(0); let s = 12345; for (let i = 0; i < d.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; d[i] = s / 0x3fffffff - 1; }
-  return { ac, sfx, mus, noise: nb, master };
+  /* las ondas de pulso de la guitarra surf (12,5 % y 25 %): como en «Licencia para graznar» */
+  const pulso = d => { const N = 40, re = new Float32Array(N), im = new Float32Array(N); for (let n = 1; n < N; n++) re[n] = 2 / (n * PI) * Math.sin(n * PI * d); return ac.createPeriodicWave(re, im); };
+  sfx.gain.value = .9 * volK(VOL.sfx);
+  return { ac, sfx, mus, noise: nb, master, p12: pulso(.125), p25: pulso(.25) };
 }
 function auInit2() { if (AU2.ac) return; try { const ac = new (window.AudioContext || window.webkitAudioContext)(); Object.assign(AU2, auGraph(ac)); AU2.nextT = ac.currentTime + .1; AU2.on = true; } catch (e) { console.warn(e); } }
 const auT = () => AU2.tOver ?? AU2.ac.currentTime + .005;   // tOver: la hora fija al grabar sin tiempo real
@@ -57,45 +60,6 @@ function sfxRound() { if (!sOK()) return; const at = auT(); [74, 78, 81, 86].for
 function sfxOleada() { if (!sOK()) return; const at = auT(); [[0, 74], [.12, 78], [.24, 81], [.36, 86], [.6, 85], [.72, 86]].forEach(([d, n]) => tn(NF(n), at + d, .25, .12, 'square')); }
 function sfxTic(n) { if (!sOK()) return; const at = auT(); tn(n > 3 ? 880 : 660, at, .08, .1, 'square'); }
 function sfxOver() { if (!sOK()) return; const at = auT(); [74, 72, 69, 65, 62].forEach((n, i) => tn(NF(n), at + i * .22, .35, .12, 'triangle')); }
-/* ---------- la música: el tema de espías del primer año (mi menor, surf de 8 bits; original) ----------
-   Cuatro modos con la misma progresión (Mim · Do · Lam · Si7): «paseo» (ligero, sin batería fuerte), «pelea» (más rápido, con batería
-   y la guitarra doblada), «cuartel» (pulso grave y campanitas de radar) y «cafe» (lento, con escobillas). 16 semicorcheas por compás. */
-const MUS = { vol: .55, modo: 'paseo', bajo: [40, 36, 45, 47], acordes: [[64, 67, 71], [60, 64, 67], [57, 60, 64], [59, 63, 66, 69]],
-  /* el riff [semicorchea en dos compases, nota, largo]: sube por la escala con la sexta mayor y baja con la séptima menor */
-  riff: [[0, 64, 2], [2, 67, 1], [3, 69, 1], [4, 71, 2], [6, 73, 2], [8, 74, 3], [11, 71, 1], [12, 69, 2], [14, 67, 2], [16, 64, 2], [18, 67, 2], [20, 66, 2], [22, 64, 1], [23, 62, 1], [24, 64, 8]],
-  BPM: { paseo: 120, pelea: 152, cuartel: 96, cafe: 84, titulo: 108 } };
-function musPaso(at, step, bus, modo) {
-  const q = 60 / MUS.BPM[modo] / 4, bar = Math.floor(step / 16) % 4, s = step % 16, pelea = modo === 'pelea';
-  const B = MUS.bajo[bar];
-  if (modo === 'pelea' || modo === 'paseo' || modo === 'titulo') {
-    const kick = s === 0 || s === 8 || (pelea && (s === 6 || s === 14)), snare = s === 4 || s === 12, hat = pelea ? s % 2 === 0 : s % 4 === 2;
-    if (kick) tn(140, at, .12, pelea ? .32 : .2, 'sine', 45, bus);
-    if (snare) nz(at, .14, { f: 1900, q: .7, vol: pelea ? .2 : .1 }, bus);
-    if (hat) nz(at, .03, { type: 'highpass', f: 8000, vol: pelea ? .06 : .04 }, bus);
-    /* bajo de surf: corcheas con la quinta */
-    if (s % 2 === 0) tn(NF(B - 12 + (s % 8 === 6 ? 7 : 0)), at, q * 1.7, pelea ? .24 : .17, 'sawtooth', null, bus);
-    /* la «guitarra»: el riff en pulso, con un eco suave (y doblado a la octava en la pelea) */
-    const s2 = (bar % 2) * 16 + s;
-    for (const [d, n, l] of MUS.riff) if (d === s2) { const v = pelea ? .11 : .08; tn(NF(n), at, l * q * .9, v, 'square', null, bus); tn(NF(n), at + q * 3, l * q * .7, v * .35, 'square', null, bus); if (pelea) tn(NF(n - 12), at, l * q * .9, .06, 'sawtooth', null, bus); }
-    if (s === 0 || s === 10) for (const n of MUS.acordes[bar]) tn(NF(n - 12), at, q * 3, pelea ? .03 : .02, 'triangle', null, bus);
-  } else if (modo === 'cuartel') {
-    if (s % 4 === 0) tn(NF(B - 24), at, q * 3.5, .34, 'triangle', null, bus);
-    if (s === 0) for (const n of MUS.acordes[bar]) tn(NF(n - 12), at, q * 15, .045, 'sawtooth', null, bus);
-    if (s === 6 || s === 14) tn(NF(88 + (bar % 2) * 3), at, .25, .06, 'sine', null, bus);   // el sónar del cuartel
-    if (s === 8 && bar % 2) nz(at, .3, { f: 600, q: 4, vol: .04 }, bus);
-  } else if (modo === 'cafe') {
-    if (s % 4 === 0) tn(NF(B - 12 + [0, 7, 12, 7][s / 4]), at, q * 3.5, .2, 'triangle', null, bus);
-    if (s % 4 === 2) nz(at, .12, { type: 'highpass', f: 5000, vol: .03, atk: .04 }, bus);   // escobillas
-    if (s === 0 || s === 6) for (const n of MUS.acordes[bar]) tn(NF(n + 7), at, q * 5, .022, 'sine', null, bus);
-    const s2 = (bar % 2) * 16 + s; for (const [d, n, l] of MUS.riff) if (d === s2 && d % 4 === 0) tn(NF(n + 12), at, l * q * 1.4, .04, 'sine', null, bus);
-  }
-}
-function musTick() {
-  if (!sOK()) return; const ac = AU2.ac, modo = musModo(), q = 60 / MUS.BPM[modo || 'paseo'] / 4;
-  AU2.mus.gain.setTargetAtTime(modo ? MUS.vol : 0, ac.currentTime, .2);
-  if (AU2.nextT < ac.currentTime) AU2.nextT = ac.currentTime + .05;
-  while (AU2.nextT < ac.currentTime + .2) { if (modo) musPaso(AU2.nextT, AU2.step, AU2.mus, modo); AU2.nextT += q; AU2.step++; }
-}
 /* ---------- el ambiente de cada zona: lechos de ruido filtrado (tráfico, río, mar, pájaros), en su propio bus ---------- */
 const AMB = { node: null, kind: '' };
 function ambTick(kind) {
@@ -117,17 +81,22 @@ function sfxCoge() { if (!sOK()) return; const at = auT(); [76, 81, 88].forEach(
 function sfxCaso() { if (!sOK()) return; const at = auT(); [[0, 64], [.12, 67], [.24, 71], [.36, 76], [.62, 74], [.74, 76]].forEach(([d, n]) => tn(NF(n), at + d, .3, .1, 'square')); tn(NF(40), at, 1, .2, 'sawtooth'); }
 function sfxSello() { if (!sOK()) return; const at = auT(); tn(90, at, .15, .4, 'sine', 50); nz(at, .08, { type: 'lowpass', f: 1500, vol: .3 }); }
 function sfxZambullida() { if (!sOK()) return; const at = auT(); nz(at, .5, { type: 'lowpass', f: 1500, f2: 300, vol: .3 }); for (let k = 0; k < 6; k++) tn(500 + k * 120, at + .15 + k * .07, .1, .04, 'sine', 900 + k * 100); }
+/* el chorro dispara (un «pfiu» de agua) y el nubarrón descarga (un chaparrón corto) */
+function sfxChorro() { if (!sOK()) return; const at = auT(); tn(700, at, .16, .08, 'sine', 1500); nz(at, .18, { f: 2400, f2: 1200, q: 1.5, vol: .08 }); }
+function sfxLluvia() { if (!sOK()) return; const at = auT(); nz(at, 1.3, { type: 'highpass', f: 3000, vol: .07, atk: .15 }); for (let k = 0; k < 10; k++) tn(1800 + hsh(k, 4) * 1600, at + k * .12, .04, .02, 'sine', 900); }
+/* el respingo de un vecino al ver a Ramiro de agente */
+function sfxSorpresa() { if (!sOK()) return; const at = auT(); tn(NF(79), at, .09, .1, 'square'); tn(NF(86), at + .08, .2, .1, 'square'); nz(at, .15, { f: 2000, f2: 4000, q: 1, vol: .05 }); }
 function sfxMiga() { if (!sOK()) return; const at = auT(); tn(900, at, .15, .05, 'square', 1500); }
 function sfxBoom() { if (!sOK()) return; const at = auT(); tn(90, at, .5, .5, 'sine', 35); nz(at, .5, { type: 'lowpass', f: 2000, f2: 200, vol: .4 }); }
 /* ---------- medir el volumen: graba la música y una ráfaga de golpes sin tiempo real ---------- */
 window.__renderAudio = async (seg = 20, conFx = true, modo = 'pelea') => {
-  const sr = 44100, oac = new OfflineAudioContext(1, sr * seg, sr), saved = { ...AU2 };
-  Object.assign(AU2, auGraph(oac), { on: true }); AU2.mus.gain.value = MUS.vol;
-  const q = 60 / MUS.BPM[modo] / 4; for (let st = 0; st * q < seg - .3; st++) musPaso(.05 + st * q, st, AU2.mus, modo);
+  const sr = 44100, oac = new OfflineAudioContext(1, sr * seg, sr), saved = { ...AU2 }; AU2.grabando = true;   // el bucle de la música en vivo no debe escribir en la grabación
+  Object.assign(AU2, auGraph(oac), { on: true }); const C = CANC[modo]; AU2.mus.gain.value = MUS.vol * C.g; AU2.sfx.gain.value = .9;
+  const q = cancQ(C); for (let st = 0; st * q < seg - .3; st++) cancPaso(C, .05 + st * q, st);
   const fx = [sfxGolpe, () => sfxGolpe(2), sfxPloc, () => sfxPloc(2), sfxSwing, sfxSalto, sfxCuac, sfxHielo, sfxPfff, sfxStrike, sfxEmbiste, sfxBrum, sfxChapoteo];
   let t = 1; while (conFx && t < seg - 1) { AU2.tOver = t; fx[Math.floor(t * 7) % fx.length](); t += .35 + (Math.floor(t * 13) % 3) * .2; }
   AU2.tOver = null;
-  const buf = await oac.startRendering(); Object.assign(AU2, saved);
+  const buf = await oac.startRendering(); Object.assign(AU2, saved, { grabando: false });
   const d = buf.getChannelData(0); let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v));
   /* a WAV de 16 bits en base64, para medirlo fuera con ffmpeg (ebur128) */
   const n = d.length, ab = new ArrayBuffer(44 + n * 2), dv = new DataView(ab), w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
@@ -139,7 +108,10 @@ window.__renderAudio = async (seg = 20, conFx = true, modo = 'pelea') => {
 /* ---------- prueba de todos los efectos (sin errores) ---------- */
 window.__audioTest = () => { auInit2(); const err = [];
   const casos = [[sfxSwing, 1], [sfxSwing, 2], [sfxGolpe, 1], [sfxGolpe, 2], [sfxPloc, .4], [sfxPloc, 1], [sfxPloc, 2], [sfxChapoteo], [sfxSalto], [sfxAterriza], [sfxCuac], [sfxCae], [sfxAgarre],
-    [sfxEmbiste, 's'], [sfxEmbiste, 'n'], [sfxEmbiste, 'g'], [sfxBrum], [sfxHielo], [sfxHielo, .5], [sfxPfff], [sfxStrike], [sfxNo], [sfxMoneda], [sfxRound], [sfxOleada], [sfxTic, 5], [sfxTic, 2], [sfxOver], [sfxPajaro], [sfxBleep, 'rosa'], [sfxBleep, 'ramiro'], [sfxPuerta], [sfxCoge], [sfxCaso], [sfxSello], [sfxZambullida], [sfxMiga], [sfxBoom]];
+    [sfxEmbiste, 's'], [sfxEmbiste, 'n'], [sfxEmbiste, 'g'], [sfxBrum], [sfxHielo], [sfxHielo, .5], [sfxPfff], [sfxStrike], [sfxNo], [sfxMoneda], [sfxRound], [sfxOleada], [sfxTic, 5], [sfxTic, 2], [sfxOver], [sfxPajaro], [sfxBleep, 'rosa'], [sfxBleep, 'ramiro'], [sfxPuerta], [sfxCoge], [sfxCaso], [sfxSello], [sfxZambullida], [sfxMiga], [sfxBoom], [sfxSorpresa], [sfxChorro], [sfxLluvia]];
   for (const [f, a] of casos) try { a === undefined ? f() : f(a); } catch (e) { err.push(f.name + '(' + a + '): ' + e.message); }
-  try { for (const m of Object.keys(MUS.BPM)) for (let s = 0; s < 64; s++) musPaso(AU2.ac.currentTime + s * .01, s, AU2.mus, m); } catch (e) { err.push('musPaso: ' + e.message); }
-  return { n: casos.length + 1, err }; };
+  /* cada canción entera, compás a compás (sin que suene: en un contexto que no se escucha) */
+  const oac = new OfflineAudioContext(1, 4410, 44100), saved = { ...AU2 }; Object.assign(AU2, auGraph(oac), { on: true });
+  for (const [id, C] of Object.entries(CANC)) try { for (let st = 0; st < C.len * C.bar; st++) cancPaso(C, .01, st); } catch (e) { err.push('canción ' + id + ': ' + e.message); }
+  Object.assign(AU2, saved);
+  return { n: casos.length + Object.keys(CANC).length, err }; };

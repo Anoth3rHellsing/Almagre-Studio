@@ -99,11 +99,19 @@ function hudArchivo() {
 const MANDOS = [['MOVER', 'FLECHAS / WASD'], ['HABLAR, ENTRAR', 'E / ENTER'], ['GOLPE', 'J / Z · TRES: COMBO CON GANCHO'], ['SALTO', 'K / X / ESPACIO · +GOLPE: PATADA'],
   ['CARRERILLA', 'DOS TOQUES A UN LADO + GOLPE'], ['COZ', 'ATRÁS + GOLPE'], ['GIRO', 'L / C'], ['AGARRAR', 'ANDA CONTRA UNA GOTA · GOLPE: LANZARLA'], ['MIGAS', 'I (CUANDO TE LAS DÉ LA TETERA)'],
   ['PERIÓDICO', 'N (CUANDO LO TENGAS)'], ['ARCHIVO', 'TAB'], ['PAUSA', 'P / ESC']];
+/* el volumen: diez casillas (encendidas hasta el nivel) y el número */
+function volBarra(x, y, p, n, sel) { for (let i = 0; i < 10; i++) { ctx.fillStyle = '#000'; ctx.fillRect(x + i * 5 * p + p, y + p, 4 * p, 7 * p); ctx.fillStyle = i < n ? (sel ? '#ffd84a' : '#d8d0c0') : 'rgba(255,255,255,.18)'; ctx.fillRect(x + i * 5 * p, y, 4 * p, 7 * p); }
+  return txt(n ? String(n) : 'NO', x + 52 * p, y, p, sel ? '#ffd84a' : '#d8d0c0') + 52 * p; }
 function hudPausa() {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(10,8,14,.8)'; ctx.fillRect(0, 0, W, H);
-  const p = hpx(1.15); txt('PAUSA', W / 2, H * .08, Math.round(H / 110), '#ffd84a', { align: 'c' });
-  MANDOS.forEach(([a, b], i) => { txt(a, W * .14, H * .2 + i * 12 * p, p, '#ffd84a'); txt(b, W * .14 + 16 * 6 * p, H * .2 + i * 12 * p, p, '#ffffff'); });
-  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB MIGAS', W / 2, H * .85, hpx(.95), 'rgba(255,255,255,.7)', { align: 'c' });
+  const p = hpx(1.15), x0 = W * .14, xb = x0 + 16 * 6 * p; txt('PAUSA', W / 2, H * .06, Math.round(H / 110), '#ffd84a', { align: 'c' });
+  const C = CANC[musModo()]; if (C && VOL.mus) txt('SONANDO: ' + C.nombre, W / 2, H * .06 + 12 * Math.round(H / 110), hpx(.95), '#bfe8ff', { align: 'c' });
+  let y = H * .23;
+  [['MÚSICA', 'mus'], ['EFECTOS', 'sfx']].forEach(([a, k], i) => { const sel = PAUSA.i === i; if (sel) txt('▶', x0 - 9 * p, y, p, '#ffd84a'); txt(a, x0, y, p, sel ? '#ffd84a' : '#d8d0c0'); const w = volBarra(xb, y, p, VOL[k], sel);
+    if (sel) txt(TOUCH ? 'CRUCETA' : 'FLECHAS', xb + w + 6 * p, y, p, 'rgba(255,255,255,.55)'); y += 12 * p; });
+  y += 6 * p;
+  MANDOS.forEach(([a, b], i) => { txt(a, x0, y + i * 11 * p, p, '#ffd84a'); txt(b, xb, y + i * 11 * p, p, '#ffffff'); });
+  txt('MANDO: A SALTO · X GOLPE · B GIRO · Y HABLAR · RB MIGAS', W / 2, H * .95, hpx(.95), 'rgba(255,255,255,.7)', { align: 'c' });
   ctx.restore(); T0();
 }
 /* la portada: el parque al amanecer con el pato del estanque */
@@ -113,8 +121,11 @@ function hudPortada() {
   const p = Math.round(H / 80); txt('ARCHIVOS DE A.G.U.A.', W / 2, H * .1, p, '#bfe8ff', { align: 'c' });
   txt('EL PRIMER AÑO DE RAMIRO LAGOS', W / 2, H * .1 + 14 * p, hpx(1.8), '#ffd84a', { align: 'c' });
   const ops = MENU.ops(), q = hpx(1.6);
-  ops.forEach((o, i) => { const sel = i === MENU.i; txt((sel ? '▶ ' : '  ') + o[0], W / 2, H * .66 + i * 14 * q, q, sel ? '#ffd84a' : 'rgba(255,255,255,.8)', { align: 'c' }); });
-  txt(TOUCH ? 'TOCA PARA EMPEZAR · CON SONIDO' : 'FLECHAS Y ENTER · CON SONIDO', W / 2, H * .9, hpx(1.05), 'rgba(255,255,255,.8)', { align: 'c' });
+  ops.forEach((o, i) => { const sel = i === MENU.i, y = H * .62 + i * 13 * q;
+    if (!o[2]) { txt((sel ? '▶ ' : '  ') + o[0], W / 2, y, q, sel ? '#ffd84a' : 'rgba(255,255,255,.8)', { align: 'c' }); return; }
+    /* las filas del volumen, más pequeñas: nombre a la izquierda del centro y las casillas a la derecha */
+    const r = hpx(1.1), yy = y + 3 * r; txt((sel ? '▶ ' : '  ') + o[0], W / 2 - 4 * r, yy, r, sel ? '#ffd84a' : 'rgba(255,255,255,.7)', { align: 'r' }); volBarra(W / 2 + 2 * r, yy, r, VOL[o[2]], sel); });
+  txt(TOUCH ? 'TOCA PARA EMPEZAR · CON SONIDO' : 'FLECHAS Y ENTER · CON SONIDO', W / 2, H * .93, hpx(1.05), 'rgba(255,255,255,.8)', { align: 'c' });
   ctx.restore(); T0();
 }
 /* los créditos del final del año (y se sigue jugando) */

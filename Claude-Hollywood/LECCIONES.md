@@ -1292,10 +1292,22 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **El bot también se equivoca.** Usaba la lista de cosas cercanas del paso anterior, que un diálogo había dejado vieja. Tenía que pedirla de nuevo (`cosasZona()`).
 - **`pkill -f texto` se lleva por delante el comando que lo contiene** si el texto aparece en él.
 - **Lo que el modo de una pantalla prestada pide de su película.** La pantalla de misión del cuartel en modo `mapa` lee `SC2` de *Licencia para graznar*. `cuScreen` acepta una función que pinta: con ella van los expedientes del año.
-- **El volumen por modo de música.** Paseo −16,9 LUFS, pelea con golpes −14,5, café −18,2 y cuartel −20,3 (subido desde −22,8: por debajo de −20 se pierde), pico 0,95. `__renderAudio(seg, conFx, modo)` graba cada modo.
+- **El volumen por modo de música.** Paseo −16,9 LUFS, pelea con golpes −14,5, café −18,2 y cuartel −20,3 (subido desde −22,8: por debajo de −20 se pierde), pico 0,95. `__renderAudio(seg, conFx, modo)` graba cada modo. *(Ojo: estas cifras llevaban encima la música de la portada; ver la segunda vuelta.)*
 - **Verificado:**
   - la partida entera por el bot (5 expedientes, unos 14 minutos de juego, una caída con vuelta al cuartel), sin errores;
   - 39 efectos y los cuatro modos de música;
   - guardar y «Continuar»;
   - teclado real, ventana de 560 px y móvil emulado;
   - unos 32 ms por cuadro en CPU sin GPU.
+
+### Segunda vuelta: una canción por zona, el tema de Ramiro en las peleas, vecinos que se asustan, enemigos nuevos y volumen
+- **Grabar sin tiempo real con el bucle en vivo encendido mezcla las dos cosas.** `__renderAudio` cambia el contexto de audio global por un `OfflineAudioContext`; mientras graba, `requestAnimationFrame` sigue llamando a `musTick`, que ve ese contexto y le programa la música de lo que esté en pantalla (la portada). Las medidas de la primera vuelta salían con la portada encima. **Regla: al cambiar el contexto global para grabar, todo programador en vivo se calla** (aquí, `AU2.grabando`). Se nota porque dos canciones con la misma ganancia miden distinto según el orden.
+- **Una canción = bpm, pasos por pulso, pasos por compás y una función por paso.** Con tres pasos por pulso salen gratis el swing (la calle) y el 6/8 (la giga de la Ribera); con dos y seis por compás, el vals. `vuelta` dice a qué compás vuelve al repetir, así la intro de la pelea no se repite. Al cambiar de canción se empieza por el compás 0: cada pelea arranca con su intro.
+- **Una versión extendida se construye con secciones, no alargando el riff.** El tema de *Licencia para graznar* (cuatro compases) da 24: intro con el acorde de espías, A, A doblada con acordes a contratiempo, una B nueva (Lam · Do · Re · Si7), un puente que sube por cromatismos hasta el fa (que lleva al riff un tono más arriba) y un final con paradas. El espectrograma (`showspectrumpic`) confirma la forma sin oírla.
+- **Igualar canciones en LUFS pide dos pasadas.** El compresor no es lineal: bajar 3 dB la entrada baja menos la salida. Medido: canciones de paseo −16,2 a −17 LUFS, Molienda −18, la Reserva −18 (ambiente), el cuartel −20, la pelea con golpes −14,3, pico 0,95.
+- **Una familia de enemigos es una sola entidad con variante.** Barro, granizo, chorro y nubarrón son gotas con `g.v`: comparten golpes, combo, agarre, charcos y oleadas; cada una cambia solo lo suyo (vida, velocidad, cómo ataca, cómo muere). El nubarrón flota a la altura de un salto: la comprobación de altura de los golpes ya obliga a la patada en el aire, sin código nuevo. Las migas no miran la altura, así que también lo bajan (y está bien).
+- **Un enemigo que espera debe tener un final.** El charco que mira se levanta cuando Ramiro pasa cerca o, si no, a los 6 s: si no, la oleada podía quedarse esperando para siempre.
+- **El bot aprende cada enemigo nuevo.** Con el nubarrón se quedaba debajo dando puñetazos al aire; con los charcos, quieto (no son golpeables). Ahora salta y patea lo que está alto y se acerca a los charcos.
+- **Un aviso que no para el juego tiene que verse.** El primer bocadillo de los vecinos salía debajo del cartel de la zona, o de un vecino fuera de cuadro. Espera a que acabe el cartel y a que el vecino esté dentro del cuadro.
+- **El volumen del jugador, aparte de la partida.** Música y efectos de 0 a 10 (2 dB por punto, el 8 es la mezcla medida) en su propia clave de `localStorage`: borrar la partida no cambia el volumen.
+

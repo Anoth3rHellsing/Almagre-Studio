@@ -29,7 +29,7 @@ const RECORTES = [
 ];
 /* los patitos: [zona, x, y, z] */
 const PATITOS = [['molienda', -150, 105, 700], ['playa', 1750, 0, 980], ['ribera', -1950, 0, 900]];
-const PROGRESO0 = () => ({ casos: { '001': 'abierto', '002': 'bloqueado', '003': 'bloqueado', '004': 'bloqueado', '005': 'bloqueado' }, f: { recortes: [], patitos: [], migas: 0 } });
+const PROGRESO0 = () => ({ casos: { '001': 'abierto', '002': 'bloqueado', '003': 'bloqueado', '004': 'bloqueado', '005': 'bloqueado' }, f: { recortes: [], patitos: [], migas: 0, vistos: {} } });
 let PRG = PROGRESO0();
 const caso = id => PRG.casos[id];
 function abreCaso(id) { if (PRG.casos[id] === 'bloqueado') { PRG.casos[id] = 'abierto'; } }
@@ -60,7 +60,54 @@ function objetivo() {
    cada cosa: { x, z, y, rz, label, accion(), actor? (para dibujarla), who? (un vecino) } */
 function npc(id, x, z, f = {}, o = {}) {
   return { x, z, y: o.y || 0, who: id, label: o.label || `HABLAR CON ${ELENCO[id].nombre.split(' ')[0].toUpperCase()}`, rz: o.rz, accion: o.accion,
-    actor: { z, draw: () => { const R = G.R, ff = { blink: blinkAt(G.t, x * .01 + z), ...f }; pxShadow(id, x, z, o.y || 0); pxDraw(id, ff, x, o.y || 0, z, { flip: o.flip ?? (R.x < x) }); } } };
+    actor: { z, draw: () => { const R = G.R, ff = { blink: blinkAt(G.t, x * .01 + z), ...f }, su = G.rt - ((G.susto || {})[id] ?? -9), y0 = o.y || 0;
+      /* el susto al ver a Ramiro de agente: un respingo, los ojos como platos y un «!» */
+      const hop = su < .4 ? Math.sin(su / .4 * PI) * 22 : 0; if (su < 1.8) { ff.wide = true; ff.mouthO = su < 1; ff.blink = false; }
+      pxShadow(id, x, z, y0); pxDraw(id, ff, x, y0 + hop, z, { flip: o.flip ?? (R.x < x) });
+      if (su < 1.1 && Math.floor(su * 8) % 2 === 0) { const q = devAt(x, y0 + hop + cabeza(id) + 12, z), px = Math.max(2, Math.round(H / 120)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+        pxText(ctx, '!', q[0] - 2 * px + px, q[1] - 7 * px + px, px, '#000'); pxText(ctx, '!', q[0] - 2 * px, q[1] - 7 * px, px, '#ffd84a'); ctx.restore(); T0(); } } } };
+}
+/* la altura de la cabeza de un vecino (en unidades de escena), para el «!» y los bocadillos */
+const cabeza = id => ELENCO[id].cell * elencoCanvas(id, {}).height;
+/* ---------- los que ya conocían al pato del estanque ----------
+   Nadie en Almagre sabía que Ramiro fuera agente (ni él). La primera vez que le ven con la gabardina y la fedora se llevan
+   un susto o sueltan una broma, en un bocadillo que no para el juego; Ramiro contesta. Se apunta en PRG.f.vistos. */
+const SORPRESA = {
+  teo: ['¿¡Ramiro!? ¿Gabardina? ¿Sombrero? ...Esto lo cuento en la cocina.', 'Cuac.'],
+  anselmo: ['Cuarenta años echándote migas, Ramiro, ¿y ahora me sales detective?', 'Cuac.'],
+  ivan: ['¿El pato del estanque, de gabardina? Me jubilo. Hoy mismo.', 'Lagos. Ramiro Lagos.'],
+  lucia: ['¡El pato del parque va de espía! Lo subo y me hago viral... Vaya. Sin cobertura.', 'Cuac.'],
+  severino: ['Doy fe de que es el pato del estanque. Y de que lleva gabardina. Lo que no doy es crédito.', 'Cuac.'],
+  ines: ['¿Ramiro? ¿Vas de boda? ...¿De servicio? ¿TÚ?', 'Cuac.'],
+  fermin: ['¡AAAH! ¡Un pato con gabardina! ...Ah, eres tú, Ramiro. ...¡AAAH! ¡ERES TÚ!', 'Cuac.'],
+  valeria: ['¿Ramiro? ¿El de las migas de la terraza? ¡Si pareces de cine negro!', 'Lagos. Ramiro Lagos.'],
+  nora: ['¡Niños, mirad, el pato del estanque! ...¿De uniforme? Esto no venía en el temario.', 'Cuac.'],
+  mateo: ['Ramiro, ¿tú no venías a mirar cómo no pico nada? ¿Y ahora pescas delincuentes?', 'Cuac.'],
+  hortensia: ['¿Ramiro? Mis plantas cambian de hoja. Tú, por lo visto, de gabardina.', 'Cuac.'],
+  aguada: ['¡Ramiro! Te han cambiado el sprite: gabardina beige y fedora. Te queda bien.', 'Cuac.'],
+};
+function sorpresaTick(cs) {
+  const R = G.R, V = PRG.f.vistos || (PRG.f.vistos = {}); if (R.coat !== 'beige' || G.enc || !R.alive || G.llegada && G.rt - G.llegada.t0 < 2.6) return;
+  for (const c of cs) { if (!c.who || !SORPRESA[c.who] || V[c.who] || Math.abs(c.x - R.x) > 380 || Math.abs(c.z - R.z) > 260) continue;
+    const q = devAt(c.x, 0, c.z); if (q[0] < W * .12 || q[0] > W * .88) continue;   // que se le vea en el cuadro
+    V[c.who] = true; (G.susto || (G.susto = {}))[c.who] = G.rt; sfxSorpresa(); guarda();
+    const [dice, contesta] = SORPRESA[c.who], d1 = 2.4 + dice.length / 22, t1 = G.rt + .45;
+    G.bocas.push({ who: c.who, x: c.x, z: c.z, y: c.y + cabeza(c.who) + 14, s: limpiaTxt(dice), t0: t1, dur: d1 });
+    G.bocas.push({ who: 'ramiro', s: limpiaTxt(contesta), t0: t1 + d1 - .3, dur: 1.6 });
+    return; }
+}
+/* los bocadillos: blancos, con rabito hacia quien habla; sin parar el juego */
+function bocadillosDraw() {
+  G.bocas = G.bocas.filter(b => G.rt < b.t0 + b.dur); if (enDialogo()) return;
+  for (const b of G.bocas) { const a = G.rt - b.t0; if (a < 0) continue;
+    const R = G.R, q = b.who === 'ramiro' ? devAt(R.x, R.y + 74, R.z) : devAt(b.x, b.y, b.z), p = hpx(.95), L = partirLineas(b.s, 26), w = Math.max(...L.map(l => l.length)) * 6 * p + 10 * p, h = L.length * 10 * p + 8 * p;
+    const x = Math.round(clamp(q[0] - w / 2, 8, W - w - 8)), y = Math.round(clamp(q[1] - h - 8 * p, 8, H * .75)), al = clamp(a / .12) * clamp((b.dur - a) / .25), k = 1 + .15 * Math.exp(-a * 18);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = al; ctx.translate(x + w / 2, y + h); ctx.scale(k, k); ctx.translate(-(x + w / 2), -(y + h));
+    ctx.fillStyle = '#000'; ctx.fillRect(x - p, y - p, w + 2 * p, h + 2 * p); ctx.fillStyle = '#fbf7ec'; ctx.fillRect(x, y, w, h);
+    const tx = clamp(q[0], x + 4 * p, x + w - 8 * p); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(tx - p, y + h); ctx.lineTo(tx + 5 * p, y + h); ctx.lineTo(tx, y + h + 7 * p); ctx.fill();
+    ctx.fillStyle = '#fbf7ec'; ctx.beginPath(); ctx.moveTo(tx, y + h - p); ctx.lineTo(tx + 4 * p, y + h - p); ctx.lineTo(tx + p, y + h + 4 * p); ctx.fill();
+    L.forEach((l, i) => txt(l, x + 5 * p, y + 5 * p + i * 10 * p, p, b.who === 'ramiro' ? '#7a4a14' : '#1a1a26', { sombra: false }));
+    ctx.restore(); T0(); }
 }
 function cosaBrillo(x, y, z, col = '255,240,180') { const p = PJ(x, -y, z), s = PS(z), k = .6 + .4 * Math.sin(G.t * 5 + x); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const r = 26 * s * k, gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gr.addColorStop(0, `rgba(${col},.85)`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r);
   ctx.strokeStyle = `rgba(${col},${.8 * k})`; ctx.lineWidth = Math.max(1, 2 * s); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + G.t * 2; ctx.beginPath(); ctx.moveTo(p[0] + Math.cos(a) * r * .4, p[1] + Math.sin(a) * r * .4); ctx.lineTo(p[0] + Math.cos(a) * r * 1.1, p[1] + Math.sin(a) * r * 1.1); ctx.stroke(); } ctx.restore(); }
@@ -85,9 +132,10 @@ function cosasZona() {
     if (c['003'] === 'abierto' && F.patitos.length === 3) L.push({ x: 3000, z: 640, label: 'DEJAR A LOS PATITOS EN EL AGUA', actor: { z: 660, draw: () => cosaBrillo(3000, 6, 700, '200,240,255') }, accion: () => {
       PRG.f.casoPatitos = 'cerrado'; G.siguen = 0; decir([['patito', '¡Pío! ¡Pío! ¡Pío!', { quack: true }], ['ramiro', 'Cuac.', { quack: true }], ['narr', 'LOS TRES PATITOS NADAN OTRA VEZ EN SU ESTANQUE.']], () => cierraCaso('003')); } });
     L.push({ x: 6600, z: 450, label: 'ENTRAR EN EL INVERNADERO', rz: 40, actor: null, accion: () => { sfxPuerta(); cambiaZona('reserva', 0, 340); } });
-    if (G.hora < 12) L.push(npc('teo', 2200, 600, { clogs: true, top: 'cuaderno', cup: true }, { accion: () => decir(c['001'] === 'cerrado' ? [['teo', '¡Buenos días, Ramiro! ...¿Gabardina? ¿Y ese sombrero?', { happy: true }], ['ramiro', 'Cuac.'], ['teo', '¡Te queda genial! ¡Me voy, que llego tarde a la cocina!', { wide: true }]]
+    if (G.hora < 12) L.push(npc('teo', 2200, 600, { clogs: true, top: 'cuaderno', cup: true }, { accion: () => decir(F.coat ? [['teo', '¡Buenos días, agente Ramiro!', { happy: true }], ['ramiro', 'Lagos. Ramiro Lagos.'], ['teo', '¡Te queda genial! ¡Me voy, que llego tarde a la cocina!', { wide: true }]]
       : [['teo', '¡Buenos días, Ramiro! ¡Buenos días, patitos!', { happy: true }], ['ramiro', 'Cuac.'], ['teo', '...Lo mismo digo.', { tired: true }]]) }));
-    L.push(npc('anselmo', 5200, 470, {}, { accion: () => decir([['anselmo', 'Paseo por aquí todas las mañanas desde hace cuarenta años.'], ['anselmo', 'Nunca había visto a un pato con sombrero. Será la moda.']]) }));
+    L.push(npc('anselmo', 5200, 470, {}, { accion: () => decir(F.coat ? [['anselmo', 'Paseo por aquí todas las mañanas desde hace cuarenta años.'], ['anselmo', 'Y nunca había visto a un pato con sombrero. Será la moda.']]
+      : [['anselmo', '¡Buenos días, Ramiro! Hoy no traigo migas.'], ['anselmo', 'El médico dice que engordan. A los patos.']]) }));
   }
   if (z === 'cuartel') {
     L.push({ x: -440, z: 600, label: 'SUBIR AL ESTANQUE', rz: 80, actor: null, accion: () => { sfxZambullida(); cambiaZona('parque', 3420, 560); } });
@@ -103,7 +151,8 @@ function cosasZona() {
   }
   if (z === 'calle') {
     L.push({ x: CA.END - 230, z: 640, label: 'CRUZAR A MOLIENDA', rz: 50, actor: null, accion: () => { sfxPuerta(); cambiaZona('molienda', -480, 540); } });
-    L.push(npc('ivan', 6000, 600, {}, { accion: () => decir([['ivan', 'Iván Salcedo, repartidor de leche. ¿Un pato con gabardina?'], ['ivan', 'Llevo veinte años repartiendo. Ya lo he visto todo. ...Bueno, casi todo.']]) }));
+    L.push(npc('ivan', 6000, 600, {}, { accion: () => decir(F.coat ? [['ivan', 'Llevo veinte años repartiendo leche. Ya lo he visto todo.'], ['ivan', '...Bueno, casi todo. Lo del sombrero es nuevo.']]
+      : [['ivan', '¿Ramiro? ¿Tan lejos del estanque?'], ['ivan', 'Vuelve, hombre, que te pierdes. Y cuidado con las bicis.']]) }));
     L.push(npc('lucia', 7700, 610, {}, { accion: () => decir(c['004'] === 'abierto' && !PRG.f.goteras ? [['lucia', '¿Vas a Molienda? Hoy el café sabe a gotera.'], ['lucia', 'Valeria está que trina. Cruza la calle, está justo enfrente.']] : [['lucia', 'Llego tarde a clase. Como siempre.']]) }));
   }
   if (z === 'molienda') {
@@ -181,15 +230,21 @@ function finalDelAno() {
     () => { PRG.f.final = true; cierraCaso('005'); G.creditos = { t0: G.rt }; guarda(); });
 }
 /* ---------- los encuentros: oleadas de gotas que caen del techo, saltan de la fuente o suben del río ---------- */
+/* las olas se escriben con el nombre de cada enemigo: [tamaño, variante, de dónde sale (si no, el del encuentro)] */
+const ENEM = { s: [GK.s, 'agua'], n: [GK.n, 'agua'], g: [GK.g, 'agua'], barro: [GK.n, 'barro'], barroG: [GK.g, 'barro'], granizo: [.6, 'granizo', 'cielo'],
+  chorro: [GK.n, 'chorro'], nube: [1, 'nube'], charco: [GK.n, 'agua', 'charco'] };
+/* la primera vez que sale cada uno, una pista */
+const PISTA = { chorro: '¡CHORRITOS! SALTA SU AGUA O DEVUÉLVELA DE UN GOLPE', granizo: '¡GRANIZO! RUEDA MUY DEPRISA: SALTA Y RÓMPELO', nube: '¡NUBARRÓN! PATADA EN EL AIRE (O MIGAS) PARA BAJARLO',
+  barro: '¡GOTAS DE BARRO! MÁS DURAS, Y SU CHARCO FRENA', charco: '¡OJO CON LOS CHARCOS: ALGUNOS MIRAN!' };
 const ENCUENTROS = {
-  entreno: { zona: 'cuartel', olas: [[GK.n, GK.n], [GK.n, GK.n, GK.s, GK.s]], de: 'tanque', titulo: ['ENTRENAMIENTO', 'J: GOLPE · K: SALTO · L: GIRO'],
+  entreno: { zona: 'cuartel', olas: [['n', 'n'], ['n', 'n', 's', 's']], de: 'tanque', titulo: ['ENTRENAMIENTO', 'J: GOLPE · K: SALTO · L: GIRO'],
     fin: () => decir([['tetera', '¡Bravo, cielo!', { happy: true }], ['rosa', 'No está mal. Tiene tres expedientes en el archivo (TAB).'], ['rosa', 'La fuente de la plaza, unos patitos perdidos y unas goteras en Molienda.'], ['ramiro', 'Cuac.']],
       () => { cierraCaso('001'); ['002', '003', '004'].forEach(abreCaso); G.hora = 10.5; G.pantalla = pantallaExpedientes; guarda(); }) },
-  fuente: { zona: 'plaza', olas: [[GK.n, GK.n, GK.n], [GK.n, GK.n, GK.s, GK.s, GK.n]], de: 'fuente', titulo: ['LA FUENTE', '¡PELEA!'],
+  fuente: { zona: 'plaza', olas: [['n', 'n', 'n'], ['n', 'chorro', 'n', 'chorro', 's']], de: 'fuente', titulo: ['LA FUENTE', '¡PELEA!'],
     fin: () => { PRG.f.fuenteGotas = true; guarda(); decir([['severino', 'Doy fe: se han ido. Pero la fuente sigue llorando.'], ['narr', 'LA LLAVE DE PASO ESTÁ DELANTE DEL PILÓN.']]); } },
-  goteras: { zona: 'molienda', olas: [[GK.n, GK.n, GK.s], [GK.n, GK.n, GK.g]], de: 'techo', titulo: ['GOTERAS', '¡PELEA!'],
-    fin: () => { PRG.f.goteras = true; guarda(); decir([['valeria', '¡Ya no llueve!', { happy: true }], ['narr', 'HABLA CON VALERIA.']]); } },
-  crecida: { zona: 'ribera', olas: [[GK.n, GK.n, GK.n, GK.n], [GK.n, GK.s, GK.s, GK.g], [GK.g, GK.n, GK.n, GK.g]], de: 'rio', titulo: ['LA CRECIDA', '¡PELEA!'],
+  goteras: { zona: 'molienda', olas: [['charco', 'charco', 'n'], ['n', 'nube', 'n'], ['g', 'charco']], de: 'techo', titulo: ['GOTERAS', '¡PELEA!'],
+    fin: () => { PRG.f.goteras = true; guarda(); decir([['valeria', '¡Ya no llueve! Ni siquiera esa nube de la cafetera.', { happy: true }], ['narr', 'HABLA CON VALERIA.']]); } },
+  crecida: { zona: 'ribera', olas: [['barro', 'barro', 'n', 'barro'], ['granizo', 'granizo', 'granizo', 'chorro', 'g'], ['barroG', 'chorro', 'nube', 'barro', 'g']], de: 'rio', titulo: ['LA CRECIDA', '¡PELEA!'],
     fin: () => { PRG.f.crecida = true; G.zonaOpt.ribera = { mud: .6 }; G.hora = 20.4; guarda(); decir([['narr', 'EL RÍO SE CALMA Y VUELVE A SU CAUCE. EN EL BARRO HAY UNA ARANDELA DE LATÓN CON UNA GOTA GRABADA.'], ['ramiro', 'Cuac.', { angry: true }], ['narr', 'VUELVE AL CUARTEL: ROSA TE ESPERA.']]); } },
 };
 function empiezaEncuentro(id, olas) {
@@ -199,31 +254,43 @@ function empiezaEncuentro(id, olas) {
 }
 function siguienteOla() {
   const N = G.enc; N.ola++; const ola = N.E.olas[N.ola];
-  ola.forEach((k, i) => G.spawnQ.push({ t: G.t + .9 + i * .5, k, de: N.E.de }));
+  ola.forEach((e, i) => G.spawnQ.push({ t: G.t + .9 + i * .5, e, de: N.E.de }));
 }
 function encuentroTick() {
-  for (const q of G.spawnQ) if (!q.done && G.t >= q.t) { q.done = true; gotaDe(q.k, q.de); }
+  for (const q of G.spawnQ) if (!q.done && G.t >= q.t) { q.done = true; enemigoDe(q.e, q.de); }
   G.spawnQ = G.spawnQ.filter(q => !q.done);
   const N = G.enc; if (!N || G.spawnQ.length || gotaVivas().length) return;
   if (N.ola < N.E.olas.length - 1) { G.banner = { s1: `OLEADA ${N.ola + 2}`, s2: '', t0: G.t, t1: G.t + 1.2 }; siguienteOla(); return; }
   G.enc = null; G.slow = .35; G.slowT = G.t; sfxOleada(); G.banner = { s1: '¡DESPEJADO!', s2: '', t0: G.t, t1: G.t + 1.6 }; N.E.fin();
 }
-/* de dónde salen: del techo (caen), de la fuente (saltan del pilón), del río (suben del agua), del tanque de la Tetera */
-function gotaDe(k, de) {
+/* un enemigo por su nombre (ver ENEM), con su pista la primera vez */
+function enemigoDe(e, de) {
+  const [k, v, de2] = ENEM[e] || ENEM.n, B = PRG.f.bestiario || (PRG.f.bestiario = {}), id = e === 'charco' ? 'charco' : v;
+  if (PISTA[id] && !B[id]) { B[id] = true; fxNota(PISTA[id], 2.6); }
+  return gotaDe(k, de2 || de, v);
+}
+/* de dónde salen: del techo o del cielo (caen), de la fuente (saltan del pilón), del río (suben del agua), del tanque de la Tetera,
+   o de un charco del suelo (se quedan tumbados, mirando) */
+function gotaDe(k, de, v = 'agua') {
   const R = G.R, Z = ZN(), r = G.rng, side = r() < .5 ? -1 : 1;
   let x = clamp(R.x + side * (90 + r() * 180), Z.x0, Z.x1), z = Z.z0 + 20 + r() * (Z.z1 - Z.z0 - 40);
   if (de === 'fuente') { x = side * (120 + r() * 200); z = Math.min(Z.z1, 820); }
   if (de === 'rio') z = Z.z1 - r() * 60;
   if (de === 'tanque') { x = clamp(R.x + side * (120 + r() * 120), Z.x0 + 40, 300); }
-  const g = gotaNew(x, z, k, { drop: true }); g.side = Math.sign(x - R.x) || 1;
-  if (de === 'fuente' || de === 'rio') { g.y = 60 + r() * 60; g.vy = 420; }
+  if (de === 'charco') { x = clamp(R.x + side * (170 + r() * 160), Z.x0 + 40, Z.x1 - 40); z = clamp(R.z + (r() - .5) * 80, Z.z0, Z.z1); }
+  if (v === 'nube') { x = clamp(R.x + side * (260 + r() * 100), Z.x0, Z.x1); z = clamp(R.z, Z.z0, Z.z1); }
+  const g = gotaNew(x, z, k, { drop: de !== 'charco', v }); g.side = Math.sign(x - R.x) || 1;
+  if (de === 'charco') gotaSet(g, 'puddle');
+  else if (v !== 'nube' && (de === 'fuente' || de === 'rio')) { g.y = 60 + r() * 60; g.vy = 420; }
   return g;
 }
-/* las goteras sueltas: de vez en cuando, en la calle, caen dos o tres (cuando ya eres agente) */
+/* las goteras sueltas: de vez en cuando, por la calle, cae algo (cuando ya eres agente); cada zona tiene sus visitas */
+const SUELTAS = { plaza: [['n', 'chorro'], ['n', 'n', 's']], calle: [['charco', 'charco', 'n'], ['n', 'n']], parque: [['nube', 'n'], ['n', 'n', 's']],
+  playa: [['granizo', 'granizo', 'granizo'], ['nube', 'granizo', 'granizo']], ribera: [['barro', 'barro'], ['barro', 'n', 's']] };
 function goterasSueltas(dt) {
   if (PRG.casos['001'] !== 'cerrado' || ZN().interior || G.enc || enDialogo() || G.zona === 'ribera' && PRG.casos['005'] === 'abierto' && !PRG.f.crecida) return;
   G.goteraT = (G.goteraT ?? 55) - dt;
-  if (G.goteraT <= 0) { G.goteraT = 70 + G.rng() * 60; const n = 2 + Math.floor(G.rng() * 2); empiezaEncuentro('gotera', [Array(n).fill(GK.n)]); }
+  if (G.goteraT <= 0) { G.goteraT = 70 + G.rng() * 60; const L = SUELTAS[G.zona] || [['n', 'n']]; empiezaEncuentro('gotera', [L[Math.floor(G.rng() * L.length)]]); }
 }
 /* la pantalla de misión del cuartel: los expedientes del año, con su estado (cuScreen admite una función que pinta) */
 function pantallaExpedientes(g, w, h, t) {

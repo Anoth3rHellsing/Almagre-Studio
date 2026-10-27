@@ -13,20 +13,20 @@
    ===================================================================== */
 const ZONAS = {
   ribera: { nombre: 'LA RIBERA', sub: 'A LAS AFUERAS', x0: -2450, x1: 2600, z0: 560, z1: 940, cam: { zc: 740, zoom: 1.5, yc: -60, sy: 180 },
-    der: { a: 'plaza', x: -2950 }, amb: 'rio', musica: 'paseo',
+    der: { a: 'plaza', x: -2950 }, amb: 'rio', musica: 'ribera',
     draw: (t, items) => drawRibera(t, { items, house: 'gone', hour: G.hora, mist: G.hora < 8 ? .5 : 0, fish: true, fireflies: G.hora > 20 ? 1 : 0, ...(G.zonaOpt.ribera || {}) }) },
   plaza: { nombre: 'LA PLAZA MAYOR', sub: 'EL AYUNTAMIENTO', x0: -3000, x1: 3000, z0: 430, z1: 900, block: [[0, 1000, 400]], cam: { zc: 660, zoom: 1.4, yc: -60, sy: 180 },
-    izq: { a: 'ribera', x: 2450 }, der: { a: 'calle', x: 5050 }, amb: 'calle', musica: 'paseo',
+    izq: { a: 'ribera', x: 2450 }, der: { a: 'calle', x: 5050 }, amb: 'calle', musica: 'plaza',
     draw: (t, items) => drawPlaza(t, { items, ren: 1, hour: G.hora, night: clamp((G.hora - 19.5) / 2), lit: .8, ...(G.zonaOpt.plaza || {}) }) },
   calle: { nombre: 'LA CALLE ALMAGRE', sub: 'MOLIENDA, ENFRENTE', x0: 5000, x1: 11300, z0: 470, z1: 640, cam: { zc: 560, zoom: 1.5, yc: -60, sy: 180 },
-    izq: { a: 'plaza', x: 2950 }, der: { a: 'parque', x: 1550 }, amb: 'calle', musica: 'paseo',
+    izq: { a: 'plaza', x: 2950 }, der: { a: 'parque', x: 1550 }, amb: 'calle', musica: 'calle',
     draw: (t, items) => drawCalle(t, { items, teoX: () => G.R.x }) },
   parque: { nombre: 'EL PARQUE DEL INVERNADERO', sub: 'EL ESTANQUE', x0: 1500, x1: 9650, z0: 450, z1: 640, cam: { zc: 545, zoom: 1.5, yc: -60, sy: 180 },
-    izq: { a: 'calle', x: 11250 }, der: { a: 'playa', x: -2550 }, amb: 'parque', musica: 'paseo',
+    izq: { a: 'calle', x: 11250 }, der: { a: 'playa', x: -2550 }, amb: 'parque', musica: 'parque',
     /* el parque no tiene gancho de personajes: se meten en la lista de profundidad antes de llamarlo (su único flush los ordena) */
     draw: (t, items) => { items(put); drawParque(t, { teo: () => ({ hide: true }), duck: patosEstanque, night: G.hora >= 21 || G.hora < 6 }); } },
   playa: { nombre: 'LA PLAYA', sub: 'EL PASEO MARÍTIMO', x0: -2600, x1: 2800, z0: 600, z1: 1100, block: [[900, 1150, 160]], cam: { zc: 850, zcam: 440, zoom: 1.0, yc: -60, sy: 180 },
-    izq: { a: 'parque', x: 9500 }, amb: 'mar', musica: 'paseo',
+    izq: { a: 'parque', x: 9500 }, amb: 'mar', musica: 'playa',
     draw: (t, items) => drawPlaya(t, { items, ren: 1, sunset: clamp((G.hora - 17) / 3), ...(G.zonaOpt.playa || {}) }) },
   molienda: { nombre: 'MOLIENDA RESERVA', sub: 'CAFÉ', interior: true, x0: -540, x1: 700, z0: 440, z1: 600, cam: { zc: 560, zoom: 1.7, yc: -60, sy: 180 }, cx: [-250, 400],
     izq: { a: 'calle', x: CA.END - 230, z: 600, puerta: true }, amb: 'cafe', musica: 'cafe',
@@ -35,7 +35,7 @@ const ZONAS = {
     amb: 'cuartel', musica: 'cuartel',
     draw: (t, items) => drawCuartel(t, { items, screen: () => G.pantalla || 'logo' }) },
   reserva: { nombre: 'LA RESERVA NATURAL', sub: 'DENTRO DEL INVERNADERO', interior: true, x0: -330, x1: 330, z0: 300, z1: 1260, cam: { zc: 620, zoom: 1.6, yc: -60, sy: 190, followZ: true }, cx: [-120, 120],
-    abajo: { a: 'parque', x: 6600, z: 600 }, amb: 'parque', musica: 'paseo',
+    abajo: { a: 'parque', x: 6600, z: 600 }, amb: 'parque', musica: 'reserva',
     draw: (t, items) => drawReserva(t, { items, ren: 1, dusk: clamp((G.hora - 18) / 3) }) },
 };
 const ZN = () => ZONAS[G.zona];

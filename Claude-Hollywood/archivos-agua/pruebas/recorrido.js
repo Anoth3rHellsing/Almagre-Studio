@@ -15,11 +15,15 @@ window.P = {
   hablarEn(x, z, txt) { this.irA(x, z); return this.usar(txt); },
   caidas: 0,
   pelear(max = 8000) { let i = 0; while ((G.enc || gotaVivas().length || G.spawnQ.length) && i++ < max) { if (enDialogo() || G.fade) { this.dialogos(); continue; }
-      const R = G.R, gs = gotaVivas().filter(g => gotaPeleable(g)); const h = [], p = [];
+      /* a por la más cercana; si solo quedan charcos que miran, se acerca a ellos para que salten */
+      const R = G.R, vivas = gotaVivas(), pel = vivas.filter(g => gotaPeleable(g)), gs = pel.length ? pel : vivas.filter(g => g.st === 'puddle'); const h = [], p = [];
       if (gs.length) { let g = gs[0], b = 1e9; for (const o of gs) { const d = Math.abs(o.x - R.x) + 2 * Math.abs(o.z - R.z); if (d < b) { b = d; g = o; } }
-        const dx = g.x - R.x, dz = g.z - R.z, peligro = gs.some(o => (o.st === 'warn' || o.st === 'slam') && Math.abs(o.x - R.x) < 170);
-        if (peligro && i % 3 === 0) p.push('jump'); if (Math.abs(dz) > 10) h.push(dz > 0 ? 'U' : 'D');
-        if (Math.abs(dx) > 55) h.push(dx > 0 ? 'R' : 'L'); else if (i % 7 === 0) { if (Math.sign(dx) !== R.face) h.push(dx > 0 ? 'R' : 'L'); p.push('atk'); } }
+        const dx = g.x - R.x, dz = g.z - R.z, alto = g.y > 60, peligro = pel.some(o => (o.st === 'warn' || o.st === 'slam') && Math.abs(o.x - R.x) < 170);
+        if (peligro && !alto && i % 3 === 0) p.push('jump'); if (Math.abs(dz) > 10) h.push(dz > 0 ? 'U' : 'D');
+        /* el nubarrón, en lo alto: debajo, mirando hacia él, salto y patada */
+        if (Math.abs(dx) > (alto ? 40 : 55)) h.push(dx > 0 ? 'R' : 'L');
+        else if (alto) { if (R.st === 'idle' || R.st === 'walk') { if (Math.sign(dx) !== R.face && Math.abs(dx) > 4) h.push(dx > 0 ? 'R' : 'L'); else p.push('jump'); } else if (R.st === 'jump' && R.y > 40) p.push('atk'); }
+        else if (i % 7 === 0 && g.st !== 'puddle') { if (Math.sign(dx) !== R.face) h.push(dx > 0 ? 'R' : 'L'); p.push('atk'); } }
       this.paso(h, p); } this.dialogos(); },
   /* las rutas entre zonas: por los bordes (de lado) y por las puertas */
   mapa: { ribera: { plaza: 'der' }, plaza: { ribera: 'izq', calle: 'der' }, calle: { plaza: 'izq', parque: 'der', molienda: ['puerta', CA.END - 230, 600, 'MOLIENDA'] },

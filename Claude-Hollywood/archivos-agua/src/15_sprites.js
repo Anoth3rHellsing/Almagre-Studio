@@ -25,7 +25,22 @@ function ramCanvas(f) {
 /* los patitos: el mismo cuadro con chick, a escala 0,55 (como en «Entre el Vapor y el Bit») */
 function patitoCanvas(f) { return gridCanvas('pat' + JSON.stringify(f), () => kfBuild({ p: f.p || 'stand', chick: true, blink: f.blink, quack: f.quack, wide: f.wide }).g, RAM_PAL); }
 /* ---------- las Gotas (y el Gotón, que es una gota grande) ---------- */
-function gotaCanvas(f, hielo = false) { const E = hielo ? ELENCO.gotaHielo : ELENCO.gota, key = (hielo ? 'gh' : 'g') + JSON.stringify(f); return gridCanvas(key, () => E.frame(f), E.pal); }
+/* la familia: el barro (marrón), el chorro (verde agua) y el granizo (el cubito de hielo, pequeño) */
+const GOTA_PAL = { barro: { A: [168, 122, 78], a: [132, 92, 56], d: [92, 62, 38], L: [214, 178, 134] }, chorro: { A: [112, 214, 206], a: [62, 164, 168], d: [32, 104, 118], L: [196, 246, 238] } };
+function gotaCanvas(f, hielo = false, v = 'agua') { const E = hielo ? ELENCO.gotaHielo : ELENCO.gota, key = (hielo ? 'gh' : 'g') + v + JSON.stringify(f);
+  return gridCanvas(key, () => E.frame(f), GOTA_PAL[v] && !hielo ? { ...E.pal, ...GOTA_PAL[v] } : E.pal); }
+/* el nubarrón: una nube de cuatro bultos con la cara de las gotas (osc: cargada de lluvia, más oscura) */
+const NUBE_PAL = { K: PXK, A: [214, 220, 232], a: [182, 190, 208], d: [138, 146, 168], L: [246, 248, 252], k: [24, 30, 50], W: [255, 255, 255], T: [255, 255, 255] };
+const NUBE_OSC = { ...NUBE_PAL, A: [128, 136, 158], a: [104, 112, 136], d: [76, 82, 106], L: [170, 178, 198] };
+function nubeCanvas(f) { return gridCanvas('nube' + JSON.stringify(f), () => {
+  const W_ = 31, H_ = 20, g = gridBlank(W_, H_), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; }, ph = f.ph ? .5 : 0;
+  const bultos = [[8, 11, 6 + ph], [15, 8, 7.4 - ph], [22, 11, 6 + ph], [15, 13, 6.4]];
+  for (let y = 0; y < H_; y++) for (let x = 0; x < W_; x++) for (const [cx, cy, r] of bultos) { const dx = x - cx, dy = (y - cy) * 1.15; if (dx * dx + dy * dy <= r * r && y <= 18) { set(x, y, y < 6 || dx < -r * .55 && y < 12 ? 'L' : y > 15 ? 'd' : dx > r * .5 ? 'a' : 'A'); break; } }
+  const eye = ex => { if (f.hit) { set(ex - 1, 9, 'k'); set(ex + 1, 9, 'k'); set(ex, 10, 'k'); set(ex - 1, 11, 'k'); set(ex + 1, 11, 'k'); return; }
+    for (let y = 9; y <= 11; y++) for (let x = ex - 1; x <= ex + 1; x++) set(x, y, 'W'); set(ex, 10, 'k'); if (!f.wide) { set(ex, 11, 'k'); set(ex - 1, 8, 'k'); set(ex, 8, 'k'); set(ex + 1, 8, 'k'); set(ex < 15 ? ex + 1 : ex - 1, 9, 'k'); } };
+  eye(12); eye(18);
+  if (f.talk || f.hit) { for (const x of [14, 15, 16]) set(x, 14, 'k'); set(15, 15, 'k'); } else { set(14, 14, 'k'); set(15, 13, 'k'); set(16, 14, 'k'); }
+  return gridOutline(g); }, f.osc ? NUBE_OSC : NUBE_PAL); }
 /* ---------- dibujar un sprite con los pies en (x, y, z) ----------
    Gira alrededor del centro de lo pintado (no del lienzo, que lleva márgenes) y, girado, apoya en el suelo lo más bajo
    del cuerpo: tumbado en el suelo, rodando o de pie, siempre toca el suelo. El aplastamiento sale de los pies.
