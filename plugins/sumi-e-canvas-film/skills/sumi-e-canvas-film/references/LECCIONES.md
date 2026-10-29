@@ -1360,6 +1360,20 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Donde no hay alcantarilla, se levanta allí.** Caer en la Isla Gris mandaba al cuartel, sin camino de vuelta (la isla aún no está en el mapa): ahora se levanta en la misma zona y la pelea vuelve a empezar.
 - **El bot no espera al «hit-stop».** Tras el último golpe del entrenamiento quedan unos cuadros congelados (`G.hs`): el bot pulsaba M, elegía el estanque y pulsaba E en esos cuadros; el mapa se abría después con la selección reiniciada a «estás aquí» y se tragaba la E. Toda la partida siguiente fallaba en cadena desde ahí. El piloto espera a que pase la pausa y a que el mapa esté abierto antes de elegir. Para un jugador no pasa: las pulsaciones esperan y la mano no es tan rápida.
 
+### Séptima vuelta: el jefe del río es difícil (y se queda así)
+- **Ayudar sin bajar la dificultad.** Hubo quejas del Rey Gotón de la crecida. En lugar de quitarle vida o golpes, Ramiro lleva ese día una herramienta más: **trozos de pan** que curan. Comer cuesta: quieto casi un segundo y, si le pegan, se le cae. El jefe es el mismo; lo que cambia es el margen del jugador, y hay que elegir el momento.
+- **El chiste sale del reparto.** Rosa es un pancito de masa madre: la herramienta nueva trae una escena de silencio (sin música) en la que Ramiro se come el pan delante de ella, con los párpados a media asta (`tired`). Antes de inventar un gag, leer la ficha del personaje en el elenco.
+- **Un nombre corto choca seguro.** `PAN` ya existía en las recetas de *Vapor y bit*; el control de nombres repetidos de `build.py` lo paró. Pasó a `PANES`.
+- **Un objeto en el pico, a escala de la celda.** El primer trozo de pan medía una celda de Ramiro por píxel y le tapaba la cara entera, como una caja. A 0,6 de la celda, a la altura del pico y algo por delante, se lee como pan.
+
+### Octava vuelta: el episodio 2, *Frecuencia Medialuna* (una película sin villano)
+- **Si la película no tiene malo, el juego no se lo inventa en la historia.** *Frecuencia Medialuna* es triste y nadie es malo: Ramiro echa una mano (busca piezas, protege el soldador). El rival sale del ambiente: una semana de lluvia, y de ella **Doña Borrasca**, «siete días lloviendo y nadie la mira». Su derrota repite el tema de la película: nadie la escuchaba, y la primera canción va para ella.
+- **El orden de la serie manda en el mapa.** La azotea del hotel (la antena de Lola) estaba abierta desde *Licencia para graznar*; ahora se abre dentro del episodio 2, cuando Lola tiene las piezas, y la lavadora secreta llega después.
+- **Un encuentro con «hasta».** Proteger algo un rato no se cuenta en oleadas: `ENCUENTROS[id].hasta()` hace que las oleadas vuelvan a empezar hasta que se cumple, y entonces se evaporan todas. La barra (la antena que sube) baja si una gota llega al soldador.
+- **Planos de película en la cinemática del juego.** Un plano puede llevar `cam(t, u)` con las cámaras de la película (`camKeys`), y una zona puede existir solo para las cinemáticas (Rejilla, la cabina) con sus pinturas perezosas, sin salir en el mapa.
+- **Un jefe que flota no puede ser enorme ni ir pegado a la pared.** Doña Borrasca empezó al doble de tamaño y se iba al borde del tejado, medio fuera de cámara: el bot no conseguía acabar con ella. Más pequeña, más baja y con la x limitada a lo que se ve. El dibujo flota; la caja de golpes sigue en el suelo y baja de verdad cuando está flojo («¡SIN CHISPA!»).
+- **Para fotografiar una cinemática, lánzala a mano.** El piloto pasa las cinemáticas dentro de su pelea (`dialogos`), así que las capturas «a media duración» no llegan nunca. Y si se salta de zona con `__ir` justo antes de una cinemática, la lista de cosas que se dibuja es la de la zona anterior (Rosa apareció en la azotea): es un artefacto de la prueba, no del juego.
+
 ## Campaña del final de temporada (cuatro shorts verticales con escenas de *Agua pasada*)
 - **Un montaje vertical de una película horizontal no vuelve a dibujar nada.**
   - Se concatena la película entera, sin tocarla, y después un módulo que guarda su `FILM.draw`, `FILM.events` y `FILM.beds` y los sustituye.
