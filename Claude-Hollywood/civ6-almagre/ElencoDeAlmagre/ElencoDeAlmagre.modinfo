@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El ejército del elenco: las unidades normales del juego (de cualquier civ) llevan la cara y el nombre de los
+     vecinos de Almagre: becarios de cartón como guerreros, cubitos como infantería de línea, Témpano como tanque…
+     Cambia íconos y nombres; los modelos 3D siguen siendo los del juego (los cartones son el experimento aparte).
+     Data/Elenco_Iconos.xml y Text/Elenco_Textos.xml los genera ../build.py.
+     Este mod solo tiene sentido compilado con ModBuddy (que añade la acción UpdateArt): sin las texturas
+     empaquetadas, los íconos de esas unidades saldrían en blanco. -->
+<Mod id="9a775dd6-5e56-464b-8b4b-bd34931761ad" version="1">
+	<Properties>
+		<Name>El ejército del elenco de Almagre</Name>
+		<Teaser>Las unidades del juego con la cara de los vecinos de Almagre.</Teaser>
+		<Description>Guerrero: becario de cartón. Explorador: patito. Colono: Tito Mimbre. Constructor: Hortensia. Arquero: Valeria. Espadachín: Teo con sartén. Catapulta: Don Tarifa. Caballero: Madame Dúplex. Mosquetero: Rosa. Comerciante: la Tetera. Infantería de línea: Cubito. Infantería: Fermín. Espía: Lina. Tanque: el Profesor Témpano.</Description>
+		<Authors>Almagre Studios · Claude Hollywood</Authors>
+		<AffectsSavedGames>0</AffectsSavedGames>
+		<CompatibleVersions>2.0</CompatibleVersions>
+	</Properties>
+	<FrontEndActions>
+		<UpdateIcons id="Elenco_Iconos_Menu">
+			<Properties><LoadOrder>500</LoadOrder></Properties>
+			<File>Data/Elenco_Iconos.xml</File>
+		</UpdateIcons>
+		<UpdateText id="Elenco_Textos_Menu">
+			<Properties><LoadOrder>500</LoadOrder></Properties>
+			<File>Text/Elenco_Textos.xml</File>
+		</UpdateText>
+	</FrontEndActions>
+	<InGameActions>
+		<UpdateIcons id="Elenco_Iconos">
+			<Properties><LoadOrder>500</LoadOrder></Properties>
+			<File>Data/Elenco_Iconos.xml</File>
+		</UpdateIcons>
+		<UpdateText id="Elenco_Textos">
+			<Properties><LoadOrder>500</LoadOrder></Properties>
+			<File>Text/Elenco_Textos.xml</File>
+		</UpdateText>
+	</InGameActions>
+	<Files>
+		<File>Data/Elenco_Iconos.xml</File>
+		<File>Text/Elenco_Textos.xml</File>
+	</Files>
+</Mod>

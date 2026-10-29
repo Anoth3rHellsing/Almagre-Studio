@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por build.py desde ELENCO_UNIDADES: no lo edites a mano. -->
+<GameData>
+	<LocalizedText>
+		<Replace Tag="LOC_UNIT_WARRIOR_NAME" Language="es_ES"><Text>Becario de cartón (Guerrero)</Text></Replace>
+		<Replace Tag="LOC_UNIT_WARRIOR_NAME" Language="en_US"><Text>Becario de cartón (Guerrero)</Text></Replace>
+		<Replace Tag="LOC_UNIT_SCOUT_NAME" Language="es_ES"><Text>Patito (Explorador)</Text></Replace>
+		<Replace Tag="LOC_UNIT_SCOUT_NAME" Language="en_US"><Text>Patito (Explorador)</Text></Replace>
+		<Replace Tag="LOC_UNIT_SETTLER_NAME" Language="es_ES"><Text>Tito Mimbre (Colono)</Text></Replace>
+		<Replace Tag="LOC_UNIT_SETTLER_NAME" Language="en_US"><Text>Tito Mimbre (Colono)</Text></Replace>
+		<Replace Tag="LOC_UNIT_BUILDER_NAME" Language="es_ES"><Text>Hortensia (Constructor)</Text></Replace>
+		<Replace Tag="LOC_UNIT_BUILDER_NAME" Language="en_US"><Text>Hortensia (Constructor)</Text></Replace>
+		<Replace Tag="LOC_UNIT_ARCHER_NAME" Language="es_ES"><Text>Valeria (Arquero)</Text></Replace>
+		<Replace Tag="LOC_UNIT_ARCHER_NAME" Language="en_US"><Text>Valeria (Arquero)</Text></Replace>
+		<Replace Tag="LOC_UNIT_SWORDSMAN_NAME" Language="es_ES"><Text>Teo con sartén (Espadachín)</Text></Replace>
+		<Replace Tag="LOC_UNIT_SWORDSMAN_NAME" Language="en_US"><Text>Teo con sartén (Espadachín)</Text></Replace>
+		<Replace Tag="LOC_UNIT_CATAPULT_NAME" Language="es_ES"><Text>Don Tarifa (Catapulta)</Text></Replace>
+		<Replace Tag="LOC_UNIT_CATAPULT_NAME" Language="en_US"><Text>Don Tarifa (Catapulta)</Text></Replace>
+		<Replace Tag="LOC_UNIT_KNIGHT_NAME" Language="es_ES"><Text>Madame Dúplex (Caballero)</Text></Replace>
+		<Replace Tag="LOC_UNIT_KNIGHT_NAME" Language="en_US"><Text>Madame Dúplex (Caballero)</Text></Replace>
+		<Replace Tag="LOC_UNIT_MUSKETMAN_NAME" Language="es_ES"><Text>Rosa Mijares (Mosquetero)</Text></Replace>
+		<Replace Tag="LOC_UNIT_MUSKETMAN_NAME" Language="en_US"><Text>Rosa Mijares (Mosquetero)</Text></Replace>
+		<Replace Tag="LOC_UNIT_TRADER_NAME" Language="es_ES"><Text>La Tetera (Comerciante)</Text></Replace>
+		<Replace Tag="LOC_UNIT_TRADER_NAME" Language="en_US"><Text>La Tetera (Comerciante)</Text></Replace>
+		<Replace Tag="LOC_UNIT_LINE_INFANTRY_NAME" Language="es_ES"><Text>Cubito (Infantería de línea)</Text></Replace>
+		<Replace Tag="LOC_UNIT_LINE_INFANTRY_NAME" Language="en_US"><Text>Cubito (Infantería de línea)</Text></Replace>
+		<Replace Tag="LOC_UNIT_INFANTRY_NAME" Language="es_ES"><Text>Fermín (Infantería)</Text></Replace>
+		<Replace Tag="LOC_UNIT_INFANTRY_NAME" Language="en_US"><Text>Fermín (Infantería)</Text></Replace>
+		<Replace Tag="LOC_UNIT_SPY_NAME" Language="es_ES"><Text>Lina (Espía)</Text></Replace>
+		<Replace Tag="LOC_UNIT_SPY_NAME" Language="en_US"><Text>Lina (Espía)</Text></Replace>
+		<Replace Tag="LOC_UNIT_TANK_NAME" Language="es_ES"><Text>Profesor Témpano (Tanque)</Text></Replace>
+		<Replace Tag="LOC_UNIT_TANK_NAME" Language="en_US"><Text>Profesor Témpano (Tanque)</Text></Replace>
+	</LocalizedText>
+</GameData>
