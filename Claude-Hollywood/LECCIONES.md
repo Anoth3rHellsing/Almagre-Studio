@@ -909,4 +909,488 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - un rótulo de gancho los primeros 3 s, todas sus líneas en grande;
   - la tarjeta «episodio completo» al final;
   - el sonido entra y sale suave.
+- **El rótulo del clip se parte también en la línea pequeña:** «Al servicio secreto del estanque» no cabía en una línea a lo ancho del móvil y la caja se salía por los dos lados. El nombre de la película se parte como el título (`dlgWrap`).
 - **Renderizar no gasta tokens,** pero los MP4 pesan (unos 20 MB por clip de 40 s) y no van al repositorio (`*.mp4` en `.gitignore`). El modo vertical y los clips se comprueban con capturas aquí, y las películas completas se renderizan en el equipo del usuario.
+
+## Planta 99 (Ramiro Lagos en la Torre Vértigo, la primera hecha en vertical, 4:10 en cuatro capítulos)
+- **Pensada en vertical, no reencuadrada.** `FILM.vertical = true` apaga el reencuadre automático (`vertOn()`); diálogos, rótulos y clips siguen midiéndose por el ancho (`portrait()`). La página es 9:16 (`<meta name="formato" content="9:16">`), en un monitor sale como una columna centrada y `video.py` la saca siempre a 1080×1920, sin `--vertical`.
+- **Una historia vertical:** la subida por el hueco del ascensor. La pantalla alta enseña lo que en 16:9 no cabe: la cabina que cae desde arriba, el contrapeso que sube a la vez, el agua que sube por el hueco, tres cabinas que se cruzan. La cámara se mueve de arriba abajo (`CAM.y`), sin girar.
+- **El decorado se dibuja por plantas:** el hueco son 99 tramos iguales de 350 cm y solo se pintan los que se ven (`huecoRange()` con la altura de la pantalla en la pared del fondo y en la boca). La subida rápida de la 0 a la 99 en dos segundos y medio cuesta lo mismo que un plano quieto.
+- **El corte de la torre como casa de muñecas:** a los lados del hueco, el corte del muro y del forjado y los pasillos del hotel de cada planta (con su número). En los planos generales es lo que dice «estás dentro de un edificio de 99 plantas».
+- **Cuatro capítulos que funcionan solos:**
+  - la etiqueta «PLANTA 99 · n/4» los primeros 3 s, arriba del todo, para que no tape a nadie ni choque con la caja de diálogo;
+  - una frase que dice qué pasa;
+  - una trampa con su solución;
+  - el final congelado (destello, desaturado) con «CONTINUARÁ · n+1/4».
+  Seguidos, son el episodio entero. Los cuatro están en `clips.json` sin título, porque ya traen su rótulo.
+- **El congelado se hace con el tiempo:** a partir del instante de congelar, la escena se dibuja con `t = FREEZE`. Si `FREEZE` es anterior a `CONT`, la acción sigue entre los dos y luego salta hacia atrás: tienen que coincidir (o casi).
+- **Cámara lenta sin trucos:** la cabina que cae va más despacio entre el final del capítulo 1 y el salto del 2 (su planta es una función del tiempo con un tramo lento) y se oscurecen los bordes (`slowVig`). El contrapeso va atado por el cable: planta de la cabina + planta del contrapeso = 33, así se cruzan justo donde está Ramiro.
+- **Mirar desde abajo para que algo «caiga encima»:** a la altura de Ramiro, el fondo de la cabina era una franja de dos píxeles. Con la cámara 110 cm por debajo de él, se ve el fondo entero acercándose.
+- **El agua se ve sola en la oscuridad:** con el hueco a oscuras, el agua azul no se distinguía del hormigón. Ahora brilla (luces de piscina en la capa de luz, encima del velo oscuro) y lleva ondas de luz que bajan. Bajo el agua: `screen` turquesa y rayos que entran desde arriba.
+- **La superficie del agua va en tiras por profundidad:** quien flota tiene que quedar medio dentro. Una sola capa delante lo tapa entero y una detrás no lo moja: la superficie se pone en la lista en ocho tiras, cada una a su `z`.
+- **Lo que tapa a un personaje es lo que va después en la lista:** el motor de la polea (una caja en z 700) tapaba a Ramiro, que caminaba en z 703 por detrás de su borde. Y en las cabinas exprés, el travesaño del techo se lo comía: se le pone en el techo, a un lado.
+- **Un pato no tiene brazos.** El ala levantada para trepar era una columna de dos píxeles y se leía como un brazo. Ahora es un abanico ancho con las puntas de las plumas sueltas, por detrás de la cabeza y del sombrero (solo ocupa huecos vacíos del cuadro): se lee como un ala que se agarra.
+- **Las onomatopeyas se miden por el ancho** (`bigW`): «¡TA-TA-TA-TA!» medido por el alto ocupaba 936 px en una pantalla de 540.
+- **La trampa que ayuda al héroe, tres veces, y la cuarta la elige él:** la cabina trae el contrapeso, el agua hace de ascensor para un pato y la cabina que frena en seco lo lanza a la siguiente. Al final no hay trampa: Ramiro usa lo que se enseñó en el vestíbulo (pulsar todos los botones le hace cosquillas a una botonera).
+- **El tema del villano es hilo musical de ascensor:** una bossa con vibráfono (`bossaP9`), en mayor cuando hace de amable y en menor cuando amenaza. El mismo hilo musical, amable, cierra la película en la cabina.
+- **La primera vez que se dibuja un plano cuesta mucho más** (78 ms frente a 5): se construyen los sprites de cada cara y gesto. Para medir el coste de un plano, mide después de calentarlo.
+- **Para móvil, algo más de volumen:** −15 a −16 LUFS integrados, con los tramos bajo el agua a −19/−20 a propósito.
+
+## Almagre Studios (presentación del canal, 1:20)
+- **Un vídeo de canal se hace con el reparto, no con el estudio.** Los personajes presentan los géneros (espías, sustos, amor, cine, villanos) haciendo cada uno su número en 3–5 s. La llamada a suscribirse es un chiste del propio mundo: el botón es Monsieur Botones y Ramiro pulsa solo uno.
+- **Un decorado compartido y la utilería de otra película bastan.** El vídeo reutiliza el Teatro Principal (`mapas/`) y los módulos de *¡Tic, tac, talento!* sin su montaje (`build.py` salta `60_pelicula.js`), y le pasa a `galaShot` el reloj, el aplausómetro y el presentador explícitos (`clock: null`, `noHost`), porque los automáticos dependen del horario de la gala.
+- **Tomar un archivo de otra película trae sus supuestos.** La utilería de *¡Corten!* espera una tabla `ALTO` que allí declara su reparto. Aquí se declara vacía en `00_previo.js`, que se carga justo antes.
+- **La utilería en la mano va a la altura del escenario.** El megáfono de *¡Corten!* se dibujó en `y 64`, la altura de la mano en la plaza. En el teatro el suelo está a `STG` (110 cm), así que quedaba debajo de las tablas. En el teatro, todo va a `STG + …`.
+- **En el teatro, el plano que parece cercano es lejano.** `CAMG.stage(…, 2.6)` deja a Severino en una quinta parte del alto. Para un plano medio de un personaje pequeño hace falta zoom 5–6. Con 4,5–5 caben dos personajes.
+- **La fila de delante tapa a la de detrás.** Con la cámara en el pasillo, los villanos en la fila del fondo quedaban detrás de los héroes. La solución es de puesta en escena: cuando salen los villanos, los héroes retroceden asustados 4,8 m (`asAtras`) y los villanos ocupan la primera fila.
+- **Verificado:**
+  - barrido cada 0,25 s sin errores;
+  - 659 eventos de audio;
+  - diálogos sin solapes;
+  - −15,0 LUFS integrados, pico 0,95.
+
+## Solo las puntas (especial de Ramiro Lagos fuera de canon, 6:34)
+- **Un especial fuera de canon deja su reparto fuera del catálogo.** Don Nack y los Rulos se declaran en el propio especial (`solo-las-puntas/src/05_nack.js`, `ELENCO.nack` y `ELENCO.rulo`), no en `personajes/src/elenco.js`. Así no aparecen en otras películas ni en el catálogo.
+- **Un objeto-personaje se diseña desde su forma de trabajar.** Las tijeras están de pie sobre las hojas:
+  - las hojas son las piernas, y abrirlas sirve para andar (`step`) y para cortar (`open`);
+  - los aros son las gafas, con los ojos dentro;
+  - el peinado es su punto débil: el tupé tiene tres estados (`frizz` 0, 1 y 2).
+- **La regla del mundo, local y visible:** la neblina encrespa el tupé.
+  - Se enseña en el prólogo, cuando un Rulo abre la ventana.
+  - En el clímax es la misma ventana, y Ramiro es de A.G.U.A.
+- **Un mapa de broma necesita costa de verdad.** La cinta de Chile recorre una lista de puntos de la costa del Pacífico (lon, lat) medida por longitud de arco. El avance `prog` corta la cinta en cualquier punto y el ancho se saca de la normal hacia el interior. Al encogerse, un muelle amortiguado la deja pasar un poco de largo antes de volver (`progAt`).
+- **Cambiar de ciudad es cambiar la regla y el decorado, no solo el rótulo.** El especial pasó de Valparaíso a Santiago (Cerro Navia):
+  - la camanchaca es niebla de la costa, así que en Santiago pasó a ser la neblina de invierno;
+  - el ascensor del cerro no tiene sentido en una comuna llana, así que se cambió por la micro y el paradero;
+  - la bahía del ventanal pasó a ser la ciudad baja con la cordillera, que al atardecer se pone rosa.
+
+  La dirección vive en un solo sitio (`00_direccion.js`) y de ahí la toman la puerta, el letrero de la esquina, la ficha del cuartel, el rótulo y el diálogo.
+- **Lo que está entre la cámara y la acera tapa a quien baja.** La micro se para entre la cámara y la vereda, así que Ramiro no se ve bajar: aparece en la vereda cuando la micro se va, y al final «se lo lleva» igual. Con la cámara en la calzada, una puerta en la cara visible de la micro no tenía sentido.
+- **Alargar una película ya montada con insertos, sin retocar cien tiempos.** La versión larga pasó de 4:30 a 6:34 con siete escenas nuevas en medio, y ninguna escena vieja cambió sus tiempos. Todo sale de una tabla (`58_insertos.js`):
+
+  ```js
+  const NK_INSERTS = [{ A: 56.4, base: 0, D: NKNT.END, scene: sceneNoticias, events: evNoticias, dlg: DLG_NOTICIAS, bed: 56.3 }, ...];
+  const realOf = o => o + NK_INSERTS.reduce((a, I) => a + (I.A <= o ? I.D : 0), 0);   // tiempo viejo → real
+  function nkWhere(t) { /* → { old } o { ins, local } */ }
+  const insToReal = (I, td) => td - I.base + I.start;                                 // tiempo del inserto → real
+  ```
+
+  - Cada inserto entra en un tiempo viejo `A` y dura `D`. Dos insertos con la misma `A` van uno detrás de otro.
+  - Las escenas nuevas se escriben en tiempo local desde 0, con sus diálogos y eventos; `base` sirve para un inserto que sigue un reloj de diseño propio (la tortuga empieza en 95,6).
+  - Diálogos, rótulos, capítulos y eventos viejos pasan por `realOf`; los del inserto, por `insToReal`; los bleeps se generan al final, ya en tiempo real.
+  - La cama de sonido de un inserto dice qué tiempo viejo imitar (`bed`).
+  - Lo que mira el reloj de verdad, como las bocas que hablan, usa el tiempo real (`NK_TNOW`).
+
+  El primer intento era un solo desplazamiento (`NK_INS`). La tabla es lo mismo generalizado; empieza por ella.
+- **Separa el reloj de la animación del estado de la historia.** La tortuga y los perros dormidos salen en cinco escenas. `tortugaYPerros(put, t, clock)` recibe dos tiempos: `t` anima los ronquidos y las colas, y `clock` dice dónde está la tortuga y quién duerme. Antes del inserto, `clock = t`; después, `NKX.END` fijo, y la escena sigue viva sin que nada se mueva de sitio.
+- **Un personaje nuevo que cambia el final necesita sembrarse.** Cachupín sale de la pila de perros dormidos, sigue a Ramiro, recibe nombre, se esconde detrás del lavacabezas durante el duelo y es quien roba la tarjeta. Sin las tres primeras apariciones, el robo sería un truco; con ellas, es el pago.
+- **Un obstáculo nuevo en el clímax vuelve a usar lo que ya existe.** La cerradura de tarjeta es la acreditación de Sinergia que Don Nack lleva colgada desde el primer plano (`badge`). La cuenta atrás (ALASKA EN 0:15) sale en el mismo mapa de la pantalla (`cuenta`).
+- **En un interior, la z crece hacia la pared del fondo.** «Junto al ventanal» es z alta, así que queda detrás de todo lo que está más cerca de la cámara. Ramiro, en `NK_WIN = [-430, 930]`, quedaba detrás del lavacabezas (z 880) también en la versión ya entregada. En la calle pasa lo mismo: para que un personaje quede delante de los perros dormidos, se le baja la z. Comprueba el orden en la hoja de contacto, no en el número.
+- **Una condición repetida deja una rama muerta sin dar error.** Dos `else if (t < NKX.WALK2[0])` seguidos: el segundo, donde Ramiro le dice «...No» a Cachupín y se da la vuelta, no se ejecutaba nunca. Solo lo delató la hoja de contacto.
+- **Un instrumento prestado de otra película no viene con el build.** `jingleEvents` y `shimmer` existen en otras películas pero no en los módulos de este especial. El barrido de imagen no falla, porque los eventos solo se crean al iniciar el audio: lo detecta `__audioTest()`. Pasa la prueba de audio cada vez que añadas una función de eventos, o escribe el instrumento en local (`noticiasJingleN`, `brilloN`).
+- **Al caer, que caiga hacia el lado libre.** Don Nack resbalaba y caía hacia Ramiro, con las hojas tapándolo. Se cambia el signo del giro y se coloca un poco a la derecha, y al levantarse acaba donde lo deja la escena vieja (−230). Así el corte de vuelta no salta.
+- **Una persecución en círculo se lee en una elipse alrededor de algo grande.** Los diez perros siguen el ángulo de Ramiro con retraso, frenan con una deceleración integrada (sin estado), se marean y caen donde paran. Las mismas posiciones de reposo sirven para dejarlos dormidos en los planos de después.
+- **Un bucle que recoloca la x debe comprobar de qué lado está.** Al acortar la casa que chocaba con la peluquería, las casas de después tenían anchos negativos y el bucle no terminaba. La condición correcta es `x < tienda.x0 && x + w > tienda.x0`.
+- **Una ladera llena de casas se hace por gradas.** Para cada x, las casas se apilan desde el suelo de la ladera hasta la calle; las de más abajo van un poco más cerca y todas quedan detrás de la vía del ascensor. Con una sola fila de casas, la ladera era un triángulo marrón vacío.
+- **Lo que está delante tapa la acción:**
+  - las casas en primer plano tapaban la estación del ascensor;
+  - las escaleras de colores seguían el mismo trazado que la vía y la tapaban;
+  - la baranda del mirador quedaba por delante de quien estaba en la puerta;
+  - la silla de barbero tapaba el ventanal donde acaba el duelo.
+
+  Se arregla recolocando, no con la cámara: hay que mirar qué hay entre la cámara y el personaje en cada plano.
+- **Un nombre de otra película entra con los préstamos.** `drawSeq` ya existía en un módulo prestado; el del especial se llama `drawSeqN`. Igual que `ROSA` y `TET`, que viven en el montaje de *Licencia para graznar* y no en sus decorados.
+- **Un recorrido con `.entries()` desestructura el índice:** `for (const [i, dx] of [[0, -1], [1, 1]].entries())` da a `dx` el par entero y los Rulos de los títulos desaparecían. Lo correcto es `[-1, 1].entries()`.
+- **Verificado (versión larga, 6:34):**
+  - barrido cada 0,5 s sin errores;
+  - 3510 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto de cada inserto y de la película entera;
+  - −16 LUFS integrados, pico 0,95.
+
+  El cuartel, que solo tenía voces, quedaba en −21; se le puso debajo el tema de espías sin melodía.
+
+## El Pato de Oro (sexta de Ramiro Lagos, película de atracos al revés, 10:12)
+- **Un género nuevo pide sus convenciones, no una película concreta.** Del género de atracos salen el equipo presentado con tarjetas («LA AGENTE», «EL ARCHIVO», «LAS MANOS»), el plan sobre una maqueta de tazas y azucarillos, el camión blindado, los láseres y la cuenta atrás. El giro («hay que robar lo que ya robaron» y «dejarse robar») es lo que lo hace de la serie.
+- **Tres reglas, tres siembras.**
+  - El oro no flota: se enseña con la moneda de chocolate de Pipa.
+  - Fermín abre cerraduras temblando: se enseña con la hucha.
+  - La pintura de la Tetera se quita con agua.
+
+  Las tres se pagan en el mismo minuto del clímax. La mosca que se posa en el pico durante el cebo es la cuarta: se paga con el ¡ACHÍS!
+- **Antes de declarar, compara los nombres con todo lo prestado.** La película toma prestados 20 módulos. `TIT`, `SPY` y `moneda` ya existían, y el build se paró uno a uno. Un script de veinte líneas saca los nombres de nivel superior de `src/` y los busca en los prestados; hay que pasarlo antes del primer build.
+- **Una variable local puede tapar una función.** La cámara del plano de la hucha se llamaba `hucha` y pisaba la función `hucha()` solo dentro de esa escena. El barrido lo dio como «hucha is not a function» entre 57 y 124 s.
+- **En la partitura, todo sonido va dentro de `at(t, a => …)`.** Una llamada directa a `rollE(t, …)` en `filmEvents` se ejecuta al crear la lista, sin contexto de audio. Falla `__audioTest` («Overload resolution failed»), no el barrido de imagen.
+- **`fill()` y `fadeTo()` llaman a `T0()`, que devuelve la transformación del mundo.** Dentro de un inserto que ya hizo `translate`/`rotate`, el periódico salía en una esquina. En un inserto, primero `fill()` y después la transformación.
+- **Un foso visto con la cámara baja no enseña el agua.** El borde del suelo de este lado proyecta casi a la misma altura que el pie del muro del otro lado. Con el agua a 70 cm bajo el suelo y la cámara a 1,8 m, el agua desaparecía. Sube el agua hasta casi el borde (18 cm) o sube la cámara. Compruébalo con una captura, no con la planta.
+- **Lo que está encima de un puente se ordena con el puente.** El tablero de la Reserva va a la lista con `z0 − 1`. Un personaje de pie sobre él en z 1660 se dibujaba antes y el tablero lo tapaba. El personaje lleva `zs` menor que el del tablero.
+- **Mira la planta de la zona compartida antes de poner utilería.** El pedestal, en (520, 840), quedaba detrás del banco de la plaza (560, 760) en todos los planos. Se movió a (320, 780), entre la fuente y el banco. Lo mismo con los mástiles y las farolas del paseo de la playa.
+- **El tamaño de un personaje nuevo se decide junto al reparto.** Don Caudal a `cell` 2,8 medía 1,18 m y tapaba la mesa de la Junta y los pedestales. A 2,0 (84 cm) queda a la altura de Beige, que también es un mueble de oficina.
+- **Las siluetas de los títulos se escalan por personaje.** `cell = H / 42` está pensado para Ramiro (13 filas). Lina, Beige y Fermín tienen el doble de filas y salían como manchas que llenaban la pantalla. Usa `cell × 0,3–0,42` para ellos.
+- **La fuente pixel no tiene «−» (el signo menos).** «PLANTA −3» salía como «PLANTA ?3». Escribe «SÓTANO 3» o usa el guion normal.
+- **Dorar un personaje es cambiar la paleta, no redibujarlo.** `goldPal(pal, wash)` lleva cada color a una rampa de oro según su luz; negros (gafas, cinturón) a oro muy oscuro. Para que la pintura «se vaya con el agua», se dibuja el Ramiro normal y encima el dorado con alfa `1 − wash`, en el mismo sitio y con la misma pose.
+- **Bajo el agua, a pantalla.** El hundimiento, la nube de pintura, la estatua que cae al fondo y Caudal que la abraza se dibujan en coordenadas de pantalla, con haces, burbujas, piedras y paredes de foso, como la ladera de la cuarta película. Es más claro que un corte del foso en 3D y cuesta menos.
+- **Verificado:**
+  - barrido cada segundo sin errores;
+  - 4730 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto de toda la película (una captura cada 3 s);
+  - −16,5 LUFS integrados, pico 0,95 (medido en dos mitades: la película entera de una vez pasa del límite de tiempo de la medición).
+
+## ¡A la playa! (episodio de playa de Almagre, sin espías, 7:00)
+- **Un episodio de playa vive de sus gags clásicos, pero necesita una regla y un protagonista.** La regla («la marea sube a las seis en punto») se enseña dos veces, con Severino y su tabla y con la marea baja de mediodía, antes de usarla. El protagonista es el Doctor Beige, que no sabe tener vacaciones. Lo que lo hacía villano, el orden, es lo que salva la playa: cadena de cubos por orden alfabético y dique con la arena de sus cajones. Los cajones se siembran dos veces (la ficha del prólogo y la concha «por si acaso») antes de pagarse.
+- **Lo que queda detrás de la cámara no siempre se descarta solo.** `pxDraw`, `bill` y `pxShadow` lo comprueban, pero las líneas a mano no. La barandilla del paseo (z 412) quedaba detrás de una cámara en z 440 y `PS` la proyectaba con la distancia mínima (6): sus postes eran trazos enormes de color crema que tapaban medio cuadro.
+  - Se arregló en la zona compartida: la barandilla solo se dibuja si `CAM.z < PY.ZB1 − 20`.
+  - En la utilería propia, cualquier función que dibuje con `PJ` y `PS` sin pasar por `poly3` necesita la misma guarda.
+- **Para encontrar quién pinta un cuadro roto, apaga funciones en la página.** Las funciones de nivel superior son propiedades de `window`: se sustituyen por `() => {}`, se vuelve a dibujar con `__seek(t, 0)` y se lee un píxel. Apagar `flush` (la lista de profundidad) dijo en un paso que el culpable era un objeto ordenado por `z`. El barrido no lo veía porque no había ningún error.
+- **Las cámaras no se llaman como funciones (otra vez).** La cámara del plano general se llamaba `isla` y tapaba la función `isla()` en dos escenas. Desde ahora, las cámaras terminan en `C` (`islaC`).
+- **La comprobación de nombres solo mira el primer nombre de cada declaración.** `node --check` detecta los `const` repetidos (`CAST` ya estaba en «¡Corten!», `TIT` en «Licencia para graznar»). Una `function` repetida pisa a la otra en silencio: para eso está el script.
+- **La playa no admite la cámara pasada la orilla.** El degradado del mar se calcula con la línea de la orilla; si la orilla queda detrás de la cámara, el mar llena la pantalla. Para el plano de Ramiro flotando contra el sol, la cámara se queda en la arena mojada con teleobjetivo (`ps` 3 a 14 m) y muy baja (5 cm): el pato corta el horizonte delante del sol.
+- **`bigWord` se mide al revés:** `size` mayor da letras más pequeñas (`p = H / size`). Además, a `y` 0,2 choca con la caja de diálogo cuando esta sube arriba. Para rótulos sobre diálogo, usa `y` entre 0,5 y 0,76.
+- **Montones del mismo color que el suelo desaparecen.** Los montículos del dique, mojados, tenían el color de la isla y no se veían. Llevan degradado fuerte (+0,28 / −0,3), contorno oscuro y solo media mezcla hacia lo mojado. La isla, un tono más claro.
+- **Un accesorio en la cara es una variante del sprite.** Las gafas de sol de los Ulloa son `ELENCO.evaristoSol`, una envoltura del `frame` que pinta la montura sobre los ojos. Con nombre propio, la caché de lienzos y el retrato del diálogo salen bien sin tocar el catálogo.
+- **Los figurantes no van delante del primer plano de otro.** El pánico de la marea alta ponía a diez vecinos entre la cámara y Severino: un fantasma gigante le tapaba la cara. Los figurantes solo aparecen desde el plano general y se mueven detrás de los protagonistas (z mayor).
+- **La marea como función del tiempo.** `mareaAlta(t)` vuelve deprisa (1 → 0,2), avanza despacio mientras se hace el dique y, tras la ola, baja a 0. El polígono de la isla se dibuja encima del agua que vuelve, así los castillos quedan en una isla sin recortar el mar.
+- **Verificado:**
+  - barrido cada segundo sin errores;
+  - 4590 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto de toda la película (una captura cada 3–4 s) y planos corregidos;
+  - −15,4 LUFS integrados, pico 0,95 (medido en dos mitades).
+
+## Agua pasada (séptima de Ramiro Lagos, slow burn de 18:00)
+- **Dieciocho minutos se sostienen con un reloj en pantalla.** Cada escena abre con un rótulo de hora (21:10, 22:00, 23:05, 23:20, 00:00, AL DÍA SIGUIENTE): el espectador sabe que todo pasa en una noche y la lentitud se lee como tensión, no como relleno. La lluvia hace lo mismo: `lluviaK(t)` sube durante toda la película y se corta en seco con la última gota (`LLU_FIN`).
+- **Pedir prestados módulos de tres películas multiplica los choques de nombres.** «Agua pasada» toma reparto, cosas, bóveda y música de «El Pato de Oro», «Al servicio secreto del estanque» y «¡A la playa!». Salieron tres choques:
+  - `DRX` (de «Desde Rejilla») → `DIRX`;
+  - `INT` (del motor) → `INTL`;
+  - `puesto` (de «Algo que traer») → `puestoCalle`.
+
+  Pasa `dupsBuild.py` cada vez que añadas un préstamo, no solo al final.
+- **Una función que no está en los préstamos solo aparece en el barrido.** `flanSquish` vivía en `20_castillos.js` de la playa, pero no en la lista de préstamos al principio: «not defined» solo en el instante en que se usa. Se copió con nombre propio (`flanAplasta`) para no depender de un módulo entero por una función.
+- **Las lámparas en un interior oscuro de ladrillo se suman.** Una lámpara colgante por mesa, con el radio y el alfa de una sola, quemó la comisaría en blanco. Con muchas luces, baja el radio y el alfa de cada `LGT` hasta que el ladrillo vuelva a leerse entre los conos.
+- **Los haces de sol junto a la ventana lavan el plano.** Con la cámara cerca del ventanal, los haces de `solShafts` se acumulan delante del objetivo y todo queda color crema (el plano de Rosa en el calabozo). `drawAlma` acepta `shaft` para bajarlos solo en ese plano (0,17 → 0,07).
+- **Las montañas lejanas se pintan en píxeles, en el horizonte.** Proyectar un lienzo de cordillera con `drawImage` en 3D daba cuentas raras y saltos con la cámara. `montesPx` las dibuja en el espacio de la pantalla anclándolas a la línea del horizonte.
+- **En la reserva, el estanque se encuadra desde arriba y a la derecha.** Con la cámara baja junto al puente, los arbustos y la barandilla tapaban a los personajes y salían franjas enormes. Funciona con `cEnc(360–380, 1700, 2–2,4, −30, 90, 1050–1200, −300 a −340)`, los personajes en z 1650–1700 y el agua solo en su franja de x.
+- **Un negro largo parece un vídeo roto.** El apagón tras el corcho duraba 11 s; se quedó en 2,4 s (388,6–391) y el miedo lo hace el trueno, no la pantalla negra.
+- **El pueblo que entra no se queda entre la cámara y el primer plano (otra vez).** Los vecinos que llegan a A.L.M.A. acababan en z 230–260, justo delante de la cámara del plano de Ramiro: una cesta y un sombrero de copa gigantes tapaban medio cuadro. Ahora terminan en z 470–520, detrás de él.
+- **Las hojas de contacto, con teselas de 480 px como mucho.** Una hoja de 80 capturas a 2400 px por tesela no se podía abrir para revisarla.
+- **Una traición sin vuelta necesita su última línea.** Rosa no se redime: termina en el calabozo de la comisaría que ayudó a fundar sin querer. Dos frases cortas («Yo solo quería que nos necesitaran» / «Ya no») cierran su arco sin explicar nada más.
+- **Verificado:**
+  - barrido cada medio segundo sin errores;
+  - 4297 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto de toda la película (una captura cada 3 s) y planos corregidos;
+  - −15,4 LUFS integrados (−17,1 en la primera mitad, lenta, y −14,2 en la segunda, la batalla), pico 0,95.
+
+## Agua pasada v2 (rehecha en modo asistido, 18:15)
+- **«Escenas planas» casi siempre son decorados de un solo plano frente a la cámara.** La revisión de la v1 trajo quince notas, y la mitad eran lo mismo: fachada plana, presa sin laderas, dique pequeño, calabozo de rincón. La v2 rehízo menos decorados, pero en volumen:
+  - el exterior de A.L.M.A. es un edificio de esquina: chaflán hacia la cámara y dos fachadas que se alejan (una función `alfP(lado, u, y, salida)` da cualquier punto de cada fachada);
+  - la presa encaja entre tres capas de roca por lado, con bordes dentados, y lleva chorros en arco, aliviadero y regla;
+  - el dique es una muralla de sacos de verdad (tono propio por saco, costura, estacas, lona), con agua alta detrás;
+  - el calabozo es una sala propia con celdas, catre, lavabo, ventana enrejada y cono de luz.
+- **El modo asistido funciona si se dibuja antes de programar.** Tres bocetos de composición (presa, A.L.M.A. por fuera, dique) y tres variantes de la gabardina, como PNG, bastaron para que el usuario eligiera y corrigiera detalles («los toldos van alineados con la fachada») antes de construir nada.
+- **Lluvia que sube: un signo.** En este motor `y` crece hacia abajo. La gota debe ir de `CAM.y − 700` hacia abajo con `+ t · velocidad`; con el módulo restado, la lluvia subía.
+- **`destination-out` borra con la opacidad del relleno que haya.** Los recortes de la roca (bordes dentados) apenas borraban porque el último `fillStyle` era un degradado casi transparente. Antes de recortar: `g.fillStyle = '#000'`.
+- **`texShade` (multiply) rellena lo transparente.** Si se sombrea una textura después de recortarla, los huecos vuelven opacos. Primero se sombrea y luego se recorta.
+- **Un plano largo en profundidad necesita muchas tiras.** Las estanterías del archivo (2300 de largo) se veían torcidas con 40 tiras; con 180 quedan rectas. Y nada de líneas que empiecen detrás de la cámara: `PS` se recorta a 6 y las curva como un túnel. Recorta el punto de inicio a `CAM.z + 30`.
+- **Volumen real en vez de pintado.** Los montantes y los cantos de las baldas como `box3` delante de la textura dan más profundidad que pintarlos en ella.
+- **Rehacer sin tirar lo que funciona: una lista de cortes.** `EDL = [[inicioNuevo, finNuevo, inicioViejo | null, escenaNueva]]`.
+  - Los tramos viejos se dibujan con su tiempo viejo.
+  - Sus diálogos, rótulos y eventos de sonido se recolocan con la misma lista (`edlRemap`, `edlRemapEvents`); lo que cae fuera de un tramo se descarta solo.
+  - Dos trampas:
+    - la boca que habla debe mirar el tiempo nuevo (`CUR_T`), no el de la escena vieja;
+    - lo que depende de la historia (la gabardina de Ramiro) va por tiempo nuevo con una función (`ramCoat`).
+- **Beat 'em up con sprites pixel.** No hacen falta articulaciones:
+  - aplastar y estirar desde los pies (`flanAplasta`), girar y voltear;
+  - onomatopeyas ancladas al mundo (`ono`), chispas y salpicaduras;
+  - una cámara lateral cerca (ps ≈ 2);
+  - enemigos como **árbol de golpes**: cada nodo tiene su hora de golpe y dos hijos más pequeños. El Barón «evapora» por barrido (hora según x) y Témpano congela los que se marcan. Así cien gotas salen de ocho entradas de una tabla.
+- **El guiño de recreativa cuenta la historia.** La barra de vida del jefe (con barra fantasma que baja con retraso) y la de Ramiro, el «CONTINUE? 9…» cuando cae y el «INSERT COIN» que paga Don Tarifa («Esta la pago yo») convierten la llegada del equipo en un chiste que también emociona.
+- **Mira la altura del personaje antes de colocarlo.** Ramiro mide 40 (`ALTO.ramiro`), no 70. Colgado del pretil apenas asomaba el sombrero. Para esconder el cuerpo tras una pared es más fácil repintar ese trozo de pared encima del sprite que recortar.
+- **Una luz cerca de la cámara lo lava todo.** El radio de `LGT` escala con `PS(z)`: un foco a 30 cm de la cámara llena la pantalla de blanco. Aparta los focos de los planos cercanos. La ribera en tormenta ya trae neblina; con `mist: 0` y menos focos, el dique se lee.
+- **La motivación del traidor se siembra y se paga.** Rosa (el «síndrome del bombero pirómano»):
+  - una carta de PRESUPUESTO EN REVISIÓN en su mesa en el acto I;
+  - el cajón lleno de cartas en el acto III;
+  - un segundo de duda («Nadie dijo nada de inundar el pueblo») antes de cerrar la puerta.
+
+  Con eso, «Yo solo quería que nos necesitaran» del epílogo llega cargada.
+- **El puente entre dos tonos no se acelera.** El banco dura 35 s casi mudos: plano fijo, el charco, «Necesito ayuda», cinco segundos incómodos. El silbido de Beige es el primer golpe de la percusión nueva. Las llegadas van acortándose (9, 7, 6, 5, 4 s) y la batería acelera con ellas.
+- **Verificado (v2):**
+  - barrido cada segundo sin errores;
+  - 6094 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto de toda la película (una captura cada 4 s) y planos corregidos;
+  - −15,5 LUFS integrados (−16,9 en la primera mitad y −14,5 en la segunda, la de la acción), pico 0,95;
+  - render a MP4 de 18:15.
+
+## Agua pasada v3 (suelos que llegan a la cámara y una pelea de verdad)
+- **«El suelo no carga» = el suelo empieza delante de la cámara.** Los mapas compartidos (plaza, ribera, playa, coronación de la presa) ponían el suelo desde z 150; con la cámara más atrás, debajo se veía el cielo o un color plano. Regla: si `CAM.z + 12 < z0`, se añade una franja delante con la misma escala de textura (`hplane(T, x0, x1, z0 − largo, z0 + 6, y)`). Nada de rellenar con un polígono de color: se lee como una banda muerta.
+- **Paredes en escorzo con «pelos» o dientes de sierra: tiras de paralelogramo.** `vplane` pega cada tira como un paralelogramo; cuando los dos bordes de la tira miden distinto (pared muy en escorzo y cerca), el pie y la cabeza salen en sierra. Ahora el motor arma el paralelogramo con el borde más alto (cubre todo) y lo recorta al cuadrilátero real (ensanchado 1,2 px para que no queden rendijas). Cuesta un 5–20 % más en los planos con muchas paredes.
+- **Una fila de cosas en el suelo dice qué es el suelo.** El asfalto liso y oscuro delante de A.L.M.A. parecía un vacío; con paso de cebra, bordillo mojado, sumidero y reflejos temblorosos de farolas y neón se lee como calle. Los reflejos en franjas separadas parecían una escalera: mejor columnas finas pegadas.
+- **Personajes que caminan «dentro» del río.** Antes de poner a alguien en un decorado grande, mira qué hay bajo sus pies: el equipo iba por el agua. Camino de servicio en la orilla y cámara más baja.
+- **Una pelea no es «se acerca y la parte».** Lo que la hace intensa (y se puede escribir como tablas en función de `t`):
+  - **los enemigos atacan**: amago con «!» y cuerpo encogido, embestida estirada con líneas de velocidad, vuelta a su sitio; el protagonista recibe, sale despedido, parpadea y a veces cae al suelo;
+  - **variedad de golpes**: carrerilla, combo con gancho que lanza al aire, coz, salto que hace chocar a dos, patada voladora, giro contra un corro, agarre y lanzamiento en bolera;
+  - **cada golpe fuerte congela la acción** un instante (hit-stop: `tf = hitStop(t)` devuelve la hora del golpe durante 0,05–0,13 s) y empuja la cámara;
+  - **cuadro de impacto** en los golpes grandes: destello y líneas de foco hacia el punto;
+  - **jefe con ataques avisados**: cada ataque se anuncia (tiembla, «!», mofletes) y se puede esquivar o devolver;
+  - **HUD que cuenta la pelea**: vida que baja, combo, puntos, «ROUND 1», «¡OLEADA SUPERADA!», «¡CUIDADO! JEFE».
+- **La coreografía como datos.** Tres tablas: el recorrido de Ramiro (con los empujones dentro), sus movimientos `[hora, tipo, dirección]` y las gotas `[nace, x, lado, distancia, z, tamaño]` con lo que les pasa (golpes, ataques, cómo acaban). La posición de cada gota sale de una formación alrededor de Ramiro y, antes de cada golpe, se planta donde él estará en ese instante. De ahí salen también la lista de golpes (`IMP`), que mueve la cámara, el hit-stop, las onomatopeyas, el combo, los puntos y los sonidos.
+- **Un zoom de golpe es alrededor del centro de la pantalla.** Si solo se multiplica `CAM.zoom`, el desplazamiento `ty` no escala y, con cámaras picadas (`ty` grande), el personaje se sale del cuadro. Hay que multiplicar también `tx` y `ty`.
+- **Escala en la pelea.** Con la cámara lateral a ps 2 Ramiro (40 de alto) se perdía entre gotas más grandes que él. Gotas al 80 % y cámara a ps 2,9 en la fase 1; los derribos, a ras de suelo (ps 4,6).
+- **Verificado (v3):**
+  - barrido cada segundo sin errores;
+  - 6156 eventos de audio sin errores;
+  - diálogos sin solapes;
+  - hojas de contacto cada 6 s de toda la película y de la pelea golpe a golpe;
+  - −16,9 LUFS en la primera mitad y −14,5 en la segunda (≈ −15,5 integrados), pico 0,95.
+
+## Agua pasada v4 (interiores al nivel del estándar, más intriga y una pelea con más golpes)
+- **Paredes en escorzo sin dientes: se pintan por software.** El recorte de la v3 no bastaba: las tiras de `vplane` (y los triángulos de `vplaneC`) aproximan la perspectiva por trozos, y en una pared cercana y alta las hiladas salían dobladas en «v». Ahora `vplane` pasa las paredes en escorzo a `vplaneSW`:
+  - en una pared vertical, cada columna de pantalla es una columna de la textura escalada, así que el mapeo es exacto;
+  - rip-mapas (`texPx`) prefiltrados a lo ancho y a lo alto por separado: sin moiré de lejos y sin emborronar lo que se ve muy de lado;
+  - bordes suavizados por cobertura y un solo `drawImage` desde un búfer del tamaño de la pantalla (`PXBUF`); redimensionar un lienzo por llamada salía más caro;
+  - `strips: true` vuelve al camino viejo si hace falta.
+- **En un plano fijo, la pared ya pintada se reutiliza** (`SWC`). La clave es la textura, la pared y la cámara. Se guarda a la segunda vez que se pide lo mismo (una cámara en movimiento no reserva nada), con un tope de ocho pantallas de píxeles.
+- **Para medir lo que cuesta dibujar hay que forzar el dibujo.** Sin un `getImageData` al final, el perfil solo mide grabar las órdenes. Y con otros procesos usando la CPU (agentes haciendo capturas), los números absolutos no sirven: se comparan dos versiones en la misma tanda.
+- **Cada escena enciende su propia luz.** Las escenas que ponían `SOL.on = 0` apagaban la luz de la Dirección; ahora la enciende `drawDireccion`. Y el tinte de color va antes de los haces, o los lava.
+- **Escaleras y barandillas, pieza a pieza en la lista de profundidad.** `escalera3D` devuelve `{ put, pos, key, near }`: cada peldaño, zanca y tubo con su clave, la barandilla cercana después del personaje y la lejana antes, y `pos(u)` dice dónde (y con qué clave) va quien sube. Los tubos son `cil3` con sombreado, no líneas.
+- **Jaulas con volumen:** `jaula3D` mete cada barrote en la lista, así quien está dentro queda entre los de delante y los de detrás. `jaulaOcc` hace que la jaula también tape los haces de luz.
+- **El polvo brilla solo dentro de la luz.** `conoLuz`/`conoVol` registran cada cono y `volIn(p)` dice si una mota está dentro; `dustPut` la colorea con el color del cono.
+- **Un cartel cortado por el borde se lee como un fallo.** En el plano cerrado de Ramiro colgado, del cartel «PELIGRO» solo se veía el canto de abajo: parecía una barra amarilla del HUD. En los planos cerrados hay que mirar qué queda cortado por el borde y sacarlo o encuadrarlo entero.
+- **`pxDraw` sube con `y` positiva; `PJ`, con `y` negativa.** Se confunde al poner a alguien en una escalera.
+- **Intriga: lo que se guarda pesa más que lo que se cuenta.** Lo que funcionó:
+  - el prólogo sin caras: los diálogos sin retrato (`face: false`) y una silueta sin sombrero;
+  - la mitad del plan («A medianoche…») y el resto descubierto tarde, con un objeto (el dorso de la factura);
+  - una pista falsa a la vista: el mismo sello en las cajas de la Tetera;
+  - una ficha boca abajo en el corcho que se da la vuelta justo en el sacrificio;
+  - el motivo de la antagonista guardado hasta el epílogo; en la traición solo abre un cajón y lo cierra;
+  - preguntas sin respuesta en boca de un personaje («¿Qué pasa a medianoche, señor?»).
+- **El símbolo del cambio no tiene que ser el vestuario.** Cambiar la gabardina rompía la silueta del personaje. La placa (la de metal colgada en el perchero, la de cartón que le recorta Lina, la vieja enmarcada) cuenta lo mismo sin tocar el sprite.
+- **Una pelea plana pide más verbos, cámara lenta y daño a la vista:**
+  - tipos de movimiento nuevos en la tabla: deslizarse, montarse, salir lanzado, golpes en el aire, aterrizar, voltereta, parar, empujar;
+  - el ralentí es otra función del tiempo (`tf = hitStop(ralenti(t))`) y durante él el cuadro de impacto se suaviza;
+  - en vez de barras de vida, el daño se ve en el jefe (abolladuras que echan vapor) y en el escenario (cascotes, chispas de latón).
+- **Una inundación se lee por franjas de profundidad.** Una superficie plana de un color tapaba todo. Por franjas, lo sumergido sale teñido y lo que asoma queda limpio, con reflejos, ondas y espuma contra las paredes. Y el nivel se mide en el personaje: Ramiro mide 40, así que «el agua por el pecho» es 16–28, no 70.
+- **Un mueble que dibujan dos funciones se dibuja dos veces.** Si la escena pide la mesa de Rosa dentro del cuartel, `mesaRosa` solo apunta su estado (cajón, cartas) y el cuartel la dibuja una vez, en su sitio de la lista.
+- **A medio montar se cuenta con objetos, no con oscuridad.** El cuartel nuevo de A.L.M.A. es un almacén de objetos perdidos: bombillas desnudas en vez de lámparas, una lona pintada a mano en vez de neón, ventanas con tablas, una puerta sobre dos cajones como mesa, sillas desparejadas que trae el pueblo. Así el capítulo siguiente puede enseñar cómo mejora.
+- **Una sala dentro de otra: la misma geometría con otra cámara.** El calabozo es la esquina de la jaula del mismo almacén, dibujada con la cámara desplazada (`CB_OFF`): las coordenadas de las escenas no cambian y la jaula está donde estaba en los planos generales.
+- **Cada pared por software cuesta unos 3 ms fijos en CPU.** Para cristales, mallas y costados de cajas, que son pequeños, sale más a cuenta `strips: true`; el software, para las paredes grandes.
+- **Lo que queda a menos de 1,5 m delante de la cámara no se dibuja:** tapa medio cuadro y no cuenta nada.
+- **La fuente pixel no tiene «&».** Un rótulo «CAUDAL & HIJOS» salía «CAUDAL ? HIJ»: «Y» en los rótulos de la fuente pixel.
+- **Un punto detrás de la cámara dibuja trazos gigantes.** El triángulo beige del archivo en la v3 era la escalera apoyada: proyectaba con `PJ` puntos que quedaban detrás de la cámara. Todo lo que se proyecta a mano se recorta antes contra el plano cercano (`CAM.z + 12`).
+- **Suelos de damero vistos de cerca: fila a fila.** `hplane` en un suelo de baldosas grandes y muy cerca dejaba dientes en las juntas; pintado por filas de pantalla (como las paredes por columnas) sale limpio.
+- **Haces hacia la cámara.** `solShafts` supone la luz entrando hacia +z; con la luna al fondo del archivo (hacia −z) hace falta recortar los haces contra los planos que tocan y apagarlos cuando pasan por la cámara.
+- **El polvo pegado a la cámara se ve como manchas.** Se limita el tamaño de las motas cerca del objetivo.
+- **A veces la calidad cuesta lo que cuesta.** Las estanterías ocupan el 60 % del plano general del archivo: pintarlas varias columnas a la vez abarataba, pero devolvía los dientes a 1080p. Se dejó la versión limpia; el plano cuesta lo mismo que en la v3.
+- **Una tapa no es una elipse lisa.** La trampilla de vapor era un óvalo amarillo; ahora tiene marco, pernos, anillos, volante y una tapa redonda que gira sobre la bisagra del fondo y se queda detrás del agujero, sin tapar el plano.
+
+- **Un rip-mapa se reduce en una sola dirección por nivel.** En `texPx`, el nivel (ku, kv) sale de (ku − 1, kv) reduciendo solo el ancho; antes se reducía también el alto, que ya venía reducido, y la pared mostraba la mitad de arriba de su textura estirada. Solo pasa cuando la pared se encoge en las dos direcciones a la vez (ventanas pequeñas, paredes lejanas), así que a 1280 no se veía: el zócalo bajo el ventanal del cuartel desaparecía en negro en una ventana de 550 px. **Revisa siempre también a tamaño pequeño.**
+- **Una bóveda de cañón necesita su tímpano.** El medio punto entre lo alto de la pared del fondo y la bóveda quedaba en negro; se pinta con su propia textura (sin los rótulos de la pared, que salían repetidos) y un arco de remate.
+- **Una lona no es un cuadrilátero de un color:** borde de arriba que cuelga entre ojales, pliegues que se abren hacia abajo, brillo de mojado, gotas que resbalan y cuerdas a las estacas.
+- **Verificado (v4):**
+  - barrido cada 0,5 s sin errores; nombres sin duplicar; diálogos sin solapes;
+  - 6141 eventos de audio sin errores;
+  - hojas de contacto cada 8 s de toda la película y de cada escena tocada;
+  - −17,0 / −18,0 / −15,4 / −15,3 / −14,5 / −16,2 LUFS por tramos (la noche, más baja a propósito), pico 0,95;
+  - en CPU sin GPU, el cuadro más caro es el plano general del archivo (≈ 65 ms, igual que en la v3); el resto, 20–45 ms;
+  - el mismo cuadro llegando de un salto, a 60 Hz o a 144 Hz (12 momentos, 0 % de diferencia);
+  - MP4 1920 × 1080 a 30 fps, 18:15 exactos, −17,2 LUFS integrados (render en 33 min con tres navegadores).
+- **La lluvia de fondo pesa en el volumen.** Con la lluvia a un cuarto (lo pidió el usuario: «más de fondo, no tan pesada»), cada tramo bajó de 1 a 3,7 dB. Subir el volumen general 2,3 dB solo recuperó 0,3–1,4 dB: el compresor del máster (umbral −20, razón 8) se come la subida. Si una capa de fondo domina el volumen, hay que medir de nuevo después de tocarla, y la compensación sale mejor en la música y los efectos que en el máster.
+- **Un archivo de más de 400 MiB no se puede enviar por el chat.** 18 minutos a 1080p con CRF 18 son 462 MiB; la copia para enviar va con CRF 20 y el original se queda en `peliculas/`.
+
+## Cuac-fu (short vertical de Ramiro Lagos fuera de canon, 0:52, en bucle)
+- **El personaje de la casa se queda como es.** El primer corte rehízo a Ramiro en alta (un rig por piezas de 60 × 60 con el espejuelo, el vermiculado y la pluma rizada). Quedaba bien, pero no era Ramiro: el autor lo pidió con el sprite original. Regla: un personaje del elenco conserva su resolución, su contorno y su paleta en todas las películas, también en los especiales fuera de canon; el detalle se pone en el decorado y en el movimiento, no en el personaje.
+- **Las poses nuevas se hacen editando el cuadro original,** como `chop`, `kick` y las alas de *Planta 99* (`kfBuild`):
+  - se toma `ELENCO.ramiro.frame(...)` sin patas y se ensancha seis columnas por lado;
+  - la cabeza (con sombrero y collar) se baja y se adelanta para la reverencia y para agacharse;
+  - cada ala es una cápsula de píxeles desde el hombro, con contorno propio y la punta oscura. La lejana y las que suben por detrás de la cabeza solo ocupan huecos vacíos, así quedan detrás; para que asomen por encima de la cabeza hay que alargarlas;
+  - las patas tienen sus posturas: abiertas, a la pata coja, patada alta (la pata sale de la barriga y sube por delante del pecho) y recogidas en el salto;
+  - la cinta roja ocupa la fila de la frente, con un nudo y dos colas que ondean.
+  
+  Las poses son discretas: `kfMix` cambia de cuadro a mitad del tramo, nada se interpola. Los patitos son el mismo cuadro con `chick` a escala 0,55.
+- **Lo que el personaje sostiene sale de la pose, no a ojo.** `kfBuild` devuelve, junto al cuadro, dónde quedan la punta de cada ala, la coronilla, el pico y el ala del sombrero, y `kfW` lo pasa al mundo. Así las tazas siguen las alas, el cuenco va en la cabeza, la libélula se posa en el pico, los palillos salen del ala y la gota cae del sombrero. Un punto suelto, sin el alto ni la escala del cuadro, da `NaN` y rompe el degradado del destello (lo cazó la hoja de contacto, no el barrido).
+- **`pxBlit` gira alrededor de un punto fijo** (al 45 % del alto del lienzo). Un patito, que ocupa la parte baja de su lienzo, salía volando al rodar. Se compensa el pie con `d·sin θ` y `d·(1 − cos θ)`, donde `d` es la distancia del cuerpo a ese punto.
+- **`FILM.draw` tiene que llamar a `T0()` al empezar.** Sin eso, todo se dibuja en píxeles desde la esquina: el acantilado salía en el sitio equivocado y la cámara «no hacía caso».
+- **La cámara lenta frena los efectos, no la coreografía.** Un reloj de efectos (`kfClock`, la integral de un ritmo por tramos) mueve la cascada, la espuma, los pétalos y el shishi-odoshi. La gota y el ala que la parte siguen el tiempo real, así que el golpe cae donde se escribió.
+- **`__seek` precalienta con tiempos negativos.** `(x) % 1` da negativo, el radio de un degradado sale negativo y salta una excepción. El barrido rápido (`__seek(t, 1)`) no lo vio; las capturas (`__seek(t)`, 30 fotogramas atrás) sí. Usa `x − floor(x)` y `t = max(0, t)` en `draw`.
+- **Bandas semitransparentes que se solapan dejan rayas.** La cascada en 60 franjas tenía líneas horizontales. Ahora cada mitad es un solo `Path2D`, rellenado con un degradado, unas cuerdas de agua más claras y un patrón de hebras que corre con `pattern.setTransform`.
+- **Una cascada que se parte necesita algo detrás.** El hueco es función de la altura y de dos frentes: abre de abajo arriba y cierra de arriba abajo. En la roca hay un ensō tallado que solo se ve al abrirse, más una onda, el arcoíris en la bruma y el ¡CHOF! cuando se cierra encima.
+- **La utilería, a la escala del personaje.** La tarima es de personas, pero lo que usa Ramiro (el muñeco de madera, el perchero, el shishi-odoshi) va a escala de pato. Con el muñeco a 1,5 m, Ramiro parecía un juguete.
+- **Lo que está entre la cámara y la acción la tapa.** Los postes del estanque cruzaban el plano medio de la roca. Con la cámara adelantada (`cz` 1250) quedan detrás de ella y no se dibujan.
+- **En vertical, los textos se pelean por la parte de arriba:**
+  - la caja de diálogo va a 0,1·H y choca con la etiqueta de la escena;
+  - un grito de patito se lee mejor como onomatopeya que como diálogo;
+  - `labelDraw` (a 0,58·H) tapaba a los patitos de los postes en el plano general: el reloj del avance rápido va arriba, como etiqueta.
+- **El bucle:** los últimos 0,8 s dibujan el primer fotograma del gancho bajo un destello blanco que se apaga, y el gancho empieza sin etiqueta. Al repetirse, el corte no se ve.
+- **Tres horas en cinco segundos se cuentan con todo a la vez:**
+  - el reloj de la etiqueta;
+  - el cielo, del rosa al dorado;
+  - las nubes que corren (su tiempo va 40 veces más rápido);
+  - el vapor del té que se apaga;
+  - las sombras de los postes que giran sobre el agua;
+  - un tic-tac que se acelera.
+  
+  Ramiro no se mueve: ese es el chiste.
+- **Verificado:**
+  - barrido cada 0,1 s sin errores;
+  - 347 eventos de audio sin errores;
+  - hojas de contacto de cada escena;
+  - −14,4 LUFS integrados, pico −0,5 dBFS;
+  - MP4 1080 × 1920 a 30 fps.
+
+## Agua pasada · El arcade (el primer juego: sala de pruebas en el Invernadero)
+- **Un juego no es una función del tiempo, pero sí de los pasos.** La simulación va a pasos fijos de 1/60 s con acumulador. El dibujo va a lo que dé la pantalla. Nada depende de los Hz. Las pulsaciones se guardan hasta el siguiente paso y **no se consumen durante el hit-stop**: si no, el golpe pulsado justo después de acertar se perdía.
+- **El bot tiene que llevar el reloj.** Con `page.evaluate` paso a paso, el bucle real (`requestAnimationFrame`) seguía simulando entre llamada y llamada: G.t avanzaba 0,1 s por paso y la carrerilla «no salía». `__step` pone `MANUAL = true` y el bucle deja de simular. Para jugar minutos enteros, el bot vive dentro de la página (`__stepRaw`) y sale de ella cada 10 s.
+- **Un `//` en una línea con varias sentencias se traga el resto, y `node --check` no lo ve.** Un comentario añadido al final de `resize` dejó sin escalar la resolución interna; otro, en `ramAtk`, se comió la llave de cierre. En código denso, comentarios `/* */`.
+- **Las piezas prestadas leen cosas de su película.** Los efectos del Invernadero piden `FILM.DUR`, `agAt` y las pantallas colgadas. Lo que hay que hacer:
+  - un `FILM` mínimo;
+  - no llamar a sus `…Init`;
+  - un reloj del decorado que dé la vuelta antes de que la película encienda sus pantallas (98,4 s) y mucho antes del derrumbe.
+- **Las franjas del suelo dependen de la cámara.** Con la cámara del juego, más cerca y más picada, las 70 franjas del suelo lejano hacían escalones, y la luz del sol en modo `screen` se sumaba dos veces en cada solape de 1,2 unidades: rayas brillantes. Ahora las franjas miden unas 2,5 unidades de pantalla y la luz va sin solape. Se reasigna `drawFloor`, como el reproductor reasigna `resize`, sin tocar el módulo prestado.
+- **Un sprite que gira, rueda o se tumba pivota en lo pintado, no en el lienzo.** El lienzo lleva márgenes (las alas de Cuac-fu ensanchan seis columnas por lado). El centro es el de la caja de lo que no es «.», y la altura de ese centro es la media altura de la caja girada: tumbado, rodando o de pie, siempre toca el suelo.
+- **Los enemigos de un beat 'em up no reculan.** Con un sitio fijo a cada lado del protagonista, se alejaban cuando Ramiro se acercaba, y el combo nunca entraba. Además, al cambiar de lado al azar le pasaban por encima. Las reglas:
+  - su lado es donde están;
+  - si él se acerca, se quedan;
+  - solo se apartan si se le meten dentro.
+- **El combo pide golpes que empujan poco y un paso adelante.** Con el empujón de la película (70), la segunda ala dejaba la gota fuera del alcance del gancho. Con 22 y un paso de Ramiro en cada golpe, los tres entran.
+- **El combo sigue aunque el golpe haya terminado.** Si el ala acertó, la siguiente pulsación en los 0,24 s siguientes sigue la cadena, como en las recreativas. Si falló, vuelve a empezar.
+- **La dificultad se mide con un bot torpe.** Uno que solo persigue, pega y salta cuando hay un aviso llegaba a la oleada 14 sin despeinarse. Lo que la ajustó:
+  - enfriamiento de 0,7–1,8 s entre ataques;
+  - tres atacantes a partir de la tercera oleada;
+  - ritmo que sube un 7 % por oleada;
+  - un café de la Tetera al terminar cada oleada.
+
+  Con eso, el bot pierde la primera vida hacia la décima.
+- **El texto pixel no baja de 2 px por píxel de fuente.** En una ventana de 560 px todo se pisaba. La resolución interna queda entre 960 × 540 y 1280 × 720, y el navegador escala el lienzo.
+- **La fuente pixel no tiene « » × © ni «…».** Salían como «?». En el HUD van comillas rectas, «X» y tres puntos.
+- **El compresor tiene que ver la señal fuerte.** Con la ganancia después del compresor, este no hacía nada: −25,6 LUFS con pico 0,95 (bombo y caja muy picudos). La cadena buena: ganancia → compresor (−22 dB, 8:1) → recuperación → limitador suave, con la batería más baja frente al bajo y la melodía. Así queda a −14,9 LUFS con golpes y −16,9 solo la música.
+- **Un juego se mide grabando sin tiempo real.** `__renderAudio(seg)` monta la misma cadena en un `OfflineAudioContext`, toca la música y una ráfaga de golpes a horas fijas (`AU2.tOver`) y devuelve un WAV para `ffmpeg ebur128`.
+- **Verificado:**
+  - bot de los verbos (14 situaciones con captura);
+  - el bot jugando solo 4 minutos, más de 10 oleadas;
+  - teclado real a 1280 y a 560 px;
+  - móvil emulado con los botones táctiles;
+  - 31 efectos y la música;
+  - todo sin errores.
+
+## Archivos de A.G.U.A. (el primer juego de pasear: Almagre de punta a punta, cinco expedientes)
+- **Las zonas de las películas sirven para un juego sin tocarlas.** La Ribera, la Plaza, la Playa y la Reserva (`mapas/src`), la calle y el parque de *Entre el Vapor y el Bit*, Molienda y el cuartel de *Licencia para graznar* compilan juntos en un build, como en *Agua pasada*. Lo que hay que dejar fuera:
+  - `19_reproductor.js`, que espera los botones de la película;
+  - `25_vertical.js`, que envuelve su `drawFrame`.
+- **Una zona sin gancho de personajes también sirve.** `drawParque` no tiene `o.items`, pero su lista de profundidad es global y se vacía en su único `flush`. Si los personajes se meten con `put` antes de llamarlo, salen ordenados con todo lo demás.
+- **Una calle de película es demasiado larga para un juego.** La calle Almagre mide 125 m: cruzarla andando costaba casi un minuto. Lo que funcionó:
+  - recortar cada zona al tramo con más vida (la calle, de 5 000 a 11 300);
+  - andar un 45 % más deprisa cuando no hay gotas a la vista.
+- **La cámara de cada zona se busca con capturas.** La de la película (zoom 2,2) dejaba el banco del parque tapando medio cuadro; zoom 1,5 con el horizonte alto se lee como un lugar.
+  - **En los exteriores**, la cámara frena a 2 m del borde: si frena antes, Ramiro queda medio fuera de cuadro justo al salir.
+  - **En la playa** la barandilla del paseo quedaba entre la cámara y la arena. La cámara se adelanta (`zcam`) por detrás de la barandilla, que así no se dibuja.
+- **Las fachadas de la calle están al otro lado de la calzada** (z 1 400) y Ramiro anda por la acera de acá (z 560). Para entrar en Molienda «cruza la calle» con una acción.
+- **Un bot que juega la partida entera, andando, es la mejor prueba.** `pruebas/recorrido.js` va de zona en zona por los bordes y las puertas (busca la ruta en el grafo de salidas), habla, pelea y cierra los cinco expedientes. Encontró lo que las capturas no ven:
+  - la mesa del laboratorio bloqueaba tanto que no se podía llegar a la Tetera;
+  - al caer, Ramiro se reanimaba con un `setTimeout`, que va por el reloj real; con el bot llevando los pasos no llegaba nunca. **En un juego, todo lo que pasa «después» va por el reloj de la simulación**, aquí en el propio fundido de vuelta al cuartel.
+- **El bot también se equivoca.** Usaba la lista de cosas cercanas del paso anterior, que un diálogo había dejado vieja. Tenía que pedirla de nuevo (`cosasZona()`).
+- **`pkill -f texto` se lleva por delante el comando que lo contiene** si el texto aparece en él.
+- **Lo que el modo de una pantalla prestada pide de su película.** La pantalla de misión del cuartel en modo `mapa` lee `SC2` de *Licencia para graznar*. `cuScreen` acepta una función que pinta: con ella van los expedientes del año.
+- **El volumen por modo de música.** Paseo −16,9 LUFS, pelea con golpes −14,5, café −18,2 y cuartel −20,3 (subido desde −22,8: por debajo de −20 se pierde), pico 0,95. `__renderAudio(seg, conFx, modo)` graba cada modo. *(Ojo: estas cifras llevaban encima la música de la portada; ver la segunda vuelta.)*
+- **Verificado:**
+  - la partida entera por el bot (5 expedientes, unos 14 minutos de juego, una caída con vuelta al cuartel), sin errores;
+  - 39 efectos y los cuatro modos de música;
+  - guardar y «Continuar»;
+  - teclado real, ventana de 560 px y móvil emulado;
+  - unos 32 ms por cuadro en CPU sin GPU.
+
+### Segunda vuelta: una canción por zona, el tema de Ramiro en las peleas, vecinos que se asustan, enemigos nuevos y volumen
+- **Grabar sin tiempo real con el bucle en vivo encendido mezcla las dos cosas.** `__renderAudio` cambia el contexto de audio global por un `OfflineAudioContext`; mientras graba, `requestAnimationFrame` sigue llamando a `musTick`, que ve ese contexto y le programa la música de lo que esté en pantalla (la portada). Las medidas de la primera vuelta salían con la portada encima. **Regla: al cambiar el contexto global para grabar, todo programador en vivo se calla** (aquí, `AU2.grabando`). Se nota porque dos canciones con la misma ganancia miden distinto según el orden.
+- **Una canción = bpm, pasos por pulso, pasos por compás y una función por paso.** Con tres pasos por pulso salen gratis el swing (la calle) y el 6/8 (la giga de la Ribera); con dos y seis por compás, el vals. `vuelta` dice a qué compás vuelve al repetir, así la intro de la pelea no se repite. Al cambiar de canción se empieza por el compás 0: cada pelea arranca con su intro.
+- **Una versión extendida se construye con secciones, no alargando el riff.** El tema de *Licencia para graznar* (cuatro compases) da 24: intro con el acorde de espías, A, A doblada con acordes a contratiempo, una B nueva (Lam · Do · Re · Si7), un puente que sube por cromatismos hasta el fa (que lleva al riff un tono más arriba) y un final con paradas. El espectrograma (`showspectrumpic`) confirma la forma sin oírla.
+- **Igualar canciones en LUFS pide dos pasadas.** El compresor no es lineal: bajar 3 dB la entrada baja menos la salida. Medido: canciones de paseo −16,2 a −17 LUFS, Molienda −18, la Reserva −18 (ambiente), el cuartel −20, la pelea con golpes −14,3, pico 0,95.
+- **Una familia de enemigos es una sola entidad con variante.** Barro, granizo, chorro y nubarrón son gotas con `g.v`: comparten golpes, combo, agarre, charcos y oleadas; cada una cambia solo lo suyo (vida, velocidad, cómo ataca, cómo muere). El nubarrón flota a la altura de un salto: la comprobación de altura de los golpes ya obliga a la patada en el aire, sin código nuevo. Las migas no miran la altura, así que también lo bajan (y está bien).
+- **Un enemigo que espera debe tener un final.** El charco que mira se levanta cuando Ramiro pasa cerca o, si no, a los 6 s: si no, la oleada podía quedarse esperando para siempre.
+- **El bot aprende cada enemigo nuevo.** Con el nubarrón se quedaba debajo dando puñetazos al aire; con los charcos, quieto (no son golpeables). Ahora salta y patea lo que está alto y se acerca a los charcos.
+- **Un aviso que no para el juego tiene que verse.** El primer bocadillo de los vecinos salía debajo del cartel de la zona, o de un vecino fuera de cuadro. Espera a que acabe el cartel y a que el vecino esté dentro del cuadro.
+- **El volumen del jugador, aparte de la partida.** Música y efectos de 0 a 10 (2 dB por punto, el 8 es la mezcla medida) en su propia clave de `localStorage`: borrar la partida no cambia el volumen.
+
+### Tercera vuelta: cinco jefes, cinemáticas, el mapa de las tuberías, la noche y un sexto expediente
+- **Una cinemática es una lista de planos como datos** (zona, cámara de x a x2 y de zoom a zoom2, actores, subtítulos, efectos a tiempo, carteles) y corre con su propio reloj a pasos de 1/60 s: el bot las ve igual que una persona, y lo que cambia el juego va en `alAcabar`, que también se ejecuta si se saltan.
+- **Los subtítulos van en la franja negra, no en una caja.** La caja de diálogo del juego tapaba la mitad del plano; en una franja inferior más alta que la superior se lee y se ve todo.
+- **Cada plano necesita su altura de encuadre.** Con la cámara de la zona, los planos cerrados dejaban al personaje en el borde de abajo; `yc` y `sy` por plano lo ponen donde toca.
+- **Los jefes hablan con su cara.** Si `retrato()` sabe pintar al jefe con su propio sprite (`JEFES[id].cara`), sus frases dejan de ser del narrador entre comillas y ganan voz (bleeps con su tono).
+- **Un jefe es una gota más** (`g.v = 'jefe'`): los golpes, las migas, las gotas lanzadas, los encuentros y el bot les llegan sin código nuevo.
+- **La armadura tiene que doler poco.** Con el golpe acorazado al 30 % el bot tumbaba a tres jefes en unos 30 s, dando golpes sin parar. Al 12 % (y al 140 % en su momento de flojera) cada pelea dura entre medio minuto y dos y medio, y hay que aprender cuándo pegar.
+- **La flojera tiene que pillar a mano.** Don Hidrante embestía 1000 unidades y se quedaba destapado fuera del cuadro: nadie llegaba a tiempo. Ahora frena 260 unidades después de pasar a Ramiro.
+- **Los avisos, como datos.** Cada ataque deja en `G.peligros` lo que va a doler (rectángulo o círculo en rojo: apártate; amarillo: salta). Se pintan en el suelo y el bot los lee: aviso y bot no pueden discrepar.
+- **El bot también se queda enganchado en un combo.** No le daba tiempo a cambiar de carril ante una embestida; ahora la salta en el último momento (la embestida no alcanza a Ramiro en el aire, como a una persona).
+- **Ojo con las pruebas que llaman al bot paso a paso.** `P.pelear(1)` reiniciaba su contador en cada llamada y el bot no golpeaba nunca (golpea cada siete pasos): parecía que los jefes eran inmortales.
+- **Un reintento solo si no hay pelea.** Tras una caída, el bot volvía a por el jefe; si la pelea seguía en marcha, el mapa (con razón) no le dejaba viajar.
+- **La noche que no se veía:** el parque solo pasaba a noche a las 21:00 y la calle no tenía noche. Ahora el parque es de noche desde las 19:30 (con atardecer naranja antes) y las zonas sin noche propia llevan un velo azul que multiplica (con un poco de luz alrededor de Ramiro).
+- **Ramiro, tranquilo:** la cara de enfado era la de siempre; ahora solo la pone si hay gotas cerca o un encuentro en marcha.
+- **Un mapa con nombres largos se pisa.** Nombres cortos y, alternando, encima o debajo de cada zona.
+- **Renumerar expedientes pide migrar las partidas guardadas.** El 005 era la crecida y ahora es el 006; `migraPartida` lo mueve, da por vencidos los jefes de lo ya cerrado y marca las zonas como visitadas.
+- **Curarse solo, pero con tope.** Tras 5 s sin golpes Ramiro recupera 5 de vida por segundo, hasta el 75 % paseando y el 50 % peleando: perdona los errores sin quitarle sentido al té de la Tetera ni al café de Valeria. El reloj es el de la pelea (`G.t`), así que no corre en diálogos ni cinemáticas, y la muesca en la barra dice hasta dónde llegará.
+
+### Cuarta vuelta: todos los sitios de la serie, un año de uno en uno, herramientas y jefes secretos
+- **Un punto de entrada invisible «desaparece».** La puerta del Invernadero seguía ahí, pero sin dibujo y con un disparador de 40 cm en el borde de la franja: nadie la encontraba. Toda puerta se dibuja (puerta, cartel, felpudo) y se activa en un radio generoso.
+- **Los escaparates necesitan su atlas.** `interiorWindow` sale sin pintar nada si nadie llamó a `interiorAtlas(...)` en la carga: las películas lo hacen, el juego no lo hacía, y la plaza perdió los ventanales sin un solo error.
+- **Cuando dos películas usan el mismo nombre, un ámbito propio.** Juntar casi toda la serie chocaba en nombres (`vestibuloPaint`, `drawGaleria`, `drawSotano`…). Los módulos de *¡Tiembla, Fermín!* y el vestíbulo del Medialuna van envueltos en `const ULLOA = (() => { …; return { … }; })()` y solo sale lo que se exporta. Un adaptador dentro del mismo ámbito (`adaptadores/ulloa.js`) usa lo de dentro (`SALAS`, la noche, la luna) sin sacarlo. Si un módulo de fuera llama a uno de dentro (`drawHotel` → `lobbyDecor`), una función puente con ese nombre.
+- **Si un módulo prestado usa el reloj de su película** (`dustPut` lee `T`), el juego tiene que dárselo: un `ReferenceError` en el primer cuadro del sitio nuevo.
+- **Pintar al entrar, por pasos.** Pintar todos los decorados en la carga la alargaría un minuto; pintarlos de golpe al entrar congelaba diez segundos la mansión. Ahora el fundido se queda en negro y pinta un paso por cuadro de simulación, con un rótulo y una barra.
+- **Un suelo alto, con la cámara.** En el teatro las tablas están a 1,10 m: en vez de tocar la física, todo lo del juego se dibuja con `CAM.y` bajada esa altura, que en perspectiva es lo mismo que subirlo.
+- **`fr()` pone la cámara en z 0.** Para un decorado que se mira desde dentro (la platea, el jardín de la mansión, las salas con la fachada a la espalda) hace falta una cámara a una z fija o que siga a Ramiro (`frZ`), con su propia altura.
+- **En un interior caben pocos metros.** A 3 m de la cámara se ven unos 5 m de ancho: en las cinemáticas de la cocina y la azotea, el jefe y los vecinos quedaban fuera del cuadro. Cámara al punto medio y repartir a la gente en ±2 m.
+- **El tamaño del jefe depende de la sala.** Con la misma escala que en la plaza, la olla exprés ocupaba media cocina: el `k` de cada jefe se ajusta a la cámara de su sitio (y su caja de golpes con él).
+- **Un año de uno en uno es más claro que tres casos abiertos.** El siguiente expediente es siempre el primero que no está cerrado: las partidas antiguas siguen valiendo (lo cerrado, cerrado; los casos nuevos quedan por delante) y no hace falta otra tabla de orden.
+- **La mañana como molde.** Hoja del calendario, Almagre esa mañana y el teléfono rojo: siete mañanas distintas son siete listas de frases, no siete cinemáticas escritas a mano.
+- **Un juego de golpes para todos los jefes nuevos.** Chorro, arcos, ola, embestida, giro, géiseres, remolino, bumerán, telón y llamada, como datos (`MOV`): un jefe nuevo son su sprite, su ciclo por fase y su estado flojo.
+- **Lo que cae a lo ancho se esquiva de lado.** El telón ocupa toda la profundidad del escenario y el bot, que huía siempre hacia el fondo o hacia delante, se lo comía dieciocho veces: los avisos que cubren toda la franja se esquivan en x.
+- **Probar los jefes con el encuentro de verdad.** El banco de pruebas los lanzaba con otro nombre de encuentro y sin el multiplicador de dificultad del Rey: allí ganaba siempre y en la partida caía cinco veces. El bot ahora abre el paraguas cuando algo le va a caer encima, como haría una persona.
+
+### Quinta vuelta: ayuda al apuntar
+- **En un beat 'em up con profundidad, el carril exacto frustra.** Con el golpe limitado a ~33 cm de profundidad, rodeado de gotas en carriles distintos se falla casi siempre. La ayuda alarga el alcance en z (46 cm más) solo para los golpes de Ramiro, nunca para los de las gotas, y acerca medio carril a la que recibe el golpe para que el combo siga. Activada de serie y desactivable, con su clave aparte en `localStorage`, como el volumen.
+
+### Sexta vuelta: la calle renovada, entradas de verdad y el primer episodio jugable (Licencia para graznar)
+- **Las entradas, como en la serie.** Los postes con rótulo que puse para llevar a cada sitio no salen en ninguna película. Ahora se entra como en Molienda: se cruza la calle hacia la fachada del edificio (un paso de cebra delante dice dónde), y los sitios tienen el rótulo que tienen de verdad (la marquesina del teatro, el letrero de Brasa y Bruma) en su propia fachada.
+- **La calle renovada sale de los ganchos de la de siempre.** `drawCalle(t, { facades, facadesMirror, floorFx })` cambia los cartones pintados por edificios con volumen e interiores (23_fachadas) sin tocar la película; Molienda y el Hotel Medialuna entran en ese mismo gancho con su fachada pintada.
+- **Repintar un edificio ya pintado deja restos.** `facadePaint` guarda en el edificio el escaparate (`shopW`), las ventanas y la puerta: al convertir una tienda de la plaza en portal hay que borrar esas claves antes de volver a pintarlo, o el escaparate sigue ahí sin tienda y revienta en `sh.tipo`.
+- **Un módulo que añade a otro tiene que ir detrás.** El episodio añade sus tapas y nodos al mapa: en `63_` la carga se paraba con «Cannot access 'TAPAS' before initialization» y el juego no llegaba a la portada. Pasó a `77_`. (Y el bot, que esperaba la portada, se quedó mudo cinco minutos: la prueba de carga primero.)
+- **Un episodio es un expediente más.** Con `episodio: true` en la tabla de casos, el episodio hereda el dormir en el estanque, su «mañana» (el prólogo de la película), el objetivo, el mapa y el guardado; solo hay que pedir que el año esté acabado.
+- **Un personaje del elenco como jefe.** El Doctor Beige no es un sprite de jefe pintado en cuadrícula: el jefe usa el juego de golpes común y se dibuja con `pxDraw('beige')`; las cinemáticas preguntan al jefe cómo dibujarse (`actorCine`).
+- **Lo gris del Rayo Sinergia, como estado.** Si el rayo toca, Ramiro se dibuja con el «render» de plastilina de la película (`plasticDraw`) y anda lento sin poder pegar un par de segundos: el chiste de la película convertido en mecánica.
+- **Donde no hay alcantarilla, se levanta allí.** Caer en la Isla Gris mandaba al cuartel, sin camino de vuelta (la isla aún no está en el mapa): ahora se levanta en la misma zona y la pelea vuelve a empezar.
+- **El bot no espera al «hit-stop».** Tras el último golpe del entrenamiento quedan unos cuadros congelados (`G.hs`): el bot pulsaba M, elegía el estanque y pulsaba E en esos cuadros; el mapa se abría después con la selección reiniciada a «estás aquí» y se tragaba la E. Toda la partida siguiente fallaba en cadena desde ahí. El piloto espera a que pase la pausa y a que el mapa esté abierto antes de elegir. Para un jugador no pasa: las pulsaciones esperan y la mano no es tan rápida.
+
+### Séptima vuelta: el jefe del río es difícil (y se queda así)
+- **Ayudar sin bajar la dificultad.** Hubo quejas del Rey Gotón de la crecida. En lugar de quitarle vida o golpes, Ramiro lleva ese día una herramienta más: **trozos de pan** que curan. Comer cuesta: quieto casi un segundo y, si le pegan, se le cae. El jefe es el mismo; lo que cambia es el margen del jugador, y hay que elegir el momento.
+- **El chiste sale del reparto.** Rosa es un pancito de masa madre: la herramienta nueva trae una escena de silencio (sin música) en la que Ramiro se come el pan delante de ella, con los párpados a media asta (`tired`). Antes de inventar un gag, leer la ficha del personaje en el elenco.
+- **Un nombre corto choca seguro.** `PAN` ya existía en las recetas de *Vapor y bit*; el control de nombres repetidos de `build.py` lo paró. Pasó a `PANES`.
+- **Un objeto en el pico, a escala de la celda.** El primer trozo de pan medía una celda de Ramiro por píxel y le tapaba la cara entera, como una caja. A 0,6 de la celda, a la altura del pico y algo por delante, se lee como pan.
+
+### Octava vuelta: el episodio 2, *Frecuencia Medialuna* (una película sin villano)
+- **Si la película no tiene malo, el juego no se lo inventa en la historia.** *Frecuencia Medialuna* es triste y nadie es malo: Ramiro echa una mano (busca piezas, protege el soldador). El rival sale del ambiente: una semana de lluvia, y de ella **Doña Borrasca**, «siete días lloviendo y nadie la mira». Su derrota repite el tema de la película: nadie la escuchaba, y la primera canción va para ella.
+- **El orden de la serie manda en el mapa.** La azotea del hotel (la antena de Lola) estaba abierta desde *Licencia para graznar*; ahora se abre dentro del episodio 2, cuando Lola tiene las piezas, y la lavadora secreta llega después.
+- **Un encuentro con «hasta».** Proteger algo un rato no se cuenta en oleadas: `ENCUENTROS[id].hasta()` hace que las oleadas vuelvan a empezar hasta que se cumple, y entonces se evaporan todas. La barra (la antena que sube) baja si una gota llega al soldador.
+- **Planos de película en la cinemática del juego.** Un plano puede llevar `cam(t, u)` con las cámaras de la película (`camKeys`), y una zona puede existir solo para las cinemáticas (Rejilla, la cabina) con sus pinturas perezosas, sin salir en el mapa.
+- **Un jefe que flota no puede ser enorme ni ir pegado a la pared.** Doña Borrasca empezó al doble de tamaño y se iba al borde del tejado, medio fuera de cámara: el bot no conseguía acabar con ella. Más pequeña, más baja y con la x limitada a lo que se ve. El dibujo flota; la caja de golpes sigue en el suelo y baja de verdad cuando está flojo («¡SIN CHISPA!»).
+- **Para fotografiar una cinemática, lánzala a mano.** El piloto pasa las cinemáticas dentro de su pelea (`dialogos`), así que las capturas «a media duración» no llegan nunca. Y si se salta de zona con `__ir` justo antes de una cinemática, la lista de cosas que se dibuja es la de la zona anterior (Rosa apareció en la azotea): es un artefacto de la prueba, no del juego.
+
+## Campaña del final de temporada (cuatro shorts verticales con escenas de *Agua pasada*)
+- **Un montaje vertical de una película horizontal no vuelve a dibujar nada.**
+  - Se concatena la película entera, sin tocarla, y después un módulo que guarda su `FILM.draw`, `FILM.events` y `FILM.beds` y los sustituye.
+  - Cada toma es la película dibujada a su hora (`AP.draw(src)`).
+  - La página es 9:16 y la película no lleva `FILM.vertical`, así que el motor reencuadra cada plano solo.
+- **El reencuadre busca a quien habla con la hora del cuadro.** En un montaje esa hora es la del short, no la de la película: hay que darle la de la película (`VERT.speaker = vertSpeaker(src)`). Si no, sigue a quien no habla.
+- **Cambiar `FILM` después de `bootFilm()` funciona.** La carga lee `FILM.load` después de su primer `await`, y el bucle lee `FILM.DUR` en cada cuadro. Las marcas de capítulo sí hay que rehacerlas (`chap.innerHTML`).
+- **El sonido de una toma son los eventos de la película que caen dentro, movidos a su sitio,** más los lechos a la hora de la película. Las notas largas que empezaron antes del corte no suenan. Lo tapan un «tic» de gota en cada corte y un golpe grave al empezar cada short.
+- **Las tomas se eligen en la película compilada, no en el guion.** La v4 de *Agua pasada* había cambiado:
+  - el prólogo («Siete expedientes… Siempre él», sin caras);
+  - la traición (el motivo de Rosa pasa al epílogo);
+  - el plan, que se queda en «A medianoche…»;
+  - el símbolo del cambio, que pasa de la gabardina a la placa.
+
+  Los tiempos se sacan del `DLG` de la página construida.
+- **Vista previa en vertical (`?ap`):** la película entera, a su hora, en la página 9:16. Las capturas de la página original salen en 16:9 porque su escenario es 16:9, y no sirven para elegir encuadres verticales.
+- **Una campaña necesita una idea que se repita y avance.** Aquí es la regla del río del episodio: el agua sube un poco en cada tarjeta (3 días → 2 → mañana → hoy) hasta rozar la raya roja. Lo demás también se repite:
+  - el gancho, en la mitad de abajo, porque en vertical la caja de diálogo va arriba;
+  - la etiqueta FINAL DE TEMPORADA con la cuenta, en la esquina de arriba;
+  - el parpadeo negro en cada corte;
+  - el mismo cierre de sonido (subida, golpe, neón que zumba y un acorde que se queda).
