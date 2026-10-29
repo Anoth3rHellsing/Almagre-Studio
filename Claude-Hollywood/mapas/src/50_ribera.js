@@ -320,7 +320,7 @@ function drawRibera(t, o = {}) {
   /* el río */
   oriWater(t, o, L, wl);
   /* el prado de acá y el sendero */
-  for (let k = Math.floor((CAM.x - 7000) / 1400); k * 1400 < CAM.x + 7000; k++) hplane(ORX.grass, k * 1400, k * 1400 + 1400, 150, ORI.BANK, 0);
+  for (let k = Math.floor((CAM.x - 7000) / 1400); k * 1400 < CAM.x + 7000; k++) { hplane(ORX.grass, k * 1400, k * 1400 + 1400, 150, ORI.BANK, 0); if (CAM.z + 12 < 150) hplane(ORX.grass, k * 1400, k * 1400 + 1400, 150 - (ORI.BANK - 150), 156, 0); }
   { const pts = []; for (let i = 0; i <= 20; i++) { const u = i / 20, x = lerp(-1770, 380, u), z = lerp(1250, 900, u) - Math.sin(u * PI) * 160; pts.push([x, z]); }
     const Lp = pts.map(([x, z]) => [x - 55, -.4, z]), Rp = pts.map(([x, z]) => [x + 55, -.4, z + 30]).reverse(), P = poly3(Lp.concat(Rp)); if (P) { ctx.fillStyle = 'rgba(176,150,110,.85)'; ctx.fill(P); }
     ctx.fillStyle = 'rgba(120,100,76,.6)'; for (let i = 0; i < 90; i++) { const [x, z] = pts[Math.floor(hsh(i, 7) * 20)], p = PJ(x + (hsh(i, 8) - .5) * 90, 0, z + (hsh(i, 9) - .5) * 40), s = PS(z); ctx.beginPath(); ctx.ellipse(p[0], p[1], 3 * s, 1.6 * s, 0, 0, TAU); ctx.fill(); } }

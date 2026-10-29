@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Almagre · íconos. Las texturas (Textures/*.dds) las genera ../build.py a partir del elenco pixel;
+     ModBuddy las empaqueta como UITexture (ver ../README.md). -->
+<GameInfo>
+	<IconTextureAtlases>
+		<!-- la civ: glifo blanco de Ramiro con fedora (el juego lo tiñe con los colores del jugador) -->
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="22" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ22.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="30" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ30.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="32" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ32.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="36" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ36.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="44" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ44.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="45" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ45.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="48" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ48.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="50" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ50.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="64" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ64.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="80" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ80.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="128" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ128.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="200" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ200.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_CIV" IconSize="256" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Civ256.dds"/>
+		<!-- el líder: Próspero en un círculo de almagre con anillo de oro -->
+		<Row Name="ICON_ATLAS_ALMAGRE_PROSPERO" IconSize="32" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Prospero32.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_PROSPERO" IconSize="45" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Prospero45.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_PROSPERO" IconSize="48" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Prospero48.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_PROSPERO" IconSize="50" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Prospero50.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_PROSPERO" IconSize="55" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Prospero55.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_PROSPERO" IconSize="64" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Prospero64.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_PROSPERO" IconSize="80" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Prospero80.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_PROSPERO" IconSize="256" IconsPerRow="1" IconsPerColumn="1" Filename="Almagre_Prospero256.dds"/>
+		<!-- Ramiro: índice 0 = retrato a color, índice 1 = glifo de la bandera de la unidad -->
+		<Row Name="ICON_ATLAS_ALMAGRE_RAMIRO" IconSize="22" IconsPerRow="2" IconsPerColumn="1" Filename="Almagre_Ramiro22.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_RAMIRO" IconSize="32" IconsPerRow="2" IconsPerColumn="1" Filename="Almagre_Ramiro32.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_RAMIRO" IconSize="38" IconsPerRow="2" IconsPerColumn="1" Filename="Almagre_Ramiro38.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_RAMIRO" IconSize="50" IconsPerRow="2" IconsPerColumn="1" Filename="Almagre_Ramiro50.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_RAMIRO" IconSize="70" IconsPerRow="2" IconsPerColumn="1" Filename="Almagre_Ramiro70.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_RAMIRO" IconSize="80" IconsPerRow="2" IconsPerColumn="1" Filename="Almagre_Ramiro80.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_RAMIRO" IconSize="95" IconsPerRow="2" IconsPerColumn="1" Filename="Almagre_Ramiro95.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_RAMIRO" IconSize="200" IconsPerRow="2" IconsPerColumn="1" Filename="Almagre_Ramiro200.dds"/>
+		<Row Name="ICON_ATLAS_ALMAGRE_RAMIRO" IconSize="256" IconsPerRow="2" IconsPerColumn="1" Filename="Almagre_Ramiro256.dds"/>
+	</IconTextureAtlases>
+	<IconDefinitions>
+		<Row Name="ICON_CIVILIZATION_ALMAGRE" Atlas="ICON_ATLAS_ALMAGRE_CIV" Index="0"/>
+		<Row Name="ICON_LEADER_ALMAGRE_PROSPERO" Atlas="ICON_ATLAS_ALMAGRE_PROSPERO" Index="0"/>
+		<Row Name="ICON_UNIT_ALMAGRE_RAMIRO_PORTRAIT" Atlas="ICON_ATLAS_ALMAGRE_RAMIRO" Index="0"/>
+		<Row Name="ICON_UNIT_ALMAGRE_RAMIRO" Atlas="ICON_ATLAS_ALMAGRE_RAMIRO" Index="1"/>
+	</IconDefinitions>
+</GameInfo>

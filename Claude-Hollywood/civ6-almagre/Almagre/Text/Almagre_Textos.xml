@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Almagre · textos en español. Almagre_Textos_en.sql los copia a en_US para que se lean igual
+     aunque el juego esté en inglés. Todas las etiquetas llevan ALMAGRE en el nombre (lo usa esa copia). -->
+<GameData>
+	<LocalizedText>
+		<!-- la civilización -->
+		<Row Tag="LOC_CIVILIZATION_ALMAGRE_NAME" Language="es_ES"><Text>Almagre</Text></Row>
+		<Row Tag="LOC_CIVILIZATION_ALMAGRE_DESCRIPTION" Language="es_ES"><Text>El pueblo de Almagre</Text></Row>
+		<Row Tag="LOC_CIVILIZATION_ALMAGRE_ADJECTIVE" Language="es_ES"><Text>almagreño</Text></Row>
+		<Row Tag="LOC_TRAIT_CIVILIZATION_ALMAGRE_FERIA_NAME" Language="es_ES"><Text>Feria del Regalo</Text></Row>
+		<Row Tag="LOC_TRAIT_CIVILIZATION_ALMAGRE_FERIA_DESCRIPTION" Language="es_ES"><Text>En la feria de Almagre nada se vende: cada uno trae algo para regalar. Las rutas comerciales internacionales de Almagre dan +2 de [ICON_Culture] cultura. Las rutas que otras civilizaciones envían a ciudades de Almagre les dan +2 de [ICON_Gold] oro a ellas: un regalo.</Text></Row>
+		<Row Tag="LOC_CIVINFO_ALMAGRE_LOCATION" Language="es_ES"><Text>Entre La Ribera y el Pico Nevado</Text></Row>
+		<Row Tag="LOC_CIVINFO_ALMAGRE_SIZE" Language="es_ES"><Text>Una calle, una plaza, un parque con estanque y una playa</Text></Row>
+		<Row Tag="LOC_CIVINFO_ALMAGRE_POPULATION" Language="es_ES"><Text>Cazos, tazas, flanes, velas y un pato</Text></Row>
+		<Row Tag="LOC_CIVINFO_ALMAGRE_CAPITAL" Language="es_ES"><Text>Almagre</Text></Row>
+
+		<!-- ciudades -->
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_1" Language="es_ES"><Text>Almagre</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_2" Language="es_ES"><Text>La Ribera</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_3" Language="es_ES"><Text>El Estanque</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_4" Language="es_ES"><Text>Plaza Mayor</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_5" Language="es_ES"><Text>Molienda</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_6" Language="es_ES"><Text>Brasa y Bruma</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_7" Language="es_ES"><Text>El Invernadero</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_8" Language="es_ES"><Text>Pico Nevado</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_9" Language="es_ES"><Text>Monte Toalla</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_10" Language="es_ES"><Text>Medialuna</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_11" Language="es_ES"><Text>Mansión Ulloa</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_12" Language="es_ES"><Text>Teatro Principal</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_13" Language="es_ES"><Text>La Playa</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_14" Language="es_ES"><Text>Balneario Témpano</Text></Row>
+		<Row Tag="LOC_CITY_NAME_ALMAGRE_15" Language="es_ES"><Text>Cine de Almagre</Text></Row>
+
+		<!-- vecinos -->
+		<Row Tag="LOC_CITIZEN_ALMAGRE_M_1" Language="es_ES"><Text>Teo Cazorla</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_M_2" Language="es_ES"><Text>Fermín</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_M_3" Language="es_ES"><Text>Tito Mimbre</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_M_4" Language="es_ES"><Text>Severino Mansilla</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_M_5" Language="es_ES"><Text>Mateo Quiroga</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_M_6" Language="es_ES"><Text>Anselmo Requena</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_M_7" Language="es_ES"><Text>Iván Salcedo</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_M_8" Language="es_ES"><Text>Bruno Copete</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_F_1" Language="es_ES"><Text>Valeria Ocampo</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_F_2" Language="es_ES"><Text>Rosa Mijares</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_F_3" Language="es_ES"><Text>Lola Frecuencia</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_F_4" Language="es_ES"><Text>Hortensia Verdejo</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_F_5" Language="es_ES"><Text>Pipa Copete</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_F_6" Language="es_ES"><Text>Inés Barragán</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_F_7" Language="es_ES"><Text>Nora Echeverría</Text></Row>
+		<Row Tag="LOC_CITIZEN_ALMAGRE_F_8" Language="es_ES"><Text>Lina</Text></Row>
+
+		<!-- el líder -->
+		<Row Tag="LOC_LEADER_ALMAGRE_PROSPERO_NAME" Language="es_ES"><Text>Don Próspero Copete</Text></Row>
+		<Row Tag="LOC_TRAIT_LEADER_ALMAGRE_ALCALDE_NAME" Language="es_ES"><Text>Un alcalde de copa</Text></Row>
+		<Row Tag="LOC_TRAIT_LEADER_ALMAGRE_ALCALDE_DESCRIPTION" Language="es_ES"><Text>Próspero arregla los baches en persona. Los [ICON_Unit] constructores tienen +1 carga y +1 de [ICON_Movement] movimiento.</Text></Row>
+		<Row Tag="LOC_AGENDA_ALMAGRE_BUENA_PERSONA_NAME" Language="es_ES"><Text>Demasiado buena persona</Text></Row>
+		<Row Tag="LOC_AGENDA_ALMAGRE_BUENA_PERSONA_DESCRIPTION" Language="es_ES"><Text>Lo echaron de Ciudad Rejilla por ser demasiado bueno. Con el tiempo le cae bien todo el mundo, y le encanta quien tiene mucha cultura: él inauguró el Cine de Almagre.</Text></Row>
+		<Row Tag="LOC_DIPLO_MODIFIER_ALMAGRE_BUENA_PERSONA" Language="es_ES"><Text>A Próspero le cae bien todo el mundo. Usted también.</Text></Row>
+		<Row Tag="LOC_DIPLO_MODIFIER_ALMAGRE_CINEFILO" Language="es_ES"><Text>A Próspero le encanta su cultura. Quiere verla en el Cine de Almagre.</Text></Row>
+		<Row Tag="LOC_DIPLO_KUDO_LEADER_ALMAGRE_PROSPERO_REASON_ANY" Language="es_ES"><Text>(Le cae bien a todo el mundo, y a Próspero más.)</Text></Row>
+		<Row Tag="LOC_DIPLO_KUDO_EXIT_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>¡Qué maravilla! Le reservo la mejor butaca del Cine de Almagre.</Text></Row>
+		<Row Tag="LOC_DIPLO_WARNING_EXIT_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>Vaya, vaya. Eso no ha estado bonito. Pero seguro que tiene arreglo.</Text></Row>
+		<Row Tag="LOC_LOADING_INFO_LEADER_ALMAGRE_PROSPERO" Language="es_ES"><Text>Don Próspero Copete, en Almagre nadie quería ser alcalde por miedo a equivocarse, así que se presentó usted. Arregle los baches, la plaza, el parque y la playa; inaugure el Cine; y, si el viento se le lleva el sombrero, recuerde que Almagre lo quiere con él o sin él. Y no se preocupe por los robots gigantes de la muerte: de eso se encarga Ramiro.</Text></Row>
+
+		<!-- lo que dice Próspero -->
+		<Row Tag="LOC_DIPLO_FIRST_MEET_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>¡Buenos días, buenos días! Próspero Copete, alcalde de Almagre. (Se quita el sombrero; tarda un rato, es muy alto.) ¡Bienvenido! ¿Le apetece un cortado? En Molienda los hacen de maravilla.</Text></Row>
+		<Row Tag="LOC_DIPLO_FIRST_MEET_NEAR_INITIATOR_POSITIVE_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>¡Estupendo! Ya somos amigos. Bueno, casi.</Text></Row>
+		<Row Tag="LOC_DIPLO_GREETING_LEADER_ALMAGRE_PROSPERO_HAPPY" Language="es_ES"><Text>¡Qué alegría verle! Pase, pase, que acabamos de arreglar el bache de la entrada.</Text></Row>
+		<Row Tag="LOC_DIPLO_GREETING_LEADER_ALMAGRE_PROSPERO_UNHAPPY" Language="es_ES"><Text>Ah. Es usted. Bueno, siempre hay tiempo para arreglar las cosas.</Text></Row>
+		<Row Tag="LOC_DIPLO_ACCEPT_DECLARE_FRIEND_FROM_HUMAN_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>¡Pues claro que sí! Clemencia, Pipa, Bruno: ¡tenemos amigos nuevos!</Text></Row>
+		<Row Tag="LOC_DIPLO_DECLARE_FRIEND_FROM_AI_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>He pensado una cosa: ¿y si somos amigos de verdad? Le invito a la próxima función del Cine de Almagre.</Text></Row>
+		<Row Tag="LOC_DIPLO_DENOUNCE_FROM_AI_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>Lo siento mucho, de verdad, pero esto no se hace. Ni en Ciudad Rejilla se hacía. (Le denuncia.)</Text></Row>
+		<Row Tag="LOC_DIPLO_DECLARE_WAR_FROM_HUMAN_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>¿La guerra? ¿A Almagre? Bueno. Que conste que yo quería invitarle a merendar. (Suena un «cuac» lejano.)</Text></Row>
+		<Row Tag="LOC_DIPLO_DECLARE_WAR_FROM_AI_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>Me duele mucho decirlo, pero ya no puedo más. Ramiro, cuando quieras.</Text></Row>
+		<Row Tag="LOC_DIPLO_MAKE_PEACE_FROM_AI_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>¿Lo dejamos ya? En Almagre todo se arregla con una fiesta.</Text></Row>
+		<Row Tag="LOC_DIPLO_DEFEAT_FROM_AI_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>Se me ha volado el sombrero... Pero Almagre me quiere con él o sin él.</Text></Row>
+		<Row Tag="LOC_DIPLO_DEFEAT_FROM_HUMAN_LEADER_ALMAGRE_PROSPERO_ANY" Language="es_ES"><Text>{LOC_DIPLO_DEFEAT_FROM_AI_LEADER_ALMAGRE_PROSPERO_ANY}</Text></Row>
+
+		<!-- Civilopedia -->
+		<Row Tag="LOC_PEDIA_LEADERS_PAGE_ALMAGRE_PROSPERO_QUOTE" Language="es_ES"><Text>«Con sombrero o sin él, el bache se arregla igual.»</Text></Row>
+		<Row Tag="LOC_PEDIA_LEADERS_PAGE_ALMAGRE_PROSPERO_TITLE" Language="es_ES"><Text>Don Próspero Copete</Text></Row>
+		<Row Tag="LOC_PEDIA_LEADERS_PAGE_ALMAGRE_PROSPERO_SUBTITLE" Language="es_ES"><Text>Alcalde de Almagre</Text></Row>
+		<Row Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_ALMAGRE_PROSPERO_CHAPTER_CAPSULE_BODY" Language="es_ES"><Text>Próspero crece hacia dentro: constructores que llegan antes y duran más, rutas comerciales que traen cultura y un pato que, llegado el momento, sustituye a cualquier robot.</Text></Row>
+		<Row Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_ALMAGRE_PROSPERO_CHAPTER_HISTORY_PARA_1" Language="es_ES"><Text>Don Próspero Copete es una mandarina con un sombrero de copa más alto que él. Lo echaron de Ciudad Rejilla por ser demasiado buena persona. En Almagre nadie quería ser alcalde por miedo a equivocarse, así que se presentó. Con su familia (Clemencia, Pipa y Bruno) y Hortensia, la botánica del invernadero, arregló los baches, la plaza, el parque, la playa y el invernadero.</Text></Row>
+		<Row Tag="LOC_PEDIA_LEADERS_PAGE_LEADER_ALMAGRE_PROSPERO_CHAPTER_HISTORY_PARA_2" Language="es_ES"><Text>Un día el viento se le llevó el sombrero, y Almagre le demostró que lo quería con él o sin él. Después inauguró el Cine de Almagre en el Teatro Principal cortando una cinta roja, y organizó la Feria del Regalo, donde nada se vende y cada uno trae algo para regalar.</Text></Row>
+		<Row Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_ALMAGRE_CHAPTER_HISTORY_PARA_1" Language="es_ES"><Text>Almagre es un pueblo de cosas: un cazo de cobre que cocina con dos estrellas, una jarrita de leche que hace el mejor cortado, un flan que se asusta de todo, un reloj de bolsillo notario y una radio rosa que emite desde el tejado del Hotel Medialuna. Tiene una calle con toldos, una plaza con fuente, un parque con estanque y un invernadero, y una playa.</Text></Row>
+		<Row Tag="LOC_PEDIA_CIVILIZATIONS_PAGE_CIVILIZATION_ALMAGRE_CHAPTER_HISTORY_PARA_2" Language="es_ES"><Text>Su vecina es Ciudad Rejilla, la ciudad cuadriculada de Sinergia S.A., donde nada sorprende nunca. Cada vez que a Sinergia se le ocurre algo gris para Almagre (renderizar a los vecinos, secar el estanque, fotocopiar el pueblo, congelarlo), aparece Ramiro Lagos.</Text></Row>
+
+		<!-- Ramiro -->
+		<Row Tag="LOC_UNIT_ALMAGRE_RAMIRO_NAME" Language="es_ES"><Text>Ramiro Lagos</Text></Row>
+		<Row Tag="LOC_UNIT_ALMAGRE_RAMIRO_DESCRIPTION" Language="es_ES"><Text>Unidad única de Almagre: el ánade real del estanque, agente secreto de A.G.U.A. con gabardina y fedora. Sustituye al Robot Gigante de la Muerte, con +5 de [ICON_Strength] fuerza de combate. Cuac-fu: +7 de [ICON_Strength] fuerza al atacar. ¡Cuac!: +5 de [ICON_Strength] fuerza al defender. Es pato: +1 de [ICON_Movement] movimiento. Solo dice «Cuac.».</Text></Row>
+		<Row Tag="LOC_ABILITY_ALMAGRE_CUACFU_NAME" Language="es_ES"><Text>Cuac-fu</Text></Row>
+		<Row Tag="LOC_ABILITY_ALMAGRE_CUACFU_DESCRIPTION" Language="es_ES"><Text>+7 de [ICON_Strength] fuerza de combate al atacar.</Text></Row>
+		<Row Tag="LOC_ABILITY_ALMAGRE_CUACFU_PREVIEW" Language="es_ES"><Text>+7 [ICON_Strength] (cuac-fu)</Text></Row>
+		<Row Tag="LOC_ABILITY_ALMAGRE_CUAC_NAME" Language="es_ES"><Text>¡Cuac!</Text></Row>
+		<Row Tag="LOC_ABILITY_ALMAGRE_CUAC_DESCRIPTION" Language="es_ES"><Text>El que ataca a Ramiro se lleva un susto: +5 de [ICON_Strength] fuerza de combate al defender.</Text></Row>
+		<Row Tag="LOC_ABILITY_ALMAGRE_CUAC_PREVIEW" Language="es_ES"><Text>+5 [ICON_Strength] (¡cuac!)</Text></Row>
+		<Row Tag="LOC_ABILITY_ALMAGRE_PATO_NAME" Language="es_ES"><Text>Es pato</Text></Row>
+		<Row Tag="LOC_ABILITY_ALMAGRE_PATO_DESCRIPTION" Language="es_ES"><Text>Anda, nada y planea un poquito: +1 de [ICON_Movement] movimiento.</Text></Row>
+		<Row Tag="LOC_PEDIA_UNITS_PAGE_UNIT_ALMAGRE_RAMIRO_CHAPTER_HISTORY_PARA_1" Language="es_ES"><Text>Ramiro Lagos es el ánade real del estanque del parque del Invernadero. En secreto es agente de A.G.U.A., cuyo cuartel está debajo del estanque. Ha derrotado al Doctor Beige, al Barón Secamanos, a Madame Dúplex y al Profesor Témpano. Una vez lo fotocopiaron. La copia decía «Cuec».</Text></Row>
+		<Row Tag="LOC_PEDIA_UNITS_PAGE_UNIT_ALMAGRE_RAMIRO_CHAPTER_HISTORY_PARA_2" Language="es_ES"><Text>Cuac.</Text></Row>
+	</LocalizedText>
+</GameData>
