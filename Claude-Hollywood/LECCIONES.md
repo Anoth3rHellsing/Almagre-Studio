@@ -169,6 +169,7 @@ Temas de la serie:
 | Personajes amontonados | Posiciones finales demasiado cercanas | Separarlos tras el contacto |
 | Escena a 110 ms por fotograma | `drawImage` de partículas | Degradados radiales |
 | Choque de nombres | `drop()` gráfico vs `drop()` de audio | Renombrar (`inkDrop`) |
+| Lienzo a 4K pese al tope de 1080p | Un `//` en medio de la línea se comía `w = Math.round(w * k); …` | El comentario al final de la línea o como `/* */` |
 
 ---
 
@@ -1394,3 +1395,12 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
   - la etiqueta FINAL DE TEMPORADA con la cuenta, en la esquina de arriba;
   - el parpadeo negro en cada corte;
   - el mismo cierre de sonido (subida, golpe, neón que zumba y un acorde que se queda).
+## Motor · el tope de 1080p que nunca se aplicó
+- **El mismo `//` que en el arcade, pero en el reproductor del motor.** Al añadir el tope vertical, `resize` quedó así: `const k = …;   // tope: 1080p, también en vertical (1080×1920) w = Math.round(w * k); h = Math.round(h * k);`. El escalado era parte del comentario y nunca se ejecutaba. En una pantalla 4K, o con `devicePixelRatio` 2, el lienzo salía a resolución completa y cada cuadro costaba mucho más. Ni `node --check` ni el build lo ven, porque la sintaxis sigue siendo válida. Tampoco las capturas: solo cambia el coste, no la imagen. El arcade ya lo había sufrido en su propia `resize`, pero el arreglo no llegó al motor.
+- **La regla:**
+  - el comentario va al final de la última sentencia de la línea, o en su propia línea;
+  - si tiene que ir en medio, como `/* … */`.
+- **Cómo buscarlo:** `grep -rnE "; *// .*; " --include=*.js Claude-Hollywood` da los candidatos. Hay que mirarlos a mano, porque casi todos son comentarios con «;» en el texto. Lo que delata el fallo es código detrás del comentario: una asignación, una llamada o una llave.
+- **Cada película construida lleva su propia copia del motor.** Arreglar `19_reproductor.js` no arregla `peliculas/*.html` ni los `dist/`. Reconstruirlas tampoco era buena idea: algunas `dist/` están desfasadas respecto al motor, y Cuac-fu habría cambiado 315 líneas. Se cambió solo la línea rota en las 43 copias y se comprobó cada una con Playwright.
+- **Cómo comprobar el tope:** abrir la película en una ventana grande (2560 × 1440 con `deviceScaleFactor` 2) y leer `cv.width` y `cv.height`. Con el arreglo dan 1920 × 1080; en vertical, 1080 × 1920.
+
