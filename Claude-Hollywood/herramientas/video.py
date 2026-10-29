@@ -36,8 +36,15 @@ def opciones(src, out=None, **kw):
     o = {'src': src, 'out': out or os.path.splitext(src)[0] + '.mp4', 'fps': 30, 'w': 1920, 'h': 1080, 'desde': 0.0, 'hasta': None,
          'jobs': max(1, min(6, (os.cpu_count() or 2) - 1)), 'crf': 18, 'calidad': .95, 'audio': True, 'chrome': None, 'titulo': None}
     o.update(kw)
-    if out is None and o['h'] > o['w']: o['out'] = os.path.splitext(src)[0] + '-vertical.mp4'
+    if es_vertical(src):   # hecha en vertical (9:16): sale siempre en vertical, con el alto que se pida como ancho
+        if o['w'] > o['h']: o['w'], o['h'] = o['h'], o['w']
+    elif out is None and o['h'] > o['w']: o['out'] = os.path.splitext(src)[0] + '-vertical.mp4'
     return o
+
+def es_vertical(path):
+    """¿La película está hecha en vertical? Lo dice su <meta name="formato" content="9:16">."""
+    try: return 'name="formato" content="9:16"' in open(path, encoding='utf-8', errors='ignore').read(4000)
+    except OSError: return False
 
 def ffmpeg_exe():
     """ffmpeg del sistema o, si no hay, el que trae el paquete imageio-ffmpeg (pip install imageio-ffmpeg)."""
@@ -186,7 +193,7 @@ async def convertir(o, log=print, progreso=None, cancel=None, etapa=None):
         lst = os.path.join(tmp, 'lista.txt'); open(lst, 'w', encoding='utf-8').write(''.join("file '%s'\n" % q.replace('\\', '/') for q in parts))
         cmd = [ff, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst]
         cmd += ['-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest'] if has_audio else ['-c:v', 'copy']
-        if has_audio and o.get('titulo'): cmd += ['-af', 'afade=t=in:d=0.25,afade=t=out:st=%.2f:d=0.8' % max(0, dur - .8)]   # un clip: el sonido entra y sale suave
+        if has_audio and (o.get('titulo') or o['desde'] > 0 or o.get('hasta') is not None): cmd += ['-af', 'afade=t=in:d=0.25,afade=t=out:st=%.2f:d=0.8' % max(0, dur - .8)]   # un tramo (clip o capítulo): el sonido entra y sale suave
         r = subprocess.run(cmd[:1] + ['-nostdin'] + cmd[1:] + ['-movflags', '+faststart', out], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors='replace', **NOWIN)
         if r.returncode: raise RuntimeError('ffmpeg no pudo unir el vídeo: %s' % (r.stderr.strip()[-400:] or r.returncode))
         log('listo: %s (%.1f MB, %.1f min de trabajo)' % (out, os.path.getsize(out) / 1e6, (time.time() - t_start) / 60))
@@ -204,7 +211,7 @@ def films_here(vertical=False):
     if not fs: raise SystemExit('No hay películas .html en esta carpeta (%s)' % os.getcwd())
     todo = []
     for f in fs:
-        mp4 = os.path.splitext(f)[0] + ('-vertical.mp4' if vertical else '.mp4')
+        mp4 = os.path.splitext(f)[0] + ('-vertical.mp4' if vertical and not es_vertical(f) else '.mp4')
         if os.path.exists(mp4): print('ya existe %s: me la salto (bórrala para rehacerla)' % mp4)
         elif compatible(f) == 'no': print('%s es de un motor anterior: me la salto' % f)
         else: todo.append(f)

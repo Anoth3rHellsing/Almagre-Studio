@@ -8,7 +8,8 @@ Uso:
   python herramientas/clips.py duelo bajada           # solo los que tengan esas palabras en el nombre
   python herramientas/clips.py --horizontal           # los mismos clips en 16:9
   python herramientas/clips.py --fps 60 --jobs 4      # cualquier otra opción de video.py
-Para añadir un clip: copia una línea de clips.json y cambia película, desde, hasta y título."""
+Para añadir un clip: copia una línea de clips.json y cambia película, desde, hasta y título.
+Con el título vacío no se añade rótulo ni tarjeta (los capítulos de «Planta 99» ya traen los suyos)."""
 import asyncio, json, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 import video
