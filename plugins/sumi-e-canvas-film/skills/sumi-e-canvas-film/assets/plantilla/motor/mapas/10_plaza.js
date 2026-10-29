@@ -175,13 +175,15 @@ function drawPlaza(t, o = {}) {
   if (N < .7) { nubesVivas(t, { y0: .02, y1: .2, n: 5, a: .45 * (1 - N), seed: 3, col: mixc([255, 255, 255], [120, 110, 150], N) }); if (ren > .5) bandada(t, Math.floor(t / 24) * 24 + 4, 9, { y: .14, n: 5, a: .6 * (1 - N) }); }
   if (typeof CAX !== 'undefined' && CAX.skyline) bill(CAX.skyline, 0, 0, 9000, { a: .7 });
   /* el suelo de adoquín y el anillo de la fuente */
-  for (let k = Math.floor(PZ.X0 / 1200); k * 1200 < PZ.X1; k++) hplane(PZX.cob, k * 1200, k * 1200 + 1200, PZ.Z0, Z + 520, 0);
+  /* con la cámara por detrás de z 150 el adoquín sigue hasta sus pies (la franja de delante, con la misma escala de textura) */
+  const pzFloor = (T, y, o2) => { const D = Z + 520 - PZ.Z0; for (let k = Math.floor(PZ.X0 / 1200); k * 1200 < PZ.X1; k++) { hplane(T, k * 1200, k * 1200 + 1200, PZ.Z0, Z + 520, y, o2); if (CAM.z + 12 < PZ.Z0) hplane(T, k * 1200, k * 1200 + 1200, PZ.Z0 - D, PZ.Z0 + 6, y, o2); } };
+  pzFloor(PZX.cob, 0);
   { const R = PZ.FU.r + 170, P = poly3(octo(PZ.FU.x, PZ.FU.z, R, -.5)); if (P) { ctx.fillStyle = cssc(mixc([150, 140, 126], [200, 186, 160], ren), .9); ctx.fill(P); ctx.strokeStyle = 'rgba(80,70,60,.4)'; ctx.lineWidth = 1.5; ctx.stroke(P); } }
   /* charcos tras la lluvia (o.wet 0…1): reflejan el cielo, el Ayuntamiento como mancha cálida y las farolas encendidas */
-  const WET = clamp(o.wet ?? 0); if (WET > .02) { for (let k = Math.floor(PZ.X0 / 1200); k * 1200 < PZ.X1; k++) hplane(PZX.cob, k * 1200, k * 1200 + 1200, PZ.Z0, Z + 520, -.2, { a: 0 }); const Qg = poly3([[PZ.X0, -.2, PZ.Z0], [PZ.X1, -.2, PZ.Z0], [PZ.X1, -.2, Z], [PZ.X0, -.2, Z]]); if (Qg) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc([170, 176, 196], .45 * WET); ctx.fill(Qg); ctx.restore(); } }
+  const WET = clamp(o.wet ?? 0); if (WET > .02) { const zq = Math.min(PZ.Z0, CAM.z - 100); const Qg = poly3([[PZ.X0, -.2, zq], [PZ.X1, -.2, zq], [PZ.X1, -.2, Z], [PZ.X0, -.2, Z]]); if (Qg) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc([170, 176, 196], .45 * WET); ctx.fill(Qg); ctx.restore(); } }
   const aytoMirror = () => { if (ren < 1) billMirror(PZX.ayto[0], 0, Z, .55); if (ren > 0) billMirror(PZX.ayto[1], 0, Z, .55 * ren); };
   if (WET > .02) for (const [x, z, rx, rz] of [[-620, 560, 330, 70], [420, 700, 260, 54], [-200, 1380, 300, 50], [1500, 900, 380, 70], [-2000, 1000, 320, 60], [980, 400, 200, 40], [-1300, 320, 240, 44]]) put(z + 40, () => charcoPx(t, [x, z, rx * WET, rz * WET], { mirror: aytoMirror, sky: [mixc([150, 190, 230], [20, 26, 60], N), mixc([226, 210, 190], [60, 56, 90], N)], refl: o.refl, rain: o.rain, glint: .3 + .2 * (1 - N), lights: N > .1 ? PZ.LAMPS.map(([lx, lz]) => [lx, 400, lz, [255, 210, 140]]) : null }));
-  const SN = clamp(o.snow ?? 0); if (SN > 0 && PZX.snowT) for (let k = Math.floor(PZ.X0 / 1200); k * 1200 < PZ.X1; k++) hplane(PZX.snowT, k * 1200, k * 1200 + 1200, PZ.Z0, Z + 520, -.3, { a: SN * .92 });
+  const SN = clamp(o.snow ?? 0); if (SN > 0 && PZX.snowT) pzFloor(PZX.snowT, -.3, { a: SN * .92 });
   /* el Ayuntamiento, la escalinata y el balcón */
   put(Z + 1, () => { for (const [x, vis] of [[-900, CAM.x < -900], [900, CAM.x > 900]]) if (vis) { const P = poly3([[x, -1300, Z], [x, -1300, Z + 420], [x, 0, Z + 420], [x, 0, Z]]); if (P) { ctx.fillStyle = cssc(mixc([150, 136, 116], [196, 160, 120], ren)); ctx.fill(P); } } });
   put(Z + .5, () => { if (ren < 1) bill(PZX.ayto[0], 0, 0, Z); if (ren > 0) bill(PZX.ayto[1], 0, 0, Z, { a: ren }); ctx.globalAlpha = 1;

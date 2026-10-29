@@ -1,0 +1,26 @@
+<title>Agua pasada · Arcade</title>
+<meta name="description" content="Beat 'em up de Ramiro Lagos contra las Gotas del Gran Grifo, en el Invernadero (sala de pruebas). Todo es código: Canvas 2D y sonido sintetizado.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root { color-scheme: dark; --bg: #121014; --fg: #f3ead6; --dim: #a69a86; --accent: #f05a96; --gold: #ffd84a; }
+html, body { height: 100%; background: var(--bg); color: var(--fg); margin: 0; overflow: hidden; }
+body { display: grid; place-items: center; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box; font-family: ui-monospace, "Courier New", monospace; background: var(--bg); touch-action: none; }
+.stage { position: relative; width: min(100%, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; max-width: 100%; }
+canvas { display: block; width: 100%; height: 100%; background: #000; image-rendering: pixelated; outline: none; }
+#pad { position: absolute; inset: 0; pointer-events: none; display: none; }
+.stage.touch #pad { display: block; }
+.pb { position: absolute; pointer-events: auto; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); background: rgba(20,16,24,.35); color: #fff; font: 700 13px ui-monospace, monospace; display: grid; place-items: center; user-select: none; -webkit-user-select: none; }
+.pb.on { background: rgba(240,90,150,.55); }
+#dpad { left: 2%; bottom: 6%; width: 22%; aspect-ratio: 1; border-radius: 50%; }
+#bA { right: 13%; bottom: 8%; width: 11%; aspect-ratio: 1; }
+#bB { right: 2%; bottom: 22%; width: 11%; aspect-ratio: 1; }
+#bC { right: 13%; bottom: 33%; width: 9%; aspect-ratio: 1; }
+#bD { right: 2%; bottom: 46%; width: 9%; aspect-ratio: 1; }
+#bS { left: 50%; top: 2%; transform: translateX(-50%); width: 6%; aspect-ratio: 1; }
+</style>
+<!--BODY-->
+<div class="stage" id="stage"><canvas id="cv" tabindex="0" aria-label="Agua pasada, el arcade: Ramiro Lagos contra las Gotas en el Invernadero"></canvas>
+<div id="pad" aria-hidden="true"><div class="pb" id="dpad">✥</div><div class="pb" id="bA">GOLPE</div><div class="pb" id="bB">SALTO</div><div class="pb" id="bC">GIRO</div><div class="pb" id="bD">A.L.M.A.</div><div class="pb" id="bS">II</div></div></div>
+<script>
+/*__JS__*/
+</script>

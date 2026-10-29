@@ -5,7 +5,7 @@ const btn = document.getElementById('play'), bar = document.getElementById('bar'
 resize = function () {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   let w = Math.max(320, Math.round(r.width * dpr)), h = Math.max(180, Math.round(r.height * dpr));
-  const k = Math.min(1, 1920 / w, 1080 / h); w = Math.round(w * k); h = Math.round(h * k);
+  const k = h > w ? Math.min(1, 1080 / w, 1920 / h) : Math.min(1, 1920 / w, 1080 / h);   // tope: 1080p, también en vertical (1080×1920) w = Math.round(w * k); h = Math.round(h * k);
   if (w === W && h === H) return false;
   W = cv.width = w; H = cv.height = h; U = H / 1000; SW = W / U;
   PAPER = makePaper(W, H); FX = mk(W, H); fx = FX.getContext('2d'); POSTPAT2 = null; VIG2 = null;

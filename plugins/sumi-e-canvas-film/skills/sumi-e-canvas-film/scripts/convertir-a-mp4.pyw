@@ -122,8 +122,8 @@ class App:
         for iid, r in self.films.items(): self.tv.set(iid, 'estado', self.estado_de(r))
     def salida(self, ruta):
         _, w, h, _f = CALIDADES[self.cal.get()]
-        n = os.path.splitext(os.path.basename(ruta))[0] + ('-vertical.mp4' if h > w else '.mp4')
-        return os.path.join(self.dest, n) if self.dest else os.path.splitext(ruta)[0] + '.mp4'
+        n = os.path.splitext(os.path.basename(ruta))[0] + ('-vertical.mp4' if h > w and not video.es_vertical(ruta) else '.mp4')
+        return os.path.join(self.dest or os.path.dirname(ruta), n)
 
     # ---------- lo necesario ----------
     def comprobar(self):
