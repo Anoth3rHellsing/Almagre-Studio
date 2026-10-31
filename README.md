@@ -178,7 +178,7 @@ flowchart LR
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | El marketplace `claude-hollywood` para Claude Code. |
 | [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) | El skill listo para subir a claude.ai. |
 | [`Claude-Hollywood/`](Claude-Hollywood/) | El estudio completo:<br>• los motores (acuarela, rig 2.5D, fondos, Escenarios);<br>• el código de cada película;<br>• las marcas ficticias y el elenco pixel;<br>• los manuales (`ESCENARIOS.md`, `FONDOS.md`, `RIG.md`) y las lecciones. |
-| `*.html` | Las películas terminadas, listas para abrir. |
+| `*.html` | Tres películas de muestra, listas para abrir. **Todas las demás** (la temporada de Almagre, los especiales y las de antes) están archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas); los juegos, en [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua). |
 
 Para crear algo nuevo con la plantilla sin pasar por Claude:
 

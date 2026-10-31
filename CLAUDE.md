@@ -8,17 +8,20 @@ Este repositorio es un estudio de películas animadas hechas solo con código: u
   - `Claude-Hollywood/ESCENARIOS.md`: mapas 3D, el estándar actual;
   - `Claude-Hollywood/FONDOS.md`: acuarela y papel;
   - `Claude-Hollywood/RIG.md`: personajes 2.5D;
-  - `Claude-Hollywood/LECCIONES.md`: todo lo aprendido y el catálogo de errores. **Léelo antes de entregar.**
+  - `Claude-Hollywood/LEGADO.md`: acuarela, papel, siluetas, rig y magia de tinta (Almagre lo usa para árboles y entorno);
+  - `Claude-Hollywood/REGLAS.md`: lo mínimo para arrancar una producción;
+  - `Claude-Hollywood/LECCIONES.md`: todo lo aprendido y el catálogo de errores. **Léelo completo si al verificar algo se ve raro.**
 - **Película de referencia:** `Claude-Hollywood/vapor-y-bit/`, con su guion por tiempos en `GUION.md`.
 - **Plantilla mínima que funciona:** `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla/`.
+- **Otros repositorios de Almagre Studios:**
+  - [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas): el archivo. Películas terminadas (HTML), versión archivada de los juegos y capturas de revisión. Aquí no se versionan `dist/`, `peliculas/*.html` ni `capturas/`.
+  - [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua): los juegos (*Archivos de A.G.U.A.* y el arcade de *Agua pasada*), con una copia de lo que toman de aquí en `vendor/` que se actualiza con su `traer.py`.
 
 ## Comandos
 ```bash
 python Claude-Hollywood/vapor-y-bit/build.py            # construye una película → dist/*.html (+ -artifact.html)
-python Claude-Hollywood/arcade-agua-pasada/build.py     # el juego (sala de pruebas) → dist/agua-pasada-arcade.html; bots en arcade-agua-pasada/pruebas/
-python Claude-Hollywood/archivos-agua/build.py          # Archivos de A.G.U.A. (pasear por Almagre) → dist/archivos-agua.html; node pruebas/recorrido.js juega la partida entera
 python plugins/sumi-e-canvas-film/sync.py               # copia motor y guías al skill público, prueba la plantilla y rehace dist/sumi-e-canvas-film.zip
-cd Claude-Hollywood/peliculas && python ../herramientas/video.py   # cada película de la carpeta → .mp4 (YouTube)
+cd Claude-Hollywood/peliculas && python ../herramientas/video.py   # cada película de la carpeta → .mp4 (YouTube); la carpeta es local: copia ahí los HTML del archivo o de dist/
 python Claude-Hollywood/herramientas/convertir-a-mp4.pyw          # lo mismo con ventana (o doble clic en «Claude-Hollywood/Convertir a MP4»)
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py --vertical   # en vertical 9:16 (Reels, Shorts, TikTok) → *-vertical.mp4
 python Claude-Hollywood/herramientas/clips.py      # los clips de herramientas/clips.json → peliculas/clips/*.mp4 (verticales, con gancho)
@@ -39,6 +42,8 @@ Modo prueba de cualquier película: abrir con `?t=SEG`. Funciones disponibles: `
   - ejecuta `sync.py`;
   - sube `version` en `plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`.
 - **Cada película nueva deja sus lecciones** en `Claude-Hollywood/LECCIONES.md`.
+- **Al terminar una película:** su HTML completo va a `peliculas/` de AlmagreStudios-peliculas (y las capturas que valga la pena guardar, a `capturas/<película>/`). Aquí queda solo el código.
+- **Si cambias algo que usan los juegos** (motor, zonas de `mapas/`, elenco, marcas o un decorado prestado): avisa para ejecutar `python traer.py` en AlmagreStudios-ArchivosdeAgua y volver a pasar su bot.
 
 ## Aportar lecciones (recomendado, nunca obligatorio)
 Si usas este repositorio o el skill para crear algo, lo que aprendas puede mejorar la próxima película de todos. Se agradece mucho, pero es opcional.

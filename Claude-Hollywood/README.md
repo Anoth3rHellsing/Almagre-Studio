@@ -6,7 +6,7 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 
 | Carpeta | Contenido |
 |---|---|
-| `peliculas/` | Las películas terminadas. Doble clic para verlas (Chrome o Edge, con sonido). |
+| `peliculas/` | Carpeta local para ver y convertir películas (los HTML no se versionan aquí). **Las películas terminadas están en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas)**: clónalo o copia aquí las que quieras pasar a MP4, o constrúyelas con su `build.py`. |
 | `PLAN.md` | Plan para refinar el motor: fases, criterios de «listo» y lo que no vamos a hacer. |
 | `cine/` | Motor de escenas sobre el laboratorio: utilidades comunes (`07_cine.js`), una película por archivo (`08_trailer.js`, `08_perdon.js`), sonido y reproductor. |
 | `cambio-personajes/` | Las películas originales con los personajes del rig nuevo: `build.py` cambia solo los personajes (fondos, cámara, música y efectos intactos) y `trailer/` monta el tráiler v2 a partir de las tres. |
@@ -31,8 +31,7 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `solo-las-puntas/` | **Solo las puntas** (especial fuera de canon): Ramiro Lagos en Santiago de Chile contra Don Nack. Don Nack (con su barba brasileña), los Rulos, los diez quiltros (Cachupín es el `perro0`) y la tortuga gigante, solo de este especial, en `src/05_nack.js`; los insertos (noticias, la cita, la tortuga y los quiltros, el motivo, la tarjeta, la condena y los poscréditos) se declaran en `src/58_insertos.js`, con sus escenas en `src/55_tortuga.js` y `src/57_escenas_nuevas.js`; el mapa de América con Chile que se estira en `src/10_cosas.js`; la Peluquería Nack en `src/20_peluqueria.js`; la calle Araucanía de Cerro Navia, con la micro y la cordillera, en `src/22_calle.js` (la dirección, en `src/00_direccion.js`). Guion en `GUION.md`. |
 | `cuac-fu/` | **Cuac-fu** (short vertical fuera de canon, 0:52, en bucle): Ramiro Lagos entrena cuac-fu al amanecer con sus tres patitos. las poses de cuac-fu de Ramiro y los patitos, hechas sobre el sprite original, en `src/10_ramiro.js`; el dojo de la cascada (tarima, shoji, pergamino, estanque con postes, acantilado, cascada que se parte, montañas a la tinta) en `src/20_dojo.js`; los efectos en `src/30_efectos.js`; las escenas en `src/50_escenas.js`. Guion en `GUION.md`. |
 | `campana-final/` | **Campaña del final de temporada**: cuatro shorts verticales para la cuenta atrás de *Agua pasada* (faltan 3 días, faltan 2 días, mañana, hoy). Concatena la película sin tocarla y la monta en vertical (`src/80_campana.js`: las tomas por hora, el gancho, la etiqueta y la tarjeta con la regla del río que sube cada día). `?ap` enseña la película entera en vertical para elegir tomas. Guion, tomas y textos para publicar en `GUION.md`. |
-| `arcade-agua-pasada/` | **Agua pasada · El arcade** (el primer juego, sala de pruebas): Ramiro Lagos contra las Gotas, jugable con teclado, mando o pantalla táctil, en el Invernadero de *Claude Hollywood 101*. Combo con gancho, carrerilla, patada voladora, coz, giro, agarre y bolera; gotas que se parten y se funden en un Gotón; las ayudas de Témpano y el Barón; CONTINUE? con Don Tarifa. Ver su `README.md`. |
-| `archivos-agua/` | **Archivos de A.G.U.A. · El primer año de Ramiro Lagos** (juego): se pasea por Almagre (Ribera, Plaza Mayor, calle Almagre, parque y playa, y por dentro Molienda, el cuartel de A.G.U.A. y la Reserva; luego, también por las alcantarillas del mapa) con la gabardina clásica, y se resuelven seis expedientes con cinemáticas, cinco jefes, peleas contra las goteras, patitos que te siguen y recortes del *Eco de Almagre*. Ver su `README.md`. |
+| `arcade-agua-pasada/`, `archivos-agua/` | **Se mudaron** a [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua): *Agua pasada · El arcade* y *Archivos de A.G.U.A.*, con una copia de lo que toman de aquí en `vendor/` (se actualiza con su `traer.py`). Lo aprendido haciéndolos sigue en `LECCIONES.md`. |
 | `juramento-almagre/` | **El Juramento Roto en el Cine de Almagre**: la trilogía rehecha con el motor Escenarios y el elenco pixel. Decorados, magia, cine y música comunes en `comun/`, un episodio por carpeta (`ep1/`, `ep2/`, `ep3/`) y la biblia en `GUION.md` (`python build.py 1|2|3|todos`). |
 | `juramento-roto/BIBLIA.md` | Biblia de la serie: personajes y guiones por tiempos de los tres episodios. |
 | `motor/` | Código fuente de cada película y `build.py` para reconstruirlas. |
@@ -40,10 +39,12 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `Convertir a MP4` (`.bat`, `.command`, `.sh`) | Doble clic para abrir la ventana que pasa las películas a MP4. |
 | `canal/` | **Almagre Studios**: el banner (2560×1440) y la foto de perfil (800×800) del canal de YouTube, dibujados con el motor Escenarios sobre la calle Almagre (`python build.py && python render.py`). |
 | `civ6-almagre/` | **Almagre para Civilization VI**: la civ de Almagre (Don Próspero de líder y Ramiro Lagos en vez del Robot Gigante de la Muerte) y un mod que pone al elenco en las unidades del juego, con el arte sacado de `personajes/src/elenco.js` (`python build.py`). Incluye los recortes de cartón para un experimento 3D. Guía en su `README.md`. |
-| `capturas/episodio-2/`, `capturas/episodio-3/` | Hojas de contacto usadas para revisar el Ep. II y el Ep. III. |
+| `capturas/` | Hojas de contacto y capturas de revisión: **archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas)** (`capturas/`). Las que se hagan aquí no se versionan. |
 | `skill/SKILL.md` | La skill `sumi-e-canvas-film` tal como está guardada (versión condensada para Claude). |
 
 ## Películas
+
+> Los HTML de esta lista están archivados en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas) (`peliculas/`). Aquí queda el código de cada una; `build.py` las vuelve a construir en su `dist/`.
 
 - `kurenai.html` — **Kurenai · El Último Pétalo** (samurái, 6:26).
 - `juramento-roto-ep1-v1.html` — **El Juramento Roto · Ep. I**, primera versión (6:36).
