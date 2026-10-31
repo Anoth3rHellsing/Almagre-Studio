@@ -71,20 +71,23 @@ function filmEventsTP() {
   /* ACTO I · A.L.M.A.: la mañana; los motivos de cada villano en su frase; el tema de Rosa en la jaula */
   temaAnimasTP(E, AMN.A + .6, 74, { maj: true, box: true, clave: false, organ: false, v: .62 });
   for (const [id, t0] of [['beige', 77.0], ['tempano', 82.0], ['secamanos', 86.8], ['tarifa', 91.8], ['duplex', 96.6], ['botones', 102.0], ['caudal', 106.6]]) motivoTP(E, id, t0, 1);
-  temaRosaTP(E, 110.8, 123.6, { v: .62, strings: true }); at(124.2, a => pad([53, 57, 62], a, 5, .4)); for (let t = 111; t < 128; t += 2.2) at(t, a => fritoTP(a, 1.2, .5));
+  at(108.6, a => pad([53, 57, 62], a, 6, .35)); at(114.6, a => pad([45, 48, 52], a, 15, .38)); for (let t = 115; t < 129; t += 1.8) at(t, a => gotaP(a, .45)); at(118.8, a => { mbox(69, a, .4); mbox(65, a + .9, .35); mbox(64, a + 1.8, .3); });
   /* LA PLAZA: la banda de Próspero, la ordenanza, el vals de los Ulloa, la broma de Fermín, los niños, el goteo */
   motivoTP(E, 'prospero', 131.4, 1); at(138.6, a => organ([48, 55, 60, 64], a, 6, .4)); motivoTP(E, 'rosaura', 147.4, .8);
   at(152.4, a => booJ(a, .6)); at(155.9, a => { stingerJ(a, .9); }); at(159.4, a => { tictacJ(a, 1.2, .5); }); at(161.4, a => selloJ(a, 1.2));
   motivoTP(E, 'pipa', 166.4, .9); motivoTP(E, 'ramiro', 175.0, .7); at(177.4, a => boing(a)); hiloMusical(E, 181, 186, .3);
   for (let t = 186.2; t < 200; t += 1.6) at(t, a => gotaP(a, 1.2)); at(186.4, a => pad([50, 53, 56], a, 8, .45, 'sawtooth')); at(190.2, a => { thump(a, .5, 80); }); at(200.6, a => pad([57, 62, 66], a, 3.4, .3));
-  /* BRASA Y BRUMA: prisa (ragtime), Lina, el amor de Teo por la masa; el avance rápido; ¡ding! */
-  ragtime(E, COC.A + .4, 219, .28, 132); for (let t = 205; t < 238; t += 1.8) at(t, a => fritoTP(a, 1.4, .5));
-  motivoTP(E, 'lina', 220.8, .8); motivoTP(E, 'valeria', 226.2, .9); at(235.8, a => quack(a, .4, 300));
-  ragtime(E, COC.FF[0] + .4, COC.FF[1] - 1.6, .42, 172); for (let t = COC.FF[0]; t < COC.FF[1] - 1.6; t += .9) at(t, a => fritoTP(a, .8, .55)); at(COC.FF[0] + .3, a => whoosh(a, .8, .5, 300, 2400));
-  at(251.8, a => { campanaAsc(a, 1); vitoresTP(a + .3, 2.4, .6); });
-  /* A.L.M.A. AL ATARDECER: el tema de Rosa (alegre), la duda de Ramiro, «Siempre pasa algo» */
-  at(ATA.A + .2, a => pad([53, 57, 60], a, 7, .3)); temaRosaTP(E, 263.2, 283.4, { v: .66, strings: true }); for (let t = 263; t < 284; t += 2.6) at(t, a => fritoTP(a, 1.6, .4));
-  at(284.0, a => pad([50, 53, 57], a, 5, .45)); temaRoto(E, 290.6, 303.2, .8); for (let t = 297; t < 304; t += 1.6) at(t, a => gotaP(a, .9));
+  /* BRASA Y BRUMA: prisa (ragtime) que se apaga cuando Teo habla de su segunda; «¿se lo pides tú?» */
+  ragtime(E, COC.A + .4, 216.2, .28, 132); for (let t = 205; t < 235; t += 1.8) at(t, a => fritoTP(a, 1.4, .5));
+  at(216.6, a => pad([50, 53, 57], a, 8, .45)); temaRoto(E, 220.4, 232.4, .55); at(232.8, a => quack(a, .4, 300));
+  /* LA PETICIÓN: el silencio de la jaula; «¿Teo... ha dicho eso?»; Rosa se levanta: su tema, por primera vez */
+  at(PIDE.A + .2, a => pad([45, 48, 52], a, 10, .3)); for (let t = 238.4; t < 250; t += 2.6) at(t, a => gotaP(a, .5));
+  at(250.8, a => pad([53, 57, 60], a, 5, .4)); at(PIDE.SACO, a => thump(a, .6, 120)); temaRosaTP(E, 255.4, PIDE.END - .2, { v: .55, strings: true }); at(260.2, a => tone(1400, a, .8, .03, 'sine', 2000));
+  /* CUATROCIENTOS: el avance rápido; ¡ding! */
+  ragtime(E, FFW.A + .3, FFW.END - 2.2, .42, 172); for (let t = FFW.A; t < FFW.END - 2; t += .9) at(t, a => fritoTP(a, .8, .55)); at(FFW.A + .2, a => whoosh(a, .8, .5, 300, 2400));
+  at(284.0, a => { campanaAsc(a, 1); vitoresTP(a + .3, 2.0, .6); });
+  /* EL CORCHO: «Siempre pasa algo» */
+  at(ATA.A + .2, a => pad([50, 53, 57], a, 8, .4)); temaRoto(E, 288.4, 299.4, .8); for (let t = 294; t < 300; t += 1.6) at(t, a => gotaP(a, .9)); temaRosaTP(E, 299.6, ATA.END - .4, { v: .4 });
   /* EL DESFILE: el tema tenebroso con la gente; cada primer plano con su tema, encima de un lecho del tema en voz baja */
   at(DES.A + .1, a => { campanaTP(50, a, .9); vitoresTP(a + .5, 3, .35); }); temaAnimasTP(E, DES.A + .2, DES.CU - .1, { drums: true, bells: true, v: .9 });
   temaAnimasTP(E, DES.CU, DES.GRUPO[0], { v: .22, mel: false, drums: false, organ: false });
@@ -95,11 +98,12 @@ function filmEventsTP() {
   at(MAN.DENTRO[0] + .4, a => pad([50, 53, 56, 59], a, 6, .45, 'sawtooth')); for (const [d, n] of [[1, 74], [2.2, 77], [3.4, 80]]) at(MAN.DENTRO[0] + d, a => thereminTP(n, a, 1.1, .6));
   at(416.3, a => booJ(a, 1)); at(418.1, a => stingerJ(a, .8)); at(422.6, a => risasJ(a, 2.4, .6)); ULLOA.valsUlloa(E, 423.4, 4, { v: .45 });
   at(429.3, a => booJ(a, .8)); at(431.9, a => fallidoTP(a, 1)); temaRoto(E, 434.2, MAN.END - .4, .55);
-  /* LA RIBERA: el río y los grillos; la fiesta, muy lejos; el tema de Ramiro despacio; «Mire»: el tema tenebroso, en mayor y sin miedo */
+  /* LA RIBERA: el río y los grillos; la fiesta, muy lejos; lo que siente Ramiro (el tema roto, despacio); «Pues vaya a verla»: el tema de Rosa */
   for (let t = RIB.A + 2; t < RIB.END - 2; t += 1.4 + hsh(t, 4) * .8) at(t, a => grilloJ(a, .6));
-  temaAnimasTP(E, RIB.A + 1, 494, { v: .1, mel: false, drums: true, organ: false }); temaRoto(E, 464.6, 486.6, .5);
-  at(487.0, a => { cloth(a, .6, .6); for (let k = 0; k < 4; k++) mbox([79, 83, 86, 91][k], a + .3 + k * .14, .5); });
-  temaAnimasTP(E, 495.0, 520.4, { maj: true, box: true, clave: false, v: .5 }); at(512.6, a => pad([62, 66, 69, 74], a, 8, .4)); at(522.2, a => pad([57, 62, 66], a, 5, .35));
+  temaAnimasTP(E, RIB.A + 1, 492, { v: .1, mel: false, drums: true, organ: false }); temaRoto(E, 463.6, 483.6, .5);
+  at(484.0, a => { cloth(a, .6, .6); for (let k = 0; k < 4; k++) mbox([79, 83, 86, 91][k], a + .3 + k * .14, .5); });
+  at(492.6, a => pad([45, 52, 57], a, 18, .45)); temaRoto(E, 499.8, 510.6, .6); at(507.2, a => { mbox(69, a, .5); mbox(64, a + 1.2, .4); });
+  temaRosaTP(E, 511.4, 523.0, { v: .4, vel: .9 }); at(519.0, a => pad([53, 57, 60], a, 5, .35));
   /* LA JAULA: la radio lejos, toc-toc, «¿truco o trato?», el candado, el silencio; el tema de Rosa, triste; el perdón; el abrazo */
   temaAnimasTP(E, JAU.A + .4, 533.6, { v: .12, mel: false, drums: true, organ: false, maj: true }); at(JAU.TOC, a => tocTP(a, 1)); at(537.8, a => { mbox(79, a, .5); mbox(74, a + .25, .5); });
   at(540.4, a => { for (let k = 0; k < 3; k++) mbox([76, 79, 84][k], a + k * .12, .4); }); at(548.8, a => { cerrojoJ(a, 1.2); creak(a + .4, .7); }); at(551.2, a => pad([53, 57, 60], a, 4, .3));
@@ -107,21 +111,28 @@ function filmEventsTP() {
   temaRosaTP(E, 564.0, 589.8, { v: .38, vel: .85, strings: true }); at(590.4, a => pad([53, 57, 60, 65], a, 3, .5));
   at(JAU.ABRAZO[0], a => { pad([53, 57, 60, 65, 69], a, 13, .6); campanaTP(77, a + .1, .6); }); temaRosaTP(E, JAU.ABRAZO[0] + .2, JAU.ABRAZO[1] + 1, { v: .7, strings: true, up: 12 });
   theme(E, JAU.ABRAZO[0] + 1.6, JAU.ABRAZO[1], { drums: false, chords: false, box: true, v: .3, up: 5 });
-  at(606.2, a => { for (let k = 0; k < 4; k++) mbox([72, 77, 81, 84][k], a + k * .1, .5); }); at(610.0, a => quack(a, .5, 320)); temaAnimasTP(E, 611.6, JAU.END - .4, { v: .14, mel: false, drums: true, organ: false, maj: true });
-  /* LAS DOCE: la marcha de A.L.M.A. en fiesta; el corazón de oro; las campanadas; TODOS: el tema tenebroso en mayor con todos los temas encima */
-  marchaALMA(E, MED.A + .4, 627.6, { v: .45 }); at(619, a => vitoresTP(a, 4, .7));
-  temaRosaTP(E, 628.4, 646.4, { v: .4, up: 7 }); theme(E, 637.0, 646.4, { drums: false, chords: true, box: true, v: .45, up: 5 }); at(639.4, a => { campanaTP(81, a, .5); });
+  at(606.2, a => pad([53, 57, 60], a, 6, .35)); at(612.6, a => { cerrojoJ(a + .3, 1.2); tone(1900, a + .35, .25, .02, 'triangle'); });
+  temaRosaTP(E, 614.2, JAU.END - .3, { v: .4, up: 7 });
+  /* LAS DOCE · LA LLEGADA: la fiesta… y se corta en seco al verla. El silencio. El abrazo de Teo. A.L.M.A. la acoge. Rosa se da cuenta. El corazón de oro. Las campanadas. TODOS. */
+  marchaALMA(E, MED.A + .4, 628.2, { v: .45 }); at(626.6, a => vitoresTP(a, 1.6, .5)); at(628.2, a => { tone(300, a, .5, .03, 'sawtooth', 70); });
+  at(629.0, a => pad([50, 53, 56], a, 9, .35, 'sawtooth')); for (let t = 630; t < 638.6; t += 1.4) at(t, a => gotaP(a, .5));
+  at(639.3, a => stingerJ(a, .6)); temaRosaTP(E, 641.4, 650, { v: .6, strings: true }); theme(E, 643.6, 650, { drums: false, chords: false, box: true, v: .3, up: 5 });
+  for (const [id, t0] of [['beige', 650.2], ['tarifa', 655.4], ['tempano', 657.8], ['secamanos', 660.4], ['caudal', 662.8]]) motivoTP(E, id, t0, .7);
+  at(665.2, a => pad([50, 53, 57], a, 2.6, .4)); at(668.0, a => { campanaTP(74, a, .7); }); marchaALMA(E, 669.8, 676, { v: .4 }); at(671.6, a => vitoresTP(a, 3, .7));
+  temaAnimasTP(E, 676, 692, { maj: true, box: true, clave: false, organ: false, v: .45 }); at(690.2, a => pad([53, 57, 60, 65], a, 4, .45));
+  temaRosaTP(E, 692.4, 706.0, { v: .4, up: 7 }); theme(E, 698.6, 706.0, { drums: false, chords: true, box: true, v: .45, up: 5 }); at(703.0, a => { campanaTP(81, a, .5); });
   at(MED.DOCE - .2, a => campanadasTP(a, 12, .9));
   temaAnimasTP(E, MED.GRUPO[0], MED.GRUPO[1], { maj: true, drums: true, bells: true, v: .8 }); marchaALMA(E, MED.GRUPO[0], MED.GRUPO[1], { v: .3, mel: false });
-  for (const [id, d] of [['beige', 0], ['tempano', 1.6], ['secamanos', 3.2], ['caudal', 4.8], ['lola', 6.4], ['lina', 8.0], ['pipa', 9.6], ['severino', 11.2]]) motivoTP(E, id, MED.GRUPO[0] + d, .45);
+  for (const [id, d] of [['beige', 0], ['tempano', 1.0], ['secamanos', 2.0], ['caudal', 3.0], ['lola', 4.0], ['lina', 5.0], ['pipa', 6.0]]) motivoTP(E, id, MED.GRUPO[0] + d, .4);
   for (let k = 0; k < 14; k++) at(MED.FAROL + k * .5, a => tone(1800 + k * 60, a, .5, .006, 'sine'));
-  at(664.4, a => pad([50, 56], a, .8, .3)); at(665.0, a => { booJ(a, 1); boing(a + .3); }); at(667.3, a => { risasJ(a, 2.6, .7); vitoresTP(a + .4, 3, .5); });
-  theme(E, 669.8, MED.END - 1, { drums: true, chords: true, v: .7 });
-  /* EPÍLOGO: la mañana; el tema de Rosa dormido; el de Ramiro, entero, en caja de música */
-  temaRosaTP(E, EPI.A + 1, 694, { v: .35, vel: .9 }); at(698.0, a => paperFlip(a, 1)); at(699.6, a => { thump(a, .2, 900); }); theme(E, 694.4, EPI.END - .8, { drums: false, box: true, chords: true, v: .5, up: 3 });
-  at(706.4, a => quack(a, .8, 300));
+  at(716.4, a => pad([50, 56], a, .8, .3)); at(717.0, a => { booJ(a, 1); boing(a + .3); }); at(719.3, a => { risasJ(a, 2.6, .7); vitoresTP(a + .4, 3, .5); });
+  theme(E, 721.8, MED.END - 1, { drums: true, chords: true, v: .7 });
+  /* LA VUELTA A LA CELDA: el tema de Rosa, muy bajo; la puerta. EL AMANECER: el tema de Ramiro, entero, en caja de música */
+  temaRosaTP(E, EPI.A + .6, EPI.AMANECER - .6, { v: .35, vel: .85 }); at(732.8, a => { cerrojoJ(a, .8); }); at(740.8, a => { creak(a, .6); cerrojoJ(a + 1.4, 1); });
+  temaRosaTP(E, EPI.AMANECER + 1, EPI.AMANECER + 14, { v: .32, vel: .9 }); at(EPI.AMANECER + 17.8, a => paperFlip(a, 1)); at(EPI.AMANECER + 19.6, a => { thump(a, .2, 900); }); theme(E, EPI.AMANECER + 14.4, EPI.END - .8, { drums: false, box: true, chords: true, v: .5, up: 3 });
+  at(770.4, a => quack(a, .8, 300));
   /* LA JUNTA: un dron grave, el teléfono, la gota */
-  at(JUN.A + .2, a => pad([26, 33, 38], a, 15, .6, 'sawtooth')); at(713.0, a => { for (let k = 0; k < 3; k++) tone(1400, a + k * .5, .3, .02, 'square'); }); at(726.4, a => { gotaP(a, 2.4); tone(220, a, 1.6, .03, 'sine', 180); });
+  at(JUN.A + .2, a => pad([26, 33, 38], a, 15, .6, 'sawtooth')); at(JUN.A + 1, a => { for (let k = 0; k < 3; k++) tone(1400, a + k * .5, .3, .02, 'square'); }); at(JUN.A + 14.4, a => { gotaP(a, 2.4); tone(220, a, 1.6, .03, 'sine', 180); });
   /* CARTEL: el tema tenebroso en mayor, entero */
   at(CAR.A + .6, a => campanaTP(62, a, 1)); temaAnimasTP(E, CAR.A + 1.2, CAR.END - 2.2, { maj: true, drums: true, bells: true, v: .68 }); at(CAR.END - 2.2, a => { campanaTP(74, a, 1); spyChord(a + .1, .7, 2); });
   return E;
@@ -129,9 +140,11 @@ function filmEventsTP() {
 function filmAudioInitTP() { AU.vol = 2.95;
   auBed('noche', AU.white, 'bandpass', 5200, 6); auBed('rio', AU.brown, 'bandpass', 380, .7); auBed('room', AU.brown, 'lowpass', 180, .5); auBed('hiss', AU.white, 'highpass', 7000, .5);
   auBed('gente', AU.brown, 'bandpass', 700, .9); auBed('cocina', AU.white, 'bandpass', 2400, .6); auBed('viento', AU.white, 'bandpass', 900, .5); }
-function lugarTP(t) { if (t < PRO.END) return 'rio'; if (t < TTL.END) return 'tit'; if (t < AMN.END) return 'alma'; if (t < PZ1.END) return 'plazaDia'; if (t < COC.END) return 'cocina'; if (t < ATA.END) return 'alma';
+function lugarTP(t) { if (t < PRO.END) return 'rio'; if (t < TTL.END) return 'tit'; if (t < AMN.END) return 'alma'; if (t < PZ1.END) return 'plazaDia'; if (t < COC.END) return 'cocina'; if (t < PIDE.END) return 'alma'; if (t < FFW.END) return 'cocina'; if (t < ATA.END) return 'alma';
   if (t < DES.END) return 'plaza'; if (t < MAN.END) return win(t, ...MAN.DENTRO) ? 'mansion' : 'jardin'; if (t < RIB.END) return 'rio'; if (t < JAU.END) return 'alma'; if (t < MED.END) return 'plaza'; if (t < EPI.END) return 'alma'; if (t < JUN.END) return 'junta'; return 'fin'; }
-function filmBedsTP(t, n) { const P = lugarTP(t);
-  bedSet('hiss', .003, n); bedSet('noche', P === 'rio' || P === 'jardin' ? .012 : P === 'plaza' ? .004 : 0, n); bedSet('rio', P === 'rio' ? .05 : 0, n);
-  bedSet('room', P === 'alma' || P === 'mansion' || P === 'junta' ? .04 : 0, n); bedSet('gente', P === 'plaza' ? .05 : P === 'plazaDia' ? .025 : P === 'jardin' ? .02 : P === 'mansion' ? .012 : 0, n);
-  bedSet('cocina', P === 'cocina' ? .012 : 0, n); bedSet('viento', P === 'jardin' || P === 'rio' ? .008 : 0, n); }
+/* los ambientes, al 10 % de la primera versión (el director los quiere de fondo, apenas) */
+const AMB_TP = .1;
+function filmBedsTP(t, n) { const P = lugarTP(t), k = AMB_TP;
+  bedSet('hiss', .003 * k, n); bedSet('noche', (P === 'rio' || P === 'jardin' ? .012 : P === 'plaza' ? .004 : 0) * k, n); bedSet('rio', (P === 'rio' ? .05 : 0) * k, n);
+  bedSet('room', (P === 'alma' || P === 'mansion' || P === 'junta' ? .04 : 0) * k, n); bedSet('gente', (P === 'plaza' ? (win(t, 628.4, 650) ? .01 : .05) : P === 'plazaDia' ? .025 : P === 'jardin' ? .02 : P === 'mansion' ? .012 : 0) * k, n);
+  bedSet('cocina', (P === 'cocina' ? .012 : 0) * k, n); bedSet('viento', (P === 'jardin' || P === 'rio' ? .008 : 0) * k, n); }

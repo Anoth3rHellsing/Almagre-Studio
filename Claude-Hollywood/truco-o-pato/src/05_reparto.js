@@ -6,16 +6,18 @@ const PRO = { A: 0, PITUCA: [13.0, 40.0], END: 46.0 };
 const TTL = { A: 46.0, END: 60.0 };
 const AMN = { A: 60.0, LINA: [62.0, 70.0], LISTA: [74.0, 108.0], JAULA: [108.0, 130.0], END: 130.0 };
 const PZ1 = { A: 130.0, BAL: [131.0, 136.0], ORD: [136.0, 151.0], FER: [151.0, 165.0], NIN: [165.0, 186.0], GOTA: [186.0, 204.0], END: 204.0 };
-const COC = { A: 204.0, PRISA: [204.0, 220.0], LINA: [220.0, 238.0], FF: [238.0, 254.0], END: 255.0 };
-const ATA = { A: 255.0, LLEVA: [255.0, 263.0], ROSA: [263.0, 289.0], CORCHO: [289.0, 304.0], END: 304.0 };
+const COC = { A: 204.0, END: 236.0 };
+const PIDE = { A: 236.0, SACO: 257.0, HORN: [259.6, 262.0], END: 266.0 };
+const FFW = { A: 266.0, END: 286.0 };
+const ATA = { A: 286.0, END: 304.0 };
 const DES = { A: 304.0, WIDE: [304.0, 312.0], CU: 312.0, CUD: 5.0, GRUPO: [387.0, 400.0], END: 400.0 };
 const MAN = { A: 400.0, COLA: [400.0, 414.0], DENTRO: [414.0, 440.0], SALE: [440.0, 448.0], END: 448.0 };
-const RIB = { A: 448.0, PARAG: 487.0, MIRA: [495.0, 520.0], END: 528.0 };
-const JAU = { A: 528.0, TOC: 534.0, ABRE: 549.0, ENTRA: [554.0, 560.0], ABRAZO: [593.0, 606.0], END: 616.0 };
-const MED = { A: 616.0, LLEGA: [616.0, 628.0], CORAZON: [628.0, 646.0], DOCE: 648.0, GRUPO: [650.0, 664.0], FAROL: 652.0, SUSTO: [664.0, 676.0], END: 680.0 };
-const EPI = { A: 680.0, END: 712.0 };
-const JUN = { A: 712.0, END: 728.0 };
-const CAR = { A: 728.0, END: 748.0 };
+const RIB = { A: 448.0, PARAG: 484.0, END: 528.0 };
+const JAU = { A: 528.0, TOC: 534.0, ABRE: 549.0, ENTRA: [554.0, 560.0], ABRAZO: [593.0, 606.0], ESPOSAS: 612.6, SALEN: [616.0, 620.0], END: 620.0 };
+const MED = { A: 620.0, LLEGA: [620.0, 630.0], SILENCIO: [628.4, 639.0], TEO: [639.0, 650.0], VIL: [650.0, 671.0], ROSA: [671.0, 692.0], CORAZON: [692.0, 706.0], DOCE: 706.2, GRUPO: [709.0, 716.0], FAROL: 710.0, SUSTO: [716.0, 726.0], END: 728.0 };
+const EPI = { A: 728.0, VUELTA: [728.0, 744.0], AMANECER: 744.0, END: 776.0 };
+const JUN = { A: 776.0, END: 792.0 };
+const CAR = { A: 792.0, END: 812.0 };
 /* los diálogos y los rótulos (cada escena añade los suyos) */
 const DLG = [], LABELS = [];
 Object.assign(MOODS, {
