@@ -149,7 +149,7 @@ flowchart LR
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The `claude-hollywood` marketplace registry for Claude Code. |
 | [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) | Pre-packaged zip archive ready to upload to claude.ai. |
 | [`Claude-Hollywood/`](Claude-Hollywood/) | The complete animation studio:<br>• Rendering engines (watercolor, 2.5D rig, backgrounds, Escenarios);<br>• Source code for each film;<br>• Fictional universe brands and pixel cast;<br>• Technical manuals (`ESCENARIOS.md`, `FONDOS.md`, `RIG.md`) and lessons. |
-| `*.html` | Standalone compiled films, ready to double-click and watch in your browser. |
+| `*.html` | Three sample films, ready to double-click and watch in your browser. **All the others** (the Almagre season, specials and earlier films) are archived in [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas); the games live in [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua). |
 
 To create a new film directly from the template without AI generation:
 
