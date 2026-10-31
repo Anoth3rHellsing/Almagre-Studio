@@ -57,7 +57,7 @@ function cocinaTP(t, put_, o = {}) { const ff = o.ff, teoX = ff ? -130 + Math.si
   const est = (id, f) => { for (let k = 3; k >= 1; k--) { const tt = t - k * .06, xx = id === 'teo' ? -130 + Math.sin(tt * 7) * 90 : 130 + Math.sin(tt * 6 + 1) * 80; actor(put_, id, f, xx, 0, 395, { a: .22 * (4 - k) / 3, shadow: false, noMark: true }); } };
   if (ff) { est('teo', {}); est('valeria', {}); }
   const tf = { sweat: t < 220 || ff, flat: !ff && win(t, 210.4, 232), happy: t > 284, mouthO: win(t, 284.2, 285.6), ...(ff ? andarTP(t, .12) : {}) };
-  vecTP(put_, t, 'teo', tf, teoX, 395, { flip: false, after: () => { momiaTP('teo', tf, teoX, 0, 395, t); if (win(t, 216.4, 232)) lagrimaTP('teo', tf, teoX, 0, 395, t - 216.4, { ex: .12 }); } });
+  vecTP(put_, t, 'teo', tf, teoX, 395, { flip: false, after: () => { gorroTP('cuernos', 'teo', tf, teoX, 0, 395, { dy: 2 }); if (win(t, 216.4, 232)) lagrimaTP('teo', tf, teoX, 0, 395, t - 216.4, { ex: .12 }); } });
   vecTP(put_, t, 'valeria', { sad: win(t, 213, 229), happy: ff || t > 284, ...(ff ? andarTP(t, .12) : {}) }, valX, 395, { flip: true, after: () => gorroTP('brujaV', 'valeria', {}, valX, 0, 395, { flip: true }) });
   if (o.ramiro) vecTP(put_, t, 'ramiro', ramTP(t), 520, 400, { flip: true, after: () => placaTP(516, 20, 399, 1) }); }
 function sceneCocina(t) { T_TP = t; SOL.on = 0;
