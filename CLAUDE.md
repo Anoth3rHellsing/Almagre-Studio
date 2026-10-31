@@ -60,4 +60,4 @@ Si usas este repositorio o el skill para crear algo, lo que aprendas puede mejor
 
 Quien colabora directamente en el repo puede abrir un pull request que añada su lección a `Claude-Hollywood/LECCIONES.md`, con las mismas reglas sobre datos personales.
 
-El procedimiento detallado está en el §10 del `SKILL.md`.
+El procedimiento detallado está en el §8 del `SKILL.md`.

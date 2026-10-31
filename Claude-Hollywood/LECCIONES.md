@@ -12,6 +12,8 @@ Cinco películas hechas a mano en Canvas 2D, cada una en un solo HTML sin librer
 
 Este documento es el manual de producción: cómo se trabaja, cómo está hecho el motor, qué falla y cómo se arregló. La versión condensada para Claude está en `skill/SKILL.md` (skill `sumi-e-canvas-film`).
 
+> **Para arrancar una producción basta con `REGLAS.md`** (el resumen de este archivo). Este archivo completo se lee **cuando algo se ve raro al verificar**: busca el síntoma en el catálogo (§10) y en la sección de la película más parecida.
+
 ---
 
 ## 1. Flujo de trabajo que funciona

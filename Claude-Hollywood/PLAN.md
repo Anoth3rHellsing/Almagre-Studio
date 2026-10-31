@@ -52,6 +52,6 @@ No: filtros SVG por fotograma, su receta de acuarela, el seno desfasado, Three.j
 
 
 ## Siguiente (acordado con Nico, 15-10-2026)
-- **El Invernadero es el nuevo estándar** para escenas dinámicas (`invernadero/`, `SKILL.md` §4 quater).
+- **El Invernadero es el nuevo estándar** para escenas dinámicas (`invernadero/`, `LEGADO.md` §4 quater).
 - Próxima exploración: **cámara que se mueve dentro de la acción** (por ejemplo, girar alrededor del choque de haces). El motor ya proyecta en 3D; falta que la cámara gire (rotar x–z alrededor de un punto antes de proyectar) y que los sprites planos (muro del fondo, suelo) aguanten el giro o se cambien por geometría viva.
 - Pendientes menores del Invernadero: arcos de las raíces más variados, la esfera del choque (sigue «meh») y el plano final del charco.
