@@ -159,7 +159,7 @@ Almagre es el mundo recurrente de la serie de YouTube (Almagre Studios). Sus sit
 
 Banco para verlas sin película: `python mapas/build.py` (`?zona=plaza|playa|reserva|teatro|platea|ribera|casita`, `?ren=`, `?noche=`).
 
-**La temporada 1, en orden** (en el repo `Claude-Hollywood/`, cada película en su carpeta con `GUION.md`; lo que estrena cada una se toma prestado desde su `src/`):
+**La temporada 1 y lo que vino después, en orden** (en el repo `Claude-Hollywood/`, cada película en su carpeta con `GUION.md`; lo que estrena cada una se toma prestado desde su `src/`):
 
 | # | Película | Sitios que estrena (carpeta) |
 |---|---|---|
@@ -184,6 +184,7 @@ Banco para verlas sin película: `python mapas/build.py` (`?zona=plaza|playa|res
 | 19 | *¡A la playa!* | la marea en la playa compartida, los castillos (`a-la-playa/`) |
 | 20 | *Agua pasada* (Ramiro 7, final de temporada) | la presa, el dique, el archivo, A.L.M.A., el calabozo (`agua-pasada/`) |
 | 21 | *Cuac-fu* (short vertical) | el dojo de la cascada (`cuac-fu/`) |
+| 22 | *¿Truco o pato?* (especial de la Noche de Ánimas) | la plaza de noche con los puestos, la Mansión Ulloa por su ámbito, la jaula de Rosa por dentro (`truco-o-pato/`) |
 
 Además, la campaña del final de temporada (cuatro shorts verticales con escenas de *Agua pasada*, `campana-final/`). El juego *Archivos de A.G.U.A.* y el arcade viven en su propio repositorio (§7).
 
