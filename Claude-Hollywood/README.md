@@ -40,7 +40,7 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `canal/` | **Almagre Studios**: el banner (2560×1440) y la foto de perfil (800×800) del canal de YouTube, dibujados con el motor Escenarios sobre la calle Almagre (`python build.py && python render.py`). |
 | `civ6-almagre/` | **Almagre para Civilization VI**: la civ de Almagre (Don Próspero de líder y Ramiro Lagos en vez del Robot Gigante de la Muerte) y un mod que pone al elenco en las unidades del juego, con el arte sacado de `personajes/src/elenco.js` (`python build.py`). Incluye los recortes de cartón para un experimento 3D. Guía en su `README.md`. |
 | `capturas/` | Hojas de contacto y capturas de revisión: **archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas)** (`capturas/`). Las que se hagan aquí no se versionan. |
-| `skill/SKILL.md` | La skill `sumi-e-canvas-film` tal como está guardada (versión condensada para Claude). |
+| `skill/SKILL.md` | Copia de la skill `sumi-e-canvas-film` (la fuente es `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/SKILL.md`; `sync.py` la mantiene igual). |
 
 ## Películas
 
@@ -156,4 +156,4 @@ Cualquier película acepta `?t=SEGUNDOS` en la URL para abrir en modo prueba en 
 3. Escenarios nuevos en un `02x_*.js`, escenas en `06_*.js`, partitura en `04b_music.js`.
 4. Revisar con capturas, audio y rendimiento (ver `LECCIONES.md` §9 y §10).
 
-> El skill publicable (con el motor Escenarios, una plantilla que funciona y las guías) está en `../plugins/sumi-e-canvas-film/` y se instala desde el marketplace del repo. `skill/SKILL.md` es la edición personal; `python plugins/sumi-e-canvas-film/sync.py` actualiza la pública.
+> El skill publicable (con el motor Escenarios, una plantilla que funciona y las guías) está en `../plugins/sumi-e-canvas-film/` y se instala desde el marketplace del repo. `python plugins/sumi-e-canvas-film/sync.py` actualiza la pública y la copia de `skill/SKILL.md`.

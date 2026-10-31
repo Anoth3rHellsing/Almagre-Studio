@@ -166,23 +166,26 @@ Banco para verlas sin película: `python mapas/build.py` (`?zona=plaza|playa|res
 | 1 | *Entre el Vapor y el Bit* | el estudio de Teo, la calle Almagre, Molienda, el parque y el Invernadero, la cocina Brasa y Bruma (`vapor-y-bit/`) |
 | 2 | *¡Tiembla, Fermín!* | la Mansión Ulloa por dentro y por fuera (`tiembla-fermin/`) |
 | 3 | *¿Para llevar?* | Molienda Reserva (`para-llevar/`) |
-| 4 | *Licencia para graznar* | el cuartel de A.G.U.A., la guarida del Doctor Beige, la isla (`graznar/`) |
+| 4 | *Licencia para graznar* (Ramiro 1) | el cuartel de A.G.U.A., la guarida del Doctor Beige, la isla (`graznar/`) |
 | 5 | *Frecuencia Medialuna* | Ciudad Rejilla, la cabina de radio, la azotea, el hotel (`medialuna/`) |
 | 6 | *Un alcalde de copa* | la Plaza Mayor, la playa y la Reserva como zonas compartidas (`alcalde/`, `mapas/`) |
-| 7 | *Solo se nada dos veces* | el cráter y la guarida del Barón Secamanos (`nada-dos-veces/`) |
+| 7 | *Solo se nada dos veces* (Ramiro 2) | el cráter y la guarida del Barón Secamanos (`nada-dos-veces/`) |
 | 8 | *¡Tic, tac, talento!* | el Teatro Principal (`tictac/`, `mapas/`) |
 | 9 | *Algo que traer* | la Ribera y la casita de Tito (`algo-que-traer/`, `mapas/`) |
-| 10–12 | *El Juramento Roto en el Cine de Almagre* (trilogía) | la Academia Cirial: porche, lago, patio, salón, torre, celda, páramo, sala común (`juramento-almagre/comun/`) |
-| 13 | *¡Corten!* | el rodaje y el cine mudo (`corten/`) |
-| 14 | *Fermín, sin sustos* | el 4.º B, Rejilla de día y en el apagón, la oficina de Sinergia, el piso cápsula (`sin-sustos/`) |
-| 15 | *Desde Rejilla con amor* | la Torre Sinergia: la Junta, el vestíbulo, la copistería, el tejado (`desde-rejilla/`) |
-| 16 | *Al servicio secreto del estanque* | el estanque helado, el Pico Nevado, el balneario de hielo (`servicio-secreto/`) |
-| 17 | *Planta 99* (vertical) | la Torre Vértigo y el hueco del ascensor (`planta-99/`) |
-| 18 | *El Pato de Oro* | la bóveda de Don Caudal bajo Rejilla (`pato-de-oro/`) |
+| 10 | *El Juramento Roto en el Cine de Almagre* (I, II y III) | la Academia Cirial: porche, lago, patio, salón, torre, celda, páramo, sala común (`juramento-almagre/comun/`) |
+| 11 | *¡Corten!* | el rodaje y el cine mudo (`corten/`) |
+| 12 | *Fermín, sin sustos* | el 4.º B, Rejilla de día y en el apagón, la oficina de Sinergia, el piso cápsula (`sin-sustos/`) |
+| 13 | *Desde Rejilla con amor* (Ramiro 3) | la Torre Sinergia: la Junta, el vestíbulo, la copistería, el tejado (`desde-rejilla/`) |
+| 14 | *Al servicio secreto del estanque* (Ramiro 4) | el estanque helado, el Pico Nevado, el balneario de hielo (`servicio-secreto/`) |
+| 15 | *Planta 99* (Ramiro 5, vertical) | la Torre Vértigo y el hueco del ascensor (`planta-99/`) |
+| 16 | *Almagre Studios* (la presentación del canal) | Severino abre el telón del Teatro Principal y sale el reparto por géneros (`presentacion/`, `mapas/`) |
+| 17 | *Solo las puntas* (especial) | la calle Araucanía y la Peluquería Nack, en Cerro Navia (Santiago de Chile) (`solo-las-puntas/`) |
+| 18 | *El Pato de Oro* (Ramiro 6) | la bóveda de Don Caudal bajo Rejilla (`pato-de-oro/`) |
 | 19 | *¡A la playa!* | la marea en la playa compartida, los castillos (`a-la-playa/`) |
-| 20 | *Agua pasada* (final de temporada) | la presa, el dique, el archivo, A.L.M.A., el calabozo (`agua-pasada/`) |
+| 20 | *Agua pasada* (Ramiro 7, final de temporada) | la presa, el dique, el archivo, A.L.M.A., el calabozo (`agua-pasada/`) |
+| 21 | *Cuac-fu* (short vertical) | el dojo de la cascada (`cuac-fu/`) |
 
-Fuera de la numeración: *Almagre Studios* (presentación del canal, `presentacion/`), *Solo las puntas* (especial en Santiago de Chile, `solo-las-puntas/`), *Cuac-fu* (short vertical, `cuac-fu/`) y la campaña del final de temporada (`campana-final/`). El juego *Archivos de A.G.U.A.* y el arcade viven en su propio repositorio (§7).
+Además, la campaña del final de temporada (cuatro shorts verticales con escenas de *Agua pasada*, `campana-final/`). El juego *Archivos de A.G.U.A.* y el arcade viven en su propio repositorio (§7).
 
 - **Una zona compartida crece por opciones, no por copias:** si una película necesita algo nuevo en la plaza (nieve, marea, crecida), se añade una opción que no cambia nada cuando no se usa.
 - **Árboles, follaje, cielo y montañas** de Almagre (la calle, el parque, la plaza, la Ribera, el estanque, el Pico Nevado) se pintan con la acuarela de `escenarios/src/00_wc.js` (`wcWash`, `wcInk`). Antes de tocarlos, lee `FONDOS.md` §3 y `LEGADO.md` §3: reservar el papel, dos veladuras, borde húmedo, plumilla con bordes perdidos, variedad de especies.
