@@ -22,12 +22,9 @@ DLG.push(
   { t: 102.2, who: 'botones', txt: '¿A qué planta... del miedo?', face: { happy: true }, hold: .1 },
   { t: 104.8, who: 'lina', txt: 'Don Caudal: el guardarropa.', face: {}, hold: .1 },
   { t: 106.8, who: 'caudal', mood: 'lento', txt: 'Custodia.', face: { happy: true }, hold: .2 },
-  { t: 109.0, who: 'lina', txt: 'Y los buñuelos...', face: { wide: true }, hold: .2 },
-  { t: 111.2, who: 'rosa', mood: 'prisa', txt: '¡Cuatrocientos! ¡De calabaza!', face: { happy: true }, hold: .1 },
-  { t: 114.4, who: 'rosa', txt: 'Teo no llega solo.', face: {}, hold: .2 },
-  { t: 117.4, who: 'lina', mood: 'bajito', txt: 'La señora Rosa se ha ofrecido.', face: {}, hold: .2 },
-  { t: 121.8, who: 'ramiro', mood: 'tecnico', txt: 'Bien.', face: {}, hold: .4 },
-  { t: 124.6, who: 'rosa', mood: 'lento', txt: '...Bien.', face: {}, hold: .4 },
+  { t: 109.0, who: 'lina', txt: 'Y los buñuelos: Teo. Cuatrocientos.', face: {}, hold: .2 },
+  { t: 112.4, who: 'ramiro', mood: 'tecnico', txt: 'Bien.', face: {}, hold: .6 },
+  { t: 119.0, who: 'rosa', mood: 'bajito', txt: '...Cuatrocientos.', face: { sad: true }, hold: .8 },
   /* la plaza */
   { t: 131.6, who: 'prospero', mood: 'prisa', txt: '¡Vecinos de Almagre!', face: { happy: true }, hold: .1 },
   { t: 133.4, who: 'prospero', mood: 'prisa', txt: '¡Segunda Noche de Ánimas!', face: { happy: true }, hold: .1 },
@@ -54,7 +51,7 @@ LABELS.push({ t0: 60.6, t1: 64.6, big: '9:00', small: 'A.L.M.A. · 31 OCT', col:
 const ALMA_TP = { RAM: { x: -40, z: 600 }, ROSA: { x: -630, z: 1030 }, HORN: { x: -700, z: 1150 }, BAND: { x: -590, z: 1160 } };
 /* lo de la jaula de Rosa: el cajón donde amasa, el hornillo, las bandejas, la radio */
 function jaulaCosasTP(put_, t, o = {}) { const on = o.horn ?? 1, n = o.bandejas ?? 3;
-  put_(ALMA_TP.HORN.z + 30, () => { box3({ x0: ALMA_TP.HORN.x - 26, x1: ALMA_TP.HORN.x + 26, y0: -52, y1: 0, z0: ALMA_TP.HORN.z - 22, z1: ALMA_TP.HORN.z + 22 }, { front: [150, 112, 70], top: [176, 136, 88], left: [120, 88, 54], right: [120, 88, 54] }); hornilloTP(t, ALMA_TP.HORN.x, 52, ALMA_TP.HORN.z - 4, 1, on); });
+  put_(ALMA_TP.HORN.z + 30, () => { box3({ x0: ALMA_TP.HORN.x - 26, x1: ALMA_TP.HORN.x + 26, y0: -52, y1: 0, z0: ALMA_TP.HORN.z - 22, z1: ALMA_TP.HORN.z + 22 }, { front: [150, 112, 70], top: [176, 136, 88], left: [120, 88, 54], right: [120, 88, 54] }); if (o.hornillo !== false) hornilloTP(t, ALMA_TP.HORN.x, 52, ALMA_TP.HORN.z - 4, 1, on); });
   put_(ALMA_TP.BAND.z + 20, () => { box3({ x0: ALMA_TP.BAND.x - 30, x1: ALMA_TP.BAND.x + 30, y0: -40, y1: 0, z0: ALMA_TP.BAND.z - 18, z1: ALMA_TP.BAND.z + 18 }, { front: [150, 112, 70], top: [176, 136, 88], left: [120, 88, 54], right: [120, 88, 54] });
     for (let i = 0; i < n; i++) bandejaTP(ALMA_TP.BAND.x, 42 + i * 7, ALMA_TP.BAND.z - 2, .9, 12, t, { steam: i === n - 1 && on > .1 }); if (o.radio !== false) radioTP(t, ALMA_TP.BAND.x + 34, 40, ALMA_TP.BAND.z - 8, .9, o.radio ?? 1); }); }
 /* la decoración de la Noche de Ánimas en el almacén: calabazas en los cajones, murciélagos de papel en las vigas */
@@ -76,14 +73,14 @@ function sceneManana(t) { T_TP = t; SOL.on = 1;
     cell = cuTP('rosa', -630, 1030, 1.1, { y: 30, d: 220, sy: 60 }), cellW = cEnc(-420, 960, 2.0, -100, 40, 480, -140);
   camSet(planoTP(t, [[AMN.A, t2 => camKeys(t2, [[AMN.A, push(wide, .94)], [62.4, wide]])], [62.4, desk], [65.8, ram], [68.2, lina], [71.6, ram], [74.2, lina],
     [76.8, cam('beige')], [79.4, lina], [81.8, cam('tempano')], [84.6, lina], [86.6, cam('secamanos')], [89.4, lina], [91.6, cam('tarifa')], [94.2, lina], [96.4, cam('duplex')], [98.8, lina], [101.8, cam('botones')], [104.4, lina], [106.4, cam('caudal')],
-    [108.6, t2 => camKeys(t2, [[108.6, desk], [110.6, cellW]])], [110.6, cell], [117.0, lina], [121.2, ram], [123.8, cell], [127.0, t2 => camKeys(t2, [[127, cell], [AMN.END, push(cellW, .96)]])]]));
+    [108.6, lina], [112.0, ram], [114.6, t2 => camKeys(t2, [[114.6, cellW], [118.6, cell]])], [118.6, cell], [122.6, ram], [125.6, t2 => camKeys(t2, [[125.6, cell], [AMN.END, push(cell, 1.06)]])]]));
   fill('#000');
   const lu = seg(t, 61.2, 63.4), lx = lerp(-520, -230, lu), saluda = win(t, 119.6, 122.4);
   drawAlma(t, { mode: 'dia', shaft: .17, board: 1, hour: 9.0, lamps: 0, items: put_ => {
-    almaFiestaTP(put_, t, .25); almaVillanosTP(put_, t, { tarifa: { laugh: win(t, 92, 94) } }); jaulaCosasTP(put_, t, { horn: 1, bandejas: 2 });
-    rosaTP(put_, t, { happy: win(t, 111, 116) || saluda, sad: win(t, 124.2, 127), legL: saluda ? Math.floor(t * 6) % 2 + 1 : 0 });
-    vecTP(put_, t, 'lina', { happy: !win(t, 108.6, 110.6), ...(lu > 0 && lu < 1 ? andarTP(t) : {}) }, lx, 560, { flip: false, after: () => { const p = PJ(lx + 18, -24, 558), s = PS(558); ctx.fillStyle = 'rgb(150,110,70)'; ctx.fillRect(p[0] - 5 * s, p[1] - 7 * s, 10 * s, 14 * s); ctx.fillStyle = 'rgb(250,246,236)'; ctx.fillRect(p[0] - 4 * s, p[1] - 5 * s, 8 * s, 11 * s); } });
-    vecTP(put_, t, 'ramiro', ramTP(t), ALMA_TP.RAM.x, ALMA_TP.RAM.z, { y: 42, flip: true, after: () => placaTP(ALMA_TP.RAM.x - 5, 62, ALMA_TP.RAM.z - 1.2, 1) });
+    almaFiestaTP(put_, t, .25); almaVillanosTP(put_, t, { tarifa: { laugh: win(t, 92, 94) } }); jaulaCosasTP(put_, t, { horn: 0, bandejas: 0, radio: false });
+    /* Rosa, sola en su rincón: triste, sin hornillo ni buñuelos todavía */ rosaTP(put_, t, { sad: true, blink: win(t, 121, 123) }, { harina: false, after: () => { if (t > 118.6) lagrimaTP('rosa', { sad: true }, ALMA_TP.ROSA.x, 30, ALMA_TP.ROSA.z, t - 118.6, { vel: .3 }); } });
+    vecTP(put_, t, 'lina', { happy: t < 108.6, ...(lu > 0 && lu < 1 ? andarTP(t) : {}) }, lx, 560, { flip: false, after: () => { const p = PJ(lx + 18, -24, 558), s = PS(558); ctx.fillStyle = 'rgb(150,110,70)'; ctx.fillRect(p[0] - 5 * s, p[1] - 7 * s, 10 * s, 14 * s); ctx.fillStyle = 'rgb(250,246,236)'; ctx.fillRect(p[0] - 4 * s, p[1] - 5 * s, 8 * s, 11 * s); } });
+    vecTP(put_, t, 'ramiro', ramTP(t), ALMA_TP.RAM.x, ALMA_TP.RAM.z, { y: 42, flip: !win(t, 124.6, 130), after: () => placaTP(ALMA_TP.RAM.x - 5, 62, ALMA_TP.RAM.z - 1.2, 1) });
   } });
   postFx(t, { tone: [255, 238, 216], vig: .5 }); fadeTo('#000', 1 - seg(t, AMN.A, AMN.A + 1)); if (t > AMN.END - .6) fadeTo('#000', seg(t, AMN.END - .6, AMN.END));
 }
@@ -96,7 +93,7 @@ function scenePlaza1(t) { T_TP = t; SOL.on = 0;
     [164.0, t2 => camKeys(t2, [[164, push(wide, 1.3)], [166.2, kids]])], [166.2, kids], [175.0, ram], [177.4, kids], [182.6, t2 => camKeys(t2, [[182.6, kids], [188, gota]])], [189.8, drip], [191.0, gota2], [193.8, gota], [199.0, cuTP('ramiro', -580, 690, .8)], [201.4, push(wide, 1.1)]]));
   fill('#9ec0dc');
   const fx = 140, ferS = t < 155.8, ramX = t < 182.6 ? 470 : lerp(470, -580, seg(t, 182.6, 190.6)), sobres = win(t, 190.6, 193.2);
-  drawPlaza(t, { ren: 1, fiesta: 1, flag: true, hour: 11, lit: 0, night: 0,
+  plazaSinHorizonteTP(t, { ren: 1, fiesta: 1, flag: true, hour: 11, lit: 0, night: 0,
     items: (put_) => {
       /* el balcón: Próspero y Clemencia */ vecTP(put_, t, 'prospero', { happy: true }, -30, 1720, { y: 640 }); vecTP(put_, t, 'clemencia', { happy: true }, 60, 1724, { y: 640, flip: true });
       /* los puestos a medio montar */ for (const P of PUESTOS_TP) put_(P.z + 70, () => puestoTP(t, P, { lit: 0 }));
@@ -106,7 +103,7 @@ function scenePlaza1(t) { T_TP = t; SOL.on = 0;
       /* Fermín, con su sábana, y su susto */ vecTP(put_, t, 'fermin', ferS ? { sheet: true, legL: Math.floor(t * 4) % 2 } : { wide: t < 159, mouthO: t < 158.4, sweat: true, worry: t > 158.4 }, fx + (ferS ? 0 : trem(t, 2)), 700, { flip: true });
       if (!ferS && t < 158) signoTP('fermin', { wide: true }, fx, 0, 700, '!', 1, '255,240,120');
       /* Pipa y Tito, de Pato de Oro */ if (t > 162) { vecTP(put_, t, 'pipaOro', { happy: !win(t, 177.4, 179.6), wide: win(t, 177.4, 179.6), talk: hablaTP('pipa', t) }, 330, 660, { who: 'pipa' }); vecTP(put_, t, 'titoOro', { happy: true, talk: hablaTP('tito', t) }, 250, 700, { who: 'tito' }); }
-      /* Ramiro, sin disfraz */ vecTP(put_, t, 'ramiro', ramTP(t, { ...(win(t, 182.6, 190.6) ? waddle(t) : {}), wide: sobres }), ramX, 690, { flip: t < 182.6 || t > 199.2, after: () => placaTP(ramX + 4, 20, 689, 1) });
+      /* Ramiro, sin disfraz */ vecTP(put_, t, 'ramiro', ramTP(t, { ...(win(t, 182.6, 190.6) ? waddle(t) : {}), wide: sobres }), ramX, 690, { flip: true, after: () => placaTP(ramX + 4, 20, 689, 1) });
       if (sobres) signoTP('ramiro', ramTP(t), ramX, 0, 690, '!', 1, '255,120,100');
       /* Témpano y su máquina de granizados que gotea (la gota, como la del Grifo) */ vecTP(put_, t, 'tempano', { happy: !win(t, 193.6, 199), sad: win(t, 193.6, 199) }, -900, 540, {});
       put_(560, () => { const P = PJ(-760, -100, 548), s = PS(548); ctx.fillStyle = 'rgb(200,220,236)'; ctx.fillRect(P[0] - 14 * s, P[1] - 30 * s, 28 * s, 34 * s); ctx.fillStyle = 'rgb(240,120,40)'; ctx.fillRect(P[0] - 11 * s, P[1] - 14 * s, 22 * s, 15 * s);

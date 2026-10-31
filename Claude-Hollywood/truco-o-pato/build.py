@@ -27,6 +27,15 @@ PRESTADOS = [J('vapor-y-bit', 'src', f) for f in ('40_calle.js', '43_parque.js',
 ENCAPSULADOS = [('ULLOA', [J('tiembla-fermin', 'src', f) for f in ('10_noche.js', '11_casona.js', '20_vestibulo.js', '21_biblioteca.js', '22_comedor.js', '23_musica.js', '24_galeria.js', '25_alcoba.js', '26_sotano.js', '30_casa.js', '40_fachada.js', '41_piano.js', '45_reparto.js', '50_escena1.js', '55_partitura.js')] + [J('truco-o-pato', 'ulloa', 'adaptador.js')],
     ['vestPaint', 'bibPaint', 'comPaint', 'musPaint', 'galPaint', 'alcPaint', 'sotPaint', 'casaPaint', 'fachadaPaint', 'pianoPaint', 'drawMansionExt', 'drawJardin',
      'salaFilm', 'mansionFilm', 'fantasmaFilm', 'valsUlloa', 'VES', 'BIB', 'COM', 'MUS', 'GAL', 'ALC', 'SOT', 'MAN'])]
+# retoques de esta película sobre decorados prestados (sin tocar el original): cada uno debe encontrar su texto exactamente una vez
+PARCHES = {J('tiembla-fermin', 'src', '40_fachada.js'): [
+    # el pórtico de la Mansión Ulloa sin las dos columnas de en medio: pegadas a la puerta abierta parecían dos varas
+    ('for (const x of [-230, -90, 90, 230])', 'for (const x of [-230, 230])')]}
+def parche(p, txt):
+    for a, b in PARCHES.get(p, []):
+        if txt.count(a) != 1: print(f'parche sin encontrar en {p}: {a}'); sys.exit(1)
+        txt = txt.replace(a, b)
+    return txt
 DECL = re.compile(r'^(?:async\s+)?(?:function\s+([A-Za-z_$][\w$]*)|(?:const|let|var)\s+([A-Za-z_$][\w$]*))', re.M)
 def main():
     parts = [J('laboratorio', 'src', '01_base.js')] + mods('escenarios', 'src') + [J('personajes', 'src', 'elenco.js'), J('marcas', 'src', 'marcas.js')] + PRESTADOS + mods('mapas', 'src')
@@ -38,7 +47,7 @@ def main():
             if n in seen and seen[n] != p: dup.append(f'{n}: {seen[n]} y {p}')
             seen.setdefault(n, p)
     if dup: print('nombres repetidos:\n  ' + '\n  '.join(dup)); sys.exit(1)
-    caja = ''.join(f'const {ns} = (() => {{\n' + ''.join(rd(p) for p in L) + '\nreturn { ' + ', '.join(ex) + ' };\n})();\n' for ns, L, ex in ENCAPSULADOS)
+    caja = ''.join(f'const {ns} = (() => {{\n' + ''.join(parche(p, rd(p)) for p in L) + '\nreturn { ' + ', '.join(ex) + ' };\n})();\n' for ns, L, ex in ENCAPSULADOS)
     js = ''.join(rd(p) for p in parts) + caja + ''.join(rd(p) for p in film)
     os.makedirs(J(here, 'dist'), exist_ok=True)
     jp = J(here, 'dist', '_all.js'); open(jp, 'w', encoding='utf-8').write(js)

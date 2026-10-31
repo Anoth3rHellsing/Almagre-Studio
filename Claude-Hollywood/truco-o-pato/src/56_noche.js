@@ -30,24 +30,24 @@ const NOCHE_TP = (() => { const M = {}; for (const P of PUESTOS_TP) M[P.id] = ve
   Object.assign(M, { lola: [PZ.KI.x, PZ.KI.z - 60, 70], valeria: [330, 700], teo: [430, 690], tetera: [-330, 760], prospero: [-150, 660], clemencia: [-60, 680], rosaura: [560, 960, 30], evaristo: [660, 1020, 30], pituca: [470, 1000, 30],
     lina: [-60, 520], fermin: [-520, 560], pipaOro: [140, 500], titoOro: [220, 520], severino: [-640, 470], ramiro: [960, 440], bruno: [40, 820], hortensia: [-260, 980] }); return M; })();
 /* toda la gente de la fiesta (f: caras por id) */
-function genteNocheTP(put_, t, f = {}, o = {}) { const N = NOCHE_TP, F = id => ({ ...(f[id] || {}) });
+function genteNocheTP(put_, t, f = {}, o = {}) { const N = { ...NOCHE_TP, ...(o.pos || {}) }, F = id => ({ ...(f[id] || {}) });
   for (const id of ['beige', 'tempano', 'tarifa', 'duplex', 'caudal']) vecTP(put_, t, id, { happy: true, ...(id === 'beige' ? { party: true } : {}), ...(id === 'caudal' ? { spin: Math.floor(t) } : {}), ...(id === 'duplex' ? { print: Math.floor(t * 2) % 2 === 0 } : {}), ...F(id) }, N[id][0], N[id][1], { flip: N[id][0] > 0 });
   put_(N.secamanos[1], () => baronDraw(t, N.secamanos[0], 50, N.secamanos[1], { blink: blinkAt(t, 31), talk: hablaTP('secamanos', t), happy: true, ...F('secamanos') }, { flip: true }));
   vecTP(put_, t, 'lola', { happy: true, phones: true, sing: Math.floor(t * 2) % 2 === 0, ...F('lola') }, N.lola[0], N.lola[1], { y: N.lola[2] });
   vecTP(put_, t, 'valeria', { happy: true, ...F('valeria') }, N.valeria[0], N.valeria[1], { flip: false, after: () => gorroTP('brujaV', 'valeria', {}, N.valeria[0], 0, N.valeria[1]) });
-  vecTP(put_, t, 'teo', { happy: true, ...F('teo') }, N.teo[0], N.teo[1], { flip: true, after: () => { capaTP('teo', {}, N.teo[0], 0, N.teo[1]); bandejaTP(N.teo[0] - 30, 36, N.teo[1] - 2, 1, o.buñuelos ?? 12, t, { steam: true }); } });
+  vecTP(put_, t, 'teo', { happy: true, ...F('teo') }, N.teo[0], N.teo[1], { flip: true, after: () => { momiaTP('teo', {}, N.teo[0], 0, N.teo[1], t); bandejaTP(N.teo[0] - 30, 36, N.teo[1] - 2, 1, o.buñuelos ?? 12, t, { steam: true }); } });
   vecTP(put_, t, 'tetera', { ...F('tetera') }, N.tetera[0], N.tetera[1], { after: () => { gorroTP('bruja', 'tetera', {}, N.tetera[0], 0, N.tetera[1]); for (let i = 0; i < 3; i++) calabazaTP(t, N.tetera[0] + 50 + i * 26, 0, N.tetera[1] - 6, .55, 1, i + 4); } });
   vecTP(put_, t, 'prospero', { happy: true, ...F('prospero') }, N.prospero[0], N.prospero[1], {}); vecTP(put_, t, 'clemencia', { happy: true, ...F('clemencia') }, N.clemencia[0], N.clemencia[1], { flip: true, after: () => gorroTP('cuernos', 'clemencia', {}, N.clemencia[0], 0, N.clemencia[1], { dy: 2 }) });
   for (const id of ['rosaura', 'evaristo', 'pituca']) if (!(o.sin || []).includes(id)) vecTP(put_, t, id, { laugh: Math.floor(t / 3 + N[id][0]) % 3 === 0, ...F(id) }, N[id][0], N[id][1], { y: N[id][2], a: .85, shadow: false, flip: true });
   if (!(o.sin || []).includes('lina')) { const Li = o.linaAt || N.lina; vecTP(put_, t, 'lina', { happy: true, ...F('lina') }, Li[0], Li[1], { flip: o.linaFlip, after: () => gorroTP('fedora', 'lina', {}, Li[0], 0, Li[1], { dy: 2, flip: o.linaFlip }) }); }
   vecTP(put_, t, 'fermin', { sheet: true, legL: Math.floor(t * 3) % 2, ...F('fermin') }, N.fermin[0] + trem(t, .6), N.fermin[1], { after: () => { const p = PJ(N.fermin[0] + 50, -70, N.fermin[1] - 4), s = PS(N.fermin[1]); ctx.fillStyle = 'rgb(90,60,40)'; ctx.fillRect(p[0] - 1 * s, p[1], 2 * s, 70 * s); ctx.fillStyle = 'rgb(250,236,210)'; ctx.fillRect(p[0] - 26 * s, p[1] - 16 * s, 52 * s, 20 * s); ctx.fillStyle = 'rgb(140,30,40)'; ctx.font = `${Math.max(2, 9 * s)}px "Creepster", "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PASAJE DEL TERROR →', p[0], p[1] - 6 * s); } });
-  { const Pp = o.pipaAt || N.pipaOro; vecTP(put_, t, 'pipaOro', { happy: true, talk: hablaTP('pipa', t), ...F('pipaOro') }, Pp[0], Pp[1], { who: 'pipa', flip: false, after: () => { if (o.pipaCorazon) corazonTP(Pp[0] - 14, 22, Pp[1] - 1.2, 1.3, t); } }); } vecTP(put_, t, 'titoOro', { happy: true, ...F('titoOro') }, N.titoOro[0], N.titoOro[1], { who: 'tito', flip: true });
+  { const Pp = o.pipaAt || N.pipaOro; vecTP(put_, t, 'pipaOro', { happy: true, talk: hablaTP('pipa', t), ...F('pipaOro') }, Pp[0], Pp[1], { who: 'pipa', flip: o.pipaFlip ?? false, after: () => { if (o.pipaCorazon) corazonTP(Pp[0] - 14, 22, Pp[1] - 1.2, 1.3, t); } }); } vecTP(put_, t, 'titoOro', { happy: true, ...F('titoOro') }, N.titoOro[0], N.titoOro[1], { who: 'tito', flip: true });
   for (let i = 0; i < 3; i++) { const x = N.pipaOro[0] - 70 - i * 30, z = N.pipaOro[1] + 10 + (i % 2) * 14, ff = { chick: true, feet: true, blink: blinkAt(t, 60 + i) }; actor(put_, 'ramiro', ff, x, Math.abs(Math.sin(t * 4 + i)) * 4, z, { k: .55, after: () => sabanaTP('ramiro', ff, x, 0, z, t + i, { k: .55 }) }); }
-  vecTP(put_, t, 'severino', { happy: true, lantern: true, ...F('severino') }, N.severino[0], N.severino[1], {}); vecTP(put_, t, 'bruno', { happy: true, ...F('bruno') }, N.bruno[0], N.bruno[1], { after: () => gorroTP('cuernos', 'bruno', {}, N.bruno[0], 0, N.bruno[1], { dy: 2 }) }); vecTP(put_, t, 'hortensia', { happy: true, ...F('hortensia') }, N.hortensia[0], N.hortensia[1], { after: () => gorroTP('bruja', 'hortensia', {}, N.hortensia[0], 0, N.hortensia[1]) });
+  vecTP(put_, t, 'severino', { happy: true, lantern: true, ...F('severino') }, N.severino[0], N.severino[1], {}); vecTP(put_, t, 'bruno', { happy: true, ...F('bruno') }, N.bruno[0], N.bruno[1], { after: () => gorroTP('calabaza', 'bruno', {}, N.bruno[0], 0, N.bruno[1], { dy: 2 }) }); vecTP(put_, t, 'hortensia', { happy: true, ...F('hortensia') }, N.hortensia[0], N.hortensia[1], { after: () => gorroTP('bruja', 'hortensia', {}, N.hortensia[0], 0, N.hortensia[1]) });
   if (!(o.sin || []).includes('ramiro')) { const R = o.ram || N.ramiro; const ry = R[3] || 0; vecTP(put_, t, 'ramiro', ramTP(t, f.ramiro || {}), R[0], R[1], { y: ry, flip: R[2] ?? true, after: () => { placaTP(R[0] - 4, 20 + ry, R[1] - 1, 1); if (o.corazon) corazonTP(R[0] - 4, 12 + ry, R[1] - 1.2, 1, t); } }); } }
 /* la plaza de la Noche de Ánimas: puestos encendidos, calabazas, guirnaldas, la estatua con su calabaza, niebla */
 function plazaAnimasTP(t, items, o = {}) { const lit = o.lit ?? 1;
-  drawPlaza(t, { ren: 1, fiesta: 1, night: 1, lit: .9, hour: 21,
+  plazaSinHorizonteTP(t, { ren: 1, fiesta: 1, night: 1, lit: .9, hour: 21,
     items: put_ => {
       for (const P of PUESTOS_TP) put_(P.z + 70, () => puestoTP(t, P, { lit }));
       put_(ESTATUA_TP.z, () => patoDeOroTP(t, ESTATUA_TP.x, ESTATUA_TP.z, { lit }));
@@ -87,20 +87,21 @@ DLG.push(
 LABELS.push({ t0: 400.6, t1: 404.0, big: '22:00', small: 'MANSIÓN ULLOA', col: '#c0a8ff' });
 function sceneMansion(t) { T_TP = t; SOL.on = 0;
   if (win(t, ...MAN.DENTRO)) { /* el vestíbulo por dentro */
-    const ves = cEnc(60, 420, 1.6, -100, 80, -330, -200), ev = cuTP('evaristo', -60, 300, .8, { y: 30, d: 300 }), br = cuTP('bruno', 80, 300, .85, { d: 300 }), rp = cEnc(330, 320, 2.4, -60, 60, 40, -110), pit = cuTP('pituca', 240, 340, .9, { y: 30, d: 300 });
+    const ves = cEnc(60, 420, 1.6, -100, 80, -330, -200), ev = cuTP('evaristo', -200, 220, .8, { y: 30, d: 300 }), br = cuTP('bruno', 170, 210, .85, { d: 300 }), rp = cEnc(330, 220, 2.4, -60, 60, -60, -110), pit = cuTP('pituca', 270, 250, .9, { y: 30, d: 300 });
     camSet(planoTP(t, [[MAN.DENTRO[0], t2 => camKeys(t2, [[MAN.DENTRO[0], push(ves, .94)], [416, ves]])], [416.2, ev], [418.0, br], [420.2, ev], [422.6, br], [425.6, ves], [428.6, rp], [431.8, pit], [434.0, rp], [437.4, ves]]));
     fill('#000');
-    const pa = pulsoTP(t, 427.6, 440, .6, .6), rx = t < 434.6 ? 320 : lerp(320, 640, seg(t, 434.6, 437.6));
+    /* todos delante de la escalera (la escalera empieza en z 260 y ocupa el centro): nadie la atraviesa; Ramiro sale hacia la puerta, que está detrás de la cámara */
+    const pa = pulsoTP(t, 427.6, 440, .6, .6), sale = seg(t, 434.6, 438.6), rx = 330, rz = lerp(220, 40, sale);
     ULLOA.salaFilm(t, 'ves', put_ => {
-      vecTP(put_, t, 'evaristo', { laugh: win(t, 416, 418) || t > 420, wide: win(t, 418, 420) }, -60, 300, { y: 30 + (win(t, 415.6, 417) ? 30 : 0), a: .9, shadow: false, flip: false });
-      vecTP(put_, t, 'rosaura', { laugh: true }, -200, 380, { y: 40, a: .85, shadow: false, flip: false });
-      vecTP(put_, t, 'bruno', { wide: win(t, 417.8, 420.4), mouthO: win(t, 417.8, 419.4), happy: t > 420.4, legL: win(t, 418, 420) ? Math.floor(t * 12) % 2 + 1 : 0 }, 80 + (win(t, 418, 420) ? Math.sin(t * 40) * 3 : 0), 300, { flip: true, after: () => gorroTP('cuernos', 'bruno', {}, 80, 0, 300, { dy: 2, flip: true }) });
-      vecTP(put_, t, 'hortensia', { happy: true }, 170, 330, { flip: true, after: () => gorroTP('bruja', 'hortensia', {}, 170, 0, 330, { flip: true }) });
-      vecTP(put_, t, 'ramiro', ramTP(t, { ...(t > 434.6 && t < 437.6 ? waddle(t) : {}) }), rx, 320, { flip: t > 434.6 ? false : true, after: () => placaTP(rx - 4, 20, 319, 1) });
-      vecTP(put_, t, 'lina', { happy: t < 434, sad: t > 436 }, 410, 300, { flip: true, after: () => gorroTP('fedora', 'lina', {}, 410, 0, 300, { dy: 2, flip: true }) });
-      if (pa > .01) actor(put_, 'pituca', { laugh: win(t, 428.6, 431.4), wide: win(t, 431.6, 433.4), talk: hablaTP('pituca', t), ph: Math.floor(t * 6) % 4 }, 240, 30 + Math.sin(t * 2) * 6, 340, { a: .85 * pa, shadow: false, flip: false });
-      for (const [x, y, z, i] of [[-300, 0, 260, 0], [260, 0, 240, 1], [480, 0, 360, 2], [-120, 0, 470, 3]]) put_(z, () => calabazaTP(t, x, y, z, 1, 1, i));
-      if (win(t, 429.6, 431.6)) signoTP('ramiro', ramTP(t), rx, 0, 320, '…', 1, '230,230,240');
+      vecTP(put_, t, 'evaristo', { laugh: win(t, 416, 418) || t > 420, wide: win(t, 418, 420) }, -200, 220, { y: 30 + (win(t, 415.6, 417) ? 30 : 0), a: .9, shadow: false, flip: true });
+      vecTP(put_, t, 'rosaura', { laugh: true }, -330, 300, { y: 40, a: .85, shadow: false, flip: true });
+      vecTP(put_, t, 'bruno', { wide: win(t, 417.8, 420.4), mouthO: win(t, 417.8, 419.4), happy: t > 420.4, legL: win(t, 418, 420) ? Math.floor(t * 12) % 2 + 1 : 0 }, 170 + (win(t, 418, 420) ? Math.sin(t * 40) * 3 : 0), 210, { flip: true, after: () => gorroTP('calabaza', 'bruno', {}, 170, 0, 210, { dy: 2, flip: true }) });
+      vecTP(put_, t, 'hortensia', { happy: true }, 250, 240, { flip: true, after: () => gorroTP('bruja', 'hortensia', {}, 250, 0, 240, { flip: true }) });
+      if (rz > 60) vecTP(put_, t, 'ramiro', ramTP(t, { ...(sale > 0 && sale < 1 ? waddle(t) : {}) }), rx, rz, { flip: true, a: 1 - seg(t, 437.6, 438.6), after: () => placaTP(rx - 4, 20, rz - 1, 1) });
+      vecTP(put_, t, 'lina', { happy: t < 434, sad: t > 436 }, 400, 200, { flip: true, after: () => gorroTP('fedora', 'lina', {}, 400, 0, 200, { dy: 2, flip: true }) });
+      if (pa > .01) actor(put_, 'pituca', { laugh: win(t, 428.6, 431.4), wide: win(t, 431.6, 433.4), talk: hablaTP('pituca', t), ph: Math.floor(t * 6) % 4 }, 270, 30 + Math.sin(t * 2) * 6, 250, { a: .85 * pa, shadow: false, flip: false });
+      for (const [x, y, z, i] of [[-300, 0, 180, 0], [-160, 0, 160, 1], [430, 0, 300, 2], [180, 0, 330, 3]]) put_(z, () => calabazaTP(t, x, y, z, 1, 1, i));
+      if (win(t, 429.6, 431.6)) signoTP('ramiro', ramTP(t), rx, 0, rz, '…', 1, '230,230,240');
     }, { night: .5, room: {} });
     postFx(t, { tone: [220, 210, 255], vig: .66 }); fadeTo('#000', 1 - seg(t, MAN.DENTRO[0], MAN.DENTRO[0] + .4)); if (t > MAN.DENTRO[1] - .4) fadeTo('#000', seg(t, MAN.DENTRO[1] - .4, MAN.DENTRO[1])); return; }
   /* el jardín: la cola, Fermín en la puerta, Botones; luego Ramiro que se va por el camino */
