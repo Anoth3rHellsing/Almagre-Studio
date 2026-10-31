@@ -1434,3 +1434,4 @@ Hecha en modo asistido: propuesta, notas del director (la segunda Noche de Ánim
 - **Un corro alrededor de alguien no se resuelve con primeros planos.** Con quince personas en la plaza, cada primer plano de un villano tenía a otro delante. Funcionó que cada uno se adelante hasta Rosa cuando le habla y vuelva al corro, con un plano a dos fijo.
 - **Un disfraz no debe tapar la cara si el personaje tiene que emocionarse.** Las vendas de momia de Teo le tapaban los ojos (y la lágrima); ahora van del cuerpo hacia abajo, con una sola en la frente.
 
+- **Verificado (v2):** 0 errores en el barrido de 812 s; 5360 eventos de audio sin errores; de −15,1 a −16,9 LUFS en la mayoría de secciones, −17,2 en la jaula y −18,7 en la Junta (a propósito); el cartel, −14,7.
