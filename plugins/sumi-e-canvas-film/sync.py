@@ -17,6 +17,13 @@ for f in sorted(glob.glob(os.path.join(HW, 'mapas', 'src', '*.js'))): cp(f, os.p
 for n in ['ESCENARIOS.md', 'LECCIONES.md', 'FONDOS.md', 'RIG.md', 'LEGADO.md', 'REGLAS.md']:   # en la edición pública, las notas personales se atribuyen al «director»
     txt = open(os.path.join(HW, n), encoding='utf-8').read().replace('Notas de dirección de Nico', 'Notas de dirección').replace('el PC de Nico', 'el PC del director').replace('Nico', 'el director')
     os.makedirs(os.path.join(SK, 'references'), exist_ok=True); open(os.path.join(SK, 'references', n), 'w', encoding='utf-8').write(txt)
+import json, re   # la versión de plugin.json se escribe en SKILL.md: así el Claude que usa el skill sabe cuál tiene y puede proponer actualizar (§0)
+ver = json.load(open(os.path.join(here, '.claude-plugin', 'plugin.json'), encoding='utf-8'))['version']
+sp = os.path.join(SK, 'SKILL.md'); sk = open(sp, encoding='utf-8').read()
+sk2, nv = re.subn(r'(Esta copia es la versión \*\*)[0-9.]+(\*\*)', lambda m: m.group(1) + ver + m.group(2), sk)
+if nv != 1: print('SKILL.md: no encuentro «Esta copia es la versión **X**» (§0)'); sys.exit(1)
+if sk2 != sk: open(sp, 'w', encoding='utf-8').write(sk2)
+print('versión:', ver)
 cp(os.path.join(SK, 'SKILL.md'), os.path.join(HW, 'skill', 'SKILL.md'))   # la copia de Claude-Hollywood/skill/ sigue a la pública (antes se quedaba atrás)
 cp(os.path.join(HW, 'tiquetes', 'tiquete.html'), os.path.join(SK, 'assets', 'tiquete.html'))
 cp(os.path.join(HW, 'tiquetes', 'ticket.html'), os.path.join(SK, 'assets', 'ticket.html'))
