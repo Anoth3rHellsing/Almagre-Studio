@@ -2,22 +2,22 @@
    BANCO DE MAPAS · las zonas compartidas de Almagre, abandonadas y renovadas, de día y de noche
    140 s en bucle: 0–20 la Plaza Mayor · 20–40 la playa · 40–60 la Reserva del Invernadero · 60–80 el Teatro Principal (hacia el escenario) · 80–100 la sala desde el escenario · 100–120 la Ribera (del amanecer a la tormenta) · 120–140 la casita de Tito por dentro.
    En cada tramo: 0–8 s abandonada → renovada, 8–14 renovada de día, 14–20 de noche (o al atardecer, en la playa).
-   URL: ?zona=plaza|playa|reserva|teatro|platea|ribera|casita · ?ren=0..1 · ?noche=0|1 · teclas 1 a 7, R, N
+   URL: ?zona=plaza|playa|reserva|teatro|platea|ribera|casita|paseo|salabb · ?ren=0..1 · ?noche=0|1 · teclas 1 a 9, R, N
    En el teatro: 0–6 s sala encendida y telón cerrado, 6–9 se apaga la sala y se abre el telón, 9–20 la función con todos los efectos.
    ===================================================================== */
 const BM = (() => { const q = new URLSearchParams(location.search); return { zona: q.get('zona'), ren: q.get('ren'), noche: q.get('noche'), wet: q.get('wet') }; })();
-const ZONAS = ['plaza', 'playa', 'reserva', 'teatro', 'platea', 'ribera', 'casita'];
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ('1234567'.includes(k)) BM.zona = ZONAS[+k - 1]; if (k === 'r') BM.ren = BM.ren === '0' ? '1' : '0'; if (k === 'n') BM.noche = BM.noche === '1' ? '0' : '1'; });
+const ZONAS = ['plaza', 'playa', 'reserva', 'teatro', 'platea', 'ribera', 'casita', 'paseo', 'salabb'];
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ('123456789'.includes(k)) BM.zona = ZONAS[+k - 1]; if (k === 'r') BM.ren = BM.ren === '0' ? '1' : '0'; if (k === 'n') BM.noche = BM.noche === '1' ? '0' : '1'; });
 const hudB = document.getElementById('hud');
 function bancoZona(t) {
-  const i = BM.zona ? ZONAS.indexOf(BM.zona) : Math.floor(t / 20) % 7, u = t % 20, ren = BM.ren !== null ? +BM.ren : clamp(u / 8), night = BM.noche !== null ? +BM.noche : sm(clamp((u - 14) / 3));
+  const i = BM.zona ? ZONAS.indexOf(BM.zona) : Math.floor(t / 20) % ZONAS.length, u = t % 20, ren = BM.ren !== null ? +BM.ren : clamp(u / 8), night = BM.noche !== null ? +BM.noche : sm(clamp((u - 14) / 3));
   return { zona: ZONAS[i], u, ren, night };
 }
 const FILM = {
-  DUR: 140, CHAPTERS: [[0, 'La Plaza Mayor'], [20, 'La playa'], [40, 'La Reserva del Invernadero'], [60, 'El Teatro Principal'], [80, 'La sala desde el escenario'], [100, 'La Ribera'], [120, 'La casita de Tito']],
+  DUR: 180, CHAPTERS: [[0, 'La Plaza Mayor'], [20, 'La playa'], [40, 'La Reserva del Invernadero'], [60, 'El Teatro Principal'], [80, 'La sala desde el escenario'], [100, 'La Ribera'], [120, 'La casita de Tito'], [140, 'El paseo de la Bruma'], [160, 'Brasa y Bruma: la sala']],
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '700 20px "Josefin Sans"', '20px "Pacifico"', '20px "Space Mono"', '700 20px "Caveat"'],
   playLabel: '▶ Recorrer las zonas',
-  load: [['Pintando la calle…', () => callePaint()], ['Amueblando las ventanas…', () => interiorAtlas(INT_TIPOS.concat(INT_TIENDAS))], ['Empedrando la Plaza Mayor…', () => plazaPaint()],
+  load: [['Pintando la calle…', () => callePaint()], ...(typeof brumaPaint === 'function' ? [['Encendiendo las brasas…', () => brumaPaint()]] : []), ['Amueblando las ventanas…', () => interiorAtlas(INT_TIPOS.concat(INT_TIENDAS))], ['Empedrando la Plaza Mayor…', () => plazaPaint()],
     ...(typeof playaPaint === 'function' ? [['Peinando la arena…', () => playaPaint()]] : []), ...(typeof reservaPaint === 'function' ? [['Regando la reserva…', () => reservaPaint()]] : []), ...(typeof teatroPaint === 'function' ? [['Colgando el telón…', () => teatroPaint()]] : []), ...(typeof oriPaint === 'function' ? [['Plantando el sauce de la Ribera…', () => oriPaint()]] : []), ...(typeof casitaPaint === 'function' ? [['Llenando los estantes de Tito…', () => casitaPaint()]] : [])],
   draw(t) {
     const Z = bancoZona(t); if (typeof SOL !== 'undefined') SOL.on = 0;
@@ -33,6 +33,8 @@ const FILM = {
       drawRibera(t, { hour: hr, mist: clamp(1 - u / 4), storm: st, flood: fl, flash: u > 15 && (u * 3 % 2) < .12 ? 1 : 0, fish: u < 14, lit: hr > 19 ? 1 : 0, lanterns: { n: u > 10 ? 13 : 0, k: 1, garland: true }, scarves: 6, birdhouses: 6, hung: 3, oven: u > 5 && u < 10 ? 1 : 0, smoke: u < 14 ? .6 : 0,
         hpos: u > 17.4 ? { dx: (u - 17.4) * 500, dy: 70, roll: Math.sin(u * 2) * .05 } : u > 16.4 ? { snap: u - 16.4, dy: (u - 16.4) * 70, roll: (u - 16.4) * .06 } : null, debris: fl > .3, shut: st }); }
     else if (Z.zona === 'casita' && typeof drawCasita === 'function') { const u = Z.u; camSet(camKeys(u, [[0, { x: -60, y: -150, zoom: .9, ty: 30, z: -100 }], [20, { x: 80, y: -150, zoom: 1, ty: 30, z: -50 }]])); drawCasita(t, { gifts: Math.round(clamp(u / 10) * 42), night: u > 12 ? 1 : 0, flood: clamp((u - 15) / 4), pot: u < 8 ? 1 : 0, lamp: u > 12 ? 1 : 0 }); }
+    else if (Z.zona === 'paseo' && typeof drawBruma === 'function') { const u = Z.u; camSet(camKeys(u, [[0, { x: -500, y: -240, zoom: .62, ty: 160 }], [20, { x: 900, y: -220, zoom: .7, ty: 150 }]])); drawBruma(t, { hour: lerp(7, 22, u / 20) }); }
+    else if (Z.zona === 'salabb' && typeof drawBrasaSala === 'function') { const u = Z.u; camSet(camKeys(u, [[0, { x: -150, y: -160, zoom: .9, ty: 40, z: -200 }], [20, { x: 150, y: -160, zoom: 1, ty: 40, z: -100 }]])); drawBrasaSala(t, { hour: lerp(13, 22, u / 20) }); }
     postFx(t, { tone: [255, 246, 232], vig: .5 });
     if (hudB) hudB.textContent = `${Z.zona} · renovada ${Z.ren.toFixed(2)} · noche ${Z.night.toFixed(2)}`;
   },
