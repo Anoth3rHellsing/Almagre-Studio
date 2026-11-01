@@ -75,6 +75,19 @@ claude plugin install sumi-e-canvas-film@claude-hollywood
 2. In Claude, go to **Customize → Skills**, click **+ → Create skill → Upload a skill**, and select the zip file.
 3. Make sure **Code execution** and **File creation** are enabled in your settings.
 
+### Update
+
+> **Already have the skill? Update it.** Version 1.34 brings a lighter `SKILL.md` (with `REGLAS.md` to get started and `LEGADO.md` holding everything from before), the *¿Truco o pato?* special in the season table, and fixes to Almagre's shared zones (the beach, the riverbank and the greenhouse reserve). From this version on, Claude will tell you when a newer one is out.
+
+In Claude Code (then restart Claude Code):
+
+```bash
+claude plugin marketplace update claude-hollywood
+claude plugin update sumi-e-canvas-film@claude-hollywood
+```
+
+In claude.ai or Claude Desktop: download [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) again and upload it under **Customize → Skills** in place of the old one.
+
 ## How to use
 
 Ask for a movie just like you would commission an animation studio:
@@ -149,7 +162,7 @@ flowchart LR
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The `claude-hollywood` marketplace registry for Claude Code. |
 | [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) | Pre-packaged zip archive ready to upload to claude.ai. |
 | [`Claude-Hollywood/`](Claude-Hollywood/) | The complete animation studio:<br>• Rendering engines (watercolor, 2.5D rig, backgrounds, Escenarios);<br>• Source code for each film;<br>• Fictional universe brands and pixel cast;<br>• Technical manuals (`ESCENARIOS.md`, `FONDOS.md`, `RIG.md`) and lessons. |
-| `*.html` | Standalone compiled films, ready to double-click and watch in your browser. |
+| `*.html` | Three sample films, ready to double-click and watch in your browser. **All the others** (the Almagre season, specials and earlier films) are archived in [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas); the games live in [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua). |
 
 To create a new film directly from the template without AI generation:
 
