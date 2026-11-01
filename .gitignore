@@ -6,3 +6,4 @@ __pycache__/
 Claude-Hollywood/**/dist/
 Claude-Hollywood/peliculas/*.html
 Claude-Hollywood/capturas/
+Claude-Hollywood/mapa-almagre/pruebas/capturas/

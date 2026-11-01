@@ -7,6 +7,8 @@
      botelleros en la pared derecha · la caldera de hierro (x 560, z 820) · respiradero con barrotes en el fondo
      (x 350…500, y -300…-236) y cajas apiladas debajo · toneles que flotan
    El agua es un espejo: la sala se vuelve a dibujar reflejada (mirrorScene) y encima van las ondas, el verdín y los brillos.
+   o.baja (0–120, para el juego): lo que ha bajado el agua por el desagüe; abajo quedan los muros mojados y, seco del todo,
+   el suelo con charcos, seis peldaños más y las cajas enteras. o.piano: el piano (41_piano.js) en el sótano, cortado por el agua.
    ===================================================================== */
 const SOT = { x0: -800, x1: 800, zb: 1000, h: 440, wall: -320, land: { x0: -800, x1: -700, y: -140 }, door: [-790, -710, -330], steps: { x0: -700, x1: -350, n: 7, z0: 860, z1: 1000 },
   vent: { x0: 350, x1: 500, y0: -300, y1: -236 }, crates: [[330, 440, 900, 990, -60], [380, 490, 900, 990, -120], [360, 470, 890, 980, -180]], boiler: { x: 560, z: 820 },
@@ -39,7 +41,7 @@ function sotPaint() {
 }
 /* luz del amanecer por el respiradero (0–1) y la reja que salta (0–1) */
 function drawSotano(t, o = {}) {
-  const R = SOT, dawn = o.dawn ?? 0;
+  const R = SOT, dawn = o.dawn ?? 0, B = clamp(o.baja ?? 0, 0, 120), seco = B >= 119;
   /* muros por encima del agua y la bóveda (en franjas a lo largo de x) */
   const wallsVault = () => {
     for (let i = 0; i < 16; i++) { const xa = lerp(R.x0, R.x1, i / 16), xb = lerp(R.x0, R.x1, (i + 1) / 16), ya = sotVaultY(xa), yb = sotVaultY(xb);
@@ -64,16 +66,19 @@ function drawSotano(t, o = {}) {
       for (const x of [R.x0, R.x1 - 40]) { const s = x < 0 ? 1 : -1; box3({ x0: Math.min(x, x + s * 40), x1: Math.max(x, x + s * 40), y0: R.wall, y1: 0, z0: z - 22, z1: z + 22 }, { front: SX.rib, left: [80, 76, 70], right: [80, 76, 70] }); } }
   };
   wallsVault();
+  if (B > .5) sotFondo(B);
   /* el agua: espejo de la sala, ondas, verdín y brillos */
   const rings = (o.rings || []).concat([[t - ((t * 1.3) % 3.2), -200, 600, .35], [t - ((t * .9 + 1.4) % 2.6), 300, 400, .3], [t - ((t * 1.1 + .7) % 4), 600, 760, .3]]);
-  waterPlane(t, { pts: [[R.x0, 0], [R.x1, 0], [R.x1, R.zb], [R.x0, R.zb]], y: 0, sky: [[20, 26, 30], [10, 14, 18]], tint: [40, 70, 60], tintA: .45, rings, zg0: 120, zg1: 980, edge: false,
-    refl: () => { ctx.save(); ctx.globalAlpha = .55; mirrorScene(0, () => { wallsVault(); sotObjects(t, o, true); }); ctx.restore(); if (dawn > .01) { const V = R.vent, c = PJ((V.x0 + V.x1) / 2, 0, R.zb - 260); ctx.save(); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], 260 * PS(R.zb - 260)); gr.addColorStop(0, `rgba(255,180,140,${.4 * dawn})`); gr.addColorStop(1, 'rgba(255,180,140,0)'); ctx.fillStyle = gr; ctx.fillRect(c[0] - 400, c[1] - 200, 800, 400); ctx.restore(); } } });
+  if (!seco) waterPlane(t, { pts: [[R.x0, 0], [R.x1, 0], [R.x1, R.zb], [R.x0, R.zb]], y: B, sky: [[20, 26, 30], [10, 14, 18]], tint: [40, 70, 60], tintA: .45, rings, zg0: 120, zg1: 980, edge: false,
+    refl: () => { ctx.save(); ctx.globalAlpha = .55; mirrorScene(B, () => { wallsVault(); sotObjects(t, o, true); }); ctx.restore(); if (dawn > .01) { const V = R.vent, c = PJ((V.x0 + V.x1) / 2, 0, R.zb - 260); ctx.save(); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], 260 * PS(R.zb - 260)); gr.addColorStop(0, `rgba(255,180,140,${.4 * dawn})`); gr.addColorStop(1, 'rgba(255,180,140,0)'); ctx.fillStyle = gr; ctx.fillRect(c[0] - 400, c[1] - 200, 800, 400); ctx.restore(); } } });
   sotObjects(t, o, false);
   if (o.cast) o.cast(t);
 }
 /* lo que está sobre el agua (va a la lista de profundidad; mirror = dibujo del reflejo, inmediato y sin personajes) */
 function sotObjects(t, o, mirror) {
-  const R = SOT, P = (z, f) => mirror ? f() : put(z, f), S = R.steps, dz = S.z1 - S.z0;
+  const R = SOT, P = (z, f) => mirror ? f() : put(z, f), S = R.steps, dz = S.z1 - S.z0, B = clamp(o.baja ?? 0, 0, 120), seco = B >= 119;
+  /* lo que asoma por encima del agua (con el sótano lleno o bajando): se recorta en la línea del agua */
+  const sobre = (x, z, f) => { if (seco || mirror) return f(); const wl = PJ(x, B, z)[1]; ctx.save(); ctx.beginPath(); ctx.rect(-SW, -600, SW * 2, wl + 600); ctx.clip(); try { f(); } finally { ctx.restore(); } };
   /* rellano y peldaños de piedra (de arriba abajo, el de abajo toca el agua) */
   P(R.zb - 10, () => { box3({ x0: R.land.x0, x1: R.land.x1, y0: R.land.y, y1: 0, z0: S.z0, z1: S.z1 }, { front: SX.step, right: [90, 86, 80], top: [120, 114, 104] });
     for (let i = 0; i < S.n; i++) { const xa = lerp(S.x0, S.x1, i / S.n), xb = lerp(S.x0, S.x1, (i + 1) / S.n), y = sotStepY(i); box3({ x0: xa, x1: xb, y0: y, y1: 0, z0: S.z0, z1: S.z1 }, { front: SX.step, right: [90, 86, 80], top: [120, 114, 104] }); }
@@ -81,14 +86,28 @@ function sotObjects(t, o, mirror) {
     const Q = poly3([[R.land.x0, -8, S.z0 - .5], [S.x1, -8, S.z0 - .5], [S.x1, 0, S.z0 - .5], [R.land.x0, 0, S.z0 - .5]]); if (Q) { ctx.fillStyle = 'rgba(60,90,56,.8)'; ctx.fill(Q); } });
   /* cajas apiladas bajo el respiradero */
   for (const [x0, x1, z0, z1, y] of R.crates) P(z0 + 1, () => box3({ x0, x1, y0: y, y1: y + 60, z0, z1 }, { front: SX.crate, top: [140, 106, 70], left: [90, 66, 44], right: [90, 66, 44] }));
+  if (B > .5) { const [x0, x1, z0, z1] = R.crates[0]; for (const y of [0, 60]) P(z0 + 1, () => sobre(x0, z0, () => box3({ x0, x1, y0: y, y1: y + 60, z0, z1 }, { front: SX.crate, top: [140, 106, 70], left: [90, 66, 44], right: [90, 66, 44] })));   // las de debajo del agua
+    for (let i = 0; i < 6; i++) { const xa = lerp(S.x1, S.x1 + 300, i / 6), xb = lerp(S.x1, S.x1 + 300, (i + 1) / 6), y = 20 * (i + 1); P(R.zb - 10, () => sobre(xa, S.z0, () => box3({ x0: xa, x1: xb, y0: y, y1: 120, z0: S.z0, z1: S.z1 }, { front: SX.step, right: [76, 74, 70], top: [104, 100, 92] }))); }
+    P(R.boiler.z - 40, () => sobre(R.boiler.x, R.boiler.z, () => box3({ x0: R.boiler.x - 60, x1: R.boiler.x + 60, y0: 30, y1: 120, z0: R.boiler.z - 40, z1: R.boiler.z + 40 }, { front: SX.step, top: [104, 100, 92], left: [76, 74, 70], right: [76, 74, 70] }))); }   // el poyo de la caldera
   /* la caldera, medio hundida */
   P(R.boiler.z, () => bill(SX.boiler, R.boiler.x, 30, R.boiler.z));
   /* toneles que flotan: cabecean y derivan despacio (el agua los corta) */
   for (const [i, [x0, z0]] of [[-280, 520], [120, 700], [380, 300], [-520, 340], [600, 560]].entries()) {
-    const x = x0 + Math.sin(t * .13 + i) * 30, z = z0 + Math.cos(t * .11 + i * 2) * 20, bob = 46 + Math.sin(t * 1.4 + i * 1.7) * 4, rot = Math.sin(t * .9 + i) * .08;
-    P(z, () => { const wl = PJ(x, 0, z)[1]; ctx.save(); if (!mirror) { ctx.beginPath(); ctx.rect(-SW, -600, SW * 2, wl + 600); ctx.clip(); } bill(SX.barrel, x, bob, z, { rot, px: 0, py: -46 }); ctx.restore(); });
+    const flota = 46 + B < 120, k = flota ? 1 : 0, x = x0 + Math.sin(t * .13 + i) * 30 * k, z = z0 + Math.cos(t * .11 + i * 2) * 20 * k, bob = flota ? 46 + B + Math.sin(t * 1.4 + i * 1.7) * 4 : 120, rot = Math.sin(t * .9 + i) * .08 * k;   // vaciado, se posan
+    P(z, () => { const wl = PJ(x, B, z)[1]; ctx.save(); if (!mirror && !seco) { ctx.beginPath(); ctx.rect(-SW, -600, SW * 2, wl + 600); ctx.clip(); } bill(SX.barrel, x, bob, z, { rot, px: 0, py: -46 }); ctx.restore(); });
   }
+  if (o.piano && !mirror) P(o.piano.z + 120, () => sobre(o.piano.x, o.piano.z, () => drawPiano(t, o.piano)));
   if (o.objects) o.objects(t, mirror);
+}
+/* el sótano vaciado: los muros mojados bajo la línea del agua y, seco del todo, el suelo de losas con sus charcos */
+function sotFondo(B) {
+  const R = SOT, oscuro = (pts, a) => { const Q = poly3(pts); if (Q) { ctx.fillStyle = `rgba(24,36,32,${a})`; ctx.fill(Q); } };
+  vplaneC(SX.side, [R.x0, 0], [R.x0, R.zb], 0, 121); vplaneC(SX.side, [R.x1, 0], [R.x1, R.zb], 0, 121); vplane(SX.back, [R.x0, R.zb], [R.x1, R.zb], 0, 121, { n: 1 });
+  oscuro([[R.x0, 0, R.zb], [R.x1, 0, R.zb], [R.x1, 121, R.zb], [R.x0, 121, R.zb]], .4); oscuro([[R.x0, 0, 0], [R.x0, 0, R.zb], [R.x0, 121, R.zb], [R.x0, 121, 0]], .45); oscuro([[R.x1, 0, 0], [R.x1, 0, R.zb], [R.x1, 121, R.zb], [R.x1, 121, 0]], .45);
+  if (B < 119) return;
+  hplane(SX.vault, R.x0, R.x1, 0, R.zb, 120); oscuro([[R.x0, 120, 0], [R.x1, 120, 0], [R.x1, 120, R.zb], [R.x0, 120, R.zb]], .35);
+  for (const [x, z, rx, rz] of [[-200, 600, 120, 50], [300, 420, 90, 40], [520, 760, 140, 50], [-520, 300, 80, 30], [60, 820, 100, 36]]) { const pts = []; for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; pts.push([x + Math.cos(a) * rx, 119.5, z + Math.sin(a) * rz]); }
+    const Q = poly3(pts); if (Q) { ctx.fillStyle = 'rgba(40,60,64,.55)'; ctx.fill(Q); ctx.strokeStyle = 'rgba(170,200,200,.18)'; ctx.lineWidth = 1; ctx.stroke(Q); } }
 }
 function sotRecv() { return SOT.recv || (SOT.recv = [{ t: 'h', y: 0, x0: SOT.x0, x1: SOT.x1, z0: 0, z1: SOT.zb }, { t: 'vz', z: SOT.zb, x0: SOT.x0, x1: SOT.x1, y0: -SOT.h, y1: 0 }, { t: 'vx', x: SOT.x0, z0: 0, z1: SOT.zb, y0: SOT.wall, y1: 0 }, { t: 'vx', x: SOT.x1, z0: 0, z1: SOT.zb, y0: SOT.wall, y1: 0 }, { t: 'h', y: -SOT.h + 40, x0: SOT.x0, x1: SOT.x1, z0: 0, z1: SOT.zb }]); }
 function sotMoon() { return []; }
