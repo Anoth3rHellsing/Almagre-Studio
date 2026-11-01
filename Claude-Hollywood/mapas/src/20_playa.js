@@ -5,7 +5,8 @@
      · la arena seca de z 420 a 1550 (y 0) y la mojada hasta la orilla, que va y viene alrededor de z 1700;
      · el mar desde la orilla hasta el horizonte; un cabo a la derecha (x 5000…14000, z 9000) con el faro en x 8200;
      · el muelle de madera en x −1800…−1600, de z 1450 a 3600, sobre pilotes (tablero en y −120);
-     · la torre del socorrista en (900, z 1150); el chiringuito «La Ola» en (−900, z 900); palmeras en el paseo.
+     · la torre del socorrista en (900, z 1150; patas de ±110 × ±80, plataforma a 3 m, escalera a la derecha hacia z 975);
+       el chiringuito «La Ola» en (−900, z 900; caseta x ±240, z 840…1020, tejado que vuela hasta z 770); palmeras en el paseo.
    drawPlaya(t, o): o.ren (0 sucia y rota … 1 renovada), o.sunset (0 mediodía … 1 atardecer), o.items(put, t), o.fx(t), o.umbrellas,
      o.tide (0 … 1: el mar se retira hasta 36 m y deja el fondo al aire, con charcas, estrellas y peces que saltan; «Solo se nada dos veces»).
    Personajes: en la arena y 0 (z 600…1400), en el paseo y 40 (z 200…400), en el agua y 30 (z 1750…1900).
@@ -26,22 +27,38 @@ function paintPalm(seed) { const S = spr([-320, -820, 320, 4], .6), g = S.g, r =
     for (let q = 2; q < 16; q++) { const u = q / 16, px = lerp(tx, ex, u), py = lerp(ty - 40 * Math.sin(u * PI), ey, u); g.strokeStyle = cssc(pick3(r, [[70, 140, 70], [90, 160, 80], [50, 110, 60]])); g.lineWidth = 3; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(a + 1.3) * 40 * (1 - u * .5), py + 40); g.moveTo(px, py); g.lineTo(px + Math.cos(a - 1.3) * 40 * (1 - u * .5), py + 40); g.stroke(); } }
   for (const [dx, dy] of [[-14, 4], [12, 8], [0, 14]]) { g.fillStyle = 'rgb(110,80,40)'; g.beginPath(); g.arc(tx + dx, ty + dy, 13, 0, TAU); g.fill(); }
   wcTex(g, S.c.width, S.c.height, .2, .2); return S; }
-/* la torre del socorrista: ren 0 gris y rota; ren 1 roja y blanca con su bandera */
-function paintTowerPY(ren) { const S = spr([-160, -520, 160, 4], 1), g = S.g, wood = ren ? 'rgb(236,236,230)' : 'rgb(150,140,124)', red = ren ? 'rgb(214,50,50)' : 'rgb(130,110,96)';
-  g.strokeStyle = wood; g.lineWidth = 14; for (const [a, b] of [[-110, -70], [110, 70]]) { g.beginPath(); g.moveTo(a, 0); g.lineTo(b, -300); g.stroke(); } g.lineWidth = 8; g.beginPath(); g.moveTo(-96, -90); g.lineTo(96, -200); g.moveTo(96, -90); g.lineTo(-96, -200); g.stroke();
-  g.fillStyle = wood; g.fillRect(-120, -310, 240, 20); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? red : wood; g.fillRect(-100 + i * 33.3, -440, 33.3, 130); } g.fillStyle = 'rgb(40,50,60)'; g.fillRect(-70, -420, 140, 50);
-  g.fillStyle = red; g.beginPath(); g.moveTo(-130, -440); g.lineTo(130, -440); g.lineTo(100, -490); g.lineTo(-100, -490); g.closePath(); g.fill();
-  g.strokeStyle = wood; g.lineWidth = 6; for (let y = -40; y > -300; y -= 40) { g.beginPath(); g.moveTo(130, y); g.lineTo(170, y - 10); g.stroke(); }
-  if (!ren) { g.fillStyle = 'rgba(60,50,40,.6)'; g.fillRect(-20, -440, 60, 40); g.strokeStyle = 'rgba(60,50,40,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-90, -420); g.lineTo(-40, -330); g.stroke(); }
-  return S; }
-/* el chiringuito «La Ola»: caseta de madera con tejado de cañizo; ren 0 con persiana cerrada y pintada; ren 1 abierto */
-function paintBarPY(ren) { const S = spr([-280, -380, 280, 4], .9), g = S.g, r = mulberry32(ren ? 301 : 302);
-  g.fillStyle = ren ? 'rgb(90,170,200)' : 'rgb(120,130,130)'; g.fillRect(-240, -250, 480, 250); g.fillStyle = ren ? 'rgb(250,246,236)' : 'rgb(170,166,156)'; for (let x = -240; x < 240; x += 40) g.fillRect(x, -250, 6, 250);
-  for (let i = 0; i < 90; i++) { g.strokeStyle = cssc(pick3(r, [[200, 170, 110], [180, 150, 96], [220, 190, 130]])); g.lineWidth = 3; const x = -270 + r() * 540; g.beginPath(); g.moveTo(x, -360); g.lineTo(x + (r() - .5) * 20, -246); g.stroke(); }
-  g.fillStyle = ren ? 'rgb(250,246,236)' : 'rgb(150,146,136)'; g.fillRect(-250, -380, 500, 40); g.fillStyle = ren ? 'rgb(30,110,160)' : 'rgb(90,90,90)'; g.font = '700 30px "Pacifico", cursive'; g.textAlign = 'center'; g.fillText('La Ola', 0, -350);
-  if (ren) { g.fillStyle = 'rgb(70,50,40)'; g.fillRect(-200, -200, 400, 110); g.fillStyle = 'rgb(250,214,150)'; g.fillRect(-190, -190, 380, 90); for (let i = 0; i < 6; i++) { g.fillStyle = ['rgb(250,120,60)', 'rgb(90,180,90)', 'rgb(240,200,60)'][i % 3]; g.fillRect(-170 + i * 60, -150, 30, 50); } g.fillStyle = 'rgb(150,100,60)'; g.fillRect(-240, -90, 480, 22); }
-  else { g.fillStyle = 'rgb(110,112,110)'; g.fillRect(-200, -200, 400, 130); g.strokeStyle = 'rgb(90,92,90)'; for (let y = -195; y < -70; y += 10) { g.beginPath(); g.moveTo(-200, y); g.lineTo(200, y); g.stroke(); } g.fillStyle = 'rgb(60,60,70)'; g.font = '700 26px "Caveat", cursive'; g.fillText('CERRADO', 0, -130); }
-  return S; }
+/* ---------- la torre y el chiringuito, con volumen (antes eran recortes planos: de lado se veían de cartón) ---------- */
+/* la cabina de la torre: franjas rojas y blancas y la ventana corrida (ren 0: gris, con un cristal roto) */
+function paintTowerCabPY(ren) { const T = tex(200, 135, 1.6), g = T.g, wood = ren ? 'rgb(240,240,234)' : 'rgb(150,140,124)', red = ren ? 'rgb(214,50,50)' : 'rgb(130,110,96)';
+  for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? red : wood; g.fillRect(i * 33.4, 0, 34, 135); }
+  g.fillStyle = 'rgb(220,214,200)'; g.fillRect(14, 16, 172, 54); g.fillStyle = ren ? 'rgb(52,70,88)' : 'rgb(46,50,54)'; g.fillRect(20, 22, 160, 42);
+  g.fillStyle = 'rgba(200,230,255,.35)'; g.beginPath(); g.moveTo(30, 22); g.lineTo(60, 22); g.lineTo(36, 64); g.lineTo(20, 64); g.closePath(); g.fill(); g.fillRect(100, 22, 6, 42);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 128, 200, 7);
+  if (!ren) { g.strokeStyle = 'rgba(30,26,22,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(120, 22); g.lineTo(140, 44); g.lineTo(132, 64); g.moveTo(140, 44); g.lineTo(170, 40); g.stroke(); g.fillStyle = 'rgba(70,60,50,.5)'; g.fillRect(40, 80, 50, 40); }
+  else { g.fillStyle = 'rgb(255,255,255)'; g.fillRect(84, 84, 32, 32); g.fillStyle = 'rgb(214,50,50)'; g.fillRect(96, 88, 8, 24); g.fillRect(88, 96, 24, 8); }   // la cruz de primeros auxilios
+  wcTex(g, 200, 135, .15, .2); return T; }
+/* la fachada del chiringuito: tablas azules y blancas, el mostrador abierto con sus estantes (ren 0: persiana cerrada y pintada) */
+function paintBarFrontPY(ren) { const T = tex(480, 250, 1.4), g = T.g, r = mulberry32(ren ? 303 : 304);
+  g.fillStyle = ren ? 'rgb(90,170,200)' : 'rgb(120,130,130)'; g.fillRect(0, 0, 480, 250); g.fillStyle = ren ? 'rgb(250,246,236)' : 'rgb(170,166,156)'; for (let x = 0; x < 480; x += 40) g.fillRect(x, 0, 6, 250);
+  g.fillStyle = 'rgba(0,0,0,.12)'; for (let x = 0; x < 480; x += 40) g.fillRect(x + 6, 0, 2, 250);
+  g.fillStyle = 'rgb(120,84,56)'; g.fillRect(30, 40, 420, 130);
+  if (ren) { const L = g.createLinearGradient(0, 48, 0, 160); L.addColorStop(0, 'rgb(250,226,176)'); L.addColorStop(1, 'rgb(214,170,120)'); g.fillStyle = L; g.fillRect(38, 48, 404, 114);
+    for (const y of [86, 124]) { g.fillStyle = 'rgb(150,106,70)'; g.fillRect(38, y, 404, 6); }
+    for (let i = 0; i < 26; i++) { const x = 46 + i * 15 + r() * 4, y = i < 13 ? 86 : 124, h = 18 + r() * 14, c = pick3(r, [[60, 140, 70], [214, 80, 50], [240, 190, 60], [90, 150, 210], [236, 236, 230], [150, 60, 120]]); g.fillStyle = cssc(c); g.fillRect(x, y - h, 9, h); g.fillRect(x + 3, y - h - 5, 3, 5); }
+    g.fillStyle = 'rgb(40,40,44)'; g.fillRect(56, 132, 70, 26); g.fillStyle = 'rgb(240,236,226)'; g.font = '700 9px "Space Mono", monospace'; g.fillText('HELADOS', 62, 149);
+    g.fillStyle = 'rgb(240,240,236)'; g.fillRect(330, 130, 90, 30); g.fillStyle = 'rgba(80,170,220,.8)'; for (let k = 0; k < 4; k++) g.fillRect(336 + k * 21, 136, 15, 18); }
+  else { g.fillStyle = 'rgb(110,112,110)'; g.fillRect(38, 48, 404, 114); g.strokeStyle = 'rgb(90,92,90)'; g.lineWidth = 2; for (let y = 52; y < 160; y += 8) { g.beginPath(); g.moveTo(38, y); g.lineTo(442, y); g.stroke(); }
+    g.fillStyle = 'rgb(60,60,70)'; g.font = '700 30px "Caveat", cursive'; g.textAlign = 'center'; g.fillText('CERRADO', 240, 116); g.fillStyle = 'rgba(200,60,140,.55)'; g.font = '700 22px "Caveat", cursive'; g.fillText('PEPE + LOLI', 330, 150); g.textAlign = 'left'; }
+  wcTex(g, 480, 250, .15, .2); return T; }
+/* el lado del chiringuito: las mismas tablas y, abierto, la pizarra con lo del día */
+function paintBarSidePY(ren) { const T = tex(180, 250, 1.4), g = T.g;
+  g.fillStyle = ren ? 'rgb(90,170,200)' : 'rgb(120,130,130)'; g.fillRect(0, 0, 180, 250); g.fillStyle = ren ? 'rgb(250,246,236)' : 'rgb(170,166,156)'; for (let x = 0; x < 180; x += 40) g.fillRect(x, 0, 6, 250);
+  if (ren) { g.fillStyle = 'rgb(120,84,56)'; g.fillRect(40, 60, 100, 120); g.fillStyle = 'rgb(36,44,40)'; g.fillRect(46, 66, 88, 108); g.fillStyle = 'rgb(236,236,226)'; g.font = '700 13px "Caveat", cursive'; g.textAlign = 'center';
+    ['HOY', 'Sardinas', 'Horchata', 'Polos', 'Café'].forEach((s_, i) => g.fillText(s_, 90, 84 + i * 20)); g.textAlign = 'left'; }
+  wcTex(g, 180, 250, .15, .2); return T; }
+/* el letrero de «La Ola» sobre el tejado */
+function paintBarSignPY(ren) { const T = tex(400, 60, 1.6), g = T.g; g.fillStyle = ren ? 'rgb(250,246,236)' : 'rgb(150,146,136)'; g.fillRect(0, 0, 400, 60); g.strokeStyle = ren ? 'rgb(30,110,160)' : 'rgb(90,90,90)'; g.lineWidth = 4; g.strokeRect(4, 4, 392, 52);
+  g.fillStyle = ren ? 'rgb(30,110,160)' : 'rgb(90,90,90)'; g.font = '700 34px "Pacifico", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('La Ola', 200, 30, 360); return T; }
 function paintUmbPY(c) { const S = spr([-130, -230, 130, 4], 1.2), g = S.g; g.strokeStyle = 'rgb(220,220,214)'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -200); g.stroke();
   for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? 'rgb(250,248,240)' : cssc(c); g.beginPath(); g.moveTo(0, -224); g.lineTo(-120 + i * 30, -170); g.lineTo(-90 + i * 30, -170); g.closePath(); g.fill(); }
   g.fillStyle = cssc(c); g.beginPath(); for (let i = 0; i <= 8; i++) g.lineTo(-120 + i * 30, -170 + (i % 2) * 6); g.lineTo(120, -166); g.lineTo(-120, -166); g.fill(); return S; }
@@ -54,9 +71,53 @@ function paintLighthouse() { const S = spr([-90, -760, 90, 2], .5), g = S.g; for
 function paintClouds(seed) { const c = mk(1400, 400), g = c.getContext('2d'), r = mulberry32(seed); for (let i = 0; i < 9; i++) { const x = r() * 1400, y = 60 + r() * 220, w = 120 + r() * 220; for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(x + (k - 3) * w * .2, y - Math.sin(k / 5 * PI) * w * .12, w * .22, w * .14, 0, 0, TAU); g.fill(); } } return c; }
 function playaPaint() {
   PYX.sand = paintSand(1200, 1200, 320, false); PYX.wet = paintSand(1200, 400, 321, true); PYX.deck = matWood(1200, 270, { seed: 322, c: [176, 136, 92], plank: 30 }); texShade(PYX.deck, [200, 170, 140], .15);
-  PYX.palm = [0, 1].map(i => paintPalm(330 + i)); PYX.tower = [paintTowerPY(0), paintTowerPY(1)]; PYX.bar = [paintBarPY(0), paintBarPY(1)];
+  PYX.palm = [0, 1].map(i => paintPalm(330 + i)); 
+  PYX.cab = [0, 1].map(paintTowerCabPY); PYX.barF = [0, 1].map(paintBarFrontPY); PYX.barS = [0, 1].map(paintBarSidePY); PYX.barSign = [0, 1].map(paintBarSignPY);
   PYX.umb = [[220, 60, 60], [40, 130, 200], [250, 190, 40], [60, 170, 120]].map(paintUmbPY); PYX.trash = [0, 1, 2].map(i => paintTrashPY(340 + i));
   PYX.cape = paintCape(); PYX.light = paintLighthouse(); PYX.clouds = paintClouds(350); PYX.farol = typeof paintFarolPZ === 'function' ? paintFarolPZ() : null;
+}
+/* una línea en el mundo, con su grosor en cm */
+function pyLinea(a, b, w, c) { const p = PJ(...a), q = PJ(...b); ctx.strokeStyle = typeof c === 'string' ? c : cssc(c); ctx.lineWidth = Math.max(1, w * PS((a[2] + b[2]) / 2)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+/* la torre del socorrista, de verdad: cuatro patas abiertas con sus cruces, la plataforma con barandilla, la cabina de franjas
+   con su tejado y la escalera de mano a la derecha, con dos largueros y peldaños. ren: de gris y rota (0) a blanca y roja (1) */
+function pyTorre3(t, ren) {
+  const X = PY.TOWER.x, Z = PY.TOWER.z, wood = mixc([150, 140, 124], [236, 236, 230], ren), woodD = shc(wood, -.18), red = mixc([130, 110, 96], [214, 50, 50], ren), k = ren > .5 ? 1 : 0, P = -300;
+  const pata = (sx, sz) => pyLinea([X + sx * 110, 0, Z + sz * 80], [X + sx * 78, P, Z + sz * 56], 12, sz > 0 ? woodD : wood);
+  const cruz = (sz) => { const z0 = Z + sz * 76, z1 = Z + sz * 60; pyLinea([X - 106, -40, z0], [X + 82, P + 30, z1], 6, sz > 0 ? woodD : wood); pyLinea([X + 106, -40, z0], [X - 82, P + 30, z1], 6, sz > 0 ? woodD : wood); };
+  /* detrás: las patas y la cruz del fondo; de lado, las cruces del costado que se ve */
+  pata(-1, 1); pata(1, 1); cruz(1);
+  const lado = CAM.x < X ? -1 : 1; pyLinea([X + lado * 108, -40, Z - 78], [X + lado * 80, P + 30, Z + 56], 6, woodD); pyLinea([X + lado * 108, -40, Z + 78], [X + lado * 80, P + 30, Z - 56], 6, woodD);
+  pata(-1, -1); pata(1, -1); cruz(-1);
+  /* la plataforma y la barandilla de delante */
+  box3({ x0: X - 122, x1: X + 122, y0: P - 14, y1: P + 8, z0: Z - 82, z1: Z + 82 }, { front: shc(wood, -.06), top: shc(wood, .05), left: woodD, right: woodD, bottom: woodD });
+  /* la cabina, con su tejado a cuatro aguas */
+  box3({ x0: X - 100, x1: X + 100, y0: P - 140, y1: P - 14, z0: Z - 60, z1: Z + 60 }, { front: PYX.cab[k], left: red, right: red });
+  const R0 = P - 140, R1 = P - 192, q = pts => { const F = poly3(pts); if (F) ctx.fill(F); };
+  ctx.fillStyle = cssc(shc(red, -.12)); if (CAM.x < X - 100) q([[X - 132, R0, Z + 86], [X - 132, R0, Z - 86], [X - 96, R1, Z - 52], [X - 96, R1, Z + 52]]); if (CAM.x > X + 100) q([[X + 132, R0, Z - 86], [X + 132, R0, Z + 86], [X + 96, R1, Z + 52], [X + 96, R1, Z - 52]]);
+  ctx.fillStyle = cssc(red); q([[X - 132, R0, Z - 86], [X + 132, R0, Z - 86], [X + 96, R1, Z - 52], [X - 96, R1, Z - 52]]);
+  ctx.fillStyle = cssc(shc(red, -.3)); q([[X - 132, R0, Z - 86], [X + 132, R0, Z - 86], [X + 132, R0 + 8, Z - 86], [X - 132, R0 + 8, Z - 86]]);
+  for (const x of [-120, -60, 60, 120]) pyLinea([X + x, P - 14, Z - 80], [X + x, P - 64, Z - 80], 5, wood); pyLinea([X - 122, P - 64, Z - 80], [X + 122, P - 64, Z - 80], 5, wood); pyLinea([X - 122, P - 40, Z - 80], [X + 122, P - 40, Z - 80], 3, wood);
+  /* la escalera de mano: dos largueros (que pasan la plataforma para agarrarse) y nueve peldaños */
+  const A = (xx, u) => [X + xx, lerp(0, P - 46, u), lerp(Z - 176, Z - 74, u)];
+  for (let i = 1; i <= 9; i++) { const u = i / 10.5; pyLinea(A(126, u), A(166, u), 5, wood); }
+  pyLinea(A(126, 0), A(126, 1), 7, wood); pyLinea(A(166, 0), A(166, 1), 7, wood);
+  if (!k) pyLinea([X - 40, P - 120, Z - 61], [X + 10, P - 60, Z - 61], 3, 'rgba(60,50,40,.7)');
+}
+/* el chiringuito «La Ola», de verdad: la caseta de tablas con su mostrador, el tejado de cañizo que vuela por delante sobre dos
+   postes, el letrero y, abierto, tres taburetes. Se pinta todo junto, de atrás adelante */
+function pyChiringuito3(t, ren) {
+  const X = PY.BAR.x, Z = PY.BAR.z, k = ren > .5 ? 1 : 0, wood = mixc([110, 106, 100], [150, 104, 66], ren), paja = mixc([150, 140, 120], [214, 182, 120], ren), F0 = Z - 60, FR = Z - 130;
+  box3({ x0: X - 240, x1: X + 240, y0: -250, y1: 0, z0: F0, z1: Z + 120 }, { front: PYX.barF[k], left: PYX.barS[k], right: PYX.barS[k], top: shc(paja, -.2) });
+  if (k) box3({ x0: X - 196, x1: X + 196, y0: -92, y1: -80, z0: F0 - 26, z1: F0 }, { front: shc(wood, -.15), top: shc(wood, .15), left: wood, right: wood });
+  for (const sx of [-1, 1]) pyLinea([X + sx * 262, 0, FR + 6], [X + sx * 262, -262, FR + 6], 12, shc(wood, -.1));
+  /* el tejado: de cañizo, más alto detrás, con un flequillo de paja que cuelga por delante */
+  const RA = -312, RB = -262, q = (pts, c) => { const F = poly3(pts); if (F) { ctx.fillStyle = cssc(c); ctx.fill(F); } };
+  q([[X - 286, RA, Z + 140], [X + 286, RA, Z + 140], [X + 286, RB, FR], [X - 286, RB, FR]], paja);
+  if (CAM.x < X - 286) q([[X - 286, RA, Z + 140], [X - 286, RB, FR], [X - 286, RB + 14, FR], [X - 286, RA + 14, Z + 140]], shc(paja, -.25));
+  if (CAM.x > X + 286) q([[X + 286, RB, FR], [X + 286, RA, Z + 140], [X + 286, RA + 14, Z + 140], [X + 286, RB + 14, FR]], shc(paja, -.25));
+  ctx.lineCap = 'round'; for (let i = 0; i < 72; i++) { const x = X - 284 + i * 8, l = 30 + hsh(i, 91) * 22, sw = Math.sin(t * 1.6 + i * .7) * 3; pyLinea([x, RB, FR], [x + sw, RB + l, FR - 2], 3.5, shc(paja, (hsh(i, 92) - .5) * .3)); } ctx.lineCap = 'butt';
+  vplane(PYX.barSign[k], [X - 170, FR - 4], [X + 170, FR - 4], RB - 56, RB - 6, { n: 1 });
+  if (k) for (const dx of [-130, 0, 130]) { const x = X + dx, z = F0 - 70; pyLinea([x, 0, z], [x, -62, z], 5, 'rgb(80,80,86)'); const c = PJ(x, -64, z), s = PS(z); ctx.fillStyle = 'rgb(214,70,60)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], 20 * s, 6 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(160,40,36)'; ctx.fillRect(c[0] - 20 * s, c[1], 40 * s, 4 * s); }
 }
 /* el muelle de madera sobre pilotes (ren 0: tablas que faltan) */
 function pyPier(t, ren) {
@@ -113,9 +174,9 @@ function drawPlaya(t, o = {}) {
   /* el muelle, las palmeras, la torre, el chiringuito, sombrillas y basura */
   put(PY.PIER.z0, () => pyPier(t, ren));
   PY.PALMS.forEach(([x, z], i) => put(z, () => billViento(PYX.palm[i % 2], x, PY.BY, z, t, { amp: 30, rigid: .25, n: 16 })));
-  put(PY.TOWER.z, () => { if (ren > .5) banderaViento(t, PY.TOWER.x + 60, -600, PY.TOWER.z, 90, 50, [230, 70, 60], { pole: 180 }); if (ren < 1) bill(PYX.tower[0], PY.TOWER.x, 0, PY.TOWER.z); if (ren > 0) bill(PYX.tower[1], PY.TOWER.x, 0, PY.TOWER.z, { a: ren }); ctx.globalAlpha = 1;
+  put(PY.TOWER.z, () => { if (ren > .5) banderaViento(t, PY.TOWER.x + 60, -600, PY.TOWER.z, 90, 50, [230, 70, 60], { pole: 180 }); pyTorre3(t, ren);
     if (ren > .5) { const p = PJ(PY.TOWER.x - 100, -490, PY.TOWER.z), s = PS(PY.TOWER.z), q = PJ(PY.TOWER.x - 100, -620, PY.TOWER.z); ctx.strokeStyle = 'rgb(60,60,60)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.fillStyle = 'rgb(70,190,90)'; ctx.beginPath(); ctx.moveTo(q[0], q[1]); for (let i = 0; i <= 6; i++) ctx.lineTo(q[0] + i * 10 * s, q[1] + Math.sin(t * 5 - i) * 3 * s); ctx.lineTo(q[0] + 60 * s, q[1] + 36 * s); ctx.lineTo(q[0], q[1] + 36 * s); ctx.closePath(); ctx.fill(); } });
-  put(PY.BAR.z, () => { if (ren < 1) bill(PYX.bar[0], PY.BAR.x, 0, PY.BAR.z); if (ren > 0) bill(PYX.bar[1], PY.BAR.x, 0, PY.BAR.z, { a: ren }); ctx.globalAlpha = 1; if (ren > .5 && SU > .3) { const p = PJ(PY.BAR.x, -150, PY.BAR.z - 10); LGT(p[0], p[1], 300 * PS(PY.BAR.z), '255,200,130', .5 * SU); } });
+  put(PY.BAR.z, () => { pyChiringuito3(t, ren); if (ren > .5 && SU > .3) { const p = PJ(PY.BAR.x, -150, PY.BAR.z - 10); LGT(p[0], p[1], 300 * PS(PY.BAR.z), '255,200,130', .5 * SU); } });
   if (o.umbrellas ?? ren > .5) PY.UMB.forEach(([x, z, c]) => put(z, () => { const T = poly3([[x - 60, -.5, z + 40], [x + 60, -.5, z + 40], [x + 60, -.5, z - 60], [x - 60, -.5, z - 60]]); if (T) { ctx.fillStyle = ['rgba(240,120,150,.9)', 'rgba(90,170,230,.9)', 'rgba(250,220,90,.9)', 'rgba(120,210,150,.9)'][c]; ctx.fill(T); } bill(PYX.umb[c], x, 0, z, { a: o.umbrellas !== undefined ? 1 : clamp((ren - .5) * 2) }); }));
   if (ren < 1) for (let i = 0; i < 18; i++) { const x = (hsh(i, 71) - .5) * 7000, z = 600 + hsh(i, 72) * 1000; put(z, () => bill(PYX.trash[i % 3], x, 0, z, { a: 1 - ren })); }
   if (o.items) o.items(put, t);
