@@ -1,6 +1,6 @@
-# ¡Protesto! · guion por tiempos (propuesta)
+# ¡Protesto! · guion por tiempos
 
-Episodio 23, el segundo después de *Agua pasada* y el primero tras *¿Truco o pato?*. Horizontal, **unos 14:10**. Se hace en modo asistido: esta es la propuesta acordada con el director y queda pendiente de su visto bueno antes de producir.
+Episodio 23, el segundo después de *Agua pasada* y el primero tras *¿Truco o pato?*. Horizontal, **11:58**. Hecha en modo asistido: esta es la propuesta acordada con el director, ya producida. **Los tiempos de abajo son los de la propuesta; los de verdad salen de `dialogos.py`** (el guion hablado línea a línea), que escribe `src/06_dialogos.js`. Lo que cambió al producir está al final, en «Notas de producción».
 
 **Es la primera vez para muchos.** Almagre nunca tuvo juicios: cada villano que llegaba se llevaba una patada de cuac-fu de Ramiro y se volvía bueno. No hacía falta sala, ni juez, ni fiscal. Ahora hay que juzgar a Rosa, y el pueblo tiene que construirlo todo desde cero.
 
@@ -182,3 +182,12 @@ La puerta de la jaula está abierta y se queda abierta: ya no es una celda, es u
 
 ## Pendiente de decidir
 - El título del cartel final: «RAMIRO LAGOS VOLVERÁ…» a secas, o anunciando ya *Gotea otro día*.
+
+## Notas de producción
+- **Los tiempos los marca el texto.** `python dialogos.py` coloca cada línea según lo que tarda en escribirse y calcula dónde empieza y acaba cada escena; las escenas leen sus marcas (`QPRT.pA`, `QVER.noculpable`…). La película quedó en 11:58; el alegato de Ramiro dura dos minutos.
+- **La sala tiene plano y contraplano** (la cámara no gira): el lado del estrado (`drawSalaPR`) y el de la galería (`drawGaleriaPR`). El público se sienta en los bancos y solo se ve de cara en el contraplano; en los generales del estrado, delante, siluetas de espaldas.
+- **Los abogados, delante de sus mesas** (detrás, la mesa los tapaba). Lina sube al estrado sobre un cajón.
+- **«Bajo la lluvia» pasa en la acera de A.L.M.A.**, no en la calle Almagre: la puerta del almacén con su bombilla y el cartel de la lona.
+- **El grito de Ramiro** es un corte de «momento clave»: fondo de color, líneas de velocidad, Ramiro en grande con el ala en alto y el bocadillo a pantalla completa, tras un segundo y medio de silencio. Antes, en la galería, se sube al banco.
+- **Teo levanta a Valeria** en el veredicto; en el epílogo, el secreto se cuenta en la puerta de A.L.M.A., bajo la lluvia, y el plano de Valeria reúne a los tres: Rosa y Ramiro al fondo de la puerta abierta y Lina parada en la acera.
+- **El cartel final:** «RAMIRO LAGOS VOLVERÁ…», a secas (*Gotea otro día* sigue sin decidir).
