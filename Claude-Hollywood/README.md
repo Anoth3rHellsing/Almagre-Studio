@@ -42,6 +42,7 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `civ6-almagre/` | **Almagre para Civilization VI**: la civ de Almagre (Don Próspero de líder y Ramiro Lagos en vez del Robot Gigante de la Muerte) y un mod que pone al elenco en las unidades del juego, con el arte sacado de `personajes/src/elenco.js` (`python build.py`). Incluye los recortes de cartón para un experimento 3D. Guía en su `README.md`. |
 | `capturas/` | Hojas de contacto y capturas de revisión: **archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas)** (`capturas/`). Las que se hagan aquí no se versionan. |
 | `skill/SKILL.md` | Copia de la skill `sumi-e-canvas-film` (la fuente es `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/SKILL.md`; `sync.py` la mantiene igual). |
+| `mapa-almagre/` | **Mapa de Almagre · el datapad de Ramiro**: Almagre en pixel art dentro del datapad de A.G.U.A., de la Mansión Ulloa al mar. Se toca una zona y la cámara se acerca; cada sitio tiene su foto pixel con los vecinos del elenco y sus películas. Capas de tuberías, guaridas y noche. Brasa y Bruma, en su sitio nuevo: el paseo de la Bruma, entre el estanque y la playa (`python build.py`). Ver su `README.md`. |
 
 ## Películas
 
