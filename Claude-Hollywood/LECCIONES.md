@@ -1406,3 +1406,13 @@ Prueba de 3:00 con todo lo nuevo: el rig, la magia de tinta y fondos con mucho d
 - **Cada película construida lleva su propia copia del motor.** Arreglar `19_reproductor.js` no arregla `peliculas/*.html` ni los `dist/`. Reconstruirlas tampoco era buena idea: algunas `dist/` están desfasadas respecto al motor, y Cuac-fu habría cambiado 315 líneas. Se cambió solo la línea rota en las 43 copias y se comprobó cada una con Playwright.
 - **Cómo comprobar el tope:** abrir la película en una ventana grande (2560 × 1440 con `deviceScaleFactor` 2) y leer `cv.width` y `cv.height`. Con el arreglo dan 1920 × 1080; en vertical, 1080 × 1920.
 
+## Mapa de Almagre (el datapad de Ramiro)
+- **El mundo se pinta una vez en un lienzo pequeño (640×360) y se amplía sin suavizado.** El zoom es solo el rectángulo de origen de `drawImage`; el píxel sigue siendo píxel a cualquier aumento.
+- **Lo que tiene que leerse va en la pantalla, no en el mundo.** Nombres, chinchetas, Ramiro y las tuberías se dibujan en coordenadas de pantalla (`aPantalla`), con tamaño fijo; si se pintaran en el mundo crecerían con el zoom y taparían el mapa.
+- **El terreno con `ImageData` y tramado de Bayer.** 230 000 `fillRect` de un píxel son lentos; un bucle sobre `ImageData` con una rejilla de Bayer 4×4 da los tonos de hierba, arena y mar en un instante y con aspecto de 16 bits.
+- **La noche es una copia del día:** `multiply` con un azul y luego las ventanas, farolas y neones que se apuntaron al pintar (`luz(x, y)`). Se mezcla con `globalAlpha`, sin repintar nada.
+- **Los rótulos de 3×5 se pisan con las ventanas** si la fachada se pinta después del letrero (pasó con HOTEL y MOLIENDA): primero las ventanas, luego la caja del rótulo, más ancha que el texto.
+- **Las chinchetas cercanas se montan en el móvil.** Los nombres de los sitios solo salen siempre en pantallas anchas; en el móvil, al señalar uno. Separar los sitios de una zona pequeña al menos 12 px del mundo.
+- **Un sitio fuera de la vista no se aprieta contra el borde:** las guaridas fuera de pantalla se saltan, porque pegadas al borde se pisaban unas con otras.
+- **Un mapa web y el mapa de un juego pueden ser el mismo mundo.** *Archivos de A.G.U.A.* toma `mapa-almagre/src` en su propio ámbito (`DATAPAD`, como `ULLOA`), porque nombres como `ZONAS`, `GUARIDAS`, `TAPAS` o `clamp` ya existen en el juego. Solo salen las funciones de la lista; la pantalla web (`40_datapad.js`) se queda fuera.
+- **En un mapa de juego, los nombres de las puertas se pisan.** En la calle hay cinco sitios en pocos píxeles: las zonas llevan siempre su nombre, y las puertas solo cuando están elegidas.

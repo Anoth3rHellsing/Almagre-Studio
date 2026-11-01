@@ -1,0 +1,163 @@
+<title>Datapad de Almagre</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap">
+<style>
+/* Concepto: el datapad de campo de Ramiro (carcasa de A.G.U.A., parachoques color gabardina) con el mapa pixel
+   a la izquierda y la ficha a la derecha; en el móvil, la ficha va debajo. Un solo aspecto (oscuro) a propósito. */
+:root {
+  color-scheme: dark;
+  --mesa: #15171d;          /* la mesa donde está el datapad */
+  --carcasa: #33454a;       /* plástico gris azulado de A.G.U.A. */
+  --carcasa2: #24323a;
+  --goma: #c6a46c;          /* parachoques color gabardina */
+  --goma2: #9c7c48;
+  --pantalla: #0c161b;      /* cristal apagado */
+  --fosforo: #c9f2e4;       /* texto de la pantalla */
+  --tenue: #7fa8a0;
+  --linea: #24413f;
+  --ambar: #ffd166;         /* «ESTÁS AQUÍ», selección */
+  --alerta: #ff6b5e;        /* candados, fe de erratas */
+  --agua: #6cc4f0;
+  --f-titulo: "Pixelify Sans", "Courier New", monospace;
+  --f-texto: "VT323", "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--mesa); }
+body { margin: 0; background: radial-gradient(ellipse at 50% 20%, #20242c 0%, var(--mesa) 70%); color: var(--fosforo); font-family: var(--f-texto); font-size: 20px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 28px; min-height: 100%; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ambar); outline-offset: 2px; }
+.pad { max-width: 1240px; margin: 0 auto; position: relative; border-radius: 30px; padding: 12px 18px 14px;
+  background: linear-gradient(170deg, #3e5257 0%, var(--carcasa) 40%, var(--carcasa2) 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.14), inset 0 -3px 0 rgba(0,0,0,.35), 0 24px 50px rgba(0,0,0,.55), 0 0 0 3px #1b2529; }
+.goma { position: absolute; width: 62px; height: 62px; border: 7px solid var(--goma); pointer-events: none; filter: drop-shadow(0 2px 0 var(--goma2)); }
+.g1 { top: -3px; left: -3px; border-right: 0; border-bottom: 0; border-radius: 33px 0 0 0; }
+.g2 { top: -3px; right: -3px; border-left: 0; border-bottom: 0; border-radius: 0 33px 0 0; }
+.g3 { bottom: -3px; left: -3px; border-right: 0; border-top: 0; border-radius: 0 0 0 33px; }
+.g4 { bottom: -3px; right: -3px; border-left: 0; border-top: 0; border-radius: 0 0 33px 0; }
+.cabeza { display: flex; align-items: center; gap: 12px; padding: 2px 6px 10px; flex-wrap: wrap; }
+.gota { width: 22px; height: 28px; position: relative; flex: none; }
+.gota::before { content: ""; position: absolute; inset: 6px 1px 0; background: var(--agua); border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%; box-shadow: inset -3px -3px 0 rgba(0,0,0,.18); }
+.gota::after { content: ""; position: absolute; left: 50%; top: 0; width: 12px; height: 12px; background: var(--agua); transform: translateX(-50%) rotate(45deg); border-radius: 2px 0 0 0; }
+.marca { font-family: var(--f-titulo); font-weight: 700; letter-spacing: .14em; font-size: 20px; color: #d9e6e2; text-shadow: 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.12); }
+.modelo { font-family: var(--f-titulo); font-size: 12px; letter-spacing: .12em; color: #9bb3ae; text-transform: uppercase; }
+.hueco { flex: 1; }
+.led { width: 9px; height: 9px; border-radius: 50%; background: #5cf08a; box-shadow: 0 0 8px #5cf08a; animation: led 2.4s steps(1) infinite; }
+@keyframes led { 0%, 85% { opacity: 1; } 86%, 100% { opacity: .25; } }
+.agente { font-family: var(--f-titulo); font-size: 13px; letter-spacing: .1em; color: #c9d6d2; }
+.pantalla { position: relative; border-radius: 14px; background: var(--pantalla); border: 10px solid #0a0e11; box-shadow: 0 0 0 2px #445a60, inset 0 0 30px rgba(0,0,0,.8); overflow: hidden;
+  animation: encender .6s ease-out both; }
+@keyframes encender { 0% { filter: brightness(3) saturate(0); clip-path: inset(49% 0 49% 0); } 50% { clip-path: inset(0 0 0 0); filter: brightness(1.6); } 100% { filter: none; } }
+.barra { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 2px solid var(--linea); background: #0f1d22; font-family: var(--f-titulo); font-size: 13px; letter-spacing: .08em; flex-wrap: wrap; }
+.miga { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; min-width: 0; text-transform: uppercase; }
+.miga button { background: none; border: 0; padding: 2px 3px; cursor: pointer; color: var(--tenue); text-transform: uppercase; letter-spacing: .08em; font-family: var(--f-titulo); font-size: 13px; }
+.miga button:hover { color: var(--ambar); }
+.miga button[aria-current] { color: var(--fosforo); }
+.miga .sep { color: #3f6560; }
+.estado { display: flex; gap: 12px; align-items: center; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.bateria { display: inline-flex; gap: 2px; padding: 2px; border: 2px solid var(--tenue); position: relative; }
+.bateria::after { content: ""; position: absolute; right: -5px; top: 3px; width: 3px; height: 5px; background: var(--tenue); }
+.bateria i { width: 4px; height: 7px; background: #5cf08a; }
+.bateria i:last-child { background: #234; }
+.cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.mapa { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #0c161b; touch-action: none; }
+.mapa canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; cursor: pointer; }
+.mapa.arrastra canvas { cursor: grabbing; }
+.ayuda { font-size: 11px; letter-spacing: .1em; color: var(--ambar); text-transform: uppercase; opacity: .85; }
+.info { border-left: 2px solid var(--linea); padding: 14px 16px 18px; overflow-y: auto; height: 0; min-height: 100%; background: linear-gradient(180deg, #0f1d22, #0c161b); scrollbar-color: #2e5550 transparent; min-width: 0; }
+.vidrio { position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,.45) 100%), linear-gradient(125deg, rgba(255,255,255,.06) 0%, transparent 30%); }
+.teclas { display: flex; gap: 10px; padding: 12px 4px 4px; flex-wrap: wrap; justify-content: center; }
+.tecla { background: linear-gradient(180deg, #d6b67c, var(--goma) 55%, var(--goma2)); color: #2a2216; border: 0; border-radius: 9px; padding: 7px 12px 6px; cursor: pointer;
+  font-family: var(--f-titulo); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 3px 0 #6e5530, 0 4px 6px rgba(0,0,0,.4); display: inline-flex; gap: 7px; align-items: center; }
+.tecla:active { transform: translateY(2px); box-shadow: 0 1px 0 #6e5530; }
+.tecla kbd { font-family: var(--f-titulo); font-size: 10px; background: rgba(42,34,22,.18); padding: 1px 4px; border-radius: 3px; }
+.tecla .luz { width: 7px; height: 7px; border-radius: 50%; background: #5a4a32; box-shadow: inset 0 1px 1px rgba(0,0,0,.5); }
+.tecla[aria-pressed="true"] .luz { background: #5cf08a; box-shadow: 0 0 6px #5cf08a; }
+.pie { text-align: center; font-family: var(--f-titulo); font-size: 11px; letter-spacing: .14em; color: #8ea6a1; padding-top: 10px; text-transform: uppercase; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+/* la ficha */
+.kicker { font-family: var(--f-titulo); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ambar); margin: 0 0 4px; }
+.ficha h2 { font-family: var(--f-titulo); font-weight: 700; font-size: 28px; line-height: 1.05; margin: 0 0 8px; text-wrap: balance; color: #eafff7; letter-spacing: .02em; }
+.ficha p { margin: 0 0 10px; line-height: 1.05; color: var(--fosforo); max-width: 62ch; }
+.ficha h3 { font-family: var(--f-titulo); font-size: 12px; letter-spacing: .16em; color: var(--tenue); text-transform: uppercase; margin: 14px 0 8px; border-top: 2px dashed var(--linea); padding-top: 10px; }
+.nuevo { display: inline-block; font-family: var(--f-titulo); font-size: 11px; letter-spacing: .12em; background: var(--alerta); color: #1a0e0c; padding: 2px 6px; margin-left: 6px; vertical-align: 4px; }
+.errata { border: 2px dashed var(--alerta); padding: 8px 10px; margin: 6px 0 12px; color: #ffd0c8; font-size: 18px; line-height: 1.05; }
+.errata b { font-family: var(--f-titulo); font-size: 11px; letter-spacing: .14em; color: var(--alerta); display: block; margin-bottom: 3px; font-weight: 600; }
+.lugares { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tarjeta { background: #0a1418; border: 2px solid var(--linea); padding: 4px 4px 6px; cursor: pointer; text-align: left; display: grid; gap: 4px; min-width: 0; }
+.tarjeta:hover, .tarjeta:focus-visible { border-color: var(--ambar); }
+.tarjeta canvas, .foto canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; aspect-ratio: 8 / 5; }
+.tarjeta span { font-family: var(--f-titulo); font-size: 12px; letter-spacing: .04em; line-height: 1.15; display: flex; gap: 6px; align-items: baseline; }
+.tarjeta em { font-style: normal; color: var(--ambar); }
+.foto { position: relative; border: 2px solid var(--linea); margin-bottom: 10px; }
+.sello { position: absolute; right: 8px; top: 12px; transform: rotate(-8deg); border: 3px solid var(--alerta); color: var(--alerta); font-family: var(--f-titulo); font-weight: 700; font-size: 16px; letter-spacing: .12em; padding: 2px 8px; background: rgba(12,22,27,.55); }
+.gente { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.gente figure { margin: 0; display: grid; justify-items: center; gap: 2px; }
+.gente canvas { image-rendering: pixelated; }
+.gente figcaption { font-family: var(--f-titulo); font-size: 11px; letter-spacing: .06em; color: var(--tenue); text-align: center; max-width: 12ch; }
+.pelis { display: flex; flex-wrap: wrap; gap: 6px; }
+.peli { font-family: var(--f-titulo); font-size: 12px; border: 2px solid #3f6560; padding: 2px 7px; color: #bfe7da; }
+.lista { display: grid; gap: 6px; }
+.fila { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; background: #0a1418; border: 2px solid var(--linea); padding: 4px; cursor: pointer; text-align: left; }
+.fila:hover, .fila:focus-visible { border-color: var(--ambar); }
+.fila canvas { width: 64px; height: 40px; image-rendering: pixelated; display: block; }
+.fila b { font-family: var(--f-titulo); font-size: 14px; display: block; letter-spacing: .03em; }
+.fila small { font-size: 16px; color: var(--tenue); display: block; line-height: 1; }
+.navlug { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.navlug button { background: #0a1418; border: 2px solid var(--linea); padding: 4px 8px; cursor: pointer; font-family: var(--f-titulo); font-size: 12px; letter-spacing: .06em; min-width: 0; }
+.navlug button:hover { border-color: var(--ambar); color: var(--ambar); }
+@media (max-width: 860px) {
+  body { padding-block: 10px 20px; font-size: 19px; }
+  .pad { padding: 8px 8px 10px; border-radius: 22px; }
+  .goma { width: 40px; height: 40px; border-width: 5px; }
+  .g1 { border-radius: 25px 0 0 0; } .g2 { border-radius: 0 25px 0 0; } .g3 { border-radius: 0 0 0 25px; } .g4 { border-radius: 0 0 25px 0; }
+  .pantalla { border-width: 6px; }
+  .cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .info { height: auto; min-height: 0; border-left: 0; border-top: 2px solid var(--linea); }
+  .estado .fecha, .ayuda { display: none; }
+  .modelo { display: none; }
+  .tecla { padding: 7px 9px 6px; font-size: 12px; }
+  .tecla kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pantalla, .led { animation: none; } }
+</style>
+<div class="pad">
+  <span class="goma g1" aria-hidden="true"></span><span class="goma g2" aria-hidden="true"></span><span class="goma g3" aria-hidden="true"></span><span class="goma g4" aria-hidden="true"></span>
+  <div class="cabeza">
+    <span class="gota" aria-hidden="true"></span>
+    <span class="marca">A.G.U.A.</span>
+    <span class="modelo">Datapad de campo · mod. Gota-1</span>
+    <span class="hueco"></span>
+    <span class="agente">AG. RAMIRO LAGOS</span>
+    <span class="led" aria-hidden="true"></span>
+  </div>
+  <div class="pantalla">
+    <div class="barra">
+      <nav class="miga" id="miga" aria-label="Dónde estás en el mapa"></nav>
+      <span class="hueco"></span>
+      <span class="ayuda" id="ayuda">Toca un sitio para acercarte</span>
+      <span class="estado"><span class="fecha" id="fecha"></span><span id="hora"></span><span class="bateria" aria-label="Batería"><i></i><i></i><i></i><i></i></span></span>
+    </div>
+    <div class="cuerpo">
+      <div class="mapa" id="mapaCaja">
+        <canvas id="mapa" aria-label="Mapa de Almagre: toca un sitio para acercarte"></canvas>
+      </div>
+      <aside class="info ficha" id="info" aria-live="polite"></aside>
+    </div>
+    <div class="vidrio" aria-hidden="true"></div>
+  </div>
+  <div class="teclas">
+    <button class="tecla" id="bVolver" type="button">◀ Volver <kbd>ESC</kbd></button>
+    <button class="tecla" id="bRamiro" type="button">⌖ Estás aquí <kbd>R</kbd></button>
+    <button class="tecla" id="bTubos" type="button" aria-pressed="false"><span class="luz"></span>Tuberías <kbd>T</kbd></button>
+    <button class="tecla" id="bGuaridas" type="button" aria-pressed="false"><span class="luz"></span>Guaridas <kbd>G</kbd></button>
+    <button class="tecla" id="bNoche" type="button" aria-pressed="false"><span class="luz"></span>Noche <kbd>N</kbd></button>
+    <button class="tecla" id="bSonido" type="button" aria-pressed="true"><span class="luz"></span>Sonido <kbd>S</kbd></button>
+  </div>
+  <div class="pie">Propiedad de A.G.U.A. · Si lo encuentra, devuélvalo al estanque del parque</div>
+</div>
+<script>
+/*__JS__*/
+</script>
