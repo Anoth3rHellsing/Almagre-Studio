@@ -1435,3 +1435,18 @@ Hecha en modo asistido: propuesta, notas del director (la segunda Noche de Ánim
 - **Un disfraz no debe tapar la cara si el personaje tiene que emocionarse, ni parecerse a otro efecto.** Las vendas de momia de Teo le tapaban los ojos (y la lágrima); bajadas al cuerpo, las rayas horizontales se leían como las estelas de correr. Teo va de diablillo, con cuernos encima del gorro: un disfraz que se lee en la silueta y deja la cara libre.
 
 - **Verificado (v2):** 0 errores en el barrido de 812 s; 5360 eventos de audio sin errores; de −15,1 a −16,9 LUFS en la mayoría de secciones, −17,2 en la jaula y −18,7 en la Junta (a propósito); el cartel, −14,7.
+
+## Mapa de Almagre (el datapad de Ramiro)
+- **El mundo se pinta una vez en un lienzo pequeño (640×360) y se amplía sin suavizado.** El zoom es solo el rectángulo de origen de `drawImage`; el píxel sigue siendo píxel a cualquier aumento.
+- **Lo que tiene que leerse va en la pantalla, no en el mundo.** Nombres, chinchetas, Ramiro y las tuberías se dibujan en coordenadas de pantalla (`aPantalla`), con tamaño fijo; si se pintaran en el mundo crecerían con el zoom y taparían el mapa.
+- **El terreno con `ImageData` y tramado de Bayer.** 230 000 `fillRect` de un píxel son lentos; un bucle sobre `ImageData` con una rejilla de Bayer 4×4 da los tonos de hierba, arena y mar en un instante y con aspecto de 16 bits.
+- **La noche es una copia del día:** `multiply` con un azul y luego las ventanas, farolas y neones que se apuntaron al pintar (`luz(x, y)`). Se mezcla con `globalAlpha`, sin repintar nada.
+- **Los rótulos de 3×5 se pisan con las ventanas** si la fachada se pinta después del letrero (pasó con HOTEL y MOLIENDA): primero las ventanas, luego la caja del rótulo, más ancha que el texto.
+- **Las chinchetas cercanas se montan en el móvil.** Los nombres de los sitios solo salen siempre en pantallas anchas; en el móvil, al señalar uno. Separar los sitios de una zona pequeña al menos 12 px del mundo.
+- **Un sitio fuera de la vista no se aprieta contra el borde:** las guaridas fuera de pantalla se saltan, porque pegadas al borde se pisaban unas con otras.
+- **Un mapa web y el mapa de un juego pueden ser el mismo mundo.** *Archivos de A.G.U.A.* toma `mapa-almagre/src` en su propio ámbito (`DATAPAD`, como `ULLOA`), porque nombres como `ZONAS`, `GUARIDAS`, `TAPAS` o `clamp` ya existen en el juego. Solo salen las funciones de la lista; la pantalla web (`40_datapad.js`) se queda fuera.
+- **En un mapa de juego, los nombres de las puertas se pisan.** En la calle hay cinco sitios en pocos píxeles: las zonas llevan siempre su nombre, y las puertas solo cuando están elegidas.
+- **En una zona compartida, solo lo del motor.** `txt` (la letra pixel) es de los juegos, no de Escenarios: el rótulo de la cocina de Brasa y Bruma va con `fillText`, para que la zona sirva en cualquier película.
+- **La bruma que cruza la pantalla va en su profundidad.** Pintada al final, una banda de niebla del mar pasaba por delante de la fachada; metida en la lista con la z del mar, queda detrás del restaurante.
+- **Un decorado que el juego necesita cambiar se cambia con una opción, no con una copia.** El sótano inundado de *¡Tiembla, Fermín!* tiene que vaciarse en *Archivos de A.G.U.A.* (el desagüe del episodio 3): `drawSotano` aprendió `o.baja` (cuánto ha bajado el agua: los muros mojados, el suelo con charcos, seis peldaños más, los toneles que se posan) y `o.piano`, recortado en la línea del agua. Sin esas opciones, la película se dibuja igual que antes: se comprobó con el barrido de toda su línea de tiempo.
+
