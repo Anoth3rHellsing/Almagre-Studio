@@ -76,6 +76,19 @@ claude plugin install sumi-e-canvas-film@claude-hollywood
 2. En Claude, abre **Customize → Skills**, pulsa **+ → Create skill → Upload a skill** y elige el zip.
 3. Asegúrate de tener activadas la **ejecución de código** y la **creación de archivos**.
 
+### Actualizar
+
+> **¿Ya tenías la skill? Actualízala.** La versión 1.34 trae un `SKILL.md` más ligero (con `REGLAS.md` para arrancar y `LEGADO.md` con todo lo anterior), el especial *¿Truco o pato?* en la tabla de la temporada y arreglos en las zonas compartidas de Almagre (La Playa, La Ribera y La Reserva). Desde esta versión, Claude te avisará cuando haya una nueva.
+
+En Claude Code (después, reinicia Claude Code):
+
+```bash
+claude plugin marketplace update claude-hollywood
+claude plugin update sumi-e-canvas-film@claude-hollywood
+```
+
+En claude.ai o Claude Desktop: descarga de nuevo [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) y súbelo en **Customize → Skills** en lugar del anterior.
+
 ## Voces reales con ElevenLabs / Real voices with ElevenLabs
 
 **🇪🇸 Español:**

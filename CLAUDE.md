@@ -40,7 +40,8 @@ Modo prueba de cualquier película: abrir con `?t=SEG`. Funciones disponibles: `
   - volumen medido en LUFS.
 - **Al tocar el motor o las guías:**
   - ejecuta `sync.py`;
-  - sube `version` en `plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`.
+  - sube `version` en `plugins/sumi-e-canvas-film/.claude-plugin/plugin.json` (`sync.py` la copia al §0 del `SKILL.md`, que es como el skill sabe qué versión es).
+- **Propón actualizar la skill.** Si el usuario tiene el skill instalado (plugin de Claude Code o zip en claude.ai) y su versión es menor que la de `plugin.json` en `main`, propónle actualizarlo una vez, en una frase. Los comandos están en el §0 del `SKILL.md` y en «Actualizar» del README. Nunca actualices sin su permiso.
 - **Cada película nueva deja sus lecciones** en `Claude-Hollywood/LECCIONES.md`.
 - **Al terminar una película:** su HTML completo va a `peliculas/` de AlmagreStudios-peliculas (y las capturas que valga la pena guardar, a `capturas/<película>/`). Aquí queda solo el código.
 - **Si cambias algo que usan los juegos** (motor, zonas de `mapas/`, elenco, marcas o un decorado prestado): avisa para ejecutar `python traer.py` en AlmagreStudios-ArchivosdeAgua y volver a pasar su bot.
