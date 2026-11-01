@@ -136,7 +136,7 @@ Temas de la serie:
 
 ## 9. Verificación
 
-- Modo prueba `?t=SEG`: construye, precalienta 1,5 s y expone `__seek(t)` y `__perf(n)`.
+- Modo prueba `?t=SEG`: construye, precalienta 1,5 s y expone `__seek(t)` y `__perf(t)` (en Escenarios; los motores antiguos, `__perf(n)`). Cuando termina de cargar pone `window.__ready = true`.
 - `herramientas/capturas.py` + `hoja.py` → hojas de contacto por escena. Revisar:
   - transiciones a mitad del sangrado (¿papel en blanco?),
   - legibilidad de cada texto,
@@ -146,6 +146,7 @@ Temas de la serie:
   - insertos oscuros, haces que no aparecen, referencias `B.x` vs `B.x.sp`.
 - `herramientas/audio.py`: todos los eventos + reproducción a saltos.
 - `herramientas/rendimiento.py`: coste por instante.
+- **Las herramientas de prueba tienen que seguir al reproductor.** `capturas.py`, `audio.py` y `rendimiento.py` esperaban `document.title === 'ready'` o la clase `ready` del `<body>` (motores antiguos), pero el reproductor de Escenarios avisa con `window.__ready = true`: con cualquier película de Escenarios se quedaban esperando hasta el tiempo límite, y la verificación acababa en scripts de Node improvisados. Ahora esperan a `window.__ready` (y siguen aceptando las señales antiguas), la prueba de audio usa `__audioTest()` y la medición usa `__perf(t)`, que devuelve `{med, max}`. `navegador.py` usa Playwright de Python o, si falta, el de Node. Si cambias las señales o los ganchos del modo prueba en `19_reproductor.js`, pasa también estas tres herramientas sobre una película recién construida.
 - La primera captura puede mostrar la pantalla de inicio desvaneciéndose: es del modo prueba, no un fallo.
 
 ---
