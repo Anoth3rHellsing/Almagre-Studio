@@ -49,7 +49,8 @@ function drawSotano(t, o = {}) {
     wallHoles(SX.back, [R.x0, R.zb], [R.x1, R.zb], R.wall, 0, [[D[0] - R.x0, D[1] - R.x0, D[2], R.land.y], [V.x0 - R.x0, V.x1 - R.x0, V.y0, V.y1]]);
     for (let i = 0; i < 16; i++) { const xa = lerp(R.x0, R.x1, i / 16), xb = lerp(R.x0, R.x1, (i + 1) / 16), P = poly3([[xa, sotVaultY(xa), R.zb], [xb, sotVaultY(xb), R.zb], [xb, R.wall, R.zb], [xa, R.wall, R.zb]]); if (P) { ctx.save(); ctx.clip(P); vplane(SX.back, [xa, R.zb], [xb, R.zb], -460, 0, { n: 1, u0: u(xa), u1: u(xb) }); ctx.restore(); } }
     /* respiradero: el cielo detrás, el derrame y los barrotes (la reja salta al final) */
-    vplane(SX.view, [V.x0 - 40, R.zb + 60], [V.x1 + 40, R.zb + 60], V.y0 - 30, V.y1 + 30, { n: 1 });
+    { const H_ = poly3([[V.x0, V.y0, R.zb], [V.x1, V.y0, R.zb], [V.x1, V.y1, R.zb], [V.x0, V.y1, R.zb]]);   /* el cielo, solo por el agujero (sin recortar tapaba el muro alrededor) */
+      if (H_) { ctx.save(); ctx.clip(H_); vplane(SX.view, [V.x0 - 40, R.zb + 60], [V.x1 + 40, R.zb + 60], V.y0 - 30, V.y1 + 30, { n: 1 }); ctx.restore(); } }
     if (dawn > .01) { const P = poly3([[V.x0, V.y0, R.zb + 59], [V.x1, V.y0, R.zb + 59], [V.x1, V.y1, R.zb + 59], [V.x0, V.y1, R.zb + 59]]); if (P) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,190,150,${.6 * dawn})`; ctx.fill(P); ctx.restore(); } }
     holeReveal('z', R.zb, V.x0, V.x1, V.y0, V.y1, 60, [90, 86, 80]);
     const gr = o.grate ?? 0, gx = gr * 40, gy = gr * gr * 260; ctx.strokeStyle = 'rgb(30,28,30)'; ctx.lineWidth = Math.max(1, 2.6 * PS(R.zb)); ctx.beginPath(); for (let x = V.x0 + 10; x < V.x1; x += 16) { const a = PJ(x + gx, V.y0 + gy, R.zb - 2 - gx), b = PJ(x + gx, V.y1 + gy, R.zb - 2 - gx); ctx.moveTo(...a); ctx.lineTo(...b); } ctx.stroke();

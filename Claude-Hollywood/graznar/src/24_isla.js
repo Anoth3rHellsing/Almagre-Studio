@@ -76,7 +76,9 @@ function drawIsla(t, o = {}) {
   const { sx } = sunsetSky(t, o); seaPlane(t, sx);
   if (!o.gone) bill(ISX.island, IS.X, 0, IS.Z, { k: o.k ?? 1.3 });
   else { /* lo que queda: un islote humeante */ const p = PJ(IS.X, 0, IS.Z), s = PS(IS.Z); ctx.fillStyle = 'rgb(60,60,66)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 600 * s, 60 * s, 0, PI, 0); ctx.fill(); }
-  if (o.shore) { hplane(ISX.shore, CAM.x - 1200, CAM.x + 1200, 620, IS.SHORE, 0); }
+  /* la grava, en baldosas fijas de 2400 cm (antes iba de CAM.x − 1200 a CAM.x + 1200: con la cámara quieta no se notaba,
+     pero si la cámara se mueve el suelo se movía con ella) */
+  if (o.shore) { const x0 = Math.floor((CAM.x - 1200) / 2400) * 2400; for (const x of [x0, x0 + 2400]) hplane(ISX.shore, x, x + 2400, 620, IS.SHORE, 0); }
   if (o.items) o.items(put, t);
   flush();
   if (o.fx) o.fx(t);

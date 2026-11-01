@@ -88,7 +88,7 @@ function drawEstudioN(t, o = {}) {
   ESX.occWall = monOcc(t, 0); SOL.dyn = []; ESX.occFloor = [];
   estudioShell(t); ESX.out = save;
   drawWallDecorN();
-  put(740, drawShelfN); put(725, drawDeskN); put(705, () => drawMonstera(t, 0)); put(700, drawBedN); put(690, () => drawClockN(o.clock || '23:12', o.clockBlink ?? true, o.alarm));
+  put(740, drawShelfN); put(725, drawDeskN); put(705, () => drawMonstera(t, 0)); put(700, drawBedN); put(735, () => drawClockN(o.clock || '23:12', o.clockBlink ?? true, o.alarm));   // la mesita está detrás de la cama, a su izquierda: va antes (con 690 se pintaba encima)
   put(626, () => bill(PROPS.clothes, -185, 0, 626));
   put(741, () => flexo(t, o.lamp ?? 1));
   if (o.cups) for (const C of o.cups) put(C.z, () => vasoPapel(C.x, C.z, C));
