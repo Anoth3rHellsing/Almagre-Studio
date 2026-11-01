@@ -9,8 +9,8 @@ function paintVan() {   /* furgoneta de reparto beige, de lado, mirando a la der
   g.beginPath(); g.moveTo(110, -150); g.lineTo(150, -150); g.lineTo(184, -90); g.lineTo(184, -24); g.lineTo(110, -24); g.closePath(); g.fill();
   g.fillStyle = 'rgb(60,74,96)'; g.beginPath(); g.moveTo(118, -142); g.lineTo(146, -142); g.lineTo(172, -96); g.lineTo(118, -96); g.closePath(); g.fill();
   g.fillStyle = 'rgb(160,150,126)'; g.fillRect(-180, -40, 364, 16);
-  g.fillStyle = 'rgb(90,90,96)'; g.font = '700 46px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.fillText('SINERGIA S.A.', -36, -110);
-  g.font = '600 15px "Josefin Sans", sans-serif'; g.fillText('Soluciones grises para un mundo gris', -36, -84);
+  g.fillStyle = 'rgb(90,90,96)'; g.font = '700 46px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.fillText('SINERGIA S.A.', -36, -110, 214);   /* con ancho máximo: si la fuente aún no ha cargado, la de repuesto se salía del recuadro */
+  g.font = '600 15px "Josefin Sans", sans-serif'; g.fillText('Soluciones grises para un mundo gris', -36, -84, 214);
   g.strokeStyle = 'rgba(90,90,96,.5)'; g.lineWidth = 2; g.strokeRect(-150, -170, 228, 108);
   for (const x of [-120, 120]) { g.fillStyle = 'rgb(30,30,34)'; g.beginPath(); g.arc(x, -22, 26, 0, TAU); g.fill(); g.fillStyle = 'rgb(150,150,156)'; g.beginPath(); g.arc(x, -22, 11, 0, TAU); g.fill(); }
   g.fillStyle = 'rgb(255,240,180)'; g.fillRect(176, -70, 8, 14); g.fillStyle = 'rgb(220,60,50)'; g.fillRect(-184, -70, 6, 18);
