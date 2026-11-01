@@ -1,2 +1,8 @@
 __pycache__/
 *.mp4
+
+# Lo construido no se versiona: se regenera con build.py.
+# Las películas terminadas y las capturas se archivan en Anoth3rHellsing/AlmagreStudios-peliculas.
+Claude-Hollywood/**/dist/
+Claude-Hollywood/peliculas/*.html
+Claude-Hollywood/capturas/

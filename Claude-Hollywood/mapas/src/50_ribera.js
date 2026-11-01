@@ -97,9 +97,15 @@ function oriHills() {
   const S = spr([-9000, -2600, 9000, 20], .08), g = S.g, r = mulberry32(570);
   for (const [base, c, amp] of [[-1500, [150, 170, 190], 900], [-800, [120, 150, 130], 600]]) { g.fillStyle = cssc(c); g.beginPath(); g.moveTo(-9000, 20); for (let x = -9000; x <= 9000; x += 200) g.lineTo(x, base - amp * (.5 + .5 * Math.sin(x * .0004 + base)) * (.6 + .4 * Math.sin(x * .0011))); g.lineTo(9000, 20); g.closePath(); g.fill(); }
   /* el pueblo: casitas de colores en la ladera */
-  for (let i = 0; i < 70; i++) { const x = -3600 + r() * 7600, y = -700 - r() * 300 - Math.max(0, 1 - Math.abs(x) / 3000) * 300, w = 160 + r() * 200, h = 160 + r() * 160;
-    g.fillStyle = cssc(pick3(r, [[240, 220, 190], [236, 196, 150], [230, 230, 220], [220, 180, 160], [200, 210, 220]])); g.fillRect(x, y - h, w, h);
-    g.fillStyle = cssc(pick3(r, [[170, 80, 60], [150, 70, 54], [180, 100, 70]])); g.beginPath(); g.moveTo(x - 20, y - h); g.lineTo(x + w / 2, y - h - 90); g.lineTo(x + w + 20, y - h); g.closePath(); g.fill();
+  /* (cada casa se asienta en su trozo de ladera: de arriba abajo, y la tierra de la de delante tapa los cimientos de la de detrás;
+     antes las de arriba quedaban flotando sobre la colina) */
+  const casas = []; for (let i = 0; i < 70; i++) { const x = -3600 + r() * 7600, y = -700 - r() * 300 - Math.max(0, 1 - Math.abs(x) / 3000) * 300, w = 160 + r() * 200, h = 160 + r() * 160;
+    casas.push({ x, y, w, h, c: pick3(r, [[240, 220, 190], [236, 196, 150], [230, 230, 220], [220, 180, 160], [200, 210, 220]]), t: pick3(r, [[170, 80, 60], [150, 70, 54], [180, 100, 70]]) }); }
+  casas.sort((a, b) => a.y - b.y);
+  for (const { x, y, w, h, c, t: tc } of casas) {
+    g.fillStyle = 'rgb(120,150,130)'; g.beginPath(); g.moveTo(x - 40, y - 4); g.lineTo(x + w + 40, y - 4); g.lineTo(x + w + 320, y + 900); g.lineTo(x - 320, y + 900); g.closePath(); g.fill();
+    g.fillStyle = cssc(c); g.fillRect(x, y - h, w, h);
+    g.fillStyle = cssc(tc); g.beginPath(); g.moveTo(x - 20, y - h); g.lineTo(x + w / 2, y - h - 90); g.lineTo(x + w + 20, y - h); g.closePath(); g.fill();
     g.fillStyle = 'rgba(60,60,80,.5)'; for (let k = 0; k < 2; k++) g.fillRect(x + 30 + k * (w - 90), y - h + 50, 30, 40); }
   /* la torre del reloj */
   g.fillStyle = 'rgb(236,198,146)'; g.fillRect(-180, -2000, 360, 1200); g.fillStyle = 'rgb(120,70,60)'; g.beginPath(); g.moveTo(-220, -2000); g.lineTo(0, -2400); g.lineTo(220, -2000); g.closePath(); g.fill();
@@ -163,7 +169,7 @@ function oriBridge(t, wl) {
   const B = ORI.BRIDGE, xm = (B.x0 + B.x1) / 2, n = 16;
   for (let i = n - 1; i >= 0; i--) { const za = lerp(B.z0, B.z1, i / n), zb = lerp(B.z0, B.z1, (i + 1) / n), ya = oriBridgeY(za), yb = oriBridgeY(zb);
     put(za, () => {
-      if (i % 4 === 2) for (const x of [B.x0 + 20, B.x1 - 20]) { const a = PJ(x, ya, za), b = PJ(x, wl + 30, za); ctx.strokeStyle = 'rgb(80,60,44)'; ctx.lineWidth = Math.max(1, 16 * PS(za)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      if (i % 4 === 2) for (const x of [B.x0 + 20, B.x1 - 20]) { const a = PJ(x, ya, za), b = PJ(x, za < ORI.BANK || za > ORI.FAR ? 0 : wl + 30, za); /* en tierra, hasta el prado (no a través de él) */ ctx.strokeStyle = 'rgb(80,60,44)'; ctx.lineWidth = Math.max(1, 16 * PS(za)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
       const T = poly3([[B.x0, ya, za], [B.x1, ya, za], [B.x1, yb, zb], [B.x0, yb, zb]]); if (T) { ctx.fillStyle = i % 2 ? 'rgb(170,126,84)' : 'rgb(160,118,78)'; ctx.fill(T); ctx.strokeStyle = 'rgba(70,46,30,.6)'; ctx.lineWidth = 1; ctx.stroke(T); }
       for (const [x, sx] of [[B.x0, -1], [B.x1, 1]]) { if ((CAM.x - x) * sx > 0) { const F = poly3([[x, ya, za], [x, yb, zb], [x, yb + 18, zb], [x, ya + 18, za]]); if (F) { ctx.fillStyle = 'rgb(120,86,58)'; ctx.fill(F); } } }
       for (const x of [B.x0 + 8, B.x1 - 8]) { const a = PJ(x, ya, za), b = PJ(x, ya - 90, za), c = PJ(x, yb - 90, zb); ctx.strokeStyle = 'rgb(130,94,64)'; ctx.lineWidth = Math.max(1, 6 * PS(za)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.lineWidth = Math.max(1, 4 * PS(za)); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
@@ -183,8 +189,10 @@ function oriHouse(t, o, wl) {
         ctx.fillStyle = 'rgb(200,170,120)'; ctx.beginPath(); ctx.moveTo(a2[0] - 7 * s, a2[1]); ctx.lineTo(a2[0] - 2 * s, a2[1] - 10 * s); ctx.lineTo(a2[0] + 3 * s, a2[1] - 4 * s); ctx.lineTo(a2[0] + 7 * s, a2[1] - 12 * s); ctx.lineTo(a2[0] + 7 * s, a2[1]); ctx.fill(); continue; }
       ctx.strokeStyle = isNew ? 'rgb(120,92,66)' : 'rgb(86,66,50)'; ctx.lineWidth = Math.max(1, 14 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } };
   if (mode === 'gone') {
-    put(Hs.z0 + 20, () => drawStilts());
-    put(ORI.STEPS.z0, () => { const S = ORI.STEPS; for (let k = 0; k < 3; k++) box3({ x0: S.x0, x1: S.x1, y0: -40 * (k + 1), y1: -40 * k, z0: S.z0 + k * 27, z1: S.z1 }, { front: [118, 88, 62], top: [150, 114, 80], left: [96, 72, 52] }); });
+    /* cada tocón en su profundidad (juntos en una sola, los de detrás se pintaban encima de los juncos de la orilla) */
+    for (const z of new Set(stilts.map(s => s[1]))) put(z, () => drawStilts(zz => zz === z));
+    /* la escalera, maciza hasta el suelo: tres peldaños de obra que ya no llevan a ninguna parte (antes, tablas en el aire) */
+    put(ORI.STEPS.z0, () => { const S = ORI.STEPS; for (let k = 0; k < 3; k++) box3({ x0: S.x0, x1: S.x1, y0: -40 * (k + 1), y1: 0, z0: S.z0 + k * 27, z1: S.z1 }, { front: [118, 88, 62], top: [150, 114, 80], left: [96, 72, 52], right: [96, 72, 52] }); });
     return;
   }
   const floatMode = !!o.hpos;   // arrastrada: todo en una sola pieza, con giro de pantalla
@@ -344,8 +352,10 @@ function drawRibera(t, o = {}) {
   if (o.lanterns && o.lanterns.garland && (o.house ?? 'ok') !== 'gone' && !o.hpos) put(ORI.PORCH.z0 + 60, () => { const P = oriSag([300, -330, ORI.PORCH.z0], [-640, -420, ORI.WILLOW.z - 70], 60, 7); ctx.strokeStyle = 'rgba(40,34,30,.7)'; ctx.lineWidth = Math.max(1, PS(1000)); ctx.beginPath(); P.forEach((q, i) => { const p = PJ(...q); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke();
     for (let i = 1; i < 7; i++) oriLantern(P[i][0], P[i][1] + 24, P[i][2], ORI_LCOL[(i + 3) % 6], i + 7 <= (o.lanterns.n ?? 13) ? (o.lanterns.k ?? 1) : 0, Math.sin(t * (1.2 + wind * 3) + i) * (.15 + wind * .8)); });
   ORI.PLUMS.forEach(([x, z], i) => put(z, () => { const sh = o.shake && Math.abs(o.shake[0] - x) < 10 ? o.shake[2] : 0; oriSway(ORX.plum[i], x, z, wind * .5 + sh, t * (sh ? 9 : 1)); if ((o.plums ?? 1) > .01) oriSway(ORX.plum[i].fruit, x, z, wind * .5 + sh, t * (sh ? 9 : 1), { a: o.plums ?? 1 }); }));
-  put(ORI.BENCH.z, () => { const B = ORI.BENCH; box3({ x0: B.x - 130, x1: B.x + 130, y0: -86, y1: -74, z0: B.z - 40, z1: B.z + 40 }, { front: [150, 110, 76], top: [186, 146, 104], left: [130, 96, 66], right: [130, 96, 66] });
-    for (const dxx of [-115, 115]) { const a = PJ(B.x + dxx, -74, B.z - 36), b = PJ(B.x + dxx, 0, B.z - 36); ctx.strokeStyle = 'rgb(110,80,56)'; ctx.lineWidth = Math.max(1, 8 * PS(B.z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  put(ORI.BENCH.z, () => { const B = ORI.BENCH, pata = (dxx, dz, c) => { const a = PJ(B.x + dxx, -74, B.z + dz), b = PJ(B.x + dxx, 0, B.z + dz); ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, 8 * PS(B.z + dz)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
+    for (const dxx of [-115, 115]) pata(dxx, 36, 'rgb(92,66,46)');   // las patas de atrás, antes que el tablero (que las tapa por arriba)
+    box3({ x0: B.x - 130, x1: B.x + 130, y0: -86, y1: -74, z0: B.z - 40, z1: B.z + 40 }, { front: [150, 110, 76], top: [186, 146, 104], left: [130, 96, 66], right: [130, 96, 66] });
+    for (const dxx of [-115, 115]) pata(dxx, -36, 'rgb(110,80,56)');
     for (let i = 0; i < (o.birdhouses ?? 0); i++) oriBirdhouse(B.x - 100 + (i % 6) * 40, -86, B.z - 10 + Math.floor(i / 6) * 25, i, .8);
     for (let i = 0; i < 16; i++) { const p = PJ(B.x + (hsh(i, 51) - .5) * 300, -.5, B.z - 60 + hsh(i, 52) * 120), s = PS(B.z); ctx.fillStyle = 'rgba(236,206,150,.8)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 5 * s, 2 * s, hsh(i, 53) * 3, 0, TAU); ctx.fill(); } });
   put(ORI.OVEN.z, () => { bill(ORX.oven, ORI.OVEN.x, 0, ORI.OVEN.z); const k = o.oven ?? 0; if (k > .02) { const p = PJ(ORI.OVEN.x, -110, ORI.OVEN.z - 2), s = PS(ORI.OVEN.z); const fire = () => { const g = ctx.createRadialGradient(p[0], p[1] + 20 * s, 0, p[0], p[1] + 20 * s, 60 * s); g.addColorStop(0, `rgba(255,230,140,${k})`); g.addColorStop(.6, `rgba(255,120,40,${.8 * k})`); g.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p[0], p[1] + 30 * s, 52 * s, 56 * s, 0, PI, TAU); ctx.fill(); }; fire(); ORX.emit.push(fire); LGT(p[0], p[1], 260 * s, '255,150,60', .6 * k); oriSmoke(t, ORI.OVEN.x + 90, -250, ORI.OVEN.z, k * .8, wind); } });

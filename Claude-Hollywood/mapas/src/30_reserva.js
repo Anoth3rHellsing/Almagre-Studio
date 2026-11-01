@@ -8,7 +8,7 @@
      · el estanque en x −560…560, z 1350…2150 (agua en y 4), con nenúfares, carpas y un puente de madera sobre la pasarela;
      · el rincón de Hortensia (x 520…860, z 500…800): macetas, regadera y semilleros; siempre vivo.
    drawReserva(t, o): o.ren (0 abandonada: vidrios rotos, plantas secas, estanque vacío … 1 reserva viva), o.dusk (0…1 atardecer),
-     o.items(put, t), o.fx(t), o.sign (cartel de la entrada; por defecto si ren > .8).
+     o.items(put, t), o.fx(t), o.sign (cartel de la entrada; por defecto si ren > .8), o.apartar (0…1: las plantas se arriman al vidrio).
    Personajes: en la pasarela y 0 (z 300…1300 y 2200…3000); sobre el puente y −30 (z 1350…2150).
    ===================================================================== */
 const RSV = { X0: -900, X1: 900, Z0: 150, ZE: 3300, HW: 520, HV: 1150, RIB: 330, PATH: 150, POND: { x0: -560, x1: 560, z0: 1350, z1: 2150 }, CORNER: { x: 690, z: 650 } };
@@ -111,7 +111,9 @@ function drawReserva(t, o = {}) {
   put(P.z0 - 1, () => { box3({ x0: -RSV.PATH - 10, x1: RSV.PATH + 10, y0: -36, y1: -20, z0: P.z0 - 60, z1: P.z1 + 60 }, { front: [130, 90, 60], top: RSVX.deck, left: [110, 76, 50], right: [110, 76, 50] });
     for (const x of [-RSV.PATH - 10, RSV.PATH + 10]) { ctx.strokeStyle = 'rgb(110,76,50)'; ctx.lineWidth = Math.max(1, 4 * PS(P.z0)); ctx.beginPath(); for (let z = P.z0 - 60; z <= P.z1 + 60; z += 100) { const a = PJ(x, -36, z), b = PJ(x, -110, z); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } const a = PJ(x, -110, P.z0 - 60), b = PJ(x, -110, P.z1 + 60); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } });
   /* las plantas (secas o vivas, según ren) */
-  for (const [x, z, kind, v, keep] of RSVX.spots) put(z, () => { const live = RSVX.live[kind][v], dry = RSVX.dry[kind][v], sx = x < 0 ? -1 : 1, a = keep ? 1 : ren; if (a < 1) bill(dry, x, 0, z, { sx, a: kind === 'palm' ? 1 : .9 }); if (a > 0) { if (sx < 0 || kind === 'palm') billViento(live, x, 0, z, t, { a, amp: kind === 'palm' ? 14 : 6, n: kind === 'palm' ? 14 : 8 }); else bill(live, x, 0, z, { sx, a }); } });
+  /* (o.apartar 0…1: las plantas se arriman al vidrio y dejan la nave despejada; para ver una pelea, o un baile) */
+  const ap = clamp(o.apartar ?? 0), apX = x => x + (x < 0 ? -1 : 1) * ap * Math.max(0, RSV.X1 - 60 - Math.abs(x)) * .85;
+  for (const [x0, z, kind, v, keep] of RSVX.spots) put(z, () => { const x = apX(x0), live = RSVX.live[kind][v], dry = RSVX.dry[kind][v], sx = x < 0 ? -1 : 1, a = keep ? 1 : ren; if (a < 1) bill(dry, x, 0, z, { sx, a: kind === 'palm' ? 1 : .9 }); if (a > 0) { if (sx < 0 || kind === 'palm') billViento(live, x, 0, z, t, { a, amp: kind === 'palm' ? 14 : 6, n: kind === 'palm' ? 14 : 8 }); else bill(live, x, 0, z, { sx, a }); } });
   /* las mesas de trasplante junto a los muros */
   for (const [x, z, side, sd] of [[-RSV.X1 + 4, 1000, -1, 1], [RSV.X1 - 4, 1250, 1, 2], [-RSV.X1 + 4, 2600, -1, 3], [RSV.X1 - 4, 2350, 1, 4]]) put(z + 140, () => rsvMesa(t, x, z, side, ren, 470 + sd));
   /* el rincón de Hortensia: macetas, regadera y semilleros (siempre vivo) */

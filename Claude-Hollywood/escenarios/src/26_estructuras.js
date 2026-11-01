@@ -70,8 +70,10 @@ function jaula3D(put_, B, o = {}) {
     if (o.mesh) { const n = Math.max(1, Math.round(L / 60)); for (let k = 0; k < n; k++) { const u0 = k * L / n, u1 = (k + 1) * L / n; if (hasDoor && u1 > d0 && u0 < d1) { if (u0 < d0) meshFace(at(u0), at(d0), keyAt((u0 + d0) / 2)); if (u1 > d1) meshFace(at(d1), at(u1), keyAt((d1 + u1) / 2)); continue; } meshFace(at(u0), at(u1), keyAt((u0 + u1) / 2)); } }
     /* travesaños, en trozos (cada uno con su z) */
     const nseg = nm === 'left' || nm === 'right' ? 4 : 1;
-    for (const f of rails) { const y = lerp(y1 - (f === 0 ? 1.5 : 0), y0, f); for (let k = 0; k < nseg; k++) { const ua = k * L / nseg, ub = (k + 1) * L / nseg, p = at(ua), q = at(ub);
-      put_(keyAt((ua + ub) / 2) - (f === 1 ? 0 : 0), () => cil3([p[0], y, p[1]], [q[0], y, q[1]], r * 1.25, fr)); } }
+    /* con la puerta abierta, los travesaños no cruzan el hueco (la puerta lleva los suyos y se va con ella) */
+    const gap = hasDoor && (D.open ?? 0) > eps, railSeg = (ua, ub, y) => { const p = at(ua), q = at(ub); put_(keyAt((ua + ub) / 2), () => cil3([p[0], y, p[1]], [q[0], y, q[1]], r * 1.25, fr)); };
+    for (const f of rails) { const y = lerp(y1 - (f === 0 ? 1.5 : 0), y0, f); for (let k = 0; k < nseg; k++) { const ua = k * L / nseg, ub = (k + 1) * L / nseg;
+      if (gap && ub > d0 && ua < d1) { if (ua < d0) railSeg(ua, d0, y); if (ub > d1) railSeg(d1, ub, y); } else railSeg(ua, ub, y); } }
     /* la puerta: gira sobre su borde izquierdo hacia la cámara */
     if (hasDoor) {
       const ang = (D.open ?? 0) * 1.35, h = at(d0), dir = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], out = nm === 'back' ? 1 : nm === 'left' ? -1 : nm === 'right' ? 1 : -1;

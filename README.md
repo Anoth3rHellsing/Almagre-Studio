@@ -76,6 +76,19 @@ claude plugin install sumi-e-canvas-film@claude-hollywood
 2. En Claude, abre **Customize → Skills**, pulsa **+ → Create skill → Upload a skill** y elige el zip.
 3. Asegúrate de tener activadas la **ejecución de código** y la **creación de archivos**.
 
+### Actualizar
+
+> **¿Ya tenías la skill? Actualízala.** La versión 1.34 trae un `SKILL.md` más ligero (con `REGLAS.md` para arrancar y `LEGADO.md` con todo lo anterior), el especial *¿Truco o pato?* en la tabla de la temporada y arreglos en las zonas compartidas de Almagre (La Playa, La Ribera y La Reserva). Desde esta versión, Claude te avisará cuando haya una nueva.
+
+En Claude Code (después, reinicia Claude Code):
+
+```bash
+claude plugin marketplace update claude-hollywood
+claude plugin update sumi-e-canvas-film@claude-hollywood
+```
+
+En claude.ai o Claude Desktop: descarga de nuevo [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) y súbelo en **Customize → Skills** en lugar del anterior.
+
 ## Voces reales con ElevenLabs / Real voices with ElevenLabs
 
 **🇪🇸 Español:**
@@ -178,7 +191,7 @@ flowchart LR
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | El marketplace `claude-hollywood` para Claude Code. |
 | [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) | El skill listo para subir a claude.ai. |
 | [`Claude-Hollywood/`](Claude-Hollywood/) | El estudio completo:<br>• los motores (acuarela, rig 2.5D, fondos, Escenarios);<br>• el código de cada película;<br>• las marcas ficticias y el elenco pixel;<br>• los manuales (`ESCENARIOS.md`, `FONDOS.md`, `RIG.md`) y las lecciones. |
-| `*.html` | Las películas terminadas, listas para abrir. |
+| `*.html` | Tres películas de muestra, listas para abrir. **Todas las demás** (la temporada de Almagre, los especiales y las de antes) están archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas); los juegos, en [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua). |
 
 Para crear algo nuevo con la plantilla sin pasar por Claude:
 
