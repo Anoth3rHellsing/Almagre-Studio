@@ -1,6 +1,6 @@
 # ¡Protesto! · guion por tiempos (propuesta)
 
-Episodio 23, el segundo después de *Agua pasada* y el primero tras *¿Truco o pato?*. Horizontal, **unos 13:50**. Se hace en modo asistido: esta es la propuesta acordada con el director y queda pendiente de su visto bueno antes de producir.
+Episodio 23, el segundo después de *Agua pasada* y el primero tras *¿Truco o pato?*. Horizontal, **unos 14:10**. Se hace en modo asistido: esta es la propuesta acordada con el director y queda pendiente de su visto bueno antes de producir.
 
 **Es la primera vez para muchos.** Almagre nunca tuvo juicios: cada villano que llegaba se llevaba una patada de cuac-fu de Ramiro y se volvía bueno. No hacía falta sala, ni juez, ni fiscal. Ahora hay que juzgar a Rosa, y el pueblo tiene que construirlo todo desde cero.
 
@@ -25,7 +25,8 @@ Episodio 23, el segundo después de *Agua pasada* y el primero tras *¿Truco o p
 - **Rosa Mijares:** en la jaula de objetos perdidos de A.L.M.A. No quiere que la defiendan con mentiras, y eso casi la condena: bajo juramento dice que no se arrepiente, «era mi trabajo». Termina como **testigo protegida**: la puerta de la jaula se queda abierta, pero ella se queda dentro del cuartel. No vuelve a la cocina: «Cuando me lo gane, Cazorla».
 - **Teo Cazorla y Valeria Ocampo, la defensa:** dos cocineros que nunca han pisado un juzgado. «Sabemos de tiempos, de proporciones y de cuándo algo se quema».
   - Teo protesta demasiado pronto y sin motivo, y cada protesta le sale más pequeña.
-  - Valeria se lee los procedimientos y protesta bien, pero en voz baja.
+  - Valeria se lee los procedimientos y protesta bien, pero en voz baja. Sus celos son de broma: pica a Teo por defender a su chef con tanto fervor. En el epílogo, Teo le cuenta al oído lo que ha visto (el público no lo oye), y ella también empieza a ver la tensión entre Ramiro, Rosa y Lina.
+  - **La tensión del episodio apunta a Ramiro, no a ellos dos.** Teo y Valeria son quienes la ven desde fuera, como el público.
 - **Lina:** la agente en prácticas, con su paraguas rosa. Es **exbecaria de Sinergia (la nº 47)**, y el fiscal la usa para sembrar su tesis: «Usted también traicionó a su empresa». El argumento de Ramiro la salva a ella también. Al final le deja el paraguas a Ramiro «por las goteras» y se va a casa bajo la lluvia, tapándose con un periódico.
 - **Monsieur Botones, investigador jefe de A.L.M.A. (nombramiento propio):** la botonera de latón de *Planta 99*. Llega con un tablón de pruebas y el resumen de los hechos, y lo hace todo mal:
   - cuenta la cronología en plantas («Planta uno: se inundó. Planta dos: llovió… no, al revés»);
@@ -135,19 +136,20 @@ Ramiro coloca hilos rojos en el corcho: la gota, el Grifo y, en el centro, la Ju
 
 Silencio. El fiel vuelve despacio al centro… y sigue hacia la defensa.
 
-**El veredicto (11:55–12:30).** La lluvia para y entra el sol por los ventanales. Fiel: «Rejilla me paga el billete. No el veredicto». Mazo. **«No culpable»**. «Y, mientras Sinergia tenga interés en su silencio, la señora Mijares queda bajo protección de testigos del pueblo de Almagre». La galería estalla. Teo abraza a Valeria, y Valeria se queda un segundo de más mirando a Teo, que mira a Rosa. Próspero se levanta: «¡Y Almagre declara a Sinergia… ¿cómo se dice, Severino?». «*Non grata*». «¡Eso! ¡*Non grata*! Ni un archivador más en este pueblo». Beige, Dúplex y Caudal se miran. Ramiro: «Los planes. No los archivadores». Próspero: «…Eso también». Severino: «Doy fe». Trizas tritura su propia carpeta: «Las empresas no tienen prisa».
+**El veredicto (11:55–12:30).** La lluvia para y entra el sol por los ventanales. Fiel: «Rejilla me paga el billete. No el veredicto». Mazo. **«No culpable»**. «Y, mientras Sinergia tenga interés en su silencio, la señora Mijares queda bajo protección de testigos del pueblo de Almagre». La galería estalla. Teo abraza a Valeria y la levanta en vilo. Valeria, riendo: «¡Que se te sale la tapa, Cazorla!». Próspero se levanta: «¡Y Almagre declara a Sinergia… ¿cómo se dice, Severino?». «*Non grata*». «¡Eso! ¡*Non grata*! Ni un archivador más en este pueblo». Beige, Dúplex y Caudal se miran. Ramiro: «Los planes. No los archivadores». Próspero: «…Eso también». Severino: «Doy fe». Trizas tritura su propia carpeta: «Las empresas no tienen prisa».
 
-### Epílogo · A.L.M.A. de noche (12:30–13:20)
+### Epílogo · A.L.M.A. de noche (12:30–13:40)
 La puerta de la jaula está abierta y se queda abierta: ya no es una celda, es un refugio. Ramiro monta un catre al otro lado del almacén.
 - Teo: «¿Vuelves a la cocina, chef?». Rosa: «Cuando me lo gane, Cazorla».
 - Lina le da a Ramiro su paraguas: «Por las goteras». Sale a la lluvia sin él y se tapa con un periódico. Ramiro la ve irse.
+- **El secreto de Teo.** En la puerta, al irse, Valeria le da un codazo: «¿Y tú? Defendiendo a tu chef con tanto fervor… ¿Me pongo celosa?». Teo mira hacia dentro, se acerca y le murmura algo al oído. **El público no lo oye**: la cámara se queda detrás, Teo se tapa la boca con la mano y la música lo cubre. Valeria abre mucho los ojos: «¿¡Qué!?». «¡Shhh!». Ella se gira y lo ve todo en un solo plano: Rosa mira a Ramiro, Ramiro mira la puerta y, fuera, Lina se ha parado bajo la lluvia y mira hacia dentro. Valeria: «…Ohhh». Teo asiente muy serio. Valeria se pone las manos en las mejillas: «Esto va a ser mejor que el juicio». Se van cuchicheando.
 - Rosa: «Me preguntaron si me arrepiento». «Dijo que no». Pausa. «…Ahora sí».
 - Plano final, sin resolver nada: Rosa en el umbral de la jaula abierta, Ramiro en el catre, el paraguas rosa goteando a su lado. Una bombilla se apaga.
 
-### La Junta (13:20–13:35)
+### La Junta (13:40–13:55)
 «No culpable». «Testigo protegida». «Y *non grata*». Pausa. «Se ha quedado». «Por él». «…Pues ya sabemos dónde gotea». Una gota cae. Un cajón se cierra.
 
-### Cartel (13:35–13:50)
+### Cartel (13:55–14:10)
 **¡PROTESTO!** «RAMIRO LAGOS VOLVERÁ…».
 
 ## Sonido
