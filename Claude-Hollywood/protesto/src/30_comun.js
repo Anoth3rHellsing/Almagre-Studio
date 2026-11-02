@@ -14,7 +14,7 @@ const CAMS_PR = {
   teo: () => cuTP('teo', SP.TEO.x, SP.TEO.z, .82, { d: 270, dx: 20 }),
   valeria: () => cuTP('valeria', SP.VAL.x, SP.VAL.z, .82, { d: 270, dx: -10 }),
   testigo: (id = 'botones', k = .8) => cuTP(id, SP.TESTIGO.x, SP.TESTIGO.z, k, { y: SP.TESTIGO_Y[id] ?? 24, d: 330, cy: 20 }),
-  severino: () => cuTP('severino', SP.SEV.x, SP.SEV.z, .85, { d: 330 }),
+  severino: () => cuTP('severino', SP.SEV.x, SP.SEV.z, .85, { y: SP.SILLA_Y, d: 330 }),
   caudal: () => cuTP('caudal', SP.CAUDAL.x, SP.CAUDAL.z, .75, { d: 240, dx: -20 }),
   centro: (k = .8) => cuTP('ramiro', SP.CENTRO.x, SP.CENTRO.z, k, { d: 300 }),
   galeria: () => cEnc(0, 860, 1.25, -90, 30, 60, -150),
@@ -26,7 +26,7 @@ const GAL_PR = { ramiro: [-150, 660], lina: [-300, 660], tetera: [-470, 660], pr
 /* ---------- dibujar a cada uno en su sitio ---------- */
 function fielDibPR(put_, t, f = {}) { const F = SP.FIEL, tb = fielTiemblaPR(t); vecTP(put_, t, 'fiel', { fiel: fielPR(t), ...(tb ? { tiembla: tb } : {}), ...f }, F.x, F.z, { y: F.y, shadow: false }); }
 function trizasDibPR(put_, t, f = {}, at) { const P = at || SP.TRI, enT = !at || (Math.abs(P.x - SP.TRI.x) < 2 && Math.abs(P.z - SP.TRI.z) < 2); vecTP(put_, t, 'trizas', { ...f }, P.x, P.z, { flip: true, y: enT ? SP.TARIMA : 0 }); }
-function severinoDibPR(put_, t, f = {}) { vecTP(put_, t, 'severino', { ...f }, SP.SEV.x, SP.SEV.z, { flip: true }); }
+function severinoDibPR(put_, t, f = {}) { put_(SP.SEV.z + 14, () => sillitaPR(SP.SEV.x, SP.SEV.z)); vecTP(put_, t, 'severino', { ...f }, SP.SEV.x, SP.SEV.z, { flip: true, y: SP.SILLA_Y }); }
 function caudalDibPR(put_, t, f = {}) { vecTP(put_, t, 'caudal', { spin: Math.floor(t * .5), ...f }, SP.CAUDAL.x, SP.CAUDAL.z, { flip: true }); }
 function defensaDibPR(put_, t, fT = {}, fV = {}, o = {}) { if (o.teo !== false) vecTP(put_, t, 'teo', { ...fT }, (o.teoAt || SP.TEO).x, (o.teoAt || SP.TEO).z, { flip: false, y: SP.TARIMA + (o.teoY ?? 0) }); if (o.val !== false) vecTP(put_, t, 'valeria', { ...fV }, (o.valAt || SP.VAL).x, (o.valAt || SP.VAL).z, { flip: false, y: SP.TARIMA + (o.valY ?? 0) }); }
 /* el público en la galería (de cara, en el contraplano): sentados detrás de su banco; f[id] = cara; o.fuera = ids que no están */
