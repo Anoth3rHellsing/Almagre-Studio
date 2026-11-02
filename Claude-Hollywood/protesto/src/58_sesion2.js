@@ -16,7 +16,7 @@ function sceneEstradoPR(t) { T_TP = t; SOL.on = 0; const S = QEST, sube = seg(t,
   fill('#000');
   const L = lluviaPR(t), gente = win(t, S.trabajo + 1.2, S.orden);
   if (win(t, S.pausa + 2.1, S.no) || gente) drawGaleriaPR(t, { hour: 10, lluvia: L, sol: 0, items: put_ => publicoGalPR(put_, t, gente ? { lola: { wide: true }, hortensia: { wide: true }, fermin: { wide: true, sweat: true }, tetera: { sad: true }, prospero: { wide: true }, ramiro: {} } : {}, { fuera: ['lina'] }) });
-  else drawSalaPR(t, { hour: 10, lluvia: L, sol: 0, espaldas: true, items: put_ => {
+  else drawSalaPR(t, { hour: 10, lluvia: L, sol: 0, items: put_ => {
     fielDibPR(put_, t, { mazo: mazoEnPR(t, S.orden), serio: t > S.no }); severinoDibPR(put_, t, { card: true }); caudalDibPR(put_, t);
     if (sube < 1) vecTP(put_, t, 'rosa', { ...(sube > 0 ? andarTP(t) : {}) }, rx, rz, {}); else testigoDibPR(put_, t, 'rosa', { sad: win(t, S.pausa, S.no), blink: win(t, S.pausa + 1, S.pausa + 1.4) });
     trizasDibPR(put_, t, { smug: t > S.trabajo, talk: hablaTP('trizas', t), ...(tri > 0 && tri < 1 ? andarTP(t) : {}) }, { x: lerp(SP.TRI.x, 160, tri), z: lerp(SP.TRI.z, 900, tri) });
@@ -29,7 +29,7 @@ function sceneAlegatoFiscalPR(t) { T_TP = t; SOL.on = 0; const S = QALF, c = { x
   const fis = cuTP('trizas', c.x, c.z, .9, { d: 280, cy: 20 }), fisCU = cuTP('trizas', c.x, c.z, 1.25, { d: 220, cy: 30, sy: 120 }), gen = CAMS_PR.generalBaja(), rosa = CAMS_PR.testigo('rosa', 1.1);
   camSet(planoTP(t, [[S.A, gen], [S.senoria + .8, fis], [S.quien - 2.3, rosa], [S.quien, t2 => camKeys(t2, [[S.quien, fis], [S.conste, fisCU]])], [S.conste, fisCU]]));
   fill('#000');
-  drawSalaPR(t, { hour: 10.2, lluvia: 1, sol: 0, espaldas: true, items: put_ => {
+  drawSalaPR(t, { hour: 10.2, lluvia: 1, sol: 0, items: put_ => {
     fielDibPR(put_, t, { serio: true }); severinoDibPR(put_, t, { card: true }); caudalDibPR(put_, t); testigoDibPR(put_, t, 'rosa', { sad: true });
     trizasDibPR(put_, t, { smug: t > S.conste, talk: hablaTP('trizas', t), señala: win(t, S.quien, S.conste), ...(w > 0 && w < 1 ? andarTP(t) : {}) }, { x: lerp(160, c.x, w), z: lerp(900, c.z, w) });
     defensaDibPR(put_, t, { sad: true }, { worry: true });

@@ -6,18 +6,18 @@
        - la mesa del secretario (Severino) a la derecha del estrado (x 300…520, z 1170) y Don Caudal de vitrina en el rincón (x 610, z 1080);
        - el estrado del testigo en el centro (x −70…70, frente en z 880, barandilla a 100; el testigo a 24 de altura en z 930);
        - la mesa de la defensa a la izquierda (x −640…−330, z 690…770) y la de la acusación a la derecha (x 330…640);
-       - la barandilla con su portillo en z 520; delante, el público de espaldas en sombra (solo si la cámara está detrás);
+       - la barandilla con su portillo en z 520 (el público solo se ve en el contraplano, de cara y entero);
        - tres ventanales altos en la pared izquierda (z 300…500, 650…850, 1000…1200): sol de mañana el primer día, lluvia el segundo
          (o.lluvia 0…1) y el sol que vuelve con el veredicto (o.sol 0…1);
        - al fondo: el escudo de Almagre, la Carta de Almagre enmarcada, el reloj y el cartel SALA DE PLENOS con la ele torcida.
    · drawGaleriaPR(t, o): el lado de la GALERÍA (la cámara mira desde el estrado hacia el público): cuatro filas de bancos
      (z 640, 790, 940, 1090; los de Dúplex, algo grises), la barandilla delante (z 520), la puerta doble del fondo (z 1300), el
      torniquete de Tarifa y los ventanales a la derecha. El público, sentado: el sprite detrás del respaldo.
-   o.items(put, t), o.fx(t), o.lamps (0…1), o.publico (fn(put, t) para el público de espaldas del lado del estrado).
+   o.items(put, t), o.fx(t), o.lamps (0…1), o.publico (fn(put, t) para dibujar público en este lado).
    ===================================================================== */
 const SP = { X0: -720, X1: 720, ZF: -200, ZB: 1500, Y0: -560, WINS: [[300, 500], [650, 850], [1000, 1200]], WY: [-470, -140],
   JUEZ: { x0: -210, x1: 210, z0: 1220, z1: 1430, top: -150 }, FIEL: { x: 0, y: 100, z: 1330 }, SEC: { x0: 300, x1: 520, z0: 1170, z1: 1240, top: -82 }, SEV: { x: 410, z: 1290 },
-  CAUDAL: { x: 610, z: 1080 }, TEST: { x0: -70, x1: 70, z0: 880, z1: 960, top: -72 }, TESTIGO: { x: 0, y: 24, z: 930 }, TESTIGO_Y: { botones: 14, lina: 48, rosa: 32 },
+  CAUDAL: { x: 610, z: 1080 }, TEST: { x0: -70, x1: 70, z0: 880, z1: 960, top: -60 }, TESTIGO: { x: 0, y: 24, z: 930 }, TESTIGO_Y: { botones: 46, lina: 46, rosa: 62 }, SILLA_Y: 46,
   DEF: { x0: -640, x1: -330, z0: 690, z1: 770, top: -64 }, FIS: { x0: 330, x1: 640, z0: 690, z1: 770, top: -64 }, TARIMA: 0, BAR: { z: 520, top: -96 },
   TEO: { x: -560, z: 650 }, VAL: { x: -420, z: 644 }, TRI: { x: 470, z: 650 }, CENTRO: { x: -130, z: 600 }, LAMPS: [[-260, 760], [260, 760]], LAMPY: -380 };
 /* el lado de la galería (otra caja: z crece hacia la puerta de entrada) */
@@ -126,14 +126,6 @@ function salaOccPR(xw, wins, wy) { const o = [], Q = (za, zb, ya, yb, a = .95) =
   for (let k = 0; k < wins.length - 1; k++) Q(wins[k][1], wins[k + 1][0], wy[0], wy[1]); return o; }
 function salaSolPR(xw, wins, wy, o) { const sol = o.sol ?? 1, izq = xw < 0; SOL.win = { x: xw, z0: wins[0][0], z1: wins[wins.length - 1][1], y0: wy[0], y1: wy[1] }; SOL.n = 1; SOL.open = 1; SOL.gapTop = 0; SOL.dyn = []; SOL.ambA = .18; SOL.amb = [90, 80, 120];
   SOL.dir = [izq ? 1 : -1, .55, izq ? .28 : -.28]; SOL.col = [255, 214, 150]; SOL.k = 1.25 * sol; SOL.shaft = .11 * sol; SOL.on = sol > .01 ? 1 : 0; SOL.d = null; solNorm(); }
-/* el público de espaldas en primer plano (siluetas: cabezas, sombreros, una gorra de chef), solo con la cámara detrás de la barandilla */
-const ESPALDAS_PR = Array.from({ length: 11 }, (_, i) => ({ x: -620 + i * 124 + (hsh(i, 1) - .5) * 40, z: 330 + (i % 2) * 70, h: 92 + hsh(i, 2) * 34, w: 15 + hsh(i, 3) * 7, kind: Math.floor(hsh(i, 4) * 5) }));
-function espaldasPR(put_, t, k = 1) { for (const E of ESPALDAS_PR) { if (E.z - CAM.z < 80) continue; put_(E.z, () => { const p = PJ(E.x, -E.h, E.z), s = PS(E.z), bob = Math.sin(t * 1.3 + E.x) * 1.2 * s, w = E.w * s; ctx.fillStyle = `rgba(36,26,28,${.9 * k})`;
-  ctx.beginPath(); ctx.ellipse(p[0], p[1] + bob, w, w * 1.08, 0, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(p[0] - w * 2.4, p[1] + w * 3.4 + bob); ctx.quadraticCurveTo(p[0] - w * 2.2, p[1] + w * 1.2 + bob, p[0], p[1] + w * 1.1 + bob); ctx.quadraticCurveTo(p[0] + w * 2.2, p[1] + w * 1.2 + bob, p[0] + w * 2.4, p[1] + w * 3.4 + bob); ctx.lineTo(p[0] + w * 2.4, p[1] + w * 8 + bob); ctx.lineTo(p[0] - w * 2.4, p[1] + w * 8 + bob); ctx.fill();
-  if (E.kind === 1) { ctx.fillRect(p[0] - w * 1.4, p[1] - w * .6 + bob, w * 2.8, 2.4 * s); ctx.fillRect(p[0] - w * .75, p[1] - w * 1.7 + bob, w * 1.5, w * 1.1); }
-  if (E.kind === 2) { ctx.beginPath(); ctx.moveTo(p[0] - w * .9, p[1] - w * .5 + bob); ctx.lineTo(p[0] + w * .2, p[1] - w * 2.6 + bob); ctx.lineTo(p[0] + w * .9, p[1] - w * .5 + bob); ctx.fill(); }
-  if (E.kind === 3) { ctx.beginPath(); ctx.ellipse(p[0] - w * .9, p[1] - w * .7 + bob, w * .45, w * .45, 0, 0, TAU); ctx.ellipse(p[0] + w * .9, p[1] - w * .7 + bob, w * .45, w * .45, 0, 0, TAU); ctx.fill(); } }); } }
 /* ---------- el lado del estrado ---------- */
 function drawSalaPR(t, o = {}) {
   const lamps = o.lamps ?? 1, lluvia = o.lluvia ?? 0, sol = o.sol ?? (lluvia > .5 ? 0 : 1);
@@ -153,7 +145,7 @@ function drawSalaPR(t, o = {}) {
   put(SP.DEF.z0, () => mesaPR(SP.DEF, { n: 3 })); put(SP.FIS.z0, () => mesaPR(SP.FIS, { n: 2, after: () => { if (o.carpeta !== false) { const p = PJ(SP.FIS.x0 + 70, SP.FIS.top - 1, SP.FIS.z0 + 30), s = PS(SP.FIS.z0); ctx.fillStyle = 'rgb(80,86,96)'; ctx.fillRect(p[0] - 22 * s, p[1] - 4 * s, 44 * s, 6 * s); } } }));
   if (SP.BAR.z - CAM.z > 260) put(SP.BAR.z, () => barandillaPR(SP.BAR.z, SP.X0 + 20, SP.X1 - 20, o.portillo ?? 0));
   for (const [x, z] of SP.LAMPS) put(z - 1, () => lamparaPR(x, SP.LAMPY, z, lamps));
-  if (o.publico) o.publico(put, t); else if (o.espaldas && CAM.z < 0) espaldasPR(put, t);
+  if (o.publico) o.publico(put, t);
   if (o.items) o.items(put, t);
   dustPut(dustAmbient(t, { x0: SP.X0 + 40, x1: 400, y0: SP.Y0 + 60, y1: -10, z0: 300, z1: SP.ZB - 40 }, 600, 23), { bands: [[0, 700], [700, 1100], [1100, 3000]], dim: .03, bright: sol, size: 1.3, dcol: [220, 210, 196] });
   flush();
@@ -193,3 +185,7 @@ function drawGaleriaPR(t, o = {}) {
   if (o.fx) o.fx(t);
   lightsComp(0);
 }
+/* la sillita de madera del testigo (el testigo se sube de pie al asiento, para verse por encima de la barandilla) */
+function sillitaPR(x, z, h = SP.SILLA_Y) { const c = [130, 84, 46]; box3({ x0: x - 20, x1: x + 20, y0: -h, y1: -h + 5, z0: z - 16, z1: z + 16 }, { front: shc(c, -.05), top: shc(c, .12), left: shc(c, -.2), right: shc(c, -.2) });
+  box3({ x0: x - 20, x1: x + 20, y0: -h - 46, y1: -h, z0: z + 14, z1: z + 18 }, { front: shc(c, -.1), top: shc(c, .1) });
+  for (const [dx, dz] of [[-17, -13], [17, -13], [-17, 13], [17, 13]]) box3({ x0: x + dx - 2.5, x1: x + dx + 2.5, y0: -h + 5, y1: 0, z0: z + dz - 2.5, z1: z + dz + 2.5 }, { front: shc(c, -.25), left: shc(c, -.3), right: shc(c, -.3) }); }

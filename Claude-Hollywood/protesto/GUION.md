@@ -185,9 +185,9 @@ La puerta de la jaula está abierta y se queda abierta: ya no es una celda, es u
 
 ## Notas de producción
 - **Los tiempos los marca el texto.** `python dialogos.py` coloca cada línea según lo que tarda en escribirse y calcula dónde empieza y acaba cada escena; las escenas leen sus marcas (`QPRT.pA`, `QVER.noculpable`…). La película quedó en 11:58; el alegato de Ramiro dura dos minutos.
-- **La sala tiene plano y contraplano** (la cámara no gira): el lado del estrado (`drawSalaPR`) y el de la galería (`drawGaleriaPR`). El público se sienta en los bancos y solo se ve de cara en el contraplano; en los generales del estrado, delante, siluetas de espaldas.
-- **Los abogados, delante de sus mesas** (detrás, la mesa los tapaba). Lina sube al estrado sobre un cajón.
+- **La sala tiene plano y contraplano** (la cámara no gira): el lado del estrado (`drawSalaPR`) y el de la galería (`drawGaleriaPR`). El público se sienta en los bancos y solo se ve en el contraplano, de cara y entero (sin siluetas de espaldas).
+- **Los abogados, delante de sus mesas** (detrás, la mesa los tapaba). Cada testigo sube de pie a una sillita, para verse por encima de la barandilla.
 - **«Bajo la lluvia» pasa en la acera de A.L.M.A.**, no en la calle Almagre: la puerta del almacén con su bombilla y el cartel de la lona.
 - **El grito de Ramiro** es un corte de «momento clave»: fondo de color, líneas de velocidad, Ramiro en grande con el ala en alto y el bocadillo a pantalla completa, tras un segundo y medio de silencio. Antes, en la galería, se sube al banco.
-- **Teo levanta a Valeria** en el veredicto; en el epílogo, el secreto se cuenta en la puerta de A.L.M.A., bajo la lluvia, y el plano de Valeria reúne a los tres: Rosa y Ramiro al fondo de la puerta abierta y Lina parada en la acera.
+- **Teo levanta a Valeria** en el veredicto; en el epílogo, el secreto se cuenta en la puerta de A.L.M.A., cerrada, bajo la lluvia, con Lina parada en la acera.
 - **El cartel final:** «RAMIRO LAGOS VOLVERÁ…», a secas (*Gotea otro día* sigue sin decidir).

@@ -9,7 +9,7 @@ function sceneSesionPR(t) { T_TP = t; SOL.on = 1; const S = QSE1;
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(gen, .92)], [S.abre, gen]])], [S.abre, jz], [S.A + 8.3, sev], [S.acusa, fis], [S.traicion, gen], [S.traicion + 2.4, def], [S.quien, fis], [S.pato - .8, gal], [S.pato + 1.4, jz], [S.pato + 2.8, sev]]));
   fill('#000');
   if (win(t, S.pato - .8, S.pato + 1.4)) drawGaleriaPR(t, { hour: 10, items: put_ => publicoGalPR(put_, t, { hortensia: { talk: hablaTP('hortensia', t) }, ramiro: { blink: true } }) });
-  else drawSalaPR(t, { hour: 10, espaldas: true, items: put_ => {
+  else drawSalaPR(t, { hour: 10, items: put_ => {
     fielDibPR(put_, t, { mazo: mazoEnPR(t, S.abre), serio: win(t, S.traicion, S.pato), wide: win(t, S.pato + 1.4, S.pato + 2.8) });
     severinoDibPR(put_, t, { card: true }); caudalDibPR(put_, t);
     trizasDibPR(put_, t, { smug: win(t, S.quien, S.pato), señala: win(t, S.traicion, S.traicion + 2) });
@@ -87,6 +87,6 @@ function sceneLinaPR(t) { T_TP = t; SOL.on = 1; const S = QLIN, tri = seg(t, S.A
 /* ---------- se suspende ---------- */
 function sceneSuspendePR(t) { T_TP = t; SOL.on = 1; const S = QSUS, jz = CAMS_PR.juezaCU(), gen = CAMS_PR.general();
   camSet(planoTP(t, [[S.A, jz], [S.mazo + .5, t2 => camKeys(t2, [[S.mazo + .5, gen], [S.END, push(gen, .95)]])]])); fill('#000');
-  drawSalaPR(t, { hour: 12.5, espaldas: true, items: put_ => { fielDibPR(put_, t, { mazo: mazoEnPR(t, S.mazo), serio: true }); severinoDibPR(put_, t, { card: true }); caudalDibPR(put_, t); trizasDibPR(put_, t, { smug: true }); defensaDibPR(put_, t, { sad: true }, { worry: true }); } });
+  drawSalaPR(t, { hour: 12.5, items: put_ => { fielDibPR(put_, t, { mazo: mazoEnPR(t, S.mazo), serio: true }); severinoDibPR(put_, t, { card: true }); caudalDibPR(put_, t); trizasDibPR(put_, t, { smug: true }); defensaDibPR(put_, t, { sad: true }, { worry: true }); } });
   postFx(t, { tone: [255, 244, 228], vig: .5 }); if (t > S.END - 1.2) fadeTo('#000', seg(t, S.END - 1.2, S.END));
 }
