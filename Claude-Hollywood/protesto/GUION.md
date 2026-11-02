@@ -1,6 +1,6 @@
 # ¡Protesto! · guion por tiempos
 
-Episodio 23, el segundo después de *Agua pasada* y el primero tras *¿Truco o pato?*. Horizontal, **11:58**. Hecha en modo asistido: esta es la propuesta acordada con el director, ya producida. **Los tiempos de abajo son los de la propuesta; los de verdad salen de `dialogos.py`** (el guion hablado línea a línea), que escribe `src/06_dialogos.js`. Lo que cambió al producir está al final, en «Notas de producción».
+Episodio 23, el segundo después de *Agua pasada* y el primero tras *¿Truco o pato?*. Horizontal, **12:48**. Hecha en modo asistido: esta es la propuesta acordada con el director, ya producida. **Los tiempos de abajo son los de la propuesta; los de verdad salen de `dialogos.py`** (el guion hablado línea a línea), que escribe `src/06_dialogos.js`. Lo que cambió al producir está al final, en «Notas de producción».
 
 **Es la primera vez para muchos.** Almagre nunca tuvo juicios: cada villano que llegaba se llevaba una patada de cuac-fu de Ramiro y se volvía bueno. No hacía falta sala, ni juez, ni fiscal. Ahora hay que juzgar a Rosa, y el pueblo tiene que construirlo todo desde cero.
 
@@ -187,7 +187,8 @@ La puerta de la jaula está abierta y se queda abierta: ya no es una celda, es u
 - **Los tiempos los marca el texto.** `python dialogos.py` coloca cada línea según lo que tarda en escribirse y calcula dónde empieza y acaba cada escena; las escenas leen sus marcas (`QPRT.pA`, `QVER.noculpable`…). La película quedó en 11:58; el alegato de Ramiro dura dos minutos.
 - **La sala tiene plano y contraplano** (la cámara no gira): el lado del estrado (`drawSalaPR`) y el de la galería (`drawGaleriaPR`). El público se sienta en los bancos y solo se ve en el contraplano, de cara y entero (sin siluetas de espaldas).
 - **Los abogados, delante de sus mesas** (detrás, la mesa los tapaba). Cada testigo sube de pie a una sillita, para verse por encima de la barandilla.
-- **«Bajo la lluvia» pasa en la acera de A.L.M.A.**, no en la calle Almagre: la puerta del almacén con su bombilla y el cartel de la lona.
+- **El buceo (nota del director, tras la primera versión).** La caja de Botones casi no tiene nada: una nota a lápiz («¡¡NO HICE COPIAS!!»). Rosa le dice a Ramiro dónde está el resto: en el cajón central de su mesa, en el cuartel de A.G.U.A., que sigue inundado desde *Agua pasada*; las cartas de Rejilla venían plastificadas, a prueba de agua. Ramiro va a la laguna. Lina lo sigue con el paraguas y se queda en la orilla («Hasta aquí llego yo»: no puede mojarse, como en *Agua pasada*); allí hablan del miedo. Ramiro se tira, baja por el tubo del ascensor, cruza el cuartel bajo el agua, abre el cajón y asoma con el sobre en alto: «A prueba de agua». Al amanecer vuelve empapado con el sobre, y Rosa: «…Lo encontró». En el alegato: «Estaba en el cajón de su despacho. Bajo el agua».
+- **Mientras Ramiro bucea, el fiscal visita la jaula**: por eso Rosa está sola cuando le abren la puerta.
 - **El grito de Ramiro** es un corte de «momento clave»: fondo de color, líneas de velocidad, Ramiro en grande con el ala en alto y el bocadillo a pantalla completa, tras un segundo y medio de silencio. Antes, en la galería, se sube al banco.
 - **Teo levanta a Valeria** en el veredicto; en el epílogo, el secreto se cuenta en la puerta de A.L.M.A., cerrada, bajo la lluvia, con Lina parada en la acera.
 - **El cartel final:** «RAMIRO LAGOS VOLVERÁ…», a secas (*Gotea otro día* sigue sin decidir).

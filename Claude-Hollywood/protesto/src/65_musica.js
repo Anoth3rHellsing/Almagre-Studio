@@ -88,10 +88,17 @@ function filmEventsPR() {
   /* SE SUSPENDE */ at(QSUS.mazo, a => mazoPR(a, 1.1)); at(QSUS.mazo + .4, a => pad([48, 51, 55], a, 3, .3));
   /* LA NOCHE: lluvia; el tema de Rosa en caja de música; la caja; las pruebas una a una (un mbox por hilo); «…Cuac» */
   temaRosaTP(E, QNOC.porque - 1, QNOC.lina, { v: .45 }); at(QNOC.lina, a => { for (const [d, n] of [[0, 79], [.6, 76], [1.2, 74]]) mbox(n, a + d, .4); }); at(QNOC.caudal, a => { thump(a, .5, 70); });
-  at(QNOC.abre, a => cajaPR(a)); for (let i = 0; i < 4; i++) { const t0 = QNOC.pruebas + i * 2.6; at(t0, a => papelPRs(a, .7)); at(t0 + .3, a => mbox([64, 67, 71, 76][i], a, .6)); at(t0 + .3, a => tri([40, 43, 47, 52][i], a, 2.2, .6)); }
+  at(QNOC.abre, a => cajaPR(a)); at(QNOC.nota, a => papelPRs(a, .8)); at(QNOC.poco, a => fallidoTP(a, .5)); at(QNOC.cajon, a => pad([45, 48, 52], a, 6, .35)); at(QNOC.agua, a => { gotaP(a, 1.2); gotaP(a + .5, 1); });
+  at(QNOC.plast, a => { mbox(76, a, .4); mbox(79, a + .4, .4); }); at(QNOC.sale, a => { for (let k = 0; k < 6; k++) tone(800, a + k * .2, .04, .02, 'square'); });
   at(QNOC.cuac - .2, a => { pad([52, 55, 59], a, 3, .4); quack(a + .4, .35, 300); });
   /* BAJO LA LLUVIA: el motivo de Lina, solo en caja de música */
-  at(QLLU.A + .4, a => pad([45, 52, 57], a, 6, .25)); for (let k = 0; k < 2; k++) motivoTP(E, 'lina', QLLU.cree + k * 6.5, .55); at(QLLU.mira, a => { mbox(83, a, .4); mbox(79, a + .8, .35); mbox(76, a + 1.6, .3); });
+  /* LA LAGUNA: lluvia, el motivo de Lina; el salto (¡CHOF!) */ at(QLAG.A + .4, a => pad([45, 52, 57], a, 8, .25)); for (let k = 0; k < 2; k++) motivoTP(E, 'lina', QLAG.cree + k * 6.5, .55);
+  at(QLAG.mira, a => { mbox(83, a, .4); mbox(79, a + .8, .35); mbox(76, a + 1.6, .3); }); at(QLAG.cuac + .2, a => quack(a, .35, 300)); at(QLAG.salta, a => whoosh(a, .5, .5, 600, 1800)); at(QLAG.salta + 1, a => { noiseHit(a, .8, { type: 'lowpass', f: 1800, f2: 400, vol: .2, atk: .01 }); thump(a, .6, 120); });
+  /* EL BUCEO: bajo el agua todo suena hondo; el tema de Ramiro roto, en caja de música, muy lento; el cajón; las burbujas */
+  at(QBUC.A, a => { pad([40, 47, 52], a, QBUC.asoma - QBUC.A, .4, 'sine'); tri(28, a, QBUC.asoma - QBUC.A, .5); }); temaRoto(E, QBUC.nada, QBUC.asoma - .6, .5);
+  for (let t = QBUC.A + .3; t < QBUC.asoma - .5; t += .9) at(t, a => { tone(300 + hsh(t, 1) * 300, a, .08, .02, 'sine', 600 + hsh(t, 2) * 400); });
+  at(QBUC.cajon + .4, a => { noiseHit(a, 1, { type: 'lowpass', f: 500, vol: .12, atk: .2, brown: true }); thump(a + .8, .4, 90); }); at(QBUC.coge + .3, a => { mbox(76, a, .5); mbox(83, a + .3, .5); });
+  at(QBUC.asoma, a => { noiseHit(a, .6, { type: 'bandpass', f: 1200, vol: .1, atk: .02 }); }); at(QBUC.prueba, a => { for (const n of [64, 67, 71, 76]) mbox(n, a + (n - 64) * .04, .45); });
   /* EL FISCAL EN LA JAULA: Trizas; el coche; «vuelve a ser necesaria»; el clic; el silencio con las goteras y el tema de Rosa sin melodía */
   motivoTrizasPR(E, QFIS.entra, .7); at(QFIS.condenan, a => pad([44, 47, 51], a, 5, .3, 'sawtooth')); at(QFIS.coche + .4, a => papelPRs(a)); at(QFIS.necesaria, a => { for (const n of [53, 57, 60]) mbox(n + 12, a + (n - 53) * .1, .35); });
   at(QFIS.clic, a => candadoPR(a, 1.2)); at(QFIS.sale + .4, a => trituraPR(a, .6, .5)); for (let t = QFIS.sola; t < QFIS.END - .5; t += 1.5) at(t, a => gotaP(a, .9)); at(QFIS.sola, a => pad([41, 48, 53, 57], a, 13, .3));
@@ -130,7 +137,7 @@ function filmEventsPR() {
 function filmAudioInitPR() { AU.vol = 2.95;
   auBed('room', AU.brown, 'lowpass', 180, .5); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('gente', AU.brown, 'bandpass', 700, .9); auBed('lluvia', AU.white, 'bandpass', 2600, .5); auBed('calle', AU.brown, 'bandpass', 380, .7); }
 function lugarPR(t) { if (t < QPRO.END) return 'junta'; if (t < QTTL.END) return 'tit'; if (t < QOBR.A) return 'plaza'; if (t < QBUS.A) return 'sala'; if (t < QALM.A) return 'plaza'; if (t < QSE1.A) return 'alma';
-  if (t < QNOC.A) return 'sala'; if (t < QLLU.A) return 'almaLl'; if (t < QFIS.A) return 'calleLl'; if (t < QEST.A) return 'almaLl'; if (t < QVER.noculpable + 2) return 'salaLl'; if (t < QEPI.A) return 'sala';
+  if (t < QNOC.A) return 'sala'; if (t < QLAG.A) return 'almaLl'; if (t < QBUC.A) return 'calleLl'; if (t < QFIS.A) return win(t, QBUC.A, QBUC.asoma) ? 'agua' : 'calleLl'; if (t < QEST.A) return 'almaLl'; if (t < QVER.noculpable + 2) return 'salaLl'; if (t < QEPI.A) return 'sala';
   if (t < QJUN.A) return win(t, QEPI.fervor, QEPI.arrep) ? 'calleLl' : 'almaLl'; if (t < QJUN.END) return 'junta'; return 'fin'; }
 /* los ambientes, muy por debajo de la música (la lección de «¿Truco o pato?») */
 const AMB_PR = .12;
