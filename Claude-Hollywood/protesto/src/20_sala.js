@@ -15,13 +15,13 @@
      torniquete de Tarifa y los ventanales a la derecha. El público, sentado: el sprite detrás del respaldo.
    o.items(put, t), o.fx(t), o.lamps (0…1), o.publico (fn(put, t) para dibujar público en este lado).
    ===================================================================== */
-const SP = { X0: -720, X1: 720, ZF: -200, ZB: 1500, Y0: -560, WINS: [[300, 500], [650, 850], [1000, 1200]], WY: [-470, -140],
+const SP = { X0: -720, X1: 720, ZF: -800, ZB: 1500, Y0: -560, WINS: [[300, 500], [650, 850], [1000, 1200]], WY: [-470, -140],
   JUEZ: { x0: -210, x1: 210, z0: 1220, z1: 1430, top: -150 }, FIEL: { x: 0, y: 100, z: 1330 }, SEC: { x0: 300, x1: 520, z0: 1170, z1: 1240, top: -82 }, SEV: { x: 410, z: 1290 },
   CAUDAL: { x: 610, z: 1080 }, TEST: { x0: -70, x1: 70, z0: 880, z1: 960, top: -60 }, TESTIGO: { x: 0, y: 24, z: 930 }, TESTIGO_Y: { botones: 46, lina: 46, rosa: 62 }, SILLA_Y: 46,
   DEF: { x0: -640, x1: -330, z0: 690, z1: 770, top: -64 }, FIS: { x0: 330, x1: 640, z0: 690, z1: 770, top: -64 }, TARIMA: 0, BAR: { z: 520, top: -96 },
   TEO: { x: -560, z: 650 }, VAL: { x: -420, z: 644 }, TRI: { x: 470, z: 650 }, CENTRO: { x: -130, z: 600 }, LAMPS: [[-260, 760], [260, 760]], LAMPY: -380 };
 /* el lado de la galería (otra caja: z crece hacia la puerta de entrada) */
-const GP = { X0: -720, X1: 720, ZF: 200, ZB: 1300, Y0: -560, WINS: [[600, 800], [900, 1100]], WY: [-470, -140], BAR: { z: 520, top: -96 }, FILAS: [640, 790, 940, 1090], DOOR: [-120, 120, -330],
+const GP = { X0: -720, X1: 720, ZF: -400, ZB: 1300, Y0: -560, WINS: [[600, 800], [900, 1100]], WY: [-470, -140], BAR: { z: 520, top: -96 }, FILAS: [640, 790, 940, 1090], DOOR: [-120, 120, -330],
   TORNI: { x: 330, z: 1230 } };
 const SPX = {};
 /* ---------- pintar (una vez) ---------- */
@@ -57,11 +57,15 @@ function salaPaintPR() {
     /* el retrato de Próspero, de cuerpo entero y con el sombrero de copa */ const px = U_(700), py = Y(-430); g.fillStyle = 'rgb(160,120,50)'; g.fillRect(px - 70, py - 10, 140, 190); g.fillStyle = 'rgb(54,62,58)'; g.fillRect(px - 60, py, 120, 170);
     g.fillStyle = 'rgb(236,206,120)'; g.beginPath(); g.ellipse(px, py + 100, 32, 44, 0, 0, TAU); g.fill(); g.fillStyle = 'rgb(30,26,30)'; g.fillRect(px - 22, py + 22, 44, 40); g.fillRect(px - 32, py + 58, 64, 6);
     g.fillStyle = 'rgb(240,228,200)'; g.font = '700 10px "Playfair Display", serif'; g.fillText('D. PRÓSPERO, ALCALDE', px, py + 162); }
-  /* fuera de los ventanales: el cielo y los tejados de la plaza (de día y con lluvia) */
-  for (const [k, sky, roof] of [['outD', [[150, 196, 232], [226, 236, 240]], [150, 92, 70]], ['outL', [[110, 120, 136], [168, 176, 186]], [100, 76, 70]]]) {
-    const T = tex(1700, 900, .5), g = T.g, gr = g.createLinearGradient(0, 0, 0, 900); gr.addColorStop(0, cssc(sky[0])); gr.addColorStop(1, cssc(sky[1])); g.fillStyle = gr; g.fillRect(0, 0, 1700, 900);
-    const r = mulberry32(k === 'outD' ? 7 : 8); for (let x = 0; x < 1700; x += 120 + r() * 120) { const h = 280 + r() * 260, w = 140 + r() * 140; g.fillStyle = cssc(shc(roof, (r() - .5) * .2)); g.fillRect(x, 900 - h, w, h); g.fillStyle = cssc(shc(roof, -.25)); g.beginPath(); g.moveTo(x - 10, 900 - h); g.lineTo(x + w / 2, 900 - h - 70); g.lineTo(x + w + 10, 900 - h); g.fill();
-      g.fillStyle = k === 'outD' ? 'rgba(60,70,90,.55)' : 'rgba(40,46,60,.65)'; for (let wy = 900 - h + 40; wy < 860; wy += 70) for (let wx = x + 20; wx < x + w - 30; wx += 46) g.fillRect(wx, wy, 22, 34); }
+  /* fuera de los ventanales: el cielo y los edificios de la plaza, lejos (un plano a 20 m: 70 m de ancho y 29 de alto; el suelo cae en v = 0,897) */
+  for (const [k, sky, roof] of [['outD', [[132, 182, 226], [222, 234, 242]], [168, 104, 78]], ['outL', [[104, 114, 132], [166, 174, 186]], [112, 86, 80]]]) {
+    const TW = 3500, TH = 1450, GY = TH * .897, T = tex(TW, TH, .4), g = T.g, gr = g.createLinearGradient(0, 0, 0, GY); gr.addColorStop(0, cssc(sky[0])); gr.addColorStop(1, cssc(sky[1])); g.fillStyle = gr; g.fillRect(0, 0, TW, GY);
+    if (k === 'outD') { g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 9; i++) { const x = (i * 397) % TW, y = 120 + (i * 53) % 260; g.beginPath(); g.ellipse(x, y, 90, 22, 0, 0, TAU); g.ellipse(x + 60, y - 12, 60, 20, 0, 0, TAU); g.fill(); } }
+    g.fillStyle = cssc(shc(roof, -.35)); g.fillRect(0, GY, TW, TH - GY);
+    const r = mulberry32(k === 'outD' ? 7 : 8); for (let x = -40; x < TW; x += 150 + r() * 110) { const w = 150 + r() * 120, h = 220 + r() * 380, c = shc(roof, (r() - .5) * .25), top = GY - h;
+      g.fillStyle = cssc(c); g.fillRect(x, top, w, h); g.fillStyle = cssc(shc(c, -.25)); g.beginPath(); g.moveTo(x - 8, top); g.lineTo(x + w / 2, top - 50 - r() * 30); g.lineTo(x + w + 8, top); g.fill();
+      g.fillStyle = cssc(shc(c, .12)); g.fillRect(x, top, 5, h);
+      g.fillStyle = k === 'outD' ? 'rgba(60,70,90,.55)' : 'rgba(40,46,60,.65)'; for (let wy = top + 30; wy < GY - 40; wy += 54) for (let wx = x + 16; wx < x + w - 24; wx += 34) g.fillRect(wx, wy, 16, 26); }
     SPX[k] = T; }
   /* el frente del estrado de la jueza: paneles de madera oscura y el escudo pequeño */
   SPX.bench = matWood(420, 150, { seed: 2306, c: [96, 56, 30], plank: 150, d: 1 }); { const g = SPX.bench.g; for (let x = 14; x < 400; x += 136) { g.fillStyle = 'rgba(30,14,6,.45)'; g.fillRect(x, 18, 120, 112); g.fillStyle = 'rgba(255,220,170,.12)'; g.fillRect(x + 4, 22, 112, 2); }
@@ -113,8 +117,9 @@ function lamparaPR(x, y, z, on) { const top = PJ(x, SP.Y0, z), c = PJ(x, y, z), 
 function lluviaCristalPR(t, x, z0, z1, y0, y1, k) { if (k < .02) return; for (let i = 0; i < 40; i++) { const z = lerp(z0 + 6, z1 - 6, hsh(i, 1)), sp = .3 + hsh(i, 2) * .5, u = (t * sp + hsh(i, 3)) % 1, y = lerp(y0, y1, u), a = PJ(x, y, z), b = PJ(x, y - 18 - hsh(i, 4) * 26, z);
     ctx.strokeStyle = `rgba(220,232,246,${.35 * k})`; ctx.lineWidth = Math.max(.6 / U, 1.3 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
 /* los ventanales de una pared x = xw (lado: -1 izquierda, 1 derecha): fuera, el cristal, el marco y los parteluces */
-function ventanalesPR(t, xw, wins, wy, o) { const out = o.lluvia > .5 ? SPX.outL : SPX.outD, xo = xw - Math.sign(-xw) * 0 + (xw < 0 ? -240 : 240);
-  for (const [z0, z1] of wins) { vplane(out, [xo, z0 - 120], [xo, z1 + 120], wy[0] - 160, wy[1] + 80, { strips: true, n: 6 });
+function ventanalesPR(t, xw, wins, wy, o) { const out = o.lluvia > .5 ? SPX.outL : SPX.outD, xo = xw + (xw < 0 ? -2000 : 2000);
+  /* el fondo, una sola vez, lejos y grande: solo asoma por los huecos (la pared con huecos va después) */ vplane(out, [xo, -2500], [xo, 4500], -2600, 300, { strips: true, n: 12 });
+  for (const [z0, z1] of wins) {
     const P = poly3([[xw, wy[0], z0], [xw, wy[0], z1], [xw, wy[1], z1], [xw, wy[1], z0]]); if (P) { ctx.fillStyle = o.lluvia > .5 ? 'rgba(150,164,180,.35)' : 'rgba(220,236,250,.18)'; ctx.fill(P); }
     lluviaCristalPR(t, xw, z0, z1, wy[0], wy[1], o.lluvia);
     holeReveal('x', xw, z0, z1, wy[0], wy[1], xw < 0 ? -24 : 24, [196, 186, 166]);

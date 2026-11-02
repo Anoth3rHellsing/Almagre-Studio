@@ -38,6 +38,17 @@ function cosquillasPR(at, dur, v = 1) { for (let k = 0; k < dur * 8; k++) tone(9
 function cajaPR(at, v = 1) { thump(at, .4 * v, 140); noiseHit(at, .08, { type: 'bandpass', f: 700, vol: .06 * v }); }
 /* las notas del hilo musical que se escapa del timbre */
 function timbrePR(E, a, b, v = 1) { E.push([a, at => { tone(1318, at, .4, .04 * v, 'sine'); tone(1046, at + .35, .5, .04 * v, 'sine'); }]); hiloMusical(E, a + .7, b, .45 * v); }
+/* el alegato: el tema de Ramiro como UNA marcha continua (en fase desde «Primero»); cada compás pide sus capas a capas(t) y los compases
+   que caen en un hueco se callan sin reiniciar el tema (antes cada prueba volvía a empezar la melodía y se solapaba) */
+function marchaAlegatoPR(E, a, b, capas, huecos = []) { const up = 0;
+  for (let bar = 0; ; bar++) { const t0 = a + bar * SB * 4; if (t0 >= b - .05) break; if (huecos.some(([h0, h1]) => t0 + SB * 4 > h0 && t0 < h1)) continue; const o = capas(t0), v = o.v ?? .6;
+    for (let q = 0; q < 8; q++) { const at0 = t0 + q * S8; if (at0 >= b) break;
+      E.push([at0, at => tri(RBASS[q] + up + (bar % 4 === 2 ? -2 : bar % 4 === 3 ? -4 : 0), at, S8 * .8, .9 * v)]);
+      if (o.drums) { if (q % 4 === 0) E.push([at0, at => nkick(at, .9 * v)]); if (q % 4 === 2) E.push([at0, at => nsnare(at, .8 * v)]); E.push([at0, at => nhat(at, (q % 2 ? .5 : .9) * v)]); if (q % 2) E.push([at0, at => tamb(at, .6 * v)]); }
+      else if (o.hats) E.push([at0, at => nhat(at, (q % 2 ? .3 : .6) * v)]); }
+    if (o.chords) E.push([t0, at => { for (const n of RCH[bar % 4]) lead(n + 12 + up, at, SB * .5, .25 * v, 'pulse'); }]);
+    if (o.melody) for (const [st, n, d] of RRIFF) { if (Math.floor(st / 8) !== bar % 4) continue; const at0 = t0 + (st % 8) * S8; if (at0 >= b) continue;
+      E.push([at0, o.box ? (at => mbox(n + 12 + up, at, .8 * v)) : (at => surf(n + up, at, Math.min(d * S8, b - at0), .9 * v, d > 1))]); } } }
 /* ---------- la partitura ---------- */
 function filmEventsPR() {
   const E = [], at = (t, f) => E.push([t, f]);
@@ -92,17 +103,14 @@ function filmEventsPR() {
   /* ¡PROTESTO!: silencio total (nada suena en el último segundo y medio); el grito; luego la marcha que crece */
   at(QPRT.protesto, a => bocaPR(a, 'xl', 1.2)); at(QPRT.eco, a => { gaspPR(a, 1); murmulloPR(a + .2, .8, .8); }); at(QPRT.clin, a => { clinPR(a, 1.4); clinPR(a + .3, 1); });
   at(QPRT.baja, a => { for (let k = 0; k < 4; k++) tone(800, a + k * .25, .04, .02, 'square'); });
-  theme(E, QPRT.uno, QPRT.pA, { drums: false, chords: false, melody: false, hats: true, v: .55 });
   at(QPRT.art1 - .2, a => organ([52, 59, 64], a, 3.2, .35)); at(QPRT.tritura, a => trituraPR(a, .9, 1.2)); motivoTrizasPR(E, QPRT.conciencia, .8);
-  theme(E, QPRT.dos, QPRT.pA, { drums: false, chords: false, melody: false, hats: true, v: .55 });
   for (const [m, i] of [[QPRT.pA, 0], [QPRT.pB, 1], [QPRT.pC, 2], [QPRT.pD, 3]]) at(m, a => pruebaSonPR(a, 1));
-  theme(E, QPRT.pA, QPRT.pB, { drums: false, chords: false, box: true, hats: true, v: .6 });
-  theme(E, QPRT.pB, QPRT.pC, { drums: true, chords: false, box: true, v: .62 });
-  theme(E, QPRT.pC, QPRT.pD, { drums: true, chords: true, box: true, v: .64 });
-  theme(E, QPRT.pD, QPRT.tres, { drums: true, chords: true, v: .66 }); at(QPRT.abrio + .4, a => trituraPR(a, .6, .7));
-  theme(E, QPRT.tres, QPRT.gasp, { drums: true, chords: true, v: .7 }); at(QPRT.manip, a => { boom(a, .8); for (const n of [40, 47, 52, 56]) lead(n, a, 1.2, .4, 'sawtooth'); });
+  marchaAlegatoPR(E, QPRT.uno, QPRT.final + 2, t => t < QPRT.pA ? { hats: true, v: .5 } : t < QPRT.pB ? { hats: true, melody: true, box: true, v: .55 } : t < QPRT.pC ? { drums: true, melody: true, box: true, v: .6 }
+    : t < QPRT.pD ? { drums: true, chords: true, melody: true, box: true, v: .62 } : t < QPRT.gasp ? { drums: true, chords: true, melody: true, v: .66 } : { chords: true, melody: true, box: true, v: .5 }, [[QPRT.gasp, QPRT.cuatro]]);
+  at(QPRT.abrio + .4, a => trituraPR(a, .6, .7));
+  at(QPRT.manip, a => { boom(a, .8); for (const n of [40, 47, 52, 56]) lead(n, a, 1.2, .4, 'sawtooth'); });
   at(QPRT.gasp, a => gaspPR(a, 1.4)); at(QPRT.protT, a => bocaPR(a, 'f', 1)); at(QPRT.denT, a => mazoPR(a, 1.2)); at(QPRT.denT + .1, a => desinflaPR(a, .8)); at(QPRT.denT + 1.4, a => { tone(240, a, .6, .05, 'square', 90); noiseHit(a, .4, { type: 'bandpass', f: 600, vol: .08 }); });
-  theme(E, QPRT.cuatro, QPRT.final + 2, { drums: false, chords: true, box: true, v: .55 }); at(QPRT.final + 2.2, a => pad([52, 59, 64, 67], a, 3, .35));
+  at(QPRT.final + 2.2, a => pad([52, 59, 64, 67], a, 3, .35));
   at(QPRT.cuac, a => { quack(a + .1, .4, 300); for (const n of [40, 52, 59, 64, 67, 71]) lead(n, a + .4, 1.6, .28, 'sawtooth'); boom(a + .4, .5); });
   at(QPRT.aguja, a => { for (let k = 0; k < 10; k++) tone(1100 + (k % 2) * 60, a + k * .4, .05, .02, 'square'); clinPR(a + 1.6, 1); clinPR(a + 4.2, 1.3); }); at(QPRT.aguja + 1.6, a => tri(28, a, 3.6, .8));
   /* EL VEREDICTO: el silencio; el mazo; «No culpable»: el sol, los vítores y el tema de Rosa mezclado con el de Ramiro en mayor */
@@ -111,7 +119,7 @@ function filmEventsPR() {
   motivoTP(E, 'prospero', QVER.pros, .8); at(QVER.nongrata, a => { selloJ(a, 1.2); vitoresTP(a + .3, 1.4, .6); }); at(QVER.miran, a => { tone(196, a, .4, .04, 'triangle'); tone(185, a + .4, .5, .04, 'triangle'); });
   theme(E, QVER.planes, QVER.carpeta, { drums: false, box: true, v: .45 }); at(QVER.carpeta, a => trituraPR(a, 1.6, 1.3)); motivoTrizasPR(E, QVER.prisa + .2, .7);
   /* EL EPÍLOGO: lluvia y goteras; el tema de Rosa; el secreto (psss); «…Ahora sí»; la bombilla */
-  temaRosaTP(E, QEPI.A + 1, QEPI.sale, { v: .4 }); at(QEPI.paraguas, a => { mbox(83, a, .4); mbox(79, a + .5, .35); });
+  temaRosaTP(E, QEPI.A + 1, QEPI.fervor - .4, { v: .4 });
   motivoTP(E, 'valeria', QEPI.fervor, .5); at(QEPI.susurro, a => psssPR(a, 3.2, 1)); at(QEPI.que, a => { boing(a); }); at(QEPI.mira, a => { mbox(72, a, .5); mbox(76, a + 1.3, .5); mbox(79, a + 2.6, .55); pad([60, 64, 67], a, 4, .25); });
   at(QEPI.mejor, a => partyHorn(a + 1.3)); temaRosaTP(E, QEPI.arrep, QEPI.final + 3, { v: .42, strings: true }); at(QEPI.final + 2.4, a => { noiseHit(a, .05, { type: 'bandpass', f: 1500, vol: .05 }); tone(60, a, .3, .03, 'sine'); });
   for (let t = QEPI.final; t < QEPI.END; t += 1.6) at(t, a => gotaP(a, .7));
