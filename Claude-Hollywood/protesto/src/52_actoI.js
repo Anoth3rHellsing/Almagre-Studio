@@ -28,7 +28,7 @@ function scenePlazaPR(t) { T_TP = t; SOL.on = 0; const S = QPZA;
 /* ---------- la obra: tres días en la sala ---------- */
 function sceneObraPR(t) { T_TP = t; SOL.on = 1; const S = QOBR, d1 = t < S.dia2, d2 = !d1 && t < S.dia3;
   const galW = cEnc(0, 860, 1.12, -90, 40, 40, -150), beigeC = cuTP('beige', 0, 590, .78, { d: 340 }), dupC = cuTP('duplex', 320, 590, .8, { d: 320 }), barC = cEnc(-300, 600, 2.2, -120, 40, 300, -140),
-    tempC = cuTP('tempano', 0, 680, .7, { d: 420 }), tarC = cEnc(330, 1230, 2.0, -100, 40, 840, -150), botC = cuTP('botones', SP.SEV.x, SP.SEV.z, .75, { d: 360 }), cauC = CAMS_PR.caudal(),
+    tempC = cuTP('tempano', 0, 680, .7, { d: 420 }), tarC = cEnc(330, 1230, 2.0, -100, 40, 840, -150), botC = cuTP('botones', SP.SEV.x, SP.SEV.z, .75, { y: SP.SILLA_Y, d: 360 }), cauC = CAMS_PR.caudal(),
     cartel = cEnc(0, SP.ZB, 1.7, -470, -60, 700, -260), pros = cEnc(0, 1150, 1.3, -170, 0, 300, -170);
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(galW, .95)], [S.beige, galW]])], [S.beige + .6, beigeC], [S.duplex, dupC], [S.baron, barC], [S.dia2, tempC], [S.tarifa, tarC], [S.dia3, botC], [S.caudal, cauC],
     [S.cartel, t2 => camKeys(t2, [[S.cartel, cartel], [S.cartel + 1.6, cartel]])], [S.cartel + 1.7, pros]]));
@@ -41,7 +41,7 @@ function sceneObraPR(t) { T_TP = t; SOL.on = 1; const S = QOBR, d1 = t < S.dia2,
       put_(640, () => { for (let i = 0; i < 26; i++) { const u = ((t - S.dia2) * .35 + hsh(i, 1)) % 1, p = PJ(-240 + hsh(i, 2) * 480 + Math.sin(t + i) * 20, -300 + u * 300, 600 + hsh(i, 3) * 200), s = PS(700); ctx.fillStyle = `rgba(230,244,255,${.8 * Math.sin(u * PI)})`; ctx.fillRect(p[0], p[1], 3 * s, 3 * s); } }); } }); }
   else if (d2) { drawGaleriaPR(t, { hour: 15, giro: t * 2.2, items: put_ => { vecTP(put_, t, 'tarifa', {}, 220, 1230, {}); } }); }
   else drawSalaPR(t, { hour: 17, carpeta: false, items: put_ => {
-    vecTP(put_, t, 'botones', { happy: !win(t, S.hilo, S.hilo + 2.6), disp: 'PB', arms: win(t, S.timbre, S.timbre + 2) ? 'point' : undefined, wide: win(t, S.hilo, S.hilo + 2.6) }, SP.SEV.x, SP.SEV.z, { flip: true });
+    vecTP(put_, t, 'botones', { happy: !win(t, S.hilo, S.hilo + 2.6), disp: 'PB', arms: win(t, S.timbre, S.timbre + 2) ? 'point' : undefined, wide: win(t, S.hilo, S.hilo + 2.6) }, SP.SEV.x, SP.SEV.z, { flip: true, y: SP.SILLA_Y }); put_(SP.SEV.z + 14, () => sillitaPR(SP.SEV.x, SP.SEV.z));
     if (win(t, S.hilo, S.hilo + 2.6)) put_(1200, () => { for (let i = 0; i < 5; i++) { const u = ((t - S.hilo) * .7 + i / 5) % 1, p = PJ(SP.SEC.x1 - 30 + Math.sin(u * 6 + i) * 30, SP.SEC.top - 10 - u * 160, SP.SEC.z0), s = PS(SP.SEC.z0); ctx.fillStyle = `rgba(255,230,140,${Math.sin(u * PI)})`; ctx.font = `${16 * s}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.fillText(i % 2 ? '♪' : '♫', p[0], p[1]); } });
     caudalDibPR(put_, t, { happy: true });
     if (t > S.cartel - .4) { vecTP(put_, t, 'prospero', { happy: true, arms: win(t, S.cartel, S.cartel + 1.6) ? 'up' : undefined }, -120, 1100, {}); vecTP(put_, t, 'severino', { card: true }, 110, 1100, { flip: true }); }

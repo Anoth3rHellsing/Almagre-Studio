@@ -2,14 +2,6 @@
    ¡PROTESTO! · EL EPÍLOGO (A.L.M.A., la jaula abierta y el catre; el secreto de Teo en la puerta, bajo la lluvia), LA JUNTA Y EL CARTEL
    ===================================================================== */
 const EPI_PR = { CATRE: { x: 150, z: 930 }, RAM: { x: 150, z: 932 }, TEO: { x: -300, z: 860 }, VAL: { x: -190, z: 840 }, LINA: { x: 280, z: 870 } };
-/* la puerta de A.L.M.A. por fuera, abierta: la luz de dentro y, al fondo, Rosa en su umbral y Ramiro en el catre (pequeños) */
-function puertaAbiertaPR(t, k = 1) { const z = ALF.Z - 1, a = PJ(ALF.DOOR[0] + 10, ALF.DOOR[2] + 10, z), b = PJ(ALF.DOOR[1] - 10, 0, z); ctx.save(); const g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, 'rgb(150,110,70)'); g.addColorStop(1, 'rgb(230,180,110)'); ctx.fillStyle = g; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-  ctx.restore(); T0(); LGT(PJ(0, -150, z)[0], PJ(0, -150, z)[1], 260 * PS(z), '255,200,130', .4 * k); }
-/* (después de la lista: los dos, pequeños y al fondo, por encima de las cabezas de Teo y Valeria) */
-function puertaFondoPR(t) { const z = ALF.Z - 1, a = PJ(ALF.DOOR[0] + 10, ALF.DOOR[2] + 10, z), b = PJ(ALF.DOOR[1] - 10, 0, z); ctx.save(); ctx.beginPath(); ctx.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.clip(); const base = b[1] - (b[1] - a[1]) * .4, w = b[0] - a[0];
-  /* (dibujados a escala de «muy al fondo»: medio tamaño) */ spriteEnPantallaPR('rosa', { happy: true }, toPx([a[0] + w * .3, base])[0], toPx([0, base])[1], Math.max(2, Math.round(pxCell('rosa', z) * .7)));
-  spriteEnPantallaPR('ramiro', { spy: true, feet: true }, toPx([a[0] + w * .72, base])[0], toPx([0, base])[1], Math.max(2, Math.round(pxCell('ramiro', z) * .7)));
-  ctx.restore(); T0(); }
 function periodicoPR(x, y, z, k = 1) { const p = PJ(x, -y, z), s = PS(z) * k; ctx.fillStyle = 'rgb(226,224,214)'; ctx.beginPath(); ctx.moveTo(p[0] - 24 * s, p[1] + 6 * s); ctx.lineTo(p[0], p[1] - 8 * s); ctx.lineTo(p[0] + 24 * s, p[1] + 6 * s); ctx.fill(); ctx.fillStyle = 'rgba(60,60,70,.6)'; ctx.fillRect(p[0] - 14 * s, p[1] - 1 * s, 12 * s, 1.4 * s); ctx.fillRect(p[0] + 3 * s, p[1] + 1 * s, 10 * s, 1.4 * s); }
 function sceneEpilogoPR(t) { T_TP = t; SOL.on = 1; const S = QEPI, fuera = win(t, S.fervor, S.arrep), U = ALMA_PR.UMBRAL, catre = seg(t, S.A + .8, S.catre + 3), lIn = seg(t, S.paraguas - 1.6, S.paraguas), lOut = seg(t, S.sale, S.sale + 3);
   if (fuera) { /* la puerta, bajo la lluvia */ const Pl = alfP(1, 420, 0, 170), lw = seg(t, S.fervor - .2, S.mira), lx = lerp(alfP(1, 120, 0, 160)[0], Pl[0], lw), lz = lerp(alfP(1, 120, 0, 160)[2], Pl[2], lw), van = seg(t, S.van, S.arrep);
@@ -17,13 +9,12 @@ function sceneEpilogoPR(t) { T_TP = t; SOL.on = 1; const S = QEPI, fuera = win(t
     camSet(planoTP(t, [[S.fervor, two], [S.susurro, t2 => camKeys(t2, [[S.susurro, two], [S.que, push(two, 1.08)]])], [S.que, val], [S.que + 1, teo], [S.mira, t2 => camKeys(t2, [[S.mira, todo], [S.ohhh, push(todo, 1.04)]])], [S.ohhh, val], [S.asiente, teo], [S.mejor, val], [S.van, todo]]));
     fill('#000');
     drawAlmaFuera(t, { neon: 1, lit: .9, rain: 1, items: put_ => {
-      put_(ALF.Z - 40, () => puertaAbiertaPR(t));
       const sus = win(t, S.susurro, S.que), tx = -40 + van * -260, vx = 40 + van * -260;
       vecTP(put_, t, 'teo', { happy: win(t, S.fervor, S.susurro), wide: win(t, S.que, S.mira), ...(van > 0 && van < 1 ? andarTP(t) : {}) }, tx + (sus ? 18 : 0), 1196, { flip: !sus && !(van > 0), after: () => { if (sus) { const p = PJ(tx + 34, -70, 1194), s = PS(1194); ctx.fillStyle = 'rgb(250,248,242)'; ctx.fillRect(p[0] - 5 * s, p[1] - 5 * s, 10 * s, 12 * s); } } });
       vecTP(put_, t, 'valeria', { happy: win(t, S.fervor, S.susurro) || t > S.mejor, wide: win(t, S.que, S.mejor), laugh: t > S.van, ...(van > 0 && van < 1 ? andarTP(t) : {}) }, vx, 1198, { flip: win(t, S.mira, S.ohhh) || van > 0 });
       vecTP(put_, t, 'lina', { sad: true, ...(lw > 0 && lw < 1 ? andarTP(t) : {}) }, lx, lz, { flip: lw >= 1, after: () => periodicoPR(lx, 62, lz - 2, 1.1) });
       if (win(t, S.mira + 1, S.ohhh + 1)) { signoTP('valeria', {}, vx, 0, 1198, '!', 1, '255,240,120'); }
-    }, fx: () => { if (t < S.van + .5) puertaFondoPR(t); } });
+    } });
     if (win(t, S.susurro, S.que)) { const k = insK(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 3; i++) { const u = ((t - S.susurro) * .8 + i / 3) % 1; ctx.globalAlpha = .6 * Math.sin(u * PI); ctx.fillStyle = '#fff'; ctx.font = `${30 * k}px "Bebas Neue", sans-serif`; ctx.fillText('psss', W * .5 + i * 30 * k, H * (.35 - u * .1)); } ctx.restore(); T0(); }
     postFx(t, { tone: [206, 210, 255], vig: .6 }); if (t > S.arrep - .6) fadeTo('#000', seg(t, S.arrep - .6, S.arrep)); return; }
   /* dentro de A.L.M.A. */ const wide = cEnc(-160, 900, 1.0, -120, 60, 200, -150), rosa = cuTP('rosa', U.x, U.z, 1.0, { d: 240 }), ram = cuTP('ramiro', EPI_PR.RAM.x, EPI_PR.RAM.z, 1.0, { y: 42, d: 230 }), teo = cuTP('teo', EPI_PR.TEO.x, EPI_PR.TEO.z, .85, { d: 300 }),

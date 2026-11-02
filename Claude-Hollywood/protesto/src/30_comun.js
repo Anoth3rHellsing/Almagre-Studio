@@ -42,5 +42,5 @@ function fielInsertoPR(t, a = 1, o = {}) { if (a < .01) return; const k = insK()
   ctx.strokeStyle = 'rgb(200,40,44)'; ctx.lineWidth = 4 * k; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx, cy + R * .1); ctx.lineTo(cx + Math.sin(ang) * R * .82, cy + R * .1 - Math.cos(ang) * R * .82); ctx.stroke(); ctx.lineCap = 'butt';
   ctx.fillStyle = 'rgb(40,30,28)'; ctx.beginPath(); ctx.arc(cx, cy + R * .1, 5 * k, 0, TAU); ctx.fill(); ctx.restore(); T0(); }
 /* el testigo en su estrado (cada uno a su altura: Lina, sobre un cajón) */
-function testigoDibPR(put_, t, id, f = {}) { const y = SP.TESTIGO_Y[id] ?? 24, T = SP.TESTIGO; if (id === 'lina') put_(T.z + 12, () => box3({ x0: T.x - 22, x1: T.x + 22, y0: -48, y1: 0, z0: T.z - 16, z1: T.z + 18 }, { front: [176, 136, 88], top: [196, 156, 104] }));
+function testigoDibPR(put_, t, id, f = {}) { const y = SP.TESTIGO_Y[id] ?? SP.SILLA_Y, T = SP.TESTIGO; put_(T.z + 14, () => sillitaPR(T.x, T.z, y));
   vecTP(put_, t, id, { ...f }, T.x, T.z, { y }); }
