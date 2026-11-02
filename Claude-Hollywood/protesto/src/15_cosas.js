@@ -91,3 +91,11 @@ function expedientePR(t, i, u) { const k = insK(), [id, tit, ono, peli] = EXPED_
   if (u > .45) { const p = sm(clamp((u - .45) / .08)); g.globalAlpha *= p; selloPR(g, 300 * k, -40 * k, 'RESUELTO', k * (2.2 - 1.2 * p), 'rgb(200,36,40)', -.18); }
   if (bueno) { g.fillStyle = 'rgb(60,46,36)'; g.font = `700 ${30 * k}px "Caveat", cursive`; g.textAlign = 'center'; g.fillText('…y se volvió bueno.', 300 * k, 90 * k); }
   g.font = `${16 * k}px "Space Mono", monospace`; g.fillStyle = 'rgb(90,70,56)'; g.textAlign = 'left'; g.fillText('Juicio: no consta.', 120 * k, 200 * k); g.restore(); T0(); }
+/* ---------- la nota de Botones: lo poco que había en la caja (sin copias de nada) ---------- */
+function notaBotonesPR(t, a) { if (a < .01) return; const k = insK(), g = ctx; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a; g.fillStyle = 'rgba(10,12,20,.6)'; g.fillRect(0, 0, W, H);
+  papelPR(g, W * .5, H * .54 + (1 - clamp(a * 2)) * 60 * k, 520 * k, 380 * k, -.03, [250, 236, 150]);
+  g.fillStyle = 'rgb(60,50,40)'; g.font = `700 ${30 * k}px "Caveat", cursive`; g.textAlign = 'left'; g.fillText('Investigación de M. Botones', -230 * k, -130 * k);
+  g.font = `600 ${24 * k}px "Caveat", cursive`; g.fillText('Planta 1: la gota.', -230 * k, -80 * k); g.fillText('Planta 2: ¿¿el grifo??', -230 * k, -44 * k); g.fillText('Planta 3: (no me acuerdo)', -230 * k, -8 * k);
+  /* el dibujo del Grifo, a lápiz de cera */ g.strokeStyle = 'rgb(200,150,40)'; g.lineWidth = 6 * k; g.lineCap = 'round'; g.beginPath(); g.moveTo(80 * k, 120 * k); g.lineTo(80 * k, 50 * k); g.lineTo(180 * k, 50 * k); g.quadraticCurveTo(210 * k, 50 * k, 210 * k, 90 * k); g.moveTo(55 * k, 30 * k); g.lineTo(105 * k, 30 * k); g.stroke();
+  g.fillStyle = 'rgb(60,120,200)'; g.beginPath(); g.arc(210 * k, 115 * k, 8 * k, 0, TAU); g.fill(); g.fillStyle = 'rgb(200,40,40)'; g.font = `700 ${22 * k}px "Caveat", cursive`; g.fillText('¡¡NO HICE COPIAS!!', -230 * k, 140 * k); g.lineCap = 'butt';
+  g.restore(); T0(); }
