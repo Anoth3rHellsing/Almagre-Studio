@@ -46,8 +46,8 @@ function sceneImprentaMO(t) { T_TP = t; SOL.on = 0; const S = QIMP, press = win(
 /* ---------- el reparto: los niños salen corriendo con las hojas; la plaza se queda junta, con velas ---------- */
 function sceneRepartoMO(t) { T_TP = t; SOL.on = 0; const S = QREP;
   if (t < S.lee - .4) { const u = seg(t, S.corren, S.lee - .4);
-    camSet(cEnc(lerp(-200, 600, u), 1250, 1.0, -120, 50, 150, -130)); fill('#000');
-    drawCalleMO(t, { lugar: 'molde', night: 1, apagon: 1, vela: 1, items: put_ => {
+    camSet(cEnc(lerp(-100, 900, u), 1250, 1.5, -100, 60, 500, -120)); fill('#000');
+    drawCalleMO(t, { lugar: 'molde', night: .75, apagon: 1, vela: 1.4, items: put_ => {
       for (const [id, i] of [['pipa', 0], ['tito', 1], ['fermin', 2], ['bruno', 3]]) { const v = seg(t, S.corren + i * .5, S.corren + i * .5 + 2.6), x = lerp(0, 2600, v), z = 1250 - i * 70; if (v > 0 && v < 1) { const f = { happy: true, ...andarTP(t + i * .1, .18) }; vecTP(put_, t, id, f, x, z, { after: () => { const C = coronaTP(id, f, x, 0, z, {}); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(244,238,220)'; ctx.fillRect(C.x + C.w * C.cell * .3, C.y + C.h * C.cell * .3, C.cell * 6, C.cell * 8); ctx.restore(); T0(); } }); } }
       vecTP(put_, t, 'cicero', { happy: true }, -60, 1380, {});
     } });
@@ -57,7 +57,7 @@ function sceneRepartoMO(t) { T_TP = t; SOL.on = 0; const S = QREP;
     const SENT = [['anselmo', -300, 700], ['carmen', -160, 720], ['mateo', 200, 700], ['nora', 340, 740], ['tetera', -520, 760], ['lola', 520, 760], ['hortensia', -680, 800], ['teo', 700, 820], ['valeria', 820, 790], ['clemencia', -60, 1260], ['prospero', 60, 1270], ['severino', 240, 1250], ['pipa', -900, 900], ['tito', -800, 920]];
     plazaApagadaMO(t, { ren: 1, night: .8, lit: 0, hour: 23, items: put_ => {
       SENT.forEach(([id, x, z], i) => { const f = { happy: t > S.lee + 1.6, ...(id === 'prospero' ? { sash: true } : {}) }; vecTP(put_, t, id, f, x, z, { flip: x > 0, after: i % 2 === 0 ? () => velaManoMO(t, id, f, x, z, i, { flip: x > 0 }) : null }); });
-      /* velas en el pretil de la fuente */ for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, x = PZ.FU.x + Math.cos(a) * 236, z = PZ.FU.z + Math.sin(a) * 236; put_(z, () => imVela(t, x, -50, z, 1, i)); }
+      /* velas en el pretil de la fuente */ for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, x = PZ.FU.x + Math.cos(a) * 236, z = PZ.FU.z + Math.sin(a) * 236; put_(z, () => imVela(t, x, -50, z, .3, i)); }
     } });
     postFx(t, { tone: [220, 200, 255], vig: .6 });
     hojaMO(t, pulsoTP(t, S.lee + .2, S.juntos - .4, .3, .3), { velas: true, x: .5 }); }

@@ -12,8 +12,8 @@ function scenePrologoMO(t) { T_TP = t; SOL.on = 0; const S = QPRO;
   const llega = seg(t, S.cuelgan + .6, S.bus + 2.4), va = seg(t, S.arranca, S.arranca + 3.6), bx = lerp(lerp(3600, PRO_MO.BUS.x, 1 - Math.pow(1 - llega, 3)), -3600, va * va), door = seg(t, S.bus + 2.4, S.bus + 3.0) * (1 - seg(t, S.hasta + 3.0, S.hasta + 3.6));
   /* el camión de Sinergia y los dos becarios con la prensa tapada */
   const cam = seg(t, S.camion - 1.0, S.camion + 1.6), kx = lerp(3600, PRO_MO.CAM.x, 1 - Math.pow(1 - cam, 3)), carga = seg(t, S.camion + 1.4, S.vendido - .6);
-  const wide = cEnc(200, 1250, .82, -260, 30, 0, -150), puerta = cuTP('cicero', 40, 1260, .72, { d: 420 }), cu = cuTP('cicero', 60, 1250, 1.0, { d: 330 }), parada = cEnc(600, 1060, 1.05, -200, 40, 0, -150),
-    camC = cEnc(450, 1150, .95, -220, 40, 0, -150), vend = cEnc(0, 1500, 1.9, -150, 10, 900, -150);
+  const wide = cEnc(300, 1250, 1.05, -130, 70, 250, -140), puerta = cuTP('cicero', 40, 1260, .72, { d: 420 }), cu = cuTP('cicero', 60, 1250, 1.0, { d: 330 }), parada = cEnc(520, 1100, 1.5, -110, 60, 450, -130),
+    camC = cEnc(500, 1150, 1.25, -130, 60, 300, -140), vend = cEnc(0, 1500, 1.9, -150, 10, 900, -150);
   const tel = win(t, S.llamada - .4, S.cuelgan + .6) && !win(t, S.imprenta - .1, S.imprenta + 1.6) && !win(t, S.headline - 1.6, S.headline - .2);
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .92)], [S.abre + 1, wide]])], [S.buenos, puerta], [S.suena, cu], [S.cuelgan + .6, wide], [S.bus + 3.0, parada], [S.hasta + 3.4, wide], [S.camion + 1.6, camC], [S.vendido, vend]]));
   fill('#000');
