@@ -1,6 +1,6 @@
 /* =====================================================================
    CAPITÁN NIEBLA · LA INVESTIGACIÓN (11:00): la calle Almagre con niebla (Botones y su timbre de alarma; Fermín, que no vio nada),
-   la puerta de Brasa y Bruma en la plaza (Teo sin campanilla del pase) y la libreta de Lina: «Todo lo que se lleva… ¡suena!»
+   la puerta de Brasa y Bruma en el Paseo de la Bruma (Teo sin campanilla del pase) y la libreta de Lina: «Todo lo que se lleva… ¡suena!»
    ===================================================================== */
 const INV_T = { CALLE: [192.0, 238.0], BOT: 196.6, FER: 212.0, BRASA: 238.0, LIBRETA: [252.0, 268.6], BIEN: 270.0 };
 DLG.push(
@@ -66,15 +66,15 @@ function sceneInvestiga(t) { T_TP = t; T_CN = t;
     nieblaPantallaCN(t, .2, NIEBLA_DIA_CN); postFx(t, { tone: [244, 246, 250], vig: .42 });
     fadeTo('#000', 1 - seg(t, INV.A, INV.A + .8)); if (t > INV_T.CALLE[1] - .6) fadeTo('#000', seg(t, INV_T.CALLE[1] - .6, INV_T.CALLE[1])); return; }
   if (t >= INV_T.LIBRETA[0] && t < INV_T.LIBRETA[1]) { insLibretaCN(t, Math.min(seg(t, INV_T.LIBRETA[0], INV_T.LIBRETA[0] + .4), 1 - seg(t, INV_T.LIBRETA[1] - .3, INV_T.LIBRETA[1]))); return; }
-  /* la puerta de Brasa y Bruma (la fachada del lado izquierdo de la plaza) */
-  SOL.on = 0; const BX = -1900, BZ = 1900, teo = cuTP('teo', BX - 120, BZ, .85, { d: 330 }), dos = cEnc(BX + 20, BZ, 1.35, -80, 80, BZ - 560, -140), lina = cuTP('lina', BX + 180, BZ - 40, .95, { d: 260 }), ram = cuTP('ramiro', BX + 320, BZ - 30, .95, { d: 240 });
-  camSet(planoTP(t, [[INV_T.BRASA, t2 => camKeys(t2, [[INV_T.BRASA, push(dos, .9)], [239.4, dos]])], [239.4, teo], [246.2, dos], [248.8, push(teo, 1.15)], [INV_T.LIBRETA[1], lina], [INV_T.BIEN, ram], [273.0, lina], [276.2, ram], [283.0, lina], [286.0, t2 => camKeys(t2, [[286, dos], [INV.END, push(dos, .9)]])]]));
+  /* la puerta de Brasa y Bruma, en el Paseo de la Bruma (entre el parque y el mar; mapas/src/60_bruma.js), con la bruma de la mañana */
+  SOL.on = 0; const BX = -320, BZ = 820, teo = cuTP('teo', BX, BZ, .85, { d: 330 }), dos = cEnc(-160, 790, 1.45, -80, 80, 230, -140), lina = cuTP('lina', -60, 760, .95, { d: 260 }), ram = cuTP('ramiro', 60, 740, .95, { d: 240 });
+  camSet(planoTP(t, [[INV_T.BRASA, t2 => camKeys(t2, [[INV_T.BRASA, push(dos, .85)], [239.4, dos]])], [239.4, teo], [246.2, dos], [248.8, push(teo, 1.15)], [INV_T.LIBRETA[1], lina], [INV_T.BIEN, ram], [273.0, lina], [276.2, ram], [283.0, lina], [286.0, t2 => camKeys(t2, [[286, dos], [INV.END, push(dos, .9)]])]]));
   fill('#e4e7ea');
-  plazaSinHorizonteTP(t, { ren: 1, hour: 11, lit: 0, night: 0, items: put_ => {
-    vecTP(put_, t, 'teo', { wide: win(t, 239.4, 246), mouthO: win(t, 249, 251) }, BX - 120, BZ, {}); vecTP(put_, t, 'valeria', { happy: win(t, 246, 249), wink: win(t, 247.6, 248.4) }, BX - 240, BZ + 20, {});
-    const lf = { wide: win(t, 262.4, 266.6), happy: win(t, 266.6, 276) || t > 283 }; vecTP(put_, t, 'lina', lf, BX + 180, BZ - 40, { flip: true, after: () => { libretaCN(BX + 198, 26, BZ - 42); brilloCN(t, 'lina', lf, BX + 180, 0, BZ - 40, 270.6); } });
-    vecTP(put_, t, 'ramiro', ramTP(t), BX + 320, BZ - 30, { flip: true, after: () => placaTP(BX + 315, 20, BZ - 31, 1) });
-    nieblaDiaCN(put_, t, BZ, .75, { delante: .15 }); }, fx: () => {} });
+  drawBruma(t, { hour: 11, mist: 1, items: put_ => {
+    vecTP(put_, t, 'teo', { wide: win(t, 239.4, 246), mouthO: win(t, 249, 251) }, BX, BZ, {}); vecTP(put_, t, 'valeria', { happy: win(t, 246, 249), wink: win(t, 247.6, 248.4) }, BX - 150, BZ + 20, {});
+    const lf = { wide: win(t, 262.4, 266.6), happy: win(t, 266.6, 276) || t > 283 }; vecTP(put_, t, 'lina', lf, -60, 760, { flip: true, after: () => { libretaCN(-42, 26, 758); brilloCN(t, 'lina', lf, -60, 0, 760, 270.6); } });
+    vecTP(put_, t, 'ramiro', ramTP(t), 60, 740, { flip: true, after: () => placaTP(55, 20, 739, 1) });
+    nieblaDiaCN(put_, t, BZ, .55, { delante: .1 }); }, fx: () => {} });
   nieblaPantallaCN(t, .14, NIEBLA_DIA_CN); postFx(t, { tone: [246, 246, 248], vig: .42 });
   fadeTo('#000', 1 - seg(t, INV_T.BRASA, INV_T.BRASA + .6)); if (t > INV.END - .6) fadeTo('#000', seg(t, INV.END - .6, INV.END));
 }

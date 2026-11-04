@@ -14,7 +14,7 @@ const FILM = {
   CHAPTERS: [[0, 'El muelle viejo'], [TTL_CN.A, 'Títulos'], [BLA.A, 'Almagre en blanco'], [CUA.A, 'El cuartel'], [INV.A, 'La investigación'], [ENC.A, 'Primer encuentro'],
     [INVT.A, 'El invento'], [TRAM.A, 'La trampa'], [PEL.A, 'La pelea'], [PEL.MUELLE, 'El muelle'], [MOT.A, 'El motivo'], [EPI_CN.A, 'Una semana después'], [CAR_CN.A, 'Fin']],
   fonts: ['700 20px "Playfair Display"', '20px "Bebas Neue"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"'],
-  load: [['Echando niebla…', () => { nieblaTexCN(); }], ['Encendiendo los faroles del muelle…', () => playaPaint()], ['Barriendo la plaza…', () => { plazaPaint(); plazaJuegoTP(); }],
+  load: [['Echando niebla…', () => { nieblaTexCN(); }], ['Encendiendo los faroles del muelle…', () => playaPaint()], ['Barriendo la plaza…', () => plazaPaint()], ['Abriendo Brasa y Bruma…', () => brumaPaint()],
     ['Abriendo A.L.M.A.…', () => { almaPaint(); calabozoPaint(); }], ['Bajando a la calle…', () => callePaint()],
     ['Afinando los bleeps…', () => { const B = dlgPrep(DLG); for (let i = 0; i < DLG.length - 1; i++) DLG[i].end = Math.min(DLG[i].end, DLG[i + 1].t - .25); FILM.bleeps = B.concat(...LABELS.map(labelBleeps)); }]],
   door: () => 0,
