@@ -23,12 +23,14 @@ const PAT_GO = { tri: [300, 860], bec: [[480, 900], [620, 840], [140, 920]], ram
 function scenePatadasGO(t) { T_TP = t; SOL.on = 0; const S = QPAT, P = S.pelea, a = t - P;
   /* la coreografía: Ramiro corre y patea a los becarios uno a uno; el Barón sopla a uno; Témpano congela a Trizas; al final, todos vuelan por la carretera */
   const golpes = [P + .6, P + 1.5, P + 2.4, P + 3.6], vuela = i => t > golpes[i] ? clamp((t - golpes[i]) / 1.4) : 0, todos = seg(t, S.vuelan, S.vuelan + 2.2);
-  const rx = t < P ? PAT_GO.ram[0] : lerp(PAT_GO.ram[0], [PAT_GO.bec[2][0] - 90, PAT_GO.bec[0][0] - 90, PAT_GO.bec[1][0] - 90, PAT_GO.tri[0] - 90][Math.min(3, Math.floor(a / .9))], clamp((a % .9) / .4)), rz = 870, kick = golpes.some(g => win(t, g - .12, g + .25));
+  /* el recorrido de Ramiro, de punto a punto: llega a cada víctima en 0,4 s, golpea y se queda quieto tras el último */
+  const PTS = [PAT_GO.ram[0], PAT_GO.bec[2][0] - 90, PAT_GO.bec[0][0] - 90, PAT_GO.bec[1][0] - 90, PAT_GO.tri[0] - 90], seg_ = Math.min(3, Math.max(0, Math.floor(a / .9))), corre = t > P && a < 3.6 && (a - seg_ * .9) < .4,
+    rx = t < P ? PAT_GO.ram[0] : a >= 3.6 ? PTS[4] : lerp(PTS[seg_], PTS[seg_ + 1], clamp((a - seg_ * .9) / .4)), rz = 870, kick = golpes.some(g => win(t, g - .12, g + .25));
   const wide = cEnc(150, 900, 1.0, -140, 50, 0, -160), tri = cuTP('trizas', PAT_GO.tri[0], PAT_GO.tri[1], .85, { d: 300 }), ram = cuTP('ramiro', PAT_GO.ram[0], 820, 1.1, { d: 220 }), lejos = cEnc(800, 1300, .5, -200, 40, -400, -220), sev = cuTP('severino', -560, 900, .9, { d: 280 });
   camSet(planoTP(t, [[S.A, wide], [S.requisa, tri], [S.ramiro, ram], [S.cuac + .8, wide], [S.tarifa, cuTP('tarifa', -700, 760, .7, { d: 330 })], [S.vuelan, lejos], [S.doyfe, sev]]));
   fill('#000');
   plazaSinHorizonteTP(t, { ren: 1, hour: 12, items: put_ => {
-    vecTP(put_, t, 'ramiro', ramTP(t, { kick, wide: t > S.ramiro && t < P, ...(t > P && !kick && a < 4 ? andarTP(t, .12) : {}) }), t < P ? PAT_GO.ram[0] : rx, rz, { flip: false, after: () => placaTP((t < P ? PAT_GO.ram[0] : rx) + 4, 20, rz - 1, 1) });
+    vecTP(put_, t, 'ramiro', ramTP(t, { kick, wide: t > S.ramiro && t < P, ...(corre && !kick ? andarTP(t, .12) : {}) }), rx, rz, { flip: false, after: () => placaTP(rx + 4, 20, rz - 1, 1) });
     PAT_GO.bec.forEach(([x, z], i) => { const v = Math.max(vuela([1, 2, 0][i]), todos), X = x + v * 4200, Y = Math.sin(clamp(v * 2) * PI) * 500 + v * 200; if (v < 1) vecTP(put_, t, 'becario', { wide: v > 0 }, X, z, { flip: true, y: Y, rot: v * 9 }); });
     { const v = Math.max(vuela(3), todos), X = PAT_GO.tri[0] + v * 4200, Y = Math.sin(clamp(v * 2) * PI) * 600; if (v < 1) vecTP(put_, t, 'trizas', { smug: t < S.cuac, wide: t > S.cuac, suda: t > S.cuac, angry: t > P + 2.8 }, X, PAT_GO.tri[1], { flip: true, y: Y, rot: v * 8 }); }
     /* Témpano congela los pies de Trizas; el Barón sopla al becario del medio; Tarifa cobra la salida */
@@ -47,7 +49,7 @@ function scenePadreGO(t) { T_TP = t; SOL.on = 0; const S = QPAD, va = seg(t, S.c
   camSet(planoTP(t, [[S.A, dos], [S.head, hij], [S.sois, cic], [S.parte, dos], [S.papa, por], [S.coche, lejos]]));
   fill('#000');
   plazaSinHorizonteTP(t, { ren: 1, hour: 12.5, items: put_ => {
-    put_(1280, () => vehiculoGO(t, GOX.coche, carX, 1280, 450, { v: va > 0 ? 600 : 0 }));
+    put_(1280, () => vehiculoGO(t, va > 0 ? GOX.cocheR : GOX.coche, carX, 1280, 450, { v: va > 0 ? 600 : 0 }));
     vecTP(put_, t, 'cicero', { sad: win(t, S.peso, S.parte), mano: win(t, S.parte, S.coche) ? 'moneda' : null }, -200, 1060, {});
     if (t < S.coche + .4) { vecTP(put_, t, 'titular', {}, 80, 1080, { flip: true }); vecTP(put_, t, 'portada', { blink: t > S.papa + .4 }, 200, 1080, { flip: true }); }
   } });
