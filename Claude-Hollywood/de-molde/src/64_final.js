@@ -33,9 +33,9 @@ function sceneAgridulceMO(t) { T_TP = t; SOL.on = 0; const S = QAGR, apaga = seg
   const L = 'PARA TITULAR Y PORTADA', comp = win(t, S.compone, S.mira) || win(t, S.distribuye, S.movil);
   camSet(planoTP(t, [[S.A, wide], [S.mira, cic], [S.apaga, wide], [S.apaga + 1.4, fin]]));
   fill('#000');
-  drawImprentaMO(t, { luz: 'noche', lamp: 1 - apaga, velas: 0, forma: 1, pliegos: 14, items: put_ => vecIM(put_, t, 'cicero', { sad: t > S.mira - .4, mano: t < S.apaga ? 'comp' : null, blink: win(t, S.mira + 2.0, S.mira + 2.3) }, -270, 640, { after: () => { if (win(t, S.mira + 1.2, S.distribuye + 3)) lagrimaTP('cicero', { sad: true, mano: 'comp' }, -270, 0, 640, t, { side: -1, k: IMK }); } }) });
+  drawImprentaMO(t, { luz: 'noche', lamp: 1 - apaga, velas: 0, forma: 1, pliegos: 14, items: put_ => vecIM(put_, t, 'cicero', { sad: t > S.mira - .4, mano: t < S.apaga ? 'comp' : null, blink: win(t, S.mira + 2.0, S.mira + 2.3) }, -270, 640, { after: () => { if (win(t, S.mira + 1.2, S.distribuye + 3)) lagrimaTP('cicero', { sad: true, mano: 'comp' }, -270, 0, 640, t, { side: -1, k: IMK, ex: .24, ey: .3 }); } }) });
   postFx(t, { tone: [220, 210, 240], vig: .65 + apaga * .15 });
-  if (comp) { const n = t < S.mira ? 1 + (t - S.compone) / .18 : L.length - (t - S.distribuye) / .38; componedorMO(t, pulsoTP(t, t < S.mira ? S.compone : S.distribuye, t < S.mira ? S.mira : S.movil, .3, .3), L, { n: Math.max(0, n), tw: 66, velas: true }); }
+  if (comp) { const n = t < S.mira ? 1 + (t - S.compone) / .18 : L.length - (t - S.distribuye) / .38; componedorMO(t, pulsoTP(t, t < S.mira ? S.compone : S.distribuye, t < S.mira ? S.mira : S.movil, .3, .3), L, { n: Math.max(0, n), tw: 80, velas: true }); }
   movilMesaMO(t, pulsoTP(t, S.movil, S.apaga, .3, .3));
   fadeTo('#000', 1 - seg(t, S.A, S.A + 1.0)); if (t > S.END - 1.2) fadeTo('#000', seg(t, S.END - 1.2, S.END)); }
 /* ---------- la Junta: tienen la imprenta de Villapliego, tapada en un rincón ---------- */

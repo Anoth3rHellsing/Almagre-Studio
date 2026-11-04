@@ -9,14 +9,14 @@ function toallaSueloMO(x, z) { const P = (dx, dz) => PJ(x + dx, -.5, z + dz); fo
 function gorroVuelaMO(t, t0) { const u = clamp((t - t0) / 5), x = PLY_MO.x + u * 900 + Math.sin(u * 9) * 60, z = PLY_MO.z + u * 1300, y = -120 - Math.sin(u * PI) * 260, p = PJ(x, y, z), s = PS(z); if (u <= 0 || u >= 1) return;
   ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.sin(t * 5) * .6 + u * 4); ctx.fillStyle = 'rgb(250,248,240)'; ctx.beginPath(); ctx.moveTo(-26 * s, 8 * s); ctx.lineTo(0, -20 * s); ctx.lineTo(26 * s, 8 * s); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgb(250,200,80)'; ctx.fillRect(-6 * s, -4 * s, 12 * s, 6 * s); ctx.restore(); }
 function scenePlayaMO(t) { T_TP = t; SOL.on = 0; const S = QPLY, P = PLY_MO, gorro = t > S.gorro + 2.2 && t < S.silencio + 2.0;
-  const wide = cEnc(200, 1100, .62, -200, 30, -300, -200), cic = cuTP('cicero', P.x, P.z, .9, { d: 330 }), cicCU = cuTP('cicero', P.x, P.z, 1.25, { d: 260, sy: 80 }), mar = cEnc(600, 1300, .5, -180, 10, -500, -150), solo = cEnc(P.x + 300, 900, .6, -150, 40, -400, -170);
+  const wide = cEnc(200, 1100, .62, -200, 30, -300, -200), cic = cuTP('cicero', P.x, P.z, .9, { d: 330 }), cicCU = cuTP('cicero', P.x, P.z, 1.25, { d: 260, sy: 80 }), mar = cEnc(600, 1300, .5, -180, 10, -500, -150), solo = cEnc(P.x + 300, 900, .6, -60, 40, -400, -360);
   const tel = (win(t, S.hablar - .3, S.cinco) || win(t, S.cinco + 2.6, S.cuelgan + 1.6)) && !win(t, S.novuelvas + 1.6, S.vendido - .2) && !win(t, S.abuelo - .2, S.papel - .2);
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .92)], [S.gorro, wide]])], [S.gorro, cic], [S.mar + 2.4, mar], [S.suena, cic], [S.novuelvas + 1.6, cicCU], [S.vendido, cic], [S.abuelo, cicCU], [S.papel, cic], [S.cinco, cicCU], [S.silencio, solo]]));
   fill('#000');
   drawPlaya(t, { ren: 1, sunset: .15, items: put_ => {
     put_(P.z + 40, () => toallaSueloMO(P.x, P.z));
     const f = { visera: !(t > S.gorro + 2.2 && t < S.silencio + 2.0) ? true : true, gorro, happy: t < S.suena, wide: win(t, S.suena, S.hablar) || win(t, S.novuelvas, S.novuelvas + 2.4), sad: t > S.vendido, mano: win(t, S.suena, S.cuelgan) ? 'movil' : null };
-    vecTP(put_, t, 'cicero', f, P.x, P.z, { flip: false, after: () => { if (t > S.cinco - .4 && t < S.silencio + 6) lagrimaTP('cicero', f, P.x, 0, P.z, t, { side: -1 }); } });
+    vecTP(put_, t, 'cicero', f, P.x, P.z, { flip: false, after: () => { if (t > S.cinco - .4 && t < S.silencio + 6) lagrimaTP('cicero', f, P.x, 0, P.z, t, { side: -1, ex: .24, ey: .3 }); } });
     /* turistas bajo las sombrillas, con su sombrero de paja */
     for (const [id, x, z, i] of [['nora', -300, 1040, 0], ['ivan', 1500, 960, 1], ['lucia', -1300, 1340, 2], ['mateo', 2300, 1240, 3], ['carmen', -2400, 1040, 4]]) { const ff = { happy: true, blink: blinkAt(t, i * 3) }; vecTP(put_, t, id, ff, x, z, { flip: i % 2 === 1, after: () => pajaMO(id, ff, x, 0, z, { flip: i % 2 === 1 }) }); }
     vecTP(put_, t, 'ines', { happy: true }, 900, 1180, { flip: true });
@@ -39,7 +39,7 @@ function scenePaseoMO(t) { T_TP = t; SOL.on = 0; const S = QPAS, enCalle = t < S
   if (enCalle) { /* la calle Almagre: Cícero cruza de izquierda a derecha con la toalla al hombro */
     const u = seg(t, S.A, S.fuente), cx = lerp(1200, 6200, u), cz = 560;
     const track = { ...cEnc(cx + 200, 560, 1.0, -100, 70, -40, -120) }, fer = cuTP('fermin', 2600, 520, .8, { d: 300 }), ines = cEnc(3520, 620, 1.7, -80, 60, 260, -110), vil = cEnc(4900, 900, .85, -120, 50, 0, -140);
-    const vx = lerp(4200, 6400, seg(t, S.villanos - 3, S.cartel + 2)), trk = () => cEnc(cx + 120, 560, 1.9, -70, 70, 160, -100);
+    const vx = lerp(4200, 6400, seg(t, S.villanos - 3, S.cartel + 2)), trk = () => cEnc(cx + 90, 560, 2.6, -60, 80, 300, -90);
     camSet(planoTP(t, [[S.A, trk], [S.fermin - .2, fer], [S.fermin + 2.6, trk], [S.ines - .2, ines], [S.villanos - .2, () => cEnc(vx + 300, 680, 1.3, -90, 60, 100, -120)]]));
     fill('#000');
     calleSinVecinosMO(t, { items: put_ => {
@@ -58,7 +58,7 @@ function scenePaseoMO(t) { T_TP = t; SOL.on = 0; const S = QPAS, enCalle = t < S
     const P = { x: -420, z: 860 }, wide = cEnc(-200, 900, .8, -140, 40, -200, -160), cu = cuTP('cicero', P.x, P.z, 1.15, { d: 280, sy: 80 });
     camSet(planoTP(t, [[S.fuente, wide], [S.llora - .6, cu]]));
     fill('#000');
-    plazaSinHorizonteTP(t, { ren: 1, hour: 17, items: put_ => { const f = { toalla: true, sad: true, blink: t > S.llora + .4 && t < S.llora + 1.0 }; vecTP(put_, t, 'cicero', f, P.x, P.z, { after: () => { if (t > S.llora - .4) lagrimaTP('cicero', f, P.x, 0, P.z, t, { side: -1 }); if (t > S.llora + .6) lagrimaTP('cicero', f, P.x, 0, P.z, t + .9, { side: 1 }); } });
+    plazaSinHorizonteTP(t, { ren: 1, hour: 17, items: put_ => { const f = { toalla: true, sad: true, blink: t > S.llora + .4 && t < S.llora + 1.0 }; vecTP(put_, t, 'cicero', f, P.x, P.z, { after: () => { if (t > S.llora - .4) lagrimaTP('cicero', f, P.x, 0, P.z, t, { side: -1, ex: .24, ey: .3 }); if (t > S.llora + .6) lagrimaTP('cicero', f, P.x, 0, P.z, t + .9, { side: 1, ex: .24, ey: .3 }); } });
       for (const [id, x, z] of [['tetera', 500, 1120], ['lola', 700, 1180], ['pipa', 300, 1150], ['tito', 400, 1170], ['anselmo', 900, 1200], ['nora', -1300, 1200]]) vecTP(put_, t, id, { happy: true }, x, z, { flip: x > 0 }); vecTP(put_, t, 'prospero', { sash: true, happy: true }, PRS_MO.x + 200, PRS_MO.z, { y: PRS_MO.y, flip: true }); } });
     postFx(t, { tone: [255, 220, 196], vig: .55 }); }
   fadeTo('#000', 1 - seg(t, S.A, S.A + .8)); if (t > S.fuente - .5 && t < S.fuente + .5) fadeTo('#000', 1 - Math.abs(t - S.fuente) / .5); }
@@ -72,7 +72,7 @@ function scenePreguntaMO(t) { T_TP = t; SOL.on = 0; const S = QPRE, P = { x: -42
   fill('#000');
   plazaSinHorizonteTP(t, { ren: 1, hour: 17, items: put_ => {
     const f = { toalla: true, sad: t < S.otra || win(t, S.vendida, S.otra + .6), wide: win(t, S.oye, S.oye + 1.6) || win(t, S.yo, S.giran + 1), happy: t > S.otra + .4, mano: yo && t < S.presenta ? 'arriba' : t > S.panuelo + .4 ? 'panuelo' : null };
-    vecTP(put_, t, 'cicero', f, P.x, P.z - sube * 30, { after: () => { if (t > S.vendida && t < S.panuelo + .4) lagrimaTP('cicero', f, P.x, 0, P.z, t, { side: -1 }); } });
+    vecTP(put_, t, 'cicero', f, P.x, P.z - sube * 30, { after: () => { if (t > S.vendida && t < S.panuelo + .4) lagrimaTP('cicero', f, P.x, 0, P.z, t, { side: -1, ex: .24, ey: .3 }); } });
     vecTP(put_, t, 'prospero', { sash: true, happy: !win(t, S.ultimo, S.nongrata) && !win(t, S.vendida, S.otra) }, PRS_MO.x, PRS_MO.z, { y: PRS_MO.y, flip: giran });
     vecTP(put_, t, 'severino', { card: true }, -800, 760, {});
     vecTP(put_, t, 'clemencia', { happy: true }, lerp(240, P.x + 130, seg(t, S.otra + .6, S.panuelo)), lerp(700, P.z - 10, seg(t, S.otra + .6, S.panuelo)), { flip: true });

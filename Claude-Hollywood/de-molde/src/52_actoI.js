@@ -45,12 +45,12 @@ const PUEBLO_MO = [['teo', -760, 560], ['valeria', -640, 600], ['tetera', -500, 
 function plazaGenteMO(put_, t, f = {}, o = {}) { for (const [id, x, z] of PUEBLO_MO) { if ((o.fuera || []).includes(id)) continue; const salta = o.salta ? Math.max(0, Math.sin((t - o.salta) * 9 + x)) * 24 * clamp(1 - (t - o.salta) / 2.4) * (t > o.salta ? 1 : 0) : 0;
     vecTP(put_, t, id, { ...(o.feliz ? { happy: true } : {}), ...(f[id] || {}) }, x, z, { flip: x > PRS_MO.x - 400, y: salta }); } }
 function scenePlazaMO(t) { T_TP = t; SOL.on = 0; const S = QPZA;
-  const wide = cEnc(0, 1300, .78, -260, 40, -200, -220), pros = cuTP('prospero', PRS_MO.x, PRS_MO.z, .75, { d: 420, dx: -20, y: PRS_MO.y }), gente = cEnc(0, 620, 1.0, -90, 60, -100, -120), sev = cuTP('severino', -800, 760, .85, { d: 300 });
+  const wide = cEnc(0, 1300, .78, -260, 40, -200, -220), pros = cuTP('prospero', PRS_MO.x, PRS_MO.z, .75, { d: 420, dx: -20, y: PRS_MO.y }), gente = cEnc(0, 620, 1.0, -90, 60, -100, -120), sev = cuTP('severino', -480, 1000, .85, { d: 220 });
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .9)], [S.pros, wide]])], [S.pros + 1.6, pros], [S.uno, pros], [S.tres + 3.4, sev], [S.manos, pros], [S.alzan, gente]]));
   fill('#000');
   plazaSinHorizonteTP(t, { ren: 1, hour: 11, items: put_ => {
     vecTP(put_, t, 'prospero', { sash: true, happy: true }, PRS_MO.x, PRS_MO.z, { flip: false, y: PRS_MO.y });
-    vecTP(put_, t, 'severino', { card: true }, -800, 760, {});
+    vecTP(put_, t, 'severino', { card: true }, -480, 1000, {});
     plazaGenteMO(put_, t, {}, { feliz: t > S.alzan - .2, salta: t > S.alzan ? S.alzan : null });
   } });
   postFx(t, { tone: [255, 240, 220], vig: .4 });
