@@ -35,7 +35,7 @@ Produce una película, corto, short o intro animada de 0:30 a 18 min, autónoma 
 Si el usuario ya tiene una carpeta con películas anteriores (por ejemplo `Claude-Hollywood/`), esa es la referencia: reutiliza su código y añade ahí lo nuevo al terminar.
 
 ## 0. Antes de empezar
-- **¿Está al día este skill?** Esta copia es la versión **1.34.10** (`sync.py` escribe aquí la de `plugin.json`). Si tienes acceso a la red, lee el campo `version` de la versión publicada: https://raw.githubusercontent.com/Anoth3rHellsing/Claude-Hollywood/main/plugins/sumi-e-canvas-film/.claude-plugin/plugin.json. Si esa URL no responde y hay `gh` con sesión iniciada, prueba `gh api repos/Anoth3rHellsing/Claude-Hollywood/contents/plugins/sumi-e-canvas-film/.claude-plugin/plugin.json --jq .content | base64 -d`. Si la publicada es mayor, **propón al usuario actualizar**: una sola vez por conversación, en una frase y antes de empezar. Si dice que no o no contesta, sigue con la versión que tiene. Sin red, o si la consulta falla, no lo menciones. Nunca actualices sin su permiso. Cómo se actualiza:
+- **¿Está al día este skill?** Esta copia es la versión **1.34.11** (`sync.py` escribe aquí la de `plugin.json`). Si tienes acceso a la red, lee el campo `version` de la versión publicada: https://raw.githubusercontent.com/Anoth3rHellsing/Claude-Hollywood/main/plugins/sumi-e-canvas-film/.claude-plugin/plugin.json. Si esa URL no responde y hay `gh` con sesión iniciada, prueba `gh api repos/Anoth3rHellsing/Claude-Hollywood/contents/plugins/sumi-e-canvas-film/.claude-plugin/plugin.json --jq .content | base64 -d`. Si la publicada es mayor, **propón al usuario actualizar**: una sola vez por conversación, en una frase y antes de empezar. Si dice que no o no contesta, sigue con la versión que tiene. Sin red, o si la consulta falla, no lo menciones. Nunca actualices sin su permiso. Cómo se actualiza:
   - **Claude Code:** `claude plugin marketplace update claude-hollywood` y después `claude plugin update sumi-e-canvas-film@claude-hollywood` (o desde `/plugin`). Luego hay que reiniciar Claude Code.
   - **claude.ai o Claude Desktop:** descargar el zip nuevo (https://github.com/Anoth3rHellsing/Claude-Hollywood/raw/main/dist/sumi-e-canvas-film.zip) y subirlo en **Customize → Skills** en lugar del anterior.
 - Si el pedido incluye diseños o personajes protegidos de una franquicia (escudos/logos oficiales, mascotas, personajes conocidos), no se dibujan: avisa en una frase y sustitúyelos por diseños originales. La historia, nombres y hechizos pueden ir en la narración.
@@ -189,6 +189,8 @@ Banco para verlas sin película: `python mapas/build.py` (`?zona=plaza|playa|res
 | 21 | *Cuac-fu* (short vertical) | el dojo de la cascada (`cuac-fu/`) |
 | 22 | *¿Truco o pato?* (especial de la Noche de Ánimas) | la plaza de noche con los puestos, la Mansión Ulloa por su ámbito, la jaula de Rosa por dentro (`truco-o-pato/`) |
 | 23 | *¡Protesto!* (el primer juicio de Almagre) | la sala de plenos del Ayuntamiento, con plano y contraplano (`protesto/`) |
+| 24 | *De molde* (la imprenta de Almagre) | la imprenta por dentro, la Calle de Molde y Villapliego; la playa con olas y Radio Medialuna en la plaza (`de-molde/`) |
+| 25 | *Gotea otro día* (Ramiro 8) | la copistería con la prensa robada, A.L.M.A. con sus goteras y la Gota espía (`gotea-otro-dia/`) |
 
 Además, la campaña del final de temporada (cuatro shorts verticales con escenas de *Agua pasada*, `campana-final/`). El juego *Archivos de A.G.U.A.* y el arcade viven en su propio repositorio (§7).
 
