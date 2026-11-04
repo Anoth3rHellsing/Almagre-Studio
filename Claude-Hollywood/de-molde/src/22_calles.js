@@ -1,0 +1,86 @@
+/* =====================================================================
+   DE MOLDE · DOS CALLES NUEVAS (fachadas con volumen del motor, 23_fachadas.js)
+   LA CALLE DE MOLDE (o.lugar 'molde'): la calle nueva de Almagre, que sale de la plaza. Fachadas bajas (piedra parda y ladrillo)
+     en z 1500; la Imprenta (Calle de Molde, 1) en x −420…420 con su escaparate, su rótulo y el toldo verde; la placa de la calle
+     en la esquina. Acera de z 1050 a 1500, bordillo y calzada de z 250 a 1050.
+     o.obra (0…1): la calzada a medio hacer (tierra, adoquines apilados, vallas, conos, la hormigonera y el andamio en la fachada);
+     o.night (0…1), o.apagon (0…1: ni farolas ni ventanas; o.vela: luz de velas en el escaparate de la imprenta), o.placa (0…1).
+   VILLAPLIEGO (o.lugar 'villa'): un pueblo lejano y viejo: adoquín, fachadas de piedra, la Imprenta Plomo de 1931 con su rótulo
+     de letras doradas, la parada del autobús; tono sepia (lo pone la escena).
+   Personajes: en la acera, y 0, z 1150…1400; en la calzada, z 500…950.
+   ===================================================================== */
+const CM = { ZF: 1500, ZA: 1050, ZR: 250, X0: -4200, X1: 4200, IMP: { x: -420, w: 840 } };
+const CMX = {};
+function calleMOPaint(lugar) { const R = { };
+  const L = facadeStreet(lugar === 'villa' ? 911 : 901, CM.X0, CM.X1, { z: CM.ZF, styles: ['brownstone', 'tenement', 'brownstone'] });
+  /* la imprenta, en el centro: un edificio a medida (dos plantas, tienda con escaparate y rótulo) */
+  const i = L.findIndex(B => B.x + B.w > CM.IMP.x), B0 = L[i];
+  const imp = { ...B0, x: CM.IMP.x, w: CM.IMP.w, style: 'brownstone', S: { ...FAC_STYLES.brownstone, stoop: false, pediment: false }, nf: 2, seed: lugar === 'villa' ? 931 : 921,
+    shop: { tipo: 'libreria', sign: lugar === 'villa' ? 'Imprenta Plomo · 1931' : 'Imprenta · El Eco de Almagre', col: lugar === 'villa' ? [70, 40, 30] : [36, 70, 52], awning: lugar === 'villa' ? [[120, 40, 34], [236, 220, 180]] : [[50, 110, 76], [236, 232, 214]], props: 'pizarra' },
+    awn: true, escape: false, tower: false };
+  imp.wall = lugar === 'villa' ? [150, 110, 84] : [176, 120, 92];
+  /* quitar lo que pisa a la imprenta y meterla */
+  const out = L.filter(B => B.x + B.w <= CM.IMP.x - 10 || B.x >= CM.IMP.x + CM.IMP.w + 10); out.push(imp); out.sort((a, b) => a.x - b.x);
+  /* que no queden huecos: estira el vecino de cada lado hasta la imprenta */
+  const li = out.indexOf(imp); if (out[li - 1]) out[li - 1].w = CM.IMP.x - out[li - 1].x; if (out[li + 1]) { const d = out[li + 1].x - (CM.IMP.x + CM.IMP.w); out[li + 1].x -= d; out[li + 1].w += d; }
+  for (const B of out) { if (B.S && B.S.floors) B.nf = clamp(B.nf, B.S.floors[0], Math.min(B.S.floors[1], 3)); B.h = (B.GH ?? FAC.GH) + B.nf * B.S.FL + 40; }
+  R.fac = out.map(facadePaint); R.imp = R.fac.find(B => B.seed === imp.seed);
+  return R; }
+function callesMOPaint() {
+  CMX.molde = calleMOPaint('molde'); CMX.villa = calleMOPaint('villa');
+  CMX.acera = matConcrete(1200, 460, { seed: 950, c: [190, 186, 178] }); CMX.aceraV = matConcrete(1200, 460, { seed: 951, c: [172, 160, 146] });
+  CMX.asfalto = matAsphalt(1200, 800, { seed: 952, lineY: 400 }); texShade(CMX.asfalto, [60, 60, 80], .15);
+  CMX.cob = paintCobble(1200, 800, 953); texShade(CMX.cob, [120, 100, 90], .2);
+  CMX.tierra = (() => { const T = tex(1200, 800, .8), g = T.g, r = mulberry32(954); g.fillStyle = 'rgb(150,120,90)'; g.fillRect(0, 0, 1200, 800); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${r() < .5 ? '110,86,62' : '190,160,126'},${.2 + r() * .4})`; g.fillRect(r() * 1200, r() * 800, 2 + r() * 6, 2 + r() * 3); }
+    for (let i = 0; i < 30; i++) { g.strokeStyle = 'rgba(90,70,50,.4)'; g.lineWidth = 6; g.beginPath(); const y = r() * 800; g.moveTo(0, y); g.bezierCurveTo(400, y + 20, 800, y - 20, 1200, y + 10); g.stroke(); } return T; })();
+  CMX.bordillo = matWash(1200, 18, [200, 198, 192], { seed: 955 });
+  CMX.farol = paintFarolPZ();
+  /* la placa de la calle: esmalte azul con borde blanco */
+  CMX.placa = (() => { const T = tex(160, 60, 2.4), g = T.g; g.fillStyle = 'rgb(246,244,236)'; g.fillRect(0, 0, 160, 60); g.fillStyle = 'rgb(30,70,140)'; g.fillRect(4, 4, 152, 52); g.strokeStyle = 'rgb(246,244,236)'; g.lineWidth = 1.5; g.strokeRect(8, 8, 144, 44);
+    g.fillStyle = 'rgb(246,244,236)'; g.font = '700 10px "Space Mono", monospace'; g.textAlign = 'center'; g.fillText('CALLE', 80, 22); g.font = '700 19px "Playfair Display", serif'; g.fillText('de Molde', 80, 44); return T; })();
+  CMX.parada = (() => { const S = spr([-40, -280, 40, 4], 1.4), g = S.g; g.fillStyle = 'rgb(60,60,66)'; g.fillRect(-3, -240, 6, 240); g.fillStyle = 'rgb(220,180,60)'; g.beginPath(); g.arc(0, -250, 30, 0, TAU); g.fill(); g.fillStyle = 'rgb(40,36,30)'; g.font = '700 26px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BUS', 0, -249); g.fillStyle = 'rgb(240,236,226)'; g.fillRect(-26, -210, 52, 40); g.fillStyle = 'rgb(40,36,30)'; g.font = '700 11px "Space Mono", monospace'; g.fillText('L12', 0, -198); g.fillText('ALMAGRE', 0, -182); return S; })();
+}
+LOAD_MO.push(['Trazando la Calle de Molde…', () => callesMOPaint()]);
+/* ---------- las cosas de la obra ---------- */
+function vallaMO(x, z) { const s = PS(z), a = PJ(x - 90, -100, z), b = PJ(x + 90, -60, z); for (const dx of [-80, 80]) { const p = PJ(x + dx, 0, z); ctx.fillStyle = 'rgb(60,60,64)'; ctx.fillRect(p[0] - 3 * s, a[1], 6 * s, p[1] - a[1]); }
+  for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? 'rgb(240,236,226)' : 'rgb(220,60,40)'; ctx.fillRect(a[0] + (b[0] - a[0]) * k / 6, a[1], (b[0] - a[0]) / 6 + 1, b[1] - a[1]); } }
+function conoMO(x, z) { const s = PS(z), p = PJ(x, 0, z); ctx.fillStyle = 'rgb(240,110,40)'; ctx.beginPath(); ctx.moveTo(p[0] - 14 * s, p[1]); ctx.lineTo(p[0] - 3 * s, p[1] - 56 * s); ctx.lineTo(p[0] + 3 * s, p[1] - 56 * s); ctx.lineTo(p[0] + 14 * s, p[1]); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgb(246,244,236)'; ctx.fillRect(p[0] - 9 * s, p[1] - 30 * s, 18 * s, 7 * s); ctx.fillStyle = 'rgb(50,50,54)'; ctx.fillRect(p[0] - 18 * s, p[1] - 4 * s, 36 * s, 4 * s); }
+function adoquinesMO(x, z, n = 4) { for (let k = 0; k < n; k++) box3({ x0: x - 70 + k * 6, x1: x + 70 - k * 6, y0: -(k + 1) * 18, y1: -k * 18, z0: z, z1: z + 80 - k * 6 }, { front: [130, 124, 118], top: [160, 152, 144], left: [110, 104, 98], right: [110, 104, 98] }); }
+function hormigoneraMO(t, x, z) { const s = PS(z), p = PJ(x, -70, z), a = t * 2.2; ctx.fillStyle = 'rgb(60,60,64)'; const q = PJ(x - 60, 0, z), q2 = PJ(x + 60, 0, z); ctx.fillRect(q[0], p[1], 4 * s, q[1] - p[1]); ctx.fillRect(q2[0], p[1], 4 * s, q2[1] - p[1]);
+  ctx.save(); ctx.translate(p[0], p[1] - 30 * s); ctx.rotate(-.5); ctx.fillStyle = 'rgb(236,160,50)'; ctx.beginPath(); ctx.ellipse(0, 0, 60 * s, 46 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(200,120,30)'; for (let k = 0; k < 4; k++) { const u = ((a / TAU * 4 + k) % 4) / 4; ctx.fillRect(-60 * s + u * 120 * s, -40 * s, 4 * s, 80 * s); } ctx.fillStyle = 'rgb(60,56,52)'; ctx.beginPath(); ctx.ellipse(56 * s, 0, 12 * s, 26 * s, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+/* el andamio delante de una fachada: tubos y tablones, con una lona */
+function andamioMO(x0, x1, z, h) { const s = PS(z); ctx.strokeStyle = 'rgb(150,154,160)'; ctx.lineWidth = Math.max(1, 5 * s);
+  for (let x = x0; x <= x1; x += 200) { const a = PJ(x, 0, z), b = PJ(x, -h, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  for (let y = 200; y <= h; y += 200) { const a = PJ(x0, -y, z), b = PJ(x1, -y, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.fillStyle = 'rgb(176,140,90)'; ctx.fillRect(a[0], a[1] - 3 * s, b[0] - a[0], 7 * s); }
+  for (let x = x0; x < x1; x += 200) { const a = PJ(x, 0, z), b = PJ(x + 200, -200, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
+/* ---------- la calle en t ---------- */
+function drawCalleMO(t, o = {}) {
+  lightsBegin(); T0(); const villa = o.lugar === 'villa', D = villa ? CMX.villa : CMX.molde, N = clamp(o.night ?? 0), ap = clamp(o.apagon ?? 0), ob = villa ? 0 : clamp(o.obra ?? 0);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const sk = ctx.createLinearGradient(0, 0, 0, H * .7); sk.addColorStop(0, cssc(mixc(villa ? [170, 180, 196] : [120, 172, 222], [12, 16, 36], N))); sk.addColorStop(1, cssc(mixc(villa ? [236, 220, 196] : [238, 228, 210], [40, 40, 80], N))); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
+  if (N > .3) for (let i = 0; i < 70; i++) { const p = PJ(CAM.x + (hsh(i, 1) - .5) * 30000, -3000 - hsh(i, 2) * 6000, 20000); ctx.fillStyle = `rgba(255,255,240,${(N - .3) * (.4 + .6 * hsh(i, 3)) * (1 + ap)})`; ctx.fillRect(p[0], p[1], 1.6, 1.6); }
+  if (N < .7) nubesVivas(t, { y0: .02, y1: .2, n: 5, a: .45 * (1 - N), seed: villa ? 9 : 4 });
+  /* suelo: acera, bordillo y calzada (asfalto nuevo, adoquín en Villapliego, tierra en obras) */
+  for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200;
+    hplane(villa ? CMX.aceraV : CMX.acera, a, b, CM.ZA, CM.ZF, 0); vplane(CMX.bordillo, [a, CM.ZA], [b, CM.ZA], 0, 14); hplane(villa ? CMX.cob : CMX.asfalto, a, b, CM.ZR - 600, CM.ZA, 14);
+    if (ob > .01) { ctx.save(); ctx.globalAlpha = ob; hplane(CMX.tierra, a, b, CM.ZR - 600, CM.ZA, 13); ctx.restore(); } }
+  facadesDraw(D.fac, t, { night: N * (1 - ap), lod: 'auto', litP: .45 * (1 - ap) });
+  /* la placa de la calle, en la esquina del edificio de la izquierda de la imprenta */
+  if (!villa && (o.placa ?? 1) > .01) put(CM.ZF - 3, () => { ctx.save(); ctx.globalAlpha = o.placa ?? 1; vplane(CMX.placa, [CM.IMP.x - 260, CM.ZF - 3], [CM.IMP.x - 100, CM.ZF - 3], -360, -300, { n: 1 }); ctx.restore(); });
+  /* la luz de las velas en el escaparate de la imprenta (en el apagón) */
+  if ((o.vela ?? 0) > .01) put(CM.ZF - 4, () => { const p = PJ(CM.IMP.x + CM.IMP.w / 2, -160, CM.ZF - 4), s = PS(CM.ZF); for (let i = 0; i < 3; i++) { const q = PJ(CM.IMP.x + 200 + i * 220, -120, CM.ZF - 4); LGT(q[0], q[1], 260 * s, '255,170,90', .45 * o.vela * (1 + Math.sin(t * 9 + i) * .08)); } LGT(p[0], PJ(0, 0, CM.ZA + 200)[1], 700 * s, '255,170,90', .25 * o.vela); });
+  /* farolas nuevas en la acera */
+  if (!villa) for (const x of [-2400, -1000, 1000, 2400]) put(CM.ZA + 60, () => { bill(CMX.farol, x, 0, CM.ZA + 60); if (N > .05 && ap < .5) { const p = PJ(x, -390, CM.ZA + 60), s = PS(CM.ZA + 60); LGT(p[0], p[1], 300 * s, '255,214,150', .55 * N * (1 - ap)); LGT(p[0], PJ(x, 0, CM.ZA + 60)[1], 260 * s, '255,214,150', .35 * N * (1 - ap)); } });
+  if (villa) put(CM.ZA + 40, () => bill(CMX.parada, 900, 0, CM.ZA + 40));
+  /* la obra */
+  if (ob > .01) { ctx.globalAlpha = 1;
+    put(CM.ZF - 30, () => andamioMO(CM.IMP.x + CM.IMP.w + 60, CM.IMP.x + CM.IMP.w + 860, CM.ZF - 30, 800 * ob));
+    for (const [x, z] of [[-1500, 980], [-1100, 990], [1300, 990], [1700, 980]]) put(z, () => vallaMO(x, z));
+    for (const [x, z] of [[-700, 900], [-300, 920], [500, 880], [900, 930]]) put(z, () => conoMO(x, z));
+    put(700, () => adoquinesMO(-2000, 700)); put(640, () => adoquinesMO(1900, 640, 3)); put(820, () => hormigoneraMO(t, 2400, 820)); }
+  if (o.items) o.items(put, t);
+  flush();
+  if (o.fx) o.fx(t);
+  if (N > .02) tint(ap > .5 ? '34,40,90' : '50,60,120', (ap > .5 ? .58 : .5) * N);
+  lightsComp(0);
+}
