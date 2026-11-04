@@ -9,16 +9,17 @@ function toallaSueloMO(x, z) { const P = (dx, dz) => PJ(x + dx, -.5, z + dz); fo
 function gorroVuelaMO(t, t0) { const u = clamp((t - t0) / 5), x = PLY_MO.x + u * 900 + Math.sin(u * 9) * 60, z = PLY_MO.z + u * 1300, y = -120 - Math.sin(u * PI) * 260, p = PJ(x, y, z), s = PS(z); if (u <= 0 || u >= 1) return;
   ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.sin(t * 5) * .6 + u * 4); ctx.fillStyle = 'rgb(250,248,240)'; ctx.beginPath(); ctx.moveTo(-26 * s, 8 * s); ctx.lineTo(0, -20 * s); ctx.lineTo(26 * s, 8 * s); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgb(250,200,80)'; ctx.fillRect(-6 * s, -4 * s, 12 * s, 6 * s); ctx.restore(); }
 function scenePlayaMO(t) { T_TP = t; SOL.on = 0; const S = QPLY, P = PLY_MO, gorro = t > S.gorro + 2.2 && t < S.silencio + 2.0;
-  const wide = cEnc(200, 1100, .62, -200, 30, -300, -200), cic = cuTP('cicero', P.x, P.z, .9, { d: 330 }), cicCU = cuTP('cicero', P.x, P.z, 1.25, { d: 260, sy: 80 }), mar = cEnc(600, 1300, .5, -180, 10, -500, -150), solo = cEnc(P.x + 300, 900, .6, -60, 40, -400, -360);
+  const wide = cEnc(200, 1300, .62, -120, 40, 460, -230), cic = cuTP('cicero', P.x, P.z, .9, { d: 330 }), cicCU = cuTP('cicero', P.x, P.z, 1.25, { d: 260, sy: 80 }), mar = cEnc(500, 2600, .5, -30, 80, 1560, -75), solo = cEnc(P.x + 300, 1200, .5, -80, 60, 470, -260);
   const tel = (win(t, S.hablar - .3, S.cinco) || win(t, S.cinco + 2.6, S.cuelgan + 1.6)) && !win(t, S.novuelvas + 1.6, S.vendido - .2) && !win(t, S.abuelo - .2, S.papel - .2);
-  camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .92)], [S.gorro, wide]])], [S.gorro, cic], [S.mar + 2.4, mar], [S.suena, cic], [S.novuelvas + 1.6, cicCU], [S.vendido, cic], [S.abuelo, cicCU], [S.papel, cic], [S.cinco, cicCU], [S.silencio, solo]]));
+  camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .92)], [S.gorro, wide]])], [S.gorro, cic], [S.mar - .3, mar], [S.suena - .3, cic], [S.novuelvas + 1.6, cicCU], [S.vendido, cic], [S.abuelo, cicCU], [S.papel, cic], [S.cinco, cicCU], [S.silencio, solo], [S.silencio + 2.2, mar]]));
   fill('#000');
   drawPlaya(t, { ren: 1, sunset: .15, items: put_ => {
     put_(P.z + 40, () => toallaSueloMO(P.x, P.z));
+    olasMO(put_, t, { sunset: .15 }); playaVidaMO(put_, t);
     const f = { visera: !(t > S.gorro + 2.2 && t < S.silencio + 2.0) ? true : true, gorro, happy: t < S.suena, wide: win(t, S.suena, S.hablar) || win(t, S.novuelvas, S.novuelvas + 2.4), sad: t > S.vendido, mano: win(t, S.suena, S.cuelgan) ? 'movil' : null };
     vecTP(put_, t, 'cicero', f, P.x, P.z, { flip: false, after: () => { if (t > S.cinco - .4 && t < S.silencio + 6) lagrimaTP('cicero', f, P.x, 0, P.z, t, { side: -1, ex: .24, ey: .3 }); } });
     /* turistas bajo las sombrillas, con su sombrero de paja */
-    for (const [id, x, z, i] of [['nora', -300, 1040, 0], ['ivan', 1500, 960, 1], ['lucia', -1300, 1340, 2], ['mateo', 2300, 1240, 3], ['carmen', -2400, 1040, 4]]) { const ff = { happy: true, blink: blinkAt(t, i * 3) }; vecTP(put_, t, id, ff, x, z, { flip: i % 2 === 1, after: () => pajaMO(id, ff, x, 0, z, { flip: i % 2 === 1 }) }); }
+    for (const [id, x, z, i] of [['nora', -300, 1040, 0], ['ivan', 1100, 960, 1], ['lucia', -1250, 1240, 2], ['mateo', 2900, 1240, 3], ['carmen', -2500, 1100, 4]]) { const ff = { happy: true, blink: blinkAt(t, i * 3) }; vecTP(put_, t, id, ff, x, z, { flip: i % 2 === 1, after: () => pajaMO(id, ff, x, 0, z, { flip: i % 2 === 1 }) }); }
     vecTP(put_, t, 'ines', { happy: true }, 900, 1180, { flip: true });
     if (t > S.silencio + 2.0) put_(P.z + 200, () => gorroVuelaMO(t, S.silencio + 2.0));
   } });
@@ -37,20 +38,21 @@ function cartelManosMO(t, a) { if (a < .01) return; const k = insK(), w = 620 * 
   ctx.restore(); T0(); }
 function scenePaseoMO(t) { T_TP = t; SOL.on = 0; const S = QPAS, enCalle = t < S.fuente;
   if (enCalle) { /* la calle Almagre: Cícero cruza de izquierda a derecha con la toalla al hombro */
-    const u = seg(t, S.A, S.fuente), cx = lerp(1200, 6200, u), cz = 560;
-    const track = { ...cEnc(cx + 200, 560, 1.0, -100, 70, -40, -120) }, fer = cuTP('fermin', 2600, 520, .8, { d: 300 }), ines = cEnc(3520, 620, 1.7, -80, 60, 260, -110), vil = cEnc(4900, 900, .85, -120, 50, 0, -140);
-    const vx = lerp(4200, 6400, seg(t, S.villanos - 3, S.cartel + 2)), trk = () => cEnc(cx + 90, 560, 2.6, -60, 80, 300, -90);
+    const u = seg(t, S.A, S.fuente), cx = lerp(7000, 12200, u), cz = 560;
+    const track = { ...cEnc(cx + 200, 560, 1.0, -100, 70, -40, -120) }, fer = cuTP('fermin', 7900, 520, .8, { d: 300 }), ines = cEnc(8820, 620, 1.7, -80, 60, 260, -110);
+    const vx = lerp(9500, 11700, seg(t, S.villanos - 3, S.cartel + 2)), trk = () => cEnc(cx + 90, 560, 2.6, -60, 80, 300, -90);
     camSet(planoTP(t, [[S.A, trk], [S.fermin - .2, fer], [S.fermin + 2.6, trk], [S.ines - .2, ines], [S.villanos - .2, () => cEnc(vx + 300, 680, 1.3, -90, 60, 100, -120)]]));
     fill('#000');
-    calleSinVecinosMO(t, { items: put_ => {
+    calleSinVecinosMO(t, { sinTrafico: true, items: put_ => {
       vecTP(put_, t, 'cicero', { toalla: true, sad: true, ...andarTP(t, .42) }, cx, cz, {});
       /* Fermín con su casco y su pala; Inés de socorrista; Mateo pintando una farola; Carmen con su paraguas de guía */
-      { const f = { happy: true, legL: Math.floor(t * 2) % 2 }; vecTP(put_, t, 'fermin', f, 2600, 520, { flip: true, after: () => cascoMO('fermin', f, 2600, 0, 520, { flip: true }) }); put_(519, () => { const p = PJ(2660, -60, 519), q = PJ(2700, 0, 519), s = PS(519); ctx.strokeStyle = 'rgb(120,80,50)'; ctx.lineWidth = 4 * s; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.fillStyle = 'rgb(140,144,150)'; ctx.fillRect(q[0] - 10 * s, q[1] - 6 * s, 20 * s, 10 * s); }); }
-      vecTP(put_, t, 'ines', { happy: true }, 3420, 600, { flip: true, after: () => { const C = coronaTP('ines', { happy: true }, 3420, 0, 600, { flip: true }); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(220,40,40)'; ctx.fillRect(C.x - C.w * C.cell * .3, C.y + C.h * C.cell * .55, C.w * C.cell * .6, C.cell * 3); ctx.restore(); T0(); } });
-      vecTP(put_, t, 'mateo', { happy: true }, 3620, 640, { flip: true, after: () => cascoMO('mateo', { happy: true }, 3620, 0, 640, { flip: true }) });
+      { const f = { happy: true, legL: Math.floor(t * 2) % 2 }; vecTP(put_, t, 'fermin', f, 7900, 520, { flip: true, after: () => cascoMO('fermin', f, 7900, 0, 520, { flip: true }) }); put_(519, () => { const p = PJ(7960, -60, 519), q = PJ(8000, 0, 519), s = PS(519); ctx.strokeStyle = 'rgb(120,80,50)'; ctx.lineWidth = 4 * s; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.fillStyle = 'rgb(140,144,150)'; ctx.fillRect(q[0] - 10 * s, q[1] - 6 * s, 20 * s, 10 * s); }); }
+      vecTP(put_, t, 'ines', { happy: true }, 8720, 600, { flip: true, after: () => { const C = coronaTP('ines', { happy: true }, 8720, 0, 600, { flip: true }); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(220,40,40)'; ctx.fillRect(C.x - C.w * C.cell * .3, C.y + C.h * C.cell * .55, C.w * C.cell * .6, C.cell * 3); ctx.restore(); T0(); } });
+      vecTP(put_, t, 'mateo', { happy: true }, 8920, 640, { flip: true, after: () => cascoMO('mateo', { happy: true }, 8920, 0, 640, { flip: true }) });
+      obrasCalleMO(put_, t);
       /* los antiguos villanos, en fila hacia la presa, con casco */
-      for (const [id, i] of [['beige', 0], ['tempano', 1], ['tarifa', 2]]) { const v = seg(t, S.villanos - 3 + i * .3, S.cartel + 2), x = lerp(4200 + i * 220, 6400 + i * 220, v), z = 680; const f = { happy: true, ...andarTP(t + i * .1) }; vecTP(put_, t, id, f, x, z, { after: () => cascoMO(id, f, x, 0, z, {}) }); }
-      { const v = seg(t, S.villanos - 3 + .9, S.cartel + 2), x = lerp(4860, 7060, v); put_(680, () => baronDraw(t, x, 100, 680, { talk: hablaTP('secamanos', t) }, {})); }
+      for (const [id, i] of [['beige', 0], ['tempano', 1], ['tarifa', 2]]) { const v = seg(t, S.villanos - 3 + i * .3, S.cartel + 2), x = lerp(9500 + i * 220, 11700 + i * 220, v), z = 680; const f = { happy: true, ...andarTP(t + i * .1) }; vecTP(put_, t, id, f, x, z, { after: () => cascoMO(id, f, x, 0, z, {}) }); }
+      { const v = seg(t, S.villanos - 3 + .9, S.cartel + 2), x = lerp(10160, 12360, v); put_(680, () => baronDraw(t, x, 100, 680, { talk: hablaTP('secamanos', t) }, {})); }
     } });
     postFx(t, { tone: [255, 232, 206], vig: .5 });
     cartelManosMO(t, pulsoTP(t, S.cartel, S.fuente, .3, .3));

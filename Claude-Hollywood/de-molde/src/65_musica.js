@@ -102,10 +102,24 @@ function filmEventsMO() {
   /* EL PRIMER EJEMPLAR: la caja registradora del quiosco; la moneda que cae; «Seis»: dos notas */
   temaCiceroMO(E, QCIE.A + .4, QCIE.END - .4, { v: .5, caja2: true, cuerdas: .3 }); at(QCIE.paga, a => { tone(2600, a, .1, .05, 'square'); tone(1300, a + .1, .3, .04, 'sine'); }); at(QCIE.junta + .7, a => { tone(2093, a, .4, .06, 'sine'); tone(3136, a + .02, .3, .03, 'sine'); thump(a, .2, 600); });
   at(QCIE.lee, a => paperFlip(a, 1)); motivoTP(E, 'prospero', QCIE.bienvenido, .6);
+  /* RADIO MEDIALUNA: la sintonía (el motivo de Lola), el pop bajito; el periódico (papel); el contador: un arpegio que sube; la calle con sus radios: el tema en caja de música */
+  at(QRAD.A + .4, a => { for (let k = 0; k < 4; k++) tone(880 + k * 220, a + k * .09, .08, .04, 'square'); }); motivoTP(E, 'lola', QRAD.holi - .4, .7); temaCiceroMO(E, QRAD.holi + 1.8, QRAD.oyentes, { v: .32, caja2: true, clics: false, acordeon: false, piano: true });
+  at(QRAD.hoja, a => paperFlip(a, 1.3)); for (let k = 0; k < 10; k++) at(QRAD.oyentes + k * .22, a => mbox(72 + [0, 2, 4, 5, 7, 9, 11, 12, 14, 16][k], a, .6)); at(QRAD.oyentes + 2.3, a => { vitoresTP(a, 1.6, .6); campanaTP(84, a, .4); });
+  temaCiceroMO(E, QRAD.senor, QRAD.END, { v: .5, caja2: true, cuerdas: .4 });
+  /* LA COLA: el tema con caja, alegre; la caja registradora en cada compra; «Se acabaron»: un boing; «el doble»: el motivo de Próspero */
+  temaCiceroMO(E, QCOL.A + .4, QCOL.acabaron - .2, { v: .55, caja: true, cuerdas: .3 }); for (let k = 0; k < 7; k++) at(QCOL.cola + 1 + k * 1.9, a => { tone(2600, a, .08, .035, 'square'); tone(1300, a + .08, .2, .03, 'sine'); });
+  at(QCOL.acabaron, a => boing(a, .5)); motivoTP(E, 'prospero', QCOL.doble, .6);
   /* LO AGRIDULCE: el tema solo de piano, despacio, en menor; las letras que vuelven a su cajetín (un clic cada una) */
   temaCiceroMO(E, QAGR.A + .8, QAGR.movil + 2, { v: .45, menor: true, vel: .6, acordeon: false, piano: false, clics: false });
   for (let k = 0; k < 22; k++) at(QAGR.compone + k * .18, a => clicTipoMO(a, .9)); for (let k = 0; k < 22; k++) at(QAGR.distribuye + k * .38, a => clicTipoMO(a, .7 + (k % 3) * .1));
-  at(QAGR.apaga + .8, a => { noiseHit(a, .04, { type: 'bandpass', f: 1500, vol: .05 }); tone(60, a, .3, .03, 'sine'); }); at(QAGR.apaga + 1.4, a => { for (const n of [53, 58, 62]) piano(n, a, .4); });
+  at(QAGR.toc, a => tocTP(a, 1.1));
+  /* LA PUERTA: el farol; el tema suave; «nadie se queda en la calle»: el acorde mayor con cuerdas */
+  temaCiceroMO(E, QPUE.A + .6, QPUE.nadie, { v: .3, acordeon: false, piano: true, clics: false, vel: .8 }); at(QPUE.nadie + .4, a => { pad([53, 57, 60, 65], a, 4, .3); campanaTP(77, a, .4); });
+  temaCiceroMO(E, QPUE.pagado, QPUE.END, { v: .42, cuerdas: .6, clics: false });
+  /* EL HOTEL MEDIALUNA: la campanilla del mostrador; la llave; el bordado (caja de música); «Gracias, Almagre»: el tema entero; la ventana que se enciende */
+  at(QHOT.entra, a => { tone(2093, a, .6, .05, 'sine'); tone(3136, a + .01, .4, .02, 'sine'); }); at(QHOT.llave + 1.2, a => { tone(2600, a, .1, .04, 'square'); tone(3200, a + .1, .1, .03, 'square'); });
+  temaCiceroMO(E, QHOT.entra + .4, QHOT.bordado, { v: .4, caja2: true, clics: false, acordeon: false, piano: true }); for (let k = 0; k < 6; k++) at(QHOT.bordado + k * .5, a => mbox([77, 76, 74, 72, 74, 77][k], a, .6));
+  temaCiceroMO(E, QHOT.gracias, QHOT.END + .6, { v: .65, cuerdas: .9, clics: true, caja: false }); at(QHOT.ventana + 1.2, a => { campanaTP(84, a, .5); for (const n of [65, 69, 72, 77]) lead(n, a, 3, .1, 'sawtooth'); });
   /* LA JUNTA: el órgano; el cajón */ villain(E, QJUN.A + .2, QJUN.cajon, .35); at(QJUN.cajon + .2, a => { noiseHit(a, .3, { type: 'bandpass', f: 400, vol: .1 }); thump(a + .25, .7, 90); });
   /* EL CARTEL: el golpe de la prensa y el tema entero */ at(QCAR.A + .4, a => prensaGolpeMO(a, 1.2)); temaCiceroMO(E, QCAR.A + 1.0, QCAR.END - 1.2, { v: .7, caja: true, cuerdas: .7 });
   return E;
@@ -114,7 +128,7 @@ function filmAudioInitMO() { AU.vol = 2.95;
   auBed('room', AU.brown, 'lowpass', 180, .5); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('gente', AU.brown, 'bandpass', 700, .9); auBed('mar', AU.brown, 'lowpass', 600, .4);
   auBed('calle', AU.brown, 'bandpass', 380, .7); auBed('viento', AU.white, 'bandpass', 500, .4); auBed('fuente', AU.white, 'bandpass', 1800, .5); auBed('velas', AU.brown, 'lowpass', 120, .5); }
 function lugarMO(t) { const L = [[QPRO.END, 'villa'], [QTTL.END, 'tit'], [QKIO.END, 'calle'], [QBUS.END, 'plaza'], [QPLY.END, 'mar'], [QPAS.fuente, 'calle'], [QPRE.END, 'plaza'], [QOBR.dia3, 'imprenta'], [QOBR.END, 'molde'],
-    [QPRS.END, 'presa'], [QAPA.END, 'noche'], [QIMP.END, 'velas'], [QREP.lee - .4, 'noche'], [QREP.END, 'noche'], [QAMA.luces, 'presa'], [QAMA.END, 'plaza'], [QCIE.END, 'molde'], [QAGR.END, 'imprenta'], [QJUN.END, 'junta']];
+    [QPRS.END, 'presa'], [QAPA.END, 'noche'], [QIMP.END, 'velas'], [QREP.lee - .4, 'noche'], [QREP.END, 'noche'], [QAMA.luces, 'presa'], [QAMA.END, 'plaza'], [QCIE.END, 'molde'], [QRAD.escuchan, 'imprenta'], [QRAD.END, 'calle'], [QCOL.END, 'molde'], [QAGR.END, 'imprenta'], [QPUE.END, 'noche'], [QHOT.ventana, 'imprenta'], [QHOT.END, 'noche'], [QJUN.END, 'junta']];
   for (const [b, n] of L) if (t < b) return n; return 'fin'; }
 /* los ambientes, muy por debajo de la música (la lección de «¿Truco o pato?») */
 const AMB_MO = .12;

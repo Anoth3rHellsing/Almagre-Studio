@@ -125,8 +125,35 @@ SCENES = [
    P(3.2, 'lee'), L('anselmo', 'Ya lo he leído entero. Por si acaso.', 'normal', H, k='leido'), P(1.0, 'junta'),
    L('cicero', 'Seis.', 'normal', {}, k='seis'), L('cicero', 'Vamos subiendo.', 'normal', H, hold=.6),
    L('prospero', 'Bienvenido a Almagre, señor Plomo.', 'normal', H, k='bienvenido', hold=.6), P(2.0)]),
- # lo agridulce: de noche, solo
- ('QAGR', .8, [R('23:00', 'LA IMPRENTA', '#b8c8ff'), P(4.0, 'compone'), P(4.4, 'mira'), P(9.0, 'distribuye'), P(4.0, 'movil'), P(3.6, 'apaga'), P(1.0)]),
+ # la radio: Lola lee El Eco al aire desde el estudio nuevo de Radio Medialuna, en la plaza
+ ('QRAD', .8, [R('10:00', 'RADIO MEDIALUNA 88.8 · PLAZA MAYOR', '#ffb0d8'), P(2.8),
+   L('lola', '¡Holiii, Almagre! Radio Medialuna, desde la plaza.', 'prisa', H, k='holi'),
+   L('lola', 'Hoy, por primera vez en mi vida, os leo el periódico.', 'normal', H, k='leo'),
+   L('lola', 'El Eco de Almagre. Compuesto a mano. Literal.', 'normal', H, k='literal'), P(1.0, 'hoja'),
+   L('lola', '¡Almagre se enciende sola! ¡Qué titular, por favor!', 'prisa', H, k='titular'), P(2.4, 'oyentes'),
+   L('lola', 'Lo hace un señor de Villapliego. En la Calle de Molde, uno.', 'normal', H, k='senor'),
+   L('lola', 'Corred, que vuelan.', 'prisa', H, k='corred', hold=.6), P(2.8, 'escuchan'), P(.6)]),
+ # la cola: todo Almagre compra el periódico
+ ('QCOL', .6, [R('13:00', 'CALLE DE MOLDE, 1', '#ffe08a'), P(2.8, 'cola'),
+   L('teo', '¡Dos, por favor! Uno es para la cocina.', 'prisa', H, k='teo'),
+   L('tetera', 'Uno para mí, cielo. Y otro para Beige, que lo ordena.', 'normal', H, k='tetera'),
+   L('fermin', '¿Sale mi foto?', 'normal', W_, k='fermin'), L('cicero', 'Sale su pala.', 'normal', H), L('fermin', '...Me vale.', 'normal', H, hold=.4),
+   L('pipa', '¡La A de ALMAGRE la puse yo!', 'prisa', H, k='pipa'), P(2.6, 'pila'),
+   L('cicero', 'Se acabaron.', 'normal', W_, k='acabaron'), L('prospero', 'Pues mañana, el doble.', 'normal', H, k='doble', hold=.6), P(1.6)]),
+ # lo agridulce: de noche, solo; y alguien llama a la puerta
+ ('QAGR', .8, [R('23:00', 'LA IMPRENTA', '#b8c8ff'), P(4.0, 'compone'), P(4.4, 'mira'), P(9.0, 'distribuye'), P(4.0, 'movil'), P(2.6, 'toc'), P(1.2)]),
+ # la puerta: los vecinos, con Doña Paz
+ ('QPUE', .6, [P(1.6, 'abre'),
+   L('paz', 'Buenas noches, mijo. ¿Dónde va a dormir usted?', 'normal', {}, k='paz'),
+   L('cicero', '...Aquí. Entre las letras.', 'bajito', S_, k='aqui'), L('anselmo', 'Eso nos parecía.', 'normal', {}, k='anselmo'),
+   L('paz', 'En Almagre nadie se queda en la calle.', 'lento', H, k='nadie', hold=.6),
+   L('carmen', 'Lo hemos pagado entre todos.', 'normal', H, k='pagado'), L('teo', 'Una moneda cada uno, de lo del periódico.', 'normal', H),
+   L('cicero', '...¿Con mi periódico?', 'bajito', W_, k='mi'), L('anselmo', 'Con el nuestro.', 'normal', H, k='nuestro', hold=.6), P(1.4)]),
+ # el Hotel Medialuna
+ ('QHOT', .8, [R('23:40', 'HOTEL MEDIALUNA', '#ffc890'), P(2.8, 'entra'),
+   L('paz', 'Habitación cinco. La de la ventana al mar.', 'normal', H, k='llave'),
+   L('cicero', 'Yo... no sé cómo...', 'bajito', S_, k='nose'), L('paz', 'Pues no lo sepa. Duerma.', 'lento', H, k='duerma', hold=.6), P(3.4, 'bordado'),
+   L('cicero', 'Gracias, Almagre.', 'lento', H, k='gracias', hold=.8), P(6.4, 'ventana'), P(1.0)]),
  ('QJUN', .8, [L('junta', 'Compramos la imprenta de Villapliego.', 'lento', k='compra'), L('junta', '¿Y el impresor?', 'lento'), L('junta', '...En Almagre.', 'lento', k='almagre'),
    L('junta', 'Imprimiendo.', 'lento', k='impr', hold=.6), P(1.4, 'cajon'), P(1.4)]),
  ('QCAR', 0, [P(16.0)]),

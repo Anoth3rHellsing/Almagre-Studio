@@ -40,7 +40,21 @@ function callesMOPaint() {
     g.fillStyle = 'rgb(246,244,236)'; g.font = '700 10px "Space Mono", monospace'; g.textAlign = 'center'; g.fillText('CALLE', 80, 22); g.font = '700 19px "Playfair Display", serif'; g.fillText('de Molde', 80, 44); return T; })();
   CMX.parada = (() => { const S = spr([-40, -280, 40, 4], 1.4), g = S.g; g.fillStyle = 'rgb(60,60,66)'; g.fillRect(-3, -240, 6, 240); g.fillStyle = 'rgb(220,180,60)'; g.beginPath(); g.arc(0, -250, 30, 0, TAU); g.fill(); g.fillStyle = 'rgb(40,36,30)'; g.font = '700 26px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BUS', 0, -249); g.fillStyle = 'rgb(240,236,226)'; g.fillRect(-26, -210, 52, 40); g.fillStyle = 'rgb(40,36,30)'; g.font = '700 11px "Space Mono", monospace'; g.fillText('L12', 0, -198); g.fillText('ALMAGRE', 0, -182); return S; })();
 }
-LOAD_MO.push(['Trazando la Calle de Molde…', () => callesMOPaint()]);
+LOAD_MO.push(['Amueblando las ventanas de Almagre…', () => interiorAtlas(INT_TIPOS.concat(INT_TIENDAS))], ['Trazando la Calle de Molde…', () => callesMOPaint()]);
+/* ---------- la vida de la calle: vecinos que pasean (función de t, sin estado), una terraza, palomas y un gato ---------- */
+const PASEAN_MO = Array.from({ length: 14 }, (_, i) => ({ id: ['mateo', 'ines', 'lucia', 'anselmo', 'carmen', 'ivan', 'nora'][i % 7], x0: -3600 + i * 560 + hsh(i, 1) * 300, z: 1180 + hsh(i, 2) * 260, dir: hsh(i, 3) < .5 ? 1 : -1, v: 50 + hsh(i, 4) * 50 }));
+function paseantesMO(put_, t, o = {}) { for (const [i, N] of PASEAN_MO.entries()) { if (o.n && i >= o.n) break; const span = 8400, x = ((N.x0 + 4200 + N.dir * N.v * t) % span + span) % span - 4200; if (Math.abs(x - CAM.x) > 3000) continue; if (o.evita && Math.abs(x - o.evita[0]) < 160 && Math.abs(N.z - o.evita[1]) < 120) continue;
+    const f = { ...andarTP(t + i * .13, .34), blink: blinkAt(t, i) }; vecTP(put_, t, N.id, f, x, N.z, { flip: N.dir < 0, after: o.paja ? () => pajaMO(N.id, f, x, 0, N.z, { flip: N.dir < 0 }) : null }); } }
+/* la terraza de un café: mesa redonda, dos sillas, dos vecinos con su taza */
+function terrazaMO(put_, t, x, z, ids = ['nora', 'ivan']) { put_(z, () => { const s = PS(z), p = PJ(x, -72, z); cil3([x, -72, z], [x, 0, z], 3, [60, 60, 66]); ctx.fillStyle = 'rgb(236,232,222)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 46 * s, 14 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(250,248,240)'; ctx.fillRect(p[0] - 6 * s, p[1] - 9 * s, 8 * s, 8 * s); ctx.fillRect(p[0] + 12 * s, p[1] - 8 * s, 8 * s, 7 * s);
+    for (let i = 0; i < 2; i++) { const q = PJ(x - 30 + i * 60, -12, z - 2); ctx.fillStyle = `rgba(230,230,240,${.3 + .2 * Math.sin(t * 2 + i)})`; ctx.fillRect(q[0] - 1, PJ(x, -95 - ((t * 20 + i * 9) % 30), z)[1], 2 * s, 6 * s); } });
+  ids.forEach((id, i) => vecTP(put_, t, id, { happy: Math.floor(t / 3 + i) % 2 === 0, talk: Math.floor(t * 4 + i * 2) % 6 < 2 }, x + (i ? 90 : -90), z + 10, { flip: i === 1 })); }
+/* palomas que picotean (cada una salta cada tanto) */
+function palomasMO(put_, t, x0, z0, n = 5) { for (let i = 0; i < n; i++) { const x = x0 + i * 46 + Math.sin(t * .4 + i) * 20, z = z0 + (i % 3) * 30, hop = Math.max(0, Math.sin(t * 3 + i * 1.7)) > .96 ? 6 : 0, pk = Math.floor(t * 2 + i) % 3 === 0;
+    put_(z, () => { const p = PJ(x, -hop, z), s = PS(z); ctx.fillStyle = 'rgb(120,124,140)'; ctx.fillRect(p[0] - 7 * s, p[1] - 9 * s, 14 * s, 8 * s); ctx.fillStyle = 'rgb(90,96,116)'; ctx.fillRect(p[0] + (pk ? 4 : 5) * s, p[1] - (pk ? 6 : 13) * s, 5 * s, 5 * s); ctx.fillStyle = 'rgb(220,140,80)'; ctx.fillRect(p[0] + (pk ? 8 : 9) * s, p[1] - (pk ? 4 : 11) * s, 2 * s, 1.5 * s); ctx.fillStyle = 'rgb(200,100,90)'; ctx.fillRect(p[0] - 2 * s, p[1] - 1 * s, 1.5 * s, 2 * s); }); } }
+/* un gato que duerme en un escalón y mueve la cola */
+function gatoMO(put_, t, x, z, y = 0) { put_(z, () => { const p = PJ(x, -y, z), s = PS(z); ctx.fillStyle = 'rgb(60,50,46)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] - 8 * s, 18 * s, 9 * s * (1 + Math.sin(t * 1.4) * .05), 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(p[0] + 16 * s, p[1] - 12 * s, 7 * s, 0, TAU); ctx.fill(); ctx.fillRect(p[0] + 12 * s, p[1] - 21 * s, 3 * s, 4 * s); ctx.fillRect(p[0] + 18 * s, p[1] - 21 * s, 3 * s, 4 * s);
+    ctx.strokeStyle = 'rgb(60,50,46)'; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo(p[0] - 16 * s, p[1] - 6 * s); ctx.quadraticCurveTo(p[0] - 30 * s, p[1] - 6 * s + Math.sin(t * 2) * 8 * s, p[0] - 26 * s, p[1] - 20 * s); ctx.stroke(); }); }
 /* ---------- las cosas de la obra ---------- */
 function vallaMO(x, z) { const s = PS(z), a = PJ(x - 90, -100, z), b = PJ(x + 90, -60, z); for (const dx of [-80, 80]) { const p = PJ(x + dx, 0, z); ctx.fillStyle = 'rgb(60,60,64)'; ctx.fillRect(p[0] - 3 * s, a[1], 6 * s, p[1] - a[1]); }
   for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? 'rgb(240,236,226)' : 'rgb(220,60,40)'; ctx.fillRect(a[0] + (b[0] - a[0]) * k / 6, a[1], (b[0] - a[0]) / 6 + 1, b[1] - a[1]); } }
@@ -78,6 +92,7 @@ function drawCalleMO(t, o = {}) {
     for (const [x, z] of [[-1500, 980], [-1100, 990], [1300, 990], [1700, 980]]) put(z, () => vallaMO(x, z));
     for (const [x, z] of [[-700, 900], [-300, 920], [500, 880], [900, 930]]) put(z, () => conoMO(x, z));
     put(700, () => adoquinesMO(-2000, 700)); put(640, () => adoquinesMO(1900, 640, 3)); put(820, () => hormigoneraMO(t, 2400, 820)); }
+  if (o.vida !== false && N < .5) { paseantesMO(put, t, { n: villa ? 12 : ob > .3 ? 4 : 9, evita: o.evita }); if (villa) { terrazaMO(put, t, -1500, 1240); palomasMO(put, t, 300, 700); gatoMO(put, t, 1320, 1470, 10); } else palomasMO(put, t, -2600, 760, 4); }
   if (o.items) o.items(put, t);
   flush();
   if (o.fx) o.fx(t);
