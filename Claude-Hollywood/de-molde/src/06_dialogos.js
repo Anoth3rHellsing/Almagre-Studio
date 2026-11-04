@@ -17,9 +17,13 @@ const QIMP = {"A": 368.99, "velas": 369.79, "lineas": 372.39, "lineasE": 374.82,
 const QREP = {"A": 403.76, "corren": 404.36, "lee": 407.76, "leeE": 409.78, "juntos": 412.11, "juntosE": 413.82, "velas": 414.22, "END": 419.82};
 const QAMA = {"A": 419.82, "turbina": 420.42, "luces": 424.42, "luz": 428.42, "luzE": 430.41, "portada": 432.24, "END": 437.44};
 const QCIE = {"A": 437.44, "abre": 438.04, "primero": 440.84, "primeroE": 442.61, "moneda": 443.01, "monedaE": 443.86, "paga": 444.26, "lee": 445.46, "leido": 448.66, "leidoE": 450.94, "junta": 451.34, "seis": 452.34, "seisE": 452.92, "bienvenido": 455.0, "bienvenidoE": 457.29, "END": 459.69};
-const QAGR = {"A": 459.69, "compone": 460.49, "mira": 464.49, "distribuye": 468.89, "movil": 477.89, "apaga": 481.89, "END": 486.49};
-const QJUN = {"A": 486.49, "compra": 487.29, "compraE": 490.48, "almagre": 492.79, "almagreE": 494.22, "impr": 494.62, "imprE": 496.14, "cajon": 496.54, "END": 499.34};
-const QCAR = {"A": 499.34, "END": 515.34};
+const QRAD = {"A": 459.69, "holi": 463.29, "holiE": 465.89, "leo": 466.29, "leoE": 469.32, "literal": 469.72, "literalE": 472.72, "hoja": 473.12, "titular": 474.12, "titularE": 476.61, "oyentes": 477.01, "senor": 479.41, "senorE": 482.88, "corred": 483.28, "corredE": 484.65, "escuchan": 485.05, "END": 488.45};
+const QCOL = {"A": 488.45, "cola": 489.05, "teo": 491.85, "teoE": 493.94, "tetera": 494.34, "teteraE": 497.68, "fermin": 498.08, "ferminE": 499.07, "pipa": 502.11, "pipaE": 503.39, "pila": 503.79, "acabaron": 506.39, "acabaronE": 507.29, "doble": 507.69, "dobleE": 509.43, "END": 511.43};
+const QAGR = {"A": 511.43, "compone": 512.23, "mira": 516.23, "distribuye": 520.63, "movil": 529.63, "toc": 533.63, "END": 537.43};
+const QPUE = {"A": 537.43, "abre": 538.03, "paz": 539.63, "pazE": 542.51, "aqui": 542.91, "aquiE": 545.19, "anselmo": 545.59, "anselmoE": 546.66, "nadie": 547.06, "nadieE": 550.59, "pagado": 550.99, "pagadoE": 552.61, "mi": 555.76, "miE": 557.43, "nuestro": 557.83, "nuestroE": 559.11, "END": 560.91};
+const QHOT = {"A": 560.91, "entra": 561.71, "llave": 564.51, "llaveE": 567.07, "nose": 567.47, "noseE": 569.3, "duerma": 569.7, "duermaE": 572.45, "bordado": 572.85, "gracias": 576.25, "graciasE": 578.5, "ventana": 578.9, "END": 586.3};
+const QJUN = {"A": 586.3, "compra": 587.1, "compraE": 590.29, "almagre": 592.6, "almagreE": 594.02, "impr": 594.42, "imprE": 595.95, "cajon": 596.35, "END": 599.15};
+const QCAR = {"A": 599.15, "END": 615.15};
 const DLG = [{"t": 4.6, "who": "cicero", "mood": "lento", "txt": "Buenos días, letras.", "face": {"happy": true}, "hold": 0.6},
   {"t": 8.68, "who": "portada", "mood": "movil", "txt": "¡Papá! ¡Sorpresa!", "face": {"happy": true}, "hold": 0.35},
   {"t": 10.38, "who": "titular", "mood": "movil", "txt": "Un viaje a Almagre. Sol y playa.", "face": {"happy": true}, "hold": 0.35},
@@ -138,10 +142,36 @@ const DLG = [{"t": 4.6, "who": "cicero", "mood": "lento", "txt": "Buenos días, 
   {"t": 452.34, "who": "cicero", "mood": "normal", "txt": "Seis.", "face": {}, "hold": 0.35},
   {"t": 453.32, "who": "cicero", "mood": "normal", "txt": "Vamos subiendo.", "face": {"happy": true}, "hold": 0.6},
   {"t": 455.0, "who": "prospero", "mood": "normal", "txt": "Bienvenido a Almagre, señor Plomo.", "face": {"happy": true}, "hold": 0.6},
-  {"t": 487.29, "who": "junta", "mood": "lento", "txt": "Compramos la imprenta de Villapliego.", "face": {}, "hold": 0.35},
-  {"t": 490.88, "who": "junta", "mood": "lento", "txt": "¿Y el impresor?", "face": {}, "hold": 0.35},
-  {"t": 492.79, "who": "junta", "mood": "lento", "txt": "...En Almagre.", "face": {}, "hold": 0.35},
-  {"t": 494.62, "who": "junta", "mood": "lento", "txt": "Imprimiendo.", "face": {}, "hold": 0.6}];
+  {"t": 463.29, "who": "lola", "mood": "prisa", "txt": "¡Holiii, Almagre! Radio Medialuna, desde la plaza.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 466.29, "who": "lola", "mood": "normal", "txt": "Hoy, por primera vez en mi vida, os leo el periódico.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 469.72, "who": "lola", "mood": "normal", "txt": "El Eco de Almagre. Compuesto a mano. Literal.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 474.12, "who": "lola", "mood": "prisa", "txt": "¡Almagre se enciende sola! ¡Qué titular, por favor!", "face": {"happy": true}, "hold": 0.35},
+  {"t": 479.41, "who": "lola", "mood": "normal", "txt": "Lo hace un señor de Villapliego. En la Calle de Molde, uno.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 483.28, "who": "lola", "mood": "prisa", "txt": "Corred, que vuelan.", "face": {"happy": true}, "hold": 0.6},
+  {"t": 491.85, "who": "teo", "mood": "prisa", "txt": "¡Dos, por favor! Uno es para la cocina.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 494.34, "who": "tetera", "mood": "normal", "txt": "Uno para mí, cielo. Y otro para Beige, que lo ordena.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 498.08, "who": "fermin", "mood": "normal", "txt": "¿Sale mi foto?", "face": {"wide": true}, "hold": 0.35},
+  {"t": 499.47, "who": "cicero", "mood": "normal", "txt": "Sale su pala.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 500.81, "who": "fermin", "mood": "normal", "txt": "...Me vale.", "face": {"happy": true}, "hold": 0.4},
+  {"t": 502.11, "who": "pipa", "mood": "prisa", "txt": "¡La A de ALMAGRE la puse yo!", "face": {"happy": true}, "hold": 0.35},
+  {"t": 506.39, "who": "cicero", "mood": "normal", "txt": "Se acabaron.", "face": {"wide": true}, "hold": 0.35},
+  {"t": 507.69, "who": "prospero", "mood": "normal", "txt": "Pues mañana, el doble.", "face": {"happy": true}, "hold": 0.6},
+  {"t": 539.63, "who": "paz", "mood": "normal", "txt": "Buenas noches, mijo. ¿Dónde va a dormir usted?", "face": {}, "hold": 0.35},
+  {"t": 542.91, "who": "cicero", "mood": "bajito", "txt": "...Aquí. Entre las letras.", "face": {"sad": true}, "hold": 0.35},
+  {"t": 545.59, "who": "anselmo", "mood": "normal", "txt": "Eso nos parecía.", "face": {}, "hold": 0.35},
+  {"t": 547.06, "who": "paz", "mood": "lento", "txt": "En Almagre nadie se queda en la calle.", "face": {"happy": true}, "hold": 0.6},
+  {"t": 550.99, "who": "carmen", "mood": "normal", "txt": "Lo hemos pagado entre todos.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 553.01, "who": "teo", "mood": "normal", "txt": "Una moneda cada uno, de lo del periódico.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 555.76, "who": "cicero", "mood": "bajito", "txt": "...¿Con mi periódico?", "face": {"wide": true}, "hold": 0.35},
+  {"t": 557.83, "who": "anselmo", "mood": "normal", "txt": "Con el nuestro.", "face": {"happy": true}, "hold": 0.6},
+  {"t": 564.51, "who": "paz", "mood": "normal", "txt": "Habitación cinco. La de la ventana al mar.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 567.47, "who": "cicero", "mood": "bajito", "txt": "Yo... no sé cómo...", "face": {"sad": true}, "hold": 0.35},
+  {"t": 569.7, "who": "paz", "mood": "lento", "txt": "Pues no lo sepa. Duerma.", "face": {"happy": true}, "hold": 0.6},
+  {"t": 576.25, "who": "cicero", "mood": "lento", "txt": "Gracias, Almagre.", "face": {"happy": true}, "hold": 0.8},
+  {"t": 587.1, "who": "junta", "mood": "lento", "txt": "Compramos la imprenta de Villapliego.", "face": {}, "hold": 0.35},
+  {"t": 590.69, "who": "junta", "mood": "lento", "txt": "¿Y el impresor?", "face": {}, "hold": 0.35},
+  {"t": 592.6, "who": "junta", "mood": "lento", "txt": "...En Almagre.", "face": {}, "hold": 0.35},
+  {"t": 594.42, "who": "junta", "mood": "lento", "txt": "Imprimiendo.", "face": {}, "hold": 0.6}];
 const LABELS = [{"t0": 1.6, "t1": 4.6, "big": "8:00", "small": "VILLAPLIEGO · LUNES 16 DE NOVIEMBRE", "col": "#f0d8a8"},
   {"t0": 61.88, "t1": 64.88, "big": "10:00", "small": "CALLE ALMAGRE · EL QUIOSCO DE ANSELMO", "col": "#ffe08a"},
   {"t0": 83.0, "t1": 86.0, "big": "11:00", "small": "PLAZA MAYOR", "col": "#ffe08a"},
@@ -154,4 +184,7 @@ const LABELS = [{"t0": 1.6, "t1": 4.6, "big": "8:00", "small": "VILLAPLIEGO · L
   {"t0": 349.94, "t1": 352.94, "big": "21:00", "small": "ALMAGRE · SIN LUZ", "col": "#b8c8ff"},
   {"t0": 420.62, "t1": 423.62, "big": "7:00", "small": "SÁBADO 21", "col": "#ffd8a0"},
   {"t0": 438.24, "t1": 441.24, "big": "8:00", "small": "CALLE DE MOLDE, 1", "col": "#ffe08a"},
-  {"t0": 460.69, "t1": 463.69, "big": "23:00", "small": "LA IMPRENTA", "col": "#b8c8ff"}];
+  {"t0": 460.69, "t1": 463.69, "big": "10:00", "small": "RADIO MEDIALUNA 88.8 · PLAZA MAYOR", "col": "#ffb0d8"},
+  {"t0": 489.25, "t1": 492.25, "big": "13:00", "small": "CALLE DE MOLDE, 1", "col": "#ffe08a"},
+  {"t0": 512.43, "t1": 515.43, "big": "23:00", "small": "LA IMPRENTA", "col": "#b8c8ff"},
+  {"t0": 561.91, "t1": 564.91, "big": "23:40", "small": "HOTEL MEDIALUNA", "col": "#ffc890"}];

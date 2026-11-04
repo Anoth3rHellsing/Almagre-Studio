@@ -2,10 +2,15 @@
    DE MOLDE · ACTO I: EL QUIOSCO SIN PERIÓDICO, LA LIBRETA DEL ALCALDE Y LOS PRIMEROS TURISTAS
    ===================================================================== */
 /* la calle Almagre sin los vecinos de pie que traía de «Entre el Vapor y el Bit» (los ponemos nosotros donde hacen falta) */
-function calleSinVecinosMO(t, o) { const keep = STANDERS.splice(0); try { drawCalle(t, o); } finally { STANDERS.push(...keep); } }
-LOAD_MO.push(['Barriendo la calle Almagre…', () => callePaint()], ['Barriendo la plaza…', () => { plazaPaint(); plazaJuegoTP(); }]);
+function calleSinVecinosMO(t, o) { const keep = STANDERS.splice(0), coches = o.sinTrafico ? LANES.map(Ln => Ln.cars.splice(0)) : null, av = avenida(t, { night: 0 }), ff = o.floorFx;
+  try { drawCalle(t, { teoX: () => -1e5, ...av, ...o, floorFx: tt => { av.floorFx(tt); if (ff) ff(tt); } }); } finally { STANDERS.push(...keep); if (coches) LANES.forEach((Ln, i) => Ln.cars.push(...coches[i])); } }
+/* la plaza con sus fachadas del juego: el Teatro Principal y, donde estaba Brasa y Bruma (que está en el paseo de la playa), el estudio nuevo de Radio Medialuna */
+function plazaRadioMO() { if (!PZX.sides) return; const S = PZX.sides, rehace = (x, id, o) => { const B = S.find(B => x >= B.x && x < B.x + B.w); if (!B) return null; const i = S.indexOf(B); portalTP([B], x, id, o); S[i] = facadePaint(B); return S[i]; };
+  const T_ = rehace(1900, 'teatro', { estilo: 'deco' }); if (T_) rotuloTP(T_, 'TEATRO PRINCIPAL', { bombillas: true, alto: 74, fondo: 'rgb(120,20,34)', tam: 32 });
+  const R_ = rehace(-1900, 'radio', { estilo: 'loft' }); if (R_) rotuloTP(R_, 'RADIO MEDIALUNA · 88.8', { bombillas: true, alto: 70, fondo: 'rgb(46,22,60)', letra: 'rgb(255,150,210)', borde: 'rgb(255,200,120)', tam: 30 }); }
+LOAD_MO.push(['Barriendo la calle Almagre…', () => callePaint()], ['Tejiendo el Hotel Medialuna…', () => { hotelPaint(); ciudadPaint(); cabinaPaint(); VESTMO.vestibuloPaint(); }], ['Barriendo la plaza…', () => { plazaPaint(); plazaRadioMO(); }]);
 /* ---------- el quiosco de Anselmo ---------- */
-const KIO_MO = { x: 4500, z: 620 };
+const KIO_MO = { x: 8600, z: 620 };
 /* el último Eco, el que Lina usó de paraguas: empapado, con la tinta corrida */
 function ecoMojadoMO(t, a) { if (a < .01) return; const k = insK(), w = 820 * k, h = 600 * k; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.fillStyle = 'rgb(60,70,64)'; ctx.fillRect(0, 0, W, H); ctx.translate(W / 2, H / 2); ctx.rotate(.03);
   papelMO(k, w, h, 5); cabeceraMO(k, w, h, 'MARTES 10 DE NOVIEMBRE · IMPRESO EN REJILLA · 1 MONEDA');
@@ -86,3 +91,5 @@ function sceneBusMO(t) { T_TP = t; SOL.on = 0; const S = QBUS, llega = seg(t, S.
   postFx(t, { tone: [255, 240, 220], vig: .4 });
   folletoMO(t, pulsoTP(t, S.lee - .1, S.tinta + 2.8, .3, .3));
   if (t > S.END - .6) fadeTo('#000', seg(t, S.END - .6, S.END)); }
+/* el puente: drawHotel llama a lobbyDecor, que vive en el ámbito VESTMO (su vestibuloPaint choca con el de «Planta 99») */
+function lobbyDecor(t, o) { return VESTMO.lobbyDecor(t, o); }

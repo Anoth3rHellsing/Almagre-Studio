@@ -36,7 +36,7 @@ function tipoMO(ch, x, y, w, h, k, o = {}) { const g = ctx.createLinearGradient(
   ctx.fillStyle = 'rgba(30,30,36,.5)'; ctx.fillRect(x + w - 2 * k, y, 2 * k, h); ctx.fillStyle = 'rgba(230,234,240,.5)'; ctx.fillRect(x, y, 2 * k, h);
   /* la muesca (el cran) que dice al cajista hacia dónde va la letra */ ctx.fillStyle = 'rgba(40,40,46,.6)'; ctx.fillRect(x, y + h * .78, w, 3 * k);
   if (o.mal) { ctx.fillStyle = 'rgba(230,60,50,.45)'; ctx.fillRect(x, y, w, h); }
-  if (ch && ch !== ' ') { ctx.save(); ctx.translate(x + w / 2, y + h * .42); if (!o.mal) ctx.scale(-1, 1); ctx.font = `700 ${h * .62}px "Playfair Display", Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = o.ink ? 'rgb(20,18,22)' : 'rgb(214,218,226)'; ctx.fillText(ch, 0, 0);
+  if (ch && ch !== ' ') { ctx.save(); ctx.translate(x + w / 2, y + h * .42); if (!o.mal && !o.derecho) ctx.scale(-1, 1); ctx.font = `700 ${h * .62}px "Playfair Display", Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = o.ink ? 'rgb(20,18,22)' : 'rgb(214,218,226)'; ctx.fillText(ch, 0, 0);
     ctx.fillStyle = o.ink ? 'rgba(80,80,90,.4)' : 'rgba(60,62,70,.6)'; ctx.fillText(ch, 1.5 * k, 1.5 * k); ctx.restore(); } }
 /* el componedor: una regla de acero con su tope; txt es la línea que se compone (sale al revés) y n cuántas letras van puestas */
 function componedorMO(t, a, txt, o = {}) { if (a < .01) return; const k = insK(), n = Math.min(txt.length, Math.floor(o.n ?? txt.length)), tw = (o.tw ?? 54) * k, th = tw * 1.5, L = txt.length * tw + 120 * k, cx = (o.x ?? .5) * W, cy = (o.y ?? .44) * H;
@@ -47,10 +47,10 @@ function componedorMO(t, a, txt, o = {}) { if (a < .01) return; const k = insK()
   const x0 = cx - L / 2, y0 = cy - th / 2 - 14 * k; ctx.fillStyle = 'rgb(176,180,188)'; ctx.fillRect(x0, y0, L, th + 28 * k); ctx.fillStyle = 'rgb(130,134,142)'; ctx.fillRect(x0, y0 + th + 14 * k, L, 14 * k); ctx.fillStyle = 'rgb(210,214,222)'; ctx.fillRect(x0, y0, L, 6 * k);
   ctx.fillStyle = 'rgb(110,114,122)'; ctx.fillRect(x0 + L - 40 * k, y0 - 10 * k, 40 * k, th + 48 * k); ctx.fillStyle = 'rgb(176,140,60)'; ctx.beginPath(); ctx.arc(x0 + L - 20 * k, y0 + th + 40 * k, 12 * k, 0, TAU); ctx.fill();
   /* los tipos: la línea se lee en espejo (de derecha a izquierda), así que la primera letra va pegada al tope */
-  for (let i = 0; i < n; i++) { const ch = txt[i], x = x0 + L - 40 * k - (i + 1) * tw, drop = i === n - 1 && o.cae ? (1 - clamp(o.cae)) * -80 * k : 0; tipoMO(ch, x, y0 + 14 * k + drop, tw - 2 * k, th, k, { ink: o.ink, mal: i === o.mal }); }
+  for (let i = 0; i < n; i++) { const ch = txt[i], x = o.derecho ? x0 + 20 * k + i * tw : x0 + L - 40 * k - (i + 1) * tw, drop = i === n - 1 && o.cae ? (1 - clamp(o.cae)) * -80 * k : 0; tipoMO(ch, x, y0 + 14 * k + drop, tw - 2 * k, th, k, { ink: o.ink, mal: i === o.mal, derecho: o.derecho }); }
   /* el papel de debajo: la misma línea, ya al derecho */
   if ((o.print ?? 0) > .01) { const u = clamp(o.print), py = cy + th * .9 + 40 * k, pwid = Math.max(L, 520 * k); ctx.globalAlpha = a * u; ctx.fillStyle = 'rgb(246,240,224)'; ctx.fillRect(cx - pwid / 2 - 20 * k, py, pwid + 40 * k, th * 1.2); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(cx - pwid / 2 - 20 * k, py + th * 1.2, pwid + 40 * k, 6 * k);
-    ctx.fillStyle = 'rgb(24,22,26)'; ctx.font = `700 ${th * .62}px "Playfair Display", Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt.slice(0, n), cx, py + th * .6); }
+    ctx.fillStyle = 'rgb(24,22,26)'; ctx.font = `700 ${th * .62}px "Playfair Display", Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (o.derecho) { ctx.save(); ctx.translate(cx, 0); ctx.scale(-1, 1); ctx.fillText(txt.slice(0, n), 0, py + th * .6); ctx.restore(); } else ctx.fillText(txt.slice(0, n), cx, py + th * .6); }
   ctx.restore(); T0(); }
 /* ---------- la hoja del apagón y la portada del primer Eco ---------- */
 function papelMO(k, w, h, seed) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-w / 2 + 14 * k, -h / 2 + 18 * k, w, h); ctx.fillStyle = 'rgb(244,238,220)'; ctx.fillRect(-w / 2, -h / 2, w, h);

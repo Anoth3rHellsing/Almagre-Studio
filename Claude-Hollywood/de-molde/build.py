@@ -22,7 +22,7 @@ PRESTADOS = [J('vapor-y-bit', 'src', f) for f in ('40_calle.js', '43_parque.js',
     [J('a-la-playa', 'src', f) for f in ('10_cosas.js', '20_castillos.js')] + \
     [J('agua-pasada', 'src', f) for f in ('05_reparto.js', '10_cosas.js', '21_direccion.js', '22_archivo.js', '23_alma.js', '24_presa.js', '25_dique.js', '26_calabozo.js', '27_inunda.js', '28_cuartel.js', '65_musica.js')] + \
     [J('cuac-fu', 'src', '10_ramiro.js')] + [J('truco-o-pato', 'src', f) for f in ('10_cosas.js', '65_musica.js')]
-ENCAPSULADOS = []
+ENCAPSULADOS = [('VESTMO', [J('medialuna', 'src', '25_vestibulo.js')], ['vestibuloPaint', 'lobbyDecor'])]   # el vestíbulo del Medialuna: vestibuloPaint choca con el de «Planta 99»
 # retoques de esta película sobre decorados prestados (sin tocar el original): cada uno debe encontrar su texto exactamente una vez
 PARCHES = {}
 def parche(p, txt):

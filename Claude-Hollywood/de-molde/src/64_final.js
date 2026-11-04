@@ -3,7 +3,7 @@
    ===================================================================== */
 LOAD_MO.push(['Sacando brillo a la Junta…', () => juntaAPPaint()]);
 /* el periódico abierto en manos de Anselmo (en el mundo: un pliego claro delante de él) */
-function periodicoManosMO(id, f, x, z, o = {}) { const C = coronaTP(id, f, x, 0, z, o), c = C.cell, w = C.w * c * 1.3, h = C.h * c * .6, px = C.x - w / 2, py = C.y + C.h * c * .32;
+function periodicoManosMO(id, f, x, z, o = {}) { const C = coronaTP(id, f, x, 0, z, o), c = C.cell, w = Math.min(C.w * c * 1.1, 34 * c), h = Math.min(C.h * c * .4, 22 * c), px = C.x - w / 2 + (o.flip ? -1 : 1) * C.w * c * .25, py = C.y + C.h * c * .45;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(244,238,220)'; ctx.fillRect(px, py, w, h); ctx.fillStyle = 'rgb(40,36,34)'; ctx.fillRect(px + w * .1, py + h * .08, w * .8, c * 1.4); ctx.fillStyle = 'rgb(110,104,96)'; for (let y = py + h * .3; y < py + h * .9; y += c * 1.6) { ctx.fillRect(px + w * .08, y, w * .38, c * .6); ctx.fillRect(px + w * .54, y, w * .38, c * .6); }
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(px + w / 2 - c * .3, py, c * .6, h); ctx.restore(); T0(); }
 function sceneCierreMO(t) { T_TP = t; SOL.on = 0; const S = QCIE, IMPX = -40, llega = seg(t, S.A + .4, S.primero - .2);
@@ -28,15 +28,15 @@ function movilMesaMO(t, a) { if (a < .01) return; const k = insK(); ctx.save(); 
   ctx.translate(W * .5, H * .52); ctx.rotate(.18); const w = 300 * k, h = 560 * k; ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(-w / 2 + 14 * k, -h / 2 + 18 * k, w, h); ctx.fillStyle = 'rgb(40,40,46)'; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 34 * k); ctx.fill();
   ctx.fillStyle = 'rgb(12,12,16)'; ctx.fillRect(-w / 2 + 16 * k, -h / 2 + 46 * k, w - 32 * k, h - 100 * k); ctx.fillStyle = 'rgba(255,220,170,.12)'; ctx.beginPath(); ctx.moveTo(-w / 2 + 16 * k, -h / 2 + 46 * k); ctx.lineTo(w * .1, -h / 2 + 46 * k); ctx.lineTo(-w / 2 + 16 * k, h * .1); ctx.fill();
   ctx.restore(); T0(); }
-function sceneAgridulceMO(t) { T_TP = t; SOL.on = 0; const S = QAGR, apaga = seg(t, S.apaga + .8, S.apaga + 1.2);
+function sceneAgridulceMO(t) { T_TP = t; SOL.on = 0; const S = QAGR, toc = t > S.toc;
   const wide = cEnc(0, 900, .62, -170, 30, -300, -190), cic = cuIM('cicero', -270, 640, .9, { d: 330 }), fin = cEnc(0, 1100, .5, -200, 30, -500, -200);
   const L = 'PARA TITULAR Y PORTADA', comp = win(t, S.compone, S.mira) || win(t, S.distribuye, S.movil);
-  camSet(planoTP(t, [[S.A, wide], [S.mira, cic], [S.apaga, wide], [S.apaga + 1.4, fin]]));
+  camSet(planoTP(t, [[S.A, wide], [S.mira, cic], [S.toc, wide]]));
   fill('#000');
-  drawImprentaMO(t, { luz: 'noche', lamp: 1 - apaga, velas: 0, forma: 1, pliegos: 14, items: put_ => vecIM(put_, t, 'cicero', { sad: t > S.mira - .4, mano: t < S.apaga ? 'comp' : null, blink: win(t, S.mira + 2.0, S.mira + 2.3) }, -270, 640, { after: () => { if (win(t, S.mira + 1.2, S.distribuye + 3)) lagrimaTP('cicero', { sad: true, mano: 'comp' }, -270, 0, 640, t, { side: -1, k: IMK, ex: .24, ey: .3 }); } }) });
-  postFx(t, { tone: [220, 210, 240], vig: .65 + apaga * .15 });
+  drawImprentaMO(t, { luz: 'noche', lamp: 1, velas: 0, forma: 1, pliegos: 14, fx: () => { if (!toc) return; /* las sombras de los vecinos y su farol, detrás del cristal de la puerta */ const Z = IM.Z1 + 30, p = PJ(-60, -110, Z), s = PS(Z); LGT(p[0], p[1], 240 * s, '255,190,110', .7); for (const [dx, h] of [[-110, 150], [-40, 120], [30, 160]]) { const a = PJ(dx - 22, -h, Z), b = PJ(dx + 22, 0, Z); ctx.fillStyle = 'rgba(20,16,24,.75)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); } }, items: put_ => vecIM(put_, t, 'cicero', { sad: t > S.mira - .4 && !toc, wide: toc, mano: !toc ? 'comp' : null, blink: win(t, S.mira + 2.0, S.mira + 2.3) }, -270, 640, { flip: false, after: () => { if (win(t, S.mira + 1.2, S.distribuye + 3)) lagrimaTP('cicero', { sad: true, mano: 'comp' }, -270, 0, 640, t, { side: -1, k: IMK, ex: .24, ey: .3 }); } }) });
+  postFx(t, { tone: [220, 210, 240], vig: .65 });
   if (comp) { const n = t < S.mira ? 1 + (t - S.compone) / .18 : L.length - (t - S.distribuye) / .38; componedorMO(t, pulsoTP(t, t < S.mira ? S.compone : S.distribuye, t < S.mira ? S.mira : S.movil, .3, .3), L, { n: Math.max(0, n), tw: 80, velas: true }); }
-  movilMesaMO(t, pulsoTP(t, S.movil, S.apaga, .3, .3));
+  movilMesaMO(t, pulsoTP(t, S.movil, S.toc, .3, .3));
   fadeTo('#000', 1 - seg(t, S.A, S.A + 1.0)); if (t > S.END - 1.2) fadeTo('#000', seg(t, S.END - 1.2, S.END)); }
 /* ---------- la Junta: tienen la imprenta de Villapliego, tapada en un rincón ---------- */
 function sceneJuntaMO(t) { T_TP = t; const S = QJUN; camSet(camKeys(t, [[S.A, cEnc(0, 600, 1.4, -150, 40, -80, -170)], [S.END, cEnc(0, 600, 1.75, -150, 40, 40, -170)]])); fill('#000');
