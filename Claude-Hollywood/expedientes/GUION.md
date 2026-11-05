@@ -267,6 +267,21 @@ Comentario fijado: *¿Quién es el Gran Grifo? Tu teoría en comentarios, sin sp
 - **Interacción:** comentarios por mil visualizaciones. Las preguntas de confesión (3, 5, 6) deberían ganar; si gana la de teoría (8), la siguiente serie va de misterio.
 - **Suscripciones:** suscriptores por short en YouTube Studio. Si el 1 y el 8 ganan de calle, en la siguiente serie el cebo del «próximo expediente» va más fuerte (un segundo de la escena siguiente).
 
+## Cómo quedaron (primera versión, 5-11-2026)
+
+| # | Expediente | HTML | Inicio · duración | Qué quedó fuera del guion |
+|---|---|---|---|---|
+| 1 | Ramiro Lagos | `expedientes-graznar.html` | 0 · 43,5 s | La inmersión antes de salir con gabardina (empieza justo al salir). El periódico apenas se ve: la cámara sigue a Iván, que es quien habla. |
+| 2 | Doctor Beige | `expedientes-graznar.html` | 43,5 · 45,25 s | El ¡SPLOTCH! y la fedora bumerán. El botón se pulsa en un inserto encajado en 16:9 (`fit`), después de «Un pato». |
+| 3 | Barón Secamanos | `expedientes-nada-dos-veces.html` | 0 · 43,4 s | «Qué asco doble», el mar que se va, «Mis helados», el lago del volcán, «Despegue en treinta segundos» y la pista de Beige («solo se encendía cuando ya te ibas»), que además contaba el final. Gancho en tres líneas. |
+| 4 | Madame Dúplex | `expedientes-desde-rejilla.html` | 0 · 44,8 s | «¿Y el original?» de la Junta y el nacimiento de la copia del folio. «Dos patos. Un tejado.» va encajado en 16:9 (deja una banda oscura en el difuminado: lección anotada). |
+| 5 | Profesor Témpano | `expedientes-servicio-secreto.html` | 0 · 46,0 s | La bajada en trineo entera y el taladro del cubito. El corte es el planeo con los faros del trineo («¡El trineo! ¡Ya baja!»). |
+| 6 | Monsieur Botones | `expedientes-planta-99.html` | 0 · 44,7 s | «Soy Monsieur Botones», «Yo subo», la subida por el hueco y el salto al contrapeso (se ve ya encima). Etiqueta a 0,365·H para no tapar los rótulos de la película. |
+| 7 | Don Caudal | `expedientes-pato-de-oro.html` | 0 · 45,4 s | El cuartel, «No soy de oro. Soy un pato», el rótulo EL ARCHIVO (Beige), la lupa y el toc-toc. El juego de estatuas dura 3 s. |
+| 8 | El Gran Grifo · Clasificado | `expedientes-agua-pasada.html` | 0 · 44,6 s | «…Siempre él» y la frase de Témpano. Los rótulos de recreativa van encajados en 16:9 para que se lean. Ni la puerta ni el Grifo: solo su silueta. |
+
+Para renderizar cada uno: `python ../herramientas/video.py dist/expedientes-<película>.html expediente-N.mp4 --desde INICIO --hasta INICIO+DURACIÓN` (la página es 9:16, sale a 1080×1920). Las hojas de contacto de la revisión están en `dist/capturas/` (no se versionan); los HTML terminados, en `peliculas/` de AlmagreStudios-peliculas.
+
 ## Cómo se hace
 - `build.py` construye un HTML 9:16 por película de origen (`dist/expedientes-<película>.html`): concatena la película entera sin tocarla (las mismas partes que su `build.py`), luego `casos/<película>.js` (los datos de sus expedientes: tomas, textos) y `src/80_expedientes.js` (la capa común: la línea de tiempo, el gancho, la etiqueta, los parpadeos, la tarjeta y su sonido). *Licencia para graznar* trae dos expedientes; las demás, uno.
 - Cada expediente se renderiza por separado desde su tiempo de inicio con su duración (`herramientas/video.py … --desde A --hasta A+D`); la página marca `9:16`, así que sale a 1080×1920 sin `--vertical`.
