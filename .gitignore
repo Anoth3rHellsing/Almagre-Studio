@@ -7,3 +7,6 @@ Claude-Hollywood/**/dist/
 Claude-Hollywood/peliculas/*.html
 Claude-Hollywood/capturas/
 Claude-Hollywood/mapa-almagre/pruebas/capturas/
+
+# Las salidas de las pruebas de cada película (capturas, hojas, wav) no se versionan
+Claude-Hollywood/**/pruebas/out/
