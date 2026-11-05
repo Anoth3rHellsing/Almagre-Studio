@@ -4,8 +4,8 @@
 const EXP_CASOS = [
   { n: 8, total: 8, id: 'gran-grifo', villano: 'CLASIFICADO', pelicula: 'AGUA PASADA',
     hook: ['TODOS SUS CASOS', 'LLEVAN EL MISMO SELLO'],
-    shots: [[.4, 2.4, { fade: .3 }], [25.7, 5.2], [55.4, 8.0], [211.5, 2.3], [222.3, 2.2], [306.7, 1.9], [521.0, 5.0],
-      [552.7, 2.1], [578.7, 2.0], [850.4, 1.8], [878.4, 1.6], [946.2, 2.2], [951.0, 3.2]],
+    shots: [[.4, 2.4, { fade: .3 }], [25.7, 5.4], [55.4, 8.0], [211.5, 2.3], [222.3, 2.2], [306.7, 1.9], [521.0, 5.0],
+      [552.7, 2.1], [578.7, 2.0], [850.3, 1.8, { fit: true }], [874.7, 1.3, { fit: true }], [946.2, 2.0, { fit: true }], [950.9, 1.5], [952.4, .8, { fit: true }]],
     pregunta: ['¿QUIÉN ES EL GRAN GRIFO?', 'TU TEORÍA EN COMENTARIOS'], preguntaChica: 'SIN SPOILERS, POR FAVOR',
     proximo: null, final: ['TEMPORADA 1 COMPLETA EN EL CANAL', 'RAMIRO VOLVERÁ... CON A.L.M.A.'] },
 ];
