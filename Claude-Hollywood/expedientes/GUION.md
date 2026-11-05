@@ -157,20 +157,22 @@ Todos los casos llevan el mismo sello. El final de la primera temporada.
 
 ## Calendario y textos para publicar
 
-Dos shorts por semana, **martes y viernes**, cuatro semanas. El primero, un martes. Cada short se publica con el episodio completo enlazado (en Shorts, con la función «vídeo relacionado»; en Reels y TikTok, en la descripción y en un comentario fijado). El comentario fijado es siempre la pregunta de la tarjeta, para que la gente responda ahí.
+Dos shorts por semana, **viernes y martes**, cuatro semanas, siempre a la misma hora (18:00, o el pico que marque YouTube Studio en Audiencia → «Cuándo están tus espectadores en YouTube»). El primero, el viernes 6 de noviembre de 2026: la presentación de Ramiro se lleva el fin de semana entero. El orden de los ocho no se cambia; los días sí, si el canal tiene otros picos. Cada short se publica con el episodio completo enlazado (en Shorts, con la función «vídeo relacionado»; en Reels y TikTok, en la descripción y en un comentario fijado). El comentario fijado es siempre la pregunta de la tarjeta, para que la gente responda ahí.
+
+**Para dejarlos programados:** subir los ocho MP4 el mismo día en YouTube Studio, cada uno con su título y descripción, visibilidad «Programar» con su fecha y hora, y el episodio completo en «Vídeo relacionado» (en el 8, además, la lista de Ramiro Lagos). El comentario fijado no se programa: se pone a mano nada más publicarse cada uno. En Instagram y TikTok se programan desde la app; el enlace al episodio va en la descripción.
 
 Formato del título: gancho + `#shorts`, menos de 100 caracteres. Descripción en tres partes: la escena, el episodio y cómo está hecho. Hashtags al final.
 
 | # | Día | Archivo | Título |
 |---|---|---|---|
-| 1 | martes 1 | `expediente-1-ramiro-lagos.mp4` | Todos creen que es solo un pato · Expediente 1/8 #shorts |
-| 2 | viernes 1 | `expediente-2-doctor-beige.mp4` | Un botón que dice NO PULSAR · Expediente 2/8 #shorts |
-| 3 | martes 2 | `expediente-3-baron-secamanos.mp4` | 27 años sin que nadie se secara con él · Expediente 3/8 #shorts |
-| 4 | viernes 2 | `expediente-4-madame-duplex.mp4` | Van a fotocopiar un pueblo entero · Expediente 4/8 #shorts |
-| 5 | martes 3 | `expediente-5-profesor-tempano.mp4` | Un congelador quiere parar el tiempo · Expediente 5/8 #shorts |
-| 6 | viernes 3 | `expediente-6-monsieur-botones.mp4` | 40 años sin que nadie le diera las gracias · Expediente 6/8 #shorts |
-| 7 | martes 4 | `expediente-7-don-caudal.mp4` | Le hicieron una estatua y se la robaron esa noche · Expediente 7/8 #shorts |
-| 8 | viernes 4 | `expediente-8-gran-grifo.mp4` | Todos sus casos llevan el mismo sello · Expediente 8/8 #shorts |
+| 1 | viernes 6 nov | `expediente-1-ramiro-lagos.mp4` | Todos creen que es solo un pato · Expediente 1/8 #shorts |
+| 2 | martes 10 nov | `expediente-2-doctor-beige.mp4` | Un botón que dice NO PULSAR · Expediente 2/8 #shorts |
+| 3 | viernes 13 nov | `expediente-3-baron-secamanos.mp4` | 27 años sin que nadie se secara con él · Expediente 3/8 #shorts |
+| 4 | martes 17 nov | `expediente-4-madame-duplex.mp4` | Van a fotocopiar un pueblo entero · Expediente 4/8 #shorts |
+| 5 | viernes 20 nov | `expediente-5-profesor-tempano.mp4` | Un congelador quiere parar el tiempo · Expediente 5/8 #shorts |
+| 6 | martes 24 nov | `expediente-6-monsieur-botones.mp4` | 40 años sin que nadie le diera las gracias · Expediente 6/8 #shorts |
+| 7 | viernes 27 nov | `expediente-7-don-caudal.mp4` | Le hicieron una estatua y se la robaron esa noche · Expediente 7/8 #shorts |
+| 8 | martes 1 dic | `expediente-8-gran-grifo.mp4` | Todos sus casos llevan el mismo sello · Expediente 8/8 #shorts |
 
 ### Descripciones y comentario fijado
 
