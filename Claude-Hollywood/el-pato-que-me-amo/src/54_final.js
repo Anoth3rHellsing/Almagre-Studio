@@ -44,7 +44,7 @@ function sceneParaleloPQ(t) { T_TP = t; SOL.on = 0; const S = QPAR, radio = win(
   if (alma) { SOL.on = 1; NOCHE_AZUL_TP = 1; camSet(planoTP(t, [[S.A, cEnc(CLV_PQ.x - 90, CLV_PQ.z - 10, 1.6, -90, 60, 480, -130)], [S.noanon - .2, cuTP('lina', CLV_PQ.x - 150, CLV_PQ.z - 20, 1.1, { d: 230 })]])); fill('#000');
     try { almaPQ(t, { mode: 'noche', lamps: [0, .5, 0, 0, .35], hour: 23.8, rain: 1, clavija: { happy: true, auricular: false } }, put_ => { const f = { happy: t > S.bien, wide: win(t, S.anonima, S.nocena) }; vecTP(put_, t, 'lina', f, CLV_PQ.x - 150, CLV_PQ.z - 20, { flip: false, after: () => auricularManoPQ('lina', f, CLV_PQ.x - 150, 0, CLV_PQ.z - 20, {}) }); }); } finally { NOCHE_AZUL_TP = 0; }
     postFx(t, { tone: [206, 212, 255], vig: .62 }); fadeTo('#000', Math.max(corteFade(t, S.anonima - .2), corteFade(t, S.bien - .2), corteFade(t, S.noanon - .2))); return; }
-  /* la calle Almagre de noche, con lluvia: Ramiro corre hacia la plaza */ const u = seg(t, S.A, S.END), rx = lerp(6900, 11200, u), lit = [];
+  /* la calle Almagre de noche, con lluvia: Ramiro corre hacia la plaza */ const u = seg(t, S.A, S.END), rx = lerp(8300, 12300, u), lit = [];
   camSet(cuTP('ramiro', rx + 30, 640, .75, { d: 300 })); fill('#0a0c1a');
   calleSinVecinosMO(t, { sinTrafico: true, ...avenida(t, { night: 1, hotelLit: true, hotelLitP: .3, litRects: lit, radioK: 1, lights: LGF }), items: put_ => { put_(CA.ZF - 45, nightLayerSplit);
     vecTP(put_, t, 'ramiro', ramTP(t, { ...waddle(t, .1) }), rx, 640, { flip: false, after: () => { placaTP(rx + 4, 20, 639, 1); empapadoPQ('ramiro', ramTP(t), rx, 0, 640, t); } });
@@ -53,8 +53,8 @@ function sceneParaleloPQ(t) { T_TP = t; SOL.on = 0; const S = QPAR, radio = win(
   fadeTo('#000', Math.max(1 - seg(t, S.A, S.A + .8), corteFade(t, S.nocena - .2), corteFade(t, S.corrige - .2))); if (t > S.END - .5) fadeTo('#000', seg(t, S.END - .5, S.END)); }
 /* ---------- la cabina, a medianoche: el pato que me amó ---------- */
 function scenePuentePQ(t) { T_TP = t; SOL.on = 0; const S = QPUE, C = CAB_PQ, va = sm(seg(t, S.rosa, S.rosa + 2.4)), rox = lerp(C.x + 130, C.x + 520, va), roz = lerp(C.z - 40, C.z - 20, va), llega = sm(seg(t, S.llega - .4, S.llega + 2.2)), rx = lerp(-1600, rox - 170, llega), rz = lerp(640, roz + 10, llega),
-    bajo = sm(seg(t, S.paraguas + .4, S.paraguas + 2.0)), rxF = lerp(rx, rox - 70, bajo), nohat = t > S.sombrero + .6, carX = lerp(3600, 7000, sm(seg(t, S.coche, S.coche + 2.6))), doce = win(t, S.campanas, S.campanas + 2.2);
-  const wide = cEnc(C.x + 200, 820, .85, -160, 40, -260, -180), dos = cEnc(rox - 90, roz, 2.4, -60, 60, roz - 260, -100), ros = cuTP('rosa', rox, roz, .9, { d: 230 }), ram = cuTP('ramiro', rox - 170, roz + 10, 1.0, { d: 220 }), ram2 = cuTP('ramiro', rox - 170, roz + 10, 1.25, { d: 200 }), lejos = cEnc(2600, 1200, .55, -200, 40, -400, -220), fin = cEnc(rox - 90, roz, 1.1, -120, 60, roz - 520, -140);
+    bajo = sm(seg(t, S.paraguas + .4, S.paraguas + 2.0)), rxF = lerp(rx, rox - 70, bajo), nohat = t > S.sombrero + .6, carX = lerp(3300, -2800, sm(seg(t, S.coche, S.coche + 3.0))), doce = win(t, S.campanas, S.campanas + 2.2);
+  const wide = cEnc(C.x + 200, 820, .85, -160, 40, -260, -180), dos = cEnc(rox - 90, roz, 2.4, -60, 60, roz - 260, -100), ros = cuTP('rosa', rox, roz, .9, { d: 230 }), ram = cuTP('ramiro', rox - 170, roz + 10, 1.0, { d: 220 }), ram2 = cuTP('ramiro', rox - 170, roz + 10, 1.25, { d: 200 }), lejos = cEnc(3200, 1500, 1.0, -120, 60, 300, -150), fin = cEnc(rox - 90, roz, 1.1, -120, 60, roz - 520, -140);
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .95)], [S.rosa, wide]])], [S.llega, t2 => camKeys(t2, [[S.llega, wide], [S.resfriar, dos]])], [S.resfriar, ros], [S.pato, ram], [S.carton, ros], [S.centralita, ram], [S.valiente, ros], [S.cuac, ram], [S.eso, ros], [S.novaya, ram], [S.cabe, ros], [S.cabia, ram2], [S.sombrero, dos], [S.mintio, ram2], [S.quedese, ram2], [S.pueblo, ros], [S.pormi, ram2],
     [S.campanas, lejos], [S.quiero, ros], [S.cuac2, ram2], [S.entendido, ros], [S.pato2, ram], [S.igual, dos], [S.paraguas, t2 => camKeys(t2, [[S.paraguas, dos], [S.ring, fin]])], [S.coche, lejos], [S.coche + 2.2, t2 => camKeys(t2, [[S.coche + 2.2, fin], [S.END, push(fin, .9)]])]]));
   fill('#000');
@@ -65,7 +65,7 @@ function scenePuentePQ(t) { T_TP = t; SOL.on = 0; const S = QPUE, C = CAB_PQ, va
     put_(roz - 2, () => paraguasVerdePQ(t, rox - 20 - bajo * 30, roz - 2, 1.1, { gotea: true }));
     if (t > S.llega - .4) { const f = ramTP(t, { nohat, ...(llega > 0 && llega < 1 ? waddle(t, .1) : {}) }); vecTP(put_, t, 'ramiro', f, rxF, rz, { flip: false, after: () => { placaTP(rxF + 4, 20, rz - 1, 1); empapadoPQ('ramiro', f, rxF, 0, rz, t); if (nohat) { const p = PJ(rxF - 30, -2, rz - 8), s = PS(rz); ctx.fillStyle = 'rgb(74,64,60)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 16 * s, 5 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(28,24,28)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] - 4 * s, 9 * s, 4 * s, 0, 0, TAU); ctx.fill(); } } }); }
     if (t > S.entendido) put_(roz - 3, () => corazonesTP(t, rox - 60, -140, roz - 3, S.entendido, .6));
-    /* el coche rosa de Headline & Cover espera al fondo, y se va con las campanadas */ if (t < S.coche + 2.8) put_(1500, () => vehiculoGO(t, t > S.coche ? GOX.cocheR : GOX.coche, carX, 1500, 450, { v: t > S.coche ? 600 : 0, faros: true }));
+    /* el coche rosa de Headline & Cover espera al fondo, y se va con las campanadas */ if (t < S.coche + 3.2) put_(1500, () => vehiculoGO(t, GOX.coche, carX, 1500, 450, { v: t > S.coche ? 600 : 0, faros: true }));
   } });
   lluviaPQ(t, bajo > .5 ? .5 : .8);
   if (doce) onomaGO(t, S.campanas + Math.floor((t - S.campanas) / .55) * .55, '¡DONG!', .5 + Math.floor((t - S.campanas) / .55) % 2 * .1, .22, '255,226,120');
@@ -105,6 +105,20 @@ function sceneEpilogoPQ(t) { T_TP = t; const S = QEPI, enAlma = win(t, S.alma - 
     vecTP(put_, t, 'ramiro', ramTP(t), 520, 400, { flip: true, after: () => placaTP(516, 20, 399, 1) });
   } });
   postFx(t, { tone: [236, 242, 255], vig: .5 }); fadeTo('#000', 1 - seg(t, S.A, S.A + .8)); }
+/* ---------- LA CITA: la sala de Brasa y Bruma, de noche; Ramiro llega con el traje del pingüino ---------- */
+function sceneCitaPQ(t) { T_TP = t; SOL.on = 0; const S = QCIT, M = CEN_PQ, entra = sm(seg(t, S.entra, S.entra + 2.6)), rx = lerp(-40, M.ram[0], entra), rz = lerp(150, M.ram[1], entra), sienta = seg(t, S.sientese + 1.4, S.sientese + 2.4), rie = win(t, S.rie, S.rie + 1.6) || win(t, S.elegante, S.sientese);
+  const wide = cEnc(0, 420, 1.1, -100, 60, 110, -140), ojo = cEnc(370, SALA_B.ZB, 2.3, -160, 40, SALA_B.ZB - 480, -170), ros = cuTP('rosa', M.lina[0], M.lina[1], 1.0, { d: 230 }), ram = cuTP('ramiroGala', M.ram[0], M.ram[1], 1.0, { d: 220 }), dos = cEnc(0, 420, 2.0, -70, 60, 240, -110), ramL = cuTP('ramiroGala', -60, 290, .8, { d: 140 });
+  camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .94)], [S.entra, wide]])], [S.entra, ramL], [S.lagos, ros], [S.pinguino + 1.2, ram], [S.traje, ram], [S.pajarita, ros], [S.rie, dos], [S.parecido, ram], [S.elegante, ros], [S.sientese + 1.2, dos], [S.cuac, ram], [S.copas, dos], [S.mejor, ojo], [S.fin, t2 => camKeys(t2, [[S.fin, dos], [S.END, push(wide, 1.02)]])]]));
+  fill('#000');
+  drawBrasaSala(t, { hour: 21.5, items: put_ => {
+    put_(SALA_B.ZB - 2, () => { const z = SALA_B.ZB - 1, [a, b] = SALA_B.PUERTA; if (t > S.entra - .4) { ojoBueyPQ('teo', { happy: true, mouthO: win(t, S.shh, S.shh + 1) }, (a * 3 + b) / 4, -160, z - 3); ojoBueyPQ('valeria', { happy: true, wink: win(t, S.mejor, S.shh) }, (a + b * 3) / 4, -160, z - 3); } });
+    const rf = { happy: t > S.pajarita, wide: win(t, S.lagos, S.pajarita), blink: win(t, S.rie + .3, S.rie + .55) }; vecTP(put_, t, 'rosa', rf, M.lina[0], M.lina[1], { flip: true, y: rie ? Math.abs(Math.sin(t * 14)) * 4 : 0, after: () => { if (rie) signoTP('rosa', rf, M.lina[0], 0, M.lina[1], '~', .9, '255,220,150', { flip: true }); } });
+    if (t > S.entra - .2) vecTP(put_, t, 'ramiroGala', { feet: true, quack: hablaTP('ramiroGala', t), blink: blinkAt(t, 3), ...(entra > 0 && entra < 1 ? waddle(t) : {}) }, rx, rz, { flip: false, y: sienta > 0 ? -sienta * 2 : 0 });
+    if (t > S.copas) put_(M.mesa[1] - 3, () => { const p = PJ(M.mesa[0], -92, M.mesa[1] - 3), s = PS(M.mesa[1]), u = clamp((t - S.copas) / 1.2), dx = lerp(26, 8, u); for (const sd of [-1, 1]) { const q = [p[0] + sd * dx * s, p[1]]; ctx.strokeStyle = 'rgba(220,236,240,.9)'; ctx.lineWidth = Math.max(1, 1.6 * s); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0], q[1] + 10 * s); ctx.stroke(); ctx.beginPath(); ctx.ellipse(q[0], q[1], 4 * s, 2 * s, 0, 0, TAU); ctx.stroke(); } });
+    if (t > S.copas + 1.2) put_(M.mesa[1] - 4, () => corazonesTP(t, M.mesa[0], -120, M.mesa[1] - 4, S.copas + 1.2, .5));
+    vecTP(put_, t, 'hortensia', { happy: true }, -380, 440, { flip: false }); vecTP(put_, t, 'anselmo', { happy: t > S.rie }, -300, 700, { flip: true });
+  } });
+  postFx(t, { tone: [255, 214, 180], vig: .55 }); fadesPQ(t, S, 1.0, 1.0); }
 /* ---------- la Junta: el teléfono que no contestan ---------- */
 function sceneJuntaPQ(t) { T_TP = t; const S = QJUN, ring = win(t, S.ring, S.nocontesten - .2) || win(t, S.ring2, S.pongo - .1), T_ = JAP.T;
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, cEnc(0, 600, 1.4, -150, 40, -80, -170)], [S.ring, cEnc(0, 600, 1.6, -150, 40, 0, -170)]])], [S.ring, cEnc(0, 480, 2.8, -70, 60, 170, -90)], [S.nocontesten, cEnc(0, 600, 1.75, -150, 40, 40, -170)], [S.ring2, cEnc(0, 480, 3.2, -70, 60, 190, -90)], [S.pongo + .8, cEnc(0, 600, 1.75, -150, 40, 40, -170)]])); fill('#000');

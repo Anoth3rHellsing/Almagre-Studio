@@ -64,13 +64,17 @@ function filmEventsPQ() {
   /* EPÍLOGO: la cocina (el swing de Teo y Valeria, la campana del pase); A.L.M.A. (el timbre; el dúo de Lina y Fermín) */
   motivoTP(E, 'teo', QEPI.A + .4, .6); at(QEPI.ganado, a => campanaTP(79, a, .6)); motivoTP(E, 'valeria', QEPI.pase, .5); at(QEPI.cuac, a => quack(a, .5, 300));
   at(QEPI.alma, a => timbrePQ(a, .9, 2)); at(QEPI.diga - .2, a => clicPQ(a, 1)); motivoTP(E, 'fermin', QEPI.fermin, .5); duoLinaFerminPQ(E, QEPI.cafe, .7); temaClavijaPQ(E, QEPI.sonrie, QEPI.END, { v: .4, mayor: true, campanillas: true, linea: false });
+  /* LA CITA: el tema de Rosa en la sala, con cuerdas; el motivo de hielo de Témpano (el balneario) cuando ve el pingüino; la risa; las copas */
+  temaRosaTP(E, QCIT.A + .6, QCIT.lagos, { v: .4, strings: true, vel: .95 }); at(QCIT.entra + .4, a => { for (let k = 0; k < 8; k++) stepTap(a + k * .3, .5, 1500); });
+  motivoTempano(E, QCIT.pinguino + .6, .5); at(QCIT.rie, a => { for (let k = 0; k < 6; k++) mbox([79, 83, 86, 84, 86, 91][k], a + k * .12, .5); }); temaRosaTP(E, QCIT.parecido, QCIT.END - .4, { v: .55, strings: true });
+  at(QCIT.copas + 1.1, a => { tone(2093, a, .9, .04, 'sine'); tone(2637, a + .02, .8, .03, 'sine'); }); at(QCIT.cuac, a => quack(a, .5, 300));
   /* LA JUNTA y el CARTEL */ villain(E, QJUN.A + .2, QJUN.ring, .35); at(QJUN.ring, a => timbrePQ(a, 1.1, 1)); at(QJUN.ring2, a => timbrePQ(a, 1.2, 1)); at(QJUN.pongo, a => tonoLineaPQ(a, 1.6, .9)); at(QJUN.cajon + .2, a => { noiseHit(a, .3, { type: 'bandpass', f: 400, vol: .1 }); thump(a + .25, .7, 90); });
   at(QCAR.A + .4, a => timbrePQ(a, 1, 1)); theme(E, QCAR.A + 1.2, QCAR.END - 1, { drums: true, chords: true, v: .65 });
   return E; }
 function filmAudioInitPQ() { AU.vol = 2.95;
   auBed('room', AU.brown, 'lowpass', 180, .5); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('gente', AU.brown, 'bandpass', 700, .9); auBed('calle', AU.brown, 'bandpass', 380, .7); auBed('mar', AU.brown, 'bandpass', 300, .5); auBed('lluvia', AU.white, 'bandpass', 2600, .5); auBed('cocina', AU.white, 'bandpass', 3200, .6); }
 function lugarPQ(t) { const L = [[QPRO.END, 'interior'], [QTTL.END, 'tit'], [QPLA.END, 'plaza'], [QBRU.END, 'mar'], [QCAB.END, 'plaza'], [QALM.END, 'interior'], [QRAD.jaula, 'plaza'], [QRAD.END, 'interior'], [QROS.END, 'interior'], [QCEN.END, 'sala'],
-    [QNOC.entiendo, 'interiorLluvia'], [QNOC.corre, 'plazaLluvia'], [QNOC.END, 'interiorLluvia'], [QPAR.END, 'calleLluvia'], [QPUE.END, 'plazaLluvia'], [QCLV.END, 'interiorLluvia'], [QEPI.alma, 'cocina'], [QEPI.END, 'interior'], [QJUN.END, 'interior']];
+    [QNOC.entiendo, 'interiorLluvia'], [QNOC.corre, 'plazaLluvia'], [QNOC.END, 'interiorLluvia'], [QPAR.END, 'calleLluvia'], [QPUE.END, 'plazaLluvia'], [QCLV.END, 'interiorLluvia'], [QEPI.alma, 'cocina'], [QEPI.END, 'interior'], [QCIT.END, 'sala'], [QJUN.END, 'interior']];
   for (const [b, n] of L) if (t < b) return n; return 'fin'; }
 function filmBedsPQ(t, n) { const P = lugarPQ(t), k = .12, llu = P.endsWith('Lluvia') ? 1 : 0, fuera = P.startsWith('plaza') || P.startsWith('calle');
   bedSet('hiss', .003 * k, n); bedSet('room', ((P.startsWith('interior') || P === 'sala') ? .05 : 0) * k, n); bedSet('gente', (P === 'plaza' ? .05 : P === 'sala' ? .03 : 0) * k, n);

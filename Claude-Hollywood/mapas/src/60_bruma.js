@@ -54,7 +54,20 @@ function drawBruma(t, o = {}) {
   const h = o.hour ?? 10, L = bruLuz(h), N = L.noche, mist = o.mist ?? clamp(1 - (h - 6) / 4) * .9 + .15, hz = PJ(0, 0, 1e6)[1];
   /* cielo y mar */
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const top = toPx([0, hz])[1], sk = ctx.createLinearGradient(0, 0, 0, top); sk.addColorStop(0, cssc(L.top)); sk.addColorStop(1, cssc(L.bot)); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, top + 2);
-  const shore = toPx(PJ(0, 0, BRU.SEA))[1], ms = ctx.createLinearGradient(0, top, 0, shore); ms.addColorStop(0, cssc(shc(L.mar, .15))); ms.addColorStop(1, cssc(shc(L.mar, -.15))); ctx.fillStyle = ms; ctx.fillRect(0, top, W, Math.max(1, shore - top + 2)); ctx.restore(); T0();
+  const shore = toPx(PJ(0, 0, BRU.SEA))[1], ms = ctx.createLinearGradient(0, top, 0, shore); ms.addColorStop(0, cssc(shc(L.mar, .15))); ms.addColorStop(1, cssc(shc(L.mar, -.15))); ctx.fillStyle = ms; ctx.fillRect(0, top, W, Math.max(1, shore - top + 2));
+  /* el muelle de piedra, entre el paseo de tablas (z 1000) y el mar: antes no se pintaba, y en esa franja quedaba lo del cuadro anterior (negra tras un fundido) */
+  const dk = toPx(PJ(0, 0, 1000))[1], mg = ctx.createLinearGradient(0, shore, 0, dk); mg.addColorStop(0, cssc(shc(mixc([168, 160, 146], L.bot, .3), -.45 * N))); mg.addColorStop(1, cssc(shc(mixc([122, 112, 100], L.bot, .15), -.45 * N)));
+  ctx.fillStyle = mg; ctx.fillRect(0, shore - 1, W, Math.max(1, dk - shore + 4));
+  /* el sol que se pone en el mar (y, de noche, la luna): el disco y su reguero de destellos sobre el agua, que se mecen con t */
+  const ss = clamp(1 - Math.abs(h - 19.2) / 1.7), lu = clamp((N - .5) * 2.5), sx = toPx(PJ(1600, 0, 40000))[0];
+  for (const [a, col, r, y0, x] of [[ss, '255,196,120', 40, top - 24 * U * (1 - ss), sx], [lu, '236,240,255', 24, top - 150 * U, sx - 260 * U]]) { if (a < .02) continue;
+    const ry = y0 - r * U * .3, gl = ctx.createRadialGradient(x, ry, 0, x, ry, r * U * 5); gl.addColorStop(0, `rgba(${col},${.45 * a})`); gl.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gl; ctx.fillRect(x - r * U * 5, ry - r * U * 5, r * U * 10, r * U * 10);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, top); ctx.clip(); ctx.fillStyle = `rgba(${col},${.95 * a})`; ctx.beginPath(); ctx.arc(x, ry, r * U * .8, 0, TAU); ctx.fill(); ctx.restore();
+    for (let i = 0; i < 16; i++) { const u = i / 15, y = lerp(top + 2, shore - 4, u * u), w = (6 + u * 60) * U * (.5 + .5 * Math.sin(t * 1.7 + i * 2.3)); ctx.fillStyle = `rgba(${col},${a * (.55 - u * .3)})`; ctx.fillRect(x - w / 2 + Math.sin(t * .9 + i) * 6 * U * u, y, w, Math.max(1, (1 + u * 2) * U * .6)); } }
+  ctx.restore(); T0();
+  /* el pretil del muelle, sobre el agua, y sus norays */
+  bruPoly([[-6000, -24, BRU.SEA - 40], [6000, -24, BRU.SEA - 40], [6000, 0, BRU.SEA - 40], [-6000, 0, BRU.SEA - 40]], mixc([200, 194, 180], L.bot, .25));
+  for (let x = Math.floor((CAM.x - 4000) / 700) * 700; x < CAM.x + 4000; x += 700) { const p = PJ(x, -30, BRU.SEA - 80), s = PS(BRU.SEA - 80); ctx.fillStyle = 'rgb(46,48,52)'; ctx.fillRect(p[0] - 9 * s, p[1], 18 * s, 30 * s); ctx.beginPath(); ctx.ellipse(p[0], p[1], 13 * s, 5 * s, 0, 0, TAU); ctx.fill(); }
   if (N > .4) for (let i = 0; i < 40; i++) { const p = [(hsh(i, 1) - .5) * SW, hsh(i, 2) * (hz + 500) - 500]; if (p[1] > hz - 10) continue; ctx.fillStyle = `rgba(255,255,240,${(N - .4) * (.4 + .6 * Math.abs(Math.sin(t + i)))})`; ctx.fillRect(p[0], p[1], 2, 2); }
   for (let k = 0; k < 5; k++) { const z = lerp(9000, BRU.SEA + 200, ((t / 8 + k / 5) % 1)), a = .25 * Math.sin(((t / 8 + k / 5) % 1) * PI); ctx.strokeStyle = `rgba(250,252,255,${a})`; ctx.lineWidth = Math.max(.8, 2 * PS(z)); ctx.beginPath(); for (let x = CAM.x - 6000; x <= CAM.x + 6000; x += 300) { const p = PJ(x, 0, z + Math.sin(x * .002 + t) * 30); x === CAM.x - 6000 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); } ctx.stroke(); }
   /* los árboles del parque, a la izquierda, al fondo */
@@ -90,6 +103,9 @@ function bruFachada(t, N) {
   /* la chimenea y su humo (el binchotan) */
   box3({ x0: CHIM - 50, x1: CHIM + 50, y0: RIDGE - 120, y1: EAVE, z0: ZF + 80, z1: ZF + 160 }, { front: [130, 70, 54], right: [100, 54, 42], left: [100, 54, 42], top: [60, 40, 36] });
   for (let i = 0; i < 6; i++) { const u = ((t * .25 + i / 6) % 1), p = PJ(CHIM + Math.sin(u * 5 + i) * 40 + u * 120, RIDGE - 140 - u * 500, ZF + 120), s = PS(ZF + 120); ctx.fillStyle = `rgba(200,200,205,${.35 * (1 - u)})`; ctx.beginPath(); ctx.arc(p[0], p[1], (30 + u * 70) * s, 0, TAU); ctx.fill(); }
+  /* la brasa de la chimenea: un resplandor naranja en la boca y unas pavesas que suben (se ven más al caer la tarde) */
+  { const b = PJ(CHIM, RIDGE - 124, ZF + 120), s = PS(ZF + 120), k = .25 + .75 * N; LGT(b[0], b[1], 150 * s, '255,120,50', k * (.5 + .12 * Math.sin(t * 7) + .08 * Math.sin(t * 11.3)));
+    for (let i = 0; i < 7; i++) { const u = (t * .4 + hsh(i, 41)) % 1, p = PJ(CHIM + (hsh(i, 42) - .5) * 70 + Math.sin(u * 9 + i) * 20, RIDGE - 130 - u * 360, ZF + 120); ctx.fillStyle = `rgba(255,${150 + 60 * hsh(i, 43) | 0},70,${k * (1 - u)})`; ctx.fillRect(p[0], p[1], Math.max(1, 3 * s), Math.max(1, 3 * s)); } }
   /* los ventanales de la sala (planta baja) y las ventanas de arriba */
   for (const [a, b] of [[X0 + 80, X0 + 420], [DOOR[1] + 80, X1 - 80]]) { vplane(BRX.salaVista, [a, ZF - 1], [b, ZF - 1], -300, -60, { n: 1 }); bruPoly([[a, -300, ZF - 2], [b, -300, ZF - 2], [b, -60, ZF - 2], [a, -60, ZF - 2]], 'rgba(255,240,210,.12)');
     for (const x of [a, (a + b) / 2, b]) bruLinea([x, -300, ZF - 3], [x, -60, ZF - 3], 6, [40, 60, 50]); bruLinea([a, -300, ZF - 3], [b, -300, ZF - 3], 7, [40, 60, 50]); bruLinea([a, -60, ZF - 3], [b, -60, ZF - 3], 9, [236, 230, 214]);
@@ -102,6 +118,9 @@ function bruFachada(t, N) {
   bruPoly([[DOOR[0] - 50, -270, ZF - 2], [DOOR[1] + 50, -270, ZF - 2], [DOOR[1] + 70, -230, ZF - 110], [DOOR[0] - 70, -230, ZF - 110]], [28, 52, 44]);
   for (let x = DOOR[0] - 70; x < DOOR[1] + 70; x += 30) bruLinea([x, -230, ZF - 110], [x, -214, ZF - 112], 5, [206, 170, 96]);
   vplane(BRX.sign, [DOOR[0] - 150, ZF - 4], [DOOR[1] + 150, ZF - 4], -420, -330, { n: 1 });
+  /* de noche, dos focos de latón sobre el rótulo y su luz cálida en el ladrillo */
+  for (const x of [DOOR[0] - 90, DOOR[1] + 90]) { bruLinea([x, -440, ZF - 4], [x, -460, ZF - 40], 4, [196, 150, 74]); const p = PJ(x, -460, ZF - 40), s = PS(ZF); ctx.fillStyle = N > .3 ? 'rgb(255,236,180)' : 'rgb(150,120,70)'; ctx.fillRect(p[0] - 5 * s, p[1] - 3 * s, 10 * s, 6 * s); }
+  if (N > .15) { const c = PJ((DOOR[0] + DOOR[1]) / 2, -390, ZF), s = PS(ZF); LGT(c[0], c[1], 320 * s, '255,206,140', N * .55); }
   /* macetas con boj a los lados de la puerta */
   for (const x of [DOOR[0] - 60, DOOR[1] + 60]) { box3({ x0: x - 22, x1: x + 22, y0: -50, y1: 0, z0: ZF - 50, z1: ZF - 10 }, { front: [80, 80, 84], top: [60, 60, 64] }); const p = PJ(x, -80, ZF - 30), s = PS(ZF); ctx.fillStyle = 'rgb(60,110,60)'; ctx.beginPath(); ctx.arc(p[0], p[1], 34 * s, 0, TAU); ctx.fill(); }
 }
@@ -112,21 +131,28 @@ function bruTerraza(t, N) {
   for (let x = T.x0; x <= T.x1; x += 100) bruLinea([x, y, T.z1], [x, y - 100, T.z1], 5, [236, 232, 220]); bruLinea([T.x0, y - 100, T.z1], [T.x1, y - 100, T.z1], 6, [236, 232, 220]);
   const postes = [[T.x0 + 20, T.z0 + 20], [T.x1 - 20, T.z0 + 20], [T.x0 + 20, T.z1 - 20], [T.x1 - 20, T.z1 - 20]];
   for (const [x, z] of postes) bruLinea([x, y, z], [x, y - 300, z], 6, [60, 56, 52]);
-  BRU.MESAS.forEach(([x, z], i) => { bruMesa(x, z, y); });
+  BRU.MESAS.forEach(([x, z], i) => { bruMesa(x, z, y, t, i); });
   /* farolillos: dos cuerdas en arco, de poste a poste */
   for (const [A, B] of [[postes[0], postes[1]], [postes[2], postes[3]]]) { const P = []; for (let k = 0; k <= 12; k++) { const u = k / 12; P.push([lerp(A[0], B[0], u), y - 300 + Math.sin(u * PI) * 60, lerp(A[1], B[1], u)]); }
     ctx.strokeStyle = 'rgba(40,40,40,.7)'; ctx.lineWidth = 1; ctx.beginPath(); P.forEach((q, k) => { const p = PJ(...q); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke();
-    P.forEach((q, k) => { if (k % 2) return; const p = PJ(q[0], q[1] + 14, q[2]), s = PS(q[2]), c = ['255,214,120', '255,150,120', '255,236,180'][k % 3]; ctx.fillStyle = `rgba(${c},${.65 + .35 * N})`; ctx.beginPath(); ctx.arc(p[0], p[1], 8 * s, 0, TAU); ctx.fill(); if (N > .2) LGT(p[0], p[1], 90 * s, c, N * .6); }); }
+    P.forEach((q, k) => { if (k % 2) return; const sw = Math.sin(t * 1.3 + k * .9 + q[2] * .01) * 4, p = PJ(q[0] + sw, q[1] + 14, q[2]), s = PS(q[2]), c = ['255,214,120', '255,150,120', '255,236,180'][k % 3];
+      ctx.strokeStyle = 'rgba(40,40,40,.6)'; ctx.lineWidth = 1; ctx.beginPath(); const a = PJ(...q); ctx.moveTo(a[0], a[1]); ctx.lineTo(p[0], p[1] - 8 * s); ctx.stroke();
+      ctx.fillStyle = `rgba(${c},${.65 + .35 * N})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], 7 * s, 9 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(60,40,30,.5)'; ctx.fillRect(p[0] - 4 * s, p[1] - 10 * s, 8 * s, 2 * s);
+      if (N > .2) LGT(p[0], p[1], 64 * s, c, N * .5); }); }
 }
 /* una mesa redonda con mantel, dos sillas de forja, una vela y dos copas */
-function bruMesa(x, z, y = 0) {
+function bruMesa(x, z, y = 0, t = 0, i = -1) {
   for (const dx of [-60, 60]) { box3({ x0: x + dx - 18, x1: x + dx + 18, y0: y - 46, y1: y - 40, z0: z - 14, z1: z + 18 }, { front: [50, 50, 54], top: [70, 70, 74] }); bruLinea([x + dx, y - 40, z], [x + dx, y, z], 3, [50, 50, 54]); bruLinea([x + dx + (dx > 0 ? 16 : -16), y - 46, z + 10], [x + dx + (dx > 0 ? 16 : -16), y - 96, z + 14], 3, [50, 50, 54]); }
   /* el pie de hierro, el faldón corto del mantel (con su sombra) y el sobre */
   bruLinea([x, y - 58, z], [x, y, z], 6, [46, 44, 48]); { const b = PJ(x, y, z), s = PS(z); ctx.fillStyle = 'rgb(46,44,48)'; ctx.beginPath(); ctx.ellipse(b[0], b[1], 22 * s, 6 * s, 0, 0, TAU); ctx.fill(); }
   bruPoly([[x - 46, y - 76, z], [x + 46, y - 76, z], [x + 44, y - 56, z], [x - 44, y - 56, z]], [222, 216, 202]);
   const c = PJ(x, y - 76, z), s = PS(z); ctx.fillStyle = 'rgb(248,245,236)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], 46 * s, 16 * s, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = 'rgba(160,150,130,.5)'; ctx.lineWidth = Math.max(1, s); ctx.beginPath(); ctx.ellipse(c[0], c[1], 46 * s, 16 * s, 0, 0, PI); ctx.stroke();
-  const v = PJ(x, y - 90, z); ctx.fillStyle = 'rgb(250,246,236)'; ctx.fillRect(v[0] - 2 * s, v[1], 4 * s, 12 * s); ctx.fillStyle = 'rgb(255,214,120)'; ctx.beginPath(); ctx.arc(v[0], v[1] - 2 * s, 2.5 * s, 0, TAU); ctx.fill(); LGT(v[0], v[1], 60 * s, '255,200,130', .4);
+  const v = PJ(x, y - 90, z); ctx.fillStyle = 'rgb(250,246,236)'; ctx.fillRect(v[0] - 2 * s, v[1], 4 * s, 12 * s); ctx.fillStyle = 'rgb(255,214,120)'; ctx.beginPath(); ctx.arc(v[0], v[1] - 2 * s, 2.5 * s, 0, TAU); ctx.fill(); LGT(v[0], v[1], 60 * s, '255,200,130', .4 + .06 * Math.sin(t * 9 + x));
+  /* la terraza, servida (i = la mesa): una botella en la cubitera, dos platos con su cena humeante y la cuenta con su piedra */
+  if (i >= 0) { if (i % 2 === 0) { const b = PJ(x + 30, y - 76, z + 2); ctx.fillStyle = 'rgb(176,180,186)'; ctx.fillRect(b[0] - 6 * s, b[1] - 10 * s, 12 * s, 10 * s); ctx.fillStyle = 'rgb(40,74,52)'; ctx.fillRect(b[0] - 3 * s, b[1] - 30 * s, 6 * s, 22 * s); ctx.fillRect(b[0] - 1.5 * s, b[1] - 38 * s, 3 * s, 9 * s); }
+    for (const dx of [-22, 18]) { const q = PJ(x + dx, y - 77, z + 6); ctx.fillStyle = 'rgb(255,255,252)'; ctx.beginPath(); ctx.ellipse(q[0], q[1], 13 * s, 4 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = i % 2 ? 'rgb(196,96,60)' : 'rgb(220,170,80)'; ctx.beginPath(); ctx.ellipse(q[0], q[1] - s, 7 * s, 2.4 * s, 0, 0, TAU); ctx.fill();
+      for (let k = 0; k < 2; k++) { const u = (t * .5 + k * .5 + dx * .01 + i * .3) % 1; ctx.fillStyle = `rgba(250,250,250,${.4 * Math.sin(u * PI)})`; ctx.beginPath(); ctx.arc(q[0] + Math.sin(u * 6 + k) * 3 * s, q[1] - (6 + u * 26) * s, (2 + u * 4) * s, 0, TAU); ctx.fill(); } } }
   for (const dx of [-24, 24]) { const q = PJ(x + dx, y - 86, z - 4); ctx.strokeStyle = 'rgba(220,236,240,.8)'; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0], q[1] + 10 * s); ctx.stroke(); ctx.beginPath(); ctx.ellipse(q[0], q[1], 4 * s, 2 * s, 0, 0, TAU); ctx.stroke(); }
 }
 /* ---------- la sala ---------- */
@@ -148,7 +174,7 @@ function drawBrasaSala(t, o = {}) {
   put(600, () => { const c = PJ(0, -250, 560), s = PS(560); bruLinea([0, S.Y0, 560], [0, -250, 560], 2, [196, 150, 74]); ctx.strokeStyle = 'rgb(196,150,74)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.ellipse(c[0], c[1], 60 * s, 14 * s, 0, 0, TAU); ctx.stroke();
     for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, p = PJ(Math.cos(a) * 60, -262, 560 + Math.sin(a) * 60); ctx.fillStyle = 'rgb(255,236,180)'; ctx.beginPath(); ctx.arc(p[0], p[1], 3 * s, 0, TAU); ctx.fill(); } LGT(c[0], c[1], 520 * s, '255,214,150', .55); });
   /* las mesas */
-  for (const [x, z] of S.MESAS) put(z, () => bruMesa(x, z));
+  S.MESAS.forEach(([x, z], i) => put(z, () => bruMesa(x, z, 0, t, i)));
   /* el atril del maître, junto a la entrada */
   put(260, () => { box3({ x0: 380, x1: 440, y0: -110, y1: 0, z0: 240, z1: 270 }, { front: [80, 46, 32], top: [110, 64, 42], left: [64, 38, 26] }); const p = PJ(410, -112, 255), s = PS(255); ctx.fillStyle = 'rgb(246,240,226)'; ctx.fillRect(p[0] - 18 * s, p[1] - 4 * s, 36 * s, 6 * s); });
   if (o.items) o.items(put, t);

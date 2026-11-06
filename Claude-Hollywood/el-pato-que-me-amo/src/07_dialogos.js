@@ -16,8 +16,9 @@ const QPAR = {"A": 388.65, "corre": 389.25, "lola": 392.05, "lolaE": 395.45, "an
 const QPUE = {"A": 420.43, "rosa": 421.23, "llega": 424.63, "resfriar": 427.23, "resfriarE": 429.22, "pato": 429.62, "patoE": 430.68, "carton": 431.08, "cartonE": 433.24, "centralita": 433.64, "centralitaE": 435.69, "valiente": 436.09, "valienteE": 439.56, "dicho": 439.96, "dichoE": 442.87, "cuac": 443.27, "cuacE": 443.91, "eso": 444.31, "esoE": 444.91, "novaya": 445.31, "novayaE": 447.05, "cabe": 447.45, "cabeE": 449.82, "cabia": 450.22, "cabiaE": 451.37, "sombrero": 451.77, "mintio": 453.57, "mintioE": 457.61, "menos": 458.01, "menosE": 460.66, "quedese": 461.06, "quedeseE": 462.58, "pueblo": 462.98, "puebloE": 464.27, "pormi": 464.67, "pormiE": 466.41, "campanas": 466.81, "quiero": 469.01, "quieroE": 472.25, "cuac2": 472.65, "cuac2E": 473.92, "entendido": 474.32, "entendidoE": 476.42, "entre": 476.82, "entreE": 478.49, "pato2": 478.89, "pato2E": 479.95, "igual": 480.35, "igualE": 482.0, "paraguas": 482.4, "ring": 485.4, "teo": 487.4, "teoE": 488.28, "coche": 488.68, "END": 492.28};
 const QCLV = {"A": 492.28, "apagada": 493.08, "siete": 495.68, "sieteE": 499.47, "jaula": 499.87, "jaulaE": 503.08, "abierta": 503.48, "abiertaE": 506.21, "triturar": 506.61, "triturarE": 508.17, "junta": 508.57, "juntaE": 512.05, "enchufa": 512.45, "quien": 514.85, "quienE": 516.41, "cocina": 516.81, "cocinaE": 519.1, "ring": 519.5, "chef": 521.5, "chefE": 522.22, "seis": 522.62, "seisE": 526.32, "chef2": 526.72, "chef2E": 527.75, "END": 529.75};
 const QEPI = {"A": 529.75, "entra": 530.55, "vuelves": 533.55, "vuelvesE": 535.27, "ganado": 535.67, "ganadoE": 537.3, "pase": 537.7, "paseE": 539.75, "cuac": 540.15, "cuacE": 541.05, "alma": 541.45, "llamada": 544.05, "llamadaE": 548.24, "diga": 548.64, "digaE": 549.55, "fermin": 549.95, "miedo": 552.55, "miedoE": 555.27, "mucho": 555.67, "cafe": 557.87, "cafeE": 560.23, "sonrie": 560.63, "END": 563.23};
-const QJUN = {"A": 563.23, "queda": 564.03, "quedaE": 565.69, "tambien": 566.09, "tambienE": 568.28, "enchufada": 568.68, "enchufadaE": 570.9, "ring": 571.3, "nocontesten": 573.7, "nocontestenE": 575.53, "ring2": 575.93, "pongo": 577.93, "pongoE": 579.98, "cajon": 580.38, "END": 582.98};
-const QCAR = {"A": 582.98, "END": 597.98};
+const QCIT = {"A": 563.23, "mesa": 564.03, "entra": 567.03, "lagos": 569.83, "lagosE": 570.8, "pinguino": 571.2, "pinguinoE": 573.68, "traje": 574.08, "trajeE": 575.31, "pajarita": 575.71, "pajaritaE": 579.12, "rie": 579.52, "parecido": 581.32, "parecidoE": 583.38, "elegante": 583.78, "eleganteE": 586.89, "sientese": 587.29, "sienteseE": 589.44, "cuac": 589.84, "cuacE": 590.74, "copas": 591.14, "mejor": 593.74, "mejorE": 596.39, "shh": 596.79, "shhE": 597.6, "fin": 598.0, "END": 601.0};
+const QJUN = {"A": 601.0, "queda": 601.8, "quedaE": 603.46, "tambien": 603.86, "tambienE": 606.05, "enchufada": 606.45, "enchufadaE": 608.67, "ring": 609.07, "nocontesten": 611.47, "nocontestenE": 613.3, "ring2": 613.7, "pongo": 615.7, "pongoE": 617.75, "cajon": 618.15, "END": 620.75};
+const QCAR = {"A": 620.75, "END": 635.75};
 const DLG = [{"t": 4.6, "who": "junta", "mood": "lento", "txt": "Centralita de la planta veinte.", "face": {}, "hold": 0.35},
   {"t": 7.73, "who": "junta", "mood": "lento", "txt": "Cuarenta años. Jubilada.", "face": {}, "hold": 0.35},
   {"t": 10.63, "who": "junta", "mood": "lento", "txt": "Por la nube.", "face": {}, "hold": 0.6},
@@ -177,11 +178,21 @@ const DLG = [{"t": 4.6, "who": "junta", "mood": "lento", "txt": "Centralita de l
   {"t": 548.64, "who": "lina", "mood": "bajito", "txt": "¿...Diga?", "face": {}, "hold": 0.35},
   {"t": 552.55, "who": "lina", "mood": "bajito", "txt": "Fermín... ¿tú no me tenías miedo?", "face": {"wide": true}, "hold": 0.35},
   {"t": 557.87, "who": "lina", "mood": "bajito", "txt": "...Vale. Un café.", "face": {"blush": true}, "hold": 1.0},
-  {"t": 564.03, "who": "junta", "mood": "lento", "txt": "Mijares se queda.", "face": {}, "hold": 0.35},
-  {"t": 566.09, "who": "junta", "mood": "lento", "txt": "Y la centralita también.", "face": {}, "hold": 0.35},
-  {"t": 568.68, "who": "junta", "mood": "lento", "txt": "Enchufada en Almagre.", "face": {}, "hold": 0.6},
-  {"t": 573.7, "who": "junta", "mood": "lento", "txt": "...No contesten.", "face": {}, "hold": 0.6},
-  {"t": 577.93, "who": "clavija", "mood": "central", "txt": "¿Con quién le pongo?", "face": {"happy": true}, "hold": 1.0}];
+  {"t": 569.83, "who": "rosa", "mood": "bajito", "txt": "¿...Lagos?", "face": {"wide": true}, "hold": 0.35},
+  {"t": 571.2, "who": "rosa", "mood": "bajito", "txt": "¿Eso es el pingüino del balneario?", "face": {"wide": true}, "hold": 0.35},
+  {"t": 574.08, "who": "ramiroGala", "mood": "tecnico", "txt": "No tenía traje.", "face": {}, "hold": 0.35},
+  {"t": 575.71, "who": "rosa", "mood": "bajito", "txt": "Treinta años de hielo y usted entró con pajarita.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 581.32, "who": "ramiroGala", "mood": "tecnico", "txt": "Es lo más parecido que tengo.", "face": {}, "hold": 0.35},
+  {"t": 583.78, "who": "rosa", "mood": "bajito", "txt": "Es lo más elegante que le he visto, Lagos.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 587.29, "who": "rosa", "mood": "bajito", "txt": "Siéntese. Que se enfría.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 589.84, "who": "ramiroGala", "mood": "tecnico", "txt": "Cuac.", "face": {}, "hold": 0.6},
+  {"t": 593.74, "who": "valeria", "mood": "bajito", "txt": "Te lo dije. Mejor que el juicio.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 596.79, "who": "teo", "mood": "bajito", "txt": "Shhh.", "face": {}, "hold": 0.5},
+  {"t": 601.8, "who": "junta", "mood": "lento", "txt": "Mijares se queda.", "face": {}, "hold": 0.35},
+  {"t": 603.86, "who": "junta", "mood": "lento", "txt": "Y la centralita también.", "face": {}, "hold": 0.35},
+  {"t": 606.45, "who": "junta", "mood": "lento", "txt": "Enchufada en Almagre.", "face": {}, "hold": 0.6},
+  {"t": 611.47, "who": "junta", "mood": "lento", "txt": "...No contesten.", "face": {}, "hold": 0.6},
+  {"t": 615.7, "who": "clavija", "mood": "central", "txt": "¿Con quién le pongo?", "face": {"happy": true}, "hold": 1.0}];
 const LABELS = [{"t0": 1.4, "t1": 4.4, "big": "2:00", "small": "TORRE SINERGIA · PLANTA 60", "col": "#b8c8ff"},
   {"t0": 48.75, "t1": 51.75, "big": "10:00", "small": "PLAZA MAYOR · SÁBADO 5 DE DICIEMBRE", "col": "#ffe08a"},
   {"t0": 97.06, "t1": 100.06, "big": "13:00", "small": "PASEO DE LA BRUMA · LA TERRAZA", "col": "#ffe08a"},
@@ -194,4 +205,5 @@ const LABELS = [{"t0": 1.4, "t1": 4.4, "big": "2:00", "small": "TORRE SINERGIA �
   {"t0": 389.45, "t1": 392.45, "big": "23:48", "small": "CALLE ALMAGRE · RADIO MEDIALUNA", "col": "#b8c8ff"},
   {"t0": 421.43, "t1": 424.43, "big": "23:55", "small": "PLAZA MAYOR · LA CABINA", "col": "#b8c8ff"},
   {"t0": 493.28, "t1": 496.28, "big": "0:30", "small": "A.L.M.A.", "col": "#b8c8ff"},
-  {"t0": 530.75, "t1": 533.75, "big": "17:55", "small": "BRASA Y BRUMA · LA COCINA · DOMINGO", "col": "#ffd8a0"}];
+  {"t0": 530.75, "t1": 533.75, "big": "17:55", "small": "BRASA Y BRUMA · LA COCINA · DOMINGO", "col": "#ffd8a0"},
+  {"t0": 564.23, "t1": 567.23, "big": "21:30", "small": "BRASA Y BRUMA · LA SALA · LA CITA", "col": "#ffd8a0"}];
