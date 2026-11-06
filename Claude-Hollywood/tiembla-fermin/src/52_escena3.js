@@ -141,12 +141,14 @@ function ferS10(t) {
   return { x: R.x, z: R.z, f: { ...legs(t, 2.4), wet: true, mouthO: true, wide: true, melt: true, arms: 'up' }, fear: .4, bag: 1, flip: false };
 }
 const sevS10 = t => ({ x: -40, z: -2000, f: { card: true, happy: t > 397 && t < 401, wide: t > 403.6 && t < 406.6, mouthO: t > 401.5 && t < 404, blink: (t * .3) % 1 < .05 } });
+/* el amanecer por las ventanas. PELI_OPT (opcional, lo define quien reutiliza la película: el juego) deja quitar el piano del sótano
+   (pianoSot: false) cuando la historia ya lo sacó del agua; sin PELI_OPT, la película es la de siempre */
 function extRoomsDawn(t) {
   const wave = (id, x, z, seed) => () => { put(z, () => pxDraw(id, { ph: Math.floor(t * 4 + seed) % 4, arms: 'wave', laugh: true }, x, 40 + Math.sin(t * 2 + seed) * 6, z)); ghostGlow(x, -100, z, .6); };
   const pitOut = seg(t, 409, 411);
   return { bib: { fire: .5 }, com: { candles: .3 }, alc: {}, mus: { cast: wave('rosaura', -150, 90, 1), piano: { x: 0, z: 430, yaw: 0, lid: 0, sheet: 0 } },
     gal: { cast: () => { wave('evaristo', -150, 90, 2)(); if (pitOut > 0) { put(80, () => pxDraw('pituca', { ph: Math.floor(t * 6) % 4, arms: pitOut > .9 ? 'wave' : undefined, laugh: true }, 150, 40 + pitOut * 30, 80, { k: lerp(.2, 1, pitOut) })); ghostGlow(150, -100, 80, pitOut); } put(90, () => bagDraw(t, 170, -40, 90, 1 - pitOut)); } },
-    sot: { objects: (tt, mirror) => { if (!mirror) put(500, () => { const P = { x: 0, z: 420, y: 150, yaw: .3, lid: .3, eyes: .7, chomp: 0, wet: true, angry: false }; const wl = PJ(0, 0, 420)[1]; ctx.save(); ctx.beginPath(); ctx.rect(-SW, -600, SW * 2, wl + 600); ctx.clip(); drawPiano(t, P); ctx.restore(); }); }, dawn: 1, grate: 1 } };
+    sot: { objects: (tt, mirror) => { if (!mirror && !(typeof PELI_OPT === 'object' && PELI_OPT && PELI_OPT.pianoSot === false)) put(500, () => { const P = { x: 0, z: 420, y: 150, yaw: .3, lid: .3, eyes: .7, chomp: 0, wet: true, angry: false }; const wl = PJ(0, 0, 420)[1]; ctx.save(); ctx.beginPath(); ctx.rect(-SW, -600, SW * 2, wl + 600); ctx.clip(); drawPiano(t, P); ctx.restore(); }); }, dawn: 1, grate: 1 } };
 }
 function scene10(t) {
   const B = ferS10(t), S = sevS10(t), hh = [6, 0];
