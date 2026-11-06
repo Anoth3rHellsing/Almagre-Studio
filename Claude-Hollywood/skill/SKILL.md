@@ -11,10 +11,10 @@ Produce una película, corto, short o intro animada de 0:30 a 18 min, autónoma 
 ## Lo que trae este skill
 - `assets/plantilla/`: **punto de partida que funciona**. Motor Escenarios completo (`motor/`), las zonas compartidas de Almagre (`motor/mapas/`), elenco pixel y marcas de ejemplo, `shell.html`, `build.py` y una escena de 20 s (`src/60_demo.js`: habitación con sol por la persiana, polvo en los haces, un personaje que camina y habla con bleeps, rótulo de hora y música). Copia la carpeta al proyecto, ejecuta `python build.py` y abre `dist/pelicula.html` (`?t=SEG` = modo prueba).
 - `assets/tiquete.html`: plantilla del tiquete de producción (§0 bis); `assets/ticket.html` es la misma en inglés.
-- `scripts/`: herramientas de prueba con Playwright:
-  - `capturas.py`: capturas en tiempos dados;
+- `scripts/`: herramientas de prueba con Playwright (el de Python o, si no está, el de Node; lo resuelve `navegador.py`). Esperan a `window.__ready` y usan `__seek`, `__perf` y `__audioTest`:
+  - `capturas.py`: capturas en tiempos dados, sin el botón ni la barra del reproductor;
   - `hoja.py`: hojas de contacto;
-  - `audio.py`: prueba de eventos y render del audio;
+  - `audio.py`: prueba de todos los eventos (`__audioTest`) y reproducción a saltos;
   - `rendimiento.py`: ms por cuadro;
   - `video.py`: película → MP4 para YouTube; sin argumentos convierte todas las de la carpeta actual (cada fotograma a su tiempo exacto + el audio renderizado sin conexión; ffmpeg del sistema o `imageio-ffmpeg`);
   - `convertir-a-mp4.pyw`: la misma conversión con ventana (Tkinter) para quien no usa la consola: elige películas, instala lo que falte y muestra el progreso;

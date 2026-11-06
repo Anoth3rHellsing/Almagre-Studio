@@ -145,7 +145,7 @@ Usa `motor/` y `laboratorio/src` de esta misma carpeta.
 
 ## Probar
 
-Requiere `pip install playwright pillow` y `playwright install chromium`.
+Requiere `pip install playwright pillow` y `playwright install chromium`. Sin Playwright de Python, `capturas.py`, `rendimiento.py` y `audio.py` usan el de Node (`herramientas/navegador.py`).
 
 ```
 python herramientas/capturas.py ruta/pelicula.html prueba 30 90 175     # fotogramas en esos segundos
