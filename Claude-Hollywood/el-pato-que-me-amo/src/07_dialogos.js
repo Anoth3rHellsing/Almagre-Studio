@@ -16,9 +16,9 @@ const QPAR = {"A": 388.65, "corre": 389.25, "lola": 392.05, "lolaE": 395.45, "an
 const QPUE = {"A": 420.43, "rosa": 421.23, "llega": 424.63, "resfriar": 427.23, "resfriarE": 429.22, "pato": 429.62, "patoE": 430.68, "carton": 431.08, "cartonE": 433.24, "centralita": 433.64, "centralitaE": 435.69, "valiente": 436.09, "valienteE": 439.56, "dicho": 439.96, "dichoE": 442.87, "cuac": 443.27, "cuacE": 443.91, "eso": 444.31, "esoE": 444.91, "novaya": 445.31, "novayaE": 447.05, "cabe": 447.45, "cabeE": 449.82, "cabia": 450.22, "cabiaE": 451.37, "sombrero": 451.77, "mintio": 453.57, "mintioE": 457.61, "menos": 458.01, "menosE": 460.66, "quedese": 461.06, "quedeseE": 462.58, "pueblo": 462.98, "puebloE": 464.27, "pormi": 464.67, "pormiE": 466.41, "campanas": 466.81, "quiero": 469.01, "quieroE": 472.25, "cuac2": 472.65, "cuac2E": 473.92, "entendido": 474.32, "entendidoE": 476.42, "entre": 476.82, "entreE": 478.49, "pato2": 478.89, "pato2E": 479.95, "igual": 480.35, "igualE": 482.0, "paraguas": 482.4, "ring": 485.4, "teo": 487.4, "teoE": 488.28, "coche": 488.68, "END": 492.28};
 const QCLV = {"A": 492.28, "apagada": 493.08, "siete": 495.68, "sieteE": 499.47, "jaula": 499.87, "jaulaE": 503.08, "abierta": 503.48, "abiertaE": 506.21, "triturar": 506.61, "triturarE": 508.17, "junta": 508.57, "juntaE": 512.05, "enchufa": 512.45, "quien": 514.85, "quienE": 516.41, "cocina": 516.81, "cocinaE": 519.1, "ring": 519.5, "chef": 521.5, "chefE": 522.22, "seis": 522.62, "seisE": 526.32, "chef2": 526.72, "chef2E": 527.75, "END": 529.75};
 const QEPI = {"A": 529.75, "entra": 530.55, "vuelves": 533.55, "vuelvesE": 535.27, "ganado": 535.67, "ganadoE": 537.3, "pase": 537.7, "paseE": 539.75, "cuac": 540.15, "cuacE": 541.05, "alma": 541.45, "llamada": 544.05, "llamadaE": 548.24, "diga": 548.64, "digaE": 549.55, "fermin": 549.95, "miedo": 552.55, "miedoE": 555.27, "mucho": 555.67, "cafe": 557.87, "cafeE": 560.23, "sonrie": 560.63, "END": 563.23};
-const QCIT = {"A": 563.23, "mesa": 564.03, "entra": 567.03, "lagos": 569.83, "lagosE": 570.8, "pinguino": 571.2, "pinguinoE": 573.68, "traje": 574.08, "trajeE": 575.31, "pajarita": 575.71, "pajaritaE": 579.12, "rie": 579.52, "parecido": 581.32, "parecidoE": 583.38, "elegante": 583.78, "eleganteE": 586.89, "rosa": 587.29, "rosaE": 588.03, "cuacs": 588.43, "cuacsE": 591.93, "ensayado": 592.33, "ensayadoE": 596.83, "respira": 597.23, "quiero": 598.23, "quieroE": 600.36, "muchisimo": 600.76, "muchisimoE": 602.43, "sombrero": 602.83, "sombreroE": 606.79, "lagos2": 607.19, "lagos2E": 608.55, "patitos": 608.95, "patitosE": 613.45, "sientese": 613.85, "sienteseE": 618.76, "cuac": 619.16, "cuacE": 620.05, "copas": 620.45, "mejor": 623.05, "mejorE": 625.7, "shh": 626.1, "shhE": 626.92, "fin": 627.32, "END": 630.32};
-const QJUN = {"A": 630.32, "queda": 631.12, "quedaE": 632.77, "tambien": 633.17, "tambienE": 635.37, "enchufada": 635.77, "enchufadaE": 637.99, "ring": 638.39, "nocontesten": 640.79, "nocontestenE": 642.62, "ring2": 643.02, "pongo": 645.02, "pongoE": 647.07, "cajon": 647.47, "END": 650.07};
-const QCAR = {"A": 650.07, "END": 665.07};
+const QCIT = {"A": 563.23, "mesa": 564.03, "entra": 567.03, "lagos": 569.83, "lagosE": 570.8, "pinguino": 571.2, "pinguinoE": 573.68, "traje": 574.08, "trajeE": 575.31, "pajarita": 575.71, "pajaritaE": 579.12, "rie": 579.52, "parecido": 581.32, "parecidoE": 583.38, "elegante": 583.78, "eleganteE": 586.89, "rosa": 587.29, "rosaE": 588.03, "cuacs": 588.43, "cuacsE": 591.93, "ensayado": 592.33, "ensayadoE": 596.83, "respira": 597.23, "quiero": 598.23, "quieroE": 600.36, "muchisimo": 600.76, "muchisimoE": 602.43, "sombrero": 602.83, "sombreroE": 606.79, "lagos2": 607.19, "lagos2E": 608.55, "patitos": 608.95, "patitosE": 616.12, "sobrinos": 616.52, "sobrinosE": 621.87, "sientese": 622.27, "sienteseE": 627.18, "cuac": 627.58, "cuacE": 628.48, "copas": 628.88, "mejor": 631.48, "mejorE": 634.13, "shh": 634.53, "shhE": 635.34, "fin": 635.74, "END": 638.74};
+const QJUN = {"A": 638.74, "queda": 639.54, "quedaE": 641.2, "tambien": 641.6, "tambienE": 643.79, "enchufada": 644.19, "enchufadaE": 646.41, "ring": 646.81, "nocontesten": 649.21, "nocontestenE": 651.04, "ring2": 651.44, "pongo": 653.44, "pongoE": 655.49, "cajon": 655.89, "END": 658.49};
+const QCAR = {"A": 658.49, "END": 673.49};
 const DLG = [{"t": 4.6, "who": "junta", "mood": "lento", "txt": "Centralita de la planta veinte.", "face": {}, "hold": 0.35},
   {"t": 7.73, "who": "junta", "mood": "lento", "txt": "Cuarenta años. Jubilada.", "face": {}, "hold": 0.35},
   {"t": 10.63, "who": "junta", "mood": "lento", "txt": "Por la nube.", "face": {}, "hold": 0.6},
@@ -191,16 +191,17 @@ const DLG = [{"t": 4.6, "who": "junta", "mood": "lento", "txt": "Centralita de l
   {"t": 600.76, "who": "ramiroGala", "mood": "lento", "txt": "Muchísimo.", "face": {}, "hold": 0.9},
   {"t": 602.83, "who": "ramiroGala", "mood": "lento", "txt": "Más que al estanque. Y más que al sombrero.", "face": {}, "hold": 0.35},
   {"t": 607.19, "who": "rosa", "mood": "bajito", "txt": "...Lagos.", "face": {}, "hold": 0.8},
-  {"t": 608.95, "who": "ramiroGala", "mood": "lento", "txt": "Y los patitos también la quieren. Me lo han dicho.", "face": {}, "hold": 0.35},
-  {"t": 613.85, "who": "rosa", "mood": "bajito", "txt": "Siéntese ya, Lagos. Que se enfría la cena y se me sale la lágrima.", "face": {"happy": true}, "hold": 0.35},
-  {"t": 619.16, "who": "ramiroGala", "mood": "tecnico", "txt": "Cuac.", "face": {}, "hold": 0.6},
-  {"t": 623.05, "who": "valeria", "mood": "bajito", "txt": "Te lo dije. Mejor que el juicio.", "face": {"happy": true}, "hold": 0.35},
-  {"t": 626.1, "who": "teo", "mood": "bajito", "txt": "Shhh.", "face": {}, "hold": 0.5},
-  {"t": 631.12, "who": "junta", "mood": "lento", "txt": "Mijares se queda.", "face": {}, "hold": 0.35},
-  {"t": 633.17, "who": "junta", "mood": "lento", "txt": "Y la centralita también.", "face": {}, "hold": 0.35},
-  {"t": 635.77, "who": "junta", "mood": "lento", "txt": "Enchufada en Almagre.", "face": {}, "hold": 0.6},
-  {"t": 640.79, "who": "junta", "mood": "lento", "txt": "...No contesten.", "face": {}, "hold": 0.6},
-  {"t": 645.02, "who": "clavija", "mood": "central", "txt": "¿Con quién le pongo?", "face": {"happy": true}, "hold": 1.0}];
+  {"t": 608.95, "who": "ramiroGala", "mood": "lento", "txt": "Y mis sobrinos también la quieren. Los patitos de mi hermana, la de la floristería.", "face": {}, "hold": 0.35},
+  {"t": 616.52, "who": "ramiroGala", "mood": "lento", "txt": "Yo solo los cuido y les enseño cuac-fu. Pero me lo han dicho.", "face": {}, "hold": 0.35},
+  {"t": 622.27, "who": "rosa", "mood": "bajito", "txt": "Siéntese ya, Lagos. Que se enfría la cena y se me sale la lágrima.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 627.58, "who": "ramiroGala", "mood": "tecnico", "txt": "Cuac.", "face": {}, "hold": 0.6},
+  {"t": 631.48, "who": "valeria", "mood": "bajito", "txt": "Te lo dije. Mejor que el juicio.", "face": {"happy": true}, "hold": 0.35},
+  {"t": 634.53, "who": "teo", "mood": "bajito", "txt": "Shhh.", "face": {}, "hold": 0.5},
+  {"t": 639.54, "who": "junta", "mood": "lento", "txt": "Mijares se queda.", "face": {}, "hold": 0.35},
+  {"t": 641.6, "who": "junta", "mood": "lento", "txt": "Y la centralita también.", "face": {}, "hold": 0.35},
+  {"t": 644.19, "who": "junta", "mood": "lento", "txt": "Enchufada en Almagre.", "face": {}, "hold": 0.6},
+  {"t": 649.21, "who": "junta", "mood": "lento", "txt": "...No contesten.", "face": {}, "hold": 0.6},
+  {"t": 653.44, "who": "clavija", "mood": "central", "txt": "¿Con quién le pongo?", "face": {"happy": true}, "hold": 1.0}];
 const LABELS = [{"t0": 1.4, "t1": 4.4, "big": "2:00", "small": "TORRE SINERGIA · PLANTA 60", "col": "#b8c8ff"},
   {"t0": 48.75, "t1": 51.75, "big": "10:00", "small": "PLAZA MAYOR · SÁBADO 5 DE DICIEMBRE", "col": "#ffe08a"},
   {"t0": 97.06, "t1": 100.06, "big": "13:00", "small": "PASEO DE LA BRUMA · LA TERRAZA", "col": "#ffe08a"},
