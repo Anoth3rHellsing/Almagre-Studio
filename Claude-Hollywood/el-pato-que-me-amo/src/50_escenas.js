@@ -76,10 +76,10 @@ function sceneTerrazaPQ(t) { T_TP = t; SOL.on = 0; const S = QBRU, T_ = TER_PQ, 
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .94)], [S.nada, wide]])], [S.nada, val], [S.mira, teo], [S.lluvia, val], [S.cena, teo], [S.callado, val], [S.llamo, teo], [S.yo, val], [S.pato, two], [S.descuelga, tel]]));
   fill('#000');
   drawBruma(t, { hour: 13, mist: .18, items: put_ => {
-    /* el teléfono de la terraza: un poste con su caja */ put_(T_.tel[1], () => { box3({ x0: T_.tel[0] - 6, x1: T_.tel[0] + 6, y0: -150, y1: -30, z0: T_.tel[1] - 6, z1: T_.tel[1] + 6 }, { front: [60, 60, 66], left: [40, 40, 46], right: [40, 40, 46] }); telefonoPQ(t, T_.tel[0], 150, T_.tel[1], .8, { descolgado: des > .5, mano: des > .5 ? [vx - 10, 90, T_.val[1] - 4] : null }); });
-    vecTP(put_, t, 'teo', { happy: win(t, S.cena, S.callado) || win(t, S.llamo, S.yo), sweat: win(t, S.callado, S.llamo), sad: win(t, S.mira, S.lluvia) }, ...T_.teo, { y: 30, flip: false });
-    vecTP(put_, t, 'valeria', { wink: win(t, S.callado, S.llamo), happy: win(t, S.pato, S.END), ...(des > 0 && des < 1 ? andarTP(t) : {}) }, vx, T_.val[1], { y: 30, flip: true, after: () => { if (des > .5) auricularManoPQ('valeria', {}, vx, 30, T_.val[1], { flip: true }); } });
-    /* dos vecinos comen en otra mesa */ vecTP(put_, t, 'ines', { happy: true }, 1400, 1240, { y: 30, flip: true }); vecTP(put_, t, 'ivan', {}, 1300, 1260, { y: 30 });
+    /* el teléfono de la terraza: un poste con su caja */ put_(BRU.TER.z0 - 2, () => { box3({ x0: T_.tel[0] - 6, x1: T_.tel[0] + 6, y0: -150, y1: -30, z0: T_.tel[1] - 6, z1: T_.tel[1] + 6 }, { front: [60, 60, 66], left: [40, 40, 46], right: [40, 40, 46] }); telefonoPQ(t, T_.tel[0], 150, T_.tel[1], .8, { descolgado: des > .5, mano: des > .5 ? [vx - 10, 90, T_.val[1] - 4] : null }); });
+    vecTP(put_, t, 'teo', { happy: win(t, S.cena, S.callado) || win(t, S.llamo, S.yo), sweat: win(t, S.callado, S.llamo), sad: win(t, S.mira, S.lluvia) }, ...T_.teo, { y: 30, flip: false, zs: BRU.TER.z0 - 1 });
+    vecTP(put_, t, 'valeria', { wink: win(t, S.callado, S.llamo), happy: win(t, S.pato, S.END), ...(des > 0 && des < 1 ? andarTP(t) : {}) }, vx, T_.val[1], { y: 30, flip: true, zs: BRU.TER.z0 - 1, after: () => { if (des > .5) auricularManoPQ('valeria', {}, vx, 30, T_.val[1], { flip: true }); } });
+    /* dos vecinos comen en otra mesa */ vecTP(put_, t, 'ines', { happy: true }, 1480, 1160, { y: 30, flip: true, zs: BRU.TER.z0 - 1 }); vecTP(put_, t, 'ivan', {}, 1600, 1170, { y: 30, zs: BRU.TER.z0 - 1 });
   } });
   postFx(t, { tone: [255, 240, 224], vig: .42 }); fadesPQ(t, S); }
 /* ---------- la cabina: la llamada cruzada ---------- */
