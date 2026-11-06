@@ -15,7 +15,7 @@ const fadesPQ = (t, S, fi = .8, fo = .6) => { fadeTo('#000', 1 - seg(t, S.A, S.A
 /* A.L.M.A. con la centralita en su rincón, el enchufe y el teléfono de la mesa. o.clavija: su cara; o.rejilla: enchufada a Rejilla (piloto rojo);
    o.sinCordon: desenchufada; o.tel: {ring, descolgado, mano} */
 function almaPQ(t, o, items) { const mode = o.mode || 'dia', f = o.clavija || {};
-  drawAlma(t, { mode, shaft: mode === 'dia' ? (o.shaft ?? .17) : 0, board: 1, hour: o.hour ?? 13, lamps: o.lamps ?? 0, cellOpen: 1, rain: o.rain ?? 0, tables: o.tables ?? (mode === 'dia'), items: put_ => {
+  drawAlma(t, { mode, shaft: mode === 'dia' ? (o.shaft ?? .17) : 0, board: 1, hour: o.hour ?? 13, lamps: o.lamps ?? 0, cellOpen: 1, rain: o.rain ?? 0, tables: o.tables ?? true, items: put_ => {
     jaulaCosasPR(put_, t, { radio: o.radio ?? .2 });
     if (!o.sinClavija) { vecTP(put_, t, 'clavija', { talk: hablaTP('clavija', t), ...f }, CLV_PQ.x, CLV_PQ.z, { flip: true });
       put_(AL.ZB - 3, () => enchufePQ(ENCH_PQ.x, ENCH_PQ.y, ENCH_PQ.z, o.rejilla ? 'REJILLA' : 'A.L.M.A.', o.rejilla ? 'rgb(240,64,54)' : 'rgb(96,246,128)', o.sinCordon ? 0 : 1));
@@ -126,11 +126,11 @@ function sceneRadioPQ(t) { T_TP = t; SOL.on = 0; const S = QRAD, C = CAB_PQ, enR
   } });
   postFx(t, { tone: [255, 236, 214], vig: .45 }); fadeTo('#000', Math.max(1 - seg(t, S.A, S.A + .8), corteFade(t, S.radio - .2), corteFade(t, S.miran - .3))); }
 /* ---------- A.L.M.A. al atardecer: la nota por línea interna; Rosa empuja a Lina ---------- */
-function sceneRosaPQ(t) { T_TP = t; SOL.on = 1; const S = QROS, sale = sm(seg(t, S.carta + 1.2, S.carta + 3.0)), lin = sm(seg(t, S.lina, S.lina + 1.8)), lva = sm(seg(t, S.plan + 1.2, S.sola + 2.0)), lx = lerp(lerp(260, -430, lin), 260, lva), lz = lerp(lerp(300, 900, lin), 300, lva), anda = (lin > 0 && lin < 1) || (lva > 0 && lva < 1);
-  const wide = cEnc(-60, 860, .9, -140, 70, 120, -160), clv = cuTP('clavija', CLV_PQ.x, CLV_PQ.z, .85, { d: 330 }), ros = ROSA_CAM(), dos = cEnc(-540, 970, 1.9, -70, 60, 640, -120), li = cuTP('lina', -430, 900, 1.0, { d: 240 }), sola = push(ROSA_CAM(), 1.15);
+function sceneRosaPQ(t) { T_TP = t; SOL.on = 1; const S = QROS, sale = sm(seg(t, S.carta + 1.2, S.carta + 3.0)), lin = sm(seg(t, S.lina, S.lina + 1.8)), lva = sm(seg(t, S.plan + 1.2, S.sola + 2.0)), lx = lerp(lerp(260, -610, lin), 260, lva), lz = lerp(lerp(300, 890, lin), 300, lva), anda = (lin > 0 && lin < 1) || (lva > 0 && lva < 1);
+  const wide = cEnc(-60, 860, .9, -140, 70, 120, -160), clv = cuTP('clavija', CLV_PQ.x, CLV_PQ.z, .85, { d: 330 }), ros = ROSA_CAM(), dos = cEnc(-610, 960, 1.9, -70, 60, 640, -120), li = cuTP('lina', -610, 890, 1.0, { d: 240 }), sola = push(ROSA_CAM(), 1.15);
   camSet(planoTP(t, [[S.A, wide], [S.carta, clv], [S.lee + .6, ros], [S.lina, wide], [S.novoy, li], [S.porque, ros], [S.aqui, li], [S.mesa, ros], [S.mira, dos], [S.usted, li], [S.plan, ros], [S.sola, t2 => camKeys(t2, [[S.sola, sola], [S.END, push(sola, 1.1)]])]]));
   fill('#000');
-  almaPQ(t, { mode: 'dia', hour: 18, shaft: .1, tables: false, radio: t < S.carta ? 1 : .2, clavija: { happy: win(t, S.carta, S.lee), wide: win(t, S.mesa, S.plan) } }, put_ => {
+  almaPQ(t, { mode: 'dia', hour: 18, shaft: .1, radio: t < S.carta ? 1 : .2, clavija: { happy: win(t, S.carta, S.lee), wide: win(t, S.mesa, S.plan) } }, put_ => {
     /* la nota sale de la rendija de la centralita y llega a la jaula (la lleva un becario de A.L.M.A.: Botones, por la línea interna) */
     if (sale > 0) { const nx = lerp(CLV_PQ.x - 40, -600, sale), nz = lerp(CLV_PQ.z - 10, 1000, sale), ny = lerp(90, 60, sale); if (sale < 1) vecTP(put_, t, 'botones', { disp: 'PB', ...andarTP(t) }, nx + 30, nz + 10, { flip: true, after: () => notaPQ(nx, ny, nz - 2, 1) }); else put_(1000 + 1, () => notaPQ(-600, 60, 999, 1)); }
     rosaPR(put_, t, { tired: win(t, S.lee, S.lina) || t > S.plan, happy: win(t, S.mesa, S.plan), blink: win(t, S.coche, S.coche + .25), wide: win(t, S.lee, S.lee + .8) });

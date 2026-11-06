@@ -1,6 +1,6 @@
 # El pato que me amó · guion por tiempos
 
-Episodio 26 (Ramiro 9), después de *Gotea otro día*. Horizontal, **9:58**. Hecho en modo auto con libertad total del director («sorpréndeme») y con un encargo: resolver el triángulo de Ramiro, Rosa y Lina. Los tiempos salen de `dialogos.py` (el guion hablado línea a línea, que escribe `src/07_dialogos.js`); las escenas leen sus marcas.
+Episodio 26 (Ramiro 9), después de *Gotea otro día*. Horizontal, **10:36** (la primera versión duraba 9:58; la segunda añade la cita, con las notas del director). Hecho en modo auto con libertad total del director («sorpréndeme») y con un encargo: resolver el triángulo de Ramiro, Rosa y Lina. Los tiempos salen de `dialogos.py` (el guion hablado línea a línea, que escribe `src/07_dialogos.js`); las escenas leen sus marcas.
 
 **Logline.** Almagre estrena teléfono propio: una cabina en la plaza y una centralita antigua que a Don Tarifa le salió «a precio de amigo». Desde ese día nadie habla con quien quiere. Es Doña Clavija, la centralita de la planta 20 de Sinergia, jubilada por la nube: la Junta le ha prometido volver a enchufarla si consigue que Rosa Mijares se vaya de Almagre por su propio pie. Y como Rosa se quedó por un pato, basta con que crea que el pato quiere a otra. Teo y Valeria, que llevan tres semanas esperando que pase algo, le ponen el plan en bandeja sin saberlo: una mesa para dos. La invitación llega a Lina, Lina acaba en la radio y Rosa recibe otra vez la nota del coche en el puente. Lina descubre el cruce de líneas; Rosa reconoce en la centralita su propio miedo; y Ramiro, que solo dice «cuac», tiene que decirlo de otra manera.
 
@@ -45,8 +45,9 @@ Reutilizados: la Junta (*Agua pasada*), la Plaza Mayor con Radio Medialuna (*De 
 | 7:02 | **La cabina** | Rosa, bajo el paraguas verde, se aparta de la cabina hacia el puente. Ramiro llega sin aliento. «Se va a resfriar, Lagos». «Soy un pato». «La cena era con la de cartón». «La cena era de la centralita». «¿Y lo que me ha dicho por teléfono?». «Cuac». «Eso». «Era: no se vaya». «Eso no cabe en un cuac». «Cabía». Se quita el sombrero. «Rosa Mijares. Usted me mintió un año entero. Y la eché de menos siete días. Quédese». «¿Por el pueblo?». «Por mí». Las doce campanadas; el coche rosa espera al fondo. «Yo le quiero desde la primera lluvia, Lagos». «…Cuac». «Eso también lo he entendido. Entre, que se moja». «Soy un pato». «Entre igual». Los dos bajo el paraguas. La cabina suena: «¿¡Y bien!?». El coche se va. |
 | 8:14 | **Enchufada en Almagre** | Rosa, delante de la centralita apagada: «Yo dejé pasar a siete villanos para que me necesitaran. ¿Sabe qué hizo él? Me metió en una jaula. Y luego me dejó la puerta abierta». «A mí me van a triturar». «En Almagre no. Aquí lo que no sirve, junta». La enchufa en el enchufe de A.L.M.A. «¿…Con quién le pongo?». «Con la cocina de Brasa y Bruma». «¿Chef?». «Cazorla. Mañana a las seis. Si sigue en pie». «¡Chef!». |
 | 8:52 | **La cocina** | Domingo, 17:55. «¿Vuelves a la cocina, chef?». «Me lo he ganado, Cazorla». «Y el pato, al pase. Que no toque nada». «Cuac». En A.L.M.A. suena el teléfono: «Señorita Lina. Una llamada. Esta vez, de verdad para usted». En el 4.º B, Fermín con una tarjeta: HOLA LINA. «Fermín… ¿tú no me tenías miedo?». «…Vale. Un café». |
-| 9:26 | La Junta | «Mijares se queda. Y la centralita también. Enchufada en Almagre». Suena el teléfono de la mesa. «…No contesten». Vuelve a sonar, y descuelga sola: «¿Con quién le pongo?». Un cajón se cierra. |
-| 9:46 | Cartel | **EL PATO QUE ME AMÓ**. «Por teléfono no se entiende. Hay que cruzar la plaza». |
+| 9:23 | **La cita** | Domingo, 21:30, la sala de Brasa y Bruma. Rosa espera en la mesa para dos. Entra Ramiro con el traje de pingüino de *Al servicio secreto del estanque* (lo más parecido a un esmoquin que ha tenido) y su propia cabeza de pato. «¿Eso es el pingüino del balneario?». «No tenía traje». «Treinta años de hielo y usted entró con pajarita». Rosa se ríe. «Es lo más parecido que tengo». «Es lo más elegante que le he visto, Lagos. Siéntese. Que se enfría». «Cuac». Las copas chocan; en los ojos de buey, Valeria: «Te lo dije. Mejor que el juicio». «Shhh». |
+| 10:01 | La Junta | «Mijares se queda. Y la centralita también. Enchufada en Almagre». Suena el teléfono de la mesa. «…No contesten». Vuelve a sonar, y descuelga sola: «¿Con quién le pongo?». Un cajón se cierra. |
+| 10:21 | Cartel | **EL PATO QUE ME AMÓ**. «Por teléfono no se entiende. Hay que cruzar la plaza». |
 
 ## Sonido
 - **El tema de la centralita (nuevo):** un vals lento en la menor sobre el tono de línea (350 + 440 Hz), con el timbre de baquelita como percusión; en la mayor y con campanillas cuando la enchufan en Almagre.
@@ -54,6 +55,13 @@ Reutilizados: la Junta (*Agua pasada*), la Plaza Mayor con Radio Medialuna (*De 
 - **El tema de Rosa** (vals en fa, de *¿Truco o pato?*) en caja de música mientras duda y entero, con cuerdas, en «desde la primera lluvia». **El tema de espías de Ramiro**, roto en la deducción, con batería en el cartel. **La marcha de A.L.M.A.** bajo la lluvia.
 - **El motivo de Lina** (caja de música) y el de Fermín (dos notas nerviosas) se mezclan en la última llamada. El swing de Teo y Valeria, el pop de Lola, el órgano de la Junta.
 - Silencio de música desde que Ramiro llega a la cabina hasta «no se vaya»; las doce campanadas; la lluvia solo fuera.
+
+## Notas del director (tras la primera versión)
+1. La terraza de Brasa y Bruma salía con una franja negra bajo las mesas: se importó el arreglo del muelle de piedra de la rama del paseo de la Bruma (`mapas/src/60_bruma.js`, de `claude/laughing-gates`), que pinta la franja entre las tablas y el mar y pone platos y botellas en las mesas.
+2. De noche en A.L.M.A. no había mesas y el teléfono flotaba: las mesas plegables se dibujan ahora a cualquier hora.
+3. La carrera por la calle Almagre empezaba fuera del tramo con fachadas (x 6900): va de 8300 a 12300.
+4. El coche de Headline & Cover esperaba más allá de la última fachada de la plaza: espera en x 3300 y se va hacia la izquierda, por detrás de la fuente.
+5. **La cita:** una escena más, antes de la Junta, con Ramiro de gala (el sprite `ramiroGala`: el cuerpo del pingüino con la cabeza de pato).
 
 ## El short
 `el-pato-que-me-amo-short/` (0:32, vertical 9:16, hecho para el móvil, no recortado): «¿Con quién le pongo?». Un teléfono negro suena en la oscuridad; la cabina de la plaza, Lina contesta y la llamada no era para ella («¡Con el pato, con quién va a ser!» «...¿Yo?»); Doña Clavija en su carretilla («Yo no hablo por las líneas. Yo pongo. ...Le paso»); el cartel del episodio.

@@ -130,6 +130,13 @@ SCENES = [
    L('ramiro', 'Cuac.', 'tecnico', {}, k='cuac', hold=.6), P(2.6, 'alma'),
    L('clavija', 'Señorita Lina. Una llamada. Esta vez, de verdad para usted.', 'central', H, k='llamada'), L('lina', '¿...Diga?', 'bajito', {}, k='diga'), P(2.6, 'fermin'),
    L('lina', 'Fermín... ¿tú no me tenías miedo?', 'bajito', W_, k='miedo'), P(2.2, 'mucho'), L('lina', '...Vale. Un café.', 'bajito', B_, k='cafe', hold=1.0), P(2.6, 'sonrie')]),
+ # LA CITA · la sala de Brasa y Bruma, de noche: Ramiro llega con el traje del pingüino
+ ('QCIT', .8, [R('21:30', 'BRASA Y BRUMA · LA SALA · LA CITA', '#ffd8a0'), P(3.0, 'mesa'), P(2.8, 'entra'),
+   L('rosa', '¿...Lagos?', 'bajito', W_, k='lagos'), L('rosa', '¿Eso es el pingüino del balneario?', 'bajito', W_, k='pinguino'),
+   L('ramiroGala', 'No tenía traje.', 'tecnico', {}, k='traje'), L('rosa', 'Treinta años de hielo y usted entró con pajarita.', 'bajito', H, k='pajarita'), P(1.8, 'rie'),
+   L('ramiroGala', 'Es lo más parecido que tengo.', 'tecnico', {}, k='parecido'), L('rosa', 'Es lo más elegante que le he visto, Lagos.', 'bajito', H, k='elegante'),
+   L('rosa', 'Siéntese. Que se enfría.', 'bajito', H, k='sientese'), L('ramiroGala', 'Cuac.', 'tecnico', {}, k='cuac', hold=.6), P(2.6, 'copas'),
+   L('valeria', 'Te lo dije. Mejor que el juicio.', 'bajito', H, k='mejor'), L('teo', 'Shhh.', 'bajito', {}, k='shh', hold=.5), P(3.0, 'fin')]),
  ('QJUN', .8, [L('junta', 'Mijares se queda.', 'lento', k='queda'), L('junta', 'Y la centralita también.', 'lento', k='tambien'), L('junta', 'Enchufada en Almagre.', 'lento', k='enchufada', hold=.6), P(2.4, 'ring'),
    L('junta', '...No contesten.', 'lento', k='nocontesten', hold=.6), P(2.0, 'ring2'), L('clavija', '¿Con quién le pongo?', 'central', H, k='pongo', hold=1.0), P(1.6, 'cajon'), P(1.0)]),
  ('QCAR', 0, [P(15.0)]),

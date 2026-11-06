@@ -68,4 +68,8 @@ ELENCO.linea = {
     for (let y = 11; y <= 14; y++) set(9 + (y % 2), y, 'R');
     return gridOutline(g); },
 };
-Object.assign(ALTO, { clavija: 125, linea: 40, lina: 56, ramiro: 46, rosa: 96, botones: 125, beige: 120, tempano: 150, tetera: 67, anselmo: 70, fermin: 60, teo: 96, valeria: 80, lola: 84, prospero: 120, severino: 70, tarifa: 180, junta: 140 });
+/* el traje de gala de Ramiro: el cuerpo del pingüino ejecutivo de «Al servicio secreto del estanque» (lo más parecido a un esmoquin que ha tenido),
+   con la cabeza de pato de siempre y la pajarita roja. Las mismas opciones que Ramiro (feet, step, quack, blink). */
+ELENCO.ramiroGala = { ...ELENCO.pinguino, nombre: 'Ramiro Lagos', rol: 'Ramiro de gala: el traje de pingüino con su propia cabeza', pelicula: 'El pato que me amó',
+  pal: { ...ELENCO.pinguino.pal, G: ELENCO.ramiro.pal.G, g: ELENCO.ramiro.pal.g } };
+Object.assign(ALTO, { clavija: 125, linea: 40, ramiroGala: 46, lina: 56, ramiro: 46, rosa: 96, botones: 125, beige: 120, tempano: 150, tetera: 67, anselmo: 70, fermin: 60, teo: 96, valeria: 80, lola: 84, prospero: 120, severino: 70, tarifa: 180, junta: 140 });
