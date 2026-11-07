@@ -8,12 +8,13 @@
    Todos miran hacia +z con la cámara en z < 0; el suelo está en y 0. Las paredes laterales empiezan delante de la cámara.
    ===================================================================== */
 function drSides(T, X, Z0, ZB, CEIL) { const zc = Math.max(Z0, CAM.z + 20), us = (zc - Z0) / (ZB - Z0); vplane(T, [-X, zc], [-X, ZB], CEIL, 0, { u0: us }); vplane(T, [X, ZB], [X, zc], CEIL, 0, { u1: 1 - us }); }
-/* el ventanal de la torre: la ciudad de noche (o al amanecer) vista desde arriba */
+/* el ventanal de la torre: la ciudad de noche (o al amanecer) vista desde arriba; o.refl (0…1): el cristal devuelve un reflejo que sube hacia
+   arriba con una banda de brillo en diagonal (en el mismo relleno del aire: sin coste extra) */
 function drVentanal(t, x0, x1, y0, y1, z, o = {}) {
   const a = PJ(x0, y0, z), b = PJ(x1, y1, z); ctx.save(); ctx.beginPath(); ctx.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.clip();
   const night = o.night ?? 1, g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, cssc(mixc([250, 170, 130], [12, 16, 30], night))); g.addColorStop(1, cssc(mixc([255, 214, 170], [40, 46, 66], night))); ctx.fillStyle = g; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
   const y0w = CAM.y; CAM.y = y0w - (o.up ?? 3400); for (let k = -4; k <= 4; k++) bill(SSX.far[(k + 20) % 5], k * 1600 + 300, 0, 9000); for (let k = -3; k <= 3; k++) bill(SSX.mid[(k + 12) % 4], k * 1150, 0, 4200); CAM.y = y0w;
-  ctx.fillStyle = cssc(mixc([255, 214, 180], [30, 36, 60], night), .3); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore();
+  { const hz = mixc([255, 214, 180], [30, 36, 60], night), rf = o.refl ?? 0; if (rf > 0) { const sk = mixc([255, 236, 220], [90, 104, 150], night), gr = ctx.createLinearGradient(a[0], a[1], a[0] + (b[1] - a[1]) * .9, b[1]); gr.addColorStop(0, cssc(mixc(hz, sk, .6 * rf), .3 + .2 * rf)); gr.addColorStop(.32, cssc(hz, .3)); gr.addColorStop(.37, cssc(mixc(hz, [255, 255, 255], .4 * rf), .3 + .14 * rf)); gr.addColorStop(.42, cssc(hz, .3)); gr.addColorStop(1, cssc(hz, .28)); ctx.fillStyle = gr; } else ctx.fillStyle = cssc(hz, .3); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); } ctx.restore();
   const s = PS(z); ctx.fillStyle = o.frame || 'rgb(40,38,40)'; for (let x = x0; x <= x1 + 1; x += 160) { const p = PJ(x, y0, z), q = PJ(x, y1, z); ctx.fillRect(p[0] - 3 * s, p[1], 6 * s, q[1] - p[1]); } }
 /* =========================== LA SALA DE LA JUNTA =========================== */
 const JU = { X: 520, ZB: 800, Z0: -200, CEIL: -280, WIN: { x0: -480, x1: 480, y0: -250, y1: -60 }, SCR: { x0: -200, x1: 200, y0: -250, y1: -120 }, TABLE: { x0: -110, x1: 110, z0: 280, z1: 680, top: -52 } };
@@ -55,9 +56,8 @@ function drawJunta(t, o = {}) {
   const X = JU.X, ZB = JU.ZB, Wn = JU.WIN, S = JU.SCR, zs = Math.max(JU.Z0, CAM.z + 60);
   hplane(DRX.juCeil, -X, X, JU.Z0, ZB, JU.CEIL); hplane(DRX.juFloor, -X, X, JU.Z0, ZB, 0); drSides(DRX.juSide, X, JU.Z0, ZB, JU.CEIL);
   vplane(DRX.juWood, [-X, ZB], [X, ZB], JU.CEIL, 0);
-  drVentanal(t, Wn.x0, Wn.x1, Wn.y0, Wn.y1, ZB - 1, { night: 1 });
-  /* el cristal del ventanal devuelve, flojo, el reflejo de la sala; el alféizar de madera y su sombra */
-  reflejoVidrio([[Wn.x0, Wn.y0, ZB - 1.5], [Wn.x1, Wn.y0, ZB - 1.5], [Wn.x1, Wn.y1, ZB - 1.5], [Wn.x0, Wn.y1, ZB - 1.5]], { sky: [70, 86, 140], a: .4, band: .4 });
+  drVentanal(t, Wn.x0, Wn.x1, Wn.y0, Wn.y1, ZB - 1, { night: 1, refl: .7 });
+  /* el alféizar de madera y su sombra */
   box3({ x0: Wn.x0 - 10, x1: Wn.x1 + 10, y0: Wn.y1, y1: Wn.y1 + 4, z0: ZB - 14, z1: ZB }, { front: [46, 28, 22], top: [80, 52, 40], left: [40, 24, 20], right: [40, 24, 20] }); ofSombraBajo(Wn.x0 - 10, Wn.x1 + 10, Wn.y1 + 4, 16, ZB - .5, .4);
   /* las molduras del techo y la sombra de los rincones */
   cornisa3D([-X, ZB], [X, ZB], JU.CEIL, { h: 12, d: 7, sh: 14, col: [56, 36, 30] }); cornisa3D([-X, zs], [-X, ZB], JU.CEIL, { h: 12, d: 7, sh: 14, col: [50, 32, 26] }); cornisa3D([X, ZB], [X, zs], JU.CEIL, { h: 12, d: 7, sh: 14, col: [50, 32, 26] });
@@ -207,11 +207,10 @@ function drawCopisteria(t, o = {}) {
   const X = CP5.X, ZB = CP5.ZB, Wn = CP5.WIN, night = o.night ?? 1, zs = Math.max(CP5.Z0, CAM.z + 120);
   hplane(SSX.ofCeil, -X, X, CP5.Z0, ZB, CP5.CEIL); hplane(SSX.ofFloor, -X, X, CP5.Z0, ZB, 0); drSides(SSX.ofSide, X, CP5.Z0, ZB, CP5.CEIL);
   vplane(SSX.ofWall, [-X, ZB], [X, ZB], CP5.CEIL, Wn.y0, { v1: 1 - Wn.y0 / CP5.CEIL }); vplane(SSX.ofWall, [-X, ZB], [X, ZB], Wn.y1, 0, { v0: 1 - Wn.y1 / CP5.CEIL });
-  drVentanal(t, Wn.x0, Wn.x1, Wn.y0, Wn.y1, ZB - 1, { night, frame: 'rgb(150,154,160)', up: 2800 });
-  /* el cristal: de noche devuelve la sala (el reflejo de los fluorescentes, en su sitio de espejo); de día, el cielo */
-  reflejoVidrio([[Wn.x0, Wn.y0, ZB - 1.5], [Wn.x1, Wn.y0, ZB - 1.5], [Wn.x1, Wn.y1, ZB - 1.5], [Wn.x0, Wn.y1, ZB - 1.5]], { sky: mixc([230, 234, 242], [90, 100, 130], night), a: .45, band: .34 });
+  drVentanal(t, Wn.x0, Wn.x1, Wn.y0, Wn.y1, ZB - 1, { night, frame: 'rgb(150,154,160)', up: 2800, refl: 1 });
+  /* el cristal: de noche devuelve la sala (el reflejo de los fluorescentes, en su sitio de espejo) */
   if (night > .3) { const a = PJ(Wn.x0, Wn.y0, ZB), b = PJ(Wn.x1, Wn.y1, ZB); ctx.save(); ctx.beginPath(); ctx.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
-    for (const z of [200, 480, 760]) for (const x of [-450, 0, 450]) { const zm = 2 * ZB - z, P = poly3([[x - 90, CP5.CEIL, zm - 20], [x + 90, CP5.CEIL, zm - 20], [x + 90, CP5.CEIL, zm + 20], [x - 90, CP5.CEIL, zm + 20]]); if (P) { ctx.fillStyle = `rgba(200,214,236,${.22 * night})`; ctx.fill(P); } }
+    for (const z of OF_FL[1]) for (const x of OF_FL[0]) { const zm = 2 * ZB - z, P = poly3([[x - 90, CP5.CEIL, zm - 20], [x + 90, CP5.CEIL, zm - 20], [x + 90, CP5.CEIL, zm + 20], [x - 90, CP5.CEIL, zm + 20]]); if (P) { ctx.fillStyle = `rgba(200,214,236,${.22 * night})`; ctx.fill(P); } }
     ctx.restore(); }
   box3({ x0: Wn.x0 - 10, x1: Wn.x1 + 10, y0: Wn.y1 - 2, y1: Wn.y1 + 2, z0: ZB - 14, z1: ZB }, { front: [168, 170, 176], top: [214, 216, 220] }); ofSombraBajo(Wn.x0 - 10, Wn.x1 + 10, Wn.y1 + 2, 16, ZB - .5, .3);
   box3({ x0: -X + 20, x1: X - 20, y0: -54, y1: 0, z0: ZB - 22, z1: ZB }, { front: SSX.ofConv || [168, 170, 174], top: [150, 152, 156], left: [140, 142, 148], right: [140, 142, 148] });
@@ -220,8 +219,8 @@ function drawCopisteria(t, o = {}) {
   zocalo3D([-X, zs], [-X, ZB], { h: 6, col: [98, 102, 110] }); zocalo3D([X, ZB], [X, zs], { h: 6, col: [98, 102, 110] });
   { const p = PJ(0, -266, ZB - 1), s = PS(ZB); ctx.fillStyle = 'rgb(70,72,80)'; ctx.font = `${Math.max(4, 16 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PLANTA 50 · COPISTERÍA CENTRAL · TODO POR DUPLICADO', p[0], p[1]);
     const q = PJ(-420, -84, ZB - 1); ctx.fillStyle = 'rgb(232,230,222)'; ctx.fillRect(q[0] - 34 * s, q[1] - 8 * s, 68 * s, 16 * s); ctx.fillStyle = 'rgb(200,40,46)'; ctx.fillRect(q[0] - 34 * s, q[1] - 8 * s, 68 * s, 2.4 * s); ctx.fillStyle = 'rgb(90,90,90)'; ctx.font = `600 ${Math.max(3, 4.6 * s)}px "Josefin Sans", sans-serif`; ctx.fillText('¿ATASCO? NO TOQUE NADA · AVISE A PLANTA 50', q[0], q[1] + 1.2 * s); }
-  /* los fluorescentes, con cuerpo y su temblor */
-  const FL = []; { let i = 0; for (const z of [200, 480, 760]) for (const x of [-450, 0, 450]) { const k = ofZumbido(t, (i + 4) % 9); ofFluor(x, z, CP5.CEIL, k); FL.push([x, z, k]); i++; } }
+  /* los fluorescentes (los de la planta 30: horneados en el falso techo; en vivo solo el que baja) y su temblor */
+  const FL = []; { let i = 0; for (const z of OF_FL[1]) for (const x of OF_FL[0]) { const k = ofZumbido(t, (i + 4) % 9); if (k < .85) ofFluor(x, z, CP5.CEIL, k); FL.push([x, z, k]); i++; } }
   for (const [x, z] of CP5.ROWS) put(z + 34, () => copiadoraFila(t, x, z, x * .01 + z));
   for (const [x, z, n] of [[-300, 900, 6], [320, 900, 4], [-680, 880, 7], [660, 860, 5]]) put(z + 20, () => paleFolios(x, z, n));
   if (o.items) o.items(put, t);
