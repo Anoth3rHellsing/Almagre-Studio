@@ -132,15 +132,20 @@ function parqJuncoPaint(seed) { const S = spr([-44, -160, 44, 6], 1.6), g = S.g,
 /* nenúfares: dónde están (lejos de donde nadan los patos y de donde duerme Ramiro) y cómo se pintan (hoja con su muesca, alguna flor) */
 const PQNEN = (() => { const o = [], r = mulberry32(93); for (const [x0, x1, z0, z1] of [[-800, 1800, 806, 900], [4160, 4480, 820, 930], [-800, 4400, 1500, 1690]]) { const n = Math.round((x1 - x0) / 110); for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (r() < .5) continue; o.push([x, z, 13 + r() * 13, r() * TAU, r() < .22]); } } return o; })();
 function parqNenufares(t) {
-  for (const [x, z, R, a0, fl] of PQNEN) { if (Math.abs(x - CAM.x) > 2600) continue; const y = 5.4 + Math.sin(t * .9 + x * .013) * .5, pts = []; for (let k = 0; k <= 14; k++) { const a = a0 + .3 + k / 14 * (TAU - .6); pts.push([x + Math.cos(a) * R, y, z + Math.sin(a) * R * .9]); } pts.push([x, y, z]);
-    const P = poly3(pts); if (!P) continue; ctx.fillStyle = `rgb(${70 + (R * 7 | 0) % 30},${120 + (R * 13 | 0) % 40},${56 + (R * 5 | 0) % 20})`; ctx.fill(P); ctx.strokeStyle = 'rgba(200,230,170,.5)'; ctx.lineWidth = Math.max(.6, .9 * PS(z)); ctx.stroke(P);
-    if (fl) { const c = PJ(x, y - 4, z - 2), s = PS(z); ctx.fillStyle = 'rgb(246,210,220)'; for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; ctx.beginPath(); ctx.ellipse(c[0] + Math.cos(a) * 4 * s, c[1] + Math.sin(a) * 2.6 * s, 3.4 * s, 1.8 * s, a, 0, TAU); ctx.fill(); } ctx.fillStyle = 'rgb(250,220,80)'; ctx.beginPath(); ctx.arc(c[0], c[1], 1.6 * s, 0, TAU); ctx.fill(); } }
+  /* elipses proyectadas a mano (centro, radio y aplastamiento según el ángulo de la cámara): sin poly3 por hoja */
+  for (const [x, z, R, a0, fl] of PQNEN) { if (Math.abs(x - CAM.x) > 2600 || z - CAM.z < 60) continue; const y = 5.4 + Math.sin(t * .9 + x * .013) * .5, c = PJ(x, y, z), s = PS(z), rx = R * s, sq = clamp((y - CAM.y) / Math.max(60, z - CAM.z), .05, 1), ry = rx * sq * .9; if (c[0] + rx < -SW / 2 || c[0] - rx > SW / 2) continue;
+    ctx.fillStyle = `rgb(${70 + (R * 7 | 0) % 30},${120 + (R * 13 | 0) % 40},${56 + (R * 5 | 0) % 20})`; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.ellipse(c[0], c[1], rx, ry, 0, a0 + .3, a0 + TAU - .3); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(200,230,170,.5)'; ctx.lineWidth = Math.max(.6, .9 * s); ctx.stroke();
+    if (fl) { const q = PJ(x, y - 4, z - 2); ctx.fillStyle = 'rgb(246,210,220)'; for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; ctx.beginPath(); ctx.ellipse(q[0] + Math.cos(a) * 4 * s, q[1] + Math.sin(a) * 2.6 * s, 3.4 * s, 1.8 * s, a, 0, TAU); ctx.fill(); } ctx.fillStyle = 'rgb(250,220,80)'; ctx.beginPath(); ctx.arc(q[0], q[1], 1.6 * s, 0, TAU); ctx.fill(); } }
 }
 /* piedras de la orilla con volumen (sombra, cuerpo y brillo), en la franja de barro antes del agua */
 function parqPiedras() {
-  for (let k = Math.floor((CAM.x - 2000) / 70); k * 70 < CAM.x + 2000; k++) { const h = hsh(k, 17); if (h < .45) continue; const x = k * 70 + h * 50, z = 752 + hsh(k, 18) * 26, R = 4 + hsh(k, 19) * 9, rz = R * .62; if (x < -880 || x > 4560) continue;
-    const S = poly3(ellP(x + R * .25, z - rz * .4, R * 1.1, rz * .9, 12).map(([px, pz]) => [px, -.1, pz])); if (!S) continue; ctx.fillStyle = 'rgba(30,24,18,.4)'; ctx.fill(S);
-    const B = poly3(ellP(x, z, R, rz, 12).map(([px, pz]) => [px, -R * .35, pz])); if (B) { const c = mixc([150, 142, 128], [110, 104, 96], hsh(k, 20)); ctx.fillStyle = cssc(c); ctx.fill(B); const T_ = poly3(ellP(x - R * .25, z + rz * .25, R * .45, rz * .4, 8).map(([px, pz]) => [px, -R * .5, pz])); if (T_) { ctx.fillStyle = cssc(shc(c, .3), .8); ctx.fill(T_); } } }
+  /* solo las grandes (las chicas ya están pintadas en la orilla de la textura); elipses proyectadas a mano: sombra, cuerpo y brillo */
+  for (let k = Math.floor((CAM.x - 2000) / 70); k * 70 < CAM.x + 2000; k++) { const h = hsh(k, 17); if (h < .7) continue; const x = k * 70 + h * 50, z = 752 + hsh(k, 18) * 26, R = 7 + hsh(k, 19) * 7; if (x < -880 || x > 4560 || z - CAM.z < 60) continue;
+    const s = PS(z), sq = clamp((0 - CAM.y) / Math.max(60, z - CAM.z), .08, 1), c = PJ(x, -R * .3, z), g0 = PJ(x + R * .3, -.1, z - R * .2), rx = R * s; if (c[0] + rx < -SW / 2 - 20 || c[0] - rx > SW / 2 + 20) continue;
+    const col = mixc([150, 142, 128], [110, 104, 96], hsh(k, 20));
+    ctx.fillStyle = 'rgba(30,24,18,.4)'; ctx.beginPath(); ctx.ellipse(g0[0], g0[1], rx * 1.15, rx * Math.max(.25, sq * .7), 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = cssc(col); ctx.beginPath(); ctx.ellipse(c[0], c[1], rx, rx * (.45 + sq * .25), 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = cssc(shc(col, .3), .8); ctx.beginPath(); ctx.ellipse(c[0] - rx * .25, c[1] - rx * .2, rx * .42, rx * .2, 0, 0, TAU); ctx.fill(); }
 }
 /* el banco de hierro fundido con listones de madera, con volumen: pies de fundición, listones (cajas con su tabla húmeda de rocío arriba),
    respaldo inclinado, travesaño, y la sombra de contacto que lo pega al césped. Ocupa x ± 94, z ± 20 (el respaldo hasta z + 30) */
@@ -159,7 +164,7 @@ function parqBanco3D(x, z) {
 }
 /* el reflejo de un sprite en el agua, vivo: en tiras que se mecen más cuanto más lejos del borde (los sauces y los juncos respiran) */
 function parqEspejoVivo(S, x, z, a, t, o = {}) {
-  const s = PS(z) * (o.k ?? 1), p = PJ(x, o.y || 0, z), b = S.box, n = o.n ?? 10; if (p[0] + b[2] * s < -SW / 2 || p[0] + b[0] * s > SW / 2) return;
+  const s = PS(z) * (o.k ?? 1), p = PJ(x, o.y || 0, z), b = S.box, n = o.n ?? 6; if (p[0] + b[2] * s < -SW / 2 || p[0] + b[0] * s > SW / 2) return;
   const hh = S.c.height, H_ = (b[3] - b[1]) * s, wd = (b[2] - b[0]) * s, amp = (o.amp ?? 5) * s; ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(1, -1); ctx.globalAlpha = a;
   for (let i = 0; i < n; i++) { const v0 = i / n, dx = Math.sin(t * 1.4 + i * 1.3 + x * .004) * amp * (1 - v0) + Math.sin(t * 2.3 + i * .7) * amp * .3; ctx.drawImage(S.c, 0, v0 * hh, S.c.width, hh / n + .6, b[0] * s + dx, b[1] * s + v0 * H_, wd, H_ / n + .6); }
   ctx.restore();
@@ -167,7 +172,7 @@ function parqEspejoVivo(S, x, z, a, t, o = {}) {
 /* hojas que caen bajo los árboles del paseo (cajas fijas al mundo, para que no viajen con la cámara) y matas de hierba al viento
    en los bordes del camino de grava */
 function parqHojas(t) { for (let k = Math.floor((CAM.x - 1800) / 1800); k * 1800 < CAM.x + 1800; k++) { const x0 = k * 1800; if (x0 + 1800 > PK.GH.x0 - 200 && x0 < PK.GH.x1 + 200) continue; hojasPut(t, { x0, x1: x0 + 1800, y0: -640, y1: 0, z0: 300, z1: 720 }, { n: 7, seed: k + 20, vel: 26, wx: 50, cols: [[196, 140, 52], [176, 96, 40], [214, 176, 70], [120, 140, 60], [150, 70, 40]] }); } }
-function parqMatas(t) { for (let k = Math.floor((CAM.x - 1700) / 600); k * 600 < CAM.x + 1700; k++) { const x0 = k * 600; hierbaViento(t, x0, x0 + 600, PK.Z0 - 6, { n: 5, h: 16, dz: 10, seed: k + 40 }); hierbaViento(t, x0, x0 + 600, PK.Z1 + 8, { n: 5, h: 20, dz: 12, seed: k + 80, cols: [[96, 140, 58], [120, 160, 66], [150, 176, 80], [170, 160, 80]] }); } }
+function parqMatas(t) { for (let k = Math.floor((CAM.x - 1700) / 600); k * 600 < CAM.x + 1700; k++) { const x0 = k * 600; hierbaViento(t, x0, x0 + 600, PK.Z0 - 6, { n: 3, h: 16, dz: 10, seed: k + 40 }); hierbaViento(t, x0, x0 + 600, PK.Z1 + 8, { n: 4, h: 20, dz: 12, seed: k + 80, cols: [[96, 140, 58], [120, 160, 66], [150, 176, 80], [170, 160, 80]] }); } }
 /* el invernadero por fuera, con relieve: el zócalo de sillería con volumen y su sombra en la hierba, las columnas de hierro por delante
    del vidrio (las gruesas con capitel y basa) con la sombra que echan en el cristal, la cornisa de hierro, y el reflejo del cielo en cada
    columna de paneles según el ángulo (reflejoVidrio) */
@@ -180,7 +185,8 @@ function parqInvernaderoRelieve(t, N) {
     const Sh = poly3([[x + w, top, z], [x + w + d * .7, top + d * .5, z], [x + w + d * .7, -60, z], [x + w, -60, z]]); if (Sh) { ctx.fillStyle = 'rgba(16,28,28,.26)'; ctx.fill(Sh); }   // la sombra en el vidrio
     box3({ x0: x - w, x1: x + w, y0: top - 2, y1: -60, z0: z - d, z1: z }, { front: shc(iron, .1), left: shc(iron, -.22), right: shc(iron, -.26) });
     if (thick) { box3({ x0: x - w - 5, x1: x + w + 5, y0: top + 22, y1: top + 30, z0: z - d - 4, z1: z }, { front: shc(iron, .2), left: shc(iron, -.1), right: shc(iron, -.1), bottom: shc(iron, -.3) }); box3({ x0: x - w - 4, x1: x + w + 4, y0: -72, y1: -60, z0: z - d - 3, z1: z }, { front: shc(iron, .05), top: shc(iron, .3), left: shc(iron, -.12), right: shc(iron, -.12) }); } }
-  if (!N) for (let x = GH.x0; x < GH.x1; x += 120) { if (!near(x)) continue; const central = x >= GH.cx0 && x < GH.cx1, top = central ? -GH.ch : -GH.h; reflejoVidrio([[x, top, z], [x + 120, top, z], [x + 120, -60, z], [x, -60, z]], { sky: [206, 222, 232], band: .22 + hsh(x, 3) * .55, a: .75 }); }
+  /* el cielo en el vidrio, un paño entre columnas gruesas (cuatro paneles) cada vez; el pabellón central va aparte porque es más alto */
+  if (!N) for (const [xa, xb, top] of [[GH.x0, GH.cx0, -GH.h], [GH.cx0, GH.cx1, -GH.ch], [GH.cx1, GH.x1, -GH.h]]) for (let x = xa; x < xb; x += 480) { const x2 = Math.min(xb, x + 480); if (!near((x + x2) / 2)) continue; reflejoVidrio([[x, top, z], [x2, top, z], [x2, -60, z], [x, -60, z]], { sky: [206, 222, 232], band: .22 + hsh(x, 3) * .55, a: .75 }); }
 }
 /* de noche, después del velo: el charco de luz de cada farol en el suelo, el cristal encendido y el cono en el aire (conoVol, con los
    volúmenes que farola3D registró en el cuadro) */

@@ -38,9 +38,11 @@ function paintCobble(w, h, seed) {
 }
 /* el adoquín de la plaza, pieza a pieza: hiladas corridas de piedras de 19 × 14 con junta de arena, cada una con su tono, su canto de luz y su sombra
    abajo y a la derecha, alguna con la labra marcada; manchas grandes de uso, musgo y arena clara en las juntas. Lo que no puede repetirse por loseta
-   (el camino gastado, la mugre al pie de las casas) va aparte, en pzDesgastePaint */
-function pzAdoquinPaint(w, h, seed) {
-  const T = tex(w, h, .8), g = T.g, r = mulberry32(seed), SW_ = 19, SH_ = 14, J = 2.2, joint = [104, 96, 84];
+   (el camino gastado, la mugre al pie de las casas) va aparte, en pzDesgastePaint. kz: la textura se pinta kz veces más baja de lo que mide y el
+   suelo la estira en profundidad (las piedras se pintan aplastadas y salen bien): un lienzo menor (una textura grande de más hacía que Chromium
+   sin GPU volviera a subirla en cada cuadro en los primeros planos: de 3 a 25 ms) */
+function pzAdoquinPaint(w, h, seed, kz = 1) {
+  const T = tex(w, h / kz, .8), g = T.g, r = mulberry32(seed), SW_ = 19, SH_ = 14, J = 2.2, joint = [104, 96, 84]; g.scale(1, 1 / kz);
   const tonos = [[164, 154, 140], [146, 142, 136], [176, 166, 150], [138, 128, 118], [160, 146, 128], [150, 150, 146], [170, 158, 138]];
   g.fillStyle = cssc(joint); g.fillRect(0, 0, w, h);
   for (let i = 0; i < w * h / 120; i++) { g.fillStyle = `rgba(${r() < .5 ? '60,54,46' : '230,220,200'},${r() * .25})`; g.fillRect(r() * w, r() * h, 1, 1); }
@@ -100,7 +102,7 @@ function pzDesgastePaint() {
 /* el Ayuntamiento: ren 0 = desconchado y con letras caídas; ren 1 = recién pintado, con jardineras. Con relieve: planta baja de sillería con su mugre,
    pilastras, impostas y cornisa con dentículos y su sombra, alféizares y claves en las ventanas, dovelas en el portón, dos faroles de hierro y la placa */
 function paintAyto(ren) {
-  const S = spr([-1000, -2300, 1000, 0], .75), g = S.g, r = mulberry32(ren ? 211 : 212);
+  const S = spr([-1000, -2300, 1000, 0], .62), g = S.g, r = mulberry32(ren ? 211 : 212);
   const wall = ren ? [236, 198, 146] : [184, 166, 140], trim = ren ? [250, 240, 220] : [200, 192, 178], stone = ren ? [206, 190, 166] : [160, 150, 136];
   const sombra = (x, y, w, h, a, dir = 1) => { const gr = g.createLinearGradient(0, dir > 0 ? y : y + h, 0, dir > 0 ? y + h : y); gr.addColorStop(0, `rgba(60,46,40,${a})`); gr.addColorStop(1, 'rgba(60,46,40,0)'); g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = gr; g.fillRect(x, y, w, h); g.restore(); };
   wcWash(g, rectP(-900, -1300, 1800, 1300), wall, .95, { reserve: false, mode: 'source-over', amt: .6, seed: 3, edge: false, step: 40 });
@@ -178,7 +180,7 @@ function paintFarolPZ() { const S = spr([-40, -430, 40, 2], 1.6), g = S.g; g.fil
 function paintWeeds(seed) { const S = spr([-60, -50, 60, 2], 2), g = S.g, r = mulberry32(seed); for (let i = 0; i < 26; i++) { const x = (r() - .5) * 100, h = 14 + r() * 40; g.strokeStyle = cssc(pick3(r, [[110, 130, 60], [140, 140, 70], [90, 110, 54]])); g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + (r() - .5) * 20, -h * .6, x + (r() - .5) * 30, -h); g.stroke(); } return S; }
 function paintTrashPZ(seed) { const S = spr([-40, -24, 40, 2], 2), g = S.g, r = mulberry32(seed); for (let i = 0; i < 3; i++) { g.fillStyle = pick3(r, ['rgb(220,214,200)', 'rgb(120,140,160)', 'rgb(180,60,50)']); g.save(); g.translate((r() - .5) * 50, -6); g.rotate(r() * 3); g.fillRect(-10, -6, 20, 12); g.restore(); } return S; }
 function plazaPaint() {
-  PZX.cob = pzAdoquinPaint(2300, PZ.ZA + 520 - PZ.Z0, 220); texShade(PZX.cob, [150, 140, 150], .22);
+  PZX.cob = pzAdoquinPaint(1150, PZ.ZA + 520 - PZ.Z0, 220, 2); texShade(PZX.cob, [150, 140, 150], .22);
   PZX.wear = pzDesgastePaint(); PZX.losas = pzLosasPaint(); texShade(PZX.losas, [150, 140, 150], .15);
   PZX.ring = paintCobble(600, 600, 221);
   PZX.ayto = [paintAyto(0), paintAyto(1)];

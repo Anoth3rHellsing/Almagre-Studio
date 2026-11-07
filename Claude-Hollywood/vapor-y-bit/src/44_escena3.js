@@ -47,11 +47,11 @@ function drawParque(t, o = {}) {
   for (let k = Math.floor((CAM.x - 6000) / 2000); k * 2000 < CAM.x + 6000; k++) hplane(PKX.far, k * 2000, (k + 1) * 2000, PK.ZW, 1700, 0);
   /* juncos en la orilla de enfrente (se mecen), delante de los sauces */
   const juncoLejos = f => { for (let k = Math.floor((CAM.x - 3000) / 300); k * 300 < CAM.x + 3000; k++) { const x = k * 300 + 150 + hsh(k, 21) * 120; if (x < -880 || x > 4500 || hsh(k, 22) < .3) continue; f(PKX.juncos[((k % 3) + 3) % 3], x, 1768 + hsh(k, 23) * 24, k); } };
-  juncoLejos((S, x, z, k) => billViento(S, x, 6, z, t, { amp: 14, n: 8, k: .9 + hsh(k, 24) * .3 }));
+  juncoLejos((S, x, z, k) => billViento(S, x, 6, z, t, { amp: 14, n: 4, k: .9 + hsh(k, 24) * .3 }));
   /* el estanque: espejo de sauces, árboles y rascacielos, roto por ondas */
   waterPlane(t, { pts: POND, y: 6, sky: N ? [[14, 20, 48], [40, 50, 90]] : [[160, 196, 222], [214, 228, 226]], tint: [120, 150, 130], tintA: .3, zg0: 900, zg1: 1600, rings: o.rings ? o.rings(t) : duckRings(t), glitter: !N,
     refl: () => { billMirror(CAX.skyline, 0, 9000, .6, { y: 6 }); for (let k = Math.floor((CAM.x - 4000) / 820); k * 820 < CAM.x + 4000; k++) { const x = k * 820 + 500 + hsh(k, 3) * 200; if (x > 4500) continue; if (hsh(k, 4) < .45) parqEspejoVivo(PKX.willows[((k % 3) + 3) % 3], x, 1850 + hsh(k, 5) * 80, .8, t, { y: 6, amp: 6 }); else parqEspejoVivo(PKX.trees[((k % 4) + 4) % 4], x, 1880 + hsh(k, 6) * 120, .75, t, { y: 6, k: .8, amp: 5 }); }
-      juncoLejos((S, x, z, k) => parqEspejoVivo(S, x, z, .5, t, { y: 6, k: .9 + hsh(k, 24) * .3, n: 6, amp: 4 }));
+      juncoLejos((S, x, z, k) => parqEspejoVivo(S, x, z, .5, t, { y: 6, k: .9 + hsh(k, 24) * .3, n: 3, amp: 4 }));
       for (let i = 0; i < 3; i++) { const D = DUCK(t, i); pxReflect('ramiro', D.f, D.x, 0, D.z, t, { a: .4, flip: D.flip, amp: 1 }); } if (N) moonReflect(t); } });
   /* nenúfares junto a las orillas y la bruma baja de la mañana sobre el agua */
   parqNenufares(t); brumaSuelo(t, { x0: -1100, x1: 4700, z0: 860, z1: 1660 }, { a: N ? .05 : .075, n: 9, y: 6, col: N ? [150, 170, 210] : [236, 242, 240], seed: 5 });
@@ -88,7 +88,7 @@ function drawParque(t, o = {}) {
   for (let k = Math.floor((CAM.x - 3000) / 1800); k * 1800 < CAM.x + 3000; k++) { const x = k * 1800 + 700; if (x > GH.x0 - 300 && x < GH.x1 + 300) continue; put(700, () => parqBanco3D(x, 700)); }
   for (let k = Math.floor((CAM.x - 3000) / 1400); k * 1400 < CAM.x + 3000; k++) { const x = k * 1400 + 1100; put(720, () => { sombraContacto(x - 9, x + 9, 711, 729, { round: true, r: 14, a: .4 }); farola3D(t, x, 720, { h: 362, k: N ? 1 : 0, col: [30, 28, 30], luz: [255, 184, 96], rf: 210, glow: 60, vol: .1 }); if (N) lampNight(t, x, 720); }); }
   /* juncos en nuestra orilla (lejos de donde nadan los patos y de donde duerme Ramiro) y las hojas que caen de los árboles del paseo */
-  for (let k = Math.floor((CAM.x - 2000) / 420); k * 420 < CAM.x + 2000; k++) { const x = k * 420 + 60 + hsh(k, 25) * 200; if (x < -860 || x > 4480 || (x > 1950 && x < 4200) || hsh(k, 26) < .25) continue; const z = 764 + hsh(k, 27) * 10; put(z, () => billViento(PKX.juncos[((k % 3) + 3) % 3], x, 0, z, t, { amp: 16, n: 9, k: .85 + hsh(k, 28) * .35 })); }
+  for (let k = Math.floor((CAM.x - 2000) / 420); k * 420 < CAM.x + 2000; k++) { const x = k * 420 + 60 + hsh(k, 25) * 200; if (x < -860 || x > 4480 || (x > 1950 && x < 4200) || hsh(k, 26) < .25) continue; const z = 764 + hsh(k, 27) * 10; put(z, () => billViento(PKX.juncos[((k % 3) + 3) % 3], x, 0, z, t, { amp: 16, n: 6, k: .85 + hsh(k, 28) * .35 })); }
   if (!N) parqHojas(t);
   for (let i = 0; i < 3; i++) { const D = DUCK(t, i); put(D.z, () => { const c = pxCell('ramiro', D.z, D.k), [fx, fy] = pxFoot(D.x, 0, D.z); pxBlit(elencoCanvas('ramiro', D.f), fx, fy + Math.round(D.bob) * c, c, { flip: D.flip, crop: 6 + 11 }); }); }
   if (!B.hide) put(B.z - .5, () => { const lit = N ? 0 : CAM.x < GH.x0 || B.x > GH.x1 ? dappleAt(B.x, B.z, t, { cell: 64, dens: .5 }) : .6; pxShadow('teo', B.x, B.z, B.y || 0); pxDraw('teo', B.f, B.x, B.y || 0, B.z, { flip: B.flip, lit: lit * .9 });
