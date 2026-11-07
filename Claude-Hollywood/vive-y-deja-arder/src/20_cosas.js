@@ -293,7 +293,7 @@ function llamaVelaOC(t, px, py, h, k = 1, o = {}) { const fl = .86 + .1 * Math.s
   ctx.restore(); T0();
   /* luz: pequeña (y más pequeña en los primeros planos), y el corazón brillante por encima del velo */
   const [ux, uy] = aUdOC(px, py - hh * .5), cz = Math.max(1, CAM.zoom * .7);
-  LGT(ux, uy, h * 9 / U / cz, az ? '120,170,255' : '255,190,110', .5 * k); LGF(ux, uy, h * 1.4 / U, az ? '170,210,255' : '255,230,170', .45 * k);
+  LGT(ux, uy, h * 9 / U / cz, az ? '120,170,255' : '255,190,110', .38 * k); LGF(ux, uy, h * 1.3 / U, az ? '170,210,255' : '255,230,170', .32 * k);
   emiteOC(g => { g.setTransform(.5, 0, 0, .5, 0, 0); g.globalAlpha = .6 * k; shape(g, 1, .8); g.fillStyle = `rgba(${cols[1]},1)`; g.fill(); }); }
 function velaPxOC(t, px, py, sc, o = {}) { const lit = clamp(o.lit ?? 0), hv = (o.alto ?? 13) * sc, rw = 1.6 * sc;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -304,6 +304,10 @@ function velaPxOC(t, px, py, sc, o = {}) { const lit = clamp(o.lit ?? 0), hv = (
   if (lit > .01) llamaVelaOC(t, px, py - hv - .6 * sc, (o.ojos ? 7 : 5) * sc, lit, o); }
 function velaOC(t, x, y, z, o = {}) { if (z - CAM.z < 15) return; const p = toPx(PJ(x, y, z)); velaPxOC(t, p[0], p[1], PS(z) * U * (o.k ?? 1), { seed: x * .01 + z * .003, ...o }); }
 function velaManoOC(id, f, x, y, z, t, o = {}) { if (z - CAM.z < 15) return; const M = manoOC(id, f, x, y, z, o); velaPxOC(t, M.x, M.y + 2 * M.sc, M.sc * (o.k ?? 1), { seed: x * .01 + z * .003, ...o }); }
+/* la luz de la cerilla suelta (el sprite se pinta antes del velo de la noche: esto le devuelve el brillo a la llama y a los ojos).
+   (x, y, z) como los del sprite (y positiva hacia arriba); o.k, o.llama (0…1), o.azul, o.kS (la escala del sprite, como pxDraw o.k) */
+function luzOctavoOC(x, y, z, o = {}) { if (z - CAM.z < 15) return; const L = clamp(o.llama ?? 1) * (o.k ?? 1); if (L < .02) return; const c = pxCell('octavo', z, o.kS ?? 1), [fx, fy] = pxFoot(x, y, z), [ux, uy] = aUdOC(fx, fy - 17 * c), cz = Math.max(1, CAM.zoom * .7), az = o.azul;
+  LGT(ux, uy, 60 * c / U / cz, az ? '110,160,255' : '255,150,60', .45 * L); LGF(ux, uy, 9 * c / U, az ? '170,210,255' : '255,200,120', .35 * L); LGF(ux, uy, 3 * c / U, '255,250,230', .3 * L); }
 /* ---------- la llama piloto: la ventanita de latón del horno, con la llamita azul y sus dos ojos ---------- */
 function pilotoOC(t, x, y, z, o = {}) { if (z - CAM.z < 15) return; const p = toPx(PJ(x, y, z)), sc = PS(z) * U, R = 9 * sc, k = clamp(o.k ?? 1);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -399,8 +403,8 @@ function ordenOC(t, a, o = {}) { if (a < .01) return; const k = insK(), w = 700 
   ctx.strokeStyle = 'rgba(120,110,90,.35)'; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(-w / 2, -h * .12); ctx.lineTo(w / 2, -h * .1); ctx.stroke();
   const lines = [['A.G.U.A. · ORDEN SELLADA', 20, .5], ['VILLANO N.º 8', 58, 1], ['', 20, 0], ['Para el día en que', 30, 1], ['el pato no falle.', 30, 1], ['', 20, 0], ['Que arda el cuartel', 30, 1], ['con el pato dentro.', 30, 1]], tot = lines.reduce((s_, L) => s_ + L[0].length, 0); let shown = Math.floor(tot * u), y = -h / 2 + 110 * k;
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  for (const [txt, sz, b] of lines) { const nn = Math.max(0, Math.min(txt.length, shown)); shown -= txt.length; ctx.font = `${b > .9 && sz > 40 ? 700 : 400} ${sz * k}px "Space Mono", monospace`; const x0 = -w / 2 + 70 * k; let xx = x0;
-    for (let i = 0; i < nn; i++) { const ch = txt[i]; ctx.fillStyle = `rgba(30,28,34,${.72 + hsh(i, y) * .28})`; ctx.fillText(ch, xx + (hsh(i, 3) - .5) * 1.2 * k, y + (hsh(i, 4) - .5) * 1.4 * k); xx += ctx.measureText(ch).width; } y += sz * k * 1.6; }
+  for (const [txt, sz, b] of lines) { y += sz * k * .8; const nn = Math.max(0, Math.min(txt.length, shown)); shown -= txt.length; ctx.font = `${b > .9 && sz > 40 ? 700 : 400} ${sz * k}px "Space Mono", monospace`; const x0 = -w / 2 + 70 * k; let xx = x0;
+    for (let i = 0; i < nn; i++) { const ch = txt[i]; ctx.fillStyle = `rgba(30,28,34,${.72 + hsh(i, y) * .28})`; ctx.fillText(ch, xx + (hsh(i, 3) - .5) * 1.2 * k, y + (hsh(i, 4) - .5) * 1.4 * k); xx += ctx.measureText(ch).width; } y += sz * k * .85; }
   /* el sello: la gota de A.G.U.A., quemada en el papel */ if (u > .98) { const cx = w * .22, cy = h * .3, R = 64 * k; const g = ctx.createRadialGradient(cx, cy + R * .2, 0, cx, cy + R * .2, R * 2.4); g.addColorStop(0, 'rgba(40,24,16,.6)'); g.addColorStop(.6, 'rgba(90,60,30,.25)'); g.addColorStop(1, 'rgba(90,60,30,0)'); ctx.fillStyle = g; ctx.fillRect(cx - R * 2.6, cy - R * 2.4, R * 5.2, R * 5.2);
     ctx.fillStyle = 'rgb(20,14,12)'; ctx.beginPath(); ctx.moveTo(cx, cy - R * 1.25); ctx.bezierCurveTo(cx + R * .45, cy - R * .45, cx + R * .95, cy, cx + R * .95, cy + R * .42); ctx.arc(cx, cy + R * .42, R * .95, 0, PI); ctx.bezierCurveTo(cx - R * .95, cy, cx - R * .45, cy - R * .45, cx, cy - R * 1.25); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(120,60,20,.8)'; ctx.lineWidth = 3 * k; ctx.stroke(); }
   ctx.restore(); T0(); }
