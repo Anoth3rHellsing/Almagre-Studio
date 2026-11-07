@@ -66,8 +66,8 @@ function drawJunta(t, o = {}) {
   { const a = PJ(S.x0, S.y0, ZB - 40), b = PJ(S.x1, S.y1, ZB - 40), w = b[0] - a[0], h = b[1] - a[1], s = PS(ZB - 40); ctx.strokeStyle = 'rgb(30,30,34)'; ctx.lineWidth = Math.max(.6 / U, 1.2 * s); ctx.beginPath(); for (const x of [S.x0 + 40, S.x1 - 40]) { const p = PJ(x, JU.CEIL, ZB - 40), q = PJ(x, S.y0, ZB - 40); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } ctx.stroke();
     ctx.fillStyle = 'rgb(16,16,20)'; ctx.fillRect(a[0] - 4 * s, a[1] - 4 * s, w + 8 * s, h + 8 * s); ctx.fillStyle = 'rgba(120,130,150,.25)'; ctx.fillRect(a[0] - 4 * s, a[1] - 4 * s, w + 8 * s, 1.2 * s);
     if (o.screen) { if (!DRX.juScr) DRX.juScr = mk(480, 156); const c = DRX.juScr, g = c.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); o.screen(g, 480, 156, t); g.restore(); ctx.drawImage(c, a[0], a[1], w, h); LGT(a[0] + w / 2, a[1] + h / 2, w * .9, '170,200,255', .35); } }
-  /* la mesa larga, de madera oscura con brillo, su filete de latón y su sombra en la alfombra */
-  put(JU.TABLE.z1, () => { const T = JU.TABLE; sombraContacto(-40, 40, T.z0 + 40, T.z1 - 40, { r: 30, a: .45 });
+  /* la mesa larga, de madera oscura con brillo, y su filete de latón */
+  put(JU.TABLE.z1, () => { const T = JU.TABLE;   /* su sombra va horneada en la alfombra */
     box3({ x0: T.x0, x1: T.x1, y0: T.top - 5, y1: T.top, z0: T.z0, z1: T.z1 }, { front: [50, 30, 24], top: [86, 54, 40], left: [40, 24, 20], right: [40, 24, 20] }); box3({ x0: -40, x1: 40, y0: T.top, y1: 0, z0: T.z0 + 40, z1: T.z1 - 40 }, { front: [30, 20, 18], left: [26, 16, 14], right: [26, 16, 14] });
     box3({ x0: -52, x1: 52, y0: -4, y1: 0, z0: T.z0 + 30, z1: T.z1 - 30 }, { front: [24, 16, 14], top: [40, 26, 22], left: [20, 12, 10], right: [20, 12, 10] });
     const P = poly3([[T.x0 + 10, T.top - 5.2, T.z0 + 10], [T.x1 - 10, T.top - 5.2, T.z0 + 10], [T.x1 - 10, T.top - 5.2, T.z1 - 10], [T.x0 + 10, T.top - 5.2, T.z1 - 10]]); if (P) { ctx.fillStyle = 'rgba(160,190,255,.08)'; ctx.fill(P); }
@@ -145,9 +145,8 @@ function drawVestibuloDR(t, o = {}) {
   cornisa3D([-X, ZB], [X, ZB], VE.CEIL, { h: 8, d: 4, sh: 16, col: [180, 182, 188] }); cornisa3D([-X, zs], [-X, ZB], VE.CEIL, { h: 8, d: 4, sh: 0, col: [172, 174, 180] }); cornisa3D([X, ZB], [X, zs], VE.CEIL, { h: 8, d: 4, sh: 16, col: [172, 174, 180] });
   rinconSombra([-X, ZB], [X, ZB], { h: 34, d: 30, a: .3 });
   for (const [a, b] of [[[-X, ZB], [VE.LIFT.x0 - 14, ZB]], [[VE.LIFT.x1 + 14, ZB], [X, ZB]], [[-X, zs], [-X, ZB]], [[X, ZB], [X, zs]]]) zocalo3D(a, b, { h: 12, d: 1.4, col: [70, 72, 80], sombra: a[1] === b[1] });
-  /* el rótulo SINERGIA S.A. (letras de acero con su sombra en la piedra) y el ascensor */
-  { const p = PJ(-120, -290, ZB - 1), s = PS(ZB); ctx.font = `${Math.max(4, 60 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(40,40,50,.3)'; ctx.fillText('SINERGIA S.A.', p[0] + 3 * s, p[1] + 4 * s);
-    const gr = ctx.createLinearGradient(0, p[1] - 30 * s, 0, p[1] + 30 * s); gr.addColorStop(0, 'rgb(96,100,110)'); gr.addColorStop(.45, 'rgb(150,154,164)'); gr.addColorStop(.55, 'rgb(70,72,80)'); gr.addColorStop(1, 'rgb(54,56,64)'); ctx.fillStyle = gr; ctx.fillText('SINERGIA S.A.', p[0], p[1]);
+  /* el rótulo SINERGIA S.A. (letras de acero cepillado) y el ascensor */
+  { const p = PJ(-120, -290, ZB - 1), s = PS(ZB); ctx.font = `${Math.max(4, 60 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';     const gr = ctx.createLinearGradient(0, p[1] - 30 * s, 0, p[1] + 30 * s); gr.addColorStop(0, 'rgb(96,100,110)'); gr.addColorStop(.45, 'rgb(150,154,164)'); gr.addColorStop(.55, 'rgb(70,72,80)'); gr.addColorStop(1, 'rgb(54,56,64)'); ctx.fillStyle = gr; ctx.fillText('SINERGIA S.A.', p[0], p[1]);
     ctx.fillStyle = 'rgb(60,62,70)'; ctx.font = `600 ${Math.max(3, 14 * s)}px "Josefin Sans", sans-serif`; ctx.fillText('Torre central · 60 plantas · sin sorpresas', p[0], p[1] + 40 * s); }
   { const L = VE.LIFT, open = clamp(o.lift ?? 0), a = PJ(L.x0, -230, ZB - 1), b = PJ(L.x1, 0, ZB - 1), w = b[0] - a[0], s = PS(ZB); ctx.fillStyle = 'rgba(40,40,50,.25)'; ctx.fillRect(a[0] - 10 * s, a[1] - 6 * s, w + 22 * s, b[1] - a[1] + 6 * s); ctx.fillStyle = 'rgb(70,72,80)'; ctx.fillRect(a[0] - 8 * s, a[1] - 8 * s, w + 16 * s, b[1] - a[1] + 8 * s); ctx.fillStyle = 'rgba(200,204,214,.35)'; ctx.fillRect(a[0] - 8 * s, a[1] - 8 * s, w + 16 * s, 1.5 * s); ctx.fillStyle = 'rgb(255,226,170)'; ctx.fillRect(a[0], a[1], w, b[1] - a[1]);
     for (const [x0, ww] of [[a[0], w / 2 * (1 - open)], [a[0] + w / 2 + w / 2 * open, w / 2 * (1 - open)]]) { if (ww < .5) continue; const gr = ctx.createLinearGradient(x0, 0, x0 + ww, 0); gr.addColorStop(0, 'rgb(150,154,164)'); gr.addColorStop(.4, 'rgb(186,190,200)'); gr.addColorStop(.7, 'rgb(160,164,174)'); gr.addColorStop(1, 'rgb(140,144,154)'); ctx.fillStyle = gr; ctx.fillRect(x0, a[1], ww, b[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.08)'; for (let k = 1; k < 6; k++) ctx.fillRect(x0, a[1] + (b[1] - a[1]) * k / 6, ww, .8 * s); }
@@ -205,7 +204,7 @@ function paleFolios(x, z, n = 5) { sombraContacto(x - 34, x + 34, z - 22, z + 22
 function drawCopisteria(t, o = {}) {
   lightsBegin(); T0();
   const X = CP5.X, ZB = CP5.ZB, Wn = CP5.WIN, night = o.night ?? 1, zs = Math.max(CP5.Z0, CAM.z + 120);
-  hplane(SSX.ofCeil, -X, X, CP5.Z0, ZB, CP5.CEIL); hplane(SSX.ofFloor, -X, X, CP5.Z0, ZB, 0); drSides(SSX.ofSide, X, CP5.Z0, ZB, CP5.CEIL);
+  hplane(SSX.ofCeil, -X, X, CP5.Z0, ZB, CP5.CEIL); hplane(SSX.ofFloorC || SSX.ofFloor, -X, X, CP5.Z0, ZB, 0); drSides(SSX.ofSide, X, CP5.Z0, ZB, CP5.CEIL);
   vplane(SSX.ofWall, [-X, ZB], [X, ZB], CP5.CEIL, Wn.y0, { v1: 1 - Wn.y0 / CP5.CEIL }); vplane(SSX.ofWall, [-X, ZB], [X, ZB], Wn.y1, 0, { v0: 1 - Wn.y1 / CP5.CEIL });
   drVentanal(t, Wn.x0, Wn.x1, Wn.y0, Wn.y1, ZB - 1, { night, frame: 'rgb(150,154,160)', up: 2800, refl: 1 });
   /* el cristal: de noche devuelve la sala (el reflejo de los fluorescentes, en su sitio de espejo) */

@@ -246,19 +246,28 @@ function ofMoqueta() {
     g.fillStyle = gr; g.fillRect(x0, y0, x1 - x0, y1 - y0);
     for (let i = 0; i < (x1 - x0) * (y1 - y0) / 400; i++) { g.fillStyle = `rgba(${r() < .6 ? '220,224,232' : '80,72,60'},${.03 + r() * .05})`; g.beginPath(); g.ellipse(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0), 3 + r() * 9, 2 + r() * 5, 0, 0, TAU); g.fill(); } };
   gast(X(-900), Y(575), X(900), Y(455)); gast(X(-900), Y(350), X(900), Y(230)); gast(X(-800), Y(880), X(-650), Y(500), true);
-  /* las ruedas de las sillas: detrás de cada mesa, donde se sienta cada uno, un círculo aplastado, más oscuro, con las rodadas */
-  g.save(); g.globalCompositeOperation = 'multiply';
-  for (const z of OF.ROWS) for (const x of OF.COLS) { const cx = X(x - 30), cy = Y(z + 52), rg = g.createRadialGradient(cx, cy, 4, cx, cy, 34); rg.addColorStop(0, 'rgba(70,72,84,.28)'); rg.addColorStop(.7, 'rgba(70,72,84,.18)'); rg.addColorStop(1, 'rgba(70,72,84,0)'); g.fillStyle = rg; g.fillRect(cx - 34, cy - 34, 68, 68);
-    g.strokeStyle = 'rgba(40,42,54,.14)'; g.lineWidth = .8; for (let k = 0; k < 7; k++) { const a = r() * TAU, L = 10 + r() * 18; g.beginPath(); g.moveTo(cx + Math.cos(a) * 6, cy + Math.sin(a) * 4); g.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L * .7); g.stroke(); } }
   /* las manchas de café (más junto a la cafetera) */
+  g.save(); g.globalCompositeOperation = 'multiply';
   for (let i = 0; i < 18; i++) { const near = i < 7, x = near ? X(-790 + r() * 170) : r() * W_, y = near ? Y(760 + r() * 120) : r() * H_, rr = 3 + r() * 8; g.fillStyle = `rgba(150,120,90,${.3 + r() * .3})`; g.beginPath(); g.ellipse(x, y, rr, rr * (.6 + r() * .4), r() * 3, 0, TAU); g.fill(); g.strokeStyle = 'rgba(110,84,60,.4)'; g.lineWidth = .7; g.stroke(); }
   g.restore();
   /* la luz de los fluorescentes, horneada: un charco frío y alargado bajo cada uno */
   g.save(); g.globalCompositeOperation = 'screen'; for (const z of [200, 480, 760]) for (const x of [-500, 0, 500]) { const cx = X(x), cy = Y(z), rg = g.createRadialGradient(cx, cy, 0, cx, cy, 170); rg.addColorStop(0, 'rgba(196,210,234,.17)'); rg.addColorStop(.6, 'rgba(196,210,234,.06)'); rg.addColorStop(1, 'rgba(196,210,234,0)');
     g.save(); g.translate(cx, cy); g.scale(1.5, 1); g.translate(-cx, -cy); g.fillStyle = rg; g.fillRect(cx - 170, cy - 170, 340, 340); g.restore(); } g.restore();
   texDesgaste(T, { seed: 916, ao: [40, 0, 40, 40], aoA: .4, col: [40, 44, 60] });
+  /* la copia sin mesas (el comedor y la copistería pisan la misma moqueta) */
+  { const C = tex(W_, H_, .6); C.g.setTransform(1, 0, 0, 1, 0, 0); C.g.drawImage(T.c, 0, 0); C.g.setTransform(.6, 0, 0, .6, 0, 0); SSX.ofFloorC = C; }
+  g.save(); g.globalCompositeOperation = 'multiply';
+  /* las ruedas de las sillas: detrás de cada mesa, donde se sienta cada uno, un círculo aplastado, más oscuro, con las rodadas */
+  for (const z of OF.ROWS) for (const x of OF.COLS) { const cx = X(x - 30), cy = Y(z + 52), rg = g.createRadialGradient(cx, cy, 4, cx, cy, 34); rg.addColorStop(0, 'rgba(70,72,84,.28)'); rg.addColorStop(.7, 'rgba(70,72,84,.18)'); rg.addColorStop(1, 'rgba(70,72,84,0)'); g.fillStyle = rg; g.fillRect(cx - 34, cy - 34, 68, 68);
+    g.strokeStyle = 'rgba(40,42,54,.14)'; g.lineWidth = .8; for (let k = 0; k < 7; k++) { const a = r() * TAU, L = 10 + r() * 18; g.beginPath(); g.moveTo(cx + Math.cos(a) * 6, cy + Math.sin(a) * 4); g.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L * .7); g.stroke(); } }
+  /* la sombra de las mesas y de las mamparas, horneada (las que alguna escena quita, las de la fila de atrás con x ≤ 300, la llevan en vivo) */
+  for (const z of OF.ROWS) for (const x of OF.COLS) { if (!ofSombraHorneada(x, z)) continue; const x0 = X(x - 77), y0 = Y(z + 32); for (let k = 0; k < 6; k++) { const e = 16 - k * 3; g.fillStyle = 'rgba(40,40,58,.075)'; g.fillRect(x0 - e, y0 - e * .7, 154 + 2 * e, 64 + 1.4 * e); }
+    if (z > 600 && z < 800 && x < OF.COLS[OF.COLS.length - 1]) for (let k = 0; k < 4; k++) { const e = 8 - k * 2; g.fillStyle = 'rgba(40,40,58,.07)'; g.fillRect(X(x + 150) - 3 - e, Y(z + 33) - e * .7, 6 + 2 * e, 66 + 1.4 * e); } }
+  g.restore();
   return T;
 }
+/* ¿la sombra de esta mesa va horneada en la moqueta? (todas menos las de la fila de atrás que la entrevista y el viernes quitan) */
+function ofSombraHorneada(x, z) { return !(z > 800 && x <= 300); }
 /* el falso techo de placas de 60 cm (fibra mineral con sus poros) en su perfilería blanca; alguna placa con el cerco de una gotera y una mal encajada */
 function ofTecho() {
   const W_ = 1800, H_ = 1200, S = 60, T = tex(W_, H_, .45), g = T.g, r = mulberry32(917), c = [206, 208, 210];
@@ -306,27 +315,27 @@ function ofVista(t, x0, x1, y0, y1, z, o = {}) {
   const a = PJ(x0, y0, z), b = PJ(x1, y1, z); ctx.save(); ctx.beginPath(); ctx.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.clip();
   const night = o.night ?? 0, g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, cssc(mixc([170, 176, 186], [20, 24, 40], night))); g.addColorStop(1, cssc(mixc([206, 208, 212], [50, 56, 76], night))); ctx.fillStyle = g; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
   const y0w = CAM.y; CAM.y = y0w - 2800; for (let k = -4; k <= 4; k++) bill(SSX.far[(k + 20) % 5], k * 1600 + 300, 0, 9000); for (let k = -3; k <= 3; k++) bill(SSX.mid[(k + 12) % 4], k * 1150, 0, 4200); CAM.y = y0w;
-  /* el aire entre la torre y la ciudad; con o.blinds, el cristal: el reflejo sube hacia arriba y una banda de brillo en diagonal (en el mismo relleno: un reflejoVidrio a lo ancho del ventanal costaba casi 2 ms) */
-  if (!o.blinds) { ctx.fillStyle = cssc(mixc([206, 208, 212], [60, 66, 84], night), .35); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
-  else { const hz = mixc([206, 208, 212], [60, 66, 84], night), sk = mixc([236, 238, 244], [70, 80, 110], night), gr = ctx.createLinearGradient(a[0], a[1], a[0] + (b[1] - a[1]) * .9, b[1]);
-    gr.addColorStop(0, cssc(mixc(hz, sk, .5), .52)); gr.addColorStop(.3, cssc(hz, .36)); gr.addColorStop(.36, cssc(mixc(hz, [255, 255, 255], .5), .5)); gr.addColorStop(.4, cssc(hz, .34)); gr.addColorStop(1, cssc(hz, .3)); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-    /* las persianas venecianas, cada una bajada a su altura: una capa transparente pintada una vez (lamas de 4 cm, la barra y el cordón), un solo drawImage */
-    const nk = Math.round(night * 4), key = nk + ':' + x0 + ':' + x1; SSX.ofBlind = SSX.ofBlind || {}; if (!SSX.ofBlind[key]) SSX.ofBlind[key] = ofPersianas(x1 - x0, y1 - y0, mixc([200, 202, 206], [96, 100, 112], nk / 4));
-    const p = PJ(x0, y0, z - 1), q = PJ(x1, y1, z - 1); ctx.drawImage(SSX.ofBlind[key].c, p[0], p[1], q[0] - p[0], q[1] - p[1]); }
+  /* el aire entre la torre y la ciudad; con o.blinds, el brillo del cristal en bandas diagonales estrechas (un reflejoVidrio a lo ancho del ventanal costaba casi 2 ms) */
+  ctx.fillStyle = cssc(mixc([206, 208, 212], [60, 66, 84], night), .35); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  if (o.blinds) { const hh = b[1] - a[1], ww = b[0] - a[0]; ctx.fillStyle = cssc(mixc([255, 255, 255], [150, 170, 220], night), .1); for (const [u, w] of [[.18, .05], [.27, .02], [.63, .04]]) { const xa = a[0] + ww * u; ctx.beginPath(); ctx.moveTo(xa, a[1]); ctx.lineTo(xa + ww * w, a[1]); ctx.lineTo(xa + ww * w - hh * .8, b[1]); ctx.lineTo(xa - hh * .8, b[1]); ctx.closePath(); ctx.fill(); }
+    /* las persianas venecianas, cada una bajada a su altura: el ventanal está de frente a la cámara, así que basta con rectángulos en pantalla,
+       todos en cuatro rellenos (el paño, las sombras de las lamas cada 4 cm, la barra de abajo y los cordones). Una capa pintada y escalada
+       con drawImage costaba 1,7 ms por cuadro; esto, unas décimas */
+    const sl = mixc([200, 202, 206], [96, 100, 112], night), s = PS(z - 1), gap = 4 * s * U >= 2.5, P0 = new Path2D(), P1 = new Path2D(), P2 = new Path2D(), P3 = new Path2D();
+    for (let i = 0, x = x0; x < x1 - 1; x += 200, i++) { const hb = hsh(i, 925) < .2 ? 0 : (.15 + hsh(i, 926) * .55) * (y1 - y0); if (hb < 1) continue;
+      const p = PJ(x + 3, y0, z - 1), q = PJ(x + 197, y0 + hb, z - 1); P0.rect(p[0], p[1], q[0] - p[0], q[1] - p[1]);
+      for (let yy = y0 + 2.4; yy < y0 + hb; yy += gap ? 4 : 12) { const r = PJ(x + 3, yy, z - 1); P1.rect(p[0], r[1], q[0] - p[0], Math.max(.5 / U, .7 * s)); }
+      P2.rect(p[0] - 1 * s, q[1], q[0] - p[0] + 2 * s, 3 * s); const c0 = PJ(x + 180, y0, z - 1); P3.rect(c0[0], c0[1], Math.max(.5 / U, .8 * s), q[1] - c0[1] + 30 * s); }
+    ctx.fillStyle = cssc(sl, .9); ctx.fill(P0); ctx.fillStyle = cssc(shc(sl, -.32)); ctx.fill(P1); ctx.fillStyle = cssc(shc(sl, -.15)); ctx.fill(P2); ctx.fillStyle = cssc(shc(sl, -.3)); ctx.fill(P3); }
   ctx.restore();
   /* los montantes del ventanal */
   const s = PS(z); ctx.fillStyle = 'rgb(150,154,160)'; for (let x = x0; x <= x1 + 1; x += 200) { const p = PJ(x, y0, z), q = PJ(x, y1, z); ctx.fillRect(p[0] - 4 * s, p[1], 8 * s, q[1] - p[1]); } const p = PJ(x0, y1, z), q = PJ(x1, y1, z); ctx.fillRect(p[0], p[1] - 4 * s, q[0] - p[0], 8 * s);
 }
-/* la capa de las persianas de un ventanal de w × h cm con paños de 200 cm (transparente donde no hay persiana) */
-function ofPersianas(w, h, sl) { const T = tex(w, h, 1), g = T.g, sd = shc(sl, -.3);
-  for (let i = 0, x = 0; x < w - 1; x += 200, i++) { const hb = hsh(i, 925) < .2 ? 0 : (.15 + hsh(i, 926) * .55) * h; if (hb < 1) continue;
-    for (let y = 0; y < hb; y += 4) { g.fillStyle = cssc(shc(sl, .1)); g.fillRect(x + 3, y, 194, .6); g.fillStyle = cssc(sl); g.fillRect(x + 3, y + .6, 194, 1.8); g.fillStyle = cssc(sd); g.fillRect(x + 3, y + 2.4, 194, .6); }
-    g.fillStyle = cssc(shc(sl, -.15)); g.fillRect(x + 2, hb, 196, 3); g.fillStyle = cssc(sd); g.fillRect(x + 180, 0, .8, hb + 30); g.fillRect(x + 179, hb + 30, 3, 4); }
-  return T; }
 /* una mesa de oficina con su monitor gris, la bandeja y el teclado (o.screen: el monitor encendido; o.noMon: la de Fermín, despejada):
    tablero de laminado con el canto oscuro y el brillo de los fluorescentes, patas de panel, faldón de chapa perforada y su sombra en la moqueta */
 function ofMesa(x, z, o = {}) { const D = OF.DESK, s = PS(z), x0 = x - D.w / 2, x1 = x + D.w / 2, z0 = z - D.d / 2, z1 = z + D.d / 2, h = hsh(x * .013 + 3, z * .011), near = D.w * s > SW * .09;   /* near: la mesa ocupa bastante pantalla (los detalles pequeños solo entonces) */
-  sombraContacto(x0 + 3, x1 - 3, z0 + 3, z1 - 3, { r: 18, a: .4, n: near ? 3 : 2 });
+  if (ofFuera(x0 - 20, x1 + 20, z0, z1 + 30)) return;
+  if (!ofSombraHorneada(x, z)) sombraContacto(x0 + 3, x1 - 3, z0 + 3, z1 - 3, { r: 18, a: .4, n: near ? 3 : 2 });
   for (const lx of [x0 + 2, x1 - 5]) box3({ x0: lx, x1: lx + 3, y0: D.top, y1: 0, z0: z0 + 3, z1: z1 - 3 }, near ? { front: [100, 102, 108], left: [124, 126, 132], right: [92, 94, 100] } : { left: [124, 126, 132], right: [92, 94, 100] });
   box3({ x0: x0 + 5, x1: x1 - 5, y0: D.top, y1: -8, z0: z0 + 2, z1: z0 + 5 }, { front: SSX.ofFald || [126, 128, 134] });
   box3({ x0, x1, y0: D.top - 3, y1: D.top, z0, z1 }, { front: [98, 102, 110], top: [176, 178, 182], left: [120, 122, 128], right: [120, 122, 128] });
@@ -334,7 +343,7 @@ function ofMesa(x, z, o = {}) { const D = OF.DESK, s = PS(z), x0 = x - D.w / 2, 
   if (o.noMon) return box3({ x0: x - 22, x1: x + 22, y0: D.top - 2, y1: D.top, z0: z - 18, z1: z - 4 }, { top: [100, 102, 108], front: [80, 82, 88] });
   const T_ = D.top - 3, mx = x + 40;
   /* la bandeja de entrada con su montón de folios, y en algunas mesas la taza o el teléfono */
-  box3({ x0: x - 74, x1: x - 42, y0: T_ - 7, y1: T_, z0: z + 2, z1: z + 26 }, { front: [86, 88, 94], top: [236, 236, 230], left: [70, 72, 78], right: [70, 72, 78] });
+  box3({ x0: x - 74, x1: x - 42, y0: T_ - 7, y1: T_, z0: z + 2, z1: z + 26 }, near ? { front: [86, 88, 94], top: [236, 236, 230], left: [70, 72, 78], right: [70, 72, 78] } : { front: [86, 88, 94], top: [236, 236, 230] });
   if (!near) {} else if (h < .5) { const c = PJ(x - 30, T_, z + 8), r = 3.6 * s; ctx.fillStyle = 'rgb(214,214,210)'; ctx.fillRect(c[0] - r, c[1] - 8 * s, 2 * r, 8 * s); ctx.fillStyle = 'rgb(90,70,56)'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 8 * s, r, r * .35, 0, 0, TAU); ctx.fill(); }
   else box3({ x0: x - 40, x1: x - 20, y0: T_ - 6, y1: T_, z0: z + 6, z1: z + 20 }, { front: [70, 72, 78], top: [96, 98, 104], left: [56, 58, 62], right: [56, 58, 62] });
   /* el monitor: la joroba de tubo detrás, la caja, el cristal con su brillo y el pie */
@@ -349,9 +358,11 @@ function ofMesa(x, z, o = {}) { const D = OF.DESK, s = PS(z), x0 = x - D.w / 2, 
   if (near) box3({ x0: mx - 12, x1: mx + 12, y0: T_ - 1, y1: T_, z0: z + 6, z1: z + 20 }, { front: [60, 62, 66], top: [80, 82, 88] });
   box3({ x0: x - 22, x1: x + 22, y0: D.top - 2, y1: D.top, z0: z - 18, z1: z - 4 }, { top: [100, 102, 108], front: [80, 82, 88] });
   if (near) box3({ x0: x + 30, x1: x + 36, y0: T_ - 2, y1: T_, z0: z - 16, z1: z - 8 }, { top: [96, 98, 104], front: [70, 72, 78] }); }
+/* ¿la caja x0…x1 × z0…z1 queda entera fuera del cuadro (por los lados) o detrás de la cámara? (para no dibujar lo que no se ve) */
+function ofFuera(x0, x1, z0, z1) { if (z1 - CAM.z < 14) return true; const zn = Math.max(z0, CAM.z + 14), a = Math.min(PJ(x0, 0, zn)[0], PJ(x0, 0, z1)[0]), b = Math.max(PJ(x1, 0, zn)[0], PJ(x1, 0, z1)[0]), m = SW / 2 + 40; return b < -m || a > m; }
 /* la mampara de tela entre dos mesas de las filas de atrás (las de delante no llevan: taparían el pasillo): bastidor de aluminio y tela gris azulada */
-function ofMampara(x, z) { const z0 = z - 33, z1 = z + 33;
-  sombraContacto(x - 3, x + 3, z0, z1, { r: 8, a: .3 });
+function ofMampara(x, z) { const z0 = z - 33, z1 = z + 33; if (ofFuera(x - 10, x + 10, z0, z1)) return;
+  if (z > 800) sombraContacto(x - 3, x + 3, z0, z1, { r: 8, a: .3, n: 2 });
   for (const zz of [z0 + 4, z1 - 8]) box3({ x0: x - 6, x1: x + 6, y0: -6, y1: 0, z0: zz, z1: zz + 4 }, { front: [120, 124, 130], top: [150, 154, 160], left: [110, 114, 120], right: [110, 114, 120] });
   box3({ x0: x - 2, x1: x + 2, y0: -104, y1: -6, z0, z1 }, { front: [168, 172, 180], top: [186, 190, 196], left: [112, 118, 132], right: [100, 106, 120] });
   const P = CAM.x < x ? [[x - 2.05, -100, z0 + 2], [x - 2.05, -100, z1 - 2], [x - 2.05, -10, z1 - 2], [x - 2.05, -10, z0 + 2]] : [[x + 2.05, -100, z0 + 2], [x + 2.05, -100, z1 - 2], [x + 2.05, -10, z1 - 2], [x + 2.05, -10, z0 + 2]], Q = poly3(P);
@@ -389,7 +400,7 @@ function ofCafetera(t, x, z, pour = 0) { sombraContacto(x - 40, x + 40, z - 30, 
 function drawOficina(t, o = {}) {
   lightsBegin(); T0();
   const X = OF.X, ZB = OF.ZB, Z0 = OF.Z0, Wn = OF.WIN, pw = (o.power ?? 1) > .5, zc = Math.max(Z0, CAM.z + 20);
-  hplane(SSX.ofCeil, -X, X, Z0, ZB, OF.CEIL); hplane(SSX.ofFloor, -X, X, Z0, ZB, 0);
+  hplane(SSX.ofCeil, -X, X, Z0, ZB, OF.CEIL); hplane(o.comedor ? SSX.ofFloorC || SSX.ofFloor : SSX.ofFloor, -X, X, Z0, ZB, 0);
   { const us = (zc - Z0) / (ZB - Z0); vplane(SSX.ofSide, [-X, zc], [-X, ZB], OF.CEIL, 0, { u0: us }); vplane(SSX.ofSide, [X, ZB], [X, zc], OF.CEIL, 0, { u1: 1 - us }); }
   vplane(SSX.ofWall, [-X, ZB], [X, ZB], OF.CEIL, Wn.y0, { v1: 1 - Wn.y0 / OF.CEIL }); vplane(SSX.ofWall, [-X, ZB], [X, ZB], Wn.y1, 0, { v0: 1 - Wn.y1 / OF.CEIL });
   ofVista(t, -X + 40, X - 40, Wn.y0, Wn.y1, ZB, { night: o.night ?? 0, blinds: true });
