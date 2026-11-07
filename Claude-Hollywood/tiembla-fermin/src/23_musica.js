@@ -91,11 +91,11 @@ function musPianoSombra(P) { const k = clamp(1 + (P.y || 0) / 150); if (k < .05)
 /* la pasada de calidad: el rincón de las paredes, telarañas con volumen y la luna que entra a raudales (haces, polvo y rebote) */
 function musCalidad(t, o) {
   const R = MUS;
-  put(R.zb + .5, () => { rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 20, d: 28, a: .38 }); rinconSombra([R.x0, 0], [R.x0, R.zb], { h: 18, d: 26, a: .32 }); rinconSombra([R.x1, 0], [R.x1, R.zb], { h: 18, d: 26, a: .32 }); });
+  put(R.zb + .5, () => rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 20, d: 28, a: .38 }));
   put(R.zb - 2, () => { ulTelarana(t, [R.x0, -R.h, R.zb], [1, 0, 0], [0, 1, 0], [0, 0, -1], 76, 41, { ext: o.ext }); ulTelarana(t, [R.x1, -R.h, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 66, 42, { ext: o.ext }); });
   if (o.ext) return;
   const L = { y: 0, zb: R.zb, x0: R.x0, x1: R.x1 }, dS = n3([1, .5, .2]), wins = R.win.map(w => [w, MUS_MOON]).concat(R.sideW.map(([a, b]) => [{ x: R.x0, z0: a, z1: b, y0: -330, y1: -50, cols: 2, rows: 4 }, dS]));
-  for (const [w, d] of wins) { ulHaz(w, d, L, .085); ulRebote(w, d, .05, L, 300); }
+  for (const [w, d] of wins) ulHaz(w, d, L, .16); ulRebote(wins, .14, L, 460);
   ulPolvoLuz(t, wins, { x0: R.x0, x1: R.x1, y0: -370, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 340, seed: 13 });
 }
 function musRecv() { return MUS.recv || (MUS.recv = roomRecv(MUS)); }

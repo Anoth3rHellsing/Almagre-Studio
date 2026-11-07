@@ -167,12 +167,12 @@ function drawBiblioteca(t, o = {}) {
 /* la pasada de calidad: el rincón de las paredes, telarañas con volumen, el fuego frío que alumbra el suelo y la luna en el aire */
 function bibCalidad(t, o) {
   const R = BIB, ZS = R.zb - R.shelf;
-  put(R.zb - 1, () => { rinconSombra([R.x0, ZS], [R.x1 - R.shelf, ZS], { h: 22, d: 30, a: .4 }); rinconSombra([R.x0, 0], [R.x0, ZS], { h: 18, d: 26, a: .35 }); rinconSombra([R.x1 - R.shelf, 0], [R.x1 - R.shelf, ZS], { h: 18, d: 26, a: .35 }); });
+  put(R.zb - 1, () => rinconSombra([R.x0, ZS], [R.x1 - R.shelf, ZS], { h: 22, d: 30, a: .4 }));
   put(ZS - 2, () => { ulTelarana(t, [R.x0, -R.h, ZS], [1, 0, 0], [0, 1, 0], [0, 0, -1], 70, 21, { ext: o.ext }); ulTelarana(t, [R.x1 - R.shelf, -R.h, ZS], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 60, 22, { ext: o.ext }); });
   if (o.ext) return;
   const fire = o.fire ?? 1; if (fire > .01) { const f = flick(t, 7) * fire; ulCharco(0, 0, ZS - 100, 220, '130,200,255', 1.4 * f, .35); ulCharco(0, 0, ZS - 45, 100, '150,230,255', 1.2 * f, .35); }
   const L = { y: 0, zb: ZS, x0: R.x0, x1: R.x1 - R.shelf }, dS = n3([1, .55, .25]), W = R.sideW.map(([a, b]) => ({ x: R.x0, z0: a, z1: b, y0: -360, y1: -60, cols: 2, rows: 4 })), wins = W.map(w => [w, dS]).concat(R.win.map(w => [w, BIB_MOON]));
-  for (const [w, d] of wins) { ulHaz(w, d, L, .085); ulRebote(w, d, .05, L, 300); }
+  for (const [w, d] of wins) ulHaz(w, d, L, .16); ulRebote(wins, .14, L, 460);
   ulPolvoLuz(t, wins, { x0: R.x0, x1: R.x1 - R.shelf, y0: -400, y1: -6, z0: 10, z1: ZS - 10 }, { n: 320, seed: 9 });
 }
 function bibRecv() { return BIB.recv || (BIB.recv = roomRecv({ ...BIB, zb: BIB.zb - BIB.shelf }, [{ x0: 110, x1: 270, y0: -100, y1: 0, z0: 650, z1: 730 }])); }

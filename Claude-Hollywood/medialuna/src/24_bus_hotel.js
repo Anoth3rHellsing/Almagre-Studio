@@ -28,7 +28,7 @@ function busInterior(t, o = {}) {
     const cg = ctx.createLinearGradient(0, 0, 0, 6 * k); cg.addColorStop(0, 'rgb(230,232,240)'); cg.addColorStop(.5, 'rgb(150,154,166)'); cg.addColorStop(1, 'rgb(80,82,94)'); ctx.fillStyle = cg; ctx.save(); ctx.translate(0, H * .07); ctx.fillRect(0, 0, W, 6 * k); ctx.restore();
     const pg = ctx.createLinearGradient(W * .86, 0, W * .86 + 10 * k, 0); pg.addColorStop(0, 'rgb(90,92,104)'); pg.addColorStop(.35, 'rgb(236,238,246)'); pg.addColorStop(1, 'rgb(80,82,94)'); ctx.fillStyle = pg; ctx.fillRect(W * .86, 0, 10 * k, H); }
   /* la luz de cada farola que pasa barre el interior */
-  for (let i = 0; i < 8; i++) { const x = W - ((t * 1400 * k + i * W * .4 + W * .2) % (W * 3.2)) + W; if (x < -W * .3 || x > W * 1.3) continue; const g = ctx.createRadialGradient(x, H * .5, 0, x, H * .5, H * .5); g.addColorStop(0, `rgba(255,200,130,${.12 * (1 - dawn)})`); g.addColorStop(1, 'rgba(255,200,130,0)'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(x - H * .5, 0, H, H); ctx.restore(); }
+  for (let i = 0; i < 8; i++) { const x = W - ((t * 1400 * k + i * W * .4 + W * .2) % (W * 3.2)) + W; if (x < -W * .2 || x > W * 1.2) continue; const r = H * .32, g = ctx.createRadialGradient(x, H * .45, 0, x, H * .45, r); g.addColorStop(0, `rgba(255,200,130,${.12 * (1 - dawn)})`); g.addColorStop(1, 'rgba(255,200,130,0)'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(x - r, H * .45 - r, 2 * r, 2 * r); ctx.restore(); }
   ctx.restore(); T0();
   /* Lola en el asiento: abraza la caja de discos; el respaldo del asiento de delante (moqueta de autobús, asa cromada) la tapa por abajo */
   blitPx(elencoCanvas('lola', o.face || {}), W * .44, H * 1.0, cell);
@@ -36,7 +36,9 @@ function busInterior(t, o = {}) {
   { const bx = W * .44 - 13 * cell, by = H * .8, bw = 26 * cell, bh = 9 * cell; ctx.fillStyle = 'rgb(176,126,80)'; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = 'rgba(70,40,20,.5)'; for (let y = by + bh / 3; y < by + bh; y += bh / 3) ctx.fillRect(bx, y, bw, Math.max(1, k * 1.5)); ctx.fillStyle = 'rgba(255,230,190,.25)'; ctx.fillRect(bx, by, bw, Math.max(1, k * 1.5));
     ctx.fillStyle = 'rgba(60,40,30,.7)'; ctx.font = `700 ${Math.max(6, 2.4 * cell)}px "Caveat", cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('LOLA · discos', bx + bw / 2, by + bh * .3); }
   { const x0 = W * .16, y0 = H * .86, w = W * .56, h = H * .3; ctx.fillStyle = 'rgb(54,40,70)'; ctx.beginPath(); ctx.roundRect(x0, y0, w, h, 30 * k); ctx.fill(); ctx.save(); ctx.clip();
-    for (let yy = y0; yy < y0 + h; yy += 18 * k) for (let xx = x0; xx < x0 + w; xx += 36 * k) { ctx.fillStyle = (Math.round((yy - y0) / (18 * k)) % 2) ? 'rgba(236,120,168,.18)' : 'rgba(110,200,240,.14)'; ctx.beginPath(); ctx.moveTo(xx, yy + 18 * k); ctx.lineTo(xx + 18 * k, yy); ctx.lineTo(xx + 36 * k, yy + 18 * k); ctx.closePath(); ctx.fill(); }
+    /* la moqueta en zigzag: una tesela pintada una vez (por tamaño de pantalla) y repetida como patrón */
+    if (!busInterior.mq || busInterior.mq.k !== k) { const c = mk(Math.round(36 * k), Math.round(36 * k)), g = c.getContext('2d'), q = 18 * k; for (const [yy, col] of [[0, 'rgba(110,200,240,.14)'], [q, 'rgba(236,120,168,.18)']]) { g.fillStyle = col; g.beginPath(); g.moveTo(0, yy + q); g.lineTo(q, yy); g.lineTo(2 * q, yy + q); g.closePath(); g.fill(); } busInterior.mq = { k, p: ctx.createPattern(c, 'repeat') }; }
+    ctx.fillStyle = busInterior.mq.p; ctx.save(); ctx.translate(x0, y0); ctx.fillRect(0, 0, w, h); ctx.restore();
     const sg = ctx.createLinearGradient(0, y0, 0, y0 + 40 * k); sg.addColorStop(0, 'rgba(255,255,255,.12)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillRect(x0, y0, w, 40 * k); ctx.restore();
     ctx.fillStyle = 'rgb(70,54,90)'; ctx.fillRect(x0, H * .88, w, 12 * k);
     const ag = ctx.createLinearGradient(0, y0 - 12 * k, 0, y0 + 4 * k); ag.addColorStop(0, 'rgb(236,238,246)'); ag.addColorStop(1, 'rgb(90,92,104)'); ctx.strokeStyle = ag; ctx.lineWidth = 7 * k; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0 + w * .25, y0 + 8 * k); ctx.quadraticCurveTo(x0 + w * .5, y0 - 18 * k, x0 + w * .75, y0 + 8 * k); ctx.stroke(); ctx.lineCap = 'butt'; }
@@ -163,8 +165,9 @@ function drawHotel(t, o = {}) {
   /* la arquitectura con cuerpo: la cornisa del techo, la moldura del arrimadero, los rodapiés y la sombra de los rincones */
   { const cc = { h: 12, d: 7, sh: 16, col: [228, 210, 184] }; cornisa3D([HL.X0, ZB], [HL.X1, ZB], HL.Y0, cc); cornisa3D([HL.X1, ZB], [HL.X1, HL.ZF], HL.Y0, cc); cornisa3D([HL.X0, HL.ZF], [HL.X0, ZB], HL.Y0, cc);
     zocalo3D([HL.X0, ZB], [HL.X1, ZB], { y: -90, h: 4, d: 2.6, col: [84, 50, 34], sombra: false });
-    const zc = { h: 11, d: 1.8, col: [64, 36, 26] }; zocalo3D([HL.X0, ZB], [HL.X1, ZB], zc); zocalo3D([HL.X1, ZB], [HL.X1, HL.ZF], zc); zocalo3D([HL.X0, D.z1], [HL.X0, ZB], zc); zocalo3D([HL.X0, HL.ZF], [HL.X0, D.z0], zc);
-    rinconSombra([HL.X0, ZB], [HL.X1, ZB], { h: 30, d: 34, a: .36 }); rinconSombra([HL.X1, ZB], [HL.X1, HL.ZF], { h: 28, d: 30, a: .34 }); rinconSombra([HL.X0, D.z1], [HL.X0, ZB], { h: 28, d: 30, a: .34 }); }
+    const zc = { h: 11, d: 1.8, col: [64, 36, 26], sombra: false }; zocalo3D([HL.X0, ZB], [HL.X1, ZB], zc); zocalo3D([HL.X1, ZB], [HL.X1, HL.ZF], zc); zocalo3D([HL.X0, D.z1], [HL.X0, ZB], zc); zocalo3D([HL.X0, HL.ZF], [HL.X0, D.z0], zc);
+    /* la sombra de los rincones de los lados va horneada en el parqué (htlGasta); en vivo, solo la del fondo, que es la que más se ve */
+    rinconSombra([HL.X0, ZB], [HL.X1, ZB], { h: 30, d: 34, a: .36 }); }
   { const P = poly3([[44, -236, ZB - 1], [224, -236, ZB - 1], [224, -126, ZB - 1], [44, -126, ZB - 1]]); if (P) { ctx.fillStyle = 'rgba(40,16,16,.3)'; ctx.fill(P); } }
   vplane(HLX.keys, [40, ZB - 2], [220, ZB - 2], -240, -130);
   /* el sillón de terciopelo (patas, asiento, brazos y respaldo con su volumen), la lámpara de pie y la maceta, cada uno con su sombra */

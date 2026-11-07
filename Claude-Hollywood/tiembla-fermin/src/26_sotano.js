@@ -83,24 +83,23 @@ function sotLuz(t, o, B, dawn) {
   const R = SOT, seco = B >= 119, yW = seco ? 120 : B, k = 1 - dawn, d = n3([0, .62, 1]), L = { y: yW, zb: R.zb };
   put(R.zb - 6, () => { ulTelarana(t, [R.x0, R.wall, R.zb], [1, 0, 0], [0, 1, 0], [0, 0, -1], 80, 71, { ext: o.ext }); ulTelarana(t, [R.x1, R.wall, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 70, 72, { ext: o.ext }); });
   if (o.ext || k < .02) return;
-  const g = ulCapa();
   for (const [i, W_] of R.win.entries()) {
-    ulHaz(W_, d, L, .09 * k); ulRebote(W_, d, .07 * k, L, 300);
+    ulHaz(W_, d, L, .12 * k);
     const cx = (W_.x0 + W_.x1) / 2, s = (yW - (W_.y0 + W_.y1) / 2) / d[1], cz = Math.min(R.zb - 60, d[2] * s), rx = W_.x1 - W_.x0;
     ulCharco(cx, yW, cz, 85, '170,200,240', (seco ? .6 : .9) * k);
-    if (!g || cz - CAM.z < 60) continue;
-    g.lineCap = 'round';
-    /* destellos en el agua: rayas que ondulan dentro del charco */
-    for (let j = 0; j < 9; j++) { const zz = cz + (j - 4) * 11, ph = t * (1.6 + hsh(i, j) * .8) + j * 1.7 + i, wd = rx * (1 - Math.abs(j - 4) / 6), a = (.16 + .14 * Math.sin(ph * 1.3)) * k * (seco ? .25 : 1); if (a < .02 || zz - CAM.z < 40) continue;
-      g.strokeStyle = `rgba(214,234,255,${a})`; g.lineWidth = Math.max(.9 / U, 1.4 * PS(zz)); g.beginPath();
-      for (let q = 0; q <= 6; q++) { const u = q / 6 - .5, p = PJ(cx + u * wd, yW - .5, zz + Math.sin(u * 7 + ph) * 3); q ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); }
+    if (cz - CAM.z < 60) continue;
+    /* destellos en el agua: rayas que ondulan dentro del charco (después del velo) */
+    const D = new Path2D(), Cv = new Path2D();
+    for (let j = 0; j < 9; j++) { const zz = cz + (j - 4) * 11, ph = t * (1.6 + hsh(i, j) * .8) + j * 1.7 + i, wd = rx * (1 - Math.abs(j - 4) / 6); if (Math.sin(ph * 1.3) < -.4 || zz - CAM.z < 40) continue;
+      for (let q = 0; q <= 6; q++) { const u = q / 6 - .5, p = PJ(cx + u * wd, yW - .5, zz + Math.sin(u * 7 + ph) * 3); q ? D.lineTo(p[0], p[1]) : D.moveTo(p[0], p[1]); } }
     /* cáusticas en la bóveda, encima del charco: una red de líneas que se retuercen (dos familias que se cruzan) */
-    if (seco) continue;
-    for (let j = 0; j < 7; j++) { const f = 1 - Math.abs(j - 3) / 4, a = .09 * k * f; g.strokeStyle = `rgba(170,226,236,${a})`;
-      g.beginPath(); for (let q = 0; q <= 8; q++) { const x = cx + (q / 8 - .5) * 260, z = cz + (j - 3) * 30 + 9 * Math.sin(t * .9 + x * .035 + j * 1.3 + i), p = PJ(x, sotVaultY(x) + 5, z); q ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
-      for (let q = 0; q <= 8; q++) { const z = cz + (q / 8 - .5) * 210, x = cx + (j - 3) * 38 + 10 * Math.sin(t * 1.1 + z * .04 + j * 2.1 + i), p = PJ(x, sotVaultY(x) + 5, z); q ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
-      g.lineWidth = Math.max(.9 / U, 2.2 * PS(cz)); g.stroke(); }
+    if (!seco) for (let j = 1; j < 6; j++) {
+      for (let q = 0; q <= 8; q++) { const x = cx + (q / 8 - .5) * 260, z = cz + (j - 3) * 30 + 9 * Math.sin(t * .9 + x * .035 + j * 1.3 + i), p = PJ(x, sotVaultY(x) + 5, z); q ? Cv.lineTo(p[0], p[1]) : Cv.moveTo(p[0], p[1]); }
+      for (let q = 0; q <= 8; q++) { const z = cz + (q / 8 - .5) * 210, x = cx + (j - 3) * 38 + 10 * Math.sin(t * 1.1 + z * .04 + j * 2.1 + i), p = PJ(x, sotVaultY(x) + 5, z); q ? Cv.lineTo(p[0], p[1]) : Cv.moveTo(p[0], p[1]); } }
+    const sw = PS(cz), aD = (.22 + .08 * Math.sin(t * 2.3 + i)) * k * (seco ? .3 : 1), aC = .07 * k;
+    ulPost(g => { g.lineCap = 'round'; g.strokeStyle = `rgba(214,234,255,${aD})`; g.lineWidth = Math.max(.7 / U, 1.3 * sw); g.stroke(D); if (!seco) { g.strokeStyle = `rgba(170,226,236,${aC})`; g.lineWidth = Math.max(.7 / U, 2.2 * sw); g.stroke(Cv); } });
   }
+  ulRebote(R.win.map(w => [w, d]), .16 * k, L, 520);
   ulPolvoLuz(t, R.win.map(w => [w, d]), { x0: -700, x1: 700, y0: -430, y1: yW - 6, z0: 10, z1: 900 }, { n: 300, seed: 19, k });
 }
 /* lo que está sobre el agua (va a la lista de profundidad; mirror = dibujo del reflejo, inmediato y sin personajes) */
