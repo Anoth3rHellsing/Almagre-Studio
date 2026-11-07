@@ -7,7 +7,7 @@
    Pasada de calidad (nov. 2026): césped pintado pieza a pieza (matas, calvas, tréboles, flores, hojas, el atajo gastado), la orilla con
      barro, piedras, raíces, juncos (billViento) y nenúfares (lejos de donde nadan los patos: x 1950…4200 queda libre), el reflejo vivo
      de sauces y juncos en el agua, bancos (parqBanco3D) y faroles (farola3D) con volumen y sombra de contacto, hojas que caen, bruma baja
-     sobre el estanque, el invernadero con zócalo, columnas y cornisa en relieve y el cielo reflejado en el vidrio (reflejoVidrio); de
+     sobre el estanque, el invernadero con zócalo, columnas y cornisa en relieve y el cielo reflejado en el vidrio (Fresnel por paño, como reflejoVidrio pero en un solo relleno); de
      noche, los faroles con su charco y su cono (parqNocheLuces, después del velo). Nada se mueve de sitio ni cambia la firma de drawParque.
    ===================================================================== */
 const PK = { Z0: 440, Z1: 640, ZT: 540, ZW: 780, ZB: 1800, GH: { x0: 4800, x1: 8400, z: 800, h: 460, cx0: 6300, cx1: 6900, ch: 720 }, END: 9800 };
@@ -154,7 +154,7 @@ function parqListonPaint() { const T = tex(188, 8, 2.2), g = T.g, r = mulberry32
   return T; }
 function parqBanco3D(x, z) {
   if (z - CAM.z < 40) return; const iron = [30, 28, 30], wood = [112, 76, 50];
-  sombraContacto(x - 92, x + 92, z - 20, z + 24, { r: 18, a: .42 });
+  sombraContacto(x - 92, x + 92, z - 20, z + 24, { r: 16, a: .42, n: 2 });
   /* respaldo: tres listones inclinados hacia atrás, de lejos a cerca */
   for (let i = 2; i >= 0; i--) { const u0 = i / 3, u1 = u0 + .27, y0 = lerp(-50, -88, u0), y1 = lerp(-50, -88, u1), z0 = lerp(z + 20, z + 30, u0), z1 = lerp(z + 20, z + 30, u1); const P = poly3([[x - 94, y0, z0], [x + 94, y0, z0], [x + 94, y1, z1], [x - 94, y1, z1]]); if (P) { ctx.fillStyle = cssc(shc(wood, -.06 + i * .05)); ctx.fill(P); } const E = poly3([[x - 94, y1, z1], [x + 94, y1, z1], [x + 94, y1 - 1.2, z1 + 2.6], [x - 94, y1 - 1.2, z1 + 2.6]]); if (E) { ctx.fillStyle = cssc(shc(wood, .3)); ctx.fill(E); } }
   for (const sx of [-1, 1]) { const px = x + sx * 86; cil3([px, -46, z + 18], [px, -90, z + 31], 2.6, iron, { shine: .45 }); }   // montantes del respaldo
@@ -177,16 +177,26 @@ function parqMatas(t) { for (let k = Math.floor((CAM.x - 1700) / 600); k * 600 <
    del vidrio (las gruesas con capitel y basa) con la sombra que echan en el cristal, la cornisa de hierro, y el reflejo del cielo en cada
    columna de paneles según el ángulo (reflejoVidrio) */
 function parqInvernaderoRelieve(t, N) {
-  const GH = PK.GH, z = GH.z, iron = N ? [24, 32, 32] : [36, 48, 46], near = x => Math.abs(x - CAM.x) < 2800;
-  rinconSombra([GH.x0, z - 12], [GH.x1, z - 12], { y: 0, h: 0, d: 34, a: .3 });
+  const GH = PK.GH, z = GH.z, iron = N ? [24, 32, 32] : [36, 48, 46], x0v = CAM.x - (SW / 2 + 40) / PS(z), x1v = CAM.x + (SW / 2 + 40) / PS(z);
+  /* la sombra del zócalo en la hierba (un relleno en source-over) */
+  { const P = poly3([[GH.x0, -.2, z - 12], [GH.x1, -.2, z - 12], [GH.x1, -.2, z - 48], [GH.x0, -.2, z - 48]]); if (P) { const a = PJ(CAM.x, 0, z - 12), b = PJ(CAM.x, 0, z - 48), g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, 'rgba(26,30,30,.34)'); g.addColorStop(1, 'rgba(26,30,30,0)'); ctx.fillStyle = g; ctx.fill(P); } }
   box3({ x0: GH.x0, x1: GH.x1, y0: -60, y1: 0, z0: z - 12, z1: z }, { front: PKX.zocalo, top: [176, 168, 150], left: [128, 120, 106], right: [128, 120, 106] });
-  for (const [x0, x1, y] of [[GH.x0, GH.cx0, -GH.h], [GH.cx1, GH.x1, -GH.h], [GH.cx0, GH.cx1, -GH.ch]]) box3({ x0, x1, y0: y - 12, y1: y, z0: z - 16, z1: z }, { front: shc(iron, .08), bottom: shc(iron, -.35), left: shc(iron, -.2), right: shc(iron, -.2) });   // la cornisa-canalón
-  for (let x = GH.x0; x <= GH.x1; x += 120) { if (!near(x)) continue; const i = Math.round((x - GH.x0) / 120), thick = i % 4 === 0, central = x >= GH.cx0 && x <= GH.cx1, top = central ? -GH.ch : -GH.h, w = thick ? 7 : 3, d = thick ? 14 : 6;
-    const Sh = poly3([[x + w, top, z], [x + w + d * .7, top + d * .5, z], [x + w + d * .7, -60, z], [x + w, -60, z]]); if (Sh) { ctx.fillStyle = 'rgba(16,28,28,.26)'; ctx.fill(Sh); }   // la sombra en el vidrio
-    box3({ x0: x - w, x1: x + w, y0: top - 2, y1: -60, z0: z - d, z1: z }, { front: shc(iron, .1), left: shc(iron, -.22), right: shc(iron, -.26) });
-    if (thick) { box3({ x0: x - w - 5, x1: x + w + 5, y0: top + 22, y1: top + 30, z0: z - d - 4, z1: z }, { front: shc(iron, .2), left: shc(iron, -.1), right: shc(iron, -.1), bottom: shc(iron, -.3) }); box3({ x0: x - w - 4, x1: x + w + 4, y0: -72, y1: -60, z0: z - d - 3, z1: z }, { front: shc(iron, .05), top: shc(iron, .3), left: shc(iron, -.12), right: shc(iron, -.12) }); } }
-  /* el cielo en el vidrio, un paño entre columnas gruesas (cuatro paneles) cada vez; el pabellón central va aparte porque es más alto */
-  if (!N) for (const [xa, xb, top] of [[GH.x0, GH.cx0, -GH.h], [GH.cx0, GH.cx1, -GH.ch], [GH.cx1, GH.x1, -GH.h]]) for (let x = xa; x < xb; x += 480) { const x2 = Math.min(xb, x + 480); if (!near((x + x2) / 2)) continue; reflejoVidrio([[x, top, z], [x2, top, z], [x2, -60, z], [x, -60, z]], { sky: [206, 222, 232], band: .22 + hsh(x, 3) * .55, a: .75 }); }
+  /* el cielo en el vidrio: un solo degradado a lo ancho del muro con el reflejo de Fresnel de cada paño (cuatro paneles) según el ángulo */
+  if (!N && x1v > GH.x0 && x0v < GH.x1) { ctx.save(); if (clip3([[GH.x0, -GH.h, z], [GH.cx0, -GH.h, z], [GH.cx0, -GH.ch, z], [GH.cx1, -GH.ch, z], [GH.cx1, -GH.h, z], [GH.x1, -GH.h, z], [GH.x1, -60, z], [GH.x0, -60, z]])) {
+      const a = PJ(GH.x0, 0, z)[0], b = PJ(GH.x1, 0, z)[0], g = ctx.createLinearGradient(a, 0, b, 0);
+      for (let x = GH.x0; x <= GH.x1; x += 240) { const vx = CAM.x - x, vz = CAM.z - z, cosv = Math.abs(vz / (Math.hypot(vx, vz) || 1)), fr = .06 + .5 * Math.pow(1 - cosv, 3), band = .5 + .5 * Math.sin(x * .011 + 1.7); g.addColorStop((x - GH.x0) / (GH.x1 - GH.x0), `rgba(210,226,236,${(fr + .1 * band * band) * .9})`); }
+      ctx.fillStyle = g; const top = PJ(0, -GH.ch, z)[1], bot = PJ(0, -60, z)[1]; ctx.fillRect(Math.max(a, -SW / 2), top, Math.min(b, SW / 2) - Math.max(a, -SW / 2), bot - top); }
+    ctx.restore(); }
+  /* la cornisa-canalón */
+  for (const [xa, xb, y] of [[GH.x0, GH.cx0, -GH.h], [GH.cx1, GH.x1, -GH.h], [GH.cx0, GH.cx1, -GH.ch]]) box3({ x0: xa, x1: xb, y0: y - 12, y1: y, z0: z - 16, z1: z }, { front: shc(iron, .08), bottom: shc(iron, -.35), left: shc(iron, -.2), right: shc(iron, -.2) });
+  /* las columnas por delante del vidrio, en cuatro trazados (sombra en el vidrio, frentes, costados, capiteles y basas): pocos rellenos */
+  const Sh = new Path2D(), Fr = new Path2D(), Sd = new Path2D(), Cp = new Path2D(), add = (P, pts) => { const q = poly3(pts); if (q) P.addPath(q); };
+  for (let x = GH.x0; x <= GH.x1; x += 120) { if (x < x0v - 40 || x > x1v + 40) continue; const i = Math.round((x - GH.x0) / 120), thick = i % 4 === 0, central = x >= GH.cx0 && x <= GH.cx1, top = central ? -GH.ch : -GH.h, w = thick ? 7 : 3, d = thick ? 14 : 6;
+    add(Sh, [[x + w, top, z], [x + w + d * .7, top + d * .5, z], [x + w + d * .7, -60, z], [x + w, -60, z]]);
+    add(Fr, [[x - w, top - 2, z - d], [x + w, top - 2, z - d], [x + w, -60, z - d], [x - w, -60, z - d]]);
+    const sx = CAM.x < x - w ? x - w : CAM.x > x + w ? x + w : null; if (sx !== null) add(Sd, [[sx, top - 2, z - d], [sx, top - 2, z], [sx, -60, z], [sx, -60, z - d]]);
+    if (thick) { add(Cp, [[x - w - 5, top + 22, z - d - 4], [x + w + 5, top + 22, z - d - 4], [x + w + 5, top + 30, z - d - 4], [x - w - 5, top + 30, z - d - 4]]); add(Cp, [[x - w - 4, -72, z - d - 3], [x + w + 4, -72, z - d - 3], [x + w + 4, -60, z - d - 3], [x - w - 4, -60, z - d - 3]]); } }
+  ctx.fillStyle = 'rgba(16,28,28,.26)'; ctx.fill(Sh); ctx.fillStyle = cssc(shc(iron, -.24)); ctx.fill(Sd); ctx.fillStyle = cssc(shc(iron, .1)); ctx.fill(Fr); ctx.fillStyle = cssc(shc(iron, .2)); ctx.fill(Cp);
 }
 /* de noche, después del velo: el charco de luz de cada farol en el suelo, el cristal encendido y el cono en el aire (conoVol, con los
    volúmenes que farola3D registró en el cuadro) */

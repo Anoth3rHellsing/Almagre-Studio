@@ -190,6 +190,10 @@ function paintPole() { const S = spr([-60, -760, 60, 2], 1.2), g = S.g, r = mulb
   for (const x of [-45, -15, 15, 45]) { g.fillStyle = 'rgb(200,204,196)'; g.fillRect(x - 3, -712, 6, 12); g.fillStyle = 'rgb(150,154,148)'; g.fillRect(x - 3.5, -706, 7, 2); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x - 2, -711, 1.5, 8); }   // aisladores de porcelana
   const tg = g.createLinearGradient(-20, 0, 20, 0); tg.addColorStop(0, 'rgb(56,60,66)'); tg.addColorStop(.4, 'rgb(104,108,116)'); tg.addColorStop(1, 'rgb(50,54,60)'); g.fillStyle = tg; g.fillRect(-20, -620, 40, 50); g.fillStyle = 'rgb(70,74,80)'; g.fillRect(-22, -624, 44, 5); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-20, -575, 40, 5); for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(20,20,24,.5)'; g.fillRect(-15, -612 + k * 9, 30, 2); } g.fillStyle = 'rgba(150,80,36,.5)'; g.fillRect(-6, -570, 3, 30);   // el transformador con aletas y su reguero de óxido
   return S; }
+/* la sombra de contacto redonda, barata: una elipse proyectada con un degradado radial en source-over (sin multiply, que en CPU obliga a
+   leer el destino entero en cada relleno). x, z el pie; r el radio en cm; a la fuerza; y la altura del suelo */
+function caleSombraPie(x, z, r, a, y = 0) { if (z - CAM.z < 30) return; const c = PJ(x, y - .25, z), s = PS(z), rx = r * s; if (c[0] + rx < -SW / 2 || c[0] - rx > SW / 2) return; const ry = rx * clamp((y - CAM.y) / Math.max(60, z - CAM.z), .12, 1);
+  const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], rx); g.addColorStop(0, `rgba(28,24,32,${a})`); g.addColorStop(.45, `rgba(28,24,32,${a * .55})`); g.addColorStop(1, 'rgba(28,24,32,0)'); ctx.save(); ctx.fillStyle = g; ctx.translate(c[0], c[1]); ctx.scale(1, ry / rx); ctx.translate(-c[0], -c[1]); ctx.fillRect(c[0] - rx, c[1] - rx, rx * 2, rx * 2); ctx.restore(); }
 /* la papelera de hierro del Ayuntamiento: cesta de pletinas con volumen, aro, poste, y lo que asoma */
 function calePapeleraPaint() { const S = spr([-20, -84, 20, 2], 3), g = S.g, c = [50, 78, 58];
   g.fillStyle = 'rgba(30,30,30,.8)'; g.beginPath(); g.ellipse(0, -1, 7, 2.6, 0, 0, TAU); g.fill(); caleCil(g, 0, -36, 4.5, 35, [40, 42, 44], { shine: .3 }); caleCil(g, 0, -7, 9, 7, [40, 42, 44]);
@@ -275,8 +279,8 @@ function caleFarolas(t, k) {
   const skip = x => x > CAX.molienda.x - 150 && x < CAX.molienda.x + 1050;
   for (let i = Math.floor((CAM.x - 2800) / 1300); i * 1300 < CAM.x + 2800; i++) {
     const xf = i * 1300 + 150, xn = i * 1300 + 250;
-    if (!skip(xf)) put(1195, () => { sombraContacto(xf - 10, xf + 10, 1185, 1205, { round: true, r: 12, a: .35 }); farola3D(t, xf, 1195, { h: 420, k, col: [36, 38, 44], luz: [255, 204, 130], rf: 230, glow: 110, vol: .08 }); });
-    if (!skip(xn)) put(742, () => { sombraContacto(xn - 10, xn + 10, 732, 752, { round: true, r: 12, a: .35 }); farola3D(t, xn, 742, { h: 420, k, col: [36, 38, 44], luz: [255, 204, 130], rf: 230, glow: 110, vol: .08 }); });
+    if (!skip(xf)) put(1195, () => { caleSombraPie(xf, 1195, 24, .4); farola3D(t, xf, 1195, { h: 420, k, col: [36, 38, 44], luz: [255, 204, 130], rf: 230, glow: 110, vol: .08 }); });
+    if (!skip(xn)) put(742, () => { caleSombraPie(xn, 742, 24, .4); farola3D(t, xn, 742, { h: 420, k, col: [36, 38, 44], luz: [255, 204, 130], rf: 230, glow: 110, vol: .08 }); });
   }
 }
 function paintSkyline() {
@@ -358,8 +362,8 @@ function drawCalle(t, o = {}) {
   for (const N of WALKERS) put(N.z, () => npcWalkDraw(N, t));
   const tx = o.teoX ? o.teoX(t) : -1e5; for (const N of STANDERS) put(N.z, () => npcStandDraw(N, t, tx));
   /* primer plano del bordillo: parquímetros, bocas de incendio, postes y cables */
-  for (let k = Math.floor((CAM.x - 1500) / 380); k * 380 < CAM.x + 1500; k++) { const x = k * 380 + 200, h9 = hsh(k, 9), S = h9 < .25 ? CAX.hydrant : h9 < .42 ? CAX.bin : CAX.meter, rr = S === CAX.meter ? 7 : 15; put(250, () => { sombraContacto(x - rr, x + rr, 250 - rr * .7, 250 + rr * .7, { round: true, r: 16, a: .38 }); bill(S, x, 0, 250); }); }
-  for (let k = Math.floor((CAM.x - 3000) / 1300); k * 1300 < CAM.x + 3000; k++) { const x = k * 1300 + 900; put(420, () => { sombraContacto(x - 10, x + 10, 412, 428, { round: true, r: 18, a: .4 }); bill(CAX.pole, x, 0, 420); }); }
+  for (let k = Math.floor((CAM.x - 1500) / 380); k * 380 < CAM.x + 1500; k++) { const x = k * 380 + 200, h9 = hsh(k, 9), S = h9 < .25 ? CAX.hydrant : h9 < .42 ? CAX.bin : CAX.meter, rr = S === CAX.meter ? 7 : 15; put(250, () => { caleSombraPie(x, 250, rr + 16, .42); bill(S, x, 0, 250); }); }
+  for (let k = Math.floor((CAM.x - 3000) / 1300); k * 1300 < CAM.x + 3000; k++) { const x = k * 1300 + 900; put(420, () => { caleSombraPie(x, 420, 30, .42); bill(CAX.pole, x, 0, 420); }); }
   put(410, () => { ctx.save(); ctx.lineCap = 'round'; for (let k = Math.floor((CAM.x - 3000) / 1300); k * 1300 < CAM.x + 3000; k++) { const x0 = k * 1300 + 900, x1 = x0 + 1300; for (const [dy, sag] of [[-470, 210], [-450, 250], [-420, 290], [-480, 170]]) { const pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(PJ(lerp(x0 + 9, x1 + 9, u), dy + sag * 4 * u * (1 - u), 420)); } ctx.strokeStyle = 'rgba(28,28,34,.9)'; ctx.lineWidth = Math.max(1, 1.5 * PS(420)); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); } } ctx.restore(); });
   flush();
   if (o.fx) o.fx(t);
