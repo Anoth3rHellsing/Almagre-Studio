@@ -121,13 +121,13 @@ function muPiloteCN(t, x, z, r, ren, o = {}) { if (z - CAM.z < 20) return; const
   if (w * U > 6) { ctx.fillStyle = 'rgba(206,204,190,.55)'; for (let k = 0; k < 7; k++) { const px = top[0] + (hsh(x + k, 5) - .5) * w * .9, py = lerp(v[1], wl[1], hsh(x + k, 6)); ctx.fillRect(px, py, Math.max(.5 / U, 1.6 * s), Math.max(.5 / U, 1.2 * s)); } }
   /* la espuma que lo abraza (sube y baja con la ola) */
   if (o.espuma !== false) { const k = .5 + .5 * Math.sin(t * 1.6 + x * .013), e = PJ(x, -1.5 * k, z); ctx.strokeStyle = `rgba(222,232,240,${.25 + .2 * k})`; ctx.lineWidth = Math.max(.6 / U, 1.6 * s); ctx.beginPath(); ctx.ellipse(e[0], e[1], w * (.75 + .25 * k), w * .2, 0, 0, TAU); ctx.stroke(); } }
-/* lo que cuelga de la barandilla del fondo (no tapa la franja de paso): un salvavidas o una red con sus corchos (pocos: que no compitan con quien pase por delante) */
-function muColgadoCN(t, i, x0, x1, z, ren) { const y = MU.y, k = i % 8; if (z - CAM.z < 30) return; const s = PS(z);
-  if (k === 6 && i % 16 === 14) { const cx = lerp(x0, x1, .35), c = PJ(cx, y - 64, z - 2), R = 26 * s, sw = Math.sin(t * .9 + i) * .04;
+/* lo que cuelga de la barandilla del fondo (no tapa la franja de paso): un salvavidas o una red con sus corchos (solo dos, lejos de los faroles, que es donde pasa todo: que no compitan con quien pase por delante) */
+function muColgadoCN(t, i, x0, x1, z, ren) { const y = MU.y; if (z - CAM.z < 30) return; const s = PS(z);
+  if (i === 12) { const cx = lerp(x0, x1, .35), c = PJ(cx, y - 64, z - 2), R = 26 * s, sw = Math.sin(t * .9 + i) * .04;
     ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(sw); ctx.lineWidth = R * .42; for (let q = 0; q < 8; q++) { ctx.strokeStyle = q % 2 ? cssc(mixc([214, 206, 190], [244, 240, 228], ren)) : cssc(mixc([176, 70, 50], [226, 84, 50], ren)); ctx.beginPath(); ctx.arc(0, 0, R * .78, q / 8 * TAU, (q + 1) / 8 * TAU + .02); ctx.stroke(); }
     ctx.strokeStyle = 'rgba(30,24,20,.35)'; ctx.lineWidth = Math.max(.5 / U, .8 * s); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, R * .56, 0, TAU); ctx.stroke();
     ctx.strokeStyle = 'rgb(196,176,128)'; ctx.lineWidth = Math.max(.5 / U, 1.4 * s); ctx.beginPath(); ctx.moveTo(-R * .2, -R * 1.1); ctx.lineTo(0, -R * .78); ctx.lineTo(R * .2, -R * 1.1); ctx.stroke(); ctx.restore(); }
-  else if (k === 2 && i % 16 === 2) { /* la red de pesca echada sobre el pasamanos, con sus corchos */ const xa = lerp(x0, x1, .15), xb = lerp(x0, x1, .8), n = 9; ctx.strokeStyle = 'rgba(70,86,82,.55)'; ctx.lineWidth = Math.max(.5 / U, .9 * s);
+  else if (i === 1) { /* la red de pesca echada sobre el pasamanos, con sus corchos */ const xa = lerp(x0, x1, .15), xb = lerp(x0, x1, .8), n = 9; ctx.strokeStyle = 'rgba(70,86,82,.55)'; ctx.lineWidth = Math.max(.5 / U, .9 * s);
     const P = (u, v) => PJ(lerp(xa, xb, u), y - 94 + v * (70 + Math.sin(u * 7 + i) * 10) + Math.sin(u * PI) * 8 * v, z - 2);
     for (let a = 0; a <= n; a++) { ctx.beginPath(); for (let b = 0; b <= 5; b++) { const p = P(a / n + b * .012, b / 5); b ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); }
     for (let b = 1; b <= 5; b++) { ctx.beginPath(); for (let a = 0; a <= n; a++) { const p = P(a / n + b * .012, b / 5); a ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); }
