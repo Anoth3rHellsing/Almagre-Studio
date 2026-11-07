@@ -28,10 +28,10 @@ function verdinPaint() {
 }
 /* la alfombra redonda (x −520…520, z 950…1550): anillos verdes y plata, la greca, el medallón con la ola y el flequillo; gastada donde se pisa */
 function vdRugTex() { const w = 1040, h = 600, T = tex(w, h, .6), g = T.g, r = mulberry32(7808), cx = w / 2, cy = h / 2, E_ = (k, c) => { g.fillStyle = cssc(c); g.beginPath(); g.ellipse(cx, cy, 520 * k, 300 * k, 0, 0, TAU); g.fill(); };
-  E_(1, [214, 210, 186]); E_(.96, [30, 86, 58]); E_(.9, [176, 180, 170]); E_(.87, [24, 70, 50]); E_(.6, [44, 110, 76]); E_(.56, [190, 194, 180]); E_(.53, [30, 86, 58]); E_(.24, [190, 194, 180]); E_(.2, [24, 70, 50]);
-  g.strokeStyle = 'rgba(200,206,190,.55)'; g.lineWidth = 6; for (let i = 0; i < 36; i++) { const a = i / 36 * TAU, x = cx + Math.cos(a) * 520 * .735, y = cy + Math.sin(a) * 300 * .735; g.beginPath(); g.ellipse(x, y, 22, 13, a, 0, TAU); g.stroke(); }
-  g.fillStyle = 'rgb(200,206,190)'; g.beginPath(); for (let k = 0; k <= 20; k++) { const u = k / 20, x = cx - 70 + u * 140, y = cy + Math.sin(u * TAU * 1.5) * 18; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.lineTo(cx + 70, cy + 30); g.lineTo(cx - 70, cy + 30); g.fill();
-  g.strokeStyle = 'rgba(226,222,200,.8)'; g.lineWidth = 2; for (let i = 0; i < 200; i++) { const a = i / 200 * TAU, x = cx + Math.cos(a) * 520, y = cy + Math.sin(a) * 300; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 12, y + Math.sin(a) * 7); g.stroke(); }
+  E_(1, [150, 160, 136]); E_(.96, [30, 86, 58]); E_(.9, [96, 130, 104]); E_(.87, [26, 74, 52]); E_(.6, [38, 98, 68]); E_(.56, [104, 136, 110]); E_(.53, [30, 86, 58]); E_(.24, [104, 136, 110]); E_(.2, [26, 74, 52]);
+  g.strokeStyle = 'rgba(120,160,130,.4)'; g.lineWidth = 5; for (let i = 0; i < 36; i++) { const a = i / 36 * TAU, x = cx + Math.cos(a) * 520 * .735, y = cy + Math.sin(a) * 300 * .735; g.beginPath(); g.ellipse(x, y, 22, 13, a, 0, TAU); g.stroke(); }
+  g.fillStyle = 'rgb(110,146,116)'; g.beginPath(); for (let k = 0; k <= 20; k++) { const u = k / 20, x = cx - 70 + u * 140, y = cy + Math.sin(u * TAU * 1.5) * 18; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.lineTo(cx + 70, cy + 30); g.lineTo(cx - 70, cy + 30); g.fill();
+  g.strokeStyle = 'rgba(170,180,156,.6)'; g.lineWidth = 2; for (let i = 0; i < 200; i++) { const a = i / 200 * TAU, x = cx + Math.cos(a) * 520, y = cy + Math.sin(a) * 300; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 12, y + Math.sin(a) * 7); g.stroke(); }
   const gw = g.createRadialGradient(cx, cy + 60, 0, cx, cy + 60, 300); gw.addColorStop(0, 'rgba(220,230,210,.14)'); gw.addColorStop(1, 'rgba(220,230,210,0)'); g.fillStyle = gw; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${r() < .5 ? '10,30,20' : '220,240,220'},${r() * .14})`; g.fillRect(r() * w, r() * h, 2, 2); }
   wcTex(g, T.c.width, T.c.height, .25, .2); return T; }

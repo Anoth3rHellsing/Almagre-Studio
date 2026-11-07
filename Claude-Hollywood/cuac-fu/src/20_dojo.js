@@ -55,7 +55,9 @@ function dojoPaint() {
     g.fillStyle = 'rgb(70,46,30)'; g.fillRect(0, 0, 900, 40); for (let x = 6; x < 900; x += 36) { g.strokeStyle = 'rgba(200,160,110,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(x + 18, 32, 14, PI, TAU); g.stroke(); g.beginPath(); g.arc(x + 18, 32, 8, PI, TAU); g.stroke(); }
     g.fillStyle = wood; g.fillRect(0, 40, 900, 16); woodGrain(g, 0, 40, 900, 16, [104, 70, 46], r, { gap: 2 });
     woodGrain(g, 0, 260, 900, 40, [110, 74, 48], r, { gap: 3 }); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 260, 900, 2); g.fillRect(0, 56, 900, 2);
-    wcTex(g, T.c.width, T.c.height, .22, .16); texShade(T, '160,130,140', .12); return T; })();
+    wcTex(g, T.c.width, T.c.height, .22, .16); texShade(T, '160,130,140', .12);
+    /* el uso: la sombra bajo el travesaño, el zócalo rozado por los pies y las rodillas, y el polvo en el canto del dintel */
+    return texDesgaste(T, { seed: 2025, ao: [16, 6, 0, 0], aoA: .35, col: [60, 36, 30], rozaduras: { y: 262, h: 34, n: 90 } }); })();
   /* el pergamino colgado: brocado, papel, un ensō de un trazo, una huella de pato y el sello rojo */
   KD.scroll = (() => { const T = tex(56, 176, 4), g = T.g; g.fillStyle = 'rgb(46,70,64)'; g.fillRect(0, 0, 56, 176); for (let y = 2; y < 176; y += 5) for (let x = 2; x < 56; x += 5) { g.fillStyle = 'rgba(200,170,90,.35)'; g.fillRect(x + (y % 10 ? 2 : 0), y, 1.2, 1.2); }
     g.fillStyle = 'rgb(236,226,200)'; g.fillRect(6, 22, 44, 128); wcWash(g, rectP(6, 22, 44, 128), [220, 200, 160], .25, { seed: 9, reserve: false, amt: .8 });
@@ -287,6 +289,8 @@ function drawDojo(t, o = {}) {
   put(DJ.DZ1 + 2, () => { const ex0 = DJ.DX0 - 60, ex1 = DJ.DX1 + 60;
     quad3T(KD.roof, [ex0, -560, 1460], [ex1, -560, 1460], [ex1, DJ.DY - 330, DJ.EZ], [ex0, DJ.DY - 330, DJ.EZ]);
     vplane(KD.wall, [DJ.DX0, DJ.DZ1], [DJ.DX1, DJ.DZ1], DJ.DY - DJ.WALL, DJ.DY);
+    /* la sombra del alero sobre lo alto de la pared */
+    { const P = poly3([[DJ.DX0, DJ.DY - DJ.WALL, DJ.DZ1 - .5], [DJ.DX1, DJ.DY - DJ.WALL, DJ.DZ1 - .5], [DJ.DX1, DJ.DY - DJ.WALL + 110, DJ.DZ1 - .5], [DJ.DX0, DJ.DY - DJ.WALL + 110, DJ.DZ1 - .5]]); if (P) { const a = PJ(0, DJ.DY - DJ.WALL, DJ.DZ1), b = PJ(0, DJ.DY - DJ.WALL + 110, DJ.DZ1), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(50,30,34,.32)'); gr.addColorStop(1, 'rgba(50,30,34,0)'); ctx.fillStyle = gr; ctx.fill(P); } }
     vplane(KD.scroll, [DJ.SCROLL[0] - 28, DJ.DZ1 - 2], [DJ.SCROLL[0] + 28, DJ.DZ1 - 2], DJ.DY - 262, DJ.DY - 86);
     hplane(KD.eave, ex0, ex1, DJ.EZ, DJ.DZ1, DJ.DY - DJ.WALL);
     vplane(KD.tileEnd, [ex0, DJ.EZ], [ex1, DJ.EZ], DJ.DY - 330, DJ.DY - 300);
@@ -294,12 +298,12 @@ function drawDojo(t, o = {}) {
   for (const x of [DJ.DX0, -430, -100, DJ.DX1 - 24]) put(DJ.DZ1 - 30, () => box3({ x0: x, x1: x + 24, y0: DJ.DY - DJ.WALL, y1: DJ.DY, z0: DJ.DZ1 - 30, z1: DJ.DZ1 - 6 }, { front: KD.pillar, left: [70, 46, 32], right: [64, 42, 30] }));
   put(DJ.EZ, () => farolillo(t, DJ.DX1 - 10, DJ.DY - 300, DJ.EZ + 10, [230, 70, 50], { L: 26, r: 14, on: 1 - sun * .7 }));
   /* la tarima: suelo, canto y cimiento */
-  put(DJ.DZ1 + 1, () => { hplane(KD.deck, DJ.DX0, DJ.DX1, DJ.DZ0, DJ.DZ1, DJ.DY); vplane(KD.fascia, [DJ.DX0, DJ.DZ0], [DJ.DX1, DJ.DZ0], DJ.DY, 0);
+  put(DJ.DZ1 + 1, () => { hplane(KD.deck, DJ.DX0, DJ.DX1, DJ.DZ0, DJ.DZ1, DJ.DY); rinconSombra([DJ.DX0, DJ.DZ1], [DJ.DX1, DJ.DZ1], { y: DJ.DY, h: 26, d: 46, a: .3, col: [50, 30, 34] }); vplane(KD.fascia, [DJ.DX0, DJ.DZ0], [DJ.DX1, DJ.DZ0], DJ.DY, 0);
     vplane(KD.fascia, [DJ.DX1, DJ.DZ0], [DJ.DX1, DJ.DZ1], DJ.DY, 0); vplane(KD.found, [DJ.DX0, DJ.DZ0 - 2], [DJ.DX1 + 2, DJ.DZ0 - 2], 0, 50, { u1: .45 });
     /* la mancha de luz del amanecer en las tablas */
     const p0 = PJ(DJ.DX0, DJ.DY, DJ.DZ0), p1 = PJ(DJ.DX1, DJ.DY, DJ.DZ1); LGT((p0[0] + p1[0]) / 2 + 80, (p0[1] + p1[1]) / 2, 400 * PS(800), kfMix3([255, 170, 120], [255, 230, 180], sun).map(v => v | 0).join(','), .18); });
-  put(DJ.DUMMY[1], () => kfDummy(DJ.DUMMY[0], DJ.DUMMY[1], o.dummy?.rot ?? .3, o.dummy?.shake ?? 0));
-  put(DJ.TABLE[1], () => kfTable(t, DJ.TABLE[0], DJ.TABLE[1], o.table || {}));
+  put(DJ.DUMMY[1], () => { sombraContacto(DJ.DUMMY[0] - 30, DJ.DUMMY[0] + 30, DJ.DUMMY[1] - 24, DJ.DUMMY[1] + 24, { y: DJ.DY, r: 12, a: .35, col: [50, 30, 34] }); kfDummy(DJ.DUMMY[0], DJ.DUMMY[1], o.dummy?.rot ?? .3, o.dummy?.shake ?? 0); });
+  put(DJ.TABLE[1], () => { sombraContacto(DJ.TABLE[0] - 60, DJ.TABLE[0] + 60, DJ.TABLE[1] - 34, DJ.TABLE[1] + 34, { y: DJ.DY, r: 12, a: .4, col: [50, 30, 34] }); kfTable(t, DJ.TABLE[0], DJ.TABLE[1], o.table || {}); });
   put(DJ.SHISHI[1], () => kfShishi(t, DJ.SHISHI[0], DJ.SHISHI[1]));
   if (o.items) o.items(put);
   kfPetals(put, t, { n: o.petals ?? 60, x: o.petalX, z: o.petalZ });
