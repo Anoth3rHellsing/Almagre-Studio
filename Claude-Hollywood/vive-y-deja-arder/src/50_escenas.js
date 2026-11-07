@@ -76,7 +76,7 @@ function scenePrologoOC(t) { T_TP = t; const S = OCPRO, V = PRO_OC;
   const enCara = win(t, S.cara, S.agua) || win(t, S.cae, S.cae + 1.1);
   if (enCara) { fill('#000'); caraHieloOC(t, S); if (t > S.cae - .05 && t < S.cae + 1.0) onomaGO(t, S.cae, '¡TSSSSS!', .5, .3, '236,244,255'); fadeTo('#000', Math.max(corteOC(t, S.cara), corteOC(t, S.cae, .12)) * .9); return; }
   /* --- fuera: el estanque helado de noche, la escotilla, el agujero y el rastro --- */
-  if (t >= S.subeR) { SOL.on = 0; const H_ = V.hatch, O = V.hole, sale = sm(seg(t, S.subeR + .3, S.subeR + 1.5)), anda = seg(t, S.agujero - .3, S.agujero + 1.6), rx = lerp(H_[0] + 40, V.fuera.x, sm(anda)), rz = lerp(H_[1] - 20, V.fuera.z, sm(anda)), op = sm(seg(t, S.subeR, S.subeR + .6));
+  if (t >= S.subeR) { SOL.on = 0; const H_ = V.hatch, O = V.hole, sale = sm(seg(t, S.subeR + .3, S.subeR + 1.5)), anda = seg(t, S.agujero - .3, S.agujero + 1.6), rx = lerp(H_[0], V.fuera.x, sm(anda)), rz = lerp(H_[1], V.fuera.z, sm(anda)), op = sm(seg(t, S.subeR, S.subeR + .6));
     const esc = cEnc(H_[0] + 20, H_[1], 4.2, -30, 60, 400, -240), agu = cEnc(-30, 1110, 2.1, -30, 80, 300, -300), ras = cEnc(260, 1700, .7, -20, 120, -200, -760);
     camSet(planoTP(t, [[S.subeR, esc], [S.agujero, t2 => camKeys(t2, [[S.agujero, agu], [S.rastro, push(agu, 1.08)]])], [S.rastro, t2 => camKeys(t2, [[S.rastro, ras], [S.END, push(ras, 1.06)]])]]));
     fill('#000');
@@ -86,7 +86,7 @@ function scenePrologoOC(t) { T_TP = t; const S = OCPRO, V = PRO_OC;
       put_(O[1] + O[2] + 1, () => { agujeroOC(t, O[0], O[1], O[2]); gotaHieloOC(O[0] + O[2] * 1.12, O[1] - O[2] * .55, 20, 1, { rot: -.4, ember: .6 + .3 * Math.sin(t * 5) }); });
       put_(H_[1] + 60, () => escotillaOC(t, H_[0], H_[1], op)); llamarOC('pisadasFuegoOC', t, pts, { put: put_, hielo: true });
       const fR = ramTP(t, { wide: win(t, S.agujero + 1.6, S.rastro + .4), ...(anda > 0 && anda < 1 ? waddle(t, .14) : {}) });
-      if (t < S.agujero - .3) put_(H_[1] - 1, () => { const yb = lerp(-50, 0, sale), cut = PJ(H_[0], -1.5, H_[1])[1]; ctx.save(); ctx.beginPath(); ctx.rect(-1e4, -1e4, 2e4, cut + 1e4); ctx.clip(); vecTP(YA_GE, t, 'ramiro', fR, H_[0] + 40 * 0, H_[1], { y: yb, flip: false, shadow: false }); ctx.restore(); });
+      if (t < S.agujero - .3) put_(H_[1] - 1, () => { const yb = lerp(-50, 0, sale), cut = PJ(H_[0], -1.5, H_[1])[1]; ctx.save(); ctx.beginPath(); ctx.rect(-1e4, -1e4, 2e4, cut + 1e4); ctx.clip(); vecTP(YA_GE, t, 'ramiro', fR, H_[0], H_[1], { y: yb, flip: false, shadow: false }); ctx.restore(); });
       else vecTP(put_, t, 'ramiro', fR, rx, rz, { flip: true, after: () => vendaGE('ramiro', fR, rx, 0, rz, { flip: true }) }); },
     fx: tt => { const O2 = V.hole; vaporGE(tt, S.subeR - 2.4, O2[0], -4, O2[1], 160, .9, 9); humoGE(tt, O2[0], -6, O2[1], 120, 220, .55, 31, [214, 222, 234], 8); llamarOC('columnaVaporOC', tt, S.cae, O2[0], O2[1], { dur: 13, k: .55 }); } });
     postFx(t, { tone: [206, 220, 246], vig: .5 }); fadeTo('#000', 1 - seg(t, S.subeR, S.subeR + .7)); if (t > S.END - .6) fadeTo('#000', seg(t, S.END - .6, S.END)); return; }
