@@ -7,7 +7,25 @@
    ===================================================================== */
 const CB = { ZB: 760, X0: -380, X1: 380, Y0: -260, ZF: 150, DESK: { x0: -200, x1: 200, z0: 520, z1: 590, top: -58 }, WIN: { x0: -280, x1: 280, y0: -230, y1: -90 }, DOOR: { z0: 300, z1: 430, h: 210 }, SEAT: { x: 20, z: 620, y: 46 } };
 const CBX = {};
-function paintFoam(w, h, c) { const T = tex(w, h, 1.2), g = T.g; g.fillStyle = cssc(c); g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 20) for (let x = 0; x < w; x += 20) { const d = (x / 20 + y / 20) % 2; const gr = g.createLinearGradient(x, y, x + 20, y + 20); gr.addColorStop(0, cssc(c.map(v => v * (d ? 1.25 : .7)))); gr.addColorStop(1, cssc(c.map(v => v * (d ? .7 : 1.2)))); g.fillStyle = gr; g.beginPath(); g.moveTo(x + 10, y); g.lineTo(x + 20, y + 10); g.lineTo(x + 10, y + 20); g.lineTo(x, y + 10); g.closePath(); g.fill(); } return T; }
+/* la espuma acústica: losetas de 50 cm con cinco cuñas cada una, alternando el sentido (como en los estudios de verdad), la junta oscura,
+   alguna loseta que se cayó y deja ver el contrachapado con los pegotes de cola, y el polvo que se le pega arriba */
+function paintFoam(w, h, c) {
+  const T = tex(w, h, 1.2), g = T.g, r = mulberry32(w * 7 + h * 3 + c[0]), S = 50, n = 5, p = S / n;
+  g.fillStyle = cssc(shc(c, -.6)); g.fillRect(0, 0, w, h);
+  for (let j = 0, y = 0; y < h; y += S, j++) for (let i = 0, x = 0; x < w; x += S, i++) {
+    if (r() < .035) { g.fillStyle = 'rgb(150,118,82)'; g.fillRect(x + .5, y + .5, S - 1, S - 1); for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(230,220,180,.6)'; g.beginPath(); g.ellipse(x + 8 + r() * (S - 16), y + 8 + r() * (S - 16), 3 + r() * 3, 2 + r() * 2, r() * 3, 0, TAU); g.fill(); } continue; }
+    const cc = shc(c, (r() - .5) * .12), vert = (i + j) % 2 === 0, dy = r() < .1 ? r() * 2.5 : 0;
+    for (let k = 0; k < n; k++) {
+      const a0 = (vert ? x : y) + k * p + .35, gr = vert ? g.createLinearGradient(a0, 0, a0 + p, 0) : g.createLinearGradient(0, a0, 0, a0 + p);
+      gr.addColorStop(0, cssc(shc(cc, -.42))); gr.addColorStop(.42, cssc(shc(cc, .3))); gr.addColorStop(.52, cssc(shc(cc, .08))); gr.addColorStop(1, cssc(shc(cc, -.5))); g.fillStyle = gr;
+      if (vert) g.fillRect(a0, y + .6 + dy, p - .3, S - 1.2); else g.fillRect(x + .6, a0 + dy, S - 1.2, p - .3);
+    }
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x + .6, y + .6 + dy, S - 1.2, 1);   /* el canto de arriba de la loseta coge luz */
+  }
+  for (let i = 0; i < w * h / 40; i++) { g.fillStyle = `rgba(${r() < .5 ? '20,10,24' : '255,240,250'},${r() * .1})`; g.fillRect(r() * w, r() * h, .7, .7); }
+  texDesgaste(T, { ao: [26, 20, 0, 0], aoA: .5, polvo: 30, polvoA: .1, mugre: 26, mugreA: .3, mugreCol: [40, 30, 44], seed: c[1] });
+  return T;
+}
 function paintCabView() {   /* la ciudad por el ventanal: torres en cuadrícula hasta el horizonte */
   const T = tex(560, 140, 2), g = T.g, gr = g.createLinearGradient(0, 0, 0, 140); gr.addColorStop(0, 'rgb(22,26,38)'); gr.addColorStop(1, 'rgb(60,66,84)'); g.fillStyle = gr; g.fillRect(0, 0, 560, 140);
   const r = mulberry32(760); for (let L = 0; L < 3; L++) for (let x = -20; x < 580; x += 26 + L * 14) { const h = 40 + r() * 70 + L * 20, c = 50 + L * 18; g.fillStyle = `rgb(${c},${c + 4},${c + 14})`; g.fillRect(x, 140 - h, 20 + L * 12, h); for (let y = 140 - h + 4; y < 136; y += 6) for (let xx = x + 2; xx < x + 18 + L * 12; xx += 5) if (r() < .14) { g.fillStyle = 'rgba(220,232,240,.7)'; g.fillRect(xx, y, 2, 2); } }
