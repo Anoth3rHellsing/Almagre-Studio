@@ -114,7 +114,7 @@ function reservaPaint() {
   for (let z = 260; z < RSV.ZE - 80; z += 70) for (const side of [-1, 1]) for (let q = 0; q < 2; q++) { const near = q === 0, x = side * (RSV.PATH + (near ? 50 + r() * 200 : 280 + r() * 480)), kind = near ? ['fern', 'orchid', 'bush', 'fern'][(r() * 4) | 0] : RSVX.kinds[1 + ((r() * 5) | 0)];
     if (z > RSV.POND.z0 - 60 && z < RSV.POND.z1 + 60 && Math.abs(x) < RSV.POND.x1 + 40) continue; if (side > 0 && z < 900 && x > 480) continue; RSVX.spots.push([x, z, kind, (r() * 2) | 0, r() < .18]); }
   for (const [x, z] of [[-620, 2500], [640, 2700], [-700, 1100], [700, 1250]]) RSVX.spots.push([x, z, 'palm', (r() * 2) | 0, false]);
-  /* las plantas de la orilla, que se reflejan en el estanque */ RSVX.pondSpots = RSVX.spots.filter(([x, z]) => z > RSV.POND.z0 - 260 && z < RSV.POND.z1 + 260 && Math.abs(x) < RSV.POND.x1 + 220);
+  /* las plantas de la orilla, que se reflejan en el estanque */ RSVX.pondSpots = RSVX.spots.filter(([x, z, kind]) => kind !== 'palm' && z > RSV.POND.z0 - 150 && z < RSV.POND.z1 + 150 && Math.abs(x) < RSV.POND.x1 + 140);   // (las palmeras no: su reflejo es un sprite enorme)
 }
 /* los haces de sol que bajan de la bóveda [x, z, ancho, fase] (godRays los pinta; rsvPolvo los usa para encender el polvo) */
 const RSV_RAYOS = [[-300, 900, 160, 0], [200, 1600, 200, 1.5], [-100, 2400, 180, 3], [400, 700, 120, 2]];
@@ -127,9 +127,9 @@ function rsvCostillas(ren, nz, k = 1) {
   const arco = (z, P, half) => { for (let q = 0; q <= 20; q++) { const [x, y] = q < 10 ? rsvArc(q, 10, -1) : rsvArc(20 - q, 10, 1), p = PJ(x, y, z); q || half ? P.lineTo(p[0], p[1]) : P.moveTo(p[0], p[1]); } };
   for (let iz = 0; iz <= nz; iz++) { const z = Math.min(RSV.ZE, RSV.Z0 + iz * RSV.RIB), s = PS(z), w = Math.max(1, 12 * s * k), P = new Path2D(), a = PJ(-RSV.X1, 0, z), b = PJ(RSV.X1, 0, z); P.moveTo(a[0], a[1]); arco(z, P, true); P.lineTo(b[0], b[1]);
     ctx.lineWidth = w; ctx.strokeStyle = cssc(iron); ctx.stroke(P);
-    if (w > 2.4) { ctx.save(); ctx.translate(-w * .2, -w * .22); ctx.lineWidth = w * .3; ctx.strokeStyle = lit; ctx.stroke(P); ctx.restore(); ctx.setLineDash([(20 + hsh(iz, 5) * 40) * s, (60 + hsh(iz, 6) * 140) * s]); ctx.lineDashOffset = hsh(iz, 7) * 200 * s; ctx.lineWidth = w * .66; ctx.strokeStyle = rust; ctx.stroke(P); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
+    if (k === 1 && w > 4) { ctx.save(); ctx.translate(-w * .2, -w * .22); ctx.lineWidth = w * .3; ctx.strokeStyle = lit; ctx.stroke(P); ctx.restore(); ctx.setLineDash([(20 + hsh(iz, 5) * 40) * s, (60 + hsh(iz, 6) * 140) * s]); ctx.lineDashOffset = hsh(iz, 7) * 200 * s; ctx.lineWidth = w * .66; ctx.strokeStyle = rust; ctx.stroke(P); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
     /* los nudos: una placa redonda con su brillo donde la costilla cruza cada larguero */
-    if (k === 1 && 8 * s * U > 1.3) { ctx.fillStyle = cssc(shc(iron, -.25)); for (let q = 0; q <= 20; q += 2) { const [x, y] = q < 10 ? rsvArc(q, 10, -1) : rsvArc(20 - q, 10, 1), p = PJ(x, y, z); ctx.beginPath(); ctx.arc(p[0], p[1], 8.5 * s, 0, TAU); ctx.fill(); } ctx.fillStyle = cssc(shc(iron, .55), .7); for (let q = 0; q <= 20; q += 2) { const [x, y] = q < 10 ? rsvArc(q, 10, -1) : rsvArc(20 - q, 10, 1), p = PJ(x, y, z); ctx.beginPath(); ctx.arc(p[0] - 2.6 * s, p[1] - 2.6 * s, 2.8 * s, 0, TAU); ctx.fill(); } ctx.fillStyle = cssc(iron); } }
+    if (k === 1 && 8 * s * U > 2) { const N = new Path2D(), Lt = new Path2D(); for (let q = 0; q <= 20; q += 2) { const [x, y] = q < 10 ? rsvArc(q, 10, -1) : rsvArc(20 - q, 10, 1), p = PJ(x, y, z); N.moveTo(p[0] + 8.5 * s, p[1]); N.arc(p[0], p[1], 8.5 * s, 0, TAU); Lt.moveTo(p[0] + .2 * s, p[1] - 2.6 * s); Lt.arc(p[0] - 2.6 * s, p[1] - 2.6 * s, 2.8 * s, 0, TAU); } ctx.fillStyle = cssc(shc(iron, -.25)); ctx.fill(N); ctx.fillStyle = cssc(shc(iron, .55), .7); ctx.fill(Lt); } }
   ctx.strokeStyle = cssc(iron);
   for (let iz = 0; iz < nz; iz++) { const z = RSV.Z0 + (iz + .5) * RSV.RIB; ctx.lineWidth = Math.max(1, 4 * PS(z) * k); ctx.beginPath(); arco(z, ctx, false); ctx.stroke(); }
   ctx.lineWidth = Math.max(.8, 2 * k); for (const [x, y] of [[-RSV.X1, -RSV.HW], [RSV.X1, -RSV.HW], [0, -RSV.HV], ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(q => rsvArc(q, 10, -1)), ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(q => rsvArc(q, 10, 1))]) { const a = PJ(x, y, RSV.Z0), b = PJ(x, y, RSV.ZE); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } ctx.lineCap = 'butt';
@@ -139,7 +139,7 @@ function rsvReflejo(ren, nz, D, apX) {
   mirrorScene(4, () => { ctx.globalAlpha = .4;
     { const Q = poly3([[RSV.X0, 0, RSV.ZE]].concat(RSVX.arcPts.map(([x, y]) => [x, y, RSV.ZE]), [[RSV.X1, 0, RSV.ZE]])); if (Q) { ctx.fillStyle = cssc(mixc([228, 244, 238], [250, 210, 180], D)); ctx.fill(Q); } }
     rsvCostillas(ren, nz, .7); ctx.globalAlpha = 1;
-    for (const [x0, z, kind, v] of RSVX.pondSpots) { const x = apX(x0); bill(RSVX.live[kind][v], x, 0, z, { a: .38 * ren, sx: x < 0 ? -1 : 1 }); } });
+    for (const [x0, z, kind, v] of RSVX.pondSpots) { if (z - CAM.z < 450) continue; const x = apX(x0); bill(RSVX.live[kind][v], x, 0, z, { a: .38 * ren, sx: x < 0 ? -1 : 1 }); } });
 }
 /* polvo y polen que flotan en la nave y se encienden al cruzar los haces de la bóveda; tres franjas en la lista de profundidad */
 function rsvPolvo(t, ren, D, dx) {
@@ -166,7 +166,7 @@ function drawReserva(t, o = {}) {
   /* lo que se ve a través del vidrio: cielo y copas del parque */
   /* (al atardecer el cielo va del violeta de arriba al naranja del horizonte, con el sol bajo a la izquierda) */
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const sk = ctx.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, cssc(mixc([170, 210, 230], [124, 108, 156], D))); sk.addColorStop(.42, cssc(mixc([188, 222, 222], [232, 148, 112], D))); sk.addColorStop(.7, cssc(mixc([200, 230, 210], [255, 200, 144], D))); sk.addColorStop(1, cssc(mixc([120, 150, 110], [146, 118, 96], D))); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H);
-  if (D > .02) { const g = ctx.createRadialGradient(W * .12, H * .34, 0, W * .12, H * .34, W * .5); g.addColorStop(0, cssc([255, 232, 170], .9 * D)); g.addColorStop(.18, cssc([255, 190, 110], .5 * D)); g.addColorStop(1, cssc([255, 170, 100], 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  if (D > .02) { const g = ctx.createRadialGradient(W * .12, H * .34, 0, W * .12, H * .34, W * .5); g.addColorStop(0, cssc([255, 232, 170], .9 * D)); g.addColorStop(.18, cssc([255, 190, 110], .5 * D)); g.addColorStop(1, cssc([255, 170, 100], 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W * .62, H * .84); }
   ctx.restore(); T0();
   if (typeof PKX !== 'undefined' && PKX.trees) for (let k = -2; k <= 2; k++) bill(PKX.trees[(k + 10) % PKX.trees.length], k * 1100, 0, RSV.ZE + 900, { a: .6 });
   /* el testero de vidrio del fondo */
@@ -199,10 +199,10 @@ function drawReserva(t, o = {}) {
     const gr = ctx.createLinearGradient(p[0] - w, p[1] - w * .8, p[0] + w * .6, p[1]); const c = shc([140, 136, 126], (hsh(k, 88) - .5) * .3); gr.addColorStop(0, cssc(shc(c, .22))); gr.addColorStop(.55, cssc(c)); gr.addColorStop(1, cssc(shc(c, -.32))); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(p[0], p[1] - w * .3, w, w * .55, 0, PI, 0); ctx.fill(); if (ren > .5) { ctx.fillStyle = 'rgba(90,150,80,.7)'; ctx.beginPath(); ctx.ellipse(p[0] - w * .2, p[1] - w * .7, w * .4, w * .15, 0, PI, 0); ctx.fill(); } }); }
   /* el puente de madera sobre el estanque: tablero, su sombra en el agua y la barandilla torneada (cil3) */
   put(P.z0 - 1, () => { sombraContacto(-RSV.PATH - 10, RSV.PATH + 10, P.z0 - 60, P.z1 + 60, { y: -6, r: 26, a: .45 }); box3({ x0: -RSV.PATH - 10, x1: RSV.PATH + 10, y0: -36, y1: -20, z0: P.z0 - 60, z1: P.z1 + 60 }, { front: [130, 90, 60], top: RSVX.deck, left: [110, 76, 50], right: [110, 76, 50] });
-    for (const x of [-RSV.PATH - 10, RSV.PATH + 10]) { const col = [112, 78, 50]; for (let z = P.z0 - 60; z <= P.z1 + 60; z += 100) { cil3([x, -36, z], [x, -112, z], 3.4, col, { shine: .5 }); cil3([x, -70, z], [x, -78, z], 4.6, shc(col, -.1), { shine: .5 }); } cil3([x, -110, P.z0 - 60], [x, -110, P.z1 + 60], 3.6, shc(col, .12), { shine: .7 }); cil3([x, -74, P.z0 - 60], [x, -74, P.z1 + 60], 2.2, col, { shine: .5 }); } });
-  /* las plantas (secas o vivas, según ren), cada una con su sombra de contacto en la tierra */
+    for (const x of [-RSV.PATH - 10, RSV.PATH + 10]) { const col = [112, 78, 50]; for (let z = P.z0 - 60; z <= P.z1 + 60; z += 100) cil3([x, -36, z], [x, -112, z], 3.4, col, { shine: .5 }); cil3([x, -110, P.z0 - 60], [x, -110, P.z1 + 60], 3.6, shc(col, .12), { shine: .7 }); cil3([x, -74, P.z0 - 60], [x, -74, P.z1 + 60], 2.2, col, { shine: .5 }); } });
+  /* las plantas (secas o vivas, según ren), cada una con su sombra de contacto en la tierra (salvo las pegadas a la cámara: su sombra sería media pantalla) */
   for (const [x0, z, kind, v, keep] of RSVX.spots) put(z, () => { const x = apX(x0), live = RSVX.live[kind][v], dry = RSVX.dry[kind][v], sx = x < 0 ? -1 : 1, a = keep ? 1 : ren;
-    { const p = PJ(x, 0, z), s = PS(z), rx = (kind === 'palm' ? 46 : (live.box[2] - live.box[0]) * .27) * s; if (rx * U > 1.5) { ctx.fillStyle = `rgba(30,24,18,${.3 * (.55 + .45 * a)})`; ctx.beginPath(); ctx.ellipse(p[0], p[1] + rx * .02, rx, rx * .22, 0, 0, TAU); ctx.fill(); } }
+    if (z - CAM.z > 220) { const p = PJ(x, 0, z), s = PS(z), rx = (kind === 'palm' ? 46 : (live.box[2] - live.box[0]) * .27) * s; if (rx * U > 1.5) { ctx.fillStyle = `rgba(30,24,18,${.3 * (.55 + .45 * a)})`; ctx.beginPath(); ctx.ellipse(p[0], p[1] + rx * .02, rx, rx * .22, 0, 0, TAU); ctx.fill(); } }
     if (a < 1) bill(dry, x, 0, z, { sx, a: kind === 'palm' ? 1 : .9 }); if (a > 0) { if (sx < 0 || kind === 'palm') billViento(live, x, 0, z, t, { a, amp: kind === 'palm' ? 14 : 6, n: kind === 'palm' ? 14 : 8 }); else bill(live, x, 0, z, { sx, a }); } });
   /* las gotas del riego que caen de las hojas (a la tierra, o al estanque con sus anillos) */
   if (ren > .5) for (const [x0, yT, z, per, ph] of RSV_GOTAS) { const x = apX(x0), agua = Math.abs(x) < P.x1 - 20 && Math.abs(x) > RSV.PATH + 30 && z > P.z0 + 40 && z < P.z1 - 40; put(z + .5, () => goteraCae(t, x, yT, agua ? 4 : 0, z, per, ph, { anillos: agua, col: [214, 238, 240] })); }
@@ -225,11 +225,11 @@ function drawReserva(t, o = {}) {
       for (let k = 0; k < n; k++) { const [x0, y0] = rsvArc(k, n, side), [x1, y1] = rsvArc(k + 1, n, side), broken = (1 - ren) > .3 && hsh(iz * 31 + k, 92 + side) < (1 - ren) * .35; const Q = poly3([[x0, y0, za], [x0, y0, zb], [x1, y1, zb], [x1, y1, za]]); if (Q && !broken) { ctx.fillStyle = ren > .5 ? `rgba(236,250,246,${.14 + (hsh(iz * 13 + k, side) < .18 ? .14 : 0)})` : `rgba(176,166,130,${.38 - ren * .3})`; ctx.fill(Q); } else if (Q && broken) { ctx.strokeStyle = 'rgba(220,236,236,.6)'; ctx.lineWidth = 1; const c = PJ((x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2), d = PJ(x0, y0, za); ctx.beginPath(); ctx.moveTo(d[0], d[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); } } } });
   }
   /* el cristal de los muros refleja (Fresnel: más cuanto más de lado se mira) y lleva su banda de brillo: una pasada por muro, después de todos sus tramos */
-  if (ren > .45) put(4100, () => { for (const side of [-1, 1]) reflejoVidrio(side > 0 ? [[RSV.X1, -RSV.HW, RSV.Z0], [RSV.X1, -RSV.HW, RSV.ZE], [RSV.X1, 0, RSV.ZE], [RSV.X1, 0, RSV.Z0]] : [[RSV.X0, -RSV.HW, RSV.ZE], [RSV.X0, -RSV.HW, RSV.Z0], [RSV.X0, 0, RSV.Z0], [RSV.X0, 0, RSV.ZE]], { nx: side, nz: 0, sky: skyR, band: .3, a: .55 * clamp((ren - .45) / .4) }); });
+  if (ren > .45) put(4100, () => { for (const side of [-1, 1]) reflejoVidrio(side > 0 ? [[RSV.X1, -RSV.HW, RSV.Z0], [RSV.X1, -RSV.HW, RSV.ZE], [RSV.X1, -250, RSV.ZE], [RSV.X1, -250, RSV.Z0]] : [[RSV.X0, -RSV.HW, RSV.ZE], [RSV.X0, -RSV.HW, RSV.Z0], [RSV.X0, -250, RSV.Z0], [RSV.X0, -250, RSV.ZE]], { nx: side, nz: 0, sky: skyR, band: .3, a: .55 * clamp((ren - .45) / .4) }); });
   for (let iz = 0; iz <= nz; iz++) { const z = Math.min(RSV.ZE, RSV.Z0 + iz * RSV.RIB); put(z + 3990.5, () => { const s = PS(z), iron = cssc(mixc([80, 64, 52], [26, 38, 36], ren)); ctx.strokeStyle = iron; ctx.lineWidth = Math.max(1, 3 * s);
     /* las ménsulas caladas donde el muro se junta con la bóveda: un cuarto de círculo con dos anillos */ for (const side of [-1, 1]) { const c = PJ(side * (RSV.X1 - 90), -RSV.HW - 90, z), r = 90 * s; ctx.beginPath(); ctx.arc(c[0], c[1], r, side > 0 ? 0 : PI / 2, side > 0 ? PI / 2 : PI); ctx.stroke(); for (const [dx, dy, rr] of [[.35, .35, .22], [.62, .1, .14], [.1, .62, .14]]) { ctx.beginPath(); ctx.arc(c[0] + side * dx * r, c[1] + dy * r, rr * r, 0, TAU); ctx.stroke(); } } }); }
   put(4000, () => { rsvCostillas(ren, nz, 1);
-    /* los pies derechos de cada costilla, como tubos con cuerpo */ const iron = mixc([86, 66, 54], [26, 38, 36], ren); for (let iz = 0; iz <= nz; iz++) { const z = Math.min(RSV.ZE, RSV.Z0 + iz * RSV.RIB); for (const side of [-1, 1]) { cil3([side * RSV.X1, 0, z], [side * RSV.X1, -RSV.HW - 4, z], 6.5, iron, { shine: .7 }); cil3([side * RSV.X1, -8, z], [side * RSV.X1, -20, z], 9, shc(iron, -.1), { shine: .5 }); } } });
+    /* los pies derechos de cada costilla, como tubos con cuerpo */ const iron = mixc([86, 66, 54], [26, 38, 36], ren); for (let iz = 0; iz <= nz; iz++) { const z = Math.min(RSV.ZE, RSV.Z0 + iz * RSV.RIB); for (const side of [-1, 1]) cil3([side * RSV.X1, 0, z], [side * RSV.X1, -RSV.HW - 4, z], 6.5, iron, { shine: .7 }); } });
   /* enredaderas que cuelgan de la bóveda */
   put(3990, () => { for (let i = 0; i < 18; i++) { const z = 300 + hsh(i, 95) * 2800, side = i % 2 ? 1 : -1, [x, y] = rsvArc(1 + (i % 4), 10, side), L = 120 + hsh(i, 96) * 260 * (ren * .7 + .3), a = PJ(x, y, z), b = PJ(x - side * 20, y + L, z), s = PS(z); ctx.strokeStyle = cssc(ren > .5 ? [60, 130, 70] : [130, 110, 70]); ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(a[0] + Math.sin(t * .6 + i) * 6 * s, (a[1] + b[1]) / 2, b[0], b[1]); ctx.stroke();
     ctx.fillStyle = cssc(ren > .5 ? [80, 150, 80] : [150, 130, 80]); for (let q = 1; q < 8; q++) { const u = q / 8; ctx.beginPath(); ctx.ellipse(lerp(a[0], b[0], u) + (q % 2 ? 5 : -5) * s, lerp(a[1], b[1], u), 6 * s, 3 * s, q, 0, TAU); ctx.fill(); } } });
@@ -244,9 +244,7 @@ function drawReserva(t, o = {}) {
   if (o.sign ?? ren > .8) put(420, () => { const x = 300, z = 420, s = PS(z), b = PJ(x, 0, z), a = PJ(x, -170, z); ctx.strokeStyle = 'rgb(110,76,50)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(b[0] - 50 * s, b[1]); ctx.lineTo(a[0] - 50 * s, a[1]); ctx.moveTo(b[0] + 50 * s, b[1]); ctx.lineTo(a[0] + 50 * s, a[1]); ctx.stroke();
     ctx.fillStyle = 'rgb(150,104,64)'; ctx.fillRect(a[0] - 90 * s, a[1] - 20 * s, 180 * s, 70 * s); ctx.fillStyle = 'rgb(250,236,200)'; ctx.font = `700 ${Math.max(4, 14 * s)}px "Josefin Sans", sans-serif`; ctx.textAlign = 'center'; ctx.fillText('RESERVA NATURAL', a[0], a[1] + 4 * s); ctx.fillText('DEL INVERNADERO', a[0], a[1] + 22 * s); ctx.font = `600 ${Math.max(3, 10 * s)}px "Caveat", cursive`; ctx.fillText('Guarda: Hortensia Verdejo', a[0], a[1] + 40 * s); });
   if (ren > .3) rsvButterflies(t, Math.round(10 * ren), clamp((ren - .3) / .5));
-  /* polvo y polen en los haces */ const rayDX = 240 + 220 * D; rsvPolvo(t, ren, D, rayDX);
-  /* al atardecer el sol bajo entra por la izquierda y calienta el muro de la derecha */
-  if (D > .02) for (const z of [800, 1700, 2600]) { const p = PJ(RSV.X1 - 40, -280, z), s = PS(z); LGT(p[0], p[1], 520 * s, '255,176,110', .22 * D); }
+  /* polvo y polen en los haces */ const rayDX = 240 + 120 * D; rsvPolvo(t, ren, D, rayDX);
   if (o.items) o.items(put, t);
   flush();
   /* luz: rayos por la bóveda y bruma baja */
@@ -254,8 +252,8 @@ function drawReserva(t, o = {}) {
   { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const y = toPx(PJ(0, 0, 2200))[1], gr = ctx.createLinearGradient(0, y - H * .12, 0, y + H * .08); gr.addColorStop(0, 'rgba(230,246,236,0)'); gr.addColorStop(.6, `rgba(230,246,236,${.12 + .1 * ren})`); gr.addColorStop(1, 'rgba(230,246,236,0)'); ctx.fillStyle = gr; ctx.fillRect(0, y - H * .12, W, H * .2); ctx.restore(); T0(); }
   if (o.fx) o.fx(t);
   /* el atardecer: el velo cálido de siempre, el sol bajo que entra por la izquierda (screen) y la sombra más fría a la derecha */
-  if (D > .01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(mixc([255, 255, 255], [226, 198, 200], D)); ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'screen'; const g1 = ctx.createLinearGradient(0, H * .1, W * .8, H * .5); g1.addColorStop(0, cssc([255, 172, 96], .3 * D)); g1.addColorStop(1, cssc([255, 172, 96], 0)); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'multiply'; const g2 = ctx.createLinearGradient(W, 0, W * .4, 0); g2.addColorStop(0, cssc([150, 156, 210], .34 * D)); g2.addColorStop(1, cssc([150, 156, 210], 0)); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  if (D > .01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; const vC = mixc([255, 255, 255], [226, 198, 200], D), fr = .34 * D, vF = [0, 1, 2].map(i => vC[i] * (1 - fr + fr * [150, 156, 210][i] / 255)), gv = ctx.createLinearGradient(W * .4, 0, W, 0); gv.addColorStop(0, cssc(vC)); gv.addColorStop(1, cssc(vF)); ctx.fillStyle = gv; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'screen'; const g1 = ctx.createLinearGradient(0, H * .1, W * .8, H * .5); g1.addColorStop(0, cssc([255, 172, 96], .3 * D)); g1.addColorStop(1, cssc([255, 172, 96], 0)); ctx.fillStyle = g1; ctx.fillRect(0, 0, W * .8, H * .8);
+    ctx.restore(); T0(); }
   lightsComp(0); lightsComp(1);
 }

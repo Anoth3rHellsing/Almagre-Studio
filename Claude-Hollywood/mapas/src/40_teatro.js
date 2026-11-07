@@ -59,7 +59,7 @@ function teCarpet(w, h) { const T = tex(w, h, .7), g = T.g, r = mulberry32(901);
   for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(${y % 6 ? '255,200,200' : '40,0,10'},.05)`; g.fillRect(0, y, w, 1.2); }
   for (let y = 0; y < h; y += 60) for (let x = 0; x < w; x += 60) { g.strokeStyle = 'rgba(214,160,80,.28)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 30, y + 10); g.lineTo(x + 50, y + 30); g.lineTo(x + 30, y + 50); g.lineTo(x + 10, y + 30); g.closePath(); g.stroke(); g.fillStyle = 'rgba(214,160,80,.22)'; g.beginPath(); g.arc(x + 30, y + 30, 4, 0, TAU); g.fill(); g.fillStyle = 'rgba(214,160,80,.16)'; g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill(); }
   const ax0 = w * (1720 / 3800), ax1 = w * (2080 / 3800);   // el pasillo (x −180…180) en un suelo de −1900…1900
-  g.fillStyle = 'rgb(96,18,30)'; g.fillRect(ax0, 0, ax1 - ax0, h); for (const x of [ax0 + 6, ax1 - 10]) { g.fillStyle = 'rgb(206,160,84)'; g.fillRect(x, 0, 4, h); g.fillStyle = 'rgba(206,160,84,.5)'; g.fillRect(x + (x < w / 2 ? 7 : -4), 0, 1.5, h); }
+  g.fillStyle = 'rgb(96,18,30)'; g.fillRect(ax0, 0, ax1 - ax0, h);   // (las cenefas doradas del pasillo van en vivo, teCenefas: pintadas aquí salen en dientes)
   for (let y = 20; y < h; y += 40) { g.fillStyle = 'rgba(206,160,84,.35)'; g.beginPath(); g.moveTo(w / 2, y - 8); g.lineTo(w / 2 + 8, y); g.lineTo(w / 2, y + 8); g.lineTo(w / 2 - 8, y); g.closePath(); g.fill(); }
   g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgb(176,96,96)'; for (let k = 0; k < 5; k++) { g.globalAlpha = .05; g.lineWidth = (ax1 - ax0) * (.8 - k * .12); g.beginPath(); g.moveTo(w / 2, -20); g.lineTo(w / 2, h + 20); g.stroke(); } g.restore();
   const V = z => (1160 - z) / 1460 * h; for (const z of TE.ROWS) { const y = V(z - 38), gr = g.createLinearGradient(0, y - 10, 0, y + 10); gr.addColorStop(0, 'rgba(40,10,14,0)'); gr.addColorStop(.5, 'rgba(40,10,14,.3)'); gr.addColorStop(1, 'rgba(40,10,14,0)'); g.fillStyle = gr; g.fillRect(0, y - 10, w, 20); }
@@ -402,17 +402,20 @@ function teBoxes(t, sx, people) {
   });
 }
 /* ---------- piezas con cuerpo de la sala (las usan las dos vistas) ---------- */
+/* las cenefas doradas del pasillo central de la moqueta (franjas en el suelo, de z0 a z1) */
+function teCenefas(z0, z1) { for (const x of [-170, 166]) { const P = poly3([[x, -.3, z1], [x + 4, -.3, z1], [x + 4, -.3, z0], [x, -.3, z0]]); if (P) { ctx.fillStyle = 'rgba(206,160,84,.85)'; ctx.fill(P); } const Q = poly3([[x + (x < 0 ? 8 : -4), -.3, z1], [x + (x < 0 ? 9.5 : -2.5), -.3, z1], [x + (x < 0 ? 9.5 : -2.5), -.3, z0], [x + (x < 0 ? 8 : -4), -.3, z0]]); if (Q) { ctx.fillStyle = 'rgba(206,160,84,.45)'; ctx.fill(Q); } } }
 /* el canto de un tablero visto de frente (x0…x1 en z, a la altura y): filete de luz arriba y la sombra que el vuelo deja debajo */
 function teCanto(x0, x1, y, z) { if (z - CAM.z < 20) return; const a = PJ(x0, y, z - .5), b = PJ(x1, y, z - .5), s = PS(z); ctx.fillStyle = 'rgba(255,236,210,.3)'; ctx.fillRect(a[0], a[1], b[0] - a[0], Math.max(.5 / U, 1.4 * s)); const g = ctx.createLinearGradient(0, a[1] + 6 * s, 0, a[1] + 22 * s); g.addColorStop(0, 'rgba(10,6,12,.45)'); g.addColorStop(1, 'rgba(10,6,12,0)'); ctx.fillStyle = g; ctx.fillRect(a[0], a[1] + 6 * s, b[0] - a[0], 16 * s); }
-/* las paredes de la sala (listas de [a, b], pies de pared): cornisa dorada al techo con su sombra y el rincón oscuro donde la pared toca la moqueta */
-function teMolduras(...walls) { for (const [a, b] of walls) { cornisa3D(a, b, TE.CEIL, { h: 40, d: 16, sh: 36, col: [184, 138, 62] }); cornisa3D(a, b, TE.CEIL + 40, { h: 10, d: 8, sh: 14, col: [226, 186, 104] }); rinconSombra(a, b, { h: 34, d: 46, a: .42, col: [30, 10, 16] }); } }
+/* las paredes de la sala (listas de [a, b], pies de pared): cornisa dorada al techo con su sombra y el rincón oscuro donde la pared toca la moqueta
+   (si el primer argumento es false, sin el rincón) */
+function teMolduras(...walls) { const rincon = walls[0] !== false; if (!rincon) walls.shift(); for (const [a, b] of walls) { cornisa3D(a, b, TE.CEIL, { h: 40, d: 16, sh: 36, col: [184, 138, 62] }); cornisa3D(a, b, TE.CEIL + 40, { h: 10, d: 8, sh: 14, col: [226, 186, 104] }); if (rincon) rinconSombra(a, b, { h: 34, d: 46, a: .42, col: [30, 10, 16] }); } }
 /* un aplique de pared (x en la pared, z): el sprite y las dos llamas, que tiemblan con k (parpadeo de vela × luz de sala) */
 function teAplique(x, z, k) { bill(TEX.sconce, x, -330, z, { k: 1.2 }); if (k < .02 || z - CAM.z < 20) return; const s = PS(z);
   for (const dx of [-24, 24]) { const p = PJ(x + dx, -330 - 64, z); ctx.fillStyle = `rgba(255,246,220,${.85 * k})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], 4 * s, 7 * s, 0, 0, TAU); ctx.fill(); LGF(p[0], p[1], 26 * s, '255,230,170', .5 * k); } }
 /* la araña: el sprite, un vaivén mínimo, los cristales que destellan (función de t) y su cono de luz sobre el patio de butacas (conoLuz) */
 function teArana(t, x, y, z, L) { const sw = Math.sin(t * .4) * .006; bill(TEX.chand, x, y, z, { rot: sw, px: 0, py: -40 }); if (z - CAM.z < 20) return; const s = PS(z), k = L.k / .35;
   if (k > .02) { for (let i = 0; i < 16; i++) { const tw = Math.sin(t * (1.3 + hsh(i, 1)) * 3 + i * 2.1); if (tw < .82) continue; const tier = i % 3, rx = 230 - tier * 60, a = hsh(i, 2) * TAU, p = PJ(x + Math.cos(a) * rx * .9, y + 140 + tier * 70 + 20, z); LGF(p[0], p[1], 14 * s, '255,250,240', (tw - .82) * 4 * k); }
-    conoLuz(L); } }
+    if (L.k > .08) conoLuz(L); } }
 /* =========================== LA VISTA HACIA EL ESCENARIO =========================== */
 function drawTeatro(t, o = {}) {
   lightsBegin(); T0(); TEV.holes = []; TEV.rects = [];
@@ -421,7 +424,7 @@ function drawTeatro(t, o = {}) {
   hplane(TEX.ceil, -TE.HX, TE.HX, TE.ZBACK, TE.ZS, TE.CEIL);
   vplane(TEX.wall, [-TE.HX, TE.ZBACK], [-TE.HX, TE.ZS], TE.CEIL, 0); vplane(TEX.wall, [TE.HX, TE.ZS], [TE.HX, TE.ZBACK], TE.CEIL, 0);
   hplane(TEX.carpet, -TE.HX, TE.HX, TE.ZBACK, TE.PIT.z0, 0);
-  teMolduras([[-TE.HX, TE.ZBACK], [-TE.HX, TE.ZS - 21]], [[TE.HX, TE.ZS - 21], [TE.HX, TE.ZBACK]]);
+  teCenefas(TE.ZBACK, TE.PIT.z0); teMolduras([[-TE.HX, TE.ZBACK], [-TE.HX, TE.ZS - 21]], [[TE.HX, TE.ZS - 21], [TE.HX, TE.ZBACK]]);
   /* el escenario por dentro (fondo): suelo de tablas, pared negra, pantalla, varas, patas */
   vplane(TEX.black, [-1400, TE.ZB + 10], [1400, TE.ZB + 10], TE.PT - 300, TE.SY);
   hplane(TEX.boards, -1400, 1400, TE.ZS, TE.ZB + 10, TE.SY);
@@ -458,7 +461,7 @@ function drawTeatro(t, o = {}) {
   teBoxes(t, -1, o.boxPeople || ((ys, sx) => teBoxHeads(t, ys, sx, cheer))); teBoxes(t, 1, o.boxPeople || ((ys, sx) => teBoxHeads(t, ys, sx, cheer)));
   /* apliques de las paredes y la araña */
   for (const sx of [-1, 1]) for (const z of [-100, 300, 700]) put(z, () => { const fl = parpadeo(t, z * .01 + sx * 3, 'vela'); teAplique(sx * (TE.HX - 2), z, house * fl); const p = PJ(sx * (TE.HX - 20), -380, z); LGT(p[0], p[1], 260 * PS(z), '255,210,150', .7 * house * fl); LGF(p[0], p[1], 40 * PS(z), '255,240,200', .6 * house * fl); teHole(p[0], p[1], 280 * PS(z), house); });
-  const chL = { x: TE.CHAND.x, y: TE.CHAND.y + 330, z: TE.CHAND.z, r0: 120, rf: 900, yf: 0, col: [255, 222, 170], k: .35 * house, vol: .16, glow: 300 };
+  const chL = { x: TE.CHAND.x, y: TE.CHAND.y + 330, z: TE.CHAND.z, r0: 120, rf: 700, yf: 0, col: [255, 222, 170], k: .35 * house, vol: .16, glow: 300 };
   put(TE.CHAND.z, () => { teArana(t, TE.CHAND.x, TE.CHAND.y, TE.CHAND.z, chL); const p = PJ(TE.CHAND.x, TE.CHAND.y + 160, TE.CHAND.z); LGT(p[0], p[1], 900 * PS(TE.CHAND.z), '255,220,170', .6 * house); LGF(p[0], p[1], 260 * PS(TE.CHAND.z), '255,240,210', .5 * house + .08); teHole(p[0], p[1], 700 * PS(TE.CHAND.z), .4 + .6 * house); });
   /* las señales de salida */
   for (const sx of [-1, 1]) put(0, () => { const p = PJ(sx * (TE.HX - 2), -260, 1000), s = PS(1000); ctx.fillStyle = 'rgb(40,200,110)'; ctx.fillRect(p[0] - 34 * s, p[1] - 12 * s, 68 * s, 24 * s); ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.max(4, 14 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SALIDA', p[0], p[1]); LGF(p[0], p[1], 60 * s, '60,255,140', .35); teHole(p[0], p[1], 80 * s, .7); });
@@ -490,7 +493,7 @@ function drawPlatea(t, o = {}) {
   vplane(TEX.wall, [-TE.HX, 0], [-TE.HX, TP.ZW], TE.CEIL, 0); vplane(TEX.wall, [TE.HX, TP.ZW], [TE.HX, 0], TE.CEIL, 0);
   vplane(TEX.wallS, [-TE.HX, TP.ZW], [TE.HX, TP.ZW], TE.CEIL, 0);
   hplane(TEX.carpet, -TE.HX, TE.HX, 0, TP.ZW, 0);
-  teMolduras([[-TE.HX, 0], [-TE.HX, TP.ZW]], [[-TE.HX, TP.ZW], [TE.HX, TP.ZW]], [[TE.HX, TP.ZW], [TE.HX, 0]]);
+  teCenefas(0, TP.ZW); teMolduras(false, [[-TE.HX, 0], [-TE.HX, TP.ZW]], [[-TE.HX, TP.ZW], [TE.HX, TP.ZW]], [[TE.HX, TP.ZW], [TE.HX, 0]]);   // (el rincón queda tapado por el público)
   /* las puertas del fondo con su letrero y la cabina de los cañones */
   for (const sx of [-1, 1]) { const r = teRect(sx * 1100 - 110, -260, sx * 1100 + 110, 0, TP.ZW - 2); ctx.fillStyle = 'rgb(70,30,24)'; ctx.fillRect(...r); ctx.fillStyle = 'rgb(196,150,70)'; ctx.fillRect(r[0] + r[2] / 2 - 2 * U * PS(TP.ZW), r[1], 4 * U * PS(TP.ZW), r[3]);
     const e = PJ(sx * 1100, -300, TP.ZW - 3), s = PS(TP.ZW); ctx.fillStyle = 'rgb(40,200,110)'; ctx.fillRect(e[0] - 34 * s, e[1] - 12 * s, 68 * s, 24 * s); ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.max(4, 14 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SALIDA', e[0], e[1]); teHole(e[0], e[1], 90 * s, .8); LGF(e[0], e[1], 60 * s, '60,255,140', .35); }
@@ -512,11 +515,11 @@ function drawPlatea(t, o = {}) {
   for (const sx of [-1, 1]) for (const ys of TE.BOX.ys) put(400, () => { const x = sx * TE.BOX.x; vplane(TEX.wallS, sx < 0 ? [-TE.HX, 640] : [TE.HX, 160], sx < 0 ? [-TE.HX, 160] : [TE.HX, 640], ys - 330, ys);
     for (let i = 0; i < 3; i++) { const z = 220 + i * 150, id = TP_POOL[(i * 5 + (ys < -600 ? 7 : 0) + (sx > 0 ? 3 : 0)) % TP_POOL.length], c = elencoCanvas(id, { happy: cheer > .3 }), [fx, fy] = pxFoot(sx * (TE.BOX.x + 70), -ys + 40, z); pxBlit(c, fx, fy, pxCell(id, z), { flip: sx > 0 }); }
     const F = poly3([[x, ys - 110, 640], [x, ys - 110, 160], [x, ys + 20, 160], [x, ys + 20, 640]]); if (F) { ctx.fillStyle = 'rgb(176,128,56)'; ctx.fill(F); } });
-  const chP = { x: 0, y: TE.CHAND.y + 330, z: 500, r0: 120, rf: 900, yf: 0, col: [255, 222, 170], k: .35 * house, vol: .16, glow: 300 };
+  const chP = { x: 0, y: TE.CHAND.y + 330, z: 500, r0: 120, rf: 560, yf: 0, col: [255, 222, 170], k: .35 * house, vol: .16, glow: 300 };
   put(500, () => { teArana(t, 0, TE.CHAND.y, 500, chP); const p = PJ(0, TE.CHAND.y + 160, 500); LGT(p[0], p[1], 900 * PS(500), '255,220,170', .6 * house); LGF(p[0], p[1], 260 * PS(500), '255,240,210', .5 * house + .1); teHole(p[0], p[1], 700 * PS(500), .4 + .6 * house); });
   for (const sx of [-1, 1]) for (const z of [700, 1100]) put(z, () => { const fl = parpadeo(t, z * .01 + sx * 5, 'vela'); teAplique(sx * (TE.HX - 2), z, house * fl); const p = PJ(sx * (TE.HX - 20), -380, z); LGT(p[0], p[1], 260 * PS(z), '255,210,150', .7 * house * fl); teHole(p[0], p[1], 280 * PS(z), house); });
   /* el primer plano: la barandilla del foso */
-  put(120, () => { for (let x = -1800; x <= 1800; x += 160) cil3([x, 0, 120], [x, -90, 120], 3, [214, 170, 80], { shine: 1 }); cil3([-TE.HX, -92, 120], [TE.HX, -92, 120], 4.5, [214, 170, 80], { shine: 1 }); });
+  put(120, () => { const s = PS(120), b = PJ(0, 0, 120)[1]; for (let x = -1800; x <= 1800; x += 160) { const p = PJ(x, -90, 120), w = 6 * s; ctx.fillStyle = 'rgb(176,128,56)'; ctx.fillRect(p[0] - w / 2, p[1], w, b - p[1]); ctx.fillStyle = 'rgba(255,240,190,.7)'; ctx.fillRect(p[0] - w * .3, p[1], w * .22, b - p[1]); ctx.fillStyle = 'rgba(70,40,10,.6)'; ctx.fillRect(p[0] + w * .22, p[1], w * .28, b - p[1]); } cil3([-TE.HX, -92, 120], [TE.HX, -92, 120], 4.5, [214, 170, 80], { shine: 1 }); });
   if (o.items) o.items(put, t);
   flush();
   /* la luz que llega del escenario a la cara del público: una franja cálida en las primeras filas */
