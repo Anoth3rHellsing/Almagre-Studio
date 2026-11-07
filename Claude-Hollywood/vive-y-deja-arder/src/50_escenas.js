@@ -5,7 +5,7 @@
    agente A: aquí solo se llaman, y cada llamada va protegida con typeof por si su módulo todavía no está.
    Ayudas propias (sufijo OC): caraHieloOC (el plano desde dentro, a través del hielo), llamaPantallaOC (una llama en pantalla),
    escotillaOC (la escotilla del cuartel en el hielo), agujeroOC (el agujero que humea), gotaHieloOC (la gota quemada tumbada en el hielo),
-   catreOC, mantaHombrosOC (una manta sobre los hombros), bufandaCuelloOC (bufanda de lana al cuello), chimeneasOC (las chimeneas de la plaza).
+   catreOC, mantaEchadaOC (una manta sobre los hombros), bufandaCuelloOC (bufanda de lana al cuello), chimeneasOC (las chimeneas de la plaza).
    ===================================================================== */
 LOAD_MO.push(['Helando el estanque del parque…', () => { if (!EQX.snow) estanquePaint(); }], ['Nevando sobre la plaza…', () => plazaNievePaint()], ['Tejiendo bufandas en la Ribera…', () => { if (!ORX.grass) oriPaint(); }]);
 const fadesOC = (t, S, fi = .8, fo = .6) => fadesGE(t, S, fi, fo);
@@ -146,10 +146,10 @@ function sceneTitulosOC(t) { T_TP = t; const S = OCTTL, a = t - S.A, k = insK();
   ctx.globalAlpha = clamp((a - 7.8) / .8); ctx.font = `600 ${46 * k}px "Caveat", cursive`; ctx.fillStyle = 'rgb(236,140,176)'; ctx.fillText('una de Ramiro Lagos', cx, H * .5); ctx.globalAlpha = 1;
   ctx.restore(); T0(); fadeTo('#000', 1 - seg(t, S.A, S.A + .4)); if (t > S.END - .8) fadeTo('#000', seg(t, S.END - .8, S.END)); }
 /* ---------- EL SOBRE N.º 8: el cuartel de día, el cajón, la caja de cerillas y la orden ---------- */
-const SOB_OC = { rosa: { x: -190, z: 560 }, ram: { x: 40, z: 520 }, lina: { x: -360, z: 470 }, tem: { x: 260, z: 460 }, bei: { x: 400, z: 540 }, bar: { x: 540, z: 480 } };
-function sceneSobreOC(t) { T_TP = t; SOL.on = 1; const S = OCSOB, C = SOB_OC, op = sm(seg(t, S.mesa + .4, S.mesa + 1.4)) * (1 - sm(seg(t, S.abre - .6, S.abre))), lleva = t > S.mesa + 1.6, rva = sm(seg(t, S.ala - .3, S.ala + 1.1)), rx = lerp(C.ram.x, C.rosa.x + 92, rva), rz = lerp(C.ram.z, C.rosa.z - 14, rva);
+const SOB_OC = { rosa: { x: -190, z: 560 }, ram: { x: 130, z: 520 }, lina: { x: -500, z: 500 }, tem: { x: 260, z: 460 }, bei: { x: 400, z: 540 }, bar: { x: 540, z: 480 } };
+function sceneSobreOC(t) { T_TP = t; SOL.on = 1; const S = OCSOB, C = SOB_OC, op = sm(seg(t, S.mesa + .4, S.mesa + 1.4)) * (1 - sm(seg(t, S.abre - .6, S.abre))), lleva = t > S.mesa + 1.6, rva = sm(seg(t, S.ala - .3, S.ala + 1.1)), rx = lerp(C.ram.x, C.rosa.x + 66, rva), rz = lerp(C.ram.z, C.rosa.z - 14, rva);
   const wide = cEnc(-20, 640, 1.3, -150, 60, 0, -160), mesa = cEnc(-190, 600, 2.4, -60, 60, 330, -140), ros = cuTP('rosa', C.rosa.x, C.rosa.z, 1.15, { d: 220 }), lin = cuTP('linaI', C.lina.x, C.lina.z, 1.0, { d: 230 }), bei = cuTP('beige', C.bei.x, C.bei.z, .95, { d: 260 }),
-    ram = cuTP('ramiro', C.ram.x, C.ram.z, 1.0, { d: 230 }), tem = cuTP('tempano', C.tem.x, C.tem.z, .9, { d: 280 }), dos = cEnc(-145, 550, 3.6, -45, 60, 300, -110);
+    ram = cuTP('ramiro', C.ram.x, C.ram.z, 1.0, { d: 230 }), tem = cuTP('tempano', C.tem.x, C.tem.z, 1.2, { d: 280 }), dos = cEnc(-158, 550, 4.4, -40, 60, 330, -100);
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .94)], [S.mesa, wide]])], [S.mesa, mesa], [S.anio, ros], [S.cerillas, lin], [S.falta, bei], [S.arda, ros], [S.no, ram], [S.apague, ros], [S.ala, dos], [S.donde, lin], [S.cualquier, bei], [S.diciembre, t2 => camKeys(t2, [[S.diciembre, tem], [S.END, push(tem, 1.08)]])]]));
   fill('#000');
   drawCuartelAP(t, { night: 0, lamps: .9, placa: true, lab: { noJar: true }, screen: () => (g, w, h) => { g.fillStyle = 'rgb(16,54,60)'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgb(120,220,210)'; g.font = `${h * .32}px "Bebas Neue", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('A.G.U.A.', w / 2, h * .48); }, items: (put_, tt) => {
@@ -174,17 +174,17 @@ function bufandaCuelloOC(id, f, x, y, z, o = {}) { if (z - CAM.z < 15) return; c
   ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(ex, yy + 6 * c, Math.ceil(c * 2), Math.ceil(c * .6)); ctx.restore(); T0(); }
 /* las chimeneas de las fachadas de la plaza: el humo de cada una se corta a su hora (k(i) 0…1) */
 function chimeneasOC(put_, t, kf) { if (!PZX.sides) return; PZX.sides.forEach((B, i) => { const x = B.x + B.w * (.28 + .44 * hsh(i, 131)), z = B.z + 40, y = -B.h - 4;
-  put_(z - 2, () => { box3({ x0: x - 22, x1: x + 22, y0: y - 70, y1: y + 4, z0: z - 18, z1: z + 18 }, { front: [150, 84, 64], left: [116, 64, 50], right: [116, 64, 50], top: [60, 40, 36] }); box3({ x0: x - 26, x1: x + 26, y0: y - 78, y1: y - 70, z0: z - 22, z1: z + 22 }, { front: [120, 70, 56], top: [236, 240, 246] });
-    const k = kf(i); if (k > .01) steamCols(t, { x, y: y - 80, z }, { n: 3, h: 420, w: 7, col: [196, 196, 204], a: .55 * k, sway: 30, drift: .25 });
-    /* el último jirón que se va, ya suelto */ else { const a = t - (kf.t0 ? kf.t0(i) : 0); if (a > 0 && a < 2.4) { const p = PJ(x + a * 30, y - 80 - a * 160, z), s = PS(z), r = (30 + a * 40) * s, g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, `rgba(196,196,204,${(.4 * (1 - a / 2.4)).toFixed(3)})`); g.addColorStop(1, 'rgba(196,196,204,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); } } }); }); }
+  put_(z - 2, () => { box3({ x0: x - 40, x1: x + 40, y0: y - 150, y1: y + 4, z0: z - 30, z1: z + 30 }, { front: [150, 84, 64], left: [116, 64, 50], right: [116, 64, 50], top: [60, 40, 36] }); box3({ x0: x - 48, x1: x + 48, y0: y - 164, y1: y - 150, z0: z - 36, z1: z + 36 }, { front: [120, 70, 56], top: [236, 240, 246] });
+    const k = kf(i); if (k > .01) steamCols(t, { x, y: y - 166, z }, { n: 4, h: 900, w: 16, col: [206, 206, 214], a: .8 * k, sway: 60, drift: .3 });
+    /* el último jirón que se va, ya suelto */ else { const a = t - (kf.t0 ? kf.t0(i) : 0); if (a > 0 && a < 2.4) { const p = PJ(x + a * 40, y - 200 - a * 220, z), s = PS(z), r = (60 + a * 70) * s, g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, `rgba(196,196,204,${(.4 * (1 - a / 2.4)).toFixed(3)})`); g.addColorStop(1, 'rgba(196,196,204,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); } } }); }); }
 const BAN_OC = { pro: { x: 0, y: 50, z: 760 }, pipa: { x: -240, z: 640 }, sev: { x: 270, z: 650 },
-  gente: [['tito', -500, 600, [214, 56, 60], .42], ['clemencia', -760, 690, [80, 130, 220], .3], ['teo', 540, 600, [250, 200, 70], .34], ['valeria', 760, 690, [90, 170, 110], .36], ['hortensia', -1000, 570, [236, 120, 170], .32],
-    ['anselmo', 1000, 560, [150, 110, 210], .36], ['bruno', -1240, 700, [214, 56, 60], .4], ['carmen', 1240, 690, [80, 130, 220], .36], ['mateo', -420, 800, [90, 170, 110], .4], ['tetera', 430, 800, [250, 200, 70], .4]] };
+  gente: [['tito', -500, 600, [214, 56, 60], .66], ['clemencia', -760, 690, [80, 130, 220], .62], ['teo', 540, 600, [250, 200, 70], .74], ['valeria', 760, 690, [90, 170, 110], .5], ['hortensia', -1000, 570, [236, 120, 170], .34],
+    ['anselmo', 1000, 560, [150, 110, 210], .64], ['bruno', -1240, 700, [214, 56, 60], .6], ['carmen', 1240, 690, [80, 130, 220], .6], ['mateo', -420, 800, [90, 170, 110], .6], ['tetera', 430, 800, [250, 200, 70], .62]] };
 function sceneBandoOC(t) { T_TP = t; SOL.on = 0; const S = OCBAN, B = BAN_OC, sueno = win(t, S.enciende - .3, S.viene - .3);
   /* --- la Noche de las Velas, como la cuenta Próspero: un plano soñado, de noche, la llama que pasa de mano en mano --- */
   if (sueno) { const orden = [['prospero', 0, 760, 50]].concat(B.gente.slice(0, 8).map(g => [g[1], g[2]]).map(([x, z], i) => [B.gente[i][0], x, z, 0])).concat([['pipa', B.pipa.x, B.pipa.z, 0], ['severino', B.sev.x, B.sev.z, 0]]);
     const t0 = id => { const i = orden.findIndex(o => o[0] === id), d = Math.abs(orden[i][1]); return S.enciende + .8 + (id === 'prospero' ? 0 : 1.2 + d / 260); };
-    const vela = cEnc(0, 760, 7, -98, 60, 640, -110), fila = cEnc(-420, 640, 1.7, -60, 40, 120, -130), plaza = cEnc(0, 900, .62, -300, 40, -900, -420);
+    const vela = cEnc(0, 760, 3.6, -120, 40, 560, -140), fila = cEnc(-420, 640, 1.7, -60, 40, 120, -130), plaza = cEnc(0, 900, .62, -300, 40, -900, -420);
     camSet(planoTP(t, [[S.enciende - .3, t2 => camKeys(t2, [[S.enciende - .3, vela], [S.vecino - .2, push(vela, 1.05)]])], [S.vecino - .2, t2 => camKeys(t2, [[S.vecino - .2, fila], [S.llama - .2, push(fila, 1.06)]])], [S.llama - .2, t2 => camKeys(t2, [[S.llama - .2, plaza], [S.viene, push(plaza, 1.1)]])]]));
     fill('#000');
     plazaSinHorizonteTP(t, { ren: 1, hour: 23.9, night: 1, snow: .8, lit: .25, items: put_ => { llamarOC('arbolOC', t, { put: put_, nieve: .8 });
@@ -193,17 +193,115 @@ function sceneBandoOC(t) { T_TP = t; SOL.on = 0; const S = OCBAN, B = BAN_OC, su
     nieve(t, .35, { wind: .1, speed: .6 });
     postFx(t, { tone: [255, 226, 196], vig: .3 }); fadeTo('#fff', Math.max(corteOC(t, S.enciende - .3, .35), corteOC(t, S.viene - .3, .35)) * .7); return; }
   /* --- la plaza con la primera nieve, a mediodía --- */
-  const wide = cEnc(0, 1000, .62, -420, 40, -900, -260), pro = cuTP('prospero', B.pro.x, B.pro.z, .8, { y: B.pro.y, d: 340 }), techos = cEnc(-2600, 2220, .5, -1500, 40, -400, -700), sev = cuTP('severino', B.sev.x, B.sev.z, .9, { d: 280 }), pip = cuTP('pipa', B.pipa.x, B.pipa.z, 1.0, { d: 250 }),
-    dos = cEnc(-120, 700, 2.2, -90, 50, 330, -140);
+  const wide = cEnc(0, 1000, .62, -420, 40, -900, -260), pro = cuTP('prospero', B.pro.x, B.pro.z, 1.1, { y: B.pro.y, d: 340 }), techos = cEnc(-2500, 2220, .62, -1750, 120, -300, -1100), sev = cuTP('severino', B.sev.x, B.sev.z, 1.1, { d: 280, dx: 30 }), pip = cuTP('pipa', B.pipa.x, B.pipa.z, 1.0, { d: 250, dx: -45 }),
+    dos = cEnc(-120, 700, 3.0, -80, 50, 380, -140);
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .95)], [S.vecinos, wide]])], [S.vecinos, pro], [S.chimeneas, t2 => camKeys(t2, [[S.chimeneas, techos], [S.fe, push(techos, 1.05)]])], [S.fe, sev], [S.velas, pip], [S.nohabra, pro], [S.pasar, pip], [S.cuenta, dos], [S.viene - .3, pip]]));
   fill('#000');
   const ch0 = i => S.chimeneas + .3 + i * .32, kf = Object.assign(i => 1 - seg(t, ch0(i), ch0(i) + .25), { t0: ch0 });
   plazaSinHorizonteTP(t, { ren: 1, hour: 12, snow: .7, items: put_ => {
     llamarOC('arbolOC', t, { put: put_, nieve: .85 }); chimeneasOC(put_, t, kf);
-    vecTP(put_, t, 'prospero', { sash: true, sad: win(t, S.apagan, S.fe) || win(t, S.nohabra, S.cuenta), happy: win(t, S.cuenta, S.viene) }, B.pro.x, B.pro.z, { y: B.pro.y, flip: t > S.velas && t < S.viene, after: () => bufandaCuelloOC('prospero', {}, B.pro.x, B.pro.y, B.pro.z, { at: .3, col: [150, 40, 50], flip: true }) });
-    vecTP(put_, t, 'pipa', { wide: win(t, S.velas, S.nohabra), sad: t > S.nohabra && !win(t, S.enciende, S.viene) }, B.pipa.x, B.pipa.z, { flip: false, after: () => { llamarOC('velaManoOC', 'pipa', {}, B.pipa.x, 0, B.pipa.z, t, { lit: 0, flip: false }); bufandaCuelloOC('pipa', {}, B.pipa.x, 0, B.pipa.z, { at: .42, col: [236, 120, 170], t }); } });
-    vecTP(put_, t, 'severino', { card: true }, B.sev.x, B.sev.z, { flip: true, after: () => bufandaCuelloOC('severino', { card: true }, B.sev.x, 0, B.sev.z, { at: .36, col: [80, 130, 220], flip: true, t }) });
+    vecTP(put_, t, 'prospero', { sash: true, sad: win(t, S.apagan, S.fe) || win(t, S.nohabra, S.cuenta), happy: win(t, S.cuenta, S.viene) }, B.pro.x, B.pro.z, { y: B.pro.y, flip: t > S.velas && t < S.viene, after: () => bufandaCuelloOC('prospero', {}, B.pro.x, B.pro.y, B.pro.z, { at: .66, col: [150, 40, 50], flip: true }) });
+    vecTP(put_, t, 'pipa', { wide: win(t, S.velas, S.nohabra), sad: t > S.nohabra && !win(t, S.enciende, S.viene) }, B.pipa.x, B.pipa.z, { flip: false, after: () => { llamarOC('velaManoOC', 'pipa', {}, B.pipa.x, 0, B.pipa.z, t, { lit: 0, flip: false }); bufandaCuelloOC('pipa', {}, B.pipa.x, 0, B.pipa.z, { at: .68, col: [236, 120, 170], t }); } });
+    vecTP(put_, t, 'severino', { card: true }, B.sev.x, B.sev.z, { flip: true, after: () => bufandaCuelloOC('severino', { card: true }, B.sev.x, 0, B.sev.z, { at: .2, col: [80, 130, 220], flip: true, t }) });
     for (const [id, x, z, col, at] of B.gente) { const f = { sad: win(t, S.apagan, S.velas), wide: win(t, S.nohabra, S.pasar) }; vecTP(put_, t, id, f, x, z, { flip: x > 0, after: () => bufandaCuelloOC(id, f, x, 0, z, { at, col, flip: x > 0, t }) }); }
   } });
   nieve(t, .3, { wind: .2, speed: .7 });
   postFx(t, { tone: [236, 240, 252], vig: .45 }); fadesOC(t, S, .8, 1.0); }
+/* ---------- LA BÓVEDA DE DON CAUDAL: la Junta en sus catres ---------- */
+/* un catre de campaña a lo largo de x: patas de tijera, la lona, el colchón, la almohada y una manta (mundo; o.col la manta) */
+function catreOC(x, z, o = {}) { if (z - CAM.z < 20) return; const L = o.L ?? 170, D = 66, h = 40, col = o.col || [120, 60, 60], x0 = x - L / 2, x1 = x + L / 2;
+  for (const xx of [x0 + 10, x1 - 10]) { cil3([xx, 0, z - D / 2 + 4], [xx, -h, z + D / 2 - 4], 2.4, [70, 66, 56]); cil3([xx, 0, z + D / 2 - 4], [xx, -h, z - D / 2 + 4], 2.4, [70, 66, 56]); }
+  box3({ x0, x1, y0: -h - 4, y1: -h, z0: z - D / 2, z1: z + D / 2 }, { front: [96, 104, 70], top: [120, 128, 86] });
+  box3({ x0: x0 + 4, x1: x1 - 4, y0: -h - 14, y1: -h - 4, z0: z - D / 2 + 3, z1: z + D / 2 - 3 }, { front: [206, 200, 180], top: [226, 220, 200] });
+  box3({ x0: x0 + 6, x1: x0 + 40, y0: -h - 24, y1: -h - 14, z0: z - D / 2 + 8, z1: z + D / 2 - 8 }, { front: [236, 234, 226], top: [246, 244, 236] });
+  box3({ x0: x0 + 44, x1: x1 - 2, y0: -h - 18, y1: -h - 10, z0: z - D / 2 + 1, z1: z + D / 2 - 1 }, { front: col, top: shc(col, .12) });
+  const a = PJ(x0 + 44, -h - 18, z - D / 2 + .5), b = PJ(x1 - 2, -h - 18, z - D / 2 + .5), s = PS(z); ctx.strokeStyle = cssc(shc(col, .35)); ctx.lineWidth = Math.max(1, 2 * s); for (let i = 1; i < 6; i++) { const u = i / 6; ctx.beginPath(); ctx.moveTo(lerp(a[0], b[0], u), a[1]); ctx.lineTo(lerp(a[0], b[0], u), a[1] + 8 * s); ctx.stroke(); } }
+/* una manta sobre los hombros de un sprite (pantalla, con su caja): o.at dónde empieza (fracción del alto desde arriba), o.to dónde acaba, o.col */
+function mantaEchadaOC(id, f, x, y, z, o = {}) { if (z - CAM.z < 15) return; const C = coronaTP(id, f, x, y, z, o), c = C.cell, w = Math.round(C.w * (o.w ?? 1.12)), y0 = Math.round(C.y + C.h * c * (o.at ?? .45)), y1 = Math.round(C.y + C.h * c * (o.to ?? .92)), x0 = Math.round(C.x - w * c / 2), col = o.col || [150, 70, 60], cr = shc(col, -.25), ln = shc(col, .3);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const n = Math.max(2, Math.round((y1 - y0) / c));
+  for (let j = 0; j < n; j++) { const inset = j < 2 ? 2 - j : 0, yy = y0 + j * c; ctx.fillStyle = cssc(j % 4 === 1 ? ln : col); ctx.fillRect(x0 + inset * c, yy, (w - inset * 2) * c, Math.ceil(c)); }
+  ctx.fillStyle = cssc(cr); for (let i = 3; i < w - 2; i += 4) ctx.fillRect(x0 + i * c, y0 + 2 * c, Math.ceil(c), (n - 2) * c);
+  ctx.fillStyle = cssc(shc(col, -.45)); ctx.fillRect(x0, y0 + n * c - Math.ceil(c), w * c, Math.ceil(c)); for (let i = 0; i < w; i += 2) ctx.fillRect(x0 + i * c, y0 + n * c, Math.ceil(c), Math.ceil(c));
+  ctx.restore(); T0(); }
+const BOV_OC = { cat: [[-360, 1180, [120, 56, 60]], [0, 1230, [60, 80, 120]], [360, 1180, [80, 100, 60]]], ram: { x: -170, z: 760 }, lina: { x: 40, z: 730 }, cau: { x: 720, z: 760 }, fuera: { cau: { x: -470, z: 820 }, ram: { x: -120, z: 640 }, lina: { x: 90, z: 620 } } };
+function sceneBovedaOC(t) { T_TP = t; SOL.on = 0; const S = OCBOV, B = BOV_OC, fuera = t < S.catres - .2 || t >= S.custodia - .2;
+  /* --- por fuera: la puerta acorazada se abre; al final, «Custodia» y se cierra --- */
+  if (fuera) { const F = B.fuera, door = t < S.catres ? sm(seg(t, S.abre + .2, S.abre + 2.0)) : 1 - sm(seg(t, S.cierra, S.cierra + .5)), wheel = t < S.catres ? seg(t, S.abre - .4, S.abre + .5) * TAU * 1.5 : -seg(t, S.cierra + .4, S.cierra + 1.2) * TAU * 1.5;
+    const wide = cEnc(-80, 800, 1.45, -210, 50, 180, -170), cau = cuTP('caudal', F.cau.x, F.cau.z, 1.0, { d: 300, dx: 60 });
+    camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .95)], [S.abre, wide]])], [S.custodia - .2, cau], [S.cierra - .1, wide]]));
+    fill('#000');
+    drawPuertaFuera(t, { door, wheel, items: put_ => {
+      vecTP(put_, t, 'caudal', { happy: t < S.catres, spin: Math.floor(wheel * 2), talk: hablaTP('caudal', t) }, F.cau.x, F.cau.z, { flip: false, after: () => bufandaCuelloOC('caudal', {}, F.cau.x, 0, F.cau.z, { at: .52, col: [160, 40, 50], t }) });
+      const fR = ramTP(t, { wide: win(t, S.cierra, S.END) }); vecTP(put_, t, 'ramiro', fR, F.ram.x, F.ram.z, { flip: false, after: () => { vendaGE('ramiro', fR, F.ram.x, 0, F.ram.z, {}); placaTP(F.ram.x + 4, 20, F.ram.z - 1, 1); } });
+      vecTP(put_, t, 'linaI', { wide: win(t, S.abre, S.catres) }, F.lina.x, F.lina.z, { flip: true, who: 'lina' }); } });
+    if (t > S.cierra + .4 && t < S.cierra + 1.3) onomaGO(t, S.cierra + .4, '¡CLONC!', .5, .3, '255,226,110');
+    postFx(t, { tone: [226, 222, 214], vig: .6 }); fadesOC(t, S, .8, .8); fadeTo('#000', Math.max(corteOC(t, S.catres - .2), corteOC(t, S.custodia - .2), corteOC(t, S.cierra - .1)) * .8); return; }
+  /* --- dentro: la galería a media luz, las tres sombras en sus catres --- */
+  const wide = cEnc(-20, 960, 1.45, -150, 90, 160, -190), ram = cuTP('ramiro', B.ram.x, B.ram.z, 1.0, { d: 230 }), lin = cuTP('linaI', B.lina.x, B.lina.z, 1.0, { d: 240 }), jun = cEnc(0, 1200, 1.9, -120, 40, 560, -170), jun2 = cEnc(0, 1230, 3.0, -130, 40, 760, -150);
+  camSet(planoTP(t, [[S.catres - .2, t2 => camKeys(t2, [[S.catres - .2, push(wide, .96)], [S.quien, wide]])], [S.quien, ram], [S.nosotros, jun], [S.despues, jun2], [S.quehara, lin], [S.comer, jun2], [S.comprar, jun], [S.nadie, t2 => camKeys(t2, [[S.nadie, jun2], [S.veremos, push(jun2, 1.08)]])], [S.veremos, ram]]));
+  fill('#000');
+  drawGaleria(t, { statue: false, clock: '03:12', office: 0, exitDoor: 0, items: put_ => {
+    B.cat.forEach(([x, z, col], i) => { put_(z + 40, () => catreOC(x, z, { col })); const f = { talk: hablaTP('junta', t) && i === 1 };
+      put_(z - 5, () => { const p = PJ(x + 30, -120, z + 2), s = PS(z); brilloGE(p[0], p[1], 150 * s, '255,214,160', .4); });
+      actor(put_, 'junta', f, x + 30, 40, z - 6, { shadow: false, flip: x > 0, zs: z - 6.2, after: () => mantaEchadaOC('junta', f, x + 30, 40, z - 6, { at: .5, to: 1.0, col, flip: x > 0 }) }); });
+    /* la bombilla baja que cuelga sobre los catres */ put_(1100, () => { const b = [0, -230, 1100]; epLine([0, BV.CE, 1100], b, 1.5, 'rgb(40,36,34)'); const p = PJ(...b), s = PS(1100); ctx.fillStyle = 'rgb(255,236,190)'; ctx.beginPath(); ctx.arc(p[0], p[1] + 4 * s, 5 * s, 0, TAU); ctx.fill(); LGT(p[0], p[1], 520 * s, '255,196,130', .55); });
+    const fR = ramTP(t, { wide: win(t, S.comprar, S.veremos) }); vecTP(put_, t, 'ramiro', fR, B.ram.x, B.ram.z, { flip: false, after: () => { vendaGE('ramiro', fR, B.ram.x, 0, B.ram.z, {}); placaTP(B.ram.x + 4, 20, B.ram.z - 1, 1.2); } });
+    vecTP(put_, t, 'linaI', { wide: win(t, S.comer, S.nadie), sad: t > S.nadie }, B.lina.x, B.lina.z, { flip: true, who: 'lina' });
+    vecTP(put_, t, 'caudal', { happy: false }, B.cau.x, B.cau.z, { flip: true }); },
+    fx: () => { tint('64,60,82', .55); } });
+  postFx(t, { tone: [232, 220, 206], vig: .7 }); fadeTo('#000', corteOC(t, S.catres - .2) * .8); }
+/* ---------- EL FRÍO: el montaje de la semana sin fuego (del 14 al 21 de diciembre) ---------- */
+const FRI_OC = { teo: { x: -130, z: 395 }, val: { x: 130, z: 395 }, fer: { x: 120, z: 640 }, lina: { x: -40, z: 640 }, tar: { x: -380, z: 700 }, bot: { x: 240, z: 660 }, ram: { x: 0, z: 620 } };
+/* la chimenea que nadie ha encendido: el hogar de piedra, la ceniza fría y, en el fondo de ladrillo, la gota quemada (pantalla) */
+function chimeneaFriaOC(t, a) { if (a < .01) return; gotaInsertoGE(t, a, { ember: .45 + .25 * Math.sin(t * 3) }); const k = insK(), cx = W / 2, ow = W * .58, oh = H * .74, by = H * .95, ty = by - oh;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
+  /* la piedra del hogar alrededor del hueco */ ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(cx - ow / 2, by); ctx.lineTo(cx - ow / 2, ty + ow * .2); ctx.quadraticCurveTo(cx, ty - ow * .12, cx + ow / 2, ty + ow * .2); ctx.lineTo(cx + ow / 2, by); ctx.closePath();
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgb(150,144,136)'); g.addColorStop(1, 'rgb(104,98,92)'); ctx.fillStyle = g; ctx.fill('evenodd');
+  ctx.strokeStyle = 'rgba(60,54,50,.55)'; ctx.lineWidth = 3 * k; for (let i = 0; i < 9; i++) { const y = i * H / 9; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cx - ow / 2 - 4 * k, y); ctx.moveTo(cx + ow / 2 + 4 * k, y); ctx.lineTo(W, y); ctx.stroke(); }
+  /* la repisa con la nieve de la ventana reflejada */ ctx.fillStyle = 'rgb(90,64,46)'; ctx.fillRect(cx - ow * .72, ty - 90 * k, ow * 1.44, 40 * k); ctx.fillStyle = 'rgba(200,214,240,.35)'; ctx.fillRect(cx - ow * .72, ty - 90 * k, ow * 1.44, 6 * k);
+  /* la ceniza fría y dos troncos sin encender */ ctx.fillStyle = 'rgb(120,116,112)'; ctx.beginPath(); ctx.ellipse(cx, by - 10 * k, ow * .42, 36 * k, 0, PI, TAU); ctx.fill();
+  for (const [dx, an] of [[-60, -.08], [70, .1]]) { ctx.save(); ctx.translate(cx + dx * k, by - 40 * k); ctx.rotate(an); ctx.fillStyle = 'rgb(70,48,36)'; ctx.fillRect(-150 * k, -22 * k, 300 * k, 44 * k); ctx.fillStyle = 'rgb(176,146,110)'; ctx.beginPath(); ctx.ellipse(150 * k, 0, 10 * k, 22 * k, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+  /* la luz azul de la nieve que entra de lado */ const gl = ctx.createLinearGradient(0, 0, W, 0); gl.addColorStop(0, 'rgba(120,150,220,.28)'); gl.addColorStop(.5, 'rgba(120,150,220,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+  ctx.restore(); T0(); }
+function sceneFrioOC(t) { T_TP = t; SOL.on = 0; const S = OCFRI, F = FRI_OC, plano = t < S.fermin - .2 ? 'cocina' : t < S.tito - .2 ? 'fermin' : t < S.lina - .2 ? 'tito' : t < S.tarifa - .2 ? 'lina' : t < S.patitos - .2 ? 'tarifa' : t < S.radio - .2 ? 'patitos' : t < S.chimenea - .2 ? 'radio' : 'chimenea';
+  const cortes = Math.max(...[S.fermin, S.tito, S.lina, S.tarifa, S.patitos, S.radio, S.chimenea].map(c => corteOC(t, c - .2)));
+  if (plano === 'cocina') { const wide = { x: 40, y: -240, z: 0, zoom: .9, ty: -250 }, teo = cuTP('teo', F.teo.x, F.teo.z, .8, { d: 220 }), val = cuTP('valeria', F.val.x, F.val.z, .8, { d: 220 });
+    camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .94)], [S.museo, wide]])], [S.museo, teo], [S.frio, val]])); fill('#8090a0');
+    drawCocina(t, { burner: () => 0, power: () => ({ fire: 0, hood: 0, s1: .55, s2: .45, p0: 0, p1: 0, p2: 0 }), clock: () => [8, 15 + (t - S.A) * .5], items: put_ => {
+      const fT = { sad: true, blink: blinkAt(t, 2) }, fV = { worry: t < S.frio, happy: t > S.frio + 1 };
+      /* la manta por detrás (asoma por los lados) y su vuelta por delante, en el regazo */
+      put_(F.teo.z - .2, () => mantaEchadaOC('teo', fT, F.teo.x, 0, F.teo.z, { at: .44, to: .97, w: 1.45, col: [150, 60, 56] })); put_(F.val.z - .2, () => mantaEchadaOC('valeria', fV, F.val.x, 0, F.val.z, { at: .4, to: .97, w: 1.45, col: [60, 96, 140], flip: true }));
+      vecTP(put_, t, 'teo', fT, F.teo.x, F.teo.z, { flip: false, after: () => mantaEchadaOC('teo', fT, F.teo.x, 0, F.teo.z, { at: .88, to: .97, w: 1.2, col: [150, 60, 56] }) });
+      vecTP(put_, t, 'valeria', fV, F.val.x, F.val.z, { flip: true, after: () => mantaEchadaOC('valeria', fV, F.val.x, 0, F.val.z, { at: .86, to: .97, w: 1.2, col: [60, 96, 140], flip: true }) }); } });
+    tint('150,176,230', .35); postFx(t, { tone: [214, 228, 255], vig: .55 }); fadesOC(t, S, .8, 0); fadeTo('#000', cortes * .8); return; }
+  if (plano === 'tito') { const cam = cEnc(640, 1020, 2.6, -170, 40, 560, -210); camSet(camKeys(t, [[S.tito - .2, cam], [S.lina - .2, push(cam, 1.08)]])); fill('#a8c4d8');
+    drawRibera(t, { hour: 11.5, fish: false, smoke: 0, oven: 0, plums: 0, scarves: 6, birdhouses: 0, hung: 0, lanterns: { n: 0 }, items: put_ => {
+      if (PZX.snowT) put_(1390, () => hplane(PZX.snowT, -3000, 3000, Math.max(150, CAM.z + 30), 1330, -.4, { a: .9 }));
+      actor(put_, 'tito', { happy: true, talk: hablaTP('tito', t), blink: blinkAt(t, 1) }, 640, 120, 1020, { flip: true }); put_(1019, () => agujas(t, 640, 200, 1018, lerp(20, 70, seg(t, S.tito, S.lina)), [214, 56, 60])); } });
+    nieve(t, .45, { wind: .15, speed: .7 }); postFx(t, { tone: [236, 240, 252], vig: .5 }); fadeTo('#000', cortes * .8); return; }
+  if (plano === 'radio') { camSet(camKeys(t, [[S.radio - .2, cuTP('lola', CB.SEAT.x, CB.SEAT.z, .95, { y: CB.SEAT.y, d: 230 })], [S.chimenea, push(cuTP('lola', CB.SEAT.x, CB.SEAT.z, .95, { y: CB.SEAT.y, d: 230 }), 1.06)]])); fill('#120c14');
+    cabinaPlazaMO(t, { onAir: true, listeners: 1204, desk: { music: false, spin: false, lines: () => true, noDeck: false }, items: put_ => { put_(CB.SEAT.z + 2, () => stool(CB.SEAT.x, CB.SEAT.z + 4, 46)); const f = { phones: true, sad: true, talk: hablaTP('lola', t) };
+      vecTP(put_, t, 'lola', f, CB.SEAT.x, CB.SEAT.z, { y: CB.SEAT.y, shadow: false, after: () => mantaEchadaOC('lola', f, CB.SEAT.x, CB.SEAT.y, CB.SEAT.z, { at: .5, to: .9, col: [110, 70, 130] }) }); } });
+    tint('170,190,236', .2); postFx(t, { tone: [236, 226, 246], vig: .5 }); fadeTo('#000', cortes * .8); return; }
+  if (plano === 'chimenea') { fill('#000'); chimeneaFriaOC(t, 1); const u = seg(t, S.chimenea - .2, S.END); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(0,0,0,${(.25 * (1 - u)).toFixed(3)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
+    postFx(t, { tone: [220, 214, 210], vig: .7 }); fadeTo('#000', cortes * .8); if (t > S.END - 1.0) fadeTo('#000', seg(t, S.END - 1.0, S.END)); return; }
+  /* --- la plaza nevada: Fermín tiembla, la bufanda y el termo, Tarifa y sus mantas, Botones, Ramiro con los patitos --- */
+  const fer = cuTP('fermin', F.fer.x, F.fer.z, 1.1, { d: 240 }), dos = cEnc((F.lina.x + F.fer.x) / 2, 640, 3.4, -40, 60, 360, -110), tar = cuTP('tarifa', F.tar.x, F.tar.z, .9, { d: 420 }), bot = cuTP('botones', F.bot.x, F.bot.z, .9, { d: 330 }), ram = cuTP('ramiro', F.ram.x, F.ram.z, 1.15, { d: 230 }), pat = cuTP('ramiro', F.ram.x, F.ram.z, 1.6, { d: 200, y: 8 });
+  camSet(planoTP(t, [[S.fermin - .2, t2 => camKeys(t2, [[S.fermin - .2, fer], [S.tito - .2, push(fer, 1.08)]])], [S.lina - .2, dos], [S.tarifa - .2, tar], [S.plantas, bot], [S.patitos - .2, pat], [S.gabardina, ram]]));
+  fill('#000'); const da = sm(seg(t, S.toma + .6, S.toma + 1.4)), termo2 = t > S.tercer + .5;
+  plazaSinHorizonteTP(t, { ren: 1, hour: 10, snow: .95, items: put_ => {
+    llamarOC('arbolOC', t, { put: put_, nieve: 1 });
+    if (plano === 'fermin' || plano === 'lina') { const fF = { worry: plano === 'fermin', blush: t > S.toma + .8, happy: t > S.tercer }, dx = plano === 'fermin' || t < S.toma + .6 ? trem(t, .3) : 0;
+      vecTP(put_, t, 'fermin', fF, F.fer.x, F.fer.z, { flip: true, dx, after: () => { if (da > 0) bufandaCuelloOC('fermin', fF, F.fer.x + dx, 0, F.fer.z, { at: .55, col: [236, 120, 170], flip: true, t }); if (!termo2) termo(F.fer.x - 24 + dx, 30, F.fer.z - 2, .8, {}); } });
+      if (plano === 'lina') { const fL = { blush: true, happy: t > S.tercer }; vecTP(put_, t, 'linaI', fL, F.lina.x, F.lina.z, { flip: false, who: 'lina', after: () => { if (termo2) termo(F.lina.x + 24, 30, F.lina.z - 2, .8, {}); } }); } }
+    if (plano === 'tarifa') { put_(F.tar.z - 60, () => { const z0 = F.tar.z - 90, z1 = F.tar.z - 40; box3({ x0: F.tar.x - 130, x1: F.tar.x + 130, y0: -80, y1: -74, z0, z1 }, { front: [120, 84, 50], top: [150, 108, 66] }); for (const dx of [-124, 118]) box3({ x0: F.tar.x + dx, x1: F.tar.x + dx + 6, y0: -74, y1: 0, z0: z0 + 4, z1: z0 + 10 }, { front: [90, 60, 36] });
+        [[214, 56, 60], [80, 130, 220], [250, 200, 70], [90, 170, 110], [150, 110, 210]].forEach((c, i) => box3({ x0: F.tar.x - 110 + (i % 3) * 74, x1: F.tar.x - 50 + (i % 3) * 74, y0: -96 - Math.floor(i / 3) * 16, y1: -80 - Math.floor(i / 3) * 16, z0: z0 + 6, z1: z1 - 6 }, { front: c, top: shc(c, .15) }));
+        const p = PJ(F.tar.x + 60, -150, z0), s = PS(z0); ctx.fillStyle = 'rgb(246,240,222)'; ctx.fillRect(p[0] - 46 * s, p[1] - 22 * s, 92 * s, 44 * s); ctx.fillStyle = 'rgb(180,30,40)'; ctx.font = `${16 * s}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MANTAS', p[0], p[1] - 8 * s); ctx.fillText('2 → 1 A$', p[0], p[1] + 9 * s); });
+      vecTP(put_, t, 'tarifa', { happy: true }, F.tar.x, F.tar.z, { flip: false, after: () => bufandaCuelloOC('tarifa', {}, F.tar.x, 0, F.tar.z, { at: .3, col: [214, 56, 60], t }) });
+      vecTP(put_, t, 'botones', { disp: '0', sad: true }, F.bot.x, F.bot.z, { flip: true, after: () => mantaEchadaOC('botones', { disp: '0', sad: true }, F.bot.x, 0, F.bot.z, { at: .55, to: .95, col: [80, 100, 60], flip: true }) }); }
+    if (plano === 'patitos') { const fR = ramTP(t, { wide: win(t, S.pio, S.gabardina) }), x = F.ram.x, z = F.ram.z; vecTP(put_, t, 'ramiro', fR, x, z, { flip: false, after: () => { vendaGE('ramiro', fR, x, 0, z, {});
+        /* los tres patitos asoman por el cuello de la gabardina */ const cut = PJ(x, -24, z)[1]; ctx.save(); ctx.beginPath(); ctx.rect(-1e4, -1e4, 2e4, cut + 1e4); ctx.clip();
+        [[-8, 0], [0, 1], [8, 2]].forEach(([dx, i]) => { const up = sm(seg(t, S.patitos + .4 + i * .3, S.patitos + .9 + i * .3)) * (1 - sm(seg(t, S.gabardina + 1.2 + i * .2, S.gabardina + 1.6 + i * .2))); actor(YA_GE, 'patitoKF', { blink: blinkAt(t, i + 4), wide: win(t, S.pio, S.pio + 1) && i === 1 }, x + dx * .8, 6 + up * 13, z - 2 - i * .1, { shadow: false, flip: dx > 0, noMark: i !== 1, k: .6 }); }); ctx.restore(); } }); }
+  } });
+  nieve(t, .55, { wind: .3, speed: .8 }); tint('200,214,240', .12);
+  postFx(t, { tone: [232, 238, 252], vig: .5 }); fadeTo('#000', cortes * .8); }

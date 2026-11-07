@@ -77,8 +77,8 @@ function sceneDiezOC(t) { T_TP = t; SOL.on = 0; const S = OCDIE, D = DIE_OC, [cx
     dentro = (win(t, S.azul, S.rodillas) || win(t, S.porque, S.siete) || win(t, S.anio, S.teo) || win(t, S.inclina, S.prende + 1.3) || win(t, S.humo, S.tieneojos)),
     fm = { miedo: t < S.ami || win(t, S.inclina, S.inclina + .4), sad: win(t, S.ami, S.inclina), wide: win(t, S.esperad, S.inclina) || win(t, S.prende, S.humo), happy: win(t, S.prende + .6, S.humo), talk: hablaTP('octavo', t), blink: blinkAt(t, 5) || t > S.humo + .4, azul: true },
     fcer = cerillaFinOC(t, { ...fm, llama }), velaO = { lit, ojos, k: 1 };
-  if (dentro) { /* el primer plano a ras de suelo, dentro de la boca de Caudal */ const B = D.BOCA, mx = B.x - 4, mz = B.z, vx = B.x + 22, vz = B.z - 8, ver = t > S.inclina;
-    const cer = cEnc(mx, mz, 11.5, -17, 70, mz - 150, -12), cerC = cEnc(mx + 2, mz, 15, -22, 40, mz - 120, -14), dos = cEnc(mx + 12, mz, 10, -18, 60, mz - 150, -12), vela = cEnc(vx, vz, 14, -30, 40, vz - 130, -18);
+  if (dentro) { /* el primer plano a ras de suelo, dentro de la boca de Caudal */ const B = D.BOCA, mx = B.x - 4, mz = B.z, vx = B.x + 30, vz = B.z - 6, ver = t > S.inclina;
+    const cer = cEnc(mx, mz, 11.5, -17, 70, mz - 150, -12), cerC = cEnc(mx + 2, mz, 15, -22, 40, mz - 120, -14), dos = cEnc(mx + 17, mz, 10, -18, 60, mz - 150, -12), vela = cEnc(vx, vz, 14, -30, 40, vz - 130, -18);
     camSet(planoTP(t, [[S.azul, t2 => camKeys(t2, [[S.azul, cer], [S.rodillas, push(cer, 1.12)]])], [S.porque, cerC], [S.anio, t2 => camKeys(t2, [[S.anio, cerC], [S.teo, push(cerC, 1.1)]])], [S.inclina, dos], [S.humo, t2 => camKeys(t2, [[S.humo, dos], [S.ojos, push(dos, 1.06)]])], [S.ojos, t2 => camKeys(t2, [[S.ojos, vela], [S.tieneojos, push(vela, 1.1)]])]]));
     bocaFinOC(t, { items: put_ => {
       put_(mz - .3, () => { const p = PJ(mx, 0, mz), s = PS(mz); ctx.fillStyle = 'rgba(70,110,200,.18)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 16 * s, 3 * s, 0, 0, TAU); ctx.fill();
@@ -190,7 +190,7 @@ function sceneCartelOC(t) { T_TP = t; SOL.on = 0; const S = OCCAR, a = t - S.A, 
   if (t > S.END - 2.4) fadeTo('#000', seg(t, S.END - 2.4, S.END)); }
 /* ---------- PILOTO: Navidad en Brasa y Bruma ---------- */
 /* la cocina (cámara alta, como en «Entre el Vapor y el Bit»: se ve por encima del pase) y la sala con la mesa larga */
-const NAV_OC = { teo: [140, 640], teoF: [-190, 650], rosa: [-40, 625], val: [-420, 650], ram: [640, 430], lina: [-600, 440], PIL: [260, -40, 690],
+const NAV_OC = { teo: [140, 660], teoF: [-190, 665], rosa: [-40, 655], val: [-420, 665], ram: [640, 430], lina: [-600, 440], PIL: [260, -40, 690],
   MESA: { x0: -450, x1: 450, z0: 470, z1: 540, top: -64 }, ZS: 585, ZB: 745 };
 /* quién se sienta a la mesa larga (z NAV_OC.ZS) y quién está de pie detrás (z NAV_OC.ZB) o en las cabeceras */
 const MESA_OC = [['linaI', -385, 'lina'], ['fermin', -272], ['pipa', -162], ['tito', -55], ['rosa', 55], ['ramiro', 165], ['lola', 278], ['hortensia', 392]];
@@ -212,8 +212,9 @@ function scenePilotoOC(t) { T_TP = t; SOL.on = 0; const S = OCNAV, N = NAV_OC, e
   if (!enSala) { /* la cocina de Brasa y Bruma, día de Navidad */
     const acerca = sm(seg(t, S.horno + .2, S.horno + 1.8)), tx = t < S.fuego + .3 ? lerp(N.teo[0] - 60, N.teo[0], acerca) : N.teoF[0], tz = t < S.fuego + .3 ? N.teo[1] : N.teoF[1], salta = seg(t, S.pasa + .2, S.pasa + .8), pil = t > S.pasa + .5,
       fl = t > S.llamarada - .1 ? Math.sin(PI * seg(t, S.llamarada - .1, S.llamarada + 2.0)) ** .7 : 0, P = N.PIL;
-    const wide = cEnc(60, 640, 1.1, -60, 160, 0, -240), pilC = cEnc(P[0] - 30, P[2], 7.0, P[1], 30, 0, -240), teoC = cEnc(N.teo[0] + 50, N.teo[1], 4.2, -60, 60, 0, -240), dos = cEnc(N.teo[0] + 30, N.teo[1], 2.8, -55, 90, 0, -240),
-      ros = cEnc(N.rosa[0], N.rosa[1], 4.6, -48, 50, 0, -240), teoF = cEnc(N.teoF[0] + 20, N.teoF[1], 3.0, -70, 70, 0, -240), fuegoW = cEnc(-120, 660, 1.6, -80, 110, 0, -240);
+    /* dentro del pasillo entre el pase y el fogón (la cámara detrás del pase, que así no tapa a nadie) */
+    const wide = cEnc(60, 430, 1.0, -70, 150, -400, -170), pilC = cEnc(P[0], P[2], 7.0, P[1], 30, 668, -45), teoC = cEnc(N.teo[0] + 30, N.teo[1], 4.0, -60, 60, 565, -70), dos = cEnc(N.teo[0] + 60, N.teo[1], 2.8, -50, 90, 565, -70),
+      ros = cEnc(N.rosa[0], N.rosa[1], 4.4, -48, 50, 565, -60), teoF = cEnc(N.teoF[0] + 20, N.teoF[1], 3.0, -70, 70, 565, -80), fuegoW = cEnc(-100, 680, 1.8, -90, 110, 565, -110);
     camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .95)], [S.horno, wide]])], [S.horno, dos], [S.pasa, t2 => camKeys(t2, [[S.pasa, pilC], [S.piloto, push(pilC, 1.06)]])], [S.piloto, teoC], [S.nombre, ros], [S.llamaban, pilC], [S.aqui, ros], [S.fuego, teoF], [S.llamarada, fuegoW], [S.asi, pilC], [S.asi2, teoF]]));
     const sh = fl > .4 ? fl : 0; if (sh) { SHX = Math.sin(t * 53) * 3 * sh * (H / 720); SHY = Math.cos(t * 41) * 2 * sh * (H / 720); }
     fill('#aab0b8');
@@ -234,7 +235,7 @@ function scenePilotoOC(t) { T_TP = t; SOL.on = 0; const S = OCNAV, N = NAV_OC, e
     postFx(t, { tone: [255, 240, 226], vig: .5 }); fadeTo('#000', 1 - seg(t, S.A, S.A + .8)); fadeTo('#000', corteGE(t, S.sala - .2)); return; }
   /* la sala de Brasa y Bruma: todo el pueblo en una mesa larga */
   const M = N.MESA, abre = sm(seg(t, S.ignifuga + .8, S.ignifuga + 1.6)), da = sm(seg(t, S.regalo + .3, S.regalo + 1.3)), cambia = seg(t, S.venda + .4, S.venda + 1.6),
-    wide = cEnc(0, 620, 1.2, -90, 110, 40, -150), pro = cEnc(-335, N.ZB, 2.5, -120, 40, 380, -150), dosL = cEnc(-328, N.ZS, 4.2, -80, 60, 280, -95), dosR = cEnc(110, N.ZS, 4.6, -80, 60, 300, -95);
+    wide = cEnc(0, 620, 1.55, -95, 120, 40, -150), pro = cEnc(-335, N.ZB, 2.5, -120, 40, 380, -150), dosL = cEnc(-328, N.ZS, 4.2, -80, 60, 280, -95), dosR = cEnc(110, N.ZS, 4.6, -80, 60, 300, -95);
   camSet(planoTP(t, [[S.sala - .2, t2 => camKeys(t2, [[S.sala, push(wide, .96)], [S.navidad, wide]])], [S.navidad, pro], [S.regalo, dosL], [S.venda, dosR], [S.esnoE - .4, t2 => camKeys(t2, [[S.esnoE - .4, dosR], [S.END, push(wide, 1.0)]])]]));
   fill('#000'); const B0 = SALA_B.MESAS; SALA_B.MESAS = [];
   try { drawBrasaSala(t, { hour: 14, items: put_ => {
@@ -252,3 +253,26 @@ function scenePilotoOC(t) { T_TP = t; SOL.on = 0; const S = OCNAV, N = NAV_OC, e
     vecTP(put_, t, 'teo', { happy: true }, -560, 520, { flip: false }); vecTP(put_, t, 'valeria', { happy: true }, 560, 520, { flip: true });
   } }); } finally { SALA_B.MESAS = B0; }
   postFx(t, { tone: [255, 232, 206], vig: .5 }); fadeTo('#000', corteGE(t, S.sala - .2)); if (t > S.END - .8) fadeTo('#000', seg(t, S.END - .8, S.END)); }
+/* ---------- LA BÓVEDA: la Junta en sus catres, dentro de Caudal; el Club; el siseo ---------- */
+const JUN_OC = { xs: [-240, 0, 240], z: 700, SIFON: [690, -30, 1250] };
+function catreFinOC(x, z, ante) { const Y = -38; if (!ante) { for (const dx of [-60, 60]) for (const dz of [-22, 22]) box3({ x0: x + dx - 3, x1: x + dx + 3, y0: Y, y1: 0, z0: z + dz - 3, z1: z + dz + 3 }, { front: [60, 56, 54] });
+    box3({ x0: x - 66, x1: x + 66, y0: Y - 8, y1: Y, z0: z - 28, z1: z + 28 }, { front: [110, 104, 96], top: [150, 144, 132] }); return; }
+  /* la manta de cuadros por delante */ box3({ x0: x - 62, x1: x + 62, y0: Y - 44, y1: Y + 6, z0: z - 31, z1: z - 27 }, { front: [86, 70, 92], top: [104, 86, 110] });
+  for (let i = 0; i < 5; i++) { const a = PJ(x - 62 + i * 31, Y - 44, z - 31.5), b = PJ(x - 62 + i * 31 + 4, Y + 6, z - 31.5); ctx.fillStyle = 'rgba(150,120,90,.5)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); } }
+function sceneJuntaOC(t) { T_TP = t; SOL.on = 0; const S = OCJUN, J = JUN_OC, pssh = t > S.pssh, osc = seg(t, S.pssh - .4, S.pssh + .4);
+  const wide = cEnc(0, J.z, 1.35, -90, 170, J.z - 760, -150), jun = cEnc(0, J.z, 2.0, -110, 150, J.z - 420, -120), esq = cEnc(J.SIFON[0] - 120, J.SIFON[2], 1.8, -60, 40, J.SIFON[2] - 700, -120);
+  camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .95)], [S.catres, wide]])], [S.catres, t2 => camKeys(t2, [[S.catres, wide], [S.apagado, jun]])], [S.apagado, jun], [S.pausa, t2 => camKeys(t2, [[S.pausa, jun], [S.clubE, push(jun, 1.12)]])], [S.pssh, esq]]));
+  fill('#000');
+  drawGaleria(t, { statue: false, clock: '00:41', items: put_ => {
+    J.xs.forEach((x, i) => { put_(J.z + 30, () => catreFinOC(x, J.z, false)); actor(put_, 'junta', { talk: hablaTP('junta', t) && i === 1 }, x, 46, J.z, { shadow: false, zs: J.z }); put_(J.z - 31, () => catreFinOC(x, J.z, true)); });
+  } });
+  /* poca luz: la bóveda a oscuras, con una bombilla sobre los catres; con el siseo, negro casi del todo */
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${lerp(70, 26, osc) | 0},${lerp(64, 26, osc) | 0},${lerp(86, 40, osc) | 0})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
+  { const p = PJ(0, -300, J.z), s = PS(J.z); brilloGE(p[0], p[1] + 120 * s, 420 * s, '255,200,130', .6 * (1 - osc)); ctx.fillStyle = `rgba(255,230,170,${1 - osc})`; ctx.beginPath(); ctx.arc(p[0], p[1], 5 * s, 0, TAU); ctx.fill(); }
+  /* el siseo en la esquina: un brillo de vidrio verde y burbujas que suben (el Conde Burbuja, sin enseñarlo) */
+  if (pssh) { const a = t - S.pssh, [x, y, z] = J.SIFON, p = PJ(x, y, z), s = PS(z), g = clamp(a / .3) * (.75 + .25 * Math.sin(a * 5));
+    brilloGE(p[0], p[1], 70 * s, '90,255,150', .5 * g); ctx.strokeStyle = `rgba(200,255,220,${.9 * g})`; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(p[0] - 6 * s, p[1] - 22 * s); ctx.quadraticCurveTo(p[0] - 10 * s, p[1], p[0] - 6 * s, p[1] + 20 * s); ctx.stroke();
+    for (let i = 0; i < 14; i++) { const P = 1.2 + hsh(i, 1) * 1.2, u = ((a + hsh(i, 2) * P) % P) / P; if (a < hsh(i, 3) * .6) continue; const q = PJ(x + (hsh(i, 4) - .5) * 30 + Math.sin(a * 4 + i) * 4, y - 20 - u * 160, z), r = (2 + hsh(i, 5) * 4) * s;
+      ctx.strokeStyle = `rgba(170,255,210,${(.8 * (1 - u) * g).toFixed(3)})`; ctx.lineWidth = Math.max(.8, s * .8); ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, TAU); ctx.stroke(); ctx.fillStyle = `rgba(255,255,255,${(.7 * (1 - u) * g).toFixed(3)})`; ctx.fillRect(q[0] - r * .4, q[1] - r * .5, Math.max(1, r * .3), Math.max(1, r * .3)); }
+    if (a < .9) onomaGO(t, S.pssh, 'psshh', .62, .62, '150,255,190'); }
+  postFx(t, { tone: [200, 200, 226], vig: .8 }); fadeTo('#000', 1 - seg(t, S.A, S.A + 1.0)); fadeTo('#000', corteGE(t, S.pssh)); if (t > S.END - .9) fadeTo('#000', seg(t, S.END - .9, S.END)); }

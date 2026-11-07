@@ -30,12 +30,12 @@ ELENCO.octavo = {
     const Fh = L > .01 ? Math.max(2, Math.round(11 * L)) + (o.talk && L > .2 ? 1 : 0) : 0;
     const yb = HT, ytip = yb - Fh + 1, sway = [0, 1, 0, -1][ph] * (Fh > 5 ? 1.4 : .6), maxHW = lerp(1, 4.3, clamp(L * 1.25)) + (o.talk ? .35 : 0);
     const rows = [];
-    for (let r = 0; r < Fh; r++) { const u = (r + .5) / Fh, sh = u < .72 ? Math.pow(u / .72, .95) : 1 - Math.pow((u - .72) / .28, 2) * .32, hw = Math.max(.4, maxHW * sh), xc = cx + sway * Math.pow(1 - u, 1.6);
+    for (let r = 0; r < Fh; r++) { const u = (r + .5) / Fh, sh = u < .74 ? Math.pow(u / .74, 1.2) : 1 - Math.pow((u - .74) / .26, 2) * .3, hw = Math.max(.4, maxHW * sh), xc = cx + sway * Math.pow(1 - u, 1.6);
       const x0 = Math.round(xc - hw), x1 = Math.round(xc + hw), y = ytip + r; rows.push([y, x0, x1, u]);
       for (let x = x0; x <= x1; x++) { const dd = Math.min(x - x0, x1 - x); let c;
         if (dd === 0) c = u > .86 ? 'O' : 'R';
-        else if (u < .64) c = 'O';
-        else c = (dd >= 2 && u > .76) ? 'W' : 'Y';
+        else if (u < .66) c = 'O';
+        else { const dc = Math.abs(x - Math.round(xc)); c = dc === 0 && u > .8 ? 'W' : dc <= 1 ? 'Y' : 'O'; }
         set(x, y, FL[c]); } }
     /* las lenguas de los lados y la chispa de arriba (cambian con ph; talk: más) */
     if (Fh > 5) { const lk = [[.32, -1], [.5, 1], [.28, 1], [.45, -1]][ph], R_ = rows[Math.min(rows.length - 1, Math.round(lk[0] * Fh))]; if (R_) { const xx = lk[1] < 0 ? R_[1] - 1 : R_[2] + 1; set(xx, R_[0], FL.R); set(xx + lk[1], R_[0] - 1, FL.R); }
