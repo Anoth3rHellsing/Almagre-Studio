@@ -67,8 +67,10 @@ function teCarpet(w, h) { const T = tex(w, h, .7), g = T.g, r = mulberry32(901);
   texDesgaste(T, { seed: 906, ao: [0, 0, 60, 60], aoA: .4, manchas: 10, manchaR: 26, manchaCol: [60, 20, 20], grano: .15 });
   return T; }
 /* las tablas del escenario: cada tabla con su veta (woodGrain) y su testa, rozaduras de los ensayos, polvo pisado y las marcas de cinta de colores */
+/* las tablas del escenario, a lo ancho (las juntas largas quedan horizontales en pantalla: con la cámara rasante sobre las tablas no salen
+   en dientes): cada tabla con su veta (woodGrain), su testa y sus clavos, rozaduras de los ensayos, polvo pisado y las marcas de cinta */
 function teBoards(w, h) { const T = tex(w, h, .7), g = T.g, r = mulberry32(902); g.fillStyle = 'rgb(40,26,18)'; g.fillRect(0, 0, w, h);
-  for (let x = 0; x < w; x += 24) { let y = -r() * 300; while (y < h) { const L = 220 + r() * 260, c = shc([112, 78, 50], (r() - .5) * .22); g.save(); g.translate(x + 23.2, Math.max(0, y)); g.rotate(PI / 2); woodGrain(g, 0, 0, Math.min(y + L, h) - Math.max(0, y) - 1.4, 22.4, c, r, { gap: 1.6, wave: 1.4, nk: 1 }); g.restore(); g.fillStyle = 'rgba(255,230,200,.12)'; g.fillRect(x + 1, Math.max(0, y), 1, L); y += L; } g.fillStyle = 'rgba(30,18,10,.6)'; g.fillRect(x, 0, 1.4, h); }
+  for (let y = 0; y < h; y += 24) { let x = -r() * 300; while (x < w) { const L = 220 + r() * 260, c = shc([118, 82, 52], (r() - .5) * .34), x0 = Math.max(0, x); woodGrain(g, x0, y + 1.4, Math.min(x + L, w) - x0 - 1.4, 22.6, c, r, { gap: 2.4, wave: 1.4, nk: 1 }); g.fillStyle = 'rgba(255,230,200,.16)'; g.fillRect(x0, y + 1.6, L, 1); g.fillStyle = 'rgba(20,10,6,.75)'; g.fillRect(x + L - 1.4, y, 1.6, 24); for (const xx of [x + 6, x + L - 8]) for (const yy of [y + 6, y + 17]) { g.fillStyle = 'rgba(30,20,14,.7)'; g.fillRect(xx, yy, 1.6, 1.6); } x += L; } g.fillStyle = 'rgba(20,10,6,.8)'; g.fillRect(0, y, w, 1.6); }
   for (let i = 0; i < 220; i++) { const x = r() * w, y = r() * h, L = 6 + r() * 40; g.strokeStyle = `rgba(${r() < .5 ? '240,220,190' : '30,18,10'},${.08 + r() * .14})`; g.lineWidth = .5 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * L, y + (r() - .5) * L * .4); g.stroke(); }
   for (let i = 0; i < 60; i++) { g.fillStyle = cssc(pick3(r, [[250, 210, 60], [240, 240, 240], [90, 200, 250], [240, 90, 90]]), .75); const x = r() * w, y = r() * h; g.fillRect(x, y, 10, 2.5); if (r() < .4) g.fillRect(x + 4, y - 4, 2.5, 10); }   // marcas de cinta de los ensayos
   texDesgaste(T, { seed: 907, ao: [0, 0, 30, 30], aoA: .3, mugre: 30, mugreA: .25, manchas: 8, manchaR: 40, manchaCol: [40, 30, 24], grano: .12 });
@@ -160,14 +162,14 @@ function teHeads() { const out = []; for (let v = 0; v < 8; v++) { const S = spr
   if (v % 4 === 1) { g.beginPath(); g.moveTo(-6, -hh * .5 - 28); g.lineTo(0, -hh * .5 - 46); g.lineTo(6, -hh * .5 - 28); g.fill(); }   // antena, rabito, coleta…
   out.push(S); } return out; }
 function teatroPaint() {
-  TEX.wall = teWallPaint(1600, 1400, 911, [124, 26, 38]); TEX.wallS = teWallPaint(1600, 1400, 912, [104, 20, 32]); TEX.carpet = teCarpet(1600, 1400); TEX.boards = teBoards(1600, 1300);
+  TEX.wall = teWallPaint(1600, 1400, 911, [124, 26, 38]); TEX.wallS = teWallPaint(1600, 1400, 912, [104, 20, 32]); TEX.carpet = teCarpet(1600, 1400); TEX.boards = teBoards(2800, 1310);
   TEX.ceil = matPlaster(1600, 1600, { seed: 913, c: [214, 190, 150], cracks: 0 }); TEX.velvet = teVelvet(); TEX.frame = teFrame(); TEX.seat = teSeatBack(); TEX.seatF = teSeatFront();
   TEX.chand = teChandelier(); TEX.sconce = teSconce(); TEX.ring = teRing(); TEX.heads = teHeads(); TEX.black = matPlaster(800, 800, { seed: 914, c: [24, 22, 26], cracks: 0 });
   /* los muebles de bastidores: la mesa de utilería de madera vieja y la del regidor de chapa pintada, con su roce y su mugre */
   TEX.mesaU = texDesgaste(matWood(220, 80, { seed: 916, c: [92, 66, 50], plank: 20, scratch: 30, d: 1.2 }), { seed: 917, ao: [6, 10, 8, 8], mugre: 24, rozaduras: { y: 6, h: 14, n: 30 }, grano: .1 });
   TEX.mesaR = texDesgaste(matMetalPanel(240, 100, { seed: 918, c: [58, 56, 66], pw: 80, ph: 50, d: 1.2 }), { seed: 919, ao: [6, 10, 8, 8], mugre: 30, grano: .1 });
   TEX.fog = sprBlur((() => { const S = spr([-200, -80, 200, 80], .5); S.g.fillStyle = 'rgba(255,255,255,.55)'; S.g.beginPath(); S.g.ellipse(0, 0, 170, 56, 0, 0, TAU); S.g.fill(); return S; })(), 8);
-  TEX.scr = tex(880, 360, 1.1);
+  TEX.scr = tex(880, 360, 1.1); TEX.led = teLedMask(); TEX.flight = teFlightTex(); TEX.telonB = teTelonRev();
   /* el techo pintado: un cielo con nubes y un anillo de oro */
   { const g = TEX.ceil.g; const gr = g.createRadialGradient(800, 800, 100, 800, 800, 800); gr.addColorStop(0, 'rgba(140,180,230,.9)'); gr.addColorStop(.6, 'rgba(200,214,236,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 1600, 1600);
     g.strokeStyle = 'rgb(196,150,70)'; g.lineWidth = 30; g.beginPath(); g.arc(800, 800, 640, 0, TAU); g.stroke(); g.lineWidth = 8; g.beginPath(); g.arc(800, 800, 560, 0, TAU); g.stroke();
@@ -401,6 +403,77 @@ function teBoxes(t, sx, people) {
     for (const [za, zb] of [[B.z0, B.z0 + 70], [B.z1 - 70, B.z1]]) { const C = poly3([[x, ys - 330, za], [x, ys - 330, zb], [x, ys - 120, sx < 0 ? za : zb], [x, ys - 120, sx < 0 ? za : zb]]); if (C) { ctx.fillStyle = 'rgb(140,22,36)'; ctx.fill(C); } }
   });
 }
+/* ---------- lo que ve quien pisa las tablas (la cámara del juego sobre el escenario) y quien espera entre bambalinas ---------- */
+/* la máscara de la pantalla LED (mismo encuadre que TEX.scr): las juntas de las cabinas de 50 cm, cada cabina con su tono, dos apagadas,
+   una columna de píxeles muerta y los tornillos de las esquinas; se pega encima del programa con un drawImage */
+function teLedMask() { const w = 880, h = 360, T = tex(w, h, 1.1), g = T.g, r = mulberry32(931), cw = w / 44, ch = h / 17.8;
+  for (let j = 0; j < 18; j++) for (let i = 0; i < 44; i++) { const v = r(), dead = (i === 31 && j === 4) || (i === 9 && j === 13); g.fillStyle = dead ? 'rgba(0,0,0,.42)' : v < .5 ? `rgba(0,0,0,${v * .12})` : `rgba(255,255,255,${(v - .5) * .05})`; g.fillRect(i * cw, j * ch, cw, ch); }
+  g.fillStyle = 'rgba(0,0,0,.45)'; for (let i = 0; i <= 44; i++) g.fillRect(i * cw - .5, 0, 1, h); for (let j = 0; j <= 18; j++) g.fillRect(0, j * ch - .5, w, 1);
+  g.fillStyle = 'rgba(140,140,150,.35)'; for (let i = 0; i <= 44; i += 2) for (let j = 0; j <= 18; j += 2) g.fillRect(i * cw - 1, j * ch - 1, 2, 2);
+  g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(cw * 22.4, 0, .8, h); g.fillStyle = 'rgba(255,60,200,.35)'; g.fillRect(cw * 37.7, ch * 6, .7, ch * 5);
+  return T; }
+/* la cara de una caja de flete: contrachapado negro con su veta, perfil de aluminio, cantoneras de bola, cierres de mariposa, el estarcido del
+   teatro y la cinta con lo que lleva dentro, escrita a rotulador */
+function teFlightTex() { const T = tex(120, 80, 2), g = T.g, r = mulberry32(932); g.fillStyle = 'rgb(30,30,34)'; g.fillRect(0, 0, 120, 80);
+  for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${r() * .06})`; g.fillRect(r() * 120, r() * 80, 2 + r() * 14, .6); }
+  for (const [x, y, w2, h2] of [[0, 0, 120, 4], [0, 76, 120, 4], [0, 0, 4, 80], [116, 0, 4, 80], [0, 38, 120, 3]]) { const gr = g.createLinearGradient(x, y, x + (w2 < h2 ? w2 : 0), y + (w2 < h2 ? 0 : h2)); gr.addColorStop(0, 'rgb(220,224,228)'); gr.addColorStop(1, 'rgb(110,114,120)'); g.fillStyle = gr; g.fillRect(x, y, w2, h2); }
+  for (const [x, y] of [[4, 4], [116, 4], [4, 76], [116, 76]]) { g.fillStyle = 'rgb(150,154,160)'; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - 1.5, y - 1.5, 1.6, 0, TAU); g.fill(); }
+  for (const x of [26, 94]) { g.fillStyle = 'rgb(176,180,186)'; g.fillRect(x - 6, 33, 12, 13); g.fillStyle = 'rgb(90,94,100)'; g.beginPath(); g.arc(x, 40, 3.2, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(236,232,220,.85)'; g.font = '700 9px "Space Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TEATRO PRINCIPAL', 60, 18);
+  g.save(); g.translate(60, 60); g.rotate(-.04); g.fillStyle = 'rgb(232,228,214)'; g.fillRect(-34, -6, 68, 12); g.fillStyle = 'rgb(30,30,60)'; g.font = '700 8px "Caveat", cursive'; g.fillText('FOCOS · VARA 2', 0, 1); g.restore();
+  for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(200,200,206,${.1 + r() * .2})`; g.lineWidth = .6; const x = r() * 120, y = 6 + r() * 68; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 4 + r() * 12, y + (r() - .5) * 3); g.stroke(); }
+  return T; }
+/* una caja de flete (centro x, z; ancho w, fondo d, alto h) apoyada en y0, con su sombra si va en el suelo */
+function teFlight(x, z, w, d, h, y0 = 0) { if (z - d / 2 - CAM.z < 20) return; const B = { x0: x - w / 2, x1: x + w / 2, y0: y0 - h, y1: y0, z0: z - d / 2, z1: z + d / 2 }; if (!y0) sombraContacto(B.x0, B.x1, B.z0, B.z1, { r: 18, a: .6 }); box3(B, { front: TEX.flight, top: [44, 44, 50], left: [24, 24, 28], right: [24, 24, 28] });
+  if (CAM.y < B.y0) { const a = PJ(B.x0, B.y0, B.z0), b = PJ(B.x1, B.y0, B.z0); ctx.fillStyle = 'rgba(220,224,228,.6)'; ctx.fillRect(a[0], a[1] - Math.max(.5 / U, PS(B.z0)), b[0] - a[0], Math.max(.5 / U, 1.5 * PS(B.z0))); } }
+/* cables por el suelo (y): polilíneas [[x, z]…], cada una con su color; la cinta americana que los sujeta cada tanto */
+function teCables(lista, y = 0) { for (const [pts, col] of lista) { for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1]; if (Math.max(z0, z1) - CAM.z < 20) continue; const a = PJ(x0, y - .6, Math.max(z0, CAM.z + 20)), b = PJ(x1, y - .6, Math.max(z1, CAM.z + 20)), s = PS((z0 + z1) / 2);
+      ctx.lineCap = 'round'; ctx.strokeStyle = cssc(shc(col, -.4)); ctx.lineWidth = Math.max(.6 / U, 3 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1] + .6 * s); ctx.lineTo(b[0], b[1] + .6 * s); ctx.stroke(); ctx.strokeStyle = cssc(col); ctx.lineWidth = Math.max(.5 / U, 2.2 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.strokeStyle = cssc(shc(col, .5), .5); ctx.lineWidth = Math.max(.4 / U, .6 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1] - .5 * s); ctx.lineTo(b[0], b[1] - .5 * s); ctx.stroke();
+      if (i % 2 === 0) { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, Q = poly3([[mx - 7, y - .8, mz + 5], [mx + 7, y - .8, mz + 5], [mx + 7, y - .8, mz - 5], [mx - 7, y - .8, mz - 5]]); if (Q) { ctx.fillStyle = 'rgba(176,176,182,.92)'; ctx.fill(Q); } } } } ctx.lineCap = 'butt'; }
+/* marcas de cinta en el suelo: [x, z, tipo ('T' | 'X' | 'L' | 'flecha'), color, giro]; las fosforescentes brillan en la penumbra */
+function teMarcas(lista, y = 0) { for (const [x, z, k, col, a = 0] of lista) { if (z - CAM.z < 30) continue; const ca = Math.cos(a), sa = Math.sin(a), R = (u, v) => [x + u * ca - v * sa, y - .5, z + u * sa + v * ca], q = (u0, v0, u1, v1) => { const P = poly3([R(u0, v1), R(u1, v1), R(u1, v0), R(u0, v0)]); if (P) ctx.fill(P); };
+  ctx.fillStyle = cssc(col, .9); if (k === 'T') { q(-12, -2.5, 12, 2.5); q(-2.5, -14, 2.5, 0); } else if (k === 'X') { const P = poly3([R(-10, -12), R(-6, -12), R(10, 12), R(6, 12)]), P2 = poly3([R(6, -12), R(10, -12), R(-6, 12), R(-10, 12)]); if (P) ctx.fill(P); if (P2) ctx.fill(P2); } else if (k === 'L') { q(-12, -2.5, 12, 2.5); q(-12, -2.5, -7, 14); }
+  else { const P = poly3([R(-4, -16), R(4, -16), R(4, 2), R(10, 2), R(0, 16), R(-10, 2), R(-4, 2)]); if (P) { ctx.fill(P); const c = PJ(x, y, z); LGF(c[0], c[1], 22 * PS(z), col.join(','), .35); } } } }
+/* lo que hay en las tablas del escenario (y TE.SY): las marcas de los ensayos, los cables de la pantalla y la trampilla */
+const TE_MARCAS = [[-300, 1950, 'T', [250, 210, 60]], [300, 1950, 'T', [90, 200, 250]], [0, 1880, 'X', [240, 240, 240]], [-520, 2300, 'L', [240, 90, 90]], [520, 2350, 'L', [240, 90, 90], PI / 2], [-150, 2500, 'T', [250, 210, 60]], [180, 2520, 'X', [150, 240, 120]],
+  [0, 2600, 'T', [240, 240, 240]], [-640, 2080, 'flecha', [190, 255, 140], -PI / 2], [640, 2080, 'flecha', [190, 255, 140], PI / 2], [420, 1830, 'X', [240, 140, 200]]];
+const TE_CABLES = [[[[-900, 2655], [-1000, 2560], [-1150, 2490], [-1400, 2470]], [56, 56, 62]], [[[700, 2655], [820, 2600], [1000, 2585], [1400, 2560]], [200, 110, 40]], [[[-200, 2655], [-260, 2610], [-500, 2590], [-760, 2620], [-1050, 2640]], [40, 40, 46]]];
+/* entre bambalinas (y 0): el cable del regidor, la alargadera naranja, las marcas y las flechas fosforescentes hacia la escena */
+const TE_CABLESB = [[[[-1020, 860], [-900, 985], [-500, 1012], [0, 1002], [500, 994], [900, 1010], [1280, 1000]], [40, 40, 46]], [[[-1500, 640], [-1300, 690], [-1160, 760], [-1060, 790]], [200, 110, 40]]];
+const TE_MARCASB = [[-300, 760, 'T', [250, 210, 60]], [150, 820, 'X', [240, 240, 240]], [420, 700, 'L', [90, 200, 250]], [-620, 900, 'T', [240, 90, 90]], [0, 1058, 'X', [240, 240, 240]], [-960, 760, 'flecha', [190, 255, 140], -PI / 2], [960, 760, 'flecha', [190, 255, 140], PI / 2], [640, 600, 'T', [150, 240, 120]]];
+const TE_FLIGHT = [[-560, 1040, 130, 56, 74, 0], [-556, 1040, 96, 46, 44, -74], [-390, 1050, 84, 48, 58, 0], [520, 1036, 140, 60, 82, 0], [690, 1050, 72, 46, 52, 0]];
+function tePisoEscena(t) { const y = TE.SY;
+  /* las roderas del carro del piano y las rozaduras de los ensayos */ ctx.save(); ctx.lineCap = 'round'; for (const dx of [-40, 40]) { const pts = []; for (let k = 0; k <= 12; k++) { const u = k / 12, x = lerp(900, -300, u) + dx + Math.sin(u * PI) * 160, z = lerp(2560, 1990, u); if (z - CAM.z > 30) pts.push([PJ(x, y - .4, z), PS(z)]); }
+    for (let k = 0; k < pts.length - 1; k++) { ctx.strokeStyle = 'rgba(20,12,8,.32)'; ctx.lineWidth = Math.max(.5 / U, 3 * pts[k][1]); ctx.beginPath(); ctx.moveTo(pts[k][0][0], pts[k][0][1]); ctx.lineTo(pts[k + 1][0][0], pts[k + 1][0][1]); ctx.stroke(); } }
+  for (let i = 0; i < 18; i++) { const x = (hsh(i, 51) - .5) * 1600, z = 1820 + hsh(i, 52) * 820, L = 20 + hsh(i, 53) * 60, a = (hsh(i, 54) - .5) * .8; if (z - CAM.z < 40) continue; const p = PJ(x, y - .4, z), q = PJ(x + Math.cos(a) * L, y - .4, z + Math.sin(a) * L * .4); ctx.strokeStyle = hsh(i, 55) < .6 ? 'rgba(20,12,8,.3)' : 'rgba(255,236,210,.18)'; ctx.lineWidth = Math.max(.5 / U, 1.2 * PS(z)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } ctx.restore();
+  /* la trampilla: la junta oscura alrededor, la tapa algo más clara, las bisagras de latón y la argolla embutida */
+  { const x0 = -110, x1 = 110, z0 = 2080, z1 = 2260, Q = (a, b, c, d, col) => { const P = poly3([[a, y - .5, d], [b, y - .5, d], [b, y - .5, c], [a, y - .5, c]]); if (P) { ctx.fillStyle = col; ctx.fill(P); } };
+    Q(x0, x1, z0, z1, 'rgba(255,230,190,.07)'); Q(x0 - 2, x1 + 2, z1, z1 + 2.5, 'rgba(12,6,4,.85)'); Q(x0 - 2, x1 + 2, z0 - 2.5, z0, 'rgba(12,6,4,.85)'); Q(x0 - 2.5, x0, z0, z1, 'rgba(12,6,4,.85)'); Q(x1, x1 + 2.5, z0, z1, 'rgba(12,6,4,.85)'); Q(x0, x1, z0, z0 + 1.2, 'rgba(255,236,210,.25)');
+    for (const hx of [-70, 70]) { Q(hx - 9, hx + 9, z1 - 4, z1 + 4, 'rgb(170,130,60)'); Q(hx - 9, hx + 9, z1 - 4, z1 - 2.5, 'rgba(255,240,200,.6)'); }
+    const c = PJ(0, y - .5, z0 + 16), s = PS(z0 + 16); ctx.fillStyle = 'rgba(10,6,4,.8)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], 9 * s, 2.6 * s, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(196,150,70)'; ctx.lineWidth = Math.max(.5 / U, 1.4 * s); ctx.beginPath(); ctx.ellipse(c[0], c[1] - .4 * s, 6 * s, 1.8 * s, 0, 0, TAU); ctx.stroke(); }
+  teMarcas(TE_MARCAS, y); teCables(TE_CABLES, y); }
+/* la tarima negra de la pantalla con su cinta de peligro, las torres de celosía que la sujetan y el reflejo de la pantalla en las tablas */
+function teTarima(t, r, on) { const T = TEX.scr, base = r[1] + r[3];
+  if (on && TE.ZB - CAM.z > 200) { ctx.save(); ctx.beginPath(); ctx.rect(r[0], base, r[2], r[3] * .1); ctx.clip(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .16; ctx.translate(0, 2 * base); ctx.scale(1, -1); ctx.drawImage(T.c, r[0], r[1], r[2], r[3]); ctx.restore(); T0(); }
+  for (const sx of [-1, 1]) { const x = sx * 1150; for (const dx of [-15, 15]) cil3([x + dx, TE.SY, 2690], [x + dx, -1050, 2690], 2.6, [150, 150, 158], { shine: 1 }); const s = PS(2690); ctx.strokeStyle = 'rgba(150,150,158,.8)'; ctx.lineWidth = Math.max(.5 / U, 1.2 * s); ctx.beginPath(); for (let y = TE.SY, k = 0; y > -1050; y -= 30, k++) { const a = PJ(x + (k % 2 ? -15 : 15), y, 2690), b = PJ(x + (k % 2 ? 15 : -15), y - 30, 2690); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke(); }
+  const B = { x0: -1120, x1: 1120, y0: TE.SY - 30, y1: TE.SY, z0: 2655, z1: 2700 }; sombraContacto(B.x0, B.x1, B.z0, B.z1, { y: TE.SY, r: 20, a: .5 }); box3(B, { front: [26, 26, 30], top: [52, 52, 58] });
+  const a = PJ(B.x0, B.y0, B.z0), b = PJ(B.x1, B.y0 + 6, B.z0); if (b[1] - a[1] > .3) { ctx.save(); ctx.beginPath(); ctx.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.clip(); ctx.fillStyle = 'rgb(230,190,40)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(24,24,26)'; const st = Math.max(2, 10 * PS(B.z0)), hh = b[1] - a[1]; ctx.beginPath(); for (let x = a[0] - hh; x < b[0]; x += st * 2) { ctx.moveTo(x, b[1]); ctx.lineTo(x + st, b[1]); ctx.lineTo(x + st + hh, a[1]); ctx.lineTo(x + hh, a[1]); } ctx.fill(); ctx.restore(); }
+  if (on) { const c = PJ(0, TE.SY, B.z0); LGT(c[0], c[1], 900 * PS(B.z0), '190,170,255', .12); } }
+/* el revés del telón visto entre bambalinas (2100 × 880 cm), horneado una vez: terciopelo, la penumbra, los pliegues con su cresta y su valle
+   y la sombra de arriba (pintado en cada cuadro eran cuatro pasadas a pantalla completa) */
+function teTelonRev() { const w = 1400, h = 587, T = tex(w, h, 1.1), g = T.g; g.drawImage(TEX.velvet.c, 0, 0, w, h); g.fillStyle = 'rgba(30,0,8,.5)'; g.fillRect(0, 0, w, h);
+  const n = 30, gf = g.createLinearGradient(0, 0, w, 0); for (let k = 0; k <= n * 3; k++) { const f = k / (n * 3), v = Math.sin(f * n * TAU + Math.sin(f * 7) * .8); gf.addColorStop(f, v > 0 ? `rgba(255,130,140,${v * .1})` : `rgba(0,0,0,${-v * .55})`); } g.fillStyle = gf; g.fillRect(0, 0, w, h);
+  const gv = g.createLinearGradient(0, 0, 0, h); gv.addColorStop(0, 'rgba(0,0,0,.5)'); gv.addColorStop(.6, 'rgba(0,0,0,0)'); g.fillStyle = gv; g.fillRect(0, 0, w, h * .6); return T; }
+/* el haz de un foco colgado en el aire (L como en conoLuz): un solo trapecio con degradado en «screen»; conoVol pinta tres envolventes
+   y con la cámara cerca de los conos costaba diez veces más */
+function teHaz(L) { const k = (L.k ?? 1) * (L.vol ?? .2); if (k < .004 || L.z - CAM.z < 30) return; const a = PJ(L.x, L.y, L.z), b = PJ(L.x, L.yf ?? 0, L.z), s = PS(L.z), r0 = L.r0 * s, r1 = L.rf * s * .9;
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, cssc(L.col, Math.min(1, k * 1.6))); g.addColorStop(.55, cssc(L.col, k * .6)); g.addColorStop(1, cssc(L.col, k * .25)); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(a[0] - r0, a[1]); ctx.lineTo(a[0] + r0, a[1]); ctx.lineTo(b[0] + r1, b[1]); ctx.lineTo(b[0] - r1, b[1]); ctx.closePath(); ctx.fill(); ctx.restore(); }
+/* el polvo que flota sobre las tablas y brilla dentro de los haces de la vara (volIn); dos franjas de profundidad */
+function tePolvoEscena(t) { const motes = dustAmbient(t, { x0: -800, x1: 800, y0: -820, y1: TE.SY - 6, z0: 1800, z1: 2640 }, 150, 31);
+  for (const [za, zb] of [[1700, 2100], [2100, 2700]]) put((za + zb) / 2 + .3, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter';
+    for (const m of motes) { if (m.z < za || m.z >= zb || m.z - CAM.z < 40) continue; const v = volIn([m.x, m.y, m.z]), al = (.03 + (v ? Math.min(1, v.k) * .9 : 0)) * (.6 + .4 * Math.sin(t * 3 + m.tw * 30)); if (al < .025) continue; const p = toPx(PJ(m.x, m.y, m.z)), rr = Math.max(.6, m.r * PS(m.z) * U); ctx.fillStyle = cssc(v ? v.col : [220, 210, 230], clamp(al)); ctx.fillRect(p[0] - rr, p[1] - rr, rr * 2, rr * 2); }
+    ctx.restore(); T0(); }); }
 /* ---------- piezas con cuerpo de la sala (las usan las dos vistas) ---------- */
 /* las cenefas doradas del pasillo central de la moqueta (franjas en el suelo, de z0 a z1) */
 function teCenefas(z0, z1) { for (const x of [-170, 166]) { const P = poly3([[x, -.3, z1], [x + 4, -.3, z1], [x + 4, -.3, z0], [x, -.3, z0]]); if (P) { ctx.fillStyle = 'rgba(206,160,84,.85)'; ctx.fill(P); } const Q = poly3([[x + (x < 0 ? 8 : -4), -.3, z1], [x + (x < 0 ? 9.5 : -2.5), -.3, z1], [x + (x < 0 ? 9.5 : -2.5), -.3, z0], [x + (x < 0 ? 8 : -4), -.3, z0]]); if (Q) { ctx.fillStyle = 'rgba(206,160,84,.45)'; ctx.fill(Q); } } }
@@ -427,9 +500,12 @@ function drawTeatro(t, o = {}) {
   teCenefas(TE.ZBACK, TE.PIT.z0); teMolduras([[-TE.HX, TE.ZBACK], [-TE.HX, TE.ZS - 21]], [[TE.HX, TE.ZS - 21], [TE.HX, TE.ZBACK]]);
   /* el escenario por dentro (fondo): suelo de tablas, pared negra, pantalla, varas, patas */
   vplane(TEX.black, [-1400, TE.ZB + 10], [1400, TE.ZB + 10], TE.PT - 300, TE.SY);
-  hplane(TEX.boards, -1400, 1400, TE.ZS, TE.ZB + 10, TE.SY);
-  { const C = TE.CYC, r = teRect(C.x0, C.y0, C.x1, C.y1, TE.ZB); const T = TEX.scr; T.g.save(); T.g.setTransform(T.d, 0, 0, T.d, 0, 0); if (o.screenK) { T.g.heartK = o.screenK.heart; T.g.clockS = o.screenK.clock; } teScreen(t, o.screen ?? 'off', T.g, T.w, T.h); T.g.restore();
-    ctx.drawImage(T.c, r[0], r[1], r[2], r[3]); ctx.strokeStyle = 'rgb(30,30,34)'; ctx.lineWidth = Math.max(1, 6 * PS(TE.ZB)); ctx.strokeRect(r[0], r[1], r[2], r[3]);
+  hplane(TEX.boards, -1400, 1400, TE.ZS, TE.ZB + 10, TE.SY); tePisoEscena(t);
+  /* con la cámara sobre las tablas (el juego): los haces de la vara de atrás bajan al escenario, con su charco y el polvo dentro */
+  const enEscena = CAM.z > TE.ZS - 200, WB = enEscena ? [-400, 0, 400].map(x => ({ x, y: -860, z: TE.TRUSS[1], r0: 14, rf: 230, yf: TE.SY, col: wash.col, k: .6 * clamp(wash.k) * (.35 + .65 * cur), vol: .34, glow: 80 })) : [];
+  for (const L of WB) conoLuz(L); if (enEscena) tePolvoEscena(t);
+  { const C = TE.CYC, r = teRect(C.x0, C.y0, C.x1, C.y1, TE.ZB); const T = TEX.scr; T.g.save(); T.g.setTransform(T.d, 0, 0, T.d, 0, 0); if (o.screenK) { T.g.heartK = o.screenK.heart; T.g.clockS = o.screenK.clock; } teScreen(t, o.screen ?? 'off', T.g, T.w, T.h); T.g.drawImage(TEX.led.c, 0, 0, T.w, T.h); T.g.restore();
+    ctx.drawImage(T.c, r[0], r[1], r[2], r[3]); ctx.strokeStyle = 'rgb(30,30,34)'; ctx.lineWidth = Math.max(1, 6 * PS(TE.ZB)); ctx.strokeRect(r[0], r[1], r[2], r[3]); teTarima(t, r, (o.screen ?? 'off') !== 'off');
     if ((o.screen ?? 'off') !== 'off') { teHoleRect(r[0], r[1], r[0] + r[2], r[1] + r[3], .85, 10); LGT(r[0] + r[2] / 2, r[1] + r[3] * .7, r[2] * .55, o.screenGlow || '200,180,255', .35); } }
   for (const z of TE.TRUSS) put(z, () => teTruss(t, z, o.truss ? x => o.truss(x, z) : null));
   teLegs();
@@ -471,6 +547,9 @@ function drawTeatro(t, o = {}) {
   flush();
   /* después de lo sólido: humo, la oscuridad de la sala y lo que brilla en ella */
   if (o.fx0) o.fx0(t);
+  for (const L of WB) teHaz(L);
+  /* sobre las tablas, la luz de las candilejas sube desde el borde del escenario (abajo del cuadro) */
+  if (enEscena && (o.foot ?? 1) > .02) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(0, H, 0, H * .74); g.addColorStop(0, `rgba(255,200,130,${.18 * (o.foot ?? 1)})`); g.addColorStop(1, 'rgba(255,200,130,0)'); ctx.fillStyle = g; ctx.fillRect(0, H * .74, W, H * .26); ctx.restore(); T0(); }
   if (o.follow) teFollow(t, ...o.follow);
   lightsComp(0);   // la luz antes que el velo: así la oscuridad de la sala también apaga su resplandor (si no, las butacas quedan lechosas)
   teVeil(lerp(.86, 0, house) * (o.dark ?? 1));
@@ -543,13 +622,23 @@ function drawBastidores(t, o = {}) {
   /* las luces de trabajo azules del peine: un cono que llega al suelo y deja su charco */ const WL = [[-700, 400], [700, 400], [0, 900]].map(([x, z], i) => ({ x, y: -1000, z, r0: 18, rf: 300, yf: 0, col: [110, 140, 220], k: .42 * parpadeo(t, 7 + i, 'bombilla'), vol: .14, glow: 120 }));
   for (const L of WL) conoLuz(L);
   /* el revés del telón: terciopelo más oscuro, sus costuras y la luz de la sala por abajo */
-  { const r = teRect(-1050, -880, 1050, 0, 1100); ctx.drawImage(TEX.velvet.c, ...r); ctx.fillStyle = 'rgba(30,0,8,.55)'; ctx.fillRect(...r); const g = ctx.createLinearGradient(r[0], 0, r[0] + r[2], 0); for (let k = 0; k <= 24; k++) g.addColorStop(k / 24, k % 2 ? 'rgba(0,0,0,.35)' : 'rgba(255,120,130,.06)'); ctx.fillStyle = g; ctx.fillRect(...r);
+  { const r = teRect(-1050, -880, 1050, 0, 1100); ctx.drawImage(TEX.telonB.c, ...r);
+    /* el resplandor de la sala que sube por el bajo de los pliegues */ if (murmur > .01) { const y0 = r[1] + r[3] * .88, gv = ctx.createLinearGradient(0, y0, 0, r[1] + r[3]); gv.addColorStop(0, 'rgba(255,170,110,0)'); gv.addColorStop(1, `rgba(255,190,130,${.22 * murmur})`); ctx.fillStyle = gv; ctx.fillRect(r[0], y0, r[2], r[3] * .12); }
     const m = PJ(0, -8, 1099); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(m[0] - 2 * PS(1100), r[1], 4 * PS(1100), r[3]);
     const lk = teRect(-1050, -14, 1050, 0, 1098); const lg = ctx.createLinearGradient(0, lk[1], 0, lk[1] + lk[3]); lg.addColorStop(0, 'rgba(255,200,130,0)'); lg.addColorStop(1, `rgba(255,214,150,${.7 * murmur})`); ctx.fillStyle = lg; ctx.fillRect(...lk);
-    teHoleRect(lk[0], lk[1] - 20, lk[0] + lk[2], lk[1] + lk[3], .5 * murmur, 30); for (let x = -900; x <= 900; x += 300) { const p = PJ(x, -10, 1090); LGT(p[0], p[1], 260 * PS(1090), '255,200,130', .3 * murmur); } }
+    teHoleRect(lk[0], lk[1] - 20, lk[0] + lk[2], lk[1] + lk[3], .5 * murmur, 30); for (let x = -900; x <= 900; x += 300) { const p = PJ(x, -10, 1090); LGT(p[0], p[1], 260 * PS(1090), '255,200,130', .3 * murmur); }
+    /* el pie del telón arrastrando por las tablas: bolsas de terciopelo con su sombra; entre ellas se cuela la luz de la sala */
+    const hemS = new Path2D(), hemP = new Path2D(); for (let i = 0; i < 30; i++) { if (i % 4 === 3) continue; const xa = -1050 + i * 70, xb = xa + 70, d = 10 + hsh(i, 61) * 18, pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([lerp(xa, xb, u), -.6, 1100 - d * Math.sin(u * PI)]); } pts.push([xb, -.6, 1100], [xa, -.6, 1100]);
+      const sh = poly3(pts.map(([x, y, z]) => [x + 4, y + .2, z - 6])); if (sh) hemS.addPath(sh); const P = poly3(pts); if (P) hemP.addPath(P); }
+    { const a = PJ(0, 0, 1072), b = PJ(0, 0, 1100), gr = ctx.createLinearGradient(0, b[1], 0, a[1]); gr.addColorStop(0, 'rgb(70,10,20)'); gr.addColorStop(1, 'rgb(36,4,12)'); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill(hemS); ctx.fillStyle = gr; ctx.fill(hemP); }
+    /* la línea de telón (cinta blanca a trozos), las marcas, los cables con su cinta */
+    { const L = new Path2D(); for (let x = -1000; x < 1000; x += 60) { const P = poly3([[x, -.4, 1072], [x + 30, -.4, 1072], [x + 30, -.4, 1066], [x, -.4, 1066]]); if (P) L.addPath(P); } ctx.fillStyle = 'rgba(236,236,230,.75)'; ctx.fill(L); }
+    teMarcas(TE_MARCASB, 0); teCables(TE_CABLESB, 0); }
+  /* las cajas de flete delante del telón (detrás de la franja por donde se pasa) */
+  TE_FLIGHT.forEach(([x, z, w, d, h, y0], i) => put(z + d / 2 - (y0 ? 1e-3 * -y0 : 0) - i * 1e-4, () => teFlight(x, z, w, d, h, y0)));
   /* las patas negras y las varas del peine con sus cuerdas y sacos (lado derecho) */
   for (const [z, sx] of [[300, -1], [300, 1], [700, -1], [700, 1]]) put(z, () => { const r = teRect(sx < 0 ? -1500 : 1050, -1100, sx < 0 ? -1050 : 1500, 0, z); ctx.fillStyle = 'rgb(18,16,20)'; ctx.fillRect(...r); });
-  put(950, () => { const s = PS(950); for (let i = 0; i < 9; i++) { const x = 1300 + i * 18, a = PJ(x, -1100, 950), b = PJ(x, -60 - (i % 3) * 120, 950); ctx.strokeStyle = 'rgb(200,184,150)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.fillStyle = 'rgb(150,120,80)'; ctx.beginPath(); ctx.ellipse(b[0], b[1] + 10 * s, 9 * s, 14 * s, 0, 0, TAU); ctx.fill(); }
+  put(950, () => { const s = PS(950); for (let i = 0; i < 9; i++) { const x = 1300 + i * 18, yb = -60 - (i % 3) * 120, b = PJ(x, yb, 950); cil3([x, -1100, 950], [x, yb, 950], 1.2, [200, 184, 150], { shine: .6 }); const gs = ctx.createRadialGradient(b[0] - 3 * s, b[1] + 6 * s, 1, b[0], b[1] + 10 * s, 15 * s); gs.addColorStop(0, 'rgb(196,166,120)'); gs.addColorStop(1, 'rgb(110,86,56)'); ctx.fillStyle = gs; ctx.beginPath(); ctx.ellipse(b[0], b[1] + 10 * s, 9 * s, 14 * s, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(60,40,20,.6)'; ctx.lineWidth = Math.max(.5, s); ctx.beginPath(); ctx.moveTo(b[0] - 7 * s, b[1] + 2 * s); ctx.lineTo(b[0] + 7 * s, b[1] + 2 * s); ctx.stroke(); }
     for (const [x, n] of [[1320, 3], [1420, 2]]) { sombraContacto(x - 24, x + 24, 1000, 1030, { r: 10, a: .55 }); for (let k = 0; k < n; k++) box3({ x0: x - 22, x1: x + 22, y0: -10 - k * 10, y1: -k * 10 - .5, z0: 1002, z1: 1028 }, { front: [56, 56, 60], top: [86, 86, 92], left: [44, 44, 48] }); }
     const rail = teRect(1280, -110, 1480, -90, 950); ctx.fillStyle = 'rgb(90,70,50)'; ctx.fillRect(...rail); ctx.fillStyle = 'rgba(255,220,180,.25)'; ctx.fillRect(rail[0], rail[1], rail[2], Math.max(.5 / U, 2 * s)); for (let i = 0; i < 9; i++) { const p = PJ(1300 + i * 18, -116, 949); ctx.fillStyle = 'rgb(220,220,220)'; ctx.fillRect(p[0] - 1.5 * s, p[1] - 6 * s, 3 * s, 14 * s); } });
   /* la mesa del regidor: flexo, guion, luces de aviso (roja: espera; verde: ¡adentro!) */
@@ -582,7 +671,7 @@ function drawBastidores(t, o = {}) {
   if (o.items) o.items(put, t);
   flush();
   if (o.fx0) o.fx0(t);
-  for (const L of WL) conoVol(L);
+  for (const L of WL) teHaz(L);
   lightsComp(0);
   teVeil(.75, [8, 10, 22]);
   if (o.fx) o.fx(t);
