@@ -45,14 +45,17 @@ function cabinaPQ(t, x, z, o = {}) { const w = 50, d = 50, h = 250, azul = [40, 
   { const P = poly3([[x + w, -h + 14, z - d], [x + w + 44, -h + 14, z - d - 40], [x + w + 44, -6, z - d - 40], [x + w, -6, z - d]]); if (P) { ctx.fillStyle = 'rgba(190,215,240,.18)'; ctx.fill(P); ctx.strokeStyle = cssc(azul); ctx.lineWidth = Math.max(1, 4 * s); ctx.stroke(P);
       ctx.strokeStyle = cssc(azulD); ctx.lineWidth = Math.max(.6 / U, 3 * s); ctx.beginPath(); for (const yy of [-90, -170]) { const a = PJ(x + w, yy, z - d), b = PJ(x + w + 44, yy, z - d - 40); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke();
       const m = PJ(x + w + 40, -110, z - d - 36); ctx.fillStyle = 'rgb(200,200,206)'; ctx.fillRect(m[0] - 1.5 * s, m[1] - 8 * s, 3 * s, 16 * s); } } }
-/* el teléfono de baquelita sobre una mesa: en el mundo, con la base a la altura y. o.descolgado: el auricular levantado (en la mano de alguien);
+/* el teléfono de baquelita sobre una mesa (con su sombra y el brillo de la baquelita): en el mundo, con la base a la altura y. o.descolgado: el auricular levantado (en la mano de alguien);
    o.ring: tiembla; k: tamaño */
 function telefonoPQ(t, x, y, z, k = 1, o = {}) { const s = PS(z) * k, sh = o.ring ? Math.sin(t * 60) * 1.2 * s : 0, p = PJ(x, -y, z);
+  /* acabado: su sombra en la mesa y el brillo de la baquelita */ ctx.fillStyle = 'rgba(16,12,20,.3)'; ctx.beginPath(); ctx.ellipse(p[0] + 3 * s, p[1] + .5 * s, 19 * s, 3.4 * s, 0, 0, TAU); ctx.fill();
   ctx.save(); ctx.translate(p[0] + sh, p[1]);
-  ctx.fillStyle = 'rgb(26,26,30)'; ctx.beginPath(); ctx.moveTo(-16 * s, 0); ctx.lineTo(16 * s, 0); ctx.lineTo(12 * s, -14 * s); ctx.lineTo(-12 * s, -14 * s); ctx.closePath(); ctx.fill();
+  { const g = ctx.createLinearGradient(-16 * s, 0, 16 * s, 0); g.addColorStop(0, 'rgb(44,44,50)'); g.addColorStop(.3, 'rgb(30,30,34)'); g.addColorStop(1, 'rgb(16,16,20)'); ctx.fillStyle = g; } ctx.beginPath(); ctx.moveTo(-16 * s, 0); ctx.lineTo(16 * s, 0); ctx.lineTo(12 * s, -14 * s); ctx.lineTo(-12 * s, -14 * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(-11 * s, -13.4 * s, 9 * s, 1 * s); ctx.fillRect(-15 * s, -1.4 * s, 30 * s, .8 * s);
   ctx.fillStyle = 'rgb(214,214,220)'; ctx.beginPath(); ctx.arc(0, -7 * s, 6 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(30,30,36)'; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .3; ctx.beginPath(); ctx.arc(Math.cos(a) * 4 * s, -7 * s + Math.sin(a) * 4 * s, .9 * s, 0, TAU); ctx.fill(); }
   ctx.fillStyle = 'rgb(40,40,46)'; ctx.fillRect(-10 * s, -18 * s, 3 * s, 5 * s); ctx.fillRect(7 * s, -18 * s, 3 * s, 5 * s);
-  if (!o.descolgado) { ctx.fillStyle = 'rgb(20,20,24)'; ctx.beginPath(); ctx.roundRect(-17 * s, -22 * s, 34 * s, 6 * s, 3 * s); ctx.fill(); ctx.fillRect(-17 * s, -24 * s, 7 * s, 8 * s); ctx.fillRect(10 * s, -24 * s, 7 * s, 8 * s); }
+  if (!o.descolgado) { ctx.fillStyle = 'rgb(20,20,24)'; ctx.beginPath(); ctx.roundRect(-17 * s, -22 * s, 34 * s, 6 * s, 3 * s); ctx.fill(); ctx.fillRect(-17 * s, -24 * s, 7 * s, 8 * s); ctx.fillRect(10 * s, -24 * s, 7 * s, 8 * s); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(-12 * s, -21.6 * s, 22 * s, .9 * s); }
+  /* el tope del disco */ ctx.fillStyle = 'rgb(170,170,176)'; ctx.fillRect(4 * s, -4.4 * s, 2.4 * s, 1 * s);
   ctx.restore();
   /* el cordón hasta la mano de quien habla */ if (o.descolgado && o.mano) { const a = [p[0] + 14 * s, p[1] - 10 * s], b = PJ(o.mano[0], -o.mano[1], o.mano[2]); ctx.strokeStyle = 'rgb(30,30,36)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); for (let i = 0; i <= 24; i++) { const u = i / 24, px = lerp(a[0], b[0], u) + Math.sin(u * 30) * 2.4 * s, py = lerp(a[1], b[1], u) + Math.sin(u * PI) * 16 * s; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); } }
 /* el auricular en la mano de un personaje (sobre su sprite, a la altura de la cara) */
