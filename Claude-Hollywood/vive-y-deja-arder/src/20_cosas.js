@@ -87,7 +87,7 @@ function incendioOC(t, x, z, o = {}) { if (z - CAM.z < 40) return null; const k 
   const yW = PJ(x, agua, z)[1], clipW = (g) => { if (o.agua === undefined && hun < .001) return; g.beginPath(); g.rect(-SW * 2, -6000, SW * 4, yW + 6000); g.clip(); };
   const res = { cabeza: [x + sway * .9 * hE, -.9 * hE + sink, z], manoL: manoIncendioOC(x, z, o, -1), manoR: manoIncendioOC(x, z, o, 1) };
   /* el humo negro que sube (detrás de todo) */
-  const SK = OCX.skip || {}; if (!SK.humo) humoGE(t, x + sway * hE, -hE * .85 + sink, z + 40, hE * .55, hE * 1.5, .9 * k * (1 - hun * .7), 41, [24, 18, 20], Math.round(8 + 6 * lod));
+  const SK = OCX.skip || {}; if (!SK.humo) humoGE(t, x + sway * hE, -hE * .85 + sink, z + 40, hE * .55, hE * 1.5, .9 * k * (1 - hun * .7), 41, [24, 18, 20], Math.round(5 + 4 * lod));
   ctx.save(); clipW(ctx);
   /* el contorno, denso y ondulado (lamido hacia arriba) y suavizado con curvas por los puntos medios */
   const D = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; for (let j = 0; j < 3; j++) { const u = j / 3, fx = lerp(a[0], b[0], u), fy = lerp(a[1], b[1], u), n = i * 3 + j, on = fy > .02 ? 1 : 0; D.push([fx + N2(t * 1.7 + n * .33, n) * .01 * on, fy + Math.abs(N2(t * 2.2 + n * .41, n * .7)) * .024 * on]); } });
@@ -116,10 +116,10 @@ function incendioOC(t, x, z, o = {}) { if (z - CAM.z < 40) return null; const k 
   const ramas = [[[0, .04], [.005, .4], [-.004, .7], [0, .86], .03]]; for (const sd of [-1, 1]) ramas.push([[0, .6], [sd * .12, .64], [sd * .2, .66], .018], [[0, .46], [sd * .09, .41], [sd * .13, .34], .013], [[0, .3], [sd * .06, .22], [sd * .09, .06], .016], [[0, .74], [sd * .05, .8], .01]);
   const lineas = (g, wk, col) => { g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = col; for (const R_ of ramas) { const pts = R_.slice(0, -1), w = R_[R_.length - 1]; g.lineWidth = w * Hs * wk; g.beginPath(); pts.forEach(([fx, fy], i) => { const q = at(fx, fy); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); }
     for (const A of brazos) { g.lineWidth = .022 * Hs * wk; g.beginPath(); for (let j = 0; j <= 8; j++) { const q = at(...A.bz(j / 8)); j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); g.lineWidth = .01 * Hs * wk; for (const [a, b] of A.tw) { const p = at(...a), q = at(...b); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); } } };
-  if (arb > .01) { lineas(ctx, 1, `rgba(40,14,8,${.85 * arb * k})`); ctx.globalCompositeOperation = 'lighter'; lineas(ctx, .3, `rgba(255,170,70,${.6 * arb * k})`); ctx.globalCompositeOperation = 'source-over'; }
+  if (arb > .01) { lineas(ctx, 1, `rgba(40,14,8,${.85 * arb * k})`); if (lod > .5) { ctx.globalCompositeOperation = 'lighter'; lineas(ctx, .3, `rgba(255,170,70,${.6 * arb * k})`); ctx.globalCompositeOperation = 'source-over'; } }
   /* las lenguas: borde, dentro, brazos y la coronilla (aditivas) */
   const L = OCX.leng; if (!L) { ctx.restore(); return res; }
-  const rim = [], core = [], nE = Math.round(INC_OC.edge.length * Math.max(.5, lod)), nI = lod > .6 ? Math.round(INC_OC.inner.length * lod * .6) : 0;
+  const rim = [], core = [], nE = Math.round(INC_OC.edge.length * Math.max(.45, lod)), nI = lod > .8 ? Math.round(INC_OC.inner.length * .35) : 0;
   for (let j = 0; j < nE; j++) { const [i, u, sz, sd] = INC_OC.edge[j], a = P[i], b = P[(i + 1) % P.length], fx = lerp(a[0], b[0], u), fy = lerp(a[1], b[1], u); rim.push([fx, fy, .1 * sz, .2 * sz, sd, fx < 0 ? -1 : 1]); }
   for (const A of brazos) for (let j = 0; j < 4; j++) { const p = A.bz((j + .4) / 4.2); rim.push([p[0] + (hsh(j, A.sd) - .5) * .02, p[1] + .015, .1 * (1 - j * .1), .24 * (1 - j * .12), hsh(j, A.sd + 7), A.sd * .5]); }
   for (const A of brazos) for (const [, b] of A.tw) rim.push([b[0], b[1], .05, .1, hsh(b[0] * 9, 2), A.sd]);
@@ -142,7 +142,7 @@ function incendioOC(t, x, z, o = {}) { if (z - CAM.z < 40) return null; const k 
       LGF(ux, uy, 10 * cell / U, '255,240,200', .45 * k); LGF(ux, uy, 30 * cell / U, '255,170,80', .3 * k); res.cabeza = [xw, -yw - 20 * kc * ELENCO.octavo.cell * .5, z]; } }
   T0(); ctx.restore(); T0();
   /* brasas que suben */
-  if (!SK.bras) brasasGE(t, x + sway * hE, -hE * .5 + sink, z - 10, hE * .5, hE * 1.1, k * (1 - hun), Math.round(16 + 20 * lod), 5);
+  if (!SK.bras) brasasGE(t, x + sway * hE, -hE * .5 + sink, z - 10, hE * .5, hE * 1.1, k * (1 - hun), Math.round(10 + 14 * lod), 5);
   /* el calor: el aire de encima ondula (franjas del cuadro ya pintado que se corren) */
   if (hun < .6 && !SK.calor) calorOC(t, dev(0, .97), .55 * Hd, .7 * Hd, k * (1 - hun));
   /* el vapor cuando se hunde */
@@ -152,8 +152,8 @@ function incendioOC(t, x, z, o = {}) { if (z - CAM.z < 40) return null; const k 
   if (!SK.lgt) LGT(c0[0], c0[1], 2.2 * Hs / cz, '255,120,40', .42 * ki / Math.sqrt(cz)); LGT(c1[0], c1[1], 1.3 * Hs / cz, '255,150,60', .35 * ki / Math.sqrt(cz));
   if (gol > .01) LGF(c0[0], c0[1], 1.2 * Hs, '255,255,240', .45 * gol);
   if (em > .01 && !SK.em) emiteOC(g => { clipW(g); const c = at(0, .5), r = .3 * Hs, gr = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], r); gr.addColorStop(0, `rgba(255,170,70,${.4 * em * ki})`); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(c[0] - r, c[1] - r, 2 * r, 2 * r);
-    poly(g, .96); patFill(g, .42 * em * ki, .32, 1, 0, 'lighter');
-    g.globalAlpha = .38 * em * ki; drawT(g, rim, .5, lod > .6 ? 2 : 3); });
+    poly(g, .96); patFill(g, (lod > .8 ? .42 : .5) * em * ki, .32, 1, 0, 'lighter');
+    if (lod > .8) { g.globalAlpha = .38 * em * ki; drawT(g, rim, .5, 3); } });
   return res; }
 /* el aire caliente ondula: copia franjas del cuadro ya pintado corridas unos px (encima de (cx, cy) px, w × h px) */
 function calorOC(t, c, w, h, k = 1) { if (k < .05 || w < 20) return; const n = 14, x0 = Math.max(0, Math.round(c[0] - w / 2)), x1 = Math.min(W, Math.round(c[0] + w / 2)), y0 = Math.max(0, Math.round(c[1] - h)), y1 = Math.min(H, Math.round(c[1])), sw = x1 - x0, sh = y1 - y0; if (sw < 4 || sh < 4) return;
