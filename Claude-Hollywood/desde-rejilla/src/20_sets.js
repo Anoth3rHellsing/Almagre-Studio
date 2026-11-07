@@ -60,8 +60,8 @@ function drawJunta(t, o = {}) {
   /* el alféizar de madera y su sombra */
   box3({ x0: Wn.x0 - 10, x1: Wn.x1 + 10, y0: Wn.y1, y1: Wn.y1 + 4, z0: ZB - 14, z1: ZB }, { front: [46, 28, 22], top: [80, 52, 40], left: [40, 24, 20], right: [40, 24, 20] }); ofSombraBajo(Wn.x0 - 10, Wn.x1 + 10, Wn.y1 + 4, 16, ZB - .5, .4);
   /* las molduras del techo y la sombra de los rincones */
-  cornisa3D([-X, ZB], [X, ZB], JU.CEIL, { h: 12, d: 7, sh: 14, col: [56, 36, 30] }); cornisa3D([-X, zs], [-X, ZB], JU.CEIL, { h: 12, d: 7, sh: 14, col: [50, 32, 26] }); cornisa3D([X, ZB], [X, zs], JU.CEIL, { h: 12, d: 7, sh: 14, col: [50, 32, 26] });
-  rinconSombra([-X, ZB], [X, ZB], { h: 30, d: 34, a: .4 }); rinconSombra([-X, zs], [-X, ZB], { h: 30, d: 34, a: .4 }); rinconSombra([X, ZB], [X, zs], { h: 30, d: 34, a: .4 });
+  cornisa3D([-X, ZB], [X, ZB], JU.CEIL, { h: 12, d: 7, sh: 14, col: [56, 36, 30] }); cornisa3D([-X, zs], [-X, ZB], JU.CEIL, { h: 12, d: 7, sh: 0, col: [50, 32, 26] }); cornisa3D([X, ZB], [X, zs], JU.CEIL, { h: 12, d: 7, sh: 0, col: [50, 32, 26] });
+  rinconSombra([-X, ZB], [X, ZB], { h: 30, d: 34, a: .4 });
   /* la pantalla colgada delante del ventanal (con sus dos cables al techo) */
   { const a = PJ(S.x0, S.y0, ZB - 40), b = PJ(S.x1, S.y1, ZB - 40), w = b[0] - a[0], h = b[1] - a[1], s = PS(ZB - 40); ctx.strokeStyle = 'rgb(30,30,34)'; ctx.lineWidth = Math.max(.6 / U, 1.2 * s); ctx.beginPath(); for (const x of [S.x0 + 40, S.x1 - 40]) { const p = PJ(x, JU.CEIL, ZB - 40), q = PJ(x, S.y0, ZB - 40); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } ctx.stroke();
     ctx.fillStyle = 'rgb(16,16,20)'; ctx.fillRect(a[0] - 4 * s, a[1] - 4 * s, w + 8 * s, h + 8 * s); ctx.fillStyle = 'rgba(120,130,150,.25)'; ctx.fillRect(a[0] - 4 * s, a[1] - 4 * s, w + 8 * s, 1.2 * s);
@@ -142,9 +142,9 @@ function drawVestibuloDR(t, o = {}) {
   const X = VE.X, ZB = VE.ZB, zs = Math.max(VE.Z0, CAM.z + 60);
   hplane(DRX.veCeil, -X, X, VE.Z0, ZB, VE.CEIL); hplane(DRX.veFloor, -X, X, VE.Z0, ZB, 0); drSides(DRX.veSide, X, VE.Z0, ZB, VE.CEIL);
   vplane(DRX.veWall, [-X, ZB], [X, ZB], VE.CEIL, 0);
-  cornisa3D([-X, ZB], [X, ZB], VE.CEIL, { h: 8, d: 4, sh: 16, col: [180, 182, 188] }); cornisa3D([-X, zs], [-X, ZB], VE.CEIL, { h: 8, d: 4, sh: 16, col: [172, 174, 180] }); cornisa3D([X, ZB], [X, zs], VE.CEIL, { h: 8, d: 4, sh: 16, col: [172, 174, 180] });
-  rinconSombra([-X, ZB], [X, ZB], { h: 34, d: 30, a: .3 }); rinconSombra([-X, zs], [-X, ZB], { h: 34, d: 30, a: .3 }); rinconSombra([X, ZB], [X, zs], { h: 34, d: 30, a: .3 });
-  for (const [a, b] of [[[-X, ZB], [VE.LIFT.x0 - 14, ZB]], [[VE.LIFT.x1 + 14, ZB], [X, ZB]], [[-X, zs], [-X, ZB]], [[X, ZB], [X, zs]]]) zocalo3D(a, b, { h: 12, d: 1.4, col: [70, 72, 80] });
+  cornisa3D([-X, ZB], [X, ZB], VE.CEIL, { h: 8, d: 4, sh: 16, col: [180, 182, 188] }); cornisa3D([-X, zs], [-X, ZB], VE.CEIL, { h: 8, d: 4, sh: 0, col: [172, 174, 180] }); cornisa3D([X, ZB], [X, zs], VE.CEIL, { h: 8, d: 4, sh: 16, col: [172, 174, 180] });
+  rinconSombra([-X, ZB], [X, ZB], { h: 34, d: 30, a: .3 });
+  for (const [a, b] of [[[-X, ZB], [VE.LIFT.x0 - 14, ZB]], [[VE.LIFT.x1 + 14, ZB], [X, ZB]], [[-X, zs], [-X, ZB]], [[X, ZB], [X, zs]]]) zocalo3D(a, b, { h: 12, d: 1.4, col: [70, 72, 80], sombra: a[1] === b[1] });
   /* el rótulo SINERGIA S.A. (letras de acero con su sombra en la piedra) y el ascensor */
   { const p = PJ(-120, -290, ZB - 1), s = PS(ZB); ctx.font = `${Math.max(4, 60 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(40,40,50,.3)'; ctx.fillText('SINERGIA S.A.', p[0] + 3 * s, p[1] + 4 * s);
     const gr = ctx.createLinearGradient(0, p[1] - 30 * s, 0, p[1] + 30 * s); gr.addColorStop(0, 'rgb(96,100,110)'); gr.addColorStop(.45, 'rgb(150,154,164)'); gr.addColorStop(.55, 'rgb(70,72,80)'); gr.addColorStop(1, 'rgb(54,56,64)'); ctx.fillStyle = gr; ctx.fillText('SINERGIA S.A.', p[0], p[1]);
@@ -215,8 +215,8 @@ function drawCopisteria(t, o = {}) {
   box3({ x0: Wn.x0 - 10, x1: Wn.x1 + 10, y0: Wn.y1 - 2, y1: Wn.y1 + 2, z0: ZB - 14, z1: ZB }, { front: [168, 170, 176], top: [214, 216, 220] }); ofSombraBajo(Wn.x0 - 10, Wn.x1 + 10, Wn.y1 + 2, 16, ZB - .5, .3);
   box3({ x0: -X + 20, x1: X - 20, y0: -54, y1: 0, z0: ZB - 22, z1: ZB }, { front: SSX.ofConv || [168, 170, 174], top: [150, 152, 156], left: [140, 142, 148], right: [140, 142, 148] });
   cornisa3D([-X, ZB], [X, ZB], CP5.CEIL, { h: 3, d: 2, sh: 10, col: [204, 206, 210] });
-  rinconSombra([-X + 20, ZB - 22], [X - 20, ZB - 22], { h: 0, d: 30, a: .3 }); rinconSombra([-X, zs], [-X, ZB], { h: 30, d: 34, a: .32 }); rinconSombra([X, ZB], [X, zs], { h: 30, d: 34, a: .32 });
-  zocalo3D([-X, zs], [-X, ZB], { h: 6, col: [98, 102, 110] }); zocalo3D([X, ZB], [X, zs], { h: 6, col: [98, 102, 110] });
+  rinconSombra([-X + 20, ZB - 22], [X - 20, ZB - 22], { h: 0, d: 30, a: .3 });
+  zocalo3D([-X, zs], [-X, ZB], { h: 6, col: [98, 102, 110], sombra: false }); zocalo3D([X, ZB], [X, zs], { h: 6, col: [98, 102, 110], sombra: false });
   { const p = PJ(0, -266, ZB - 1), s = PS(ZB); ctx.fillStyle = 'rgb(70,72,80)'; ctx.font = `${Math.max(4, 16 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PLANTA 50 · COPISTERÍA CENTRAL · TODO POR DUPLICADO', p[0], p[1]);
     const q = PJ(-420, -84, ZB - 1); ctx.fillStyle = 'rgb(232,230,222)'; ctx.fillRect(q[0] - 34 * s, q[1] - 8 * s, 68 * s, 16 * s); ctx.fillStyle = 'rgb(200,40,46)'; ctx.fillRect(q[0] - 34 * s, q[1] - 8 * s, 68 * s, 2.4 * s); ctx.fillStyle = 'rgb(90,90,90)'; ctx.font = `600 ${Math.max(3, 4.6 * s)}px "Josefin Sans", sans-serif`; ctx.fillText('¿ATASCO? NO TOQUE NADA · AVISE A PLANTA 50', q[0], q[1] + 1.2 * s); }
   /* los fluorescentes (los de la planta 30: horneados en el falso techo; en vivo solo el que baja) y su temblor */
