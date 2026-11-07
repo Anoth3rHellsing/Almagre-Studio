@@ -13,8 +13,8 @@ const TRAMOS_VS = (() => { const R = OCRIB, N = OCNOC, F = OCFU1, D = OCDIE, V =
   let s = GANCHO_VS; return L.map(([a, b, fn]) => { const T = { a, b, fn, s0: s, s1: s + (b - a) }; s = T.s1; return T; }); })();
 const DUR_VS = TRAMOS_VS[TRAMOS_VS.length - 1].s1 + CARTEL_VS;
 const tramoVS = t => TRAMOS_VS.find(T => t >= T.s0 && t < T.s1) || null;
-/* los diálogos: las líneas de la película que empiezan dentro de cada tramo, movidas a la hora del short */
-const DLG = [].concat(...TRAMOS_VS.map(T => DLG_PELI.filter(d => d.t >= T.a && d.t < T.b - .5).map(d => ({ ...d, face: { ...d.face }, t: Math.round((d.t - T.a + T.s0) * 100) / 100 }))));
+/* los diálogos (DLG se declara vacío junto al guion de la película, ver build.py): las líneas de la película que empiezan dentro de cada tramo, movidas a la hora del short */
+DLG.push(...[].concat(...TRAMOS_VS.map(T => DLG_PELI.filter(d => d.t >= T.a && d.t < T.b - .5).map(d => ({ ...d, face: { ...d.face }, t: Math.round((d.t - T.a + T.s0) * 100) / 100 })))));
 const LABELS = [];
 /* las bocas: las escenas de la película ponen T_TP a su hora; se habla según el guion de la película */
 hablaTP = function (who) { const t = T_TP; for (const d of DLG_PELI) if (d.who === who && t >= d.t && t < d.t + (d.tw ?? 1)) return Math.floor(t * 8) % 2 === 0; return false; };

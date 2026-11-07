@@ -24,7 +24,7 @@ PRESTADOS = [J('vapor-y-bit', 'src', f) for f in ('40_calle.js', '43_parque.js',
     [J('cuac-fu', 'src', '10_ramiro.js')] + [J('truco-o-pato', 'src', f) for f in ('10_cosas.js', '65_musica.js')]
 ENCAPSULADOS = [('VESTMO', [J('medialuna', 'src', '25_vestibulo.js')], ['vestibuloPaint', 'lobbyDecor'])]   # el vestíbulo del Medialuna: vestibuloPaint choca con el de «Planta 99»
 # retoques de esta película sobre decorados prestados (sin tocar el original): cada uno debe encontrar su texto exactamente una vez
-PARCHES = {J('vive-y-deja-arder', 'src', '07_dialogos.js'): [('const DLG = ', 'const DLG_PELI = '), ('const LABELS = ', 'const LABELS_PELI = ')]}
+PARCHES = {J('vive-y-deja-arder', 'src', '07_dialogos.js'): [('const DLG = ', 'const DLG_PELI = '), ('const LABELS = ', 'let DLG = [];   /* el del short: lo rellena src/50_short.js (aquí, porque 54_pelea.js ya consulta los diálogos al cargar) */\nconst LABELS_PELI = ')]}
 def parche(p, txt):
     for a, b in PARCHES.get(p, []):
         if txt.count(a) != 1: print(f'parche sin encontrar en {p}: {a}'); sys.exit(1)
