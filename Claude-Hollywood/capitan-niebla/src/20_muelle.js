@@ -19,7 +19,7 @@
      verdín, grietas) sobre las vigas oscuras, de modo que las rendijas se leen; pilotes redondos con la marca de la marea, verdín y
      percebes, la espuma que los abraza y su reflejo que tiembla en el agua; la sombra del tablero en el agua; barandilla de postes
      cuadrados y pasamanos redondos, con salvavidas y una red colgados del lado del mar; faroles de hierro con basa y voluta; la caseta
-     con tablas pintadas y desconchadas, chapa con óxido, puerta en zeta con candado, ventanuco con cristal y un salvavidas; sombras de
+     con tablas pintadas y desconchadas, chapa con óxido, puerta en zeta con candado, ventanuco con cristal y la tabla de mareas; sombras de
      contacto bajo bolardos, rollos y la peana (de sillería). Las texturas se pintan una vez por ren (muTexCN) y, de lejos, todo vuelve
      a los rellenos de antes (sin texturas ni reflejos).
    ===================================================================== */
@@ -72,19 +72,19 @@ function muTablaCN(j, xa, xb, za, zb, y, col, o = {}) { if (za - CAM.z < 14) za 
   const a = PJ(xa, y, zb), b = PJ(xb, y, zb), c = PJ(xb, y, za), d = PJ(xa, y, za);
   if (Math.max(a[0], b[0], c[0], d[0]) < -SW / 2 - 2 || Math.min(a[0], b[0], c[0], d[0]) > SW / 2 + 2 || Math.min(a[1], d[1]) > 520 || Math.max(a[1], d[1]) < -520) return;
   ctx.fillStyle = cssc(col); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fill();
-  const hpx = Math.abs(d[1] - a[1]) * U, wpx = Math.abs(c[0] - d[0]) * U; if (j == null || hpx * wpx < 260) return;
+  const hpx = Math.abs(d[1] - a[1]) * U, wpx = Math.abs(c[0] - d[0]) * U; if (j == null || hpx * wpx < 900) return;
   /* el detalle va a trazados compartidos (o.acc) que se pintan de una vez al final del tramo: sin GPU, cada stroke() cuesta lo suyo
-     aunque sea una línea, y con cien tablas en pantalla eran 2 ms */
+     aunque sea una línea; y lo que de verdad pesa es el área de las líneas: pocas y solo en las tablas grandes */
   const A = o.acc || muTrazosCN(), ac = !!o.across, viejo = (o.ren ?? 0) < .5, s = PS((za + zb) / 2); A.s = s; A.viejo = viejo;
   /* P(u, v): u a lo ancho de la tabla (0…1), v a lo largo (0 el extremo del fondo o la izquierda … 1 el de delante o la derecha) */
   const P = ac ? (u, v) => PJ(lerp(xa, xb, v), y, lerp(zb, za, u)) : (u, v) => PJ(lerp(xa, xb, u), y, lerp(zb, za, v));
   const ln = (Q, u0, v0, u1, v1) => { const p = P(u0, v0), q = P(u1, v1); Q.moveTo(p[0], p[1]); Q.lineTo(q[0], q[1]); };
   const el = (Q, m, rx, ry) => { Q.moveTo(m[0] + rx, m[1]); Q.ellipse(m[0], m[1], rx, ry, 0, 0, TAU); };
   /* la veta: oscura y clara, de largo variable; en lo viejo, la sal en vetas anchas */
-  for (let k = 0; k < 7; k++) { const u = .08 + hsh(j * 13 + k, 81) * .84, v0 = hsh(j * 13 + k, 82) * .45, v1 = v0 + .35 + hsh(j * 13 + k, 83) * .6, du = (hsh(j * 13 + k, 84) - .5) * .06; ln(A.veta, u, v0, u + du, Math.min(1, v1)); }
-  for (let k = 0; k < 4; k++) { const u = .1 + hsh(j * 7 + k, 85) * .8, v0 = hsh(j * 7 + k, 86) * .5; ln(A.sal, u, v0, u, Math.min(1, v0 + .3 + hsh(j * 7 + k, 87) * .5)); }
-  /* los cantos */ ln(A.luz, .015, 0, .015, 1); ln(A.canto, .975, 0, .975, 1);
-  if (hpx * wpx < 1200) return;
+  for (let k = 0; k < 4; k++) { const u = .08 + hsh(j * 13 + k, 81) * .84, v0 = hsh(j * 13 + k, 82) * .45, v1 = v0 + .35 + hsh(j * 13 + k, 83) * .6, du = (hsh(j * 13 + k, 84) - .5) * .06; ln(A.veta, u, v0, u + du, Math.min(1, v1)); }
+  if (viejo) for (let k = 0; k < 2; k++) { const u = .1 + hsh(j * 7 + k, 85) * .8, v0 = hsh(j * 7 + k, 86) * .5; ln(A.sal, u, v0, u, Math.min(1, v0 + .3 + hsh(j * 7 + k, 87) * .5)); }
+  /* el canto que se hunde */ ln(A.canto, .975, 0, .975, 1);
+  if (hpx * wpx < 2400) return;
   /* la mancha de humedad y el nudo */ const fz = Math.max(.12, Math.abs(P(0, .55)[1] - P(0, .45)[1]) / Math.max(1e-3, Math.abs(P(.6, .5)[0] - P(.4, .5)[0]) * 5));
   if (hsh(j, 88) < .55) { const r = (12 + hsh(j, 91) * 16) * s; el(A.mancha, P(.2 + hsh(j, 89) * .6, hsh(j, 90) < .5 ? .1 : .88), ac ? r * fz * 2 : r * .6, ac ? r * .5 : r * fz * 2.2); }
   if (hsh(j, 92) < .4) { const m = P(.25 + hsh(j, 93) * .5, .2 + hsh(j, 94) * .6), r = (2.4 + hsh(j, 95) * 2) * s; el(A.nudo, m, ac ? r * fz * 2.4 : r * 1.3, ac ? r * 1.3 : r * fz * 3); el(A.ojo, m, ac ? r * fz : r * .5, ac ? r * .5 : r * fz * 1.2); }
@@ -94,10 +94,10 @@ function muTablaCN(j, xa, xb, za, zb, y, col, o = {}) { if (za - CAM.z < 14) za 
   /* el verdín de los cantos (lo viejo) */ if (viejo) for (let k = 0; k < 3; k++) { const r = (2 + hsh(j * 3 + k, 103) * 3) * s; el(A.verdin, P(hsh(j * 3 + k, 101) < .5 ? .04 : .94, hsh(j * 3 + k, 102)), ac ? r : r * .6, ac ? r * .4 : r * fz * 3); }
   if (!o.acc) muTrazosCN(A); }
 /* los trazados compartidos del detalle de las tablas: muTrazosCN() los crea; muTrazosCN(A) los pinta (cada uno con un solo fill o stroke) */
-function muTrazosCN(A) { if (!A) { const Q = { s: 0 }; for (const k of ['veta', 'sal', 'luz', 'canto', 'mancha', 'nudo', 'ojo', 'grieta', 'oxido', 'clavo', 'verdin']) Q[k] = new Path2D(); return Q; }
+function muTrazosCN(A) { if (!A) { const Q = { s: 0 }; for (const k of ['veta', 'sal', 'canto', 'mancha', 'nudo', 'ojo', 'grieta', 'oxido', 'clavo', 'verdin']) Q[k] = new Path2D(); return Q; }
   if (!A.s) return; const lw = w => Math.max(.45 / U, w * A.s), st = (Q, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = lw(w); ctx.stroke(Q); }, fi = (Q, col) => { ctx.fillStyle = col; ctx.fill(Q); };
-  fi(A.mancha, A.viejo ? 'rgba(34,28,24,.2)' : 'rgba(40,30,24,.13)'); st(A.veta, 'rgba(54,36,24,.26)', .7); st(A.sal, A.viejo ? 'rgba(226,220,204,.16)' : 'rgba(255,236,206,.12)', A.viejo ? 2.2 : 1);
-  st(A.luz, 'rgba(255,244,222,.2)', 1.4); st(A.canto, 'rgba(24,16,12,.42)', 1.8); st(A.nudo, 'rgba(60,36,22,.35)', .6); fi(A.ojo, 'rgba(40,24,16,.6)'); st(A.grieta, 'rgba(20,14,10,.6)', .6);
+  fi(A.mancha, A.viejo ? 'rgba(34,28,24,.2)' : 'rgba(40,30,24,.13)'); st(A.veta, 'rgba(54,36,24,.3)', .8); if (A.viejo) st(A.sal, 'rgba(226,220,204,.16)', 2.4);
+  st(A.canto, 'rgba(24,16,12,.42)', 1.8); st(A.nudo, 'rgba(60,36,22,.35)', .6); fi(A.ojo, 'rgba(40,24,16,.6)'); st(A.grieta, 'rgba(20,14,10,.6)', .6);
   fi(A.oxido, A.viejo ? 'rgba(150,78,40,.4)' : 'rgba(150,78,40,.25)'); fi(A.clavo, 'rgb(40,32,28)'); if (A.viejo) fi(A.verdin, 'rgba(86,104,62,.3)'); A.s = 0; }
 /* el nivel de una textura según lo que ocupa en pantalla (wpx, píxeles de su ancho): sin GPU, el muestreo bilineal de una textura grande
    es lo que más cuesta, así que se pinta sin suavizado siempre que se amplía (nn), y si se encoge a la mitad o menos se usa su copia a media
@@ -121,13 +121,13 @@ function muPiloteCN(t, x, z, r, ren, o = {}) { if (z - CAM.z < 20) return; const
   if (w * U > 6) { ctx.fillStyle = 'rgba(206,204,190,.55)'; for (let k = 0; k < 7; k++) { const px = top[0] + (hsh(x + k, 5) - .5) * w * .9, py = lerp(v[1], wl[1], hsh(x + k, 6)); ctx.fillRect(px, py, Math.max(.5 / U, 1.6 * s), Math.max(.5 / U, 1.2 * s)); } }
   /* la espuma que lo abraza (sube y baja con la ola) */
   if (o.espuma !== false) { const k = .5 + .5 * Math.sin(t * 1.6 + x * .013), e = PJ(x, -1.5 * k, z); ctx.strokeStyle = `rgba(222,232,240,${.25 + .2 * k})`; ctx.lineWidth = Math.max(.6 / U, 1.6 * s); ctx.beginPath(); ctx.ellipse(e[0], e[1], w * (.75 + .25 * k), w * .2, 0, 0, TAU); ctx.stroke(); } }
-/* lo que cuelga de la barandilla del fondo (no tapa la franja de paso): un salvavidas o una red con sus corchos */
+/* lo que cuelga de la barandilla del fondo (no tapa la franja de paso): un salvavidas o una red con sus corchos (pocos: que no compitan con quien pase por delante) */
 function muColgadoCN(t, i, x0, x1, z, ren) { const y = MU.y, k = i % 8; if (z - CAM.z < 30) return; const s = PS(z);
-  if (k === 6) { const cx = lerp(x0, x1, .35), c = PJ(cx, y - 64, z - 2), R = 26 * s, sw = Math.sin(t * .9 + i) * .04;
+  if (k === 6 && i % 16 === 14) { const cx = lerp(x0, x1, .35), c = PJ(cx, y - 64, z - 2), R = 26 * s, sw = Math.sin(t * .9 + i) * .04;
     ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(sw); ctx.lineWidth = R * .42; for (let q = 0; q < 8; q++) { ctx.strokeStyle = q % 2 ? cssc(mixc([214, 206, 190], [244, 240, 228], ren)) : cssc(mixc([176, 70, 50], [226, 84, 50], ren)); ctx.beginPath(); ctx.arc(0, 0, R * .78, q / 8 * TAU, (q + 1) / 8 * TAU + .02); ctx.stroke(); }
     ctx.strokeStyle = 'rgba(30,24,20,.35)'; ctx.lineWidth = Math.max(.5 / U, .8 * s); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, R * .56, 0, TAU); ctx.stroke();
     ctx.strokeStyle = 'rgb(196,176,128)'; ctx.lineWidth = Math.max(.5 / U, 1.4 * s); ctx.beginPath(); ctx.moveTo(-R * .2, -R * 1.1); ctx.lineTo(0, -R * .78); ctx.lineTo(R * .2, -R * 1.1); ctx.stroke(); ctx.restore(); }
-  else if (k === 2) { /* la red de pesca echada sobre el pasamanos, con sus corchos */ const xa = lerp(x0, x1, .15), xb = lerp(x0, x1, .8), n = 9; ctx.strokeStyle = 'rgba(70,86,82,.55)'; ctx.lineWidth = Math.max(.5 / U, .9 * s);
+  else if (k === 2 && i % 16 === 2) { /* la red de pesca echada sobre el pasamanos, con sus corchos */ const xa = lerp(x0, x1, .15), xb = lerp(x0, x1, .8), n = 9; ctx.strokeStyle = 'rgba(70,86,82,.55)'; ctx.lineWidth = Math.max(.5 / U, .9 * s);
     const P = (u, v) => PJ(lerp(xa, xb, u), y - 94 + v * (70 + Math.sin(u * 7 + i) * 10) + Math.sin(u * PI) * 8 * v, z - 2);
     for (let a = 0; a <= n; a++) { ctx.beginPath(); for (let b = 0; b <= 5; b++) { const p = P(a / n + b * .012, b / 5); b ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); }
     for (let b = 1; b <= 5; b++) { ctx.beginPath(); for (let a = 0; a <= n; a++) { const p = P(a / n + b * .012, b / 5); a ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); }
@@ -178,7 +178,7 @@ function farolMuelleCN(t, x, lit, o = {}) { const z = MU.LZ, y = MU.y, top = y -
     const gp = PJ(x - 34, y, MU.z0 + 120); LGT(gp[0], gp[1], 170 * s, '255,190,110', .3 * fl);
     /* el brillo de la luz en las tablas mojadas: una estela corta hacia la cámara */ const w0 = PJ(x - 34, y, MU.z0 + 40); LGT(w0[0], w0[1], 60 * s, '255,214,150', .18 * fl); } }
 /* la caseta del puerto: tablas verticales con restos de pintura, tejado de chapa ondulada con óxido, puerta de tablas en zeta con su candado,
-   ventanuco con su cristal, el letrero y un salvavidas colgado; la sombra donde la pared toca el tablero */
+   ventanuco con su cristal, el letrero y la tabla de mareas; la sombra donde la pared toca el tablero */
 function casetaCN(t, o = {}) { const C = MU.CAS, y = MU.y, h = C.h, ren = o.ren ?? 0, wood = mixc([92, 84, 80], [150, 120, 90], ren), open = o.caseta === 'abierta' || o.caseta === 'tesoro', TX = muTexCN(ren);
   const lado = sx => pts => { const P = poly3(pts); if (!P) return; ctx.fillStyle = cssc(shc(wood, sx)); ctx.fill(P); const X = sx < -.2 ? C.x0 : C.x1; for (let z = C.z0 + 22; z < C.z1; z += 22) lineaCN([X, y, z], [X, y - h, z], 1.2, 'rgba(30,22,18,.45)');
     const a = PJ(X, y - h, C.z0), b = PJ(X, y, C.z0), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(30,24,30,.35)'); gr.addColorStop(.25, 'rgba(30,24,30,0)'); gr.addColorStop(.8, 'rgba(60,50,40,0)'); gr.addColorStop(1, 'rgba(60,50,40,.35)'); ctx.fillStyle = gr; ctx.fill(P); };
@@ -208,10 +208,13 @@ function casetaCN(t, o = {}) { const C = MU.CAS, y = MU.y, h = C.h, ren = o.ren 
     ctx.strokeStyle = cssc(shc(wood, -.3)); ctx.lineWidth = Math.max(1, 4 * PS(F)); ctx.stroke(VP);
     if (ren < .5) { lineaCN([C.x1 - 84, y - 166, F - .6], [C.x1 - 70, y - 150, F - .6], .8, 'rgba(230,236,240,.6)'); lineaCN([C.x1 - 70, y - 150, F - .6], [C.x1 - 76, y - 146, F - .6], .8, 'rgba(230,236,240,.6)'); }
     const al = poly3([[C.x1 - 96, y - 116, F - .6], [C.x1 - 24, y - 116, F - .6], [C.x1 - 24, y - 110, F - 4], [C.x1 - 96, y - 110, F - 4]]); if (al) { ctx.fillStyle = cssc(shc(wood, -.1)); ctx.fill(al); } }
-  /* el salvavidas colgado entre la puerta y el ventanuco */ if (F - CAM.z > 20) { const c = PJ(C.x0 + 156, y - 96, F - 3), s = PS(F), R = 24 * s; ctx.save(); ctx.translate(c[0], c[1]); ctx.lineWidth = R * .42;
-    for (let q = 0; q < 8; q++) { ctx.strokeStyle = q % 2 ? 'rgb(226,220,206)' : cssc(mixc([170, 70, 50], [222, 84, 50], ren)); ctx.beginPath(); ctx.arc(0, 0, R * .78, q / 8 * TAU, (q + 1) / 8 * TAU + .02); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(20,14,12,.4)'; ctx.lineWidth = Math.max(.5 / U, 1 * s); ctx.beginPath(); ctx.arc(1.5 * s, 2.5 * s, R * 1.02, -.6, 2.2); ctx.stroke(); ctx.strokeStyle = 'rgb(196,176,128)'; ctx.lineWidth = Math.max(.5 / U, 1.4 * s); ctx.beginPath(); ctx.moveTo(0, -R * 1.25); ctx.lineTo(-R * .3, -R * .78); ctx.moveTo(0, -R * 1.25); ctx.lineTo(R * .3, -R * .78); ctx.stroke();
-    ctx.fillStyle = 'rgb(54,52,56)'; ctx.fillRect(-1.5 * s, -R * 1.32, 3 * s, 3 * s); ctx.restore(); }
+  /* entre la puerta y el ventanuco, la tabla de mareas clavada con chinchetas (de papel, amarilleada y con una esquina levantada) */
+  if (F - CAM.z > 20) { const c = PJ(C.x0 + 156, y - 138, F - 1), s = PS(F), w = 34 * s, hh = 42 * s; ctx.fillStyle = 'rgba(20,14,12,.3)'; ctx.fillRect(c[0] - w / 2 + 1.5 * s, c[1] - hh / 2 + 2 * s, w, hh);
+    ctx.fillStyle = cssc(mixc([206, 196, 160], [236, 230, 206], ren)); ctx.beginPath(); ctx.moveTo(c[0] - w / 2, c[1] - hh / 2); ctx.lineTo(c[0] + w / 2, c[1] - hh / 2); ctx.lineTo(c[0] + w / 2, c[1] + hh / 2 - 6 * s); ctx.lineTo(c[0] + w / 2 - 6 * s, c[1] + hh / 2); ctx.lineTo(c[0] - w / 2, c[1] + hh / 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(150,130,90,.6)'; ctx.beginPath(); ctx.moveTo(c[0] + w / 2, c[1] + hh / 2 - 6 * s); ctx.lineTo(c[0] + w / 2 - 6 * s, c[1] + hh / 2); ctx.lineTo(c[0] + w / 2 - 5 * s, c[1] + hh / 2 - 5 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgb(40,50,80)'; ctx.font = `${Math.max(3, 7.5 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MAREAS', c[0], c[1] - hh / 2 + 6 * s);
+    ctx.fillStyle = 'rgba(40,40,60,.55)'; for (let k = 0; k < 6; k++) { ctx.fillRect(c[0] - w / 2 + 4 * s, c[1] - hh / 2 + (13 + k * 4.6) * s, 10 * s, .9 * s); ctx.fillRect(c[0] + 2 * s, c[1] - hh / 2 + (13 + k * 4.6) * s, (8 + hsh(k, 75) * 5) * s, .9 * s); }
+    ctx.fillStyle = 'rgb(176,60,50)'; for (const dx of [-1, 1]) { ctx.beginPath(); ctx.arc(c[0] + dx * (w / 2 - 3 * s), c[1] - hh / 2 + 3 * s, 1.4 * s, 0, TAU); ctx.fill(); } }
   /* el letrero: tabla clara con sus cuatro tornillos y la pintura cuarteada */
   const L = PJ((C.x0 + C.x1) / 2, y - h + 30, F - 1), s = PS(F); ctx.fillStyle = 'rgba(20,14,12,.35)'; ctx.fillRect(L[0] - 64 * s, L[1] - 9 * s, 132 * s, 24 * s); ctx.fillStyle = cssc(mixc([196, 186, 156], [236, 228, 200], ren)); ctx.fillRect(L[0] - 66 * s, L[1] - 12 * s, 132 * s, 24 * s);
   ctx.fillStyle = 'rgba(120,100,70,.25)'; for (let k = 0; k < 7; k++) ctx.fillRect(L[0] + (hsh(k, 71) - .5) * 120 * s, L[1] + (hsh(k, 72) - .5) * 20 * s, (6 + hsh(k, 73) * 14) * s, .8 * s);
