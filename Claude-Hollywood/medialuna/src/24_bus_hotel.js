@@ -12,8 +12,9 @@ function busInterior(t, o = {}) {
   for (let i = 0; i < 8; i++) { const x = W - ((t * 1400 * k + i * W * .4) % (W * 3.2)) + W; if (x < -60 || x > W + 60) continue; ctx.fillStyle = 'rgba(30,32,40,.9)'; ctx.fillRect(x, wy0, 14 * k, wy1 - wy0); }   // postes
   if (o.rain) { ctx.strokeStyle = 'rgba(200,214,236,.4)'; ctx.lineWidth = 1.4 * k; ctx.beginPath(); for (let i = 0; i < 70; i++) { const x = W - ((hsh(i, 5) * W + t * (60 + hsh(i, 6) * 80) * k) % W), y = wy0 + ((hsh(i, 7) * (wy1 - wy0) + t * 40 * k) % (wy1 - wy0)); ctx.moveTo(x, y); ctx.lineTo(x + 14 * k, y + 4 * k); } ctx.stroke(); }
   /* las gotas pegadas al vidrio (algunas resbalan) y el vaho de abajo, donde da el aliento */
-  if (o.rain) { for (let i = 0; i < 46; i++) { const x = W * hsh(i, 21), sl = hsh(i, 22) < .25 ? ((t * (20 + hsh(i, 23) * 40) * k) % (wy1 - wy0)) : 0, y = wy0 + ((hsh(i, 24) * (wy1 - wy0) + sl) % (wy1 - wy0)), r = (1.4 + hsh(i, 25) * 2.6) * k;
-      ctx.fillStyle = 'rgba(200,214,240,.22)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * 1.2, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x - r * .4, y - r * .5, Math.max(1, r * .4), Math.max(1, r * .4)); }
+  if (o.rain) { const D_ = new Path2D(), B_ = new Path2D(); for (let i = 0; i < 46; i++) { const x = W * hsh(i, 21), sl = hsh(i, 22) < .25 ? ((t * (20 + hsh(i, 23) * 40) * k) % (wy1 - wy0)) : 0, y = wy0 + ((hsh(i, 24) * (wy1 - wy0) + sl) % (wy1 - wy0)), r = (1.4 + hsh(i, 25) * 2.6) * k;
+      D_.moveTo(x + r, y); D_.ellipse(x, y, r, r * 1.2, 0, 0, TAU); B_.rect(x - r * .4, y - r * .5, Math.max(1, r * .4), Math.max(1, r * .4)); }
+    ctx.fillStyle = 'rgba(200,214,240,.22)'; ctx.fill(D_); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fill(B_);
     const fg = ctx.createLinearGradient(0, wy1 - H * .12, 0, wy1); fg.addColorStop(0, 'rgba(150,160,190,0)'); fg.addColorStop(1, `rgba(150,160,190,${.22 * (1 - dawn) + .1})`); ctx.fillStyle = fg; ctx.fillRect(0, wy1 - H * .12, W, H * .12); }
   /* el reflejo de Lola en el vidrio */
   const cell = Math.max(2, Math.round(H / 62)); ctx.globalAlpha = .12 * (1 - dawn); ctx.imageSmoothingEnabled = false; const lc = elencoCanvas('lola', o.face || {}); ctx.drawImage(lc, W * .62 - lc.width * cell * .35, wy0 + H * .02, lc.width * cell * .7, lc.height * cell * .7); ctx.globalAlpha = 1;
@@ -32,7 +33,7 @@ function busInterior(t, o = {}) {
   ctx.drawImage(busInterior.capa.c, 0, 0);
   { const fl = parpadeo(t, 7, 'fluor'); ctx.fillStyle = cssc(mixc([90, 96, 110], [236, 240, 250], fl)); ctx.fillRect(0, H * .02, W, 7 * k); const lg = ctx.createLinearGradient(0, H * .02, 0, H * .2); lg.addColorStop(0, `rgba(210,220,255,${.16 * fl})`); lg.addColorStop(1, 'rgba(210,220,255,0)'); ctx.fillStyle = lg; ctx.fillRect(0, H * .02, W, H * .18); }
   /* la luz de cada farola que pasa barre el interior */
-  for (let i = 0; i < 8; i++) { const x = W - ((t * 1400 * k + i * W * .4 + W * .2) % (W * 3.2)) + W; if (x < -W * .2 || x > W * 1.2) continue; const r = H * .32, g = ctx.createRadialGradient(x, H * .45, 0, x, H * .45, r); g.addColorStop(0, `rgba(255,200,130,${.12 * (1 - dawn)})`); g.addColorStop(1, 'rgba(255,200,130,0)'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(x - r, H * .45 - r, 2 * r, 2 * r); ctx.restore(); }
+  for (let i = 0; i < 8; i++) { const x = W - ((t * 1400 * k + i * W * .4 + W * .2) % (W * 3.2)) + W; if (x < -W * .2 || x > W * 1.2) continue; const r = H * .22, g = ctx.createRadialGradient(x, H * .45, 0, x, H * .45, r); g.addColorStop(0, `rgba(255,200,130,${.12 * (1 - dawn)})`); g.addColorStop(1, 'rgba(255,200,130,0)'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(x - r, H * .45 - r, 2 * r, 2 * r); ctx.restore(); }
   ctx.restore(); T0();
   /* Lola en el asiento: abraza la caja de discos; el respaldo del asiento de delante (moqueta de autobús, asa cromada) la tapa por abajo */
   blitPx(elencoCanvas('lola', o.face || {}), W * .44, H * 1.0, cell);
@@ -185,7 +186,7 @@ function drawHotel(t, o = {}) {
     cil3([x, 0, z], [x, -3, z], 13, [70, 56, 40], { shine: .8 }); cil3([x, -3, z], [x, -176, z], 1.4, [150, 120, 70], { shine: 1.2 });
     const p = PJ(x, -180, z); ctx.fillStyle = cssc(mixc([200, 170, 130], [255, 226, 176], on)); ctx.beginPath(); ctx.moveTo(p[0] - 18 * s, p[1] + 10 * s); ctx.lineTo(p[0] + 18 * s, p[1] + 10 * s); ctx.lineTo(p[0] + 10 * s, p[1] - 14 * s); ctx.lineTo(p[0] - 10 * s, p[1] - 14 * s); ctx.closePath(); ctx.fill();
     ctx.fillStyle = 'rgba(120,70,40,.25)'; ctx.fillRect(p[0] - 18 * s, p[1] + 6 * s, 36 * s, 4 * s); ctx.fillStyle = cssc([255, 244, 214], .9 * on); ctx.beginPath(); ctx.ellipse(p[0], p[1] + 10 * s, 15 * s, 2.4 * s, 0, 0, TAU); ctx.fill();
-    LGT(p[0], p[1], 260 * s, '255,210,150', .55 * on); conoLuz({ x, y: -170, z, r0: 18, rf: 70, col: [255, 214, 160], k: .35 * on, vol: 0, glow: 40 }); });
+    LGT(p[0], p[1], 260 * s, '255,210,150', .55 * on); { const f = PJ(x, 0, z); LGT(f[0], f[1], 80 * s, '255,214,160', .3 * on); } });
   put(760, () => { const x = 380, z = 760, s = PS(z); sombraContacto(x - 18, x + 18, z - 14, z + 14, { round: true, r: 8, a: .5 });
     cil3([x, 0, z], [x, -30, z], 15, [160, 90, 60], { shine: .6 }); cil3([x, -30, z], [x, -36, z], 18, [176, 104, 70], { shine: .6 }); const p = PJ(x, -34, z);
     for (let i = 0; i < 11; i++) { const sw = Math.sin(t * .8 + i) * .04; ctx.fillStyle = i % 3 ? 'rgb(70,120,70)' : 'rgb(56,100,58)'; ctx.beginPath(); ctx.ellipse(p[0] + (i - 5) * 6 * s, p[1] - (12 + (5 - Math.abs(i - 5)) * 11) * s, 5.5 * s, 22 * s, (i - 5) * .24 + sw, 0, TAU); ctx.fill(); }
@@ -255,10 +256,10 @@ function drawAzotea(t, o = {}) {
     cil3([X - 56, -30, Z - 56], [X + 56, -30, Z - 56], 1.6, [56, 56, 62], { shine: .5 });
     box3({ x0: X - 70, x1: X + 70, y0: -66, y1: -60, z0: Z - 70, z1: Z + 70 }, { front: [70, 60, 50], bottom: [40, 34, 30], top: [100, 80, 60] });
     cil3([X, -66, Z], [X, -250, Z], R, [124, 88, 62], { shine: .7 });
-    { const p0 = PJ(X - R, -250, Z), p1 = PJ(X + R, -250, Z); ctx.strokeStyle = 'rgba(60,40,30,.35)'; ctx.lineWidth = Math.max(1, .8 * s); for (let k = 1; k < 12; k++) { const x = lerp(p0[0], p1[0], .5 - Math.cos(k / 12 * PI) * .5), a = PJ(0, -250, Z)[1], b = PJ(0, -66, Z)[1]; ctx.beginPath(); ctx.moveTo(x, a); ctx.lineTo(x, b); ctx.stroke(); } }
+    { const p0 = PJ(X - R, -250, Z), p1 = PJ(X + R, -250, Z), a = PJ(0, -250, Z)[1], b = PJ(0, -66, Z)[1]; ctx.strokeStyle = 'rgba(60,40,30,.35)'; ctx.lineWidth = Math.max(1, .8 * s); ctx.beginPath(); for (let k = 1; k < 12; k++) { const x = lerp(p0[0], p1[0], .5 - Math.cos(k / 12 * PI) * .5); ctx.moveTo(x, a); ctx.lineTo(x, b); } ctx.stroke(); }
     for (const y of [-90, -150, -210, -244]) { const c = PJ(X, y, Z - R * .2), rx = (PJ(X + R, y, Z)[0] - PJ(X - R, y, Z)[0]) / 2, ry = rx * clamp((y - CAM.y) / Math.max(60, Z - CAM.z), -.5, .5); ctx.strokeStyle = 'rgb(50,46,46)'; ctx.lineWidth = Math.max(1, 2.2 * s); ctx.beginPath(); ctx.ellipse(c[0], PJ(X, y, Z)[1], rx, Math.abs(ry), 0, ry > 0 ? 0 : PI, ry > 0 ? PI : TAU); ctx.stroke(); }
     { const a = PJ(X - R - 4, -250, Z), b = PJ(X + R + 4, -250, Z), c = PJ(X, -300, Z); ctx.fillStyle = 'rgb(70,54,48)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(b[0], b[1]); ctx.closePath(); ctx.fill(); const g = ctx.createLinearGradient(a[0], 0, b[0], 0); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); ctx.fillStyle = g; ctx.fill(); }
-    for (let y = -70; y > -250; y -= 18) { const a = PJ(X + 18, y, Z - R - 2), b = PJ(X + 34, y, Z - R - 2); ctx.strokeStyle = 'rgb(60,58,60)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    ctx.strokeStyle = 'rgb(60,58,60)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); for (let y = -70; y > -250; y -= 18) { const a = PJ(X + 18, y, Z - R - 2), b = PJ(X + 34, y, Z - R - 2); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke();
     cil3([X + 18, -60, Z - R - 2], [X + 18, -256, Z - R - 2], 1, [60, 58, 60]); cil3([X + 34, -60, Z - R - 2], [X + 34, -256, Z - R - 2], 1, [60, 58, 60]);
     goteraCae(t, X - 30, -66, 0, Z - 60, 2.6, 0, { col: [190, 210, 230] }); });
   /* lo de Doña Paz junto al pretil: geranios en latas y macetas; al otro lado, el extractor que gira y el respiradero que echa vaho */
