@@ -48,7 +48,7 @@ function oriBoards(ren) {
   const COLS = ren ? [[236, 120, 140], [250, 196, 90], [120, 196, 150], [110, 160, 226], [196, 150, 226], [250, 160, 110]] : [[150, 172, 182], [140, 162, 172], [158, 178, 186]];
   for (let x = 0, k = 0; x < w; x += PW, k++) { const c = shc(ren ? COLS[k % COLS.length] : pick3(r, COLS), (r() - .5) * .08), wc = shc(WOOD, (r() - .5) * .2);
     /* cada tabla es madera de verdad (veta vertical con nudos) y, encima, la pintura, que deja transparentarse la veta */
-    g.save(); g.translate(x + PW, 0); g.rotate(PI / 2); woodGrain(g, 0, 0, h, PW, wc, r, { gap: 2.2, wave: 1.4, nk: 2, fq: .015 }); g.restore();
+    g.save(); g.translate(x + PW, 0); g.rotate(PI / 2); woodGrain(g, 0, 0, h, PW, wc, r, { gap: 3.2, wave: 1.4, nk: 2, fq: .015 }); g.restore();
     const gr = g.createLinearGradient(x, 0, x + PW, 0); gr.addColorStop(0, cssc(shc(c, .08), .86)); gr.addColorStop(.8, cssc(c, .84)); gr.addColorStop(1, cssc(shc(c, -.16), .9)); g.fillStyle = gr; g.fillRect(x, 0, PW, h);
     /* la casa vieja: la pintura se levanta a desconchones y deja ver la madera, con el borde de la pintura en relieve */
     if (!ren) for (let i = 0; i < 5; i++) { const y = 40 + r() * (h - 80), hh = 8 + r() * 36, ww = 3 + r() * 7, cx = x + 4 + r() * (PW - 8), rot = (r() - .5) * .3;
@@ -95,10 +95,10 @@ function oriPoplar(seed) { const S = spr([-120, -1300, 120, 6], .35), g = S.g, r
 function oriMill() {
   const S = spr([-420, -900, 420, 6], .55), g = S.g, r = mulberry32(560);
   /* la base: sillería con líquenes y la humedad del río; el cuerpo: tablas con veta; el tejado: teja árabe (texturas del motor, pintadas en el sprite) */
-  const A = matAshlar(760, 300, { seed: 561, bw: 70, bh: 36, d: .6, c: [172, 162, 146] }); g.drawImage(A.c, -380, -300, 760, 300);
-  const Wd = matWood(680, 320, { seed: 562, c: [178, 128, 84], plank: 36, d: .6 }); g.drawImage(Wd.c, -340, -620, 680, 320); for (let x = -340; x < 340; x += 68) { g.fillStyle = 'rgba(80,50,30,.35)'; g.fillRect(x, -620, 2, 320); }
+  const A = matAshlar(760, 300, { seed: 561, bw: 70, bh: 36, d: .4, c: [172, 162, 146] }); g.drawImage(A.c, -380, -300, 760, 300);
+  const Wd = matWood(680, 320, { seed: 562, c: [178, 128, 84], plank: 36, d: .4, gap: 3 }); g.drawImage(Wd.c, -340, -620, 680, 320); for (let x = -340; x < 340; x += 68) { g.fillStyle = 'rgba(80,50,30,.35)'; g.fillRect(x, -620, 2, 320); }
   g.fillStyle = 'rgba(40,24,16,.35)'; g.fillRect(-340, -620, 680, 16); g.fillStyle = 'rgba(40,24,16,.25)'; g.fillRect(-380, -300, 760, 10);   // la sombra del alero y la del cuerpo sobre la base
-  const Rt = matRoofTiles(820, 300, { seed: 563, c: [160, 70, 54], d: .6, tw: 20, th: 26 }); g.save(); g.beginPath(); g.moveTo(-410, -596); g.lineTo(0, -886); g.lineTo(410, -596); g.closePath(); g.clip(); g.drawImage(Rt.c, -410, -892, 820, 300); g.restore();
+  const Rt = matRoofTiles(820, 300, { seed: 563, c: [160, 70, 54], d: .4, tw: 20, th: 26 }); g.save(); g.beginPath(); g.moveTo(-410, -596); g.lineTo(0, -886); g.lineTo(410, -596); g.closePath(); g.clip(); g.drawImage(Rt.c, -410, -892, 820, 300); g.restore();
   g.strokeStyle = 'rgb(236,228,210)'; g.lineWidth = 7; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-412, -596); g.lineTo(0, -888); g.lineTo(412, -596); g.stroke();   // los aleros
   for (const [x, y] of [[-200, -520], [140, -520], [-30, -760]]) { const gl = g.createLinearGradient(x, y, x + 80, y + 90); gl.addColorStop(0, 'rgb(70,62,58)'); gl.addColorStop(.5, 'rgb(96,100,104)'); gl.addColorStop(1, 'rgb(50,44,42)'); g.fillStyle = gl; g.fillRect(x, y, 80, 90); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x + 6, y + 6, 26, 36);
     g.strokeStyle = 'rgb(240,230,210)'; g.lineWidth = 6; g.strokeRect(x, y, 80, 90); g.beginPath(); g.moveTo(x + 40, y); g.lineTo(x + 40, y + 90); g.moveTo(x, y + 45); g.lineTo(x + 80, y + 45); g.stroke(); g.fillStyle = 'rgb(214,206,190)'; g.fillRect(x - 8, y + 90, 96, 8); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 8, y + 98, 96, 6); }   // ventanas con cristal, alféizar y su sombra
@@ -132,9 +132,9 @@ function oriReeds(seed) { const S = spr([-160, -260, 160, 4], .9), g = S.g, r = 
   for (let i = 0; i < 14; i++) { const x = (r() - .5) * 300, h = 60 + r() * 80; g.fillStyle = cssc(pick3(r, [[110, 150, 80], [90, 130, 70]]), .9); g.beginPath(); g.moveTo(x - 6, 0); g.quadraticCurveTo(x, -h, x + (r() - .5) * 30, -h); g.quadraticCurveTo(x + 2, -h * .4, x + 6, 0); g.fill(); }
   return S; }
 /* el horno de barro: cúpula, boca oscura y chimenea corta */
-function oriOven() { const S = spr([-180, -260, 180, 4], 1.6), g = S.g, r = mulberry32(566);
+function oriOven() { const S = spr([-180, -260, 180, 4], 1.2), g = S.g, r = mulberry32(566);
   /* la base de ladrillo (textura del motor) y la sombra de la cúpula encima */
-  const Bk = matBrick(340, 70, { seed: 567, d: 1.6, soot: 2, whitewash: false, bw: 24, bh: 7.5 }); g.drawImage(Bk.c, -170, -70, 340, 70); g.fillStyle = 'rgba(30,20,14,.3)'; g.fillRect(-170, -70, 340, 4);
+  const Bk = matBrick(340, 70, { seed: 567, d: 1.2, soot: 2, whitewash: false, bw: 24, bh: 7.5 }); g.drawImage(Bk.c, -170, -70, 340, 70); g.fillStyle = 'rgba(30,20,14,.3)'; g.fillRect(-170, -70, 340, 4);
   /* la cúpula de barro: cuerpo, la luz que le entra por la izquierda, el grano, las grietas y el hollín alrededor de la boca */
   g.fillStyle = 'rgb(206,140,96)'; g.beginPath(); g.ellipse(0, -70, 150, 150, 0, PI, TAU); g.fill();
   const sh = g.createRadialGradient(-56, -160, 10, 0, -70, 176); sh.addColorStop(0, 'rgba(255,236,210,.38)'); sh.addColorStop(.55, 'rgba(200,120,80,0)'); sh.addColorStop(1, 'rgba(90,40,20,.5)'); g.fillStyle = sh; g.beginPath(); g.ellipse(0, -70, 150, 150, 0, PI, TAU); g.fill();
@@ -168,10 +168,10 @@ function oriPaint() {
     texDesgaste(T, { seed: 3, ao: [40, 0, 24, 24], aoA: .4, manchas: 5, manchaR: 50 }); texShade(T, [90, 70, 60], .12); }
   ORX.tiles = [matRoofTiles(640, 420, { seed: 505, c: [150, 92, 70], d: 1.1, cols: [[160, 100, 76], [136, 86, 66], [172, 118, 90], [120, 80, 62], [128, 118, 84]] }), matRoofTiles(640, 420, { seed: 506, c: [206, 76, 70], d: 1.1 })];   // teja vieja con musgo · teja nueva
   ORX.brick = matBrick(70, 180, { seed: 507, d: 2, soot: 3, wash: .2, bw: 17, bh: 5.5 });   // la chimenea
-  ORX.path = matGravel(1600, 400, { seed: 508, c: [162, 136, 102], dens: 14, leaves: 1600, edges: false, d: .9 });   // el sendero
+  ORX.path = matGravel(1200, 300, { seed: 508, c: [162, 136, 102], dens: 34, leaves: 2400, edges: false, d: .6 });   // el sendero
   { const T = ORX.path, g = T.g; g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgb(226,210,180)'; for (let k = 0; k < 4; k++) { g.globalAlpha = .05; g.lineWidth = 120 - k * 24; g.beginPath(); g.moveTo(0, 170); g.lineTo(T.w, 230); g.stroke(); } g.restore(); }
   /* la orilla: barro húmedo que se funde con la hierba (el borde de arriba de la textura toca el agua) */
-  ORX.shore = matSand(1400, 80, { seed: 509, wet: true, c: [112, 94, 70], shells: 0, d: 1 });
+  ORX.shore = matSand(1400, 80, { seed: 509, wet: true, c: [112, 94, 70], shells: 0, d: .7 });
   { const T = ORX.shore, g = T.g, r = mulberry32(5091); for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${r() < .5 ? '60,50,40' : '150,140,120'},${.25 + r() * .3})`; g.beginPath(); g.ellipse(r() * T.w, r() * 40, 1.5 + r() * 3, 1 + r() * 1.5, r() * 3, 0, TAU); g.fill(); }
     const wet = g.createLinearGradient(0, 0, 0, 24); wet.addColorStop(0, 'rgba(40,46,40,.5)'); wet.addColorStop(1, 'rgba(40,46,40,0)'); g.fillStyle = wet; g.fillRect(0, 0, T.w, 24);
     g.globalCompositeOperation = 'destination-out'; const fd = g.createLinearGradient(0, 30, 0, T.h); fd.addColorStop(0, 'rgba(0,0,0,0)'); fd.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = fd; g.fillRect(0, 30, T.w, T.h - 30); g.globalCompositeOperation = 'source-over'; }
@@ -181,7 +181,6 @@ function oriPaint() {
     for (let i = 0; i < 40; i++) { const x = r() * 1400; g.strokeStyle = 'rgba(70,50,34,.6)'; g.lineWidth = 1 + r() * 1.5; g.beginPath(); g.moveTo(x, 12); g.bezierCurveTo(x + (r() - .5) * 20, 30, x + (r() - .5) * 30, 44, x + (r() - .5) * 40, 50 + r() * 18); g.stroke(); }   // raíces
     for (let i = 0; i < 70; i++) { const x = r() * 1400, y = 30 + r() * 36, R = 2 + r() * 5; g.fillStyle = cssc(pick3(r, [[140, 134, 124], [110, 104, 96], [160, 150, 136]])); g.beginPath(); g.ellipse(x, y, R, R * .7, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(x - R * .3, y - R * .3, R * .3, 0, TAU); g.fill(); }
     const dk = g.createLinearGradient(0, 40, 0, 70); dk.addColorStop(0, 'rgba(30,34,30,0)'); dk.addColorStop(1, 'rgba(30,34,30,.55)'); g.fillStyle = dk; g.fillRect(0, 40, 1400, 30); wcTex(g, T.c.width, T.c.height, .25, .2); }
-  ORX.bridgeTex = matBoardwalk(260, 1170, { seed: 510, along: 'x', plank: 16, len: 300, c: [168, 124, 82], bleach: .15, d: .8 });
   ORX.wall = [oriBoards(0), oriBoards(1)]; ORX.willow = oriWillow(); ORX.plum = [1, 2, 3].map(oriPlum); ORX.poplar = [1, 2].map(oriPoplar);
   ORX.mill = oriMill(); ORX.hills = oriHills(); ORX.reeds = [1, 2].map(oriReeds); ORX.oven = oriOven(); ORX.logs = oriLogs(); ORX.clouds = [1, 2, 3].map(i => oriCloud(i)); ORX.cloudsDark = [4, 5, 6].map(i => oriCloud(i, true));
   { const S = spr([-300, -120, 300, 120], .5); const gr = S.g.createRadialGradient(0, 0, 0, 0, 0, 280); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); S.g.fillStyle = gr; S.g.save(); S.g.scale(1, .4); S.g.fillRect(-300, -300, 600, 600); S.g.restore(); ORX.fog = S; }
@@ -233,14 +232,16 @@ function oriBirdhouse(x, y, z, i, s0 = 1) { const s = PS(z) * s0, p = PJ(x, y, z
   ctx.fillStyle = 'rgb(40,30,28)'; ctx.beginPath(); ctx.arc(p[0], p[1] - 18 * s, 5 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(120,90,60)'; ctx.fillRect(p[0] - 1 * s, p[1] - 10 * s, 2 * s, 6 * s); }
 /* el puente de madera: tablero arqueado, barandillas y pilas en el agua */
 function oriBridge(t, wl) {
-  const B = ORI.BRIDGE, n = 16, TB = ORX.bridgeTex;
+  const B = ORI.BRIDGE, n = 16;
   for (let i = n - 1; i >= 0; i--) { const za = lerp(B.z0, B.z1, i / n), zb = lerp(B.z0, B.z1, (i + 1) / n), ya = oriBridgeY(za), yb = oriBridgeY(zb);
     put(za, () => {
       /* las pilas: en tierra, hasta el prado (no a través de él); en el agua, hasta la lámina, con su marca de humedad */
       if (i % 4 === 2) for (const x of [B.x0 + 20, B.x1 - 20]) { const inW = !(za < ORI.BANK || za > ORI.FAR); oriVara([x, ya, za], [x, inW ? wl : 0, za], 8, [80, 60, 44]); if (inW) { const p = PJ(x, wl, za), s = PS(za); ctx.fillStyle = 'rgba(60,72,64,.5)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 10 * s, 3 * s, 0, 0, TAU); ctx.fill(); } }
       /* el tablero: tablones de verdad (textura) por tramos; sin textura, el relleno de antes */
-      if (TB) quad3T(TB, [B.x0, yb, zb], [B.x1, yb, zb], [B.x1, ya, za], [B.x0, ya, za], { nu: 1, nv: 1, v0: 1 - (i + 1) / n, v1: 1 - i / n });
-      else { const T = poly3([[B.x0, ya, za], [B.x1, ya, za], [B.x1, yb, zb], [B.x0, yb, zb]]); if (T) { ctx.fillStyle = i % 2 ? 'rgb(170,126,84)' : 'rgb(160,118,78)'; ctx.fill(T); ctx.strokeStyle = 'rgba(70,46,30,.6)'; ctx.lineWidth = 1; ctx.stroke(T); } }
+      /* el tablero: cuatro tablones por tramo, cada uno con su tono, su junta y sus clavos (polígonos: más barato que una textura en un plano inclinado) */
+      for (let k = 0; k < 4; k++) { const z0 = lerp(za, zb, k / 4), z1 = lerp(za, zb, (k + 1) / 4), y0 = oriBridgeY(z0), y1 = oriBridgeY(z1), T = poly3([[B.x0, y0, z0], [B.x1, y0, z0], [B.x1, y1, z1], [B.x0, y1, z1]]); if (!T) continue;
+        ctx.fillStyle = cssc(shc([164, 122, 80], (hsh(i * 4 + k, 7) - .5) * .22)); ctx.fill(T); ctx.strokeStyle = 'rgba(60,40,26,.55)'; ctx.lineWidth = Math.max(.6, 1.6 * PS(z0)); const a = PJ(B.x0, y0, z0), b = PJ(B.x1, y0, z0); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        if (PS(z0) * U > .5) { ctx.fillStyle = 'rgba(60,44,36,.8)'; for (const xx of [B.x0 + 30, B.x1 - 30]) { const q = PJ(xx, lerp(y0, y1, .5), lerp(z0, z1, .5)); ctx.fillRect(q[0] - PS(z0), q[1] - PS(z0) * .5, 2 * PS(z0), PS(z0)); } } }
       for (const [x, sx] of [[B.x0, -1], [B.x1, 1]]) { if ((CAM.x - x) * sx > 0) { const F = poly3([[x, ya, za], [x, yb, zb], [x, yb + 18, zb], [x, ya + 18, za]]); if (F) { ctx.fillStyle = 'rgb(110,78,52)'; ctx.fill(F); } } }
       /* la barandilla: poste, pasamanos y el larguero de media altura, con volumen */
       for (const x of [B.x0 + 8, B.x1 - 8]) { oriVara([x, ya, za], [x, ya - 90, za], 3, [130, 94, 64]); oriVara([x, ya - 90, za], [x, yb - 90, zb], 2.2, [140, 102, 70]); oriVara([x, ya - 46, za], [x, yb - 46, zb], 1.6, [120, 86, 58]); }
@@ -437,7 +438,7 @@ function drawRibera(t, o = {}) {
   /* el fondo: colinas con Almagre, campos y la otra orilla (la calima tapa la franja entre el final del campo y el horizonte, y las colinas se repiten a los lados) */
   { const Hz = poly3([[CAM.x - 90000, -.6, ORI.FAR + 2], [CAM.x + 90000, -.6, ORI.FAR + 2], [CAM.x + 90000, -.6, 2e6], [CAM.x - 90000, -.6, 2e6]]); if (Hz) { const a = PJ(0, 0, ORI.FAR)[1], b = PJ(0, 0, 2e6)[1], g = ctx.createLinearGradient(0, a, 0, b); g.addColorStop(0, cssc([112, 150, 76])); g.addColorStop(.5, cssc(mixc([118, 156, 78], L.bot, .3))); g.addColorStop(1, cssc(mixc(L.bot, [150, 170, 190], .55))); ctx.fillStyle = g; ctx.fill(Hz); } }   // la base opaca de toda la otra orilla: así los campos no se pintan sobre negro ni queda una rendija bajo las colinas
   bill(ORX.hills, 0, 0, 16000, { k: 1.4 }); for (const hx of [-25200, 25200]) bill(ORX.hills, hx, 0, 16000, { k: 1.4 });
-  for (let k = Math.floor((CAM.x - 16000) / 1600); k * 1600 < CAM.x + 16000; k++) hplane(ORX.grassFar, k * 1600, k * 1600 + 1600, ORI.FAR, 16000, 0);
+  for (let k = Math.floor((CAM.x - 9000) / 1600); k * 1600 < CAM.x + 9000; k++) hplane(ORX.grassFar, k * 1600, k * 1600 + 1600, ORI.FAR, 16000, 0);
   for (let i = 0; i < 8; i++) { const z0 = 4200 + i * 600, P = poly3([[CAM.x - 12000, -.5, z0 + 560], [CAM.x + 12000, -.5, z0 + 560], [CAM.x + 12000, -.5, z0], [CAM.x - 12000, -.5, z0]]); if (P) { ctx.fillStyle = cssc([[196, 180, 110], [140, 170, 90], [210, 196, 130], [120, 156, 84]][i % 4], .55); ctx.fill(P); } }
   for (let i = 0; i < 14; i++) { const x = -5200 + i * 760 + hsh(i, 5) * 200, z = 3100 + (i % 3) * 170; put(z, () => oriSway(ORX.poplar[i % 2], x, z, wind * .6, t + i)); }
   put(ORI.MILL.z, () => { bill(ORX.mill, ORI.MILL.x, 0, ORI.MILL.z); if (L.night > .5) { const p = PJ(ORI.MILL.x - 160, -470, ORI.MILL.z - 2); ORX.emit.push(() => { ctx.fillStyle = 'rgba(255,214,140,.85)'; ctx.fillRect(p[0], p[1], 80 * PS(ORI.MILL.z), 90 * PS(ORI.MILL.z)); }); LGT(p[0], p[1], 200 * PS(ORI.MILL.z), '255,200,130', .5); } });

@@ -148,7 +148,7 @@ function drawBruma(t, o = {}) {
   if (mist > .02) for (let i = 0; i < 6; i++) { const z = lerp(BRU.SEA + 200, 4000, i / 5); put(z, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const y = toPx(PJ(0, -40, z))[1], h_ = 40 * U * (1 + i * .2);
     const g = ctx.createLinearGradient(0, y - h_, 0, y + h_); g.addColorStop(0, 'rgba(240,244,248,0)'); g.addColorStop(.5, `rgba(240,244,248,${mist * .3})`); g.addColorStop(1, 'rgba(240,244,248,0)'); ctx.fillStyle = g; ctx.fillRect(0, y - h_, W, 2 * h_); ctx.restore(); T0(); }); }
   /* y la bruma baja que se arrastra sobre el agua junto al muelle (manchas que derivan) */
-  if (mist > .1) put(BRU.SEA + 120, () => brumaSuelo(t, { x0: CAM.x - 4000, x1: CAM.x + 4000, z0: BRU.SEA + 60, z1: 3400 }, { a: mist * .22, n: 9, y: -10, seed: 21 }));
+  if (mist > .25) put(BRU.SEA + 120, () => brumaSuelo(t, { x0: CAM.x - 4000, x1: CAM.x + 4000, z0: BRU.SEA + 60, z1: 3400 }, { a: mist * .22, n: 9, y: -10, seed: 21 }));
   if (o.items) o.items(put, t);
   flush();
   /* los conos de las farolas en el aire */
@@ -241,7 +241,7 @@ function bruTerraza(t, N) {
 /* una mesa redonda con mantel, dos sillas de forja, una vela y dos copas (y su sombra en el suelo; las servilletas se mueven con el viento fuera) */
 function bruMesa(x, z, y = 0, t = 0, i = -1) {
   const out = y < 0, s = PS(z);
-  if (typeof sombraContacto === 'function') { sombraContacto(x - 40, x + 40, z - 22, z + 22, { y, r: 24, a: .42, round: true, n: 3 }); for (const dx of [-60, 60]) sombraContacto(x + dx - 18, x + dx + 18, z - 14, z + 18, { y, r: 8, a: .3, n: 2 }); }
+  if (typeof sombraContacto === 'function') sombraContacto(x - 80, x + 80, z - 24, z + 24, { y, r: 26, a: .42, round: true, n: 2 });   // la mesa y sus dos sillas, en una sola mancha
   for (const dx of [-60, 60]) { const sx = x + dx + (dx > 0 ? 16 : -16); bruVara([sx, y - 46, z + 10], [sx, y - 96, z + 14], 1.6, [50, 50, 54]); bruVara([sx, y - 96, z + 14], [sx, y - 96, z - 10], 1.4, [50, 50, 54]);   // el respaldo
     box3({ x0: x + dx - 18, x1: x + dx + 18, y0: y - 46, y1: y - 40, z0: z - 14, z1: z + 18 }, { front: [50, 50, 54], top: [70, 70, 74] }); for (const ox of [-14, 14]) bruVara([x + dx + ox, y - 40, z - 10], [x + dx + ox * 1.1, y, z - 12], 1.4, [50, 50, 54]); }
   /* el pie de hierro, el faldón del mantel (con sus pliegues y la sombra del sobre) y el sobre */

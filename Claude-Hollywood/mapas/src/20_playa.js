@@ -30,9 +30,14 @@ function paintSand(w, h, seed, wet) { const T = tex(w, h, .9), g = T.g, r = mulb
   return T; }
 /* la arena seca (z 420…1550): matSand con huellas que bajan del paseo a la orilla, y encima lo que el uso deja: la arena más removida y oscura al pie
    del paseo, montoncitos de algas secas en la línea de la pleamar (cerca de la arena mojada) y alguna colilla de sombrilla (los agujeros) */
+/* una loseta de w × h a partir de otra de la mitad (pintada con matSand, cuyo grano cuesta por superficie) puesta cuatro veces en espejo: sale
+   continua por los cuatro bordes y se pinta en una cuarta parte del tiempo */
+function pyEspejo(B, w, h, d) { const T = tex(w, h, d), g = T.g; g.setTransform(1, 0, 0, 1, 0, 0); const cw = T.c.width / 2, ch = T.c.height / 2;
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.save(); g.translate(cw, ch); g.scale(sx, sy); g.drawImage(B.c, 0, 0, cw, ch); g.restore(); }
+  g.setTransform(d, 0, 0, d, 0, 0); return T; }
 function pyArenaPaint() {
-  const T = matSand(1200, 700, { seed: 320, d: .6, path: [140, 690, 900, 10], shells: 70 }), g = T.g, r = mulberry32(324);
-  for (const [x0, y0, x1, y1] of [[1020, 690, 560, 20], [300, 680, 80, 300]]) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(L / 22); for (let i = 0; i < n; i++) { const u = (i + .5) / n, sd = i % 2 ? 1 : -1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, x = x0 + ux * L * u - uy * sd * 6, y = y0 + uy * L * u + ux * sd * 6; g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux) + PI / 2); g.fillStyle = 'rgba(110,86,52,.2)'; g.beginPath(); g.ellipse(0, 0, 3, 5, 0, 0, TAU); g.fill(); g.restore(); } }
+  const T = pyEspejo(matSand(600, 350, { seed: 320, d: .6, shells: 22 }), 1200, 700, .6), g = T.g, r = mulberry32(324);
+  for (const [x0, y0, x1, y1] of [[140, 690, 900, 10], [1020, 690, 560, 20], [300, 680, 80, 300]]) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(L / 22); for (let i = 0; i < n; i++) { const u = (i + .5) / n, sd = i % 2 ? 1 : -1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, x = x0 + ux * L * u - uy * sd * 6, y = y0 + uy * L * u + ux * sd * 6; g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux) + PI / 2); g.fillStyle = 'rgba(110,86,52,.2)'; g.beginPath(); g.ellipse(0, 0, 3, 5, 0, 0, TAU); g.fill(); g.restore(); } }
   g.save(); g.globalCompositeOperation = 'multiply'; { const gr = g.createLinearGradient(0, 700, 0, 600); gr.addColorStop(0, 'rgba(150,120,90,.4)'); gr.addColorStop(1, 'rgba(150,120,90,0)'); g.fillStyle = gr; g.fillRect(0, 600, 1200, 100); }
   for (let i = 0; i < 40; i++) { const x = r() * 1200, y = 80 + r() * 560, rr = 20 + r() * 50, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(170,140,100,.22)'); gr.addColorStop(1, 'rgba(170,140,100,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } g.restore();
   for (let i = 0; i < 70; i++) { const x = r() * 1200, y = r() * 28; g.strokeStyle = cssc(pick3(r, [[70, 64, 40], [96, 84, 50], [60, 70, 46]]), .5 + r() * .3); g.lineWidth = .8 + r(); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 4, y - 3, x + 8, y + 3, x + 12 + r() * 10, y + (r() - .5) * 3); g.stroke(); }
@@ -96,7 +101,7 @@ function pyMojada(z0, z1) { const P = poly3([[CAM.x - 6000, 0, z1], [CAM.x + 600
   for (let zz = z0; zz < z1; zz += 400) { if (zz + 400 < CAM.z + 12) continue; for (let k = Math.floor((CAM.x - 6000) / 1200); k * 1200 < CAM.x + 6000; k++) hplane(PYX.wet, k * 1200, k * 1200 + 1200, zz, zz + 400, 0, { noclip: true }); }
   ctx.restore(); T0(); }
 function playaPaint() {
-  PYX.sand = pyCoser(pyArenaPaint()); texShade(PYX.sand, [220, 200, 210], .12); PYX.wet = pyCoser(matSand(1200, 400, { seed: 321, wet: true, d: .6, shells: 40 })); texShade(PYX.wet, [200, 196, 214], .1);
+  PYX.sand = pyArenaPaint(); texShade(PYX.sand, [220, 200, 210], .12); PYX.wet = pyEspejo(matSand(600, 200, { seed: 321, wet: true, d: .6, shells: 12 }), 1200, 400, .6); texShade(PYX.wet, [200, 196, 214], .1);
   PYX.deck = texDesgaste(pyCoser(matBoardwalk(1200, 270, { seed: 322, c: [176, 140, 98], plank: 18, len: 420, along: 'x', bleach: .4, d: .9 }), .12), { ao: [0, 26, 0, 0], manchas: 6, seed: 325 }); texShade(PYX.deck, [200, 170, 140], .12);
   PYX.palm = [0, 1].map(i => paintPalm(330 + i)); 
   PYX.cab = [0, 1].map(paintTowerCabPY); PYX.barF = [0, 1].map(paintBarFrontPY); PYX.barS = [0, 1].map(paintBarSidePY); PYX.barSign = [0, 1].map(paintBarSignPY);
