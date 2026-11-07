@@ -192,6 +192,8 @@ Banco para verlas sin película: `python mapas/build.py` (`?zona=plaza|playa|res
 | 24 | *De molde* (la imprenta de Almagre) | la imprenta por dentro, la Calle de Molde y Villapliego; la playa con olas y Radio Medialuna en la plaza (`de-molde/`) |
 | 25 | *Gotea otro día* (Ramiro 8) | la copistería con la prensa robada, A.L.M.A. con sus goteras y la Gota espía (`gotea-otro-dia/`) |
 | 26 | *El pato que me amó* (Ramiro 9) | la cabina de Teléfonos de Almagre, la terraza y la sala de Brasa y Bruma en una película, Doña Clavija (`el-pato-que-me-amo/`) |
+| 27 | *Las goteras son eternas* (Ramiro 10) | A.L.M.A. en llamas, el estanque de diciembre con la cúpula del cuartel, el búnker de la Planta −50 y sus salas (`goteras-eternas/`) |
+| 28 | *Vive y deja arder* (Ramiro 11, el primer jefe de fuego) | el Octavo y el Incendio, el árbol de Navidad de la plaza, la Feria del Regalo, las velas de Nochebuena, la llama piloto (`vive-y-deja-arder/`) |
 
 Además, la campaña del final de temporada (cuatro shorts verticales con escenas de *Agua pasada*, `campana-final/`). El juego *Archivos de A.G.U.A.* y el arcade viven en su propio repositorio (§7).
 
