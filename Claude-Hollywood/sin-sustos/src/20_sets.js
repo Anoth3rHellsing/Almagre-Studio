@@ -159,9 +159,9 @@ function srVida(t, night) {
   for (let k = Math.floor((CAM.x - 3000) / 1800); k * 1800 < CAM.x + 3000; k++) { const x = k * 1800 + 520, z = 1252; put(z + 14, () => { if (z - CAM.z < 20) return; sombraContacto(x - 15, x + 15, z - 15, z + 15, { r: 10, a: .4, round: true }); cil3([x, -4, z], [x, -72, z], 14, [86, 90, 98], { shine: .5 }); cil3([x, -72, z], [x, -76, z], 15.5, [64, 66, 72], { shine: .6 }); cil3([x - 6, 0, z], [x - 6, -4, z], 3, [50, 52, 58]); cil3([x + 6, 0, z], [x + 6, -4, z], 3, [50, 52, 58]); }); }
   /* el vapor de algunas alcantarillas (sale de su tapa) */
   for (let k = Math.floor((CAM.x - 3400) / 1700); k * 1700 < CAM.x + 3400; k++) if (((k % 2) + 2) % 2 === 0) { const x = k * 1700 + 900; put(931, () => humoSube(t, x, 4, 930, { n: 7, per: 4.5, h: 170, r: 46, wx: 70, a: night > .5 ? .14 : .2, col: [226, 228, 232], seed: k + 50 })); }
-  /* los papeles: unos quietos junto a las fachadas, uno que arrastra el aire por la acera */
+  /* los papeles: unos quietos junto a las fachadas y uno que arrastra el aire, todos en la acera de enfrente (por la de delante se anda) */
   for (let i = 0; i < 14; i++) { const x = Math.floor((CAM.x - 3000) / 6000) * 6000 + hsh(i, 771) * 12000 - 3000, z = 1150 + hsh(i, 772) * 120; if (Math.abs(x - CAM.x) > 3200) continue; put(z, () => { const a = hsh(i, 773) * 3, P = poly3([[x - 12 * Math.cos(a), -.4, z - 8 * Math.sin(a)], [x + 9, -.4, z - 6], [x + 12 * Math.cos(a), -.4, z + 8 * Math.sin(a)], [x - 9, -.4, z + 6]]); if (P) { ctx.fillStyle = i % 4 ? 'rgba(214,214,206,.8)' : 'rgba(190,176,150,.8)'; ctx.fill(P); } }); }
-  { const x = ((t * 90) % 7000 + 7000) % 7000 - 3500 + Math.floor(CAM.x / 7000) * 7000, z = 610 + Math.sin(t * .7) * 20, y = -Math.abs(Math.sin(t * 2.6)) * 18, rot = t * 3.1; if (Math.abs(x - CAM.x) < 2600) put(z, () => { const p = PJ(x, y - 4, z), s = PS(z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.sin(rot) * .8); ctx.scale(1, .35 + .65 * Math.abs(Math.cos(rot))); ctx.fillStyle = 'rgba(232,232,226,.9)'; ctx.fillRect(-9 * s, -6 * s, 18 * s, 12 * s); ctx.fillStyle = 'rgba(120,120,130,.5)'; for (let l = 0; l < 3; l++) ctx.fillRect(-6 * s, (-3 + l * 3) * s, 11 * s, .8 * s); ctx.restore(); }); }
+  { const x = ((t * 90) % 7000 + 7000) % 7000 - 3500 + Math.floor(CAM.x / 7000) * 7000, z = 1170 + Math.sin(t * .7) * 20, y = -Math.abs(Math.sin(t * 2.6)) * 18, rot = t * 3.1; if (Math.abs(x - CAM.x) < 2600) put(z, () => { const p = PJ(x, y - 4, z), s = PS(z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.sin(rot) * .8); ctx.scale(1, .35 + .65 * Math.abs(Math.cos(rot))); ctx.fillStyle = 'rgba(232,232,226,.9)'; ctx.fillRect(-9 * s, -6 * s, 18 * s, 12 * s); ctx.fillStyle = 'rgba(120,120,130,.5)'; for (let l = 0; l < 3; l++) ctx.fillRect(-6 * s, (-3 + l * 3) * s, 11 * s, .8 * s); ctx.restore(); }); }
   /* las palomas grises de la acera de enfrente, picoteando (solo de día) */
   if (night < .5) for (let i = 0; i < 12; i++) { const base = Math.floor(CAM.x / 5000) * 5000, x = base + hsh(i, 781) * 10000 - 5000 + Math.sin(t * .2 + i) * 30, z = 1160 + hsh(i, 782) * 100; if (Math.abs(x - CAM.x) > 3000) continue; put(z, () => srPaloma(t, x, z, i)); }
 }
@@ -311,30 +311,30 @@ function ofVista(t, x0, x1, y0, y1, z, o = {}) {
 }
 /* una mesa de oficina con su monitor gris, la bandeja y el teclado (o.screen: el monitor encendido; o.noMon: la de Fermín, despejada):
    tablero de laminado con el canto oscuro y el brillo de los fluorescentes, patas de panel, faldón de chapa perforada y su sombra en la moqueta */
-function ofMesa(x, z, o = {}) { const D = OF.DESK, s = PS(z), x0 = x - D.w / 2, x1 = x + D.w / 2, z0 = z - D.d / 2, z1 = z + D.d / 2, h = hsh(x * .013 + 3, z * .011);
+function ofMesa(x, z, o = {}) { const D = OF.DESK, s = PS(z), x0 = x - D.w / 2, x1 = x + D.w / 2, z0 = z - D.d / 2, z1 = z + D.d / 2, h = hsh(x * .013 + 3, z * .011), near = D.w * s > SW * .09;   /* near: la mesa ocupa bastante pantalla (los detalles pequeños solo entonces) */
   sombraContacto(x0 + 3, x1 - 3, z0 + 3, z1 - 3, { r: 18, a: .4 });
-  for (const lx of [x0 + 2, x1 - 5]) box3({ x0: lx, x1: lx + 3, y0: D.top, y1: 0, z0: z0 + 3, z1: z1 - 3 }, { front: [100, 102, 108], left: [124, 126, 132], right: [92, 94, 100] });
+  for (const lx of [x0 + 2, x1 - 5]) box3({ x0: lx, x1: lx + 3, y0: D.top, y1: 0, z0: z0 + 3, z1: z1 - 3 }, near ? { front: [100, 102, 108], left: [124, 126, 132], right: [92, 94, 100] } : { left: [124, 126, 132], right: [92, 94, 100] });
   box3({ x0: x0 + 5, x1: x1 - 5, y0: D.top, y1: -8, z0: z0 + 2, z1: z0 + 5 }, { front: SSX.ofFald || [126, 128, 134] });
   box3({ x0, x1, y0: D.top - 3, y1: D.top, z0, z1 }, { front: [98, 102, 110], top: [176, 178, 182], left: [120, 122, 128], right: [120, 122, 128] });
-  if (CAM.y < D.top - 3) { const P = poly3([[x0, D.top - 3.05, z0], [x1, D.top - 3.05, z0], [x1, D.top - 3.05, z1], [x0, D.top - 3.05, z1]]); if (P) { const a = PJ(x, D.top - 3, z0), b = PJ(x, D.top - 3, z1), gr = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(236,242,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,.04)'); ctx.fillStyle = gr; ctx.fill(P); } }
+  if (near && CAM.y < D.top - 3) { const P = poly3([[x0, D.top - 3.05, z0], [x1, D.top - 3.05, z0], [x1, D.top - 3.05, z1], [x0, D.top - 3.05, z1]]); if (P) { const a = PJ(x, D.top - 3, z0), b = PJ(x, D.top - 3, z1), gr = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(236,242,255,.16)'); gr.addColorStop(1, 'rgba(255,255,255,.04)'); ctx.fillStyle = gr; ctx.fill(P); } }
   if (o.noMon) return box3({ x0: x - 22, x1: x + 22, y0: D.top - 2, y1: D.top, z0: z - 18, z1: z - 4 }, { top: [100, 102, 108], front: [80, 82, 88] });
   const T_ = D.top - 3, mx = x + 40;
   /* la bandeja de entrada con su montón de folios, y en algunas mesas la taza o el teléfono */
   box3({ x0: x - 74, x1: x - 42, y0: T_ - 7, y1: T_, z0: z + 2, z1: z + 26 }, { front: [86, 88, 94], top: [236, 236, 230], left: [70, 72, 78], right: [70, 72, 78] });
-  if (h < .5) { const c = PJ(x - 30, T_, z + 8), r = 3.6 * s; ctx.fillStyle = 'rgb(214,214,210)'; ctx.fillRect(c[0] - r, c[1] - 8 * s, 2 * r, 8 * s); ctx.fillStyle = 'rgb(90,70,56)'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 8 * s, r, r * .35, 0, 0, TAU); ctx.fill(); }
+  if (!near) {} else if (h < .5) { const c = PJ(x - 30, T_, z + 8), r = 3.6 * s; ctx.fillStyle = 'rgb(214,214,210)'; ctx.fillRect(c[0] - r, c[1] - 8 * s, 2 * r, 8 * s); ctx.fillStyle = 'rgb(90,70,56)'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 8 * s, r, r * .35, 0, 0, TAU); ctx.fill(); }
   else box3({ x0: x - 40, x1: x - 20, y0: T_ - 6, y1: T_, z0: z + 6, z1: z + 20 }, { front: [70, 72, 78], top: [96, 98, 104], left: [56, 58, 62], right: [56, 58, 62] });
   /* el monitor: la joroba de tubo detrás, la caja, el cristal con su brillo y el pie */
-  box3({ x0: mx - 16, x1: mx + 16, y0: T_ - 32, y1: T_ - 8, z0: z + 16, z1: z + 30 }, { top: [80, 82, 88], left: [58, 60, 64], right: [58, 60, 64] });
+  if (near) box3({ x0: mx - 16, x1: mx + 16, y0: T_ - 32, y1: T_ - 8, z0: z + 16, z1: z + 30 }, { top: [80, 82, 88], left: [58, 60, 64], right: [58, 60, 64] });
   box3({ x0: mx - 24, x1: mx + 24, y0: D.top - 36, y1: D.top - 6, z0: z + 10, z1: z + 16 }, { front: [70, 72, 78], top: [90, 92, 98], left: [60, 62, 66], right: [60, 62, 66] });
   { const a = PJ(mx - 21, D.top - 33, z + 9.5), b = PJ(mx + 21, D.top - 9, z + 9.5), w = b[0] - a[0], hh = b[1] - a[1];
     if (o.screen) { ctx.fillStyle = 'rgb(150,170,190)'; ctx.fillRect(a[0], a[1], w, hh); ctx.fillStyle = 'rgba(80,90,110,.6)'; for (let k = 0; k < 5; k++) ctx.fillRect(a[0] + 3 * s, a[1] + (3 + k * 4) * s, w * (.4 + hsh(k, x) * .5), 1.4 * s); }
     else { ctx.fillStyle = 'rgb(36,40,46)'; ctx.fillRect(a[0], a[1], w, hh); }
-    const gr = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); gr.addColorStop(.25, 'rgba(255,255,255,0)'); gr.addColorStop(.35, 'rgba(255,255,255,.22)'); gr.addColorStop(.42, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], w, hh);
+    if (near) { const gr = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); gr.addColorStop(.25, 'rgba(255,255,255,0)'); gr.addColorStop(.35, 'rgba(255,255,255,.22)'); gr.addColorStop(.42, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], w, hh); }
     ctx.strokeStyle = 'rgba(30,32,36,.7)'; ctx.lineWidth = Math.max(.6 / U, 1 * s); ctx.strokeRect(a[0], a[1], w, hh); }
   box3({ x0: mx - 5, x1: mx + 5, y0: D.top - 6, y1: D.top, z0: z + 12, z1: z + 16 }, { front: [70, 72, 78] });
-  box3({ x0: mx - 12, x1: mx + 12, y0: T_ - 1, y1: T_, z0: z + 6, z1: z + 20 }, { front: [60, 62, 66], top: [80, 82, 88] });
+  if (near) box3({ x0: mx - 12, x1: mx + 12, y0: T_ - 1, y1: T_, z0: z + 6, z1: z + 20 }, { front: [60, 62, 66], top: [80, 82, 88] });
   box3({ x0: x - 22, x1: x + 22, y0: D.top - 2, y1: D.top, z0: z - 18, z1: z - 4 }, { top: [100, 102, 108], front: [80, 82, 88] });
-  box3({ x0: x + 30, x1: x + 36, y0: T_ - 2, y1: T_, z0: z - 16, z1: z - 8 }, { top: [96, 98, 104], front: [70, 72, 78] }); }
+  if (near) box3({ x0: x + 30, x1: x + 36, y0: T_ - 2, y1: T_, z0: z - 16, z1: z - 8 }, { top: [96, 98, 104], front: [70, 72, 78] }); }
 /* la mampara de tela entre dos mesas de las filas de atrás (las de delante no llevan: taparían el pasillo): bastidor de aluminio y tela gris azulada */
 function ofMampara(x, z) { const z0 = z - 33, z1 = z + 33;
   sombraContacto(x - 3, x + 3, z0, z1, { r: 8, a: .3 });
@@ -489,7 +489,9 @@ function drawCapsula(t, o = {}) {
     const q = PJ(-150, -150, ZB - 1), w = 34 * s, h = 44 * s; ctx.fillStyle = 'rgba(40,42,56,.18)'; ctx.fillRect(q[0] - w / 2 + 1.5 * s, q[1] - h / 2 + 2 * s, w, h); ctx.fillStyle = 'rgb(232,232,226)'; ctx.fillRect(q[0] - w / 2, q[1] - h / 2, w, h);
     ctx.fillStyle = 'rgba(236,236,210,.55)'; ctx.fillRect(q[0] - w / 2 - 2 * s, q[1] - h / 2 - 1.5 * s, 9 * s, 4 * s); ctx.fillRect(q[0] + w / 2 - 7 * s, q[1] - h / 2 - 1.5 * s, 9 * s, 4 * s);
     ctx.fillStyle = 'rgb(70,70,72)'; ctx.font = `${Math.max(2, 5 * s)}px "Bebas Neue", sans-serif`; ctx.fillText('NORMAS DEL MÓDULO', q[0], q[1] - h / 2 + 6 * s); ctx.font = `600 ${Math.max(2, 2.6 * s)}px "Josefin Sans", sans-serif`; ctx.textAlign = 'left';
-    ['1. Silencio desde las 22:00.', '2. Nada en las paredes.', '3. Sin visitas.', '4. Sin sorpresas.'].forEach((L, i) => ctx.fillText(L, q[0] - w / 2 + 3 * s, q[1] - h / 2 + (14 + i * 6.5) * s)); ctx.textAlign = 'center';
+    if (2.6 * s * U > 4) ['1. Silencio desde las 22:00.', '2. Nada en las paredes.', '3. Sin visitas.', '4. Sin sorpresas.'].forEach((L, i) => ctx.fillText(L, q[0] - w / 2 + 3 * s, q[1] - h / 2 + (14 + i * 6.5) * s));
+    else { ctx.fillStyle = 'rgba(70,70,72,.5)'; for (let i = 0; i < 4; i++) ctx.fillRect(q[0] - w / 2 + 3 * s, q[1] - h / 2 + (13 + i * 6.5) * s, w * (.55 + hsh(i, 7) * .3), 1.2 * s); }
+    ctx.textAlign = 'center';
     /* la postal de Almagre, encima de la mesa: lo único de color en la pared */
     const c = PJ(-118, -96, ZB - 1), cw = 22 * s, ch = 15 * s; ctx.fillStyle = 'rgba(40,42,56,.2)'; ctx.fillRect(c[0] - cw / 2 + 1.2 * s, c[1] - ch / 2 + 1.6 * s, cw, ch); ctx.fillStyle = 'rgb(250,240,214)'; ctx.fillRect(c[0] - cw / 2, c[1] - ch / 2, cw, ch);
     const sk = ctx.createLinearGradient(0, c[1] - ch / 2, 0, c[1] + ch / 2); sk.addColorStop(0, 'rgb(150,200,236)'); sk.addColorStop(1, 'rgb(250,214,160)'); ctx.fillStyle = sk; ctx.fillRect(c[0] - cw / 2 + 1.2 * s, c[1] - ch / 2 + 1.2 * s, cw - 2.4 * s, ch - 5 * s);
