@@ -273,3 +273,54 @@ function matBoards(w, h, o = {}) {
 }
 /* ---------- un mueble sencillo como caja con textura de madera (frente, lado y tapa) ---------- */
 function woodBox(B, T, c, o = {}) { box3(B, { front: T, right: o.side || c && shc(c, -.3), left: o.side || c && shc(c, -.3), top: o.top || (c && shc(c, .12)) }); }
+/* =====================================================================
+   PASADA DE CALIDAD (noviembre de 2026): lo que pega la utilería al mundo y le da volumen
+   ===================================================================== */
+/* ---------- telaraña con volumen en un rincón: C el rincón (3D); eA, eB, eC las tres aristas que salen de él (vectores unitarios: el techo o el
+   canto de un mueble y la que baja); r el tamaño (cm). La red va de un cubo separado del rincón a nueve anclas en los tres planos, con la
+   espiral descolgada y hebras rotas que se mecen con el aire (función de t). Se pinta en la lista de profundidad; un brillo tenue va a la
+   capa de luz (o.glint, 0 para no) para que se lea a oscuras ---------- */
+function ulTelarana(t, C, eA, eB, eC, r, seed = 1, o = {}) {
+  const rr = mulberry32(seed), nrm = v => { const L = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / L, v[1] / L, v[2] / L]; }, sw = Math.sin(t * .8 + seed) * r * .02, sw2 = Math.sin(t * .53 + seed * 2) * r * .015;
+  const hub = [C[0] + (eA[0] + eB[0] + eC[0]) * r * .24 + sw, C[1] + (eA[1] + eB[1] + eC[1]) * r * .24 + r * .04, C[2] + (eA[2] + eB[2] + eC[2]) * r * .24 + sw2], anc = [];
+  for (const [e1, e2] of [[eA, eB], [eB, eC], [eC, eA]]) for (let i = 0; i < 3; i++) { const u = i / 3 + (rr() - .5) * .08, v = nrm([lerp(e1[0], e2[0], u), lerp(e1[1], e2[1], u), lerp(e1[2], e2[2], u)]), L = r * (.72 + rr() * .4); anc.push([C[0] + v[0] * L, C[1] + v[1] * L, C[2] + v[2] * L]); }
+  if (Math.min(hub[2], ...anc.map(q => q[2])) - CAM.z < 30) return;
+  const P = new Path2D(), at = (q, f, sag) => [lerp(hub[0], q[0], f), lerp(hub[1], q[1], f) + sag, lerp(hub[2], q[2], f)], M = (q) => { const p = PJ(...q); P.moveTo(p[0], p[1]); }, Lt = q => { const p = PJ(...q); P.lineTo(p[0], p[1]); };
+  for (const q of anc) { M(hub); Lt(q); }   // radios
+  for (let f = .18; f < .97; f += .1) { const sag = r * .05 * f; for (let i = 0; i < anc.length; i++) { const a = at(anc[i], f, sag * .3), b = at(anc[(i + 1) % anc.length], f, sag * .3), m = [(a[0] + b[0]) / 2 + (hub[0] - (a[0] + b[0]) / 2) * .12, (a[1] + b[1]) / 2 + sag, (a[2] + b[2]) / 2 + (hub[2] - (a[2] + b[2]) / 2) * .12];
+      if (rr() < .12) continue;   // tramos rotos
+      const pa = PJ(...a), pm = PJ(...m), pb = PJ(...b); P.moveTo(pa[0], pa[1]); P.quadraticCurveTo(pm[0], pm[1], pb[0], pb[1]); } }
+  for (let k = 0; k < 3; k++) { const q = at(anc[(k * 3 + 1) % anc.length], .5 + k * .15, 0), L = r * (.35 + rr() * .6), w = Math.sin(t * 1.3 + k * 2 + seed) * r * .06; M(q); const p1 = PJ(q[0] + w * .5, q[1] + L * .5, q[2]), p2 = PJ(q[0] + w, q[1] + L, q[2] + w * .3); P.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); }   // hebras que cuelgan
+  const s = PS(hub[2]); ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(226,228,236,${o.a ?? .5})`; ctx.lineWidth = Math.max(.45 / U, .22 * s); ctx.stroke(P); ctx.restore();
+  const g = (o.glint ?? .07) > 0 && !o.ext ? ulCapa() : null; if (g) { g.strokeStyle = `rgba(190,200,230,${o.glint ?? .07})`; g.lineWidth = Math.max(.9 / U, .3 * s); g.stroke(P); }
+}
+/* ---------- aplique de pared de dos brazos: placa oval de latón, brazos en S, arandelas con la cera que gotea y velas a medio gastar;
+   S.flames = las puntas de los pabilos (base del sprite: bajo la placa) ---------- */
+function ulSprAplique(seed = 1) {
+  const S = spr([-34, -66, 34, 16], 2.4), g = S.g, r = mulberry32(seed), br = 'rgb(170,124,56)', brD = 'rgb(100,68,30)', brL = 'rgb(232,194,118)';
+  g.fillStyle = 'rgba(20,12,8,.3)'; g.beginPath(); g.ellipse(2.5, -7, 11, 22, 0, 0, TAU); g.fill();   // la sombra de la placa en la pared
+  g.fillStyle = brD; g.beginPath(); g.ellipse(0, -10, 10, 20, 0, 0, TAU); g.fill(); g.fillStyle = br; g.beginPath(); g.ellipse(0, -10, 8, 18, 0, 0, TAU); g.fill();
+  g.fillStyle = brD; g.beginPath(); g.ellipse(0, -10, 4.5, 11, 0, 0, TAU); g.fill(); g.fillStyle = brL; g.beginPath(); g.ellipse(-2.4, -15, 1.8, 7, 0, 0, TAU); g.fill();
+  S.flames = [];
+  for (const sx of [-1, 1]) { g.lineCap = 'round'; g.strokeStyle = brD; g.lineWidth = 3.4; g.beginPath(); g.moveTo(0, -2); g.bezierCurveTo(sx * 10, 6, sx * 27, 4, sx * 24, -18); g.stroke(); g.strokeStyle = br; g.lineWidth = 1.6; g.stroke(); g.strokeStyle = brL; g.lineWidth = .6; g.beginPath(); g.moveTo(sx * 4, 1); g.bezierCurveTo(sx * 11, 5, sx * 25, 2, sx * 23, -16); g.stroke();
+    g.fillStyle = brD; g.beginPath(); g.ellipse(sx * 24, -18, 7.5, 2.4, 0, 0, TAU); g.fill(); g.fillStyle = br; g.beginPath(); g.ellipse(sx * 24, -19, 6.4, 1.7, 0, 0, TAU); g.fill();
+    const ch = 9 + r() * 14, x = sx * 24, wax = 'rgb(234,226,204)'; g.fillStyle = wax; g.fillRect(x - 2.4, -19 - ch, 4.8, ch); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x - 2.2, -19 - ch, 1.1, ch); g.fillStyle = 'rgba(90,70,50,.25)'; g.fillRect(x + 1.2, -19 - ch, 1.2, ch);
+    for (let k = 0; k < 2; k++) { g.fillStyle = wax; g.beginPath(); g.ellipse(x + (r() - .5) * 4, -19 - ch + 3 + r() * 5, 1, 2.5 + r() * 4, 0, 0, TAU); g.fill(); }   // goterones
+    g.fillStyle = 'rgba(234,226,204,.92)'; g.beginPath(); g.ellipse(x + sx * 5.5, -15.5, 1.2, 3.5 + r() * 3, 0, 0, TAU); g.fill();   // la cera que rebosa de la arandela
+    g.strokeStyle = 'rgb(30,24,20)'; g.lineWidth = .7; g.beginPath(); g.moveTo(x, -19 - ch); g.lineTo(x + .4, -21.6 - ch); g.stroke();
+    S.flames.push([x + .4, -21.4 - ch]); }
+  /* el colgante de cristal bajo la placa y una telaraña entre la placa y un brazo */
+  g.strokeStyle = 'rgba(220,236,250,.7)'; g.lineWidth = .5; g.beginPath(); g.moveTo(0, 10); g.lineTo(0, 13); g.stroke(); g.fillStyle = 'rgba(226,240,255,.85)'; g.beginPath(); g.moveTo(0, 12.5); g.lineTo(1.8, 14.5); g.lineTo(0, 16); g.lineTo(-1.8, 14.5); g.fill();
+  cobweb(g, -6, -26, 14, PI * .55, PI * 1.05, .5, seed + 5);
+  return S;
+}
+/* ---------- sombra de contacto bajo un pie que no es una caja (el contorno de un piano, una cama torcida): pts = [[x, z], …] a la altura o.y,
+   en tres anillos que crecen desde el centro (mezcla normal, barata sin GPU) ---------- */
+function ulSombraPoly(pts, o = {}) {
+  const y = (o.y ?? 0) - .25, a = o.a ?? .45, n = 3, R = o.r ?? 14, c = pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1] / pts.length], [0, 0]);
+  if (Math.max(...pts.map(p => p[1])) - CAM.z < 20) return; ctx.save();
+  for (let i = n; i >= 1; i--) { const e = R * i / n, P = poly3(pts.map(([x, z]) => { const dx = x - c[0], dz = z - c[1], L = Math.hypot(dx, dz) || 1; return [x + dx / L * e, y, z + dz / L * e * .6]; })); if (!P) continue; ctx.fillStyle = cssc(o.col || [30, 24, 34], a * .8 / n * (1.2 - .4 * i / n)); ctx.fill(P); }
+  ctx.restore();
+}
+/* ---------- un aplique encendido en el mundo: el sprite y sus velas con una sola luz (ulLuzVelas). o como en ulLuzVelas ---------- */
+function ulAplique(t, S, x, y, z, seed, k, o = {}) { bill(S, x, y, z); ulLuzVelas(t, S, x, y, z, seed, k, o); }

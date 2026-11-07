@@ -154,14 +154,26 @@ function drawBiblioteca(t, o = {}) {
     ctx.save(); const a0 = PJ(R.x0 + 14, -380, z - 55), a1 = PJ(R.x0 + 14, -380, z + 55), b0 = PJ(R.x0 + 14, 0, z - 55);
     vplaneC({ c: S.c }, [R.x0 + 14 + sh, z - 55], [R.x0 + 14 - sh, z + 55], -354, 2, { n: 8 }); ctx.restore(); });
   /* muebles */
-  put(R.chair.z, () => { bill(BX.chair, R.chair.x, 0, R.chair.z); if (o.evaristo) o.evaristo(); });
-  put(R.chair.z + 60, () => { box3({ x0: 60, x1: 110, y0: -60, y1: -56, z0: 700, z1: 750 }, { front: [80, 50, 32], top: [96, 62, 40] }); box3({ x0: 82, x1: 88, y0: -56, y1: 0, z0: 722, z1: 728 }, { front: [60, 38, 24] }); });
-  if (o.sheetOn !== false) put(R.sheet.z, () => bill(BX.sheet, R.sheet.x, 0, R.sheet.z)); else put(R.sheet.z, () => bill(BX.chair2, R.sheet.x, 0, R.sheet.z));
-  put(R.globe.z, () => bill(BX.globe, R.globe.x, 0, R.globe.z));
-  put(R.desk.z, () => { const D = R.desk; box3({ x0: D.x - 80, x1: D.x + 80, y0: -78, y1: -72, z0: D.z, z1: D.z + 80 }, { front: [70, 42, 28], top: [44, 70, 50], left: [60, 36, 24] });
+  put(R.chair.z, () => { sombraContacto(R.chair.x - 56, R.chair.x + 56, R.chair.z - 26, R.chair.z + 22, { a: .55, r: 16 }); bill(BX.chair, R.chair.x, 0, R.chair.z); if (o.evaristo) o.evaristo(); });
+  put(R.chair.z + 60, () => { sombraContacto(60, 110, 700, 750, { a: .4, r: 10 }); box3({ x0: 60, x1: 110, y0: -60, y1: -56, z0: 700, z1: 750 }, { front: [80, 50, 32], top: [96, 62, 40] }); box3({ x0: 82, x1: 88, y0: -56, y1: 0, z0: 722, z1: 728 }, { front: [60, 38, 24] }); });
+  put(R.sheet.z, () => { sombraContacto(R.sheet.x - 56, R.sheet.x + 56, R.sheet.z - 26, R.sheet.z + 22, { a: .55, r: 16 }); bill(o.sheetOn !== false ? BX.sheet : BX.chair2, R.sheet.x, 0, R.sheet.z); });
+  put(R.globe.z, () => { sombraContacto(R.globe.x - 30, R.globe.x + 30, R.globe.z - 18, R.globe.z + 18, { a: .45, r: 10, round: true }); bill(BX.globe, R.globe.x, 0, R.globe.z); });
+  put(R.desk.z, () => { const D = R.desk; sombraContacto(D.x - 80, D.x + 80, D.z, D.z + 80, { a: .45, r: 14 }); box3({ x0: D.x - 80, x1: D.x + 80, y0: -78, y1: -72, z0: D.z, z1: D.z + 80 }, { front: [70, 42, 28], top: [44, 70, 50], left: [60, 36, 24] });
     for (const x of [D.x - 74, D.x + 60]) box3({ x0: x, x1: x + 14, y0: -72, y1: 0, z0: D.z + 4, z1: D.z + 76 }, { front: BX.desk, left: [56, 34, 22], right: [56, 34, 22] });
     bill(BX.papers, D.x - 10, -78, D.z + 40); bill(BX.lamp, D.x + 50, -78, D.z + 50); });
+  bibCalidad(t, o);
   if (o.cast) o.cast(t);
+}
+/* la pasada de calidad: el rincón de las paredes, telarañas con volumen, el fuego frío que alumbra el suelo y la luna en el aire */
+function bibCalidad(t, o) {
+  const R = BIB, ZS = R.zb - R.shelf;
+  put(R.zb - 1, () => { rinconSombra([R.x0, ZS], [R.x1 - R.shelf, ZS], { h: 22, d: 30, a: .4 }); rinconSombra([R.x0, 0], [R.x0, ZS], { h: 18, d: 26, a: .35 }); rinconSombra([R.x1 - R.shelf, 0], [R.x1 - R.shelf, ZS], { h: 18, d: 26, a: .35 }); });
+  put(ZS - 2, () => { ulTelarana(t, [R.x0, -R.h, ZS], [1, 0, 0], [0, 1, 0], [0, 0, -1], 70, 21, { ext: o.ext }); ulTelarana(t, [R.x1 - R.shelf, -R.h, ZS], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 60, 22, { ext: o.ext }); });
+  if (o.ext) return;
+  const fire = o.fire ?? 1; if (fire > .01) { const f = flick(t, 7) * fire; ulCharco(0, 0, ZS - 100, 220, '130,200,255', 1.4 * f, .35); ulCharco(0, 0, ZS - 45, 100, '150,230,255', 1.2 * f, .35); }
+  const L = { y: 0, zb: ZS, x0: R.x0, x1: R.x1 - R.shelf }, dS = n3([1, .55, .25]), W = R.sideW.map(([a, b]) => ({ x: R.x0, z0: a, z1: b, y0: -360, y1: -60, cols: 2, rows: 4 })), wins = W.map(w => [w, dS]).concat(R.win.map(w => [w, BIB_MOON]));
+  for (const [w, d] of wins) { ulHaz(w, d, L, .085); ulRebote(w, d, .05, L, 300); }
+  ulPolvoLuz(t, wins, { x0: R.x0, x1: R.x1 - R.shelf, y0: -400, y1: -6, z0: 10, z1: ZS - 10 }, { n: 320, seed: 9 });
 }
 function bibRecv() { return BIB.recv || (BIB.recv = roomRecv({ ...BIB, zb: BIB.zb - BIB.shelf }, [{ x0: 110, x1: 270, y0: -100, y1: 0, z0: 650, z1: 730 }])); }
 const BIB_MOON = n3([.25, .7, .9]);

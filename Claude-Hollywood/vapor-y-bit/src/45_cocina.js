@@ -78,6 +78,33 @@ function paintDining() {   /* el comedor a media luz, visto por la puerta: mader
   return T; }
 function paintSwingDoor() { const T = matSteel(110, 210, { seed: 103, vert: true, bands: [[.3, .1, .4]] }), g = T.g; g.fillStyle = 'rgb(40,40,44)'; g.beginPath(); g.arc(55, 70, 22, 0, TAU); g.fill(); g.fillStyle = 'rgba(200,180,140,.8)'; g.beginPath(); g.arc(55, 70, 18, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(49, 64, 6, 0, TAU); g.fill(); g.fillStyle = 'rgb(150,154,160)'; g.fillRect(10, 150, 90, 40); return T; }
 function paintWallClock() { const S = spr([-34, -34, 34, 34], 4), g = S.g; g.fillStyle = 'rgb(40,40,44)'; g.beginPath(); g.arc(0, 0, 33, 0, TAU); g.fill(); g.fillStyle = 'rgb(246,246,242)'; g.beginPath(); g.arc(0, 0, 29, 0, TAU); g.fill(); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; g.fillStyle = 'rgb(30,30,34)'; g.save(); g.rotate(a); g.fillRect(-1, -27, 2, k % 3 ? 4 : 7); g.restore(); } marcaLogo(g, 'kronotek', -9, 8, 6, { sub: false }); return S; }
+/* ---------- el desgaste de una cocina que trabaja: grasa en la campana, salpicaduras tras el fogón, el suelo fregado mil veces ---------- */
+/* grasa ámbar que cuelga del borde de abajo de la campana y se escurre en gotas; los filtros de malla, pardos (T: frente o fondo de la campana) */
+function cocGrasa(T, o = {}) {
+  const g = T.g, w = T.w, h = T.h, r = mulberry32(o.seed ?? 131);
+  const gb = g.createLinearGradient(0, h, 0, h * .35); gb.addColorStop(0, 'rgba(150,104,40,.34)'); gb.addColorStop(1, 'rgba(150,104,40,0)'); g.fillStyle = gb; g.fillRect(0, h * .35, w, h * .65);
+  for (let i = 0; i < (o.drips ?? 40); i++) { const x = r() * w, L = 6 + r() * h * .4, ww = 1 + r() * 2.4, y0 = h - L - r() * 6, gr = g.createLinearGradient(0, y0, 0, y0 + L); gr.addColorStop(0, 'rgba(140,90,30,0)'); gr.addColorStop(1, `rgba(120,76,24,${.25 + r() * .3})`); g.fillStyle = gr; g.fillRect(x, y0, ww, L); g.fillStyle = `rgba(110,70,20,${.3 + r() * .3})`; g.beginPath(); g.ellipse(x + ww / 2, y0 + L, ww * .9, ww * 1.2, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,236,190,.35)'; g.fillRect(x + ww * .2, y0 + L - ww, ww * .3, ww * .6); }
+  for (let i = 0; i < (o.spots ?? 30); i++) { const x = r() * w, y = r() * h, rr = 2 + r() * 10, rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, `rgba(130,90,40,${.12 + r() * .14})`); rg.addColorStop(1, 'rgba(130,90,40,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+  for (let i = 0; i < 60; i++) { const x = r() * w, y = r() * h; g.strokeStyle = `rgba(255,255,255,${.08 + r() * .12})`; g.lineWidth = .4; g.beginPath(); g.arc(x, y, 3 + r() * 9, r() * TAU, r() * TAU + 1.6); g.stroke(); }   // los círculos del trapo
+  return T;
+}
+/* los filtros de malla del fondo de la campana (lo que se ve desde abajo): rejilla en paneles, cada uno más o menos pardo */
+function cocFiltros(T) { const g = T.g, w = T.w, h = T.h, r = mulberry32(133), n = 8, pw = w / n;
+  for (let i = 0; i < n; i++) { const x = i * pw + 6, y = 20, ww = pw - 12, hh = h - 40, k = .25 + r() * .5; g.fillStyle = 'rgb(70,72,78)'; g.fillRect(x - 2, y - 2, ww + 4, hh + 4); g.fillStyle = `rgb(${120 - k * 40 | 0},${118 - k * 50 | 0},${112 - k * 70 | 0})`; g.fillRect(x, y, ww, hh);
+    g.strokeStyle = 'rgba(40,36,30,.5)'; g.lineWidth = .7; for (let q = 0; q < ww; q += 4) { g.beginPath(); g.moveTo(x + q, y); g.lineTo(x + q + hh * .3, y + hh); g.stroke(); } for (let q = 0; q < hh; q += 4) { g.beginPath(); g.moveTo(x, y + q); g.lineTo(x + ww, y + q); g.stroke(); }
+    const rg = g.createRadialGradient(x + ww / 2, y + hh / 2, 0, x + ww / 2, y + hh / 2, ww * .7); rg.addColorStop(0, `rgba(120,80,30,${.35 * k + .1})`); rg.addColorStop(1, 'rgba(120,80,30,0)'); g.fillStyle = rg; g.fillRect(x, y, ww, hh); g.fillStyle = 'rgb(200,204,210)'; g.fillRect(x + ww / 2 - 8, y + hh - 6, 16, 3); }
+  return T; }
+/* la pizarra blanca de la partida en la pared izquierda (z 650…830, y −235…−140): la lista de la mise en place a rotulador */
+function cocPizarra(T) {
+  const g = T.g, zx = z => (z - 20) * T.w / 880, yy = y => y + 330, x0 = zx(650), x1 = zx(830), y0 = yy(-235), y1 = yy(-140), r = mulberry32(135);
+  g.fillStyle = 'rgba(30,30,34,.35)'; g.fillRect(x0 + 2, y0 + 3, x1 - x0, y1 - y0);
+  g.fillStyle = 'rgb(176,180,188)'; g.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4); g.fillStyle = 'rgb(244,246,244)'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  for (let i = 0; i < 8; i++) { g.fillStyle = `rgba(120,140,170,${.05 + r() * .08})`; g.beginPath(); g.ellipse(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0), 8 + r() * 20, 3 + r() * 6, r(), 0, TAU); g.fill(); }   // lo que no se borró del todo
+  g.textBaseline = 'alphabetic'; g.fillStyle = 'rgb(30,60,140)'; g.font = `700 9px "Caveat", ${MFONT.script}`; g.fillText('MISE EN PLACE', x0 + 6, y0 + 12);
+  g.font = `600 7px "Caveat", ${MFONT.script}`; ['caldo · 2 ollas ✓', 'demi-glace ✓', 'brotes · lavar', 'binchotan: NO tocar', 'mesa 7 · 13:00 !!'].forEach((L, i) => { g.fillStyle = i === 4 ? 'rgb(190,40,40)' : 'rgb(30,40,60)'; g.fillText(L, x0 + 8, y0 + 24 + i * 12); });
+  g.fillStyle = 'rgb(40,40,44)'; g.fillRect(x0 + 10, y1 + 1, 40, 3); g.fillStyle = 'rgb(190,40,40)'; g.fillRect(x0 + 54, y1 + 1, 12, 3);   // la repisa con rotuladores
+  return T;
+}
 function cocinaPaint() {
   KIX.tile = matSubway(1500, 260, { seed: 91 }); KIX.plaster = matPlaster(1500, 70, { seed: 92, c: [236, 238, 236], cracks: 0 });
   KIX.floor = matQuarry(1500, 750, { seed: 97 }); KIX.ceil = matPlaster(1500, 750, { seed: 93, c: [226, 228, 230], cracks: 0 });
@@ -88,6 +115,26 @@ function cocinaPaint() {
   KIX.side = matSteel(200, 200, { seed: 108, c: [160, 164, 170] }); KIX.counter = matSteel(200, 120, { seed: 109 });
   KIX.pans = [[0, 26, 1], [1, 20, 0], [2, 32, 1], [3, 16, 0], [4, 24, 1], [5, 18, 0], [6, 28, 1]].map(([s, r, l]) => paintCopperPan(300 + s, r, l));
   KIX.knives = paintKnifeBar(); KIX.ladles = [paintLadle(70), paintLadle(84), paintLadle(64)]; KIX.roner = paintRoner(); KIX.lamp = paintPassLamp(); KIX.door = paintSwingDoor(); KIX.clock = paintWallClock();
+  /* lo que le pasó: grasa en la campana y tras el fogón (x −420…380 → u 280…1080; sobre del fogón en y −90 → v 170), quemazo de la robata,
+     juntas pardas, el suelo fregado con su desagüe y la mancha de agua bajo los roners */
+  cocGrasa(KIX.hoodF, { seed: 131, drips: 46 }); cocFiltros(KIX.hoodB); cocGrasa(KIX.hoodB, { seed: 132, drips: 0, spots: 20 });
+  { const g = KIX.tile.g, r = mulberry32(137);
+    const zg = g.createLinearGradient(0, 40, 0, 170); zg.addColorStop(0, 'rgba(170,140,90,.2)'); zg.addColorStop(1, 'rgba(170,140,90,.06)'); g.fillStyle = zg; g.fillRect(280, 40, 800, 130);
+    for (let i = 0; i < 260; i++) { const x = 280 + r() * 800, y = 60 + r() * 112, rr = .5 + r() * 1.8; g.fillStyle = `rgba(${r() < .7 ? '140,100,40' : '90,60,30'},${.15 + r() * .35})`; g.beginPath(); g.ellipse(x, y, rr, rr * (1 + r()), 0, 0, TAU); g.fill(); }
+    const rb = g.createRadialGradient(955, 150, 0, 955, 140, 110); rb.addColorStop(0, 'rgba(60,40,30,.35)'); rb.addColorStop(1, 'rgba(60,40,30,0)'); g.fillStyle = rb; g.fillRect(845, 40, 220, 130);   // el humo de la robata
+    texDesgaste(KIX.tile, { seed: 138, ao: [0, 16, 30, 30], aoA: .3, mugre: 30, mugreA: .3, regueros: 9, regY: 60, regCol: [140, 110, 70], grano: .08 }); }
+  KIX.wallL = cocPizarra(KIX.wallL);
+  texDesgaste(KIX.rangeF, { seed: 144, mugre: 24, mugreA: .35, mugreCol: [90, 80, 70], rozaduras: { y: 70, h: 18, n: 120 }, manchas: 5, manchaR: 20, manchaCol: [140, 100, 50] });
+  texDesgaste(KIX.rangeTop, { seed: 145, manchas: 12, manchaR: 26, manchaCol: [110, 80, 40], grano: .1 });
+  for (const k of ['wallL', 'wallR']) texDesgaste(KIX[k], { seed: k === 'wallL' ? 139 : 140, ao: [30, 14, 20, 20], aoA: .3, mugre: 34, mugreA: .3, regueros: 4, regY: 70, grano: .08 });
+  texDesgaste(KIX.plaster, { seed: 141, ao: [24, 0, 30, 30], aoA: .3, manchas: 6, manchaR: 40, manchaCol: [150, 130, 100] });
+  { const g = KIX.floor.g, r = mulberry32(142), X = x => x + 700, Y = z => (900 - z) * 750 / 880;
+    /* el desagüe entre el pase y el fogón (x 0, z 620) con el agua que corre hacia él */
+    const dx = X(0), dy = Y(620); for (let i = 0; i < 6; i++) { const rr = 40 + i * 14, rg = g.createRadialGradient(dx, dy, 0, dx, dy, rr); rg.addColorStop(0, 'rgba(50,30,26,.12)'); rg.addColorStop(1, 'rgba(50,30,26,0)'); g.fillStyle = rg; g.fillRect(dx - rr, dy - rr, rr * 2, rr * 2); }
+    g.fillStyle = 'rgb(70,72,78)'; g.fillRect(dx - 12, dy - 9, 24, 18); g.fillStyle = 'rgb(30,30,34)'; for (let k = 0; k < 5; k++) g.fillRect(dx - 10 + k * 4.4, dy - 7, 2.2, 14); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(dx - 12, dy - 9, 24, 1);
+    for (let i = 0; i < 14; i++) { const x = X(-500 + r() * 1200), y = Y(200 + r() * 650), rx = 14 + r() * 40, rg = g.createRadialGradient(x, y, 0, x, y, rx); rg.addColorStop(0, 'rgba(255,255,255,.1)'); rg.addColorStop(.7, 'rgba(60,30,26,.06)'); rg.addColorStop(1, 'rgba(60,30,26,0)'); g.fillStyle = rg; g.fillRect(x - rx, y - rx, rx * 2, rx * 2); }   // charcos fregados
+    for (let i = 0; i < 200; i++) { const x = X(-420 + r() * 800), y = Y(570 + r() * 120); g.fillStyle = `rgba(${r() < .5 ? '40,24,18' : '230,210,170'},${.1 + r() * .2})`; g.fillRect(x, y, .8 + r() * 1.6, .8 + r()); }   // migas, sal, ceniza de la línea
+    texDesgaste(KIX.floor, { seed: 143, ao: [30, 0, 30, 30], aoA: .35, manchas: 8, manchaR: 40, manchaCol: [70, 40, 30], grano: .1 }); }
   for (const k of ['tile', 'floor', 'wallL', 'wallR', 'plaster', 'ceil']) texShade(KIX[k], COLD, .14);
 }
 /* ---------- vivos ---------- */
@@ -149,6 +196,7 @@ function drawCocina(t, o = {}) {
   { const a = PJ(KI.X0, -26, ZB - .5), b = PJ(KI.X1, 0, ZB - .5), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(120,124,136,0)'); gr.addColorStop(1, 'rgba(90,94,106,.9)'); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
   { const a = PJ(HD.x0 - 40, HD.y1, ZB - .5), b = PJ(HD.x1 + 40, HD.y1 + 70, ZB - .5), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(110,116,130,.85)'); gr.addColorStop(1, 'rgba(110,116,130,0)'); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
   ctx.restore();
+  rinconSombra([KI.X0, 20], [KI.X0, ZB], { h: 26, d: 30, a: .28 }); rinconSombra([KI.X1, 20], [KI.X1, ZB], { h: 26, d: 30, a: .28 });
   /* reflejos fríos de las tiras en los azulejos */
   ctx.save(); ctx.globalCompositeOperation = 'screen'; for (const x of [-500, -100, 300, 650]) { const a = PJ(x, -250, ZB - 1), b = PJ(x + 60, -10, ZB - 1); ctx.fillStyle = 'rgba(220,236,255,.12)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); } ctx.restore();
   /* cobre colgado, cuchillos, reloj */
@@ -164,19 +212,24 @@ function drawCocina(t, o = {}) {
   /* gotitas de condensación en los azulejos que brillan con la llamarada */
   if (flare > .05) { ctx.fillStyle = `rgba(255,240,200,${.9 * flare})`; for (let i = 0; i < 70; i++) { const p = PJ(-420 + hsh(i, 1) * 800, -250 + hsh(i, 2) * 160, ZB - 1); if (Math.sin(t * 6 + i) > -.2) ctx.fillRect(p[0], p[1], 1.6, 1.6); } }
   /* roners a la izquierda */
-  box3({ x0: -680, x1: -440, y0: -92, y1: 0, z0: 760, z1: 890 }, { front: KIX.counter, right: KIX.side, top: KIX.counter });
+  mueble3D({ x0: -680, x1: -440, y0: -92, y1: 0, z0: 760, z1: 890 }, { front: KIX.counter, right: KIX.side, top: KIX.counter }, { r: 16, a: .4 });
   bill(KIX.roner, -610, -92, 830); bill(KIX.roner, -500, -92, 830); ronerDisplay(-610, 830, t); ronerDisplay(-500, 830, t);
   put(ZB - 2, () => { const Dr = KI.DOOR, de = [Dr.x0 + Math.cos(da) * 110, ZB - 1 - Math.sin(da) * 110]; vplane(KIX.door, [Dr.x0, ZB - 1], de, -210, 0, { n: da > .02 ? 12 : 1 }); });
   /* el fogón: frente, sobre, quemadores, ollas, robata; la campana encima (vibra un poco) */
   put(Rg.z0 + 1, () => {
+    rinconSombra([Rg.x0, Rg.z0], [Rg.x1, Rg.z0], { h: 0, d: 30, a: .4 });
     box3({ x0: Rg.x0, x1: Rg.x1, y0: Rg.top, y1: 0, z0: Rg.z0, z1: Rg.z1 }, { front: KIX.rangeF, top: KIX.rangeTop, left: KIX.side });
     for (const [x, z] of BURN) { const P = poly3(ellP(x, z, 20, 20, 16).map(([a, b]) => [a, Rg.top - .5, b])); if (P) { ctx.fillStyle = 'rgb(30,30,34)'; ctx.fill(P); } }
     for (const [x, z] of BURN.slice(0, 2)) burnerFlame(x, z, t, (o.burner ? o.burner(t) : .7) * pw('fire'));
     for (const [x, z] of BURN.slice(2)) burnerFlame(x, z, t, .5 * pw('fire'));
     for (const [x, z, r, h] of POTS) stockPot(x, z, r, h, t);
     robata(t, flare, pw('fire'));
+    /* el humo de la robata sube a la campana (la campana lo traga: no pasa de su boca) */
+    if (pw('fire') > .05) humoSube(t, (KI.ROB.x0 + KI.ROB.x1) / 2, KI.RANGE.top - 26, KI.ROB.z, { n: 7, per: 3.2, h: 96, r: 40, wx: -20, col: [214, 212, 206], a: .2 * pw('fire'), seed: 7 });
     if (o.onRange) o.onRange(t);
   });
+  /* la condensación que cae del labio de la campana, gota a gota, delante del fogón */
+  put(HD.z0 - 2, () => { goteraCae(t, -150, HD.y1 + 2, 0, HD.z0 + 3, 4.6, 0, { col: [214, 226, 236] }); goteraCae(t, 230, HD.y1 + 2, 0, HD.z0 + 3, 6.2, 2.1, { col: [214, 226, 236] }); });
   put(HD.z0 - 1, () => { ctx.save(); ctx.translate(hum * .4, 0); box3({ x0: HD.x0, x1: HD.x1, y0: HD.y0, y1: HD.y1, z0: HD.z0, z1: ZB }, { front: KIX.hoodF, bottom: KIX.hoodB, left: KIX.side }); const a = PJ(HD.x0 + 10, HD.y1 + 1, HD.z0 + 8), b = PJ(HD.x1 - 10, HD.y1 + 1, HD.z0 + 8); ctx.fillStyle = pw('hood') > .5 ? 'rgba(250,252,255,.95)' : 'rgba(90,96,108,.9)'; ctx.fillRect(a[0], a[1] - 1.5, b[0] - a[0], 3); ctx.restore(); const c = PJ(-20, HD.y1 + 10, 780); LGT(c[0], c[1], 420 * PS(780), '230,240,255', .12 * pw('hood')); });
   /* el pase: mesa de acero con reflejo de las tiras, lámparas infrarrojas */
   put(Pa.z0, () => {

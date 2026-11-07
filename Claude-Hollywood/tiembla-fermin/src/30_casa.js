@@ -65,18 +65,21 @@ function drawCasa(t, o = {}) {
     ctx.save(); clip3([[W_.x0, W_.y0, R.zb + 18], [W_.x1, W_.y0, R.zb + 18], [W_.x1, W_.y1, R.zb + 18], [W_.x0, W_.y1, R.zb + 18]]); ctx.fillStyle = 'rgba(200,220,255,.5)'; for (let i = 0; i < 26; i++) { const x = lerp(W_.x0, W_.x1, hsh(i, 1)), y = W_.y0 + ((hsh(i, 2) * 140 + t * (8 + hsh(i, 3) * 30)) % 150), p = PJ(x, y, R.zb + 18), s = PS(R.zb); ctx.fillRect(p[0], p[1], 1.4 * s, 3 * s); } ctx.restore();
     const m = PJ((W_.x0 + W_.x1) / 2, (W_.y0 + W_.y1) / 2, R.zb); ctx.strokeStyle = 'rgb(220,214,200)'; ctx.lineWidth = Math.max(1, 3 * PS(R.zb)); ctx.beginPath(); const a = PJ(W_.x0, (W_.y0 + W_.y1) / 2, R.zb + 18), b = PJ(W_.x1, (W_.y0 + W_.y1) / 2, R.zb + 18), c = PJ((W_.x0 + W_.x1) / 2, W_.y0, R.zb + 18), d = PJ((W_.x0 + W_.x1) / 2, W_.y1, R.zb + 18); ctx.moveTo(...a); ctx.lineTo(...b); ctx.moveTo(...c); ctx.lineTo(...d); ctx.stroke();
     noxCircle(m[0], m[1], 140 * PS(R.zb), .5, .2); LGT(m[0], m[1], 160 * PS(R.zb), '120,240,255', .18);   // el neón entra por la ventana
+    reflejoVidrio([[W_.x0, W_.y0, R.zb + 17], [W_.x1, W_.y0, R.zb + 17], [W_.x1, W_.y1, R.zb + 17], [W_.x0, W_.y1, R.zb + 17]], { sky: [130, 150, 200], a: .55, band: .3 });
     bill(KX.poster, -250, -110, R.zb - 2); vplane(KX.shelf, [-380, R.zb - 2], [-220, R.zb - 2], -240, -140, { n: 1 }); });
   put(R.zb + 1, () => { vplaneC(KX.side, [R.x0, 0], [R.x0, R.zb], -R.h, 0); vplaneC(KX.side, [R.x1, 0], [R.x1, R.zb], -R.h, 0); });
-  put(R.sofa.z0 + 40, () => { bill(KX.sofa, 0, 0, R.sofa.z0 + 40); if (o.onSofa) o.onSofa(t); });
-  put(430, () => { box3({ x0: -270, x1: -190, y0: -56, y1: 0, z0: 410, z1: 470 }, { front: [110, 80, 54], top: [130, 96, 66], right: [90, 64, 44] }); bill(KX.lamp, -250, -56, 450); if (!o.phoneUp) bill(KX.phone, -215, -56, 430); });
-  put(460, () => bill(KX.plant, 250, 0, 460)); put(300, () => bill(KX.plant, 340, 0, 300, { k: .8 }));
+  put(R.zb + .5, () => { rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 18, d: 24, a: .38 }); rinconSombra([R.x0, 0], [R.x0, R.zb], { h: 16, d: 22, a: .32 }); rinconSombra([R.x1, 0], [R.x1, R.zb], { h: 16, d: 22, a: .32 }); ulTelarana(t, [R.x1, -R.h, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 34, 81, { a: .4, glint: .05 }); });
+  put(R.sofa.z0 + 40, () => { sombraContacto(-160, 160, R.sofa.z0 + 12, R.sofa.z0 + 70, { a: .55, r: 18 }); bill(KX.sofa, 0, 0, R.sofa.z0 + 40); if (o.onSofa) o.onSofa(t); });
+  put(430, () => { sombraContacto(-270, -190, 410, 470, { a: .5, r: 12 }); box3({ x0: -270, x1: -190, y0: -56, y1: 0, z0: 410, z1: 470 }, { front: [110, 80, 54], top: [130, 96, 66], right: [90, 64, 44] }); bill(KX.lamp, -250, -56, 450); if (!o.phoneUp) bill(KX.phone, -215, -56, 430); });
+  put(460, () => { sombraContacto(236, 264, 452, 468, { a: .5, r: 10, round: true }); bill(KX.plant, 250, 0, 460); }); put(300, () => { sombraContacto(329, 351, 294, 306, { a: .5, r: 8, round: true }); bill(KX.plant, 340, 0, 300, { k: .8 }); });
   /* mesita de centro con el aviso, los fideos y el mando */
-  put(R.table.z0 + 20, () => { const T_ = R.table; box3({ x0: T_.x0, x1: T_.x1, y0: T_.top, y1: T_.top + 5, z0: T_.z0, z1: T_.z1 }, { front: [96, 66, 44], top: [120, 86, 56], left: [80, 54, 36], right: [80, 54, 36] }); for (const x of [T_.x0 + 4, T_.x1 - 10]) box3({ x0: x, x1: x + 6, y0: T_.top + 5, y1: 0, z0: T_.z0 + 4, z1: T_.z0 + 10 }, { front: [80, 54, 36] });
+  put(R.table.z0 + 20, () => { const T_ = R.table; sombraContacto(T_.x0, T_.x1, T_.z0, T_.z1, { a: .45, r: 12 }); box3({ x0: T_.x0, x1: T_.x1, y0: T_.top, y1: T_.top + 5, z0: T_.z0, z1: T_.z1 }, { front: [96, 66, 44], top: [120, 86, 56], left: [80, 54, 36], right: [80, 54, 36] }); for (const x of [T_.x0 + 4, T_.x1 - 10]) box3({ x0: x, x1: x + 6, y0: T_.top + 5, y1: 0, z0: T_.z0 + 4, z1: T_.z0 + 10 }, { front: [80, 54, 36] });
     if (CAM.y < T_.top) hplane(KX.letter, -50, -14, T_.z0 + 14, T_.z0 + 40, T_.top - .3, { n: 2 }); bill(KX.noodles, 30, T_.top, T_.z0 + 30); const r = PJ(-6, T_.top - 1, T_.z0 + 12), s = PS(T_.z0); ctx.fillStyle = 'rgb(30,30,34)'; ctx.fillRect(r[0], r[1] - 2 * s, 12 * s, 3 * s); });
   /* la tele en primer plano, de espaldas */
-  put(R.tv.z, () => { box3({ x0: R.tv.x - 70, x1: R.tv.x + 70, y0: -50, y1: 0, z0: R.tv.z - 30, z1: R.tv.z + 30 }, { front: [70, 50, 36], top: [90, 64, 46], left: [60, 42, 30], right: [60, 42, 30] }); bill(KX.tv, R.tv.x, -50, R.tv.z + 10); });
+  put(R.tv.z, () => { sombraContacto(R.tv.x - 70, R.tv.x + 70, R.tv.z - 30, R.tv.z + 30, { a: .5, r: 14 }); box3({ x0: R.tv.x - 70, x1: R.tv.x + 70, y0: -50, y1: 0, z0: R.tv.z - 30, z1: R.tv.z + 30 }, { front: [70, 50, 36], top: [90, 64, 46], left: [60, 42, 30], right: [60, 42, 30] }); bill(KX.tv, R.tv.x, -50, R.tv.z + 10); });
   /* la luz de la tele: azul, parpadea con lo que emite, ilumina el sofá */
   const k = o.tv ?? .8, s0 = PJ(R.tv.x * .4, -120, R.tv.z + 120); noxCircle(s0[0], s0[1] + 200 * PS(300), 520 * PS(300), .72 * k, .25); LGT(s0[0], s0[1] + 120 * PS(300), 460 * PS(300), o.tvCol || '140,180,255', .4 * k);
+  ulCharco(R.tv.x + 120, 0, R.tv.z + 140, 200, o.tvCol || '140,180,255', .9 * k, .2);   // el charco azul de la tele en el suelo, hacia el sofá
   if (o.cast) o.cast(t);
 }
 /* ---------- insertos a pantalla completa ---------- */
