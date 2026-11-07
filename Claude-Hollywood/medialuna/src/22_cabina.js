@@ -142,7 +142,7 @@ function cabDesk(t, o = {}) {
     ctx.fillStyle = 'rgb(30,28,34)'; ctx.beginPath(); ctx.ellipse(b[0], b[1], 7 * q, 2.4 * q, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(40,38,46)'; ctx.lineWidth = Math.max(1, 1.6 * q); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.quadraticCurveTo(m[0], m[1], h[0], h[1]); ctx.stroke();
     ctx.fillStyle = 'rgb(236,120,168)'; ctx.beginPath(); ctx.moveTo(h[0] - 3 * q, h[1] - 2 * q); ctx.lineTo(h[0] + 5 * q, h[1] - 3 * q); ctx.lineTo(h[0] + 9 * q, h[1] + 5 * q); ctx.lineTo(h[0] - 5 * q, h[1] + 6 * q); ctx.closePath(); ctx.fill();
     ctx.fillStyle = 'rgba(255,236,200,.9)'; ctx.beginPath(); ctx.ellipse(h[0] + 2 * q, h[1] + 5.4 * q, 6 * q, 1.4 * q, 0, 0, TAU); ctx.fill();
-    conoLuz({ x: -84, y: D.top - 42, z: D.z1 - 26, r0: 6, rf: 46, yf: D.top, col: [255, 206, 160], k: .55, vol: 0, glow: 26 }); }
+    { const c = PJ(-84, D.top, D.z1 - 26); LGT(c[0], c[1], 60 * q, '255,206,160', .45); LGT(h[0] + 2 * q, h[1] + 6 * q, 14 * q, '255,236,200', .5); } }
   /* el mezclador con sus faders */
   { const a = PJ(-60, D.top, D.z0 + 30), b = PJ(70, D.top, D.z0 + 30); ctx.fillStyle = 'rgb(30,28,34)'; ctx.fillRect(a[0], a[1] - 6 * s, b[0] - a[0], 6 * s); for (let i = 0; i < 8; i++) { const x = lerp(a[0] + 6 * s, b[0] - 6 * s, i / 7), lv = o.music ? .5 + .5 * Math.sin(t * 9 + i * 1.3) : .1; ctx.fillStyle = 'rgb(70,70,80)'; ctx.fillRect(x - 1, a[1] - 14 * s, 2, 10 * s); ctx.fillStyle = i % 3 ? 'rgb(236,120,168)' : 'rgb(250,214,80)'; ctx.fillRect(x - 3 * s, a[1] - (6 + lv * 8) * s, 6 * s, 2.4 * s); } }
   /* el tocadiscos */

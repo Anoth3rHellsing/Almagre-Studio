@@ -90,7 +90,7 @@ function galCalidad(t, o) {
   if (o.ext) return;
   const L = { y: 0, zb: R.zb, x0: R.x0, x1: R.x1 }, d = n3([-.1, .62, 1]), wins = R.win.map(w => [w, d]);
   for (const [w] of wins) ulHaz(w, d, L, .16); ulRebote(wins, .12, L, 380);
-  ulPolvoLuz(t, wins, { x0: -400, x1: 400, y0: -370, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 260, seed: 15 });
+  ulPolvoLuz(t, wins, { x0: -400, x1: 400, y0: -370, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 180, seed: 15 });
 }
 function galRecv() { return GAL.recv || (GAL.recv = roomRecv(GAL, [{ x0: GAL.ward.x0, x1: GAL.ward.x1, y0: -GAL.ward.h, y1: 0, z0: GAL.ward.z0, z1: GAL.ward.z1 }])); }
 function galMoon() { const rc = [{ t: 'h', y: 0, x0: GAL.x0, x1: GAL.x1, z0: 0, z1: GAL.zb }, { t: 'vz', z: GAL.zb, x0: GAL.x0, x1: GAL.x1, y0: -GAL.h, y1: 0 }], M = []; for (const W_ of GAL.win) M.push(...moonPanes(W_, n3([-.1, .62, 1]), rc)); return M; }

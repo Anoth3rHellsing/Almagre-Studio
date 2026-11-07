@@ -170,7 +170,7 @@ function bibCalidad(t, o) {
   put(R.zb - 1, () => rinconSombra([R.x0, ZS], [R.x1 - R.shelf, ZS], { h: 22, d: 30, a: .4 }));
   put(ZS - 2, () => { ulTelarana(t, [R.x0, -R.h, ZS], [1, 0, 0], [0, 1, 0], [0, 0, -1], 70, 21, { ext: o.ext }); ulTelarana(t, [R.x1 - R.shelf, -R.h, ZS], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 60, 22, { ext: o.ext }); });
   if (o.ext) return;
-  const fire = o.fire ?? 1; if (fire > .01) { const f = flick(t, 7) * fire; ulCharco(0, 0, ZS - 100, 220, '130,200,255', 1.4 * f, .35); ulCharco(0, 0, ZS - 45, 100, '150,230,255', 1.2 * f, .35); }
+  const fire = o.fire ?? 1; if (fire > .01) { const f = flick(t, 7) * fire; ulCharco(0, 0, ZS - 80, 200, '130,210,255', 1.6 * f, .4); }
   const L = { y: 0, zb: ZS, x0: R.x0, x1: R.x1 - R.shelf }, dS = n3([1, .55, .25]), W = R.sideW.map(([a, b]) => ({ x: R.x0, z0: a, z1: b, y0: -360, y1: -60, cols: 2, rows: 4 })), wins = W.map(w => [w, dS]).concat(R.win.map(w => [w, BIB_MOON]));
   for (const [w, d] of wins) ulHaz(w, d, L, .16); ulRebote(wins, .14, L, 460);
   ulPolvoLuz(t, wins, { x0: R.x0, x1: R.x1 - R.shelf, y0: -400, y1: -6, z0: 10, z1: ZS - 10 }, { n: 320, seed: 9 });

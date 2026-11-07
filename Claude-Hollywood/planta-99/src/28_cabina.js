@@ -5,31 +5,35 @@
    ===================================================================== */
 function cabinaDentro(t, o = {}) {
   const k = H / 1000, w = W, h = H; fill('#22242a'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  /* lo que no se mueve (la pared de acero, el espejo, el pasamanos, la moqueta y la luz del techo) se pinta una vez por tamaño de pantalla y se calca */
+  if (!cabinaDentro.capa || cabinaDentro.capa.key !== w + 'x' + h) { const cc = mk(w, h), cx_ = cc.getContext('2d');
   /* la pared del fondo: acero cepillado en paneles, con el espejo y el pasamanos */
-  const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgb(120,124,134)'); g.addColorStop(.5, 'rgb(186,190,198)'); g.addColorStop(1, 'rgb(112,116,126)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h * .84);
+  const g = cx_.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgb(120,124,134)'); g.addColorStop(.5, 'rgb(186,190,198)'); g.addColorStop(1, 'rgb(112,116,126)'); cx_.fillStyle = g; cx_.fillRect(0, 0, w, h * .84);
   /* los paneles de acero: junta oscura con su filo de luz, tornillos en las esquinas y las huellas de manos a la altura del pasamanos */
-  for (let x = 70 * k; x < w; x += 140 * k) { ctx.fillStyle = 'rgba(40,42,50,.4)'; ctx.fillRect(x - 1.5 * k, 0, 2 * k, h * .84); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(x + .5 * k, 0, 1.2 * k, h * .84);
-    for (const y of [h * .04, h * .56, h * .8]) { ctx.fillStyle = 'rgb(90,94,104)'; ctx.beginPath(); ctx.arc(x - 8 * k, y, 2.4 * k, 0, TAU); ctx.arc(x + 9 * k, y, 2.4 * k, 0, TAU); ctx.fill(); } }
-  for (let i = 0; i < 9; i++) { const x = w * hsh(i, 41), y = h * (.62 + hsh(i, 42) * .12); ctx.fillStyle = 'rgba(90,96,110,.12)'; ctx.beginPath(); ctx.ellipse(x, y, 16 * k, 22 * k, hsh(i, 43) - .5, 0, TAU); ctx.fill(); }
-  const ao = ctx.createLinearGradient(0, 0, w, 0); ao.addColorStop(0, 'rgba(20,20,26,.45)'); ao.addColorStop(.12, 'rgba(20,20,26,0)'); ao.addColorStop(.88, 'rgba(20,20,26,0)'); ao.addColorStop(1, 'rgba(20,20,26,.45)'); ctx.fillStyle = ao; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = 'rgba(200,220,240,.35)'; ctx.fillRect(w * .12, h * .12, w * .76, h * .38); ctx.strokeStyle = 'rgb(160,130,70)'; ctx.lineWidth = 6 * k; ctx.strokeRect(w * .12, h * .12, w * .76, h * .38);
-  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(w * .2, h * .12); ctx.lineTo(w * .32, h * .12); ctx.lineTo(w * .2, h * .5); ctx.lineTo(w * .12, h * .5); ctx.fill();
+  for (let x = 70 * k; x < w; x += 140 * k) { cx_.fillStyle = 'rgba(40,42,50,.4)'; cx_.fillRect(x - 1.5 * k, 0, 2 * k, h * .84); cx_.fillStyle = 'rgba(255,255,255,.18)'; cx_.fillRect(x + .5 * k, 0, 1.2 * k, h * .84);
+    for (const y of [h * .04, h * .56, h * .8]) { cx_.fillStyle = 'rgb(90,94,104)'; cx_.beginPath(); cx_.arc(x - 8 * k, y, 2.4 * k, 0, TAU); cx_.arc(x + 9 * k, y, 2.4 * k, 0, TAU); cx_.fill(); } }
+  for (let i = 0; i < 9; i++) { const x = w * hsh(i, 41), y = h * (.62 + hsh(i, 42) * .12); cx_.fillStyle = 'rgba(90,96,110,.12)'; cx_.beginPath(); cx_.ellipse(x, y, 16 * k, 22 * k, hsh(i, 43) - .5, 0, TAU); cx_.fill(); }
+  const ao = cx_.createLinearGradient(0, 0, w, 0); ao.addColorStop(0, 'rgba(20,20,26,.45)'); ao.addColorStop(.12, 'rgba(20,20,26,0)'); ao.addColorStop(.88, 'rgba(20,20,26,0)'); ao.addColorStop(1, 'rgba(20,20,26,.45)'); cx_.fillStyle = ao; cx_.fillRect(0, 0, w, h);
+  cx_.fillStyle = 'rgba(200,220,240,.35)'; cx_.fillRect(w * .12, h * .12, w * .76, h * .38); cx_.strokeStyle = 'rgb(160,130,70)'; cx_.lineWidth = 6 * k; cx_.strokeRect(w * .12, h * .12, w * .76, h * .38);
+  cx_.fillStyle = 'rgba(255,255,255,.18)'; cx_.beginPath(); cx_.moveTo(w * .2, h * .12); cx_.lineTo(w * .32, h * .12); cx_.lineTo(w * .2, h * .5); cx_.lineTo(w * .12, h * .5); cx_.fill();
   /* el espejo: la cabina reflejada más oscura, el pasamanos al revés y algún rayón */
-  ctx.fillStyle = 'rgba(40,46,60,.22)'; ctx.fillRect(w * .12, h * .38, w * .76, h * .12); ctx.fillStyle = 'rgba(200,160,80,.35)'; ctx.fillRect(w * .12, h * .47, w * .76, 4 * k);
-  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; for (let i = 0; i < 5; i++) { const x = w * (.2 + hsh(i, 44) * .6), y = h * (.16 + hsh(i, 45) * .3); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 20 * k * hsh(i, 46), y + 6 * k); ctx.stroke(); }
+  cx_.fillStyle = 'rgba(40,46,60,.22)'; cx_.fillRect(w * .12, h * .38, w * .76, h * .12); cx_.fillStyle = 'rgba(200,160,80,.35)'; cx_.fillRect(w * .12, h * .47, w * .76, 4 * k);
+  cx_.strokeStyle = 'rgba(255,255,255,.22)'; cx_.lineWidth = 1; for (let i = 0; i < 5; i++) { const x = w * (.2 + hsh(i, 44) * .6), y = h * (.16 + hsh(i, 45) * .3); cx_.beginPath(); cx_.moveTo(x, y); cx_.lineTo(x + 20 * k * hsh(i, 46), y + 6 * k); cx_.stroke(); }
   /* el pasamanos de latón: tubo con su brillo, los soportes y la sombra en la pared */
-  ctx.fillStyle = 'rgba(30,30,40,.25)'; ctx.fillRect(0, h * .6 + 12 * k, w, 10 * k);
-  for (const x of [w * .08, w * .5, w * .92]) { ctx.fillStyle = 'rgb(150,116,56)'; ctx.fillRect(x - 3 * k, h * .6 + 6 * k, 6 * k, 14 * k); }
-  { const hg = ctx.createLinearGradient(0, h * .6, 0, h * .6 + 12 * k); hg.addColorStop(0, 'rgb(250,226,150)'); hg.addColorStop(.35, 'rgb(214,170,90)'); hg.addColorStop(1, 'rgb(120,86,36)'); ctx.fillStyle = hg; ctx.fillRect(0, h * .6, w, 12 * k); }
+  cx_.fillStyle = 'rgba(30,30,40,.25)'; cx_.fillRect(0, h * .6 + 12 * k, w, 10 * k);
+  for (const x of [w * .08, w * .5, w * .92]) { cx_.fillStyle = 'rgb(150,116,56)'; cx_.fillRect(x - 3 * k, h * .6 + 6 * k, 6 * k, 14 * k); }
+  { const hg = cx_.createLinearGradient(0, h * .6, 0, h * .6 + 12 * k); hg.addColorStop(0, 'rgb(250,226,150)'); hg.addColorStop(.35, 'rgb(214,170,90)'); hg.addColorStop(1, 'rgb(120,86,36)'); cx_.fillStyle = hg; cx_.fillRect(0, h * .6, w, 12 * k); }
   /* el suelo de moqueta y la luz del techo */
-  ctx.fillStyle = 'rgb(120,40,46)'; ctx.fillRect(0, h * .84, w, h * .16); ctx.fillStyle = 'rgba(240,200,90,.4)'; for (let x = 0; x < w; x += 30 * k) ctx.fillRect(x, h * .86, 14 * k, 4 * k);
-  for (let i = 0; i < 300; i++) { ctx.fillStyle = `rgba(${hsh(i, 47) < .5 ? '70,16,20' : '200,110,110'},.2)`; ctx.fillRect(w * hsh(i, 48), h * (.88 + hsh(i, 49) * .12), 2 * k, 1 * k); }
-  { const wg = ctx.createRadialGradient(w * .4, h * .95, 0, w * .4, h * .95, w * .3); wg.addColorStop(0, 'rgba(230,170,160,.16)'); wg.addColorStop(1, 'rgba(230,170,160,0)'); ctx.fillStyle = wg; ctx.fillRect(0, h * .84, w, h * .16);
-    const sg = ctx.createLinearGradient(0, h * .84, 0, h * .9); sg.addColorStop(0, 'rgba(20,10,14,.5)'); sg.addColorStop(1, 'rgba(20,10,14,0)'); ctx.fillStyle = sg; ctx.fillRect(0, h * .84, w, h * .06); }
-  ctx.fillStyle = 'rgb(150,154,164)'; ctx.fillRect(0, h * .835, w, 6 * k); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, h * .835, w, 1.4 * k);
+  cx_.fillStyle = 'rgb(120,40,46)'; cx_.fillRect(0, h * .84, w, h * .16); cx_.fillStyle = 'rgba(240,200,90,.4)'; for (let x = 0; x < w; x += 30 * k) cx_.fillRect(x, h * .86, 14 * k, 4 * k);
+  for (let i = 0; i < 300; i++) { cx_.fillStyle = `rgba(${hsh(i, 47) < .5 ? '70,16,20' : '200,110,110'},.2)`; cx_.fillRect(w * hsh(i, 48), h * (.88 + hsh(i, 49) * .12), 2 * k, 1 * k); }
+  { const wg = cx_.createRadialGradient(w * .4, h * .95, 0, w * .4, h * .95, w * .3); wg.addColorStop(0, 'rgba(230,170,160,.16)'); wg.addColorStop(1, 'rgba(230,170,160,0)'); cx_.fillStyle = wg; cx_.fillRect(0, h * .84, w, h * .16);
+    const sg = cx_.createLinearGradient(0, h * .84, 0, h * .9); sg.addColorStop(0, 'rgba(20,10,14,.5)'); sg.addColorStop(1, 'rgba(20,10,14,0)'); cx_.fillStyle = sg; cx_.fillRect(0, h * .84, w, h * .06); }
+  cx_.fillStyle = 'rgb(150,154,164)'; cx_.fillRect(0, h * .835, w, 6 * k); cx_.fillStyle = 'rgba(255,255,255,.35)'; cx_.fillRect(0, h * .835, w, 1.4 * k);
   /* el plafón del techo, que es de donde viene la luz */
-  ctx.fillStyle = 'rgb(250,244,226)'; ctx.fillRect(w * .3, 0, w * .4, 8 * k); ctx.fillStyle = 'rgba(255,240,200,.25)'; ctx.fillRect(w * .28, 8 * k, w * .44, 4 * k);
-  const lg = ctx.createRadialGradient(w / 2, 0, 0, w / 2, 0, h * .7); lg.addColorStop(0, 'rgba(255,240,200,.35)'); lg.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = lg; ctx.fillRect(0, 0, w, h);
+  cx_.fillStyle = 'rgb(250,244,226)'; cx_.fillRect(w * .3, 0, w * .4, 8 * k); cx_.fillStyle = 'rgba(255,240,200,.25)'; cx_.fillRect(w * .28, 8 * k, w * .44, 4 * k);
+  const lg = cx_.createRadialGradient(w / 2, 0, 0, w / 2, 0, h * .7); lg.addColorStop(0, 'rgba(255,240,200,.35)'); lg.addColorStop(1, 'rgba(255,240,200,0)'); cx_.fillStyle = lg; cx_.fillRect(0, 0, w, h);
+    cabinaDentro.capa = { key: w + 'x' + h, c: cc }; }
+  ctx.drawImage(cabinaDentro.capa.c, 0, 0);
   /* la botonera, a la derecha: placa de latón, la pantallita con Botones y los botones */
   const bx = w * .64, by = h * .2, bw = w * .3, bh = h * .5; ctx.fillStyle = 'rgb(176,138,64)'; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = 'rgb(220,186,110)'; ctx.fillRect(bx, by, bw, 4 * k);
   const sw = bw * .8, sh = sw * .62, sx = bx + (bw - sw) / 2, sy = by + 14 * k; ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, sw, sh); ctx.clip(); ctx.translate(sx, sy); botonesPantalla(ctx, sw, sh, t, o.face || { happy: true, disp: String(o.floor ?? 99) }, { k: .98 }); ctx.restore();

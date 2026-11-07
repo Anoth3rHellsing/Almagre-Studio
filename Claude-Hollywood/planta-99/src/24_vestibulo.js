@@ -91,9 +91,12 @@ function drawVestibulo(t, o = {}) {
   /* las dos palmeras en sus jardineras de latón, a los lados de los ascensores */
   for (const px of [-360, 360]) put(950, () => { const z = 950, q = PS(z); sombraContacto(px - 26, px + 26, z - 26, z + 26, { round: true, r: 10, a: .5 });
     cil3([px, 0, z], [px, -56, z], 24, [190, 150, 70], { shine: 1.2 }); cil3([px, -56, z], [px, -62, z], 27, [214, 176, 96], { shine: 1 }); cil3([px, -60, z], [px, -150, z], 3.4, [110, 84, 60], { shine: .5 });
-    const top = PJ(px, -150, z); for (let k = 0; k < 9; k++) { const a = -PI / 2 + (k - 4) * .38 + Math.sin(t * .6 + k) * .03, L = (60 + (k % 3) * 14) * q, ex = top[0] + Math.cos(a) * L, ey = top[1] + Math.sin(a) * L * .7 + L * .45;
-      ctx.strokeStyle = k % 2 ? 'rgb(60,110,64)' : 'rgb(74,128,74)'; ctx.lineWidth = Math.max(1, 3 * q); ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.quadraticCurveTo(top[0] + Math.cos(a) * L * .6, top[1] + Math.sin(a) * L * .6 - 10 * q, ex, ey); ctx.stroke();
-      ctx.lineWidth = Math.max(1, 1.2 * q); for (let j = 1; j < 6; j++) { const u = j / 6, mx = lerp(top[0], ex, u), my = lerp(top[1], ey, u) - Math.sin(u * PI) * 10 * q; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a + 1.2) * 9 * q, my + 9 * q); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a - 1.2) * 9 * q, my + 9 * q); ctx.stroke(); } } });
+    /* las hojas en dos trazos por color (un trazo por hoja costaba más que el resto del plano) */
+    const top = PJ(px, -150, z), F = [new Path2D(), new Path2D()], Lf = [new Path2D(), new Path2D()];
+    for (let k = 0; k < 9; k++) { const a = -PI / 2 + (k - 4) * .38 + Math.sin(t * .6 + k) * .03, L = (60 + (k % 3) * 14) * q, ex = top[0] + Math.cos(a) * L, ey = top[1] + Math.sin(a) * L * .7 + L * .45, P = F[k % 2], Q = Lf[k % 2];
+      P.moveTo(top[0], top[1]); P.quadraticCurveTo(top[0] + Math.cos(a) * L * .6, top[1] + Math.sin(a) * L * .6 - 10 * q, ex, ey);
+      for (let j = 1; j < 6; j++) { const u = j / 6, mx = lerp(top[0], ex, u), my = lerp(top[1], ey, u) - Math.sin(u * PI) * 10 * q; Q.moveTo(mx, my); Q.lineTo(mx + Math.cos(a + 1.2) * 9 * q, my + 9 * q); Q.moveTo(mx, my); Q.lineTo(mx + Math.cos(a - 1.2) * 9 * q, my + 9 * q); } }
+    for (const i of [0, 1]) { ctx.strokeStyle = i ? 'rgb(60,110,64)' : 'rgb(74,128,74)'; ctx.lineWidth = Math.max(1, 3 * q); ctx.stroke(F[i]); ctx.lineWidth = Math.max(1, 1.2 * q); ctx.stroke(Lf[i]); } });
   if (o.items) o.items(put, t);
   flush();
   if (dark > .01) tint('60,50,70', dark);

@@ -372,7 +372,7 @@ function drawSalonProfesor(t, o = {}) {
         const gb = ctx.createLinearGradient(0, a[1], 0, a[1] - 40 * s); gb.addColorStop(0, 'rgba(246,252,255,.5)'); gb.addColorStop(1, 'rgba(246,252,255,0)'); ctx.fillStyle = gb; ctx.fillRect(a[0], a[1] - 40 * s, b[0] - a[0], 40 * s); ctx.restore(); } }
     box3({ x0: Wn.x0 - 34, x1: Wn.x1 + 34, y0: Wn.y1, y1: Wn.y1 + 14, z0: ZB - 44, z1: ZB - 1 }, { front: [176, 214, 242], top: [246, 250, 255] });
     { const s = PS(ZB - 44), pts = [], nn = 40; for (let i = 0; i <= nn; i++) { const x = lerp(Wn.x0 - 30, Wn.x1 + 30, i / nn); pts.push(PJ(x, Wn.y1 - 3 - 5 * Math.abs(Math.sin(i * 1.7)) - 3, ZB - 30)); } const e = PJ(Wn.x1 + 30, Wn.y1, ZB - 30), e0 = PJ(Wn.x0 - 30, Wn.y1, ZB - 30); ctx.fillStyle = 'rgb(248,252,255)'; ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); for (const q of pts) ctx.lineTo(q[0], q[1]); ctx.lineTo(e[0], e[1]); ctx.closePath(); ctx.fill(); }
-    carambanos(Wn.x0 - 30, Wn.x1 + 30, Wn.y1 + 14, ZB - 45, 30, 22, 31); }
+    carambanos(Wn.x0 - 30, Wn.x1 + 30, Wn.y1 + 14, ZB - 45, 26, 14, 31); }
   carambanos(-X, X, SPROF.CEIL, ZB - 2, 44, 46, 29);
   for (const [a, b] of [[[-X, SPROF.Z0], [-X, ZB]], [[X, SPROF.Z0], [X, ZB]], [[-X, ZB - 2], [Wn.x0 - 40, ZB - 2]], [[Wn.x1 + 40, ZB - 2], [X, ZB - 2]]]) hlNieveRincon(a, b, { d: 70, h: 34, a: .5 });
   /* la alfombra azul hasta el ventanal */ { const P = poly3([[-120, -.4, SPROF.Z0 + 400], [120, -.4, SPROF.Z0 + 400], [120, -.4, ZB - 60], [-120, -.4, ZB - 60]]); if (P) { ctx.fillStyle = 'rgba(40,70,130,.85)'; ctx.fill(P); ctx.strokeStyle = 'rgba(214,180,90,.8)'; ctx.lineWidth = 2; ctx.stroke(P); } }

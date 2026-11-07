@@ -39,7 +39,15 @@ function juntaAPPaint() { const W_ = JAP.X1 - JAP.X0, D_ = JAP.ZB - JAP.ZF, H_ =
     /* las cortinas cerradas de los dos ventanales */ for (const xc of [-360, 360]) { const gr = g.createLinearGradient(X(xc - 110), 0, X(xc + 110), 0); for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, i % 2 ? 'rgb(70,24,30)' : 'rgb(100,36,42)'); g.fillStyle = gr; g.fillRect(X(xc - 110), Y(-340), 220, 250); g.fillStyle = 'rgba(255,200,170,.12)'; g.fillRect(X(xc - 2), Y(-340), 4, 250); } }
   JAPX.side = matWood(D_, H_, { seed: 951, c: [60, 40, 30], plank: 60, d: .8 }); JAPX.floor = matWood(W_, D_, { seed: 952, c: [74, 30, 32], plank: 26, d: .7 }); JAPX.ceil = matWash(W_, D_, [34, 30, 32], { seed: 953 });
   JAPX.top = matWood(520, 400, { seed: 954, c: [64, 40, 30], plank: 400, d: 1 });
+  /* v5 · la madera gastada: la mugre del zócalo, los roces de los respaldos, el polvo en lo alto y las esquinas en sombra; en el suelo, el camino de la puerta a la mesa */
+  for (const [T, sd] of [[JAPX.back, 955], [JAPX.side, 956]]) texDesgaste(T, { seed: sd, ao: [40, 30, 60, 60], aoA: .5, mugre: 60, mugreA: .45, rozaduras: { y: H_ - 150, h: 14, n: T.w / 12 }, polvo: 60, polvoA: .12 });
+  { const g = JAPX.floor.g; for (let i = 0; i < 30; i++) { const u = i / 30, x = W_ / 2 + Math.sin(u * 3) * 40, y = D_ * (.55 + u * .45); g.fillStyle = 'rgba(236,200,180,.035)'; g.beginPath(); g.ellipse(x, y, 70, 34, 0, 0, TAU); g.fill(); } texDesgaste(JAPX.floor, { seed: 957, ao: [60, 0, 60, 60], aoA: .5, manchas: 8 }); }
   for (const [T, k] of [[JAPX.back, .3], [JAPX.side, .45], [JAPX.floor, .35], [JAPX.top, .2]]) texShade(T, [40, 34, 60], k); }
+/* v5 · lo que hay sobre la mesa del tribunal, en los extremos (el centro es de la Junta y del teléfono): la pila de expedientes con el sello
+   de la gota y la jarra de agua con su vaso */
+function japqMesa(t, top) { const y = top; for (let i = 0; i < 5; i++) { const c = [[196, 170, 110], [170, 120, 90], [120, 140, 170], [214, 200, 160], [150, 100, 80]][i], dx = (hsh(i, 3) - .5) * 6; box3({ x0: -222 + dx, x1: -178 + dx, y0: y - 3 * (i + 1), y1: y - 3 * i, z0: 330, z1: 362 }, { top: shc(c, .15), front: c, left: shc(c, -.3), right: shc(c, -.25) }); }
+  { const p = PJ(-200, y - 15.2, 346), s = PS(346); ctx.fillStyle = 'rgb(150,40,40)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 5 * s, 1.6 * s, 0, 0, TAU); ctx.fill(); }
+  cil3([200, y, 350], [200, y - 26, 350], 7, [180, 206, 214], { a: .45, shine: 1.4 }); cil3([200, y - 2, 350], [200, y - 16, 350], 6.4, [120, 170, 190], { a: .35 }); cil3([222, y, 360], [222, y - 10, 360], 3.2, [190, 214, 220], { a: .5, shine: 1.3 }); }
 /* la lámpara de pantalla esmaltada colgada sobre la Junta (on 0…1) */
 function juntaLampara(on) { const L = JAP.LAMP, top = PJ(L.x, JAP.Y0, L.z), c = PJ(L.x, L.y, L.z), s = PS(L.z); ctx.strokeStyle = 'rgb(16,14,14)'; ctx.lineWidth = Math.max(.8 / U, 1.4 * s); ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(c[0], c[1] - 20 * s); ctx.stroke();
   const g = ctx.createLinearGradient(c[0] - 34 * s, 0, c[0] + 34 * s, 0); g.addColorStop(0, 'rgb(20,44,34)'); g.addColorStop(.35, 'rgb(56,104,80)'); g.addColorStop(1, 'rgb(14,30,24)'); ctx.fillStyle = g;
@@ -55,6 +63,10 @@ function drawJuntaAP(t, o = {}) {
   put(T.z1, () => { box3({ x0: T.x0, x1: T.x1, y0: T.top, y1: T.top + 6, z0: T.z0, z1: T.z1 }, { front: [46, 28, 22], left: [36, 22, 18], right: [36, 22, 18] }); if (CAM.y < T.top) hplane(JAPX.top, T.x0, T.x1, T.z0, T.z1, T.top);
     box3({ x0: T.x0 + 14, x1: T.x1 - 14, y0: T.top + 6, y1: 0, z0: T.z0 + 14, z1: T.z1 - 14 }, { front: [34, 20, 16], left: [26, 16, 12], right: [26, 16, 12] });
     const P = poly3([[T.x0 + 20, T.top - .3, T.z0 + 20], [T.x1 - 20, T.top - .3, T.z0 + 20], [T.x1 - 20, T.top - .3, T.z1 - 20], [T.x0 + 20, T.top - .3, T.z1 - 20]]); if (P) { const c = PJ(L.x, T.top, L.z), s = PS(L.z), g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], 240 * s); g.addColorStop(0, `rgba(255,230,180,${.35 * on})`); g.addColorStop(1, 'rgba(255,230,180,0)'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fill(P); ctx.restore(); } });
+  /* v5 · las sombras de contacto de la mesa y de las sillas y el rincón de las paredes */
+  sombraContacto(T.x0, T.x1, T.z0, T.z1, { r: 30, a: .55 }); for (const [x, z] of [[-340, 420], [340, 420], [-340, 600], [340, 600]]) sombraContacto(x - 24, x + 24, z - 22, z + 22, { r: 12, a: .45 });
+  rinconSombra([JAP.X0, JAP.ZB], [JAP.X1, JAP.ZB], { h: 34, d: 50, a: .4 }); rinconSombra([JAP.X0, JAP.ZF], [JAP.X0, JAP.ZB], { h: 34, d: 40, a: .35 }); rinconSombra([JAP.X1, JAP.ZF], [JAP.X1, JAP.ZB], { h: 34, d: 40, a: .35 });
+  put(330, () => japqMesa(t, T.top));
   /* sillas vacías de respaldo alto a los lados, en sombra */ for (const [x, z] of [[-340, 420], [340, 420], [-340, 600], [340, 600]]) put(z, () => { box3({ x0: x - 24, x1: x + 24, y0: -44, y1: -38, z0: z - 22, z1: z + 22 }, { front: [40, 24, 20], top: [56, 34, 28] }); box3({ x0: x + (x < 0 ? -24 : 18), x1: x + (x < 0 ? -18 : 24), y0: -150, y1: -38, z0: z - 22, z1: z + 22 }, { front: [44, 26, 22], left: [34, 20, 16], right: [34, 20, 16] }); });
   put(JAP.LAMP.z - 1, () => juntaLampara(on));
   if (o.items) o.items(put, t);
