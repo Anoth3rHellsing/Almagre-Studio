@@ -28,7 +28,7 @@ function scrSinergia(t0) { return (g, w, h, t) => {
 }; }
 /* ---------- la película en siluetas, en la pared de la casita ---------- */
 const MINI = { c: null, g: null, W: 240, H: 180 };
-function miniPaint() { MINI.c = mk(MINI.W, MINI.H); MINI.g = MINI.c.getContext('2d'); }
+function miniPaint() { MINI.c = mk(MINI.W, MINI.H); MINI.g = MINI.c.getContext('2d'); if (typeof ctCartonPaint === 'function') ctCartonPaint(); }   /* de paso, el cartón del castillo (10_cosas.js): en la carga y no en el primer cuadro */
 /* dibuja la escena n (0 fuente · 1 fantasma · 2 ola · 3 castillo) en el instante u (0…1 del bucle) */
 function miniClip(n, u, t) {
   const g = MINI.g, w = MINI.W, h = MINI.H; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
