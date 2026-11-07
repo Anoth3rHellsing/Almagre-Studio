@@ -100,7 +100,7 @@ function sotLuz(t, o, B, dawn) {
     ulPost(g => { g.lineCap = 'round'; g.strokeStyle = `rgba(214,234,255,${aD})`; g.lineWidth = Math.max(.7 / U, 1.3 * sw); g.stroke(D); if (!seco) { g.strokeStyle = `rgba(170,226,236,${aC})`; g.lineWidth = Math.max(.7 / U, 2.2 * sw); g.stroke(Cv); } });
   }
   ulRebote(R.win.map(w => [w, d]), .16 * k, L, 520);
-  ulPolvoLuz(t, R.win.map(w => [w, d]), { x0: -700, x1: 700, y0: -430, y1: yW - 6, z0: 10, z1: 900 }, { n: 300, seed: 19, k });
+  ulPolvoLuz(t, R.win.map(w => [w, d]), { x0: -700, x1: 700, y0: -430, y1: yW - 6, z0: 10, z1: 900 }, { n: 180, seed: 19, k });
 }
 /* lo que está sobre el agua (va a la lista de profundidad; mirror = dibujo del reflejo, inmediato y sin personajes) */
 function sotObjects(t, o, mirror) {

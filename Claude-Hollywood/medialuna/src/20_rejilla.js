@@ -88,7 +88,10 @@ function drawRejilla(t, o = {}) {
   put(740, () => rjSemaforo(t, -1080, 740));
   for (const C of RJ_CARS) put(C.lane ? 1010 : 850, () => rjCar(C, t));
   put(RJ.STOP.z + 40, () => { const X = RJ.STOP.x, Z = RJ.STOP.z + 40; for (const dx of [-201, 201]) sombraContacto(X + dx - 6, X + dx + 6, Z - 6, Z + 6, { r: 8, a: .45 }); sombraContacto(X - 150, X + 150, Z - 14, Z + 4, { r: 10, a: .35 });
-    bill(RJX.shelter, X, 0, Z); reflejoVidrio([[X - 196, -234, Z - 1], [X + 106, -234, Z - 1], [X + 106, -34, Z - 1], [X - 196, -34, Z - 1]], { sky: [150, 164, 196], a: .55, band: .35 }); });
+    bill(RJX.shelter, X, 0, Z);
+    /* el vidrio de la marquesina: el cielo de la calle y una banda de brillo, en un solo degradado (reflejoVidrio entero pesaba con la cámara cerca) */
+    { const P = poly3([[X - 196, -234, Z - 1], [X + 106, -234, Z - 1], [X + 106, -34, Z - 1], [X - 196, -34, Z - 1]]); if (P) { const a = PJ(X - 196, -234, Z), b = PJ(X + 106, -34, Z), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+      g.addColorStop(0, 'rgba(150,164,196,.22)'); g.addColorStop(.3, 'rgba(150,164,196,.08)'); g.addColorStop(.35, 'rgba(255,255,255,.14)'); g.addColorStop(.4, 'rgba(150,164,196,.06)'); g.addColorStop(1, 'rgba(110,120,150,.12)'); ctx.fillStyle = g; ctx.fill(P); } } });
   put(940, () => humoSube(t, 260, 4, 930, { n: 8, per: 4, h: 150, r: 40, wx: 70, col: [170, 180, 200], a: .18, seed: 11 }));
   if (!o.noWalkers) for (const N of WALKERS_RJ) put(N.z, () => walkerRJ(N, t));
   if (o.items) o.items(put, t);

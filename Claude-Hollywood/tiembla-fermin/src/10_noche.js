@@ -192,18 +192,14 @@ function ulCharco(x, y, z, R, col, k, kh = .3) {
   const c = PJ(x, y - .3, z), rx = R * PS(z), sy = clamp(Math.abs(y - CAM.y) / Math.max(60, z - CAM.z), .08, 1);
   ulPost(g => { g.translate(c[0], c[1]); g.scale(1, sy); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(${col},${.12 * k})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); });
 }
-/* una vela con su charco: la llama (candleFlame), el parpadeo de vela y la luz que cae en lo que tiene debajo (o.suelo: la altura de esa
-   superficie; o.rs su radio). k fuerza; o.ext (desde fuera): solo la llama */
-function ulVela(t, x, y, z, seed, k = 1, o = {}) {
-  if (k < .01) return; candleFlame(t, x, y, z, seed, k, { r: o.r ?? 160, size: o.size });
-  if (o.ext || o.suelo === undefined) return; ulCharco(x, o.suelo, z, o.rs ?? 130, '255,190,110', parpadeo(t, seed, 'vela') * k);
-}
 /* las velas de un candelabro o un aplique (S.flames) con UNA sola luz para todas, que parpadea como una vela: las llamas (candleFlame sin
-   luz propia), el agujero cálido en el velo y el LGT; o.suelo/o.rs: además el charco en la superficie de debajo. o.ext: solo las llamas */
+   luz propia), el agujero cálido en el velo y un halo pequeño después del velo; o.suelo/o.rs: además el charco en la superficie de debajo. o.ext: solo las llamas */
 function ulLuzVelas(t, S, x, y, z, seed, k, o = {}) {
   if (k < .01) return; const sc = o.sc ?? 1;
   for (const [i, [fx, fy]] of S.flames.entries()) candleFlame(t, x + fx * sc, y + fy * sc, z, seed * 5 + i, k, { light: false, size: o.size ?? .9 });
   if (o.ext || z - CAM.z < 30) return; const f = parpadeo(t, seed, 'vela') * k, p = PJ(x, y - (o.dy ?? 34), z), s = PS(z), R = (o.r ?? 140) * s;
-  noxCircle(p[0], p[1], R * (.94 + .06 * f), (o.hk ?? .4) * f, .16); LGT(p[0], p[1], R * .75, '255,186,104', .24 * f);
+  noxCircle(p[0], p[1], R * (.94 + .06 * f), (o.hk ?? .4) * f, .16);
+  /* el halo cálido va después del velo y pequeño (con LGT, una sala que no usaba la capa pagaba ~4 ms en componerla) */
+  const Rg = R * .42; ulPost(g => { const gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], Rg); gr.addColorStop(0, `rgba(255,186,104,${.22 * f})`); gr.addColorStop(1, 'rgba(255,186,104,0)'); g.fillStyle = gr; g.fillRect(p[0] - Rg, p[1] - Rg, Rg * 2, Rg * 2); });
   if (o.suelo !== undefined) ulCharco(x, o.suelo, z, o.rs ?? 120, '255,190,110', f);
 }
