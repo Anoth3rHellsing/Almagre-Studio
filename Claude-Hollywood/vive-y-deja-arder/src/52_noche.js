@@ -53,9 +53,9 @@ function hombreLenaOC(t, x, z, o = {}, capa = 'troncos') { if (z - CAM.z < 30) r
   const fk = k * clamp(u * 1.4) * (1 - cae * .85), quem = clamp(u * 1.2) * k;
   if (capa === 'troncos') { ctx.save(); ctx.lineCap = 'round'; const ord = L.slice().sort((p, q) => q.dz - p.dz);
     for (const g of ord) { const a = P(g.a, g.dz), b = P(g.b, g.dz), lw = Math.max(2, g.r * 2 * s), nx = -(b[1] - a[1]), ny = b[0] - a[0], nl = Math.hypot(nx, ny) || 1, ox = nx / nl * g.r * .45 * s, oy = ny / nl * g.r * .45 * s;
-      ctx.strokeStyle = cssc(mixc([150, 104, 66], [70, 44, 30], quem * .6)); ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      ctx.strokeStyle = cssc(mixc([150, 104, 66], [58, 34, 24], quem * .8)); ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
       /* la corteza: una raya oscura a un lado y una clara al otro */ ctx.strokeStyle = 'rgba(46,28,18,.9)'; ctx.lineWidth = Math.max(1, g.r * .55 * s); ctx.beginPath(); ctx.moveTo(a[0] + ox, a[1] + oy); ctx.lineTo(b[0] + ox, b[1] + oy); ctx.stroke();
-      ctx.strokeStyle = cssc(mixc([206, 160, 110], [255, 170, 90], quem), .8); ctx.lineWidth = Math.max(1, g.r * .3 * s); ctx.beginPath(); ctx.moveTo(a[0] - ox, a[1] - oy); ctx.lineTo(b[0] - ox, b[1] - oy); ctx.stroke();
+      ctx.strokeStyle = cssc(mixc([206, 160, 110], [190, 100, 56], quem), .6); ctx.lineWidth = Math.max(1, g.r * .3 * s); ctx.beginPath(); ctx.moveTo(a[0] - ox, a[1] - oy); ctx.lineTo(b[0] - ox, b[1] - oy); ctx.stroke();
       /* el corte del tronco (anillos) */ ctx.fillStyle = cssc(mixc([214, 176, 120], [120, 60, 30], quem * .7)); ctx.beginPath(); ctx.arc(b[0], b[1], Math.max(1, g.r * .82 * s), 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(110,74,44,.8)'; ctx.lineWidth = Math.max(.6, s); ctx.beginPath(); ctx.arc(b[0], b[1], Math.max(.6, g.r * .45 * s), 0, TAU); ctx.stroke(); }
     if (o.nieve && u < .05) { const p = PJ(x, -132, z - 4); ctx.fillStyle = 'rgba(246,250,255,.95)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] + 8 * s, 58 * s, 14 * s, 0, PI, TAU); ctx.fill(); }
     ctx.restore(); return; }
@@ -115,7 +115,7 @@ function mapaGotasOC(t, a, u = 0) { if (a < .01) return; const k = insK(), w = 1
    LA RIBERA · martes 22, 23:00. El horno tibio, la cerilla, el hombre de leña, la cola, el río helado, el puente, Tito.
    ===================================================================== */
 const RIB_OC = { R: { x: 1200, z: 760 }, Rh: { x: 1360, z: 790 }, L: { x: 1050, z: 700 }, La: { x: 950, z: 650 }, boca: { x: 1500, y: 70, z: 812 }, pila: { x: 1800, z: 860 },
-  Rb: { x: 1530, z: 730 }, golpe1: { x: 1680, z: 745 }, Rk: { x: 1610, z: 720 }, run: { x: 1990, z: 720 }, orilla: { x: 1990, z: 1330 }, rio: { x: 1990, z: 1450 },
+  Rb: { x: 1530, z: 730 }, golpe1: { x: 1760, z: 760 }, Rk: { x: 1610, z: 720 }, run: { x: 1990, z: 720 }, orilla: { x: 1990, z: 1330 }, rio: { x: 1990, z: 1450 },
   hom2: { x: 1740, z: 1130 }, Rf: { x: 1920, z: 1070 }, golpe2: { x: 1830, z: 1085 }, puente: { x: -1770, z: 1600 }, tito: { x: 575, y: 120, z: 1000 } };
 /* dónde está cada uno en cada instante (x, y, z, pose) */
 function ribRamiroOC(t, S) { const P = RIB_OC; let x = P.R.x, z = P.R.z, y = 0, flip = true;
@@ -135,7 +135,7 @@ function ribRamiroOC(t, S) { const P = RIB_OC; let x = P.R.x, z = P.R.z, y = 0, 
   if (t < S.deshace) { const u = seg(t, S.patada2, S.patada2 + .5), b = seg(t, S.patada2 + .5, S.patada2 + 1.1); if (b <= 0) return { x: lerp(P.Rf.x, P.golpe2.x, u), y: Math.sin(u * PI) * 70 + u * 30, z: lerp(P.Rf.z, P.golpe2.z, u), p: u > .45 ? 'kick' : 'tuck', flip: false, wet: true };
     return { x: lerp(P.golpe2.x, P.Rf.x, b), y: (1 - b) * 30 + Math.sin(b * PI) * 40, z: lerp(P.golpe2.z, P.Rf.z, b), p: b < 1 ? 'tuck' : 'guard', flip: false, wet: true }; }
   return { x: P.Rf.x, y: 0, z: P.Rf.z, p: null, flip: false, wet: true }; }
-function ribHombreOC(t, S) { const P = RIB_OC, u = seg(t, S.lena, S.lena + 2.2), cae = seg(t, S.deshace, S.deshace + 1.4), m2 = sm(seg(t, S.rio, S.patada2 - .2));
+function ribHombreOC(t, S) { const P = RIB_OC, u = seg(t, S.lena, S.lena + 2.2), cae = seg(t, S.deshace, S.deshace + 1.4), m2 = sm(seg(t, S.moja + .8, S.patada2 - .1));
   const x = lerp(P.pila.x, P.hom2.x, m2), z = lerp(P.pila.z, P.hom2.z, m2), k1 = S.patada + .5, k2 = S.patada2 + .45;
   const golpe = (t > k1 ? Math.exp(-(t - k1) * 8) : 0) + (t > k2 ? Math.exp(-(t - k2) * 8) : 0), retro = (win(t, k1, k1 + .7) ? Math.sin(seg(t, k1, k1 + .7) * PI) * 30 : 0) + (win(t, k2, k2 + .9) ? -Math.sin(seg(t, k2, k2 + .9) * PI) * 40 : 0);
   return { x: x + retro, z, u, cae, golpe, paso: m2 > 0 && m2 < 1 ? t * .9 : 0, brazos: t > S.lena + 1.6 && t < S.deshace ? .6 + .4 * Math.sin(t * 1.5) : 0, k: t < S.lena ? 0 : 1 }; }
@@ -153,9 +153,9 @@ function sceneRiberaOC(t) { T_TP = t; SOL.on = 0; const S = OCRIB, P = RIB_OC;
   const wide = cEnc(1180, 860, 1.05, -120, 40, -40, -170), dos = cEnc(1220, 740, 2.5, -45, 70, 330, -95), horno = cEnc(1440, 815, 2.5, -110, 40, 360, -110),
     ram = () => cuTP('ramiro', R.x, R.z, 1.0, { d: 230, y: R.y }), linC = cuTP('linaI', P.La.x, P.La.z, .95, { d: 260 }), boca = cuTP('octavo', P.boca.x, P.boca.z, .7, { y: P.boca.y, d: 300, dx: 34 }),
     cer = cuTP('octavo', P.boca.x, P.boca.z, .85, { y: P.boca.y, d: 250 }), cerA = cuTP('octavo', P.boca.x, P.boca.z, 1.05, { y: P.boca.y, d: 230 }), par = cEnc(1430, 805, 3.0, -55, 200, 420, -100),
-    pisa = cEnc(1600, 800, 2.4, -90, 90, 380, -110), sube = cEnc(1790, 860, 1.9, -150, -70, 330, -14), pelea = cEnc(1720, 780, 1.75, -140, 60, 260, -100), cola = cuTP('ramiro', P.Rk.x, P.Rk.z, .8, { d: 300 }),
-    rio = cEnc(1900, 1150, 1.25, -60, 120, 320, -240), moja = cEnc(1960, 1300, 2.2, -60, 80, 800, -120), pat2 = cEnc(1820, 1100, 1.7, -130, 60, 540, -120), cae = cEnc(1780, 1120, 2.0, -80, 100, 600, -140),
-    huye = t2 => camKeys(t2, [[S.huye, cEnc(1640, 1100, 1.5, -60, 90, 420, -120)], [S.huye + 1.6, cEnc(500, 1050, 1.5, -60, 90, 380, -120)]]), puente = cEnc(-1880, 1600, 1.5, -80, 60, 720, -170), puenteC = cuTP('octavo', P.puente.x, P.puente.z, .75, { y: -oriBridgeY(P.puente.z), d: 280 }),
+    pisa = cEnc(1570, 812, 3.4, -70, 90, 480, -100), sube = cEnc(1790, 860, 1.9, -150, -70, 330, -14), pelea = cEnc(1760, 790, 2.1, -140, 50, 330, -100), cola = cuTP('ramiro', P.Rk.x, P.Rk.z, .8, { d: 300 }),
+    rio = cEnc(1900, 1100, 1.0, -40, 150, -100, -300), moja = cEnc(1990, 1330, 2.6, -40, 90, 920, -100), pat2 = cEnc(1830, 1100, 2.1, -130, 60, 640, -110), cae = cEnc(1780, 1120, 2.0, -80, 100, 600, -140),
+    huye = t2 => camKeys(t2, [[S.huye, cEnc(1640, 1100, 1.5, -60, 90, 420, -120)], [S.huye + 1.6, cEnc(500, 1050, 1.5, -60, 90, 380, -120)]]), puente = cEnc(-1770, 1600, 1.5, -80, 60, 1000, -150), puenteC = cuTP('octavo', P.puente.x, P.puente.z, .75, { y: -oriBridgeY(P.puente.z), d: 280 }),
     casa = cEnc(600, 1000, 2.1, -170, 50, 480, -190), tito = cuTP('tito', P.tito.x, P.tito.z, .85, { y: P.tito.y, d: 300 }), fin = cuTP('ramiro', P.Rf.x, P.Rf.z, 1.05, { d: 230 });
   let cam = planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .93)], [S.mapa + .3, wide]])], [S.ultima, dos], [S.horno, horno], [S.tibio, ram], [S.sale, boca], [S.atras, ram], [S.atras + 1.4, linC], [S.sabes, cer], [S.diez, ram], [S.unavez, cer], [S.celda, par], [S.noapago, cerA],
     [S.pisa, pisa], [S.lena, t2 => camKeys(t2, [[S.lena, push(sube, .8)], [S.lena + 2.2, sube]])], [S.patada, pelea], [S.fuss, cola], [S.cuacG, ram], [S.mojese, linC], [S.rio, rio], [S.moja, moja], [S.patada2, pat2], [S.deshace, cae], [S.huye, huye], [S.nochebuena, puente], [S.nochebuena + 1.4, puenteC],

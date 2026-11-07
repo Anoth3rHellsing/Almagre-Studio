@@ -231,7 +231,7 @@ function puestoOC(t, i, o = {}) { if (o.put) { const P = o.put; P(FERIA_OC[i].z,
     ctx.strokeStyle = cssc(ch([80, 56, 38])); ctx.lineWidth = Math.max(1, 1.4 * s); for (const sx of [-.4, .4]) { const a = PJ(x + sx * 150, -260, z - 18); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0], PJ(x, -250, z - 16)[1]); ctx.stroke(); } ctx.restore(); }
   /* el fuego del puesto */
   if (f > .01) { const kf = f * (1 - q * .7); fuegoGE(t, x, top, z + 20, w * .9, 150, kf, 60 + i, { direct: true }); fuegoGE(t, x, -240, z + 30, w * .8, 120, kf * clamp(f * 2 - .4), 70 + i); brasasGE(t, x, -160, z, w, 400, kf, 14, i); humoGE(t, x, -260, z + 40, w * .8, 700, kf * .8, 80 + i, [26, 20, 22], 7);
-    emiteOC(g => { const p = PJ(x, top - 60, z + 20); g.fillStyle = `rgba(255,120,40,${.35 * kf})`; g.beginPath(); g.ellipse(p[0], p[1], w * .45 * s, 80 * s, 0, 0, TAU); g.fill(); }); }
+    { const p = PJ(x, top - 60, z + 20); LGF(p[0], p[1], w * .6 * s, '255,130,40', .35 * kf); } }
   if (q > .3) humoGE(t, x, -120, z + 20, w * .6, 500, .5 * q * (1 - f), 90 + i, [70, 66, 70], 5); }
 /* ---------- un regalo suelto: 0 caja con lazo, 1 caballito de madera, 2 bufanda enrollada, 3 periódicos atados ---------- */
 function regaloPxOC(px, py, sc, tipo = 0, seed = 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const R = (x, y, w, h, c) => { ctx.fillStyle = typeof c === 'string' ? c : cssc(c); ctx.fillRect(px + x * sc, py + y * sc, Math.max(1, w * sc), Math.max(1, h * sc)); };
@@ -316,7 +316,7 @@ function rasparOC(t, t0, x, y, z, o = {}) { const a = t - t0; if (a < 0 || a > 1
 function pisadasFuegoOC(t, pts, o = {}) { const dur = o.dur ?? 2.4, k = o.k ?? 1;
   for (let i = 0; i < pts.length; i++) { const [x, z, t0] = pts[i]; if (t < t0) continue; const one = () => { if (z - CAM.z < 20) return; const a = t - t0, p = PJ(x, -.4, z), s = PS(z), sd = i % 2 ? 1 : -1, r = 18 * s * k;
       ctx.save(); ctx.fillStyle = o.hielo ? `rgba(40,70,100,${.55 * clamp(1 - (a - dur) / 20)})` : 'rgba(110,96,92,.55)'; ctx.beginPath(); ctx.ellipse(p[0] + sd * 6 * s, p[1], r * 1.3, r * .45, 0, 0, TAU); ctx.fill(); ctx.fillStyle = o.hielo ? 'rgba(150,190,220,.35)' : 'rgba(70,60,60,.45)'; ctx.beginPath(); ctx.ellipse(p[0] + sd * 6 * s, p[1] - r * .1, r * .9, r * .28, 0, 0, TAU); ctx.fill(); ctx.restore();
-      const kf = a < dur ? (1 - a / dur) * Math.min(1, a * 8) : 0; if (kf > .01) { fuegoGE(t, x + sd * 6, -1, z, 36 * k, 70 * k, kf * k, i * 3.1); emiteOC(g => { g.fillStyle = `rgba(255,140,50,${.4 * kf})`; g.beginPath(); g.ellipse(p[0], p[1] - 20 * s * k, 16 * s * k, 26 * s * k, 0, 0, TAU); g.fill(); }); }
+      const kf = a < dur ? (1 - a / dur) * Math.min(1, a * 8) : 0; if (kf > .01) { fuegoGE(t, x + sd * 6, -1, z, 36 * k, 70 * k, kf * k, i * 3.1); LGF(p[0], p[1] - 22 * s * k, 34 * s * k, '255,150,60', .4 * kf); }
       if (a > dur * .6 && a < dur + 3) humoGE(t, x, -4, z, 30 * k, 120 * k, .5 * Math.sin(clamp((a - dur * .6) / (dur * .4 + 3)) * PI), i + 300, [230, 234, 240], 3); };
     if (o.put) o.put(z, one); else one(); } }
 /* un sprite chamuscado: hollín y brasas en la cola (o.lado ±1, por defecto detrás), y el humo que sube */
