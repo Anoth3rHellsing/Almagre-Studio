@@ -171,8 +171,10 @@ function texDesgaste(T, o = {}) {
 /* ---------- la sombra de contacto bajo un mueble (lo que lo pega al suelo): el pie x0…x1 × z0…z1 a la altura o.y, difuminada o.r cm hacia fuera.
    o.round: pie redondo (una pata, un tronco, un bidón). Se llama con el suelo ya pintado y antes del mueble ---------- */
 function sombraContacto(x0, x1, z0, z1, o = {}) {
-  const y = (o.y ?? 0) - .25, R = o.r ?? 14, a = o.a ?? .5, n = o.n ?? 4, col = o.col || [30, 24, 34];
-  if (z1 - CAM.z < 14) return; ctx.save(); ctx.globalCompositeOperation = 'multiply';
+  /* en una sola mezcla normal (source-over) y tres anillos: sin GPU, cada relleno en multiply lee el destino y decenas de muebles
+     sumaban 15–25 ms. o.multiply: true vuelve al modo de antes (cuatro anillos multiplicados) */
+  const y = (o.y ?? 0) - .25, R = o.r ?? 14, a = (o.a ?? .5) * (o.multiply ? 1 : .8), n = o.n ?? (o.multiply ? 4 : 3), col = o.col || [30, 24, 34];
+  if (z1 - CAM.z < 14) return; ctx.save(); ctx.globalCompositeOperation = o.multiply ? 'multiply' : 'source-over';
   for (let i = n; i >= 1; i--) { const e = R * i / n, ez = e * .6; let pts;
     if (o.round) { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, rx = (x1 - x0) / 2 + e, rz = (z1 - z0) / 2 + ez; pts = Array.from({ length: 14 }, (_, k) => { const an = k / 14 * TAU; return [cx + Math.cos(an) * rx, y, cz + Math.sin(an) * rz]; }); }
     else pts = [[x0 - e, y, z1 + ez], [x1 + e, y, z1 + ez], [x1 + e, y, z0 - ez], [x0 - e, y, z0 - ez]];
@@ -188,7 +190,7 @@ function rinconSombra(a, b, o = {}) {
   if ((CAM.x - a[0]) * nx + (CAM.z - a[1]) * nz < 0) { nx = -nx; nz = -nz; }   // la normal apunta hacia la sala (hacia la cámara)
   if (Math.max(a[1], b[1]) - CAM.z < 14) return;
   const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, g2 = (p0, p1, A) => { const P0 = PJ(...p0), P1 = PJ(...p1), gr = ctx.createLinearGradient(P0[0], P0[1], P1[0], P1[1]); gr.addColorStop(0, cssc(col, A)); gr.addColorStop(1, cssc(col, 0)); return gr; };
-  ctx.save(); ctx.globalCompositeOperation = 'multiply';
+  ctx.save(); ctx.globalCompositeOperation = o.multiply ? 'multiply' : 'source-over';   /* mezcla normal: barata sin GPU (o.multiply, la de antes) */
   if (d > 0) { const P = poly3([[a[0], y, a[1]], [b[0], y, b[1]], [b[0] + nx * d, y, b[1] + nz * d], [a[0] + nx * d, y, a[1] + nz * d]]); if (P) { ctx.fillStyle = g2([mx, y, mz], [mx + nx * d, y, mz + nz * d], al); ctx.fill(P); } }
   if (h > 0) { const P = poly3([[a[0], y, a[1]], [b[0], y, b[1]], [b[0], y - h, b[1]], [a[0], y - h, a[1]]]); if (P) { ctx.fillStyle = g2([mx, y, mz], [mx, y - h, mz], al * .8); ctx.fill(P); } }
   ctx.restore();
@@ -213,7 +215,7 @@ function cornisa3D(a, b, yT, o = {}) {
   F([[A[0], yT, A[1]], [B[0], yT, B[1]], [B[0], yT + h, B[1]], [A[0], yT + h, A[1]]], col);
   if (CAM.y > yT + h) F([[a[0], yT + h, a[1]], [b[0], yT + h, b[1]], [B[0], yT + h, B[1]], [A[0], yT + h, A[1]]], shc(col, -.35));
   const P = poly3([[a[0], yT + h, a[1]], [b[0], yT + h, b[1]], [b[0], yT + h + sh, b[1]], [a[0], yT + h + sh, a[1]]]);
-  if (P) { const m = PJ((a[0] + b[0]) / 2, yT + h, (a[1] + b[1]) / 2), m2 = PJ((a[0] + b[0]) / 2, yT + h + sh, (a[1] + b[1]) / 2), gr = ctx.createLinearGradient(m[0], m[1], m2[0], m2[1]); gr.addColorStop(0, 'rgba(30,24,40,.3)'); gr.addColorStop(1, 'rgba(30,24,40,0)'); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = gr; ctx.fill(P); ctx.restore(); }
+  if (P) { const m = PJ((a[0] + b[0]) / 2, yT + h, (a[1] + b[1]) / 2), m2 = PJ((a[0] + b[0]) / 2, yT + h + sh, (a[1] + b[1]) / 2), gr = ctx.createLinearGradient(m[0], m[1], m2[0], m2[1]); gr.addColorStop(0, 'rgba(30,24,40,.3)'); gr.addColorStop(1, 'rgba(30,24,40,0)'); ctx.save(); ctx.fillStyle = gr; ctx.fill(P); ctx.restore(); }
 }
 /* ---------- lámpara colgada del techo, con cuerpo: el cable desde el techo (L.y0), la pantalla ('cono' | 'campana' | 'bombilla' | 'fluor'), la bombilla
    que brilla, el charco de luz en el suelo (conoLuz, que registra el volumen para el polvo) y el brillo en LGT.
