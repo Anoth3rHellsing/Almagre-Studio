@@ -25,7 +25,7 @@ python plugins/sumi-e-canvas-film/sync.py               # copia motor y guías a
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py   # cada película de la carpeta → .mp4 (YouTube); la carpeta es local: copia ahí los HTML del archivo o de dist/
 python Claude-Hollywood/herramientas/convertir-a-mp4.pyw          # lo mismo con ventana (o doble clic en «Claude-Hollywood/Convertir a MP4»)
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py --vertical   # en vertical 9:16 (Reels, Shorts, TikTok) → *-vertical.mp4
-python Claude-Hollywood/herramientas/clips.py      # los clips de herramientas/clips.json → peliculas/clips/*.mp4 (verticales, con gancho)
+python Claude-Hollywood/herramientas/clips.py      # los clips de herramientas/clips.json → peliculas/clips/*.mp4 (verticales, con gancho); --serie risas: los 22 momentos graciosos
 claude plugin validate . && claude plugin validate plugins/sumi-e-canvas-film --strict
 ```
 Modo prueba de cualquier película: abrir con `?t=SEG`. Funciones disponibles: `window.__seek(t)`, `__perf(t)`, `__audioTest()`, `__renderSong(t0, dur)`.
