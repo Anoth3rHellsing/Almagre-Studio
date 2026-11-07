@@ -51,7 +51,7 @@ function drawVestibulo(t, o = {}) {
   { const P = poly3([[-X, -1000, VT.Z0], [X, -1000, VT.Z0], [X, -1000, Z], [-X, -1000, Z]]); if (P) { ctx.fillStyle = 'rgb(60,44,36)'; ctx.fill(P); } }
   /* la sombra de la entreplanta en el mármol, los rincones, el directorio de la pared izquierda */
   { const P = poly3([[-X, -456, Z - 1], [X, -456, Z - 1], [X, -370, Z - 1], [-X, -370, Z - 1]]); if (P) { const a = PJ(0, -456, Z), b = PJ(0, -370, Z), g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, 'rgba(40,26,20,.45)'); g.addColorStop(1, 'rgba(40,26,20,0)'); ctx.fillStyle = g; ctx.fill(P); } }
-  rinconSombra([-X, Z], [X, Z], { h: 30, d: 40, a: .4 }); rinconSombra([-X, VT.Z0], [-X, Z], { h: 30, d: 34, a: .36 }); rinconSombra([X, Z], [X, VT.Z0], { h: 30, d: 34, a: .36 });
+  rinconSombra([-X, Z], [X, Z], { h: 30, d: 40, a: .4 });   /* la de los lados va horneada en el suelo y en el mármol de las paredes */
   if (P9.vDir) vplane(P9.vDir, [-X + 1, 700], [-X + 1, 860], -270, -130);
   /* los ascensores: marco de latón, puertas, pantalla encima y botonera al lado */
   VT.DOORS.forEach((x, i) => {
@@ -63,7 +63,9 @@ function drawVestibulo(t, o = {}) {
     if (u > .02) { const P = poly3([[x0, -VT.DH, Z - 9], [x1, -VT.DH, Z - 9], [x1, 0, Z - 9], [x0, 0, Z - 9]]); if (P) { ctx.fillStyle = 'rgb(14,14,18)'; ctx.fill(P); } }
     vplane(P9.vDoor, [x0 - h, Z - 9], [x - h, Z - 9], -VT.DH, 0); vplane(P9.vDoor, [x + h, Z - 9], [x1 + h, Z - 9], -VT.DH, 0);
     /* el latón pulido refleja la sala: la banda de brillo y la araña encendida */
-    for (const [a, b] of [[x0 - h, x - h], [x + h, x1 + h]]) reflejoVidrio([[a, -VT.DH, Z - 9.5], [b, -VT.DH, Z - 9.5], [b, 0, Z - 9.5], [a, 0, Z - 9.5]], { sky: [255, 226, 170], a: .45 * (1 - dark), band: .26 + i * .06 });
+    /* (un degradado por hoja, sin recorte: seis reflejoVidrio costaban más que el resto del vestíbulo) */
+    for (const [a, b] of [[x0 - h, x - h], [x + h, x1 + h]]) { const P = poly3([[a, -VT.DH, Z - 9.5], [b, -VT.DH, Z - 9.5], [b, 0, Z - 9.5], [a, 0, Z - 9.5]]); if (!P) continue; const p0 = PJ(a, -VT.DH, Z), p1 = PJ(b, 0, Z), u0 = .22 + i * .06, A = 1 - dark, g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+      g.addColorStop(0, `rgba(255,236,190,${.16 * A})`); g.addColorStop(u0, `rgba(255,236,190,${.04 * A})`); g.addColorStop(u0 + .05, `rgba(255,255,240,${.26 * A})`); g.addColorStop(u0 + .1, `rgba(255,236,190,${.03 * A})`); g.addColorStop(1, `rgba(120,80,30,${.12 * A})`); ctx.fillStyle = g; ctx.fill(P); }
     if (u < .98) { const a = PJ(x, -VT.DH, Z - 9.6), b = PJ(x, 0, Z - 9.6); ctx.fillStyle = 'rgba(60,40,10,.6)'; ctx.fillRect(a[0] - .6, a[1], 1.2, b[1] - a[1]); }
     /* la pantalla */
     const s0 = PJ(x - VT.SCR.w / 2, VT.SCR.y - VT.SCR.h / 2, Z - 10), s1 = PJ(x + VT.SCR.w / 2, VT.SCR.y + VT.SCR.h / 2, Z - 10);
@@ -85,8 +87,7 @@ function drawVestibulo(t, o = {}) {
   /* la lámpara de araña */
   put(640, () => { const c = PJ(0, -660, 640), s = PS(640), sw = Math.sin(t * .8) * 3 * s; line3([0, -1000, 640], [0, -720, 640], 2, 'rgb(150,120,60)');
     for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + t * .1, x = c[0] + Math.cos(a) * 60 * s + sw, y = c[1] + Math.sin(a) * 14 * s; ctx.fillStyle = 'rgb(255,240,200)'; ctx.beginPath(); ctx.arc(x, y, 4 * s, 0, TAU); ctx.fill(); LGT(x, y, 60 * s, '255,226,170', .5); }
-    ctx.fillStyle = 'rgba(255,236,200,.6)'; for (let k = 0; k < 14; k++) ctx.fillRect(c[0] - 60 * s + k * 9 * s + sw, c[1] + 8 * s, 2 * s, (10 + (k % 3) * 8) * s); LGT(c[0], c[1], 500 * s, '255,214,160', .35);
-    conoLuz({ x: 0, y: -650, z: 640, r0: 60, rf: 330, col: [255, 214, 160], k: .3 * (1 - dark), vol: 0, glow: 0 }); });
+    ctx.fillStyle = 'rgba(255,236,200,.6)'; for (let k = 0; k < 14; k++) ctx.fillRect(c[0] - 60 * s + k * 9 * s + sw, c[1] + 8 * s, 2 * s, (10 + (k % 3) * 8) * s); LGT(c[0], c[1], 500 * s, '255,214,160', .35); });
   /* las dos palmeras en sus jardineras de latón, a los lados de los ascensores */
   for (const px of [-360, 360]) put(950, () => { const z = 950, q = PS(z); sombraContacto(px - 26, px + 26, z - 26, z + 26, { round: true, r: 10, a: .5 });
     cil3([px, 0, z], [px, -56, z], 24, [190, 150, 70], { shine: 1.2 }); cil3([px, -56, z], [px, -62, z], 27, [214, 176, 96], { shine: 1 }); cil3([px, -60, z], [px, -150, z], 3.4, [110, 84, 60], { shine: .5 });

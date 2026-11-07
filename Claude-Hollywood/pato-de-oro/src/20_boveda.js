@@ -300,7 +300,7 @@ function drawPasillo(t, o = {}) {
   /* tiras de luz en el techo y la rejilla de ventilación */
   for (let z = 200; z < Z1; z += 400) put(z, () => { const k = bvTiraK(t, z); box3({ x0: -68, x1: 68, y0: CE, y1: CE + 7, z0: z - 6, z1: z + 36 }, { front: [60, 64, 72], bottom: [44, 48, 54], left: [52, 56, 62], right: [52, 56, 62] });
     const a = PJ(-60, CE + 7.5, z), b = PJ(60, CE + 7.5, z + 30); ctx.fillStyle = cssc(mixc([90, 96, 110], [226, 240, 255], k)); ctx.fillRect(a[0], a[1], b[0] - a[0], Math.max(2, b[1] - a[1])); LGT((a[0] + b[0]) / 2, a[1], 260 * PS(z), '200,220,255', .35 * k * clamp((Z1 - z) / 1200)); });
-  polvoSala(t, { x0: -X + 20, x1: X - 20, y0: CE + 20, y1: -10, z0: 100, z1: Z1 - 100 }, { n: 110, dim: .03, bright: .7, seed: 9 });
+  polvoSala(t, { x0: -X + 20, x1: X - 20, y0: CE + 20, y1: -10, z0: 100, z1: Z1 - 100 }, { n: 60, dim: .03, bright: .7, seed: 9 });
   { const z = 1200, v = clamp(o.vent ?? 0); put(z - 50, () => { const P = poly3([[-70, CE + 1, z - 50], [70, CE + 1, z - 50], [70, CE + 1, z + 50], [-70, CE + 1, z + 50]]); if (P) { ctx.fillStyle = 'rgb(20,20,24)'; ctx.fill(P); }
       if (v < 1) { const yy = CE + 1 + v * 110, Q = poly3([[-70, yy, z - 50], [70, yy, z - 50], [70, CE + 1 + v * 20, z + 50], [-70, CE + 1 + v * 20, z + 50]]); if (Q) { ctx.fillStyle = 'rgb(150,156,166)'; ctx.fill(Q); ctx.strokeStyle = 'rgb(60,64,70)'; ctx.lineWidth = Math.max(1, 2 * PS(z)); ctx.stroke(Q); } } }); }
   /* los sensores del techo (se apagan uno a uno) */
@@ -310,7 +310,7 @@ function drawPasillo(t, o = {}) {
   if (o.items) o.items(put, t);
   flush();
   /* el haz de cada tira en el aire: un trapecio con degradado (un cono de verdad costaba demasiado con la cámara cerca) */
-  ctx.save(); ctx.globalCompositeOperation = 'screen'; for (let z = 200; z < Z1; z += 400) { if (z + 15 - CAM.z < 40) continue; const k = bvTiraK(t, z) * clamp((Z1 - z) / 1200 + .35), P = poly3([[-60, CE + 8, z + 15], [60, CE + 8, z + 15], [210, -1, z + 15], [-210, -1, z + 15]]); if (!P) continue;
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; for (let z = 200; z < Z1; z += 400) { if (z + 15 - CAM.z < 260) continue; const k = bvTiraK(t, z) * clamp((Z1 - z) / 1200 + .35), P = poly3([[-60, CE + 8, z + 15], [60, CE + 8, z + 15], [210, -1, z + 15], [-210, -1, z + 15]]); if (!P) continue;
     const a = PJ(0, CE, z + 15), b = PJ(0, 0, z + 15), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, `rgba(190,210,250,${.07 * k})`); gr.addColorStop(1, 'rgba(190,210,250,0)'); ctx.fillStyle = gr; ctx.fill(P); } ctx.restore();
   if (o.fx) o.fx(t);
   tint('40,50,80', .2); if ((o.red ?? 0) > .01) tint('255,70,60', .2 * o.red * (.6 + .4 * Math.sin(t * 7)));

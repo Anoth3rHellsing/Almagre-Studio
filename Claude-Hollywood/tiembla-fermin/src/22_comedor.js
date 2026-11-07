@@ -110,11 +110,11 @@ function drawComedor(t, o = {}) {
 /* la pasada de calidad: el rincón de las paredes, telarañas con volumen y la luna en el aire (haces, polvo y rebote) */
 function comCalidad(t, o) {
   const R = COM;
-  put(R.zb + .5, () => { rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 22, d: 30, a: .4 }); rinconSombra([R.x0, 0], [R.x0, R.zb], { h: 18, d: 26, a: .35 }); rinconSombra([R.x1, 0], [R.x1, R.zb], { h: 18, d: 26, a: .35 }); });
+  put(R.zb + .5, () => rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 22, d: 30, a: .4 }));
   put(R.zb - 2, () => { ulTelarana(t, [R.x0, -R.h, R.zb], [1, 0, 0], [0, 1, 0], [0, 0, -1], 72, 31, { ext: o.ext }); ulTelarana(t, [R.x1, -R.h, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 64, 32, { ext: o.ext }); });
   if (o.ext) return;
   const L = { y: 0, zb: R.zb, x0: R.x0, x1: R.x1 }, dS = n3([-1, .5, .3]), dF = n3([-.2, .7, .9]), wins = R.sideW.map(([a, b]) => [{ x: R.x1, z0: a, z1: b, y0: -360, y1: -60, cols: 2, rows: 4 }, dS]).concat(R.win.map(w => [w, dF]));
-  for (const [w, d] of wins) { ulHaz(w, d, L, .085); ulRebote(w, d, .05, L, 300); }
+  for (const [w, d] of wins) ulHaz(w, d, L, .16); ulRebote(wins, .14, L, 460);
   ulPolvoLuz(t, wins, { x0: R.x0, x1: R.x1, y0: -400, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 320, seed: 11 });
 }
 function comRecv() { return COM.recv || (COM.recv = roomRecv(COM, [{ x0: COM.T.x0, x1: COM.T.x1, y0: COM.T.y, y1: 0, z0: COM.T.z0, z1: COM.T.z1 }])); }

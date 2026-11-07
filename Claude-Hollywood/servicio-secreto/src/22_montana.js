@@ -228,6 +228,7 @@ function drawSalonHielo(t, o = {}) {
   put(1180, () => alfombraPiel(0, 1060, 330, 120, 3)); put(560, () => alfombraPiel(-560, 470, 200, 80, 7));
   SUELO_ESPEJO.on = 1; SUELO_ESPEJO.t = t;
   salonHieloArq(t, o, put);
+  for (const [a, b] of [[[-X, SLH.Z0], [-X, ZB]], [[X, SLH.Z0], [X, ZB]], [[-X, ZB - 2], [X, ZB - 2]]]) hlNieveRincon(a, b, { d: 60, h: 30, a: .45 });
   if (o.tempano) put(SLH.TEMPANO.z, () => o.tempano());
   if (o.items) o.items(put, t);
   flush(); SUELO_ESPEJO.on = 0;
@@ -295,15 +296,52 @@ function drawCamara(t, o = {}) {
    del ventanal, dos lámparas-copo, la alfombra azul, la consola del Profesor y la puerta de la cámara frigorífica en la pared derecha. */
 const SPROF = { X: 900, ZB: 1700, Z0: -400, CEIL: -620, WIN: { x0: -620, x1: 620, y0: -340, y1: -40, ry: 230 }, TEMPANO: { x: 0, z: 1560 }, CONSOLE: { x: 430, z: 1520 },
   CHAIRS: [[-470, 1060], [-290, 1100], [290, 1100], [470, 1060]], COLS: [[-700, 560], [-700, 980], [-700, 1400], [700, 560], [700, 980], [700, 1400]], DOOR: { z0: 1120, z1: 1330 } };
-function salonProfesorPaint() { if (MTX.floorD) return; MTX.floorD = paintSueloHielo(1800, 2100, 761); texShade(MTX.floorD, [30, 50, 100], .55); MTX.iceD = paintBloquesHielo(1800, 620, 762, { bh: 60 }); texShade(MTX.iceD, [40, 60, 120], .42); MTX.iceDS = paintBloquesHielo(2100, 620, 763, { bh: 60 }); texShade(MTX.iceDS, [30, 50, 110], .5); MTX.ceilD = matWash(1800, 2100, [70, 96, 140], { seed: 764 }); }
+function salonProfesorPaint() { if (MTX.floorD) return; MTX.floorD = paintSueloHielo(1800, 2100, 761); texShade(MTX.floorD, [30, 50, 100], .55); hlSueloAcabado(MTX.floorD, 765); MTX.iceD = paintBloquesHielo(1800, 620, 762, { bh: 60 }); texShade(MTX.iceD, [40, 60, 120], .42); MTX.iceDS = paintBloquesHielo(2100, 620, 763, { bh: 60 }); texShade(MTX.iceDS, [30, 50, 110], .5); MTX.ceilD = hlBoveda(1800, 2100, 764); }
+/* ---------- la pasada de calidad del salón del Profesor ---------- */
+/* la bóveda: sillares de hielo en hiladas a lo ancho con su luz dentro y juntas de nieve, un nervio de nieve compacta cada 3,5 m (paralelos a las
+   tiras de hplane: sin dientes), más clara en el centro que en los arranques y el calor del atardecer que entra por el ventanal (y = 0 es el fondo) */
+function hlBoveda(w, h, seed) {
+  const T = tex(w, h, .7), g = T.g, r = mulberry32(seed), gx = g.createLinearGradient(0, 0, w, 0); gx.addColorStop(0, 'rgb(30,50,90)'); gx.addColorStop(.5, 'rgb(80,112,160)'); gx.addColorStop(1, 'rgb(30,50,90)'); g.fillStyle = gx; g.fillRect(0, 0, w, h);
+  for (let y = 0, row = 0; y < h; y += 64, row++) for (let x = row % 2 ? -70 : 0; x < w; ) { const bw = 120 + r() * 70, a = .06 + r() * .1; g.fillStyle = `rgba(190,226,252,${a})`; g.fillRect(x + 3, y + 3, bw - 6, 58);
+      const cx = x + bw * (.3 + r() * .4), cy = y + 20 + r() * 24, rg = g.createRadialGradient(cx, cy, 0, cx, cy, bw * .5); rg.addColorStop(0, `rgba(170,236,255,${.12 + r() * .14})`); rg.addColorStop(1, 'rgba(170,236,255,0)'); g.fillStyle = rg; g.fillRect(x + 3, y + 3, bw - 6, 58);
+      g.fillStyle = 'rgba(230,244,255,.32)'; g.fillRect(x + 3, y + 3, bw - 6, 1.6); g.fillStyle = 'rgba(10,24,50,.35)'; g.fillRect(x + 3, y + 59, bw - 6, 1.6); g.fillStyle = 'rgba(214,236,252,.4)'; g.fillRect(x, y, 3, 64); x += bw; }
+  g.fillStyle = 'rgba(214,236,252,.45)'; for (let y = 0; y < h; y += 64) g.fillRect(0, y, w, 2.5);
+  for (let y = 175; y < h; y += 350) { const gr = g.createLinearGradient(0, y - 16, 0, y + 30); gr.addColorStop(0, 'rgb(236,246,255)'); gr.addColorStop(.45, 'rgb(186,214,240)'); gr.addColorStop(.6, 'rgba(20,36,70,.55)'); gr.addColorStop(1, 'rgba(20,36,70,0)'); g.fillStyle = gr; g.fillRect(0, y - 16, w, 46); }
+  { const gr = g.createLinearGradient(0, 0, 0, 700); gr.addColorStop(0, 'rgba(255,184,140,.42)'); gr.addColorStop(1, 'rgba(255,184,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, 700); }
+  for (let i = 0; i < w * h / 2500; i++) { g.fillStyle = `rgba(255,255,255,${.2 + r() * .5})`; g.fillRect(r() * w, r() * h, 1.4, 1.4); }
+  texDesgaste(T, { ao: [0, 60, 140, 140], aoA: .5, seed: seed + 1, col: [10, 20, 50] }); return T;
+}
+/* el acabado del hielo oscuro del suelo (y = 1700 − z): escarcha junto a las paredes y alrededor de las columnas, rayas de patín, el brillo cálido
+   del atardecer delante del ventanal y la nieve que entra por debajo de él */
+function hlSueloAcabado(T, seed) { const g = T.g, w = T.w, h = T.h, r = mulberry32(seed);
+  for (const [x0, x1] of [[0, 140], [w, w - 140]]) { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(226,240,252,.42)'); gr.addColorStop(1, 'rgba(226,240,252,0)'); g.fillStyle = gr; g.fillRect(Math.min(x0, x1), 0, 140, h); }
+  for (const [cx, cz] of SPROF.COLS) { const x = cx + w / 2, y = 1700 - cz, rg = g.createRadialGradient(x, y, 30, x, y, 120); rg.addColorStop(0, 'rgba(236,246,255,.5)'); rg.addColorStop(1, 'rgba(236,246,255,0)'); g.fillStyle = rg; g.fillRect(x - 120, y - 120, 240, 240); }
+  g.strokeStyle = 'rgba(240,250,255,.5)'; g.lineWidth = .8; for (let i = 0; i < w * h / 1800; i++) { const x = r() < .5 ? r() * 130 : w - r() * 130, y = r() * h, a = r() * TAU, L = 3 + r() * 10; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.moveTo(x, y); g.lineTo(x + Math.cos(a + 1) * L * .6, y + Math.sin(a + 1) * L * .6); g.stroke(); }
+  g.strokeStyle = 'rgba(220,240,255,.18)'; for (let i = 0; i < 50; i++) { const x = 200 + r() * (w - 400), y = 200 + r() * (h - 400), R = 80 + r() * 260, a = r() * TAU; g.lineWidth = .6 + r() * .8; g.beginPath(); g.ellipse(x, y, R, R * .45, r() * .6 - .3, a, a + .4 + r() * .8); g.stroke(); }
+  { const gr = g.createLinearGradient(0, 0, 0, 500); gr.addColorStop(0, 'rgba(255,190,150,.22)'); gr.addColorStop(1, 'rgba(255,190,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, 500); const gs = g.createLinearGradient(0, 0, 0, 60); gs.addColorStop(0, 'rgba(240,248,255,.6)'); gs.addColorStop(1, 'rgba(240,248,255,0)'); g.fillStyle = gs; g.fillRect(0, 0, w, 60); }
+}
+/* la nieve que se acumula al pie de una pared de hielo (a → b, puntos [x, z] del pie): una banda blanca que entra d en el suelo y sube h por la pared */
+function hlNieveRincon(a, b, o = {}) { const d = o.d ?? 60, h = o.h ?? 30, al = o.a ?? .5, dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1; let nx = -dz / L, nz = dx / L;
+  if ((CAM.x - a[0]) * nx + (CAM.z - a[1]) * nz < 0) { nx = -nx; nz = -nz; } if (Math.max(a[1], b[1]) - CAM.z < 14) return; const A = [a[0], Math.max(a[1], CAM.z + 14)], B = [b[0], Math.max(b[1], CAM.z + 14)], mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2;
+  const band = (pts, p0, p1, A_) => { const P = poly3(pts); if (!P) return; const q0 = PJ(...p0), q1 = PJ(...p1), gr = ctx.createLinearGradient(q0[0], q0[1], q1[0], q1[1]); gr.addColorStop(0, `rgba(236,246,255,${A_})`); gr.addColorStop(1, 'rgba(236,246,255,0)'); ctx.fillStyle = gr; ctx.fill(P); };
+  band([[A[0], -.4, A[1]], [B[0], -.4, B[1]], [B[0] + nx * d, -.4, B[1] + nz * d], [A[0] + nx * d, -.4, A[1] + nz * d]], [mx, 0, mz], [mx + nx * d, 0, mz + nz * d], al);
+  band([[A[0], 0, A[1]], [B[0], 0, B[1]], [B[0], -h, B[1]], [A[0], -h, A[1]]], [mx, 0, mz], [mx, -h, mz], al * .8); }
 /* el contorno del ventanal en arco (puntos 3D en la pared del fondo) */
 function arcoVentanal(z) { const W_ = SPROF.WIN, pts = [[W_.x0, W_.y1, z]]; for (let i = 0; i <= 24; i++) { const a = PI + i / 24 * PI; pts.push([Math.cos(a) * (W_.x1 - W_.x0) / 2, W_.y0 + Math.sin(a) * W_.ry, z]); } pts.push([W_.x1, W_.y1, z]); return pts; }
 function estandarte(t, x, z, side) { const top = -540, bot = -240, w = 150, n = 10, pts = []; for (let i = 0; i <= n; i++) { const v = i / n, sway = Math.sin(t * 1.4 + v * 2.2 + z * .01) * 14 * v * v; pts.push([x - side * 2, lerp(top, bot, v), z - w / 2 + sway]); }
   const right = pts.map(([px, py, pz]) => [px, py, pz + w]); const P = poly3(pts.concat(right.reverse())); if (P) { ctx.fillStyle = 'rgb(120,30,46)'; ctx.fill(P); }
   const c = PJ(x - side * 3, -420, z + Math.sin(t * 1.4 + 1.1 + z * .01) * 6), s = PS(z); ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(.45, 1); copoT(0, 0, 40 * s, 0, 'rgba(236,246,255,.9)'); ctx.restore();
   const tip = PJ(x - side * 2, bot + 20, z + Math.sin(t * 1.4 + 2.2 + z * .01) * 14); ctx.fillStyle = 'rgb(214,170,80)'; ctx.fillRect(tip[0] - 2, tip[1], 4, 10 * s); }
-function columnaHielo(x, z) { const r = 46; box3({ x0: x - r, x1: x + r, y0: SPROF.CEIL, y1: 0, z0: z - r, z1: z + r }, { front: [150, 196, 230], left: [120, 170, 214], right: [120, 170, 214] }); const a = PJ(x - r * .5, SPROF.CEIL, z - r - 1), b = PJ(x - r * .25, 0, z - r - 1); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-  box3({ x0: x - r - 14, x1: x + r + 14, y0: SPROF.CEIL, y1: SPROF.CEIL + 40, z0: z - r - 14, z1: z + r + 14 }, { front: [200, 228, 248], bottom: [150, 190, 226] }); box3({ x0: x - r - 14, x1: x + r + 14, y0: -30, y1: 0, z0: z - r - 14, z1: z + r + 14 }, { front: [200, 228, 248], top: [220, 240, 252] });
+function columnaHielo(x, z) { const r = 46;
+  /* la nieve amontonada al pie */ { const P = poly3(Array.from({ length: 16 }, (_, i) => { const a = i / 16 * TAU, k = 1 + .12 * Math.sin(i * 2.3 + x); return [x + Math.cos(a) * (r + 34) * k, -.6, z + Math.sin(a) * (r + 30) * k]; })); if (P) { ctx.fillStyle = 'rgba(236,246,255,.75)'; ctx.fill(P); } }
+  box3({ x0: x - r, x1: x + r, y0: SPROF.CEIL, y1: 0, z0: z - r, z1: z + r }, { front: [150, 196, 230], left: [120, 170, 214], right: [120, 170, 214] });
+  /* el fuste: la luz dentro del hielo (más clara en el eje), tres estrías y la escarcha que sube desde abajo */
+  { const F = poly3([[x - r, SPROF.CEIL + 40, z - r - .5], [x + r, SPROF.CEIL + 40, z - r - .5], [x + r, -30, z - r - .5], [x - r, -30, z - r - .5]]); if (F) { const a = PJ(x - r, 0, z - r), b = PJ(x + r, 0, z - r), g = ctx.createLinearGradient(a[0], 0, b[0], 0); g.addColorStop(0, 'rgba(40,80,140,.25)'); g.addColorStop(.42, 'rgba(220,246,255,.4)'); g.addColorStop(.6, 'rgba(200,236,255,.18)'); g.addColorStop(1, 'rgba(40,80,140,.3)'); ctx.fillStyle = g; ctx.fill(F);
+      const s = PS(z - r); ctx.strokeStyle = 'rgba(70,120,180,.4)'; ctx.lineWidth = Math.max(.6, 2 * s); for (const fx of [-.5, 0, .5]) { const p = PJ(x + fx * r, SPROF.CEIL + 44, z - r - .6), q = PJ(x + fx * r, -34, z - r - .6); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+      const f0 = PJ(x, -110, z - r), f1 = PJ(x, -30, z - r), gf = ctx.createLinearGradient(0, f0[1], 0, f1[1]); gf.addColorStop(0, 'rgba(240,250,255,0)'); gf.addColorStop(1, 'rgba(240,250,255,.55)'); ctx.fillStyle = gf; ctx.fill(F); } }
+  const a = PJ(x - r * .5, SPROF.CEIL, z - r - 1), b = PJ(x - r * .25, 0, z - r - 1); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  box3({ x0: x - r - 14, x1: x + r + 14, y0: SPROF.CEIL, y1: SPROF.CEIL + 40, z0: z - r - 14, z1: z + r + 14 }, { front: [200, 228, 248], bottom: [150, 190, 226] }); box3({ x0: x - r - 8, x1: x + r + 8, y0: SPROF.CEIL + 40, y1: SPROF.CEIL + 52, z0: z - r - 8, z1: z + r + 8 }, { front: [176, 212, 240], bottom: [130, 172, 214] });
+  box3({ x0: x - r - 14, x1: x + r + 14, y0: -30, y1: 0, z0: z - r - 14, z1: z + r + 14 }, { front: [200, 228, 248], top: [220, 240, 252] }); box3({ x0: x - r - 8, x1: x + r + 8, y0: -42, y1: -30, z0: z - r - 8, z1: z + r + 8 }, { front: [186, 220, 244], top: [230, 244, 252] });
   /* su reflejo en el hielo */ const f = poly3([[x - r, 0, z - r - 2], [x + r, 0, z - r - 2], [x + r * 1.2, 0, z - r - 260], [x - r * 1.2, 0, z - r - 260]]); if (f) { const p0 = PJ(x, 0, z - r), p1 = PJ(x, 0, z - r - 260), g = ctx.createLinearGradient(0, p0[1], 0, p1[1]); g.addColorStop(0, 'rgba(170,214,244,.45)'); g.addColorStop(1, 'rgba(170,214,244,0)'); ctx.fillStyle = g; ctx.fill(f); } }
 function lamparaCopo(t, x, z, on = 1) { const y = SPROF.CEIL + 170, c = PJ(x, y, z), s = PS(z); ctx.strokeStyle = 'rgba(200,220,240,.8)'; ctx.lineWidth = Math.max(1, 2 * s); const top = PJ(x, SPROF.CEIL, z); ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(c[0], c[1]); ctx.stroke();
   copoT(c[0], c[1], 90 * s, t * .1, 'rgba(230,246,255,.95)'); for (let i = 0; i < 6; i++) { const a = t * .1 + i * PI / 3, q = [c[0] + Math.cos(a) * 90 * s, c[1] + Math.sin(a) * 90 * s * .4]; ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(q[0], q[1], 4 * s, 0, TAU); ctx.fill(); LGF(q[0], q[1], 20 * s, '210,240,255', .5 * on); }
@@ -328,7 +366,15 @@ function drawSalonProfesor(t, o = {}) {
       const F = poly3([[-3000, -.5, ZB], [3000, -.5, ZB], [3000, -.5, ZB + 1200], [-3000, -.5, ZB + 1200]]); if (F) { ctx.fillStyle = 'rgb(236,240,248)'; ctx.fill(F); } if (o.sled) trineoGlaciar(t, 520, ZB + 1100, o.sled);
       ctx.fillStyle = 'rgba(255,200,150,.12)'; ctx.fill(P); ctx.restore();
       ctx.strokeStyle = 'rgb(150,196,230)'; ctx.lineWidth = Math.max(2, 14 * PS(ZB)); ctx.stroke(P); for (const x of [-310, 0, 310]) { const p = PJ(x, Wn.y0 - Math.sqrt(Math.max(0, 1 - (x / 620) ** 2)) * Wn.ry, ZB - 1), q = PJ(x, Wn.y1, ZB - 1); ctx.lineWidth = Math.max(1, 8 * PS(ZB)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
-      const m = PJ(0, -300, ZB); LGT(m[0], m[1], 1100 * PS(ZB), '255,190,140', .35); } }
+      const m = PJ(0, -300, ZB); LGT(m[0], m[1], 1100 * PS(ZB), '255,190,140', .35); }
+    /* la escarcha en las esquinas bajas del cristal, el alféizar de hielo con su nieve y los carámbanos del muro */
+    { const s = PS(ZB), a = PJ(Wn.x0, Wn.y1, ZB - 1), b = PJ(Wn.x1, Wn.y1, ZB - 1), P2 = poly3(arc); if (P2) { ctx.save(); ctx.clip(P2); for (const c of [a, b]) { const gr = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], 170 * s); gr.addColorStop(0, 'rgba(246,252,255,.75)'); gr.addColorStop(.5, 'rgba(246,252,255,.25)'); gr.addColorStop(1, 'rgba(246,252,255,0)'); ctx.fillStyle = gr; ctx.fillRect(c[0] - 170 * s, c[1] - 170 * s, 340 * s, 340 * s); }
+        const gb = ctx.createLinearGradient(0, a[1], 0, a[1] - 40 * s); gb.addColorStop(0, 'rgba(246,252,255,.5)'); gb.addColorStop(1, 'rgba(246,252,255,0)'); ctx.fillStyle = gb; ctx.fillRect(a[0], a[1] - 40 * s, b[0] - a[0], 40 * s); ctx.restore(); } }
+    box3({ x0: Wn.x0 - 34, x1: Wn.x1 + 34, y0: Wn.y1, y1: Wn.y1 + 14, z0: ZB - 44, z1: ZB - 1 }, { front: [176, 214, 242], top: [246, 250, 255] });
+    { const s = PS(ZB - 44), pts = [], nn = 40; for (let i = 0; i <= nn; i++) { const x = lerp(Wn.x0 - 30, Wn.x1 + 30, i / nn); pts.push(PJ(x, Wn.y1 - 3 - 5 * Math.abs(Math.sin(i * 1.7)) - 3, ZB - 30)); } const e = PJ(Wn.x1 + 30, Wn.y1, ZB - 30), e0 = PJ(Wn.x0 - 30, Wn.y1, ZB - 30); ctx.fillStyle = 'rgb(248,252,255)'; ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); for (const q of pts) ctx.lineTo(q[0], q[1]); ctx.lineTo(e[0], e[1]); ctx.closePath(); ctx.fill(); }
+    carambanos(Wn.x0 - 30, Wn.x1 + 30, Wn.y1 + 14, ZB - 45, 30, 22, 31); }
+  carambanos(-X, X, SPROF.CEIL, ZB - 2, 44, 46, 29);
+  for (const [a, b] of [[[-X, SPROF.Z0], [-X, ZB]], [[X, SPROF.Z0], [X, ZB]], [[-X, ZB - 2], [Wn.x0 - 40, ZB - 2]], [[Wn.x1 + 40, ZB - 2], [X, ZB - 2]]]) hlNieveRincon(a, b, { d: 70, h: 34, a: .5 });
   /* la alfombra azul hasta el ventanal */ { const P = poly3([[-120, -.4, SPROF.Z0 + 400], [120, -.4, SPROF.Z0 + 400], [120, -.4, ZB - 60], [-120, -.4, ZB - 60]]); if (P) { ctx.fillStyle = 'rgba(40,70,130,.85)'; ctx.fill(P); ctx.strokeStyle = 'rgba(214,180,90,.8)'; ctx.lineWidth = 2; ctx.stroke(P); } }
   /* el suelo recibe la luz del atardecer en manchas alargadas */
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x0, x1] of [[-600, -320], [-290, -15], [15, 290], [320, 600]]) { const P = poly3([[x0, -.3, ZB - 20], [x1, -.3, ZB - 20], [x1 * 1.25 + 60, -.3, ZB - 1000], [x0 * 1.25 + 60, -.3, ZB - 1000]]); if (P) { const p0 = PJ(0, 0, ZB), p1 = PJ(0, 0, ZB - 1000), g = ctx.createLinearGradient(0, p0[1], 0, p1[1]); g.addColorStop(0, `rgba(255,180,120,${.22 * sh})`); g.addColorStop(1, 'rgba(255,180,120,0)'); ctx.fillStyle = g; ctx.fill(P); } } ctx.restore();

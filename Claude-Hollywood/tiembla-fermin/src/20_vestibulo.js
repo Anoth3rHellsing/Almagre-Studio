@@ -129,7 +129,7 @@ function vesCalidad(t, o) {
     put(R.zb - 4, () => ulTelarana(t, [sx * R.x1, -R.h, R.zb], [-sx, 0, 0], [0, 1, 0], [0, 0, -1], 80, 9 + sx, { ext: o.ext })); }
   if (o.ext) return;
   const L = { y: 0, zb: R.f1.z0 + 40, x0: R.x0, x1: R.x1 };
-  for (const W_ of VES_WIN) { ulHaz(W_, VES_MOON, L, .07); ulRebote(W_, VES_MOON, .1, L, 340); }
+  for (const W_ of VES_WIN) ulHaz(W_, VES_MOON, L, .1); ulRebote([[VES_WIN[0], VES_MOON]], .14, L, 360);
   ulPolvoLuz(t, VES_WIN.map(W_ => [W_, VES_MOON]), { x0: -220, x1: 240, y0: -760, y1: -6, z0: 10, z1: 420 }, { n: 240, seed: 5 });
 }
 /* receptores para la linterna y la luna */

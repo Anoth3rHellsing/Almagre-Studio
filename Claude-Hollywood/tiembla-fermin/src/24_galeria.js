@@ -84,12 +84,12 @@ function drawGaleria(t, o = {}) {
 /* la pasada de calidad: el rincón de las paredes, dos apliques con sus velas (o.velas, 1 por defecto), telarañas con volumen y la luna en el aire */
 function galCalidad(t, o) {
   const R = GAL;
-  put(R.zb + .5, () => { rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 22, d: 28, a: .4 }); rinconSombra([R.x0, 0], [R.x0, R.zb], { h: 18, d: 24, a: .32 }); rinconSombra([R.x1, 0], [R.x1, R.zb], { h: 18, d: 24, a: .32 }); });
+  put(R.zb + .5, () => rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 22, d: 28, a: .4 }));
   for (const [x, sd] of [[R.x0 + 7, 1], [R.x1 - 7, 2]]) put(430, () => ulAplique(t, GX.apl, x, -186, 430, 60 + sd, (o.velas ?? 1) * .75, { ext: o.ext }));
   put(R.zb - 2, () => { ulTelarana(t, [R.x0, -R.h, R.zb], [1, 0, 0], [0, 1, 0], [0, 0, -1], 70, 51, { ext: o.ext }); ulTelarana(t, [R.x1, -R.h, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 62, 52, { ext: o.ext }); });
   if (o.ext) return;
   const L = { y: 0, zb: R.zb, x0: R.x0, x1: R.x1 }, d = n3([-.1, .62, 1]), wins = R.win.map(w => [w, d]);
-  for (const [w] of wins) { ulHaz(w, d, L, .085); ulRebote(w, d, .06, L, 300); }
+  for (const [w] of wins) ulHaz(w, d, L, .16); ulRebote(wins, .12, L, 380);
   ulPolvoLuz(t, wins, { x0: -400, x1: 400, y0: -370, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 260, seed: 15 });
 }
 function galRecv() { return GAL.recv || (GAL.recv = roomRecv(GAL, [{ x0: GAL.ward.x0, x1: GAL.ward.x1, y0: -GAL.ward.h, y1: 0, z0: GAL.ward.z0, z1: GAL.ward.z1 }])); }

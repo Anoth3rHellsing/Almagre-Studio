@@ -173,7 +173,9 @@ function drawCabina(t, o = {}) {
   vplane(fw, [CB.X0, ZB], [CB.X1, ZB], CB.Y0, Wn.y0, { v1: vw(Wn.y0) }); vplane(fw, [CB.X0, ZB], [CB.X1, ZB], Wn.y1, 0, { v0: vw(Wn.y1) });
   vplane(fw, [CB.X0, ZB], [Wn.x0, ZB], Wn.y0, Wn.y1, { u1: uw(Wn.x0), v0: vw(Wn.y0), v1: vw(Wn.y1) }); vplane(fw, [Wn.x1, ZB], [CB.X1, ZB], Wn.y0, Wn.y1, { u0: uw(Wn.x1), v0: vw(Wn.y0), v1: vw(Wn.y1) });
   /* el vidrio refleja la cabina (el rosa del LED; gris en el epílogo), el marco y los montantes con su grueso, el alféizar y lo que hay encima */
-  reflejoVidrio([[Wn.x0, Wn.y0, ZB - 1], [Wn.x1, Wn.y0, ZB - 1], [Wn.x1, Wn.y1, ZB - 1], [Wn.x0, Wn.y1, ZB - 1]], { sky: grey ? [200, 206, 216] : [255, 160, 210], a: o.ledOff ? .35 : .6, band: .28 });
+  /* (un solo degradado recortado: el tono de la sala y la banda de brillo en diagonal; reflejoVidrio entero costaba 3 ms con la cámara encima) */
+  { const P = poly3([[Wn.x0, Wn.y0, ZB - 1], [Wn.x1, Wn.y0, ZB - 1], [Wn.x1, Wn.y1, ZB - 1], [Wn.x0, Wn.y1, ZB - 1]]); if (P) { const a = PJ(Wn.x0, Wn.y0, ZB), b = PJ(Wn.x1, Wn.y1, ZB), c = grey ? '200,206,216' : '255,160,210', A = o.ledOff ? .5 : 1, g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+    g.addColorStop(0, `rgba(${c},${.2 * A})`); g.addColorStop(.2, `rgba(${c},${.08 * A})`); g.addColorStop(.26, `rgba(255,255,255,${.16 * A})`); g.addColorStop(.31, `rgba(${c},${.06 * A})`); g.addColorStop(1, `rgba(${c},${.1 * A})`); ctx.fillStyle = g; ctx.fill(P); } }
   { const fr_ = [30, 28, 34], fl = [46, 42, 52], sill = grey ? [96, 98, 104] : [76, 60, 84];
     for (const x of [-94, 94]) box3({ x0: x - 3, x1: x + 3, y0: Wn.y0, y1: Wn.y1, z0: ZB - 5, z1: ZB }, { front: fr_, left: fl, right: fl });
     box3({ x0: Wn.x0 - 5, x1: Wn.x1 + 5, y0: Wn.y0 - 5, y1: Wn.y0, z0: ZB - 5, z1: ZB }, { front: fr_, bottom: fl });
@@ -193,8 +195,8 @@ function drawCabina(t, o = {}) {
   vplane(fs, [CB.X1, ZB], [CB.X1, CB.ZF], CB.Y0, 0);
   /* el corcho de la pared derecha, los zócalos de goma y la sombra de los rincones */
   vplane(grey ? CBX.boardG : CBX.board, [CB.X1 - 1, 525], [CB.X1 - 1, 395], -218, -128);
-  { const zc = { h: 7, d: 1.4, col: [26, 22, 30] }; zocalo3D([CB.X0, ZB], [CB.X1, ZB], zc); zocalo3D([CB.X1, ZB], [CB.X1, CB.ZF], zc); zocalo3D([CB.X0, D.z1], [CB.X0, ZB], zc); zocalo3D([CB.X0, CB.ZF], [CB.X0, D.z0], zc);
-    rinconSombra([CB.X0, ZB], [CB.X1, ZB], { h: 34, d: 30, a: .4 }); rinconSombra([CB.X1, ZB], [CB.X1, CB.ZF], { h: 30, d: 26, a: .38 }); rinconSombra([CB.X0, CB.ZF], [CB.X0, ZB], { h: 30, d: 26, a: .38 }); }
+  { const zc = { h: 7, d: 1.4, col: [26, 22, 30], sombra: false }; zocalo3D([CB.X0, ZB], [CB.X1, ZB], zc); zocalo3D([CB.X1, ZB], [CB.X1, CB.ZF], zc); zocalo3D([CB.X0, D.z1], [CB.X0, ZB], zc); zocalo3D([CB.X0, CB.ZF], [CB.X0, D.z0], zc);
+    /* la sombra de los rincones va horneada en el suelo y al pie de la espuma (texDesgaste): aquí solo el zócalo */ }
   /* el rincón del fondo a la izquierda: la estantería de discos (en el epílogo, un archivador gris); a la derecha, el altavoz en su pie */
   put(700, () => { mueble3D({ x0: -376, x1: -290, y0: -120, y1: 0, z0: 700, z1: 756 }, grey ? { front: P => { const Q = poly3(P); if (!Q) return; ctx.fillStyle = 'rgb(104,106,112)'; ctx.fill(Q); for (let k = 1; k < 4; k++) { const a = PJ(-372, -k * 30, 700), b = PJ(-294, -k * 30, 700); ctx.fillStyle = 'rgb(70,72,78)'; ctx.fillRect(a[0], a[1], b[0] - a[0], Math.max(1, PS(700) * 1.2)); const h = PJ(-333, -k * 30 + 14, 699); ctx.fillStyle = 'rgb(170,172,178)'; ctx.fillRect(h[0] - 6 * PS(700), h[1], 12 * PS(700), Math.max(1, 2 * PS(700))); } }, top: [120, 122, 128], right: [86, 88, 94] }
       : { front: CBX.discos, top: [76, 56, 46], right: [48, 34, 30] }, { r: 12, a: .5 }); });

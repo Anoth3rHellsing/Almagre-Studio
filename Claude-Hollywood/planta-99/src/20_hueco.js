@@ -93,7 +93,7 @@ function puertaPlanta(n, x0, x1, z, u, dark, inside) { const y1 = floorY(n), y0 
   /* el cerco de acero con su grueso (dintel y jambas) y la sombra que deja el dintel sobre las hojas */
   { const fc = [104, 106, 114], fs = [74, 76, 84]; box3({ x0: x0 - 8, x1: x1 + 8, y0: y0 - 10, y1: y0, z0: z - 5, z1: z }, { front: fc, bottom: fs, top: shc(fc, .15) });
     box3({ x0: x0 - 8, x1: x0, y0, y1, z0: z - 5, z1: z }, { front: fc, right: fs, left: fs }); box3({ x0: x1, x1: x1 + 8, y0, y1, z0: z - 5, z1: z }, { front: fc, left: fs, right: fs });
-    const a = PJ(x0, y0, z - .5), b = PJ(x1, y0, z - .5), gr = ctx.createLinearGradient(0, a[1], 0, a[1] + 14 * PS(z)); gr.addColorStop(0, 'rgba(10,10,14,.45)'); gr.addColorStop(1, 'rgba(10,10,14,0)'); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], 14 * PS(z)); }
+    if (PS(z) * U > .6) { const a = PJ(x0, y0, z - .5), b = PJ(x1, y0, z - .5), gr = ctx.createLinearGradient(0, a[1], 0, a[1] + 14 * PS(z)); gr.addColorStop(0, 'rgba(10,10,14,.45)'); gr.addColorStop(1, 'rgba(10,10,14,0)'); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], 14 * PS(z)); } }
   if (u < .98) line3([(x0 + x1) / 2, y0 + 2, z - 1], [(x0 + x1) / 2, y1 - 2, z - 1], 1, 'rgba(30,30,36,.8)');
 }
 /* ---------- la cabina y el contrapeso ---------- */
@@ -115,6 +115,7 @@ function contrapeso(x0, x1, yb, h, z0, z1) { const y0 = yb - h;
 function drawHueco(t, o = {}) {
   lightsBegin(); T0();
   const dark = clamp(o.dark ?? 0), red = clamp(o.red ?? 0), [n0, n1] = huecoRange(), W2 = HQ.X, XW = HQ.XW, BZ = HQ.BZ, FZ = HQ.FZ;
+  const fine = PS(BZ) * U > .6;   /* en los planos generales (la grúa, la caída) no se ven el polvo, las grapas ni las goteras: no se pintan */
   fill(dark > .5 ? '#08080c' : '#141418');
   for (let n = n0; n <= n1; n++) {
     if (n < 0) { /* el foso */ vplane(P9.back, [-W2, BZ], [W2, BZ], 0, 160, { v0: .5 }); continue; }
@@ -143,12 +144,12 @@ function drawHueco(t, o = {}) {
       ctx.strokeStyle = 'rgb(40,40,44)'; ctx.lineWidth = Math.max(1, s); for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(p[0] + 3 * s, p[1] + k * 5 * s); ctx.lineTo(p[0] + 14 * s, p[1] + k * 4 * s); ctx.stroke(); }
       if (on > .02) { LGT(p[0] + 8 * s, p[1], 260 * s, '255,214,150', .55 * on); LGT(p[0] + 8 * s, p[1], 40 * s, '255,240,200', .6 * on);
         /* el polvo que flota alrededor de la bombilla */
-        for (let i = 0; i < 7; i++) { const h = k => hsh(n * 13 + i, k), a = t * (.15 + h(1) * .2) + h(2) * TAU, R = 20 + h(3) * 70, q = PJ(-X + 14 + Math.cos(a) * R * .7 + R * .4, yb - 290 + Math.sin(a * 1.3) * R * .6, 780 - 20 + h(4) * 40), al = (1 - R / 100) * .7 * on * (.5 + .5 * Math.sin(t * 2 + i)); ctx.fillStyle = `rgba(255,236,190,${al})`; ctx.fillRect(q[0], q[1], 1.6 * s, 1.6 * s); } }
+        if (fine) for (let i = 0; i < 7; i++) { const h = k => hsh(n * 13 + i, k), a = t * (.15 + h(1) * .2) + h(2) * TAU, R = 20 + h(3) * 70, q = PJ(-X + 14 + Math.cos(a) * R * .7 + R * .4, yb - 290 + Math.sin(a * 1.3) * R * .6, 780 - 20 + h(4) * 40), al = (1 - R / 100) * .7 * on * (.5 + .5 * Math.sin(t * 2 + i)); ctx.fillStyle = `rgba(255,236,190,${al})`; ctx.fillRect(q[0], q[1], 1.6 * s, 1.6 * s); } }
       /* el cable de la lámpara, grapado a la pared hasta la planta de arriba */
-      line3([-X + 2, yb - 300, 784], [-X + 2, yt, 784], 1.2, 'rgba(30,30,34,.8)'); });
+      if (fine) line3([-X + 2, yb - 300, 784], [-X + 2, yt, 784], 1.2, 'rgba(30,30,34,.8)'); });
     /* las grapas del carril (una por planta) y, en algunas plantas, una gotera del forjado de arriba */
-    put(BZ - 70, () => { box3({ x0: 56, x1: 76, y0: yb - 186, y1: yb - 176, z0: 824, z1: BZ }, { front: [80, 82, 90], top: [110, 112, 120], bottom: [50, 52, 58], left: [64, 66, 72], right: [64, 66, 72] }); });
-    if (n % 4 === 1 && dark < .9) put(HQ.BZ - 30, () => goteraCae(t, X - 40 - (n % 3) * 30, yt + 2, yb, BZ - 30, 2.4 + (n % 3) * .7, n * .37, { col: [190, 210, 226] }));
+    if (fine) put(BZ - 70, () => { box3({ x0: 56, x1: 76, y0: yb - 186, y1: yb - 176, z0: 824, z1: BZ }, { front: [80, 82, 90], top: [110, 112, 120], bottom: [50, 52, 58], left: [64, 66, 72], right: [64, 66, 72] }); });
+    if (fine && n % 4 === 1 && dark < .9) put(HQ.BZ - 30, () => goteraCae(t, X - 40 - (n % 3) * 30, yt + 2, yb, BZ - 30, 2.4 + (n % 3) * .7, n * .37, { col: [190, 210, 226] }));
   }
   /* la escalera de gato (de 0 a 65) */
   if (n0 < HQ.EXP) put(HQ.LAD.z + 9, () => { const yA = Math.min(0, floorY(n0)), yB = Math.max(floorY(Math.min(HQ.EXP, n1 + 1)), floorY(HQ.EXP)), z = HQ.LAD.z + 8;

@@ -45,15 +45,74 @@ function presaPaint() {
   /* los desagües: marco de acero y boca negra */ for (const ox of PR.OUT) { const cx = ox - PR.X0, cy = PR.OY - PR.TOP; g.fillStyle = 'rgb(70,72,78)'; g.fillRect(cx - 170, cy - 130, 340, 260); g.fillStyle = 'rgb(12,14,18)'; g.fillRect(cx - 130, cy - 100, 260, 200); g.fillStyle = 'rgba(160,90,60,.5)'; for (let k = 0; k < 6; k++) g.fillRect(cx - 170 + k * 66, cy + 130, 10, 120 + r() * 160); }
   /* la regla de nivel: franjas rojas y blancas con números */ { const rx = -1950 - PR.X0; for (let k = 0; k < 16; k++) { g.fillStyle = k % 2 ? 'rgb(190,52,46)' : 'rgb(226,224,214)'; g.fillRect(rx, 120 + k * 100, 70, 100); g.fillStyle = 'rgb(226,224,214)'; g.font = '60px "Bebas Neue", sans-serif'; g.fillText(String(16 - k), rx + 90, 190 + k * 100); } }
   g.fillStyle = 'rgba(50,54,58,.9)'; g.font = '150px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.fillText('PRESA DEL NORTE · 1951', FW / 2, 420);
+  /* v5 · la cal que sale por cada tongada, el agua que baja por la cara y la franja de la rociada al pie */
+  prsCal(g, FW, FH, { seed: 971, step: 150, n: FW / 60, L: 260 }); texDesgaste(PRX.face, { seed: 972, mugre: 380, mugreCol: [40, 60, 66], mugreA: .55, manchas: 26, manchaR: 160, manchaCol: [70, 80, 90] });
+  for (const ox of PR.OUT) { const cx = ox - PR.X0, cy = PR.OY - PR.TOP + 130; for (let k = 0; k < 14; k++) { const x = cx - 160 + r() * 320, L = 200 + r() * 700, q = g.createLinearGradient(0, cy, 0, cy + L); q.addColorStop(0, 'rgba(150,84,50,.42)'); q.addColorStop(1, 'rgba(150,84,50,0)'); g.fillStyle = q; g.fillRect(x, cy, 4 + r() * 10, L); } }
   texShade(PRX.face, [30, 40, 72], .5);
   PRX.rocaL = rocaTex(6000, 4200, { seed: 31, tilt: -.1, ragged: true }); PRX.rocaR = rocaTex(6000, 4200, { seed: 37, tilt: .12, ragged: true });
   PRX.capas = [[43, [36, 46, 86], .2], [47, [24, 30, 60], .32], [53, [14, 16, 34], .45]].map(([sd, sh, k]) => rocaTex(4200, 3200, { seed: sd, tilt: sd % 2 ? .1 : -.1, shade: sh, ragged: true, dark: k, d: .6 }));
   PRX.rocaC = rocaTex(9600, 4400, { seed: 41, tilt: .05, teeth: false });
-  PRX.walk = matConcrete(4900, 620, { seed: 953, c: [118, 120, 124], slab: 140 }); texShade(PRX.walk, [30, 40, 72], .45);
-  PRX.wall = matConcrete(4900, 120, { seed: 954, c: [128, 130, 134], slab: 60 }); texShade(PRX.wall, [30, 40, 72], .4);
-  PRX.tower = matConcrete(300, 700, { seed: 955, c: [124, 126, 130], slab: 70 }); { const q = PRX.tower.g; q.fillStyle = 'rgb(46,48,54)'; q.fillRect(100, 460, 100, 240); q.fillStyle = 'rgb(255,214,150)'; q.fillRect(118, 120, 64, 50); q.fillStyle = 'rgba(30,30,34,.7)'; q.fillRect(116, 118, 68, 4); for (let k = 0; k < 9; k++) { q.fillStyle = k % 2 ? 'rgb(190,52,46)' : 'rgb(226,224,214)'; q.fillRect(20, 220 + k * 24, 26, 24); } texShade(PRX.tower, [30, 40, 72], .35); }
+  PRX.walk = matConcrete(4900, 620, { seed: 953, c: [118, 120, 124], slab: 140 }); prsPaseo(PRX.walk); texShade(PRX.walk, [30, 40, 72], .45);
+  PRX.wall = matConcrete(4900, 120, { seed: 954, c: [128, 130, 134], slab: 60 }); prsPretil(PRX.wall); texShade(PRX.wall, [30, 40, 72], .4);
+  PRX.tower = matConcrete(300, 700, { seed: 955, c: [124, 126, 130], slab: 70 }); { const q = PRX.tower.g; q.fillStyle = 'rgb(46,48,54)'; q.fillRect(100, 460, 100, 240); q.fillStyle = 'rgb(255,214,150)'; q.fillRect(118, 120, 64, 50); q.fillStyle = 'rgba(30,30,34,.7)'; q.fillRect(116, 118, 68, 4); for (let k = 0; k < 9; k++) { q.fillStyle = k % 2 ? 'rgb(190,52,46)' : 'rgb(226,224,214)'; q.fillRect(20, 220 + k * 24, 26, 24); }
+    /* v5 · la cal bajo cada tongada, el óxido de las bisagras y la ventana, la placa esmaltada y la mugre que sube del paseo */
+    prsCal(q, 300, 700, { seed: 956, step: 70, n: 6, L: 90 }); for (const [x, y] of [[104, 500], [104, 640], [190, 172]]) { const gr = q.createLinearGradient(0, y, 0, y + 90); gr.addColorStop(0, 'rgba(150,80,44,.5)'); gr.addColorStop(1, 'rgba(150,80,44,0)'); q.fillStyle = gr; q.fillRect(x - 3, y, 6, 90); }
+    q.fillStyle = 'rgb(226,222,206)'; q.fillRect(206, 420, 70, 26); q.strokeStyle = 'rgb(40,60,110)'; q.lineWidth = 1.5; q.strokeRect(208, 422, 66, 22); q.fillStyle = 'rgb(30,40,80)'; q.font = '700 10px "Space Mono", monospace'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('TORRE', 241, 429); q.font = '700 8px "Space Mono", monospace'; q.fillText('COMPUERTAS', 241, 439);
+    texDesgaste(PRX.tower, { seed: 957, mugre: 110, mugreCol: [50, 60, 60], ao: [0, 30, 26, 26], aoA: .35, manchas: 6 }); texShade(PRX.tower, [30, 40, 72], .35); }
+  PRX.caseta = matConcrete(400, 320, { seed: 958, c: [116, 118, 122], slab: 80 }); prsCal(PRX.caseta.g, 400, 320, { seed: 959, step: 80, n: 7, L: 70 }); texDesgaste(PRX.caseta, { seed: 960, mugre: 70, mugreCol: [50, 58, 60], ao: [24, 20, 20, 20], aoA: .35, regueros: 10, regY: 0 }); texShade(PRX.caseta, [30, 40, 72], .4);
   PRX.mont = presaMontes(); }
 function presaMontes() { const c = mk(1600, 400), g = c.getContext('2d'), r = mulberry32(961); for (const [col, y0, amp] of [['rgb(30,34,52)', 220, 140], ['rgb(18,22,34)', 300, 90]]) { g.fillStyle = col; g.beginPath(); g.moveTo(0, 400); for (let x = 0; x <= 1600; x += 20) g.lineTo(x, y0 - Math.abs(Math.sin(x * .004 + y0)) * amp - r() * 12); g.lineTo(1600, 400); g.fill(); } return c; }
+/* v5 · la cal y el agua en un hormigón (en la textura, cm): bajo cada junta de tongada (cada o.step) salen regueros finos, unos
+   blancos de cal con su eflorescencia en la junta y otros oscuros de agua; o.n por junta, o.L su largo */
+function prsCal(g, w, h, o = {}) { const r = mulberry32(o.seed ?? 1), st = o.step ?? 150, L0 = o.L ?? 200;
+  for (let y = st; y < h; y += st) for (let i = 0; i < (o.n ?? w / 60); i++) { const x = r() * w, L = L0 * (.3 + r()), ww = 1.5 + r() * 5, wet = r() < .45, c = wet ? '24,30,36' : '232,234,224', q = g.createLinearGradient(0, y, 0, y + L);
+    q.addColorStop(0, `rgba(${c},${wet ? .3 : .36})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ww, y); g.lineTo(x + ww * .5 + (r() - .5) * 4, y + L); g.closePath(); g.fill();
+    if (!wet && r() < .35) { g.fillStyle = 'rgba(236,238,228,.2)'; g.beginPath(); g.ellipse(x, y + 3, 6 + r() * 22, 2 + r() * 3, 0, 0, TAU); g.fill(); } } }
+/* el paseo de la coronación (la fila de arriba de la textura es el pie del pretil): la canaleta con sus rejillas, la línea amarilla
+   gastada, el camino más liso por el centro, manchas de agua que no se secan, verdín junto a la canaleta y la mancha de aceite de la caseta */
+function prsPaseo(T) { const g = T.g, w = T.w, h = T.h, r = mulberry32(962);
+  g.fillStyle = 'rgb(44,48,54)'; g.fillRect(0, 0, w, 16); g.fillStyle = 'rgba(200,206,214,.3)'; g.fillRect(0, 16, w, 1.5); g.fillStyle = 'rgba(10,12,16,.5)'; g.fillRect(0, 13, w, 3);
+  for (let x = 100; x < w; x += 400) { g.fillStyle = 'rgb(24,26,30)'; g.fillRect(x, 2, 64, 12); g.fillStyle = 'rgb(110,114,120)'; for (let k = 0; k < 8; k++) g.fillRect(x + 3 + k * 8, 2, 2, 12); g.fillStyle = 'rgba(150,84,50,.35)'; g.fillRect(x - 6, 14, 76, 4); }
+  for (let i = 0; i < w / 5; i++) { g.fillStyle = `rgba(${60 + r() * 40},${96 + r() * 40},${52 + r() * 20},${.2 + r() * .35})`; g.beginPath(); g.ellipse(r() * w, 18 + r() * 8, 2 + r() * 8, 1 + r() * 2.5, 0, 0, TAU); g.fill(); }
+  for (let x = 0; x < w; x += 8) { const a = r() < .22 ? .12 : .5 + r() * .3; g.fillStyle = `rgba(222,184,62,${a})`; g.fillRect(x, 34, 8.2, 7); if (r() < .3) { g.fillStyle = 'rgba(60,60,64,.5)'; g.fillRect(x + r() * 6, 34 + r() * 5, 1 + r() * 3, 1 + r() * 2); } }
+  const gp = g.createLinearGradient(0, 60, 0, h); gp.addColorStop(0, 'rgba(236,238,240,0)'); gp.addColorStop(.4, 'rgba(236,238,240,.09)'); gp.addColorStop(.8, 'rgba(236,238,240,.09)'); gp.addColorStop(1, 'rgba(236,238,240,0)'); g.fillStyle = gp; g.fillRect(0, 60, w, h - 60);
+  g.save(); g.globalCompositeOperation = 'multiply';
+  for (let i = 0; i < 60; i++) { const x = r() * w, y = 30 + r() * (h - 40), rx = 50 + r() * 180, k = .15 + r() * .25, q = g.createRadialGradient(x, y, 0, x, y, rx); q.addColorStop(0, `rgba(60,72,92,${.45})`); q.addColorStop(.6, 'rgba(60,72,92,.2)'); q.addColorStop(1, 'rgba(60,72,92,0)'); g.fillStyle = q; g.save(); g.translate(x, y); g.scale(1, k); g.translate(-x, -y); g.fillRect(x - rx, y - rx, rx * 2, rx * 2); g.restore(); }
+  { const x = PR.HOUSE - 160 + PR.WX, y = 460, q = g.createRadialGradient(x, y, 0, x, y, 60); q.addColorStop(0, 'rgba(40,36,44,.55)'); q.addColorStop(.7, 'rgba(90,70,110,.2)'); q.addColorStop(1, 'rgba(40,36,44,0)'); g.fillStyle = q; g.save(); g.translate(x, y); g.scale(1, .4); g.translate(-x, -y); g.fillRect(x - 60, y - 60, 120, 120); g.restore(); }
+  g.restore(); }
+/* la cara del pretil hacia el paseo: albardilla con su canto, regueros de cal desde arriba, mechinales con su mancha y verdín al pie */
+function prsPretil(T) { const g = T.g, w = T.w, h = T.h, r = mulberry32(963);
+  g.fillStyle = 'rgba(220,222,226,.28)'; g.fillRect(0, 0, w, 7); g.fillStyle = 'rgba(10,12,18,.45)'; g.fillRect(0, 7, w, 2.5);
+  prsCal(g, w, h, { seed: 964, step: 9, n: w / 26, L: 70 });
+  for (let x = 200; x < w; x += 400) { const y = h - 30; g.fillStyle = 'rgb(14,16,20)'; g.fillRect(x - 7, y - 5, 14, 10); g.fillStyle = 'rgba(200,204,210,.3)'; g.fillRect(x - 7, y + 5, 14, 1);
+    const q = g.createLinearGradient(0, y + 5, 0, h); q.addColorStop(0, 'rgba(30,40,40,.6)'); q.addColorStop(1, 'rgba(40,70,50,.45)'); g.fillStyle = q; g.beginPath(); g.moveTo(x - 6, y + 5); g.lineTo(x + 6, y + 5); g.lineTo(x + 14, h); g.lineTo(x - 14, h); g.closePath(); g.fill(); }
+  for (let i = 0; i < w / 4; i++) { g.fillStyle = `rgba(${50 + r() * 40},${90 + r() * 40},${50 + r() * 20},${.2 + r() * .3})`; g.beginPath(); g.ellipse(r() * w, h - r() * 14, 2 + r() * 9, 1 + r() * 3, 0, 0, TAU); g.fill(); }
+  texDesgaste(T, { seed: 965, mugre: 34, mugreCol: [50, 60, 64], mugreA: .5, manchas: 30, manchaR: 40 }); }
+/* las luces de las farolas, para después del velo de la noche: un cono que baja hasta el suelo con la lluvia brillando dentro y el
+   reflejo en el suelo mojado (una estela que tiembla). Cada farola deja aquí su luz al pintarse; la escena las pinta y vacía la lista */
+const PRS_LUZ = [];
+const prsNoche = () => cieloTormenta.name === 'cieloTormenta';   /* de día (gotea-otro-dia, de-molde cambian el cielo) las farolas apenas lucen */
+function prsLuces(t, rain, o = {}) { const k0 = (o.k ?? 1) * (prsNoche() ? 1 : .2); if (k0 < .01) { PRS_LUZ.length = 0; return; } ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineCap = 'round';
+  for (const L of PRS_LUZ) { const s = PS(L.z); if (L.z - CAM.z < 40) continue; const a = PJ(L.x, L.y, L.z), R = L.rf, bl = PJ(L.x - R, L.yf, L.z), br = PJ(L.x + R, L.yf, L.z), w0 = 9 * s, k = k0 * L.k;
+    if (Math.max(a[0], br[0]) < -SW / 2 - 20 || Math.min(a[0], bl[0]) > SW / 2 + 20) continue;
+    const P = new Path2D(); P.moveTo(a[0] - w0, a[1]); P.lineTo(a[0] + w0, a[1]); P.lineTo(br[0], br[1]); P.lineTo(bl[0], bl[1]); P.closePath();
+    const g = ctx.createLinearGradient(0, a[1], 0, bl[1]); g.addColorStop(0, cssc(L.col, .2 * k)); g.addColorStop(.6, cssc(L.col, .07 * k)); g.addColorStop(1, cssc(L.col, .02 * k)); ctx.fillStyle = g; ctx.fill(P);
+    /* la lluvia que brilla dentro del cono */ if (rain > .02) { ctx.save(); ctx.clip(P); const n = Math.round(26 * rain), Hh = bl[1] - a[1];
+      for (let i = 0; i < n; i++) { const sp = 1.6 + hsh(i, 3) * .8, ph = (t * sp + hsh(i, 1 + L.x * .001)) % 1, x = lerp(bl[0], br[0], hsh(i, 2)), y = a[1] + ph * Hh * 1.1, ln = (14 + 10 * hsh(i, 4)) * s, al = .55 * k * (1 - ph * .6);
+        ctx.strokeStyle = cssc(shc(L.col, .3), al); ctx.lineWidth = Math.max(.6, 1 * s); ctx.beginPath(); ctx.moveTo(x + ln * .18, y - ln); ctx.lineTo(x, y); ctx.stroke(); } ctx.restore(); }
+    /* el reflejo en el suelo mojado: estela vertical bajo la farola, hacia la cámara */ if (o.wet !== false) { const f = PJ(L.x, L.yf, L.z), d = PJ(L.x, L.yf + (L.yf - L.y) * .7, L.z), hw = 12 * s;
+      for (let j = 0; j < 7; j++) { const u = j / 7, y = lerp(f[1], d[1], u), x = f[0] + Math.sin(t * 5 + j * 1.9 + L.x) * 3 * s * (1 + u * 2); ctx.fillStyle = cssc(L.col, .22 * k * (1 - u)); ctx.fillRect(x - hw * (1 - u * .4), y, hw * 2 * (1 - u * .4), Math.max(1, (d[1] - f[1]) / 9)); } } }
+  ctx.restore(); PRS_LUZ.length = 0; }
+/* espuma que corre con el agua: manchas y vetas blancas que bajan hacia la cámara entre z1 y z0 (y = superficie), k la fuerza */
+function prsEspuma(t, x0, x1, z0, z1, y, k = 1, o = {}) { if (k < .02) return; const n = Math.round((o.n ?? 40) * k), sp = o.sp ?? .12;
+  for (let i = 0; i < n; i++) { const ph = (t * sp * (.7 + hsh(i, 2) * .6) + hsh(i, 1)) % 1, z = lerp(z1, z0, ph), x = lerp(x0, x1, hsh(i, 3)) + Math.sin(t * .7 + i) * 30; if (z - CAM.z < 40) continue;
+    const p = PJ(x, y, z), s = PS(z), rx = (40 + hsh(i, 4) * 120) * s * (o.r ?? 1), fl = clamp(Math.abs(y - CAM.y) / Math.max(60, z - CAM.z), .05, .6), al = (o.a ?? .3) * k * Math.sin(ph * PI);
+    ctx.fillStyle = `rgba(226,236,246,${al})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], rx, Math.max(.6, rx * fl * .7), 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = `rgba(240,246,252,${al * 1.3})`; ctx.lineWidth = Math.max(.5, 1.2 * s); ctx.beginPath(); ctx.ellipse(p[0] + rx * .2, p[1], rx * .7, Math.max(.5, rx * fl * .4), 0, PI * .1, PI * 1.2); ctx.stroke(); } }
+/* la rociada: nubes de agua pulverizada que suben desde (x, y, z) y se van con el viento (función de t) */
+function prsRocio(t, x, y, z, k = 1, o = {}) { if (k < .02 || z - CAM.z < 40) return; const n = o.n ?? 10, s = PS(z), H_ = o.h ?? 500, W_ = o.w ?? 400;
+  for (let i = 0; i < n; i++) { const ph = (t * (o.sp ?? .35) + hsh(i, x + 3)) % 1, p = PJ(x + (hsh(i, 1) - .5) * W_ + ph * ph * (o.wx ?? 220), y - ph * H_, z + (hsh(i, 2) - .5) * 80), r = (40 + ph * (o.r ?? 200)) * s, al = (o.a ?? .2) * k * Math.sin(ph * PI);
+    const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, `rgba(220,232,246,${al})`); g.addColorStop(1, 'rgba(220,232,246,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); } }
 /* los montes negros sobre el horizonte (en px) */
 function montesPx(c) { const hz = toPx(PJ(CAM.x, 0, 1e7))[1]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, hz - H * .3, W, H * .3); ctx.restore(); T0(); }
 /* el cielo de tormenta con nubes que se mueven y el resplandor del relámpago */

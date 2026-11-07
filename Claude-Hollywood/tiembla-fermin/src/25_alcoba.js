@@ -104,7 +104,7 @@ function alcCalidad(t, o) {
   put(B.z0 - 9, () => ulTelarana(t, [B.x1 + 3, -296, B.z0 - 8], [-1, 0, 0], [0, 1, 0], [0, 0, 1], 38, 63, { ext: o.ext }));
   if (o.ext) return;
   const L = { y: 0, zb: R.zb, x0: R.x0, x1: R.x1 }, dF = n3([.1, .6, 1]), dS = n3([-1, .5, .25]), wins = R.win.map(w => [w, dF]).concat(R.sideW.map(([a, b]) => [{ x: R.x1, z0: a, z1: b, y0: -320, y1: -60, cols: 2, rows: 4 }, dS]));
-  for (const [w, d] of wins) { ulHaz(w, d, L, .085); ulRebote(w, d, .05, L, 260); }
+  for (const [w, d] of wins) ulHaz(w, d, L, .12); ulRebote(wins, .12, L, 340);
   ulPolvoLuz(t, wins, { x0: R.x0, x1: R.x1, y0: -370, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 240, seed: 17 });
 }
 function alcRecv() { return ALC.recv || (ALC.recv = roomRecv(ALC, [{ x0: ALC.bed.x0, x1: ALC.bed.x1, y0: ALC.bed.top, y1: 0, z0: ALC.bed.z0, z1: ALC.bed.z1 }])); }

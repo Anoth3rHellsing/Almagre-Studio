@@ -292,7 +292,7 @@ function ulTelarana(t, C, eA, eB, eC, r, seed = 1, o = {}) {
       const pa = PJ(...a), pm = PJ(...m), pb = PJ(...b); P.moveTo(pa[0], pa[1]); P.quadraticCurveTo(pm[0], pm[1], pb[0], pb[1]); } }
   for (let k = 0; k < 3; k++) { const q = at(anc[(k * 3 + 1) % anc.length], .5 + k * .15, 0), L = r * (.35 + rr() * .6), w = Math.sin(t * 1.3 + k * 2 + seed) * r * .06; M(q); const p1 = PJ(q[0] + w * .5, q[1] + L * .5, q[2]), p2 = PJ(q[0] + w, q[1] + L, q[2] + w * .3); P.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); }   // hebras que cuelgan
   const s = PS(hub[2]); ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(226,228,236,${o.a ?? .5})`; ctx.lineWidth = Math.max(.45 / U, .22 * s); ctx.stroke(P); ctx.restore();
-  const g = (o.glint ?? .07) > 0 && !o.ext ? ulCapa() : null; if (g) { g.strokeStyle = `rgba(190,200,230,${o.glint ?? .07})`; g.lineWidth = Math.max(.9 / U, .3 * s); g.stroke(P); }
+  const gl = o.glint ?? .07; if (gl > 0 && !o.ext) ulPost(g => { g.strokeStyle = `rgba(190,200,230,${gl})`; g.lineWidth = Math.max(.6 / U, .25 * s); g.stroke(P); });
 }
 /* ---------- aplique de pared de dos brazos: placa oval de latón, brazos en S, arandelas con la cera que gotea y velas a medio gastar;
    S.flames = las puntas de los pabilos (base del sprite: bajo la placa) ---------- */
