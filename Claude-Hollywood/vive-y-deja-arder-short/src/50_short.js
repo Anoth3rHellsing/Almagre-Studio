@@ -40,8 +40,13 @@ function cartelVS(t) { const a = t - (DUR_VS - CARTEL_VS), k = kVS(), cx = W / 2
   ctx.restore(); T0();
   /* la vela con los ojos de Piloto */ velaPxOC(t, cx, H * .68, 7 * k, { lit: clamp((a - .4) / .5), ojos: a > 1.2, happy: a > 3.5, seed: 4 });
   fadeTo('#000', 1 - seg(a, 0, .4)); }
+/* en vertical, algún plano de la película queda descentrado (el primer plano de Teo apuntaba entre Teo y la vela): la cámara se corre CAMDX_VS */
+let CAMDX_VS = 0;
+{ const camSet0 = camSet; camSet = function (o) { camSet0(CAMDX_VS ? { ...o, x: (o.x ?? 0) + CAMDX_VS } : o); }; }
+/* el termómetro del jefe mide su letra por el alto de la pantalla: en 9:16 se salía por la derecha. Se dibuja con un alto equivalente al ancho */
+function hudVS(ft) { const H0 = H; H = Math.round(W * 1.15); try { hudOC(ft); } finally { H = H0; } T0(); }
 function drawVS(t) { if (t < GANCHO_VS) return ganchoVS(t); const T = tramoVS(t); if (!T) return cartelVS(t);
-  const ft = t - T.s0 + T.a; T.fn(ft); if (T.fn === sceneNochebuenaOC || T.fn === sceneFase1OC) hudOC(ft);
+  const ft = t - T.s0 + T.a; CAMDX_VS = T.fn === sceneDiezOC && ft > OCDIE.vela - .6 && ft < OCDIE.prende + 1.3 ? -34 : 0; T.fn(ft); CAMDX_VS = 0; if (T.fn === sceneNochebuenaOC || T.fn === sceneFase1OC) hudVS(ft);
   /* corte limpio entre tramos: un pestañeo a negro */ fadeTo('#000', Math.max(1 - seg(t, T.s0, T.s0 + .25), seg(t, T.s1 - .2, T.s1))); }
 /* el sonido: los eventos de la película que caen dentro de cada tramo, movidos a la hora del short; y el gancho y el cartel */
 function eventsVS() { const E = [], P = filmEventsOC(); for (const T of TRAMOS_VS) for (const [ft, fn] of P) if (ft >= T.a - .05 && ft < T.b) E.push([ft - T.a + T.s0, fn]);
