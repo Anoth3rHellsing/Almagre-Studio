@@ -176,8 +176,8 @@ function imEstufa(t, x, z, k = 1) { const R = 26, H = 64, iron = [52, 50, 52]; s
   if (k > .02) humoSube(t, x, -40 - H, z, { n: 6, per: 4, h: 90, r: 18, wx: 10, a: .12 * k, col: [210, 214, 220], seed: 61 }); }
 /* el sol de la calle en el suelo (de día): lo que dejan el escaparate y el cristal de la puerta, alargado hacia dentro y hacia la izquierda */
 function imSolSuelo(o) { const [d0, d1, dh] = IM.DOOR, [w0, w1, wt, wb] = IM.WIN, Z = IM.Z1, K = 520 / 330, DX = -240 / 330, a = o.a ?? 1, q = (x, h) => [x + DX * h, -.3, Z - K * h];
-  ctx.save(); ctx.globalCompositeOperation = 'screen';
-  for (const [x0, x1, hb, ht, al] of [[w0 + 10, w1 - 10, -wb, -wt, .32], [d0 + 6, d1 - 6, 6, -dh - 4, .22]]) { const P = poly3([q(x0, hb), q(x1, hb), q(x1, ht), q(x0, ht)]); if (!P) continue;
+  ctx.save();   /* mezcla normal (sin GPU, un relleno en screen cuesta como la pantalla entera) */
+  for (const [x0, x1, hb, ht, al] of [[w0 + 10, w1 - 10, -wb, -wt, .2], [d0 + 6, d1 - 6, 6, -dh - 4, .14]]) { const P = poly3([q(x0, hb), q(x1, hb), q(x1, ht), q(x0, ht)]); if (!P) continue;
     const A = PJ(...q((x0 + x1) / 2, hb)), B = PJ(...q((x0 + x1) / 2, ht)), g = ctx.createLinearGradient(A[0], A[1], B[0], B[1]); g.addColorStop(0, `rgba(255,226,170,${al * a})`); g.addColorStop(1, `rgba(255,226,170,${al * a * .35})`); ctx.fillStyle = g; ctx.fill(P); }
   ctx.restore(); }
 /* los personajes en la imprenta: el decorado está a escala humana y el elenco es pequeño, así que aquí van a ×1,6 (con su sombra) */
@@ -203,7 +203,7 @@ function drawImprentaMO(t, o = {}) {
   vplaneC(IMX.ladrillo, [IM.X0, IM.Z0 - 300], [IM.X0, IM.Z1], -IM.HT, 0); vplaneC(IMX.pared, [IM.X1, IM.Z1], [IM.X1, IM.Z0 - 300], -IM.HT, 0);
   wallHoles(IMX.fondo, [IM.X0, Z], [IM.X1, Z], -IM.HT, 0, [[d0 - IM.X0, d1 - IM.X0, dh, 0], [w0 - IM.X0, w1 - IM.X0, wt, wb]]);
   /* el rincón en sombra al pie de cada pared y, de día, el sol que entra por el escaparate */
-  rinconSombra([IM.X0, Z], [d0, Z], { h: 24, d: 34, a: .38 }); rinconSombra([d1, Z], [IM.X1, Z], { h: 24, d: 34, a: .38 }); rinconSombra([IM.X0, IM.Z0 - 300], [IM.X0, Z], { h: 24, d: 34, a: .34 }); rinconSombra([IM.X1, Z], [IM.X1, IM.Z0 - 300], { h: 24, d: 34, a: .34 });
+  rinconSombra([IM.X0, Z], [d0, Z], { h: 24, d: 34, a: .38 }); rinconSombra([d1, Z], [IM.X1, Z], { h: 24, d: 34, a: .38 }); rinconSombra([IM.X0, Math.max(IM.Z0, CAM.z + 200)], [IM.X0, Z], { h: 24, d: 34, a: .34 }); rinconSombra([IM.X1, Z], [IM.X1, Math.max(IM.Z0, CAM.z + 200)], { h: 24, d: 34, a: .34 });
   if (luz === 'dia') imSolSuelo({});
   /* los marcos de la puerta y del escaparate */ for (const [x0, x1, yt, yb] of [[d0, d1, dh, 0], [w0, w1, wt, wb]]) { const s = PS(Z), a = PJ(x0, yt, Z - 1), b = PJ(x1, yb, Z - 1); ctx.strokeStyle = 'rgb(70,52,36)'; ctx.lineWidth = 7 * s; ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
   /* las vigas del techo */ for (let z = IM.Z0; z < IM.Z1; z += 260) put(z, () => box3({ x0: IM.X0, x1: IM.X1, y0: -IM.HT, y1: -IM.HT + 30, z0: z, z1: z + 26 }, { front: [92, 62, 40], bottom: [70, 46, 30] }));

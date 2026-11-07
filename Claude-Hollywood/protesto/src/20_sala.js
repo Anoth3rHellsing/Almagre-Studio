@@ -212,8 +212,8 @@ function lamparaPR(x, y, z, on, t = 0) { if (z - CAM.z < 14) return; const top =
     if (k > .05) { ctx.fillStyle = `rgba(255,250,230,${.8 * k})`; ctx.beginPath(); ctx.ellipse(q[0], q[1] + 17 * s, 8 * s, 2.4 * s, 0, 0, TAU); ctx.fill(); LGT(q[0], q[1] + 12 * s, 70 * s / Math.max(1, CAM.zoom * .7), '255,220,160', .2 * k); } } }
 /* el haz de una lámpara en el aire: un trapecio con degradado (no un cono de foco), muy suave, de la lámpara al suelo */
 function salaHazPR(L, a = 1) { const k = (L.k ?? 1) * (L.vol ?? .16) * a; if (k < .004 || L.z - CAM.z < 30) return; const P = poly3([[L.x - 64, L.y, L.z], [L.x + 64, L.y, L.z], [L.x + L.rf * .8, 0, L.z], [L.x - L.rf * .8, 0, L.z]]); if (!P) return;
-  const p0 = PJ(L.x, L.y, L.z), p1 = PJ(L.x, 0, L.z), g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]); g.addColorStop(0, cssc(L.col, k * .7)); g.addColorStop(.6, cssc(L.col, k * .2)); g.addColorStop(1, cssc(L.col, 0));
-  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fill(P); ctx.restore(); }
+  const p0 = PJ(L.x, L.y, L.z), p1 = PJ(L.x, 0, L.z), g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]); g.addColorStop(0, cssc(L.col, k * .5)); g.addColorStop(.6, cssc(L.col, k * .14)); g.addColorStop(1, cssc(L.col, 0));
+  ctx.save(); ctx.fillStyle = g; ctx.fill(P); ctx.restore(); }
 /* gotas de lluvia que bajan por los cristales (en el plano de la ventana: x fijo, de z0 a z1) */
 function lluviaCristalPR(t, x, z0, z1, y0, y1, k) { if (k < .02) return; for (let i = 0; i < 40; i++) { const z = lerp(z0 + 6, z1 - 6, hsh(i, 1)), sp = .3 + hsh(i, 2) * .5, u = (t * sp + hsh(i, 3)) % 1, y = lerp(y0, y1, u), a = PJ(x, y, z), b = PJ(x, y - 18 - hsh(i, 4) * 26, z);
     ctx.strokeStyle = `rgba(220,232,246,${.35 * k})`; ctx.lineWidth = Math.max(.6 / U, 1.3 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
@@ -255,7 +255,7 @@ function drawSalaPR(t, o = {}) {
   vplane(SPX.right, [SP.X1, SP.ZB], [SP.X1, SP.ZF], SP.Y0, 0); solOn({ id: 'right', t: 'vx', x: SP.X1, z0: SP.ZF, z1: SP.ZB, y0: SP.Y0, y1: 0, occ });
   /* las molduras del techo, el rincón en sombra al pie de cada pared y lo que viste los ventanales */
   cornisa3D([SP.X0, SP.ZB], [SP.X1, SP.ZB], SP.Y0, { h: 14, d: 8, col: [222, 212, 190] }); cornisa3D([SP.X0, SP.ZF], [SP.X0, SP.ZB], SP.Y0, { h: 14, d: 8, col: [214, 204, 182] }); cornisa3D([SP.X1, SP.ZB], [SP.X1, SP.ZF], SP.Y0, { h: 14, d: 8, col: [214, 204, 182] });
-  rinconSombra([SP.X0, SP.ZB], [SP.X1, SP.ZB], { h: 22, d: 30, a: .34 }); rinconSombra([SP.X0, SP.ZF], [SP.X0, SP.ZB], { h: 22, d: 30, a: .3 }); rinconSombra([SP.X1, SP.ZB], [SP.X1, SP.ZF], { h: 22, d: 30, a: .3 });
+  rinconSombra([SP.X0, SP.ZB], [SP.X1, SP.ZB], { h: 22, d: 30, a: .34 }); rinconSombra([SP.X0, Math.max(SP.ZF, CAM.z + 200)], [SP.X0, SP.ZB], { h: 22, d: 30, a: .3 }); rinconSombra([SP.X1, SP.ZB], [SP.X1, Math.max(SP.ZF, CAM.z + 200)], { h: 22, d: 30, a: .3 });
   salaCortinasPR(SP.X0, SP.WINS, SP.WY, { lluvia });
   cartelSalaPR(t, 0, -486, SP.ZB - 2); relojPR(470, -400, SP.ZB - 2, o.hour ?? 10);
   /* los muebles */
@@ -295,7 +295,7 @@ function drawGaleriaPR(t, o = {}) {
   vplane(SPX.gside, [GP.X0, GP.ZF], [GP.X0, GP.ZB], GP.Y0, 0); solOn({ id: 'left', t: 'vx', x: GP.X0, z0: GP.ZF, z1: GP.ZB, y0: GP.Y0, y1: 0, occ });
   wallHoles(SPX.gside, [GP.X1, GP.ZB], [GP.X1, GP.ZF], GP.Y0, 0, GP.WINS.map(([z0, z1]) => [GP.ZB - z1, GP.ZB - z0, GP.WY[0], GP.WY[1]]));
   cornisa3D([GP.X0, GP.ZB], [GP.X1, GP.ZB], GP.Y0, { h: 14, d: 8, col: [222, 212, 190] }); cornisa3D([GP.X0, GP.ZF], [GP.X0, GP.ZB], GP.Y0, { h: 14, d: 8, col: [214, 204, 182] }); cornisa3D([GP.X1, GP.ZB], [GP.X1, GP.ZF], GP.Y0, { h: 14, d: 8, col: [214, 204, 182] });
-  rinconSombra([GP.X0, GP.ZB], [GP.X1, GP.ZB], { h: 22, d: 30, a: .34 }); rinconSombra([GP.X0, GP.ZF], [GP.X0, GP.ZB], { h: 22, d: 30, a: .3 }); rinconSombra([GP.X1, GP.ZB], [GP.X1, GP.ZF], { h: 22, d: 30, a: .3 });
+  rinconSombra([GP.X0, GP.ZB], [GP.X1, GP.ZB], { h: 22, d: 30, a: .34 }); rinconSombra([GP.X0, Math.max(GP.ZF, CAM.z + 200)], [GP.X0, GP.ZB], { h: 22, d: 30, a: .3 }); rinconSombra([GP.X1, GP.ZB], [GP.X1, Math.max(GP.ZF, CAM.z + 200)], { h: 22, d: 30, a: .3 });
   salaCortinasPR(GP.X1, GP.WINS, GP.WY, { lluvia });
   relojPR(-470, -470, GP.ZB - 2, o.hour ?? 10, .8);
   { let nb = 0; GP.FILAS.forEach((z, i) => { for (const [x0, x1] of [[-640, -80], [80, 640]]) { if (o.bancos != null && nb++ >= o.bancos) continue; const gr = i === 1 || (i === 3 && x0 > 0) ? .55 : 0, dy = o.bancoCae && nb === Math.ceil(o.bancos) ? o.bancoCae : 0;

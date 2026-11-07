@@ -100,9 +100,11 @@ function drawCalleMO(t, o = {}) {
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200;
     hplane(villa ? CMX.aceraV : CMX.acera, a, b, CM.ZA, CM.ZF, 0); vplane(CMX.bordillo, [a, CM.ZA], [b, CM.ZA], 0, 14); hplane(villa ? CMX.cob : CMX.asfalto, a, b, CM.ZR - 600, CM.ZA, 14);
     if (ob > .01) { ctx.save(); ctx.globalAlpha = ob; hplane(CMX.tierra, a, b, CM.ZR - 600, CM.ZA, 13); ctx.restore(); }
-    /* la sombra del bordillo en la calzada */ rinconSombra([a, CM.ZA], [b, CM.ZA], { y: 14, h: 0, d: 24, a: .22 }); }
+  }
+  /* la sombra del bordillo en la calzada y el rincón donde las fachadas tocan la acera: una pieza cada una, solo lo que encuadra la cámara */
+  rinconSombra([CAM.x - 4000, CM.ZA], [CAM.x + 4000, CM.ZA], { y: 14, h: 0, d: 24, a: .22 });
   facadesDraw(D.fac, t, { night: N * (1 - ap), lod: 'auto', litP: .45 * (1 - ap) });
-  /* el rincón donde las fachadas tocan la acera */ for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) rinconSombra([k * 1200, CM.ZF], [k * 1200 + 1200, CM.ZF], { h: 30, d: 46, a: .3 });
+  rinconSombra([CAM.x - 4000, CM.ZF], [CAM.x + 4000, CM.ZF], { h: 30, d: 46, a: .3 });
   /* la placa de la calle, en la esquina del edificio de la izquierda de la imprenta */
   if (!villa && (o.placa ?? 1) > .01) put(CM.ZF - 3, () => { ctx.save(); ctx.globalAlpha = o.placa ?? 1; { const P = poly3([[CM.IMP.x - 256, -356, CM.ZF - 2], [CM.IMP.x - 96, -356, CM.ZF - 2], [CM.IMP.x - 96, -294, CM.ZF - 2], [CM.IMP.x - 256, -294, CM.ZF - 2]]); if (P) { ctx.fillStyle = 'rgba(20,16,20,.3)'; ctx.fill(P); } } vplane(CMX.placa, [CM.IMP.x - 260, CM.ZF - 3], [CM.IMP.x - 100, CM.ZF - 3], -360, -300, { n: 1 }); ctx.restore(); });
   /* la luz de las velas en el escaparate de la imprenta (en el apagón) */
