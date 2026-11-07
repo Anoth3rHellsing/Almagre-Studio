@@ -196,16 +196,40 @@ function drawFachada(t, o = {}) {
 function drawJardin(t, o = {}) {
   const night = o.dawn ? .3 : 1, G = MAN;
   hplane(EX.lawn, -2600, 2600, -2700, 0, 0); hplane(EX.path, -130, 130, G.GATE, -260, -.5);
-  for (const z of [-1700, -1350, -1000, -650]) for (const sx of [-1, 1]) put(z, () => bill(EX.hedge, sx * 330, 0, z));
-  put(-1150, () => bill(EX.fountain, -900, 0, -1150)); put(-900, () => { EX.stones.forEach((S, i) => bill(S, 860 + i * 140, 0, -900 - i * 60, { rot: (i - 1) * .06, px: 0, py: 0 })); });
-  for (const [x, z, k] of [[-2000, -500, 1], [1900, -800, .9], [-1500, -2300, 1.2], [2300, -2000, 1.1]]) put(z, () => bill(EX.tree, x, 0, z, { k }));
+  for (const z of [-1700, -1350, -1000, -650]) for (const sx of [-1, 1]) put(z, () => { sombraContacto(sx * 330 - 150, sx * 330 + 150, z - 46, z + 46, { a: .5, r: 34 }); bill(EX.hedge, sx * 330, 0, z); });
+  put(-1150, () => { sombraContacto(-1060, -740, -1190, -1110, { a: .5, r: 30, round: true }); bill(EX.fountain, -900, 0, -1150); }); put(-900, () => { EX.stones.forEach((S, i) => { const x = 860 + i * 140, z = -900 - i * 60; sombraContacto(x - 42, x + 42, z - 12, z + 14, { a: .5, r: 14 }); bill(S, x, 0, z, { rot: (i - 1) * .06, px: 0, py: 0 }); }); });
+  for (const [x, z, k] of [[-2000, -500, 1], [1900, -800, .9], [-1500, -2300, 1.2], [2300, -2000, 1.1]]) put(z, () => { sombraContacto(x - 90 * k, x + 90 * k, z - 30 * k, z + 30 * k, { a: .5, r: 40 * k, round: true }); bill(EX.tree, x, 0, z, { k }); });
+  /* el pie de la fachada: la sombra donde el muro toca el césped */
+  put(-1, () => rinconSombra([-G.W2 - 10, -2], [G.W2 + 10, -2], { h: 46, d: 70, a: .45 }));
+  jarBruma(t, o);
   /* verja de hierro con sus pilares y faroles */
   if (G.GATE - CAM.z > 40) put(G.GATE, () => {   /* la verja no se dibuja si queda detrás de la cámara (PS la agrandaría hasta tapar el cuadro) */
-    const F = new Path2D(), Z = G.GATE; for (let x = -2400; x <= 2400; x += 16) { if (Math.abs(x) < 160 && (o.gateOpen ?? 1) > .5) continue; const a = PJ(x, 0, Z), b = PJ(x, -190, Z); F.moveTo(...a); F.lineTo(...b); } for (const y of [-20, -170]) for (const [x0, x1] of (o.gateOpen ?? 1) > .5 ? [[-2400, -160], [160, 2400]] : [[-2400, 2400]]) { const a = PJ(x0, y, Z), b = PJ(x1, y, Z); F.moveTo(...a); F.lineTo(...b); }   /* con la verja abierta, los travesaños no cruzan el hueco */
-    ctx.strokeStyle = 'rgb(14,14,18)'; ctx.lineWidth = Math.max(1, 2.4 * PS(Z)); ctx.stroke(F); ctx.fillStyle = 'rgb(14,14,18)'; for (let x = -2400; x <= 2400; x += 16) { if (Math.abs(x) < 160) continue; const p = PJ(x, -190, Z), s = PS(Z); ctx.beginPath(); ctx.moveTo(p[0] - 3 * s, p[1]); ctx.lineTo(p[0], p[1] - 10 * s); ctx.lineTo(p[0] + 3 * s, p[1]); ctx.fill(); }
-    for (const x of [-190, 190]) { facBox(x - 30, x + 30, -260, 0, Z - 30, Z + 30, [130, 124, 114], night); facBox(x - 36, x + 36, -276, -260, Z - 36, Z + 36, [150, 144, 134], night); bill(EX.lamp, x, -276, Z); const lp = PJ(x, -310, Z); if ((o.lamps ?? 1) > .01) { noxCircle(lp[0], lp[1], 260 * PS(Z), .75 * (o.lamps ?? 1), .2); LGT(lp[0], lp[1], 240 * PS(Z), '255,190,110', .4 * (o.lamps ?? 1)); } }
+    /* el hierro con volumen: la sombra en el césped, cada barrote con su filo de luz de luna (la luna está a la izquierda), los travesaños
+       como pletinas con su canto, un collarín bajo cada lanza y las lanzas */
+    const F = new Path2D(), Hl = new Path2D(), C = new Path2D(), Z = G.GATE, op = (o.gateOpen ?? 1) > .5, s = PS(Z), spans = op ? [[-2400, -160], [160, 2400]] : [[-2400, 2400]];
+    for (const [x0, x1] of spans) sombraContacto(x0, x1, Z - 5, Z + 5, { a: .55 * night, r: 26 });
+    for (let x = -2400; x <= 2400; x += 16) { if (Math.abs(x) < 160 && op) continue; const a = PJ(x, 0, Z), b = PJ(x, -190, Z); F.moveTo(...a); F.lineTo(...b); const c = PJ(x - .9, -3, Z - 1), d = PJ(x - .9, -186, Z - 1); Hl.moveTo(...c); Hl.lineTo(...d); const e = PJ(x - 2.2, -181, Z - 1); C.rect(e[0], e[1], 4.4 * s, 3 * s); }
+    ctx.strokeStyle = 'rgb(14,14,18)'; ctx.lineWidth = Math.max(1, 2.4 * s); ctx.stroke(F); ctx.strokeStyle = cssc(night < 1 ? [120, 116, 120] : [62, 66, 84]); ctx.lineWidth = Math.max(.5, .7 * s); ctx.stroke(Hl);
+    for (const y of [-20, -170]) for (const [x0, x1] of spans) { const P = poly3([[x0, y - 2.5, Z - 1.5], [x1, y - 2.5, Z - 1.5], [x1, y + 2.5, Z - 1.5], [x0, y + 2.5, Z - 1.5]]); if (P) { ctx.fillStyle = 'rgb(16,16,20)'; ctx.fill(P); } const a = PJ(x0, y - 2.5, Z - 1.6), b = PJ(x1, y - 2.5, Z - 1.6); ctx.strokeStyle = cssc(night < 1 ? [130, 126, 128] : [70, 74, 94]); ctx.lineWidth = Math.max(.5, .6 * s); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+    ctx.fillStyle = 'rgb(18,18,22)'; ctx.fill(C);
+    ctx.fillStyle = 'rgb(14,14,18)'; for (let x = -2400; x <= 2400; x += 16) { if (Math.abs(x) < 160) continue; const p = PJ(x, -190, Z); ctx.beginPath(); ctx.moveTo(p[0] - 3 * s, p[1]); ctx.lineTo(p[0], p[1] - 10 * s); ctx.lineTo(p[0] + 3 * s, p[1]); ctx.fill(); }
+    for (const x of [-190, 190]) { sombraContacto(x - 30, x + 30, Z - 30, Z + 30, { a: .55 * night, r: 22 }); facBox(x - 30, x + 30, -260, 0, Z - 30, Z + 30, [130, 124, 114], night); facBox(x - 36, x + 36, -276, -260, Z - 36, Z + 36, [150, 144, 134], night); bill(EX.lamp, x, -276, Z); const lp = PJ(x, -310, Z), lk = (o.lamps ?? 1) * parpadeo(t, x > 0 ? 3 : 4, 'vela'); if (lk > .01) { noxCircle(lp[0], lp[1], 260 * s, .75 * lk, .2); LGT(lp[0], lp[1], 240 * s, '255,190,110', .4 * lk); ulCharco(x, 0, Z - 80, 230, '255,190,110', lk * .9, .35); } }
     /* las hojas de la verja (abiertas hacia dentro) */
-    const ga = (o.gateOpen ?? 1) * 1.2; for (const s of [-1, 1]) { const hx = s * 160, bx = hx - s * Math.cos(ga) * 160, bz = Z + Math.sin(ga) * 160, Q = new Path2D(); for (let k = 0; k <= 10; k++) { const u = k / 10, x = lerp(hx, bx, u), z = lerp(Z, bz, u), a = PJ(x, 0, z), b = PJ(x, -200, z); Q.moveTo(...a); Q.lineTo(...b); } for (const y of [-20, -110, -200]) { const a = PJ(hx, y, Z), b = PJ(bx, y, bz); Q.moveTo(...a); Q.lineTo(...b); } ctx.strokeStyle = 'rgb(14,14,18)'; ctx.lineWidth = Math.max(1, 2.4 * PS(Z)); ctx.stroke(Q); } });
+    const ga = (o.gateOpen ?? 1) * 1.2; for (const s of [-1, 1]) { const hx = s * 160, bx = hx - s * Math.cos(ga) * 160, bz = Z + Math.sin(ga) * 160, Q = new Path2D(), Q2 = new Path2D(), Q3 = new Path2D(); for (let k = 0; k <= 10; k++) { const u = k / 10, x = lerp(hx, bx, u), z = lerp(Z, bz, u), a = PJ(x, 0, z), b = PJ(x, -200, z); Q.moveTo(...a); Q.lineTo(...b); const c = PJ(x - .9, -3, z - .6), d = PJ(x - .9, -197, z - .6); Q2.moveTo(...c); Q2.lineTo(...d); }
+      /* un roleo de forja entre los travesaños de arriba (se ve la hoja de lado cuando está abierta) */
+      for (let k = 1; k < 10; k += 2) { const u = (k + .5) / 10, x = lerp(hx, bx, u), z = lerp(Z, bz, u), dx = (bx - hx) / 20, dz = (bz - Z) / 20; let first = true; for (let q = 0; q <= 10; q++) { const an = q / 10 * PI * 1.6, rr = 20 * (1 - q / 14), p = PJ(x + Math.cos(an) * dx * rr / 8, -155 + Math.sin(an) * rr, z + Math.cos(an) * dz * rr / 8); if (first) { Q3.moveTo(...p); first = false; } else Q3.lineTo(...p); } } for (const y of [-20, -110, -200]) { const a = PJ(hx, y, Z), b = PJ(bx, y, bz); Q.moveTo(...a); Q.lineTo(...b); } ctx.strokeStyle = 'rgb(14,14,18)'; ctx.lineWidth = Math.max(1, 2.4 * PS(Z)); ctx.stroke(Q); ctx.lineWidth = Math.max(.8, 1.3 * PS(Z)); ctx.stroke(Q3); ctx.strokeStyle = cssc(night < 1 ? [120, 116, 120] : [62, 66, 84]); ctx.lineWidth = Math.max(.5, .7 * PS(Z)); ctx.stroke(Q2); } });
+}
+/* niebla baja del jardín (pasada de calidad): bancos de bruma que derivan con el aire, cada uno en su sitio de la lista de profundidad (los
+   personajes la cruzan), con un hueco suave en el velo para que brille a la luz de la luna (rosada y más fina al amanecer). Los bancos muy
+   cerca de la cámara se desvanecen (llenarían la pantalla). o.bruma (0–1, 1 por defecto) */
+function jarBruma(t, o) {
+  const k = o.bruma ?? 1, dawn = clamp(o.dawn ?? 0); if (k < .01) return;
+  const col = dawn > .5 ? [255, 226, 218] : [184, 198, 232], A = (dawn > .5 ? .3 : .5) * k;
+  for (let i = 0; i < 22; i++) { const h = q => hsh(i + 17, q), sx = 5200, x = -2600 + ((h(1) * sx + t * (10 + h(2) * 12)) % sx + sx) % sx, z = -2650 + h(3) * 2450, near = clamp((z - CAM.z - 300) / 600); if (near < .02) continue;
+    const p = PJ(x, -22, z), s = PS(z), rx = (260 + h(4) * 260) * s, ry = (36 + h(5) * 30) * s, kk = (.65 + .35 * Math.sin(t * .35 + h(6) * 9)) * near; if (p[0] + rx < -SW / 2 || p[0] - rx > SW / 2) continue;
+    put(z + 1, () => { const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rx); g.addColorStop(0, cssc(col, A * kk)); g.addColorStop(.6, cssc(col, A * kk * .45)); g.addColorStop(1, cssc(col, 0));
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(1, ry / rx); ctx.translate(-p[0], -p[1]); ctx.fillStyle = g; ctx.fillRect(p[0] - rx, p[1] - rx, rx * 2, rx * 2); ctx.restore(); });
+    if (dawn < .9) noxPoly(Array.from({ length: 12 }, (_, q) => { const an = q / 12 * TAU; return [p[0] + Math.cos(an) * rx * .75, p[1] + Math.sin(an) * ry * .85]; }), .42 * k * kk * (1 - dawn), 1); }
 }
 /* ---------- cielo, luna, nubes, lluvia, murciélagos ---------- */
 function drawCielo(t, o = {}) {

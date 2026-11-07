@@ -79,6 +79,7 @@ function solOn(R) {
 }
 /* ¿el punto p está dentro de un haz? (vuelve por el rayo hasta la ventana) → 0..1 */
 function solIn(p) {
+  if (!(SOL.on > .01)) return 0;   /* con el sol apagado no hay haces: antes el polvo brillaba en la ventana que dejó la escena anterior */
   if (!SOL.d) solNorm(); const d = SOL.d, W_ = SOL.win, t = (W_.x - p[0]) / d[0]; if (t > 0) return 0;
   const y = p[1] + d[1] * t, z = p[2] + d[2] * t; if (z < W_.z0 || z > W_.z1 || y < W_.y0 || y > W_.y1) return 0;
   const P = (W_.y1 - W_.y0) / SOL.n, f = ((y - W_.y0) / P) % 1; return f > 1 - SOL.open ? 1 : 0;

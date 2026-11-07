@@ -107,13 +107,79 @@ function paintWindowView() {   /* la calle fría vista por los ventanales */
   g.filter = 'blur(2px)'; g.drawImage(T.c, 0, 0, T.c.width, T.c.height, 0, 0, 600, 260); g.filter = 'none';
   return T;
 }
+/* el frente del mostrador (790 × 105, de y −101 a 0): tablero de nogal en cuarterones con su moldura, el zócalo retranqueado, la sombra del
+   sobre de mármol arriba, el barniz gastado donde se apoyan las manos y las rozaduras de los zapatos bajo la barra de latón (y −14) */
+function moliFront() {
+  const W_ = 790, H_ = 105, T = tex(W_, H_, 1.4), g = T.g, r = mulberry32(67), c = [96, 60, 38];
+  woodGrain(g, 0, 0, W_, H_, shc(c, -.12), r, { gap: 1.4, knots: false });
+  /* cuarterones: marco (largueros y travesaños) y paneles en relieve con bisel claro arriba-izquierda y oscuro abajo-derecha */
+  const n = 8, pw = W_ / n, y0 = 12, y1 = 88;
+  for (let i = 0; i < n; i++) { const x0 = i * pw + 9, x1 = (i + 1) * pw - 9, cc = shc(c, (r() - .5) * .12);
+    g.fillStyle = 'rgba(20,10,6,.55)'; g.fillRect(x0 - 1.4, y0 - 1.4, x1 - x0 + 2.8, y1 - y0 + 2.8);   // la ranura de la moldura
+    g.save(); g.translate(x0, y0 + (y1 - y0)); g.rotate(-PI / 2); woodGrain(g, 0, 0, y1 - y0, x1 - x0, cc, r, { gap: 1.2, wave: 3, nk: 1 }); g.restore();
+    const b = 5, F = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+    F([[x0, y0], [x1, y0], [x1 - b, y0 + b], [x0 + b, y0 + b]], 'rgba(255,226,180,.22)'); F([[x0, y0], [x0 + b, y0 + b], [x0 + b, y1 - b], [x0, y1]], 'rgba(255,226,180,.13)');
+    F([[x0, y1], [x0 + b, y1 - b], [x1 - b, y1 - b], [x1, y1]], 'rgba(20,10,6,.42)'); F([[x1, y0], [x1, y1], [x1 - b, y1 - b], [x1 - b, y0 + b]], 'rgba(20,10,6,.3)');
+    const sh = g.createLinearGradient(0, y0 + b, 0, y1 - b); sh.addColorStop(0, 'rgba(255,230,190,.08)'); sh.addColorStop(1, 'rgba(20,10,6,.16)'); g.fillStyle = sh; g.fillRect(x0 + b, y0 + b, x1 - x0 - 2 * b, y1 - y0 - 2 * b); }
+  /* el zócalo retranqueado (oscuro) y el filete del travesaño de arriba */
+  g.fillStyle = 'rgb(34,22,16)'; g.fillRect(0, H_ - 8, W_, 8); g.fillStyle = 'rgba(255,220,170,.18)'; g.fillRect(0, H_ - 9, W_, 1);
+  g.fillStyle = 'rgba(255,226,180,.16)'; g.fillRect(0, 6, W_, 1);
+  /* la sombra que echa el sobre de mármol (vuela 6 cm) */
+  const top = g.createLinearGradient(0, 0, 0, 14); top.addColorStop(0, 'rgba(14,8,6,.75)'); top.addColorStop(1, 'rgba(14,8,6,0)'); g.fillStyle = top; g.fillRect(0, 0, W_, 14);
+  /* rozaduras de los zapatos (la cola de las mañanas, sobre todo delante de la caja y la vitrina) y el barniz comido en el canto */
+  for (let i = 0; i < 260; i++) { const x = r() < .6 ? 20 + r() * 420 : r() * W_, y = 70 + r() * 26, L = 2 + r() * 9, dk = r() < .55; g.strokeStyle = dk ? `rgba(20,12,8,${.15 + r() * .3})` : `rgba(230,190,140,${.12 + r() * .22})`; g.lineWidth = .5 + r() * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + L, y + (r() - .5) * 2); g.stroke(); }
+  for (let i = 0; i < 40; i++) { const x = r() * W_; g.fillStyle = `rgba(210,170,120,${.1 + r() * .15})`; g.fillRect(x, 12 + r() * 3, 6 + r() * 30, .8); }
+  texDesgaste(T, { seed: 68, ao: [0, 12, 10, 10], aoA: .4, mugre: 26, mugreA: .45, mugreCol: [70, 52, 40], manchas: 6, manchaR: 30, manchaCol: [60, 40, 30], grano: .18 });
+  return T;
+}
+/* el suelo hidráulico con su historia: la cola gastada delante del mostrador, el camino desde la puerta, la mugre de los rincones y las patas de las mesas */
+function moliFloor() {
+  const T = matHydraulic(1400, 850, { seed: 51 }), g = T.g, r = mulberry32(52), X = x => x - MO.X0, Y = z => MO.ZB - z;
+  g.save(); g.lineCap = 'round';
+  const worn = (pts, w, a) => { for (let k = 0; k < 4; k++) { g.strokeStyle = `rgba(226,214,190,${a})`; g.lineWidth = w * (1 - k * .2); g.beginPath(); pts.forEach(([x, z], i) => i ? g.lineTo(X(x), Y(z)) : g.moveTo(X(x), Y(z))); g.stroke(); } };
+  worn([[-300, 590], [80, 595], [430, 590]], 70, .05);   // la cola, a lo largo del mostrador
+  worn([[-640, 670], [-480, 640], [-280, 600]], 60, .045);   // desde la puerta
+  g.restore();
+  /* el borde gastado del camino: marcas de goma y polvo de la calle que entra con la lluvia */
+  for (let i = 0; i < 120; i++) { const u = r(), x = lerp(-620, 400, u), z = (u < .3 ? lerp(680, 600, u / .3) : 590) + (r() - .5) * 70; g.strokeStyle = `rgba(50,40,34,${.08 + r() * .14})`; g.lineWidth = .6 + r(); g.beginPath(); g.moveTo(X(x), Y(z)); g.lineTo(X(x) + 3 + r() * 8, Y(z) + (r() - .5) * 3); g.stroke(); }
+  for (let i = 0; i < 26; i++) { const x = -640 + r() * 140, z = 600 + r() * 140, rr = 6 + r() * 18, rg = g.createRadialGradient(X(x), Y(z), 0, X(x), Y(z), rr); rg.addColorStop(0, 'rgba(90,80,70,.14)'); rg.addColorStop(1, 'rgba(90,80,70,0)'); g.fillStyle = rg; g.fillRect(X(x) - rr, Y(z) - rr, rr * 2, rr * 2); }
+  /* bajo el mostrador: café molido, azúcar y la sombra horneada del vuelo del mármol */
+  for (let i = 0; i < 90; i++) { const x = MO.CT.x0 + r() * (MO.CT.x1 - MO.CT.x0), z = MO.CT.z0 - 2 - r() * 14; g.fillStyle = r() < .6 ? `rgba(60,36,24,${.25 + r() * .3})` : `rgba(250,246,236,${.3 + r() * .3})`; g.fillRect(X(x), Y(z), .8 + r(), .8 + r()); }
+  texDesgaste(T, { seed: 53, ao: [40, 0, 36, 36], aoA: .35, manchas: 10, manchaR: 50, grano: .12 });
+  return T;
+}
+/* el bote de las propinas (de cristal, con monedas y un billete) y la torre de vasos de papel junto a la Vaporetta */
+function moliCounterBits() {
+  const S = spr([10, -34, 44, 2], 4), g = S.g, r = mulberry32(69), C2 = spr([-52, -36, -28, 2], 4);
+  /* bote: vidrio, monedas al fondo, etiqueta de tiza */
+  g.fillStyle = 'rgba(210,230,236,.35)'; g.beginPath(); g.roundRect(14, -30, 26, 30, 3); g.fill();
+  for (let i = 0; i < 22; i++) { g.fillStyle = cssc(pick3(r, [[200, 160, 80], [180, 180, 186], [214, 180, 96]]), .95); g.beginPath(); g.ellipse(17 + r() * 20, -2 - r() * 9, 2.6, 1.1, (r() - .5) * .6, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgb(120,170,120)'; g.save(); g.translate(30, -16); g.rotate(.4); g.fillRect(-6, -3, 12, 6); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; g.strokeRect(14, -30, 26, 30); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(17, -27, 2, 22);
+  g.fillStyle = 'rgb(44,46,44)'; g.fillRect(16, -24, 22, 9); g.fillStyle = 'rgb(240,236,226)'; g.font = '600 6px "Caveat", cursive'; g.textAlign = 'center'; g.fillText('¡gracias!', 27, -17.5);
+  /* la torre de vasos de papel boca abajo */
+  { const g = C2.g; for (let k = 0; k < 9; k++) { const y = -k * 3.4; g.fillStyle = k % 2 ? 'rgb(236,230,220)' : 'rgb(246,242,234)'; g.beginPath(); g.moveTo(-50, y); g.lineTo(-30, y); g.lineTo(-32, y - 5); g.lineTo(-48, y - 5); g.closePath(); g.fill(); g.fillStyle = 'rgba(176,120,80,.9)'; g.fillRect(-48.5, y - 3.6, 17, 1.2); }
+  g.fillStyle = 'rgba(30,20,16,.25)'; g.fillRect(-31, -33, 1.2, 33); }
+  return { jar: S, cups: C2 };
+}
 function cafePaint() {
-  MOX.floor = matHydraulic(1400, 850, { seed: 51 });
+  MOX.floor = moliFloor();
   MOX.wall = matPlaster(1400, 340, { seed: 61, c: [70, 92, 92], cracks: 2 }); MOX.wains = paintWainscot();
   MOX.wallL = matPlaster(850, 340, { seed: 62, c: [84, 100, 100], cracks: 1 }); MOX.wallR = matBrick(850, 340, { seed: 63, wash: .3, soot: 3 });
+  /* lo que les pasó a las paredes: el humo de la cafetera y las bombillas arriba, regueros bajo el ventanal, roces de las sillas en el zócalo */
+  texDesgaste(MOX.wall, { seed: 71, ao: [46, 0, 30, 30], aoA: .4, polvo: 0, regueros: 5, regY: 30, manchas: 8, manchaR: 70, manchaCol: [60, 50, 40], grano: .1 });
+  texDesgaste(MOX.wains, { seed: 72, ao: [0, 14, 0, 0], mugre: 30, mugreA: .4, rozaduras: { y: 18, h: 30, n: 160 }, grano: .1 });
+  texDesgaste(MOX.wallR, { seed: 73, ao: [50, 0, 40, 0], aoA: .5, mugre: 40, mugreA: .35, regueros: 4, regY: 20, manchas: 5, grano: .12 });
+  { const g = MOX.wallL.g, r = mulberry32(74);   /* el ventanal (z 220…560, alféizar en y −60 → v 280) suda: regueros y una mancha de humedad debajo */
+    for (let i = 0; i < 14; i++) { const x = 72 + r() * 336, L = 10 + r() * 40, gr = g.createLinearGradient(0, 282, 0, 282 + L); gr.addColorStop(0, 'rgba(40,52,52,.35)'); gr.addColorStop(1, 'rgba(40,52,52,0)'); g.fillStyle = gr; g.fillRect(x, 282, 1.5 + r() * 3, L); }
+    const hg = g.createLinearGradient(0, 280, 0, 340); hg.addColorStop(0, 'rgba(40,56,56,.25)'); hg.addColorStop(1, 'rgba(40,56,56,.05)'); g.fillStyle = hg; g.fillRect(70, 280, 340, 60);
+    texDesgaste(MOX.wallL, { seed: 75, ao: [40, 20, 0, 0], aoA: .35, mugre: 24, mugreA: .3, grano: .1 }); }
   MOX.ceil = matWood(1400, 850, { seed: 64, c: [70, 46, 34], plank: 22 });
   MOX.marble = matMarble(790, 120, { seed: 65 }); MOX.marbleEdge = matMarble(790, 6, { seed: 66, veins: 4 });
-  MOX.walnut = matWood(790, 105, { seed: 67, c: [96, 60, 38], plank: 105, gap: 1.2 });
+  { const g = MOX.marble.g, r = mulberry32(76);   /* aros de taza y una mancha de café en el mármol, donde Valeria sirve (v: 0 lejos, 1 en el canto) */
+    for (let i = 0; i < 18; i++) { const x = 360 + r() * 400, y = 30 + r() * 80, rr = 3.4 + r() * 1.2; g.strokeStyle = `rgba(120,80,50,${.12 + r() * .14})`; g.lineWidth = .6 + r() * .6; g.beginPath(); g.ellipse(x, y, rr, rr, 0, r() * TAU, r() * TAU + 4.4); g.stroke(); }
+    texDesgaste(MOX.marble, { seed: 77, manchas: 4, manchaR: 16, manchaCol: [150, 110, 80] }); }
+  MOX.walnut = moliFront(); MOX.bits = moliCounterBits();
   MOX.chalkA = paintChalk(['Etiopía · Yirgacheffe — floral, bergamota', 'Colombia · Huila — panela, cereza', 'Guatemala · Antigua — cacao, nuez', 'Kenia · Nyeri — grosella, pomelo'], 'ORÍGENES', 3);
   MOX.chalkB = paintChalk(['Cortado .................. 2,40', 'Flat white ............. 3,10', 'V60 del día ........... 3,60', 'Cold brew .............. 3,20'], 'BEBIDAS', 7);
   MOX.shelf = paintShelfItems(); MOX.pastry = paintPastries(); MOX.machine = paintMachine(); MOX.refl = paintReflPlate(); MOX.grinder = paintGrinder();
@@ -218,10 +284,13 @@ function drawCafe(t, o = {}) {
   const da = o.doorAng ? o.doorAng(t) : 0, hb = [MO.X0, D.z1], de = [MO.X0 + Math.sin(da) * (D.z1 - D.z0), D.z1 - Math.cos(da) * (D.z1 - D.z0)];
   put(D.z0 + 1, () => { vplane(MOX.door, de, hb, -D.h, 0, { n: da > .02 ? 16 : 1 }); });
   vplane(MOX.wallR, [MO.X1, ZB], [MO.X1, MO.ZF], MO.Y0, 0);
+  /* los rincones: donde las paredes tocan el suelo (y la pared izquierda, bajo el ventanal) */
+  rinconSombra([MO.X0, ZB], [MO.X1, ZB], { h: 34, d: 40, a: .34 }); rinconSombra([MO.X1, MO.ZF], [MO.X1, ZB], { h: 30, d: 36, a: .3 }); rinconSombra([MO.X0, MO.ZF], [MO.X0, D.z0], { h: 24, d: 30, a: .26 }); rinconSombra([MO.X0, D.z1], [MO.X0, ZB], { h: 24, d: 30, a: .26 });
   const vw = PJ(MO.X0, -160, 400); LGT(vw[0], vw[1], 400 * PS(400), '150,200,230', .35);
   duct(880, MO.Y0 + 26, 14, t); duct(560, MO.Y0 + 30, 16, t);
   /* mostrador: frente de nogal con barra de latón, sobre de mármol */
   put(C.z0 + 2, () => {
+    rinconSombra([C.x0, C.z0], [C.x1, C.z0], { h: 0, d: 34, a: .42 });   // el mostrador se apoya en el suelo
     vplane(MOX.walnut, [C.x0, C.z0], [C.x1, C.z0], C.top + 4, 0);
     hplane(MOX.marble, C.x0 - 4, C.x1 + 4, C.z0 - 6, C.z1, C.top);
     vplane(MOX.marbleEdge, [C.x0 - 4, C.z0 - 6], [C.x1 + 4, C.z0 - 6], C.top, C.top + 5);
@@ -229,7 +298,11 @@ function drawCafe(t, o = {}) {
     const e = PJ(C.x0, 0, C.z0 - 6), f = PJ(C.x0, C.top, C.z0 - 6); ctx.fillStyle = 'rgb(60,40,28)'; ctx.fillRect(e[0] - 2 * PS(C.z0), f[1], 4 * PS(C.z0), e[1] - f[1]);
     /* reflejo de las bombillas en el mármol */
     for (let x = -500; x <= 650; x += 160) { const q = PJ(x + 20, C.top - .5, 700); ctx.fillStyle = 'rgba(255,220,170,.25)'; ctx.beginPath(); ctx.ellipse(q[0], q[1], 8 * PS(700), 1.5 * PS(700), 0, 0, TAU); ctx.fill(); }
+    /* el canto del mármol recoge la luz de las bombillas */
+    { const a = PJ(C.x0 - 4, C.top, C.z0 - 6), b = PJ(C.x1 + 4, C.top, C.z0 - 6); ctx.strokeStyle = 'rgba(255,236,206,.55)'; ctx.lineWidth = Math.max(.6, .8 * PS(C.z0)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
   });
+  /* el bote de las propinas al final del mostrador y la torre de vasos entre la vitrina y la Vaporetta */
+  put(C.z0 + 50, () => { bill(MOX.bits.jar, 420, C.top, 690); bill(MOX.bits.cups, 50, C.top, 700); });
   /* vitrina curva con dulces, vidrio empañado en las esquinas de abajo */
   put(C.z0 + 1, () => drawVitrine(t));
   put(745, () => drawMachine(t, o));
@@ -269,7 +342,8 @@ function drawVitrine(t) {
   if (P) { ctx.save(); ctx.fillStyle = 'rgba(220,236,240,.12)'; ctx.fill(P); ctx.clip(P);
     for (const cx of [x0 + 18, x1 - 18]) { const c = PJ(cx, top - 6, z0 + 6), s = PS(z0), rg = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], 40 * s); rg.addColorStop(0, 'rgba(240,244,246,.75)'); rg.addColorStop(1, 'rgba(240,244,246,0)'); ctx.fillStyle = rg; ctx.fillRect(c[0] - 40 * s, c[1] - 40 * s, 80 * s, 80 * s); }
     const a = PJ(x0 + 60, top - h, z0 + 30), b = PJ(x0 + 30, top, z0); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 6 * PS(z0); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore();
-    ctx.strokeStyle = 'rgba(40,30,26,.9)'; ctx.lineWidth = Math.max(1, 2 * PS(z0)); ctx.stroke(P); }
+    ctx.strokeStyle = 'rgba(40,30,26,.9)'; ctx.lineWidth = Math.max(1, 2 * PS(z0)); ctx.stroke(P);
+    reflejoVidrio([[x0, top - h, z0 + 30], [x1, top - h, z0 + 30], [x1, top, z0], [x0, top, z0]], { sky: [255, 214, 160], a: .7, band: .4 }); }
   box3({ x0, x1, y0: top - h - 4, y1: top - h, z0: z0 + 26, z1 }, { front: [60, 40, 28], top: [70, 48, 34] });
   const c = PJ((x0 + x1) / 2, top - 30, 700); LGT(c[0], c[1], 200 * PS(700), '255,210,150', .35);
 }

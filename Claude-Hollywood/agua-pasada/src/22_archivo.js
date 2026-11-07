@@ -197,6 +197,9 @@ function avPila(x, z, n, seed) { for (let i = 0; i < n; i++) { const c = AV_CAJA
   box3({ x0, x1: x0 + 42, y0: y1 - 30, y1, z0, z1: z0 + 32 }, { top: shc(c, .18), front: c, left: shc(c, -.3), right: shc(c, -.25) });
   box3({ x0: x0 - 1, x1: x0 + 43, y0: y1 - 30, y1: y1 - 25, z0: z0 - 1, z1: z0 + 33 }, { top: shc(c, .24), front: shc(c, .06), left: shc(c, -.22), right: shc(c, -.2) });
   const P = poly3([[x0 + 12, y1 - 20, z0 - .6], [x0 + 30, y1 - 20, z0 - .6], [x0 + 30, y1 - 12, z0 - .6], [x0 + 12, y1 - 12, z0 - .6]]); if (P) { ctx.fillStyle = 'rgb(232,226,204)'; ctx.fill(P); } } }
+/* v5 · un folio en el aire: una hoja que gira y se inclina mientras cae (ang = fase del balanceo) */
+function avqFolio(x, y, z, ang) { if (z - CAM.z < 30) return; const c = Math.cos(ang), sn = Math.sin(ang), w = 10, d = 14 * Math.abs(Math.cos(ang * .5)) + 2, P = poly3([[x - w * c, y - w * sn * .5 - d * .3, z - d], [x + w * c, y + w * sn * .5 - d * .3, z - d], [x + w * c, y + w * sn * .5 + d * .3, z + d], [x - w * c, y - w * sn * .5 + d * .3, z + d]]);
+  if (P) { ctx.fillStyle = 'rgba(232,228,214,.95)'; ctx.fill(P); ctx.strokeStyle = 'rgba(120,116,130,.5)'; ctx.lineWidth = .6; ctx.stroke(P); } }
 /* papeles caídos por el suelo (se pintan pegados al suelo, antes que nada de lo que está de pie) */
 function avPapeles() { for (let i = 0; i < 16; i++) { const x = (hsh(i, 11) - .5) * 360, z = 1500 + hsh(i, 12) * 820, a = hsh(i, 13) * PI, c = Math.cos(a), s = Math.sin(a), w = 10 + hsh(i, 14) * 4, d = 14;
   const P = poly3([[x - c * w - s * d, -.4, z - s * w + c * d], [x + c * w - s * d, -.4, z + s * w + c * d], [x + c * w + s * d, -.4, z + s * w - c * d], [x - c * w + s * d, -.4, z - s * w - c * d]]); if (P) { ctx.fillStyle = i % 5 === 0 ? 'rgba(200,190,150,.85)' : 'rgba(226,220,204,.85)'; ctx.fill(P); } } }
@@ -348,9 +351,14 @@ function drawArchivo(t, o = {}) {
   /* la lista: montantes, baldas y rieles bahía a bahía, escaleras, carrito, cajas, armario, lámparas, personajes y polvo */
   for (const sx of [-1, 1]) { for (const z of avPostes(sx)) put(z - 4.2, () => avPoste(sx, z)); for (const [za, zb] of avBahias(sx)) put((za + zb) / 2 + .5, () => avBaldas(sx, za, zb)); }
   for (const [sx, z] of AV.LAD) put(z - 23, () => avEscalera(sx, z));
+  /* v5 · las sombras de contacto: el carrito, las pilas del suelo, el armario y el pie de las escaleras (se pintan sobre el suelo, antes que nada de pie) */
+  { const C = AV.CART; sombraContacto(C.x - 21, C.x + 21, C.z, C.z + 80, { r: 14, a: .45 }); sombraContacto(-206, -160, 1962, 2042, { r: 14, a: .55 }); sombraContacto(150, 192, 2282, 2314, { r: 12, a: .5 });
+    sombraContacto(-110, 110, AV.ZB - 90, AV.ZB - 22, { r: 22, a: .6 }); for (const [sx, z] of AV.LAD) sombraContacto(sx * (AV.AX - 108) - 8, sx * (AV.AX - 108) + 8, z - 26, z + 26, { r: 10, a: .5 }); }
   put(AV.CART.z - .5, () => avCarro(AV.CART.x, AV.CART.z));
   put(2008, () => { avPila(-206, 2010, 3, 2); avPila(-196, 1962, 1, 5); }); put(2280, () => avPila(150, 2282, 2, 4));
   put(AV.ZB - 91, () => archivoArmario(t, o.drawer ?? 0));
+  /* v5 · un folio que se ha soltado de una balda alta y baja meciéndose por la luz de la luna (función de t, en bucle) */
+  { const per = 11, u = ((t % per) + per) % per / per, y = -330 + u * 330, x = -140 + Math.sin(u * 9) * 40 + u * 80, z = 1560 + Math.sin(u * 5) * 30; if (u < .97) put(z, () => avqFolio(x, y, z, u * 9)); }
   for (const z of [940, 1700]) put(z, () => avLampara(0, -440, z, 0));
   put(BULB.z, () => { const top = PJ(0, AV.Y0, BULB.z), c = PJ(0, BULB.y, BULB.z), s = PS(BULB.z); ctx.strokeStyle = 'rgb(16,16,18)'; ctx.lineWidth = Math.max(.6, 1.1 * s); ctx.beginPath(); ctx.moveTo(top[0], top[1]); ctx.lineTo(c[0], c[1] - 10 * s); ctx.stroke();
     ctx.fillStyle = 'rgb(40,40,44)'; ctx.fillRect(c[0] - 3 * s, c[1] - 11 * s, 6 * s, 6 * s); ctx.fillStyle = `rgba(255,236,190,${.4 + .6 * lamp})`; ctx.beginPath(); ctx.ellipse(c[0], c[1], 4.5 * s, 5.5 * s, 0, 0, TAU); ctx.fill(); });
@@ -400,10 +408,16 @@ function irPaint() { const sombra = [40, 52, 64], X = x => x - IR.X0, Y = y => y
   AVX.iwB = irPared(IR.X1 - IR.X0, 911, { post: (g, w, H_) => { /* el número de la sala y la mancha de óxido bajo la rejilla */ g.fillStyle = 'rgba(30,40,36,.7)'; g.font = '38px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SALA 3', X(30), Y(-262));
     const gr = g.createLinearGradient(0, Y(-8), 0, Y(0) + 2); gr.addColorStop(0, 'rgba(120,70,40,.5)'); gr.addColorStop(1, 'rgba(120,70,40,.1)'); g.fillStyle = gr; g.fillRect(X(Gr.x0 - 6), Y(-8), Gr.x1 - Gr.x0 + 12, 10); } });
   AVX.iwL = irPared(IR.ZB - IR.ZF, 913); AVX.iwR = irPared(IR.ZB - IR.ZF, 915);
+  /* v5 · los roces de los respaldos contra el azulejo y la mugre de las suelas en el zócalo */
+  for (const [T, sd] of [[AVX.iwB, 917], [AVX.iwL, 918], [AVX.iwR, 919]]) texDesgaste(T, { seed: sd, rozaduras: { y: -IR.Y0 - 100, h: 16, n: T.w / 10 }, mugre: 40, mugreCol: [70, 70, 56], mugreA: .4 });
   AVX.if = irLosa(912, [104, 110, 106], 100, (g, w, h) => { const U_ = x => x - IR.X0, V = z => IR.ZB - z;
     /* la mancha de humedad alrededor del sumidero (el sumidero va en 3D) y roces de las patas de la mesa */
     const gs = g.createRadialGradient(U_(40), V(400), 10, U_(40), V(400), 70); gs.addColorStop(0, 'rgba(30,36,30,.35)'); gs.addColorStop(1, 'rgba(30,36,30,0)'); g.fillStyle = gs; g.fillRect(U_(-40), V(480), 160, 160);
-    for (let i = 0; i < 30; i++) { const x = U_(-300 + hsh(i, 61) * 220), y = V(580 + hsh(i, 62) * 130), a = hsh(i, 63) * TAU; g.strokeStyle = 'rgba(220,226,220,.12)'; g.lineWidth = .6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 5); g.stroke(); } });
+    for (let i = 0; i < 30; i++) { const x = U_(-300 + hsh(i, 61) * 220), y = V(580 + hsh(i, 62) * 130), a = hsh(i, 63) * TAU; g.strokeStyle = 'rgba(220,226,220,.12)'; g.lineWidth = .6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 5); g.stroke(); }
+    /* v5 · el reguero de agua que sale de la rejilla de vapor y busca el sumidero, las colillas pisadas y el camino gastado de la puerta a la mesa */
+    { let x = U_(260), y = V(740); g.strokeStyle = 'rgba(24,34,32,.35)'; g.lineCap = 'round'; for (let k = 0; k < 12; k++) { const nx = lerp(x, U_(40), .2) + Math.sin(k * 1.7) * 6, ny = lerp(y, V(400), .2) + Math.cos(k * 2.3) * 4; g.lineWidth = 10 - k * .5; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); x = nx; y = ny; } }
+    for (let i = 0; i < 9; i++) { const x = U_(-280 + hsh(i, 64) * 300), y = V(520 + hsh(i, 65) * 200); g.fillStyle = 'rgba(214,206,180,.7)'; g.fillRect(x, y, 4, 1.4); g.fillStyle = 'rgba(40,36,30,.35)'; g.beginPath(); g.arc(x + 4.5, y + .7, 1.6, 0, TAU); g.fill(); }
+    for (let i = 0; i < 26; i++) { const u = i / 26, x = U_(lerp(30, -150, u)), y = V(lerp(740, 600, u)); g.fillStyle = 'rgba(236,240,236,.035)'; g.beginPath(); g.ellipse(x, y, 34, 16, 0, 0, TAU); g.fill(); } });
   AVX.ic = irLosa(914, [86, 92, 90], 150, (g, w, h) => { for (let i = 0; i < 5; i++) { const x = hsh(i, 71) * w, y = hsh(i, 72) * h, rr = 30 + hsh(i, 73) * 60, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(90,70,40,.3)'); gr.addColorStop(1, 'rgba(90,70,40,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } });
   for (const T of [AVX.iwB, AVX.iwL, AVX.iwR, AVX.if]) texShade(T, sombra, .45); texShade(AVX.ic, [24, 30, 40], .6);
   /* huecos (después de sombrear): el espejo, la puerta y la rejilla en el fondo; el tragaluz a la derecha */
@@ -446,7 +460,13 @@ function irMesa(lx) { const M = IR.TABLE, y = -M.h, c = IR_ACERO, legs = [[M.x0 
   /* la carpeta abierta, la argolla y el vaso de agua */
   const fo = poly3([[-250, y - .3, 660], [-190, y - .3, 664], [-188, y - .3, 624], [-248, y - .3, 620]]); if (fo) { ctx.fillStyle = 'rgb(196,170,110)'; ctx.fill(fo); } const pa = poly3([[-244, y - .5, 656], [-196, y - .5, 659], [-194, y - .5, 628], [-242, y - .5, 625]]); if (pa) { ctx.fillStyle = 'rgb(236,230,212)'; ctx.fill(pa); }
   cil3Ring(-140, y - 2, 650, 6, [170, 174, 178], 1.2, true); cil3([-140, y, 650], [-140, y - 3, 650], 2, [110, 114, 118]);
-  cil3([-125, y, 625], [-125, y - 12, 625], 3.4, [190, 214, 220], { a: .6, shine: 1.4 }); }
+  cil3([-125, y, 625], [-125, y - 12, 625], 3.4, [190, 214, 220], { a: .6, shine: 1.4 });
+  /* v5 · el cenicero lleno con el cigarrillo que nadie apura y la taza de café frío */
+  irqCenicero(-262, y, 680); cil3([-280, y, 610], [-280, y - 9, 610], 4, [226, 220, 204], { shine: .8 }); { const p = PJ(-280, y - 9, 610), s = PS(610); ctx.fillStyle = 'rgb(60,36,20)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 3.4 * s, 1.2 * s, 0, 0, TAU); ctx.fill(); } }
+/* v5 · un cenicero de cristal con colillas y el cigarrillo apoyado en el borde, encendido (el humo lo pone la sala con humoSube) */
+function irqCenicero(x, y, z) { const s = PS(z); cil3([x, y, z], [x, y - 2.5, z], 7, [150, 160, 166], { a: .8, shine: 1.2 }); const P = poly3(Array.from({ length: 14 }, (_, i) => { const a = i / 14 * TAU; return [x + Math.cos(a) * 5.5, y - 2.6, z + Math.sin(a) * 5.5]; })); if (P) { ctx.fillStyle = 'rgb(70,70,72)'; ctx.fill(P); }
+  for (let i = 0; i < 3; i++) { const p = PJ(x - 3 + i * 2.5, y - 3, z - 1 + i), q = PJ(x - 3 + i * 2.5 + 3, y - 3, z + 1 + i); ctx.strokeStyle = 'rgb(220,214,196)'; ctx.lineWidth = Math.max(.6, 1.3 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+  const a = PJ(x + 5, y - 3, z), b = PJ(x + 14, y - 3.5, z - 2); ctx.strokeStyle = 'rgb(236,232,222)'; ctx.lineWidth = Math.max(.7, 1.5 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.fillStyle = 'rgba(255,120,60,.95)'; ctx.fillRect(b[0] - .8 * s, b[1] - .8 * s, 1.6 * s, 1.6 * s); }
 /* la rejilla de vapor: el conducto oscuro detrás del hueco (con resplandor verde al fondo) */
 function irConducto(t, op) { const G = IR.GRATE, z0 = G.z, z1 = G.z + G.deep, F = (pts, c) => { const P = poly3(pts); if (P) { ctx.fillStyle = c; ctx.fill(P); } };
   F([[G.x0, G.y0, z1], [G.x1, G.y0, z1], [G.x1, G.y1, z1], [G.x0, G.y1, z1]], 'rgb(20,40,36)');
@@ -514,7 +534,11 @@ function drawInterrogatorio(t, o = {}) {
   put(IR.ZB - 5.5, () => { irMarcoEspejo(); cil3([Dd.x1 - 22, -100, IR.ZB + 7], [Dd.x1 - 22, -100, IR.ZB + 1], 1.6, [170, 176, 180]); cil3([Dd.x1 - 22, -100, IR.ZB + 1], [Dd.x1 - 36, -100, IR.ZB + 1], 2, [190, 196, 200], { shine: 1.3 }); });
   { const a = sm(op) * 1.95, kz = G.z - 1.5 - Math.sin(a) * (G.x1 - G.x0) / 2; put(Math.min(G.z - 2, kz), () => irTapa(op)); }
   if ((o.steam ?? 0) > .01) put(G.z - 9, () => steamCols(t, { x: G.x - 10, y: G.y1 - 10, z: G.z - 6 }, { n: 5, h: 170, w: 3.2, a: .4 * o.steam, sway: 20, col: [230, 240, 236] }));
-  put(M.z0 + 40, () => irMesa(lx)); put(728, () => irSilla(-200, 724, 1)); put(530, () => irSilla(-240, 545, -1));
+  /* v5 · la sombra de contacto de la mesa; el humo del cigarrillo, que sube y se tuerce en el cono de la lámpara; la gotera de la tubería del vapor con su charquito */
+  put(M.z1, () => sombraContacto(M.x0, M.x1, M.z0, M.z1, { r: 16, a: .3 }));
+  put(M.z0 + 40, () => irMesa(lx));
+  put(M.z0 + 39, () => humoSube(t, -248, -M.h - 5, 678, { n: 8, per: 6, h: 120, r: 26, wx: 30, a: .32, col: [220, 222, 226] }));
+  put(G.z - 12, () => { charcoLluvia(t, G.x1 - 18, G.z - 16, 18, 6, { col: [30, 40, 40], rain: .3, a: .5 }); goteraCae(t, G.x1 - 18, G.y0 - 24, 0, G.z - 16, 2.8, .4); }); put(728, () => irSilla(-200, 724, 1)); put(530, () => irSilla(-240, 545, -1));
   put(L.z - 30, () => irLampara(lx, ly, L.z, [L.x, IR.Y0]));
   const hole = [[G.x0, G.y0, IR.ZB], [G.x1, G.y0, IR.ZB], [G.x1, G.y1, IR.ZB], [G.x0, G.y1, IR.ZB]];
   const putIR = (z, f) => z > IR.ZB - .5 ? put(z, () => { const P = poly3(hole); if (!P) return; ctx.save(); ctx.clip(P); f(); ctx.restore(); }) : put(z, f);
