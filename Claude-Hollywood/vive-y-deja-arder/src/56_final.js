@@ -32,6 +32,8 @@ function rodillaFinOC(put_, t, id, f, x, z, k, o = {}) { const E = ELENCO[id], c
 /* un sprite inclinado sin despegar el pie (pxBlit gira sobre el 45 % del alto): devuelve [x, y] (y negativa arriba) de la coronilla */
 function inclinaFinOC(id, f, x, y, z, rot, o = {}) { const c = elencoCanvas(id, f), hs = c.height * ELENCO[id].cell * (o.k ?? 1), hp = hs * .45;
   pxDraw(id, f, x + hp * Math.sin(rot), y - hp * (1 - Math.cos(rot)), z, { k: o.k, rot, flip: o.flip }); return [x + hs * Math.sin(rot), -y - hs * Math.cos(rot)]; }
+/* dónde quedó la cabeza de la cerilla en el primer plano (para su brillo en la capa de luz) */
+const CAB_FIN_OC = [0, 0];
 /* la cara y la boca de quien está de rodillas (como vecTP) */
 const caraFinOC = (t, id, f, x, z) => ({ blink: blinkAt(t, x * .013 + z * .007), talk: hablaTP(id, t), ...f });
 /* las farolas del estanque, dibujadas aquí para poder apagarlas (en la noche sin fuego de Almagre están apagadas); on(i) 0…1 */
@@ -73,7 +75,7 @@ function bocaFinOC(t, o = {}) { const B = DIE_OC.BOCA, X = B.x, Z0 = B.z - 65, Z
 function sceneDiezOC(t) { T_TP = t; SOL.on = 0; const S = OCDIE, D = DIE_OC, [cx, cz] = D.cau, abre = t > S.rendija + .9, kneel = sm(seg(t, S.rodillas + .2, S.rodillas + 1.4)),
     corre = sm(seg(t, S.teo + .2, S.esperad + .9)), tx = lerp(-1560, D.teo[0], corre), tz = lerp(470, D.teo[1], corre), tkneel = sm(seg(t, S.ofrece + .1, S.ofrece + 1.1)),
     lean = sm(seg(t, S.inclina + .3, S.inclina + 2.0)), lit = sm(seg(t, S.prende + .2, S.prende + 1.0)), apaga = seg(t, S.humo + .2, S.humo + .9), ojos = t > S.ojos + .8,
-    llama = t < S.azul ? .3 : t < S.teo ? lerp(.3, .16, seg(t, S.azul, S.teo)) : t < S.humo ? .16 + .05 * Math.sin(t * 3) : .16 * (1 - apaga),
+    llama = t < S.azul ? .62 : t < S.teo ? lerp(.62, .52, seg(t, S.azul, S.teo)) : t < S.humo ? .52 + .04 * Math.sin(t * 3) : .52 * (1 - apaga),
     dentro = (win(t, S.azul, S.rodillas) || win(t, S.porque, S.siete) || win(t, S.anio, S.teo) || win(t, S.inclina, S.prende + 1.3) || win(t, S.humo, S.tieneojos)),
     fm = { miedo: t < S.ami || win(t, S.inclina, S.inclina + .4), sad: win(t, S.ami, S.inclina), wide: win(t, S.esperad, S.inclina) || win(t, S.prende, S.humo), happy: win(t, S.prende + .6, S.humo), talk: hablaTP('octavo', t), blink: blinkAt(t, 5) || t > S.humo + .4, azul: true },
     fcer = cerillaFinOC(t, { ...fm, llama }), velaO = { lit, ojos, k: 1 };
@@ -82,11 +84,14 @@ function sceneDiezOC(t) { T_TP = t; SOL.on = 0; const S = OCDIE, D = DIE_OC, [cx
     camSet(planoTP(t, [[S.azul, t2 => camKeys(t2, [[S.azul, cer], [S.rodillas, push(cer, 1.12)]])], [S.porque, cerC], [S.anio, t2 => camKeys(t2, [[S.anio, cerC], [S.teo, push(cerC, 1.1)]])], [S.inclina, dos], [S.humo, t2 => camKeys(t2, [[S.humo, dos], [S.ojos, push(dos, 1.06)]])], [S.ojos, t2 => camKeys(t2, [[S.ojos, vela], [S.tieneojos, push(vela, 1.1)]])]]));
     bocaFinOC(t, { items: put_ => {
       put_(mz - .3, () => { const p = PJ(mx, 0, mz), s = PS(mz); ctx.fillStyle = 'rgba(70,110,200,.18)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 16 * s, 3 * s, 0, 0, TAU); ctx.fill();
-        const [hx, hy] = inclinaFinOC('octavo', fcer, mx, 0, mz, lean * .95); posMark('octavo', mx, 0, mz, 34);
-        /* la llamita azul: su luz tiembla en el acero */ const hp = PJ(hx, hy + 4, mz); if (llama > .02) brilloGE(hp[0], hp[1], 26 * s, '120,160,255', .35 * llama / .3);
+        const [hx, hy] = inclinaFinOC('octavo', fcer, mx, 0, mz, lean * .95); CAB_FIN_OC[0] = hx; CAB_FIN_OC[1] = hy; posMark('octavo', mx, 0, mz, 34);
+        /* la llamita azul: su luz tiembla en el acero */ const hp = PJ(hx, hy + 4, mz); if (llama > .02) brilloGE(hp[0], hp[1], 26 * s, '120,160,255', .35 * llama / .62);
         if (t > S.humo + .3) humoHiloFinOC(t, hx, hy + 6, mz, seg(t, S.humo + .3, S.humo + 4.5), 1); });
       if (ver) put_(vz - .3, () => { if (hayFinOC('velaOC')) velaOC(t, vx, 0, vz, velaO); });
-    }, luz: () => { const p = PJ(mx, -26, mz), s = PS(mz); if (llama > .02) LGT(p[0], p[1], 90 * s, '110,150,255', .55 * llama / .3); if (ver) { const q = PJ(vx, -30, vz); LGT(q[0], q[1], 120 * s * (.4 + .6 * lit), '255,180,100', .45 * lit); } } });
+    }, luz: () => { const p = PJ(mx, -26, mz), s = PS(mz); if (llama > .02) LGT(p[0], p[1], 90 * s, '110,150,255', .55 * llama / .62);
+      /* una luz fría de relleno sobre el palo quemado y un brillo en la cabeza que atraviesa el velo: sin ellos la cerilla era una silueta negra
+         contra el acero oscuro y no se le leían los ojos, en el plano que más importa de la película */
+      { const q = PJ(mx, -14, mz); LGT(q[0], q[1], 70 * s, '150,175,235', .32); const h = PJ(CAB_FIN_OC[0], CAB_FIN_OC[1] + 3, mz); if (llama > .02) { LGF(h[0], h[1], 9 * s, '225,236,255', .4 * Math.min(1, llama / .4)); LGF(h[0], h[1], 22 * s, '140,170,255', .22 * Math.min(1, llama / .4)); } } if (ver) { const q = PJ(vx, -30, vz); LGT(q[0], q[1], 120 * s * (.4 + .6 * lit), '255,180,100', .45 * lit); } } });
     postFx(t, { tone: lit > .3 ? [240, 222, 214] : [196, 206, 255], vig: .72 }); fundeFinOC(t, S, .8, 1.2); return; }
   /* la orilla, de noche: el pueblo en corro alrededor de Caudal */
   const kr = kneel * 11, kt = tkneel * 13, wide = cEnc(-760, 640, 1.45, -50, 230, 640 - 760, -110), cau = cEnc(cx, cz, 4.2, -42, 70, cz - 300, -50), dos = cEnc(cx + 50, cz, 5.0, -36, 150, cz - 260, -34),
@@ -99,7 +104,7 @@ function sceneDiezOC(t) { T_TP = t; SOL.on = 0; const S = OCDIE, D = DIE_OC, [cx
   estanqueFinOC(t, { night: 1, snow: .22, items: put_ => {
     farolasFinOC(put_, null, t > S.tieneojos && t < S.tieneojosE ? [1] : []);
     actor(put_, 'caudal', { open: abre ? 1 : 0, sad: t > S.anio && t < S.prende, happy: t > S.prende + .6, blink: blinkAt(t, 9) }, cx, 0, cz, {});
-    /* dentro de la puerta, pequeña, la cerilla con su llamita azul */ if (abre) put_(cz - .6, () => { const p = PJ(cx, -27, cz - 1), s = PS(cz); inclinaFinOC('octavo', fcer, cx - 4, 15, cz - 1, lean * .9, { k: .45 }); if (llama > .02) LGT(p[0], p[1], 120 * s, '110,150,255', .5 * llama / .3);
+    /* dentro de la puerta, pequeña, la cerilla con su llamita azul */ if (abre) put_(cz - .6, () => { const p = PJ(cx, -27, cz - 1), s = PS(cz); inclinaFinOC('octavo', fcer, cx - 4, 15, cz - 1, lean * .9, { k: .45 }); if (llama > .02) LGT(p[0], p[1], 120 * s, '110,150,255', .5 * llama / .62);
       if (velaP && hayFinOC('velaOC')) velaOC(t, velaP[0], velaP[1], velaP[2], { ...velaO, k: .5 }); if (t > S.humo + .3) humoHiloFinOC(t, cx + 4, -24, cz - 1.5, seg(t, S.humo + .3, S.humo + 4.5), .8); });
     /* Rosa, de rodillas delante de la puerta */ const fr = caraFinOC(t, 'rosa', { sad: win(t, S.azul, S.prende), tired: win(t, S.siete, S.anio + 1), happy: t > S.prende + .4, wide: win(t, S.esperad, S.ofrece) }, ...D.rosa);
     rodillaFinOC(put_, t, 'rosa', fr, D.rosa[0], D.rosa[1], kneel, { flip: true, after: dy => { vahoFinOC('rosa', fr, D.rosa[0], dy, D.rosa[1], t, { flip: true, seed: 1 }); if (t > S.siete) lagrimaTP('rosa', fr, D.rosa[0], dy, D.rosa[1], t - S.siete, { vel: .35, flip: true }); } });
