@@ -18,6 +18,8 @@
 const VV = { X0: -520, X1: 520, Z0: 0, ZF: 150, ZB: 820, Y0: -340, W: [['ESTANQUE', -400], ['RÍO', -240], ['DESAGÜE', -80], ['NORTE', 80], ['SUR', 240], ['RESERVA', 400]],
   WIN: { x: -520, z0: 300, z1: 640, y0: -326, y1: -262 }, LAMPS: [[-250, 610], [250, 610]], BEACON: { x: 0, y: -326, z: 470 }, VY: -104, VZ: 772, BOCA: -228 };
 const VVX = {};
+/* v5 · las goteras del colector (x, periodo, fase) */
+const VVQ_GOT = [[-320, 2.9, 0], [160, 3.6, 1.1]];
 function valvulasPaint() {
   if (typeof cqPaint === 'function' && !CQX.floor) cqPaint();   /* el cuartel de esta película se pinta aquí (la carga ya llama a valvulasPaint) */
   const W_ = VV.X1 - VV.X0, H_ = -VV.Y0, D_ = VV.ZB - VV.Z0, X = x => x - VV.X0;
@@ -32,16 +34,34 @@ function valvulasPaint() {
     g.fillStyle = 'rgb(30,40,36)'; g.fillRect(u(394), v(-190), 52, 22); g.fillStyle = 'rgb(50,210,120)'; g.fillRect(u(396), v(-188), 48, 18); g.fillStyle = 'rgb(236,255,240)'; g.font = '700 10px "Space Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SALIDA', u(420), v(-178.5));
     const x0 = u(VV.WIN.z0) - 12, x1 = u(VV.WIN.z1) + 12, y0 = v(VV.WIN.y0) - 10, y1 = v(VV.WIN.y1) + 10; g.fillStyle = 'rgb(56,70,68)'; g.fillRect(x0, y0, x1 - x0, y1 - y0); for (let x = x0 + 8; x < x1; x += 16) for (const y of [y0 + 5, y1 - 5]) { g.fillStyle = 'rgba(200,220,210,.45)'; g.beginPath(); g.arc(x, y, 1.4, 0, TAU); g.fill(); }
     drVerdin(g, D_, H_, 30, 787); drHumedad(g, D_, H_, 788); cqAO(VVX.left, [70, 50, 0, 70], .6); }
-  VVX.right = cqHormigon(D_, H_, { seed: 789, c: [82, 106, 102], board: 18 }); { const g = VVX.right.g; cqZocalo(g, D_, H_ - 70, 70, 790); drVerdin(g, D_, H_, 30, 791); drHumedad(g, D_, H_, 792); cqAO(VVX.right, [70, 50, 70, 0], .6); }
+  VVX.right = cqHormigon(D_, H_, { seed: 789, c: [82, 106, 102], board: 18 }); { const g = VVX.right.g; cqZocalo(g, D_, H_ - 70, 70, 790); vvqTablero(g, D_, H_); drVerdin(g, D_, H_, 30, 791); drHumedad(g, D_, H_, 792); cqAO(VVX.right, [70, 50, 70, 0], .6); }
   VVX.ceil = cqHormigon(W_, D_, { seed: 793, c: [64, 84, 82], board: 20, d: .7 }); cqAO(VVX.ceil, [60, 0, 70, 70], .6);
   VVX.floor = (() => { const T = matConcrete(W_, D_, { seed: 794, c: [104, 116, 112], slab: 100, cracks: 0, d: .9 }), g = T.g, U_ = x => x - VV.X0, V = z => VV.ZB - z;
     for (let x = 0; x < W_; x += 30) { g.save(); g.translate(x, V(735)); g.transform(1, 0, -.9, 1, 0, 0); g.fillStyle = 'rgba(214,176,60,.85)'; g.fillRect(0, 0, 15, 26); g.fillStyle = 'rgba(30,26,20,.8)'; g.fillRect(15, 0, 15, 26); g.restore(); }
     { const cx = U_(0), cy = V(520); g.fillStyle = 'rgb(20,26,26)'; g.beginPath(); g.arc(cx, cy, 30, 0, TAU); g.fill(); g.strokeStyle = 'rgb(70,78,76)'; g.lineWidth = 3; for (let k = -24; k <= 24; k += 8) { const hw = Math.sqrt(900 - k * k); g.beginPath(); g.moveTo(cx - hw, cy + k); g.lineTo(cx + hw, cy + k); g.stroke(); } g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 30, 0, TAU); g.stroke(); }
     for (let i = 0; i < 10; i++) { const x = hsh(i, 1) * W_, y = hsh(i, 2) * D_, rr = 30 + hsh(i, 3) * 70, rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, 'rgba(30,50,50,.35)'); rg.addColorStop(1, 'rgba(30,50,50,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+    /* v5 · los cercos que deja el agua de cada boca, el óxido que baja de los pies de las tuberías y el camino gastado de la puerta a las ruedas */
+    for (const [, x] of VV.W) { const cx = U_(x), cy = V(VV.ZB - 30), rg = g.createRadialGradient(cx, cy, 6, cx, cy, 70); rg.addColorStop(0, 'rgba(120,70,40,.4)'); rg.addColorStop(.5, 'rgba(30,50,50,.25)'); rg.addColorStop(1, 'rgba(30,50,50,0)'); g.fillStyle = rg; g.fillRect(cx - 70, cy - 70, 140, 140); g.strokeStyle = 'rgba(200,210,200,.12)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(cx, cy + 18, 46, 22, 0, 0, TAU); g.stroke(); }
+    for (let i = 0; i < 30; i++) { const u = i / 30, x = U_(lerp(-500, 0, u)), y = V(lerp(420, 700, u)); g.fillStyle = 'rgba(220,236,230,.04)'; g.beginPath(); g.ellipse(x, y, 60, 30, 0, 0, TAU); g.fill(); }
+    texDesgaste(T, { seed: 795, manchas: 14, manchaR: 80, manchaCol: [40, 70, 70] });
     cqAO(T, [50, 0, 50, 50], .55); return T; })();
   for (const [T, k] of [[VVX.back, .36], [VVX.left, .44], [VVX.right, .46], [VVX.ceil, .55], [VVX.floor, .36]]) texShade(T, [40, 56, 80], k);
   { const g = VVX.left.g; g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fillRect(VV.WIN.z0 - VV.Z0, VV.WIN.y0 - VV.Y0, VV.WIN.z1 - VV.WIN.z0, VV.WIN.y1 - VV.WIN.y0); g.restore(); }
 }
+/* v5 · en la pared derecha (u = z desde el fondo): el tablero de herramientas con sus siluetas pintadas (falta la llave grande) y la hoja de
+   revisión en su tablilla, con las seis válvulas y la firma de cada semana */
+function vvqTablero(g, w, h) { const U_ = z => VV.ZB - z, V_ = y => y - VV.Y0, r = mulberry32(796);
+  { const x0 = U_(470), x1 = U_(300), y0 = V_(-236), y1 = V_(-130); g.fillStyle = 'rgb(150,120,80)'; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.fillStyle = 'rgba(60,40,24,.5)'; for (let x = x0 + 5; x < x1; x += 8) for (let y = y0 + 5; y < y1; y += 8) g.fillRect(x, y, 1.4, 1.4);
+    g.strokeStyle = 'rgb(90,64,40)'; g.lineWidth = 3; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    const tool = (cx, cy, L, ang, falta) => { g.save(); g.translate(cx, cy); g.rotate(ang); g.fillStyle = falta ? 'rgba(30,24,20,.0)' : 'rgb(120,126,130)'; g.strokeStyle = falta ? 'rgba(250,250,240,.75)' : 'rgb(40,44,46)'; g.lineWidth = 1.2;
+      g.beginPath(); g.rect(-2.5, -L / 2, 5, L * .8); g.arc(0, -L / 2, 7, 0, TAU); g.fill(); g.stroke(); if (!falta) { g.fillStyle = 'rgb(40,44,46)'; g.beginPath(); g.arc(0, -L / 2 - 2, 3, 0, TAU); g.fill(); } g.restore(); };
+    tool(x0 + 26, y0 + 54, 64, .1, true); tool(x0 + 56, y0 + 50, 46, -.1, false); tool(x0 + 82, y0 + 52, 40, .05, false); tool(x0 + 108, y0 + 50, 52, -.15, false);
+    g.fillStyle = 'rgb(176,40,36)'; g.beginPath(); g.arc(x0 + 145, y0 + 40, 16, 0, TAU); g.lineWidth = 4; g.strokeStyle = 'rgb(176,40,36)'; g.stroke();
+    g.fillStyle = 'rgba(250,250,240,.8)'; g.font = '700 6px "Space Mono", monospace'; g.textAlign = 'left'; g.fillText('LLAVE V·1-6', x0 + 6, y1 - 6); }
+  { const x0 = U_(250), y0 = V_(-210), cw = 56, ch = 76; g.fillStyle = 'rgb(110,80,50)'; g.fillRect(x0, y0, cw, ch); g.fillStyle = 'rgb(200,200,200)'; g.fillRect(x0 + 18, y0 - 3, 20, 7); g.fillStyle = 'rgb(232,228,210)'; g.fillRect(x0 + 4, y0 + 6, cw - 8, ch - 10);
+    g.fillStyle = 'rgb(30,36,60)'; g.font = '700 4.4px "Space Mono", monospace'; g.textAlign = 'left'; g.fillText('REVISIÓN SEMANAL', x0 + 7, y0 + 13);
+    VV.W.forEach(([lab], i) => { const y = y0 + 22 + i * 8; g.fillStyle = 'rgba(30,36,60,.85)'; g.font = '3.6px "Space Mono", monospace'; g.fillText(lab, x0 + 7, y); g.strokeStyle = 'rgba(40,60,140,.8)'; g.lineWidth = .7; for (let k = 0; k < 4; k++) { const cx = x0 + 32 + k * 4.5; g.beginPath(); g.moveTo(cx, y - 1.5); g.lineTo(cx + 1, y); g.lineTo(cx + 3, y - 3.5); g.stroke(); } });
+    g.strokeStyle = 'rgba(40,60,140,.7)'; g.beginPath(); g.moveTo(x0 + 26, y0 + 66); g.bezierCurveTo(x0 + 32, y0 + 60, x0 + 36, y0 + 70, x0 + 46, y0 + 63); g.stroke(); } }
 /* la luz de luna del estanque por la lumbrera (con barrotes) */
 function vvSol(t) { const W_ = VV.WIN; SOL.win = { x: W_.x - 10, z0: W_.z0, z1: W_.z1, y0: W_.y0, y1: W_.y1 }; SOL.n = 1; SOL.open = 1; SOL.gapTop = 0; SOL.d = null;
   SOL.dir = [1, .62 + .01 * Math.sin(t * 1.2), .3 + .012 * Math.sin(t * .8)]; SOL.col = [118, 172, 238]; SOL.k = .8 * (1 + .06 * Math.sin(t * 2.3)); SOL.shaft = .13; SOL.amb = [30, 50, 80]; SOL.ambA = 0; }
@@ -150,6 +170,9 @@ function drawValvulas(t, o = {}) {
   { const c = PJ(VV.X0, (W_.y0 + W_.y1) / 2, (W_.z0 + W_.z1) / 2); LGT(c[0], c[1], 300 * PS((W_.z0 + W_.z1) / 2), SOL.col.join(','), .3 * SOL.k); }
   /* el rótulo de salida sobre la puerta (verde) y los tubos de cables por el techo */ { const p = PJ(VV.X0 + 2, -178, 420), s = PS(420); LGT(p[0], p[1], 120 * s, '80,255,150', .35 * flick); }
   for (const x of [-450, 420]) { cil3([x, VV.Y0 + 22, VV.Z0], [x, VV.Y0 + 22, ZB], 6, [70, 84, 82]); cil3([x + 16, VV.Y0 + 16, VV.Z0], [x + 16, VV.Y0 + 16, ZB], 3.5, [120, 96, 60]); for (let z = 120; z < ZB; z += 140) cil3([x - 10, VV.Y0 + 28, z], [x + 26, VV.Y0 + 28, z], 1.4, [40, 46, 46]); }
+  /* v5 · las tuberías se pegan al suelo con su sombra; dos goteras del colector, cada una con su charco (o su anillo en el agua) */
+  for (const [, x] of VV.W) sombraContacto(x - 12, x + 12, ZB - 14, ZB + 10, { round: true, r: 14, a: .45 });
+  for (const [x, per, ph] of VVQ_GOT) { if (lv < .5) put(ZB - 14, () => charcoLluvia(t, x, ZB - 30, 40, 12, { col: [24, 40, 44], glow: [255, 206, 140], rain: .3, a: .55 })); put(ZB - 25, () => goteraCae(t, x, -291, -lv, ZB - 24, per, ph)); }
   /* los colectores del techo, las bocas y las seis válvulas */
   put(ZB - 18, () => { cil3([VV.X0, -312, ZB - 22], [VV.X1, -312, ZB - 22], 21, [80, 104, 98], { shine: .9 }); cil3([VV.X0, -268, ZB - 8], [VV.X1, -268, ZB - 8], 11, [130, 104, 64], { shine: .9 });
     for (let x = VV.X0 + 100; x < VV.X1; x += 160) cil3([x - 5, -312, ZB - 22], [x + 5, -312, ZB - 22], 27, [60, 80, 76]); for (const [, x] of VV.W) vvBoca(x); });

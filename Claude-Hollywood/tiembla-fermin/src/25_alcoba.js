@@ -45,6 +45,7 @@ function alcPaint() {
     for (const [x, c] of [[-36, [120, 160, 140]], [-22, [200, 140, 160]], [30, [220, 200, 120]]]) { g.fillStyle = cssc(c, .8); g.fillRect(x - 3, -92, 6, 12); g.fillStyle = 'rgb(196,156,70)'; g.fillRect(x - 2, -95, 4, 3); }
     g.fillStyle = 'rgb(150,120,90)'; g.beginPath(); g.ellipse(10, -82, 10, 2.4, 0, 0, TAU); g.fill(); return S; })();
   AX.rocker = sprRocker(); AX.dolls = [1, 2, 3, 4].map(sprDoll);
+  AX.cand = sprCandelabra(1, 19);
   AX.chest = matWood(120, 50, { seed: 90, c: [100, 64, 40], plank: 25 }); { const g = AX.chest.g; g.fillStyle = 'rgb(60,56,56)'; for (const x of [8, 108]) g.fillRect(x, 0, 4, 50); g.fillStyle = 'rgb(196,156,70)'; g.fillRect(56, 18, 8, 10); }
   /* cuarto de Pituca */
   AX.pitBack = mansionWall(500, 320, { seed: 91, paper: [[150, 180, 200], [236, 226, 160]], motif: 'floral', wains: 70, wood: [230, 220, 200], peel: 2 });
@@ -88,11 +89,23 @@ function drawAlcoba(t, o = {}) {
   });
   for (const [a, b] of R.sideW) for (const z of [a - 16, b + 16]) put(z, () => vplaneC({ c: AX.curtain.c }, [R.x1 - 12, z + 40], [R.x1 - 12, z - 40], -330, 2, { n: 6 }));
   if (o.under) put(R.bed.z0 + 4, () => o.under(t));
-  put((R.bed.z0 + R.bed.z1) / 2, () => alcBed(t, o));
-  put(600, () => bill(AX.vanity, -250, 0, 600));
-  put(R.bed.z0 - 40, () => box3({ x0: -70, x1: 70, y0: -50, y1: 0, z0: R.bed.z0 - 60, z1: R.bed.z0 - 10 }, { front: AX.chest, top: [110, 70, 44], left: [80, 50, 32], right: [80, 50, 32] }));
-  put(R.rock.z, () => { const a = o.rock ?? Math.sin(t * 1.6) * .12; bill(AX.rocker, R.rock.x, 0, R.rock.z, { rot: a, px: 0, py: 0 }); });
+  put((R.bed.z0 + R.bed.z1) / 2, () => { sombraContacto(R.bed.x0 - 4, R.bed.x1 + 4, R.bed.z0 - 4, R.bed.z1, { a: .6, r: 22 }); alcBed(t, o); });
+  put(600, () => { sombraContacto(-306, -194, 586, 616, { a: .5, r: 12 }); bill(AX.vanity, -250, 0, 600); bill(AX.cand, -282, -80, 597, { k: .55 }); ulLuzVelas(t, AX.cand, -282, -80, 597, 71, (o.velas ?? 1) * .8, { ext: o.ext, sc: .55, size: .8, r: 150, dy: 40, hk: .45, suelo: -80, rs: 50 }); });
+  put(R.bed.z0 - 40, () => { sombraContacto(-70, 70, R.bed.z0 - 60, R.bed.z0 - 10, { a: .5, r: 12 }); box3({ x0: -70, x1: 70, y0: -50, y1: 0, z0: R.bed.z0 - 60, z1: R.bed.z0 - 10 }, { front: AX.chest, top: [110, 70, 44], left: [80, 50, 32], right: [80, 50, 32] }); });
+  put(R.rock.z, () => { const a = o.rock ?? Math.sin(t * 1.6) * .12; sombraContacto(R.rock.x - 40 + a * 40, R.rock.x + 40 + a * 40, R.rock.z - 22, R.rock.z + 22, { a: .45, r: 12 }); bill(AX.rocker, R.rock.x, 0, R.rock.z, { rot: a, px: 0, py: 0 }); });
+  alcCalidad(t, o);
   if (o.cast) o.cast(t);
+}
+/* la pasada de calidad: el rincón de las paredes, telarañas con volumen (también en el dosel) y la luna en el aire */
+function alcCalidad(t, o) {
+  const R = ALC, B = R.bed;
+  put(R.zb + .5, () => { rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 20, d: 26, a: .36 }); rinconSombra([R.x0, 0], [R.x0, R.zb], { h: 16, d: 24, a: .3 }); rinconSombra([R.x1, 0], [R.x1, R.zb], { h: 16, d: 24, a: .3 }); });
+  put(R.zb - 2, () => { ulTelarana(t, [R.x0, -R.h, R.zb], [1, 0, 0], [0, 1, 0], [0, 0, -1], 62, 61, { ext: o.ext }); ulTelarana(t, [R.x1, -R.h, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 56, 62, { ext: o.ext }); });
+  put(B.z0 - 9, () => ulTelarana(t, [B.x1 + 3, -296, B.z0 - 8], [-1, 0, 0], [0, 1, 0], [0, 0, 1], 38, 63, { ext: o.ext }));
+  if (o.ext) return;
+  const L = { y: 0, zb: R.zb, x0: R.x0, x1: R.x1 }, dF = n3([.1, .6, 1]), dS = n3([-1, .5, .25]), wins = R.win.map(w => [w, dF]).concat(R.sideW.map(([a, b]) => [{ x: R.x1, z0: a, z1: b, y0: -320, y1: -60, cols: 2, rows: 4 }, dS]));
+  for (const [w, d] of wins) ulHaz(w, d, L, .12); ulRebote(wins, .12, L, 340);
+  ulPolvoLuz(t, wins, { x0: R.x0, x1: R.x1, y0: -370, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 240, seed: 17 });
 }
 function alcRecv() { return ALC.recv || (ALC.recv = roomRecv(ALC, [{ x0: ALC.bed.x0, x1: ALC.bed.x1, y0: ALC.bed.top, y1: 0, z0: ALC.bed.z0, z1: ALC.bed.z1 }])); }
 function alcMoon() { const rc = [{ t: 'h', y: 0, x0: ALC.x0, x1: ALC.x1, z0: 0, z1: ALC.zb }, { t: 'h', y: ALC.bed.top, x0: ALC.bed.x0, x1: ALC.bed.x1, z0: ALC.bed.z0, z1: ALC.bed.z1 }], M = []; for (const W_ of ALC.win) M.push(...moonPanes(W_, n3([.1, .6, 1]), rc)); for (const [a, b] of ALC.sideW) M.push(...moonPanes({ x: ALC.x1, z0: a, z1: b, y0: -320, y1: -60, cols: 2, rows: 4 }, n3([-1, .5, .25]), rc)); return M; }

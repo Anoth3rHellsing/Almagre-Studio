@@ -18,7 +18,13 @@ function vestibuloPaint() {
     for (const x of [16, w - 16]) { g.fillStyle = 'rgb(90,140,90)'; g.beginPath(); g.arc(x, h * .82, 4, 0, TAU); g.fill(); g.fillStyle = 'rgb(236,110,150)'; g.beginPath(); g.arc(x, h * .82 - 6, 3, 0, TAU); g.fill(); } });
   /* la alfombra granate con cenefa */
   { const T = tex(520, 160, 1.4), g = T.g; g.fillStyle = 'rgb(130,40,52)'; g.fillRect(0, 0, 520, 160); g.strokeStyle = 'rgb(214,170,100)'; g.lineWidth = 6; g.strokeRect(14, 14, 492, 132); g.lineWidth = 2; g.strokeRect(26, 26, 468, 108);
-    for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? 'rgb(214,170,100)' : 'rgb(70,110,120)'; g.beginPath(); g.moveTo(60 + i * 50, 80); g.lineTo(80 + i * 50, 60); g.lineTo(100 + i * 50, 80); g.lineTo(80 + i * 50, 100); g.closePath(); g.fill(); } HLX.rug = T; }
+    for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? 'rgb(214,170,100)' : 'rgb(70,110,120)'; g.beginPath(); g.moveTo(60 + i * 50, 80); g.lineTo(80 + i * 50, 60); g.lineTo(100 + i * 50, 80); g.lineTo(80 + i * 50, 100); g.closePath(); g.fill(); }
+    /* la lana: el pelo en vetas, los flecos de las puntas y el paso de cuarenta años de huéspedes de la puerta al mostrador (más claro y pelado) */
+    { const r = mulberry32(893); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${r() < .5 ? '60,10,20' : '255,220,200'},${r() * .12})`; g.fillRect(r() * 520, r() * 160, 2 + r() * 3, .7); }
+      g.save(); g.lineCap = 'round'; for (let k = 0; k < 5; k++) { g.strokeStyle = 'rgba(236,206,180,.07)'; g.lineWidth = 70 - k * 12; g.beginPath(); g.moveTo(-20, 150); g.quadraticCurveTo(220, 110, 440, 0); g.stroke(); } g.restore();
+      for (const x of [0, 512]) for (let y = 6; y < 156; y += 3) { g.strokeStyle = 'rgba(236,220,190,.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 4, y); g.lineTo(x + (x ? 8 : 0) + (r() - .5) * 2, y + (r() - .5) * 2); g.stroke(); }
+      texDesgaste(T, { ao: [6, 6, 0, 0], aoA: .3, manchas: 3, manchaR: 24, manchaCol: [80, 30, 30], seed: 894 }); }
+    HLX.rug = T; }
   /* la estantería: libros, una tetera, fotos */
   { const T = tex(150, 200, 2), g = T.g, r = mulberry32(892); g.fillStyle = 'rgb(96,60,40)'; g.fillRect(0, 0, 150, 200); g.fillStyle = 'rgb(70,42,28)'; for (let k = 0; k < 4; k++) { g.fillRect(6, 8 + k * 48, 138, 40); }
     for (let k = 0; k < 4; k++) { let x = 8; while (x < 136) { const w = 5 + r() * 8, hh = 22 + r() * 14; if (r() < .12 && x < 110) { g.fillStyle = ['rgb(236,226,206)', 'rgb(236,120,168)'][(r() * 2) | 0]; g.beginPath(); g.ellipse(x + 10, 46 + k * 48 - 8, 10, 8, 0, 0, TAU); g.fill(); x += 24; continue; } g.fillStyle = cssc([[150, 50, 60], [60, 90, 120], [200, 170, 90], [70, 110, 80], [160, 110, 140]][(r() * 5) | 0]); g.fillRect(x, 46 + k * 48 - hh, w, hh); x += w + 1; } }
@@ -37,23 +43,26 @@ function sleepyCat(x, y, z, t) {
 function lobbyDecor(t, o = {}) {
   const ZB = HL.ZB, C = HL.CTR;
   /* paredes: cuadros, reloj, estantería */
+  /* los cuadros con su sombra en el papel (la luz viene de arriba a la izquierda) */
+  for (const [x0, x1, y0, y1] of [[-390, -230, -250, -150], [-200, -120, -240, -150], [270, 400, -240, -150]]) { const P = poly3([[x0 + 4, y0 + 6, ZB - 1], [x1 + 4, y0 + 6, ZB - 1], [x1 + 4, y1 + 6, ZB - 1], [x0 + 4, y1 + 6, ZB - 1]]); if (P) { ctx.fillStyle = 'rgba(40,14,18,.32)'; ctx.fill(P); } }
   vplane(HLX.pic1, [-390, ZB - 2], [-230, ZB - 2], -250, -150); vplane(HLX.pic2, [-200, ZB - 2], [-120, ZB - 2], -240, -150); vplane(HLX.sampler, [270, ZB - 2], [400, ZB - 2], -240, -150);
   { const c = PJ(-40, -232, ZB - 3), s = PS(ZB); ctx.fillStyle = 'rgb(120,80,50)'; ctx.beginPath(); ctx.arc(c[0], c[1], 26 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(246,236,214)'; ctx.beginPath(); ctx.arc(c[0], c[1], 21 * s, 0, TAU); ctx.fill();
     ctx.strokeStyle = 'rgb(40,30,30)'; ctx.lineWidth = Math.max(1, 2 * s); const hh = (o.hour ?? 8) + t / 3600, mm = (hh % 1) * 60 + t / 60; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0] + Math.sin(hh / 12 * TAU) * 11 * s, c[1] - Math.cos(hh / 12 * TAU) * 11 * s); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0] + Math.sin(mm / 60 * TAU) * 17 * s, c[1] - Math.cos(mm / 60 * TAU) * 17 * s); ctx.stroke(); }
-  vplane(HLX.books, [HL.X1 - 2, 780], [HL.X1 - 2, 640], -200, 0);
+  /* la estantería: un mueble de verdad contra la pared derecha (fondo de 32 cm), con su costado de cara a la sala y su sombra */
+  sombraContacto(HL.X1 - 34, HL.X1, 640, 780, { r: 14, a: .45 });
+  box3({ x0: HL.X1 - 34, x1: HL.X1, y0: -206, y1: 0, z0: 640, z1: 780 }, { left: HLX.books, front: [86, 52, 34], top: [110, 70, 46] });
   /* suelo: la alfombra */
   hplane(HLX.rug, -330, 210, 380, 540, -.5);
-  /* lámpara de techo con tulipa de cristal ámbar */
-  put(600, () => { const a = PJ(60, HL.Y0, 600), b = PJ(60, -236, 600), s = PS(600); ctx.strokeStyle = 'rgb(60,50,40)'; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-    ctx.fillStyle = 'rgb(236,170,90)'; ctx.beginPath(); ctx.moveTo(b[0] - 22 * s, b[1] + 16 * s); ctx.quadraticCurveTo(b[0], b[1] - 8 * s, b[0] + 22 * s, b[1] + 16 * s); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgb(255,236,180)'; ctx.fillRect(b[0] - 6 * s, b[1] + 14 * s, 12 * s, 4 * s); LGT(b[0], b[1] + 20 * s, 360 * s, '255,200,130', .5); });
+  /* lámpara de techo con tulipa de cristal ámbar: cuelga del florón, se mece un poco y deja su charco de luz en la alfombra */
+  put(600, () => lamparaColgante(t, { x: 60, y: -236, z: 600, y0: HL.Y0, kind: 'campana', r: 22, shade: [236, 170, 90], metal: [150, 116, 60], col: [255, 204, 140], rf: 150, glow: 120, vol: .1, sway: .4, k: o.lampOff ? 0 : parpadeo(t, 5, 'bombilla') }));
   /* perchero junto a la puerta: sombrero y paraguas */
-  put(500, () => { const x = -400, z = 500, s = PS(z), b = PJ(x, 0, z), a = PJ(x, -190, z); ctx.strokeStyle = 'rgb(80,50,34)'; ctx.lineWidth = Math.max(1, 4 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.moveTo(b[0] - 20 * s, b[1]); ctx.lineTo(b[0] + 20 * s, b[1]); ctx.stroke();
+  put(500, () => { const x = -400, z = 500, s = PS(z), b = PJ(x, 0, z), a = PJ(x, -190, z); sombraContacto(x - 20, x + 20, z - 14, z + 14, { round: true, r: 8, a: .4 }); ctx.strokeStyle = 'rgb(80,50,34)'; ctx.lineWidth = Math.max(1, 4 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.moveTo(b[0] - 20 * s, b[1]); ctx.lineTo(b[0] + 20 * s, b[1]); ctx.stroke();
     ctx.fillStyle = 'rgb(60,50,70)'; ctx.beginPath(); ctx.ellipse(a[0] + 8 * s, a[1] + 6 * s, 16 * s, 5 * s, 0, 0, TAU); ctx.fill(); ctx.fillRect(a[0] - 2 * s, a[1] - 6 * s, 20 * s, 10 * s);
     const u = PJ(x + 14, -120, z); ctx.fillStyle = 'rgb(150,50,70)'; ctx.beginPath(); ctx.moveTo(u[0], u[1]); ctx.lineTo(u[0] + 9 * s, u[1] + 70 * s); ctx.lineTo(u[0] - 5 * s, u[1] + 70 * s); ctx.closePath(); ctx.fill(); });
   /* mesita con flores, la cesta de lana con las agujas y el gato en el sillón */
-  put(690, () => { box3({ x0: -236, x1: -196, y0: -60, y1: 0, z0: 640, z1: 680 }, { front: [110, 70, 46], top: [140, 96, 64], right: [90, 56, 38] }); const p = PJ(-216, -60, 660), s = PS(660); ctx.fillStyle = 'rgb(110,150,200)'; ctx.fillRect(p[0] - 5 * s, p[1] - 16 * s, 10 * s, 16 * s);
+  put(690, () => { sombraContacto(-236, -196, 640, 680, { r: 8, a: .45 }); box3({ x0: -236, x1: -196, y0: -60, y1: 0, z0: 640, z1: 680 }, { front: [110, 70, 46], top: [140, 96, 64], right: [90, 56, 38] }); const p = PJ(-216, -60, 660), s = PS(660); ctx.fillStyle = 'rgb(110,150,200)'; ctx.fillRect(p[0] - 5 * s, p[1] - 16 * s, 10 * s, 16 * s);
     for (let i = 0; i < 5; i++) { ctx.fillStyle = ['rgb(236,110,150)', 'rgb(250,214,90)', 'rgb(255,250,240)'][i % 3]; ctx.beginPath(); ctx.arc(p[0] + (i - 2) * 5 * s, p[1] - (22 + (i % 2) * 6) * s, 4 * s, 0, TAU); ctx.fill(); } });
-  put(570, () => { const x = -300, z = 570, s = PS(z), p = PJ(x, 0, z); ctx.fillStyle = 'rgb(176,130,80)'; ctx.beginPath(); ctx.moveTo(p[0] - 24 * s, p[1] - 22 * s); ctx.lineTo(p[0] + 24 * s, p[1] - 22 * s); ctx.lineTo(p[0] + 19 * s, p[1]); ctx.lineTo(p[0] - 19 * s, p[1]); ctx.closePath(); ctx.fill();
+  put(570, () => { const x = -300, z = 570, s = PS(z), p = PJ(x, 0, z); sombraContacto(x - 22, x + 22, z - 16, z + 16, { round: true, r: 7, a: .45 }); ctx.fillStyle = 'rgb(176,130,80)'; ctx.beginPath(); ctx.moveTo(p[0] - 24 * s, p[1] - 22 * s); ctx.lineTo(p[0] + 24 * s, p[1] - 22 * s); ctx.lineTo(p[0] + 19 * s, p[1]); ctx.lineTo(p[0] - 19 * s, p[1]); ctx.closePath(); ctx.fill();
     for (const [dx, col] of [[-10, '196,160,214'], [6, '236,120,168'], [-1, '120,190,220']]) { ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(p[0] + dx * s, p[1] - 26 * s, 9 * s, 0, TAU); ctx.fill(); }
     ctx.strokeStyle = 'rgb(214,170,100)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); ctx.moveTo(p[0] - 4 * s, p[1] - 30 * s); ctx.lineTo(p[0] + 14 * s, p[1] - 50 * s); ctx.moveTo(p[0] + 2 * s, p[1] - 30 * s); ctx.lineTo(p[0] - 10 * s, p[1] - 52 * s); ctx.stroke(); });
   put(639, () => sleepyCat(-315, 44, 640, t));
