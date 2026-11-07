@@ -87,7 +87,7 @@ function incendioOC(t, x, z, o = {}) { if (z - CAM.z < 40) return null; const k 
   const yW = PJ(x, agua, z)[1], clipW = (g) => { if (o.agua === undefined && hun < .001) return; g.beginPath(); g.rect(-SW * 2, -6000, SW * 4, yW + 6000); g.clip(); };
   const res = { cabeza: [x + sway * .9 * hE, -.9 * hE + sink, z], manoL: manoIncendioOC(x, z, o, -1), manoR: manoIncendioOC(x, z, o, 1) };
   /* el humo negro que sube (detrás de todo) */
-  const SK = OCX.skip || {}; if (!SK.humo) humoGE(t, x + sway * hE, -hE * .85 + sink, z + 40, hE * .55, hE * 1.5, .9 * k * (1 - hun * .7), 41, [24, 18, 20], Math.round(5 + 4 * lod));
+  humoGE(t, x + sway * hE, -hE * .85 + sink, z + 40, hE * .55, hE * 1.5, .9 * k * (1 - hun * .7), 41, [24, 18, 20], Math.round(5 + 4 * lod));
   ctx.save(); clipW(ctx);
   /* el contorno, denso y ondulado (lamido hacia arriba) y suavizado con curvas por los puntos medios */
   const D = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; for (let j = 0; j < 3; j++) { const u = j / 3, fx = lerp(a[0], b[0], u), fy = lerp(a[1], b[1], u), n = i * 3 + j, on = fy > .02 ? 1 : 0; D.push([fx + N2(t * 1.7 + n * .33, n) * .01 * on, fy + Math.abs(N2(t * 2.2 + n * .41, n * .7)) * .024 * on]); } });
@@ -110,7 +110,7 @@ function incendioOC(t, x, z, o = {}) { if (z - CAM.z < 40) return null; const k 
   for (const A of brazos) { brazoForma(A, 1.15); ctx.fillStyle = `rgba(110,18,10,${.92 * k})`; ctx.fill(); brazoForma(A, .85); patFill(ctx, .95 * k, .45, .6, A.sd * .3, 'source-over'); }
   /* el cuerpo: tres pasadas desplazadas de color sólido (la silueta) y el corazón que brilla en el pecho */
   poly(ctx, 1.04, -.004, -.004); ctx.fillStyle = `rgba(110,18,10,${.92 * k})`; ctx.fill();
-  if (!SK.pat) poly(ctx, .97, .005, .004), patFill(ctx, .96 * k, .32, 1, 0, 'source-over'); if (lod > .6) patFill(ctx, .32 * k, .55, 1.4, .17, 'lighter');
+  poly(ctx, .97, .005, .004); patFill(ctx, .96 * k, .32, 1, 0, 'source-over'); if (lod > .6) patFill(ctx, .32 * k, .55, 1.4, .17, 'lighter');
   { const c = at(0, .48), r = .42 * Hs, gr = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], r); gr.addColorStop(0, `rgba(255,226,150,${.75 * k})`); gr.addColorStop(.4, `rgba(255,150,50,${.4 * k})`); gr.addColorStop(1, 'rgba(255,110,40,0)'); poly(ctx, .9, 0, .02); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
   /* el árbol dentro: el tronco y las ramas de carbón, con el filo encendido (o.arbol) */
   const ramas = [[[0, .04], [.005, .4], [-.004, .7], [0, .86], .03]]; for (const sd of [-1, 1]) ramas.push([[0, .6], [sd * .12, .64], [sd * .2, .66], .018], [[0, .46], [sd * .09, .41], [sd * .13, .34], .013], [[0, .3], [sd * .06, .22], [sd * .09, .06], .016], [[0, .74], [sd * .05, .8], .01]);
@@ -127,7 +127,7 @@ function incendioOC(t, x, z, o = {}) { if (z - CAM.z < 40) return null; const k 
   for (let j = 0; j < nI; j++) { const [fx, fy, sz, sd] = INC_OC.inner[j]; core.push([fx, fy, .11 * sz, .2 * sz, sd, 0]); }
   const drawT = (g, list, sc, every = 1) => { for (let j = 0; j < list.length; j += every) { const [fx, fy, wf, hf, sd, out] = list[j], q = dev(fx, fy), wd = wf * Hd, hd = hf * Hd * fl(sd);
       if (q[0] < -wd || q[0] > W + wd || q[1] < -10 || q[1] - hd > H + 10) continue; lenguaOC(g, L[(sd * 50 | 0) % L.length], q[0], q[1] + hd * .12, wd, hd, (Math.sin(t * 2.7 + sd * 9) * .22 + out * .2) * wd, sc); } };
-  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .3 * k; if (!SK.core) drawT(ctx, core, 1); ctx.globalAlpha = .6 * k; if (!SK.rim) drawT(ctx, rim, 1);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .3 * k; drawT(ctx, core, 1); ctx.globalAlpha = .6 * k; drawT(ctx, rim, 1);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   /* las llamas sueltas que se escapan de la coronilla y suben */
   for (let i = 0; i < Math.round(6 * lod + 2); i++) { const P_ = .7 + hsh(i, 61) * .6, ph = ((t / P_ + hsh(i, 62)) % 1), q = dev((hsh(i, 63) - .5) * .18 + Math.sin(t * 3 + i) * .02, .92 + ph * .35), r = (.05 - ph * .035) * Hd;
@@ -142,16 +142,16 @@ function incendioOC(t, x, z, o = {}) { if (z - CAM.z < 40) return null; const k 
       LGF(ux, uy, 10 * cell / U, '255,240,200', .45 * k); LGF(ux, uy, 30 * cell / U, '255,170,80', .3 * k); res.cabeza = [xw, -yw - 20 * kc * ELENCO.octavo.cell * .5, z]; } }
   T0(); ctx.restore(); T0();
   /* brasas que suben */
-  if (!SK.bras) brasasGE(t, x + sway * hE, -hE * .5 + sink, z - 10, hE * .5, hE * 1.1, k * (1 - hun), Math.round(10 + 14 * lod), 5);
+  brasasGE(t, x + sway * hE, -hE * .5 + sink, z - 10, hE * .5, hE * 1.1, k * (1 - hun), Math.round(10 + 14 * lod), 5);
   /* el calor: el aire de encima ondula (franjas del cuadro ya pintado que se corren) */
-  if (hun < .6 && !SK.calor) calorOC(t, dev(0, .97), .55 * Hd, .7 * Hd, k * (1 - hun));
+  if (hun < .6) calorOC(t, dev(0, .97), .55 * Hd, .7 * Hd, k * (1 - hun));
   /* el vapor cuando se hunde */
   if (hun > .01) { humoGE(t, x, agua - 10, z - 30, hE * .7, hE * 1.3, Math.min(1, Math.sin(hun * PI) * 1.4 + hun * .4), 33, [228, 234, 242], 12); humoGE(t, x + hE * .2, agua - 30, z - 40, hE * .5, hE * .9, Math.sin(hun * PI), 34, [240, 244, 248], 8); }
   /* su luz enorme sobre todo lo de alrededor, y el fuego que brilla por encima del velo de la noche (solo el borde, la coronilla y el corazón) */
   const ki = k * (1 - hun * .85), cz = Math.max(1, CAM.zoom * .6), c0 = at(0, .5), c1 = at(0, 0);
-  if (!SK.lgt) LGT(c0[0], c0[1], 2.2 * Hs / cz, '255,120,40', .42 * ki / Math.sqrt(cz)); LGT(c1[0], c1[1], 1.3 * Hs / cz, '255,150,60', .35 * ki / Math.sqrt(cz));
+  LGT(c0[0], c0[1], 2.2 * Hs / cz, '255,120,40', .42 * ki / Math.sqrt(cz)); LGT(c1[0], c1[1], 1.3 * Hs / cz, '255,150,60', .35 * ki / Math.sqrt(cz));
   if (gol > .01) LGF(c0[0], c0[1], 1.2 * Hs, '255,255,240', .45 * gol);
-  if (em > .01 && !SK.em) emiteOC(g => { clipW(g); const c = at(0, .5), r = .3 * Hs, gr = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], r); gr.addColorStop(0, `rgba(255,170,70,${.4 * em * ki})`); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(c[0] - r, c[1] - r, 2 * r, 2 * r);
+  if (em > .01) emiteOC(g => { clipW(g); const c = at(0, .5), r = .3 * Hs, gr = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], r); gr.addColorStop(0, `rgba(255,170,70,${.4 * em * ki})`); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(c[0] - r, c[1] - r, 2 * r, 2 * r);
     poly(g, .96); patFill(g, (lod > .8 ? .42 : .5) * em * ki, .32, 1, 0, 'lighter');
     if (lod > .8) { g.globalAlpha = .38 * em * ki; drawT(g, rim, .5, 3); } });
   return res; }
@@ -165,31 +165,36 @@ function calorOC(t, c, w, h, k = 1) { if (k < .05 || w < 20) return; const n = 1
   /* y unas franjas claras que suben */ ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const ph = (t * .5 + i / 4) % 1, y = c[1] - h * ph; ctx.fillStyle = `rgba(255,190,140,${.035 * k * Math.sin(ph * PI)})`; ctx.fillRect(x0, y, sw, h / 14); }
   ctx.restore(); T0(); }
 /* ===================================================================== EL ÁRBOL DE LA PLAZA ===================================================================== */
-function arbolPaintOC() { const A = ARBOL_OC, h = A.h, r = A.r, box = [-r - 60, -h - 110, r + 60, 20], d = .8, T = 9, tiers = [];
-  for (let i = 0; i < T; i++) { const u = i / T, yb = -130 - u * (h - 230), wt = r * (1 - u * .84) + 12, ht = (h - 180) / T * 1.8; tiers.push({ yb, wt, ht }); }
+function arbolPaintOC() { const A = ARBOL_OC, h = A.h, r = A.r, box = [-r - 60, -h - 110, r + 60, 20], d = .8, T = 10, tiers = [], rr0 = mulberry32(1423);
+  for (let i = 0; i < T; i++) { const u = i / T, yb = -150 - u * (h - 250), wt = (r * (1 - u * .88) + 14) * (.94 + rr0() * .1), ht = (h - 200) / T * 1.95; tiers.push({ yb, wt, ht }); }
   OCX.tiers = tiers;
-  const falda = (q, yb, wt, ht, seed, k = 1) => { const rr = mulberry32(seed), P = [[0, yb - ht * k], [wt * .5, yb - ht * .45], [wt, yb + 6]]; const nd = 6; for (let j = 1; j < nd; j++) { const x = wt - j * 2 * wt / nd; P.push([x + wt / nd, yb + 18 + rr() * 10], [x, yb + 4 + rr() * 6]); } P.push([-wt, yb + 6], [-wt * .5, yb - ht * .45]); return P; };
+  /* cada capa son ramas que salen del tronco y cuelgan (manojos de acuarela), de fuera adentro; las de arriba tapan a las de abajo */
+  const ramasDe = ({ yb, wt, ht }, i, seed) => { const rr = mulberry32(seed + i * 17), n = Math.max(3, Math.round(wt / 42)), L = [];
+    for (let j = 0; j < n; j++) { const v = n === 1 ? .5 : j / (n - 1), cx = lerp(-wt * .92, wt * .92, v) + (rr() - .5) * 14, cw = wt / n * 2.3 * (.85 + rr() * .3), dr = 12 + rr() * 16 + Math.abs(cx) / wt * 10; L.push({ cx, cw, dr, v, rr: rr() }); }
+    L.sort((p, q) => Math.abs(q.cx) - Math.abs(p.cx)); return L; };
+  const rama = (yb, ht, { cx, cw, dr }) => [[cx * .1, yb - ht * .98], [cx - cw * .55, yb - ht * .32], [cx - cw * .2, yb + dr * .5], [cx + cw * .05, yb + dr], [cx + cw * .5, yb - ht * .28]];
   /* el pino verde oscuro con los adornos de papel y las velas apagadas */
   { const S = spr(box, d), g = S.g, rr = mulberry32(1424); g.fillStyle = 'rgb(78,54,38)'; g.fillRect(-22, -190, 44, 196); g.fillStyle = 'rgba(40,26,20,.6)'; g.fillRect(8, -190, 14, 196);
     /* la base: el macetón de madera con su faldón rojo */ g.fillStyle = 'rgb(140,40,36)'; g.beginPath(); g.moveTo(-70, 4); g.lineTo(70, 4); g.lineTo(60, -60); g.lineTo(-60, -60); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,220,150,.5)'; g.fillRect(-60, -44, 120, 6); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(30, -60, 30, 64);
-    tiers.forEach(({ yb, wt, ht }, i) => { const col = shc([30, 68, 50], (rr() - .5) * .14); wcWash(g, wob(falda(0, yb, wt, ht, 50 + i), 5, i * 3, .04, true, 10), col, .97, { reserve: false, mode: 'source-over', amt: 2, seed: i * 5, edge: true, edgeA: .4, step: 10 });
-      wcWash(g, wob([[wt * .05, yb - ht * .8], [wt * .55, yb - ht * .42], [wt * .98, yb + 4], [wt * .1, yb + 10]], 4, i + 30, .05, true, 10), [14, 34, 30], .45, { reserve: false, amt: 2, seed: i * 7 + 1, edge: false });
-      g.strokeStyle = 'rgba(96,140,96,.45)'; g.lineWidth = 2; for (let j = 0; j < 14; j++) { const u = rr(), x = -wt * .9 + u * wt * 1.2, y = yb - ht * (.15 + rr() * .4) * (1 - Math.abs(x) / wt); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 10 - rr() * 8, y + 8 + rr() * 6); g.stroke(); } });
-    /* las cadenetas de papel (rojo, amarillo, verde, azul) colgando de lado a lado */
+    tiers.forEach((tr, i) => { const { yb, wt, ht } = tr; ramasDe(tr, i, 60).forEach((B, j) => { const col = shc(mixc([28, 66, 48], [20, 52, 44], B.v), (B.rr - .5) * .16 - (B.cx > 0 ? .08 : 0)), P = rama(yb, ht, B);
+        wcWash(g, wob(P, 4, i * 9 + j, .05, true, 8), col, .97, { reserve: false, mode: 'source-over', amt: 1.6, seed: i * 11 + j, edge: true, edgeA: .45, step: 8 });
+        g.strokeStyle = B.cx < 0 ? 'rgba(110,156,108,.4)' : 'rgba(70,110,80,.35)'; g.lineWidth = 1.6; for (let q = 0; q < 6; q++) { const u = .25 + rr() * .7, x = lerp(B.cx * .1, B.cx, u) + (rr() - .5) * B.cw * .5, y = lerp(yb - ht * .9, yb + B.dr * .6, u); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 7 - rr() * 6, y + 7 + rr() * 5); g.moveTo(x, y); g.lineTo(x + 7 + rr() * 6, y + 7 + rr() * 5); g.stroke(); } }); });
+    /* las cadenetas de papel (rojo, amarillo, verde, azul): dan la vuelta al árbol en diagonal */
     const papel = [[214, 52, 48], [246, 200, 60], [60, 150, 90], [70, 110, 196], [236, 236, 226]];
-    tiers.forEach(({ yb, wt, ht }, i) => { if (i % 2 || i > 7) return; const ya = yb - ht * .32, n = Math.round(wt / 9); for (let j = 0; j <= n; j++) { const u = j / n, x = lerp(-wt * .82, wt * .82, u), y = ya + Math.sin(u * PI) * 34 + (u - .5) * 18, c = papel[(j + i) % 4];
-        g.save(); g.translate(x, y); g.rotate(Math.cos(u * PI) * .6 + (j % 2 ? PI / 2 : 0)); g.fillStyle = cssc(c); g.fillRect(-6, -3, 12, 6); g.fillStyle = cssc(shc(c, -.3)); g.fillRect(-6, 1.5, 12, 1.5); g.restore(); } });
+    for (let c = 0; c < 4; c++) { const y0 = -260 - c * 170, y1 = y0 - 130, wa = r * (1 - (-y0 - 150) / (h - 250) * .88) * .9, wb = r * (1 - (-y1 - 150) / (h - 250) * .88) * .9, n = Math.round((wa + wb) / 10);
+      for (let j = 0; j <= n; j++) { const u = j / n, x = lerp(-wa, wb, u), y = lerp(y0, y1, u) + Math.sin(u * PI) * 40, cc = papel[(j + c) % 4]; g.save(); g.translate(x, y); g.rotate(-.3 + (j % 2 ? PI / 2 : 0)); g.fillStyle = cssc(cc); g.fillRect(-7, -3.5, 14, 7); g.fillStyle = cssc(shc(cc, -.3)); g.fillRect(-7, 2, 14, 1.5); g.restore(); } }
     /* las estrellas de papel, los lazos y las velas apagadas en las puntas de las ramas */
-    const star = (x, y, R, c) => { g.fillStyle = cssc(c); g.beginPath(); for (let j = 0; j < 10; j++) { const a = -PI / 2 + j * PI / 5, rr2 = j % 2 ? R * .45 : R; g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } g.closePath(); g.fill(); g.strokeStyle = 'rgba(80,60,40,.5)'; g.lineWidth = 1; g.stroke(); };
-    tiers.forEach(({ yb, wt, ht }, i) => { for (let j = 0; j < 3; j++) { const x = (rr() - .5) * wt * 1.3, y = yb - ht * (.12 + rr() * .3) * (1 - Math.abs(x) / wt); star(x, y, 9 + rr() * 6, [[250, 220, 90], [246, 244, 230], [230, 90, 70]][(i + j) % 3]); }
-      if (i % 3 === 1) for (const sd of [-1, 1]) { const x = sd * wt * .45, y = yb - ht * .2; g.fillStyle = 'rgb(200,36,44)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 14, y - 9); g.lineTo(x - 14, y + 9); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y - 9); g.lineTo(x + 14, y + 9); g.closePath(); g.fill(); g.fillRect(x - 3, y, 3, 18); g.fillRect(x + 1, y, 3, 16); g.fillStyle = 'rgb(140,20,30)'; g.fillRect(x - 3, y - 3, 6, 6); }
-      for (const sd of [-1, 1]) { const x = sd * (wt - 16), y = yb - 2; g.fillStyle = 'rgb(176,140,70)'; g.fillRect(x - 5, y - 3, 10, 4); g.fillStyle = 'rgb(242,238,226)'; g.fillRect(x - 3, y - 26, 6, 24); g.fillStyle = 'rgba(180,170,150,.7)'; g.fillRect(x + 1, y - 26, 2, 24); g.fillStyle = 'rgb(40,36,34)'; g.fillRect(x - .7, y - 30, 1.4, 4); } });
+    const star = (x, y, R, c) => { g.fillStyle = cssc(c); g.beginPath(); for (let j = 0; j < 10; j++) { const a = -PI / 2 + j * PI / 5, rr2 = j % 2 ? R * .45 : R; g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } g.closePath(); g.fill(); g.strokeStyle = 'rgba(80,60,40,.5)'; g.lineWidth = 1.2; g.stroke(); };
+    tiers.forEach(({ yb, wt, ht }, i) => { for (let j = 0; j < 3; j++) { const x = (rr() - .5) * wt * 1.4, y = yb - ht * (.08 + rr() * .3) * (1 - Math.abs(x) / wt * .7); star(x, y, 12 + rr() * 8, [[250, 220, 90], [246, 244, 230], [230, 90, 70]][(i + j) % 3]); }
+      if (i % 3 === 1) for (const sd of [-1, 1]) { const x = sd * wt * .5, y = yb - ht * .18; g.fillStyle = 'rgb(200,36,44)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 16, y - 10); g.lineTo(x - 16, y + 10); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 16, y - 10); g.lineTo(x + 16, y + 10); g.closePath(); g.fill(); g.fillRect(x - 4, y, 3, 20); g.fillRect(x + 1, y, 3, 18); g.fillStyle = 'rgb(140,20,30)'; g.fillRect(x - 3, y - 3, 6, 6); }
+      for (const sd of [-1, 1]) { const x = sd * (wt - 12), y = yb + 6; g.fillStyle = 'rgb(176,140,70)'; g.fillRect(x - 5, y - 3, 10, 4); g.fillStyle = 'rgb(242,238,226)'; g.fillRect(x - 3, y - 26, 6, 24); g.fillStyle = 'rgba(180,170,150,.7)'; g.fillRect(x + 1, y - 26, 2, 24); g.fillStyle = 'rgb(40,36,34)'; g.fillRect(x - .7, y - 30, 1.4, 4); } });
     wcTex(g, S.c.width, S.c.height, .22, .2); OCX.arbol = S; }
-  /* la nieve encima de cada capa */
-  { const S = spr(box, d), g = S.g; tiers.forEach(({ yb, wt, ht }, i) => { const sn = [[-wt * .85, yb - 2], [-wt * .45, yb - ht * .47], [0, yb - ht - 3], [wt * .45, yb - ht * .47], [wt * .85, yb - 2], [wt * .45, yb - ht * .32 + 6], [0, yb - ht * .66], [-wt * .5, yb - ht * .3 + 6]];
-      wcWash(g, wob(sn, 5, i + 70, .05, true, 8), [246, 250, 255], .95, { reserve: false, mode: 'source-over', amt: 2, seed: i + 9, edge: true, edgeA: .15, step: 8 }); g.fillStyle = 'rgba(170,196,226,.5)'; g.beginPath(); g.ellipse(wt * .3, yb - ht * .34, wt * .28, 5, -.3, 0, TAU); g.fill(); }); OCX.arbolN = S; }
+  /* la nieve: un ribete sobre el lomo de cada rama (a trozos), más en el lado de fuera */
+  { const S = spr(box, d), g = S.g; tiers.forEach((tr, i) => { const { yb, wt, ht } = tr; ramasDe(tr, i, 60).forEach((B, j) => { const P = rama(yb, ht, B), a = P[0], b = P[1], c = P[4], rr = mulberry32(i * 31 + j);
+        for (const [p0, p1] of [[a, b], [a, c]]) { const u0 = .3 + rr() * .2, u1 = .85 + rr() * .1, q0 = [lerp(p0[0], p1[0], u0), lerp(p0[1], p1[1], u0)], q1 = [lerp(p0[0], p1[0], u1), lerp(p0[1], p1[1], u1)], th = 5 + rr() * 5;
+          wcWash(g, wob([[q0[0], q0[1] - th * .6], [q1[0], q1[1] - th * .5], [q1[0] + 2, q1[1] + th * .4], [q0[0], q0[1] + th * .5]], 2.5, i * 7 + j, .07, true, 5), [246, 250, 255], .95, { reserve: false, mode: 'source-over', amt: 1.4, seed: i + j * 3, edge: true, edgeA: .12, step: 5 }); } }); }); OCX.arbolN = S; }
   /* chamuscado: la misma copa en carbón (lo que ya ha ardido mientras quema) */
-  { const S = spr(box, d), g = S.g; g.fillStyle = 'rgb(30,22,20)'; g.fillRect(-22, -190, 44, 196); tiers.forEach(({ yb, wt, ht }, i) => wcWash(g, wob(falda(0, yb, wt * .94, ht * .95, 90 + i), 7, i + 120, .05, true, 10), shc([40, 28, 24], (i % 3) * .05), .95, { reserve: false, mode: 'source-over', amt: 2.5, seed: i + 3, edge: true, edgeA: .5, step: 10 })); OCX.arbolC = S; }
+  { const S = spr(box, d), g = S.g; g.fillStyle = 'rgb(30,22,20)'; g.fillRect(-22, -190, 44, 196); tiers.forEach((tr, i) => ramasDe(tr, i, 60).forEach((B, j) => wcWash(g, wob(rama(tr.yb, tr.ht * .95, B), 6, i * 5 + j + 200, .05, true, 8), shc([40, 28, 24], ((i + j) % 3) * .05), .95, { reserve: false, mode: 'source-over', amt: 2.2, seed: i + j + 3, edge: true, edgeA: .5, step: 8 }))); OCX.arbolC = S; }
   /* el esqueleto negro: el tronco y las ramas peladas que cuelgan */
   { const S = spr(box, d), g = S.g, rr = mulberry32(1430); g.lineCap = 'round'; g.strokeStyle = 'rgb(26,20,20)';
     g.fillStyle = 'rgb(60,30,28)'; g.beginPath(); g.moveTo(-70, 4); g.lineTo(70, 4); g.lineTo(60, -60); g.lineTo(-60, -60); g.closePath(); g.fill();
@@ -265,7 +270,7 @@ function regaloPxOC(px, py, sc, tipo = 0, seed = 0) { ctx.save(); ctx.setTransfo
   ctx.restore(); }
 function regaloOC(x, y, z, k = 1, tipo = 0) { if (z - CAM.z < 20) return; const p = toPx(PJ(x, y, z)); regaloPxOC(p[0], p[1], PS(z) * U * k, tipo, hsh(Math.round(x * .1), Math.round(z * .03))); T0(); }
 /* la mano de un sprite (coronaTP): de lado, a ~60 % de su alto */
-function manoOC(id, f, x, y, z, o = {}) { const C = coronaTP(id, f, x, y, z, o), c = C.cell, sd = o.lado ?? (o.flip ? 1 : -1); return { x: C.x + sd * C.w * c * .44 + (o.dx ?? 0) * c, y: C.y + C.h * c * (o.alto ?? .62) + (o.dy ?? 0) * c, sc: c / ELENCO[id].cell }; }
+function manoOC(id, f, x, y, z, o = {}) { const C = coronaTP(id, f, x, y, z, o), c = C.cell, sd = o.lado ?? (o.flip ? -1 : 1); return { x: C.x + sd * C.w * c * .44 + (o.dx ?? 0) * c, y: C.y + C.h * c * (o.alto ?? .62) + (o.dy ?? 0) * c, sc: c / ELENCO[id].cell }; }
 function regaloManoOC(id, f, x, y, z, tipo = 0, o = {}) { if (z - CAM.z < 15) return; const M = manoOC(id, f, x, y, z, o); regaloPxOC(M.x, M.y + 7 * M.sc, M.sc * (o.k ?? 1), tipo, o.seed ?? hsh(tipo, 4)); T0(); }
 /* ===================================================================== LAS VELAS ===================================================================== */
 /* una llamita (vector) con la base en (px, py) px, alto h px; azul = la de la llama piloto; ojos: los del Octavo */
@@ -335,10 +340,10 @@ function pisadasFuegoOC(t, pts, o = {}) { const dur = o.dur ?? 2.4, k = o.k ?? 1
   for (let i = 0; i < pts.length; i++) { const [x, z, t0] = pts[i]; if (t < t0) continue; const one = () => { if (z - CAM.z < 20) return; const a = t - t0, p = PJ(x, -.4, z), s = PS(z), sd = i % 2 ? 1 : -1, r = 18 * s * k;
       ctx.save(); ctx.fillStyle = o.hielo ? `rgba(40,70,100,${.55 * clamp(1 - (a - dur) / 20)})` : 'rgba(110,96,92,.55)'; ctx.beginPath(); ctx.ellipse(p[0] + sd * 6 * s, p[1], r * 1.3, r * .45, 0, 0, TAU); ctx.fill(); ctx.fillStyle = o.hielo ? 'rgba(150,190,220,.35)' : 'rgba(70,60,60,.45)'; ctx.beginPath(); ctx.ellipse(p[0] + sd * 6 * s, p[1] - r * .1, r * .9, r * .28, 0, 0, TAU); ctx.fill(); ctx.restore();
       const kf = a < dur ? (1 - a / dur) * Math.min(1, a * 8) : 0; if (kf > .01) { fuegoGE(t, x + sd * 6, -1, z, 36 * k, 70 * k, kf * k, i * 3.1); LGF(p[0], p[1] - 22 * s * k, 34 * s * k, '255,150,60', .4 * kf); }
-      if (a > dur * .6 && a < dur + 3) humoGE(t, x, -4, z, 30 * k, 120 * k, .5 * Math.sin(clamp((a - dur * .6) / (dur * .4 + 3)) * PI), i + 300, [230, 234, 240], 3); };
+      if (a > dur * .6 && a < dur + 3) humoGE(t, x, -4, z, 18 * k, 70 * k, .3 * Math.sin(clamp((a - dur * .6) / (dur * .4 + 3)) * PI), i + 300, [230, 234, 240], 2); };
     if (o.put) o.put(z, one); else one(); } }
 /* un sprite chamuscado: hollín y brasas en la cola (o.lado ±1, por defecto detrás), y el humo que sube */
-function chamuscaOC(id, f, x, y, z, t, o = {}) { if (z - CAM.z < 15) return; const C = coronaTP(id, f, x, y, z, o), c = C.cell, k = clamp(o.k ?? 1), sd = o.lado ?? (o.flip ? -1 : 1), hx = C.x + sd * C.w * c * .42, hy = C.y + C.h * c * (1 - (o.alto ?? .32)); if (k < .01) return;
+function chamuscaOC(id, f, x, y, z, t, o = {}) { if (z - CAM.z < 15) return; const C = coronaTP(id, f, x, y, z, o), c = C.cell, k = clamp(o.k ?? 1), sd = o.lado ?? (o.flip ? 1 : -1), hx = C.x + sd * C.w * c * .42, hy = C.y + C.h * c * (1 - (o.alto ?? .32)); if (k < .01) return;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (let i = 0; i < 9; i++) { const dx = Math.round((hsh(i, 1) - .5) * 4) * c, dy = Math.round((hsh(i, 2) - .5) * 4) * c; ctx.fillStyle = `rgba(36,30,30,${.75 * k})`; ctx.fillRect(Math.round(hx + dx), Math.round(hy + dy), c, c); }
   for (let i = 0; i < 4; i++) { const on = Math.sin(t * (5 + i) + i * 2) > .1; if (!on) continue; ctx.fillStyle = `rgba(255,${120 + i * 20},40,${k})`; ctx.fillRect(Math.round(hx + (i - 1.5) * c * 1.5), Math.round(hy - c * (i % 2)), c, c); }
