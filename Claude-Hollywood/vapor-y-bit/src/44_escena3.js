@@ -3,6 +3,9 @@
    corre por la grava levantando piedras y hojas · sorbo que quema · saluda a Ramiro y sus patitos («Cuac.») ·
    el invernadero se revela enorme · su reflejo corre a su lado panel a panel · el riego empaña los vidrios ·
    sale hacia la cocina
+   drawParque(t, o): o.teo(t) · o.duck(t, i) · o.rings(t) · o.night. La pasada de calidad del decorado (césped, orilla, juncos, nenúfares,
+   bancos y faroles con volumen, hojas, bruma, el relieve del invernadero, las luces de noche) vive en 43_parque.js (parq*) y entra aquí
+   en el orden de siempre: nada cambia de sitio ni de firma.
    ===================================================================== */
 const S3 = { A: 123.6, END: 181.0 };
 /* recorrido de Teo: [t, x, modo] (modo: run, sip, stand, jog) */
@@ -42,10 +45,16 @@ function drawParque(t, o = {}) {
   for (let k = Math.floor((CAM.x - 4000) / 820); k * 820 < CAM.x + 4000; k++) { const x = k * 820 + 500 + hsh(k, 3) * 200; if (x > GH.x0 - 300 && x < GH.x1 + 300) continue; if (hsh(k, 4) < .45) bill(PKX.willows[((k % 3) + 3) % 3], x, 0, 1850 + hsh(k, 5) * 80, { rot: Math.sin(t * .5 + k) * .012, px: 0, py: 0 }); else bill(PKX.trees[((k % 4) + 4) % 4], x, 0, 1880 + hsh(k, 6) * 120, { k: .8 }); }
   ctx.fillStyle = N ? 'rgba(40,50,90,.25)' : 'rgba(240,244,236,.22)'; ctx.fillRect(-SW, -600, SW * 2, 1200);   // humedad de la mañana sobre lo lejano
   for (let k = Math.floor((CAM.x - 6000) / 2000); k * 2000 < CAM.x + 6000; k++) hplane(PKX.far, k * 2000, (k + 1) * 2000, PK.ZW, 1700, 0);
+  /* juncos en la orilla de enfrente (se mecen), delante de los sauces */
+  const juncoLejos = f => { for (let k = Math.floor((CAM.x - 3000) / 300); k * 300 < CAM.x + 3000; k++) { const x = k * 300 + 150 + hsh(k, 21) * 120; if (x < -880 || x > 4500 || hsh(k, 22) < .3) continue; f(PKX.juncos[((k % 3) + 3) % 3], x, 1768 + hsh(k, 23) * 24, k); } };
+  juncoLejos((S, x, z, k) => billViento(S, x, 6, z, t, { amp: 14, n: 4, k: .9 + hsh(k, 24) * .3 }));
   /* el estanque: espejo de sauces, árboles y rascacielos, roto por ondas */
   waterPlane(t, { pts: POND, y: 6, sky: N ? [[14, 20, 48], [40, 50, 90]] : [[160, 196, 222], [214, 228, 226]], tint: [120, 150, 130], tintA: .3, zg0: 900, zg1: 1600, rings: o.rings ? o.rings(t) : duckRings(t), glitter: !N,
-    refl: () => { billMirror(CAX.skyline, 0, 9000, .6, { y: 6 }); for (let k = Math.floor((CAM.x - 4000) / 820); k * 820 < CAM.x + 4000; k++) { const x = k * 820 + 500 + hsh(k, 3) * 200; if (x > 4500) continue; if (hsh(k, 4) < .45) billMirror(PKX.willows[((k % 3) + 3) % 3], x, 1850 + hsh(k, 5) * 80, .8, { y: 6 }); else billMirror(PKX.trees[((k % 4) + 4) % 4], x, 1880 + hsh(k, 6) * 120, .75, { y: 6, k: .8 }); }
+    refl: () => { billMirror(CAX.skyline, 0, 9000, .6, { y: 6 }); for (let k = Math.floor((CAM.x - 4000) / 820); k * 820 < CAM.x + 4000; k++) { const x = k * 820 + 500 + hsh(k, 3) * 200; if (x > 4500) continue; if (hsh(k, 4) < .45) parqEspejoVivo(PKX.willows[((k % 3) + 3) % 3], x, 1850 + hsh(k, 5) * 80, .8, t, { y: 6, amp: 6 }); else parqEspejoVivo(PKX.trees[((k % 4) + 4) % 4], x, 1880 + hsh(k, 6) * 120, .75, t, { y: 6, k: .8, amp: 5 }); }
+      juncoLejos((S, x, z, k) => parqEspejoVivo(S, x, z, .5, t, { y: 6, k: .9 + hsh(k, 24) * .3, n: 3, amp: 4 }));
       for (let i = 0; i < 3; i++) { const D = DUCK(t, i); pxReflect('ramiro', D.f, D.x, 0, D.z, t, { a: .4, flip: D.flip, amp: 1 }); } if (N) moonReflect(t); } });
+  /* nenúfares junto a las orillas y la bruma baja de la mañana sobre el agua */
+  parqNenufares(t); brumaSuelo(t, { x0: -1100, x1: 4700, z0: 860, z1: 1660 }, { a: N ? .05 : .075, n: 9, y: 6, col: N ? [150, 170, 210] : [236, 242, 240], seed: 5 });
   /* el invernadero: bóveda, pabellón central, muro de vidrio */
   if (CAM.x > GH.x0 - 3000) {
     const can = { T: PKX.ghCan, ux0: GH.x0, ux1: GH.x1 };
@@ -69,12 +78,18 @@ function drawParque(t, o = {}) {
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const x0 = k * 1200, x1 = x0 + 1200;
     hplane(PKX.bank, x0, x1, PK.Z1, x0 >= GH.x0 - 1200 && x0 < GH.x1 ? GH.z : PK.ZW, 0);
     hplane(PKX.path, x0, x1, PK.Z0, PK.Z1, 0); hplane(PKX.grass, x0, x1, 120, PK.Z0, 0); }
+  /* matas al viento en los bordes del camino, las piedras de la orilla y el relieve del invernadero (zócalo, columnas, cornisa, el cielo en el vidrio) */
+  parqMatas(t); parqPiedras();
+  if (CAM.x > GH.x0 - 3000 && CAM.x < GH.x1 + 3000) parqInvernaderoRelieve(t, N);
   /* komorebi en el camino (bajo los árboles) y arcoíris de los vidrios sobre la grava (junto al invernadero) */
   if (!N && (CAM.x < GH.x0 + 600 || CAM.x > GH.x1 - 300)) dapple(t, { x0: -2000, x1: GH.x0 - 100, z0: 150, z1: PK.ZW, y: 0 }, { a: .55, cell: 64, dens: .5 }), dapple(t, { x0: GH.x1 + 100, x1: 14000, z0: 150, z1: PK.ZW, y: 0 }, { a: .55, cell: 64, dens: .5 });
   if (!N && CAM.x > GH.x0 - 1200 && CAM.x < GH.x1 + 1200) { ctx.save(); ctx.globalCompositeOperation = 'screen'; for (let i = 0; i < 26; i++) { const x = GH.x0 + 60 + i * 140 + Math.sin(i * 2.3) * 40, z = 580 + hsh(i, 2) * 180, k = .5 + .5 * Math.sin(t * 1.5 + i * 1.9); if (k < .3) continue; const a = PJ(x, -.5, z), b = PJ(x + 70, -.5, z + 8), gr = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); for (const [s, c] of [[0, '255,60,60'], [.2, '255,170,40'], [.4, '255,250,80'], [.6, '80,230,120'], [.8, '80,140,255'], [1, '170,80,240']]) gr.addColorStop(s, `rgba(${c},${.45 * k})`); ctx.fillStyle = gr; const w = (b[0] - a[0]), hh = Math.max(1.5, 7 * PS(z) * .35); ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(-.12); ctx.fillRect(0, -hh, w, hh * 2); ctx.restore(); } ctx.restore(); }
   /* lista de profundidad */
-  for (let k = Math.floor((CAM.x - 3000) / 1800); k * 1800 < CAM.x + 3000; k++) { const x = k * 1800 + 700; if (x > GH.x0 - 300 && x < GH.x1 + 300) continue; put(700, () => bill(PKX.bench, x, 0, 700)); }
-  for (let k = Math.floor((CAM.x - 3000) / 1400); k * 1400 < CAM.x + 3000; k++) { const x = k * 1400 + 1100; put(720, () => { bill(PKX.lamp, x, 0, 720); if (N) lampNight(t, x, 720); }); }
+  for (let k = Math.floor((CAM.x - 3000) / 1800); k * 1800 < CAM.x + 3000; k++) { const x = k * 1800 + 700; if (x > GH.x0 - 300 && x < GH.x1 + 300) continue; put(700, () => parqBanco3D(x, 700)); }
+  for (let k = Math.floor((CAM.x - 3000) / 1400); k * 1400 < CAM.x + 3000; k++) { const x = k * 1400 + 1100; put(720, () => { caleSombraPie(x, 720, 24, .42); farola3D(t, x, 720, { h: 362, k: N ? 1 : 0, col: [30, 28, 30], luz: [255, 184, 96], rf: 210, glow: 60, vol: .1 }); if (N) lampNight(t, x, 720); }); }
+  /* juncos en nuestra orilla (lejos de donde nadan los patos y de donde duerme Ramiro) y las hojas que caen de los árboles del paseo */
+  for (let k = Math.floor((CAM.x - 2000) / 420); k * 420 < CAM.x + 2000; k++) { const x = k * 420 + 60 + hsh(k, 25) * 200; if (x < -860 || x > 4480 || (x > 1950 && x < 4200) || hsh(k, 26) < .25) continue; const z = 764 + hsh(k, 27) * 10; put(z, () => billViento(PKX.juncos[((k % 3) + 3) % 3], x, 0, z, t, { amp: 16, n: 6, k: .85 + hsh(k, 28) * .35 })); }
+  if (!N) parqHojas(t);
   for (let i = 0; i < 3; i++) { const D = DUCK(t, i); put(D.z, () => { const c = pxCell('ramiro', D.z, D.k), [fx, fy] = pxFoot(D.x, 0, D.z); pxBlit(elencoCanvas('ramiro', D.f), fx, fy + Math.round(D.bob) * c, c, { flip: D.flip, crop: 6 + 11 }); }); }
   if (!B.hide) put(B.z - .5, () => { const lit = N ? 0 : CAM.x < GH.x0 || B.x > GH.x1 ? dappleAt(B.x, B.z, t, { cell: 64, dens: .5 }) : .6; pxShadow('teo', B.x, B.z, B.y || 0); pxDraw('teo', B.f, B.x, B.y || 0, B.z, { flip: B.flip, lit: lit * .9 });
     const [fx, fy] = pxFoot(B.x, B.y || 0, B.z), c = pxCell('teo', B.z); if (B.f.cup) steamPixT(fx + (B.f.sip ? 7 : 9) * c, fy - (B.f.sip ? 28 : 24) * c, c, t);
@@ -84,7 +99,7 @@ function drawParque(t, o = {}) {
   for (let k = Math.floor((CAM.x - 2400) / 1500); k * 1500 < CAM.x + 2400; k++) { const x = k * 1500 + 400; if (x > GH.x0 + 400 && x < GH.x1 - 400) continue; put(330, () => bill(PKX.canopy[((k % 2) + 2) % 2], x, -560, 330, { rot: Math.sin(t * .6 + k) * .015, px: 0, py: 0 })); }
   put(620, () => drawGate(t));
   flush();
-  if (N) { parkNightPost(t, B); lightsComp(0); return; }
+  if (N) { parkNightPost(t, B); parqNocheLuces(t); lightsComp(0); return; }
   if (CAM.x < GH.x0 + 400 || CAM.x > GH.x1 - 200) godRays(t, [[CAM.x - 500, 900, 120, 1], [CAM.x + 200, 1000, 90, 2.3], [CAM.x + 700, 850, 140, 4.1], [CAM.x - 1100, 950, 100, 5.7]], { a: .09, dx: 300, y0: -900 });
   const sg = PJ(CAM.x - 900, -900, 3000); LGT(sg[0], sg[1], 1200 * PS(3000), '255,236,180', .4);
   lightsComp(0);
