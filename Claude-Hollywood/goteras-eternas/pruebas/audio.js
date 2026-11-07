@@ -9,7 +9,9 @@ function wav(chans, sr) { const n = chans[0].length, buf = Buffer.alloc(44 + n *
 (async () => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); const p = await b.newPage({ viewport: { width: 960, height: 540 } }); const errs = [];
   p.on('pageerror', e => errs.push('ERR ' + e.message));
   await p.goto('file://' + path.resolve(__dirname, '../dist/las-goteras-son-eternas.html') + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 180000 });
-  const test = await p.evaluate(() => window.__audioTest()); console.log('eventos', test.n, 'errores', test.errs.length, JSON.stringify(test.errs.slice(0, 6)));
+  /* por tandas, cada una en su contexto sin conexión: disparar miles de eventos a la vez en el contexto real tumba al navegador sin pantalla */
+  const test = await p.evaluate(() => { const errs = [], nuevo = () => auInit(new OfflineAudioContext(2, 22050 * 2, 22050)); nuevo(); const L = AU.EV; for (let i = 0; i < L.length; i += 300) { nuevo(); for (const [te, fn] of L.slice(i, i + 300)) { try { fn(1); } catch (e) { errs.push([te, String(e)]); } } }
+    for (let t = 0; t < FILM.DUR; t += 3) { if (t % 60 === 0) nuevo(); try { AU.sched = t - .1; auUpdate(t, true); } catch (e) { errs.push(['upd' + t, String(e)]); } } AU.ac = null; return { n: L.length, errs }; }); console.log('eventos', test.n, 'errores', test.errs.length, JSON.stringify(test.errs.slice(0, 6)));
   let secs; if (process.argv[2]) secs = [[+process.argv[2], +process.argv[3], 'tramo']]; else { const C = await p.evaluate(() => [FILM.CHAPTERS.map(c => c), FILM.DUR]); secs = C[0].map((c, i) => [c[0], (C[0][i + 1] || [C[1]])[0], c[1]]); }
   for (const [a, bb, nombre] of secs) { const dur = Math.min(bb - a, 120); if (dur < 3) continue; const sr = 22050;
     const n = await p.evaluate(([a, d, sr]) => window.__renderSong(a, d, sr), [a, dur, sr]); const peak = await p.evaluate(() => window.__songPeak), se = await p.evaluate(() => window.__songErr);
