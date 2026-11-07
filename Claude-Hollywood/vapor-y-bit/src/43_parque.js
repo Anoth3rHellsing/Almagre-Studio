@@ -4,6 +4,11 @@
      bancos y faroles junto al estanque (z 680) · estanque z 780…1700 (agua en y = 6) con patos · orilla y sauces
      en z 1800 · la ciudad en z 9000 · el Invernadero de Cristal y Hierro: muro de vidrio en z = 800, x 4800…8400,
      con el pabellón central más alto (x 6300…6900) y la bóveda curva que se va hacia atrás.
+   Pasada de calidad (nov. 2026): césped pintado pieza a pieza (matas, calvas, tréboles, flores, hojas, el atajo gastado), la orilla con
+     barro, piedras, raíces, juncos (billViento) y nenúfares (lejos de donde nadan los patos: x 1950…4200 queda libre), el reflejo vivo
+     de sauces y juncos en el agua, bancos (parqBanco3D) y faroles (farola3D) con volumen y sombra de contacto, hojas que caen, bruma baja
+     sobre el estanque, el invernadero con zócalo, columnas y cornisa en relieve y el cielo reflejado en el vidrio (reflejoVidrio); de
+     noche, los faroles con su charco y su cono (parqNocheLuces, después del velo). Nada se mueve de sitio ni cambia la firma de drawParque.
    ===================================================================== */
 const PK = { Z0: 440, Z1: 640, ZT: 540, ZW: 780, ZB: 1800, GH: { x0: 4800, x1: 8400, z: 800, h: 460, cx0: 6300, cx1: 6900, ch: 720 }, END: 9800 };
 const PKX = {};
@@ -86,11 +91,114 @@ function paintGreenhouseWall() {
   wcTex(g, T.c.width, T.c.height, .2, .2);
   return T;
 }
+/* ---------- la pasada de calidad (nov. 2026): césped pieza a pieza, la orilla, juncos, nenúfares, banco y farol con volumen,
+   el reflejo vivo del agua, el invernadero con relieve ---------- */
+/* césped: matGrass y, encima, calvas de tierra con piedritas (más junto al camino), matas más altas con su sombra, tréboles, margaritas,
+   dientes de león, hojas caídas y, si o.path, la franja gastada del atajo. o.shore = {h, top}: la orilla de barro con piedras y raíces
+   en la fila de arriba (top) o de abajo de la textura (el agua está en ese lado). */
+function parqCespedPaint(w, h, o = {}) {
+  const T = matGrass(w, h, { seed: o.seed ?? 81, c: o.c, d: o.d ?? .9 }), g = T.g, r = mulberry32((o.seed ?? 81) + 11);
+  for (let i = 0; i < (o.bare ?? Math.round(w * h / 45000)); i++) { const x = r() * w, y = o.bareY ? o.bareY[0] + r() * (o.bareY[1] - o.bareY[0]) : r() * h, rx = 14 + r() * 36, ry = rx * (.4 + r() * .4), P = pPolys([wob(ellP(x, y, rx, ry, 18), rx * .25, i + 3, .03)]);
+    g.fillStyle = cssc(pick3(r, [[132, 108, 76], [118, 96, 66], [146, 122, 88]])); g.fill(P); g.save(); g.clip(P); for (let k = 0; k < 14; k++) { g.fillStyle = `rgba(${r() < .5 ? '90,70,50' : '190,176,150'},${.3 + r() * .4})`; g.beginPath(); g.ellipse(x + (r() - .5) * rx * 2, y + (r() - .5) * ry * 2, .8 + r() * 2, .6 + r() * 1.2, r() * 3, 0, TAU); g.fill(); } g.restore();
+    g.strokeStyle = 'rgba(70,100,46,.6)'; g.lineWidth = .8; for (let k = 0; k < 10; k++) { const a = r() * TAU, px = x + Math.cos(a) * rx, py = y + Math.sin(a) * ry; g.beginPath(); g.moveTo(px, py); g.lineTo(px + (r() - .5) * 4, py - 3 - r() * 4); g.stroke(); } }   // calvas, con la hierba que las invade
+  for (let i = 0; i < w * h / 1800; i++) { const x = r() * w, y = r() * h, n = 5 + r() * 7, tall = r() < .25; g.fillStyle = 'rgba(40,70,30,.25)'; g.beginPath(); g.ellipse(x + 1.5, y + 1.5, 4 + (tall ? 3 : 0), 1.6, 0, 0, TAU); g.fill();
+    for (let k = 0; k < n; k++) { const a = -PI / 2 + (k / n - .5) * 2.2, L = (4 + r() * 5) * (tall ? 1.8 : 1), c = pick3(r, [[120, 160, 70], [150, 184, 84], [96, 140, 58], [176, 196, 96]]); g.strokeStyle = cssc(c, .9); g.lineWidth = .7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * L * .4, y + Math.sin(a) * L * .7, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); } }   // matas
+  for (let i = 0; i < w * h / 3000; i++) { const x = r() * w, y = r() * h; g.fillStyle = 'rgba(70,120,56,.8)'; for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; g.beginPath(); g.ellipse(x + Math.cos(a) * 1.4, y + Math.sin(a) * 1.4, 1.3, 1, a, 0, TAU); g.fill(); } }   // tréboles
+  for (let i = 0; i < w * h / 7000; i++) { const x = r() * w, y = r() * h, k = r(); if (k < .5) { g.fillStyle = 'rgb(250,248,236)'; for (let q = 0; q < 6; q++) { const a = q / 6 * TAU; g.beginPath(); g.ellipse(x + Math.cos(a) * 1.6, y + Math.sin(a) * 1.6, 1.1, .7, a, 0, TAU); g.fill(); } g.fillStyle = 'rgb(240,200,60)'; g.beginPath(); g.arc(x, y, .9, 0, TAU); g.fill(); } else if (k < .8) { g.fillStyle = 'rgb(246,214,60)'; g.beginPath(); g.arc(x, y, 1.8, 0, TAU); g.fill(); } else { g.fillStyle = 'rgba(240,240,236,.85)'; g.beginPath(); g.arc(x, y, 2.2, 0, TAU); g.fill(); g.fillStyle = 'rgba(200,200,190,.6)'; for (let q = 0; q < 8; q++) { const a = q / 8 * TAU; g.fillRect(x + Math.cos(a) * 2, y + Math.sin(a) * 2, .5, .5); } } }   // margaritas, dientes de león (flor y vilano)
+  for (let i = 0; i < w * h / 2500; i++) { const x = r() * w, y = r() * h, s = 2.5 + r() * 3, c = pick3(r, [[204, 140, 52], [186, 96, 40], [220, 176, 70], [160, 80, 40]]); g.save(); g.translate(x, y); g.rotate(r() * TAU); g.fillStyle = cssc(c, .9); g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * .55, s, 0); g.quadraticCurveTo(0, s * .55, -s, 0); g.fill(); g.strokeStyle = cssc(shc(c, -.35), .6); g.lineWidth = .3; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s, 0); g.stroke(); g.restore(); }   // hojas caídas
+  if (o.path) { g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgb(176,150,104)'; for (let k = 0; k < 5; k++) { g.globalAlpha = .05; g.lineWidth = o.path[1] * (1 - k * .15); g.beginPath(); g.moveTo(-20, o.path[0]); g.lineTo(w + 20, o.path[0]); g.stroke(); } g.restore(); }   // el atajo
+  if (o.shore) parqOrillaTex(g, w, h, o.shore, r);
+  wcTex(g, T.c.width, T.c.height, .2, .2); return T;
+}
+/* la orilla pintada en la textura del césped (S.h de alto; S.top: en la fila de arriba, si no en la de abajo): barro oscuro y húmedo,
+   piedras con sombra y brillo, raíces que bajan al agua, hierba que se asoma y la lámina de agua que lame el barro */
+function parqOrillaTex(g, w, h, S, r) {
+  const H_ = S.h ?? 26, top = S.top !== false; g.save(); if (!top) { g.translate(0, h); g.scale(1, -1); }
+  const gr = g.createLinearGradient(0, 0, 0, H_); gr.addColorStop(0, 'rgba(58,44,32,.95)'); gr.addColorStop(.45, 'rgba(96,76,54,.7)'); gr.addColorStop(1, 'rgba(96,76,54,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, H_);
+  for (let i = 0; i < w / 2; i++) { g.fillStyle = `rgba(${r() < .5 ? '40,30,24' : '150,130,100'},${r() * .3})`; g.fillRect(r() * w, Math.pow(r(), 1.5) * H_, 1, 1); }
+  for (let i = 0; i < w / 9; i++) { const x = r() * w, y = 2 + Math.pow(r(), 1.6) * (H_ - 6), rr = 1.2 + Math.pow(r(), 2) * 5, c = shc(pick3(r, [[150, 142, 128], [120, 112, 100], [176, 166, 150], [96, 92, 88]]), (r() - .5) * .2); g.fillStyle = 'rgba(30,24,18,.45)'; g.beginPath(); g.ellipse(x + rr * .3, y + rr * .45, rr * 1.05, rr * .7, 0, 0, TAU); g.fill(); g.fillStyle = cssc(c); g.beginPath(); g.ellipse(x, y, rr, rr * .72, r() * 3, 0, TAU); g.fill(); if (rr > 2) { g.fillStyle = 'rgba(255,250,240,.4)'; g.beginPath(); g.ellipse(x - rr * .3, y - rr * .25, rr * .35, rr * .22, 0, 0, TAU); g.fill(); } }
+  for (let i = 0; i < w / 60; i++) { const x = r() * w; g.strokeStyle = 'rgba(70,52,36,.8)'; g.lineWidth = 1.2 + r(); g.beginPath(); g.moveTo(x, H_ * .6 + r() * H_ * .4); g.bezierCurveTo(x + 10, H_ * .4, x + 20 + r() * 20, H_ * .3, x + 40 + r() * 30, 2 + r() * 6); g.stroke(); }
+  for (let i = 0; i < w / 3; i++) { const x = r() * w, y0 = 6 + r() * 14, L = 5 + r() * 10; g.strokeStyle = cssc(pick3(r, [[96, 140, 58], [130, 164, 70], [80, 120, 50]]), .9); g.lineWidth = .8; g.beginPath(); g.moveTo(x, y0 + L); g.quadraticCurveTo(x + (r() - .5) * 4, y0 + L * .4, x + (r() - .5) * 8, y0 - L * .2); g.stroke(); }
+  g.fillStyle = 'rgba(230,240,240,.35)'; for (let x = 0; x < w; x += 3) g.fillRect(x, 0, 2, 1.2);
+  g.restore();
+}
+/* un manojo de juncos y espadañas (se mece con billViento) */
+function parqJuncoPaint(seed) { const S = spr([-44, -160, 44, 6], 1.6), g = S.g, r = mulberry32(seed); g.lineCap = 'round';
+  g.fillStyle = 'rgba(60,46,34,.45)'; g.beginPath(); g.ellipse(0, 1, 24, 4, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 15; i++) { const x0 = (r() - .5) * 40, L = 80 + r() * 66, lean = (r() - .5) * 44, c = pick3(r, [[96, 140, 60], [120, 160, 70], [80, 120, 54], [150, 170, 80], [170, 150, 70]]); g.strokeStyle = cssc(c); g.lineWidth = 1.6 + r() * 1.3; g.beginPath(); g.moveTo(x0, 0); g.quadraticCurveTo(x0 + lean * .3, -L * .55, x0 + lean, -L); g.stroke();
+    const k = r(); if (k < .4) { const tx = x0 + lean, ty = -L; g.strokeStyle = cssc(c); g.lineWidth = 1; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + lean * .05, ty - 12); g.stroke(); g.fillStyle = 'rgb(96,60,36)'; g.beginPath(); g.ellipse(tx, ty + 9, 2.4, 10, lean * .008, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,240,200,.5)'; g.beginPath(); g.ellipse(tx - .8, ty + 7, .8, 6, 0, 0, TAU); g.fill(); }   // espadaña
+    else if (k < .6) for (let q = 0; q < 3; q++) { const u = .45 + q * .17, px = x0 + lean * u * u, py = -L * u; g.strokeStyle = cssc(c); g.lineWidth = 1.1; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + 8, py - 10, px + 14 + r() * 8, py - 4 - r() * 14); g.stroke(); } }
+  wcTex(g, S.c.width, S.c.height, .2, .2); return S; }
+/* nenúfares: dónde están (lejos de donde nadan los patos y de donde duerme Ramiro) y cómo se pintan (hoja con su muesca, alguna flor) */
+const PQNEN = (() => { const o = [], r = mulberry32(93); for (const [x0, x1, z0, z1] of [[-800, 1800, 806, 900], [4160, 4480, 820, 930], [-800, 4400, 1500, 1690]]) { const n = Math.round((x1 - x0) / 110); for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (r() < .5) continue; o.push([x, z, 13 + r() * 13, r() * TAU, r() < .22]); } } return o; })();
+function parqNenufares(t) {
+  for (const [x, z, R, a0, fl] of PQNEN) { if (Math.abs(x - CAM.x) > 2600) continue; const y = 5.4 + Math.sin(t * .9 + x * .013) * .5, pts = []; for (let k = 0; k <= 14; k++) { const a = a0 + .3 + k / 14 * (TAU - .6); pts.push([x + Math.cos(a) * R, y, z + Math.sin(a) * R * .9]); } pts.push([x, y, z]);
+    const P = poly3(pts); if (!P) continue; ctx.fillStyle = `rgb(${70 + (R * 7 | 0) % 30},${120 + (R * 13 | 0) % 40},${56 + (R * 5 | 0) % 20})`; ctx.fill(P); ctx.strokeStyle = 'rgba(200,230,170,.5)'; ctx.lineWidth = Math.max(.6, .9 * PS(z)); ctx.stroke(P);
+    if (fl) { const c = PJ(x, y - 4, z - 2), s = PS(z); ctx.fillStyle = 'rgb(246,210,220)'; for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; ctx.beginPath(); ctx.ellipse(c[0] + Math.cos(a) * 4 * s, c[1] + Math.sin(a) * 2.6 * s, 3.4 * s, 1.8 * s, a, 0, TAU); ctx.fill(); } ctx.fillStyle = 'rgb(250,220,80)'; ctx.beginPath(); ctx.arc(c[0], c[1], 1.6 * s, 0, TAU); ctx.fill(); } }
+}
+/* piedras de la orilla con volumen (sombra, cuerpo y brillo), en la franja de barro antes del agua */
+function parqPiedras() {
+  for (let k = Math.floor((CAM.x - 2000) / 70); k * 70 < CAM.x + 2000; k++) { const h = hsh(k, 17); if (h < .45) continue; const x = k * 70 + h * 50, z = 752 + hsh(k, 18) * 26, R = 4 + hsh(k, 19) * 9, rz = R * .62; if (x < -880 || x > 4560) continue;
+    const S = poly3(ellP(x + R * .25, z - rz * .4, R * 1.1, rz * .9, 12).map(([px, pz]) => [px, -.1, pz])); if (!S) continue; ctx.fillStyle = 'rgba(30,24,18,.4)'; ctx.fill(S);
+    const B = poly3(ellP(x, z, R, rz, 12).map(([px, pz]) => [px, -R * .35, pz])); if (B) { const c = mixc([150, 142, 128], [110, 104, 96], hsh(k, 20)); ctx.fillStyle = cssc(c); ctx.fill(B); const T_ = poly3(ellP(x - R * .25, z + rz * .25, R * .45, rz * .4, 8).map(([px, pz]) => [px, -R * .5, pz])); if (T_) { ctx.fillStyle = cssc(shc(c, .3), .8); ctx.fill(T_); } } }
+}
+/* el banco de hierro fundido con listones de madera, con volumen: pies de fundición, listones (cajas con su tabla húmeda de rocío arriba),
+   respaldo inclinado, travesaño, y la sombra de contacto que lo pega al césped. Ocupa x ± 94, z ± 20 (el respaldo hasta z + 30) */
+function parqListonPaint() { const T = tex(188, 8, 2.2), g = T.g, r = mulberry32(7); g.fillStyle = 'rgb(112,76,50)'; g.fillRect(0, 0, 188, 8); for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(${r() < .5 ? '70,46,32' : '150,110,76'},${.25 + r() * .3})`; g.lineWidth = .5 + r(); const y = r() * 8; g.beginPath(); g.moveTo(r() * 40, y); g.lineTo(188 - r() * 40, y + (r() - .5) * 2); g.stroke(); } g.fillStyle = 'rgba(255,240,220,.18)'; g.fillRect(0, 0, 188, 1); g.fillStyle = 'rgba(40,24,16,.35)'; g.fillRect(0, 7, 188, 1);
+  for (let i = 0; i < 90; i++) { const x = r() * 188, y = 1 + r() * 6; g.fillStyle = 'rgba(230,244,250,.85)'; g.beginPath(); g.arc(x, y, .5 + r() * .9, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(x - .2, y - .3, .4, .4); }   // gotas de rocío
+  return T; }
+function parqBanco3D(x, z) {
+  if (z - CAM.z < 40) return; const iron = [30, 28, 30], wood = [112, 76, 50];
+  sombraContacto(x - 92, x + 92, z - 20, z + 24, { r: 18, a: .42 });
+  /* respaldo: tres listones inclinados hacia atrás, de lejos a cerca */
+  for (let i = 2; i >= 0; i--) { const u0 = i / 3, u1 = u0 + .27, y0 = lerp(-50, -88, u0), y1 = lerp(-50, -88, u1), z0 = lerp(z + 20, z + 30, u0), z1 = lerp(z + 20, z + 30, u1); const P = poly3([[x - 94, y0, z0], [x + 94, y0, z0], [x + 94, y1, z1], [x - 94, y1, z1]]); if (P) { ctx.fillStyle = cssc(shc(wood, -.06 + i * .05)); ctx.fill(P); } const E = poly3([[x - 94, y1, z1], [x + 94, y1, z1], [x + 94, y1 - 1.2, z1 + 2.6], [x - 94, y1 - 1.2, z1 + 2.6]]); if (E) { ctx.fillStyle = cssc(shc(wood, .3)); ctx.fill(E); } }
+  for (const sx of [-1, 1]) { const px = x + sx * 86; cil3([px, -46, z + 18], [px, -90, z + 31], 2.6, iron, { shine: .45 }); }   // montantes del respaldo
+  for (const sx of [-1, 1]) { const px = x + sx * 86; box3({ x0: px - 4, x1: px + 4, y0: -44, y1: 0, z0: z - 16, z1: z + 16 }, { front: shc(iron, .12), left: shc(iron, -.1), right: shc(iron, -.1), top: shc(iron, .3) }); box3({ x0: px - 7, x1: px + 7, y0: -4, y1: 0, z0: z - 18, z1: z + 18 }, { front: shc(iron, .05), top: shc(iron, .2), left: shc(iron, -.15), right: shc(iron, -.15) }); }   // pies de fundición
+  cil3([x - 82, -10, z], [x + 82, -10, z], 1.8, iron, { shine: .4 });   // el travesaño
+  for (let i = 3; i >= 0; i--) { const z0 = z - 18 + i * 9.4; box3({ x0: x - 94, x1: x + 94, y0: -44, y1: -40, z0, z1: z0 + 8 }, { front: shc(wood, -.3), top: PKX.liston, left: shc(wood, -.2), right: shc(wood, -.2) }); }   // listones del asiento
+}
+/* el reflejo de un sprite en el agua, vivo: en tiras que se mecen más cuanto más lejos del borde (los sauces y los juncos respiran) */
+function parqEspejoVivo(S, x, z, a, t, o = {}) {
+  const s = PS(z) * (o.k ?? 1), p = PJ(x, o.y || 0, z), b = S.box, n = o.n ?? 10; if (p[0] + b[2] * s < -SW / 2 || p[0] + b[0] * s > SW / 2) return;
+  const hh = S.c.height, H_ = (b[3] - b[1]) * s, wd = (b[2] - b[0]) * s, amp = (o.amp ?? 5) * s; ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(1, -1); ctx.globalAlpha = a;
+  for (let i = 0; i < n; i++) { const v0 = i / n, dx = Math.sin(t * 1.4 + i * 1.3 + x * .004) * amp * (1 - v0) + Math.sin(t * 2.3 + i * .7) * amp * .3; ctx.drawImage(S.c, 0, v0 * hh, S.c.width, hh / n + .6, b[0] * s + dx, b[1] * s + v0 * H_, wd, H_ / n + .6); }
+  ctx.restore();
+}
+/* hojas que caen bajo los árboles del paseo (cajas fijas al mundo, para que no viajen con la cámara) y matas de hierba al viento
+   en los bordes del camino de grava */
+function parqHojas(t) { for (let k = Math.floor((CAM.x - 1800) / 1800); k * 1800 < CAM.x + 1800; k++) { const x0 = k * 1800; if (x0 + 1800 > PK.GH.x0 - 200 && x0 < PK.GH.x1 + 200) continue; hojasPut(t, { x0, x1: x0 + 1800, y0: -640, y1: 0, z0: 300, z1: 720 }, { n: 7, seed: k + 20, vel: 26, wx: 50, cols: [[196, 140, 52], [176, 96, 40], [214, 176, 70], [120, 140, 60], [150, 70, 40]] }); } }
+function parqMatas(t) { for (let k = Math.floor((CAM.x - 1700) / 600); k * 600 < CAM.x + 1700; k++) { const x0 = k * 600; hierbaViento(t, x0, x0 + 600, PK.Z0 - 6, { n: 5, h: 16, dz: 10, seed: k + 40 }); hierbaViento(t, x0, x0 + 600, PK.Z1 + 8, { n: 5, h: 20, dz: 12, seed: k + 80, cols: [[96, 140, 58], [120, 160, 66], [150, 176, 80], [170, 160, 80]] }); } }
+/* el invernadero por fuera, con relieve: el zócalo de sillería con volumen y su sombra en la hierba, las columnas de hierro por delante
+   del vidrio (las gruesas con capitel y basa) con la sombra que echan en el cristal, la cornisa de hierro, y el reflejo del cielo en cada
+   columna de paneles según el ángulo (reflejoVidrio) */
+function parqInvernaderoRelieve(t, N) {
+  const GH = PK.GH, z = GH.z, iron = N ? [24, 32, 32] : [36, 48, 46], near = x => Math.abs(x - CAM.x) < 2800;
+  rinconSombra([GH.x0, z - 12], [GH.x1, z - 12], { y: 0, h: 0, d: 34, a: .3 });
+  box3({ x0: GH.x0, x1: GH.x1, y0: -60, y1: 0, z0: z - 12, z1: z }, { front: PKX.zocalo, top: [176, 168, 150], left: [128, 120, 106], right: [128, 120, 106] });
+  for (const [x0, x1, y] of [[GH.x0, GH.cx0, -GH.h], [GH.cx1, GH.x1, -GH.h], [GH.cx0, GH.cx1, -GH.ch]]) box3({ x0, x1, y0: y - 12, y1: y, z0: z - 16, z1: z }, { front: shc(iron, .08), bottom: shc(iron, -.35), left: shc(iron, -.2), right: shc(iron, -.2) });   // la cornisa-canalón
+  for (let x = GH.x0; x <= GH.x1; x += 120) { if (!near(x)) continue; const i = Math.round((x - GH.x0) / 120), thick = i % 4 === 0, central = x >= GH.cx0 && x <= GH.cx1, top = central ? -GH.ch : -GH.h, w = thick ? 7 : 3, d = thick ? 14 : 6;
+    const Sh = poly3([[x + w, top, z], [x + w + d * .7, top + d * .5, z], [x + w + d * .7, -60, z], [x + w, -60, z]]); if (Sh) { ctx.fillStyle = 'rgba(16,28,28,.26)'; ctx.fill(Sh); }   // la sombra en el vidrio
+    box3({ x0: x - w, x1: x + w, y0: top - 2, y1: -60, z0: z - d, z1: z }, { front: shc(iron, .1), left: shc(iron, -.22), right: shc(iron, -.26) });
+    if (thick) { box3({ x0: x - w - 5, x1: x + w + 5, y0: top + 22, y1: top + 30, z0: z - d - 4, z1: z }, { front: shc(iron, .2), left: shc(iron, -.1), right: shc(iron, -.1), bottom: shc(iron, -.3) }); box3({ x0: x - w - 4, x1: x + w + 4, y0: -72, y1: -60, z0: z - d - 3, z1: z }, { front: shc(iron, .05), top: shc(iron, .3), left: shc(iron, -.12), right: shc(iron, -.12) }); } }
+  if (!N) for (let x = GH.x0; x < GH.x1; x += 120) { if (!near(x)) continue; const central = x >= GH.cx0 && x < GH.cx1, top = central ? -GH.ch : -GH.h; reflejoVidrio([[x, top, z], [x + 120, top, z], [x + 120, -60, z], [x, -60, z]], { sky: [206, 222, 232], band: .22 + hsh(x, 3) * .55, a: .75 }); }
+}
+/* de noche, después del velo: el charco de luz de cada farol en el suelo, el cristal encendido y el cono en el aire (conoVol, con los
+   volúmenes que farola3D registró en el cuadro) */
+function parqNocheLuces(t) {
+  for (let k = Math.floor((CAM.x - 3000) / 1400); k * 1400 < CAM.x + 3000; k++) { const x = k * 1400 + 1100, z = 720; if (z - CAM.z < 40) continue; const c = PJ(x, -.4, z), s = PS(z), rx = 230 * s, ry = rx * clamp((0 - CAM.y) / Math.max(60, z - CAM.z) * 1.05, .06, 1); if (c[0] + rx < -SW / 2 || c[0] - rx > SW / 2) continue;
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], rx); g.addColorStop(0, 'rgba(255,190,110,.34)'); g.addColorStop(.5, 'rgba(255,180,100,.16)'); g.addColorStop(1, 'rgba(255,180,100,0)'); ctx.fillStyle = g; ctx.translate(c[0], c[1]); ctx.scale(1, ry / rx); ctx.translate(-c[0], -c[1]); ctx.fillRect(c[0] - rx, c[1] - rx, rx * 2, rx * 2); ctx.restore();
+    const q = PJ(x, -340, z); ctx.fillStyle = 'rgba(255,236,190,.9)'; ctx.fillRect(q[0] - 7 * s, q[1] - 10 * s, 14 * s, 20 * s); }
+  for (const L of VOLS) conoVol(L);
+}
 function paintParkSky() { const c = mk(1400, 900), g = c.getContext('2d'), r = mulberry32(29), gr = g.createLinearGradient(0, 0, 0, 900); gr.addColorStop(0, 'rgb(120,170,214)'); gr.addColorStop(.55, 'rgb(206,226,232)'); gr.addColorStop(1, 'rgb(252,236,200)'); g.fillStyle = gr; g.fillRect(0, 0, 1400, 900); for (let i = 0; i < 12; i++) wcWash(g, ellP(r() * 1400, 60 + r() * 380, 100 + r() * 200, 16 + r() * 18, 24), [250, 248, 244], .55, { reserve: false, mode: 'source-over', amt: 8, seed: i, edge: false }); return { c }; }
 function parquePaint() {
-  PKX.sky = paintParkSky(); PKX.path = matGravel(1200, 200, { seed: 71 }); PKX.grass = matGrass(1200, 300, { seed: 81 }); PKX.bank = matGrass(1200, 140, { seed: 82, c: [100, 140, 70] }); PKX.far = matGrass(2000, 200, { seed: 83, c: [110, 150, 76] });
+  PKX.sky = paintParkSky(); PKX.path = matGravel(1200, 200, { seed: 71 });
+  /* césped delante (calvas junto al camino, arriba de la textura), la orilla (barro y piedras arriba, donde empieza el agua; calvas
+     junto al camino, abajo) y la orilla de enfrente (el agua abajo) */
+  PKX.grass = parqCespedPaint(1200, 300, { seed: 81, bareY: [0, 90], bare: 7 }); PKX.bank = parqCespedPaint(1200, 140, { seed: 82, c: [100, 140, 70], shore: { h: 26, top: true }, bareY: [100, 140], bare: 6, path: [96, 70] }); PKX.far = parqCespedPaint(2000, 200, { seed: 83, c: [110, 150, 76], shore: { h: 22, top: false }, bare: 5 });
   PKX.willows = [paintWillow(11), paintWillow(12), paintWillow(13)]; PKX.trees = [paintParkTree(21), paintParkTree(22, { autumn: true }), paintParkTree(23), paintParkTree(24, { w: 900 })];
   PKX.canopy = [paintCanopy(31), paintCanopy(32)]; PKX.fg = [paintPlantsFG(41), paintPlantsFG(42), paintPlantsFG(43)]; PKX.bench = paintBench(); PKX.lamp = paintLampPark();
+  PKX.liston = parqListonPaint(); PKX.juncos = [parqJuncoPaint(51), parqJuncoPaint(52), parqJuncoPaint(53)]; PKX.zocalo = texShade(matAshlar(PK.GH.x1 - PK.GH.x0, 60, { seed: 123, c: [186, 176, 158], bw: 90, bh: 29, d: .7 }), [70, 90, 80], .12);
   PKX.gh = paintGreenhouseWall(); PKX.ghCan = paintGhCanopy();
 }
 /* el follaje que se ve a través del techo: copas, frondas de palmera y enredaderas pegadas al vidrio, con huecos

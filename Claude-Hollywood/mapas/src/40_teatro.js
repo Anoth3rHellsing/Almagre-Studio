@@ -40,48 +40,118 @@ function teDamask(w, h, seed, base) {
   g.fillStyle = 'rgba(30,10,10,.5)'; g.fillRect(0, h - 60, w, 60); g.fillStyle = 'rgb(196,150,70)'; g.fillRect(0, h - 64, w, 6); g.fillRect(0, 0, w, 6);   // zócalo y moldura
   return T;
 }
-function teCarpet(w, h) { const T = tex(w, h, .6), g = T.g, r = mulberry32(901); g.fillStyle = 'rgb(120,28,40)'; g.fillRect(0, 0, w, h);
-  for (let y = 0; y < h; y += 60) for (let x = 0; x < w; x += 60) { g.strokeStyle = 'rgba(214,160,80,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 30, y + 10); g.lineTo(x + 50, y + 30); g.lineTo(x + 30, y + 50); g.lineTo(x + 10, y + 30); g.closePath(); g.stroke(); }
-  for (let i = 0; i < w * h / 300; i++) { g.fillStyle = `rgba(0,0,0,${r() * .12})`; g.fillRect(r() * w, r() * h, 2, 2); } return T; }
-function teBoards(w, h) { const T = tex(w, h, .7), g = T.g, r = mulberry32(902); for (let x = 0; x < w; x += 24) { const c = shc([110, 76, 50], (r() - .5) * .25); g.fillStyle = cssc(c); g.fillRect(x, 0, 24, h); g.fillStyle = 'rgba(30,18,10,.6)'; g.fillRect(x, 0, 1.4, h); for (let y = r() * 200; y < h; y += 180 + r() * 200) g.fillRect(x, y, 24, 1.2); }
-  for (let i = 0; i < 60; i++) { g.fillStyle = cssc(pick3(r, [[250, 210, 60], [240, 240, 240], [90, 200, 250], [240, 90, 90]]), .7); g.fillRect(r() * w, r() * h, 10, 2.5); }   // marcas de cinta de los ensayos
+/* una moldura dorada pintada en una textura (de x a x + w, alto h): bisel claro arriba, oro en medio, sombra abajo */
+function teGoldBand(g, x, y, w, h) { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgb(250,224,150)'); gr.addColorStop(.45, 'rgb(200,152,70)'); gr.addColorStop(1, 'rgb(120,82,32)'); g.fillStyle = gr; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y + 1, w, 1); g.fillStyle = 'rgba(40,20,0,.45)'; g.fillRect(x, y + h - 1.2, w, 1.2); }
+/* la pared de la sala: papel de damasco rojo con el motivo en oro viejo (matWallpaper), zócalo de madera con cuarterones, las molduras doradas
+   y el desgaste de cien años de estrenos: oclusión en los bordes, roces a la altura de los hombros, mugre abajo y polvo arriba */
+function teWallPaint(w, h, seed, base) {
+  const T = matWallpaper(w, h, { seed, c: base, ink: [206, 160, 84], motif: 'damasco', cell: 58, roll: 106, a: .5, d: .9 }), g = T.g, r = mulberry32(seed + 3), zh = 90, y0 = h - zh;
+  const gz = g.createLinearGradient(0, y0, 0, h); gz.addColorStop(0, 'rgb(84,46,32)'); gz.addColorStop(1, 'rgb(58,30,22)'); g.fillStyle = gz; g.fillRect(0, y0, w, zh);
+  for (let x = 0; x < w; x += 160) { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x + 12, y0 + 14, 136, 58); g.fillStyle = 'rgb(94,54,38)'; g.fillRect(x + 16, y0 + 18, 128, 50); g.fillStyle = 'rgba(255,220,180,.16)'; g.fillRect(x + 16, y0 + 18, 128, 1.6); g.fillRect(x + 16, y0 + 18, 1.6, 50); g.fillStyle = 'rgba(0,0,0,.32)'; g.fillRect(x + 16, y0 + 66.5, 128, 1.6); }
+  for (let i = 0; i < w * zh / 260; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,220,180' : '20,10,8'},${r() * .12})`; g.fillRect(r() * w, y0 + r() * zh, 2 + r() * 20, .7); }
+  teGoldBand(g, 0, y0 - 8, w, 8); teGoldBand(g, 0, 0, w, 9);
+  texDesgaste(T, { seed: seed + 5, ao: [50, 26, 36, 36], aoA: .38, mugre: 46, mugreA: .3, polvo: 70, polvoA: .1, rozaduras: { y: h - 150, h: 34, n: Math.round(w / 9) }, manchas: 6, manchaR: 46, manchaCol: [80, 40, 40], grano: .1 });
+  return T;
+}
+/* la moqueta: tejido con su dibujo de rombos, el pasillo central con cenefa de oro gastado por el medio, el desgaste delante de cada fila
+   (donde van los pies) y alguna mancha de refresco */
+function teCarpet(w, h) { const T = tex(w, h, .7), g = T.g, r = mulberry32(901); g.fillStyle = 'rgb(118,26,40)'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(${y % 6 ? '255,200,200' : '40,0,10'},.05)`; g.fillRect(0, y, w, 1.2); }
+  for (let y = 0; y < h; y += 60) for (let x = 0; x < w; x += 60) { g.strokeStyle = 'rgba(214,160,80,.28)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 30, y + 10); g.lineTo(x + 50, y + 30); g.lineTo(x + 30, y + 50); g.lineTo(x + 10, y + 30); g.closePath(); g.stroke(); g.fillStyle = 'rgba(214,160,80,.22)'; g.beginPath(); g.arc(x + 30, y + 30, 4, 0, TAU); g.fill(); g.fillStyle = 'rgba(214,160,80,.16)'; g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill(); }
+  const ax0 = w * (1720 / 3800), ax1 = w * (2080 / 3800);   // el pasillo (x −180…180) en un suelo de −1900…1900
+  g.fillStyle = 'rgb(96,18,30)'; g.fillRect(ax0, 0, ax1 - ax0, h); for (const x of [ax0 + 6, ax1 - 10]) { g.fillStyle = 'rgb(206,160,84)'; g.fillRect(x, 0, 4, h); g.fillStyle = 'rgba(206,160,84,.5)'; g.fillRect(x + (x < w / 2 ? 7 : -4), 0, 1.5, h); }
+  for (let y = 20; y < h; y += 40) { g.fillStyle = 'rgba(206,160,84,.35)'; g.beginPath(); g.moveTo(w / 2, y - 8); g.lineTo(w / 2 + 8, y); g.lineTo(w / 2, y + 8); g.lineTo(w / 2 - 8, y); g.closePath(); g.fill(); }
+  g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgb(176,96,96)'; for (let k = 0; k < 5; k++) { g.globalAlpha = .05; g.lineWidth = (ax1 - ax0) * (.8 - k * .12); g.beginPath(); g.moveTo(w / 2, -20); g.lineTo(w / 2, h + 20); g.stroke(); } g.restore();
+  const V = z => (1160 - z) / 1460 * h; for (const z of TE.ROWS) { const y = V(z - 38), gr = g.createLinearGradient(0, y - 10, 0, y + 10); gr.addColorStop(0, 'rgba(40,10,14,0)'); gr.addColorStop(.5, 'rgba(40,10,14,.3)'); gr.addColorStop(1, 'rgba(40,10,14,0)'); g.fillStyle = gr; g.fillRect(0, y - 10, w, 20); }
+  for (let i = 0; i < w * h / 300; i++) { g.fillStyle = `rgba(0,0,0,${r() * .12})`; g.fillRect(r() * w, r() * h, 2, 2); }
+  texDesgaste(T, { seed: 906, ao: [0, 0, 60, 60], aoA: .4, manchas: 10, manchaR: 26, manchaCol: [60, 20, 20], grano: .15 });
   return T; }
-/* el telón: una tela de terciopelo con pliegues verticales (se pinta con luz y sombra en cada cuadro) */
-function teVelvet() { const T = tex(400, 400, 1), g = T.g, r = mulberry32(903); g.fillStyle = 'rgb(150,20,34)'; g.fillRect(0, 0, 400, 400); for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${r() < .5 ? '60,0,10' : '255,120,130'},${r() * .06})`; g.fillRect(r() * 400, r() * 400, 1, 3); } return T; }
+/* las tablas del escenario: cada tabla con su veta (woodGrain) y su testa, rozaduras de los ensayos, polvo pisado y las marcas de cinta de colores */
+function teBoards(w, h) { const T = tex(w, h, .7), g = T.g, r = mulberry32(902); g.fillStyle = 'rgb(40,26,18)'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 24) { let y = -r() * 300; while (y < h) { const L = 220 + r() * 260, c = shc([112, 78, 50], (r() - .5) * .22); g.save(); g.translate(x + 23.2, Math.max(0, y)); g.rotate(PI / 2); woodGrain(g, 0, 0, Math.min(y + L, h) - Math.max(0, y) - 1.4, 22.4, c, r, { gap: 1.6, wave: 1.4, nk: 1 }); g.restore(); g.fillStyle = 'rgba(255,230,200,.12)'; g.fillRect(x + 1, Math.max(0, y), 1, L); y += L; } g.fillStyle = 'rgba(30,18,10,.6)'; g.fillRect(x, 0, 1.4, h); }
+  for (let i = 0; i < 220; i++) { const x = r() * w, y = r() * h, L = 6 + r() * 40; g.strokeStyle = `rgba(${r() < .5 ? '240,220,190' : '30,18,10'},${.08 + r() * .14})`; g.lineWidth = .5 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * L, y + (r() - .5) * L * .4); g.stroke(); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = cssc(pick3(r, [[250, 210, 60], [240, 240, 240], [90, 200, 250], [240, 90, 90]]), .75); const x = r() * w, y = r() * h; g.fillRect(x, y, 10, 2.5); if (r() < .4) g.fillRect(x + 4, y - 4, 2.5, 10); }   // marcas de cinta de los ensayos
+  texDesgaste(T, { seed: 907, ao: [0, 0, 30, 30], aoA: .3, mugre: 30, mugreA: .25, manchas: 8, manchaR: 40, manchaCol: [40, 30, 24], grano: .12 });
+  return T; }
+/* el telón: terciopelo de verdad (matVelvet: el pelo cambia de brillo por bandas y lleva sus pliegues) con la pelusa de la tela vieja encima;
+   la luz y la sombra de cada pliegue se pintan en cada cuadro */
+function teVelvet() { const T = matVelvet(400, 400, { seed: 903, c: [150, 20, 34], folds: 10, d: 1 }), g = T.g, r = mulberry32(904); for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${r() < .5 ? '60,0,10' : '255,120,130'},${r() * .06})`; g.fillRect(r() * 400, r() * 400, 1, 3); } return T; }
 /* la embocadura: marco dorado con molduras, columnas, el escudo con el reloj y el hueco recortado */
 function teFrame() {
   const S = spr([-1320, -1220, 1320, 8], .45), g = S.g, gold = (y0, y1) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgb(250,214,120)'); gr.addColorStop(.45, 'rgb(196,146,60)'); gr.addColorStop(1, 'rgb(130,90,34)'); return gr; };
   /* pared de alrededor (rojo oscuro) y el marco */
   g.fillStyle = 'rgb(96,20,30)'; g.fillRect(-1320, -1220, 2640, 1228);
   g.fillStyle = gold(-1200, 0); g.fillRect(-1240, -1160, 2480, 1168);
-  /* columnas con estrías */
-  for (const sx of [-1, 1]) { const x0 = sx < 0 ? -1200 : 1040; g.fillStyle = 'rgb(236,226,200)'; g.fillRect(x0, -1000, 160, 1000); for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(160,140,110,.6)'; g.fillRect(x0 + 18 + k * 24, -960, 8, 900); }
-    g.fillStyle = gold(-1060, -980); g.fillRect(x0 - 16, -1060, 192, 70); g.fillRect(x0 - 16, -60, 192, 60);
-    for (let k = 0; k < 3; k++) { g.strokeStyle = 'rgb(120,80,30)'; g.lineWidth = 6; g.beginPath(); g.arc(x0 + 40 + k * 40, -1030, 16, 0, PI); g.stroke(); } }
-  /* friso con hojas */
-  for (let x = -1000; x < 1000; x += 60) { g.fillStyle = 'rgba(120,80,30,.55)'; g.beginPath(); g.ellipse(x + 30, -960, 22, 10, -.5, 0, TAU); g.fill(); }
-  g.fillStyle = 'rgb(120,80,30)'; g.fillRect(-1240, -1166, 2480, 10); g.fillRect(-1010, -925, 2020, 14);
-  /* el escudo con el reloj: lo dibuja teClock encima; aquí la cartela y las volutas */
+  /* el relieve del marco: tres molduras concéntricas con su bisel (luz arriba y a la izquierda, sombra abajo y a la derecha) */
+  const bevel = (x0, y0, x1, y1, bw, k) => { g.fillStyle = `rgba(255,240,200,${.38 * k})`; g.fillRect(x0, y0, x1 - x0, bw); g.fillRect(x0, y0, bw, y1 - y0); g.fillStyle = `rgba(60,30,0,${.42 * k})`; g.fillRect(x0, y1 - bw, x1 - x0, bw); g.fillRect(x1 - bw, y0, bw, y1 - y0); };
+  bevel(-1240, -1160, 1240, 8, 10, 1); g.fillStyle = 'rgba(60,30,0,.22)'; g.fillRect(-1190, -1110, 2380, 1100); bevel(-1190, -1110, 1190, -10, 7, .8); g.fillStyle = gold(-1100, -20); g.fillRect(-1170, -1090, 2340, 1070); bevel(-1170, -1090, 1170, -20, 6, .7);
+  /* la sombra que el marco echa en la pared de alrededor */
+  for (const sx of [-1, 1]) { const gs = g.createLinearGradient(sx * 1240, 0, sx * 1300, 0); gs.addColorStop(0, 'rgba(0,0,0,.5)'); gs.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gs; g.fillRect(sx < 0 ? -1300 : 1240, -1160, 60, 1168); } { const gs = g.createLinearGradient(0, -1160, 0, -1215); gs.addColorStop(0, 'rgba(0,0,0,.45)'); gs.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gs; g.fillRect(-1300, -1215, 2600, 55); }
+  /* columnas con estrías (cada estría es un canal con su luz y su sombra), basa y capitel con bisel */
+  for (const sx of [-1, 1]) { const x0 = sx < 0 ? -1200 : 1040; const gc = g.createLinearGradient(x0, 0, x0 + 160, 0); gc.addColorStop(0, 'rgb(190,178,152)'); gc.addColorStop(.3, 'rgb(240,232,208)'); gc.addColorStop(.7, 'rgb(226,216,190)'); gc.addColorStop(1, 'rgb(150,136,110)'); g.fillStyle = gc; g.fillRect(x0, -1000, 160, 1000);
+    for (let k = 0; k < 6; k++) { const fx = x0 + 18 + k * 24, gf = g.createLinearGradient(fx, 0, fx + 10, 0); gf.addColorStop(0, 'rgba(120,100,70,.7)'); gf.addColorStop(.5, 'rgba(90,76,52,.5)'); gf.addColorStop(1, 'rgba(255,250,236,.45)'); g.fillStyle = gf; g.fillRect(fx, -960, 10, 900); g.fillStyle = 'rgba(120,100,70,.5)'; g.beginPath(); g.ellipse(fx + 5, -960, 5, 4, 0, PI, 0); g.fill(); g.beginPath(); g.ellipse(fx + 5, -60, 5, 4, 0, 0, PI); g.fill(); }
+    g.fillStyle = gold(-1060, -980); g.fillRect(x0 - 16, -1060, 192, 70); bevel(x0 - 16, -1060, x0 + 176, -990, 6, .9); g.fillStyle = gold(-60, 0); g.fillRect(x0 - 16, -60, 192, 60); bevel(x0 - 16, -60, x0 + 176, 0, 6, .9);
+    for (let k = 0; k < 3; k++) { g.strokeStyle = 'rgb(120,80,30)'; g.lineWidth = 6; g.beginPath(); g.arc(x0 + 40 + k * 40, -1030, 16, 0, PI); g.stroke(); g.strokeStyle = 'rgba(255,240,200,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(x0 + 38 + k * 40, -1033, 15, PI * .1, PI * .9); g.stroke(); } }
+  /* friso con hojas de acanto (cada una con su sombra) y las ovas y dardos de la moldura del hueco */
+  for (let x = -1000; x < 1000; x += 60) { g.fillStyle = 'rgba(90,56,16,.6)'; g.beginPath(); g.ellipse(x + 33, -956, 22, 10, -.5, 0, TAU); g.fill(); g.fillStyle = 'rgba(250,226,150,.75)'; g.beginPath(); g.ellipse(x + 30, -960, 22, 10, -.5, 0, TAU); g.fill(); g.fillStyle = 'rgba(120,80,30,.55)'; g.beginPath(); g.ellipse(x + 30, -960, 12, 5, -.5, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgb(120,80,30)'; g.fillRect(-1240, -1166, 2480, 10); g.fillRect(-1010, -925, 2020, 14); g.fillStyle = 'rgba(255,240,200,.4)'; g.fillRect(-1240, -1166, 2480, 2); g.fillRect(-1010, -925, 2020, 2);
+  for (let x = -990; x < 990; x += 36) { g.fillStyle = 'rgb(236,200,110)'; g.beginPath(); g.ellipse(x + 18, -900, 11, 8, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(90,50,10,.6)'; g.beginPath(); g.ellipse(x + 18, -898, 7, 5, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,250,230,.6)'; g.beginPath(); g.ellipse(x + 15, -903, 3, 2, 0, 0, TAU); g.fill(); }
+  for (const sx of [-1, 1]) for (let y = -880; y < -20; y += 36) { const x = sx * 1018; g.fillStyle = 'rgb(236,200,110)'; g.beginPath(); g.ellipse(x, y + 18, 8, 11, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(90,50,10,.6)'; g.beginPath(); g.ellipse(x, y + 20, 5, 7, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,250,230,.6)'; g.beginPath(); g.ellipse(x - 2, y + 14, 2, 3, 0, 0, TAU); g.fill(); }
+  /* volutas de acanto en las esquinas altas */
+  for (const sx of [-1, 1]) { for (let k = 0; k < 3; k++) { g.strokeStyle = 'rgb(130,86,30)'; g.lineWidth = 7; g.beginPath(); g.arc(sx * (1100 - k * 60), -1090 + k * 14, 34 - k * 8, 0, TAU * .8); g.stroke(); g.strokeStyle = 'rgba(255,240,200,.55)'; g.lineWidth = 2.5; g.beginPath(); g.arc(sx * (1100 - k * 60) - 3, -1093 + k * 14, 33 - k * 8, PI, PI * 1.6); g.stroke(); } }
+  /* el escudo con el reloj: lo dibuja teClock encima; aquí la cartela con su sombra y su bisel, y las volutas */
+  g.fillStyle = 'rgba(40,20,0,.5)'; g.beginPath(); g.moveTo(-224, -920); g.quadraticCurveTo(-254, -1100, -114, -1160); g.lineTo(126, -1160); g.quadraticCurveTo(266, -1100, 236, -920); g.closePath(); g.fill();
   g.fillStyle = gold(-1200, -900); g.beginPath(); g.moveTo(-230, -930); g.quadraticCurveTo(-260, -1110, -120, -1170); g.lineTo(120, -1170); g.quadraticCurveTo(260, -1110, 230, -930); g.closePath(); g.fill();
-  for (const sx of [-1, 1]) { g.strokeStyle = 'rgb(140,96,40)'; g.lineWidth = 10; g.beginPath(); g.arc(sx * 290, -1000, 50, sx < 0 ? 0 : PI, sx < 0 ? PI * 1.5 : PI * 2.5); g.stroke(); g.beginPath(); g.arc(sx * 330, -1040, 26, 0, TAU); g.stroke(); }
-  g.fillStyle = 'rgb(96,20,30)'; g.font = '700 46px "Playfair Display", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [s, x] of [['TEATRO', -640], ['PRINCIPAL', 640]]) g.fillText(s, x, -1060);
+  g.strokeStyle = 'rgba(255,244,210,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(-226, -934); g.quadraticCurveTo(-256, -1106, -120, -1164); g.lineTo(120, -1164); g.stroke(); g.strokeStyle = 'rgba(70,40,0,.55)'; g.beginPath(); g.moveTo(120, -1166); g.quadraticCurveTo(256, -1106, 226, -934); g.stroke();
+  for (const sx of [-1, 1]) { g.strokeStyle = 'rgb(140,96,40)'; g.lineWidth = 10; g.beginPath(); g.arc(sx * 290, -1000, 50, sx < 0 ? 0 : PI, sx < 0 ? PI * 1.5 : PI * 2.5); g.stroke(); g.beginPath(); g.arc(sx * 330, -1040, 26, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(255,240,200,.5)'; g.lineWidth = 3; g.beginPath(); g.arc(sx * 330 - 2, -1043, 25, PI, PI * 1.7); g.stroke(); }
+  g.fillStyle = 'rgba(40,16,10,.5)'; g.font = '700 46px "Playfair Display", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [s, x] of [['TEATRO', -640], ['PRINCIPAL', 640]]) g.fillText(s, x + 3, -1057);
+  g.fillStyle = 'rgb(96,20,30)'; for (const [s, x] of [['TEATRO', -640], ['PRINCIPAL', 640]]) g.fillText(s, x, -1060);
+  /* el pan de oro: motas que brillan y el craquelado oscuro de la hoja vieja */
+  { const r = mulberry32(905); for (let i = 0; i < 1100; i++) { const x = -1240 + r() * 2480, y = -1160 + r() * 1160; if (x > -1000 && x < 1000 && y > -910) continue; g.fillStyle = r() < .6 ? `rgba(255,248,214,${.2 + r() * .4})` : `rgba(80,40,0,${.15 + r() * .25})`; g.fillRect(x, y, 1.5 + r() * 4, 1 + r() * 2); } }
   /* el hueco */
   g.globalCompositeOperation = 'destination-out'; g.fillRect(-1000, -910, 2000, 920); g.globalCompositeOperation = 'source-over';
   /* sombra interior del hueco */
   const sh = g.createLinearGradient(0, -910, 0, -860); sh.addColorStop(0, 'rgba(0,0,0,.5)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(-1000, -910, 2000, 50);
   return S;
 }
-function teSeatBack() { const S = spr([-34, -104, 34, 2], 2), g = S.g; g.fillStyle = 'rgb(60,18,24)'; g.beginPath(); g.roundRect(-30, -100, 60, 100, 12); g.fill();
-  const gr = g.createLinearGradient(-30, 0, 30, 0); gr.addColorStop(0, 'rgb(150,28,40)'); gr.addColorStop(.5, 'rgb(186,44,56)'); gr.addColorStop(1, 'rgb(120,20,32)'); g.fillStyle = gr; g.beginPath(); g.roundRect(-26, -96, 52, 70, 10); g.fill();
-  g.fillStyle = 'rgb(196,150,70)'; g.fillRect(-30, -28, 60, 4); g.fillStyle = 'rgb(240,220,170)'; g.fillRect(-6, -40, 12, 8); return S; }
-function teSeatFront() { const S = spr([-34, -100, 34, 2], 2), g = S.g; const gr = g.createLinearGradient(-30, 0, 30, 0); gr.addColorStop(0, 'rgb(130,24,36)'); gr.addColorStop(.5, 'rgb(176,40,52)'); gr.addColorStop(1, 'rgb(110,18,30)');
-  g.fillStyle = gr; g.beginPath(); g.roundRect(-28, -98, 56, 56, 10); g.fill(); g.fillStyle = 'rgb(150,30,42)'; g.beginPath(); g.roundRect(-30, -48, 60, 22, 6); g.fill(); g.fillStyle = 'rgb(60,40,30)'; g.fillRect(-32, -60, 6, 60); g.fillRect(26, -60, 6, 60); g.fillStyle = 'rgb(196,150,70)'; g.fillRect(-32, -62, 6, 4); g.fillRect(26, -62, 6, 4); return S; }
-function teChandelier() { const S = spr([-260, -40, 260, 380], .9), g = S.g; g.strokeStyle = 'rgb(196,150,70)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -40); g.lineTo(0, 120); g.stroke();
-  for (let tier = 0; tier < 3; tier++) { const ry = 120 + tier * 70, rx = 230 - tier * 60; g.strokeStyle = 'rgb(214,170,80)'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, ry, rx, rx * .22, 0, 0, TAU); g.stroke();
-    for (let k = 0; k < 14 - tier * 3; k++) { const a = k / (14 - tier * 3) * TAU, x = Math.cos(a) * rx, y = ry + Math.sin(a) * rx * .22; for (let d = 0; d < 4; d++) { g.fillStyle = `rgba(230,240,255,${.75 - d * .12})`; g.beginPath(); g.ellipse(x, y + 12 + d * 14, 4, 7, 0, 0, TAU); g.fill(); } g.fillStyle = 'rgb(255,236,190)'; g.beginPath(); g.arc(x, y - 8, 6, 0, TAU); g.fill(); } }
-  g.fillStyle = 'rgba(230,240,255,.8)'; for (let k = 0; k < 7; k++) { g.beginPath(); g.ellipse(0, 320 + k * 8, 10 - k, 14, 0, 0, TAU); g.fill(); } return S; }
-function teSconce() { const S = spr([-30, -70, 30, 10], 2), g = S.g; g.fillStyle = 'rgb(196,150,70)'; g.fillRect(-4, -20, 8, 30); g.beginPath(); g.moveTo(-24, -24); g.quadraticCurveTo(0, 0, 24, -24); g.lineTo(18, -20); g.quadraticCurveTo(0, -6, -18, -20); g.fill();
-  g.fillStyle = 'rgb(250,232,190)'; for (const x of [-20, 20]) { g.beginPath(); g.moveTo(x - 8, -24); g.lineTo(x + 8, -24); g.lineTo(x + 5, -50); g.lineTo(x - 5, -50); g.closePath(); g.fill(); } return S; }
+/* el pelo del terciopelo de una butaca (rayitas claras y oscuras) y el ribete dorado */
+function teVelvetPile(g, x, y, w, h, r) { for (let i = 0; i < w * h / 9; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,180,190' : '40,0,10'},${r() * .14})`; g.fillRect(x + r() * w, y + r() * h, .8, 2 + r() * 2); } }
+/* la butaca de espaldas: respaldo de terciopelo con capitoné y ribete, brazos de madera con cantonera de latón, la placa del número
+   y la sombra de contacto en la moqueta (va dentro del sprite: así ninguna butaca flota) */
+function teSeatBack() { const S = spr([-40, -104, 40, 9], 2), g = S.g, r = mulberry32(921);
+  g.fillStyle = 'rgba(20,8,10,.5)'; g.beginPath(); g.ellipse(0, 2, 38, 7, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(20,8,10,.3)'; g.beginPath(); g.ellipse(0, 3, 42, 9, 0, 0, TAU); g.fill();
+  g.fillStyle = 'rgb(52,16,20)'; g.beginPath(); g.roundRect(-30, -100, 60, 100, 12); g.fill();
+  const gr = g.createLinearGradient(-30, 0, 30, 0); gr.addColorStop(0, 'rgb(146,26,38)'); gr.addColorStop(.42, 'rgb(190,46,58)'); gr.addColorStop(.6, 'rgb(176,40,52)'); gr.addColorStop(1, 'rgb(112,18,30)'); g.fillStyle = gr; g.beginPath(); g.roundRect(-26, -96, 52, 70, 10); g.fill();
+  g.save(); g.beginPath(); g.roundRect(-26, -96, 52, 70, 10); g.clip(); teVelvetPile(g, -26, -96, 52, 70, r); const gt = g.createLinearGradient(0, -96, 0, -70); gt.addColorStop(0, 'rgba(255,220,220,.28)'); gt.addColorStop(1, 'rgba(255,220,220,0)'); g.fillStyle = gt; g.fillRect(-26, -96, 52, 26); g.restore();
+  for (const [bx, by] of [[-9, -78], [9, -78], [0, -58], [-9, -40], [9, -40]]) { g.fillStyle = 'rgba(40,0,8,.55)'; g.beginPath(); g.arc(bx, by, 2.4, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,200,200,.35)'; g.beginPath(); g.arc(bx - .8, by - .8, 1, 0, TAU); g.fill(); }
+  g.strokeStyle = 'rgba(214,170,80,.8)'; g.lineWidth = 1.4; g.beginPath(); g.roundRect(-26, -96, 52, 70, 10); g.stroke();
+  for (const sx of [-1, 1]) { const ax = sx * 31; g.fillStyle = 'rgb(70,42,30)'; g.beginPath(); g.roundRect(ax - 5, -62, 10, 36, 3); g.fill(); g.fillStyle = 'rgba(255,220,180,.25)'; g.fillRect(ax - 5, -62, 10, 2); g.fillStyle = 'rgb(214,170,80)'; g.fillRect(ax - 5, -64, 10, 3); }
+  g.fillStyle = 'rgb(196,150,70)'; g.fillRect(-30, -28, 60, 4); g.fillStyle = 'rgba(255,240,200,.5)'; g.fillRect(-30, -28, 60, 1); g.fillStyle = 'rgb(240,220,170)'; g.fillRect(-6, -40, 12, 8); g.fillStyle = 'rgba(60,30,10,.7)'; g.fillRect(-4, -37, 8, 2); return S; }
+/* la butaca de cara (la platea): asiento y respaldo de terciopelo con su pelo, brazos de madera y la sombra de contacto */
+function teSeatFront() { const S = spr([-40, -100, 40, 9], 2), g = S.g, r = mulberry32(922);
+  g.fillStyle = 'rgba(20,8,10,.5)'; g.beginPath(); g.ellipse(0, 2, 38, 7, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(20,8,10,.3)'; g.beginPath(); g.ellipse(0, 3, 42, 9, 0, 0, TAU); g.fill();
+  const gr = g.createLinearGradient(-30, 0, 30, 0); gr.addColorStop(0, 'rgb(126,22,34)'); gr.addColorStop(.42, 'rgb(182,44,56)'); gr.addColorStop(1, 'rgb(106,16,28)');
+  g.fillStyle = gr; g.beginPath(); g.roundRect(-28, -98, 56, 56, 10); g.fill(); g.save(); g.beginPath(); g.roundRect(-28, -98, 56, 56, 10); g.clip(); teVelvetPile(g, -28, -98, 56, 56, r); g.restore(); g.strokeStyle = 'rgba(214,170,80,.7)'; g.lineWidth = 1.2; g.beginPath(); g.roundRect(-28, -98, 56, 56, 10); g.stroke();
+  const gs = g.createLinearGradient(0, -48, 0, -26); gs.addColorStop(0, 'rgb(176,40,52)'); gs.addColorStop(1, 'rgb(120,22,34)'); g.fillStyle = gs; g.beginPath(); g.roundRect(-30, -48, 60, 22, 6); g.fill(); g.fillStyle = 'rgba(255,220,220,.2)'; g.fillRect(-26, -47, 52, 2);
+  g.fillStyle = 'rgb(60,40,30)'; g.fillRect(-32, -60, 6, 60); g.fillRect(26, -60, 6, 60); g.fillStyle = 'rgba(255,220,180,.2)'; g.fillRect(-32, -60, 1.5, 60); g.fillRect(26, -60, 1.5, 60); g.fillStyle = 'rgb(196,150,70)'; g.fillRect(-32, -62, 6, 4); g.fillRect(26, -62, 6, 4); return S; }
+/* la araña: eje y aros de latón con cuerpo, brazos curvos, velas de bombilla con su halo y los colgantes de cristal con brillo y arcoíris */
+function teChandelier() { const S = spr([-260, -40, 260, 380], .9), g = S.g, r = mulberry32(923);
+  const brass = (x0, x1, y, h) => { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgb(120,86,36)'); gr.addColorStop(.3, 'rgb(240,206,120)'); gr.addColorStop(.6, 'rgb(200,152,70)'); gr.addColorStop(1, 'rgb(110,76,30)'); g.fillStyle = gr; g.fillRect(x0, y, x1 - x0, h); };
+  brass(-4, 4, -40, 300); for (const y of [-20, 60, 130, 200, 270]) brass(-9, 9, y, 10);
+  for (let tier = 0; tier < 3; tier++) { const ry = 120 + tier * 70, rx = 230 - tier * 60, n = 14 - tier * 3;
+    g.strokeStyle = 'rgb(130,92,40)'; g.lineWidth = 8; g.beginPath(); g.ellipse(0, ry + 2, rx, rx * .22, 0, 0, TAU); g.stroke(); g.strokeStyle = 'rgb(230,190,100)'; g.lineWidth = 4; g.beginPath(); g.ellipse(0, ry, rx, rx * .22, 0, PI, TAU); g.stroke(); g.strokeStyle = 'rgb(186,140,62)'; g.beginPath(); g.ellipse(0, ry, rx, rx * .22, 0, 0, PI); g.stroke();
+    for (let k = 0; k < n; k++) { const a = k / n * TAU, x = Math.cos(a) * rx, y = ry + Math.sin(a) * rx * .22;
+      g.strokeStyle = 'rgb(200,152,70)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, ry - 40); g.quadraticCurveTo(x * .6, ry - 50, x, y - 6); g.stroke();
+      for (let d = 0; d < 4; d++) { g.fillStyle = `rgba(226,238,255,${.8 - d * .12})`; g.beginPath(); g.ellipse(x, y + 12 + d * 14, 4, 7, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(x - 1.4, y + 9 + d * 14, 1.2, 2.4, 0, 0, TAU); g.fill(); if (d === 1) { g.fillStyle = `rgba(${r() < .5 ? '255,180,220' : '160,220,255'},.5)`; g.fillRect(x + 1, y + 24, 2, 4); } }
+      const hg = g.createRadialGradient(x, y - 10, 0, x, y - 10, 22); hg.addColorStop(0, 'rgba(255,240,200,.75)'); hg.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = hg; g.fillRect(x - 22, y - 32, 44, 44);
+      g.fillStyle = 'rgb(240,226,200)'; g.fillRect(x - 2.5, y - 16, 5, 12); g.fillStyle = 'rgb(255,240,196)'; g.beginPath(); g.ellipse(x, y - 20, 4, 6, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(x - 1, y - 22, 1.6, 0, TAU); g.fill(); } }
+  g.fillStyle = 'rgba(226,238,255,.85)'; for (let k = 0; k < 7; k++) { g.beginPath(); g.ellipse(0, 320 + k * 8, 10 - k, 14, 0, 0, TAU); g.fill(); } g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(-3, 318, 2, 8, 0, 0, TAU); g.fill(); return S; }
+/* el aplique: placa oval de latón con bisel, brazo con cuerpo y dos tulipas de cristal esmerilado encendidas por dentro */
+function teSconce() { const S = spr([-30, -70, 30, 10], 2), g = S.g;
+  const pg = g.createLinearGradient(-10, -36, 10, 0); pg.addColorStop(0, 'rgb(236,200,120)'); pg.addColorStop(.5, 'rgb(190,142,64)'); pg.addColorStop(1, 'rgb(110,76,30)'); g.fillStyle = pg; g.beginPath(); g.ellipse(0, -16, 9, 18, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,244,210,.5)'; g.lineWidth = 1; g.beginPath(); g.ellipse(-1, -18, 7, 15, 0, PI * .9, PI * 1.8); g.stroke();
+  g.strokeStyle = 'rgb(196,150,70)'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -16); g.quadraticCurveTo(-26, -8, -20, -26); g.moveTo(0, -16); g.quadraticCurveTo(26, -8, 20, -26); g.stroke(); g.strokeStyle = 'rgba(255,244,210,.5)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-2, -18); g.quadraticCurveTo(-22, -12, -19, -24); g.stroke();
+  for (const x of [-20, 20]) { const tg = g.createLinearGradient(x - 8, 0, x + 8, 0); tg.addColorStop(0, 'rgb(240,206,150)'); tg.addColorStop(.4, 'rgb(255,246,220)'); tg.addColorStop(1, 'rgb(226,190,130)'); g.fillStyle = tg; g.beginPath(); g.moveTo(x - 8, -24); g.lineTo(x + 8, -24); g.lineTo(x + 6, -52); g.quadraticCurveTo(x, -56, x - 6, -52); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x - 4, -48, 1.6, 20); g.fillStyle = 'rgb(160,120,50)'; g.fillRect(x - 9, -26, 18, 3); }
+  return S; }
 function teRing() { const S = spr([-60, -60, 60, 60], 2), g = S.g, gr = g.createRadialGradient(0, 0, 0, 0, 0, 60); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.4, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(-60, -60, 120, 120); return S; }
 /* las siluetas del público (de espaldas, en la vista hacia el escenario): cabezas y hombros variados */
 function teHeads() { const out = []; for (let v = 0; v < 8; v++) { const S = spr([-36, -70, 36, 2], 2), g = S.g, r = mulberry32(950 + v); g.fillStyle = 'rgb(16,10,16)';
@@ -90,7 +160,7 @@ function teHeads() { const out = []; for (let v = 0; v < 8; v++) { const S = spr
   if (v % 4 === 1) { g.beginPath(); g.moveTo(-6, -hh * .5 - 28); g.lineTo(0, -hh * .5 - 46); g.lineTo(6, -hh * .5 - 28); g.fill(); }   // antena, rabito, coleta…
   out.push(S); } return out; }
 function teatroPaint() {
-  TEX.wall = teDamask(1600, 1400, 911, [124, 26, 38]); TEX.wallS = teDamask(1600, 1400, 912, [104, 20, 32]); TEX.carpet = teCarpet(1600, 1400); TEX.boards = teBoards(1600, 1300);
+  TEX.wall = teWallPaint(1600, 1400, 911, [124, 26, 38]); TEX.wallS = teWallPaint(1600, 1400, 912, [104, 20, 32]); TEX.carpet = teCarpet(1600, 1400); TEX.boards = teBoards(1600, 1300);
   TEX.ceil = matPlaster(1600, 1600, { seed: 913, c: [214, 190, 150], cracks: 0 }); TEX.velvet = teVelvet(); TEX.frame = teFrame(); TEX.seat = teSeatBack(); TEX.seatF = teSeatFront();
   TEX.chand = teChandelier(); TEX.sconce = teSconce(); TEX.ring = teRing(); TEX.heads = teHeads(); TEX.black = matPlaster(800, 800, { seed: 914, c: [24, 22, 26], cracks: 0 });
   TEX.fog = sprBlur((() => { const S = spr([-200, -80, 200, 80], .5); S.g.fillStyle = 'rgba(255,255,255,.55)'; S.g.beginPath(); S.g.ellipse(0, 0, 170, 56, 0, 0, TAU); S.g.fill(); return S; })(), 8);
