@@ -55,14 +55,17 @@ function estuDesgaste() {
 }
 /* el radiador de hierro bajo la ventana (pared izquierda, z 400…580): columnas con su luz, patas y la tubería que sube del suelo */
 function estuRadiador() {
-  const x0 = -560, x1 = -547, y0 = -66, y1 = -9, z0 = 404, z1 = 576, c = [214, 206, 188];
+  const x0 = -560, x1 = -547, y0 = -66, y1 = -9, z0 = 404, z1 = 576, c = [200, 192, 174];
+  { const a = PJ(x1, y0, z0), b = PJ(x0, 0, z0); if (z0 - CAM.z < 20 || a[0] < -SW / 2 - 40 && PJ(x1, y0, z1)[0] < -SW / 2 - 40 || b[0] > SW / 2 + 40) return; }   // fuera de cuadro: nada
   sombraContacto(x0, x1, z0, z1, { r: 14, a: .4 });
   box3({ x0, x1, y0, y1, z0, z1 }, { right: c, front: shc(c, -.18), top: shc(c, .08) });
-  const s = PS(z0); ctx.lineWidth = Math.max(.6, 1.2 * s);
-  for (let z = z0 + 6; z < z1; z += 8) { const a = PJ(x1, y0 + 3, z), b = PJ(x1, y1 - 3, z); ctx.strokeStyle = 'rgba(70,60,56,.55)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); const a2 = PJ(x1, y0 + 3, z + 3), b2 = PJ(x1, y1 - 3, z + 3); ctx.strokeStyle = 'rgba(255,250,236,.4)'; ctx.beginPath(); ctx.moveTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); }
+  /* las columnas: dos trazos en total (las sombras y los brillos), no uno por columna */
+  const s = PS(z0), dk = new Path2D(), lt = new Path2D();
+  for (let z = z0 + 6; z < z1; z += 8) { const a = PJ(x1, y0 + 3, z), b = PJ(x1, y1 - 3, z), a2 = PJ(x1, y0 + 3, z + 3), b2 = PJ(x1, y1 - 3, z + 3); dk.moveTo(a[0], a[1]); dk.lineTo(b[0], b[1]); lt.moveTo(a2[0], a2[1]); lt.lineTo(b2[0], b2[1]); }
+  ctx.lineWidth = Math.max(.6, 1.2 * s); ctx.strokeStyle = 'rgba(70,60,56,.55)'; ctx.stroke(dk); ctx.strokeStyle = 'rgba(255,250,236,.4)'; ctx.stroke(lt);
   for (const z of [z0 + 6, z1 - 6]) box3({ x0: x0 + 2, x1: x1 - 2, y0: y1, y1: 0, z0: z - 3, z1: z + 3 }, { right: shc(c, -.3), front: shc(c, -.4) });
-  cil3([x0 + 5, 0, z1 + 8], [x0 + 5, y1 - 10, z1 + 8], 2.4, [170, 160, 150], { shine: .5 }); cil3([x0 + 5, y1 - 10, z1 + 8], [x0 + 5, y1 - 10, z1 - 2], 2.4, [170, 160, 150], { shine: .5 });
-  amb3([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], SOL.ambA * .6);
+  cil3([x0 + 5, 0, z1 + 8], [x0 + 5, y1 - 10, z1 + 8], 2.4, [170, 160, 150], { shine: .5 });
+  if (SOL.ambA > .02) amb3([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], SOL.ambA * .6);   // de noche, el velo de la sala también
 }
 /* el pie de los muebles fijos del estudio (cama, mesita, estantería, escritorio, la maceta de la monstera): su sombra en el suelo, horneada en vivo antes de la lista */
 const ESTU_PIES = [[-440, -210, 590, 750, 16, .42], [-540, -462, 650, 726, 10, .4], [90, 300, 726, 760, 14, .45], [320, 470, 690, 760, 22, .22], [-182, -138, 690, 714, 10, .45, true]];
