@@ -32,30 +32,12 @@ function postCN(x, y0, y1, z, r, col, o = {}) { if (z - CAM.z < 20) return; cons
 function lineaCN(A, B, w, col) { if (A[2] - CAM.z < 20 || B[2] - CAM.z < 20) return; const p = PJ(...A), q = PJ(...B); ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, w * PS((A[2] + B[2]) / 2)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
 const MADERA_CN = (ren, k = 0) => mixc(mixc([116, 96, 76], [176, 140, 98], ren), [70, 56, 44], k);
 /* ---------- el acabado (pasada de calidad): texturas pintadas una vez, pieza a pieza ----------
-   Cada tabla del tablero es su propia textura (la veta corre a lo largo de la tabla, de la orilla al fondo), con clavos sobre las tres
-   vigas, sal en lo viejo, verdín en los cantos, los extremos más oscuros (ahí se queda el agua) y una grieta. Se pegan tabla a tabla, cada
-   una recortada a su cuadrilátero exacto (así las rendijas son rectas aunque la cámara vaya rasante) y en 1–4 tiras según lo que ocupen
-   en pantalla. El larguero lleva sus pernos con el óxido que chorrea y el verdín abajo; la caseta, tablas verticales con restos de pintura. */
+   Las tablas se pintan en su sitio, cada una con su veta, clavos, mancha y nudo (muTablaCN); el larguero lleva sus pernos con el óxido
+   que chorrea y el verdín abajo; la caseta, tablas verticales con restos de pintura, y su puerta en zeta: esas tres sí son texturas. */
 const MUX = {};
 function muTexCN(ren) { const key = Math.round(clamp(ren) * 10); if (MUX[key]) return MUX[key]; const R = key / 10, viejo = 1 - R, base = MADERA_CN(R);
-  /* una tabla de 50 × 240 (u a lo ancho, v de la punta del fondo a la de delante) */
-  const tabla = s => { const T = tex(50, 240, 1.2), g = T.g, r = mulberry32(910 + s * 37 + key * 3);
-    const c = shc(mixc(base, [176, 170, 160], viejo * (.2 + r() * .35)), (r() - .5) * .18);
-    g.save(); g.translate(50, 0); g.rotate(PI / 2); woodGrain(g, 0, 0, 240, 50, c, r, { gap: 2.4, wave: 1.2, nk: 2, fq: .012 }); g.restore();
-    /* vetas grises de sal y sol a lo largo */ for (let i = 0; i < 6 + viejo * 8; i++) { const x = 3 + r() * 44, y0 = r() * 200; g.fillStyle = `rgba(226,220,206,${.06 + r() * .12 * (.4 + viejo)})`; g.fillRect(x, y0, .6 + r() * 1.6, 20 + r() * 80); }
-    /* los cantos: el de la izquierda recibe luz, el de la derecha se hunde; los extremos (testa) más oscuros */
-    g.fillStyle = 'rgba(255,246,226,.18)'; g.fillRect(0, 0, 1.4, 240); g.fillStyle = 'rgba(30,20,14,.4)'; g.fillRect(48.4, 0, 1.6, 240);
-    for (const [y0, y1] of [[0, 14], [240, 226]]) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, 'rgba(36,26,20,.45)'); gr.addColorStop(1, 'rgba(36,26,20,0)'); g.fillStyle = gr; g.fillRect(0, Math.min(y0, y1), 50, 14); }
-    /* manchas de humedad que se quedan en los extremos y alrededor de los clavos */
-    for (let i = 0; i < 3; i++) { const x = r() * 50, y = r() < .5 ? r() * 40 : 200 + r() * 40, rr = 8 + r() * 16, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(40,32,26,${.12 + viejo * .14})`); gr.addColorStop(1, 'rgba(40,32,26,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
-    /* los clavos sobre las tres vigas, con su lágrima de óxido hacia el canto */
-    for (const y of [9, 120, 231]) for (const x of [12, 38]) { const dx = (r() - .5) * 2; g.fillStyle = `rgba(150,78,40,${.2 + viejo * .25})`; g.beginPath(); g.ellipse(x + dx, y + 3, 1.6, 4 + r() * 4, 0, 0, TAU); g.fill(); g.fillStyle = 'rgb(44,36,32)'; g.beginPath(); g.arc(x + dx, y, 1.1, 0, TAU); g.fill(); g.fillStyle = 'rgba(220,210,190,.5)'; g.fillRect(x + dx - .6, y - .7, .6, .5); }
-    /* la grieta de una tabla vieja y algún nudo hueco */ if (r() < .5 + viejo * .3) { const x = 10 + r() * 30, y0 = 20 + r() * 120, L = 30 + r() * 70; g.strokeStyle = 'rgba(26,18,14,.6)'; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y0); for (let k = 1; k <= 8; k++) g.lineTo(x + (r() - .5) * 1.4, y0 + L * k / 8); g.stroke(); }
-    if (r() < .35) { const x = 8 + r() * 34, y = 30 + r() * 180; g.fillStyle = 'rgb(30,22,18)'; g.beginPath(); g.ellipse(x, y, 1.8, 3.4, 0, 0, TAU); g.fill(); }
-    /* verdín en los cantos de lo viejo */ if (viejo > .4) for (let i = 0; i < 14; i++) { const x = r() < .5 ? r() * 3 : 47 + r() * 3; g.fillStyle = cssc(pick3(r, [[86, 104, 62], [70, 92, 58], [110, 120, 70]]), .2 + r() * .25); g.beginPath(); g.ellipse(x, r() * 240, .8 + r() * 1.6, 2 + r() * 6, 0, 0, TAU); g.fill(); }
-    return texDesgaste(T, { ao: [3, 3, 2, 3], aoA: .3, seed: 920 + s }); };
   /* el larguero (la viga de delante): 800 × 22, veta a lo largo, pernos cada metro, verdín abajo y la costra de sal arriba */
-  const larguero = (() => { const T = tex(800, 22, 1), g = T.g, r = mulberry32(940 + key);
+  const larguero = (() => { const T = tex(800, 22, 2), g = T.g, r = mulberry32(940 + key);
     woodGrain(g, 0, 0, 800, 22, shc(mixc(base, [150, 146, 136], viejo * .3), -.18), r, { gap: 1.6, wave: 1.4, nk: 4, fq: .01 });
     for (let x = 0; x < 800; x += 200) { g.fillStyle = 'rgba(20,14,10,.6)'; g.fillRect(x, 0, 1.2, 22); }   // las juntas de las vigas
     { const gr = g.createLinearGradient(0, 22, 0, 12); gr.addColorStop(0, `rgba(54,74,50,${.35 + viejo * .3})`); gr.addColorStop(1, 'rgba(54,74,50,0)'); g.fillStyle = gr; g.fillRect(0, 12, 800, 10); }
@@ -65,7 +47,7 @@ function muTexCN(ren) { const key = Math.round(clamp(ren) * 10); if (MUX[key]) r
     return texDesgaste(T, { ao: [2, 4, 0, 0], aoA: .4, seed: 941 }); })();
   /* la caseta: tablas verticales de 22 con restos de pintura azul de puerto, clavos arriba y abajo, mugre que sube y regueros del tejado */
   const wood = mixc([92, 84, 80], [150, 120, 90], R), pintura = mixc([108, 132, 146], [96, 140, 160], R);
-  const caseta = (() => { const T = tex(280, 230, 1.1), g = T.g, r = mulberry32(950 + key);
+  const caseta = (() => { const T = tex(280, 230, 2.2), g = T.g, r = mulberry32(950 + key);
     for (let x = 0; x < 280; x += 22) { const c = shc(wood, (r() - .5) * .16); g.save(); g.translate(x + 22, 0); g.rotate(PI / 2); woodGrain(g, 0, 0, 230, 22, c, r, { gap: 2, wave: 1.2, nk: 1, fq: .015 }); g.restore();
       /* la pintura vieja, a trozos (más entera arriba, donde no llega el agua) */
       g.save(); g.beginPath(); g.rect(x, 0, 22, 230); g.clip(); for (let k = 0; k < 7; k++) { const py = r() * 190, ph = 10 + r() * 50; g.fillStyle = cssc(shc(pintura, (r() - .5) * .14), .3 + R * .35 - py / 1000); g.beginPath(); g.moveTo(x + r() * 3, py); for (let j = 0; j <= 6; j++) g.lineTo(x + 22 * j / 6, py + (r() - .5) * 4); for (let j = 6; j >= 0; j--) g.lineTo(x + 22 * j / 6, py + ph * .6 + (r() - .5) * 6); g.closePath(); g.fill(); } g.restore();
@@ -73,37 +55,57 @@ function muTexCN(ren) { const key = Math.round(clamp(ren) * 10); if (MUX[key]) r
       for (const y of [10, 115, 220]) { g.fillStyle = 'rgb(48,40,36)'; g.beginPath(); g.arc(x + 11, y, .9, 0, TAU); g.fill(); g.fillStyle = 'rgba(150,76,40,.3)'; g.fillRect(x + 10.4, y + 1, 1.2, 4 + r() * 6); } }
     return texDesgaste(T, { ao: [14, 6, 6, 6], aoA: .4, mugre: 46, mugreA: .45, regueros: 7, regY: 0, manchas: 4, manchaR: 30, seed: 951 }); })();
   /* la puerta: cuatro tablas, dos travesaños y la cruz en zeta, más oscura que la pared, con las bisagras de pala */
-  const puerta = (() => { const T = tex(90, 180, 1.2), g = T.g, r = mulberry32(960 + key), c = shc(wood, -.22);
+  const puerta = (() => { const T = tex(90, 180, 2.4), g = T.g, r = mulberry32(960 + key), c = shc(wood, -.22);
     for (let x = 0; x < 90; x += 22.5) { g.save(); g.translate(x + 22.5, 0); g.rotate(PI / 2); woodGrain(g, 0, 0, 180, 22.5, shc(c, (r() - .5) * .14), r, { gap: 2, nk: 1, fq: .02 }); g.restore(); g.fillStyle = 'rgba(16,12,10,.6)'; g.fillRect(x, 0, 1.2, 180); }
     const tab = (y) => { woodGrain(g, 4, y, 82, 14, shc(c, .06), r, { gap: 1.6, nk: 0 }); g.fillStyle = 'rgba(16,12,10,.5)'; g.fillRect(4, y + 14, 82, 1.4); g.fillStyle = 'rgba(255,240,220,.15)'; g.fillRect(4, y, 82, .8); };
     tab(20); tab(146); g.save(); g.translate(8, 146); g.rotate(-Math.atan2(112, 74)); woodGrain(g, 0, -6, 135, 12, shc(c, .04), r, { gap: 1.6, nk: 0 }); g.fillStyle = 'rgba(16,12,10,.45)'; g.fillRect(0, 6, 135, 1.2); g.restore();
     for (const y of [27, 153]) { g.fillStyle = 'rgb(34,32,32)'; g.beginPath(); g.moveTo(0, y - 3); g.lineTo(34, y - 1.4); g.lineTo(34, y + 1.4); g.lineTo(0, y + 3); g.fill(); g.fillStyle = 'rgba(150,76,40,.4)'; g.fillRect(20, y + 1, 2, 8); }
     return texDesgaste(T, { ao: [4, 4, 4, 4], aoA: .5, mugre: 40, mugreA: .4, seed: 961 }); })();
-  return (MUX[key] = { tablas: [0, 1, 2, 3, 4, 5].map(tabla), larguero, caseta, puerta }); }
-/* una tabla del suelo: del cuadrilátero xa…xb × za…zb (za delante) a la altura y; la veta corre en z. T su textura, sin T un color.
-   o.v0/v1: el trozo de la textura; o.across: la tabla corre en x (la pasarela) */
-function muTablaCN(T, xa, xb, za, zb, y, col, o = {}) { if (za - CAM.z < 14) za = CAM.z + 14; if (zb <= za) return;
+  return (MUX[key] = { larguero, caseta, puerta }); }
+/* una tabla del suelo, pintada en su sitio (exacta en perspectiva, sin textura): el cuadrilátero xa…xb × za…zb (za delante) a la altura y,
+   con la veta en líneas que corren a lo largo (de la orilla al fondo; o.across: de lado, en la pasarela), los cantos (el de la izquierda
+   con luz, el de la derecha hundido), los clavos sobre las vigas con su lágrima de óxido, un nudo, una mancha de humedad y, en lo viejo
+   (o.ren < .5), la grieta, la sal y el verdín de los cantos. j es la semilla; sin j (de lejos), solo el relleno.
+   Se probó con textura (veta pintada en un lienzo y pegada en triángulos con mapeo exacto): sin GPU, el muestreo de miles de píxeles de
+   tabla costaba 2–3 ms por cuadro en los primeros planos; así, unas décimas */
+function muTablaCN(j, xa, xb, za, zb, y, col, o = {}) { if (za - CAM.z < 14) za = CAM.z + 14; if (zb <= za) return;
   const a = PJ(xa, y, zb), b = PJ(xb, y, zb), c = PJ(xb, y, za), d = PJ(xa, y, za);
   if (Math.max(a[0], b[0], c[0], d[0]) < -SW / 2 - 2 || Math.min(a[0], b[0], c[0], d[0]) > SW / 2 + 2 || Math.min(a[1], d[1]) > 520 || Math.max(a[1], d[1]) < -520) return;
-  const P = new Path2D(); P.moveTo(a[0], a[1]); P.lineTo(b[0], b[1]); P.lineTo(c[0], c[1]); P.lineTo(d[0], d[1]); P.closePath();
-  const hpx = Math.abs(d[1] - a[1]) * U, wpx = Math.abs(c[0] - d[0]) * U;
-  if (!T || hpx * wpx < 30) { ctx.fillStyle = cssc(col); ctx.fill(P); return; }
-  /* en celdas a lo largo de z, cada una en dos triángulos con su mapeo exacto (texTri): sin escalones entre celdas aunque la tabla se
-     ensanche hacia la cámara (con tiras de paralelogramo, cada tira dejaba su cuña sin cubrir y su veta corrida) */
-  const iw = T.c.width, ih = T.c.height, v0 = (o.v0 ?? 0) * ih, v1 = (o.v1 ?? 1) * ih, n = o.across ? 1 : clamp(Math.ceil(hpx / 60), 1, 4);
-  /* coordenadas de textura de la esquina (x, z): a lo largo, v sigue z (del fondo a delante); de lado (o.across), v sigue x y u, z */
-  const st = (x, z) => o.across ? [(zb - z) / (zb - za) * iw, lerp(v0, v1, (x - xa) / (xb - xa))] : [(x - xa) / (xb - xa) * iw, lerp(v0, v1, (zb - z) / (zb - za))];
-  for (let i = 0; i < n; i++) { const zA = lerp(zb, za, i / n), zB = lerp(zb, za, (i + 1) / n), pa = PJ(xa, y, zA), pb = PJ(xb, y, zA), pc = PJ(xb, y, zB), pd = PJ(xa, y, zB), ta = st(xa, zA), tb = st(xb, zA), tc = st(xb, zB), td = st(xa, zB);
-    muTriCN(T, tb, tc, td, pb, pc, pd); muTriCN(T, ta, tb, td, pa, pb, pd); } }
-/* un triángulo con textura, con mapeo exacto en sus tres vértices: se rellena con un patrón transformado (sin clip: en software cada
-   clip de un trazado es una máscara del tamaño de su caja, y con decenas de tablas eso costaba más que pintarlas). Crece .6 px por cada
-   lado para que no se vea la costura entre los dos triángulos de una celda */
-function muTriCN(T, s0, s1, s2, p0, p1, p2) { const den = (s1[0] - s0[0]) * (s2[1] - s0[1]) - (s2[0] - s0[0]) * (s1[1] - s0[1]); if (Math.abs(den) < 1e-6) return;
-  const a = ((p1[0] - p0[0]) * (s2[1] - s0[1]) - (p2[0] - p0[0]) * (s1[1] - s0[1])) / den, c = ((p2[0] - p0[0]) * (s1[0] - s0[0]) - (p1[0] - p0[0]) * (s2[0] - s0[0])) / den;
-  const b = ((p1[1] - p0[1]) * (s2[1] - s0[1]) - (p2[1] - p0[1]) * (s1[1] - s0[1])) / den, d = ((p2[1] - p0[1]) * (s1[0] - s0[0]) - (p1[1] - p0[1]) * (s2[0] - s0[0])) / den;
-  const P = T.pat || (T.pat = ctx.createPattern(T.c, 'repeat')); P.setTransform(new DOMMatrix([a, b, c, d, p0[0] - a * s0[0] - c * s0[1], p0[1] - b * s0[0] - d * s0[1]]));
-  const cx = (p0[0] + p1[0] + p2[0]) / 3, cy = (p0[1] + p1[1] + p2[1]) / 3, g = .6 / U; ctx.fillStyle = P; ctx.beginPath();
-  for (const q of [p0, p1, p2]) { const dx = q[0] - cx, dy = q[1] - cy, l = Math.hypot(dx, dy) || 1; ctx.lineTo(q[0] + dx / l * g, q[1] + dy / l * g); } ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = cssc(col); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fill();
+  const hpx = Math.abs(d[1] - a[1]) * U, wpx = Math.abs(c[0] - d[0]) * U; if (j == null || hpx * wpx < 260) return;
+  /* el detalle va a trazados compartidos (o.acc) que se pintan de una vez al final del tramo: sin GPU, cada stroke() cuesta lo suyo
+     aunque sea una línea, y con cien tablas en pantalla eran 2 ms */
+  const A = o.acc || muTrazosCN(), ac = !!o.across, viejo = (o.ren ?? 0) < .5, s = PS((za + zb) / 2); A.s = s; A.viejo = viejo;
+  /* P(u, v): u a lo ancho de la tabla (0…1), v a lo largo (0 el extremo del fondo o la izquierda … 1 el de delante o la derecha) */
+  const P = ac ? (u, v) => PJ(lerp(xa, xb, v), y, lerp(zb, za, u)) : (u, v) => PJ(lerp(xa, xb, u), y, lerp(zb, za, v));
+  const ln = (Q, u0, v0, u1, v1) => { const p = P(u0, v0), q = P(u1, v1); Q.moveTo(p[0], p[1]); Q.lineTo(q[0], q[1]); };
+  const el = (Q, m, rx, ry) => { Q.moveTo(m[0] + rx, m[1]); Q.ellipse(m[0], m[1], rx, ry, 0, 0, TAU); };
+  /* la veta: oscura y clara, de largo variable; en lo viejo, la sal en vetas anchas */
+  for (let k = 0; k < 7; k++) { const u = .08 + hsh(j * 13 + k, 81) * .84, v0 = hsh(j * 13 + k, 82) * .45, v1 = v0 + .35 + hsh(j * 13 + k, 83) * .6, du = (hsh(j * 13 + k, 84) - .5) * .06; ln(A.veta, u, v0, u + du, Math.min(1, v1)); }
+  for (let k = 0; k < 4; k++) { const u = .1 + hsh(j * 7 + k, 85) * .8, v0 = hsh(j * 7 + k, 86) * .5; ln(A.sal, u, v0, u, Math.min(1, v0 + .3 + hsh(j * 7 + k, 87) * .5)); }
+  /* los cantos */ ln(A.luz, .015, 0, .015, 1); ln(A.canto, .975, 0, .975, 1);
+  if (hpx * wpx < 1200) return;
+  /* la mancha de humedad y el nudo */ const fz = Math.max(.12, Math.abs(P(0, .55)[1] - P(0, .45)[1]) / Math.max(1e-3, Math.abs(P(.6, .5)[0] - P(.4, .5)[0]) * 5));
+  if (hsh(j, 88) < .55) { const r = (12 + hsh(j, 91) * 16) * s; el(A.mancha, P(.2 + hsh(j, 89) * .6, hsh(j, 90) < .5 ? .1 : .88), ac ? r * fz * 2 : r * .6, ac ? r * .5 : r * fz * 2.2); }
+  if (hsh(j, 92) < .4) { const m = P(.25 + hsh(j, 93) * .5, .2 + hsh(j, 94) * .6), r = (2.4 + hsh(j, 95) * 2) * s; el(A.nudo, m, ac ? r * fz * 2.4 : r * 1.3, ac ? r * 1.3 : r * fz * 3); el(A.ojo, m, ac ? r * fz : r * .5, ac ? r * .5 : r * fz * 1.2); }
+  /* la grieta (lo viejo) */ if (viejo && hsh(j, 96) < .45) { const u = .25 + hsh(j, 97) * .5, v0 = .1 + hsh(j, 98) * .4, p0 = P(u, v0); A.grieta.moveTo(p0[0], p0[1]); for (let k = 1; k <= 5; k++) { const p = P(u + (hsh(j + k, 99) - .5) * .05, v0 + k * .07); A.grieta.lineTo(p[0], p[1]); } }
+  /* los clavos sobre las vigas, con su lágrima de óxido */ const L = ac ? xb - xa : zb - za;
+  for (const v of ac ? [.06, .5, .94] : [9 / L, .5, 1 - 9 / L]) for (const u of [.25, .75]) { const p = P(u, v), r = 1.3 * s, rc = Math.max(.5 / U, 1.1 * s); A.oxido.rect(p[0] - r * .6, p[1], r * 1.2, r * (2 + hsh(j + u * 10 + v * 7, 100) * 3) * (ac ? 1 : fz * 2)); A.clavo.rect(p[0] - rc, p[1] - rc * .6, rc * 2, rc * 1.2); }
+  /* el verdín de los cantos (lo viejo) */ if (viejo) for (let k = 0; k < 3; k++) { const r = (2 + hsh(j * 3 + k, 103) * 3) * s; el(A.verdin, P(hsh(j * 3 + k, 101) < .5 ? .04 : .94, hsh(j * 3 + k, 102)), ac ? r : r * .6, ac ? r * .4 : r * fz * 3); }
+  if (!o.acc) muTrazosCN(A); }
+/* los trazados compartidos del detalle de las tablas: muTrazosCN() los crea; muTrazosCN(A) los pinta (cada uno con un solo fill o stroke) */
+function muTrazosCN(A) { if (!A) { const Q = { s: 0 }; for (const k of ['veta', 'sal', 'luz', 'canto', 'mancha', 'nudo', 'ojo', 'grieta', 'oxido', 'clavo', 'verdin']) Q[k] = new Path2D(); return Q; }
+  if (!A.s) return; const lw = w => Math.max(.45 / U, w * A.s), st = (Q, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = lw(w); ctx.stroke(Q); }, fi = (Q, col) => { ctx.fillStyle = col; ctx.fill(Q); };
+  fi(A.mancha, A.viejo ? 'rgba(34,28,24,.2)' : 'rgba(40,30,24,.13)'); st(A.veta, 'rgba(54,36,24,.26)', .7); st(A.sal, A.viejo ? 'rgba(226,220,204,.16)' : 'rgba(255,236,206,.12)', A.viejo ? 2.2 : 1);
+  st(A.luz, 'rgba(255,244,222,.2)', 1.4); st(A.canto, 'rgba(24,16,12,.42)', 1.8); st(A.nudo, 'rgba(60,36,22,.35)', .6); fi(A.ojo, 'rgba(40,24,16,.6)'); st(A.grieta, 'rgba(20,14,10,.6)', .6);
+  fi(A.oxido, A.viejo ? 'rgba(150,78,40,.4)' : 'rgba(150,78,40,.25)'); fi(A.clavo, 'rgb(40,32,28)'); if (A.viejo) fi(A.verdin, 'rgba(86,104,62,.3)'); A.s = 0; }
+/* el nivel de una textura según lo que ocupa en pantalla (wpx, píxeles de su ancho): sin GPU, el muestreo bilineal de una textura grande
+   es lo que más cuesta, así que se pinta sin suavizado siempre que se amplía (nn), y si se encoge a la mitad o menos se usa su copia a media
+   resolución (mip), también sin suavizado hasta que es pequeña. Las texturas son densas (2,2–2,6 px/cm) para que de cerca no se noten los píxeles */
+function muNivelCN(T, wpx) { if (!T.mip) { const m = mk(T.c.width / 2, T.c.height / 2), g = m.getContext('2d'); g.drawImage(T.c, 0, 0, m.width, m.height); T.mip = { c: m, w: T.w, h: T.h, d: T.d / 2 }; }
+  const k = wpx / T.c.width; return k >= 1 ? { T, nn: true } : k >= .5 ? { T: T.mip, nn: true } : { T: T.mip, nn: false }; }
+/* la cara de delante (el larguero) de x0 a x1 en z, con el trozo u0…u0+du de su textura; sin suavizado si se amplía (como la caseta) */
+function muLargueroCN(T, x0, x1, z, y, h, u0, du) { const sm0 = ctx.imageSmoothingEnabled, L = muNivelCN(T, (x1 - x0) / du * PS(z) * U); ctx.imageSmoothingEnabled = !L.nn; vplane(L.T, [x0, z], [x1, z], y, y + h, { u0, u1: u0 + du }); ctx.imageSmoothingEnabled = sm0; }
 /* un pilote redondo: de la tabla al agua (y 0), con la franja de verdín y percebes donde rompe la marea, la marca mojada, la espuma
    que lo abraza y su reflejo, que tiembla, debajo */
 function muPiloteCN(t, x, z, r, ren, o = {}) { if (z - CAM.z < 20) return; const y = MU.y, col = MADERA_CN(ren, .42), s = PS(z);
@@ -139,13 +141,13 @@ function tramoCN(t, i, x0, x1, o) { const ren = o.ren ?? 0, y = MU.y, Z0 = MU.z0
   /* pilotes (debajo, hasta el agua, con su reflejo) */
   for (const z of [Z1 - 10, Z0 + 10]) muPiloteCN(t, x0 + 14, z, 10, ren, { refl: !far });
   /* las tablas: corren de delante atrás, una cada 50 cm, sobre las vigas oscuras; en el muelle viejo falta alguna (se ven las vigas y el agua) */
-  for (let k = 0; k < 4; k++) { const xa = lerp(x0, x1, k / 4), xb = lerp(x0, x1, (k + 1) / 4), j = i * 4 + k;
+  const A = muTrazosCN(); for (let k = 0; k < 4; k++) { const xa = lerp(x0, x1, k / 4), xb = lerp(x0, x1, (k + 1) / 4), j = i * 4 + k;
     if (ren < .5 && hsh(j, 41) < .07) { for (const z of [Z0 + 9, Z0 + 120, Z1 - 9]) { const B = poly3([[xa, y + 1, z + 7], [xb, y + 1, z + 7], [xb, y + 1, z - 7], [xa, y + 1, z - 7]]); if (B) { ctx.fillStyle = cssc(MADERA_CN(ren, .55)); ctx.fill(B); } } continue; }
     const G = poly3([[xa, y + .3, Z1], [xb, y + .3, Z1], [xb, y + .3, Z0], [xa, y + .3, Z0]]); if (G) { ctx.fillStyle = 'rgb(26,20,16)'; ctx.fill(G); }
-    const col = shc(MADERA_CN(ren), (hsh(j, 42) - .5) * .22); muTablaCN(far ? null : TX.tablas[Math.floor(hsh(j, 47) * 6)], xa + 1.5, xb - 1.5, Z0, Z1, y, col); }
+    const col = shc(MADERA_CN(ren), (hsh(j, 42) - .5) * .22); muTablaCN(far ? null : j, xa + 1.5, xb - 1.5, Z0, Z1, y, col, { ren, acc: A }); } muTrazosCN(A);
   /* la cara de delante del tablero (el larguero), con sus pernos */
   if (Z0 - CAM.z > 20) { if (far) { const F = poly3([[x0, y, Z0], [x1, y, Z0], [x1, y + 20, Z0], [x0, y + 20, Z0]]); if (F) { ctx.fillStyle = cssc(MADERA_CN(ren, .3)); ctx.fill(F); } }
-    else { const u0 = (i % 4) / 4; vplane(TX.larguero, [x0, Z0], [x1, Z0], y, y + 20, { u0, u1: u0 + .25 }); } }
+    else muLargueroCN(TX.larguero, x0, x1, Z0, y, 20, (i % 4) / 4, .25); }
   /* la barandilla del fondo y lo que cuelga de ella */ barandaCN(t, i, x0, x1, Z1 - 4, ren); if (!far) muColgadoCN(t, i, x0, x1, Z1 - 4, ren); }
 /* la barandilla: un poste cuadrado (con su cara en sombra) y dos pasamanos redondos; en el muelle viejo alguno está roto y cuelga */
 function barandaCN(t, i, x0, x1, z, ren, near) { const y = MU.y, roto = ren < .5 && hsh(i, near ? 46 : 44) < .14; if (z - CAM.z < 20) return;
@@ -155,10 +157,10 @@ function barandaCN(t, i, x0, x1, z, ren, near) { const y = MU.y, roto = ren < .5
   else { cil3([x0, y - 94, z], [lerp(x0, x1, .45), y - 70, z], 3.2, MADERA_CN(ren, .02), { shine: .7 }); cil3([lerp(x0, x1, .55), y - 50, z], [x1, y - 50, z], 2.3, MADERA_CN(ren, .2), { shine: .5 }); } }
 /* la pasarela a la orilla (corre hacia +z, tramo a tramo): las tablas van de lado, como en cualquier pasarela */
 function pasarelaCN(put_, t, o) { const P = MU.PAS, ren = o.ren ?? 0, y = MU.y;
-  for (let z = P.z0; z < MU.z0; z += 150) { const z0 = z, z1 = Math.min(z + 150, MU.z0); put_(z1, () => { if (!muVeCN(P.x0, P.x1, z0, z1)) return; const TX = muTexCN(ren), far = PS(z0) * U < .35;
+  for (let z = P.z0; z < MU.z0; z += 150) { const z0 = z, z1 = Math.min(z + 150, MU.z0); put_(z1, () => { if (!muVeCN(P.x0, P.x1, z0, z1)) return; const far = PS(z0) * U < .35;
     for (const x of [P.x0 + 12, P.x1 - 12]) muPiloteCN(t, x, z0, 9, ren, { refl: !far });
     const G = poly3([[P.x0, y + .3, z1], [P.x1, y + .3, z1], [P.x1, y + .3, z0], [P.x0, y + .3, z0]]); if (G) { ctx.fillStyle = 'rgb(26,20,16)'; ctx.fill(G); }
-    for (let zz = z0, k = 0; zz < z1; zz += 25, k++) { const j = Math.round(zz / 25); if (ren < .5 && hsh(j, 48) < .05) continue; muTablaCN(far ? null : TX.tablas[j % 6], P.x0, P.x1, zz + 1.2, Math.min(zz + 25, z1) - 1.2, y, shc(MADERA_CN(ren, .05), (hsh(j, 49) - .5) * .2), { across: true, v0: .05, v1: .9 }); }
+    const A = muTrazosCN(); for (let zz = z0, k = 0; zz < z1; zz += 25, k++) { const j = Math.round(zz / 25); if (ren < .5 && hsh(j, 48) < .05) continue; muTablaCN(far ? null : 500 + j, P.x0, P.x1, zz + 1.2, Math.min(zz + 25, z1) - 1.2, y, shc(MADERA_CN(ren, .05), (hsh(j, 49) - .5) * .2), { across: true, ren, acc: A }); } muTrazosCN(A);
     for (const x of [P.x0 + 4, P.x1 - 4]) { const c = MADERA_CN(ren, .12); box3({ x0: x - 4, x1: x + 4, y0: y - 98, y1: y, z0: z0 - 4, z1: z0 + 4 }, { front: c, left: shc(c, -.3), right: shc(c, -.3), top: shc(c, .15) }); cil3([x, y - 94, z0], [x, y - 94, z1], 2.8, MADERA_CN(ren, .05), { shine: .7 }); } }); } }
 /* un farol del muelle: poste de hierro redondo con su basa y su brazo, linterna de cuatro cristales con techito; lit 0…1 (la llama, el cristal,
    el halo en la niebla, la mancha en las tablas) */
@@ -181,7 +183,8 @@ function casetaCN(t, o = {}) { const C = MU.CAS, y = MU.y, h = C.h, ren = o.ren 
   const lado = sx => pts => { const P = poly3(pts); if (!P) return; ctx.fillStyle = cssc(shc(wood, sx)); ctx.fill(P); const X = sx < -.2 ? C.x0 : C.x1; for (let z = C.z0 + 22; z < C.z1; z += 22) lineaCN([X, y, z], [X, y - h, z], 1.2, 'rgba(30,22,18,.45)');
     const a = PJ(X, y - h, C.z0), b = PJ(X, y, C.z0), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(30,24,30,.35)'); gr.addColorStop(.25, 'rgba(30,24,30,0)'); gr.addColorStop(.8, 'rgba(60,50,40,0)'); gr.addColorStop(1, 'rgba(60,50,40,.35)'); ctx.fillStyle = gr; ctx.fill(P); };
   sombraContacto(C.x0, C.x1, C.z0, C.z1, { y, r: 18, a: .4 });
-  box3({ x0: C.x0, x1: C.x1, y0: y - h, y1: y, z0: C.z0, z1: C.z1 }, { front: TX.caseta, left: lado(-.25), right: lado(-.15) });
+  const sm0 = ctx.imageSmoothingEnabled, LC = muNivelCN(TX.caseta, (C.x1 - C.x0) * PS(C.z0) * U); ctx.imageSmoothingEnabled = !LC.nn;
+  box3({ x0: C.x0, x1: C.x1, y0: y - h, y1: y, z0: C.z0, z1: C.z1 }, { front: LC.T, left: lado(-.25), right: lado(-.15) }); ctx.imageSmoothingEnabled = sm0;
   const F = C.z0 - .5;
   /* el tejado de chapa: canto, ondas, la luz que resbala hacia delante y el óxido */
   const T = poly3([[C.x0 - 22, y - h - 34, C.z0 - 28], [C.x1 + 22, y - h - 34, C.z0 - 28], [C.x1 + 22, y - h + 6, C.z1 + 12], [C.x0 - 22, y - h + 6, C.z1 + 12]]);
@@ -192,7 +195,7 @@ function casetaCN(t, o = {}) { const C = MU.CAS, y = MU.y, h = C.h, ren = o.ren 
     const E = poly3([[C.x0 - 22, y - h - 34, C.z0 - 28], [C.x1 + 22, y - h - 34, C.z0 - 28], [C.x1 + 22, y - h - 30, C.z0 - 28], [C.x0 - 22, y - h - 30, C.z0 - 28]]); if (E) { ctx.fillStyle = cssc(shc(ch, -.35)); ctx.fill(E); } }
   /* la sombra del alero sobre la pared */ { const P = poly3([[C.x0, y - h, F - .2], [C.x1, y - h, F - .2], [C.x1, y - h + 26, F - .2], [C.x0, y - h + 26, F - .2]]); if (P) { const a = PJ(0, y - h, F), b = PJ(0, y - h + 26, F), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(24,18,24,.45)'); gr.addColorStop(1, 'rgba(24,18,24,0)'); ctx.fillStyle = gr; ctx.fill(P); } }
   /* la puerta y lo de dentro */ const dx0 = C.x0 + 30, dx1 = C.x0 + 120, D = poly3([[dx0, y - 180, F - .4], [dx1, y - 180, F - .4], [dx1, y, F - .4], [dx0, y, F - .4]]);
-  if (D) { if (open) { ctx.fillStyle = 'rgb(30,24,22)'; ctx.fill(D); } else vplane(TX.puerta, [dx0, F - .4], [dx1, F - .4], y - 180, y); }
+  if (D) { if (open) { ctx.fillStyle = 'rgb(30,24,22)'; ctx.fill(D); } else { const LP = muNivelCN(TX.puerta, 90 * PS(F) * U); ctx.imageSmoothingEnabled = !LP.nn; vplane(LP.T, [dx0, F - .4], [dx1, F - .4], y - 180, y); ctx.imageSmoothingEnabled = sm0; } }
   /* el marco de la puerta */ if (F - CAM.z > 20) for (const [a, b] of [[[dx0 - 5, y - 186], [dx1 + 5, y - 180]], [[dx0 - 5, y - 180], [dx0, y]], [[dx1, y - 180], [dx1 + 5, y]]]) { const P = poly3([[a[0], a[1], F - .6], [b[0], a[1], F - .6], [b[0], b[1], F - .6], [a[0], b[1], F - .6]]); if (P) { ctx.fillStyle = cssc(shc(wood, -.3)); ctx.fill(P); } }
   if (open && o.dentro) { ctx.save(); if (D) ctx.clip(D); o.dentro(dx0, dx1, F); ctx.restore(); T0(); }
   if (open) { const H2 = poly3([[dx0, y - 180, F - .6], [dx0 - 70, y - 180, F - 40], [dx0 - 70, y, F - 40], [dx0, y, F - .6]]); if (H2) { ctx.fillStyle = cssc(shc(wood, -.18)); ctx.fill(H2); for (let k = 1; k < 4; k++) { const u = k / 4; lineaCN([dx0 - 70 * u, y - 180, F - .6 - 39.4 * u], [dx0 - 70 * u, y, F - .6 - 39.4 * u], 1.2, 'rgba(20,14,12,.5)'); }
@@ -219,8 +222,8 @@ function casetaCN(t, o = {}) { const C = MU.CAS, y = MU.y, h = C.h, ren = o.ren 
 function puntaCN(t, o) { const P = MU.PUNTA, y = MU.y, ren = o.ren ?? 0, TX = muTexCN(ren), far = PS(P.z0) * U < .35;
   for (const z of [P.z1 - 10, P.z0 + 10]) for (const x of [P.x0 + 14, P.x1 - 14]) muPiloteCN(t, x, z, 12, ren, { refl: !far });
   const G = poly3([[P.x0, y + .3, P.z1], [P.x1, y + .3, P.z1], [P.x1, y + .3, P.z0], [P.x0, y + .3, P.z0]]); if (G) { ctx.fillStyle = 'rgb(26,20,16)'; ctx.fill(G); }
-  for (let k = 0; k < 10; k++) { const xa = P.x0 + k * 50, j = 900 + k; muTablaCN(far ? null : TX.tablas[(k * 5) % 6], xa + 1.5, xa + 48.5, P.z0, P.z1, y, shc(MADERA_CN(ren, .05), (hsh(j, 42) - .5) * .2)); }
-  if (P.z0 - CAM.z > 20) { if (far) { const F = poly3([[P.x0, y, P.z0], [P.x1, y, P.z0], [P.x1, y + 22, P.z0], [P.x0, y + 22, P.z0]]); if (F) { ctx.fillStyle = cssc(MADERA_CN(ren, .3)); ctx.fill(F); } } else vplane(muTexCN(ren).larguero, [P.x0, P.z0], [P.x1, P.z0], y, y + 22, { u0: .3, u1: .925 }); }
+  const A = muTrazosCN(); for (let k = 0; k < 10; k++) { const xa = P.x0 + k * 50, j = 900 + k; muTablaCN(far ? null : j, xa + 1.5, xa + 48.5, P.z0, P.z1, y, shc(MADERA_CN(ren, .05), (hsh(j, 42) - .5) * .2), { ren, acc: A }); } muTrazosCN(A);
+  if (P.z0 - CAM.z > 20) { if (far) { const F = poly3([[P.x0, y, P.z0], [P.x1, y, P.z0], [P.x1, y + 22, P.z0], [P.x0, y + 22, P.z0]]); if (F) { ctx.fillStyle = cssc(MADERA_CN(ren, .3)); ctx.fill(F); } } else muLargueroCN(muTexCN(ren).larguero, P.x0, P.x1, P.z0, y, 22, .3, .625); }
   const R = poly3([[P.x1, y, P.z0], [P.x1, y, P.z1], [P.x1, y + 22, P.z1], [P.x1, y + 22, P.z0]]); if (R && CAM.x > P.x1) { ctx.fillStyle = cssc(MADERA_CN(ren, .4)); ctx.fill(R); } }
 /* el bolardo de hierro fundido: cuerpo redondo, sombrero, el óxido y su sombra */
 function bolardoCN(x, z) { if (z - CAM.z < 20) return; const y = MU.y; sombraContacto(x - 14, x + 14, z - 10, z + 10, { y, r: 10, a: .5, round: true });
