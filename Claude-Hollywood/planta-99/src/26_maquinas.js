@@ -21,8 +21,15 @@ function maquinasPaint() {
   P9.smWall = (() => { const T = matConcrete(2 * SM.X, 700, { seed: 66, slab: 100, c: [120, 132, 128] }), g = T.g; g.globalCompositeOperation = 'destination-out'; for (const cx of [-330, 0, 330]) g.fillRect(SM.X + cx - 110, 90, 220, 470); g.globalCompositeOperation = 'source-over';
     g.strokeStyle = 'rgb(60,66,70)'; g.lineWidth = 10; for (const cx of [-330, 0, 330]) { g.strokeRect(SM.X + cx - 110, 90, 220, 470); g.lineWidth = 5; g.beginPath(); g.moveTo(SM.X + cx, 90); g.lineTo(SM.X + cx, 560); g.moveTo(SM.X + cx - 110, 320); g.lineTo(SM.X + cx + 110, 320); g.stroke(); g.lineWidth = 10; }
     g.fillStyle = 'rgba(240,200,40,.9)'; for (let x = 0; x < 2 * SM.X; x += 40) g.fillRect(x, 650, 20, 50); return T; })();
-  P9.smSide = matConcrete(900, 700, { seed: 67, slab: 100, c: [112, 122, 120] }); texShade(P9.smSide, '90,100,110', .4);
-  P9.smFloor = (() => { const T = matSteel(1040, 900, { seed: 68, c: [120, 124, 130] }), g = T.g; g.fillStyle = 'rgba(60,62,68,.5)'; for (let y = 6; y < 900; y += 16) for (let x = (y / 16 % 2) * 8; x < 1040; x += 16) { g.save(); g.translate(x, y); g.rotate(y / 16 % 2 ? .6 : -.6); g.fillRect(-4, -1, 8, 2); g.restore(); } return T; })();
+  /* la humedad que baja de cada ventanal, la mugre de aceite que sube del suelo y el polvo de arriba */
+  texDesgaste(P9.smWall, { regueros: 14, regY: 560, regCol: [70, 76, 70], mugre: 60, mugreA: .4, mugreCol: [70, 64, 56], ao: [40, 0, 30, 30], aoA: .4, seed: 69 });
+  P9.smSide = matConcrete(900, 700, { seed: 67, slab: 100, c: [112, 122, 120] }); texDesgaste(P9.smSide, { mugre: 70, mugreA: .4, mugreCol: [70, 64, 56], regueros: 6, ao: [40, 0, 0, 0], seed: 70 }); texShade(P9.smSide, '90,100,110', .4);
+  P9.smFloor = (() => { const T = matSteel(1040, 900, { seed: 68, c: [120, 124, 130] }), g = T.g; g.fillStyle = 'rgba(60,62,68,.5)'; for (let y = 6; y < 900; y += 16) for (let x = (y / 16 % 2) * 8; x < 1040; x += 16) { g.save(); g.translate(x, y); g.rotate(y / 16 % 2 ? .6 : -.6); g.fillRect(-4, -1, 8, 2); g.restore(); }
+    /* las chapas (junta y tornillos cada 120 cm), los charcos de aceite bajo las bancadas de las poleas (u = x + 520, v = 1200 − z) y el camino gastado y brillante */
+    g.strokeStyle = 'rgba(30,30,36,.5)'; g.lineWidth = 1.4; for (let x = 0; x <= 1040; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 900); g.stroke(); } for (let y = 0; y <= 900; y += 150) { g.beginPath(); g.moveTo(0, y); g.lineTo(1040, y); g.stroke(); }
+    for (const [x, y, rr] of [[230, 460, 60], [770, 460, 60], [400, 300, 34]]) { const rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, 'rgba(30,26,22,.55)'); rg.addColorStop(.7, 'rgba(30,26,22,.3)'); rg.addColorStop(1, 'rgba(30,26,22,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); g.fillStyle = 'rgba(160,140,200,.1)'; g.fillRect(x - rr * .4, y - rr * .2, rr * .5, 2); }
+    g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(230,236,240,.07)'; g.lineWidth = 110; g.beginPath(); g.moveTo(520, 900); g.lineTo(520, 180); g.stroke(); g.restore();
+    texDesgaste(T, { ao: [50, 0, 40, 40], aoA: .45, seed: 71 }); return T; })();
 }
 /* una polea: disco con radios que giran, garganta con los cables y la bancada con el motor */
 function polea(x, y, z, R, rot, t) { const c = PJ(x, y, z), s = PS(z), r = R * s;
@@ -43,6 +50,7 @@ function drawMaquinas(t, o = {}) {
   vplane(P9.smSide, [-X, SM.Z0], [-X, Z], -700, 0, { n: 18 }); vplane(P9.smSide, [X, Z], [X, SM.Z0], -700, 0, { n: 18 });
   hplane(P9.smFloor, -X, X, SM.Z0, Z, 0);
   { const P = poly3([[-X, -700, SM.Z0], [X, -700, SM.Z0], [X, -700, Z], [-X, -700, Z]]); if (P) { ctx.fillStyle = 'rgb(46,50,54)'; ctx.fill(P); } }
+  rinconSombra([-X, Z], [X, Z], { h: 36, d: 44, a: .42 }); rinconSombra([-X, SM.Z0], [-X, Z], { h: 30, d: 34, a: .38 }); rinconSombra([X, Z], [X, SM.Z0], { h: 30, d: 34, a: .38 });
   /* los rayos del sol por los ventanales */
   for (const cx of [-330, 0, 330]) { const a = PJ(cx - 100, -560, Z), b = PJ(cx + 100, -560, Z), c = PJ(cx + 40 - 300, 0, 600), d = PJ(cx + 240 - 300, 0, 600); ctx.fillStyle = `rgba(255,200,140,${.08 * (1 - sun)})`; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(d[0], d[1]); ctx.lineTo(c[0], c[1]); ctx.fill(); }
   /* la trampilla del hueco, con franjas de peligro; abierta, se ve el vacío */
@@ -50,7 +58,10 @@ function drawMaquinas(t, o = {}) {
     if (P) { ctx.fillStyle = 'rgb(240,200,40)'; ctx.fill(P); const Q = poly3([[Hh.x0 + 10, -.6, Hh.z1 - 10], [Hh.x1 - 10, -.6, Hh.z1 - 10], [Hh.x1 - 10, -.6, Hh.z0 + 10], [Hh.x0 + 10, -.6, Hh.z0 + 10]]); if (Q) { ctx.fillStyle = (o.hatch ?? 0) > .05 ? 'rgb(6,6,8)' : 'rgb(110,112,118)'; ctx.fill(Q); } }
     if ((o.hatch ?? 0) > .05) { const hz = lerp(Hh.z1 - 10, Hh.z0 + 10, 1); box3({ x0: Hh.x0 + 10, x1: Hh.x1 - 10, y0: -(o.hatch ?? 0) * 140, y1: 0, z0: Hh.z0 + 4, z1: Hh.z0 + 10 }, { front: [110, 112, 118] }); } }
   /* las poleas y sus cables */
-  SM.POL.forEach(([x, z], i) => put(z - 60, () => polea(x, SM.PY, z, SM.PR, (o.spin ?? 0) * TAU * (i ? -1 : 1), t)));
+  SM.POL.forEach(([x, z], i) => put(z - 60, () => { sombraContacto(x - 70, x + 160, z - 60, z + 60, { r: 20, a: .55 }); polea(x, SM.PY, z, SM.PR, (o.spin ?? 0) * TAU * (i ? -1 : 1), t); }));
+  /* el polvo que brilla en los rayos del sol (se apaga con la noche) */
+  if (sun < .95) for (const cx of [-330, 0, 330]) for (let i = 0; i < 14; i++) { const h = k => hsh(i + cx, k), u = (h(1) + t * .012 * (h(2) - .3) + 1) % 1, v = h(3), x = lerp(cx - 100 + v * 200, cx - 260 + v * 200, u), y = lerp(-560, 0, u) + Math.sin(t * .5 + i) * 8, zz = lerp(Z, 600, u); if (zz - CAM.z < 20) continue;
+    const p = PJ(x, y, zz), q = PS(zz); ctx.fillStyle = `rgba(255,226,180,${.55 * (1 - sun) * (.5 + .5 * Math.sin(t * 2 + i))})`; ctx.fillRect(p[0], p[1], 1.8 * q, 1.8 * q); }
   /* las puertas correderas de la sala que se cierran de golpe */
   if ((o.slam ?? 0) > .01) put(760, () => { const u = clamp(o.slam), xa = lerp(-X, -2, u), xb = lerp(X, 2, u); box3({ x0: -X, x1: xa, y0: -400, y1: 0, z0: 750, z1: 770 }, { front: P9.cabSide, right: [90, 94, 100] }); box3({ x0: xb, x1: X, y0: -400, y1: 0, z0: 750, z1: 770 }, { front: P9.cabSide, left: [90, 94, 100] });
     for (const x of [xa, xb]) line3([x, -400, 749], [x, 0, 749], 6, 'rgb(250,200,40)'); });

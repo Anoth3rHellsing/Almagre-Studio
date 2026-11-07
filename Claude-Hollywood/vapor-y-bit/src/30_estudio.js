@@ -30,10 +30,42 @@ function estudioPaint() {
   ESX.trim = matWash(60, 60, [232, 226, 214], { seed: 2 });
   ESX.hall = matPlaster(240, 300, { seed: 12, c: [150, 130, 120], cracks: 1 });
   ESX.hallF = matWood(240, 240, { seed: 13, c: [96, 66, 46], plank: 14 });
+  estuDesgaste();
   /* sombra ambiente horneada (la del sol se suma en vivo con solOn) */
   const B = SOL.bake, A = SOL.bakeA; texShade(ESX.wall, B, A); texShade(ESX.floor, B, A); texShade(ESX.plaster, B, A * .9);
   texShade(ESX.wallL, B, A + .3); texShade(ESX.wallR, B, A + .26); texShade(ESX.ceil, B, A + .32); texShade(ESX.beam, B, A); texShade(ESX.hall, [70, 56, 80], .5); texShade(ESX.hallF, [70, 56, 80], .5);
 }
+/* lo que le pasó al estudio (en la carga, antes de hornear la sombra): hollín y polvo en lo alto del ladrillo, la humedad que baja del alféizar
+   (pared izquierda: z 300…760 → u = z − 300; alféizar en y −98 → v 202), el interruptor junto a la puerta con la mugre de los dedos, el enchufe
+   del flexo, la oclusión de los rincones en el suelo y el techo */
+function estuDesgaste() {
+  texDesgaste(ESX.wall, { seed: 15, ao: [36, 10, 26, 26], aoA: .35, mugre: 22, mugreA: .3, manchas: 5, manchaR: 50, manchaCol: [90, 60, 50] });
+  texDesgaste(ESX.wallR, { seed: 16, ao: [36, 10, 0, 40], aoA: .4, mugre: 22, mugreA: .3 });
+  { const g = ESX.wallL.g, r = mulberry32(17);
+    for (let i = 0; i < 9; i++) { const x = 84 + r() * 210, L = 14 + r() * 50, gr = g.createLinearGradient(0, 204, 0, 204 + L); gr.addColorStop(0, 'rgba(60,44,44,.4)'); gr.addColorStop(1, 'rgba(60,44,44,0)'); g.fillStyle = gr; g.fillRect(x, 204, 1.6 + r() * 3, L); }
+    const hm = g.createRadialGradient(190, 230, 0, 190, 230, 90); hm.addColorStop(0, 'rgba(230,220,200,.16)'); hm.addColorStop(1, 'rgba(230,220,200,0)'); g.fillStyle = hm; g.fillRect(100, 200, 180, 100);   // salitre
+    texDesgaste(ESX.wallL, { seed: 18, ao: [36, 10, 30, 0], aoA: .35, mugre: 20, mugreA: .25 }); }
+  { const g = ESX.wall.g, sx = 495 + 560, sy = -122 + 300;   /* interruptor de baquelita (x 495, y −122) y el enchufe del flexo (x 480, y −24) */
+    const fm = g.createRadialGradient(sx + 4, sy + 6, 0, sx + 4, sy + 6, 16); fm.addColorStop(0, 'rgba(60,44,36,.3)'); fm.addColorStop(1, 'rgba(60,44,36,0)'); g.fillStyle = fm; g.fillRect(sx - 14, sy - 12, 36, 36);
+    for (const [x, y, w, h] of [[sx, sy, 8, 12], [480 + 560, -24 + 300, 9, 9]]) { g.fillStyle = 'rgba(30,20,20,.35)'; g.fillRect(x + .6, y + .8, w, h); g.fillStyle = 'rgb(232,224,206)'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x, y, w, .6); }
+    g.fillStyle = 'rgb(60,40,30)'; g.fillRect(sx + 3, sy + 3, 2, 5); g.fillStyle = 'rgb(70,60,56)'; g.beginPath(); g.arc(1040 + 3, 276 + 4.5, 1, 0, TAU); g.arc(1040 + 6, 276 + 4.5, 1, 0, TAU); g.fill();
+    g.strokeStyle = 'rgb(40,36,36)'; g.lineWidth = .9; g.beginPath(); g.moveTo(1044.5, 280); g.quadraticCurveTo(1030, 292, 1000, 282); g.stroke(); }   // el cable que se va bajo el escritorio
+  texDesgaste(ESX.floor, { seed: 19, ao: [30, 0, 24, 24], aoA: .3 });
+  texDesgaste(ESX.ceil, { seed: 20, ao: [30, 0, 30, 30], aoA: .35, manchas: 3, manchaR: 60, manchaCol: [150, 120, 90] });
+}
+/* el radiador de hierro bajo la ventana (pared izquierda, z 400…580): columnas con su luz, patas y la tubería que sube del suelo */
+function estuRadiador() {
+  const x0 = -560, x1 = -547, y0 = -66, y1 = -9, z0 = 404, z1 = 576, c = [214, 206, 188];
+  sombraContacto(x0, x1, z0, z1, { r: 14, a: .4 });
+  box3({ x0, x1, y0, y1, z0, z1 }, { right: c, front: shc(c, -.18), top: shc(c, .08) });
+  const s = PS(z0); ctx.lineWidth = Math.max(.6, 1.2 * s);
+  for (let z = z0 + 6; z < z1; z += 8) { const a = PJ(x1, y0 + 3, z), b = PJ(x1, y1 - 3, z); ctx.strokeStyle = 'rgba(70,60,56,.55)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); const a2 = PJ(x1, y0 + 3, z + 3), b2 = PJ(x1, y1 - 3, z + 3); ctx.strokeStyle = 'rgba(255,250,236,.4)'; ctx.beginPath(); ctx.moveTo(a2[0], a2[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); }
+  for (const z of [z0 + 6, z1 - 6]) box3({ x0: x0 + 2, x1: x1 - 2, y0: y1, y1: 0, z0: z - 3, z1: z + 3 }, { right: shc(c, -.3), front: shc(c, -.4) });
+  cil3([x0 + 5, 0, z1 + 8], [x0 + 5, y1 - 10, z1 + 8], 2.4, [170, 160, 150], { shine: .5 }); cil3([x0 + 5, y1 - 10, z1 + 8], [x0 + 5, y1 - 10, z1 - 2], 2.4, [170, 160, 150], { shine: .5 });
+  amb3([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], SOL.ambA * .6);
+}
+/* el pie de los muebles fijos del estudio (cama, mesita, estantería, escritorio, la maceta de la monstera): su sombra en el suelo, horneada en vivo antes de la lista */
+const ESTU_PIES = [[-440, -210, 590, 750, 16, .42], [-540, -462, 650, 726, 10, .4], [90, 300, 726, 760, 14, .45], [320, 470, 690, 760, 22, .22], [-182, -138, 690, 714, 10, .45, true]];
 /* suelo: espiga con una alfombra kilim delante de la cama y el camino gastado hacia la puerta */
 function estudioFloor() {
   const T = matParquet(1260, 610, { seed: 21, path: [400, 380, 1120, 330, 120] }), g = T.g, r = mulberry32(44);
@@ -102,6 +134,10 @@ function estudioShell(t, o = {}) {
   /* suelo */
   hplane(ESX.floor, ES.X0, ES.X1, ES.ZF, ZB, 0);
   solOn({ id: 'floor', t: 'h', y: 0, x0: ES.X0, x1: ES.X1, z0: ES.ZF, z1: ZB, occ: ESX.occFloor || [] });
+  /* los rincones y el pie de los muebles */
+  rinconSombra([ES.X0, ZB], [dx0 - 8, ZB], { h: 0, d: 34, a: .3 }); rinconSombra([dx1 + 8, ZB], [ES.X1, ZB], { h: 0, d: 34, a: .3 });
+  rinconSombra([ES.X0, 300], [ES.X0, ZB], { h: 0, d: 30, a: .26 }); rinconSombra([ES.X1, 300], [ES.X1, ZB], { h: 0, d: 30, a: .3 });
+  for (const [x0, x1, z0, z1, r_, a, round] of ESTU_PIES) sombraContacto(x0, x1, z0, z1, { r: r_, a, round });
   /* pared del fondo en tres piezas alrededor de la puerta */
   vplane(ESX.wall, [ES.X0, ZB], [dx0, ZB], ES.Y0, 0, { u1: u(dx0) });
   vplane(ESX.wall, [dx0, ZB], [dx1, ZB], ES.Y0, dy, { u0: u(dx0), u1: u(dx1), v1: v(dy) });
@@ -130,6 +166,7 @@ function estudioShell(t, o = {}) {
   rv([[ES.X0, -9, ZB - 1], [dx0 - 8, -9, ZB - 1], [dx0 - 8, 0, ZB - 1], [ES.X0, 0, ZB - 1]], [110, 80, 62]); rv([[dx1 + 8, -9, ZB - 1], [ES.X1, -9, ZB - 1], [ES.X1, 0, ZB - 1], [dx1 + 8, 0, ZB - 1]], [110, 80, 62]);
   /* vigas (delante del techo, en la lista) */
   put(W_.z0 - 1, () => blinds(t));
+  put(578, estuRadiador);   // contra la pared: va detrás de quien ande por la sala
 }
 function drawDoor(t) {
   const [dx0, dx1, dy] = ES.DOOR, a = doorAng(t), w = dx1 - dx0, b = [dx0 + Math.cos(a) * w, ES.ZB + Math.sin(a) * w];

@@ -30,6 +30,7 @@ function vestPaint() {
   VX.candel = sprCandelabra(3, 6, { burnt: true });
   VX.consola = matWood(140, 80, { seed: 22, c: [70, 42, 28], plank: 80 });
   VX.view = sprNightView(600, 400, 3);
+  VX.apl = ulSprAplique(23);
 }
 const vesStepY1 = i => -(i + 1) * 20;                        // tramo 1: altura de la huella del peldaño i
 const vesStepY2 = i => -200 - (i + 1) * 20;                   // tramo 2
@@ -108,14 +109,28 @@ function drawVestibulo(t, o = {}) {
   put(R.f1.z0 - 20, () => { vesRail(-R.sw - 4, R.f1.z0, 0, R.f1.z1, -200, 10); vesRail(R.sw + 4, R.f1.z0, 0, R.f1.z1, -200, 10); vesNewel(-R.sw - 4, R.f1.z0 - 6, t); vesNewel(R.sw + 4, R.f1.z0 - 6, t); });
   put(R.f2.z0 - 10, () => { vesRail(-R.sw - 4, R.land.z0, -200, R.land.z1, -200, 3); vesRail(R.sw + 4, R.land.z0, -200, R.land.z1, -200, 3); vesRail(-R.sw - 4, R.f2.z0, -200, R.f2.z1, R.gal, 11); vesRail(R.sw + 4, R.f2.z0, -200, R.f2.z1, R.gal, 11); });
   /* reloj de pie bajo la galería (las agujas marcan la hora de la escena) */
-  put(R.clock.z, () => { bill(VX.clock, R.clock.x, 0, R.clock.z); const [hh, mm] = o.time || [0, 0]; clockHands(VX.clock, R.clock.x, R.clock.z, hh, mm, t * PI); });
+  put(R.clock.z, () => { sombraContacto(R.clock.x - 32, R.clock.x + 32, R.clock.z - 14, R.clock.z + 10, { a: .5, r: 12 }); bill(VX.clock, R.clock.x, 0, R.clock.z); const [hh, mm] = o.time || [0, 0]; clockHands(VX.clock, R.clock.x, R.clock.z, hh, mm, t * PI); });
   /* muebles tapados, consola con candelabro, estatua */
-  put(420, () => bill(VX.sSillon, -330, 0, 420)); put(700, () => bill(VX.sEstatua, -360, 0, 700)); put(780, () => bill(VX.sSofa, 330, 0, 780));
-  put(560, () => { box3({ x0: 370, x1: 440, y0: -86, y1: -80, z0: 520, z1: 660 }, { front: [80, 50, 32], left: [70, 42, 28], top: [96, 62, 40] }); for (const z of [530, 650]) box3({ x0: 376, x1: 384, y0: -80, y1: 0, z0: z - 4, z1: z + 4 }, { front: [60, 38, 24], left: [50, 30, 20] }); bill(VX.candel, 405, -86, 590); });
+  put(420, () => { sombraContacto(-385, -275, 395, 445, { a: .55, r: 18 }); bill(VX.sSillon, -330, 0, 420); }); put(700, () => { sombraContacto(-395, -325, 685, 715, { a: .55, r: 16, round: true }); bill(VX.sEstatua, -360, 0, 700); });
+  put(780, () => { sombraContacto(220, 440, 752, 808, { a: .55, r: 20 }); bill(VX.sSofa, 330, 0, 780); });
+  put(560, () => { sombraContacto(370, 440, 520, 660, { a: .4, r: 14 }); box3({ x0: 370, x1: 440, y0: -86, y1: -80, z0: 520, z1: 660 }, { front: [80, 50, 32], left: [70, 42, 28], top: [96, 62, 40] }); for (const z of [530, 650]) box3({ x0: 376, x1: 384, y0: -80, y1: 0, z0: z - 4, z1: z + 4 }, { front: [60, 38, 24], left: [50, 30, 20] }); bill(VX.candel, 405, -86, 590); });
   /* la araña: cuelga de su cadena y se mece */
   put(520, () => { const sw = o.chandSwing ?? Math.sin(t * .9) * .02, top = PJ(0, -R.h, 520), hang = -R.h + 220, p = PJ(Math.sin(sw) * 220, hang, 520);
     ctx.strokeStyle = 'rgb(60,50,40)'; ctx.lineWidth = Math.max(.8, 1.6 * PS(520)); ctx.beginPath(); ctx.moveTo(...top); ctx.lineTo(p[0], p[1] - 40 * PS(520)); ctx.stroke();
     bill(VX.chand, Math.sin(sw) * 220, hang, 520, { rot: sw * 1.2, px: 0, py: -40 }); });
+  vesCalidad(t, o);
+}
+/* la pasada de calidad: apliques con sus velas, telarañas con volumen, y la luna en el aire (haces, polvo y rebote). o.velas (0–1, 1 por
+   defecto) enciende los apliques; con o.ext (desde la fachada) solo las llamas */
+function vesCalidad(t, o) {
+  const R = VES, kv = (o.velas ?? 1) * .8;
+  for (const [x, z, sd] of [[R.x0 + 7, 440, 1], [R.x0 + 7, 760, 2], [R.x1 - 7, 440, 3], [R.x1 - 7, 720, 4]]) put(z, () => ulAplique(t, VX.apl, x, -186, z, sd, kv, { ext: o.ext }));
+  for (const sx of [-1, 1]) { put(R.zb - 4, () => ulTelarana(t, [sx * R.x1, R.gal + 32, R.zb], [-sx, 0, 0], [0, 1, 0], [0, 0, -1], 64, 7 + sx, { ext: o.ext }));
+    put(R.zb - 4, () => ulTelarana(t, [sx * R.x1, -R.h, R.zb], [-sx, 0, 0], [0, 1, 0], [0, 0, -1], 80, 9 + sx, { ext: o.ext })); }
+  if (o.ext) return;
+  const L = { y: 0, zb: R.f1.z0 + 40, x0: R.x0, x1: R.x1 };
+  for (const W_ of VES_WIN) { ulHaz(W_, VES_MOON, L, .07); ulRebote(W_, VES_MOON, .1, L, 340); }
+  ulPolvoLuz(t, VES_WIN.map(W_ => [W_, VES_MOON]), { x0: -220, x1: 240, y0: -760, y1: -6, z0: 10, z1: 420 }, { n: 240, seed: 5 });
 }
 /* receptores para la linterna y la luna */
 function vesRecv() { if (VES.recv) return VES.recv; const L = roomRecv(VES, [{ x0: VES.x0, x1: VES.x1, y0: VES.gal, y1: VES.gal + 32, z0: VES.gz, z1: VES.zb }, { x0: -VES.sw, x1: VES.sw, y0: -200, y1: 0, z0: VES.land.z0, z1: VES.land.z1 }]);

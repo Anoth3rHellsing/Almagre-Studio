@@ -66,23 +66,37 @@ function drawMusica(t, o = {}) {
   put(R.zb + 2, () => { vplane(MX.back, [R.x0, R.zb], [R.x1, R.zb], -R.h, 0, { n: 1 });
     for (const x of [-250, 250]) bill(MX.mirror, x, -50, R.zb - 3);
     for (const x of [-420, -80, 80, 420]) { box3({ x0: x - 16, x1: x + 16, y0: -R.h + 22, y1: 0, z0: R.zb - 14, z1: R.zb }, { front: [214, 208, 196], left: [180, 174, 162], right: [180, 174, 162] }); box3({ x0: x - 22, x1: x + 22, y0: -R.h + 22, y1: -R.h + 40, z0: R.zb - 20, z1: R.zb }, { front: [200, 170, 100], bottom: [150, 120, 60] }); }
-    box3({ x0: -60, x1: 60, y0: -190, y1: 0, z0: R.zb - 50, z1: R.zb - 4 }, { front: MX.cab, top: [96, 66, 44], left: [60, 40, 26], right: [60, 40, 26] }); });
+    sombraContacto(-60, 60, R.zb - 50, R.zb - 4, { a: .45, r: 14 }); box3({ x0: -60, x1: 60, y0: -190, y1: 0, z0: R.zb - 50, z1: R.zb - 4 }, { front: MX.cab, top: [96, 66, 44], left: [60, 40, 26], right: [60, 40, 26] }); });
   put(R.zb + 1, () => {
     wallHoles(MX.left, [R.x0, 0], [R.x0, R.zb], -R.h, 0, R.sideW.map(([a, b]) => [a, b, -330, -50]));
     for (const [a, b] of R.sideW) sideWindow(R.x0, a, b, -330, -50, MX.view, { wall: [170, 180, 190], cols: 2, rows: 4 });
     wallHoles(MX.right, [R.x1, 0], [R.x1, R.zb], -R.h, 0, [[R.door[0], R.door[1], R.door[2], 0]]); doorX(MX.door, R.x1, R.door[0], R.door[1], R.door[2], o.door ?? 0); doorFrameX(R.x1, R.door[0], R.door[1], R.door[2], [214, 206, 190]);
   });
   for (const [a, b] of R.sideW) for (const z of [a - 20, b + 20]) put(z, () => vplaneC({ c: MX.curtain.c }, [R.x0 + 14, z - 55], [R.x0 + 14, z + 55], -334, 2, { n: 8 }));
-  put(780, () => bill(MX.harp, -470, 0, 780)); put(800, () => bill(MX.bust, 470, 0, 800));
+  put(780, () => { sombraContacto(-510, -430, 765, 795, { a: .5, r: 14 }); bill(MX.harp, -470, 0, 780); }); put(800, () => { sombraContacto(448, 492, 786, 814, { a: .5, r: 12 }); bill(MX.bust, 470, 0, 800); });
   /* sillas doradas en filas (algunas volcadas) y atriles */
   const chairs = [[-300, 650, 0], [-220, 650, 0], [-140, 660, .9], [140, 650, 0], [220, 650, -1.4], [300, 650, 0], [-310, 250, 0], [330, 300, 1.57]];
-  for (const [x, z, rot] of chairs) put(z, () => bill(MX.chair, x, 0, z, rot ? { rot, px: 0, py: -30 } : {}));
-  for (const [x, z] of [[-200, 520], [210, 500]]) put(z, () => bill(MX.stand, x, 0, z));
+  for (const [x, z, rot] of chairs) put(z, () => { sombraContacto(x - 22, x + 22, z - 16, z + 16, { a: .42, r: 10 }); bill(MX.chair, x, 0, z, rot ? { rot, px: 0, py: -30 } : {}); });
+  for (const [x, z] of [[-200, 520], [210, 500]]) put(z, () => { sombraContacto(x - 16, x + 16, z - 10, z + 10, { a: .4, r: 8, round: true }); bill(MX.stand, x, 0, z); });
   /* el piano */
-  const PS_ = o.piano || { x: R.piano.x, z: R.piano.z, yaw: 0, lid: 0, sheet: 1 }; put(PS_.z + 120, () => drawPiano(t, PS_));
+  const PS_ = o.piano || { x: R.piano.x, z: R.piano.z, yaw: 0, lid: 0, sheet: 1 }; put(PS_.z + 120, () => { musPianoSombra(PS_); drawPiano(t, PS_); });
   /* la araña */
   put(430, () => { const sw = Math.sin(t * .7) * .01, top = PJ(0, -R.h, 430), hang = -R.h + 110, p = PJ(Math.sin(sw) * 110, hang, 430); ctx.strokeStyle = 'rgb(60,50,40)'; ctx.lineWidth = Math.max(.8, 1.6 * PS(430)); ctx.beginPath(); ctx.moveTo(...top); ctx.lineTo(p[0], p[1] - 40 * PS(430)); ctx.stroke(); bill(MX.chand, Math.sin(sw) * 110, hang, 430, { rot: sw, px: 0, py: -40 }); });
+  musCalidad(t, o);
   if (o.cast) o.cast(t);
+}
+/* la sombra del piano en el parqué: su contorno de cola y las tres patas (se aclara si salta) */
+function musPianoSombra(P) { const k = clamp(1 + (P.y || 0) / 150); if (k < .05) return; const yaw = P.yaw || 0, c = Math.cos(yaw), s = Math.sin(yaw), W_ = (lx, lz) => [P.x + lx * c + lz * s, P.z - lx * s + lz * c];
+  ulSombraPoly(PIANO_OUT.map(([lx, lz]) => W_(lx, lz)), { a: .5 * k, r: 26 }); for (const [lx, lz] of PIANO_LEGS) { const [x, z] = W_(lx, lz); sombraContacto(x - 8, x + 8, z - 6, z + 6, { a: .5 * k, r: 8, round: true }); } }
+/* la pasada de calidad: el rincón de las paredes, telarañas con volumen y la luna que entra a raudales (haces, polvo y rebote) */
+function musCalidad(t, o) {
+  const R = MUS;
+  put(R.zb + .5, () => { rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 20, d: 28, a: .38 }); rinconSombra([R.x0, 0], [R.x0, R.zb], { h: 18, d: 26, a: .32 }); rinconSombra([R.x1, 0], [R.x1, R.zb], { h: 18, d: 26, a: .32 }); });
+  put(R.zb - 2, () => { ulTelarana(t, [R.x0, -R.h, R.zb], [1, 0, 0], [0, 1, 0], [0, 0, -1], 76, 41, { ext: o.ext }); ulTelarana(t, [R.x1, -R.h, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 66, 42, { ext: o.ext }); });
+  if (o.ext) return;
+  const L = { y: 0, zb: R.zb, x0: R.x0, x1: R.x1 }, dS = n3([1, .5, .2]), wins = R.win.map(w => [w, MUS_MOON]).concat(R.sideW.map(([a, b]) => [{ x: R.x0, z0: a, z1: b, y0: -330, y1: -50, cols: 2, rows: 4 }, dS]));
+  for (const [w, d] of wins) { ulHaz(w, d, L, .085); ulRebote(w, d, .05, L, 300); }
+  ulPolvoLuz(t, wins, { x0: R.x0, x1: R.x1, y0: -370, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 340, seed: 13 });
 }
 function musRecv() { return MUS.recv || (MUS.recv = roomRecv(MUS)); }
 const MUS_MOON = n3([.18, .62, 1]);
