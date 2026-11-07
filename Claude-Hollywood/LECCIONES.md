@@ -173,6 +173,15 @@ Temas de la serie:
 | Escena a 110 ms por fotograma | `drawImage` de partículas | Degradados radiales |
 | Choque de nombres | `drop()` gráfico vs `drop()` de audio | Renombrar (`inkDrop`) |
 | Lienzo a 4K pese al tope de 1080p | Un `//` en medio de la línea se comía `w = Math.round(w * k); …` | El comentario al final de la línea o como `/* */` |
+| Un plano sube 15–25 ms al poner sombras bajo muchos muebles | Rellenos en `multiply`: sin GPU cada uno lee el destino | `source-over` (el kit ya lo hace); `multiply` solo para rellenos grandes y únicos |
+| Un primer plano cuesta 10 ms más con una lámpara | `conoVol` y el charco de `conoLuz` con la cámara cerca | Haz de trapecios con degradado; el charco ya se recorta al cuadro; lo fijo, horneado |
+| Tablas, juntas o un damero en dientes de sierra en el suelo | `hplane` en tiras afines con cámara rasante | Material a lo ancho; lo que va hacia el fondo, en polígonos (`poly3`) o `quad3T` |
+| Hileras de cajas en zigzag en una pared lateral | `vplaneC` dobla las líneas horizontales | `vplaneSW`, con su propia copia de la textura |
+| Una pared se vuelve lenta tras pintar otra por software | `getImageData` saca la textura de la GPU | Copia propia de la textura para `vplaneSW` |
+| Hueco o muralla medio transparente al recortar | `destination-out`/`-in` usa el alfa del último `fillStyle` | `fillStyle = '#000'` antes de recortar |
+| Polvo que brilla en haces que no existen | `solIn` leía la ventana de la escena anterior | Arreglado: `solIn` devuelve 0 con `SOL.on` a 0 |
+| Detalle nuevo de noche que no se ve | Pintado antes del velo, que multiplica por ~0,17 | Agujero en el velo o trazo después del velo |
+| Una opción nueva del decorado no hace nada en el juego | El juego llama al `draw*` con sus propias opciones o tiene su propio `*Paint` | Pasar la opción en el juego; acabado con `if (!X) acabado()` en el `draw*` |
 
 ---
 
@@ -1558,3 +1567,52 @@ Caso de la semana clásico en modo asistido: escaleta acordada con el director (
 - **Los ánimos de voz viven en el reparto de cada película.** `bajito`, `miedo`, `lento`, `grito` son de «¿Truco o pato?»: al tomar prestadas sus ayudas sin su reparto, `dlgPrep` falla al cargar («Cannot read properties of undefined (reading 'every')») y la película se queda en «Afinando los bleeps…».
 - **Para el prólogo con miedo, sin caras:** la voz del Capitán en la niebla va sin retrato (`face: false`) y con un ánimo propio (`niebla`: grave, lento, sierra).
 - **Verificado:** barrido segundo a segundo sin errores (672 s); 4327 eventos de audio sin errores; entre −14,5 y −16,9 LUFS por tramos de día, −17 a −19,4 en la noche, el muelle y el motivo (a propósito); mediana por cuadro de 2–8 ms en casi todo y ~110 ms en la plaza de noche con niebla (CPU sin GPU, 720p).
+
+## La pasada de calidad de los escenarios (noviembre de 2026: todos los decorados al nivel de A.L.M.A.)
+Encargo: que todos los escenarios de todas las películas y del juego lleguen al nivel del almacén de A.L.M.A. (`agua-pasada/src/23_alma.js`), el cuartel de la serie desde *Capitán Niebla*, y que sigan sirviendo a las películas y al juego a la vez. Se hizo con un kit nuevo en el motor (`27_calidad.js`) y diecisiete encargos a agentes, cada uno con sus archivos, la misma receta y los mismos límites (la planta no se mueve, la firma no cambia, la cámara no es suya).
+
+### El método
+- **Primero el kit, luego los decorados.** Lo que A.L.M.A. y el cuartel hacían a mano (materiales pieza a pieza, `cqAO`, lámparas con cono, goteras, polvo) se sacó a `escenarios/src/27_calidad.js` antes de tocar ningún mapa. Veinte decorados usan las mismas piezas en vez de veinte copias, y el juego las recibe con `traer.py`.
+- **Un banco por módulo nuevo del motor.** `escenarios/banco-calidad/` enseña cada pieza en un interior y un exterior con el cielo de las 5 a las 23. Cazó un mar finito que se estrechaba hacia el horizonte (se pinta como franja de pantalla desde el horizonte hasta la orilla) y las sombras rectangulares que `nubesVivas` deja con `shade`.
+- **Los nombres nuevos se comprueban contra el juego antes de usarlos.** `gotaCae` ya existía en `agua-pasada/src/10_cosas.js` y `matStone` en `tiembla-fermin/src/11_casona.js`. `herramientas/nombres.py` repite la comprobación del `build.py` del juego leyendo del árbol de Claude-Hollywood (sin `traer.py`); `herramientas/duplicados.py` mira una película ya construida. Encontró `vestibuloPaint` y `lobbyDecor` repetidos en las películas que llevan *Frecuencia Medialuna* dos veces, que estaban ahí desde antes.
+- **La línea base se captura antes de tocar nada** (banco, películas y zonas del juego, con coste por cuadro): sin ella no se sabe si un decorado mejoró o solo cambió.
+- **Varios agentes, archivos disjuntos, un solo coordinador para el motor, las lecciones y los commits.** El banco de mapas se construye con un nombre de salida propio por agente (`mapas/dist/mapas.html` lo pisarían entre sí). Un encargo nuevo lleva siempre lo que aprendieron los anteriores: así el segundo no repite los fallos del primero.
+- **Antes de vestir una vista, calcula qué encuadra la cámara real.** En el teatro, la mitad de la lista de deseos (candilejas, patas, varas) caía fuera de la cámara del juego; en bastidores, la cortina llenaba el cuadro. Lo que el jugador ve es lo que hay que vestir.
+
+### Medir sin GPU, con la máquina cargada
+- **`__perf` sin rasterizado forzado miente** (daba 5 ms para un cuadro de 55), y con otros procesos la mediana bailaba ±30 %. Regla: `getImageData(0, 0, 1, 1)` en cada cuadro; el «antes» se construye con el motor actual y solo tus archivos devueltos al original (`git show HEAD:ruta`); antes y después en la misma ventana, alternados, comparando el mínimo. Una sola medida por encima del 20 % no decide nada.
+- **Para saber qué pieza cuesta, se anula** (`pieza.draw = () => {}`) y se mide alternando con y sin ella. Lo caro casi nunca era lo que parecía: una capa transparente escalada con `drawImage`, no los fluorescentes.
+
+### Lo caro en Canvas 2D sin GPU (y su alternativa)
+- **Un relleno en `multiply` lee el destino: cuesta como una pantalla entera.** Decenas de sombras de contacto en `multiply` sumaron 15–25 ms en el plano del invernadero. El kit pasó `sombraContacto`, `rinconSombra` y la sombra de `cornisa3D` a `source-over` (`o.multiply` para el modo viejo). El `multiply` se queda para rellenos grandes y únicos.
+- **`conoVol` con la cámara cerca cuesta 10–15 ms.** Un haz es un trapecio con degradado; tres anidados (1, 0,7 y 0,42) para que el borde se deshaga y no parezca una carpa. En conos de menos de 70 px, una sola capa.
+- **`conoLuz` pintaba el charco entero aunque cayera fuera del cuadro** (8–10 ms en primer plano). Ahora se recorta al cuadro, con los mismos píxeles.
+- **Un solo `LGT` o `LGF` enciende la composición de su capa a pantalla completa** (5–10 ms). En un decorado que no la usaba, un brillo pequeño va en `ctx` con un degradado radial local; lo que no se mueve, horneado.
+- **Leer píxeles de una textura (`vplaneSW`) la saca de la GPU**, y cualquier otro `drawImage` de esa textura la vuelve a subir cada cuadro (unos 10 ms). Las paredes por software llevan su propia copia de la textura.
+- **Una textura de suelo de más de unos 1000 px de lado** hizo que Chromium la subiera en cada cuadro: los primeros planos de *Un alcalde de copa* pasaron de 3 a 25 ms. Se mide el primer plano, no solo el general.
+- **`setLineDash` en formas grandes**: 27 trazos discontinuos sobre los anillos del cráter subieron el cuadro de 10 a 57 ms. Una banda es un relleno par-impar de dos elipses.
+- **`reflejoVidrio` en un cristal grande** son dos recortes y dos rellenos; en un ventanal entero, un solo degradado sin recorte.
+- **Lo que no se mueve, horneado:** fluorescentes, charcos de luz fijos, sombras de muebles quietos y la oclusión de los rincones (`texDesgaste` con `ao`) van en la textura; en vivo solo lo que cambia. Y no se repite en vivo una sombra que la textura ya lleva.
+- **Los insertos a pantalla completa pintan lo fijo una vez por tamaño de pantalla** (en un lienzo guardado como propiedad de la función) y agrupan trazos en un `Path2D`.
+
+### Geometría y texturas
+- **En un `hplane` con cámara rasante, lo que corre hacia el fondo sale en dientes o torcido por tramos**: cada tira es un paralelogramo y todas sus líneas toman la inclinación de su borde. Tablas y juntas a lo ancho (x); lo que va hacia el fondo, con `quad3T` o polígonos. Un damero no se pinta en la textura: el material va liso y las losas oscuras y las juntas en un `Path2D` de polígonos (1–1,5 ms).
+- **Las texturas de suelo van 1:1 con el mundo.** Estirada (1100 cm pintados sobre 740), la acera dejaba las losas ovaladas y el camino gastado en otro sitio. Una textura que se repite necesita bordes continuos (un cuarto en espejo cuatro veces); lo único del sitio (camino gastado, mugre al pie de las casas) va en una veladura de toda la zona a baja densidad.
+- **Hileras horizontales en una pared lateral (cajas de seguridad, estantes) van con `vplaneSW`, no con `vplaneC`**: las tiras afines las doblan en zigzag.
+- **Una pieza pequeña en una pared en escorzo va con `quad3T`**: con `vplane` pasa por `vplaneSW` y cuesta como la pared entera.
+- **`destination-out` y `destination-in` usan el alfa del `fillStyle` que quedó puesto.** Unas motas semitransparentes dejaron la embocadura del teatro medio recortada, y la muralla del castillo de cartón translúcida. Antes de recortar, `fillStyle = '#000'`.
+- **`cil3` deja `globalAlpha = 1`**: en un decorado que aparece con fundido, pásale `{ a }`.
+- **Una moldura que sobresale se modela solo con lo que sobresale**, no con todo el fondo del mueble: la cara de arriba del zócalo del estrado se pintaba encima del frente.
+- **Antes de poner sombra de suelo a un objeto, mira si alguien lo lleva en la mano** (el paraguas de Lina, la caja de Botones).
+- **Una textura no se usa en su pintor antes de crearla**: la carga del episodio 2 del Juramento se colgó sin que `cap.js` dijera nada. Abre la película escuchando `pageerror`.
+
+### Luz de noche
+- **Lo que se pinta antes del velo de noche no se ve** (el velo multiplica por ~0,17). Los efectos de área van como agujeros en el velo (media resolución, sin composición); los trazos pequeños, después del velo. Cada agujero grande cuesta media pantalla: un rebote por sala, no uno por ventana. Una sola luz por candelabro, con fuerza ≤ 0,4, o la sala se ve de día.
+- **El brillo después del velo no tiene profundidad**: un farolillo detrás de algo sigue brillando encima. Hace falta una capa emisiva con profundidad en el motor.
+- **`solIn` leía la ventana de `SOL` de la escena anterior con el sol apagado**, y el polvo brillaba en haces que no existían. Ahora devuelve 0 con `SOL.on` a 0.
+
+### Compatibilidad con el juego
+- **Un decorado prestado puede tener una copia de su `*Paint` en el juego** (`hotelPaintJuego`): las texturas nuevas que solo pinta `hotelPaint` no existen allí. El acabado va en su propia función, que el `draw*` llama si falta la textura, y el juego la llama en la carga.
+- **Una opción nueva solo funciona si alguien la pasa**: las farolas de la calle (`drawCalle(t, { night })`) se quedaban apagadas en el juego hasta que `drawCalleJuego` pasó su `night`.
+- **Antes de poner detalle en un suelo o un agua compartidos, mira quién anda o nada por ahí**: juncos y nenúfares dejan libre el tramo donde nadan los patos y duerme Ramiro.
+- **Una textura que se pinta sola en el primer cuadro da un tirón** (el cartón del castillo, 67 ms): se engancha a una función de carga que ya llamen la película y el juego (`miniPaint`).
