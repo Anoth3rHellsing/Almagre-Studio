@@ -34,6 +34,7 @@ Resumen de `LECCIONES.md` para empezar sin leer sus 1400 líneas. Son las reglas
 21. **De día una ventana es oscura y refleja; de noche, al revés.**
 22. **Los degradados de bruma vuelven a 0 por los dos lados,** o dejan una línea a media pantalla.
 23. **Árboles, follaje, cielo y montañas de Almagre** se pintan con la acuarela de `00_wc.js`: antes de tocarlos, lee `FONDOS.md` §3 y `LEGADO.md` §3.
+23b. **El listón es A.L.M.A.:** cada superficie es un material pintado pieza a pieza y desgastado (`texDesgaste`), nada flota (`sombraContacto`, `rinconSombra`), la luz tiene origen (`lamparaColgante`, `farola3D`, una ventana) y el aire vive (polvo, goteras, humo). El kit está en `escenarios/src/27_calidad.js` y la receta en `ESCENARIOS.md` («La pasada de calidad»).
 
 ## Personajes y diálogos
 24. **Escala en píxeles enteros,** `imageSmoothingEnabled = false`; sombra y reflejo en la misma cuadrícula.
@@ -49,6 +50,8 @@ Resumen de `LECCIONES.md` para empezar sin leer sus 1400 líneas. Son las reglas
 ## Rendimiento
 31. **Mide por pieza antes de optimizar** (`objeto.draw = () => {}` y comparar). Lo caro casi nunca es lo que parece.
 32. **En Chromium sin GPU los picos pueden ser falsos:** fuerza el rasterizado (`getImageData(0, 0, 1, 1)`) y mide tras calentar (`__perf(5)`, luego `__perf(20)`).
+32b. **Sin GPU, lo caro es lo que lee el destino o llena la pantalla:** rellenos en `multiply`, `conoVol` cerca, una capa `LGT`/`LGF` encendida por un solo brillo, `setLineDash` en formas grandes, texturas de más de ~1000 px de lado. Lo que no se mueve se hornea. Compara antes y después en la misma ventana, alternando, y quédate con el mínimo.
+32c. **En un `hplane` con cámara rasante, lo que corre hacia el fondo sale en dientes:** tablas y juntas a lo ancho; dameros y juntas hacia el fondo, en polígonos.
 
 ## Verificación y entrega
 33. **Barrido de errores por toda la línea de tiempo, hoja de contacto por escena, `__audioTest()` y LUFS.** Las capturas con pasos fijos esconden fallos de tiempo: reproduce unos segundos a 60, 144 y 240 Hz.
