@@ -26,15 +26,27 @@ function calleMOPaint(lugar) { const R = { };
   for (const B of out) { if (B.S && B.S.floors) B.nf = clamp(B.nf, B.S.floors[0], Math.min(B.S.floors[1], 3)); B.h = (B.GH ?? FAC.GH) + B.nf * B.S.FL + 40; }
   R.fac = out.map(facadePaint); R.imp = R.fac.find(B => B.seed === imp.seed);
   return R; }
+/* la calzada de la Calle de Molde (v = 0 en el bordillo, z 1050; la textura se estira sobre 1400 cm): asfalto nuevo con la cuneta húmeda
+   y sus hojas junto al bordillo, el sumidero, las rodadas de los dos carriles, alguna mancha de aceite y la línea central ya algo gastada */
+function cmCalzadaPaint() { const T = matAsphalt(1200, 800, { seed: 952, lineY: 400 }), g = T.g, r = mulberry32(956), h = 800;
+  g.save(); g.globalCompositeOperation = 'multiply'; for (const cy of [230, 560]) for (const dx of [-30, 30]) { const y = cy + dx, gr = g.createLinearGradient(0, y - 14, 0, y + 14); gr.addColorStop(0, 'rgba(40,40,46,0)'); gr.addColorStop(.5, 'rgba(40,40,46,.22)'); gr.addColorStop(1, 'rgba(40,40,46,0)'); g.fillStyle = gr; g.fillRect(0, y - 14, 1200, 28); }
+  { const gr = g.createLinearGradient(0, 0, 0, 26); gr.addColorStop(0, 'rgba(40,38,42,.6)'); gr.addColorStop(1, 'rgba(40,38,42,0)'); g.fillStyle = gr; g.fillRect(0, 0, 1200, 26); }
+  for (let i = 0; i < 6; i++) { const x = r() * 1200, y = 60 + r() * (h - 120), rr = 16 + r() * 34, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(30,28,34,.5)'); gr.addColorStop(.75, 'rgba(60,50,80,.18)'); gr.addColorStop(1, 'rgba(60,50,80,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rr, rr * .6, r(), 0, TAU); g.fill(); } g.restore();
+  for (let x = 0; x < 1200; x += 300) for (let k = 0; k < 10; k++) { g.fillStyle = `rgba(74,76,82,${.5 + r() * .5})`; g.beginPath(); g.ellipse(x + r() * 160, 400 + (r() - .5) * 8, 2 + r() * 5, 1 + r() * 2, 0, 0, TAU); g.fill(); }
+  for (let i = 0; i < 160; i++) { const d = Math.pow(r(), 2) * 22, x = r() * 1200; if (r() < .6) { g.save(); g.translate(x, d); g.rotate(r() * TAU); const s = 2 + r() * 3; g.fillStyle = cssc(pick3(r, [[150, 100, 44], [120, 76, 36], [170, 126, 54]]), .85); g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * .55, s, 0); g.quadraticCurveTo(0, s * .55, -s, 0); g.fill(); g.restore(); } else { g.fillStyle = 'rgba(200,190,160,.7)'; g.fillRect(x, d, 1.5, 1.2); } }
+  for (const x of [380, 980]) { g.fillStyle = 'rgb(28,28,30)'; g.fillRect(x, 1, 70, 14); g.fillStyle = 'rgb(66,66,70)'; for (let k = 0; k < 6; k++) g.fillRect(x + 6 + k * 11, 3, 4, 10); }
+  texDesgaste(T, { manchas: 8, manchaR: 60, manchaCol: [60, 58, 64], grano: .2, seed: 957 }); texShade(T, [60, 60, 80], .15); return T; }
 function callesMOPaint() {
   CMX.molde = calleMOPaint('molde'); CMX.villa = calleMOPaint('villa');
-  CMX.acera = matConcrete(1200, 460, { seed: 950, c: [190, 186, 178] }); CMX.aceraV = matConcrete(1200, 460, { seed: 951, c: [172, 160, 146] });
-  CMX.asfalto = matAsphalt(1200, 800, { seed: 952, lineY: 400 }); texShade(CMX.asfalto, [60, 60, 80], .15);
+  /* la acera de losas (la de la calle Almagre: juntas, chicles, hierba, manchas, el bordillo de granito abajo y la mugre al pie de las fachadas arriba);
+     en Villapliego, la misma piedra más vieja y tostada */
+  CMX.acera = caleAceraPaint(1200, 450, { seed: 950, far: true }); texShade(CMX.acera, [214, 204, 186], .25);
+  CMX.aceraV = caleAceraPaint(1200, 450, { seed: 951, far: true }); texShade(CMX.aceraV, [196, 168, 134], .4);
+  CMX.asfalto = cmCalzadaPaint();
   CMX.cob = paintCobble(1200, 800, 953); texShade(CMX.cob, [120, 100, 90], .2);
   CMX.tierra = (() => { const T = tex(1200, 800, .8), g = T.g, r = mulberry32(954); g.fillStyle = 'rgb(150,120,90)'; g.fillRect(0, 0, 1200, 800); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${r() < .5 ? '110,86,62' : '190,160,126'},${.2 + r() * .4})`; g.fillRect(r() * 1200, r() * 800, 2 + r() * 6, 2 + r() * 3); }
     for (let i = 0; i < 30; i++) { g.strokeStyle = 'rgba(90,70,50,.4)'; g.lineWidth = 6; g.beginPath(); const y = r() * 800; g.moveTo(0, y); g.bezierCurveTo(400, y + 20, 800, y - 20, 1200, y + 10); g.stroke(); } return T; })();
-  CMX.bordillo = matWash(1200, 18, [200, 198, 192], { seed: 955 });
-  CMX.farol = paintFarolPZ();
+  CMX.bordillo = caleBordilloPaint(1200, 14);
   /* la placa de la calle: esmalte azul con borde blanco */
   CMX.placa = (() => { const T = tex(160, 60, 2.4), g = T.g; g.fillStyle = 'rgb(246,244,236)'; g.fillRect(0, 0, 160, 60); g.fillStyle = 'rgb(30,70,140)'; g.fillRect(4, 4, 152, 52); g.strokeStyle = 'rgb(246,244,236)'; g.lineWidth = 1.5; g.strokeRect(8, 8, 144, 44);
     g.fillStyle = 'rgb(246,244,236)'; g.font = '700 10px "Space Mono", monospace'; g.textAlign = 'center'; g.fillText('CALLE', 80, 22); g.font = '700 19px "Playfair Display", serif'; g.fillText('de Molde', 80, 44); return T; })();
@@ -56,15 +68,25 @@ function palomasMO(put_, t, x0, z0, n = 5) { for (let i = 0; i < n; i++) { const
 function gatoMO(put_, t, x, z, y = 0) { put_(z, () => { const p = PJ(x, -y, z), s = PS(z); ctx.fillStyle = 'rgb(60,50,46)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] - 8 * s, 18 * s, 9 * s * (1 + Math.sin(t * 1.4) * .05), 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(p[0] + 16 * s, p[1] - 12 * s, 7 * s, 0, TAU); ctx.fill(); ctx.fillRect(p[0] + 12 * s, p[1] - 21 * s, 3 * s, 4 * s); ctx.fillRect(p[0] + 18 * s, p[1] - 21 * s, 3 * s, 4 * s);
     ctx.strokeStyle = 'rgb(60,50,46)'; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo(p[0] - 16 * s, p[1] - 6 * s); ctx.quadraticCurveTo(p[0] - 30 * s, p[1] - 6 * s + Math.sin(t * 2) * 8 * s, p[0] - 26 * s, p[1] - 20 * s); ctx.stroke(); }); }
 /* ---------- las cosas de la obra ---------- */
-function vallaMO(x, z) { const s = PS(z), a = PJ(x - 90, -100, z), b = PJ(x + 90, -60, z); for (const dx of [-80, 80]) { const p = PJ(x + dx, 0, z); ctx.fillStyle = 'rgb(60,60,64)'; ctx.fillRect(p[0] - 3 * s, a[1], 6 * s, p[1] - a[1]); }
-  for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? 'rgb(240,236,226)' : 'rgb(220,60,40)'; ctx.fillRect(a[0] + (b[0] - a[0]) * k / 6, a[1], (b[0] - a[0]) / 6 + 1, b[1] - a[1]); } }
-function conoMO(x, z) { const s = PS(z), p = PJ(x, 0, z); ctx.fillStyle = 'rgb(240,110,40)'; ctx.beginPath(); ctx.moveTo(p[0] - 14 * s, p[1]); ctx.lineTo(p[0] - 3 * s, p[1] - 56 * s); ctx.lineTo(p[0] + 3 * s, p[1] - 56 * s); ctx.lineTo(p[0] + 14 * s, p[1]); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgb(246,244,236)'; ctx.fillRect(p[0] - 9 * s, p[1] - 30 * s, 18 * s, 7 * s); ctx.fillStyle = 'rgb(50,50,54)'; ctx.fillRect(p[0] - 18 * s, p[1] - 4 * s, 36 * s, 4 * s); }
-function adoquinesMO(x, z, n = 4) { for (let k = 0; k < n; k++) box3({ x0: x - 70 + k * 6, x1: x + 70 - k * 6, y0: -(k + 1) * 18, y1: -k * 18, z0: z, z1: z + 80 - k * 6 }, { front: [130, 124, 118], top: [160, 152, 144], left: [110, 104, 98], right: [110, 104, 98] }); }
-function hormigoneraMO(t, x, z) { const s = PS(z), p = PJ(x, -70, z), a = t * 2.2; ctx.fillStyle = 'rgb(60,60,64)'; const q = PJ(x - 60, 0, z), q2 = PJ(x + 60, 0, z); ctx.fillRect(q[0], p[1], 4 * s, q[1] - p[1]); ctx.fillRect(q2[0], p[1], 4 * s, q2[1] - p[1]);
+function vallaMO(x, z) { const s = PS(z), a = PJ(x - 90, -100, z), b = PJ(x + 90, -60, z); if (z - CAM.z < 14) return;
+  /* los pies de hormigón (con su sombra) donde se clavan las patas */ for (const dx of [-80, 80]) { sombraContacto(x + dx - 14, x + dx + 14, z - 8, z + 8, { r: 8, a: .45 }); box3({ x0: x + dx - 12, x1: x + dx + 12, y0: -8, y1: 0, z0: z - 7, z1: z + 7 }, { front: [150, 146, 140], top: [176, 172, 166], left: [120, 116, 112], right: [120, 116, 112] }); }
+  for (const dx of [-80, 80]) { const p = PJ(x + dx, -8, z); ctx.fillStyle = 'rgb(60,60,64)'; ctx.fillRect(p[0] - 3 * s, a[1], 6 * s, p[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(p[0] - 3 * s, a[1], 1.4 * s, p[1] - a[1]); }
+  for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? 'rgb(240,236,226)' : 'rgb(220,60,40)'; ctx.fillRect(a[0] + (b[0] - a[0]) * k / 6, a[1], (b[0] - a[0]) / 6 + 1, b[1] - a[1]); }
+  /* el canto de arriba con luz, el de abajo en sombra y el barro salpicado */ ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(a[0], a[1], b[0] - a[0], 1.5 * s); ctx.fillStyle = 'rgba(40,30,30,.35)'; ctx.fillRect(a[0], b[1] - 2 * s, b[0] - a[0], 2 * s);
+  for (let i = 0; i < 10; i++) { ctx.fillStyle = `rgba(110,90,70,${.3 + hsh(i, x) * .3})`; ctx.fillRect(a[0] + (b[0] - a[0]) * hsh(i, x + 1), b[1] - (2 + hsh(i, x + 2) * 12) * s, (1 + hsh(i, 3) * 3) * s, (1 + hsh(i, 4) * 2) * s); } }
+function conoMO(x, z) { if (z - CAM.z < 14) return; const s = PS(z), p = PJ(x, 0, z); sombraContacto(x - 18, x + 18, z - 18, z + 18, { round: true, r: 10, a: .45 });
+  /* la base cuadrada de goma (con su cara de arriba), el cono con luz a la izquierda y sombra a la derecha, y la banda reflectante */
+  { const P = poly3([[x - 18, -4, z - 18], [x + 18, -4, z - 18], [x + 18, -4, z + 18], [x - 18, -4, z + 18]]); if (P) { ctx.fillStyle = 'rgb(70,70,76)'; ctx.fill(P); } ctx.fillStyle = 'rgb(44,44,48)'; ctx.fillRect(p[0] - 18 * s, p[1] - 4 * s, 36 * s, 4 * s); }
+  const q = PJ(x, -4, z); ctx.beginPath(); ctx.moveTo(q[0] - 13 * s, q[1]); ctx.lineTo(p[0] - 3 * s, p[1] - 56 * s); ctx.lineTo(p[0] + 3 * s, p[1] - 56 * s); ctx.lineTo(q[0] + 13 * s, q[1]); ctx.closePath();
+  const g = ctx.createLinearGradient(q[0] - 13 * s, 0, q[0] + 13 * s, 0); g.addColorStop(0, 'rgb(250,150,70)'); g.addColorStop(.35, 'rgb(244,118,44)'); g.addColorStop(1, 'rgb(170,64,24)'); ctx.fillStyle = g; ctx.fill();
+  ctx.fillStyle = 'rgb(246,244,236)'; ctx.beginPath(); ctx.moveTo(p[0] - 8.6 * s, p[1] - 30 * s); ctx.lineTo(p[0] + 8.6 * s, p[1] - 30 * s); ctx.lineTo(p[0] + 7.4 * s, p[1] - 37 * s); ctx.lineTo(p[0] - 7.4 * s, p[1] - 37 * s); ctx.fill(); ctx.fillStyle = 'rgba(80,60,60,.3)'; ctx.fillRect(p[0] + 3 * s, p[1] - 37 * s, 5 * s, 7 * s); }
+function adoquinesMO(x, z, n = 4) { sombraContacto(x - 70, x + 70, z, z + 80, { r: 14, a: .5 }); for (let k = 0; k < n; k++) box3({ x0: x - 70 + k * 6, x1: x + 70 - k * 6, y0: -(k + 1) * 18, y1: -k * 18, z0: z, z1: z + 80 - k * 6 }, { front: [130, 124, 118], top: [160, 152, 144], left: [110, 104, 98], right: [110, 104, 98] }); }
+function hormigoneraMO(t, x, z) { const s = PS(z), p = PJ(x, -70, z), a = t * 2.2; if (z - CAM.z < 14) return; sombraContacto(x - 70, x + 70, z - 30, z + 30, { round: true, r: 16, a: .45 });
+  /* la rueda de goma y el salpicado de cemento seco en el suelo */ { const w = PJ(x + 50, -16, z + 2); ctx.fillStyle = 'rgb(34,34,38)'; ctx.beginPath(); ctx.arc(w[0], w[1], 16 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(130,130,136)'; ctx.beginPath(); ctx.arc(w[0], w[1], 6 * s, 0, TAU); ctx.fill(); }
+  for (let i = 0; i < 8; i++) { const P = poly3(Array.from({ length: 8 }, (_, k) => { const an = k / 8 * TAU, R = 6 + hsh(i, 5) * 14; return [x - 40 + hsh(i, 1) * 90 + Math.cos(an) * R, -.3, z - 30 + hsh(i, 2) * 50 + Math.sin(an) * R * .8]; })); if (P) { ctx.fillStyle = 'rgba(200,196,186,.55)'; ctx.fill(P); } } ctx.fillStyle = 'rgb(60,60,64)'; const q = PJ(x - 60, 0, z), q2 = PJ(x + 60, 0, z); ctx.fillRect(q[0], p[1], 4 * s, q[1] - p[1]); ctx.fillRect(q2[0], p[1], 4 * s, q2[1] - p[1]);
   ctx.save(); ctx.translate(p[0], p[1] - 30 * s); ctx.rotate(-.5); ctx.fillStyle = 'rgb(236,160,50)'; ctx.beginPath(); ctx.ellipse(0, 0, 60 * s, 46 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(200,120,30)'; for (let k = 0; k < 4; k++) { const u = ((a / TAU * 4 + k) % 4) / 4; ctx.fillRect(-60 * s + u * 120 * s, -40 * s, 4 * s, 80 * s); } ctx.fillStyle = 'rgb(60,56,52)'; ctx.beginPath(); ctx.ellipse(56 * s, 0, 12 * s, 26 * s, 0, 0, TAU); ctx.fill(); ctx.restore(); }
 /* el andamio delante de una fachada: tubos y tablones, con una lona */
-function andamioMO(x0, x1, z, h) { const s = PS(z); ctx.strokeStyle = 'rgb(150,154,160)'; ctx.lineWidth = Math.max(1, 5 * s);
+function andamioMO(x0, x1, z, h) { const s = PS(z); if (z - CAM.z < 14) return; for (let x = x0; x <= x1; x += 200) { sombraContacto(x - 14, x + 14, z - 10, z + 10, { r: 8, a: .4 }); box3({ x0: x - 12, x1: x + 12, y0: -4, y1: 0, z0: z - 10, z1: z + 10 }, { front: [150, 120, 80], top: [176, 146, 100] }); } ctx.strokeStyle = 'rgb(150,154,160)'; ctx.lineWidth = Math.max(1, 5 * s);
   for (let x = x0; x <= x1; x += 200) { const a = PJ(x, 0, z), b = PJ(x, -h, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
   for (let y = 200; y <= h; y += 200) { const a = PJ(x0, -y, z), b = PJ(x1, -y, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.fillStyle = 'rgb(176,140,90)'; ctx.fillRect(a[0], a[1] - 3 * s, b[0] - a[0], 7 * s); }
   for (let x = x0; x < x1; x += 200) { const a = PJ(x, 0, z), b = PJ(x + 200, -200, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } }
@@ -77,14 +99,17 @@ function drawCalleMO(t, o = {}) {
   /* suelo: acera, bordillo y calzada (asfalto nuevo, adoquín en Villapliego, tierra en obras) */
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200;
     hplane(villa ? CMX.aceraV : CMX.acera, a, b, CM.ZA, CM.ZF, 0); vplane(CMX.bordillo, [a, CM.ZA], [b, CM.ZA], 0, 14); hplane(villa ? CMX.cob : CMX.asfalto, a, b, CM.ZR - 600, CM.ZA, 14);
-    if (ob > .01) { ctx.save(); ctx.globalAlpha = ob; hplane(CMX.tierra, a, b, CM.ZR - 600, CM.ZA, 13); ctx.restore(); } }
+    if (ob > .01) { ctx.save(); ctx.globalAlpha = ob; hplane(CMX.tierra, a, b, CM.ZR - 600, CM.ZA, 13); ctx.restore(); }
+    /* la sombra del bordillo en la calzada */ rinconSombra([a, CM.ZA], [b, CM.ZA], { y: 14, h: 0, d: 24, a: .22 }); }
   facadesDraw(D.fac, t, { night: N * (1 - ap), lod: 'auto', litP: .45 * (1 - ap) });
+  /* el rincón donde las fachadas tocan la acera */ for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) rinconSombra([k * 1200, CM.ZF], [k * 1200 + 1200, CM.ZF], { h: 30, d: 46, a: .3 });
   /* la placa de la calle, en la esquina del edificio de la izquierda de la imprenta */
-  if (!villa && (o.placa ?? 1) > .01) put(CM.ZF - 3, () => { ctx.save(); ctx.globalAlpha = o.placa ?? 1; vplane(CMX.placa, [CM.IMP.x - 260, CM.ZF - 3], [CM.IMP.x - 100, CM.ZF - 3], -360, -300, { n: 1 }); ctx.restore(); });
+  if (!villa && (o.placa ?? 1) > .01) put(CM.ZF - 3, () => { ctx.save(); ctx.globalAlpha = o.placa ?? 1; { const P = poly3([[CM.IMP.x - 256, -356, CM.ZF - 2], [CM.IMP.x - 96, -356, CM.ZF - 2], [CM.IMP.x - 96, -294, CM.ZF - 2], [CM.IMP.x - 256, -294, CM.ZF - 2]]); if (P) { ctx.fillStyle = 'rgba(20,16,20,.3)'; ctx.fill(P); } } vplane(CMX.placa, [CM.IMP.x - 260, CM.ZF - 3], [CM.IMP.x - 100, CM.ZF - 3], -360, -300, { n: 1 }); ctx.restore(); });
   /* la luz de las velas en el escaparate de la imprenta (en el apagón) */
   if ((o.vela ?? 0) > .01) put(CM.ZF - 4, () => { const p = PJ(CM.IMP.x + CM.IMP.w / 2, -160, CM.ZF - 4), s = PS(CM.ZF); for (let i = 0; i < 3; i++) { const q = PJ(CM.IMP.x + 200 + i * 220, -120, CM.ZF - 4); LGT(q[0], q[1], 260 * s, '255,170,90', .45 * o.vela * (1 + Math.sin(t * 9 + i) * .08)); } LGT(p[0], PJ(0, 0, CM.ZA + 200)[1], 700 * s, '255,170,90', .25 * o.vela); });
   /* farolas nuevas en la acera */
-  if (!villa) for (const x of [-2400, -1000, 1000, 2400]) put(CM.ZA + 60, () => { bill(CMX.farol, x, 0, CM.ZA + 60); if (N > .05 && ap < .5) { const p = PJ(x, -390, CM.ZA + 60), s = PS(CM.ZA + 60); LGT(p[0], p[1], 300 * s, '255,214,150', .55 * N * (1 - ap)); LGT(p[0], PJ(x, 0, CM.ZA + 60)[1], 260 * s, '255,214,150', .35 * N * (1 - ap)); } });
+  /* farolas de hierro con cuerpo (de noche, su luz, su charco en la acera y las polillas); en el apagón, apagadas */
+  if (!villa) for (const x of [-2400, -1000, 1000, 2400]) put(CM.ZA + 60, () => { const z = CM.ZA + 60; sombraContacto(x - 9, x + 9, z - 9, z + 9, { round: true, r: 14, a: .45 }); farola3D(t, x, z, { h: 420, k: N > .05 && ap < .5 ? N * (1 - ap) : 0, col: [32, 32, 36], luz: [255, 214, 150], rf: 230, glow: 130, vol: .08 }); });
   if (villa) put(CM.ZA + 40, () => bill(CMX.parada, 900, 0, CM.ZA + 40));
   /* la obra */
   if (ob > .01) { ctx.globalAlpha = 1;
