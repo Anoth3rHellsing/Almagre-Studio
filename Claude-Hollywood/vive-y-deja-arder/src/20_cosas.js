@@ -217,16 +217,22 @@ function arbolOC(t, o = {}) { if (o.put) { const P = o.put; P(ARBOL_OC.z, () => 
     const cs = PJ(A.x, -A.h - 140, A.z); ctx.strokeStyle = 'rgb(40,36,34)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1] + R * .4); ctx.lineTo(cs[0], PJ(A.x, -A.h + 20, A.z)[1]); ctx.stroke(); }
   /* el fuego: lenguas por capas, de arriba abajo; la luz; el humo y las brasas */
   const kf = f > 0 ? (1 - q * .8) : 0;
-  if (kf > .01 && OCX.leng) { const L = OCX.leng, T_ = [], Hd = s * U;
-    OCX.tiers.forEach(({ yb, wt, ht }, i) => { const yc = yb - ht * .45, bi = clamp((yF - yc) / (A.h * .12) + .6); if (bi < .02) return; const n = Math.round((2 + wt / 40) * lod);
-      for (let j = 0; j < n; j++) { const u = (j + .5) / n, x = A.x + (u - .5) * 2 * wt * .9, y = yb - ht * .1 - (1 - Math.abs(u - .5) * 2) * ht * .25; T_.push([x, y, wt * 2 / n * 1.5, ht * 1.5 * (.8 + hsh(j, i) * .5) * bi, hsh(j, i + 40), bi]); } });
-    if (f > .02) T_.push([A.x, -A.h + 40, 220, 360 * clamp(f * 5), .3, 1], [A.x - 60, -A.h + 120, 160, 260 * clamp(f * 5), .7, 1], [A.x + 70, -A.h + 140, 160, 240 * clamp(f * 5), .9, 1]);
+  if (kf > .01 && OCX.leng) { const L = OCX.leng, T_ = [], Hd = s * U, fa = clamp(f * 6), cw = y => A.r * clamp(1 - (-y - 150) / (A.h - 250) * .88, .08, 1.05);
+    /* la masa de fuego: el cono que ha prendido, relleno con la textura de fuego que sube, con el borde lamido */
+    const yT = -A.h - 30 - 90 * fa, n = 14, Lp = [], Rp = []; for (let i = 0; i <= n; i++) { const v = i / n, y = lerp(yT, yF, v), w = cw(y) * (v < .08 ? v / .08 * .6 : 1) * (1.05 + .06 * N2(t * 2 + i, 1)); Lp.push([A.x - w + N2(t * 2.4 + i * .7, 2) * 18, y - Math.abs(N2(t * 3 + i, 3)) * 30]); Rp.push([A.x + w + N2(t * 2.3 + i * .6, 4) * 18, y - Math.abs(N2(t * 3.1 + i, 5)) * 30]); }
+    const cono = (g) => { g.beginPath(); Lp.concat(Rp.reverse().slice(0)).forEach(([xx, yy], i) => { const q2 = PJ(xx, yy, A.z); i ? g.lineTo(q2[0], q2[1]) : g.moveTo(q2[0], q2[1]); }); Rp.reverse(); g.closePath(); };
+    const tu = A.h * .45 * s, fill = (g, a, sp, sc, ox, mode) => { const Pt = fuegoPatOC(g); if (!Pt) return; const tt = tu * sc, scr = (t * sp * A.h * s) % tt, B0 = PJ(A.x, 0, A.z); Pt.setTransform(new DOMMatrix([tt / 512 * .9, 0, 0, tt / 512, B0[0] + ox * tt, B0[1] - scr])); g.save(); g.globalCompositeOperation = mode; g.globalAlpha = a; g.fillStyle = Pt; g.fill(); g.restore(); };
+    if (yF > yT + 40) { cono(ctx); ctx.fillStyle = `rgba(120,22,10,${.75 * kf * fa})`; ctx.fill(); fill(ctx, .9 * kf * fa, .4, 1, 0, 'source-over'); fill(ctx, .35 * kf * fa, .6, 1.4, .3, 'lighter'); }
+    /* las lenguas: el frente que baja (las más grandes), los lados y la coronilla */
+    const nf = Math.round((5 + cw(yF) / 50) * lod); for (let j = 0; j < nf; j++) { const u = (j + .5) / nf + (hsh(j, 3) - .5) * .08, w = cw(yF); T_.push([A.x + (u - .5) * 2 * w * .95, yF + 30 - hsh(j, 4) * 60, w * 2 / nf * 1.9, (200 + hsh(j, 5) * 220) * fa, hsh(j, 6)]); }
+    for (let j = 0; j < Math.round(10 * lod); j++) { const v = (j + .5) / 10, y = lerp(yT + 80, yF, v); if (y > yF) continue; const sd = j % 2 ? 1 : -1; T_.push([A.x + sd * cw(y) * .95, y + 20, 90 + cw(y) * .3, 160 + hsh(j, 7) * 120, hsh(j, 8)]); }
+    T_.push([A.x, yT + 160, 240, 420 * fa, .3], [A.x - 70, yT + 260, 170, 300 * fa, .7], [A.x + 80, yT + 280, 170, 280 * fa, .9]);
     const draw = (g, sc, every) => { for (let j = 0; j < T_.length; j += every) { const [x, y, w, h, sd] = T_[j], p = toPx(PJ(x, y, A.z)), fl = .72 + .22 * Math.sin(t * (8 + sd * 5) + sd * 30) + .1 * Math.sin(t * 19 + sd * 70); lenguaOC(g, L[(sd * 50 | 0) % L.length], p[0], p[1], w * Hd, h * Hd * fl, Math.sin(t * 2.6 + sd * 9) * .25 * w * Hd, sc); } };
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7 * kf; draw(ctx, 1, 1); ctx.restore(); T0();
-    const yc = lerp(-A.h, yF, .5), c = PJ(A.x, yc, A.z), cz = Math.max(1, CAM.zoom * .6);
-    LGT(c[0], c[1], A.h * 1.4 * s / cz, '255,130,46', .85 * kf * clamp(f * 3)); LGT(c[0], PJ(A.x, 0, A.z)[1], A.h * s / cz, '255,150,60', .4 * kf * clamp(f * 2));
-    emiteOC(g => { g.globalAlpha = .4 * kf; draw(g, .5, 2); });
-    humoGE(t, A.x, -A.h - 60, A.z + 20, A.r * 1.3, A.h * 1.2, .85 * kf * clamp(f * 3), 51, [26, 20, 22], Math.round(7 + 5 * lod)); brasasGE(t, A.x, yc, A.z - 10, A.r * 1.6, A.h, kf, Math.round(14 + 14 * lod), 9); }
+    const yc = lerp(yT, yF, .5), c = PJ(A.x, yc, A.z), cz = Math.max(1, CAM.zoom * .6);
+    LGT(c[0], c[1], A.h * 1.4 * s / cz, '255,130,46', .6 * kf * fa); LGT(c[0], PJ(A.x, 0, A.z)[1], A.h * s / cz, '255,150,60', .35 * kf * clamp(f * 2));
+    emiteOC(g => { if (yF > yT + 40) { cono(g); fill(g, .4 * kf * fa, .4, 1, 0, 'lighter'); } g.globalAlpha = .35 * kf; draw(g, .5, 2); });
+    humoGE(t, A.x, yT - 40, A.z + 20, A.r * 1.3, A.h * 1.2, .85 * kf * fa, 51, [26, 20, 22], Math.round(6 + 4 * lod)); brasasGE(t, A.x, yc, A.z - 10, A.r * 1.6, A.h, kf, Math.round(12 + 12 * lod), 9); }
   /* rescoldos en el esqueleto que humea */
   if (q > .01 && OCX.ascuas) { const em = q * (1 - .6 * kf); ctx.save(); ctx.globalCompositeOperation = 'lighter'; OCX.ascuas.forEach(([ax, ay], i) => { const p = PJ(A.x + ax, ay, A.z - 1), fl = .5 + .5 * Math.sin(t * (2 + hsh(i, 2) * 3) + i), r = Math.max(1, 4 * s); ctx.fillStyle = `rgba(255,${110 + fl * 60 | 0},40,${.8 * em * fl})`; ctx.fillRect(p[0] - r / 2, p[1] - r / 2, r, r); }); ctx.restore();
     humoGE(t, A.x, -A.h * .6, A.z + 10, A.r, A.h * .9, .45 * q, 52, [70, 66, 70], 6); }
