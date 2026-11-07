@@ -41,7 +41,7 @@ const EQ_LAMPS_FIN = typeof EQ !== 'undefined' ? EQ.LAMPS.slice() : [];
 /* el estanque de noche sin las farolas del decorado (las pone farolasFinOC) */
 function estanqueFinOC(t, o) { const L0 = EQ.LAMPS; EQ.LAMPS = []; try { drawEstanque(t, o); } finally { EQ.LAMPS = L0; } }
 /* la luz de una vela sobre lo que tiene alrededor (además de la suya pequeña): k 0…1, r en cm */
-function luzVelaFinOC(x, y, z, k, r = 220, col = '255,190,110') { if (k < .01 || z - CAM.z < 20) return; const p = PJ(x, y, z), s = PS(z), q = Math.min(1, 1.4 / s), R = r * s * Math.sqrt(q), a = k * Math.pow(q, .6), fl = .9 + .1 * Math.sin(T_TP * 13 + x) * Math.sin(T_TP * 5.3);
+function luzVelaFinOC(x, y, z, k, r = 220, col = '255,190,110') { if (k < .01 || z - CAM.z < 20) return; const p = PJ(x, y, z), s = PS(z), q = Math.min(1, 1.4 / s), R = Math.min(r * s * q, 240), a = k * Math.pow(q, .9) * .8, fl = .9 + .1 * Math.sin(T_TP * 13 + x) * Math.sin(T_TP * 5.3);
   /* en los primeros planos la luz no crece con el zoom (o lava la imagen) */ LGT(p[0], p[1], R, col, .55 * a * fl); LGT(p[0], p[1], R * .35, '255,226,170', .3 * a * fl); }
 /* un hilo de humo que sube desde (x, y, z) y se deshace: u 0…1 desde que se apagó */
 function humoHiloFinOC(t, x, y, z, u, k = 1) { if (u <= 0 || u >= 1 || z - CAM.z < 6) return; const s = PS(z), a = (1 - u) * k, L = 20 + u * 50;
