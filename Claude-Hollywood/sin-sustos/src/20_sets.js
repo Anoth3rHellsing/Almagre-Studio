@@ -212,6 +212,8 @@ function drawRJ(t, o = {}) {
   lightsComp(0); lightsComp(1);
 }
 /* =========================== SINERGIA S.A. · PLANTA 30 =========================== */
+/* los fluorescentes del techo (x, z): los mismos en la planta 30 y en la copistería de la 50, horneados en el falso techo */
+const OF_FL = [[-500, 0, 500], [200, 480, 760]];
 const OF = { X: 900, ZB: 1000, Z0: -200, CEIL: -280, WIN: { y0: -250, y1: -110 }, ROWS: [400, 620, 840], COLS: [-600, -300, 0, 300, 600], DESK: { w: 160, d: 70, top: -56 },
   FERMIN: { x: 0, z: 400 }, CLOCK: { x: 300, y: -200 }, EMP: { x: -520, y: -190 }, CAFE: { x: -830, z: 900 } };
 /* la pasada de calidad: Sinergia sigue siendo gris, igual y aburrida; lo que cambia son los materiales (moqueta de losetas, falso techo
@@ -219,6 +221,7 @@ const OF = { X: 900, ZB: 1000, Z0: -200, CEIL: -280, WIN: { y0: -250, y1: -110 }
    desgaste de los que se sientan ahí todos los días (el pasillo, las ruedas de las sillas, el café) */
 function oficinaPaint() {
   SSX.ofWall = matPlaster(1800, 280, { seed: 910, c: [196, 198, 200], cracks: 0 });
+  { const g = SSX.ofWall.g; g.fillStyle = 'rgba(40,40,50,.2)'; g.fillRect(1431, 190, 60, 14); g.fillStyle = 'rgb(232,230,222)'; g.fillRect(1430, 189, 60, 14); g.fillStyle = 'rgb(90,90,90)'; g.font = '600 4.6px "Josefin Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NO DEJE NADA SOBRE EL CONVECTOR', 1460, 196.5); }   // el aviso, al lado del convector
   texDesgaste(SSX.ofWall, { seed: 913, ao: [24, 20, 30, 30], aoA: .35, col: [50, 54, 70], mugre: 26, mugreA: .3, mugreCol: [110, 108, 104], rozaduras: { y: 196, h: 26, n: 160 }, manchas: 5, manchaR: 40, manchaCol: [130, 128, 120] });
   SSX.ofSide = matPlaster(1200, 280, { seed: 911, c: [180, 182, 186], cracks: 0 });
   texDesgaste(SSX.ofSide, { seed: 914, ao: [24, 20, 30, 30], aoA: .35, col: [50, 54, 70], mugre: 30, mugreA: .32, mugreCol: [110, 108, 104], rozaduras: { y: 200, h: 24, n: 90 }, manchas: 4, manchaR: 40, manchaCol: [130, 128, 120] });
@@ -266,6 +269,10 @@ function ofTecho() {
   for (let y = 0; y < H_; y += S) for (let x = -30; x < W_; x += S) { g.drawImage(por[(r() * 3) | 0], x + 1.2, y + 1.2, S - 2.4, S - 2.4); g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '40,40,50'},${r() * .05})`; g.fillRect(x + 1.2, y + 1.2, S - 2.4, S - 2.4);
     g.fillStyle = 'rgba(60,62,72,.25)'; g.fillRect(x + 1.2, y + 1.2, S - 2.4, .8); }
   for (let i = 0; i < 6; i++) { const x = -30 + ((r() * 30) | 0) * S + S / 2, y = ((r() * 20) | 0) * S + S / 2, rr = 10 + r() * 16, rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, 'rgba(176,150,110,.22)'); rg.addColorStop(.8, 'rgba(176,150,110,.16)'); rg.addColorStop(.92, 'rgba(140,110,70,.4)'); rg.addColorStop(1, 'rgba(140,110,70,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+  /* los nueve fluorescentes, horneados encendidos (no se mueven; en vivo solo se pinta encima el que parpadea, ofFluor) */
+  for (const z of OF_FL[1]) for (const x of OF_FL[0]) { const cx = x + 900, cy = 1000 - z, rg = g.createRadialGradient(cx, cy, 10, cx, cy, 130); rg.addColorStop(0, 'rgba(255,255,255,.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.save(); g.translate(cx, cy); g.scale(1, .5); g.translate(-cx, -cy); g.fillRect(cx - 130, cy - 130, 260, 260); g.restore();
+    g.fillStyle = 'rgb(194,196,200)'; g.fillRect(cx - 93, cy - 23, 186, 46); g.fillStyle = 'rgb(206,216,232)'; g.fillRect(cx - 90, cy - 20, 180, 40); g.fillStyle = 'rgb(252,254,255)'; for (const dz of [-9, 9]) g.fillRect(cx - 86, cy + dz - 3.5, 172, 7);
+    g.fillStyle = 'rgb(172,180,196)'; for (let i = 1; i < 8; i++) g.fillRect(cx - 90 + i * 22.5 - .8, cy - 20, 1.6, 40); g.fillRect(cx - 90, cy - .8, 180, 1.6); g.fillStyle = 'rgba(60,62,72,.3)'; g.fillRect(cx - 93, cy + 21, 186, 2); }
   /* una placa mal encajada: asoma la oscuridad del plénum por un lado */
   { const x = -30 + 26 * S, y = 3 * S; g.fillStyle = 'rgb(40,42,48)'; g.fillRect(x + 1.2, y + 1.2, S - 2.4, 5); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + 1.2, y + 6, S - 2.4, 6); }
   texDesgaste(T, { seed: 919, ao: [40, 0, 40, 40], aoA: .3, col: [60, 62, 80] });
@@ -281,7 +288,8 @@ function ofConvector() { const W_ = 1720, T = tex(W_, 54, .9), g = T.g, r = mulb
   for (let x = 0; x <= W_; x += 172) { g.fillStyle = 'rgba(40,42,50,.45)'; g.fillRect(x, 0, 1.2, 54); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x + 1.2, 0, .8, 54); }
   for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(50,46,44,${.1 + r() * .2})`; g.fillRect(r() * W_, 40 + r() * 13, 4 + r() * 12, .8 + r()); }
   g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 52.5, W_, 1.5); return T; }
-/* un fluorescente empotrado en el falso techo, con cuerpo: el marco, el fondo que se hunde, los dos tubos y la rejilla de lamas; k (0…1) cuánto luce */
+/* un fluorescente empotrado en el falso techo, con cuerpo: el marco, el fondo que se hunde, los dos tubos y la rejilla de lamas; k (0…1) cuánto luce.
+   Los de OF_FL ya están horneados encendidos en SSX.ofCeil: esto se pinta encima solo cuando uno baja (parpadea o se apaga) */
 function ofFluor(x, z, y, k, w = 90, d = 20) { if (z - CAM.z < 20) return;
   const Q = (pts, c) => { const P = poly3(pts); if (P) { ctx.fillStyle = cssc(c); ctx.fill(P); } }, yy = y + .4, s = PS(z);
   Q([[x - w - 3, yy, z - d - 3], [x + w + 3, yy, z - d - 3], [x + w + 3, yy, z + d + 3], [x - w - 3, yy, z + d + 3]], [194, 196, 200]);
@@ -298,21 +306,27 @@ function ofVista(t, x0, x1, y0, y1, z, o = {}) {
   const a = PJ(x0, y0, z), b = PJ(x1, y1, z); ctx.save(); ctx.beginPath(); ctx.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.clip();
   const night = o.night ?? 0, g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, cssc(mixc([170, 176, 186], [20, 24, 40], night))); g.addColorStop(1, cssc(mixc([206, 208, 212], [50, 56, 76], night))); ctx.fillStyle = g; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
   const y0w = CAM.y; CAM.y = y0w - 2800; for (let k = -4; k <= 4; k++) bill(SSX.far[(k + 20) % 5], k * 1600 + 300, 0, 9000); for (let k = -3; k <= 3; k++) bill(SSX.mid[(k + 12) % 4], k * 1150, 0, 4200); CAM.y = y0w;
-  ctx.fillStyle = cssc(mixc([206, 208, 212], [60, 66, 84], night), .35); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-  if (o.blinds) { reflejoVidrio([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], { sky: mixc([236, 238, 244], [70, 80, 110], night), a: .55, band: .3 });
-    const s = PS(z), sl = mixc([200, 202, 206], [96, 100, 112], night), sd = shc(sl, -.3);
-    for (let i = 0, x = x0; x < x1 - 1; x += 200, i++) { const hb = hsh(i, 925) < .2 ? 0 : (.15 + hsh(i, 926) * .55) * (y1 - y0); if (hb < 1) continue;
-      for (let yy = y0; yy < y0 + hb; yy += 4) { const p = PJ(x + 3, yy, z - 1), q = PJ(x + 197, yy + 2.6, z - 1); ctx.fillStyle = cssc(sl); ctx.fillRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); ctx.fillStyle = cssc(sd); ctx.fillRect(p[0], q[1] - .8 * s, q[0] - p[0], .8 * s); }
-      const p = PJ(x + 2, y0 + hb, z - 1), q = PJ(x + 198, y0 + hb + 3, z - 1); ctx.fillStyle = cssc(shc(sl, -.15)); ctx.fillRect(p[0], p[1], q[0] - p[0], q[1] - p[1]);
-      const c0 = PJ(x + 180, y0, z - 1), c1 = PJ(x + 180, y0 + hb + 30, z - 1); ctx.strokeStyle = cssc(sd); ctx.lineWidth = Math.max(.6 / U, .8 * s); ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.stroke(); } }
+  /* el aire entre la torre y la ciudad; con o.blinds, el cristal: el reflejo sube hacia arriba y una banda de brillo en diagonal (en el mismo relleno: un reflejoVidrio a lo ancho del ventanal costaba casi 2 ms) */
+  if (!o.blinds) { ctx.fillStyle = cssc(mixc([206, 208, 212], [60, 66, 84], night), .35); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
+  else { const hz = mixc([206, 208, 212], [60, 66, 84], night), sk = mixc([236, 238, 244], [70, 80, 110], night), gr = ctx.createLinearGradient(a[0], a[1], a[0] + (b[1] - a[1]) * .9, b[1]);
+    gr.addColorStop(0, cssc(mixc(hz, sk, .5), .52)); gr.addColorStop(.3, cssc(hz, .36)); gr.addColorStop(.36, cssc(mixc(hz, [255, 255, 255], .5), .5)); gr.addColorStop(.4, cssc(hz, .34)); gr.addColorStop(1, cssc(hz, .3)); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    /* las persianas venecianas, cada una bajada a su altura: una capa transparente pintada una vez (lamas de 4 cm, la barra y el cordón), un solo drawImage */
+    const nk = Math.round(night * 4), key = nk + ':' + x0 + ':' + x1; SSX.ofBlind = SSX.ofBlind || {}; if (!SSX.ofBlind[key]) SSX.ofBlind[key] = ofPersianas(x1 - x0, y1 - y0, mixc([200, 202, 206], [96, 100, 112], nk / 4));
+    const p = PJ(x0, y0, z - 1), q = PJ(x1, y1, z - 1); ctx.drawImage(SSX.ofBlind[key].c, p[0], p[1], q[0] - p[0], q[1] - p[1]); }
   ctx.restore();
   /* los montantes del ventanal */
   const s = PS(z); ctx.fillStyle = 'rgb(150,154,160)'; for (let x = x0; x <= x1 + 1; x += 200) { const p = PJ(x, y0, z), q = PJ(x, y1, z); ctx.fillRect(p[0] - 4 * s, p[1], 8 * s, q[1] - p[1]); } const p = PJ(x0, y1, z), q = PJ(x1, y1, z); ctx.fillRect(p[0], p[1] - 4 * s, q[0] - p[0], 8 * s);
 }
+/* la capa de las persianas de un ventanal de w × h cm con paños de 200 cm (transparente donde no hay persiana) */
+function ofPersianas(w, h, sl) { const T = tex(w, h, 1), g = T.g, sd = shc(sl, -.3);
+  for (let i = 0, x = 0; x < w - 1; x += 200, i++) { const hb = hsh(i, 925) < .2 ? 0 : (.15 + hsh(i, 926) * .55) * h; if (hb < 1) continue;
+    for (let y = 0; y < hb; y += 4) { g.fillStyle = cssc(shc(sl, .1)); g.fillRect(x + 3, y, 194, .6); g.fillStyle = cssc(sl); g.fillRect(x + 3, y + .6, 194, 1.8); g.fillStyle = cssc(sd); g.fillRect(x + 3, y + 2.4, 194, .6); }
+    g.fillStyle = cssc(shc(sl, -.15)); g.fillRect(x + 2, hb, 196, 3); g.fillStyle = cssc(sd); g.fillRect(x + 180, 0, .8, hb + 30); g.fillRect(x + 179, hb + 30, 3, 4); }
+  return T; }
 /* una mesa de oficina con su monitor gris, la bandeja y el teclado (o.screen: el monitor encendido; o.noMon: la de Fermín, despejada):
    tablero de laminado con el canto oscuro y el brillo de los fluorescentes, patas de panel, faldón de chapa perforada y su sombra en la moqueta */
 function ofMesa(x, z, o = {}) { const D = OF.DESK, s = PS(z), x0 = x - D.w / 2, x1 = x + D.w / 2, z0 = z - D.d / 2, z1 = z + D.d / 2, h = hsh(x * .013 + 3, z * .011), near = D.w * s > SW * .09;   /* near: la mesa ocupa bastante pantalla (los detalles pequeños solo entonces) */
-  sombraContacto(x0 + 3, x1 - 3, z0 + 3, z1 - 3, { r: 18, a: .4 });
+  sombraContacto(x0 + 3, x1 - 3, z0 + 3, z1 - 3, { r: 18, a: .4, n: near ? 4 : 2 });
   for (const lx of [x0 + 2, x1 - 5]) box3({ x0: lx, x1: lx + 3, y0: D.top, y1: 0, z0: z0 + 3, z1: z1 - 3 }, near ? { front: [100, 102, 108], left: [124, 126, 132], right: [92, 94, 100] } : { left: [124, 126, 132], right: [92, 94, 100] });
   box3({ x0: x0 + 5, x1: x1 - 5, y0: D.top, y1: -8, z0: z0 + 2, z1: z0 + 5 }, { front: SSX.ofFald || [126, 128, 134] });
   box3({ x0, x1, y0: D.top - 3, y1: D.top, z0, z1 }, { front: [98, 102, 110], top: [176, 178, 182], left: [120, 122, 128], right: [120, 122, 128] });
@@ -389,19 +403,20 @@ function drawOficina(t, o = {}) {
   { const pW = (x, pts, c) => { const P = poly3(pts.map(([y, z]) => [x, y, z])); if (P) { ctx.fillStyle = cssc(c); ctx.fill(P); } return P; }, xl = -X + .6, xr = X - .6;
     /* en la pared de la izquierda, el tablón de corcho con las circulares de la empresa (todas iguales) */
     pW(xl, [[-196, 96], [-196, 330], [-106, 330], [-106, 96]], [150, 122, 92]); pW(xl + .1, [[-192, 100], [-192, 326], [-110, 326], [-110, 100]], [176, 146, 110]);
-    for (let i = 0; i < 6; i++) { const z = 112 + i * 36 + hsh(i, 3) * 6, y = -184 + (i % 2) * 34 + hsh(i, 4) * 6; pW(xl + .2, [[y, z], [y, z + 26], [y + 34, z + 26], [y + 34, z]], i === 3 ? [214, 206, 180] : [232, 232, 226]);
+    const big = 96 - CAM.z > 20 && Math.abs(PJ(xl, -150, 96)[0] - PJ(xl, -150, 330)[0]) > 50;
+    if (big) for (let i = 0; i < 6; i++) { const z = 112 + i * 36 + hsh(i, 3) * 6, y = -184 + (i % 2) * 34 + hsh(i, 4) * 6; pW(xl + .2, [[y, z], [y, z + 26], [y + 34, z + 26], [y + 34, z]], i === 3 ? [214, 206, 180] : [232, 232, 226]);
       for (let l = 0; l < 4; l++) pW(xl + .3, [[y + 8 + l * 6, z + 4], [y + 8 + l * 6, z + 22], [y + 9.4 + l * 6, z + 22], [y + 9.4 + l * 6, z + 4]], [150, 150, 150]); pW(xl + .3, [[y + 1, z + 12], [y + 1, z + 15], [y + 4, z + 15], [y + 4, z + 12]], [180, 60, 60]); }
     /* en la de la derecha, la puerta de emergencia con su barra y el rótulo verde, y el extintor */
     pW(xr, [[-218, 96], [-218, 214], [0, 214], [0, 96]], [120, 124, 132]); pW(xr - .1, [[-210, 102], [-210, 208], [0, 208], [0, 102]], [158, 162, 168]); pW(xr - .2, [[-104, 108], [-104, 202], [-96, 202], [-96, 108]], [96, 100, 108]);
     pW(xr - .2, [[-240, 128], [-240, 182], [-224, 182], [-224, 128]], [40, 140, 80]);
     if (300 - CAM.z > 20) { cil3([X - 10, -40, 300], [X - 10, -96, 300], 7, [150, 54, 48], { shine: .6 }); cil3([X - 10, -96, 300], [X - 10, -104, 300], 3, [50, 50, 54]); } }
   /* los fluorescentes, con cuerpo, cada uno con su temblor */
-  const FL = []; { let i = 0; for (const z of [200, 480, 760]) for (const x of [-500, 0, 500]) { const k = pw ? ofZumbido(t, i) : 0; ofFluor(x, z, OF.CEIL, k); FL.push([x, z, k]); i++; } }
+  const FL = []; { let i = 0; for (const z of OF_FL[1]) for (const x of OF_FL[0]) { const k = pw ? ofZumbido(t, i) : 0; if (k < .85) ofFluor(x, z, OF.CEIL, k); FL.push([x, z, k]); i++; } }
   /* el reloj, el cuadro del empleado del mes, el rótulo de la empresa */
   ofReloj(OF.CLOCK.x, OF.CLOCK.y, ZB - 1, o.hour ?? 9);
   ofEmpleado(OF.EMP.x, OF.EMP.y, ZB - 1, o.emp ?? 0);
   { const p = PJ(0, -265, ZB - 1), s = PS(ZB); ctx.fillStyle = 'rgb(80,82,88)'; ctx.font = `${Math.max(4, 16 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.comedor ? 'COMEDOR · 13:00–13:12' : 'SINERGIA S.A. · PLANTA 30 · DEPARTAMENTO DE SELLOS', p[0], p[1]);
-    const q = PJ(560, -84, ZB - 1); ctx.fillStyle = 'rgb(232,230,222)'; ctx.fillRect(q[0] - 30 * s, q[1] - 7 * s, 60 * s, 14 * s); ctx.fillStyle = 'rgb(90,90,90)'; ctx.font = `600 ${Math.max(3, 4.6 * s)}px "Josefin Sans", sans-serif`; ctx.fillText('NO DEJE NADA SOBRE EL CONVECTOR', q[0], q[1] + .5 * s); }
+  }
   if (!o.comedor) {
     for (const z of OF.ROWS) for (const x of OF.COLS) { if (o.skip && o.skip(x, z)) continue; put(z - OF.DESK.d / 2, () => ofMesa(x, z, { screen: (o.screens ?? 1) > .5, noMon: x === OF.FERMIN.x && z === OF.FERMIN.z }));
       if (z > 600 && x < OF.COLS[OF.COLS.length - 1] && !(o.skip && o.skip(x + 300, z))) put(z - 34, () => ofMampara(x + 150, z)); }
