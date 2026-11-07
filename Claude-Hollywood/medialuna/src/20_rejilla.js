@@ -52,10 +52,11 @@ function walkerRJ(N, t) {
   const p = PJ(x, -86, z); ctx.fillStyle = 'rgb(54,58,64)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 46 * s, 18 * s, 0, PI, 0); ctx.fill(); ctx.strokeStyle = 'rgb(40,40,44)'; ctx.lineWidth = Math.max(1, 1.6 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] + 30 * s); ctx.stroke();
 }
 function streetLampRJ(x, z, t) {
-  const s = PS(z), k = parpadeo(t, x * .01 + 3, 'fluor'); sombraContacto(x - 9, x + 9, z - 9, z + 9, { round: true, r: 6, a: .4 });
+  const s = PS(z), k = parpadeo(t, x * .01 + 3, 'fluor');
   cil3([x, 0, z], [x, -24, z], 6, [60, 64, 70], { shine: .6 }); cil3([x, -24, z], [x, -420, z], 3.4, [64, 68, 76], { shine: .9 }); cil3([x, -418, z], [x + 62, -420, z], 2.2, [64, 68, 76], { shine: .8 });
   const top = PJ(x + 60, -420, z); ctx.fillStyle = 'rgb(54,58,64)'; ctx.fillRect(top[0] - 24 * s, top[1] - 4 * s, 48 * s, 6 * s); ctx.fillStyle = cssc(mixc([120, 126, 140], [236, 244, 255], k)); ctx.fillRect(top[0] - 20 * s, top[1] + 2 * s, 40 * s, 3 * s);
-  LGT(top[0], top[1] + 200 * s, 380 * s, '190,210,255', .4 * k); conoLuz({ x: x + 60, y: -416, z, r0: 20, rf: 150, col: [190, 208, 255], k: .32 * k, vol: 0, glow: 50 });
+  /* el charco de luz en la acera mojada va en la capa de luces (a media resolución), no en un cono: siete farolas a la vez pesaban */
+  LGT(top[0], top[1] + 200 * s, 380 * s, '190,210,255', .4 * k); { const f = PJ(x + 60, 0, z); LGT(f[0], f[1], 170 * s, '190,208,255', .3 * k); }
 }
 function drawRejilla(t, o = {}) {
   lightsBegin(); T0();
@@ -76,7 +77,7 @@ function drawRejilla(t, o = {}) {
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200; hplane(RJX.walk, a, b, RJ.ZR1, RJ.ZF, 0); hplane(RJX.road, a, b, RJ.ZR0, RJ.ZR1, 8); hplane(RJX.walk, a, b, 150, RJ.ZR0, 0); }
   /* los bordillos de granito (el canto y, enfrente, la cara que da a la calzada), el agua que corre por la cuneta y una tapa de alcantarilla con vaho */
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200; hplane(RJX.curb, a, b, RJ.ZR0 - 22, RJ.ZR0, -.4); hplane(RJX.curb, a, b, RJ.ZR1, RJ.ZR1 + 22, -.4); vplane(RJX.curb, [a, RJ.ZR1], [b, RJ.ZR1], 0, 8, { v0: .3 }); }
-  { ctx.save(); ctx.globalCompositeOperation = 'screen'; const z = RJ.ZR0 + 10, x0 = CAM.x - 2600; for (let i = 0; i < 46; i++) { const x = x0 + ((hsh(i, 1) * 5200 + t * (90 + hsh(i, 2) * 60)) % 5200), p = PJ(x, 7.6, z), q = PJ(x + 30 + hsh(i, 3) * 40, 7.6, z + 4); ctx.strokeStyle = `rgba(190,206,240,${.18 + hsh(i, 4) * .2})`; ctx.lineWidth = Math.max(.6 / U, 1.2 * PS(z)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } ctx.restore(); }
+  { ctx.save(); ctx.globalCompositeOperation = 'screen'; const z = RJ.ZR0 + 10, x0 = CAM.x - 2600; ctx.strokeStyle = 'rgba(190,206,240,.28)'; ctx.lineWidth = Math.max(.6 / U, 1.2 * PS(z)); ctx.beginPath(); for (let i = 0; i < 46; i++) { const x = x0 + ((hsh(i, 1) * 5200 + t * (90 + hsh(i, 2) * 60)) % 5200), p = PJ(x, 7.6, z), q = PJ(x + 30 + hsh(i, 3) * 40, 7.6, z + 4); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } ctx.stroke(); ctx.restore(); }
   { const mx = 260, mz = 930, P = poly3(Array.from({ length: 18 }, (_, k) => { const an = k / 18 * TAU; return [mx + Math.cos(an) * 34, 7.5, mz + Math.sin(an) * 30]; })); if (P) { ctx.fillStyle = 'rgb(44,46,52)'; ctx.fill(P); ctx.strokeStyle = 'rgba(160,170,190,.35)'; ctx.lineWidth = Math.max(.6 / U, 1.4 * PS(mz)); ctx.stroke(P); for (let k = -2; k <= 2; k++) { const a = PJ(mx - 26, 7.4, mz + k * 9), b = PJ(mx + 26, 7.4, mz + k * 9); ctx.strokeStyle = 'rgba(20,20,24,.6)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } } }
   /* charcos: el cielo y las torres reflejadas (bandas) */
   /* charcos de la lluvia: reflejan las torres (la de la radio con su ventana rosa), las farolas, los faros y a quien pase (o.refl) */

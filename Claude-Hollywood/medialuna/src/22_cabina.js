@@ -157,7 +157,7 @@ function cabDesk(t, o = {}) {
 function micArm(x, y, z, s0) { const s = PS(z), p = PJ(x, -y, z), b = PJ(CB.DESK.x1 - 30, CB.DESK.top, CB.DESK.z0 + 40); ctx.strokeStyle = 'rgb(40,40,46)'; ctx.lineWidth = Math.max(1, 2.4 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - 10 * s, p[1] - 30 * s); ctx.lineTo(p[0] + 10 * s, p[1]); ctx.stroke(); ctx.fillStyle = 'rgb(30,30,36)'; ctx.beginPath(); ctx.roundRect(p[0] - 5 * s, p[1] - 9 * s, 10 * s, 16 * s, 4 * s); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(p[0] - 3 * s, p[1] - 7 * s, 2 * s, 10 * s); }
 function stool(x, z, h) {
   sombraContacto(x - 22, x + 22, z - 18, z + 18, { round: true, r: 10, a: .45 });
-  for (const [dx, dz] of [[-20, 0], [20, 0], [0, -16], [0, 16]]) cil3([x, -3, z], [x + dx, -1, z + dz], 1.6, [60, 60, 68], { shine: .8 });
+  { const c = PJ(x, -3, z); ctx.strokeStyle = 'rgb(60,60,68)'; ctx.lineWidth = Math.max(1, 3 * PS(z)); ctx.beginPath(); for (const [dx, dz] of [[-20, 0], [20, 0], [0, -16], [0, 16]]) { const q = PJ(x + dx, -1, z + dz); ctx.moveTo(c[0], c[1]); ctx.lineTo(q[0], q[1]); } ctx.stroke(); }
   cil3([x, 0, z], [x, -h, z], 3, [150, 152, 162], { shine: 1.2 });
   box3({ x0: x - 22, x1: x + 22, y0: -h - 6, y1: -h, z0: z - 18, z1: z + 18 }, { front: [80, 40, 60], top: [110, 60, 84], left: [64, 30, 48], right: [64, 30, 48] });
   const p = PJ(x - 14, -h - 6, z - 18), q = PJ(x + 14, -h - 6, z - 18); ctx.fillStyle = 'rgba(255,200,230,.18)'; ctx.fillRect(p[0], p[1], q[0] - p[0], Math.max(1, PS(z) * 1.2));
@@ -186,7 +186,7 @@ function drawCabina(t, o = {}) {
     if (!grey) { sombraContacto(205, 231, zS - 6, zS + 6, { y: yS, round: true, r: 4, a: .5 }); box3({ x0: 208, x1: 228, y0: yS - 14, y1: yS, z0: zS - 6, z1: zS + 6 }, { front: [176, 104, 76], top: [70, 50, 40], right: [140, 80, 60] });
       cil3([218, yS - 14, zS], [216, yS - 34, zS], 4.4, [96, 150, 90], { shine: .7 }); cil3([218, yS - 22, zS], [228, yS - 30, zS], 2.4, [96, 150, 90], { shine: .7 });
       sombraContacto(-236, -220, zS - 5, zS + 5, { y: yS, round: true, r: 3, a: .5 }); cil3([-228, yS, zS], [-228, yS - 10, zS], 5, [236, 226, 214], { shine: .6 });
-      for (let k = 0; k < 4; k++) box3({ x0: -206 + k * .8, x1: -186 + k * .8, y0: yS - (k + 1) * 1.6, y1: yS - k * 1.6, z0: zS - 6, z1: zS + 6 }, { front: [[236, 120, 168], [40, 40, 46], [110, 200, 240], [250, 214, 80]][k], top: [210, 214, 224] }); }
+      box3({ x0: -206, x1: -184, y0: yS - 6, y1: yS, z0: zS - 6, z1: zS + 6 }, { top: [210, 214, 224], front: P => { const Q = poly3(P); if (!Q) return; ctx.fillStyle = 'rgb(40,40,46)'; ctx.fill(Q); const a = PJ(-206, yS - 4, zS - 6), b = PJ(-184, yS - 2, zS - 6); ctx.fillStyle = 'rgb(236,120,168)'; ctx.fillRect(a[0], a[1], b[0] - a[0], Math.max(1, (b[1] - a[1]) * .5)); } }); }
     else { box3({ x0: 150, x1: 230, y0: yS - 8, y1: yS, z0: zS - 6, z1: zS + 6 }, { front: [210, 212, 216], top: [236, 238, 240] }); box3({ x0: -230, x1: -200, y0: yS - 10, y1: yS, z0: zS - 5, z1: zS + 5 }, { front: [80, 84, 92], top: [110, 114, 120] }); } }
   const D = CB.DOOR, ang = o.doorAng ? o.doorAng(t) : 0, uz = z => (z - CB.ZF) / (ZB - CB.ZF);
   vplane(fs, [CB.X0, CB.ZF], [CB.X0, D.z0], CB.Y0, 0, { u1: uz(D.z0) }); vplane(fs, [CB.X0, D.z1], [CB.X0, ZB], CB.Y0, 0, { u0: uz(D.z1) }); vplane(fs, [CB.X0, D.z0], [CB.X0, D.z1], CB.Y0, -D.h, { u0: uz(D.z0), u1: uz(D.z1), v1: vw(-D.h) });
