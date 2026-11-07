@@ -71,3 +71,8 @@ ELENCO.octavo = {
   },
 };
 Object.assign(ALTO, { octavo: 34, patitoKF: 26, caudal: 110, junta: 140 });
+/* LA JUNTA, CON LUZ (desde «Las goteras son eternas» ya se les ve): en esta película los tres archivadores dejan de ser una mancha negra
+   (sobre el fondo oscuro de la bóveda no se leían) y son archivadores viejos de chapa gris, con polvo y los tiradores sin brillo:
+   el cuadro de Beige con su paleta apagada. Solo cambia aquí; la Junta de las demás películas sigue en sombra. */
+ELENCO.junta = { ...ELENCO.junta, frame: o => ELENCO.beige.frame({ ...o, angry: true }),
+  pal: { ...ELENCO.beige.pal, B: [120, 116, 110], b: [92, 88, 84], H: [86, 86, 92], h: [62, 62, 70], M: [128, 112, 80], m: [150, 156, 160], R: [70, 40, 44], r: [52, 30, 34], E: [120, 96, 90] } };
