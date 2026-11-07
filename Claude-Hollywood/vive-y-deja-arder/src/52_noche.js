@@ -214,11 +214,11 @@ function mantaHombrosOC(id, f, x, y, z, col, o = {}) { const C = coronaTP(id, f,
   ctx.fillStyle = cssc(mixc(col, [0, 0, 0], .35)); for (let i = 0; i < w; i += 2) ctx.fillRect(x0 + i * c, y0 + h * c, Math.ceil(c), Math.ceil(c)); ctx.restore(); T0(); }
 const MANTAS_OC = [[170, 60, 60], [70, 110, 170], [200, 160, 70], [80, 140, 90], [150, 90, 160], [190, 110, 70], [110, 120, 130]];
 /* el pueblo: [id, x, z, {y, flip, vela, manta, alto}] (vela: lleva su vela sin encender; manta: índice de color) */
-const NOC_OC = { RO: [-330, 760], RA: [-60, 720], CA: [-560, 860], LO: [-1500, 70, 1250], PR: [180, 50, 790], SEV: [1050, 720], LI: [-640, 500], FE: [-520, 450], TI: [800, 650], PI: [470, 560], CL: [980, 500],
+const NOC_OC = { RO: [-330, 760], RA: [-60, 720], CA: [-560, 860], LO: [-1500, 70, 1250], PR: [180, 50, 790], SEV: [1160, 730], LI: [-640, 500], FE: [-520, 450], TI: [800, 650], PI: [470, 560], CL: [980, 500],
   PAT: [[590, 520], [700, 490], [640, 425]], CER: [30, 958, 1404],
-  GENTE: [['teo', 300, 700, { vela: 1, manta: 1 }], ['valeria', 420, 780, { vela: 1, manta: 4 }], ['beige', -860, 700, {}], ['tarifa', -1100, 420, { manta: 2 }], ['tempano', -1360, 430, {}], ['botones', 1250, 620, {}],
+  GENTE: [['teo', 300, 700, { vela: 1, manta: 1 }], ['valeria', 420, 780, { vela: 1, manta: 4 }], ['beige', -860, 700, {}], ['tarifa', -1100, 420, { manta: 2 }], ['tempano', -1360, 430, {}], ['botones', 1370, 560, {}],
     ['hortensia', 950, 870, { vela: 1, manta: 3 }], ['tetera', -1250, 660, { vela: 1, manta: 5 }], ['anselmo', 1300, 860, { vela: 1, manta: 6 }], ['clemencia', -1500, 820, { vela: 1, manta: 0 }], ['bruno', 640, 900, { vela: 1, manta: 2 }],
-    ['duplex', -1020, 900, { manta: 1 }], ['secamanos', 1400, 700, {}], ['carmen', -900, 350, { vela: 1, manta: 3 }], ['mateo', 1350, 380, { vela: 1, manta: 0 }]] };
+    ['duplex', -1020, 900, { manta: 1 }], ['secamanos', 1480, 760, {}], ['carmen', -900, 350, { vela: 1, manta: 3 }], ['mateo', 1500, 400, { vela: 1, manta: 0 }]] };
 function sceneNochebuenaOC(t) { T_TP = t; SOL.on = 0; const S = OCNOC, N = NOC_OC, A = typeof ARBOL_OC !== 'undefined' ? ARBOL_OC : { x: 0, z: 1420, h: 900, r: 260 };
   /* el fuego: el árbol prende de arriba abajo; el Incendio se levanta; el pueblo retrocede */
   const fuego = sm(seg(t, S.prende + .2, S.levanta + .2)), sube = seg(t, S.levanta + .3, S.levanta + 2.6), hI = lerp(300, 800, sm(sube)), conIncendio = t > S.levanta + .3, arbolVis = t < S.levanta + 1.1, luz = Math.max(fuego, conIncendio ? 1 : 0);
