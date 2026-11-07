@@ -72,9 +72,9 @@ function drawPiso(t, o = {}) {
     ctx.strokeRect(a[0] + 12 * s, a[1] + 14 * s, b[0] - a[0] - 24 * s, (b[1] - a[1]) * .4); ctx.fillStyle = 'rgb(214,176,96)'; ctx.beginPath(); ctx.arc(b[0] - 14 * s, a[1] + (b[1] - a[1]) * .55, 3 * s, 0, TAU); ctx.fill();
     const L = o.locks ?? 0; for (let i = 0; i < 3; i++) { const y = a[1] + (b[1] - a[1]) * (.3 + i * .1), on = i < L; ctx.fillStyle = 'rgb(170,170,176)'; ctx.fillRect(b[0] - 26 * s, y, 18 * s, 4 * s); ctx.fillStyle = on ? 'rgb(220,220,226)' : 'rgb(120,120,126)'; ctx.fillRect(b[0] - (on ? 14 : 22) * s, y - 1 * s, 14 * s, 6 * s); } }
   /* la moldura del techo, el rodapié de madera y la sombra de los rincones */
-  { const zs = Math.max(Z0, CAM.z + 60); cornisa3D([-X, ZB], [X, ZB], PF.CEIL, { h: 8, d: 5, sh: 12, col: [228, 220, 202] }); cornisa3D([-X, zs], [-X, ZB], PF.CEIL, { h: 8, d: 5, sh: 12, col: [220, 212, 194] }); cornisa3D([X, ZB], [X, zs], PF.CEIL, { h: 8, d: 5, sh: 12, col: [220, 212, 194] });
-    rinconSombra([-X, ZB], [X, ZB], { h: 26, d: 24, a: .3 }); rinconSombra([-X, zs], [-X, ZB], { h: 26, d: 24, a: .3 }); rinconSombra([X, ZB], [X, zs], { h: 26, d: 24, a: .3 });
-    const zcol = [150, 108, 72]; zocalo3D([-X, ZB], [D.x0 - 9, ZB], { h: 10, col: zcol }); zocalo3D([D.x1 + 9, ZB], [X, ZB], { h: 10, col: zcol }); zocalo3D([-X, zs], [-X, ZB], { h: 10, col: zcol }); zocalo3D([X, ZB], [X, zs], { h: 10, col: zcol }); }
+  { const zs = Math.max(Z0, CAM.z + 60); cornisa3D([-X, ZB], [X, ZB], PF.CEIL, { h: 8, d: 5, sh: 12, col: [228, 220, 202] }); cornisa3D([-X, zs], [-X, ZB], PF.CEIL, { h: 8, d: 5, sh: 0, col: [220, 212, 194] }); cornisa3D([X, ZB], [X, zs], PF.CEIL, { h: 8, d: 5, sh: 0, col: [220, 212, 194] });
+    rinconSombra([-X, ZB], [X, ZB], { h: 26, d: 24, a: .3 });   /* los rincones de los lados ya van horneados en el papel y el parqué (un relleno multiply tan grande junto a la cámara costaba) */
+    const zcol = [150, 108, 72]; zocalo3D([-X, ZB], [D.x0 - 9, ZB], { h: 10, col: zcol }); zocalo3D([D.x1 + 9, ZB], [X, ZB], { h: 10, col: zcol }); zocalo3D([-X, zs], [-X, ZB], { h: 10, col: zcol, sombra: false }); zocalo3D([X, ZB], [X, zs], { h: 10, col: zcol, sombra: false }); }
   /* pósters: un mar en calma y un gato (lo más tranquilo que encontró) */
   { const s = PS(ZB), a = PJ(-150, -210, ZB - 1), b = PJ(-30, -130, ZB - 1); ctx.fillStyle = 'rgb(240,232,214)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); const g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, 'rgb(150,200,230)'); g.addColorStop(.6, 'rgb(90,150,190)'); g.addColorStop(1, 'rgb(230,210,160)'); ctx.fillStyle = g; ctx.fillRect(a[0] + 4 * s, a[1] + 4 * s, b[0] - a[0] - 8 * s, b[1] - a[1] - 16 * s);
     ctx.fillStyle = 'rgb(80,70,60)'; ctx.font = `700 ${Math.max(3, 7 * s)}px "Caveat", cursive`; ctx.textAlign = 'center'; ctx.fillText('calma', (a[0] + b[0]) / 2, b[1] - 4 * s); }
@@ -326,7 +326,7 @@ function ofPersianas(w, h, sl) { const T = tex(w, h, 1), g = T.g, sd = shc(sl, -
 /* una mesa de oficina con su monitor gris, la bandeja y el teclado (o.screen: el monitor encendido; o.noMon: la de Fermín, despejada):
    tablero de laminado con el canto oscuro y el brillo de los fluorescentes, patas de panel, faldón de chapa perforada y su sombra en la moqueta */
 function ofMesa(x, z, o = {}) { const D = OF.DESK, s = PS(z), x0 = x - D.w / 2, x1 = x + D.w / 2, z0 = z - D.d / 2, z1 = z + D.d / 2, h = hsh(x * .013 + 3, z * .011), near = D.w * s > SW * .09;   /* near: la mesa ocupa bastante pantalla (los detalles pequeños solo entonces) */
-  sombraContacto(x0 + 3, x1 - 3, z0 + 3, z1 - 3, { r: 18, a: .4, n: near ? 4 : 2 });
+  sombraContacto(x0 + 3, x1 - 3, z0 + 3, z1 - 3, { r: 18, a: .4, n: near ? 3 : 2 });
   for (const lx of [x0 + 2, x1 - 5]) box3({ x0: lx, x1: lx + 3, y0: D.top, y1: 0, z0: z0 + 3, z1: z1 - 3 }, near ? { front: [100, 102, 108], left: [124, 126, 132], right: [92, 94, 100] } : { left: [124, 126, 132], right: [92, 94, 100] });
   box3({ x0: x0 + 5, x1: x1 - 5, y0: D.top, y1: -8, z0: z0 + 2, z1: z0 + 5 }, { front: SSX.ofFald || [126, 128, 134] });
   box3({ x0, x1, y0: D.top - 3, y1: D.top, z0, z1 }, { front: [98, 102, 110], top: [176, 178, 182], left: [120, 122, 128], right: [120, 122, 128] });
@@ -395,11 +395,10 @@ function drawOficina(t, o = {}) {
   ofVista(t, -X + 40, X - 40, Wn.y0, Wn.y1, ZB, { night: o.night ?? 0, blinds: true });
   { const a = PJ(-X, Wn.y0, ZB), b = PJ(-X + 40, Wn.y1, ZB), c = PJ(X - 40, Wn.y0, ZB), d = PJ(X, Wn.y1, ZB); ctx.fillStyle = 'rgb(186,188,192)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillRect(c[0], c[1], d[0] - c[0], d[1] - c[1]); }
   /* la perfilería del techo contra las paredes, el alféizar, el convector y la sombra de los rincones */
-  cornisa3D([-X, ZB], [X, ZB], OF.CEIL, { h: 3, d: 2, sh: 10, col: [204, 206, 210] }); cornisa3D([-X, zc], [-X, ZB], OF.CEIL, { h: 3, d: 2, sh: 10, col: [196, 198, 202] }); cornisa3D([X, ZB], [X, zc], OF.CEIL, { h: 3, d: 2, sh: 10, col: [196, 198, 202] });
+  cornisa3D([-X, ZB], [X, ZB], OF.CEIL, { h: 3, d: 2, sh: 10, col: [204, 206, 210] }); cornisa3D([-X, zc], [-X, ZB], OF.CEIL, { h: 3, d: 2, sh: 0, col: [196, 198, 202] }); cornisa3D([X, ZB], [X, zc], OF.CEIL, { h: 3, d: 2, sh: 0, col: [196, 198, 202] });
   box3({ x0: -X + 40, x1: X - 40, y0: -112, y1: -108, z0: ZB - 14, z1: ZB }, { front: [168, 170, 176], top: [214, 216, 220] }); ofSombraBajo(-X + 40, X - 40, -108, 16, ZB - .6, .3);
   box3({ x0: -X + 40, x1: X - 40, y0: -54, y1: 0, z0: ZB - 22, z1: ZB }, { front: SSX.ofConv || [168, 170, 174], top: [150, 152, 156], left: [140, 142, 148], right: [140, 142, 148] });
-  rinconSombra([-X + 40, ZB - 22], [X - 40, ZB - 22], { h: 0, d: 30, a: .3 }); { const zs = Math.max(Z0, CAM.z + 120); rinconSombra([-X, zs], [-X, ZB], { h: 30, d: 34, a: .32 }); rinconSombra([X, ZB], [X, zs], { h: 30, d: 34, a: .32 });
-    zocalo3D([-X, zs], [-X, ZB], { h: 6, col: [98, 102, 110] }); zocalo3D([X, ZB], [X, zs], { h: 6, col: [98, 102, 110] }); }
+  rinconSombra([-X + 40, ZB - 22], [X - 40, ZB - 22], { h: 0, d: 30, a: .3 }); { const zs = Math.max(Z0, CAM.z + 120); zocalo3D([-X, zs], [-X, ZB], { h: 6, col: [98, 102, 110], sombra: false }); zocalo3D([X, ZB], [X, zs], { h: 6, col: [98, 102, 110], sombra: false }); }
   { const pW = (x, pts, c) => { const P = poly3(pts.map(([y, z]) => [x, y, z])); if (P) { ctx.fillStyle = cssc(c); ctx.fill(P); } return P; }, xl = -X + .6, xr = X - .6;
     /* en la pared de la izquierda, el tablón de corcho con las circulares de la empresa (todas iguales) */
     pW(xl, [[-196, 96], [-196, 330], [-106, 330], [-106, 96]], [150, 122, 92]); pW(xl + .1, [[-192, 100], [-192, 326], [-110, 326], [-110, 100]], [176, 146, 110]);
@@ -497,7 +496,7 @@ function drawCapsula(t, o = {}) {
   box3({ x0: Wn.x0 - 10, x1: Wn.x1 + 10, y0: Wn.y1, y1: Wn.y1 + 4, z0: ZB - 9, z1: ZB }, { front: [150, 152, 158], top: [186, 188, 194], left: [130, 132, 138], right: [130, 132, 138] }); ofSombraBajo(Wn.x0 - 10, Wn.x1 + 10, Wn.y1 + 4, 14, ZB - .5, .3);
   for (const x of [-46, 46]) box3({ x0: x - 1.5, x1: x + 1.5, y0: -16, y1: 0, z0: ZB - 8, z1: ZB - 5 }, { front: [120, 122, 128] });
   box3({ x0: -56, x1: 56, y0: -76, y1: -16, z0: ZB - 10, z1: ZB - 4 }, { front: SSX.cpRad || [176, 178, 182], top: [150, 152, 158], left: [140, 142, 148], right: [140, 142, 148] }); ofSombraBajo(-56, 56, -16, 12, ZB - .5, .25);
-  rinconSombra([-X, ZB], [X, ZB], { h: 24, d: 26, a: .34 }); rinconSombra([-X, zc], [-X, ZB], { h: 24, d: 26, a: .34 }); rinconSombra([X, ZB], [X, zc], { h: 24, d: 26, a: .34 });
+  rinconSombra([-X, ZB], [X, ZB], { h: 24, d: 26, a: .3 });   /* los de los lados, horneados en los paneles y el vinilo */
   /* el rótulo del módulo, las normas pegadas con celo, la postal de Almagre y el panel del techo */
   { const p = PJ(-150, -200, ZB - 1), s = PS(ZB); ctx.fillStyle = 'rgba(40,42,56,.25)'; ctx.fillRect(p[0] - 25 * s, p[1] - 7 * s, 54 * s, 18 * s); ctx.fillStyle = 'rgb(214,200,170)'; ctx.fillRect(p[0] - 26 * s, p[1] - 9 * s, 52 * s, 18 * s); ctx.fillStyle = 'rgb(80,78,74)'; ctx.font = `${Math.max(3, 12 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MÓDULO 47-B', p[0], p[1] + s);
     for (const dx of [-23, 23]) { ctx.fillStyle = 'rgb(120,116,104)'; ctx.beginPath(); ctx.arc(p[0] + dx * s, p[1], 1 * s, 0, TAU); ctx.fill(); }
