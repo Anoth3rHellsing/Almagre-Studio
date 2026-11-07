@@ -167,7 +167,7 @@ function bruFachada(t, N, L = bruLuz(12)) {
   if (typeof zocalo3D === 'function') { zocalo3D([X0, ZF - 1], [X1, ZF - 1], { h: 36, d: 6, col: [176, 170, 156] }); rinconSombra([X0, ZF - 7], [X1, ZF - 7], { h: 0, d: 40, a: .3 }); }
   /* tejado de cobre: el faldón delantero (chapa con juntas y verdín) */
   const RA = [X0 - 40, RIDGE, ZF + D / 2], RB = [X1 + 40, RIDGE, ZF + D / 2], RC = [X1 + 40, EAVE - 6, ZF - 30], RD = [X0 - 40, EAVE - 6, ZF - 30];
-  if (BRX.cobre) { quad3T(BRX.cobre, RA, RB, RC, RD, { nu: 8, nv: 3 }); if (N > .05) bruMul([RA, RB, RC, RD], cssc(mixc([255, 255, 255], [150, 150, 180], N * .5))); }
+  if (BRX.cobre) { quad3T(BRX.cobre, RA, RB, RC, RD, { nu: 4, nv: 2 }); if (N > .05) bruMul([RA, RB, RC, RD], cssc(mixc([255, 255, 255], [150, 150, 180], N * .5))); }
   else { const R = bruPoly([RD, RC, RB, RA], [184, 104, 60]); if (R) { ctx.save(); ctx.clip(R); for (let x = X0 - 40; x < X1 + 40; x += 46) bruLinea([x, EAVE - 6, ZF - 30], [x, RIDGE, ZF + D / 2], 3, [150, 80, 46]); ctx.restore(); } }
   /* la cornisa con volumen (y la sombra que echa en el ladrillo) bajo el canalón */
   if (typeof cornisa3D === 'function') cornisa3D([X0 - 20, ZF], [X1 + 20, ZF], EAVE, { h: 22, d: 16, sh: 26, col: [236, 230, 214] });
@@ -288,7 +288,7 @@ function drawBrasaSala(t, o = {}) {
     box3({ x0: a - 70, x1: b + 70, y0: -334, y1: -318, z0: z - 14, z1: z }, { front: [110, 24, 34], bottom: [70, 14, 22] }); bruVara([a - 70, -318, z - 15], [b + 70, -318, z - 15], 1.4, [196, 150, 74]);   // la galería
     const c = PJ((a + b) / 2, -180, z), s = PS(z); LGT(c[0], c[1], 400 * s, L.bot.map(Math.round).join(','), .25 * (1 - N)); }
   /* el cuadro de la pared izquierda y los apliques de latón con su tulipa (encendidos de noche) */
-  if (BRX.cuadro) { vplane(BRX.cuadro, [S.X0 + 1, 380], [S.X0 + 1, 560], -270, -150); bruMul([[S.X0 + .6, -150, 384], [S.X0 + .6, -150, 566], [S.X0 + .6, -140, 566], [S.X0 + .6, -140, 384]], 'rgba(40,20,20,.4)'); }
+  if (BRX.cuadro) { quad3T(BRX.cuadro, [S.X0 + 1, -270, 380], [S.X0 + 1, -270, 560], [S.X0 + 1, -150, 560], [S.X0 + 1, -150, 380], { nu: 2, nv: 1 });   /* (quad3T: vplane en escorzo iría por vplaneSW, que cuesta lo que una pared entera) */ bruMul([[S.X0 + .6, -150, 384], [S.X0 + .6, -150, 566], [S.X0 + .6, -140, 566], [S.X0 + .6, -140, 384]], 'rgba(40,20,20,.4)'); }
   const kA = (.25 + .75 * N) * (typeof parpadeo === 'function' ? parpadeo(t, 11, 'bombilla') : 1);
   for (const [x, sd] of [[S.X0, 1], [S.X1, -1]]) for (const z of [300, 760]) { if (z - CAM.z < 20) continue; bruVara([x, -210, z], [x + sd * 16, -214, z], 1.6, [196, 150, 74]); const p = PJ(x + sd * 18, -222, z), s = PS(z);
     ctx.fillStyle = 'rgb(246,226,190)'; ctx.beginPath(); ctx.moveTo(p[0] - 6 * s, p[1] - 8 * s); ctx.lineTo(p[0] + 6 * s, p[1] - 8 * s); ctx.lineTo(p[0] + 9 * s, p[1] + 4 * s); ctx.lineTo(p[0] - 9 * s, p[1] + 4 * s); ctx.closePath(); ctx.fill();
