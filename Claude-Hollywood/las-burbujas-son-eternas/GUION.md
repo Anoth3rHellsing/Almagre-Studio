@@ -1,5 +1,7 @@
 # Las burbujas son eternas · guion por tiempos
 
+> **APLAZADO (7-11-2026, decisión del director).** Va después del episodio del Octavo, el villano de fuego de *Las goteras son eternas*. Cuando se retome hay que renumerarlo (episodio 29, Ramiro 12) y encajar su continuidad con lo que pase con el Octavo. El código está casi entero (sprites, Club, música, escenas) pero sin integrar ni verificar: los módulos se escribieron en paralelo y se cortaron a medias.
+
 Episodio 27 (Ramiro 10), después de *El pato que me amó*. Horizontal, **≈ 14 min** (la duración exacta la da `dialogos.py`). Hecho en modo auto con un solo encargo del director: **el primer jefe grande desde la temporada 1**, el capítulo más detallado posible, con personajes y música nuevos. Los tiempos salen de `dialogos.py` (el guion hablado línea a línea, que escribe `src/07_dialogos.js`); las escenas leen sus marcas.
 
 Cumple la promesa del cartel de *Capitán Niebla*: «Ramiro Lagos volverá en *El Conde Burbuja*».
