@@ -148,11 +148,13 @@ function incendioOC(t, x, z, o = {}) { if (z - CAM.z < 40) return null; const k 
   /* el vapor cuando se hunde */
   if (hun > .01) { humoGE(t, x, agua - 10, z - 30, hE * .7, hE * 1.3, Math.min(1, Math.sin(hun * PI) * 1.4 + hun * .4), 33, [228, 234, 242], 12); humoGE(t, x + hE * .2, agua - 30, z - 40, hE * .5, hE * .9, Math.sin(hun * PI), 34, [240, 244, 248], 8); }
   /* su luz enorme sobre todo lo de alrededor, y el fuego que brilla por encima del velo de la noche (solo el borde, la coronilla y el corazón) */
-  const ki = k * (1 - hun * .85), cz = Math.max(1, CAM.zoom * .6), c0 = at(0, .5), c1 = at(0, 0);
-  LGT(c0[0], c0[1], 2.2 * Hs / cz, '255,120,40', .42 * ki / Math.sqrt(cz)); LGT(c1[0], c1[1], 1.3 * Hs / cz, '255,150,60', .35 * ki / Math.sqrt(cz));
-  if (gol > .01) LGF(c0[0], c0[1], 1.2 * Hs, '255,255,240', .45 * gol);
-  if (em > .01) emiteOC(g => { clipW(g); const c = at(0, .5), r = .3 * Hs, gr = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], r); gr.addColorStop(0, `rgba(255,170,70,${.4 * em * ki})`); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(c[0] - r, c[1] - r, 2 * r, 2 * r);
-    poly(g, .96); patFill(g, (lod > .8 ? .42 : .5) * em * ki, .32, 1, 0, 'lighter');
+  /* regla 19: la luz aditiva escala con el tamaño en pantalla; si el gigante ocupa más que la pantalla (primeros planos de los golpes), el radio se topa
+     y la intensidad baja, o el naranja lava a Ramiro y a todo lo que tiene delante */
+  const ki = k * (1 - hun * .85), cz = Math.max(1, CAM.zoom * .6), c0 = at(0, .5), c1 = at(0, 0), lleno = Math.max(1, Hs / 700), rT = r => Math.min(r, 1600);
+  LGT(c0[0], c0[1], rT(2.2 * Hs / cz), '255,120,40', .42 * ki / Math.sqrt(cz) / lleno); LGT(c1[0], c1[1], rT(1.3 * Hs / cz), '255,150,60', .35 * ki / Math.sqrt(cz) / lleno);
+  if (gol > .01) LGF(c0[0], c0[1], rT(1.2 * Hs), '255,255,240', .45 * gol / lleno);
+  if (em > .01) emiteOC(g => { clipW(g); const c = at(0, .5), r = .3 * Hs, gr = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], r); gr.addColorStop(0, `rgba(255,170,70,${.4 * em * ki / lleno})`); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(c[0] - r, c[1] - r, 2 * r, 2 * r);
+    poly(g, .96); patFill(g, (lod > .8 ? .42 : .5) * em * ki / lleno, .32, 1, 0, 'lighter');
     if (lod > .8) { g.globalAlpha = .38 * em * ki; drawT(g, rim, .5, 3); } });
   return res; }
 /* el aire caliente ondula: copia franjas del cuadro ya pintado corridas unos px (encima de (cx, cy) px, w × h px) */
