@@ -8,8 +8,8 @@
      - velas, fuego frío y el resplandor de los fantasmas.
    Los relámpagos levantan el velo dos o tres cuadros. El velo es una sola imagen a media resolución.
    ===================================================================== */
-const NOX = { c: null, g: null, holes: [], col: [18, 20, 44] };
-function noxBegin() { NOX.holes = []; }
+const NOX = { c: null, g: null, holes: [], col: [18, 20, 44], post: [] };
+function noxBegin() { NOX.holes = []; NOX.post = []; }
 /* agujero circular (unidades de pantalla) o poligonal; k = cuánta luz (0–1) */
 const noxCircle = (x, y, r, k, core = .25) => { if (k > .01 && r > .5) NOX.holes.push({ c: 1, x, y, r, k, core }); };
 const noxPoly = (P, k, soft = 1) => { if (k > .01 && P && P.length > 2) NOX.holes.push({ P, k, soft }); };
@@ -106,7 +106,7 @@ function moonPanes(W_, d, recv) {
 }
 /* agujeros en el velo + luz azul fría encima (después del velo) */
 function moonHoles(list, k) { for (const m of list) noxPoly(m.P, k * clamp(1.15 - m.s / 1400), 1); }
-function moonGlow(list, k, col = '160,182,240') { if (k < .01) return; ctx.save(); ctx.globalCompositeOperation = 'screen'; for (const m of list) { ctx.fillStyle = `rgba(${col},${k * clamp(1.1 - m.s / 1500)})`; ctx.fill(pPolys([m.P])); } ctx.restore(); }
+function moonGlow(list, k, col = '160,182,240') { ulPostRun(); if (k < .01) return; ctx.save(); ctx.globalCompositeOperation = 'screen'; for (const m of list) { ctx.fillStyle = `rgba(${col},${k * clamp(1.1 - m.s / 1500)})`; ctx.fill(pPolys([m.P])); } ctx.restore(); }
 
 /* ---------- relámpagos ---------- */
 /* lista de tiempos → destello 0..1 (doble parpadeo y cola) */
@@ -126,3 +126,80 @@ function candleFlame(t, x, y, z, s, k = 1, o = {}) {
 }
 /* resplandor de fantasma: luz fría que abre el velo y tiñe */
 function ghostGlow(x, y, z, k = 1, r = 120) { if (z - CAM.z < 12 || k < .01) return; const p = PJ(x, y, z); noxCircle(p[0], p[1], r * PS(z), .55 * k, .2); LGF(p[0], p[1], r * 1.3 * PS(z), '170,200,255', .2 * k); }
+
+/* =====================================================================
+   LUZ CON CUERPO DESPUÉS DEL VELO (pasada de calidad, noviembre de 2026)
+   Lo que tiene que verse aunque la sala esté a oscuras (el polvo que brilla en los haces, el brillo de las telarañas, el color de un charco de
+   vela, los destellos y las cáusticas del agua) se apunta en NOX.post y se pinta DESPUÉS del velo: moonGlow (que salaShot y los adaptadores
+   salaJuego y salaFilm llaman justo después de noxApply) lo vacía al empezar; noxBegin lo limpia en cada cuadro. Son trazos y rellenos
+   pequeños en ctx con mezcla 'lighter'; los haces de luna, en cambio, son agujeros en el velo (media resolución, sin otra capa que componer:
+   la capa LGT costaba ~4 ms de composición en las salas que no la usaban). Todo es función de t. Nada de esto se apunta desde la fachada
+   (o.ext: la luz se saldría de las ventanas) ni dentro de un reflejo (MIR.on). Si quien dibuja la sala no llama a moonGlow, simplemente no sale.
+   ===================================================================== */
+function ulPost(f) { if (MIR.on || !NOX.post || NOX.post.length > 300) return; NOX.post.push(f); }
+function ulPostRun() { const L = NOX.post; if (!L || !L.length) return; NOX.post = []; for (const f of L) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; try { f(ctx); } finally { ctx.restore(); T0(); } } }
+/* el haz de luna de una ventana en el aire: el prisma del hueco hasta donde se para (el suelo, la pared del fondo o una lateral), abierto en
+   el velo como un agujero suave. W_ como en moonPanes ({x0,x1,y0,y1,z} en la fachada o {x,z0,z1,y0,y1} en una pared lateral); d la dirección
+   de la luz; L = {y (suelo), zb (pared del fondo), x0, x1}; k cuánto aclara */
+function ulHaz(W_, d, L, k) {
+  if (k < .005) return; const side = W_.x !== undefined && W_.z === undefined, m = 6, zn = CAM.z + 30;
+  const P = side ? [[W_.x, W_.y0 + m, W_.z0 + m], [W_.x, W_.y0 + m, W_.z1 - m], [W_.x, W_.y1 - m, W_.z1 - m], [W_.x, W_.y1 - m, W_.z0 + m]]
+    : [[W_.x0 + m, W_.y0 + m, W_.z], [W_.x1 - m, W_.y0 + m, W_.z], [W_.x1 - m, W_.y1 - m, W_.z], [W_.x0 + m, W_.y1 - m, W_.z]], A = [], B = [];
+  for (const p of P) {
+    let s1 = d[1] > 1e-3 ? ((L.y ?? 0) - p[1]) / d[1] : 1e5;
+    if (L.zb !== undefined && d[2] > 1e-3) s1 = Math.min(s1, (L.zb - p[2]) / d[2]);
+    if (L.x1 !== undefined && d[0] > 1e-3) s1 = Math.min(s1, (L.x1 - p[0]) / d[0]);
+    if (L.x0 !== undefined && d[0] < -1e-3) s1 = Math.min(s1, (L.x0 - p[0]) / d[0]);
+    let s0 = 0; if (p[2] < zn) { if (d[2] < 1e-3) return; s0 = (zn - p[2]) / d[2]; }
+    if (!(s1 > s0 + 1)) return;
+    A.push([p[0] + d[0] * s0, p[1] + d[1] * s0, p[2] + d[2] * s0]); B.push([p[0] + d[0] * s1, p[1] + d[1] * s1, p[2] + d[2] * s1]);
+  }
+  if (B.some(q => q[2] < zn)) return;
+  noxPoly(hull2(A.concat(B).map(q => PJ(...q))), k, 1);
+}
+/* el polvo que brilla dentro de los haces: motas de la caja B (dustAmbient) que, vistas hacia atrás por el rayo, caen en un vidrio de alguna
+   ventana (y no en un parteluz). Las demás no se ven a oscuras. wins = [[W_, d], …] */
+function ulPolvoLuz(t, wins, B, o = {}) {
+  const k = o.k ?? 1; if (k < .01) return; const D = [];
+  const M = dustAmbient(t, B, o.n ?? 260, o.seed ?? 3), col = o.col || '214,226,255';
+  for (const m of M) { if (m.z - CAM.z < 90) continue; let lit = false;
+    for (const [W_, d] of wins) { const side = W_.x !== undefined && W_.z === undefined, s = side ? (m.x - W_.x) / d[0] : (m.z - W_.z) / d[2]; if (!(s > 0)) continue;
+      const wy = m.y - d[1] * s, wu = side ? m.z - d[2] * s : m.x - d[0] * s, u0 = side ? W_.z0 : W_.x0, u1 = side ? W_.z1 : W_.x1;
+      if (wy < W_.y0 || wy > W_.y1 || wu < u0 || wu > u1) continue;
+      const fu = ((wu - u0) / (u1 - u0) * (W_.cols ?? 2)) % 1, fv = ((wy - W_.y0) / (W_.y1 - W_.y0) * (W_.rows ?? 3)) % 1; if (fu < .07 || fu > .93 || fv < .06 || fv > .94) continue;
+      lit = true; break; }
+    if (!lit) continue;
+    const a = k * (.3 + .45 * Math.sin(t * 2.6 + m.tw * 40)); if (a < .03) continue;
+    const p = PJ(m.x, m.y, m.z); D.push([p[0], p[1], clamp(m.r * PS(m.z) * .55, .7, 1.8), Math.min(1, a)]);
+  }
+  if (D.length) ulPost(g => { for (const [x, y, r, a] of D) { g.fillStyle = `rgba(${col},${a})`; g.fillRect(x - r, y - r, r * 2, r * 2); } });
+}
+/* el rebote de la luna: la luz que los charcos del suelo devuelven a la sala. Un solo agujero ancho y suave en el velo (cada agujero grande
+   cuesta un relleno de media pantalla), centrado entre donde caen todas las ventanas y un poco por encima del suelo, para que se lean los
+   muebles de alrededor. wins = [[W_, d], …]; L = {y, zb, x0, x1} como en ulHaz */
+function ulRebote(wins, k, L = {}, r = 420) {
+  if (k < .01 || !wins.length) return; const y = L.y ?? 0; let sx = 0, sz = 0;
+  for (const [W_, d] of wins) { const side = W_.x !== undefined && W_.z === undefined, c = side ? [W_.x, (W_.y0 + W_.y1) / 2, (W_.z0 + W_.z1) / 2] : [(W_.x0 + W_.x1) / 2, (W_.y0 + W_.y1) / 2, W_.z], s = (y - c[1]) / d[1];
+    let x = c[0] + d[0] * s, z = c[2] + d[2] * s; if (L.zb !== undefined) z = Math.min(z, L.zb - 60); if (L.x0 !== undefined) x = Math.max(x, L.x0 + 60); if (L.x1 !== undefined) x = Math.min(x, L.x1 - 60); sx += x; sz += z; }
+  noxAt(sx / wins.length, y - 70, sz / wins.length, r, k, .1);
+}
+/* un charco de luz en una superficie horizontal (y): agujero suave en el velo y el brillo en la capa de luz, aplastado en perspectiva.
+   R radio (cm), col color, k fuerza (ya con su parpadeo) */
+function ulCharco(x, y, z, R, col, k, kh = .3) {
+  if (k < .01 || z - CAM.z < 30) return; const pts = [];
+  for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; pts.push([x + Math.cos(a) * R, y - .3, z + Math.sin(a) * R * .8]); }
+  const cn = clipNear(pts, 20); if (cn.length > 2) noxPoly(pj3(cn), kh * k, 1);
+  const c = PJ(x, y - .3, z), rx = R * PS(z), sy = clamp(Math.abs(y - CAM.y) / Math.max(60, z - CAM.z), .08, 1);
+  ulPost(g => { g.translate(c[0], c[1]); g.scale(1, sy); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(${col},${.12 * k})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); });
+}
+/* las velas de un candelabro o un aplique (S.flames) con UNA sola luz para todas, que parpadea como una vela: las llamas (candleFlame sin
+   luz propia), el agujero cálido en el velo y un halo pequeño después del velo; o.suelo/o.rs: además el charco en la superficie de debajo. o.ext: solo las llamas */
+function ulLuzVelas(t, S, x, y, z, seed, k, o = {}) {
+  if (k < .01) return; const sc = o.sc ?? 1;
+  for (const [i, [fx, fy]] of S.flames.entries()) candleFlame(t, x + fx * sc, y + fy * sc, z, seed * 5 + i, k, { light: false, size: o.size ?? .9 });
+  if (o.ext || z - CAM.z < 30) return; const f = parpadeo(t, seed, 'vela') * k, p = PJ(x, y - (o.dy ?? 34), z), s = PS(z), R = (o.r ?? 140) * s;
+  noxCircle(p[0], p[1], R * (.94 + .06 * f), (o.hk ?? .4) * f, .16);
+  /* el halo cálido va después del velo y pequeño (con LGT, una sala que no usaba la capa pagaba ~4 ms en componerla) */
+  const Rg = R * .42; ulPost(g => { const gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], Rg); gr.addColorStop(0, `rgba(255,186,104,${.22 * f})`); gr.addColorStop(1, 'rgba(255,186,104,0)'); g.fillStyle = gr; g.fillRect(p[0] - Rg, p[1] - Rg, Rg * 2, Rg * 2); });
+  if (o.suelo !== undefined) ulCharco(x, o.suelo, z, o.rs ?? 120, '255,190,110', f);
+}

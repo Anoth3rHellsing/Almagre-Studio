@@ -22,13 +22,29 @@ const floorY = n => -HQ.FH * n;
 function huecoPaint() {
   const r = mulberry32(99);
   /* la pared del fondo de una planta: hormigón de encofrado (tablas), chorretones de agua, el marco de la puerta y el número a mano */
+  /* el hormigón visto del hueco, pieza a pieza: las tablas del encofrado (vetas y juntas), los berenjenos en retícula, los chorretones de agua
+     que bajan del forjado, la mancha de grasa bajo cada puerta y el óxido que suelta cada grapa del carril. vert = conductos y caja de empalmes */
+  const encofrado = (T, w, h, o = {}) => { const g = T.g, rr = mulberry32(o.seed ?? 3);
+    for (let y = 0; y < h; y += 14) { g.fillStyle = `rgba(${rr() < .5 ? '60,60,70' : '226,226,232'},${.08 + rr() * .1})`; g.fillRect(0, y, w, 14); g.fillStyle = 'rgba(30,30,36,.38)'; g.fillRect(0, y, w, 1.1); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, y + 1.1, w, .7);
+      for (let k = 0; k < w / 30; k++) { g.strokeStyle = `rgba(80,80,90,${.05 + rr() * .08})`; g.lineWidth = .5; const x = rr() * w; g.beginPath(); g.moveTo(x, y + 3 + rr() * 8); g.bezierCurveTo(x + 20, y + rr() * 14, x + 40, y + rr() * 14, x + 60 + rr() * 40, y + 3 + rr() * 8); g.stroke(); } }
+    for (let y = 30; y < h - 30; y += 60) for (let x = 25; x < w; x += 60) { g.fillStyle = 'rgba(30,30,36,.55)'; g.beginPath(); g.arc(x, y, 1.6, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(x - .5, y - .6, 1, 0, TAU); g.fill(); const L = 10 + rr() * 30, gr = g.createLinearGradient(0, y, 0, y + L); gr.addColorStop(0, 'rgba(90,70,56,.25)'); gr.addColorStop(1, 'rgba(90,70,56,0)'); g.fillStyle = gr; g.fillRect(x - .8, y + 1, 1.6, L); }
+    if (o.vert) for (const cx of o.vert) { g.fillStyle = 'rgba(40,40,46,.35)'; g.fillRect(cx - 4, 0, 10, h); g.fillStyle = 'rgb(130,134,140)'; g.fillRect(cx - 4, 0, 8, h); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(cx - 3, 0, 1.4, h); g.fillStyle = 'rgba(30,30,36,.35)'; g.fillRect(cx + 2.4, 0, 1.6, h);
+      for (let y = 20; y < h; y += 60) { g.fillStyle = 'rgb(90,92,98)'; g.fillRect(cx - 6, y, 12, 4); } }
+    if (o.box) { const [bx, by] = o.box; g.fillStyle = 'rgba(30,30,36,.4)'; g.fillRect(bx + 2, by + 2, 30, 36); g.fillStyle = 'rgb(150,140,90)'; g.fillRect(bx, by, 30, 36); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(bx, by, 30, 1.4); g.fillStyle = 'rgb(40,40,44)'; g.font = '700 6px "Space Mono", monospace'; g.textAlign = 'center'; g.fillText('⚡', bx + 15, by + 22); g.fillStyle = 'rgb(240,200,40)'; g.fillRect(bx + 6, by + 28, 18, 3); }
+    /* la luz de la lámpara de cada planta (arriba, a 60 cm del forjado) se pierde hacia abajo: el hueco entre plantas queda en penumbra */
+    { g.save(); g.globalCompositeOperation = 'multiply'; const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgb(200,200,210)'); gr.addColorStop(.18, 'rgb(255,255,255)'); gr.addColorStop(.75, 'rgb(170,172,186)'); gr.addColorStop(1, 'rgb(130,132,150)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.restore(); }
+    texDesgaste(T, { regueros: o.reg ?? 8, regCol: [70, 64, 60], manchas: 4, manchaR: 30, manchaCol: [90, 80, 70], ao: [20, 26, 10, 10], aoA: .4, seed: (o.seed ?? 3) + 50 }); };
   const back = (w, seed) => { const T = matConcrete(w, HQ.FH, { seed, slab: 70, c: [150, 152, 160], cracks: 1 }), g = T.g;
     for (let i = 0; i < 9; i++) { const x = r() * w, L = 60 + r() * 220; const gr = g.createLinearGradient(0, 0, 0, L); gr.addColorStop(0, 'rgba(70,64,60,.35)'); gr.addColorStop(1, 'rgba(70,64,60,0)'); g.fillStyle = gr; g.fillRect(x, 0, 2 + r() * 5, L); }
+    encofrado(T, w, HQ.FH, { seed, reg: 6 });
+    /* la mancha de grasa del umbral (bajo la puerta) y el canto del forjado con su franja de peligro */
+    { const cx = w / 2 - 35, gr = g.createRadialGradient(cx, HQ.FH - 18, 0, cx, HQ.FH - 18, 70); gr.addColorStop(0, 'rgba(40,34,30,.35)'); gr.addColorStop(1, 'rgba(40,34,30,0)'); g.fillStyle = gr; g.fillRect(cx - 70, HQ.FH - 90, 140, 90); }
     g.fillStyle = 'rgba(40,40,46,.55)'; g.fillRect(0, HQ.FH - 16, w, 16);   // la viga del forjado
     g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, HQ.FH - 16, w, 2);
+    for (let x = -10; x < w; x += 16) { g.fillStyle = 'rgba(240,200,40,.35)'; g.beginPath(); g.moveTo(x, HQ.FH - 6); g.lineTo(x + 8, HQ.FH - 6); g.lineTo(x + 12, HQ.FH - 2); g.lineTo(x + 4, HQ.FH - 2); g.closePath(); g.fill(); }
     texShade(T, '120,124,150', .35); return T; };
   P9.back = back(2 * HQ.X, 7); P9.backX = back(2 * 210, 8);
-  P9.side = matConcrete(260, HQ.FH, { seed: 12, slab: 65, c: [128, 130, 140], cracks: 1 }); texShade(P9.side, '90,94,120', .45);
+  P9.side = matConcrete(260, HQ.FH, { seed: 12, slab: 65, c: [128, 130, 140], cracks: 1 }); encofrado(P9.side, 260, HQ.FH, { seed: 13, vert: [60, 74], box: [150, 120], reg: 10 }); texShade(P9.side, '90,94,120', .45);
   P9.steel = matSteel(90, 210, { seed: 3, c: [176, 180, 188], vert: true, bands: [[.3, .08, .35]] });
   P9.cabSide = matSteel(240, 240, { seed: 5, c: [150, 156, 166], bands: [[.2, .05, .4], [.75, .03, .3]] });
   { const T = P9.cabSide, g = T.g; g.strokeStyle = 'rgba(60,64,72,.6)'; g.lineWidth = 2; for (const x of [60, 120, 180]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 240); g.stroke(); } for (let y = 20; y < 240; y += 60) for (const x of [10, 70, 130, 190]) { g.fillStyle = 'rgba(40,40,46,.5)'; g.beginPath(); g.arc(x, y, 2, 0, TAU); g.fill(); } }
@@ -74,7 +90,10 @@ function puertaPlanta(n, x0, x1, z, u, dark, inside) { const y1 = floorY(n), y0 
   if (u > .02) { const P = poly3([[x0, y0, z + 4], [x1, y0, z + 4], [x1, y1, z + 4], [x0, y1, z + 4]]); if (P) { const a = PJ(x0, y0, z), b = PJ(x0, y1, z), g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, 'rgb(255,226,170)'); g.addColorStop(1, 'rgb(170,90,70)'); ctx.fillStyle = g; ctx.fill(P); LGT((a[0] + PJ(x1, y0, z)[0]) / 2, (a[1] + b[1]) / 2, 120 * PS(z), '255,210,150', .4 * u * (1 - dark * .5)); } }
   if (u > .02 && inside) { ctx.save(); if (clip3([[x0, y0, z + 4], [x1, y0, z + 4], [x1, y1, z + 4], [x0, y1, z + 4]])) inside(x0, x1, y0, y1, z + 4); ctx.restore(); T0(); }
   vplane(P9.steel, [x0 - h, z], [x0 + w / 2 - h, z], y0, y1, { u1: .5 }); vplane(P9.steel, [x0 + w / 2 + h, z], [x1 + h, z], y0, y1, { u0: .5 });
-  line3([x0, y0, z - 1], [x1, y0, z - 1], 4, 'rgb(70,72,80)'); line3([x0, y0, z - 1], [x0, y1, z - 1], 3, 'rgb(90,92,100)'); line3([x1, y0, z - 1], [x1, y1, z - 1], 3, 'rgb(90,92,100)');
+  /* el cerco de acero con su grueso (dintel y jambas) y la sombra que deja el dintel sobre las hojas */
+  { const fc = [104, 106, 114], fs = [74, 76, 84]; box3({ x0: x0 - 8, x1: x1 + 8, y0: y0 - 10, y1: y0, z0: z - 5, z1: z }, { front: fc, bottom: fs, top: shc(fc, .15) });
+    box3({ x0: x0 - 8, x1: x0, y0, y1, z0: z - 5, z1: z }, { front: fc, right: fs, left: fs }); box3({ x0: x1, x1: x1 + 8, y0, y1, z0: z - 5, z1: z }, { front: fc, left: fs, right: fs });
+    if (PS(z) * U > .6) { const a = PJ(x0, y0, z - .5), b = PJ(x1, y0, z - .5), gr = ctx.createLinearGradient(0, a[1], 0, a[1] + 14 * PS(z)); gr.addColorStop(0, 'rgba(10,10,14,.45)'); gr.addColorStop(1, 'rgba(10,10,14,0)'); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], 14 * PS(z)); } }
   if (u < .98) line3([(x0 + x1) / 2, y0 + 2, z - 1], [(x0 + x1) / 2, y1 - 2, z - 1], 1, 'rgba(30,30,36,.8)');
 }
 /* ---------- la cabina y el contrapeso ---------- */
@@ -96,6 +115,7 @@ function contrapeso(x0, x1, yb, h, z0, z1) { const y0 = yb - h;
 function drawHueco(t, o = {}) {
   lightsBegin(); T0();
   const dark = clamp(o.dark ?? 0), red = clamp(o.red ?? 0), [n0, n1] = huecoRange(), W2 = HQ.X, XW = HQ.XW, BZ = HQ.BZ, FZ = HQ.FZ;
+  const fine = PS(BZ) * U > .6;   /* en los planos generales (la grúa, la caída) no se ven el polvo, las grapas ni las goteras: no se pintan */
   fill(dark > .5 ? '#08080c' : '#141418');
   for (let n = n0; n <= n1; n++) {
     if (n < 0) { /* el foso */ vplane(P9.back, [-W2, BZ], [W2, BZ], 0, 160, { v0: .5 }); continue; }
@@ -122,7 +142,14 @@ function drawHueco(t, o = {}) {
     put(BZ - 60, () => { const p = PJ(-X + 4, yb - 290, 780), s = PS(780), on = (1 - dark) * (o.lamp ? o.lamp(n) : 1);
       ctx.fillStyle = 'rgb(50,52,58)'; ctx.fillRect(p[0] - 1 * s, p[1] - 10 * s, 8 * s, 16 * s); ctx.fillStyle = on > .2 ? 'rgb(255,226,150)' : 'rgb(90,80,60)'; ctx.beginPath(); ctx.arc(p[0] + 8 * s, p[1], 5 * s, 0, TAU); ctx.fill();
       ctx.strokeStyle = 'rgb(40,40,44)'; ctx.lineWidth = Math.max(1, s); for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(p[0] + 3 * s, p[1] + k * 5 * s); ctx.lineTo(p[0] + 14 * s, p[1] + k * 4 * s); ctx.stroke(); }
-      if (on > .02) { LGT(p[0] + 8 * s, p[1], 260 * s, '255,214,150', .55 * on); LGT(p[0] + 8 * s, p[1], 40 * s, '255,240,200', .6 * on); } });
+      if (on > .02) { LGT(p[0] + 8 * s, p[1], 260 * s, '255,214,150', .55 * on); LGT(p[0] + 8 * s, p[1], 40 * s, '255,240,200', .6 * on);
+        /* el polvo que flota alrededor de la bombilla */
+        if (fine) for (let i = 0; i < 7; i++) { const h = k => hsh(n * 13 + i, k), a = t * (.15 + h(1) * .2) + h(2) * TAU, R = 20 + h(3) * 70, q = PJ(-X + 14 + Math.cos(a) * R * .7 + R * .4, yb - 290 + Math.sin(a * 1.3) * R * .6, 780 - 20 + h(4) * 40), al = (1 - R / 100) * .7 * on * (.5 + .5 * Math.sin(t * 2 + i)); ctx.fillStyle = `rgba(255,236,190,${al})`; ctx.fillRect(q[0], q[1], 1.6 * s, 1.6 * s); } }
+      /* el cable de la lámpara, grapado a la pared hasta la planta de arriba */
+      if (fine) line3([-X + 2, yb - 300, 784], [-X + 2, yt, 784], 1.2, 'rgba(30,30,34,.8)'); });
+    /* las grapas del carril (una por planta) y, en algunas plantas, una gotera del forjado de arriba */
+    if (fine) put(BZ - 70, () => { box3({ x0: 56, x1: 76, y0: yb - 186, y1: yb - 176, z0: 824, z1: BZ }, { front: [80, 82, 90], top: [110, 112, 120], bottom: [50, 52, 58], left: [64, 66, 72], right: [64, 66, 72] }); });
+    if (fine && n % 4 === 1 && dark < .9) put(HQ.BZ - 30, () => goteraCae(t, X - 40 - (n % 3) * 30, yt + 2, yb, BZ - 30, 2.4 + (n % 3) * .7, n * .37, { col: [190, 210, 226] }));
   }
   /* la escalera de gato (de 0 a 65) */
   if (n0 < HQ.EXP) put(HQ.LAD.z + 9, () => { const yA = Math.min(0, floorY(n0)), yB = Math.max(floorY(Math.min(HQ.EXP, n1 + 1)), floorY(HQ.EXP)), z = HQ.LAD.z + 8;

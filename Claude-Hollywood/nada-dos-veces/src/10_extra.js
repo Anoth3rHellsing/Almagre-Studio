@@ -152,14 +152,23 @@ function paintMonte() {
   g.save(); g.beginPath(); g.moveTo(-2000, 0); for (let x = -2000; x <= 2000; x += 20) g.lineTo(x, -prof(x) + (Math.abs(x) < 340 ? 40 : 0)); g.lineTo(2000, 0); g.closePath(); g.clip();
   for (let i = 0; i < 9; i++) { const y0 = -i * 170, c = BANDS[i % BANDS.length]; g.fillStyle = cssc(c); g.fillRect(-2100, y0 - 172, 4200, 172);
     g.fillStyle = cssc(shc(c, -.18)); g.fillRect(-2100, y0 - 26, 4200, 26); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-2100, y0 - 170, 4200, 10);
-    g.strokeStyle = cssc(shc(c, -.1), .5); g.lineWidth = 3; for (let k = 0; k < 40; k++) { const x = -2000 + r() * 4000; g.beginPath(); g.moveTo(x, y0 - 160); g.lineTo(x + 6, y0 - 30); g.stroke(); } }
+    g.strokeStyle = cssc(shc(c, -.1), .5); g.lineWidth = 3; for (let k = 0; k < 40; k++) { const x = -2000 + r() * 4000; g.beginPath(); g.moveTo(x, y0 - 160); g.lineTo(x + 6, y0 - 30); g.stroke(); }
+    /* el rizo (bucles de felpa), el dobladillo cosido y los flecos que cuelgan sobre la toalla de debajo */
+    for (let k = 0; k < 900; k++) { const x = -2000 + r() * 4000, y = y0 - 8 - r() * 160; g.strokeStyle = r() < .5 ? cssc(shc(c, .2), .35) : cssc(shc(c, -.25), .3); g.lineWidth = 2.4; g.beginPath(); g.arc(x, y, 3 + r() * 4, 0, TAU * (.4 + r() * .5)); g.stroke(); }
+    g.strokeStyle = cssc(shc(c, -.3), .55); g.lineWidth = 3.4; g.setLineDash([22, 14]); g.beginPath(); g.moveTo(-2100, y0 - 40); g.lineTo(2100, y0 - 40); g.stroke(); g.setLineDash([]);
+    if (i > 0) { g.strokeStyle = cssc(shc(c, -.05), .9); g.lineWidth = 4; for (let x = -2000; x < 2000; x += 14 + r() * 6) { g.beginPath(); g.moveTo(x, y0 + 2); g.lineTo(x + (r() - .5) * 6, y0 + 16 + r() * 14); g.stroke(); } } }
   /* luz y sombra de volumen: el lado derecho más oscuro */
   const sh = g.createLinearGradient(-1800, 0, 1800, 0); sh.addColorStop(0, 'rgba(255,240,220,.25)'); sh.addColorStop(.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(60,40,80,.35)'); g.fillStyle = sh; g.fillRect(-2100, -1700, 4200, 1800);
   g.restore();
   /* el cráter: el borde de arriba, oscuro por dentro */
   g.fillStyle = 'rgb(70,56,70)'; g.beginPath(); g.ellipse(0, -1384, 300, 34, 0, 0, TAU); g.fill();
+  /* el vapor que tiñe el borde del cráter (el hollín del secador) */
+  { const sg = g.createRadialGradient(0, -1384, 120, 0, -1384, 520); sg.addColorStop(0, 'rgba(70,50,70,.35)'); sg.addColorStop(1, 'rgba(70,50,70,0)'); g.fillStyle = sg; g.fillRect(-520, -1700, 1040, 700); }
   /* la playa del pie y las palmeras */
   g.fillStyle = 'rgb(240,214,160)'; g.beginPath(); g.ellipse(0, -10, 2150, 70, 0, PI, 0); g.fill();
+  g.fillStyle = 'rgba(190,160,110,.6)'; g.beginPath(); g.ellipse(0, -6, 2150, 40, 0, PI, 0); g.ellipse(0, -6, 2000, 18, 0, 0, PI, true); g.fill();   // la arena mojada
+  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 7; g.beginPath(); for (let x = -2100; x <= 2100; x += 30) g.lineTo(x, 2 + Math.sin(x * .02) * 4); g.stroke();   // la espuma de la orilla
+  for (const [x, w] of [[-1700, 90], [-900, 60], [1050, 120], [1700, 70]]) { g.fillStyle = 'rgb(110,96,96)'; g.beginPath(); g.ellipse(x, -18, w, w * .35, 0, PI, 0); g.fill(); g.fillStyle = 'rgba(255,230,210,.3)'; g.beginPath(); g.ellipse(x - w * .25, -24, w * .5, w * .15, 0, PI, 0); g.fill(); }   // rocas al pie
   for (const [x, h] of [[-1500, 260], [-1350, 210], [1250, 240], [1450, 280], [-600, 200]]) { g.strokeStyle = 'rgb(130,100,70)'; g.lineWidth = 16; g.beginPath(); g.moveTo(x, -20); g.quadraticCurveTo(x + 30, -h / 2, x + 10, -h); g.stroke();
     g.fillStyle = 'rgb(60,130,70)'; for (let k = 0; k < 6; k++) { const a = -PI / 2 + (k - 2.5) * .5; g.beginPath(); g.ellipse(x + 10 + Math.cos(a) * 60, -h + Math.sin(a) * 30 + 20, 70, 14, a, 0, TAU); g.fill(); } }
   /* el embarcadero gris de Sinergia */

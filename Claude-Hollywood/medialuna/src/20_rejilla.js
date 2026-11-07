@@ -32,7 +32,15 @@ function rejillaPaint() {
   RJX.radio = paintTower(900, 4400, 730, { lit: .03, c: [90, 94, 104], d: .16, pink: RJ.TOWER.win, antenna: true });
   RJX.bill = paintBillboard(['LA PRODUCTIVIDAD ES FELICIDAD', 'SINERGIA S.A. · Ciudad Rejilla']); RJX.bill2 = paintBillboard(['SONREÍR NO COTIZA', 'Sinergia S.A. · Mercados 24 h'], 700, 260);
   RJX.walk = matConcrete(1200, 300, { seed: 750, c: [120, 122, 126], slab: 100 }); RJX.road = matAsphalt(1200, 340, { seed: 751 });
+  /* la acera: losas con las manchas de humedad que no se secan nunca, chicles y una rejilla de alcorque; la calzada, con el bacheo */
+  texDesgaste(RJX.walk, { manchas: 10, manchaR: 50, manchaCol: [60, 66, 84], rozaduras: { y: 120, h: 80, n: 60 }, seed: 752 });
+  { const g = RJX.walk.g; for (const x of [260, 860]) { g.fillStyle = 'rgb(46,48,54)'; g.fillRect(x, 40, 50, 24); g.fillStyle = 'rgb(84,86,92)'; for (let k = 0; k < 8; k++) g.fillRect(x + 3 + k * 6, 42, 2.4, 20); g.strokeStyle = 'rgb(30,30,34)'; g.lineWidth = 1.4; g.strokeRect(x, 40, 50, 24); } }
+  texDesgaste(RJX.road, { manchas: 8, manchaR: 70, manchaCol: [50, 54, 66], seed: 753 });
   for (const T of [RJX.walk, RJX.road]) texShade(T, [70, 80, 110], .45);
+  /* el bordillo de granito: piezas de 100 cm con su junta, el canto gastado y el verdín (la cara y el canto) */
+  RJX.curb = (() => { const T = tex(1200, 24, 1.2), g = T.g, r = mulberry32(754); g.fillStyle = 'rgb(60,62,68)'; g.fillRect(0, 0, 1200, 24);
+    for (let x = 0; x < 1200; x += 100) { const c = shc([132, 134, 140], (r() - .5) * .12); g.fillStyle = cssc(c); g.fillRect(x + 1, 0, 98, 24); for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(${r() < .5 ? '40,40,46' : '220,222,230'},${r() * .35})`; g.fillRect(x + 1 + r() * 97, r() * 24, .8, .8); } }
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, 1200, 1.4); texDesgaste(T, { mugre: 10, mugreA: .4, mugreCol: [60, 80, 60], seed: 755 }); texShade(T, [70, 80, 110], .4); return T; })();
   RJX.shelter = paintShelter();
 }
 /* un transeúnte gris con paraguas (becario) que cruza sin mirar */
@@ -43,7 +51,13 @@ function walkerRJ(N, t) {
   pxDraw('becario', walk(t + N.x0, .3), x, 0, z, { flip: N.dir < 0 });
   const p = PJ(x, -86, z); ctx.fillStyle = 'rgb(54,58,64)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 46 * s, 18 * s, 0, PI, 0); ctx.fill(); ctx.strokeStyle = 'rgb(40,40,44)'; ctx.lineWidth = Math.max(1, 1.6 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0], p[1] + 30 * s); ctx.stroke();
 }
-function streetLampRJ(x, z, t) { const top = PJ(x, -420, z), b = PJ(x, 0, z), s = PS(z); ctx.strokeStyle = 'rgb(60,64,70)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(top[0], top[1]); ctx.lineTo(top[0] + 60 * s, top[1]); ctx.stroke(); ctx.fillStyle = 'rgb(230,240,255)'; ctx.fillRect(top[0] + 40 * s, top[1] - 3 * s, 40 * s, 6 * s); LGT(top[0] + 60 * s, top[1] + 200 * s, 380 * s, '190,210,255', .4); }
+function streetLampRJ(x, z, t) {
+  const s = PS(z), k = parpadeo(t, x * .01 + 3, 'fluor');
+  cil3([x, 0, z], [x, -24, z], 6, [60, 64, 70], { shine: .6 }); cil3([x, -24, z], [x, -420, z], 3.4, [64, 68, 76], { shine: .9 }); cil3([x, -418, z], [x + 62, -420, z], 2.2, [64, 68, 76], { shine: .8 });
+  const top = PJ(x + 60, -420, z); ctx.fillStyle = 'rgb(54,58,64)'; ctx.fillRect(top[0] - 24 * s, top[1] - 4 * s, 48 * s, 6 * s); ctx.fillStyle = cssc(mixc([120, 126, 140], [236, 244, 255], k)); ctx.fillRect(top[0] - 20 * s, top[1] + 2 * s, 40 * s, 3 * s);
+  /* el charco de luz en la acera mojada va en la capa de luces (a media resolución), no en un cono: siete farolas a la vez pesaban */
+  LGT(top[0], top[1] + 200 * s, 380 * s, '190,210,255', .4 * k); { const f = PJ(x + 60, 0, z); LGT(f[0], f[1], 170 * s, '190,208,255', .3 * k); }
+}
 function drawRejilla(t, o = {}) {
   lightsBegin(); T0();
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const sk = ctx.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, 'rgb(20,24,34)'); sk.addColorStop(.6, 'rgb(46,52,66)'); sk.addColorStop(1, 'rgb(70,76,92)'); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
@@ -61,6 +75,10 @@ function drawRejilla(t, o = {}) {
   put(RJ.ZF - 30, () => { bill(RJX.bill2, 600, -1000, RJ.ZF - 30); const p = PJ(600, -1130, RJ.ZF - 30); LGT(p[0], p[1], 520 * PS(RJ.ZF), '220,230,255', .5); });
   /* suelo: acera del fondo, calzada, acera de delante */
   for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200; hplane(RJX.walk, a, b, RJ.ZR1, RJ.ZF, 0); hplane(RJX.road, a, b, RJ.ZR0, RJ.ZR1, 8); hplane(RJX.walk, a, b, 150, RJ.ZR0, 0); }
+  /* los bordillos de granito (el canto y, enfrente, la cara que da a la calzada), el agua que corre por la cuneta y una tapa de alcantarilla con vaho */
+  for (let k = Math.floor((CAM.x - 4000) / 1200); k * 1200 < CAM.x + 4000; k++) { const a = k * 1200, b = a + 1200; hplane(RJX.curb, a, b, RJ.ZR0 - 22, RJ.ZR0, -.4); hplane(RJX.curb, a, b, RJ.ZR1, RJ.ZR1 + 22, -.4); vplane(RJX.curb, [a, RJ.ZR1], [b, RJ.ZR1], 0, 8, { v0: .3 }); }
+  { ctx.save(); ctx.globalCompositeOperation = 'screen'; const z = RJ.ZR0 + 10, x0 = CAM.x - 2600; ctx.strokeStyle = 'rgba(190,206,240,.28)'; ctx.lineWidth = Math.max(.6 / U, 1.2 * PS(z)); ctx.beginPath(); for (let i = 0; i < 46; i++) { const x = x0 + ((hsh(i, 1) * 5200 + t * (90 + hsh(i, 2) * 60)) % 5200), p = PJ(x, 7.6, z), q = PJ(x + 30 + hsh(i, 3) * 40, 7.6, z + 4); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } ctx.stroke(); ctx.restore(); }
+  { const mx = 260, mz = 930, P = poly3(Array.from({ length: 18 }, (_, k) => { const an = k / 18 * TAU; return [mx + Math.cos(an) * 34, 7.5, mz + Math.sin(an) * 30]; })); if (P) { ctx.fillStyle = 'rgb(44,46,52)'; ctx.fill(P); ctx.strokeStyle = 'rgba(160,170,190,.35)'; ctx.lineWidth = Math.max(.6 / U, 1.4 * PS(mz)); ctx.stroke(P); for (let k = -2; k <= 2; k++) { const a = PJ(mx - 26, 7.4, mz + k * 9), b = PJ(mx + 26, 7.4, mz + k * 9); ctx.strokeStyle = 'rgba(20,20,24,.6)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } } }
   /* charcos: el cielo y las torres reflejadas (bandas) */
   /* charcos de la lluvia: reflejan las torres (la de la radio con su ventana rosa), las farolas, los faros y a quien pase (o.refl) */
   { const mir = () => { for (let k = -3; k <= 3; k++) if (k) billMirror(RJX.mid[(k + 12) % 4], k * 1150, RJ.ZM, .5); billMirror(RJX.radio, RJ.TOWER.x, RJ.ZM, .6); if (!o.pinkOff) { const q = PJ(0, -(RJ.TOWER.win[2] + RJ.TOWER.win[3]) / 2, RJ.ZM), r = 380 * PS(RJ.ZM), g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, 'rgba(255,120,190,.75)'); g.addColorStop(1, 'rgba(255,120,190,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); } },
@@ -70,7 +88,12 @@ function drawRejilla(t, o = {}) {
   for (let k = Math.floor((CAM.x - 3000) / 900); k * 900 < CAM.x + 3000; k++) put(520, () => { rjCone(k * 900 + 300, 520); streetLampRJ(k * 900 + 300, 520, t); });
   put(740, () => rjSemaforo(t, -1080, 740));
   for (const C of RJ_CARS) put(C.lane ? 1010 : 850, () => rjCar(C, t));
-  put(RJ.STOP.z + 40, () => bill(RJX.shelter, RJ.STOP.x, 0, RJ.STOP.z + 40));
+  put(RJ.STOP.z + 40, () => { const X = RJ.STOP.x, Z = RJ.STOP.z + 40; for (const dx of [-201, 201]) sombraContacto(X + dx - 6, X + dx + 6, Z - 6, Z + 6, { r: 8, a: .45 }); sombraContacto(X - 150, X + 150, Z - 14, Z + 4, { r: 10, a: .35 });
+    bill(RJX.shelter, X, 0, Z);
+    /* el vidrio de la marquesina: el cielo de la calle y una banda de brillo, en un solo degradado (reflejoVidrio entero pesaba con la cámara cerca) */
+    { const P = poly3([[X - 196, -234, Z - 1], [X + 106, -234, Z - 1], [X + 106, -34, Z - 1], [X - 196, -34, Z - 1]]); if (P) { const a = PJ(X - 196, -234, Z), b = PJ(X + 106, -34, Z), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+      g.addColorStop(0, 'rgba(150,164,196,.22)'); g.addColorStop(.3, 'rgba(150,164,196,.08)'); g.addColorStop(.35, 'rgba(255,255,255,.14)'); g.addColorStop(.4, 'rgba(150,164,196,.06)'); g.addColorStop(1, 'rgba(110,120,150,.12)'); ctx.fillStyle = g; ctx.fill(P); } } });
+  put(940, () => humoSube(t, 260, 4, 930, { n: 8, per: 4, h: 150, r: 40, wx: 70, col: [170, 180, 200], a: .18, seed: 11 }));
   if (!o.noWalkers) for (const N of WALKERS_RJ) put(N.z, () => walkerRJ(N, t));
   if (o.items) o.items(put, t);
   flush();
