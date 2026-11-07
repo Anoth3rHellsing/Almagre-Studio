@@ -94,8 +94,16 @@ function muTablaCN(T, xa, xb, za, zb, y, col, o = {}) { if (za - CAM.z < 14) za 
   /* coordenadas de textura de la esquina (x, z): a lo largo, v sigue z (del fondo a delante); de lado (o.across), v sigue x y u, z */
   const st = (x, z) => o.across ? [(zb - z) / (zb - za) * iw, lerp(v0, v1, (x - xa) / (xb - xa))] : [(x - xa) / (xb - xa) * iw, lerp(v0, v1, (zb - z) / (zb - za))];
   for (let i = 0; i < n; i++) { const zA = lerp(zb, za, i / n), zB = lerp(zb, za, (i + 1) / n), pa = PJ(xa, y, zA), pb = PJ(xb, y, zA), pc = PJ(xb, y, zB), pd = PJ(xa, y, zB), ta = st(xa, zA), tb = st(xb, zA), tc = st(xb, zB), td = st(xa, zB);
-    texTri(T.c, tb[0], tb[1], tc[0], tc[1], td[0], td[1], pb[0], pb[1], pc[0], pc[1], pd[0], pd[1], [pa, pb, pc, pd]);
-    texTri(T.c, ta[0], ta[1], tb[0], tb[1], td[0], td[1], pa[0], pa[1], pb[0], pb[1], pd[0], pd[1]); } }
+    muTriCN(T, tb, tc, td, pb, pc, pd); muTriCN(T, ta, tb, td, pa, pb, pd); } }
+/* un triángulo con textura, con mapeo exacto en sus tres vértices: se rellena con un patrón transformado (sin clip: en software cada
+   clip de un trazado es una máscara del tamaño de su caja, y con decenas de tablas eso costaba más que pintarlas). Crece .6 px por cada
+   lado para que no se vea la costura entre los dos triángulos de una celda */
+function muTriCN(T, s0, s1, s2, p0, p1, p2) { const den = (s1[0] - s0[0]) * (s2[1] - s0[1]) - (s2[0] - s0[0]) * (s1[1] - s0[1]); if (Math.abs(den) < 1e-6) return;
+  const a = ((p1[0] - p0[0]) * (s2[1] - s0[1]) - (p2[0] - p0[0]) * (s1[1] - s0[1])) / den, c = ((p2[0] - p0[0]) * (s1[0] - s0[0]) - (p1[0] - p0[0]) * (s2[0] - s0[0])) / den;
+  const b = ((p1[1] - p0[1]) * (s2[1] - s0[1]) - (p2[1] - p0[1]) * (s1[1] - s0[1])) / den, d = ((p2[1] - p0[1]) * (s1[0] - s0[0]) - (p1[1] - p0[1]) * (s2[0] - s0[0])) / den;
+  const P = T.pat || (T.pat = ctx.createPattern(T.c, 'repeat')); P.setTransform(new DOMMatrix([a, b, c, d, p0[0] - a * s0[0] - c * s0[1], p0[1] - b * s0[0] - d * s0[1]]));
+  const cx = (p0[0] + p1[0] + p2[0]) / 3, cy = (p0[1] + p1[1] + p2[1]) / 3, g = .6 / U; ctx.fillStyle = P; ctx.beginPath();
+  for (const q of [p0, p1, p2]) { const dx = q[0] - cx, dy = q[1] - cy, l = Math.hypot(dx, dy) || 1; ctx.lineTo(q[0] + dx / l * g, q[1] + dy / l * g); } ctx.closePath(); ctx.fill(); }
 /* un pilote redondo: de la tabla al agua (y 0), con la franja de verdín y percebes donde rompe la marea, la marca mojada, la espuma
    que lo abraza y su reflejo, que tiembla, debajo */
 function muPiloteCN(t, x, z, r, ren, o = {}) { if (z - CAM.z < 20) return; const y = MU.y, col = MADERA_CN(ren, .42), s = PS(z);
