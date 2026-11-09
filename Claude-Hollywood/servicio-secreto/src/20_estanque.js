@@ -129,7 +129,7 @@ function estanqueCielo(t, N, o = {}) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 
   ctx.restore(); T0(); }
 /* ---------- el decorado ---------- */
 function drawEstanque(t, o = {}) {
-  lightsBegin(); T0(); const N = clamp(o.night ?? 0), fz = clamp(o.freeze ?? 0), fi = o.fiesta ? 1 : 0;
+  lightsBegin(); T0(); const N = clamp(o.night ?? 0), fz = clamp(o.freeze ?? 0), fi = o.fiesta ? 1 : 0; EQX.emit = [];
   estanqueCielo(t, N, o);
   /* lo lejano: el Pico Nevado y Almagre (con sus ventanas de noche) */
   { const y0 = CAM.y; bill(N > .5 ? EQX.peakN : EQX.peak, 9000, 0, 60000); const sp = EQX.peak.spa, p = PJ(9000 + sp[0], sp[1], 60000), s = PS(60000); if (N > .3) { LGF(p[0], p[1], 600 * s, '150,210,255', .5 * N); ctx.fillStyle = 'rgba(170,230,255,.9)'; ctx.fillRect(p[0] - 300 * s, p[1] - 200 * s, 600 * s, 160 * s); }
@@ -164,7 +164,10 @@ function drawEstanque(t, o = {}) {
   for (const [x, z, i] of [[-2600, 520, 0], [-3500, 300, 1], [3000, 560, 0], [3600, 420, 1], [-3400, 600, 1]]) put(z, () => bill(EQX.bush[i], x, 0, z));
   /* bancos, farolas (con su luz de noche) y la papelera */
   for (const [x, z] of EQ.BENCHES) put(z, () => bill(EQX.bench, x, 0, z));
-  for (const [x, z] of EQ.LAMPS) put(z, () => { bill(EQX.lamp, x, 0, z); if (N > .05) { const p = PJ(x, -354, z), s = PS(z), lit = 1 - fz * .8; LGT(p[0], p[1], 340 * s, '255,200,130', .6 * N * lit); LGT(p[0], PJ(x, 0, z)[1], 300 * s, '255,190,120', .35 * N * lit); LGF(p[0], p[1], 30 * s, '255,236,190', .7 * N * lit); } });
+  for (const [x, z] of EQ.LAMPS) put(z, () => { bill(EQX.lamp, x, 0, z); if (N > .05) { const p = PJ(x, -354, z), s = PS(z), lit = 1 - fz * .8; LGT(p[0], p[1], 340 * s, '255,200,130', .6 * N * lit); LGT(p[0], PJ(x, 0, z)[1], 300 * s, '255,190,120', .35 * N * lit); LGF(p[0], p[1], 30 * s, '255,236,190', .7 * N * lit);
+      /* después del velo: el farol encendido (los cuatro cristales con su cuerpo) y, si está junto al hielo, su reflejo */
+      const a = PJ(x - 12, -366, z - 1), b = PJ(x + 12, -342, z - 1), k = N * lit; EQX.emit.push(() => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, `rgba(255,214,140,${.5 * k})`); g.addColorStop(1, `rgba(255,170,90,${.4 * k})`); ctx.fillStyle = g; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = `rgba(255,250,230,${.7 * k})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], 5 * s, 7 * s, 0, 0, TAU); ctx.fill(); ctx.restore(); eqBrillo(p, 26 * s, [255, 210, 150], .55 * k); });
+      if (z > EQ.CZ + EQ.RZ - 300 || z < EQ.CZ - EQ.RZ + 300) eqReflejo(x, Math.max(EQ.CZ - EQ.RZ + 40, Math.min(z, EQ.CZ + EQ.RZ - 40)), 300, [255, 200, 130], .5 * k); } });
   put(500, () => { const x = -2050, z = 500, s = PS(z); box3({ x0: x - 22, x1: x + 22, y0: -80, y1: 0, z0: z - 20, z1: z + 20 }, { front: [60, 90, 70], top: [248, 252, 255], left: [46, 70, 54], right: [46, 70, 54] }); });
   /* la fiesta: el puesto de chocolate, el brasero, la pancarta y los farolillos sobre el hielo */
   if (fi) {
@@ -175,7 +178,10 @@ function drawEstanque(t, o = {}) {
     put(2350, () => { const a = PJ(-700, -420, 2350), b = PJ(700, -340, 2350), s = PS(2350); for (const x of [-700, 700]) { const p = PJ(x, 0, 2350), q = PJ(x, -440, 2350); ctx.strokeStyle = 'rgb(90,62,44)'; ctx.lineWidth = Math.max(1, 8 * s); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
       ctx.fillStyle = 'rgb(246,236,214)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(60,110,170)'; ctx.font = `${Math.max(4, 54 * s)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('FIESTA DEL PRIMER HIELO', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); });
     for (const [A, B] of [[EQ.LAMPS[0], EQ.LAMPS[1]], [EQ.LAMPS[1], EQ.LAMPS[2]], [EQ.LAMPS[2], EQ.LAMPS[3]], [EQ.LAMPS[4], EQ.LAMPS[5]], [EQ.LAMPS[5], EQ.LAMPS[6]], [EQ.LAMPS[1], EQ.LAMPS[4]], [EQ.LAMPS[2], EQ.LAMPS[5]]])
-      put(Math.max(A[1], B[1]) - 5, () => farolillosHilo(t, A, B, -330, 9, { on: N, cold: fz }));
+      eqFarolillos(t, A, B, -330, 9, { on: N, cold: fz });
+    /* las bombillas de la pancarta */
+    put(2349, () => { const lit = N * (1 - fz); for (let i = 0; i <= 14; i++) { const x = lerp(-690, 690, i / 14), p = PJ(x, -426, 2349), s = PS(2349), on = lit * (.75 + .25 * Math.sin(t * 3 + i * 1.7)); ctx.fillStyle = 'rgb(50,46,40)'; ctx.fillRect(p[0] - 2 * s, p[1] - 9 * s, 4 * s, 4 * s); ctx.fillStyle = cssc(mixc([90, 90, 96], [255, 236, 190], on)); ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(.8, 7 * s), 0, TAU); ctx.fill();
+      if (on > .05) EQX.emit.push(() => eqBrillo(p, 26 * s, [255, 226, 160], .8 * on)); } });
   }
   if (o.items) o.items(put, t);
   flush();
@@ -183,6 +189,28 @@ function drawEstanque(t, o = {}) {
   if (N > .01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(mixc([255, 255, 255], mixc([136, 150, 204], [100, 140, 206], fz), N)); ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   else if (o.dawn) tint([255, 236, 214], .25);
   if (fz > .01) tint([170, 210, 250], .35 * fz);
+  /* lo que brilla, después del velo: faroles, farolillos, bombillas y sus reflejos en el hielo */
+  for (const f of EQX.emit) { f(); T0(); } EQX.emit.length = 0;
   lightsComp(0); if (o.fx) o.fx(t); lightsComp(1);
   if ((o.snow ?? 0) > .01) nieve(t, o.snow, { camx: CAM.x * PS(1000) * U * .2 });
 }
+/* ---------- las luces con cuerpo de la fiesta (la pasada de calidad) ---------- */
+/* un brillo nítido a resolución completa (el de la capa de luces va a media resolución y emborrona): p en pantalla, r el radio */
+function eqBrillo(p, r, col, k) { if (k < .02 || r < .3) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); g.addColorStop(0, cssc(col, .9 * k)); g.addColorStop(.25, cssc(col, .35 * k)); g.addColorStop(1, cssc(col, 0)); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); ctx.restore(); }
+/* el reflejo de una luz en el hielo: una estela vertical que tiembla, en el hielo a la profundidad z (se pinta después del velo) */
+function eqReflejo(x, z, L, col, k) { if (k < .02 || z - CAM.z < 30) return; const p = PJ(x, -.5, z), q = PJ(x, -.5, z - L), s = PS(z); EQX.emit.push(() => { const h = Math.max(4, q[1] - p[1]); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(0, p[1], 0, p[1] + h); g.addColorStop(0, cssc(col, .32 * k)); g.addColorStop(1, cssc(col, 0)); ctx.fillStyle = g; for (let i = 0; i < 4; i++) { const w = (10 - i * 2) * s, y0 = p[1] + i * h * .18; ctx.fillRect(p[0] - w + Math.sin(T * 2 + i + x) * 2 * s, y0, w * 2, h * (1 - i * .2)); } ctx.restore(); }); }
+/* los farolillos de papel en un hilo entre dos postes, cada uno a su profundidad (con el hilo recto de antes, un farolillo de la orilla de acá
+   se dibujaba detrás de quien patinaba en el centro). Cada farolillo: cuerpo de papel con sus costillas, tapas oscuras y borla; encendido, su luz
+   (LGT), el cuerpo que brilla después del velo y su reflejo en el hielo. o.on 0…1, o.cold 0…1 (helados: azules y apagados) */
+function eqFarolillos(t, A, B, y, n, o = {}) { const on = o.on ?? 1, cold = clamp(o.cold ?? 0), sag = o.sag ?? 60, lit = on * (1 - cold), P3 = u => [lerp(A[0], B[0], u), y + Math.sin(u * PI) * sag, lerp(A[1], B[1], u)];
+  /* el hilo, en tramos (cada uno a su profundidad) */
+  for (let i = 0; i < n; i++) put(Math.max(P3(i / n)[2], P3((i + 1) / n)[2]) - 4, () => { ctx.strokeStyle = 'rgba(40,36,40,.85)'; ctx.lineWidth = Math.max(.6, 1.2 * PS(P3((i + .5) / n)[2])); ctx.beginPath(); for (let k = 0; k <= 4; k++) { const q = P3((i + k / 4) / n); if (q[2] - CAM.z < 12) continue; const pp = PJ(...q); k ? ctx.lineTo(pp[0], pp[1]) : ctx.moveTo(pp[0], pp[1]); } ctx.stroke(); });
+  for (let i = 1; i < n; i++) { const [x, yy, z] = P3(i / n); if (z - CAM.z < 20) continue; put(z - 5, () => { const s = PS(z), sw = Math.sin(t * 1.6 + i + x * .01) * 2 * s, p = PJ(x, yy + 22, z), c = [p[0] + sw, p[1]], col = mixc(FAROL_COL[i % 6], [170, 200, 230], cold), rx = 13 * s, ry = 16 * s;
+      ctx.strokeStyle = 'rgba(40,36,40,.85)'; ctx.lineWidth = Math.max(.5, .8 * s); ctx.beginPath(); ctx.moveTo(p[0], PJ(x, yy, z)[1]); ctx.lineTo(c[0], c[1] - ry); ctx.stroke();
+      const g = ctx.createRadialGradient(c[0] - rx * .2, c[1] - ry * .1, 0, c[0], c[1], rx * 1.1); g.addColorStop(0, cssc(mixc(shc(col, -.25), [255, 246, 220], lit * .8))); g.addColorStop(1, cssc(shc(col, lit > .3 ? .05 : -.3))); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c[0], c[1], rx, ry, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = cssc(shc(col, -.35), .55); ctx.lineWidth = Math.max(.4, .7 * s); for (const f of [-.5, 0, .5]) { ctx.beginPath(); ctx.ellipse(c[0], c[1] + f * ry, rx * Math.sqrt(1 - f * f), ry * .12, 0, 0, PI); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(40,36,40,.9)'; ctx.fillRect(c[0] - rx * .45, c[1] - ry - 2.5 * s, rx * .9, 3 * s); ctx.fillRect(c[0] - rx * .4, c[1] + ry - .5 * s, rx * .8, 2.5 * s); ctx.fillStyle = cssc(shc(col, -.2)); ctx.fillRect(c[0] - .7 * s, c[1] + ry + 2 * s, 1.4 * s, 6 * s);
+      if (cold > .3) { ctx.fillStyle = `rgba(240,250,255,${cold})`; ctx.fillRect(c[0] - rx, c[1] - ry - 1 * s, rx * 2, 3.5 * s); }
+      if (lit > .02) { LGT(c[0], c[1], 90 * s, `${col[0]},${col[1]},${col[2]}`, .4 * lit); const cc = c.slice(), ke = lit * clamp(rx * U / 7, .35, 1); EQX.emit.push(() => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(cc[0], cc[1], 0, cc[0], cc[1], rx); g2.addColorStop(0, cssc(mixc(col, [255, 250, 230], .6), .75 * ke)); g2.addColorStop(.7, cssc(col, .4 * ke)); g2.addColorStop(1, cssc(col, .1 * ke)); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(cc[0], cc[1], rx * .92, ry * .92, 0, 0, TAU); ctx.fill(); ctx.restore(); eqBrillo(cc, 40 * s, col, .5 * ke); });   /* lo que brilla después del velo no sabe de profundidad: los farolillos lejanos (pequeños) brillan menos, así lo que pasa por delante apenas se nota */
+        if (iceIn(x, z, .97)) eqReflejo(x, z, 220, col, .6 * lit); } }); } }

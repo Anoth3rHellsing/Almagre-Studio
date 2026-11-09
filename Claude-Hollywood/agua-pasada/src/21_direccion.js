@@ -56,7 +56,17 @@ function direccionPaint() {
   { const g = DIRX.floor.g, U_ = x => x - DR.X0, V = z => DR.ZB - z;
     for (const [x, z] of DR_REJ) { g.fillStyle = 'rgb(16,24,22)'; g.fillRect(U_(x) - 44, V(z) - 22, 88, 44); g.fillStyle = 'rgb(100,220,180)'; for (let k = 0; k < 8; k++) g.fillRect(U_(x) - 40 + k * 10.4, V(z) - 19, 4.2, 38); g.strokeStyle = 'rgb(60,64,60)'; g.lineWidth = 3; g.strokeRect(U_(x) - 44, V(z) - 22, 88, 44); }
     /* el camino gastado del pie de la escalera al estrado y regueros de agua hacia los sumideros */
-    for (let i = 0; i < 40; i++) { const u = i / 40, x = lerp(-630, 0, u), z = lerp(330, 720, u); g.fillStyle = 'rgba(200,210,200,.05)'; g.beginPath(); g.ellipse(U_(x), V(z), 50, 24, 0, 0, TAU); g.fill(); } }
+    for (let i = 0; i < 40; i++) { const u = i / 40, x = lerp(-630, 0, u), z = lerp(330, 720, u); g.fillStyle = 'rgba(200,210,200,.05)'; g.beginPath(); g.ellipse(U_(x), V(z), 50, 24, 0, 0, TAU); g.fill(); }
+    /* v5 · el óxido que sueltan las rejillas, el cerco del cubo de la gota, la marca redonda donde estuvo el tanque viejo y el agua que corre
+       por las juntas hacia los sumideros; la mugre en los rincones y la humedad que nunca se seca (texDesgaste) */
+    for (const [x, z] of DR_REJ) { const rg = g.createRadialGradient(U_(x), V(z), 20, U_(x), V(z), 80); rg.addColorStop(0, 'rgba(150,84,46,.35)'); rg.addColorStop(1, 'rgba(150,84,46,0)'); g.fillStyle = rg; g.fillRect(U_(x) - 80, V(z) - 80, 160, 160); }
+    for (const [x, z, R] of [[DR.BUCKET.x, DR.BUCKET.z, 40], [DR.TANK.x, DR.TANK.z, 150]]) { g.strokeStyle = 'rgba(30,40,40,.35)'; g.lineWidth = 3; g.beginPath(); g.ellipse(U_(x), V(z), R, R, 0, 0, TAU); g.stroke(); const rg = g.createRadialGradient(U_(x), V(z), 0, U_(x), V(z), R * 1.4); rg.addColorStop(0, 'rgba(20,40,44,.3)'); rg.addColorStop(1, 'rgba(20,40,44,0)'); g.fillStyle = rg; g.fillRect(U_(x) - R * 1.4, V(z) - R * 1.4, R * 2.8, R * 2.8); }
+    for (let i = 0; i < 14; i++) { const r2 = mulberry32(830 + i), [sx, sz] = DR_REJ[i % DR_REJ.length]; let x = U_(sx + (r2() - .5) * 500), y = V(sz + (r2() - .5) * 300); g.strokeStyle = 'rgba(16,30,32,.28)'; g.lineWidth = 3 + r2() * 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (U_(sx) - x) * .25 + (r2() - .5) * 20; y += (V(sz) - y) * .25 + (r2() - .5) * 20; g.lineTo(x, y); } g.stroke(); } }
+  texDesgaste(DIRX.floor, { seed: 814, ao: [70, 0, 80, 80], aoA: .55, col: [16, 30, 34], manchas: 22, manchaR: 120, manchaCol: [40, 60, 64] });
+  /* bajo los manómetros y las ruedas, el óxido que chorrea; la mugre que sube por el zócalo */
+  { const g = DIRX.back.g, X = x => x - DR.X0, Y = y => y - DR.YW; for (let i = 0; i < 6; i++) { const x = X(380 + (i % 3) * 90), y = Y(-300 + Math.floor(i / 3) * 80), gr = g.createLinearGradient(0, y, 0, y + 120); gr.addColorStop(0, 'rgba(140,76,40,.5)'); gr.addColorStop(1, 'rgba(140,76,40,0)'); g.fillStyle = gr; g.fillRect(x - 2, y, 4, 120); }
+    for (const x of [420, 560]) { const gr = g.createLinearGradient(0, Y(-130), 0, Y(0)); gr.addColorStop(0, 'rgba(140,76,40,.45)'); gr.addColorStop(1, 'rgba(140,76,40,.05)'); g.fillStyle = gr; g.fillRect(X(x) - 3, Y(-130), 6, 130); } }
+  for (const T of [DIRX.back, DIRX.left, DIRX.right]) texDesgaste(T, { seed: 815, mugre: 170, mugreCol: [30, 46, 44], mugreA: .45 });
   for (const [T, k] of [[DIRX.back, .4], [DIRX.left, .55], [DIRX.right, .5], [DIRX.vault, .6], [DIRX.timpano, .7], [DIRX.floor, .45]]) texShade(T, [20, 52, 56], k);
   /* el hueco de la rejilla se recorta de la pared izquierda después de sombrear (si no, el multiply lo vuelve opaco) */
   { const g = DIRX.left.g, G = DR.GRATE; g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fillRect(G.z0 - DR.ZF, G.y0 - DR.YW, G.z1 - G.z0, G.y1 - G.y0); g.restore(); }
@@ -67,6 +77,8 @@ function direccionPaint() {
   direccionSol();
 }
 const DR_REJ = [[-300, 520], [300, 500], [0, 400], [-120, 980], [450, 760]];
+/* v5 · las goteras del colector (x, z, periodo, fase): bajo el tubo de z 600 y el del fondo */
+const DR_GOT = [[-420, 600, 3.1, 0, 76], [330, 600, 2.4, 1.3, 76], [-60, 1000, 3.7, .6, 42]];
 /* zócalo de chapa remachada (en la textura de una pared) */
 function drZocalo(g, x, y, w, h) { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgb(84,98,88)'); gr.addColorStop(1, 'rgb(52,62,56)'); g.fillStyle = gr; g.fillRect(x, y, w, h);
   g.fillStyle = 'rgba(200,220,200,.25)'; g.fillRect(x, y, w, 2); g.fillStyle = 'rgba(10,16,14,.5)'; g.fillRect(x, y + 3, w, 2);
@@ -168,6 +180,12 @@ function drawDireccion(t, o = {}) {
   const LAMPS = [{ x: 170, y: -330, z: 700, r0: 26, rf: 150, col: [210, 240, 190], k: .75 * lamps, vol: .3 }, { x: -200, y: -340, z: 560, r0: 26, rf: 160, col: [210, 240, 190], k: .6 * lamps, vol: .26 },
     { x: 0, y: -520, z: 840, r0: 40, rf: 230, col: [255, 238, 200], k: rv, vol: .32, glow: 260 }];
   for (const L of LAMPS) conoLuz(L);
+  /* v5 · lo que pega cada pieza al suelo: el tanque, el estrado, los archivadores, el cubo, el pie de la escalera y los tubos */
+  sombraContacto(DR.TANK.x - DR.TANK.r, DR.TANK.x + DR.TANK.r, DR.TANK.z - DR.TANK.r, DR.TANK.z + DR.TANK.r, { round: true, r: 40, a: .75 });
+  sombraContacto(DR.DAIS.x - DR.DAIS.r, DR.DAIS.x + DR.DAIS.r, DR.DAIS.z - DR.DAIS.r, DR.DAIS.z + DR.DAIS.r, { round: true, r: 30, a: .7 });
+  sombraContacto(200, 330, DR.ZB - 74, DR.ZB - 6, { r: 18, a: .55 }); sombraContacto(DR.BUCKET.x - 20, DR.BUCKET.x + 20, DR.BUCKET.z - 20, DR.BUCKET.z + 20, { round: true, r: 10, a: .5 });
+  for (const x of [-600, -500, 500, 600]) sombraContacto(x - 24, x + 24, DR.ZB - 54, DR.ZB - 6, { round: true, r: 14, a: .45 });
+  rinconSombra([DR.X0, DR.ZB], [DR.X1, DR.ZB], { h: 40, d: 60, a: .4 }); rinconSombra([DR.X0, DR.ZF], [DR.X0, DR.ZB], { h: 40, d: 50, a: .36 }); rinconSombra([DR.X1, DR.ZF], [DR.X1, DR.ZB], { h: 40, d: 50, a: .36 });
   /* paredes */
   vplane(DIRX.back, [DR.X0, DR.ZB], [DR.X1, DR.ZB], DR.YW, 0); drTimpano();
   solOn({ id: 'back', t: 'vz', z: DR.ZB, x0: DR.X0, x1: DR.X1, y0: DR.YW, y1: 0, occ: occF });
@@ -188,6 +206,8 @@ function drawDireccion(t, o = {}) {
   const E = DR_ESC(); E.put(put); drPasarela(put);
   put(DR.DAIS.z + DR.DAIS.r, () => drEstrado(t, .4 + .6 * rv));
   put(DR.BUCKET.z, () => { cubo(DR.BUCKET.x, 0, DR.BUCKET.z, 'rgb(150,156,160)', { k: 2.2, full: true, water: true }); gotaCae(t, DR.BUCKET.x, DR.YW + 90, -38, DR.BUCKET.z, o.dripPer ?? 1); });
+  /* v5 · goteras del colector del techo, cada una con su charco que tiembla */
+  for (const [x, z, per, ph, dy] of DR_GOT) { put(z + 30, () => charcoLluvia(t, x, z, 46, 14, { col: [18, 40, 40], glow: [110, 255, 200], rain: .4, a: .6 })); put(z, () => goteraCae(t, x, DR.YW + dy, 0, z, per, ph)); }
   /* charcos que reflejan las rejillas y las lámparas */
   for (const [x, z, rx, rz] of [[-200, 600, 160, 40], [260, 420, 120, 30], [420, 950, 140, 30]]) put(z + 40, () => charcoLluvia(t, x, z, rx, rz, { col: [18, 46, 44], glow: [110, 255, 200], rain: 0, a: .7 }));
   /* lámparas colgadas */
