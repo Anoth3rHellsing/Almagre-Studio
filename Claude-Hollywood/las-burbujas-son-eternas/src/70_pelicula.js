@@ -2,7 +2,7 @@
    LAS BURBUJAS SON ETERNAS · LA PELÍCULA: el montaje, la carga y el reproductor
    Mientras se produce, una escena que aún no existe se dibuja como una tarjeta negra con su nombre (así cada módulo se prueba solo).
    ===================================================================== */
-const ESCENAS_CB = [['CBCLB', 'sceneClubCB', 'El Club'], ['CBTTL', 'sceneTitulosCB', 'Títulos'], ['CBFIE', 'sceneFiestaCB', 'Aguas de Almagre'], ['CBGAS', 'sceneGasCB', 'Con gas'],
+const ESCENAS_CB = [['CBCLB', 'sceneClubCB', 'La bóveda'], ['CBTTL', 'sceneTitulosCB', 'Títulos'], ['CBFIE', 'sceneFiestaCB', 'Aguas de Almagre'], ['CBGAS', 'sceneGasCB', 'Con gas'],
   ['CBTAR', 'sceneTardeCB', 'La tarde con gas'], ['CBEXP', 'sceneExpedienteCB', 'El expediente'], ['CBPRE', 'scenePreparativosCB', 'Los preparativos'], ['CBNOC', 'sceneNocheCB', 'La noche de las burbujas'],
   ['CBSUB', 'sceneSubidaCB', 'La subida'], ['CBBAN', 'sceneBandejaCB', 'La bandeja'], ['CBVAS', 'sceneVasoCB', 'Un vaso'], ['CBBAJ', 'sceneBajadaCB', 'La bajada'], ['CBSIL', 'sceneSillaCB', 'La cuarta silla'],
   ['CBEPI', 'sceneEpilogoCB', 'Epílogo'], ['CBJUN', 'sceneJuntaCB', 'La Junta'], ['CBCAR', 'sceneCartelCB', 'Fin']];
