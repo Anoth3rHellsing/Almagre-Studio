@@ -5,6 +5,7 @@ __pycache__/
 # Las películas terminadas y las capturas se archivan en Anoth3rHellsing/AlmagreStudios-peliculas.
 Claude-Hollywood/**/dist/
 Claude-Hollywood/peliculas/*.html
+Claude-Hollywood/peliculas/clips/
 Claude-Hollywood/capturas/
 Claude-Hollywood/mapa-almagre/pruebas/capturas/
 

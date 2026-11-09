@@ -50,6 +50,7 @@ function galPaint() {
   GX.wardIn = matWood(150, 220, { seed: 78, c: [50, 30, 20], plank: 220 });
   GX.vac = sprVacuum();
   GX.marble = (() => { const S = spr([-2, -2, 2, 2], 6), g = S.g; return S; })();
+  GX.apl = ulSprAplique(27);
 }
 /* el armario: puertas que giran sobre sus bisagras (ward = 0 cerrado … 1 abierto); dentro, la aspiradora y abrigos */
 function galWardrobe(t, o) {
@@ -72,12 +73,24 @@ function drawGaleria(t, o = {}) {
     wallHoles(GX.left, [R.x0, 0], [R.x0, R.zb], -R.h, 0, [[R.doorL[0], R.doorL[1], R.doorL[2], 0]]); doorX(GX.door, R.x0, R.doorL[0], R.doorL[1], R.doorL[2], o.doorL ?? 0); doorFrameX(R.x0, R.doorL[0], R.doorL[1], R.doorL[2]);
     wallHoles(GX.right, [R.x1, 0], [R.x1, R.zb], -R.h, 0, [[R.doorR[0], R.doorR[1], R.doorR[2], 0]]); doorX(GX.door, R.x1, R.doorR[0], R.doorR[1], R.doorR[2], o.doorR ?? 0); doorFrameX(R.x1, R.doorR[0], R.doorR[1], R.doorR[2]);
   });
-  put(R.armor.z, () => { bill(GX.armor, R.armor.x, 0, R.armor.z); const v = PJ(R.armor.x + GX.armor.visor[0], GX.armor.visor[1], R.armor.z), k = o.armorEyes ?? 0; if (k > .01) { ctx.fillStyle = `rgba(255,80,60,${k})`; const s = PS(R.armor.z); ctx.fillRect(v[0] - 7 * s, v[1] - 1.4 * s, 4 * s, 2.4 * s); ctx.fillRect(v[0] + 3 * s, v[1] - 1.4 * s, 4 * s, 2.4 * s); } });
-  for (const [S, x, z] of [[GX.busto, -250, 480], [GX.jarron, 250, 480], [GX.jarron, -600, 420]]) put(z, () => bill(S, x, 0, z));
-  put((R.ward.z0 + R.ward.z1) / 2, () => galWardrobe(t, o));
+  put(R.armor.z, () => { sombraContacto(R.armor.x - 40, R.armor.x + 40, R.armor.z - 18, R.armor.z + 18, { a: .55, r: 14 }); bill(GX.armor, R.armor.x, 0, R.armor.z); const v = PJ(R.armor.x + GX.armor.visor[0], GX.armor.visor[1], R.armor.z), k = o.armorEyes ?? 0; if (k > .01) { ctx.fillStyle = `rgba(255,80,60,${k})`; const s = PS(R.armor.z); ctx.fillRect(v[0] - 7 * s, v[1] - 1.4 * s, 4 * s, 2.4 * s); ctx.fillRect(v[0] + 3 * s, v[1] - 1.4 * s, 4 * s, 2.4 * s); } });
+  for (const [S, x, z] of [[GX.busto, -250, 480], [GX.jarron, 250, 480], [GX.jarron, -600, 420]]) put(z, () => { sombraContacto(x - 22, x + 22, z - 14, z + 14, { a: .5, r: 10 }); bill(S, x, 0, z); });
+  put((R.ward.z0 + R.ward.z1) / 2, () => { sombraContacto(R.ward.x0, R.ward.x1, R.ward.z0, R.ward.z1, { a: .5, r: 18 }); galWardrobe(t, o); });
   /* canicas de Pituca (cristal con espiral de color) */
   for (const [x, z, c] of o.marbles || []) put(z, () => { const p = PJ(x, -2.4, z), s = PS(z), rr = 2.6 * s; ctx.fillStyle = cssc(c || [120, 180, 240], .85); ctx.beginPath(); ctx.arc(p[0], p[1], rr, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(p[0] - rr * .3, p[1] - rr * .35, rr * .3, 0, TAU); ctx.fill(); });
+  galCalidad(t, o);
   if (o.cast) o.cast(t);
+}
+/* la pasada de calidad: el rincón de las paredes, dos apliques con sus velas (o.velas, 1 por defecto), telarañas con volumen y la luna en el aire */
+function galCalidad(t, o) {
+  const R = GAL;
+  put(R.zb + .5, () => rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 22, d: 28, a: .4 }));
+  for (const [x, sd] of [[R.x0 + 7, 1], [R.x1 - 7, 2]]) put(430, () => ulAplique(t, GX.apl, x, -186, 430, 60 + sd, (o.velas ?? 1) * .75, { ext: o.ext }));
+  put(R.zb - 2, () => { ulTelarana(t, [R.x0, -R.h, R.zb], [1, 0, 0], [0, 1, 0], [0, 0, -1], 70, 51, { ext: o.ext }); ulTelarana(t, [R.x1, -R.h, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 62, 52, { ext: o.ext }); });
+  if (o.ext) return;
+  const L = { y: 0, zb: R.zb, x0: R.x0, x1: R.x1 }, d = n3([-.1, .62, 1]), wins = R.win.map(w => [w, d]);
+  for (const [w] of wins) ulHaz(w, d, L, .16); ulRebote(wins, .12, L, 380);
+  ulPolvoLuz(t, wins, { x0: -400, x1: 400, y0: -370, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 180, seed: 15 });
 }
 function galRecv() { return GAL.recv || (GAL.recv = roomRecv(GAL, [{ x0: GAL.ward.x0, x1: GAL.ward.x1, y0: -GAL.ward.h, y1: 0, z0: GAL.ward.z0, z1: GAL.ward.z1 }])); }
 function galMoon() { const rc = [{ t: 'h', y: 0, x0: GAL.x0, x1: GAL.x1, z0: 0, z1: GAL.zb }, { t: 'vz', z: GAL.zb, x0: GAL.x0, x1: GAL.x1, y0: -GAL.h, y1: 0 }], M = []; for (const W_ of GAL.win) M.push(...moonPanes(W_, n3([-.1, .62, 1]), rc)); return M; }

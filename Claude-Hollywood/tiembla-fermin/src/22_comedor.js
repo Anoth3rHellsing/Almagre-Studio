@@ -77,8 +77,8 @@ function drawComedor(t, o = {}) {
   const R = COM, TB = R.T;
   hplane(CX.ceil, R.x0, R.x1, 0, R.zb, -R.h); hplane(CX.floor, R.x0, R.x1, 0, R.zb, 0); hplane(CX.rug, -500, 500, 280, 660, -.6);
   put(R.zb + 2, () => { vplane(CX.back, [R.x0, R.zb], [R.x1, R.zb], -R.h, 0, { n: 1 }); bill(CX.still, 0, -240, R.zb - 3);
-    box3({ x0: -270, x1: 270, y0: -96, y1: 0, z0: R.zb - 60, z1: R.zb - 2 }, { front: CX.side, top: [90, 56, 36], left: [56, 34, 22], right: [56, 34, 22] });
-    bill(CX.china, 0, -96, R.zb - 40); bill(CX.candel3, -200, -96, R.zb - 30); bill(CX.candel3, 200, -96, R.zb - 30);
+    sombraContacto(-270, 270, R.zb - 60, R.zb - 2, { a: .45, r: 16 }); box3({ x0: -270, x1: 270, y0: -96, y1: 0, z0: R.zb - 60, z1: R.zb - 2 }, { front: CX.side, top: [90, 56, 36], left: [56, 34, 22], right: [56, 34, 22] });
+    bill(CX.china, 0, -96, R.zb - 40); for (const [i, x] of [-200, 200].entries()) { bill(CX.candel3, x, -96, R.zb - 30); ulLuzVelas(t, CX.candel3, x, -96, R.zb - 30, 41 + i, (o.candles ?? 0) * .7, { ext: o.ext, r: 150, dy: 70, suelo: -96, rs: 70 }); }
     for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { const P = poly3([[sx * 270 * (k / 3 + .02) - 8, -80, R.zb - 61], [sx * 270 * (k / 3 + .02) + 8, -80, R.zb - 61], [sx * 270 * (k / 3 + .02) + 8, -76, R.zb - 61], [sx * 270 * (k / 3 + .02) - 8, -76, R.zb - 61]]); if (P) { ctx.fillStyle = 'rgb(180,140,70)'; ctx.fill(P); } } });
   put(R.zb + 1, () => {
     wallHoles(CX.left, [R.x0, 0], [R.x0, R.zb], -R.h, 0, [[R.door[0], R.door[1], R.door[2], 0]]); doorX(CX.door, R.x0, R.door[0], R.door[1], R.door[2], o.door ?? 0); doorFrameX(R.x0, R.door[0], R.door[1], R.door[2]);
@@ -87,23 +87,35 @@ function drawComedor(t, o = {}) {
   });
   for (const [a, b] of R.sideW) for (const z of [a - 20, b + 20]) put(z, () => vplaneC({ c: CX.curtain.c }, [R.x1 - 14, z + 55], [R.x1 - 14, z - 55], -354, 2, { n: 8 }));
   /* sillas del fondo (de frente) detrás de la mesa */
-  for (let k = 0; k < 5; k++) { const x = -330 + k * 165; put(TB.z1 + 40, () => bill(CX.chairF, x, 0, TB.z1 + 40)); }
+  for (let k = 0; k < 5; k++) { const x = -330 + k * 165; put(TB.z1 + 40, () => { sombraContacto(x - 27, x + 27, TB.z1 + 22, TB.z1 + 58, { a: .45, r: 10 }); bill(CX.chairF, x, 0, TB.z1 + 40); }); }
   /* la mesa: tablero con mantel que cae, y encima cada pieza con su bote */
   put((TB.z0 + TB.z1) / 2, () => {
+    sombraContacto(TB.x0, TB.x1, TB.z0, TB.z1, { a: .6, r: 30 });
     if (CAM.y < TB.y) hplane(CX.cloth, TB.x0, TB.x1, TB.z0, TB.z1, TB.y, { n: 12 });
     vplane(CX.clothSide, [TB.x0, TB.z0], [TB.x1, TB.z0], TB.y, TB.y + 54, { n: 1 });
     for (const [x, vis] of [[TB.x0, CAM.x < TB.x0], [TB.x1, CAM.x > TB.x1]]) if (vis) vplaneC(CX.clothSide, [x, TB.z0], [x, TB.z1], TB.y, TB.y + 54, { u1: .2 });
     const its = CX.items.slice().sort((a, b) => b.z - a.z);
     for (const it of its) { const [h, rot] = itemBounce(t, it, o.pass); bill(it.S, it.x, TB.y - h, it.z, rot ? { rot, px: 0, py: -6 } : {});
-      if (it.k === 'candel5') for (const [fx, fy] of it.S.flames) candleFlame(t, it.x + fx, TB.y - h + fy, it.z, it.seed + fx, (o.candles ?? 0) * (h > 4 ? .3 : 1), { r: 220 }); }
+      if (it.k === 'candel5') { for (const [fx, fy] of it.S.flames) candleFlame(t, it.x + fx, TB.y - h + fy, it.z, it.seed + fx, (o.candles ?? 0) * (h > 4 ? .3 : 1), { r: 220 }); if (!o.ext) ulCharco(it.x, TB.y, it.z, 120, '255,190,110', parpadeo(t, it.seed, 'vela') * (o.candles ?? 0) * (h > 4 ? .3 : 1)); } }
     if (o.onTable) o.onTable(t);
   });
   /* sillas de delante (de espaldas) y las cabeceras */
-  for (let k = 0; k < 5; k++) { const x = -330 + k * 165; put(TB.z0 - 40, () => bill(CX.chairB, x, 0, TB.z0 - 40)); }
-  put(470, () => { bill(CX.chairF, TB.x0 - 50, 0, 470, { sx: .7 }); bill(CX.chairF, TB.x1 + 50, 0, 470, { sx: .7 }); });
+  for (let k = 0; k < 5; k++) { const x = -330 + k * 165; put(TB.z0 - 40, () => { sombraContacto(x - 27, x + 27, TB.z0 - 58, TB.z0 - 22, { a: .45, r: 10 }); bill(CX.chairB, x, 0, TB.z0 - 40); }); }
+  put(470, () => { for (const x of [TB.x0 - 50, TB.x1 + 50]) sombraContacto(x - 20, x + 20, 448, 492, { a: .45, r: 10 }); bill(CX.chairF, TB.x0 - 50, 0, 470, { sx: .7 }); bill(CX.chairF, TB.x1 + 50, 0, 470, { sx: .7 }); });
   /* la araña sobre la mesa */
   put(470, () => { const sw = Math.sin(t * .8) * .015, top = PJ(0, -R.h, 470), hang = -R.h + 120, p = PJ(Math.sin(sw) * 120, hang, 470); ctx.strokeStyle = 'rgb(60,50,40)'; ctx.lineWidth = Math.max(.8, 1.6 * PS(470)); ctx.beginPath(); ctx.moveTo(...top); ctx.lineTo(p[0], p[1] - 40 * PS(470)); ctx.stroke(); bill(CX.chand, Math.sin(sw) * 120, hang, 470, { rot: sw, px: 0, py: -40 }); });
+  comCalidad(t, o);
   if (o.cast) o.cast(t);
+}
+/* la pasada de calidad: el rincón de las paredes, telarañas con volumen y la luna en el aire (haces, polvo y rebote) */
+function comCalidad(t, o) {
+  const R = COM;
+  put(R.zb + .5, () => rinconSombra([R.x0, R.zb], [R.x1, R.zb], { h: 22, d: 30, a: .4 }));
+  put(R.zb - 2, () => { ulTelarana(t, [R.x0, -R.h, R.zb], [1, 0, 0], [0, 1, 0], [0, 0, -1], 72, 31, { ext: o.ext }); ulTelarana(t, [R.x1, -R.h, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 64, 32, { ext: o.ext }); });
+  if (o.ext) return;
+  const L = { y: 0, zb: R.zb, x0: R.x0, x1: R.x1 }, dS = n3([-1, .5, .3]), dF = n3([-.2, .7, .9]), wins = R.sideW.map(([a, b]) => [{ x: R.x1, z0: a, z1: b, y0: -360, y1: -60, cols: 2, rows: 4 }, dS]).concat(R.win.map(w => [w, dF]));
+  for (const [w, d] of wins) ulHaz(w, d, L, .16); ulRebote(wins, .14, L, 460);
+  ulPolvoLuz(t, wins, { x0: R.x0, x1: R.x1, y0: -400, y1: -6, z0: 10, z1: R.zb - 10 }, { n: 320, seed: 11 });
 }
 function comRecv() { return COM.recv || (COM.recv = roomRecv(COM, [{ x0: COM.T.x0, x1: COM.T.x1, y0: COM.T.y, y1: 0, z0: COM.T.z0, z1: COM.T.z1 }])); }
 function comMoon() { const rc = [{ t: 'h', y: 0, x0: COM.x0, x1: COM.x1, z0: 0, z1: COM.T.z0 }, { t: 'h', y: COM.T.y, x0: COM.T.x0, x1: COM.T.x1, z0: COM.T.z0, z1: COM.T.z1 }, { t: 'vz', z: COM.zb, x0: COM.x0, x1: COM.x1, y0: -COM.h, y1: 0 }], M = [];

@@ -167,8 +167,11 @@ const VOLS = [];
 function conoLuz(L) {
   const k = L.k ?? 1; if (k < .01) return; VOLS.push(L);
   const yf = L.yf ?? 0, c = PJ(L.x, yf - .3, L.z), s = PS(L.z), rx = L.rf * s * 1.1, ry = rx * clamp(Math.abs(yf - CAM.y) / Math.max(60, L.z - CAM.z) * 1.05, .06, 1);
-  if (L.z - CAM.z > 20) { ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], rx); g.addColorStop(0, cssc(L.col, .6 * k)); g.addColorStop(.55, cssc(L.col, .28 * k)); g.addColorStop(1, cssc(L.col, 0));
-    ctx.fillStyle = g; ctx.translate(c[0], c[1]); ctx.scale(1, ry / rx); ctx.translate(-c[0], -c[1]); ctx.fillRect(c[0] - rx, c[1] - rx, rx * 2, rx * 2); ctx.restore(); }
+  /* el charco solo se pinta en lo que cae dentro del cuadro: con la cámara cerca, el rectángulo entero es mucho más grande que la pantalla y costaba 8–10 ms */
+  const vx0 = Math.max(c[0] - rx, -SW / 2 - 2), vx1 = Math.min(c[0] + rx, SW / 2 + 2), vy0 = Math.max(c[1] - ry, -502), vy1 = Math.min(c[1] + ry, 502);
+  if (L.z - CAM.z > 20 && vx1 > vx0 && vy1 > vy0) { ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], rx); g.addColorStop(0, cssc(L.col, .6 * k)); g.addColorStop(.55, cssc(L.col, .28 * k)); g.addColorStop(1, cssc(L.col, 0));
+    const sy = ry / rx, Y0 = c[1] + (vy0 - c[1]) / sy, Y1 = c[1] + (vy1 - c[1]) / sy;
+    ctx.fillStyle = g; ctx.translate(c[0], c[1]); ctx.scale(1, sy); ctx.translate(-c[0], -c[1]); ctx.fillRect(vx0, Y0, vx1 - vx0, Y1 - Y0); ctx.restore(); }
   const b = PJ(L.x, L.y + 6, L.z); LGT(b[0], b[1], (L.glow ?? 180) * s, L.col.join(','), .5 * k); LGT(c[0], c[1], L.rf * 1.3 * s, L.col.join(','), .22 * k);
 }
 function conoVol(L) {

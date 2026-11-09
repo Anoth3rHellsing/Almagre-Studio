@@ -72,7 +72,35 @@ function drawSotano(t, o = {}) {
   if (!seco) waterPlane(t, { pts: [[R.x0, 0], [R.x1, 0], [R.x1, R.zb], [R.x0, R.zb]], y: B, sky: [[20, 26, 30], [10, 14, 18]], tint: [40, 70, 60], tintA: .45, rings, zg0: 120, zg1: 980, edge: false,
     refl: () => { ctx.save(); ctx.globalAlpha = .55; mirrorScene(B, () => { wallsVault(); sotObjects(t, o, true); }); ctx.restore(); if (dawn > .01) { const V = R.vent, c = PJ((V.x0 + V.x1) / 2, 0, R.zb - 260); ctx.save(); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], 260 * PS(R.zb - 260)); gr.addColorStop(0, `rgba(255,180,140,${.4 * dawn})`); gr.addColorStop(1, 'rgba(255,180,140,0)'); ctx.fillStyle = gr; ctx.fillRect(c[0] - 400, c[1] - 200, 800, 400); ctx.restore(); } } });
   sotObjects(t, o, false);
+  sotLuz(t, o, B, dawn);
   if (o.cast) o.cast(t);
+}
+/* la pasada de calidad: la luna entra por los cinco respiraderos de la fachada (detrás de la cámara): haces que bajan al agua, el charco que
+   tiembla en ella con sus destellos, las cáusticas que el agua devuelve a la bóveda (vivas, función de t), el polvo en los haces y el rebote;
+   y las telarañas con volumen donde la bóveda arranca del muro. Con el agua baja, el charco va donde esté el agua; seco, al suelo de losas.
+   Al amanecer la luna se apaga. Nada de esto entra en el reflejo (mirrorScene) ni se pinta desde la fachada (o.ext) */
+function sotLuz(t, o, B, dawn) {
+  const R = SOT, seco = B >= 119, yW = seco ? 120 : B, k = 1 - dawn, d = n3([0, .62, 1]), L = { y: yW, zb: R.zb };
+  put(R.zb - 6, () => { ulTelarana(t, [R.x0, R.wall, R.zb], [1, 0, 0], [0, 1, 0], [0, 0, -1], 80, 71, { ext: o.ext }); ulTelarana(t, [R.x1, R.wall, R.zb], [-1, 0, 0], [0, 1, 0], [0, 0, -1], 70, 72, { ext: o.ext }); });
+  if (o.ext || k < .02) return;
+  for (const [i, W_] of R.win.entries()) {
+    ulHaz(W_, d, L, .12 * k);
+    const cx = (W_.x0 + W_.x1) / 2, s = (yW - (W_.y0 + W_.y1) / 2) / d[1], cz = Math.min(R.zb - 60, d[2] * s), rx = W_.x1 - W_.x0;
+    ulCharco(cx, yW, cz, 85, '170,200,240', (seco ? .6 : .9) * k);
+    if (cz - CAM.z < 60) continue;
+    /* destellos en el agua: rayas que ondulan dentro del charco (después del velo) */
+    const D = new Path2D(), Cv = new Path2D();
+    for (let j = 0; j < 9; j++) { const zz = cz + (j - 4) * 11, ph = t * (1.6 + hsh(i, j) * .8) + j * 1.7 + i, wd = rx * (1 - Math.abs(j - 4) / 6); if (Math.sin(ph * 1.3) < -.4 || zz - CAM.z < 40) continue;
+      for (let q = 0; q <= 6; q++) { const u = q / 6 - .5, p = PJ(cx + u * wd, yW - .5, zz + Math.sin(u * 7 + ph) * 3); q ? D.lineTo(p[0], p[1]) : D.moveTo(p[0], p[1]); } }
+    /* cáusticas en la bóveda, encima del charco: una red de líneas que se retuercen (dos familias que se cruzan) */
+    if (!seco) for (let j = 1; j < 6; j++) {
+      for (let q = 0; q <= 8; q++) { const x = cx + (q / 8 - .5) * 260, z = cz + (j - 3) * 30 + 9 * Math.sin(t * .9 + x * .035 + j * 1.3 + i), p = PJ(x, sotVaultY(x) + 5, z); q ? Cv.lineTo(p[0], p[1]) : Cv.moveTo(p[0], p[1]); }
+      for (let q = 0; q <= 8; q++) { const z = cz + (q / 8 - .5) * 210, x = cx + (j - 3) * 38 + 10 * Math.sin(t * 1.1 + z * .04 + j * 2.1 + i), p = PJ(x, sotVaultY(x) + 5, z); q ? Cv.lineTo(p[0], p[1]) : Cv.moveTo(p[0], p[1]); } }
+    const sw = PS(cz), aD = (.22 + .08 * Math.sin(t * 2.3 + i)) * k * (seco ? .3 : 1), aC = .07 * k;
+    ulPost(g => { g.lineCap = 'round'; g.strokeStyle = `rgba(214,234,255,${aD})`; g.lineWidth = Math.max(.7 / U, 1.3 * sw); g.stroke(D); if (!seco) { g.strokeStyle = `rgba(170,226,236,${aC})`; g.lineWidth = Math.max(.7 / U, 2.2 * sw); g.stroke(Cv); } });
+  }
+  ulRebote(R.win.map(w => [w, d]), .16 * k, L, 520);
+  ulPolvoLuz(t, R.win.map(w => [w, d]), { x0: -700, x1: 700, y0: -430, y1: yW - 6, z0: 10, z1: 900 }, { n: 180, seed: 19, k });
 }
 /* lo que está sobre el agua (va a la lista de profundidad; mirror = dibujo del reflejo, inmediato y sin personajes) */
 function sotObjects(t, o, mirror) {
@@ -94,7 +122,10 @@ function sotObjects(t, o, mirror) {
   /* toneles que flotan: cabecean y derivan despacio (el agua los corta) */
   for (const [i, [x0, z0]] of [[-280, 520], [120, 700], [380, 300], [-520, 340], [600, 560]].entries()) {
     const flota = 46 + B < 120, k = flota ? 1 : 0, x = x0 + Math.sin(t * .13 + i) * 30 * k, z = z0 + Math.cos(t * .11 + i * 2) * 20 * k, bob = flota ? 46 + B + Math.sin(t * 1.4 + i * 1.7) * 4 : 120, rot = Math.sin(t * .9 + i) * .08 * k;   // vaciado, se posan
-    P(z, () => { const wl = PJ(x, B, z)[1]; ctx.save(); if (!mirror && !seco) { ctx.beginPath(); ctx.rect(-SW, -600, SW * 2, wl + 600); ctx.clip(); } bill(SX.barrel, x, bob, z, { rot, px: 0, py: -46 }); ctx.restore(); });
+    P(z, () => { const wl = PJ(x, B, z)[1], aro = !mirror && !seco && flota && z - CAM.z > 40, ring = (a0, a1) => { const pts = []; for (let q = 0; q <= 10; q++) { const an = lerp(a0, a1, q / 10), rr = 36 + 3 * Math.sin(t * 2.8 + i); pts.push(PJ(x + Math.cos(an) * rr, B - .4, z + Math.sin(an) * rr * .9)); } ctx.strokeStyle = 'rgba(200,226,236,.45)'; ctx.lineWidth = Math.max(.6 / U, 1.2 * PS(z)); ctx.beginPath(); pts.forEach((p, q) => q ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); };
+      if (aro) ring(0, PI);   /* el aro que el tonel levanta al cabecear: la mitad de detrás, antes del tonel; la de delante, después */
+      ctx.save(); if (!mirror && !seco) { ctx.beginPath(); ctx.rect(-SW, -600, SW * 2, wl + 600); ctx.clip(); } bill(SX.barrel, x, bob, z, { rot, px: 0, py: -46 }); ctx.restore();
+      if (aro) ring(PI, TAU); });
   }
   if (o.piano && !mirror) P(o.piano.z + 120, () => sobre(o.piano.x, o.piano.z, () => drawPiano(t, o.piano)));
   if (o.objects) o.objects(t, mirror);
