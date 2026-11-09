@@ -63,7 +63,7 @@ Reutilizados: la Plaza Mayor (zona compartida: de día en fiesta y de noche con 
 - Silencio de música desde CONTINUE? hasta «Sírvame»; la subida casi sin voces; el Club con el órgano muy bajo.
 
 ## El short
-`las-burbujas-son-eternas-short/` (vertical 9:16, ≈ 0:35, hecho para el móvil): «¿Con gas o sin gas?». El barquito que se hunde, Ramiro que se hunde (¡GLUP!), el Conde: «Vengo a animar el agua», la burbuja que rebota en Ramiro y se lleva a Fermín, la regla, el cartel.
+`las-burbujas-son-eternas-short/` («¿Un pato flota en agua con gas?», 0:46, vertical 9:16, compuesto para el móvil, no recortado): el gancho (un vaso de agua con gas en la oscuridad, la pregunta y ¡PLOP!), y seis tramos de la película redibujados en vertical con su sonido y sus diálogos exactos: Ramiro salta a por el barquito y se hunde (¡GLUP!), la Tetera enseña la regla («En agua con gas, un pato se hunde»), la primera burbuja, el Conde con las campanadas («Feliz Año Nuevo, Almagre»), la patada de la cubierta (¡KAPOW!, con el manómetro del Conde) y «Un vaso. Con gas». «Sírvame». Cierra con el cartel, el Conde lleno de burbujas y «Ensayando para Nochevieja». En vertical la cámara se corre por tramos (`dxBS`) para seguir la patada de la barandilla al poste, las onomatopeyas grandes se escalan al ancho y el manómetro baja por debajo del cuadro de diálogo. Los textos para publicar (título, descripción y capítulos del episodio y del short) están en `PUBLICAR.md`.
 
 ## Para el futuro
 - **La cuarta silla.** «Limpien la cuarta silla». «¿Viene?». «Viene». Quien se siente pedirá con gas.
