@@ -2,6 +2,8 @@
 
 Dos vídeos: el episodio completo (horizontal, 1920×1080, 13:22) y su short (vertical, 1080×1920, 0:46). Los MP4 no se versionan: salen de `video.py` (el episodio) y `video.py --vertical` sobre el short ya vertical (`las-burbujas-son-eternas-short/`).
 
+Las miniaturas salen de `las-burbujas-son-eternas-miniaturas/` (`python build.py` y `node pruebas/exportar.js`): `dist/miniatura-episodio.jpg` (1280×720, para YouTube) y `dist/miniatura-short.jpg` (1080×1920, la portada del short).
+
 ## El episodio · `las-burbujas-son-eternas.mp4`
 **Título:** Las burbujas son eternas | Ramiro Lagos #12
 
