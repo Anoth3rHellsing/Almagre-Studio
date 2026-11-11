@@ -17,7 +17,7 @@ const PZRR = { MESA: { x: -620, z: 640, r: 170, h: 78 }, ATRIL: { x: 470, z: 700
   /* las cajoneras del decreto cuarto: dos filas rectas a la izquierda (x −2140…−940: no llegan a la mesa del roscón), por orden alfabético */
   CAJONERAS: (() => { const L = [], abc = 'ABCDEFGHIJLMNOPRST'; for (let i = 0; i < 18; i++) L.push({ x: -2140 + (i % 9) * 150, z: i < 9 ? 760 : 500, letra: abc[i] }); return L; })(),
   /* dónde se pegan los bandos: [x, altura, z] (el pretil de la fuente por delante y los lados de la puerta del Ayuntamiento) */
-  BANDOS: [[-70, 46, 768], [70, 46, 768], [-200, 190, 1796], [200, 190, 1796], [0, 250, 1797]] };   /* la placa de la fuente queda libre entre los dos del pretil; el quinto, en la puerta */
+  BANDOS: [[-62, 46, 786], [62, 46, 786], [-200, 190, 1796], [200, 190, 1796], [0, 250, 1797]] };   /* la placa de la fuente queda libre entre los dos del pretil; el quinto, en la puerta */
 /* la hora que hay que pasarle a drawPlaza para que la torre marque las 17:05 clavadas (drawPlaza suma t a la hora) */
 const horaParadaRR = t => 17 + 5 / 60 - t / 3600;
 const DIA_RR = { gala: { hour: 16.6, night: 0, fiesta: true }, bis: { hour: 10, night: 0, fiesta: true }, ter: { hour: 10, night: 0, fiesta: false }, noche: { hour: 23.98, night: 1, fiesta: false }, siete: { hour: 10, night: 0, fiesta: true } };
