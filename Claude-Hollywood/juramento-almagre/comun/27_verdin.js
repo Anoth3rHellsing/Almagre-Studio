@@ -21,8 +21,27 @@ function verdinPaint() {
   VDX.wall = ptAshlar(2400, 700, 7802, [112, 128, 118]); texShade(VDX.wall, [20, 50, 40], .3);
   VDX.back = ptAshlar(2000, 700, 7804, [112, 128, 118]); texShade(VDX.back, [20, 50, 40], .3);
   VDX.vault = ptAshlar(2000, 2400, 7803, [84, 98, 90]); texShade(VDX.vault, [10, 30, 24], .5);
-  VDX.rug = matWash(600, 600, [34, 96, 64]);
+  VDX.rug = vdRugTex(); VDX.sofa = vdSofa();
+  /* bajo el lago todo rezuma: regueros que bajan de la bóveda, verdín que sube del suelo y manchas */
+  for (const [T, sd] of [[VDX.wall, 7805], [VDX.back, 7806]]) texDesgaste(T, { seed: sd, ao: [90, 0, 0, 0], aoA: .45, col: [10, 30, 24], mugre: 120, mugreA: .45, mugreCol: [50, 90, 60], regueros: 26, regY: 0, regCol: [40, 70, 56], manchas: 10, manchaCol: [60, 100, 80] });
+  texDesgaste(VDX.floor, { seed: 7807, manchas: 16, manchaR: 120, manchaCol: [60, 90, 80] });
 }
+/* la alfombra redonda (x −520…520, z 950…1550): anillos verdes y plata, la greca, el medallón con la ola y el flequillo; gastada donde se pisa */
+function vdRugTex() { const w = 1040, h = 600, T = tex(w, h, .6), g = T.g, r = mulberry32(7808), cx = w / 2, cy = h / 2, E_ = (k, c) => { g.fillStyle = cssc(c); g.beginPath(); g.ellipse(cx, cy, 520 * k, 300 * k, 0, 0, TAU); g.fill(); };
+  E_(1, [150, 160, 136]); E_(.96, [30, 86, 58]); E_(.9, [96, 130, 104]); E_(.87, [26, 74, 52]); E_(.6, [38, 98, 68]); E_(.56, [104, 136, 110]); E_(.53, [30, 86, 58]); E_(.24, [104, 136, 110]); E_(.2, [26, 74, 52]);
+  g.strokeStyle = 'rgba(120,160,130,.4)'; g.lineWidth = 5; for (let i = 0; i < 36; i++) { const a = i / 36 * TAU, x = cx + Math.cos(a) * 520 * .735, y = cy + Math.sin(a) * 300 * .735; g.beginPath(); g.ellipse(x, y, 22, 13, a, 0, TAU); g.stroke(); }
+  g.fillStyle = 'rgb(110,146,116)'; g.beginPath(); for (let k = 0; k <= 20; k++) { const u = k / 20, x = cx - 70 + u * 140, y = cy + Math.sin(u * TAU * 1.5) * 18; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.lineTo(cx + 70, cy + 30); g.lineTo(cx - 70, cy + 30); g.fill();
+  g.strokeStyle = 'rgba(170,180,156,.6)'; g.lineWidth = 2; for (let i = 0; i < 200; i++) { const a = i / 200 * TAU, x = cx + Math.cos(a) * 520, y = cy + Math.sin(a) * 300; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 12, y + Math.sin(a) * 7); g.stroke(); }
+  const gw = g.createRadialGradient(cx, cy + 60, 0, cx, cy + 60, 300); gw.addColorStop(0, 'rgba(220,230,210,.14)'); gw.addColorStop(1, 'rgba(220,230,210,0)'); g.fillStyle = gw; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${r() < .5 ? '10,30,20' : '220,240,220'},${r() * .14})`; g.fillRect(r() * w, r() * h, 2, 2); }
+  wcTex(g, T.c.width, T.c.height, .25, .2); return T; }
+/* el terciopelo de los sofás: verde con el pelo que brilla a franjas, el capitoné (botones y pliegues en rombo) y el vivo de abajo */
+function vdSofa() { const w = 440, h = 64, T = tex(w, h, 2), g = T.g, r = mulberry32(7809); g.fillStyle = 'rgb(42,90,64)'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 2) { g.fillStyle = cssc(shc([42, 90, 64], N2(x * .05, 3) * .14), .8); g.fillRect(x, 0, 2.2, h); }
+  g.strokeStyle = 'rgba(16,40,28,.5)'; g.lineWidth = 1; for (let x = -40; x < w + 40; x += 36) { g.beginPath(); g.moveTo(x, 4); g.lineTo(x + 18, 22); g.lineTo(x, 40); g.lineTo(x - 18, 22); g.closePath(); g.stroke(); }
+  for (let x = -40; x < w + 40; x += 36) for (const [dx, y] of [[0, 4], [18, 22], [0, 40]]) { g.fillStyle = 'rgb(20,50,34)'; g.beginPath(); g.arc(x + dx, y, 1.8, 0, TAU); g.fill(); g.fillStyle = 'rgba(200,240,210,.4)'; g.beginPath(); g.arc(x + dx - .5, y - .5, .7, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(200,240,210,.12)'; g.fillRect(0, 0, w, 3); g.fillStyle = 'rgb(176,146,80)'; g.fillRect(0, h - 5, w, 2); g.fillStyle = 'rgba(10,30,20,.4)'; g.fillRect(0, h - 3, w, 3);
+  wcTex(g, T.c.width, T.c.height, .2, .2); return T; }
 /* el agua vista por un ojo de buey (en pantalla: centro c, radio R, s = escala); mk = luz de luna */
 function vdAgua(t, c, R, s, i, mk, mcol) {
   ctx.save(); ctx.beginPath(); ctx.arc(c[0], c[1], R, 0, TAU); ctx.clip();
@@ -57,7 +76,10 @@ function drawVerdin(t, o = {}) {
   /* la bóveda, el suelo y las paredes */
   hplane(VDX.vault, -X, X, -200, ZB, VD.KEY); hplane(VDX.floor, -X, X, -200, ZB, 0);
   vplane(VDX.wall, [-X, -200], [-X, ZB], VD.KEY, 0); vplane(VDX.wall, [X, ZB], [X, -200], VD.KEY, 0); vplane(VDX.back, [-X, ZB], [X, ZB], VD.KEY, 0);
-  { const P = poly3(Array.from({ length: 30 }, (_, i) => { const a = i / 30 * TAU; return [Math.cos(a) * 520, -.4, 1250 + Math.sin(a) * 300]; })); if (P) { ctx.save(); ctx.clip(P); hplane(VDX.rug, -520, 520, 950, 1550, -.4); ctx.restore(); ctx.strokeStyle = 'rgba(200,214,180,.55)'; ctx.lineWidth = 2; ctx.stroke(P); } }
+  /* el pie de las paredes, el charco de la gotera y la gotera misma */
+  rinconSombra([-X, -200], [-X, ZB], { h: 60, d: 70, a: .36, col: [10, 30, 24] }); rinconSombra([X, ZB], [X, -200], { h: 60, d: 70, a: .36, col: [10, 30, 24] }); rinconSombra([-X, ZB], [X, ZB], { h: 60, d: 70, a: .36, col: [10, 30, 24] });
+  { const P = poly3(Array.from({ length: 30 }, (_, i) => { const a = i / 30 * TAU; return [Math.cos(a) * 520, -.4, 1250 + Math.sin(a) * 300]; })); if (P) { sombraContacto(-520, 520, 950, 1550, { round: true, r: 20, a: .25, y: -.2 }); ctx.save(); ctx.clip(P); hplane(VDX.rug, -520, 520, 950, 1550, -.4); ctx.restore(); ctx.strokeStyle = 'rgba(200,214,180,.55)'; ctx.lineWidth = 2; ctx.stroke(P); } }
+  for (const [x, z] of [[-760, 2000], [840, 560]]) { const P = poly3(Array.from({ length: 14 }, (_, j) => { const a = j / 14 * TAU; return [x + Math.cos(a) * 60 * (1 + .15 * Math.sin(j * 2.3)), -.6, z + Math.sin(a) * 34]; })); if (P) { ctx.fillStyle = 'rgba(60,110,100,.45)'; ctx.fill(P); ctx.strokeStyle = 'rgba(160,230,210,.22)'; ctx.lineWidth = 1; ctx.stroke(P); } put(z, () => goteraCae(t, x, VD.SPR - 20, 0, z, 3.1 + x * .0004, x * .001, { col: [150, 220, 200] })); }
   /* los ojos de buey */
   for (let i = 0; i < 2; i++) { const x = VD.PORT[i], c = PJ(x, VD.PY, ZB - 1), s = PS(ZB), R = VD.PR * s;
     const water = () => { vdAgua(t, c, R, s, i, mk, mcol); if (wk < 1) { ctx.fillStyle = `rgba(4,12,14,${1 - wk})`; ctx.beginPath(); ctx.arc(c[0], c[1], R, 0, TAU); ctx.fill(); } };
@@ -80,11 +102,13 @@ function drawVerdin(t, o = {}) {
           for (const [kk, col] of [[1, '40,150,70'], [.6, '110,230,120'], [.3, '220,255,220']]) { ctx.fillStyle = `rgba(${col},.55)`; ctx.beginPath(); ctx.moveTo(c[0] + dx - w * kk, c[1] + 20 * s); ctx.quadraticCurveTo(c[0] + dx - w * kk * 1.1, c[1] + 20 * s - hh * kk * .55, c[0] + dx + Math.sin(ph * 1.3) * 4 * s, c[1] + 20 * s - hh * kk); ctx.quadraticCurveTo(c[0] + dx + w * kk * 1.1, c[1] + 20 * s - hh * kk * .55, c[0] + dx + w * kk, c[1] + 20 * s); ctx.fill(); } } ctx.restore(); };
       fire(); EMIT.push(fire); LGT(c[0], c[1], 480 * s, '110,240,140', .45 * fk); LGF(c[0], c[1], 80 * s, '110,240,140', .3 * fk); } });
   /* los sofás de terciopelo verde y la mesita */
-  for (const [x0, x1] of VD.SOFAS) put(VD.SZ[0] + 2, () => { const [z0, z1] = VD.SZ; box3({ x0, x1, y0: -100, y1: -36, z0: z1 - 34, z1 }, { front: [40, 86, 62], top: [56, 110, 80] });
+  for (const [x0, x1] of VD.SOFAS) put(VD.SZ[0] + 2, () => { const [z0, z1] = VD.SZ; sombraContacto(x0 - 30, x1 + 30, z0, z1, { r: 30, a: .5 }); box3({ x0, x1, y0: -100, y1: -36, z0: z1 - 34, z1 }, { front: VDX.sofa || [40, 86, 62], top: [56, 110, 80] });
     box3({ x0, x1, y0: -40, y1: -8, z0, z1 }, { front: [44, 92, 66], top: [60, 118, 86], left: [34, 70, 50], right: [34, 70, 50] });
+    /* los tres cojines del asiento: su costura, el bombeo y la luz del canto */
+    { const s = PS(z0); for (let k = 0; k < 3; k++) { const xa = lerp(x0, x1, k / 3) + 3, xb = lerp(x0, x1, (k + 1) / 3) - 3, a = PJ(xa, -40, z0), b = PJ(xb, -8, z0); ctx.fillStyle = 'rgba(200,240,210,.12)'; ctx.fillRect(a[0], a[1], b[0] - a[0], 3 * s); ctx.fillStyle = 'rgba(10,30,20,.35)'; ctx.fillRect(b[0] - 1.5 * s, a[1], 3 * s, b[1] - a[1]); ctx.fillRect(a[0], b[1] - 3 * s, b[0] - a[0], 3 * s); } }
     for (const xa of [x0 - 30, x1]) box3({ x0: xa, x1: xa + 30, y0: -66, y1: -8, z0, z1 }, { front: [36, 76, 54], top: [52, 104, 76], left: [30, 64, 46], right: [30, 64, 46] });
     for (const xl of [x0 - 20, x1 + 10]) { const a = PJ(xl, -8, z0 + 4), b = PJ(xl, 0, z0 + 4); ctx.fillStyle = 'rgb(60,40,28)'; ctx.fillRect(a[0] - 3, a[1], 6, b[1] - a[1]); } });
-  put(1180, () => { box3({ x0: -110, x1: 110, y0: -48, y1: -40, z0: 1190, z1: 1310 }, { front: [80, 54, 36], top: [110, 76, 50] }); for (const x of [-96, 96]) { const a = PJ(x, -40, 1195), b = PJ(x, 0, 1195); ctx.strokeStyle = 'rgb(60,40,28)'; ctx.lineWidth = Math.max(1, 5 * PS(1195)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  put(1180, () => { sombraContacto(-110, 110, 1190, 1310, { r: 18, a: .4 }); box3({ x0: -110, x1: 110, y0: -48, y1: -40, z0: 1190, z1: 1310 }, { front: [80, 54, 36], top: [110, 76, 50] }); for (const x of [-96, 96]) { const a = PJ(x, -40, 1195), b = PJ(x, 0, 1195); ctx.strokeStyle = 'rgb(60,40,28)'; ctx.lineWidth = Math.max(1, 5 * PS(1195)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
     const p = PJ(-30, -48, 1250), s = PS(1250); ctx.fillStyle = 'rgb(90,40,40)'; ctx.fillRect(p[0] - 24 * s, p[1] - 6 * s, 40 * s, 6 * s); ctx.fillStyle = 'rgb(226,214,186)'; ctx.fillRect(p[0] - 22 * s, p[1] - 8 * s, 36 * s, 2 * s); });
   /* los faroles */
   for (const [x, y, z] of VD.LAMPS) put(z - 1, () => vdFarol(t, x, y, z, lk));
