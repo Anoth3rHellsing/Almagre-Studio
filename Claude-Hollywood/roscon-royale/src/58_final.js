@@ -101,7 +101,7 @@ function sceneArtabanRR(t) { T_TP = t; SOL.on = 0; const S = RRART, P = ARTP_RR,
     /* Rosa, con la porción y su vela; Pipa, con la corona de papel y la mantita; Teo trae a Piloto, que enciende la vela de un chispazo */
     { const [x, z] = P.ROSA, f = { happy: t > S.vuelven }; vecTP(put_, t, 'rosa', f, x, z, { flip: true });
       if (t > S.feliz + .9) { const [px, py, pz] = P.PLATO, up = sm(seg(t, S.feliz + .9, S.feliz + 1.6)), y = py - 16 * (1 - up); put_(pz - 1, () => { artPorcionRR(px, y, pz, 1.25, { plato: true }); if (typeof velaOC === 'function') velaOC(t, px + 1, -(y + 15.5), pz - 1, { lit, k: .8, alto: 12 }); }); } }
-    { const [x, z] = P.PIPA, f = { happy: t > S.todos - .2, wide: win(t, S.haba, S.pagar) || win(t, S.vela + 1.3, TV + .4) }, y = fiesta ? Math.max(0, Math.sin((t - S.feliz) * 8)) * 6 * (1 - seg(t, S.vela, S.vela + .6)) : 0;
+    { const [x, z] = P.PIPA, f = { noHat: true, happy: t > S.todos - .2, wide: win(t, S.haba, S.pagar) || win(t, S.vela + 1.3, TV + .4) }, y = fiesta ? Math.max(0, Math.sin((t - S.feliz) * 8)) * 6 * (1 - seg(t, S.vela, S.vela + .6)) : 0;
       const mantaG = typeof corMantaRR === 'function';   /* la misma mantita de «La corona» si existe; si no, la capa de aquí, por detrás */
       if (!mantaG) put_(z + .4, () => artMantaRR('pipa', f, x, y, z, {}));
       vecTP(put_, t, 'pipa', f, x, z, { flip: false, y, after: () => { if (mantaG) corMantaRR('pipa', f, x, y, z); finCoronaRR('pipa', f, x, y, z, { ladeada: true }); } }); }
@@ -167,7 +167,7 @@ function sceneEpilogoRR(t) { T_TP = t; SOL.on = 0; const S = RREPI, P = EPIP_RR,
     { const f = ramTP(t, { blush: t > S.todoslos + .3 }), suelto = t < ST + 1.05, fh = { spy: true, feet: true }; vecTP(put_, t, 'ramiro', suelto ? { ...f, nohat: true } : f, RX, RZ, { flip: false, after: () => { if (suelto) epiSombreroRR(fh, RX, 0, RZ, rot, {}); if (t > ST + 1.0) corazonesTP(t, RX + 40, -70, RZ, ST + 1.0, .7); } }); }
     vecTP(put_, t, 'rosa', { happy: t > S.vuelves - .2, sad: win(t, S.preocupa, S.vuelves - .2) }, rosaX, P.ROSA[1], { flip: true });
     /* los niños juegan a las sillas: corren en corro alrededor de las sillitas */
-    P.NINOS.forEach((id, i) => { const a = t * 1.5 + i * TAU / 4, x = PZRR.SILLITAS.x + Math.cos(a) * 110, z = PZRR.SILLITAS.z + Math.sin(a) * 86, y = Math.abs(Math.sin(t * 9 + i)) * 4, f = id === 'patitoKF' ? { eye: 'o' } : { happy: true, ...andarTP(t + i * .1, .18) };
+    P.NINOS.forEach((id, i) => { const a = t * 1.5 + i * TAU / 4, x = PZRR.SILLITAS.x + Math.cos(a) * 110, z = PZRR.SILLITAS.z + Math.sin(a) * 86, y = Math.abs(Math.sin(t * 9 + i)) * 4, f = id === 'patitoKF' ? { eye: 'o' } : { happy: true, noHat: id === 'pipa', ...andarTP(t + i * .1, .18) };
       vecTP(put_, t, id, f, x, z, { flip: Math.sin(a) > 0, y, noMark: true, after: () => { if (id === 'pipa') finCoronaRR('pipa', f, x, y, z, { flip: Math.sin(a) > 0, ladeada: true }); } }); });
     /* tres becarios borran con fregona lo que queda de cuadrícula; Beige lo mira (eso lo hacía él, y lo hacía mal) */
     for (let i = 0; i < 3; i++) { const x = xf - 30 + (i % 2) * 44, z = 560 + i * 200; vecTP(put_, t, i === 1 && ELENCO.becarioA ? 'becarioA' : 'becario', {}, x, z, { flip: false, noMark: true, after: () => epiFregonaRR(x, z, t, i) }); }

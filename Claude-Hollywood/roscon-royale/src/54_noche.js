@@ -280,7 +280,7 @@ function pazRecuerdo2RR(t, S) { const Q = PAZ_RR, C = Q.comoda, c0 = S.cajon, k 
     pazSalaRR(t, { dia: 7, tarde: 0, comoda: 1 }, () => {
       put(rp[2], () => pazReyRR({ wide: u > .45, sad: u > .8 }, rp[0], rp[1], rp[2]));
       put(N[1] - .3, () => { const ny = hop(seg(t, c0 + 1.5, c0 + 1.8), 4); pazNinaRR({ happy: true, blink: blinkAt(t, 4) }, N[0], ny, N[1], { flip: false });
-        if (u < .96) { const a = PJ(N[0] + 12, -(ny + 20), N[1] - 2), b = PJ(rp[0] - 3, -(rp[1] + 5), rp[2] - 1), s = PS(N[1]); ctx.strokeStyle = 'rgb(190,146,124)'; ctx.lineWidth = 2.4 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.lineCap = 'butt'; } });
+        if (u < .55) { const a = PJ(N[0] + 12, -(ny + 20), N[1] - 2), b = PJ(rp[0] - 3, -(rp[1] + 5), rp[2] - 1), s = PS(N[1]); ctx.strokeStyle = 'rgb(190,146,124)'; ctx.lineWidth = 2.4 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.lineCap = 'butt'; } });
       /* la cartera del colegio, esperando en el suelo */
       put(760, () => { const p = PJ(120, 0, 760), s = PS(760); ctx.fillStyle = 'rgba(60,36,20,.3)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 17 * s, 3 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(112,76,46)'; ctx.fillRect(p[0] - 14 * s, p[1] - 20 * s, 28 * s, 20 * s); ctx.fillStyle = 'rgb(142,100,62)'; ctx.fillRect(p[0] - 14 * s, p[1] - 20 * s, 28 * s, 9 * s); ctx.fillStyle = 'rgb(206,176,110)'; ctx.fillRect(p[0] - 2 * s, p[1] - 13 * s, 4 * s, 4 * s); ctx.strokeStyle = 'rgb(90,60,36)'; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.arc(p[0], p[1] - 20 * s, 6 * s, PI, 0); ctx.stroke(); });
     }); }
@@ -404,7 +404,7 @@ function torArribaRR(t, S) { const E = torERR(), Q = TOR_RR, CY = E.cornisa.y, z
   const sale = sm(seg(t, S.esto - .5, S.esto - .1)), kx = lerp(Q.caj - 6, Q.rey, sale), kz = lerp(zc + 24, zc, sale), ab = sm(seg(t, S.badajo + .2, S.badajo + .85)), temb = t > tC && t < tC + .8 ? 1 - (t - tC) / .8 : 0;
   /* los planos */
   const general = cEnc(0, E.z, 1.85, -(E.cy - 10), 0, E.z - 700, -(E.cy - 40)), llega = cEnc(-50, zc, 1.9, -(CY + 120), 0, zc - 620, -(CY + 70)), ramC = cuTP('ramiro', Q.ram, zc, 1.0, { y: CY, d: 230 }), arribaC = cEnc(0, E.z, 2.3, -(E.cy + 76), 0, E.z - 560, -(E.cy + 60)),
-    reyC = cuTP('rey', Q.rey, zc, .8, { y: CY, d: 170 }), archivo = cEnc(Q.caj - 30, zc, 3.7, -CY, 440, zc - 420, -(CY + 60)), generalM = cEnc(0, E.z, 1.85, -CY, 212, E.z - 700, -(E.cy - 40)), cerca = cEnc(0, E.z, 2.0, -(E.cy - 10), 0, E.z - 700, -(E.cy - 40));
+    reyC = cuTP('rey', Q.rey, zc, .8, { y: CY, d: 170 }), archivo = cEnc(Q.caj - 30, zc, 3.7, -CY, 440, zc - 420, -(CY + 60)), generalM = cEnc(-80, E.z, 1.85, -CY, 212, E.z - 700, -(E.cy - 40)), cerca = cEnc(0, E.z, 2.0, -(E.cy - 10), 0, E.z - 700, -(E.cy - 40));
   let cam = planoTP(t, [[S.esfera, t2 => camKeys(t2, [[S.esfera, llega], [S.cuac, push(llega, 1.05)]])], [S.cuac, ramC], [S.empuja, general], [S.ultimo - .3, arribaC], [S.nada + .9, t2 => camKeys(t2, [[S.nada + .9, general], [S.esto, push(general, 1.06)]])],
     [S.esto, reyC], [S.badajo, archivo], [S.badajo + 2.1, push(reyC, 1.1)], [S.misa, generalM], [S.misa + 2.4, reyC], [S.baje, push(reyC, 1.12)], [S.cae, cerca]]);
   if (temb > 0) cam = shake(cam, t, temb * 2.6); if (t > S.nada && t < S.nada + .18) cam = shake(cam, t, .5);
