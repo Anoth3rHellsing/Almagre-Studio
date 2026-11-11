@@ -61,7 +61,7 @@ function cercoCB(x, y, z, r = 44) { if (z - CAM.z < 20) return; const p = PJ(x, 
 /* un cartelito blanco escrito a mano sobre un palito (x, y altura de la base del palito, z) */
 function cartelitoFinCB(txt, x, y, z, k = 1) { if (z - CAM.z < 20) return; const p = PJ(x, -y, z), s = PS(z) * k; ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(.05); ctx.strokeStyle = 'rgb(120,100,80)'; ctx.lineWidth = Math.max(.6, 1.2 * s); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -14 * s); ctx.stroke(); ctx.fillStyle = 'rgb(250,246,232)'; ctx.fillRect(-18 * s, -30 * s, 36 * s, 17 * s); ctx.fillStyle = 'rgb(50,46,60)'; ctx.font = `700 ${Math.max(3, 8.5 * s)}px "Caveat", cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, -21.5 * s); ctx.restore(); }
 /* la bandeja de vasos de Tarifa (la de 50_escenas.js) con su cartelito («1 almadólar») */
-function bandejaTarifaCB(t, x, z) { if (hayFinCB('bandejaVasosCB')) bandejaVasosCB(t, x, z, 6); else bandejaTP(x, 96, z - 24, 1, 0, t); cartelitoFinCB('1 almadólar', x + 30, 100, z - 26, .9); }
+function bandejaTarifaFinCB(t, x, z) { if (hayFinCB('bandejaVasosCB')) bandejaVasosCB(t, x, z, 6); else bandejaTP(x, 96, z - 24, 1, 0, t); cartelitoFinCB('1 almadólar', x + 30, 100, z - 26, .9); }
 /* el sol del mediodía sobre la plaza (solo asoma cuando la cámara mira hacia arriba) */
 function solPlazaCB() { const q = toPx(PJ(900, -3200, 5000)); if (q[1] < -H * .5 || q[1] > H * 1.3 || q[0] < -W * .4 || q[0] > W * 1.4) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], H * .42); g.addColorStop(0, 'rgba(255,240,200,.75)'); g.addColorStop(.25, 'rgba(255,230,180,.35)'); g.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - H * .42, q[1] - H * .42, H * .84, H * .84); ctx.fillStyle = 'rgba(255,252,236,.95)'; ctx.beginPath(); ctx.arc(q[0], q[1], H * .045, 0, TAU); ctx.fill(); ctx.restore(); T0(); }
 const vasoEnManoCB = (id, f, x, y, z, o) => { if (hayFinCB('vasoManoCB')) vasoManoCB(id, f, x, y, z, o); };
@@ -152,7 +152,7 @@ function sceneEpilogoCB(t) { T_TP = t; SOL.on = 0; const S = CBEPI, P = CBF.PLAZ
     vecTP(put_, t, 'botones', { happy: true, disp: 'OK' }, ...P.botones, { flip: true });
     vecTP(put_, t, 'beige', { happy: true, wide: mira }, ...P.beige, { flip: false, y: beat * .4 }); vecTP(put_, t, 'hortensia', { happy: true, wide: mira }, ...P.hortensia, { flip: false, y: beat * .6 });
     put_(P.baron[1], () => baronDraw(t, P.baron[0], 50, P.baron[1], { happy: true, blink: blinkAt(t, 31) }, {}));
-    vecTP(put_, t, 'tarifa', { happy: true, wide: mira }, ...P.tarifa, { flip: false, after: () => bandejaTarifaCB(t, P.tarifa[0] + 50, P.tarifa[1]) });
+    vecTP(put_, t, 'tarifa', { happy: true, wide: mira }, ...P.tarifa, { flip: false, after: () => bandejaTarifaFinCB(t, P.tarifa[0] + 50, P.tarifa[1]) });
     vecTP(put_, t, 'lola', { happy: true, phones: true }, ...P.lola, { y: 70, flip: false, after: () => radioTP(t, P.lola[0] + 60, 70, P.lola[1] - 2, 1.3, 1) });
     /* el barquito de Pipa, que flota otra vez en el pilón */ if (hayFinCB('barquitoCB')) put_(P.barquito[2], () => barquitoCB(t, P.barquito[0], P.barquito[1], P.barquito[2], { flota: true }));
     /* la burbuja de un niño (Bruno) que sube hacia el sol y revienta */ if (t > S.sube && t < S.revienta + .45) put_(P.bruno[1] - 4, () => burbFinCB(t, bX, bAlt, P.bruno[1] - 4, 30, { pop: seg(t, S.revienta, S.revienta + .4), gas: .3 }));
@@ -160,15 +160,22 @@ function sceneEpilogoCB(t) { T_TP = t; SOL.on = 0; const S = CBEPI, P = CBF.PLAZ
   if (win(t, S.revienta, S.revienta + .6)) onomaGO(t, S.revienta, '¡POP!', .52, .4, '255,236,150');
   postFx(t, { tone: [255, 240, 220], vig: .45 }); fadesFinCB(t, S, .8, .8); }
 /* ---------- LA JUNTA · el Club sin paño en la barra ---------- */
-function sceneJuntaCB(t) { T_TP = t; const S = CBJUN, C = CBF.CLUB, [MX, MZ] = C.mesa, [SX, SZ] = C.silla4, be = sm(seg(t, S.limpien + 1.0, S.viene - .1)), bx = lerp(700, 645, be), bz = lerp(610, 655, be), tiembla = t > S.cajon && t < S.cajon + .5 ? Math.sin((t - S.cajon) * 70) * 6 * (1 - (t - S.cajon) / .5) : 0;
+function sceneJuntaClubCB(t) { T_TP = t; const S = CBJUN, C = CBF.CLUB, [MX, MZ] = C.mesa, [SX, SZ] = C.silla4, be = sm(seg(t, S.limpien + 1.0, S.viene - .1)), bx = lerp(700, 645, be), bz = lerp(610, 655, be), tiembla = t > S.cajon && t < S.cajon + .5 ? Math.sin((t - S.cajon) * 70) * 6 * (1 - (t - S.cajon) / .5) : 0;
   const wideC = cEnc(0, 900, .78, -160, 40, -250, -170), juntaC = cEnc(MX, MZ, 1.5, -110, 50, MZ - 720, -160), juntaL = cEnc(MX - 70, MZ, 2.4, -110, 50, MZ - 560, -150), juntaR = cEnc(MX + 70, MZ, 2.4, -110, 50, MZ - 560, -150), barC = cEnc(C.conde[0], C.conde[1], 1.5, -140, 20, C.conde[1] - 800, -160), sillaC = cEnc(SX, SZ, 2.2, -70, 70, SZ - 620, -120);
   const cam = planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wideC, .93)], [S.queda, wideC]])], [S.queda, juntaC], [S.singas, barC], [S.sinbar, t2 => camKeys(t2, [[S.sinbar, juntaC], [S.pausa, push(juntaC, 1.08)]])], [S.pausa, wideC], [S.limpien, sillaC], [S.viene, juntaL], [S.viene2, juntaR], [S.cajon, wideC]]);
   camSet({ ...cam, ty: cam.ty + tiembla }); fill('#000');
-  const items = put_ => { actor(put_, 'junta', { talk: hablaTP('junta', t) }, MX, 0, MZ, { shadow: false });
+  const items = put_ => { /* la Junta no está: está presa; en el Club solo queda alguien que limpia la cuarta silla */
     /* el sitio del Conde, vacío: un cerco limpio en el polvo de la barra (se registra delante de la barra para dibujarse encima) */ put_(C.conde[1] - 60, () => cercoCB(C.conde[0], C.barTop, C.conde[1], 44));
     if (t > S.limpien + 1.0) vecTP(put_, t, 'becario', { wide: t > S.viene, ...(be > 0 && be < 1 ? andarTP(t) : {}) }, bx, bz, { flip: true, after: () => { if (t > S.viene - .1) panoManoCB('becario', {}, bx, 0, bz, t, { flip: true }); } }); };
   if (hayFinCB('drawClubCB')) drawClubCB(t, { lamp: 1, barra: 0, silla: seg(t, S.limpien, S.limpien + 1.2), items }); else drawJuntaAP(t, { lamp: 1, items });
   postFx(t, { tone: [200, 200, 220], vig: .75 }); fadeTo('#000', 1 - seg(t, S.A, S.A + 1.0)); fadeTo('#000', seg(t, S.cajon + .3, S.cajon + .9)); }
+/* LA JUNTA: las tres sombras, presas en sus catres de la bóveda («El Conde se queda en Almagre…»); en la pausa, corte al Club vacío,
+   donde un becario limpia la cuarta silla mientras se oye la orden (sceneJuntaClubCB) */
+function sceneJuntaCB(t) { const S = CBJUN; if (t >= S.pausa) return sceneJuntaClubCB(t); T_TP = t; SOL.on = 0; const C = CLB_D, turno = juntaTurnoCB(t, S);
+  const wide = cEnc(380, 760, 1.3, -100, 60, 120, -140), dos = cEnc(250, 760, 2.1, -80, 60, 300, -110), uno = cEnc(510, 910, 2.4, -70, 60, 470, -100);
+  camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .95)], [S.queda, wide]])], [S.singas, dos], [S.sinbar, t2 => camKeys(t2, [[S.sinbar, uno], [S.pausa, push(uno, 1.06)]])]])); fill('#000');
+  drawGaleria(t, { statue: false, clock: '0:40', items: put_ => { C.SOMBRAS.forEach(([x, z], i) => { put_(z + 40, () => catreBovCB(x, z, i)); actor(put_, 'junta', { talk: hablaTP('junta', t) && turno === i }, x, 40, z, { shadow: false, flip: i === 2, noMark: turno !== i, zs: z - 6 }); }); } });
+  postFx(t, { tone: [150, 150, 176], vig: .85 }); fadeTo('#000', 1 - seg(t, S.A, S.A + 1.0)); fadeTo('#000', seg(t, S.pausa - .5, S.pausa)); }
 /* ---------- EL CARTEL ---------- */
 function sceneCartelCB(t) { T_TP = t; SOL.on = 0; const S = CBCAR, a = t - S.A, k = insK(); fill('#0b0a10');
   /* las burbujas iridiscentes que suben despacio por detrás del título: un mundo plano con la cámara quieta */
@@ -176,8 +183,8 @@ function sceneCartelCB(t) { T_TP = t; SOL.on = 0; const S = CBCAR, a = t - S.A, 
   for (let i = 0; i < 16; i++) { const z = 380 + hsh(i, 1) * 420, r = 18 + hsh(i, 2) * 46, per = 16 + hsh(i, 3) * 10, u = ((a / per) + hsh(i, 4)) % 1, sx = (hsh(i, 5) - .5) * 1700 + Math.sin(a * .8 + i) * 30, [x, y] = enMundo(sx, 620 - u * 1240, z); burbFinCB(t, x, y, z, r, { a: .85 }); }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.globalAlpha = clamp(a / .8); ctx.fillStyle = 'rgb(255,226,170)'; ctx.font = `${150 * k}px "Bebas Neue", sans-serif`; ctx.fillText('LAS BURBUJAS SON ETERNAS', W / 2, H * .3);
-  const ru = clamp((a - 3.0) / .7); if (ru > 0) { ctx.globalAlpha = ru; ctx.font = `600 ${44 * k}px "Caveat", cursive`; ctx.fillStyle = 'rgb(170,226,255)'; ctx.fillText('«Ninguna burbuja es eterna. Por eso hay que mojarse.»', W / 2, H * .46); }
-  ctx.globalAlpha = clamp((a - 1.2) / .8); pxPantallaMO('lina', { happy: true }, W * .28, H * .86, H * .2); pxPantallaMO('ramiro', { spy: true, feet: true }, W * .4, H * .86, H * .2); pxPantallaMO('rosa', { happy: true }, W * .53, H * .86, H * .34); pxPantallaMO('conde', { happy: true, bares: 12, fizz: 1 }, W * .7, H * .86, H * .48);
+  const ru = clamp((a - 3.0) / .7); if (ru > 0) { ctx.globalAlpha = ru; ctx.font = `600 ${44 * k}px "Caveat", cursive`; ctx.fillStyle = 'rgb(170,226,255)'; ctx.fillText('«Ninguna burbuja es eterna. Por eso hay que mojarse.»', W / 2, H * .42); }
+  ctx.globalAlpha = clamp((a - 1.2) / .8); pxPantallaMO('lina', { happy: true }, W * .3, H * .88, H * .16); pxPantallaMO('ramiro', { spy: true, feet: true }, W * .41, H * .88, H * .15); pxPantallaMO('rosa', { happy: true }, W * .54, H * .88, H * .24); pxPantallaMO('conde', { happy: true, bares: 12, fizz: 1 }, W * .69, H * .88, H * .3);
   ctx.globalAlpha = clamp((a - 5.0) / .8); ctx.font = `${30 * k}px "Bebas Neue", sans-serif`; ctx.fillStyle = 'rgb(200,200,210)'; ctx.fillText('RAMIRO LAGOS VOLVERÁ', W / 2, H * .94);
   ctx.globalAlpha = clamp((a - 7.0) / .8); ctx.font = `${26 * k}px "Bebas Neue", sans-serif`; ctx.fillStyle = 'rgb(150,150,165)'; ctx.fillText('ALMAGRE STUDIOS', W / 2, H * .1);
   ctx.restore(); T0();

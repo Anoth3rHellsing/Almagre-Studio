@@ -11,10 +11,8 @@ LOAD_MO.push(['Puliendo la bandeja (provisional)…', () => { CBE.acero = matSte
   CBE.tierra = tex(400, 400, 1); const g = CBE.tierra.g, r = mulberry32(31); g.fillStyle = 'rgb(16,18,30)'; g.fillRect(0, 0, 400, 400); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,${200 + r() * 40 | 0},${120 + r() * 80 | 0},${.5 + r() * .5})`; g.fillRect(r() * 400, r() * 400, 1.5 + r() * 2, 1.5 + r() * 2); } }]);
 /* ---------- ayudas de tiempo, cámara y dibujo ---------- */
 const lerpKCB = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 0; i < K.length - 1; i++) { const [a, xa] = K[i], [b, xb] = K[i + 1]; if (t < b) return lerp(xa, xb, sm((t - a) / (b - a))); } return K[K.length - 1][1]; };
-const corteCB = (t, c, d = .25) => t > c - d && t < c + d ? 1 - Math.abs(t - c) / d : 0;
-const fadesCB = (t, S, fi = .8, fo = .6) => { fadeTo('#000', 1 - seg(t, S.A, S.A + fi)); if (fo > 0 && t > S.END - fo) fadeTo('#000', seg(t, S.END - fo, S.END)); };
 /* una parábola entre dos puntos {x, y, z} con una altura extra h en el medio */
-const arcoCB = (A, B, u, h = 0) => ({ x: lerp(A.x, B.x, u), y: lerp(A.y, B.y, u) + Math.sin(clamp(u) * PI) * h, z: lerp(A.z, B.z, u) });
+const arcoXYZCB = (A, B, u, h = 0) => ({ x: lerp(A.x, B.x, u), y: lerp(A.y, B.y, u) + Math.sin(clamp(u) * PI) * h, z: lerp(A.z, B.z, u) });
 /* plano de una burbuja: su diámetro ocupa k·330 unidades, la cámara a su altura y a d por delante */
 const camBubCB = (b, k = 1.2, d = 420) => cEnc(b.x, b.z, k * 330 / (2 * b.r), -b.y, 0, b.z - d, -b.y);
 /* plano medio / primer plano de Ramiro (46 cm) en cualquiera de sus sprites, con los pies a la altura y */
@@ -89,7 +87,7 @@ function bajoNocCB(v, t) { const [id, x, z, r, tc, tp] = v; if (t < tc - .6) ret
 function sceneNocheCB(t) { T_TP = t; SOL.on = 0; const S = CBNOC, N = NOC_CB, [RX, RZ] = N.RAM, [ROX, ROZ] = N.ROSA, [BX, BY, BZ] = N.BAR;
   /* el Gran Sifón y su sombra; la burbuja del Conde; la llave y el géiser; la lluvia; los charcos */
   const sifonUp = sm(seg(t, S.sifon, S.sifon + 4.5)), sifY = lerp(3400, 5200, sifonUp) + Math.sin(t * .4) * 40, sombraX = lerp(3600, -3600, seg(t, S.sifon + .8, S.sifon + 9.5));
-  const bajaU = sm(seg(t, S.baja, S.baja + 2.8)), condeB = arcoCB({ x: 0, y: 2600, z: 2800 }, { x: 0, y: N.CONDE[1] + 80, z: N.CONDE[2] }, bajaU, 120), condePop = seg(t, S.baja + 2.8, S.baja + 3.2), condeEnSuelo = t >= S.baja + 2.9 && t < S.sube + .2;
+  const bajaU = sm(seg(t, S.baja, S.baja + 2.8)), condeB = arcoXYZCB({ x: 0, y: 2600, z: 2800 }, { x: 0, y: N.CONDE[1] + 80, z: N.CONDE[2] }, bajaU, 120), condePop = seg(t, S.baja + 2.8, S.baja + 3.2), condeEnSuelo = t >= S.baja + 2.9 && t < S.sube + .2;
   const subeU = sm(seg(t, S.sube + .2, S.sube + 3.6)), condeS = { x: 0, y: N.CONDE[1] + 80 + subeU * 2600, z: N.CONDE[2] + subeU * 1800 };
   const llave = seg(t, S.llave, S.llave + 1) * (1 - seg(t, S.ducha + .6, S.ducha + 2.4)), geiser = seg(t, S.geiser, S.geiser + 1.4) * (1 - seg(t, S.altas - .4, S.altas + 1.4)), lluvia = seg(t, S.geiser + .7, S.geiser + 1.8) * (1 - seg(t, S.altas, S.altas + 2)), wet = seg(t, S.geiser + .9, S.geiser + 3);
   const fizz = t < S.gratis ? 1 : t < S.vulgares - .3 ? 2 : 3, condeF = { talk: hablaTP('conde', t), blink: blinkAt(t, 5), fizz, ph: Math.floor(t * (4 + fizz * 3)) % 4, bares: 60, lever: seg(t, S.palanca, S.palanca + .35) * (1 - seg(t, S.palanca + 1.2, S.palanca + 1.6)), happy: win(t, S.gratis, S.palanca) || win(t, S.enjambre, S.ahora), angry: t >= S.vulgares - .3 && t < S.sube + 2, wide: win(t, S.geiser + .8, S.vulgares - .3) };
@@ -102,7 +100,7 @@ function sceneNocheCB(t) { T_TP = t; SOL.on = 0; const S = CBNOC, N = NOC_CB, [R
   const ram = cuRamCB(RX, RZ, 1.0, 240), ramC = cuRamCB(RX, RZ, 1.35, 200), rosa = cuTP('rosa', ROX, ROZ, .9, { d: 300 }), rueda = cEnc(-340, 960, 1.7, -60, 50, 420, -110), geiserCam = cEnc(0, 1000, .45, -1000, -150, -900, -600), teoVal = cEnc(-1060, 490, 2.1, -60, 60, 100, -110), tarifa = cuTP('tarifa', -900, 700, .75, { d: 360 });
   const dosBar = cEnc(-390, 560, 1.65, -75, 60, 80, -115), baron = cuTP('secamanos', BX, BZ, .8, { y: BY, d: 300 }), altasCam = cEnc(0, 900, .34, -1500, -40, -500, -220);
   const bubCam = v => { const b = altoNocCB(v, t); return b ? camBubCB(b, 1.15, 460) : wide; };
-  const condeTrack = t2 => { const u = sm(seg(t2, S.baja, S.baja + 2.8)), b = arcoCB({ x: 0, y: 2600, z: 2800 }, { x: 0, y: N.CONDE[1] + 80, z: N.CONDE[2] }, u, 120); return cEnc(0, b.z, lerp(.7, 1.1, u), -(b.y + 40), -20, Math.min(b.z - 520, 480), -170); };
+  const condeTrack = t2 => { const u = sm(seg(t2, S.baja, S.baja + 2.8)), b = arcoXYZCB({ x: 0, y: 2600, z: 2800 }, { x: 0, y: N.CONDE[1] + 80, z: N.CONDE[2] }, u, 120); return cEnc(0, b.z, lerp(.7, 1.1, u), -(b.y + 40), -20, Math.min(b.z - 520, 480), -170); };
   const subeTrack = t2 => { const u = sm(seg(t2, S.sube + .2, S.sube + 3.6)); return cEnc(0, N.CONDE[2] + u * 1800, lerp(1.0, .55, u), -(N.CONDE[1] + 80 + u * 2600), -40, 300, -(160 + u * 900)); };
   const ramSube = t2 => { const h = t2 < S.burbuja + 1.3 ? 0 : 60 * clamp((t2 - S.burbuja - 1.3) / 1.0) + Math.max(0, t2 - S.burbuja - 1.9) * 95 + Math.max(0, t2 - S.arriba2) * Math.max(0, t2 - S.arriba2) * 60; return cEnc(RX, RZ, t2 < S.arriba2 ? 1.5 : lerp(1.5, .8, seg(t2, S.arriba2, S.END)), -(h + 30), 20, RZ - 420, -Math.max(130, h - 40)); };
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .94)], [S.arriba, wide]])], [S.arriba, cuTP('lola', N.LOLA[0], N.LOLA[1], .8, { y: N.LOLA[2], d: 340 })], [S.arriba + 1.6, gente], [S.sifon, t2 => camKeys(t2, [[S.sifon, push(sifonCam, .96)], [S.baja, sifonCam]])], [S.baja, condeTrack], [S.buenas, conde], [S.gratis + 1.7, gente], [S.gratis + 3.0, conde],
@@ -120,7 +118,7 @@ function sceneNocheCB(t) { T_TP = t; SOL.on = 0; const S = CBNOC, N = NOC_CB, [R
     /* el enjambre y las burbujas que van cogiendo gente */
     if (t >= S.palanca + .4 && t < S.palanca + 9) put_(N.PIT[2] - 3, () => { if (typeof enjambreCB === 'function') { enjambreCB(t, S.palanca + .4, N.PIT[0], N.PIT[1], N.PIT[2], { seed: 3, dur: 3.2, n: 34 }); enjambreCB(t, S.palanca + 2.6, N.PIT[0], N.PIT[1], N.PIT[2], { seed: 9, dur: 3.4, n: 30 }); enjambreCB(t, S.palanca + 5.0, N.PIT[0], N.PIT[1], N.PIT[2], { seed: 17, dur: 3.2, n: 26 }); } });
     /* la que rebota en Ramiro empapado (¡PLOP!): nace del pitorro, llega y se deshace */
-    if (win(t, S.suben + .4, S.suben + 1.6)) { const u = clamp((t - S.suben - .4) / .8), b = arcoCB({ x: N.PIT[0], y: N.PIT[1], z: N.PIT[2] }, { x: RX + 30, y: 30, z: RZ - 8 }, u, 90); put_(b.z - 2, () => bubCB(t, b.x, b.y, b.z, lerp(14, 40, u), { pop: clamp((t - S.suben - 1.2) / .3) })); }
+    if (win(t, S.suben + .4, S.suben + 1.6)) { const u = clamp((t - S.suben - .4) / .8), b = arcoXYZCB({ x: N.PIT[0], y: N.PIT[1], z: N.PIT[2] }, { x: RX + 30, y: 30, z: RZ - 8 }, u, 90); put_(b.z - 2, () => bubCB(t, b.x, b.y, b.z, lerp(14, 40, u), { pop: clamp((t - S.suben - 1.2) / .3) })); }
     N.ALTOS.forEach((v, i) => { const b = altoNocCB(v, t), [id, x, z] = v, h = ALTO[id] ?? 70; const f = { happy: id === 'pipa' || (id === 'prospero' && t > S.enjambre + 3), wide: id !== 'pipa' && id !== 'severino', card: id === 'severino', sash: id === 'prospero', worry: id === 'fermin', sweat: id === 'fermin', talk: hablaTP(id, t), blink: blinkAt(t, i + 2), party: false };
       if (!b || b.vacia) { vecTP(put_, t, id, { ...f, wide: t > S.palanca, happy: id === 'pipa' }, x, z, { flip: miraLado(x, i), y: (id === 'prospero' ? 50 : 0) + brinco(i), after: id === 'lina' ? () => { const p = PJ(x + 18, -20, z - 2), s = PS(z); ctx.fillStyle = 'rgb(232,110,150)'; ctx.fillRect(p[0] - 2 * s, p[1] - 30 * s, 4 * s, 34 * s); } : null }); if (b) put_(b.z - 2, () => bubCB(t, b.x, b.y, b.z, b.r, {})); return; }
       if (id === 'lina') put_(b.z + .5, () => paraguas(b.x, b.y - h * .45 - 20, b.z + .5));
@@ -135,7 +133,7 @@ function sceneNocheCB(t) { T_TP = t; SOL.on = 0; const S = CBNOC, N = NOC_CB, [R
     if (typeof fuenteNuevaCB === 'function') fuenteNuevaCB(t, put_, { llave, geiser, gas: 0 });
     if (!enBub) vecTP(put_, t, ramId, { ...ramF, ...(soplo ? { blink: Math.floor(t * 9) % 3 === 0 } : {}) }, RX, RZ, { flip: true, who: ramId, after: () => { placaTP(RX - 4, 20, RZ - 1, 1); if (!seco) empapadoPQ(ramId, ramF, RX, 0, RZ, t); posMark('ramiro', RX, 0, RZ, 46); posMark('ramiroSeco', RX, 0, RZ, 50); if (soplo) { const p = PJ(RX + (hsh(Math.floor(t * 30), 1) - .5) * 6, 0, RZ - 1); void p; } plumasCB(t, S.sopla + 1.45, RX, 26, RZ - 3); } });
     else { const by = ramBubY + 30; put_(RZ - 1, () => { bubCB(t, RX + Math.sin(t * 1.2) * 8, by, RZ, 72, { who: 'ramiroSeco', f: { ...ramF, wide: win(t, S.burbuja, S.baje) }, k: 1, rot: Math.sin(t * 1.5) * .1, flip: t < S.bajo - .2 }); posMark('ramiroSeco', RX, by - 25, RZ, 50); }); }
-    if (win(t, S.burbuja, S.burbuja + 1.3)) { const b = arcoCB({ x: RX + 200, y: 1400, z: RZ + 400 }, { x: RX, y: 30, z: RZ }, bubU, 0); put_(b.z - 1, () => bubCB(t, b.x, b.y, b.z, lerp(60, 72, bubU), {})); }
+    if (win(t, S.burbuja, S.burbuja + 1.3)) { const b = arcoXYZCB({ x: RX + 200, y: 1400, z: RZ + 400 }, { x: RX, y: 30, z: RZ }, bubU, 0); put_(b.z - 1, () => bubCB(t, b.x, b.y, b.z, lerp(60, 72, bubU), {})); }
     put_(BZ, () => baronDraw(t, BX, BY, BZ, { blink: blinkAt(t, 31), talk: hablaTP('secamanos', t), happy: t > S.sopla + 1.4 && t < S.esponjoso + 2, blow: soplo, angry: win(t, S.espaldas, S.sopla) }, { flip: false, jet: .3 }));
   }, fx: () => {
     if (soplo) { const A = toPx(PJ(BX + 30, -(BY + 20), BZ)), B = toPx(PJ(RX - 10, -30, RZ)), k = Math.min(1, (t - S.sopla - .15) / .3) * (1 - seg(t, S.sopla + 2.2, S.sopla + 2.6)); blastPx(t, A, B, k, 1.1); ondasCalorCB(t, A, B, k); }
@@ -231,14 +229,14 @@ function ramBanCB(t) { const B = CBBAN, R = { x: -320, y: 0, z: 1320, id: 'ramir
   const seco = t < B.mojado || win(t, B.sacude + 1.4, B.pincha + .55); R.seco = seco; R.wet = !seco; R.id = seco ? 'ramiroSeco' : 'ramiroKF';
   const des = t >= B.escora && t < B.resbala ? deslizaCB(t) : 0;
   const entra = seg(t, B.A + .9, B.bienvenido - .1);
-  if (t < B.bienvenido - .1) { const b = arcoCB({ x: 0, y: 150, z: 1500 }, { x: -320, y: 70, z: 1320 }, sm(entra), 0); return { ...R, x: b.x, y: b.y - 25, z: b.z, bub: 1, p: 'float', eye: 'o' }; }
+  if (t < B.bienvenido - .1) { const b = arcoXYZCB({ x: 0, y: 150, z: 1500 }, { x: -320, y: 70, z: 1320 }, sm(entra), 0); return { ...R, x: b.x, y: b.y - 25, z: b.z, bub: 1, p: 'float', eye: 'o' }; }
   if (t < B.bienvenido + .3) { const u = seg(t, B.bienvenido - .1, B.bienvenido + .3); return { ...R, y: 45 * (1 - u) * (1 - u), sy: u > .85 ? .8 : 1, sx: u > .85 ? 1.15 : 1, p: 'crouch', eye: 'w' }; }
   if (t < B.cuidado + .3) return { ...R, p: t < B.alma ? 'stand' : 'guard', eye: t < B.alma ? 'o' : 'f', beak: hablaTP('ramiroSeco', t) };
   if (t < B.mojado) { const k = win(t, B.chorro1 + .3, B.mojado) ? 1 : 0; return { ...R, p: 'block', eye: k ? 's' : 'f', rot: k ? -.18 : 0, sx: k ? .92 : 1 }; }
   /* el chorro lo manda de espaldas fuera de la cubierta: rebota en dos burbujas de la red y vuelve en un arco alto */
-  if (t < B.boing1) { const u = seg(t, B.mojado, B.boing1), b = arcoCB({ x: -330, y: 0, z: 1320 }, { x: -520, y: -120, z: 1760 }, u, 150); return { ...R, ...b, p: 'float', eye: 'w', beak: u < .3, rot: -u * 2.6, lineas: 1 }; }
-  if (t < B.boing2) { const u = seg(t, B.boing1, B.boing2), b = arcoCB({ x: -520, y: -120, z: 1760 }, { x: -250, y: -100, z: 1950 }, u, 380); return { ...R, ...b, p: 'tuck', eye: 'w', rot: u * TAU, flip: false }; }
-  if (t < B.paf - .22) { const u = seg(t, B.boing2, B.paf - .22), b = arcoCB({ x: -250, y: -100, z: 1950 }, { x: -140, y: 0, z: 1215 }, u, 460); return { ...R, ...b, p: u < .7 ? 'float' : 'kick', eye: 'f', rot: u < .7 ? u * TAU * 1.5 : 0, flip: false }; }
+  if (t < B.boing1) { const u = seg(t, B.mojado, B.boing1), b = arcoXYZCB({ x: -330, y: 0, z: 1320 }, { x: -520, y: -120, z: 1760 }, u, 150); return { ...R, ...b, p: 'float', eye: 'w', beak: u < .3, rot: -u * 2.6, lineas: 1 }; }
+  if (t < B.boing2) { const u = seg(t, B.boing1, B.boing2), b = arcoXYZCB({ x: -520, y: -120, z: 1760 }, { x: -250, y: -100, z: 1950 }, u, 380); return { ...R, ...b, p: 'tuck', eye: 'w', rot: u * TAU, flip: false }; }
+  if (t < B.paf - .22) { const u = seg(t, B.boing2, B.paf - .22), b = arcoXYZCB({ x: -250, y: -100, z: 1950 }, { x: -140, y: 0, z: 1215 }, u, 460); return { ...R, ...b, p: u < .7 ? 'float' : 'kick', eye: 'f', rot: u < .7 ? u * TAU * 1.5 : 0, flip: false }; }
   if (t < B.paf) { const u = seg(t, B.paf - .22, B.paf); return { ...R, x: lerp(-140, -80, u), z: 1212, p: 'punchN', sy: 1 - .25 * (1 - u), sx: 1 + .2 * (1 - u) }; }
   if (t < B.sombrero) { const x = lerpKCB([[B.paf, -80], [B.zas - .1, -80], [B.zas, -20], [B.pum - .1, -20], [B.pum, 20]], t), p = t < B.zas - .1 ? 'punchN' : t < B.pum - .1 ? 'spinK' : 'kick', rot = t >= B.zas - .1 && t < B.pum - .1 ? seg(t, B.zas - .1, B.zas + .35) * TAU : 0; return { ...R, x, z: 1212, p, rot, sx: t >= B.paf && t < B.paf + .12 ? 1.12 : 1 }; }
   if (t < B.chorro2) { const vuela = win(t, B.sombrero, B.sombrero + 2.2); return { ...R, x: 20, z: 1212, p: t < B.sombrero + .3 ? 'chopUp' : vuela ? 'reach' : 'guard', hat: !vuela, eye: 'f' }; }
@@ -248,14 +246,14 @@ function ramBanCB(t) { const B = CBBAN, R = { x: -320, y: 0, z: 1320, id: 'ramir
   /* asalto 2: dos patadas que rebotan en el escudo */
   if (t < B.rebote1) { const u = seg(t, B.rebote1 - .55, B.rebote1); return { ...R, x: lerp(-300, -30, u), y: 30 * Math.sin(u * PI) + 20 * u, z: lerp(1000, 1182, u), p: 'kick', lineas: 1 };
   }
-  if (t < B.rebote2 - .5) { const u = seg(t, B.rebote1, B.rebote1 + .6), b = arcoCB({ x: -30, y: 20, z: 1182 }, { x: -360, y: 0, z: 1000 }, u, 120); return { ...R, ...b, p: u < 1 ? 'float' : 'crouch', eye: 'w', rot: -u * TAU, a: Math.floor(t * 22) % 2 && u < .5 ? .5 : 1 }; }
+  if (t < B.rebote2 - .5) { const u = seg(t, B.rebote1, B.rebote1 + .6), b = arcoXYZCB({ x: -30, y: 20, z: 1182 }, { x: -360, y: 0, z: 1000 }, u, 120); return { ...R, ...b, p: u < 1 ? 'float' : 'crouch', eye: 'w', rot: -u * TAU, a: Math.floor(t * 22) % 2 && u < .5 ? .5 : 1 }; }
   if (t < B.rebote2) { const u = seg(t, B.rebote2 - .5, B.rebote2); return { ...R, x: lerp(-360, -30, u), y: 90 * Math.sin(u * PI) + 40 * u, z: lerp(1000, 1182, u), p: 'kick', rot: -.3 * u, lineas: 1 }; }
-  if (t < B.sacude) { const u = seg(t, B.rebote2, B.rebote2 + .6), b = arcoCB({ x: -30, y: 40, z: 1182 }, { x: -420, y: 0, z: 980 }, u, 140); return { ...R, ...b, p: u < 1 ? 'float' : t < B.sacudase + .6 ? 'crouch' : 'guard', eye: u < 1 ? 'w' : 'f', rot: u < 1 ? -u * TAU : 0 }; }
+  if (t < B.sacude) { const u = seg(t, B.rebote2, B.rebote2 + .6), b = arcoXYZCB({ x: -30, y: 40, z: 1182 }, { x: -420, y: 0, z: 980 }, u, 140); return { ...R, ...b, p: u < 1 ? 'float' : t < B.sacudase + .6 ? 'crouch' : 'guard', eye: u < 1 ? 'w' : 'f', rot: u < 1 ? -u * TAU : 0 }; }
   if (t < B.ploc - .35) { const u = seg(t, B.sacude, B.sacude + 1.4), sh = u < 1 ? Math.sin(t * 60) * .22 : 0; return { ...R, x: -420, z: 980, p: u < 1 ? (Math.floor(t * 16) % 2 ? 'shake' : 'shake2') : 'guard', rot: sh, sx: u < 1 ? 1.15 : 1, eye: u < 1 ? 's' : 'f', sacude: u < 1 }; }
   if (t < B.ploc) { const u = seg(t, B.ploc - .35, B.ploc); return { ...R, x: lerp(-420, -30, u), y: 40 * Math.sin(u * PI) + 30 * u, z: lerp(980, 1182, u), p: 'kick', lineas: 1 }; }
   if (t < B.lluvia) { const u = seg(t, B.ploc, B.ploc + .5); return { ...R, x: lerp(-30, -250, u), y: 30 * (1 - u) * Math.sin(u * PI) + 30 * (1 - u), z: lerp(1182, 1050, u), p: u < 1 ? 'kick' : 'guard', rot: 0 }; }
   if (t < B.chof) { const look = Math.floor(t * 2.5) % 2 === 0; return { ...R, x: -250, z: 1050, p: t < B.ciego ? 'guard' : 'block', eye: t < B.ciego ? 'f' : 'w', flip: t >= B.ciego ? look : false }; }
-  if (t < B.abanico) { const u = seg(t, B.chof, B.chof + .7), b = arcoCB({ x: -250, y: 0, z: 1050 }, { x: -560, y: 0, z: 1000 }, u, 130); return { ...R, ...b, p: u < 1 ? 'float' : 'crouch', eye: 'w', beak: u < .4, rot: u < 1 ? u * 4 : 0, a: Math.floor(t * 22) % 2 && u < .6 ? .5 : 1 }; }
+  if (t < B.abanico) { const u = seg(t, B.chof, B.chof + .7), b = arcoXYZCB({ x: -250, y: 0, z: 1050 }, { x: -560, y: 0, z: 1000 }, u, 130); return { ...R, ...b, p: u < 1 ? 'float' : 'crouch', eye: 'w', beak: u < .4, rot: u < 1 ? u * 4 : 0, a: Math.floor(t * 22) % 2 && u < .6 ? .5 : 1 }; }
   if (t < B.furia) { const ab = win(t, B.abanico, B.abanico + 1.6); return { ...R, x: -560, z: 1000, p: ab ? (Math.floor(t * 8) % 2 ? 'reach' : 'chop') : 'guard', hat: !ab, abanica: ab }; }
   if (t < B.barrido1 + .3) return { ...R, x: -520, z: 1000, p: 'guard' };
   if (t < B.barrido2 - .1) { const u = seg(t, B.barrido1 + .3, B.barrido1 + .9); return { ...R, x: -520, y: u < 1 ? 130 * Math.sin(u * PI) : 0, z: 1000, p: u < 1 ? 'tuck' : 'guard', eye: 'f' }; }
@@ -263,9 +261,9 @@ function ramBanCB(t) { const B = CBBAN, R = { x: -320, y: 0, z: 1320, id: 'ramir
   if (t < B.resbala) return { ...R, x: -520 + des, z: 1000, p: 'guard', eye: 'w', rot: -escoraCB(t) * .12, anda: Math.abs(escoraCB(t)) > .3 };
   if (t < B.levanta) { const u = sm(seg(t, B.resbala, B.resbala + .82)); return { ...R, x: lerp(-430, 560, u), z: lerp(1000, 1120, u), p: u < 1 ? 'crouch' : 'guard', eye: 'w', rot: -.2 * (1 - u) + (u >= 1 ? .15 * Math.exp(-(t - B.resbala - .82) * 6) : 0), sy: u < 1 ? .9 : 1, lineas: u < 1 ? .8 : 0 }; }
   /* el Conde lo levanta en una burbuja sobre el vacío, la pincha y cae; rebota en una burbuja perdida y vuelve con la patada */
-  if (t < B.cae) { const u = sm(seg(t, B.levanta + .1, B.levanta + 1.4)), b = arcoCB({ x: 580, y: 25, z: 1115 }, { x: 930, y: 230, z: 1160 }, u, 40), roto = t >= B.pincha + .95; return { ...R, ...b, bub: roto ? 0 : 1, p: roto ? 'float' : 'float', eye: 'w', rot: roto ? 0 : Math.sin(t * 2) * .2, beak: roto }; }
+  if (t < B.cae) { const u = sm(seg(t, B.levanta + .1, B.levanta + 1.4)), b = arcoXYZCB({ x: 580, y: 25, z: 1115 }, { x: 930, y: 230, z: 1160 }, u, 40), roto = t >= B.pincha + .95; return { ...R, ...b, bub: roto ? 0 : 1, p: roto ? 'float' : 'float', eye: 'w', rot: roto ? 0 : Math.sin(t * 2) * .2, beak: roto }; }
   if (t < B.boing3) { const u = seg(t, B.cae, B.boing3); return { ...R, x: 930, y: 230 - 980 * Math.pow(u, 1.6), z: 1160, p: 'float', eye: 'w', rot: -u * 3, beak: u > .3, lineas: u > .3 ? .6 : 0 }; }
-  if (t < B.kapow) { const u = seg(t, B.boing3, B.kapow), b = arcoCB({ x: 930, y: -750, z: 1180 }, { x: 600, y: 90, z: 1110 }, u, 620); return { ...R, ...b, p: u < .55 ? 'tuck' : 'kick', eye: 'f', rot: u < .55 ? u * TAU * 1.4 : -.5, flip: true, lineas: 1 }; }
+  if (t < B.kapow) { const u = seg(t, B.boing3, B.kapow), b = arcoXYZCB({ x: 930, y: -750, z: 1180 }, { x: 600, y: 90, z: 1110 }, u, 620); return { ...R, ...b, p: u < .55 ? 'tuck' : 'kick', eye: 'f', rot: u < .55 ? u * TAU * 1.4 : -.5, flip: true, lineas: 1 }; }
   if (t < B.kapow + .5) { const u = seg(t, B.kapow, B.kapow + .5); return { ...R, x: lerp(600, 520, u), y: 90 * (1 - u) * (1 - u), z: 1110, p: u < 1 ? 'kick' : 'crane', flip: true, rot: -.5 * (1 - u) }; }
   if (t < B.treinta + .2) return { ...R, x: 520, z: 1110, p: 'crane', flip: true };
   if (t < B.doble) { const u = sm(seg(t, B.treinta + .2, B.treinta + 2.6)); return { ...R, x: lerp(520, -100, u), z: lerp(1110, 1000, u), p: u < 1 ? (Math.floor(t / .16) % 2 ? 'walk1' : 'walk0') : 'guard', flip: u < 1, anda: u < 1, eye: 'f' }; }
@@ -280,7 +278,7 @@ function ramBanCB(t) { const B = CBBAN, R = { x: -320, y: 0, z: 1320, id: 'ramir
   if (t < B.palanca + .3) return { ...R, x: 150, z: 1225, p: 'guard', eye: t > B.grito ? 'w' : 'f' };
   if (t < B.granchorro + .2) { const u = sm(seg(t, B.palanca + .3, B.palanca + 1.2)); return { ...R, x: lerp(150, 0, u), z: lerp(1225, 1150, u), p: u < 1 ? (Math.floor(t / .16) % 2 ? 'walk1' : 'walk0') : 'block', flip: true, eye: 'w', anda: u < 1 }; }
   /* el gran chorro lo arrastra hasta la barandilla de popa; da la vuelta y queda colgado de un ala */
-  if (t < B.granchorro + 1.22) { const u = seg(t, B.granchorro + .2, B.granchorro + 1.22), b = arcoCB({ x: 0, y: 0, z: 1150 }, { x: 640, y: 30, z: 1470 }, u, 60); return { ...R, ...b, p: 'float', eye: 'w', rot: u * 9, lineas: 1 }; }
+  if (t < B.granchorro + 1.22) { const u = seg(t, B.granchorro + .2, B.granchorro + 1.22), b = arcoXYZCB({ x: 0, y: 0, z: 1150 }, { x: 640, y: 30, z: 1470 }, u, 60); return { ...R, ...b, p: 'float', eye: 'w', rot: u * 9, lineas: 1 }; }
   if (t < B.granchorro + 1.8) { const u = sm(seg(t, B.granchorro + 1.22, B.granchorro + 1.8)); return { ...R, x: 640, y: lerp(30, 150, u) - u * u * 95, z: lerp(1470, 1525, u), p: 'reach', eye: 'w', rot: lerp(.4, 0, u), flip: true }; }
   return { ...R, x: 640 + Math.sin(t * 1.8) * 5, y: 55 + Math.sin(t * 1.8) * 3, z: 1525, p: 'reach', eye: Math.floor(t * .7) % 5 === 0 ? 's' : 'w', rot: Math.sin(t * 1.8) * .08, flip: true, colgado: true }; }
 /* el cuadro de Ramiro para su sprite de turno */
@@ -314,12 +312,12 @@ function sceneBandejaCB(t) { T_TP = t; SOL.on = 0; const S = CBBAN, B = BAN_CB, 
     if (C.escudo) { const pop = clamp((tf - S.ploc) / .35), nace = seg(tf, S.escudo + .25, S.escudo + .5); put_(C.z - 1, () => { bubCB(t, C.x, 160, C.z, 160 * (.3 + .7 * nace), { who: 'conde', f: C.f, k: 1, pop, rot: Math.sin(t * 1.5) * .04 }); posMark('conde', C.x, 85, C.z, 150); }); }
     else luchador(put_, 'conde', C.f, C.x, C.y, C.z, { sx: C.sx, sy: C.sy, rot: C.rot, flip: R.x < C.x, h: 150, after: () => { if (win(tf, S.bola + 1.1, S.combo2 + 3)) empapadoPQ('conde', C.f, C.x, C.y, C.z, t); } });
     /* el monóculo salta por los aires y queda en el suelo */
-    if (tf >= S.monoculo) { const u = clamp((tf - S.monoculo) / .9), m = arcoCB({ x: C.x + 10, y: 150, z: C.z - 4 }, { x: 150, y: 2, z: 1130 }, u, 90); put_(m.z - 1, () => monoculoCB(m.x, m.y, m.z, u * 7)); }
+    if (tf >= S.monoculo) { const u = clamp((tf - S.monoculo) / .9), m = arcoXYZCB({ x: C.x + 10, y: 150, z: C.z - 4 }, { x: 150, y: 2, z: 1130 }, u, 90); put_(m.z - 1, () => monoculoCB(m.x, m.y, m.z, u * 7)); }
     /* la fedora bumerán: sale girando hacia +x, da la vuelta por detrás del Conde y vuelve a la mano */
     if (win(tf, S.sombrero, S.sombrero + 2.3)) { const u = seg(tf, S.sombrero, S.sombrero + 2.3), an = u * PI, hx = 30 + Math.sin(an) * 520, hz = 1200 + Math.sin(u * TAU) * 160, hy = 60 + Math.sin(an) * 110; put_(hz - 1, () => fedoraCB(hx, hy, hz, u * 26, 1)); }
     /* los dos caños laterales y la burbuja de seltz */
     const up = seg(tf, S.doble, S.doble + 1.1) * (1 - seg(tf, S.bola + 1.5, S.bola + 2.2)); if (up > 0) for (const d of [-1, 1]) put_(1000, () => canonCB(d * 690 + 0, B.RAIL + 4, 1000, -d, up));
-    if (win(tf, S.bola - .6, S.bola + 1.12)) { const k = clamp((tf - S.bola + .6) / .4), u = seg(tf, S.bola + .55, S.bola + 1.1), b = arcoCB({ x: -330, y: 70, z: 1000 }, { x: C.x + 10, y: 110, z: C.z + 30 }, u, 120); put_(b.z - 1, () => bubCB(t, b.x, b.y, b.z, 56 * k, { gas: 1, rot: u * 3 })); }
+    if (win(tf, S.bola - .6, S.bola + 1.12)) { const k = clamp((tf - S.bola + .6) / .4), u = seg(tf, S.bola + .55, S.bola + 1.1), b = arcoXYZCB({ x: -330, y: 70, z: 1000 }, { x: C.x + 10, y: 110, z: C.z + 30 }, u, 120); put_(b.z - 1, () => bubCB(t, b.x, b.y, b.z, 56 * k, { gas: 1, rot: u * 3 })); }
     /* Ramiro: en burbuja, colgado o peleando */
     const f = ramFBanCB(t, R), id = R.id;
     if (R.bub) { const pop = tf >= S.pincha + .6 ? clamp((tf - S.pincha - .6) / .35) : tf < S.bienvenido ? clamp((tf - S.bienvenido + .5) / .4) : 0; put_(R.z - 1, () => { bubCB(t, R.x, R.y + 25, R.z, 78, { who: id, f, k: 1, pop, rot: R.rot, flip: R.flip }); posMark('ramiroSeco', R.x, R.y, R.z, 50); posMark('ramiro', R.x, R.y, R.z, 46); }); }
@@ -412,7 +410,7 @@ function gondolaCB(t, S) { const k = insK(); ctx.save(); ctx.setTransform(1, 0, 
    EL HUD DE LA PELEA · solo entre CBBAN.cuidado + 2 y CBVAS.singas + 3 (el manómetro) y entre CBBAN.continue y CBVAS.trepa (CONTINUE?)
    ===================================================================== */
 function hudCB(t) { const B = CBBAN, V = CBVAS;
-  if (t >= B.cuidado + 2 && t < V.singas + 3) { const a = seg(t, B.cuidado + 2, B.cuidado + 2.5) * (1 - seg(t, V.singas + 2.5, V.singas + 3)), bares = baresCB(t), tiembla = IMP_CB.some(I => I.by === 'r' && t >= I.t && t < I.t + .4) || win(t, V.sirve + .3, V.singas), x = W * .86, y = H * .17, r = H * .085;
+  if (t >= B.cuidado + 2 && t < V.singas + 3) { const a = seg(t, B.cuidado + 2, B.cuidado + 2.5) * (1 - seg(t, V.singas + 2.5, V.singas + 3)), bares = baresCB(t), tiembla = IMP_CB.some(I => I.by === 'r' && t >= I.t && t < I.t + .4) || win(t, V.sirve + .3, V.singas), r = H * .085, x = Math.min(W * .84, W - r * 4.4), y = H * .17;
     if (typeof manometroCB === 'function') manometroCB(t, bares, { a, x, y, r, tiembla, rojo: bares < 20 });
     else { hudBarra(t, 'CONDE BURBUJA', bares / 60, { a, x: W * .62, y: H * .1, w: W * .32, h: 20, col: '#ffd84a' }); const px = Math.max(2, Math.round(H / 200)), s = `${Math.round(bares)} BARES`; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; pxText(ctx, s, W * .62 + px, H * .1 + 30 * insK() + px, px, '#000'); pxText(ctx, s, W * .62, H * .1 + 30 * insK(), px, '#ffffff'); ctx.restore(); T0(); }
     if (t >= V.singas - .2 && Math.floor(t * 4) % 2 === 0) { const px = Math.max(2, Math.round(H / 150)), s = 'SIN GAS', w = s.length * 6 * px; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; pxText(ctx, s, x - w / 2 + px, y + r + 14 * insK() + px, px, '#000'); pxText(ctx, s, x - w / 2, y + r + 14 * insK(), px, '#ff5a4a'); ctx.restore(); T0(); } }

@@ -113,3 +113,7 @@ ELENCO.ramiroSeco = { ...ELENCO.ramiro, nombre: 'Ramiro Lagos', rol: 'Ramiro esp
     for (let y = 0; y < H_; y++) for (let x = 0; x < W_; x++) { const c = g[y][x]; if (c === 'C' && (x + y) % 5 === 0 && hsh(x, y + 9) > .3) g[y][x] = 'c'; else if (c === 'S' && !o.spy && (x + y) % 5 === 0 && hsh(x, y + 9) > .5) g[y][x] = 's'; }
     return gridOutline(g); } };
 Object.assign(ALTO, { conde: 150, ramiroSeco: 50, patitoKF: 26, titular: 90, portada: 76 });
+/* LA JUNTA, CON LUZ (como en «Vive y deja arder»: desde «Las goteras son eternas» se les ve): archivadores de chapa gris con polvo y cara de
+   desprecio, en lugar de la mancha negra que no se leía sobre un fondo oscuro. Solo en esta película. */
+ELENCO.junta = { ...ELENCO.junta, frame: o => ELENCO.beige.frame({ ...o, angry: true }),
+  pal: { ...ELENCO.beige.pal, B: [120, 116, 110], b: [92, 88, 84], H: [86, 86, 92], h: [62, 62, 70], M: [128, 112, 80], m: [150, 156, 160], R: [70, 40, 44], r: [52, 30, 34], E: [120, 96, 90] } };
