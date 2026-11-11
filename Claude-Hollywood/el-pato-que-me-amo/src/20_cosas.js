@@ -8,34 +8,54 @@
    · el rótulo de las onomatopeyas del timbre (¡RIIING!) reutiliza onomaGO.
    ===================================================================== */
 const PQX = {};
-/* la cabina: 100 × 100 de planta, 250 de alto; la puerta mira a la cámara (−z). o.lit: la bombilla de dentro; o.ring: parpadea con el timbre */
-function cabinaPQ(t, x, z, o = {}) { const w = 50, d = 50, h = 250, azul = [40, 70, 130], azulD = [28, 48, 96], s = PS(z - d), lit = o.lit ?? 0;
-  /* el suelo de la cabina y la sombra */ box3({ x0: x - w, x1: x + w, y0: -6, y1: 0, z0: z - d, z1: z + d }, { front: [60, 62, 70], top: [84, 86, 94], left: [50, 52, 60], right: [50, 52, 60] });
-  /* el cristal del fondo y de los lados (antes que los montantes) */
-  for (const [a, b] of [[[x - w, z + d], [x + w, z + d]], [[x - w, z - d], [x - w, z + d]], [[x + w, z + d], [x + w, z - d]]]) { const P = poly3([[a[0], -h + 14, a[1]], [b[0], -h + 14, b[1]], [b[0], -6, b[1]], [a[0], -6, a[1]]]); if (P) { ctx.fillStyle = `rgba(190,215,240,${lit > .3 ? .22 : .16})`; ctx.fill(P); } }
+/* la cabina: 100 × 100 de planta, 250 de alto; la puerta mira a la cámara (−z). o.lit: la bombilla de dentro; o.ring: parpadea con el timbre.
+   Acabado (pasada de calidad, noviembre de 2026; la planta y las opciones no cambian): su sombra en la plaza, la chapa del suelo con su
+   relieve, cristales con los junquillos de acero y el reflejo del cielo, montantes con su brillo y la pintura saltada abajo, la repisa con
+   la guía y la tarifa pegada, la plafonera del techo y el rótulo que se enciende de noche */
+function cabinaPQ(t, x, z, o = {}) { const w = 50, d = 50, h = 250, azul = [40, 70, 130], azulD = [28, 48, 96], s = PS(z - d), lit = o.lit ?? 0, noche = lit > .3;
+  /* la sombra en el suelo y el suelo de la cabina: chapa estriada */ sombraContacto(x - w, x + w, z - d, z + d, { r: 18, a: .45 });
+  box3({ x0: x - w, x1: x + w, y0: -6, y1: 0, z0: z - d, z1: z + d }, { front: [60, 62, 70], top: [84, 86, 94], left: [50, 52, 60], right: [50, 52, 60] });
+  if (CAM.y < -6 && z - d - CAM.z > 20) { ctx.strokeStyle = 'rgba(150,154,164,.35)'; ctx.lineWidth = Math.max(.5 / U, 1 * s); ctx.beginPath(); for (let i = 1; i < 10; i++) { const xx = x - w + i * 10, p = PJ(xx - 3, -6.2, z - d + 4), q = PJ(xx + 3, -6.2, z + d - 4); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); } ctx.stroke(); }
+  /* el cristal del fondo y de los lados (antes que los montantes): el vidrio, su reflejo y los junquillos de acero */
+  for (const [a, b, nx, nz] of [[[x - w, z + d], [x + w, z + d], 0, -1], [[x - w, z - d], [x - w, z + d], -1, 0], [[x + w, z + d], [x + w, z - d], 1, 0]]) { const pts = [[a[0], -h + 14, a[1]], [b[0], -h + 14, b[1]], [b[0], -6, b[1]], [a[0], -6, a[1]]], P = poly3(pts); if (!P) continue;
+    ctx.fillStyle = `rgba(190,215,240,${lit > .3 ? .22 : .16})`; ctx.fill(P); if (!noche) reflejoVidrio(pts, { nx, nz, a: .45, band: .26 + (a[0] + a[1]) * .0002 });
+    for (const yy of [-90, -170]) { const B = poly3([[a[0], yy - 2, a[1]], [b[0], yy - 2, b[1]], [b[0], yy + 2, b[1]], [a[0], yy + 2, a[1]]]); if (B) { ctx.fillStyle = cssc(azulD); ctx.fill(B); } } }
   /* la luz de dentro (de noche): un charco cálido en el suelo y el halo de la bombilla */
   if (lit > .02) { const c = PJ(x, -h + 30, z), kz = clamp(.9 / s, .3, 1), fl = o.ring ? (Math.sin(t * 40) > 0 ? 1 : .6) : 1; LGT(c[0], c[1], 260 * s * kz, '255,226,170', .45 * lit * fl); const f = PJ(x, 0, z - d - 20); LGT(f[0], f[1], 220 * s * kz, '255,210,150', .22 * lit); }
+  /* la repisa con la guía telefónica y, encima, la tarifa pegada al cristal */ box3({ x0: x - 30, x1: x + 30, y0: -96, y1: -92, z0: z + d - 22, z1: z + d - 2 }, { front: [70, 72, 80], top: [96, 98, 106] });
+  box3({ x0: x - 24, x1: x + 6, y0: -104, y1: -96, z0: z + d - 20, z1: z + d - 6 }, { front: [236, 200, 70], top: [246, 220, 110], left: [200, 160, 50], right: [200, 160, 50] });
+  { const p = PJ(x + 30, -134, z + d - 1), q = PS(z + d); ctx.fillStyle = 'rgb(240,236,226)'; ctx.fillRect(p[0] - 9 * q, p[1] - 7 * q, 18 * q, 14 * q); ctx.fillStyle = 'rgb(40,70,130)'; ctx.font = `700 ${Math.max(2, 3.6 * q)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('TARIFA', p[0], p[1] - 3.5 * q); ctx.fillStyle = 'rgba(40,40,50,.6)'; for (let k = 0; k < 3; k++) ctx.fillRect(p[0] - 6 * q, p[1] + (k * 2.4) * q, 12 * q, .7 * q); }
   /* el teléfono de pared, dentro, en el fondo */ box3({ x0: x - 16, x1: x + 16, y0: -150, y1: -100, z0: z + d - 10, z1: z + d - 2 }, { front: [30, 30, 36], top: [50, 50, 56], left: [20, 20, 26], right: [20, 20, 26] });
-  if (!o.descolgado) { const p = PJ(x, -152, z + d - 12), q = PS(z + d - 12); ctx.fillStyle = 'rgb(24,24,28)'; ctx.fillRect(p[0] - 18 * q, p[1] - 6 * q, 36 * q, 7 * q); ctx.fillRect(p[0] - 18 * q, p[1] - 10 * q, 7 * q, 10 * q); ctx.fillRect(p[0] + 11 * q, p[1] - 10 * q, 7 * q, 10 * q); }
+  { const p = PJ(x - 16, -150, z + d - 10.2), q = PJ(x + 16, -146, z + d - 10.2); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); const m = PJ(x + 8, -110, z + d - 10.3), qq = PS(z + d); ctx.fillStyle = 'rgb(150,150,156)'; ctx.fillRect(m[0] - 4 * qq, m[1] - 1 * qq, 8 * qq, 2 * qq); }   // el brillo de la baquelita y la ranura de las monedas
+  if (!o.descolgado) { const p = PJ(x, -152, z + d - 12), q = PS(z + d - 12); ctx.fillStyle = 'rgb(24,24,28)'; ctx.fillRect(p[0] - 18 * q, p[1] - 6 * q, 36 * q, 7 * q); ctx.fillRect(p[0] - 18 * q, p[1] - 10 * q, 7 * q, 10 * q); ctx.fillRect(p[0] + 11 * q, p[1] - 10 * q, 7 * q, 10 * q); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(p[0] - 14 * q, p[1] - 6 * q, 26 * q, 1.2 * q); }
   { const p = PJ(x, -124, z + d - 12), q = PS(z + d - 12); ctx.fillStyle = 'rgb(200,200,206)'; ctx.beginPath(); ctx.arc(p[0], p[1], 9 * q, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(30,30,36)'; for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; ctx.beginPath(); ctx.arc(p[0] + Math.cos(a) * 6 * q, p[1] + Math.sin(a) * 6 * q, 1.4 * q, 0, TAU); ctx.fill(); } }
   /* el cordón en espiral del auricular descolgado (cuelga hasta la mano de quien habla) */
   if (o.descolgado) { const a = PJ(x + 14, -108, z + d - 12), b = PJ(x + (o.manoX ?? 20), -(o.manoY ?? 40), z + (o.manoZ ?? 10)), q = PS(z); ctx.strokeStyle = 'rgb(30,30,36)'; ctx.lineWidth = Math.max(1, 2.4 * q); ctx.beginPath(); for (let i = 0; i <= 30; i++) { const u = i / 30, px = lerp(a[0], b[0], u) + Math.sin(u * 40) * 3 * q, py = lerp(a[1], b[1], u) + Math.sin(u * PI) * 26 * q; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
-  /* los montantes de acero azul, el techo y el rótulo */
-  for (const [dx, dz] of [[-w, -d], [w, -d], [-w, d], [w, d]]) box3({ x0: x + dx - 4, x1: x + dx + 4, y0: -h + 14, y1: 0, z0: z + dz - 4, z1: z + dz + 4 }, { front: azul, left: azulD, right: azulD, top: azul });
+  /* los montantes de acero azul (con su filete de brillo y la pintura saltada abajo), el techo con su plafonera y el rótulo */
+  for (const [dx, dz] of [[-w, -d], [w, -d], [-w, d], [w, d]]) { box3({ x0: x + dx - 4, x1: x + dx + 4, y0: -h + 14, y1: 0, z0: z + dz - 4, z1: z + dz + 4 }, { front: azul, left: azulD, right: azulD, top: azul });
+    if (z + dz - 4 - CAM.z > 20) { const a = PJ(x + dx - 2.5, -h + 16, z + dz - 4.2), b = PJ(x + dx - 1.5, -2, z + dz - 4.2); ctx.fillStyle = 'rgba(160,190,240,.4)'; ctx.fillRect(a[0], a[1], Math.max(.5 / U, b[0] - a[0]), b[1] - a[1]);
+      const q = PS(z + dz), r = PJ(x + dx, -10, z + dz - 4.3); ctx.fillStyle = 'rgba(120,96,80,.6)'; ctx.fillRect(r[0] - 3 * q, r[1] - 6 * q, 5 * q, 5 * q); ctx.fillStyle = 'rgba(150,80,40,.4)'; ctx.fillRect(r[0] - 1 * q, r[1] - 1 * q, 1.6 * q, 8 * q); } }
   for (const zz of [z - d, z + d]) box3({ x0: x - w - 4, x1: x + w + 4, y0: -h + 8, y1: -h + 14, z0: zz - 4, z1: zz + 4 }, { front: azul, top: azul, left: azulD, right: azulD });
-  box3({ x0: x - w - 6, x1: x + w + 6, y0: -h, y1: -h + 8, z0: z - d - 6, z1: z + d + 6 }, { front: azulD, top: [60, 96, 160], left: azulD, right: azulD });
-  box3({ x0: x - w - 2, x1: x + w + 2, y0: -h - 30, y1: -h, z0: z - d - 2, z1: z + d + 2 }, { front: [246, 240, 226], top: azul, left: [220, 214, 200], right: [220, 214, 200] });
-  { const p = PJ(x, -h - 15, z - d - 3), q = PS(z - d); ctx.fillStyle = 'rgb(40,70,130)'; ctx.font = `700 ${Math.max(3, 11 * q)}px "Josefin Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('TELÉFONOS DE ALMAGRE', p[0], p[1]); }
-  /* la puerta: media hoja de cristal con su marco, abierta hacia fuera (a la derecha) */
-  { const P = poly3([[x + w, -h + 14, z - d], [x + w + 44, -h + 14, z - d - 40], [x + w + 44, -6, z - d - 40], [x + w, -6, z - d]]); if (P) { ctx.fillStyle = 'rgba(190,215,240,.18)'; ctx.fill(P); ctx.strokeStyle = cssc(azul); ctx.lineWidth = Math.max(1, 4 * s); ctx.stroke(P); } } }
-/* el teléfono de baquelita sobre una mesa: en el mundo, con la base a la altura y. o.descolgado: el auricular levantado (en la mano de alguien);
+  box3({ x0: x - w - 6, x1: x + w + 6, y0: -h, y1: -h + 8, z0: z - d - 6, z1: z + d + 6 }, { front: azulD, top: [60, 96, 160], left: azulD, right: azulD, bottom: [22, 38, 76] });
+  if (CAM.y > -h + 8) { const p = PJ(x, -h + 8, z), q = PS(z); ctx.fillStyle = noche ? 'rgb(255,240,200)' : 'rgb(200,206,214)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] + 1.5 * q, 12 * q, 3 * q, 0, 0, TAU); ctx.fill(); }   // la plafonera
+  box3({ x0: x - w - 2, x1: x + w + 2, y0: -h - 30, y1: -h, z0: z - d - 2, z1: z + d + 2 }, { front: noche ? [255, 248, 228] : [246, 240, 226], top: azul, left: [220, 214, 200], right: [220, 214, 200] });
+  { const p = PJ(x, -h - 15, z - d - 3), q = PS(z - d); if (noche) LGT(p[0], p[1], 90 * q, '255,244,214', .3 * lit); ctx.fillStyle = 'rgb(40,70,130)'; ctx.font = `700 ${Math.max(3, 11 * q)}px "Josefin Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('TELÉFONOS DE ALMAGRE', p[0], p[1]);
+    const a = PJ(x - w - 2, -h - 30, z - d - 2.2), b = PJ(x + w + 2, -h - 27, z - d - 2.2); ctx.fillStyle = cssc(azul); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); const c2 = PJ(x - w - 2, -h - 3, z - d - 2.2), d2 = PJ(x + w + 2, -h, z - d - 2.2); ctx.fillRect(c2[0], c2[1], d2[0] - c2[0], d2[1] - c2[1]); }
+  /* la puerta: media hoja de cristal con su marco y sus junquillos, abierta hacia fuera (a la derecha) */
+  { const P = poly3([[x + w, -h + 14, z - d], [x + w + 44, -h + 14, z - d - 40], [x + w + 44, -6, z - d - 40], [x + w, -6, z - d]]); if (P) { ctx.fillStyle = 'rgba(190,215,240,.18)'; ctx.fill(P); ctx.strokeStyle = cssc(azul); ctx.lineWidth = Math.max(1, 4 * s); ctx.stroke(P);
+      ctx.strokeStyle = cssc(azulD); ctx.lineWidth = Math.max(.6 / U, 3 * s); ctx.beginPath(); for (const yy of [-90, -170]) { const a = PJ(x + w, yy, z - d), b = PJ(x + w + 44, yy, z - d - 40); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke();
+      const m = PJ(x + w + 40, -110, z - d - 36); ctx.fillStyle = 'rgb(200,200,206)'; ctx.fillRect(m[0] - 1.5 * s, m[1] - 8 * s, 3 * s, 16 * s); } } }
+/* el teléfono de baquelita sobre una mesa (con su sombra y el brillo de la baquelita): en el mundo, con la base a la altura y. o.descolgado: el auricular levantado (en la mano de alguien);
    o.ring: tiembla; k: tamaño */
 function telefonoPQ(t, x, y, z, k = 1, o = {}) { const s = PS(z) * k, sh = o.ring ? Math.sin(t * 60) * 1.2 * s : 0, p = PJ(x, -y, z);
+  /* acabado: su sombra en la mesa y el brillo de la baquelita */ ctx.fillStyle = 'rgba(16,12,20,.3)'; ctx.beginPath(); ctx.ellipse(p[0] + 3 * s, p[1] + .5 * s, 19 * s, 3.4 * s, 0, 0, TAU); ctx.fill();
   ctx.save(); ctx.translate(p[0] + sh, p[1]);
-  ctx.fillStyle = 'rgb(26,26,30)'; ctx.beginPath(); ctx.moveTo(-16 * s, 0); ctx.lineTo(16 * s, 0); ctx.lineTo(12 * s, -14 * s); ctx.lineTo(-12 * s, -14 * s); ctx.closePath(); ctx.fill();
+  { const g = ctx.createLinearGradient(-16 * s, 0, 16 * s, 0); g.addColorStop(0, 'rgb(44,44,50)'); g.addColorStop(.3, 'rgb(30,30,34)'); g.addColorStop(1, 'rgb(16,16,20)'); ctx.fillStyle = g; } ctx.beginPath(); ctx.moveTo(-16 * s, 0); ctx.lineTo(16 * s, 0); ctx.lineTo(12 * s, -14 * s); ctx.lineTo(-12 * s, -14 * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(-11 * s, -13.4 * s, 9 * s, 1 * s); ctx.fillRect(-15 * s, -1.4 * s, 30 * s, .8 * s);
   ctx.fillStyle = 'rgb(214,214,220)'; ctx.beginPath(); ctx.arc(0, -7 * s, 6 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(30,30,36)'; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .3; ctx.beginPath(); ctx.arc(Math.cos(a) * 4 * s, -7 * s + Math.sin(a) * 4 * s, .9 * s, 0, TAU); ctx.fill(); }
   ctx.fillStyle = 'rgb(40,40,46)'; ctx.fillRect(-10 * s, -18 * s, 3 * s, 5 * s); ctx.fillRect(7 * s, -18 * s, 3 * s, 5 * s);
-  if (!o.descolgado) { ctx.fillStyle = 'rgb(20,20,24)'; ctx.beginPath(); ctx.roundRect(-17 * s, -22 * s, 34 * s, 6 * s, 3 * s); ctx.fill(); ctx.fillRect(-17 * s, -24 * s, 7 * s, 8 * s); ctx.fillRect(10 * s, -24 * s, 7 * s, 8 * s); }
+  if (!o.descolgado) { ctx.fillStyle = 'rgb(20,20,24)'; ctx.beginPath(); ctx.roundRect(-17 * s, -22 * s, 34 * s, 6 * s, 3 * s); ctx.fill(); ctx.fillRect(-17 * s, -24 * s, 7 * s, 8 * s); ctx.fillRect(10 * s, -24 * s, 7 * s, 8 * s); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(-12 * s, -21.6 * s, 22 * s, .9 * s); }
+  /* el tope del disco */ ctx.fillStyle = 'rgb(170,170,176)'; ctx.fillRect(4 * s, -4.4 * s, 2.4 * s, 1 * s);
   ctx.restore();
   /* el cordón hasta la mano de quien habla */ if (o.descolgado && o.mano) { const a = [p[0] + 14 * s, p[1] - 10 * s], b = PJ(o.mano[0], -o.mano[1], o.mano[2]); ctx.strokeStyle = 'rgb(30,30,36)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); for (let i = 0; i <= 24; i++) { const u = i / 24, px = lerp(a[0], b[0], u) + Math.sin(u * 30) * 2.4 * s, py = lerp(a[1], b[1], u) + Math.sin(u * PI) * 16 * s; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); } }
 /* el auricular en la mano de un personaje (sobre su sprite, a la altura de la cara) */

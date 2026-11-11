@@ -1186,6 +1186,60 @@ ELENCO.botones = {
     return gridOutline(g);
   },
 };
+/* Doña Teletienda («El Juramento Roto en el Cine de Almagre», el capítulo de la sesión de cine de Archivos de A.G.U.A.): el televisor
+   de la sala de espera de Sinergia S.A. (1979). Treinta años encendido sin que nadie lo mirara: todos miraban el reloj. Mueble de
+   madera, antena de cuernos, dos mandos y patas de los setenta; su cara sale en la pantalla, con pestañas y labios de presentadora.
+   o: happy, angry, wide, sad, talk, laugh, blush, blink · off (desenchufada: la pantalla negra) · nieve (sin señal; seed cambia el
+   ruido) · ajuste (la carta de ajuste: barras de colores) · anuncio (la franja amarilla de «LLAME YA» bajo la cara) */
+ELENCO.teletienda = {
+  nombre: 'Doña Teletienda', rol: 'Televisor de la sala de espera de Sinergia S.A. (1979); treinta años encendido sin que nadie lo mirara', pelicula: 'El Juramento Roto en el Cine de Almagre (Archivos de A.G.U.A.)',
+  voz: { base: 311, paso: 1.05, onda: 'triangle' },
+  pal: { K: PXK, M: [150, 98, 56], m: [104, 64, 36], L: [192, 140, 88], S: [58, 70, 78], s: [36, 44, 50], B: [178, 222, 230], b: [144, 194, 208], W: [248, 250, 252], k: [24, 28, 34],
+    R: [222, 56, 76], r: [140, 26, 44], G: [214, 176, 90], g: [140, 106, 48], A: [204, 204, 210], a: [136, 136, 146], P: [255, 150, 180], N: [214, 218, 224], n: [112, 118, 128],
+    Y: [250, 220, 70], C: [80, 200, 230], V: [120, 210, 110], X: [230, 80, 200], Z: [60, 90, 220] },
+  cell: 2.6, foot: 17, faceRect: [2, 9, 26, 36],
+  frame(o = {}) {
+    const W = 34, Hh = 46, g = Array.from({ length: Hh }, () => Array(W).fill('.')), set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+    /* la antena de cuernos: dos varillas abiertas en V desde la base, con su bolita */
+    for (let k = 0; k <= 7; k++) { set(15 - k, 8 - k, 'A'); set(18 + k, 8 - k, 'A'); } for (const x of [7, 8, 25, 26]) { set(x, 0, 'N'); set(x, 1, 'N'); } set(16, 8, 'a'); set(17, 8, 'a'); set(16, 9, 'a'); set(17, 9, 'a');
+    /* el mueble de madera, con las esquinas romas, brillo arriba y sombra abajo y a la derecha */
+    for (let y = 10; y <= 38; y++) for (let x = 1; x <= 32; x++) { if ((y === 10 || y === 38) && (x === 1 || x === 32)) continue; set(x, y, y === 10 || x === 1 ? 'L' : y >= 37 || x === 32 ? 'm' : 'M'); }
+    /* el marco de la pantalla y la pantalla (abombada: sin esquinas) */
+    for (let y = 12; y <= 35; y++) for (let x = 3; x <= 24; x++) set(x, y, 'm');
+    const X0 = 4, X1 = 23, Y0 = 13, Y1 = 34, dentro = (x, y) => !((x === X0 || x === X1) && (y === Y0 || y === Y1));
+    const sd = o.seed || 0, ns = (x, y) => { const v = Math.sin(x * 12.9898 + y * 78.233 + sd * 37.719) * 43758.5453; return v - Math.floor(v); };
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) { if (!dentro(x, y)) continue;
+      let c = o.off ? 'k' : o.nieve ? (ns(x, y) < .34 ? 'N' : ns(x, y) < .67 ? 'n' : 'k') : o.ajuste ? 'WYCVXRZ'[Math.min(6, Math.floor((x - X0) / 20 * 7))] : (y - Y0) % 3 === 2 ? 'b' : 'B';
+      if (o.ajuste && y > Y1 - 5) c = (x - X0) % 4 < 2 ? 'k' : 'W';
+      set(x, y, c); }
+    if (o.off) { for (let k = 0; k < 6; k++) set(X0 + 3 + k, Y0 + 2 + k, 'n'); set(X0 + 2, Y0 + 2, 'n'); }
+    if (!o.off && !o.nieve && !o.ajuste) {
+      /* la cara: ojos con pestañas de presentadora, colorete y una sonrisa roja de anuncio */
+      const ey = 20;
+      for (const cx of [9, 18]) {
+        if (o.blink) { for (let dx = -1; dx <= 2; dx++) set(cx + dx, ey + 1, 'k'); }
+        else if (o.happy || o.laugh) { set(cx - 1, ey + 1, 'k'); set(cx, ey, 'k'); set(cx + 1, ey, 'k'); set(cx + 2, ey + 1, 'k'); }
+        else { const h = o.wide ? 4 : 3; for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < 2; dx++) set(cx + dx, ey - 1 + dy, 'k'); set(cx + 1, ey - 1, 'W'); if (o.wide) { set(cx - 1, ey, 'k'); set(cx + 2, ey, 'k'); } }
+        for (const dx of [-1, 1, 3]) set(cx + dx - (dx > 0 ? 1 : 0), ey - 3 + (dx === 1 ? -1 : 0), 'k');   // las pestañas
+        if (o.angry) { const L = cx < 14; for (let k = 0; k < 4; k++) set(cx - 1 + k, ey - 5 + (L ? (k < 2 ? 0 : 1) : (k < 2 ? 1 : 0)), 'k'); }
+        if (o.sad) { const L = cx < 14; for (let k = 0; k < 4; k++) set(cx - 1 + k, ey - 5 + (L ? (k < 2 ? 1 : 0) : (k < 2 ? 0 : 1)), 'k'); }
+      }
+      if (o.blush || o.happy || o.laugh) for (const x of [6, 7, 20, 21]) set(x, 24, 'P');
+      const my = 26;
+      if (o.laugh) { for (let x = 10; x <= 17; x++) { set(x, my, 'R'); set(x, my + 1, 'r'); set(x, my + 2, 'r'); set(x, my + 3, 'R'); } set(9, my, 'R'); set(18, my, 'R'); for (let x = 11; x <= 16; x++) set(x, my + 1, 'W'); }
+      else if (o.talk) { for (let x = 11; x <= 16; x++) { set(x, my, 'R'); set(x, my + 1, 'r'); set(x, my + 2, 'R'); } set(10, my, 'R'); set(17, my, 'R'); }
+      else if (o.sad || o.angry) { for (let x = 11; x <= 16; x++) set(x, my + 1, 'R'); set(10, my + 2, 'R'); set(17, my + 2, 'R'); }
+      else { for (let x = 10; x <= 17; x++) set(x, my + 1, 'R'); set(9, my, 'R'); set(18, my, 'R'); for (let x = 11; x <= 16; x++) set(x, my + 2, 'r'); }
+      if (o.anuncio) for (let y = Y1 - 3; y <= Y1 - 1; y++) for (let x = X0 + 1; x <= X1 - 1; x++) set(x, y, y === Y1 - 2 && (x - X0) % 3 === 1 ? 'R' : 'Y');
+    }
+    /* el panel de la derecha: dos mandos dorados y la rejilla del altavoz */
+    for (const ky of [15, 21]) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) set(28 + dx, ky + dy, dx === 0 && dy === 0 ? 'g' : 'G');
+    for (let y = 26; y <= 34; y += 2) for (let x = 26; x <= 30; x++) set(x, y, 'm');
+    /* las patas de los setenta, abiertas */
+    for (let k = 0; k < 7; k++) { set(5 - (k >> 1), 39 + k, 'm'); set(28 + (k >> 1), 39 + k, 'm'); set(12, 39 + k, k > 4 ? '.' : 'm'); set(21, 39 + k, k > 4 ? '.' : 'm'); }
+    return gridOutline(g);
+  },
+};
 /* Ramiro para «Planta 99»: o.climb (0/1: el ala de atrás levantada en abanico, agarrada a un peldaño, más alta o más baja), o.flap
    (0/1: el ala abierta arriba o abajo, aleteando) · o.hang = colgado del ala. Un pato no tiene brazos: el ala es ancha, con las plumas
    abiertas en las puntas, y va por detrás de la cabeza y del sombrero (solo ocupa huecos vacíos). Se borra el ala de siempre. */

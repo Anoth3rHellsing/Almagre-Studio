@@ -169,7 +169,8 @@ function imEstufa(t, x, z, k = 1) { const R = 26, H = 64, iron = [52, 50, 52]; s
   cil3([x, -14, z], [x, -14 - H, z], R, iron, { shine: .5 }); cil3([x, -14 - H, z], [x, -20 - H, z], R + 3, [70, 66, 66]);
   if (z - R - CAM.z > 14) { const s = PS(z - R), a1 = PJ(x - 12, -30, z - R - 1), b1 = PJ(x + 12, -48, z - R - 1), fl = .8 + .2 * Math.sin(t * 7) * Math.sin(t * 2.3); ctx.fillStyle = 'rgb(30,28,30)'; ctx.fillRect(a1[0] - 2 * s, b1[1] - 2 * s, b1[0] - a1[0] + 4 * s, a1[1] - b1[1] + 4 * s);
     ctx.fillStyle = k > .02 ? `rgba(255,${120 + 60 * fl},40,${.85 * k})` : 'rgb(40,36,36)'; ctx.fillRect(a1[0], b1[1], b1[0] - a1[0], a1[1] - b1[1]); ctx.fillStyle = 'rgba(30,28,30,.8)'; for (let i = 1; i < 4; i++) ctx.fillRect(a1[0] + (b1[0] - a1[0]) * i / 4 - .8 * s, b1[1], 1.6 * s, a1[1] - b1[1]);
-    if (k > .02) LGT((a1[0] + b1[0]) / 2, a1[1], 90 * s, '255,150,70', .35 * k * fl); }
+    /* el resplandor de la brasa, pintado aquí mismo en un rectángulo pequeño: con LGT, de día, encendía la capa de luces entera solo por ella (+4 ms) */
+    if (k > .02) { const cx = (a1[0] + b1[0]) / 2, cy = a1[1], R = 70 * s, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, `rgba(255,150,70,${.28 * k * fl})`); g.addColorStop(1, 'rgba(255,150,70,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R); ctx.restore(); } }
   /* el crisol con el plomo (un espejo gris que brilla) y el cazo de colar apoyado */ cil3([x, -20 - H, z], [x, -36 - H, z], 13, [90, 86, 84], { shine: .7 }); { const p = PJ(x, -36 - H, z), s = PS(z); ctx.fillStyle = 'rgb(176,180,188)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 11 * s, 3 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.ellipse(p[0] - 3 * s, p[1] - .6 * s, 4 * s, 1 * s, 0, 0, TAU); ctx.fill(); }
   cil3([x + 8, -38 - H, z], [x + 34, -52 - H, z - 6], 1.4, [60, 58, 60]);
   /* el tubo: sube, codo y entra en la pared */ cil3([x, -20 - H, z + 10], [x, -IM.HT + 60, z + 10], 7, [44, 42, 44]); cil3([x, -IM.HT + 60, z + 10], [x, -IM.HT + 60, IM.Z1], 7, [44, 42, 44]);
@@ -178,7 +179,7 @@ function imEstufa(t, x, z, k = 1) { const R = 26, H = 64, iron = [52, 50, 52]; s
 function imSolSuelo(o) { const [d0, d1, dh] = IM.DOOR, [w0, w1, wt, wb] = IM.WIN, Z = IM.Z1, K = 520 / 330, DX = -240 / 330, a = o.a ?? 1, q = (x, h) => [x + DX * h, -.3, Z - K * h];
   ctx.save();   /* mezcla normal (sin GPU, un relleno en screen cuesta como la pantalla entera) */
   for (const [x0, x1, hb, ht, al] of [[w0 + 10, w1 - 10, -wb, -wt, .2], [d0 + 6, d1 - 6, 6, -dh - 4, .14]]) { const P = poly3([q(x0, hb), q(x1, hb), q(x1, ht), q(x0, ht)]); if (!P) continue;
-    const A = PJ(...q((x0 + x1) / 2, hb)), B = PJ(...q((x0 + x1) / 2, ht)), g = ctx.createLinearGradient(A[0], A[1], B[0], B[1]); g.addColorStop(0, `rgba(255,226,170,${al * a})`); g.addColorStop(1, `rgba(255,226,170,${al * a * .35})`); ctx.fillStyle = g; ctx.fill(P); }
+    ctx.fillStyle = `rgba(255,226,170,${al * a * .7})`; ctx.fill(P); }   /* color liso: con la cámara encima, el degradado costaba 2 ms */
   ctx.restore(); }
 /* los personajes en la imprenta: el decorado está a escala humana y el elenco es pequeño, así que aquí van a ×1,6 (con su sombra) */
 const IMK = 1.6;
@@ -224,7 +225,7 @@ function drawImprentaMO(t, o = {}) {
   put(IM.LAMP.z, () => imLampara(t, o));
   { const n = o.pliegos | 0; if (n) { put(IM.LINES[0], () => imPliegos(t, IM.LINES[0], n, 1)); put(IM.LINES[1], () => imPliegos(t, IM.LINES[1], n - 9, 0)); } }
   if (o.items) o.items(put, t);
-  /* el polvo que flota en el sol del escaparate */ if (luz === 'dia') polvoSala(t, { x0: -300, x1: 700, y0: -380, y1: -10, z0: 700, z1: 1300 }, { n: 140, seed: 62, bright: .9, dim: .05 });
+  /* el polvo que flota en el sol del escaparate */ if (luz === 'dia') polvoSala(t, { x0: -300, x1: 700, y0: -380, y1: -10, z0: 700, z1: 1300 }, { n: 80, seed: 62, bright: .9, dim: .05 });
   flush();
   /* de día: la luz que entra por el escaparate y el polvo que brilla en ella */
   if (luz === 'dia') { godRays(t, [[w0 + 80, Z - 20, 150, 0], [w0 + 260, Z - 20, 170, 1.3], [w0 + 430, Z - 20, 120, 2.6]], { a: .035, dx: -240, dz: 520, y0: wt }); }

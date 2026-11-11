@@ -39,7 +39,21 @@ function prcShingles(old) {
 function prcSnow() {
   const T = tex(900, 900, .8), g = T.g, r = mulberry32(7121); g.fillStyle = 'rgb(236,240,248)'; g.fillRect(0, 0, 900, 900);
   for (let i = 0; i < 60; i++) { const x = r() * 900, y = r() * 900, rr = 40 + r() * 120, rg = g.createRadialGradient(x, y, 0, x, y, rr); rg.addColorStop(0, `rgba(${r() < .5 ? '190,204,232' : '255,255,255'},.5)`); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+  /* las ondas que deja el viento (cresta blanca, sombra azul) */
+  g.lineCap = 'round'; for (let i = 0; i < 70; i++) { const x = r() * 900, y = r() * 900, L = 60 + r() * 160, b = (r() - .5) * 30; g.lineWidth = 3 + r() * 3; g.strokeStyle = 'rgba(150,170,214,.2)'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + L / 2, y + b, x + L, y); g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(x, y - 2.5); g.quadraticCurveTo(x + L / 2, y + b - 2.5, x + L, y - 2.5); g.stroke(); }
   for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '170,186,220'},${.3 + r() * .4})`; g.fillRect(r() * 900, r() * 900, 1.4, 1.4); }
+  return T;
+}
+/* el camino pisado en la nieve del jardín (x −500…400, z 250…1150): de la escalera hacia el pueblo y un desvío al farol; huellas de bota y la nieve apretada */
+function prcHuellas() {
+  const w = 900, h = 900, T = tex(w, h, .6), g = T.g, r = mulberry32(7122), U_ = x => x + 500, V_ = z => 1150 - z;
+  const paths = [[[0, 1130], [20, 950], [-30, 700], [10, 400], [0, 250]], [[-20, 1000], [-200, 1040], [-330, 1060]], [[30, 1120], [160, 900], [380, 700]]];
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [k, P] of paths.entries()) { for (const [lw, col] of [[k ? 70 : 120, 'rgba(176,190,222,.35)'], [k ? 34 : 60, 'rgba(160,170,196,.3)']]) { g.lineWidth = lw; g.strokeStyle = col; g.beginPath(); P.forEach(([x, z], i) => i ? g.lineTo(U_(x), V_(z)) : g.moveTo(U_(x), V_(z))); g.stroke(); }
+    for (let s = 0; s < P.length - 1; s++) { const [ax, az] = P[s], [bx, bz] = P[s + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, n = Math.floor(L / 30);
+      for (let i = 0; i < n; i++) { const u = i / n, sd = i % 2 ? 1 : -1, ln = k ? 0 : (r() - .5) * 30, x = U_(ax + (bx - ax) * u - uz * (sd * 8 + ln)), y = V_(az + (bz - az) * u + ux * (sd * 8 + ln)); g.save(); g.translate(x, y); g.rotate(Math.atan2(-uz, ux) + PI / 2 + (r() - .5) * .3);
+        g.fillStyle = 'rgba(110,126,170,.42)'; g.beginPath(); g.ellipse(0, -2, 4.5, 6, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(0, 6.5, 3.6, 3.6, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-1.5, -4, 2, 3, 0, 0, TAU); g.fill(); g.restore(); } } }
+  const fade = g.createLinearGradient(0, 0, 0, h); fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(.85, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = fade; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
   return T;
 }
 /* un árbol de jardín: ramas recursivas; kind 'bare' (invierno), 'bloom' (primavera: flores rosas), 'leaf' (verano) */
@@ -71,7 +85,8 @@ function porchePaint() {
   PRX.deck = matWood(1300, 250, { seed: 7151, c: [176, 140, 100], plank: 14, scratch: 50 }); texShade(PRX.deck, [90, 70, 60], .12);
   PRX.deckOld = matWood(1300, 250, { seed: 7152, c: [130, 116, 100], plank: 14, scratch: 80 }); texShade(PRX.deckOld, [60, 56, 60], .25);
   PRX.grass = matGrass(1400, 1400, { seed: 7153, c: [96, 132, 70] }); PRX.yard = matGravel(500, 500, { seed: 7154, c: [150, 130, 100], edges: false, leaves: 4000 });
-  PRX.tree = { bare: prcTree('bare'), bloom: prcTree('bloom'), leaf: prcTree('leaf') }; PRX.village = prcVillage(); PRX.lattice = prcLattice();
+  PRX.tree = { bare: prcTree('bare'), bloom: prcTree('bloom'), leaf: prcTree('leaf') }; PRX.village = prcVillage(); PRX.lattice = prcLattice(); PRX.huellas = prcHuellas();
+  texDesgaste(PRX.siding[0], { seed: 7161, ao: [60, 0, 0, 0], aoA: .3, mugre: 70, mugreA: .3, regueros: 14, regY: 300, rozaduras: { y: 560, h: 30, n: 40 } }); texDesgaste(PRX.siding[1], { seed: 7162, ao: [80, 0, 0, 0], mugre: 110, mugreA: .45, manchas: 10 });
 }
 /* ---------- piezas vivas ---------- */
 /* el farol del juramento: poste de hierro, farol de cuatro cristales; k encendido, burst (0…1) estalla */
@@ -87,7 +102,9 @@ function prcLamp(t, o) {
   ctx.strokeStyle = 'rgb(36,34,38)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.strokeRect(...gl); ctx.beginPath(); ctx.moveTo(c[0], gl[1]); ctx.lineTo(c[0], gl[1] + gl[3]); ctx.stroke();
   ctx.fillStyle = 'rgb(36,34,38)'; ctx.beginPath(); ctx.moveTo(c[0] - 20 * s, gl[1]); ctx.lineTo(c[0], gl[1] - 16 * s); ctx.lineTo(c[0] + 20 * s, gl[1]); ctx.closePath(); ctx.fill(); ctx.fillRect(c[0] - 3 * s, gl[1] - 24 * s, 6 * s, 8 * s);
   if ((o.snow ?? 0) > .05) { ctx.fillStyle = 'rgba(244,248,255,.95)'; ctx.beginPath(); ctx.ellipse(c[0], gl[1] - 10 * s, 18 * s * o.snow, 6 * s, 0, PI, TAU); ctx.fill(); }
-  if (k > .02 && bu < .5) { LGT(c[0], c[1], 380 * s, '255,200,120', .6 * k); LGT(c[0], c[1] + 200 * s, 220 * s, '255,190,110', .3 * k); LGF(c[0], c[1], 50 * s, '255,236,190', .45 * k); }
+  if (k > .02 && bu < .5) { LGT(c[0], c[1], 380 * s, '255,200,120', .6 * k); LGT(c[0], c[1] + 200 * s, 220 * s, '255,190,110', .3 * k); LGF(c[0], c[1], 50 * s, '255,236,190', .45 * k);
+    /* el charco de luz del farol en el suelo (después del velo, como lo que brilla) */
+    if (L.z - CAM.z > 40) EMIT.push(() => { const g0 = PJ(L.x, -.5, L.z), rx = 300 * s, ry = rx * clamp(Math.abs(CAM.y) / Math.max(60, L.z - CAM.z), .08, .6); if (g0[0] + rx < -SW / 2 || g0[0] - rx > SW / 2) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(g0[0], g0[1]); ctx.scale(1, ry / rx); const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(255,190,110,${.32 * k})`); gr.addColorStop(.5, `rgba(255,170,90,${.12 * k})`); gr.addColorStop(1, 'rgba(255,170,90,0)'); ctx.fillStyle = gr; ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore(); }); }
   if (bu > 0 && bu < 1) { LGF(c[0], c[1], 400 * s * (1 - bu), '255,240,200', 1.2 * (1 - bu)); for (let i = 0; i < 16; i++) { const an = hsh(i, 1) * TAU, d = bu * (60 + hsh(i, 2) * 140) * s; ctx.fillStyle = `rgba(220,236,250,${1 - bu})`; ctx.fillRect(c[0] + Math.cos(an) * d, c[1] + Math.sin(an) * d + bu * bu * 80 * s, 3 * s, 3 * s); } }
 }
 /* una ventana de la fachada (z de la pared): vidrio, cortinas, contraventanas; lit 0…1; old 0…1 (tablas clavadas) */
@@ -97,7 +114,10 @@ function prcWindow(t, x0, x1, o, night) {
     ctx.fillStyle = g; ctx.fillRect(a[0], a[1], w, h);
     ctx.fillStyle = lit > .02 ? 'rgba(200,80,70,.8)' : 'rgba(120,60,60,.6)'; ctx.fillRect(a[0], a[1], w * .2, h); ctx.fillRect(b[0] - w * .2, a[1], w * .2, h);
     ctx.strokeStyle = 'rgb(240,236,226)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.strokeRect(a[0], a[1], w, h); ctx.beginPath(); ctx.moveTo(a[0] + w / 2, a[1]); ctx.lineTo(a[0] + w / 2, b[1]); ctx.moveTo(a[0], a[1] + h / 2); ctx.lineTo(b[0], a[1] + h / 2); ctx.stroke(); };
-  if (old < .5) { pane(); if (lit > .02 && night > .2) { EMIT.push(pane); LGT(a[0] + w / 2, a[1] + h / 2, w * 1.6, '255,190,110', .45 * lit); } }
+  if (old < .5) { pane(); if (lit > .02 && night > .2) { EMIT.push(pane); LGT(a[0] + w / 2, a[1] + h / 2, w * 1.6, '255,190,110', .45 * lit);
+      /* la luz de la ventana tendida en la tarima */
+      EMIT.push(() => { const P = poly3([[x0, PRC.DECK - .5, PRC.Z - 2], [x1, PRC.DECK - .5, PRC.Z - 2], [x1 + 60, PRC.DECK - .5, PRC.DZ + 30], [x0 - 60, PRC.DECK - .5, PRC.DZ + 30]]); if (!P) return; const p = PJ((x0 + x1) / 2, PRC.DECK, PRC.Z), q = PJ((x0 + x1) / 2, PRC.DECK, PRC.DZ + 30), gr = ctx.createLinearGradient(p[0], p[1], q[0], q[1]); gr.addColorStop(0, `rgba(255,190,110,${.28 * lit})`); gr.addColorStop(1, 'rgba(255,190,110,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fill(P); ctx.restore(); }); }
+    else reflejoVidrio([[x0, y0, z - 1], [x1, y0, z - 1], [x1, y1, z - 1], [x0, y1, z - 1]], { sky: [214, 226, 240], a: .55 }); }
   else { ctx.fillStyle = 'rgb(26,24,30)'; ctx.fillRect(a[0], a[1], w, h); ctx.strokeStyle = 'rgb(200,196,186)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.strokeRect(a[0], a[1], w, h); }
   for (const sd of [-1, 1]) { const sx = sd < 0 ? a[0] - w * .34 : b[0] + 2 * s; ctx.fillStyle = cssc(mixc([60, 100, 130], [90, 96, 100], old)); ctx.fillRect(sx, a[1] - 4 * s, w * .32, h + 8 * s); ctx.fillStyle = 'rgba(0,0,0,.25)'; for (let k = 1; k < 8; k++) ctx.fillRect(sx + 3 * s, a[1] + k * h / 8, w * .32 - 6 * s, 1.5 * s); }
   if (old > .02) { ctx.globalAlpha = old; for (const [dy, rot] of [[.25, .12], [.55, -.08], [.8, .05]]) { ctx.save(); ctx.translate(a[0] + w / 2, a[1] + h * dy); ctx.rotate(rot); ctx.fillStyle = 'rgb(130,110,90)'; ctx.fillRect(-w * .62, -9 * s, w * 1.24, 18 * s); ctx.fillStyle = 'rgba(60,46,36,.6)'; ctx.fillRect(-w * .62, 7 * s, w * 1.24, 2 * s); ctx.fillStyle = 'rgb(60,60,64)'; for (const ex of [-.52, .52]) { ctx.beginPath(); ctx.arc(ex * w, 0, 2 * s, 0, TAU); ctx.fill(); } ctx.restore(); } ctx.globalAlpha = 1; }
@@ -121,7 +141,8 @@ function drawPorche(t, o = {}) {
     EMIT.push(() => { const M = ctx.getTransform(); ctx.fillStyle = `rgba(255,206,130,${Math.min(1, (L.night - .3) * 1.3)})`;
       for (const p of list) { const d = M.transformPoint(new DOMPoint(p[0], p[1])); if (polys.some(P => ctx.isPointInPath(P, d.x, d.y))) continue; ctx.fillRect(p[0] - 15 * s, p[1] - 20 * s, 30 * s, 40 * s); } }); }
   for (let k = Math.floor((CAM.x - 8000) / 1400); k * 1400 < CAM.x + 8000; k++) hplane(PRX.grass, k * 1400, k * 1400 + 1400, 0, 5200, 0);
-  if (snow > .01) { ctx.globalAlpha = snow; for (let k = Math.floor((CAM.x - 8000) / 900); k * 900 < CAM.x + 8000; k++) hplane(PRX.snow, k * 900, k * 900 + 900, 0, 5200, -.3); ctx.globalAlpha = 1; }
+  if (snow > .01) { ctx.globalAlpha = snow; for (let k = Math.floor((CAM.x - 8000) / 900); k * 900 < CAM.x + 8000; k++) hplane(PRX.snow, k * 900, k * 900 + 900, 0, 5200, -.3); if (PRX.huellas) hplane(PRX.huellas, -500, 400, 250, 1150, -.4); ctx.globalAlpha = 1; }
+  else if (season !== 'invierno') for (const sx of [-1, 1]) put(1110, () => hierbaViento(t, sx < 0 ? -940 : 130, sx < 0 ? -130 : 940, 1110, { n: 16, h: 16, dz: 20, seed: sx + 3 }));
   /* el sendero de losas hasta la escalera */
   for (let i = 0; i < 6; i++) { const z = 1090 - i * 120, x = Math.sin(i * .9) * 30; put(z + 30, () => { const P = poly3(Array.from({ length: 12 }, (_, j) => { const a = j / 12 * TAU; return [x + Math.cos(a) * 58, -.6, z + Math.sin(a) * 34]; })); if (P) { ctx.fillStyle = cssc(mixc([150, 146, 140], [226, 232, 244], snow * .8)); ctx.fill(P); ctx.strokeStyle = 'rgba(60,56,60,.35)'; ctx.lineWidth = 1; ctx.stroke(P); } }); }
   /* las vallas de estacas */
@@ -144,6 +165,8 @@ function drawPorche(t, o = {}) {
     ctx.beginPath(); ctx.moveTo(ob[0] - 46 * s, ob[1]); ctx.lineTo(ob[0] + 46 * s, ob[1]); ctx.moveTo(ob[0], ob[1] - 46 * s); ctx.lineTo(ob[0], ob[1] + 46 * s); ctx.stroke(); }
   /* ventanas y puerta */
   for (const [x0, x1] of PRC.WINS) prcWindow(t, x0, x1, o, L.night);
+  /* la sombra del tejadillo del porche en la fachada */
+  { const a = PJ(0, -340, Z - 2), b = PJ(0, -170, Z - 2), P = poly3([[-X, -340, Z - 2], [X, -340, Z - 2], [X, -170, Z - 2], [-X, -170, Z - 2]]); if (P) { const gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(30,26,40,.42)'); gr.addColorStop(1, 'rgba(30,26,40,0)'); ctx.fillStyle = gr; ctx.fill(P); } }
   { const z = Z - 1, a = PJ(PRC.DOOR[0], -265, z), b = PJ(PRC.DOOR[1], PRC.DECK, z), s = PS(z), w = b[0] - a[0], hh = b[1] - a[1];
     ctx.fillStyle = 'rgb(240,236,226)'; ctx.fillRect(a[0] - 8 * s, a[1] - 8 * s, w + 16 * s, hh + 8 * s);
     if (old > .5) { ctx.fillStyle = 'rgb(16,14,20)'; ctx.fillRect(a[0], a[1], w, hh); ctx.fillStyle = 'rgb(96,70,60)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0] + w * .35, a[1] + 6 * s); ctx.lineTo(a[0] + w * .35, b[1] + 4 * s); ctx.lineTo(a[0], b[1]); ctx.fill(); }
@@ -154,6 +177,10 @@ function drawPorche(t, o = {}) {
   put(PRC.DZ + 2, () => { hplane(old > .5 ? PRX.deckOld : PRX.deck, -X - 10, X + 10, PRC.DZ, Z, PRC.DECK);
     if (snow > .05) { const P = poly3([[-X, PRC.DECK - .4, PRC.DZ + 60], [X, PRC.DECK - .4, PRC.DZ + 60], [X, PRC.DECK - .4, PRC.DZ], [-X, PRC.DECK - .4, PRC.DZ]]); if (P) { ctx.fillStyle = `rgba(240,244,252,${.85 * snow})`; ctx.fill(P); } }
     vplane(PRX.lattice, [-X - 10, PRC.DZ], [X + 10, PRC.DZ], PRC.DECK, 0); const a = PJ(-X - 10, PRC.DECK, PRC.DZ - 1), b = PJ(X + 10, PRC.DECK + 8, PRC.DZ - 1); ctx.fillStyle = cssc(mixc([236, 232, 222], [150, 146, 136], old)); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); });
+  /* lo que asienta el porche: la sombra al pie de la fachada sobre la tarima y la de la tarima en el suelo, con la nieve amontonada contra la celosía */
+  put(PRC.DZ + 1.9, () => rinconSombra([-X, Z], [X, Z], { y: PRC.DECK, h: 40, d: 70, a: .3 }));
+  put(PRC.DZ + 1.5, () => { rinconSombra([-X - 10, PRC.DZ], [X + 10, PRC.DZ], { h: 0, d: 60, a: .34 }); if (snow > .05) { const P = poly3([[-X - 10, -26 * snow, PRC.DZ - 1], [X + 10, -26 * snow, PRC.DZ - 1], [X + 10, .5, PRC.DZ - 1], [-X - 10, .5, PRC.DZ - 1]]); if (P) { const a = PJ(0, -26 * snow, PRC.DZ), b = PJ(0, 0, PRC.DZ), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(240,244,252,0)'); gr.addColorStop(.5, `rgba(240,244,252,${.85 * snow})`); gr.addColorStop(1, `rgba(244,248,255,${snow})`); ctx.fillStyle = gr; ctx.fill(P); } } });
+  put(PRC.STEPS.z0 + 2, () => sombraContacto(PRC.STEPS.x0, PRC.STEPS.x1, PRC.STEPS.z0, PRC.STEPS.z0 + 30, { r: 26, a: .4 }));
   for (let i = 0; i < 3; i++) { const z0 = PRC.STEPS.z0 + i * 40, y = -(i + 1) * 18; put(z0 + 1, () => { box3({ x0: PRC.STEPS.x0, x1: PRC.STEPS.x1, y0: y, y1: y + 18, z0, z1: PRC.STEPS.z1 }, { front: mixc([170, 136, 100], [120, 110, 100], old), top: snow > .3 ? mixc([236, 240, 248], [200, 200, 204], old * .3) : mixc([196, 160, 116], [146, 136, 124], old) }); }); }
   /* los postes, el tejadillo del porche y la barandilla */
   for (const x of PRC.POSTS) put(PRC.DZ + 5, () => { box3({ x0: x - 9, x1: x + 9, y0: -310, y1: PRC.DECK, z0: PRC.DZ + 6, z1: PRC.DZ + 24 }, { front: mixc([240, 236, 226], [150, 146, 136], old), left: mixc([200, 196, 186], [120, 116, 110], old), right: mixc([200, 196, 186], [120, 116, 110], old) }); });
@@ -171,7 +198,7 @@ function drawPorche(t, o = {}) {
     box3({ x0: b0, x1: b1, y0: y - 46, y1: y - 40, z0: z - 30, z1: z + 20 }, { front: [140, 96, 64], top: [176, 126, 84] }); box3({ x0: b0, x1: b1, y0: y - 96, y1: y - 46, z0: z + 16, z1: z + 22 }, { front: [150, 104, 70] });
     for (const x of [b0 + 8, b1 - 8]) { const a = PJ(x, y - 40, z - 26), c = PJ(x, y, z - 26); ctx.strokeStyle = 'rgb(110,76,50)'; ctx.lineWidth = Math.max(1, 5 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
     const cu = PJ(b0 + 60, y - 58, z - 4), s = PS(z); ctx.fillStyle = 'rgb(214,86,80)'; ctx.beginPath(); ctx.ellipse(cu[0], cu[1], 26 * s, 13 * s, -.1, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(cu[0] - 20 * s, cu[1] - 2 * s, 40 * s, 3 * s); });
-  for (const x of [-130, 130]) put(1470, () => { if (old > .5 && x > 0) return; const p = PJ(x, PRC.DECK, 1470), s = PS(1470); ctx.fillStyle = old > .5 ? 'rgb(110,90,80)' : 'rgb(190,100,66)'; ctx.beginPath(); ctx.moveTo(p[0] - 17 * s, p[1] - 34 * s); ctx.lineTo(p[0] + 17 * s, p[1] - 34 * s); ctx.lineTo(p[0] + 12 * s, p[1]); ctx.lineTo(p[0] - 12 * s, p[1]); ctx.fill();
+  for (const x of [-130, 130]) put(1470, () => { if (old > .5 && x > 0) return; sombraContacto(x - 14, x + 14, 1460, 1480, { y: PRC.DECK, round: true, r: 10, a: .4 }); const p = PJ(x, PRC.DECK, 1470), s = PS(1470); ctx.fillStyle = old > .5 ? 'rgb(110,90,80)' : 'rgb(190,100,66)'; ctx.beginPath(); ctx.moveTo(p[0] - 17 * s, p[1] - 34 * s); ctx.lineTo(p[0] + 17 * s, p[1] - 34 * s); ctx.lineTo(p[0] + 12 * s, p[1]); ctx.lineTo(p[0] - 12 * s, p[1]); ctx.fill();
     const fl = season === 'primavera' ? [[250, 120, 150], [250, 220, 90], [180, 120, 230]] : season === 'verano' ? [[250, 90, 70], [250, 200, 80]] : null;
     if (old > .5) { ctx.strokeStyle = 'rgb(96,80,60)'; ctx.lineWidth = Math.max(1, 1.5 * s); for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(p[0] + (k - 1.5) * 5 * s, p[1] - 34 * s); ctx.lineTo(p[0] + (k - 1.5) * 9 * s, p[1] - 60 * s); ctx.stroke(); } return; }
     for (let k = 0; k < 9; k++) { const a = k / 9 * PI, q = [p[0] + Math.cos(a) * 18 * s, p[1] - 40 * s - Math.sin(a) * 18 * s]; ctx.fillStyle = fl ? cssc(fl[k % fl.length]) : (snow > .3 ? 'rgb(230,236,244)' : 'rgb(70,110,70)'); ctx.beginPath(); ctx.arc(q[0], q[1], 7 * s, 0, TAU); ctx.fill(); }
