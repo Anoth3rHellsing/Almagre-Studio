@@ -70,6 +70,7 @@ function sceneArtabanRR(t) { T_TP = t; SOL.on = 0; const S = RRART, P = ARTP_RR,
   const DT = S.dedal, [CX, CZ] = P.CONDE, D0 = S.gustoE - .62, du = seg(t, D0, D0 + .55), dOrg = [SX - 34, pazY + 34, SZ - 12], lever = seg(t, DT - .3, DT - .1) * (1 - seg(t, DT + .6, DT + .85)), CH0 = DT - .22, CUT = DT + 1.3,
     lleno = seg(t, DT + .3, DT + 1.1), sorbo = sm(seg(t, DT + 2.0, DT + 2.35)) * (1 - sm(seg(t, DT + 2.95, DT + 3.25))), bebido = seg(t, DT + 2.35, DT + 2.9);
   const dedalP = t < D0 ? null : du < 1 ? [lerp(dOrg[0], P.DEDAL[0], du), lerp(dOrg[1], PY, du * du) + Math.sin(du * PI) * 22, lerp(dOrg[2], P.DEDAL[1], du)] : [lerp(P.DEDAL[0], RX + 12, sorbo), PY + sorbo * 6.5 + Math.abs(Math.sin((t - D0 - .55) * 20)) * 2 * Math.exp(-(t - D0 - .55) * 8), P.DEDAL[1]];
+  let reyF = null;
   /* --- los planos --- */
   const wide = cEnc(0, 800, .8, -110, 130, -330, -215), medio = cEnc(60, 790, 4.2, -90, 40, 300, -82), dos = cEnc(120, 790, 6.9, -(PY + 40), 30, 340, -(PY + 22)),
     reyCU = cuTP('rey', RX, RZ, 1.2, { y: PY, d: 320 }), reyM = cuTP('rey', RX - 6, RZ, .85, { y: PY, d: 320 }), pazCU = cEnc(SX - 4, SZ, 4.2, -(pazY + 46), 50, SZ - 360, -(pazY + 56)),
@@ -82,14 +83,14 @@ function sceneArtabanRR(t) { T_TP = t; SOL.on = 0; const S = RRART, P = ARTP_RR,
     [S.todos2, t2 => camKeys(t2, [[S.todos2, dos], [S.tic, push(dos, 1.07)]])], [S.tic, t2 => camKeys(t2, [[S.tic, relojC], [S.feliz, push(relojC, 1.08)]])], [S.feliz, prosCU], [S.vela, t2 => camKeys(t2, [[S.vela, velaC], [S.conde, push(velaC, 1.07)]])], [S.conde, reyCU], [S.gusto, condeCU],
     [D0 - .1, tresC], [CUT, t2 => camKeys(t2, [[CUT, push(dedalCU, .94)], [S.END, dedalCU]])]]));
   fill('#000');
-  plazaRR(t, { dia: 'noche', parado: false, hour: artHoraRR(t, S), night: .8, lit: .7, decretos: 0, rejilla: 0, cajones: 0, silla: null, items: put_ => {
+  plazaRR(t, { dia: 'noche', parado: false, hour: artHoraRR(t, S), night: .72, lit: .7, decretos: 0, rejilla: 0, cajones: 0, silla: null, items: put_ => {
     /* Doña Paz en la silla, vuelta hacia el Rey */
     const pf = { talk: hablaTP('paz', t), blink: blinkAt(t, 9), sad: win(t, S.sesenta, S.undia), happy: (win(t, S.mejor, S.acabara) || t > S.vuelven) && !win(t, CH0, CUT), wide: win(t, CH0, CUT) };
     finSillaRR(t, put_, SX, SZ, { dir: -1, noche: true }, pf);
     if (typeof cojinesRR === 'function') P.COJINES.forEach(([x, z]) => put_(z - 10, () => cojinesRR(x, 0, z, 1, 1)));
     /* el Rey, de pie en el pretil; delante de él, el haba y, al final, el dedal */
-    const rf = { sad: t < S.vuelven, happy: win(t, S.todos2 - .3, S.conde) || t > CUT, wide: win(t, hb2 - .1, S.pagar) || win(t, S.elano, S.lasdos) || win(t, DT - .1, CUT), blush: t > S.porfavor + .9 && t < DT + 2.2 };
-    vecTP(put_, t, 'rey', rf, RX, RZ, { y: PY, flip: win(t, S.haba, S.elano), shadow: false });
+    const rf = { blink: blinkAt(t, RX * .013 + RZ * .007), talk: hablaTP('rey', t), sad: t < S.vuelven, happy: win(t, S.todos2 - .3, S.conde) || t > CUT, wide: win(t, hb2 - .1, S.pagar) || win(t, S.elano, S.lasdos) || win(t, DT - .1, CUT), blush: t > S.porfavor + .9 && t < DT + 2.2 };
+    reyF = rf; vecTP(put_, t, 'rey', rf, RX, RZ, { y: PY, flip: win(t, S.haba, S.elano), shadow: false });
     if (habaP) put_(habaP[2] - .2, () => artHabaRR(habaP[0], habaP[1], habaP[2], 1.5, { brillo: win(t, hb2, hb2 + .5) ? 1 - (t - hb2) / .5 : 0 }));
     if (dedalP) put_(dedalP[2] - .2, () => { artDedalRR(dedalP[0], dedalP[1], dedalP[2], 1.3, { lleno: lleno * (1 - .6 * bebido) }); if (du > 0 && du < 1) { const p = PJ(dedalP[0], -dedalP[1] - 2, dedalP[2]); LGF(p[0], p[1], 9 * PS(dedalP[2]), '230,240,255', .5); } });
     /* Ramiro, seco y con gabardina, de pie en el pretil */
@@ -114,18 +115,19 @@ function sceneArtabanRR(t) { T_TP = t; SOL.on = 0; const S = RRART, P = ARTP_RR,
     finGenteRR(put_, t, P.GENTE, { bote: fiesta, f: { happy: t > S.vuelven } });
     vecTP(put_, t, 'lola', { happy: true, phones: true }, ...P.LOLA, { flip: false, after: () => { if (typeof radioTP === 'function') radioTP(t, P.LOLA[0] + 50, 0, P.LOLA[1] - 2, 1.3, 1); } });
   }, fx: () => artLuzRR(1) });
+  /* la porcelana no se apaga con la noche: el Rey (y su dedal) se repasan por encima del velo, para que se le vea la cara */
+  if (reyF && ELENCO.rey) { pxDraw('rey', reyF, RX, PY, RZ, { a: .66, flip: win(t, S.haba, S.elano) }); if (dedalP && du >= 1) artDedalRR(dedalP[0], dedalP[1], dedalP[2], 1.3, { lleno: lleno * (1 - .6 * bebido) }); }
   if (lit > 0 && t < S.conde && typeof confeti === 'function') confeti(t, TV, { n: 46, spread: 1.2 });
   if (win(t, S.tic, S.feliz)) ono('TIC', t, S.tic + .9, 150, 1700, 1790, '#fff2c8', .9);
-  postFx(t, { tone: [220, 220, 240], vig: .6 }); fadeTo('#000', Math.max(corteFinRR(t, S.tic), corteFinRR(t, S.feliz)) * .7); fadesFinRR(t, S, 1.0, .7); }
+  postFx(t, { tone: [255, 240, 218], vig: .55 }); fadeTo('#000', Math.max(corteFinRR(t, S.tic), corteFinRR(t, S.feliz)) * .7); fadesFinRR(t, S, 1.0, .7); }
 /* =====================================================================
    SIETE DE ENERO · la plaza, por fin. SILLA LIBRE.
    ===================================================================== */
 const EPIP_RR = { SILLA: [196, 780], PLACA: [124, 0, 764], PROS: [360, 700], TITO: [16, 660], CONDE: [-300, 930], LINA: [600, 540], RAM: [730, 580], ROSA: [860, 560], NINOS: ['pipa', 'bruno', 'fermin', 'patitoKF'],
   GENTE: [['severino', -900, 540], ['hortensia', -420, 500], ['teo', -700, 440], ['valeria', -830, 470], ['tarifa', -620, 872], ['clemencia', 1350, 720], ['botones', 1420, 830], ['capitan', -1020, 730]], BEIGE: [-1180, 900] };
 /* la placa de latón en su pie, junto a la silla (placaSillaRR si existe; si no, una propia) */
-function epiPlacaRR(x, y, z, k = 1) { if (z - CAM.z < 15) return; const s = PS(z) * k, b = PJ(x, 0, z), a = PJ(x, -58 * k, z); ctx.save();
+function epiPlacaRR(x, y, z, k = 1) { if (z - CAM.z < 20) return; if (typeof placaSillaRR === 'function') return placaSillaRR(x, 58 * k + y, z, k, { pie: true }); const s = PS(z) * k, b = PJ(x, 0, z), a = PJ(x, -58 * k, z); ctx.save();
   ctx.strokeStyle = 'rgb(60,44,30)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.stroke(); ctx.fillStyle = 'rgb(50,36,26)'; ctx.beginPath(); ctx.ellipse(b[0], b[1], 9 * s, 2.6 * s, 0, 0, TAU); ctx.fill();
-  if (typeof placaSillaRR === 'function') { ctx.restore(); return placaSillaRR(x, 58 * k + y, z, k); }
   ctx.translate(a[0], a[1]); ctx.fillStyle = 'rgb(120,86,36)'; ctx.fillRect(-26 * s, -19 * s, 52 * s, 30 * s); ctx.fillStyle = 'rgb(216,176,86)'; ctx.fillRect(-24 * s, -17 * s, 48 * s, 26 * s); ctx.fillStyle = 'rgba(255,240,190,.5)'; ctx.fillRect(-24 * s, -17 * s, 48 * s, 3 * s);
   ctx.fillStyle = 'rgb(58,38,18)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 ${Math.max(3, 9.5 * s)}px "Cinzel", serif`; ctx.fillText('SILLA LIBRE', 0, -7 * s); ctx.font = `${Math.max(2, 4.6 * s)}px "Cinzel", serif`; ctx.fillText('de quien esté cansado', 0, 3 * s);
   ctx.fillStyle = 'rgb(120,86,36)'; for (const [dx, dy] of [[-21, -14], [21, -14], [-21, 6], [21, 6]]) { ctx.beginPath(); ctx.arc(dx * s, dy * s, 1 * s, 0, TAU); ctx.fill(); } ctx.restore(); }

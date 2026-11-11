@@ -432,7 +432,8 @@ function torArribaRR(t, S) { const E = torERR(), Q = TOR_RR, CY = E.cornisa.y, z
   const o = { h, m, vertigo: sm(seg(t, suelta - .1, suelta + .35)) * .8, items };
   if (typeof drawEsferaRR === 'function') drawEsferaRR(t, o); else torEsferaProvRR(t, o);
   if (enMisa) POS.rey = 0;   /* en el general, la caja abajo: arriba taparía a Ramiro colgado de las doce */
-  postFx(t, { tone: [206, 212, 255], vig: .6 }); }
+  /* tono casi neutro: la esfera va pintada cálida y la noche ya está horneada en el decorado */
+  postFx(t, { tone: [240, 236, 246], vig: .6 }); }
 function sceneTorreRR(t) { T_TP = t; SOL.on = 0; const S = RRTOR, arriba = (t >= S.esfera && t < S.nofe) || (t >= S.baje && t < S.cae) || (t >= S.cae + .98 && t < S.cae + 1.55);
   if (arriba) torArribaRR(t, S); else torAbajoRR(t, S);
   nocFadesRR(t, S, .8, .6); }

@@ -67,7 +67,7 @@ function cajSillaRR(t, put_, x, y, z, o = {}) { if (typeof sillaRR === 'function
 function sceneCajonRR(t) { T_TP = t; SOL.on = 0; const S = RRCAJ, P = CAJ_RR, M = CLB.MESA, [SX, SZ] = P.SILLA, [BX, BZ] = P.BEC;
   /* el cajoncito: tiembla, sale solo, y algo asoma */
   const abre = sm(seg(t, S.cajon + .55, S.cajon + 1.5)) * (1 - .92 * sm(seg(t, S.sube + .5, S.sube + 1.3))), zCaj = M.z - M.r + 3 - 21 * abre, asoma = sm(seg(t, S.cajon + 1.7, S.cajon + 2.15)), enCajon = t < S.sube + .2;
-  const foco = .55 * (1 - sm(seg(t, S.cajon + .1, S.cajon + .5))) * (t > S.cajon && t < S.cajon + .5 ? .55 + .45 * Math.sin(t * 61) : 1);
+  const foco = lerp(.6, .26, sm(seg(t, S.cajon + .1, S.cajon + .5))) * (t > S.cajon && t < S.cajon + .5 ? .55 + .45 * Math.sin(t * 61) : 1);
   /* los cojines: el becario va a por la pila, la trae sobre la cabeza y los pone de uno en uno */
   const tc = S.cojines, echa = [tc + .75, tc + 1.15, tc + 1.55], nSilla = echa.filter(e => t >= e + .4).length, nMano = t >= tc - .1 ? 3 - echa.filter(e => t >= e).length : 0, cogida = t >= tc - .1;
   const B = rutaCB(t, [[S.dia + .05, P.BEC0[0], P.BEC0[1]], [S.dia + .4, BX, BZ], [S.tres + .2, BX, BZ], [S.tres + 1.0, P.COGE[0], P.COGE[1]], [tc, P.COGE[0], P.COGE[1]], [tc + .65, P.C1[0], P.C1[1]], [tc + 1.9, P.C1[0], P.C1[1]], [tc + 2.55, BX, BZ]]);
@@ -85,14 +85,14 @@ function sceneCajonRR(t) { T_TP = t; SOL.on = 0; const S = RRCAJ, P = CAJ_RR, M 
   /* los planos */
   const wide = cEnc(250, 900, .9, -150, 50, 100, -170), becM = cEnc(566, 640, 2.7, -72, 36, 200, -112), becCU0 = cuTP('becarioA', P.BEC0[0], P.BEC0[1], .8, { d: 300, dx: -34 }), becCU = cuTP('becarioA', BX, BZ, .8, { d: 300, dx: -30 }), becCU2 = cuTP('becarioA', BX, BZ, 1.0, { d: 260 }),
     cajM = cEnc(M.x + 14, 650, 5.2, -62, 30, 320, -93), cajCU = cEnc(M.x, 640, 9.5, -65, 10, 380, -84), cajXCU = cEnc(M.x, 640, 15, -68.5, 0, 420, -80),
-    subeC = cEnc(425, 640, 4.3, -40, 60, 235, -100), contra = iniCamRR(505, SZ, 4.4, -84, 30, 668, 292, -112, -60), reyM = n => iniCamRR(SX, SZ, 7.4, -(57 + 8 * n), 12, 640, 372, -(70 + 8 * n), 30), reyCU = n => iniCamRR(SX, SZ, 15, -(60.5 + 8 * n), 0, 610, 430, -(66 + 8 * n)), reyX = n => iniCamRR(SX, SZ, 24, -(61.5 + 8 * n), 0, 600, 450, -(65 + 8 * n)),
+    subeC = cEnc(410, 640, 4.3, -40, 60, 235, -100), contra = iniCamRR(505, SZ, 4.4, -84, 30, 668, 292, -112, -60), reyM = n => iniCamRR(SX, SZ, 7.4, -(57 + 8 * n), 12, 640, 372, -(70 + 8 * n), 30), reyCU = n => iniCamRR(SX, SZ, 15, -(60.5 + 8 * n), 0, 610, 430, -(66 + 8 * n)), reyX = n => iniCamRR(SX, SZ, 24, -(61.5 + 8 * n), 0, 600, 450, -(65 + 8 * n)),
     cojC = cEnc(492, 618, 3.2, -58, 50, 232, -106), patas = cEnc(SX - 80, SZ, 5.0, -30, 60, 330, -56), fin0 = cEnc(400, 640, 1.35, -90, 70, 40, -150), fin1 = cEnc(150, 640, 1.35, -90, 70, 40, -150);
   camSet(planoTP(t, [[S.A, t2 => iniKeysRR(t2, [[S.A, push(wide, .93)], [S.brillo, wide]])], [S.brillo, becM], [S.nadie, t2 => iniKeysRR(t2, [[S.nadie, becCU0], [S.cajon, push(becCU0, 1.06)]])], [S.cajon, t2 => iniKeysRR(t2, [[S.cajon, cajM], [S.dia, push(cajM, 1.12)]])],
     [S.dia, t2 => iniKeysRR(t2, [[S.dia, cajCU], [S.dos, push(cajCU, 1.06)]])], [S.dos, becCU2], [S.dos2, cajCU], [S.mio, t2 => iniKeysRR(t2, [[S.mio, cajCU], [S.mio + 1.2, cajXCU], [S.sube, push(cajXCU, 1.05)]])], [S.sube, subeC], [S.majestad, becCU2],
     [S.presa, t2 => iniKeysRR(t2, [[S.presa, reyM(0)], [S.unomismo, iniPushRR(reyM(0), 1.1)]])], [S.unomismo, reyCU(0)], [S.cojin, becCU], [S.tres, reyX(0)], [S.cojines, cojC], [S.come, t2 => iniKeysRR(t2, [[S.come, contra], [S.roscon, iniPushRR(contra, 1.06)]])], [S.roscon, becCU2],
     [S.dereyes, reyM(3)], [S.salga, t2 => iniKeysRR(t2, [[S.salga, reyCU(3)], [S.anda, iniPushRR(reyCU(3), 1.1)]])], [S.anda, patas], [tw - .25, t2 => iniKeysRR(t2, [[S.anda2E - .3, fin0], [S.END, fin1]])]]));
   fill('#000');
-  drawClubCB(t, { lamp: 1, barra: .12, silla: foco, sinCuarta: true, items: put_ => {
+  drawClubCB(t, { lamp: 1, barra: .6, silla: foco, sinCuarta: true, items: put_ => {
     /* la pila de cojines, en el asiento de la primera silla (hasta que el becario se la lleva) */ if (!cogida) put_(P.PILA[1] - 25, () => iniCojinesRR(P.PILA[0], 50, P.PILA[1], 3));
     /* la cuarta silla y lo que lleva encima */
     const R = cajSillaRR(t, put_, anda ? sx : SX, bote, anda ? sz : SZ, { dir: -1, cojines: nSilla, pano: false, foco, sombra: true, noche: anda, paso: anda ? dist / 55 : undefined, sentada: flex, tiembla: t > ta && t < ta + .4 ? 1 : 0 });
@@ -114,9 +114,11 @@ function sceneCajonRR(t) { T_TP = t; SOL.on = 0; const S = RRCAJ, P = CAJ_RR, M 
       else if (typeof panoManoCB === 'function' && !B.mueve && t < ta) panoManoCB('becarioA', fB, B.x, 0, B.z, limpia ? t : S.dia, { flip: true });
       if (t > S.dia && t < S.dia + 1.1) signoTP('becarioA', fB, B.x, susto, B.z, '!', pulsoTP(t, S.dia, S.dia + 1.1, .08, .3), '255,240,150', { flip: true });
       if (t > ta + .5 && t < S.anda2) signoTP('becarioA', fB, B.x, 0, B.z, '!', pulsoTP(t, ta + .5, S.anda2, .08, .3), '255,240,150', { flip: true }); } });
-  }, fx: () => { if (!K) return; const enSombra = K.caj ? asoma : 1; cajBrillosRR(t, K.x, K.y, K.z, { a: enSombra, mood, mira, blink: blinkAt(t, 9) && !habR, oro: K.caj ? .75 : 1 }); } });
+  }, fx: () => { /* la luz de relleno (el Club sin ella queda casi negro): un velo que levanta los negros, el resplandor cálido de la lámpara verde y un contraluz frío en la silla y el becario */
+    tint('20,18,34', 1, 'screen'); { const c = PJ(CLB.LAMP.x, -120, CLB.LAMP.z), s = PS(CLB.LAMP.z), q = PJ(anda ? sx : SX, -70, anda ? sz : SZ), s2 = PS(SZ), b = PJ(B.x, -34, B.z), sb = PS(B.z); LGT(c[0], c[1], Math.min(620, 520 * s), '255,222,170', .17 / Math.max(1, s / 1.4)); LGT(q[0], q[1], Math.min(420, 190 * s2), '190,186,255', .17 / Math.max(1, s2 / 2.2)); LGT(b[0], b[1], Math.min(320, 120 * sb), '200,200,255', .12 / Math.max(1, sb / 2.2)); }
+    if (!K) return; const enSombra = K.caj ? asoma : 1; cajBrillosRR(t, K.x, K.y, K.z, { a: enSombra, mood, mira, blink: blinkAt(t, 9) && !habR, oro: K.caj ? .75 : 1 }); } });
   if (t > S.cajon + .5 && t < S.cajon + 1.6) ono('ÑIIIC', t, S.cajon + .55, M.x + 40, 84, 640, '#d8d0b0', 1.0);
-  postFx(t, { tone: [200, 200, 222], vig: .78 }); iniFadesRR(t, S, 1.2, .9); }
+  postFx(t, { tone: [238, 234, 248], vig: .5 }); iniFadesRR(t, S, 1.2, .9); }
 
 /* =====================================================================
    TÍTULOS · ROSCÓN ROYALE (12 s). Un guiño a las cabeceras de espías: el punto blanco que cruza la pantalla resulta ser el mantel visto por
