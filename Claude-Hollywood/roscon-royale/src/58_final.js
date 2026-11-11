@@ -243,8 +243,9 @@ function sceneJuntaRR(t) { T_TP = t; SOL.on = 0; const S = RRJUN, P = JUNP_RR, m
         if (u >= 1) junCartaRR(dst[0], dst[1], dst[2], 13, (n - 1.5) * .22 + (j - 1.5) * .3, -1, 1, 1);
         else { const v = sm(u), x = lerp(mano[0], dst[0], v), y = lerp(mano[1], dst[1], v) + Math.sin(v * PI) * 34, z = lerp(mano[2], dst[2], v), sp = Math.cos(u * PI * 3); junCartaRR(x, y, z, 14, u * 5 + j, sp > 0 ? -1 : (j + n) % 4, sp, v * v * .9); } } });
       if (t > fin) put_(MZ - 24, () => ono('¡MUS!', t, fin, MX, 170, MZ - 24, '#ffe6a0', 1.6)); }
-  }, fx: () => tint('64,60,82', mus ? .36 : .42) });
-  postFx(t, { tone: mus ? [236, 220, 196] : [190, 186, 210], vig: .8 }); fadeTo('#000', corteFinRR(t, S.cartas, .22)); fadesFinRR(t, S, 1.0, .5); }
+  } });
+  /* la media luz va en el tono del postFx (un relleno en multiply a pantalla completa menos que con tint) */
+  postFx(t, { tone: mus ? [176, 164, 150] : [146, 142, 166], vig: .8 }); fadeTo('#000', corteFinRR(t, S.cartas, .22)); fadesFinRR(t, S, 1.0, .5); }
 /* =====================================================================
    EL CARTEL · la regla; la Torre Sinergia, que se apaga planta a planta. EN REJILLA NO MANDA NADIE.
    ===================================================================== */
