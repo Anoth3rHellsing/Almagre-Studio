@@ -73,6 +73,9 @@ Nuevos: el árbol de Navidad de la plaza (un pino de 9 m con adornos de papel, c
 - **Foley nuevo:** la cerilla que raspa (¡RASS!), el crepitar (ruido en ráfagas cortas), el rugido del Incendio (ruido marrón grave que respira), la llamarada (whoosh que sube), el ¡FUSS! de lo que prende, el TSSSS del agua sobre el fuego, el hielo que cruje y se abre, el chapuzón en agua helada, el cubo, la puerta de Caudal (¡CLONC!), la vela que se enciende (un soplo suave), las chimeneas, el viento de nieve.
 - Silencio de música desde el ¡CLONC! hasta «Una llama no se gasta por encender otra»; la cerilla que se apaga sin música.
 
+## El short
+`vive-y-deja-arder-short/` («¿Cuánto vive una cerilla?», ≈ 0:45, vertical 9:16, compuesto para el móvil, no recortado): el gancho (una cerilla raspa en la oscuridad con la pregunta), y cinco tramos de la película redibujados en vertical con su sonido y sus diálogos exactos: la Ribera («¿Sabes cuánto vive una cerilla, pato? Diez segundos»), Nochebuena (el árbol prende y se levanta el Incendio), el aire caliente del Barón, la vela de Teo («Una llama no se gasta por encender otra») y la Noche de las Velas. Cierra con el cartel, la vela con los ojos de Piloto y «Desde noviembre ya se siente diciembre». Los textos para publicar (título, descripción y capítulos del episodio y del short) están en `PUBLICAR.md`.
+
 ## Para el futuro
 - **Las burbujas son eternas.** «Nos queda el Club». El Conde Burbuja, el sifón de la Junta (guion y código en `las-burbujas-son-eternas/`, aplazado: hay que renumerarlo como episodio 29 y encajar su continuidad).
 - Piloto vive en el horno de Brasa y Bruma.

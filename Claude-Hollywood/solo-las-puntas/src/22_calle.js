@@ -9,17 +9,25 @@
 const CALLE = { ZF: 1000, ZV: 820, SHOP: { x0: 480, x1: 920, door: 700, h: 300 }, PARADERO: -500, LETRERO: 1080, POSTES: [-1500, -260, 1300, 2500] };
 const NP_CASAS = [[236, 196, 120], [214, 120, 96], [150, 190, 210], [240, 220, 170], [190, 160, 200], [170, 206, 160], [246, 238, 220], [230, 160, 120]];
 function callePaintCN() {
-  NPX.paredes = NP_CASAS.map((c, i) => { const T = matPlaster(200, 200, { seed: 860 + i, c, cracks: 1 }); texShade(T, '120,110,100', .15); return T; });
+  /* los muros de las casas: estuco pintado con su mugre (el polvo de la calle sube), los regueros que bajan del alero, manchas de humedad
+     y el zócalo más oscuro que se pinta a brocha cada pocos años */
+  NPX.paredes = NP_CASAS.map((c, i) => { const T = matPlaster(200, 200, { seed: 860 + i, c, cracks: 1 }); texShade(T, '120,110,100', .15);
+    const g = T.g; g.fillStyle = cssc(shc(c, -.28), .85); g.fillRect(0, 186, 200, 14); g.fillStyle = cssc(shc(c, -.4), .5); g.fillRect(0, 186, 200, .8);
+    return texDesgaste(T, { seed: 880 + i, ao: [14, 0, 0, 0], aoA: .35, mugre: 40, mugreA: .45, regueros: 7, regY: 0, manchas: 4, manchaR: 30, grano: .15 }); });
   NPX.vereda = matConcrete(1200, 400, { seed: 870 }); NPX.calzada = matAsphalt(1200, 500, { seed: 871 });
   const r = mulberry32(880); NPX.casasCN = [];
   for (let x = -2600; x < 2800; ) { let w = 260 + r() * 160; if (x >= CALLE.SHOP.x0 - 6 && x < CALLE.SHOP.x1 + 6) { x = CALLE.SHOP.x1 + 6; continue; } if (x < CALLE.SHOP.x0 && x + w > CALLE.SHOP.x0 - 6) w = CALLE.SHOP.x0 - 6 - x;
     NPX.casasCN.push({ x0: x, x1: x + w, h: 230 + r() * 80, c: Math.floor(r() * NP_CASAS.length), gate: r() < .6, win: 1 + Math.floor(r() * 2), roof: r() < .5 }); x += w + 6; }
 }
 /* una casa de un piso: muro, alero, ventana con reja, puerta o portón */
-function npCasaCN(Cs, z) { const { x0, x1, h } = Cs, y0 = -h; vplane(NPX.paredes[Cs.c], [x0, z], [x1, z], y0, 0);
+function npCasaCN(Cs, z, wins) { const { x0, x1, h } = Cs, y0 = -h; vplane(NPX.paredes[Cs.c], [x0, z], [x1, z], y0, 0);
+  { const P = poly3([[x0, y0, z - .5], [x1, y0, z - .5], [x1, y0 + 50, z - .5], [x0, y0 + 50, z - .5]]); if (P) { const a = PJ(x0, y0, z), b = PJ(x0, y0 + 50, z), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(40,30,40,.35)'); gr.addColorStop(1, 'rgba(40,30,40,0)'); ctx.fillStyle = gr; ctx.fill(P); } }   // la sombra del alero
   if (Cs.roof) { const P = poly3([[x0 - 10, y0, z - 2], [x1 + 10, y0, z - 2], [x1 - 30, y0 - 70, z + 60], [x0 + 30, y0 - 70, z + 60]]); if (P) { ctx.fillStyle = 'rgb(150,80,60)'; ctx.fill(P); } }
   else box3({ x0: x0 - 4, x1: x1 + 4, y0: y0 - 18, y1: y0, z0: z - 6, z1: z + 10 }, { front: NP_CASAS[Cs.c].map(v => v * .8) });
   const s = PS(z), wx = x0 + (x1 - x0) * .3, a = PJ(wx - 50, -200, z - 1), b = PJ(wx + 50, -100, z - 1); ctx.fillStyle = 'rgb(120,150,170)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(a[0] + 6 * s, a[1] + 6 * s, 8 * s, b[1] - a[1] - 12 * s);
+  ctx.fillStyle = 'rgba(250,246,236,.85)'; ctx.fillRect(a[0] + 4 * s, a[1] + 4 * s, (b[0] - a[0]) * .28, b[1] - a[1] - 8 * s); ctx.fillStyle = 'rgba(214,200,180,.6)'; ctx.fillRect(a[0] + 4 * s + (b[0] - a[0]) * .2, a[1] + 4 * s, 2 * s, b[1] - a[1] - 8 * s);   // el visillo
+  ctx.fillStyle = 'rgba(240,236,226,.9)'; ctx.fillRect(a[0] - 6 * s, b[1], b[0] - a[0] + 12 * s, 5 * s); ctx.fillStyle = 'rgba(30,26,34,.3)'; ctx.fillRect(a[0] - 6 * s, b[1] + 5 * s, b[0] - a[0] + 12 * s, 6 * s);   // el alféizar y su sombra
+  if (wins) wins.push([a, b, s, Cs.x0]);
   ctx.strokeStyle = 'rgb(40,40,46)'; ctx.lineWidth = Math.max(1, 2.2 * s); for (let k = 1; k < 7; k++) { const xx = lerp(a[0], b[0], k / 7); ctx.beginPath(); ctx.moveTo(xx, a[1]); ctx.lineTo(xx, b[1]); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(a[0], (a[1] + b[1]) / 2); ctx.lineTo(b[0], (a[1] + b[1]) / 2); ctx.stroke();
   const dx = x0 + (x1 - x0) * .72, d0 = PJ(dx - 40, -200, z - 1), d1 = PJ(dx + 40, 0, z - 1); ctx.fillStyle = Cs.gate ? 'rgb(60,62,70)' : 'rgb(140,90,60)'; ctx.fillRect(d0[0], d0[1], d1[0] - d0[0], d1[1] - d0[1]);
   if (Cs.gate) { ctx.strokeStyle = 'rgb(110,112,120)'; for (let k = 1; k < 8; k++) { const xx = lerp(d0[0], d1[0], k / 8); ctx.beginPath(); ctx.moveTo(xx, d0[1]); ctx.lineTo(xx, d1[1]); ctx.stroke(); } } }
@@ -35,11 +43,17 @@ function drawCalleCN(t, o = {}) {
   /* el cielo y la cordillera (la ciudad queda tapada por las casas) con paralaje */
   { const roof = toPx(PJ(CAM.x, -260, 2400)), sw = W * 1.6, sh = sw * T.h / T.w; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(T.c, W / 2 - sw / 2 - CAM.x * .04 * U, roof[1] - sh * T.hz, sw, sh); ctx.restore(); T0(); }
   hplane(NPX.calzada, -4000, 4000, 40, CALLE.ZV, 0); hplane(NPX.vereda, -3000, 3000, CALLE.ZV, ZF, 0);
+  /* la acera: la sombra del bordillo en la calzada, manchas de aceite y una tapa de alcantarilla */
+  for (const [x, z, rx] of [[-1800, 560, 70], [-300, 420, 50], [900, 640, 90], [2200, 480, 60]]) { const P = poly3(Array.from({ length: 12 }, (_, j) => { const an = j / 12 * TAU; return [x + Math.cos(an) * rx * (1 + .2 * Math.sin(j * 2.1 + x)), -.3, z + Math.sin(an) * rx * .45]; })); if (P) { ctx.fillStyle = 'rgba(30,28,36,.22)'; ctx.fill(P); } }
+  { const P = poly3(Array.from({ length: 16 }, (_, j) => { const an = j / 16 * TAU; return [-950 + Math.cos(an) * 34, -.4, 700 + Math.sin(an) * 34]; })); if (P) { ctx.fillStyle = 'rgb(60,60,66)'; ctx.fill(P); ctx.strokeStyle = 'rgba(150,150,150,.5)'; ctx.lineWidth = 1; ctx.stroke(P); } }
   box3({ x0: -3000, x1: 3000, y0: -8, y1: 0, z0: CALLE.ZV - 6, z1: CALLE.ZV + 4 }, { front: [200, 196, 186], top: [216, 212, 204] });
-  for (const Cs of NPX.casasCN) npCasaCN(Cs, ZF);
+  const npWins = [];
+  for (const Cs of NPX.casasCN) npCasaCN(Cs, ZF, npWins);
+  rinconSombra([-3000, ZF], [3000, ZF], { h: 24, d: 40, a: .3 });
   /* la peluquería: fachada rosa con franja blanca, toldo de rayas, letrero, escaparate, puerta con el número y el poste de barbero */
-  { const S = CALLE.SHOP, y0 = -S.h, z = ZF; vplane(NPX.paredes[0], [S.x0, z], [S.x1, z], y0, 0, {}); { const P = poly3([[S.x0, y0, z - 1], [S.x1, y0, z - 1], [S.x1, 0, z - 1], [S.x0, 0, z - 1]]); if (P) { ctx.fillStyle = 'rgb(244,170,196)'; ctx.fill(P); } }
+  { const S = CALLE.SHOP, y0 = -S.h, z = ZF; vplane(NPX.paredes[0], [S.x0, z], [S.x1, z], y0, 0, {}); { const P = poly3([[S.x0, y0, z - 1], [S.x1, y0, z - 1], [S.x1, 0, z - 1], [S.x0, 0, z - 1]]); if (P) { ctx.fillStyle = 'rgb(244,170,196)'; ctx.fill(P); const a = PJ(0, -60, z), b = PJ(0, 0, z), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(120,80,90,0)'); gr.addColorStop(1, 'rgba(120,80,90,.28)'); ctx.fillStyle = gr; ctx.fill(P); } }
     box3({ x0: S.x0 - 10, x1: S.x1 + 10, y0: y0 - 50, y1: y0, z0: z - 10, z1: z + 6 }, { front: [250, 246, 236], bottom: [210, 200, 190] }); const s = PS(z);
+    { const P = poly3([[S.x0, -270, z - 1.5], [S.x1, -270, z - 1.5], [S.x1, -170, z - 1.5], [S.x0, -170, z - 1.5]]); if (P) { const a = PJ(0, -270, z), b = PJ(0, -170, z), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(90,40,60,.35)'); gr.addColorStop(1, 'rgba(90,40,60,0)'); ctx.fillStyle = gr; ctx.fill(P); } }   // la sombra del toldo
     { const p = PJ((S.x0 + S.x1) / 2, y0 - 24, z - 11); ctx.font = `${30 * s}px "Pacifico", cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgb(220,60,110)'; ctx.fillText('Peluquería Nack', p[0], p[1]); }
     { const a = PJ(S.x0 + 30, -230, z - 1), b = PJ(S.door - 70, -40, z - 1); ctx.fillStyle = 'rgb(176,214,226)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(a[0] + 10 * s, a[1] + 8 * s, 6 * s, b[1] - a[1] - 16 * s);
       ctx.fillStyle = 'rgb(220,40,60)'; ctx.font = `${16 * s}px "Pacifico", cursive`; ctx.fillText('¿Corte o solo las puntas?', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 16 * s); ctx.font = `700 ${9 * s}px "Space Mono", monospace`; ctx.fillStyle = 'rgb(40,30,44)'; ctx.fillText('CORTES · PERMANENTES · CONQUISTAS', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 16 * s); }
@@ -64,7 +78,10 @@ function drawCalleCN(t, o = {}) {
   if (o.items) o.items(put, t);
   flush();
   if (o.fx) o.fx(t);
-  if (luz === 'noche') tint('30,36,80', .5);
+  if (luz === 'noche') { tint('30,36,80', .5);
+    /* de noche las casas encienden alguna ventana (tras el visillo) */
+    for (const [a, b, s, k] of npWins) { if (hsh(k, 17) > .55) continue; ctx.fillStyle = 'rgba(255,206,140,.85)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(255,236,190,.6)'; ctx.fillRect(a[0] + 4 * s, a[1] + 4 * s, (b[0] - a[0]) * .28, b[1] - a[1] - 8 * s);
+      ctx.strokeStyle = 'rgb(40,40,46)'; ctx.lineWidth = Math.max(1, 2.2 * s); ctx.beginPath(); for (let j = 1; j < 7; j++) { const xx = lerp(a[0], b[0], j / 7); ctx.moveTo(xx, a[1]); ctx.lineTo(xx, b[1]); } ctx.moveTo(a[0], (a[1] + b[1]) / 2); ctx.lineTo(b[0], (a[1] + b[1]) / 2); ctx.stroke(); LGT((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) * 1.6, '255,190,110', .4); } }
   if (luz === 'tarde') { tint('255,170,140', .16); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,170,190,.12)'); g.addColorStop(1, 'rgba(255,170,120,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   lightsComp(0); lightsComp(1);
 }

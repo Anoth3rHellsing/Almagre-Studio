@@ -24,9 +24,11 @@ def R(big, small, col='#ffe08a', dur=3.0): return ('R', big, small, col, dur)
 H, S_, W_, T_, B_, A_ = {'happy': True}, {'sad': True}, {'wide': True}, {'tired': True}, {'blush': True}, {'angry': True}
 F3 = {'fizz': 3}
 SCENES = [
- # PRÓLOGO · el Club de la planta 100: un bar donde nadie bebe, y el sifón que lleva sesenta años lleno
- ('CBCLB', 1.2, [R('1:00', 'TORRE SINERGIA · PLANTA 100 · EL CLUB', '#b8c8ff'), P(3.6, 'sala'),
-   L('junta', 'Aguas de Almagre. El domingo.', 'lento', {}, k='aguas'), L('junta', 'Ya no les queda nada nuestro.', 'lento', {}, k='nada'),
+ # PRÓLOGO · la bóveda de Don Caudal, donde la Junta duerme presa desde «Las goteras son eternas». En un rincón, bajo un paño,
+ #   lo que Caudal custodia del Club de la planta 100: el sifón que lleva sesenta años lleno (el siseo del final de «Vive y deja arder»).
+ #   barra: una sombra se levanta del catre y va al rincón · pano: levanta el paño · palanca: el guante en la palanca (PSSHH) · cajon: se va en una burbuja por la rejilla
+ ('CBCLB', 1.2, [R('23:00', 'LA BÓVEDA DE DON CAUDAL · MIÉRCOLES 30', '#d8d0b0'), P(3.6, 'sala'),
+   L('junta', 'Aguas de Almagre. Mañana, en Nochevieja.', 'lento', {}, k='aguas'), L('junta', 'Ya no les queda nada nuestro.', 'lento', {}, k='nada'),
    L('junta', 'Ni la luz, ni el periódico, ni el teléfono.', 'lento', {}, k='luz'), L('junta', 'Y ahora el agua.', 'lento', {}, k='agua', hold=.8),
    L('junta', 'Nos queda el Club.', 'lento', {}, k='club', hold=.6), P(3.4, 'barra'), P(2.2, 'pano'),
    L('junta', 'Conde. ¿Sigue usted lleno?', 'lento', {}, k='lleno'),
@@ -38,10 +40,10 @@ SCENES = [
    L('conde', 'Con mucho gusto.', 'conde', H, k='gusto', hold=.9), P(1.8, 'cajon'), P(1.0)]),
  ('CBTTL', 0, [P(12.0)]),
  # ACTO I · Aguas de Almagre: la fiesta del agua propia
- ('CBFIE', .8, [R('12:00', 'PLAZA MAYOR · DOMINGO 13 DE DICIEMBRE', '#ffe08a'), P(3.4, 'plaza'),
-   L('prospero', 'Luz propia. Periódico propio. Teléfono propio.', 'normal', {}, k='luz'), L('prospero', '¡Y desde hoy, agua propia!', 'grito', H, k='propia'), P(2.2, 'aplauso'),
+ ('CBFIE', .8, [R('12:00', 'PLAZA MAYOR · JUEVES 31 DE DICIEMBRE', '#ffe08a'), P(3.4, 'plaza'),
+   L('prospero', 'Luz propia. Periódico propio. Teléfono propio.', 'normal', {}, k='luz'), L('prospero', '¡Y desde hoy, agua propia! Para brindar esta noche.', 'grito', H, k='propia'), P(2.2, 'aplauso'),
    L('tetera', 'Del manantial de la Reserva, por tubería de cobre.', 'tecnico', {}, k='manantial'), L('tetera', 'Ni una gota de Rejilla.', 'tecnico', H, k='gota'),
-   L('hortensia', 'El manantial lo cuidan las carpas.', 'normal', H, k='carpas'), L('severino', 'Doy fe.', 'lento', {'card': True}, k='fe'),
+   L('hortensia', 'El manantial lo cuidan las carpas. Y sale templado: no se hiela.', 'normal', H, k='carpas'), L('severino', 'Doy fe.', 'lento', {'card': True}, k='fe'),
    L('tarifa', 'Vasos, un almadólar. El agua es gratis.', 'normal', H, k='vasos'), P(2.6, 'vaso'),
    L('rosa', '¿Con gas o sin gas, Lagos?', 'bajito', H, k='congas'), L('ramiro', 'Del estanque.', 'tecnico', {}, k='estanque', hold=.5), P(1.2, 'sombrero'),
    L('fermin', 'Sin azúcar. Como dijiste.', 'bajito', B_, k='azucar'), L('lina', '...Gracias, Fermín.', 'bajito', B_, k='gracias', hold=.6), P(2.2, 'barquito'),
@@ -68,8 +70,8 @@ SCENES = [
    L('patitoKF', '...Pío.', 'bajito', S_, k='pio2', hold=.8), P(1.6, 'mira'), L('ramiro', 'Cuac.', 'tecnico', A_, k='cuac', hold=.8),
    L('rosa', 'Ahora sí se ha enfadado.', 'bajito', {}, k='enfadado'), L('lina', '¿Cómo lo sabe?', 'bajito', W_, k='comolosabe'), L('rosa', 'Lo conozco.', 'bajito', H, k='conozco', hold=.9), P(1.6)]),
  # ACTO II · A.L.M.A.: el expediente del Conde y el plan
- ('CBEXP', .8, [R('15:00', 'A.L.M.A.', '#b8c8ff'), P(3.0, 'gotea'),
-   L('clavija', 'He oído las líneas de la Torre.', 'central', {}, k='lineas'), L('clavija', 'Esta noche, a las nueve, el Gran Sifón sobre la plaza.', 'central', {}, k='nueve'),
+ ('CBEXP', .8, [R('15:00', 'A.L.M.A. · CON TEJADO NUEVO', '#b8c8ff'), P(3.0, 'gotea'),
+   L('clavija', 'He oído las líneas de la Torre.', 'central', {}, k='lineas'), L('clavija', 'Esta noche, con las campanadas, el Gran Sifón sobre la plaza.', 'central', {}, k='nueve'),
    L('clavija', 'Y una palabra: entero.', 'central', W_, k='entero', hold=.6),
    L('beige', 'Expediente de mil novecientos sesenta y dos.', 'normal', {}, k='expediente'), L('beige', 'El sifón del Club de la Junta.', 'normal', {}, k='sifon'),
    L('beige', 'Nadie le ha visto servir una copa.', 'normal', {}, k='copa', hold=.5),
@@ -89,16 +91,16 @@ SCENES = [
    L('rosa', 'Lagos. Si sube ahí arriba, baja.', 'bajito', {}, k='baje'), L('ramiro', 'Soy un pato.', 'tecnico', {}, k='pato'), L('rosa', 'Que no vuela.', 'bajito', {}, k='novuela', hold=.6),
    L('ramiro', '...Bajo.', 'tecnico', {}, k='bajo', hold=1.0), P(1.8)]),
  # los preparativos: la plaza al anochecer, como si nada
- ('CBPRE', .8, [R('20:30', 'PLAZA MAYOR · LOS PREPARATIVOS', '#ffc8a0'), P(3.0, 'llave'),
+ ('CBPRE', .8, [R('23:15', 'PLAZA MAYOR · NOCHEVIEJA', '#ffc8a0'), P(3.0, 'llave'),
    L('prospero', 'Que no se note. Fiesta normal.', 'normal', {}, k='nosenote'), L('severino', 'Doy fe de que estoy nervioso.', 'lento', {'card': True}, k='nervioso'),
    L('beige', 'Toallas. Por orden alfabético: Anselmo, Bruno, Clemencia...', 'normal', {}, k='toallas'), P(2.2, 'punta'),
-   L('fermin', 'Te he traído un chubasquero. Por si acaso.', 'bajito', B_, k='chubasquero'), L('lina', 'No puedo mojarme ni con chubasquero, Fermín.', 'bajito', {}, k='nipuedo'),
+   L('fermin', 'Te he traído las uvas. Y un chubasquero. Por si acaso.', 'bajito', B_, k='chubasquero'), L('lina', 'No puedo mojarme ni con chubasquero, Fermín.', 'bajito', {}, k='nipuedo'),
    L('fermin', 'Ya... pero es rosa.', 'bajito', B_, k='rosa'), L('lina', '...Dámelo.', 'bajito', B_, k='damelo', hold=.8), P(2.0, 'tetera'),
    L('tetera', 'Llave a tope: cuarenta metros de chorro. Con la mano en la rueda, chef.', 'tecnico', {}, k='cuarenta'), L('rosa', 'Con la mano en la rueda.', 'bajito', {}, k='rueda', hold=.6), P(2.6, 'anochece')]),
  # ACTO III · la noche de las burbujas
- ('CBNOC', .8, [R('21:00', 'PLAZA MAYOR', '#b8c8ff'), P(3.2, 'plaza'),
+ ('CBNOC', .8, [R('23:59', 'PLAZA MAYOR · NOCHEVIEJA', '#b8c8ff'), P(3.2, 'plaza'),
    L('lola', 'Almagre... mirad arriba.', 'bajito', W_, k='arriba'), P(3.6, 'sifon'), P(3.0, 'baja'),
-   L('conde', 'Buenas noches, Almagre.', 'conde', {}, k='buenas'), L('conde', 'Cada uno a su burbuja, por favor. Es gratis.', 'conde', H, k='gratis', hold=.6), P(1.8, 'palanca'), P(2.6, 'enjambre'),
+   L('conde', 'Feliz Año Nuevo, Almagre.', 'conde', {}, k='buenas'), L('conde', 'Cada uno a su burbuja, por favor. Es gratis.', 'conde', H, k='gratis', hold=.6), P(1.8, 'palanca'), P(2.6, 'enjambre'),
    L('pipa', '¡Jajaja! ¡Me ha cogido!', 'prisa', H, k='cogido'), L('severino', 'Doy fe de que floto.', 'lento', {'card': True}, k='floto'), L('botones', '¡Planta... burbuja!', 'prisa', W_, k='planta'), P(1.4, 'suben'),
    L('ramiro', '¡Ahora, Rosa!', 'grito', {}, k='ahora'), P(1.2, 'llave'), P(3.0, 'geiser'), P(2.4, 'plops'),
    L('tarifa', '¡Cobro por ducha!', 'grito', H, k='ducha'), L('valeria', '¡Cazorla, tu gorro!', 'prisa', W_, k='gorro'), P(1.6, 'altas'),
@@ -138,7 +140,7 @@ SCENES = [
    L('conde', 'Sesenta años esperando a que alguien dijera eso.', 'conde', S_, k='esperando', hold=1.0), P(3.0, 'bajan'),
    L('titular', '¡Nos quedamos sin gas!', 'movil', W_, k='singas2'), L('portada', 'Otra vez el coche vacío.', 'movil', S_, k='vacio', hold=.6), P(2.4, 'desciende'), P(1.0)]),
  # LA BAJADA · la playa al amanecer
- ('CBBAJ', .8, [R('7:40', 'LA PLAYA · LUNES', '#ffd8a0'), P(3.4, 'playa'), P(2.6, 'planea'), P(2.0, 'pincha1'),
+ ('CBBAJ', .8, [R('7:40', 'LA PLAYA · 1 DE ENERO', '#ffd8a0'), P(3.4, 'playa'), P(2.6, 'planea'), P(2.0, 'pincha1'),
    L('fermin', '¡Yo no he sido!', 'grito', W_, k='nohesido'), L('lina', 'Ya lo sé.', 'bajito', H, k='yalose'), P(1.4, 'pincha2'), P(1.2, 'pincha3'),
    L('severino', 'Doy fe de que he bajado.', 'lento', {'card': True}, k='bajado'), P(1.6, 'pincha4'),
    L('lina', 'Escudo, gancho, bote, paracaídas...', 'normal', {}, k='escudo'), L('lina', 'Y aguja.', 'normal', H, k='aguja', hold=.6), P(2.6, 'resbala'), P(2.0, 'flota'),
@@ -155,12 +157,13 @@ SCENES = [
    L('ramiro', '¿Para quién?', 'tecnico', {}, k='paraquien'), L('conde', 'Eso, Lagos, nunca lo dijeron delante del sifón.', 'conde', {}, k='delante'),
    L('conde', 'Pero el día que se siente alguien, pedirá con gas.', 'conde', {}, k='pedira', hold=1.2), P(2.4, 'mar')]),
  # EPÍLOGO · la fuente con dos caños
- ('CBEPI', .8, [R('12:00', 'PLAZA MAYOR · DOMINGO 20 DE DICIEMBRE', '#ffe08a'), P(3.4, 'cola'), L('pipa', '¡Otro!', 'prisa', H, k='otro'), L('conde', 'Con mucho gusto.', 'conde', H, k='gusto'), P(1.8, 'sirve'),
+ ('CBEPI', .8, [R('12:00', 'PLAZA MAYOR · DOMINGO 10 DE ENERO', '#ffe08a'), P(3.4, 'cola'), L('pipa', '¡Otro!', 'prisa', H, k='otro'), L('conde', 'Con mucho gusto.', 'conde', H, k='gusto'), P(1.8, 'sirve'),
    L('conde', 'Doce bares. Un sifón que sirve nunca se llena del todo.', 'conde', H, k='doce', hold=.6), P(2.0, 'barquito'),
    L('fermin', '¿Y si pruebo... con gas?', 'bajito', W_, k='pruebo'), P(2.0, 'burbuja'), L('fermin', 'Perdón.', 'bajito', B_, k='perdon'), L('severino', 'Doy fe.', 'lento', {'card': True}, k='fe', hold=.5),
    L('rosa', '¿Con gas o sin gas, Lagos?', 'bajito', H, k='congas'), L('ramiro', 'Del estanque.', 'tecnico', {}, k='estanque'), L('rosa', 'Qué pesado.', 'bajito', H, k='pesado', hold=.6), P(2.6, 'sube'),
    L('pipa', '¡Ooooh!', 'prisa', H, k='ooh'), P(2.6, 'revienta'), P(2.0, 'sonrie')]),
- # LA JUNTA · el Club sin paño
+ # LA JUNTA · la bóveda (las tres sombras, presas) y el Club, donde alguien limpia la cuarta silla:
+ #   pausa: el corte al Club, vacío, el rincón de la barra sin sifón · limpien: un foco sobre la cuarta silla · cajon: un cajón se cierra
  ('CBJUN', .8, [L('junta', 'El Conde se queda en Almagre.', 'lento', k='queda'), L('junta', 'Sin gas.', 'lento', k='singas', hold=.6), L('junta', '...Nos hemos quedado sin bar.', 'lento', k='sinbar', hold=1.0), P(2.2, 'pausa'),
    L('junta', 'Limpien la cuarta silla.', 'lento', k='limpien', hold=.8), L('junta', '¿Viene?', 'lento', k='viene'), L('junta', 'Viene.', 'lento', k='viene2', hold=1.2), P(1.8, 'cajon'), P(1.0)]),
  ('CBCAR', 0, [P(16.0)]),
