@@ -14,10 +14,10 @@ if (!MOODS.rey) MOODS.rey = { cps: 15, every: 2, pitch: 1.5, wave: 'triangle', v
 if (!ALTO.rey) Object.assign(ALTO, { rey: 15, pazNina: 38 });   /* ídem: las alturas, para que cuTP encuadre bien aunque falte el sprite (vecTP dibuja a Teo en su lugar) */
 const PZRR = { MESA: { x: -620, z: 640, r: 170, h: 78 }, ATRIL: { x: 470, z: 700 }, SILLITAS: { x: 1150, z: 620 }, CONGAS: { x: 300, z: 1000 }, TRONO: { x: 0, z: 1480 },
   PRETIL: { x0: -180, x1: 180, z: 770, h: 50 }, PIPA: { x: -420, z: 600 }, SEVERINO: { x: -330, z: 600 },
-  /* las cajoneras del decreto cuarto: dos filas rectas a la izquierda, por orden alfabético */
-  CAJONERAS: (() => { const L = [], abc = 'ABCDEFGHIJLMNOPRST'; for (let i = 0; i < 18; i++) L.push({ x: -1900 + (i % 9) * 150, z: i < 9 ? 760 : 500, letra: abc[i] }); return L; })(),
+  /* las cajoneras del decreto cuarto: dos filas rectas a la izquierda (x −2140…−940: no llegan a la mesa del roscón), por orden alfabético */
+  CAJONERAS: (() => { const L = [], abc = 'ABCDEFGHIJLMNOPRST'; for (let i = 0; i < 18; i++) L.push({ x: -2140 + (i % 9) * 150, z: i < 9 ? 760 : 500, letra: abc[i] }); return L; })(),
   /* dónde se pegan los bandos: [x, altura, z] (el pretil de la fuente por delante y los lados de la puerta del Ayuntamiento) */
-  BANDOS: [[-110, 44, 768], [110, 44, 768], [-200, 190, 1796], [200, 190, 1796], [0, 44, 768]] };
+  BANDOS: [[-70, 46, 768], [70, 46, 768], [-200, 190, 1796], [200, 190, 1796], [0, 250, 1797]] };   /* la placa de la fuente queda libre entre los dos del pretil; el quinto, en la puerta */
 /* la hora que hay que pasarle a drawPlaza para que la torre marque las 17:05 clavadas (drawPlaza suma t a la hora) */
 const horaParadaRR = t => 17 + 5 / 60 - t / 3600;
 const DIA_RR = { gala: { hour: 16.6, night: 0, fiesta: true }, bis: { hour: 10, night: 0, fiesta: true }, ter: { hour: 10, night: 0, fiesta: false }, noche: { hour: 23.98, night: 1, fiesta: false }, siete: { hour: 10, night: 0, fiesta: true } };
@@ -45,7 +45,7 @@ function plazaRR(t, o = {}) { const D = DIA_RR[o.dia] || DIA_RR.gala, dia = o.di
       if (mesa) { const M = PZRR.MESA; if (typeof rosconRR === 'function') rosconRR(t, put_, M.x, M.z, { cortes, duro: dia === 'gala' ? 0 : dia === 'bis' ? .5 : 1 }); else mesaRosconProvRR(put_, M.x, M.z, M.r, M.h); }
       if (atril) put_(PZRR.ATRIL.z - 16, () => { atrilRR(PZRR.ATRIL.x, PZRR.ATRIL.z); if (typeof bandoRR === 'function') bandoRR(PZRR.ATRIL.x, 112, PZRR.ATRIL.z - 13, .55, { cab: 'BANDO', n: 0 }); });
       if (sillitas) { const S = PZRR.SILLITAS, cols = [[196, 60, 54], [62, 120, 190], [232, 180, 60], [70, 160, 100]]; for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .5, x = S.x + Math.cos(a) * 60, z = S.z + Math.sin(a) * 46; put_(z - 13, () => sillitaRR(x, z, cols[i])); } }
-      if (decretos > 0 && typeof bandoRR === 'function') PZRR.BANDOS.slice(0, Math.ceil(decretos)).forEach(([x, y, z], i) => put_(z - 1, () => bandoRR(x, y, z, i < 2 || i === 4 ? .5 : 1, { cab: 'DECRETO', n: i + 1, despega: o.despega ?? 0 })));
+      if (decretos > 0 && typeof bandoRR === 'function') PZRR.BANDOS.slice(0, Math.ceil(decretos)).forEach(([x, y, z], i) => put_(z - 1, () => bandoRR(x, y, z, i < 2 ? .5 : 1, { cab: 'DECRETO', n: i + 1, despega: o.despega ?? 0 })));
       if (cajones > 0) PZRR.CAJONERAS.forEach((C, i) => { if (i / 18 >= cajones) return; if (typeof cajoneraRR === 'function') put_(C.z - 30, () => cajoneraRR(C.x, C.z, { letra: C.letra, ...(o.cajon ? o.cajon(C, i) : {}) }));
         else put_(C.z - 30, () => box3({ x0: C.x - 22, x1: C.x + 22, y0: -132, y1: 0, z0: C.z - 30, z1: C.z + 30 }, { front: [150, 154, 160], top: [176, 180, 186], left: [120, 124, 130], right: [120, 124, 130] })); });
       if (o.silla && typeof sillaRR === 'function') { if (typeof o.silla === 'function') o.silla(put_, tt); else sillaRR(t, put_, PZRR.TRONO.x, 0, PZRR.TRONO.z, { dir: 0, cojines: 3, noche: N > .5, ...o.silla }); }
