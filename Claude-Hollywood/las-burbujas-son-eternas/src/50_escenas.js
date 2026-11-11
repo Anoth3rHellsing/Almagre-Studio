@@ -24,26 +24,38 @@ function clipAguaCB(id, f, x, y, z, yAgua, o = {}) { if (z - CAM.z < 15) return;
 /* brillitos en los ojos (Pipa: «¡Qué bonita!») */
 function brilloOjosCB(id, f, x, y, z, t, o = {}) { const C = coronaTP(id, f, x, y, z, o), c = C.cell; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 2; i++) { const k = .6 + .4 * Math.sin(t * 7 + i * 2), ex = C.x + (i - .5) * C.w * c * .5, ey = C.y + C.h * c * .25 - k * c; ctx.fillStyle = `rgba(255,255,230,${.9 * k})`; ctx.fillRect(ex - c * .6, ey - c * 1.4 * k, c * 1.2, c * 2.8 * k); ctx.fillRect(ex - c * 1.4 * k, ey - c * .6, c * 2.8 * k, c * 1.2); } ctx.restore(); T0(); }
 /* ---------- EL CLUB (prólogo): un bar donde nadie bebe ---------- */
-const CLB_D = { BAR: { x0: -650, x1: 200, z0: 1250, z1: 1330, top: 110 }, CONDE: { x: -330, z: 1290 }, MESA: { x: 380, z: 760 }, SOMBRAS: [[250, 610], [250, 910], [510, 910]], SILLA4: [520, 640], TABURETE: [-200, 1150],
+/* el prólogo es la bóveda de Don Caudal (la galería de «El Pato de Oro»), donde la Junta duerme presa en catres desde «Las goteras son eternas»;
+   el Conde está en el rincón de lo custodiado, bajo su paño, con la etiqueta CUSTODIA · CLUB PLANTA 100 */
+const CLB_D = { BAR: { x0: -650, x1: 200, z0: 1250, z1: 1330, top: 110 }, CONDE: { x: -560, z: 1180 }, MESA: { x: 380, z: 760 }, SOMBRAS: [[250, 610], [250, 910], [510, 910]], SILLA4: [520, 640], TABURETE: [-430, 1070],
   /* dónde queda cada cosa del sifón (cm desde los pies, aproximado: la cabeza cromada y el pitorro); se ajusta al sprite de A */
   CABEZA: 128, PITORRO: [30, 126] };
+LOAD_MO.push(['Cerrando la bóveda de Don Caudal…', () => { if (typeof bovedaPaint === 'function') bovedaPaint(); }]);
+/* un catre de campaña (bastidor de hierro, lona, almohada y una manta del color de cada uno) con la cabecera en z */
+function catreBovCB(x, z, i) { const col = [[110, 40, 44], [70, 74, 92], [60, 84, 60]][i % 3]; box3({ x0: x - 70, x1: x + 70, y0: -36, y1: -28, z0: z - 22, z1: z + 70 }, { front: [86, 86, 92], top: [180, 172, 150], left: [70, 70, 76], right: [70, 70, 76] });
+  for (const dx of [-66, 66]) box3({ x0: x + dx - 3, x1: x + dx + 3, y0: -28, y1: 0, z0: z - 20, z1: z - 14 }, { front: [60, 60, 66], left: [50, 50, 56], right: [50, 50, 56] });
+  box3({ x0: x - 70, x1: x + 70, y0: -40, y1: -36, z0: z + 10, z1: z + 70 }, { front: col, top: col.map(c => Math.min(255, c + 24)), left: col, right: col }); box3({ x0: x - 40, x1: x + 40, y0: -46, y1: -36, z0: z + 54, z1: z + 70 }, { front: [226, 222, 210], top: [240, 236, 226] }); }
+/* la etiqueta de cartón atada al sifón: CUSTODIA · CLUB PLANTA 100 */
+function etiquetaCustodiaCB(x, z) { const p = PJ(x, -26, z), s = PS(z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(-.12); ctx.fillStyle = 'rgb(214,200,160)'; ctx.fillRect(-26 * s, -9 * s, 52 * s, 18 * s); ctx.strokeStyle = 'rgba(80,60,40,.8)'; ctx.lineWidth = Math.max(1, s); ctx.strokeRect(-26 * s, -9 * s, 52 * s, 18 * s);
+  ctx.fillStyle = 'rgb(120,30,30)'; ctx.font = `700 ${6.5 * s}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('CUSTODIA', 0, -3.5 * s); ctx.fillStyle = 'rgb(50,40,30)'; ctx.font = `${4.6 * s}px "Space Mono", monospace`; ctx.fillText('CLUB · PLANTA 100', 0, 4 * s); ctx.restore(); }
 /* qué sombra habla: la primera es la que se levanta y va a la barra */
 const JUNTA_TURNO_CB = [0, 1, 0, 2, 0, 0, 1, 2, 1, 2, 1];
 function juntaTurnoCB(t, S) { if (typeof DLG === 'undefined') return -1; const L = DLG.filter(d => d.who === 'junta' && d.t >= S.A && d.t < S.END); for (let i = 0; i < L.length; i++) if (t >= L[i].t - .1 && t < L[i].end + .2) return JUNTA_TURNO_CB[i] ?? i % 3; return -1; }
 function sceneClubCB(t) { T_TP = t; SOL.on = 0; const S = CBCLB, C = CLB_D, va = sm(seg(t, S.club + .4, S.barra + 1.5)), A0 = C.SOMBRAS[0], sx = lerp(A0[0], C.TABURETE[0], va), sz = lerp(A0[1], C.TABURETE[1], va), anda = va > 0 && va < 1,
     tapado = 1 - seg(t, S.pano + .2, S.pano + 1.0), lever = Math.sin(clamp((t - S.palanca - .1) / .7) * PI), turno = juntaTurnoCB(t, S), hablaJ = hablaTP('junta', t);
-  const wide = cEnc(-60, 900, .9, -150, 50, 100, -170), mesa = cEnc(380, 780, 1.5, -100, 60, 260, -130), mesa2 = cEnc(380, 800, 1.9, -90, 60, 360, -120), silla = cEnc(520, 640, 2.6, -50, 60, 330, -80), barra = cEnc(-300, 1290, 1.3, -120, 60, 700, -140),
+  const wide = cEnc(-60, 900, .9, -150, 50, 100, -170), mesa = cEnc(380, 780, 1.5, -100, 60, 260, -130), mesa2 = cEnc(380, 800, 1.9, -90, 60, 360, -120), silla = cEnc(CLB_D.CONDE.x, CLB_D.CONDE.z, 2.2, -70, 60, CLB_D.CONDE.z - 520, -100), barra = cEnc(-300, 1290, 1.3, -120, 60, 700, -140),
     condeM = cuTP('conde', C.CONDE.x, C.CONDE.z, 1.2, { d: 420, cy: -10 }), condeCU = cuTP('conde', C.CONDE.x, C.CONDE.z, 2.0, { d: 340, cy: -30 }), monoculo = cuTP('conde', C.CONDE.x, C.CONDE.z, 3.0, { d: 320, cy: -45, dx: -10 }), palanca = cuTP('conde', C.CONDE.x, C.CONDE.z, 2.2, { d: 340, cy: -24, dx: 24 });
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .94)], [S.aguas, wide]])], [S.aguas, mesa], [S.nada, mesa2], [S.luz, mesa], [S.agua, mesa2], [S.club, mesa], [S.club + .9, silla], [S.barra, barra], [S.pano, condeM], [S.lleno, monoculo], [S.sesenta, condeM], [S.copa, t2 => camKeys(t2, [[S.copa, condeM], [S.nobebe, push(condeM, 1.08)]])],
     [S.nobebe, mesa2], [S.lose, condeM], [S.singas, mesa], [S.vulgar, condeCU], [S.entero, mesa2], [S.burbuja, mesa], [S.despues, condeM], [S.serviremos, mesa2], [S.palanca, palanca], [S.gusto, condeCU], [S.cajon, wide]]));
   fill('#000');
-  drawClubCB(t, { lamp: 1, barra: .6, silla: win(t, S.club + .9, S.barra) ? 1 : .35, items: put_ => {
+  drawGaleria(t, { statue: false, clock: '23:00', items: put_ => {
+    /* los catres de la Junta, con su manta */ C.SOMBRAS.forEach(([x, z], i) => put_(z + 40, () => catreBovCB(x, z, i)));
+    /* la etiqueta de la custodia, en el suelo junto al sifón */ put_(C.CONDE.z - 30, () => etiquetaCustodiaCB(C.CONDE.x + 70, C.CONDE.z - 30));
     /* las tres sombras: la primera se levanta y va a la barra */
-    C.SOMBRAS.forEach(([x, z], i) => { const xx = i ? x : sx, zz = i ? z : sz; actor(put_, 'junta', { talk: hablaJ && turno === i }, xx, anda ? Math.abs(Math.sin(t * 9)) * 3 : 0, zz, { shadow: false, flip: i === 0 && va > 0 && va < 1 ? true : i === 2, noMark: turno !== i }); });
+    C.SOMBRAS.forEach(([x, z], i) => { const xx = i ? x : sx, zz = i ? z : sz, sen = i ? 40 : lerp(40, 0, clamp(va * 4)); actor(put_, 'junta', { talk: hablaJ && turno === i }, xx, sen + (anda ? Math.abs(Math.sin(t * 9)) * 3 : 0), zz, { shadow: false, flip: i === 0 && va > 0 && va < 1 ? true : i === 2, noMark: turno !== i, zs: zz - 6 }); });
     /* el Conde detrás de la barra, con el paño encima hasta que la sombra lo levanta */
     vecTP(put_, t, 'conde', { tapado, bares: 60, fizz: t > S.vulgar - .3 && t < S.vulgarE ? 2 : 1, ph: Math.floor(t * 6) % 4, lever, angry: win(t, S.vulgar - .2, S.vulgarE), sad: win(t, S.copa, S.copaE), happy: t > S.gusto - .2, talk: hablaTP('conde', t) }, C.CONDE.x, C.CONDE.z, { shadow: false, after: () => { if (t > S.palanca + .15) enjambreCB(t, S.palanca + .15, C.CONDE.x + C.PITORRO[0], C.PITORRO[1], C.CONDE.z - 4, { n: 4, dur: 1.3, seed: 3, vel: .6 }); } });
   } });
-  postFx(t, { tone: [200, 200, 222], vig: .75 }); fadesCB(t, S, 1.2, .8); }
+  postFx(t, { tone: [150, 150, 176], vig: .85 }); fadesCB(t, S, 1.2, .8); }
 /* ---------- TÍTULOS: un vaso en la oscuridad y una columna de burbujas que escribe el título ---------- */
 const TITULO_CB = 'LAS BURBUJAS SON ETERNAS';
 /* una burbuja en pantalla (px): aro fino iridiscente, dos brillos, velo leve */
@@ -64,6 +76,7 @@ function sceneTitulosCB(t) { T_TP = t; const S = CBTTL, a = t - S.A, k = insK();
   const letras = L.map((_, i) => i).filter(i => L[i][0] !== ' '), N = 60, rev = new Array(L.length).fill(0);
   for (let i = 0; i < N; i++) { const t0 = .9 + i * .068, u = (a - t0) / 1.7; if (u < 0) continue; const j = letras[Math.floor(hsh(i, 11) * letras.length)], [, lx] = L[j], jit = (hsh(i, 12) - .5) * 60 * k, ux = sm(clamp(u)), bx = lerp(cx + Math.sin(a * 5 + i) * 10 * k, lx + jit, ux), by = lerp(cy - 60 * s, ty + (hsh(i, 13) - .5) * 70 * k, clamp(u)), r = (7 + hsh(i, 14) * 9) * k;
     if (u < 1) burbujaPantCB(bx, by, r, 1, a * 1.5 + i); else { const v = clamp((u - 1) / .6); rev[j] = Math.max(rev[j], v); burbujaPantCB(bx, by - v * 10 * k, r * (1 + v * .4), 1 - v, a * 1.5 + i); } }
+  /* burbujaPantCB deja la transformación movida: sin esto las letras salían desplazadas mientras se escribían */ ctx.setTransform(1, 0, 0, 1, 0, 0);
   const todo = clamp((a - 6.6) / .8); ctx.font = font; ctx.textAlign = 'center';
   L.forEach(([ch, lx], j) => { if (ch === ' ') return; const al = Math.max(rev[j], todo); if (al <= 0) return; ctx.globalAlpha = al; ctx.fillStyle = 'rgb(214,236,255)'; ctx.fillText(ch, lx, ty); ctx.globalAlpha = al * .5; ctx.fillStyle = 'rgb(255,255,255)'; ctx.fillText(ch, lx, ty - 2 * k); }); ctx.globalAlpha = 1;
   /* la burbuja grande que sube del vaso y revienta: «una de Ramiro Lagos» */
@@ -265,7 +278,7 @@ const PRE_CB = { rosa: [-400, 900], tetera: [-560, 940], prospero: [-220, 640], 
 /* la mesa de las toallas de Beige: una mesa plegable con la pila de colores */
 function mesaToallasCB(x, z, n = 6) { box3({ x0: x - 70, x1: x + 70, y0: -50, y1: -44, z0: z - 30, z1: z + 30 }, { front: [120, 110, 100], top: [176, 166, 150], left: [100, 92, 84], right: [100, 92, 84] }); for (const dx of [-60, 60]) box3({ x0: x + dx - 3, x1: x + dx + 3, y0: -44, y1: 0, z0: z - 2, z1: z + 2 }, { front: [80, 80, 86], left: [60, 60, 66], right: [60, 60, 66] });
   const C = [[236, 120, 120], [120, 170, 236], [250, 220, 120], [140, 210, 160], [236, 236, 230], [200, 150, 220]]; for (let i = 0; i < n; i++) box3({ x0: x - 34, x1: x + 34, y0: -50 - (i + 1) * 7, y1: -50 - i * 7, z0: z - 24, z1: z + 24 }, { front: C[i % 6], top: C[i % 6].map(v => Math.min(255, v + 20)), left: C[i % 6].map(v => v * .8), right: C[i % 6].map(v => v * .8) }); }
-function scenePreparativosCB(t) { T_TP = t; SOL.on = 0; const S = CBPRE, P = PRE_CB, N = lerp(.5, .9, sm(seg(t, S.anochece, S.anochece + 2.6))), punta = win(t, S.punta - .4, S.chubasquero + .6), tap = Math.floor(t * 2) % 2, cambia = t > S.damelo + .7;
+function scenePreparativosCB(t) { T_TP = t; SOL.on = 0; const S = CBPRE, P = PRE_CB, N = lerp(.85, .95, sm(seg(t, S.anochece, S.anochece + 2.6))), punta = win(t, S.punta - .4, S.chubasquero + .6), tap = Math.floor(t * 2) % 2, cambia = t > S.damelo + .7;
   const llaveDos = cEnc(-420, 950, 1.8, -80, 60, 560, -120), pros = cuTP('prospero', ...P.prospero, .8, { d: 340 }), sev = cuTP('severino', ...P.severino, .9, { d: 300, dx: 80 }), bei = cuTP('beige', ...P.beige, .9, { d: 340 }), linP = cuTP('lina', ...P.lina, 1.1, { y: 50, d: 250 }), dosLF = cEnc(300, 730, 2.0, -70, 60, 420, -110),
     fer = cuTP('fermin', ...P.fermin, 1.0, { d: 260 }), tet = cuTP('tetera', ...P.tetera, 1.0, { d: 300, dx: 60 }), ros = cuTP('rosa', ...P.rosa, .9, { d: 300 }), wide = cEnc(0, 800, .75, -200, 30, -200, -200);
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(llaveDos, .94)], [S.nosenote, llaveDos]])], [S.nosenote, pros], [S.nervioso, sev], [S.toallas, bei], [S.punta, linP], [S.chubasquero, dosLF], [S.nipuedo, linP], [S.rosa, fer], [S.damelo, push(linP, 1.15)], [S.tetera, llaveDos], [S.cuarenta, tet], [S.rueda, ros], [S.anochece, t2 => camKeys(t2, [[S.anochece, wide], [S.END, push(wide, .92)]])]]));

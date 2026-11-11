@@ -19,9 +19,33 @@ const SA = { X: 1300, ZB: 3200, CEIL: -1450, WINZ: [700, 1500, 2300], ROSE: { y:
   TABLES: [[-760, -460], [460, 760]], TZ: [500, 2200], TY: -75, HEARTH: { z0: 1100, z1: 1500 }, BOARD: { x: 150, z: 760 } };
 const SAX = {};
 /* ---------- pintores (una vez) ---------- */
-function saFloor() { const T = tex(1300, 1300, .9), g = T.g, r = mulberry32(7401); for (let y = 0; y < 1300; y += 100) for (let x = 0; x < 1300; x += 100) { const c = ((x + y) / 100) % 2 ? [150, 140, 128] : [96, 88, 82]; g.fillStyle = cssc(shc(c, (r() - .5) * .1)); g.fillRect(x, y, 100, 100); g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x + 4, y + 4, 92, 4); }
+/* la piedra del suelo de la nave: una sola piedra con sus vetas, el grano, el pasillo del centro gastado y más claro, la oclusión al pie de las
+   paredes y las manchas de cera y de siglos. El damero (losas oscuras y juntas) se dibuja en vivo con polígonos en drawSalon: la textura de un
+   hplane no cae exacta sobre la planta y, con la cámara rasante, sus bordes salían en dientes */
+function saFloor() { const T = tex(1300, 1300, .9), g = T.g, r = mulberry32(7401); g.fillStyle = 'rgb(150,140,128)'; g.fillRect(0, 0, 1300, 1300);
+  for (let i = 0; i < 260; i++) { const x = r() * 1300, y = r() * 1300, rr = 20 + r() * 70; g.fillStyle = cssc(shc([150, 140, 128], (r() - .5) * .16), .5); g.beginPath(); g.ellipse(x, y, rr, rr * (.4 + r() * .5), r() * 3, 0, TAU); g.fill(); }
+  g.lineWidth = .8; for (let k = 0; k < 160; k++) { let px = r() * 1300, py = r() * 1300; g.strokeStyle = cssc(shc([150, 140, 128], r() < .5 ? -.2 : .16), .28); g.beginPath(); g.moveTo(px, py); for (let m = 0; m < 6; m++) { px += (r() - .5) * 30; py += 14 + r() * 8; g.lineTo(px, py); } g.stroke(); }
+  for (let i = 0; i < 14000; i++) { g.fillStyle = `rgba(${r() < .5 ? '40,34,30' : '240,230,214'},${.08 + r() * .14})`; g.fillRect(r() * 1300, r() * 1300, 1.2, 1.2); }
+  { const ga = g.createLinearGradient(380, 0, 920, 0); ga.addColorStop(0, 'rgba(255,240,220,0)'); ga.addColorStop(.5, 'rgba(255,240,220,.09)'); ga.addColorStop(1, 'rgba(255,240,220,0)'); g.fillStyle = ga; g.fillRect(380, 0, 540, 1300); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(244,236,214,${.2 + r() * .3})`; g.beginPath(); g.ellipse(r() * 1300, r() * 1300, 1 + r() * 2.5, .8 + r() * 1.5, r() * 3, 0, TAU); g.fill(); }   // gotas de cera
+  texDesgaste(T, { seed: 7402, ao: [50, 0, 60, 60], aoA: .5, manchas: 14, manchaR: 90, manchaCol: [90, 80, 70] });
   wcTex(g, T.c.width, T.c.height, .3, .3); return T; }
-function saWall(seed) { const T = ptAshlar(3400, 1500, seed, [150, 138, 122]); texShade(T, [50, 40, 50], .3); return T; }
+/* la pared de sillería de la nave: oscura arriba (el humo de siglos bajo las vigas), la humedad que sube del suelo, manchas y, bajo cada ventanal
+   (u en cm de la textura), los regueros de la lluvia que se cuela */
+function saWall(seed, wins) { const T = ptAshlar(3400, 1500, seed, [150, 138, 122]); texShade(T, [50, 40, 50], .3);
+  texDesgaste(T, { seed: seed + 1, ao: [180, 0, 0, 0], aoA: .5, mugre: 170, mugreA: .4, manchas: 18, manchaR: 140 });
+  if (wins) { const g = T.g, r = mulberry32(seed + 2); g.save(); g.globalCompositeOperation = 'multiply'; for (const u of wins) for (let i = 0; i < 8; i++) { const x = u - 130 + r() * 260, y0 = 1112, L = 100 + r() * 300, gr = g.createLinearGradient(0, y0, 0, y0 + L); gr.addColorStop(0, 'rgba(80,72,70,.45)'); gr.addColorStop(1, 'rgba(80,72,70,0)'); g.fillStyle = gr; g.fillRect(x, y0, 3 + r() * 8, L); } g.restore(); }
+  return T; }
+/* la alfombra del pasillo central: granate con cenefa de oro, rombos en el campo, el medallón con la llama y la huella de los pasos en medio */
+function saRug() { const w = 600, h = 2250, T = tex(w, h, .5), g = T.g, r = mulberry32(7416); g.fillStyle = 'rgb(118,30,40)'; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgb(176,134,62)'; g.fillRect(24, 24, w - 48, h - 48); g.fillStyle = 'rgb(96,22,32)'; g.fillRect(44, 44, w - 88, h - 88); g.fillStyle = 'rgb(130,36,46)'; g.fillRect(70, 70, w - 140, h - 140);
+  g.strokeStyle = 'rgba(214,170,90,.45)'; g.lineWidth = 3; for (let y = 70; y < h - 70; y += 90) for (let x = 70; x < w - 70; x += 92) { g.beginPath(); g.moveTo(x + 46, y + 6); g.lineTo(x + 86, y + 45); g.lineTo(x + 46, y + 84); g.lineTo(x + 6, y + 45); g.closePath(); g.stroke(); }
+  for (let y = 34; y < h - 30; y += 22) for (const x of [34, w - 34]) { g.fillStyle = 'rgb(110,26,36)'; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); }
+  { const cx = w / 2, cy = h / 2; g.fillStyle = 'rgb(176,134,62)'; g.beginPath(); g.ellipse(cx, cy, 170, 230, 0, 0, TAU); g.fill(); g.fillStyle = 'rgb(96,22,32)'; g.beginPath(); g.ellipse(cx, cy, 150, 210, 0, 0, TAU); g.fill();
+    g.fillStyle = 'rgb(214,170,90)'; g.beginPath(); g.moveTo(cx, cy - 120); g.quadraticCurveTo(cx + 70, cy, cx + 30, cy + 90); g.quadraticCurveTo(cx, cy + 110, cx - 30, cy + 90); g.quadraticCurveTo(cx - 70, cy, cx, cy - 120); g.fill(); }
+  const gw = g.createLinearGradient(w * .2, 0, w * .8, 0); gw.addColorStop(0, 'rgba(230,200,180,0)'); gw.addColorStop(.5, 'rgba(230,200,180,.16)'); gw.addColorStop(1, 'rgba(230,200,180,0)'); g.fillStyle = gw; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(${r() < .5 ? '40,10,16' : '220,170,150'},${r() * .2})`; g.fillRect(r() * w, r() * h, 2, 2); }
+  wcTex(g, T.c.width, T.c.height, .3, .25); return T; }
 function saBeams() { const T = tex(2600, 3400, .4), g = T.g; g.fillStyle = 'rgb(46,32,26)'; g.fillRect(0, 0, 2600, 3400); for (let y = 0; y < 3400; y += 280) { g.fillStyle = 'rgb(86,60,44)'; g.fillRect(0, y, 2600, 60); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, y + 60, 2600, 12); } for (let x = 0; x < 2600; x += 120) { g.fillStyle = 'rgba(90,64,48,.5)'; g.fillRect(x, 0, 10, 3400); } return T; }
 /* los lomos de los libros de una estantería (tex de pared): baldas cada 46 cm */
 function saShelves(w, h, seed) { const T = tex(w, h, 1), g = T.g, r = mulberry32(seed); g.fillStyle = 'rgb(70,46,32)'; g.fillRect(0, 0, w, h);
@@ -30,8 +54,8 @@ function saShelves(w, h, seed) { const T = tex(w, h, 1), g = T.g, r = mulberry32
     g.fillStyle = 'rgb(96,64,44)'; g.fillRect(0, y + 40, w, 6); }
   g.fillStyle = 'rgb(96,64,44)'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); wcTex(g, T.c.width, T.c.height, .25, .25); return T; }
 function salonPaint() {
-  SAX.floor = saFloor(); SAX.wall = saWall(7411); SAX.back = saWall(7412); SAX.beams = saBeams(); SAX.wood = matWood(400, 1800, { seed: 7413, c: [120, 78, 50], plank: 30 });
-  SAX.shelf = saShelves(1000, 600, 7414); SAX.shelf2 = saShelves(700, 600, 7415); SAX.rug = matWash(800, 2000, [120, 30, 40]);
+  SAX.floor = saFloor(); SAX.wall = saWall(7411, [900, 1700, 2500]); SAX.back = saWall(7412); SAX.beams = saBeams(); SAX.wood = matWood(400, 1800, { seed: 7413, c: [120, 78, 50], plank: 30 });
+  SAX.shelf = saShelves(1000, 600, 7414); SAX.shelf2 = saShelves(700, 600, 7415); SAX.rug = saRug();
 }
 /* ---------- piezas vivas ---------- */
 /* el Gran Fanal: farol de hierro de cuatro caras con cristales; dentro, una llama del color que toque (o.col), k encendido, pulse 0…1 (estallido) */
@@ -87,8 +111,17 @@ function drawSalon(t, o = {}) {
   /* el techo, el suelo, las paredes */
   hplane(SAX.beams, -X, X, -200, ZB, SA.CEIL);
   hplane(man ? SAX.wood : SAX.floor, -X, X, -200, ZB, 0);
+  /* el damero: las losas oscuras y las juntas, en polígonos (losas de 130 cm) */
+  if (!man) { const P = new Path2D(), J = new Path2D(), nx = 20, nz = 26, dx = 2 * X / nx, dz = (ZB + 200) / nz, zn = CAM.z + 12;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { if ((i + j) % 2) continue; const xa = -X + i * dx, za = ZB - (j + 1) * dz, zb = ZB - j * dz; if (zb < zn) continue; const q = poly3([[xa, -.2, zb], [xa + dx, -.2, zb], [xa + dx, -.2, za], [xa, -.2, za]]); if (q) P.addPath(q); }
+    ctx.fillStyle = 'rgba(22,16,20,.4)'; ctx.fill(P);
+    const z0 = Math.max(-200, zn); for (let i = 1; i < nx; i++) { const a = PJ(-X + i * dx, -.3, z0), b = PJ(-X + i * dx, -.3, ZB); J.moveTo(a[0], a[1]); J.lineTo(b[0], b[1]); }
+    for (let j = 0; j < nz; j++) { const z = ZB - j * dz; if (z < zn) break; const a = PJ(-X, -.3, z), b = PJ(X, -.3, z); J.moveTo(a[0], a[1]); J.lineTo(b[0], b[1]); }
+    ctx.strokeStyle = 'rgba(24,18,20,.45)'; ctx.lineWidth = Math.max(.7 / U, 1.2 * PS(1200)); ctx.stroke(J); }
   if (!lib && !man) { const P = poly3([[-300, -.4, 2450], [300, -.4, 2450], [300, -.4, 200], [-300, -.4, 200]]); if (P) { ctx.save(); ctx.clip(P); hplane(SAX.rug, -300, 300, 200, 2450, -.4); ctx.restore(); ctx.strokeStyle = 'rgba(214,170,80,.8)'; ctx.lineWidth = 2; ctx.stroke(P); } }
   vplane(SAX.wall, [-X, -200], [-X, ZB], SA.CEIL, 0); vplane(SAX.wall, [X, ZB], [X, -200], SA.CEIL, 0); vplane(SAX.back, [-X, ZB], [X, ZB], SA.CEIL, 0);
+  /* el pie de las paredes: la sombra del rincón */
+  rinconSombra([-X, -200], [-X, ZB], { h: 60, d: 80, a: .34 }); rinconSombra([X, ZB], [X, -200], { h: 60, d: 80, a: .34 }); rinconSombra([-X, ZB], [X, ZB], { h: 60, d: 80, a: .34 });
   /* el rosetón del fondo */
   { const c = PJ(0, SA.ROSE.y, ZB - 1), R = SA.ROSE.r * PS(ZB), rose = () => { const gr = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], R); gr.addColorStop(0, cssc(mixc(L.bot, [255, 230, 180], .3))); gr.addColorStop(1, cssc(L.top)); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(c[0], c[1], R, 0, TAU); ctx.fill();
       const cols = ['rgba(200,40,50,.5)', 'rgba(50,90,200,.5)', 'rgba(40,150,80,.5)', 'rgba(240,190,50,.5)']; for (let k = 0; k < 12; k++) { const a0 = k / 12 * TAU; ctx.fillStyle = cols[k % 4]; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.arc(c[0], c[1], R * .92, a0, a0 + TAU / 12); ctx.fill(); }
@@ -106,22 +139,29 @@ function drawSalon(t, o = {}) {
     ctx.fillStyle = cssc(c1); ctx.beginPath(); const z0 = PJ(x, -1050, z - 80), z1 = PJ(x, -1050, z + 80), b0 = PJ(x, -560, z - 80), b1 = PJ(x, -560, z + 80), m = PJ(x, -620, z); ctx.moveTo(z0[0], z0[1]); ctx.lineTo(z1[0], z1[1]); ctx.lineTo(b1[0], b1[1]); ctx.lineTo(m[0], m[1]); ctx.lineTo(b0[0], b0[1]); ctx.closePath(); ctx.fill();
     ctx.fillStyle = cssc(c2); const e = PJ(x, -820, z); ctx.beginPath(); ctx.ellipse(e[0], e[1], 30 * s * Math.abs(z1[0] - z0[0]) / (160 * s) * .5 + 4 * s, 60 * s, 0, 0, TAU); ctx.fill(); }); }
   /* la tarima con el Gran Fanal */
-  if (!lib && !man) { put(SA.DAIS.z0, () => { box3({ x0: -X, x1: X, y0: SA.DAIS.y, y1: 0, z0: SA.DAIS.z0, z1: ZB }, { front: [110, 90, 76] }); hplane(SAX.wood, -X, X, SA.DAIS.z0, ZB, SA.DAIS.y); box3({ x0: -400, x1: 400, y0: -30, y1: 0, z0: SA.DAIS.z0 - 100, z1: SA.DAIS.z0 }, { front: [120, 96, 80], top: [150, 124, 100] }); });
+  if (!lib && !man) { put(SA.DAIS.z0, () => { rinconSombra([-X, SA.DAIS.z0 - 100], [X, SA.DAIS.z0 - 100], { h: 0, d: 50, a: .3 }); box3({ x0: -X, x1: X, y0: SA.DAIS.y, y1: 0, z0: SA.DAIS.z0, z1: ZB }, { front: [110, 90, 76] }); hplane(SAX.wood, -X, X, SA.DAIS.z0, ZB, SA.DAIS.y); box3({ x0: -400, x1: 400, y0: -30, y1: 0, z0: SA.DAIS.z0 - 100, z1: SA.DAIS.z0 }, { front: [120, 96, 80], top: [150, 124, 100] }); });
     put(SA.FANAL.z, () => saFanal(t, o.fanal || {})); for (const sx of [-1, 1]) put(2800, () => saCandelabra(t, sx * 600, SA.DAIS.y, 2800, ck, sx)); }
   /* la chimenea (pared izquierda) */
-  put(SA.HEARTH.z1, () => { const x = -X + 2, z0 = SA.HEARTH.z0, z1 = SA.HEARTH.z1, F = poly3([[x, -330, z0 - 60], [x, -330, z1 + 60], [x, 0, z1 + 60], [x, 0, z0 - 60]]); if (F) { ctx.fillStyle = 'rgb(120,110,100)'; ctx.fill(F); }
+  put(SA.HEARTH.z1, () => { const x = -X + 2, z0 = SA.HEARTH.z0, z1 = SA.HEARTH.z1;
+    /* el hollín sobre la campana, la losa del hogar y el resplandor en el suelo */
+    { const P = poly3([[x + .5, -360, z0 - 90], [x + .5, -360, z1 + 90], [x + .5, -980, z1 + 30], [x + .5, -980, z0 - 30]]); if (P) { const a = PJ(x, -360, (z0 + z1) / 2), b = PJ(x, -980, (z0 + z1) / 2), gr = ctx.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(24,18,18,.55)'); gr.addColorStop(1, 'rgba(24,18,18,0)'); ctx.fillStyle = gr; ctx.fill(P); } }
+    { const P = poly3([[-X, -.4, z0 - 100], [-X + 140, -.4, z0 - 100], [-X + 140, -.4, z1 + 100], [-X, -.4, z1 + 100]]); if (P) { ctx.fillStyle = 'rgb(84,76,70)'; ctx.fill(P); ctx.strokeStyle = 'rgba(30,24,24,.6)'; ctx.lineWidth = Math.max(1, 3 * PS(z1)); ctx.stroke(P); } }
+    const F = poly3([[x, -330, z0 - 60], [x, -330, z1 + 60], [x, 0, z1 + 60], [x, 0, z0 - 60]]); if (F) { ctx.fillStyle = 'rgb(120,110,100)'; ctx.fill(F); }
     const M = poly3([[x + 1, -230, z0 + 40], [x + 1, -230, z1 - 40], [x + 1, 0, z1 - 40], [x + 1, 0, z0 + 40]]); if (M) { ctx.fillStyle = 'rgb(20,16,18)'; ctx.fill(M); }
     const sh = poly3([[x + 1, -340, z0 - 80], [x + 1, -340, z1 + 80], [x + 1, -360, z1 + 80], [x + 1, -360, z0 - 80]]); if (sh) { ctx.fillStyle = 'rgb(90,70,56)'; ctx.fill(sh); }
     const fk = clamp(o.fire ?? (night > .3 ? .8 : .4)); if (fk > .02) { const c = PJ(x + 40, -40, (z0 + z1) / 2), s = PS((z0 + z1) / 2); const fire = () => { ctx.fillStyle = 'rgb(70,44,30)'; for (const [dx, a] of [[-26, .3], [6, -.25], [-6, .05]]) { ctx.save(); ctx.translate(c[0] + dx * s, c[1] + 26 * s); ctx.rotate(a); ctx.fillRect(-34 * s, -6 * s, 68 * s, 12 * s); ctx.restore(); }
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const ph = t * 5 + i * 2.1, hh = (34 + 22 * Math.sin(ph) + (i % 3) * 8) * s * (.4 + .6 * fk), dx = (i - 3) * 9 * s, w = (10 + (i % 2) * 4) * s; for (const [k, col] of [[1, FC[0]], [.6, FC[1]], [.3, FC[2]]]) { ctx.fillStyle = `rgba(${col},${.55})`; ctx.beginPath(); ctx.moveTo(c[0] + dx - w * k, c[1] + 24 * s); ctx.quadraticCurveTo(c[0] + dx - w * k * 1.1, c[1] + 24 * s - hh * k * .55, c[0] + dx + Math.sin(ph * 1.3) * 4 * s, c[1] + 24 * s - hh * k); ctx.quadraticCurveTo(c[0] + dx + w * k * 1.1, c[1] + 24 * s - hh * k * .55, c[0] + dx + w * k, c[1] + 24 * s); ctx.fill(); } } ctx.restore(); };
-      fire(); EMIT.push(fire); LGT(c[0], c[1], 700 * s, FC[3], .7 * fk); LGF(c[0], c[1], 120 * s, FC[3], .35 * fk); } });
+      fire(); EMIT.push(fire); LGT(c[0], c[1], 700 * s, FC[3], .7 * fk); LGF(c[0], c[1], 120 * s, FC[3], .35 * fk);
+      EMIT.push(() => { const g0 = PJ(-X + 200, -.5, (z0 + z1) / 2), rx = 520 * s, ry = rx * clamp(Math.abs(CAM.y) / Math.max(60, (z0 + z1) / 2 - CAM.z), .08, .6); if (g0[0] - rx > SW / 2) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(g0[0], g0[1]); ctx.scale(1, ry / rx); const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(${FC[3]},${.22 * fk * (.9 + .1 * Math.sin(t * 9))})`); gr.addColorStop(1, `rgba(${FC[3]},0)`); ctx.fillStyle = gr; ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore(); }); } });
   /* el tablón del Torneo (pared derecha) */
   if (o.board && !lib) put(o.board.z ?? SA.BOARD.z, () => saBoard(t, o.board));
   /* las mesas largas con sus bancos y velas (gran salón) */
-  if (o.tables !== false && !lib && !man) for (const [x0, x1] of SA.TABLES) { put(SA.TZ[1], () => { box3({ x0, x1, y0: SA.TY - 8, y1: SA.TY, z0: SA.TZ[0], z1: SA.TZ[1] }, { front: [110, 72, 46], top: [150, 104, 70], left: [96, 62, 40], right: [96, 62, 40] });
+  if (o.tables !== false && !lib && !man) for (const [x0, x1] of SA.TABLES) { put(SA.TZ[1], () => { sombraContacto(x0 - 90, x1 + 90, SA.TZ[0], SA.TZ[1], { r: 50, a: .42 }); box3({ x0, x1, y0: SA.TY - 8, y1: SA.TY, z0: SA.TZ[0], z1: SA.TZ[1] }, { front: [110, 72, 46], top: [150, 104, 70], left: [96, 62, 40], right: [96, 62, 40] });
       for (const z of [SA.TZ[0] + 20, SA.TZ[1] - 20]) for (const x of [x0 + 20, x1 - 20]) { const a = PJ(x, SA.TY, z), b = PJ(x, 0, z); ctx.strokeStyle = 'rgb(80,52,34)'; ctx.lineWidth = Math.max(1, 8 * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
-      for (let z = SA.TZ[0] + 150; z < SA.TZ[1]; z += 300) { const p = PJ((x0 + x1) / 2, SA.TY - 8, z), s = PS(z); ctx.fillStyle = 'rgb(244,236,220)'; ctx.fillRect(p[0] - 4 * s, p[1] - 26 * s, 8 * s, 26 * s); if (ck > .02) { const fl = () => { ctx.fillStyle = `rgba(255,214,130,${ck})`; ctx.beginPath(); ctx.ellipse(p[0], p[1] - 32 * s, 3.6 * s, 7.5 * s, 0, 0, TAU); ctx.fill(); }; EMIT.push(fl); LGT(p[0], p[1] - 34 * s, 130 * s, '255,190,110', .18 * ck); } } });
-    for (const dx of [-70, 70]) { const bx0 = dx < 0 ? x0 - 90 : x1 + 30, bx1 = dx < 0 ? x0 - 30 : x1 + 90; put(SA.TZ[1] + 1, () => box3({ x0: bx0, x1: bx1, y0: -46, y1: -40, z0: SA.TZ[0] + 40, z1: SA.TZ[1] - 40 }, { front: [100, 66, 42], top: [130, 90, 58], left: [90, 60, 40], right: [90, 60, 40] })); } }
+      for (let z = SA.TZ[0] + 150; z < SA.TZ[1]; z += 300) { const p = PJ((x0 + x1) / 2, SA.TY - 8, z), s = PS(z); ctx.fillStyle = 'rgb(244,236,220)'; ctx.fillRect(p[0] - 4 * s, p[1] - 26 * s, 8 * s, 26 * s); ctx.fillStyle = 'rgba(250,246,236,.9)'; ctx.beginPath(); ctx.ellipse(p[0] + 2 * s, p[1], 9 * s, 2.4 * s, 0, 0, TAU); ctx.fill(); ctx.fillRect(p[0] + 3 * s, p[1] - 12 * s, 2 * s, 10 * s);
+        if (ck > .02) { const fl = () => { ctx.fillStyle = `rgba(255,214,130,${ck})`; ctx.beginPath(); ctx.ellipse(p[0], p[1] - 32 * s, 3.6 * s, 7.5 * s, 0, 0, TAU); ctx.fill(); }; EMIT.push(fl);
+          EMIT.push(() => { const rx = 90 * s, ry = rx * .28; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(p[0], p[1]); ctx.scale(1, ry / rx); const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(255,190,110,${.28 * ck})`); gr.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = gr; ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore(); }); LGT(p[0], p[1] - 34 * s, 130 * s, '255,190,110', .18 * ck); } } });
+    for (const dx of [-70, 70]) { const bx0 = dx < 0 ? x0 - 90 : x1 + 30, bx1 = dx < 0 ? x0 - 30 : x1 + 90; put(SA.TZ[1] + 1, () => mueble3D({ x0: bx0, x1: bx1, y0: -46, y1: -40, z0: SA.TZ[0] + 40, z1: SA.TZ[1] - 40 }, { front: [100, 66, 42], top: [130, 90, 58], left: [90, 60, 40], right: [90, 60, 40] }, { y: 0, r: 16, a: .35 })); } }
   /* la biblioteca: estanterías a lo largo de las paredes y en filas, el pupitre con su lámpara */
   if (lib) { for (const sx of [-1, 1]) put(sx < 0 ? 1 : 2, () => { vplane(SAX.shelf, sx < 0 ? [-X + 10, 0] : [X - 10, ZB - 600], sx < 0 ? [-X + 10, ZB - 600] : [X - 10, 0], -700, 0); });
     for (let i = 0; i < 3; i++) { const z = 1500 + i * 450; for (const sx of [-1, 1]) put(z, () => { box3({ x0: sx < 0 ? -X + 20 : 350, x1: sx < 0 ? -350 : X - 20, y0: -620, y1: 0, z0: z, z1: z + 60 }, { front: SAX.shelf2, top: [80, 54, 38], left: [70, 46, 32], right: [70, 46, 32] }); }); }

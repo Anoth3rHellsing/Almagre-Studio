@@ -28,9 +28,16 @@ function agujas(t, x, y, z, len, col = [214, 56, 60]) { const p = PJ(x, -y, z), 
 function martillo(t, x, y, z, per = .45) { const ph = (t % per) / per, a = ph < .25 ? -1.1 + ph / .25 * 1.5 : .4 - (ph - .25) / .75 * 1.5, p = PJ(x, -y, z), s = PS(z);
   ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(a); ctx.fillStyle = 'rgb(150,104,62)'; ctx.fillRect(-2 * s, -40 * s, 4 * s, 40 * s); ctx.fillStyle = 'rgb(110,112,122)'; ctx.fillRect(-12 * s, -46 * s, 24 * s, 9 * s); ctx.restore(); }
 /* un tarro de mermelada en el mundo (label: la etiqueta escrita a mano) */
-function jamJar(x, y, z, o = {}) { const p = PJ(x, -y, z), s = PS(z) * (o.k ?? 1); ctx.fillStyle = 'rgb(150,40,70)'; ctx.beginPath(); ctx.roundRect(p[0] - 10 * s, p[1] - 24 * s, 20 * s, 24 * s, 3 * s); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(p[0] - 7 * s, p[1] - 21 * s, 2.4 * s, 15 * s);
-  ctx.fillStyle = 'rgb(250,240,220)'; ctx.fillRect(p[0] - 11 * s, p[1] - 30 * s, 22 * s, 6 * s); ctx.fillStyle = 'rgb(214,56,60)'; for (let k = 0; k < 4; k++) ctx.fillRect(p[0] - 11 * s + k * 6 * s, p[1] - 30 * s, 3 * s, 3 * s); ctx.fillStyle = 'rgb(250,248,236)'; ctx.fillRect(p[0] - 7 * s, p[1] - 16 * s, 14 * s, 8 * s);
-  if (o.wet) { ctx.fillStyle = 'rgba(120,96,70,.5)'; ctx.fillRect(p[0] - 10 * s, p[1] - 8 * s, 20 * s, 8 * s); } }
+function jamJar(x, y, z, o = {}) { const p = PJ(x, -y, z), s = PS(z) * (o.k ?? 1);
+  /* el vidrio con la mermelada dentro: oscuro en los cantos, el brillo de la ventana y el reflejo del borde */
+  const gr = ctx.createLinearGradient(p[0] - 10 * s, 0, p[0] + 10 * s, 0); gr.addColorStop(0, 'rgb(96,22,44)'); gr.addColorStop(.35, 'rgb(162,46,78)'); gr.addColorStop(.7, 'rgb(140,36,66)'); gr.addColorStop(1, 'rgb(80,16,36)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(p[0] - 10 * s, p[1] - 24 * s, 20 * s, 24 * s, 3 * s); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(p[0] - 7 * s, p[1] - 21 * s, 2.4 * s, 15 * s); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(p[0] + 5 * s, p[1] - 20 * s, 1.2 * s, 12 * s); ctx.fillStyle = 'rgba(255,220,230,.35)'; ctx.fillRect(p[0] - 9 * s, p[1] - 24 * s, 18 * s, 1.4 * s);
+  /* el trapito de cuadros atado con cordel, que cae por los lados */
+  ctx.fillStyle = 'rgb(250,240,220)'; ctx.beginPath(); ctx.moveTo(p[0] - 13 * s, p[1] - 22 * s); ctx.lineTo(p[0] - 11 * s, p[1] - 31 * s); ctx.lineTo(p[0] + 11 * s, p[1] - 31 * s); ctx.lineTo(p[0] + 13 * s, p[1] - 22 * s); ctx.lineTo(p[0] + 9 * s, p[1] - 25 * s); ctx.lineTo(p[0] - 9 * s, p[1] - 25 * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(214,56,60,.85)'; for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) if ((k + j) % 2 === 0) ctx.fillRect(p[0] - 11 * s + k * 5.5 * s, p[1] - 31 * s + j * 3 * s, 2.8 * s, 3 * s);
+  ctx.fillStyle = 'rgba(120,80,50,.9)'; ctx.fillRect(p[0] - 10 * s, p[1] - 25.5 * s, 20 * s, 1.3 * s);
+  ctx.fillStyle = 'rgb(250,248,236)'; ctx.fillRect(p[0] - 7 * s, p[1] - 16 * s, 14 * s, 8 * s); ctx.fillStyle = 'rgba(80,60,60,.6)'; ctx.fillRect(p[0] - 5 * s, p[1] - 13.5 * s, 10 * s, .9 * s); ctx.fillRect(p[0] - 5 * s, p[1] - 11 * s, 7 * s, .9 * s);
+  if (o.wet) { ctx.fillStyle = 'rgba(120,96,70,.5)'; ctx.fillRect(p[0] - 10 * s, p[1] - 8 * s, 20 * s, 8 * s); ctx.fillStyle = 'rgba(220,236,250,.7)'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(p[0] + (k - 1) * 6 * s, p[1] - (6 + k * 5) * s, 1 * s, 0, TAU); ctx.fill(); } } }
 /* hogazas en la pala, saliendo del horno */
 function hogazas(x, y, z, n) { const s = PS(z); for (let i = 0; i < n; i++) { const p = PJ(x + i * 30 - (n - 1) * 15, -y, z); ctx.fillStyle = 'rgb(206,146,80)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] - 8 * s, 14 * s, 9 * s, 0, PI, TAU); ctx.fill(); ctx.fillRect(p[0] - 14 * s, p[1] - 8 * s, 28 * s, 8 * s); ctx.strokeStyle = 'rgb(150,96,50)'; ctx.lineWidth = Math.max(.5, 1.4 * s); ctx.beginPath(); ctx.moveTo(p[0] - 6 * s, p[1] - 14 * s); ctx.lineTo(p[0] + 4 * s, p[1] - 8 * s); ctx.stroke(); } }
 /* el cucharón que remueve la olla (interior) */
@@ -89,10 +96,24 @@ const PUESTOS = [
   { id: 'lana', x: 1350, z: 1420, sign: 'LANA · HOTEL MEDIALUNA', col: [[150, 110, 190], [250, 240, 250]], goods: 'lana' },
   { id: 'sellos', x: 2000, z: 1100, sign: 'SELLOS · SEVERINO', col: [[200, 160, 60], [250, 246, 226]], goods: 'sellos' },
   { id: 'juegos', x: -2000, z: 1100, sign: 'JUGUETES · LOS ULLOA', col: [[190, 160, 230], [246, 240, 252]], goods: 'juegos' } ];
-function puesto(t, P) { const z = P.z, s = PS(z), w = 260;
-  box3({ x0: P.x - w / 2, x1: P.x + w / 2, y0: -95, y1: 0, z0: z, z1: z + 70 }, { front: shc(P.col[0], -.15), top: [236, 226, 206], left: shc(P.col[0], -.3), right: shc(P.col[0], -.3) });
-  for (let i = 0; i < 6; i++) { const P0 = poly3([[P.x - w / 2 + i * w / 6, -80, z - 1], [P.x - w / 2 + (i + .5) * w / 6, -80, z - 1], [P.x - w / 2 + (i + .5) * w / 6, -10, z - 1], [P.x - w / 2 + i * w / 6, -10, z - 1]]); if (P0) { ctx.fillStyle = cssc(P.col[1], .35); ctx.fill(P0); } }
-  for (const dx of [-w / 2 + 6, w / 2 - 6]) { const a = PJ(P.x + dx, 0, z + 4), b = PJ(P.x + dx, -250, z + 4); ctx.strokeStyle = 'rgb(140,104,72)'; ctx.lineWidth = Math.max(1, 6 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+function puesto(t, P) { const z = P.z, s = PS(z), w = 260, x0 = P.x - w / 2, x1 = P.x + w / 2, out = P.x < 0 ? -1 : 1;
+  /* nada flota: la sombra suave del toldo en el suelo y la de contacto del mostrador */
+  sombraContacto(x0 - 14, x1 + 14, z - 34, z + 74, { r: 46, a: .22 }); sombraContacto(x0, x1, z, z + 70, { r: 12, a: .5 });
+  /* una caja de madera con paja al lado de fuera (lo que sobra del género) */
+  { const cx = out > 0 ? x1 + 12 : x0 - 62, B = { x0: cx, x1: cx + 50, y0: -38, y1: 0, z0: z + 18, z1: z + 62 }; sombraContacto(B.x0, B.x1, B.z0, B.z1, { r: 8, a: .45 }); box3(B, { front: [168, 122, 76], top: [214, 186, 120], left: [136, 96, 58], right: [136, 96, 58] });
+    ctx.strokeStyle = 'rgba(70,44,24,.6)'; ctx.lineWidth = Math.max(1, 1.2 * s); ctx.beginPath(); for (const y of [-13, -26]) { const a = PJ(B.x0, y, B.z0), b = PJ(B.x1, y, B.z0); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke();
+    ctx.fillStyle = 'rgba(236,206,120,.9)'; for (let k = 0; k < 7; k++) { const q = PJ(B.x0 + 4 + k * 7, -38, B.z0 + 4); ctx.fillRect(q[0], q[1] - (2 + hsh(k, P.x) * 4) * s, 1.2 * s, (2 + hsh(k, P.x) * 4) * s); } }
+  /* el mostrador: tablero de madera y una falda de tela a rayas con sus pliegues */
+  box3({ x0, x1, y0: -95, y1: 0, z0: z, z1: z + 70 }, { front: shc(P.col[0], -.15), top: [236, 226, 206], left: shc(P.col[0], -.3), right: shc(P.col[0], -.3) });
+  const n = 12, sw = w / n;
+  for (let i = 0; i < n; i++) { const xa = x0 + i * sw, xb = xa + sw, c = i % 2 ? shc(P.col[1], -.04) : shc(P.col[0], -.08), hem = (k) => -4 - Math.sin(t * 1.6 + i * 1.3 + k) * 1.5 - (k ? 0 : 3),
+      Q = poly3([[xa, -88, z - 1], [xb, -88, z - 1], [xb, hem(1), z - 1], [(xa + xb) / 2, hem(0) + 4, z - 1], [xa, hem(1), z - 1]]); if (!Q) continue;
+    const A = PJ(xa, -50, z - 1), B = PJ(xb, -50, z - 1), gr = ctx.createLinearGradient(A[0], 0, B[0], 0); gr.addColorStop(0, cssc(shc(c, -.16))); gr.addColorStop(.4, cssc(shc(c, .06))); gr.addColorStop(1, cssc(shc(c, -.22))); ctx.fillStyle = gr; ctx.fill(Q); }
+  { const P1 = poly3([[x0, -95, z - 2], [x1, -95, z - 2], [x1, -86, z - 2], [x0, -86, z - 2]]); if (P1) { ctx.fillStyle = 'rgb(150,104,66)'; ctx.fill(P1); } const a = PJ(x0, -95, z - 2), b = PJ(x1, -95, z - 2), c = PJ(x0, -86, z - 2); ctx.fillStyle = 'rgba(255,236,200,.45)'; ctx.fillRect(a[0], a[1], b[0] - a[0], Math.max(1, 1.2 * s)); ctx.fillStyle = 'rgba(40,24,14,.35)'; ctx.fillRect(a[0], c[1], b[0] - a[0], Math.max(1, 3 * s)); }
+  /* la sombra del toldo sobre el tablero (al fondo) */
+  { const S_ = poly3([[x0, -95.5, z + 34], [x1, -95.5, z + 34], [x1, -95.5, z + 70], [x0, -95.5, z + 70]]); if (S_) { ctx.fillStyle = 'rgba(40,30,40,.14)'; ctx.fill(S_); } }
+  /* los palos: redondos, con su luz */
+  for (const dx of [-w / 2 + 6, w / 2 - 6]) cil3([P.x + dx, 0, z + 4], [P.x + dx, -250, z + 4], 3.2, [140, 104, 72]);
   /* el género sobre el mostrador */
   for (let i = 0; i < 6; i++) { const x = P.x - w / 2 + 26 + i * 42, y = 95, zz = z + 30;
     if (P.goods === 'pan') hogazas(x, y, zz, 1);
@@ -101,14 +122,24 @@ function puesto(t, P) { const z = P.z, s = PS(z), w = 260;
     else if (P.goods === 'lana') { const p = PJ(x, -y, zz), k = PS(zz); ctx.fillStyle = cssc(ORI_LCOL[i % 6]); ctx.beginPath(); ctx.arc(p[0], p[1] - 10 * k, 10 * k, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p[0], p[1] - 10 * k, 6 * k, 0, 2.6); ctx.stroke(); }
     else if (P.goods === 'sellos') { const p = PJ(x, -y, zz), k = PS(zz); ctx.fillStyle = 'rgb(250,246,230)'; ctx.fillRect(p[0] - 12 * k, p[1] - 4 * k, 24 * k, 4 * k); ctx.fillStyle = 'rgb(200,60,60)'; ctx.beginPath(); ctx.arc(p[0], p[1] - 10 * k, 5 * k, 0, TAU); ctx.fill(); }
     else { const p = PJ(x, -y, zz), k = PS(zz); ctx.fillStyle = cssc(ORI_LCOL[(i + 2) % 6]); ctx.beginPath(); ctx.arc(p[0], p[1] - 7 * k, 7 * k, 0, TAU); ctx.fill(); } }
-  /* el toldo: una lona inclinada con faldón de ondas */
+  /* el toldo: una lona inclinada (más clara hacia delante, con sus costuras) y el faldón de ondas que mueve el aire */
   const y0 = -250, y1 = -210, za = z + 70, zb = z - 30;
-  for (let i = 0; i < 8; i++) { const xa = P.x - w / 2 - 10 + i * (w + 20) / 8, xb = xa + (w + 20) / 8, Q = poly3([[xa, y0, za], [xb, y0, za], [xb, y1, zb], [xa, y1, zb]]); if (Q) { ctx.fillStyle = cssc(i % 2 ? P.col[1] : P.col[0]); ctx.fill(Q); }
-    const c = PJ((xa + xb) / 2, y1, zb), r = (xb - xa) / 2 * PS(zb); ctx.fillStyle = cssc(i % 2 ? P.col[1] : P.col[0]); ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, PI); ctx.fill(); }
-  /* el cartel */
-  const c = PJ(P.x, -180, zb + 2), k = PS(zb); ctx.fillStyle = 'rgb(250,246,230)'; ctx.fillRect(c[0] - 110 * k, c[1] - 14 * k, 220 * k, 28 * k); ctx.strokeStyle = cssc(shc(P.col[0], -.3)); ctx.lineWidth = Math.max(1, 2 * k); ctx.strokeRect(c[0] - 110 * k, c[1] - 14 * k, 220 * k, 28 * k);
+  for (let i = 0; i < 8; i++) { const xa = x0 - 10 + i * (w + 20) / 8, xb = xa + (w + 20) / 8, col = i % 2 ? P.col[1] : P.col[0], Q = poly3([[xa, y0, za], [xb, y0, za], [xb, y1, zb], [xa, y1, zb]]);
+    if (Q) { const A = PJ(xa, y0, za), B = PJ(xa, y1, zb), gr = ctx.createLinearGradient(0, A[1], 0, B[1]); gr.addColorStop(0, cssc(shc(col, -.12))); gr.addColorStop(1, cssc(shc(col, .08))); ctx.fillStyle = gr; ctx.fill(Q); }
+    const fl = Math.sin(t * 2.1 + i * .9) * 1.6, c = PJ((xa + xb) / 2, y1 + fl, zb), r = (xb - xa) / 2 * PS(zb);
+    ctx.fillStyle = cssc(shc(col, -.05)); ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, PI); ctx.fill(); ctx.fillStyle = 'rgba(40,30,40,.18)'; ctx.beginPath(); ctx.arc(c[0], c[1], r, .2, PI - .2); ctx.arc(c[0], c[1] + r * .2, r * .8, PI - .3, .3, true); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(40,30,40,.18)'; ctx.lineWidth = Math.max(1, s); ctx.beginPath(); for (let i = 1; i < 8; i++) { const xa = x0 - 10 + i * (w + 20) / 8, A = PJ(xa, y0, za), B = PJ(xa, y1, zb); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); } ctx.stroke();
+  { const A = PJ(x0 - 10, y1, zb), B = PJ(x1 + 10, y1, zb); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(A[0], A[1] - Math.max(1, 1.5 * s), B[0] - A[0], Math.max(1, 1.5 * s)); }
+  /* el cartel: tabla colgada de dos cordeles, con su canto y su sombra en la falda */
+  const c = PJ(P.x, -180, zb + 2), k = PS(zb), cy = PJ(P.x, y1, zb)[1];
+  ctx.strokeStyle = 'rgba(80,60,40,.8)'; ctx.lineWidth = Math.max(1, 1.2 * k); ctx.beginPath(); for (const dx of [-90, 90]) { ctx.moveTo(c[0] + dx * k, c[1] - 14 * k); ctx.lineTo(c[0] + dx * .9 * k, cy + 8 * k); } ctx.stroke();
+  ctx.fillStyle = 'rgba(30,24,30,.18)'; ctx.fillRect(c[0] - 106 * k, c[1] + 16 * k, 220 * k, 5 * k);
+  ctx.fillStyle = 'rgb(250,246,230)'; ctx.fillRect(c[0] - 110 * k, c[1] - 14 * k, 220 * k, 28 * k); ctx.fillStyle = 'rgba(120,90,60,.18)'; ctx.fillRect(c[0] - 110 * k, c[1] + 10 * k, 220 * k, 4 * k);
+  ctx.strokeStyle = cssc(shc(P.col[0], -.3)); ctx.lineWidth = Math.max(1, 2 * k); ctx.strokeRect(c[0] - 110 * k, c[1] - 14 * k, 220 * k, 28 * k);
   ctx.fillStyle = cssc(shc(P.col[0], -.35)); ctx.font = `${Math.max(4, 19 * k)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(P.sign, c[0], c[1] + 1 * k);
-  ctx.fillStyle = 'rgb(60,140,80)'; ctx.font = `${Math.max(4, 14 * k)}px "Bebas Neue", sans-serif`; const g = PJ(P.x + 90, -110, z - 1); ctx.fillText('GRATIS', g[0], g[1]); }
+  /* GRATIS, a tiza en una pizarrita colgada de la falda */
+  const g = PJ(P.x + 90, -108, z - 2); ctx.fillStyle = 'rgb(46,58,50)'; ctx.fillRect(g[0] - 30 * s, g[1] - 11 * s, 60 * s, 22 * s); ctx.strokeStyle = 'rgb(150,104,66)'; ctx.lineWidth = Math.max(1, 2.4 * s); ctx.strokeRect(g[0] - 30 * s, g[1] - 11 * s, 60 * s, 22 * s);
+  ctx.fillStyle = 'rgba(240,240,226,.92)'; ctx.font = `${Math.max(4, 14 * s)}px "Bebas Neue", sans-serif`; ctx.fillText('GRATIS', g[0], g[1] + s); }
 /* la pancarta del balcón: «FERIA DEL REGALO» (txt2 = la segunda línea) */
 function pancarta(t, txt1, txt2) { const z = PZ.BAL.z0 - 6, a = PJ(-420, -560, z), b = PJ(420, -470, z), s = PS(z), sw = Math.sin(t * 1.3) * 3 * s;
   ctx.fillStyle = 'rgb(250,244,226)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], a[1]); ctx.lineTo(b[0], b[1] + sw); ctx.quadraticCurveTo((a[0] + b[0]) / 2, b[1] + 10 * s + sw, a[0], b[1] + sw); ctx.closePath(); ctx.fill();
