@@ -11,6 +11,7 @@
    ===================================================================== */
 /* la voz del Rey, provisional por si 10_rey.js todavía no existe (allí se define la buena) */
 if (!MOODS.rey) MOODS.rey = { cps: 15, every: 2, pitch: 1.5, wave: 'triangle', vol: .045, dur: .06 };
+if (!ALTO.rey) Object.assign(ALTO, { rey: 15, pazNina: 38 });   /* ídem: las alturas, para que cuTP encuadre bien aunque falte el sprite (vecTP dibuja a Teo en su lugar) */
 const PZRR = { MESA: { x: -620, z: 640, r: 170, h: 78 }, ATRIL: { x: 470, z: 700 }, SILLITAS: { x: 1150, z: 620 }, CONGAS: { x: 300, z: 1000 }, TRONO: { x: 0, z: 1480 },
   PRETIL: { x0: -180, x1: 180, z: 770, h: 50 }, PIPA: { x: -420, z: 600 }, SEVERINO: { x: -330, z: 600 },
   /* las cajoneras del decreto cuarto: dos filas rectas a la izquierda, por orden alfabético */
