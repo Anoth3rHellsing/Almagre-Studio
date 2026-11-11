@@ -10,11 +10,11 @@
    quien esté delante de la mesa, con z < 469): por eso las cámaras de la mesa se quedan en z ≤ 446 y Pipa está en z 455.
    ===================================================================== */
 const ROY_RR = { tarifa: [-620, 860], rosa: [-415, 465], ramiro: [-330, 600], teo: [-200, 620], prospero: [-90, 540], pipa: [-760, 455], tito: [-880, 455],
-  lina: [-880, 660], fermin: [-1000, 560], beige: [-1140, 520], secamanos: [-1270, 570], severino: [350, 700], conde: [380, 930],
+  lina: [-880, 660], fermin: [-1000, 560], beige: [-1140, 520], secamanos: [-1270, 570], severino: [398, 716], conde: [380, 930],
   /* el Rey: en la mano de Pipa (desplazamiento desde sus pies), en el azúcar del roscón (el lado de atrás a la izquierda, que no se corta) y en sus cojines */
   MANO: [27, 34, -4], REY: [-716, 112, 675], REYY: 78, ZCAM: 446 };
-/* los que miran sin frase: [id, x, z, cuánto se apartan en z cuando pasa la silla] */
-const ROY_GENTE_RR = [['bruno', 560, 520, 170], ['clemencia', 680, 560, 190], ['valeria', 820, 530, 160], ['lola', 1120, 800, 0], ['hortensia', 960, 810, 0], ['anselmo', 1420, 540, 190], ['tetera', 1330, 800, 0], ['botones', 1640, 610, 170]];
+/* los que miran sin frase, donde los dejó la escena del bando: [id, x, z, cuánto se apartan en z cuando pasa la silla] (Lola está en el quiosco) */
+const ROY_GENTE_RR = [['bruno', 1300, 560, 180], ['clemencia', 968, 640, 60], ['valeria', 800, 860, 0], ['hortensia', 920, 830, 0], ['anselmo', 1440, 540, -170], ['tetera', 1460, 810, 0], ['botones', 1640, 610, 170]];
 /* el reparto: a quién va cada porción (por orden) y en qué ángulo del borde de la mesa se para (grados desde el frente, + a la derecha) */
 const ROY_PLATOS_RR = [['pipa', -30], ['rosa', 55], ['tito', -50], ['ramiro', 72], ['fermin', -72], ['teo', 89], ['lina', -90], ['prospero', 106], ['beige', -106], ['secamanos', -122]];
 const royPlatoT0RR = (S, i) => S.reparte + .3 + (i < 8 ? i : i - 2) * .34, royPlatoCogeRR = (S, i) => S.novamas + .55 + i * .06;
@@ -101,8 +101,7 @@ function roySillaEstRR(t, S) { const K = ROY_SILLA_RR, g = t - S.galope, T = PZR
   return { x: T.x, y: 0, z: T.z, o: { dir: 0 }, parada: true }; }
 /* ---------- ROSCÓN ROYALE ---------- */
 function sceneRoyaleRR(t) { T_TP = t; SOL.on = 0; const S = RRROY, P = ROY_RR, M = PZRR.MESA, T = PZRR.TRONO, ZC = P.ZCAM;
-  /* cuando se paran los relojes, el mundo entero se queda quieto un segundo (y luego sigue donde estaba) */
-  /* (el segundo en que se paran es el último tic de la música: PARA_RR) */
+  /* cuando se paran los relojes (en el último tic de la música: PARA_RR), el mundo entero se queda quieto un segundo y luego sigue donde estaba */
   const tPara = typeof PARA_RR !== 'undefined' ? PARA_RR : S.paran + .6, quieto = t > tPara + 1.9 && t < tPara + 2.85, tw = t - clamp(t - (tPara + 1.9), 0, .95);
   /* el reparto: las porciones salen del roscón, resbalan hasta el borde y cada vecino coge la suya */
   const nRep = ROY_PLATOS_RR.filter((_, i) => t >= royPlatoT0RR(S, i)).length, enMano = {}, mord = {};
@@ -119,8 +118,12 @@ function sceneRoyaleRR(t) { T_TP = t; SOL.on = 0; const S = RRROY, P = ROY_RR, M
     cara = id => asombro ? { wide: true } : pena ? { sad: true } : t < S.novamas || vit ? { happy: true } : {}, salto = x => vit ? Math.max(0, Math.sin(t * 9 + x * .013)) * 9 : 0,
     conCorona = t > S.corona + .85 && t < S.erayo + 1.0, coronaVuela = seg(t, S.corona + .25, S.corona + .85), quita = sm(seg(t, S.erayo + 1.0, S.erayo + 1.7)),
     seApartan = (x, dz) => { const K = ROY_SILLA_RR, tp = S.galope + (K.X0 - x) / (K.X0 - K.XF) * K.G; return dz * (sm(seg(t, tp - .55, tp - .22)) - sm(seg(t, tp + 1.6, tp + 2.6))); };
+  /* la escena sigue la del bando sin fundido: Ramiro y Rosa acaban el paseo que traían, Don Próspero viene del atril y Pipa y Tito llegan corriendo de las sillitas */
+  const BR = typeof BAN_RR !== 'undefined' && BAN_RR.ram && BAN_RR.rosa ? BAN_RR : { ram: [190, 760], rosa: [50, 752] }, tB = RRBAN.cuacE + .25,
+    RA = rutaCB(t, [[tB, ...BR.ram], [RRBAN.END + 2.2, BR.ram[0] - 420, BR.ram[1] - 90], [S.juego + .5, ...P.ramiro]]), RO = rutaCB(t, [[tB, ...BR.rosa], [RRBAN.END + 2.2, BR.rosa[0] - 420, BR.rosa[1] - 90], [S.juego + .7, ...P.rosa]]),
+    PRO = rutaCB(t, [[S.A - .6, 606, 722], [S.juego + .2, ...P.prospero]]), PIP = rutaCB(t, [[S.A - .5, 330, 520], [S.A + 2.5, ...P.pipa]]), TIT = rutaCB(t, [[S.A - .2, 480, 470], [S.A + 2.9, ...P.tito]]), LLEGA = { rosa: RO, prospero: PRO, tito: TIT };
   /* ----- las cámaras ----- */
-  const wide = cEnc(-300, 760, .8, -160, 40, -200, -180), todos = cEnc(-470, 700, .95, -150, 60, -330, -230), mesaG = cEnc(-620, 700, 1.05, -90, 50, -200, -160),
+  const todos = cEnc(-470, 700, .95, -150, 60, -330, -230), mesaG = cEnc(-620, 700, 1.05, -90, 50, -200, -160),
     tarM = cEnc(P.tarifa[0], P.tarifa[1], 2.3, -130, 30, ZC, -300), tarCU = cEnc(P.tarifa[0], P.tarifa[1], 3.3, -140, 30, ZC, -310), repCam = cEnc(-620, 640, 2.3, -100, 30, 250, -300),
     ferCU = cuTP('fermin', ...P.fermin, 1.7, { d: 200 }), linCU = cuTP('lina', ...P.lina, 1.6, { d: P.lina[1] - ZC, dx: 10 }), beiCU = cuTP('beige', ...P.beige, 1.7, { d: 110 }), barCU = cuTP('secamanos', ...P.secamanos, 1.7, { d: 160 }), ramX = cuTP('ramiro', ...P.ramiro, 1.9, { d: 200, dx: -6 }),
     dosFL = cEnc(-948, 585, 3.1, -34, 50, ZC, -60), linM = cuTP('lina', ...P.lina, 1.2, { d: P.lina[1] - ZC, dx: 20 }), ramCU = cuTP('ramiro', ...P.ramiro, 1.5, { d: 200, dx: -6 }), ramIns = cuTP('ramiro', ...P.ramiro, 1.5, { d: 200, dx: 6 }),
@@ -142,10 +145,10 @@ function sceneRoyaleRR(t) { T_TP = t; SOL.on = 0; const S = RRROY, P = ROY_RR, M
     [S.galope, corre], [S.galope + 1.25, saltoCam], [S.galope + ROY_SILLA_RR.S + .02, tronoG], [S.monta + .3, leapCam], [S.monta + 1.6, tronoM], [S.vacia, conCU], [S.congas, tronoM], [S.porfavor, conCU], [S.nopide, reySil], [S.nosirve, conCU],
     [S.decreto1, t2 => royCamKeysRR(t2, [[S.decreto1, tronoM], [S.decreto1E, tronoM2]])], [S.parense, reySil], [Math.max(S.parenseE + .03, tPara - .35), torre], [tPara + .9, sevX], [tPara + 1.9, todos], [S.meparo, sevCU], [S.sino, linM], [S.nunca, rosCU],
     [S.decreto2, tronoM], [S.tambien, t2 => royCamKeysRR(t2, [[S.tambien, reySil], [S.tambienE, reySilX]])]]));
-  /* la hora de la torre: va a saltos de minuto y da las 17:05 justo en S.paran (con un rebote de la aguja); desde ahí, clavada */
+  /* la hora de la torre: va a saltos de minuto y da las 17:05 justo en tPara (con un rebote de la aguja); desde ahí, clavada */
   const minuto = t >= tPara ? 5 + .22 * Math.exp(-(t - tPara) * 9) * Math.cos((t - tPara) * 40) : 5 - Math.ceil((tPara - t) / 60);
   fill('#000');
-  plazaRR(tw, { dia: 'gala', parado: false, hour: 17 + minuto / 60 - tw / 3600, cortes: nRep / 24, decretos: t > S.decreto2 + 1.7 ? 2 : t > S.decreto1 + 1.7 ? 1 : 0, items: put_ => {
+  plazaRR(tw, { dia: 'gala', parado: false, hour: 17 + minuto / 60 - tw / 3600, cortes: nRep / 24, decretos: t > S.decreto2 + 1.7 ? 2 : t > S.decreto1 + 1.7 ? 1 : 0, kiosco: typeof lolaKioscoCB === 'function' ? () => lolaKioscoCB(tw, asombro ? { wide: true } : { happy: t < S.abre }) : undefined, items: put_ => {
     /* lo que hay encima de la mesa: los platos que resbalan (y sus rayas de velocidad) y el Rey en el azúcar */
     put_(468.6, () => { if (M.z - M.r - CAM.z < 20) return; ROY_PLATOS_RR.forEach(([who], i) => { if (t < royPlatoT0RR(S, i) || enMano[who]) return; const q = royPlatoRR(t, S, i);
       if (q.vel > .05) { const a = PJ(q.x, -M.h, q.z), b0 = royPlatoRR(t - .07, S, i), b = PJ(b0.x, -M.h, b0.z); ctx.strokeStyle = `rgba(255,255,255,${.8 * q.vel})`; ctx.lineWidth = Math.max(1, 5 * PS(q.z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
@@ -154,21 +157,21 @@ function sceneRoyaleRR(t) { T_TP = t; SOL.on = 0; const S = RRROY, P = ROY_RR, M
     { const [x, z] = P.tarifa, f = { happy: t < S.reparte || win(t, S.paga, S.pagaE) }; vecTP(put_, tw, 'tarifa', f, x, z, { after: () => royViseraRR(f, x, 0, z) }); }
     /* los del corro con su porción */
     for (const [id, fl, extra] of [['rosa', true, { blush: t < S.miradas }], ['teo', true, {}], ['prospero', true, { sash: true, happy: vit || win(t, S.viva - .3, S.capa) }], ['tito', false, {}], ['lina', false, { happy: win(t, S.bizcocho, S.muerde) }], ['beige', false, {}], ['secamanos', false, {}]]) {
-      const [x, z] = P[id], f = { ...cara(id), ...extra }, y = salto(x) + (id === 'tito' && coronaVuela > 0 && coronaVuela < 1 ? 4 : 0);
-      vecTP(put_, tw, id, f, x, z, { flip: fl, y, after: () => { if (enMano[id]) royPorcionManoRR(id, f, x, y, z, { flip: fl, mordida: mord[id], fruta: ROY_PLATOS_RR.findIndex(q => q[0] === id) });
+      const L = LLEGA[id], anda = L && L.mueve, [x, z] = L ? [L.x, L.z] : P[id], f = { ...cara(id), ...extra, ...(anda ? andarTP(t, id === 'tito' ? .11 : .2) : {}) }, y = salto(x) + (id !== 'tito' ? 0 : anda ? Math.abs(Math.sin(t * 14)) * 3 : coronaVuela > 0 && coronaVuela < 1 ? 4 : 0);
+      vecTP(put_, tw, id, f, x, z, { flip: anda ? true : fl, y, after: () => { if (enMano[id]) royPorcionManoRR(id, f, x, y, z, { flip: fl, mordida: mord[id], fruta: ROY_PLATOS_RR.findIndex(q => q[0] === id) });
         /* Tito trae la corona de papel y se la pone a Pipa */
         if (id === 'tito' && t > S.viva + .3 && coronaVuela < 1) { const q = coronaVuela <= 0 ? [x + 2, 75 + y, z - 3] : arcoCB([x + 2, 75, z - 3], [P.pipa[0], 60, P.pipa[1] - 3], coronaVuela, 40); royCoronaMundoRR(q[0], q[1], q[2], 1.25, { rot: Math.sin(t * 7) * .08 }); } } }); }
     /* Fermín, que tiembla */
     { const [x, z] = P.fermin, tb = win(t, S.reparte, S.bizcochoE) ? Math.sin(t * 43) * 1.6 : 0, f = { ...cara('fermin'), worry: t < S.muerde || asombro, wide: win(t, S.novamas, S.pasoE) || asombro };
       vecTP(put_, tw, 'fermin', f, x + tb, z, { flip: false, after: () => { if (enMano.fermin) royPorcionManoRR('fermin', f, x + tb, 0, z, { flip: false, mordida: 0, fruta: 6 }); } }); }
     /* Ramiro de gala: muerde, ¡CRAC!, el haba en el pico, y a la pechera */
-    { const [x, z] = P.ramiro, saca = seg(t, muerde + .3, muerde + .7), guarda = seg(t, S.guarda + .5, S.guarda + 1.2), f = { angry: win(t, S.detenido - .2, S.detenidoE), blink: blinkAt(t, 1) || win(t, muerde + .05, muerde + .3), quack: hablaTP('ramiro', t) || win(t, muerde - .3, muerde) };
+    { const x = RA.x, z = RA.z, saca = seg(t, muerde + .3, muerde + .7), guarda = seg(t, S.guarda + .5, S.guarda + 1.2), f = { angry: win(t, S.detenido - .2, S.detenidoE), blink: blinkAt(t, 1) || win(t, muerde + .05, muerde + .3), quack: hablaTP('ramiro', t) || win(t, muerde - .3, muerde), ...(RA.mueve ? waddle(t) : {}) };
       royRamiroRR(put_, tw, f, x, z, { flip: true, y: win(t, muerde, muerde + .12) ? 2 : 0, after: (id, ff) => { if (enMano.ramiro) royPorcionManoRR(id, ff, x, 0, z, { flip: true, mordida: mord.ramiro, fruta: 3 });
         if (saca > 0 && guarda < 1) { const A = [x - 22, 25, z - 3], B = [x - 3, 16, z - 3], q = guarda > 0 ? arcoCB(A, B, guarda, 9) : [A[0], A[1] + (1 - saca) * -4, A[2]]; royHabaRR(q[0], q[1], q[2], 1.5, { rot: t * 3 * (guarda > 0 ? 1 : 0), brillo: win(t, S.haba, S.habaE) ? .6 + .4 * Math.sin(t * 9) : 0 }); }
         royDestelloRR(t, S.guarda + 1.2, x - 3, 16, z - 4, 1.2); } }); }
     /* Pipa: la figurita en la mano, la corona puesta, la corona en la mano */
-    { const [x, z] = P.pipa, f = { noHat: t > S.corona + .85, happy: (win(t, S.figurita - .4, S.abre + 1.0) || t < S.novamas) && !asombro, wide: win(t, S.abre + 1.05, S.fundador), sad: t > S.fe, tears: t > S.erayo + .3 && t < S.galope }, y = salto(x) * (t > S.figurita - .4 ? 1 : .6);
-      vecTP(put_, tw, 'pipa', f, x, z, { flip: false, y, after: () => { if (enMano.pipa && t < S.figurita - .5) royPorcionManoRR('pipa', f, x, y, z, { flip: false, mordida: mord.pipa, fruta: 2 });
+    { const x = PIP.x, z = PIP.z, f = { noHat: t > S.corona + .85, happy: (win(t, S.figurita - .4, S.abre + 1.0) || t < S.novamas) && !asombro, wide: win(t, S.abre + 1.05, S.fundador), sad: t > S.fe, tears: t > S.erayo + .3 && t < S.galope, ...(PIP.mueve ? andarTP(t, .11) : {}) }, y = PIP.mueve ? Math.abs(Math.sin(t * 14 + 1)) * 3 : salto(x) * (t > S.figurita - .4 ? 1 : .6);
+      vecTP(put_, tw, 'pipa', f, x, z, { flip: PIP.mueve, y, after: () => { if (enMano.pipa && t < S.figurita - .5) royPorcionManoRR('pipa', f, x, y, z, { flip: false, mordida: mord.pipa, fruta: 2 });
         if (conCorona) royCoronaRR('pipa', f, x, y, z, { ladeada: t < S.capa ? .5 : 0 });
         if (t >= S.erayo + 1.0) { const q = quita < 1 ? arcoCB([x, 56, z - 3], [x - 26, 22, z - 4], quita, 8) : [x - 26, 22, z - 4]; royCoronaMundoRR(q[0], q[1], q[2], 1.1, { rot: -.5 * quita }); }
         if (z - CAM.z > 16 && win(t, S.capa - .2, S.capaE)) brilloOjosCB('pipa', f, x, y, z, t); } }); }
@@ -179,13 +182,13 @@ function sceneRoyaleRR(t) { T_TP = t; SOL.on = 0; const S = RRROY, P = ROY_RR, M
       put_(468.3, () => royAzucarRR(t, S.salta + .8, P.REY[0], P.REY[1], P.REY[2])); }
     /* Severino junto al atril, con su segundero; el Conde en su caño */
     { const [x, z] = P.severino, f = { ...cara('severino'), sad: t > S.dice - .3, wide: quieto || win(t, tPara + 1.2, S.meparo), card: win(t, S.fe + 1.2, S.erayo) || win(t, S.meparo + 2.2, S.sino) }, a = t - tPara,
-        ang = a < 0 ? Math.floor(a) * TAU / 60 + .05 * Math.exp(-((a % 1 + 1) % 1) * 14) : a < 1.6 ? Math.sin(a * 46) * .07 * (1 - a / 1.6) : 0;
+        aB = t - S.paran, ang = a < 0 ? Math.floor(aB) * TAU / 60 + .05 * Math.exp(-((aB % 1 + 1) % 1) * 14) : a < 1.6 ? Math.sin(a * 46) * .07 * (1 - a / 1.6) : 0;
       vecTP(put_, tw, 'severino', f, x, z, { flip: true, after: () => roySegunderoRR(f, x, 0, z, ang, { flip: true }) }); }
     { const [x, z] = P.conde, da = win(t, S.nosirve + .9, S.sino); vecTP(put_, tw, 'conde', { bares: 60, fizz: 1, ph: Math.floor(tw * 6) % 4, wide: win(t, S.galope, S.congas), angry: win(t, S.porfavor - .2, S.nosirveE), happy: t < S.abre }, x, z, { flip: da ? false : true }); }
     /* los demás: los de la derecha se apartan cuando pasa la silla */
     for (const [id, x, z, dz] of ROY_GENTE_RR) { const d = dz ? seApartan(x, dz) : 0; vecTP(put_, tw, id, { ...cara(id), ...(d > .02 * Math.abs(dz) && d < .98 * Math.abs(dz) ? andarTP(t, .12) : {}) }, x, z + d, { flip: x > M.x, y: salto(x) }); }
     /* la silla: al galope, el salto, y aparcada con el Rey en sus tres cojines */
-    if (SI) { const K = ROY_SILLA_RR, g = t - S.galope, o = { cojines: 3, ...SI.o };
+    if (SI) { const K = ROY_SILLA_RR, o = { cojines: 3, ...SI.o };
       if (SI.parada) { const cae = clamp((t - S.monta - 1.6) / .5), piso = d => { const a = (t - d) / .5; return a > 0 && a < 1 ? a : 0; }, ahueca = Math.max(...[.4, .75, 1.1].map(d => Math.sin(clamp((t - S.monta - d) / .26) * PI)));
         /* ahueca los cojines (tres botes), el Rey cae encima, y un pisotón por decreto */
         o.sentada = Math.max(Math.sin(cae * PI) * .4, ahueca * .3); o.pisoton = piso(S.decreto1 - .35) || piso(S.decreto2 - .35) || piso(S.nopide + .9);
@@ -210,8 +213,8 @@ function sceneRoyaleRR(t) { T_TP = t; SOL.on = 0; const S = RRROY, P = ROY_RR, M
 /* ---------- 6 DE ENERO (BIS) Y (TER) ---------- */
 const BIS_RR = { bruno: [-150, 470], regalo: [-88, 466], clemencia: [-20, 545], teo: [-415, 565], rosa: [-290, 620], ramiro: [150, 620], lina: [275, 650], severino: [340, 765], conde: [380, 930], pipa: [-760, 455], tito: [-880, 455], fermin: [-1000, 560],
   beige: [-1320, 700], tarifa: [-620, 860], prospero: [1310, 720], valeria: [1080, 620], hortensia: [1000, 800], becarios: [[620, 520], [760, 560], [900, 520]], avisa: [-1125, 550],
-  /* (ter): la fila por orden alfabético (los que acaban en un cajón), Beige delante de las cajoneras y la corte del Rey detrás de la fuente */
-  FILA: ['anselmo', 'bruno', 'clemencia', 'fermin', 'hortensia', 'lina', 'severino', 'tito'], FX0: -1640, FDX: 115, FZ: 630, beigeT: [-590, 445], prosperoT: [-300, 1440], pipaT: [90, 1420], ramiroT: [210, 1440] };
+  /* (ter): la fila por orden alfabético (los que acaban en un cajón; su sitio y el de Beige salen de PZRR.CAJONERAS) y la corte del Rey detrás de la fuente */
+  FILA: ['anselmo', 'bruno', 'clemencia', 'fermin', 'hortensia', 'lina', 'severino', 'tito'], FDX: 115, FZ: 630, prosperoT: [-300, 1440], pipaT: [90, 1420], ramiroT: [210, 1440] };
 const BIS_DENTRO_RR = { A: 'anselmo', B: 'bruno', C: 'clemencia', F: 'fermin', H: 'hortensia', L: 'lina', S: 'severino', T: 'tito' };
 /* cuándo llega cada cajonera a su sitio: entran resbalando desde la izquierda, la de más a la derecha primero, las dos filas a la vez */
 const bisLlegaRR = (S, i) => S.cajones + .3 + (8 - i % 9) * .28 + (i < 9 ? 0 : .12);
@@ -237,6 +240,8 @@ function bisCalcetinesRR(x, y, z, k = 1, rot = 0) { if (z - CAM.z < 30) return; 
 function bisRodilloRR(x, z) { if (z - CAM.z < 30) return; const a = PJ(x + 14, -30, z - 2), b = PJ(x + 42, -3, z - 2), s = PS(z); ctx.strokeStyle = 'rgb(120,90,60)'; ctx.lineWidth = Math.max(1, 1.8 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   ctx.fillStyle = 'rgb(248,248,242)'; ctx.fillRect(b[0] - 2 * s, b[1] - 3 * s, 13 * s, 6 * s); ctx.fillStyle = 'rgb(196,196,192)'; ctx.fillRect(b[0] - 2 * s, b[1] + 1.4 * s, 13 * s, 1.6 * s); }
 function sceneBisRR(t) { T_TP = t; SOL.on = 0; const S = RRBIS, B = BIS_RR, T = PZRR.TRONO, RY = ROY_RR.REYY, ter = t >= S.ter + .7;
+  /* las cajoneras, donde diga la plaza: la primera columna, el paso entre columnas, la última; la fila de vecinos entre las dos filas y Beige a la derecha de la última */
+  const CJ = PZRR.CAJONERAS, C0 = CJ[0].x, CDX = CJ[1].x - C0, CN = CJ[8].x, FX0 = C0 + 260, beigeT = [CN + 120, 445];
   /* el Rey en su silla: cada decreto, un pisotón */
   const piso = d => { const a = (t - d) / .5; return a > 0 && a < 1 ? a : 0; }, pisoton = piso(S.decreto3 - .35) || piso(S.decreto4 - .35) || piso(S.decreto5 - .35),
     reyF = { talk: hablaTP('rey', t), blink: blinkAt(t, 9), cetro: win(t, S.decreto3, S.decreto3E) || win(t, S.decreto4, S.decreto4E) || win(t, S.decreto5, S.decreto5E), happy: win(t, S.sorpresas, S.bu) || win(t, S.rejilla, S.cumple) };
@@ -247,14 +252,14 @@ function sceneBisRR(t) { T_TP = t; SOL.on = 0; const S = RRBIS, B = BIS_RR, T = 
   const wide = cEnc(-300, 760, .8, -160, 40, -200, -180), bruCU = cuTP('bruno', B.bruno[0] + 30, B.bruno[1], 1.25, { d: 220 }), teoM = cuTP('teo', B.teo[0] - 30, B.teo[1], 1.2, { d: 200 }),
     tronoM = cEncXCB(T.x, T.z, 4.4, -105, 50, 300, 1160, -125), tronoM2 = cEncXCB(T.x, T.z, 5.2, -105, 50, 300, 1160, -125), reySil = cEncXCB(T.x, T.z, 24, -(RY + 7.5), 60, 200, 1300, -(RY + 10)), reySilX = cEncXCB(T.x, T.z, 34, -(RY + 8.5), 50, 200, 1300, -(RY + 10)),
     becCam = cEnc(850, 540, 3.3, -40, 40, 180, -85), buCam = cEnc(-1092, 555, 3.3, -36, 50, 300, -66), ferCU = cuTP('fermin', ...B.fermin, 1.5, { d: 200 }),
-    terWide = cEnc(-500, 760, .7, -160, 50, -300, -230), cajCam = cEnc(-1280, 630, 1.1, -100, 40, -260, -210), beiCaj = cEnc(-720, 470, 2.5, -70, 50, 60, -110), beiCU = cuTP('beige', ...B.beigeT, 1.3, { d: 250, dx: -20 }),
+    terWide = cEnc(-750, 760, .62, -160, 50, -300, -230), cajCam = cEnc(C0 + 620, 630, 1.1, -100, 40, -260, -210), beiCaj = cEnc(CN - 10, 470, 2.5, -70, 50, 60, -110), beiCU = cuTP('beige', ...beigeT, 1.3, { d: 250, dx: -20 }),
     rejCam = cEnc(-100, 900, .85, -150, 70, -380, -300), corte = cEncXCB(-48, 1445, 3.1, -80, 90, 240, 1250, -125), pipRey = cEncXCB(105, 1450, 4.0, -70, 60, 240, 1260, -110), pipRam = cEncXCB(150, 1430, 5.4, -40, 60, 240, 1270, -75),
     tronoL = cEncXCB(T.x, T.z, 3.6, -70, 70, -300, 1160, -125), ramUp = cuTP('ramiro', ...B.ramiroT, 1.6, { d: 160 }), torre = cEnc(0, 1798, 1.05, -1650, 0, 600, -200);
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(wide, .94)], [S.otravez, wide]])], [S.otravez, bruCU], [S.duro, teoM], [S.decreto3, t2 => royCamKeysRR(t2, [[S.decreto3, tronoM], [S.decreto3E, tronoM2]])], [S.sorpresas, becCam], [S.bu - .5, buCam], [S.avisar, ferCU],
     [S.ter + .7, t2 => camKeys(t2, [[S.plaza2 - .5, push(terWide, .95)], [S.decreto4, terWide]])], [S.decreto4, tronoL], [S.cajones, cajCam], [S.alfabetico, beiCaj], [S.mal, beiCU], [S.decreto5, reySil], [S.rectas, rejCam], [S.parece, corte], [S.rejilla, reySil],
     [S.cumple, pipRey], [S.previsto, reySilX], [S.cuando, pipRam], [S.mira, ramUp], [S.mira + 1.3, t2 => camKeys(t2, [[S.mira + 1.3, torre], [S.END, push(torre, 1.12)]])]]));
   fill('#000');
-  plazaRR(t, { dia: ter ? 'ter' : 'bis', decretos, cajones: ter && todas ? 1 : 0, rejilla: ter ? rej : 0, silla: null,
+  plazaRR(t, { dia: ter ? 'ter' : 'bis', decretos, cajones: ter && todas ? 1 : 0, rejilla: ter ? rej : 0, silla: null, kiosco: typeof lolaKioscoCB === 'function' ? () => lolaKioscoCB(t, {}) : undefined,
     cajon: (C, i) => { const quien = BIS_DENTRO_RR[C.letra], t0 = S.cajones + 2.72 + (i % 9) * .04; return quien ? { abierto: sm(seg(t, t0, t0 + .4)), dentro: quien } : {}; },
     items: put_ => {
       roySillaRR(t, put_, T.x, 0, T.z, { dir: 0, cojines: 3, rey: reyF, pisoton });
@@ -278,9 +283,9 @@ function sceneBisRR(t) { T_TP = t; SOL.on = 0; const S = RRBIS, B = BIS_RR, T = 
           put_(z - 16, () => bisRegaloRR(x + 58, 0, z - 2, 1, { abre: ab, col: [[60, 120, 190], [70, 150, 96], [200, 52, 60]][i], rotulo: ['CALCETINES', 'CALCETINES', 'CARBÓN'][i], et })); });
       } else {
         /* la fila, por orden alfabético: cada vecino desaparece cuando llega la cajonera de su columna (y luego asoma por su cajón) */
-        B.FILA.forEach((id, i) => { const x = B.FX0 + i * B.FDX, col = clamp(Math.round((x + 1900) / 150), 0, 8), t0 = llegadas[9 + col]; if (t < t0) { const f = { sad: true }; vecTP(put_, t, id, f, x, B.FZ, { flip: false, after: id === 'severino' ? () => roySegunderoRR(f, x, 0, B.FZ, 0) : undefined }); } else put_(B.FZ - 1, () => bisPuffRR(t, t0, x, 40, B.FZ, 1.4)); });
+        B.FILA.forEach((id, i) => { const x = FX0 + i * B.FDX, col = clamp(Math.round((x - C0) / CDX), 0, 8), t0 = llegadas[9 + col]; if (t < t0) { const f = { sad: true }; vecTP(put_, t, id, f, x, B.FZ, { flip: false, after: id === 'severino' ? () => roySegunderoRR(f, x, 0, B.FZ, 0) : undefined }); } else put_(B.FZ - 1, () => bisPuffRR(t, t0, x, 40, B.FZ, 1.4)); });
         if (!todas) PZRR.CAJONERAS.forEach((C, i) => { const t0 = llegadas[i], u = clamp((t - (t0 - .55)) / .55); if (u <= 0) return; const x = C.x - Math.pow(1 - u, 3) * 1200; put_(C.z - 30, () => bisCajoneraRR(x, C.z, { letra: C.letra })); if (u >= 1) put_(C.z - 31, () => bisPuffRR(t, t0, C.x - 28, 2, C.z - 30, .7)); });
-        vecTP(put_, t, 'beige', { sad: t > S.alfabetico - .3 }, ...B.beigeT, { flip: true });
+        vecTP(put_, t, 'beige', { sad: t > S.alfabetico - .3 }, ...beigeT, { flip: true });
         vecTP(put_, t, 'prospero', { sash: true, sad: true }, ...B.prosperoT, { flip: false });
         { const [x, z] = B.pipaT, f = { sad: t > S.previsto + .8, tears: t > S.cuando + 1.2 }; vecTP(put_, t, 'pipa', f, x, z, { flip: t < S.cuando - .2 }); }
         royRamiroRR(put_, t, {}, ...B.ramiroT, { gala: false, flip: true });

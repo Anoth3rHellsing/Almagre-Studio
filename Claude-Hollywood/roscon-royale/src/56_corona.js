@@ -153,8 +153,8 @@ function corRamRR(t) { const S = RRCOR, K = CT_RR, Z = COR_RR.ZR, [SX, SY, SZ] =
   if (t < S.llega + .5) { const C = corSillaRR(t), u = seg(t, K.agarra - .12, K.agarra); return { ...R, x: lerp(402, C.x + 62, u), y: 12 * u, z: C.z - 6, p: 'reach', rot: -1.3 * u, flip: true, eye: t < K.para ? 's' : 'f', agarra: u >= 1, arrastra: t >= K.agarra && t < K.para }; }
   /* la suelta cuando llega Doña Paz */
   const tS = S.llega + .5, [FX, FZ] = COR_RR.FIN; if (t < tS + .3) return { ...R, x: FX + 62, y: 0, z: FZ - 6, p: 'crouch', flip: true, eye: 'w' };
-  if (t < tS + 1.3) { const u = seg(t, tS + .3, tS + 1.3); return { ...R, x: lerp(FX + 62, 120, u), y: 0, z: lerp(FZ - 6, 745, Math.min(1, u * 3)), p: anda, flip: true, eye: 'o' }; }
-  return { ...R, x: 120, y: 0, z: 745, p: 'stand', flip: false, eye: win(t, S.c12, S.c12 + 3) || win(t, S.relojes, S.relojes + 2) ? 'w' : 'o' }; }
+  if (t < tS + 1.3) { const u = seg(t, tS + .3, tS + 1.3); return { ...R, x: lerp(FX + 62, 95, u), y: 0, z: lerp(FZ - 6, 745, Math.min(1, u * 3)), p: anda, flip: true, eye: 'o' }; }
+  return { ...R, x: 95, y: 0, z: 745, p: 'stand', flip: false, eye: win(t, S.c12, S.c12 + 3) || win(t, S.relojes, S.relojes + 2) ? 'w' : 'o' }; }
 /* ---------- el Rey cuando no va en la silla: el salto, agarrado a la corona de Severino, en el suelo ---------- */
 function corReyRR(t) { const S = RRCOR, K = CT_RR, [SX, SZ] = COR_RR.SEV, [FX, FZ] = COR_RR.FIN; if (t < K.salto) return null;
   const CR = [SX + 4, corSevYRR() - 13, SZ - 3], Y = { x: CR[0], y: CR[1], z: CR[2], rot: 0, flip: false, vuela: false, gira: 0 };
@@ -247,16 +247,16 @@ function sceneCoronaRR(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   const lat = (x, ps = 2.2, sy = 85, yc = -72) => cEnc(x, 650, ps, yc, sy, 240, -112), bajo = (x, ps = 2.3, yc = -110, sy = 30) => cEnc(x, 650, ps, yc, sy, 350, -22);
   const PS2 = cEnc(-375, 600, 3.5, -42, 70, 270, -78), PSC = cEnc(-388, 600, 5.2, -50, 40, 300, -70), PSW = cEnc(-215, 625, 2.4, -75, 70, 215, -105), cuadro = cEnc(-150, 640, 2.0, -80, 85, 220, -112),
     sevCU = cuTP('severino', SX, SZ, 1.0), sevCU2 = cuTP('severino', SX, SZ, 1.3, { cy: 8 }), pipaCU = cuTP('pipa', PX, PZ_, 1.0), prosCU = cuTP('prospero', Q.PROS[0], Q.PROS[1], .8),
-    wide0 = corEncXRR(0, 1100, .66, -200, 80, -500, -350, -380), ramSit = cEnc(0, 799, 3.4, -78, 60, 440, -95), sevTorre = cEnc(-330, 600, 2.3, -35, 250, 370, -18),
+    wide0 = corEncXRR(0, 1100, .66, -200, 80, -500, -350, -380), ramSit = cEnc(-30, 799, 3.4, -78, 60, 440, -95), sevTorre = cEnc(-330, 600, 2.3, -35, 250, 370, -18),
     trono = corEncXRR(0, 1480, 3.6, -95, 40, -700, 500, -300), reyTr = corEncXRR(0, 1480, 21, -(Q.REYY + 8), 70, -700, 500, -300),
-    reySilla = (x, z) => cEnc(x + 8, z, 7, -88, -60, z - 250, -100),
+    reySilla = (x, z) => cEnc(x, z, 18, -(Q.REYY + 8), 40, z - 250, -(Q.REYY + 10)),
     arena = cEnc(300, 700, 1.4, -150, 60, 120, -170), lola = cEnc(-1105, 700, 3.8, -62, -15, 545, -95), conde = cuTP('conde', Q.CONDE[0], Q.CONDE[1], 1.0, { d: 215 }),
-    gancho = cEnc(-215, 705, 2.4, -95, 60, 300, -120), latCoz = cEnc(120, 660, 2.3, -105, 70, 240, -120), cohete = cEnc(190, 660, 1.6, -290, -35, 200, -70), altas = cEnc(0, 1300, .5, -420, 0, -500, -330),
-    cap = cEnc(1050, 826, 4.2, -60, 20, 640, -95), plazaW = cEnc(100, 900, .7, -200, 60, -350, -260), salta = cEnc(-90, 660, 2.1, -112, 70, 150, -140), coronaCU = cEnc(-345, 600, 6.2, -60, 20, 330, -72), coronaCU2 = cEnc(-332, 600, 9, -72, -40, 330, -76),
+    gancho = cEnc(-215, 705, 2.4, -95, 60, 300, -120), latCoz = cEnc(120, 660, 2.3, -105, 70, 240, -120),  altas = cEnc(0, 1300, .5, -420, 0, -500, -330),
+    cap = cEnc(1030, 826, 4.2, -60, 20, 640, -95), plazaW = cEnc(100, 900, .7, -200, 60, -350, -260), salta = cEnc(-90, 660, 2.1, -112, 70, 150, -140), coronaCU = cEnc(-345, 600, 6.2, -60, 20, 330, -72), coronaCU2 = cEnc(-327, 600, 14, -(corSevYRR() - 8), -30, 330, -(corSevYRR() - 6)),
     llegada = cEnc(330, 705, 1.75, -85, 40, 250, -120), pazDos = cEnc(FX + 30, 705, 3.4, -70, 10, 330, -105), sillaQ = cEnc(FX, FZ, 3.0, -72, 30, FZ - 320, -62), ninos = cEnc(160, 770, 3.2, -95, -90, 430, -105),
-    pazCU = cEnc(FX + 18, FZ, 6.6, -(pazY + 44), -70, FZ - 300, -(pazY + 54)), reySuelo = cuTP('rey', -268, 588, 1.25, { d: 200 }), sevRey = cEnc(-300, 596, 4.6, -36, 50, 300, -60), doceW = cEnc(0, 1000, .55, -330, 30, -500, -330),
+    pazCU = cEnc(FX + 30, FZ, 7, -(pazY + 44), -70, FZ - 300, -(pazY + 54)), reySuelo = cuTP('rey', -268, 588, 1.25, { d: 200 }), sevRey = cEnc(-300, 596, 4.6, -36, 50, 300, -60), doceW = cEnc(0, 1000, .55, -330, 30, -500, -330),
     torre = cEnc(0, 1798, 1.55, -1650, -20, 600, -1380), finB = cEnc(40, 770, 2.6, -60, 80, 330, -125), finC = cEnc(-1250, 640, 1.7, -90, 70, 60, -180);
-  const picado = () => cEnc(R.x - 25, 650, 2.5, -Math.max(60, R.y - 40), 20, 300, -70), peonza = () => lat(Math.max(110, C.x + 90), 2.1);
+  const cohete = () => cEnc(R.x + 20, 660, 2.4, -Math.max(60, R.y + 20), 40, 200, -70), picado = () => cEnc(R.x - 25, 650, 2.5, -Math.max(60, R.y - 40), 20, 300, -70), peonza = () => lat(Math.max(110, C.x + 90), 2.1);
   let cam = planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, wide0], [S.plaza + 1.6, push(wide0, 1.1)]])], [S.plaza + 1.5, ramSit], [S.yaes - .15, pipaCU], [S.todavia - .1, prosCU], [S.reloj - .15, PS2], [S.piensa, sevCU], [S.funcionario + 3.2, PS2], [S.torre - .15, sevCU], [S.torre + 3.0, sevTorre],
     [S.parados - .15, trono], [S.parense - .15, sevCU], [S.cuerda - .15, PS2], [S.faltacorona - .15, reyTr], [S.venia - .15, sevCU], [S.venia + 2.0, t2 => camKeys(t2, [[S.venia + 2.0, sevCU], [S.veniaE, sevCU2]])], [S.senala, PSC], [S.ledoy - .12, pipaCU], [S.dele - .12, PS2],
     /* ¡¡SILLA!! · el galope, la patada */ [S.silla - .12, trono], [K.sale + .12, arena], [K.paf - .2, lat(190, 2.3, 60)], [S.c1 - .77, PSC],
@@ -308,7 +308,7 @@ function sceneCoronaRR(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
       if (t > S.c10 - .5 && t < K.sienta) { const pf = { blink: blinkAt(t, 9), sad: t < S.sesienta, ...(pazAnda ? andarTP(t, .42) : {}) }; vecTP(put_, t, 'paz', pf, pazX, pazZ, { flip: true, y: pazAnda ? Math.abs(Math.sin(t * 7.5)) * 2 : 0 }); }
       if (t > S.c10 - .5) vecTP(put_, t, 'rosa', { happy: t >= K.sienta + 1 || viva, wide: win(t, S.llega, K.sienta), ...(rosaX > 431 ? andarTP(t, .36) : {}) }, rosaX, 716, { flip: true });
       /* Pipa (pijama: la mantita; la corona de papel) y Severino */
-      { const dando = V.mano > .5, pf = { happy: dando || win(t, S.ledoy - .2, S.silla) || t >= S.c12, wide: win(t, S.reloj + 2.2, S.soy + .5) || win(t, S.silla, S.silla + 1.4) || (RY && RY.cuelga && !dando && t < S.sevilla), sad: t < S.reloj };
+      { const dando = V.mano > .5, pf = { noHat: true, happy: dando || win(t, S.ledoy - .2, S.silla) || t >= S.c12, wide: win(t, S.reloj + 2.2, S.soy + .5) || win(t, S.silla, S.silla + 1.4) || (RY && RY.cuelga && !dando && t < S.sevilla), sad: t < S.reloj };
         const px = PX + 24 * sm(V.mano); vecTP(put_, t, 'pipa', pf, px, PZ_, { flip: false, y: t >= S.c12 + .3 ? bote(PX) : 0, after: () => { const y = t >= S.c12 + .3 ? bote(PX) : 0; corMantaRR('pipa', pf, px, y, PZ_); if (typeof coronaCabezaRR === 'function') coronaCabezaRR('pipa', pf, px, y, PZ_, { ladeada: true }); corBrazoRR(V.mano, V.giro); } });
         const tg = n ? t - S['c' + n] : 9, sf = { card: win(t, S.sietefe - .1, S.sietefeE + .3) || win(t, S.fe - .1, S.relojes + .3), mouthO: tg >= 0 && tg < .3, wide: win(t, S.piensa + 1.1, S.soy + .3) || (RY && RY.cuelga && t < S.c11 + 1.2), happy: win(t, S.torre + 2.6, S.parados - .2) || win(t, S.cuerda, S.faltacorona - .2) || win(t, S.venia, S.silla) || t >= S.c12 };
         vecTP(put_, t, 'severino', sf, SX + (tg >= 0 && tg < .5 ? Math.sin(t * 60) * 1.2 * (1 - tg / .5) : 0), SZ, { flip: false, after: () => { if (win(t, S.piensa + .2, S.soy)) signoTP('severino', sf, SX, 0, SZ, t < S.piensa + 1.1 ? '?' : '!', .95); } }); }
@@ -347,7 +347,7 @@ function sceneCoronaRR(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     if (n >= 3 && n < 12) for (const [x, y, z, lado] of Q.ALTAVOCES) corTingRR(t, c + .04, x + lado * 22, y, z, Math.max(2, k - 3));
     if (n >= 6 && n < 12) for (const [x, y] of [[-600, 520], [600, 520], [0, 980], [-1500, 700], [1500, 700]]) corTingRR(t, c + .08, x, y, 1790, k - 2);
     if (n >= 9 && n < 12) corTingRR(t, c, Q.CAP[0] + 16, 50, Q.CAP[1] - 2, k); }
-  if (win(t, S.c9 + .95, S.c9 + 2.1)) corTingRR(t, S.c9 + .97, Q.CAP[0] + 16, 50, Q.CAP[1] - 2, 5);
+  if (win(t, S.c9 + .95, S.c9 + 2.1)) corTingRR(t, S.c9 + .97, Q.CAP[0] + 16, 50, Q.CAP[1] - 2, 9);
   /* los teléfonos de todas las casas (campanada seis) */
   if (win(t, S.lineas + .9, S.lineasE + .3)) [[-640, 560, 0], [1500, 760, .6], [-1700, 640, 1.2], [620, 900, 1.8]].forEach(([x, y, d]) => { if (1790 - CAM.z > 40) ono('¡RIIING!', t, S.lineas + .9 + d, x, y, 1790, '#ffe9a0', .8); });
   corDoceRR(t);
