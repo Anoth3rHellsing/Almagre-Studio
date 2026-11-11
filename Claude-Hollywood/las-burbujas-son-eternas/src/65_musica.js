@@ -207,6 +207,8 @@ function filmEventsCB() {
   /* LA NOCHE DE LAS BURBUJAS: la fiesta como si nada; Lola; el Gran Sifón (zumbido); el Conde baja; el vals entero; el PSSHH y el enjambre; las burbujas que cogen gente una a una; la llave; el géiser;
      los PLOP y las caídas; «¡Vulgares!»; sube con el racimo; Lina desde arriba; el Barón; todos de espaldas; el secador; esponjoso; la burbuja rezagada; «¡Bajo!» */
   marchaMO(E, CBNOC.plaza + .2, CBNOC.arriba - .2, .22); at(CBNOC.arriba - .3, a => noiseHit(a, .4, { type: 'bandpass', f: 2400, q: .6, vol: .05 }));
+  /* Nochevieja: las doce campanadas del reloj del Ayuntamiento mientras el Gran Sifón asoma, y vítores; el Conde entra con «Feliz Año Nuevo» */
+  at(CBNOC.arriba + .6, a => campanadasTP(a, 12, .7)); at(CBNOC.arriba + .6 + 12 * .22 + .3, a => vitoresTP(a, 1.6, .45));
   at(CBNOC.sifon, a => { zumbidoCB(a, CBNOC.sube - CBNOC.sifon + 3, 1); pad([28, 35, 40], a, 7, .35, 'sawtooth'); whoosh(a + .6, 2.4, .35, 300, 900); }); at(CBNOC.sifon + 1.2, a => rumorMO(a, 2.4, .8));
   at(CBNOC.baja, a => { burbujaNaceCB(a, .9, 300); whoosh(a, 2.6, .5, 1200, 400); tintineoCB(a + 2.7, .6); }); temaCondeCB(E, CBNOC.baja + .4, CBNOC.vulgares, { v: .5 });
   at(CBNOC.palanca + .3, a => psshCB(a, 1.2, 1.2)); S(CBNOC.enjambre, 30, .09, (a, k) => burbujaNaceCB(a + hsh(k, 11) * .06, .6, 480 + hsh(k, 12) * 700));
