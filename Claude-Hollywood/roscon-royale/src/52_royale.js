@@ -205,11 +205,12 @@ function sceneRoyaleRR(t) { T_TP = t; SOL.on = 0; const S = RRROY, P = ROY_RR, M
   royBandasRR(pulsoTP(t, S.miradas - .1, S.paso, .15, .15));
   /* el inserto del haba, las onomatopeyas y los sellos */
   royHabaInsRR(t, pulsoTP(t, muerde + .3, S.haba + .05, .15, .15));
-  if (t > muerde) onomaGO(t, muerde + .02, '¡CRAC!', .64, .3, '255,236,150');
+  if (t > muerde) onomaGO(t, muerde + .02, '¡CRAC!', .5, .24, '255,236,150');
   if (t > S.galope + ROY_SILLA_RR.S) onomaGO(t, S.galope + ROY_SILLA_RR.S, '¡CATACLOC!', .5, .24, '255,236,150');
   royDecretoRR(t, S.decreto1 + .05, 1, 'PÁRENSE LOS RELOJES'); royDecretoRR(t, S.decreto2 + .05, 2, 'HOY ES 6 DE ENERO');
   if (t > tPara && t < tPara + .9) onomaGO(t, tPara + .22, 'CLOC.', .72, .5, '236,226,204');
-  fadeTo('#000', 1 - seg(t, S.A, S.A + .3)); if (t > S.END - .9) fadeTo('#000', seg(t, S.END - .9, S.END - .05)); }
+  /* entra por corte (la escena del bando sigue aquí sin fundir) y sale a negro: el día siguiente es el mismo día */
+  if (t > S.END - .9) fadeTo('#000', seg(t, S.END - .9, S.END - .05)); }
 /* ---------- 6 DE ENERO (BIS) Y (TER) ---------- */
 const BIS_RR = { bruno: [-150, 470], regalo: [-88, 466], clemencia: [-20, 545], teo: [-415, 565], rosa: [-290, 620], ramiro: [150, 620], lina: [275, 650], severino: [340, 765], conde: [380, 930], pipa: [-760, 455], tito: [-880, 455], fermin: [-1000, 560],
   beige: [-1320, 700], tarifa: [-620, 860], prospero: [1310, 720], valeria: [1080, 620], hortensia: [1000, 800], becarios: [[620, 520], [760, 560], [900, 520]], avisa: [-1125, 550],
@@ -241,7 +242,7 @@ function bisRodilloRR(x, z) { if (z - CAM.z < 30) return; const a = PJ(x + 14, -
   ctx.fillStyle = 'rgb(248,248,242)'; ctx.fillRect(b[0] - 2 * s, b[1] - 3 * s, 13 * s, 6 * s); ctx.fillStyle = 'rgb(196,196,192)'; ctx.fillRect(b[0] - 2 * s, b[1] + 1.4 * s, 13 * s, 1.6 * s); }
 function sceneBisRR(t) { T_TP = t; SOL.on = 0; const S = RRBIS, B = BIS_RR, T = PZRR.TRONO, RY = ROY_RR.REYY, ter = t >= S.ter + .7;
   /* las cajoneras, donde diga la plaza: la primera columna, el paso entre columnas, la última; la fila de vecinos entre las dos filas y Beige a la derecha de la última */
-  const CJ = PZRR.CAJONERAS, C0 = CJ[0].x, CDX = CJ[1].x - C0, CN = CJ[8].x, FX0 = C0 + 260, beigeT = [CN + 120, 445];
+  const CJ = PZRR.CAJONERAS, C0 = CJ[0].x, CDX = CJ[1].x - C0, CN = CJ[8].x, FX0 = C0 + 380, beigeT = [CN + 120, 445];
   /* el Rey en su silla: cada decreto, un pisotón */
   const piso = d => { const a = (t - d) / .5; return a > 0 && a < 1 ? a : 0; }, pisoton = piso(S.decreto3 - .35) || piso(S.decreto4 - .35) || piso(S.decreto5 - .35),
     reyF = { talk: hablaTP('rey', t), blink: blinkAt(t, 9), cetro: win(t, S.decreto3, S.decreto3E) || win(t, S.decreto4, S.decreto4E) || win(t, S.decreto5, S.decreto5E), happy: win(t, S.sorpresas, S.bu) || win(t, S.rejilla, S.cumple) };
@@ -251,7 +252,7 @@ function sceneBisRR(t) { T_TP = t; SOL.on = 0; const S = RRBIS, B = BIS_RR, T = 
   const decretos = !ter ? (t > S.decreto3 + 1.7 ? 3 : 2) : t > S.decreto5 + 1.7 ? 5 : t > S.decreto4 + 1.7 ? 4 : 3, llegadas = PZRR.CAJONERAS.map((_, i) => bisLlegaRR(S, i)), todas = t >= S.cajones + 2.7, rej = seg(t, S.rectas + .1, S.rectas + 2.7), xRej = lerp(-2400, 2400, rej);
   const wide = cEnc(-300, 760, .8, -160, 40, -200, -180), bruCU = cuTP('bruno', B.bruno[0] + 30, B.bruno[1], 1.25, { d: 220 }), teoM = cuTP('teo', B.teo[0] - 30, B.teo[1], 1.2, { d: 200 }),
     tronoM = cEncXCB(T.x, T.z, 4.4, -105, 50, 300, 1160, -125), tronoM2 = cEncXCB(T.x, T.z, 5.2, -105, 50, 300, 1160, -125), reySil = cEncXCB(T.x, T.z, 24, -(RY + 7.5), 60, 200, 1300, -(RY + 10)), reySilX = cEncXCB(T.x, T.z, 34, -(RY + 8.5), 50, 200, 1300, -(RY + 10)),
-    becCam = cEnc(850, 540, 3.3, -40, 40, 180, -85), buCam = cEnc(-1092, 555, 3.3, -36, 50, 300, -66), ferCU = cuTP('fermin', ...B.fermin, 1.5, { d: 200 }),
+    becCam = cEnc(825, 540, 3.3, -40, 40, 180, -85), buCam = cEnc(-1092, 555, 3.3, -36, 50, 300, -66), ferCU = cuTP('fermin', ...B.fermin, 1.5, { d: 200 }),
     terWide = cEnc(-750, 760, .62, -160, 50, -300, -230), cajCam = cEnc(C0 + 620, 630, 1.1, -100, 40, -260, -210), beiCaj = cEnc(CN - 10, 470, 2.5, -70, 50, 60, -110), beiCU = cuTP('beige', ...beigeT, 1.3, { d: 250, dx: -20 }),
     rejCam = cEnc(-100, 900, .85, -150, 70, -380, -300), corte = cEncXCB(-48, 1445, 3.1, -80, 90, 240, 1250, -125), pipRey = cEncXCB(105, 1450, 4.0, -70, 60, 240, 1260, -110), pipRam = cEncXCB(150, 1430, 5.4, -40, 60, 240, 1270, -75),
     tronoL = cEncXCB(T.x, T.z, 3.6, -70, 70, -300, 1160, -125), ramUp = cuTP('ramiro', ...B.ramiroT, 1.6, { d: 160 }), torre = cEnc(0, 1798, 1.05, -1650, 0, 600, -200);
