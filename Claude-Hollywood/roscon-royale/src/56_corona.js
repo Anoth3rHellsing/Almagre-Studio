@@ -275,13 +275,15 @@ function sceneCoronaRR(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   if (win(t, K.sale, K.paf)) cam = shake(cam, t, .1); if (C.gira) cam = shake(cam, t, .06); if (win(t, S.c12, S.c12 + 1.2)) cam = shake(cam, t, .3 * (1 - seg(t, S.c12, S.c12 + 1.2)));
   camSet(corCamGolpeRR(cam, tf)); fill('#000');
   /* --- la plaza: de noche, el reloj clavado; en `relojes` las agujas vuelan hasta las doce, los bandos se caen, la cuadrícula se borra, los cajones se abren --- */
-  const hora = lerp(17 + 5 / 60, 24, sm(seg(t, S.relojes + .15, S.relojes + 1.6))) + Math.max(0, t - S.relojes - 1.6) / 3600 - t / 3600, lit = lerp(.42, 1, sm(seg(t, S.lineas + .4, S.lineas + 2.8)));
+  /* (integración) la torre marca las doce desde que Ramiro empujó las agujas en «La torre» («las agujas pueden decir misa»): aquí sigue clavada en las 12:00 y echa a andar en `relojes` */
+  const hora = 24 + Math.max(0, t - S.relojes - .2) / 3600 - t / 3600, lit = lerp(.42, 1, sm(seg(t, S.lineas + .4, S.lineas + 2.8)));
   let G = null;
-  plazaRR(t, { dia: 'noche', mesa: false, night: .8 - .42 * doce, lit, parado: t < S.relojes + .15, hour: hora, despega: sm(seg(t, S.relojes + 1.65, S.relojes + 3.0)), rejilla: 1 - sm(seg(t, S.relojes + 1.8, S.relojes + 3.5)), silla: null,
+  plazaRR(t, { dia: 'noche', mesa: false, night: .8 - .42 * doce, lit, parado: false, hour: hora, despega: sm(seg(t, S.relojes + 1.65, S.relojes + 3.0)), rejilla: 1 - sm(seg(t, S.relojes + 1.8, S.relojes + 3.5)), silla: null,
     cajon: (c, i) => { const t0 = S.relojes + 2.95 + (i % 9) * .07 + (i < 9 ? .2 : 0), ab = sm(seg(t, t0, t0 + .4)), d = Q.DENTRO[c.letra], q = d && ELENCO[d] ? d : undefined; return { abierto: Math.max(q ? .5 : 0, ab), dentro: q, dentroF: { happy: ab > .5, wide: ab > 0 && ab <= .5, sad: ab <= 0 } }; },
     items: put_ => {
       /* la luz cálida de los faroles sobre la arena (se apaga con el zoom, para no lavar los primeros planos) */
-      { const zz = PS(650); if (zz < 3.2) { const a = clamp(3.2 - zz) * .3; for (const [x, z, r] of [[150, 680, 520], [-370, 610, 330], [0, 1480, 330], [1000, 800, 300], [-1120, 700, 260]]) { const p = PJ(x, -50, z); LGT(p[0], p[1], r * PS(z), '255,204,150', a); } } }
+      { const zz = PS(650); if (zz < 3.2) { const a = clamp(3.2 - zz) * .13;   /* (integración) menos luz: a .3 los focos velaban de blanco los generales de la pelea */
+        for (const [x, z, r] of [[150, 680, 420], [-370, 610, 300], [0, 1480, 300], [1000, 800, 280], [-1120, 700, 240]]) { const p = PJ(x, -50, z); LGT(p[0], p[1], r * PS(z), '255,204,150', a); } } }
       /* la mesa del roscón, apuntada en la lista por su centro y no por su borde de delante (si no, tapa a Pipa, que está a su lado, vista desde la derecha) */
       { const M = PZRR.MESA, put2 = (z, f) => put_(z + 190, f); if (typeof rosconRR === 'function') rosconRR(t, put2, M.x, M.z, { cortes: .6, duro: 1 }); else if (typeof mesaRosconProvRR === 'function') mesaRosconProvRR(put2, M.x, M.z, M.r, M.h); }
       /* la megafonía */
