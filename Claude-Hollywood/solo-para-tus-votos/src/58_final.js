@@ -57,8 +57,8 @@ function finTamponSV(x, y, z, alto = 0) { if (z - CAM.z < 20) return; const p = 
 /* VP: el camino de la Copia en el vestíbulo, de debajo de la pizarra al fondo del ascensor (un tramo por «tac») · CP: en la planta 100, hasta la silla
    de delante de la mesa (CS: de pie en su asiento, a 44 cm) · HUECO: donde estuvo la cuarta silla · la planta 30: BA y BB, las dos mesas de al lado
    del tubo (el blanco y el otro: los que leen); SEV, la mesa a la que se sube Severino (a SY cm) con el acta; BLA, ALB, LIN y RAM, de pie delante */
-const FIR_SV = { VP: [[172, 772], [232, 812], [292, 852], [350, 897]], CP: [[-80, 566], [36, 560], [128, 554], [204, 548]], CS: [246, 600], CSY: 44, HUECO: [520, 640],
-  BA: [0, 400], BB: [300, 400], SEV: [-600, 400], SX: -612, SY: 58, BLA: [-495, 318], ALB: [-380, 322], LIN: [-245, 318], RAM: [-125, 322], BOC: [-60, 214, 997] };
+const FIR_SV = { VP: [[196, 742], [264, 792], [312, 846], [350, 897]], CP: [[-80, 566], [36, 560], [128, 554], [204, 548]], CS: [246, 600], CSY: 44, HUECO: [520, 640],
+  BA: [0, 400], BB: [300, 400], SEV: [-600, 400], SX: -655, SY: 58, BLA: [-500, 318], ALB: [-385, 322], LIN: [-255, 318], RAM: [-135, 322], BOC: [-60, 214, 997] };
 /* las dos hojas del ascensor, por delante de quien ya está dentro (las mismas que pinta el decorado en la pared) */
 function firPuertasSV(open) { const L = VE.LIFT, ZB = VE.ZB; if (ZB - CAM.z < 30) return; const a = PJ(L.x0, -230, ZB - 1), b = PJ(L.x1, 0, ZB - 1), w = b[0] - a[0], s = PS(ZB);
   for (const [x0, ww] of [[a[0], w / 2 * (1 - open)], [a[0] + w / 2 + w / 2 * open, w / 2 * (1 - open)]]) { if (ww < .5) continue; const gr = ctx.createLinearGradient(x0, 0, x0 + ww, 0); gr.addColorStop(0, 'rgb(150,154,164)'); gr.addColorStop(.4, 'rgb(186,190,200)'); gr.addColorStop(.7, 'rgb(160,164,174)'); gr.addColorStop(1, 'rgb(140,144,154)');
@@ -71,16 +71,16 @@ function firVestSV(t, T) { const S = SVFIR, Q = FIR_SV, A = S.A, a0 = T.asc[0], 
   vestibuloSV(t, { cola: 0, pancarta: 'SE VOTA', mesa: 'JUNTA ELECTORAL', urna: true, pizarra: { v: [1, 0, 1499, 1500], gana: 1 }, set: { lift, floor: String(t < a0 + .5 ? 0 : planta) }, reloj: { encendido: 1, lleno: 1, hour: 18.6 }, items: put_ => {
     if (!(dentro && abre <= .02)) finCopiaSV(put_, t, cx, cz, { anda: fase < T.tacs.length ? 1 : 0, fase, shadow: !dentro, brillo: win(t, a0 - .15, a0 + .5) ? seg(t, a0 - .15, a0 + .5) : win(t, A + .3, A + 1.1) ? seg(t, A + .3, A + 1.1) : false });
     put_(896, () => firPuertasSV(abre * .94));
-    put_(300, () => { T.tacs.forEach(c => { if (t >= c && t < c + .4) ono('TAC', t, c, cx - 34, 14, cz - 4, '#dfe4ee', .4); }); });
   } });
+  T.tacs.forEach(c => { if (t >= c && t < c + .4) ono('TAC', t, c, cx - 72, 12, cz - 4, '#dfe4ee', .4); });
   postFx(t, { tone: [222, 224, 240], vig: .55 });
   /* el contador de plantas: sube hasta la 100 mientras zumba el ascensor */
   { const a = pulsoTP(t, a0 + .42, S.cien + 1, .16, .1); if (a > 0) { finVeloSV(a * .5); if (typeof contadorPlantasSV === 'function') contadorPlantasSV(t, { a, planta, w: 880, y: .47 }); } }
   finCajaSV(); }
 /* el hueco de la cuarta silla: un rectángulo de moqueta más limpia, con las cuatro marcas de las patas. luz: lo mismo, encendido (después del tinte) */
 function firHuecoSV(luz) { const [x, z] = FIR_SV.HUECO, Q = (x0, x1, z0, z1, col) => { const P = poly3([[x0, -.3, z0], [x1, -.3, z0], [x1, -.3, z1], [x0, -.3, z1]]); if (P) { ctx.fillStyle = col; ctx.fill(P); } };
-  if (luz) { ctx.save(); ctx.globalCompositeOperation = 'screen'; Q(x - 31, x + 31, z - 29, z + 29, `rgba(214,96,92,${.2 * luz})`); ctx.restore(); return; }
-  Q(x - 33, x + 33, z - 31, z + 31, 'rgba(30,8,12,.4)'); Q(x - 31, x + 31, z - 29, z + 29, 'rgb(168,50,56)'); Q(x - 31, x + 31, z - 29, z - 25, 'rgba(255,190,170,.22)');
+  if (luz) { ctx.save(); ctx.globalCompositeOperation = 'screen'; Q(x - 31, x + 31, z - 29, z + 29, `rgba(214,96,92,${.11 * luz})`); ctx.restore(); return; }
+  Q(x - 33, x + 33, z - 31, z + 31, 'rgba(30,8,12,.4)'); Q(x - 31, x + 31, z - 29, z + 29, 'rgb(150,44,50)'); Q(x - 31, x + 31, z - 29, z - 26, 'rgba(255,190,170,.16)');
   for (const [dx, dz] of [[-24, -22], [24, -22], [-24, 22], [24, 22]]) Q(x + dx - 3.5, x + dx + 3.5, z + dz - 3.5, z + dz + 3.5, 'rgba(40,8,14,.75)'); }
 /* (2) LA PLANTA 100, a oscuras: tres «tac» sordos hasta la mesa y un brinco a la silla */
 function firCienSV(t, T) { const S = SVFIR, Q = FIR_SV, fase = finFaseSV(t, T.tacsCien), tH0 = T.tacsCien[2] + .1, tH1 = S.firma - .1, salta = seg(t, tH0, tH1), su = sm(salta);
@@ -90,22 +90,22 @@ function firCienSV(t, T) { const S = SVFIR, Q = FIR_SV, fase = finFaseSV(t, T.ta
     put_(CLB.ZB - 2, () => firHuecoSV(0));
     put_(CLB.MESA.z - CLB.MESA.r - .5, () => { if (typeof formularioMN === 'function') formularioMN(352, 75.6, 738, 1.7, { sellos: 3, rot: -.3 }); });
     finCopiaSV(put_, t, cx, cz, { y: cy, anda: fase < 3 ? 1 : 0, fase, zs: salta > .45 ? 575 : undefined, shadow: salta <= 0, brillo: win(t, T.tacsCien[1], T.tacsCien[1] + .7) ? seg(t, T.tacsCien[1], T.tacsCien[1] + .7) : false });
-    put_(300, () => { T.tacsCien.forEach(c => { if (t >= c && t < c + .4) ono('tac', t, c, cx - 30, 12, cz - 4, '#aab2c8', .4); }); });
   }, fx: () => { firHuecoSV(1);
     /* la luz del ascensor, que se cierra a su espalda; y la cartulina, que es lo único claro de la sala */
     LGT(-SW / 2, 120, 620, '255,226,170', .3 * (1 - sm(seg(t, S.cien + .2, S.cien + 1.5)))); const p = PJ(cx, -(cy + 28), cz); LGT(p[0], p[1], 60 * PS(cz), '200,214,255', .16); } });
+  T.tacsCien.forEach(c => { if (t >= c && t < c + .4) ono('tac', t, c, cx - 66, 10, cz - 4, '#aab2c8', .4); });
   postFx(t, { tone: [220, 214, 232], vig: .7 }); finCajaSV(); }
 /* (3) LA FIRMA, a pantalla completa, y su sellito */
 function firFirmaSV(t, T) { const S = SVFIR, [f0, f1] = T.firma, se = clamp((t - T.sellito + .1) / .28); camSet({ x: 0, y: -150, z: 0, zoom: 1, tx: 0, ty: 0 }); fill('#000');
   if (typeof firmaPantSV === 'function') firmaPantSV(t, { u: seg(t, f0, f1), baja: sm(seg(t, S.firma, f0)), fuera: sm(seg(t, f1 + .02, f1 + .32)), w: lerp(1780, 1900, seg(t, S.firma, S.tubo)) });
   else { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(248,246,238)'; ctx.fillRect(W * .1, H * .3, W * .8, H * .5); ctx.fillStyle = 'rgb(20,24,58)'; ctx.font = `700 ${H * .12}px "Caveat", cursive`; ctx.textBaseline = 'middle'; ctx.fillText('Ramiro Lagos'.slice(0, Math.round(12 * seg(t, f0, f1))), W * .3, H * .55); ctx.restore(); T0(); }
-  if (se > 0 && typeof selloPantSV === 'function') selloPantSV(t, '(copia compulsada)', { x: .33, y: .8, w: 470, u: se, rot: -.07 }); }
+  if (se > 0 && typeof selloPantSV === 'function') selloPantSV(t, '(copia compulsada)', { x: .665, y: .705, w: 400, u: se, rot: -.08 }); }
 /* la planta 30 con su gente, como ofiSalaMN, pero con los dos de al lado del tubo a su aire (o.A, o.B: { alza, mira, y, f }), la mesa de Severino sin
    nadie y, desde el lunes, alguna flor y alguna bufanda. o.golpe (0…1 mientras cae el sello de TODOS; ≥ 1 si no), o.alza (0…1: medio levantados, sin
    parpadear), o.mira (la x a la que miran), o.mesa(x, z, quien): lo que haya encima de las tres mesas especiales */
 function firSalaSV(put_, t, o) { const Q = FIR_SV; let i = 0;
   for (const z of OF.ROWS) for (const x of OF.COLS) { i++; const esA = x === Q.BA[0] && z === Q.BA[1], esB = x === Q.BB[0] && z === Q.BB[1], esS = x === Q.SEV[0] && z === Q.SEV[1], g = o.golpe < 1 ? o.golpe : -1, bx = x - 26, n = i;
-    if (!esS) { const E = esA ? o.A : esB ? o.B : null, alza = E ? E.alza : o.alza, mira = alza > .4, id = esA ? 'becarioA' : 'becario', y = 32 - (g >= 0 ? 3 : 0) + alza * (10 + hsh(i, 5) * 4) + (E ? E.y ?? 0 : 0), hacia = E ? E.mira : o.mira,
+    if (!esS) { const E = esA ? o.A : esB ? o.B : null, alza = E ? E.alza : o.alza, mira = alza > .4, id = esA ? 'becarioA' : 'becario', y = 32 - (g >= 0 ? 6 * Math.sin(Math.min(1, g) * PI) : 0) + alza * (10 + hsh(i, 5) * 4) + (E ? E.y ?? 0 : 0), hacia = E ? E.mira : o.mira,
         f = { blink: mira ? false : blinkAt(t, i), talk: E ? hablaTP(id, t) : false, ...(mira ? { wide: true } : {}), ...(E ? E.f : {}) }, tipo = E || hsh(i, 23) > .42 ? null : ['flor', 'bufanda', 'lazo'][i % 3];
       actor(put_, id, f, bx, y, z + 40, { flip: hacia == null || !mira && !E ? false : finMiraSV(id, bx, hacia), noMark: !E, h: ALTO.becario ?? 56, after: tipo && typeof lunAdornoMN === 'function' ? () => lunAdornoMN(id, f, bx, y, z + 40, tipo, n) : null }); }
     put_(z - 36 - i * .01, () => { if (z - 40 - CAM.z < 26) return; if (esS) { if (o.mesa) o.mesa(x, z, 'S'); return; } ssPapeles(x - 8, 59, z - 2, 4 + (n % 4)); ssSello(x + 16, 52, z - 4, g >= 0 ? g : 1); if (o.mesa && (esA || esB)) o.mesa(x, z, esA ? 'A' : 'B'); }); } }
@@ -125,18 +125,19 @@ function firOficinaSV(t, T) { const S = SVFIR, Q = FIR_SV, TB = MNV.TUBO, paso =
   const tubo = t < S.megaf, aTubo = tubo && t >= T.flopCae, conNombre = t >= e1 - .05, tDoy = T.doyfe, sello = clamp((t - tDoy + .16) / .3), haySello = sello > 0 && sello < 1,
     cierra = t >= v0 + .95 && t < S.constan - .05, techo = sm(seg(t, v0 + .9, v0 + 1.2)) - sm(seg(t, S.constan - .3, S.constan));
   /* ----- las cámaras ----- */
-  const genI = cEnc(-190, 520, 1.36, -75, 70, -280, -118), tubC = cEncXCB(124, 440, 3.5, -72, 50, 124, 100, -108), baCU = cuTP('becarioA', ax, az, .9, { y: 32, d: 300, dx: 16 }), bbCU = cuTP('becario', bxx, az, .9, { y: 32, d: 300, dx: -16 }),
-    leeC = cEncXCB(ax - 300 / 4.4, az, 4.4, -62, 110, ax, 130, -100), hayC = cEnc(110, 440, 2.3, -64, 130, -80, -122), bocC = cEnc(BOC[0] + 8, BOC[2], 7.6, -(BOC[1] - 14), 0, 760, -196), oyeC = cEnc(-190, 520, 1.62, -75, 80, -250, -118),
-    linRam = cEncXCB(-185, 320, 5.4, -30, 150, -185, 10, -62), sevM = cuTP('severino', Q.SX, 398, .85, { y: Q.SY, d: 300, dx: 30 }), sevBla = cEncXCB(-552, 350, 4.5, -64, 110, -552, 50, -92), blaCU = cuTP('blas', Q.BLA[0], Q.BLA[1], 1, { d: 290, dx: 25 }),
-    blaAlb = cEncXCB(-437, 320, 5.4, -30, 130, -437, 20, -58), grupo = cEncXCB(-368, 335, 2.9, -50, 160, -368, -40, -100), linCU = cuTP('lina', Q.LIN[0], Q.LIN[1], 1.1, { d: 290 });
+  const genI = cEnc(-230, 520, 1.5, -72, 95, -300, -118), genA = cEnc(-200, 620, 1.3, -40, 90, -200, -232), tubC = cEnc(140, 430, 4, -122, 0, 150, -118), baCU = cuTP('becarioA', ax, az, .9, { y: 32, d: 200, dx: 16 }), bbCU = cuTP('becario', bxx, az, .9, { y: 32, d: 300, dx: -16 }),
+    leeC = cEncXCB(ax - 300 / 4.4, az, 4.4, -62, 110, ax, az - 190, -100), hayC = cEnc(200, 440, 2.3, -64, 130, -80, -122), bocC = cEnc(BOC[0] + 8, BOC[2], 7.6, -(BOC[1] - 14), 0, 760, -196), oyeC = cEnc(-230, 520, 1.62, -72, 100, -290, -118),
+    linRam = cEncXCB(-195, 320, 5.4, -30, 150, -195, 10, -62), sevBla = cEncXCB(-540, 398, 3.4, -64, 172, -540, 60, -95),
+    blaAlb = cEncXCB(-442, 320, 6.2, -30, 130, -442, 20, -58), grupo = cEncXCB(-395, 335, 2.8, -50, 160, -395, -40, -100), linCU = cuTP('lina', Q.LIN[0], Q.LIN[1], 1.55, { d: 290, sy: 140 });
   camSet(planoTP(t, [[S.tubo, finLentoSV(genI, S.tubo, T.flop, 1.04)], [T.flop - .14, tubC], [S.firmado - .12, baCU], [S.quepone2 - .12, bbCU], [S.circular - .04, tubC], [S.circ1 - .1, leeC], [S.deayer - .12, finLentoSV(bbCU, S.deayer, S.deayerE, 1.08)], [S.haycircular - .12, hayC],
-    [S.megaf - .02, finLentoSV(bocC, S.megaf, S.recuerda + 2.2, 1.06)], [S.recuerda + 2.2, finLentoSV(oyeC, S.recuerda + 2.2, S.sellan, 1.04)], [S.sellan - .04, finLentoSV(genI, S.sellan, v0 + .9, 1.05)], [v0 + .9, finLentoSV(linRam, v0 + .9, S.constan, 1.05)],
-    [S.constan - .12, finLentoSV(sevBla, S.constan, S.constanE, 1.05)], [S.acta - .12, finLentoSV(sevM, S.acta, S.actaE, 1.07)], [S.piensa - .08, blaCU], [S.blasq - .12, blaAlb], [S.deblanco - .12, finLentoSV(blaCU, S.deblanco, S.deblancoE, 1.1)],
-    [S.oposicion - .12, finLentoSV(sevBla, S.oposicion, S.oposicionE, 1.04)], [S.quehace - .12, grupo], [S.preguntar - .12, finLentoSV(linCU, S.preguntar, S.preguntarE + .4, 1.06)], [S.preguntarE + .42, finLentoSV(finPushSV(genI, 1.1), S.preguntarE + .42, S.END, .95)]]));
+    [S.megaf - .02, finLentoSV(bocC, S.megaf, S.recuerda + 2.2, 1.06)], [S.recuerda + 2.2, finLentoSV(oyeC, S.recuerda + 2.2, S.sellan, 1.04)], [S.sellan - .04, finLentoSV(genA, S.sellan, v0 + .9, 1.05)], [v0 + .9, finLentoSV(linRam, v0 + .9, S.constan, 1.05)],
+    [S.constan - .12, finLentoSV(sevBla, S.constan, S.actaE, 1.035)], [S.piensa - .08, blaAlb], [S.blas - .14, finLentoSV(blaAlb, S.blas, S.blasqE, 1.04)], [S.deblanco - .12, finLentoSV(finPushSV(blaAlb, 1.02), S.deblanco, S.deblancoE, 1.07)],
+    [S.oposicion - .12, finLentoSV(finPushSV(sevBla, 1.035), S.oposicion, S.oposicionE, .985)], [S.quehace - .12, grupo], [S.preguntar - .12, finLentoSV(linCU, S.preguntar, S.preguntarE + .4, 1.06)], [S.preguntarE + .42, finLentoSV(finPushSV(genI, 1.1), S.preguntarE + .42, S.END, .95)]]));
   fill('#000');
   oficinaMN(t, { hour: 18.5 + (t - S.tubo) / 3600, night: .25, libres: OF.ROWS.flatMap(z => OF.COLS.map(x => [x, z])), sellan: 0, tubo: { baja: t < T.flop ? 0 : baja, capsula: t >= T.flop && coge <= 0 }, items: put_ => {
     /* la megafonía de la planta (en un montante del ventanal) y la ventana que abrió Ramiro, que sigue abierta */
-    put_(999.8, () => { if (BOC[2] - CAM.z > 30 && typeof bocinaMN === 'function') bocinaMN(t, BOC[0], BOC[1], BOC[2], { suena: win(t, S.recuerda, S.recuerdaE - .3) ? 1 : 0, off: t < T.megaOn }); });
+    put_(999.8, () => { if (BOC[2] - CAM.z > 30 && typeof bocinaMN === 'function') { bocinaMN(t, BOC[0], BOC[1], BOC[2], { suena: win(t, S.recuerda, S.recuerdaE - .3) ? 1 : 0, off: t < T.megaOn });
+      if (oye) { const p = PJ(BOC[0] - 14, -(BOC[1] + 2.6), BOC[2]), e = Math.exp(-(t - T.megaOn) * 5); LGF(p[0], p[1], Math.min(260, 9 * PS(BOC[2])) * (1 + e), '96,236,120', .45 + .5 * e); } } });
     if (typeof venVentanaMN === 'function') put_(999.6, () => venVentanaMN(t, 1, { tarde: 1 }));
     firSalaSV(put_, t, { golpe, alza, mira: salaMira, A: EA, B: EB, mesa: (x, z, q) => {
       if (q === 'S') { ssPapeles(x - 40, 59, z - 6, 6); finHojitaSV(Q.SX + 44, 59.6, z - 8, 1.1, -.1, { firma: t >= tDoy }); finTamponSV(Q.SX + (haySello ? 44 : 70), 59.5, z - 12, haySello ? 15 * Math.abs(Math.cos(sello * PI)) : 0); } } });
@@ -155,17 +156,18 @@ function firOficinaSV(t, T) { const S = SVFIR, Q = FIR_SV, TB = MNV.TUBO, paso =
     { const [x, z] = Q.LIN, mira = t >= S.constan - .2 ? Q.BLA[0] : aTubo ? TB.x : Q.BLA[0];
       finLinaSV(put_, t, { sad: oye && t < S.blas, wide: win(t, T.flopCae, T.flopCae + 1.2), blink: cierra ? true : blinkAt(t, 3), happy: t >= S.preguntar - .05 }, x, z, { obs: true, flip: finMiraSV('lina', x, mira) }); }
     { const [x, z] = Q.RAM, mira = t >= S.constan - .2 ? Q.BLA[0] : TB.x;
-      obsSV(put_, t, 'ramiro', { angry: oye && t < S.constan - .2 }, x, z, { flip: finMiraSV('ramiro', x, mira), rot: -.24 * techo, y: 2.5 * techo }); }
-    /* los golpes, pegados a su sitio */
-    put_(300, () => { ono('¡FLOP!', t, T.flopCae, TB.x + 36, 92, TB.z, '#ffffff', .6); if (t >= tDoy) ono('¡PAM!', t, tDoy, Q.SX + 60, 84, 390, '#e6dcff', .5); });
+      obsSV(put_, t, 'ramiro', { angry: oye && t < S.constan - .2 }, x, z, { flip: finMiraSV('ramiro', x, mira), rot: -.15 * techo, y: 1.5 * techo }); }
   } });
+  /* los golpes, pegados a su sitio: el tubo, el sello del acta y, cuando vuelven, uno encima de cada mesa, todos a la vez */
+  ono('¡FLOP!', t, T.flopCae, TB.x + 40, 96, TB.z, '#ffffff', .6); if (t >= tDoy) ono('¡PAM!', t, tDoy, Q.SX + 150, 112, 390, '#e6dcff', .5);
+  if (sellan && t < v0 + .9) for (let k = Math.max(0, nGolpes - 1); k <= Math.min(3, nGolpes); k++) for (const z of OF.ROWS) for (const x of OF.COLS) { if (x === Q.SEV[0] && z === Q.SEV[1] || z + 40 - CAM.z < 60) continue; chispaGolpe(t, v0 + k * paso, x + 16, 60, z - 4, '236,226,255'); }
   postFx(t, { tone: sellan ? [226, 230, 244] : [234, 236, 246], vig: sellan ? .5 : .42 });
   /* ----- los insertos ----- */
   /* la circular: entera; y luego a un lado, mientras el blanco la lee */
   { const a1 = pulsoTP(t, T.circular - .12, S.circ1 - .1, .14, .01), a2 = pulsoTP(t, S.circ1 - .1, S.circ1E + .15, .01, .16); if (typeof circularPantSV === 'function') {
       if (a1 > 0) { finVeloSV(a1 * .62); circularPantSV(t, { a: a1, w: 1120, y: .52 + (1 - sm(a1)) * .03 }); } else if (a2 > 0) circularPantSV(t, { a: a2, x: .315, y: .6, w: 800, rot: -.02 }); } }
   /* los sellos, todos a la vez */
-  if (sellan && t < v0 + .9) [0, 1].forEach(k => { if (nGolpes >= k) onomaGO(t, v0 + k * paso, '¡PAM!', [.3, .68][k], [.3, .24][k], '236,226,255'); });
+  if (sellan && t < v0 + .9 && nGolpes >= 0) onomaGO(t, v0, '¡PAM!', .5, .2, '236,226,255');
   /* la pegatina */
   { const a = pulsoTP(t, S.piensa + .32, S.blas - .14, .14, .12); if (a > 0 && typeof pegatinaPantSV === 'function') { finVeloSV(a * .62); pegatinaPantSV(t, { a, escribe: seg(t, e0, e1), w: 1060, y: .52 }); } }
   finCajaSV(); }
@@ -207,25 +209,27 @@ function finVentanalSV(t) { const V = FIN_SV.V, M = FIN_SV.CIU, x = V.x, hueco =
   for (let i = 1; i < n; i++) { const z = lerp(V.z0, V.z1, i / n); Q([[x, -V.y1, z - 2.6], [x, -V.y1, z - 1.6], [x, -V.y0, z - 1.6], [x, -V.y0, z - 2.6]], 'rgba(150,170,230,.5)'); }
   Hz(317, 13, 'rgb(34,20,18)', V.z0 - 12, V.z1 + 12); Hz(306, 1.3, 'rgb(150,120,60)', V.z0 - 12, V.z1 + 12); }
 /* la cuadrícula de la ciudad, reflejada en el plástico de la Copia (para copiaPlastSV: o.encima) */
-function finReflejoSV(g, w, h, cell, a = 1) { const cw = w / 4.6, ch = h / 8.5; g.transform(1, -.16, 0, 1, 0, 0); for (let j = -1; j < 11; j++) { const planta = hsh(j, 5.3) < .56; for (let i = 0; i < 5; i++) { if (!(planta ? hsh(i * 3 + j * 11, 2.1) > .18 : hsh(i * 3 + j * 11, 2.1) < .1)) continue;
-      g.fillStyle = `rgba(206,226,255,${(.2 + hsh(i, j + 1.7) * .14) * a})`; g.fillRect(-w / 2 + i * cw + cw * .16, -h + j * ch + ch * .22, cw * .7, ch * .58); } } }
+function finReflejoSV(g, w, h, cell, a = 1) { const cw = w / 4.6, ch = h / 8.5; g.fillStyle = `rgba(20,28,80,${.2 * a})`; g.fillRect(-w / 2, -h, w, h); g.transform(1, -.16, 0, 1, 0, 0); for (let j = -1; j < 11; j++) { const planta = hsh(j, 5.3) < .56; for (let i = 0; i < 5; i++) { if (!(planta ? hsh(i * 3 + j * 11, 2.1) > .18 : hsh(i * 3 + j * 11, 2.1) < .1)) continue;
+      g.fillStyle = `rgba(222,234,255,${(.42 + hsh(i, j + 1.7) * .22) * a})`; g.fillRect(-w / 2 + i * cw + cw * .16, -h + j * ch + ch * .22, cw * .7, ch * .58); } } }
 /* la planta 100 de la Torre en pantalla: las cuatro esquinas de su banda de ventanales (dos alturas) */
 function finPlanta100SV() { const T = TORRE_MN, hw = T.ANCHO / 2, p0 = PJ(T.X, 0, T.Z), s = PS(T.Z), q = (xb, f) => { const p = T.proy(xb, f); return [p0[0] + p[0] * s, p0[1] + p[1] * s]; }; return { a: q(-hw, 98.22), b: q(hw, 98.22), c: q(hw, 99.84), d: q(-hw, 99.84), s, q }; }
 /* EL RESPLANDOR de la planta 100, encima de lo que pinta drawTorreMN: la luz que se derrama por la fachada, el halo y, de cerca, la cartulina en su ventanal */
 function finResplandorSV(t, k = 1, copia = 0) { const B = finPlanta100SV(), w = B.b[0] - B.a[0], h = B.a[1] - B.d[1], cx = (B.a[0] + B.b[0]) / 2, cy = (B.a[1] + B.d[1]) / 2, late = 1 + .025 * Math.sin(t * 2.3) + .015 * Math.sin(t * 5.1);
   ctx.save();
-  /* la banda, más viva (el cristal encendido entero) y un filo casi blanco */
-  ctx.fillStyle = `rgba(255,232,170,${.5 * k})`; ctx.beginPath(); ctx.moveTo(B.a[0], B.a[1]); ctx.lineTo(B.b[0], B.b[1]); ctx.lineTo(B.c[0], B.c[1]); ctx.lineTo(B.d[0], B.d[1]); ctx.closePath(); ctx.fill();
-  if (h < 12) { ctx.fillStyle = `rgba(255,246,214,${.9 * k})`; ctx.fillRect(B.d[0], cy - Math.max(1.6, h * .5), B.c[0] - B.d[0], Math.max(3.2, h)); }
-  /* la luz que baja por la fachada (unas plantas) y sube hasta el rótulo */
-  ctx.globalCompositeOperation = 'screen'; { const y1 = B.a[1] + Math.max(h * 5, 46), g = ctx.createLinearGradient(0, B.a[1], 0, y1); g.addColorStop(0, `rgba(255,200,120,${.3 * k})`); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.fillRect(B.a[0], B.a[1], w, y1 - B.a[1]);
-    const y0 = B.d[1] - Math.max(h * 3.4, 30), g2 = ctx.createLinearGradient(0, B.d[1], 0, y0); g2.addColorStop(0, `rgba(255,206,130,${.34 * k})`); g2.addColorStop(1, 'rgba(255,206,130,0)'); ctx.fillStyle = g2; ctx.fillRect(B.d[0] - h, y0, B.c[0] - B.d[0] + 2 * h, B.d[1] - y0); }
+  /* los ventanales, de dos alturas, encendidos enteros (drawTorreMN solo enciende el antepecho que hay entre las dos bandas): uno por montante, más
+     claros por abajo, con el travesaño a media altura; de lejos, una sola raya casi blanca */
+  { const T = TORRE_MN, x0 = -T.ANCHO / 2, cw = T.ANCHO / T.COLS, tm = 7, a = clamp(k); ctx.beginPath(); for (let c = 0; c < T.COLS; c++) { const xl = x0 + c * cw + tm, xr = xl + cw - 2 * tm, p = B.q(xl, 98.2), q = B.q(xr, 98.2), r = B.q(xr, 99.86), u = B.q(xl, 99.86); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(r[0], r[1]); ctx.lineTo(u[0], u[1]); ctx.closePath(); }
+    const g = ctx.createLinearGradient(0, B.d[1], 0, B.a[1]); g.addColorStop(0, `rgba(255,214,134,${a})`); g.addColorStop(1, `rgba(255,240,196,${a})`); ctx.fillStyle = g; ctx.fill();
+    if (h > 14) { const m0 = B.q(x0, 99.0), m1 = B.q(-x0, 99.0); ctx.fillStyle = `rgba(120,78,40,${.5 * a})`; ctx.fillRect(m0[0], m0[1] - h * .02, m1[0] - m0[0], h * .05); }
+    else { ctx.fillStyle = `rgba(255,246,214,${.9 * a})`; ctx.fillRect(B.d[0], cy - Math.max(1.4, h * .5), B.c[0] - B.d[0], Math.max(2.8, h)); } }
+  /* la luz que baja por la fachada (unas plantas) */
+  ctx.globalCompositeOperation = 'screen'; { const y1 = B.a[1] + Math.max(h * 5, 46), g = ctx.createLinearGradient(0, B.a[1], 0, y1); g.addColorStop(0, `rgba(255,200,120,${.3 * k})`); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.fillRect(B.a[0], B.a[1], w, y1 - B.a[1]); }
   ctx.restore();
   /* la cartulina, de pie ante el ventanal (solo de cerca) */
-  if (copia > 0 && h > 20) { const px = lerp(B.a[0], B.b[0], .642), py = B.a[1] - h * .04, ch = h * .36, cw = ch * .7; ctx.fillStyle = 'rgba(40,30,20,.5)'; ctx.fillRect(px - cw / 2 - 1, py - ch - 1, cw + 2, ch + 1); ctx.fillStyle = 'rgb(240,242,248)'; ctx.fillRect(px - cw / 2, py - ch, cw, ch);
+  if (copia > 0 && h > 20) { const px = lerp(B.a[0], B.b[0], .646), py = B.a[1] - h * .03, ch = h * .5, cw = ch * .72; ctx.fillStyle = 'rgba(40,30,20,.5)'; ctx.fillRect(px - cw / 2 - 1, py - ch - 1, cw + 2, ch + 1); ctx.fillStyle = 'rgb(240,242,248)'; ctx.fillRect(px - cw / 2, py - ch, cw, ch);
     ctx.fillStyle = 'rgb(70,70,78)'; ctx.fillRect(px - cw * .26, py - ch * .86, cw * .5, ch * .16); ctx.fillStyle = 'rgb(120,120,126)'; ctx.fillRect(px - cw * .2, py - ch * .7, cw * .44, ch * .5); const u = ((t * .45) % 1); if (u < .3) { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fillRect(px - cw / 2, py - ch + ch * u / .3 * .8, cw, ch * .14); } }
   /* el halo: una fila de luces a lo largo de la planta y una grande, encima de todo */
-  { const n = 9, r = Math.max(h * 3.2, w * .13, 30) * late; for (let i = 0; i < n; i++) LGT(lerp(B.a[0], B.b[0], (i + .5) / n), cy, r, '255,208,132', .3 * k); LGT(cx, cy, Math.max(w * .85, 150) * late, '255,190,116', .26 * k); LGT(cx, cy - h, Math.max(w * 1.5, 260), '255,170,110', .1 * k); } }
+  { const n = 9, r = Math.max(h * 2.6, w * .14, 34) * late; for (let i = 0; i < n; i++) LGT(lerp(B.a[0], B.b[0], (i + .5) / n), cy, r, '255,208,132', .26 * k); LGT(cx, cy, Math.max(w * .8, 170) * late, '255,190,116', .24 * k); LGT(cx, cy - h * 3, Math.max(w * .62, 120), '255,196,124', .2 * k); LGT(cx, cy - h, Math.max(w * 1.5, 300), '255,170,110', .1 * k); } }
 /* la Torre de noche, con la planta 100 encendida y nada más */
 function finTorreSV(t, cam, o = {}) { camSet(cam); fill('#000');
   if (typeof drawTorreMN === 'function' && typeof TORRE_MN !== 'undefined') drawTorreMN(t, { hora: 'noche', planta100: 1, luces: o.luces ?? 0, fx: () => finResplandorSV(t, o.k ?? 1, o.copia ?? 0) });
@@ -234,49 +238,53 @@ function finTorreSV(t, cam, o = {}) { camSet(cam); fill('#000');
 /* LA CALLE, de noche */
 function finCalleSV(t, T) { const S = SVFIN, Q = FIN_SV, A = S.A, [dx, dz] = Q.DUP, [lx, lz] = Q.LIN, [rx, rz] = Q.RAM;
   /* Ramiro: escucha; con «¿Y ahora?» levanta la vista hacia la Torre; con «...De momento», otra vez, un poco */
-  const alza = sm(seg(t, S.mira + .05, S.mira + .38)) * (1 - sm(seg(t, S.eslegalE + .1, S.pausa))) + .55 * sm(seg(t, S.demomento + .5, S.demomento + 1.1)), aire = Math.sin(t * .9) * .5;
+  const alza = sm(seg(t, S.mira + .05, S.mira + .38)) * (1 - sm(seg(t, S.eslegalE + .1, S.pausa))) + .6 * sm(seg(t, S.demomento + .5, S.demomento + 1.1));
   /* ----- las cámaras ----- */
-  const gen = finCamSV(200, Q.Z, 1.72, 372, { d: 600, alt: 130 }), tres = finCamSV(230, Q.Z, 2.7, 405, { d: 560, alt: 100 }), dupM = finCamSV(dx + 46, Q.Z, 4.3, 405, { d: 480, alt: 82 }), dupCU = finCamSV(dx + 12, Q.Z, 5.6, 440, { d: 440, alt: 86 }),
-    linRam = finCamSV(308, Q.Z, 5.5, 390, { d: 460, alt: 55 }), ramM = finCamSV(rx - 8, Q.Z, 7.4, 400, { d: 430, alt: 44 }), ramCU = finCamSV(rx - 6, Q.Z, 10, 420, { d: 400, alt: 40 });
+  const gen = finCamSV(200, Q.Z, 1.72, 372, { d: 600, alt: 130 }), tres = finCamSV(230, Q.Z, 2.7, 405, { d: 560, alt: 100 }), dupM = finCamSV(dx + 46, Q.Z, 4, 440, { d: 480, alt: 82 }), dupCU = finCamSV(dx + 12, Q.Z, 5.2, 470, { d: 440, alt: 86 }),
+    linRam = finCamSV(308, Q.Z, 5.5, 390, { d: 460, alt: 55 }), ramM = finCamSV(rx - 62, Q.Z, 7.2, 410, { d: 430, alt: 44 }), ramCU = finCamSV(rx - 6, Q.Z, 10, 420, { d: 400, alt: 40 });
   camSet(planoTP(t, [[A, finLentoSV(gen, A, S.hecha, 1.12)], [S.hecha - .12, finLentoSV(dupM, S.hecha, S.hechaE, 1.04)], [S.plastico - .14, finLentoSV(dupCU, S.plastico, S.plasticoE, 1.06)], [S.yahora - .12, linRam], [S.eslegal - .1, finLentoSV(ramM, S.eslegal, S.pausa, 1.05)], [S.demomento - .14, finLentoSV(ramCU, S.demomento, S.cien2, 1.07)]]));
   fill('#000');
-  drawRJ(t, { night: 1, power: 1, walkers: false, cars: false, bill2: 'no', items: put_ => {
+  /* de cerca, el resplandor de las ventanas de la fachada lava el plano: se atenúa con el zoom */
+  const gz = clamp(.9 / CAM.zoom, .1, 1);
+  drawRJ(t, { night: 1, power: 1, walkers: false, cars: false, bill2: 'no', glow: [200, 222, 255].map(v => Math.round(v * gz)).join(','), items: put_ => {
     /* los carteles, pegados a la fachada: tres ya se despegan; el de la fotocopia, no */
     if (typeof cartelSV === 'function') put_(Q.ZC + 1, () => { for (const [q, x, de, rot] of Q.CART) cartelSV(x, 150, Q.ZC, 2, q, { despega: de ? clamp(de + Math.sin(t * 1.3 + x) * .05) : 0, rot, ...(q === 'blas' ? { nolose: true } : {}) }); });
     /* una hoja suelta que se lleva el aire por la acera */
     { const u = seg(t, A + .2, A + 4.4); if (u > 0 && u < 1) { const hx = lerp(-260, 560, u), hy = 3 + Math.abs(Math.sin(u * 14)) * (9 - u * 5); put_(Q.Z + 30, () => finHojitaSV(hx, hy, Q.Z + 30, .8, u * 17, { firma: false })); } }
     duplexSV(put_, t, dx, dz, { y: 0 });
     finLinaSV(put_, t, { sad: t >= S.plastico }, lx, lz, { flip: finMiraSV('lina', lx, t >= S.yahora - .4 ? rx : dx) });
-    vecTP(put_, t, 'ramiro', ramTP(t, { angry: false }), rx, rz, { flip: true, rot: .2 * alza, y: 2.2 * alza + aire * 0 });
+    vecTP(put_, t, 'ramiro', ramTP(t, { angry: false }), rx, rz, { flip: true, rot: .13 * alza, y: 1.2 * alza });
   }, fx: () => { /* un aplique en la fachada, encima de los carteles: se leen ellos y los tres de delante */
-    const p = PJ(150, -250, Q.ZC), s = PS(Q.ZC); LGT(p[0], p[1] + 110 * s, 520 * s, '214,224,255', .3); const q = PJ(370, -150, Q.ZC); LGT(q[0], q[1], 190 * s, '226,232,255', .2); } });
+    const p = PJ(150, -250, Q.ZC), s = PS(Q.ZC), k = Math.min(1, 1.6 / s); LGT(p[0], p[1] + 110 * s, Math.min(900, 520 * s), '214,224,255', .3 * k); const q = PJ(370, -150, Q.ZC); LGT(q[0], q[1], Math.min(500, 190 * s), '226,232,255', .2 * k); } });
   postFx(t, { tone: [214, 220, 242], vig: .6 }); finCajaSV(); }
 /* LA PLANTA 100, por dentro: la Copia ante el ventanal y la silla de Dirección */
 function finCienSV(t, T) { const S = SVFIN, Q = FIN_SV, [cx, cz] = Q.COP, [sx, sz] = Q.SILLA, V = Q.V;
   /* el gesto: se vuelve hacia la silla (un «tac» sobre la esquina); se inclina entera, a mirarse: no se dobla; vuelve a quedar de pie */
   const tG = S.silla + .5, tM = S.silla + 1.5, gira = seg(t, tG - .06, tG + .3), vuelta = t >= tG + .12, inclina = .5 * sm(seg(t, tM, tM + .34)) + .5 * sm(seg(t, tM + .98, tM + 1.24)), enGesto = gira > 0 && gira < 1 || inclina > 0 && inclina < 1,
-    fase = inclina > 0 ? 1 + inclina : gira, brillo = win(t, S.cien2 + 1.75, S.cien2 + 2.6) ? seg(t, S.cien2 + 1.75, S.cien2 + 2.6) : win(t, tM + .2, tM + 1.0) ? seg(t, tM + .2, tM + 1.0) : win(t, S.cuecfinE + .1, S.cuecfinE + .9) ? seg(t, S.cuecfinE + .1, S.cuecfinE + .9) : false,
-    giroS = 2.05 + .42 * sm(seg(t, S.susilla + 1.7, S.susilla + 3.3));
+    fase = inclina > 0 ? inclina - 1 : gira, brillo = win(t, S.cien2 + 1.75, S.cien2 + 2.6) ? seg(t, S.cien2 + 1.75, S.cien2 + 2.6) : win(t, tM + .2, tM + 1.0) ? seg(t, tM + .2, tM + 1.0) : win(t, S.cuecfinE + .1, S.cuecfinE + .9) ? seg(t, S.cuecfinE + .1, S.cuecfinE + .9) : false,
+    giroS = 2.05 + .42 * sm(seg(t, S.susilla + 1.7, S.susilla + 3.3)) - .2 * sm(seg(t, tG + .2, tG + .9));
   /* ----- las cámaras ----- */
   const gen = cEnc(410, 760, 1.4, -92, 60, 168, -150), copM = cEncXCB(cx + 22, cz, 6.3, -28, 150, cx + 12, cz - 360, -46), dos = cEncXCB(cx - 68, cz, 3.3, -30, 190, cx - 43, cz - 550, -70), dosC = cEncXCB(cx - 50, cz, 4.2, -30, 190, cx - 38, cz - 500, -62),
-    copCU = cEncXCB(cx - 8, cz, 8.6, -28, 170, cx - 16, cz - 330, -44);
-  camSet(planoTP(t, [[S.cien2, finLentoSV(gen, S.cien2, S.cien2 + 1.6, 1.06)], [S.cien2 + 1.6, finLentoSV(copM, S.cien2 + 1.6, S.susilla + 1.75, 1.07)], [S.susilla + 1.75, finLentoSV(dos, S.susilla + 1.75, tM, 1.06)], [tM - .12, finLentoSV(copCU, tM - .12, tM + 1.4, 1.04)],
+    copCU = cEncXCB(cx - 8, cz, 8.6, -28, 170, cx - 16, cz - 330, -44), sillaC = cEncXCB(sx + 14, sz, 4.9, -62, 70, sx + 64, sz - 330, -34);
+  camSet(planoTP(t, [[S.cien2, finLentoSV(gen, S.cien2, S.cien2 + 1.6, 1.06)], [S.cien2 + 1.6, finLentoSV(copM, S.cien2 + 1.6, S.susilla + 1.75, 1.07)], [S.susilla + 1.75, finLentoSV(dos, S.susilla + 1.75, tM, 1.06)], [tG + .3, finLentoSV(sillaC, tG + .3, tM, 1.05)], [tM - .1, finLentoSV(copCU, tM - .1, tM + 1.4, 1.04)],
     [tM + 1.36, finLentoSV(dosC, tM + 1.36, S.cuecfinE, 1.05)], [S.cuecfinE + .35, finLentoSV(finPushSV(gen, 1.08), S.cuecfinE + .35, S.END, .96)]]));
   fill('#000');
   drawClubCB(t, { lamp: 1, barra: .7, silla: 0, sinCuarta: true, items: put_ => {
     put_(CLB.ZB - 1, () => finVentanalSV(t)); put_(CLB.ZB - 2, () => firHuecoSV(0));
     put_(sz + 4, () => { if (typeof sillaDireccionMN === 'function') sillaDireccionMN(t, sx, sz, { giro: giroS, dir: 1 }); });
     finCopiaSV(put_, t, cx, cz, { flip: vuelta, anda: enGesto ? 1 : 0, fase, brillo, encima: (g, w, h, cell) => finReflejoSV(g, w, h, cell, vuelta ? .5 : 1) });
-    put_(300, () => { if (t >= tG && t < tG + .4) ono('tac', t, tG, cx + 30, 12, cz - 4, '#aab2c8', .4); });
   }, fx: () => {
     /* la luz de la ciudad, que entra por el ventanal: la mancha en la moqueta, el aire, y la cartulina y la silla recortadas */
     if (typeof luzVentana === 'function') luzVentana(t, { pts: [[V.x, -V.y1, V.z0], [V.x, -V.y1, V.z1], [V.x, -V.y0, V.z1], [V.x, -V.y0, V.z0]], dir: [-1, .8, .04], col: [150, 172, 236], a: .1, dust: 34 });
-    { const p = PJ(V.x, -150, (V.z0 + V.z1) / 2), s = PS((V.z0 + V.z1) / 2); LGT(p[0], p[1], 300 * s, '150,172,236', .22); const c = PJ(cx + 6, -30, cz); LGT(c[0], c[1], 56 * PS(cz), '196,212,255', .24); const q = PJ(sx + 20, -70, sz); LGT(q[0], q[1], 90 * PS(sz), '130,150,220', .12); } } });
+    /* la silla, otra vez, por delante del cono de la lámpara (que se pinta encima de todo): negra y entera */
+    if (typeof sillaDireccionMN === 'function') sillaDireccionMN(t, sx, sz, { giro: giroS, dir: 1 });
+    { const zm = (V.z0 + V.z1) / 2, p = PJ(V.x, -150, zm), s = PS(zm), k = Math.min(1, 1.5 / s); LGT(p[0], p[1], Math.min(640, 300 * s), '150,172,236', .22 * k); const c = PJ(cx + 6, -30, cz), sc = PS(cz); LGT(c[0], c[1], Math.min(300, 56 * sc), '196,212,255', .22 * Math.min(1, 2.4 / sc)); } } });
+  if (t >= tG && t < tG + .3) ono('tac', t, tG, cx - 56, 8, cz - 4, '#aab2c8', .4);
   postFx(t, { tone: [220, 216, 236], vig: .66 }); finCajaSV(); }
 function sceneFinalSV(t) { T_TP = t; SOL.on = 0; const S = SVFIN, T = finTiemposSV(), tT1 = S.mira + .4, tT2 = S.pausa + .02;
   if (t >= S.cien2) finCienSV(t, T);
-  else if (t >= tT1 && t < S.eslegal - .1) { const u = seg(t, tT1, S.eslegal - .1), X0 = typeof TORRE_MN !== 'undefined' ? TORRE_MN.X : 0; finTorreSV(t, typeof TORRE_MN !== 'undefined' ? TORRE_MN.enc(X0 + 122, lerp(-5820, -5900, sm(u)), lerp(.6, .68, u), 0, 60) : {}, { copia: 1, vig: .5 }); }
-  else if (t >= tT2 && t < S.demomento - .14) { const u = seg(t, tT2, S.demomento - .14), X0 = typeof TORRE_MN !== 'undefined' ? TORRE_MN.X : 0; finTorreSV(t, typeof TORRE_MN !== 'undefined' ? TORRE_MN.enc(X0 + 150, -3050, lerp(.122, .13, u), 0, -10) : {}, { vig: .7 }); }
+  else if (t >= tT1 && t < S.eslegal - .1) { const u = seg(t, tT1, S.eslegal - .1), X0 = typeof TORRE_MN !== 'undefined' ? TORRE_MN.X : 0; finTorreSV(t, typeof TORRE_MN !== 'undefined' ? TORRE_MN.enc(X0 + 122, lerp(-5840, -5900, sm(u)), lerp(.74, .83, u), 0, 40) : {}, { copia: 1, vig: .5 }); }
+  else if (t >= tT2 && t < S.demomento - .14) { const u = seg(t, tT2, S.demomento - .14), X0 = typeof TORRE_MN !== 'undefined' ? TORRE_MN.X : 0; finTorreSV(t, typeof TORRE_MN !== 'undefined' ? TORRE_MN.enc(X0 + 150, -3050, lerp(.122, .13, u), 0, -10) : {}, { vig: .7, k: 1.5 }); }
   else finCalleSV(t, T);
   fadeTo('#000', 1 - seg(t, S.A, S.A + .8)); }
 
@@ -285,12 +293,12 @@ function sceneFinalSV(t) { T_TP = t; SOL.on = 0; const S = SVFIN, T = finTiempos
 function sceneCartelSV(t) { T_TP = t; SOL.on = 0; const S = SVCAR, a = t - S.A, k = insK(), T = finTiemposSV(), tP = T.carPam, [b0, b1] = T.carBoli; camSet({ x: 0, y: -150, z: 0, zoom: 1, tx: 0, ty: 0 }); fill('#06070f');
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); { const g = ctx.createRadialGradient(W * .5, H * .46, 0, W * .5, H * .46, H * .95); g.addColorStop(0, `rgba(34,42,92,${.75 * clamp(a / 1.2)})`); g.addColorStop(1, 'rgba(34,42,92,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } ctx.restore(); T0();
   /* la papeleta cae, como en una urna, y se asienta; el sello la sacude */
-  const cae = clamp((a - .3) / .7), aT = clamp((a - .3) / .25), golpe = t >= tP ? Math.exp(-(t - tP) * 9) : 0, py = .468 - (1 - sm(cae)) * (1 - sm(cae)) * .5 + golpe * .012 * Math.cos((t - tP) * 46), rot = -.035 + (1 - sm(cae)) * .16 + golpe * .012;
-  if (typeof papeletaPantSV === 'function') { const R = papeletaPantSV(t, { linea: 'RAMIRO LAGOS VOLVERÁ', a: aT, x: .5, y: py, w: 404, rot, boli: false }), u = R.u ?? 1, P = (lx, ly) => [R.x + lx * u * Math.cos(rot) - ly * u * Math.sin(rot), R.y + lx * u * Math.sin(rot) + ly * u * Math.cos(rot)];
+  const cae = clamp((a - .3) / .7), aT = clamp((a - .3) / .25), golpe = t >= tP ? Math.exp(-(t - tP) * 9) : 0, zm = sm(seg(a, 1.3, 4.7)), cw = lerp(404, 500, zm), py = lerp(.468, .473, zm) - (1 - sm(cae)) * (1 - sm(cae)) * .5 + golpe * .012 * Math.cos((t - tP) * 46), rot = -.035 + (1 - sm(cae)) * .16 + golpe * .012;
+  if (typeof papeletaPantSV === 'function') { const R = papeletaPantSV(t, { linea: 'RAMIRO LAGOS VOLVERÁ', a: aT, x: .5, y: py, w: cw, rot, boli: false }), u = R.u ?? 1, P = (lx, ly) => [R.x + lx * u * Math.cos(rot) - ly * u * Math.sin(rot), R.y + lx * u * Math.sin(rot) + ly * u * Math.cos(rot)];
     /* COPIA COMPULSADA: torcido, mordiendo el VOLVERÁ */
-    if (t >= tP - .12 && typeof selloPantSV === 'function') { const c = P(14, 150); selloPantSV(t, 'COPIA COMPULSADA', { x: c[0] / W, y: c[1] / H, w: 470, u: clamp((t - tP + .12) / .34), rot: rot - .15 }); }
+    if (t >= tP - .12 && typeof selloPantSV === 'function') { const c = P(8, 122); selloPantSV(t, 'COPIA COMPULSADA', { x: c[0] / W, y: c[1] / H, w: cw * .9, u: clamp((t - tP + .12) / .34), rot: rot - .15 }); }
     /* (el original): a boli, deprisa, en el hueco de abajo */
-    if (t >= b0) { const e = seg(t, b0, b1), c = P(6, 318), px = 62 * u; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(c[0], c[1]); ctx.rotate(rot - .05);
+    if (t >= b0) { const e = seg(t, b0, b1), c = P(4, 322), px = 64 * u; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(c[0], c[1]); ctx.rotate(rot - .05);
       let fin = [0, 0]; if (typeof manoMN === 'function') { const r2 = manoMN(ctx, '(el original)', px, e, typeof TIN_SV !== 'undefined' ? TIN_SV.boli : [30, 44, 140]); fin = [r2[1], 0]; } else { ctx.fillStyle = 'rgb(30,44,140)'; ctx.font = `700 ${px}px "Caveat", cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('(el original)'.slice(0, Math.round(13 * e)), 0, 0); }
       /* la raya de debajo, de un tirón, al acabar */ { const r = seg(t, b1, b1 + .16); if (r > 0) { ctx.strokeStyle = 'rgba(30,44,140,.9)'; ctx.lineWidth = px * .06; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-px * 2.3, px * .46); ctx.quadraticCurveTo(0, px * .56, lerp(-px * 2.3, px * 2.4, r), px * .42); ctx.stroke(); } }
       if (e > 0 && e < 1 && typeof urBoliSV === 'function') urBoliSV(ctx, fin[0] + px * .05, px * .1 + Math.sin(t * 38) * px * .1, .8, u * 1.15, { L: 900 });
@@ -298,5 +306,5 @@ function sceneCartelSV(t) { T_TP = t; SOL.on = 0; const S = SVCAR, a = t - S.A, 
   else { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = aT; ctx.fillStyle = 'rgb(244,232,200)'; ctx.fillRect(W / 2 - 200 * k, H * py - 400 * k, 400 * k, 800 * k); ctx.fillStyle = 'rgb(62,58,66)'; ctx.font = `${100 * k}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.fillText('RAMIRO LAGOS', W / 2, H * .42); ctx.fillText('VOLVERÁ', W / 2, H * .53); ctx.restore(); T0(); }
   if (t >= tP) { onomaGO(t, tP, '¡PAM!', .73, .3, '236,226,255'); if (t < tP + .1) fadeTo('#fff', .16 * (1 - (t - tP) / .1)); }
   /* abajo, pequeño */
-  { const u = clamp((a - 2) / .8); if (u > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = u * .9; ctx.fillStyle = 'rgb(150,156,186)'; ctx.font = `${27 * k}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText('SOLO PARA TUS VOTOS · ALMAGRE STUDIOS', W / 2, H * .962); ctx.restore(); T0(); } }
+  { const u = clamp((a - 2.6) / .8); if (u > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = u * .9; ctx.fillStyle = 'rgb(150,156,186)'; ctx.font = `${27 * k}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText('SOLO PARA TUS VOTOS', W * .845, H * .915); ctx.font = `${19 * k}px "Bebas Neue", sans-serif`; ctx.fillStyle = 'rgb(112,118,150)'; ctx.fillText('ALMAGRE STUDIOS', W * .845, H * .948); ctx.restore(); T0(); } }
   fadeTo('#000', 1 - seg(t, S.A + .25, S.A + .6)); }

@@ -143,9 +143,8 @@ function sceneCampanaSV(t) { T_TP = t; SOL.on = 0; const S = SVCAM, Q = CAM_SV, 
       [S.duplexve, dupW], [S.esmia - .12, dupM], [S.demasiado - .12, torLentoMN(torPushMN(dupM, 1.05), S.demasiado, S.demasiadoE, 1.06)], [S.vaso, vasoC], [S.caido - .12, obsDos], [S.nomoja2 - .12, copCU], [S.mentira - .14, dupM]]);
     camSet(cam); fill('#000');
     oficinaMN(t, { hour: 11.6 + (t - S.eco) / 3600, items: put_ => {
-      /* uno que pasa por detrás, con su carpeta, sin pararse (y otro, más tarde, en sentido contrario) */
-      { const x = -330 + (t - S.eco) * 250; if (x < 760) camBecSV(put_, t, 'becario', { ...andarTP(t, .18) }, x, 322, { y: Math.abs(Math.sin(t * 9)) * 1.5, flip: true, carpeta: 'rgb(200,120,90)', adorno: 9 });
-        const x2 = 760 - (t - S.siestaE) * 170; if (t >= S.siestaE && x2 > -760) camBecSV(put_, t + 3, 'becario', { ...andarTP(t, .18) }, x2, 326, { y: Math.abs(Math.sin(t * 9 + 1)) * 1.5, flip: false, carpeta: 'rgb(120,170,110)', adorno: 12 }); }
+      /* uno que pasa por detrás, con su carpeta, sin pararse */
+      { const x = -40 + (t - S.eco) * 250; if (x < 780) camBecSV(put_, t, 'becario', { ...andarTP(t, .18) }, x, 322, { y: Math.abs(Math.sin(t * 9)) * 1.5, flip: true, carpeta: 'rgb(200,120,90)', adorno: 9 }); }
       /* la Copia: no se mueve en todo el número */
       copiaSV(put_, t, cx, cz, { sello: 1, gotas, brillo });
       /* los dos que le hablan */
@@ -174,7 +173,7 @@ function sceneCampanaSV(t) { T_TP = t; SOL.on = 0; const S = SVCAM, Q = CAM_SV, 
 /* la planta: los atriles (ATR, en z 250; cada candidato, DZ cm detrás; el becario y la Copia, subidos a RY cm de folios), la mesa central con Lola
    y Severino encima (a MY cm), el público de pie delante, a la izquierda (LIN, RAM, ALB), el sitio al que cruza Ramiro (RAM1), las tres mesas
    que contestan (R) y la del becario blanco que aplaude el eco (F) */
-const DEB_SV = { ATR: { blas: [-440, 250], duplex: [-255, 250], copia: [215, 250], tarifa: [400, 250] }, DZ: 36, RY: 21, LOLA: [-55, 400], SEV: [60, 400], MY: 58,
+const DEB_SV = { ATR: { blas: [-440, 250], duplex: [-255, 250], copia: [215, 250], tarifa: [400, 250] }, DZ: 36, RY: 21, CRY: 35, LOLA: [-55, 400], SEV: [60, 400], MY: 58,
   ALB: [-575, 215], RAM: [-700, 205], LIN: [-815, 220], RAM1: [-110, 190], R: [[-300, 620], [300, 620], [0, 840]], F: [-600, 400] };
 /* un bocadillo con su dibujo: k = 0 un reloj a las cinco · 1 una planta · 2 un «?». La punta, en (x, altura y, z); gris = fotocopiado (con sus rayas de tóner);
    a = 0…1 (entra con un bote); esc = tamaño (1 = 34 × 30 cm); lado = hacia dónde cae la punta (−1 izquierda, 1 derecha, 0 centro) */
@@ -193,8 +192,8 @@ function debIconoSV(k, x, y, z, a = 1, gris = false, esc = 1, lado = 0) { if (a 
   if (gris) { forma(); ctx.clip(); ctx.fillStyle = 'rgba(40,40,46,.2)'; for (let i = 0; i < 9; i++) ctx.fillRect(cx - w / 2, -h - 6 * s + (i + .3 + hsh(i, k) * .3) * h / 8, w, h * .035); ctx.fillStyle = 'rgba(40,40,46,.14)'; ctx.fillRect(cx - w / 2, -6 * s - h * .5, w, h * .09); }
   ctx.restore(); }
 /* dos rayitas de aplauso sobre una cabeza (u = fase 0…1 de la palmada) */
-function debPalmasSV(x, y, z, u, flip) { if (z - CAM.z < 30 || u > .5) return; const p = PJ(x + (flip ? 12 : -12), -y, z), s = PS(z), e = u / .5; ctx.strokeStyle = `rgba(250,250,255,${.9 * (1 - e)})`; ctx.lineWidth = Math.max(1 / U, 1.5 * s); ctx.lineCap = 'round'; ctx.beginPath();
-  for (const an of [-2.3, -1.57, -.84]) { const r0 = (4 + e * 5) * s, r1 = (8 + e * 8) * s; ctx.moveTo(p[0] + Math.cos(an) * r0, p[1] + Math.sin(an) * r0); ctx.lineTo(p[0] + Math.cos(an) * r1, p[1] + Math.sin(an) * r1); } ctx.stroke(); ctx.lineCap = 'butt'; }
+function debPalmasSV(x, y, z, u, flip) { if (z - CAM.z < 30 || u > .5) return; const p = PJ(x + (flip ? 12 : -12), -y, z), s = PS(z), e = u / .5; ctx.strokeStyle = `rgba(250,250,255,${.9 * (1 - e)})`; ctx.lineWidth = Math.max(1.5 / U, 2.2 * s); ctx.lineCap = 'round'; ctx.beginPath();
+  for (const an of [-2.3, -1.57, -.84]) { const r0 = (6 + e * 7) * s, r1 = (13 + e * 12) * s; ctx.moveTo(p[0] + Math.cos(an) * r0, p[1] + Math.sin(an) * r0); ctx.lineTo(p[0] + Math.cos(an) * r1, p[1] + Math.sin(an) * r1); } ctx.stroke(); ctx.lineCap = 'butt'; }
 /* quién se sienta en cada mesa: las que hablan (R: 0, 1, 2 y F: 3) y las demás (−1) */
 function debMesasSV() { const Q = DEB_SV, L = []; let i = 0; for (const z of OF.ROWS) for (const x of OF.COLS) { i++; if (x === 0 && z === 400) continue; const r = Q.R.findIndex(p => p[0] === x && p[1] === z), q = x === Q.F[0] && z === Q.F[1] ? 3 : r;
     L.push({ i, x, z, q, id: q === 1 || q === 3 ? 'becarioA' : q >= 0 ? 'becario' : hsh(i, 7) < .14 ? 'becarioA' : 'becario', d: Math.hypot(x - Q.ATR.blas[0], z - 250) }); } return L; }
@@ -202,7 +201,7 @@ let DEB_M_SV = null;
 /* la sala: un becario en cada mesa. o.est(M) → { sella (da golpes al compás), mira (x hacia la que mira; null: a lo suyo), f (cara), y (cm), habla, palma (fase del aplauso) } */
 function debSalaSV(put_, t, T, est) { const L = DEB_M_SV || (DEB_M_SV = debMesasSV()), pulso = (((t - T.g0 + .08) / T.paso) % 1 + 1) % 1 * T.paso / .16;
   for (const M of L) { const { i, x, z, id } = M, bz = z + 40, E = est(M), g = E.sella && pulso < 1 ? pulso : -1, flip = E.mira == null ? false : E.mira > x, f = { blink: blinkAt(t, i), talk: E.habla ? hablaTP(id, t) : false, ...(E.f || {}) }, y = 32 - (g >= 0 ? 3 : 0) + (E.y || 0);
-    if (bz - CAM.z > 26) actor(put_, id, f, x, y, bz, { flip, noMark: !E.habla, h: ALTO.becario ?? 56, after: () => { camAdornoSV(id, f, x, y, bz, flip, i); if (E.palma != null) debPalmasSV(x, y + 62, bz, E.palma, flip); } });
+    if (bz - CAM.z > 26) actor(put_, id, f, x, y, bz, { flip, rot: E.mira == null ? 0 : clamp((E.mira - x) / 260, -1, 1) * .15, noMark: !E.habla, h: ALTO.becario ?? 56, after: () => { camAdornoSV(id, f, x, y, bz, flip, i); if (E.palma != null) debPalmasSV(x, y + 62, bz, E.palma, flip); } });
     if (z - 36 - CAM.z > 26) put_(z - 36 - i * .01, () => { if (typeof ssPapeles !== 'function') return; ssPapeles(x - 20, 56, z - 2, 4 + (i % 4)); ssSello(x + 30, 56, z - 2, g >= 0 ? g : 1); }); } }
 function sceneDebateSV(t) { T_TP = t; SOL.on = 0; const S = SVDEB, Q = DEB_SV, T = camTiemposSV(), A = S.A, AT = Q.ATR, [n1, n2, n3] = T.notas, [e1, e2, e3] = T.ecos, cz = 250 + Q.DZ;
   /* ----- los momentos ----- */
@@ -228,21 +227,23 @@ function sceneDebateSV(t) { T_TP = t; SOL.on = 0; const S = SVDEB, Q = DEB_SV, T
       if (q === 3) { E.habla = win(t, S.todo - .1, S.todoE + .2) || win(t, S.entiende - .1, S.entiendeE + .2); E.f.happy = t < tAnda; E.y += camSaltaSV(t, S.todo, S.todoE, 6, 12); if (t >= S.entiende - .1 && t < tAnda) E.mira = Q.LIN[0]; } }
     return E; };
   /* ----- las cámaras ----- */
-  const gen = cEncXCB(-200, 290, 1.36, -70, 150, -200, -195, -150), sala = cEncXCB(-12, 620, 1.085, -60, 110, -12, -190, -240), lolaM = cEncXCB(-10, 400, 3.5, -100, 30, -10, -150, -120), sevCU = cEncXCB(30, 400, 5.2, -95, 70, 30, 60, -110),
-    dupM = camEncSV(-225, cz, 4.9, 420, { d: 400, alt: 80 }), tarM = camEncSV(385, cz, 3.1, 410, { d: 420, alt: 90 }), blaM = camEncSV(-440, cz, 6.8, 440, { d: 360, alt: 60 }), blaCU = camEncSV(-440, cz, 7.8, 480, { d: 340, alt: 60 }),
-    mesaC = (k, dx = 8) => cuTP('becario', Q.R[k][0], Q.R[k][1] + 40, 1, { y: 32, d: 185, dx }), copM = camEncSV(205, cz, 6.4, 455, { d: 380, alt: 70 }), pubM = camEncSV(-690, 215, 4.3, 380, { d: 400, alt: 120 }),
+  const gen = t2 => camEncSV(lerp(-480, 125, sm(seg(t2, A + .1, S.directo - .2))), cz, 2.3, 340, { d: 440, alt: 120 }), salaX = (x, ps) => cEncXCB(x, 520, ps, -60, 110, x, -190, -200), salaB = salaX(-200, 1.7), salaC = salaX(180, 1.7), salaD = salaX(68, 1.36), lolaM = cEncXCB(-10, 400, 3.5, -100, 30, -10, -150, -120), sevCU = cEncXCB(30, 400, 5.2, -95, 70, 30, 60, -110),
+    dupM = camEncSV(-225, cz, 4.9, 420, { d: 400, alt: 110 }), tarM = camEncSV(330, cz, 3.3, 410, { d: 420, alt: 90 }), blaM = camEncSV(-440, cz, 6.8, 470, { d: 360, alt: 60 }), blaCU = camEncSV(-440, cz, 7.8, 480, { d: 340, alt: 60 }),
+    mesaC = (k, dx = 8) => cuTP('becario', Q.R[k][0], Q.R[k][1] + 40, 1, { y: 32, d: 185, dx, sy: 130 }), copM = camEncSV(130, cz, 5.2, 440, { d: 380, alt: 70 }), pubM = camEncSV(-690, 215, 4.3, 380, { d: 400, alt: 120 }),
     paso = t2 => camEncSV(rutaCB(t2, [[tAnda, -600, 0], [S.nosoyyo - .3, -150, 0]]).x, 200, 3.4, 380, { d: 380, alt: 80 }), dosP = camEncSV(52, 250, 3.6, 350, { d: 380, alt: 70 });
-  const cam = planoTP(t, [[A, torLentoMN(gen, A, S.directo, 1.05)], [S.directo - .12, torLentoMN(lolaM, S.directo, S.lunesE, 1.04)], [S.mas - .12, dupM], [S.tiempo1 - .12, sevCU], [S.tres - .12, tarM], [S.presupuesto - .12, lolaM], [S.nohay - .12, torPushMN(tarM, 1.05)],
-    [S.turno, blaM], [S.murmullo, torLentoMN(sala, S.murmullo, S.vosotros, 1.03)], [S.vosotros - .12, blaCU], [S.vosotros + 1.15, torLentoMN(sala, S.vosotros + 1.15, n1, 1.06)], [S.silencio + 1.2, mesaC(0)], [S.planta - .14, mesaC(1, -8)], [S.pregunte - .14, mesaC(2)],
-    [S.tacdeb - .1, torPushMN(sala, 1.05)], [tTac + .55, copM], [S.aplauso, torLentoMN(sala, S.aplauso, S.todo, 1.05)], [S.todo - .12, pubM], [S.levanta, paso], [S.nosoyyo - .12, dosP], [S.duda + .05, torLentoMN(torPushMN(sala, 1.3), S.duda, S.losdos, 1.04)], [S.losdos - .12, torLentoMN(sevCU, S.losdos, S.losdosE, 1.06)]]);
+  const cam = planoTP(t, [[A, gen], [S.directo - .12, torLentoMN(lolaM, S.directo, S.lunesE, 1.04)], [S.mas - .12, dupM], [S.tiempo1 - .12, sevCU], [S.tres - .12, tarM], [S.presupuesto - .12, lolaM], [S.nohay - .12, torPushMN(tarM, 1.05)],
+    [S.turno, blaM], [S.murmullo, torLentoMN(salaB, S.murmullo, S.vosotros, 1.03)], [S.vosotros - .12, blaCU], [S.vosotros + 1.15, torLentoMN(salaB, S.vosotros + 1.15, n1, 1.05)], [S.silencio + 1.2, mesaC(0)], [S.planta - .14, mesaC(1, -8)], [S.pregunte - .14, mesaC(2)],
+    [S.tacdeb - .1, salaC], [tTac + .55, copM], [S.aplauso, salaC], [S.aplauso + 1.05, torLentoMN(salaB, S.aplauso + 1.05, S.todo, 1.04)], [S.todo - .12, pubM], [S.levanta, paso], [S.nosoyyo - .12, dosP], [S.duda + .05, salaD], [S.losdos - .12, torLentoMN(sevCU, S.losdos, S.losdosE, 1.06)]]);
   camSet(cam); fill('#000');
   const todas = OF.ROWS.flatMap(z => OF.COLS.map(x => [x, z])), enCU = k => t >= (k ? [0, S.planta - .14, S.pregunte - .14][k] : S.silencio + 1.2) && t < (k < 2 ? [S.planta - .14, S.pregunte - .14][k] : S.tacdeb - .1);
   oficinaMN(t, { hour: 10 + (t - A) / 3600, libres: todas, sellan: 0, items: put_ => {
     debSalaSV(put_, t, T, est);
+    /* los aplausos, de mesa en mesa */
+    if (aplauden) { const L = DEB_M_SV || [], n1a = Math.floor((t - tApl0) / .27); for (let n = Math.max(0, n1a - 1); n <= n1a && n * .27 < tApl1 - tApl0; n++) { const M = L[(n * 5 + 2) % L.length]; if (M && M.z + 38 - CAM.z > 60) put_(M.z - 41, () => ono('PLAS', t, tApl0 + n * .27, M.x + (n % 2 ? 26 : -26), 104, M.z + 38, '#f4f6fa', .34)); } }
     /* los bocadillos de las tres mesas (en su primer plano, al lado de la cabeza; en el general, encima) */
-    Q.R.forEach(([x, z], k) => { const a = bMesa(k); if (a > 0) put_(z + 39 - k * .01, () => { if (enCU(k)) debIconoSV(k, x + 31, 84, z + 39, a, false, .78, -1); else debIconoSV(k, x, 96, z + 39, a, false, 2.3); }); });
+    Q.R.forEach(([x, z], k) => { const a = bMesa(k); if (a > 0) put_(z - 40 - k * .01, () => { if (enCU(k)) debIconoSV(k, x, 92, z + 39, a, false, .8); else debIconoSV(k, x, 96, z + 39, a, false, 2.3); }); });
     /* los atriles y los paquetes de folios */
-    for (const q of ['blas', 'duplex', 'copia', 'tarifa']) { const [x, z] = AT[q], bajo = q === 'blas' || q === 'copia'; if (typeof atrilSV === 'function') put_(z - 18.5, () => atrilSV(x, z, bajo ? { h: 42, quien: q } : { quien: q })); if (bajo && typeof resmaSV === 'function') put_(cz + .5, () => resmaSV(x, cz, 3)); }
+    for (const q of ['blas', 'duplex', 'copia', 'tarifa']) { const [x, z] = AT[q], bajo = q === 'blas' || q === 'copia'; if (typeof atrilSV === 'function') put_(z - 18.5, () => atrilSV(x, z, bajo ? { h: 42, quien: q } : { quien: q })); if (bajo && typeof resmaSV === 'function') put_(cz + .5, () => resmaSV(x, cz, q === 'copia' ? 5 : 3)); }
     /* los candidatos */
     { const mira = t >= tTac && foco ? foco[0] : t >= S.vosotros - .2 ? AT.blas[0] : t >= S.turno ? AT.blas[0] : 0;
       duplexSV(put_, t, AT.duplex[0], cz, { y: camBoteSV(t, tTac + .05, 5), f: { happy: t < S.menos - .2, wide: win(t, S.vosotros + .6, n1) || win(t, tTac, e1) || t >= S.duda } });
@@ -253,14 +254,16 @@ function sceneDebateSV(t) { T_TP = t; SOL.on = 0; const S = SVDEB, Q = DEB_SV, T
       if (bBlas > 0) put_(cz - .5, () => debIconoSV(2, AT.blas[0] + (t >= S.vosotros + 1.15 ? 0 : 27), blasY + (t >= S.vosotros + 1.15 ? 64 : 50), cz - .5, bBlas, false, t >= S.vosotros + 1.15 ? 2.2 : .62, t >= S.vosotros + 1.15 ? 0 : -1));
       /* la Copia, subida a sus folios: tac; y repite */
       const fase = clamp((t - tTac) / .55 + 1, 0, 1), eco = T.ecos.find(e => t >= e - .05 && t < e + .85);
-      copiaSV(put_, t, cxp, cz, { y: Q.RY, flip: true, sello: 1, anda: t >= tTac - .55 && t < tTac + .05 ? 1 : 0, fase, brillo: eco != null ? seg(t, eco - .05, eco + .85) : win(t, S.econosoy + .2, S.econosoyE) ? seg(t, S.econosoy + .2, S.econosoy + 1.1) : t >= tTac && t < S.levanta ? false : undefined });
+      copiaSV(put_, t, cxp, cz, { y: Q.CRY, flip: true, sello: 1, anda: t >= tTac - .55 && t < tTac + .05 ? 1 : 0, fase, brillo: eco != null ? seg(t, eco - .05, eco + .85) : win(t, S.econosoy + .2, S.econosoyE) ? seg(t, S.econosoy + .2, S.econosoy + 1.1) : t >= tTac && t < S.levanta ? false : undefined });
       put_(cz - 1, () => { ono('TAC', t, tTac, cxp - 34, 30, cz - 1, '#dfe4ee', .45);
         /* sus tres bocadillos grises: en su plano, en fila sobre la fedora; en los generales, grandes */
-        const cerca = t >= tTac + .55 && t < S.aplauso; for (let k = 0; k < 3; k++) { const a = bCop(k); if (a <= 0) continue; if (cerca) debIconoSV(k, cxp + (k - 1) * 30, Q.RY + 60, cz - 1, a, true, .8, k - 1); else if (t < S.todo - .12 || t >= S.levanta) debIconoSV(k, cxp + (k - 1) * 64, Q.RY + 62, cz - 1, a, true, 1.8, k - 1); } }); }
+        const cerca = t >= tTac + .55 && t < S.aplauso; for (let k = 0; k < 3; k++) { const a = bCop(k); if (a <= 0) continue; if (cerca) debIconoSV(k, cxp + (k - 1) * 30, Q.CRY + 60, cz - 1, a, true, .8, k - 1); else debIconoSV(k, cxp + (k - 1) * 64, Q.CRY + 62, cz - 1, a, true, 1.8, k - 1); } }); }
     /* Lola y Severino, subidos a la mesa central */
     { const mira = foco ? foco[0] : t >= S.turno ? AT.blas[0] : t >= S.tres - .2 ? AT.tarifa[0] : t >= S.mas - .2 ? AT.duplex[0] : null, bote = foco ? camBoteSV(t, foco[1] + .04, 4) : 0;
-      vecTP(put_, t, 'lola', { happy: t < S.lunes || win(t, e1, tLina), wide: win(t, S.vosotros + 1, n1) || t >= S.duda }, Q.LOLA[0], Q.LOLA[1], { y: Q.MY + bote + camSaltaSV(t, S.directo, S.directo + .8, 3, 12), zs: 364, flip: mira != null && mira > Q.LOLA[0] });
-      vecTP(put_, t, 'severino', { sad: t >= S.duda + .3, wide: win(t, S.vosotros + 1, n1) || win(t, S.nosoyyo, S.duda + .3), tired: win(t, S.menos, S.tres) }, Q.SEV[0] + (t >= S.losdos ? trem(t, .12) : 0), Q.SEV[1], { y: Q.MY + bote * .7 - (t >= S.duda + .3 ? 2 : 0), zs: 363.5, flip: mira != null && mira > Q.SEV[0] }); }
+      vecTP(put_, t, 'lola', { happy: t < S.lunes || win(t, e1, tLina), wide: win(t, S.vosotros + 1, n1) || t >= S.nosoyyo }, Q.LOLA[0], Q.LOLA[1], { y: Q.MY + bote + camSaltaSV(t, S.directo, S.directo + .8, 3, 12) + (aplauden ? camSaltaSV(t, tApl0, tApl1, 4, 9) : 0), zs: 364, flip: mira != null && mira > Q.LOLA[0], rot: mira == null ? 0 : clamp((mira - Q.LOLA[0]) / 260, -1, 1) * .1 });
+      const enc = sm(seg(t, S.duda + .2, S.losdos)), sf = { blink: blinkAt(t, 6), talk: hablaTP('severino', t), happy: win(t, S.tiempo1 - .1, S.tiempo1E + .2), mouthO: win(t, S.vosotros + 1, n1) || win(t, S.nosoyyo, S.duda + .2) }, sx = Q.SEV[0] + (t >= S.losdos ? trem(t, .1) : 0);
+      if (enc > 0 && typeof luchador === 'function') luchador((z, fn) => put_(363.5, fn), 'severino', sf, sx, Q.MY, Q.SEV[1], { sx: 1 + .07 * enc, sy: 1 - .13 * enc, flip: mira != null && mira > Q.SEV[0], rot: t < S.losdos - .2 && mira != null ? clamp((mira - Q.SEV[0]) / 260, -1, 1) * .1 : 0 });   /* encogido */
+      else vecTP(put_, t, 'severino', sf, sx, Q.SEV[1], { y: Q.MY + bote * .7, zs: 363.5, flip: mira != null && mira > Q.SEV[0], rot: mira == null ? 0 : clamp((mira - Q.SEV[0]) / 260, -1, 1) * .1 }); }
     /* el público: Lina, Ramiro y Alba */
     { const mira = foco && t < tAnda ? foco[0] : 0, enfado = win(t, tLina - .3, S.levanta);
       camLinaSV(put_, t, { angry: enfado, wide: win(t, tTac, e1 + .6) || win(t, S.vosotros + 1, n1) || t >= S.duda, happy: win(t, n1, tTac) }, Q.LIN[0], Q.LIN[1], { y: camSaltaSV(t, tLina, S.repetidoE, 7, 13), flip: true });
@@ -276,7 +279,7 @@ function sceneDebateSV(t) { T_TP = t; SOL.on = 0; const S = SVDEB, Q = DEB_SV, T
 /* la esquina de la máquina de café (OF.CAFE, en (−830, 900)) y el ventanal (z 1000; el alféizar a SY cm, el radiador a CY). P: el paño que
    Ramiro abrió de una patada (x0, x1, y0, y1); G: el paño de cristal oscuro en el que se mira; ALB y BLA, sentados en el radiador; LIN y RAM,
    subidos al alféizar; REF y COP: dónde salen en el cristal el reflejo de Ramiro y la segunda fedora (x, altura de los pies, tamaño) */
-const VIS_SV = { P: [-860, -660, 110, 250], G: [-500, -92, 110, 250], PZ: 1000, CY: 54, SY: 112, ALB: [-760, 989], BLA: [-635, 989], LIN: [-455, 993], RAM: [-330, 993], REF: [-283, 112, 1], COP: [-176, 131, .5], AVI: [-700, 113] };
+const VIS_SV = { P: [-860, -660, 110, 250], G: [-500, -92, 110, 250], PZ: 1000, CY: 54, SY: 112, ALB: [-760, 989], BLA: [-635, 989], LIN: [-455, 993], RAM: [-330, 993], REF: [-283, 112, 1], COP: [-170, 130, .62], AVI: [-700, 113] };
 /* la ventana abierta, de noche: el cielo, las torres de Rejilla con sus ventanas encendidas y la hoja abatida hacia fuera. Se pinta DESPUÉS del
    velo de la noche (lo que brilla va detrás del velo): tapa = [x, y, w, h] en pantalla, lo que la máquina de café le tapa a esta cámara */
 function visVentanaSV(t, tapa) { const [x0, x1, y0, y1] = VIS_SV.P, z = VIS_SV.PZ; if (z - CAM.z < 30) return; const s = PS(z), a = PJ(x0 + 4, -y1, z), b = PJ(x1 - 4, -y0, z), w = b[0] - a[0], h = b[1] - a[1];
@@ -313,7 +316,7 @@ function visReflejosSV(t, o = {}) { const V = VIS_SV, [x0, x1, y0, y1] = V.G, z 
         ctx.fillStyle = `rgba(150,166,214,${al})`; ctx.fillRect(p[0], p[1], q[0] - p[0], 2.4 * k * s); ctx.fillStyle = `rgba(92,104,150,${al * .8})`; ctx.fillRect(p[0] + 2 * k * s, p[1] + 2.4 * k * s, q[0] - p[0] - 4 * k * s, q[1] - p[1] - 2.4 * k * s); ctx.fillStyle = `rgba(176,190,230,${al})`; ctx.fillRect(p[0] + 8 * k * s, p[1] - 9 * k * s, 13 * k * s, 9 * k * s); } } }
   if ((o.ram ?? 0) > .01) visFantasmaSV(elencoCanvas('ramiro', ramTP(t, { quack: false, ...(o.f || {}) })), V.REF[0], V.REF[1], V.REF[2], o.ram, !o.flip);
   if ((o.copia ?? 0) > .01) { const c = typeof copiaCanvas === 'function' ? copiaCanvas({ spy: true, shades: true }) : elencoCanvas('ramiro', { spy: true }), cell = Math.max(1, Math.round(ELENCO.ramiro.cell * V.COP[2] * PS(z) * U)), [fx, fy] = pxFoot(V.COP[0], V.COP[1], z), w = c.width * cell, h = c.height * cell, m = 2 * cell, X = Math.round(fx - w / 2) - m, Y = Math.round(fy - h) - m, Wf = w + 2 * m, Hf = h + 2 * m;
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = o.copia; ctx.fillStyle = 'rgba(206,216,240,.5)'; ctx.beginPath(); ctx.roundRect(X, Y, Wf, Hf, 2.2 * cell); ctx.fill(); ctx.strokeStyle = 'rgba(236,242,255,.75)'; ctx.lineWidth = Math.max(1, cell * .5); ctx.stroke(); ctx.clip();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = o.copia; ctx.fillStyle = 'rgba(206,216,240,.62)'; ctx.beginPath(); ctx.roundRect(X, Y, Wf, Hf, 2.2 * cell); ctx.fill(); ctx.strokeStyle = 'rgba(236,242,255,.75)'; ctx.lineWidth = Math.max(1, cell * .5); ctx.stroke(); ctx.clip();
     ctx.imageSmoothingEnabled = false; ctx.globalAlpha = o.copia * .9; ctx.drawImage(c, X + m, Y + m, w, h);
     if (o.brillo != null && o.brillo > 0 && o.brillo < 1) { const bx = X - Hf * .6 + (Wf + Hf * 1.2) * o.brillo; ctx.globalAlpha = o.copia; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(bx, Y + Hf); ctx.lineTo(bx + Hf * .5, Y); ctx.lineTo(bx + Hf * .5 + Wf * .28, Y); ctx.lineTo(bx + Wf * .28, Y + Hf); ctx.closePath(); ctx.fill(); }
     ctx.restore(); T0(); if (o.brillo != null && o.brillo > 0 && o.brillo < 1) { const p = PJ(V.COP[0], -(V.COP[1] + 14), z); LGT(p[0], p[1], 46 * s, '214,228,255', .5 * Math.sin(o.brillo * PI) * o.copia); } }
@@ -330,25 +333,26 @@ function sceneVisperaSV(t) { T_TP = t; SOL.on = 0; const S = SVNOC, V = VIS_SV, 
     [S.ramiro, torLentoMN(ramW, S.ramiro, S.abrio, 1.05)], [S.abrio - .12, obsDos], [S.noquiero - .12, torLentoMN(ramCU, S.noquiero, S.noquieroE, 1.04)], [S.poreso - .12, torLentoMN(obsDos, S.poreso, S.nodiceE, 1.06)], [S.reflejo, torLentoMN(cristal, S.reflejo, tTac, 1.07)], [tVacia, torLentoMN(vacia, tVacia, S.END, 1.04)]]);
   camSet(cam); fill('#000');
   const todas = OF.ROWS.flatMap(z => OF.COLS.map(x => [x, z])), zk = 1 / Math.max(1, CAM.zoom * .8), enVacia = t >= tVacia;
+  /* los cuatro: se dibujan dos veces. Antes del velo de la noche (a oscuras) y otra vez después, a medias (luz): es la luz que les da en la cara,
+     la de la máquina de café a Alba y al becario, y la de la ciudad a los del alféizar */
+  const gente = (put_, luz) => { const s2 = luz == null, o2 = (x, y, z, extra) => ({ y, shadow: false, ...(s2 ? { after: () => visSombraSV(x, y, z) } : { a: luz[extra.fria ? 1 : 0] }), ...extra });
+    camAlbaSV(put_, t, { vaso: true, happy: win(t, S.preguntas - .1, S.mandar) || t >= S.despacio - .2, blink: win(t, S.desayunar + 1.5, S.desayunar + 2.3) || blinkAt(t, 4) }, ax, az, o2(ax, V.CY + camBoteSV(t, S.despacio + .2, 2), az, { flip: !win(t, S.desayunar + 1.2, S.desayunar + 2.6) }));
+    blasSV(put_, t, { vaso: true, sad: t < S.preguntas + .8 || win(t, S.mandar - .2, S.desayunar + .5), wide: win(t, S.querias - .2, S.despacio), happy: t >= S.despacio + .7 }, bx, bz, o2(bx, V.CY, bz, { flip: win(t, S.mandar + 1.9, S.mandarE) }));
+    camLinaSV(put_, t, { sad: win(t, S.poreso - .2, S.reflejo), wide: vuelto }, lx, lz, o2(lx, V.SY + (vuelto ? camBoteSV(t, tVuelve + .15, 3) : 0), lz, { flip: !(vuelto && t >= tVuelve + .15), sinParaguas: true, fria: true }));
+    obsSV(put_, t, 'ramiro', { sad: win(t, S.noquiero - .3, S.reflejo), wide: vuelto, angry: false, blink: win(t, S.noquieroE, S.noquieroE + .35) || blinkAt(t, 1) }, rx, rz, o2(rx, V.SY + (vuelto ? camBoteSV(t, tVuelve, 5) : 0), rz, { flip: vuelto, fria: true })); };
   oficinaMN(t, { night: 1, hour: 22.17 + (t - A) / 3600, libres: todas, sellan: 0, screens: 0, items: put_ => {
-    put_(PZ - .3, () => visCristalSV(t));
-    /* Alba y el becario, sentados en el radiador, cada uno con su vaso */
-    camAlbaSV(put_, t, { vaso: true, happy: win(t, S.preguntas - .1, S.mandar) || t >= S.despacio - .2, blink: win(t, S.desayunar + 1.5, S.desayunar + 2.3) || blinkAt(t, 4) }, ax, az, { y: V.CY + camBoteSV(t, S.despacio + .2, 2), flip: !win(t, S.desayunar + 1.2, S.desayunar + 2.6), shadow: false, after: () => visSombraSV(ax, V.CY, az) });
-    blasSV(put_, t, { vaso: true, sad: t < S.preguntas + .8 || win(t, S.mandar - .2, S.desayunar + .5), wide: win(t, S.querias - .2, S.despacio), happy: t >= S.despacio + .7 }, bx, bz, { y: V.CY, flip: win(t, S.mandar + 1.9, S.mandarE), shadow: false, after: () => visSombraSV(bx, V.CY, bz) });
-    /* Lina y Ramiro, subidos al alféizar, ante el cristal */
-    camLinaSV(put_, t, { sad: win(t, S.poreso - .2, S.reflejo), wide: vuelto }, lx, lz, { y: V.SY + (vuelto ? camBoteSV(t, tVuelve + .15, 3) : 0), flip: !(vuelto && t >= tVuelve + .15), shadow: false, sinParaguas: true, after: () => visSombraSV(lx, V.SY, lz) });
-    obsSV(put_, t, 'ramiro', { sad: win(t, S.noquiero - .3, S.reflejo), wide: vuelto, angry: false, blink: win(t, S.noquieroE, S.noquieroE + .35) || blinkAt(t, 1) }, rx, rz, { y: V.SY + (vuelto ? camBoteSV(t, tVuelve, 5) : 0), flip: vuelto, shadow: false, after: () => visSombraSV(rx, V.SY, rz) });
+    put_(PZ - .3, () => visCristalSV(t)); gente(put_, null);
   }, fx: () => {
     /* lo que brilla va después del velo de la noche: la ciudad por la ventana abierta, el avión del alféizar, la máquina de café y los reflejos */
     { const m0 = PJ(-870, -170, 870), m1 = PJ(-790, 0, 870), m2 = PJ(-790, -170, 930), hayM = 870 - CAM.z > 20; visVentanaSV(t, hayM ? [m0[0] - 40, Math.min(m0[1], m2[1]), Math.max(m1[0], m2[0]) - m0[0] + 40, 4000] : null);
       if (typeof avionMN === 'function' && PZ - CAM.z > 40) avionMN(V.AVI[0], V.AVI[1], PZ - 5, 1, { posado: true, rot: 2.6, col: 0 }); }
     { const cz = OF.CAFE.z - 30.6, cx = OF.CAFE.x; if (cz - CAM.z > 20) { const p = PJ(cx - 30, -160, cz), q = PJ(cx + 30, -128, cz), s = PS(cz), k = .85 + .15 * Math.sin(t * 2.1) * Math.sin(t * 5.3); ctx.fillStyle = `rgba(255,206,120,${.9 * k})`; ctx.fillRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); ctx.fillStyle = 'rgba(96,60,30,.9)'; ctx.font = `700 ${Math.max(3, 9 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('CAFÉ', (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
         for (let i = 0; i < 3; i++) { const b = PJ(cx - 20 + i * 20, -112, cz); ctx.fillStyle = i === 1 ? 'rgb(120,230,150)' : 'rgb(255,150,90)'; ctx.fillRect(b[0] - 3 * s, b[1] - 3 * s, 6 * s, 6 * s); }
-        const c = PJ(cx, -140, cz); LGT(c[0], c[1], 300 * s, '255,196,120', .5 * k * zk); } }
-    /* la luz en las caras: la máquina, cálida, sobre Alba y el becario; la ciudad, fría, por la ventana y sobre los del alféizar */
+        const c = PJ(cx, -140, cz); LGT(c[0], c[1], 200 * s, '255,196,120', .34 * k * zk); } }
+    /* la luz: el charco cálido de la máquina en el radiador, el resplandor frío de la ventana abierta, y las caras (la segunda pasada) */
     if (PZ - CAM.z > 40) { const s = PS(989), luz = (x, y, r, col, al) => { const p = PJ(x, -y, 989); LGT(p[0], p[1], r * s, col, al * zk); };
-      luz(ax - 6, V.CY + 30, 78, '255,206,140', .5); luz(bx - 6, V.CY + 30, 74, '255,206,140', .4); luz(-760, 185, 300, '130,160,255', .34); luz(lx, V.SY + 30, 70, '170,196,255', .4); luz(rx, V.SY + 26, 66, '170,196,255', .42); luz((ax + bx) / 2, 30, 200, '255,190,120', .16); }
-    visReflejosSV(t, { ram: enVacia ? .2 : .34, flip: vuelto, f: { sad: !vuelto && t >= S.noquiero - .3, wide: vuelto }, mesas: enVacia ? 0 : clamp((t - S.ramiro) / 1) * .8, copia, brillo });
+      luz(-770, 185, 210, '130,160,255', .16); luz((ax + bx) / 2 - 30, 50, 150, '255,190,120', .1); if (!enVacia) gente((z, fn) => fn(), [.6, .42]); }
+    visReflejosSV(t, { ram: enVacia ? .15 : .3, flip: vuelto, f: { sad: !vuelto && t >= S.noquiero - .3, wide: vuelto }, mesas: enVacia ? 0 : clamp((t - S.ramiro) / 1) * .8, copia, brillo });
     if (!enVacia && PZ - CAM.z > 40) ono('TAC', t, tTac, V.COP[0] + 34, V.COP[1] + 34, PZ - 2, '#dfe4ee', .5);
   } });
   postFx(t, { tone: [214, 222, 250], vig: .55 });
