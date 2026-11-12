@@ -25,7 +25,7 @@
    ===================================================================== */
 /* ---------- instrumentos ---------- */
 /* una nota fotocopiada: onda cuadrada, plana de principio a fin (ni ataque ni caída: todas iguales), con su doble imagen y los 50 Hz
-   de la red dentro. o = {f (filtro: 1500), dest} */
+   de la red dentro. o = {f (filtro: 2000), dest} */
 function notaCopiaSV(n, at, dur, v = 1, o = {}) { const ac = AU.ac, f = NT(n), lp = ac.createBiquadFilter(), am = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), d = Math.max(.06, dur), pk = .075 * v, fin = at + d + .09;
   lp.type = 'lowpass'; lp.frequency.value = o.f ?? 2000; lp.Q.value = .7; am.gain.value = .8; l.type = 'square'; l.frequency.value = 50; lg.gain.value = .2; l.connect(lg); lg.connect(am.gain);
   g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(pk, at + .004); g.gain.setValueAtTime(pk, at + d); g.gain.linearRampToValueAtTime(0, at + d + .012);
@@ -55,7 +55,7 @@ const TEMACOP_SV = { q: .6, tr: -14, bajo: [38, 38, 36, 34] };   /* la negra · 
    órgano de quintas y, muy por debajo, el tema también en su octava de siempre, como si el original se transparentase: los títulos) · o.corta (el pedal crece hasta b y se corta en seco, como en el
    tejado) · o.pedal (false: sin pedal) */
 function temaCopiaSV(E, a, b, o = {}) { const T = TEMACOP_SV, v = o.v ?? 1, q = T.q / (o.vel ?? 1), e8 = q / 2, F = o.forma || [0, 1, 2, 3], lleno = !!o.lleno, desde = o.sinTema ? Infinity : (o.temaDesde ?? 0);
-  if (o.pedal !== false) E.push([a - .2, at => (o.corta ? pedalCopiaMN : pedalSV)(at, b - a + .2, (o.corta ? .8 : .45) * v)]);
+  if (o.pedal !== false) E.push([a - .2, at => (o.corta ? pedalCopiaMN : pedalSV)(at, b - a + .2, (o.corta ? .5 : .45) * v)]);
   for (let k = 0; ; k++) { const t0 = a + k * q * 4; if (t0 >= b - .05 || (o.una && k >= F.length)) break; const tema = k >= desde, i = F[(k - (tema && desde !== Infinity ? desde : 0)) % F.length], bs = T.bajo[i];
     const put = (d, fn) => { if (t0 + d < b - .01) E.push([t0 + d, fn]); };
     put(0, at => chapaMN(at, (tema ? .36 : .6) * v));                                                                              /* la chapa, en el uno */
@@ -193,7 +193,7 @@ function votosRecSV(a, b, n) { const L = [a], w = k => 2.2 - 1.2 * k / Math.max(
 function recuentoSV(E, a, b, o = {}) { const n = o.pasos ?? 28, v = o.v ?? 1, L = votosRecSV(a, b - .5, n), SC = [55, 57, 58, 60, 62, 64, 65, 67, 69, 70, 72, 74], m = Math.ceil(n / 2);
   L.forEach((t, k) => { const u = k / Math.max(1, n - 1), i = k >> 1, w = m > 1 ? i / (m - 1) : 1, na = SC[Math.round(lerp(4, 11, w))], nb = SC[Math.round(lerp(0, 11, w))];
     E.push([t, at => { clacMN(at, (.6 + .35 * u) * v); if (k % 2 === 0) { mbox(na, at + .04, (.6 + .3 * u) * v); mbox(na + 12, at + .04, .2 * v); } else notaCopiaSV(nb, at + .04, .14, (.8 + .4 * u) * v); }]); });
-  E.push([a, at => { const d = b - a; cuerdasMN([26, 38], at, d, 1.1 * v, { atk: d * .95, rel: .06, f: 420 }); cuerdasMN([86, 87], at, d, .16 * v, { atk: d * .95, rel: .06, f: 2400 }); }]); }
+  E.push([a, at => { const d = b - a; cuerdasMN([26, 38], at, d, 2.5 * v, { atk: d * .95, rel: .06, f: 420 }); cuerdasMN([86, 87], at, d, .4 * v, { atk: d * .95, rel: .06, f: 2400 }); }]); }
 /* ---------- los instantes exactos (para las escenas) ---------- */
 /* cuántos «tac» lleva dados la Copia en el segundo t, con decimales (el balanceo hacia el siguiente): vale 1 justo en el primer «tac» de la lista, 2 en el
    segundo… y se queda en L.length. Para copiaSV(…, { fase: faseTacSV(t, SON_SV.tacsCan) }) */
@@ -257,7 +257,7 @@ function filmEventsSV() {
   at(SVPRO.A + .3, a => rafagaMN(a, 3.6, .8)); at(SVPRO.charco + .3, a => rafagaMN(a, 2.8, .5)); for (const d of [.9, 1.7, 2.2]) at(SVPRO.charco + d, a => noiseHit(a, .03, { type: 'bandpass', f: 1500 + d * 300, q: 3, vol: .03 }));
   at(Z.estatica[0], a => estaticaSV(a, Z.estatica[1] - Z.estatica[0], 1.6)); at(Z.fogBlanco - 1.5, a => fogonazoSndSV(a, 1));
   at(SVPRO.figura + .1, a => ruidoMN(a, 2.4, { type: 'highpass', f: 3000, vol: .012, vol2: .002, atk: .3, rel: 1.2 }));
-  temaCopiaSV(E, Z.chapasPro[0], SVPRO.cuec - .2, { sinTema: true, corta: true, v: .24 });
+  temaCopiaSV(E, Z.chapasPro[0], SVPRO.cuec - .2, { sinTema: true, corta: true, v: .3 });
   S(SVPRO.alza + .3, 4, .35, (a, k) => noiseHit(a, .04, { type: 'bandpass', f: 1300 + k * 250, q: 3, vol: .025 }));                                    /* el tóner seco, que se cuartea al levantarse */
   at(Z.vision, a => visionSndSV(a, .8)); at(Z.cuec, a => cuecMN(a, .9));
   Z.pasosPro.forEach(t => at(t, a => { stepTap(a, .8, 700); noiseHit(a + .02, .05, { type: 'highpass', f: 2600, vol: .03 }); })); at(SVPRO.puerta + .2, a => rafagaMN(a, 3, .5));
@@ -290,19 +290,19 @@ function filmEventsSV() {
      y dos monedas; ¡PAM! El becario: sus cuatro notas (y otra vez, más lentas, con «No tengo»); ¡PAM! sobre una línea vacía. Y TAC: se calla todo; cinco «tac» y el pulso de la Copia,
      que crece bajo «Ramiro Lagos» y se corta. ¡PLAF! Severino, que es un reloj, mira a Ramiro: tic… tac… tic. El cotejo, con un redoble flojo y tres vistos; ¡Cuac!, cuec, casi.
      Un pedal bajo «El reglamento dice lo que dice», nada… y COMPULSADA. La pata sube (timbal, y el tema de Ramiro arranca) y baja (otro, más flojo). «...Observan.»: una nota */
-  valsDuplex(E, SVCAN.gira - 4 * vbar, SVCAN.gira, 1.1); at(SVCAN.gira + .2, a => { cloth(a, .3, .8); whoosh(a, .3, .3, 500, 1500); });
-  valsDuplexMenorSV(E, SVCAN.bajare - .1, SVCAN.bajare - .1 + 2 * vbar, 1.1); valsDuplex(E, Z.pams[0] - 2 * vbar, Z.pams[0], 1.1); at(Z.pams[0], a => pamMN(a, 1.25));
-  motivoTarifa(E, SVCAN.tarifa - .1, .8); S(SVCAN.cuesta + 1.45, 2, .22, a => monedaSV(a, .9)); ragtime(E, SVCAN.nada - .05, SVCAN.nadaE, .45, 132); at(Z.pams[1], a => pamMN(a, 1.25));
-  pasos(SVCAN.cola - .5, 3, .3); temaBlasSV(E, SVCAN.cola + .1, SVCAN.candidatos, { v: .7 }); at(SVCAN.nosale + .3, a => cloth(a, .3, .7)); pasos(SVCAN.nosale + .6, 3, .25, .3);
-  temaBlasSV(E, SVCAN.notengo + .1, SVCAN.enblanco + 1.5, { v: .6, vel: .8 }); at(Z.pams[2], a => pamMN(a, 1.1));
-  tacs(Z.tacsCan, 1.2); temaCopiaSV(E, Z.tacsCan[0], SVCAN.presentado - .1, { sinTema: true, corta: true, v: .8 }); at(SVCAN.miran + .2, a => cloth(a, .5, 1.2));
+  valsDuplex(E, SVCAN.gira - 4 * vbar, SVCAN.gira, 1.3); at(SVCAN.gira + .2, a => { cloth(a, .3, .8); whoosh(a, .3, .3, 500, 1500); });
+  valsDuplexMenorSV(E, SVCAN.bajare - .1, SVCAN.bajare - .1 + 2 * vbar, 1.3); valsDuplex(E, Z.pams[0] - 2 * vbar, Z.pams[0], 1.3); at(Z.pams[0], a => pamMN(a, 1.25));
+  motivoTarifa(E, SVCAN.tarifa - .1, 1); S(SVCAN.cuesta + 1.45, 2, .22, a => monedaSV(a, .9)); ragtime(E, SVCAN.nada - .05, SVCAN.nadaE, .45, 132); at(Z.pams[1], a => pamMN(a, 1.25));
+  pasos(SVCAN.cola - .5, 3, .3); temaBlasSV(E, SVCAN.cola + .1, SVCAN.candidatos, { v: .85 }); at(SVCAN.nosale + .3, a => cloth(a, .3, .7)); pasos(SVCAN.nosale + .6, 3, .25, .3);
+  temaBlasSV(E, SVCAN.notengo + .1, SVCAN.enblanco + 1.5, { v: .75, vel: .8 }); at(Z.pams[2], a => pamMN(a, 1.1));
+  tacs(Z.tacsCan, 1.2); temaCopiaSV(E, Z.tacsCan[0], SVCAN.presentado - .1, { sinTema: true, corta: true, v: .5 }); at(SVCAN.miran + .2, a => cloth(a, .5, 1.2));
   at(Z.plaf - .3, a => whoosh(a, .3, .5, 900, 300)); at(Z.plaf, a => plafSV(a, 1.2));
-  temaCopiaSV(E, SVCAN.escopia, SVCAN.nosemuevaE, { sinTema: true, corta: true, v: .32 }); tictacSV(E, SVCAN.coteja2 + .6, Z.coincide, 1);   /* la Copia sigue ahí: su pulso, muy bajo, mientras Severino la examina */
+  temaCopiaSV(E, SVCAN.escopia, SVCAN.nosemuevaE, { sinTema: true, corta: true, v: .55 }); tictacSV(E, SVCAN.coteja2 + .6, Z.coincide, 1);   /* la Copia sigue ahí: su pulso, muy bajo, mientras Severino la examina */
   S(SVCAN.original + .25, 3, .45, (a, k) => planoSV(k % 2 ? 1800 : 2400, a, .02, .02));
   tacs(Z.tacsCot, .9); at(SVCAN.coincide - .15, a => redobleRR(a, Z.coincide - SVCAN.coincide + .15, .15, .5, false));
   Z.vistos.forEach((t, k) => at(t, a => { noiseHit(a, .07, { type: 'bandpass', f: 2600, f2: 3600, q: 3, vol: .06, atk: .01 }); tone(NT(74 + k * 2), a, .2, .014, 'triangle'); })); at(Z.coincide, a => nsnare(a, .5));
   at(Z.cuacR, a => quack(a, 1, 300)); at(Z.cuecC, a => cuecMN(a, .9)); at(SVCAN.casi + .45, a => garabatoMN(a, 3, .7));
-  at(SVCAN.compulsada + .3, a => { const d = SVCAN.pam4 - SVCAN.compulsada - .35; cuerdasMN([26, 38, 45], a, d, .9, { atk: d * .95, rel: .06, f: 380 }); });
+  at(SVCAN.compulsada + .3, a => { const d = SVCAN.pam4 - SVCAN.compulsada - .35; cuerdasMN([26, 38, 45], a, d, 1.6, { atk: d * .95, rel: .06, f: 400 }); });
   at(Z.pams[3], a => compulsaSV(a, 1.3));
   at(Z.patada - .3, a => whoosh(a, .3, .5, 400, 1600)); at(Z.patada, a => timbalRR(a, .9, 40)); theme(E, Z.patada + .05, Z.patada + .75, { bass: false, v: .55 }); at(Z.patada + .8, a => cloth(a, .25, 1));
   at(Z.baja, a => { timbalRR(a, .45, 38); stepTap(a + .05, .5, 600); });

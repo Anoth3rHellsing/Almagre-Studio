@@ -105,7 +105,7 @@ function sceneVotarSV(t) { T_TP = t; SOL.on = 0; const S = SVVOT, V = VOT_SV, T 
     colaMira = miran ? rx : t >= S.reglas - .3 || win(t, S.junta + 1.9, S.arco) || win(t, S.doyfe - .2, S.reglas) ? V.SEV[0] : t >= S.arco + .5 ? V.PRO[0] : t >= S.archivo ? 200 : null;
   /* ----- las cámaras ----- */
   const gen = cEncXCB(20, 470, 1.5, -80, 120, -100, -260, -250), portDos = canCamSV(-247, 475, 5.2, 190, { dx: -150 }), obsG = canCamSV(222, 450, 3.75, 240),
-    mesaM = canCamSV(-500, 600, 4.1, 385), proW = canCamSV(-40, 455, 2.4, 290, { alt: 220, d: 420 }), bbCU = canCamSV(-165, 470, 8, 300, { d: 330 }), proM = canCamSV(20, 455, 5, 385, { alt: 40 }),
+    mesaM = canCamSV(-500, 600, 4.1, 385), proW = canCamSV(-40, 455, 2.4, 290, { alt: 220, d: 420 }), bbCU = canCamSV(-165, 470, 8, 300, { d: 330, dx: 100 }), proM = canCamSV(20, 455, 5, 385, { alt: 40 }),
     proTres = canCamSV(-140, 465, 3.7, 400, { alt: 50, dx: -150 }), proCU = canCamSV(-14, 455, 6.6, 410, { alt: 40 }), sevCU = canCamSV(-470, 600, 6.0, 665, { d: 340 }), regC = canCamSV(-587, 600, 4.6, 400),
     genQ = cEncXCB(-30, 560, 1.55, -80, 110, -100, -220, -260), miranW = canCamSV(27, 455, 2.15, 280, { alt: 220, d: 420 }), ramM = canCamSV(200, 450, 5.4, 320, { alt: 50 });
   const cam = planoTP(t, [[A, torLentoMN(gen, A, S.archivo, 1.05)], [S.archivo - .12, portDos], [S.noconsta - .1, torPushMN(portDos, 1.16)], [S.notario - .12, obsG], [tCorte, mesaM], [S.arco - .02, proW],

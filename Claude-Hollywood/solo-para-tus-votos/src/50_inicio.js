@@ -39,7 +39,7 @@ function proCraterSV(t, x, z, o = {}) { if (typeof craterSV === 'function') retu
 function proChispasSV(t, x, y, z, k = 1, o = {}) { if (typeof chispasSV === 'function') return chispasSV(t, x, y, z, k, o); const a = o.a ?? 1; if (a <= .02 || z - CAM.z < 20) return; const fr = Math.floor(t * 22), s = PS(z) * k;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (let i = 0; i < 4; i++) { if (hsh(fr, i * 7 + 1) > .5) continue; const p = PJ(x + (hsh(fr, i + 2) - .5) * (o.w ?? 220) * k, -(y + (hsh(fr, i + 3) - .5) * (o.h ?? 150) * k), z); let px = p[0], py = p[1]; ctx.beginPath(); ctx.moveTo(px, py);
-    for (let j = 0; j < 5; j++) { px += (hsh(fr * 3 + j, i + 4) - .5) * 60 * s; py += (hsh(fr * 3 + j, i + 5) - .25) * 44 * s; ctx.lineTo(px, py); } ctx.strokeStyle = `rgba(206,255,232,${.9 * a})`; ctx.lineWidth = Math.max(1 / U, 1.5 * s); ctx.stroke(); }
+    for (let j = 0; j < 5; j++) { px += (hsh(fr * 3 + j, i + 4) - .5) * (o.w ?? 220) * .26 * s; py += (hsh(fr * 3 + j, i + 5) - .25) * (o.h ?? 150) * .3 * s; ctx.lineTo(px, py); } ctx.strokeStyle = `rgba(206,255,232,${.9 * a})`; ctx.lineWidth = Math.max(1 / U, 1.5 * s); ctx.stroke(); }
   ctx.restore(); }
 /* el fogonazo (fogonazoSV), en pantalla: la barra que barre, el blanco y la persistencia con rayas */
 function proFogonazoSV(t, t0, o = {}) { if (typeof fogonazoSV === 'function') return fogonazoSV(t, t0, o); const a = t - t0; if (a < 0 || a > 1.6) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -341,7 +341,7 @@ function sceneCopisteriaSV(t) { T_TP = t; SOL.on = 0; const S = SVCOP, Q = COP_S
     /* la Copia, por tramos */
     if (esPov || esAviso || t < TIN) { /* no está, o es su mirada */ }
     else if (t < S.viste) { const R = t < S.valeE + .1 ? R1 : R2; iniDesnudaSV(put_, t, R.x, R.z, { flip: true, anda: R.moving ? 1 : 0, polvo: .3, f: { quack: hablaTP('copia', t) || win(t, TC2, TC2 + .35) } }); }
-    else if (t < S.enciende) iniDesnudaSV(put_, t, R3.x, R3.z, { flip: t > T3 + .5, anda: R3.moving ? 1 : 0, viste: vi, y: brinco, polvo: .3 * (1 - vi), after: null });
+    else if (t < S.enciende) iniDesnudaSV(put_, t, R3.x, R3.z, { flip: t > T3 + .5, anda: R3.moving ? 1 : 0, viste: vi, y: brinco, polvo: .3 * (1 - vi) });
     else if (t < TH0) iniDesnudaSV(put_, t, xe + 24, PZ - 46, { viste: 1, flip: t > TH0 - .25 });
     else if (t < TU1) copGiradaSV(put_, t, lerp(xe + 24, xe, uh), lerp(0, BY, sm(uh)) + hop(uh, 24), lerp(PZ - 46, ZB, uh), ut * PI / 2, { flip: true });
     else if (t < TS) { /* en la máquina: la dibuja ella, tumbada en su bandeja */ }
@@ -351,14 +351,14 @@ function sceneCopisteriaSV(t) { T_TP = t; SOL.on = 0; const S = SVCOP, Q = COP_S
     else copiaSV(put_, t, WX, WZ, { anda: andaP, fase, gotas });
     /* el destello de las gafas recién puestas y el del plástico recién hecho */
     put_(VZ - 2, () => copDestelloSV(VX + 12, 36, VZ - 2, seg(t, T3 + .16, T3 + .5), 11)); put_(ZB - 2, () => copDestelloSV(xs - 16, BY + 50, ZB - 2, seg(t, TPIE, TPIE + .3), 16));
-  }, fx: () => { fadeTo('rgb(16,20,44)', .3); copLucesSV(t); if (t >= TEN && t < TD1 + .5) for (const [sg, a] of [[-1, 1 - seg(t, TP0 + .6, TP0 + 1.6)], [1, seg(t, TP0 + 1.6, TP0 + 2.4)]]) { const p = PJ(PX + sg * 153, -(BY + 30), ZB); LGT(p[0], p[1], 150 * PS(ZB), '226,236,255', .4 * a * seg(t, TEN, TEN + .3)); } if (cuna > .01) { const p = PJ(CP5.X, -40, 350); LGT(p[0], p[1], 520 * PS(350), '226,234,255', .3 * cuna); } } });
+  }, fx: () => { fadeTo('rgb(16,20,44)', .3); copLucesSV(t); if (t >= TEN && t < TD1 + .5) for (const [sg, a] of [[-1, 1 - seg(t, TP0 + .6, TP0 + 1.6)], [1, seg(t, TP0 + 1.6, TP0 + 2.4)]]) { const p = PJ(PX + sg * 153, -(BY + 30), ZB); LGT(p[0], p[1], 150 * PS(ZB), '226,236,255', .2 * a * seg(t, TEN, TEN + .3)); } if (cuna > .01) { const p = PJ(CP5.X, -40, 350); LGT(p[0], p[1], 520 * PS(350), '226,234,255', .3 * cuna); } } });
   /* las onomatopeyas: el chiste se tiene que entender sin sonido */
   for (const h of SE) ono('¡PAM!', t, h, M.x + 60, M.h + 16, M.z - 8, '#d8c8f0', .4);
   ono('¡FLAP!', t, T1, VX - 4, 70, VZ - 4, '#e8d8b0', .55); ono('¡PLOP!', t, T2, VX - 4, 76, VZ - 4, '#c8c0b8', .55); ono('¡CLIC!', t, T3, VX - 4, 70, VZ - 4, '#ffffff', .55);
   ono('¡CLIC!', t, TEN, PX + 86, 96, PZ - 34, '#ffb0a0', .45); ono('¡DING!', t, TVE, PX + 94, 112, PZ - 34, '#90f0a8', .6); ono('¡PLAF!', t, TU1, xe + 30, BY + 34, ZB - 8, '#e8ecf4', .5); ono('¡TAC!', t, TPIE, xs, BY + 76, ZB - 8, '#ffffff', .5);
   if (t >= TP0 && t < TP1 && !(t >= TP0 + 1.0 && t < TP0 + 2.2)) bigWord('¡BZZZZZZZT!', t, TP0, TP1, '#dff4ff', { y: .15, size: 66 });
   GOT.forEach(g => ono('¡plic!', t, g, GX + 34, 66, GZ - 4, '#a8d4ff', .45));
-  TACS.forEach((c, i) => { const co = c >= TCO, x = co ? FX_ - (NT - i - 1) * Q.PASO : GX + (i + 1) * Q.PASO; ono('¡TAC!', t, c, x + 30, 36, (co ? FZ : GZ - (i + 1) * 9) - 4, '#e8ecf4', .4); });
+  if (!esAviso) TACS.forEach((c, i) => { const co = c >= TCO, x = co ? FX_ - (NT - i - 1) * Q.PASO : GX + (i + 1) * Q.PASO; ono('¡TAC!', t, c, x + 30, 36, (co ? FZ : GZ - (i + 1) * 9) - 4, '#e8ecf4', .4); });
   postFx(t, { tone: [226, 232, 248], vig: .7 });
   if (esPov) { const c = (x0, x1, y0, y1, z, s, t0, o = {}) => ({ ...iniCajaSV(x0, x1, y0, y1, z, s, t0), px: 30, ...o }), pl = t < TMB ? 0 : t < TMC ? 1 : 2;   /* cada recuadro llega cerrándose desde un poco antes del corte, para que su rótulo dé tiempo a escribirse */
     iniVisionSV(t, { a: Math.min(seg(t, TM, TM + .2), 1 - seg(t, TMF - .1, TMF)), cajas: pl === 0 ? [c(HX - 37, HX - 3, 120, 172, HZ, 'GABARDINA', TM - .3, { abajo: true }), c(HX + 2, HX + 37, 160, 181, HZ, 'FEDORA', TM - .15), c(HX + 8, HX + 28, 131, 157, HZ, 'GAFAS', TM, { abajo: true })]
