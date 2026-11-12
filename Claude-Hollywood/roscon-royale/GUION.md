@@ -56,6 +56,15 @@ Reutilizados: el Club de la planta 100 (`drawClubCB`), la cocina de Brasa y Brum
 - **1962:** la caja de música sola, con el siseo de un disco.
 - Tema de espías de Ramiro en el roscón (versión de casino, con contrabajo y escobillas); el tema de Rosa en «Todos los días»; el órgano de la Junta en la bóveda, que acaba barajando.
 
+## Lo que cambió al producir
+- **El prólogo no enseña al Rey ni en el retrato:** sus nueve líneas del Club salen sin cara en la caja de diálogo; se ven dos brillos, el filo de la corona y una sombra que trepa a la silla.
+- **La torre marca las doce desde que Ramiro empuja las agujas** y así sigue toda la pelea («las agujas pueden decir misa»): lo que vuelve en `relojes` es el tictac, no las agujas.
+- **La silla salta la fuente dos veces:** al llegar a Almagre y al cargar contra Severino. Su guardia es junto a la puerta del Ayuntamiento, a la izquierda, para que la columna de la fuente no la tape.
+- **La pelea suena en mi menor** (el ¡TING! del reloj de bolsillo es un mi) y tiene un pase de más: después de la cuarta campanada Ramiro torea a la silla (¡OLÉ!).
+- **El dedal del final es el de Paz:** el trono de 1962. El Conde lo llena desde su caño, por encima de ella.
+- **El reposabrazos:** la silla no tiene; en el epílogo el Rey va de pie en el asiento, junto a Paz, y la bufanda es la tira que ella está tejiendo.
+- Pipa lleva la corona de papel sin chistera, con una mantita en la noche de las campanadas.
+
 ## Para el futuro
 - **En Rejilla no manda nadie.** Tres mil becarios, una torre vacía y nadie en la cuarta silla.
 - La Junta y Caudal juegan al mus en la bóveda.
