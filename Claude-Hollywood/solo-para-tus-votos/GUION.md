@@ -72,6 +72,11 @@ Reutilizados: el tejado con el Gran Escáner oxidado y el charco seco; la copist
 - **La segunda fedora de la víspera** está pintada en el cristal, entre el reflejo de las mesas.
 - **La música** sube el volumen general respecto al episodio anterior (mucha voz bajita y sin hilo musical hasta el final) y añade el tictac de Severino cada vez que da fe.
 
+## El short
+`solo-para-tus-votos-short/` («Una fotocopia se presenta a las elecciones», 0:56, vertical 9:16, compuesto para el móvil, no recortado): el gancho (Ramiro y su copia plastificada, lado a lado, con sus etiquetas ORIGINAL y COPIA; a los 2,4 s cae el sello: COMPULSADA, ¡PAM!) y cinco tramos de la película redibujados en vertical con su sonido y sus diálogos exactos: «Necesito tu gabardina. Tu fedora. ...Y tu plastificadora»; la plastificadora (entra de cabeza y sale rígida); «Una copia no se moja»; «Nombre.» «Ramiro Lagos.» … «Yo no.»; y el cotejo («Pico. Sombrero. Gabardina. Coincide.» «¡Cuac!» «Cuec.» «...Casi.») hasta el sello. Al final, el cartel, con la Copia balanceándose a compás. No enseña el recuento, ni quién gana, ni a Blas.
+
+Las miniaturas están en `solo-para-tus-votos-miniaturas/`: la del episodio (16:9: un cartel de campaña, «VOTA A RAMIRO», con la Copia plastificada enorme, el sello ES UNA COPIA sobre su cartulina y el Ramiro de verdad mirándola) y la del short (9:16: la frase del gancho, la Copia con su sello COMPULSADA y Ramiro). Los títulos y descripciones, en `PUBLICAR.md`.
+
 ## Para el futuro
 - **El episodio 3 del arco:** Ramiro contra Ramiro plastificado (ver `../roscon-royale/GUION.md`). Sembrado aquí: «Sé de qué está hecha. Pero ahora lleva plástico»; no se sienta; Blas es jefe de la oposición con 1.499 votos; Ramiro: «De momento».
 - Don Próspero sigue expulsado de Rejilla.
