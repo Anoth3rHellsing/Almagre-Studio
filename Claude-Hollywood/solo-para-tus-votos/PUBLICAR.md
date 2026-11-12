@@ -50,4 +50,4 @@ Las miniaturas salen de `solo-para-tus-votos-miniaturas/` (`python build.py` y `
 > #RamiroLagos #AlmagreStudios #Shorts #PixelArt #Animación #Elecciones
 
 ## Cómo se renderizó
-A 60 fps son 40 296 fotogramas, en una sola tarea (`--fps 60 --jobs 3`, alrededor de una hora en la máquina de la sesión, sin GPU).
+A 60 fps son 40 296 fotogramas, en una sola tarea (`--fps 60 --jobs 3`, 38 minutos en la máquina de la sesión, sin GPU). El MP4 salió a −15,6 LUFS con un pico real de +1,1 dBFS (el limitador del motor corta la muestra en 0,95, pero la codificación AAC se pasa entre muestras): se le bajó el audio 1,6 dB sin tocar la imagen (`ffmpeg -c:v copy -af volume=-1.6dB -c:a aac -b:a 256k`) y quedó en −17,2 LUFS y −0,5 dBFS de pico. El short salió a −14,8 LUFS y −2,1 dBFS: sin tocar.
