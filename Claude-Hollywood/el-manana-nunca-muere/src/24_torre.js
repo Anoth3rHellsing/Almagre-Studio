@@ -273,7 +273,7 @@ function cieloFondoMN() { const X = TORREX_MN, w = 1280, h = 720, c = mk(w, h), 
 function cieloAvionesMN(t, k = 1, o = {}) { const X = TORREX_MN; if (!X.ok) torrePaintMN(); const A = o.a ?? 1, kk = H / 720, pal = TORRE_PAL_MN.tarde;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!o.sinFondo) { ctx.globalAlpha = A; ctx.drawImage(X.cielo, 0, 0, W, H);
-    for (const [x, y, h] of CIELO_MN.LUCES) { const tw = .55 + .45 * Math.sin(t * (1.2 + h * 2.4) + h * 40); ctx.fillStyle = `rgba(255,${214 + h * 30 | 0},${140 + h * 50 | 0},${A * tw})`; const r = Math.max(1, (1.2 + h * 1.4) * kk); ctx.fillRect(x * W - r / 2, y * H - r / 2, r, r); } }
+    for (const [x, y, h] of CIELO_MN.LUCES) { const tw = .55 + .45 * Math.sin(t * (1.2 + h * 2.4) + h * 40); ctx.fillStyle = `rgba(255,${214 + h * 30 | 0},${140 + h * 50 | 0},${A * tw})`; const r = Math.max(1.5, (1.8 + h * 1.6) * kk); ctx.fillRect(x * W - r / 2, y * H - r / 2, r, r); } }
   ctx.restore(); T0();
   const N = Math.min(4200, Math.round(3200 * Math.max(0, k))); if (N <= 0) return;
   const Vx = (o.hacia ? o.hacia[0] : CIELO_MN.V[0]) * W, Vy = (o.hacia ? o.hacia[1] : CIELO_MN.V[1]) * H, B = torreLoteMN(o.grandes ?? 14, o.dardos ?? 260), C = 4.3, Lmax = (o.max ?? 230) * kk, seed = o.seed ?? 3, Hs = torreHashMN(seed, 4200);

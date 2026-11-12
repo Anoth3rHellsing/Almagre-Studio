@@ -130,7 +130,9 @@ function busPaisajePaintMN() { const X = BUSX_MN;
     g.fillStyle = 'rgb(150,152,158)'; g.fillRect(0, h - 22, w, 22); g.fillStyle = 'rgb(176,178,184)'; g.fillRect(0, h - 22, w, 2); g.fillStyle = 'rgba(70,72,82,.5)'; for (let x = 0; x < w; x += 32) g.fillRect(x, h - 20, 1.4, 20); })];
   /* ---- EL ARCÉN (3,1 cm por píxel, con el barrido del movimiento): postes de madera, cables y matas / farolas iguales y el quitamiedos ---- */
   const cables = (g, w, h, y0, col) => { g.strokeStyle = col; g.lineWidth = 1.6; for (const dy of [0, 14]) { g.beginPath(); g.moveTo(w / 2, y0 + dy); g.quadraticCurveTo(w * .75, y0 + dy + 34, w, y0 + dy + 44); g.stroke(); g.beginPath(); g.moveTo(w / 2, y0 + dy); g.quadraticCurveTo(w * .25, y0 + dy + 34, 0, y0 + dy + 44); g.stroke(); } };
-  X.arcenA = [busTeselaMN(768, 256, 2240, (g, w, h, r) => { cables(g, w, h, 36, 'rgba(60,52,48,.8)'); g.fillStyle = 'rgb(112,84,62)'; g.fillRect(w / 2 - 4, 26, 8, h); g.fillStyle = 'rgb(140,108,80)'; g.fillRect(w / 2 - 4, 26, 2.4, h); g.fillStyle = 'rgb(96,72,54)'; g.fillRect(w / 2 - 26, 32, 52, 5); g.fillRect(w / 2 - 20, 46, 40, 4);
+  X.arcenA = [busTeselaMN(768, 256, 2240, (g, w, h, r, luz) => { cables(g, w, h, 36, 'rgba(60,52,48,.8)'); g.fillStyle = 'rgb(112,84,62)'; g.fillRect(w / 2 - 4, 26, 8, h); g.fillStyle = 'rgb(140,108,80)'; g.fillRect(w / 2 - 4, 26, 2.4, h); g.fillStyle = 'rgb(96,72,54)'; g.fillRect(w / 2 - 26, 32, 52, 5); g.fillRect(w / 2 - 20, 46, 40, 4);
+    /* la bombilla del poste, con su pantalla de chapa (de noche es lo único que se ve pasar por el campo) */
+    g.fillRect(w / 2 + 4, 62, 30, 3); g.fillStyle = 'rgb(70,84,76)'; g.beginPath(); g.moveTo(w / 2 + 22, 65); g.lineTo(w / 2 + 46, 65); g.lineTo(w / 2 + 40, 58); g.lineTo(w / 2 + 28, 58); g.fill(); g.fillStyle = 'rgb(236,232,214)'; g.fillRect(w / 2 + 30, 65, 8, 6); luz.push([w / 2 + 14, 58, 40, 30, 'rgba(255,206,130,.5)'], [w / 2 + 27, 64, 14, 9, 'rgb(255,240,200)']);
     for (let i = 0; i < 12; i++) { const x = r() * w, rr = 16 + r() * 26; if (Math.abs(x - w / 2) < 40) continue; g.fillStyle = r() < .5 ? 'rgb(84,128,74)' : 'rgb(104,146,84)'; g.beginPath(); g.ellipse(x, h, rr * 1.5, rr, 0, PI, TAU); g.fill(); g.fillStyle = 'rgba(150,186,110,.5)'; g.beginPath(); g.ellipse(x - rr * .3, h - rr * .3, rr * .7, rr * .4, 0, PI, TAU); g.fill(); }
     /* el mojón: A-7 */ g.fillStyle = 'rgb(236,232,220)'; g.beginPath(); g.roundRect(150, h - 36, 26, 36, [10, 10, 0, 0]); g.fill(); g.fillStyle = 'rgb(206,70,56)'; g.beginPath(); g.roundRect(150, h - 36, 26, 13, [10, 10, 0, 0]); g.fill(); }, { barrido: 26 })];
   X.arcenR = [busTeselaMN(768, 256, 2245, (g, w, h, r, luz) => { g.fillStyle = 'rgb(120,124,132)'; g.fillRect(w / 2 - 3.4, 20, 6.8, h); g.fillStyle = 'rgb(150,154,162)'; g.fillRect(w / 2 - 3.4, 20, 2, h); g.fillStyle = 'rgb(108,112,120)'; g.fillRect(w / 2 - 3.4, 20, 60, 5); g.fillStyle = 'rgb(206,210,216)'; g.fillRect(w / 2 + 36, 25, 24, 4); luz.push([w / 2 + 34, 24, 28, 7, 'rgb(236,242,255)']);
@@ -202,9 +204,10 @@ const BUS_CAPAS_MN = [['lejosA', 'lejosR', 60000, 62.5, 0, [150, 176, 156], [158
 const busNocheMN = c => [c[0] * .09 + 7, c[1] * .11 + 10, c[2] * .16 + 20];
 /* se pinta en la franja de las ventanillas (y0…y1 px), antes que la pared. Si la franja es alta (un primer plano), a menos resolución en un
    lienzo aparte y ampliado: lo de fuera queda fuera de foco y cuesta la cuarta parte. Las teselas de noche y de día solo se funden en el
-   tramo central del amanecer (el cielo y el suelo cambian todo el rato): fuera de él cada tesela se pinta una sola vez */
-function busPaisajeMN(t, G, L, S, bote) { const X = BUSX_MN, B = BUS_MN, Lg = sm(L);
-  const a = toPx(PJ(0, -161, B.ZW)), b = toPx(PJ(0, -67, B.ZW)), y0 = Math.max(0, Math.floor(a[1])), y1 = Math.min(H, Math.ceil(b[1])); if (y1 <= y0) return;
+   tramo central del amanecer (el cielo y el suelo cambian todo el rato): fuera de él cada tesela se pinta una sola vez.
+   Devuelve dónde quedan, a lo largo de la pared, las luces del arcén ([x, cuánto es de Rejilla]): de noche barren el pasillo */
+function busPaisajeMN(t, G, L, S, bote) { const X = BUSX_MN, B = BUS_MN, Lg = sm(L), faros = [];
+  const a = toPx(PJ(0, -161, B.ZW)), b = toPx(PJ(0, -67, B.ZW)), y0 = Math.max(0, Math.floor(a[1])), y1 = Math.min(H, Math.ceil(b[1])); if (y1 <= y0) return faros;
   /* el horizonte va siempre a la misma altura de la ventanilla (a 104 cm del suelo), esté donde esté la cámara: así se ve cielo en todos los planos */
   const q0 = Math.min(1, 116 / (y1 - y0)), q = q0 < .9 ? q0 : 1, hz = toPx(PJ(0, -104, B.ZW))[1] + bote * PS(B.ZW) * U, sW = PS(B.ZW) * U; let g = ctx;
   if (q < 1) { if (!X.buf || X.buf.width < Math.ceil(W * q) || X.buf.height < 118) X.buf = mk(Math.max(640, Math.ceil(W * q)), 118); g = X.buf.getContext('2d'); g.setTransform(q, 0, 0, q, 0, -y0 * q); }
@@ -216,16 +219,17 @@ function busPaisajeMN(t, G, L, S, bote) { const X = BUSX_MN, B = BUS_MN, Lg = sm
     if (L < .62) { const al = 1 - L / .62; for (const [sx, sy, k] of X.estrellas) { const tw = .7 + .3 * Math.sin(t * (1.4 + k * 2) + sx * 40), r_ = Math.max(1 / q, sW * .5 * k); g.fillStyle = `rgba(232,236,255,${al * k * tw})`; g.fillRect(sx * W, hz - (.12 + sy * .88) * 140 * sW, r_, r_); } } }
   const Lt = clamp((Lg - .24) / .36), pinta = (T, x, yb, w, h, al) => { if (al <= .01) return; if (Lt < .985) { g.globalAlpha = al; g.drawImage(T.noche, x, yb - h, w, h); } if (Lt > .015) { g.globalAlpha = al * (Lt < .985 ? Lt : 1); g.drawImage(T.dia, x, yb - h, w, h); } g.globalAlpha = 1; };
   BUS_CAPAS_MN.forEach(([kA, kR, dz, cmpx, g0, cA, cR], ci) => { const z = B.ZW + dz, s = PS(z) * U, TA = X[kA], TR = X[kR], tw = TA[0].w * cmpx, wpx = tw * s, hpx = TA[0].h * cmpx * s, base = hz + 164 * s, gl = clamp((G * 1.5 - g0) / .5);
-    if (base - hpx > y1) return;
+    if (base - hpx > y1 && ci < 3) return;
     /* el suelo de la capa, hasta abajo */
     if (cA && base < y1) { const c = mixc(cA, cR, sm(gl)); g.fillStyle = cssc(mixc(busNocheMN(c), mixc(c, [150, 160, 176], .12 * (1 - ci / 3)), Lg)); g.fillRect(0, base - 1, W, y1 - base + 2); }
     const xl = CAM.x + (-SW / 2 - CAM.tx) / PS(z) + S, i0 = Math.floor(xl / tw), n = Math.ceil(W / wpx) + 1;
     for (let i = i0; i <= i0 + n; i++) { const x = toPx(PJ(i * tw - S, 0, z))[0]; if (x > W || x + wpx < 0) continue; const aR = clamp((gl - hsh(i, 31 + ci) * .86) / .14), yy = base + hpx * .012;
+      if (ci === 3) faros.push([((x + wpx * .55 - W / 2 - SHX) / U - CAM.tx) / PS(B.ZW) + CAM.x, aR]);
       if (aR < 1) pinta(TA[((i % TA.length) + TA.length) % TA.length], x, yy, wpx + 1, hpx, 1); if (aR > 0) pinta(TR[0], x, yy, wpx + 1, hpx, aR); } });
   /* la bruma del horizonte (vuelve a cero por los dos lados) */
   { const hh = 26 * sW, c = mixc([40, 46, 80], mixc([226, 232, 232], [206, 208, 212], G), Lg), gr = g.createLinearGradient(0, hz - hh, 0, hz + hh * .7); gr.addColorStop(0, cssc(c, 0)); gr.addColorStop(.6, cssc(c, .3)); gr.addColorStop(1, cssc(c, 0)); g.fillStyle = gr; g.fillRect(0, hz - hh, W, hh * 1.7); }
   if (q < 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(X.buf, 0, 0, W * q, (y1 - y0) * q, 0, y0, W, y1 - y0); }
-  ctx.restore(); T0(); }
+  ctx.restore(); T0(); return faros; }
 
 /* =========================== EL INTERIOR =========================== */
 /* el contorno de un respaldo (esquinas de arriba redondeadas) en el plano bx = xp */
@@ -261,7 +265,7 @@ function drawBusMN(t, o = {}) {
   lightsBegin(); T0();
   const B = BUS_MN, X = BUSX_MN, ZW = B.ZW, P = B.P, L = clamp(o.amanece ?? 1), G = clamp(o.gris ?? 0), Lg = sm(L), vel = o.vel ?? 1, S = o.dist ?? t * 1100 * vel, lamp = clamp(o.luz ?? 1 - sm((L - .45) / .4));
   const bote = vel ? busBoteMN(t) * Math.min(1, Math.abs(vel)) : 0, lum = Math.max(lamp * .96, lerp(.3, 1, Lg)), K = mixc([1.0, .93, .8], [.86, .92, 1.0], clamp(Lg * 1.2 - lamp * .5 + .25)).map(v => v * lum), am = c => [c[0] * K[0], c[1] * K[1], c[2] * K[2]];
-  busPaisajeMN(t, G, L, S, bote);
+  const faros = busPaisajeMN(t, G, L, S, bote) || [];
   /* la pared de las ventanillas, módulo a módulo (el de la fila de la 48 lleva el cartel de la línea) */
   const sW = PS(ZW), xl = CAM.x + (-SW / 2 - CAM.tx) / sW, xr = CAM.x + (SW / 2 - CAM.tx) / sW, k0 = Math.floor((xl + 125) / P), k1 = Math.floor((xr + 125) / P), XF = (2 - B.F1) * P - 62;
   /* lo que está más cerca que la pared (el pasillo, el techo) se ve corrido por la oblicua: sus módulos van de j0 a j1 */
@@ -280,7 +284,7 @@ function drawBusMN(t, o = {}) {
     busBandaMN(yT, ZW, ZW - 9, cssc([30, 28, 40], .3));
     for (let k = j0; k <= j1; k++) { const x0 = k * P - 100, fl = lamp * (k === 1 ? parpadeo(t, 7, 'fluor') : .97 + .03 * Math.sin(t * 50 + k)), c0 = mixc(am([170, 172, 170]), [255, 250, 232], fl);
       if (fl > .03) busQMN([[x0 - 12, yT + .1, 300], [x0 + 212, yT + .1, 300], [x0 + 212, yT + .1, 240], [x0 - 12, yT + .1, 240]], `rgba(255,236,190,${.2 * fl})`);
-      busQMN([[x0 - 4, yT + .2, 282], [x0 + 204, yT + .2, 282], [x0 + 204, yT + .2, 258], [x0 - 4, yT + .2, 258]], am([120, 122, 126])); busQMN([[x0, yT + .3, 279], [x0 + 200, yT + .3, 279], [x0 + 200, yT + .3, 261], [x0, yT + .3, 261]], c0);
+      busQMN([[x0, yT + .3, 280], [x0 + 200, yT + .3, 280], [x0 + 200, yT + .3, 260], [x0, yT + .3, 260]], c0);
       /* la trampilla del techo, cada tres módulos */
       if (((k % 3) + 3) % 3 === 2) { busQMN([[x0 + 40, yT + .2, 216], [x0 + 150, yT + .2, 216], [x0 + 150, yT + .2, 150], [x0 + 40, yT + .2, 150]], am([170, 168, 158])); busQMN([[x0 + 46, yT + .3, 210], [x0 + 144, yT + .3, 210], [x0 + 144, yT + .3, 156], [x0 + 46, yT + .3, 156]], am([226, 222, 208])); busQMN([[x0 + 84, yT + .4, 190], [x0 + 106, yT + .4, 190], [x0 + 106, yT + .4, 180], [x0 + 84, yT + .4, 180]], am([206, 60, 50])); } } }
   /* ---- el suelo: goma estriada en el pasillo (con el camino gastado), la raya amarilla y la tarima oscura de debajo de los asientos ---- */
@@ -294,9 +298,11 @@ function drawBusMN(t, o = {}) {
     /* lo que cruza: las juntas de la goma, las tapas de registro y la sombra al pie de cada fila, en oblicua */
     for (let k = j0; k <= j1; k++) { const x0 = k * P; busQMN([[x0, -.1, ZP0 - 3], [x0 + 1.6, -.1, ZP0 - 3], [x0 + 1.6, -.1, ZP1 + 3], [x0, -.1, ZP1 + 3]], cssc(am([30, 32, 40]), .7));
       if (((k % 2) + 2) % 2 === 0) { busQMN([[x0 + 70, -.1, 312], [x0 + 150, -.1, 312], [x0 + 150, -.1, 242], [x0 + 70, -.1, 242]], am([120, 124, 132])); busQMN([[x0 + 73, -.2, 309], [x0 + 147, -.2, 309], [x0 + 147, -.2, 245], [x0 + 73, -.2, 245]], am([92, 96, 106])); busQMN([[x0 + 104, -.3, 280], [x0 + 116, -.3, 280], [x0 + 116, -.3, 274], [x0 + 104, -.3, 274]], am([54, 56, 64])); }
-      if (2 - k >= B.F0 && 2 - k <= B.F1) { busQMN([[x0 - 40, -.2, ZW], [x0 + 40, -.2, ZW], [x0 + 40, -.2, 342], [x0 - 40, -.2, 342]], 'rgba(10,10,22,.36)'); busQMN([[x0 - 46, -.2, 344], [x0 + 46, -.2, 344], [x0 + 46, -.2, 330], [x0 - 46, -.2, 330]], 'rgba(10,10,22,.2)'); }
+      if (2 - k >= B.F0 && 2 - k <= B.F1) busQMN([[x0 - 42, -.2, ZW], [x0 + 42, -.2, ZW], [x0 + 44, -.2, 334], [x0 - 44, -.2, 334]], 'rgba(10,10,22,.34)');
       /* la luz de cada ventanilla en el suelo del pasillo (la mañana), que se corta cuando pasa un poste */
-      if (Lg > .2) { const sombra = ((S + k * 700) / 2400 % 1 + 1) % 1 < .06 ? .35 : 1, al = .1 * (Lg - .2) / .8 * sombra * (1 - G * .35); busQMN([[x0 - 108, -.4, 334], [x0 + 92, -.4, 334], [x0 + 92, -.4, 222], [x0 - 108, -.4, 222]], `rgba(214,230,255,${al})`); busQMN([[x0 - 96, -.5, 326], [x0 + 80, -.5, 326], [x0 + 80, -.5, 236], [x0 - 96, -.5, 236]], `rgba(226,238,255,${al})`); } }
+      if (Lg > .2) { const sombra = ((S + k * 700) / 2400 % 1 + 1) % 1 < .06 ? .35 : 1, al = .1 * (Lg - .2) / .8 * sombra * (1 - G * .35); busQMN([[x0 - 102, -.4, 330], [x0 + 86, -.4, 330], [x0 + 86, -.4, 228], [x0 - 102, -.4, 228]], `rgba(220,234,255,${al * 1.7})`); } }
+    /* de noche, la luz de cada farola del arcén que pasa barre el pasillo (cálida en el campo, fría en Rejilla) */
+    if (Lg < .5) for (const [xw, aR] of faros) { const al = .13 * (1 - Lg * 2), c = aR > .5 ? '214,228,255' : '255,214,150'; busQMN([[xw - 150, -.5, 332], [xw + 50, -.5, 332], [xw + 20, -.5, 226], [xw - 180, -.5, 226]], `rgba(${c},${al})`); busQMN([[xw - 110, -.6, 326], [xw + 10, -.6, 326], [xw - 16, -.6, 240], [xw - 136, -.6, 240]], `rgba(${c},${al})`); }
     /* el billete que alguien tiró */
     if (o.cosas !== false) busQMN([[212, -.4, 262], [224, -.4, 264], [223, -.4, 258], [211, -.4, 256]], am([232, 228, 214])); }
   /* el conducto de la calefacción al pie de la pared */

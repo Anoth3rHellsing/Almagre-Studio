@@ -15,7 +15,7 @@ const MNV = {
   /* el vestíbulo (VE de desde-rejilla: x ±700, z −200…900; el arco del escáner en (0, 520); el mostrador a la izquierda; los ascensores en la pared del fondo, x 260…440) */
   RELOJ: { x: -150, z: 860 },                                   // el reloj de fichar, contra la pared del fondo, a la izquierda de los ascensores
   BOCINA: { x: 170, y: 300, z: 898 },                              // la megafonía, alta en la pared del fondo (a la derecha del rótulo SINERGIA S.A.)
-  COLA: [[-150, 800], [-150, 330], [-420, 330], [-420, 700], [-640, 700], [-640, 120], [300, 120], [300, 420], [560, 420], [560, -100]],   // la fila: del reloj hacia la puerta, en serpentín
+  COLA: [[-112, 868], [-150, 800], [-640, 800], [-640, 400], [264, 400], [264, -190]],   // la fila: del reloj a la izquierda por el fondo, hacia cámara y de vuelta a la puerta (la misma de «El reloj de fichar», REL_MN.COLA: no cruza el mostrador ni tapa el enchufe)
   BANCO: { x: 480, z: 620 },                                    // el banco al que se sube Lina
   ENCHUFE: { x: -60, z: 890 },                                  // el enchufe del reloj (la patada de Ramiro)
   /* la oficina (OF de sin-sustos: x ±900, z −200…1000; filas de mesas en z 400, 620 y 840; columnas en x −600, −300, 0, 300, 600) */

@@ -14,8 +14,7 @@
    del arco), en escorzo desde la izquierda (x −240) o desde la derecha (x 420 y alta, para que la 48 quede por debajo del cuadro), nunca de frente.
    ===================================================================== */
 /* ---------- ayudas de cámara ---------- */
-/* como camKeys, pero también interpola tx (las cámaras descentradas de cEncXCB) */
-function torCamKMN(t, K) { if (t <= K[0][0]) return K[0][1]; for (let i = 0; i < K.length - 1; i++) { const [a, A] = K[i], [b, B] = K[i + 1]; if (t < b) { const u = sm((t - a) / (b - a)), o = {}; for (const k of ['x', 'y', 'z', 'zoom', 'ty', 'tx']) o[k] = lerp(A[k] ?? 0, B[k] ?? 0, u); return o; } } return K[K.length - 1][1]; }
+/* acercar una cámara, también las descentradas de cEncXCB (push no escala tx) */
 const torPushMN = (c, k) => ({ ...c, zoom: c.zoom * k, ty: (c.ty ?? 0) * k, tx: (c.tx ?? 0) * k });
 /* un plano que se acerca muy despacio (de 1 a k entre a y b, sin arrancar ni frenar) */
 const torLentoMN = (c, a, b, k) => t2 => torPushMN(c, lerp(1, k, seg(t2, a, b)));
@@ -147,7 +146,7 @@ function sceneRelojMN(t) { T_TP = t; SOL.on = 0; const S = MNREL, Q = REL_MN, T 
 /* la planta 30: la 48 en su mesa (B), Fermín en la suya subido a la silla (F), el becario de la mesa de al lado (V), Lina delante (L0 → L1,
    junto a la mesa de Fermín), Ramiro a la derecha (R) y la 48 al final de pie al lado de Lina (B1). La silla de Dirección viene por el
    pasillo de delante (z SZ) desde SX0 y se para en SX1 */
-const OFI_MN = { F: [8, 440], FY: 40, F0: [10, 318], B: [MNV.MESA48.x - 30, MNV.MESA48.z + 40], BY: 44, B1: [-225, 338], V: [MNV.VECINO.x - 26, MNV.VECINO.z + 40], L0: [-150, 330], L1: [-95, 338], R: [330, 285], SX0: 600, SX1: MNV.SILLA.x1, SZ: MNV.SILLA.z,
+const OFI_MN = { F: [8, 440], FY: 40, F0: [10, 318], B: [MNV.MESA48.x - 30, MNV.MESA48.z + 40], BY: 44, B1: [-225, 338], V: [MNV.VECINO.x - 26, MNV.VECINO.z + 40], L0: [-150, 330], L1: [-95, 338], R: [330, 285], SX0: 520, SX1: MNV.SILLA.x1, SZ: MNV.SILLA.z,
   HOJA: [-6, 392], BOLI: [-30, 384], SELLO: [46, 394], YS: 52 };
 /* la sala: un becario en cada mesa (como oficinaMN, que aquí se llama con todas las mesas libres), pero sellando TODOS A LA VEZ en el pulso de la música
    (o.golpe: 0…1 mientras cae el sello, ≥ 1 si no) y, cuando se giran (o.alza 0…1), medio levantados de la silla, sin parpadear, con los ojos como platos
@@ -229,7 +228,7 @@ function sceneOficinaMN(t) { T_TP = t; SOL.on = 0; const S = MNOFI, O = OFI_MN, 
     RA = rutaCB(t, [[A, -300, 290], [A + 3.6, ...O.R]]),
     BA = rutaCB(t, [[A, -640, 330], [A + 1.0, -450, 330], [A + 1.7, -450, 446], [A + 2.5, O.B[0], O.B[1]], [S.manda - .1, O.B[0], O.B[1]], [S.manda + .6, -200, 446], [S.manda + 1.5, ...O.B1]]), bSienta = seg(t, A + 2.5, A + 2.8) - seg(t, S.manda - .35, S.manda - .1), by = O.BY * bSienta, enMesa48 = t >= A + 2.8 && t < S.manda - .35;
   /* la silla de Dirección: quieta al fondo del pasillo, rueda (lo que dura el ruido) y aún se arrima un poco, girándose hacia Lina */
-  const [r0, r1] = T.ruedas, uR = seg(t, r0, r1), sillaX = t < r1 ? lerp(O.SX0, O.SX1 + 44, 1 - Math.pow(1 - uR, 2.1)) : lerp(O.SX1 + 44, O.SX1, sm(seg(t, r1 + .3, S.suSilla + 1.7))), sillaGiro = -.3 * sm(seg(t, r0, r0 + .8)) - .78 * sm(seg(t, S.suSilla + 1.1, S.suSilla + 3.1)), haySilla = t >= S.silla - .05,
+  const [r0, r1] = T.ruedas, uR = seg(t, r0, r1), sillaX = t < r1 ? lerp(O.SX0, O.SX1 + 40, lerp(uR, sm(uR), .55)) : lerp(O.SX1 + 40, O.SX1, sm(seg(t, r1 + .3, S.suSilla + 1.7))), sillaGiro = -.3 * sm(seg(t, r0, r0 + .8)) - .78 * sm(seg(t, S.suSilla + 1.1, S.suSilla + 3.1)), haySilla = t >= S.silla - .05,
     sillaVa = sm(seg(t, T.vuelven + .2, S.END));
   /* el tubo: la primera vez un formulario cualquiera (el de la mesa de la derecha), la segunda el 7-B de Fermín */
   const viaje = (f, b) => ({ va: seg(t, f - .42, f - .1), sube: seg(t, f - .12, f + .5), baja: seg(t, b - .5, b + .12), vuelve: seg(t, b + .05, b + .4), dentro: t >= f - .12 && t < b + .12 }), V1 = viaje(T.fuup1, T.flop1), V2 = viaje(T.fuup2, T.flop2), VT = t < T.fuup2 - 1 ? V1 : V2, boca = [TB.x, 66, TB.z - 10];
@@ -270,7 +269,7 @@ function sceneOficinaMN(t) { T_TP = t; SOL.on = 0; const S = MNOFI, O = OFI_MN, 
     torLinaMN(put_, t, { ...anda(LI), wide: win(t, S.mismo - .2, S.mismoE + .2) || win(t, S.volveis - .2, S.volveisE) || win(t, T.paran + .15, S.manda) || win(t, S.silla + .4, S.suSilla + 1), happy: win(t, S.perfectos - .2, S.ritmoE), sad: win(t, S.suSilla + 1, S.no) }, lx, lz, { flip: LI.mueve ? false : win(t, S.mesa, S.vuelve) || t > S.falta - .5 ? false : true, sinParaguas: false });
     { const cerca = haySilla ? clamp(1 - Math.abs(sillaX - O.R[0]) / 150) : 0, x = RA.x, z = RA.z - cerca * 34; torRamiroMN(put_, t, { ...(RA.mueve ? waddle(t) : {}), angry: haySilla && t < T.vuelven }, x, z, { y: Math.sin(cerca * PI) * 6, flip: RA.mueve ? false : haySilla ? sillaX < x : true }); }
     /* la silla de Dirección */
-    if (haySilla) { const sx = sillaX, o = { rueda: (O.SX0 - sillaX) / 16, giro: sillaGiro + sillaVa * 1.9, dir: -1 }; put_(O.SZ + 4, () => { if (typeof sillaDireccionMN === 'function') sillaDireccionMN(t, sx, O.SZ, o); else ofiSillaMN(t, sx, O.SZ, o); }); }
+    if (haySilla) { const sx = sillaX, o = { rueda: (O.SX0 - sillaX) / 16, giro: sillaGiro + sillaVa * 1.9 + (t > r0 && t < r1 ? Math.sin(t * 4.3) * .05 : 0), dir: -1 }; put_(O.SZ + 4, () => { if (typeof sillaDireccionMN === 'function') sillaDireccionMN(t, sx, O.SZ, o); else ofiSillaMN(t, sx, O.SZ, o); }); }
     /* las onomatopeyas del tubo y de los sellos de Fermín, pegadas a su sitio */
     put_(300, () => { for (const [f, b] of [[T.fuup1, T.flop1], [T.fuup2, T.flop2]]) { ono('¡FUUUP!', t, f, TB.x + 40, 150, TB.z, '#e6f0ff', .7); ono('¡FLOP!', t, b, TB.x + 36, 84, TB.z, '#ffffff', .6); } });
   } });
