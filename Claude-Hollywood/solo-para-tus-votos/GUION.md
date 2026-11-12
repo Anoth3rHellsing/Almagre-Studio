@@ -60,6 +60,18 @@ Reutilizados: el tejado con el Gran Escáner oxidado y el charco seco; la copist
 - **Tac, tac, tac:** la cartulina plastificada sobre el suelo; el ñic del plástico.
 - **Los sellos** de la planta 30 se paran con la pregunta de Blas y vuelven, todos a la vez, con la primera circular.
 
+## Lo que cambió al producir
+- **La Copia plastificada es una cartulina casi blanca** con el pato gris impreso, dentro de su funda: el gris solo se perdía contra las paredes de Rejilla. Lleva el sello COMPULSADA cruzado sobre el plástico desde las candidaturas hasta el final.
+- **Los deseos se ven.** En el debate, lo que pide cada becario sale en un bocadillo de color (un reloj a las cinco, una planta, una interrogación) y la Copia devuelve el mismo bocadillo en gris, con rayas de tóner: el eco se entiende sin sonido. Las cabezas de cartón son casi simétricas, así que «todos se vuelven» es una inclinación de toda la sala, primero hacia Blas y luego hacia la Copia.
+- **El turno ante la junta electoral es a la derecha del mostrador**, no delante: Don Tarifa (enorme) tapaba a Severino. Para el cotejo, Severino baja con una lupa y los dos patos quedan lado a lado, uno mate y otro brillante.
+- **La tercera pata** que Ramiro levanta y baja es en el recuento («Lo que sale de la urna no se toca»), y es el paraguas rosa de Lina lo que se le cruza delante.
+- **El peaje de Tarifa es un carril propio** junto al reloj; delante de la urna cortaba la cola. Se registra el cajetín: una telaraña.
+- **La papeleta de Blas se queda asomando de la ranura**: es la de «Queda una».
+- **La Copia firma con un boli pegado con celo a una esquina de la funda**, y la silla de Dirección la espera en el hueco de la cuarta silla, como si hubiera venido sola.
+- **La planta 100 no tenía ventanal** (las paredes del Club son cortinas): se abrió uno a la ciudad para el último plano. Por fuera, la planta encendida se pinta encima de la Torre (la opción del decorado apenas iluminaba un antepecho).
+- **La segunda fedora de la víspera** está pintada en el cristal, entre el reflejo de las mesas.
+- **La música** sube el volumen general respecto al episodio anterior (mucha voz bajita y sin hilo musical hasta el final) y añade el tictac de Severino cada vez que da fe.
+
 ## Para el futuro
 - **El episodio 3 del arco:** Ramiro contra Ramiro plastificado (ver `../roscon-royale/GUION.md`). Sembrado aquí: «Sé de qué está hecha. Pero ahora lleva plástico»; no se sienta; Blas es jefe de la oposición con 1.499 votos; Ramiro: «De momento».
 - Don Próspero sigue expulsado de Rejilla.
