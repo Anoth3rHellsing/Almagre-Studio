@@ -130,7 +130,7 @@ function sceneDiaSV(t) { T_TP = t; SOL.on = 0; const S = SVDIA, Q = DIA_SV, T = 
       diaFilaSV(put_, t, { avance, n: N, zmin: CAM.z > 300 ? 790 : undefined, tarjeta: avance < N * paso - 1 ? votando : 0, persona });
       for (const [m, s] of salen) { const [x, z] = torCaminoMN(REL_MN.SALE, s), a = clamp((466 - s) / 40); vecTP(put_, t + m, diaQuienSV(m), { talk: false, ...andarTP(t + m * .13, .2) }, x, z, { y: Math.abs(Math.sin(t * 9 + m)) * 1.5, flip: true, a, shadow: a > .6, noMark: true }); } }
     /* Madame Dúplex */
-    if (hayDup) { const mueve = t >= tSale || (uD > 0 && uD < 1) || (avance > 0 && avance % paso > 1 && uD <= 0);
+    if (hayDup && !(CAM.z > 300 && duz < 760)) { const mueve = t >= tSale || (uD > 0 && uD < 1) || (avance > 0 && avance % paso > 1 && uD <= 0);
       diaDuplexSV(put_, t, dux, duz, giros, { y: mueve ? Math.abs(Math.sin(t * 12)) * 2 : 0, f: { happy: win(t, T.dup[0] - .6, T.dup[0] + .3) || win(t, S.somosdos - .1, S.otrocopia + 1), print: dupVota, wide: win(t, S.unvoto + .3, S.unvoto + .95) } });
       if (dupVota) { const c = T.dup.find(q => t >= q - .2 && t < q + .22), u = seg(t, c - .2, c - .06); put_(duz - 2, () => diaPapelSV(lerp(dux + 30, Q.URNA[0] + 2, u), lerp(46, 84, u), duz - 2, { a: 1 - seg(t, c - .06, c + .02) })); } }
     /* Don Tarifa */
@@ -168,8 +168,8 @@ function sceneDiaSV(t) { T_TP = t; SOL.on = 0; const S = SVDIA, Q = DIA_SV, T = 
    el puntero; Ramiro y Lina (RAM, LIN); y tres becarios al fondo (BEC: su sitio, adónde van a celebrarlo y con qué «tac» se les acaba la fiesta).
    URNA: donde se pone Severino para sacar la última; COPX/COPZ: el paseo de la Copia, de «tac» en «tac», hasta debajo de su columna; RAM2: donde se
    planta Ramiro al final, al lado de Alba. PATA: Ramiro levanta la pata con «no se toca» y la baja con «Ni un observador» */
-const REC_SV = { TAR: [-520, 835], DUP: [-345, 810], BLA: [-100, 805], ALB: [15, 800], CAJA: [320, 800], CY: 34, RAM: [465, 790], LIN: [580, 795], URNA: [-215, 805], RAM2: [112, 792],
-  COPX: [680, 585, 490, 395, 300, 205], COPZ: [700, 700, 700, 705, 735, 772], BEC: [[400, 872, 382, 800, 2], [522, 872, 438, 806, 1], [638, 872, 492, 806, 1]], PATA: true };
+const REC_SV = { TAR: [-520, 835], DUP: [-335, 810], BLA: [-100, 805], ALB: [15, 800], CAJA: [335, 800], CY: 34, RAM: [465, 790], LIN: [580, 795], URNA: [-215, 805], RAM2: [112, 792],
+  COPX: [680, 590, 500, 410, 320, 235], COPZ: [700, 700, 700, 705, 740, 786], BEC: [[428, 872, 382, 800, 2], [522, 872, 438, 806, 1], [640, 872, 492, 806, 1]], PATA: true };
 /* la caja de cartón a la que se sube el notario */
 function recCajaSV(x, z, h) { if (z - 20 - CAM.z < 20) return; sombraContacto(x - 24, x + 24, z - 18, z + 18, { r: 10, a: .4 });
   box3({ x0: x - 23, x1: x + 23, y0: -h, y1: 0, z0: z - 18, z1: z + 18 }, { front: [196, 156, 106], top: [216, 180, 130], left: [160, 122, 78], right: [150, 114, 72] });
@@ -219,7 +219,7 @@ function sceneRecuentoSV(t) { T_TP = t; SOL.on = 0; const S = SVREC, Q = REC_SV,
   const carrera = t >= S.carrera, vB = recCuentaSV(t, T.votos.filter((v, i) => i % 2 === 0)), vR = recCuentaSV(t, T.votos.filter((v, i) => i % 2 === 1)) + (t >= T.ultima ? 1 : 0), tension = t < S.queda ? seg(t, S.carrera + 1, S.queda - .4) : 0, gana = seg(t, T.ultima + .2, T.ultima + .85);
   /* ----- Severino: en su caja, con el puntero; al trote hasta el reloj por la que queda; la saca, la lee; y de vuelta a su caja, despacio, contra la fiesta ----- */
   const tBaja = S.queda + .42, tLlega = S.quedauna - .12, tVuelve = T.vit0 + 3.3, tSube = tVuelve + 3.0,
-    SE = rutaCB(t, [[tBaja, ...Q.CAJA], [tBaja + .28, 285, 752], [tLlega - .3, -165, 748], [tLlega, ...Q.URNA], [tVuelve, ...Q.URNA], [tVuelve + .5, -165, 748], [tSube - .4, 285, 752], [tSube, ...Q.CAJA]]),
+    SE = rutaCB(t, [[tBaja, ...Q.CAJA], [tBaja + .28, Q.CAJA[0] - 36, 752], [tLlega - .3, -165, 748], [tLlega, ...Q.URNA], [tVuelve, ...Q.URNA], [tVuelve + .5, -165, 748], [tSube - .4, Q.CAJA[0] - 36, 752], [tSube, ...Q.CAJA]]),
     baja = seg(t, tBaja, tBaja + .28), sube = seg(t, tSube - .4, tSube), enCaja = t < tBaja || t >= tSube, sevY = t < tBaja ? Q.CY : t < tBaja + .28 ? Q.CY * (1 - sm(baja)) + Math.sin(baja * PI) * 12 : t < tSube - .4 ? 0 : Q.CY * sm(sube) + Math.sin(sube * PI) * 16, enUrna = t >= tLlega && t < tVuelve;
   /* la última: sale de la ranura temblando; en la mano; le da la vuelta y la lee (no la vemos); y se le caen las manecillas */
   const tSaca = T.papeleta, saca = seg(t, tSaca, tSaca + 1.15), enMano = t >= tSaca + 1.15, tCae = S.saca + 2.62, cae = seg(t, tCae, tCae + .36), ranura = t < tSaca ? .62 : .62 * (1 - saca);
@@ -231,20 +231,20 @@ function sceneRecuentoSV(t) { T_TP = t; SOL.on = 0; const S = SVREC, Q = REC_SV,
   const hayCop = t >= T.tacs[0] - .62, fC = diaFaseSV(t, T.tacs), aC = diaAvanceSV(fC), copX = diaTablaSV(Q.COPX, aC), copZ = diaTablaSV(Q.COPZ, aC), copAnda = hayCop && fC < T.tacs.length;
   /* ----- el final: Ramiro va hacia ellos, pasa por detrás de su copia y entra en el plano; Alba le hace sitio ----- */
   const tVa = S.elsi + .5, tCopia = S.elsiE - .5, tTres = S.nosoy2 - .12,
-    RA = rutaCB(t, [[tVa, ...Q.RAM], [tCopia, 302, 768], [tCopia + .3, 262, 794], [tTres, 150, 794], [tTres + .3, ...Q.RAM2]]), albZ = lerp(Q.ALB[1], 836, sm(seg(t, tCopia - .1, tTres)));
+    RA = rutaCB(t, [[tVa, ...Q.RAM], [tCopia, 300, 766], [tCopia + .3, 268, 796], [tTres, 150, 796], [tTres + .3, ...Q.RAM2]]), albZ = lerp(Q.ALB[1], 836, sm(seg(t, tCopia - .1, tTres)));
   /* la pata: sube con «no se toca» y baja con «Ni un observador» */
   const pata = Q.PATA ? sm(seg(t, S.nosetoca + 1.5, S.nosetoca + 2.1)) - sm(seg(t, S.nosetoca + 3.5, S.nosetoca + 4.0)) : 0;
   /* hacia dónde mira la sala */
   const foco = t >= tVa ? -100 : t >= S.blasmira ? null : t >= S.compulse - .15 ? Q.CAJA[0] : hayCop ? copX : t >= T.vit0 ? Q.RAM[0] : t >= S.queda + .5 ? RJ.x : P.x + 60;
   /* ----- las cámaras ----- */
   const pan = t2 => cEncXCB(lerp(-330, 290, sm(seg(t2, A + .1, S.rduplex - .5))), 800, 2.5, 0, 250, 480, 420, -300), sevPiz = diaCamSV(240, 800, 4.6, 403, { alt: 85 }),
-    dupC = cEncXCB(-280, 810, 5.2, -55, 60, -345, 420, -220), tarC = cEncXCB(-525, 835, 5.8, -75, 150, -520, 420, -185), sevIns = diaCamSV(238, 800, 7, 540, { cx: 300, alt: 90 }),
-    dosBA = diaCamSV(-50, 802, 6.9, 345, { cx: 480, alt: 85 }), dosRL = diaCamSV(522, 792, 6.2, 330, { alt: 75 }), urnaCU = cEncXCB(-140, 820, 7.5, -62, 0, -190, 420, -90), urnaM = diaCamSV(-150, 805, 6.4, 330, { cx: -175, alt: 85 }),
+    dupC = cEncXCB(-295, 810, 5.6, -55, 70, -335, 420, -220), tarC = cEncXCB(-545, 835, 6, -75, 195, -520, 420, -185), sevIns = diaCamSV(250, 800, 7, 540, { cx: 310, alt: 90 }),
+    dosBA = diaCamSV(-50, 802, 6.9, 345, { cx: 480, alt: 85 }), dosRL = diaCamSV(522, 792, 6.2, 330, { alt: 75 }), urnaCU = cEncXCB(-140, 820, 7.5, -62, -40, -190, 420, -90), urnaM = diaCamSV(-145, 805, 6.4, 350, { cx: -175, alt: 85 }),
     sevUrna = diaCamSV(-164, 805, 8.5, 455, { cx: -190, alt: 80 }), fiesta = diaCamSV(450, 800, 3.6, 300, { cx: 520, alt: 150 }), aupa = diaCamSV(470, 800, 4.4, 335, { alt: 80 }), ramCU = diaCamSV(482, 806, 6.4, 445, { alt: 80 }),
-    apaga = diaCamSV(370, 800, 3, 330, { cx: 520, alt: 130 }), sevCop = diaCamSV(262, 795, 6, 420, { alt: 85 }), cuatro = diaCamSV(385, 795, 3.8, 370, { cx: 420, alt: 85 }),
-    sevB = cEncXCB(326, 800, 12, -74, 212, 326, 420, -95), sevC = cEncXCB(324, 800, 15, -76, 190, 324, 420, -95),
-    blasW = diaCamSV(-100, 802, 5.2, 330, { cx: -262, alt: 85 }), blasCU = diaCamSV(-110, 805, 9.5, 400, { cx: -200, alt: 70 }), blasCU2 = diaCamSV(-108, 805, 11, 440, { cx: -185, alt: 68 }), blasECU = diaCamSV(-106, 805, 13, 545, { cx: -170, alt: 65 }),
-    copCU = diaCamSV(197, 775, 8.7, 390, { cx: 430, alt: 75 }), tresC = diaCamSV(55, 800, 4.5, 350, { cx: 480, alt: 85 });
+    apaga = diaCamSV(370, 800, 3, 330, { cx: 520, alt: 130 }), sevCop = diaCamSV(280, 795, 5.9, 420, { alt: 85 }), cuatro = diaCamSV(395, 795, 3.8, 370, { cx: 420, alt: 85 }),
+    sevB = cEncXCB(341, 800, 12, -74, 150, 560, 420, -95), sevC = cEncXCB(339, 800, 15, -76, 150, 560, 420, -95),
+    blasW = diaCamSV(-100, 802, 5.2, 330, { cx: -262, alt: 85 }), blasCU = diaCamSV(-110, 805, 9.5, 400, { cx: -200, alt: 70 }), blasCU2 = diaCamSV(-108, 805, 11, 440, { cx: -185, alt: 68 }), blasECU = diaCamSV(-106, 805, 13, 575, { cx: -170, alt: 65 }),
+    copCU = diaCamSV(205, 786, 9, 400, { cx: 430, alt: 75 }), tresC = diaCamSV(62, 800, 4.5, 350, { cx: 480, alt: 85 });
   const tLee = S.saca + 2.0;
   const cam = planoTP(t, [[A, pan], [S.rduplex - .14, sevPiz], [S.encontra - .12, torLentoMN(dupC, S.encontra, S.encontraE, 1.05)], [S.rtarifa - .12, sevPiz], [S.devolver - .12, tarC], [S.carrera - .05, torLentoMN(sevPiz, S.carrera, S.carrera + 1.5, 1.04)],
     [S.carrera + 1.45, dosBA], [S.carrera + 2.4, dosRL], [S.rblanco - .14, torLentoMN(sevIns, S.rblanco, S.queda, 1.05)], [S.queda + .78, torLentoMN(urnaCU, S.queda + .78, S.quedauna, 1.08)], [S.quedauna - .58, urnaM], [S.saca - .02, torLentoMN(urnaM, S.saca, S.saca + 1.4, 1.1)],
@@ -258,7 +258,7 @@ function sceneRecuentoSV(t) { T_TP = t; SOL.on = 0; const S = SVREC, Q = REC_SV,
   vestibuloSV(t, { cola: 0, urna: true, pancarta: 'SE VOTA', mesa: 'JUNTA ELECTORAL', pizarra: piz, set: { floor: '0' }, reloj: { encendido: 1, tarjeta: ranura, lleno: .08, hour: 18 + (t - A) / 3600 }, items: put_ => {
     if (!carrera) put_(P.z - 4.5, () => recTizaSV({ palo: paloD, copia: clamp((t - tCop) / .2), borra: clamp((t - tCop - .45) / .4), cero: clamp((t - T.tizas[1] + .06) / .25) }));
     /* la última papeleta, saliendo de la ranura (tiembla: la saca muy despacio) */
-    if (t >= tSaca && !enMano) put_(RJ.z - 26, () => diaPapelSV(RJ.x + Math.sin(t * 43) * .35, 80, RJ.z - 25, { h: 13 + 6 * saca + 19 * 0, a: 1 }));
+    if (t >= tSaca && !enMano) put_(RJ.z - 26, () => diaPapelSV(RJ.x + Math.sin(t * 43) * .35, 80, RJ.z - 25, { h: 13 + 6 * saca }));
     /* Don Tarifa y Madame Dúplex, detrás del mostrador */
     { const [x, z] = Q.TAR; vecTP(put_, t, 'tarifa', { wide: win(t, S.rtarifa + .9, S.devolver) || win(t, T.ultima, S.elpato), blink: win(t, S.devolver + .95, S.devolverE + .3) || blinkAt(t, 7) }, x + (win(t, S.devolver + .85, S.devolver + 1.05) ? trem(t, 1.2) : 0), z, { after: () => diaMonedaSV(t, S.devolver + 1, x + 30, 84, z - 2) }); }
     duplexSV(put_, t, Q.DUP[0], Q.DUP[1], { f: { happy: win(t, A, S.rduplex + 1.4), wide: win(t, T.ultima, S.elpato) } });

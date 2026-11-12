@@ -93,7 +93,7 @@ function firCienSV(t, T) { const S = SVFIR, Q = FIR_SV, fase = finFaseSV(t, T.ta
   }, fx: () => { firHuecoSV(1);
     /* la luz del ascensor, que se cierra a su espalda; y la cartulina, que es lo único claro de la sala */
     LGT(-SW / 2, 120, 620, '255,226,170', .3 * (1 - sm(seg(t, S.cien + .2, S.cien + 1.5)))); const p = PJ(cx, -(cy + 28), cz); LGT(p[0], p[1], 60 * PS(cz), '200,214,255', .16); } });
-  T.tacsCien.forEach(c => { if (t >= c && t < c + .4) ono('tac', t, c, cx - 66, 10, cz - 4, '#aab2c8', .4); });
+  T.tacsCien.forEach(c => { if (t >= c && t < c + .4) ono('tac', t, c, cx + 4, 84, cz - 4, '#aab2c8', .4); });
   postFx(t, { tone: [220, 214, 232], vig: .7 }); finCajaSV(); }
 /* (3) LA FIRMA, a pantalla completa, y su sellito */
 function firFirmaSV(t, T) { const S = SVFIR, [f0, f1] = T.firma, se = clamp((t - T.sellito + .1) / .28); camSet({ x: 0, y: -150, z: 0, zoom: 1, tx: 0, ty: 0 }); fill('#000');
@@ -176,9 +176,10 @@ function sceneFirmaSV(t) { T_TP = t; SOL.on = 0; const S = SVFIR, T = finTiempos
   fadeTo('#000', 1 - seg(t, S.A, S.A + .5)); if (t > S.END - .7) fadeTo('#000', seg(t, S.END - .7, S.END - .05)); }
 
 /* =========================== DE MOMENTO =========================== */
-/* la calle (drawRJ: la acera de enfrente, z 1100…1300, con la fachada en 1300): Dúplex, Lina y Ramiro delante de los cuatro carteles · la planta 100:
+/* la calle (drawRJ: la acera de enfrente, z 1100…1300, con la fachada en 1300): Dúplex, Lina y Ramiro delante de los cuatro carteles, donde los dejó la
+   campaña (las mismas x que CAM_SV.CARTELES, y el folio de Blas, FOL) · la planta 100:
    V, el ventanal (en la pared de la derecha del Club); CIU, el calco de la ciudad, lejos; COP, la Copia ante él; SILLA, la de Dirección, en el hueco */
-const FIN_SV = { Z: 1230, DUP: [95, 1230], LIN: [245, 1232], RAM: [372, 1228], CART: [['duplex', -80, .55, -.02], ['tarifa', 70, .9, .05], ['blas', 220, .3, -.015], ['copia', 370, 0, .012]], ZC: 1297,
+const FIN_SV = { Z: 1230, DUP: [1495, 1230], LIN: [1645, 1232], RAM: [1772, 1228], CART: [['duplex', 1320, .55, -.02], ['tarifa', 1470, .9, .05], ['blas', 1620, .3, -.015], ['copia', 1770, 0, .012]], FOL: [1930, 97, 1.15], ZC: 1297,
   V: { x: 699, z0: 608, z1: 1000, y0: 12, y1: 300 }, CIU: { x0: 600, x1: 4600, y0: -2400, y1: 1200, z: 4500 }, COP: [628, 800], SILLA: [520, 640] };
 const FINX_SV = {};
 /* la ciudad desde arriba, de noche (una vez): torres todas iguales, en tres filas, con sus plantas encendidas a franjas y una baliza roja cada una */
@@ -240,22 +241,22 @@ function finCalleSV(t, T) { const S = SVFIN, Q = FIN_SV, A = S.A, [dx, dz] = Q.D
   /* Ramiro: escucha; con «¿Y ahora?» levanta la vista hacia la Torre; con «...De momento», otra vez, un poco */
   const alza = sm(seg(t, S.mira + .05, S.mira + .38)) * (1 - sm(seg(t, S.eslegalE + .1, S.pausa))) + .6 * sm(seg(t, S.demomento + .5, S.demomento + 1.1));
   /* ----- las cámaras ----- */
-  const gen = finCamSV(200, Q.Z, 1.72, 372, { d: 600, alt: 130 }), tres = finCamSV(230, Q.Z, 2.7, 405, { d: 560, alt: 100 }), dupM = finCamSV(dx + 46, Q.Z, 4, 440, { d: 480, alt: 82 }), dupCU = finCamSV(dx + 12, Q.Z, 5.2, 470, { d: 440, alt: 86 }),
-    linRam = finCamSV(308, Q.Z, 5.5, 390, { d: 460, alt: 55 }), ramM = finCamSV(rx - 62, Q.Z, 7.2, 410, { d: 430, alt: 44 }), ramCU = finCamSV(rx - 6, Q.Z, 10, 420, { d: 400, alt: 40 });
-  camSet(planoTP(t, [[A, finLentoSV(gen, A, S.hecha, 1.12)], [S.hecha - .12, finLentoSV(dupM, S.hecha, S.hechaE, 1.04)], [S.plastico - .14, finLentoSV(dupCU, S.plastico, S.plasticoE, 1.06)], [S.yahora - .12, linRam], [S.eslegal - .1, finLentoSV(ramM, S.eslegal, S.pausa, 1.05)], [S.demomento - .14, finLentoSV(ramCU, S.demomento, S.cien2, 1.07)]]));
+  const gen = finCamSV(1630, Q.Z, 2.15, 398, { d: 560, alt: 110 }), dupM = finCamSV(dx + 46, Q.Z, 4, 440, { d: 480, alt: 82 }), dupCU = finCamSV(dx + 12, Q.Z, 5.2, 470, { d: 440, alt: 86 }),
+    linRam = finCamSV((lx + rx) / 2, Q.Z, 5.5, 390, { d: 460, alt: 55 }), ramM = finCamSV(rx - 62, Q.Z, 7.2, 410, { d: 430, alt: 44 }), ramCU = finCamSV(rx - 6, Q.Z, 10, 420, { d: 400, alt: 40 });
+  camSet(planoTP(t, [[A, finLentoSV(gen, A, S.hecha, 1.07)], [S.hecha - .12, finLentoSV(dupM, S.hecha, S.hechaE, 1.04)], [S.plastico - .14, finLentoSV(dupCU, S.plastico, S.plasticoE, 1.06)], [S.yahora - .12, linRam], [S.eslegal - .1, finLentoSV(ramM, S.eslegal, S.pausa, 1.05)], [S.demomento - .14, finLentoSV(ramCU, S.demomento, S.cien2, 1.07)]]));
   fill('#000');
   /* de cerca, el resplandor de las ventanas de la fachada lava el plano: se atenúa con el zoom */
   const gz = clamp(.9 / CAM.zoom, .1, 1);
   drawRJ(t, { night: 1, power: 1, walkers: false, cars: false, bill2: 'no', glow: [200, 222, 255].map(v => Math.round(v * gz)).join(','), items: put_ => {
     /* los carteles, pegados a la fachada: tres ya se despegan; el de la fotocopia, no */
-    if (typeof cartelSV === 'function') put_(Q.ZC + 1, () => { for (const [q, x, de, rot] of Q.CART) cartelSV(x, 150, Q.ZC, 2, q, { despega: de ? clamp(de + Math.sin(t * 1.3 + x) * .05) : 0, rot, ...(q === 'blas' ? { nolose: true } : {}) }); });
+    if (typeof cartelSV === 'function') put_(Q.ZC + 1, () => { for (const [q, x, de, rot] of Q.CART) cartelSV(x, 150, Q.ZC, 2, q, { despega: de ? clamp(de + Math.sin(t * 1.3 + x) * .05) : 0, rot }); cartelSV(Q.FOL[0], Q.FOL[1], Q.ZC, Q.FOL[2], 'blas', { nolose: true, despega: .2, rot: .02 }); });
     /* una hoja suelta que se lleva el aire por la acera */
-    { const u = seg(t, A + .2, A + 4.4); if (u > 0 && u < 1) { const hx = lerp(-260, 560, u), hy = 3 + Math.abs(Math.sin(u * 14)) * (9 - u * 5); put_(Q.Z + 30, () => finHojitaSV(hx, hy, Q.Z + 30, .8, u * 17, { firma: false })); } }
+    { const u = seg(t, A + .2, A + 4.4); if (u > 0 && u < 1) { const hx = lerp(1150, 1990, u), hy = 3 + Math.abs(Math.sin(u * 14)) * (9 - u * 5); put_(Q.Z + 30, () => finHojitaSV(hx, hy, Q.Z + 30, .8, u * 17, { firma: false })); } }
     duplexSV(put_, t, dx, dz, { y: 0 });
     finLinaSV(put_, t, { sad: t >= S.plastico }, lx, lz, { flip: finMiraSV('lina', lx, t >= S.yahora - .4 ? rx : dx) });
     vecTP(put_, t, 'ramiro', ramTP(t, { angry: false }), rx, rz, { flip: true, rot: .13 * alza, y: 1.2 * alza });
   }, fx: () => { /* un aplique en la fachada, encima de los carteles: se leen ellos y los tres de delante */
-    const p = PJ(150, -250, Q.ZC), s = PS(Q.ZC), k = Math.min(1, 1.6 / s); LGT(p[0], p[1] + 110 * s, Math.min(900, 520 * s), '214,224,255', .3 * k); const q = PJ(370, -150, Q.ZC); LGT(q[0], q[1], Math.min(500, 190 * s), '226,232,255', .2 * k); } });
+    const p = PJ(1560, -250, Q.ZC), s = PS(Q.ZC), k = Math.min(1, 1.6 / s); LGT(p[0], p[1] + 110 * s, Math.min(900, 520 * s), '214,224,255', .3 * k); const q = PJ(rx, -150, Q.ZC); LGT(q[0], q[1], Math.min(500, 190 * s), '226,232,255', .2 * k); } });
   postFx(t, { tone: [214, 220, 242], vig: .6 }); finCajaSV(); }
 /* LA PLANTA 100, por dentro: la Copia ante el ventanal y la silla de Dirección */
 function finCienSV(t, T) { const S = SVFIN, Q = FIN_SV, [cx, cz] = Q.COP, [sx, sz] = Q.SILLA, V = Q.V;
