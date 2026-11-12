@@ -19,8 +19,8 @@
    Todo es función de t. Los instantes de cada golpe son los de la música (SON_MN: se lee al dibujar, porque ese módulo va después) y, si no
    existe, las mismas cuentas. Lo de otros módulos se llama con guarda y tiene aquí un sustituto sencillo.
    ===================================================================== */
-const VEN_MN = { B0: [-858, 838], L0: [-708, 790], RAM: [-500, 989], FER: [-300, 989], CY: 54, SY: 112, PX0: -860, PX1: -660, PY0: 110, PY1: 250, PZ: 1000,
-  LW: [-722, 989], LW2: [-635, 989], LAV: [-520, 989], FAV: [-405, 989], BW: [-745, 989], RS: [-700, 993], KICK: [-690, 182, 996], BOC: [-60, 214, 997], N: [[-600, 840], [-300, 840], [-600, 620], [-300, 620]] };
+const VEN_MN = { B0: [-858, 838], L0: [-708, 790], RAM: [-500, 989], FER: [-320, 989], CY: 54, SY: 112, PX0: -860, PX1: -660, PY0: 110, PY1: 250, PZ: 1000,
+  LW: [-722, 989], LW2: [-635, 989], LAV: [-520, 989], LAF: [-540, 950], FAV: [-405, 989], BW: [-745, 989], RS: [-700, 993], KICK: [-690, 182, 996], BOC: [-60, 214, 997], N: [[-600, 840], [-300, 840], [-600, 620], [-300, 620]] };
 let VEN_T_MN = null;
 function venTiemposMN() { if (VEN_T_MN) return VEN_T_MN; const V = MNVEN, A = MNAVI, Z = typeof SON_MN !== 'undefined' ? SON_MN : {}, paso = Z.paso ?? .625, g0 = Z.aviG0 ?? A.A, at = Z.atasca ?? A.megaf + 2.2;
   return VEN_T_MN = { paso, g0, nota: Z.nota ?? V.despacio + .35, escribe: Z.escribe ?? V.escribe + .3, pl: Z.pliegues ?? [0, 1, 2, 3, 4].map(k => V.pliega + .35 + k * .65), tir: [V.noabre + .4, V.noabre + 1.0],
@@ -162,11 +162,11 @@ function sceneVentanaMN(t) { T_TP = t; SOL.on = 0; const S = MNVEN, V = VEN_MN, 
   /* Fermín, a su lado, con su café */
   const [fx0, fz0] = V.FER;
   /* ----- las cámaras ----- */
-  const tab = cEncXCB(-655, 1000, 2.05, -180, -240, -640, 560, -180), dos = cEncXCB(-778, 815, 5.0, -32, 115, -770, 600, -60), dosT = cEncXCB(-792, 812, 5.6, -32, 110, -770, 600, -56),
+  const tab = cEncXCB(-690, 1000, 2.05, -180, -240, -640, 560, -180), dos = cEncXCB(-778, 815, 5.0, -32, 115, -770, 600, -60), dosT = cEncXCB(-792, 812, 5.6, -32, 110, -770, 600, -56),
     b48C = cuTP('b48', bx0, bz0, 1.3, { d: 180, dx: 26 }), b48P = cuTP('b48', bx0, bz0, 1.42, { d: 180, dx: 22 }), linC = cuTP('lina', lx0, lz0, 1.35, { d: 125, dx: 30, sy: 125 }), linM = cuTP('lina', lx0, lz0, 1.15, { d: 125, dx: 60 }),
     ventW = cEncXCB(-700, 995, 2.7, -140, 60, -700, 838, -140), b48N = cuTP('b48', bx0, bz0, 1.2, { d: 180, dx: 60 }), ventM = cEncXCB(-735, 995, 4.1, -125, 72, -720, 838, -125), ramC = cuTP('ramiro', rx0, rz0, 1.25, { y: V.CY, d: 100 }), ramV = cuTP('ramiro', V.RS[0], V.RS[1], 1.35, { y: V.SY, d: 110, sy: 262 }),
     tiemblaCam = ap >= 0 && ap < .5 ? Math.sin(ap * 80) * 9 * (1 - ap / .5) : 0;
-  const cam = planoTP(t, [[S.A, venLentoMN(tab, S.A, S.fuiste, 1.05)], [S.fuiste - .14, dos], [S.foto - .15, linC], [S.antes - .15, b48C], [S.nada - .15, dosT], [S.permiso - .17, venLentoMN(linM, S.permiso, S.ocurreE, 1.09)], [S.tampoco - .15, b48C],
+  const cam = planoTP(t, [[S.A, venLentoMN(tab, S.A, S.fuiste, 1.02)], [S.fuiste - .14, dos], [S.foto - .15, linC], [S.antes - .15, b48C], [S.nada - .15, dosT], [S.permiso - .17, venLentoMN(linM, S.permiso, S.ocurreE, 1.09)], [S.tampoco - .15, b48C],
     [S.queharias - .15, venLentoMN(dos, S.queharias, S.noseE, 1.05)], [S.pequena - .15, linC], [pi0 - .2, venLentoMN(b48P, pi0, S.despacioE, 1.1)], [S.escribelo - .15, dosT], [S.yahora - .14, b48C], [S.volar - .14, linC],
     [tW + .3, ventM], [S.noseabren - .12, b48N], [S.noseabrenE - .04, ramC], [tR - .1, ventW], [S.esosi - .16, venLentoMN(ramV, S.esosi, S.esosiE, 1.05)], [S.vuela - .14, ventM]]);
   camSet({ ...cam, tx: (cam.tx ?? 0) + tiemblaCam, ty: (cam.ty ?? 0) + tiemblaCam * .4 });
@@ -198,8 +198,8 @@ function sceneVentanaMN(t) { T_TP = t; SOL.on = 0; const S = MNVEN, V = VEN_MN, 
     else if (t < paf + .36 && ELENCO.ramiroKF) { const p = t < tR + .18 ? [lerp(rx0, -556, rCorre), V.CY + Math.abs(Math.sin(rCorre * PI * 2)) * 4, rz0] : t < paf ? arcoCB([-556, V.CY, rz0], V.KICK, rSalto, 44) : arcoCB(V.KICK, [V.RS[0], V.SY, V.RS[1]], rCae, 22), pose = t < tR + .18 ? 'guard' : t < tR + .32 ? 'tuck' : t < paf + .12 ? 'kick' : 'guard';
       luchador(put_, 'ramiroKF', { p: pose, spy: true, angry: true, ...(t < tR + .18 ? waddle(t, .07) : {}) }, p[0], p[1], p[2], { flip: true, rot: pose === 'kick' ? -.18 : pose === 'tuck' ? -rSalto * 9 : 0, noMark: true, shadow: false, after: () => posMark('ramiro', p[0], p[1], p[2], 46) }); }
     else venRamMN(put_, t, { angry: t < S.esosi - .5 }, V.RS[0], V.RS[1], { y: V.SY, flip: t > S.esosi - .6 });
-    /* Fermín */
-    vecTP(put_, t, 'fermin', { worry: t < paf, wide: venEnMN(t, paf - .1, paf + 1.5), happy: t > paf + 1.5 }, fx0 + trem(t, .25), fz0, { y: V.CY, flip: true, shadow: false, after: () => { venSombraMN(fx0, V.CY, fz0); if (typeof ssCafe === 'function' && fz0 - CAM.z > 30) ssCafe(fx0 - 20, V.CY + 20, fz0 - 2, 1, t); } });
+    /* Fermín (en el plano de Lina mirando a la sala quedaría medio tapado por la mampara: no sale) */
+    if (!venEnMN(t, S.permiso - .17, S.tampoco - .15)) vecTP(put_, t, 'fermin', { worry: t < paf, wide: venEnMN(t, paf - .1, paf + 1.5), happy: t > paf + 1.5 }, fx0 + trem(t, .25), fz0, { y: V.CY, flip: true, shadow: false, after: () => { venSombraMN(fx0, V.CY, fz0); if (typeof ssCafe === 'function' && fz0 - CAM.z > 30) ssCafe(fx0 - 20, V.CY + 20, fz0 - 2, 1, t); } });
     /* los tirones y la patada */
     put_(960, () => { T.tir.forEach((c, i) => ono(i ? '¡ÑEEC!' : '¡ÑEC!', t, c, -690, 150 + i * 14, 990, '#e8ecf4', .5)); if (ap >= 0 && ap < .3) chispaGolpe(t, paf, V.KICK[0], V.KICK[1], V.KICK[2] - 4, '255,244,190'); });
   } });
@@ -260,10 +260,10 @@ function sceneAvionesMN(t) { T_TP = t; SOL.on = 0; const S = MNAVI, V = VEN_MN, 
   const FE = { x: t < S.silbar - .16 ? V.FER[0] : V.FAV[0], z: V.FER[1], mueve: false };   /* cambia de sitio en un corte, cuando no está en cuadro */
   /* ----- las cámaras: los dos (el de la mesa y la 48), cada uno, la mesa, los que hablan, la planta entera, la bocina y la ventana ----- */
   const mesaC = (n, k = 1, dx = 0) => cuTP('becario', N[n][0] - 26, N[n][1] + 40, k, { y: 32, d: 185, dx }), [n1x, n1z] = [N[0][0] - 26, N[0][1] + 40];
-  const dosN = cEncXCB(-705, 940, 3.9, -80, 30, -600, 690, -50), n1C = mesaC(0, .95, 8), n1P = mesaC(0, 1.15, 6), trio = cEncXCB(-632, 989, 4.0, -105, 60, -730, 850, -100),
+  const dosN = cEncXCB(-705, 940, 3.9, -80, 30, -600, 690, -84), n1C = mesaC(0, .95, 8), n1P = mesaC(0, 1.15, 6), b48V = cEncXCB(-728, 989, 5.4, -100, 70, -730, 850, -95),
     n1Mesa = cEnc(N[0][0] - 20, N[0][1], 6.2, -66, 40, 690, -118), salaW = cEnc(-100, 620, 1.23, -40, 70, -170, -232), salaW2 = cEnc(-250, 620, 1.63, -45, 80, -110, -232), bocC = cEnc(V.BOC[0] + 8, V.BOC[2], 7.6, -(V.BOC[1] - 14), 0, 760, -196),
-    ventW = cEncXCB(-680, 995, 2.5, -150, 76, -690, 838, -150);
-  camSet(planoTP(t, [[S.A, venLentoMN(dosN, S.A, S.queescrito, 1.07)], [S.queescrito - .14, n1C], [S.despacio - .14, trio], [S.sepuede - .14, n1P], [S.nopone - .14, venLentoMN(venPushMN(trio, 1.05), S.nopone, S.noponeE, 1.06)], [S.coge - .1, venLentoMN(n1Mesa, S.coge, S.mar, 1.08)], [S.mar - .14, n1P],
+    ventW = cEncXCB(-680, 995, 2.5, -150, 126, -690, 838, -150);
+  camSet(planoTP(t, [[S.A, venLentoMN(dosN, S.A, S.queescrito, 1.07)], [S.queescrito - .14, n1C], [S.despacio - .14, b48V], [S.sepuede - .14, n1P], [S.nopone - .14, venLentoMN(venPushMN(b48V, 1.06), S.nopone, S.noponeE, 1.06)], [S.coge - .1, venLentoMN(n1Mesa, S.coge, S.mar, 1.08)], [S.mar - .14, n1P],
     [S.silbar - .16, mesaC(1, 1.05, -6)], [S.siesta - .16, mesaC(2, 1.25, 8)], [S.nombre - .16, venLentoMN(mesaC(3, 1.25, 8), S.nombre, S.cadena, 1.06)], [S.cadena - .05, venLentoMN(salaW2, S.cadena, S.megaf, 1.04)], [S.megaf - .1, bocC],
     [T.atasca + 1.5, venLentoMN(salaW, T.atasca + 1.5, S.salen, 1.03)], [S.salen - .12, venLentoMN(ventW, S.salen, S.torre, 1.04)]]));
   fill('#000');
@@ -271,13 +271,14 @@ function sceneAvionesMN(t) { T_TP = t; SOL.on = 0; const S = MNAVI, V = VEN_MN, 
   const boc = dA > -.7 ? (() => { const u = clamp((dA + .7) / .7), [x, y, z] = V.BOC, p = arcoCB([x + 170, y - 110, z - 60], [x + 10, y - 9, z - 16], u * u * .4 + u * .6, 40); return [p[0], p[1] + (u >= 1 ? Math.sin(t * 50) * .5 * mega : 0), p[2], 2.6, u < 1 ? .5 : .75, 2]; })() : null;
   let fuera = null;
   aviOficinaMN(t, T, { hour: 17.42 + (t - S.A) / 3600, tarde, ab: 1, bocina: mega, habla, cara: (r, fase) => r === 0 && t < S.coge ? { wide: venEnMN(t, S.queescrito - .2, S.queescritoE + .2) || venEnMN(t, S.sepuede - .2, S.sepuedeE + .5), happy: false } : r === habla ? { blink: false } : null,
-    get fuera() { return fuera; }, items: put_ => { fuera = aviVuelosMN(put_, t, T, { extra: t >= S.salen ? 130 : 0 });
+    get fuera() { return fuera; }, items: put_ => { fuera = aviVuelosMN(put_, t, T, { extra: t >= S.salen ? 100 : 0 });
     venPapelesMN(put_, t, T.paf + .05);
     if (typeof signoTP === 'function' && n1z - CAM.z > 40) put_(n1z - 1, () => signoTP('becario', {}, n1x, 37, n1z, '?', pulsoTP(t, S.mira, S.queescrito - .25, .12, .2), '255,240,150', { flip: true }));
     if (boc) put_(V.BOC[2] - 17, () => venAvionMN(boc[0], boc[1], boc[2], boc[3], boc[4], boc[5], .9));
     /* la 48, Lina, Ramiro y Fermín */
     { const [x, z] = V.BW, sale = t >= S.salen, yy = V.CY + (sale ? Math.abs(Math.sin(t * 5)) * 4 : 0); vecTP(put_, t, 'b48', { happy: t < S.mira + .4 || t >= S.despacio - .2, wide: venEnMN(t, S.queescrito, S.despacio - .2) }, x, z, { y: yy, flip: t < S.mira + .5 || sale, shadow: false, after: () => venSombraMN(x, V.CY, z) }); }
-    venLinaMN(put_, t, { happy: true, wide: venEnMN(t, S.cadena + .3, S.cadena + 2) }, V.LAV[0], V.LAV[1], { y: V.CY, flip: t < S.coge || t >= S.megaf });
+    { const arriba = t >= S.megaf - .1, L = arriba ? V.LAV : V.LAF;   /* Lina: abajo, detrás de la mesa de al lado, hasta que la megafonía habla; luego, en el radiador con los demás */
+      if (!venEnMN(t, S.siesta - .16, S.cadena - .05)) venLinaMN(put_, t, { happy: true }, L[0], L[1], { y: arriba ? V.CY : 0, flip: true }); }   /* en los planos cortos de la fila de delante asomaría la coronilla por encima de una mesa */
     venRamMN(put_, t, { blink: venEnMN(t, S.nopone, S.coge) }, V.RS[0], V.RS[1], { y: V.SY, flip: t < S.cadena });
     vecTP(put_, t, 'fermin', { wide: venEnMN(t, S.cadena, S.megaf), happy: t < S.cadena || t >= S.megaf, ...(FE.mueve ? andarTP(t, .16) : {}) }, FE.x, FE.z, { y: V.CY, flip: true, shadow: false, after: () => venSombraMN(FE.x, V.CY, FE.z) });
   } });
