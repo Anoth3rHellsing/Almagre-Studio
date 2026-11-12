@@ -18,7 +18,7 @@ const SVV = {
   FILA: [[-330, 440], [-215, 425], [-100, 415]],        // los que esperan detrás, hacia el centro
   OBS: { ramiro: [140, 430], lina: [245, 450], alba: [345, 470] },   // los observadores y Alba, a la derecha del arco
   PROSPERO: { x: 0, z: 455 },                           // Don Próspero, en el umbral del arco (no pasa)
-  PIZARRA: { x: 120, z: 800, w: 150 },                  // la pizarra del recuento, en un caballete, entre el reloj y los ascensores
+  PIZARRA: { x: 178, z: 800, w: 150 },                  // la pizarra del recuento, en un caballete, entre el reloj y los ascensores (a la derecha del arco visto desde la cámara general)
   ASCENSOR: { x: 350, z: 890 },                         // la puerta del ascensor por la que se va la Copia
   /* la planta 30 (OF: x ±900, z −200…1000; mesas en z 400, 620, 840 y x −600, −300, 0, 300, 600) */
   ATRIL: { duplex: [-300, 250], tarifa: [-120, 245], blas: [120, 250], copia: [300, 250] },   // los cuatro atriles del debate, delante de la primera fila (hueco en el centro: por él se ve a Lola)
@@ -44,9 +44,11 @@ function obsSV(put_, t, id, f, x, z, o = {}) { const ff = id === 'ramiro' ? ramT
    o.items, o.fx) y además o.pancarta (texto de la pancarta colgada: '¿QUÉ ES VOTAR?', 'CANDIDATURAS'…), o.mesa (true: el rótulo de la junta
    electoral en el mostrador), o.urna (true: el cartón URNA sobre el reloj), o.pizarra (objeto para pizarraSV: la pizarra del recuento en su
    caballete), o.arcoRojo (0…1: el arco pita en rojo: EXPULSADO) */
+/* cómo se cuelga cada pancarta para que tape entero el rótulo SINERGIA S.A. de la pared (medido por el agente B) */
+const PANCARTA_SV = { '¿QUÉ ES VOTAR?': { dx: -120, dy: -8, k: 1.85, comba: 3 }, 'EL VIERNES SE VOTA': { dx: -120, dy: -18, k: 1.38, comba: 3 }, 'SE VOTA': { dx: -120, dy: -14, k: 1.6, w: 196, comba: 3 } };
 function vestibuloSV(t, o = {}) { const R = MNV.RELOJ, P = SVV.PIZARRA, M = SVV.MESA;
   vestibuloMN(t, { ...o, bocinaOff: o.bocinaOff ?? true, set: { ...(o.set || {}), arco: { ...((o.set || {}).arco || {}) } }, items: (put_, tt) => {
-    if (o.pancarta && typeof pancartaSV === 'function') put_(VE.ZB - 3, () => pancartaSV(t, 0, 318, VE.ZB - 2, o.pancarta, o.pancartaO || {}));
+    if (o.pancarta && typeof pancartaSV === 'function') put_(VE.ZB - 3, () => pancartaSV(t, 0, 318, VE.ZB - 2, o.pancarta, o.pancartaO || PANCARTA_SV[o.pancarta] || { dx: -120, dy: -12, k: 1.5, comba: 3 }));
     if (o.mesa && typeof rotuloMesaSV === 'function') put_(VE.DESK.z0 - 2, () => rotuloMesaSV(M.x, 0, VE.DESK.z0 - 1, o.mesa === true ? 'JUNTA ELECTORAL' : o.mesa));
     if (o.urna && typeof urnaCartelSV === 'function') put_(R.z - 31, () => urnaCartelSV(t, R.x, R.z, o.urna === true ? {} : o.urna));
     if (o.pizarra && typeof pizarraSV === 'function') put_(P.z, () => pizarraSV(t, P.x, P.z, o.pizarra));
