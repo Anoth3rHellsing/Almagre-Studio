@@ -14,7 +14,7 @@ LOAD_MO.push(['Cuadriculando Ciudad Rejilla…', () => { if (typeof RJX === 'und
 const MNV = {
   /* el vestíbulo (VE de desde-rejilla: x ±700, z −200…900; el arco del escáner en (0, 520); el mostrador a la izquierda; los ascensores en la pared del fondo, x 260…440) */
   RELOJ: { x: -150, z: 860 },                                   // el reloj de fichar, contra la pared del fondo, a la izquierda de los ascensores
-  BOCINA: { x: 0, y: 300, z: 898 },                              // la megafonía, alta en la pared del fondo
+  BOCINA: { x: 170, y: 300, z: 898 },                              // la megafonía, alta en la pared del fondo (a la derecha del rótulo SINERGIA S.A.)
   COLA: [[-150, 800], [-150, 330], [-420, 330], [-420, 700], [-640, 700], [-640, 120], [300, 120], [300, 420], [560, 420], [560, -100]],   // la fila: del reloj hacia la puerta, en serpentín
   BANCO: { x: 480, z: 620 },                                    // el banco al que se sube Lina
   ENCHUFE: { x: -60, z: 890 },                                  // el enchufe del reloj (la patada de Ramiro)
@@ -52,6 +52,6 @@ function oficinaMN(t, o = {}) { const libres = o.libres || [], esLibre = (x, z) 
       const dist = Math.hypot(x - MNV.VENTANA.x, z - MNV.VENTANA.z) / 1500, plegando = av > 0 && av * 1.25 > dist, ph = (t * 1.6 + hsh(i, 3)) % 1, golpe = !plegando && sellan > .1 && ph < .16;
       const f = { blink: blinkAt(t, i), happy: plegando, ...(o.giran > .5 ? { wide: true } : {}) }, flip = o.giran > .5 ? mira[0] < x : false;
       actor(put_, 'becario', f, x, 32 - (golpe ? 3 : 0), z + 40, { flip, noMark: true });
-      put_(z - 2, () => { if (plegando && typeof avionMN === 'function') avionMN(x + 20, 62, z - 6, .8, { rot: Math.sin(t * 2 + i) * .2, col: i % 5 }); else if (typeof ssSello === 'function') { ssPapeles(x - 20, 56, z - 2, 4 + (i % 4)); ssSello(x + 30, 56, z - 2, golpe ? ph / .16 : 1); } if (o.mesa) o.mesa(x, z, i); }); }
+      put_(z - 36, () => {   /* por delante del tablero (la mesa se registra en z − 35): con cámara alta, lo de encima se ve */ if (plegando && typeof avionMN === 'function') avionMN(x + 20, 62, z - 6, .8, { rot: Math.sin(t * 2 + i) * .2, col: i % 5 }); else if (typeof ssSello === 'function') { ssPapeles(x - 20, 56, z - 2, 4 + (i % 4)); ssSello(x + 30, 56, z - 2, golpe ? ph / .16 : 1); } if (o.mesa) o.mesa(x, z, i); }); }
     if (typeof tuboMN === 'function') put_(MNV.TUBO.z, () => tuboMN(t, MNV.TUBO.x, MNV.TUBO.z, o.tubo || {}));
     if (o.items) o.items(put_, tt); } }); }

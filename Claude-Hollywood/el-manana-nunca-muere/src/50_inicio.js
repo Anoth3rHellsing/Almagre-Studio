@@ -4,8 +4,10 @@
    sceneTitulosMN (MNTTL) el título: la tarjeta de fichar muy de cerca; baja el tampón y el sello que deja es EL MAÑANA NUNCA MUERE
    sceneHotelMN   (MNHOT) el Hotel Medialuna antes de amanecer: la 48 baja de puntillas; Doña Paz, Artabán en el timbre, la campanilla
    sceneBusMN     (MNBUS) la línea 7: la 48, Lina y Fermín; la tarjeta («MAÑANA · 8:00»); la caja a la que se le ve el pico
-   Lo que escriben otros módulos (drawTorreMN, drawBusMN y BUS_MN, relojFicharMN, bocinaMN, tarjetaPantMN, avionPantMN, el sprite b48) se
-   llama siempre con guarda y tiene aquí un sustituto sencillo. Todo lo de este archivo lleva un prefijo de escena (ini, pro, ttl, hot, l7).
+   Lo que escriben otros módulos (drawTorreMN y torreCamMN, drawBusMN, busCamMN y BUS_MN, relojFicharMN, bocinaMN, tarjetaPantMN,
+   avionPantMN, el sprite b48) se llama siempre con guarda y tiene aquí un sustituto sencillo. Lo que suena (los ¡CLAC!, el sello del
+   título, la campanilla, el teléfono, el sello de la tarjeta, el cuac) cae en los instantes de SON_MN (65_musica.js) si ya existen
+   (iniSonMN). Todo lo de este archivo lleva un prefijo de escena (ini, pro, ttl, hot, l7).
    ===================================================================== */
 LOAD_MO.push(['Sellando la tarjeta de mañana…', () => ttlPaintMN()]);
 const INI_MN = {};
