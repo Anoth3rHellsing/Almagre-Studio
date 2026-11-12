@@ -65,6 +65,9 @@ Reutilizados: el Club de la planta 100 (`drawClubCB`), la cocina de Brasa y Brum
 - **El reposabrazos:** la silla no tiene; en el epílogo el Rey va de pie en el asiento, junto a Paz, y la bufanda es la tira que ella está tejiendo.
 - Pipa lleva la corona de papel sin chistera, con una mantita en la noche de las campanadas.
 
+## El short
+`roscon-royale-short/` («¿Y si la figurita del roscón abre los ojos?», 0:53, vertical 9:16, compuesto para el móvil, no recortado): el gancho (la figurita, quieta sobre su porción, y la pregunta; a los 2,7 s abre los ojos: ¡TIN!) y cinco tramos de la película redibujados en vertical con su sonido y sus diálogos exactos: «Suélteme, niña» («¡¡Habla!!»), «Yo he salido en el roscón» (y la plaza entera mirando a una cosa de quince centímetros), «¡Mi silla!» (el galope y el salto de la fuente), el decreto primero (se paran los relojes: CLOC) y Pipa: «Ramiro... ¿cuándo es mañana?», hasta el reloj de la torre, parado. Cierra con el cartel, el Rey con el cetro y «Ensayando para Reyes». En vertical, el sello del decreto se mide por el ancho y baja bajo la caja de diálogo (dos parches en su `build.py`), y la cámara se corre 40 cm en los planos de Pipa para dejarla entera. Los textos para publicar (título, descripción y capítulos del episodio y del short) están en `PUBLICAR.md`; las miniaturas, en `roscon-royale-miniaturas/`.
+
 ## Para el futuro
 - **En Rejilla no manda nadie.** Tres mil becarios, una torre vacía y nadie en la cuarta silla.
 - La Junta y Caudal juegan al mus en la bóveda.
