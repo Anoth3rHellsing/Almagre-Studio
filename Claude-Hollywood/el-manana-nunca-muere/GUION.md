@@ -57,6 +57,14 @@ Reutilizados: el vestíbulo de la Torre con el arco del escáner y la planta 30 
 - **Los aviones:** miles de pliegues y un aleteo de papel que parece un aplauso.
 - **El tejado:** viento, un pulso metálico lento y un «cuec».
 
+## Lo que cambió al producir
+- **El desayuno es en la terraza de Brasa y Bruma**, junto al mar, con una pizarra: «Molienda · en la terraza · Desayunos despacio (los domingos)». No existía una terraza de Molienda con sol.
+- **A la ventana se sube por el radiador**, y la megafonía de la planta 30 es una bocina propia en el ventanal: se le mete un avión y se atasca.
+- **El lazo de Alba es la carta contestada**, doblada.
+- **La megafonía del lunes se apaga con el palo de una escoba**, uno subido a hombros de otro.
+- **La 48 cruza el vestíbulo del hotel por delante del mostrador** (el decorado no tiene escalera).
+- **La partitura guarda el instante de cada sonido** (`SON_MN`) y las escenas dibujan contra esa tabla.
+
 ## Para el futuro
 - **Las primeras elecciones de Rejilla** («Solo para tus votos»): «Podríamos votarlo». «¿Qué es votar?».
 - **La Copia** se está secando en el tejado de la Torre (ver el arco en `../roscon-royale/GUION.md`, «Para el futuro»).
