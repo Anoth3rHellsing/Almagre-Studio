@@ -8,6 +8,8 @@
 if (!MOODS.copia) MOODS.copia = { cps: 12, every: 2, pitch: .62, wave: 'square', vol: .034, dur: .06 };
 if (!ALTO.blas) Object.assign(ALTO, { blas: 56 });
 if (!ALTO.copia) Object.assign(ALTO, { copia: 46 });
+/* el retrato de Don Tarifa en la caja de diálogo: solo la parte de arriba (la pantalla con sus ojos); entero mide 46 celdas de alto y se salía de la caja */
+if (ELENCO.tarifa && !ELENCO.tarifa.faceRect) ELENCO.tarifa.faceRect = [1, 0, 28, 24];
 /* la megafonía no tiene cara: su caja de diálogo sale sin retrato */
 for (const d of DLG) if (d.who === 'megafonia') d.face = false;
 const SVV = {

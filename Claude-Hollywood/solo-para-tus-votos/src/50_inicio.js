@@ -336,6 +336,9 @@ function sceneCopisteriaSV(t) { T_TP = t; SOL.on = 0; const S = SVCOP, Q = COP_S
     put_(HZ, () => copPercheroSV(t, HX, HZ, { gabardina: perGab, fedora: perFed, gafas: perGaf }));
     put_(DZ, () => { const ch = seg(t, GOT[0], GOT[2] + .5); if (ch > 0) { ctx.fillStyle = `rgba(52,74,112,${.4 * ch})`; iniElipseSV(GX + 3, GZ - 5, 12 + 26 * ch, 5 + 10 * ch); ctx.fill(); ctx.strokeStyle = `rgba(214,232,255,${.5 * ch})`; ctx.lineWidth = Math.max(.6 / U, .6 * PS(GZ)); ctx.stroke(); }
       const per = .7, gt = t >= GOT[0] - per && t < GOT[2] + .12; copDispensadorSV(gt ? t - GOT[0] + per * 20.85 : t, DX, DZ, { lado: -1, gotea: gt ? .91 : 0, sobre: t >= TD1 && t < TGI + .5 ? 57 : 0, charco: .25 + .75 * seg(t, GOT[0], GOT[2] + .5), burbuja: seg(t, S.agua + .1, S.agua + 1.0) }); });
+    /* un resplandor en la pared, detrás de cada bandeja (antes que la máquina: solo aclara el fondo), para que la Copia, que es oscura, se recorte */
+    if (t >= TEN && t < TD1 + .5) put_(PZ + 33, () => { for (const [sg, a] of [[-1, 1 - seg(t, TP0 + .6, TP0 + 1.6)], [1, seg(t, TP0 + 1.4, TP0 + 2.2)]]) { const al = .34 * a * seg(t, TEN, TEN + .3); if (al <= .01) continue; const p = PJ(PX + sg * 160, -(BY + 34), PZ + 30), r = 190 * PS(PZ + 30), g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+      g.addColorStop(0, `rgba(214,226,255,${al})`); g.addColorStop(1, 'rgba(214,226,255,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); ctx.restore(); } });
     put_(PZ + 32, () => copPlastSV(t, PX, PZ, { piloto: t < TEN ? null : t < TVE ? 'rojo' : 'verde', calor: seg(t, TEN, TVE) * (1 - seg(t, TP1 + 1.5, S.bien + 1.5)), pasa: t >= TU1 && t < TS ? seg(t, TP0, TP1) : undefined }));
     put_(AZ + .1, () => copAvisoSV(AX, AY, AZ, AK));
     /* la Copia, por tramos */
@@ -351,7 +354,7 @@ function sceneCopisteriaSV(t) { T_TP = t; SOL.on = 0; const S = SVCOP, Q = COP_S
     else copiaSV(put_, t, WX, WZ, { anda: andaP, fase, gotas });
     /* el destello de las gafas recién puestas y el del plástico recién hecho */
     put_(VZ - 2, () => copDestelloSV(VX + 12, 36, VZ - 2, seg(t, T3 + .16, T3 + .5), 11)); put_(ZB - 2, () => copDestelloSV(xs - 16, BY + 50, ZB - 2, seg(t, TPIE, TPIE + .3), 16));
-  }, fx: () => { fadeTo('rgb(16,20,44)', .3); copLucesSV(t); if (t >= TEN && t < TD1 + .5) for (const [sg, a] of [[-1, 1 - seg(t, TP0 + .6, TP0 + 1.6)], [1, seg(t, TP0 + 1.6, TP0 + 2.4)]]) { const p = PJ(PX + sg * 153, -(BY + 30), ZB); LGT(p[0], p[1], 150 * PS(ZB), '226,236,255', .2 * a * seg(t, TEN, TEN + .3)); } if (cuna > .01) { const p = PJ(CP5.X, -40, 350); LGT(p[0], p[1], 520 * PS(350), '226,234,255', .3 * cuna); } } });
+  }, fx: () => { fadeTo('rgb(16,20,44)', .3); copLucesSV(t); if (cuna > .01) { const p = PJ(CP5.X, -40, 350); LGT(p[0], p[1], 520 * PS(350), '226,234,255', .3 * cuna); } } });
   /* las onomatopeyas: el chiste se tiene que entender sin sonido */
   for (const h of SE) ono('¡PAM!', t, h, M.x + 60, M.h + 16, M.z - 8, '#d8c8f0', .4);
   ono('¡FLAP!', t, T1, VX - 4, 70, VZ - 4, '#e8d8b0', .55); ono('¡PLOP!', t, T2, VX - 4, 76, VZ - 4, '#c8c0b8', .55); ono('¡CLIC!', t, T3, VX - 4, 70, VZ - 4, '#ffffff', .55);

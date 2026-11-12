@@ -219,7 +219,9 @@ def main():
         S = {'A': round(t, 2)}; t += lead
         for it in items:
             if it[0] == 'L':
-                _, who, txt, mood, face, hold, gap, k = it; d = {'t': round(t, 2), 'who': who, 'mood': mood, 'txt': txt, 'face': face, 'hold': hold}
+                _, who, txt, mood, face, hold, gap, k = it
+                if who == 'ramiro': face = {'spy': True, **face}   # su retrato, con la gabardina y la fedora (para que no se confunda con el de la Copia más que lo justo)
+                d = {'t': round(t, 2), 'who': who, 'mood': mood, 'txt': txt, 'face': face, 'hold': hold}
                 if k: S[k] = round(t, 2)
                 w = tw(txt, mood); dl.append(d); rows.append(f'{t:7.2f}  {name:5} {who:10} {txt}')
                 if k: S[k + 'E'] = round(t + w + hold, 2)
