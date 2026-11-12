@@ -16,7 +16,9 @@
    · foley: el «tac» (y el «ñic») de la cartulina plastificada, el ¡PLAF!, la plastificadora, el fogonazo y la estática, la visión de
      copia, el arco que deniega, el sello COMPULSADA, gotas y agua sobre plástico, aplausos de cartón, el ascensor, la firma, la tiza…
    Las marcas son las de src/07_dialogos.js; los instantes exactos de cada sonido están en SON_SV (léela con guarda:
-   `typeof SON_SV !== 'undefined'`). Volumen: de −14 a −16 LUFS por capítulo; el tejado, la víspera y el epílogo, más bajos.
+   `typeof SON_SV !== 'undefined'`). Volumen: de −14 a −16 LUFS por capítulo; el tejado, la víspera y el epílogo, más bajos (−16,5 a −17,5).
+   AU.vol va a 3,8 (no a 2,9): es un episodio de mucha voz baja y sin hilo musical casi hasta el final, y con 2,9 los capítulos hablados se quedaban en −17.
+   El compresor del motor lo iguala casi todo por arriba: lo que tiene que sonar pequeño se escribe con v muy por debajo.
    Silencios del guion (callan también los lechos: lugarSV devuelve 'calla'): de SVCAN.tac a SVCAN.presentado (solo los «tac» y el pulso
    de la Copia), el silencio tras la pregunta de Blas (SVDEB.silencio), SVDEB.duda, de SVDIA.ultimo al último ¡CLAC!, y de SVREC.queda
    a SVREC.vitores (ahí solo el redoble de «saca»).
@@ -87,10 +89,10 @@ function marchaCampSV(E, a, b, o = {}) { const T = CAMP_SV, v = o.v ?? 1, q = T.
 /* el vals de Madame Dúplex (valsDuplex), oscuro: una octava abajo, el mi vuelto mi bemol (y mi bemol mayor donde había sol menor), sin clavecín ni «chuc»: un órgano bajo */
 function valsDuplexMenorSV(E, a, b, v = 1) { const q = 60 / DUPLEX_T.bpm, CH = [[38, [50, 53, 57]], [39, [51, 55, 58]], [45, [49, 52, 55]], [38, [50, 53, 57]]], MEL = [[0, 62, 1], [1, 65, 1], [2, 63, 1], [3, 62, 1], [4, 58, 2], [6, 57, 1], [7, 61, 1], [8, 64, 1], [9, 62, 3]];
   for (let bar = 0; ; bar++) { const t0 = a + bar * q * 3; if (t0 >= b - .05) break; const [root, ch] = CH[bar % 4], len = Math.min(q * 3, b - t0);
-    E.push([t0, at => { tri(root - 12, at, len * .95, .6 * v); tri(root, at, len * .5, .3 * v); thump(at, .08 * v, 80); pad(ch, at, len, .45 * v, 'sawtooth'); }]);
+    E.push([t0, at => { tri(root - 12, at, len * .95, .5 * v); tri(root, at, len * .5, .25 * v); thump(at, .08 * v, 80); pad(ch, at, len, .3 * v, 'sawtooth'); }]);
     for (let k = 1; k < 3; k++) { const at0 = t0 + k * q; if (at0 < b - .01) E.push([at0, at => { for (const n of ch) lead(n, at, q * .28, .07 * v, 'square'); }]); }
     for (const [s, n, d] of MEL) { if (Math.floor(s / 3) !== bar % 4) continue; const at0 = t0 + (s % 3) * q; if (at0 >= b - .01) continue; const dd = Math.min(d * q * .95, b - at0);
-      E.push([at0, at => { lead(n, at, dd, .2 * v, 'square'); lead(n - 12, at, dd, .1 * v, 'sawtooth'); }]); } } }
+      E.push([at0, at => { lead(n, at, dd, .15 * v, 'square'); lead(n - 12, at, dd, .08 * v, 'sawtooth'); }]); } } }
 /* el ragtime de Tarifa, que se desinfla: un compás como siempre y, en el segundo, cada nota llega más tarde, más baja y más floja */
 function ragDesinflaSV(E, a, v = 1) { const e8 = 60 / 132 / 2; ragtime(E, a, a + e8 * 8 - .02, v, 132); let t = a + e8 * 8;
   [79, 81, 79, 76, 74, 72, 67, 60].forEach((n, k) => { const tt = t, w = v * (1 - k * .1); E.push([tt, at => { piano(n - k * .45, at, .7 * w); if (k % 2 === 0) piano(36 - k * .45, at, .6 * w); }]); t += e8 * (1 + .25 * k); });
@@ -120,10 +122,10 @@ function plafSV(at, v = 1) { noiseHit(at, .09, { type: 'lowpass', f: 2400, vol: 
   nicSV(at + .3, .7 * v); }
 /* la plastificadora: el motor que sube, el aire caliente, el plástico que crepita, los rodillos que chirrían a cada vuelta y el «clonc» del final */
 function bzzPlastSV(at, dur, v = 1) { const ac = AU.ac, lp = ac.createBiquadFilter(), g = ac.createGain(); lp.type = 'lowpass'; lp.frequency.value = 760; lp.Q.value = 2;
-  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.065 * v, at + .3); g.gain.setValueAtTime(.065 * v, at + dur - .3); g.gain.linearRampToValueAtTime(0, at + dur); lp.connect(g); g.connect(AU.bS);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.04 * v, at + .3); g.gain.setValueAtTime(.04 * v, at + dur - .3); g.gain.linearRampToValueAtTime(0, at + dur); lp.connect(g); g.connect(AU.bS);
   for (const [m, type] of [[1, 'sawtooth'], [2.01, 'sawtooth'], [3.02, 'square']]) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(48 * m, at); o.frequency.exponentialRampToValueAtTime(96 * m, at + dur * .3); o.frequency.setValueAtTime(96 * m, at + dur - .35); o.frequency.exponentialRampToValueAtTime(40 * m, at + dur); o.connect(lp); o.start(at); o.stop(at + dur + .05); }
-  ruidoMN(at, dur, { type: 'bandpass', f: 1100, f2: 1700, q: .6, vol: .04 * v, atk: .4, rel: .3 });
-  for (let k = 0, d = .25; d < dur - .15; k++) { noiseHit(at + d, .012 + .02 * hsh(k, 71), { type: 'highpass', f: 3800 + hsh(k, 73) * 3000, vol: .075 * v * (.4 + .6 * hsh(k, 75)) }); d += .025 + .09 * hsh(k, 77); }
+  ruidoMN(at, dur, { type: 'bandpass', f: 1100, f2: 1700, q: .6, vol: .028 * v, atk: .4, rel: .3 });
+  for (let k = 0, d = .25; d < dur - .15; k++) { noiseHit(at + d, .012 + .02 * hsh(k, 71), { type: 'highpass', f: 3800 + hsh(k, 73) * 3000, vol: .06 * v * (.4 + .6 * hsh(k, 75)) }); d += .025 + .09 * hsh(k, 77); }
   for (let d = .45, k = 0; d < dur - .2; d += .43, k++) { tone(2050 + 120 * (k % 2), at + d, .16, .02 * v, 'sine', 2500, AU.bS, .03); noiseHit(at + d, .14, { type: 'bandpass', f: 2300, f2: 2900, q: 12, vol: .05 * v, atk: .04 }); }
   thump(at + dur, .4 * v, 130); noiseHit(at + dur, .04, { type: 'bandpass', f: 1500, q: 2, vol: .1 * v }); }
 /* estática: chasquidos sueltos sobre un siseo. Crece (el Gran Escáner, que se enciende solo) o, con cae, se apaga (la cola del fogonazo) */
@@ -166,8 +168,8 @@ function murmulloSV(at, dur, v = 1) { ruidoMN(at, dur, { type: 'bandpass', f: 52
 /* el ascensor: las puertas se cierran, el zumbido sube durante dur y, arriba, un «ding» (cae en at + dur) */
 function ascensorSV(at, dur, v = 1) { const ac = AU.ac, o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(), z = at + dur;
   noiseHit(at, .35, { type: 'bandpass', f: 700, f2: 420, q: 1, vol: .06 * v, atk: .1 }); thump(at + .3, .22 * v, 120);
-  o.type = 'sawtooth'; o.frequency.setValueAtTime(52, at + .3); o.frequency.exponentialRampToValueAtTime(124, z); lp.type = 'lowpass'; lp.frequency.value = 480; g.gain.setValueAtTime(0, at + .3); g.gain.linearRampToValueAtTime(.04 * v, at + .55); g.gain.setValueAtTime(.04 * v, z - .15); g.gain.linearRampToValueAtTime(0, z);
-  o.connect(lp); lp.connect(g); g.connect(AU.bS); o.start(at + .3); o.stop(z + .05); ruidoMN(at + .3, dur - .3, { type: 'lowpass', f: 300, vol: .035 * v, brown: true, atk: .2, rel: .15 });
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(52, at + .3); o.frequency.exponentialRampToValueAtTime(124, z); lp.type = 'lowpass'; lp.frequency.value = 480; g.gain.setValueAtTime(0, at + .3); g.gain.linearRampToValueAtTime(.025 * v, at + .55); g.gain.setValueAtTime(.025 * v, z - .15); g.gain.linearRampToValueAtTime(0, z);
+  o.connect(lp); lp.connect(g); g.connect(AU.bS); o.start(at + .3); o.stop(z + .05); ruidoMN(at + .3, dur - .3, { type: 'lowpass', f: 300, vol: .02 * v, brown: true, atk: .2, rel: .15 });
   tone(1568, z, 1.3, .04 * v, 'sine'); tone(3136, z, .5, .012 * v, 'sine'); tone(1568, z, .3, .006 * v, 'square'); }
 /* un bolígrafo que firma a ritmo de máquina: trazos idénticos, uno cada 0,125 s, sin levantar la punta; y el punto final */
 function firmaSndSV(at, dur, v = 1) { const paso = .125, n = Math.max(2, Math.floor(dur / paso)); for (let k = 0; k < n; k++) noiseHit(at + k * paso, .085, { type: 'bandpass', f: k % 2 ? 3300 : 2700, q: 3, vol: (k % 4 === 0 ? .14 : .1) * v, atk: .008 });
@@ -255,7 +257,7 @@ function filmEventsSV() {
   at(SVPRO.A + .3, a => rafagaMN(a, 3.6, .8)); at(SVPRO.charco + .3, a => rafagaMN(a, 2.8, .5)); for (const d of [.9, 1.7, 2.2]) at(SVPRO.charco + d, a => noiseHit(a, .03, { type: 'bandpass', f: 1500 + d * 300, q: 3, vol: .03 }));
   at(Z.estatica[0], a => estaticaSV(a, Z.estatica[1] - Z.estatica[0], 1.6)); at(Z.fogBlanco - 1.5, a => fogonazoSndSV(a, 1));
   at(SVPRO.figura + .1, a => ruidoMN(a, 2.4, { type: 'highpass', f: 3000, vol: .012, vol2: .002, atk: .3, rel: 1.2 }));
-  temaCopiaSV(E, Z.chapasPro[0], SVPRO.cuec - .2, { sinTema: true, corta: true, v: .3 });
+  temaCopiaSV(E, Z.chapasPro[0], SVPRO.cuec - .2, { sinTema: true, corta: true, v: .24 });
   S(SVPRO.alza + .3, 4, .35, (a, k) => noiseHit(a, .04, { type: 'bandpass', f: 1300 + k * 250, q: 3, vol: .025 }));                                    /* el tóner seco, que se cuartea al levantarse */
   at(Z.vision, a => visionSndSV(a, .8)); at(Z.cuec, a => cuecMN(a, .9));
   Z.pasosPro.forEach(t => at(t, a => { stepTap(a, .8, 700); noiseHit(a + .02, .05, { type: 'highpass', f: 2600, vol: .03 }); })); at(SVPRO.puerta + .2, a => rafagaMN(a, 3, .5));
@@ -297,7 +299,7 @@ function filmEventsSV() {
   at(Z.plaf - .3, a => whoosh(a, .3, .5, 900, 300)); at(Z.plaf, a => plafSV(a, 1.2));
   temaCopiaSV(E, SVCAN.escopia, SVCAN.nosemuevaE, { sinTema: true, corta: true, v: .32 }); tictacSV(E, SVCAN.coteja2 + .6, Z.coincide, 1);   /* la Copia sigue ahí: su pulso, muy bajo, mientras Severino la examina */
   S(SVCAN.original + .25, 3, .45, (a, k) => planoSV(k % 2 ? 1800 : 2400, a, .02, .02));
-  tacs(Z.tacsCot, .9); at(SVCAN.coincide - .15, a => redobleRR(a, Z.coincide - SVCAN.coincide + .15, .05, .3, false));
+  tacs(Z.tacsCot, .9); at(SVCAN.coincide - .15, a => redobleRR(a, Z.coincide - SVCAN.coincide + .15, .15, .5, false));
   Z.vistos.forEach((t, k) => at(t, a => { noiseHit(a, .07, { type: 'bandpass', f: 2600, f2: 3600, q: 3, vol: .06, atk: .01 }); tone(NT(74 + k * 2), a, .2, .014, 'triangle'); })); at(Z.coincide, a => nsnare(a, .5));
   at(Z.cuacR, a => quack(a, 1, 300)); at(Z.cuecC, a => cuecMN(a, .9)); at(SVCAN.casi + .45, a => garabatoMN(a, 3, .7));
   at(SVCAN.compulsada + .3, a => { const d = SVCAN.pam4 - SVCAN.compulsada - .35; cuerdasMN([26, 38, 45], a, d, .9, { atk: d * .95, rel: .06, f: 380 }); });
@@ -339,10 +341,10 @@ function filmEventsSV() {
   /* LA VÍSPERA: la ciudad por la ventana abierta (lecho), la máquina de café. Las cuatro notas de Blas, lentas; con Alba, el tema de Lina en caja de música, despacio: el motivo y
      su respuesta. Ante el cristal, con «Yo no quiero mandar», cuatro notas del tema de Ramiro. Y en el reflejo: un «tac», solo, y un golpe de chapa */
   at(SVNOC.ventana + .2, a => rafagaMN(a, 3, .35)); at(SVNOC.ventana + .5, a => cafeteraJ(a, 1.4, .8));
-  temaBlasSV(E, SVNOC.sigano - .15, SVNOC.preguntas + 2, { v: .6, vel: .8 }); temaBlasSV(E, SVNOC.mandar + 1.7, SVNOC.desayunar, { v: .5, vel: .8, pad: false });
-  temaLinaMN(E, SVNOC.desayunar + .15, SVNOC.ramiro + .6, { box: true, forma: [0, 1], una: true, vel: .7, v: .42 });
-  at(SVNOC.ramiro + .5, a => rafagaMN(a, 2.4, .4)); ramiro4(SVNOC.noquiero + .1, .5, .42);
-  at(Z.tacNoc, a => { tacSV(a, .9); chapaMN(a, .45); pedalSV(a, 2.4, .5, 1.2); });
+  temaBlasSV(E, SVNOC.sigano - .15, SVNOC.preguntas + 2, { v: .5, vel: .8 }); temaBlasSV(E, SVNOC.mandar + 1.7, SVNOC.desayunar, { v: .5, vel: .8, pad: false });
+  temaLinaMN(E, SVNOC.desayunar + .15, SVNOC.ramiro + .6, { box: true, forma: [0, 1], una: true, vel: .7, v: .36 });
+  at(SVNOC.ramiro + .5, a => rafagaMN(a, 2.4, .4)); ramiro4(SVNOC.noquiero + .1, .4, .42);
+  at(Z.tacNoc, a => { tacSV(a, .9); chapaMN(a, .35); pedalSV(a, 2.4, .35, 1.2); });
   /* SE VOTA: la cola vota: un ¡CLAC! cada dos tiempos (0,92 s) de la marcha, que va contenida. Dúplex: un compás de vals y ¡CLAC!; se gira: un compás oscuro y ¡CLAC! El esqueleto de
      la marcha mientras discuten. Tarifa: su ragtime, que se desinfla. La Copia: tac, tac, ¡CLAC! (más grave). Y el último: SILENCIO… y un solo ¡CLAC! */
   marchaCampSV(E, Z.clacsDia[0], SVDIA.duplexvota + .1, { contenida: true, v: .6 }); Z.clacsDia.forEach(t => { at(t, a => clacMN(a, 1.1)); pasos(t + .4, 2, .2); });
@@ -357,10 +359,10 @@ function filmEventsSV() {
      golpe de chapa en el negro */
   at(Z.tizas[0], a => tizaSV(a, 1)); at(Z.tizas[1], a => { tizaSV(a, .9); tizaSV(a + .16, .8); }); at(SVREC.devolver + 1, a => monedaSV(a, .6));
   recuentoSV(E, Z.votos[0], SVREC.queda - .1, { pasos: Z.votos.length });
-  at(Z.papeleta, a => papeletaSndSV(a, 1.1)); at(Z.redoble[0], a => redobleRR(a, Z.redoble[1] - Z.redoble[0], .08, .9, false)); at(Z.ultima, a => { tizaSV(a, 1.1); timbalRR(a + .02, .4, 38); });
-  at(Z.vitores[0], a => { vitoresTP(a, 3.2, .6); aplausoSV(a + .2, Z.vitores[1] - Z.vitores[0] - .2, 1.6); }); theme(E, Z.vitores[0] + .1, SVREC.yono2 - .05, { drums: true, chords: true, v: .5 });
+  at(Z.papeleta, a => papeletaSndSV(a, 1.1)); at(Z.redoble[0], a => redobleRR(a, Z.redoble[1] - Z.redoble[0], .4, 2.2, false)); at(Z.ultima, a => { tizaSV(a, 1.1); timbalRR(a + .02, .4, 38); });
+  at(Z.vitores[0], a => { vitoresTP(a, 3.2, 1); aplausoSV(a + .2, Z.vitores[1] - Z.vitores[0] - .2, 1.6); }); theme(E, Z.vitores[0] + .1, Z.vitores[0] + .1 + 12 * SB - .06, { drums: true, chords: true, v: .8 });   /* tres compases: se corta justo antes de «Yo no» */
   tacs(Z.tacsRec, 1.2); at(Z.tacsRec[0], a => chapaMN(a, .5)); at(SVREC.protesto, a => { timbalRR(a, .8, 45); nsnare(a, .8); });
-  const rl = SVREC.legal + .05; temaCopiaSV(E, rl, rl + 2 * bar, { lleno: true, forma: [0, 1], una: true, v: .9 }); at(rl + 2 * bar, a => { chapaMN(a, .8); notaCopiaSV(38, a, .9, 1.1, { f: 700 }); tri(26, a, 1, .6); });
+  const rl = SVREC.legal + .05; temaCopiaSV(E, rl, rl + 2 * bar, { lleno: true, forma: [0, 1], una: true, v: .5 }); at(rl + 2 * bar, a => { chapaMN(a, .4); notaCopiaSV(38, a, .9, .4, { f: 700 }); tri(26, a, 1, .25); });
   temaBlasSV(E, SVREC.blasmira + .7, SVREC.lamia + 1, { v: .6, vel: .8 }); ramiro4(SVREC.nosoy2 + .1, .45, .42);
   temaBlasSV(E, SVREC.quienes + 1.1, SVREC.END, { v: .75, vel: .8 }); at(SVREC.quienesE + .6, a => chapaMN(a, .5));
   /* QUIEN FIRMA, MANDA: tres «tac» hasta el ascensor; las puertas, el zumbido que sube y el «ding»; tres «tac» sordos sobre la moqueta de la planta 100. La firma, a ritmo de
@@ -369,7 +371,7 @@ function filmEventsSV() {
      «Preguntar»: el motivo de Lina */
   tacs(Z.tacsFir, 1.1); at(Z.tacsFir[0], a => chapaMN(a, .4)); at(Z.ascensor[0], a => ascensorSV(a, Z.ascensor[1] - Z.ascensor[0], 1)); tacs(Z.tacsCien, .9, .7);
   at(Z.firma[0] - .2, a => pedalCopiaMN(a, Z.sellito - Z.firma[0] + .2, .6)); at(Z.firma[0], a => firmaSndSV(a, Z.firma[1] - Z.firma[0], 1.2)); at(Z.sellito, a => pamMN(a, .5));
-  at(Z.flop, a => flopMN(a, 1.1)); at(SVFIR.firmadoE, a => murmulloSV(a, 1.2, .6)); at(Z.circular, a => paperFlip(a, .9)); temaCopiaSV(E, SVFIR.circ1 - .3, SVFIR.haycircular - .1, { sinTema: true, v: .3 }); at(SVFIR.haycircular + .6, a => murmulloSV(a, Z.megaOn - SVFIR.haycircular - .6, 1.2)); at(Z.megaOn, a => megaOnSV(a, 1)); at(Z.ding, a => dingMN(a, .9));
+  at(Z.flop, a => flopMN(a, 1.1)); at(SVFIR.firmadoE, a => murmulloSV(a, 1.2, .9)); at(Z.circular, a => paperFlip(a, .9)); temaCopiaSV(E, SVFIR.circ1 - .3, SVFIR.haycircular - .1, { sinTema: true, v: .4 }); at(SVFIR.haycircular + .6, a => murmulloSV(a, Z.megaOn - SVFIR.haycircular - .6, 1.2)); at(Z.megaOn, a => megaOnSV(a, 1)); at(Z.ding, a => dingMN(a, .9));
   const v0 = Z.sellosVuelven, v1 = v0 + 8 * Z.paso, v2 = v1 + 12 * Z.paso; at(v0 - .25, a => cloth(a, .3, 1.2));
   sellosMN(E, v0, v1 - .02, { v: 2.6 }); sellosMN(E, v1, v2 - .02, { v: 1.5 }); sellosMN(E, v2, SVFIR.END - .02, { v: .8 });
   hiloMusicalMN(E, v0, v1, { v: 1.8 }); hiloMusicalMN(E, v1, v2, { v: 1.4, c0: 2 }); hiloMusicalMN(E, v2, SVFIR.END, { v: .65, c0: 1 });
@@ -384,7 +386,7 @@ function filmEventsSV() {
   at(SVFIN.cien2 + 1.2, a => nicSV(a, .8)); at(Z.dingFin, a => dingMN(a, .8)); at(SVFIN.silla + .5, a => nicSV(a, .8)); at(SVFIN.silla + 1.5, a => nicSV(a, .7)); at(Z.cuecFin, a => cuecMN(a, .9));
   /* CARTEL: el tema de la Copia, dos compases; donde iría el tercero, el sello: COPIA COMPULSADA. El pulso sigue, solo, otros dos compases; alguien escribe a boli; y, al final,
      alguien silba tres notas del tema de Ramiro. El de verdad */
-  temaCopiaSV(E, Z.carTema, Z.carPam, { forma: [0, 1], una: true, v: .55 }); at(Z.carPam, a => compulsaSV(a, .85)); temaCopiaSV(E, Z.carPam, Z.carPam + 2 * bar, { sinTema: true, v: .4 });
+  temaCopiaSV(E, Z.carTema, Z.carPam, { forma: [0, 1], una: true, v: .48 }); at(Z.carPam, a => compulsaSV(a, .8)); temaCopiaSV(E, Z.carPam, Z.carPam + 2 * bar, { sinTema: true, v: .4 });
   at(Z.carBoli[0], a => garabatoMN(a, 9, 1)); RRIFF.slice(0, 3).forEach(([, n], k) => at(Z.carSilbido + k * .3, a => silbaMN(n + 12, a, k === 2 ? .7 : .27, .6)));
   return E; }
 function filmAudioInitSV() { AU.vol = 3.8; const ac = AU.ac;

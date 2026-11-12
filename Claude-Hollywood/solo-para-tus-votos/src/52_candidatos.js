@@ -6,21 +6,21 @@
      su tablero; todas las cabezas hacia Ramiro, que le iba a dar una patada al arco y baja la pata.
    sceneCandidatosSV (SVCAN): la mesa de candidaturas, a las diez y media. Todo pasa en una fila, de izquierda a derecha: Severino en el
      mostrador, el turno, la cola, el hueco y los observadores (Ramiro, Lina, Alba). Dúplex y sus dos caras; Don Tarifa, que no cabe en
-     ningún plano; el becario que se equivocó de cola (y, al volverse, ya tiene tres detrás); y, tac, tac, tac, la Copia plastificada, que
-     pasa por delante del original sin mirarlo, se tumba en el mostrador como un carné, se desliza al lado de Ramiro para el cotejo (uno
-     mate y otro brillante) y se lleva el sello COMPULSADA. La pata de Ramiro sube; el paraguas de Lina, delante; baja.
+     ningún plano; el becario que se equivocó de cola (y, al volverse, ya tiene tres detrás; admitido, se va al ascensor); y, tac, tac, tac,
+     la Copia plastificada, que pasa por delante del original sin mirarlo, escribe «Ramiro Lagos», se tumba en el mostrador como un carné,
+     se planta al lado de Ramiro para el cotejo (uno mate y otro brillante; Severino, con su lupa) y se lleva el sello COMPULSADA.
+     La pata de Ramiro sube; el paraguas de Lina, delante; baja. Y la cartulina se vuelve hacia ellos, de canto: «...Observan».
    Todo es función de t. Los instantes de cada golpe son los de la música (SON_SV, en 65_musica.js: se leen al dibujar, nunca en la carga)
    y, si no existe, las mismas cuentas desde las marcas. Lo de otros módulos (copiaPlastSV, los insertos de 22_urnas.js, arcoRojoSV…) se
    llama con guarda y tiene aquí un dibujo de reserva sencillo.
    Ojo con el vestíbulo: el arco (z 520) y su máquina (z 600…650) dibujan basura si la cámara los deja atrás: todas las cámaras van por
-   delante de z 300. La caja de diálogo va siempre arriba (canCajaSV): las cabezas de quien habla quedan por debajo de y −240.
+   delante de z 300. La caja de diálogo va siempre arriba (canCajaSV): las cabezas de quien habla quedan por debajo de y −240. Solo la
+   primera línea de cada escena va abajo, para no pisar el rótulo de la hora.
    ===================================================================== */
 /* ---------- ayudas de cámara y de puesta en escena (de las dos escenas) ---------- */
 /* una cámara que encuadra el punto (x, z) del suelo: ps = unidades de pantalla por cm a esa profundidad; pie = dónde cae el suelo en
    pantalla (unidades, + hacia abajo); o.d (a qué distancia está la cámara), o.alt (su altura en cm), o.dx (desplazada a un lado: escorzo) */
 const canCamSV = (x, z, ps, pie = 330, o = {}) => cEncXCB(x, z, ps, 0, pie, x + (o.dx ?? 0), z - (o.d ?? 380), -(o.alt ?? 70));
-/* mezcla de dos cámaras (un travelling) */
-const canMezclaSV = (a, b, u) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: lerp(a.z, b.z, u), zoom: lerp(a.zoom, b.zoom, u), tx: lerp(a.tx ?? 0, b.tx ?? 0, u), ty: lerp(a.ty ?? 0, b.ty ?? 0, u) });
 /* hacia dónde mira: los de cartón (becarios, Lina, Alba, Blas) se dibujan mirando a la izquierda y los patos a la derecha */
 const canMiraSV = (id, x, hacia) => id === 'ramiro' || id === 'copia' ? hacia < x : hacia > x;
 /* el respingo de quien se vuelve de golpe en t0 */
@@ -91,7 +91,7 @@ function sceneVotarSV(t) { T_TP = t; SOL.on = 0; const S = SVVOT, V = VOT_SV, T 
   const LI = rutaCB(t, [[A + .1, 300, 150], [A + 3.0, ...V.LIN]]), RA0 = rutaCB(t, [[A + .3, 200, 130], [A + 3.3, ...V.RAM]]), AL = rutaCB(t, [[A + .5, 440, 140], [A + 3.5, ...V.ALB]]);
   /* Severino: con los demás; «Severino Mansilla.», y al mostrador (el corte lo salta: en el plano del mostrador entra por la derecha y sube de un brinco) */
   const tVa = S.junta + 1.3, tCorte = S.junta + 1.72, tSube = tCorte + .55, tArriba = tSube + .42, tRot = tArriba + .12,
-    SE = rutaCB(t, [[A + .7, 70, 120], [A + 3.7, ...V.SEV0], [tVa, ...V.SEV0], [tCorte - .02, -110, 470], [tCorte, -285, 600], [tSube, -322, 600], [tArriba, -410, 600], [tArriba + .5, ...V.SEV]]),
+    SE = rutaCB(t, [[A + .7, 70, 120], [A + 3.7, ...V.SEV0], [tVa, ...V.SEV0], [tCorte - .02, -110, 470], [tCorte, -305, 600], [tSube, -326, 600], [tArriba, -410, 600], [tArriba + .5, ...V.SEV]]),
     sube = seg(t, tSube, tArriba), sy = V.SY * sm(sube) + Math.sin(sube * PI) * 24, enMesa = t >= tArriba;
   /* Próspero: llega el último y se para en la raya; el arco se pone en rojo */
   const PR = rutaCB(t, [[S.arco - .9, 60, 150], [T.arco - .08, ...V.PRO]]), hayPro = t >= S.arco - .9, rojo = t >= T.arco, saluda = win(t, S.expulsado, S.expulsadoE) ? Math.abs(Math.sin(t * 7)) * 4 : 0;
@@ -107,7 +107,7 @@ function sceneVotarSV(t) { T_TP = t; SOL.on = 0; const S = SVVOT, V = VOT_SV, T 
   const gen = cEncXCB(20, 470, 1.5, -80, 120, -100, -260, -250), portDos = canCamSV(-247, 475, 5.2, 190, { dx: -150 }), obsG = canCamSV(222, 450, 3.75, 240),
     mesaM = canCamSV(-500, 600, 4.1, 385), proW = canCamSV(-40, 455, 2.4, 290, { alt: 220, d: 420 }), bbCU = canCamSV(-165, 470, 8, 300, { d: 330 }), proM = canCamSV(20, 455, 5, 385, { alt: 40 }),
     proTres = canCamSV(-140, 465, 3.7, 400, { alt: 50, dx: -150 }), proCU = canCamSV(-14, 455, 6.6, 410, { alt: 40 }), sevCU = canCamSV(-470, 600, 6.0, 665, { d: 340 }), regC = canCamSV(-587, 600, 4.6, 400),
-    genQ = cEncXCB(-30, 560, 1.55, -80, 110, -100, -220, -260), miranW = canCamSV(42, 455, 2.15, 280, { alt: 220, d: 420 }), ramM = canCamSV(200, 450, 5.4, 320, { alt: 50 });
+    genQ = cEncXCB(-30, 560, 1.55, -80, 110, -100, -220, -260), miranW = canCamSV(27, 455, 2.15, 280, { alt: 220, d: 420 }), ramM = canCamSV(200, 450, 5.4, 320, { alt: 50 });
   const cam = planoTP(t, [[A, torLentoMN(gen, A, S.archivo, 1.05)], [S.archivo - .12, portDos], [S.noconsta - .1, torPushMN(portDos, 1.16)], [S.notario - .12, obsG], [tCorte, mesaM], [S.arco - .02, proW],
     [S.porque - .12, bbCU], [S.amabilidad - .12, proM], [S.sepuede - .12, torPushMN(portDos, 1.12)], [S.vuelva - .12, proTres], [S.pueblo - .12, proCU], [S.votar - .12, torLentoMN(genQ, S.votar, S.votarE, 1.07)],
     [S.sella - .12, portDos], [S.doyfe - .12, sevCU], [S.reglas, regC], [S.miranR, miranW], [S.miranR + .78, ramM], [S.viernes - .12, torLentoMN(mesaM, S.viernes, S.viernesE, 1.06)], [S.viernesE + .12, torLentoMN(gen, S.viernesE, S.END, 1.04)]]);
@@ -169,7 +169,7 @@ function sceneCandidatosSV(t) { T_TP = t; SOL.on = 0; const S = SVCAN, Q = CAN_S
   const anda = P => P.mueve ? andarTP(t, .16) : {}, pasito = P => P.mueve ? Math.abs(Math.sin(t * 13)) * 2.5 : 0;
   /* ----- quién está dónde ----- */
   /* la cola avanza un puesto cuando el turno queda libre: tras cada sello y, la última vez, cuando la Copia se va con Ramiro */
-  const tAv = S.coteja2 + .7, av = sm(seg(t, tAv, tAv + .4)), botAv = Math.sin(seg(t, tAv, tAv + .4) * PI) * 6;
+  const tAv = S.coteja2 + .7, botAv = Math.sin(seg(t, tAv, tAv + .4) * PI) * 6;
   const DU = rutaCB(t, [[p1 + .25, ...Q.TUR], [p1 + .85, -60, 395], [p1 + 5.2, 780, 320]]), hayDu = t < p1 + 5.2;
   const TA = rutaCB(t, [[p1 + .3, ...Q.W0], [p1 + .95, ...Q.TUR], [p2 + .25, ...Q.TUR], [p2 + .9, -30, 385], [p2 + 5.5, 800, 310]]), hayTa = t < p2 + 5.5;
   const BL = rutaCB(t, [[p1 + .35, ...Q.W1], [p1 + 1.0, ...Q.COLA[0]], [p2 + .4, ...Q.COLA[0]], [p2 + 1.0, ...Q.TUR], [p3 + .1, ...Q.TUR], [p3 + .7, -215, 575], [p3 + 2.3, 290, 820], [p3 + 3.0, ...Q.ASC], [p3 + 4.15, ...Q.ASC], [p3 + 4.7, Q.ASC[0], 894]]), hayBl = t < p3 + 4.7, lift = .4 * pulsoTP(t, p3 + 3.55, p3 + 5.2, .4, .4);
@@ -185,11 +185,13 @@ function sceneCandidatosSV(t) { T_TP = t; SOL.on = 0; const S = SVCAN, Q = CAN_S
   else if (t < tH0) { cx = Q.TUR[0]; cz = Q.TUR[1]; }
   else if (t < tH1) { const u = sm(salta); cx = lerp(Q.TUR[0], Q.MESA[0], u); cz = lerp(Q.TUR[1], Q.MESA[1], u); cy = Q.SY * u + Math.sin(salta * PI) * 30; }
   else if (enMesa) { cx = Q.MESA[0]; cz = Q.MESA[1]; cy = Q.SY; cTumba = t < tPie - .36 ? tumbaCae : 1 - tumbaSube; if (t >= tPie) { cFase = f2; cAnda = 1; } }
-  else { cx = tabla(Q.XD, Math.max(1, a2)); cz = Q.COP[1]; cFase = f2; cAnda = f2 < T.tacsCot.length ? 1 : 0; cFlip = t < S.eco1 - .45; }
-  const cSello = clamp((t - p4 + .06) / .1), cTiembla = enMesa && t >= tH1 && t < T.plaf - .33 ? Math.sin((t - tH1) * 34) * 1.6 * (1 - seg(t, tH1, T.plaf - .33)) : 0;
-  /* Severino: en el mostrador; «No se mueva»: baja de un salto y cruza por detrás de la cola, lupa en mano, hasta ponerse detrás de los dos patos */
-  const tBaja = S.nosemueva + .1, SE = rutaCB(t, [[tBaja, ...Q.SEV], [tBaja + .42, -300, 590], [tCot, -70, 556], [T.tacsCot[2] + .1, 58, 548], [T.tacsCot[3] - .12, ...Q.COT]]), baja = seg(t, tBaja, tBaja + .42), sevY = t < tBaja ? Q.SY : Q.SY * (1 - sm(baja)) + Math.sin(baja * PI) * 18, sevMesa = t < tBaja + .2,
-    tics = [0, 1, 2].filter(k => t >= S.original + .25 + k * .45).length, sevRot = (t < tBaja ? (tics - (tics ? Math.max(0, 1 - (t - (S.original + .25 + (tics - 1) * .45)) / .1) : 0)) * .09 : 0), sevEnCot = t >= T.tacsCot[3] - .12;
+  else { const gira = seg(t, S.eco1 - .62, S.eco1 - .3); cx = tabla(Q.XD, Math.max(1, a2)); cz = Q.COP[1]; cFase = f2 + gira; cAnda = f2 < T.tacsCot.length || (gira > 0 && gira < 1) ? 1 : 0; cFlip = t < S.eco1 - .45; }
+  const cSello = clamp((t - p4 - .8) / .12);   /* el sello grande de pantalla cae en p4; al irse, queda el suyo en el plástico */
+  const cTiembla = enMesa && t >= tH1 && t < T.plaf - .33 ? Math.sin((t - tH1) * 34) * 1.6 * (1 - seg(t, tH1, T.plaf - .33)) : 0;
+  /* Severino: en el mostrador; «No se mueva»: baja de un salto y cruza por detrás de la cola, lupa en mano, hasta ponerse a la izquierda de la Copia.
+     En «original» mira hacia Ramiro en tres tics, como un segundero (los tres «tic» de la música) */
+  const tBaja = S.nosemueva + .1, SE = rutaCB(t, [[tBaja, ...Q.SEV], [tBaja + .42, -300, 590], [T.tacsCot[3] - .45, -70, 552], [T.tacsCot[3] + .2, ...Q.COT]]), baja = seg(t, tBaja, tBaja + .42), sevY = t < tBaja ? Q.SY : Q.SY * (1 - sm(baja)) + Math.sin(baja * PI) * 18, sevMesa = t < tBaja + .2,
+    tics = [0, 1, 2].filter(k => t >= S.original + .25 + k * .45).length, sevRot = (t < tBaja ? (tics - (tics ? Math.max(0, 1 - (t - (S.original + .25 + (tics - 1) * .45)) / .1) : 0)) * .09 : 0), sevEnCot = t >= T.tacsCot[3] + .2;
   /* Ramiro: mira a la mesa; se vuelve con los «tac» y sigue a la Copia con el pico; se quiere escabullir («No se mueva»); el cotejo, de perfil, como ella;
      la pata sube con el timbal y baja con el otro */
   const [rx, rz] = Q.RAM, huye = t >= S.algun + 1.5 && t < S.coteja2 + .35, sube = sm(seg(t, T.patada - .3, T.patada)) - sm(seg(t, T.baja - .28, T.baja)), ramFlip = hayCop && cruza ? cx < rx : !huye,
@@ -197,13 +199,13 @@ function sceneCandidatosSV(t) { T_TP = t; SOL.on = 0; const S = SVCAN, Q = CAN_S
   /* Lina: el paraguas, en la mano; con la patada se arrima y lo atraviesa delante del jefe; con «baja», lo baja con la pata */
   const arrima = sm(seg(t, T.patada + .1, T.patada + .5)) - sm(seg(t, T.baja + .25, T.baja + .8)), lx = Q.LIN[0] - 42 * arrima, lz = Q.LIN[1] - 14 * arrima, barrera = sm(seg(t, T.patada + .22, T.patada + .6)) - sm(seg(t, T.baja + .2, T.baja + .6));
   /* hacia dónde mira la sala */
-  const foco = t >= S.tac + .1 && cruza ? cx : miran || miran2 ? rx : alLado ? (Q.COP[0] + rx) / 2 : hayCop ? Q.MESA[0] : null, tGiro = t >= S.original + 1.2 ? S.original + 1.2 : t >= S.miran + .1 ? S.miran + .1 : S.tac + .12;
+  const tOye = T.tacs[0] + .08, foco = t >= tOye && cruza ? cx : miran || miran2 ? rx : alLado ? (Q.COP[0] + rx) / 2 : hayCop ? Q.MESA[0] : null, tGiro = t >= S.original + 1.2 ? S.original + 1.2 : t >= S.miran + .1 ? S.miran + .1 : tOye;
   /* ----- las cámaras ----- */
   const gen = cEncXCB(20, 470, 1.5, -80, 120, -100, -260, -250), dupW = canCamSV(-282, 480, 3.4, 185), dupDos = canCamSV(-365, 480, 4.8, 405), dupCU = canCamSV(-285, 480, 6.9, 425, { d: 340, dx: -80 }), sevCU = canCamSV(-470, 600, 6.0, 665, { d: 340 }),
     tarDos = canCamSV(-360, 480, 3.1, 370, { alt: 45 }), tarCU = cEncXCB(-245, 480, 6.2, -140, 120, -245, 80, -120), blaDos = canCamSV(-365, 480, 5.2, 440), blaCU = canCamSV(-280, 480, 8.6, 330, { d: 330 }), fila4 = canCamSV(-112, 475, 3.9, 300),
-    entra = canCamSV(430, Q.CARRIL, 3.4, 340, { alt: 130, d: 300 }), track = t2 => canCamSV(lerp(450, 290, seg(t2, tb, tc)), Q.CARRIL, 5.0, 360, { alt: 230 }), copCU = canCamSV(-270, 480, 10, 400, { d: 300 }),
-    barrido = t2 => canCamSV(lerp(-330, 345, sm(seg(t2, S.miran + .2, S.miran + 1.8))), 465, 4.2, 330), origW = canCamSV(-85, 450, 2.05, 300, { alt: 150, d: 480 }), obsDos = canCamSV(350, 445, 6.6, 330), ramCU = canCamSV(292, 440, 11.8, 420, { d: 300 }),
-    mesaAlta = canCamSV(-425, 585, 3.8, 385, { alt: 300, d: 420 }), tresC = canCamSV(228, 445, 4.0, 330), patosC = canCamSV(230, 440, 6.8, 330, { alt: 40 }), tresS = canCamSV(175, 443, 5.5, 400, { alt: 50 }), sevCot = canCamSV(62, 446, 10.5, 640, { d: 300, alt: 60 }),
+    entra = canCamSV(470, Q.CARRIL, 3.4, 340, { alt: 130, d: 300 }), track = t2 => canCamSV(lerp(450, 250, seg(t2, tb, tc)), Q.CARRIL, 5.0, 360, { alt: 230 }), copCU = canCamSV(-270, 480, 10, 400, { d: 300 }),
+    barrido = t2 => canCamSV(lerp(-330, 345, sm(seg(t2, S.miran + .2, S.miran + 1.8))), 465, 4.2, 330), origW = canCamSV(-20, 450, 2.25, 330, { alt: 120, d: 480 }), obsDos = canCamSV(350, 445, 6.6, 330), ramCU = canCamSV(292, 440, 11.8, 420, { d: 300 }),
+    mesaAlta = canCamSV(-425, 585, 3.7, 415, { alt: 300, d: 420 }), tresC = canCamSV(228, 445, 4.0, 330), patosC = canCamSV(230, 440, 6.8, 330, { alt: 40 }), tresS = canCamSV(175, 443, 5.5, 400, { alt: 50 }), sevCot = canCamSV(62, 446, 10.5, 640, { d: 300, alt: 60 }),
     copCU2 = canCamSV(180, 440, 10.8, 395, { d: 300 }), patC = canCamSV(270, 440, 5.6, 330, { alt: 45 });
   const tiembla = win(t, S.nada, S.nadaE - .2) ? Math.sin(t * 61) * 4 : 0, tIns = T.vistos[0] + .2, tInsE = T.coincide - .62;
   const cam = planoTP(t, [[A, torLentoMN(gen, A, S.duplex, 1.05)], [S.duplex - .12, dupW], [S.programa - .12, dupDos], [S.subire - .12, dupCU], [S.cual - .12, sevCU], [S.lasdos - .16, dupDos], [S.tarifa - .1, tarDos], [S.cuesta - .12, tarCU],
@@ -216,7 +218,7 @@ function sceneCandidatosSV(t) { T_TP = t; SOL.on = 0; const S = SVCAN, Q = CAN_S
   vestibuloSV(t, { ...deco, set: { lift, floor: '0' }, reloj: { encendido: 1, lleno: .9, hour: 10.5 + (t - A) / 3600 }, items: put_ => {
     canDecoResSV(put_, t, deco);
     /* Severino, su tampón y sus formularios (o la lupa) */
-    { const f = { ...(SE.mueve && !sevMesa ? andarTP(t, .1) : {}), happy: win(t, p1 - .1, p1 + .9) || win(t, p2 - .1, p2 + .9), wide: win(t, S.cual - .1, S.cualE + .2) || win(t, S.tac + .2, S.nombre2 - .3) || win(t, T.plaf, S.escopiaE) || win(t, S.cuacR, S.cuecCE),
+    { const f = { ...(SE.mueve && !sevMesa ? andarTP(t, .1) : {}), happy: win(t, p1 - .1, p1 + .9) || win(t, p2 - .1, p2 + .9), wide: win(t, S.cual - .1, S.cualE + .2) || win(t, tOye, S.nombre2 - .3) || win(t, T.plaf, S.escopiaE) || win(t, S.cuacR, S.cuecCE),
         tired: win(t, S.gratis - .1, S.gratisE) || win(t, S.compulsada - .2, S.patada) || win(t, S.casi - .1, S.casiE), mouthO: win(t, T.plaf - .05, T.plaf + .5) };
       const golpe = [p1, p2, p3].map(p => (t - p + .16) / .3).find(u => u > 0 && u < 1), sx = SE.x, sz = SE.z;
       vecTP(put_, t, 'severino', f, sx, sz, { y: sevY + (SE.mueve && !sevMesa ? Math.abs(Math.sin(t * 17)) * 1.5 : 0) + (win(t, T.plaf, T.plaf + .25) ? Math.sin((t - T.plaf) / .25 * PI) * 6 : 0), rot: sevRot, zs: sevMesa ? 555 : undefined,
@@ -225,12 +227,12 @@ function sceneCandidatosSV(t) { T_TP = t; SOL.on = 0; const S = SVCAN, Q = CAN_S
     /* los candidatos */
     if (hayDu) canDuplexSV(put_, t, DU.x, DU.z, { y: pasito(DU), f: { happy: win(t, S.duplex, S.gira + .2) || win(t, S.lasdos, p1 + 3) } });
     if (hayTa) vecTP(put_, t, 'tarifa', { angry: win(t, S.nada - .1, p2 - .1), wide: win(t, S.gratis + .6, S.nada - .1), laugh: win(t, p2, p2 + 1.2) }, TA.x + (win(t, S.nada, S.nadaE - .2) ? trem(t, 1.6) : 0), TA.z, { y: pasito(TA) * 1.4 });
-    if (hayBl) { const x = BL.x, z = BL.z, vuelto = win(t, S.nosale + .1, S.yaque - .25), f = { ...(BL.mueve ? andarTP(t, .15) : {}), wide: win(t, S.ah - .1, S.ahE + .3) || vuelto || win(t, S.tac + .2, S.nombre2) || miran || win(t, p4, p4 + 1.2), sad: win(t, S.notengo - .2, p3 - .2), happy: win(t, p3 + .05, S.tac) },
-        mira = foco !== null && t >= S.tac + .12 ? foco : vuelto ? 400 : -600;
-      blasSV(put_, t, f, x, z, { y: (BL.mueve ? Math.abs(Math.sin(t * 12)) * 2 : 0) + canBoteSV(t, S.nosale + .1, 5) + (t >= S.tac ? canBoteSV(t, tGiro + .09) : 0), flip: canMiraSV('blas', x, mira), a: clamp((p3 + 4.7 - t) / .3), after: () => { if (z - CAM.z > 30 && t < p3 + 4.4) relTarjetaMN(x + 9, 0, z, 20); } }); }
-    BEC.forEach((B, i) => { if (!B.hay) return; const girado = t >= S.tac + .12 && foco !== null;
-      vecTP(put_, t + i * .7, i === 1 ? 'becarioA' : 'becario', { talk: false, ...(B.mueve && t < tAv ? andarTP(t + i, .16) : {}), wide: win(t, S.tac + .2, S.nombre2) || miran || win(t, T.plaf, T.plaf + 1.5), ...(win(t, S.nosale, S.yaque) ? { blink: false } : {}) }, B.x, B.z,
-        { y: (B.mueve && t < tAv ? Math.abs(Math.sin(t * 12 + i)) * 2 : 0) + (t >= S.tac ? canBoteSV(t, tGiro + .03 * i) : 0) + (t >= tAv && t < tAv + .4 ? botAv : 0), flip: canMiraSV('becario', B.x, girado ? foco : -600), noMark: true, after: () => { if (B.z - CAM.z > 30) relTarjetaMN(B.x, 0, B.z, 27); } }); });
+    if (hayBl) { const x = BL.x, z = BL.z, vuelto = win(t, S.nosale + .1, S.yaque - .25), f = { ...(BL.mueve ? andarTP(t, .15) : {}), wide: win(t, S.ah - .1, S.ahE + .3) || vuelto || win(t, tOye, S.nombre2) || miran || win(t, p4, p4 + 1.2), sad: win(t, S.notengo - .2, p3 - .2) },
+        mira = foco !== null && t >= tOye ? foco : vuelto ? 400 : -600;
+      blasSV(put_, t, f, x, z, { y: (BL.mueve ? Math.abs(Math.sin(t * 12)) * 2 : 0) + canBoteSV(t, S.nosale + .1, 5) + (t >= tOye ? canBoteSV(t, tGiro + .09) : 0), flip: canMiraSV('blas', x, mira), a: clamp((p3 + 4.7 - t) / .3), after: () => { if (z - CAM.z > 30 && t < p3 + 4.4) relTarjetaMN(x + 9, 0, z, 20); } }); }
+    BEC.forEach((B, i) => { if (!B.hay) return; const girado = t >= tOye && foco !== null;
+      vecTP(put_, t + i * .7, i === 1 ? 'becarioA' : 'becario', { talk: false, ...(B.mueve && t < tAv ? andarTP(t + i, .16) : {}), wide: win(t, tOye, S.nombre2) || miran || win(t, T.plaf, T.plaf + 1.5), ...(win(t, S.nosale, S.yaque) ? { blink: false } : {}) }, B.x, B.z,
+        { y: (B.mueve && t < tAv ? Math.abs(Math.sin(t * 12 + i)) * 2 : 0) + (t >= tOye ? canBoteSV(t, tGiro + .03 * i) : 0) + (t >= tAv && t < tAv + .4 ? botAv : 0), flip: canMiraSV('becario', B.x, girado ? foco : -600), noMark: true, after: () => { if (B.z - CAM.z > 30) relTarjetaMN(B.x, 0, B.z, 27); } }); });
     /* las dos monedas de Tarifa: salen de su ranura y caen */
     if (hayTa) put_(TA.z - 2, () => { for (let k = 0; k < 2; k++) { const e = t - (S.cuesta + 1.45 + k * .22); if (e < 0 || e > .9) continue; const p = PJ(TA.x + 34 + e * (26 + k * 16), -(118 + 60 * e - 330 * e * e), TA.z - 2), s2 = PS(TA.z), r = 3.4 * s2; if (118 + 60 * e - 330 * e * e < 0) continue;
       ctx.fillStyle = 'rgb(60,44,20)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], r * 1.25 * Math.abs(Math.cos(e * 14)) + r * .3, r * 1.25, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(250,210,70)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], r * Math.abs(Math.cos(e * 14)) + r * .2, r, 0, 0, TAU); ctx.fill(); } });
@@ -239,16 +241,16 @@ function sceneCandidatosSV(t) { T_TP = t; SOL.on = 0; const S = SVCAN, Q = CAN_S
     /* los observadores y Alba */
     { const f = sube > .5 ? { kick: true, angry: true } : { angry: win(t, S.yono - .2, S.documento) || win(t, S.cuacR - .2, S.cuacRE + .2) || win(t, p4, T.baja + .6), ...(huye && t < S.nosemueva ? waddle(t, .22) : huye ? { step: 1 } : {}) },
         grita = win(t, S.cuacR, S.cuacRE) ? Math.abs(Math.sin((t - S.cuacR) * 20)) * 5 : 0;
-      obsSV(put_, t, 'ramiro', f, rx + (huye ? 30 * (sm(seg(t, S.algun + 1.5, S.algunE)) - sm(seg(t, S.coteja2 - .2, S.coteja2 + .35))) : 0), rz, { flip: ramFlip, y: grita + (t >= S.tac && cruza ? canBoteSV(t, S.tac + .14) : 0) + canBoteSV(t, p4, 6) + (sube > .5 ? 2 : 0), rot: sube * .2 + (huye ? -.08 : 0) }); }
+      obsSV(put_, t, 'ramiro', f, rx + (huye ? 18 * (sm(seg(t, S.algun + 1.5, S.algunE)) - sm(seg(t, S.coteja2 - .2, S.coteja2 + .35))) : 0), rz, { flip: ramFlip, y: grita + (t >= tOye && cruza ? canBoteSV(t, tOye + .05) : 0) + canBoteSV(t, p4, 6) + (sube > .5 ? 2 : 0), rot: sube * .2 + (huye ? -.08 : 0) }); }
     { const mira = barrera > .1 ? rx - 100 : foco !== null ? (miran || miran2 ? rx - 100 : foco) : -600, fl = canMiraSV('lina', lx, mira);
-      canLinaSV(put_, t, { wide: win(t, S.tac + .2, S.ramirolagosE) || miran || win(t, S.nosemueva - .2, tCot + 1) || win(t, p4, p4 + 1.5) }, lx, lz, { y: t >= S.tac ? canBoteSV(t, tGiro + .12) : 0, flip: fl, sinParaguas: barrera > .02 });
+      canLinaSV(put_, t, { wide: win(t, tOye, S.ramirolagosE) || miran || win(t, S.nosemueva - .2, tCot + 1) || win(t, p4, p4 + 1.5) }, lx, lz, { y: t >= tOye ? canBoteSV(t, tGiro + .12) : 0, flip: fl, sinParaguas: barrera > .02 });
       if (barrera > .02) put_(rz - 9, () => canParaguasSV(lx - 20, lerp(lx - 34, rx - 30, barrera), lerp(20, 25, barrera), rz - 9, (1 - sube) * 13 * barrera)); }
-    canAlbaSV(put_, t, { wide: win(t, S.tac + .2, S.nombre2) || miran || win(t, p4, p4 + 1.5) }, Q.ALB[0], Q.ALB[1], { y: t >= S.tac ? canBoteSV(t, tGiro + .16) : 0, flip: canMiraSV('b48', Q.ALB[0], foco !== null ? foco : -600) });
+    canAlbaSV(put_, t, { wide: win(t, tOye, S.nombre2) || miran || win(t, p4, p4 + 1.5) }, Q.ALB[0], Q.ALB[1], { y: t >= tOye ? canBoteSV(t, tGiro + .16) : 0, flip: canMiraSV('b48', Q.ALB[0], foco !== null ? foco : -600) });
     /* la lupa en el cotejo: del pico de una al pico del otro (y luego, en la mano) */
-    if (sevEnCot) put_(rz - 6, () => { const L = [[124, 35], [146, 53], [150, 21]], k = T.vistos.filter(v => t >= v - .1).length, a = L[Math.min(2, Math.max(0, k - 1))], b = L[Math.min(2, k)], u = k < 3 && k > 0 ? sm(seg(t, T.vistos[k - 1] + .15, T.vistos[k - 1] + .5)) : 0, baja2 = sm(seg(t, T.coincide - .1, T.coincide + .3)), sale = sm(seg(t, T.tacsCot[3] - .12, T.tacsCot[3] + .25));
+    if (sevEnCot) put_(rz - 6, () => { const L = [[124, 35], [146, 53], [150, 21]], k = T.vistos.filter(v => t >= v - .1).length, a = L[Math.min(2, Math.max(0, k - 1))], b = L[Math.min(2, k)], u = k < 3 && k > 0 ? sm(seg(t, T.vistos[k - 1] + .15, T.vistos[k - 1] + .5)) : 0, baja2 = sm(seg(t, T.coincide - .1, T.coincide + .3)), sale = sm(seg(t, T.tacsCot[3] + .2, T.tacsCot[3] + .45));
       canLupaSV(lerp(lerp(96, lerp(a[0], b[0], u), sale), 76, baja2), lerp(lerp(40, lerp(a[1], b[1], u), sale), 24, baja2), rz - 6, 1.25, lerp(2.35, 1.9, baja2)); });
     /* los golpes, pegados a su sitio */
-    put_(300, () => { ono('¡PLAF!', t, T.plaf, Q.MESA[0] + 10, 118, 556, '#ffffff', .7); T.tacs.concat(T.tacsCot).forEach((c, i) => { if (t >= c && t < c + .4 && hayCop && !(i >= 5 && i < 6)) ono('TAC', t, c, cx + (cFlip ? 30 : -30), 16, cz - 4, '#dfe4ee', .4); }); });
+    put_(300, () => { ono('¡PLAF!', t, T.plaf, Q.MESA[0] + 10, 118, 556, '#ffffff', .7); T.tacs.concat(T.tacsCot).forEach((c, i) => { if (t >= c && t < c + .4 && hayCop) ono('TAC', t, c, cx + (cFlip ? 30 : -30), 16, cz - 4, '#dfe4ee', .4); }); });
   } });
   postFx(t, { tone: t >= S.tac ? [224, 230, 244] : [230, 234, 242], vig: t >= S.tac && t < S.presentado ? .5 : .4 });
   /* ----- los insertos ----- */

@@ -72,7 +72,6 @@ ELENCO.blas = {
   },
 };
 Object.assign(ALTO, { blas: 56 });
-/*__FIN_BLAS__*/
 /* BLAS, SIEMPRE DEL TAMAÑO DE UN BECARIO (lo mismo que la 48: ver `el-manana-nunca-muere/src/10_alba.js`). Sus celdas miden la mitad que las de
    un becario (3,3 cm), así que pxDraw lo dibuja a MEDIA CELDA DE BECARIO: si al becario le tocan cb px por celda, a él cb / 2.
    · cb par: píxeles enteros, por el camino de siempre. · cb impar: su cuadro ampliado una vez al vecino más cercano (en caché). · cb = 1 (muy
@@ -114,11 +113,13 @@ dlgPrep = function (D) { const BL = [];
   return BL; };
 
 /* =========================== LA COPIA PLASTIFICADA =========================== */
-/* El sprite `copia` (gris, con rayas de tóner: copiaCanvas) con gabardina, fedora y gafas de sol, METIDO EN UNA FUNDA DE PLASTIFICAR: un margen de
-   plástico de 1,5 celdas (4 cm) alrededor de la caja del sprite, con las esquinas redondeadas, la línea del sellado, un tinte frío muy leve, el
-   canto blanco y una banda de brillo en diagonal que la recorre. Mide 21 × 22 celdas de Ramiro: 55 × 57 cm.
-   COPIA_SV: M (el margen, en celdas), R (el radio de las esquinas), TAC (segundos entre dos «tacs» cuando la escena no da la fase). */
-const COPIA_SV = { M: 1.5, R: 2.3, TAC: .55, papel: .88, B: null, tmp: null };
+/* El sprite `copia` (gris, con rayas de tóner: copiaCanvas) con gabardina, fedora y gafas de sol, METIDO EN UNA FUNDA DE PLASTIFICAR. De dentro afuera:
+   la cartulina (un papel casi blanco del tamaño de la caja del sprite: sobre él la figura gris se lee a cualquier distancia, y es lo que hace
+   que parezca una fotocopia), un margen de plástico transparente de 1,5 celdas (4 cm) con la línea del sellado, las cuatro esquinas redondeadas,
+   un tinte frío muy leve, el canto blanco y una banda de brillo en diagonal que la recorre. Mide 21 × 22 celdas de Ramiro: 55 × 57 cm.
+   COPIA_SV: M (el margen, en celdas), R (el radio de las esquinas), TAC (segundos entre dos «tacs» cuando la escena no da la fase), papel (la
+   opacidad de la cartulina: 0 = sin papel, solo la figura dentro del plástico). */
+const COPIA_SV = { M: 1.5, R: 2.3, TAC: .55, papel: .88, B: null, tmp: null, selloG: null, selloP: null };
 /* la caja del sprite vestido (siempre la misma, lleve la cara que lleve: la funda no cambia de tamaño) */
 function copiaCajaSV() { if (COPIA_SV.B) return COPIA_SV.B; const c = copiaCanvas({ spy: true, shades: true }), B = cajaTP(c);
   return COPIA_SV.B = { l: B.l, top: B.top, cw: B.r - B.l + 1, ch: c.height - B.top, wc: B.r - B.l + 1 + 2 * COPIA_SV.M, hc: c.height - B.top + 2 * COPIA_SV.M }; }
@@ -129,8 +130,20 @@ function copiaTonerSV(f) { const key = JSON.stringify(f); let m = COPIA_TONER_SV
   const src = copiaCanvas(f, 0); m = mk(src.width, src.height); const g = m.getContext('2d'); g.drawImage(src, 0, 0); const im = g.getImageData(0, 0, m.width, m.height), d = im.data;
   for (let q = 0; q < d.length; q += 4) { if (!d[q + 3]) continue; const l = d[q], v = l <= 70 ? l * .9 : 63 + (l - 70) * .62; d[q] = d[q + 1] = d[q + 2] = v; }
   g.putImageData(im, 0, 0); m.foot = src.foot; COPIA_TONER_SV.set(key, m); return m; }
-/* el sello que lleva encima desde que la compulsan (el tampón de la utilería electoral si existe; si no, el de la película anterior) */
-function copiaSelloSV() { if (typeof tamponSV === 'function') { const c = tamponSV('COMPULSADA', 'morado', 520); if (c && c.width) return c; } return tamponMN('COMPULSADA', TINTA_MN.morada, 520, { alto: .3 }); }
+/* EL SELLO QUE LLEVA ENCIMA desde que la compulsan: morado, con un cerco claro alrededor de cada trazo (el plástico brilla por debajo de la
+   tinta), para que se lea sobre el gris de la figura. Dos lienzos, pintados una vez: el de cerca (`grande`: el tampón de la utilería electoral,
+   tamponSV, con su renglón pequeño) y el de plano medio y general, solo con la palabra, en letras más gordas */
+function copiaSelloSV(grande) { const key = grande ? 'selloG' : 'selloP'; if (COPIA_SV[key]) return COPIA_SV[key]; const COL = [118, 44, 190]; let S = null;
+  if (grande && typeof tamponSV === 'function') { const c = tamponSV('COMPULSADA', 'morado', 520); if (c && c.width) S = c; }
+  if (!S) { const w = 520, h = 160, r = mulberry32(4101); S = mk(w, h); const g = S.getContext('2d'); g.strokeStyle = g.fillStyle = cssc(COL, .96); g.lineJoin = 'round';
+    g.lineWidth = 13; g.beginPath(); g.roundRect(9, 9, w - 18, h - 18, 16); g.stroke(); g.lineWidth = 3.5; g.beginPath(); g.roundRect(25, 25, w - 50, h - 50, 8); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '112px "Bebas Neue", sans-serif'; g.fillText('COMPULSADA', w / 2, h / 2 + 6, w - 74);
+    g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 90; i++) { g.globalAlpha = .3 + r() * .4; g.beginPath(); g.arc(r() * w, r() * h, .8 + r() * r() * 5, 0, TAU); g.fill(); } }
+  const pad = 12, c = mk(S.width + 2 * pad, S.height + 2 * pad), g = c.getContext('2d'), B = mk(S.width, S.height), gb = B.getContext('2d');
+  gb.drawImage(S, 0, 0); gb.globalCompositeOperation = 'source-in'; gb.fillStyle = 'rgb(255,250,255)'; gb.fillRect(0, 0, S.width, S.height);
+  g.globalAlpha = .55; for (let i = 0; i < 12; i++) { const an = i / 12 * TAU; g.drawImage(B, pad + Math.cos(an) * 7, pad + Math.sin(an) * 7); } for (let i = 0; i < 8; i++) { const an = i / 8 * TAU; g.drawImage(B, pad + Math.cos(an) * 3.5, pad + Math.sin(an) * 3.5); }
+  g.globalAlpha = 1; g.drawImage(S, pad, pad); g.drawImage(S, pad, pad); if (grande) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = cssc(COL, .35); g.fillRect(0, 0, c.width, c.height); }
+  return COPIA_SV[key] = c; }
 /* LA FUNDA Y LO QUE LLEVA DENTRO, en el contexto g, con el origen en el centro del canto de abajo y en px (cell = px por celda del sprite).
    c = el cuadro del sprite. o.flip, o.a, o.brillo (ver copiaPlastSV), o.sello, o.gotas, o.esquina, o.encima(g, w, h, cell): lo que la escena quiera
    pintar sobre el plástico (un reflejo), ya recortado a la funda y por debajo del brillo */
@@ -149,8 +162,11 @@ function copiaFundaSV(g, t, c, cell, o = {}) { const B = copiaCajaSV(), M = COPI
   /* 2 · la línea del sellado: un filete claro a media celda del canto, con su sombra por dentro */
   { const lw = Math.max(1, .13 * cell), d = .62 * cell; camino(d + lw); g.strokeStyle = 'rgba(30,50,84,.2)'; g.lineWidth = lw; g.stroke(); camino(d); g.strokeStyle = 'rgba(255,255,255,.62)'; g.lineWidth = lw; g.stroke(); }
   /* 3 · el sello morado COMPULSADA, sobre el plástico, a la altura del pecho: llega grande y se asienta de golpe */
-  { const se = clamp(o.sello ?? 0); if (se > 0) { const S = copiaSelloSV(), e = clamp(se / .6), sc = 1 + 1.1 * (1 - e) * (1 - e), sw = B.wc * cell * .8, sh = sw * S.height / S.width;
-      g.save(); g.translate(.4 * cell, -8.3 * cell); g.rotate(-.15); g.scale(sc, sc); g.globalAlpha = A * clamp(se * 4) * .93; g.imageSmoothingEnabled = true; g.drawImage(S, -sw / 2, -sh / 2, sw, sh); g.restore(); } }
+  { const se = clamp(o.sello ?? 0); if (se > 0) { const sw = B.wc * cell * .95, S = copiaSelloSV(sw > 300), e = clamp(se / .6), sc = 1 + 1.1 * (1 - e) * (1 - e), sh = sw * S.height / S.width;
+      g.save(); g.translate(.1 * cell, -7.2 * cell); g.rotate(-.14); g.scale(sc, sc); g.globalAlpha = A * clamp(se * 4);
+      /* debajo, el reflejo del plástico: una mancha clara con la forma del tampón */
+      g.fillStyle = 'rgba(250,246,255,.42)'; g.beginPath(); g.roundRect(-sw * .47, -sh * .4, sw * .94, sh * .8, sh * .1); g.fill();
+      g.imageSmoothingEnabled = true; g.drawImage(S, -sw / 2, -sh / 2, sw, sh); g.restore(); } }
   /* 4 · las gotas: se quedan redondas sobre el plástico y resbalan a tirones, sin mojar */
   { const go = clamp(o.gotas ?? 0); if (go > 0) { const N = 11; for (let i = 0; i < N; i++) { const al = clamp(go * (N + 1) - i); if (al <= 0) break; const h1 = hsh(i, 91.3), h2 = hsh(i, 47.7), h3 = hsh(i, 12.9), v = .05 + h2 * h2 * .22, tt = t * v + h3, tiron = Math.floor(tt * 6) / 6 + sm(clamp((tt * 6 % 1) * 2.2)) / 6, u = ((tiron % 1) + 1) % 1;
         const rr = Math.max(1, (.3 + h1 * .34) * cell), bx = (h1 * 2 - 1) * (w / 2 - 2 * cell) + Math.sin(u * 9 + i) * .25 * cell, by = -h + 1.2 * cell + u * (h - 1.6 * cell), fin = clamp((1 - u) * 14) * clamp(u * 12), est = 1 + v * 2.2;

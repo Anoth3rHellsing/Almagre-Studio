@@ -160,7 +160,7 @@ function scenePrologoSV(t) { T_TP = t; SOL.on = 0; const S = SVPRO, Q = PRO_SV, 
     ab = .3 + .03 * Math.sin(t * 2.3) + .42 * sm(seg(t, negro - 1.0, negro - .4));
   /* los planos */
   const general = cEnc(60, 800, .9, -170, 70, -520, -215), charco = cEnc(CX, CZ, 2.5, -10, 90, CZ - 460, -170), escaner = cEnc(180, 900, 1.7, -190, 10, 240, -150), consola = cEnc(C.x, C.z, 6.2, -117, 0, C.z - 280, -112), alto = cEnc(CX + 14, CZ, 4.0, 0, 90, CZ - 380, -400),
-    figura = cEnc(CX + 6, CZ, 7.2, -22, 90, CZ - 290, -34), suelo = cEnc(CX + 22, CZ, 7.4, -30, 250, CZ - 190, -6), suelo2 = cEnc(CX + 22, CZ, 8.4, -30, 150, CZ - 190, -6), panA = cEnc(-230, 1300, 1.3, -170, 60, 200, -74), panB = cEnc(K.px - 70, 1300, 1.3, -150, 60, 200, -74),
+    figura = cEnc(CX + 6, CZ, 7.2, -22, 90, CZ - 290, -34), suelo = cEnc(CX + 22, CZ, 7.4, -30, 215, CZ - 190, -6), suelo2 = cEnc(CX + 22, CZ, 8.4, -30, 110, CZ - 190, -6), panA = cEnc(-230, 1300, 1.3, -170, 60, 200, -74), panB = cEnc(K.px - 70, 1300, 1.3, -150, 60, 200, -74),
     cuec = cuTP('copia', CX, CZ, 1.08, { d: 300, dx: 10 }), puerta = cEnc(545, 615, 2.6, -64, 120, 70, -92);
   camSet(planoTP(t, [[S.A, t2 => camKeys(t2, [[S.A, push(general, .94)], [S.charco, general]])], [S.charco, t2 => camKeys(t2, [[S.charco, charco], [S.chispa, push(charco, 1.1)]])],
     [S.chispa, t2 => camKeys(t2, [[S.chispa, escaner], [S.chispa + 1.3, push(escaner, 1.05)]])], [S.chispa + 1.3, t2 => camKeys(t2, [[S.chispa + 1.3, consola], [S.fogonazo, push(consola, 1.06)]])], [S.fogonazo, t2 => camKeys(t2, [[S.fogonazo, push(general, 1.06)], [TB, push(general, 1.12)]])],
@@ -243,8 +243,8 @@ function sceneTitulosSV(t) { T_TP = t; const S = SVTTL, Q = TTL_SV, a = t - S.A,
   for (let i = 0; i < 8; i++) { const t0 = 1.9 + i * 1.08 + hsh(i, 31) * .4, u = (a - t0) / 3.6; if (u <= 0 || u >= 1) continue; const e = Math.pow(u, 1.5), sc = lerp(.1, 1.15, e) * W * .3 / Q.BW;
     carta(INI_SV.papB, INI_SV.papD, cx + (hsh(i, 32) - .5) * sw * .8 * (1 + e * 1.7), lerp(sy0 + sh * .6, H * 1.3, e), sc, (hsh(i, 33) - .5) * 1.4 + a * (hsh(i, 34) - .5) * 1.1, a * (1.5 + hsh(i, 35) * 1.3) + i * 2.1, lerp(1, .6, e), clamp(u / .06)); }
   /* la del título: baja dando vueltas y se para, de cara, delante de la cámara; tiembla con el ¡CLAC! */
-  { const ua = seg(a, TC - 2.1, TC - .75); if (ua > 0) { const e = 1 - Math.pow(1 - ua, 2.6), sc = lerp(.07, 1, Math.pow(ua, 1.25)) * W * .6 / Q.W, fi = Math.pow(1 - ua, 1.7) * PI * 3, rot = lerp(.7, -.035, sm(ua)) + (ua >= 1 ? Math.sin(a * .7) * .004 : 0),
-      x = cx + lerp(-sw * .18, 0, sm(ua)) + golpe * Math.sin(a * 95) * 9 * k, y = lerp(sy0 + sh * .6, H * .615, e) + (ua >= 1 ? Math.sin(a * 1.1) * 4 * k : 0) + golpe * Math.cos(a * 77) * 7 * k;
+  { const ua = seg(a, TC - 2.1, TC - .75); if (ua > 0) { const e = 1 - Math.pow(1 - ua, 2.6), sc = lerp(.07, 1, Math.pow(ua, 1.25)) * W * .57 / Q.W, fi = Math.pow(1 - ua, 1.7) * PI * 3, rot = lerp(.7, -.035, sm(ua)) + (ua >= 1 ? Math.sin(a * .7) * .004 : 0),
+      x = cx + lerp(-sw * .18, 0, sm(ua)) + golpe * Math.sin(a * 95) * 9 * k, y = lerp(sy0 + sh * .6, H * .642, e) + (ua >= 1 ? Math.sin(a * 1.1) * 4 * k : 0) + golpe * Math.cos(a * 77) * 7 * k;
       if (ua >= 1) { ctx.save(); ctx.translate(x + 14 * k, y + 20 * k); ctx.rotate(rot); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(-Q.W * sc / 2, -Q.H * sc / 2, Q.W * sc, Q.H * sc); ctx.restore(); }
       carta(INI_SV.pap, INI_SV.papD, x, y, sc, rot, fi, lerp(.8, 1, ua), clamp(ua / .05));
       if (ua >= 1) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.translate(-Q.W / 2, -Q.H / 2);
@@ -351,7 +351,7 @@ function sceneCopisteriaSV(t) { T_TP = t; SOL.on = 0; const S = SVCOP, Q = COP_S
     else copiaSV(put_, t, WX, WZ, { anda: andaP, fase, gotas });
     /* el destello de las gafas recién puestas y el del plástico recién hecho */
     put_(VZ - 2, () => copDestelloSV(VX + 12, 36, VZ - 2, seg(t, T3 + .16, T3 + .5), 11)); put_(ZB - 2, () => copDestelloSV(xs - 16, BY + 50, ZB - 2, seg(t, TPIE, TPIE + .3), 16));
-  }, fx: () => { ssVeil('64,70,112', .34); copLucesSV(t); if (t >= TEN && t < TD1 + .5) for (const [sg, a] of [[-1, 1 - seg(t, TP0 + .6, TP0 + 1.6)], [1, seg(t, TP0 + 1.6, TP0 + 2.4)]]) { const p = PJ(PX + sg * 153, -(BY + 30), ZB); LGT(p[0], p[1], 150 * PS(ZB), '226,236,255', .4 * a * seg(t, TEN, TEN + .3)); } if (cuna > .01) { const p = PJ(CP5.X, -40, 350); LGT(p[0], p[1], 520 * PS(350), '226,234,255', .3 * cuna); } } });
+  }, fx: () => { fadeTo('rgb(16,20,44)', .3); copLucesSV(t); if (t >= TEN && t < TD1 + .5) for (const [sg, a] of [[-1, 1 - seg(t, TP0 + .6, TP0 + 1.6)], [1, seg(t, TP0 + 1.6, TP0 + 2.4)]]) { const p = PJ(PX + sg * 153, -(BY + 30), ZB); LGT(p[0], p[1], 150 * PS(ZB), '226,236,255', .4 * a * seg(t, TEN, TEN + .3)); } if (cuna > .01) { const p = PJ(CP5.X, -40, 350); LGT(p[0], p[1], 520 * PS(350), '226,234,255', .3 * cuna); } } });
   /* las onomatopeyas: el chiste se tiene que entender sin sonido */
   for (const h of SE) ono('¡PAM!', t, h, M.x + 60, M.h + 16, M.z - 8, '#d8c8f0', .4);
   ono('¡FLAP!', t, T1, VX - 4, 70, VZ - 4, '#e8d8b0', .55); ono('¡PLOP!', t, T2, VX - 4, 76, VZ - 4, '#c8c0b8', .55); ono('¡CLIC!', t, T3, VX - 4, 70, VZ - 4, '#ffffff', .55);
