@@ -65,6 +65,11 @@ Reutilizados: el vestíbulo de la Torre con el arco del escáner y la planta 30 
 - **La 48 cruza el vestíbulo del hotel por delante del mostrador** (el decorado no tiene escalera).
 - **La partitura guarda el instante de cada sonido** (`SON_MN`) y las escenas dibujan contra esa tabla.
 
+## El short
+`el-manana-nunca-muere-short/` («Ya no manda nadie. ¿Por qué siguen yendo?», 0:58, vertical 9:16, compuesto para el móvil, no recortado): el gancho (la tarjeta de fichar de la becaria 48 y las dos frases; a los 2,35 s cae el sello: «MAÑANA · 8:00», ¡CLAC!) y cuatro tramos de la película redibujados en vertical con su sonido y sus diálogos exactos: la cola («¿Quién manda hoy?» «No pone.» «¿Y qué hacemos?» «Lo de ayer.»), Lina subida al banco («¿Es una orden?» … «Entonces no hay circular.»), «Quien firma, manda» (la cámara sigue a la silla de Dirección, que entra rodando sola, y acaba en la cara de Lina) y la Torre soltando los tres mil aviones («Desde Rejilla. Con amor.»). Al final, el cartel: el cielo del alba lleno de aviones, el título y la 48. No enseña el nombre de Alba, ni el desayuno, ni el tejado.
+
+Las miniaturas están en `el-manana-nunca-muere-miniaturas/`: la del episodio (16:9: la Torre al atardecer soltando aviones, la 48 con su tarjeta y Lina, «3.000 BECARIOS · 0 JEFES») y la del short (9:16: la pregunta, la tarjeta con el sello y la fila). Los títulos y descripciones, en `PUBLICAR.md`.
+
 ## Para el futuro
 - **Las primeras elecciones de Rejilla** («Solo para tus votos»): «Podríamos votarlo». «¿Qué es votar?».
 - **La Copia** se está secando en el tejado de la Torre (ver el arco en `../roscon-royale/GUION.md`, «Para el futuro»).
