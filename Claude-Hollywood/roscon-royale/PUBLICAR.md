@@ -51,4 +51,4 @@ Las miniaturas salen de `roscon-royale-miniaturas/` (`python build.py` y `node p
 > #RamiroLagos #Reyes #AlmagreStudios #Shorts #PixelArt #Animación
 
 ## Cómo se renderizó
-A 60 fps son 51 383 fotogramas. Se hizo en tres tramos de vídeo sin sonido (`--sin-audio --desde 0 --hasta 285`, `285–570` y `570–fin`), una pasada aparte con el sonido entero (`--fps 2`, de la que solo se usa la pista de audio) y una unión con ffmpeg sin recodificar. Así cada tramo cabe en una tarea y, si uno falla, no se repite todo.
+A 60 fps son 51 383 fotogramas. Se hizo en tres tramos de vídeo sin sonido (`--sin-audio --desde 0 --hasta 285`, `285–570` y `570–fin`), una pasada aparte con el sonido entero (`--fps 2`, de la que solo se usa la pista de audio) y una unión con ffmpeg sin recodificar. Así cada tramo cabe en una tarea y, si uno falla, no se repite todo. El resultado a `--crf 18` pesaba 453 MiB; para enviarlo se recodificó a `-crf 20 -tune animation` (321 MiB, menos de un nivel de diferencia media por canal).
