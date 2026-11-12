@@ -241,7 +241,7 @@ function sceneOficinaMN(t) { T_TP = t; SOL.on = 0; const S = MNOFI, O = OFI_MN, 
   const fk = t < S.mesa ? .45 : win(t, S.sella - .2, T.pam[2] + .3) ? 1.5 : giran ? 1.3 : .35, ftr = trem(t, fk * (sellan ? .45 + .9 * Math.exp(-pulso * paso * 9) : 1)), selloF = T.pam.map(selloEn).find(v => v > 0 && v < 1);
   /* ----- las cámaras ----- */
   const ofiW = cEnc(-10, 520, 1.45, -75, 60, -120, -112), ofiG = cEnc(O.L1[0], 520, 1.8, -78, 105, -40, -115), tubC = cEnc(165, 430, 4.2, -125, 0, 180, -115),
-    linM = cuTP('lina', ...O.L0, .8, { d: 300, dx: -60 }), linCU = cuTP('lina', ...O.L0, 1.5, { d: 300, dx: 25 }), b48M = cEnc(O.B[0] + 5, O.B[1], 4.8, -80, 70, 130, -120),
+    linM = cuTP('lina', ...O.L0, .8, { d: 300, dx: -60 }), linCU = cuTP('lina', ...O.L0, 1.5, { d: 300, dx: 25 }), b48M = cEnc(O.B[0] + 5, O.B[1], 4.8, -78, 60, 130, -76),
     mesaC = cEnc(100, 400, 3.3, -70, 40, 110, -85), ferM = cEnc(O.F[0], O.F[1], 4.6, -75, 30, 150, -88), ferCU = cuTP('fermin', ...O.F, 1.25, { y: O.FY, d: 300 }),
     linM1 = cuTP('lina', ...O.L1, .8, { d: 300, dx: -30 }), vecC = cuTP('becario', ...O.V, .85, { y: 32, d: 330 }), sillaW = cEnc(200, 360, 2.1, -75, 110, -80, -100), sillaM = cEnc(20, 345, 2.9, -62, 40, 20, -92),
     dos48 = cuTP('b48', (O.B1[0] + O.L1[0]) / 2, 338, .8, { d: 300 }), dejaC = cEnc(-20, 380, 3.2, -55, 30, 80, -88), linNo = cuTP('lina', ...O.L1, 1.15, { d: 300, dx: 30, sy: -20 });

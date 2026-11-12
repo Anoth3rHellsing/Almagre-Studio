@@ -163,11 +163,12 @@ function torreAvionesMN(t, o, s, p0, pal) { const X = TORREX_MN, T = TORRE_MN, a
   const V = X.G.vent, N = Math.min(2000, Math.round(Math.pow(2000, av))), nAb = Math.max(1, Math.round(clamp(o.abiertas ?? 0) * X.ab.length)), B = torreLoteMN(o.grandes ?? 10, 140), XH = CAM.x - T.X, sp = s * U, ox = p0[0] * U + W / 2 + SHX, oy = p0[1] * U + H / 2 + SHY, Hs = torreHashMN(11, 2000);
   for (let k = 0; k < N; k++) { const j = k * 5, h1 = Hs[j], h2 = Hs[j + 1], h3 = Hs[j + 2], h4 = Hs[j + 3], h5 = Hs[j + 4];
     const v = V[X.ab[k === 0 ? 0 : Math.floor(h5 * Math.sqrt(h5) * Math.min(nAb, 30 + k * 3))]]; let Tk, a, g;
-    if (k === 0) { Tk = 12; a = o.avT0 !== undefined ? t - o.avT0 : clamp(av / .34) * 10 + Math.sin(t * .8) * .15; g = .1; if (a <= 0 || a >= Tk) continue; }
-    else { Tk = 10 + 8 * h1; a = ((t / Tk + h2) % 1) * Tk; g = h4 < .03 ? .4 + h3 * 1.5 : .004 + h4 * h4 * h4 * h4 * .3; }
+    if (k === 0) { Tk = 14; a = o.avT0 !== undefined ? t - o.avT0 : clamp(av / .34) * 11 + Math.sin(t * .8) * .15; g = 0; if (a <= 0 || a >= Tk) continue; }
+    else { Tk = 10 + 8 * h1; a = ((t / Tk + h2) % 1) * Tk; g = h4 < .03 ? .4 + h3 * 1.5 : 0; }
     const al = Math.min(1, a / .3) * clamp((Tk - a) / 1.4) * clamp((N - k) / (N * .06 + 1) + (k < 3 ? 1 : 0)); if (al <= .3) continue;
-    const kz = 1 + g * a, sal = Math.min(1, a / 1.4), vx = -(120 + 240 * h3), vy0 = (h5 * 7 % 1 - .42) * 130, w1 = 1.1 + h1, ph = a * w1 + h2 * TAU, x0 = v.cx + vx * a * (.3 + .7 * sal) - 30 * sal, y0 = v.cy + 12 - 40 * a * Math.exp(-a / 3.5) + vy0 * a * sal + Math.sin(ph) * 26 * sal;
-    const px = ox + (XH + (x0 - XH) * kz) * sp, py = oy + y0 * kz * sp, L = Math.min(170, (36 + 16 * h1) * kz * sp * (.4 + .6 * sal)); if (px < -L || px > W + L || py < -L || py > H + L) continue;
+    /* sale despacio y coge velocidad (así se le ve dejar la ventana en un plano corto); casi todos planean en el plano de la fachada */
+    const kz = 1 + g * a, sal = Math.min(1, a / 1.4), rec = a - 1.4 * (1 - Math.exp(-a / 1.4)), vx = -(120 + 240 * h3), vy0 = (h5 * 7 % 1 - .42) * 130, w1 = 1.1 + h1, ph = a * w1 + h2 * TAU, x0 = v.cx + vx * rec - 34 * sal, y0 = v.cy + 12 - 40 * a * Math.exp(-a / 3.5) + vy0 * rec + Math.sin(ph) * 26 * sal;
+    const px = ox + (XH + (x0 - XH) * kz) * sp, py = oy + y0 * kz * sp, L = Math.min(170, (30 + 30 * h1 * h1) * kz * sp * (.4 + .6 * sal)); if (px < -L || px > W + L || py < -L || py > H + L) continue;
     if (L < 9) { B.s.push(px, py, L); continue; }
     const vy = -40 * Math.exp(-a / 3.5) * (1 - a / 3.5) + vy0 + Math.cos(ph) * w1 * 26 + y0 * g / Math.max(.4, kz) * .3;
     B.d.push([L, px, py, Math.atan2(vy, vx * 1.6), Math.sin(a * 1.3 + h2 * 9) * .6, h3 < .56 ? 0 : 1 + Math.floor(h4 * 4) % 4, al, { rumbo: -.25 - g * .2, elev: -.3 }]); }
