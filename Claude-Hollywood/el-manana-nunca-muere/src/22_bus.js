@@ -16,10 +16,15 @@
    'v' | 'p')` da [x, z] para sentar a alguien: `vecTP(put_, t, 'b48', {}, x, z, { y: BUS_MN.Y })`.
    Quien anda por el pasillo: z = BUS_MN.PASILLO, y = 0, cualquier x.
 
-   drawBusMN(t, o): o.gris (0 Almagre: colinas verdes, casas y naranjos … 1 Rejilla: la cuadrícula de torres iguales), o.amanece
-   (0 noche cerrada, con los fluorescentes · .5 el cielo empieza a clarear · 1 mañana fría), o.vel (velocidad del paisaje; 1 = unos
-   40 km/h), o.dist (cm recorridos, en vez de t · vel: para frenar sin saltos), o.luz (los fluorescentes 0…1; por defecto se apagan
-   solos al amanecer), o.items(put_, t), o.fx(t).
+   drawBusMN(t, o): o.gris (0 Almagre: colinas verdes, casas y naranjos … 1 Rejilla: la cuadrícula de torres iguales; lo lejano se vuelve
+   gris primero y cada trozo del paisaje cambia a su hora), o.amanece (0 noche cerrada, con los fluorescentes y las bombillas del arcén
+   barriendo el pasillo · .5 la franja rosa de antes del alba · 1 mañana fría, con la luz de las ventanillas en el suelo), o.vel (velocidad
+   del paisaje; 1 = unos 40 km/h; 0 = parado, sin traqueteo), o.dist (cm recorridos, en vez de t · vel: para frenar sin saltos), o.luz (los
+   fluorescentes 0…1; por defecto se apagan solos al amanecer), o.cosas (false: sin el periódico de la fila 3 ni el billete del suelo),
+   o.items(put_, t), o.fx(t).
+   Además: busCamMN(nombre, k) (cámaras que quedan bien), busBoteMN(t) (el traqueteo, en cm, para sumarlo a la y de quien va sentado).
+   COSTE (1280 × 720, sin GPU): 6,5–8,5 ms con cuatro personajes; lo caro es el calco de la pared y el paisaje (por eso el paisaje se pinta
+   a media resolución en los planos cortos) y los ~250 polígonos de los asientos.
    ===================================================================== */
 const BUSX_MN = {};
 const BUS_MN = (() => {
@@ -46,7 +51,7 @@ function busCamMN(n = 'general', k = 1) { const B = BUS_MN, c = (x, z, ps, yc, s
     case 'fermin': return c(B.FERMIN[0] + 14, B.ZA, 5.6, -72, 30, -100, -105);
     case 'caja': return c(B.CAJA[0] + 16, 400, 4.2, -74, 20, -60, -125);
     case 'ventana': return c(B.B48[0] + 30, B.ZW, 4.4, -112, 0, -100, -110);
-    default: return c(15, 420, 2.9, -86, 30, -60, -140); } }
+    default: return c(15, 420, 2.9, -86, -10, -60, -140); } }
 /* ---------- ayudas de la oblicua: un polígono y un punto en coordenadas del autobús ---------- */
 function busQMN(pts, col) { const SH = BUS_MN.SH, ZW = BUS_MN.ZW, zc = CAM.z + 8, n = pts.length; let cerca = false; for (let i = 0; i < n; i++) if (pts[i][2] < zc) { cerca = true; break; }
   if (col) ctx.fillStyle = col.length === 3 && typeof col !== 'string' ? cssc(col) : col;
@@ -128,16 +133,21 @@ function busPaisajePaintMN() { const X = BUSX_MN;
     { const x = 893, y = h - 118; g.fillStyle = 'rgb(86,90,98)'; g.fillRect(x + 20, y, 5, 110); g.fillRect(x + 104, y, 5, 110); g.fillStyle = 'rgb(206,206,202)'; g.fillRect(x, y, 130, 54); g.strokeStyle = 'rgb(96,100,108)'; g.lineWidth = 2.4; g.strokeRect(x, y, 130, 54);
       g.fillStyle = 'rgb(84,88,98)'; g.font = '21px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SIN SUSTOS.', x + 65, y + 17); g.fillText('SIN SORPRESAS.', x + 65, y + 38); }
     g.fillStyle = 'rgb(150,152,158)'; g.fillRect(0, h - 22, w, 22); g.fillStyle = 'rgb(176,178,184)'; g.fillRect(0, h - 22, w, 2); g.fillStyle = 'rgba(70,72,82,.5)'; for (let x = 0; x < w; x += 32) g.fillRect(x, h - 20, 1.4, 20); })];
-  /* ---- EL ARCÉN (3,1 cm por píxel, con el barrido del movimiento): postes de madera, cables y matas / farolas iguales y el quitamiedos ---- */
-  const cables = (g, w, h, y0, col) => { g.strokeStyle = col; g.lineWidth = 1.6; for (const dy of [0, 14]) { g.beginPath(); g.moveTo(w / 2, y0 + dy); g.quadraticCurveTo(w * .75, y0 + dy + 34, w, y0 + dy + 44); g.stroke(); g.beginPath(); g.moveTo(w / 2, y0 + dy); g.quadraticCurveTo(w * .25, y0 + dy + 34, 0, y0 + dy + 44); g.stroke(); } };
-  X.arcenA = [busTeselaMN(768, 256, 2240, (g, w, h, r, luz) => { cables(g, w, h, 36, 'rgba(60,52,48,.8)'); g.fillStyle = 'rgb(112,84,62)'; g.fillRect(w / 2 - 4, 26, 8, h); g.fillStyle = 'rgb(140,108,80)'; g.fillRect(w / 2 - 4, 26, 2.4, h); g.fillStyle = 'rgb(96,72,54)'; g.fillRect(w / 2 - 26, 32, 52, 5); g.fillRect(w / 2 - 20, 46, 40, 4);
-    /* la bombilla del poste, con su pantalla de chapa (de noche es lo único que se ve pasar por el campo) */
-    g.fillRect(w / 2 + 4, 62, 30, 3); g.fillStyle = 'rgb(70,84,76)'; g.beginPath(); g.moveTo(w / 2 + 22, 65); g.lineTo(w / 2 + 46, 65); g.lineTo(w / 2 + 40, 58); g.lineTo(w / 2 + 28, 58); g.fill(); g.fillStyle = 'rgb(236,232,214)'; g.fillRect(w / 2 + 30, 65, 8, 6); luz.push([w / 2 + 14, 58, 40, 30, 'rgba(255,206,130,.5)'], [w / 2 + 27, 64, 14, 9, 'rgb(255,240,200)']);
+  /* ---- EL ARCÉN (3,1 cm por píxel, con el barrido del movimiento). Por la ventanilla solo se ve la franja de 20 a 105 px sobre el borde de
+     abajo (lo demás queda por encima o por debajo del cristal): ahí van la valla de alambre, las matas y la bombilla del poste / el
+     quitamiedos, la señal y la farola baja de Rejilla ---- */
+  X.arcenA = [busTeselaMN(768, 256, 2240, (g, w, h, r, luz) => { g.fillStyle = 'rgb(112,84,62)'; g.fillRect(w / 2 - 4, 26, 8, h); g.fillStyle = 'rgb(140,108,80)'; g.fillRect(w / 2 - 4, 26, 2.4, h);
+    /* la valla: estacas y dos alambres */
+    g.strokeStyle = 'rgba(70,62,56,.8)'; g.lineWidth = 1.2; for (const y of [h - 62, h - 44]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.fillStyle = 'rgb(126,98,72)'; for (let x = 24; x < w; x += 96) { g.fillRect(x, h - 70, 5, 70); g.fillStyle = 'rgb(150,120,90)'; g.fillRect(x, h - 70, 1.6, 70); g.fillStyle = 'rgb(126,98,72)'; }
     for (let i = 0; i < 12; i++) { const x = r() * w, rr = 16 + r() * 26; if (Math.abs(x - w / 2) < 40) continue; g.fillStyle = r() < .5 ? 'rgb(84,128,74)' : 'rgb(104,146,84)'; g.beginPath(); g.ellipse(x, h, rr * 1.5, rr, 0, PI, TAU); g.fill(); g.fillStyle = 'rgba(150,186,110,.5)'; g.beginPath(); g.ellipse(x - rr * .3, h - rr * .3, rr * .7, rr * .4, 0, PI, TAU); g.fill(); }
-    /* el mojón: A-7 */ g.fillStyle = 'rgb(236,232,220)'; g.beginPath(); g.roundRect(150, h - 36, 26, 36, [10, 10, 0, 0]); g.fill(); g.fillStyle = 'rgb(206,70,56)'; g.beginPath(); g.roundRect(150, h - 36, 26, 13, [10, 10, 0, 0]); g.fill(); }, { barrido: 26 })];
-  X.arcenR = [busTeselaMN(768, 256, 2245, (g, w, h, r, luz) => { g.fillStyle = 'rgb(120,124,132)'; g.fillRect(w / 2 - 3.4, 20, 6.8, h); g.fillStyle = 'rgb(150,154,162)'; g.fillRect(w / 2 - 3.4, 20, 2, h); g.fillStyle = 'rgb(108,112,120)'; g.fillRect(w / 2 - 3.4, 20, 60, 5); g.fillStyle = 'rgb(206,210,216)'; g.fillRect(w / 2 + 36, 25, 24, 4); luz.push([w / 2 + 34, 24, 28, 7, 'rgb(236,242,255)']);
-    g.fillStyle = 'rgb(140,144,150)'; g.fillRect(0, h - 30, w, 12); g.fillStyle = 'rgb(176,180,186)'; g.fillRect(0, h - 30, w, 2.4); g.fillStyle = 'rgb(104,108,116)'; for (let x = 32; x < w; x += 96) g.fillRect(x, h - 30, 6, 30);
-    /* la señal: REJILLA */ g.fillStyle = 'rgb(108,112,120)'; g.fillRect(168, h - 110, 4, 110); g.fillStyle = 'rgb(226,226,222)'; g.fillRect(132, h - 138, 76, 34); g.fillStyle = 'rgb(84,88,98)'; g.font = '19px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('REJILLA', 170, h - 120); }, { barrido: 26 })];
+    /* la bombilla del poste, con su pantalla de chapa (de noche es lo único que se ve pasar por el campo) */
+    g.fillStyle = 'rgb(96,72,54)'; g.fillRect(w / 2 + 4, h - 96, 30, 3); g.fillStyle = 'rgb(70,84,76)'; g.beginPath(); g.moveTo(w / 2 + 20, h - 93); g.lineTo(w / 2 + 48, h - 93); g.lineTo(w / 2 + 41, h - 101); g.lineTo(w / 2 + 27, h - 101); g.fill(); g.fillStyle = 'rgb(236,232,214)'; g.fillRect(w / 2 + 30, h - 93, 8, 6);
+    luz.push([w / 2 + 10, h - 100, 48, 44, 'rgba(255,206,130,.42)'], [w / 2 - 14, h - 74, 96, 40, 'rgba(255,206,130,.16)'], [w / 2 + 26, h - 94, 16, 9, 'rgb(255,240,200)']);
+    /* el mojón: A-7 */ g.fillStyle = 'rgb(236,232,220)'; g.beginPath(); g.roundRect(150, h - 58, 26, 58, [10, 10, 0, 0]); g.fill(); g.fillStyle = 'rgb(206,70,56)'; g.beginPath(); g.roundRect(150, h - 58, 26, 15, [10, 10, 0, 0]); g.fill(); }, { barrido: 26 })];
+  X.arcenR = [busTeselaMN(768, 256, 2245, (g, w, h, r, luz) => { g.fillStyle = 'rgb(120,124,132)'; g.fillRect(w / 2 - 3.4, 20, 6.8, h); g.fillStyle = 'rgb(150,154,162)'; g.fillRect(w / 2 - 3.4, 20, 2, h); g.fillStyle = 'rgb(108,112,120)'; g.fillRect(w / 2 - 3.4, h - 98, 56, 5); g.fillStyle = 'rgb(206,210,216)'; g.fillRect(w / 2 + 30, h - 93, 24, 4);
+    luz.push([w / 2 + 14, h - 98, 56, 46, 'rgba(214,228,255,.42)'], [w / 2 - 10, h - 70, 104, 38, 'rgba(214,228,255,.16)'], [w / 2 + 28, h - 94, 28, 7, 'rgb(236,242,255)']);
+    g.fillStyle = 'rgb(140,144,150)'; g.fillRect(0, h - 44, w, 14); g.fillStyle = 'rgb(176,180,186)'; g.fillRect(0, h - 44, w, 2.4); g.fillStyle = 'rgb(104,108,116)'; for (let x = 32; x < w; x += 96) g.fillRect(x, h - 44, 6, 44);
+    /* la señal: REJILLA */ g.fillStyle = 'rgb(108,112,120)'; g.fillRect(168, h - 70, 4, 70); g.fillStyle = 'rgb(226,226,222)'; g.fillRect(132, h - 102, 76, 34); g.fillStyle = 'rgb(84,88,98)'; g.font = '19px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('REJILLA', 170, h - 84); }, { barrido: 26 })];
   X.estrellas = Array.from({ length: 46 }, (_, i) => [hsh(i, 61), hsh(i, 62), .3 + hsh(i, 63) * .7]);
 }
 /* un módulo de la pared de las ventanillas (250 × 200 cm, a 3 px/cm): la moldura del techo con su cartel, el marco de aluminio con la goma,

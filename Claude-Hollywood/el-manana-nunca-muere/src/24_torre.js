@@ -21,7 +21,9 @@
 
    cieloAvionesMN(t, k, o): pantalla completa. El cielo del atardecer sobre las azoteas de Rejilla, y miles de aviones que se van hacia las
    colinas de Almagre (a la izquierda, con sus lucecitas). k = cuántos (1 = 3200); o.t0 (el segundo en que entran los primeros: llegan en
-   oleada desde la derecha), o.sinFondo (solo los aviones, para ponerlos sobre otro decorado), o.hacia ([x, y] en 0…1), o.a, o.max.
+   oleada desde la derecha), o.sinFondo (solo los aviones, para ponerlos sobre otro decorado), o.hacia ([x, y] en 0…1: el punto de fuga),
+   o.a, o.max (largo en px/720 de los más cercanos: 230), o.grandes (cuántos se pintan con sus pliegues: 14), o.dardos (260), o.seed.
+   COSTE (1280 × 720, sin GPU): la Torre sola, 4,5 ms; con todas las ventanas abiertas y 2000 aviones, 7–10 ms; el cielo lleno, 7,5 ms.
    ===================================================================== */
 const TORREX_MN = {};
 const TORRE_MN = (() => { const X = 0, Z = 5200, ANCHO = 2300, ALTO = 6000, A = 2 / 3, YVP = ALTO * (1 + A) / A, XVP = 300, PISOS = 100, COLS = 24, P0 = 3, LADO = 430, LQ = .78, COLS_L = 5, CY = -60;
@@ -139,7 +141,6 @@ function torreCaminoMN(clave, n, rank, hoja) { const X = TORREX_MN, T = TORRE_MN
    se pintan con sus pliegues (avionPxMN, de 20_cosas.js) ---------- */
 function torreHashMN(seed, n) { const X = TORREX_MN; X.hs = X.hs || new Map(); let A = X.hs.get(seed); if (A && A.length >= n * 5) return A; A = new Float32Array(n * 5); for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) A[i * 5 + j] = hsh(i, seed + j * 1.37); X.hs.set(seed, A); return A; }
 function torreLoteMN(max = 12, dardos = 160) { return { s: [], d: [], max, dardos }; }
-function torreLoteAddMN(B, x, y, L, ang, bk, col, a, o) { if (a <= .3) return; if (L < 9) B.s.push(x, y, L); else B.d.push([L, x, y, ang, bk, col, a, o]); }
 /* el dardo provisional, por si aún no existe avionPxMN (20_cosas.js) */
 function torreDardoMN(x, y, L, ang, bk, c0, c1, a) { const ex = Math.cos(ang) * L * .5, ey = Math.sin(ang) * L * .5, sg = ex > 0 ? 1 : -1, nx = ey * sg, ny = -ex * sg, tx = x - ex, ty = y - ey; ctx.globalAlpha = a;
   ctx.fillStyle = c0; ctx.beginPath(); ctx.moveTo(x + ex, y + ey); ctx.lineTo(tx, ty); ctx.lineTo(tx + nx * (.4 + .3 * bk), ty + ny * (.4 + .3 * bk)); ctx.fill(); ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(x + ex, y + ey); ctx.lineTo(tx, ty); ctx.lineTo(tx - nx * (.5 - .3 * bk), ty - ny * (.5 - .3 * bk)); ctx.fill(); ctx.globalAlpha = 1; }
@@ -181,10 +182,10 @@ function drawTorreMN(t, o = {}) { const X = TORREX_MN, T = TORRE_MN; if (!X.ok) 
   lightsBegin(); T0();
   const s = PS(T.Z), p0 = PJ(T.X, 0, T.Z), G = X.G, px = s * U, xa = (-SW / 2 - p0[0]) / s, xb = (SW / 2 - p0[0]) / s, ya = (-500 - p0[1]) / s, yb = Math.min(60, (500 - p0[1]) / s);
   ctx.save(); ctx.translate(p0[0], p0[1]); ctx.scale(s, s);
-  /* el fondo de la hora (cielo, sol, nubes y ciudad: un calco) y tres nubes que se mueven */
+  /* el fondo de la hora (cielo, sol, nubes y ciudad: un calco) y tres nubes que se mueven, por encima de las otras torres */
   { const F = TORRE_FON_MN; if (xa < F.x0 || xb > F.x0 + F.w || ya < F.y0) { ctx.fillStyle = cssc(pal.cielo[1][1]); ctx.fillRect(xa - 10, ya - 10, xb - xa + 20, yb - ya + 20); }
     ctx.drawImage(X.fondo[hora], F.x0, F.y0, F.w, F.h);
-    const NB = X.nubes[hora]; for (let i = 0; i < 3; i++) { const w = 2800 + hsh(i, 141) * 2200, x = ((hsh(i, 142) * 16000 + t * (14 + hsh(i, 143) * 12)) % 16000) - 8000 - w / 2, y = -3000 - hsh(i, 144) * 3600; if (x > xb || x + w < xa || y > yb || y + w * .25 < ya) continue; ctx.globalAlpha = .6 + hsh(i, 145) * .3; ctx.drawImage(NB[i], x, y, w, w * .25); } ctx.globalAlpha = 1; }
+    const NB = X.nubes[hora]; for (let i = 0; i < 3; i++) { const w = 2800 + hsh(i, 141) * 2200, x = ((hsh(i, 142) * 16000 + t * (14 + hsh(i, 143) * 12)) % 16000) - 8000 - w / 2, y = -4400 - hsh(i, 144) * 2500; if (x > xb || x + w < xa || y > yb || y + w * .25 < ya) continue; ctx.globalAlpha = .6 + hsh(i, 145) * .3; ctx.drawImage(NB[i], x, y, w, w * .25); } ctx.globalAlpha = 1; }
   /* la Sinergia: de lejos, el lienzo; de cerca, su geometría */
   if (px < .17) { const C = TORRE_CUE_MN; ctx.drawImage(X.cuerpo[hora], C.x0, C.y0, C.w, C.h); } else torreEstaticoMN(ctx, pal, hora, px);
   /* la planta 100, a oscuras (o encendida) */
