@@ -153,3 +153,12 @@ Si `python ../herramientas/capturas.py` no encuentra navegador, pásale `--chrom
 - Hay una barra de escáner más, sin sonido (279,96–280,86): lo impreso vuelve al pato de pie antes de «Ese no soy yo», para empalmar con `copiaTN`.
 - Ramiro acaba de rodillas (`p: 'seiza'`, `hat: 0`) en `TNV.DUE.RF`.
 - `duplexTN` da una vuelta de 0,3 s de más al empezar una línea amable si la anterior fue de cara de atrás: fuera de sus líneas de BANDEJA 2 se le pasa `back: false`.
+
+### G · el umbral, la lluvia, el final y el cartel (`src/56_final.js`)
+- En el umbral, Blas, Alba y Lina van a la derecha del arco ((150, 650), (265, 680), (380, 650)) y la Copia para en (480, 800): en `TNV.DENTRO` quedaban tapados por el arco y la máquina desde cualquier cámara baja.
+- La cola del «¿Por qué?» es la de `MNV.COLA` con 18, dibujada por la escena para saber dónde va cada «?».
+- La megafonía atascada no tiene plano propio de la bocina: se ve en el general, con el «por...» pegado a ella.
+- La calle va a la derecha del portal (Ramiro en x 1858); la marquesina es de la escena (`lluMarquesinaTN`); el charco es más grande que el de serie para que quepa el reflejo entero (`charcoPx` con `a: 1.75` para verlo en color).
+- «Yo me mojo» es un plano frontal, de pie en el charco; el cenital es el anterior (el del reflejo).
+- El becario del agujero va subido a dos cajas de folios (mide 56 cm y la ventana empieza a 110).
+- Para inclinar la Copia contra el cristal se usa `copiaDueloTN` (`copiaTN` no admite `rot`).

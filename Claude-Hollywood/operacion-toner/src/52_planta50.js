@@ -55,7 +55,7 @@ function conClipTN(xpx, lado, fn) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 
    ===================================================================== */
 /* quién está dónde: la caja, Alba y Lina, en el pasillo del fondo (por detrás de la mesa vacía de la ventana); M1 y M2, las mesas de los dos
    que contestan; LIBRES, las mesas que no pone oficinaMN; X0, de cuánto más a la derecha vienen andando. Alba queda detrás de la mesa
-   vacía (se la ve de medio cuerpo, por encima) y Lina, en el hueco entre dos mesas: las cámaras van altas */
+   vacía y Lina, en el hueco entre dos mesas: las cámaras de esos planos van altas (230 cm), para verlas enteras por encima del tablero */
 const VEN_TN = { CAJA: [-735, 955], ALBA: [-625, 955], LINA: [-450, 950], M1: [0, 840], M2: [300, 840], LIBRES: [[-600, 840], [0, 840], [300, 840]], X0: 430 };
 /* un becario sellando en su mesa (como los de oficinaMN, pero con nombre: habla): ph = la fase de su sello; tipo = lo que lleva de color */
 function venMesaTN(put_, t, id, f, x, z, ph, tipo) { const golpe = ph < .16, y = 32 - (golpe ? 3 : 0);
@@ -94,6 +94,13 @@ function sceneVentanaTN(t) { T_TP = t; SOL.on = 0; const S = TNVEN, Q = VEN_TN, 
 
 /* =====================================================================
    CONSERVACIÓN · la copistería de la planta 50, jueves 21 de enero, 8:55
+   Planos: la sala · el estante de lo conservado (y la funda vacía) · la bocina · Blas y el operario · «¿Duele?» · «Usted es el primero.» ·
+   los dos · «Después no hace falta.» · la máquina: ¡CLIC!, rojo, ¡DING!, verde · Blas se sube a la bandeja y se tumba (¡PLAF!) · la pared
+   del fondo: la caja corre, se para (el operario mira: «?»), corre y se queda tras un palé con el sombrero asomando · los tres, en la puerta
+   · Blas, que la cinta se lleva · por debajo de la bandeja: la caja llega al enchufe, sale una pata, ¡PAF! · la máquina, apagada · la bandeja
+   de salida: la flor, sola, plastificada (plic) · Blas se incorpora; detrás, por debajo de la bandeja, Ramiro tira la caja y sale andando ·
+   Lina y Ramiro · «Para eso sí.» · Blas y Alba, con la flor · «Ni huele.» · la bocina · la sala: cada uno a su sitio · la puerta: tac, tac,
+   tac; la luz en la moqueta y, con el último, ella (el mismo encuadre con que empieza el duelo: el corte no se ve).
    ===================================================================== */
 /* quién está dónde (lo que no está en TNV): BOC, la bocina de la megafonía (en el dintel del ventanal: [x, altura, z]); O0, el operario junto a
    Blas; O1, en los mandos; O1B, el paso atrás del susto; O2, mirando el enchufe arrancado; OH, escondido detrás de la máquina; CX, las x de la
@@ -154,7 +161,7 @@ function sceneConservaTN(t) { T_TP = t; SOL.on = 0; const S = TNCOP, Q = CON_TN,
   const [sx, sy, sdz] = Q.SUBE, sz = PZ + sdz, tS0 = T.sube - .38, av = t < T.cinta ? 0 : Q.AV * (t < T.patada ? seg(t, T.cinta, T.patada) : 1 + .04 * Math.exp(-(t - T.patada) * 9) * Math.cos((t - T.patada) * 40)), hx = PX + Q.HX + av;
   const bEst = t < tS0 ? 'pie' : t < T.sube ? 'salta' : t < T.sube + .28 ? 'arriba' : t < T.tumba ? 'cae' : t < T.incorpora ? 'tumbado' : t < T.incorpora + .4 ? 'alza' : t < T.bajaB ? 'arriba' : 'suelo';
   const BL = rutaCB(t, [[T.bajaB, sx, sz, sy], [T.bajaB + .38, -200, 742, 0], [T.bajaB + .6, -200, 742, 0], [T.llega, ...Q.BLA2], [T.retira, ...Q.BLA2], [T.retira + 3.6, ...M.blas]]);
-  const florEnMano = t < T.tumba - .2, florFuera = t >= T.florSale, florCogida = t >= T.coge;
+  const florFuera = t >= T.florSale, florCogida = t >= T.coge;
   /* ----- la caja de Ramiro: solo se mueve en los cuatro tramos en que roza el suelo (SON_TN.cajaMueve) ----- */
   let kx = Q.CX[0], cajaAnda = false; T.mueve.forEach(([a, b], i) => { if (t >= a) { kx = lerp(Q.CX[i], Q.CX[i + 1], sm(seg(t, a, b))); cajaAnda = t < b; } });
   const pata = t < T.patada ? seg(t, T.patada - .1, T.patada) : 1 - seg(t, T.patada + .14, T.patada + .42), enCaja = t < T.sale;
@@ -167,10 +174,10 @@ function sceneConservaTN(t) { T_TP = t; SOL.on = 0; const S = TNCOP, Q = CON_TN,
   /* ----- Dirección baja: tac, tac, tac. La luz de la puerta sobre la moqueta, una sombra rectangular, y con el último, ella ----- */
   const NT = T.tacs.length, hayF = typeof copiaFaseSV === 'function', faseC = !hayF ? clamp((t - T.tacs[0]) / T.q + 1, 0, NT) : t < T.tacs[NT - 1] ? copiaFaseSV(t, T.tacs) : NT + copiaFaseSV(t, T.entra), avC = typeof copiaAvanceSV === 'function' ? copiaAvanceSV(faseC) : faseC;
   const PU = (typeof DUE_TN !== 'undefined' && DUE_TN.PUERTA) || [745, 344], copX = PU[0] + 27 * (NT - avC), cuna = sm(seg(t, T.tacs[0] - .25, T.tacs[1])), miranP = t >= T.tacs[0] - .1;
-  /* ----- las cámaras ----- */
+  /* ----- las cámaras (puertaC es, tal cual, la `puerta` con que abre sceneDueloTN: si allí cambia, aquí también) ----- */
   const cam = conCamTN, gen0 = cam(-130, 760, 1.9, 290, { d: 720, alt: 125 }), est = cEnc(-500, 952, 5.2, -62, 70, 560, -90), boc = cEnc(Q.BOC[0] - 8, Q.BOC[2], 6.0, -Q.BOC[1] + 6, 0, 420, -200),
     dos = cam(-126, 735, 5.3, 330, { d: 330, alt: 62 }), blasCU = cam(bx0 - 6, bz0, 8.5, 440, { d: 300, alt: 50 }), opCU = cam(Q.O0[0] + 14, Q.O0[1], 8.5, 440, { d: 300, alt: 50 }),
-    maq = cam(-45, 790, 3.9, 300, { d: 420, alt: 100 }), tumbaC = cam(-152, 786, 5.4, 330, { d: 330, alt: 75 }), cajaC = cam(300, 915, 2.3, 250, { d: 700, alt: 130 }), puertaC = cEnc(520, 350, 3.0, -40, 110, -70, -78),
+    maq = cam(-45, 790, 3.9, 300, { d: 420, alt: 100 }), tumbaC = cam(-152, 786, 5.4, 330, { d: 330, alt: 75 }), cajaC = cam(300, 915, 2.3, 250, { d: 700, alt: 130 }), asomaC = cEnc(520, 350, 3.0, -40, 110, -70, -78), puertaC = cEnc(620, 350, 4.6, -32, 130, -70, -66),
     bajoC = cEncXCB(-172, 960, 5.4, -30, 150, -150, 640, -45), maqOff = cam(0, 790, 4.4, 300, { d: 400, alt: 95 }), salidaC = cEncXCB(PX + 142, PZ - 11, 12, -82, 20, PX + 142, PZ - 300, -100),
     carton = cam(-160, 786, 4.0, 440, { d: 330, alt: 60 }), linaRam = cam(90, 645, 5.6, 330, { d: 330, alt: 55 }), ramCU = cam(Q.RAM[0] - 8, Q.RAM[1], 9.5, 380, { d: 300, alt: 40 }),
     miflorC = cam(215, 740, 5.6, 330, { d: 142, alt: 50 }), blasCU2 = cam(Q.BLA2[0] - 10, Q.BLA2[1], 9.5, 400, { d: 142, alt: 45 }), gen = cam(-190, 440, 2.0, 250, { d: 560, alt: 95 });
@@ -178,7 +185,7 @@ function sceneConservaTN(t) { T_TP = t; SOL.on = 0; const S = TNCOP, Q = CON_TN,
     inc: T.incorpora - .1, gen: S.baja + 2.1, puerta: T.puerta };
   camSet(planoTP(t, [[A, torLentoMN(gen0, A, c.est, 1.06)], [c.est, torLentoMN(est, c.est, S.tumbese, 1.08)], [S.tumbese - .1, torLentoMN(boc, S.tumbese, c.dos, 1.05)], [c.dos, torLentoMN(dos, c.dos, S.duele, 1.04)],
     [S.duele - .12, blasCU], [S.primero - .12, torLentoMN(opCU, S.primero, S.primeroE, 1.04)], [S.despues - .12, torLentoMN(dos, S.despues, S.despuesE, 1.05)], [S.nohacefalta - .12, torLentoMN(opCU, S.nohacefalta, S.enciende, 1.08)],
-    [c.maq, torLentoMN(maq, c.maq, c.tumba, 1.04)], [c.tumba, torLentoMN(tumbaC, c.tumba, c.caja, 1.04)], [c.caja, cajaC], [c.ins, puertaC], [c.cinta, torLentoMN(tumbaC, c.cinta, c.bajo, 1.05)], [c.bajo, torLentoMN(bajoC, c.bajo, T.patada, 1.06)],
+    [c.maq, torLentoMN(maq, c.maq, c.tumba, 1.04)], [c.tumba, torLentoMN(tumbaC, c.tumba, c.caja, 1.04)], [c.caja, cajaC], [c.ins, asomaC], [c.cinta, torLentoMN(tumbaC, c.cinta, c.bajo, 1.05)], [c.bajo, torLentoMN(bajoC, c.bajo, T.patada, 1.06)],
     [c.off, maqOff], [c.sal, torLentoMN(salidaC, c.sal, c.inc, 1.06)], [c.inc, torLentoMN(carton, c.inc, S.decartonE, 1.04)], [S.enchufe - .15, torLentoMN(linaRam, S.enchufe, S.enchufeE, 1.04)], [S.paraesosi - .12, torLentoMN(ramCU, S.paraesosi, S.paraesosiE, 1.05)],
     [S.miflor - .3, torLentoMN(miflorC, S.miflor, S.marchitaE, 1.04)], [S.nihuele - .12, torLentoMN(blasCU2, S.nihuele, S.nihueleE, 1.04)], [S.baja - .1, torLentoMN(boc, S.baja, c.gen, 1.05)], [c.gen, torLentoMN(gen, c.gen, c.puerta, 1.05)],
     [c.puerta, t2 => torPushMN(puertaC, lerp(.94, 1, seg(t2, c.puerta, S.END)))]]));
@@ -207,7 +214,7 @@ function sceneConservaTN(t) { T_TP = t; SOL.on = 0; const S = TNCOP, Q = CON_TN,
         conBlasTN(put_, t, { sad: en(S.miflor - .5, T.retira), wide: miranP || en(T.retira - 1, T.retira + .6), ...(BL.mueve && t > T.bajaB + .4 ? andarTP(t, .15) : {}) }, BL.x, BL.z, { y: by, flip: fl, flor: florCogida ? 'plast' : undefined, florY: en(S.nihuele - .1, S.nihueleE + .3) ? 17 : 0, florX: en(S.nihuele - .1, S.nihueleE + .3) ? -4 : 0 }); }
       /* la caja: Ramiro dentro; la pata; y Ramiro, ya fuera (la caja vacía cae detrás de la máquina) */
       if (enCaja) { ramiroCajaTN(put_, t, kx - 5 * pata, Q.CZ, { walk: cajaAnda, flip: true, y: cajaAnda ? Math.abs(Math.sin(t * 22)) * 1.4 : 0 }); if (pata > 0) put_(Q.CZ - .5, () => conPataTN(kx - 24, 21, Q.CZ + 1, 27 * pata)); }
-      else { const e = seg(t, T.sale, T.sale + .55); if (e < 1 && typeof luchador === 'function' && Q.CZ - CAM.z > 60) luchador(put_, 'becario', { blink: true }, lerp(Q.CX[4], -60, e), hop(e, 50), Q.CZ + 6, { rot: e * 2.4, noMark: true, shadow: false });
+      else { const e = seg(t, T.sale, T.sale + .55); if (e < 1 && typeof luchador === 'function' && Q.CZ - CAM.z > 60) luchador(put_, 'becario', { blink: true }, lerp(Q.CX[4], -58, e), hop(e, 46) + 30 * e, Q.CZ + 6, { rot: e * PI / 2, noMark: true, shadow: false });
         const quieto = !RA.mueve, hacia = t < S.miflor - .3 ? 200 : miranP ? 700 : t < T.retira ? (en(S.baja, T.retira) ? 430 : 140) : RA.x + (RA.dir || 1) * 50;
         conVecTN(put_, t, 'ramiro', ramTP(t, { wide: miranP, step: RA.mueve ? Math.floor(t * 9) % 2 : 0 }), RA.x, RA.z, { y: t < T.sale + .35 ? hop(seg(t, T.sale, T.sale + .35), 22) : RA.mueve ? Math.abs(Math.sin(t * 16)) * 1.5 : 0, flip: quieto ? conMiraTN('ramiro', RA.x, hacia) : RA.dir < 0 }); }
       /* Lina, Alba y Dúplex */
@@ -215,7 +222,7 @@ function sceneConservaTN(t) { T_TP = t; SOL.on = 0; const S = TNCOP, Q = CON_TN,
         conLinaTN(put_, t, li, LI.x, LI.z, { y: (LI.mueve ? Math.abs(Math.sin(t * 13)) * 2 : 0) + conBoteTN(t, tEntran - .28, 10, .3) + conBoteTN(t, S.enchufe + .1, 6), flip: lf });
         const af = AL.mueve ? AL.dir > 0 : t < S.miflor ? false : t < T.retira ? false : true;
         conAlbaTN(put_, t, { wide: en(S.caja - .4, tEntran + 1.4) || miranP, sad: en(S.marchita - .2, T.retira), ...(AL.mueve ? andarTP(t, .16) : {}) }, AL.x, AL.z, { y: (AL.mueve ? Math.abs(Math.sin(t * 11)) * 1.6 : 0) + conBoteTN(t, tEntran - .2, 8, .3), flip: af });
-        if (DU.z - CAM.z > 60) duplexTN(put_, t, DU.x, DU.z, { flip: DU.mueve ? DU.dir > 0 : t < tEntran + 1.6 ? false : true, y: conBoteTN(t, tEntran - .12, 5, .3) }); }
+        if (DU.z - CAM.z > 60) duplexTN(put_, t, DU.x, DU.z, { flip: DU.mueve ? DU.dir > 0 : t < tEntran + 1.6 ? false : true, back: false, y: conBoteTN(t, tEntran - .12, 5, .3) }); }
       /* Dirección, en la puerta, a contraluz */
       if (copX < PU[0] + 30 && PU[1] - CAM.z > 60) copiaTN(put_, t, copX, PU[1], { flip: true, anda: t < T.tacs[NT - 1] + .04 || t > T.entra[0] - .56 ? 1 : 0, fase: faseC, encima: (g, w, h) => { g.fillStyle = 'rgba(10,12,26,.5)'; g.fillRect(-w / 2, -h, w, h); } });
       /* los golpes, por delante de todo */
@@ -223,7 +230,7 @@ function sceneConservaTN(t) { T_TP = t; SOL.on = 0; const S = TNCOP, Q = CON_TN,
         ono('¡CLIC!', t, T.enciende, PX + 86, 98, PZ - 34, '#ffb0a0', .45); ono('¡DING!', t, T.piloto, PX + 94, 112, PZ - 34, '#90f0a8', .6); ono('¡PLAF!', t, T.tumba, PX - 150, 112, PZ - 12, '#e8ecf4', .5);
         T.mueve.forEach(([a], i) => { if (i < 2) ono('fss, fss', t, a + .05, lerp(Q.CX[i], Q.CX[i + 1], .5), 74, Q.CZ - 4, '#e8d8b0', .65); });
         ono('...', t, T.patada + 1.0, PX + 60, 118, PZ - 34, '#c8ccd8', .9); ono('plic', t, T.florSale + .42, PX + 150, 100, PZ - 14, '#e8f2ff', .6);
-        T.tacs.forEach((h, k) => ono(k < 3 ? 'tac' : '¡TAC!', t, h, 690 - (5 - k) * 6, 40 + k * 4, 344, '#e8ecf4', .42)); });
+        T.tacs.forEach((h, k) => ono(k < 3 ? 'tac' : '¡TAC!', t, h, 690 - (5 - k) * 6, 40 + k * 4, 344, '#e8ecf4', Math.min(.42, S.END - h - .04))); });
     } });
   postFx(t, { tone: Q.TONO, vig: Q.VIG });
   /* la caja de diálogo: arriba, menos con la bocina y en el plano de la cinta */
@@ -232,10 +239,17 @@ function sceneConservaTN(t) { T_TP = t; SOL.on = 0; const S = TNCOP, Q = CON_TN,
 
 /* =====================================================================
    AL ARCHIVO · la misma copistería, un instante después de «Ese no soy yo»
+   Planos: Ramiro de rodillas y la Copia; por la derecha entran dos becarios con una caja (¡POM!) y una lista que no se acaba (la tira de
+   papel se pierde por donde han venido) · la bocina · los dos Ramiros · «Vale el compulsado»: ella · «El original...»: él y su sombrero ·
+   «...al archivo»: la caja (ARCHIVO · R. LAGOS (ORIGINAL) · TALLA 46) · los becarios · la caja y Ramiro, para comparar tallas · los que
+   miran: «¡No es un papel!» · «En Rejilla todo es un papel.» · Dúplex cruza por delante de todos · Dúplex (delante), Blas, y detrás Ramiro
+   y la Copia · «...¿Cómo?» · la lista, hoja a hoja; la Copia mira · todos esperan · «No consta.» · «Lo que no consta...» · «...se expulsa.»
+   (¡PAM!; cierran la caja, vacía, y se la llevan) · todos: «Es lo mejor que sé hacer...»; detrás, Lina recoge la fedora · Ramiro: le cae
+   el sombrero (plop), se levanta: «Expulsado.» · la Copia, mismo encuadre en espejo: «Expulsado.» · se da la vuelta y se va: tac, tac, tac.
    ===================================================================== */
 /* quién está dónde (además de TNV.DUE.RF y CF, y de TNV.MIRAN): B1 (el de la lista) y B2 (el blanco), a los lados de la CAJA; DUP, el paso al
-   frente de Madame Dúplex (por delante de los que miran, para que no la tapen: entre los becarios y Ramiro); LINA, desde donde le pone el sombrero */
-const ARC_TN = { CAJA: [250, 470], B1: [160, 495], B2: [340, 495], DUP: [-60, 300], LINA: [-150, 600], LINA2: [-172, 600] };
+   frente de Madame Dúplex (por delante de los que miran, para que no la tapen: entre los becarios y Ramiro); LINA, desde donde le echa el sombrero */
+const ARC_TN = { CAJA: [250, 470], B1: [160, 495], B2: [340, 495], DUP: [-60, 300], LINA: [-172, 600] };
 let ARC_T_TN = null;
 function arcTiemposTN() { if (ARC_T_TN) return ARC_T_TN; const R = TNARC, q = conSonTN('tac', .6), h0 = R.buscan + .2, G2 = conSonTN('golpe2', null);
   return ARC_T_TN = { q, pasos: conSonTN('pasosArc', R.llegan + .1), posa: conSonTN('cajaPosa', R.llegan + 1.9), abre: conSonTN('cajaAbre', R.talla + .2), hojas: conSonTN('hojas', [0, .45, .9, 1.35, 1.8, 2.25].map(d => h0 + d)),
@@ -243,14 +257,14 @@ function arcTiemposTN() { if (ARC_T_TN) return ARC_T_TN; const R = TNARC, q = co
     foliosT0: G2 ? G2.cae : TNDUE.golpe2 + 4.27 }; }
 /* la sala, tal como la deja el duelo: dueSalaTN(t, dueRestosTN()) si está; si no, lo mismo con conSalaTN */
 function arcSalaTN(t, o = {}) { if (typeof dueSalaTN === 'function' && typeof dueRestosTN === 'function') return dueSalaTN(t, { ...dueRestosTN(), miran: false, calor: .35, ...o });
-  conSalaTN(t, { enchufe: 1, garrafa: false, garrafaSuelo: [262, 14, 652, PI / 2], pale: 1, foliosT0: arcTiemposTN().foliosT0, charco: { crece: 1, ondas: 0 }, sombrero: [-78, 0, 655, .12], calor: .35, ...o }); }
+  conSalaTN(t, { enchufe: 1, garrafa: false, garrafaSuelo: [345, 14, 700, PI / 2], pale: 1, foliosT0: arcTiemposTN().foliosT0, charco: { crece: 1, ondas: 0 }, sombrero: [-85, 0, 560, .12], calor: .35, ...o }); }
 /* LA LISTA NO SE ACABA: la tira de papel continuo que cuelga del portapapeles sigue por la moqueta y se pierde por donde han venido.
    pts = [[x, z]…]: por dónde va; pliegues cada 28 cm, con sus bandas verdes */
 function arcTiraTN(pts) { const w = 9.3; for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0) || 1, n = Math.max(1, Math.round(L / 28)), nx = -(z1 - z0) / L * w, nz = (x1 - x0) / L * w;
     for (let k = 0; k < n; k++) { const P_ = u => [lerp(x0, x1, (k + u) / n), lerp(z0, z1, (k + u) / n)], Qd = (u0, u1, y, col) => { const [ax, az] = P_(u0), [bx, bz] = P_(u1); if (Math.min(az, bz) - 12 - CAM.z < 30) return; const P = poly3([[ax - nx, y, az - nz], [bx - nx, y, bz - nz], [bx + nx, y, bz + nz], [ax + nx, y, az + nz]]); if (P) { ctx.fillStyle = col; ctx.fill(P); } };
       Qd(0, 1, -.7, (k + i) % 2 ? 'rgb(238,240,234)' : 'rgb(250,250,246)'); Qd(.12, .3, -.75, 'rgba(132,190,160,.34)'); Qd(.44, .62, -.75, 'rgba(132,190,160,.34)'); Qd(.76, .94, -.75, 'rgba(132,190,160,.34)'); Qd(.97, 1, -.75, 'rgba(60,62,80,.22)'); } } }
 function sceneArchivoTN(t) { T_TP = t; SOL.on = 0; const S = TNARC, Q = ARC_TN, T = arcTiemposTN(), A = S.A, V = TNV, M = V.MIRAN, [rx, rz] = V.DUE.RF, [kx0, kz] = V.DUE.CF, en = (a, b) => t >= a && t < b;
-  const SOMB = (typeof DUE_TN !== 'undefined' && DUE_TN.SOMB) || [-78, 0, 655, .12], TONO = (typeof DUE_TN !== 'undefined' && DUE_TN.TONO) || CON_TN.TONO;
+  const SOMB = (typeof DUE_TN !== 'undefined' && DUE_TN.SOMB) || [-85, 0, 560, .12], TONO = (typeof DUE_TN !== 'undefined' && DUE_TN.TONO) || CON_TN.TONO;
   /* ----- los dos becarios: entran con la caja en vilo, la posan, la abren; buscan en la lista; sellan; la cierran, vacía, y se la llevan ----- */
   const tVan = S.lomejor + .5, dxIn = 500 * Math.pow(1 - seg(t, A - .1, T.posa - .15), 1.3), dxOut = 620 * Math.pow(seg(t, tVan, tVan + 3.0), 1.4), bdx = dxIn + dxOut, bAnda = (dxIn > 1 && t < T.posa - .15) || en(tVan, tVan + 3.0), enVilo = t < T.posa ? 1 - seg(t, T.posa - .22, T.posa) : sm(seg(t, tVan - .35, tVan));
   const abierta = sm(seg(t, T.abre, T.abre + .5)) * (1 - sm(seg(t, T.cierra - .12, T.cierra + .2))), hoja = T.hojas.reduce((n, h) => n + sm(seg(t, h, h + .4)), 0), buscando = en(T.hojas[0] - .3, S.noconsta - .1), sello = en(T.expulsa - .2, T.expulsa + .5);
@@ -258,12 +272,12 @@ function sceneArchivoTN(t) { T_TP = t; SOL.on = 0; const S = TNARC, Q = ARC_TN, 
     b2f = { wide: en(S.como - .1, S.constarE), happy: t >= S.seexpulsaE, blink: blinkAt(t, 6), ...(bAnda ? andarTP(t + .08, .15) : {}) };
   const b1y = (bAnda ? Math.abs(Math.sin(t * 12)) * 1.6 : 0) + (en(S.lopone + 1.9, S.loponeE + .2) ? -3 * Math.sin(seg(t, S.lopone + 1.9, S.loponeE + .2) * PI) : 0) + conBoteTN(t, S.como, 6) + conBoteTN(t, T.expulsa - .12, 8, .3),
     b2y = (bAnda ? Math.abs(Math.sin(t * 12 + 1)) * 1.6 : 0) + conBoteTN(t, T.abre - .05, 6, .3) + conBoteTN(t, S.como + .08, 5);
-  const seVan = t >= tVan, bFlip = seVan, b2Flip = seVan || en(S.duplex + 1.2, tVan) ? seVan : false;
+  const seVan = t >= tVan, bFlip = seVan;
   /* ----- Madame Dúplex: con los que miran; un paso al frente; mira a Ramiro ----- */
   const DU = rutaCB(t, [[S.duplex + .15, ...M.duplex], [S.duplex + .55, -400, 300], [S.duplex + 1.8, ...Q.DUP]]);
   /* ----- Lina: «¡No es un papel!»; recoge la fedora del suelo y se la pone ----- */
   const tL0 = S.lomejor + .25, tCoge = T.sombrero - 1.0, tLanza = T.sombrero - .22;
-  const LI = rutaCB(t, [[tL0, ...M.lina], [tL0 + 1.1, -205, 520], [tCoge, SOMB[0] - 38, SOMB[2] - 8], [tLanza - .15, ...Q.LINA], [T.sombrero + .05, ...Q.LINA], [T.sombrero + .3, ...Q.LINA2]]);
+  const LI = rutaCB(t, [[tL0, ...M.lina], [tL0 + 1.1, -205, 520], [tCoge, SOMB[0] - 38, SOMB[2] - 8], [tLanza - .15, ...Q.LINA]]);
   const grito = en(S.noespapel - .1, S.noespapelE + .25), enSuelo = t < tCoge, enMano = en(tCoge, tLanza), vuela = en(tLanza, T.sombrero), puesto = t >= T.sombrero;
   /* ----- Ramiro: rodilla en tierra, sin sombrero, sin resuello; oye su nombre; se levanta con el sombrero puesto ----- */
   const can = lerp(1, .45, seg(t, A + 2, S.duplex)) * (1 - .6 * seg(t, T.sombrero, T.sombrero + 1)), enPie = sm(seg(t, T.sombrero + .1, T.sombrero + .4)), miraArr = en(S.circular2 + 2.2, S.circular2E) || en(S.archivo + 1.9, S.archivoE);
@@ -273,21 +287,21 @@ function sceneArchivoTN(t) { T_TP = t; SOL.on = 0; const S = TNARC, Q = ARC_TN, 
   /* ----- las cámaras ----- */
   const cam = conCamTN, centro = cam(150, 560, 3.25, 300, { d: 420, alt: 80 }), boc = cEnc(CON_TN.BOC[0] - 8, CON_TN.BOC[2], 6.0, -CON_TN.BOC[1] + 6, 0, 420, -200), dosR = cam(15, 610, 5.4, 330, { d: 250, alt: 45 }),
     copCU = cam(kx0 + 15, kz, 9, 400, { d: 170, alt: 40 }), ramCU = cam(rx - 12, rz, 9, 400, { d: 170, alt: 36 }), cajaCU = cam(Q.CAJA[0] - 10, Q.CAJA[1] - 26, 6.6, 330, { d: 300, alt: 40 }), becs = cam(250, 485, 5, 330, { d: 330, alt: 55 }),
-    talla = cam(150, 540, 3.2, 300, { d: 380, alt: 60 }), miran = cam(-332, 340, 4.5, 330, { d: 330, alt: 62 }), dupM = cEncXCB(Q.DUP[0], Q.DUP[1], 6.0, 0, 430, 70, Q.DUP[1] - 320, -70), dupW = cEncXCB(-150, 320, 3.6, 0, 380, -100, -20, -80),
-    listaC = cam(Q.B1[0] - 8, Q.B1[1], 8.5, 380, { d: 300, alt: 40 }), hatC = cam(-110, 605, 6.2, 330, { d: 245, alt: 45 }), ramX = cam(rx - 10, rz, 11, 420, { d: 250, alt: 30 }), copX = cam(kx0 + 10, kz, 11, 420, { d: 250, alt: 30 }),
+    talla = cam(150, 540, 3.2, 300, { d: 380, alt: 60 }), miran = cam(-332, 340, 4.5, 330, { d: 330, alt: 62 }), dupM = cEncXCB(Q.DUP[0], Q.DUP[1], 6.0, 0, 430, 70, Q.DUP[1] - 320, -70), dupW = cam(-265, 330, 3.45, 380, { d: 330, alt: 80 }), dupG = cEncXCB(Q.DUP[0], Q.DUP[1], 4.3, 0, 400, 180, Q.DUP[1] - 320, -70),
+    listaC = cam(Q.B1[0] - 8, Q.B1[1], 8.5, 380, { d: 300, alt: 40 }), ramX = cam(rx - 10, rz, 11, 420, { d: 250, alt: 30 }), copX = cam(kx0 + 10, kz, 11, 420, { d: 250, alt: 30 }),
     seVaC = cam(15, 610, 3.9, 300, { d: 250, alt: 55 });
-  const c = { dos: S.circular2 + 2.3, orig: S.archivo + 1.95, caja: S.archivo + 3.1, hat: S.lomejorE - .12, espera: T.hojas[3] - .05, va: S.ecoexpE + .08 };
+  const c = { dos: S.circular2 + 2.3, orig: S.archivo + 1.95, caja: S.archivo + 3.1, hat: S.lomejorE - .02, espera: T.hojas[3] - .05, va: S.ecoexpE + .08 };
   camSet(planoTP(t, [[A, torLentoMN(centro, A, S.circular2, 1.05)], [S.circular2 - .12, torLentoMN(boc, S.circular2, c.dos, 1.05)], [c.dos, torLentoMN(dosR, c.dos, S.circular2E, 1.05)], [S.archivo - .15, torLentoMN(copCU, S.archivo, c.orig, 1.05)],
     [c.orig, torLentoMN(ramCU, c.orig, c.caja, 1.04)], [c.caja, torLentoMN(cajaCU, c.caja, S.lopone, 1.05)], [S.lopone - .12, torLentoMN(becs, S.lopone, S.loponeE, 1.04)], [S.talla - .12, torLentoMN(talla, S.talla, S.tallaE, 1.06)],
-    [S.noespapel - .15, miran], [S.todopapel - .15, torLentoMN(becs, S.todopapel, S.todopapelE, 1.05)], [S.duplex - .05, t2 => camKeys(t2, [[S.duplex + .1, miran], [S.duplex + 1.7, dupW]])],
-    [S.consta - .15, torLentoMN(dupM, S.consta, S.constaE, 1.04)], [S.como - .12, becs], [S.constar - .12, torLentoMN(dupM, S.constar, S.constarE, 1.06)], [S.buscan - .05, torLentoMN(listaC, S.buscan, c.espera, 1.05)], [c.espera, torLentoMN(centro, c.espera, S.noconsta, 1.04)],
+    [S.noespapel - .15, miran], [S.todopapel - .15, torLentoMN(becs, S.todopapel, S.todopapelE, 1.05)], [S.duplex - .05, dupW],
+    [S.duplex + 1.45, torLentoMN(dupM, S.consta, S.constaE, 1.04)], [S.como - .12, becs], [S.constar - .12, torLentoMN(dupM, S.constar, S.constarE, 1.06)], [S.buscan - .05, torLentoMN(listaC, S.buscan, c.espera, 1.05)], [c.espera, torLentoMN(centro, c.espera, S.noconsta, 1.04)],
     [S.noconsta - .12, torLentoMN(becs, S.noconsta, S.noconstaE, 1.04)], [S.loqueno - .12, torLentoMN(dupM, S.loqueno, S.loquenoE, 1.05)], [S.seexpulsa - .12, torLentoMN(becs, S.seexpulsa, S.seexpulsaE, 1.05)],
-    [S.lomejor - .12, torLentoMN(dupM, S.lomejor, c.hat, 1.05)], [c.hat, hatC], [S.expulsado - .1, torLentoMN(ramX, S.expulsado, S.expulsadoE, 1.03)], [S.ecoexp - .15, torLentoMN(copX, S.ecoexp, S.ecoexpE, 1.03)], [c.va, seVaC]]));
+    [S.lomejor - .12, dupG], [c.hat, torLentoMN(ramX, c.hat, S.expulsadoE, 1.04)], [S.ecoexp - .15, torLentoMN(copX, S.ecoexp, S.ecoexpE, 1.03)], [c.va, seVaC]]));
   const suena = Math.max(conMegaTN(t, S.circular2, S.circular2E), conMegaTN(t, S.archivo, S.archivoE));
   fill('#000');
   arcSalaTN(t, { sombrero: enSuelo ? SOMB : null, items: put_ => { conBocinaTN(put_, t, suena);
     /* Ramiro */
-    { const o = { p: enPie > .5 ? 'stand' : 'crouch', eye: rEye, hat: puesto ? 1 : 0, cansado: can, sy: 1 - .12 * Math.sin(enPie * PI) };
+    { const o = { p: enPie > .5 ? 'stand' : 'seiza', eye: rEye, hat: puesto ? 1 : 0, cansado: can, sy: 1 - .12 * Math.sin(enPie * PI) };
       if (typeof ramDueloTN === 'function') ramDueloTN(put_, t, rx, conBoteTN(t, T.sombrero, 3, .2), rz, o); else conVecTN(put_, t, 'ramiro', ramTP(t, { nohat: !puesto, sad: true }), rx, rz, {}); }
     /* la Copia */
     if (kz - CAM.z > 20) copiaTN(put_, t, kx, kz, { flip: !seVa, esquina: .15, anda: seVa && t < T.tacs[2] + .04 ? 1 : 0, fase: faseC, brillo: en(S.archivo - .3, S.archivo + 1.6) ? seg(t, S.archivo + .1, S.archivo + 1.3) : undefined, f: { quack: hablaTP('copia', t) } });
@@ -297,10 +311,10 @@ function sceneArchivoTN(t) { T_TP = t; SOL.on = 0; const S = TNARC, Q = ARC_TN, 
       conVecTN(put_, t, 'becario', b1f, X1, z1, { y: b1y, flip: bFlip, after: () => { if (typeof lunAdornoMN === 'function') lunAdornoMN('becario', b1f, X1, b1y, z1, 'bufanda', 2);
         if (typeof listaTN === 'function') listaTN(X1 + lado * 24, b1y + 34 + (buscando ? 3 : 0), lz_, 1, { hoja, rot: lado * -.06 });
         if (sello && typeof ssSello === 'function') ssSello(X1 + lado * 24, b1y + 50, lz_ - 1, clamp((t - T.expulsa + .2) / .4)); } });
-      conVecTN(put_, t, 'becarioA', b2f, X2, z2, { y: b2y, flip: b2Flip, after: () => { if (typeof lunAdornoMN === 'function') lunAdornoMN('becarioA', b2f, X2, b2y, z2, 'flor', 1); } });
+      conVecTN(put_, t, 'becarioA', b2f, X2, z2, { y: b2y, flip: bFlip, after: () => { if (typeof lunAdornoMN === 'function') lunAdornoMN('becarioA', b2f, X2, b2y, z2, 'flor', 1); } });
       if (bz - 26 - CAM.z > 30) put_(bz - 26, () => { if (typeof cajaArchivoTN === 'function') cajaArchivoTN(t, bx + bdx, bz, { abierta, y: 16 * enVilo + (bAnda ? Math.abs(Math.sin(t * 12 + .5)) * 1.5 : 0) }); else if (typeof cajaArchivo === 'function') cajaArchivo(t, bx + bdx, 16 * enVilo, bz); }); }
     /* los que miran: Dúplex (que da un paso al frente), Lina, Alba y Blas con su flor */
-    if (DU.z - CAM.z > 60) duplexTN(put_, t, DU.x, DU.z, { flip: true, y: conBoteTN(t, S.duplex + .1, 5, .3), f: t < S.duplex ? {} : { happy: !en(S.lomejor - .2, S.END) } });
+    if (DU.z - CAM.z > 60) duplexTN(put_, t, DU.x, DU.z, { flip: true, back: false, y: conBoteTN(t, S.duplex + .1, 5, .3), f: t < S.duplex ? {} : t < S.lomejor - .2 ? { happy: true } : { sad: true } });
     { const lf = LI.mueve ? LI.dir > 0 : true, ly = (LI.mueve ? Math.abs(Math.sin(t * 12)) * 2 : 0) + (grito ? 10 * Math.abs(Math.sin((t - S.noespapel + .1) * 9)) : 0) + conBoteTN(t, tCoge, 8, .3) + conBoteTN(t, tLanza, 12, .3);
       conLinaTN(put_, t, { angry: grito || en(S.todopapel, S.duplex), sad: t < S.noespapel - .1 || en(S.duplex, S.consta), wide: en(S.consta, S.loqueno), happy: en(S.seexpulsaE, tL0), ...(LI.mueve ? andarTP(t, .14) : {}) }, LI.x, LI.z, { y: ly, flip: lf, paraguas: grito ? .9 : undefined,
         after: () => { if (enMano && typeof sombreroTN === 'function') sombreroTN(LI.x + 16, ly + 31, LI.z - 2, -.2); } });

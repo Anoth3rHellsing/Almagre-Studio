@@ -77,7 +77,7 @@ function umbCopiaTN(t, T) { const Q = UMB_TN, n = T.tacsExp.length, s0 = T.tacsS
 function sceneUmbralTN(t) { T_TP = t; SOL.on = 0; const S = TNEXP, Q = UMB_TN, T = finSonTN(), A = S.A, P = umbPuntosTN(), BOC = MNV.BOCINA;
   /* ----- quién hace qué ----- */
   /* Ramiro, de dentro al umbral: pasa bajo el arco justo cuando pita */
-  const [rx, rz, rAnda] = finRutaTN(Q.RAMR, [A - .9, A + .6, A + 1.7, T.arco, T.arco + 1.1], t), fuera = t >= T.arco;
+  const [rx, rz, rAnda] = finRutaTN(Q.RAMR, [A - .9, A + .6, A + 1.7, T.arco, T.arco + 1.1], t);
   const [ax, az, aAnda] = finRutaTN([Q.BA0, Q.BA], [A - .2, A + 1.3], t), [bx, bz, bAnda] = finRutaTN([Q.BB0, Q.BB], [A, A + 1.5], t);
   /* Don Próspero: espera a un lado, apoyado en su paraguas, y se acerca a saltitos en cuanto pita el arco */
   const pu = sm(seg(t, T.arco + .5, T.arco + 1.9)), px = lerp(Q.PRO0[0], Q.PRO[0], pu), pz = lerp(Q.PRO0[1], Q.PRO[1], pu), pAnda = pu > 0 && pu < 1, py = pAnda ? Math.abs(Math.sin((t - T.arco) * 11)) * 4 : win(t, S.umbral, S.umbral + .3) ? Math.sin((t - S.umbral) / .3 * PI) * 5 : 0;
@@ -95,7 +95,7 @@ function sceneUmbralTN(t) { T_TP = t; SOL.on = 0; const S = TNEXP, Q = UMB_TN, T
   const miraTrio = t < S.blas + 1 ? -100 : t < S.preg - .2 ? C.x : t < S.triplicado - .2 ? BOC.x + 200 : t < S.porque - .2 ? C.x : t < s0 ? C.x : t < S.seguid - .3 ? 420 : -300,
     colaMira = t >= S.porque - .2 ? (t < S.eco1 - .2 ? Q.BLA[0] : t < S.pq1 ? C.x : t < T.atasco[0] ? null : t < a0 ? C.x : Q.BLA[0]) : t < T.arco + .4 ? 0 : null;
   /* ----- las cámaras ----- */
-  const gen0 = cEncXCB(70, 450, 2.25, -70, 190, 70, -200, -125), arcoC = cEncXCB(-10, 520, 3.5, -112, 0, -10, 110, -25), dos = finCamTN(10, 385, 5.2, 385, { alt: 34, dx: -54 }), proM = finCamTN(70, 380, 6.2, 400, { alt: 38, sx: 40, dx: -110 }),
+  const gen0 = cEncXCB(70, 450, 2.25, -70, 190, 70, -200, -125), arcoC = cEncXCB(-10, 520, 3.5, -112, 0, -10, 110, -25), dos = finCamTN(10, 385, 5.2, 385, { alt: 34, dx: -54 }), proM = finCamTN(70, 380, 6.2, 400, { alt: 38, sx: 40, dx: -60 }),
     ramCU = finCamTN(-50, 390, 9, 330, { alt: 28, sx: 200 }), dosB = finCamTN(10, 385, 4.3, 400, { alt: 44, d: 430, dx: -54 }),
     genI = cEncXCB(20, 600, 1.5, -80, 70, 150, -300, -330), blaM = finCamTN(150, 650, 5.4, 330, { dx: 150, d: 390, alt: 60 }), megaC = finCamTN(265, 660, 4.2, 345, { dx: 110, d: 410, alt: 62 }),
     blaQ = finCamTN(150, 650, 6, 205, { dx: 130, d: 360, alt: 56, sx: -110 }), grupo = finCamTN(318, 700, 3.6, 270, { dx: 90, d: 450, alt: 78 }), copM = finCamTN(480, 800, 6, 215, { dx: 80, d: 380, alt: 52 }),
@@ -113,13 +113,13 @@ function sceneUmbralTN(t) { T_TP = t; SOL.on = 0; const S = TNEXP, Q = UMB_TN, T
     put_(VE.ARCO.z - 1, () => { if (typeof arcoDuplicadoTN === 'function') arcoDuplicadoTN(t, arcoK, { txt: arcoTxt }); else if (typeof arcoRojoSV === 'function') arcoRojoSV(t, arcoK); });
     if (typeof plastiTarjetasTN === 'function') put_(MNV.RELOJ.z - 31, () => plastiTarjetasTN(t, TNV.PLASTI.x, TNV.PLASTI.z, {}));
     /* la fila */
-    umbColaTN(put_, t, { mira: colaMira, f: i => (hayQ ? { wide: !todos || t < tOla + 4 } : {}), bote: i => todos ? 0 : 0 });
+    umbColaTN(put_, t, { mira: colaMira, f: () => (hayQ ? { wide: !todos || t < tOla + 4 } : {}) });
     /* los dos de la escolta: se quedan a este lado del arco, mirándolo irse */
     { const fa = { sad: t < S.blas, wide: t >= tQC && t < tQ2 + .6, ...(aAnda ? andarTP(t, .2) : {}) }, fb = { sad: t < S.blas, wide: t >= tQC && t < tQ1 + .6, ...(bAnda ? andarTP(t + .1, .2) : {}) }, hacia = t < S.blas ? 0 : t < S.pq1 - .3 ? (hayQ ? (t < S.eco1 - .2 ? Q.BLA[0] : C.x) : 0) : C.x;
       vecTP(put_, t, 'becarioA', fa, ax, az, { y: aAnda ? Math.abs(Math.sin(t * 10)) * 1.5 : win(t, tQ2 - .1, tQ2 + .25) ? Math.sin((t - tQ2 + .1) / .35 * PI) * 5 : 0, flip: finMiraTN('becarioA', ax, hacia) });
       vecTP(put_, t, 'becario', fb, bx, bz, { y: bAnda ? Math.abs(Math.sin(t * 10 + 1)) * 1.5 : win(t, tQ1 - .1, tQ1 + .25) ? Math.sin((t - tQ1 + .1) / .35 * PI) * 5 : 0, flip: finMiraTN('becario', bx, hacia) }); }
     /* Ramiro (gabardina y sombrero, otra vez) y Don Próspero, con su paraguas de bastón */
-    vecTP(put_, t, 'ramiro', ramTP(t, { sad: t < S.lopeor, ...(rAnda ? waddle(t) : {}) }), rx, rz, { flip: !fuera ? false : t < T.arco + 1.1 ? false : t < S.blas ? false : false, y: rAnda ? Math.abs(Math.sin(t * 12)) * 1.2 : 0 });
+    vecTP(put_, t, 'ramiro', ramTP(t, { sad: t < S.lopeor, ...(rAnda ? waddle(t) : {}) }), rx, rz, { flip: false, y: rAnda ? Math.abs(Math.sin(t * 12)) * 1.2 : 0 });
     vecTP(put_, t, 'prospero', { happy: !win(t, S.austed - .1, S.duplicadoE + .1), ...(pAnda ? andarTP(t, .16) : {}) }, px, pz, { y: py, flip: t >= T.arco + .3, after: () => { if (typeof paraguasTN === 'function' && pz - CAM.z > 30) paraguasTN(px + 50, py + 74 * 1.15, pz - 2, 1.15, { abierto: 0, rot: PI + (pAnda ? Math.sin(t * 11) * .08 : 0), gotas: false }); } });
     /* los de dentro: Blas, con su flor plastificada en la mano; Alba; Lina */
     { const [x, z] = Q.BLA, bote = win(t, S.porque + 1.15, S.porque + 1.45) ? Math.sin((t - S.porque - 1.15) / .3 * PI) * 5 : 0, mira = t >= S.tengo - .2 ? -400 : t >= S.nocontesta - .2 && t < S.solocopia ? Q.ALB[0] : miraTrio;
@@ -140,6 +140,8 @@ function sceneUmbralTN(t) { T_TP = t; SOL.on = 0; const S = TNEXP, Q = UMB_TN, T
   /* los golpes, pegados a su sitio */
   if (t >= T.arco && t < T.arco + .7) ono('¡PIII!', t, T.arco, 150, 150, 500, '#ff7a6a', .7); if (t >= T.arco2 && t < T.arco2 + .6) ono('¡PIII!', t, T.arco2, 150, 150, 500, '#ff7a6a', .6);
   { const L = t < s0 - T.q ? T.tacsExp : T.tacsSeVa; for (const c of L) if (t >= c && t < c + .4) ono('TAC', t, c, C.x + (C.seva ? 44 : -60), 10, C.z - 4, '#dfe4ee', .4); if (t >= T.tacVuelve && t < T.tacVuelve + .4) ono('TAC', t, T.tacVuelve, C.x - 60, 10, C.z - 4, '#dfe4ee', .4); }
+  /* la megafonía, atascada: cada «por...» sale de la bocina */
+  { const pulsos = []; for (let c = S.porpor + 1.3; c < S.porporE - .2; c += .92) pulsos.push(c); for (let c = tAt; c < T.atasco[1] - .1; c += .4) pulsos.push(c); for (const c of pulsos) if (t >= c && t < c + .38) ono('por...', t, c, BOC.x - 6, BOC.y - 34, BOC.z - 6, '#c2cadc', .38); }
   postFx(t, { tone: [230, 234, 242], vig: .42 });
   finCajaTN(abajo); if (t < S.umbral - .2) POS.megafonia = 0; if (habla) POS.megafonia = H;
   fadeTo('#000', 1 - seg(t, A, A + .6)); if (t > S.END - .8) fadeTo('#000', seg(t, S.END - .8, S.END - .08)); }
@@ -218,7 +220,7 @@ function sceneLluviaTN(t) { T_TP = t; SOL.on = 0; const S = TNLLU, Q = LLU_TN, T
     /* Lina, bajo su paraguas rosa */
     finLinaTN(put_, t, { sad: t < S.charco, wide: win(t, T.chof - .3, T.chof + .9), happy: t >= S.cuac + .3 }, lx, lz, { abierto: true, flip: false, y: win(t, T.chof, T.chof + .25) ? Math.sin((t - T.chof) / .25 * PI) * 4 : 0 });
     /* Madame Dúplex (se gira sola para «Lo escribí yo») y Alba, a cubierto */
-    duplexTN(put_, t, dx, dz, { f: { sad: win(t, S.lema - .3, S.lobueno) }, flip: true });
+    duplexTN(put_, t, dx, dz, { f: { sad: win(t, S.lema - .3, S.lobueno) }, flip: !miraBus });
     finAlbaTN(put_, t, { sad: t < S.charco, wide: win(t, T.chof - .2, T.chof + 1), happy: win(t, S.cuac + .3, S.yahora - .2) }, ax, az, { flip: miraBus ? false : finMiraTN('b48', ax, t >= S.lema - .3 && t < S.charco ? dx : rx) });
     /* el siete: llega por la izquierda y para con el morro a la altura del portal */
     if (llegaBus && typeof ssBus === 'function') put_(Q.ZBUS, () => ssBus(t, busN - busL / 2, Q.ZBUS, { dir: 1, door, v: bu < 1 ? 500 : 0, lights: 1, inside: .55 }));
@@ -251,7 +253,7 @@ function finCajasTN(x, z, h) { if (z - 20 - CAM.z < 20) return; sombraContacto(x
 function finOficinaTN(t, T) { const S = TNFIN, Q = FIN_TN, A = S.A, [bx, bz] = Q.BEC, tA = T.agujero, ag = clamp((t - tA) / .18), pincha = sm(seg(t, tA - .5, tA - .04)) * (1 - .6 * sm(seg(t, tA + .5, tA + 1.1)));
   /* mira a un lado, al otro, y a la ventana */
   const mira = t < A + .75 ? 1 : t < A + 1.3 ? -1 : t < A + 1.75 ? 1 : 0, bote = win(t, tA, tA + .2) ? Math.sin((t - tA) / .2 * PI) * 3 : 0, by = Q.CAJA + bote, tiembla = t >= tA + .1 ? clamp((t - tA - .1) / .3) : 0;
-  const W1 = cEncXCB(-715, 1000, 3.1, -140, -40, -690, 560, -150), W2 = cEncXCB(-722, 1000, 6.2, -128, 10, -706, 640, -140), W2b = cEncXCB(Q.HX + 34, 1000, 13, -(Q.HY + 16), 0, Q.HX + 28, 760, -(Q.HY + 10)), W3 = cEncXCB(-548, 834, 6.4, -68, 0, -548, 500, -236);
+  const W1 = cEncXCB(-715, 1000, 3.1, -140, -40, -690, 560, -150), W2 = cEncXCB(-722, 1000, 6.2, -128, 10, -706, 640, -140), W2b = cEncXCB(Q.HX + 34, 1000, 13, -(Q.HY + 16), 0, Q.HX + 28, 760, -(Q.HY + 10)), W3 = cEncXCB(-518, 834, 6.4, -68, 0, -518, 500, -236);
   camSet(planoTP(t, [[A, finLentoTN(W1, A, tA - 1.15, 1.05)], [tA - 1.15, finLentoTN(W2, tA - 1.15, tA + .3, 1.05)], [tA + .3, finLentoTN(W2b, tA + .3, tA + 1.05, 1.08)], [tA + 1.05, finLentoTN(W3, tA + 1.05, S.cien, 1.05)]])); fill('#000');
   oficinaMN(t, { hour: 10.6, night: 0, sellan: 1, libres: [Q.MESA], mesa: (x, z) => { if (typeof fotoPlantaTN === 'function') fotoPlantaTN(x + 52, 56, z - 6, 1, {}); }, items: put_ => {
     put_(999.6, () => { if (typeof ventanaPlastTN === 'function') ventanaPlastTN(t, { agujero: ag, lluvia: 1, hx: Q.HX, hy: Q.HY, viento: .7 }); });
@@ -274,7 +276,7 @@ function finCienTN(t, T) { const S = TNFIN, Q = FIN_TN, [cx, cz] = Q.COP, [sx, s
     brillo = win(t, S.cien + 2.2, S.cien + 3) ? seg(t, S.cien + 2.2, S.cien + 3) : win(t, T.tic3 + .3, T.tic3 + 1.1) ? seg(t, T.tic3 + .3, T.tic3 + 1.1) : false, quieta = aprieta <= .001;
   /* ----- las cámaras ----- */
   const gen = cEnc(410, 760, 1.4, -92, 60, 168, -150), copM = cEncXCB(cx + 22, cz, 6.3, -28, 150, cx + 12, cz - 360, -46), dos = cEncXCB(cx - 68, cz, 3.3, -30, 190, cx - 43, cz - 550, -70), mesaC = cEncXCB(M.x - 14, M.z - 30, 4.7, M.top, 90, M.x - 14, 380, -168),
-    esqC = cEncXCB(cx + 30, cz, 11.5, -36, 40, cx + 16, cz - 290, -52), esqW = cEncXCB(cx + 24, cz, 9.2, -34, 90, cx + 12, cz - 300, -50), perfil = cEncXCB(cx + 12, cz, 6.8, 0, 205, cx - 4, cz - 380, -48), dosC = cEncXCB(cx - 44, cz, 4.7, 0, 215, cx - 34, cz - 480, -60);
+    esqC = cEncXCB(cx + 30, cz, 10.5, -30, 20, cx + 16, cz - 290, -52), esqW = cEncXCB(cx + 24, cz, 9.2, -34, 90, cx + 12, cz - 300, -50), perfil = cEncXCB(cx + 12, cz, 6.8, 0, 205, cx - 4, cz - 380, -48), dosC = cEncXCB(cx - 44, cz, 4.7, 0, 215, cx - 34, cz - 480, -60);
   const tI = T.orden + .55, cams = [[S.cien, finLentoTN(gen, S.cien, S.parte + .8, 1.07)], [S.parte + .8, finLentoTN(copM, S.parte + .8, S.parte + 4, 1.06)], [S.parte + 4, finLentoTN(dos, S.parte + 4, S.orden, 1.06)], [S.orden - .04, finLentoTN(mesaC, S.orden, S.esquina, 1.1)],
     [S.esquina - .04, finLentoTN(esqW, S.esquina, T.tic2, 1.03)], [T.tic2 - .25, finLentoTN(esqC, T.tic2 - .25, T.tic2 + .55, 1.06)], [T.tic2 + .52, finLentoTN(esqW, T.tic2 + .52, S.volvere, 1.05)], [S.volvere - .12, finLentoTN(perfil, S.volvere, S.volvereE, 1.04)], [S.cuec - .14, finLentoTN(dosC, S.cuec, S.cuecE, 1.05)]];
   camSet(planoTP(t, cams)); fill('#000');
@@ -291,7 +293,7 @@ function finCienTN(t, T) { const S = TNFIN, Q = FIN_TN, [cx, cz] = Q.COP, [sx, s
     if (typeof sillaDireccionMN === 'function') sillaDireccionMN(t, sx, sz, { giro: 2.05, dir: 1 });
     { const zm = (V.z0 + V.z1) / 2, p = PJ(V.x, -150, zm), s = PS(zm), k = Math.min(1, 1.5 / s); LGT(p[0], p[1], Math.min(640, 300 * s), '150,172,236', .22 * k); const c = PJ(cx + 6, -30, cz), sc = PS(cz); LGT(c[0], c[1], Math.min(300, 60 * sc), '200,214,255', .26 * Math.min(1, 2.4 / sc)); }
     if (t >= S.esquina - .1 && t < S.volvere && typeof calorTN === 'function') calorTN(t, Q.RAD[0] - 8, 60, Q.RAD[1] + 30, 1.1); } });
-  for (const c of [T.tic2, T.tic3]) if (t >= c && t < c + .4) { ono('¡tic!', t, c, cx + 44, 72, cz - 4, '#eef2ff', .4); if (typeof chispaGolpe === 'function') chispaGolpe(t, c, cx + 27, 56, cz - 2, '236,242,255'); }
+  for (const c of [T.tic2, T.tic3]) if (t >= c && t < c + .4) { ono('¡tic!', t, c, cx + 50, 64, cz - 4, '#eef2ff', .4); const e = (t - c) / .3; if (e < 1) { const p = PJ(cx + 27, -57, cz - 2), s = PS(cz); ctx.strokeStyle = `rgba(240,246,255,${.9 * (1 - e)})`; ctx.lineWidth = Math.max(1 / U, .7 * s); ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 5; i++) { const an = -1.5 + i * .5, r0 = (3 + e * 4) * s, r1 = (6 + e * 9) * s; ctx.moveTo(p[0] + Math.cos(an) * r0, p[1] + Math.sin(an) * r0); ctx.lineTo(p[0] + Math.cos(an) * r1, p[1] + Math.sin(an) * r1); } ctx.stroke(); } }
   postFx(t, { tone: [220, 216, 236], vig: .66 });
   /* la orden, a pantalla completa: entera, y luego la línea de la firma, vacía */
   { const a = pulsoTP(t, tI, S.esquina - .04, .18, .01); if (a > 0 && typeof ordenTonerPantTN === 'function') { const u = sm(seg(t, tI + .75, tI + 1.45)); finVeloTN(a * .66, '10,10,18');
