@@ -25,7 +25,7 @@
    o = {type, f, f2, q, vol, vol2 (el volumen al final del tramo sostenido), atk, rel, brown, dest} */
 function ruidoMN(at, dur, o) { const ac = AU.ac, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), atk = Math.min(o.atk ?? .05, dur * .8), rel = Math.min(o.rel ?? .2, dur - atk);
   s.buffer = o.brown ? AU.brown : AU.white; s.loop = true; f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f, at); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, at + dur); f.Q.value = o.q ?? 1;
-  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(o.vol, at + atk); g.gain.linearRampToValueAtTime(o.vol2 ?? o.vol, at + dur - rel); g.gain.linearRampToValueAtTime(0, at + dur);
+  g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(o.vol, at + atk); g.gain.linearRampToValueAtTime(o.vol2 ?? o.vol, at + dur - rel); g.gain.linearRampToValueAtTime(0, at + dur);
   s.connect(f); f.connect(g); g.connect(o.dest || AU.bS); s.start(at, hsh(at, 7) * 2); s.stop(at + dur + .05); }
 /* una cuerda pellizcada: triángulo que cae, su octava y el dedo */
 function pizzMN(n, at, v = 1, dur = .32) { const f = NT(n); tone(f, at, dur, .085 * v, 'triangle', null, AU.bM, .003); tone(f * 2, at, dur * .45, .02 * v, 'sine', null, AU.bM, .003);

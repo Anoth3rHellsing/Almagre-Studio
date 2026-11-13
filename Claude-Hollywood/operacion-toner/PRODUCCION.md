@@ -127,3 +127,12 @@ Si `python ../herramientas/capturas.py` no encuentra navegador, pásale `--chrom
 - **Flor:** `florTN(x + 20, 20, z − 2)` junto a Blas; `florPlastTN(x + 22, 28, z − 2)`. **Lista:** en la mano a `y ≈ 34` (`hoja` con decimales pasa la hoja). **Avión:** sobre una mesa, `{ posado: true }`. **Paraguas** (sin `t` en la firma): con Próspero `k = 1.25`, puño a `y ≈ 62`, `rot: -.5` para tenderlo; cerrado y de bastón, `abierto: 0, rot: Math.PI`. **Charco de la calle:** `charcoCalleTN(t, x, z, { refl: [reflDe('ramiro', f, x, 0, z, flip, 1)], chof: t0 })`. **Bocadillo:** la punta va en la coronilla (`y ≈ 60` para un becario).
 - **Radiador:** `radiadorTN(t, x, z, o)` va contra una pared lateral (`x` = la pared; `o.luz: .6` en sala a oscuras). **Orden:** `ordenTonerTN(x, 75, z, 1.6)` sobre la mesa del Club; `ordenTonerPantTN(t, { w: 1500, x: .34, y: -.42, mira: 1 })` para el plano de la línea de firma (devuelve `fx, fy, fw`).
 - **`fundaTN` / `fundaPantTN`** aceptan `dentro(g, w, h, cel)` para pintar lo que va dentro de la funda.
+
+### C · la música y el sonido (`src/65_musica.js`)
+- **`SON_TN` es la verdad de los instantes** (está al principio del archivo y se recalcula de las marcas). Las escenas dibujan contra ella, con guarda.
+- **En el duelo manda la rejilla**: `SON_TN.rejilla` es el uno del primer compás (negra 0,6 s, compás 2,4 s). Los golpes de Ramiro caen en el uno de un compás par, 1,45 s después de las marcas `golpe1`/`golpe2` y 2,09 s después de `tercera`; la vuelta de la Copia, 2,4 s exactos después de la ida. `golpeN: { ida, boing, scan: [a, b], vuelta, cae }`.
+- La flor sale en `florSale` (1,0 s después de la marca `flor`): sola, en el silencio de la patada.
+- La Copia se va al final de TNARC con `tacsArc` (sobre el fundido) y cruza el vestíbulo en TNEXP con los 19 `tacsExp`.
+- TNEXP lleva hilo musical bajo, para que en `atasco` se atasque con la megafonía.
+- La fotocopia del tema va a −12 (mi menor): por eso los dos temas pueden sonar juntos en el cartel.
+- `filmEventsTN()` devuelve sus eventos 70 µs tarde: los ruidos (`noiseHit`, `ruidoMN`) nacen con la ganancia a 1 y, si arrancan en una muestra entera, la primera muestra sale a todo volumen (de ahí el pico real por encima de 0 dBFS de los MP4 anteriores).
