@@ -50,4 +50,4 @@ Las miniaturas salen de `operacion-toner-miniaturas/` (`python build.py` y `node
 > #RamiroLagos #AlmagreStudios #Shorts #PixelArt #Animación #Fotocopia
 
 ## Cómo se renderizó
-PENDIENTE
+A 60 fps son 28 170 fotogramas, en una sola tarea (`--fps 60 --jobs 3`, 38 minutos en la máquina de la sesión, sin GPU, con otras pruebas corriendo a la vez). El MP4 salió a −15,5 LUFS con un pico real de −1,4 dBFS, y el short a −14,5 LUFS y −1,3 dBFS: ninguno necesitó retocar el audio. (El pico real por encima de 0 dBFS del episodio anterior era un clic de una muestra en los ruidos del motor: `noiseHit` nacía con la ganancia a 1. Corregido en `escenarios/src/17_audio.js`.)
