@@ -48,6 +48,20 @@ Reutilizados: el vestíbulo con el reloj y el arco; A.L.M.A.; la planta 30; la c
 - **El plástico:** el ñic del boli que resbala, el ¡BOING! del golpe que rebota, el ¡ÑIIIC! de la goma, el ¡tic! de la esquina.
 - **La lluvia** de Rejilla, y debajo, cuando Ramiro se moja, su tema de verdad, pequeño.
 
+## Lo que cambió al producir
+- **La Copia del duelo no cambia de postura: se reimprime.** Una barra de luz verde le recorre la cartulina («chuc») y el pato impreso pasa a la postura que acaba de ver; después la cartulina entera da ese golpe (de canto, girando sobre una esquina o como peonza). Cada intercambio tiene los mismos tres planos: perfil (el golpe de Ramiro, ¡BOING!), plano corto (la barra le imprime su golpe) y perfil (el mismo golpe de vuelta).
+- **El duelo lleva marcador de juego de lucha**: «RAMIRO LAGOS vs RAMIRO LAGOS». La barra de él baja con cada golpe devuelto; la de ella no se mueve. Se apaga en la esquina y vuelve, vacía, en la rodilla.
+- **En el duelo manda la música.** Los golpes de Ramiro caen en el uno de un compás par y la vuelta llega 2,4 s exactos después; las marcas del guion se movieron hasta 2 s para casar con la rejilla.
+- **Del agua a la grulla, Ramiro pelea a la derecha de la Copia** (el dispensador está a ese lado); la giratoria lo pasa por encima y la peonza la deja mirándolo. «La pared» contra la que ella se aprieta la esquina es el costado del dispensador.
+- **Antes de «Ese no soy yo», una barra más, sin sonido**: lo impreso vuelve al pato de pie.
+- **La caja de cartón corre pegada a la pared del fondo y solo cuando el operario no mira**; la patada al enchufe se ve por debajo de la bandeja, con la pata saliendo de la caja. La flor sale sola, en el silencio, un segundo después.
+- **En el archivo, Madame Dúplex da un paso al frente** y queda delante, con Ramiro y la Copia detrás; la lista de plantilla es una tira de papel continuo que se arrastra por la moqueta. Lina no le pone el sombrero: se lo lanza.
+- **En el umbral, los tres que se quedan dentro están a la derecha del arco**, no detrás. Los «¿Por qué?» de la cola son bocadillos con un «?» de color que salen en ola; el de la Copia es el mismo en gris. La megafonía se atasca en el plano general, con el «por...» pegado a la bocina.
+- **«Yo me mojo» es un plano frontal**, de pie en el charco con su reflejo; el cenital es el plano anterior. El charco es más grande que el de serie para que quepa el reflejo entero, en color.
+- **El becario del agujerito va subido a dos cajas de folios**: mide 56 cm y la ventana empieza a 110.
+- **A.L.M.A. va de madrugada** aunque sean las siete de la tarde: el decorado solo pinta lluvia en los cristales fuera del modo día. Ramiro está sin sombrero hasta que Rosa se lo da.
+- **Los títulos son la consola del tejado**: «OPERACIÓN TÓNER» se escribe letra a letra en la pantalla verde, con un papelito amarillo en el marco («una de Ramiro Lagos») y la línea «FIRMA DE DIRECCIÓN: ____» parpadeando.
+
 ## Para el futuro
 - La Copia sigue de jefa. La orden «Operación Tóner: copiar Almagre» está encima de la mesa de la planta 100, sin firmar.
 - Ramiro sabe dónde tiene la esquina, y que el calor la levanta. (En el horno de Brasa y Bruma vive Piloto.)

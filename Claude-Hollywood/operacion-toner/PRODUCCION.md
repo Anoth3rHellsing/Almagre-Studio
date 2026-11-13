@@ -162,3 +162,10 @@ Si `python ../herramientas/capturas.py` no encuentra navegador, pásale `--chrom
 - «Yo me mojo» es un plano frontal, de pie en el charco; el cenital es el anterior (el del reflejo).
 - El becario del agujero va subido a dos cajas de folios (mide 56 cm y la ventana empieza a 110).
 - Para inclinar la Copia contra el cristal se usa `copiaDueloTN` (`copiaTN` no admite `rot`).
+
+### E · la ventana, la conservación y el archivo (`src/52_planta50.js`)
+- Las tres escenas de la copistería usan el decorado del duelo (`dueSalaTN`, y `dueRestosTN()` en el archivo): el corte de `sceneConservaTN` a `sceneDueloTN` es la cámara `puerta` de F copiada (`puertaC`): 0 píxeles distintos en 201,61. Si se toca una, hay que tocar la otra.
+- `TNV.ARC` cambió: becarios en (160, 495) y (340, 495), caja en (250, 470); Dúplex da el paso al frente hasta (−60, 300) para quedar delante, con Ramiro y la Copia detrás.
+- El operario va en (−55, 725) (en `TNV.OPERARIO` lo tapaba el palé); la caja de Ramiro corre por z = 950 y solo se mueve en `SON_TN.cajaMueve`.
+- En la planta 30: caja (−735, 955), Alba (−625, 955), Lina (−450, 950); contestan los de las mesas (0, 840) y (300, 840).
+- Añadidos: la lista arrastra una tira de papel continuo (`arcTiraTN`); Lina lanza el sombrero en vez de ponérselo, para que «Expulsado.» quede limpio.
