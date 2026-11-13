@@ -136,3 +136,11 @@ Si `python ../herramientas/capturas.py` no encuentra navegador, pásale `--chrom
 - TNEXP lleva hilo musical bajo, para que en `atasco` se atasque con la megafonía.
 - La fotocopia del tema va a −12 (mi menor): por eso los dos temas pueden sonar juntos en el cartel.
 - `filmEventsTN()` devuelve sus eventos 70 µs tarde: los ruidos (`noiseHit`, `ruidoMN`) nacen con la ganancia a 1 y, si arrancan en una muestra entera, la primera muestra sale a todo volumen (de ahí el pico real por encima de 0 dBFS de los MP4 anteriores).
+
+### D · el prólogo, los títulos y A.L.M.A. (`src/50_inicio.js`)
+- A.L.M.A. va en `mode: 'madrugada'` (no `'dia'`): `drawAlma` solo pinta la lluvia en los cristales fuera del modo día.
+- La cola del prólogo es propia (llega hasta la puerta y ficha con `SON_TN.clacsPro`); Blas se sale de la fila para preguntar, porque la cola sigue fichando detrás.
+- Los deseos duran 2,9 s cada uno (`SON_TN.deseos`): «Pedí una planta…» y «Plastificada…» caen encima, con quien habla en plano.
+- Ramiro va sin sombrero en A.L.M.A. hasta que Rosa se lo da (`SON_TN.sombreroAlm`); Dúplex acaba en (−200, 900).
+- La plastificadora de tarjetas se ordena en `MNV.RELOJ.z − 31` y el reloj va con `enchufe: false`.
+- Rendimiento sin GPU: el decorado de A.L.M.A. vacío ya cuesta 36 ms por cuadro.
