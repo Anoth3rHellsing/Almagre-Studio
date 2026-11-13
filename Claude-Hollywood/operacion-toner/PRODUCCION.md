@@ -144,3 +144,12 @@ Si `python ../herramientas/capturas.py` no encuentra navegador, pásale `--chrom
 - Ramiro va sin sombrero en A.L.M.A. hasta que Rosa se lo da (`SON_TN.sombreroAlm`); Dúplex acaba en (−200, 900).
 - La plastificadora de tarjetas se ordena en `MNV.RELOJ.z − 31` y el reloj va con `enchufe: false`.
 - Rendimiento sin GPU: el decorado de A.L.M.A. vacío ya cuesta 36 ms por cuadro.
+
+### F · el duelo (`src/54_duelo.js`)
+- El decorado es `dueSalaTN(t, o)` y lo que queda por el suelo, `dueRestosTN()`; las posiciones propias están en `DUE_TN` (`SOMB`, `GARRAFA`).
+- Cada intercambio tiene los mismos tres planos: perfil (el golpe de Ramiro, ¡BOING!), plano corto (la barra imprime su golpe en la cartulina), perfil (el mismo golpe de vuelta).
+- Del agua a la tercera, Ramiro queda a la derecha de la Copia (el dispensador está a ese lado); la giratoria lo devuelve a la izquierda.
+- «La pared» contra la que la Copia se aprieta la esquina es el costado del dispensador.
+- Hay una barra de escáner más, sin sonido (279,96–280,86): lo impreso vuelve al pato de pie antes de «Ese no soy yo», para empalmar con `copiaTN`.
+- Ramiro acaba de rodillas (`p: 'seiza'`, `hat: 0`) en `TNV.DUE.RF`.
+- `duplexTN` da una vuelta de 0,3 s de más al empezar una línea amable si la anterior fue de cara de atrás: fuera de sus líneas de BANDEJA 2 se le pasa `back: false`.

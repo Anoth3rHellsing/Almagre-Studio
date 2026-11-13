@@ -36,8 +36,8 @@
    barra de Ramiro tras cada golpe que recibe (el canto, la patada, el palé, la giratoria, la máquina) */
 const DUE_TN = { Z2: 600, ESTANTE: [-520, 952], TONO: [232, 236, 244], VIG: .42, PUERTA: [745, 344], UMBRAL: [691, 344],
   G1X: 97, G1B: 28, G2A: -95, G2X: 110, G2B: 46, G2C: 88, C0B: [130, 440], CUEC: [60, 552], AGUA: [60, 600], DENTRO: [114, 600],
-  PALE_R: [-300, 14, 580], PALE_P: [-285, 575], DISP_R: [222, 742], TIRA: 185, SALTO: 212, GARRAFA: [262, 14, 652], FROTA: 160, MIGA: 195,
-  GRULLA: 290, G3X: 160, CAE3: 40, MAQ: [40, 752], SOMB: [-78, 0, 655, .12], PARED: [198, 750], VUELVE: [124, 610], RF0: [-22, 622],
+  PALE_R: [-300, 14, 580], PALE_P: [-285, 575], DISP_R: [222, 742], TIRA: 185, SALTO: 212, GARRAFA: [345, 14, 700], FROTA: 160, MIGA: 195,
+  GRULLA: 290, G3X: 160, CAE3: 40, MAQ: [40, 752], SOMB: [-85, 0, 560, .12], PARED: [198, 750], VUELVE: [124, 610], RF0: [-22, 622],
   ALC: [34, 40, 44], VIDA: [1, .74, .46, .4, .12, 0] };
 
 /* ---------- los instantes ---------- */
@@ -79,14 +79,17 @@ function dueRutaTN(t, K) { if (t <= K[0][0]) return { x: K[0][1], z: K[0][2] }; 
 const dueArcoTN = (a, b, u, h = 0) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u) + Math.sin(clamp(u) * PI) * h, lerp(a[2], b[2], u)];
 /* de 0 a 1 con un rebote (la esquina que salta) */
 const dueSaltaTN = u => { u = clamp(u); return 1 - (1 - u) * (1 - u) * Math.cos(u * 7.5); };
-/* LA COPIA ANDA A «TACS» de a a b ([x, z]): L = los instantes de cada tac. Devuelve dónde está, la fase del balanceo y si se balancea */
-function duePasoTN(t, L, a, b) { const n = L.length, f = typeof copiaFaseSV === 'function' ? copiaFaseSV(t, L) : clamp((t - L[0]) / .55 + 1, 0, n), av = typeof copiaAvanceSV === 'function' ? copiaAvanceSV(f) : f, u = av / n;
-  return { x: lerp(a[0], b[0], u), z: lerp(a[1], b[1], u), fase: f, anda: t > L[0] - .55 && t < L[n - 1] + .04 ? 1 : 0 }; }
+/* LA COPIA ANDA A «TACS» de a a b ([x, z]): L = los instantes de cada tac; desde = cuándo empieza a levantar la esquina para el primero (sin dar,
+   0,55 s antes). Devuelve dónde está, la fase del balanceo y si se balancea */
+function duePasoTN(t, L, a, b, desde) { const n = L.length, f = desde != null && t < L[0] ? seg(t, desde, L[0]) : typeof copiaFaseSV === 'function' ? copiaFaseSV(t, L) : clamp((t - L[0]) / .55 + 1, 0, n), av = typeof copiaAvanceSV === 'function' ? copiaAvanceSV(f) : f, u = av / n;
+  return { x: lerp(a[0], b[0], u), z: lerp(a[1], b[1], u), fase: f, anda: t > (desde ?? L[0] - .55) && t < L[n - 1] + .04 ? 1 : 0 }; }
 /* LÍNEAS DE VELOCIDAD (pantalla): rayas blancas a lo ancho que cambian treinta veces por segundo. k = cuánto (0…1), dir = hacia dónde corren */
 function dueLineasTN(t, k, dir = -1) { if (k <= .02) return; const q = Math.floor(t * 30); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = 'round';
   for (let i = 0; i < 18; i++) { const y = H * (.2 + .56 * hsh(i, q * 1.3 + 2)), L = W * (.1 + .3 * hsh(i, q + 5)), x = W * hsh(i, q * .7 + 9);
     ctx.strokeStyle = `rgba(255,255,255,${k * (.2 + .5 * hsh(i, q + 1))})`; ctx.lineWidth = Math.max(1, H / 360 * (1 + 2 * hsh(i, 3))); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dir * L, y); ctx.stroke(); }
   ctx.restore(); T0(); }
+/* dónde lleva Ramiro el sombrero: [cm por delante de sus pies, altura del ala] (para dibujar la fedora suelta justo encima de su cabeza) */
+function dueAlaTN() { const E = ELENCO.ramiro, c = elencoCanvas('ramiro', { spy: true, feet: true }); return [(10 - ((c.foot ?? E.foot ?? c.width / 2) + .5)) * E.cell, (c.height - 7) * E.cell]; }
 /* una onomatopeya de la pelea (la de 10_duelo.js), con guarda */
 function dueOnoTN(s, t, t0, x, y, z, o = {}) { if (typeof peleaOnoTN === 'function') peleaOnoTN(s, t, t0, x, y, z, o); else if (typeof ono === 'function') ono(s, t, t0, x, y, z, o.col || '#fff', o.dur ?? .7); }
 
@@ -95,10 +98,10 @@ function dueOnoTN(s, t, t0, x, y, z, o = {}) { if (typeof peleaOnoTN === 'functi
 function dueCopTN(t, T) { const K = DUE_TN, V = TNV.DUE, g1 = T.g1, g2 = T.g2, g3 = T.g3, E = T.esq;
   /* el camino: tramos a «tacs» y tramos que hace fuera de plano (deslizando) */
   const tramos = [[T.tacsEntra, K.PUERTA, K.UMBRAL], [T.off1, K.UMBRAL, V.C0, 1], [[g2.vuelta + .1, g2.vuelta + .45], V.C0, K.C0B, 1], [T.w1, K.C0B, K.CUEC], [T.w2, K.CUEC, K.AGUA], [T.agua.tacs, K.AGUA, K.DENTRO],
-    [g3.tacs, K.DENTRO, V.CALOR], [E.tacs, V.CALOR, K.PARED], [T.off2, K.PARED, K.VUELVE, 1], [T.tacsRod, K.VUELVE, V.CF]];
+    [g3.tacs, K.DENTRO, V.CALOR], [E.tacs, V.CALOR, K.PARED, 0, E.quieta], [T.off2, K.PARED, K.VUELVE, 1], [T.tacsRod, K.VUELVE, V.CF]];
   let x = K.PUERTA[0], z = K.PUERTA[1], anda = 0, fase = 0;
-  for (const [L, a, b, desliza] of tramos) { if (desliza) { if (t < L[0]) break; const u = sm(seg(t, L[0], L[1])); x = lerp(a[0], b[0], u); z = lerp(a[1], b[1], u); anda = 0; }
-    else { if (t < L[0] - .56) break; const w = duePasoTN(t, L, a, b); x = w.x; z = w.z; anda = w.anda; fase = w.fase; } }
+  for (const [L, a, b, desliza, desde] of tramos) { if (desliza) { if (t < L[0]) break; const u = sm(seg(t, L[0], L[1])); x = lerp(a[0], b[0], u); z = lerp(a[1], b[1], u); anda = 0; }
+    else { if (t < (desde ?? L[0] - .56)) break; const w = duePasoTN(t, L, a, b, desde); x = w.x; z = w.z; anda = w.anda; fase = w.fase; } }
   /* lo impreso: cada barra de escáner cambia la postura por la que acaba de ver; la última la devuelve a la de siempre */
   let pose = 'stand', poseDe = 'stand', scan = null;
   for (const [[a, b], p] of [[T.guardia, 'guard'], [g1.scan, 'chop'], [g2.scan, 'kick'], [T.scan3, 'reach'], [g3.scan, 'spinK'], [T.scanFin, 'stand']]) if (t >= a) { poseDe = pose; pose = p; scan = t < b ? seg(t, a, b) : null; }
@@ -122,12 +125,13 @@ function dueCopTN(t, T) { const K = DUE_TN, V = TNV.DUE, g1 = T.g1, g2 = T.g2, g
   return { x, z, o, dir, canto: x + dir * 27.5 }; }
 
 /* ---------- RAMIRO: dónde está y qué hace en cada instante ---------- */
-/* Devuelve { x, y, z, p, eye, can (cansado), flip, hat, rot, sx, sy, tiembla, tumbado, zs } y, cuando toca: garrafa ({ rot, lleno }: la lleva en
-   las alas), frota (está frotando), vuela ([t0, a, b, o]: sale despedido: para la estela), lineas (líneas de velocidad) */
+/* Devuelve { x, y, z, p, eye, can (cansado), flip, hat, rot, sx, sy, tiembla, tumbado, zs } y, cuando toca: cala (0…1: tiene el sombrero levantado
+   para calárselo), garrafa ({ rot, lleno }: la lleva en las alas), frota (está frotando), vuela ([t0, a, b, o]: sale despedido: para la estela), lineas (líneas de velocidad) */
 function dueRamTN(t, T) { const S = TNDUE, V = TNV.DUE, K = DUE_TN, g1 = T.g1, g2 = T.g2, g3 = T.g3, A = T.agua, M = T.goma, E = T.esq, [x0, z1] = V.R0, z2 = K.Z2;
   const pasos = (hz = 11) => Math.floor(t * hz) % 2 ? 'walk1' : 'walk0', bote = (hz = 26, h = 2) => Math.abs(Math.sin(t * hz)) * h;
   /* --- entra: se cala el sombrero · guardia --- */
-  if (t < S.guardia + .08) { const u = t - T.sombrero; return { x: x0, y: 0, z: z1, p: u > -.32 && u < .38 ? 'tie' : 'stand', eye: u < -.32 ? 'w' : 'f', can: 0 }; }
+  if (t < S.guardia + .08) { const u = t - T.sombrero, sube = u > -.5 && u < 0 ? (u < -.2 ? sm((u + .5) / .3) : 1 - (u + .2) / .2 * (u + .2) / .2) : 0;
+    return { x: x0, y: 0, z: z1, p: u > -.5 && u < .1 ? 'chopUp' : 'stand', eye: u < -.5 ? 'w' : 'f', can: 0, cala: sube > .01 ? sube : 0, sy: u >= 0 && u < .14 ? .93 : 1 }; }
   if (t < g1.ida - .75) return { x: x0, y: 0, z: z1, p: 'guard', eye: 'f', can: 0 };
   /* --- golpe1: avanza, canto de ala, rebota (le tiembla el ala); el mismo canto de vuelta: dos pasos atrás, tambaleándose --- */
   if (t < g1.vuelta) { const u = seg(t, g1.ida - .75, g1.ida - .12), d = t - g1.ida;
@@ -181,7 +185,7 @@ function dueRamTN(t, T) { const S = TNDUE, V = TNV.DUE, K = DUE_TN, g1 = T.g1, g
     if (t < T.arrastra[1]) { const u = seg(t, T.arrastra[0], T.arrastra[1]); return { x: lerp(b[0], K.RF0[0], u), y: 0, z: lerp(b[2], K.RF0[1], u), p: Math.floor(t * 2.2) % 2 ? 'crouch' : 'walk1', flip: true, eye: 'f', hat: 0, can: 1 }; }
     const [fx, fz] = V.RF, tK = T.arrastra[1] + .75, tG = T.tacsRod[0] + .12;
     if (t < tK) { const u = seg(t, T.arrastra[1], tK); return { x: lerp(K.RF0[0], fx, u), y: Math.abs(Math.sin(u * TAU)) * 3, z: lerp(K.RF0[1], fz, u), p: Math.floor(u * 4) % 2 ? 'walk1' : 'reach', rot: .16 * Math.sin(u * 9), flip: true, eye: 'f', hat: 0, can: 1 }; }
-    return { x: fx, y: 0, z: fz, p: 'crouch', flip: t < tG, sy: 1 - .1 * Math.sin(clamp((t - tK) / .3) * PI), eye: t < tG || (t > T.scanFin[0] && t < T.scanFin[1] + .15) ? 's' : t < S.nosoyyoE ? 'w' : 'o', hat: 0, can: 1 }; } }
+    return { x: fx, y: 0, z: fz, p: t < tK + .12 ? 'crouch' : 'seiza', flip: t < tG, sy: 1 - .1 * Math.sin(clamp((t - tK) / .3) * PI), eye: t < tG || (t > T.scanFin[0] && t < T.scanFin[1] + .15) ? 's' : t < S.nosoyyoE ? 'w' : 'o', hat: 0, can: 1 }; } }
 /* la barra de Ramiro en cada instante (para hudDueloTN) */
 function dueVidaTN(t, T) { const K = DUE_TN.VIDA, G = [T.g1.vuelta, T.g2.vuelta, T.g2.cae, T.g3.vuelta, T.g3.cae]; let i = 0; while (i < G.length && t >= G[i]) i++;
   return { r: K[i], rAntes: K[Math.max(0, i - 1)], golpesR: G.slice(0, i), golpesC: [T.g1.ida, T.g2.ida, T.agua.chof, T.goma.frotes[0][0], T.goma.frotes[1][0], T.g3.ida].filter(h => t >= h) }; }
@@ -191,7 +195,8 @@ function dueVidaTN(t, T) { const K = DUE_TN.VIDA, G = [T.g1.vuelta, T.g2.vuelta,
    instante en que Lina lanza la goma: un brinco), o.pena (0…1: ya no pueden mirar). A quien quede a menos de 60 cm del objetivo no se le dibuja */
 function dueMiranTN(put_, t, o = {}) { const M = TNV.MIRAN, mira = o.mira ?? 60; let ult = -99; for (const s of o.sustos || []) if (t >= s && s > ult) ult = s;
   const d = t - ult, susto = d < .75, cierra = susto && d > .08 && d < .6, bote = i => susto ? Math.sin(seg(t, ult + i * .05, ult + i * .05 + .24) * PI) * 6 : 0, cerca = z => z - CAM.z < 60, pena = (o.pena ?? 0) > .5;
-  { const [x, z] = M.duplex; if (!cerca(z)) duplexTN(put_, t, x, z, { flip: mira > x, y: bote(3) * .4 }); }
+  /* Dúplex se da la vuelta sola en sus líneas de BANDEJA 2; fuera de ellas se le fija la cara de delante (si no, da una vuelta de más al empezar su primera línea amable) */
+  { const [x, z] = M.duplex, bk = DLG.some(q => q.who === 'duplex' && q.face && q.face.back && t >= q.t - .14 && t < (q.end ?? q.t + 4) + .85); if (!cerca(z)) duplexTN(put_, t, x, z, { flip: mira > x, y: bote(3) * .4, ...(bk ? {} : { back: false }) }); }
   { const [x, z] = M.lina, fl = o.linaA ? false : mira > x, br = o.lanza != null ? Math.sin(seg(t, o.lanza - .18, o.lanza + .2) * PI) * 12 : 0, ap = susto ? Math.sin(t * 46) * .05 * (1 - d / .75) : 0;
     if (!cerca(z)) vecTP(put_, t, 'lina', { wide: susto || !pena, sad: pena, blink: cierra ? true : blinkAt(t, 2.1), angry: o.lanza != null && Math.abs(t - o.lanza) < 1 }, x, z, { y: bote(0) + br, flip: fl,
       after: () => { if (typeof nocParaguasRR === 'function') nocParaguasRR(x + (fl ? 10 : -10), bote(0) + br, z, !fl, (fl ? .12 : -.12) * (susto ? .3 : 1) + ap); } }); }
@@ -238,25 +243,25 @@ function sceneDueloTN(t) { T_TP = t; SOL.on = 0; const S = TNDUE, T = dueTiempos
   const tf = dueStopTN(t, T), R = dueRamTN(tf, T), P = dueCopTN(tf, T), rd = R.flip ? -1 : 1, en = (a, b) => t >= a && t < b;
   /* ----- los cortes ----- */
   const c = { ram: S.entra + 1.04, cop: S.ecopatos - .2, gen: S.guardia - .13, imp: T.guardia[0] + .52, per: T.guardia[1] + .22, lin: S.todo - .18,
-    a1: S.yahechoE + .22, a2: g1.ida + .37, a3: g1.scan[0] - .08, a4: g1.scan[1] + .05, b1: g1.cae + .57, b2: g2.scan[0] - .13, b3: g2.scan[1] + .07, b4: g2.cae - .1, b5: S.cuecC - .11,
+    a1: S.yahechoE + .22, a3: g1.ida + .87, a4: g1.scan[1] + .05, b1: g1.cae + .57, b2: g2.scan[0] - .13, b3: g2.scan[1] + .07, b4: g2.cae - .1, b5: S.cuecC - .11,
     d1: S.cuecCE + .22, d2: A.lanza - .28, d3: A.salta - .13, d4: A.entra - .23, d5: S.nomoja - .13, d6: S.verdad - .18, e1: S.lanza - .2, e2: S.lagoma - .2, e3: S.lagomaE - .29, e4: M.frota[0] - .05, e5: M.frotes[1][0] - .15, e6: M.frota[1] + .1, e7: S.funda - .2,
     f1: S.scan3 - .19, f2: S.ecosolo - .39, h1: S.tercera - .19, h2: g3.grulla - .08, h3: g3.ida - .33, h4: g3.scan[0] - .18, h5: g3.scan[1] + .07, h6: g3.vuelta + .37,
-    i1: E.tic - .35, i2: E.quieta + .05, i3: E.pared - .2, i4: S.visto - .14, i5: S.esquinaL - .22, j1: S.rodilla - .16, j2: T.tacsRod[1] + .14 };
+    i1: E.tic - .35, i2: E.quieta - .02, i3: E.pared - .2, i4: S.visto - .14, i5: S.esquinaL - .22, j1: S.rodilla - .16, j2: T.tacsRod[1] + .14 };
   /* ----- las cámaras ----- */
-  const cam = dueCamTN, puerta = cEnc(520, 350, 3.0, -40, 110, -70, -78), ramM = cam(x0 + 35, z1, 6.2, 195, { d: 330, alt: 40 }), copM = cam(c0x - 35, z1, 6.2, 195, { d: 330, alt: 40 }),
+  const cam = dueCamTN, puerta = cEnc(620, 350, 4.6, -32, 130, -70, -66), ramM = cam(x0 + 35, z1, 6.2, 195, { d: 330, alt: 40 }), copM = cam(c0x - 35, z1, 6.2, 195, { d: 330, alt: 40 }),
     gen = cam(-160, z1, 2.1, 250, { d: 560, alt: 95 }), imprime = cam(c0x, z1, 10, 300, { d: 320, alt: 34 }), perfil = cam(50, z1, 3.3, 185, { d: 480, alt: 65 }), miran = cam(-332, 340, 4.5, 215, { d: 330, alt: 62 }),
-    ida1 = cam(60, z1, 5, 195, { d: 420, alt: 50 }), ala = cam(K.G1X + 14, z1, 10.5, 235, { d: 300, alt: 30 }), scan1 = cam(133, z1, 8.5, 200, { d: 330, alt: 36 }), vuelta1 = cam(40, z1, 4.6, 195, { d: 420, alt: 50 }),
-    ida2 = cam(50, z1, 4.6, 195, { d: 420, alt: 50 }), scan2 = cam(113, z1, 8.5, 200, { d: 330, alt: 36 }), vuelta2 = cam(30, z1, 4.2, 195, { d: 420, alt: 55 }), pale = cam(-290, 590, 4.6, 205, { d: 230, alt: 62 }), cuec = cam(K.CUEC[0] - 30, K.CUEC[1], 6.2, 195, { d: 200, alt: 40 }),
-    disp = cam(215, 745, 3.6, 285, { d: 300, alt: 75 }), agua = cam(125, z2, 5, 200, { d: 230, alt: 52 }), salto = cam(206, z2, 8, 170, { d: 220, alt: 34 }), nomoja = cam(K.DENTRO[0] + 28, z2, 7.5, 195, { d: 220, alt: 40 }),
-    dup = cam(-455, 345, 5.6, 215, { d: 320, alt: 62 }), dupB = cam(-470, 350, 6.2, 235, { d: 320, alt: 62 }), lina = cam(-278, 338, 6, 215, { d: 320, alt: 50 }), caza = cam(150, z2, 5, 205, { d: 230, alt: 48 }), frota = cam(138, z2, 7.6, 200, { d: 225, alt: 40 }), frotaC = cam(136, z2, 11, 300, { d: 220, alt: 32 }), miga = cam(K.MIGA - 14, z2, 10.5, 235, { d: 220, alt: 30 }),
+    ida1 = cam(70, z1, 5.4, 195, { d: 420, alt: 50 }), scan1 = cam(133, z1, 8.5, 200, { d: 330, alt: 36 }), vuelta1 = cam(60, z1, 5.2, 195, { d: 420, alt: 50 }),
+    ida2 = cam(52, z1, 5.2, 195, { d: 420, alt: 50 }), scan2 = cam(113, z1, 8.5, 200, { d: 330, alt: 36 }), vuelta2 = cam(30, z1, 4.6, 195, { d: 420, alt: 55 }), pale = cam(-330, 590, 4.6, 205, { d: 230, alt: 62 }), cuec = cam(K.CUEC[0] - 30, K.CUEC[1], 6.2, 195, { d: 200, alt: 40 }),
+    disp = cam(215, 745, 4.1, 300, { d: 300, alt: 75 }), agua = cam(125, z2, 5, 200, { d: 230, alt: 52 }), salto = cam(222, z2, 8, 170, { d: 220, alt: 34 }), nomoja = cam(K.DENTRO[0] + 28, z2, 7.5, 195, { d: 220, alt: 40 }),
+    dup = cam(-470, 345, 5.6, 215, { d: 320, alt: 62 }), lina = cam(-278, 338, 6, 215, { d: 320, alt: 50 }), caza = cam(150, z2, 5, 205, { d: 230, alt: 48 }), frota = cam(138, z2, 7.6, 200, { d: 225, alt: 40 }), frotaC = cam(136, z2, 11, 300, { d: 220, alt: 32 }), miga = cam(K.MIGA + 31, z2, 10.5, 235, { d: 220, alt: 30 }),
     scan3 = cam(152, z2, 8.5, 200, { d: 225, alt: 36 }), atras = cam(190, z2, 4.6, 200, { d: 230, alt: 50 }), grulla = cam(K.GRULLA - 8, z2, 9, 215, { d: 225, alt: 26 }), ida3 = cam(165, z2, 4.4, 205, { d: 230, alt: 50 }), scan4 = cam(84, z2, 8.5, 200, { d: 225, alt: 36 }), vuelta3 = cam(80, z2, 5, 205, { d: 230, alt: 50 }),
-    maquina = cam(80, 740, 3.6, 240, { d: 330, alt: 75 }), esquina = cEnc(V.CALOR[0] + 21, V.CALOR[1], 26, -47, 0, V.CALOR[1] - 300, -52), retro = cam(135, 745, 5.2, 240, { d: 300, alt: 60 }), pared = cEnc(K.PARED[0] + 22, K.PARED[1], 15, -44, 20, K.PARED[1] - 300, -48),
-    rodilla = cam(8, 610, 4.6, 215, { d: 250, alt: 48 }), contra = cam(22, 610, 9, 235, { d: 240, alt: 9 });
+    maquina = cam(85, 740, 4, 240, { d: 330, alt: 75 }), esquina = cEnc(V.CALOR[0] + 23, V.CALOR[1], 32, -51, 0, V.CALOR[1] - 300, -55), retro = cam(135, 745, 5.2, 240, { d: 300, alt: 60 }), pared = cEnc(K.PARED[0] + 22, K.PARED[1], 15, -44, 20, K.PARED[1] - 300, -48),
+    rodilla = cam(8, 610, 4.6, 215, { d: 250, alt: 48 }), contra = cam(18, 610, 10, 222, { d: 240, alt: 7 });
   let cm = planoTP(t, [[S.A, dueLentoTN(puerta, S.A, c.ram, 1.07)], [c.ram, dueLentoTN(ramM, c.ram, c.cop, 1.08)], [c.cop, dueLentoTN(copM, c.cop, c.gen, 1.05)], [c.gen, gen], [c.imp, dueLentoTN(imprime, c.imp, c.per, 1.05)], [c.per, perfil], [c.lin, dueLentoTN(miran, c.lin, c.a1, 1.06)],
-    [c.a1, ida1], [c.a2, ala], [c.a3, dueLentoTN(scan1, c.a3, c.a4, 1.05)], [c.a4, vuelta1], [c.b1, ida2], [c.b2, dueLentoTN(scan2, c.b2, c.b3, 1.05)], [c.b3, vuelta2], [c.b4, pale], [c.b5, cuec],
+    [c.a1, ida1], [c.a3, dueLentoTN(scan1, c.a3, c.a4, 1.05)], [c.a4, vuelta1], [c.b1, ida2], [c.b2, dueLentoTN(scan2, c.b2, c.b3, 1.05)], [c.b3, vuelta2], [c.b4, pale], [c.b5, cuec],
     [c.d1, disp], [c.d2, agua], [c.d3, salto], [c.d4, agua], [c.d5, dueLentoTN(nomoja, c.d5, c.d6, 1.06)], [c.d6, dueLentoTN(dup, c.d6, c.e1, 1.05)], [c.e1, dueLentoTN(agua, c.e1, c.e2, 1.06)], [c.e2, lina], [c.e3, caza], [c.e4, frota], [c.e5, dueLentoTN(frotaC, c.e5, c.e6, 1.06)], [c.e6, dueLentoTN(miga, c.e6, c.e7, 1.05)], [c.e7, dueLentoTN(dup, c.e7, c.f1, 1.05)],
     [c.f1, scan3], [c.f2, dueLentoTN(scan3, c.f2, c.h1, 1.06)], [c.h1, atras], [c.h2, dueLentoTN(grulla, c.h2, c.h3, 1.08)], [c.h3, ida3], [c.h4, dueLentoTN(scan4, c.h4, c.h5, 1.05)], [c.h5, vuelta3], [c.h6, maquina],
-    [c.i1, esquina], [c.i2, retro], [c.i3, pared], [c.i4, dup], [c.i5, dueLentoTN(dupB, c.i5, c.j1, 1.05)], [c.j1, rodilla], [c.j2, dueLentoTN(contra, c.j2, S.END, 1.05)]]);
+    [c.i1, esquina], [c.i2, retro], [c.i3, pared], [c.i4, dueLentoTN(dup, c.i4, c.j1, 1.06)], [c.j1, rodilla], [c.j2, dueLentoTN(contra, c.j2, S.END, 1.015)]]);
   cm = dueTiemblaTN(cm, t, [[g1.ida, .3], [g1.vuelta, .6], [g2.ida, .4], [g2.vuelta, .7], [g2.cae, .6], [A.chof, .25], [g3.ida, .6], [g3.vuelta, .9], [g3.cae, .8]]);
   camSet(cm); fill('#000');
   /* ----- la utilería: la garrafa, la goma, el sombrero ----- */
@@ -273,8 +278,11 @@ function sceneDueloTN(t) { T_TP = t; SOL.on = 0; const S = TNDUE, T = dueTiempos
   if (enPuerta && cuna > .02) P.o.encima = (g, w, h) => { g.fillStyle = `rgba(10,12,26,${.5 * cuna})`; g.fillRect(-w / 2, -h, w, h); };
   dueSalaTN(t, { garrafa: tf < A.coge, garrafaSuelo, pale: seg(tf, g2.cae - .05, g2.cae + .5), foliosT0: tf >= g2.cae ? g2.cae : null, charco, sombrero, calor: pCalor ? 1 : .45, puerta: cuna, sombra: enPuerta ? [P.x, P.z] : null,
     miran: { mira: (R.x + P.x) / 2, sustos, linaA: en(S.yahecho - .1, S.yahechoE) || en(S.visto, S.vistoE + .3), lanza: M.lanza, pena: t > g3.cae ? 1 : 0 }, items: put_ => {
+    /* la bocina de la megafonía (la pone «Conservación» en el dintel del ventanal: aquí, muda, para que no desaparezca en el corte) */
+    if (typeof conBocinaTN === 'function') conBocinaTN(put_, t, 0);
     /* Ramiro */
-    ramDueloTN(put_, tf, R.x, R.y, R.z, { p: R.p, eye: R.eye, hat: R.hat ?? 1, flip: R.flip, rot: R.rot, sx: R.sx, sy: R.sy, cansado: R.can, tiembla: R.tiembla, tumbado: R.tumbado, zs: R.zs });
+    if (R.cala) { const [ax, ay] = dueAlaTN(); put_(R.z - .4, () => sombreroTN(R.x + ax - 1.5 * R.cala, R.y + ay + 7 * R.cala, R.z, -.28 * R.cala)); }
+    ramDueloTN(put_, tf, R.x, R.y, R.z, { p: R.p, eye: R.eye, hat: R.cala ? 0 : R.hat ?? 1, flip: R.flip, rot: R.rot, sx: R.sx, sy: R.sy, cansado: R.can, tiembla: R.tiembla, tumbado: R.tumbado, zs: R.zs });
     /* la Copia */
     copiaDueloTN(put_, tf, P.x, P.z, P.o);
     /* la garrafa: en sus alas, por el aire (vacía) y en el suelo */
@@ -285,14 +293,13 @@ function sceneDueloTN(t) { T_TP = t; SOL.on = 0; const S = TNDUE, T = dueTiempos
       if (tf >= M.lanza && tf < M.coge) { const u = seg(tf, M.lanza, M.coge), g = dueArcoTN([L[0] + 16, 40, L[1]], [K.SALTO - 14, 62, z2], u, 95); put_(g[2] - 2, () => gomaGastaTN(g[0], g[1], g[2], 1.25, 0, { rot: u * 9 })); }
       else if (tf >= M.coge && tf < M.frota[0]) put_(R.z - 2.4, () => gomaGastaTN(R.x - 15, R.y + (tf < M.coge + .22 ? 34 : 27), R.z, 1.25, 0, { rot: PI / 2 }));
       else if (tf >= M.frota[0] && tf < S.soloE + .3) { const u = seg(tf, M.frota[0], M.frota[1]), fr = R.frota, enCarta = tf < M.frota[1] + .1, gx = enCarta ? P.canto - 7 + (fr ? 2.5 * Math.sin(tf * 31) : 0) : R.x - 16, gy = enCarta ? 33 + (fr ? 6 * Math.sin(tf * 19) : 0) : 27;
-        put_(R.z - 2.4, () => gomaGastaTN(gx, gy, R.z, 1.25, u, { rot: PI / 2 + (fr ? .18 * Math.sin(tf * 23) : 0), dir: -1 })); } }
+        put_(R.z - 2.4, () => gomaGastaTN(gx, gy, R.z, enCarta ? 1.25 : 2.2, u, { rot: PI / 2 + (fr ? .18 * Math.sin(tf * 23) : 0), dir: -1 })); } }
     /* la fedora, por el aire */
-    if (tf >= g3.vuelta && tf < g3.sombrero) { const h = dueArcoTN([K.CAE3 + 4, 42, z2], K.SOMB, sombU, 80); put_(h[2] - 1, () => sombreroTN(h[0], h[1], h[2], -sombU * TAU * 1.5)); }
+    if (tf >= g3.vuelta && tf < g3.sombrero) { const [ax, ay] = dueAlaTN(), h = dueArcoTN([K.CAE3 + ax, ay, z2], K.SOMB, sombU, 80); put_(h[2] - 1, () => sombreroTN(h[0], h[1], h[2], -sombU * TAU * 1.5)); }
     /* los efectos, por delante de todo */
     put_(-900, () => { const cz = P.z;
-      /* cada golpe de Ramiro rebota: ¡BOING! en el canto de la cartulina (la letra del suyo, pequeña, un instante antes) */
-      for (const [g, s, k] of [[g1, '¡PAF!', .7], [g2, '¡ZAS!', .8], [g3, '¡¡ZAS!!', 1]]) { if (tf < g.ida - .1 || tf > g.ida + 1.2) continue; const dir = g === g3 ? 1 : -1, bx = (g === g3 ? K.DENTRO[0] : c0x) + dir * 27.5, bz = g === g3 ? z2 : z1;
-        dueOnoTN(s, tf, g.ida, bx + dir * 16, 58, bz, { col: '#ffd84a', dur: .4, k: k * .8, rot: -.14, tiembla: true, sube: 8 }); boingTN(tf, g.boing, bx, g === g1 ? 34 : 28, bz, g === g3 ? 1.15 : 1); }
+      /* cada golpe de Ramiro rebota: ¡BOING! en el canto de la cartulina */
+      for (const g of [g1, g2, g3]) { if (tf < g.ida - .1 || tf > g.ida + 1.2) continue; const dir = g === g3 ? 1 : -1, bx = (g === g3 ? K.DENTRO[0] : c0x) + dir * 27.5, bz = g === g3 ? z2 : z1; boingTN(tf, g.boing, bx, g === g1 ? 34 : 28, bz, g === g3 ? 1.15 : 1); }
       /* el mismo golpe, de vuelta: ese sí llega */
       impactoTN(tf, g1.vuelta, K.G1X + 6, 40, z1, 1, { txt: '¡PAF!' }); impactoTN(tf, g2.vuelta, K.G2C + 6, 30, z1, 1.1, { txt: '¡ZAS!' }); impactoTN(tf, g3.vuelta, K.CAE3 + 8, 30, z2, 1.25, { txt: '¡¡ZAS!!' });
       if (R.vuela) estelaTN(tf, ...R.vuela);
@@ -301,9 +308,9 @@ function sceneDueloTN(t) { T_TP = t; SOL.on = 0; const S = TNDUE, T = dueTiempos
       if (typeof aguaGarrafaTN === 'function') aguaGarrafaTN(tf, A.lanza, [K.TIRA - 26, 46, z2], [K.AGUA[0] + 28, 34, z2], { dur: A.chof - A.lanza, arco: 22 });
       if (tf >= A.chof && tf < A.chof + .7) dueOnoTN('¡CHOF!', tf, A.chof, K.AGUA[0] + 34, 66, z2, { col: '#bfeaff', dur: .7, k: 1.05, rot: -.08, bote: true, sube: 8 });
       /* la goma contra el plástico: ¡ÑIIIC! */
-      for (const [a, d] of M.frotes) nicLineasTN(tf, a, K.DENTRO[0] + 21, 40, z2, 1, { dur: d, dir: -1, txt: '¡ÑIIIC!' });
+      M.frotes.forEach(([a, d], i) => nicLineasTN(tf, a, K.DENTRO[0] + 21, 30, z2, i ? .6 : 1, { dur: d, dir: -1, txt: '¡ÑIIIC!' }));
       /* la esquina de la Copia contra el ala del sombrero: ñic */
-      nicLineasTN(tf, T.nic3, K.MIGA - 10, 46, z2, .8, { dur: .55, dir: 1, txt: 'ñic' });
+      nicLineasTN(tf, T.nic3, K.MIGA - 10, 38, z2, .8, { dur: .55, dir: 1, txt: 'ñic' });
       /* la esquina: ¡tic! cuando se despega; unas rayitas cuando la aprieta contra el dispensador */
       { const ex = V.CALOR[0] + 27.5; if (tf >= E.tic && tf < E.tic + .8) { dueOnoTN('¡tic!', tf, E.tic, ex + 5, 60, V.CALOR[1], { col: '#eaf6ff', dur: .8, k: .2, rot: -.1, sube: 2 }); nicLineasTN(tf, E.tic, ex - 2, 57, V.CALOR[1], .28, { dur: .3, dir: 1 }); }
         nicLineasTN(tf, E.pared - .02, K.PARED[0] + 34, 55, K.PARED[1], .4, { dur: .4, dir: -1 }); }
@@ -314,7 +321,7 @@ function sceneDueloTN(t) { T_TP = t; SOL.on = 0; const S = TNDUE, T = dueTiempos
   postFx(t, { tone: K.TONO, vig: K.VIG });
   /* ----- líneas de velocidad y marcador ----- */
   if (R.lineas) dueLineasTN(t, R.lineas * .8, R.vuela ? -1 : rd);
-  { const a = Math.min(seg(t, S.guardia, S.guardia + .4), 1 - seg(t, c.i1 - .45, c.i1 - .05)) + Math.min(seg(t, S.rodilla, S.rodilla + .4), 1 - seg(t, T.calla, T.calla + .45));
+  { const a = Math.min(seg(t, S.guardia, S.guardia + .4), 1 - seg(t, c.i1 - .45, c.i1 - .05)) + Math.min(seg(t, S.rodilla, S.rodilla + .4), 1 - seg(t, c.j2 - .4, c.j2 - .04));
     if (a > .01 && typeof hudDueloTN === 'function') hudDueloTN(t, { ...dueVidaTN(t, T), c: 1, a: clamp(a) }); }
   /* la caja de diálogo, siempre abajo: arriba está el marcador */
   for (const k of ['ramiro', 'copia', 'lina', 'duplex', 'b48', 'blas']) POS[k] = 0; }
