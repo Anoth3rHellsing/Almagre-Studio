@@ -62,6 +62,11 @@ Reutilizados: el vestíbulo con el reloj y el arco; A.L.M.A.; la planta 30; la c
 - **A.L.M.A. va de madrugada** aunque sean las siete de la tarde: el decorado solo pinta lluvia en los cristales fuera del modo día. Ramiro está sin sombrero hasta que Rosa se lo da.
 - **Los títulos son la consola del tejado**: «OPERACIÓN TÓNER» se escribe letra a letra en la pantalla verde, con un papelito amarillo en el marco («una de Ramiro Lagos») y la línea «FIRMA DE DIRECCIÓN: ____» parpadeando.
 
+## El short
+*Ramiro contra su fotocopia* (0:51, vertical, `operacion-toner-short/`). El gancho es el intercambio entero en pequeño, sobre fondo liso: «PELEA CONTRA SU FOTOCOPIA», canto de ala (¡BOING!), la barra del escáner le imprime el golpe, «…Y ELLA SE LO DEVUELVE» (¡PAF!). Después, seis tramos del duelo redibujados en 9:16 con su sonido exacto: «Dos patos. Una copistería.» «Dos patos.»; «Hace todo lo que él ya ha hecho» y el primer intercambio; la garrafa («Una copia no se moja»); la goma (¡ÑIIIC!: «Esta lleva funda»); la esquina (¡tic!); y «Todo lo plastificado tiene una esquina». Cierra el cartel, con la Copia balanceándose y la esquina que se le levanta. No enseña que Ramiro pierde ni nada de después del duelo.
+
+Las miniaturas (`operacion-toner-miniaturas/`): la del episodio es una pantalla de «versus»: RAMIRO (en color, sobre ámbar) VS RAMIRO (la fotocopia plastificada, sobre gris); la del short, «PELEA CONTRA SU FOTOCOPIA …Y PIERDE» con el ¡BOING!.
+
 ## Para el futuro
 - La Copia sigue de jefa. La orden «Operación Tóner: copiar Almagre» está encima de la mesa de la planta 100, sin firmar.
 - Ramiro sabe dónde tiene la esquina, y que el calor la levanta. (En el horno de Brasa y Bruma vive Piloto.)
