@@ -23,7 +23,7 @@
    (su compás no se rompe: el golpe devuelto llega exactamente un compás, 2,4 s, después del de Ramiro), menos lo que pasa después del ¡tic!.
    Volumen: de −14 a −16 LUFS por capítulo; A.L.M.A., la lluvia y el epílogo, más bajos (nunca por debajo de −20). AU.vol va a 3,8, como en
    «Solo para tus votos». Los golpes del duelo van escritos con margen (la película anterior salió con un pico real de +1,1 dBFS al codificar).
-   Silencios del guion (callan también los lechos: lugarTN devuelve 'calla'): tras la patada al enchufe (de SON_TN.patada + 1,5 a la flor),
+   Silencios del guion (callan también los lechos: lugarTN devuelve 'calla'): tras la patada al enchufe (de SON_TN.patada + 1 a «...Sigo siendo de cartón»: solo la flor, que sale),
    al entrar la Copia (de SON_TN.callaEntra a la guardia: 'tenso', casi nada), del ¡tic! de la esquina a «¿Lo has visto, querida?»,
    de SON_TN.calla («Ese no soy yo») a que llegan los becarios, y el corte final (del último «cuec» al cartel).
    ===================================================================== */
@@ -119,16 +119,16 @@ function ticEsquinaTN(at, v = 1) { noiseHit(at, .009, { type: 'highpass', f: 520
 function garrafaSndTN(at, v = 1, dt = .8) { thump(at, .4 * v, 150); tone(210, at, .22, .07 * v, 'triangle', 165); noiseHit(at, .05, { type: 'bandpass', f: 900, q: 1.5, vol: .1 * v });
   for (let k = 0; k < 4; k++) { const a0 = at + .14 + k * .15; tone(150 + 30 * (k % 2), a0, .1, .07 * v, 'sine', 330 + 40 * k); noiseHit(a0, .08, { type: 'lowpass', f: 700, vol: .05 * v, brown: true }); }
   const z = at + dt; noiseHit(z, .5, { type: 'bandpass', f: 500, f2: 2200, q: .8, vol: .14 * v, atk: .22 }); ruidoMN(z, .5, { type: 'lowpass', f: 300, f2: 900, vol: .1 * v, brown: true, atk: .3, rel: .05 }); tone(140, z, .45, .05 * v, 'sine', 260); }
-/* la patada al enchufe de la plastificadora (parte de enchufeMN): la pata, la clavija y la chispa, y el motor que se viene abajo (1,5 s) con los rodillos chirriando cada vez más despacio */
-function desenchufeTN(at, v = 1) { const ac = AU.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(), d = 1.5;
+/* la patada al enchufe de la plastificadora (parte de enchufeMN): la pata, la clavija y la chispa, y el motor que se viene abajo (1 s) con los rodillos chirriando cada vez más despacio */
+function desenchufeTN(at, v = 1) { const ac = AU.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(), d = 1.0;
   thump(at, .8 * v, 110); noiseHit(at, .05, { type: 'bandpass', f: 1500, q: 1, vol: .16 * v }); tone(170, at, .16, .1 * v, 'square', 62);
   noiseHit(at + .03, .03, { type: 'bandpass', f: 1700, q: 2.5, vol: .12 * v }); for (let k = 0; k < 4; k++) noiseHit(at + .05 + k * .04, .018, { type: 'highpass', f: 4500, vol: .13 * v * (1 - k * .2) }); tone(3200, at + .05, .07, .03 * v, 'square', 700);
   o.type = 'sawtooth'; o2.type = 'square'; for (const [x, m] of [[o, 1], [o2, 2.01]]) { x.frequency.setValueAtTime(96 * m, at + .04); x.frequency.exponentialRampToValueAtTime(18 * m, at + d); }
   lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, at); lp.frequency.exponentialRampToValueAtTime(120, at + d);
   g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.085 * v, at + .06); g.gain.linearRampToValueAtTime(.04 * v, at + d * .6); g.gain.linearRampToValueAtTime(0, at + d); o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(AU.bS);
   for (const x of [o, o2]) { x.start(at + .04); x.stop(at + d + .05); }
-  let t = .22; for (let k = 0; k < 4; k++) { tone(2050 - k * 260, at + t, .16 + k * .04, .02 * v * (1 - k * .18), 'sine', 2300 - k * 420, AU.bS, .03); t += .2 + k * .11; }
-  ruidoMN(at + .1, 1.2, { type: 'highpass', f: 4200, vol: .03 * v, vol2: .002, atk: .05, rel: .6 }); noiseHit(at + d - .04, .03, { type: 'bandpass', f: 600, q: 2, vol: .06 * v }); thump(at + d - .04, .15 * v, 90); }
+  let t = .18; for (let k = 0; k < 3; k++) { tone(2050 - k * 300, at + t, .14 + k * .04, .02 * v * (1 - k * .2), 'sine', 2300 - k * 480, AU.bS, .03); t += .19 + k * .1; }
+  ruidoMN(at + .1, .8, { type: 'highpass', f: 4200, vol: .03 * v, vol2: .002, atk: .05, rel: .4 }); noiseHit(at + d - .04, .03, { type: 'bandpass', f: 600, q: 2, vol: .06 * v }); thump(at + d - .04, .15 * v, 90); }
 /* una voz bajita que pregunta «¿por qué?»: dos sílabas, y la segunda acaba hacia arriba */
 function vozPreguntaTN(at, f, v = 1, type = 'square') { tone(f, at, .075, .018 * v, type, f * .97, AU.bS, .004); tone(f * 1.04, at + .1, .2, .022 * v, type, f * 1.5, AU.bS, .006); }
 /* mil cuatrocientas noventa y nueve voces bajitas preguntando «¿por qué?»: primero una aquí y otra allí, luego todas; un rumor que crece debajo. Crece hasta casi el final y se apaga en el último 14 % */
@@ -196,11 +196,11 @@ const SON_TN = (() => { const P = TNPRO, A = TNALM, V = TNVEN, C = TNCOP, D = TN
     /* LA VENTANA · sellosG0: el primer sello de la planta 30, y uno cada `paso` · hinchas: el plástico de la ventana se hincha (cada vez, 2,4 s; se tensa de golpe a los 1,3 s) · cuacVen */
     sellosG0: V.planta30, paso: .625, hinchas: [r2(V.ventana + .3), r2(V.caja + .4)], cuacVen: r2(V.cuac + .35),
     /* CONSERVACIÓN · dingsCop: el ding-dong antes de cada megafonía · enciende: el interruptor de la plastificadora; piloto: el piloto verde; calienta: [de, a] zumba cada vez más ·
-       sube: Blas se sube a la bandeja · cajaMueve: los tramos [de, a] en que la caja avanza (el cartón roza) · patada: ¡PAF!, la pata arranca el enchufe (el motor tarda 1,5 s en
-       pararse del todo) · florSale: la flor plastificada asoma por la otra bandeja (cae 0,42 s después) · tacsCop: los «tac» de la Copia por el pasillo, cada vez más cerca ·
+       sube: Blas se sube a la bandeja · cajaMueve: los tramos [de, a] en que la caja avanza (el cartón roza) · patada: ¡PAF!, la pata arranca el enchufe (el motor tarda 1 s en
+       pararse del todo; después, SILENCIO) · florSale: la flor plastificada asoma por la otra bandeja, sola, en el silencio (cae 0,42 s después) · tacsCop: los «tac» de la Copia por el pasillo, cada vez más cerca ·
        tacsEntra: los dos últimos, ya en la puerta (dentro de TNDUE) · callaEntra: se corta su pulso: silencio */
     dingsCop: [r2(C.tumbese - 1.45), r2(C.tresdos - 1.4), r2(C.baja - .88)], enciende: r2(C.enciende + .2), piloto: r2(C.enciende + 1.5), calienta: [r2(C.enciende + .3), r2(C.patada + .35)], sube: r2(C.tumba + .3),
-    cajaMueve: [[r2(C.caja + .2), r2(C.caja + .9)], [r2(C.caja + 1.5), r2(C.caja + 2.2)], [r2(C.tresdos + .3), r2(C.tresdos + .9)], [r2(C.tresdosE - .9), r2(C.tresdosE + .3)]], patada: r2(C.patada + .35), florSale: r2(C.flor + .5),
+    cajaMueve: [[r2(C.caja + .2), r2(C.caja + .9)], [r2(C.caja + 1.5), r2(C.caja + 2.2)], [r2(C.tresdos + .3), r2(C.tresdos + .9)], [r2(C.tresdosE - .9), r2(C.tresdosE + .3)]], patada: r2(C.patada + .35), florSale: r2(C.flor + 1.0),
     tacsCop: tacs(C.tac + .3, 6), tacsEntra: tacs(C.tac + .3 + 6 * q, 2), callaEntra: r2(C.tac + .3 + 7 * q + .5),
     /* DOS PATOS · sombrero: Ramiro se coloca el sombrero · rejilla: el uno del primer compás del duelo (la música entra aquí; de aquí en adelante, una negra cada `tac` y un compás
        cada `compas`) · guardia: [de, a] la barra del escáner imprime la guardia en la cartulina (el «chuc», en el primero; el destello, en el segundo) */
@@ -259,7 +259,7 @@ function filmEventsTN() {
   Z.clacsPro.forEach(t => { const w = t > P.tarjeta && t < P.tachar ? .5 : 1; at(t, a => clacMN(a, .9 * w)); at(t + Z.bzzPro[0], a => bzzPlastSV(a, Z.bzzPro[1], .5 * w)); });
   Z.dingsPro.forEach(t => at(t, a => dingMN(a, .9))); at(Z.boli, a => nicBoliTN(a, 1.1)); Z.deseos.forEach((t, k) => at(t, a => acordeTontoTN(a, k, .8)));
   temaBlasSV(E, Z.blasNotas, P.circular3 + 2, { v: .75 }); at(Z.megaCorta, a => { click(a, 1.6); thump(a, .12, 170); });
-  temaCopiaSV(E, r2TN(P.circular3 + .25), P.END - .1, { sinTema: true, v: .42 }); at(Z.zumba[0], a => bzzPlastSV(a, Z.zumba[1] - Z.zumba[0], .75));
+  temaCopiaSV(E, r2TN(P.circular3 + .25), P.END - .1, { sinTema: true, v: .42 }); at(Z.zumba[0], a => bzzPlastSV(a, Z.zumba[1] - Z.zumba[0], .5));
   /* TÍTULOS: el tema de la Copia, entero y lleno: cuatro compases. El título se escribe letra a letra (pitidos de consola) durante el segundo; el golpe cae en el uno del tercero
      (donde el tema salta arriba); en el cuarto, la barra del escáner cruza la pantalla; y el último golpe se queda sonando */
   temaCopiaSV(E, Z.ttlTema, Z.ttlFin, { lleno: true, v: .34 }); S(Z.ttlLetras[0], 16, (Z.ttlLetras[1] - Z.ttlLetras[0]) / 16, (a, k) => planoSV([1760, 1568, 2093, 1397][k % 4], a, .035, .02));
@@ -280,18 +280,18 @@ function filmEventsTN() {
   at(Z.rosa[1], a => mbox(79, a, .42)); at(Z.rosa[1] + RO_Q, a => { mbox(77, a, .5); mbox(65, a + .012, .2); for (const n of [69, 72]) mbox(n, a + .03, .13); tri(41, a, 2, .22); pad([53, 57, 60, 65], a, 3.2, .4); });
   at(Z.sombreroAlm, a => cloth(a, .25, .8));
   /* LA VENTANA: la planta 30 sella a compás, con el hilo musical. La ventana, plastificada: el plástico se hincha, cruje y se tensa. La caja, quieta. «...Cuac.», ahogado */
-  sellosMN(E, Z.sellosG0, Z.sellosG0 + 5 * Z.paso - .03, { v: 1.2 }); sellosMN(E, Z.sellosG0 + 5 * Z.paso, V.END - .05, { v: .85 }); hiloMusicalMN(E, Z.sellosG0, V.END - .05, { v: .8 });
+  sellosMN(E, Z.sellosG0, Z.sellosG0 + 5 * Z.paso - .03, { v: 1.5 }); sellosMN(E, Z.sellosG0 + 5 * Z.paso, V.END - .05, { v: 1.3 }); hiloMusicalMN(E, Z.sellosG0, V.END - .05, { v: 1.15 });
   pasos(V.planta30 + .3, 5, .22, .42); Z.hinchas.forEach((t, k) => at(t, a => plastVentanaTN(a, 2.4, 1 + .15 * k))); at(Z.cuacVen, a => cuacAhogadoTN(a, 1));
   /* CONSERVACIÓN: copiadoras dormidas (lecho). Ding-dong y megafonía. El interruptor; la plastificadora se calienta y zumba cada vez más. Blas se sube a la bandeja. Una caja de
      cartón que roza el suelo. «Plastificando en tres. Dos.»: un redoble… y ¡PAF!: el enchufe; el motor se viene abajo. SILENCIO. La flor sale sola. «Para eso sí»: el tema de
      Ramiro de verdad, un compás, alegre. Las cuatro notas de Blas, en menor y hacia abajo. Ding-dong: «Dirección baja». Tac, tac, tac: por el pasillo, cada vez más cerca, con su pulso */
   Z.dingsCop.forEach((t, k) => at(t, a => dingMN(a, k === 2 ? .8 : .9))); pasos(C.copisteria + .4, 3, .25, .4);
   at(Z.enciende, a => { click(a, 1.6); thump(a, .12, 200); }); at(Z.piloto, a => { tone(1568, a, .25, .03, 'sine'); tone(2093, a + .12, .35, .03, 'sine'); });
-  at(Z.calienta[0], a => { const d = Z.patada - Z.calienta[0]; bzzPlastSV(a, Z.calienta[1] - Z.calienta[0], .55); ruidoMN(a, d, { type: 'bandpass', f: 900, f2: 1900, q: .7, vol: .004, vol2: .045, atk: .3, rel: .02 }); ruidoMN(a, d, { type: 'highpass', f: 4200, vol: .002, vol2: .022, atk: .3, rel: .02 }); });
+  at(Z.calienta[0], a => { const d = Z.patada - Z.calienta[0]; bzzPlastSV(a, Z.calienta[1] - Z.calienta[0], .45); ruidoMN(a, d, { type: 'bandpass', f: 900, f2: 1900, q: .7, vol: .004, vol2: .045, atk: .3, rel: .02 }); ruidoMN(a, d, { type: 'highpass', f: 4200, vol: .002, vol2: .022, atk: .3, rel: .02 }); });
   at(Z.sube, a => { thump(a, .3, 150); creak(a + .05, .4); });
   Z.cajaMueve.forEach(([t0, t1]) => at(t0, a => { ruidoMN(a, t1 - t0, { type: 'bandpass', f: 700, q: .8, vol: .035, atk: .08, rel: .12 }); thump(a + t1 - t0, .05, 200); }));
   at(C.tresdos - .1, a => redobleRR(a, Z.patada - C.tresdos + .1, .12, .55, false)); at(Z.patada, a => desenchufeTN(a, 1.05));
-  at(Z.florSale, a => { papeletaSndSV(a, .9); nicSV(a + .42, .6); }); at(C.flor + 1.6, a => cloth(a, .4, .8));
+  at(Z.florSale, a => { papeletaSndSV(a, .9); nicSV(a + .42, .6); }); at(C.decarton - .55, a => cloth(a, .4, .8));
   theme(E, C.paraesosi + .1, C.paraesosi + .1 + 4 * SB - .04, { drums: true, chords: true, v: .55 });
   [77, 80, 79, 72].forEach((n, k) => at(C.miflor + .1 + k * .5, a => { mbox(n, a, .55); if (k === 3) pad([53, 56, 60], a, 2.6, .5); }));
   at(C.tac + .1, a => cloth(a, .4, .9)); Z.tacsCop.forEach((t, k) => at(t, a => tacSV(a, .3 + .09 * k, k, .8 - .13 * k))); tacs(Z.tacsEntra, .8);
@@ -302,7 +302,7 @@ function filmEventsTN() {
      dentro; la goma (¡ÑIIIC!, ¡ÑIIIC!) y su copia (ñic). Tras el tercero, la Copia va a por él: tac, tac, tac, con su tema ya sola… el calor… ¡tic!: TODO SE CORTA. Nada. Dos
      «tac» fuera de compás; aprieta la esquina contra la pared. Con `rodilla` vuelve solo el pulso: tac. tac. Y silencio para «Ese no soy yo» */
   at(Z.sombrero, a => cloth(a, .25, .9)); at(Z.guardia[0] - .2, a => { whoosh(a, .2, .3, 500, 1600); cloth(a + .05, .2, .7); }); at(Z.guardia[0], a => escanerTN(a, 1, Z.guardia[1] - Z.guardia[0]));
-  dueloTN(E, Z.rejilla, Z.esquina.tic - .01, { v: .5, forma: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 3, 2], cansa: [Z.golpe1.cae, Z.golpe2.cae, D.nomoja, D.solo], todo: [Z.tercera.ida], sola: Z.tercera.vuelta + bar, corta: true });
+  dueloTN(E, Z.rejilla, Z.esquina.tic - .01, { v: .5, vR: 1.3, forma: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 3, 2], cansa: [Z.golpe1.cae, Z.golpe2.cae, D.nomoja, D.solo], todo: [Z.tercera.ida], sola: Z.tercera.vuelta + bar, corta: true });
   [Z.golpe1, Z.golpe2, Z.tercera].forEach((G, k) => { const v = [.85, 1, 1.2][k];
     at(G.ida - (k === 2 ? .5 : .28), a => whoosh(a, k === 2 ? .5 : .28, (.5 + .15 * k) * v, 500, 2400 + 200 * k)); at(G.ida, a => golpeDueloTN(a, v, k, false)); at(G.boing, a => boingSndTN(a, v, k === 1 ? 1.4 : 1));
     at(G.scan[0], a => escanerTN(a, .9 + .1 * k, G.scan[1] - G.scan[0]));
@@ -321,7 +321,8 @@ function filmEventsTN() {
   at(Z.scan3[0], a => escanerTN(a, .9, Z.scan3[1] - Z.scan3[0])); at(Z.nic3, a => { nicGomaTN(a, .55, .7, .8); nicSV(a + .5, .6); });
   at(Z.esquina.calor, a => { const d = Z.esquina.tic - Z.esquina.calor; if (d > .2) ruidoMN(a, d, { type: 'highpass', f: 5200, vol: .003, vol2: .02, atk: .3, rel: .012 }); }); at(Z.esquina.tic, a => ticEsquinaTN(a, 1.2));
   Z.esquina.tacs.forEach((t, k) => at(t, a => tacSV(a, .65, k, .1))); at(Z.esquina.pared, a => { thump(a, .14, 200); nicSV(a + .03, .9, .9); nicSV(a + .35, .5, 1.1); });
-  at(D.rodilla + .1, a => { cloth(a, .5, .8); stepTap(a + .5, .4, 600); }); temaCopiaSV(E, Z.pulsoRod, Z.calla, { sinTema: true, corta: true, v: .45 }); tacs(Z.tacsRod, .75);
+  at(D.rodilla + .1, a => { cloth(a, .5, .8); stepTap(a + .5, .4, 600); }); at(Z.pulsoRod - .2, a => pedalCopiaMN(a, Z.calla - Z.pulsoRod + .2, .22)); at(Z.pulsoRod, a => chapaMN(a, .27)); at(Z.pulsoRod + 2 * q, a => { thump(a, .15, 58); noiseHit(a, .07, { type: 'bandpass', f: 520, q: 1, vol: .027 }); });
+  at(Z.pulsoRod + 4 * q, a => chapaCortaTN(a, .27, a + Z.calla - Z.pulsoRod - 4 * q)); tacs(Z.tacsRod, .68);   /* la última chapa se corta en seco en `calla` */
   /* AL ARCHIVO: pasos; ding-dong y megafonía. La caja, al suelo; las solapas. Dúplex da un paso al frente: su vals, amable y lento, debajo. Hojas y más hojas. «...se expulsa»:
      un sello, seco. La caja se cierra, vacía. «Es lo mejor que sé hacer»: el vals, por detrás. El sombrero. «Expulsado.»: una nota; «Expulsado.»: la misma, fotocopiada. Tac, tac, tac */
   pasos(Z.pasosArc, 6, .3, .3); at(Z.dingArc, a => dingMN(a, .9)); at(Z.cajaPosa, a => boxThud(a, .5)); at(Z.cajaAbre, a => { cloth(a, .3, .9); thump(a + .25, .12, 200); });
@@ -329,32 +330,32 @@ function filmEventsTN() {
   Z.hojas.forEach((t, k) => at(t, a => paperFlip(a, .8 + .1 * (k % 2)))); motivo(E, R.loqueno + .15, R.loqueno + .15 + 3 * 60 / 96 - .05, DUPLEX_T, { v: .26, bpm: 96, box: false, brass: .5, bass: true, chords: true });
   at(Z.expulsa, a => pamMN(a, 1)); at(Z.cajaCierra, a => { thump(a, .2, 180); noiseHit(a, .05, { type: 'lowpass', f: 900, vol: .08 }); });
   valsDuplexMenorSV(E, R.lomejor + .1, R.lomejor + .1 + 2 * vbar - .05, .6); at(Z.sombreroArc, a => cloth(a, .2, .8));
-  at(Z.ecos[0], a => { mbox(76, a, .6); mbox(64, a + .012, .25); }); at(Z.ecos[1], a => notaCopiaSV(52, a, 1.3, .5)); tacs(Z.tacsArc, .75); at(Z.tacsArc[0], a => chapaMN(a, .4));
+  at(Z.ecos[0], a => { mbox(76, a, .6); mbox(64, a + .012, .25); }); at(Z.ecos[1], a => notaCopiaSV(52, a, 1.3, .4)); tacs(Z.tacsArc, .75); at(Z.tacsArc[0], a => chapaMN(a, .4));
   /* EL UMBRAL: el vestíbulo, con su hilo musical. El arco pita: DUPLICADO. Fuera, la marcha del alcalde, con Próspero. Dentro, la Copia cruza hacia el ascensor (tac, tac, tac:
      no se para por nadie)… hasta el «¿Por qué?» de Blas (sus cuatro notas). Se vuelve. Su «¿Por qué?»: la misma nota, fotocopiada. Dos becarios. Y TODOS: la ola de preguntas,
      que crece por encima de la megafonía… que se atasca, y con ella el hilo musical. El escáner sube y baja: nada. Se va: tac, tac, tac; el ascensor. «Tengo mil cuatrocientas
      noventa y nueve»: las cuatro notas de Blas y, esta vez, la quinta: hacia arriba. Alguien sigue preguntando */
   hilo(X.arco, 0, 1, .9); hilo(X.arco, 1, 5, .22); hilo(X.arco, 5, 9, .45); hilo(X.arco, 9, 13, .3); hiloMusicalMN(E, X.arco + 13 * hb, Z.atasco[0] + 4, { v: .45, c0: 1, atasca: Z.atasco[0] });
-  pasos(X.arco + .2, 5, .35, .32); at(Z.arco, a => pitidoArcoSV(a, 1)); at(Z.arco2, a => pitidoArcoSV(a, .6));
+  pasos(X.arco + .2, 5, .35, .32); at(Z.arco, a => pitidoArcoSV(a, .7)); at(Z.arco2, a => pitidoArcoSV(a, .45));
   marchaMO(E, X.umbral - .05, X.umbral + 3.95, .35); marchaMO(E, X.lopeor + 1.4, X.lopeor + 3.4, .3);
   tacs(Z.tacsExp, .75, .1); temaCopiaSV(E, Z.tacsExp[0], Z.tacsExp[Z.tacsExp.length - 1] + .45, { sinTema: true, corta: true, v: .32 });
-  temaBlasSV(E, X.porque + 1.15, X.copiapara + 2, { v: .8 }); at(Z.tacVuelve, a => tacSV(a, .75)); at(Z.ecoExp, a => notaCopiaSV(60, a, 1.2, .5));
-  at(X.pq1 + .1, a => vozPreguntaTN(a, 520, 2.2, 'square')); at(X.pq1 + .15, a => { mbox(79, a, .45); mbox(84, a + .16, .5); }); at(X.pq2 + .1, a => vozPreguntaTN(a, 410, 2.2, 'pulse')); at(X.pq2 + .15, a => { mbox(76, a, .45); mbox(84, a + .16, .5); });
-  at(Z.pqs[0], a => preguntasSndTN(a, Z.pqs[1] - Z.pqs[0], 1)); at(Z.atasco[0], a => atascoMegaTN(a, Z.atasco[1] - Z.atasco[0], 1));
+  temaBlasSV(E, X.porque + 1.15, X.copiapara + 2, { v: .7 }); at(Z.tacVuelve, a => tacSV(a, .65)); at(Z.ecoExp, a => notaCopiaSV(60, a, 1.2, .36));
+  at(X.pq1 + .1, a => vozPreguntaTN(a, 520, 2.2, 'square')); at(X.pq1 + .15, a => { mbox(79, a, .32); mbox(84, a + .16, .38); }); at(X.pq2 + .1, a => vozPreguntaTN(a, 410, 2.2, 'pulse')); at(X.pq2 + .15, a => { mbox(76, a, .32); mbox(84, a + .16, .38); });
+  at(Z.pqs[0], a => preguntasSndTN(a, Z.pqs[1] - Z.pqs[0], 2)); at(Z.atasco[0], a => atascoMegaTN(a, Z.atasco[1] - Z.atasco[0], 1));
   Z.scanExp.forEach(([t0, t1], k) => at(t0, a => escanerTN(a, .9, t1 - t0, { baja: k === 1, chuc: k === 0, fin: false })));
   Z.tacsSeVa.forEach((t, k) => at(t, a => tacSV(a, .8 - .18 * k, k, .1 + .2 * k))); at(Z.ascensor[0], a => ascensorSV(a, Z.ascensor[1] - Z.ascensor[0], .6));
-  temaBlasSV(E, X.tengo + .9, X.END, { v: .8 }); at(Z.blasArriba, a => { mbox(89, a, .8); mbox(77, a + .012, .35); mbox(93, a + BLAS_SV.e8, .4); pad([53, 57, 60, 65], a, 3, .7); });
-  [[.5, 430], [.95, 610], [1.5, 350]].forEach(([d, f], k) => at(Z.blasArriba + d, a => vozPreguntaTN(a, f, 1.4 - .3 * k, k % 2 ? 'pulse' : 'square')));
+  temaBlasSV(E, X.tengo + .9, X.END, { v: .6 }); at(Z.blasArriba, a => { mbox(89, a, .55); mbox(77, a + .012, .25); mbox(93, a + BLAS_SV.e8, .3); pad([53, 57, 60, 65], a, 3, .5); });
+  [[.5, 430], [.95, 610], [1.5, 350]].forEach(([d, f], k) => at(Z.blasArriba + d, a => vozPreguntaTN(a, f, 1.1 - .25 * k, k % 2 ? 'pulse' : 'square')));
   /* YO ME MOJO: llueve (lecho), y en los paraguas. El vals de Dúplex por detrás, con su confesión. El charco: un paso y ¡CHOF! Y con «Yo me mojo», el tema de Ramiro de verdad,
      pequeño, en caja de música, a la velocidad de un «tac»: los cuatro compases enteros; en los dos últimos lo acompaña un bajo pellizcado. Se sacude. «...Cuac.»: un cuac de
      verdad. «Volveré»: un acorde abierto, sin tercera. El siete llega, frena y abre las puertas */
-  at(L.A + .3, a => rafagaMN(a, 3.2, .5)); for (let t = L.calle + .2, k = 0; t < L.bus + 1; k++) { const cerca = t > L.paraguas - .3 && t < L.perdido, tt = t; at(tt, a => lluviaGolpeTN(a, cerca ? .6 : .4)); t += (cerca ? .38 : .62) + .5 * hsh(k, 71); }
+  at(L.A + .3, a => rafagaMN(a, 3.2, .5)); for (let t = L.calle + .2, k = 0; t < L.bus + 1; k++) { const cerca = t > L.paraguas - .3 && t < L.perdido, tt = t; at(tt, a => lluviaGolpeTN(a, cerca ? .45 : .3)); t += (cerca ? .38 : .62) + .5 * hsh(k, 71); }
   valsDuplexMenorSV(E, L.lobueno - .15, L.lobueno - .15 + 3 * vbar - .05, .75);
-  at(Z.chof - .7, a => { stepTap(a, .5, 700); noiseHit(a + .02, .06, { type: 'highpass', f: 2600, vol: .03 }); }); at(Z.chof, a => chofTN(a, 1.1));
+  at(Z.chof - .7, a => { stepTap(a, .5, 700); noiseHit(a + .02, .06, { type: 'highpass', f: 2600, vol: .03 }); }); at(Z.chof, a => chofTN(a, .95));
   RRIFF.forEach(([s, n, d]) => at(Z.cajita + s * q / 2, a => { mbox(n + 12, a, .3); if (s % 8 === 0) mbox(n, a + .012, .12); }));
   for (let c = 2; c < 4; c++) for (const k of [0, 2]) at(Z.cajita + c * bar + k * q, a => pizzMN(40 + [0, 0, -2, -4][c] + (k ? 7 : 0), a, .28, .5));
   at(Z.sacude, a => sacudeTN(a, 1)); at(Z.cuac, a => quack(a, .8, 300));
-  at(Z.acorde, a => { pad([40, 47, 52, 59, 64], a, 3.4, .6); cuerdasMN([40, 47, 52], a, 2.2, .6, { atk: .3, rel: 1.2 }); mbox(76, a, .28); mbox(71, a + .02, .2); });
+  at(Z.acorde, a => { pad([40, 47, 52, 59, 64], a, 3.4, .45); cuerdasMN([40, 47, 52], a, 2.2, .45, { atk: .3, rel: 1.2 }); mbox(76, a, .28); mbox(71, a + .02, .2); });
   at(Z.bus, a => motorJ(a, L.END - Z.bus - .1, .35, .3)); at(Z.busFrena, a => { frenoJ(a, .7); ruidoMN(a + .05, .7, { type: 'bandpass', f: 1800, f2: 900, q: 1, vol: .03, atk: .1, rel: .4 }); }); at(Z.busPuertas, a => puertaBusJ(a, .7));
   /* VOLVERÉ: la planta 30 sigue sellando. Un boli, un «pop» y un hilo de aire. Arriba, casi nada: la lluvia en el cristal, el radiador. Ding-dong y el parte. La orden, sin
      firmar: un golpe de chapa, lejos. ¡tic!: la esquina. La aprieta contra el cristal… y ¡tic!, otra vez. «Volveré.» «...Cuec.» Y nada */
@@ -364,7 +365,7 @@ function filmEventsTN() {
   at(Z.tic2, a => ticEsquinaTN(a, 1.1)); at(Z.aprieta, a => { thump(a, .1, 220); nicSV(a + .02, .8, .9); tone(1900, a, .12, .006, 'sine', 1880); }); at(Z.tic3, a => ticEsquinaTN(a, .7)); at(Z.cuecFin, a => cuecMN(a, .9));
   /* CARTEL: los dos temas a la vez por primera vez: el de Ramiro (guitarra y bajo) y, debajo, nota por nota, su fotocopia, con el compás de la casa. Cuatro compases; un golpe;
      alguien escribe a boli «(este se moja)»; y la lluvia, que queda */
-  dueloTN(E, Z.carTema, Z.carGolpe - .02, { juntos: true, nivel: 2, v: .4 });
+  dueloTN(E, Z.carTema, Z.carGolpe - .02, { juntos: true, nivel: 2, v: .4, vR: 1.3 });
   at(Z.carGolpe, a => { chapaMN(a, .35); timbalRR(a, .5, 40); notaCopiaSV(40, a, .9, .3, { f: 700 }); notaCopiaSV(52, a, .9, .25); tri(28, a, 1.1, .2); mbox(76, a, .5); mbox(88, a + .02, .25); });
   at(Z.carBoli[0], a => garabatoMN(a, 7, .9));
   /* Todo va 70 µs tarde, a propósito. noiseHit (y ruidoMN) crean su GainNode con la ganancia a 1 hasta su primer evento: si el ruido arranca justo en una muestra entera (y al
@@ -382,14 +383,14 @@ function filmAudioInitTN() { AU.vol = 3.8; const ac = AU.ac;
 /* dónde estamos: vestibulo (con megafonía e hilo musical) · tit (el tejado, de noche) · alma (llueve sobre el tejado) · oficina (la planta 30) · copisteria (máquinas) ·
    tenso (la copistería, conteniendo el aliento) · duelo (la copistería, debajo de la música) · calla (los silencios del guion) · lluvia (la calle) · cien (la planta 100: casi
    nada, y la lluvia en el cristal) · cartel (la lluvia que queda) */
-function lugarTN(t) { const Z = SON_TN, Ls = [[TNPRO.END, 'vestibulo'], [TNTTL.END, 'tit'], [TNALM.END, 'alma'], [TNVEN.END, 'oficina'], [Z.patada + 1.5, 'copisteria'], [Z.florSale - .1, 'calla'], [Z.callaEntra, 'copisteria'],
+function lugarTN(t) { const Z = SON_TN, Ls = [[TNPRO.END, 'vestibulo'], [TNTTL.END, 'tit'], [TNALM.END, 'alma'], [TNVEN.END, 'oficina'], [Z.patada + 1.0, 'copisteria'], [TNCOP.decarton - .3, 'calla'], [Z.callaEntra, 'copisteria'],
     [Z.rejilla, 'tenso'], [Z.esquina.tic - .02, 'duelo'], [TNDUE.visto - .2, 'calla'], [Z.calla, 'tenso'], [TNARC.llegan, 'calla'], [TNARC.END, 'copisteria'], [TNEXP.END, 'vestibulo'], [TNLLU.END, 'lluvia'],
     [TNFIN.cien, 'oficina'], [Z.cuecFin + .8, 'cien'], [TNFIN.END, 'calla'], [TNCAR.END, 'cartel']];
   for (const [b, n] of Ls) if (t < b) return n; return 'fin'; }
 /* los ambientes, por debajo de todo; en los silencios del guion se van casi del todo, y deprisa */
 const AMB_TN = { room: { vestibulo: .03, alma: .012, oficina: .02, copisteria: .02, tenso: .008, duelo: .014, calla: .002, cien: .006 },
   aire: { vestibulo: .012, alma: .005, oficina: .035, copisteria: .008, tenso: .003, duelo: .006 }, zumbido: { vestibulo: .005, oficina: .006, copisteria: .003, tenso: .0015, duelo: .003 }, copias: { copisteria: .012, tenso: .005, duelo: .01 },
-  gente: { vestibulo: .006 }, viento: { tit: .009, lluvia: .004, cien: .002 }, calle: { tit: .005, lluvia: .012, cartel: .004 }, lluvia: { lluvia: .006, cartel: .004, cien: .0015 }, tejado: { alma: .009, cien: .004 } };
-const CORTES_TN = [SON_TN.patada + 1.5, SON_TN.florSale - .1, SON_TN.callaEntra, SON_TN.esquina.tic - .02, TNDUE.visto - .2, SON_TN.calla, TNARC.llegan, SON_TN.cuecFin + .8, TNFIN.END];
+  gente: { vestibulo: .006 }, viento: { tit: .009, lluvia: .004, cien: .002 }, calle: { tit: .005, lluvia: .012, cartel: .004 }, lluvia: { lluvia: .005, cartel: .004, cien: .0015 }, tejado: { alma: .009, cien: .004 } };
+const CORTES_TN = [SON_TN.patada + 1.0, TNCOP.decarton - .3, SON_TN.callaEntra, SON_TN.esquina.tic - .02, TNDUE.visto - .2, SON_TN.calla, TNARC.llegan, SON_TN.cuecFin + .8, TNFIN.END];
 function filmBedsTN(t, n) { const P = lugarTN(t), calla = P === 'calla', tc = calla || CORTES_TN.some(x => Math.abs(t - x) < .7) ? .06 : .4;
   bedSet('hiss', calla ? .0008 : .003, n, tc); for (const k in AMB_TN) bedSet(k, AMB_TN[k][P] ?? 0, n, tc); }

@@ -2,9 +2,10 @@
    OPERACIÓN TÓNER · LO MISMO, LOS TÍTULOS y A.L.M.A. (agente D)
    scenePrologoTN (TNPRO): el vestíbulo, lunes a las ocho, con jefe. La megafonía ha vuelto («una jornada idéntica»); la cola ficha: cada
      tarjeta, ¡CLAC! en el reloj y ¡BZZT! en la plastificadora de sobremesa de al lado. Dos becarios que ya han fichado miran la suya: el boli
-     resbala. Tres deseos cumplidos en copia (la foto de una planta, el «17:00» pegado al reloj, el «CONFORME» ya marcado). Blas, en la cola,
-     levanta su tarjeta y pregunta; la cola deja de fichar para mirarlo; la megafonía le contesta con la circular tres; y la cámara va, despacio,
-     de Blas a la plastificadora, que zumba. Negro.
+     resbala. Tres deseos cumplidos en copia (la foto de una planta, el «17:00» pegado al reloj, el «CONFORME» ya marcado), cada uno con su
+     ¡ta-chán! y con quien lo cuenta sentado en su mesa. Blas se sale de la cola, da un paso al frente, levanta su tarjeta y pregunta; los que
+     siguen fichando le miran al pasar; la megafonía corta el hilo musical y le contesta con la circular tres (la cola, quieta, se aparta un
+     poco); y la cámara va, despacio, de Blas a la plastificadora, que zumba sola. Negro.
    sceneTitulosTN (TNTTL): el tejado de noche; la consola rota del Gran Escáner parpadea en verde y la cámara se mete en ella:
      TRABAJO EN COLA: 1 · OPERACIÓN TÓNER (letra a letra) · COPIAR ALMAGRE · PENDIENTE DE FIRMA. La barra del escáner pasa una vez.
    sceneAlmaTN (TNALM): A.L.M.A., martes a las siete, con lluvia en los cristales y las bombillas encendidas. Ramiro, subido a un cajón ante
@@ -38,12 +39,13 @@ function proHojaTN(o, w0, prop, pinta) { const a = o.a ?? 1; if (a <= .01) retur
 /* =====================================================================
    LO MISMO · el vestíbulo de la Torre, lunes 18 de enero, a las ocho
    Planos: el vestíbulo con la cola · la bocina · el reloj y la plastificadora (¡CLAC!, ¡BZZT!) · la tarjeta bajo plástico y el boli que
-   resbala · los dos que ya han fichado · la foto de una planta · el «17:00» · el «CONFORME» · los dos otra vez · «...Ni crece» · la cola:
-   Blas levanta su tarjeta · Blas · la bocina · Blas, que escucha (los de al lado le hacen sitio) · «...¿Conservación?» · de Blas a la
-   plastificadora. Negro.
+   resbala · los dos que ya han fichado (detrás, pequeños, el reloj y la máquina siguen) · la foto de una planta, en su mesa · la misma mesa
+   de lejos: encima, el «17:00» · el blanco en la suya, con la encuesta · «...Ni crece» · la cola: Blas da un paso al frente y levanta su
+   tarjeta · Blas · la bocina · Blas, que escucha · «...¿Conservación?» · de Blas a la plastificadora. Negro.
    ===================================================================== */
-/* quién está dónde: A (el blanco, con el boli) y B, los dos que ya han fichado, a la derecha de la plastificadora; PLA, la plastificadora de
-   tarjetas; PIE, donde se planta quien plastifica la suya; MESA, la mesa de la planta 30 con la foto de la planta */
+/* quién está dónde: A (el blanco, con el boli) y B, los dos que ya han fichado, delante, a la derecha del arco; BLAS, donde se planta al salirse de la
+   fila; PLA, la plastificadora de tarjetas; PIE, donde espera cada uno a que salga la suya; MESA, la mesa de la planta 30 con la foto de la planta
+   (primera fila, en la columna del reloj de pared) */
 const PRO_TN = { A: [150, 650], B: [265, 650], BLAS: [-228, 744], PLA: [TNV.PLASTI.x, TNV.PLASTI.z], PIE: [2, 826], PASO: 78, MESA: [300, 400] };
 /* los instantes (los de la música, o las mismas cuentas): los ¡CLAC! (uno cada 1,25 s, menos durante los tres deseos, hasta que la megafonía corta), el
    ¡BZZT! de cada tarjeta ([retraso, duración]), el boli, los cortes de los tres deseos, y cuándo se sale Blas de la fila (blasJ: qué puesto lleva) */
@@ -106,7 +108,7 @@ function proConformeTN(t, o = {}) { if (typeof conformePantTN === 'function') re
 function proDeseosTN(t, k, t0) { const pop = lerp(1.06, 1, sm(seg(t, t0, t0 + .16))) * lerp(1, 1.05, seg(t, t0, t0 + 3)), [MX, MZ] = PRO_TN.MESA, C = OF.CLOCK, S = TNPRO, luz = { tone: [226, 230, 240], vig: .45 }; fill('#000');
   if (k < 2) { camSet(torPushMN(k === 0 ? cEncXCB(MX - 22, MZ, 8.5, -74, 60, MX - 22, MZ - 290, -160) : cEncXCB(MX, MZ + 40, 4.4, -130, -120, MX, -180, -130), pop));
     oficinaMN(t, { hour: 9.2, libres: [[MX, MZ]], mesa: (x, z) => proFotoPlantaTN(x - 46, 56, z - 10, 1), items: put_ => { vecTP(put_, t, 'becario', { sad: true }, MX + 8, MZ + 40, { y: 32 });
-      put_(MZ - 36, () => { if (typeof ssPapeles === 'function') ssPapeles(MX + 34, 56, MZ - 2, 5); proFotoPlantaTN(MX - 60, 56, MZ - 12, 1.5); }); put_(OF.ZB - 1.6, () => proRelojCincoTN(C.x, -C.y, OF.ZB - 1.6, 1.3)); } });
+      put_(MZ - 36, () => { if (typeof ssPapeles === 'function') ssPapeles(MX + 34, 56, MZ - 2, 5); proFotoPlantaTN(MX - 60, 56, MZ - 12, 1.5); }); put_(OF.ZB - 1.5, () => proRelojCincoTN(C.x, -C.y, OF.ZB - 1, 1.3)); } });
     postFx(t, luz); POS.becario = 0; }
   else { const AX = 0; camSet(torPushMN(cEncXCB(AX - 78, MZ, 6.0, -74, 60, AX, MZ - 290, -100), lerp(1, 1.03, seg(t, t0, t0 + 3))));
     oficinaMN(t, { hour: 9.2, libres: [[AX, MZ]], mesa: (x, z) => proFotoPlantaTN(x - 46, 56, z - 10, 1), items: put_ => { vecTP(put_, t, 'becarioA', {}, AX + 8, MZ + 40, { y: 32 }); put_(MZ - 36, () => { if (typeof ssPapeles === 'function') ssPapeles(AX - 30, 56, MZ - 2, 3); }); } });
@@ -133,10 +135,10 @@ function scenePrologoTN(t) { T_TP = t; SOL.on = 0; const S = TNPRO, Q = PRO_TN, 
     [K[3] - .01, torLentoMN(cuB, K[3], S.nicreceE, 1.04)], [S.blas - .12, torLentoMN(fila, S.blas, S.pregunta, 1.05)], [S.pregunta - .12, torLentoMN(blasM, S.pregunta, S.preguntaE, 1.05)],
     [tBoc, torLentoMN(boc, tBoc, tOye, 1.06)], [tOye, torLentoMN(blasW, tOye, S.circular3E, 1.05)], [S.conservacion - .12, blasCU], [S.mira, t2 => camKeys(t2, [[S.mira + .25, blasM], [S.mira + 2.3, plasC]])]]));
   fill('#000');
-  vestibuloSV(t, { cola: 0, bocinaOff: false, bocina: suena, set: { lift, floor: '0' }, reloj: { encendido: 1, clac, lleno: .86, hour: 8 + (t - A) / 3600 }, items: put_ => {
-    /* la plastificadora de tarjetas, junto al reloj: al final zumba sola */
-    put_(PZ - 14, () => { proPlastiTN(t, PX + Math.sin(t * 71) * .5 * zumba, PZ, { pasa, ...(zumba > .3 ? { piloto: 'rojo' } : {}) });
-      if (zumba > 0 && PZ - CAM.z > 30) { ctx.strokeStyle = `rgba(250,252,255,${.5 * zumba})`; ctx.lineWidth = Math.max(1 / U, .9 * PS(PZ)); for (let i = 0; i < 3; i++) { const u = ((t * .7 + i / 3) % 1); ctx.globalAlpha = Math.sin(u * PI); ctx.beginPath(); for (let j = 0; j <= 8; j++) { const p = PJ(PX - 12 + i * 12 + Math.sin(j * 1.3 + t * 5 + i) * 2.4, -(80 + u * 30 + j * 2.6), PZ - 13); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); } ctx.globalAlpha = 1; } });
+  vestibuloSV(t, { cola: 0, bocinaOff: false, bocina: suena, set: { lift, floor: '0' }, reloj: { encendido: 1, clac, lleno: .86, hour: 8 + (t - A) / 3600, enchufe: false }, items: put_ => {
+    /* la plastificadora de tarjetas, junto al reloj (por delante de sus tarjeteros, que se pintan en z − 30): al final zumba sola */
+    put_(MNV.RELOJ.z - 31, () => { proPlastiTN(t, PX + Math.sin(t * 71) * .5 * zumba, PZ, { pasa, ...(zumba > .3 ? { piloto: 'rojo' } : {}) });
+      if (zumba > 0 && PZ - CAM.z > 30) { ctx.strokeStyle = `rgba(250,252,255,${.5 * zumba})`; ctx.lineWidth = Math.max(1 / U, .9 * PS(PZ)); for (let i = 0; i < 3; i++) { const u = ((t * .7 + i / 3) % 1); ctx.globalAlpha = Math.sin(u * PI); ctx.beginPath(); for (let j = 0; j <= 8; j++) { const p = PJ(PX - 12 + i * 12 + Math.sin(j * 1.3 + t * 5 + i) * 2.4, -(58 + u * 26 + j * 2.4), PZ - 13); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); } ctx.globalAlpha = 1; } });
     /* los que ya han fichado: plastifican su tarjeta y se van al ascensor con ella */
     for (const [j, R, c, f] of salen) { const id = proQuienTN(j, T), a = clamp((f + 2.95 - t) / .25), hecho = t >= f - .08, espera = !hecho, tipo = proAdornoTN(j), ff = { talk: false, ...(R.mueve ? andarTP(t + j * .13, .15) : {}) }, y = R.mueve ? Math.abs(Math.sin(t * 11 + j)) * 1.8 : 0; if (R.z - CAM.z < 60) continue;
       vecTP(put_, t + j, id, ff, R.x, R.z, { y, flip: hecho || R.mueve, a, shadow: a > .6, noMark: true, after: () => { if (tipo && typeof lunAdornoMN === 'function') lunAdornoMN(id, ff, R.x, y, R.z, tipo, j); if (!espera) proTarjetaTN(R.x, y, R.z, 27, 1, hecho ? 1 : 0); } }); }
@@ -153,12 +155,12 @@ function scenePrologoTN(t) { T_TP = t; SOL.on = 0; const S = TNPRO, Q = PRO_TN, 
         if (t < S.deseos) { const s = PS(AZ), p = PJ(AX + 17 + (garabato ? Math.sin(t * 23) * 2.2 : 5), -(ay + 33 + (garabato ? Math.cos(t * 17) * .8 : -8)), AZ - 3); ctx.strokeStyle = 'rgb(24,26,34)'; ctx.lineWidth = Math.max(1 / U, 2 * s); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + 5 * s, p[1] - 9 * s); ctx.stroke(); ctx.strokeStyle = 'rgb(40,70,170)'; ctx.lineWidth = Math.max(1 / U, 1.2 * s); ctx.stroke(); ctx.lineCap = 'butt'; } } });
       vecTP(put_, t, 'becario', { sad: t >= S.nicrece - .3 && t < S.blas }, BX, BZ, { after: () => { if (BZ - CAM.z > 30) proTarjetaPlastTN(BX - 15, 30, BZ - 2); } }); }
     /* los golpes, pegados a su sitio */
-    put_(MNV.RELOJ.z - 60, () => { for (const c of T.clacs) { if (t >= c && t < c + .5) ono('¡CLAC!', t, c, MNV.RELOJ.x + 46, 150, MNV.RELOJ.z - 30, '#dfe4ee', .5); if (t >= c + bz0 && t < c + bz0 + .55) ono('¡BZZT!', t, c + bz0, PX + 34, 104, PZ - 14, '#cfe6ff', .5); }
-      if (zumba > .3) ono('BZZZZ', t, tPla + .5, PX + 4, 108, PZ - 14, '#cfe6ff', 1.9); });
+    put_(MNV.RELOJ.z - 60, () => { for (const c of T.clacs) { if (t >= c && t < c + .5) ono('¡CLAC!', t, c, MNV.RELOJ.x + 46, 150, MNV.RELOJ.z - 30, '#dfe4ee', .5); if (t >= c + bz0 && t < c + bz0 + .55) ono('¡BZZT!', t, c + bz0, PX + 34, 96, PZ - 14, '#cfe6ff', .5); }
+      if (zumba > .3) ono('BZZZZ', t, tPla + .5, PX + 4, 100, PZ - 14, '#cfe6ff', 1.9); });
   } });
   postFx(t, { tone: [226, 230, 240], vig: .45 });
-  /* ----- la tarjeta bajo plástico: el boli resbala (o.boli: llega en .1 y deja de resbalar en .72) ----- */
-  { const a = pulsoTP(t, S.tarjeta + .05, S.tachar - .12, .15, .15); if (a > 0) { proVeloTN(a * .62); proTarjetaPantTN(t, { a, w: 470, boli: clamp(.1 + (t - T.boli) * .62 / Math.max(.3, T.boliFin - T.boli)) }); if (typeof onomaGO === 'function' && t >= T.boli) onomaGO(t, T.boli + .1, 'ÑIIIC', .73, .3, '206,228,255'); } }
+  /* ----- la tarjeta bajo plástico: el boli resbala (o.boli: llega en .1 —SON_TN.boli—, deja de resbalar en .72 —boliFin— y se va) ----- */
+  { const a = pulsoTP(t, S.tarjeta + .05, S.tachar - .12, .15, .15); if (a > 0) { proVeloTN(a * .62); proTarjetaPantTN(t, { a, w: 470, boli: t < T.boli ? .1 * seg(t, S.tarjeta + .15, T.boli) : t < T.boliFin ? lerp(.1, .72, seg(t, T.boli, T.boliFin)) : lerp(.72, 1, seg(t, T.boliFin, S.tachar - .15)) }); if (typeof onomaGO === 'function' && t >= T.boli) onomaGO(t, T.boli + .1, 'ÑIIIC', .73, .3, '206,228,255'); } }
   /* la megafonía no tiene cuerpo: su caja va abajo con la bocina y arriba cuando el plano es de quien escucha */
   if ((t >= tOye && t < S.conservacion - .12) || (t >= tReloj && t < S.tarjeta)) POS.megafonia = H;
   fadeTo('#000', 1 - seg(t, A, A + .9)); if (t > S.END - .95) fadeTo('#000', seg(t, S.END - .95, S.END - .3)); }
@@ -222,8 +224,8 @@ function sceneTitulosTN(t) { T_TP = t; SOL.on = 0; const S = TNTTL, Q = TTL_TN, 
    bajo la primera ventana) y todos acaban alrededor de la mesa de Ramiro, en fila, bajo la bombilla: Lina, Alba, la mesa (el avión y el
    sombrero), Rosa, Ramiro y, en su cajón, la Tetera; Madame Dúplex, detrás, bajo el corcho.
    ===================================================================== */
-const ALM_TN = { CAJ: [-150, 1150, 70], ROSA0: [-330, 800], ROSA1: [-20, 1105], FOTOS: [-40, 182, 1.5], DUP0: [-330, 1000], DUP: [-200, 900], LINA: [-235, 480], ALBA: [-150, 520], ROSA2: [95, 545], RAM2: [240, 520], TET: [400, 600, 82],
-  PUERTA: { z0: 385, z1: 475, h: 204 }, AV: [-52, 51, 520], SOMB: [22, 51, 522] };
+const ALM_TN = { CAJ: [-150, 1150, 70], ROSA0: [-330, 800], ROSA1: [-20, 1105], FOTOS: [-40, 182, 1.5], DUP0: [190, 1010], DUP: [-200, 900], LINA: [-235, 480], ALBA: [-150, 520], ROSA2: [95, 545], RAM2: [240, 520], TET: [400, 600, 82],
+  PUERTA: { z0: 385, z1: 475, h: 204 }, AV: [-52, 53, 520], SOMB: [22, 51, 522] };
 let ALM_T_TN = null;
 function almTiemposTN() { if (ALM_T_TN) return ALM_T_TN; const S = TNALM; return ALM_T_TN = { abre: proSonTN('puertaAlm', S.llega + .2), cierra: proSonTN('puertaCierra', S.llega + 2.0), avion: clamp(proSonTN('avion', S.novuelanE + .15), S.novuelanE, S.avion + .5), papel: proSonTN('consolaPapel', S.consola + .3), miran: S.firme + 1.75, coge: S.cuac - .55, somb: proSonTN('sombreroAlm', S.todosE + .1) - .42 }; }
 /* las dos fotos del corcho (las de 20_plastico.js; si no, dos polaroids, un hilo rojo y un papelito con «?») */
@@ -262,15 +264,15 @@ function sceneAlmaTN(t) { T_TP = t; SOL.on = 1; const S = TNALM, Q = ALM_TN, T =
   /* ----- quién está dónde ----- */
   const RO = rutaCB(t, [[A + .4, ...Q.ROSA0], [S.corcho - .5, ...Q.ROSA1], [L + .5, ...Q.ROSA1], [L + 2.6, -120, 760], [L + 4.8, ...Q.ROSA2]]),
     RA = rutaCB(t, [[L + .45, CX, CZ, CY], [L + .85, -90, 1085, 0], [L + 3.2, 210, 800, 0], [L + 5.6, ...Q.RAM2, 0]]), salto = Math.sin(seg(t, L + .45, L + .85) * PI) * 16, enMesa = t >= L + 5.6,
-    DU = rutaCB(t, [[L + .3, ...Q.DUP0], [L + 2.0, DX, DZ]]), LI = rutaCB(t, [[L + .4, AL.X0 + 16, 428], [L + 2.1, ...Q.LINA]]), AB = rutaCB(t, [[L + .7, AL.X0 + 16, 436], [L + 2.5, ...Q.ALBA]]), hayLA = t >= L + .4,
+    DU = rutaCB(t, [[S.maquina - .1, ...Q.DUP0], [S.nocambia - .5, DX, DZ]]), LI = rutaCB(t, [[L + .4, AL.X0 + 16, 428], [L + 2.1, ...Q.LINA]]), AB = rutaCB(t, [[L + .7, AL.X0 + 16, 436], [L + 2.5, ...Q.ALBA]]), hayLA = t >= L + .4,
     abre = sm(seg(t, T.abre, T.abre + .3)) - sm(seg(t, T.cierra - .55, T.cierra)), fase2 = t >= L;
   /* el avión: en alto, en el ala de Alba; lo deja en la mesa (¡clac!) */
-  const posa = seg(t, T.avion - .28, T.avion), enAlto = sm(seg(t, L + 2.3, L + 2.8)), avx = lerp(AB.x + 15, Q.AV[0], sm(posa)), avy = lerp(lerp(38, 74, enAlto), Q.AV[1] + 4, sm(posa)) + Math.sin(posa * PI) * 12, avz = lerp(AB.z - 3, Q.AV[2], sm(posa));
+  const posa = seg(t, T.avion - .28, T.avion), enAlto = sm(seg(t, L + 2.3, L + 2.8)), avx = lerp(AB.x + 15, Q.AV[0], sm(posa)), avy = lerp(lerp(38, 74, enAlto), Q.AV[1] + 2, sm(posa)) + Math.sin(posa * PI) * 12, avz = lerp(AB.z - 3, Q.AV[2], sm(posa));
   /* la goma: en la bandejita de la Tetera; Ramiro la coge */
   const hayGoma = t >= S.goma + .5, bandeja = sm(seg(t, S.goma + .5, S.goma + 1.1)), cogeU = seg(t, T.coge, T.coge + .4), gx = lerp(TX - 42, RA.x + 15, sm(cogeU)), gy = lerp(TY + 16 + 14 * bandeja, 20, sm(cogeU)) + Math.sin(cogeU * PI) * 26, gz = lerp(TZ - 14, RA.z - 3, sm(cogeU));
   /* el sombrero: en la mesa; Rosa lo coge, se lo tiende, y él se lo pone */
   const tRosa = S.laley + .9, cogeS = sm(seg(t, tRosa, tRosa + .45)), tiende = sm(seg(t, S.vuelves - .15, S.vuelves + .35)), pone = seg(t, T.somb, T.somb + .42), puesto = t >= T.somb + .42,
-    sx0 = lerp(lerp(Q.SOMB[0], RO.x + 30, cogeS), RO.x + 52, tiende), sy0 = lerp(lerp(Q.SOMB[1], 44, cogeS), 50, tiende), sbx = lerp(sx0, RA.x - 2, sm(pone)), sby = lerp(sy0, 43, sm(pone)) + Math.sin(pone * PI) * 16, sbz = lerp(lerp(Q.SOMB[2], RO.z - 4, cogeS), RA.z - 3, sm(pone));
+    sx0 = lerp(lerp(Q.SOMB[0], RO.x + 40, cogeS), RO.x + 62, tiende), sy0 = lerp(lerp(Q.SOMB[1], 36, cogeS), 44, tiende) + (cogeS >= 1 ? Math.sin(t * 3.1) * 1.2 : 0), sbx = lerp(sx0, RA.x - 2, sm(pone)), sby = lerp(sy0, 43, sm(pone)) + Math.sin(pone * PI) * 16, sbz = lerp(lerp(Q.SOMB[2], RO.z - 4, cogeS), RA.z - 3, sm(pone));
   /* a quién mira cada uno */
   const miranR = t >= T.miran && t < S.goma + .5, hacia = miranR ? RA.x : win(t, S.goma + .5, S.circular2 - .2) ? TX : win(t, S.nocambia - .3, S.lanzarlo - .2) || win(t, S.firme - .2, T.miran) || win(t, S.alarchivo - .2, S.laley - .2) ? DX : win(t, S.maquina - .2, S.nocambia - .3) || win(t, S.lanzarlo - .2, S.firme - .2) || win(t, S.circular2 - .2, S.sobra - .2) ? Q.LINA[0] : win(t, S.novuelan - .3, S.maquina - .2) ? Q.ALBA[0] : RA.x;
   /* ----- las cámaras ----- */
@@ -288,7 +290,7 @@ function sceneAlmaTN(t) { T_TP = t; SOL.on = 1; const S = TNALM, Q = ALM_TN, T =
   drawAlma(t, { mode: 'madrugada', board: 1, hour: 19 + (t - A) / 3600, lamps: 1, rain: 1, sign: true, tables: true, cellOpen: 0, items: put_ => {
     /* la puerta, las fotos del corcho, lo de encima de la mesa */
     put_(Q.PUERTA.z1 + 2, () => almPuertaTN(t, abre));
-    put_(AL.ZB - 2, () => almFotosTN(FX, FY, AL.ZB - 2.2, FK));
+    put_(AL.ZB - 2, () => almFotosTN(FX, FY, AL.ZB - 1.8, FK));
     put_(AL.T1.z - AL.T1.d / 2 - 1, () => { if (!puesto && cogeS <= 0 && typeof fedoraCB === 'function') fedoraCB(Q.SOMB[0], Q.SOMB[1], Q.SOMB[2], 0, 1); if (posa >= 1) almAvionTN(Q.AV[0], Q.AV[1], Q.AV[2], .8, { posado: true, rot: .5 }); });
     /* Ramiro: en su cajón, ante el corcho; luego, junto a la mesa (sin sombrero hasta el final) */
     { const anda = RA.mueve && t > L + .85, flip = !fase2 ? false : !enMesa ? false : proMiraTN('ramiro', RA.x, hacia === RA.x ? Q.ROSA2[0] : hacia), f = ramTP(t, { nohat: !puesto, ...(anda ? waddle(t) : {}), sad: win(t, S.eslegal - .2, L) });

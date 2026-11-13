@@ -8,8 +8,14 @@
      radiadorTN, ordenTonerTN, fotosCorchoTN.
    En pantalla (px de dispositivo; k = insK() = H / 1000; los insertos aceptan o.a, o.x, o.y (centro, 0…1), o.w (ancho en px/k) y o.rot):
    · fundaPantTN, tarjetaPlastPantTN, conformePantTN, avionPlastPantTN, ordenTonerPantTN, consolaCopiaPantTN, y la lluvia: lluviaTN.
-   Todo lo que no cambia (papeles, fotos, la orden, el estante) se pinta una vez en la carga y vive en PLX_TN. Nada guarda estado entre cuadros:
-   lo que se mueve solo (el brillo de las fundas, el viento, las gotas) es función de t (o de T_TP, el reloj de la escena, si la firma no lleva t).
+   Todo lo que no cambia (papeles, fotos, la orden, el estante, lo de fuera de la ventana y su cinta) se pinta una vez en la carga y vive en PLX_TN.
+   Nada guarda estado entre cuadros: lo que se mueve solo (el brillo de las fundas, el viento, las gotas) es función de t (o de T_TP, el reloj de la
+   escena, si la firma no lleva t). Sin ctx.filter. Lo que cuesta (1280 × 720, sin GPU): la ventana en primer plano, 6–9 ms; un inserto, 5–6 ms;
+   todo lo demás, por debajo de 1,5 ms.
+   DÓNDE SE ORDENA CADA COSA (put_): la ventana, en 999.6 (encima del ventanal); el «17:00», en 998.5; las fotos de planta, en el o.mesa de
+   oficinaMN; la plastificadora de tarjetas, por delante del reloj (MNV.RELOJ.z − 31); el estante, en z − 19; el enchufe, en z − 1; la caja, en
+   z − 26; el arco, en VE.ARCO.z − 1; el charco, antes que quien lo pisa (z grande); los bocadillos y las preguntas, lo último (z pequeña o fx);
+   la lluvia, en fx; lo que alguien lleva en la mano (tarjeta, flor, avión, lista, paraguas), en el `after` de ese personaje.
    Reutiliza las ayudas de la utilería de «Solo para tus votos» (urPapelSV, urCeloSV, urBoliSV, urInsSV…) y de «El mañana nunca muere».
    ===================================================================== */
 const PLX_TN = {};
@@ -95,27 +101,28 @@ function plPlastiPaintTN() { if (PLX_TN.plasti) return; const r = mulberry32(331
     g.fillStyle = 'rgb(22,24,32)'; g.fillRect(4, 5.6, 22, 5.6); for (let i = 0; i < 7; i++) { g.fillStyle = 'rgb(176,182,196)'; g.fillRect(4, 6.2 + i * .78, 22, .26); }
     g.fillStyle = 'rgb(54,60,78)'; g.font = '700 1.5px "Space Mono", monospace'; g.fillText('ENTRA ▶', 1.2, 12.7); g.textAlign = 'right'; g.fillText('▶ SALE', 36.8, 12.7); g.textAlign = 'center'; g.fillText('LISTA', 32, 5.6);
     g.fillStyle = 'rgb(30,32,40)'; g.beginPath(); g.arc(32, 8.4, 1.5, 0, TAU); g.fill(); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, 15.9, 38, .7); PLX_TN.plasti = T; }
-  { const T = tex(34, 50, 8), g = T.g, gr = g.createLinearGradient(0, 0, 30, 0); g.scale(34 / 30, 34 / 30); gr.addColorStop(0, 'rgb(212,214,218)'); gr.addColorStop(1, 'rgb(186,188,196)'); g.fillStyle = gr; g.fillRect(0, 0, 30, 52);
-    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '60,62,76'},${.03 + r() * .05})`; g.fillRect(r() * 30, r() * 52, .1 + r() * .4, .1); }
-    g.fillStyle = 'rgba(40,44,60,.3)'; g.fillRect(0, 0, 30, .5); g.fillStyle = 'rgb(96,100,112)'; g.fillRect(0, 40.2, 30, 5);
+  { const T = tex(34, 36, 8), g = T.g, gr = g.createLinearGradient(0, 0, 30, 0); g.scale(34 / 30, 34 / 30); gr.addColorStop(0, 'rgb(212,214,218)'); gr.addColorStop(1, 'rgb(186,188,196)'); g.fillStyle = gr; g.fillRect(0, 0, 30, 32);
+    for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '60,62,76'},${.03 + r() * .05})`; g.fillRect(r() * 30, r() * 32, .1 + r() * .4, .1); }
+    g.fillStyle = 'rgba(40,44,60,.3)'; g.fillRect(0, 0, 30, .5); g.fillStyle = 'rgb(96,100,112)'; g.fillRect(0, 28, 30, 4);
     /* el aviso, pegado con celo */
-    g.save(); g.translate(15, 21); g.rotate(-.025); g.fillStyle = 'rgba(20,22,36,.25)'; g.fillRect(-11.6, -14.6, 24, 30); g.fillStyle = 'rgb(250,248,240)'; g.fillRect(-12, -15, 24, 30);
-    g.fillStyle = 'rgb(40,42,56)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '5.6px "Bebas Neue", sans-serif'; g.fillText('PLASTIFIQUE', 0, -9.6, 21); g.fillText('SU TARJETA', 0, -4.2, 21);
-    g.fillRect(-9, -.6, 18, .5); g.font = '700 1.7px "Space Mono", monospace'; g.fillText('AL FICHAR · CADA DÍA', 0, 2.2); g.fillText('(ya viene sellada)', 0, 5); g.fillStyle = 'rgb(196,44,50)'; g.font = '3.4px "Bebas Neue", sans-serif'; g.fillText('OBLIGATORIO', 0, 10.4);
-    urCeloSV(g, -9, -14.6, 6, 2.2, -.5); urCeloSV(g, 9.4, -14.4, 6, 2.2, .45); g.restore(); PLX_TN.plastiP = T; } }
-/* LA PLASTIFICADORA DE TARJETAS en (x, z) (TNV.PLASTI): una máquina pequeña de sobremesa (46 × 20 × 26 cm) sobre un pedestal de 50 cm, a la
-   altura de la garganta del reloj. Las tarjetas entran de canto por la izquierda (vienen del reloj) y salen plastificadas por la derecha.
+    g.save(); g.translate(15, 14); g.rotate(-.025); g.fillStyle = 'rgba(20,22,36,.25)'; g.fillRect(-11.6, -11.4, 24, 23.6); g.fillStyle = 'rgb(250,248,240)'; g.fillRect(-12, -11.8, 24, 23.6);
+    g.fillStyle = 'rgb(40,42,56)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '5.6px "Bebas Neue", sans-serif'; g.fillText('PLASTIFIQUE', 0, -6.8, 21); g.fillText('SU TARJETA', 0, -1.5, 21);
+    g.fillRect(-9, 1.9, 18, .45); g.font = '700 1.6px "Space Mono", monospace'; g.fillText('AL FICHAR · CADA DÍA', 0, 4.2); g.fillStyle = 'rgb(196,44,50)'; g.font = '3.6px "Bebas Neue", sans-serif'; g.fillText('OBLIGATORIO', 0, 8.3);
+    urCeloSV(g, -9, -11.4, 6, 2.2, -.5); urCeloSV(g, 9.4, -11.2, 6, 2.2, .45); g.restore(); PLX_TN.plastiP = T; } }
+/* LA PLASTIFICADORA DE TARJETAS en (x, z) (TNV.PLASTI): una máquina pequeña de sobremesa (46 × 20 × 26 cm) sobre un pedestal de 36 cm (56 en
+   total: a la altura de un becario, y por debajo de los tarjeteros del reloj). Las tarjetas entran de canto por la izquierda (vienen del reloj) y salen plastificadas por la derecha.
    o.pasa (0…1: una tarjeta cruza: 0 = entera fuera, a la izquierda; 1 = entera fuera, a la derecha, ya con su funda), o.piloto ('verde' | 'rojo';
-   sin dar: verde, y rojo parpadeando mientras pasa una tarjeta). OJO AL ORDEN: va por delante del reloj de fichar, que pinta sus tarjeteros en
-   MNV.RELOJ.z − 30: put_(MNV.RELOJ.z − 31, …); y el enchufe del reloj cae justo detrás del pedestal: vestibuloSV(t, { reloj: { enchufe: false } }).
+   sin dar: verde, y rojo parpadeando mientras pasa una tarjeta). OJO AL ORDEN: el reloj de fichar se pinta entero (con sus tarjeteros y su enchufe,
+   que están en la pared) en MNV.RELOJ.z − 30 = 830: la plastificadora va por delante: put_(MNV.RELOJ.z − 31, …). Y el enchufe del reloj cae justo
+   detrás del pedestal: mejor vestibuloSV(t, { reloj: { enchufe: false } }).
    Devuelve { entrada, salida }: [x, altura y, z] de las dos bocas (donde se deja y se recoge la tarjeta) */
-function plastiTarjetasTN(t, x, z, o = {}) { const R = { entrada: [x - 36, 60, z - 2], salida: [x + 36, 60, z - 2] }; if (z - 15 - CAM.z < 20) return R; plPlastiPaintTN();
+function plastiTarjetasTN(t, x, z, o = {}) { const R = { entrada: [x - 36, 46, z - 2], salida: [x + 36, 46, z - 2] }; if (z - 15 - CAM.z < 20) return R; plPlastiPaintTN();
   const pasa = o.pasa == null ? null : clamp(o.pasa), dentro = pasa !== null && pasa > .12 && pasa < .88, vb = dentro ? Math.sin(t * 71) * .22 : 0, pil = o.piloto ?? (dentro ? 'rojo' : 'verde'), zf = z - 13, s = PS(zf);
   sombraContacto(x - 17, x + 17, z - 15, z + 15, { r: 10, a: .42 });
-  box3({ x0: x - 17, x1: x + 17, y0: -50, y1: 0, z0: z - 15, z1: z + 15 }, { front: PLX_TN.plastiP, top: [226, 228, 232], left: [168, 170, 178], right: [158, 160, 170] });
+  box3({ x0: x - 17, x1: x + 17, y0: -36, y1: 0, z0: z - 15, z1: z + 15 }, { front: PLX_TN.plastiP, top: [226, 228, 232], left: [168, 170, 178], right: [158, 160, 170] });
   /* las dos repisas de alambre, a los lados, y la tarjeta que pasa (por detrás del cuerpo de la máquina) */
-  for (const sg of [-1, 1]) { const a = PJ(x + sg * 23, -54.6, zf + 11), b = PJ(x + sg * 38, -54.6, zf + 11); ctx.strokeStyle = 'rgb(120,126,140)'; ctx.lineWidth = Math.max(1 / U, .7 * s); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(b[0], b[1] - 2.4 * s); ctx.stroke(); }
-  if (pasa !== null) { const cxw = lerp(x - 36, x + 36, pasa), C = plTarjetaTN(), Q = cosaPxRR(cxw, 60, z - 2); if (Q) { const u = Q.u, mid = toPx(PJ(x, 0, z - 2))[0];
+  for (const sg of [-1, 1]) { const a = PJ(x + sg * 23, -40.6, zf + 11), b = PJ(x + sg * 38, -40.6, zf + 11); ctx.strokeStyle = 'rgb(120,126,140)'; ctx.lineWidth = Math.max(1 / U, .7 * s); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(b[0], b[1] - 2.4 * s); ctx.stroke(); }
+  if (pasa !== null) { const cxw = lerp(x - 36, x + 36, pasa), C = plTarjetaTN(), Q = cosaPxRR(cxw, 46, z - 2); if (Q) { const u = Q.u, mid = toPx(PJ(x, 0, z - 2))[0];
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true;
       /* la mitad que aún no ha entrado: cartulina mate */
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, mid, H); ctx.clip(); ctx.translate(Q.X, Q.Y); ctx.rotate(-PI / 2); ctx.fillStyle = 'rgba(20,20,34,.25)'; ctx.fillRect(-4.5 * u + .4 * u, -9.5 * u + .4 * u, 9 * u, 19 * u); ctx.drawImage(C, -4.5 * u, -9.5 * u, 9 * u, 19 * u); ctx.restore();
@@ -123,11 +130,11 @@ function plastiTarjetasTN(t, x, z, o = {}) { const R = { entrada: [x - 36, 60, z
       ctx.save(); ctx.beginPath(); ctx.rect(mid, 0, W - mid, H); ctx.clip(); ctx.translate(Q.X, Q.Y); ctx.rotate(-PI / 2);
       plFundaTN(ctx, 11.4 * u, 21.4 * u, { t, brillo: pasa > .5 ? clamp((pasa - .5) / .45) : false, sombra: .25, dentro: g => g.drawImage(C, -4.5 * u, -9.5 * u, 9 * u, 19 * u) }); ctx.restore();
       ctx.restore(); T0(); } }
-  box3({ x0: x - 23 + vb, x1: x + 23 + vb, y0: -70, y1: -50, z0: zf, z1: z + 13 }, { front: PLX_TN.plasti, top: [222, 226, 234], left: [140, 146, 160], right: [132, 138, 152] });
+  box3({ x0: x - 23 + vb, x1: x + 23 + vb, y0: -56, y1: -36, z0: zf, z1: z + 13 }, { front: PLX_TN.plasti, top: [222, 226, 234], left: [140, 146, 160], right: [132, 138, 152] });
   /* el piloto y, mientras plastifica, el zumbido */
-  { const p = PJ(x - 23 + 38.74 + vb, -(70 - 10.17), zf - .1), on = pil === 'rojo' ? Math.floor(t * 9) % 2 === 0 : true, col = pil === 'rojo' ? (on ? 'rgb(255,84,64)' : 'rgb(110,34,32)') : 'rgb(96,236,120)';
+  { const p = PJ(x - 23 + 38.74 + vb, -(56 - 10.17), zf - .1), on = pil === 'rojo' ? Math.floor(t * 9) % 2 === 0 : true, col = pil === 'rojo' ? (on ? 'rgb(255,84,64)' : 'rgb(110,34,32)') : 'rgb(96,236,120)';
     ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], 1.3 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(p[0] - .4 * s, p[1] - .4 * s, .42 * s, 0, TAU); ctx.fill(); if (on) LGT(p[0], p[1], 14 * s, pil === 'rojo' ? '255,70,50' : '110,255,140', .35);
-    if (dentro) { ctx.strokeStyle = 'rgba(40,44,60,.7)'; ctx.lineWidth = Math.max(1 / U, .6 * s); ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 3; i++) { const e = ((t * 3.1 + i / 3) % 1), q = PJ(x - 14 + i * 14, -(71.5 + e * 6), zf), dx = (i - 1) * 2.4 * s * e; ctx.moveTo(q[0] + dx - 1.3 * s, q[1]); ctx.lineTo(q[0] + dx, q[1] - 1.6 * s); ctx.lineTo(q[0] + dx + 1.3 * s, q[1]); } ctx.stroke(); } }
+    if (dentro) { ctx.strokeStyle = 'rgba(40,44,60,.7)'; ctx.lineWidth = Math.max(1 / U, .6 * s); ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 3; i++) { const e = ((t * 3.1 + i / 3) % 1), q = PJ(x - 14 + i * 14, -(57.5 + e * 6), zf), dx = (i - 1) * 2.4 * s * e; ctx.moveTo(q[0] + dx - 1.3 * s, q[1]); ctx.lineTo(q[0] + dx, q[1] - 1.6 * s); ctx.lineTo(q[0] + dx + 1.3 * s, q[1]); } ctx.stroke(); } }
   return R; }
 /* EL INSERTO DE LA TARJETA PLASTIFICADA (pantalla): la tarjeta de tarjetaPantMN con su sello «MAÑANA · 8:00», bajo plástico, y un bolígrafo que
    intenta tachar el «8:00»: o.boli 0…1 = llega (0–.1) · primera raya: la punta resbala y se va de largo (.12–.34) · vuelve (.36–.46) · segunda,
@@ -270,6 +277,16 @@ function plVentanaPaintTN(V, ng) { const key = 'ventana|' + ng; if (PLX_TN[key])
   g.restore(); g.strokeStyle = cssc(mixc([214, 206, 196], [110, 116, 140], ng)); g.lineWidth = 2.4; g.strokeRect(hx, hy, hw, hh);
   g.fillStyle = cssc(mixc([228, 236, 248], [120, 136, 184], ng), .4); g.fillRect(0, 0, wc, hc);
   return PLX_TN[key] = c; }
+/* la cinta de la ventana, pintada una vez: cuatro tiras (arriba, con los dos refuerzos de las esquinas; abajo; izquierda; derecha), cada una en su
+   lienzo a 5 px por cm. Cada lado, en dos trozos que no casan del todo. Devuelve [{ c, x, y, w, h }] en cm desde la esquina de arriba de la lámina */
+function plCintasPaintTN(Ws, Hs) { const key = 'cintas|' + Ws + '|' + Hs; if (PLX_TN[key]) return PLX_TN[key]; const D = 5, wd = 7.6, e = wd * .32, L = [];
+  const tira = (x, y, w, h, fn) => { const c = mk(w * D, h * D), g = c.getContext('2d'); g.scale(D, D); g.translate(-x, -y); fn(g); L.push({ c, x, y, w, h }); };
+  const lado = (g, x0, y0, x1, y1, i) => { const f = .5 + (hsh(i, 61) - .5) * .2, nx = (y1 - y0) ? 1 : 0, ny = (x1 - x0) ? 1 : 0, d1 = (hsh(i, 62) - .5) * 1.6, d2 = (hsh(i, 63) - .5) * 1.6;
+    plCintaTN(g, x0, y0, lerp(x0, x1, f + .05) + nx * d1, lerp(y0, y1, f + .05) + ny * d1, wd, i * 7 + 1); plCintaTN(g, lerp(x0, x1, f) + nx * d2 * .5, lerp(y0, y1, f) + ny * d2 * .5, x1 + nx * d2, y1 + ny * d2, wd * .96, i * 7 + 4); };
+  tira(-16, -8, Ws + 32, 24, g => { lado(g, -e, wd * .34, Ws + e, wd * .34, 0); for (let q = 0; q < 2; q++) { const x0 = q ? Ws : 0, sx = q ? -1 : 1; plCintaTN(g, x0 - sx * wd * .5, wd * 1.6, x0 + sx * wd * 1.7, -wd * .4, wd * .8, 40 + q, .8); } });
+  tira(-6, Hs - wd - 2, Ws + 12, wd + 5, g => lado(g, -e, Hs - wd * .42, Ws + e, Hs - wd * .42, 1));
+  tira(-4, -6, wd + 8, Hs + 10, g => lado(g, wd * .3, -e, wd * .3, Hs + e * .2, 2)); tira(Ws - wd - 4, -6, wd + 8, Hs + 10, g => lado(g, Ws - wd * .3, -e, Ws - wd * .3, Hs + e * .2, 3));
+  return PLX_TN[key] = L; }
 /* LA VENTANA ABIERTA DE LA PLANTA 30 (TNV.VENTANA: el paño x −860…−660, y 110…250 de la pared del fondo), TAPADA CON UNA LÁMINA DE PLÁSTICO
    tensada con cinta ancha por los cuatro lados. Se dibuja completa: el hueco con el cielo gris de Rejilla y sus torres, la hoja abatida hacia
    fuera, el avión de papel pegado al plástico por fuera, y la lámina, que el viento hincha y deshincha (brilla, se arruga desde las esquinas,
@@ -294,13 +311,16 @@ function ventanaPlastTN(t, o = {}) { const V = (typeof TNV !== 'undefined' && TN
   ctx.save(); ctx.beginPath(); ctx.rect(A[0], A[1], W_, H_); ctx.clip();
   /* el relieve del bulto: la luz viene de arriba a la izquierda; hinchada hacia la sala, el lomo de arriba brilla y el de abajo queda en sombra
      (y al revés cuando el viento la chupa hacia fuera) */
-  if (ah > .04) { const sg = hin >= 0 ? 1 : -1, rad = Math.max(W_, H_) * .5; for (const [d, col, al] of [[-1, '255,255,255', .56], [1, '26,40,84', .34]]) { const gx = cx + d * sg * W_ * .2, gy = cy + d * sg * H_ * .22, g = ctx.createRadialGradient(gx, gy, 0, gx, gy, rad); g.addColorStop(0, `rgba(${col},${al * ah})`); g.addColorStop(.6, `rgba(${col},${al * ah * .3})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(Math.max(A[0], gx - rad), Math.max(A[1], gy - rad), Math.min(B[0], gx + rad) - Math.max(A[0], gx - rad), Math.min(B[1], gy + rad) - Math.max(A[1], gy - rad)); } }
-  /* la banda de brillo va con el bulto: cruza la lámina cuando se hincha y vuelve cuando se deshincha */
+  if (ah > .04) { const sg = hin >= 0 ? 1 : -1, rad = Math.max(W_, H_) * .44; for (const [d, col, al] of [[-1, '255,255,255', .6], [1, '26,40,84', .36]]) { const gx = cx + d * sg * W_ * .2, gy = cy + d * sg * H_ * .22, g = ctx.createRadialGradient(gx, gy, 0, gx, gy, rad); g.addColorStop(0, `rgba(${col},${al * ah})`); g.addColorStop(.6, `rgba(${col},${al * ah * .3})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(Math.max(A[0], gx - rad), Math.max(A[1], gy - rad), Math.min(B[0], gx + rad) - Math.max(A[0], gx - rad), Math.min(B[1], gy + rad) - Math.max(A[1], gy - rad)); } }
+  /* la banda de brillo va con el bulto: cruza la lámina cuando se hincha y vuelve cuando se deshincha (solo se rellena su franja) */
   { const p = .5 + .4 * hin, g = ctx.createLinearGradient(A[0], A[1], B[0], B[1]), q = v => clamp(v, 0, 1); g.addColorStop(q(p - .1), 'rgba(255,255,255,0)'); g.addColorStop(q(p), `rgba(255,255,255,${.3 + .26 * ah})`); g.addColorStop(q(p + .1), 'rgba(255,255,255,0)');
-    g.addColorStop(q(p + .15), 'rgba(255,255,255,0)'); g.addColorStop(q(p + .19), `rgba(255,255,255,${.14 + .12 * ah})`); g.addColorStop(q(p + .23), 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(A[0], A[1], W_, H_); }
-  /* las arrugas de tensión, desde las cuatro esquinas hacia el centro */
-  for (let q = 0; q < 4; q++) for (let j = 0; j < 3; j++) { const x0 = A[0] + (q % 2) * W_, y0 = A[1] + (q >> 1) * H_, an = Math.atan2(cy - y0, cx - x0) + (j - 1) * .36, L = Math.hypot(W_, H_) * (.17 + .1 * hsh(q, j) + .16 * ah), x1 = x0 + Math.cos(an) * L, y1 = y0 + Math.sin(an) * L, nx = -Math.sin(an), ny = Math.cos(an), bo = (hin * 5 + tr * (1 - ah)) * s * (j === 1 ? .6 : j - 1), al = .3 + .5 * ah;
-    for (const [d, col] of [[1.1, '34,48,90'], [0, '255,255,255']]) { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${col},${d ? al * .35 : al})`); g.addColorStop(1, `rgba(${col},0)`); ctx.strokeStyle = g; ctx.lineWidth = lw(d ? 1.3 : 1); ctx.beginPath(); ctx.moveTo(x0 + nx * d * s, y0 + ny * d * s); ctx.quadraticCurveTo((x0 + x1) / 2 + nx * (bo + d * s), (y0 + y1) / 2 + ny * (bo + d * s), x1 + nx * d * s, y1 + ny * d * s); ctx.stroke(); } }
+    g.addColorStop(q(p + .15), 'rgba(255,255,255,0)'); g.addColorStop(q(p + .19), `rgba(255,255,255,${.14 + .12 * ah})`); g.addColorStop(q(p + .23), 'rgba(255,255,255,0)'); ctx.fillStyle = g;
+    const D2 = W_ * W_ + H_ * H_, px = -H_, py = W_, c0 = [A[0] + W_ * (p - .1), A[1] + H_ * (p - .1)], c1 = [A[0] + W_ * (p + .23), A[1] + H_ * (p + .23)], kk = Math.max(W_, H_) * 1.2 / Math.sqrt(D2);
+    ctx.beginPath(); ctx.moveTo(c0[0] - px * kk, c0[1] - py * kk); ctx.lineTo(c0[0] + px * kk, c0[1] + py * kk); ctx.lineTo(c1[0] + px * kk, c1[1] + py * kk); ctx.lineTo(c1[0] - px * kk, c1[1] - py * kk); ctx.closePath(); ctx.fill(); }
+  /* las arrugas de tensión, desde las cuatro esquinas hacia el centro (cada esquina, de un trazo: se apagan con la distancia) */
+  for (let q = 0; q < 4; q++) { const x0 = A[0] + (q % 2) * W_, y0 = A[1] + (q >> 1) * H_, DG = Math.hypot(W_, H_), al = .3 + .5 * ah, camino = d => { ctx.beginPath(); for (let j = 0; j < 3; j++) { const an = Math.atan2(cy - y0, cx - x0) + (j - 1) * .36, L = DG * (.17 + .1 * hsh(q, j) + .16 * ah), x1 = x0 + Math.cos(an) * L, y1 = y0 + Math.sin(an) * L, nx = -Math.sin(an), ny = Math.cos(an), bo = (hin * 5 + tr * (1 - ah)) * s * (j === 1 ? .6 : j - 1) + d * s;
+        ctx.moveTo(x0 + nx * d * s, y0 + ny * d * s); ctx.quadraticCurveTo((x0 + x1) / 2 + nx * bo, (y0 + y1) / 2 + ny * bo, x1 + nx * d * s, y1 + ny * d * s); } };
+    for (const [d, col, k2, wd] of [[1.1, '34,48,90', .35, 1.3], [0, '255,255,255', 1, 1]]) { const g = ctx.createRadialGradient(x0, y0, 0, x0, y0, DG * (.24 + .16 * ah)); g.addColorStop(0, `rgba(${col},${al * k2})`); g.addColorStop(1, `rgba(${col},0)`); ctx.strokeStyle = g; ctx.lineWidth = lw(wd); camino(d); ctx.stroke(); } }
   /* floja, hace ondas que tiemblan */
   { const fl = clamp((1 - ah * 1.3) * (.3 + vi)); if (fl > .05) for (let j = 0; j < 4; j++) { const yy = A[1] + H_ * (.2 + j * .2) + tr * 1.3 * s * (j % 2 ? 1 : -1); ctx.beginPath(); for (let i = 0; i <= 14; i++) { const xx = A[0] + W_ * (.07 + .86 * i / 14), y2 = yy + Math.sin(i * 1.1 + t * 7 + j * 2) * 1.7 * s * fl + Math.sin(i / 14 * PI) * 4.5 * s * fl; i ? ctx.lineTo(xx, y2) : ctx.moveTo(xx, y2); }
       ctx.strokeStyle = `rgba(255,255,255,${.42 * fl})`; ctx.lineWidth = lw(1.1); ctx.stroke(); ctx.translate(0, 1.4 * s); ctx.strokeStyle = `rgba(34,48,90,${.14 * fl})`; ctx.stroke(); ctx.translate(0, -1.4 * s); } }
@@ -318,11 +338,8 @@ function ventanaPlastTN(t, o = {}) { const V = (typeof TNV !== 'undefined' && TN
     ctx.beginPath(); for (let i = 0; i < 9; i++) { const an = i / 9 * TAU, q = rr * (.8 + .34 * hsh(i, 33)); i ? ctx.lineTo(hp[0] + Math.cos(an) * q, hp[1] + Math.sin(an) * q) : ctx.moveTo(hp[0] + q, hp[1]); } ctx.closePath(); ctx.fillStyle = cssc(mixc([92, 108, 140], [16, 20, 44], ng)); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = lw(.6); ctx.stroke();
     ctx.lineWidth = lw(.45); ctx.beginPath(); for (let i = 0; i < 5; i++) { const an = .4 + i * 1.31, q = rr * (1.9 + 1.2 * hsh(i, 5)); ctx.moveTo(hp[0] + Math.cos(an) * rr, hp[1] + Math.sin(an) * rr); ctx.lineTo(hp[0] + Math.cos(an) * q, hp[1] + Math.sin(an) * q); } ctx.stroke(); }
   ctx.restore();
-  /* 4 · la cinta: cuatro lados, cada uno en dos trozos que no casan del todo, y un refuerzo en cada esquina */
-  { const wd = 7.6 * s, e = wd * .32, lados = [[A[0] - e, A[1] + wd * .34, B[0] + e, A[1] + wd * .34], [A[0] - e, B[1] - wd * .42, B[0] + e, B[1] - wd * .42], [A[0] + wd * .3, A[1] - e, A[0] + wd * .3, B[1] + e * .2], [B[0] - wd * .3, A[1] - e, B[0] - wd * .3, B[1] + e * .2]];
-    lados.forEach(([x0, y0, x1, y1], i) => { const f = .5 + (hsh(i, 61) - .5) * .2, mx = lerp(x0, x1, f), my = lerp(y0, y1, f), nx = (y1 - y0) ? 1 : 0, ny = (x1 - x0) ? 1 : 0, d1 = (hsh(i, 62) - .5) * 1.6 * s, d2 = (hsh(i, 63) - .5) * 1.6 * s;
-      plCintaTN(ctx, x0, y0, lerp(x0, x1, f + .05) + nx * d1, lerp(y0, y1, f + .05) + ny * d1, wd, i * 7 + 1); plCintaTN(ctx, mx + nx * d2 * .5, my + ny * d2 * .5, x1 + nx * d2, y1 + ny * d2, wd * .96, i * 7 + 4); });
-    for (let q = 0; q < 2; q++) { const x0 = q ? B[0] : A[0], sx = q ? -1 : 1; plCintaTN(ctx, x0 - sx * wd * .5, A[1] + wd * 1.6, x0 + sx * wd * 1.7, A[1] - wd * .4, wd * .8, 40 + q, .8); } }
+  /* 4 · la cinta (pintada una vez: cuatro tiras) */
+  for (const Q of plCintasPaintTN(V.x1 - V.x0 + 4, V.y1 - V.y0 + 5.4)) ctx.drawImage(Q.c, A[0] + Q.x * s, A[1] + Q.y * s, Q.w * s, Q.h * s);
   /* 5 · el hilo de aire que entra por el agujero */
   if (ag > .4) { const af = clamp((ag - .4) / .4); for (let i = 0; i < 9; i++) { const u = ((t * 1.5 + i / 9) % 1), an = 2.55 + (hsh(i, 9) - .5) * .8, d0 = (3 + 46 * u) * s, len = (6 + 9 * hsh(i, 4)) * s * (1 - u * .4), wob = Math.sin(u * 8 + i * 2) * 1.6 * s, ca = Math.cos(an), sa = Math.sin(an), x0 = hp[0] + ca * d0 - sa * wob, y0 = hp[1] + sa * d0 + ca * wob, x1 = x0 + ca * len, y1 = y0 + sa * len, al = af * Math.sin(u * PI);
       for (const [dy, col, lwd] of [[.6, `rgba(40,56,100,${.6 * al})`, 1.1], [0, `rgba(255,255,255,${.95 * al})`, .8]]) { ctx.strokeStyle = col; ctx.lineWidth = lw(lwd); ctx.beginPath(); ctx.moveTo(x0, y0 + dy * s); ctx.quadraticCurveTo((x0 + x1) / 2 - sa * wob * .6, (y0 + y1) / 2 + ca * wob * .6 + dy * s, x1, y1 + dy * s); ctx.stroke(); } } }
@@ -670,4 +687,4 @@ function plCorchoPaintTN() { if (PLX_TN.corcho) return PLX_TN.corcho; const c = 
 function fotosCorchoTN(x, y, z, k = 1, o = {}) { if (z - CAM.z < 30) return; const R = urPlanoSV(plCorchoPaintTN(), x, y, z, 110 * k, 46 * k, { sombra: false, a: o.a ?? 1 }); return R; }
 
 /* =========================== LA CARGA =========================== */
-LOAD_MO.push(['Plastificándolo todo…', () => { plTarjetaTN(); plPlastiPaintTN(); plPlantaPaintTN(); plCincoPaintTN(); plConformePaintTN(); plAvionPaintTN(); plFlorTN(); plEstantePaintTN(); plCajaPaintTN('R. LAGOS (ORIGINAL)'); plOrdenPaintTN(); plConsolaPaintTN(); plCorchoPaintTN(); plVentanaPaintTN({ x0: -860, x1: -660, y0: 110, y1: 250, z: 1000 }, 0); }]);
+LOAD_MO.push(['Plastificándolo todo…', () => { plTarjetaTN(); plPlastiPaintTN(); plPlantaPaintTN(); plCincoPaintTN(); plConformePaintTN(); plAvionPaintTN(); plFlorTN(); plEstantePaintTN(); plCajaPaintTN('R. LAGOS (ORIGINAL)'); plOrdenPaintTN(); plConsolaPaintTN(); plCorchoPaintTN(); plVentanaPaintTN({ x0: -860, x1: -660, y0: 110, y1: 250, z: 1000 }, 0); plCintasPaintTN(204, 145.4); }]);
