@@ -69,6 +69,11 @@ Reutilizados: la planta 100 de la Torre y la calle de Rejilla con el siete; la P
 - **El epílogo es gris entero** y el clavel, en su vaso, lo único de color.
 - **La música «en mayor» no le cambia una nota a la Copia**: su tema sigue igual y la banda del pueblo le pone los acordes debajo.
 
+## El short
+*Medio pueblo se disfraza de él* (0:49, vertical, `un-pato-nunca-es-suficiente-short/`). El gancho, sobre fondo de fiesta: tres vecinos con su fedora de cartón («MEDIO PUEBLO SE DISFRAZA DE ÉL»), tac, tac, tac, y la Copia se planta delante («…Y UNO NO ES UN DISFRAZ»). Después, cinco tramos de la película en 9:16 con su sonido exacto: «Catorce Ramiros. Quince con usted»; la puerta del siete y «...Dieciséis»; «¡Si lleva hasta el plástico!», el aplauso y «Jefe. Eso no es un disfraz»; el número del espejo («TODO LO QUE ÉL HACE… …ELLA LO DEVUELVE»); y el buñuelo que va y vuelve («Es que devuelve, querido»). Cierra el cartel: los dos patos lado a lado; él se quita el sombrero y la barra se lo quita a ella. No enseña el giro («Pegué yo primero») ni nada de la tarde.
+
+Las miniaturas (`un-pato-nunca-es-suficiente-miniaturas/`): la del episodio, «16 RAMIROS …Y UNO ES DE PLÁSTICO», con la fila de vecinos de cartón, la Copia en su hueco y el Ramiro de verdad mirándolos; la del short, «MEDIO PUEBLO SE DISFRAZA DE ÉL …Y UNO NO ES UN DISFRAZ».
+
 ## Para el futuro
 - La Copia sigue de jefa de Rejilla y la orden sigue sin firmar. En su mesa hay un clavel sin plastificar.
 - Ha cambiado un nombre y ha elegido una palabra. Ha dicho «Volveré», y esta vez estaba invitada.
