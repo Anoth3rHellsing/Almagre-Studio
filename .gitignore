@@ -1,0 +1,13 @@
+__pycache__/
+*.mp4
+
+# Lo construido no se versiona: se regenera con build.py.
+# Las películas terminadas y las capturas se archivan en Anoth3rHellsing/AlmagreStudios-peliculas.
+Claude-Hollywood/**/dist/
+Claude-Hollywood/peliculas/*.html
+Claude-Hollywood/peliculas/clips/
+Claude-Hollywood/capturas/
+Claude-Hollywood/mapa-almagre/pruebas/capturas/
+
+# Las salidas de las pruebas de cada película (capturas, hojas, wav) no se versionan
+Claude-Hollywood/**/pruebas/out/
