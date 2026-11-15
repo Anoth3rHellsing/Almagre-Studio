@@ -33,10 +33,23 @@
      o.fino) · premioCV ((x, y, z): el centro; o.n 1, 2 o 3) · veladorCV (o.r, o.alto, o.tazas, o.encima(x, y, z), o.sombrilla).
    En pantalla: clavelPantCV(t, o) (o.x, o.y: 0…1; o.h: alto en px / k; o.rot, o.a, o.sombra).
 
+   CÁMARAS PROBADAS (dist/capturas/b_*.jpg; pruebas en dist/b_plaza.js, b_sitios.js, b_cosas.js, b_confeti.js)
+   · plaza: las de PRODUCCION.md (general, corro, terraza, parada) y, además: el tablado entero cEnc(0, 800, 1.12, -130, 30, 40, -165), el tablado en
+     plano medio cEnc(0, 800, 2.4, -110, 40, 300, -120), el puesto cEnc(-1210, 900, 2.0, -100, 40, 380, -120), la charanga cEnc(-1500, 1140, 1.9,
+     -190, 20, 420, -150), la puerta del autobús cEnc(1150, 640, 1.9, -90, 50, 150, -130), la parada de cerca cEnc(1330, 640, 2.4, -70, 60, 200, -120).
+   · parque: el banco cEnc(690, 700, 2.4, -55, 60, 340, -100) (general: cEnc(700, 760, 1.25, -70, 60, 250, -130)); el agua, LEJOS del banco (que la
+     tapa): en x ≈ 1400…1800, cEnc(1560, 870, 2.1, -22, 60, 440, -92) (general: cEnc(1500, 900, 1.3, -40, 60, 300, -120)).
+   · cocina (la cámara, dentro del pasillo, en z 566): dos patos y Teo cEnc(250, 645, 4.0, -30, 40, 566, -55); el grupo con la mesa de Rosa
+     cEnc(330, 650, 2.4, -45, 60, 566, -75); Piloto cEnc(255, 690, 9, -40, 0, 566, -46); la mesa cEnc(486, 678, 5.2, -40, 30, 566, -62).
+     Desde fuera del pase (cEnc(60, 430, 1.0, -70, 150, -400, -170)) solo sirve para situar: el pase tapa a todos. Ojo: de la campana cae una gota
+     cada 6 s en (230, z 643) y otra en (−150, z 643) (es del decorado).
+
    Nada guarda estado: todo es función de t (o de T_TP si la firma no lleva t). Sin ctx.filter. Lo que se pinta una vez (los dos claveles) vive en
-   CARX_CV. Lo que cuesta, a 1280 × 720 y sin GPU: toda la ropa de la plaza, de 2 a 5 ms sobre los ~40 de drawPlaza (no hay capas de luz nuevas: los
-   farolillos de noche escriben en LGF, que la plaza en fiesta ya compone siempre por las bombillas del quiosco; la tarde no usa `night`: el cielo
-   dorado es un degradado y las sombras largas, polígonos).
+   CARX_CV, con el cielo de la tarde (un lienzo que solo depende de la cámara) y la caja del autobús del cuadro. Lo que cuesta, a 1280 × 720 y sin GPU
+   (medido alternando cuadro a cuadro con plazaRR pelada, ~27 ms): la mañana y el mediodía, +3 ms; la tarde con el tablado, +5; la noche, +4.
+   No hay capas de luz nuevas: los farolillos de noche escriben en LGF y sus charcos en LGT, que la plaza en fiesta y de noche ya compone (las
+   bombillas del quiosco, las farolas); la tarde no usa `night`: el cielo dorado es una copia opaca y las sombras largas, polígonos; el confeti del
+   suelo son rectángulos sueltos sembrados por celdas (más piezas cuanto más cerca). parqueCV y cocinaCV añaden 2–3 ms a su decorado.
    ===================================================================== */
 const CARX_CV = {};
 const CAR_COL_CV = [[236, 90, 120], [250, 200, 70], [90, 180, 220], [120, 200, 110], [200, 120, 230], [250, 140, 40]];
@@ -84,15 +97,15 @@ function carCompasCV(t) { const Z = typeof SON_CV !== 'undefined' && SON_CV ? SO
 /* ===================================================================== EL CONFETI ===================================================================== */
 /* EL DEL SUELO (k: 0…1): piezas fijas al mundo, sembradas por celdas en tres tamaños de celda (de cerca se ven todas; de lejos, solo las de la
    celda grande), más espesas donde ha habido fiesta. Seis colores, seis rellenos: se pinta como suelo, antes que todo lo demás */
-function carSueloCV(k) { if (k <= .01) return; const camH = Math.max(40, -CAM.y), zN = Math.max(PZ.Z0 + 6, CAM.z + 80), zF = 1784, mn = 1.15 / U, P = CAR_COL_CV.map(() => new Path2D()), S = [];
+function carSueloCV(k) { if (k <= .01) return; const camH = Math.max(40, -CAM.y), zN = Math.max(PZ.Z0 + 6, CAM.z + 80), zF = 1784, mn = 1.15 / U, P = [[], [], [], [], [], []], S = [];
   for (let L = 0; L < 3; L++) { const c = [30, 60, 120][L], psMin = [1.5, .72, 0][L], zMax = psMin ? Math.min(zF, CAM.z + FOC * CAM.zoom / psMin) : zF, rep = L + 1; if (zMax <= zN) continue;
     for (let iz = Math.ceil(zN / c); iz * c < zMax; iz++) { const z = iz * c, s = PS(z + c / 2), hw = (SW / 2 + 12) / s, xc = CAM.x - CAM.tx / s, i0 = Math.max(Math.ceil((xc - hw) / c) - 1, Math.ceil(-2500 / c)), i1 = Math.min(Math.floor((xc + hw) / c), Math.floor(2500 / c));
       const pitch = clamp(camH / (z + c / 2 - CAM.z), .16, 1), bz = 1 - .55 * sm((z - 1050) / 700);
       for (let ix = i0; ix <= i1; ix++) { const x0 = ix * c, d = k * bz * clamp(.62 + N2(x0 / 420 + 3.1, z / 360) * 1.5, .1, 1) * (1 - .6 * sm((Math.abs(x0) - 1500) / 900));
         for (let j = 0; j < rep; j++) { const h = hsh(ix * 3.1 + L * 71 + j * 13, iz * 5.3 + 11); if (h > d) continue; const x = x0 + hsh(ix + j * 7, iz + L * 9) * c, zz = z + hsh(iz + L + j * 3, ix * 7) * c, p = PJ(x, -.3, zz), w = Math.max(mn, (3 + 2.6 * hsh(ix + 5, iz + j)) * s), hh = Math.max(mn * .75, w * pitch * (.45 + .55 * hsh(iz, ix + 3 + j)));
-          P[(((Math.floor(h * 977) + ix + iz * 3) % 6) + 6) % 6].rect(p[0] - w / 2, p[1] - hh / 2, w, hh); }
+          P[(((Math.floor(h * 977) + ix + iz * 3) % 6) + 6) % 6].push(p[0] - w / 2, p[1] - hh / 2, w, hh); }
         /* alguna serpentina, de cerca */ if (L === 1 && s > 1 && hsh(ix * 13.7, iz * 17.3) < .05 * k) S.push([x0 + c / 2, z + c / 2, ix + iz]); } } }
-  for (let i = 0; i < 6; i++) { ctx.fillStyle = cssc(CAR_COL_CV[i]); ctx.fill(P[i]); }
+  for (let i = 0; i < 6; i++) { const Q = P[i]; ctx.fillStyle = cssc(CAR_COL_CV[i]); for (let j = 0; j < Q.length; j += 4) ctx.fillRect(Q[j], Q[j + 1], Q[j + 2], Q[j + 3]); }   /* (rectángulos sueltos: más barato que seis trazados con cientos de piezas) */
   for (const [x, z, q] of S) { const s = PS(z), pitch = clamp(camH / (z - CAM.z), .16, 1), p = PJ(x, -.3, z), a = hsh(q, 4) * TAU; ctx.strokeStyle = cssc(CAR_COL_CV[((q % 6) + 6) % 6]); ctx.lineWidth = Math.max(mn, 1.5 * s); ctx.lineCap = 'round'; ctx.beginPath();
     for (let i = 0; i <= 14; i++) { const v = i / 14, lx = (v - .5) * 46 + Math.sin(v * 15 + q) * 3, lz = Math.sin(v * 9 + q) * 7, X = p[0] + (lx * Math.cos(a) - lz * Math.sin(a)) * s, Y = p[1] + (lx * Math.sin(a) + lz * Math.cos(a)) * s * pitch; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.stroke(); } }
 /* EL QUE CAE (k: 0…1; poco y lento): dos nubes de piezas fijas al mundo, una por toda la plaza y otra cerca de la cámara, repartidas en la lista de
@@ -300,10 +313,14 @@ function carGenteCV(put_, t, k, ramiros = 0) { const n = Math.round(CAR_GENTE_CV
     else actor(put_, id, f, x, 0, z, { flip, noMark: true, after: () => carGorroCV(id, f, x, 0, z, { flip }, i) }); }); }
 /* la tarde: el cielo dorado (un degradado sobre el cielo de la plaza, desde lo alto hasta donde acaba el adoquín, con el resplandor del sol a la
    izquierda) y las sombras largas de las farolas, los naranjos, el quiosco y la fuente sobre el adoquín */
-function carCieloTardeCV() { const yb = PJ(0, 0, PZ.ZA + 520)[1] + 1; if (yb < -500) return; const ym = lerp(-500, yb, .46);
-  /* (opaco y en dos piezas: arriba un color liso, y el degradado solo en la franja de abajo: un degradado con transparencia a media pantalla costaba 2,4 ms) */
-  ctx.fillStyle = 'rgb(140,160,206)'; ctx.fillRect(-SW / 2 - 4, -504, SW + 8, ym + 505); const g = ctx.createLinearGradient(0, ym, 0, yb); g.addColorStop(0, 'rgb(140,160,206)'); g.addColorStop(.36, 'rgb(204,180,184)'); g.addColorStop(.72, 'rgb(248,192,138)'); g.addColorStop(1, 'rgb(255,226,160)'); ctx.fillStyle = g; ctx.fillRect(-SW / 2 - 4, ym, SW + 8, yb - ym);
-  /* dos nubes largas, encendidas por debajo */ for (let i = 0; i < 2; i++) { const x = ((hsh(i, 51) * 2 - 1) * SW * .6 + T_TP * 3 - CAM.x * .01) % (SW * .7), y = lerp(-500, yb, .3 + .3 * i), w = 230 + 150 * hsh(i, 53); ctx.fillStyle = 'rgb(236,196,180)'; ctx.beginPath(); ctx.ellipse(x, y, w, 11 + 5 * hsh(i, 54), 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(255,232,206)'; ctx.beginPath(); ctx.ellipse(x + w * .2, y - 6, w * .55, 7, 0, 0, TAU); ctx.fill(); } }
+function carCieloTardeCV() { const yb = PJ(0, 0, PZ.ZA + 520)[1] + 1; if (yb < -500) return; const hp = Math.min(H, Math.ceil(yb * U + H / 2 + SHY) + 1); if (hp < 2) return;
+  /* (se pinta en un lienzo aparte y se guarda mientras no cambien el tamaño ni la altura del horizonte: en un plano fijo, cada cuadro es una copia opaca,
+     0,4 ms; el degradado directo a media pantalla costaba 2 ms. No es estado de la película: solo depende de la cámara) */
+  const hq = Math.ceil(hp / 8) * 8;   /* (de ocho en ocho píxeles: en un empujón de cámara no se repinta en cada cuadro) */
+  let C = CARX_CV.cielo; if (!C || C.width !== W || C.hp !== hq) { if (!C || C.width !== W || C.height < hq) { C = CARX_CV.cielo = mk(W, hq); } C.hp = hq; const g = C.getContext('2d'), k = H / 1000, gr = g.createLinearGradient(0, 0, 0, hq); gr.addColorStop(0, 'rgb(132,158,210)'); gr.addColorStop(.45, 'rgb(160,168,204)'); gr.addColorStop(.66, 'rgb(214,182,180)'); gr.addColorStop(.86, 'rgb(250,194,138)'); gr.addColorStop(1, 'rgb(255,228,162)'); g.fillStyle = gr; g.fillRect(0, 0, W, hq);
+    /* tres nubes largas, encendidas por debajo, y el resplandor del sol, bajo, a la izquierda */ for (let i = 0; i < 3; i++) { const x = W * (.16 + .34 * i + .1 * hsh(i, 51)), y = hq * (.22 + .2 * i), w = (230 + 150 * hsh(i, 53)) * k; g.fillStyle = 'rgba(244,200,180,.8)'; g.beginPath(); g.ellipse(x, y, w, (11 + 5 * hsh(i, 54)) * k, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,234,208,.8)'; g.beginPath(); g.ellipse(x + w * .2, y - 6 * k, w * .55, 7 * k, 0, 0, TAU); g.fill(); }
+    const sx = W * .26, r = 380 * k, rg = g.createRadialGradient(sx, hq, 0, sx, hq, r); rg.addColorStop(0, 'rgba(255,250,222,.75)'); rg.addColorStop(1, 'rgba(255,236,180,0)'); g.fillStyle = rg; g.fillRect(sx - r, hq - r, r * 2, r); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(C, 0, 0, W, hp, 0, 0, W, hp); ctx.restore(); T0(); }
 function carSombrasTardeCV() { const col = 'rgba(52,34,60,.17)', tira = (x, z, w, L) => { const Q = poly3([[x, -.3, z - w], [x, -.3, z + w], [x + L, -.3, z + L * .2 + w * 1.6], [x + L, -.3, z + L * .2 - w * 1.6]]); if (Q) { ctx.fillStyle = col; ctx.fill(Q); } };
   for (const [x, z] of PZ.LAMPS) tira(x, z, 5, 760); for (const [x, z] of PZ.TREES) { tira(x, z, 9, 520); pzSombra(x + 520, x + 1180, z + 60, z + 250, { r: 30, a: .17, round: true, col: [52, 34, 60] }); }
   pzSombra(PZ.KI.x + 240, PZ.KI.x + 1000, PZ.KI.z - 150, PZ.KI.z + 330, { r: 40, a: .17, col: [52, 34, 60] }); tira(PZ.FU.x, PZ.FU.z, 22, 560);
