@@ -28,11 +28,11 @@
 /* ---------- la charanga: su bus y sus instrumentos ---------- */
 /* cada lugar: v (el volumen de la charanga), f (su filtro: lo que deja pasar de agudos), h (lo que quita de graves) y si calla (los silencios del guion) */
 const LUG_CV = { cien: { v: 0, f: 900, h: 80 }, calleRejilla: { v: 0, f: 900, h: 80 }, titulos: { v: .5, f: 11000, h: 40 },
-  plaza: { v: .85, f: 9000, h: 40 }, plazaHabla: { v: .2, f: 5200, h: 60 }, llega: { v: .16, f: 3000, h: 80 }, terraza: { v: .17, f: 4200, h: 70 },
+  plaza: { v: .85, f: 9000, h: 40 }, plazaHabla: { v: .2, f: 5200, h: 60 }, llega: { v: .16, f: 3000, h: 80 }, terraza: { v: .2, f: 4200, h: 70 },
   corro: { v: .26, f: 6000, h: 60 }, duelo: { v: .5, f: 6000, h: 60 }, recuerdo: { v: 0, f: 700, h: 120, calla: true }, callaPlaza: { v: 0, f: 1200, h: 100, calla: true },
   paseo: { v: .2, f: 3200, h: 110 }, parque: { v: .13, f: 1500, h: 240 }, banco: { v: .1, f: 1250, h: 280 }, nada: { v: .075, f: 1100, h: 300 },
-  cocina: { v: .11, f: 640, h: 70 }, calla: { v: 0, f: 600, h: 100, calla: true }, tablado: { v: .9, f: 10000, h: 40 }, tabladoHabla: { v: .22, f: 5600, h: 60 },
-  noche: { v: .16, f: 1700, h: 200 }, despedida: { v: .5, f: 5200, h: 70 }, rejilla: { v: 0, f: 900, h: 80 }, cartel: { v: .6, f: 10000, h: 40 }, fin: { v: 0, f: 900, h: 80, calla: true } };
+  cocina: { v: .13, f: 640, h: 70 }, calla: { v: 0, f: 600, h: 100, calla: true }, tablado: { v: .9, f: 10000, h: 40 }, tabladoHabla: { v: .22, f: 5600, h: 60 },
+  noche: { v: .16, f: 1700, h: 200 }, despedida: { v: .5, f: 5200, h: 70 }, rejilla: { v: 0, f: 900, h: 80 }, cartel: { v: .5, f: 10000, h: 40 }, fin: { v: 0, f: 900, h: 80, calla: true } };
 const CHA_CV = { bus: null, de: null, lug: 'plaza', q: .5, compas: 1,
   /* los acordes: [la tónica del bombardino, su quinta, las dos notas del «pa» de las trompetas] */
   ac: { F: [53, 48, [69, 72]], C7: [48, 43, [70, 76]], Dm: [50, 45, [69, 74]], C: [48, 43, [67, 72]], Bb: [46, 41, [70, 74]], A: [45, 40, [69, 73]], F7: [53, 48, [69, 75]] },
@@ -123,7 +123,7 @@ function acompCopiaCV(E, a, o = {}) { const q = TEMACOP_SV.q, e8 = q / 2, bar = 
   const noche = niv === 'noche', cartel = niv === 'cartel';
   for (let k = 0; k < 4; k++) for (let c = 0; c < 4; c++) { const t = a + k * bar + c * q, nom = AC[k][c >> 1], [raiz, quinta] = CHA_CV.ac[nom], pa = sus[nom], ultimo = k === 3 && c >= 2;
     put(t, at => { const d = chaBusCV();
-      if (noche) { if (c === 0) chaBomboCV(at, .4 * v, d); if (c % 2 === 0) { chaBombardinoCV(c ? quinta : raiz, at, q * 1.9, .55 * v, d); chaTrompetaCV(pa[0], at, q * 1.9, .34 * v, { suave: true }); chaTrompetaCV(pa[1] - .08, at, q * 1.9, .28 * v, { suave: true, onda: 'pulse' }); } return; }
+      if (noche) { if (c === 0) chaBomboCV(at, .4 * v, d); if (c % 2 === 0) { chaBombardinoCV(c && AC[k][0] === AC[k][1] ? quinta : raiz, at, q * 1.9, .55 * v, d); chaTrompetaCV(pa[0], at, q * 1.9, .34 * v, { suave: true }); chaTrompetaCV(pa[1] - .08, at, q * 1.9, .28 * v, { suave: true, onda: 'pulse' }); } return; }
       if (c % 2 === 0) { chaBomboCV(at, (c ? .7 : 1) * v, d); chaBombardinoCV(c && nom !== 'C7' ? quinta : raiz, at, q * .7, .85 * v, d); } else chaPlatilloCV(at, .6 * v, false, d);
       if (cartel) for (const [x, w] of [[0, .6], [e8, .4], [e8 * 1.5, .3]]) chaCajaCV(at + x, w * v, d);
       if (ultimo) chaTrompetaCV([72, 76, 79, 82][(c - 2) * 2], at, e8 * .85, .85 * v);                                                   /* la subida a la cadencia: do · mi · sol · si bemol */
@@ -261,7 +261,7 @@ function filmEventsCV() {
   const pajaros = (a0, b0, v = .5, cada = 3.2) => { for (let t = a0, k = 0; t < b0; k++) { const tt = t; at(tt, a => chirp(a, v)); t += cada * (.6 + .8 * hsh(k, a0)); } };
   /* ASUNTOS PENDIENTES: la planta 100, de noche: casi nada. El pulso de la Copia, solo (la chapa, cada 2,4 s, sobre su pedal). Ding-dong y el parte. «Volveré.»: un acorde abierto,
      sin tercera (como hace tres semanas). Tac, tac, tac, tac, sobre la moqueta; el ascensor. Abajo, el siete: cierra la puerta y se va. Ding-dong: «Dirección ha salido» */
-  temaCopiaSV(E, P.pulso, CVPRO.bus - .1, { sinTema: true, v: .34 }); P.dings.forEach((t, k) => at(t, a => dingMN(a, k ? .6 : .8)));
+  temaCopiaSV(E, P.pulso, CVPRO.bus - .1, { sinTema: true, v: .3 }); P.dings.forEach((t, k) => at(t, a => dingMN(a, k ? .6 : .8)));
   at(P.acorde, a => { pad([38, 45, 50, 57, 62], a, 3.2, .45); cuerdasMN([38, 45, 50], a, 2.2, .4, { atk: .3, rel: 1.2 }); });
   tacs(P.tacs, .8, .6); at(P.ascensor, a => { noiseHit(a, .35, { type: 'bandpass', f: 700, f2: 420, q: 1, vol: .05, atk: .1 }); thump(a + .3, .18, 120); });
   at(P.bus, a => sonBusCV(a, CVPRO.END - P.bus - .2, .9, { sale: P.busSale - P.bus })); at(P.busPuerta, a => puertaBusJ(a, .6));
@@ -273,8 +273,8 @@ function filmEventsCV() {
      quedando sin tocar. Frena, abre la puerta: tac, tac, tac: EL TEMA DE LA COPIA, gris y solo, como siempre. Y la plaza aplaude el disfraz: confeti, y la charanga otra vez,
      encima de su último compás. Al final, sola en medio de la plaza, un golpe de chapa debajo del trío */
   chaTocaCV(E, Z.vuelve, Z.calla, [['B', 2], ['D', 3]], { fin: 'deja' }); cucuac(Z.cucuac);
-  at(Z.bus, a => sonBusCV(a, Z.busSale - Z.bus + 1.2, 1, { llega: Z.busFrena - Z.bus })); at(Z.busFrena, a => frenoJ(a, .5)); at(Z.puerta, a => puertaBusJ(a, .7));
-  tacs(Z.tacs, .75); tacs(Z.tacsCentro, .5); temaCopiaSV(E, Z.tema, Z.tema + 4 * bar - .02, { una: true, v: .44 });
+  at(Z.bus, a => sonBusCV(a, Z.busSale - Z.bus + 4.2, .9, { llega: Z.busFrena - Z.bus, sale: Z.busSale - Z.bus })); at(Z.busSale - .6, a => puertaBusJ(a, .45)); at(Z.busFrena, a => frenoJ(a, .5)); at(Z.puerta, a => puertaBusJ(a, .7));
+  tacs(Z.tacs, .6); tacs(Z.tacsCentro, .45); temaCopiaSV(E, Z.tema, Z.tema + 4 * bar - .02, { una: true, v: .44 });
   at(Z.aplauso[0], a => sonAplausoCV(a, Z.aplauso[1] - Z.aplauso[0], .9, { sube: .5, baja: 1.3 })); Z.confetis.forEach(t => at(t, a => sonConfetiCV(a, .9)));
   chaTocaCV(E, Z.vuelve2, M.calla, [['A', 3], ['C', 2], ['C', 1.5], ['B', 2], [null, 0, 4], ['D', 2], ['A', 1.5], ['B', 2]], { fin: 'deja' });
   cuac(Z.cuac, .7, 290); at(Z.quieta, a => { chapaMN(a, .2); pedalSV(a, 2.4, .22, 1.0); }); pajaros(CVPLZ.plaza, CVPLZ.bus, .4, 4);
@@ -310,10 +310,10 @@ function filmEventsCV() {
   /* EL PASEO: tac, tac, tac: el tema de la Copia otra vez, y la charanga, lejos, LE PONE DOS ACORDES DEBAJO (fa, y do). La campana del reloj, que atrasa. El parque: la banda se oye
      desde muy lejos (el trío, la del torero…). La carrerilla y ¡CHOF! «Tú entra»: tac, tac, tac, chof (pequeño), y gotea. Los patos. El banco: él se sienta; ella se apoya: tac.
      Y NADA: la charanga, muy lejos (el trío: canta el bombardino); una paloma; el agua; tres puntitos del contador */
-  tacs(W.tacs, .7); temaCopiaSV(E, W.tema, W.tema + 4 * bar - .02, { una: true, v: .4 }); acompCopiaCV(E, W.tema, { nivel: 'dos' }); W.campanas.forEach((t, k) => at(t, a => sonCampanaCV(a, .8 - .12 * k)));
+  W.tacs.forEach((t, k) => at(t, a => tacSV(a, t < CVPAS.almagre - .1 ? .42 : .3, k))); temaCopiaSV(E, W.tema, W.tema + 4 * bar - .02, { una: true, v: .3 });   /* debajo de las dos frases, los «tac» más flojos */ acompCopiaCV(E, W.tema, { nivel: 'dos' }); W.campanas.forEach((t, k) => at(t, a => sonCampanaCV(a, .8 - .12 * k)));
   chaTocaCV(E, W.vuelve, H.calla, [['C', 2], ['B', 2], ['D', 2], ['C', 1.5], ['C', 2], ['A', 2, 6], [null, 0, 2], ['D', 2], ['A', 2], ['B', 2, 6], ['Z', 2]], { fin: 'pun', vFin: .8 });
-  tacs(W.tacsEstanque, .6); pasos(W.carrerilla, 3, .4, .22, 700); at(W.chof, a => { chofTN(a, .9); splash(a + .03, .8); bubbles(a + .3, .8, .5); });
-  tacs(W.entraTacs, .7); W.entraTacs.slice(2).forEach(t => at(t, a => gotaSV(a + .03, .6))); at(W.chofC, a => sonChofCopiaCV(a, .85)); at(W.patos, a => sonPatosCV(a, .6, 4));
+  tacs(W.tacsEstanque, .4); pasos(W.carrerilla, 3, .4, .22, 700); at(W.chof, a => { chofTN(a, .9); splash(a + .03, .8); bubbles(a + .3, .8, .5); });
+  tacs(W.entraTacs, .42); W.entraTacs.slice(2).forEach(t => at(t, a => gotaSV(a + .03, .6))); at(W.chofC, a => sonChofCopiaCV(a, .6)); at(W.patos, a => sonPatosCV(a, .6, 4));
   at(W.sienta, a => { cloth(a, .3, .6); creak(a + .15, .25); }); at(W.banco, a => { tacSV(a, .55, 0, .2); tone(170, a, .09, .03, 'sine', 110); });
   at(W.paloma, a => sonPalomaCV(a, .9)); W.cuenta.forEach(t => at(t, a => planoSV(1568, a, .03, .006)));
   at(W.agua, a => { ruidoMN(a, 1.5, { type: 'bandpass', f: 480, f2: 900, q: .8, vol: .012, atk: .6, rel: .8, brown: true }); tone(1300, a + .7, .05, .006, 'sine', 800); tone(1700, a + 1.05, .04, .004, 'sine', 1000); });
@@ -345,12 +345,12 @@ function filmEventsCV() {
   at(R.motor, a => sonBusCV(a, R.sale + 6.5 - R.motor, .45, { sale: R.sale - R.motor })); chaTocaCV(E, R.charanga0, R.calla, [['C', 1.5], ['C', 2, 4]], {});
   for (let t = CVPAR.A + .4, k = 0; t < CVPAR.END - .5; k++) { const tt = t, f = 4100 + hsh(k, 3) * 500; if (tt < R.tema - .5 || tt > R.final + 1) at(tt, a => { for (let j = 0; j < 3; j++) tone(f, a + j * .055, .03, .006, 'sine'); }); t += .7 + 1.1 * hsh(k, 5); }
   at(R.elige[0], a => escanerTN(a, .7, R.elige[1] - R.elige[0])); at(R.acorde, a => { pad([41, 48, 53, 57, 62, 65], a, 3.4, .5); cuerdasMN([41, 53, 57], a, 2.2, .4, { atk: .3, rel: 1.2 }); mbox(74, a, .26); mbox(69, a + .02, .2); });
-  tacs(R.tacs, .8, .25); at(R.vuelve, a => nicSV(a, .7)); at(R.cuec, a => cuecMN(a, .8)); cuac(R.cuecR, .8, 245); at(R.puerta, a => puertaBusJ(a, .7));
+  tacs(R.tacs, .6, .25); at(R.vuelve, a => nicSV(a, .7)); at(R.cuec, a => cuecMN(a, .8)); cuac(R.cuecR, .8, 245); at(R.puerta, a => puertaBusJ(a, .7));
   temaCopiaSV(E, R.tema, R.tema + 4 * bar - .02, { una: true, v: .34, pedal: false }); ramiroMayorCV(E, R.tema, { nivel: 'noche' }); acompCopiaCV(E, R.tema, { nivel: 'noche' }); cuac(R.cuac, .7, 300);
   /* NO CONSTA: la planta 100: el hilo musical gris de siempre, bajísimo. Ding-dong y el parte. «¿Lo plastifico?»: y donde tendría que sonar la barra… el hilo musical se para: nada.
      Vuelve. «Hacemos torrijas.»: cuatro notas del trío de la charanga, de muy lejos. «No consta.» Y se corta en seco */
-  hiloMusicalMN(E, X.hilo, X.noScan, { v: .2 }); hiloMusicalMN(E, X.hueco[1], X.corte, { v: .2, c0: X.hiloCompas % 4 });
-  at(X.ding, a => dingMN(a, .7)); [[0, 74], [.5, 77], [1, 82], [1.75, 81]].forEach(([d, n]) => at(X.torrijas + d, a => mbox(n, a, .2))); at(X.corte, a => click(a, 1.2));
+  hiloMusicalMN(E, X.hilo, X.noScan, { v: .13 }); hiloMusicalMN(E, X.hueco[1], X.corte, { v: .13, c0: X.hiloCompas % 4 });
+  at(X.ding, a => dingMN(a, .7)); [[0, 74], [.5, 77], [1, 82], [1.75, 81]].forEach(([d, n]) => at(X.torrijas + d, a => mbox(n, a, .13))); at(X.corte, a => click(a, 1.2));
   /* CARTEL: los dos temas, juntos y en mayor, con toda la banda y la caja; alguien escribe a boli «(los dos)»; y el golpe final: ¡FA! */
   temaCopiaSV(E, K.tema, K.golpe - .02, { una: true, v: .42, pedal: false }); ramiroMayorCV(E, K.tema, { nivel: 'cartel' }); acompCopiaCV(E, K.tema, { nivel: 'cartel' });
   at(K.boli[0], a => garabatoMN(a, 7, .9)); at(K.golpe, a => { timbalRR(a, .5, 41); mbox(81, a, .4); });
@@ -363,11 +363,11 @@ function filmAudioInitCV() { AU.vol = 3.8; const ac = AU.ac; CHA_CV.bus = null; 
     for (const [f, k] of fs) { const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; o.frequency.value = f; og.gain.value = k; o.connect(og); og.connect(lp); o.start(0); } AU.bedL[name] = { g, fl: lp }; };
   tonal('zumbido', [[100, 1], [200, .5], [300, .2], [50, .5]], 2000); tonal('horno', [[82.4, 1], [82.62, .8], [110, .5], [164.9, .3], [220.4, .14]], 500); }
 /* dónde estamos (decide el volumen y el filtro de la charanga, y los lechos): cien (la planta 100) · calleRejilla · titulos · plaza (la fiesta, de cerca) · plazaHabla (la plaza,
-   debajo de quien habla) · llega (el siete y la Copia: la plaza contiene el aliento) · terraza · corro · duelo (la guardia y el amago) · recuerdo y callaPlaza (callan) · paseo ·
+   debajo de quien habla) · llega (el siete y la Copia: la plaza contiene el aliento) · terraza · corro · duelo (la guardia, el amago y el número) · recuerdo y callaPlaza (callan) · paseo ·
    parque · banco · nada (el plano quieto: lo más lejos) · cocina (detrás de una esquina) · calla (del tic al plop; el hueco y el corte del epílogo) · tablado · tabladoHabla ·
    noche · despedida · rejilla · cartel · fin */
 function lugarCV(t) { const Y = SON_CV, Ls = [[CVPRO.bus, 'cien'], [CVPRO.END, 'calleRejilla'], [CVTTL.END, 'titulos'], [Y.CVPLZ.bando + .4, 'plaza'], [CVPLZ.bus, 'plazaHabla'], [CVPLZ.aplauso, 'llega'], [CVPLZ.nodisfraz, 'plaza'], [CVPLZ.END, 'plazaHabla'],
-    [CVCON.END, 'terraza'], [CVESP.guardia, 'corro'], [CVESP.espejo, 'duelo'], [CVESP.recuerdo, 'corro'], [CVESP.primero - .3, 'recuerdo'], [CVESP.baja, 'callaPlaza'], [CVDEV.END, 'corro'],
+    [CVCON.END, 'terraza'], [CVESP.guardia, 'corro'], [CVESP.recuerdo, 'duelo'], [CVESP.primero - .3, 'recuerdo'], [CVESP.baja, 'callaPlaza'], [CVDEV.END, 'corro'],
     [CVPAS.estanque, 'paseo'], [CVPAS.banco, 'parque'], [CVPAS.nada, 'banco'], [CVPAS.lomejor, 'nada'], [CVPAS.END, 'banco'],
     [Y.CVHOR.tic - .05, 'cocina'], [Y.CVHOR.plop + 1.0, 'calla'], [CVHOR.END, 'cocina'], [CVCNC.doyfe, 'tablado'], [CVCNC.tercer - .5, 'tabladoHabla'], [Y.CVCNC.corte, 'tablado'], [Y.CVCNC.palmas - .1, 'callaPlaza'],
     [CVCNC.graciasRosa, 'tablado'], [CVCNC.END, 'tabladoHabla'], [Y.CVPAR.tema - .3, 'noche'], [CVPAR.END, 'despedida'], [Y.CVEPI.hueco[0], 'rejilla'], [Y.CVEPI.hueco[1], 'calla'], [Y.CVEPI.corte, 'rejilla'], [CVEPI.END, 'calla'], [CVCAR.END, 'cartel']];

@@ -207,9 +207,10 @@ function patPicoCV(bw, bh) { const key = bw + '|' + bh; let c = PAT_CV.pico.get(
   c = patLienzoCV(gridOutline(g)); PAT_CV.pico.set(key, c); return c; }
 /* la cabeza de un sprite: por filas, de dónde a dónde va; su caja; y dónde empiezan las patas */
 function patCabezaCV(id, f) { const c = elencoCanvas(id, f || {}); let K = PAT_CV.cab.get(c); if (K) return K; const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, fila = [];
-  for (let j = 0; j < h; j++) { let l = -1, r = -1; for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 10) { if (l < 0) l = i; r = i; } fila.push(l < 0 ? null : [l, r]); }
+  for (let j = 0; j < h; j++) { let l = -1, r = -1, tr = 0, antes = false; for (let i = 0; i < w; i++) { const hay = d[(j * w + i) * 4 + 3] > 10; if (hay) { if (l < 0) l = i; r = i; if (!antes) tr++; } antes = hay; } fila.push(l < 0 ? null : [l, r, tr]); }
   let top = fila.findIndex(q => q); if (top < 0) top = 0; let bot = h - 1; while (bot > top && !fila[bot]) bot--; let L = w, R = 0, an = 1; for (const q of fila) if (q) { L = Math.min(L, q[0]); R = Math.max(R, q[1]); an = Math.max(an, q[1] - q[0] + 1); }
-  let patas = bot; while (patas > top + 2 && fila[patas] && fila[patas][1] - fila[patas][0] + 1 < an * .66) patas--;
+  /* las patas: desde abajo, las filas partidas en dos o bastante más estrechas que el cuerpo (la mediana de los anchos) */
+  const anchos = fila.filter(q => q).map(q => q[1] - q[0] + 1).sort((a, b) => a - b), med = anchos[anchos.length >> 1] || an; let patas = bot; while (patas > top + 2 && fila[patas] && (fila[patas][2] > 1 || fila[patas][1] - fila[patas][0] + 1 <= med * .7)) patas--;
   /* la cara, si no está en la tabla: los dos brillos de los ojos (una T con K al lado y debajo) de la fila más separada */
   let cara = null; { const g = c.grid, porFila = {}; if (g) for (let j = 0; j < h - 1; j++) for (let i = 1; i < w - 1; i++) if (g[j][i] === 'T' && (g[j][i - 1] === 'K' || g[j][i + 1] === 'K') && g[j + 1][i] === 'K') (porFila[j] = porFila[j] || []).push(i);
     let mejor = 0; for (const j in porFila) { const q = porFila[j], sep = q[q.length - 1] - q[0]; if (q.length >= 2 && sep >= 4 && sep > mejor) { mejor = sep; cara = [(q[0] + q[q.length - 1] + 1) / 2, +j + 2]; } } }
@@ -237,10 +238,10 @@ function disfrazCV(put_, t, id, f, x, z, o = {}) { const base = ELENCO[id] ? id 
       /* la bolsa de papel */
       const Cf = PAT_CV.CARA[id] || K.cara || [(K.l + K.r + 1) / 2, Math.round(K.top + (K.patas - K.top) * .5)], bw = clamp(Math.round(17 / E.cell), 4, 8), bh = Math.max(3, Math.round(10.5 / E.cell)), bc = Math.round(Cf[0] - bw / 2), br = Cf[1] + (habla ? 1 : 0);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = A;
-      if (o.gabardina) { const r1 = K.patas, r0 = Math.min(r1 - 2, Math.max(Cf[1] + bh + 1, Math.round(K.top + (K.patas - K.top) * .58))), rc = Math.round((r0 + r1) / 2), rect = (b0, b1, r, col) => { ctx.fillStyle = col; const a = X(b0), b = X(b1); ctx.fillRect(Math.min(a, b), Y(r), Math.abs(b - a), cell); };
-        for (let r = r0 - 1; r <= r1; r++) { const q = K.fila[Math.max(r, K.top)] || [K.l, K.r], l = q[0] - 1, rr = q[1] + 2; if (r === r0 - 1) { for (let i = l; i < rr; i += 2) rect(i, i + 1, r, 'rgb(196,156,104)'); continue; }
+      if (o.gabardina) { const r1 = K.patas, r0 = Math.max(Math.min(Cf[1] + bh + 1, r1 - 2), r1 - Math.max(3, Math.round(24 / E.cell)) + 1), q = K.fila[Math.max(K.top, r1 - 1)] || [K.l, K.r], l = q[0] - 1, rr = q[1] + 2, rc = Math.round((r0 + r1) / 2), rect = (b0, b1, r, col) => { ctx.fillStyle = col; const a = X(b0), b = X(b1); ctx.fillRect(Math.min(a, b), Y(r), Math.abs(b - a), cell); };
+        for (let r = r0 - 1; r <= r1; r++) { if (r === r0 - 1) { for (let i = l; i < rr; i += 2) { rect(i, i + 1, r - 1, 'rgb(30,24,28)'); rect(i, i + 1, r, 'rgb(206,166,112)'); } continue; }
           rect(l - 1, rr + 1, r, 'rgb(30,24,28)'); rect(l, rr, r, r === rc ? 'rgb(58,44,42)' : 'rgb(196,156,104)'); if (r !== rc) { rect(l, l + 1, r, 'rgb(162,124,82)'); rect(rr - 1, rr, r, 'rgb(162,124,82)'); if ((r - r0) % 3 === 1) rect(l + 2, l + 4, r, 'rgb(176,138,90)'); } else rect(Cf[0] - 1, Cf[0] + 1, r, 'rgb(232,206,120)'); }
-        rect(Cf[0] - .5, Cf[0] + .5, Math.min(rc - 1, r0 + 1), 'rgb(58,44,42)'); if (r1 - rc >= 2) rect(Cf[0] - .5, Cf[0] + .5, rc + 2, 'rgb(58,44,42)'); }
+        rect(l, rr, r1 + 1, 'rgb(30,24,28)'); if (rc - r0 >= 2) rect(Cf[0] - .5, Cf[0] + .5, rc - 2, 'rgb(58,44,42)'); if (r1 - rc >= 2) rect(Cf[0] - .5, Cf[0] + .5, rc + 2, 'rgb(58,44,42)'); }
       /* el pico: en la cara, con su goma… o colgando de la fedora que lleva en la mano */
       if (o.pico !== false) { const Pc = patPicoCV(bw, bh), pw = Pc.width * cell, ph = Pc.height * cell, enCara = [Math.min(X(bc - 1), X(bc + bw + 1)), Y(br - 1)]; ctx.imageSmoothingEnabled = false;
         if (fu < .22) { const gr = Math.max(1, Math.round(cell * .4)), q = K.fila[Math.min(K.bot, br + 1)] || [K.l, K.r], yy = Y(br + 1) + Math.round((cell - gr) / 2), a = X(q[0] + 1), b = X(bc), c2 = X(bc + bw), d2 = X(q[1]); ctx.fillStyle = 'rgba(58,52,62,.92)'; ctx.fillRect(Math.min(a, b), yy, Math.abs(b - a), gr); ctx.fillRect(Math.min(c2, d2), yy, Math.abs(d2 - c2), gr);

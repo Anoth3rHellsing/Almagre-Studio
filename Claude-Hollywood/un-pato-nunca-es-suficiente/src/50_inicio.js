@@ -48,7 +48,7 @@ const INI_COL_CV = [[236, 90, 120], [250, 200, 70], [90, 180, 220], [120, 200, 1
 /* COP, la Copia ante el cristal; BLAS; SILLA, la de Dirección (vacía: nunca se sienta); SALE, hasta dónde llega con los tres «tac»;
    BUS, dónde para el morro... el centro del siete en la parada de Rejilla (pasada la marquesina, que taparía el letrero); LUZ, las luces
    de Almagre, muy lejos, por el ventanal (en el plano de la ciudad pintada) */
-const PRO_CV = { COP: CVV.CIEN.copia, BLAS: CVV.CIEN.blas, SILLA: [520, 640], SALE: [652, 648], BUS: [1640, 840], LUZ: [1610, 4480] };
+const PRO_CV = { COP: CVV.CIEN.copia, BLAS: CVV.CIEN.blas, SILLA: [520, 640], SALE: [626, 664], BUS: [1640, 840], LUZ: [1610, 4480] };
 let PRO_T_CV = null;
 function proTiemposCV() { if (PRO_T_CV) return PRO_T_CV; const S = CVPRO, q = iniSonCV(null, 'tac', typeof TEMACOP_SV !== 'undefined' ? TEMACOP_SV.q : .6), t0 = iniR2CV(S.tac + .5);
   return PRO_T_CV = { q, ding: iniSonCV('CVPRO', 'ding', iniR2CV(S.parte - 1.45)), tacs: iniSonCV('CVPRO', 'tacs', [t0, iniR2CV(t0 + q), iniR2CV(t0 + 2 * q)]), ascensor: iniSonCV('CVPRO', 'ascensor', iniR2CV(S.tac + 2.45)), bus: iniSonCV('CVPRO', 'bus', iniR2CV(S.bus + .1)),
@@ -219,11 +219,11 @@ function sceneTitulosCV(t) { T_TP = t; SOL.on = 0; const S = CVTTL, A = S.A, k =
    V: los once Ramiros del corro: [id, dónde escucha el bando (x, z), su sitio en el corro (x, z)]. Con Don Próspero (en el balcón, la fedora
    encima de la chistera), la Tetera (en la tapa) y Nora (NORA: las dos, en el puesto, estrenando la suya) son los catorce de PRODUCCION.md.
    CAJON: a lo que se sube el alcalde en el balcón para que se le vea la cara por encima de la barandilla.
-   Ojo con el banco de la plaza de (560, 760), girado: ocupa de (475, 812) a (645, 708); nadie se pone detrás ni dentro.
+   Ojo con el banco de la plaza de (560, 760), girado: va de (475, 708), su punta de delante, a (645, 812); nadie se pone detrás ni dentro.
    La Copia pisa el suelo al pie de la puerta (el siete para en CVV.PARADA.bus) y de ahí va, por delante de todos, hasta CVV.CENTRO */
-const PLZD_CV = { ALBA: [-350, 610], LINA: [-225, 600], RAM: [-100, 600], ROSA: [60, 620], CUC: [215, 615], TET: [-1035, 800], TERR: -180,
-  V: [['severino', -341, 750, 178, 662], ['fermin', 230, 720, 215, 742], ['tito', 400, 715, 310, 792], ['pipa', 510, 720, 420, 812], ['bruno', 615, 676, 530, 738], ['carmen', 722, 690, 622, 684], ['anselmo', 830, 715, 712, 640],
-    ['lucia', 300, 842, 255, 876], ['mateo', 447, 852, 365, 902], ['ines', 690, 842, 700, 792], ['ivan', 800, 842, 760, 730]],
+const PLZD_CV = { ALBA: [-350, 610], LINA: [-225, 600], RAM: [-100, 600], ROSA: [60, 620], CUC: [215, 615], TET: [-1040, 900], TERR: -180,
+  V: [['severino', -341, 750, 178, 662], ['fermin', 230, 720, 215, 742], ['tito', 400, 715, 310, 792], ['pipa', 505, 678, 420, 812], ['bruno', 615, 690, 540, 696], ['carmen', 722, 690, 622, 684], ['anselmo', 830, 715, 712, 640],
+    ['lucia', 300, 842, 255, 876], ['mateo', 447, 852, 365, 902], ['ines', 690, 842, 700, 792], ['ivan', 785, 842, 760, 730]],
   /* adónde vuelve cada uno cuando el corro se deshace, si no es a su sitio: detrás de ella no se queda nadie */
   VUELVE: { fermin: [190, 720], tito: [340, 752] },
   NORA: [-1300, 850], CAJON: 34, DIEZ: ['lucia', 'ines', 'mateo'] };
@@ -270,7 +270,7 @@ function plzVecinoCV(t, T, i, cop) { const S = CVPLZ, [id, x0, z0, x1, z1] = PLZ
   let der = i % 2 === 0; if (t >= T.bus + .5 + hsh(i, 5) * .5) der = (cop.fuera ? T.DX : cop.x) > R.x; if (t >= S.echela + .25 && t < S.mediaplaza) der = false; if (t >= S.mediaplaza && t < S.quieta) der = R.x < 10;
   if (R.mueve && t >= td) der = R.dir > 0;
   return { id, x: R.x, z: R.z, y: bote, flip: der, enCorro, anda: R.mueve, f: { happy: t < T.todos[0] - .2 || t >= T.ap[0] - 1.2, wide: win(t, T.todos[0] - .1, T.ap[0] - 1.2), ...(R.mueve ? andarTP(t, .28) : {}) } }; }
-function scenePlazaCV(t) { T_TP = t; SOL.on = 0; const S = CVPLZ, Q = PLZD_CV, T = plzTiemposCV(), A = S.A, [BX, BZ] = CVV.PARADA.bus, [CX, CZ] = CVV.CENTRO, BAL = CVV.BALCON, [ax, az] = Q.ALBA, [lx, lz] = Q.LINA, [rx, rz] = Q.RAM, [ox, oz] = Q.ROSA, [px, pz] = CVV.PUESTO, [tx, tz] = typeof PLZ_CV !== 'undefined' && PLZ_CV.puesto && PLZ_CV.puesto.lado ? PLZ_CV.puesto.lado : Q.TET;
+function scenePlazaCV(t) { T_TP = t; SOL.on = 0; const S = CVPLZ, Q = PLZD_CV, T = plzTiemposCV(), A = S.A, [BX, BZ] = CVV.PARADA.bus, [CX, CZ] = CVV.CENTRO, BAL = CVV.BALCON, [ax, az] = Q.ALBA, [lx, lz] = Q.LINA, [rx, rz] = Q.RAM, [ox, oz] = Q.ROSA, [px, pz] = CVV.PUESTO, [tx, tz] = typeof CAR_PLAZA_CV !== 'undefined' && CAR_PLAZA_CV.puesto && CAR_PLAZA_CV.puesto.lado ? CAR_PLAZA_CV.puesto.lado : Q.TET;
   const cop = plzCopiaCV(t, T), q = T.q;
   /* el siete: llega por la derecha, frena y abre; */
   const bu = seg(t, T.bus - .15, T.busFrena + .35), sale = seg(t, T.busSale, T.busSale + 4.2), busX = BX + 1900 * (1 - bu) * (1 - bu) * (1 - bu) + 2300 * sale * sale, door = sm(seg(t, T.puerta, T.puerta + .45)) - sm(seg(t, T.busSale - .7, T.busSale - .2)), hayBus = t >= T.bus - .15 && sale < 1, busV = bu < 1 ? 520 : sale > 0 ? -420 * Math.min(1, sale * 3) : 0;
@@ -286,12 +286,12 @@ function scenePlazaCV(t) { T_TP = t; SOL.on = 0; const S = CVPLZ, Q = PLZD_CV, T
     barr = x => cEnc(x, 700, 2.5, -74, 60, 130, -128), cuatro = cEnc(-150, 605, 3.6, -50, 96, 250, -92), duo = cEnc(-162, 600, 5.5, -28, 104, 290, -58), puesto = cEnc(px + 40, pz, 2.4, -78, 70, 640, -110),
     cuc = cEnc(62, 610, 4.2, -50, 104, 250, -86), ramCU = cuTP('ramiro', rx, rz, 1.15, { dx: 12 }), rosa = cEnc(60, 612, 4.2, -54, 110, 270, -78), parada = cEnc(1130, 700, 1.5, -118, 40, 80, -150), puerta = cEnc(T.DX - 80, BZ, 2.8, -150, -70, 606, -110),
     lina = cEnc(-165, 600, 6.2, -30, 104, 300, -52), llega = x => cEnc(x, 690, 2.7, -62, 80, 130, -124), corro = cEnc(455, 690, 2.45, -56, 170, 130, -124), tresC = cEnc(-225, 605, 4.4, -30, 104, 285, -58), echa = cEnc(-200, 590, 4.2, -40, 110, 270, -66),
-    copC = cEnc(CX, CZ, 6.4, -28, 100, 300, -52), final = cEnc(20, 640, 1.55, -80, 120, 60, -150);
+    copC = cEnc(CX, CZ, 6.4, -28, 100, 300, -52), final = cEnc(29, 640, 1.5, -80, 120, 60, -150);
   const tB0 = S.ramiros - .28, tB1 = S.catorce - .2, tTac0 = T.puerta - .15, tL0 = S.plastico - .14, cams = [[A, torLentoMN(gen, A, S.bando, 1.1)], [S.bando - .12, torLentoMN(bal, S.bando, S.bandoE, 1.05)], [S.alasseis - .12, torLentoMN(bal, S.alasseis, S.alasseis + 2, 1.03)], [S.alasseis + 1.95, torLentoMN(medio, S.alasseis + 1.95, tB0, 1.05)],
     [tB0, t2 => barr(lerp(840, -150, sm(seg(t2, tB0 + .1, tB1))))], [tB1 + .02, torLentoMN(cuatro, tB1, S.que, 1.03)], [S.que - .12, torLentoMN(duo, S.que, S.quinceE, 1.05)], [S.fedoras - .14, torLentoMN(puesto, S.fedoras, S.fedorasE, 1.05)],
     [S.cucuac - .14, torLentoMN(cuc, S.cucuac, S.noasi, 1.04)], [S.noasi - .12, ramCU], [S.exacto - .12, torLentoMN(rosa, S.exacto, S.exactoE, 1.04)], [S.bus - .12, torLentoMN(parada, S.bus, tTac0, 1.04)], [tTac0, torLentoMN(puerta, tTac0, S.dieciseis, 1.06)],
     [S.dieciseis - .1, torLentoMN(lina, S.dieciseis, S.dieciseisE, 1.05)], [tL0, t2 => llega(lerp(700, 545, sm(seg(t2, tL0 + .3, T.ap[0] - .4))))], [T.ap[0] - .3, torLentoMN(corro, T.ap[0] - .3, S.nodisfraz, 1.04)], [S.nodisfraz - .14, torLentoMN(tresC, S.nodisfraz, S.nodisfrazE, 1.04)],
-    [S.cuac - .12, torLentoMN(ramCU, S.cuac, S.cuacE, 1.06)], [S.echela - .12, torLentoMN(echa, S.echela, S.echelaE, 1.03)], [S.mediaplaza - .14, torLentoMN(bal, S.mediaplaza, S.nosepreguntaE, 1.06)], [S.quieta - .12, torLentoMN(final, S.quieta - .12, S.quieta + 1.4, 1.04)], [S.quieta + 1.35, torLentoMN(copC, S.quieta + 1.35, S.END, 1.07)]];
+    [S.cuac - .12, torLentoMN(ramCU, S.cuac, S.cuacE, 1.06)], [S.echela - .12, torLentoMN(echa, S.echela, S.echelaE, 1.03)], [S.mediaplaza - .14, torLentoMN(bal, S.mediaplaza, S.nosepreguntaE, 1.06)], [S.quieta - .12, final], [S.quieta + 1.35, torLentoMN(copC, S.quieta + 1.35, S.END, 1.07)]];
   camSet(planoTP(t, cams)); fill('#000');
   const enPuerta = t >= tTac0 && t < S.dieciseis - .1, conf = clamp((t - T.ap[0]) / 1.2);
   plzDecoradoCV(t, { confeti: lerp(.5, .9, conf), suelo: .15, charanga: 1, gente: .5, /* el siete trae ALMAGRE en el letrero */
@@ -302,7 +302,7 @@ function scenePlazaCV(t) { T_TP = t; SOL.on = 0; const S = CVPLZ, Q = PLZD_CV, T
     duplexCV(put_, t, px, pz, { f: { happy: true } });
     iniDisfrazCV(put_, t, 'tetera', { happy: true }, tx, tz, { flip: tx < px });
     /* Nora, que acaba de comprar la suya, y los once Ramiros del corro */
-    { const [nx, nz] = typeof PLZ_CV !== 'undefined' && PLZ_CV.puesto && PLZ_CV.puesto.cliente ? PLZ_CV.puesto.cliente : Q.NORA; iniDisfrazCV(put_, t, 'nora', { happy: true }, nx, nz, { flip: nx < px }); }
+    { const [nx, nz] = typeof CAR_PLAZA_CV !== 'undefined' && CAR_PLAZA_CV.puesto && CAR_PLAZA_CV.puesto.cliente ? CAR_PLAZA_CV.puesto.cliente : Q.NORA; iniDisfrazCV(put_, t, 'nora', { happy: true }, nx, nz, { flip: nx < px }); }
     for (let i = 0; i < Q.V.length; i++) { const v = plzVecinoCV(t, T, i, cop), diez = Q.DIEZ.includes(v.id) ? sm(seg(t, T.ap[0] + .2 + i * .04, T.ap[0] + .6 + i * .04)) - sm(seg(t, S.nodisfrazE, S.nodisfrazE + .6)) : 0;
       iniDisfrazCV(put_, t, v.id, v.f, v.x, v.z, { y: v.y, flip: v.flip, ...(v.id === 'fermin' ? { gabardina: true } : {}), after: () => { if (diez > 0) plzDiezCV(v.x + (v.flip ? -14 : 14), v.y + 44, v.z, diez, (v.flip ? -1 : 1) * .12 + Math.sin(t * 9 + i) * .05); } }); }
     /* A.L.M.A.: Alba, Lina (cuenta con el paraguas), Ramiro y Rosa */
