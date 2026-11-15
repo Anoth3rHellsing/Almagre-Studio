@@ -147,3 +147,11 @@ Si `build.py` falla por un archivo que no es tuyo, espera un minuto y reintenta 
 - La charanga suena por un bus propio que `lugarCV(t)` acerca y aleja (plaza, terraza, parque, cocina…); se calla en los silencios del guion (del ¡tic! al plop: −48 dB; «fuera caretas»: −43 dB hasta las palmas; el hueco del epílogo).
 - «En mayor» sin tocarle una nota a la Copia: su tema sigue igual (re menor) y la banda le pone debajo fa, do y si bemol; el de Ramiro va en fa mayor, una tercera por encima.
 - En el cartel, el boli («(los dos)») va antes del golpe final.
+
+### F · el paseo y la cocina (`src/54_paseo.js`) · hojas: `dist/capturas/f_hoja_*.jpg`
+- **Desde el estanque la Copia queda a la izquierda y Ramiro a la derecha**, y en la cocina ella mira a la derecha (`flip: false`): la esquina que se levanta es la de arriba a la derecha y tenía que quedar del lado de Ramiro.
+- En la cocina: la Copia (312, 645), Ramiro (442, 645), Teo (75, 655), Dúplex (−70, 655), Rosa (622, 672) a la derecha de la mesa; el farol, vacío, encima del fogón (Piloto ha vuelto a su ventanita).
+- El gesto de la esquina es un solo plano: dos pasos, el ala arriba (la de pegar), la estira hasta la esquina, cierra los ojos y aprieta (plop); **«Hoy no.» lo dice con el ala todavía encima**.
+- En el banco, la Copia se apoya de lado contra el canto del respaldo, de pie en el suelo. El plano de `nada` no mueve la cámara: `INCIDENCIAS: 0` late en los tres instantes de `SON_CV.CVPAS.cuenta`.
+- A `plazaCV` se le pasa `hour: 14.865` para que la torre marque las 14:56 cuando el rótulo dice 15:00 (atrasa cuatro minutos).
+- La caja de diálogo se fija por plano (arriba casi siempre; abajo en la plaza abierta y en el banco).
