@@ -51,4 +51,6 @@ Las miniaturas salen de `un-pato-nunca-es-suficiente-miniaturas/` (`python build
 > #RamiroLagos #AlmagreStudios #Shorts #PixelArt #Animación #Carnaval
 
 ## Cómo se renderizó
-PENDIENTE
+A 60 fps son 32 449 fotogramas, en una sola tarea (`--fps 60 --jobs 3`, unos 50 minutos en la máquina de la sesión, sin GPU, con otras pruebas corriendo a la vez). El MP4 salió a −15,8 LUFS con un pico real de −2,4 dBFS, y el short a −15,4 LUFS y −2,4 dBFS: ninguno necesitó retocar el audio.
+
+El confeti pesa: con la calidad de siempre (`--crf 18`) el episodio salió en 469 MiB, por encima de los 400 que admite el envío. Se recomprimió solo la imagen (`ffmpeg -c:v libx264 -preset slow -crf 20 -c:a copy -movflags +faststart`): 325 MiB, con 39 dB de PSNR contra el maestro en un cuadro lleno de confeti. Para la próxima película con mucho confeti, renderizar directamente con `--crf 20`.
