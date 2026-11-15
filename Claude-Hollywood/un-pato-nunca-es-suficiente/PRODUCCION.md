@@ -155,3 +155,12 @@ Si `build.py` falla por un archivo que no es tuyo, espera un minuto y reintenta 
 - En el banco, la Copia se apoya de lado contra el canto del respaldo, de pie en el suelo. El plano de `nada` no mueve la cámara: `INCIDENCIAS: 0` late en los tres instantes de `SON_CV.CVPAS.cuenta`.
 - A `plazaCV` se le pasa `hour: 14.865` para que la torre marque las 14:56 cuando el rótulo dice 15:00 (atrasa cuatro minutos).
 - La caja de diálogo se fija por plano (arriba casi siempre; abajo en la plaza abierta y en el banco).
+
+### G · el concurso, la parada, el epílogo y el cartel (`src/56_final.js`) · hojas: `dist/capturas/g_*.jpg`
+- En el tablado, los dieciséis van en **dos filas** (ocho delante y ocho detrás, al tresbolillo, sobre una grada de cajones: `cncGradaCV`); Severino, en la punta de la grada.
+- **Los premios se lanzan**: el tercero se le pega a Ramiro, el segundo a Fermín y el primero le resbala a la Copia por el plástico: lo único que se le queda es el clavel.
+- Ramiro no se quita el sombrero en «fuera caretas» (el suyo es de verdad): solo al ponerse a su lado. Quien aplaude sola es Rosa, desde el público.
+- `gente: 0` en las dos escenas de plaza (un paseante de 150 cm parecía un decimoséptimo). De noche, `night: .54` y un charco de luz pequeño.
+- En la vuelta, el siete se va hacia la izquierda, por detrás del grupo, con el clavel en la ventanilla.
+- El epílogo pasa la sala entera a gris (un relleno en `saturation`) y repinta el vaso encima: **el clavel es lo único de color**.
+- `confetiCV` cae siempre a la altura 0 (sobre el tablado hay que suplirlo); en `disfrazCV`, con `fuera` a medias el pico se queda sobre la cabeza.

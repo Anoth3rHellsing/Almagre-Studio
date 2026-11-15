@@ -132,7 +132,7 @@ function sceneConcursoCV(t) { T_TP = t; SOL.on = 0; const S = CVCNC, Q = CNC_CV,
   const cams = [[A, torLentoMN(gen, A, tTab, 1.08)], [tTab, torLentoMN(tab, tTab, S.doyfe, 1.03)], [S.doyfe - .13, torLentoMN(M(215, 2.5), S.doyfe, tCuenta, 1.04)], [tCuenta, torLentoMN(tabM, tCuenta, S.tercer, 1.03)],
     [S.tercer - .13, M(-215, 2.5)], [T.premios[0] - .19, torLentoMN(M(268, 4.4), S.tercero, S.esusted, 1.04)], [S.esusted - .12, torLentoMN(P(300, 3.0), S.esusted, S.regularE, 1.04)],
     [S.segundo - .14, torLentoMN(M(-215, 2.5), S.segundo, S.premio, 1.04)], [T.premios[2] - .24, torLentoMN(M(30, 3.0), S.premio, S.fuera2, 1.06)], [S.fuera2 - .13, torLentoMN(M(-215, 2.5), S.fuera2, S.fuera2E, 1.04)],
-    [T.fuera - 1.25, torLentoMN(tabM, T.fuera - 1.25, T.fuera + .55, 1.03)], [T.scan[0] - .08, torLentoMN(M(30, 3.4), T.scan[0], S.noselo, 1.08)], [S.noselo - .13, torLentoMN(M(-392, 5.6), S.noselo, S.noseloE, 1.03)], [S.noes - .14, torLentoMN(M(-135, 2.6), S.noes, S.noesE, 1.04)],
+    [T.fuera - 1.25, torLentoMN(tabM, T.fuera - 1.25, T.fuera + .55, 1.03)], [T.scan[0] - .08, torLentoMN(M(30, 4.8, 215), T.scan[0], S.noselo, 1.07)], [S.noselo - .13, torLentoMN(M(-392, 5.6), S.noselo, S.noseloE, 1.03)], [S.noes - .14, torLentoMN(M(-135, 2.6), S.noes, S.noesE, 1.04)],
     [S.silencio - .14, tab], [tMiedo - .25, torLentoMN(tabM, tMiedo - .25, S.ladeRejilla, 1.03)], [S.ladeRejilla - .06, torLentoMN(M(165, 3.0), S.ladeRejilla, S.ladeRejillaE, 1.04)], [S.quienes - .13, torLentoMN(M(-215, 2.5), S.quienes, S.quienesE, 1.05)], [S.quienesC - .13, torLentoMN(M(30, 3.2), S.quienesC, S.paso, 1.06)],
     [tPaso, torLentoMN(M(140, 3.0), tPaso, tDuo, 1.04)], [tDuo, torLentoMN(M(88, 3.6), tDuo, S.devisita, 1.03)], [S.devisita - .2, torLentoMN(M(84, 5.8, 215), S.devisita - .2, S.cenaE, 1.08)],
     [S.duda - .2, tab], [S.amable - .13, torLentoMN(M(-400, 3.6), S.amable, S.amableE, 1.04)], [S.lamia - .14, torLentoMN(M(-215, 2.5), S.lamia, S.lamiaE, 1.04)], [S.nopone - .14, torLentoMN(M(330, 3.6), S.nopone, S.noponeE, 1.05)], [S.megusta - .16, torLentoMN(M(195, 2.9), S.megusta, S.clavel, 1.04)],
@@ -171,7 +171,7 @@ function sceneConcursoCV(t) { T_TP = t; SOL.on = 0; const S = CVCNC, Q = CNC_CV,
     if (conPub) cncPublicoCV(put_, t, T);
     /* lo que salta: los números de la cuenta, los golpes y el confeti */
     put_(-300, () => { const fin = T.cuenta + 16 * T.cada + 1.1;
-      if (win(t, T.cuenta - .1, fin)) { const a = clamp((fin - t) / .3); for (const v of V) cncNumeroCV(t, T, v.n, v.x, v.y + Math.min(v.alto, 70) + 24, v.z, a); cncNumeroCV(t, T, Q.NCOP, cx, Y0 + 82, cz, a); cncNumeroCV(t, T, Q.NRAM, rx, ry + 72, ZF, a); }
+      if (win(t, T.cuenta - .1, fin)) { const a = clamp((fin - t) / .3); for (const v of V) cncNumeroCV(t, T, v.n, v.x, v.y + Math.min(v.alto, 70) + 24, v.z, a); cncNumeroCV(t, T, Q.NCOP, cx, Y0 + 70, cz, a); cncNumeroCV(t, T, Q.NRAM, rx, ry + 60, ZF, a); }
       for (const [n, , tl, D] of premios) if (t >= tl && t < tl + .45) ono('¡chin!', t, tl, D[0] + 30, D[1] + 36, D[2] - 6, '#ffe08a', .45);
       if (t >= T.premios[2] + 1.15 && t < T.premios[2] + 1.5) ono('tic', t, T.premios[2] + 1.15, cx + 52, Y0 + 12, cz - 6, '#eef2ff', .35);
       if (t >= T.cucuac && t < T.cucuac + .6) ono('¡CU-CUAC!', t, T.cucuac, fer.x - 30, fer.yb + 96, fer.z - 6, '#ffe08a', .6);
@@ -252,8 +252,8 @@ function sceneParadaCV(t) { T_TP = t; SOL.on = 0; const S = CVPAR, Q = PAR_CV, T
    NO CONSTA · la planta 100 de la Torre, pasada la medianoche
    ===================================================================== */
 /* COP, la Copia, a la derecha de la mesa, vuelta hacia ella; BLAS y la plastificadora de tarjetas, a la izquierda; SILLA, la de Dirección, detrás
-   (vacía: nunca se sienta); ORD y VASO: la orden sin firmar y el vaso con el clavel, sobre la mesa (respecto a su centro) */
-const EPI_CV = { COP: [612, 742], BLAS: [322, 630], PLAS: [222, 655], SILLA: [655, 876], ORD: [-20, -44], VASO: [62, -52] };
+   (vacía: nunca se sienta; Blas y la máquina van por delante de la silla del Club de (240, 600), que los taparía); ORD y VASO: la orden sin firmar y el vaso con el clavel, sobre la mesa (respecto a su centro) */
+const EPI_CV = { COP: [612, 742], BLAS: [322, 585], PLAS: [214, 562], SILLA: [655, 876], ORD: [-20, -44], VASO: [62, -52] };
 /* todo a gris de fotocopia (un relleno en `saturation`: nunca ctx.filter) */
 function epiGrisCV(a) { if (a <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clamp(a); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgb(128,128,128)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
 function sceneEpilogoCV(t) { T_TP = t; SOL.on = 0; const S = CVEPI, Q = EPI_CV, A = S.A, M = CLB.MESA, top = -M.top, [cx, cz] = Q.COP, [bx, bz] = Q.BLAS, [px, pz] = Q.PLAS, [sx, sz] = Q.SILLA, ox = M.x + Q.ORD[0], oz = M.z + Q.ORD[1], vx = M.x + Q.VASO[0], vz = M.z + Q.VASO[1];
@@ -261,7 +261,7 @@ function sceneEpilogoCV(t) { T_TP = t; SOL.on = 0; const S = CVEPI, Q = EPI_CV, 
   camSet({ x: 0, y: -150, z: 0, zoom: 1, tx: 0, ty: 0 }); if (t >= corte) { fill('#000'); for (const k of ['blas', 'copia', 'megafonia']) POS[k] = H; return; }
   /* ----- las cámaras ----- */
   const mx = M.x + 22, mz = M.z - 48, gen = cEnc(410, 760, 1.4, -92, 60, 168, -150), mesa = cEncXCB(mx, mz, 7.2, M.top, 40, mx, mz - 205, M.top - 230), mesa2 = cEncXCB(mx + 4, mz, 7.8, M.top, 40, mx + 4, mz - 205, M.top - 230),
-    blasC = cEncXCB(332, 640, 5.0, -30, 170, 332, 240, -64), copC = cEncXCB(535, 730, 5.4, -58, 90, 535, 330, -88), tres = cEncXCB(424, 720, 3.2, -38, 150, 424, 170, -82);
+    blasC = cEncXCB(330, 590, 5.0, -30, 170, 330, 190, -64), copC = cEncXCB(535, 730, 5.4, -58, 90, 535, 330, -88), tres = cEncXCB(380, 720, 3.2, -38, 150, 380, 170, -82);
   const tMesa = S.cien + 1.9, cams = [[A, torLentoMN(gen, A, tMesa, 1.07)], [tMesa, torLentoMN(mesa, tMesa, S.plastifico, 1.07)], [S.plastifico - .15, torLentoMN(blasC, S.plastifico, S.no, 1.04)], [S.no - .1, torLentoMN(copC, S.no, S.mustio, 1.06)],
     [S.mustio - .15, torLentoMN(tres, S.mustio, S.noconsta, 1.08)], [S.noconsta - .12, torLentoMN(mesa2, S.noconsta, corte, 1.05)]];
   camSet(planoTP(t, cams)); fill('#000');
@@ -280,7 +280,7 @@ function sceneEpilogoCV(t) { T_TP = t; SOL.on = 0; const S = CVEPI, Q = EPI_CV, 
   }, fx: () => {
     if (typeof luzVentana === 'function') luzVentana(t, { pts: [[V.x, -V.y1, V.z0], [V.x, -V.y1, V.z1], [V.x, -V.y0, V.z1], [V.x, -V.y0, V.z0]], dir: [-1, .8, .04], col: [150, 172, 236], a: .1, dust: 30 });
     { const zm = (V.z0 + V.z1) / 2, p = PJ(V.x, -150, zm), s = PS(zm), k = Math.min(1, 1.5 / s); LGT(p[0], p[1], Math.min(640, 300 * s), '150,172,236', .2 * k); const c = PJ(cx - 4, -30, cz), sc = PS(cz); LGT(c[0], c[1], Math.min(300, 62 * sc), '210,220,255', .3 * Math.min(1, 2.4 / sc));
-      const b = PJ(bx, -28, bz), sb = PS(bz); LGT(b[0], b[1], Math.min(260, 60 * sb), '255,236,200', .3 * Math.min(1, 2.4 / sb)); } } });
+      const b = PJ(bx, -28, bz), sb = PS(bz); LGT(b[0], b[1], Math.min(280, 74 * sb), '255,236,200', .46 * Math.min(1, 2.4 / sb)); } } });
   postFx(t, { tone: [224, 224, 232], vig: .62 });
   /* gris y quieto, como Rejilla; y una sola cosa de color */
   epiGrisCV(.94); vaso();
@@ -293,7 +293,7 @@ function sceneEpilogoCV(t) { T_TP = t; SOL.on = 0; const S = CVEPI, Q = EPI_CV, 
 const CRTX_CV = {};
 /* el suelo de la plaza de noche, visto desde arriba: adoquines, el charco de luz de un farolillo y el confeti que ha quedado (una vez) */
 function crtSueloCV() { if (CRTX_CV.suelo) return CRTX_CV.suelo; const Wc = 1280, Hc = 720, c = mk(Wc, Hc), g = c.getContext('2d'), r = mulberry32(5634); g.fillStyle = 'rgb(30,27,36)'; g.fillRect(0, 0, Wc, Hc);
-  for (let j = 0, y = -6; y < Hc; j++) { const hh = 30 + r() * 8; for (let x = -40 + (j % 2) * 28 - r() * 10; x < Wc;) { const w = 44 + r() * 26, v = 44 + r() * 20; g.fillStyle = `rgb(${v + 6},${v},${v + 12})`; g.beginPath(); g.roundRect(x + 2, y + 2, w - 4, hh - 4, 6); g.fill();
+  for (let j = 0, y = -6; y < Hc; j++) { const hh = 40 + r() * 10; for (let x = -40 + (j % 2) * 26 - r() * 14; x < Wc;) { const w = 40 + r() * 22, v = 44 + r() * 20; g.fillStyle = `rgb(${v + 6},${v},${v + 12})`; g.beginPath(); g.roundRect(x + 2.5, y + 2.5, w - 5, hh - 5, 10); g.fill();
       g.fillStyle = 'rgba(255,240,220,.05)'; g.fillRect(x + 6, y + 4, w - 14, 3); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x + 5, y + hh - 8, w - 10, 4); x += w; } y += hh; }
   { const gr = g.createRadialGradient(Wc * .5, Hc * .66, 30, Wc * .5, Hc * .66, Hc * .86); gr.addColorStop(0, 'rgba(255,206,130,.4)'); gr.addColorStop(.5, 'rgba(255,190,120,.12)'); gr.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc); }
   const col = typeof CAR_COL_CV !== 'undefined' ? CAR_COL_CV : [[236, 90, 120], [250, 200, 70], [90, 180, 220], [120, 200, 110], [200, 120, 230], [250, 140, 40]];

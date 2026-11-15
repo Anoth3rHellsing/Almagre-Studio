@@ -62,7 +62,7 @@ const ESP_CV = { ULTIMO: 'arriba', FONDO: ['tito', 'lucia', 'mateo'],
   ROSA: [60, 668], DUP: [-100, 690], LINA: [-245, 650], ALBA: [-355, 660], TEO: [-25, 775], TET: [-520, 690],
   DE: { rosa: [-420, 668], duplex: [-580, 690], lina: [-660, 650], alba: [-790, 660], teo: [-480, 775], tetera: [-930, 690] },
   RAM0: -175, R2: 250, PA: 286, PB: 375, FAROL: 172,
-  V: [['severino', 1180, 760, 1180, 760, 1.5], ['fermin', 190, 720, 895, 700, 0], ['tito', 340, 752, 350, 786, .7], ['pipa', 505, 678, 530, 668, .4], ['bruno', 615, 690, 675, 676, .8], ['carmen', 722, 690, 1105, 712, .2, 3.4],
+  V: [['severino', 1180, 760, 1180, 760, 1.5], ['fermin', 190, 720, 895, 700, 0], ['tito', 340, 752, 350, 786, .7], ['pipa', 505, 678, 530, 668, -.7], ['bruno', 615, 690, 675, 676, .8], ['carmen', 722, 690, 1105, 712, .2, 3.4],
     ['anselmo', 830, 715, 785, 690, 1.4], ['lucia', 300, 842, 268, 858, .5], ['mateo', 447, 852, 428, 866, .9], ['ines', 690, 842, 728, 850, 1.5], ['ivan', 785, 842, 838, 852, 1.5]] };
 
 /* ---------- los instantes ---------- */
@@ -96,7 +96,7 @@ function espRisaCV(t, T) { let a = 0, k = -1, e = 0; T.risas.forEach((r, j) => {
 /* UN VECINO DEL CORRO en el instante t: dónde está, hacia dónde mira, cuánto bota y qué cara lleva */
 function espVecinoCV(t, T, i, foco, risa) { const [id, x0, z0, x1, z1, dt, dur = 1.3] = ESP_CV.V[i], M = CVESP, D = CVDEV, g = M.guardia, en = (a, b) => t >= a && t < b;
   const K = id === 'fermin' ? [[M.frente - .3, x0, z0], [M.frente + .2, 260, 800], [M.frente + 1.3, 460, 890], [M.frente + 2.9, 760, 890], [M.frente + 4.7, x1, z1]] : [[g + dt, x0, z0], [g + dt + dur, x1, z1]], R = rutaCB(t, K), B = espBandaCV(t);
-  const enNumero = en(T.gestos[0][0], T.espejoFin + 1.5), quieto = en(M.recuerdo - .25, T.bajaC[1]), oh = en(T.oh, T.oh + 1.1), palmas = en(T.palmas, T.palmas + 1.1) && i % 3 !== 1, tenis = en(T.idas[0], D.lodevuelve) || en(T.acepta, T.palmas);
+  const enNumero = en(T.gestos[0][0], T.espejoFin + 1.5), quieto = en(M.recuerdo - .25, T.bajaC[1]), oh = en(T.oh, T.oh + 1.1), palmas = en(T.palmas, T.palmas + 1.1) && id !== 'mateo', tenis = en(T.idas[0], D.lodevuelve) || en(T.acepta, T.palmas);
   let y = 0; if (risa.a > 0) y = Math.abs(Math.sin(risa.e * 13 + i * 1.7)) * 7 * risa.a; else if (oh) y = Math.sin(seg(t, T.oh + i * .03, T.oh + .5 + i * .03) * PI) * 5; else if (palmas) y = Math.abs(Math.sin((t - T.palmas) * 11 + i * 1.3)) * 4 * clamp((T.palmas + 1.1 - t) / .3);
   else if (id === 'pipa' && en(M.dale, M.dale + .5)) y = Math.sin(seg(t, M.dale, M.dale + .5) * PI) * 11; else if (id === 'pipa' && en(T.confeti - .1, T.confeti + .3)) y = Math.sin(seg(t, T.confeti - .1, T.confeti + .3) * PI) * 7;
   else if (B.toca && !quieto && !R.mueve) y = B.golpe * (i % 2 ? 1.6 : .9);
@@ -109,9 +109,9 @@ function espCorroCV(put_, t, T, o = {}) { const foco = espFocoCV(t, T), risa = e
   for (let i = 0; i < ESP_CV.V.length; i++) { const v = espVecinoCV(t, T, i, foco, risa); if (o.sin && o.sin.includes(v.id)) continue; espDisfrazCV(put_, t, v.id, v.f, v.x, v.z, { y: v.y, flip: v.flip, ...(v.id === 'fermin' ? { gabardina: true } : {}) }); }
   /* las risas y las palmas, escritas */
   put_(-300, () => { if (typeof ono !== 'function') return; const V = ESP_CV.V;
-    T.risas.forEach((r, j) => { const quien = [[2, 3], [7, 3, 4], [2, 8, 3], [7, 2, 3, 4], [2, 3, 8, 4, 7]][j] || [2]; quien.forEach((i, n) => { const c = r + n * .11; if (t >= c && t < c + .55) ono(j < 4 ? '¡ja!' : n % 2 ? '¡plas!' : '¡ja, ja!', t, c, V[i][3] + (n % 2 ? 16 : -14), 78 + (n % 3) * 9, V[i][4] - 6, '#fff3c4', .55); }); });
+    if (!o.sin) T.risas.forEach((r, j) => { const quien = [[2, 7], [8, 2], [7, 2, 8], [2, 8, 7], [2, 7, 8, 2]][j] || [2]; quien.forEach((i, n) => { const c = r + n * .11; if (t >= c && t < c + .55) ono(j < 4 ? '¡ja!' : n % 2 ? '¡plas!' : '¡ja, ja!', t, c, V[i][3] + (n % 2 ? 16 : -14), 96 + (n % 3) * 9, V[i][4] - 6, '#fff3c4', .55); }); });
     if (t >= T.oh && t < T.oh + 1.1) ono('¡Oooh!', t, T.oh, 470, 100, 780, '#ffe08a', 1.1);
-    if (t >= T.palmas && t < T.palmas + 1.1) [3, 2, 8, 4].forEach((i, n) => { const c = T.palmas + .08 + n * .22; if (t >= c && t < c + .36) ono('¡plas!', t, c, V[i][3] + 14, 80, V[i][4] - 6, '#fff3c4', .36); }); }); }
+    if (t >= T.palmas && t < T.palmas + 1.1) [2, 7, 8, 2].forEach((i, n) => { const c = T.palmas + .08 + n * .22; if (t >= c && t < c + .36) ono('¡plas!', t, c, V[i][3] + 14, 98 + (n % 2) * 8, V[i][4] - 6, '#fff3c4', .36); }); }); }
 /* A.L.M.A. alrededor del corro, a la izquierda, detrás de Ramiro: Rosa, Madame Dúplex, Lina, Alba, Teo y la Tetera.
    o.rosa / o.teo: dónde están esos dos cuando la escena los mueve ({ x, z, f, mueve, bandeja }) · o.dxRosa: un paso atrás en los planos cortos */
 function espAlmaCV(put_, t, T, o = {}) { const M = CVESP, D = CVDEV, Q = ESP_CV, en = (a, b) => t >= a && t < b, foco = espFocoCV(t - .12, T), risa = espRisaCV(t, T), enNumero = en(T.gestos[0][0], T.espejoFin + 1.3), serio = en(M.recuerdo - .2, T.bajaC[1]);
@@ -141,7 +141,7 @@ function sceneVisitaCV(t) { T_TP = t; SOL.on = 0; const S = CVCON, Q = ESP_CV.T,
   /* la goma de la Tetera: la saca, la enseña… y la guarda */
   const saca = sm(seg(t, T.goma - .1, T.goma + .22)) - sm(seg(t, S.yalose + .5, S.yalose + 1.1));
   /* ----- las cámaras ----- */
-  const gen = { ...cEnc(-250, 520, 1.32, -60, 200, 60, -140), tx: -140 }, mesa = cEnc(-440, 545, 2.45, -45, 120, 60, -112), der = cEnc(-300, 560, 3.7, -46, 110, 110, -88), izq = espOblCV(-682, 550, 5.2, -44, 130, 190, -74, -500), der2 = cEnc(-200, 580, 5, -48, 100, 210, -78),
+  const gen = { ...cEnc(-250, 520, 1.5, -60, 200, 60, -140), tx: -134 }, mesa = cEnc(-440, 545, 2.45, -45, 120, 60, -112), der = cEnc(-300, 560, 3.7, -46, 110, 110, -88), izq = espOblCV(-682, 550, 5.2, -44, 130, 190, -74, -500), der2 = cEnc(-200, 580, 5, -48, 100, 210, -78),
     teoL = cEnc(-760, 520, 3.6, -48, 105, 100, -88), teoC = espOblCV(-742, 520, 5.2, -48, 65, 200, -76, -590), farC = cEnc(-804, 519, 9.5, -44, 150, 290, -52), ramC = espOblCV(rx + 6, rz, 7.4, -(AS + 24), 110, rz - 320, -(AS + 30), rx + 150), copC = cEnc(CX - 6, CZ, 5.6, -30, 95, 300, -52);
   const tLleva = S.unahora + 1.25, cams = [[A, gen], [S.viene - .14, espLentoCV(mesa, S.viene, S.vieneE, 1.05)], [S.sinfirmar - .14, espLentoCV(der, S.sinfirmar, S.fueE, 1.07)], [S.visita - .16, espLentoCV(izq, S.visita, S.visitaE, 1.07)],
     [S.goma - .14, espLentoCV(der2, S.goma, S.yaloseE, 1.05)], [S.farol - .08, teoL], [T.farol - .12, espLentoCV(farC, T.farol - .12, S.calor, 1.05)], [S.calor - .12, espLentoCV(teoC, S.calor, S.calorE, 1.04)], [S.enciendo - .14, espLentoCV(farC, S.enciendo, S.enciendoE, 1.06)],
@@ -172,7 +172,9 @@ function sceneVisitaCV(t) { T_TP = t; SOL.on = 0; const S = CVCON, Q = ESP_CV.T,
    AMENAZA: ... · los dos: él, en guardia · ella: la barra le imprime la guardia · el corro: Anselmo y Pipa · los dos, ya hasta el final del número
    (plano fijo, de teatro): el ala arriba, la barra, el ala arriba; nadie pega; el número · Ramiro, corto y abajo, con el ala en alto: el mundo se
    apaga y caen las tres viñetas · «...Pegué yo primero.» · Madame Dúplex, Rosa y Ramiro: la cara amable y la de atrás · todos en fila, con la
-   Copia al fondo: «Devuelve.» · el farol: «...¿Ya?» «No.» · los dos: baja el ala, deja el farol, la barra · Lina y Rosa · Teo se lleva el farol.
+   Copia al fondo: «Devuelve.» · el farol: «...¿Ya?» «No.» · los dos: baja el ala, deja el farol, la barra · Lina y Alba · Rosa y Ramiro, que la
+   mira (por detrás, Teo se lleva el farol; Rosa se va a por la bandeja).
+   En los planos cortos de la izquierda no se pinta a los tres vecinos del fondo (ESP_CV.FONDO): quedarían pegados a la cabeza de Ramiro.
    ===================================================================== */
 /* RAMIRO en el espejo: dónde está y las opciones de ramiroCV. E = espejoCV(t) (o null) */
 function espRamCV(t, T, E) { const M = CVESP, Q = ESP_CV, [RX, RZ] = CVV.ESPEJO, en = (a, b) => t >= a && t < b, t0 = M.A - .3, t1 = T.planta - .15;
@@ -241,9 +243,10 @@ function sceneEspejoCV(t) { T_TP = t; SOL.on = 0; const S = CVESP, Q = ESP_CV, T
 /* =====================================================================
    DEVUELVE · la plaza, a las doce
    Planos: los dos: se quita el sombrero y saluda · ella: la barra; el pato impreso, sin sombrero: «¡Oooh!» · los dos: los buenos días · él · ella
-   (la pregunta, devuelta) · Lina y Alba (detrás pasa Rosa con la bandeja) · Rosa, Ramiro y la Copia: el plato va y viene tres veces · Fermín ·
-   Madame Dúplex · Rosa y Ramiro: «Se dice gracias.» Él la mira. «...Gracias, Rosa.» · Rosa, colorada · la Copia: «Gracias, Rosa.» · los dos y el
-   plato, que se queda · Rosa y Ramiro · los dos: «...Cuac.» «Cuec.» · los tres: «Con palabras, Lagos.»: el sombrero, la barra y el ¡pún!
+   (la pregunta, devuelta) · Lina y Alba (detrás pasa Rosa con la bandeja) · Rosa, Ramiro y la Copia: coge un plato con el pico y lo deja en el
+   suelo · los dos: el plato va y viene tres veces · Fermín · Madame Dúplex y Rosa · Rosa y Ramiro: «Se dice gracias.» Él la mira. «...Gracias,
+   Rosa.» · Rosa, colorada · los dos: «Gracias, Rosa.»; lo empuja otra vez y el plato se queda; unas palmas · Rosa y Ramiro · los dos: «...Cuac.»
+   «Cuec.» · Rosa y Ramiro: «Con palabras, Lagos.»: se pone el sombrero · los dos: la barra le devuelve a ella el suyo, con el ¡pún! de la charanga.
    ===================================================================== */
 /* Teo, que se lleva el farol: { x, z, mueve, dir, coge (0…1: lo levanta), fuera } */
 function devTeoCV(t) { const M = CVESP, Q = ESP_CV, a = M.otracosaE - 1.5, R = rutaCB(t, [[a, ...Q.TEO], [a + .8, 132, 702], [a + 1.25, 132, 702], [a + 4.6, -420, 720]]); return { ...R, coge: seg(t, a + .8, a + 1.2), fuera: t >= a + 4.6, f: { happy: t >= a + 1 } }; }
@@ -281,8 +284,8 @@ function sceneDevuelveCV(t) { T_TP = t; SOL.on = 0; const S = CVDEV, Q = ESP_CV,
     tresB = cEnc(232, 645, 3.8, -32, 175, 270, -70), ferC = cEnc(872, 702, 5.6, -36, 110, 330, -66), dupC = cEnc(-24, 668, 5.6, -45, 110, 290, -74), rosaR = cEnc(148, 652, 5.5, -30, 170, 320, -52), rosaC = cEnc(74, 668, 8, -36, 150, 368, -46),
     dosB = cEnc(316, 640, 5.2, -26, 150, 270, -66);
   const cams = [[A, dosC], [T.scan[0] - .16, espLentoCV(copS, T.scan[0], S.buenos, 1.05)], [S.buenos - .12, espLentoCV(dosC, S.buenos, S.buenosCE, 1.03)], [S.venido - .12, espLentoCV(ramM, S.venido, S.venidoE, 1.05)], [S.venidoC - .14, espLentoCV(copMd, S.venidoC, S.venidoCE, 1.07)],
-    [S.blas - .14, espLentoCV(linaC, S.blas, S.blasE, 1.04)], [S.bunuelo - .08, tresB], [T.plato - .05, dosB], [S.lodevuelve - .14, espLentoCV(ferC, S.lodevuelve, S.lodevuelveE, 1.05)], [S.esque - .12, espLentoCV(dupC, S.esque, S.esqueE, 1.04)], [S.sedice - .12, espLentoCV(rosaR, S.sedice, S.graciasE, 1.1)],
-    [S.tardado - .14, espLentoCV(rosaC, S.tardado, S.tardadoE, 1.07)], [S.graciasC - .16, dosB], [S.cuentale - .12, espLentoCV(rosaR, S.cuentale, S.hablaE, 1.04)],
+    [S.blas - .14, espLentoCV(linaC, S.blas, S.blasE, 1.04)], [S.bunuelo - .08, tresB], [T.plato - .05, dosB], [S.lodevuelve - .14, espLentoCV(ferC, S.lodevuelve, S.lodevuelveE, 1.05)], [S.esque - .12, espLentoCV(dupC, S.esque, S.esqueE, 1.04)], [S.sedice - .12, espLentoCV(rosaR, S.sedice, S.graciasE, 1.04)],
+    [S.tardado - .14, espLentoCV(rosaC, S.tardado, S.tardadoE, 1.07)], [S.graciasC - .16, dosB], [S.cuentale - .12, espLentoCV(rosaR, S.cuentale, S.hablaE, 1.03)],
     [S.cuac - .16, dosB], [S.palabras - .14, rosaR], [S.palabrasE - .05, dosB]];
   const intimo = en(S.sedice - .12, S.graciasC - .16) || en(S.cuentale - .12, S.cuac - .16) || en(S.palabras - .14, S.palabrasE - .05) || en(S.venido - .12, S.venidoC - .14);
   camSet(planoTP(t, cams)); fill('#000');
