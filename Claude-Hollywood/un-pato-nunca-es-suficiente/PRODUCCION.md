@@ -164,3 +164,11 @@ Si `build.py` falla por un archivo que no es tuyo, espera un minuto y reintenta 
 - En la vuelta, el siete se va hacia la izquierda, por detrás del grupo, con el clavel en la ventanilla.
 - El epílogo pasa la sala entera a gris (un relleno en `saturation`) y repinta el vaso encima: **el clavel es lo único de color**.
 - `confetiCV` cae siempre a la altura 0 (sobre el tablado hay que suplirlo); en `disfrazCV`, con `fuera` a medias el pico se queda sobre la cabeza.
+
+### E · la visita, el espejo y «devuelve» (`src/52_espejo.js`) · hojas: `dist/capturas/e_*.jpg`
+- **El quinto gesto del número del espejo es `'arriba'`** (constante `ESP_CV.ULTIMO`), no el saludo ni la reverencia: Ramiro se queda con el ala en alto frente a ella, también con el ala en alto, durante el recuerdo, «...Pegué yo primero», la confesión de Dúplex y «¿Ya?» «No»; así «baja el ala» tiene algo que bajar, y la barra `bajaC` le baja la suya a ella.
+- El número es un plano fijo de los dos, del amago al final, con tres vecinos detrás que se ríen y siguen con la cabeza a quien se mueve. El recuerdo cae sobre un plano corto de Ramiro solo, con el mundo apagado por un velo; las viñetas se van antes de «...Pegué yo primero».
+- Ramiro lleva el sombrero contra el pecho todo `CVDEV` y se lo pone tras «Con palabras, Lagos»; una barra más (236,28–237,0) le devuelve el suyo a la Copia.
+- **Cómo queda la plaza al acabar `sceneDevuelveCV`:** Ramiro en (250, 640), con sombrero; la Copia en `CVV.CENTRO`, de pie, con sombrero y sin confeti; el buñuelo, en su plato, en el suelo delante de ella (x ≈ 375); Rosa en (60, 668) con la bandeja; Teo se ha llevado el farol.
+- El farol queda a la espalda de Ramiro (x 172), no entre los dos; Teo lo recoge durante la línea de Rosa.
+- Severino y Carmen se apartan del sitio en que los dejó D (él tapaba la terraza); Pipa, Bruno y Anselmo van delante del banco.

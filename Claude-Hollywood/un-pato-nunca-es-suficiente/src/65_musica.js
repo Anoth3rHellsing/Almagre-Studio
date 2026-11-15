@@ -306,7 +306,7 @@ function filmEventsCV() {
   D.empujes.forEach((t, k) => at(t, a => { tacSV(a, .7, k); sonPlatoCV(a + .04, .9, true); notaCopiaSV(65, a, .085, .45); notaCopiaSV(60, a + .13, .085, .45); }));
   at(D.mira, a => mbox(74, a, .4)); at(D.mira + RO_Q, a => { mbox(76, a, .4); tri(36, a, 1.1, .2); }); temaRosaTP(E, CVDEV.tardado + .15, CVDEV.tardado + .15 + 2 * 3 * RO_Q - .05, { v: .26 });
   at(D.acepta, a => { sonPlatoCV(a, .9); sonXiloCV(72, a, .7); sonXiloCV(77, a + .13, .7); pizzMN(41, a, .45, .3); }); at(D.palmas, a => sonPalmasCV(a, 1.0, .6, 4, 11));
-  chaTocaCV(E, D.vuelve, D.fin, [['D', 2], ['Z', 2]], { fin: 'pun', vFin: .8 }); cuac(D.cuac, .8, 300); at(D.cuec, a => cuecMN(a, .8)); pajaros(CVDEV.buenos, CVDEV.END, .35, 5);
+  chaTocaCV(E, D.vuelve, D.fin, [['D', 2], ['Z', 2]], { fin: 'pun', vFin: .8 }); cuac(D.cuac, .8, 300); at(D.cuec, a => cuecMN(a, .8)); at(D.fin - .72, a => escanerTN(a, .5, .72));   /* la última barra: le devuelve el sombrero al pato impreso (la dibuja sceneDevuelveCV) */ pajaros(CVDEV.buenos, CVDEV.END, .35, 5);
   /* EL PASEO: tac, tac, tac: el tema de la Copia otra vez, y la charanga, lejos, LE PONE DOS ACORDES DEBAJO (fa, y do). La campana del reloj, que atrasa. El parque: la banda se oye
      desde muy lejos (el trío, la del torero…). La carrerilla y ¡CHOF! «Tú entra»: tac, tac, tac, chof (pequeño), y gotea. Los patos. El banco: él se sienta; ella se apoya: tac.
      Y NADA: la charanga, muy lejos (el trío: canta el bombardino); una paloma; el agua; tres puntitos del contador */
@@ -322,7 +322,7 @@ function filmEventsCV() {
      el aire del horno… ¡TIC!: la esquina. Y SILENCIO: ni una nota hasta el plop (dos pasos, el ala, nada más). PLOP. «Hoy no.» El letrero. Y, cuando Ramiro habla, la banda vuelve,
      con el trío, muy bajo: tres frases y tres ecos */
   S(H.pan, 2, .2, a => { thump(a, .2, 250); noiseHit(a, .025, { type: 'bandpass', f: 1500, q: 2.5, vol: .07 }); tone(520, a, .04, .02, 'triangle', 400); }); H.burbujas.forEach((t, k) => at(t, a => sonBurbujaCV(a, .9 - .06 * k)));
-  at(H.calor[0], a => ruidoMN(a, H.tic - H.calor[0], { type: 'highpass', f: 5200, vol: .002, vol2: .014, atk: .3, rel: .012 })); at(H.tic, a => ticEsquinaTN(a, 1.2));
+  at(H.calor[0], a => ruidoMN(a, H.tic - H.calor[0], { type: 'highpass', f: 5200, vol: .002, vol2: .014, atk: .3, rel: .012 })); at(H.tic, a => ticEsquinaTN(a, 1));
   pasos(H.pasosR, 2, .14, .5, 600); at(H.ala, a => cloth(a, .3, .3)); at(H.plop, a => sonPlopCV(a, 1)); at(H.letrero, a => sonPipsCV(a, 14, .6));
   chaTocaCV(E, H.vuelve, N.calla1, [['C', 1.5], ['C', 2], ['D', 1.5, 6], ['L', 4], ['D', 3, 4], ['Z', 3]], { fin: 'pun' });
   /* FUERA CARETAS: el tablado: la llamada y el estribillo, y la banda acaba para que hable el alcalde. Tres premios: redoble y ¡chin-pún! (en el tercero, el del Ramiro de verdad,

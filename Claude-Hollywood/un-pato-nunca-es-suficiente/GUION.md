@@ -54,6 +54,21 @@ Reutilizados: la planta 100 de la Torre y la calle de Rejilla con el siete; la P
 - **«Fuera caretas»:** la charanga se corta en seco. El aplauso del clavel empieza con unas palmas solas.
 - **La despedida:** el tema de Ramiro y el de la Copia, juntos y en mayor.
 
+## Lo que cambió al producir
+- **Los disfraces son una fedora de cartón de caja y un pico de cartulina con su goma**, y a cada vecino le quedan distintos (a Don Próspero, encima de la chistera; a la Tetera, en la tapa). Fermín lleva además una bolsa de papel de gabardina. Cuando la Copia cruza la plaza le sacan cartulinas con un «10».
+- **Lo que ve la Copia son letreros verdes de máquina** sobre la imagen, que por la mañana tiñen de gris y por la tarde casi nada. Cada cosa lleva su caja (`ORIGINAL`, `PAN`, `PATO`, `MIEDO`).
+- **El número del espejo es un plano fijo** de los dos, con tres vecinos detrás que se ríen y siguen con la cabeza a quien se mueve. Cinco gestos, cada uno con su eco tras la barra: baja el ala, un saltito, una vuelta (ella, de peonza), se asoma, y **el ala arriba**. Con ese último gesto se quedan los dos, uno frente a otro con el ala en alto, durante el recuerdo, «...Pegué yo primero» y la confesión de Dúplex: así «baja el ala» tiene algo que bajar.
+- **El recuerdo cae sobre un plano corto de Ramiro solo**, con el mundo apagado: tres viñetas de papel gris, cada una con su flecha de él a ella y `PRIMERO: ORIGINAL`.
+- **El saludo es la fedora contra el pecho** (en la cartulina no cabe levantada), y Ramiro la lleva así todo el buñuelo: se la pone tras «Con palabras, Lagos», y una barra más le devuelve la suya al pato impreso.
+- **El buñuelo va por el suelo, en su plato de papel**: tres idas y tres vueltas, cada una con su «tac».
+- **El reloj de la torre marca las 14:56** cuando el rótulo dice las tres. Lo que ella lee: `RELOJ: ATRASA 4 MIN` · `¿CORREGIR?` · `NADIE CORRIGE`.
+- **El estanque es el del parque** (el de la plaza de invierno está helado). Desde el agua, ella queda a la izquierda y él a la derecha. En el banco se apoya de lado contra el canto del respaldo. El plano de «nada» no mueve la cámara: el banco, dos palomas, los patos del estanque y `INCIDENCIAS: 0` latiendo tres veces.
+- **En la cocina todo pasa en el pasillo entre el pase y el fogón**, con la cámara dentro: el pase mide el doble que los patos. El gesto de la esquina es un solo plano: dos pasos, el ala arriba (la de pegar), la estira hasta la esquina, cierra los ojos y aprieta. **«Hoy no.» lo dice con el ala todavía encima.**
+- **En el tablado van en dos filas**, sobre una grada de cajones. **Los premios se lanzan**: el tercero se le pega a Ramiro, el segundo a Fermín, y el primero le resbala a la Copia por el plástico. Lo único que se le queda en todo el día es el clavel.
+- **Ramiro no se quita el sombrero en «fuera caretas»** (el suyo es de verdad): se lo quita al ponerse a su lado. **Quien aplaude sola es Rosa.**
+- **El epílogo es gris entero** y el clavel, en su vaso, lo único de color.
+- **La música «en mayor» no le cambia una nota a la Copia**: su tema sigue igual y la banda del pueblo le pone los acordes debajo.
+
 ## Para el futuro
 - La Copia sigue de jefa de Rejilla y la orden sigue sin firmar. En su mesa hay un clavel sin plastificar.
 - Ha cambiado un nombre y ha elegido una palabra. Ha dicho «Volveré», y esta vez estaba invitada.
