@@ -117,7 +117,7 @@ Si `build.py` falla por un archivo que no es tuyo, espera un minuto y reintenta 
 Lo que entregó cada módulo y cómo se usa de verdad (manda esto sobre lo que diga el contrato de arriba).
 
 ### A · `src/10_registro.js` (el registro y el apuntador) — hojas en `dist/capturas/a_*.jpg`, prueba en `dist/a_todo.js`
-- **`registroNC(t, { fichas: [{ t0, txt, ep, n, a }], x: .64, w: .34, y: .74, techo: .26, marca, titulo, regla, total: 115, px, cps })`**: las fichas suben por la derecha, se teclean solas; `a: true` la pinta en ámbar («La quiero mucho. Muchísimo.»). Lleva el rótulo `CONSULTA: LO DICHO A ROSA` (`titulo: false` lo quita).
+- **`registroNC(t, { fichas: [{ t0, txt, ep, n, a }], x: .64, w: .34, y: .74, techo: .26, marca, titulo, regla, total: 115, px, cps })`**: las fichas suben por la derecha, se teclean solas; `a` es el destinatario (`→ ROSA`) y **`marca: i`** pinta en ámbar la ficha `i` («La quiero mucho. Muchísimo.»). Lleva el rótulo `CONSULTA: LO DICHO A ROSA` (`titulo: false` lo quita).
 - **`cuentaNC(t, { t0, filas, cada: 1.1, ts, titulo, px: 84, x, y, velo })`**: las cuatro filas, cada una con su contador que corre; la del cero sale en ámbar y parpadea. `ts` = los instantes de `SON_NC.NCEST.cuenta` si los hay.
 - **`quererNC(t, { defs: [[t0, '¿ACORDARSE?'], …], suma: { t0, txt }, consta, cajas, t0, titulo, x, y, px })`**: las definiciones con interrogación y la suma (`4 DEFINICIONES · NO COINCIDEN`); `consta: t` la cambia a `QUERER: CONSTA`.
 - **`letreroNC(t, { lineas: [[t0, 'TXT', 'ambar' | 'claro'?], …], x, y, a, cursor, px: 28, centro })`**: lo que ve la Copia, línea a línea.
@@ -165,3 +165,8 @@ La cabecera del archivo documenta cada firma. Después del decorado, la escena l
 - Los títulos: `hojaPantNC` con `titulo`, en dos líneas (el índice 11 de `SON_NC.NCTTL.teclas` es el retorno) y una huella de pato de tampón en `golpe`. Sin el guiño del «CUAC» tachado.
 - La plaza a las once: `plazaNC` con `velador: { sombrilla: false }` (la sombrilla tapaba la cola). La cabina de Lola, con `cabinaPlazaMO` directamente (a las once no hay saco de cartas). La segunda carta la echa Anselmo; Fermín se queda con su tarjeta. Severino sella CONSTA el sobre de Teo (prepara el ¡pam! de la carta).
 - A.L.M.A.: Ramiro teclea en x ≈ −28; al acabar, la máquina sin hoja, los cojines en la silla y la caja «B B» de Rosa en la mesa, hacia (−68, 50, 508).
+
+### E · `src/52_registro.js` (el registro, querer) — hojas en `dist/capturas/e_registro*.jpg`, `e_querer*.jpg`
+- En el estanque los sitios son los de `EST_NC` (no los de `NCV.ESTANQUE`): Ramiro en 1600 (ensaya en 1680), la Copia en 1730, Dúplex 1170, Lina 1280, Alba 1390; los patos, a la izquierda de Ramiro. Así todos caben a la izquierda de la columna de fichas (`registroNC` en x .655).
+- En la plaza (`QUE_NC`): los dos en (250, 640) y (380, 640). La marquesina «AL AIRE» y la puerta abierta de la radio se pintan en esa escena.
+- **Ramiro sale de `NCQUE` con el sombrero derecho.**
