@@ -170,3 +170,9 @@ La cabecera del archivo documenta cada firma. Después del decorado, la escena l
 - En el estanque los sitios son los de `EST_NC` (no los de `NCV.ESTANQUE`): Ramiro en 1600 (ensaya en 1680), la Copia en 1730, Dúplex 1170, Lina 1280, Alba 1390; los patos, a la izquierda de Ramiro. Así todos caben a la izquierda de la columna de fichas (`registroNC` en x .655).
 - En la plaza (`QUE_NC`): los dos en (250, 640) y (380, 640). La marquesina «AL AIRE» y la puerta abierta de la radio se pintan en esa escena.
 - **Ramiro sale de `NCQUE` con el sombrero derecho.**
+
+### F · `src/54_cena.js` (la cena, esta va para Rosa) — hojas en `dist/capturas/f_cena*.jpg`, `f_radio*.jpg`
+- Los cortes coinciden con los del sonido. Los sitios, los de `NCV.TERRAZA`; el tac atrás de la Copia, de 1490 a 1435; durante la carta, Dúplex en (1218, 1330), Lina en (1112, 1330) y Alba en (985, 1110).
+- **De pie en la tarima:** `pxShadow` pone la sombra 30 cm más abajo (en la calle): `shadow: false` y una sombra propia (`cenSombraNC`). `duplexNC` pierde el `zs` durante el giro: en la terraza, `cenDuplexNC`.
+- La cabina de noche: cambia `MCX.vistaPlaza` por una vista nocturna pintada en la carga (`radVistaNC`) y la restaura.
+- Los dos planos de ¿REGISTRAR? usan una cámara cercana (`cz` 1215) porque la mesa de Don Próspero tapaba ese lado.

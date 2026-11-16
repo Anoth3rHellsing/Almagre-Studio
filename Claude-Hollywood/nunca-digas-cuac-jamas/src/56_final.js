@@ -85,7 +85,7 @@ function finCursorNC(x, y, px, a) { if (a <= .01) return; const V = typeof PAT_C
    hoja entera, a toda pantalla. La plaza, respecto al buzón (NCV.BUZON): Severino, en su sitio (NCV.NOTARIO, a la derecha del
    buzón); LIN2, RAM2 y COP2, adonde llegan (por la derecha: a la izquierda del buzón está el velador, que los taparía); ALB, Alba, al otro
    lado del buzón */
-const CAR_NC = { LINA: [-44, 600], RAM: [130, 639], COP: [246, 640], DUP: [-262, 650], PANEL: .42, PK: .75, ARRIBA: 227, PX: -.241, PAN: .125, K2: .86, ARRIBA2: 195,
+const CAR_NC = { LINA: [-44, 600], RAM: [130, 639], COP: [246, 640], DUP: [-262, 650], PANEL: .42, PK: .75, ARRIBA: 227, PX: -.241, PAN: .11, K2: .86, ARRIBA2: 195,
   LIN2: [240, -6], RAM2: [360, -10], COP2: [485, -10], ALB: [-122, 0],
   TXT: { cabecera: 'Rosa:', m1: 'Esto huele a sinergia.', m2: 'Su plan tiene un fallo. Es aburridísimo.', m3: 'Con nata, Valeria.', c1: 'Aquí no pasa nada. Es lo mejor que tiene.', c2: 'Yo me mojo.', c3: 'Para eso sí.', c4: 'Todos los días.', firma: 'Lagos. Ramiro Lagos.' } };
 let CAR_T_NC = null;
@@ -192,7 +192,7 @@ function carPlazaNC(t, S, T) { const Q = CAR_NC, [BX, BZ] = NCV.BUZON, en = ([a,
   const up = sm(seg(t, S.consta + 1.3, S.consta + 1.8)), ex = L2[0] - 60, ey = 54, tVu = T.pam + .22, vu = seg(t, tVu, T.buzon), cerrado = t >= T.buzon + .35;
   const sv1 = sm(seg(t, T.pam - .9, T.pam - .35)) * (1 - sm(seg(t, T.pam + .3, T.pam + .7))), baja = seg(t, T.pam - .1, T.pam), sy = Math.sin(seg(t, T.pam, T.pam + .25) * PI) * 2.5;
   /* ----- las cámaras ----- */
-  const C = { reloj: cEnc(0, 1798, 1.7, -1640, 0, -900, -260), llega: cEnc(BX + 270, 700, 2.1, -70, 60, 80, -130), sello: cEnc((BX + R2[0]) / 2, 700, 3.5, -62, 30, 250, -95), alba: finPlanoNC(BX - 82, 700, 5.6, 250, 420, 96),
+  const C = { reloj: cEnc(0, 1798, 1.7, -1640, 0, -900, -260), llega: cEnc(BX + 255, 700, 2, -70, 60, 80, -130), sello: cEnc((BX + R2[0]) / 2, 700, 3.5, -62, 30, 250, -95), alba: finPlanoNC(BX - 82, 700, 5.6, 250, 420, 96),
     dosRL: finPlanoNC((L2[0] + R2[0]) / 2, 692, 6.2, 235, 420, 92), dosRC: finPlanoNC((R2[0] + C2[0]) / 2, 690, 6.4, 235, 420, 92), tres: finPlanoNC((L2[0] + C2[0]) / 2, 691, 4.4, 235, 420, 96) };
   const P = finCorteNC(t, [[S.corren, 'reloj', 1.05], [S.corren + 1.46, 'llega', 1.05], [S.consta - .12, 'sello', 1.05], [S.sigue - .1, 'alba', 1.04], [S.loquehay - .14, 'dosRL', 1.06], [S.mirala - .12, 'dosRC', 1.05], [S.jefeno - .14, 'tres', 1.04]]);
   camSet(finCamNC(t, P, C)); fill('#000');
@@ -289,6 +289,8 @@ function sceneParadaNC(t) { T_TP = t; SOL.on = 0; const S = NCPAR, Q = PAR_NC, T
       else if (typeof patTxtCV === 'function') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); patTxtCV('VUELVE CUANDO ' + (t >= T.conjuga[2] ? 'QUIERO' : t >= T.conjuga[1] ? 'QUIER' : t >= T.conjuga[0] ? 'QUIERA' : 'QUIERAS'), W * .45, H * .17, 46 * insK(), t - S.conjuga, { a }); ctx.restore(); T0(); } } }
   /* la caja de diálogo: abajo mientras dura el rótulo de la hora y mientras está su letrero */
   if (t < S.vistoE + .3) POS.ramiro = 0; if (P.n === 'copC') POS.copia = 0;
+  /* Rosa y Ramiro, solos: siempre arriba (abajo les taparía los pies y media cara) */
+  if (P.n === 'dosRR' || P.n === 'fin') POS.rosa = POS.ramiro = H;
   fadeTo('#000', 1 - seg(t, A, A + .8)); fadeTo('#000', seg(t, S.END - .72, S.END - .08)); }
 
 /* =====================================================================
@@ -335,8 +337,8 @@ function epiCienNC(t, S, T) { const Q = EPI_NC, M = CLB.MESA, [cx, cz] = Q.COP, 
     if (a > 0) { if (typeof letreroNC === 'function') letreroNC(t, { lineas: [[t0, Q.LETRERO]], x: Q.X, y: Q.Y, px: Q.PX, cps, cursor: false, a });
       else if (typeof patTxtCV === 'function') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); patTxtCV(Q.LETRERO, W * Q.X, H * Q.Y, px, t - t0, { a, cps }); ctx.restore(); T0(); }
       if (t >= t0 + Q.LETRERO.length / cps && epiLateNC(t, T, T.pips[0])) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = `700 ${px}px "Space Mono", monospace`; const wt = ctx.measureText(Q.LETRERO).width; ctx.restore(); finCursorNC(W * Q.X + wt + px * .34, H * Q.Y, px, a); } } }
-  /* «...¿Ha sido bonito?»: un cursor, solo */
-  if (P.n === 'copC') { const a = pulsoTP(t, S.piensa + .2, S.consta - .04, .1, .08); if (a > 0 && epiLateNC(t, T, S.piensa + .2)) finCursorNC(W * Q.X, H * Q.Y, Q.PX * k, a); }
+  /* «...¿Ha sido bonito?»: un cursor, solo, a su lado */
+  if (P.n === 'copC') { const a = pulsoTP(t, S.piensa + .2, S.consta - .04, .1, .08); if (a > 0 && epiLateNC(t, T, S.piensa + .2)) finCursorNC(W * .44, H * .55, Q.PX * k, a); }
   /* su lista: QUERER: … ¿ENDEREZAR? → ENDEREZAR · QUERER: CONSTA */
   if (enVaso) { const tc = T.consta - 1.3;
     if (typeof quererNC === 'function') quererNC(t, { t0: -99, defs: Q.DEFS.map(d => [-99, d]), consta: tc, a: clamp((t - tV) / .2) });
