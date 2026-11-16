@@ -112,3 +112,25 @@ NC_TAG=a NC_DESDE=118 NC_HASTA=307 node pruebas/barrido.js .5     # errores en t
 NC_TAG=c node pruebas/audio.js                                   # eventos de audio sin errores y LUFS por capítulo
 ```
 Si `build.py` falla por un archivo que no es tuyo, espera un minuto y reintenta (otro agente está a medias); no arregles archivos ajenos.
+
+## Notas de la primera tanda
+Lo que entregó cada módulo y cómo se usa de verdad (manda esto sobre lo que diga el contrato de arriba).
+
+### A · `src/10_registro.js` (el registro y el apuntador) — hojas en `dist/capturas/a_*.jpg`, prueba en `dist/a_todo.js`
+- **`registroNC(t, { fichas: [{ t0, txt, ep, n, a }], x: .64, w: .34, y: .74, techo: .26, marca, titulo, regla, total: 115, px, cps })`**: las fichas suben por la derecha, se teclean solas; `a: true` la pinta en ámbar («La quiero mucho. Muchísimo.»). Lleva el rótulo `CONSULTA: LO DICHO A ROSA` (`titulo: false` lo quita).
+- **`cuentaNC(t, { t0, filas, cada: 1.1, ts, titulo, px: 84, x, y, velo })`**: las cuatro filas, cada una con su contador que corre; la del cero sale en ámbar y parpadea. `ts` = los instantes de `SON_NC.NCEST.cuenta` si los hay.
+- **`quererNC(t, { defs: [[t0, '¿ACORDARSE?'], …], suma: { t0, txt }, consta, cajas, t0, titulo, x, y, px })`**: las definiciones con interrogación y la suma (`4 DEFINICIONES · NO COINCIDEN`); `consta: t` la cambia a `QUERER: CONSTA`.
+- **`letreroNC(t, { lineas: [[t0, 'TXT', 'ambar' | 'claro'?], …], x, y, a, cursor, px: 28, centro })`**: lo que ve la Copia, línea a línea.
+- **`registrarNC(t, { t0, duda: 2.4, tNo, ts, cada, tApaga, apaga, x, y })`** → `{ tNo, tFin, tApaga, fin }`: ¿REGISTRAR? … el cursor duda … NO. **`conjugaNC(t, { t0, dur: 3, ts: [borra S, borra A, escribe O], x, y, px })`**: QUIERAS → QUIER → QUIERO. Las dos salen por defecto en el centro: **colócalas en cada plano** (`x`, `y` de pantalla 0…1) para que no tapen a nadie.
+- **`apuntaNC(t, x, y, z, { habla, esquina, a, barra, w, delante: 40, r: 45, lado, alto, luz })`**: la rendija verde. Recibe **la posición de los pies de la Copia** (no la de la rendija). **Una sola llamada por cuadro.**
+- **`copiaBajoNC(put_, t, x, z, { barra, mantel: 0…1, zs, y: 30, flip, apunta })`**: la Copia debajo de la mesa; por defecto no pinta la rendija.
+- La receta que mejor queda con la mesa de B (el pico de plástico solo se ve si `apuntaNC` va en `encima`):
+  ```js
+  terrazaNC(t, { mantel: m,
+    debajo: p => copiaBajoNC(p, t, C[0], C[1], { y: 30, mantel: m, barra: 1 }),
+    encima: p => p(0, () => apuntaNC(t, C[0], 30, C[1], { habla, esquina: 1, a: 1 - sm(seg(m, .2, .75)) })),
+    items })
+  ```
+- **`ramiroTeclaNC(put_, t, x, z, { y: 30, teclas, ding, harto, flip, teclado: [x, y, z], cojines: 3, sombrero })`** → `{ baja, pico, tecla, x, y, respingo }`: Ramiro de pie en su silla, picando con el pico en cada instante de `teclas`. En A.L.M.A.: `ramiroTeclaNC(put_, t, ...NCV.ALMA.ramiro, { y: 30, teclado: [-11.5, 58, 542], teclas: SON_NC.NCALM.teclas, ding: SON_NC.NCALM.dings, harto })`.
+- **`ramiroMesaNC(put_, t, x, z, { y: 97, f, sombrero, quita, eco, zs, hunde, flip })`**: Ramiro sentado a la mesa de la terraza; `eco` = repite; `quita` 0…1 se quita el sombrero; `hunde` 0…1 se hunde en la silla. Con la mesa de B: `ramiroMesaNC(put_, t, T.ramiro[0], T.ramiro[1], { zs: zsTerrazaNC(T.fondo[1]) + .0005, eco })`.
+- Poses nuevas en `KFPOSE`: `picaNC1/2`, `oyeNC1/2`, `quitaSitNC1/2`.
