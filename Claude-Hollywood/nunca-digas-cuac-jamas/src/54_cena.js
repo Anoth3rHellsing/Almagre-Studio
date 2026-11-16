@@ -19,9 +19,9 @@
    ===================================================================== */
 /* SALE: por dónde sale la Copia de debajo de la mesa (su primer «tac»: hacia la cámara y a la izquierda; el segundo la deja en
    NCV.TERRAZA.copiaFuera) · ATRAS: lo que recula con el «tac» de «Llevo desde Reyes…» (sale del plano de los dos) · MIRAN: adónde se acercan
-   Madame Dúplex y Lina para verlo (durante la carta, fuera de plano) · LLEGA: por dónde entra Rosa (pasa por delante de la mesa) ·
+   Madame Dúplex y Lina para verlo (durante la carta, fuera de plano; ALBA: adónde se aparta Alba para no taparlas) · LLEGA: por dónde entra Rosa (pasa por delante de la mesa) ·
    PLATO: de dónde sale el tercer plato y dónde lo deja (respecto al centro de la mesa: [x, altura sobre el tablero, z]) */
-const CEN_NC = { SALE: [1566, 1284], ATRAS: 55, MIRAN: { duplex: [1235, 1330], lina: [1130, 1330] }, LLEGA: [[1338, 1272], [1716, 1280]], PLATO: [[52, 16, -14], [2, 1, -27]],
+const CEN_NC = { SALE: [1566, 1284], ATRAS: 55, MIRAN: { duplex: [1218, 1330], lina: [1112, 1330] }, ALBA: [985, 1110], LLEGA: [[1338, 1272], [1716, 1280]], PLATO: [[52, 16, -14], [2, 1, -27]],
   HOUR: 20.4, TONO: [255, 234, 214], VIG: .42, mej: null };
 const RAD_NC = { vista: null, TONO: [255, 226, 240], VIG: .5, LETRERO: ['DE USTED: 115', 'DE TÚ: 0'] };
 let CEN_T_NC = null, RAD_T_NC = null;
@@ -70,21 +70,21 @@ function cenRuborNC(x, y, z, k, flip) { if (k <= .01 || z - CAM.z < 15) return; 
    sube por encima del pretil, se abre y cae; y la resaca). LA ola (SON_NC.ola, la de después de «...Te quiero») es tres veces más alta y
    le da la luna. Se pinta detrás de la terraza y solo por encima del pretil. Si no hay tabla de la música, no hay olas (las del decorado sí) */
 function cenOlasNC(put_, t) { const L = cenSonNC(null, 'mar', null), G = cenSonNC(null, 'ola', -99); if (!L) return;
-  put_(BRU.SEA + 300, () => { const zq = BRU.SEA + 3, yp = PJ(CAM.x, -30, BRU.SEA - 46)[1], s = PS(zq), X0 = CAM.x - 1500, X1 = CAM.x + 1500; if (yp < -560) return;
+  put_(BRU.SEA + 300, () => { const zq = BRU.SEA + 3, yp = PJ(CAM.x, -30, BRU.SEA - 46)[1], s = PS(zq), X0 = CAM.x - 1500, X1 = CAM.x + 1500, medio = (SW / 2 + 60) / s, V0 = CAM.x - CAM.tx / s - medio, V1 = CAM.x - CAM.tx / s + medio; if (yp < -560) return;
     ctx.save(); ctx.beginPath(); ctx.rect(-SW, -700, SW * 2, yp + 700); ctx.clip();
     for (const tb of L) { const e = t - tb; if (e < -1.5 || e > 3.6) continue; const g = Math.abs(tb - G) < .02 ? 1 : 0, k = g ? 1 : .6;
       /* viene */
       if (e < .12) { const u = clamp(1 + e / 1.4), z = lerp(BRU.SEA + 620, BRU.SEA + 18, u * u), a = .55 * k * sm(u * 1.4) * clamp((.12 - e) / .12);
         ctx.strokeStyle = `rgba(226,236,255,${a})`; ctx.lineWidth = Math.max(.8, (2 + 6 * u) * (1 + .8 * g) * PS(z)); ctx.beginPath();
         for (let x = X0; x <= X1; x += 100) { const p = PJ(x, -(2 + 10 * u * (1 + g)), z + Math.sin(x * .004 + tb) * 14); if (x === X0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.stroke(); }
-      /* rompe */
-      if (e >= 0) { const dur = g ? 2.4 : 1.35, u = e / dur; if (u < 1) { const hm = g ? 170 : 56, n = 40;
-          for (let i = 0; i < n; i++) { const h1 = hsh(i, tb), h2 = hsh(i, tb + 3.1), x = X0 + (i + .5) / n * (X1 - X0) + (h1 - .5) * 44, ret = h2 * .18, uu = clamp((u - ret) / (1 - ret)); if (uu <= 0) continue;
-            const sube = Math.sin(Math.min(1, uu * 1.6) * PI * .5), cae = sm((uu - .42) / .58), h = hm * (.4 + .6 * h1) * sube * (1 - .72 * cae), a = k * .8 * (1 - sm((uu - .3) / .7)), p = PJ(x, -h, zq), b = PJ(x, 0, zq), r = (11 + 22 * uu) * (g ? 1.5 : 1) * s;
-            ctx.fillStyle = `rgba(232,240,255,${a * .3})`; ctx.fillRect(p[0] - r * .8, p[1], r * 1.6, b[1] - p[1]);
-            ctx.fillStyle = `rgba(242,247,255,${a * .55})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], r * 1.5, r, 0, 0, TAU); ctx.fill();
-            for (let j = 0; j < (g ? 3 : 1); j++) { const hh = hsh(i * 7 + j, tb + 5), q = PJ(x + (hh - .5) * 80 * uu, -(h * (1.08 + .4 * hsh(i + j * 13, tb + 9)) - 70 * cae * cae), zq); ctx.fillStyle = `rgba(250,252,255,${a * .9})`; ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(.8, (1.5 + 1.8 * hh) * s), 0, TAU); ctx.fill(); }
-            if (g && i % 4 === 1) LGT(p[0], p[1], 80 * s, '206,222,255', .2 * a); } } }
+      /* rompe: una cortina de agua con la cresta de espuma, desigual, y gotas sueltas por encima */
+      if (e >= 0) { const dur = g ? 2.5 : 1.4, u = e / dur; if (u < 1) { const hm = g ? 104 : 52, paso = 9, a = k * (1 - sm((u - .34) / .66)), sube = Math.sin(Math.min(1, u * 1.7) * PI * .5), cae = sm((u - .4) / .6), env = sube * (1 - .78 * cae), P = [];
+          for (let x = Math.floor(V0 / paso) * paso; x <= V1; x += paso) { const nz = .5 + .2 * Math.sin(x * .021 + tb * 7) + .18 * Math.sin(x * .057 + tb * 3) + .12 * Math.sin(x * .13 + tb * 11); P.push([x, 26 + (hm - 26) * env * clamp(.3 + .95 * nz, .25, 1.1)]); }
+          if (P.length > 1) { ctx.fillStyle = `rgba(226,236,255,${a * .17})`; ctx.beginPath(); { const b = PJ(P[0][0], -20, zq); ctx.moveTo(b[0], b[1]); } for (const [x, h] of P) { const p = PJ(x, -h, zq); ctx.lineTo(p[0], p[1]); } { const b = PJ(P[P.length - 1][0], -20, zq); ctx.lineTo(b[0], b[1]); } ctx.closePath(); ctx.fill();
+            P.forEach(([x, h], i) => { const h1 = hsh(i, tb), h2 = hsh(i, tb + 3.1); if (hsh(i, tb + 7.7) < .3) return; const p = PJ(x + (h1 - .5) * 9, -(h + (h2 - .6) * (5 + 9 * env)), zq), r = (1.2 + 1.9 * h2) * (g ? 1.25 : 1) * s;
+              ctx.fillStyle = `rgba(244,248,255,${a * (.34 + .3 * h1)})`; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(p[0] + (h2 - .5) * 6 * s, p[1] + (2.5 + 4 * h1) * s, r * .8, 0, TAU); ctx.fill();
+              if (i % (g ? 2 : 4) === 0) for (let j = 0; j < (g ? 2 : 1); j++) { const hh = hsh(i * 7 + j, tb + 5), q = PJ(x + (hh - .5) * 60 * u, -(h + (6 + 34 * hsh(i + j * 13, tb + 9)) * (g ? 1.5 : .7) * Math.sin(Math.min(1, u * 2.2) * PI * .5) - 50 * cae * cae), zq); ctx.fillStyle = `rgba(250,252,255,${a * (.5 + .4 * hh)})`; ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(.7, (.5 + .8 * hh) * s), 0, TAU); ctx.fill(); }
+              if (g && i % 14 === 4) LGT(p[0], p[1] + 20 * s, 70 * s, '206,222,255', .17 * a); }); } } }
       /* la resaca */
       if (e > .25) { const a = k * .42 * sm((e - .25) / .4) * (1 - sm((e - .9) / 2.6)); ctx.strokeStyle = `rgba(236,242,255,${a})`; ctx.lineWidth = Math.max(.8, 5 * s); ctx.beginPath();
         for (let x = X0; x <= X1; x += 80) { const p = PJ(x, -(31 + 5 * Math.sin(x * .013 + tb * 3) + 3 * Math.sin(x * .031 + e * 2)), zq); if (x === X0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); } ctx.stroke(); } }
@@ -150,7 +150,7 @@ function sceneCenaNC(t) { T_TP = t; SOL.on = 0; const S = NCCEN, T = cenTiemposN
   const tL = S.mesa - .1, tV = T.pasos + .85, [ra, rb] = Q.LLEGA, RO = rutaCB(t, [[tL, ...ra], [tV, ...rb], [T.sienta, Z0.rosa[0], Z0.rosa[2]]]), su = seg(t, tV, T.sienta), sentada = t >= T.sienta,
     lev = sm(seg(t, T.mantel[0], T.mantel[1])), cae = sm(seg(t, T.tacs[1] + .3, T.tacs[1] + .95)), m = lev * (1 - cae), coge = sm(seg(t, T.mantel[0] - .45, T.mantel[0])) * (1 - cae),
     pone = pulsoTP(t, T.plato - .8, T.plato + .3, .3, .3);
-  const rosa = t < tL ? null : { x: RO.x - 7 * coge - 5 * pone, z: RO.z, y: 30 + (Z0.rosa[1] - 30) * sm(su) + Math.sin(su * PI) * 9 - 3 * coge * (1 - lev) + (sentada && t < T.sienta + .3 ? -2.5 * Math.sin((t - T.sienta) / .3 * PI) : 0), anda: RO.mueve && su <= 0, flip: su > .15 || RO.x > 1700, zs: su > .5 ? Z0.zs : cenZsNC(RO.z),
+  const rosa = t < tL ? null : { x: RO.x + 5 * coge - 4 * pone, z: RO.z, y: 30 + (Z0.rosa[1] - 30) * sm(su) + Math.sin(su * PI) * 9 - 3 * coge * (1 - lev) + (sentada && t < T.sienta + .3 ? -2.5 * Math.sin((t - T.sienta) / .3 * PI) : 0), anda: RO.mueve && su <= 0, flip: su > .15 || RO.x > 1700, zs: su > .5 ? Z0.zs : cenZsNC(RO.z),
     f: { happy: win(t, tL, S.pinguinoE + .2, .2, .3) > .5 || win(t, S.anopasado + 1.9, S.congas - .1, .2, .2) > .5 || win(t, S.pesado - .1, S.quetal - .1, .2, .2) > .5 || win(t, S.e3, S.eco - .2, .2, .2) > .5 || win(t, T.mantel[1] + .9, S.buenasC, .2, .2) > .5 || win(t, S.apuntador - .1, S.sal - .1, .2, .2) > .5 || t >= S.claro - .1,
       wide: win(t, T.mantel[1] - .15, T.mantel[1] + .8, .1, .2) > .5 } };
   /* ----- la Copia: debajo de la mesa, con la barra encendida desde `rendija`; apunta; sale con dos «tac» y se queda en copiaFuera ----- */
@@ -226,22 +226,22 @@ function sceneRadioNC(t) { T_TP = t; SOL.on = 0; const S = NCRAD, T = radTiempos
       return { flip: der[id] ? !vuelto : false, y: salto, f }; },
     W = Q.MIRAN, oohY = t >= tOoh && t < tOoh + .5 ? Math.abs(Math.sin((t - tOoh) / .25 * PI)) * 3 : 0, calma = quieta ? { blink: false } : {},
     duplex = enPie ? [...W.duplex, { f: { wide: win(t, S.norepetido - .2, S.niapuntado, .1, .3) > .5, ...calma }, y: oohY }] : [...N.miran.duplex, { f: { wide: win(t, T.silencio, T.silencio + 1.5, .1, .3) > .5 } }],
-    alba = [...N.miran.alba, { wide: win(t, T.silencio, T.silencio + 1.5, .1, .3) > .5, happy: t >= tOoh, ...calma }, oohY],
+    alba = [...(enPie ? Q.ALBA : N.miran.alba), { wide: win(t, T.silencio, T.silencio + 1.5, .1, .3) > .5, happy: t >= tOoh, ...calma }, oohY],
     lina = enPie ? [...W.lina, { wide: win(t, S.niapuntado - .2, S.nosecopian, .1, .3) > .5, happy: win(t, tOoh, S.todas, .2, .3) > .5, ...calma }, oohY] : null;
   /* ----- las cámaras ----- */
-  const gen = cEnc(1160, 1250, 1.1, -100, 160, 560, -170), gen2 = cEnc(1160, 1250, 1.25, -100, 130, 560, -170), dos = cenCamNC(1620, 4.6), rosaC = cenCamNC(1722, 6.6, { h: 137, en: .31 }), ramCop = cenCamNC(1512, 6.6, { cx: 1600 }),
-    tres = cenCamNC(1580, 4.6), quiero = cenCamNC(1627, 5.5, { cy: -200, en: .3 }), linaFer = cenCamNC(980, 4.6, { z: 1300, cz: 915, h: 152 }), teoVal = cenCamNC(620, 4.4, { z: 1200, cz: 815, h: 152, en: .3 }),
-    copA = cenCamNC(1405, 7.1, { z: 1330, h: 30, en: .84, cz: 1215, cy: -75 }), copB = cenCamNC(1285, 4.4, { z: 1330, h: 30, en: .86, cz: 1215, cy: -75 }), tB = S.norepetido - .12;
+  const gen = cEnc(1160, 1250, 1.1, -100, 160, 560, -170), gen2 = cEnc(1160, 1250, 1.25, -100, 130, 560, -170), dos = cenCamNC(1620, 4.6), rosaC = cenCamNC(1722, 6.6, { h: 137, en: .31 }), ramCop = cenCamNC(1482, 5.4, { cx: 1680 }),
+    tres = cenCamNC(1580, 4.6), quiero = cenCamNC(1627, 5.5, { cy: -200, en: .3 }), linaFer = cenCamNC(980, 4.6, { z: 1300, cz: 915, h: 172, en: .29 }), teoVal = cenCamNC(620, 4.4, { z: 1200, cz: 815, h: 152, en: .34 }),
+    copA = cenCamNC(1390, 7.4, { z: 1330, h: 30, en: .84, cz: 1215, cy: -75 }), copB = cenCamNC(1262, 4.25, { z: 1330, h: 30, en: .86, cz: 1215, cy: -75 }), tB = S.norepetido - .12;
   camSet(planoTP(t, [[T.c1, cenLentoNC(linaFer, T.c1, S.paraTeo, 1.03)], [S.paraTeo - .15, cenLentoNC(teoVal, S.paraTeo, S.escuchan, 1.03)], [S.escuchan, cenLentoNC(gen, S.escuchan, S.paraRosa, 1.03)], [S.paraRosa - .12, dos], [S.silencio, gen2],
     [S.l1 - .15, cenLentoNC(dos, S.l1, S.l2, 1.05)], [S.l2 - .1, cenLentoNC(ramCop, S.l2, S.l3, 1.03)], [S.l3 - .1, cenLentoNC(rosaC, S.l3, S.ooh, 1.03)], [S.ooh, gen2], [S.lasse - .15, rosaC], [S.todas - .12, dos], [S.loquehay - .12, ramCop],
     [S.faltauna - .12, rosaC], [S.falta, tres], [S.esperando - .12, rosaC], [S.solo, tres], [S.rosa - .3, quiero], [S.tardado - .15, rosaC], [S.cuac - .15, quiero], [S.registra, copA], [tB, copB]]));
   fill('#000');
   const suena = Math.max(...['paraLina', 'paraTeo', 'paraRosa', 'l1', 'l2', 'l3'].map(k => pulsoTP(t, S[k], S[k + 'E'], .12, .3)));
   cenTerrazaNC(t, { mantel: 0, platos: 3, suena, copia, ramiro, rosa, gente, duplex, alba, lina,
-    extra: put_ => { if (typeof ono === 'function' && t >= tOoh && t < tOoh + .9) put_(-300, () => { ono('¡Oooh!', t, tOoh, 620, 190, 1200, '#ffd0dc', .9); ono('¡Oooh!', t, tOoh + .06, 1000, 200, 1300, '#ffe9b0', .84); ono('¡Oooh!', t, tOoh + .1, 1330, 250, 1190, '#ffd0dc', .8); }); } });
+    extra: put_ => { if (typeof ono === 'function' && t >= tOoh && t < tOoh + .9) put_(-300, () => { ono('¡Oooh!', t, tOoh, 720, 190, 1200, '#ffd0dc', .9); ono('¡Oooh!', t, tOoh + .06, 1000, 200, 1300, '#ffe9b0', .84); ono('¡Oooh!', t, tOoh + .1, 1330, 250, 1190, '#ffd0dc', .8); }); } });
   cenCajaNC(true);
   /* ----- los letreros de la Copia (pantalla) ----- */
   /* DE TÚ: 0 (lo que le consta): en el plano de los tres, hasta que apaga la barra */
   { const a = Math.max(pulsoTP(t, T.falta, S.esperando - .12, .1, .01), pulsoTP(t, S.solo, T.barraOff + .25, .01, .25)); if (a > .01 && typeof letreroNC === 'function') letreroNC(t, { lineas: [[T.falta, RAD_NC.LETRERO[0]], [T.falta + .45, RAD_NC.LETRERO[1], 'ambar']], x: .06, y: .43, px: 34, a, cursor: t < T.barraOff }); }
   /* ¿REGISTRAR? … NO */
-  if (t >= S.registra && typeof registrarNC === 'function') { const B = t >= tB; registrarNC(t, { t0: T.registra[0], ts: T.registra, tNo: T.no, tApaga: T.apaga, x: B ? .5 : .09, y: B ? .34 : .33, px: B ? 40 : 46 }); } }
+  if (t >= S.registra && typeof registrarNC === 'function') { const B = t >= tB; registrarNC(t, { t0: T.registra[0], ts: T.registra, tNo: T.no, tApaga: T.apaga, x: B ? .5 : .08, y: B ? .34 : .42, px: B ? 40 : 46 }); } }
