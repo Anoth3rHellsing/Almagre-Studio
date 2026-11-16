@@ -304,7 +304,7 @@ function filmAudioInitNC() { AU.vol = 3.8; const ac = AU.ac; MAR_NC.bus = null; 
    archivo (EL REGISTRO: nada debajo) · tarde (la plaza a las cinco) · almaTarde · anochece (la plaza: corren) · terraza · mesa (el apuntador: el plano corto) · radio (la cabina,
    de noche: sin mar) · escucha (la terraza oye la radio) · carta (Lola lee la de Ramiro: sola la voz) · sobremesa · calla (de «Llevo desde Reyes…» a la ola: solo el mar, muy
    bajo) · ola · vals · parada · rejilla · corte (tras el corte en seco) · cartel · fin */
-function lugarNC(t) { const Y = SON_NC, Ls = [[NCPRO.bus, 'cien'], [NCPRO.END, 'calleRejilla'], [NCTTL.END, 'titulos'], [NCPLZ.holi - .3, 'plaza'], [NCPLZ.doyfe - .2, 'cabina'], [NCPLZ.END, 'plaza'], [NCALM.END, 'alma'],
+function lugarNC(t) { const Y = SON_NC, Ls = [[NCPRO.bus, 'cien'], [NCPRO.END, 'calleRejilla'], [NCTTL.END, 'titulos'], [NCPLZ.holi - .3, 'plaza'], [NCPLZ.cierra + 1.28, 'cabina'], [NCPLZ.END, 'plaza'], [NCALM.END, 'alma'],
     [Y.NCEST.scan[0], 'estanque'], [NCEST.r7E + .2, 'archivo'], [NCEST.END, 'estanque'], [NCQUE.END, 'tarde'], [NCCAR.corren, 'almaTarde'], [NCCAR.END, 'anochece'],
     [NCCEN.apunta, 'terraza'], [NCCEN.mantel, 'mesa'], [NCCEN.END, 'terraza'], [NCRAD.paraLina - .2, 'radio'], [Y.NCRAD.silencio + .5, 'escucha'], [NCRAD.ooh, 'carta'], [Y.NCRAD.calla[0], 'sobremesa'], [Y.NCRAD.calla[1], 'calla'],
     [Y.NCRAD.vals, 'ola'], [NCRAD.oyentes - .2, 'vals'], [NCRAD.END, 'radio'], [NCPAR.END, 'parada'], [Y.NCEPI.corte, 'rejilla'], [NCEPI.END, 'corte'], [NCFIN.END, 'cartel']];
@@ -314,7 +314,7 @@ const AMB_NC = { room: { cien: .007, rejilla: .008, alma: .009, almaTarde: .009,
   viento: { cien: .002, calleRejilla: .004, plaza: .003, estanque: .003, tarde: .003, anochece: .003, terraza: .002, mesa: .0015, escucha: .0015, sobremesa: .0015, ola: .002, vals: .0015, parada: .003 },
   gente: { plaza: .011, cabina: .003, tarde: .009, anochece: .006, terraza: .004, mesa: .002, escucha: .002, sobremesa: .0015, vals: .0015 }, hojas: { estanque: .003, parada: .001 }, agua: { plaza: .002, tarde: .002, estanque: .008 },
   mar: { terraza: .0035, mesa: .003, escucha: .0025, carta: .0008, sobremesa: .0025, calla: .004, ola: .004, vals: .0025 } };
-const CORTES_NC = [NCTTL.END, NCPLZ.holi - .3, NCPLZ.doyfe - .2, NCPLZ.END, NCALM.END, SON_NC.NCEST.scan[0], NCEST.r7E + .2, NCEST.END, NCQUE.END, NCCAR.corren, NCCAR.END, NCCEN.END, NCRAD.paraLina - .2, NCRAD.oyentes - .2, NCRAD.END, NCPAR.END, SON_NC.NCEPI.corte, NCEPI.END];
+const CORTES_NC = [NCTTL.END, NCPLZ.holi - .3, NCPLZ.cierra + 1.28, NCPLZ.END, NCALM.END, SON_NC.NCEST.scan[0], NCEST.r7E + .2, NCEST.END, NCQUE.END, NCCAR.corren, NCCAR.END, NCCEN.END, NCRAD.paraLina - .2, NCRAD.oyentes - .2, NCRAD.END, NCPAR.END, SON_NC.NCEPI.corte, NCEPI.END];
 function filmBedsNC(t, n) { const P = lugarNC(t), L = LUG_NC[P] || LUG_NC.fin, corte = CORTES_NC.some(x => Math.abs(t - x) < .7), tc = corte ? .05 : .35;
   bedSet('hiss', L.calla ? .0005 : .0022, n, tc); for (const k in AMB_NC) bedSet(k, AMB_NC[k][P] ?? 0, n, tc);
   MAR_NC.lug = P; marBusNC(); MAR_NC.g.gain.setTargetAtTime(L.mar ?? 0, n, corte ? .08 : .5); }
