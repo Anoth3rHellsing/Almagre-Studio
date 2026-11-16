@@ -159,3 +159,9 @@ La cabecera del archivo documenta cada firma. Después del decorado, la escena l
 - `SON_NC.mar` es el instante en que **rompe** cada ola (sube 1,4 s antes); `SON_NC.ola`, LA ola.
 - Voces retocadas en `filmEventsNC` (cambia `FILM.bleeps`): Lola por megafonía en las cartas y en `NCQUE.unahora`; la Copia apuntando, a la mitad; la megafonía y Blas, más altos en Rejilla.
 - Medido (no oído): 0 errores, −14,5…−16,5 LUFS por capítulo salvo el epílogo (−17,5), pico máximo 0,73.
+
+### D · `src/50_inicio.js` (prólogo, títulos, el buzón, dos cintas) — hojas en `dist/capturas/d_hoja_*.jpg`
+- El prólogo va todo en gris salvo el clavel y el letrero ámbar del siete; la silla de Dirección, en (520, 640).
+- Los títulos: `hojaPantNC` con `titulo`, en dos líneas (el índice 11 de `SON_NC.NCTTL.teclas` es el retorno) y una huella de pato de tampón en `golpe`. Sin el guiño del «CUAC» tachado.
+- La plaza a las once: `plazaNC` con `velador: { sombrilla: false }` (la sombrilla tapaba la cola). La cabina de Lola, con `cabinaPlazaMO` directamente (a las once no hay saco de cartas). La segunda carta la echa Anselmo; Fermín se queda con su tarjeta. Severino sella CONSTA el sobre de Teo (prepara el ¡pam! de la carta).
+- A.L.M.A.: Ramiro teclea en x ≈ −28; al acabar, la máquina sin hoja, los cojines en la silla y la caja «B B» de Rosa en la mesa, hacia (−68, 50, 508).
