@@ -4,12 +4,12 @@
      hay nadie (es domingo): la Copia, sola ante el ventanal; en la mesa, la orden sin firmar y un vaso con el clavel, que empieza a ponerse
      mustio. Todo gris y quieto; lo único de color es el clavel. La megafonía hace el parte: «Sin servicio»; al clavel se le cae un pétalo;
      «Invitaciones pendientes: una»; lo que ve la Copia (su letrero: INVITACIÓN · CONDICIÓN: QUERER · QUERER: NO CONSTA); «...Cuando quieras.»;
-     tac, tac, tac, y el ascensor. Abajo, en la parada, el siete: en el letrero, ALMAGRE; en la ventanilla, una cartulina gris. Se va.
+     tac, tac, tac, tac, y el ascensor. Abajo, en la parada, el siete: en el letrero, ALMAGRE; en la ventanilla, una cartulina gris. Se va.
    sceneTitulosNC (NCTTL): una hoja en el carro de una máquina de escribir. Arriba, pequeño, «Ramiro Lagos en»; y, una tecla por letra,
      NUNCA DIGAS · CUAC JAMÁS. ¡Ding!
    sceneBuzonNC (NCPLZ): la Plaza Mayor, a las once: San Valentín. El buzón rojo junto a la fuente y su cola; Lola, en su cabina, al aire, y
      su voz por los altavoces de las farolas; Severino, de notario del buzón («Con palabras. Doy fe»); Teo echa su sobre; el alcalde llega con
-     uno enorme, que no cabe por la ranura («¡Es que la quiero mucho!» «Dóblala, Próspero»); la tarjeta de Fermín (HOLA LINA · OTRA VEZ) y
+     uno enorme, que no cabe por la ranura («¡Es que la quiero mucho!» «Dóblala, Próspero»: se lo dobla ella); la tarjeta de Fermín (HOLA LINA · OTRA VEZ) y
      Lina, que guarda la primera; Alba y Lina: «¿Y el jefe?» «Lleva en la máquina desde las seis».
    sceneMaquinaNC (NCALM): A.L.M.A., a mediodía. La montaña de bolas de papel; detrás, Ramiro, subido a su silla, tecleando con el pico: clac,
      clac, clac, ¡ding! La hoja: «Rosa: Cuac.». La Tetera, Lina y Alba; «Lo ensayé. Toda la tarde. En el estanque»; «...Algo nuevo»; otra
@@ -72,7 +72,7 @@ function iniTeclasNC(txt, K, t0, paso) { const C = [...txt], n = C.length, nl = 
 /* SILLA, la de Dirección (vacía: nunca se sienta); SALE, hasta dónde llega con sus «tac» (el ascensor queda fuera de cuadro, a la
    izquierda); ORD y VASO, la orden sin firmar y el vaso del clavel, sobre la mesa (respecto a su centro); BUS, el centro del siete en la
    parada de Rejilla; MUSTIO, cuánto se le ha doblado la cabeza al clavel */
-const PRO_NC = { SILLA: [520, 640], SALE: [612, 668], ORD: [-20, -44], VASO: [62, -52], BUS: [1640, 840], MUSTIO: .55,
+const PRO_NC = { SILLA: [520, 640], SALE: [585, 700], ORD: [-20, -44], VASO: [62, -52], BUS: [1640, 840], MUSTIO: .55,
   LETRERO: ['INVITACIÓN: «VUELVE CUANDO QUIERAS»', 'CONDICIÓN: QUERER', 'QUERER: NO CONSTA'] };
 let PRO_T_NC = null;
 function proTiemposNC() { if (PRO_T_NC) return PRO_T_NC; const S = NCPRO, r2 = iniR2NC, q = iniSonNC(null, 'tac', typeof TEMACOP_SV !== 'undefined' ? TEMACOP_SV.q : .6), t0 = r2(S.tac + .5), le = iniSonNC('NCPRO', 'letrero', []), le0 = [r2(S.letrero + .3), r2(S.noconsta + .12), r2(S.noconsta + 1.72)];
@@ -123,7 +123,7 @@ function proCienNC(t, T) { const S = NCPRO, Q = PRO_NC, [cx, cz] = NCV.CIEN.copi
     iniCopiaNC(put_, t, cox, coz, { flip: seVa, brillo, ...(seVa ? { anda: 1, fase } : {}), encima: (g, w, h, cell) => { if (typeof finReflejoSV === 'function' && !seVa) finReflejoSV(g, w, h, cell, 1); } });
   }, fx: () => { const c = PJ(cox + 6, -30, coz), sc = PS(coz); LGT(c[0], c[1], Math.min(300, 60 * sc), '200,214,255', .26 * Math.min(1, 2.4 / sc)); } });
   /* el ascensor (fuera de cuadro, a la izquierda): ¡ding!, y la luz de su puerta, que se abre sobre la moqueta */
-  if (t >= T.ascensor) { const ab = sm(seg(t, T.ascensor + .1, T.ascensor + .5)), P = poly3([[250, -.4, 470], [250 + 150 * ab, -.4, 470], [470 + 200 * ab, -.4, 660], [470, -.4, 660]]); if (P && ab > 0) { ctx.fillStyle = `rgba(232,234,240,${.2 * ab})`; ctx.fill(P); }
+  if (t >= T.ascensor) { const ab = sm(seg(t, T.ascensor + .1, T.ascensor + .5)), P = poly3([[250, -.4, 470], [250 + 150 * ab, -.4, 470], [470 + 200 * ab, -.4, 660], [470, -.4, 660]]); if (P && ab > 0) { ctx.fillStyle = `rgba(232,234,240,${.3 * ab})`; ctx.fill(P); }
     if (t < T.ascensor + .5) ono('¡ding!', t, T.ascensor, 400, 130, 560, '#e8e8f0', .5); }
   T.tacs.forEach((c, i) => { if (t >= c && t < c + .4) { const u = (i + 1) / T.tacs.length; ono('tac', t, c, lerp(cx, Q.SALE[0], u) + 44, 8, lerp(cz, Q.SALE[1], u) - 4, '#aab2c8', .4); } });
   postFx(t, { tone: [222, 220, 234], vig: .66 });
@@ -180,13 +180,13 @@ function sceneTitulosNC(t) { T_TP = t; SOL.on = 0; const S = NCTTL, T = ttlTiemp
 /* =====================================================================
    EL BUZÓN · la Plaza Mayor de Almagre, domingo 14 de febrero, a las once: San Valentín
    Planos: la plaza entera, con el buzón y su cola · la cabina de Radio Medialuna: Lola, AL AIRE · un altavoz en su farola y, debajo, la cola,
-   que escucha · el buzón, Severino y su sello · la cola: Teo echa su sobre; llega el alcalde con el suyo, que no cabe · el alcalde, el sobre,
-   la ranura y Doña Clemencia, que se lo dobla · Fermín y su tarjeta (a su lado, grande: HOLA LINA · OTRA VEZ) · Fermín y Lina · Lina y Alba ·
+   que escucha · el buzón, Severino y su sello (¡pam!: CONSTA, en el sobre de Teo) · la cola: Teo echa su sobre, Anselmo el suyo, y llega el alcalde
+   con uno enorme, que no cabe (¡toc!) · el alcalde, el sobre, la ranura y Doña Clemencia, que se lo dobla · Fermín y su tarjeta (a su lado, grande: HOLA LINA · OTRA VEZ) · Fermín y Lina · Lina y Alba ·
    Lina: «Lleva en la máquina desde las seis».
    ===================================================================== */
 /* Respecto al buzón (NCV.BUZON): ECHA, donde se pone quien echa su carta; FILA, los que esperan (a la izquierda). Severino, en NCV.NOTARIO,
    al otro lado. A la derecha del notario, los que ya han echado la suya o no se atreven: FER (Fermín, con su tarjeta en la mano), LINA y ALBA.
-   SOBRE: cuántas veces más grande es el del alcalde. PASEAN: los que dan vida al fondo. La cola: Teo, Don Próspero, Doña Clemencia, Anselmo y Carmen */
+   SOBRE: cuántas veces más grande es el del alcalde. PASEAN: los que dan vida al fondo. La cola, por orden: Teo, Anselmo, Don Próspero, Doña Clemencia y Carmen */
 const BUZ_NC = { ECHA: [-102, -8], FILA: [[-226, 0], [-356, -10], [-486, 4], [-616, -6]], FER: [50, 676], LINA: [200, 668], ALBA: [340, 660], SOBRE: 4.2,
   PASEAN: [['pipa', 760, 650, false], ['tito', 880, 664, true], ['valeria', 1010, 840, true], ['ines', -1330, 700, false], ['mateo', -1450, 716, true]],
   TARJETA: ['HOLA LINA', 'OTRA VEZ'] };
@@ -204,9 +204,9 @@ function buzBuzonNC(t, x, z, o = {}) { const e = t - (o.traga ?? -9), salto = e 
 /* un altavoz de bocina en lo alto de una farola; vib 0…1: suena */
 function buzAltavozNC(t, x, y, z, lado, vib) { iniEnNC(x, y, z, { flip: lado < 0 }, g => { const v = vib > 0 ? Math.sin(t * 40) * .5 * vib : 0; g.fillStyle = 'rgb(70,74,84)'; g.fillRect(-3, -4, 8, 8); g.fillStyle = 'rgb(176,180,190)'; g.beginPath(); g.moveTo(4, -5); g.lineTo(26 + v, -15); g.lineTo(26 + v, 15); g.lineTo(4, 5); g.fill(); g.fillStyle = 'rgb(60,62,70)'; g.beginPath(); g.ellipse(26 + v, 0, 4, 15, 0, 0, TAU); g.fill();
     if (vib > 0) { g.strokeStyle = `rgba(255,120,170,${.8 * vib})`; g.lineWidth = 1.6; for (let i = 0; i < 3; i++) { const u = ((t * 1.6 + i / 3) % 1); g.globalAlpha = (1 - u) * vib; g.beginPath(); g.arc(30, 0, 12 + u * 40, -.7, .7); g.stroke(); } } }); }
-/* un sobre: la base, en (x, altura y, z). o.k (tamaño: 1 = 16 × 11 cm; de 2,5 para arriba es el del alcalde: sobreGrandeNC), o.rot, o.corazon, o.consta (0…1: la marca de Severino), o.doblado (0…1: doblado en cuatro), o.a */
+/* un sobre: la base, en (x, altura y, z). o.k (tamaño: 1 = 16 × 11 cm), o.grande (el del alcalde: sobreGrandeNC, de 46 × 32 con k = 2,9), o.rot, o.corazon, o.consta (0…1: la marca de Severino), o.doblado (0…1: doblado en cuatro), o.a */
 function buzSobreNC(x, y, z, o = {}) { const d = clamp(o.doblado ?? 0), k = o.k ?? 1;
-  if (k > 2.5 && typeof sobreGrandeNC === 'function') return sobreGrandeNC(x, y, z, { ...o, k: k / 2.9 }); if (k <= 2.5 && typeof sobreNC === 'function') return sobreNC(x, y, z, o);
+  if (o.grande) { if (typeof sobreGrandeNC === 'function') return sobreGrandeNC(x, y, z, { ...o, k: k / 2.9 }); } else if (typeof sobreNC === 'function') return sobreNC(x, y, z, o);
   iniEnNC(x, y, z, { k, rot: o.rot, a: o.a }, g => { const w = 16 * (1 - .52 * d), h = 11 * (1 - .46 * d); g.fillStyle = 'rgba(40,30,40,.25)'; g.fillRect(-w / 2 + .5, -h + .5, w, h); g.fillStyle = 'rgb(250,247,238)'; g.fillRect(-w / 2, -h, w, h); g.strokeStyle = 'rgba(120,110,120,.8)'; g.lineWidth = .28; g.strokeRect(-w / 2, -h, w, h);
     if (d < .5) { g.beginPath(); g.moveTo(-w / 2, -h); g.lineTo(0, -h * .42); g.lineTo(w / 2, -h); g.stroke(); } else { g.beginPath(); g.moveTo(0, -h); g.lineTo(0, 0); g.moveTo(-w / 2, -h / 2); g.lineTo(w / 2, -h / 2); g.stroke(); }
     if (o.corazon) { g.fillStyle = 'rgb(220,50,70)'; g.beginPath(); g.moveTo(0, -1.6); g.bezierCurveTo(-3.4, -4, -2.2, -7.2, 0, -5.4); g.bezierCurveTo(2.2, -7.2, 3.4, -4, 0, -1.6); g.fill(); } }); }
@@ -258,7 +258,7 @@ function sceneBuzonNC(t) { T_TP = t; SOL.on = 0; const S = NCPLZ, Q = BUZ_NC, T 
   /* a quién mira cada uno */
   const oyen = win(t, T.alt - .1, S.cierraE + .2), fMiraL = win(t, S.holalina - .5, S.END), traga = t >= T.alc ? T.alc : t >= T.ans ? T.ans : T.teo;   /* (para el buzón de reserva) */
   /* ----- las cámaras ----- */
-  const gen = cEnc(0, 1000, .62, -420, 40, -900, -260), alt = cEnc(BX - 419, 650, 1.9, -165, 0, 60, -150), notario = cEnc(BX + 35, BZ, 4.0, -62, 70, 250, -95), cola = cEnc(BX - 40, BZ, 3.2, -95, 60, 200, -120), choca = cEnc(BX - 80, BZ, 3.4, -100, 50, 220, -125),
+  const gen = cEnc(0, 1000, .62, -420, 40, -900, -260), alt = cEnc(BX - 441, 650, 1.9, -165, 0, 60, -150), notario = cEnc(BX + 35, BZ, 4.0, -62, 70, 250, -95), cola = cEnc(BX - 40, BZ, 3.2, -95, 60, 200, -120), choca = cEnc(BX - 80, BZ, 3.4, -100, 50, 220, -125),
     fer = cuTP('fermin', fx, fz, 1.4, { dx: -18 }), dosFL = cEnc((fx + lx) / 2, 672, 4.8, -34, 70, 330, -58), dosLA = cEnc((lx + ax) / 2, 664, 4.8, -34, 70, 330, -58), linC = cuTP('lina', lx, lz, 1.4, { dx: -3 });
   camSet(planoTP(t, [[A, torLentoMN(gen, A, T.cab, 1.06)], [T.alt, torLentoMN(alt, T.alt, S.cierraE, 1.03)], [S.doyfe - .15, torLentoMN(notario, S.doyfe, S.doyfeE, 1.05)], [S.buzon - .1, cola], [S.nocabe - .12, torLentoMN(choca, S.nocabe, T.alc, 1.05)],
     [S.holalina - .15, torLentoMN(fer, S.holalina, S.holalinaE, 1.04)], [S.laprimera - .14, torLentoMN(dosFL, S.laprimera, S.laprimeraE, 1.04)], [S.eljefe - .14, torLentoMN(dosLA, S.eljefe, S.eljefeE, 1.03)], [S.lamaquina - .12, torLentoMN(linC, S.lamaquina, S.END, 1.07)]]));
@@ -271,7 +271,7 @@ function sceneBuzonNC(t) { T_TP = t; SOL.on = 0; const S = NCPLZ, Q = BUZ_NC, T 
     if (TEO.x < 1245) vecTP(put_, t, 'teo', { happy: true, ...(TEO.mueve ? andarTP(t, .24) : {}) }, TEO.x, TEO.z, { flip: oyen && !TEO.mueve, y: TEO.mueve ? Math.abs(Math.sin(t * 8)) * 1.5 : 0, });
     if (teoSobre) put_(Math.min(E[1], BZ) - 12, () => buzSobreNC(teoSobre[0], teoSobre[1], teoSobre[2], { corazon: true, rot: -.05 * (1 - s1), consta: t >= T.sello ? 1 : 0, k: teoSobre[3] }));
     if (PRO.x > -990) alcaldeNC(put_, t, { happy: t < T.chocs[0] - .2 || t >= T.dobla + .7, wide: win(t, T.chocs[0], S.nocabe - .1), sad: win(t, S.nocabeE - .2, T.dobla + .2), ...(PRO.mueve ? andarTP(t, .3) : {}) }, PRO.x, PRO.z, { flip: (oyen && !PRO.mueve) || t >= tC, y: PRO.mueve ? Math.abs(Math.sin(t * 7)) * 1.5 : 0 });
-    if (haySobre) put_(PRO.z - 6, () => buzSobreNC(sgx, sgy, lerp(PRO.z - 6, BZ - 3, sm(mete)), { k: sk * (1 - .45 * sm(mete)), doblado: dob, corazon: true, rot: enE ? -.03 + empuje * .006 : -.05 }));
+    if (haySobre) put_(PRO.z - 6, () => buzSobreNC(sgx, sgy, lerp(PRO.z - 6, BZ - 3, sm(mete)), { grande: true, k: sk * (1 - .45 * sm(mete)), doblado: dob, corazon: true, rot: enE ? -.03 + empuje * .006 : -.05 }));
     if (CLE.x > -1100) vecTP(put_, t, 'clemencia', { happy: t >= S.doblala - .2, ...(CLE.mueve ? andarTP(t, .3) : {}) }, CLE.x, CLE.z, { flip: (oyen && !CLE.mueve) || t >= tC + .15, y: CLE.mueve ? Math.abs(Math.sin(t * 7 + 1)) * 1.5 : win(t, T.dobla, T.dobla + .64) ? Math.abs(Math.sin((t - T.dobla) / .32 * PI)) * 3 : 0 });
     if (ANS.x < 1245) vecTP(put_, t, 'anselmo', { happy: t >= T.ans, ...(ANS.mueve ? andarTP(t, .22) : {}) }, ANS.x, ANS.z, { flip: oyen && !ANS.mueve, y: ANS.mueve ? Math.abs(Math.sin(t * 9)) * 1.5 : 0, after: () => { if (ansSobre) buzSobreNC(ansSobre[0], ansSobre[1], ansSobre[2], { rot: .1 * (1 - sa), consta: 1, k: ansSobre[3] }); } });
     vecTP(put_, t, 'carmen', { happy: true, wide: win(t, T.chocs[0], T.dobla), ...(CAR.mueve ? andarTP(t, .3) : {}) }, CAR.x, CAR.z, { flip: oyen && !CAR.mueve, after: () => buzSobreNC(CAR.x + 15, 30, CAR.z - 3, { rot: -.08, corazon: true, consta: 1 }) });
@@ -286,7 +286,7 @@ function sceneBuzonNC(t) { T_TP = t; SOL.on = 0; const S = NCPLZ, Q = BUZ_NC, T 
   }, fx: () => {} });
   postFx(t, typeof tonoPlazaNC === 'function' ? tonoPlazaNC('manana') : { tone: [255, 250, 238], vig: .4 });
   /* la tarjeta de Fermín, grande, a su lado: HOLA LINA; y, cuando lo dice, OTRA VEZ */
-  { const a = pulsoTP(t, S.holalina + .25, S.holalinaE + .12, .2, .15); buzTarjetaPantNC(t, { a, x: .245, y: .6, w: 530, otra: seg(t, S.holalina + 1.95, S.holalina + 2.25) }); }
+  { const a = pulsoTP(t, S.holalina + .25, S.holalinaE + .12, .2, .15); buzTarjetaPantNC(t, { a, x: .232, y: .6, w: 530, otra: seg(t, S.holalina + 1.95, S.holalina + 2.25) }); }
   /* la caja de diálogo: abajo mientras dura el rótulo de la hora; arriba cuando habla Lola por los altavoces */
   if (t < S.holi) POS.lola = 0; else if (t >= T.alt && t < S.doyfe - .15) POS.lola = H;
   fadeTo('#000', 1 - seg(t, A, A + .8)); fadeTo('#000', seg(t, S.END - .7, S.END - .06)); }
@@ -296,8 +296,9 @@ function sceneBuzonNC(t) { T_TP = t; SOL.on = 0; const S = NCPLZ, Q = BUZ_NC, T 
    Planos: la montaña de bolas de papel y, detrás, un sombrero que sube y baja · Ramiro, a la máquina, tecleando con el pico · LA HOJA: «Rosa: »…
    (la duda)… «Cuac.» ¡ding! · la mesa, Lina, Alba y la Tetera (y, a un lado, tres hojas desarrugadas: en todas pone lo mismo) · Lina y Alba ·
    Ramiro · la Tetera · Ramiro: «...Algo nuevo»: otra hoja · LA HOJA, de carrerilla: «Rosa: Cuac.»; la saca · la arruga y a la montaña · la
-   puerta: Rosa, con una caja de la cocina · Rosa y Ramiro · Ramiro: «...Cuac.» · ROSA: «Y hoy no vale cuac, Lagos.» · los dos: deja la caja
-   en la mesa, le endereza el sombrero, se miran, y se va · Ramiro: «Me voy al estanque» · se baja de la silla y sale.
+   nave: suena la puerta y entra Rosa, con una caja de la cocina · Rosa y Ramiro, desde arriba (la montaña, entre los dos) · Ramiro: «...Cuac.» ·
+   ROSA: «Y hoy no vale cuac, Lagos.» · los dos, de cerca: deja la caja en la mesa, le endereza el sombrero, se miran, y se va · Ramiro: «Me voy
+   al estanque» · se baja de la silla (quedan los cojines) y sale.
    ===================================================================== */
 /* PUERTA: la de la calle, en la pared izquierda (la de «Operación Tóner»); MAQ: la máquina, respecto al centro de la mesa (las teclas quedan a su
    izquierda: ahí pica Ramiro); ROSA2: adónde se acerca Rosa para enderezarle el sombrero (respecto a Ramiro); CAJA: dónde deja la caja, en el
@@ -332,7 +333,9 @@ function maqAlmaNC(t, o) { const [mx, mz] = NCV.ALMA.mesa, top = NCV.ALMA.alto ?
     for (let i = 0; i < 70; i++) { const en = i < 46, dx = en ? -92 + (hsh(i, 1.1) + hsh(i, 2.2) - 1) * 70 : (hsh(i, 3.3) - .5) * 520, dz = en ? -54 + (hsh(i, 4.4) - .5) * 40 : -150 + hsh(i, 5.5) * 110, y = en ? Math.max(0, 54 - Math.abs(dx + 92) * 1.1) * hsh(i, 6.6) : 0; put_(mz + dz, () => maqBolaNC(mx + dx, y, mz + dz, {})); }
     put_(AL.T1.z - AL.T1.d / 2 - 1, () => maqMaquinaNC(o.maquina.x, top, o.maquina.z, o.maquina)); if (o.items) o.items(put_, t); } }); }
 /* RAMIRO A LA MÁQUINA: ramiroTeclaNC (10_registro.js), con el pico justo encima de las teclas (tx, ty); de reserva, el de siempre, que cabecea */
-function maqRamiroNC(put_, t, tx, ty, z, o) { if (typeof ramiroTeclaNC === 'function') { const R0 = ramiroTeclaNC(() => {}, t, 0, z, { ...o, y: 30 }), ax = Math.abs(R0.tecla[0]); return ramiroTeclaNC(put_, t, tx - ax - 1.5, z, { ...o, y: 30 + (ty + 2.5 - R0.tecla[1]) }); }
+function maqRamiroNC(put_, t, tx, ty, z, o) { if (typeof ramiroTeclaNC === 'function') { const R0 = ramiroTeclaNC(() => {}, t, 0, z, { ...o, y: 30 }), ax = Math.abs(R0.tecla[0]), x = tx - ax - 1.5, y = 30 + (ty + 2.5 - R0.tecla[1]);
+    /* (o.vacia: ya se ha bajado: en la silla quedan sus cojines) */ if (o.vacia) { if (typeof regCojinesNC === 'function') put_(z - .3, () => regCojinesNC(x - 1.5, y, z, 3, {})); return null; } return ramiroTeclaNC(put_, t, x, z, { ...o, y }); }
+  if (o.vacia) return null;
   const d = t - iniUltNC(t, o.teclas || []), pic = d >= 0 && d < .1 ? 1 - d / .1 : 0; iniRamiroNC(put_, t, tx - 18, z, { y: 30 - 3 * pic, f: o.f, flip: o.flip }); return { pico: [tx - 2, 64, z], y: 30 }; }
 /* tres hojas de las de la montaña, desarrugadas, en pantalla: en todas pone lo mismo. a: 0…1; cx, cy: su centro (0…1) */
 function maqHojasPantNC(t, t0, a, cx = .2, cy = .5) { if (a <= .01) return; const k = insK(), w = 318 * k, h = 420 * k; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true;
@@ -374,7 +377,7 @@ function sceneMaquinaNC(t) { T_TP = t; SOL.on = 1; const S = NCALM, Q = MAQ_NC, 
     put_(Q.PUERTA.z1 + 2, () => maqPuertaNC(t, abre));
     /* Ramiro */
     if (enSilla) { const R = maqRamiroNC(put_, t, KX, KY, rz, { teclas, ding: [T.d1, T.d2], harto, flip: miraR && !tecleando, f: { wide: win(t, T.puerta + .2, S.alasnueve) || win(t, T.sombrero - .1, T.seVa + .3), angry: win(t, T.d2, T.puerta) } }); if (R && R.pico) PICO = R.pico; }
-    else iniRamiroNC(put_, t, sx, sz, { flip: true, y: lerp(47, 0, bj * bj) + Math.sin(bj * PI) * 14, anda: bj >= 1 });
+    else { maqRamiroNC(put_, t, KX, KY, rz, { vacia: true }); iniRamiroNC(put_, t, sx, sz, { flip: true, y: lerp(47, 0, bj * bj) + Math.sin(bj * PI) * 14, anda: bj >= 1 }); }
     /* la hoja que saca del carro (un momento, en el pico), la bola, y a la montaña */
     if (t >= T.saca + .1 && t < T.bola) put_(rz - 1, () => iniEnNC(PICO[0] + 6, PICO[1] + 2, rz - 1, { rot: -.5 + Math.sin(t * 30) * .08 }, g => { g.fillStyle = 'rgb(246,242,232)'; g.fillRect(-1, -15, 11, 15); g.strokeStyle = 'rgba(120,112,104,.7)'; g.lineWidth = .3; g.strokeRect(-1, -15, 11, 15); g.fillStyle = 'rgba(40,36,46,.7)'; g.fillRect(.6, -13, 6, .7); }));
     if (t >= T.bola) put_(Math.min(rz, CAE[2]) - 1.5, () => { const cr = seg(t, T.bola, T.bola + .4), de = [PICO[0] + 5, PICO[1] - 1, rz - 1]; if (t < T.tira) maqBolaNC(de[0] + Math.sin(t * 50) * .6 * (1 - cr), de[1], de[2], { k: lerp(1.5, 1, cr), seed: 3, rot: cr * 3, sombra: false }); else maqBolaNC(CAE[0], CAE[1], CAE[2], { seed: 3, vuela: { t0: T.tira, de, a: CAE, dur: .46, alto: 26 } }); });
