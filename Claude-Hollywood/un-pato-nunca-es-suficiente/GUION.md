@@ -79,3 +79,7 @@ Las miniaturas (`un-pato-nunca-es-suficiente-miniaturas/`): la del episodio, «1
 - Ha cambiado un nombre y ha elegido una palabra. Ha dicho «Volveré», y esta vez estaba invitada.
 - Blas pregunta qué es una torrija. En Rejilla no consta.
 - Ramiro y Don Próspero siguen expulsados de Rejilla.
+- **Ideas apuntadas con el director para los siguientes episodios** (después del de San Valentín, el 35):
+  - **El clavel se marchita.** Todo en Rejilla, casi sin Ramiro. Es lo primero que cambia en una ciudad plastificada, y la Copia tiene que decidir qué hace: plastificarlo tarde, tirarlo o «darle de comer». Blas sigue preguntando qué es una torrija, y Rosa manda una fuente en el siete. Pequeño y raro, con Blas de protagonista.
+  - **La readmisión de Don Próspero.** Pide volver a Rejilla, de donde lo echaron «por exceso de amabilidad», y tiene que rellenar el formulario para dejar de ser amable. Comedia de ventanilla, con la Copia solo de fondo.
+  - **Alguien firma la orden** (para cerrar la saga, dentro de dos o tres episodios). Mientras Dirección estaba de visita en Almagre, otro firmó «Operación Tóner: copiar Almagre» (quien firma, manda). Empiezan a aparecer vecinos grises. Ramiro y la Copia pelean por primera vez del mismo lado.
