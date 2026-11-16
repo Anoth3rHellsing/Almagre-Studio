@@ -270,10 +270,11 @@ function filmEventsNC() {
   at(N.rendija, a => sonPipNC(a, .6, 1175)); N.apunta.forEach(t => at(t, a => sonPipNC(a, .8))); at(N.mantel[0], a => cloth(a, N.mantel[1] - N.mantel[0], .7)); tacs(N.tacs, .4, .3);
   at(N.plato, a => { sonPlatoNC(a, .8); sonPlatoNC(a + .4, .3); });
   for (const [a0, b0] of [[NCCEN.terraza + 1, NCCEN.apunta], [NCCEN.buenas, NCCEN.plato], [NCRAD.paraLina, R.silencio - 1]]) for (let t = a0, k = 0; t < b0; k++) { const tt = t, f = 2600 + 1500 * hsh(k, a0); at(tt, a => tone(f, a, .12, .004, 'sine', f * .99)); t += 2.5 + 3.5 * hsh(k, a0 + 1); }   /* cubiertos de las otras mesas */
-  /* ESTA VA PARA ROSA: la cabina: la sintonía; cada carta, un sobre. «Y esta va para Rosa Mijares.» (ya por el altavoz): la terraza entera se vuelve: sillas… y se calla. LA CARTA:
+  /* ESTA VA PARA ROSA: la cabina: la sintonía; cada carta, un sobre, y la voz de Lola ya por el altavoz de la terraza. «Y esta va para Rosa Mijares.»: la terraza entera se vuelve: sillas… y se calla. LA CARTA:
      sola la voz. «¡Oooh!» «Falta una»: el letrero (DE TÚ: 0). Y desde «Llevo desde Reyes…» NO HAY NI UN EVENTO MÁS que las olas, muy bajas: ni la barra que se apaga, ni el tac,
      ni el sombrero. «Rosa.» «...Te quiero.» UNA OLA. Y EL VALS: la pregunta (seis compases, que se quedan colgando) bajo «...Has tardado, Ramiro» y «...Cuac»; el letrero de la
-     Copia se escribe sobre la última nota, y ¿REGISTRAR? parpadea sobre nada; N, O: y el vals contesta (seis compases más) y cierra bajo «Hay cosas que no se copian». Lola: su sintonía */
+     Copia se escribe sobre la última nota, y ¿REGISTRAR? parpadea sobre nada (y sobre «No lo ha repetido.»); N, O: y el vals contesta (un pelo más deprisa: 0,47 s el tiempo) y llega a casa bajo
+     «Hay cosas que no se copian». Lola, que no se ha enterado: su sintonía */
   at(R.sintonia, a => sintoniaNC(a, 1)); R.sobres.forEach(t => at(t, a => paperFlip(a, .6))); at(R.silencio, a => sonSillasNC(a, .6)); at(R.ooh, a => sonOohCV(a, .9, 1.1)); at(R.falta, a => sonPipsCV(a, 8, .4));
   valsNC(E, R.vals, { n: 6, v: .34, bajoVoz: .6 }); at(R.cuac, a => quack(a, .45, 290)); pips(R.registra, [11, 16, 13, 12], .45); R.noTeclas.forEach(t => at(t, a => sonTeclaCopiaNC(a, 1)));
   valsNC(E, R.vals2, { de: 6, n: 5, q: R.vals2Tiempo, v: .34, bajoVoz: .6 }); at(R.valsFin, a => { for (const [k, n] of [64, 68, 71, 76].entries()) mbox(n, a + .05 + k * .07, .1); }); at(R.sintoniaFin, a => sintoniaNC(a, .8));

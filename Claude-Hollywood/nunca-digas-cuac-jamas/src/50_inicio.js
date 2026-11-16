@@ -388,13 +388,13 @@ function sceneMaquinaNC(t) { T_TP = t; SOL.on = 1; const S = NCALM, Q = MAQ_NC, 
     iniLinaNC(put_, t, { happy: win(t, S.lomismo - .2, S.seacuerda) || t >= S.novale + .6, wide: win(t, T.puerta + .3, S.alasnueve), sad: win(t, S.algonuevo, T.puerta) }, lx, lz, { flip: true });
     albaNC(put_, t, { wide: win(t, T.tira, S.alasnueve) || win(t, S.novale + .4, S.sombrero), happy: t >= T.sombrero, sad: win(t, S.algonuevo, T.tira) }, ax, az, { flip: true });
     /* Rosa y su caja */
-    if (hayRosa) { const va = RO.mueve, izq = t >= T.seVa, f = { happy: win(t, S.alasnueve - .2, S.alasnueveE) || t >= S.novale - .2, ...(va ? andarTP(t, .24) : {}) }, y = va ? Math.abs(Math.sin(t * 9)) * 2 : 3 * toque;
-      vecTP(put_, t, 'rosa', f, RO.x + 5 * toque, RO.z, { flip: izq, y, after: () => { if (deja < 1) maqCajaNC(lerp(RO.x + 27, CJ[0], deja), lerp(34 + y, CJ[1], deja) + Math.sin(deja * PI) * 8, lerp(RO.z - 3, CJ[2], deja)); } }); }
+    if (hayRosa) { const va = RO.mueve, izq = t >= T.seVa, f = { happy: win(t, S.alasnueve - .2, S.alasnueveE) || t >= S.novale - .2, ...(va ? andarTP(t, .24) : {}) }, y = va ? Math.abs(Math.sin(t * 9)) * 2 : 8 * toque;
+      vecTP(put_, t, 'rosa', f, RO.x + 9 * toque, RO.z, { flip: izq, y, after: () => { if (deja < 1) maqCajaNC(lerp(RO.x + 27, CJ[0], deja), lerp(34 + y, CJ[1], deja) + Math.sin(deja * PI) * 8, lerp(RO.z - 3, CJ[2], deja)); } }); }
     if (deja >= 1) put_(zMesa - .5, () => maqCajaNC(...CJ));
     /* los golpes: las teclas, los ¡ding!, el sombrero */
     put_(-300, () => { for (const [L, c] of [[T.h1, '#f4f0e6'], [T.h2, '#f4f0e6']]) L.forEach((q, i) => { if (t >= q && t < q + .22 && T.txt[i] !== ' ') ono('clac', t, q, KX - 30 + (i % 3) * 16, 96 + (i % 2) * 9, MZ - 4, c, .22); });
       for (const d of [T.d1, T.d2]) if (t >= d && t < d + .5) ono('¡ding!', t, d, MX + 34, 104, MZ - 4, '#ffe08a', .5);
-      if (t >= T.sombrero && t < T.sombrero + .4 && rz - CAM.z > 30) { const e = (t - T.sombrero) / .4, p = PJ(rx + 2, -(47 + 50), rz - 1), s2 = PS(rz); ctx.strokeStyle = `rgba(255,255,255,${.9 * (1 - e)})`; ctx.lineWidth = Math.max(1 / U, 1.2 * s2); ctx.beginPath(); for (const sg of [-1, 1]) { ctx.moveTo(p[0] + sg * (9 + e * 4) * s2, p[1] - 2 * s2); ctx.lineTo(p[0] + sg * (13 + e * 7) * s2, p[1] - (5 + e * 3) * s2); } ctx.stroke(); } });
+      if (t >= T.sombrero && t < T.sombrero + .4 && rz - CAM.z > 30) { const e = (t - T.sombrero) / .4, p = PJ(rx + 2, -(47 + 47), rz - 1), s2 = PS(rz); ctx.lineCap = 'round'; for (const [col, w] of [[`rgba(60,44,40,${.55 * (1 - e)})`, 2.2], [`rgba(255,255,255,${1 - e})`, 1.1]]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1 / U, w * s2); ctx.beginPath(); for (const sg of [-1, 1]) for (const k2 of [0, 1]) { ctx.moveTo(p[0] + sg * (10 + e * 4) * s2, p[1] - (1 + k2 * 5) * s2); ctx.lineTo(p[0] + sg * (15 + e * 8) * s2, p[1] - (3 + k2 * 8 + e * 3) * s2); } ctx.stroke(); } } });
   }, fx: () => {} });
   postFx(t, { tone: [255, 244, 226], vig: .46 });
   /* ----- los insertos: LA HOJA EN EL CARRO (dos veces) y las hojas de la montaña ----- */
