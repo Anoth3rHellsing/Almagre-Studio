@@ -30,8 +30,6 @@ const iniAvanceNC = f => typeof copiaAvanceSV === 'function' ? copiaAvanceSV(f) 
 /* el último instante de una lista que ya ha pasado (o −99) y cuántos han pasado */
 const iniUltNC = (t, L) => { let u = -99; for (const q of L) if (q <= t && q > u) u = q; return u; };
 const iniCuantosNC = (t, L) => { let n = 0; for (const q of L) if (q <= t) n++; return n; };
-/* un velo para los insertos */
-function iniVeloNC(a, col = '14,12,16') { if (a <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(${col},${a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
 /* todo a gris de fotocopia (un relleno en `saturation`: nunca ctx.filter) */
 function iniGrisNC(a) { if (a <= .01) return; if (typeof epiGrisCV === 'function') return epiGrisCV(a); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clamp(a); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgb(128,128,128)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
 /* LA COPIA (sin clavel: se quedó en su vaso) y RAMIRO, con su gabardina y su fedora */
@@ -39,8 +37,6 @@ function iniCopiaNC(put_, t, x, z, o = {}) { if (typeof copiaCV === 'function') 
 function iniRamiroNC(put_, t, x, z, o = {}) { if (typeof ramiroCV === 'function') return ramiroCV(put_, t, x, z, o); vecTP(put_, t, 'ramiro', ramTP(t, { ...(o.f || {}), ...(o.anda ? andarTP(t, .2) : {}) }), x, z, { flip: o.flip, y: o.y, after: o.after }); return null; }
 /* LINA, con su paraguas rosa cerrado */
 function iniLinaNC(put_, t, f, x, z, o = {}) { const izq = !!o.flip; vecTP(put_, t, 'lina', f, x, z, { ...o, after: () => { if (z - CAM.z >= 30 && typeof nocParaguasRR === 'function') nocParaguasRR(x + (izq ? 10 : -10), o.y ?? 0, z, !izq, izq ? .12 : -.12); if (o.after) o.after(); } }); }
-/* hacia dónde mira quien está en x para ver lo que hay en xo (flip = mira a la izquierda) */
-const iniMiraNC = (x, xo) => xo < x;
 /* una cosa de utilería en el mundo, dibujada en centímetros (g ya escalado; y hacia abajo): la base en (x, altura y, z) */
 function iniEnNC(x, y, z, o, f) { if (z - CAM.z < 15) return; const a = o.a ?? 1; if (a <= .01) return; const p = toPx(PJ(x, -(y || 0), z)), u = PS(z) * U * (o.k ?? 1);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(p[0], p[1]); if (o.rot) ctx.rotate(o.rot); ctx.scale(o.flip ? -u : u, u); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; f(ctx, u); ctx.restore(); T0(); }
@@ -70,10 +66,10 @@ function iniTeclasNC(txt, K, t0, paso) { const C = [...txt], n = C.length, nl = 
 /* =====================================================================
    SIN SERVICIO · la planta 100 de la Torre, domingo 14 de febrero, a las seis de la mañana
    Planos: la Torre, de lejos, con la planta 100 encendida · la sala, vacía: la lámpara sobre la mesa, la Copia ante el ventanal · el vaso, en
-   la mesa: al clavel se le cae un pétalo · la Copia · la Copia, de cerca, y su letrero · «...Cuando quieras.» · tac, tac, tac, al ascensor ·
+   la mesa: al clavel se le cae un pétalo · la Copia · la Copia, de cerca, y su letrero · «...Cuando quieras.» · tac, tac, tac, tac, al ascensor ·
    la parada: el siete, ALMAGRE; se va.
    ===================================================================== */
-/* SILLA, la de Dirección (vacía: nunca se sienta); SALE, hasta dónde llega con los tres «tac» (el ascensor queda fuera de cuadro, a la
+/* SILLA, la de Dirección (vacía: nunca se sienta); SALE, hasta dónde llega con sus «tac» (el ascensor queda fuera de cuadro, a la
    izquierda); ORD y VASO, la orden sin firmar y el vaso del clavel, sobre la mesa (respecto a su centro); BUS, el centro del siete en la
    parada de Rejilla; MUSTIO, cuánto se le ha doblado la cabeza al clavel */
 const PRO_NC = { SILLA: [520, 640], SALE: [612, 668], ORD: [-20, -44], VASO: [62, -52], BUS: [1640, 840], MUSTIO: .55,
@@ -92,7 +88,6 @@ function proPetaloNC(t, t0, x, y, z, d = 1.5) { const e = t - t0; if (e < 0) ret
   iniEnNC(px, py, z - .5, { rot }, g => { g.fillStyle = 'rgb(214,36,56)'; g.beginPath(); g.ellipse(0, -.6, 1.7, .8 + .3 * Math.abs(Math.cos(u * 12)) * (u < 1 ? 1 : 0), 0, 0, TAU); g.fill(); g.fillStyle = 'rgb(238,86,100)'; g.beginPath(); g.ellipse(-.3, -.8, .8, .32, 0, 0, TAU); g.fill(); }); }
 /* el vaso con el clavel mustio y su pétalo (los de reserva; con cienNC no hacen falta) */
 function proVasoNC(t, T) { const M = CLB.MESA, top = -M.top, vx = M.x + PRO_NC.VASO[0], vz = M.z + PRO_NC.VASO[1];
-  if (typeof clavelMustioNC === 'function' && typeof vasoClavelCV === 'function') { vasoClavelCV(vx, top, vz, { clavel: false }); clavelMustioNC(vx, top, vz, { mustio: PRO_NC.MUSTIO, petalo: T.petalo }); return; }
   if (typeof vasoClavelCV === 'function') vasoClavelCV(vx, top, vz, {}); proPetaloNC(t, T.petalo, vx, top, vz, T.suelo - T.petalo); }
 /* la sala: cienNC (20_valentin.js) o, de reserva, la de la película anterior: el ventanal, la silla de Dirección, la orden y el vaso */
 function proSalaNC(t, T, o) { const M = CLB.MESA, top = -M.top, Q = PRO_NC, [sx, sz] = Q.SILLA, V = typeof FIN_SV !== 'undefined' ? FIN_SV.V : { x: 699, z0: 608, z1: 1000, y0: 12, y1: 300 };
@@ -363,7 +358,7 @@ function sceneMaquinaNC(t) { T_TP = t; SOL.on = 1; const S = NCALM, Q = MAQ_NC, 
     abre = Math.max(sm(seg(t, T.puerta, T.puerta + .3)) - sm(seg(t, T.puerta + .75, T.puerta + 1.15)), sm(seg(t, T.seVa + 1.4, T.seVa + 1.75)) - sm(seg(t, T.seVa + 2.1, T.seVa + 2.45)), sm(seg(t, S.END - .9, S.END - .5))), miraR = hayRosa && t >= T.puerta + .25,
     toque = t >= T.sombrero - .12 && t < T.sombrero + .1 ? Math.sin((t - T.sombrero + .12) / .22 * PI) : 0;
   /* ----- Ramiro: en su silla; al final se baja de un salto y sale andando ----- */
-  const bj = seg(t, T.baja, T.baja + .42), enSilla = t < T.baja, anda = Math.max(0, t - T.baja - .42), sx = lerp(rx, rx - 90, sm(bj)) - anda * 155, sz = rz - anda * 46, hablaRam = win(t, S.ensaye - .1, S.ensayeE) || win(t, S.algonuevo - .1, S.algonuevoE);
+  const bj = seg(t, T.baja, T.baja + .42), enSilla = t < T.baja, anda = Math.max(0, t - T.baja - .42), sx = lerp(rx, rx - 90, sm(bj)) - anda * 155, sz = rz - anda * 46;
   /* la hoja que saca, la bola que hace con ella y adónde va a parar */
   let PICO = [KX - 2, KY + 9, rz];
   /* ----- las cámaras ----- */
