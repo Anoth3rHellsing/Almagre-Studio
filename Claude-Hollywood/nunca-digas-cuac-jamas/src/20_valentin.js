@@ -69,6 +69,9 @@
    Nada guarda estado: todo es función de t. Sin ctx.filter. Lo que se pinta una vez (las bolas de papel, la montaña, el papel, el sello, los
    claveles mustios) vive en VALX_NC, con el cielo de la tarde y del anochecer (un lienzo que solo depende de la cámara). No hay capas de luz
    nuevas: de día la plaza no enciende ninguna; el charco de la mesa del fondo escribe en LGT, que la terraza de noche ya compone.
+   Lo que cuesta, a 1280 × 720 y sin GPU (alternando cuadro a cuadro con el decorado pelado; mínimos): la plaza, +1…3 ms a cualquier hora (el cielo
+   pintado es una copia opaca); A.L.M.A., +3…5 (la montaña son ~370 copias pequeñas); la terraza, +1 en el general y +4 en los planos de la mesa
+   (los degradados del mantel y el charco de luz); hojaPantNC, 9 ms a pantalla completa.
    ===================================================================== */
 const VALX_NC = {};
 /* las cuatro horas del domingo: lo que se le pasa a la plaza; tono y vig son para el postFx de la escena */
