@@ -53,6 +53,21 @@ Reutilizados: la planta 100; la Plaza Mayor (sin Carnaval); A.L.M.A. de día; el
 - **La radio**: la sintonía de Lola (un jingle de cuatro notas) y, cuando lee la carta, se queda sola la voz.
 - **El silencio**: de «Llevo desde Reyes…» a «...Te quiero» no suena nada más que el mar. Después, una ola.
 
+## Lo que cambió al producir
+- **El prólogo va en gris** (como el epílogo anterior): solo tienen color el clavel y el letrero ámbar del siete. El pétalo cae en plano corto y la megafonía empieza a hablar cuando toca la mesa.
+- **Los títulos y el cartel son la misma hoja en la misma máquina**: se teclean letra a letra sobre el tema de Ramiro y acaban con una huella de pato de tampón. Sin el guiño del «CUAC» tachado.
+- **En el buzón, Severino sella CONSTA** el sobre de Teo por la mañana: es el mismo ¡pam! que por la tarde le pone a la carta de Ramiro. Fermín no llega a echar su tarjeta: la enseña (HOLA LINA · OTRA VEZ).
+- **La máquina se ve de perfil** y Ramiro teclea con el pico, de pie sobre tres cojines. Rosa trae una caja de la cocina («B B») que se queda en la mesa toda la tarde.
+- **El registro es un plano fijo**: la barra baja por la cartulina una vez por frase y las fichas suben por la derecha, con su número, su episodio y su destinataria. En «La quiero mucho. Muchísimo.» Ramiro le planta el sombrero en la cartulina (¡plaf!) y ella sigue. Mientras dura, no suena nada más que su voz y el «chuc» de cada ficha.
+- **Las definiciones de querer se apuntan arriba a la izquierda**, una por viñeta, y la lista vuelve en el epílogo. La chistera de Don Próspero da contra la marquesina de la radio.
+- **La carta se teclea de verdad mientras la Copia dicta**: la hoja va en media pantalla y quien habla en la otra media. Teclea Lina (con la contera del paraguas). Las tres frases malas se quedan en la hoja, tachadas con equis: la carta que llega al buzón las lleva.
+- **La mesa del fondo mide menos de lo previsto** (para no tapar a los dos) y aun así cabe la Copia. La rendija verde late con cada frase; el mismo plano se repite tres veces, cada vez más cerrado.
+- **Lola se oye por el altavoz de la terraza** en todas las cartas; a la cabina solo se va al abrir y al cerrar el programa.
+- **De «Llevo desde Reyes…» a «...Te quiero» no suena nada más que el mar** y no se mueve nada más que el agua y la vela. La Copia da un tac atrás y sale del plano; Ramiro se quita el sombrero. Después, una ola.
+- **El vals suena una vez, partido por el letrero de la Copia**: la pregunta se queda colgando, `FRASE NUEVA · ORIGEN: ORIGINAL · DESTINO: ROSA · ¿REGISTRAR?` parpadea sobre nada, cae el `NO` y el vals contesta.
+- **En la parada, el letrero conjuga encima del morro del siete**: QUIERAS → QUIER → QUIERO, y «...Quiero.» se queda un segundo en ese plano.
+- **En el epílogo el cursor espera 2,4 s y no escribe nada** antes de «No consta». El clavel se endereza en el encuadre del pétalo del prólogo, y de la lista de definiciones solo una pierde la interrogación: ENDEREZAR.
+
 ## Para el futuro
 - La Copia sigue de jefa; la orden, sin firmar. Sabe conjugar un verbo y callarse una cosa.
 - El clavel está mustio y enderezado (ver «El clavel se marchita» en las ideas apuntadas en `../un-pato-nunca-es-suficiente/GUION.md`).
