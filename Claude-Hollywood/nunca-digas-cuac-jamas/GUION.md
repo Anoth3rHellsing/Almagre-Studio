@@ -68,6 +68,9 @@ Reutilizados: la planta 100; la Plaza Mayor (sin Carnaval); A.L.M.A. de día; el
 - **En la parada, el letrero conjuga encima del morro del siete**: QUIERAS → QUIER → QUIERO, y «...Quiero.» se queda un segundo en ese plano.
 - **En el epílogo el cursor espera 2,4 s y no escribe nada** antes de «No consta». El clavel se endereza en el encuadre del pétalo del prólogo, y de la lista de definiciones solo una pierde la interrogación: ENDEREZAR.
 
+## El short
+**«Su fotocopia se lo sabe todo»** (`../nunca-digas-cuac-jamas-short/`, vertical, 0:57). El gancho: Ramiro, su copia que llega (tac, tac), la barra que le pasa y dos rótulos: «SU FOTOCOPIA SE LO SABE TODO» · «…TAMBIÉN LO QUE LE DIJO A ROSA». Después, tres tramos de la película con su sonido exacto: **el registro** entero («Lo que le he dicho a Rosa.» … «La quiero mucho. Muchísimo.» «¡Eso no!» «Más que al estanque. Y más que al sombrero.»), **la cuenta** (A ROSA: 115 · DE USTED: 115 · DE TÚ: 0, «Jefe. Todas son de usted.») y **el apuntador** («Es lo mejor que tiene.» «Es lo mejor que...» «Lagos. ¿Por qué hablas con eco?», y Rosa levanta el mantel: «Buenas noches.» «Buenas noches.»). Cartel. No enseña la carta, ni la radio, ni nada de lo que pasa después del mantel.
+
 ## Para el futuro
 - La Copia sigue de jefa; la orden, sin firmar. Sabe conjugar un verbo y callarse una cosa.
 - El clavel está mustio y enderezado (ver «El clavel se marchita» en las ideas apuntadas en `../un-pato-nunca-es-suficiente/GUION.md`).
