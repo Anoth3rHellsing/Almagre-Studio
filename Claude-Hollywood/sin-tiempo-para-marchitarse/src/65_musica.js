@@ -138,6 +138,37 @@ function sonFrenaMT(at, v = 1) { tone(2300, at, .35, .008 * v, 'sine', 1900, AU.
 function sonGorrionesMT(at, v = 1, seed = 0) { const n = 4 + Math.floor(hsh(seed, 3) * 4); let d = 0; for (let k = 0; k < n; k++) { const f = 3300 + 1500 * hsh(k, seed + 5), w = .009 * v * (.5 + .5 * hsh(k, seed + 7));
     tone(f, at + d, .035, w, 'sine', f * .72, AU.bA, .004); tone(f * .75, at + d + .035, .03, w * .8, 'sine', f * 1.05, AU.bA, .004); d += .075 + .09 * hsh(k, seed + 9); } }
 /* ---------- los instantes exactos (para las escenas) ---------- */
+/* SON_MT, por escena. Arriba: tac (un «tac» de la Copia: 0,6 s) · hilo [empieza, se corta, compás] (el hilo musical de las plantas 100 y 30, seguido) · blas (cada vez que
+   suena su motivo antes de una pregunta: empieza 0,34 s antes de la primera letra) · entra (= MTGOT.entra).
+   MTPRO · hilo · ding (el ding-dong, 1,3 s) · petalo (se suelta) · petaloSuelo (toca la mesa) · endereza (EL TAC de la esquina contra el tallo) · cae (se vuelve a vencer) ·
+     enderezas, caes: LAS DOS VECES (suenan las dos: tac… fiu… tac… fiu) · pregunta (su motivo) · tic (la esquina de la funda de la flor de Blas) · aprieta (plop) · tacAtras (la
+     Copia) · letrero [CLAVEL: CAMBIA, PREVISIÓN: MARTES, ¿CONSERVAR?] · escribe [de, a] (el boli en el avión) · ascensor · bus (al ralentí, abajo) · busPuerta · busSale (arranca).
+   MTTTL · papel (entra la circular) · motivo [t, t, t] (la · sol · ¿do?, cada nota a `nota` segundos; la tercera vez solo dos notas) · sello (¡PAM!, donde iba la tercera nota) ·
+     petalo (se suelta) · petaloPapel = golpe (se posa en el papel y suena la nota que faltaba).
+   MTALM · campanas (las diez, lejos) · bus (al ralentí) · busPara (se apaga) · busPuerta · avion (el papel) · pan [toc, toc] · clic (las tijeras cortan el tallo) · apunta,
+     apuntaFin (el lápiz de Alba) · temaRamiro, temaRamiroFin (un compás).
+   MTFUE · lluvia (desde el primer cuadro) · busLlega (se le oye venir) · frena (parado: el aire de los frenos) · puerta · pregunta · nota (desdobla el papel) · pano (lo levanta) ·
+     doradas (las torrijas: tres notas) · muerde (EL mordisco) · mastica [5] · pasos · busSale · ascensor (se cierran las puertas; el «ding» de arriba es MTTOR.ascensor).
+   MTTOR · ascensor (ding: llega) · fuente (la posa en la moqueta) · ding (megafonía) · registra [ficha, ficha] · ofrece (el plato, delante de la Copia) · tacPara (su tac: empieza
+     a devolverlo, y se para) · pregunta · nota (la de Carmen) · bies [EN BIES: 45°, ESQUINA: DISPONIBLE] · canto (se pone de canto: ñic) · corta (¡TAC!) · tallito (toca la moqueta) ·
+     vaso (AGUA: 9 %) · lluvia, lluviaFin (el ventanal: la lluvia se oye más cerca entre los dos) · idea (una nota).
+   MTGOT · gotas: EL INSTANTE DE CADA ¡PLIC! (la gota se suelta `gotaCae` segundos antes; las `gotasVaso` primeras caen en el vaso; las demás, cuando Blas ya ha bajado, en el
+     cartón de las cajas) · hincha [[t, dur]…] (el plástico de la ventana se hincha con el viento) · pregunta · ritmo [AGUA: 10 %, A ESTE RITMO: JUEVES] · ding · tacsGira [t, t]
+     (se vuelve hacia el ascensor) · tacsVa [6] (y se va; el último, justo antes de `para`) · baja (Blas cae en la moqueta) · posaVaso · afirma [la, sol, fa] (SU AFIRMACIÓN,
+     sobre «Esta no.») · atasco [por, por, por] (dentro de la línea) · atascoSigue (la megafonía sigue atascada sola) · atascoClic (el clic que la corta) · duda [¿CONSERVAR?
+     empieza a parpadear, se escribe ¿REGAR?] · mira [la cafetera, el vaso de café, la ventana] (una nota por mirada) · cafetera (el chorro de café: 1,1 s) · sube (dos pasos en el
+     cartón) · cruje [3] (el calor: chasquidos pequeños) · tic (¡TIC!: la esquina de la ventana; se dobla durante 1,4 s) · entra = corte (LA LLUVIA ENTRA y el hilo musical se
+     corta) · asienta (la lluvia baja un poco: empiezan a hablar) · tacs [t, t, t] (la Copia va al chorro) · moja (el chorro le da en el plástico) · cae (la primera agua en el
+     vaso) · tema, temaFin (su tema: «Yo me mojo.») · llena [de, a] (AGUA: 30 → 100 %: el tono sube deprisa) · lleno (AGUA: 100 %: destello) · nivel0, nivel [[t, nivel]…] (lo que
+     dibuja sonNivelMT) · ronca, roncas [t, t].
+   MTEPI · ding · cinta (la megafonía se para en «idén…») · cuenta [5] (cuenta las incidencias) · petalo (se suelta) · petaloSuelo · pregunta · snif, snifs [corto, hondo] ·
+     cursor [aparece OLOR: NO CONSTA —SIN SONIDO—, «...¿A qué?»] · calla [de, a] (ni un evento, ni lluvia) · gota (LA gota, en el vaso) · gotas (todas las del epílogo: le gotean
+     a la Copia dentro del vaso; la última, 0,75 s antes del negro) · tocaFlor (ñic) · tacha (la raya sobre CONSERVACIÓN: 0,45 s) · texto, escribe [R, I, E, G, O] · anade [de, a]
+     («TODOS LOS DÍAS. A LAS SEIS.») · firma [de, a] · sello · querer [se tacha ¿CONSERVAR?, REGAR sin interrogación] · petalos3 [t, t, t] (a la funda) · funda (la cierra) ·
+     muerde · mastica [4].
+   MTFIN · campanas · bus · busPara · busPuerta · nota (el avión) · fuente (la loza, en el puesto) · funda (la saca) · pregunta (el motivo de Blas, de lejos, cuando Alba lee la
+     442) · maceta (la posa en el puesto) · temaRamiro, temaRamiroFin · banco (se sienta) · posa (la maceta, a su lado) · cuac.
+   MTCAR · papel · tema · compases [4] · sello (el uno del tercer compás) · escribe [de, a] («(a las diez de la noche)») · golpe (el acorde final) · gota (la última). */
 const SON_MT = (() => { const P = MTPRO, T = MTTTL, A = MTALM, F = MTFUE, O = MTTOR, G = MTGOT, X = MTEPI, N = MTFIN, K = MTCAR, q = TEMACOP_SV.q, r2 = r2MT, e16 = HILO_MN.q / 4;
   const tacs = (t0, n, paso = q) => Array.from({ length: n }, (_, k) => r2(t0 + k * paso)), mas = (t0, Ls) => Ls.map(d => r2(t0 + d));
   const linea = t => DLG.find(x => Math.abs(x.t - t) < .005);
