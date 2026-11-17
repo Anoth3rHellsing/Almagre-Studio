@@ -211,7 +211,7 @@ function sceneGraciasMT(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 
       if (typeof albaMT === 'function') albaMT(put_, t, fA, ALB.x, ALB.z, { flip: true, y: (ALB.y ?? 0) + (ALB.mueve ? Math.abs(Math.sin(t * 8)) * 1.2 : 0), ...(baja ? { zs: BZ - 3 } : {}) });
       put_(baja ? BZ - 3.2 : ALB.z - 5, () => { const y0 = (ALB.y ?? 0) + 22;
         if (conFuente && typeof fuenteMT === 'function') fuenteMT(ALB.x - 18, y0, ALB.z - 5, { n: 0, pano: 0, funda: true, k: .7, t });
-        if (avion && typeof avionMT === 'function') avionMT(ALB.x - 24, y0 + 10 + 8 * lee, ALB.z - 5.4, { k: .62, rot: -.1 + .1 * lee, escrito: true }); }); }
+        if (avion && typeof avionMT === 'function') avionMT(ALB.x - 30, y0 + 3 + 3 * lee, ALB.z - 5.4, { k: .55, rot: -.1 + .1 * lee, escrito: true }); }); }
     /* Rosa y Ramiro (hasta que se va al banco) */
     if (typeof vecTP === 'function') vecTP(put_, t, 'rosa', { happy: t >= S.buenas - .2 }, rx, rz, { flip: true });
     if (!ramVa) { if (typeof ramiroCV === 'function') ramiroCV(put_, t, mx, mz, { flip: true, f: { blink: typeof blinkAt === 'function' ? blinkAt(t, 1) : false } }); }

@@ -201,3 +201,9 @@ El agente se paró por límite de uso en la revisión final; la terminó la inte
 - La primera gota la pinta la escena (`gotaMT` con `forma: 1.6`): se forma en la marca y tarda. Las 11 primeras caen en el vaso; las demás, en la tapa de las cajas; la última, en la cabeza de Blas.
 - Acaba con Blas dormido de pie en las cajas con el café en alto, la Copia en `copiaBajo` con `canal: 1` y `mojada` ≈ 1, el vaso `{ nivel: 1, mustio: .3, petalos: 2, tallo: .8, lado: 1 }`, la esquina levantada y el chorro corriendo.
 - Flojo: al posar el vaso, Blas se inclina sin brazo y el vaso baja solo de la mano (0,3 s); el vasito de la bandeja de la cafetera sigue ahí después de cogerlo (diminuto); el paso por las cajas al subir está escamoteado por el corte.
+
+### G · `src/56_final.js` (huele, se dice gracias, cartel) — hojas en `dist/capturas/g_*.jpg`
+- Los sitios, en `EPI_MT` y `GRA_MT`: la Copia, en el vaso + [25, 40] e inclinada 0,12 rad sobre él, para que le gotee dentro desde su esquina de arriba (el punto de caída, fijado a ojo: `EPI_MT.GOTA`); Blas de pie, en el vaso + [−60, 16]; para oler, en (374, 570). El clavel, vuelto hacia Blas (`lado: −1`). En la plaza, la fuente y la maceta se posan en la mesa del puesto; Ramiro, en el sitio del banco (`cosBancoSitiosMT`). El siete se va de la plaza desde el plano del banco.
+- El silencio antes de «...¿A qué?»: todo se pinta congelado en el instante del corte; solo se mueven el cursor y la gota.
+- El sello de `circularPantMT` en su sitio por defecto pisa la línea de `anade`: aquí, `y: 884`.
+- Flojo: Blas sentado se lee casi de pie y vencido; el snif se lee como «se vence hacia la flor»; la funda en la mano de Blas va con un apaño (`lleva: 'torrija'` invisible).
