@@ -22,7 +22,7 @@ const MTV = {
   PARADA: { bus: [1216, 820], marquesina: [1400, 580], blas: [1470, 600], puerta: [1680, 744] },
   /* ALMAGRE, LA PLAZA (PZ: la fuente en (0, 1000); la gente, entre z 400 y 900). EL PUESTO DE FLORES de Carmen, en su esquina; la parada del
      siete y su banco, los de «Un pato nunca es suficiente» (CVV.PARADA) */
-  PLAZA: { puesto: [-520, 720], carmen: [-600, 690], alba: [-380, 700], rosa: [-270, 690], ramiro: [-170, 700] },
+  PLAZA: { puesto: [-770, 716], carmen: [-600, 690], alba: [-470, 700], rosa: [-330, 690], ramiro: [-190, 700], banco: [1300, 566] },   // (probado por H: son los de PLAZA_MT, que trae además las cámaras: PLAZA_MT.cam)
 };
 const CP_MT = { spy: true, shades: true };
 /* ALBA (con su lazo y sin corbata) */
