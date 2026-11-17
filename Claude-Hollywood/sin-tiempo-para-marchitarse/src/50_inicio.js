@@ -83,10 +83,10 @@ function proAvionMT(x, y, z, o = {}) { if (typeof avionMT === 'function') return
 /* MUSTIO: cuánto se le dobla la cabeza al clavel; ENDEREZA: cuánto lo endereza el tac (no del todo); COP: dónde está la Copia (respecto al vaso:
    junto al canto de la mesa y a su misma profundidad, para llegarle con la esquina: copiaMT pide unos 55 cm; es el sitio del epílogo anterior);
    BLAS: Blas, en el centro de su caja (respecto a MTV.CIEN.caja); FLOR: adónde lleva la esquina (respecto al vaso: dx, altura sobre la mesa);
-   CAFE: dónde deja Blas el café para escribir (en el canto de la mesa); BUS: el siete en la parada de Rejilla (la calle de reserva); BLASC: Blas en la
+   CAFE: dónde deja Blas el café para escribir (en la mesa: dx respecto a él, z); BUS: el siete en la parada de Rejilla (la calle de reserva); BLASC: Blas en la
    calle, junto al bordillo, debajo de la ventanilla, viendo irse el siete (dx respecto a la ventanilla, z); BUSDX: lo que para el siete de las seis y media
    más adelante que el de la una y media (REJ_MT.BUS.puerta), para que el cartel de la marquesina no tape la ventanilla del avión */
-const PRO_MT = { MUSTIO: .55, ENDEREZA: .82, COP: [63, 4], BLAS: [0, -3], FLOR: [7.5, 22], CAFE: [398, 668], BUS: [1640, 840], BLASC: [-20, 704], BUSDX: 220,
+const PRO_MT = { MUSTIO: .55, ENDEREZA: .82, COP: [63, 4], BLAS: [0, -3], FLOR: [7.5, 22], CAFE: [78, 668], BUS: [1640, 840], BLASC: [-20, 704], BUSDX: 220,
   LETRERO: ['CLAVEL: CAMBIA', 'PREVISIÓN: MARTES'], DEFS: ['¿ACORDARSE?', '¿DIBUJAR?', '¿AGACHAR?', 'ENDEREZAR'], NUEVA: '¿CONSERVAR?',
   AVION: ['Pregunta 434, por escrito:', '¿Qué es una torrija?', 'El clavel está mustio.', '¿Se plastifica?', '—Blas (oposición)'] };
 let PRO_T_MT = null;
@@ -118,7 +118,7 @@ function proSalaMT(t, o) { const M = CLB.MESA, V = MTV.CIEN, [vx, vz] = V.vasoMe
 function proCienMT(t, S, T) { const Q = PRO_MT, V = MTV.CIEN, M = CLB.MESA, top = -M.top, by = V.altoCaja ?? 34, bx = V.caja[0] + Q.BLAS[0], bz = V.caja[1] + Q.BLAS[1], [vx, vz] = V.vasoMesa, cx = vx + Q.COP[0], cz = vz + Q.COP[1], tInt = S.cien + 2.5;
   /* ----- las cámaras ----- */
   const C = { gen: cEnc(410, 760, 1.4, -92, 60, 168, -150), tres: cEncXCB(405, 690, 3.3, -38, 150, 405, 170, -82), vaso: cEncXCB(vx - 4, vz, 11.5, M.top - 13, 120, vx - 4, vz - 190, M.top - 62),
-    gag: cEncXCB(vx + 14, vz, 13, M.top - 17, 124, vx + 14, vz - 200, M.top - 62), blasM: cEncXCB(bx - 4, bz, 6.8, -(by + 24), 175, bx - 4, bz - 400, -(by + 46)), blasC: cEncXCB(bx + 2, bz, 10, -(by + 34), 170, bx + 2, bz - 380, -(by + 52)),
+    gag: cEncXCB(vx + 14, vz, 13, M.top - 17, 124, vx + 14, vz - 200, M.top - 62), blasM: cEncXCB(bx + 8, bz, 6.8, -(by + 24), 175, bx + 8, bz - 400, -(by + 46)), blasC: cEncXCB(bx + 2, bz, 10, -(by + 34), 170, bx + 2, bz - 380, -(by + 52)),
     blasE: cEncXCB(bx, bz, 9.6, -(by + 30), 190, bx, bz - 390, -(by + 50)), tic: cEncXCB(bx - 6, bz, 13.5, -(by + 42), 160, bx - 6, bz - 360, -(by + 54)), copM: cEncXCB(cx - 46, cz, 5.6, -28, 170, cx + 12, cz - 360, -46),
     dosBV: cEncXCB((bx + vx) / 2 + 24, 672, 5.2, -66, 150, (bx + vx) / 2 + 24, 250, -92), mesa: cEncXCB(M.x + 45, M.z - 50, 10.5, M.top - 14, 235, M.x + 45, M.z - 320, M.top - 70) };
   const tDos = Math.max(T.aprieta + .5, T.tacAtras - .45), tEsc = S.avion - .08, tAv = T.escribe[0] + .2, tAvFin = S.triplicado + 1.9;
@@ -141,7 +141,7 @@ function proCienMT(t, S, T) { const Q = PRO_MT, V = MTV.CIEN, M = CLB.MESA, top 
     RB = proBlasMT(put_, t, fB, bx, bz, { y: by, flip: true, lleva: conAvion ? 'avion' : 'cafe', lado: 1 - 1.55 * bebe, vapor: conAvion ? 0 : 1, ...(bebe > .55 ? { vaporA: 'flor' } : {}), tocaFlor: toca, florEsquina: t < T.aprieta ? esq : 0, aprieta: ap, escribe });
     proCopiaMT(put_, t, cx, cz, { flip: true, brillo: win(t, S.nocambia + .5, S.nocambia + 1.5) ? seg(t, S.nocambia + .5, S.nocambia + 1.5) : false, ...(uEnd > 0 ? { endereza: uEnd, hasta: [vx + Q.FLOR[0], -M.top + Q.FLOR[1], cz], zs: M.z - M.r - 1.1 } : {}), ...(atras > 0 ? { atras } : {}) });
     /* el café, en el canto de la mesa, mientras escribe */
-    if (conAvion) put_(M.z - M.r - 1.3, () => { const [qx, qz] = Q.CAFE; if (typeof cafeVasoMT === 'function') cafeVasoMT(qx, -M.top, qz, { vapor: .8, lleno: 1 }); else if (typeof becCosaMT === 'function') becCosaMT(t, 'cafe', qx, -M.top, qz); });
+    if (conAvion) put_(M.z - M.r - 1.3, () => { const qx = bx + Q.CAFE[0], qz = Q.CAFE[1]; if (typeof cafeVasoMT === 'function') cafeVasoMT(qx, -M.top, qz, { vapor: .8, lleno: 1 }); else if (typeof becCosaMT === 'function') becCosaMT(t, 'cafe', qx, -M.top, qz); });
     put_(-300, () => { T.endereza.forEach(te => { if (t >= te && t < te + .4) ono('tac', t, te, vx + 22, -M.top + 40, vz - 4, '#aab2c8', .4); });
       if (t >= T.tic && t < T.tic + .5 && RB) { const E = RB.florEsquina || RB.flor; ono('¡tic!', t, T.tic, E[0] - 16, E[1] + 1, bz - 4, '#e8eef8', .5); }
       if (t >= T.tacAtras && t < T.tacAtras + .4) ono('tac', t, T.tacAtras, cx + 30, 62, cz - 4, '#aab2c8', .4); });
