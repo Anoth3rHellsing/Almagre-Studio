@@ -261,7 +261,7 @@ function filmEventsMT() {
   for (let t = MTFUE.A + .2, k = 0; t < MTFUE.END - .3; k++) { const tt = t; at(tt, a => lluviaGolpeTN(a, .22)); t += .55 + .6 * hsh(k, 61); }
   at(F.busLlega, a => sonBusCV(a, MTFUE.END - .15 - F.busLlega, .55, { llega: F.frena - F.busLlega, sale: F.busSale - F.busLlega })); at(F.frena, a => sonFrenaMT(a, .7)); at(F.puerta, a => puertaBusJ(a, .6)); motivos(F.pregunta);
   at(F.nota, a => pliegueMN(a, .7)); at(F.pano, a => cloth(a, .3, .5)); S(F.doradas, 3, .13, (a, k) => mbox([77, 81, 84][k], a, .3)); at(F.doradas, a => pad([53, 57, 60], a, 1.8, .3));
-  at(F.muerde, a => sonMuerdeMT(a, 1)); F.mastica.forEach((t, k) => at(t, a => sonMasticaMT(a, .9, k))); pasos(F.pasos, 4, .22, .28); at(F.ascensor, a => ascensorSV(a, O.ascensor - F.ascensor, .5));
+  at(F.muerde, a => sonMuerdeMT(a, 1)); F.mastica.forEach((t, k) => at(t, a => sonMasticaMT(a, .9, k))); pasos(F.pasos, 4, .22, .28); { const tA = Math.max(F.ascensor, MTFUE.END - .7); at(tA, a => ascensorSV(a, O.ascensor - tA, .5)); }   /* el ascensor entra con el fundido a negro (en la calle no hay ascensor que ver): de puente a la planta 100 */
   /* UN DEDO DE TALLO: la planta 100, las dos: el hilo musical, la lluvia lejísimos. La fuente, en la moqueta, y ding-dong: «Incidencia.» La megafonía registra (dos fichas). El plato;
      la Copia empieza a devolverlo (tac)… y se para. La nota de Carmen. Su letrero. De canto (ñic) y ¡TAC!: el corte; el dedo de tallo toca la moqueta. AGUA: 9 %. El ventanal: la
      lluvia, más cerca. Y una nota: la idea */
