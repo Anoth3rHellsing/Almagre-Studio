@@ -49,3 +49,6 @@ Las miniaturas salen de `nunca-digas-cuac-jamas-miniaturas/` (`python build.py` 
 > Animación y música hechas solo con código: un HTML, Canvas y WebAudio.
 >
 > #RamiroLagos #AlmagreStudios #Shorts #PixelArt #Animación #SanValentín
+
+## Cómo se renderizó
+A 60 fps son 31 796 fotogramas, en una sola tarea (`--fps 60 --jobs 3`, 30 minutos en la máquina de la sesión, sin GPU, con otras pruebas corriendo a la vez). El MP4 del episodio pesa 330 MB (cabe en el envío sin recomprimir) y salió a −15,6 LUFS con un pico real de −1,0 dBFS; el short (3447 fotogramas, 27 MB, 4,5 minutos), a −14,5 LUFS y −4,2 dBFS. Ninguno necesitó retocar el audio.
