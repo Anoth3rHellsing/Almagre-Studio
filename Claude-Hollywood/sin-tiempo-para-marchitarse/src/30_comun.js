@@ -16,7 +16,7 @@ const MTV = {
      (−711, 128); la cafetera en (−830, 900)). Blas se sube a dos cajas de folios (62 cm) para llegar */
   TREINTA: { ventana: { x0: -860, x1: -660, y0: 110, y1: 250, z: 1000 }, agujero: [-711, 128], esquina: [-660, 110],   // la esquina que se levanta: abajo a la derecha
     cajas: [-700, 960], altoCajas: 62, cafetera: [-830, 900], cae: [-652, 966],   // donde cae el chorro (al suelo)
-    copia: [-560, 930], copiaBajo: [-628, 970], vaso: [-610, 940], ascensor: [-200, 700] },   // (probado por B: debajo del chorro, con rot .42, su esquina de arriba recoge el hilo en (−653, 66, 969) y la de abajo queda sobre el vaso)   // la Copia: mirando; y debajo del chorro, inclinada hacia el vaso
+    copia: [-560, 930], copiaBajo: [-654, 968], vaso: [-601.5, 963], ascensor: [-200, 700] },   // (probado por A con copiaMT: debajo del chorro mira a la derecha (flip: false); el hilo le entra por la esquina alta, en (x + 2, 75), y sale por la otra, en (x + 51.5, 52), sobre el vaso)   // la Copia: mirando; y debajo del chorro, inclinada hacia el vaso
   /* LA PARADA DE REJILLA (drawRJ: la acera hasta z 760; la marquesina en (1400, 580), un dibujo plano en z 620; el siete para con el centro en
      (1216, 820) y la puerta en x 1680: REJ_MT.BUS; el escalón, a 44 de alto) */
   PARADA: { bus: [1216, 820], marquesina: [1400, 580], blas: [1470, 600], puerta: [1680, 744] },
