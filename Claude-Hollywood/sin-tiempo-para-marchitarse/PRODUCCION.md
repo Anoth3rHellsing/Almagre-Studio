@@ -186,3 +186,10 @@ La cabecera del archivo documenta cada opción.
 - El clavel del prólogo se endereza dos veces (`enderezas` / `caes`). El motivo de Blas (la · sol · ¿do?) suena en el hueco antes de cada «Pregunta cuatrocientas…» (`SON_MT.blas`); la afirmación (la · sol · fa), una vez, sobre «Esta no.». «...¿A qué?» es la única línea en que la voz de la Copia sube al final.
 - Voces retocadas en `filmEventsMT`: la megafonía va por `megaVozMT` (bocina, letras más largas); Blas bajito, más alto.
 - Medido (no oído): 3883 eventos, 0 errores; de −15,1 a −17,6 LUFS por capítulo; pico máximo 0,65.
+
+### D · `src/50_inicio.js` (un pétalo, títulos, pan de ayer)
+El agente se paró por límite de uso en la revisión final; la terminó la integración: barrido de 0 a 159 s sin errores y hojas de contacto de las tres escenas leídas enteras. Cómo quedan para el empalme:
+- **El prólogo** acaba en la calle de Rejilla, con el siete saliendo y el avión en la ventanilla; en la planta 100 el vaso sigue **en la mesa**, con el clavel mustio (≈ .55), dos pétalos de menos y dos caídos junto al vaso; Blas, en su caja (`MTV.CIEN.caja`) con el café; la Copia, junto al canto de la mesa.
+- **Los títulos**: `circularPantMT` con `titulo: ['SIN TIEMPO PARA', 'MARCHITARSE']` y un pétalo que cae y se queda: el cartel es su espejo.
+- **Pan de ayer**: los sitios de `MTV.PLAZA`; los planos cortos de Ramiro, delante del banco de la plaza; el corte del tallo, en un inserto muy corto (¡clic!).
+- Ayudas con prefijo `pro…MT`, `tit…MT`, `pan…MT` (p. ej. `proSonMT(escena, clave, reserva)`: un instante de `SON_MT` o el de reserva).
