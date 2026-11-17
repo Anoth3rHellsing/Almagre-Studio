@@ -148,3 +148,31 @@ La cabecera del archivo lleva las firmas con un ejemplo de cada una. En el mundo
   - `notaPantMT(t, { de: 'rosa' | 'carmen', t0, a, velo })`; `avionPantMT(t, { cara: 'preguntas' | 'gracias', escribe, plastico, boli, firma, sello })`; `fundaPantMT(t, { n, etiqueta, t0, velo })` (`n` con decimales: el siguiente pétalo entra).
   - **`circularPantMT(t, o)`** → la caja más `{ firma, punta, u }`: `titulo` (cadena o lista de líneas: no se parte sola), `cabecera` (texto, o `false`), `numero`, `cuerpo` (`[]` quita la letra pequeña), `pie`, `tacha { t0, palabra, dur }`, `encima { t0, txt, ts }`, `anade { t0, txt, dur, y, px }` (por defecto roza la letra pequeña: súbele o bájale `y`), `firma { t0, txt, dur }`, `sello { t0, txt, col, sub, x, y, w, rot }`, `pendiente`, `petalo` (t0 o `{ t0, dur, en, rot }`), `boli: false`, `fondo`, `plastico: false`. Los tres usos: inserto `{ pendiente: true, tacha: { t0, palabra: 'CONSERVACIÓN' }, encima: { txt: 'RIEGO', ts }, anade: { t0, txt: 'TODOS LOS DÍAS. A LAS SEIS.' }, firma: { t0, dur }, sello: { t0 } }`; títulos `{ fondo: true, cabecera: 'RAMIRO LAGOS EN', titulo: ['SIN TIEMPO PARA', 'MARCHITARSE'], cuerpo: [], sello: {…}, petalo: t1, boli: false }`; cartel `{ fondo: true, cabecera: false, titulo: 'RAMIRO LAGOS VOLVERÁ', cuerpo: [], sello: { t0 }, anade: { t0, txt: '(a las diez de la noche)' }, pie: 'SIN TIEMPO PARA MARCHITARSE · ALMAGRE STUDIOS' }`.
 - Coste: `plazaMT` +1…3 ms sobre la plaza; `vasoMT` fino 1,2 ms; `fuenteMT` 2,5; los insertos, 3–7; la circular a pantalla completa, 8–11.
+
+### A · `src/10_becario.js` (Blas y la Copia) — hojas en `dist/capturas/a_*.jpg`, prueba en `dist/a_prueba.js`
+La cabecera del archivo documenta cada opción.
+- **`blasMT(put_, t, f, x, z, o)`** → `{ x, y, mano, flor, florEsquina, nariz, boca, cabeza, cabo, cosa }` (todo `[x, y, z]` de mundo; `mano`: donde apoya lo que lleva: la boca del vaso que lleva es `mano` + 12 cm; `cabo`: el del clavel que lleva, o `null`; `cosa`: lo que devuelve `vasoMT` y compañía). **Sin `flip` mira a la izquierda; con `flip`, a la derecha.** Habla y parpadea solo. Opciones: `y`, `flip`, `zs`, `a`, `k`, `anda`, `salta`, `florEsquina` 0…1, `aprieta`, `tocaFlor`, `lleva: 'cafe' | 'vaso' | 'clavel' | 'fuente' | 'avion' | 'torrija' | 'cajas'`, `llevaO`, `alza` 0…1, `alzaDx`, `lado` (1 delante, −1 detrás, bajo la flor), `vapor`, `vaporA: 'flor' | [x, y, z]` (el vapor se va a la esquina de la funda), `escribe`, `come`, `muerde` 0…1 (se lleva a la boca lo que tiene; el mordisco, en .5), `huele`, `duerme` (`zzz: false`), `sentado`, `capa`.
+  ```js
+  blasMT(put_, t, { wide: true }, bx, bz, { y: MTV.CIEN.altoCaja, flip: true, lleva: 'cafe', vapor: 1, lado: -1, alza: .12, vaporA: 'flor', florEsquina: esq, aprieta: ap });
+  blasMT(put_, t, {}, x, z, { y: 62, flip: true, lleva: 'vaso', alza: 1, llevaO: { nivel: .09, mustio: .55 } });
+  blasMT(put_, t, {}, x, z, { lleva: 'fuente', alza: 1, anda: 1, llevaO: { n: 6, pano: 0 } });
+  blasMT(put_, t, {}, x, z, { lleva: 'torrija', muerde: u, come: 1, llevaO: { mordida: 1 } });
+  blasMT(put_, t, {}, x, z, { flip: true, huele: u });      blasMT(put_, t, {}, x, z, { duerme: 1, sentado: 1 });
+  ```
+- **`copiaMT(put_, t, x, z, o)`** → lo de `copiaCV` más `{ filo, gotea, entra, sale }`. Pasa todas las opciones de `copiaCV`. `endereza` 0…1 + `hasta: [x, y, z]` (se echa atrás, sale, tac en .5, empuja, vuelve; sube unos 45 cm en el aire para llegar a la mesa: se lee como un salto; mejor en plano medio o corto); `corta` 0…1 + `en: [x, y, z]` (de canto, sube vencida 45° y baja la esquina: ¡tac! en .5); **`canal` 0…1** (de 0 a .6 se inclina 25° sobre su esquina de abajo; de .6 a 1 corre el agua; `caudal` aparte; `vaso: [x, y, z]`: dónde cae el hilo; **que llegue a tacs y se incline ya quieta**); `mojada` 0…1 (se ve desde plano medio); `atras` 0…1 (el tac en .5; deja `atras: 1` para que no vuelva); `capa`.
+  ```js
+  copiaMT(put_, t, cx, cz, { endereza: u, hasta: [florX, florY, cz] });
+  const RB = blasMT(put_, t, {}, bx, bz, { flip: true, lleva: 'clavel' });
+  copiaMT(put_, t, cx, cz, { corta: u, en: [RB.cabo[0] + .6, RB.cabo[1] + 3.6, RB.cabo[2]] });
+  copiaMT(put_, t, cx, cz, { flip: false, canal: cn, vaso: [vx, 11.5, vz], mojada: .5 });
+  ```
+- **`copiaCanalMT(x, z, { flip, canal })`** → `{ entra, gotea, pivote, rot, lado, caudal }`, sin dibujar: para pasarle a `treintaMT` el `ventana.hasta` antes de pintar:
+  ```js
+  const G = copiaCanalMT(cx, cz, { flip: false, canal: cn });
+  treintaMT(t, { ventana: { esquina: 1, chorro: 1, ...(cn >= .6 ? { hasta: G.entra } : {}) }, items, color });
+  ```
+- **El canalón**: el agua corre pegada al **canto de arriba**: entra por la esquina alta y sale por la otra esquina de arriba, que queda a 52 cm, y de ahí cae el hilo al vaso. **Sitios** (ya en `MTV.TREINTA`): la Copia en `copiaBajo` (−654, 968) con `flip: false`, el vaso en (−601.5, 963).
+- **El color sobre el gris**: `blasMT` y `copiaMT` aceptan **`capa`**: sin darla pintan todo; `'color'` pinta solo lo que va en color (el agua del canalón y, de lo que lleva Blas, el vaso, el clavel, la fuente y la torrija); `'gris'`, todo menos eso. **Receta: la misma llamada dos veces, en `items` tal cual y en `color` con `capa: 'color'`.**
+- **`aguaMT(t, { nivel, x, y, px, a, t0, ritmo: [t0, 'TXT', 'ambar'?], lleno: t1, pulsos: [t…], barra })`**: `pulsos` hace latir el número con cada gota. Ej.: `aguaMT(t, { t0: S.vaso, nivel: .09, x: .06, y: .3, ritmo: [S.ritmo, 'A ESTE RITMO: JUEVES'] })`.
+- **`quererMT(t, { defs: [[t0, 'TXT', { duda, tacha, firme, tono }]…], x, y, px, a, titulo, marco, cursor })`**: `duda`: `true`, `t` o `[t0, t1]`; `tacha: t1`; `firme: t2` borra las interrogaciones. Ej.: `quererMT(t, { defs: [[-99, '¿ACORDARSE?'], [-99, '¿DIBUJAR?'], [-99, '¿AGACHAR?'], [-99, 'ENDEREZAR'], [-99, '¿CONSERVAR?', { tacha: tT }], [-99, '¿REGAR?', { firme: tF }]] })`.
+- Flojo: los brazos de Blas son inventados (en plano muy corto, un brazo que cruza el pecho parece un listón); `aprieta`/`tocaFlor` usan la mano de detrás; `sentado` cambia de golpe hacia .8.
