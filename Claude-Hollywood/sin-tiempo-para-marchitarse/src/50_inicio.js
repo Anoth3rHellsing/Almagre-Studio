@@ -118,13 +118,13 @@ function proSalaMT(t, o) { const M = CLB.MESA, V = MTV.CIEN, [vx, vz] = V.vasoMe
 function proCienMT(t, S, T) { const Q = PRO_MT, V = MTV.CIEN, M = CLB.MESA, top = -M.top, by = V.altoCaja ?? 34, bx = V.caja[0] + Q.BLAS[0], bz = V.caja[1] + Q.BLAS[1], [vx, vz] = V.vasoMesa, cx = vx + Q.COP[0], cz = vz + Q.COP[1], tInt = S.cien + 2.5;
   /* ----- las cámaras ----- */
   const C = { gen: cEnc(410, 760, 1.4, -92, 60, 168, -150), tres: cEncXCB(405, 690, 3.3, -38, 150, 405, 170, -82), vaso: cEncXCB(vx - 4, vz, 11.5, M.top - 13, 120, vx - 4, vz - 190, M.top - 62),
-    gag: cEncXCB(vx + 14, vz, 13, M.top - 17, 124, vx + 14, vz - 200, M.top - 62), blasM: cEncXCB(bx + 8, bz, 6.8, -(by + 24), 175, bx + 8, bz - 400, -(by + 46)), blasC: cEncXCB(bx + 2, bz, 10, -(by + 34), 170, bx + 2, bz - 380, -(by + 52)),
+    gag: cEncXCB(vx + 14, vz, 13, M.top - 17, 124, vx + 14, vz - 200, M.top - 62), blasM: cEncXCB(bx + 6, bz, 6.6, -(by + 24), 175, bx + 6, bz - 400, -(by + 46)), blasC: cEncXCB(bx + 2, bz, 10, -(by + 34), 170, bx + 2, bz - 380, -(by + 52)),
     blasE: cEncXCB(bx, bz, 9.6, -(by + 30), 190, bx, bz - 390, -(by + 50)), tic: cEncXCB(bx - 6, bz, 13.5, -(by + 42), 160, bx - 6, bz - 360, -(by + 54)), copM: cEncXCB(cx - 46, cz, 5.6, -28, 170, cx + 12, cz - 360, -46),
     dosBV: cEncXCB((bx + vx) / 2 + 24, 672, 5.2, -66, 150, (bx + vx) / 2 + 24, 250, -92), mesa: cEncXCB(M.x + 45, M.z - 50, 10.5, M.top - 14, 235, M.x + 45, M.z - 320, M.top - 70) };
   const tDos = Math.max(T.aprieta + .5, T.tacAtras - .45), tEsc = S.avion - .08, tAv = T.escribe[0] + .2, tAvFin = S.triplicado + 1.9;
-  const P = proCorteMT(t, [[tInt, 'gen', 1.06], [S.una - .2, 'tres', 1.04], [S.petalo - .08, 'vaso', 1.05], [S.derecho - .12, 'blasM', 1.03], [S.endereza - .1, 'gag', 1.03], [S.ya - .1, 'blasM', 1.03], [S.circular - .12, 'tres', 1.03],
-    [S.p431 - .14, 'blasM', 1.04], [S.nocambia - .12, 'copM', 1.06], [S.nimarchita - .12, 'vaso', 1.03], [S.flor - .1, 'blasC', 1.06], [S.tic - .1, 'tic', 1.04], [tDos, 'tres', 1.03], [S.p432 - .14, 'blasM', 1.04],
-    [S.espera - .12, 'mesa', 1.04], [S.p433 - .12, 'dosBV', 1.04], [S.noconsta - .12, 'copM', 1.05], [S.letrero - .1, 'vaso', 1.04], [S.fuera - .12, 'blasM', 1.03], [tEsc, 'blasE', 1.07]]);
+  const P = proCorteMT(t, [[tInt, 'gen', 1.06], [S.una - .2, 'tres', 1.04], [S.petalo - .08, 'vaso', 1.05], [S.derecho - .12, 'blasM', 1], [S.endereza - .1, 'gag', 1.03], [S.ya - .1, 'blasM', 1], [S.circular - .12, 'tres', 1.03],
+    [S.p431 - .14, 'blasM', 1], [S.nocambia - .12, 'copM', 1.06], [S.nimarchita - .12, 'vaso', 1.03], [S.flor - .1, 'blasC', 1.06], [S.tic - .1, 'tic', 1.04], [tDos, 'tres', 1.03], [S.p432 - .14, 'blasM', 1],
+    [S.espera - .12, 'mesa', 1.04], [S.p433 - .12, 'dosBV', 1.04], [S.noconsta - .12, 'copM', 1.05], [S.letrero - .1, 'vaso', 1.04], [S.fuera - .12, 'blasM', 1], [tEsc, 'blasE', 1.07]]);
   camSet(proCamMT(t, P, C)); fill('#000');
   /* ----- el clavel: mustio; la Copia lo endereza (tac), aguanta… y se vuelve a vencer, un poco más; y otra vez ----- */
   let end = 0, cabeceo = 0, uEnd = 0;
@@ -148,7 +148,7 @@ function proCienMT(t, S, T) { const Q = PRO_MT, V = MTV.CIEN, M = CLB.MESA, top 
   }, fx = () => { if (enVaso) return; const c = PJ(cx - 4, -30, cz), sc = PS(cz); LGT(c[0], c[1], Math.min(300, 62 * sc), '210,220,255', .26 * Math.min(1, 2.4 / sc)); const b = PJ(bx, -(by + 28), bz), sb = PS(bz); LGT(b[0], b[1], Math.min(280, 74 * sb), '255,236,200', .36 * Math.min(1, 2.4 / sb)); };
   proSalaMT(t, { clavel: { mustio, endereza: clamp(end), petalos: t >= T.petalo ? 2 : 1, enMesa: caido ? 2 : 1, enMesa0: 1 }, petalo: T.petalo, suelo: T.suelo, fino: enVaso, items, fx });
   /* el ascensor (fuera de cuadro, a la izquierda): ¡ding! */
-  if (t >= T.ascensor && t < T.ascensor + .5 && t < S.bus) ono('¡ding!', t, T.ascensor, bx - 34, by + 66, bz, '#e8e8f0', .5);
+  if (t >= T.ascensor && t < T.ascensor + .5 && t < S.bus) ono('¡ding!', t, T.ascensor, bx - 56, by + 22, bz, '#e8e8f0', .5);
   postFx(t, typeof TONO_MT !== 'undefined' && TONO_MT.cien ? TONO_MT.cien : { tone: [222, 220, 234], vig: .66 });
   /* ----- los insertos ----- */
   /* la circular n.º 4: pendiente de firma */
