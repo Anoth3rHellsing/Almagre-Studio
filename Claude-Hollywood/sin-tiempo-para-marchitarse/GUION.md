@@ -52,6 +52,20 @@ Reutilizados: la planta 100; la Torre y la calle de Rejilla con la parada del si
 - **El silencio**: antes de «...¿A qué?», nada: la sala y una gota en el vaso.
 - Almagre suena a plaza: gorriones, la fuente, y el tema de Ramiro muy bajito cuando dice «Yo lo llevo».
 
+## Lo que cambió al producir
+- **Rejilla va en gris y solo tiene color lo que cambia**: el clavel y sus pétalos, las torrijas y su paño, el agua de lluvia que entra, el piloto de la cafetera y el letrero ámbar del siete. Cada decorado pinta en gris y repinta encima lo que va en color; lo que lleva Blas en la mano se pinta dos veces.
+- **El prólogo hace un gag del clavel**: la Copia lo endereza dos veces con la esquina y las dos se vuelve a vencer.
+- **La circular n.º 4 es la misma pieza para todo**: el inserto que se corrige y se firma, los títulos (con un pétalo que cae encima) y el cartel (con una gota que cae encima).
+- **Como la mesa de Dirección mide más que los dos**, Blas baja el vaso de un salto, y desde las dos de la mañana todo pasa en la moqueta.
+- **La Copia empieza a devolver la torrija empujándola con la esquina, como el buñuelo de Carnaval, y se para.**
+- **El corte del tallo se ve dos veces**: en Almagre, Carmen con unas tijeras (¡clic!); en Rejilla, la Copia de canto como una cuchilla (¡tac!), y un plano a 28 unidades por centímetro del cabo en bies.
+- **Las gotas son el reloj**: la primera se forma en la marca y tarda casi dos segundos en caer. Cuando Blas deja el vaso en el suelo, siguen cayendo, ya sobre las cajas.
+- **El canalón**: el agua le entra a la Copia por una esquina de arriba, le corre por el canto y sale por la otra, de donde cae el hilo al vaso.
+- **La entrada de la lluvia es el corte de sonido del episodio**: de lluvia sorda detrás del plástico a lluvia clara dentro; el hilo musical se corta y no vuelve.
+- **Antes de «...¿A qué?» todo se queda congelado**: solo se mueven el cursor del letrero y una gota que le cae a la Copia de la esquina al vaso. Es la única línea en que su voz sube al final.
+- **La megafonía suena por bocina**, con las letras más largas que en los episodios anteriores.
+- **El siete se ha ido de la plaza** cuando Ramiro se sienta a esperar: la parada, vacía, a las diez de la mañana.
+
 ## Para el futuro
 - La Copia sigue de jefa; la orden, sin firmar. Ha firmado una circular que no conserva nada, se ha mojado y ha hecho una pregunta.
 - En Rejilla hay una ventana con la esquina levantada, un clavel al que se riega a las seis y, desde el miércoles, una maceta.
