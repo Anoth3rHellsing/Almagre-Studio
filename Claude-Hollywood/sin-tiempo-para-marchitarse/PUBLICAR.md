@@ -46,3 +46,6 @@ Las miniaturas salen de `sin-tiempo-para-marchitarse-miniaturas/` (`python build
 > Animación y música hechas solo con código: un HTML, Canvas y WebAudio.
 >
 > #RamiroLagos #AlmagreStudios #Shorts #PixelArt #Animación #Lluvia
+
+## Cómo se renderizó
+A 60 fps son 33 463 fotogramas, en una sola tarea (`--fps 60 --jobs 3`, 36 minutos en la máquina de la sesión, sin GPU). El MP4 del episodio pesa 309 MB y salió a −16,8 LUFS con un pico real de −2,9 dBFS; el short (3808 fotogramas, 27 MB, 8 minutos), a −15,8 LUFS y −3,5 dBFS. Ninguno necesitó retocar el audio. **Un render cada vez**: el primero del episodio se cayó a dos tercios porque se lanzó el del short a la vez y la máquina se quedó sin memoria.
