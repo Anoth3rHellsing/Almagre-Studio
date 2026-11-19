@@ -66,6 +66,9 @@ Reutilizados: la planta 100; la Torre y la calle de Rejilla con la parada del si
 - **La megafonía suena por bocina**, con las letras más largas que en los episodios anteriores.
 - **El siete se ha ido de la plaza** cuando Ramiro se sienta a esperar: la parada, vacía, a las diez de la mañana.
 
+## El short
+**«Una fotocopia no se moja»** (`../sin-tiempo-para-marchitarse-short/`, vertical, 1:03). El gancho: el clavel mustio en su vaso casi vacío, sobre gris, con la lluvia detrás y un pétalo que cae: «SU CLAVEL SE MARCHITA…» · «Y EN SU CIUDAD NO ENTRA NI UNA GOTA». Después, dos tramos de la película con su sonido exacto: **la planta 30** («Todo lo plastificado tiene una esquina. ...No debí decirlo.», el café, ¡TIC!, entra la lluvia, «¡El vaso! ¡No llego!», «Aviso a Dirección. Una copia no se moja.», tac, tac, tac, «Yo me mojo.», «Para eso sí.») y **el epílogo** («...Huele.», el silencio, «...¿A qué?», «Pregunta de Dirección. Primera registrada.», «No lo sé. ...A lunes.»). Cartel con Blas, la Copia y el clavel. No enseña Almagre ni la circular.
+
 ## Para el futuro
 - La Copia sigue de jefa; la orden, sin firmar. Ha firmado una circular que no conserva nada, se ha mojado y ha hecho una pregunta.
 - En Rejilla hay una ventana con la esquina levantada, un clavel al que se riega a las seis y, desde el miércoles, una maceta.

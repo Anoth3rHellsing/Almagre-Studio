@@ -1,0 +1,18 @@
+<title>Sin tiempo para marchitarse · miniaturas</title>
+<meta name="description" content="Las miniaturas del episodio y del short de Sin tiempo para marchitarse, dibujadas con el motor de la película.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Caveat:wght@600;700&family=Josefin+Sans:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root { color-scheme: dark; --bg: #06090f; --fg: #f3ead6; --accent: #f2c14e; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--fg); font-family: "Space Mono", ui-monospace, monospace; }
+/* a pantalla completa: el lienzo mide lo que la ventana (1920×1080 para el episodio, 1080×1920 para el short) */
+.stage { position: relative; width: 100vw; height: 100vh; }
+canvas { display: block; width: 100%; height: 100%; background: #000; }
+#play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 16px "Space Mono", monospace; color: #fff; background: #000; border: 4px solid #fff; padding: 12px 22px; }
+.prog, .hint { display: none; }
+</style>
+<!--BODY-->
+<div class="stage" id="stage"><canvas id="cv" aria-label="Miniatura de Sin tiempo para marchitarse"></canvas><button id="play" type="button">Preparando…</button><div class="prog"><div id="bar"></div><div id="chap"></div></div><div class="hint"></div></div>
+<script>
+/*__JS__*/
+</script>
