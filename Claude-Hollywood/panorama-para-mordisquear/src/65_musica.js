@@ -221,7 +221,7 @@ function sonDespiertaMQ(at, v = 1) { noiseHit(at, .14, { type: 'bandpass', f: 70
    MQTTL · lluvia · zumbido (el clac del transformador: desde ahí zumba) · neon [23] (cada letra de PANORAMA PARA MORDISQUEAR, sin espacios: el tic del cebador)
      · tartamudea (la Q, otra vez, 0,5 s antes del golpe) · golpe (el saxo: «sol · si♭ · do», el acorde y el bajo) · tema [de, a] (las escobillas entran en
      `de`; el contrabajo, un compás antes del golpe).
-   MQDIEZ · campanas [10] · bus (al ralentí) · busPara (se apaga) · baja (el escalón) · maleta [3] (escalón, escalón, suelo) · arrastra [de, a] · sienta (se sube
+   MQDIEZ · campanas [10] · bus (al ralentí) · busPuerta (se cierra) · busSale (arranca y se va) · baja (el escalón) · maleta [3] (escalón, escalón, suelo) · arrastra [de, a] · sienta (se sube
      al banco) · husmea [3] (el hocico: snif, snif, snif) · narra · minutero (Ramiro mira la torre: clonc) · crunch1 · mastica [6].
    MQONCE · campanas [11] (la primera grave; las demás, alejándose) · llave · cerrojo · persiana [de, a] (sube) · polvo · cabecea (el bostezo) · ronca, roncas [t…] ·
      narra · crunch2 · mastica [6] · despierta · brocha [t…] (cada pincelada: B, A, R).
@@ -253,7 +253,7 @@ const SON_MQ = (() => { const r2 = r2SonMQ, T = TEMASON_MQ, q = T.q, cp = 4 * q,
   const MQTTL_ = { lluvia: TT.A, zumbido: r2(TT.A + .7), neon: neonT, tartamudea: r2(golpeT - .5), golpe: golpeT, tema: [r2(golpeT - 6 * q), r2(TT.END - .2)] };
   /* LAS DIEZ */
   const D = MQDIEZ, crunch1 = r2(D.nibble1 + 1.1), bajaD = r2(D.baja + .55), sientaD = r2(D.sienta + 1.5);
-  const MQDIEZ_ = { campanas: cada(D.A + .45, 10, .82), bus: r2(D.A + .1), busPara: r2(D.baja + 2.3), baja: bajaD, maleta: mas(bajaD, [-.05, .4, .95]), arrastra: [r2(bajaD + 1.1), r2(D.local + 1.5)], sienta: sientaD,
+  const MQDIEZ_ = { campanas: cada(D.A + .45, 10, .82), bus: r2(D.A + .1), busPuerta: r2(D.local - .3), busSale: r2(D.local + .2), baja: bajaD, maleta: mas(bajaD, [-.05, .4, .95]), arrastra: [r2(bajaD + 1.1), r2(D.local + 1.5)], sienta: sientaD,
     husmea: mas(D.mira, [.6, .78, .96]), narra: narraDe(D, ['llegue', 'unpato', 'reconoci', 'tierna']), minutero: r2(D.nibble1 + .25), crunch1, mastica: cada(crunch1 + .25, 6, .2) };
   /* LAS ONCE */
   const O = MQONCE, crunch2 = r2(O.nibble2 + .9), desp = r2(O.despierta + .15), roncas = []; for (let t = O.cabecea + 2.0; t < desp - .9; t += 2.6) roncas.push(r2(t));
@@ -324,7 +324,7 @@ function filmEventsMQ() {
     for (const [s, n, d] of T.mel.slice(0, 3)) { const t = g + s * q / 3, dur = s === 5 ? e1 - t - .1 : d * q / 3 * .95; at(t, a => musSaxMQ(n, a, dur, .9, { cae: s === 5 })); } }
   /* LAS DIEZ: la plaza (gorriones, la fuente: lechos), las diez en la torre, el siete al ralentí que se apaga; la maleta; el banco; el hocico; el minutero; ¡crunch! */
   gorriones(MQDIEZ.A + .3, MQDIEZ.END - .4, 1.6); sonCampanadasMQ(E, D.campanas, 1, { lejos0: .15, lejos1: .4 });
-  at(D.bus, a => sonBusCV(a, D.busPara - D.bus + .6, .32)); at(D.busPara, a => { sonFrenaMT(a, .45); noiseHit(a + .2, .6, { type: 'lowpass', f: 300, vol: .04, brown: true }); });
+  at(D.bus, a => sonBusCV(a, D.busSale - D.bus + 4, .32, { sale: D.busSale - D.bus })); at(D.busPuerta, a => puertaBusJ(a, .45));
   D.maleta.forEach((t, k) => at(t, a => sonMaletaMQ(a, .8 - .1 * k))); at(D.arrastra[0], a => sonArrastraMQ(a, D.arrastra[1] - D.arrastra[0], .45, 7));
   at(D.sienta, a => { sonMaletaMQ(a - .5, .45); creak(a, .35); cloth(a + .05, .3, .35); }); D.husmea.forEach(t => at(t, a => sonSnifMT(a, .45, .1)));
   at(D.minutero, a => sonMinuteroMQ(a, 1)); at(D.crunch1, a => sonCrunchMQ(a, 1, 1)); mastica(D.mastica);

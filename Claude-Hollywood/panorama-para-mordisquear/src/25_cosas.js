@@ -272,12 +272,12 @@ function cosBrochaMQ(g, lw, pin, K) { g.fillStyle = 'rgb(170,104,58)'; g.beginPa
   g.fillStyle = 'rgb(186,190,198)'; g.fillRect(-1.9, -12.5, 3.8, 3.2); g.strokeStyle = K; g.strokeRect(-1.9, -12.5, 3.8, 3.2); g.fillStyle = 'rgba(80,84,94,.6)'; g.fillRect(-1.9, -11.3, 3.8, .3);
   g.fillStyle = 'rgb(60,48,40)'; g.beginPath(); g.moveTo(-2, -12.5); g.lineTo(2, -12.5); g.lineTo(1.7, -17); g.quadraticCurveTo(0, -17.8, -1.7, -17); g.closePath(); g.fill(); g.fillStyle = cssc(pin); g.beginPath(); g.moveTo(-1.9, -15); g.lineTo(1.9, -15); g.lineTo(1.7, -17); g.quadraticCurveTo(0, -17.8, -1.7, -17); g.closePath(); g.fill(); }
 function brochaMQ(x, y, z, o = {}) { const k = o.k ?? 1, pin = o.pintura || [244, 236, 214], bote = !!o.bote, rot = o.rot ?? 0, Y = y || 0, hB = 10;
-  const R = { punta: bote ? cosPtMQ(x, Y, z, k, 0, -6) : cosPtMQ(x, Y, z, k, Math.sin(rot) * 17, -Math.cos(rot) * 17) };
+  const R = { punta: bote ? cosPtMQ(x, Y, z, k, 2.2, -hB - 9) : cosPtMQ(x, Y, z, k, Math.sin(rot) * 17, -Math.cos(rot) * 17) };
   cosEnMT(x, Y, z, { ...o, rot: 0 }, (g, u) => { const lw = Math.max(.12, .9 / u), K = 'rgba(30,24,20,.85)';
     if (!bote) { g.rotate(rot); cosBrochaMQ(g, lw, pin, K); return; }
     g.fillStyle = 'rgba(30,22,26,.28)'; g.beginPath(); g.ellipse(.8, .4, 7.6, 1.6, 0, 0, TAU); g.fill();
     /* la pintura, la brocha metida (cabeza abajo) y el bote por delante */ g.fillStyle = cssc(shc(pin, -.08)); g.beginPath(); g.ellipse(0, -hB, 6, 1.2, 0, 0, TAU); g.fill();
-    g.save(); g.translate(1, -hB + 4.5); g.rotate(PI - .22); cosBrochaMQ(g, lw, pin, K); g.restore();
+    g.save(); g.translate(2.2, -hB - 9); g.rotate(PI - .2); cosBrochaMQ(g, lw, pin, K); g.restore();
     const gr = g.createLinearGradient(-6, 0, 6, 0); gr.addColorStop(0, 'rgb(150,154,162)'); gr.addColorStop(.4, 'rgb(220,224,230)'); gr.addColorStop(1, 'rgb(120,124,134)'); g.fillStyle = gr; g.beginPath(); g.moveTo(-6, -hB); g.ellipse(0, -hB, 6, 1.2, 0, PI, 0, true); g.lineTo(6, 0); g.ellipse(0, 0, 6, 1, 0, 0, PI); g.closePath(); g.fill(); g.strokeStyle = K; g.lineWidth = lw; g.stroke();
     g.fillStyle = cssc(pin, .95); g.beginPath(); g.moveTo(-5.9, -hB); g.lineTo(-4.4, -hB + .6); g.lineTo(-4.4, -hB + 3.6); g.quadraticCurveTo(-5.2, -hB + 4.6, -5.9, -hB + 3.4); g.closePath(); g.fill();
     g.fillStyle = 'rgb(200,48,44)'; g.fillRect(-6, -hB * .62, 12, 3); if (u / U > 4) { g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '700 1.5px "Space Mono", monospace'; g.textAlign = 'center'; g.fillText('ESMALTE', 0, -hB * .62 + 2.1, 10); } });
@@ -401,7 +401,7 @@ function cosLetreroMQ(conFirma = true) { const key = conFirma ? 'letrero' : 'let
   return COS_MQ[key] = c; }
 /* EL LETRERO, EN PANTALLA (ver la cabecera) */
 function letreroAgaveMQ(t, o = {}) { const C = cosLetreroMQ(o.firma !== false), R = cosInsMT(t, o, 820, C.height / C.width, -.04); if (R.a <= .01) return R; if (o.velo) cosVeloMT(R.a * cosOpMT(o.velo, .5));
-  cosAbreMT(R); ctx.rotate(Math.sin(t * 1.3) * .01); const u = R.w / C.width; ctx.scale(u, u); ctx.translate(-C.width / 2, -C.height / 2); ctx.globalAlpha = R.a * .4; ctx.fillStyle = 'rgb(8,8,16)'; ctx.fillRect(40, 34, C.width - 50, C.height - 40); ctx.globalAlpha = R.a; ctx.drawImage(C, 0, 0); ctx.restore(); T0(); return R; }
+  cosAbreMT(R); ctx.rotate(Math.sin(t * 1.3) * .01); const u = R.w / C.width; ctx.scale(u, u); ctx.translate(-C.width / 2, -C.height / 2); ctx.globalAlpha = R.a; ctx.shadowColor = 'rgba(8,8,16,.42)'; ctx.shadowOffsetX = 22 * u; ctx.shadowOffsetY = 28 * u; ctx.drawImage(C, 0, 0); ctx.restore(); T0(); return R; }
 
 /* ===================================================================== LOS RECORTES DEL ECO ===================================================================== */
 /* los recortes del corcho, por orden de la serie: [id, titular (| parte la línea), fecha, pie de foto, foto, película] */
