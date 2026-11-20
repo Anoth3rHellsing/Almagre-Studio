@@ -200,7 +200,9 @@ function barNeonLetrasMQ(txt, col = [255, 52, 64]) { const K = BARX_MQ.neon || (
       else { g.fillStyle = 'rgba(70,60,62,.55)'; g.fillText(ch, bx + 2, by + 3); g.fillStyle = 'rgb(206,190,192)'; g.fillText(ch, bx, by); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(0, 0, w, by - px * .5); g.fillStyle = 'rgba(120,100,104,.5)'; g.fillRect(0, by - px * .18, w, px); g.restore(); }
       return c; };
     L.push({ off: mkL(false), on: mkL(true), x: x - pad, w, ch }); }
-  return K[key] = { L, w: W_, h: Hh, px, pad }; }
+  /* la palabra entera encendida, en un solo lienzo (cuando todas lucen del todo se pinta de una vez) */
+  const [oc, og] = barLienzoMQ(W_ + 2 * pad, Hh + 2 * pad); for (const Lt of L) if (Lt) og.drawImage(Lt.on, Lt.x + pad, 0);
+  return K[key] = { L, w: W_, h: Hh, px, pad, todo: oc }; }
 /* cuánto luce cada letra de n en t (0…1): o.neon (0…1 de letras o la lista de instantes de cada una), con su chisporroteo al prender,
    o.parpadeo (todo el letrero se apaga y vuelve, una vez), o.zumba (tiembla) */
 function barNeonLuzMQ(t, i, n, o) { const v = o.neon; let on, t0 = null;
@@ -217,9 +219,11 @@ function barNeonMQ(t, x, h, z, o = {}) { const txt = o.texto ?? 'TEQUILA', col =
   barPlanoMQ(x, z, (g, s) => { if (o.espejo) g.scale(-1, 1); const yb = -h + N.px * .36 * sc;
     /* la regleta negra donde van sujetas las letras, y el transformador */ if (o.marco !== false) { g.fillStyle = 'rgb(26,24,26)'; g.fillRect(-w / 2 - 6, -h - 3, w + 12, 5); g.fillRect(w / 2 + 8, -h - 12, 16, 22); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-w / 2 - 6, -h - 3, w + 12, 1);
       g.strokeStyle = 'rgb(20,20,22)'; g.lineWidth = .8; g.beginPath(); g.moveTo(w / 2 + 16, -h + 10); g.quadraticCurveTo(w / 2 + 20, -h + 40, w / 2 + 34, -h + 60); g.stroke(); }
-    let k = 0; g.imageSmoothingEnabled = true;
-    N.L.forEach((Lt, i) => { if (!Lt) return; const lit = barNeonLuzMQ(t, k, n, o) * kB, X = -w / 2 + Lt.x * sc, Y = yb - (N.pad + N.px * .98) * sc;
-      g.globalAlpha = 1; g.drawImage(Lt.off, X, Y, Lt.w * sc, Lt.off.height * sc);
+    let k = 0; g.imageSmoothingEnabled = true; const luces = N.L.filter(Boolean).map((_, i) => barNeonLuzMQ(t, i, n, o) * kB), Y0 = yb - (N.pad + N.px * .98) * sc;
+    /* todas encendidas del todo y sin chispa: la palabra de una vez (es lo que más se ve: lo barato) */
+    if (luces.every(v => v >= .995) && (ch == null || t - ch > .4)) { g.drawImage(N.todo, -w / 2 - N.pad * sc, Y0, N.todo.width * sc, N.todo.height * sc); return; }
+    N.L.forEach((Lt, i) => { if (!Lt) return; const lit = luces[k], X = -w / 2 + Lt.x * sc, Y = Y0;
+      g.globalAlpha = 1; if (lit < .995) g.drawImage(Lt.off, X, Y, Lt.w * sc, Lt.off.height * sc);
       if (lit > .01) { g.globalAlpha = clamp(lit); g.drawImage(Lt.on, X, Y, Lt.w * sc, Lt.on.height * sc); }
       /* el chisporroteo de la prueba (con todo apagado): saltan chispas de la tercera letra */
       if (ch != null && k === 2 && t - ch < .4) { const e = t - ch, cx = X + Lt.w * sc * .5, cy = Y + (N.pad + N.px * .5) * sc; g.globalAlpha = 1; g.fillStyle = `rgba(255,230,200,${(1 - e / .4)})`;
