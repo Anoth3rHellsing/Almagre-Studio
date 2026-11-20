@@ -86,3 +86,37 @@ MQ_TAG=a MQ_DESDE=100 MQ_HASTA=150 node pruebas/barrido.js .5
 MQ_TAG=c node pruebas/audio.js
 ```
 Si `build.py` falla por un archivo que no es tuyo, espera un minuto y reintenta; no arregles archivos ajenos.
+
+## Notas de la primera tanda (léelas antes de escribir tu escena)
+Todo lo de abajo ya está en `src/` y construye. Las cabeceras de cada archivo traen las firmas con ejemplos: **léelas**. Las hojas de prueba de cada agente están en `dist/capturas/` (`a_*`, `b_*`, `h_*`, `d_hoja_*`); míralas para saber cómo se ven las cosas.
+
+### A · `src/10_tequila.js`
+- **`tequilaMQ(put_, t, f, x, z, o)`** → `{ x, y, boca, nariz, pata, pata2, cabeza, oreja, cuerpo, maleta, vaso, brocha, pose }` (posiciones `[x, y, z]` de mundo). **Sin `flip` mira a la izquierda.** Caras `f`: `tq` (de serie), `blink`, `happy`, `sad`, `wide`, `blush`; habla solo (`hablaTP('tequila')`).
+- Opciones: `y`, `sentado` (pan de molde), `anda` 0…1 (+ `paso`, `alto`, `fase`), `mordisquea` 0…1 (la hoja va en `R.boca`), `mastica` 0…1, `orejas` −1…1, `maleta: 'boca' | 'arrastra'`, `escalera: true | { alto: 64 }` con `lleva: 'brocha' | 'neon' | 'lamas'` y `pinta` 0…1, `erguido`, `seca` 0…1, `desliza` 0…1 (el vaso lo pinta la escena), `delantal`, `mojado` 0…1.
+- **Capa de color** (como `blasMT`): sin `capa`, todo; `'color'`, solo lo que va en color; `'gris'`, lo demás. En Rejilla: en `items` tal cual y otra vez en `color` con `capa: 'color'`. **En el bar** (gris) va en `items` y, en `color`, con `{ capa: 'color', enColor: ['vaso'] }` (si no, se pinta en color por encima de la barra).
+- **En el banco:** `tequilaMQ(put_, t, f, MQV.PARADA.tequila[0], MQV.PARADA.tequila[1] - .5, { y: 34, sentado: 1 })`. **Detrás de la barra:** `{ y: R.tequila[1] }` con `R = barMQ(...)` (la tarima de B, a 72: asoman las patas y el vaso; B lo probó así).
+- **`ramiroMQ(put_, t, x, z, o)`** (= `ramiroCV` + `{ ojo, pico, vaso, tartera, cabeza }`): `banco` (y 34), `taburete` (y 62), `duerme` 0…1 (+ `zzz: false`), `guardia` (+ `mira: 'delante'`), `escondido: true | alto` (36 para la papelera de la plaza; `asoma` 0…1), `come` (+ `tartera: [x, y, z] | false`), `vaso` (+ `bebe` 0…1).
+- La voz (`ELENCO.tequila.voz`) ya es grave y lenta: no la toques.
+
+### B · `src/20_bar.js`
+- **La casa del bar está en (1590, 840)**, detrás de donde para el siete (si el siete está parado, tapa el bajo; el neón asoma por encima). `MQV.BAR` y `MQV.DENTRO` ya están corregidos en `30_comun.js`; lo exacto, en `BAR_MQ.casa` y `BAR_MQ.dentro`.
+- **`plazaMQ(t, o)`** → `{ local: { puerta, escaparate, neon, escalera, brocha, acera, fachada, estado }, parada: { poste, bus, puerta }, banco, sitios, hora }`. `o.hora` 10…22 (decimales valen; el reloj de la torre la marca), `o.local` (estado u objeto de `localMQ`), `o.bus`, `o.banco`, `o.puesto`, `o.gente`, `o.items(put_, t)`, `o.fx`, `o.emite: false` (si alguien se pone delante del escaparate de noche). Después: `postFx(t, tonoPlazaMQ(hora))`.
+- **`localMQ`** (vía `o.local`): `estado: 'vacio' → 'persiana' → 'pintado' → 'lamas' → 'neon'` (lo anterior se da por hecho); cada paso, suelto, con 0…1 o `[t0, t1]`: `persiana`, `pintado` (`R.local.brocha` es la punta), `lamas`; el neón: `letrero` 0…1, `neon` (0…1 o los instantes por letra de `SON_MQ`), `parpadeo`, `chispa` (la prueba de las cuatro), `zumba`; `abierta`, `luzDentro`; para el cartel, `texto`, `sub`.
+- **`barNeonMQ(t, x, h, z, o)`**: el letrero suelto, más grande (para el cartel).
+- **`barMQ(t, o)`** → `{ barra, tequila, taburetes, ramiro, recortes, lampara, reloj, piano, ventana, mesas, sillas, tono }`. Pone el gris (`o.gris`, 1; .3 para el paso de la puerta); `o.items(put_, t)` en gris; `o.color(put_, t)` en color, encima; `o.lampara` (0…1 o `[t0]`), `o.lleno` (dos taburetes más y dos mesitas con sillas), `o.bus` (el siete por la ventana), `o.neon`, `o.lamas`, `o.ventilador`, `o.humo`. Después: `postFx(t, BAR_MQ.tono)`.
+- **Cámaras probadas:** `cEnc(...BAR_MQ.cam.X)`. Plaza: `banco`, `bancoLocal`, `fachada`, `neon`, `escaparate`, `escalera`, `plaza`. Dentro: `general`, `lleno`, `barra`, `ramiro`, `tequila`, `recA` → `recB` (panorámica de los recortes), `lampara`, `reloj`, `ventana`.
+- Coste: plaza 24–38 ms; bar 28–35 ms.
+
+### H · `src/25_cosas.js`
+- **`macetaMQ(x, y, z, o)`**: **sin `hojas` sigue sola la película** (los mordiscos salen de `SON_MQ`: .7 en 96,7 s; .4 en 130,2; .1 y 0 en 177,05 y 178,15). Úsala así salvo que necesites otra cosa. Devuelve `{ top, brote, punta, hojas, migas }` (`punta`: la hoja que toca comerse; ahí va el hocico).
+- `maletaMQ`, `llaveMQ` (`destello: t0`), `tarteraMQ` (`abierta`, `lechuga`), `lechugaMQ` (`hilo: Rg.asa`, `tenso`, `alzada`), **`regaderaMQ(t, x, y, z, o)`** (colgada si `y > 10`: gancho en el respaldo, y 64, z + 11, x ± 52; `cae: t0`, `sobre: [x, 183, z − 6]` = lo alto de la chistera del alcalde), `palomaMQ(t, …)` (`picotea`, `anda`, `vuela: t0`), `escaleraMQ` (alto 150; ordénala por z), `brochaMQ`, **`vasoBarMQ`** (en color; `gas`, `lenteja`, `desliza: { t0, de, a, dur }`), **`agaveMQ`** (en color; `toca: t0`, `letrero`), `trapoMQ`, `pianoMQ`.
+- En pantalla (después de `postFx`): `fichaPantMQ` (7 ms), **`recortesPantMQ(t, { pan, zoom, foco: 'roscon', lamas })`** (6,5 ms; los titulares están en `RECORTES_MQ`), `letreroAgaveMQ` (`firma`).
+
+### C · `src/65_musica.js`
+- `SON_MQ` está completa, con todas las claves del contrato y algunas más; la tabla con sus valores está en el comentario encima de `SON_MQ`. Las que importan a cada escena van en el mensaje de cada agente. **Usa los instantes de `SON_MQ` para lo que suena** (mordiscos, campanas, persiana, vaso, lámpara, regadera…), no las marcas.
+- `lugarMQ(t)`: la música del bar sale sorda en la plaza desde el neón (233,2 s), sube en `puerta` (236,7) y es clara `dentro` (238,4); la lámpara la corta (309,8) y vuelve en `retoma` (348,8).
+- **En `MQDIEZ` el siete se va** (`busPuerta`, `busSale`): en `MQONCE` ya no está.
+
+### D · `src/50_inicio.js` (cómo queda todo al acabar las diez)
+- Ramiro sentado en (1270, 566), mirando a la derecha. La maceta en (1305, 34, 564,5), con `hojas` .7. Tequila sentado en (1340, 34, 566,5), mirando a la izquierda, `mojado` .55. La maleta en el suelo en (1397, 0, 604). La regadera en el suelo en (1212, 0, 556). El siete ya no está. El local, vacío, con la persiana bajada.
+- Los encuadres de dos en el banco: `PLAZA_MT.cam.banco` y los de D (`diezCamMQ`, si te sirven). Las cajas de diálogo se colocan solas.
