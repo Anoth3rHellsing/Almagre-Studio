@@ -169,7 +169,7 @@ SCENES = [
  # EPÍLOGO · Ciudad Rejilla, miércoles a las seis. La planta 100. En la moqueta, el vaso con el clavel, ya un poco más mustio; al lado, la maceta
  #   nueva con el agave. Blas lo toca: pincha. La Copia pasa la barra: su letrero.
  #   cien: el plano · toca: Blas · letrero: PLANTA: DE VERDAD · PINCHA: CONSTA · RIEGO: CUANDO LLUEVA · lluvia: el ventanal
- ('MQEPI', .8, [R('6:00', 'CIUDAD REJILLA · MIÉRCOLES', '#c8d0d8'), P(3.0, 'cien'),
+ ('MQEPI', .8, [R('6:00', 'CIUDAD REJILLA · MIÉRCOLES', '#c8d0d8', 2.4), P(3.0, 'cien'),
    L('megafonia', 'Parte de incidencias: una. Una planta. Viene con nota.', 'megafonia', {}, k='parte'),
    L('megafonia', '«Se riega cuando llueve. Firmado: Tequila.»', 'megafonia', {}, k='nota', hold=.5),
    L('blas', 'Tequila: no consta.', 'bajito', {'nombre': True}, k='noconsta'), P(2.0, 'toca'),

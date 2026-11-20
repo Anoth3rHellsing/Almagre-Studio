@@ -114,4 +114,4 @@ const LABELS = [{"t0": 1.2, "t1": 4.2, "big": "6:30", "small": "CIUDAD REJILLA �
   {"t0": 186.89, "t1": 189.89, "big": "16:00", "small": "ALMAGRE", "col": "#ffe08a"},
   {"t0": 233.42, "t1": 236.42, "big": "18:00", "small": "BAR TEQUILA", "col": "#ff7a6a"},
   {"t0": 303.37, "t1": 306.37, "big": "21:00", "small": "BAR TEQUILA", "col": "#ff7a6a"},
-  {"t0": 372.06, "t1": 375.06, "big": "6:00", "small": "CIUDAD REJILLA · MIÉRCOLES", "col": "#c8d0d8"}];
+  {"t0": 372.06, "t1": 374.46, "big": "6:00", "small": "CIUDAD REJILLA · MIÉRCOLES", "col": "#c8d0d8"}];
