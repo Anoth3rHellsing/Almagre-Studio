@@ -218,8 +218,10 @@ function barNeonLuzMQ(t, i, n, o) { const v = o.neon; let on, t0 = null;
 function barNeonMQ(t, x, h, z, o = {}) { const txt = o.texto ?? 'TEQUILA', col = o.col || [255, 52, 64], N = barNeonLetrasMQ(txt, col), aw = o.ancho ?? 260, ah = o.alto ?? 70, sc = Math.min(aw / N.w, ah / (N.px * .95)), w = N.w * sc, R = { x0: x - w / 2, x1: x + w / 2, h0: h - N.px * .5 * sc, h1: h + N.px * .5 * sc };
   if (!barVeMQ(R.x0 - 40, R.x1 + 40, R.h0 - 40, R.h1 + 40, z)) return R; const n = N.L.filter(Boolean).length, kB = o.k ?? 1, ch = barUltimoMQ(o.chispa, t);
   barPlanoMQ(x, z, (g, s) => { if (o.espejo) g.scale(-1, 1); const yb = -h + N.px * .36 * sc;
-    /* la regleta negra donde van sujetas las letras, y el transformador */ if (o.marco !== false) { g.fillStyle = 'rgb(26,24,26)'; g.fillRect(-w / 2 - 6, -h - 3, w + 12, 5); g.fillRect(w / 2 + 8, -h - 12, 16, 22); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-w / 2 - 6, -h - 3, w + 12, 1);
-      g.strokeStyle = 'rgb(20,20,22)'; g.lineWidth = .8; g.beginPath(); g.moveTo(w / 2 + 16, -h + 10); g.quadraticCurveTo(w / 2 + 20, -h + 40, w / 2 + 34, -h + 60); g.stroke(); }
+    /* la regleta negra donde van sujetas las letras, POR ENCIMA de ellas (nunca cruza la palabra), con sus varillas finas hasta los tubos, y el
+       transformador a la derecha */ if (o.marco !== false) { const yr = yb - N.px * .82 * sc - 5; g.fillStyle = 'rgb(22,20,22)'; g.fillRect(-w / 2 - 4, yr, w + 8, 3); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(-w / 2 - 4, yr, w + 8, .7);
+      g.strokeStyle = 'rgba(22,20,22,.8)'; g.lineWidth = .6; g.beginPath(); for (let i = 0; i <= 5; i++) { const xx = -w / 2 + w * (i + .5) / 6; g.moveTo(xx, yr + 3); g.lineTo(xx, yr + 9); } g.stroke();
+      g.fillStyle = 'rgb(22,20,22)'; g.fillRect(w / 2 + 8, yr - 4, 14, 18); g.strokeStyle = 'rgb(20,20,22)'; g.lineWidth = .8; g.beginPath(); g.moveTo(w / 2 + 15, yr + 14); g.quadraticCurveTo(w / 2 + 20, yr + 44, w / 2 + 34, yr + 64); g.stroke(); }
     let k = 0; g.imageSmoothingEnabled = true; const luces = N.L.filter(Boolean).map((_, i) => barNeonLuzMQ(t, i, n, o) * kB), Y0 = yb - (N.pad + N.px * .98) * sc;
     /* todas encendidas del todo y sin chispa: la palabra de una vez (es lo que más se ve: lo barato) */
     if (luces.every(v => v >= .995) && (ch == null || t - ch > .4)) { g.drawImage(N.todo, -w / 2 - N.pad * sc, Y0, N.todo.width * sc, N.todo.height * sc); return; }
@@ -474,14 +476,15 @@ function barMQ(t, o = {}) { const D = BAR_MQ.dentro, Bb = D.barra, X0 = D.X0, X1
   /* el humo: nubes blandas que se mueven despacio, a varias profundidades */
   if (o.humo !== false && BARX_MQ.humo) for (let i = 0; i < 6; i++) { const z = 520 + i * 70, per = 70 + i * 13, u = (((t / per + hsh(i, 91)) % 1) + 1) % 1, x = lerp(X0 - 200, X1 + 200, u), h = 170 + hsh(i, 92) * 90 + Math.sin(t * .2 + i) * 14;
     put(z - .2, () => { if (z - CAM.z < 40) return; const s = PS(z), p = PJ(x, -h, z), w = (300 + 160 * hsh(i, 93)) * s; ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = (.2 + .1 * hsh(i, 94)) * (1 + .5 * lamp); ctx.drawImage(BARX_MQ.humo, p[0] - w / 2, p[1] - w / 4, w, w / 2); ctx.restore(); }); }
+  /* LAS RAYAS DE LAS LAMAS, fuertes, en la pared del fondo (en la lista: después del fondo y del aparador, antes de Tequila, la barra y la gente) */
+  const kR = amb * barOpMQ(o.lamas, 1); if (kR > .01) put(Z1 - 30, () => barRayasMQ(t, Z1 - 1, kR, o.ventilador !== false));
   if (o.items) o.items(put, t);
   flush();
   /* la lámpara encendida: el resto del bar se hunde en la sombra y el cono se ve en el aire (luz dura) */
   if (lamp > .01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(4,4,6,${.5 * lamp})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); const [lx, lh, lz] = D.lampara; conoVol({ x: lx, y: -lh + 13, z: lz, r0: 17, rf: 78, yf: -Bb.alto, col: [255, 252, 240], k: lamp, vol: .55 }); }
   lightsComp(0);
-  /* LAS RAYAS DE LAS LAMAS: bandas en diagonal, ancladas a la pared del fondo, que bajan de arriba a la derecha y cruzan la pared, la barra y a
-     quien esté delante (se aplican encima de todo, en luz suave: suben lo claro, dejan lo negro) */
-  if (barOpMQ(o.lamas, 1) > 0) barRayasMQ(t, Z1 - 1, amb * barOpMQ(o.lamas, 1), o.ventilador !== false);
+  /* … y suaves encima de todo, para que crucen la barra y a quien esté delante sin apagarle la cara */
+  if (kR > .01) barRayasMQ(t, Z1 - 1, kR * .3, false);
   if (o.fx) o.fx(t);
   /* el gris de cine negro (y algo más de contraste) */
   if (typeof grisMT === 'function') grisMT(gris);

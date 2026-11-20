@@ -81,7 +81,10 @@
        de una pata. o.firma: false (sin «—Tequila» ni la huella).
    · cosRecortesLienzoMQ() → el lienzo del corcho (3200 × 1800) por si B quiere ponerlo en la pared del mundo (en pequeño: son manchas).
 
-   LO QUE CUESTA: en dist/capturas/h_coste.txt (lo mide dist/h_coste.js, 1280 × 720, sin GPU, mínimos alternando).
+   LO QUE CUESTA (1280 × 720, sin GPU, mínimos alternando; lo mide dist/h_coste.js → dist/capturas/h_coste.txt): macetaMQ, 0,1 ms en el plano
+   del banco y 0,9 de cerca con el mordisco; agaveMQ de cerca, 2; vasoBarMQ, 0,5; regaderaMQ con el agua, 0,5; pianoMQ, 0,4; la utilería menor
+   junta, 1,5; fichaPantMQ, 7 (la funda y los mechones); recortesPantMQ, 6,5 (el corcho es un lienzo de 3200 × 1800 pintado en la carga: se
+   copia un trozo a pantalla completa, más las lamas, el ventilador y el viñeteado); letreroAgaveMQ, 2,7. En la carga: el corcho, 0,17 s; la ficha, 0,01.
    ===================================================================== */
 const COS_MQ = {};
 
