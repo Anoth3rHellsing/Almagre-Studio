@@ -177,7 +177,7 @@ function sceneNueveMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0;
   /* LA LÁMPARA: ¡clic! en `lampara` (barMQ hace el parpadeo); después de «Por eso.» se apaga despacio */
   const lamp = t < T.retoma ? [T.lampara] : 1 - sm(seg(t, T.retoma, T.retoma + 1.4));
   /* TEQUILA: seca (la gente); bajo la lámpara, quieto, con las manos al pecho; las orejas abajo; saca el agave; vuelve a secar al final */
-  const interroga = t >= T.lampara - .4 && t < T.retoma + 1.4, orejas = t < T.orejas ? 0 : t < S.poreso ? -sm(seg(t, T.orejas, T.orejas + .45)) : -1 + sm(seg(t, S.poreso, S.poreso + .6));
+  const interroga = t >= T.lampara - .4 && t < T.retoma + 1.4, orejas = t < T.orejas ? 0 : t < S.poreso ? -.5 * sm(seg(t, T.orejas, T.orejas + .45)) : -.5 + .5 * sm(seg(t, S.poreso, S.poreso + .6));
   const tqX = lerp(D.tequila[0], Q.TEQ, sm(seg(t, T.lampara - 2.2, T.lampara - 1.4))) + (D.tequila[0] - Q.TEQ) * sm(seg(t, T.retoma + 1.4, T.retoma + 2.4));
   const narra = (t >= S.noche - .1 && t < S.nocheE + .1) || (t >= S.buenoscasos - .1 && t < S.buenoscasosE + .1);
   const teqF = { ...(narra ? { talk: false } : {}), wide: t >= T.pincha && t < T.pincha + .8 };
@@ -214,6 +214,10 @@ function sceneNueveMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0;
       if (albaVa && typeof agaveMQ === 'function') agaveMQ(albaR.x + 12, 22, albaR.z - 2, { t, k: .9 });
       if (typeof tequilaMQ === 'function' && !interroga) bar6SinMQ(caja, tz, () => { tequilaMQ((z, f) => f(), t, teqF, tqX, tz, { ...teqO, capa: 'color', enColor: ['vaso'], noMark: true }); });
       if (ram && ram.vaso && conVaso) bar6VasoMQ(ram.vaso[0], ram.vaso[1], ram.vaso[2], { lenteja: true, t, rot: .5 * bebe }); } });
+  /* la confesión: la lámpara le da en la cara a Tequila (una luz suave sobre la cabeza, para que se le lean los ojos y las orejas) */
+  if (interroga && P.n === 'tequila') { const k = sm(seg(t, T.lampara, T.lampara + .3)) * (1 - sm(seg(t, T.retoma, T.retoma + 1.4))), p = toPx(PJ(tqX - 4, -(ty + 30), tz - 2)), r = 46 * PS(tz) * U;
+    if (k > .01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+      gr.addColorStop(0, `rgba(255,255,255,${.42 * k})`); gr.addColorStop(.6, `rgba(255,255,255,${.14 * k})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); ctx.restore(); T0(); } }
   postFx(t, typeof BAR_MQ !== 'undefined' ? BAR_MQ.tono : { tone: [232, 232, 232], vig: .8 });
   fadeTo('#000', 1 - seg(t, S.A, S.A + .8)); fadeTo('#000', seg(t, S.END - 1.2, S.END - .05)); }
 /* el alcalde, todavía mojado de las cuatro: gotas que caen del ala de la chistera y de la banda al suelo, y un charquito bajo la silla */
