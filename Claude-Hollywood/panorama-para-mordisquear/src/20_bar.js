@@ -195,7 +195,7 @@ function barNeonLetrasMQ(txt, col = [255, 52, 64]) { const K = BARX_MQ.neon || (
   for (let i = 0; i < txt.length; i++) { const ch = txt[i], x = mg.measureText(txt.slice(0, i)).width, w = Math.ceil(mg.measureText(ch).width) + 2 * pad; if (ch === ' ') { L.push(null); continue; }
     const mkL = on => { const [c, g] = barLienzoMQ(w, Hh + 2 * pad); g.font = font; g.textBaseline = 'alphabetic'; const bx = pad, by = pad + px * .98;
       if (on) { g.filter = 'blur(14px)'; g.fillStyle = cssc(col, .95); g.fillText(ch, bx, by); g.fillText(ch, bx, by); g.filter = 'blur(5px)'; g.fillStyle = cssc(shc(col, .2), .9); g.fillText(ch, bx, by); g.filter = 'none';
-        g.fillStyle = cssc(shc(col, .25)); g.fillText(ch, bx, by); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,214,214,.42)'; g.translate(-1.5, -2); g.fillText(ch, bx + 3, by + 2); g.restore();
+        g.fillStyle = cssc(shc(col, .08)); g.fillText(ch, bx, by); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,200,200,.3)'; g.translate(-1.5, -2); g.fillText(ch, bx + 3, by + 2); g.restore();
         g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,240,240,.22)'; g.fillRect(0, 0, w, by - px * .42); g.restore(); }
       else { g.fillStyle = 'rgba(70,60,62,.55)'; g.fillText(ch, bx + 2, by + 3); g.fillStyle = 'rgb(206,190,192)'; g.fillText(ch, bx, by); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(0, 0, w, by - px * .5); g.fillStyle = 'rgba(120,100,104,.5)'; g.fillRect(0, by - px * .18, w, px); g.restore(); }
       return c; };
@@ -276,7 +276,7 @@ function localMQ(t, x, z, o = {}) { const C = BAR_MQ.casa, x0 = x - C.ancho / 2,
     /* «BAR» pintado a mano en el cristal: crema con filete rojo; se descubre de izquierda a derecha al pintar (R.brocha: la punta) */
     if (S.pintado > .005) { const bx = (E.lx0 + E.lx1) / 2, by = -(E.h0 + E.h1) / 2 + 14; g.save(); g.font = '700 74px "Caveat", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText('BAR').width, xa = bx - tw / 2 - 4, u = S.pintado, xr = xa + (tw + 8) * u;
       g.beginPath(); g.rect(xa - 6, by - 60, xr - xa + 6, 120); g.clip(); g.lineWidth = 4; g.strokeStyle = 'rgba(170,34,34,.9)'; g.strokeText('BAR', bx, by); g.fillStyle = 'rgb(250,236,196)'; g.fillText('BAR', bx, by);
-      g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(xa, by - 30, tw + 8, 6); g.restore();
+      g.restore();
       g.strokeStyle = 'rgba(250,236,196,.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(xa + 4, by + 30); g.quadraticCurveTo(bx, by + 36, xa + 4 + (tw) * Math.min(1, u * 1.05), by + 30); if (u > .2) g.stroke();
       R.brocha = barBrochaMQ(t, x, z, u); }
     /* LA PUERTA: de madera, con cristal arriba; se abre hacia dentro (bisagra a la derecha) */
