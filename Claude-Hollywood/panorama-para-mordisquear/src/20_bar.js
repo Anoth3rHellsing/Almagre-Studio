@@ -9,7 +9,8 @@
        21 y 22 (noche: farolas, ventanas, el neón). El reloj de la torre marca esa hora. Lleva: la parada del siete con su banco (o.banco:
        [x, z] | false), EL LOCAL en su casa (o.local: el estado, una cadena o el objeto de opciones de localMQ), el puesto de Carmen (o.puesto:
        de serie solo antes de la una), gorriones de día, o.bus ({ x, z, puerta, luces, dentro, v, dir, encima }: el siete; de serie en
-       MQV.PARADA.bus), o.gente (0…1), o.items(put_, t), o.fx(t), o.kiosco, o.wet. Después, la escena: postFx(t, tonoPlazaMQ(o.hora)).
+       MQV.PARADA.bus: con él parado, tapa la planta baja del local y solo asoma el neón), o.gente (0…1), o.items(put_, t), o.fx(t), o.kiosco,
+       o.wet, o.emite (false: de noche no repinta el neón ni la luz de las lamas encima de todo; hazlo si alguien se pone delante del local). Después, la escena: postFx(t, tonoPlazaMQ(o.hora)).
        Ej.: const R = plazaMQ(t, { hora: 11, local: { estado: 'persiana', persiana: SON_MQ.MQONCE.persiana }, items: put_ => { … } });
             postFx(t, tonoPlazaMQ(11));
    · tonoPlazaMQ(hora) → { tone, vig } (para postFx).
@@ -39,7 +40,7 @@
        COLOR después del gris (el vaso, el agave, una cara); su put_ pinta en el acto, por delante de todo lo gris. o.lampara (0…1: la lámpara
        del interrogatorio: un cono de luz dura sobre la barra; o [t0, …]: se enciende en t0 con clic y zumbido), o.lamas (1: las rayas de luz),
        o.ventilador (1), o.humo (1), o.lleno (0…1: dos mesitas con sus sillas y más taburetes, para el pueblo), o.bus (0…1: por la ventana, el
-       siete con las luces encendidas), o.neon (1: el neón de la fachada, del revés, en la ventana; en color), o.fx(t), o.reloj (las 10:00).
+       siete con las luces encendidas), o.neon (1: el neón de la fachada, del revés, en la ventana; en color), o.fx(t). El reloj está siempre parado a las diez.
        Después, la escena: postFx(t, BAR_MQ.tono).
        Ej.: const R = barMQ(t, { lampara: SON_MQ.MQNUEVE.lampara, items: put_ => { tequilaMQ(put_, t, {}, ...R.tequila…) } });
    · BAR_MQ: los sitios y las cámaras probadas (cEnc(...BAR_MQ.cam.general)).
@@ -75,7 +76,7 @@ const BAR_MQ = {
   casa: { x: 1590, z: 840, ancho: 340, fondo: 300, alto: 730 },
   /* (en coordenadas de la casa: lx desde su centro, h altura) */
   esc: { lx0: -146, lx1: 18, h0: 54, h1: 250 }, pue: { lx0: 34, lx1: 132, h0: 0, h1: 250 }, per: { lx0: -154, lx1: 140, h1: 262 }, neonH: [292, 366], neonLx: [-142, 130],
-  dentro: { X0: -600, X1: 560, Z1: 960, TECHO: 300, barra: { x0: -260, x1: 260, z0: 680, z1: 730, alto: 100 }, tarima: 90, tequila: [40, 790],
+  dentro: { X0: -600, X1: 560, Z1: 960, TECHO: 300, barra: { x0: -260, x1: 260, z0: 680, z1: 730, alto: 100 }, tarima: 72, tequila: [40, 790],
     taburetes: [[-170, 640], [-20, 640], [130, 640]], asiento: 62, recortes: { x0: -585, x1: -235, h0: 118, h1: 262 }, botellas: { x0: -190, x1: 230 },
     ventana: { x0: 300, x1: 520, h0: 104, h1: 250 }, reloj: [20, 262], lampara: [-20, 172, 705], piano: { x0: -560, x1: -400, z: 900 }, ventilador: [-40, 600],
     mesas: [[-300, 470], [270, 470]] },
@@ -326,7 +327,7 @@ function barEmiteMQ(t, x, z, o, N, tapado) { const S = barEstadoMQ(t, o), luzD =
    En la pared del fondo, de izquierda a derecha: el corcho de los recortes (x −585…−235, h 118…262) sobre el piano; la botellería con espejo
    (x −190…230) detrás de la barra, con el reloj parado a las diez encima (20, 262); la ventana con lamas (x 300…520, h 104…250), por la que se
    ve la plaza de noche y el neón del revés. La barra, a lo ancho: x −260…260, z 680…730, a 100 de alto; detrás, la tarima de cajas de Tequila
-   (78 de alto, z 760…820). Los taburetes, en z 640 (asiento a 62). El piano, contra el fondo a la izquierda (x −560…−400, z 880…940). En la pared
+   (72 de alto, z 760…820: tequilaMQ con seca o erguido asoma lo justo). Los taburetes, en z 640 (asiento a 62). El piano, contra el fondo a la izquierda (x −560…−400, z 880…940). En la pared
    derecha, la puerta de la calle (z 300…420). La lámpara del interrogatorio cuelga sobre la barra (−20, boca a 172, z 705); el ventilador, del
    techo, en (−40, z 600). Las rayas de las lamas entran en diagonal desde arriba a la derecha y cruzan la pared, la barra y a quien esté delante */
 const BAR_FONDO_MQ = { u0: -600, u1: 560, H: 300 };
