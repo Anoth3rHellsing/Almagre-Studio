@@ -157,7 +157,7 @@ function macetaMQ(x, y, z, o = {}) { const k = o.k ?? 1, Y = y || 0, t = o.t ?? 
     /* las hojas: las que quedan, enteras; las comidas, su muñón con el mordisco */
     for (const id of Object.keys(COS_HOJA_MQ)) { const [f, sg, L0, w0, an0, cv] = COS_HOJA_MQ[id], viva = vivas.includes(id), punta = id[0] === 'T'; if (!viva && (punta || E.i === 0 || !fino)) continue; if (f > top0 + .01) continue;
       const p = cosTalloPtMQ(f, hT, bx, by), tiembla = vanse.includes(id) ? tira * (.3 + .15 * Math.sin(t * 70)) * lado : 0, an = sg * an0 + tiembla + (viva ? Math.sin(t * 1.3 + f * 5) * .025 : 0), L = L0 * (fino ? 1 : 1.12), w = w0 * wk * (viva ? 1 : (fino ? 1 : .8));
-      const M = cosHojaPathMQ(g, p[0], p[1], an, sg * cv, L, w, viva ? null : (fino ? .3 : .2)); g.fillStyle = claro; g.fill(); g.strokeStyle = 'rgba(24,40,30,.85)'; g.lineWidth = olw; g.stroke();
+      const M = cosHojaPathMQ(g, p[0], p[1], an, sg * cv, L, w, viva ? null : pal ? .14 : (fino ? .3 : .2)); g.fillStyle = !viva && pal ? cTalloC : claro; g.fill(); g.strokeStyle = 'rgba(24,40,30,.85)'; g.lineWidth = olw; g.stroke();
       if (viva && fino) { g.strokeStyle = luz; g.lineWidth = .14; g.beginPath(); g.moveTo(p[0], p[1]); const a2 = an + sg * cv * .5; g.quadraticCurveTo(p[0] + Math.sin(an) * L * .5, p[1] - Math.cos(an) * L * .5, p[0] + Math.sin(a2) * L * .9, p[1] - Math.cos(a2) * L * .9); g.stroke(); }
       if (M) { /* el borde del corte, verde claro: se ve que está recién mordido */ g.strokeStyle = herida; g.lineWidth = fino ? .2 : olw; g.beginPath(); M.forEach((q, j) => j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); } }
     g.restore();

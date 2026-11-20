@@ -50,6 +50,15 @@ Reutilizados: la parada de Rejilla bajo la lluvia (`paradaMT`); la Plaza Mayor d
 - **El neón** zumba y chisporrotea al encenderse.
 - Rejilla: la lluvia y el ding-dong de la megafonía.
 
+## Lo que cambió al producir
+- **El local es una casa nueva.** Ningún bajo de las fachadas de la plaza quedaba cerca de la parada (están al fondo), así que el Bar Tequila es una casa de dos plantas nueva, detrás de donde para el siete (`BAR_MQ.casa`, en (1590, 840)). Por eso **el siete se va a las diez**: si se queda, tapa el local vacío.
+- **Los recortes van en la pared del fondo**, no en la de la izquierda: en escorzo no se leían. Son catorce titulares de casos reales de la serie (`RECORTES_MQ`), y el del roscón, dos veces.
+- **El neón**: la regleta que sujeta las letras va por encima (cruzándolas parecía tachado), y los tubos apagados son oscuros (claros, de noche se leían como encendidos).
+- **El palito es un palito**: los muñones de las hojas comidas, en el color del tallo pelado y cortos (verdes, de cerca, parecían hojas pequeñas).
+- **La confesión**: con las orejas bajadas del todo, Tequila se tapaba la cara bajo la lámpara; las baja a medias y la lámpara le da en la cara.
+- **El bar «lleno»** son cuatro vecinos (Carmen, Alba, Rosa y el alcalde, todavía mojado): con más, las mesitas tapaban a los de detrás.
+- **Una papelera nueva** (en la plaza no había ninguna) para que Ramiro se esconda.
+
 ## Para el futuro
 - **El Bar Tequila** queda abierto en la plaza: un escenario fijo para los gags de espía de Ramiro (la barra, el vaso deslizado, el reloj parado a las diez). Tequila se sabe todos sus casos.
 - En Rejilla, la planta 100 tiene un clavel y un agave. «Tequila: no consta.»
