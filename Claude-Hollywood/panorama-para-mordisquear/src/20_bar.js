@@ -198,7 +198,7 @@ function barNeonLetrasMQ(txt, col = [255, 52, 64]) { const K = BARX_MQ.neon || (
       if (on) { g.filter = 'blur(14px)'; g.fillStyle = cssc(col, .95); g.fillText(ch, bx, by); g.fillText(ch, bx, by); g.filter = 'blur(5px)'; g.fillStyle = cssc(shc(col, .2), .9); g.fillText(ch, bx, by); g.filter = 'none';
         g.fillStyle = cssc(shc(col, .08)); g.fillText(ch, bx, by); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,200,200,.3)'; g.translate(-1.5, -2); g.fillText(ch, bx + 3, by + 2); g.restore();
         g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,240,240,.22)'; g.fillRect(0, 0, w, by - px * .42); g.restore(); }
-      else { g.fillStyle = 'rgba(70,60,62,.55)'; g.fillText(ch, bx + 2, by + 3); g.fillStyle = 'rgb(206,190,192)'; g.fillText(ch, bx, by); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(0, 0, w, by - px * .5); g.fillStyle = 'rgba(120,100,104,.5)'; g.fillRect(0, by - px * .18, w, px); g.restore(); }
+      else { g.fillStyle = 'rgba(70,60,62,.55)'; g.fillText(ch, bx + 2, by + 3); g.fillStyle = 'rgb(118,104,108)'; g.fillText(ch, bx, by); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,235,238,.32)'; g.fillRect(0, 0, w, by - px * .5); g.fillStyle = 'rgba(120,100,104,.5)'; g.fillRect(0, by - px * .18, w, px); g.restore(); }
       return c; };
     L.push({ off: mkL(false), on: mkL(true), x: x - pad, w, ch }); }
   /* la palabra entera encendida, en un solo lienzo (cuando todas lucen del todo se pinta de una vez) */
