@@ -198,7 +198,8 @@ function scenePrologoMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 
     if (aT > .01) proTequilaMQ(put_, t, fT, RT.x, zT, capa ? { ...oT, capa } : oT); };
   const conejoColor = () => proSinMQ(cajas, zT, () => conejo((z, f) => f(), 'color'));
   if (typeof paradaMT === 'function') {
-    paradaMT(t, { bus: { puerta, sale, luces: 1, dentro: .62, ...(sale > 0 ? { v: 480 } : {}) }, letrero: '7  ALMAGRE', lluvia: 1, items: put_ => { blas(put_); alba(put_); conejo(put_); }, color: () => conejoColor() });
+    /* (con t < 0, al saltar al principio, los anillos de la lluvia de paradaMT salen con radio negativo: se le da t ≥ 0) */
+    paradaMT(Math.max(0, t), { bus: { puerta, sale, luces: 1, dentro: .62, ...(sale > 0 ? { v: 480 } : {}) }, letrero: '7  ALMAGRE', lluvia: 1, items: put_ => { blas(put_); alba(put_); conejo(put_); }, color: () => conejoColor() });
     /* de cerca, la lluvia también cae por delante del conejo (lo de color se pinta encima de la del decorado) */
     if (P.n === 'tqC' || P.n === 'conejo' || P.n === 'dos' || P.n === 'tq') { if (typeof lluviaTN === 'function') lluviaTN(t, .55, { viento: .18, a: .55 }); }
     postFx(t, typeof TONO_MT !== 'undefined' && TONO_MT.parada ? TONO_MT.parada : { tone: [214, 220, 244], vig: .55 }); }
