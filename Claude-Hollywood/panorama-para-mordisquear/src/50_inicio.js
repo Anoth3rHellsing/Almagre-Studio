@@ -322,7 +322,7 @@ function sceneDiezMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
   /* ----- los planos ----- */
   const PZ = typeof PLAZA_MT !== 'undefined' ? PLAZA_MT.cam : null, ce = (n, d) => PZ && PZ[n] ? cEnc(...PZ[n]) : d;
   const C = { parada: ce('parada', cEnc(1250, 640, 1.6, -80, 60, 100, -140)), puerta: cEncXCB(puertaX + 120, BZ - 40, 2.5, -60, 60, puertaX + 120, 200, -90),
-    local: cEncXCB(LC.x - 50, LC.z, 2.3, -140, -70, 1480, 250, -60), banco: ce('banco', cEnc(1290, 566, 3.2, -44, 80, 150, -110)),
+    local: cEncXCB(LC.x - 20, LC.z, 1.5, -150, 40, LC.x - 260, 1150, -120), banco: ce('banco', cEnc(1290, 566, 3.2, -44, 80, 150, -110)),
     tres: cEncXCB((rx + qx) / 2, rz, 7.2, -50, 70, (rx + qx) / 2, 240, -70), ram: cEncXCB(rx + 18, rz, 10, -56, 110, rx + 18, 300, -66),
     teq: cEncXCB(qx - 22, qz, 10, -54, 120, qx - 22, 320, -62), ojos: cEncXCB(qx - 2, qz, 24, -56, 40, qx - 2, 430, -58) };
   const P = proCorteMQ(t, [[S.A, 'parada', 1.03], [S.baja - .1, 'puerta', 1.03], [S.local - .1, 'local', 1.04], [S.sienta - .1, 'banco', 1.04], [S.reconoci - .12, 'tres', 1.03],

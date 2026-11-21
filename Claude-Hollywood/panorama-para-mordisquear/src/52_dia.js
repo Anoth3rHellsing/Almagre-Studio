@@ -91,8 +91,10 @@ function diaRolloMQ(R) { if (!R || !R.pata || !R.pata2) return; const a = R.pata
 /* ALC: dónde se para el alcalde (a la derecha del banco, junto al conejo); ALC0: de dónde viene; ALCL: junto a la persiana; MALETA y REGADERA:
    donde las dejó D; SUELO: donde cae Tequila al bajarse del banco; BASE: el pie de la escalera; ESC: la escalera (z del pie de delante, alto,
    el peldaño donde pinta); INCLINA: lo que se acerca a la planta para el mordisco */
-const ONCE_MQ = { HORA: 11, ALC: [1428, 554], ALC0: [1640, 650], ALCL: [1712, 798], MALETA: [1397, 604], REGADERA: [1212, 556], SUELO: [1378, 544], BASE: [1488, 776],
-  ESC: { z: 794, alto: 240, peldano: 3 }, INCLINA: -11, MOJADO: .4 };
+const ONCE_MQ = { HORA: 11, ALC: [1428, 554], ALC0: [1640, 650], ALCL: [2482, 2212], MALETA: [1397, 604], REGADERA: [1212, 556], SUELO: [1378, 544], BASE: [2258, 2190],
+  /* (el bar está en la fila de fachadas, a la derecha del Teatro: Tequila sale del plano del banco por la derecha y aparece en el local en el corte) */
+  SALE: [1760, 980], LLEGA: [2150, 2120],
+  ESC: { z: 2208, alto: 240, peldano: 3 }, INCLINA: -11, MOJADO: .4 };
 let ONCE_T_MQ = null;
 function onceTiemposMQ() { if (ONCE_T_MQ) return ONCE_T_MQ; const S = MQONCE, r2 = diaR2MQ, G = (k, d) => diaSonMQ('MQONCE', k, d);
   const crunch = G('crunch2', r2(S.nibble2 + .9)), mas = diaListaMQ(G('mastica', [r2(crunch + .25), r2(crunch + 1.25)])), per = diaListaMQ(G('persiana', [r2(S.persiana + .6), r2(S.persiana + 2.4)]));
@@ -126,16 +128,16 @@ function sceneOnceMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
   const mordisquea = pulsoTP(t, T.crunch - .3, T.crunch + .35, .15, .2), mastica = t >= T.mastica[0] - .1 && t < T.mastica[1] + .9 ? 1 : 0;
   const enBanco = t < T.salta, enEsc = t >= T.base, narra = (t >= S.durmio - .1 && t < S.durmioE + .1) || (t >= S.comemos - .1 && t < S.comemosE + .1);
   const fT = { ...(narra ? { talk: false } : {}), blush: t >= S.comemos && t < S.comemosE + .4, happy: t >= S.lopeor + .3 && t < S.persiana };
-  const ruta = diaRutaMQ(t, [[T.salta, qx, qz + .5, 34], [T.suelo, Q.SUELO[0], Q.SUELO[1], 0], [T.base, Q.BASE[0], Q.BASE[1], 0]]);
+  const ruta = diaRutaMQ(t, [[T.salta, qx, qz + .5, 34], [T.suelo, Q.SUELO[0], Q.SUELO[1], 0], [S.despierta - .12, Q.SALE[0], Q.SALE[1], 0], [S.despierta - .1, Q.LLEGA[0], Q.LLEGA[1], 0], [T.base, Q.BASE[0], Q.BASE[1], 0]]);
   const yEsc = enEsc ? diaTrepaMQ(t, T.base, T.arriba, E.alto, E.peldano) : 0, xEsc = EP.x, zEsc = diaPeldanoZMQ(E.z, yEsc);
   const pintando = T.letras.some(([a, b]) => t >= a && t < b), lean = 0;
   /* ----- los planos ----- */
   const mid = (rx + qx) / 2, C = { torre: cEnc(...DIA_TORRE_MQ),
     grupo: cEncXCB(1350, 562, 3.6, -92, 40, 1350, 150, -90), alc: cEncXCB(1395, 558, 4.2, -85, 0, 1395, 250, -95), teq: cEncXCB(qx - 36, qz, 10, -54, 120, qx - 36, 320, -62),
-    dos: cEncXCB(1386, 558, 4.4, -88, 10, 1400, 240, -60), persiana: cEncXCB(1610, 830, 2.3, -150, 60, 1590, 300, -140), ram: cEncXCB(rx + 18, rz, 10, -56, 110, rx + 18, 300, -66),
+    dos: cEncXCB(1386, 558, 4.4, -88, 10, 1400, 240, -60), persiana: cEncXCB(2380, 2244, 2.3, -150, 60, 2360, 1714, -140), ram: cEncXCB(rx + 18, rz, 10, -56, 110, rx + 18, 300, -66),
     tres: cEncXCB(mid, rz, 7.2, -50, 70, mid, 240, -70), mordisco: cEncXCB(1308, 566, 9, -52, 90, 1308, 300, -64), sale: cEncXCB(1450, 690, 1.9, -95, 80, 1390, 120, -110),
-    ramPlanta: cEncXCB(1290, 566, 10, -52, 110, 1290, 300, -62), pinta: cEncXCB(1532, 820, 4, -128, 20, 1520, 450, -140), ramLocal: cEncXCB(1385, 566, 4, -60, 150, 1384, 100, -70),
-    fin: cEnc(1450, 840, 1.25, -170, 40, 100, -140) };
+    ramPlanta: cEncXCB(1290, 566, 10, -52, 110, 1290, 300, -62), pinta: cEncXCB(2302, 2234, 4, -128, 20, 2290, 1864, -140), ramLocal: cEncXCB(1452, 566, 2.2, -60, 170, 1247, -260, -80),
+    fin: cEnc(1820, 2254, .46, 0, 150, -300, -150) };
   const P = diaCorteMQ(t, [[S.A, 'torre', 1.02], [T.llega, 'grupo', 1.03], [S.mojado - .12, 'alc', 1.03], [S.expulsado - .12, 'teq', 1.02], [S.amabilidad - .12, 'alc', 1.02],
     [S.pelo - .12, 'teq', 1.02], [S.lopeor - .12, 'dos', 1.03], [S.persiana - .1, 'persiana', 1.03], [S.cabecea - .1, 'ram', 1.03], [S.durmio - .1, 'tres', 1.03],
     [S.nibble2 - .1, 'mordisco', 1.04], [S.comemos - .1, 'teq', 1.03], [T.salta - .45, 'sale', 1.02], [S.despierta - .1, 'ramPlanta', 1.03], [S.letrero - .1, 'pinta', 1.03],
@@ -171,7 +173,7 @@ function sceneOnceMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
    ===================================================================== */
 /* ROSA: de pie a la izquierda del banco, de cara a Ramiro; TARTERA: en el asiento, delante de Ramiro (que mira a la izquierda); ESC: la escalera
    en el escaparate (el peldaño de las lamas); BASE: su pie; VUELTA: por donde vuelve al banco; MALETA: ya en la puerta del local */
-const DOS_MQ = { HORA: 14, ROSA: [1128, 590], TARTERA: [1257, 34, 560], REGADERA: [1212, 556], MALETA: [1652, 806], BASE: [1488, 776], VUELTA: [1418, 560], ESC: { z: 794, alto: 240, peldano: 7 }, INCLINA: -11 };
+const DOS_MQ = { HORA: 14, ROSA: [1128, 590], TARTERA: [1257, 34, 560], REGADERA: [1212, 556], MALETA: [2422, 2220], BASE: [2258, 2190], VUELTA: [1418, 560], SALE: [2050, 1700], LLEGA: [1660, 760], ESC: { z: 2208, alto: 240, peldano: 7 }, INCLINA: -11 };
 let DOS_T_MQ = null;
 function dosTiemposMQ() { if (DOS_T_MQ) return DOS_T_MQ; const S = MQDOS, r2 = diaR2MQ, G = (k, d) => diaSonMQ('MQDOS', k, d);
   const c3 = G('crunch3', r2(S.nibble3 + 1.0)), cr = diaListaMQ(G('crunches', [c3, r2(c3 + .55), r2(c3 + 1.1)])), mas = diaListaMQ(G('mastica', [r2(cr[cr.length - 1] + .2), r2(cr[cr.length - 1] + .6)])), lamas = G('lamas', r2(S.lamas + .5));
@@ -189,11 +191,11 @@ function sceneDosMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; c
   let mordisquea = 0; for (const c of cr) mordisquea = Math.max(mordisquea, pulsoTP(t, c - .28, c + .3, .12, .15));
   const mastica = t >= T.mastica[0] - .15 && t < T.mastica[1] + .35 ? 1 : 0;
   const enEsc = t < T.suelo, enBanco = t >= T.banco, yEsc = t < T.baja ? hP : diaTrepaMQ(t, T.baja, T.suelo, E.alto, E.peldano, true);
-  const ruta = diaRutaMQ(t, [[T.suelo, Q.BASE[0], Q.BASE[1], 0], [T.banco - .55, Q.VUELTA[0], Q.VUELTA[1], 0], [T.banco, qx, qz + .5, 34]]);
+  const ruta = diaRutaMQ(t, [[T.suelo, Q.BASE[0], Q.BASE[1], 0], [S.denocheR - .14, Q.SALE[0], Q.SALE[1], 0], [S.denocheR - .12, Q.LLEGA[0], Q.LLEGA[1], 0], [T.banco - .55, Q.VUELTA[0], Q.VUELTA[1], 0], [T.banco, qx, qz + .5, 34]]);
   const fT = { blink: t >= T.topo + .2 && t < T.topo + .45, happy: t >= T.lamas[1] && t < T.lamas[1] + 1.2 };
   /* ----- los planos ----- */
   const C = { torre: cEnc(...DIA_TORRE_MQ), rosa2: cEncXCB(1215, 578, 5.2, -52, 60, 1215, 260, -70), ram: cEncXCB(rx + 24, rz, 9, -54, 110, rx + 24, 300, -66),
-    rosa: cEncXCB(1100, 590, 6.5, -45, 80, 1120, 300, -60), fondo: cEncXCB(1365, 590, 3, -80, 20, 1564, 100, -80), cuatro: cEncXCB(1232, 578, 5.4, -52, 70, 1232, 280, -66), mordisco: cEncXCB(1302, 566, 9, -52, 90, 1302, 300, -64),
+    rosa: cEncXCB(1100, 590, 6.5, -45, 80, 1120, 300, -60), fondo: cEncXCB(2330, 2234, 2.4, -150, 30, 2330, 1600, -140), cuatro: cEncXCB(1232, 578, 5.4, -52, 70, 1232, 280, -66), mordisco: cEncXCB(1302, 566, 9, -52, 90, 1302, 300, -64),
     ramPlanta: cEncXCB(1300, 566, 9.5, -52, 110, 1300, 300, -62) };
   const P = diaCorteMQ(t, [[S.A, 'torre', 1.02], [T.corte, 'rosa2', 1.03], [S.espero - .12, 'ram', 1.02], [S.ocho - .12, 'rosa', 1.02], [S.alguien - .12, 'ram', 1.04],
     [S.quien - .12, 'rosa', 1.02], [S.vigilo - .12, 'ram', 1.02], [S.unojo - .12, 'rosa2', 1.02], [S.como - .12, 'ram', 1.02], [S.lamas - .1, 'fondo', 1.03],
@@ -228,7 +230,7 @@ function sceneDosMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; c
    en el respaldo (bancoParadaMT: y 64, z + 11, x + 52); ALC: donde se para el alcalde a recogerla; ALC0: de dónde viene; RAM0: dónde monta la trampa;
    PALOMA: de dónde viene y dónde picotea; ESC: la escalera bajo el neón (alto 240: arriba, sus manos llegan al letrero, LETRERO .92: a medio colgar) */
 const CUA_MQ = { HORA: 16, PAPELERA: [1470, 590], RAM: [1478, 604], LECHUGA: [1374, 0, 527], GANCHO: [1352, 64, 577], ALC: [1374, 541], ALC0: [1080, 576], RAM0: [1414, 542],
-  REG0: [1386, 0, 552], PALOMA: [[1250, 505], [1354, 522]], ESC: { x: 1584, z: 796, alto: 240 }, LETRERO: .92, TARTERA: [1257, 34, 560], MALETA: [1652, 806] };
+  REG0: [1386, 0, 552], PALOMA: [[1250, 505], [1354, 522]], ESC: { x: 2354, z: 2210, alto: 240 }, LETRERO: .92, TARTERA: [1257, 34, 560], MALETA: [2422, 2220] };
 /* lo alto de la chistera del alcalde EN ESTE PLANO (el sprite se escala en píxeles enteros: según el zoom mide algo menos de 183) */
 function cuaChisteraMQ(z) { if (typeof elencoCanvas !== 'function' || typeof pxCell !== 'function' || !ELENCO.prospero || z - CAM.z < 15) return 183;
   const c = elencoCanvas('prospero', { sash: true }), top = typeof cajaTP === 'function' ? cajaTP(c).top : 0; return (c.height - top) * pxCell('prospero', z) / (PS(z) * U); }
@@ -255,7 +257,7 @@ function sceneCuatroMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   /* ----- los planos ----- */
   const C = { torre: cEnc(...DIA_TORRE_MQ), trampa: cEncXCB(1385, 552, 5, -58, 60, 1385, 260, -70), ramT: cEncXCB(1402, 542, 9, -50, 100, 1402, 300, -60),
     acecho: cEncXCB(1452, 640, 1.9, -110, 60, 1420, 150, -120), bin: cEncXCB(1516, 596, 8, -36, 70, 1500, 330, -50), pal: cEncXCB(1418, 545, 5, -42, 110, 1418, 270, -60),
-    alc: cEncXCB(1410, 541, 3.0, -143, 0, 1410, 230, -100), esc: cEncXCB(1584, 818, 4.2, -262, 60, 1560, 400, -230), final: cEncXCB(1468, 680, 1.6, -60, -60, 1410, 100, -130) };
+    alc: cEncXCB(1410, 541, 3.0, -143, 0, 1410, 230, -100), esc: cEncXCB(2354, 2232, 4.2, -262, 60, 2330, 1814, -230), final: cEncXCB(1468, 680, 1.6, -60, -60, 1410, 100, -130) };
   const P = diaCorteMQ(t, [[S.A, 'torre', 1.02], [T.corte, 'trampa', 1.03], [S.viene - .12, 'ramT', 1.03], [S.esconde - .1, 'acecho', 1.02], [T.binC, 'bin', 1.03],
     [S.paloma - .1, 'pal', 1.03], [S.alcalde - .1, 'alc', 1.02], [S.tampoco - .12, 'bin', 1.02], [S.mira - .1, 'esc', 1.03], [S.escalera - .12, 'final', 1.02]]);
   camSet(diaCamMQ(t, P, C)); fill('#000');

@@ -99,7 +99,7 @@ Todo lo de abajo ya está en `src/` y construye. Las cabeceras de cada archivo t
 - La voz (`ELENCO.tequila.voz`) ya es grave y lenta: no la toques.
 
 ### B · `src/20_bar.js`
-- **La casa del bar está en (1590, 840)**, detrás de donde para el siete (si el siete está parado, tapa el bajo; el neón asoma por encima). `MQV.BAR` y `MQV.DENTRO` ya están corregidos en `30_comun.js`; lo exacto, en `BAR_MQ.casa` y `BAR_MQ.dentro`.
+- **El bar es el bajo de la fila de fachadas a la derecha del Teatro Principal, en (2360, 2254)** (`BAR_MQ.casa.fila`: solo planta baja y neón sobre la fachada de la plaza). (En la primera tanda era una casa suelta en (1590, 840); se movió tras verla el director.) `MQV.BAR` y `MQV.DENTRO` ya están corregidos en `30_comun.js`; lo exacto, en `BAR_MQ.casa` y `BAR_MQ.dentro`.
 - **`plazaMQ(t, o)`** → `{ local: { puerta, escaparate, neon, escalera, brocha, acera, fachada, estado }, parada: { poste, bus, puerta }, banco, sitios, hora }`. `o.hora` 10…22 (decimales valen; el reloj de la torre la marca), `o.local` (estado u objeto de `localMQ`), `o.bus`, `o.banco`, `o.puesto`, `o.gente`, `o.items(put_, t)`, `o.fx`, `o.emite: false` (si alguien se pone delante del escaparate de noche). Después: `postFx(t, tonoPlazaMQ(hora))`.
 - **`localMQ`** (vía `o.local`): `estado: 'vacio' → 'persiana' → 'pintado' → 'lamas' → 'neon'` (lo anterior se da por hecho); cada paso, suelto, con 0…1 o `[t0, t1]`: `persiana`, `pintado` (`R.local.brocha` es la punta), `lamas`; el neón: `letrero` 0…1, `neon` (0…1 o los instantes por letra de `SON_MQ`), `parpadeo`, `chispa` (la prueba de las cuatro), `zumba`; `abierta`, `luzDentro`; para el cartel, `texto`, `sub`.
 - **`barNeonMQ(t, x, h, z, o)`**: el letrero suelto, más grande (para el cartel).

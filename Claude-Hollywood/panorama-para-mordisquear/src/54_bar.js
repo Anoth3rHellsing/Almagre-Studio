@@ -88,7 +88,9 @@ function bar6PlazaMQ(t, S, T, Q) { const V = MQV.PARADA, [rx, rz] = V.ramiro, [m
   /* la puerta: se abre con la campanilla, se cierra detrás de él */
   const ab = sm(seg(t, T.puerta, T.puerta + .3)) * (1 - sm(seg(t, T.cierra - .3, T.cierra)));
   /* Ramiro: sentado; se baja del banco; cruza la plaza hasta la puerta; espera a que se abra; entra en lo oscuro */
-  const ruta = [[T.levanta, rx, rz, 34], [T.levanta + .35, Q.SUELO[0], Q.SUELO[1], 0], [T.anda0, Q.SUELO[0], Q.SUELO[1], 0], [T.anda0 + 1.1, Q.SUELO[0] + 150, Q.SUELO[1] + 170, 0], [T.llega - .9, px - 70, pz - 38, 0], [T.llega, px - 6, pz - 18, 0],
+  const ruta = [[T.levanta, rx, rz, 34], [T.levanta + .35, Q.SUELO[0], Q.SUELO[1], 0], [T.anda0, Q.SUELO[0], Q.SUELO[1], 0], [T.anda0 + 1.1, Q.SUELO[0] + 150, Q.SUELO[1] + 170, 0],
+    /* (el bar está al fondo de la plaza, a la derecha del Teatro: la travesía larga pasa mientras se ve el neón de cerca; en el plano de la fachada entra por la izquierda) */
+    ...(() => { const tc = T.neon[Math.min(4, T.neon.length - 1)] + .05; return tc > T.anda0 + 1.2 && tc < T.llega - 1 ? [[tc - .02, px - 420, pz - 120, 0]] : []; })(), [T.llega - .9, px - 70, pz - 38, 0], [T.llega, px - 6, pz - 18, 0],
     [T.entraP, px - 6, pz - 18, 0], [T.entraP + .75, px + 2, pz + 14, 0]];
   const R = bar6RutaMQ(t, ruta), sentado = t < T.levanta, a = 1 - sm(seg(R.z, pz - 8, pz + 12));
   const C = { local: bar6CamPlazaMQ('bancoLocal', cEnc(1450, 840, 1.25, -170, 40, 100, -140)), neon: bar6CamPlazaMQ('neon', cEnc(1584, 840, 5.2, -330, 0, 400, -200)), fachada: bar6CamPlazaMQ('fachada', cEnc(1590, 840, 2.2, -190, 0, 300, -150)) };
