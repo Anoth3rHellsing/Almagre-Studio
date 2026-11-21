@@ -51,7 +51,7 @@ Reutilizados: la parada de Rejilla bajo la lluvia (`paradaMT`); la Plaza Mayor d
 - Rejilla: la lluvia y el ding-dong de la megafonía.
 
 ## Lo que cambió al producir
-- **El local es una casa nueva.** Ningún bajo de las fachadas de la plaza quedaba cerca de la parada (están al fondo), así que el Bar Tequila es una casa de dos plantas nueva, detrás de donde para el siete (`BAR_MQ.casa`, en (1590, 840)). Por eso **el siete se va a las diez**: si se queda, tapa el local vacío.
+- **El local es un bajo de la fila de fachadas, a la derecha del Teatro Principal** (después del portal con escalinata de la casa de ladrillo, antes del Colmado): `BAR_MQ.casa` en (2360, 2254) con `fila: true`, solo la planta baja y el neón pintados sobre la fachada de la plaza. En la primera versión era una casa suelta delante de la parada, y el director la vio «en mitad de la plaza y de la nada». Desde el banco el bar se ve al fondo: Tequila sale del plano del banco por la derecha y aparece en el local en el corte siguiente; Ramiro cruza la plaza mientras se ve el neón de cerca.
 - **Los recortes van en la pared del fondo**, no en la de la izquierda: en escorzo no se leían. Son catorce titulares de casos reales de la serie (`RECORTES_MQ`), y el del roscón, dos veces.
 - **El neón**: la regleta que sujeta las letras va por encima (cruzándolas parecía tachado), y los tubos apagados son oscuros (claros, de noche se leían como encendidos).
 - **El palito es un palito**: los muñones de las hojas comidas, en el color del tallo pelado y cortos (verdes, de cerca, parecían hojas pequeñas).

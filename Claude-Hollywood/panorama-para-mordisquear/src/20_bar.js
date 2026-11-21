@@ -73,7 +73,9 @@ function barLienzoMQ(w, h) { const c = mk(w, h); return [c, c.getContext('2d')];
 /* EL LOCAL: la casa del bar, centrada en x 1590, con la fachada en z 840 (detrás de donde para el siete, que tapa su planta baja mientras
    está parado: el neón asoma por encima). La puerta, a la derecha del escaparate. EL BAR POR DENTRO: ver la cabecera de barMQ */
 const BAR_MQ = {
-  casa: { x: 1590, z: 840, ancho: 340, fondo: 300, alto: 730 },
+  /* el bajo de la fila de fachadas, a la derecha del Teatro Principal (después del portal con escalinata de la casa de ladrillo, antes del Colmado):
+     fila = solo la planta baja y el neón sobre la fachada de la plaza (z 2260), sin casa propia */
+  casa: { x: 2360, z: 2254, ancho: 340, fondo: 300, alto: 730, fila: true },
   /* (en coordenadas de la casa: lx desde su centro, h altura) */
   esc: { lx0: -146, lx1: 18, h0: 54, h1: 250 }, pue: { lx0: 34, lx1: 132, h0: 0, h1: 250 }, per: { lx0: -154, lx1: 140, h1: 262 }, neonH: [292, 366], neonLx: [-142, 130],
   dentro: { X0: -600, X1: 560, Z1: 960, TECHO: 300, barra: { x0: -260, x1: 260, z0: 680, z1: 730, alto: 100 }, tarima: 72, tequila: [40, 790],
@@ -85,8 +87,8 @@ const BAR_MQ = {
      escaparate (Tequila pinta BAR), escalera (Tequila colgando el neón), general (la plaza con la casa del bar a la derecha). Dentro: general,
      lleno (más atrás: las dos mesitas entran), barra (la barra de frente: Tequila detrás, Ramiro en su taburete), ramiro, tequila, recA → recB
      (la panorámica de la pared de los recortes, de izquierda a derecha), lampara, reloj, ventana (el neón del revés y el siete) */
-  cam: { banco: [1290, 566, 3.2, -44, 80, 150, -110], bancoLocal: [1450, 840, 1.25, -170, 40, 100, -140], fachada: [1590, 840, 2.2, -190, 0, 300, -150], neon: [1584, 840, 5.2, -330, 0, 400, -200],
-    escaparate: [1530, 840, 4, -150, 0, 450, -150], escalera: [1560, 840, 2.6, -200, 0, 350, -160], plaza: [640, 1000, .62, -420, 40, -900, -260],
+  cam: { banco: [1290, 566, 3.2, -44, 80, 150, -110], bancoLocal: [1820, 2254, .46, 0, 150, -300, -150], fachada: [2360, 2254, 2.2, -190, 0, 1714, -150], neon: [2354, 2254, 5.2, -330, 0, 1814, -200],
+    escaparate: [2300, 2254, 4, -150, 0, 1864, -150], escalera: [2330, 2254, 2.6, -200, 0, 1764, -160], plaza: [640, 1000, .62, -420, 40, -900, -260],
     general: [-30, 900, 2.1, -140, 30, -100, -130], lleno: [-20, 900, 1.6, -140, 20, -500, -140], barra: [0, 720, 3.4, -118, 110, 150, -125], ramiro: [-20, 640, 6.2, -86, 60, 330, -105], tequila: [40, 790, 7, -118, 50, 400, -125],
     recA: [-500, 960, 4.4, -190, 0, 450, -190], recB: [-320, 960, 4.4, -190, 0, 450, -190], lampara: [-20, 705, 4.6, -140, 60, 280, -150], reloj: [20, 960, 9, -262, 0, 700, -230], ventana: [410, 960, 5, -177, 0, 650, -170] } };
 
@@ -111,7 +113,7 @@ function barSombrasMQ(Hh, banco, poste, conCasa) { const [dx, dz, a] = Hh.sombra
   ctx.save(); ctx.globalAlpha = clamp(al); ctx.fillStyle = col;
   const caja = (x0, x1, z0, z1, h) => { const P = [[x0, z0], [x1, z0], [x0, z1], [x1, z1]], Q = P.map(([x, z]) => [x + dx * h, z + dz * h]), C = barCierreMQ(P.concat(Q)), Pl = poly3(C.map(([x, z]) => [x, -.3, z])); if (Pl) ctx.fill(Pl); };
   const palo = (x, z, w, h) => { const Pl = poly3([[x - w, -.3, z], [x + w, -.3, z], [x + dx * h + w, -.3, z + dz * h], [x + dx * h - w, -.3, z + dz * h]]); if (Pl) ctx.fill(Pl); };
-  if (conCasa) { const C = BAR_MQ.casa; caja(C.x - C.ancho / 2, C.x + C.ancho / 2 + 200, C.z, C.z + C.fondo, 760); }
+  if (conCasa && !BAR_MQ.casa.fila) { const C = BAR_MQ.casa; caja(C.x - C.ancho / 2, C.x + C.ancho / 2 + 200, C.z, C.z + C.fondo, 760); }
   if (banco) { caja(banco[0] - 60, banco[0] + 60, banco[1] - 14, banco[1] + 14, 30); palo(banco[0], banco[1] + 12, 58, 64); }
   if (poste) palo(poste[0], poste[1], 3, 250);
   if (Hh.nc !== 'tarde') { for (const [x, z] of PZ.LAMPS) palo(x, z, 5, 420); for (const [x, z] of PZ.TREES) { palo(x, z, 9, 200); const cx = x + dx * 380, cz = z + dz * 380, Pl = poly3(Array.from({ length: 16 }, (_, i) => { const an = i / 16 * TAU; return [cx + Math.cos(an) * (140 + Math.abs(dx) * 60), -.3, cz + Math.sin(an) * (90 + dz * 40)]; })); if (Pl) ctx.fill(Pl); } }
@@ -252,17 +254,18 @@ function barEstadoMQ(t, o) { const ord = ['vacio', 'persiana', 'pintado', 'lamas
 function localMQ(t, x, z, o = {}) { const C = BAR_MQ.casa, x0 = x - C.ancho / 2, x1 = x + C.ancho / 2, zB = z + C.fondo, E = BAR_MQ.esc, P = BAR_MQ.pue, Pe = BAR_MQ.per, S = barEstadoMQ(t, o), N = clamp(o.noche ?? 0), R = barSitiosLocalMQ(x, z);
   if (!BARX_MQ.casa) barCasaPaintMQ(); if (z - CAM.z < 20) return R;
   /* la acera de losas delante de las dos casas, con su bordillo */
-  { const za = z - 52, Q = poly3([[x0 - 10, -.25, za], [x1 + 210, -.25, za], [x1 + 210, -.25, z], [x0 - 10, -.25, z]]); if (Q) { ctx.fillStyle = cssc(mixc([186, 178, 166], [70, 72, 92], N * .9)); ctx.fill(Q); ctx.strokeStyle = 'rgba(70,62,60,.35)'; ctx.lineWidth = Math.max(.6 / U, .8 * PS(z)); ctx.beginPath();
-      for (let xx = x0 + 30; xx < x1 + 210; xx += 45) { const a = PJ(xx, -.3, za), b = PJ(xx, -.3, z); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } { const a = PJ(x0 - 10, -.3, z - 26), b = PJ(x1 + 210, -.3, z - 26); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke();
-      const k = poly3([[x0 - 10, -8, za], [x1 + 210, -8, za], [x1 + 210, 0, za], [x0 - 10, 0, za]]); if (k) { ctx.fillStyle = cssc(mixc([206, 200, 190], [80, 82, 104], N * .9)); ctx.fill(k); } } }
+  { const xa1 = C.fila ? x1 + 10 : x1 + 210, za = z - 52, Q = poly3([[x0 - 10, -.25, za], [xa1, -.25, za], [xa1, -.25, z], [x0 - 10, -.25, z]]); if (Q) { ctx.fillStyle = cssc(mixc([186, 178, 166], [70, 72, 92], N * .9)); ctx.fill(Q); ctx.strokeStyle = 'rgba(70,62,60,.35)'; ctx.lineWidth = Math.max(.6 / U, .8 * PS(z)); ctx.beginPath();
+      for (let xx = x0 + 30; xx < xa1; xx += 45) { const a = PJ(xx, -.3, za), b = PJ(xx, -.3, z); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } { const a = PJ(x0 - 10, -.3, z - 26), b = PJ(xa1, -.3, z - 26); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke();
+      const k = poly3([[x0 - 10, -8, za], [xa1, -8, za], [xa1, 0, za], [x0 - 10, 0, za]]); if (k) { ctx.fillStyle = cssc(mixc([206, 200, 190], [80, 82, 104], N * .9)); ctx.fill(k); } } }
   /* el costado izquierdo y el tejado (si se ven) */
+  if (!C.fila) {
   if (CAM.x < x0 && BARX_MQ.costado) vplane(BARX_MQ.costado, [x0, zB], [x0, z], -760, 0);
   if (CAM.y < -730) { const Q = poly3([[x0, -730, zB], [x1 + 200, -730, zB], [x1 + 200, -730, z - 14], [x0, -730, z - 14]]); if (Q) { ctx.fillStyle = 'rgb(160,84,58)'; ctx.fill(Q); } }
   /* la casa del vecino (a la derecha, más alta) y su costado derecho */
   if (CAM.x > x1 + 200) { const Q = poly3([[x1 + 200, -980, z], [x1 + 200, -980, zB], [x1 + 200, 0, zB], [x1 + 200, 0, z]]); if (Q) { ctx.fillStyle = 'rgb(150,162,168)'; ctx.fill(Q); } }
   if (BARX_MQ.vecino) vplane(BARX_MQ.vecino, [x1, z + 2], [x1 + 200, z + 2], -980, 0);
-  /* la fachada */ vplane(BARX_MQ.casa, [x0, z], [x1, z], -760, 0);
-  rinconSombra([x0 - 10, z], [x1 + 200, z], { h: 26, d: 26, a: .3 });
+  /* la fachada */ vplane(BARX_MQ.casa, [x0, z], [x1, z], -760, 0); }
+  rinconSombra([x0 - 10, z], [C.fila ? x1 + 10 : x1 + 200, z], { h: 26, d: 26, a: .3 });
   /* LA PLANTA BAJA, en el plano de la fachada */
   barPlanoMQ(x, z - .4, (g, s) => { const px = Math.max(.5 / s, .05), dia = 1 - N, luzD = clamp(barOpMQ(o.luzDentro, N > .3 ? 1 : 0)), ab = clamp(barTramoMQ(o.abierta, t)), up = S.persiana, hb = Pe.h1 * up;
     /* el marco de madera del escaparate y de la puerta (verde muy oscuro) */ g.fillStyle = 'rgb(34,50,44)'; g.fillRect(-162, -286, 314, 286); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(-162, -286, 314, 3);

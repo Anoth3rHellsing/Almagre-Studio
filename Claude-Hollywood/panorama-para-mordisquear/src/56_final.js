@@ -93,7 +93,7 @@ function sceneEpilogoMQ(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 
    ===================================================================== */
 const CAR_MQ = { TIT: 'RAMIRO LAGOS VOLVERÁ', SUB: '(a las diez)', PIE: 'PANORAMA PARA MORDISQUEAR', ESTUDIO: 'ALMAGRE STUDIOS', HORA: 22,
   /* las cámaras (cEnc): la fachada; el neón, de cerca; la fachada entera, para acabar */
-  FACHADA: [1590, 840, 2.2, -190, 0, 300, -150], NEON: [1584, 840, 4.9, -318, 0, 380, -200], FIN: [1590, 840, 2.45, -236, -40, 300, -170] };
+  FACHADA: [2360, 2254, 2.2, -190, 0, 1714, -150], NEON: [2354, 2254, 4.9, -318, 0, 1794, -200], FIN: [2360, 2254, 2.45, -236, -40, 1714, -170] };
 let CAR_T_MQ = null;
 function carTiemposMQ() { if (CAR_T_MQ) return CAR_T_MQ; const S = MQCAR, r2 = epiR2MQ, G = (k, d) => epiSonMQ('MQCAR', k, d), n = CAR_MQ.TIT.replace(/ /g, '').length, m = CAR_MQ.SUB.replace(/ /g, '').length;
   const neon = G('neon', Array.from({ length: n }, (_, i) => r2(S.A + 1.1 + i * .22))), sub = G('sub', Array.from({ length: m }, (_, i) => r2(neon[neon.length - 1] + .8 + i * .1)));
