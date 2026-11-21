@@ -44,7 +44,9 @@ function auInit() {
 function send(node, wet = .35) { node.connect(AU.dry); if (wet > 0) { const s = AU.ac.createGain(); s.gain.value = wet; node.connect(s); s.connect(AU.rev); } }
 const now = (d = 0) => AU.ac.currentTime + .02 + d;
 function envG(g, t, a, peak, hold, rel) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(.0001, t + a + hold + rel); }
-function nsrc(t, dur, white) { const s = AU.ac.createBufferSource(); s.buffer = white ? AU.white : AU.noise; s.loop = true; s.start(t, Math.random() * 1.5); s.stop(t + dur + .1); return s; }
+/* el ruido sale por una compuerta que nace en 0 y se abre en t: las ganancias de quien lo llama nacen a 1 hasta su primer evento, y si t cae en muestra entera
+   la primera muestra del ruido pasaría a ganancia 1 (un clic de una muestra a fondo de escala) */
+function nsrc(t, dur, white) { const ac = AU.ac, s = ac.createBufferSource(), k = ac.createGain(); s.buffer = white ? AU.white : AU.noise; s.loop = true; k.gain.value = 0; k.gain.setValueAtTime(1, t); s.connect(k); s.start(t, Math.random() * 1.5); s.stop(t + dur + .1); return k; }
 
 /* shakuhachi: seno + armónico + soplo, con meri (ataque desde abajo) y vibrato */
 function shaku(d, f, dur, v = .16) {
@@ -64,7 +66,7 @@ function shaku(d, f, dur, v = .16) {
 function phrase(d, notes, v = .15) { let tt = 0; for (const [n, du, gap = 0] of notes) { tt += gap; shaku(d + tt, NOTE[n], du * 1.05, v); tt += du; } }
 function koto(d, n, v = .35, rate = 1) {
   if (!AU.ok) return; const ac = AU.ac, t = now(d), s = ac.createBufferSource(); s.buffer = AU.koto[n]; s.playbackRate.value = rate;
-  const g = ac.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + 3); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+  const g = ac.createGain(); g.gain.value = 0; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + 3); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
   s.connect(lp); lp.connect(g); send(g, .45); s.start(t); s.stop(t + 3.1);
 }
 function arp(d, notes, step = .18, v = .3) { notes.forEach((n, i) => koto(d + i * step, n, v * (1 - i * .04))); }

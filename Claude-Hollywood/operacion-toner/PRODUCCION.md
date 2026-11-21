@@ -135,7 +135,7 @@ Si `python ../herramientas/capturas.py` no encuentra navegador, pásale `--chrom
 - La Copia se va al final de TNARC con `tacsArc` (sobre el fundido) y cruza el vestíbulo en TNEXP con los 19 `tacsExp`.
 - TNEXP lleva hilo musical bajo, para que en `atasco` se atasque con la megafonía.
 - La fotocopia del tema va a −12 (mi menor): por eso los dos temas pueden sonar juntos en el cartel.
-- `filmEventsTN()` devuelve sus eventos 70 µs tarde: los ruidos (`noiseHit`, `ruidoMN`) nacen con la ganancia a 1 y, si arrancan en una muestra entera, la primera muestra sale a todo volumen (de ahí el pico real por encima de 0 dBFS de los MP4 anteriores).
+- Los ruidos (`noiseHit`, `ruidoMN`) nacían con la ganancia a 1 y, si arrancaban en una muestra entera, la primera muestra salía a todo volumen (de ahí el pico real por encima de 0 dBFS de los MP4 anteriores). Mientras tanto, `filmEventsTN()` devolvía sus eventos 70 µs tarde; arreglado el motor (los nodos nacen en 0), ese desfase se quitó.
 
 ### D · el prólogo, los títulos y A.L.M.A. (`src/50_inicio.js`)
 - A.L.M.A. va en `mode: 'madrugada'` (no `'dia'`): `drawAlma` solo pinta la lluvia en los cristales fuera del modo día.

@@ -44,7 +44,7 @@ function env(g, at, v, atk, dur) { g.gain.setValueAtTime(0, at); g.gain.linearRa
 function nz(at, dur, o = {}) {
   const ac = AU.ac, s = ac.createBufferSource(); s.buffer = o.brown ? AU.brown : AU.white; s.loop = true;
   const f = ac.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1000, at); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, at + dur); f.Q.value = o.q ?? 1;
-  const g = ac.createGain(); env(g, at, o.vol ?? .2, o.atk ?? .005, dur);
+  const g = ac.createGain(); g.gain.value = 0; env(g, at, o.vol ?? .2, o.atk ?? .005, dur);
   s.connect(f); f.connect(g); g.connect(o.dest || AU.bus); s.start(at, Math.random() * 2); s.stop(at + dur + .05);
 }
 function tone(f, at, dur, vol, type = 'sine', f2, atk = .006, dest) {

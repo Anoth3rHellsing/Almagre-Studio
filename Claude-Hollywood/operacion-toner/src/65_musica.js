@@ -368,10 +368,7 @@ function filmEventsTN() {
   dueloTN(E, Z.carTema, Z.carGolpe - .02, { juntos: true, nivel: 2, v: .4, vR: 1.3 });
   at(Z.carGolpe, a => { chapaMN(a, .35); timbalRR(a, .5, 40); notaCopiaSV(40, a, .9, .3, { f: 700 }); notaCopiaSV(52, a, .9, .25); tri(28, a, 1.1, .2); mbox(76, a, .5); mbox(88, a + .02, .25); });
   at(Z.carBoli[0], a => garabatoMN(a, 7, .9));
-  /* Todo va 70 µs tarde, a propósito. noiseHit (y ruidoMN) crean su GainNode con la ganancia a 1 hasta su primer evento: si el ruido arranca justo en una muestra entera (y al
-     renderizar la banda sonora, con tiempos de dos decimales a 44,1 o 48 kHz, cae SIEMPRE en una), la primera muestra se cuela a todo volumen: un pico de una sola muestra a
-     fondo de escala (el «pico real» de +1,1 dBFS de la película anterior). Con 70 µs ningún sonido arranca en muestra entera. El arreglo de verdad es del motor: g.gain.value = 0 */
-  return E.map(([t, f]) => [t + 7e-5, f]); }
+  return E; }
 function r2TN(x) { return Math.round(x * 100) / 100; }
 function filmAudioInitTN() { AU.vol = 3.8; const ac = AU.ac;
   auBed('room', AU.brown, 'lowpass', 180, .5); auBed('hiss', AU.white, 'highpass', 7000, .5); auBed('aire', AU.brown, 'bandpass', 480, .5); auBed('viento', AU.white, 'bandpass', 700, .5); auBed('calle', AU.brown, 'lowpass', 260, .7); auBed('gente', AU.brown, 'bandpass', 700, .9);
