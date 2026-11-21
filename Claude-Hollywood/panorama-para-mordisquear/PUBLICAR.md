@@ -51,4 +51,4 @@ Las miniaturas salen de `panorama-para-mordisquear-miniaturas/` (`python build.p
 > #RamiroLagos #AlmagreStudios #Shorts #PixelArt #Animación #Conejo
 
 ## Cómo se renderizó
-RENDER_PENDIENTE
+A 60 fps son 24 833 fotogramas, en una sola tarea (`--fps 60 --jobs 3`, 27 minutos en la máquina de la sesión, sin GPU). El MP4 del episodio pesa 279 MB y salió a −16,0 LUFS con un pico real de −4,0 dBFS; el short (57 s, 23 MB, 6 minutos), a −16,8 LUFS y −4,3 dBFS. Ninguno necesitó retocar el audio. Un render cada vez: el short se lanzó cuando el proceso del episodio ya había terminado y el archivo existía.
