@@ -417,7 +417,7 @@ const SON_DN = (() => { const r2 = r2DN, q = TEMACOP_SV.q, cp = 4 * q, qV = 60 /
   const R = DNREJ, a0R = r2(R.espalda2E + .1), golR = neg(a0R, [2, 4, 6, 9, 11, 14, 16, 19, 21, 24]), finR = unoTras(a0R, R.rodean);
   const DNREJ_ = { siete: [R.A, R.arco], tema: [r2(R.siete + .2), r2(R.siete + .2 + 4 * cp)], frena: r2(R.siempreE - .6), arco: mas(R.arco, [.5, 1.2]), hilo: [r2(R.arco + .1), R.imprime],
     imprime: r2(R.imprime + .1), nacen: mas(R.imprime, [.3, .9, 1.5, 2.1, 2.7]), espalda: r2(R.espalda + .05), accion: [a0R, finR], golpes: golR, golpesCopia: d07(golR), golpesK: [0, 1, 0, 2, 0, 1, 0, 0, 2, 1], plafs: d03(golR),
-    pausas: [], imprimeMas: cada(r2(R.pelea + .2), 9, cpA), rodean: finR, pasos: cada(r2(R.rodean + .2), 9, .32), pedal: [finR, R.END] };
+    pausas: [], contras: [r2(golR[2] + .46), r2(golR[6] + .46), r2(golR[8] + .45)], imprimeMas: cada(r2(R.pelea + .2), 9, cpA), rodean: finR, pasos: cada(r2(R.rodean + .2), 9, .32), pedal: [finR, R.END] };
   /* LOS BECARIOS · la rebelión */
   const B = DNBECAS, a0B = r2(B.aviones + .2), golB = neg(a0B, [35, 37, 39, 42, 44, 46, 49, 51]), llB = r2(B.llueve + .05);
   const DNBECAS_ = { murmullo: [r2(B.A + .2), r2(B.nadaE - .05)], ding: r2(B.fase - 1.42), sube: r2(B.murmullo + .1), blas: [r2(B.p447 - .34), r2(B.p448 - .34)], silencio: [r2(B.nadaE - .05), r2(B.fichabamos - .3)],
@@ -556,6 +556,8 @@ function filmEventsDN() {
   R.arco.forEach(t => at(t, a => sonArcoDN(a, 1))); hiloMusicalMN(E, R.hilo[0], R.hilo[1], { v: .45 });
   at(R.imprime, a => { barridoJ(a, 2.8, .9); zumbidoJ(a, 3, 2); }); R.nacen.forEach((t, k) => at(t, a => { chucJ(a, .7); sonNaceDN(a + .05, .75, k + 30); }));
   at(R.espalda, a => spyChord(a, .7, 1.8)); musAccionDN(E, R.accion[0], R.accion[1], { v: .3, oscuro: true, stab: true }); pelea(R, .75);
+  /* las tres veces que una copia les pega a ELLOS (53_rejilla: ataques en golpes[2] + .46, [6] + .46, [8] + .45): golpe sordo y un quejido corto */
+  R.contras.forEach((t, k) => { at(r2DN(t - .2), a => sonAireDN(a, .55, 0)); at(t, a => { sonGolpeDN(a, .8, 0, 'gris'); quack(a + .1, .25, 220 - 20 * k); }); });
   R.imprimeMas.forEach((t, k) => at(t, a => { chucJ(a, .45); sonNaceDN(a + .05, .4, k + 40); }));
   at(R.pedal[0], a => pedalCopiaMN(a, R.pedal[1] - R.pedal[0] + .2, .22)); R.pasos.forEach((t, k) => at(t, a => { stepTap(a, .35, 1500 + 120 * (k % 3)); paperFlip(a + .03, .25); }));
   at(R.pedal[0], a => sonMurmulloGrisDN(a, R.pedal[1] - R.pedal[0], 1.2));

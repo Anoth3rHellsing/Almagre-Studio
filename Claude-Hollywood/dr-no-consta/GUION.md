@@ -96,6 +96,19 @@ El enemigo final de la saga es la Copia de antes: la que no se mojó, no pregunt
 - **Rejilla:** la lluvia, el ding-dong y la megafonía por bocina.
 
 ## Lo que cambió al producir
+### Segunda versión (con pelea), tras la nota del director
+- **La primera versión (6:13) no tenía pelea** y le faltaba sazón. Se rehízo como final de temporada: pelea en la plaza, el camión, el toque de queda, la bóveda, el vestíbulo y la rebelión de los becarios. Se reaprovecharon el prólogo, los títulos, el tejado y el «Cuac».
+- **Un kit de pelea común** (`12_pelea.js`): los golpes se declaran como lista (`peleaGolpesDN`) y cada escena los dibuja con los mismos sprites, chispazos y onomatopeyas. Todos los golpes caen en negras de la música de acción (♩ = 160, `SON_DN.*.golpes`), y la Copia pega a la vez, 0,07 s después.
+- **El Ramiro gris del camión devuelve el golpe una negra después** (`golpesGris`): así la pelea se lee como un intercambio y no como una paliza.
+- **«Una copia no se moja.» y «¡Deja de copiarme!» van en silencio**: la música para (`pausas`) y vuelve en el primer compás después del ¡CHOF!.
+- **La megafonía de Rejilla y las copias grises no llevan retrato**; su texto va arriba.
+- **El vestíbulo**: el arco imprime las copias de ataque y cada una hace cola por su lado. Tres veces les pega una copia a ellos (ahora con sonido), para que la pelea se ponga fea antes de «...Son demasiados.».
+- **Los becarios recuerdan con una viñeta** (el avión rosa sobre Almagre), no con un inserto a pantalla completa, para no sacar de plano al que habla.
+- **La lluvia entra en silencio**: la música para en el instante del ¡crec! de la última esquina y vuelve con platillo.
+- **El eco**: la bóveda (0,34 s), el vestíbulo y los becarios (0,12–0,16 s) llevan un envío de eco a la voz y a los efectos.
+- **El epílogo se mudó de la planta 100 a la calle de la imprenta**: los becarios se quedan en Almagre y la Copia también («Bienvenida a Almagre.»).
+
+### Primera versión
 - **Un ascensor nuevo en la planta 100** (`proAscensorDN`): la Reserva sale de él y la Copia se va por él.
 - **La Copia, en el bar, se sienta en el taburete de la derecha**: de pie (57 cm) no llegaba a la barra (100) para parar el vaso. La copiadora de juguete y el espejo van en la punta derecha de la barra.
 - **En el tejado, la Reserva va delante de la consola**, no a su lado, para que la patada devuelta llegue a Ramiro; el porcentaje sube con las pasadas de la barra del escáner y llega al 88 % justo cuando la megafonía lo dice.
@@ -105,9 +118,8 @@ El enemigo final de la saga es la Copia de antes: la que no se mojó, no pregunt
 - **La plaza va a las diez de luz** (la plaza del episodio anterior no tiene hora más temprana); el rótulo dice 8:00.
 
 ## Para el futuro
-- La saga de Rejilla se cierra: la Copia sigue de jefa de Rejilla. Ha cambiado:
-  - firma recetas;
-  - tiene un clavel y un agave;
-  - ha dicho «Cuac».
-- La Reserva es una cartulina en blanco en la bandeja de Dirección. Blas pregunta si la puede usar para apuntar preguntas.
-- El Bar Tequila ya es el club de los expulsados. Siguen apuntados «La readmisión de Don Próspero» y «El primer caso del bar».
+- **Fin de la segunda temporada.** Rejilla se queda sola: sin proyectos, sin plantilla, sin presupuesto y sin Dirección.
+- **La Copia vive en Almagre.** Ha dicho «Cuac», firma recetas, tiene un clavel y un agave, y pide lo mismo que Ramiro: «Un vaso. Con gas.».
+- **Los becarios tienen bajos en la calle de la imprenta.** Es el proyecto de las calles adicionales para la tercera temporada: construyen Almagre con los vecinos («Lo que queráis. Aquí se puede.»). Blas va por la pregunta 450.
+- **El Bar Tequila sigue siendo el club de los expulsados.** Siguen apuntados «La readmisión de Don Próspero» y «El primer caso del bar».
+- La Reserva es una cartulina en blanco en la bandeja de Dirección.
