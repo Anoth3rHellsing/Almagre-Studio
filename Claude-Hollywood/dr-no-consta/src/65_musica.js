@@ -335,7 +335,7 @@ function sonResuelveDN(at, r, v = 1) { const d0 = Math.max(.3, r - at);
      [de, a] (el tema de Rosa, bajito).
    DNFUENTE · murmullo [de, a] · llave (Rosa gira la llave: el chirrido) · abre (EL CHORRO SALE: = fuenteTopeDN abre) · chof [6] (cada copia que se moja: =
      grisDN moja) · cajas [3] (se abren) · aplauso, aplausoFin · fanfarria · haz, hazFin · otra (= nacen[0]) · nacen [8] (las copias nuevas) · murmullo2 [de, a]
-     · pedal [de, a] · acople (EL ALTAVOZ: toc, toc y el acople) · ding (el ding-dong del pueblo) · toque (Don Próspero por megafonía) · sirena [de, a] · corren
+     · pedal [de, a] · acople (EL ALTAVOZ, al acabar «Imprime más deprisa…»: toc, toc y el acople) · ding (el ding-dong del pueblo) · toque (Don Próspero por megafonía) · sirena [de, a] · corren
      [de, a] (la gente corre) · marcha [de, a] (la marcha de A.L.M.A.).
    DNBOVEDA · murmullo [de, a] (los vecinos apiñados) · agua (Lina reparte: el gluglú) · volante (empieza a girar) · cierra (¡CLONG!: la compuerta cerrada) ·
      tetera (su motivo) · juguete (la copiadora de juguete se pone en marcha: chuc-chuc) · atasco (SE ATASCA: el atasco pequeño) · mira (todos miran a la Copia:

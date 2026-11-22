@@ -168,13 +168,11 @@ function sceneSalidaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   };
   const color = put_ => { if (C.x > xMin && C.x < xMax) salCopiaDN(put_, t, C.x, C.z, { flip: false, anda: C.anda, capa: 'color', fino: P.n === 'copia' ? true : undefined }); };
   const bus = t >= tSiete ? { llega: lleg, puerta: abre, luces: 1, dentro: .7, v: lleg < 1 ? 2800 * (1 - lleg) : 0 } : null;
-  if (typeof salidaRejillaDN === 'function' && typeof SAL_USA_B2_DN !== 'undefined' && SAL_USA_B2_DN) salidaRejillaDN(t, { items, color, bus, lluvia: 1.1 });
+  if (typeof salidaRejillaDN === 'function') salidaRejillaDN(t, { items, color, bus: bus || undefined, lluvia: 1.1, charcos: .8 });
   else if (typeof paradaMT === 'function') paradaMT(t, { bus: bus || undefined, letrero: bus ? undefined : false, lluvia: 1.1, charcos: .8, items, color });
   else { fill('#3a3c44'); }
   postFx(t, typeof TONO_MT !== 'undefined' ? TONO_MT.parada : { tone: [214, 220, 244], vig: .55 });
   POS.megafonia = H; if (P.n === 'fila') { POS.blas = H; POS.copia = H; } }
-/* (B2 puede dejar salidaRejillaDN; esta escena lo usa solo si la firma casa: aquí se pone a true cuando se haya probado) */
-const SAL_USA_B2_DN = false;
 
 /* =====================================================================
    UNA RECETA · Almagre, la calle de la imprenta · el Bar Tequila · Rejilla vacía
@@ -221,38 +219,50 @@ function epiMartilloDN(t, L, x, y, z) { if (z - CAM.z < 30) return; let e = 9; f
   ctx.fillStyle = 'rgb(70,72,80)'; ctx.fillRect(14 * s, -4 * s, 5 * s, 8 * s); ctx.restore(); if (e >= 0 && e < .12) { const q = PJ(x + 16, -y, z); ctx.fillStyle = 'rgba(255,250,220,.8)'; ctx.beginPath(); ctx.arc(q[0], q[1], 3 * s, 0, TAU); ctx.fill(); } }
 function epiImprentaDN(t, S, T) { const Q = EPI_DN, [px, pz] = Q.PILA, [dbx, dbz] = Q.PUERTA_BUS;
   const C = { calle: cEnc(980, 1300, 1.12, -150, 130, 150, -125), pros: cEncXCB(Q.PROS[0] + 40, Q.PROS[1], 3.0, -64, 60, Q.PROS[0] + 120, 700, -90),
-    blas: cEncXCB(Q.BLAS[0] - 40, Q.BLAS[1], 4.2, -40, 70, Q.BLAS[0] - 90, 860, -66), rosa: cEncXCB(Q.ROSA[0] + 20, Q.ROSA[1], 3.4, -56, 60, Q.ROSA[0] + 80, 800, -80) };
+    blas: cEncXCB(Q.BLAS[0] - 40, Q.BLAS[1], 4.2, -40, 70, Q.BLAS[0] - 90, 860, -66), rosa: cEnc(700, 1300, 1.6, -200, -10, 420, -150) };
   const P = epiCorteDN(t, [[S.A, 'calle', 1.04], [S.bajos - .14, 'pros', 1.03], [S.p450 - .14, 'blas', 1.04], [S.queráis - .14, 'rosa', 1.04]]);
   camSet(epiCamDN(C, P, t)); fill('#000');
+  /* CON LA CALLE DE B2 (imprentaDN: los bajos de los dos lados de la imprenta, que se van ocupando, con sus cajas en la acera): el bajo de la
+     derecha de la imprenta es el de los becarios (el que se ocupa mientras hablan) y su cartel, «LO QUE QUERÁIS», se pinta desde la pregunta de
+     Blas hasta que Rosa acaba de decirlo (su plano lo deja ver), con un becario en lo alto de una escalera. Sin ella, la calle de «De molde» con el bajo y la pila de aquí */
+  const b2 = typeof imprentaDN === 'function' && typeof sit2ImpPaintDN === 'function' && typeof drawCalleMO === 'function' ? sit2ImpPaintDN() : null, bajosB2 = b2 && b2.bajos ? b2.bajos.map(B => ({ x0: B.x + 46, x1: B.x + B.w - 46, z: B.z })) : null;
+  const iB = bajosB2 ? Math.max(0, bajosB2.findIndex(b => b.x0 > (typeof CM !== 'undefined' ? CM.IMP.x + CM.IMP.w - 10 : 400))) : -1, bB = iB >= 0 ? bajosB2[iB] : null;
+  const destino = bB ? [(bB.x0 + bB.x1) / 2 - 40, bB.z - 60] : [Q.BAJO.puerta[0] + 60, Q.BAJO.z - 40], pila = bB ? [bB.x0 + 110, bB.z - 150] : [px, pz];
+  const cartel = epiSegDN(t, S.p450, S.queráisE - .2), martilla = bB ? [bB.x1 - 70, bB.z - 70] : Q.MART;
   /* las cajas que llegan a la pila (una por instante de T.cajas: el becario la deja y se mete en el bajo) */
-  const nPila = Q.CAJAS0 + T.cajas.filter(c => t >= c).length, sitioPila = k => [px - 40 + (k % 3) * 36, Math.floor(k / 3) * 23, pz + (k % 2) * 6];
-  const draw = () => drawCalleMO(t, { lugar: 'molde', items: put_ => {
-    put_(Q.BAJO.z - 1, () => epiBajoDN(t, epiSegDN(t, S.A + 1.2, S.A + 2.4), 4 + (T.martillos.filter(c => t >= c).length) * .7));
+  const nPila = (bB ? 0 : Q.CAJAS0) + T.cajas.filter(c => t >= c).length, sitioPila = k => [pila[0] - 40 + (k % 3) * 36, Math.floor(k / 3) * 23, pila[1] + (k % 2) * 6];
+  const items = put_ => {
+    if (!bB) put_(Q.BAJO.z - 1, () => epiBajoDN(t, epiSegDN(t, S.A + 1.2, S.A + 2.4), 4 + (T.martillos.filter(c => t >= c).length) * .7));
     /* el siete aparcado junto al bordillo, con la puerta abierta (mira a la izquierda: hacia la plaza) */
     put_(Q.BUS[1], () => { if (typeof ssBus === 'function' && typeof SSX !== 'undefined' && SSX.busL) ssBus(t, Q.BUS[0], Q.BUS[1], { dir: -1, door: 1, lights: 0, inside: .3 }); });
-    /* la pila de cajas */
+    /* la pila de cajas que van dejando */
     for (let k = 0; k < nPila; k++) { const [x, y, z] = sitioPila(k); put_(z, () => { if (typeof cajaBlasMT === 'function') cajaBlasMT(x, z, { y, ancho: 32, alto: 23, fondo: 24, etiqueta: SAL_DN.ETQ[k % SAL_DN.ETQ.length] }); }); }
     /* los becarios que traen cajas: cada uno sale de la puerta del siete, llega a la pila en su instante, la deja y se mete en el bajo */
-    T.cajas.forEach((tc, i) => { const v = 92, d1 = Math.hypot(px - dbx, pz - dbz), t0 = tc - d1 / v, t2 = tc + .5, d2 = Math.hypot(Q.BAJO.puerta[0] + 60 - px, Q.BAJO.z - 40 - pz), t3 = t2 + d2 / v;
-      if (t < t0 || t > t3 + .4) return; let x, z, dir, caja;
-      if (t < tc) { const u = (t - t0) / (tc - t0); x = lerp(dbx, px + 30, u); z = lerp(dbz, pz - 20, u); dir = -1; caja = true; }
-      else if (t < t2) { x = px + 30; z = pz - 20; dir = -1; caja = false; }
-      else { const u = clamp((t - t2) / (t3 - t2)); x = lerp(px + 30, Q.BAJO.puerta[0] + 60, u); z = lerp(pz - 20, Q.BAJO.z - 40, u); dir = -1; caja = false; }
-      salBecarioDN(put_, t, i + 3, x, z, { dir, anda: t < tc || t > t2 ? 1 : 0, caja, paraguas: false, a: 1 - epiSegDN(t, t3, t3 + .4), f: { happy: true } }); });
-    /* dos becarios más, en la acera: uno mira el cartel; el otro, subido a una caja, lo clava */
-    salBecarioDN(put_, t, 1, 1320, 1300, { dir: -1, caja: false, paraguas: false, f: { happy: true } });
-    { const [mx, mz] = Q.MART; put_(mz, () => { if (typeof cajaBlasMT === 'function') cajaBlasMT(mx, mz, { ancho: 40, alto: 34, fondo: 30, etiqueta: 'BECAS' }); });
+    T.cajas.forEach((tc, i) => { const v = 92, [qx, qz] = pila, d1 = Math.hypot(qx - dbx, qz - dbz), t0 = tc - d1 / v, t2 = tc + .5, d2 = Math.hypot(destino[0] - qx, destino[1] - qz), t3 = t2 + d2 / v;
+      if (t < t0 || t > t3 + .4) return; let x, z, caja;
+      if (t < tc) { const u = (t - t0) / (tc - t0); x = lerp(dbx, qx + 30, u); z = lerp(dbz, qz - 20, u); caja = true; }
+      else if (t < t2) { x = qx + 30; z = qz - 20; caja = false; }
+      else { const u = clamp((t - t2) / (t3 - t2)); x = lerp(qx + 30, destino[0], u); z = lerp(qz - 20, destino[1], u); caja = false; }
+      salBecarioDN(put_, t, i + 3, x, z, { dir: -1, anda: t < tc || t > t2 ? 1 : 0, caja, paraguas: false, a: 1 - epiSegDN(t, t3, t3 + .4), f: { happy: true } }); });
+    /* un becario mira; otro, subido a una caja, clava (los martillos); con la calle de B2, otro pinta el cartel desde una escalera */
+    salBecarioDN(put_, t, 1, bB ? bB.x1 - 10 : 1320, 1300, { dir: -1, caja: false, paraguas: false, f: { happy: true } });
+    { const [mx, mz] = martilla; put_(mz, () => { if (typeof cajaBlasMT === 'function') cajaBlasMT(mx, mz, { ancho: 40, alto: 34, fondo: 30, etiqueta: 'BECAS' }); });
       salBecarioDN(put_, t, 2, mx, mz - 2, { dir: 1, y: 34, caja: false, paraguas: false, f: { happy: true } }); put_(mz - 3, () => epiMartilloDN(t, T.martillos, mx + 14, 34 + 36, mz - 3)); }
+    if (bB) { const cx = (bB.x0 + bB.x1) / 2, cz = bB.z - 30, top = 300, w = 30;
+      put_(cz + 1, () => { if (cz - CAM.z < 30) return; for (const sd of [-1, 1]) box3({ x0: cx + sd * w / 2 - 2.5, x1: cx + sd * w / 2 + 2.5, y0: -top - 20, y1: 0, z0: cz - 2, z1: cz + 2 }, { front: [150, 112, 70], left: [120, 88, 54], right: [120, 88, 54] });
+        for (let h = 30; h <= top; h += 30) box3({ x0: cx - w / 2, x1: cx + w / 2, y0: -h - 2, y1: -h + 1, z0: cz - 1, z1: cz + 1 }, { front: [176, 136, 92], top: [190, 150, 104] }); });
+      salBecarioDN(put_, t, 5, cx + 4, cz - 4, { dir: 1, y: top - 2 + Math.sin(t * 9) * (cartel > 0 && cartel < 1 ? 1.2 : 0), caja: false, paraguas: false, f: { happy: true } }); }
     /* Don Próspero, Rosa y Blas (con su bandeja y la Reserva en blanco) */
     epiVecDN(put_, t, 'prospero', { sash: true, happy: true }, Q.PROS[0], Q.PROS[1], { flip: false });
     epiVecDN(put_, t, 'rosa', { happy: t >= S.queráis - .2 }, Q.ROSA[0], Q.ROSA[1], { flip: false });
     { const R = epiBlasDN(put_, t, { happy: t >= S.p450 - .2, wide: t >= S.p450E && t < S.queráis + .6 }, Q.BLAS[0], Q.BLAS[1], { flip: false, lleva: 'vaso', lado: -1, capa: 'gris' }); epiBandejaDN(put_, t, R.mano[0] + 16, R.mano[1] - 3, Q.BLAS[1] - 14, { zs: Q.BLAS[1] - 14.5 }); }
-  } });
-  if (typeof imprentaDN === 'function' && typeof EPI_USA_B2_DN !== 'undefined' && EPI_USA_B2_DN) imprentaDN(t, {}); else if (typeof drawCalleMO === 'function') draw(); else fill('#c8b8a0');
-  postFx(t, { tone: [255, 238, 214], vig: .38 });
-  /* las cajas de diálogo: Próspero, Blas y Rosa tienen la cabeza arriba en sus planos; en el general, abajo */
-  if (P.n !== 'calle') { POS.prospero = 0; POS.blas = 0; POS.rosa = 0; } }
-const EPI_USA_B2_DN = false;
+  };
+  if (bB) imprentaDN(t, { ocupa: epiSegDN(t, S.A + .5, S.bar - .3), cartel, cartelEn: iB, vida: true, items,
+    rotulos: (L => { L.splice(iB, 0, 'LO QUE QUERÁIS'); return L; })(['TALLER DE AVIONES', 'PREGUNTAS · DE LA 445 EN ADELANTE', 'COPISTERÍA · SE ADMITEN CAMBIOS']) });
+  else if (typeof drawCalleMO === 'function') drawCalleMO(t, { lugar: 'molde', items }); else fill('#c8b8a0');
+  postFx(t, typeof SITIOS2_DN !== 'undefined' && SITIOS2_DN.tono && SITIOS2_DN.tono.imprenta ? SITIOS2_DN.tono.imprenta : { tone: [255, 238, 214], vig: .38 });
+  /* las cajas de diálogo: en los planos de Próspero y de Blas tienen la cabeza arriba (caja abajo); en el de Rosa (con el cartel), abajo (caja arriba) */
+  if (P.n === 'rosa') { POS.prospero = H; POS.blas = H; POS.rosa = H; } else if (P.n !== 'calle') { POS.prospero = 0; POS.blas = 0; POS.rosa = 0; } }
 /* EL BAR: Tequila salta al otro lado (TEQV) y desliza dos vasos; la Copia saca la orden y escribe; los insertos */
 function epiBarDN(t, S, T) { const Q = EPI_DN, AS = Q.AS, ty = (typeof BAR_MQ !== 'undefined' ? BAR_MQ.dentro.tarima : 72) + 12, [rx, rz] = Q.RAM, [cx, cz] = Q.COP, tz = Q.TEQ[1];
   /* ----- Tequila: en su sitio; salta a TEQV antes de los vasos; desliza los dos; vuelve ----- */
