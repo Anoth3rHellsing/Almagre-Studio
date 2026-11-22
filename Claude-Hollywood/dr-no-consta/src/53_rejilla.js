@@ -82,7 +82,7 @@ function rejArmaDN(o) { const F = o.F, Gt = o.golpes, n = Gt.length, V = [], X =
   /* las copias que les pegan a ellos: la primera de la cola de ese lado arremete */
   for (const [t, s, a] of o.ataques || []) { const v = V.find(u => u.lado === s && u.tn > t + .35); if (v) G.push({ t: rejR2DN(t), quien: v.id, a, tipo: 'canto', cae: false, empuje: 26 }); }
   G.sort((a, b) => a.t - b.t);
-  return { G, V, X, F }; }
+  return { G, V, X, F, pre: o.pre }; }
 
 /* DÓNDE ESTÁ UNA VÍCTIMA en t: sale del arco (imprime .9 s), va a su sitio en la cola de su lado (que avanza cada vez que cae la de delante) y
    llega al sitio del golpe .15 s antes de que le peguen. Devuelve [x, z, anda] */
@@ -331,7 +331,7 @@ function sceneBecariosDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
       for (const [i, te] of Object.entries(T.empuja)) { const K = rejCorroDN(+i), sg = K[0] < mM ? -1 : 1, u = sm(seg(t, te - 1.6, te - .25)), x = K[0] + sg * lerp(220, 34, u), z = K[1] + lerp(-60, 0, u);
         const va = sm(seg(t, te + .35, te + 1.05));
         if (t > te - 1.8 && t < S.camino - .1) rejBecasDN(put_, t, { sitios: [[x + (t > te ? sg * 30 * sm(seg(t, te, te + .4)) : 0) + sg * 230 * va, 0, z + 150 * va]], semilla: 11 + +i, mira: [K[0]], vida: 1, estado: t < te + .5 ? 'empujan+caja' : 'alegres+paraguas' }); }
-      if (typeof peleaDN === 'function') { PL = peleaDN(t, lucha ? golB : [], reparto); peleaDibujaDN(put_, t, PL, { opc: { ramiro: { wet: mojados ? 1 : 0 } } }); }
+      if (typeof peleaDN === 'function') { PL = peleaDN(t, t >= luchan - .2 ? golB : [], reparto); peleaDibujaDN(put_, t, PL, { opc: { ramiro: { wet: mojados ? 1 : 0 } } }); }
       else { rejRamDN(put_, t, Ra.x, Ra.z, { flip: true }); rejCopiaDN(put_, t, Ca.x, Ca.z, { flip: false, clavel: 1 }); } },
     color: put_ => { put_(() => {
       if (PL && typeof peleaFxDN === 'function') peleaFxDN(t, PL, { k: 1.1 });
