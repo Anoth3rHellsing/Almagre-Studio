@@ -244,7 +244,7 @@ function calleCamionDN(t, o = {}) {
 function sit2BvSeccionDN(n = 14) { const B = SIT2_DN.BV, P = []; for (let i = 0; i <= n; i++) { const a = PI - i / n * PI; P.push([Math.cos(a) * B.X, -B.HW - Math.sin(a) * (B.HV - B.HW)]); } return P; }
 function sit2BvPaintDN() { const X = SIT2_DN.X; if (X.bvFondo) return X; const B = SIT2_DN.BV;
   /* el hormigón de la pared del fondo: tablillas del encofrado, regueros de humedad, mugre abajo; el letrero estarcido */
-  X.bvFondo = matConcrete(2 * B.X, B.HV, { seed: 3811, slab: 60, c: [150, 148, 142], cracks: 3, d: .8 });
+  X.bvFondo = matConcrete(2 * B.X, B.HV, { seed: 3811, slab: 140, c: [150, 148, 142], cracks: 3, d: .8 });
   { const g = X.bvFondo.g, w = 2 * B.X, h = B.HV; g.strokeStyle = 'rgba(60,58,56,.35)'; g.lineWidth = .8; for (let y = 10; y < h; y += 22) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
     g.fillStyle = 'rgb(222,178,44)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = .9; g.font = '700 46px "Bebas Neue", sans-serif'; g.fillText('REFUGIO A.L.M.A.', w / 2 - 455, h - 268);
     g.font = '700 30px "Bebas Neue", sans-serif'; g.fillText('CAPACIDAD:', w / 2 + 430, h - 288); g.fillText('ALMAGRE ENTERO', w / 2 + 430, h - 254);
@@ -252,15 +252,14 @@ function sit2BvPaintDN() { const X = SIT2_DN.X; if (X.bvFondo) return X; const B
     /* las franjas amarillas y negras alrededor de la compuerta (en la pared) */
     const cx = w / 2, cy = h - B.DOOR.h; for (let i = 0; i < 28; i++) { const a0 = i / 28 * TAU, a1 = (i + .5) / 28 * TAU; g.fillStyle = 'rgb(214,170,40)'; g.beginPath(); g.arc(cx, cy, B.DOOR.r * 1.36, a0, a1); g.arc(cx, cy, B.DOOR.r * 1.2, a1, a0, true); g.closePath(); g.fill(); }
     texDesgaste(X.bvFondo, { ao: [40, 10, 40, 40], aoA: .5, col: [30, 28, 34], mugre: 60, mugreA: .45, regueros: 9, regY: 0, manchas: 6, manchaR: 50, grano: .2, seed: 3812 }); }
-  X.bvLado = matConcrete(2000, B.HW, { seed: 3813, slab: 60, c: [146, 144, 138], cracks: 4, d: .6 });
+  X.bvLado = matConcrete(2000, B.HW, { seed: 3813, slab: 125, c: [146, 144, 138], cracks: 4, d: .6 });
   { const g = X.bvLado.g; g.strokeStyle = 'rgba(60,58,56,.35)'; g.lineWidth = .8; for (let y = 10; y < B.HW; y += 22) { g.beginPath(); g.moveTo(0, y); g.lineTo(2000, y); g.stroke(); }
     g.fillStyle = 'rgb(214,170,40)'; g.globalAlpha = .7; g.font = '700 22px "Bebas Neue", sans-serif'; g.textBaseline = 'middle'; for (let x = 300; x < 2000; x += 600) g.fillText('LITERAS ' + (x / 600 + .5 | 0), x, 40); g.globalAlpha = 1;
     texDesgaste(X.bvLado, { ao: [30, 10, 10, 10], aoA: .45, col: [30, 28, 34], mugre: 50, mugreA: .45, regueros: 14, manchas: 8, grano: .2, seed: 3814 }); }
   /* el suelo: losa de hormigón con la junta, la raya amarilla del pasillo hasta la compuerta y lo gastado del centro */
-  X.bvSuelo = matConcrete(2 * B.X, B.ZB - B.Z0, { seed: 3815, slab: 200, c: [132, 130, 126], cracks: 6, d: .4 });
-  { const g = X.bvSuelo.g, w = 2 * B.X, h = B.ZB - B.Z0;
-    const gr = g.createLinearGradient(w / 2 - 200, 0, w / 2 + 200, 0); gr.addColorStop(0, 'rgba(200,196,186,0)'); gr.addColorStop(.5, 'rgba(200,196,186,.18)'); gr.addColorStop(1, 'rgba(200,196,186,0)'); g.fillStyle = gr; g.fillRect(w / 2 - 200, 0, 400, h);
-    texDesgaste(X.bvSuelo, { manchas: 18, manchaR: 70, manchaCol: [70, 66, 60], grano: .2, seed: 3816 }); }
+  /* (una losa de un cuarto de la nave, que se pone cuatro veces: el árido de matConcrete cuesta por cm², y la nave entera tardaba más de medio segundo) */
+  X.bvSuelo = matConcrete(B.X, (B.ZB - B.Z0) / 2, { seed: 3815, slab: 190, c: [132, 130, 126], cracks: 3, d: .5 });
+  texDesgaste(X.bvSuelo, { manchas: 6, manchaR: 70, manchaCol: [70, 66, 60], grano: .2, seed: 3816 });
   /* las mantas: tres cuadros (escocés rojo, azul de lana, a rayas) y el colchón de rayas */
   const manta = (seed, c1, c2, raya) => { const T = tex(100, 100, 1.2), g = T.g, r = mulberry32(seed); g.fillStyle = cssc(c1); g.fillRect(0, 0, 100, 100); g.globalAlpha = .45; g.fillStyle = cssc(c2);
     if (raya) for (let y = 0; y < 100; y += 14) g.fillRect(0, y, 100, 5); else for (let k = 0; k < 100; k += 20) { g.fillRect(k, 0, 7, 100); g.fillRect(0, k, 100, 7); } g.globalAlpha = 1;
@@ -330,7 +329,7 @@ function bovedaAlmaDN(t, o = {}) {
   lightsBegin(); T0(); if (typeof SOL !== 'undefined') SOL.on = 0;
   const zc = Math.max(B.Z0, CAM.z + 20), us = (zc - B.Z0) / (B.ZB - B.Z0), sec = sit2BvSeccionDN(14);
   /* el suelo, la bóveda (en tiras, con el sombreado de las bombillas y las juntas del encofrado), la pared del fondo recortada al arco y los lados */
-  hplane(X.bvSuelo, -B.X, B.X, B.Z0, B.ZB, 0);
+  { const zm = (B.Z0 + B.ZB) / 2; for (const [xa, xb] of [[-B.X, 0], [0, B.X]]) for (const [za, zb] of [[B.Z0, zm], [zm, B.ZB]]) hplane(X.bvSuelo, xa, xb, za, zb, 0); }
   /* las dos rayas amarillas del pasillo hasta la compuerta (en polígonos: en el plano del suelo saldrían en dientes) */
   for (const x of [-140, 134]) sit2PDN([[x, -.3, B.ZB - 70], [x + 6, -.3, B.ZB - 70], [x + 6, -.3, zc], [x, -.3, zc]], [196, 156, 44], .8);
   for (let i = 0; i < sec.length - 1; i++) { const [xa, ya] = sec[i], [xb, yb] = sec[i + 1], u = (i + .5) / (sec.length - 1), lit = .55 + .45 * Math.sin(u * PI);
@@ -527,12 +526,14 @@ function vestibuloBecasDN(t, o = {}) {
 /* la Torre de Sinergia en la calle: el portal (cristal, luz, el rótulo) y treinta plantas de ventanas; las encendidas van en `luces` (después del velo) */
 function sit2TorreCalleDN(t, apaga) { const S = SIT2_DN.SAL, z = S.ZT, x0 = S.T0, x1 = S.T1, Ht = S.GH + S.NP * S.PL; if (z - CAM.z < 40) return;
   const nc = 9, cw = (x1 - x0) / nc, pl = f => clamp((apaga * (S.NP + 2) - (S.NP - 1 - f)) / 1.2);   /* lo apagada que está la planta f (0 la de abajo) */
-  { sit2PDN([[x0, -Ht, z], [x1, -Ht, z], [x1, 0, z], [x0, 0, z]], [70, 74, 84]); if (CAM.x < x0) sit2PDN([[x0, -Ht, z + 300], [x0, -Ht, z], [x0, 0, z], [x0, 0, z + 300]], [54, 58, 66]); if (CAM.x > x1) sit2PDN([[x1, -Ht, z], [x1, -Ht, z + 300], [x1, 0, z + 300], [x1, 0, z]], [54, 58, 66]);
+  { sit2PDN([[x0, -Ht, z], [x1, -Ht, z], [x1, 0, z], [x0, 0, z]], [96, 100, 112]); if (CAM.x < x0) sit2PDN([[x0, -Ht, z + 300], [x0, -Ht, z], [x0, 0, z], [x0, 0, z + 300]], [70, 74, 84]); if (CAM.x > x1) sit2PDN([[x1, -Ht, z], [x1, -Ht, z + 300], [x1, 0, z + 300], [x1, 0, z]], [70, 74, 84]);
+    /* las aristas: un filo de luz a la izquierda y la sombra a la derecha */
+    sit2PDN([[x0, -Ht, z - .3], [x0 + 24, -Ht, z - .3], [x0 + 24, 0, z - .3], [x0, 0, z - .3]], [130, 134, 148]); sit2PDN([[x1 - 30, -Ht, z - .3], [x1, -Ht, z - .3], [x1, 0, z - .3], [x1 - 30, 0, z - .3]], [64, 68, 78]);
     /* la coronación: el pretil, la caseta y, arriba del todo, la silueta del Gran Escáner con su luz roja */
-    sit2PDN([[x0 - 20, -Ht - 60, z - 10], [x1 + 20, -Ht - 60, z - 10], [x1 + 20, -Ht, z - 10], [x0 - 20, -Ht, z - 10]], [58, 62, 72]);
-    sit2PDN([[x0 + 200, -Ht - 330, z + 120], [x0 + 520, -Ht - 330, z + 120], [x0 + 520, -Ht - 60, z + 120], [x0 + 200, -Ht - 60, z + 120]], [50, 54, 62]);
-    for (const lx of [x0 + 640, x1 - 300]) sit2PDN([[lx, -Ht - 520, z + 200], [lx + 30, -Ht - 520, z + 200], [lx + 30, -Ht - 60, z + 200], [lx, -Ht - 60, z + 200]], [44, 48, 56]);
-    sit2PDN([[x0 + 580, -Ht - 600, z + 200], [x1 - 240, -Ht - 600, z + 200], [x1 - 240, -Ht - 520, z + 200], [x0 + 580, -Ht - 520, z + 200]], [52, 56, 64]);
+    sit2PDN([[x0 - 20, -Ht - 60, z - 10], [x1 + 20, -Ht - 60, z - 10], [x1 + 20, -Ht, z - 10], [x0 - 20, -Ht, z - 10]], [118, 122, 136]);
+    sit2PDN([[x0 + 200, -Ht - 330, z + 120], [x0 + 520, -Ht - 330, z + 120], [x0 + 520, -Ht - 60, z + 120], [x0 + 200, -Ht - 60, z + 120]], [104, 108, 122]);
+    for (const lx of [x0 + 640, x1 - 300]) sit2PDN([[lx, -Ht - 520, z + 200], [lx + 30, -Ht - 520, z + 200], [lx + 30, -Ht - 60, z + 200], [lx, -Ht - 60, z + 200]], [112, 116, 130]);
+    sit2PDN([[x0 + 580, -Ht - 600, z + 200], [x1 - 240, -Ht - 600, z + 200], [x1 - 240, -Ht - 520, z + 200], [x0 + 580, -Ht - 520, z + 200]], [126, 130, 144]);
     if ((t % 1.6) < .8) { const rp = PJ(x1 - 260, -Ht - 640, z + 200); ctx.fillStyle = 'rgb(255,70,56)'; ctx.beginPath(); ctx.arc(rp[0], rp[1], Math.max(1.5 / U, 6 * PS(z)), 0, TAU); ctx.fill(); LGT(rp[0], rp[1], 200 * PS(z), '255,60,50', .5); }
     /* las ventanas apagadas (cristal oscuro) y los forjados */
     ctx.fillStyle = 'rgb(36,40,50)';
@@ -642,22 +643,23 @@ function imprentaDN(t, o = {}) {
 /* ===================================================================== LAS CÁMARAS PROBADAS Y LOS TONOS ===================================================================== */
 /* argumentos de cEnc (x, z, ps, yc, sy, cz, cy); probadas a 1280 × 720 con los personajes en sus sitios (hojas dist/capturas/b2_*.jpg) */
 const SITIOS2_DN = { cam: {
-    /* EL ESTANQUE */
-    estanque: [3000, 1000, .9, -160, 40, -400, -150], estanqueOrilla: [3000, 760, 2.0, -40, 70, 0, -90], estanqueRamiro: [3200, 900, 4.2, 4, 40, 380, -60], estanqueCopia: [2860, 700, 3.8, -30, 50, 200, -80],
-    estanqueDos: [3040, 820, 2.6, -24, 60, 100, -80], estanqueArco: [3000, 2380, .62, -300, -10, 200, -170],
-    /* LA CALLE QUE CORRE (el camión en x 0, z 700) */
-    calle: [0, 700, 1.0, -170, 60, -500, -170], calleCaja: [0, 700, 1.9, -230, 40, -100, -220], calleCerca: [-60, 700, 3.0, -250, 30, 100, -240], calleCharco: [0, 700, 1.6, -60, 120, -200, -150],
-    /* LA BÓVEDA */
-    boveda: [0, 900, .82, -190, 30, -500, -170], bovedaMesa: [0, 600, 2.4, -60, 60, 50, -110], bovedaTrio: [0, 580, 1.7, -60, 50, -100, -120], bovedaCompuerta: [0, 1450, 1.4, -150, 0, 600, -150],
-    bovedaVecinos: [-420, 900, 1.5, -80, 40, 100, -120],
-    /* EL VESTÍBULO DE LOS BECARIOS */
-    vestibuloBecas: [0, 1000, .42, -560, 30, -900, -400], vestibuloArco: [0, 520, 1.6, -120, 60, -100, -140], vestibuloPisos: [0, 1300, .62, -700, 20, -400, -500], vestibuloVentana: [-420, 1500, 1.5, -520, 0, 700, -500],
+    /* EL ESTANQUE: el general (el arco en su claro, Ramiro en el agua, la Copia en la orilla), los dos, Ramiro flotando (con el arco detrás), la Copia
+       en la orilla, la orilla con los dos y el arco a lo lejos (la plaza y los vecinos que se quedan grises) */
+    estanque: [3000, 1100, 1.0, -150, 30, 300, -150], estanqueOrilla: [3030, 800, 2.0, -40, 130, 300, -100], estanqueRamiro: [3200, 900, 4.5, -10, 110, 500, -60], estanqueCopia: [2860, 700, 4.0, -40, 30, 380, -80],
+    estanqueDos: [3030, 800, 2.6, -20, 150, 380, -90], estanqueArco: [3000, 2380, 1.2, -260, 10, 300, -170],
+    /* LA CALLE QUE CORRE (el camión en x 0, z 700): el general, la caja de carga (la pelea), de cerca, el charco y las ruedas */
+    calle: [0, 700, 1.0, -170, 60, -500, -170], calleCaja: [-100, 700, 2.0, -210, 60, 0, -230], calleCerca: [-60, 700, 3.0, -250, 30, 100, -240], calleCharco: [0, 700, 1.5, -80, 120, -100, -160],
+    /* LA BÓVEDA: el general (la compuerta al fondo), la mesa de la Tetera con Ramiro y la Copia, el trío, la compuerta (Beige y Botones), los vecinos */
+    boveda: [0, 900, .9, -180, 20, -250, -190], bovedaMesa: [0, 600, 2.6, -50, 60, 120, -110], bovedaTrio: [0, 580, 1.8, -60, 40, -80, -130], bovedaCompuerta: [0, 1400, 1.6, -150, 20, 600, -150],
+    bovedaVecinos: [-380, 900, 1.4, -80, 40, 100, -130],
+    /* EL VESTÍBULO DE LOS BECARIOS: el general (los tres pisos), el arco (con el ascensor del tejado detrás), los pisos, una ventana del piso 1, la escalera */
+    vestibuloBecas: [0, 1000, .42, -560, 30, -900, -400], vestibuloArco: [0, 520, 1.6, -120, 60, -100, -140], vestibuloPisos: [0, 1300, .62, -700, 20, -400, -500], vestibuloVentana: [-420, 1500, 1.4, -570, 0, 800, -500],
     vestibuloEscalera: [-800, 600, 1.0, -260, 30, -200, -240],
-    /* LA SALIDA DE REJILLA */
-    salida: [-200, 900, .36, -420, 60, -1200, -260], salidaPortal: [-1700, 1150, 1.1, -200, 60, 200, -170], salidaFila: [-200, 650, 1.3, -60, 120, -100, -110], salidaParada: [1300, 640, 1.5, -100, 80, -100, -130],
-    salidaTorre: [-1840, 1240, .4, -2600, -60, -1200, -900],
-    /* LA CALLE DE LA IMPRENTA */
-    imprenta: [0, 1300, .55, -300, 60, -1000, -200], imprentaBajo: [-800, 1300, 1.5, -170, 60, 300, -160], imprentaCartel: [-800, 1300, 2.2, -330, -30, 500, -300] },
+    /* LA SALIDA DE REJILLA: el general (la Torre, el cruce, la parada), el portal, el cruce, la parada con el siete, la Torre entera (se apaga) */
+    salida: [-300, 900, .42, -540, 60, 0, -250], salidaPortal: [-1750, 1150, 1.2, -150, 60, 300, -160], salidaFila: [-900, 900, .9, -150, 120, 200, -150], salidaParada: [1300, 650, 1.4, -100, 60, 0, -130],
+    salidaTorre: [-1840, 1240, .12, -6000, 0, -1500, -200],
+    /* LA CALLE DE LA IMPRENTA: el general (desde la calzada), un bajo, el cartel que se pinta */
+    imprenta: [0, 1300, .6, -300, 40, 700, -170], imprentaBajo: [-850, 1300, 1.4, -170, 60, 800, -160], imprentaCartel: [-850, 1300, 2.0, -330, -20, 800, -260] },
   tono: { estanque: { tone: [250, 242, 240], vig: .42 }, calle: { tone: [255, 248, 236], vig: .36 }, boveda: { tone: [255, 240, 222], vig: .62 }, vestibulo: { tone: [222, 224, 232], vig: .52 },
     salida: { tone: [214, 220, 232], vig: .56 }, imprenta: { tone: [255, 248, 232], vig: .36 } },
   sitios: { ESTANQUE: { ramiro: SIT2_DN.EST.RAM.slice(), orilla: SIT2_DN.EST.ORILLA.slice(), salto: SIT2_DN.EST.SALTO.slice(), sendero: SIT2_DN.EST.SENDERO.map(p => p.slice()), arco: [SIT2_DN.EST.ARCO.x, 180, SIT2_DN.EST.ARCO.z], agua: -6,

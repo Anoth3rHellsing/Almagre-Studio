@@ -73,9 +73,9 @@ function epiBandejaDN(put_, t, x, y, z, o = {}) { const w = 20, d = 34, h = 4, z
    en X0; cada uno se para al llegar a su sitio. N becarios; detrás, BLAS (con la bandeja) y la COPIA (la última), que llegan algo después, a
    los TB segundos de la marca `fila`. CAJA: la caja de cartón de cada uno (ancho, alto, fondo) con su etiqueta; PAR: los paraguas, negros y
    grises. EN LA TORRE (drawTorreMN, plaza delante; puerta en (−40, 5170)): la salida por la puerta, hacia la cámara (RUTA) */
-const SAL_DN = { PUERTA: 1680, FZ: 722, PASO: 64, N: 34, V: 78, X0: 1560, G: 86, TB: 1.2,
+const SAL_DN = { PUERTA: 1680, FZ: 722, PASO: 64, N: 33, V: 78, X0: 1560, G: 86, TB: 1.2,
   CAJA: [30, 22, 20], ETQ: ['BECAS', 'PLANTA 30', 'MIS COSAS', 'TAZA', 'AVIONES', 'GRAPAS'], PAR: [[38, 38, 44], [26, 26, 30], [58, 58, 66], [46, 44, 50]],
-  RUTA: [[-40, 5140], [-40, 2900], [-260, 1800], [-1300, 1600], [-3400, 1560]], NT: 30, BUS_Z: 1250, BUS_V: 620,
+  RUTA: [[-40, 5140], [-40, 1600], [20, 860], [260, 640], [2400, 600]], NT: 44, BUS_Z: 1250, BUS_V: 620,
   CLAVEL: { nivel: .8, mustio: .36, lado: 1, petalos: 3, tallo: .8 } };
 let SAL_T_DN = null;
 /* los instantes: SON_DN.DNSALIDA (siete: el freno · puerta · arranca · clacs [12] · apagada · final) o las mismas cuentas */
@@ -133,7 +133,7 @@ function salSalenDN(put_, t) { const Q = SAL_DN, R = Q.RUTA, L = [0]; for (let i
     if (PS(z) * U * 3.3 < .7) { put_(z, () => { const p = PJ(x, -30, z), r = Math.max(1.2 / U, 26 * PS(z)); ctx.fillStyle = 'rgb(196,152,100)'; ctx.fillRect(p[0] - r / 2, p[1] - r * .6, r, r * 1.2); ctx.fillStyle = 'rgb(40,40,46)'; ctx.fillRect(p[0] - r, p[1] - r * 1.5, 2 * r, r * .5); }); continue; }
     salBecarioDN(put_, t, i, x, z, { dir, anda: 1 }); } }
 function sceneSalidaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = DNSALIDA, T = salTiemposDN(), Q = SAL_DN;
-  const tFila = S.proyectos - .2, tCola = S.fila - .1, tBlas = S.p449 - .14, tCop = S.invitado - .14, tSiete = S.siete - .1, tTorre = T.puerta + .32;
+  const tFila = S.proyectos - .2, tCola = S.fila - .1, tBlas = S.p449 - .14, tCop = S.invitado - .14, tSiete = Math.min(S.siete - .1, S.invitadoE + .06), tTorre = T.puerta + .32;
   /* ----- EL FINAL: LA TORRE ENTERA; el siete lleno cruza la plaza; las luces se apagan de arriba abajo ----- */
   if (t >= tTorre) { const TM = typeof TORRE_MN !== 'undefined' ? TORRE_MN : null, cam = TM ? TM.enc(TM.X, lerp(-2600, -2700, sm(epiSegDN(t, tTorre, S.END))), lerp(.125, .128, sm(epiSegDN(t, tTorre, S.END))), 0, 40) : null;
     let n = 0; for (const c of T.clacs) if (t >= c) n++; const hasta = n === 0 ? 101 : Math.round(100 * (1 - n / T.clacs.length));
@@ -142,7 +142,7 @@ function sceneSalidaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     if (typeof grisMT === 'function') grisMT(.8); postFx(t, typeof TONO_MT !== 'undefined' ? TONO_MT.torre : { tone: [216, 220, 238], vig: .7 });
     POS.megafonia = H; fadeTo('#000', epiSegDN(t, S.END - 1.5, S.END - .05)); return; }
   /* ----- AL EMPEZAR: LA TORRE desde el pie de la plaza: los becarios salen por la puerta, en fila, hacia la cámara ----- */
-  if (t < tFila) { const TM = typeof TORRE_MN !== 'undefined' ? TORRE_MN : null, u = sm(epiSegDN(t, S.A, tFila)), cam = TM ? TM.enc(TM.X - 220, 0, lerp(.36, .38, u), 0, 300) : null;
+  if (t < tFila) { const TM = typeof TORRE_MN !== 'undefined' ? TORRE_MN : null, u = sm(epiSegDN(t, S.A, tFila)), cam = TM ? TM.enc(TM.X + 60, 0, lerp(.36, .372, u), 0, 70) : null;
     salTorreDN(t, cam, 101, { luces: .55, items: put_ => salSalenDN(put_, t) });
     if (typeof grisMT === 'function') grisMT(.82); postFx(t, typeof TONO_MT !== 'undefined' ? TONO_MT.torre : { tone: [216, 220, 238], vig: .7 });
     POS.megafonia = H; fadeTo('#000', 1 - epiSegDN(t, S.A + .05, S.A + .9)); return; }
@@ -150,7 +150,7 @@ function sceneSalidaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   const yB = 0, iB = Q.N, iC = Q.N + 1, B = salSitioDN(t, iB), C = salSitioDN(t, iC);
   /* Blas se da la vuelta para preguntar (mira a la izquierda, a la Copia) desde que llega; la Copia mira hacia delante (a la derecha) */
   const blasMira = t >= S.p449 - .5, fB = { wide: t >= T.puerta - .2, happy: t >= S.invitadoE - .2 && t < T.puerta - .2, sad: t >= S.p449E - .2 && t < S.invitado + .6 };
-  const lleg = sm(epiSegDN(t, tSiete - 1.0, T.siete + .1)), abre = sm(epiSegDN(t, T.puerta, T.puerta + .4));
+  const lleg = epiSegDN(t, tSiete - .7, T.siete + .1), abre = sm(epiSegDN(t, T.puerta, T.puerta + .4));
   /* las cámaras (cEnc: x, z, escala, altura, desplazamiento, z de la cámara, altura de la cámara; o cEncXCB) */
   const C_ = { fila: u => cEnc(lerp(240, 980, u), 722, 2.25, -60, 90, 360, -80), cola: cEnc((Q.PUERTA - 40 - (Q.N - 1) * Q.PASO + B.s) / 2 - 30, 720, 2.2, -70, 60, 260, -95),
     blas: cEncXCB((B.s + C.s) / 2, 720, 4.4, -46, 70, (B.s + C.s) / 2 + 20, 380, -60), copia: cEncXCB(C.s + 6, 722, 7.4, -38, 50, C.s - 20, 470, -48),
@@ -167,7 +167,7 @@ function sceneSalidaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     if (C.x > xMin && C.x < xMax) salCopiaDN(put_, t, C.x, C.z, { flip: false, anda: C.anda, fino: P.n === 'copia' ? true : undefined });
   };
   const color = put_ => { if (C.x > xMin && C.x < xMax) salCopiaDN(put_, t, C.x, C.z, { flip: false, anda: C.anda, capa: 'color', fino: P.n === 'copia' ? true : undefined }); };
-  const bus = t >= tSiete ? { llega: lleg, puerta: abre, luces: 1, dentro: .7, v: lleg < 1 ? 480 * (1 - lleg) + 60 : 0 } : null;
+  const bus = t >= tSiete ? { llega: lleg, puerta: abre, luces: 1, dentro: .7, v: lleg < 1 ? 2800 * (1 - lleg) : 0 } : null;
   if (typeof salidaRejillaDN === 'function' && typeof SAL_USA_B2_DN !== 'undefined' && SAL_USA_B2_DN) salidaRejillaDN(t, { items, color, bus, lluvia: 1.1 });
   else if (typeof paradaMT === 'function') paradaMT(t, { bus: bus || undefined, letrero: bus ? undefined : false, lluvia: 1.1, charcos: .8, items, color });
   else { fill('#3a3c44'); }
@@ -220,7 +220,7 @@ function epiMartilloDN(t, L, x, y, z) { if (z - CAM.z < 30) return; let e = 9; f
   const p = PJ(x, -y, z), s = PS(z); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang); ctx.strokeStyle = 'rgb(120,80,44)'; ctx.lineWidth = Math.max(1, 1.8 * s); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16 * s, 0); ctx.stroke();
   ctx.fillStyle = 'rgb(70,72,80)'; ctx.fillRect(14 * s, -4 * s, 5 * s, 8 * s); ctx.restore(); if (e >= 0 && e < .12) { const q = PJ(x + 16, -y, z); ctx.fillStyle = 'rgba(255,250,220,.8)'; ctx.beginPath(); ctx.arc(q[0], q[1], 3 * s, 0, TAU); ctx.fill(); } }
 function epiImprentaDN(t, S, T) { const Q = EPI_DN, [px, pz] = Q.PILA, [dbx, dbz] = Q.PUERTA_BUS;
-  const C = { calle: cEnc(1050, 1300, .82, -150, 40, 0, -150), pros: cEncXCB(Q.PROS[0] + 40, Q.PROS[1], 3.0, -64, 60, Q.PROS[0] + 120, 700, -90),
+  const C = { calle: cEnc(980, 1300, 1.12, -150, 130, 150, -125), pros: cEncXCB(Q.PROS[0] + 40, Q.PROS[1], 3.0, -64, 60, Q.PROS[0] + 120, 700, -90),
     blas: cEncXCB(Q.BLAS[0] - 40, Q.BLAS[1], 4.2, -40, 70, Q.BLAS[0] - 90, 860, -66), rosa: cEncXCB(Q.ROSA[0] + 20, Q.ROSA[1], 3.4, -56, 60, Q.ROSA[0] + 80, 800, -80) };
   const P = epiCorteDN(t, [[S.A, 'calle', 1.04], [S.bajos - .14, 'pros', 1.03], [S.p450 - .14, 'blas', 1.04], [S.queráis - .14, 'rosa', 1.04]]);
   camSet(epiCamDN(C, P, t)); fill('#000');
@@ -273,7 +273,7 @@ function epiBarDN(t, S, T) { const Q = EPI_DN, AS = Q.AS, ty = (typeof BAR_MQ !=
     firma2: { t0: T.firma, dur: Math.max(.3, T.firmaFin - T.firma), sello: Math.max(.02, T.sello - T.firmaFin) } };
   /* ----- los planos ----- */
   const BC = typeof BAR_MQ !== 'undefined' ? BAR_MQ.cam : {}, bc = (n, d) => BC[n] || d;
-  const C = { general: bc('general', [-30, 900, 2.1, -140, 30, -100, -130]), tequila: cEncXCB(Q.TEQ[0], 790, 6.6, -118, 60, Q.TEQ[0] + 90, 400, -125), ramiro: [rx + 8, rz, 6.6, -86, 60, 330, -105],
+  const C = { general: bc('general', [-30, 900, 2.1, -140, 30, -100, -130]), tequila: cEncXCB(Q.TEQ[0], 790, 6.2, -118, 40, Q.TEQ[0] - 30, 380, -168), ramiro: [rx + 8, rz, 6.6, -86, 60, 330, -105],
     copia: [cx + 14, cz, 6.4, -94, 60, 330, -106], vasos: bc('barra', [0, 720, 3.4, -118, 110, 150, -125]),
     tc: cEncXCB(178, 700, 3.7, -104, 70, 20, 250, -116), dos: [55, 650, 4.8, -96, 70, 260, -110] };
   const tFirma = S.firma - .1, tDos = T.sello + .32;
@@ -294,7 +294,7 @@ function epiBarDN(t, S, T) { const Q = EPI_DN, AS = Q.AS, ty = (typeof BAR_MQ !=
   if (typeof barMQ === 'function') barMQ(t, { neon: 1, gris: .32, items }); else fill('#2a1e1a');
   postFx(t, { tone: [255, 242, 226], vig: .62 });
   /* ----- los insertos: mientras escribe, en la mitad derecha (Tequila y la Copia, a la izquierda, siguen en plano); la firma, en grande ----- */
-  { const a1 = epiPulsoDN(t, T.boli + .1, fin2 + .6, .3, .3); if (a1 > 0 && typeof ordenPantDN === 'function') ordenPantDN(t, { ...oOrden, a: a1, t0: T.boli + .1, x: .74, y: .45, k: .5, rot: .015, velo: 0, firma2: false });
+  { const a1 = epiPulsoDN(t, T.boli + .1, fin2 + .6, .3, .3); if (a1 > 0 && typeof ordenPantDN === 'function') ordenPantDN(t, { ...oOrden, a: a1, t0: T.boli + .1, x: .76, y: .52, k: .47, rot: .015, velo: 0, firma2: false });
     const a2 = epiPulsoDN(t, tFirma, tDos - .05, .25, .25); if (a2 > 0 && typeof ordenPantDN === 'function') ordenPantDN(t, { ...oOrden, a: a2, t0: tFirma, x: .5, y: .55, k: .8, velo: .5 }); }
   POS.megafonia = H; }
 /* LA PLANTA 100, VACÍA (cienMT sin vaso, sin caja, sin orden, sin nadie): la sala, y el ventanal con la lluvia y la ciudad gris */
@@ -336,11 +336,11 @@ function carSubBrillaDN(t, lo, T) { if (typeof barNeonMQ !== 'function' || typeo
 /* abajo: el título y el estudio, sobre una banda oscura; y debajo, en el golpe, FIN DE LA SEGUNDA TEMPORADA (con su filete) */
 function carRotuloDN(t, t0, tFin) { const u = clamp((t - t0) / .8); if (u <= 0) return; const k = H / 1000, v = clamp((t - tFin) / .6), fin = sm(v);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  const y0 = H * .86 - 26 * k * fin, alto = 118 * k + 74 * k * fin; ctx.globalAlpha = u * .96; ctx.fillStyle = 'rgba(6,4,10,.68)'; ctx.fillRect(W * .5 - 400 * k, y0 - 66 * k, 800 * k, alto + 10 * k);
+  const y0 = H * .855 - 44 * k * fin, alto = 112 * k + 92 * k * fin; ctx.globalAlpha = u * .96; ctx.fillStyle = 'rgba(6,4,10,.7)'; ctx.fillRect(W * .5 - 430 * k, y0 - 64 * k, 860 * k, alto + 8 * k);
   ctx.fillStyle = 'rgb(255,214,206)'; ctx.font = `${54 * k}px "Bebas Neue", sans-serif`; ctx.fillText(CAR_DN.PIE, W * .5, y0);
   ctx.fillStyle = 'rgb(214,150,150)'; ctx.font = `${26 * k}px "Bebas Neue", sans-serif`; ctx.fillText(CAR_DN.ESTUDIO, W * .5, y0 + 34 * k);
-  if (fin > 0) { ctx.globalAlpha = u * fin; ctx.fillStyle = 'rgba(255,214,206,.55)'; ctx.fillRect(W * .5 - 150 * k * fin, y0 + 52 * k, 300 * k * fin, Math.max(1, 1.6 * k));
-    ctx.fillStyle = 'rgb(255,236,214)'; ctx.font = `${38 * k}px "Bebas Neue", sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${4 * k}px`; ctx.fillText(CAR_DN.FIN, W * .5 + 2 * k, y0 + 98 * k); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; }
+  if (fin > 0) { ctx.globalAlpha = u * fin; ctx.fillStyle = 'rgba(255,214,206,.55)'; ctx.fillRect(W * .5 - 170 * k * fin, y0 + 54 * k, 340 * k * fin, Math.max(1, 1.8 * k));
+    ctx.fillStyle = 'rgb(255,236,214)'; ctx.font = `${50 * k}px "Bebas Neue", sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${5 * k}px`; ctx.fillText(CAR_DN.FIN, W * .5 + 2.5 * k, y0 + 112 * k); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; }
   ctx.restore(); T0(); }
 function sceneCartelDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = DNCAR, Q = CAR_DN, T = carTiemposDN();
   /* los planos: la fachada (TEQUILA se apaga) · EL NEÓN, de cerca (corte en el clac del transformador) · se aleja hasta la fachada entera, con
@@ -355,4 +355,4 @@ function sceneCartelDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   else if (typeof barNeonMQ === 'function') barNeonMQ(t, 2354, 329, 2251, { texto: lo.texto, neon: lo.neon, zumba: 1 });
   postFx(t, typeof tonoPlazaMQ === 'function' ? tonoPlazaMQ(Q.HORA) : { tone: [236, 234, 255], vig: .54 });
   carRotuloDN(t, T.campana - .2, T.temporada);
-  POS.megafonia = H; fadeTo('#000', 1 - epiSegDN(t, S.A, S.A + .4)); }
+  POS.megafonia = H; fadeTo('#000', 1 - epiSegDN(t, S.A, S.A + .4)); fadeTo('#000', epiSegDN(t, S.END - 1.6, S.END - .05)); }

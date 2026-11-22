@@ -233,9 +233,9 @@ function pelFinalDN(t, c, x, y, z, cell, F, fl, rot, k, A, S) { const u = t - F.
   if (F.tipo === 'arruga') { const D = .5;
     if (u < D) { const v = u / D, q = Math.max(1, Math.min(4, Math.ceil(v * 5))), m = typeof grisBlancoLienzoDN === 'function' ? grisBlancoLienzoDN(c, q) : c, s = 1 - .8 * sm(v);
       pelBlitDN(m, x, y, z, cell, { flip: fl, rot: rot + d * Math.sin(v * 11) * .4 * v, sx: s, sy: s * (1 - .25 * v), a: A * (1 - sm(clamp((v - .62) / .38))) });
-      if (v > .3) pelBolaDN(x, y, z, 8 * k * sm((v - .3) / .7), sem, v * 2, A);
+      if (v > .3) pelBolaDN(x, y, z, 10 * k * sm((v - .3) / .7), sem, v * 2, A);
       if (v < .5) { const p = toPx(PJ(x, -(y + 10 * k), z)), cw = Math.max(1, Math.round(cell * .8)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(244,244,240,${A * (1 - v * 2)})`; for (let i = 0; i < 6; i++) { const an = i / 6 * TAU + sem * 6, rr = (6 + v * 40) * cw; ctx.fillRect(Math.round(p[0] + Math.cos(an) * rr), Math.round(p[1] + Math.sin(an) * rr * .7 - v * 20 * cw), cw * 2, cw); } ctx.restore(); T0(); } }
-    else { const r2 = sm(clamp((u - D) / .6)); pelBolaDN(x + d * 18 * k * r2, y, z, 8 * k, sem, d * r2 * 2.6 + 1, A); }
+    else { const r2 = sm(clamp((u - D) / .6)); pelBolaDN(x + d * 18 * k * r2, y, z, 10 * k, sem, d * r2 * 2.6 + 1, A); }
     return; }
   if (F.tipo === 'blanco') { const T1 = .35, T2 = .6;
     if (u < T2) { const q = Math.max(1, Math.min(6, Math.ceil(u / T1 * 6))), m = typeof grisBlancoLienzoDN === 'function' ? grisBlancoLienzoDN(c, q) : c, jx = u < T1 ? Math.sin(t * 57) * .6 : 0;
@@ -340,14 +340,17 @@ const PEL_BEC_DN = { TONOS: [[200, 156, 100], [184, 140, 88], [212, 172, 120], [
   AVION: ['K.....', 'KWK...', 'KWWWK.', 'KWWWWK', 'KKKKK.'] };
 /* UN BECARIO: v (tono y corbata), alto (0…3 filas más de caja), cara (índice de CARAS: n normal, b parpadeo, h contento, w sorpresa, a enfado,
    m murmura —la boca ancha—, o grita), patas (0 | 1 la izquierda levantada | 2 la derecha), vida (ojos con brillo). En caché */
-function pelBecSprDN(v, alto, cara, patas, vida) { const key = ((((v * 4 + alto) * 8 + cara) * 3 + patas) * 2) + (vida ? 1 : 0); let c = PEL_BEC_DN.spr.get(key); if (c) return c;
+function pelBecSprDN(v, alto, cara, patas, vida, lean = 0) { lean = Math.max(-2, Math.min(2, lean | 0)); const key = (((((v * 4 + alto) * 8 + cara) * 3 + patas) * 2) + (vida ? 1 : 0)) * 5 + lean + 2; let c = PEL_BEC_DN.spr.get(key); if (c) return c;
   const E = ELENCO.becario, cn = PEL_BEC_DN.CARAS[cara] || 'n', g = E.frame({ blink: cn === 'b', happy: cn === 'h', wide: cn === 'w', angry: cn === 'a' || cn === 'o', legL: patas === 1, legR: patas === 2 }).map(r => r.slice());
   if (cn === 'm') { g[8][9] = 'K'; g[8][10] = 'K'; } if (cn === 'o') { g[7][9] = 'K'; g[7][10] = 'K'; g[8][9] = 'K'; g[8][10] = 'K'; }
   if (vida && cn !== 'b') for (const ex of [6, 12]) if (g[5] && g[5][ex] === 'K') g[5][ex] = 'T';
   for (let j = 0; j < alto; j++) g.splice(13, 0, g[13].slice());
+  /* inclinado (lean, de −2 a 2: hacia atrás o hacia delante): las filas se corren, más cuanto más arriba (sin girar el sprite: girar en cada cuadro
+     cuesta tres veces más en un Chromium sin GPU) */
+  const M = 4; if (lean) { const n = g.length; for (let y = 0; y < n; y++) { const sh = Math.round(lean * 1.8 * (1 - y / (n - 4))), row = g[y]; g[y] = [...Array(M + Math.max(0, sh)).fill('.'), ...row, ...Array(M - Math.max(0, sh)).fill('.')].slice(0, row.length + 2 * M); if (sh < 0) g[y] = [...Array(M + sh).fill('.'), ...row, ...Array(M - sh).fill('.')]; } }
   const tono = PEL_BEC_DN.TONOS[v % 7], pal = { ...E.pal, C: tono, c: shc(tono, -.2), R: PEL_BEC_DN.CORBATAS[v % 7] }, w = g[0].length, h = g.length; c = mk(w, h); const x = c.getContext('2d'), im = x.createImageData(w, h);
   for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) { const col = pal[g[yy][xx]]; if (!col) continue; const q = (yy * w + xx) * 4; im.data[q] = col[0]; im.data[q + 1] = col[1]; im.data[q + 2] = col[2]; im.data[q + 3] = 255; }
-  x.putImageData(im, 0, 0); c.foot = E.foot; PEL_BEC_DN.spr.set(key, c); return c; }
+  x.putImageData(im, 0, 0); c.foot = E.foot + (lean ? M : 0); PEL_BEC_DN.spr.set(key, c); return c; }
 /* el paraguas (22 × 9 celdas, la cúpula con sus varillas y el borde en ondas) de un color */
 function pelParaguasDN(ci) { if (PEL_BEC_DN.par[ci]) return PEL_BEC_DN.par[ci]; const w = 22, h = 9, col = PEL_BEC_DN.PARAGUAS[ci % 5], dk = shc(col, -.4), lt = shc(col, .25), c = mk(w, h), g = c.getContext('2d');
   const den = (x, y) => { if (y < 1 || y > 7) return false; const dx = (x + .5 - 11) / 11, dy = (8 - y - .5) / 7.4; if (dx * dx + dy * dy > 1) return false; return !(y === 7 && x % 5 === 2); };
@@ -358,6 +361,15 @@ function pelParaguasDN(ci) { if (PEL_BEC_DN.par[ci]) return PEL_BEC_DN.par[ci]; 
 function pelCajaBecDN(i) { i = ((i % 3) + 3) % 3; if (PEL_BEC_DN.caja[i]) return PEL_BEC_DN.caja[i]; const G = PEL_BEC_DN.CAJAS[i], pal = { K: PXK, C: [196, 150, 96], c: [160, 118, 72], A: [228, 210, 160], G: [98, 164, 86], g: [64, 128, 70], W: [246, 246, 240] }, c = mk(G[0].length, G.length), g = c.getContext('2d');
   G.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = cssc(pal[ch]); g.fillRect(x, y, 1, 1); } })); return PEL_BEC_DN.caja[i] = c; }
 function pelAvionManoDN() { if (PEL_BEC_DN.avion) return PEL_BEC_DN.avion; const G = PEL_BEC_DN.AVION, c = mk(G[0].length, G.length), g = c.getContext('2d'); G.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; g.fillStyle = ch === 'K' ? cssc(PXK) : 'rgb(246,246,240)'; g.fillRect(x, y, 1, 1); })); return PEL_BEC_DN.avion = c; }
+/* el becario con lo que lleva (el paraguas por encima, con su mango hasta media caja; la caja de cartón al brazo, delante) en un solo lienzo:
+   un drawImage por becario también bajo la lluvia. En caché, por sprite */
+const PEL_COMP_DN = new WeakMap();
+function pelBecCompDN(c, par, caja) { let M = PEL_COMP_DN.get(c); if (!M) PEL_COMP_DN.set(c, M = new Map()); const key = par * 4 + caja + 5; let o = M.get(key); if (o) return o;
+  const F = c.foot, top = par >= 0 ? 10 : 0, B = caja >= 0 ? pelCajaBecDN(caja) : null, P = par >= 0 ? pelParaguasDN(par) : null, w = Math.max(c.width, F + 4 + (B ? B.width : 0), P ? F + 18 : 0), h = c.height + top;
+  o = mk(w, h); const g = o.getContext('2d'); g.drawImage(c, 0, top);
+  if (B) g.drawImage(B, F + 3, h - 5 - B.height);
+  if (P) { g.fillStyle = cssc(PXK); g.fillRect(F + 6, top - 2, 1, Math.round(c.height * .55) + 2); g.drawImage(P, F + 6 - 11, top - 2 - P.height + 1); }
+  o.foot = F; M.set(key, o); return o; }
 /* los estados en una cadena ('andan+caja') → { andan: 1, caja: 1 } (en caché) */
 function pelFlagsDN(s) { if (s && typeof s === 'object') return s; s = s || 'miran'; let F = PEL_DN.flags.get(s); if (F) return F; F = {}; for (const w of s.split(/[+ ,]+/)) if (w) F[w] = 1; PEL_DN.flags.set(s, F); return F; }
 /* el instante en que sale el avión j (el mismo para avionesDN y para el becario que lo lanza) */
@@ -375,19 +387,20 @@ function pelPuestosDN(o, t = 0) { const L = []; let i = 0;
   return L; }
 /* lo que hace un becario en t: su sprite, dónde, hacia dónde, lo que lleva */
 function pelBecDN(t, b, F, o, sem, nTot) { const i = b.i, h1 = hsh(i * 1.37 + sem * 17.1, 2.3), h2 = hsh(i * 2.71 + sem * 5.3, 4.1), h3 = hsh(i * .73 + sem, 6.7), v = Math.floor(h1 * 7) % 7, alto = Math.floor(h2 * 4) % 4, ph = h3 * 10;
-  let x = b.x, y = b.y, z = b.z, flip = b.flip ?? h2 > .5, rot = 0, sy = 1, dy = 0, cara = 0, patas = 0, mano = false;
+  let x = b.x, y = b.y, z = b.z, flip = b.flip ?? h2 > .5, lean = 0, sy = 1, dy = 0, cara = 0, patas = 0, mano = false;
   const M = o.mira; if (M != null && !b.anda) { const mx = Array.isArray(M) ? M[0] : M; flip = mx < x; } const sg = flip ? -1 : 1;
   if (((t + ph) % (3.1 + h1 * 1.5)) < .12) cara = 1;
   if (F.sorpresa) cara = 3; if (F.alegres) cara = 2; if (F.enfado) cara = 4;
-  if (F.murmuran) { cara = cara === 1 ? 1 : (Math.floor(t * 6 + ph * 3) % 3 ? 5 : 0); rot = .045 * Math.sin(t * 2.6 + ph); }
+  if (F.murmuran) { cara = cara === 1 ? 1 : (Math.floor(t * 6 + ph * 3) % 3 ? 5 : 0); lean = Math.round(Math.sin(t * 2.6 + ph) * .7); }
   if (b.anda) { patas = Math.floor(b.d / 16) % 2 + 1; dy = 2.6 * Math.abs(Math.sin(b.d / 16 * PI)); }
-  if (F.empujan) { rot = sg * .14; x += sg * 5 * Math.max(0, Math.sin(t * 9 + ph)); patas = Math.floor(t * 6 + ph) % 2 + 1; cara = Math.floor(t * 3 + ph) % 3 ? 4 : 6; }
+  if (F.empujan) { lean = 2; x += sg * 5 * Math.max(0, Math.sin(t * 9 + ph)); patas = Math.floor(t * 6 + ph) % 2 + 1; cara = Math.floor(t * 3 + ph) % 3 ? 4 : 6; }
   if (F.alegres && h2 > .35) { const s = Math.abs(Math.sin(t * 5.5 + ph)); dy += 12 * s; if (s > .5) patas = 1 + (i % 2); }
   if (F.agachan) { sy = .84; cara = 1; }
   if (F.lanzan && o.aviones) { const A = o.aviones, N = A.n ?? 300, n = Math.max(1, nTot), ven = A.lanza ?? 3; let best = null;
     for (let j = i % n; j < N; j += n) { const e = t - pelLanzaDN(j, A.t0 ?? 0, ven, A.semilla ?? 0); if (e > -.6 && e < .35 && (best == null || Math.abs(e) < Math.abs(best))) best = e; }
-    if (best != null) { if (best < -.35) mano = true; else if (best < 0) { mano = true; rot = -sg * .12 * sm((best + .35) / .35); } else { const u = best / .35; rot = sg * .18 * Math.sin(u * PI); dy += 4 * Math.sin(u * PI); cara = 2; } } }
-  return { c: pelBecSprDN(v, alto, cara, patas, F.vida || (o.vida != null && h3 < o.vida)), x, y: y + dy, y0: y, z, flip, rot, sy, par: F.paraguas ? Math.floor(h3 * 5) % 5 : -1, caja: F.caja ? Math.floor(h1 * 3) % 3 : -1, mano, a: o.a ?? 1, sw: Math.round(Math.sin(t * 1.3 + ph) * .7) }; }
+    if (best != null) { if (best < -.35) mano = true; else if (best < 0) { mano = true; lean = -Math.round(2 * sm((best + .35) / .35)); } else { const u = best / .35; lean = Math.round(2 * Math.sin(u * PI)); dy += 4 * Math.sin(u * PI); cara = 2; } } }
+  const par = F.paraguas ? Math.floor(h3 * 5) % 5 : -1, cj = F.caja ? Math.floor(h1 * 3) % 3 : -1, c0 = pelBecSprDN(v, alto, cara, patas, F.vida || (o.vida != null && h3 < o.vida), lean);
+  return { c: par >= 0 || cj >= 0 ? pelBecCompDN(c0, par, cj) : c0, x, y: y + dy, y0: y, z, flip, rot: 0, sy, mano, alto0: c0.height, a: o.a ?? 1, sw: Math.round(Math.sin(t * 1.3 + ph) * .7) }; }
 /* pinta un becario (sin save/restore de más: es lo que más se repite) */
 function pelBecDibDN(D, k) { const c = D.c, z = D.z; if (z - CAM.z < 20) return; const cell = pxCell('becario', z, k), [fx, fy] = pxFoot(D.x, D.y, z), w = c.width * cell, h = c.height * cell;
   if (fx + w < -40 || fx - w > W + 40 || fy - h * 1.6 > H || fy + 4 * cell < 0) return;
@@ -395,10 +408,8 @@ function pelBecDibDN(D, k) { const c = D.c, z = D.z; if (z - CAM.z < 20) return;
   { const sy0 = D.y - D.y0 > .5 ? pxFoot(D.x, D.y0, z)[1] : fy, lift = clamp(1 - (D.y - D.y0) / 60), ws = Math.round(12 * (.6 + .4 * lift)) * cell; ctx.fillStyle = `rgba(46,30,40,${.26 * lift})`; ctx.fillRect(X - ws / 2, Math.round(sy0 - cell * .5), ws, cell * 2); }
   if (D.rot) { const py = Y - h * .4; ctx.setTransform(Math.cos(D.rot), Math.sin(D.rot), -Math.sin(D.rot), Math.cos(D.rot), X, py); ctx.translate(0, Y - py); } else ctx.setTransform(1, 0, 0, 1, X, Y);
   ctx.scale(sg, D.sy); ctx.drawImage(c, -cx, -h, w, h);
-  if (D.caja >= 0) { const B = pelCajaBecDN(D.caja); ctx.drawImage(B, 3 * cell, -5 * cell - B.height * cell, B.width * cell, B.height * cell); }
-  if (D.mano) { const A = pelAvionManoDN(); ctx.drawImage(A, 1 * cell, -h - 3 * cell, A.width * cell, A.height * cell); }
+  if (D.mano) { const A = pelAvionManoDN(); ctx.drawImage(A, 1 * cell, -D.alto0 * cell - 3 * cell, A.width * cell, A.height * cell); }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (D.par >= 0) { const P = pelParaguasDN(D.par), hx = X + sg * 6 * cell + D.sw * cell, top = Y - h * D.sy - 2 * cell; ctx.fillStyle = cssc(PXK); ctx.fillRect(hx - Math.floor(cell / 2), top, cell, Math.round(h * .55)); ctx.drawImage(P, hx - 11 * cell, top - P.height * cell + cell, P.width * cell, P.height * cell); }
   ctx.globalAlpha = 1; T0(); }
 /* LOS BECARIOS (ver la cabecera) */
 function becariosDN(put_, t, o = {}) { const L = pelPuestosDN(o, t), sem = o.semilla ?? 0, k = o.k ?? 1, R = { n: 0, pos: L }, bl = o.blas, est = o.estado ?? 'miran', fnE = typeof est === 'function';
@@ -445,9 +456,9 @@ function avionesDN(t, t0, o = {}) { const e0 = t - t0, R = { volando: 0, posados
 /* =========================== EL CAMIÓN DE SINERGIA =========================== */
 /* las medidas en cm, a lo largo (u: hacia la cabina), a lo alto (v) y a lo ancho (w: + al fondo): la caja de carga de U0 a U1, la cabina de UC0
    a UC1, el piso de la caja a PISO, media anchura AN; ruedas de radio R en los ejes RU; el borde de la caja y la barandilla */
-const PEL_CAM_DN = { U0: -330, U1: 120, UC0: 126, UC1: 312, PISO: 118, AN: 110, R: 44, RU: [-232, 236], BORDE: 18, BARANDA: 72,
+const PEL_CAM_DN = { U0: -330, U1: 120, UC0: 126, UC1: 312, PISO: 118, AN: 110, R: 44, RU: [-232, 236], BORDE: 8, BARANDA: 74,
   COL: { cuerpo: [132, 136, 146], osc: [96, 100, 110], claro: [176, 180, 188], chasis: [44, 46, 52], cristal: [70, 88, 108], goma: [26, 26, 30], llanta: [160, 162, 170], piso: [118, 112, 102], tubo: [54, 56, 62] },
-  CAJAS: [[-290, 52, 0, 'TEO (ORIGINAL)'], [-290, 52, 1, 'ANSELMO (ORIGINAL)'], [-228, 54, 0, 'CARMEN (ORIGINAL)'], [-290, -14, 0, 'MATEO (ORIGINAL)'], [-166, 58, 0, 'LUCÍA (ORIGINAL)'],
+  CAJAS: [[-290, 52, 0, 'TEO (ORIGINAL)'], [-290, 52, 1, 'ANSELMO (ORIGINAL)'], [-228, 54, 0, 'CARMEN (ORIGINAL)'], [-300, -44, 0, 'MATEO (ORIGINAL)'], [-166, 58, 0, 'LUCÍA (ORIGINAL)'],
     [-104, 60, 0, 'NORA (ORIGINAL)'], [-104, 60, 1, 'TETERA (ORIGINAL)'], [-40, 56, 0, 'IVÁN (ORIGINAL)'], [56, 56, 0, 'INÉS (ORIGINAL)']],
   ROSA: { u: 56, w: -36, nivel: 1 }, tex: {} };
 /* el costado (bajo el piso de la caja) con su rótulo, y la puerta de la cabina: una vez */
@@ -499,7 +510,7 @@ function pelRuedaDN(R, u, w, t, lejos) { const K = PEL_CAM_DN, C = K.COL, c = R.
 /* la barandilla de un lado (w): los postes y el pasamanos */
 function pelBarandaDN(R, w, u0, u1, n) { const K = PEL_CAM_DN, v0 = K.PISO + K.BORDE, v1 = K.PISO + K.BARANDA, s = PS(R.W3((u0 + u1) / 2, v1, w)[2]); ctx.strokeStyle = cssc(K.COL.tubo); ctx.lineCap = 'round'; ctx.lineWidth = Math.max(.8 / U, 3.2 * s); ctx.beginPath();
   for (let i = 0; i <= n; i++) { const u = lerp(u0, u1, i / n), a = PJ(...R.W3(u, v0, w)), b = PJ(...R.W3(u, v1, w)); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
-  const a = PJ(...R.W3(u0, v1, w)), b = PJ(...R.W3(u1, v1, w)), c = PJ(...R.W3(u0, v1 - 26, w)), d = PJ(...R.W3(u1, v1 - 26, w)); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+  const a = PJ(...R.W3(u0, v1, w)), b = PJ(...R.W3(u1, v1, w)); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = Math.max(.5 / U, 1.1 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1] - 1.2 * s); ctx.lineTo(b[0], b[1] - 1.2 * s); ctx.stroke(); ctx.lineCap = 'butt'; }
 /* EL CAMIÓN (ver la cabecera) */
 function camionDN(t, x, z, o = {}) { const K = PEL_CAM_DN, C = K.COL, R = camionPisoDN(t, x, z, o), X = pelCamTexDN(), ext = o.put_, lista = ext ? null : [], P = ext || ((zz, f) => lista.push([zz, f])), zF = z + K.AN + 6, zN = z - K.AN - 6, AN = K.AN;
