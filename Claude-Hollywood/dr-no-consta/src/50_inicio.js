@@ -320,7 +320,7 @@ function sceneOchoDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
   const llevaCaja = t >= S.gris2E - .4 && t < T.mete, plast = t >= T.plastifica - .3 && t < T.plastificaFin + .3 ? seg(t, T.plastifica - .3, T.plastificaFin + .3) : 0;
   /* ----- la caja: en `mete` sale de las manos de la copia, sube por encima de Carmen y baja sobre ella; en `caja` se cierra; tiembla; se abre ----- */
   const cajaU = seg(t, T.mete, T.caja), hayCaja = t >= T.mete, dentro = t >= T.caja && t < T.abre, carmenVisible = t < T.caja - .12 || t >= T.abre + .05;
-  const cajaX = lerp(Q.GRIS2[0] - 22 * 0 + 24, cbx, sm(clamp(cajaU * 1.6))), cajaY = cajaU < 1 ? (cajaU < .55 ? lerp(22, 96, sm(cajaU / .55)) : lerp(96, 0, sm((cajaU - .55) / .45))) : 0;
+  const cajaX = lerp(Q.GRIS2[0], cbx, sm(clamp(cajaU * 1.6))), cajaY = cajaU < 1 ? (cajaU < .55 ? lerp(66, 100, sm(cajaU / .55)) : lerp(96, 0, sm((cajaU - .55) / .45))) : 0;
   /* ----- Ramiro: entra a pasos por la derecha con la regadera; vierte; se aparta ----- */
   const ramAnda1 = seg(t, T.pasos[0] - .32, T.pasos[T.pasos.length - 1]), ramAnda2 = seg(t, S.estasiE + .1, S.estasiE + 1.3), hayRam = t >= T.pasos[0] - .6;
   const rmx = ramAnda2 > 0 ? lerp(Q.RAM1[0], Q.RAM2[0], sm(ramAnda2)) : lerp(Q.RAM0[0], Q.RAM1[0], sm(ramAnda1)), rmz = ramAnda2 > 0 ? lerp(Q.RAM1[1], Q.RAM2[1], sm(ramAnda2)) : lerp(Q.RAM0[1], Q.RAM1[1], sm(ramAnda1));
@@ -341,12 +341,14 @@ function sceneOchoDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
     /* Carmen (a la derecha de su puesto, mirando a la izquierda) hasta que la caja la tapa; luego sale de ella */
     if (carmenVisible) { const sal = t >= T.abre ? sm(seg(t, T.abre + .1, T.abre + .7)) : 0, x = t >= T.abre ? lerp(cbx, Q.CARMEN2[0], sal) : kx, z = t >= T.abre ? lerp(cbz + 1, Q.CARMEN2[1], sal) : kz;
       vecTP(put_, t, 'carmen', fC, x, z, { flip: false, ...(t >= T.abre ? { y: 20 * (1 - sal) } : {}) }); }
+    /* la caja vacía (abierta), que la copia sostiene encima de la cabeza; en `mete` vuela por encima de Carmen y le cae encima */
+    if (llevaCaja) put_(GG.z - 1, () => proCajaDN(t, GG.x, 66 + 4 * Math.sin(t * 5), GG.z - 1, { abierta: 1, k: 1.35, y: 66, a: seg(t, S.gris2E - .4, S.gris2E - .1) }));
     if (hayCaja) put_(cajaU < 1 ? cbz - 6 : cbz, () => proCajaDN(t, cajaX, cajaY, cbz, { dentro, cierra: T.caja - .35, abre: T.abre, quien: 'carmen', k: 1.35 }));
     /* Rosa, con la cesta del pan */
     vecTP(put_, t, 'rosa', { wide: win(t, S.ramiro - .3, S.llega + 1) || win(t, S.haymas, S.haymasE) }, rsx, rsz, { flip: true });
     put_(rsz - 8, () => { if (typeof cestaPanMT === 'function') cestaPanMT(rsx - 30, 0, rsz - 8, { n: 2 }); });
     /* la Carmen gris */
-    if (t >= T.nace - 1.0) proGrisDN(put_, t, 'carmen', {}, GG.x, GG.z, { flip: gFlip, nace: T.nace, moja: T.chof, who: 'gris', ...(llevaCaja ? { lleva: 'caja' } : {}), ...(plast > 0 ? { plastifica: plast } : {}) });
+    if (t >= T.nace - 1.0) proGrisDN(put_, t, 'carmen', {}, GG.x, GG.z, { flip: gFlip, nace: T.nace, moja: T.chof, who: 'gris', ...(plast > 0 ? { plastifica: plast } : {}) });
     /* los claveles del puesto, plastificados */
     if (t >= T.plastifica - .05) put_(pu[1] - 63, () => proClavelesPlastDN(t, PS_.mesa[0] - 62, PS_.mesa[1], PS_.mesa[2] + 10, { plastifica: T.plastifica, u: seg(t, T.plastifica, T.plastifica + .6), k: .8 }));
     /* Ramiro con la regadera */
