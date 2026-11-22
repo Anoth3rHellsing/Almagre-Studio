@@ -90,6 +90,15 @@ El enemigo final de la saga es la Copia de antes: la que no se mojó, no pregunt
   - su «Cuec», y al final, el primer «Cuac», con un poco de su voz y un poco de la de Ramiro.
 - **Rejilla:** la lluvia, el ding-dong y la megafonía por bocina.
 
+## Lo que cambió al producir
+- **Un ascensor nuevo en la planta 100** (`proAscensorDN`): la Reserva sale de él y la Copia se va por él.
+- **La Copia, en el bar, se sienta en el taburete de la derecha**: de pie (57 cm) no llegaba a la barra (100) para parar el vaso. La copiadora de juguete y el espejo van en la punta derecha de la barra.
+- **En el tejado, la Reserva va delante de la consola**, no a su lado, para que la patada devuelta llegue a Ramiro; el porcentaje sube con las pasadas de la barra del escáner y llega al 88 % justo cuando la megafonía lo dice.
+- **El clavel**: la Copia lo deja en el vaso en el asiento del siete y se lo lleva sujeto con el celo de su esquina; en el epílogo vuelve a estar en su vaso, en la mesa.
+- **LAS TORRIJAS se escribe cuando la megafonía lo lee**, no antes (si no, se adelantaba el chiste).
+- **Los ¡CHOF! de la fuente**, cuando el agua llega de verdad a cada copia.
+- **La plaza va a las diez de luz** (la plaza del episodio anterior no tiene hora más temprana); el rótulo dice 8:00.
+
 ## Para el futuro
 - La saga de Rejilla se cierra: la Copia sigue de jefa de Rejilla. Ha cambiado:
   - firma recetas;
