@@ -16,12 +16,12 @@
    Todo es función de t; sin ctx.filter.
    ===================================================================== */
 /* LOS SITIOS (de SITIOS2_DN.sitios.BOVEDA, movidos para la cámara). RAM y COP a los lados del cajón (MESA, tablero a 46); la TETERA a su derecha
-   (detrás del cajón no se le vería la cara); ROSA, a la izquierda; LINA delante de las garrafas, mirando al banco de la derecha (VASO: el vaso que
+   (detrás del cajón no se le vería la cara; después de «no lo sé» se retira a TET2, para dejar sola a la Copia en su plano corto); ROSA, a la izquierda; LINA delante de las garrafas, mirando al banco de la derecha (VASO: el vaso que
    le da al vecino 3); BEIGE y BOTONES a los lados de la compuerta; TEQUILA de pie en el banco de delante a la derecha, con la BANDEJA a su lado.
    QUIEN: quién es cada uno de los 15 vecinos de la bóveda (los mismos que salen al final del tejado, sin Beige ni Botones, que aquí están en la
    compuerta: en su lugar, Mateo y el alcalde). LLEGAN: los que aún bajan por la compuerta al empezar [índice, desde, hasta] (s desde A).
    MANTA: los que tienen manta (los de los bancos y las literas) */
-const BOV_DN = { RAM: [-150, 560], COP: [170, 560], TET: [86, 640], TET0: [130, 700], ROSA: [-330, 650], LINA: [410, 690], BEIGE: [-250, 1330], BEIGE1: [-140, 1390], BOTONES: [236, 1350],
+const BOV_DN = { RAM: [-150, 560], COP: [170, 560], TET: [86, 640], TET0: [130, 700], TET2: [-90, 690], ROSA: [-330, 650], LINA: [410, 690], BEIGE: [-250, 1330], BEIGE1: [-140, 1390], BOTONES: [236, 1350],
   TEQ: [610, 560, 44], BANDEJA: [548, 44, 562], MESA: [0, 46, 600], JUGUETE: [-14, 46, 596], ESPEJO: [26, 57, 604], PUERTA: [0, 1440],
   QUIEN: ['carmen', 'teo', 'anselmo', 'lola', 'hortensia', 'tito', 'paz', 'fermin', 'severino', 'valeria', 'aguada', 'mateo', 'prospero', 'brote', 'secamanos'],
   LLEGAN: { 13: [-.6, 4.4], 14: [.4, 4.0] }, MUEVE: { 12: [-430, 1050, 0, false], 14: [-540, 1320, 0, false] }, MANTA: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11],
@@ -121,7 +121,7 @@ function sceneBovedaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   const ramO = { f: ramF, flip: vuelve ? true : rR.mueve ? rR.dir < 0 : false, ...(rR.mueve ? { anda: 1 } : {}) };
   const cO = { flip: vuelve ? true : rC.mueve ? rC.dir < 0 : true, clavel: 1, ...(rC.mueve ? { anda: 1, fase: (t - v0) / .3 } : {}) };
   /* ----- LA TETERA: se acerca al cajón para poner el espejo y la copiadora, y vuelve ----- */
-  const rT = bovRutaDN(t, [[S.tetera - .3, ...Q.TET0], [S.tetera + .15, ...Q.TET]]);
+  const rT = bovRutaDN(t, [[S.tetera - .3, ...Q.TET0], [S.tetera + .15, ...Q.TET], [S.noloseE - .1, ...Q.TET], [S.noloseE + .8, ...Q.TET2]]);
   /* ----- BEIGE empuja la compuerta mientras se cierra; luego se queda a su lado ----- */
   const rB = bovRutaDN(t, [[S.compuerta + .1, ...Q.BEIGE], [T.cierra - .3, ...Q.BEIGE1]]);
   /* ----- LINA: le da un vaso de agua al vecino del banco de la derecha (el 3) ----- */
@@ -129,11 +129,11 @@ function sceneBovedaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   /* ----- LOS PLANOS ----- */
   const SC = typeof SITIOS2_DN !== 'undefined' ? SITIOS2_DN.cam : {}, sc = (n, d) => SC[n] || d;
   const xcb = (...a) => typeof cEncXCB === 'function' ? cEncXCB(...a) : cEnc(a[0], a[1], a[2], a[3], a[4], a[6], a[7]);
-  const C = { gen: sc('boveda', [0, 900, .9, -180, 20, -250, -190]), lina: xcb(520, 720, 4.2, -45, 110, 330, 300, -80), compuerta: sc('bovedaCompuerta', [0, 1400, 1.6, -150, 20, 600, -150]),
+  const C = { gen: sc('boveda', [0, 900, .9, -180, 20, -250, -190]), lina: xcb(430, 720, 4.2, -45, 110, 330, 300, -80), compuerta: sc('bovedaCompuerta', [0, 1400, 1.6, -150, 20, 600, -150]),
     vecinos: (tt, P) => [lerp(-540, -250, sm(seg(tt, P.a, P.b))), 900, 2.0, -60, 100, 250, -100], tequila: xcb(600, 560, 6.5, -40, 110, 400, 280, -70),
     rosa: [-240, 600, 5.0, -30, 120, 320, -60], ramiro: [-150, 560, 8, -28, 120, 400, -45], mesa: [10, 600, 3.6, -40, 130, 280, -60],
     jug: [36, 610, 7, -36, 130, 430, -50], mira: [120, 720, 2.2, -50, 130, 100, -100],
-    copia: xcb(170, 560, 8, -32, 120, 40, 400, -45), tetera: xcb(86, 640, 8, -22, 130, 40, 440, -40), corto: xcb(172, 560, 12, -38, 100, 60, 450, -42),
+    copia: xcb(170, 560, 8, -32, 120, 40, 400, -45), tetera: xcb(86, 640, 8, -22, 130, 40, 440, -40), corto: [172, 560, 12, -38, 100, 450, -42],
     van: xcb(-150, 1000, 1.5, -100, 80, -330, 380, -100) };
   const P = bovCorteDN(t, [[S.A, 'gen', 1.05], [S.agua - .45, 'lina', 1.04], [S.compuerta - .3, 'compuerta', 1.05], [S.narra1 - .1, 'vecinos', 1.0], [S.narra1 + 3.9, 'tequila', 1.05],
     [S.obedece - .1, 'rosa', 1.04], [S.sucopia - .1, 'ramiro', 1.03], [S.tetera - .1, 'mesa', 1.03], [T.juguete - .25, 'jug', 1.05], [S.regla2 + 1.6, 'mesa', 1.04],
@@ -147,7 +147,7 @@ function sceneBovedaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     if (typeof ramiroMQ === 'function') ramiroMQ(put_, t, rR.x, rR.z, ramO); else bovVecDN(put_, t, 'ramiro', ramF, rR.x, rR.z, { flip: ramO.flip });
     if (typeof copiaMT === 'function') copiaMT(put_, t, rC.x, rC.z, cO);
     /* la Tetera y Rosa */
-    bovVecDN(put_, t, 'tetera', { sad: bovEnDN(t, S.nolose - .1, S.END), wide: bovEnDN(t, T.atasco, T.atasco + .8) }, rT.x, rT.z, { flip: bovEnDN(t, S.tetera - .3, S.mira - .1) });
+    bovVecDN(put_, t, 'tetera', { sad: bovEnDN(t, S.nolose - .1, S.END), wide: bovEnDN(t, T.atasco, T.atasco + .8) }, rT.x, rT.z, { flip: rT.mueve ? rT.dir < 0 : bovEnDN(t, S.tetera - .3, S.mira - .1) });
     bovVecDN(put_, t, 'rosa', { sad: t >= S.yomeatasco, wide: bovEnDN(t, T.atasco, T.atasco + 1.2) }, ...Q.ROSA, { flip: false });
     /* Lina con su vaso; Beige y Botones en la compuerta */
     bovVecDN(put_, t, 'lina', { happy: bovEnDN(t, T.agua, S.compuerta) }, ...Q.LINA, { flip: t >= S.mira - .15 && Q.LINA[0] > Q.COP[0] });

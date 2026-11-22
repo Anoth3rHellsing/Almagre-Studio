@@ -195,7 +195,7 @@ function sceneRejillaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 
     arco: rejCamDN(-70, 470, 2.4, 60, 70, { d: 520, alt: 130 }), espaldaR: rejCamDN(mid - 10, F.z, 4.8, 30, 150, { d: 360, alt: 70 }), espaldaC: rejCamDN(mid + 8, F.z, 4.8, 34, 150, { d: 360, alt: 74 }),
     medio: rejCamDN(mid + 20, F.z, 3.1, 40, 170, { d: 440, alt: 120 }), izq: rejCamDN(F.rx - 90, F.z, 3.8, 35, 170, { d: 400, alt: 90 }), der: rejCamDN(F.cx + 110, F.z, 3.8, 35, 170, { d: 400, alt: 90 }),
     escala: rejCamDN(-60, 700, 1.05, 260, 150, { d: 1150, alt: 230 }), corro: rejCamDN(mM + 20, M.z - 40, 2.2, 0, 170, { d: 620, alt: 420 }),
-    demasiados: rejCamDN(mM - 4, M.z, 4.4, 30, 40, { d: 360, alt: 330 }) };
+    demasiados: rejCamDN(mM - 4, M.z - 30, 3.3, 30, 60, { d: 420, alt: 360 }) };
   const g = T.golpes, P = rejPlanoDN(t, [[S.arco, C.entra, 1.04], [S.seguridad - .3, C.general, 1.05], [S.imprime - .1, C.arco, 1.04], [S.espalda - .2, C.espaldaR, 1.03], [S.espalda2 - .2, C.espaldaC, 1.03],
     [S.pelea - .9, C.medio, 1.02], [g[2] + .4, C.izq, 1.03], [g[4] + .45, C.escala, 1.03], [g[5] + .5, C.der, 1.02], [g[7] + .45, C.medio, 1.05], [T.rodean - .1, C.corro, 1.06], [S.demasiados - .3, C.demasiados, 1.04]]);
   camSet(rejTiemblaDN(P.cam, t, lucha ? [...g, ...A.G.filter(x => x.quien !== 'ramiro').map(x => x.t)] : [], P.cam.zoom > 1.5 ? .8 : .5)); fill('#000');
@@ -235,9 +235,10 @@ function becaTiemposDN() { if (BECA_T_DN) return BECA_T_DN; const T = rejTiempos
   orden.slice(7).forEach((i, j) => { empuja[i] = T.golpesBecas[j] ?? (B.luchan + .9 + j * 1.3); });
   /* los que bajan por la escalera de la izquierda: N, uno cada `paso` cm, a `vel` cm/s, desde t0; abajo, cada uno va a su sitio alrededor de la pelea */
   const baja = { t0: B.luchan - .4, n: 26, paso: 46, vel: 300 };
-  baja.sitio = i => { const M = REJ_DN.M, a = -.5 + (i / 25) * 3.4, r = 250 + (i % 3) * 46; return [(M.rx + M.cx) / 2 + Math.cos(a) * r * 1.2, M.z + 40 - Math.sin(a) * r * .55]; };
-  /* el pasillo hasta el ascensor: dos filas de becarios del corro hasta el fondo */
-  const pas = []; for (let k = 0; k < 9; k++) { const u = k / 8, x = lerp(-300, -40, u), z = lerp(640, 1250, u); pas.push([x - 70, z], [x + 70, z]); }
+  baja.sitio = i => { const M = REJ_DN.M, sd = i % 2 ? 1 : -1, r = Math.floor(i / 2), c = r % 4, f = Math.floor(r / 4);
+    return [sd < 0 ? M.rx - 150 - c * 52 - f * 18 : M.cx + 150 + c * 52 + f * 18, M.z + 110 + f * 62 + (hsh(i, 4.4) - .5) * 24]; };
+  /* el pasillo hasta el ascensor: los que bajaron se ponen en dos filas, desde la punta del mostrador hasta el fondo */
+  const pas = []; for (let k = 0; k < 13; k++) { const u = k / 12, x = lerp(-270, -40, u), z = lerp(620, 1270, u); pas.push([x - 108, z], [x + 108, z]); }
   /* los golpes de la lucha: los de Ramiro y la Copia (fase2) y los empujones de los becarios hasta la lluvia ('agua': ¡CHOF!) */
   const golB = T.fase2.G.concat(Object.entries(empuja).map(([i, te]) => ({ t: te, a: A.pre + 'x' + i, tipo: 'agua' }))).sort((a, b) => a.t - b.t);
   return BECA_T_DN = { ...T, moja, empuja, baja, pasillo: pas, golB }; }
@@ -273,18 +274,18 @@ function sceneBecariosDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
   const C = { corro: rejCamDN(mM + 20, M.z - 40, 2.2, 0, 170, { d: 620, alt: 420 }), general: rejSitio2DN('vestibuloBecas', rejCamDN(0, 1000, .42, 560, 30, { d: 1900, alt: 400 })),
     pisos: rejSitio2DN('vestibuloPisos', rejCamDN(0, 1300, .62, 700, 20, { d: 1700, alt: 500 })),
     pasarela: rejCamDN(-260, 1360, 2.6, 420, 120, { d: 560, alt: 470 }), blas: rejCamDN(B[0] + 30, B[2] - 20, 5.4, B[1] + 34, 130, { d: 380, alt: B[1] + 60 }),
-    becario: rejCamDN(-470, 1350, 4.2, 420, 130, { d: 420, alt: 450 }), becario2: rejCamDN(440, 1350, 4.2, 420, 130, { d: 420, alt: 450 }),
+    becario: rejCamDN(-440, 1302, 6.2, 410, 40, { d: 330, alt: 430 }), becario2: rejCamDN(410, 1302, 6.2, 410, 40, { d: 330, alt: 430 }),
     copias: rejCamDN(mM + 10, M.z - 30, 3.2, 40, 160, { d: 430, alt: 170 }), ventana: rejSitio2DN('vestibuloVentana', rejCamDN(-420, 1500, 1.4, 570, 0, { d: 700, alt: 500 })),
     lucha: rejCamDN(mM + 80, M.z - 20, 1.45, 60, 150, { d: 820, alt: 240 }), ramiro: rejCamDN(M.rx + 6, M.z, 5.2, 30, 60, { d: 340, alt: 280 }),
-    trio: rejCamDN(mM - 44, M.z, 3.8, 30, 80, { d: 380, alt: 300 }), camino: rejCamDN(-130, 900, 1.25, 120, 80, { d: 900, alt: 260 }) };
+    trio: rejCamDN(mM - 44, M.z, 3.8, 30, 80, { d: 380, alt: 300 }), camino: rejCamDN(-150, 920, 1.3, 40, 190, { d: 980, alt: 430, dx: 30 }), aviones: rejCamDN(0, 1300, .74, 640, -10, { d: 1550, alt: 430 }) };
   const L = [[S.A, C.corro, 1.04], [S.fase - .2, C.pisos, 1.06], [S.murmullo - .1, C.pasarela, 1.04], [S.p447 - .3, C.blas, 1.03], [S.nada - .2, C.general, 1.03], [S.nadaE + .1, C.pasarela, 1.05],
-    [S.fichabamos - .25, C.becario, 1.03], [S.aviones1 - .2, C.becario2, 1.02], [S.torrija - .25, C.blas, 1.04], [S.aviones - .1, C.general, 1.1], [av0 + 2.3, C.copias, 1.03], [S.esquinas - .25, C.blas, 1.02],
+    [S.fichabamos - .25, C.becario, 1.03], [S.aviones1 - .2, C.becario2, 1.02], [S.torrija - .25, C.blas, 1.04], [S.aviones - .1, C.aviones, 1.08], [av0 + 2.6, C.copias, 1.03], [S.esquinas - .25, C.blas, 1.02],
     [S.ventanas - .1, C.ventana, 1.04], [S.llueve - .1, C.general, 1.03], [T.chofs[1] - .3, C.copias, 1.03], [luchan - .2, C.lucha, 1.03], [luchan + 3.4, C.trio, 1.03], [S.llueve2 - .2, C.ramiro, 1.03],
     [S.p448 - .3, C.trio, 1.03], [S.atascarnos - .2, C.ramiro, 1.03], [S.camino - .1, C.camino, 1.05]];
   const P = rejPlanoDN(t, L), lucha = t >= luchan - .2 && t < S.camino;
   camSet(rejTiemblaDN(P.cam, t, lucha ? T.golpesB : [], .6)); fill('#000');
   /* ---- Ramiro y la Copia: en el mostrador; en `camino`, hacia el ascensor ---- */
-  const cam0 = S.camino + .2, ca = seg(t, cam0, S.END), Ka = [[cam0, M.rx, M.z], [cam0 + 1.4, -260, 720], [S.END + 2, -40, 1100]], Kc = [[cam0 + .15, M.cx, M.z], [cam0 + 1.55, -228, 724], [S.END + 2.15, -10, 1104]];
+  const cam0 = S.camino + .2, ca = seg(t, cam0, S.END), Ka = [[cam0, M.rx, M.z], [cam0 + 1.2, -300, 500], [cam0 + 2.2, -250, 660], [S.END + 2, -110, 1000]], Kc = [[cam0 + .1, M.cx, M.z], [cam0 + 1.1, -240, 480], [cam0 + 2.1, -195, 630], [S.END + 2, -60, 960]];
   const Ra = rejRutaDN(t, Ka), Ca = rejRutaDN(t, Kc), mojados = t > llueve + .3;
   const RC = () => ({ r: [Ra.x, Ra.z], c: [Ca.x, Ca.z], rp: Ra.anda ? rejPasoDN(t, 9) : 'guard', cp: 'guard', cansado: lerp(.8, 0, sm(seg(t, S.A, S.recuerdan))) });
   /* ---- el corro (las copias que quedan de DNREJ) ---- */
@@ -307,30 +308,28 @@ function sceneBecariosDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
   const V = rejVestDN(t, { esquinas: clamp(rejPasosDN(t, T.crecs) * 1.05), lluvia: t >= llueve ? 1 : 0, lluvia0: llueve, gris: lerp(.9, .74, sm(seg(t, llueve, luchan + 2))),
     items: put_ => {
       rejBecasDN(put_, t, { sitios, estado: estPas, mira: [mM, M.z], vida, semilla: 3, aviones: avOpts.aviones,
-        hueco: (x, z, i) => (Math.abs(x - B[0]) < 50 && Math.abs(z - B[2]) < 60) || (bajan && x < -700 && z > 200 && z < 960) || BECA_HABLAN_DN(S).some(([bx]) => Math.abs(x - bx) < 44 && z > 1290 && z < 1370) });
-      if (t >= av0 - .1 && typeof avionesDN === 'function') avionesDN(t, av0, { put_, becarios: { sitios }, n: 520, lanza: 3.2, semilla: 2, hacia: [mM + 200, 160, 760], radio: 520, vuelo: 2.2, fin: 'cae' });
+        hueco: (x, z, i) => (Math.abs(x - B[0]) < 50 && Math.abs(z - B[2]) < 60) || (bajan && x < -700 && z > 200 && z < 960) || BECA_HABLAN_DN(S).some(([bx]) => Math.abs(x - bx) < 70 && z > 1290 && z < 1370) });
+      if (t >= av0 - .1 && typeof avionesDN === 'function') avionesDN(t, av0, { put_, becarios: { sitios }, n: 520, lanza: 3.2, semilla: 2, hacia: [mM + 200, 160, 760], radio: 520, vuelo: 2.2, fin: 'cae', k: 1.25, posados: t < llueve + 1.2 });
       /* los que bajan */
-      if (bajan) { const L2 = []; for (let i = 0; i < Bj.n; i++) { const p = becaBajaDN(t, i, Bj); L2.push([p[0], p[1], p[2]]); }
-        rejBecasDN(put_, t, { sitios: L2, semilla: 7, mira: [mM, M.z], vida: 1, estado: (i, b) => { const p = becaBajaDN(t, i, Bj); return p[3] ? 'empujan+caja' : (i % 3 === 0 ? 'alegres+vida+paraguas' : i % 3 === 1 ? 'empujan+vida+caja' : 'alegres+vida'); } }); }
+      /* (en `camino`, se apartan y hacen el pasillo hasta el ascensor) */
+      if (bajan) { const L2 = [], pu = sm(seg(t, S.camino - .4, S.camino + 1.1)); for (let i = 0; i < Bj.n; i++) { const p = becaBajaDN(t, i, Bj), q = T.pasillo[i % T.pasillo.length]; L2.push(pu > 0 ? [lerp(p[0], q[0], pu), lerp(p[1], 0, pu), lerp(p[2], q[1], pu)] : [p[0], p[1], p[2]]); }
+        rejBecasDN(put_, t, { sitios: L2, semilla: 7, mira: pu > .9 ? [-150] : [mM, M.z], vida: 1, estado: (i, b) => { const p = becaBajaDN(t, i, Bj); return pu > 0 && pu < 1 ? 'andan+caja' : p[3] ? 'empujan+caja' : (i % 3 === 0 ? 'alegres+vida+paraguas' : i % 3 === 1 ? 'empujan+vida+caja' : 'alegres+vida'); } }); }
       /* los dos becarios que hablan (en la primera pasarela del fondo, uno a cada lado): con boca */
       if (t >= S.fichabamos - 1 && t < S.aviones1E + .6 && typeof vecTP === 'function') for (const [bx, a, b] of BECA_HABLAN_DN(S)) { const hab = t >= a && t < b - .25 && Math.floor(t * 8) % 2 === 0;
-        vecTP(put_, t, 'becario', { talk: hab, happy: t > S.aviones1 && bx > 0, wide: false }, bx, 1330, { y: 380, flip: bx > 0, who: 'nadie' }); }
+        vecTP(put_, t, 'becario', { talk: hab, happy: t > S.aviones1 && bx > 0, wide: bx < 0 && t < a + 1.2 }, bx, 1300, { y: 380, flip: bx > 0, who: 'nadie', k: 1.22 }); }
       /* Blas */
       if (bl) rejBlasDN(put_, t, blasF, bl[0], bl[2], { y: bl[1], anda: bl[3], flip: true });
       else rejBlasDN(put_, t, blasF, B[0], blasZ, { y: B[1], flip: false, anda: blasPaso > 0 && blasPaso < 1 ? 1 : 0, lleva: t >= S.torrija - .5 && t < av0 + .3 ? 'avion' : null });
       /* los becarios que empujan a las copias del corro hasta la lluvia (uno por golpe de becario) */
       for (const [i, te] of Object.entries(T.empuja)) { const K = rejCorroDN(+i), sg = K[0] < mM ? -1 : 1, u = sm(seg(t, te - 1.6, te - .25)), x = K[0] + sg * lerp(220, 34, u), z = K[1] + lerp(-60, 0, u);
-        if (t > te - 1.8 && t < S.camino) rejBecasDN(put_, t, { sitios: [[x + (t > te ? sg * 30 * sm(seg(t, te, te + .4)) : 0), 0, z]], semilla: 11 + +i, mira: [K[0]], vida: 1, estado: t < te + .5 ? 'empujan+caja' : 'alegres+paraguas' }); }
-      /* el pasillo hasta el ascensor */
-      if (t >= S.camino - .3) { const u = sm(seg(t, S.camino - .3, S.camino + 1.2)), Lp = T.pasillo.map(([x, z], i) => [lerp(x + (i % 2 ? 160 : -160), x, u), 0, z]);
-        rejBecasDN(put_, t, { sitios: Lp, semilla: 13, vida: 1, estado: u < 1 ? 'empujan' : 'alegres+paraguas', mira: [(i => 0)(0)] }); }
+        if (t > te - 1.8 && t < S.camino - .1) rejBecasDN(put_, t, { sitios: [[x + (t > te ? sg * 30 * sm(seg(t, te, te + .4)) : 0), 0, z]], semilla: 11 + +i, mira: [K[0]], vida: 1, estado: t < te + .5 ? 'empujan+caja' : 'alegres+paraguas' }); }
       if (typeof peleaDN === 'function') { PL = peleaDN(t, lucha ? golB : [], reparto); peleaDibujaDN(put_, t, PL, { opc: { ramiro: { wet: mojados ? 1 : 0 } } }); }
       else { rejRamDN(put_, t, Ra.x, Ra.z, { flip: true }); rejCopiaDN(put_, t, Ca.x, Ca.z, { flip: false, clavel: 1 }); } },
     color: put_ => { put_(() => {
       if (PL && typeof peleaFxDN === 'function') peleaFxDN(t, PL, { k: 1.1 });
       const Cs = PL && PL.de.copia; if (Cs && !Cs.vuela && !Cs.yace && !(Cs.golpe && Cs.golpe.u > 0 && Cs.golpe.u < 1)) rejClavelDN(t, Cs.x, Cs.z, { anda: Ca.anda });
       /* LA BANDADA: tres mil aviones de papel que cruzan el vestíbulo, en color */
-      if (t >= av0 + .4 && t < S.ventanas + 1 && typeof bandadaPantMN === 'function') bandadaPantMN(t, av0 + .4, { n: 3000, dur: 3.2, de: [-.25, .35, .15, 1.0], hacia: [1, -.3], prof: .55, seed: 11, max: 120, fin: 4.2 });
+      if (t >= av0 + .4 && t < S.ventanas + 1 && typeof bandadaPantMN === 'function') bandadaPantMN(t, av0 + .4, { n: 3000, dur: 3.0, de: [-.3, .3, .2, 1.05], hacia: [1, -.32], prof: .8, seed: 11, min: 9, max: 170, fin: 4.4 });
       if (t >= S.aviones1 - .1 && t < S.aviones1E + .3) becaRecuerdoDN(t, S.aviones1 - .1, S.aviones1E + .3); }); } });
   postFx(t, rejTonoDN());
   POS.megafonia = H; POS.gris = H; POS.becario = H * .3; }

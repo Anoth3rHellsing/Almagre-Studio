@@ -292,8 +292,8 @@ function sceneTitulosDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 
    debajo lo recorta la superficie); ROT: lo recostado que flota dormido; CAM: las cámaras (argumentos de cEnc), probadas a 1280 × 720 */
 const EST_DN = { RAM: [3200, 900], ORILLA: [2860, 700], SALTO: [3060, 760], DESDE: [2150, 572], PASO: 122, TAC: .6, Y_FLOTA: -16, Y_DUERME: -24, ROT: .72, CORRE: 430,
   CLAVEL: { nivel: .8, mustio: .3, lado: 1, petalos: 3, tallo: .8 },
-  CAM: { gen: [3000, 1000, .9, -160, 40, -400, -150], orilla: [3030, 800, 2.0, -40, 85, 300, -100], copia: [2880, 700, 3.8, -30, 105, 200, -80], ram: [3190, 900, 4.2, 4, 110, 380, -60],
-    dos: [3030, 790, 2.8, -25, 100, 300, -90], arco: [3000, 2380, 1.0, -230, 40, 300, -160] } };
+  CAM: { gen: [3000, 1100, 1.0, -150, 30, 300, -150], orilla: [3030, 800, 2.0, -40, 85, 300, -100], copia: [2905, 700, 4.2, -30, 115, 250, -80], ram: [3195, 900, 5.2, 4, 120, 480, -55],
+    dos: [3030, 790, 3.1, -25, 110, 300, -90], arco: [3000, 2380, 2.2, -100, 70, 900, -130] } };
 let EST_T_DN = null;
 /* los instantes: llega (el último tac de la Copia), despierta (el chapoteo: se incorpora), haz/hazFin, grises (la plaza se queda quieta, con las
    campanadas), sale (el chapuzón: sale del agua), pasos (echan a correr) */
@@ -350,7 +350,9 @@ function sceneEstanqueDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
   else { items(put); flush(); }
   /* LA LUZ DEL ESCÁNER, por encima de los árboles */
   if (t >= T.haz && t < T.hazFin && (P.n === 'cielo' || P.n === 'dos')) { const u = seg(t, T.haz, T.hazFin);
-    if (typeof hazCieloDN === 'function') hazCieloDN(t, u, { zRef: 2400, ancho: P.n === 'cielo' ? 260 : 150 }); else proHazDN(t, u); }
+    /* solo en el cielo y lo lejano: recortada por encima de la orilla de allá */
+    const yh = toPx(PJ(CAM.x, 0, 1850))[1]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, W, Math.max(0, yh)); ctx.clip();
+    if (typeof hazCieloDN === 'function') hazCieloDN(t, u, { zRef: 2400, ancho: P.n === 'cielo' ? 260 : 150 }); else proHazDN(t, u); ctx.restore(); T0(); }
   postFx(t, typeof SITIOS2_DN !== 'undefined' && SITIOS2_DN.tono ? SITIOS2_DN.tono.estanque : { tone: [250, 242, 240], vig: .42 });
   POS.ramiro = H; POS.copia = H;
   fadeTo('#000', 1 - seg(t, S.A, S.A + .7)); fadeTo('#000', seg(t, S.END - .45, S.END - .03)); }
@@ -376,12 +378,12 @@ function sceneEstanqueDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
    (PZ.BENCHES[1], girado hacia ella) del que cuelga la regadera; CHORRO: de dónde sale el chorro de la fuente que cae sobre la Copia; R0, R1, REG, C0, C1, CF: por
    dónde van Ramiro y la Copia; PR*: el alcalde gris; EXTRAS: las copias grises que llenan la plaza ([id, x, z, flip]); BECAS: los becarios grises
    que cargan cajas al empezar; ROSA: la Rosa gris y los dos becarios (de ROSA0 a sus sitios, junto al costado del camión) */
-const OCHO_DN = { HORA: 10, CAMION: [1700, 820], GANCHO: [512, 86, 790], CHORRO: [40, 150, 930], R0: [-900, 700], R1: [360, 700], REG: [468, 722], C0: [-990, 700], C1: [280, 700],
-  CF: [212, 748], PR0: [840, 705], PR1: [588, 705], ACEL: 240,
+const OCHO_DN = { HORA: 10, CAMION: [1650, 900], GANCHO: [512, 86, 790], CHORRO: [40, 150, 930], R0: [-900, 700], R1: [360, 700], REG: [440, 680], C0: [-990, 700], C1: [280, 700],
+  CF: [212, 748], PR0: [860, 660], PR1: [575, 655], ACEL: 240, PASO: 110, RROSA: 1400, RCORRE: 470, CARRIL: 560,
   EXTRAS: [['carmen', -700, 905, false], ['teo', -400, 1160, false], ['nora', -160, 1360, false], ['ivan', 260, 1380, true], ['mateo', 720, 1010, true], ['lucia', 890, 1160, true],
     ['ines', 1080, 975, true], ['anselmo', 1230, 1110, true], ['tito', -960, 790, false], ['lucia', -1180, 1010, false], ['teo', 2280, 930, true], ['carmen', 2460, 760, true],
     ['nora', -560, 1300, false], ['mateo', 120, 1600, true], ['anselmo', -1350, 880, false], ['ines', 1500, 1280, true]],
-  BECAS: [[700, 1000], [880, 1035], [1060, 985]], ROSA0: 2380, ROSA: { a: [1716, 652], b: [1800, 652], r: [1890, 640] },
+  BECAS: [[700, 1000], [880, 1035], [1060, 985]], ROSA0: 2500, ROSA: { a: [1664, 752], b: [1748, 752], r: [1540, 690], r2: [1590, 610] }, SUBEN: [[-150, -40], [-40, 30]],
   VR: ['teo', 'lucia', 'nora', 'ines', 'anselmo', 'mateo', 'lucia', 'ivan', 'tito', 'carmen', 'teo', 'nora'], VC: ['anselmo', 'mateo', 'ivan', 'tito', 'carmen', 'nora', 'ines', 'teo', 'lucia', 'mateo', 'ivan', 'carmen'] };
 /* una trayectoria por claves [t, x, z] (suave entre una y otra) → [x, z] */
 function ochoClavesDN(K, t) { if (t <= K[0][0]) return [K[0][1], K[0][2]]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const a = K[i - 1], b = K[i], u = sm(seg(t, a[0], b[0])); return [lerp(a[1], b[1], u), lerp(a[2], b[2], u)]; }
@@ -397,18 +399,18 @@ function ochoPlanDN() { if (OCHO_P_DN) return OCHO_P_DN; const S = DNOCHO, r2 = 
     arranca: G('arranca', r2(S.arranca + .1)), dtC: .07 };
   T.coge = T.regadera; T.corre = r2(S.arranca + .75); T.tira = r2(chofs[1] + .45);
   /* ----- RAMIRO: entra corriendo; en la patada, quieto; va al banco; vuelve; avanza entre golpe y golpe (95 cm si le da tiempo) ----- */
-  const KR = [[r2(S.plaza + .3), Q.R0[0], Q.R0[1]], [r2(S.gris1 - .25), Q.R1[0], Q.R1[1]], [S.regadera, Q.R1[0], Q.R1[1]], [r2(S.regadera + .35), Q.REG[0], Q.REG[1]], [r2(S.estano + .9), Q.REG[0], Q.REG[1]], [r2(S.avanzan + .1), 555, 700]];
+  const KR = [[r2(S.plaza + .3), Q.R0[0], Q.R0[1]], [r2(S.gris1 - .25), Q.R1[0], Q.R1[1]], [S.regadera, Q.R1[0], Q.R1[1]], [r2(S.regadera + .35), Q.REG[0], Q.REG[1]], [r2(S.estano + .9), Q.REG[0], Q.REG[1]], [r2(S.avanzan + .1), 555, Q.CARRIL]];
   const acc = gol.slice(2).map((t, i) => ({ t, k: K[i + 2] ?? 0, i: i + 2 })).concat([{ t: chofs[1], agua: true }]).sort((a, b) => a.t - b.t);
   let x = 555, prev = S.avanzan + .1; const XR = {};
-  for (const A of acc) { const w0 = prev + .3, w1 = A.t - .42; if (w1 - w0 >= .2 && A !== acc[0]) { KR.push([r2(w0), x, 700]); x += 140; KR.push([r2(w1), x, 700]); } XR[A.t] = x; prev = A.t; }
-  KR.push([r2(prev + .35), x, 700], [r2(prev + 1.2), x + 90, 700]); x += 90; T.xFin = x;
-  KR.push([r2(S.conrosa - .2), x, 700], [r2(S.conrosa + .3), x + 30, 700]); T.xRosa = x + 30;
-  const R = t => { if (t > T.corre) { const [x0, z0] = ochoClavesDN(KR, T.corre), e = t - T.corre; return [x0 + 470 * e, z0]; } return ochoClavesDN(KR, t); };
+  for (const A of acc) { const w0 = prev + .3, w1 = A.t - .42; if (w1 - w0 >= .2 && A !== acc[0]) { KR.push([r2(w0), x, Q.CARRIL]); x += Q.PASO; KR.push([r2(w1), x, Q.CARRIL]); } XR[A.t] = x; prev = A.t; }
+  KR.push([r2(prev + .35), x, Q.CARRIL], [r2(prev + 1.2), x + 90, Q.CARRIL]); x += 90; T.xFin = x;
+  KR.push([r2(S.rosa - .3), x, Q.CARRIL], [r2(S.rosa + .9), Q.RROSA, 700], [r2(S.conrosa - .2), Q.RROSA, 700], [r2(S.conrosa + .3), Q.RROSA + 30, 700]); T.xRosa = Q.RROSA + 30;
+  const R = t => { if (t > T.corre) { const [x0, z0] = ochoClavesDN(KR, T.corre), e = t - T.corre; return [x0 + Q.RCORRE * e * sm(clamp(e / .4)), lerp(z0, Q.CARRIL, sm(clamp(e / .7)))]; } return ochoClavesDN(KR, t); };
   /* ----- LA COPIA: entra a tacs; en la patada, espalda con espalda; se va a la fuente; corre a juntarse con Ramiro; le sigue a 85 cm ----- */
   const tJ0 = r2(chofs[0] + .2), tJ1 = r2(tJ0 + 1.2);
   const KC = [[r2(S.plaza + .3), Q.C0[0], Q.C0[1]], [r2(S.gris1 - .15), Q.C1[0], Q.C1[1]], [S.regadera, Q.C1[0], Q.C1[1]], [r2(S.regadera + 1.3), Q.CF[0], Q.CF[1]], [tJ0, Q.CF[0], Q.CF[1]]];
-  const C = t => { if (t < tJ0) return ochoClavesDN(KC, t); const [rx] = R(t), u = sm(seg(t, tJ0, tJ1)); return [lerp(Q.CF[0], rx - 85, u), lerp(Q.CF[1], 700, u)]; };
-  const dirC = t => (t > S.plaza && t < S.gris1 - .15) || (t >= tJ0 && t < tJ1 + .05) || t > T.corre ? 1 : -1;
+  const C = t => { if (t < tJ0) return ochoClavesDN(KC, t); const [rx, rz] = R(t), u = sm(seg(t, tJ0, tJ1)); return [lerp(Q.CF[0], rx - 85, u), lerp(Q.CF[1], rz, u)]; };
+  const dirC = t => (t > S.plaza && t < S.gris1 - .15) || (t >= tJ0 && t < tJ1 + .05) || t > S.cajas - .2 ? 1 : -1;
   /* ----- LAS VÍCTIMAS y LOS GOLPES ----- */
   const V = {}, golpes = [], tipoDe = (k, i) => k === 1 ? ['voladora', '¡ZAS!'] : k === 2 ? ['giro', '¡¡ZAS!!'] : [i % 2 ? 'patada' : 'puno', '¡PAF!'];
   const off = { voladora: 108, giro: 84, patada: 80, puno: 72, agua: 66, empujon: 70 };
@@ -423,9 +425,9 @@ function ochoPlanDN() { if (OCHO_P_DN) return OCHO_P_DN; const S = DNOCHO, r2 = 
   golpes.push({ t: gol[1], quien: 'ramiro', a: 'a1', tipo: 'patada', ono: '¡PAF!', copia: 'b1', dtCopia: T.dtC, final: 'blanco' });
   /* SE ABREN PASO */
   let n = 2; for (const A of acc) { const [rxx] = [XR[A.t]], dc = dirC(A.t + T.dtC), [cxx, czz] = C(A.t + T.dtC);
-    if (A.agua) { victima('aw', 'ivan', A.t, [rxx + off.agua, 700], 220); victima('bw', OCHO_DN.VC[n % 12], A.t, [cxx + dc * 100, czz + 4], dc * 230);
+    if (A.agua) { victima('aw', 'ivan', A.t, [rxx + off.agua, Q.CARRIL], 220); victima('bw', OCHO_DN.VC[n % 12], A.t, [cxx + dc * 100, czz + 4], dc * 230);
       golpes.push({ t: A.t, quien: 'ramiro', a: 'aw', tipo: 'agua', copia: 'bw', tipoCopia: 'empujon', dtCopia: T.dtC }); continue; }
-    const [tipo, ono] = tipoDe(A.k, A.i), id = 'a' + n, ic = 'b' + n, z = n % 2 ? 690 : 706, nace = n % 3 === 1;
+    const [tipo, ono] = tipoDe(A.k, A.i), id = 'a' + n, ic = 'b' + n, z = Q.CARRIL + (n % 2 ? -8 : 6), nace = n % 3 === 1;
     victima(id, Q.VR[n % 12], A.t, [rxx + off[tipo], z], 230, { nace }); victima(ic, Q.VC[n % 12], A.t, [cxx + dc * (tipo === 'voladora' ? 118 : 100), czz + (n % 2 ? 6 : -4)], dc * 240, { nace: !nace && n % 3 === 2 });
     golpes.push({ t: A.t, quien: 'ramiro', a: id, tipo, ono, copia: ic, dtCopia: T.dtC, ...(n % 4 === 3 ? { final: 'blanco' } : {}) }); n++; }
   /* la que la Copia empuja al pilón de la fuente (¡CHOF!): sale despedida hacia atrás y cae dentro (se queda en un folio) */
@@ -460,15 +462,15 @@ function ochoRegEnDN(put_, t, P, SR, S, T) { const Q = OCHO_DN, G = Q.GANCHO, di
     put_(SR.z - .6, () => ochoRegaderaDN(t, M[0], M[1], SR.z - .6, rot, vi, A, dir)); return; }
   /* la tira hacia atrás: vuela .5 s y se queda tumbada */
   const [x0] = P.R(T.tira), u = seg(t, T.tira, T.tira + .5), x = lerp(x0 - 8, x0 - 70, u), y = u < 1 ? 26 + Math.sin(u * PI) * 40 - 26 * u : 4;
-  put_(686, () => ochoRegaderaDN(t, x, y, 686, u < 1 ? -u * 5 : -1.45, 0, null, 1)); }
-/* las cámaras (argumentos de cEnc; las de seguir, funciones de t) */
-function ochoCamarasDN(P) { const R = P.R, C = P.C, ce = a => cEnc(...a);
-  return { gen: ce([600, 900, .55, -150, 70, -900, -220]), paso: ce([400, 700, 2.6, -40, 120, 50, -100]), patada: ce([330, 700, 1.5, -40, 105, 0, -110]), hace: ce([300, 700, 3.0, -40, 120, 100, -100]),
-    banco: ce([520, 720, 2.5, -45, 120, 50, -110]), chof: ce([530, 715, 3.4, -40, 120, 150, -100]), fuente: ce([200, 760, 2.8, -60, 130, 120, -130]), avanza1: ce([470, 720, 1.22, -60, 100, -200, -150]),
-    corre: t => { const x = (R(t)[0] + C(t)[0]) / 2; return cEnc(x + 60, 710, 1.6, -40, 110, -50, -120); }, gen2: ce([980, 900, .72, -120, 80, -700, -220]),
-    avanza2: t => cEnc(R(t)[0] - 30, 705, 2.0, -40, 115, 0, -110), cajas: ce([1430, 790, 2.1, -140, 120, 0, -170]), rosa: ce([1700, 760, 1.35, -90, 110, -100, -150]),
-    cajaRosa: ce([1756, 790, 3.0, -195, 120, 200, -200]), ramiro: t => cEnc(P.T.xRosa - 10, 700, 4.0, -35, 120, 300, -90),
-    arranca: t => cEnc(lerp(1650, 2050, sm(seg(t, P.T.arranca, P.T.arranca + 2.4))), 820, .85, -120, 95, -600, -170) }; }
+  put_(OCHO_DN.CARRIL - 14, () => ochoRegaderaDN(t, x, y, OCHO_DN.CARRIL - 14, u < 1 ? -u * 5 : -1.45, 0, null, 1)); }
+/* las cámaras (argumentos de cEnc; las de seguir, funciones de t). Planos medios de 4 a 6 m de ancho para los golpes; generales para la escala */
+function ochoCamarasDN(P) { const R = P.R, C = P.C, T = P.T, ce = a => cEnc(...a);
+  return { gen: ce([620, 900, .7, -110, 120, -600, -200]), paso: ce([370, 700, 3.4, -40, 130, 150, -100]), patada: ce([330, 700, 2.2, -40, 125, 50, -110]),
+    hace: ce([310, 700, 3.8, -40, 130, 200, -95]), banco: ce([500, 700, 3.2, -45, 130, 150, -110]), chof: ce([505, 690, 4.0, -40, 130, 250, -100]), fuente: ce([205, 760, 3.2, -60, 135, 150, -130]),
+    avanza1: ce([450, 650, 1.8, -50, 125, -150, -130]), corre: t => { const x = (R(t)[0] + C(t)[0]) / 2; return cEnc(x + 50, 600, 2.0, -40, 125, -150, -120); },
+    gen2: ce([900, 860, 1.05, -100, 120, -400, -180]), avanza2: t => cEnc(R(t)[0] - 40, 565, 2.6, -40, 125, -100, -110), cajas: ce([1330, 860, 3.2, -175, 130, 250, -200]),
+    rosa: ce([1560, 740, 2.0, -70, 125, 0, -140]), cajaRosa: ce([1706, 864, 6.0, -196, 40, 450, -190]), ramiro: ce([T.xRosa - 20, 700, 4.6, -35, 130, 300, -90]),
+    arranca: t => cEnc(lerp(1750, 2250, sm(seg(t, T.arranca, T.arranca + 2.4))), 760, 1.4, -100, 125, -250, -160) }; }
 function sceneOchoDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = DNOCHO, P = ochoPlanDN(), T = P.T, Q = OCHO_DN;
   /* ----- los planos ----- */
   const CC = ochoCamarasDN(P), g = T.gol;
@@ -477,58 +479,63 @@ function sceneOchoDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
     [T.chofs[1] - .5, 'avanza2', 1.0], [S.cajas - .1, 'cajas', 1.02], [S.rosa - .1, 'rosa', 1.02], [S.caja - .1, 'cajaRosa', 1.03], [S.conrosa - .5, 'ramiro', 1.03], [S.arranca - .1, 'arranca', 1.0]]);
   const cam = CC[K.n], c0 = typeof cam === 'function' ? cam(t) : cam, kz = lerp(1, K.k, sm(seg(t, K.a, K.b)));
   camSet({ ...c0, zoom: c0.zoom * kz, ty: (c0.ty ?? 0) * kz, tx: (c0.tx ?? 0) * kz }); fill('#000');
-  /* ----- LA PELEA: quién está (las víctimas, desde que aparecen) ----- */
-  const [rX, rZ] = P.R(t), [cX, cZ] = P.C(t), dR = P.R(t + .03)[0] - P.R(t - .03)[0], dC = P.C(t + .03)[0] - P.C(t - .03)[0];
+  /* ----- quién está en la pelea: Ramiro, la Copia y las víctimas desde que aparecen (cada una, quieta desde que llega) ----- */
+  const [rX, rZ] = P.R(t), [cX, cZ] = P.C(t), dR = P.R(t + .03)[0] - P.R(t - .03)[0], dC = Math.hypot(P.C(t + .03)[0] - P.C(t - .03)[0], P.C(t + .03)[1] - P.C(t - .03)[1]);
   const canal = t < S.estanoE + .25 ? sm(seg(t, S.estano - .55, S.estano + .4)) : 1 - sm(seg(t, S.estanoE + .25, S.estanoE + .6)), caudal = sm(seg(t, S.estano - .2, S.estano + .3)) * (1 - sm(seg(t, S.estanoE + .2, S.estanoE + .5)));
-  const QQ = { ramiro: { tipo: 'ramiro', x: rX, z: rZ, dir: 1 }, copia: { tipo: 'copia', x: cX, z: cZ, dir: P.dirC(t), o: { clavel: 1, boli: true, gotas: .35 } } };
+  const QQ = { ramiro: { tipo: 'ramiro', x: rX, z: rZ, dir: 1 }, copia: { tipo: 'copia', x: cX, z: cZ, dir: P.dirC(t), o: { clavel: 1, gotas: .35 } } };
   for (const id in P.V) { const Vv = P.V[id]; if (t < Vv.aparece) continue; const L = ochoVictimaDN(Vv, t), who = Vv.who && t >= Vv.who[0] && t < Vv.who[1] ? 'gris' : undefined;
     QQ[id] = { tipo: 'gris', vec: Vv.vec, pos: () => L.p, f: {}, o: { a: L.a, ...(Vv.nace != null ? { nace: Vv.nace } : {}), ...(who ? { who } : {}) } }; }
-  /* la pelea no sabe de trayectorias: los sitios de cada uno ya son los de t (las víctimas, quietas desde que llegan) */
-  let PE = null; const kit = typeof peleaDN === 'function';
-  const opcR = {};
-  /* ----- el alcalde gris del banco (no pelea: se moja) ----- */
-  const prU = seg(t, S.regadera + 1.25, S.regadera + 2.65), prX = lerp(Q.PR0[0], Q.PR1[0], sm(prU)), prY = prU > 0 && prU < 1 ? 6 * Math.abs(Math.sin(prU * PI * 4)) : 0;
+  let PE = null; const kit = typeof peleaDN === 'function', opcR = {};
+  /* ----- la Carmen gris del banco (no pelea: se moja) ----- */
+  const prU = seg(t, S.regadera + 1.25, S.regadera + 2.65), prX = lerp(Q.PR0[0], Q.PR1[0], sm(prU)), prZ = lerp(Q.PR0[1], Q.PR1[1], sm(prU)), prY = prU > 0 && prU < 1 ? 6 * Math.abs(Math.sin(prU * PI * 4)) : 0;
   /* ----- el camión: aparcado; en `arranca`, sale hacia la derecha ----- */
   const eA = Math.max(0, t - T.arranca), dA = .5 * Q.ACEL * eA * eA, vA = Q.ACEL * eA, [kx, kz2] = Q.CAMION;
   const CJ = typeof PEL_CAM_DN !== 'undefined' ? PEL_CAM_DN.CAJAS.filter(c => !/CARMEN|MATEO/.test(c[3])) : null, rosaEn = t >= T.caja;
-  /* ----- la Rosa gris y los dos becarios grises con la caja de Rosa ----- */
+  /* ----- la Rosa gris (le corta el paso a Ramiro y se aparta) y los dos becarios grises con la caja de Rosa (la suben y se suben detrás) ----- */
   const RQ = Q.ROSA, uR = seg(t, S.rosa - .4, S.rosa + 1.5), hopR = uR > 0 && uR < 1 ? 6 * Math.abs(Math.sin(uR * PI * 5)) : 0, dxR = (Q.ROSA0 - RQ.b[0]) * (1 - sm(uR)), alzaR = seg(t, T.caja - .65, T.caja);
+  const apR = sm(seg(t, T.caja + .4, T.caja + 1.2)), rsX = lerp(RQ.r[0], RQ.r2[0], apR) + (1 - sm(seg(t, S.rosa - .6, S.rosa + .9))) * 700, rsZ = lerp(RQ.r[1], RQ.r2[1], apR);
+  const salta = i => T.caja + .45 + i * .3;
   const items = put_ => {
-    /* LAS COPIAS GRISES que llenan la plaza (quietas; miran a la pelea) */
+    /* LAS COPIAS GRISES que llenan la plaza (quietas; algunas nacen de un folio al empezar) */
     Q.EXTRAS.forEach(([id, x, z, fl], i) => proGrisDN(put_, t, id, {}, x, z, { flip: fl, nace: i % 4 === 1 ? S.A + .4 + i * .3 : undefined }));
     /* los becarios grises que cargan cajas al camión (al empezar): andan hacia la caja de carga y se pierden detrás */
-    if (t < S.patada) Q.BECAS.forEach(([x0, z], i) => { const x = x0 + (t - S.A) * 115; if (x > kx - 300) return; const fr = typeof andarTP === 'function' ? andarTP(t + i * .3, .26) : {};
+    if (t < S.patada) Q.BECAS.forEach(([x0, z], i) => { const x = x0 + (t - S.A) * 95; if (x > kx - 280) return; const fr = typeof andarTP === 'function' ? andarTP(t + i * .3, .26) : {};
       proGrisDN(put_, t, 'becario', fr, x, z, { flip: false, lleva: 'caja', cajaO: { tiembla: 1 } }); });
-    /* EL CAMIÓN, con la caja de Carmen (asoma la cabeza mientras grita) */
-    if (typeof camionDN === 'function') camionDN(t, kx + dA, kz2, { put_, anda: vA, recorrido: dA, ralenti: true, ...(CJ ? { cajas: rosaEn ? CJ : CJ.concat([[56, -36, 0, 'ANSELMO (ORIGINAL)']]) } : {}),
-      rosa: rosaEn ? { dentro: true } : false, items: (p2, t2, R) => { const p = R.en(-300 + R.desliza, -44); p2(p[2] - 26, () => { if (typeof cajaArchivoDN === 'function') cajaArchivoDN(t, p[0], p[1], p[2], { dentro: true, quien: 'carmen', asoma: win(t, S.cajas - .4, S.cajasE + .5) ? 'cabeza' : 'mano', etiqueta: 'CARMEN (ORIGINAL)', sombra: false }); }); } });
-    /* LA ROSA GRIS («Este pan no consta.», con la cesta de pan de la de verdad) y LOS DOS BECARIOS GRISES que suben la caja que tiembla */
-    if (t >= S.rosa - .5 && t < T.caja + 3) {
-      const wR = win(t, S.pan - .2, S.panE + .3) ? 'gris' : undefined;
-      proGrisDN(put_, t, 'rosa', {}, RQ.r[0] + dxR, RQ.r[1], { flip: true, y: hopR, ...(wR ? { who: wR } : {}) });
-      put_(RQ.r[1] - 8, () => { if (typeof cestaPanMT === 'function') cestaPanMT(RQ.r[0] + dxR - 26, 0, RQ.r[1] - 8, { n: 2 }); });
-      const lev = sm(alzaR), brazos = alzaR > 0 ? 1 : 0;
-      for (const b of [RQ.a, RQ.b]) proGrisDN(put_, t, 'becario', {}, b[0] + dxR, b[1], { flip: true, y: hopR * (1 - brazos) });
-      if (!rosaEn) { const tgt = typeof camionPisoDN === 'function' ? (() => { const R = camionPisoDN(t, kx + dA, kz2, {}), p = R.en(56, -36); return [p[0], p[1] + 52, p[2]]; })() : [kx + 56, 170, kz2 - 36];
-        const bx = (RQ.a[0] + RQ.b[0]) / 2 + dxR, x = lerp(bx, tgt[0], sm(lev)), y = lerp(30 + hopR, tgt[1], lev) + Math.sin(lev * PI) * 46, z = lerp(RQ.a[1] - 2, tgt[2], lev);
-        put_(z - 26, () => proCajaDN(t, x, y, z, { dentro: true, quien: 'rosa', etiqueta: 'ROSA MIJARES (ORIGINAL)', sombra: lev <= 0, rot: lev > 0 && lev < 1 ? -.3 * Math.sin(lev * PI) : 0 })); } }
-    /* EL ALCALDE GRIS del banco: llega a saltitos, habla y ¡CHOF! */
-    if (t >= S.regadera + 1.1 && t < S.avanzan + 8) proGrisDN(put_, t, 'prospero', { sash: true }, prX, Q.PR1[1], { flip: true, y: prY, moja: T.chof, ...(win(t, S.nosemoja - .2, S.nosemojaE + .3) ? { who: 'gris' } : {}) });
+    /* EL CAMIÓN, con la caja de Carmen (asoma la cabeza mientras grita) y, desde que la suben, la de Rosa; los dos becarios, encima, al arrancar */
+    if (typeof camionDN === 'function') camionDN(t, kx + dA, kz2, { put_, anda: vA, recorrido: dA, ...(CJ ? { cajas: rosaEn ? CJ : CJ.concat([[56, -36, 0, 'ANSELMO (ORIGINAL)']]) } : {}),
+      rosa: rosaEn ? { dentro: true } : false, items: (p2, t2, R) => { const p = R.en(-300 + R.desliza, -44);
+        p2(p[2] - 26, () => { if (typeof cajaArchivoDN === 'function') cajaArchivoDN(t, p[0], p[1], p[2], { dentro: true, quien: 'carmen', asoma: win(t, S.cajas - .4, S.cajasE + .5) ? 'cabeza' : 'mano', etiqueta: 'CARMEN (ORIGINAL)', sombra: false }); });
+        Q.SUBEN.forEach(([u, w], i) => { if (t < salta(i) + .5) return; const q = R.en(u, w); proGrisDN(p2, t, 'becario', {}, q[0], q[2], { flip: false, y: q[1], shadow: false }); }); } });
+    /* LA ROSA GRIS («Este pan no consta.», con la cesta de pan de la de verdad): llega, le corta el paso a Ramiro y se aparta */
+    if (t >= S.rosa - .6) { const wR = win(t, S.pan - .2, S.panE + .3) ? 'gris' : undefined;
+      proGrisDN(put_, t, 'rosa', {}, rsX, rsZ, { flip: true, y: hopR, ...(wR ? { who: wR } : {}) });
+      put_(rsZ - 8, () => { if (typeof cestaPanMT === 'function') cestaPanMT(rsX - 26, 0, rsZ - 8, { n: 2 }); }); }
+    /* LOS DOS BECARIOS GRISES: traen la caja que tiembla, la suben al camión y se suben detrás (de un salto, cada uno a su sitio de la caja de carga) */
+    if (t >= S.rosa - .6) { const lev = sm(alzaR), Rp = typeof camionPisoDN === 'function' ? camionPisoDN(t, kx + dA, kz2, {}) : null;
+      [RQ.a, RQ.b].forEach((b, i) => { const ts = salta(i); if (t >= ts + .5) return; const x0 = b[0] + dxR, z0 = b[1];
+        if (t < ts) { proGrisDN(put_, t, 'becario', {}, x0, z0, { flip: true, y: hopR }); return; }
+        const u = (t - ts) / .5, tg = Rp ? Rp.en(...Q.SUBEN[i]) : [kx + Q.SUBEN[i][0], 118, kz2 + Q.SUBEN[i][1]], x = lerp(x0, tg[0], u), z = lerp(z0, tg[2], u), y = lerp(0, tg[1], u) + Math.sin(u * PI) * 60;
+        proGrisDN(put_, t, 'becario', {}, x, z, { flip: false, y, shadow: false }); });
+      if (!rosaEn) { const tgt = Rp ? (() => { const p = Rp.en(56, -36); return [p[0], p[1] + 52, p[2]]; })() : [kx + 56, 170, kz2 - 36];
+        const bx = (RQ.a[0] + RQ.b[0]) / 2 + dxR, x = lerp(bx, tgt[0], lev), y = lerp(34 + hopR, tgt[1], lev) + Math.sin(lev * PI) * 46, z = lerp(RQ.a[1] - 2, tgt[2], lev);
+        put_(z - 26, () => proCajaDN(t, x, y, z, { dentro: true, quien: 'rosa', etiqueta: 'ROSA MIJARES (ORIGINAL)', sombra: lev <= 0 })); } }
+    /* LA CARMEN GRIS del banco: llega a saltitos, habla y ¡CHOF! */
+    if (t >= S.regadera + 1.1 && t < S.avanzan + 8) proGrisDN(put_, t, 'carmen', {}, prX, prZ, { flip: true, y: prY, moja: T.chof, ...(win(t, S.nosemoja - .2, S.nosemojaE + .3) ? { who: 'gris' } : {}) });
     /* EL CHORRO DE LA FUENTE sobre la Copia («Esta no.») */
     if (caudal > .01 && typeof chorroMT === 'function') { const top = [cX + 6, 58, cZ]; put_(cZ - 1, () => chorroMT(t, Q.CHORRO, top, { caudal, salpica: .8, arco: .6, anillo: false, desde: S.estano - .25 })); }
     /* LA PELEA */
     if (kit) { PE = peleaDN(t, P.golpes, QQ);
       const SR = PE.de.ramiro; if (SR && SR.fase === 'quieto') { if (Math.abs(dR) > .6) opcR.p = Math.floor(t * 12) % 2 ? 'walk1' : 'walk0'; else if (t >= T.agua[0] - .45 && t < T.agua[1] + .4) opcR.p = 'reach'; }
-      const opcC = { canal, caudal, ...(Math.abs(dC) > .6 && PE.de.copia && PE.de.copia.fase === 'quieto' ? { anda: 1, fase: t / .14 } : {}) };
+      const opcC = { canal, caudal, ...(dC > .6 && PE.de.copia && PE.de.copia.fase === 'quieto' ? { anda: 1, fase: t / .14 } : {}) };
       peleaDibujaDN(put_, t, PE, { opc: { ramiro: opcR, copia: opcC } });
       if (SR) ochoRegEnDN(put_, t, P, { ...SR, ...(opcR.p ? { p: opcR.p } : {}) }, S, T); }
     else { proRamiroDN(put_, t, rX, rZ, {}); copiaMT(put_, t, cX, cZ, { flip: P.dirC(t) < 0, clavel: 1 }); }
   };
-  if (typeof plazaMQ === 'function') plazaMQ(t, { hora: Q.HORA, local: { estado: 'vacio' }, puesto: true, gente: 0, items });
+  if (typeof plazaMQ === 'function') plazaMQ(t, { hora: Q.HORA, local: { estado: 'vacio' }, puesto: true, gente: 0, banco: false, items });
   else if (typeof plazaMT === 'function') plazaMT(t, { dia: 'martes', items });
-  /* los golpes: destellos, ¡PAF!, estelas, polvo; ¡CHOF! del alcalde y la salpicadura del pilón */
+  /* los golpes: destellos, ¡PAF!, estelas, polvo; el ¡CHOF! de la Carmen gris y la salpicadura del pilón */
   if (PE && typeof peleaFxDN === 'function') peleaFxDN(t, PE);
-  if (t >= T.chof && t < T.chof + .9) { if (typeof pelSalpicaDN === 'function') pelSalpicaDN(t, T.chof, Q.PR1[0], 50, Q.PR1[1] - 4, 1); onoDN('¡CHOF!', t, T.chof + .03, Q.PR1[0], 96, Q.PR1[1] - 4, { col: '#cfe8ff', k: 1.3, dur: .8, bote: true, sube: 10 }); }
+  if (t >= T.chof && t < T.chof + .9) { if (typeof pelSalpicaDN === 'function') pelSalpicaDN(t, T.chof, Q.PR1[0], 50, Q.PR1[1] - 4, 1); onoDN('¡CHOF!', t, T.chof + .03, Q.PR1[0], 90, Q.PR1[1] - 4, { col: '#cfe8ff', k: 1.3, dur: .8, bote: true, sube: 10 }); }
   if (t >= T.pilon && t < T.pilon + .9 && typeof pelSalpicaDN === 'function') pelSalpicaDN(t, T.pilon, Q.CF[0] - 134, 30, 866, 1.1);
   postFx(t, typeof tonoPlazaMQ === 'function' ? tonoPlazaMQ(Q.HORA) : { tone: [255, 251, 240], vig: .4 });
   POS.gris = H; POS.carmen = H; POS.rosa = H; POS.ramiro = H; POS.copia = H; POS.megafonia = H;
