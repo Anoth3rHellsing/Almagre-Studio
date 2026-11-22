@@ -7,8 +7,9 @@
    · copia3AV(put_, t, x, z, o): LA COPIA 3. Un Ramiro de papel sin plastificar, gris oscuro, con el tóner negro y duro, el ojo pálido y fijo
        (no parpadea nunca) y las dobleces de haber estado arrugada: una cuadrícula de pliegues con sus facetas de luz y sombra. Se pinta a
        tres subpíxeles por píxel del sprite (los pliegues son más finos que el pixel art). Mira a la derecha (o.flip: a la izquierda).
-       o.f: el cuadro de ELENCO.ramiro (por defecto { spy, feet, angry }: chop, kick, step, quack…) · o.p: una pose de cuac-fu (ramiroKF:
-         'guard', 'kick', 'punchN', 'chopUp'…; o.eye) · o.k · o.y · o.a · o.rot · o.zs · o.shadow (false)
+       o.f: el cuadro de ELENCO.ramiro (por defecto { spy, feet, angry }: chop, kick, step, quack…) · o.p (o o.f como cadena): una pose de
+         cuac-fu (ramiroKF: 'stand', 'walk0', 'reach', 'guard', 'kick', 'punchN', 'chopUp'…; o.eye) · o.k · o.y · o.a · o.rot · o.zs ·
+         o.shadow / o.sombra (false) · o.hipo (false: quieta, sin el hipo de fotocopiadora que le da cada 3,7 s)
        o.anda: t0 del paso A SALTOS (como un vídeo al que le faltan cuadros: 7 cuadros por segundo, y a veces se queda uno o dos y luego salta
          de golpe, con un eco de tóner donde estaba). Para que la posición también salte, dale o.pos(t) → [x, z] | [x, y, z] (se muestrea en
          el tiempo retenido) o o.vel (cm/s en x, o [vx, vz]: lo que ha andado se le resta). o.fps (7) · o.para (t: deja de andar)
@@ -26,19 +27,21 @@
          o.moja, se deshace en el charco)
        o.f: un cuadro de ELENCO.ramiro en vez de la pose de cuac-fu
      Devuelve { x, y, z, cabeza, estado: 'antes' | 'nace' | 'de pie' | 'cae' | 'suelo' | 'moja' | 'folio' }.
+     ramiroGrisPeleaAV(put_, t, S, E): el mismo, con el estado S de peleaDN (para pintarlo a mano con peleaDibujaDN(…, { sin: [id] })).
      NOTA: en esta película copiaAtaqueDN (y con él peleaDN, tipo 'ataque') pinta ya con esta plantilla. Para el de «Dr. No Consta»:
      o.plantilla: 'dn' (o KIT_AV.plantilla = 'dn').
    · kitCuecAV(t, t0, x, y, z, o): el «Cuec» de la Copia 3 escrito sobre el plano en LETRA DE TÓNER (granulada, negra, con sus motas), que
        aparece impreso de una pasada: la barra de luz del escáner cruza la palabra y la deja detrás. (x, y, z): la cabeza de quien lo dice.
        o.seco (el de la Copia 3: CUEC., más duro, más rápido, con un golpe seco) · o.txt · o.dur (1,6 s) · o.k · o.px (alto en px) ·
        o.lado (+1 a la derecha de la cabeza, −1 a la izquierda) · o.dx / o.dy (desplazamiento, en altos de letra) · o.halo (0…1: el resplandor
-       claro que la separa de un fondo oscuro; por defecto .55) · o.a. Devuelve { x, y, w, h } (px) o null.
+       claro que la separa de un fondo oscuro; por defecto .55) · o.a. Nunca se sale de la pantalla. Devuelve { x, y, w, h } (px) o null.
    · leonRecuerdoAV(t, t0, o): EL RECUERDO QUE NO ES SUYO. Inserto a pantalla completa en el estilo de «Archivos de A.G.U.A.», en píxel
        antiguo (320 × 180), sepia, apagado y tembloroso: la plaza de entonces (con el árbol, y con la campana en la torre), la fuente con el
        León del Caño (el sprite del juego, portado), un Ramiro novato y Severino con su farol, señalando la llave de paso delante del pilón
        (con su destello y su letrero del juego: E · CERRAR LA LLAVE DE PASO). Entra y sale con un barrido de cinta. Pónlo encima de la
        escena (al final de su dibujo). o.t1 (fin; por defecto AVPLZ.acuerdoE) · o.barrido (s, .55) · o.copia (t: el Ramiro del recuerdo
-       parpadea a fotocopia; por defecto AVPLZ.novivi; false: no) · o.plano ('ancho' | 'corto'; por defecto, los cortes del guion).
+       parpadea a fotocopia; por defecto AVPLZ.novivi; false: no) · o.plano ('ancho' | 'corto' | 'llave'; por defecto, los cortes del
+       guion: ancho; al corto de Severino y la llave a «delante del pilón»; ancho con el «...No lo viví»; la llave sola con «...Me acuerdo»).
        Pone POS.severino. Devuelve { a (lo que tapa: 0…1), plano } o null fuera de su tiempo.
    · nieblaAlarmaAV(put_, t, x, z, o): EL CAPITÁN NIEBLA TOCANDO TODO LO QUE ROBÓ A LA VEZ: el depósito de latón sobre el trípode (sprite
        capitan), iluminado, bajo un bastidor de remos atado con cabos del que cuelgan la campana del reloj del Ayuntamiento, la campanilla del
@@ -62,7 +65,7 @@
    · camionDestruAV(t, x, z, o): el camión de «Dr. No Consta» (camionDN, con todas sus opciones) con lo de aquí: la puerta de atrás con
        ARCHIVO GENERAL · REJILLA y, debajo, la letra pequeña DESTRUCCIÓN CERTIFICADA · PLANTA 60 · TRIZAS (también, muy pequeña, en el costado),
        y en la cabina TITULAR (al volante) y PORTADA, con su tarjeta de Sinergia colgada. o.tarjetas: t0 (se la quitan y la dejan en el
-       salpicadero) · o.puerta (0…1: la puerta de atrás, de cerrada a abatida) · o.titular: false (sin ellos: el becario de DN) · o.cajas (por
+       salpicadero) · o.caras: { titular: {…}, portada: {…} } (sus caras: wide, blink…) · o.letra (false: sin la letra del costado) · o.puerta (0…1: la puerta de atrás, de cerrada a abatida) · o.titular: false (sin ellos: el becario de DN) · o.cajas (por
        defecto, las de esta película: TEO CAZORLA, PIPA COPETE, LINA… ORIGINAL). Marca POS.titular y POS.portada. Devuelve lo de camionDN.
    · camionPuertaAV(t, o): EL INSERTO DE LA PUERTA: la puerta de atrás a pantalla completa, en marcha (vibra, pasan sombras de árboles, la
        carretera corre debajo), que se acerca despacio desde ARCHIVO GENERAL · REJILLA hasta la letra pequeña, con el foco pasando de una a
@@ -71,7 +74,7 @@
        temblor con cada sílaba. o.habla (sin darla, lee DLG: una línea de `megafonia` en curso) · o.suena (0…1, manda) · o.off · o.marca
        (false: no toca POS.megafonia; por defecto marca ahí la boca de la bocina, para su bocadillo).
    ===================================================================== */
-const KIT_AV = { S: 3, plantilla: 'copia3', tex: new Map(), arde: new Map(), gris: new Map(), vuela: new Map(), sep: new Map(), cuec: {}, rec: {}, pta: {}, pli: null,
+const KIT_AV = { S: 3, plantilla: 'copia3', jnt: new Map(), tex: new Map(), arde: new Map(), gris: new Map(), vuela: new Map(), sep: new Map(), cuec: {}, rec: {}, pta: {}, pli: null,
   /* la Copia 3: el papel gris oscuro y frío, el tóner casi negro; el ojo, lo más claro */
   C3: { tono: { K: 10, k: 18, f: 22, F: 40, g: 56, G: 76, s: 78, c: 86, B: 92, S: 106, C: 112, O: 124, Y: 146, W: 164, T: 206, w: 150 }, bajo: 30, alto: 120, valle: -30, cresta: 26, faceta: 14, filo: [120, 124, 136] },
   /* los Ramiros grises: el mismo tóner en papel más claro */
@@ -118,6 +121,8 @@ function kitC3HojaAV(id, fr) { const key = id + JSON.stringify(fr); let c = KIT_
   for (const [ex, ey] of OJOS) for (let i = 0; i < 3.2 * S; i++) { const xx = Math.round(ex - S * .3 + Math.sin(i * .9) * .6), yy = Math.round(ey + S * .7 + i); if (yy < h && M[yy * w + xx] === 1) V[yy * w + xx] *= .42; }
   /* 2 · las dobleces: facetas (cada lado de cada recta cambia la luz) y las líneas */
   const PL = kitPliegosAV(), fc = E.foot + Pd + .5;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (M[q] !== 2) continue; const X = (x + .5) / S - fc, Y = h / S - (y + .5) / S; let b = 99;
+    for (const P of PL) { const ex = X - P.px, ey = Y - P.py; if (P.seg != null) { const al = ex * P.dx + ey * P.dy; if (al < -.2 || al > P.seg + .2) continue; } b = Math.min(b, Math.abs(ex * P.nx + ey * P.ny) * S); } D[q] = b; }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (M[q] !== 1) continue; const X = (x + .5) / S - fc, Y = h / S - (y + .5) / S;
     let code = 0, best = 99, sh = 0; PL.forEach((P, i) => { const ex = X - P.px, ey = Y - P.py, dd = ex * P.nx + ey * P.ny;
       if (P.seg == null) { if (dd > 0) code |= 1 << i; }
@@ -145,7 +150,7 @@ function kitArdeOrdenAV(c) { if (c.T) return c.T; const w = c.width, h = c.heigh
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (M[y * w + x] === 1 || M[y * w + x] === 2) { sx += x; sy += y; n++; }
   const cx = sx / Math.max(1, n), cy = sy / Math.max(1, n); let mx = 0, mr = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (!M[q]) continue; mx = Math.max(mx, Math.min(D[q], 12)); mr = Math.max(mr, Math.hypot(x - cx, (y - cy) * .9)); }
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (!M[q]) continue; T[q] = .5 * Math.min(D[q], 12) / Math.max(1, mx) + .5 * Math.hypot(x - cx, (y - cy) * .9) / Math.max(1, mr) + (hsh(x * 3.7 + y * 9.1, 2.2) - .5) * .16; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (!M[q]) continue; T[q] = .5 * Math.min(D[q], 12) / Math.max(1, mx) + .5 * Math.hypot(x - cx, (y - cy) * .9) / Math.max(1, mr) + (hsh(x * 3.7 + y * 9.1, 2.2) - .5) * .16 + (M[q] === 1 ? 0 : .07); }
   return c.T = T; }
 /* la hoja ardiendo en el nivel u (0…1, en 40 escalones): lo quemado desaparece, en el borde la brasa, detrás el papel chamuscado. c.brasa: solo la brasa (para el brillo) */
 function kitC3ArdeAV(c, u) { const lv = Math.round(clamp(u) * 40); if (!lv) return c; let L = KIT_AV.arde.get(c); if (!L) { if (KIT_AV.arde.size > 40) KIT_AV.arde.clear(); KIT_AV.arde.set(c, L = []); } if (L[lv]) return L[lv];
@@ -153,9 +158,9 @@ function kitC3ArdeAV(c, u) { const lv = Math.round(clamp(u) * 40); if (!lv) retu
   const b = mk(w, h), gb = b.getContext('2d'), ib = gb.createImageData(w, h), db = ib.data;
   for (let q = 0; q < w * h; q++) { const p = q * 4; if (!d[p + 3]) continue; const e = T[q] - U_;
     if (e < 0) { d[p + 3] = e > -.03 && hsh(q, 4.4) < .5 ? 160 : 0; if (d[p + 3]) { d[p] = 70; d[p + 1] = 64; d[p + 2] = 62; } continue; }
-    if (e < .045) { const f = e / .045; d[p] = 255; d[p + 1] = lerp(246, 128, f); d[p + 2] = lerp(170, 30, f); db[p] = 255; db[p + 1] = lerp(220, 120, f); db[p + 2] = 60; db[p + 3] = 255; continue; }
-    if (e < .13) { const f = (e - .045) / .085; d[p] = lerp(58, d[p], f * f) ; d[p + 1] = lerp(30, d[p + 1], f * f); d[p + 2] = lerp(20, d[p + 2], f * f); continue; }
-    if (e < .24) { const f = (e - .13) / .11; d[p] *= lerp(.8, 1, f); d[p + 1] *= lerp(.76, 1, f); d[p + 2] *= lerp(.7, 1, f); } }
+    if (e < .07) { const f = e / .07; d[p] = 255; d[p + 1] = lerp(246, 128, f); d[p + 2] = lerp(170, 30, f); db[p] = 255; db[p + 1] = lerp(220, 120, f); db[p + 2] = 60; db[p + 3] = 255; continue; }
+    if (e < .16) { const f = (e - .07) / .09; d[p] = lerp(58, d[p], f * f) ; d[p + 1] = lerp(30, d[p + 1], f * f); d[p + 2] = lerp(20, d[p + 2], f * f); continue; }
+    if (e < .28) { const f = (e - .16) / .12; d[p] *= lerp(.8, 1, f); d[p + 1] *= lerp(.76, 1, f); d[p + 2] *= lerp(.7, 1, f); } }
   g.putImageData(im, 0, 0); gb.putImageData(ib, 0, 0); o.S = c.S; o.foot = c.foot; o.brasa = b; b.S = c.S; b.foot = c.foot; return L[lv] = o; }
 /* pinta una hoja con subpíxeles (c.S por píxel del sprite) con el pie en (fx, fy) px: cell = px por píxel del sprite */
 function kitBlitAV(c, fx, fy, cell, o = {}) { const S = c.S || 1, sc = cell / S, sx = o.flip ? -1 : 1, w = c.width * sc, h = c.height * sc;
@@ -193,28 +198,30 @@ function copia3AV(put_, t, x, z, o = {}) { const k = o.k ?? 1, flip = !!o.flip, 
   const cellCm = c0.cell * k, hC = c0.height / c0.S * cellCm, R = { x: X, y: Y, z: Z, cabeza: [X, Y + hC * .82, Z], mano: [X + dir * 20 * k, Y + 24 * k, Z], boli: null, th, quieta: !anda };
   let rot = o.rot ?? 0; if (anda) rot += (hsh(Q.j, 2.9) - .5) * .05; if (gar) rot += dir * .05 * Math.sin(t * 23);
   const tumb = clamp(o.tumbada ?? 0); if (tumb > 0) rot += -dir * PI / 2 * sm(tumb);
-  /* la mano: la punta del ala de delante (con chop o la pose de cuac-fu) */
-  const esKF = C.id === 'ramiroKF'; let tip = null; if (fi > 0) { if (C.id === 'ramiroKF' && typeof kfJoints === 'function') { const J = kfJoints(C.fr).tipN; if (J) tip = [J[0] + c0.pd, J[1] + c0.pd]; } if (!tip) tip = [17 + c0.pd, 13 + c0.pd]; }
-  if (tip) { R.mano = [X + dir * ((tip[0] + .5) - c0.foot / c0.S) * cellCm, Y + (c0.height / c0.S - (tip[1] + .5)) * cellCm, Z]; }
+  /* la mano: la punta del ala de delante (la de la pose de cuac-fu, la de chop o, si no, el ala en reposo) */
+  let tip = null; if (C.id === 'ramiroKF' && typeof kfJoints === 'function') { const jk = JSON.stringify(C.fr); let JJ = KIT_AV.jnt.get(jk); if (!JJ) KIT_AV.jnt.set(jk, JJ = kfJoints(C.fr)); const J = JJ.tipN; if (J) tip = [J[0] + c0.pd, J[1] + c0.pd]; }
+  if (!tip) tip = C.fr.chop ? [17 + c0.pd, 13 + c0.pd] : [13 + c0.pd, 15 + c0.pd];
+  { R.mano = [X + dir * ((tip[0] + .5) - c0.foot / c0.S) * cellCm, Y + (c0.height / c0.S - (tip[1] + .5)) * cellCm, Z]; }
   if (Z - CAM.z < 15) return R;
   const zs = o.zs ?? Z - .3;
   put_(zs, () => { const cell = pxCell('ramiro', Z, k), [fx, fy] = pxFoot(X, Y, Z), vib = (o.tiembla ?? 0) > 0 ? Math.round(Math.sin(t * 53) * 1.2 * o.tiembla) : 0, gl = clamp(o.glitch ?? 0);
-    if (o.shadow !== false && tumb < .5) pxShadow('ramiro', X, Z, Y, { a: .4 * A });
+    if (o.shadow !== false && o.sombra !== false && tumb < .5) pxShadow('ramiro', X, Z, Y, { a: .4 * A });
     /* el eco de tóner: al saltar de golpe, un cuadro de su silueta donde estaba */
     if (anda && Q.salta && Q.fr < .55 && (o.pos || o.vel != null)) { const P = enT(Q.prev), [ex, ey] = pxFoot(P[0], P[1], P[2]); kitBlitAV(kitSiluetaAV(c0, 'rgb(20,20,26)'), ex, ey, cell, { flip, a: A * .32 * (1 - Q.fr / .55), rot }); }
     /* el contraluz: el filo de luz alrededor */
     const ct = clamp(o.contra ?? 0); if (ct > 0) { const s = kitSiluetaAV(c0, 'rgb(226,236,255)'), dd = Math.max(1, Math.round(cell / 3)); for (const [ox, oy] of [[-dd, 0], [dd, 0], [0, -dd]]) kitBlitAV(s, fx + ox, fy + oy, cell, { flip, a: A * ct * .55, rot }); }
-    const ban = gl > 0 && hsh(Math.floor(t * 14), 6.1) < .25 + .6 * gl ? Array.from({ length: 7 }, (_, i) => (hsh(i + Math.floor(t * 14) * 7, 3.3) > .6 ? (hsh(i, Math.floor(t * 14)) - .5) * 6 * gl * c0.S : 0)) : null;
+    const hipo = !anda && o.hipo !== false && (t % 3.7) < .07 && hsh(Math.floor(t / 3.7), 1.3) < .7 ? .45 : 0, gl2 = Math.max(gl, hipo);
+    const ban = gl2 > 0 && (hipo > 0 || hsh(Math.floor(t * 14), 6.1) < .25 + .6 * gl) ? Array.from({ length: 7 }, (_, i) => (hsh(i + Math.floor(t * 14) * 7, 3.3) > .6 ? (hsh(i, Math.floor(t * 14)) - .5) * 6 * gl2 * c0.S : 0)) : null;
     kitBlitAV(hoja, fx + vib, fy, cell, { flip, a: A, rot, bandas: ban, piv: tumb > 0 ? .1 : .45 });
     /* la luz: un tinte por encima, solo en sus píxeles */
     if (o.luz) { const L = Array.isArray(o.luz) ? o.luz : [214, 232, 255, o.luz]; kitBlitAV(kitSiluetaAV(c0, `rgb(${L[0]},${L[1]},${L[2]})`), fx + vib, fy, cell, { flip, a: A * clamp(L[3]) * .35, rot, comp: 'screen' }); }
     /* la brasa: brilla y alumbra */
-    if (o.arde > 0 && hoja.brasa) { kitBlitAV(hoja.brasa, fx + vib, fy, cell, { flip, a: A * (.7 + .3 * Math.sin(t * 31)), rot, comp: 'lighter' }); const p = toPx(PJ(X, -(Y + hC * .45), Z)), s = PS(Z) * U; LGT(p[0], p[1], 150 * s * k, '255,170,80', .55 * Math.sin(PI * clamp(o.arde)) * A); LGF(p[0], p[1], 50 * s * k, '255,220,150', .4 * Math.sin(PI * clamp(o.arde)) * A);
+    if (o.arde > 0 && hoja.brasa) { const fl2 = .7 + .3 * Math.sin(t * 31), dd = Math.max(1, cell / 3); kitBlitAV(hoja.brasa, fx + vib, fy, cell, { flip, a: A * fl2, rot, comp: 'lighter' }); for (const [ox, oy] of [[-dd, 0], [dd, 0], [0, -dd], [0, -2 * dd]]) kitBlitAV(hoja.brasa, fx + vib + ox, fy + oy, cell, { flip, a: A * fl2 * .35, rot, comp: 'lighter' }); const pu = PJ(X, -(Y + hC * .45), Z), su = PS(Z); LGT(pu[0], pu[1], 150 * su * k, '255,170,80', .55 * Math.sin(PI * clamp(o.arde)) * A); LGF(pu[0], pu[1], 50 * su * k, '255,220,150', .4 * Math.sin(PI * clamp(o.arde)) * A); const s = PS(Z) * U;
       /* las pavesas y la ceniza que sube */
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 18; i++) { const ph = (t * (.35 + hsh(i, 2) * .4) + hsh(i, 3)) % 1, q = toPx(PJ(X + (hsh(i, 4) - .5) * 40 * k + Math.sin(t * 2 + i) * 6 * k, -(Y + hC * (.2 + hsh(i, 5) * .7) + ph * 90 * k), Z - 1)), r = Math.max(1, (1.2 + hsh(i, 6) * 1.8) * s * k);
         ctx.fillStyle = ph < .35 ? `rgba(255,${190 + 60 * hsh(i, 7) | 0},110,${A * clamp(o.arde * 3) * (1 - ph)})` : `rgba(70,66,64,${A * .7 * clamp(o.arde * 3) * (1 - ph)})`; ctx.fillRect(Math.round(q[0]), Math.round(q[1]), Math.round(r * (ph < .35 ? 1 : 1.8)), Math.round(r)); } ctx.restore(); T0(); }
     /* el boli */
-    if (tip && hoja === c0) { const S = c0.S, sc = cell / S, w = c0.width * sc, h = c0.height * sc, tx = fx + vib + dir * ((tip[0] + .5) * S - c0.foot) * sc, ty = fy - h + (tip[1] + .5) * S * sc, jx = gar ? Math.sin(t * 31) * 1.6 * PS(Z) * U * k : 0, jy = gar ? Math.sin(t * 47) * .8 * PS(Z) * U * k : 0;
+    if (fi > 0 && hoja === c0) { const S = c0.S, sc = cell / S, w = c0.width * sc, h = c0.height * sc, tx = fx + vib + dir * ((tip[0] + .5) * S - c0.foot) * sc, ty = fy - h + (tip[1] + .5) * S * sc, jx = gar ? Math.sin(t * 31) * 1.6 * PS(Z) * U * k : 0, jy = gar ? Math.sin(t * 47) * .8 * PS(Z) * U * k : 0;
       const pt = kitBoliAV([tx + jx, ty + jy], dir, PS(Z) * U * k, gar ? .95 : .7, t); R.boli = [X + dir * (pt[0] - fx) / (PS(Z) * U), Y + (fy - pt[1]) / (PS(Z) * U), Z]; }
     if (o.after) o.after(); });
   return R; }
@@ -409,8 +416,8 @@ function kitRecCuadroAV(t, t0, o) { const R_ = KIT_REC_AV; let F = KIT_AV.rec.cu
 function leonRecuerdoAV(t, t0, o = {}) { const S = kitEscenaAV('AVPLZ'), t1 = o.t1 ?? kitMarcaAV(S, 'acuerdoE', t0 + 10), B = o.barrido ?? .55; if (t < t0 || t > t1) return null; const R_ = KIT_REC_AV;
   const cp = o.copia === false ? null : o.copia ?? kitMarcaAV(S, 'novivi', null), F = kitRecCuadroAV(t, t0, { copia: cp });
   /* el plano: ancho; al decir «delante del pilón», al corto (el doble, en píxeles enteros); al «No lo viví», otra vez ancho */
-  const tl = kitMarcaAV(S, 'llavepaso', t0 + 2), plano = o.plano ?? (t > tl + 1.3 && t < (cp ?? tl + 4.4) - .1 ? 'corto' : 'ancho');
-  const z = plano === 'corto' ? 2 : 1, vw = R_.W / z, vh = R_.H / z, [ccx, ccy] = plano === 'corto' ? [R_.CORTE[0], R_.CORTE[1]] : [R_.W / 2, R_.H / 2], sx0 = clamp(Math.round(ccx - vw / 2), 0, R_.W - vw), sy0 = clamp(Math.round(ccy - vh / 2), 0, R_.H - vh);
+  const tl = kitMarcaAV(S, 'llavepaso', t0 + 2), ta = kitMarcaAV(S, 'acuerdo', t1 - 1.7), plano = o.plano ?? (t >= ta ? 'llave' : t > tl + 1.3 && t < (cp ?? tl + 4.4) - .1 ? 'corto' : 'ancho');
+  const z = plano === 'ancho' ? 1 : 2, vw = R_.W / z, vh = R_.H / z, [ccx, ccy] = plano === 'corto' ? [R_.CORTE[0], R_.CORTE[1]] : plano === 'llave' ? [R_.LLAVE[0] - 6, R_.LLAVE[1] - 30] : [R_.W / 2, R_.H / 2], sx0 = clamp(Math.round(ccx - vw / 2), 0, R_.W - vw), sy0 = clamp(Math.round(ccy - vh / 2), 0, R_.H - vh);
   /* el barrido de cinta: entra de arriba abajo y sale de abajo arriba */
   const e = t - t0, s = t1 - t, bh = H * .13; let yb = H + bh, entra = true;
   if (e < B) yb = -bh + (H + 2 * bh) * sm(e / B); else if (s < B) { yb = -bh + (H + 2 * bh) * sm(s / B); entra = false; }
@@ -485,7 +492,7 @@ function nieblaAlarmaAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, y = o.y ?? 
     { const f = { rust: o.rust ?? 1, dim: !on, talk: on || hab, happy: on && !hab && Math.floor(a / 2.4) % 2 === 1, wide: on && a < 1, ...(o.f || {}) }, c = elencoCanvas('capitan', f), cell = pxCell('capitan', z, k), [fx, fy] = pxFoot(x + (on ? Math.sin(t * 61) * .6 * k : 0), y, z);
       pxShadow('capitan', x, z, y, { w: 20 }); pxBlit(c, fx, fy, cell, {}); posMark('capitan', x, y, z, 57 * k);
       if (ilu > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; for (const [dx, dy, r, a] of [[10.5, 8.5, 40, .32], [25, 11, 22, .45]]) { const e = toPx(PJ(x + (dx - E.foot + .5) * cm, -(y + (22 - dy) * cm), z)), R2 = r * s * U * (1 + .08 * Math.sin(t * 9)), gr = ctx.createRadialGradient(e[0], e[1], 0, e[0], e[1], R2); gr.addColorStop(0, `rgba(255,214,130,${a * ilu})`); gr.addColorStop(1, 'rgba(255,214,130,0)'); ctx.fillStyle = gr; ctx.fillRect(e[0] - R2, e[1] - R2, 2 * R2, 2 * R2); } ctx.restore(); T0();
-        for (const dx of [7, 14]) { const e = toPx(PJ(x + (dx - E.foot + .5) * cm, -(y + (22 - 8.5) * cm), z)); LGF(e[0], e[1], 14 * s * U, '255,226,140', .55 * ilu); } const c0 = toPx(P3(0, 30)); LGT(c0[0], c0[1], 160 * s * U, '255,206,120', .5 * ilu); } }
+        for (const dx of [7, 14]) { const e = PJ(x + (dx - E.foot + .5) * cm, -(y + (22 - 8.5) * cm), z); LGF(e[0], e[1], 14 * s, '255,226,140', .55 * ilu); } const c0 = P3(0, 30); LGT(c0[0], c0[1], 160 * s, '255,206,120', .5 * ilu); } }
     /* 7 · el silbato de Tito, atado a la bocina: el BUUU le hace silbar */
     { const q = P3(38, 30, -2), vb = on ? Math.sin(t * 90) * .8 * s : 0; ctx.strokeStyle = 'rgb(214,60,60)'; ctx.lineWidth = Math.max(1, s); ctx.beginPath(); ctx.moveTo(q[0] - 4 * s, q[1] - 6 * s); ctx.quadraticCurveTo(q[0] - 2 * s, q[1] - 1 * s, q[0], q[1]); ctx.stroke();
       ctx.fillStyle = 'rgb(210,214,222)'; ctx.fillRect(q[0] + vb, q[1] - 2 * s, 8 * s, 4.4 * s); ctx.beginPath(); ctx.arc(q[0] + 8 * s + vb, q[1] + .2 * s, 3 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(40,40,48)'; ctx.fillRect(q[0] + 2 * s + vb, q[1] - 2 * s, 2 * s, 1.4 * s); if (cas(6) > .5) kitSuenaAV([q[0] + 10 * s, q[1] - 4 * s], 6 * s, (t * 7) % 1, .45 * ilu, 2); }
@@ -528,7 +535,7 @@ function baronLanzaAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, t0 = o.t0 ?? 
     const jx = sacude * Math.sin(t * 57) * 2 * k;
     if (typeof baronDraw === 'function') baronDraw(t, x + jx, yB, z - 1, f, { still: true, shadow: false, jet: 0, rot }); else pxDraw('secamanos', f, x + jx, yB, z - 1, { rot });
     const sn = toPx(PJ(x + jx - 12 * k * Math.cos(rot), -(yB + 26 * k), z - 1.5)), u = s * U * k, bip = a > 0 && a < .3; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(34,32,40)'; ctx.beginPath(); ctx.ellipse(sn[0], sn[1], 3.4 * u, 2 * u, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = bip ? 'rgb(255,70,60)' : a >= 0 ? 'rgb(255,190,80)' : 'rgb(120,40,44)'; ctx.beginPath(); ctx.ellipse(sn[0], sn[1], 2 * u, 1.1 * u, 0, 0, TAU); ctx.fill(); if (bip) { LGF(sn[0], sn[1], 18 * u, '255,90,70', .8); kitSuenaAV(sn, 6 * u, a / .3, .8 * (1 - a / .3), 2, '255,120,100'); } ctx.restore(); T0();
+    ctx.fillStyle = bip ? 'rgb(255,70,60)' : a >= 0 ? 'rgb(255,190,80)' : 'rgb(120,40,44)'; ctx.beginPath(); ctx.ellipse(sn[0], sn[1], 2 * u, 1.1 * u, 0, 0, TAU); ctx.fill(); if (bip) { const su = PJ(x + jx - 12 * k * Math.cos(rot), -(yB + 26 * k), z - 1.5); LGF(su[0], su[1], 18 * s * k, '255,90,70', .8); kitSuenaAV(sn, 6 * u, a / .3, .8 * (1 - a / .3), 2, '255,120,100'); } ctx.restore(); T0();
     if (typeof onoDN === 'function') { onoDN('¡BIP!', t, t0, x - 30 * k, yB + 40 * k, z - 2, { col: '#ff8a7a', k: .8, dur: .5 }); onoDN('¡FUUUSH!', t, t0 + .18, hacia[0], hacia[1] + 50 * k, z - 2, { col: '#ffd9a0', k: 1.5, dur: 1.4, tiembla: true }); }
     posMark('secamanos', x, yB, z, 90 * k); });
   return R; }
@@ -608,7 +615,7 @@ function llavePasoAV(t, x, y, z, o = {}) { const k = o.k ?? 1, K = KIT_LLAVE_AV,
       ctx.strokeStyle = 'rgba(255,244,200,.85)'; ctx.lineWidth = .6 * s; ctx.beginPath(); for (let i = 18; i < 27; i++) { const p = rim[i]; i === 18 ? ctx.moveTo(p[0], p[1] - .7 * s) : ctx.lineTo(p[0], p[1] - .7 * s); } ctx.stroke();
       const gr = ctx.createRadialGradient(hub[0] - .6 * s, hub[1] - .8 * s, .2 * s, hub[0], hub[1], 2.4 * s); gr.addColorStop(0, 'rgb(255,236,170)'); gr.addColorStop(1, 'rgb(130,92,36)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(hub[0], hub[1], 2.3 * s, 1.5 * s, 0, 0, TAU); ctx.fill();
       const pm = P3(Math.cos(phi) * rr, yy + 1.6, Math.sin(phi) * rr); ctx.fillStyle = 'rgb(176,40,40)'; ctx.beginPath(); ctx.ellipse(pm[0], pm[1], 1.5 * s, 1.9 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,180,170,.8)'; ctx.fillRect(pm[0] - .5 * s, pm[1] - 1.3 * s, .6 * s, .9 * s);
-      const fl = P3(-rr - 4, .2, -rr - 1); ctx.fillStyle = 'rgba(70,64,56,.8)'; ctx.font = `700 ${Math.max(5, 1.6 * s) | 0}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.fillText('ABRIR ↺', fl[0], fl[1]); }
+      const fl = P3(-K.HUECO - 7, .2, -K.HUECO - 4); ctx.fillStyle = 'rgba(70,64,56,.8)'; ctx.font = `700 ${Math.max(5, 1.6 * s) | 0}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.fillText('ABRIR ↺', fl[0], fl[1]); }
     /* el destello del juego */
     const br = clamp(o.brillo ?? 0); if (br > 0) { const p = toPx(P3(0, 2, 0)), r = 30 * s * U * (.8 + .2 * Math.sin(t * 5)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gr.addColorStop(0, `rgba(255,240,180,${.7 * br})`); gr.addColorStop(1, 'rgba(255,240,180,0)'); ctx.fillStyle = gr; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r);
       ctx.strokeStyle = `rgba(255,244,200,${.85 * br})`; ctx.lineWidth = Math.max(1, 1.6 * s * U); for (let i = 0; i < 4; i++) { const an = i * PI / 2 + t * 2; ctx.beginPath(); ctx.moveTo(p[0] + Math.cos(an) * r * .35, p[1] + Math.sin(an) * r * .35); ctx.lineTo(p[0] + Math.cos(an) * r, p[1] + Math.sin(an) * r); ctx.stroke(); } ctx.restore(); T0(); }
@@ -722,9 +729,9 @@ function vozBocinaAV(t, x, y, z, o = {}) { const v = o.suena != null ? clamp(o.s
   if (typeof bocinaMN === 'function') bocinaMN(t, x, y, z, { suena: v, off: !!o.off });
   const Q = toPx(PJ(x, -y, z)), u = PS(z) * U; if (Q && !o.off && z - CAM.z > 10) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     /* el piloto: verde en reposo, rojo cuando habla la voz (EN EL AIRE) */
-    const px = Q[0] - 14 * u, py = Q[1] - 2.6 * u; if (v > .05) { ctx.fillStyle = 'rgb(255,70,60)'; ctx.beginPath(); ctx.arc(px, py, 1 * u, 0, TAU); ctx.fill(); LGF(px, py, 8 * u, '255,80,70', .6 * v); }
+    const px = Q[0] - 14 * u, py = Q[1] - 2.6 * u; if (v > .05) { ctx.fillStyle = 'rgb(255,70,60)'; ctx.beginPath(); ctx.arc(px, py, 1 * u, 0, TAU); ctx.fill(); const pu = PJ(x, -y, z), s0 = PS(z); LGF(pu[0] - 14 * s0, pu[1] - 2.6 * s0, 8 * s0, '255,80,70', .6 * v); }
     /* la luz fría que sale de la boca */
-    if (v > .05) LGT(Q[0] + 8 * u, Q[1] + 6 * u, 60 * u, '190,220,255', .25 * v);
+    if (v > .05) { const pu = PJ(x, -y, z), s0 = PS(z); LGT(pu[0] + 8 * s0, pu[1] + 6 * s0, 60 * s0, '190,220,255', .25 * v); }
     ctx.restore(); T0(); }
   if (o.marca !== false && typeof POS !== 'undefined' && z - CAM.z > 10) POS[o.who ?? 'megafonia'] = Q[1];
   return { suena: v, boca: [x + 6, y - 4, z] }; }

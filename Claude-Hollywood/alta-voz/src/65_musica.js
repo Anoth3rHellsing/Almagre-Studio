@@ -307,7 +307,7 @@ const PASO_AV = temaTxtAV({ bpm: 132, div: 4, bar: 16, partes: {
      timbrazo: dos ráfagas de 0,4 s) · cuelga (deja de sonar) · cajones [t…] (SE CIERRAN SOLOS) · abre (el que se abre: 1,1 s) · figura · recorte (el riff de
      Ramiro, de fantasma) · zumba, ascensor (DING), puertas [de, a] · pasos3 [t…] (la Copia 3 sale: a saltos) · cuec3 (SU CUEC: no tiene bocadillo) · anda
      [t…] (sus pasos hasta la mesa: hay cuadros que se repiten y otros que faltan) · celo (arranca el boli) · garabato [de, a] (firma) · organo [t…] (cada
-     acorde del órgano de la Junta) · destruccion (el acorde grande) · silencio [de, a] · organo2 [t…] · sello (EXPULSADA) · vaso (la Copia coge el clavel)
+     acorde del órgano de la Junta) · destruccion (el acorde grande) · silencio [de, a] · organo2 [t…] · sello (EXPULSADA: al acabar la palabra, como un punto) · vaso (la Copia coge el clavel)
      · copia [de, a] (su tema, bajito) · tacsSale [4] · puerta · lluvia (la calle) · motor [de, a] (al ralentí) · puntillas [t…] (el contrabajo de
      Titular y Portada) · arranca · marcha [de, a] · esquina (la esquina plastificada se mete entre las cajas) · etiquetas (ROSA MIJARES (ORIGINAL)…).
    AVTTL · onda · caos [de, a] (la onda de la bocina, sin orden) · ordena (las voces empiezan a ir a su nota) · letras [7] (A L T A V O Z: cada una con una
@@ -332,11 +332,11 @@ const PASO_AV = temaTxtAV({ bpm: 132, div: 4, bar: 16, partes: {
      rosa (su caja) · letra (SE PARA LA MÚSICA: corte seco) · freno (la carraca) · derrape [de, a] · parada · cala (se cala el motor) · silencio [de, a] ·
      tarjetas [2] · ala · rosaTema [de, a] (el tema de Rosa, al piano) · fin. */
 const SON_AV = (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t0 + d)), cada = (t0, n, p) => Array.from({ length: n }, (_, k) => r2(t0 + k * p));
-  const linea = t => DLG.find(x => Math.abs(x.t - t) < .005), palabra = (t, w) => { const d = linea(t); if (!d) return t; const i = d.txt.indexOf(w); return i < 0 ? t : r2(t + revLineaMT(d.txt, d.mood)[i]); };
+  const linea = t => DLG.find(x => Math.abs(x.t - t) < .005), palabra = (t, w, fin = false) => { const d = linea(t); if (!d) return t; const i = d.txt.indexOf(w); return i < 0 ? t : r2(t + revLineaMT(d.txt, d.mood)[i + (fin ? w.length : 0)]); };
   const neg = (a0, q, ks) => ks.map(k => r2(a0 + k * q)), d07 = L => L.map(t => r2(t + .07)), d03 = L => L.map(t => r2(t + .03));
   const AC = { bpm: 160, q: .375, compas: 1.5 }, GO = { bpm: 168, q: 60 / 168, compas: 240 / 168 }, AI = { bpm: 138, q: 60 / 138, compas: 240 / 138 }, PA = { bpm: 132, q: 60 / 132, compas: 240 / 132 };
   /* PRÓLOGO · Rejilla, 5:59 */
-  const P = AVPRO, junta = r2(P.reloj + 5.5), tels = [r2(junta + .45), r2(junta + 2.25), r2(junta + 4.05)], dest = P.destruccion, org = cada(r2(dest - 6 * 2.4), 6, 2.4), sello = palabra(P.expulsada, 'Expulsada');
+  const P = AVPRO, junta = r2(P.reloj + 5.5), tels = [r2(junta + .45), r2(junta + 2.25), r2(junta + 4.05)], dest = P.destruccion, org = cada(r2(dest - 6 * 2.4), 6, 2.4), sello = r2(palabra(P.expulsada, 'Expulsada', true) + .15);
   const anda = [], a3 = P.anda + .1; { let t = a3, k = 0; while (t < P.exp13 - .2) { const h = hsh(k, 31); if (h > .18) anda.push(r2(t)); if (h > .78) anda.push(r2(t + .07)); t += .34 + (h > .9 ? .2 : 0); k++; } }
   const AVPRO_ = { siseo: P.negro, clic: r2(P.negro + .55), ding: r2(P.buenos - 1.42), hilo: [r2(P.identicaE + .3), r2(P.reglaE + .1)], atasca: r2(P.ascensor + .2), muere: r2(P.reglaE - .5),
     clac: r2(P.reloj + 1.6), plantas: mas(P.reloj, [3.1, 3.9, 4.6, 5.2]), junta, telefono: tels, cuelga: r2(tels[2] + .75), cajones: mas(P.cajones, [.5, 1.6, 2.7, 3.5]), abre: r2(P.cajones + 4.9),
@@ -607,9 +607,15 @@ function musPlzAV(E, at) { const X = SON_AV.AVPLZ, Z = AVPLZ, put = (t, f) => E.
   at(X.haz2[0], x => sonHazDN(x, X.haz2[1] - X.haz2[0], 1)); X.nacen2.forEach((t, k) => at(t, x => sonNaceDN(x, .75 - .04 * k, k + 20))); at(X.haz2[0], x => pedalCopiaMN(x, X.recuerdo[0] - X.haz2[0] + .3, .2));
   temaCopia3AV(E, X.nacen2[0], X.cintaEntra, { v: .6, faltan: .3 });
   at(X.cintaEntra, x => cintaBarridoAV(x, .55, 1)); at(X.cintaSale, x => cintaBarridoAV(x, .5, 1, true)); pasodobleAV(E, X);
-  at(X.llave[0], x => llaveLatonAV(x, X.llave[1] - X.llave[0], 1)); at(X.revienta, x => { sonChorroDN(x, 1.2); bigBoomAV(x); });
+  at(X.llave[0], x => llaveLatonAV(x, X.llave[1] - X.llave[0], 1)); at(X.revienta, x => { sonChorroDN(x, 1.2); bigBoomAV(x); rugidoLeonAV(x + .05, 1); });
   for (let t = X.revienta + .6, k = 0; t < Z.END - .3; t += 1, k++) { const kk = k; put(t, x => sonLluviaFuenteDN(x, .8, kk)); }
   X.chofs.forEach((t, k) => at(t, x => sonChofDN(x, .95 - .03 * k, k + 1))); }
+/* el rugido del León del Caño (el del puente de su tema en el juego: una sierra grave que sube una quinta por un paso bajo) y su gruñido */
+function rugidoLeonAV(at, v = 1) { const ac = AU.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(), am = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), d = 1.7;
+  o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(NT(31), at); o.frequency.exponentialRampToValueAtTime(NT(38), at + d * .7); o2.frequency.setValueAtTime(NT(31) * 1.01, at); o2.frequency.exponentialRampToValueAtTime(NT(38) * 1.01, at + d * .7);
+  lp.type = 'lowpass'; lp.Q.value = 3; lp.frequency.setValueAtTime(250, at); lp.frequency.linearRampToValueAtTime(900, at + .5); lp.frequency.linearRampToValueAtTime(300, at + d); l.frequency.value = 23; lg.gain.value = .35; am.gain.value = .65; l.connect(lg); lg.connect(am.gain);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.06 * v, at + .12); g.gain.setValueAtTime(.06 * v, at + d * .6); g.gain.linearRampToValueAtTime(0, at + d); o.connect(lp); o2.connect(lp); lp.connect(am); am.connect(g); g.connect(busAV('humedo'));
+  for (const x of [o, o2, l]) { x.start(at); x.stop(at + d + .05); } ruidoMN(at, d, { type: 'bandpass', f: 420, q: 1.4, vol: .03 * v, atk: .1, rel: .5, brown: true }); }
 /* un reventón grave (sin el brillo de bigBoom) */
 function bigBoomAV(at) { thump(at, .6, 60); noiseHit(at, 1.4, { type: 'lowpass', f: 500, f2: 90, vol: .14, brown: true, atk: .03 }); }
 /* el tema de Ramiro sinfónico (la rejilla de SON_AV.AVPLZ.accion) */
@@ -674,7 +680,7 @@ function pasodobleAV(E, X) { const A = X.paso, J = PASO_AV, a0 = A.a0, cp = A.co
    carretera) · la cabina · el freno de mano y el derrape · SILENCIO (se cala el motor; el río debajo del puente) · las tarjetas · el ala: la calma con Rosa */
 function musCamAV(E, at) { const X = SON_AV.AVCAM, C = AVCAM, put = (t, f) => E.push([r2AV(t), f]);
   motorAV(E, X.motor[0], X.motor[1], [[X.motor[0], 80], [X.patada, 84], [C.puerta, 78], [C.cabina, 82], [X.freno, 84], [X.derrape[0] + .6, 64], [X.derrape[1], 40]], .9);
-  at(X.aterriza, x => sonSaltoChapaDN(x, 1)); at(r2AV(X.aparece - .1), x => { papelVientoAV(x, 2.2, .8); cuecSecoAV(x + 2.4, .35, { p: 1.2, d: .12 }); });
+  at(X.aterriza, x => sonSaltoChapaDN(x, 1)); at(r2AV(X.aparece - .1), x => papelVientoAV(x, 2.2, .8));
   laPeleaGordaAV(E, X); peleaSonAV(E, X, { v: .8 });
   at(X.cuecGris, x => cuecSecoAV(x, .85, { p: 1.08 })); at(X.chof, x => { sonChofDN(x, 1.2, 9); splash(x + .05, 1); sonCharcoCamionDN(x + .1, .4); });
   X.cajas.forEach((t, k) => at(t, x => sonCajaDN(x, .9, true))); at(X.fermin, x => { quack(x, .4, 700); for (let k = 0; k < 8; k++) mbox(k % 2 ? 73 : 72, x + .3 + k * .1, .3); });

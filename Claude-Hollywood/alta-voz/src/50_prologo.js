@@ -110,7 +110,7 @@ function proC3LienzoAV(f) { const id = ELENCO.ramiroKF ? 'ramiroKF' : 'ramiro', 
 /* LA COPIA 3 en (x, z), de pie a la altura o.y: o.f (postura de ramiroKF: 'stand', 'walk0', 'walk1', 'reach', 'chop'…), o.flip, o.k, o.anda (t0
    del paso a saltos), o.firma (con el boli), o.eye. Devuelve { cabeza: [x, y, z], mano: [x, y, z] } */
 function proCopia3AV(put_, t, x, z, o = {}) { const y = o.y ?? 0, k = o.k ?? 1, R = { cabeza: [x, y + 44 * k, z], mano: [x + (o.flip ? -14 : 14) * k, y + 22 * k, z] };
-  if (typeof copia3AV === 'function') { const r = copia3AV(put_, t, x, z, o); return r && r.cabeza ? r : R; }
+  if (typeof copia3AV === 'function') { const { f, ...r0 } = o, r = copia3AV(put_, t, x, z, { ...r0, p: f ?? 'stand' }); return r && r.cabeza ? r : R; }
   const f = { p: o.f ?? 'stand', coat: 1, hat: 1, eye: o.eye ?? 'f' };
   put_(o.zs ?? z - .3, () => { if (z - CAM.z < 15) return; const id = ELENCO.ramiroKF ? 'ramiroKF' : 'ramiro', c = proC3LienzoAV(f), cell = pxCell(id, z, k), [fx, fy] = pxFoot(x, y, z);
     if (o.sombra !== false) pxShadow(id, x, z, y, { a: .4 }); pxBlit(c, fx, fy, cell, { flip: o.flip, a: o.a });
@@ -297,7 +297,7 @@ function proArcAbiertosAV(T) { if (PRO_ARC_X_AV.abiertos && PRO_ARC_X_AV.abierto
   const tc = T.cajones, cand = []; for (let ci = 0; ci < nC; ci++) for (let f = 0; f < A.FILAS; f++) { const xc = (X.cols[ci].x0 + X.cols[ci].x1) / 2; if (Math.abs(xc) > 540 || (ci === X.FIG[0] && f === X.FIG[1]) || (ci === X.N37[0] && f === X.N37[1])) continue; if (Math.abs(ci - X.N37[0]) < 2 && Math.abs(f - X.N37[1]) < 3) continue; if (hsh(ci * 11 + f, 4.4) < .3) cand.push([ci, f]); }
   cand.sort((a, b) => Math.abs((X.cols[b[0]].x0 + X.cols[b[0]].x1) / 2) - Math.abs((X.cols[a[0]].x0 + X.cols[a[0]].x1) / 2));
   for (let i = 0; i < cand.length; i++) { const j = Math.min(tc.length - 1, Math.floor(i / cand.length * tc.length)), [ci, f] = cand[i];
-    L.push({ ci, f, d: 26 + hsh(ci, f) * 34, t: tc[j] + hsh(i, 7) * .09 }); }
+    L.push({ ci, f, d: 36 + hsh(ci, f) * 40, t: tc[j] + hsh(i, 7) * .09 }); }
   PRO_ARC_X_AV.abiertos = L; PRO_ARC_X_AV.abiertosT = T.cajones; return L; }
 /* lo que sobresale un cajón en t (cierra en .2 s acelerando; rebota) */
 function proArcDAV(c, t) { const a = t - c.t; if (a < -.2) return c.d; if (a < 0) { const u = (a + .2) / .2; return c.d * (1 - u * u); } if (a < .25) return Math.max(0, Math.sin(a / .25 * PI) * 2.2 * (1 - a / .25)); return 0; }
@@ -335,16 +335,18 @@ function proArchivoSetAV(t, T, o = {}) { proArcPintaAV(); lightsBegin(); T0(); c
   flush();
   /* la luz roja: un halo por bombilla y su charco en el suelo y en la pared */
   for (const [bx, bz, bh] of A.BOMB) { if (bz - CAM.z < 20) continue; const p = PJ(bx, -bh, bz), s = PS(bz), f = PJ(bx, 0, bz + 60), w = PJ(bx, -bh + 40, Fz);
-    LGT(p[0], p[1], Math.min(900, 380 * s), '255,60,40', .42 * k); LGT(w[0], w[1], Math.min(900, 300 * PS(Fz)), '255,50,36', .3 * k); LGT(f[0], f[1], Math.min(900, 260 * s), '255,40,30', .24 * k); LGF(p[0], p[1], 14 * s, '255,140,110', .7 * k); }
+    LGT(p[0], p[1], Math.min(900, 380 * s), '255,60,40', .5 * k); LGT(w[0], w[1], Math.min(900, 300 * PS(Fz)), '255,50,36', .42 * k); LGT(f[0], f[1], Math.min(900, 260 * s), '255,40,30', .3 * k); LGF(p[0], p[1], 14 * s, '255,140,110', .7 * k); }
+  proVeloAV('rgb(10,4,6)', o.velo ?? .5);
   if (o.fx) o.fx();
   lightsComp(0); lightsComp(1); }
 /* la figura de papel, tumbada en su cajón (para el plano de arriba): el lienzo de la Copia 3 girado, de plano sobre las carpetas, y la etiqueta */
 let PRO_FIG_AV = null;
 function proFiguraAV(t, T, x, yb, z0, z1, ojo) { const A = PRO_AV.ARC, ytop = yb + A.DH - 7;
   /* el lienzo: de pie (como se archivó), en papel oscuro, tumbado de espaldas sobre las carpetas; con el ojo abierto o cerrado */
-  const c = proC3LienzoAV({ p: 'stand', coat: 1, hat: 1, eye: ojo ? 'w' : 's' }), key = ojo ? 1 : 0;
-  if (!PRO_FIG_AV || PRO_FIG_AV.key !== key) PRO_FIG_AV = { key, T: { c, w: 1, h: 1, d: 1 } };
-  const xc = x, zc = (z0 + z1) / 2 + 1, hw = 25, hd = hw * c.height / c.width;
+  let c = null; if (typeof kitC3HojaAV === 'function' && typeof kitCuadroAV === 'function') { try { const C = kitCuadroAV({}, {}); c = kitC3HojaAV(C.id, C.fr); } catch (e) { c = null; } }
+  if (!c) c = proC3LienzoAV({ p: 'stand', coat: 1, hat: 1, eye: 'f' }); if (!PRO_FIG_AV || PRO_FIG_AV.c !== c) PRO_FIG_AV = { c, T: { c, w: 1, h: 1, d: 1 } };
+  /* «Causa: una.»: se le mueve el papel (dos respingos) */ const tw = ojo === false ? 0 : ojo, re = tw ? Math.exp(-tw * 7) * Math.sin(tw * 40) * 1.6 : 0;
+  const xc = x + re, zc = (z0 + z1) / 2 + 1 - Math.abs(re) * .5, hw = 25, hd = hw * c.height / c.width;
   /* la sombra de la figura en las carpetas */ { const P = poly3([[xc - hw + 2, -ytop + .4, zc - hd + 3], [xc + hw + 2, -ytop + .4, zc - hd + 3], [xc + hw + 2, -ytop + .4, zc + hd + 3], [xc - hw + 2, -ytop + .4, zc + hd + 3]]); if (P) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fill(P); } }
   const sm0 = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; hplane(PRO_FIG_AV.T, xc - hw, xc + hw, zc - hd, zc + hd, -ytop, { n: 40 }); ctx.imageSmoothingEnabled = sm0;
   /* la etiqueta de la pata, atada con un cordel */
@@ -372,7 +374,7 @@ function proArchivoAV(t, S, T, off = 0) { const A = PRO_AV.ARC, X = proArcColsAV
   /* las cámaras: el pasillo (empuje lento hacia la pared) · los cajones de cerca, de lado a lado hasta el 37 · el cajón de la figura desde arriba
      · sube al recorte del pilar */
   const pil = (X.pils.find(P => P.x0 <= 0 && P.x1 >= 0) || { x0: -23, x1: 23 }), ex = (pil.x0 + pil.x1) / 2, ey = 128;
-  const C = { pasillo: (tt, P) => proMezclaCamAV(cEncXCB(0, A.ZW, 1.5, -150, 10, 0, 280, -150), cEncXCB(0, A.ZW, 1.85, -146, 10, 0, 420, -146), seg(tt, P.a, P.b)),
+  const C = { pasillo: (tt, P) => proMezclaCamAV(cEncXCB(0, A.ZW, 1.75, -150, 10, 0, 330, -170), cEncXCB(0, A.ZW, 2.05, -146, 10, 0, 450, -160), seg(tt, P.a, P.b)),
     abre: (tt, P) => proMezclaCamAV(cEncXCB(fx - 50, A.ZW, 3.2, -(fyb + 64), 30, fx - 80, A.ZW - 360, -150), cEncXCB(fx - 40, A.ZW, 3.5, -(fyb + 60), 30, fx - 66, A.ZW - 330, -146), seg(tt, P.a, P.b)),
     acerca: (tt, P) => proMezclaCamAV(cEncXCB(fx, A.ZW - 20, 5, -(fyb + 30), 70, fx - 10, A.ZW - 260, -150), cEncXCB(fx, A.ZW - 22, 9, -(fyb + 36), 80, fx, A.ZW - 175, -(fyb + 118)), sm(seg(tt, P.a, P.b))),
     figura: (tt, P) => proMezclaCamAV(cEncXCB(fx, A.ZW - 22, 13, -(fyb + A.DH - 7), 40, fx, A.ZW - 135, -(fyb + 150)), cEncXCB(fx, A.ZW - 22, 16, -(fyb + A.DH - 7), 70, fx, A.ZW - 128, -(fyb + 146)), seg(tt, P.a, P.b)),
@@ -386,7 +388,7 @@ function proArchivoAV(t, S, T, off = 0) { const A = PRO_AV.ARC, X = proArcColsAV
   proArchivoSetAV(t, T, { luz, items: put_ => {
     /* el cajón de la figura, con ella dentro */
     if (dF > .3) put_(A.ZW - dF / 2 - .5, () => { proArcCajonAV(t, F.x0, F.x1, fyb, dF, proArcNumAV(X.FIG[0], X.FIG[1]), { vacio: true });
-      if (CAM.y < -(fyb + A.DH)) proFiguraAV(t, T, fx, fyb, A.ZW - dF + 2.2, A.ZW, t >= ojo); });
+      if (CAM.y < -(fyb + A.DH)) proFiguraAV(t, T, fx, fyb, A.ZW - dF + 2.2, A.ZW, t >= ojo ? t - ojo : false); });
     /* el polvo que sueltan los cajonazos */
     for (const c of ab) { const a = t - c.t; if (a < 0 || a > 1.4) continue; const Cc = X.cols[c.ci], z = A.ZW - 2; put_(z - 3, () => { const p = PJ((Cc.x0 + Cc.x1) / 2, -(A.Y0 + c.f * A.DH + A.DH / 2), z), s = PS(z);
       for (let i = 0; i < 9; i++) { const an = hsh(i, c.ci) * TAU, v = 20 + hsh(i, c.f) * 40, x = p[0] + Math.cos(an) * v * a * s, y = p[1] + Math.sin(an) * v * a * .5 * s - a * 8 * s; ctx.fillStyle = `rgba(200,170,150,${.35 * (1 - a / 1.4)})`; ctx.fillRect(x, y, 1.6 * s, 1.6 * s); } }); }
@@ -397,7 +399,7 @@ function proArchivoAV(t, S, T, off = 0) { const A = PRO_AV.ARC, X = proArcColsAV
         ctx.fillStyle = 'rgb(20,6,6)'; ctx.beginPath(); ctx.rect(fx2 - sw / 2, fy2 - sh, sw, sh); ctx.clip(); ctx.drawImage(c, fx2 - sw / 2, fy2 - sh, sw, sh); ctx.globalCompositeOperation = 'source-atop'; ctx.fillRect(fx2 - sw / 2, fy2 - sh, sw, sh); ctx.restore(); T0(); } });
   }, fx: () => {
     /* la luz del cajón de la figura: una bombilla justo encima, que se mece */
-    if (P.n === 'figura' || P.n === 'recorte' || P.n === 'acerca') { const p = PJ(fx + Math.sin(t * 1.3) * 6, -(fyb + 70), A.ZW - 30), s = PS(A.ZW - 30); LGT(p[0], p[1] + 40 * s, 90 * s, '255,70,50', .35 * luz); } } });
+    if (P.n === 'figura' || P.n === 'recorte' || P.n === 'acerca') { const p = PJ(fx + Math.sin(t * 1.3) * 6, -(fyb + 70), A.ZW - 30), s = PS(A.ZW - 30); LGT(p[0], p[1] + 40 * s, 90 * s, '255,70,50', .22 * luz); } } });
   postFx(t, { tone: [232, 206, 206], vig: .8 }); SHX = SHY = 0; T0();
   POS.megafonia = H;
   /* cortes: un negro seco de dos cuadros a la entrada */
@@ -455,7 +457,7 @@ function proCienAV(t, S, T, o = {}) { const Q = PRO_AV.CIEN, M = CLB.MESA, top =
   /* ----- el ascensor: se abre con el ding; se cierra cuando ha salido la Copia 3; se abre otra vez para la Copia y se cierra con ella dentro ----- */
   const p0 = T.puertas[0], p1 = T.puertas[1] ?? p0 + .75, An = T.anda, tS = T.tacsSale;
   const ab = t < T.anda[0] + .9 ? sm(seg(t, p0, p1)) : t < tS[2] ? 1 - sm(seg(t, An[0] + .9, An[0] + 1.6)) : t < T.puerta - .55 ? sm(seg(t, tS[2] - .1, tS[2] + .5)) : 1 - sm(seg(t, T.puerta - .55, T.puerta));
-  const c3 = proC3CienAV(t, S, T), conBoli = t >= T.celo, enMesa = c3.y >= 60;
+  const c3 = proC3CienAV(t, S, T), conBoli = t >= T.celo, enMesa = c3.z < 795;
   /* ----- la Copia: quieta junto al canto; salta y coge el vaso; a tacs hasta la cabina (por delante de la mesa) ----- */
   const uV = seg(t, T.vaso - .5, T.vaso + .5), conVaso = t >= T.vaso, mitad = [300, 652], cab = [A.puerta, 842];
   const cP = t < tS[0] - .6 ? { x: Q.COPIA[0], z: Q.COPIA[1], anda: 0, fase: 0 } : t < tS[1] + .05 ? proPorTacsDN(t, tS.slice(0, 2), Q.COPIA, mitad) : proPorTacsDN(t, tS.slice(2), mitad, cab);
@@ -473,7 +475,8 @@ function proCienAV(t, S, T, o = {}) { const Q = PRO_AV.CIEN, M = CLB.MESA, top =
     dosM: [(Q.C3_MESA[0] + Q.COPIA[0]) / 2, (Q.C3_MESA[1] + Q.COPIA[1]) / 2, 4.6, -70, 150, (Q.C3_MESA[0] + Q.COPIA[0]) / 2, 260, -90],
     arranca: [(Q.C3_JUNTO[0] + Q.COPIA[0]) / 2, Q.COPIA[1], 7.6, -30, 160, (Q.C3_JUNTO[0] + Q.COPIA[0]) / 2 - 10, 330, -46],
     mesa: [Q.C3_MESA[0] - 10, Q.C3_MESA[1], 6.4, -100, 130, Q.C3_MESA[0] - 20, 360, -150],
-    contra: [Q.COPIA[0] - 30, Q.COPIA[1], 6.2, -60, 230, Q.COPIA[0] - 90, 250, -20],
+    contra: [Q.COPIA[0] - 30, Q.COPIA[1], 5.4, -40, 150, Q.COPIA[0] - 90, 250, -24],
+    coge: [Q.COPIA[0] - 50, Q.COPIA[1] + 30, 4.2, -60, 140, Q.COPIA[0] - 90, 320, -86],
     alta: [Q.C3_MESA[0] + 10, Q.C3_MESA[1], 6.4, -100, 120, Q.C3_MESA[0] + 50, 290, -120],
     bocina: [Q.BOCINA[0], Q.BOCINA[2], 9, -Q.BOCINA[1], -40, Q.BOCINA[0] + 20, 520, -Q.BOCINA[1] + 20],
     vaso: [vx, vz, 11, -86, 120, vx - 10, 410, -96],
@@ -483,10 +486,10 @@ function proCienAV(t, S, T, o = {}) { const Q = PRO_AV.CIEN, M = CLB.MESA, top =
   const g0 = T.garabato[0], tI1 = g0 + .5, P = proCorteAV(t, [[S.cien, 'sala', 1], [S.parte - .1, 'copia', 1.03], [S.dos - .12, 'indic', 1], [p0 + .3, 'asc', 1.03], [S.cuec - .1, 'copC', 1.03], [S.cuec3 - .12, 'c3C', 1.03],
     [An[0] - .15, 'lejos', 1.0], [An[An.length - 1] + .5, 'dos', 1.03], [S.regla - .1, 'c3C', 1.04], [proPalabraAV(S, 'regla', 'Vale') - .15, 'copC', 1.03], [S.firma - .05, 'arranca', 1.02], [T.subeMesa - .12, 'mesa', 1.02],
     [proPalabraAV(S, 'fases', 'Fase dos') - .2, 'copC', 1.03], [proPalabraAV(S, 'fases', 'Fase tres') - .3, 'alta', 1.04], [S.porque - .15, 'contra', 1.03], [S.triplicado - .1, 'bocina', 1.04],
-    [S.anterior - .1, 'vaso', 1.05], [S.expulsada - .1, 'dosM', 1.02], [S.clavel - .1, 'vaso', 1.03], [T.vaso + 1.3, 'agave', 1.04], [tS[0] - 1.25, 'dosM', 1.02], [tS[0] - .1, 'vete', 1.0], [tS[tS.length - 1] - .25, 'ascF', 1.05]]);
+    [S.anterior - .1, 'vaso', 1.05], [S.expulsada - .1, 'dosM', 1.02], [S.clavel - .1, 'vaso', 1.03], [T.vaso - .45, 'coge', 1.02], [T.vaso + 1.3, 'agave', 1.04], [tS[0] - 1.25, 'dosM', 1.02], [tS[0] - .1, 'vete', 1.0], [tS[tS.length - 1] - .25, 'ascF', 1.05]]);
   const cam = proCamAV(t, P, C); camSet({ ...cam, ty: (cam.ty ?? 0) + off }); fill('#000');
   const fC = { wide: win(t, T.ascensor, T.ascensor + 1.4) || win(t, T.celo, T.celo + 1) || win(t, T.sello, T.sello + 1) };
-  const o3 = { f: c3.f, flip: c3.flip, y: c3.y, anda: c3.mueve ? T.anda[0] : undefined, firma: conBoli };
+  const g1 = T.garabato[1] ?? T.garabato[0] + 1.6, o3 = { f: c3.f, flip: c3.flip, y: c3.y, firma: t >= T.garabato[0] - .15 && t < g1 + .1 ? clamp(lerp(.15, .85, seg(t, T.garabato[0], g1))) : conBoli, contra: c3.z > 795 ? ab * .9 : 0 };
   const items = put_ => {
     proAscensorDN(put_, t, ab);
     put_(A.z0 - 1.2, () => proIndicadorAV(t, S, T));
@@ -507,10 +510,10 @@ function proCienAV(t, S, T, o = {}) { const Q = PRO_AV.CIEN, M = CLB.MESA, top =
     put_(0, () => { if (typeof agaveMQ === 'function') agaveMQ(ax, top, az, { t, fino: P.n === 'vaso' || P.n === 'agave' ? true : undefined }); if (conVaso && !(dentro && t > T.puerta)) proVasoDN(cP.x - (cFlip ? 18 : -18), vasoY, cP.z - 3, {}); }); };
   const fx = () => { if (ab > .02) { const c = PJ(A.puerta, -110, A.z0), s = PS(A.z0); LGT(c[0], c[1], Math.min(420, 170 * s), '236,238,226', .55 * ab * Math.min(1, 2.4 / s)); }
     const pb = PJ(Q.BOCINA[0] + 12, -Q.BOCINA[1] - 6, Q.BOCINA[2] - 3), sb = PS(Q.BOCINA[2]); LGF(pb[0], pb[1], 8 * sb, '150,255,190', .4 + .5 * proVozAV(t)); };
-  if (typeof cienMT === 'function') cienMT(t, { vaso: conVaso ? false : 'mesa', clavel: { nivel: .8, mustio: .3, lado: 1, petalos: 3, tallo: .8, t, fino: P.n === 'vaso' ? true : undefined }, caja: false, orden: !(t >= g0 - .1 && t < S.clavel), lluvia: .9, items, color, fx });
+  if (typeof cienMT === 'function') cienMT(t, { vaso: conVaso ? false : 'mesa', clavel: { nivel: .8, mustio: .3, lado: 1, petalos: 3, tallo: .8, t, fino: P.n === 'vaso' ? true : undefined }, caja: false, orden: true, lluvia: .9, items, color, fx });
   else fill('#3a3c44');
   postFx(t, typeof TONO_MT !== 'undefined' && TONO_MT.cien ? TONO_MT.cien : { tone: [222, 222, 232], vig: .66 });
-  /* dónde están las cabezas (para el bocadillo de la Copia) */ POS.megafonia = H; { const hp = toPx(PJ(cP.x, -50, cP.z)); POS.copia = hp[1]; }
+  /* dónde están las cabezas (para el bocadillo de la Copia) */ POS.megafonia = H; { const hp = toPx(PJ(cP.x, -32, cP.z)); POS.copia = hp[1]; }
   if (off) return;
   /* el «Cuec» de la Copia 3, en tóner, sobre el plano */
   proCuecAV(t, T.cuec3, c3.x + 18, c3.y + 58, c3.z - 6, { seco: true });
@@ -525,6 +528,17 @@ function proCienEscenaAV(t, S, T) { proCienAV(t, S, T);
    LA CALLE · 6:05, lluvia: el camión de ARCHIVO GENERAL detrás de la Torre
    ===================================================================== */
 function proCamionAV(t, x, z, o) { if (typeof camionDestruAV === 'function') return camionDestruAV(t, x, z, o); if (typeof camionDN === 'function') return camionDN(t, x, z, o); return null; }
+/* LA CALLE QUE CORRE (el plano de las cajas: la cámara va con el camión): un fondo en pantalla que se desplaza con lo andado (d): las fachadas
+   lejanas con alguna ventana encendida (paralaje), las farolas de la acera de enfrente que pasan como latigazos de luz, la lluvia */
+function proMarchaFondoAV(t, d) { const k = H / 720; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgb(28,32,44)'); g.addColorStop(.62, 'rgb(44,50,64)'); g.addColorStop(1, 'rgb(22,24,30)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const bw = 300 * k, sh = d * .55 * k, j0 = Math.floor(sh / bw) - 1;
+  for (let j = j0; j < j0 + Math.ceil(W / bw) + 3; j++) { const x = j * bw - sh, top = H * (.02 + .12 * hsh(j, 3)); ctx.fillStyle = hsh(j, 4) < .5 ? 'rgb(36,40,52)' : 'rgb(42,46,58)'; ctx.fillRect(x, top, bw - 8 * k, H * .72 - top);
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 5; c++) { const lit = hsh(j * 31 + r * 7 + c, 9) > .88; ctx.fillStyle = lit ? 'rgba(226,206,150,.5)' : 'rgba(76,86,108,.3)'; ctx.fillRect(x + 18 * k + c * 54 * k, top + 20 * k + r * 50 * k, 30 * k, 32 * k); } }
+  /* las farolas: pasan deprisa, con su halo */ const lp = 900 * k, ls = d * 2.4 * k, l0 = Math.floor(ls / lp) - 1;
+  for (let j = l0; j < l0 + Math.ceil(W / lp) + 3; j++) { const x = j * lp - ls; ctx.fillStyle = 'rgba(20,22,28,.85)'; ctx.fillRect(x - 6 * k, H * .1, 12 * k, H * .62);
+    const gg = ctx.createRadialGradient(x, H * .12, 0, x, H * .12, 120 * k); gg.addColorStop(0, 'rgba(255,226,170,.55)'); gg.addColorStop(1, 'rgba(255,226,170,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 120 * k, H * .12 - 120 * k, 240 * k, 240 * k); }
+  ctx.restore(); T0(); }
 function proCalleAV(t, S, T) { const Q = PRO_AV.CALLE, ta = T.arranca, d = t < ta ? 0 : (t - ta < 1.6 ? 600 * (t - ta) * (t - ta) / 3.2 : 600 * .8 + 600 * (t - ta - 1.6)), v = t < ta ? 0 : Math.min(600, 600 * (t - ta) / 1.6), x = Q.X + d;
   /* las cámaras: la calle, de lejos (el camión al ralentí, la Torre detrás) · la cabina · arranca (se queda quieta: el camión se va) · las cajas (va con él) */
   const C = { calle: (tt, P) => proMezclaCamAV(cEncXCB(x + 20, Q.Z, 1.25, -170, 0, x - 60, 80, -150), cEncXCB(x + 40, Q.Z, 1.45, -170, 10, x - 20, 160, -150), seg(tt, P.a, P.b)),
@@ -538,10 +552,13 @@ function proCalleAV(t, S, T) { const Q = PRO_AV.CALLE, ta = T.arranca, d = t < t
   const R = { cab: null };
   const truck = put_ => { R.cab = proCamionAV(t, x, Q.Z, { put_, anda: v, recorrido: d, cajas, rosa: false, conductor: true, titular: true, portada: true, humo: true, items: (pp, tt, RR) => {
     /* la esquina plastificada que se mete entre las cajas, con el clavel */
-    const u = seg(t, T.esquina, T.esquina + 1.6); if (u <= 0 || !RR || !RR.en) return; const q = RR.en(-170, -46); pp(q[2] - 2, () => { const yy = q[1] + lerp(78, 6, sm(u)), xx = q[0] + lerp(-3, 2, sm(u));
-      proEnDN(xx, yy, q[2] - 2, { a: 1 - sm(seg(u, .8, 1)) }, g => { g.fillStyle = 'rgba(236,240,246,.9)'; g.beginPath(); g.moveTo(-8, 0); g.lineTo(8, 0); g.lineTo(8, -16); g.lineTo(-2, -16); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = .8; g.stroke();
-        g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(-6, -13, 10, 1.2); g.fillStyle = 'rgb(206,30,48)'; g.beginPath(); g.arc(10, -20, 3.4, 0, TAU); g.fill(); g.strokeStyle = 'rgb(50,110,60)'; g.lineWidth = .9; g.beginPath(); g.moveTo(10, -17); g.lineTo(9, -6); g.stroke(); }); }); } }); };
-  if (typeof drawRJ === 'function') drawRJ(t, { night: .86, power: .5, cars: false, walkers: false, wet: .9, rain: 1, bill2: 'no', items: put_ => {
+    const u = seg(t, T.esquina - .5, T.esquina + 1.4); if (u <= 0 || !RR || !RR.en) return; const q = RR.en(-170, -46); pp(q[2] - 2, () => { const yy = q[1] + lerp(78, 6, sm(u)), xx = q[0] + lerp(-3, 2, sm(u));
+      proEnDN(xx, yy, q[2] - 2, { a: 1 - sm(seg(u, .85, 1)) }, g => { const br = .5 + .5 * Math.sin(t * 3 + 1);
+        /* la esquina de la cartulina plastificada (con el pato impreso que asoma) y su brillo */ g.fillStyle = 'rgba(232,236,242,.95)'; g.beginPath(); g.moveTo(-13, 0); g.lineTo(13, 0); g.lineTo(13, -24); g.lineTo(-6, -24); g.lineTo(-13, -17); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 1.1; g.stroke(); g.fillStyle = 'rgba(40,40,48,.75)'; g.fillRect(-4, -18, 9, 3); g.fillRect(-2, -15, 6, 5); g.fillStyle = `rgba(255,255,255,${.5 * br})`; g.beginPath(); g.moveTo(-10, -2); g.lineTo(-4, -2); g.lineTo(6, -22); g.lineTo(0, -22); g.closePath(); g.fill();
+        /* el clavel en su vaso, que asoma por detrás */ g.fillStyle = 'rgba(190,220,240,.7)'; g.fillRect(9, -30, 7, 11); g.strokeStyle = 'rgb(50,110,60)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(12.5, -29); g.lineTo(13, -40); g.stroke(); g.fillStyle = 'rgb(206,30,48)'; g.beginPath(); g.arc(13, -43, 4.4, 0, TAU); g.fill(); g.fillStyle = 'rgb(238,74,90)'; g.beginPath(); g.arc(12, -44, 2, 0, TAU); g.fill(); }); }); } }); };
+  if (P.n === 'cajas') { lightsBegin(); T0(); proMarchaFondoAV(t, d); truck(put); flush(); const pf = PJ(x - 330, -70, Q.Z - 100), s = PS(Q.Z); LGT(pf[0], pf[1], 140 * s, '255,40,30', .35); lightsComp(0); lightsComp(1); }
+  else if (typeof drawRJ === 'function') drawRJ(t, { night: .86, power: .5, cars: false, walkers: false, wet: .9, rain: 1, bill2: 'no', items: put_ => {
       if (typeof rejLluviaCalleMT === 'function') { put_(1240, () => rejLluviaCalleMT(t, 1, 1240, 150, 11, .8)); put_(Q.Z - 140, () => { rejLluviaCalleMT(t, 1, Q.Z - 140, 110, 21, 1); if (typeof rejAnillosMT === 'function') rejAnillosMT(t, 1, 640, 1080, 34); }); put_(330, () => rejLluviaCalleMT(t, 1, 330, 34, 31, .7)); }
       truck(put_); }, fx: () => {
       /* los faros y las luces de posición */ const pf = PJ(x + 330, -80, Q.Z - 100), s = PS(Q.Z); LGT(pf[0], pf[1], 260 * s, '255,236,190', .5); const pr = PJ(x - 330, -70, Q.Z - 100); LGT(pr[0], pr[1], 120 * s, '255,40,30', .4);
