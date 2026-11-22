@@ -39,7 +39,10 @@ function curvaAV(nombre, f) { let c = MUS_AV.curvas[nombre]; if (c) return c; c 
 function porAV(dest, fn, k = 'bM') { const b = AU[k]; AU[k] = dest; try { fn(); } finally { AU[k] = b; } }
 /* LOS BUSES (ver arriba). Todos acaban en un nodo fijo del motor (AU.mus/sfx/amb) o en la sala */
 function busAV(nombre) { return busObjAV(nombre).en; }
-function busObjAV(nombre) { return nodoAV('bus:' + nombre, () => { const ac = AU.ac, en = ac.createGain(), sal = ac.createGain(), M = MUS_AV;
+/* LAS CAPAS (la mezcla por piezas): capaAV('gorda', fn) toca fn con todos sus buses (y AU.bM) a su nivel, CAPA_AV[capa]; así se iguala una pieza entera sin tocar sus notas */
+const CAPA_AV = { hilo: 1, organo: .9, titulo: .9, desfile: 1, estanque: 1, grises: .9, sinfonico: .72, aire: .78, recuerdo: 1, paso: .74, gorda: .72, rosa: 1 };
+function capaAV(c, fn) { const b = AU.bM, prev = MUS_AV.capa; MUS_AV.capa = c; try { AU.bM = busAV('seco'); fn(); } finally { AU.bM = b; MUS_AV.capa = prev; } }
+function busObjAV(nombre0) { const capa = MUS_AV.capa || '', kc = CAPA_AV[capa] ?? 1, nombre = nombre0; return nodoAV('bus:' + nombre + '|' + capa, () => { const ac = AU.ac, en = ac.createGain(), sal = ac.createGain(), M = MUS_AV; en.gain.value = kc;
   const cadena = (...ns) => { for (let i = 0; i < ns.length - 1; i++) ns[i].connect(ns[i + 1]); return ns[ns.length - 1]; };
   const bq = (type, f, q = .7, g = 0) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (g) b.gain.value = g; return b; };
   const o = { en, sal };
