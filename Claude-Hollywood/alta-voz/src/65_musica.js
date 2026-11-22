@@ -729,7 +729,8 @@ function filmEventsAV() { const E = [], at = (t, f) => E.push([r2AV(t), f]);
 /* ===================================================================== LOS LECHOS, DÓNDE ESTAMOS Y EL AGACHE ===================================================================== */
 function filmAudioInitAV() { AU.vol = 3.8; const ac = AU.ac, M = MUS_AV; M.cache = { id: null, nodos: {} };
   /* EL AGACHE: AU.mus (toda la música) pasa por MUS_AV.duck; el envío a la reverberación del motor se rehace detrás */
-  const duck = ac.createGain(); duck.gain.value = 1; try { AU.mus.disconnect(); } catch (e) { } AU.mus.connect(duck); duck.connect(AU.master); const rs = ac.createGain(); rs.gain.value = .25; duck.connect(rs); rs.connect(AU.rev); M.duck = duck;
+  const agache = (bus, rv) => { const g = ac.createGain(); g.gain.value = 1; try { bus.disconnect(); } catch (e) { } bus.connect(g); g.connect(AU.master); const s = ac.createGain(); s.gain.value = rv; g.connect(s); s.connect(AU.rev); return g; };
+  M.duck = agache(AU.mus, .25); M.duckS = agache(AU.sfx, .18); M.duckA = agache(AU.amb, .3); const duck = M.duck; AU.voz.gain.value = VOZ_AV;
   /* LA SALA LARGA (4,2 s, oscura al final): para el piano, el coro, la batería grande y el órgano. Entra por MUS_AV.salaIn y sale por el agache */
   const len = Math.floor(ac.sampleRate * 4.2), ir = ac.createBuffer(2, len, ac.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < len; i++) { const u = i / len, w = Math.random() * 2 - 1; l += (w - l) * (.85 - .7 * u); d[i] = l * Math.pow(1 - u, 2.2) * (i < 900 ? i / 900 : 1) * (1 + .3 * Math.exp(-i / 2400)); } }
@@ -759,7 +760,9 @@ const AMB_AV = { room: { vestibulo: .012, junta: .008, bunker: .012, cien: .01, 
   zumbido: { vestibulo: .002, junta: .0015, bunker: .003, cien: .0018 }, horno: { cocina: .004 }, barraLuz: {} };
 const ECO_AV = { bunker: .34, vestibulo: .1, junta: .08 };
 /* el agache de la música debajo de las voces (el resto, 1) y los sitios donde la música se calla del todo */
-const AGACHE_AV = { def: .5, cocina: .55, molienda: .55, estudio: .6, recuerdo: .7, plaza: .55, camion: .55, cien: .6, bunker: .6 };
+const AGACHE_AV = { def: .34, cocina: .38, molienda: .38, estudio: .42, recuerdo: .5, plaza: .34, plazaAgua: .3, camion: .32, cien: .4, bunker: .4, estanque: .34 };
+/* la voz (el bus del motor, con los timbres de los bocadillos) un poco por encima de lo de siempre; los efectos y el ambiente se apartan un poco cuando alguien habla */
+const VOZ_AV = 1.3, AGACHE_SFX_AV = .62, AGACHE_AMB_AV = .7;
 function filmBedsAV(t, n) { const P = lugarAV(t), L = SON_AV.lugares, tc = L.some(([x]) => Math.abs(t - x) < .7) ? .05 : .4;
   bedSet('hiss', AMB_AV.hiss[P] ?? .0012, n, tc); for (const k in AMB_AV) if (k !== 'hiss') bedSet(k, AMB_AV[k][P] ?? 0, n, tc);
   if (MUS_AV.eco) MUS_AV.eco.gain.setTargetAtTime(ECO_AV[P] ?? 0, n, .1);
@@ -769,4 +772,5 @@ function filmBedsAV(t, n) { const P = lugarAV(t), L = SON_AV.lugares, tc = L.som
   const B = busObjAV('alarma'), cerca = P === 'muelleAlarma', ha = hablaAV(t + .1);
   B.lp.frequency.setTargetAtTime(cerca ? 12000 : 1500, n, tc); B.g.gain.setTargetAtTime((cerca ? 1 : .55) * (ha ? .5 : 1), n, .12); B.eco.gain.setTargetAtTime(cerca ? .15 : .5, n, tc);
   /* el agache: la música baja cuando alguien habla (un pelo antes: la voz se programa por delante); en la letra pequeña, nada hasta el ala */
-  const C = SON_AV.AVCAM, mudo = t >= C.letra - .05 && t < C.ala - .25; if (MUS_AV.duck) MUS_AV.duck.gain.setTargetAtTime(mudo ? 0 : ha ? (AGACHE_AV[P] ?? AGACHE_AV.def) : 1, n, mudo ? .015 : ha ? .09 : .3); }
+  const C = SON_AV.AVCAM, mudo = t >= C.letra - .05 && t < C.ala - .25; if (MUS_AV.duck) MUS_AV.duck.gain.setTargetAtTime(mudo ? 0 : ha ? (AGACHE_AV[P] ?? AGACHE_AV.def) : 1, n, mudo ? .015 : ha ? .09 : .3);
+  if (MUS_AV.duckS) { MUS_AV.duckS.gain.setTargetAtTime(ha ? AGACHE_SFX_AV : 1, n, ha ? .08 : .3); MUS_AV.duckA.gain.setTargetAtTime(ha ? AGACHE_AMB_AV : 1, n, ha ? .1 : .4); } }

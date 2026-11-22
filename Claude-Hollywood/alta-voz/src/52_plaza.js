@@ -5,16 +5,22 @@
      flote PLANA COMO UNA TABLA y rema con las esquinas hasta él · se endereza (tac) en el agua para hablar · el vaso del clavel, intacto · la
      orden, con la voz de la megafonía metida en la suya · «...La otra yo.» · Ramiro mira hacia Rejilla: en el horizonte, sobre la Torre, una
      raya de luz blanca se enciende y empieza a moverse por el cielo · «...Son las ocho.»
-   scenePlazaAV (AVPLZ): la Plaza Mayor a las ocho (plazaMQ). LA LUZ barre la plaza (hazCieloDN) · caen folios y DE ELLOS NACEN VECINOS GRISES
-     (grisDN) · el Severino gris: «Ustedes no constan» · los grises meten a los de verdad en cajas de ARCHIVO · EL CAMIÓN entra marcha atrás y
-     cargan las cajas (Próspero: ¡que no cabe la chistera!) · CORTE AL MUELLE: el Capitán Niebla toca todo lo que robó (nieblaAlarmaAV) · las
-     ondas llegan a la plaza · Beige con el megáfono de cono · DON CAUDAL abre su puerta en la esquina y los vecinos entran por orden alfabético
-     · Ramiro y la Copia llegan chorreando del estanque y pegan a la vez: GOLPE DOBLE (el kit de peleas, peleaDN, con `copia:`) · «¿Me copias?»
-     «Lo que hace él.» · la pelea grande · Pipa se escapa de su caja y una Carmen gris va a por ella · la regadera: ¡CHOF! «...Esta sí.» · la
-     Copia bajo el caño: «Esta no.» · la caja de Rosa sube al camión (Pipa se mete con ella: no la deja sola) · arranca · Ramiro corre y no
-     llega · «...Con Rosa, no.» · EL BARÓN: delante, nada; se da la vuelta y ¡FUUUSH! · vuela con la gabardina hinchada como una vela
-     (ramiroVuelaAV) · el arco vuelve: más grises · EL RECUERDO del León del Caño (leonRecuerdoAV) · la llave de paso (llavePasoAV) · LA FUENTE A
-     TOPE (fuenteTopeDN) barre la plaza y los grises se deshacen en cadena · Severino, empapado · «...Lo sabía él.»
+   scenePlazaAV (AVPLZ): la Plaza Mayor a las ocho (plazaMQ, con el reloj de la torre a las 8:00). La gente a lo suyo (Teo llega corriendo, Rosa
+     con el pan, Pipa a saltitos) hasta que LA LUZ barre la plaza (hazCieloDN) y se quedan quietos · caen folios y DE ELLOS NACEN VECINOS GRISES
+     (grisDN): el Severino gris, en el pretil, al lado del de verdad: «Ustedes no constan» · los grises empujan a los de verdad a sus cajas de ARCHIVO
+     (Teo, Lina, Fermín, Próspero; Rosa, en la suya junto a la parada; Pipa se les escapa detrás del banco del siete) · EL CAMIÓN entra marcha
+     atrás y les tiran las cajas encima (a Próspero no le cabe la chistera: asoma y salta la tapa) · CORTE AL MUELLE: el Capitán Niebla toca todo lo
+     que robó (nieblaAlarmaAV) · las ondas y los DIN-DON llegan a la plaza; los grises tiemblan · Beige, con el megáfono de cono · DON CAUDAL abre
+     su puerta delante del quiosco y los vecinos entran en fila, por orden alfabético · Ramiro y la Copia llegan corriendo y pegan a la vez: GOLPE
+     DOBLE (peleaDN con `copia:`, en las negras de SON_AV.AVPLZ.golpes) · «¿Me copias?» «Lo que hace él.» · la pelea grande (los grises acaban
+     hechos bolas de papel) · una Carmen gris descubre a Pipa: corre hasta Ramiro · la regadera de la parada: ¡CHOF! «...Esta sí.» · la Copia
+     bajo el chorro de la fuente: «Esta no.» · dos becarios grises cogen la caja de Rosa y PIPA SE METE DE UN SALTO CON ELLA (no la deja sola);
+     la tiran al camión; a Ramiro lo sujetan dos grises · «¡Ramiro!» · se los quita de dos patadas; el camión arranca (los becarios, encima) ·
+     corre y no llega · «...Con Rosa, no.» · EL BARÓN (en su poste, junto a la fuente): delante, nada (silencio); se da la vuelta y ¡FUUUSH! ·
+     vuela con la gabardina hinchada como una vela (ramiroVuelaAV), por encima de los tejados · el arco vuelve: más grises, que rodean a la Copia
+     (Severino abre el paraguas: llueven folios) · EL RECUERDO del León del Caño (leonRecuerdoAV) · la llave de paso (llavePasoAV, la vuelta
+     entera) · LA FUENTE A TOPE (fuenteTopeDN) barre la plaza y los grises se deshacen en cadena, en los ¡CHOF! de SON_AV.AVPLZ.chofs · Severino,
+     empapado · «...Lo sabía él.»
    USA (con guarda y respaldo): de K (10_kit.js) camionDestruAV, nieblaAlarmaAV, baronLanzaAV, ramiroVuelaAV, leonRecuerdoAV, llavePasoAV;
      de C (65_musica.js) SON_AV.AVEST / SON_AV.AVPLZ (golpes, chofs, fush, llave…; ver plaTiemposAV); del kit de «Dr. No Consta» estanqueDN,
      grisDN, peleaDN, peleaDibujaDN, peleaFxDN, camionDN, cajaArchivoDN, foliosDN, hazCieloDN, fuenteTopeDN, onoDN y sus ayudas (proCorteDN,
@@ -152,7 +158,8 @@ function sceneEstanqueAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
   let cab = { ramiro: null, copia: null }, camPos = null;
   const items = put_ => { const enAgua = typeof enAguaCV === 'function' ? (p, z) => enAguaCV(p, z) : (p => p);
     put_(Q.TORRE.z, () => estRejillaAV(t, T, P.n === 'raya' || P.n === 'mira' || P.n === 'fin' ? 1.5 : .8));
-    camPos = estCamionAV(put_, t, T); cab.ramiro = estRamiroAV(put_, t, T, enAgua); cab.copia = estCopiaAV(put_, t, T, enAgua, camPos); };
+    /* el camión, en los planos abiertos (en los cerrados la niebla se lo come) */
+    if (!/^(ram|ramC|copC|dos|vaso)$/.test(P.n)) camPos = estCamionAV(put_, t, T); cab.ramiro = estRamiroAV(put_, t, T, enAgua); cab.copia = estCopiaAV(put_, t, T, enAgua, camPos); };
   if (typeof estanqueDN === 'function') estanqueDN(t, { niebla: P.n === 'raya' ? .55 : .8, amanece: 1, ondas, items, patos: [{ x: 1900 + Math.sin(t * .2) * 40, z: 1420, dir: 1 }, { x: 1840 + Math.sin(t * .2 + .4) * 40, z: 1450, dir: 1, cria: true }, { x: 1780 + Math.sin(t * .2 + .8) * 40, z: 1440, dir: 1, cria: true }] });
   else { items(put); flush(); }
   /* los faros del camión en la niebla */
@@ -511,7 +518,7 @@ function plaCamarasAV(T, P) { const S = AVPLZ, Q = PLA_AV, R = P.R;
   const enCamion = (u, w, ps, dy = 50) => t => { const [x, z] = plaCamionXZAV(t, T), Rr = typeof camionPisoDN === 'function' ? camionPisoDN(t, x, z, {}) : null, q = Rr ? Rr.en(u, w) : [x + u, 118, z + w]; return cEnc(q[0], q[2], ps, -(q[1] + dy), 60, q[2] - 340, -(q[1] + dy)); };
   return { gen: [250, 860, 1.0, -210, 90, -650, -170], sev: [-130, 780, 3.6, -120, 40, 250, -150], nacen: [-60, 740, 2.6, -65, 140, 200, -95], dos: [-25, 780, 3.1, -120, 30, 250, -150],
     empujan: [1050, 740, 3.0, -50, 160, 250, -80], camion: [1560, 800, 2.4, -80, 140, 150, -110], nocabe: enCamion(-40, 40, 4.4, 60),
-    ondas: [-300, 900, .8, -260, 70, -800, -220], beige: [-1890, 570, 3.8, -100, 70, 10, -130], caudal: [-1600, 860, 2.0, -70, 140, 0, -100], caudalC: [-1650, 930, 4.0, -75, 40, 420, -90],
+    ondas: [-300, 900, .8, -260, 70, -800, -220], beige: [-1890, 570, 3.8, -100, 70, 10, -130], caudal: [-1700, 860, 2.0, -70, 140, 0, -100], caudalC: [-1650, 930, 4.0, -75, 40, 420, -90],
     llegan: t => cEnc(R(t)[0] + 120, 700, 3.2, -40, 150, 150, -80), paf: [834, 700, 3.0, -40, 110, 100, -100], pafB: [834, 700, 4.2, -30, 140, 250, -50],
     copias: [836, 700, 6.6, -30, 140, 350, -60], p2a: [834, 700, 2.6, -40, 110, 50, -110], p2gen: [700, 820, 1.1, -100, 100, -500, -160], p2b: [900, 700, 3.4, -35, 130, 150, -80],
     p2c: [834, 700, 4.6, -30, 140, 300, -60], carmen: [1240, 620, 3.2, -45, 150, 150, -85], chof: [1230, 630, 3.6, -40, 120, 200, -100], cano: [212, 752, 4.6, -50, 110, 300, -100],

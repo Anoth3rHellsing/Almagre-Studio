@@ -508,7 +508,7 @@ function proCienAV(t, S, T, o = {}) { const Q = PRO_AV.CIEN, M = CLB.MESA, top =
     /* el ¡RIIIP! del celo */ put_(-300, () => { if (typeof onoDN === 'function') onoDN('¡RIIIP!', t, T.celo, Q.COPIA[0] - 10, 70, Q.COPIA[1] - 10, { col: '#e8e8f0', dur: .6 }); });
   };
   const color = put_ => { if (enMesa && t >= p0) proCopia3AV(put_, t, c3.x, c3.z, o3);
-    put_(0, () => { if (typeof agaveMQ === 'function') agaveMQ(ax, top, az, { t, fino: P.n === 'vaso' || P.n === 'agave' ? true : undefined }); if (conVaso && !(dentro && t > T.puerta)) proVasoDN(cP.x - (cFlip ? 18 : -18), vasoY, cP.z - 3, {}); }); };
+    put_(0, () => { if (typeof agaveMQ === 'function') agaveMQ(ax, top, az, { t, fino: P.n === 'vaso' || P.n === 'agave' ? true : undefined }); if (conVaso && !dentro) proVasoDN(cP.x - (cFlip ? 18 : -18), vasoY, cP.z - 3, {}); }); };
   const fx = () => { if (ab > .02) { const c = PJ(A.puerta, -110, A.z0), s = PS(A.z0); LGT(c[0], c[1], Math.min(420, 170 * s), '236,238,226', .55 * ab * Math.min(1, 2.4 / s)); }
     const pb = PJ(Q.BOCINA[0] + 12, -Q.BOCINA[1] - 6, Q.BOCINA[2] - 3), sb = PS(Q.BOCINA[2]); LGF(pb[0], pb[1], 8 * sb, '150,255,190', .4 + .5 * proVozAV(t)); };
   if (typeof cienMT === 'function') cienMT(t, { vaso: conVaso ? false : 'mesa', clavel: { nivel: .8, mustio: .3, lado: 1, petalos: 3, tallo: .8, t, fino: P.n === 'vaso' ? true : undefined }, caja: false, orden: true, lluvia: .9, items, color, fx });
@@ -680,7 +680,7 @@ const MAN_TONO_AV = { tone: [255, 240, 214], vig: .42 };
 /* la plaza (la de D2, plaPlazaAV, con el reloj a la hora; o plazaMQ) */
 function manPlazaAV(t, o) { if (typeof plaPlazaAV === 'function') return plaPlazaAV(t, { reloj: 7.5 + (t - AVMAN.A) / 3600, hora: 10, ...o }); if (typeof plazaMQ === 'function') return plazaMQ(t, { hora: 10, ...o }); fill('#9ab0c8'); if (typeof drawPlaza === 'function') drawPlaza(t, { ren: 1, hour: 7.5, items: o.items, fx: o.fx }); return null; }
 const MAN_AV = { TEQ: [2296, 2150], POSTE: [470, 610], SEV: [-130, 780, 50], CONDE: [262, 760], VASO: [214, 50, 776], CARRITO: [-1140, 830], BEIGE: [-1160, 760], HORT: [820, 980], HUECO: [600, 1000],
-  AYTO: { puerta: [0, 1760], escal: [[0, 1700, 28], [0, 1660, 0]], pipa0: [10, 1740, 30], pipa1: [170, 1470], clem: [-40, 1752, 30] }, TITO: [-320, 1170], NIEBLA: [1520, 720], VAL: [150, 700, 105], FER: [-250, 470], LINA: [-130, 470] };
+  AYTO: { puerta: [0, 1760], escal: [[0, 1700, 28], [0, 1660, 0]], pipa0: [10, 1740, 30], pipa1: [96, 1590], clem: [-40, 1752, 30] }, TITO: [-320, 1170], NIEBLA: [1520, 720], VAL: [150, 700, 105], FER: [-250, 470], LINA: [-130, 470] };
 /* EL HUECO DEL ÁRBOL QUEMADO: el alcorque vacío, la tierra oscura con ceniza, el tocón carbonizado y una cinta de obra (x, z) */
 function manHuecoAV(t, x, z) { if (z - CAM.z < 20) return; const r = 55, P = poly3([[x - r, -.3, z - r * .7], [x + r, -.3, z - r * .7], [x + r, -.3, z + r * .7], [x - r, -.3, z + r * .7]]);
   if (P) { ctx.fillStyle = 'rgb(150,140,124)'; ctx.fill(P); } const P2 = poly3([[x - r + 8, -.4, z - r * .7 + 6], [x + r - 8, -.4, z - r * .7 + 6], [x + r - 8, -.4, z + r * .7 - 6], [x - r + 8, -.4, z + r * .7 - 6]]); if (P2) { ctx.fillStyle = 'rgb(52,40,32)'; ctx.fill(P2); }
@@ -766,7 +766,7 @@ function manHortensiaAV(t, S, T) { const [hx, hz] = MAN_AV.HORT, [qx, qz] = MAN_
   manPlazaAV(t, { items: put_ => { put_(qz, () => manHuecoAV(t, qx, qz)); manVecAV(put_, t, 'hortensia', { sad: t >= S.marzo - .3 }, hx, hz, { flip: true });
     put_(hz - 6, () => { const y = lerp(42, 0, deja), x = lerp(hx - 22, hx - 46, deja); if (typeof macetaMQ === 'function') macetaMQ(x, y, hz - 6, { t, k: 1.1 }); else { const p = PJ(x, -y, hz - 6), s = PS(hz); ctx.fillStyle = 'rgb(180,96,60)'; ctx.fillRect(p[0] - 6 * s, p[1] - 10 * s, 12 * s, 10 * s); ctx.fillStyle = 'rgb(70,140,70)'; ctx.beginPath(); ctx.arc(p[0], p[1] - 22 * s, 9 * s, 0, TAU); ctx.fill(); } }); } });
   manHazAV(t, .8, .45, .5); postFx(t, MAN_TONO_AV); POS.hortensia = manCabezaAV('hortensia', hx, 0, hz); }
-function manPipaAV(t, S, T) { const A = MAN_AV.AYTO, [cx, cz, cy] = A.clem, pr = proRutaAV(t, [[S.pipa + .3, A.pipa0[0], A.pipa0[1], A.pipa0[2]], [S.pipa + 1.6, 40, 1600, 0], [S.viernes + .6, A.pipa1[0], A.pipa1[1], 0], [S.jueves - .2, A.pipa1[0] + 20, A.pipa1[1] - 10, 0]]), vuelta = t >= S.viernes - .1 && t < S.juevesE + .3;
+function manPipaAV(t, S, T) { const A = MAN_AV.AYTO, [cx, cz, cy] = A.clem, pr = proRutaAV(t, [[S.pipa + .3, A.pipa0[0], A.pipa0[1], A.pipa0[2]], [S.pipa + 1.4, 40, 1640, 0], [S.viernes + .4, A.pipa1[0], A.pipa1[1], 0], [S.jueves - .2, A.pipa1[0] + 14, A.pipa1[1] - 6, 0]]), vuelta = t >= S.viernes - .1 && t < S.juevesE + .3;
   const C = { puerta: (tt, P) => proMezclaCamAV(cEncXCB(40, 1700, 2.6, -90, 60, 90, 1290, -110), cEncXCB(70, 1650, 2.9, -80, 70, 110, 1300, -100), seg(tt, P.a, P.b)), pipa: () => cuTP('pipa', pr.x, pr.z, .9, { y: pr.y, d: 300, sy: 50 }) };
   const P = proCorteAV(t, [[S.pipa, 'puerta', 1], [S.jueves - .15, 'puerta', 1.0]]); camSet(proCamAV(t, P, C)); fill('#9cb4cc');
   manPlazaAV(t, { items: put_ => { manVecAV(put_, t, 'clemencia', { happy: true }, cx, cz, { y: cy });
