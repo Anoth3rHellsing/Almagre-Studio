@@ -221,7 +221,7 @@ const SON_DN = (() => { const r2 = r2DN, q = TEMACOP_SV.q, cp = 4 * q, qV = 60 /
     mas: masO, masFin: r2(masO + HAZ_DN), nacen: cada(r2(masO + .6), 6, .35), pedal: [r2(O.copia1 - .2), chofO] };
   /* LA FUENTE */
   const F = DNFUENTE, abreF = r2(F.abre + .5), hazF = r2(F.haz + .1), otraF = r2(F.otra + .1);
-  const DNFUENTE_ = { murmullo: [r2(masO + 2.0), abreF], llave: r2(F.abre + .1), abre: abreF, chof: mas(F.chof, [0, .53, .98, 1.53, 2.08, 2.68]), cajas: mas(F.aplauso, [.1, .48, .93]),
+  const DNFUENTE_ = { murmullo: [r2(masO + 2.0), abreF], llave: r2(F.abre + .1), abre: abreF, chof: mas(F.chof, [.9, 1.0, 1.2, 1.6, 2.1, 2.7]), cajas: mas(F.aplauso, [.1, .48, .93]),
     aplauso: r2(F.aplauso + .35), aplausoFin: r2(F.haz - .1), fanfarria: r2(F.aplauso + .3), haz: hazF, hazFin: r2(hazF + HAZ_DN), otra: otraF, nacen: cada(otraF, 8, .32), murmullo2: [r2(otraF + 2.4), F.END], pedal: [r2(F.otra + .2), F.END] };
   /* EL CLUB · el bar. El tema hasta la puerta; el de la Copia (4 compases); la banda otra vez hasta el juguete (parada para el vaso) */
   const B = DNBAR, temaB = r2(B.A + .3), puertaB = r2(B.entra + .3), copiaB = r2(B.entra + .5), retomaB = r2(copiaB + 4 * cp), vasoB = r2(B.vaso + .4), paraB = r2(vasoB + 1.4), devB = r2(B.devuelve + .3), vuelveB = r2(devB + 1.2), jugB = r2(B.juguete + .3);
