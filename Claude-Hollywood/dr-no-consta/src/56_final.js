@@ -93,9 +93,9 @@ function epiCienDN(t, S, T) { const Q = EPI_DN, M = CLB.MESA, top = -M.top, Z = 
   const vibra = t >= T.boli && t < T.boli + .3 ? .7 * (1 - (t - T.boli) / .3) : 0;
   /* ----- las cámaras ----- */
   const C = { sala: cEncXCB(330, 740, 1.5, -80, 60, 250, -140, -150), mesa: cEncXCB(386, 770, 4.3, -96, 110, 386, 330, -190),
-    bandeja: cEncXCB(bx - 12, bz + 24, 11, -78, 40, bx - 10, 560, -200), blas: cEncXCB(lx - 34, lz, 6, -30, 160, lx - 80, 260, -58),
+    bandeja: cEncXCB(bx - 12, bz + 24, 11, -78, 40, bx - 10, 560, -200), blas: cEncXCB(lx - 40, lz, 4.6, -40, 210, lx - 70, 260, -134),
     copia: cEncXCB(cx - 34, cz, 5.9, -96, 110, cx - 44, 470, -150), dos: cEncXCB(470, 740, 3.4, -74, 120, 450, 260, -128),
-    blasC: cEncXCB(lx - 40, lz, 6.8, -50, 140, lx + 110, 330, -70), copC: cEncXCB(cx + 10, cz, 7.2, -96, 100, cx - 10, 540, -125), ventanal: cEncXCB(...Q.VENT) };
+    blasC: cEncXCB(lx + 45, lz, 6.8, -50, 140, lx + 110, 330, -70), copC: cEncXCB(cx + 10, cz, 7.2, -96, 100, cx - 10, 540, -125), ventanal: cEncXCB(...Q.VENT) };
   const tInt = S.cien + 1.6;
   const P = epiCorteDN(t, [[tInt, 'sala', 1.04], [S.parte - .1, 'mesa', 1.03], [T.dir - .1, 'bandeja', 1.04], [S.p448 - .14, 'blas', 1.03], [S.p448E - .3, 'copia', 1.04],
     [tOut1, 'dos', 1.03], [tIn2, 'mesa', 1.02], [tOut2 - .05, 'blasC', 1.03], [S.receta - .14, 'copC', 1.04], [S.ventanal, 'ventanal', 1.06]]);

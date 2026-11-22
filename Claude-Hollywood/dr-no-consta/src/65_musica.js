@@ -244,7 +244,7 @@ const SON_DN = (() => { const r2 = r2DN, q = TEMACOP_SV.q, cp = 4 * q, qV = 60 /
   const DNYA_ = { cuec: mas(Y.atasco, [0, .5, 1.0, 1.55, 2.15]).concat([r2(Y.yaestaE + .1)]), tiembla: [Y.A, tapaY], tapa: tapaY, vuelve: r2(Y.vuelve + .2), cuac: cuacY, resuelve: resY, riff: riffY, fin: riffY[riffY.length - 1] };
   /* UNA RECETA · Rejilla, la planta 100, viernes */
   const X = DNEPI;
-  const DNEPI_ = { lluvia: X.A, ding: r2(X.parte - 1.42), blas: [r2(X.p448 - .34)], boli: r2(X.tacha + .3), tacha: r2(X.tacha + .9), tachaFin: r2(X.tacha + 1.35), escribe: [r2(X.tacha + 1.6), r2(X.tacha + 2.5)],
+  const DNEPI_ = { lluvia: X.A, ding: r2(X.parte - 1.42), blas: [r2(X.p448 - .34)], boli: r2(X.tacha + .3), tacha: r2(X.tacha + .9), tachaFin: r2(X.tacha + 1.35), escribe: [r2(X.tacha + 1.6), r2(X.torrijas + .05)],   /* (LAS TORRIJAS se escribe cuando la megafonía lo dice) */
     firma: r2(X.firma + .1), firmaFin: r2(X.firma + .7), sello: r2(X.firma + .82), boton: r2(X.recetaE + .1), ventanal: X.ventanal };
   /* CARTEL (como en «Panorama»: el tema de Ramiro como blues lento, desde dentro) */
   const K = DNCAR, temaK = r2(K.A + .6), neonK = letras(K.A + 1.1, 'RAMIRO LAGOS VOLVERÁ', .21, .05, 21, .3), subK = letras(neonK[neonK.length - 1] + .8, '(con copia)', .09, .02, 23, .12), golpeK = r2(temaK + 14 * RAMBAR_MQ.q);
@@ -344,7 +344,7 @@ function filmEventsDN() {
   /* UNA RECETA: la planta 100; ding-dong y el parte; Blas; el boli (el celo), el tachón, LAS TORRIJAS, la firma y el sello; tres notas de caja de música; el ventanal */
   at(X.ding, a => dingMN(a, .7)); X.blas.forEach(t => at(t, a => motivoBlasMT(a, .32)));
   at(X.boli, a => { noiseHit(a, .25, { type: 'highpass', f: 2600, f2: 5200, vol: .035, atk: .04 }); noiseHit(a + .26, .01, { type: 'bandpass', f: 3000, q: 4, vol: .04 }); });
-  at(X.tacha, a => { noiseHit(a, X.tachaFin - X.tacha, { type: 'bandpass', f: 2900, f2: 3600, q: 3, vol: .05, atk: .02 }); }); at(X.escribe[0], a => garabatoMN(a, 10, .9));
+  at(X.tacha, a => { noiseHit(a, X.tachaFin - X.tacha, { type: 'bandpass', f: 2900, f2: 3600, q: 3, vol: .05, atk: .02 }); }); at(X.escribe[0], a => garabatoMN(a, 10, .9)); at(X.escribe[1], a => garabatoMN(a, 8, .8));
   at(X.firma, a => garabatoMN(a, 6, 1)); at(X.sello, a => sonSelloNC(a, .7)); at(X.boton, a => { mbox(76, a, .45); mbox(80, a + .3, .4); mbox(83, a + .6, .45); pad([64, 68, 71], a + .6, 2.4, .35); });
   for (let t = X.ventanal + .2, k = 0; t < DNEPI.END - .3; t += 1, k++) { const kk = k; at(t, a => sonLluviaPlastMT(a, .5, kk + 700, 5)); }
   /* CARTEL: TEQUILA se apaga; el clac; RAMIRO LAGOS VOLVERÁ, letra a letra, y «(con copia)», más pequeño; una campanada lejos; la banda, desde dentro: el tema de
