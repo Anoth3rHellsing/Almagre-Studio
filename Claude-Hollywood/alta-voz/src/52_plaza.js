@@ -532,7 +532,7 @@ function plaCamarasAV(T, P) { const S = AVPLZ, Q = PLA_AV, R = P.R;
     sevM: [-130, 780, 3.8, -120, 40, 250, -150], sabiael: [Q.LLC[0] - 90, 700, 7.0, -35, 140, 350, -60], final: [-150, 900, .9, -280, 50, -700, -200] }; }
 function plaMontajeAV(T) { const S = AVPLZ;
   return [[S.A, 'gen', 1.04], [T.haz1[1] - .6, 'sev', 1.03], [S.nacen - .1, 'nacen', 1.03], [S.noconstan - .15, 'dos', 1.03], [S.empujan - .1, 'empujan', 1.02], [S.camion - .1, 'camion', 1.02],
-    [S.nocabe - .2, 'nocabe', 1.04], [T.ondas - .3, 'ondas', 1.03], [S.evacuacion - .25, 'beige', 1.03], [S.caudal - .1, 'caudal', 1.03], [S.custodia - .1, 'caudalC', 1.03],
+    [S.nocabe - .2, 'nocabe', 1.04], [T.ondas - .3, 'ondas', 1.03], [S.evacuacion - .25, 'beige', 1.03], [S.caudal - .1, 'caudal', 1.0], [S.custodia - .1, 'caudalC', 1.03],
     [S.pelea - .1, 'llegan', 1], [S.paf - .25, 'paf', 1.02], [T.g1[3] - .3, 'pafB', 1.02], [S.copias - .12, 'copias', 1.02], [S.pelea2 - .1, 'p2a', 1.02], [S.pelea2 + 3.6, 'p2gen', 1.03],
     [S.pelea2 + 7.5, 'p2b', 1.02], [S.pelea2 + 10.8, 'p2c', 1.0], [S.carmen - .1, 'carmen', 1.02], [T.coge - .35, 'chof', 1.03], [S.cano - .1, 'cano', 1.03], [S.cajaRosa - .1, 'cajaRosa', 1.02],
     [S.ramiro - .15, 'rosa', 1.04], [S.ramiroE + .05, 'suelta', 1.0], [T.arranca + .3, 'arranca', 1], [S.corre + .4, 'corre', 1], [S.conrosa - .2, 'conrosa', 1.03], [S.baron - .1, 'baron', 1.02],
