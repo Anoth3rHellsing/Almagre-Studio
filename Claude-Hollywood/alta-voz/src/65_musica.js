@@ -76,7 +76,7 @@ function bajoNotaAV(ch, A, sig) { const r = A.r; return ch === 'b' ? sig.r - 1 :
 function temaTxtAV(J) { for (const P of Object.values(J.partes)) { P.acs = acTxtAV(P.ac); if (P.mel) P.mels = melTxtAV(P.mel); if (P.mel2) P.mels2 = melTxtAV(P.mel2); } J.q = 60 / J.bpm / J.div; return J; }
 /* lo toca, paso a paso, con instrumentos de película. forma: [[compás (desde a0), parte, compás de la parte, cuántos, { up, capas }]…]; I: los instrumentos
    { mel(n, at, d, v, s), mel2, bajo(n, at, d, v), ac(ns, at, d, v, acento), bat: { k, s, h, … }(at, v), relleno(at, v), extra(t, s, cp, parte, A, so) } · o.v · o.calla(t, capa) */
-function cancionAV(E, J, a0, a, b, I, o = {}) { const q = J.q, v = o.v ?? 1, put = (t, f) => { if (t >= a - .001 && t < b - .001) E.push([r2AV(t), f]); };
+function cancionAV(E, J, a0, a, b, I, o = {}) { const q = J.q, v = o.v ?? 1, put = (t, f) => { if (t >= a - .001 && t < b - .001) E.push([r2AV(t), o.capa ? (x => capaAV(o.capa, () => f(x))) : f]); };
   for (const [c0, parte, pb0, nb, so = {}] of o.forma) { const P = J.partes[parte], up = so.up || 0, cap = k => !so.capas || so.capas.includes(k);
     for (let c = 0; c < nb; c++) { const tb = a0 + (c0 + c) * J.bar * q, bp = pb0 + c; if (tb >= b - .01 || tb + J.bar * q <= a) continue; const AA = P.acs[bp % P.acs.length];
       for (let s = 0; s < J.bar; s++) { const t = tb + s * q; if (t < a - .001 || t >= b - .001) continue;
@@ -407,16 +407,16 @@ function hiloRotoAV(E, X) { const [a, b] = X.hilo, e0 = HILO_MN.q / 4, bus = () 
     let k = E0.k * wow, v = E0.v; if (t > X.muere) { const u = clamp((t - X.muere) / 1.4); k *= 1 - .85 * u * u; v *= 1 - u; } if (k < .12) break;
     if (atasco) { k *= 1 - .025 * Math.floor(rayado / 8); }
     const ss = atasco ? s - 8 + (rayado % 8) : s, tt = t, kk = k, vv = v;
-    if (hsh(j, 17) >= E0.drop) E.push([r2AV(tt), at => porAV(bus(), () => hiloPasoMN(ss, at, vv, kk, 1 / kk, tt))]);
+    if (hsh(j, 17) >= E0.drop) E.push([r2AV(tt), at => capaAV('hilo', () => porAV(bus(), () => hiloPasoMN(ss, at, vv, kk, 1 / kk, tt)))]);
     if (atasco) rayado++; else s++; t += e0 / k; j++; }
   E.push([r2AV(Math.min(b, X.muere + 1.5)), at => { tone(196, at, .7, .02, 'triangle', 36, bus()); noiseHit(at, .4, { type: 'bandpass', f: 1200, f2: 250, q: 2, vol: .02, dest: bus() }); }]); }
 /* EL ÓRGANO DE LA JUNTA (el de «Licencia para graznar»: villain, do menor · la bemol · si bemol · sol), remasterizado: un órgano de tubos (el Hammond
    con los tiradores de coral) en la catedral, que gana registros con cada acorde; el pedal de 16' y, en el último, timbales */
 const ORGANO_AV = [[48, 51, 55], [44, 48, 51], [46, 50, 53], [43, 47, 50]], REG_AV = ['008000000', '008400000', '608400000', '808600000', '808604000', '828606020', '868808060'];
 function organoJuntaAV(E, ts, o = {}) { const v = o.v ?? 1; ts.forEach((t, k) => { const ch = o.ch ? o.ch[k % o.ch.length] : ORGANO_AV[k % 4], reg = REG_AV[Math.min(REG_AV.length - 1, (o.reg0 ?? 0) + k * (o.paso ?? 1))], d = o.dur ? o.dur[k] ?? 2.45 : 2.45;
-  E.push([r2AV(t), at => { hammondAV([...ch, ch[0] + 12, ch[2] - 12], at, d, .9 * v, { reg, lento: true, dest: busAV('catedral') }); hammondAV([ch[0] - 24], at, d, (.6 + .1 * k) * v, { reg: '800000000', lento: true, dest: busAV('catedral') }); }]); }); }
+  E.push([r2AV(t), at => capaAV('organo', () => { hammondAV([...ch, ch[0] + 12, ch[2] - 12], at, d, .9 * v, { reg, lento: true, dest: busAV('catedral') }); hammondAV([ch[0] - 24], at, d, (.6 + .1 * k) * v, { reg: '800000000', lento: true, dest: busAV('catedral') }); })]); }); }
 /* el tema de Rosa (truco-o-pato/src/65_musica.js:28: RO_MEL, RO_B, RO_CH) AL PIANO DE BALADA, con cuerdas: vals, fa mayor. o.vel (el tempo) · o.v · o.cuerdas · o.final (el acorde de fa al acabar) */
-function rosaPianoAV(E, a, b, o = {}) { const q = RO_Q / (o.vel ?? 1), v = o.v ?? 1, put = (t, f) => { if (t < b - .01) E.push([r2AV(t), f]); };
+function rosaPianoAV(E, a, b, o = {}) { const q = RO_Q / (o.vel ?? 1), v = o.v ?? 1, put = (t, f) => { if (t < b - .01) E.push([r2AV(t), x => capaAV('rosa', () => f(x))]); };
   for (let bar = 0; ; bar++) { const t0 = a + bar * q * 3; if (t0 >= b - .05 || bar >= (o.compases ?? 99)) break; const i = bar % 4, ch = RO_CH[i];
     put(t0, at => pianoAV(RO_B[i] - 12, at, q * 3, .75 * v, { vel: .35 })); for (const k of [1, 2]) put(t0 + k * q, at => pianoAcAV(ch.map(n => n - 12), at, q * .9, .32 * v, { vel: .25, arp: .02 }));
     if (o.cuerdas) put(t0, at => cuerdasMN([ch[0] - 12, ...ch.map(n => n - 12)], at, q * 3, .5 * o.cuerdas * v, { atk: .8, rel: .9, f: 1800 }));
@@ -588,10 +588,10 @@ function musPlzAV(E, at) { const X = SON_AV.AVPLZ, Z = AVPLZ, put = (t, f) => E.
   X.carga.forEach(t => at(t, x => { boxThud(x, .6); noiseHit(x + .05, .08, { type: 'bandpass', f: 400, q: 1.2, vol: .05 }); })); at(X.chistera, x => { thump(x, .2, 300); const s = planoSV(330, x, .4, .01, 'square'); s.frequency.setValueAtTime(330, x); s.frequency.exponentialRampToValueAtTime(150, x + .4); });
   /* LA ALARMA DE NIEBLA: se enciende; todo lo que robó, a la vez y cada uno con su ritmo, por el bus 'alarma' (en el muelle, cerca; en la plaza, lejos) */
   const al = () => busAV('alarma'); at(X.alarma, x => enciendeNieblaAV(x, 1));
-  X.campana.forEach(t => at(t, x => porAV(al(), () => sonCampanaMQ(x, .9, {}), 'bA'))); X.silbato.forEach(t => at(t, x => silbatoAV(x, .5, .9, al())));
+  X.campana.forEach(t => at(t, x => porAV(al(), () => sonCampanaMQ(x, .7, {}), 'bA'))); X.silbato.forEach(t => at(t, x => silbatoAV(x, .5, .9, al())));
   for (let t = X.cajita[0], k = 0; t < X.cajita[1]; k++, t += .28) { const n = CAJITA_AV[k % 16], tt = t; put(tt, x => porAV(al(), () => mbox(n, x, .55))); }
   X.campanilla.forEach(t => at(t, x => porAV(al(), () => campanillaMN(x, .9), 'bS'))); X.timbre.forEach(t => at(t, x => timbreBotonesAV(x, 1, al()))); X.pase.forEach(t => at(t, x => { timbrePaseAV(x, 1, al()); timbrePaseAV(x + .16, .7, al()); }));
-  X.bici.forEach(t => at(t, x => timbreBiciAV(x, 1, al()))); X.buuu.forEach(([a, b]) => at(a, x => sirenaNieblaAV(x, b - a, 1.1, al())));
+  X.bici.forEach(t => at(t, x => timbreBiciAV(x, 1, al()))); X.buuu.forEach(([a, b]) => at(a, x => sirenaNieblaAV(x, b - a, .75, al())));
   at(X.caudal, x => { sonCompuertaDN(x, 1.1, true); noiseHit(x + .9, 1.2, { type: 'lowpass', f: 200, vol: .08, brown: true, atk: .2 }); }); at(X.entran[0], x => sonPasosMuchosDN(x, X.entran[1] - X.entran[0], .8, false, 7));
   /* LA PELEA: EL TEMA DE RAMIRO, SINFÓNICO (el riff de «Licencia para graznar» con la forma de la versión extendida del juego): intro (el ostinato en mi, el
      acorde de espías en las cuerdas, redoble) · A (la guitarra surf, cuerdas, bajo, batería grande) · A' (tutti: el riff doblado por las cuerdas a la octava,
@@ -610,7 +610,7 @@ function musPlzAV(E, at) { const X = SON_AV.AVPLZ, Z = AVPLZ, put = (t, f) => E.
   at(X.haz2[0], x => sonHazDN(x, X.haz2[1] - X.haz2[0], 1)); X.nacen2.forEach((t, k) => at(t, x => sonNaceDN(x, .75 - .04 * k, k + 20))); at(X.haz2[0], x => pedalCopiaMN(x, X.recuerdo[0] - X.haz2[0] + .3, .2));
   temaCopia3AV(E, X.nacen2[0], X.cintaEntra, { v: .6, faltan: .3 });
   at(X.cintaEntra, x => cintaBarridoAV(x, .55, 1)); at(X.cintaSale, x => cintaBarridoAV(x, .5, 1, true)); pasodobleAV(E, X);
-  at(X.llave[0], x => llaveLatonAV(x, X.llave[1] - X.llave[0], 1)); at(X.revienta, x => { sonChorroDN(x, 1.2); bigBoomAV(x); rugidoLeonAV(x + .05, 1); });
+  at(X.llave[0], x => llaveLatonAV(x, X.llave[1] - X.llave[0], 1)); at(X.revienta, x => { sonChorroDN(x, .85); bigBoomAV(x); rugidoLeonAV(x + .05, .8); });
   for (let t = X.revienta + .6, k = 0; t < Z.END - .3; t += 1, k++) { const kk = k; put(t, x => sonLluviaFuenteDN(x, .8, kk)); }
   X.chofs.forEach((t, k) => at(t, x => sonChofDN(x, .95 - .03 * k, k + 1))); }
 /* el rugido del León del Caño (el del puente de su tema en el juego: una sierra grave que sube una quinta por un paso bajo) y su gruñido */
@@ -620,9 +620,9 @@ function rugidoLeonAV(at, v = 1) { const ac = AU.ac, o = ac.createOscillator(), 
   g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.06 * v, at + .12); g.gain.setValueAtTime(.06 * v, at + d * .6); g.gain.linearRampToValueAtTime(0, at + d); o.connect(lp); o2.connect(lp); lp.connect(am); am.connect(g); g.connect(busAV('humedo'));
   for (const x of [o, o2, l]) { x.start(at); x.stop(at + d + .05); } ruidoMN(at, d, { type: 'bandpass', f: 420, q: 1.4, vol: .03 * v, atk: .1, rel: .5, brown: true }); }
 /* un reventón grave (sin el brillo de bigBoom) */
-function bigBoomAV(at) { thump(at, .6, 60); noiseHit(at, 1.4, { type: 'lowpass', f: 500, f2: 90, vol: .14, brown: true, atk: .03 }); }
+function bigBoomAV(at) { thump(at, .4, 60); noiseHit(at, 1.4, { type: 'lowpass', f: 500, f2: 90, vol: .1, brown: true, atk: .03 }); }
 /* el tema de Ramiro sinfónico (la rejilla de SON_AV.AVPLZ.accion) */
-function ramiroSinfonicoAV(E, X) { const A = X.accion, a0 = A.a0, q = A.q, e8 = q / 2, cp = A.compas, put = (t, f) => E.push([r2AV(t), f]), hum = () => busAV('humedo');
+function ramiroSinfonicoAV(E, X) { const A = X.accion, a0 = A.a0, q = A.q, e8 = q / 2, cp = A.compas, put = (t, f) => E.push([r2AV(t), x => capaAV('sinfonico', () => f(x))]), hum = () => busAV('humedo');
   const sec = c => c < 0 ? 'intro' : c < 8 ? 'A' : c < 16 ? 'A2' : c < 20 ? 'B' : c < 24 ? 'P' : c < 31 ? 'A3' : c < 32 ? 'hold' : 'coda';
   const callaMel = t => t > AVPLZ.copias - .3 && t < AVPLZ.haceE + .1 || t > AVPLZ.estasi - .2 && t < AVPLZ.estanoE + .1;
   for (let c = -2; c < 33; c++) { const t0 = a0 + c * cp, s = sec(c), up = s === 'A3' ? 2 : 0, i = ((c % 4) + 4) % 4;
@@ -658,7 +658,7 @@ function aireCalienteAV(E, X) { const A = X.aire, J = AIRE_AV, hum = () => busAV
     bat: { k: (at, v) => bomboAV(at, v), s: (at, v) => cajaAV(at, .8 * v), h: (at, v) => charlesAV(at, .7 * v), p: (at, v) => tamb(at, .8 * v) },
     extra: (t, s, cp, parte, Ac, so, put) => { if (s === 0 && cp === 0) put(t, at => { const m = planoSV(65, at, J.q * 64, .018, 'sawtooth'); m.frequency.setValueAtTime(65, at); m.frequency.exponentialRampToValueAtTime(130, at + J.q * 64); platoAV(at, 1.1, 2.6); });
       if (s === 0 && cp === 4) put(t, at => { platoAV(at, 1.2, 2.8); cuerdasMN([48, 52, 55, 60, 64, 67], at, J.q * 32, .9, { atk: .1, rel: .4 }); }); if (s === 12 && cp === 6) put(t, at => noiseHit(at, J.q * 4, { type: 'bandpass', f: 1100, f2: 500, q: .5, vol: .06, atk: .05 })); } };
-  cancionAV(E, J, A.a0, A.a0, X.haz2[0], I, { forma: [[0, 'A', 4, 4], [4, 'B', 0, 4]] }); E.push([r2AV(X.haz2[0]), at => { metalesAV([50, 55, 59, 65], at, .5, 1, { sfz: true }); timbalRR(at, .8, 43); }]); }
+  cancionAV(E, J, A.a0, A.a0, X.haz2[0], I, { forma: [[0, 'A', 4, 4], [4, 'B', 0, 4]], capa: 'aire' }); E.push([r2AV(X.haz2[0]), at => capaAV('aire', () => { metalesAV([50, 55, 59, 65], at, .5, 1, { sfz: true }); timbalRR(at, .8, 43); })]); }
 /* «PASODOBLE DEL CAÑO»: en el recuerdo, como sonaba en el juego (pulso del 25 %, triángulo y pandereta, por el bus sepia); y cuando la Copia abre la llave,
    REMASTERIZADO: la vuelta entera es la intro (la tuba y el redoble que crece), y con la fuente a tope, la A con trompetas a dos voces, acordeón, tuba, cuerdas,
    bombo, caja, pandereta y castañuelas, y un «¡olé!» de acorde al final */
@@ -666,16 +666,17 @@ function pasodobleAV(E, X) { const A = X.paso, J = PASO_AV, a0 = A.a0, cp = A.co
   /* el recuerdo: del compás −8 (≈ cuando entra) hasta que sale la cinta */
   const Is = { mel: (n, at, d, v) => porAV(sep(), () => { lead(n, at, d, .55 * v, 'pulse'); lead(n, at, d, .25 * v, 'triangle'); }), bajo: (n, at, d, v) => porAV(sep(), () => tri(n - 12, at, d, .8 * v)),
     ac: (ns, at, d, v) => porAV(sep(), () => { for (const n of ns) lead(n + 12, at, Math.min(d, .2), .14 * v, 'pulse'); }), bat: { k: (at, v) => porAV(sep(), () => nkick(at, .7 * v)), s: (at, v) => porAV(sep(), () => nsnare(at, .5 * v)), p: (at, v) => porAV(sep(), () => tamb(at, .6 * v)) } };
-  cancionAV(E, J, a0, X.recuerdo[0], X.cintaSale, Is, { forma: [[-8, 'A', 0, 6]], v: .8 });
+  cancionAV(E, J, a0, X.recuerdo[0], X.cintaSale, Is, { forma: [[-8, 'A', 0, 6]], v: .8, capa: 'recuerdo' });
   /* la llave: la intro (la tuba en el pedal de re, el redoble que crece, el plato al revés) */
-  for (let k = 0; k < 8; k++) E.push([r2AV(A.intro + k * J.q * 4), at => { chaBombardinoCV(k % 2 ? 45 : 38, at, J.q * 3.4, .8 + .05 * k, hum()); if (k % 2 === 0) timbalRR(at, .5 + .06 * k, 38); }]);
-  E.push([r2AV(A.intro), at => redobleAV(at, 2 * cp, .1, 1)]); E.push([r2AV(a0 - cp), at => platoRevesAV(at, cp, 1.1)]);
+  const pP = (t, f) => E.push([r2AV(t), x => capaAV('paso', () => f(x))]);
+  for (let k = 0; k < 8; k++) pP(A.intro + k * J.q * 4, at => { chaBombardinoCV(k % 2 ? 45 : 38, at, J.q * 3.4, .8 + .05 * k, hum()); if (k % 2 === 0) timbalRR(at, .5 + .06 * k, 38); });
+  pP(A.intro, at => redobleAV(at, 2 * cp, .1, 1)); pP(a0 - cp, at => platoRevesAV(at, cp, 1.1));
   const I = { mel: (n, at, d, v, s) => { chaTrompetaCV(n, at, d, .85 * v, { dest: hum() }); chaTrompetaCV(n - (n % 12 === 7 || n % 12 === 2 ? 4 : 3), at, d, .45 * v, { dest: hum(), onda: 'pulse' }); cuerdasMN([n, n - 12], at, d * .95, .5 * v, { atk: .03, rel: .2, f: 3200 }); },
     bajo: (n, at, d, v) => { chaBombardinoCV(n - 12, at, d, 1 * v, hum()); }, ac: (ns, at, d, v) => acordeonAV(ns, at, Math.min(d, .3), .9 * v),
     bat: { k: (at, v) => bomboAV(at, .9 * v), s: (at, v) => cajaAV(at, .7 * v), h: (at, v) => { charlesAV(at, .5 * v); }, p: (at, v) => { tamb(at, .9 * v); noiseHit(at + .03, .02, { type: 'bandpass', f: 3400, q: 3, vol: .02 * v, dest: AU.bM }); } },
     extra: (t, s, cp_, parte, Ac, so, put) => { if (s === 0 && cp_ === 0) put(t, at => { platoAV(at, 1.2, 3); timbalRR(at, 1, 43); cuerdasMN([43, 55, 58, 62, 67], at, J.q * 16, 1, { atk: .02, rel: .3 }); }); if (s === 0 && cp_ === 4) put(t, at => platoAV(at, .9, 2.4)); } };
-  cancionAV(E, J, a0, a0, X.ole, I, { forma: [[0, 'A', 0, 8]] });
-  E.push([r2AV(X.ole), at => { metalesAV([55, 62, 67, 70, 74], at, 1.8, 1.3, {}); chaTrompetaCV(79, at, 1.8, .9, { dest: hum() }); chaBombardinoCV(31, at, 1.8, 1, hum()); bomboAV(at, 1.2); platoAV(at, 1.2, 3.2); timbalRR(at, 1, 43); acordeonAV([55, 58, 62], at, 1.6, 1); }]); }
+  cancionAV(E, J, a0, a0, X.ole, I, { forma: [[0, 'A', 0, 8]], capa: 'paso' });
+  pP(X.ole, at => { metalesAV([55, 62, 67, 70, 74], at, 1.8, 1.3, {}); chaTrompetaCV(79, at, 1.8, .9, { dest: hum() }); chaBombardinoCV(31, at, 1.8, 1, hum()); bomboAV(at, 1.2); platoAV(at, 1.2, 3.2); timbalRR(at, 1, 43); acordeonAV([55, 58, 62], at, 1.6, 1); }); }
 /* EL CAMIÓN · la carretera de Rejilla. El motor (por trozos), la carretera y el aire · Ramiro cae en la caja · EL RAMIRO GRIS (el compás −2 de LA PELEA GORDA) ·
    LA PELEA GORDA, primera parte: A (la guitarra larga, el ostinato que sube) · A' (+ golpes de Hammond sucio y metales en 3+3+2, timbales) · la pausa de «¡Deja
    de copiarme!» y el cuec gris · B (el riff de Ramiro sobre el ostinato, doblado; medio tono arriba a la mitad) · LA VOLADORA y el charco · la coda · las cajas,
@@ -700,7 +701,7 @@ function musCamAV(E, at) { const X = SON_AV.AVCAM, C = AVCAM, put = (t, f) => E.
   /* el ala: la calma con Rosa. Su tema al piano de balada, despacio, con cuerdas; se queda en el do (la dominante) y resuelve a fa después de «Pero estoy.» */
   rosaPianoAV(E, X.rosaTema[0], C.END - .95, { v: .5, vel: 1, cuerdas: .7, final: r2AV(C.END - .95) }); }
 /* «LA PELEA GORDA», primera parte (la rejilla de SON_AV.AVCAM.gorda: ♩ = 168, semicorcheas) */
-function laPeleaGordaAV(E, X) { const G = X.gorda, a0 = G.a0, q = G.q, s16 = q / 4, cp = G.compas, J = GORDA_AV, put = (t, f) => E.push([r2AV(t), f]), hum = () => busAV('humedo');
+function laPeleaGordaAV(E, X) { const G = X.gorda, a0 = G.a0, q = G.q, s16 = q / 4, cp = G.compas, J = GORDA_AV, put = (t, f) => E.push([r2AV(t), x => capaAV('gorda', () => f(x))]), hum = () => busAV('humedo');
   const sec = c => c < 0 ? 'intro' : c < 4 ? 'A' : c < 8 ? 'A2' : c < 10 ? 'pausa' : c < 14 ? 'B' : c < 18 ? 'B2' : c < 20 ? 'coda' : null;
   for (let c = -2; c < 20; c++) { const t0 = a0 + c * cp, s = sec(c), up = s === 'B2' ? 1 : 0, b4 = ((c % 4) + 4) % 4;
     if (s === 'pausa') { if (c === 8) put(t0, x => { for (const n of [52, 59, 64]) metalesAV([n, n + 12], x, .5, .9, { sfz: true }); bomboAV(x, 1.2); platoAV(x, 1, 2); timbalRR(x, .9, 40); });
@@ -773,7 +774,7 @@ function filmBedsAV(t, n) { const P = lugarAV(t), L = SON_AV.lugares, tc = L.som
   const X = SON_AV.AVEST; if (t > X.raya && t < AVEST.END) bedSet('barraLuz', .0016 * clamp((t - X.raya) / 3), n, .3); if (P === 'muelle' || P === 'muelleAlarma') bedSet('mar', .016 * (.65 + .35 * Math.sin(t * .9)), n, .3);
   /* la alarma de Niebla: en el muelle, cerca; en la plaza, lejos (paso bajo, más sala) y más baja cuando habla alguien */
   const B = busObjAV('alarma'), cerca = P === 'muelleAlarma', ha = hablaAV(t + .1);
-  B.lp.frequency.setTargetAtTime(cerca ? 12000 : 1500, n, tc); B.g.gain.setTargetAtTime((cerca ? 1 : .55) * (ha ? .5 : 1), n, .12); B.eco.gain.setTargetAtTime(cerca ? .15 : .5, n, tc);
+  B.lp.frequency.setTargetAtTime(cerca ? 12000 : 1500, n, tc); B.g.gain.setTargetAtTime((cerca ? .72 : .42) * (ha ? .45 : 1), n, .12); B.eco.gain.setTargetAtTime(cerca ? .15 : .5, n, tc);
   /* el agache: la música baja cuando alguien habla (un pelo antes: la voz se programa por delante); en la letra pequeña, nada hasta el ala */
   const C = SON_AV.AVCAM, mudo = t >= C.letra - .05 && t < C.ala - .25; if (MUS_AV.duck) MUS_AV.duck.gain.setTargetAtTime(mudo ? 0 : ha ? (AGACHE_AV[P] ?? AGACHE_AV.def) : 1, n, mudo ? .015 : ha ? .09 : .3);
   if (MUS_AV.duckS) { MUS_AV.duckS.gain.setTargetAtTime(ha ? AGACHE_SFX_AV : 1, n, ha ? .08 : .3); MUS_AV.duckA.gain.setTargetAtTime(ha ? AGACHE_AMB_AV : 1, n, ha ? .1 : .4); } }
