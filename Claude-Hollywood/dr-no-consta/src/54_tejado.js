@@ -34,7 +34,7 @@
    GOLPE (la x de Ramiro cuando la patada da en la consola), REB (adonde rebota), ALC (el alcance de la patada devuelta).
    En el siete: el vaso, delante de la Copia (dx). En el vestíbulo: los caminos (t relativo a DNREJ.arco) y dónde esperan junto al ascensor.
    En Almagre: las copias grises (id, índice de DNV.PLAZA.grises) y las cajas (quién, x, z, hacia dónde sale). */
-const TEJ_DN = { RS: [-355, 606], RA: [-600, 596], CA: [-680, 612], CF: [-530, 606], RSU: [-622, 584], MR: [-446, 584], MIR: [-472, 592], RF: [-424, 578], RH: [-446, 580],
+const TEJ_DN = { RS: [-355, 606], RA: [-600, 596], CA: [-680, 612], CF: [-530, 606], RSU: [-622, 584], MR: [-446, 584], MIR: [-482, 594], RF: [-424, 578], RH: [-420, 580],
   PUERTA: [-910, 652], GOLPE: -480, REB: -515, ALC: 100,
   VASO_DX: 24, CLAVEL: { nivel: .8, mustio: .25, lado: 1, petalos: 3, tallo: .8 },
   V_RAM: [[0, -30, 466], [.5, -26, 520], [.85, -6, 600], [2.4, 262, 818]], V_COP: { A: [32, 336], B: [32, 520], C: [432, 810] }, V_BLAS: [352, 884],
@@ -297,7 +297,7 @@ function tejTejadoPlanosDN(t, T) { const S = DNREJ, Q = TEJ_DN, [rsx] = Q.RS;
     dos: tejCamDN(-478, 604, 3.6, 0, 180, { d: 420, alt: 70 }), reserva: tejCamDN(rsx, 606, 5.6, 0, 170, { d: 360, alt: 60 }),
     patada: tejCamDN(-490, 602, 3.4, 0, 170, { d: 440, alt: 70 }), scan: tejCamDN(rsx + 14, 606, 6, 0, 180, { d: 340, alt: 55 }), cae: tejCamDN(-540, 600, 3.2, 0, 170, { d: 440, alt: 70 }),
     suelo: tejCamDN(-650, 590, 4.6, 0, 170, { d: 330, alt: 45 }), copia: tejCamDN(-670, 606, 5, 0, 170, { d: 340, alt: 50 }),
-    frente: tejCamDN((Q.CF[0] + rsx) / 2 - 12, 604, 4.2, 0, 170, { d: 400, alt: 55 }), pantalla: tejCamDN(-380, 620, 4.4, 0, 450, { d: 400, alt: 90 }),
+    frente: tejCamDN((Q.CF[0] + rsx) / 2 - 22, 604, 4.2, 0, 170, { d: 400, alt: 55 }), pantalla: tejCamDN(-400, 620, 4.4, 0, 450, { d: 400, alt: 90 }),
     lista: tejCamDN(-590, 596, 5, 0, 190, { d: 360, alt: 50 }), espejo: tejCamDN(-470, 596, 3.6, 0, 180, { d: 420, alt: 60 }),
     mira: tejCamDN(-565, 604, 5.2, 0, 200, { d: 360, alt: 50 }), blanco: tejCamDN(rsx + 25, 606, 5.6, 0, 170, { d: 360, alt: 60 }),
     escaner: tejSitioDN('escaner', tejCamDN(200, 900, 1.5, 280, 20, { d: 900, alt: 230 })), todos: tejCamDN(-440, 640, 2.3, 0, 200, { d: 520, alt: 110 }) };
@@ -347,8 +347,8 @@ function sceneTejadoDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
 /* =========================== YA ESTÁ (DNYA) =========================== */
 function sceneYaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const Y = DNYA, T = tejTiemposDN(), Q = TEJ_DN, [cfx, cfz] = Q.CF, [hx, hz] = Q.RH, [ex, ez] = Q.MIR;
   const C = { despues: tejCamDN(-460, 600, 2.6, 0, 200, { d: 480, alt: 85 }), ya: tejCamDN(-480, 592, 5.4, 0, 190, { d: 340, alt: 50 }), tapa: tejCamDN(ex + 4, ez, 8, 0, 160, { d: 260, alt: 26 }),
-    copia: tejCamDN(cfx, cfz, 5.6, 0, 180, { d: 340, alt: 50 }), dos: tejCamDN(-495, 596, 4.2, 0, 180, { d: 380, alt: 55 }), cuac: tejCamDN(-588, cfz, 9.5, 0, 240, { d: 300, alt: 40 }),
-    casi: tejCamDN(hx, hz, 7.0, 0, 200, { d: 300, alt: 40 }), fin: tejCamDN(-470, 620, 2.2, 0, 200, { d: 520, alt: 100 }) };
+    copia: tejCamDN(cfx, cfz, 5.6, 0, 180, { d: 340, alt: 50 }), dos: tejCamDN(-495, 596, 4.2, 0, 180, { d: 380, alt: 55 }), cuac: tejCamDN(cfx + 6, cfz, 9.5, 0, 240, { d: 300, alt: 40 }),
+    casi: tejCamDN(hx - 22, hz, 7.0, 0, 200, { d: 300, alt: 40 }), fin: tejCamDN(-470, 620, 2.2, 0, 200, { d: 520, alt: 100 }) };
   const P = tejPlanoDN(t, [[Y.A, 'despues', 1.06], [Y.yaesta - .55, 'ya', 1.02], [T.tapa - .55, 'tapa', 1.03], [Y.eco4 - .1, 'copia', 1.04], [Y.vuelve - .05, 'dos', 1.03], [Y.cuac - .15, 'cuac', 1.05],
     [Y.casi - .2, 'casi', 1.03], [Y.casiE + .5, 'fin', .9]], C);
   camSet(P.cam); fill('#000');
