@@ -288,3 +288,36 @@ Todo lo de abajo ya está en `src/` y construye. Las cabeceras de cada archivo t
 - **`ordenPantDN(t, o)`** (después de `postFx`): `t0` (entra en .3 s), `velo`, `firmada`, **`blanca` 0…1** (que dure al menos 1 s), **`tacha`** (un instante o `{ t0, dur }`), **`escribe: [tA, tB]`** («COPIAR ALMAGRE:» en tA, «LAS TORRIJAS» en tB; sin darlo va sola detrás de `tacha`), **`firma2`** (un instante o `{ t0, dur, txt, sello }`). Ej. epílogo: `ordenPantDN(t, { t0: S.tacha - .6, velo: .5, blanca: 1, tacha: S.tacha, escribe: [S.tacha + 1, S.torrijas], firma2: S.firma })`. `ordenMesaDN(x, y, z, o)`: la misma, tumbada en la mesa (`cienMT(t, { orden: false })`).
 - **`fichaPantDN(t, o)`**: `sello: t0` (el EXPULSADA cae). Ej.: `fichaPantDN(t, { t0: S.sello - .5, sello: S.sello + .3, velo: .5 })`.
 - `folioDN`, **`cajaArchivoDN(t, x, y, z, o)`** (`dentro`, `abre: t0`, `cierra: t0`; ordénala por `z − 26·k`; quien sale lo pinta la escena desde `R.boca`), `clavelesPlastDN` (`plastifica: t0`, `cubo: true`; **desde `PLAZA_MT.cam.carmen` el cubo rojo de delante los tapa: ponlos delante o en la mano de la copia gris**), **`sombreroEspejoDN(x, y, z, o)`** (`tapa: t0`, `de: [x, y, z]`: la fedora baja y se posa sobre el espejo), `tamponDN`.
+
+---
+# SEGUNDA VERSIÓN (la que manda ahora): el final de temporada con pelea
+El director pidió más acción: que Ramiro y la Copia peleen juntos en Almagre, que intenten llevarse a Rosa en un camión («Con Rosa, no»), toque de queda y refugio en la bóveda de A.L.M.A., que en Rejilla la copiadora fabrique enemigos, que **los becarios se rebelen y peleen con Ramiro**, y que Rejilla se quede sola (sin proyectos, sin plantilla, sin presupuesto). La Copia se viene a vivir a Almagre. Es el **final de la segunda temporada**. Un solo episodio largo: **8:49**, 14 escenas, 114 líneas.
+
+**Lo que se mantiene de la primera versión** (ya está hecho y funciona): `10_copias.js` (A), `20_sitios.js` (B), `25_cosas.js` (H), y las escenas `scenePrologoDN` y `sceneTitulosDN` (D), y `sceneYaDN` (F). Lo demás se rehace o se adapta. **Lee `dialogos.py` y `src/07_dialogos.js` de nuevo: los tiempos y las marcas han cambiado.** Lee también `GUION.md` (las escenas nuevas).
+
+## Las escenas nuevas (montaje en `src/70_pelicula.js`)
+| Marca | Función | Archivo | Agente |
+|---|---|---|---|
+| `DNPRO` | `scenePrologoDN` | `50_inicio.js` | (hecha) |
+| `DNTTL` | `sceneTitulosDN` | `50_inicio.js` | (hecha) |
+| `DNEST` | `sceneEstanqueDN` | `50_inicio.js` | D2 |
+| `DNOCHO` | `sceneOchoDN` (se rehace: la pelea en la plaza) | `50_inicio.js` | D2 |
+| `DNCAMION` | `sceneCamionDN` | `52_bar.js` | E2 |
+| `DNFUENTE` | `sceneFuenteDN` (se adapta: acaba en el toque de queda) | `52_bar.js` | E2 |
+| `DNBOVEDA` | `sceneBovedaDN` (sale del club de la primera versión) | `53_boveda.js` | F2 |
+| `DNREJ` | `sceneRejillaDN` (el siete y la pelea en el vestíbulo) | `53_rejilla.js` | G2 |
+| `DNBECAS` | `sceneBecariosDN` (la rebelión) | `53_rejilla.js` | G2 |
+| `DNTEJ` | `sceneTejadoDN` (se adapta: solo el tejado, con los becarios) | `54_tejado.js` | H2 |
+| `DNYA` | `sceneYaDN` (se adapta a las marcas nuevas; los becarios en el tejado) | `54_tejado.js` | H2 |
+| `DNSALIDA` | `sceneSalidaDN` | `56_final.js` | I2 |
+| `DNEPI` | `sceneEpilogoDN` (se rehace: la imprenta, el bar, Rejilla vacía) | `56_final.js` | I2 |
+| `DNCAR` | `sceneCartelDN` (+ «FIN DE LA SEGUNDA TEMPORADA») | `56_final.js` | I2 |
+
+## Módulos nuevos
+- **`src/12_pelea.js` (P) · el kit de la pelea y de las multitudes.** `peleaDN`: ayudas para coreografiar cuac-fu en el tiempo (Ramiro con sus poses de duelo de *Operación Tóner*/*Desde Rejilla*: guardia, patada, patada voladora, puñetazo, caída, levantarse; la Copia que **devuelve** el golpe a la vez con su pose impresa: patadas dobles); los golpes que reciben las copias grises (salen despedidas, giran y caen; se arrugan como un folio); onomatopeyas (¡PAF!, ¡ZAS!, ¡CHOF!, ¡PLAF!); `copiaAtaqueDN` (Ramiros grises de ataque, que pelean con las mismas poses); **`becariosDN`** (la multitud de becarios de Rejilla: muchos, en filas, en escaleras y pasarelas; con caja de cartón, con paraguas, mirando, murmurando, lanzando aviones, empujando); **`avionesDN`** (cientos de aviones de papel cruzando el aire); **`camionDN`** (el camión gris de Sinergia, «ARCHIVO GENERAL · REJILLA», con la caja de carga abierta llena de cajas de ARCHIVO; anda, derrapa, frena; la caja de ROSA MIJARES (ORIGINAL)).
+- **`src/22_sitios2.js` (B2) · los decorados nuevos.** `estanqueDN` (el estanque del parque al amanecer con niebla: busca el que ya existe, en *Al servicio secreto del estanque* o *Las goteras son eternas*; Ramiro flota en él); `calleCamionDN` (la calle Almagre por donde huye el camión, con el suelo que corre: el decorado de la calle de *De molde* o *Entre el vapor y el bit*, sin tráfico); **`bovedaAlmaDN`** (el refugio de A.L.M.A., bajo tierra: busca el búnker de A.L.M.A. de *Las goteras son eternas* o lo que haya; si no, hormigón, compuerta redonda de acero, literas, mantas, bombillas en jaula; los vecinos apiñados); **`vestibuloBecasDN`** (el vestíbulo de la Torre de Rejilla con el arco, ahora con escaleras y pasarelas a varios pisos llenas de becarios, y ventanas plastificadas a las que se les puede levantar la esquina: `esquina` 0…1 y la lluvia que entra); `salidaRejillaDN` (la calle de Rejilla de la Torre a la parada del siete, bajo la lluvia, con la fila de becarios; la Torre apagándose planta a planta); `imprentaDN` (la calle de la imprenta de Almagre, la moderna de *De molde*, con bajos vacíos que se van ocupando).
+
+Firmas: cada agente las fija y las documenta en la cabecera de su archivo y en su informe. Las reglas de siempre (nunca `ctx.filter` por cuadro, todo función de `t`, nombres con sufijo DN buscados con `grep -rn` antes de declararlos, lo de otros con guarda y reserva, un navegador a la vez, no ejecutar `dialogos.py`).
+
+## El tono de la segunda versión
+Acción de verdad, divertida y legible: los golpes se ven (pose clara, impacto con onomatopeya, el que recibe sale volando), la cámara sigue la pelea con planos medios y algún general para la escala; las copias grises caen a montones pero nunca hay sangre ni daño real (se arrugan, se mojan, se quedan en blanco). **Ramiro y la Copia pelean juntos**: cuando él da una patada, ella devuelve la misma a la vez (es su naturaleza: devuelve). La rebelión de los becarios es el clímax emocional antes del tejado: tres mil cajas de cartón que dejan de obedecer. La lluvia de Rejilla, que siempre fue el problema, es lo que gana: las copias grises son de papel.

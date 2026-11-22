@@ -1,6 +1,6 @@
 # Dr. No Consta · guion por tiempos
 
-Episodio 38 (Ramiro 21), después de *Panorama para mordisquear*. Horizontal, **6:13**. **El final de la saga de Rejilla**, la idea apuntada con el director en `../un-pato-nunca-es-suficiente/GUION.md` («Alguien firma la orden»): *mientras Dirección estaba de visita en Almagre, otro firmó «Operación Tóner: copiar Almagre» (quien firma, manda). Empiezan a aparecer vecinos grises. Ramiro y la Copia pelean por primera vez del mismo lado.* Hecho en modo auto. Los tiempos salen de `dialogos.py` (el guion hablado línea a línea, que escribe `src/07_dialogos.js`); las escenas leen sus marcas.
+Episodio 38 (Ramiro 21), después de *Panorama para mordisquear*. Horizontal, **8:49** (segunda versión, final de la segunda temporada: el director pidió pelea; ver «Escenas»). **El final de la saga de Rejilla**, la idea apuntada con el director en `../un-pato-nunca-es-suficiente/GUION.md` («Alguien firma la orden»): *mientras Dirección estaba de visita en Almagre, otro firmó «Operación Tóner: copiar Almagre» (quien firma, manda). Empiezan a aparecer vecinos grises. Ramiro y la Copia pelean por primera vez del mismo lado.* Hecho en modo auto. Los tiempos salen de `dialogos.py` (el guion hablado línea a línea, que escribe `src/07_dialogos.js`); las escenas leen sus marcas.
 
 **El título.** *Dr.* es **Dirección de Reserva**, la copia de la Copia; de nombre, *no consta*.
 
@@ -64,18 +64,23 @@ El enemigo final de la saga es la Copia de antes: la que no se mojó, no pregunt
   - las cajas de ARCHIVO;
   - la lluvia de folios en blanco.
 
-## Escenas
+## Escenas (segunda versión: final de temporada con pelea, 8:49)
 | Tiempo | Escena | Qué pasa |
 |---|---|---|
-| 0:00 | **Dirección: dos** | Planta 100, 6:00. «Dirección: dos.» Sale la Reserva. «Impresa el nueve de febrero… Por si acaso.» La orden, firmada. «...¿Por qué?» «¿Por qué?» «Duplicado. Expulsada.» «¿Se puede llevar el clavel?» «El clavel no consta.» «...Entonces es suyo.» |
+| 0:00 | **Dirección: dos** | Planta 100, 6:00. Sale la Reserva. La orden, firmada. «Duplicado. Expulsada.» La Copia se lleva el clavel. |
 | 1:14 | Títulos | La barra de luz de una fotocopiadora deja el título. |
-| 1:24 | **Vecinos grises** | La plaza, 8:00. La luz barre Almagre. Una Carmen gris mete a la de verdad en una caja de ARCHIVO y plastifica los claveles. «Una copia no se moja.» La regadera: «...Esta sí.» «Alguien ha firmado la orden.» |
-| 2:11 | **La fuente** | «Con la llave a tope moja la plaza entera.» «Ábrela.» ¡CHOF! La luz vuelve a pasar y salen más. «Imprime más deprisa que la fuente.» «Pues busca a otro expulsado.» |
-| 2:42 | **El club** | El bar. Entra la Copia con el clavel. «Lagos.» «...Lagos.» «Somos lo peor de esa ciudad.» «¿Siempre duele?» «La primera vez.» El vaso, devuelto. El espejo y la copiadora de juguete. «...Yo soy su original.» «Yo me atasco.» |
-| 4:00 | **El tejado** | El siete: «¿Por qué me ayudas?» «Carmen me dio un clavel.» «En Rejilla llueve siempre.» El tejado: «Apaga eso.» «Apaga eso.» La patada devuelta. Frente a frente. «¿Lista?» «...No.» «Yo tampoco.» El espejo: ATASCO. La Reserva, en blanco. Llueven folios en Almagre. |
-| 5:10 | **Ya está** | El sombrero sobre el espejo. «...Ya está.» «...Cuac.» «Casi.» |
-| 5:24 | **Una receta** | Planta 100, viernes. «Copiar Almagre: ...las torrijas.» «Firmado: Dirección.» «¿Eso es una orden?» «Es una receta.» |
-| 5:57 | Cartel | El neón del bar: RAMIRO LAGOS VOLVERÁ, «(con copia)». |
+| 1:24 | **El estanque** | 7:55. Ramiro flota; llega la Copia, chorreando. «Lagos.» «...Lagos.» «¿Siempre duele?» «La primera vez.» La luz barre el cielo. «...Son las ocho.» |
+| 1:52 | **La plaza** | Vecinos grises; los de verdad, en cajas de ARCHIVO, a un camión. Ramiro y la Copia se abren paso: patadas dobles («Lo que hace él»), la regadera («...Esta sí.» «Esta no.»). La caja de Rosa sube al camión. «...Con Rosa, no.» |
+| 2:34 | **Con Rosa, no** | La pelea en el camión en marcha contra un Ramiro gris. «¡Deja de copiarme!» El charco, el freno de mano. «Llegas tarde, Lagos.» «Llego.» «Estoy con vosotros.» |
+| 3:13 | **Toque de queda** | La fuente a tope; ¡CHOF!; vuelven a salir. Don Próspero, por los altavoces: toque de queda, a la bóveda de A.L.M.A. |
+| 3:44 | **La bóveda** | Almagre entero bajo tierra. La Tetera y su copiadora de juguete frente al espejo. «...Yo soy su original.» «Yo me atasco.» «Volved los dos.» |
+| 4:36 | **Espalda con espalda** | El siete («Carmen me dio un clavel.»). El vestíbulo: el arco imprime Ramiros grises de ataque; espalda con espalda; son demasiados. |
+| 5:24 | **Los becarios** | «Fase dos: copiar plantilla.» Blas: «¿Por qué tenemos que copiar Almagre?» «Para que nada cambie.» Se acuerdan de los aviones de papel. «...A mí me ha cambiado una torrija.» Tres mil aviones; las esquinas del plástico; entra la lluvia; los becarios pelean con Ramiro. |
+| 6:23 | **El tejado** | «Apaga eso.» «Apaga eso.» La patada devuelta. Frente a frente. «¿Lista?» «...No.» «Yo tampoco.» El espejo: ATASCO. La Reserva, en blanco. Llueven folios en Almagre. |
+| 7:10 | **Ya está** | El sombrero sobre el espejo. «...Cuac.» «Casi.» |
+| 7:25 | **Rejilla, sola** | Los becarios se van en fila al siete con sus cajas. «Proyectos: ninguno. Plantilla: ninguna. Presupuesto: ninguno.» La Copia: «...Me han invitado.» «...Dirección: ninguna.» |
+| 7:55 | **Una receta** | Almagre, la calle de la imprenta: bajos para los becarios. «¿Qué construimos?» «Lo que queráis.» El bar: «Un vaso. Con gas.» «...Un vaso. Con gas.» La orden: «Es una receta.» «Bienvenida a Almagre.» Rejilla vacía: «...Nadie.» |
+| 8:36 | Cartel | RAMIRO LAGOS VOLVERÁ «(con copia)» · FIN DE LA SEGUNDA TEMPORADA. |
 
 ## Sonido
 - **El Gran Escáner:**

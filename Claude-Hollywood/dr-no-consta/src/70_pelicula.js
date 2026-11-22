@@ -2,9 +2,10 @@
    DR. NO CONSTA · LA PELÍCULA: el montaje, la carga y el reproductor
    Mientras se produce, una escena que aún no existe se dibuja como una tarjeta negra con su nombre (así cada módulo se prueba solo).
    ===================================================================== */
-const ESCENAS_DN = [['DNPRO', 'scenePrologoDN', 'Dirección: dos'], ['DNTTL', 'sceneTitulosDN', 'Títulos'], ['DNOCHO', 'sceneOchoDN', 'Vecinos grises'], ['DNFUENTE', 'sceneFuenteDN', 'La fuente'],
-  ['DNBAR', 'sceneBarDN', 'El club'], ['DNREJ', 'sceneTejadoDN', 'El tejado'], ['DNYA', 'sceneYaDN', 'Ya está'], ['DNEPI', 'sceneEpilogoDN', 'Una receta'], ['DNCAR', 'sceneCartelDN', 'Fin']];
-const Q_DN = { DNPRO, DNTTL, DNOCHO, DNFUENTE, DNBAR, DNREJ, DNYA, DNEPI, DNCAR };
+const ESCENAS_DN = [['DNPRO', 'scenePrologoDN', 'Dirección: dos'], ['DNTTL', 'sceneTitulosDN', 'Títulos'], ['DNEST', 'sceneEstanqueDN', 'El estanque'], ['DNOCHO', 'sceneOchoDN', 'La plaza'],
+  ['DNCAMION', 'sceneCamionDN', 'Con Rosa, no'], ['DNFUENTE', 'sceneFuenteDN', 'Toque de queda'], ['DNBOVEDA', 'sceneBovedaDN', 'La bóveda'], ['DNREJ', 'sceneRejillaDN', 'Espalda con espalda'],
+  ['DNBECAS', 'sceneBecariosDN', 'Los becarios'], ['DNTEJ', 'sceneTejadoDN', 'El tejado'], ['DNYA', 'sceneYaDN', 'Ya está'], ['DNSALIDA', 'sceneSalidaDN', 'Rejilla, sola'], ['DNEPI', 'sceneEpilogoDN', 'Una receta'], ['DNCAR', 'sceneCartelDN', 'Fin']];
+const Q_DN = { DNPRO, DNTTL, DNEST, DNOCHO, DNCAMION, DNFUENTE, DNBOVEDA, DNREJ, DNBECAS, DNTEJ, DNYA, DNSALIDA, DNEPI, DNCAR };
 function sinEscenaDN(nombre, S) { return t => { fill('#000'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(120,130,140)'; ctx.font = `${H / 22}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(`[${nombre} · ${S.A.toFixed(1)}–${S.END.toFixed(1)} s · sin escena todavía]`, W / 2, H / 2); ctx.restore(); T0(); }; }
 const SEQ_DN = ESCENAS_DN.map(([q, fn, nombre]) => [Q_DN[q].A, typeof globalThis[fn] === 'function' ? globalThis[fn] : sinEscenaDN(nombre, Q_DN[q])]);
