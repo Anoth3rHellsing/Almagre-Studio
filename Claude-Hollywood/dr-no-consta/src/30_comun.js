@@ -12,13 +12,13 @@ const DNV = {
     blas: [300, 640], ascensor: [-200, 700], bandeja: [320, 716] },
   /* ALMAGRE, LA PLAZA MAYOR (PZ: la fuente en (0, 1000), radio 230; el puesto de flores de Carmen en PLAZA_MT.puesto (−770, 716)). Las copias
      grises se levantan de folios que caen; la caja de ARCHIVO (cajaArchivo, de «Desde Rejilla con amor») se la llevan dos becarios grises */
-  PLAZA: { puesto: [-770, 716], carmen: [-600, 690], carmenGris: [-680, 690], rosa: [-330, 690], ramiro: [-190, 700], caja: [-620, 700],
-    fuente: [0, 1000], llave: [180, 880], grises: [[-420, 820], [-120, 900], [260, 860], [520, 760], [-860, 900], [760, 940]] },
+  PLAZA: { puesto: [-770, 716], carmen: [-600, 690], carmenGris: [-480, 640], rosa: [-330, 690], ramiro: [-190, 700], caja: [-620, 700],
+    fuente: [0, 1000], llave: [-360, 950], rueda: [-300, 74, 976], grises: [[-420, 820], [120, 700], [260, 860], [420, 690], [-1000, 780], [760, 940]] },   /* (corregidos por B desde cámara) */
   /* EL BAR TEQUILA por dentro (barMQ, de «Panorama para mordisquear»: la barra de x −260 a 260 en z 705, a 100; Tequila detrás, en la tarima;
      taburetes en (−170 | −20 | 130, 640), asiento a 62). Ramiro en el de en medio; el alcalde en el de la izquierda; la Copia entra por la
      puerta (a la derecha) y se queda de pie junto al de la derecha; Rosa y la Tetera, detrás de ella */
-  BAR: { ramiro: [-20, 640], alcalde: [-170, 640], copia: [200, 600], puerta: [420, 560], rosa: [300, 520], tetera: [380, 540], juguete: [60, 100, 700], espejo: [110, 100, 700] },
+  BAR: { ramiro: [-20, 640], alcalde: [-170, 640], copia: [200, 600], puerta: [420, 560], rosa: [290, 530], tetera: [385, 520], juguete: [60, 100, 700], espejo: [110, 100, 700] },
   /* EL TEJADO DE LA TORRE DE REJILLA (drawTejado, de «Desde Rejilla con amor»: TJ.ESC, el Gran Escáner, en (200, 900); TJ.CON, la consola, en
      (−380, 640)). La Reserva en la consola; Ramiro y la Copia llegan por la puerta de la escalera (a la izquierda, delante) */
-  TEJADO: { reserva: [-330, 640], copia: [-150, 600], ramiro: [-560, 560], puerta: [-760, 560] },
+  TEJADO: { reserva: [-268, 628], copia: [-120, 600], ramiro: [-540, 590], puerta: [-910, 620] },   /* (corregidos por B: la caseta de la escalera está en x −1000…−820) */
 };

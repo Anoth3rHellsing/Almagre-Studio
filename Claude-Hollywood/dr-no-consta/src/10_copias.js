@@ -173,7 +173,7 @@ function grisFolioDN(x, y, z, ph, th, ps, o = {}) { const [a, b] = GRIS_DN.FOLIO
   const cp = Math.cos(ph), sp = Math.sin(ph), ct = Math.cos(th), st = Math.sin(th), cs = Math.cos(ps), ss = Math.sin(ps);
   const pt = (sx, sz, e = 0) => { const X = sx * a * k, Z0 = sz * b * k, Y0 = e; const Y1 = Y0 * cp + Z0 * sp, Z1 = -Y0 * sp + Z0 * cp; const X2 = X * ct - Y1 * st, Y2 = X * st + Y1 * ct; return [x + X2 * cs + Z1 * ss, -(y + Y2), z - X2 * ss + Z1 * cs]; };
   const E = i => ar * (hsh(i, 3.3) - .3) * 7 * k, P = poly3([pt(-1, -1, E(1)), pt(0, -1.05, -E(2) * .5), pt(1, -1, E(3)), pt(1.04, 0, -E(4) * .4), pt(1, 1, E(5)), pt(0, 1, -E(6) * .6), pt(-1, 1, E(7)), pt(-1.03, 0, -E(8) * .4)]); if (!P) return;
-  const ny = Math.abs(Math.cos(ph) * ct), luz = .8 + .2 * ny, base = o.col || GRIS_DN.PAPEL, col = mo > 0 ? mixc(base, [196, 204, 214], mo) : base;
+  const ny = Math.abs(Math.cos(ph) * ct), luz = .8 + .2 * ny, base = o.col || GRIS_DN.PAPEL, col = mo > 0 ? mixc(base, [212, 220, 232], mo * .8) : base;
   ctx.save(); ctx.globalAlpha = A; ctx.fillStyle = cssc(col.map(v => v * luz)); ctx.fill(P); ctx.strokeStyle = `rgba(90,96,110,${.35 + .25 * ar})`; ctx.lineWidth = Math.max(1, .5 * PS(z) * U); ctx.stroke(P);
   if (ar > 0) { const L1 = poly3([pt(-.8, -.4), pt(.2, .1), pt(.9, -.2)]), L2 = poly3([pt(-.3, .9), pt(.1, -.2), pt(-.6, -.9)]); ctx.strokeStyle = `rgba(110,116,130,${.5 * ar})`; for (const L of [L1, L2]) if (L) ctx.stroke(L); }
   if (mo > 0) { ctx.clip(P); const c = toPx(PJ(...pt(-.1, .1))), r = 12 * k * PS(z) * U; ctx.fillStyle = `rgba(70,74,86,${.5 * mo})`; ctx.beginPath(); ctx.ellipse(c[0], c[1], r, r * .45, .2, 0, TAU); ctx.fill();
