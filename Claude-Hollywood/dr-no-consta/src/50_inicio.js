@@ -130,6 +130,7 @@ function proAscensorDN(put_, t, ab) { const A = PRO_DN.ASC, x0 = A.x0, x1 = A.x1
   put_(z1 - 1, () => { if (ab <= .01) return; const P = poly3([[px - pw, -.2, z0], [px + pw, -.2, z0], [px + pw, -.2, z1 - 10], [px - pw, -.2, z1 - 10]]); if (P) { ctx.fillStyle = 'rgb(170,170,162)'; ctx.fill(P); }
     const B = poly3([[px - pw, -ph, z1 - 10], [px + pw, -ph, z1 - 10], [px + pw, 0, z1 - 10], [px - pw, 0, z1 - 10]]); if (B) { ctx.fillStyle = 'rgb(214,214,204)'; ctx.fill(B); }
     for (const s of [-1, 1]) { const L = poly3([[px + s * pw, -ph, z0], [px + s * pw, -ph, z1 - 10], [px + s * pw, 0, z1 - 10], [px + s * pw, 0, z0]]); if (L) { ctx.fillStyle = 'rgb(190,190,182)'; ctx.fill(L); } }
+    const te = poly3([[px - pw, -ph, z0], [px + pw, -ph, z0], [px + pw, -ph, z1 - 10], [px - pw, -ph, z1 - 10]]); if (te) { ctx.fillStyle = 'rgb(232,232,222)'; ctx.fill(te); }
     const bar = poly3([[px - pw, -ph + 70, z1 - 10.5], [px + pw, -ph + 70, z1 - 10.5], [px + pw, -ph + 66, z1 - 10.5], [px - pw, -ph + 66, z1 - 10.5]]); if (bar) { ctx.fillStyle = 'rgb(150,150,140)'; ctx.fill(bar); } });
   /* la luz de la cabina en la moqueta, delante de la puerta */
   put_(z0 + .5, () => { if (ab <= .01) return; const P = poly3([[px - pw * ab, -.3, z0], [px + pw * ab, -.3, z0], [px + pw * ab + 60, -.3, z0 - 230], [px - pw * ab - 60, -.3, z0 - 230]]); if (!P) return;
@@ -161,10 +162,10 @@ function proCienDN(t, S, T) { const Q = PRO_DN, V = DNV.CIEN, M = CLB.MESA, top 
   const cxx = enCabina ? Q.CABINA[0] : seVa ? CS.x : cx, czz = enCabina ? Q.CABINA[1] : seVa ? CS.z : cz, cFlip = !enCabina, vasoY = uV < 1 ? lerp(-M.top + 2, 14, sm(seg(uV, .5, 1))) : 14;
   const abT = enCabina ? 1 - sm(seg(t, T.cierra, T.cierra + .7)) : ab;
   /* ----- las cámaras (cEncXCB: sujeto x, z, escala, altura, desplazamiento; cámara x, z, altura) ----- */
-  const C = { sala: cEncXCB(250, 700, 1.32, -80, 70, 150, -120, -140), copia: cEncXCB(cx, cz, 6.4, -30, 150, cx - 30, 220, -52),
+  const C = { sala: cEncXCB(250, 700, 1.32, -80, 70, 150, -120, -140), copia: cEncXCB(cx - 45, cz, 6.4, -30, 150, cx - 60, 220, -52),
     asc: cEncXCB(Q.ASC.puerta + 40, Q.ASC.z0, 2.3, -100, 50, Q.ASC.puerta + 120, 260, -110), blas: cEncXCB(bx - 40, bz, 5.2, -30, 150, bx - 70, 200, -55),
     dos: cEncXCB((rx + cx) / 2, (rz + cz) / 2, 4.6, -30, 150, (rx + cx) / 2, 200, -60), resC: cEncXCB(rx - 10, rz, 9.6, -28, 190, rx + 30, 340, -42), copC: cEncXCB(cx + 10, cz, 9.6, -28, 190, cx - 30, 348, -42),
-    mesa: cEncXCB(rx + 10, rz + 30, 4.6, -50, 160, rx + 10, 250, -80), vaso: cEncXCB(vx, vz, 12, -84, 120, vx - 10, 420, -92), tres: cEncXCB((rx + bx) / 2, 640, 3.3, -40, 140, (rx + bx) / 2, 180, -70), lejos: cEncXCB(390, 660, 2.6, -40, 130, 390, 120, -80),
+    mesa: cEncXCB((rx + cx) / 2, 636, 3.9, -50, 150, (rx + cx) / 2, 230, -85), vaso: cEncXCB(vx, vz, 12, -84, 120, vx - 10, 420, -92), tres: cEncXCB((rx + bx) / 2, 640, 3.3, -40, 140, (rx + bx) / 2, 180, -70), lejos: cEncXCB(390, 660, 2.6, -40, 130, 390, 120, -80),
     resE: cEncXCB(Q.ESPERA[0] - 10, Q.ESPERA[1], 8.4, -28, 190, Q.ESPERA[0] + 30, 380, -42), ascF: cEncXCB(Q.ASC.puerta, Q.ASC.z0, 4.2, -70, 110, Q.ASC.puerta + 30, 360, -80) };
   const P = proCorteDN(t, [[S.A, 'sala', 1.04], [S.dos - .2, 'copia', 1.03], [S.entra - .1, 'asc', 1.03], [S.p445 - .14, 'blas', 1.02], [S.reserva - .1, 'lejos', 1.04],
     [S.eco1 - .14, 'resE', 1.03], [S.mesa - .1, 'mesa', 1.03], [S.efecto - .12, 'dos', 1.02], [S.porque - .14, 'copC', 1.03], [S.eco2 - .14, 'resC', 1.03], [S.regla - .14, 'dos', 1.03],
@@ -177,7 +178,7 @@ function proCienDN(t, S, T) { const Q = PRO_DN, V = DNV.CIEN, M = CLB.MESA, top 
     if (haySale) proReservaDN(put_, t, RP.x, RP.z, { flip: false, anda: RP.anda, fase: RP.fase, ...(uO > 0 && uO < 1 ? { endereza: uO, hasta: [ox + 10, -M.top + 4, rz] } : {}), sello: T.sello - .45,
       ...(t >= T.sello - .6 && t < T.sello + .6 ? { zs: rz - 1 } : {}) });
     /* la orden, pegada a la Reserva desde que la coge */
-    if (conOrden && haySale) put_(RP.z - 1.2, () => proEnDN(RP.x + 4, 20, RP.z - 1.2, { rot: -.08 }, g => { g.fillStyle = 'rgb(236,236,232)'; g.fillRect(-10.5, -15, 21, 29.7); g.fillStyle = 'rgba(60,60,70,.7)';
+    if (conOrden && haySale) put_(RP.z - 1.2, () => proEnDN(RP.x + 4, uO < 1 ? lerp(-M.top + 6, 20, sm(seg(uO, .5, 1))) : 20, RP.z - 1.2, { rot: -.08 }, g => { g.fillStyle = 'rgb(236,236,232)'; g.fillRect(-10.5, -15, 21, 29.7); g.fillStyle = 'rgba(60,60,70,.7)';
       for (let i = 0; i < 6; i++) g.fillRect(-7.5, -11 + i * 3.6, i === 1 ? 15 : 12 - (i % 3) * 2, .9); g.strokeStyle = 'rgba(40,40,60,.9)'; g.lineWidth = .5; g.beginPath(); g.moveTo(-2, 10); g.quadraticCurveTo(1, 6, 3, 10); g.quadraticCurveTo(5, 13, 7.5, 8); g.stroke(); }));
     proCopiaDN(put_, t, cxx, czz, { flip: cFlip, anda: seVa ? CS.anda : 0, fase: CS.fase, duplicado: T.sello, ...(uV > 0 && uV < 1 ? { endereza: uV, hasta: [vx + 6, -M.top + 14, cz] } : {}) });
     /* el vaso: en la mesa lo pinta cienMT; desde que lo coge, contra la cartulina (en gris aquí; en color en `color`) */
@@ -200,14 +201,14 @@ function proCienDN(t, S, T) { const Q = PRO_DN, V = DNV.CIEN, M = CLB.MESA, top 
   { const a = pulsoTP(t, S.expulsada - .05, S.p446 - .3, .25, .3); if (a > 0) proFichaDN(t, { a, t0: S.expulsada - .05, sello: T.sello }); }
   POS.megafonia = H; POS.blas = H; POS.copia = H; POS.reserva = H; }
 /* la orden en pantalla: ordenPantDN (25_cosas.js) o una de reserva */
-function proOrdenDN(t, o) { if (typeof ordenPantDN === 'function') return ordenPantDN(t, { a: o.a, t0: o.t0, velo: .5 });
+function proOrdenDN(t, o) { if (typeof ordenPantDN === 'function') return ordenPantDN(t, { a: o.a, t0: o.t0, velo: .5, k: .78, y: .6 });
   proPapelDN({ a: o.a, x: .5, y: .6, w: 760, h: 640, rot: -.02 }, (g, w, h, k) => { g.fillStyle = 'rgb(52,54,62)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${21 * k}px "Space Mono", monospace`; g.fillText('SINERGIA S.A. · TORRE CENTRAL · CIUDAD REJILLA', w / 2, 44 * k); g.fillRect(40 * k, 68 * k, w - 80 * k, 2 * k);
     g.font = `700 ${36 * k}px "Space Mono", monospace`; g.fillText('ORDEN DE SERVICIO', w / 2, 128 * k); g.font = `700 ${46 * k}px "Space Mono", monospace`; g.fillText('OPERACIÓN TÓNER:', w / 2, 228 * k); g.fillText('COPIAR ALMAGRE', w / 2, 292 * k);
     g.font = `700 ${26 * k}px "Space Mono", monospace`; g.fillText('EFECTO: JUEVES 18 · 8:00', w / 2, 372 * k); g.fillRect(w * .5, 540 * k, w * .38, 2 * k); g.font = `${17 * k}px "Space Mono", monospace`; g.fillText('DIRECCIÓN', w * .69, 562 * k);
     /* la firma: un garabato de boli */ g.strokeStyle = 'rgb(30,40,110)'; g.lineWidth = 3 * k; g.beginPath(); g.moveTo(w * .54, 528 * k); for (let i = 0; i <= 14; i++) g.lineTo(w * (.54 + i * .022), (528 - Math.sin(i * 1.7) * 18 - (i % 3) * 4) * k); g.stroke();
     proSelloDN(g, w * .3, 500 * k, k, 'DIRECCIÓN DE RESERVA', { sub: '9 FEB', col: 'rgb(110,112,122)', px: 22, rot: -.1 }); }); }
 /* la ficha de expulsión de la Copia: fichaPantDN (25_cosas.js) o una de reserva */
-function proFichaDN(t, o) { if (typeof fichaPantDN === 'function') return fichaPantDN(t, { a: o.a, t0: o.t0, sello: o.sello, velo: .5 });
+function proFichaDN(t, o) { if (typeof fichaPantDN === 'function') return fichaPantDN(t, { a: o.a, t0: o.t0, sello: o.sello, velo: .5, y: .6 });
   proPapelDN({ a: o.a, x: .5, y: .6, w: 820, h: 520, rot: .02, plastico: true }, (g, w, h, k) => { g.fillStyle = 'rgb(52,54,62)'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `700 ${22 * k}px "Space Mono", monospace`; g.fillText('SINERGIA S.A. · FICHA DE EXPULSIÓN', 40 * k, 46 * k);
     g.fillStyle = 'rgb(150,152,158)'; g.fillRect(40 * k, 90 * k, 230 * k, 260 * k); if (typeof copiaCanvas === 'function') { const c = copiaCanvas({}, 0); g.imageSmoothingEnabled = false; const s = Math.min(210 * k / c.width, 240 * k / c.height); g.drawImage(c, 155 * k - c.width * s / 2, 220 * k - c.height * s / 2, c.width * s, c.height * s); }
     g.fillStyle = 'rgb(52,54,62)'; g.font = `700 ${26 * k}px "Space Mono", monospace`; g.fillText('NOMBRE: DIRECCIÓN', 300 * k, 120 * k); g.font = `${21 * k}px "Space Mono", monospace`; g.fillText('MOTIVO: DUPLICADO', 300 * k, 176 * k); g.fillText('VALE: LA MÁS RECIENTE', 300 * k, 214 * k); g.fillText('DESTINO: EL ARCHIVO', 300 * k, 252 * k);
