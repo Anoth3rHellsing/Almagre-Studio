@@ -133,6 +133,6 @@ const DLG = [{"t": 4.0, "who": "megafonia", "mood": "megafonia", "txt": "Parte d
 const LABELS = [{"t0": 1.2, "t1": 4.2, "big": "6:00", "small": "CIUDAD REJILLA · JUEVES", "col": "#c8d0d8"},
   {"t0": 84.67, "t1": 87.67, "big": "7:55", "small": "ALMAGRE · EL ESTANQUE", "col": "#ffe08a"},
   {"t0": 113.11, "t1": 116.11, "big": "8:00", "small": "ALMAGRE · PLAZA MAYOR", "col": "#ffe08a"},
-  {"t0": 225.43, "t1": 228.43, "big": "8:30", "small": "BÓVEDA DE A.L.M.A.", "col": "#9fd3ff"},
+  {"t0": 225.43, "t1": 227.43, "big": "8:30", "small": "BÓVEDA DE A.L.M.A.", "col": "#9fd3ff"},
   {"t0": 445.93, "t1": 448.93, "big": "18:00", "small": "CIUDAD REJILLA", "col": "#c8d0d8"},
   {"t0": 475.71, "t1": 478.71, "big": "9:00", "small": "ALMAGRE · CALLE DE LA IMPRENTA", "col": "#ffe08a"}];

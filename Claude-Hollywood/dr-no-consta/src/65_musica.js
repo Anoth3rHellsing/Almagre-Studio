@@ -184,7 +184,7 @@ function sonAcopleDN(at, v = 1) { for (const d of [0, .15]) { thump(at + d, .12 
 function sonDingPuebloDN(at, v = 1) { const ac = AU.ac, bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = .6; bp.connect(AU.bS);
   [72, 76, 79].forEach((n, k) => { const f = NT(n), a0 = at + k * .28; tone(f, a0, 1.3, .045 * v, 'sine', f * .998, bp); tone(f * 2.76, a0, .4, .008 * v, 'sine', null, bp); tone(f * 2, a0, .7, .01 * v, 'triangle', null, bp); }); }
 /* una sirena suave, lejos (dur): sube en 1,8 s, se sostiene y baja en 2 s; otra vez */
-function sonSirenaDN(at, dur, v = 1) { const ac = AU.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(), z = at + dur, pk = .022 * v; o.type = 'triangle'; o2.type = 'sawtooth'; lp.type = 'lowpass'; lp.frequency.value = 1300;
+function sonSirenaDN(at, dur, v = 1) { const ac = AU.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(), z = at + dur, pk = .007 * v; o.type = 'triangle'; o2.type = 'sawtooth'; lp.type = 'lowpass'; lp.frequency.value = 1300;
   for (const [os, m] of [[o, 1], [o2, 1.004]]) { os.frequency.setValueAtTime(300 * m, at); for (let d = 0; d < dur; d += 4.6) { os.frequency.linearRampToValueAtTime(620 * m, at + Math.min(dur, d + 1.8)); os.frequency.setValueAtTime(620 * m, at + Math.min(dur, d + 2.6)); os.frequency.linearRampToValueAtTime(300 * m, at + Math.min(dur, d + 4.6)); } }
   const k2 = ac.createGain(); k2.gain.value = .35; o.connect(lp); o2.connect(k2); k2.connect(lp); g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(pk, at + 1.2); g.gain.setValueAtTime(pk, z - 1); g.gain.linearRampToValueAtTime(0, z);
   lp.connect(g); g.connect(lejosSonDN(1500)); o.start(at); o2.start(at); o.stop(z + .02); o2.stop(z + .02); }
@@ -484,7 +484,7 @@ function filmEventsDN() {
   for (const d of DLG) { const L = deLinea(d);
     if (d.who === 'megafonia') for (const b of L) { b.mute = true; at(b.t, a => megaVozMT(a, b, 1.3)); }
     if (d.who === 'gris') for (const b of L) { b.mute = true; at(b.t, a => megaVozMT(a, { f: (b.f0 ?? b.f) * .92, vol: b.vol, dur: b.dur }, 1.25)); }
-    if (d.who === 'prospero' && altavoz.some(x => Math.abs(d.t - x) < .01)) for (const b of L) { b.mute = true; at(b.t, a => sonAltavozDN(a, b, 1.15)); }
+    if (d.who === 'prospero' && altavoz.some(x => Math.abs(d.t - x) < .01)) for (const b of L) { b.mute = true; at(b.t, a => sonAltavozDN(a, b, 1.5)); }
     if (d.who === 'reserva' && L.length) { for (const b of L) b.f0 = b.f0 ?? b.f; const med = L.reduce((s, b) => s + b.f0, 0) / L.length; for (const b of L) b.f = (med + (b.f0 - med) * .3) * .96; }
     if (d.who === 'blas') for (const b of L) { b.vol0 = b.vol0 ?? b.vol; b.vol = b.vol0 * (d.mood === 'bajito' ? 1.8 : 1.1); if (d.mood === 'bajito') { b.dur0 = b.dur0 ?? b.dur; b.dur = b.dur0 * 1.4; } }
     if (d.who === 'tequila' && Math.abs(kT - 1) > .001) for (const b of L) { b.f0 = b.f0 ?? b.f; b.f = b.f0 * kT; b.wave = 'triangle'; }
@@ -505,14 +505,14 @@ function filmEventsDN() {
   gorriones(DNEST.A + .3, ES.haz - .3, .9); theme(E, ES.tema[0], ES.tema[1], { box: true, bass: false, v: .28 }); at(ES.tema[0], a => pad([52, 55, 59, 62], a, ES.tema[1] - ES.tema[0] + 1, .22));
   tacs(ES.tacs, .4, .4); ES.gotas.forEach((t, k) => at(t, a => gotaSV(a, .45 - .02 * k)));
   at(ES.despierta, a => { cloth(a, .3, .4); splash(a + .1, .4); bubbles(a + .2, .4, .3); });
-  temaCopiaSV(E, ES.copia[0], ES.copia[1], { una: true, forma: [0, 1], v: .34, pedal: false }); at(ES.primera, a => { mbox(76, a, .4); mbox(71, a + .02, .3); pad([52, 55, 59, 64], a, 2.4, .5); });
-  at(ES.haz, a => sonHazDN(a, HAZ_DN, .9)); at(ES.pedal[0], a => pedalCopiaMN(a, ES.pedal[1] - ES.pedal[0], .2)); sonCampanadasMQ(E, ES.campanas, .8, { lejos0: .5, lejos1: .6 });
+  temaCopiaSV(E, ES.copia[0], ES.copia[1], { una: true, forma: [0, 1], v: .22, pedal: false }); at(ES.primera, a => { mbox(76, a, .4); mbox(71, a + .02, .3); pad([52, 55, 59, 64], a, 2.4, .5); });
+  at(ES.haz, a => sonHazDN(a, HAZ_DN, .7)); at(ES.pedal[0], a => pedalCopiaMN(a, ES.pedal[1] - ES.pedal[0], .2)); sonCampanadasMQ(E, ES.campanas, .8, { lejos0: .5, lejos1: .6 });
   at(r2DN(ES.sale - .2), a => whoosh(a, .4, .5, 500, 2400)); at(ES.sale, a => { splash(a, 1.4); splash(a + .06, 1.1); bubbles(a + .1, .6, .5); spyChord(a + .15, .7, 1.6); });
   ES.pasos.forEach((t, k) => at(t, a => stepTap(a, .5, 900 + 60 * (k % 2))));
   at(ES.redoble[0], a => { for (let k = 0; k < 8; k++) nsnare(a + k * ACCION_DN.q / 2, (.35 + .08 * k)); nkick(a, .7); });
   /* LA PLAZA: el murmullo de las copias; el camión, al ralentí; las cajas que cargan; la tensión; LA PELEA (música de acción, golpes dobles, ¡PLAF!); el «Una copia
      no se moja.» en silencio; la regadera y ¡CHOF!; se abren paso; la caja de Rosa sube; silencio; el acorde; el camión arranca */
-  at(O.murmullo[0], a => sonMurmulloGrisDN(a, O.murmullo[1] - O.murmullo[0], 1.8)); motor(O.motor[0], O.motor[1], [[O.motor[0], 44], [O.motor[1], 46]], .25, true);
+  at(O.murmullo[0], a => sonMurmulloGrisDN(a, O.murmullo[1] - O.murmullo[0], 1.0)); motor(O.motor[0], O.motor[1], [[O.motor[0], 44], [O.motor[1], 46]], .25, true);
   O.cargan.forEach((t, k) => at(t, a => { boxThud(a, .45); noiseHit(a + .05, .08, { type: 'bandpass', f: 400, q: 1.2, vol: .05 }); }));
   at(O.pedal[0], a => pedalCopiaMN(a, O.pedal[1] - O.pedal[0], .15));
   musAccionDN(E, O.accion[0], O.accion[1], { v: .3, pausas: O.pausas, stab: true }); pelea(O, .75);
@@ -531,39 +531,39 @@ function filmEventsDN() {
   at(C.palanca, a => sonFrenoManoDN(a, 1)); at(C.derrape[0], a => sonDerrapeDN(a, C.derrape[1] - C.derrape[0], 1)); at(C.parada, a => { sonParadaCamionDN(a, 1); spyChord(a + .1, .55, 1.6); });
   at(C.cala, a => { for (let k = 0; k < 3; k++) { thump(a + k * .22, .18 - .04 * k, 70); noiseHit(a + k * .22, .08, { type: 'lowpass', f: 500, vol: .06, brown: true }); } });
   at(C.abre, a => { sonCajaDN(a, 1, true); creak(a + .15, .5); }); at(C.rosa, a => { cloth(a, .4, .5); stepTap(a + .5, .5, 800); });
-  temaRosaTP(E, C.tema[0], C.tema[1], { v: .32, vel: .9, strings: true });
+  temaRosaTP(E, C.tema[0], C.tema[1], { v: .22, vel: .9, strings: true });
   /* TOQUE DE QUEDA: el murmullo; la llave; EL CHORRO; ¡CHOF! ×6; las cajas; el aplauso y la fanfarria; la luz; las copias nuevas; el pedal; LOS ALTAVOCES (el
      micro, el acople, el ding-dong del pueblo y Don Próspero); la sirena; la gente que corre; la marcha de A.L.M.A. */
-  at(F.murmullo[0], a => sonMurmulloGrisDN(a, F.murmullo[1] - F.murmullo[0], 3)); at(F.murmullo2[0], a => sonMurmulloGrisDN(a, F.murmullo2[1] - F.murmullo2[0], 3.3));
-  at(F.murmullo[0], a => pedalCopiaMN(a, F.abre - F.murmullo[0], .25));
-  at(F.llave, a => sonLlaveFuenteDN(a, 1)); at(F.abre, a => sonChorroDN(a, 1)); for (let t = F.abre + .6, k = 0; t < DNFUENTE.END - .3; t += 1, k++) { const kk = k; at(r2DN(t), a => sonLluviaFuenteDN(a, 1, kk)); }
+  at(F.murmullo[0], a => sonMurmulloGrisDN(a, F.murmullo[1] - F.murmullo[0], .9)); at(F.murmullo2[0], a => sonMurmulloGrisDN(a, F.murmullo2[1] - F.murmullo2[0], 1.1));
+  at(F.murmullo[0], a => pedalCopiaMN(a, F.abre - F.murmullo[0], .12));
+  at(F.llave, a => sonLlaveFuenteDN(a, 1)); at(F.abre, a => sonChorroDN(a, 1)); for (let t = F.abre + .6, k = 0; t < DNFUENTE.END - .3; t += 1, k++) { const kk = k; at(r2DN(t), a => sonLluviaFuenteDN(a, .7, kk)); }
   F.chof.forEach((t, k) => at(t, a => sonChofDN(a, .9 - .04 * k, k + 1))); F.cajas.forEach(t => at(t, a => sonCajaDN(a, .8, true)));
   at(F.aplauso, a => sonAplausoCV(a, F.aplausoFin - F.aplauso, .8, { sube: .4, baja: .9 })); at(F.fanfarria, a => fanfarriaDN(a, .9));
-  at(F.haz, a => sonHazDN(a, HAZ_DN, 1.1)); F.nacen.forEach((t, k) => at(t, a => sonNaceDN(a, .75 - .04 * k, k + 10))); at(F.pedal[0], a => pedalCopiaMN(a, F.pedal[1] - F.pedal[0], .3));
+  at(F.haz, a => sonHazDN(a, HAZ_DN, 1.1)); F.nacen.forEach((t, k) => at(t, a => sonNaceDN(a, .75 - .04 * k, k + 10))); at(F.pedal[0], a => pedalCopiaMN(a, F.pedal[1] - F.pedal[0], .18));
   at(F.acople, a => sonAcopleDN(a, 1)); at(F.ding, a => sonDingPuebloDN(a, 1)); at(F.sirena[0], a => sonSirenaDN(a, F.sirena[1] - F.sirena[0] + .4, 1));
-  at(F.corren[0], a => sonPasosMuchosDN(a, F.corren[1] - F.corren[0] + .2, .9, true, 3)); marchaALMA(E, F.marcha[0], F.marcha[1], { v: .4 });
+  at(F.corren[0], a => sonPasosMuchosDN(a, F.corren[1] - F.corren[0] + .2, .9, true, 3)); marchaALMA(E, F.marcha[0], F.marcha[1], { v: .25 });
   /* LA BÓVEDA (eco de búnker: filmBedsDN): el murmullo; el agua; el volante y ¡CLONG!; el narrador; la Tetera; la copiadora de juguete y su atasco pequeño; la tensión;
      la nota de la Copia; la chapa; EL TEMA DE LA COPIA después de «Yo me atasco.»; la compuerta que se abre */
   for (let t = V.murmullo[0] + .2, k = 0; t < V.murmullo[1] - .5; t += 4, k++) { const d = Math.min(4.3, V.murmullo[1] - t), kk = k, b1 = t + 4 >= V.murmullo[1] - .5; at(r2DN(t), a => sonMurmulloBecasDN(a, d, .35, 40 + kk, kk === 0, b1)); }
-  at(V.agua, a => sonVasosAguaDN(a, 1)); at(V.volante, a => sonVolanteDN(a, 1)); at(V.cierra, a => sonCompuertaDN(a, 1));
-  motivoTP(E, 'tetera', V.tetera, .45); at(V.juguete, a => { thump(a, .08, 220); barridoJ(a + .15, .4, .5); chucJ(a + .2, .3); chucJ(a + .5, .3); chucJ(a + .8, .3); }); at(V.atasco, a => sonAtascoPeqDN(a, 1));
-  at(V.mira, a => pedalCopiaMN(a, V.decide - V.mira + .2, .2)); at(V.original, a => { notaCopiaSV(40, a, 1.4, .5); pad([40, 47, 52], a, 2.2, .35); });
+  at(V.agua, a => sonVasosAguaDN(a, 1)); at(V.volante, a => sonVolanteDN(a, 1)); at(V.cierra, a => sonCompuertaDN(a, .8));
+  motivoTP(E, 'tetera', V.tetera, .32); at(V.juguete, a => { thump(a, .08, 220); barridoJ(a + .15, .4, .35); chucJ(a + .2, .2); chucJ(a + .5, .2); chucJ(a + .8, .2); }); at(V.atasco, a => sonAtascoPeqDN(a, .6));
+  at(V.mira, a => pedalCopiaMN(a, V.decide - V.mira + .2, .2)); at(V.original, a => { notaCopiaSV(40, a, 1.4, .3); pad([40, 47, 52], a, 2.2, .2); });
   at(V.decide, a => { chapaMN(a, .55); thump(a, .2, 58); }); temaCopiaSV(E, V.tema[0], V.tema[1], { una: true, forma: [0, 1], v: .42, pedal: false }); at(V.tema[0], a => pad([50, 57, 62], a, V.tema[1] - V.tema[0], .45));
   at(V.abre, a => sonCompuertaDN(a, .8, true));
   /* ESPALDA CON ESPALDA. El siete: motor, ruedas y lluvia; el tema de la Copia, bajito; frena. El vestíbulo: el arco (dos), el hilo musical, la megafonía. EL ARCO
      IMPRIME: barrido y cinco Ramiros grises; el acorde de espías; LA PELEA (oscura): golpes dobles, ¡PLAF!; el arco sigue imprimiendo; los rodean: la tensión */
-  at(R.siete[0], a => sonSieteDN(a, R.siete[1] - R.siete[0] + .05, 1)); temaCopiaSV(E, R.tema[0], R.tema[1] - .02, { una: true, v: .34, pedal: false }); at(R.frena, a => frenoJ(a, .6));
+  at(R.siete[0], a => sonSieteDN(a, R.siete[1] - R.siete[0] + .05, .75)); temaCopiaSV(E, R.tema[0], R.tema[1] - .02, { una: true, v: .2, pedal: false }); at(R.frena, a => frenoJ(a, .6));
   R.arco.forEach(t => at(t, a => sonArcoDN(a, 1))); hiloMusicalMN(E, R.hilo[0], R.hilo[1], { v: .45 });
   at(R.imprime, a => { barridoJ(a, 2.8, .9); zumbidoJ(a, 3, 2); }); R.nacen.forEach((t, k) => at(t, a => { chucJ(a, .7); sonNaceDN(a + .05, .75, k + 30); }));
   at(R.espalda, a => spyChord(a, .7, 1.8)); musAccionDN(E, R.accion[0], R.accion[1], { v: .3, oscuro: true, stab: true }); pelea(R, .75);
   R.imprimeMas.forEach((t, k) => at(t, a => { chucJ(a, .45); sonNaceDN(a + .05, .4, k + 40); }));
   at(R.pedal[0], a => pedalCopiaMN(a, R.pedal[1] - R.pedal[0] + .2, .22)); R.pasos.forEach((t, k) => at(t, a => { stepTap(a, .35, 1500 + 120 * (k % 3)); paperFlip(a + .03, .25); }));
-  at(R.pedal[0], a => sonMurmulloGrisDN(a, R.pedal[1] - R.pedal[0], 2.4));
+  at(R.pedal[0], a => sonMurmulloGrisDN(a, R.pedal[1] - R.pedal[0], 1.2));
   /* LOS BECARIOS: el murmullo de tres mil; el ding-dong; «Fase dos»; el murmullo que sube; Blas; SILENCIO; el recuerdo (el tema de Lina, caja de música); la torrija;
      TRES MIL AVIONES; la música épica con coro; ¡crec! en cada ventana; LA LLUVIA ENTRA; las copias se deshacen; la pelea (en mayor); el ascensor */
-  for (let t = B.murmullo[0], k = 0; t < B.murmullo[1] - .3; t += 4, k++) { const d = Math.min(4.3, B.murmullo[1] - t), kk = k, sube = t + d > B.sube && t < B.silencio[0], b1 = t + 4 >= B.murmullo[1] - .3; at(r2DN(t), a => sonMurmulloBecasDN(a, d, sube ? .8 : .55, 60 + kk, kk === 0, b1)); }
-  at(B.ding, a => dingMN(a, .7)); B.blas.forEach(t => at(t, a => motivoBlasMT(a, .32))); at(B.sube, a => rumorMO(a, 3, .5));
-  motivo(E, B.recuerdo[0] + .3, B.recuerdo[1], LINA_T, { v: .45, box: true, bass: true, pad: .3 }); at(B.torrija, a => pad([57, 61, 64, 69], a, 2.2, .5));
+  for (let t = B.murmullo[0], k = 0; t < B.murmullo[1] - .3; t += 4, k++) { const d = Math.min(4.3, B.murmullo[1] - t), kk = k, sube = t + d > B.sube && t < B.silencio[0], b1 = t + 4 >= B.murmullo[1] - .3; at(r2DN(t), a => sonMurmulloBecasDN(a, d, sube ? .55 : .4, 60 + kk, kk === 0, b1)); }
+  at(B.ding, a => dingMN(a, .7)); B.blas.forEach(t => at(t, a => motivoBlasMT(a, .32))); at(B.sube, a => rumorMO(a, 3, .3));
+  motivo(E, B.recuerdo[0] + .3, B.recuerdo[1], LINA_T, { v: .25, box: true, bass: true, pad: .3 }); at(B.torrija, a => pad([57, 61, 64, 69], a, 2.2, .5));
   at(B.aviones[0], a => sonAvionesDN(a, B.aviones[1] - B.aviones[0], 1)); B.pasan.forEach((t, k) => at(t, a => avionSndMN(a, .9 - .08 * k)));
   musAccionDN(E, B.accion[0], B.accion[1], { v: .3, intro: 2, coro: true, coroDesde: B.coro, mayorDesde: B.mayor, pausas: B.pausas, stab: true }); pelea(B, .7);
   B.golpesBecas.forEach((t, k) => { at(r2DN(t - .22), a => sonAireDN(a, .6, 0)); at(t, a => { sonGolpeDN(a, .9, 0, 'becario'); sonPlafDN(a + .03, .6, k + 80); }); });
@@ -574,10 +574,10 @@ function filmEventsDN() {
      folios, las copias en blanco, la compuerta de la bóveda que se abre y los vítores */
   at(J.puertaTejado, a => { rafagaMN(a, 2.4, .9); noiseHit(a, .05, { type: 'bandpass', f: 800, q: 1.5, vol: .06 }); });
   at(J.becarios[0], a => sonPasosMuchosDN(a, J.becarios[1] - J.becarios[0], .45, false, 9)); at(r2DN(J.becarios[0] + 1), a => sonMurmulloBecasDN(a, J.becarios[1] - J.becarios[0] - 1, .3, 90));
-  valsEscanerDN(E, J.vals[0], J.vals[1], .85); J.chucs.forEach(t => at(t, a => chucJ(a, t > J.mira ? .5 + .4 * clamp((t - J.mira) / (J.atasco - J.mira)) : .45)));
-  J.barras.forEach(t => at(t, a => barridoJ(a, 1.2, .45)));
+  valsEscanerDN(E, J.vals[0], J.vals[1], .6); J.chucs.forEach(t => at(t, a => chucJ(a, t > J.mira ? .45 + .4 * clamp((t - J.mira) / (J.atasco - J.mira)) : .35)));
+  J.barras.forEach(t => at(t, a => barridoJ(a, 1.2, .35)));
   at(J.patada, a => sonPatadaDN(a, 1)); at(J.scan[0], a => sonScanDN(a, J.scan[1] - J.scan[0], 1)); at(J.devuelta, a => sonPatadaDN(a, 1, true)); at(J.cae, a => sonCaidaDN(a, 1));
-  at(J.frente[0], a => { sonScanDN(a, J.frente[1] - J.frente[0], 1); sonScanDN(a + .02, J.frente[1] - J.frente[0], .8, true); }); at(J.tension[0], a => pedalCopiaMN(a, J.tension[1] - J.tension[0], .35));
+  at(J.frente[0], a => { sonScanDN(a, J.frente[1] - J.frente[0], 1); sonScanDN(a + .02, J.frente[1] - J.frente[0], .8, true); }); at(J.tension[0], a => pedalCopiaMN(a, J.tension[1] - J.tension[0], .22));
   at(J.espejo, a => { cloth(a - .25, .25, .35); clingJ(a, .45); }); at(J.scanMira[0], a => sonScanDN(a, J.scanMira[1] - J.scanMira[0], 1.1));
   at(J.tiembla[0], a => sonTiemblaDN(a, J.tiembla[1] - J.tiembla[0], 1)); J.cuec.forEach((t, k) => at(t, a => cuecDN(a, .9 - .15 * k, { d: .3 - .03 * k, p: 1 + .04 * k, zz: .35 + .12 * k })));
   at(J.blanco, a => sonBlancoDN(a, 1)); at(J.atasco, a => atascoJ(a, 1.2)); at(J.pfft, a => { pfftJ(a, 1.1); ruidoMN(a + .2, 2.2, { type: 'highpass', f: 2600, vol: .03, vol2: .01, atk: .2, rel: 1 }); tone(200, a + .3, 1.4, .03, 'sawtooth', 55); });
@@ -591,16 +591,16 @@ function filmEventsDN() {
   at(A.cuac, a => cuacDN(a, 1)); at(A.cuac, a => sonResuelveDN(a, a + (A.resuelve - A.cuac), 1)); riffMayorDN(E, A.resuelve, 1);
   /* REJILLA, SOLA: la lluvia al aire y en los paraguas; los pasos de la fila; el ding-dong y el parte de cierre; Blas; el tema de Lina, en menor y lento; la nota de la
      Copia; el siete (llega, abre, se va); LA TORRE SE APAGA, planta a planta; «...Dirección: ninguna.»; el acorde */
-  at(S.ding, a => dingMN(a, .7)); for (let t = S.pasos[0], k = 0; t < S.pasos[1] - .3; t += 3, k++) { const d = Math.min(3.3, S.pasos[1] - t), kk = k, b1 = t + 3 >= S.pasos[1] - .3; at(r2DN(t), a => sonPasosMuchosDN(a, d, .7, true, 120 + kk, kk === 0, b1)); }
-  S.paraguas.forEach(t => at(t, a => lluviaGolpeTN(a, .5))); at(S.blas, a => motivoBlasMT(a, .32));
-  motivo(E, S.tema[0], S.tema[1], LINA_T, { v: .38, box: true, bass: true, pad: .4, minor: true, bpm: 80 }); at(S.invitado, a => notaCopiaSV(52, a, 1.2, .4));
+  at(S.ding, a => dingMN(a, .7)); for (let t = S.pasos[0], k = 0; t < S.pasos[1] - .3; t += 3, k++) { const d = Math.min(3.3, S.pasos[1] - t), kk = k, b1 = t + 3 >= S.pasos[1] - .3; at(r2DN(t), a => sonPasosMuchosDN(a, d, .5, true, 120 + kk, kk === 0, b1)); }
+  S.paraguas.forEach(t => at(t, a => lluviaGolpeTN(a, .35))); at(S.blas, a => motivoBlasMT(a, .32));
+  motivo(E, S.tema[0], S.tema[1], LINA_T, { v: .24, box: true, bass: true, pad: .4, minor: true, bpm: 80 }); at(S.invitado, a => notaCopiaSV(52, a, 1.2, .4));
   at(S.siete, a => { motorJ(a, 2, .7, .5); frenoJ(a + .4, .7); }); at(S.puerta, a => puertaBusJ(a, .7)); at(S.arranca, a => motorJ(a, 2.6, .6, 1));
   S.clacs.forEach((t, k) => at(t, a => sonClacPlantaDN(a, .9 - .04 * k, k))); at(S.apagada, a => { tone(100, a, 1.6, .014, 'sine', 40); noiseHit(a, 1, { type: 'lowpass', f: 300, f2: 60, vol: .05, brown: true }); });
   at(S.final, a => { pad([40, 47, 52, 55], a, 3.6, .55); tri(28, a, 3.2, .5); });
   /* UNA RECETA. La calle de la imprenta: gorriones, martillos, cajas; el tema de Lina en mayor, con flauta; Blas. El bar: su tema; los dos vasos; el boli, el tachón,
      LAS TORRIJAS, la firma y el sello; tres notas; la banda que se calla en el corte. Rejilla vacía: la lluvia; el ding-dong y el parte; «...Nadie.» */
-  gorriones(X.tema[0], X.tema[1], 1.2); X.martillos.forEach((t, k) => at(t, a => sonMartilloDN(a, .8, k))); X.cajas.forEach(t => at(t, a => boxThud(a, .4)));
-  motivo(E, X.tema[0], X.tema[1], LINA_T, { v: .45, box: true, bass: true, pad: .3, flute: .4 }); at(X.blas, a => motivoBlasMT(a, .32));
+  gorriones(X.tema[0], X.tema[1], .8); X.martillos.forEach((t, k) => at(t, a => sonMartilloDN(a, .55, k))); X.cajas.forEach(t => at(t, a => boxThud(a, .4)));
+  motivo(E, X.tema[0], X.tema[1], LINA_T, { v: .3, box: true, bass: true, pad: .3, flute: .4 }); at(X.blas, a => motivoBlasMT(a, .32));
   musTemaBarMQ(E, X.bar[0], X.bar[1], { de: 0, bajoVoz: 1, bajoTodo: 1, calla: [[X.vasos[0] - .05, X.paran[1] + .05, 'stop']], corta: X.bar[1] });
   X.vasos.forEach((t, i) => at(t, a => sonVasoDeslizaMQ(a, X.paran[i] - t, .85))); X.paran.forEach(t => at(t, a => sonVasoParaMQ(a, .8)));
   at(X.boli, a => { noiseHit(a, .25, { type: 'highpass', f: 2600, f2: 5200, vol: .035, atk: .04 }); noiseHit(a + .26, .01, { type: 'bandpass', f: 3000, q: 4, vol: .04 }); });
@@ -655,8 +655,8 @@ const AMB_DN = { room: { cien: .007, titulos: .003, boveda: .012, bar: .007, sie
   viento: { estanque: .003, plaza: .004, camion: .008, calleAlmagre: .004, plazaGris: .005, fuente: .003, tejado: .006, tejadoParado: .007, tejadoYa: .006, folios: .004, salida: .004, cartel: .003 },
   carretera: { camion: .016 }, aire: { camion: .006 },
   gente: { plaza: .005, plazaGris: .006, fuente: .006, folios: .008, boveda: .01, becas: .014, becasLluvia: .01, tejadoYa: .004, imprenta: .005 },
-  agua: { estanque: .011, plaza: .014, plazaGris: .014, fuente: .026, folios: .015, cartel: .007 }, aguaAlta: { estanque: .002, plaza: .004, plazaGris: .004, fuente: .01, folios: .004, cartel: .002 },
-  chorro: { fuente: .006 }, cae: { fuente: .012 },
+  agua: { estanque: .011, plaza: .014, plazaGris: .014, fuente: .018, folios: .015, cartel: .007 }, aguaAlta: { estanque: .002, plaza: .004, plazaGris: .004, fuente: .01, folios: .004, cartel: .002 },
+  chorro: { fuente: .005 }, cae: { fuente: .009 },
   lluSorda: { cien: .006, titulos: .004, siete: .012, vestibulo: .005, becas: .005, cienVacia: .016 }, lluPlast: { siete: .007, becas: .003, cienVacia: .005 },
   lluMedia: { tejado: .007, tejadoParado: .008, tejadoYa: .008, becasLluvia: .012, salida: .011 }, lluClara: { tejado: .0016, tejadoParado: .0018, tejadoYa: .0018, becasLluvia: .003, salida: .0025 },
   humo: { tejadoParado: .002 },

@@ -98,7 +98,7 @@ function rejColaDN(t, v, F) { const sg = v.lado ? 1 : -1, sx = v.lado ? F.cx + 7
 function rejCorroDN(i, n = 12) { const M = REJ_DN.M, cx = (M.rx + M.cx) / 2, a = PI * (i + .5) / n, rx = 170 + (i % 2) * 22, rz = 128 + (i % 3) * 10;
   return [cx + Math.cos(a) * rx, M.z + 6 - Math.sin(a) * rz]; }
 /* dónde esperan las que sobran mientras dura la pelea (a los lados, detrás de las colas) */
-function rejEsperaDN(i) { const F = REJ_DN.F, s = i % 2 ? 1 : -1, r = Math.floor(i / 2); return [s > 0 ? F.cx + 330 + r * 40 : F.rx - 330 - r * 40, F.z + 80 - (r % 3) * 60]; }
+function rejEsperaDN(i) { const F = REJ_DN.F, s = i % 2 ? 1 : -1, r = Math.floor(i / 2); return [s > 0 ? F.cx + 120 + r * 46 : F.rx - 120 - r * 46, F.z + 120 + (r % 2) * 50]; }
 /* el avance a pasos (uno por paso de la música): 0…1 */
 function rejPasosDN(t, P) { let n = 0; for (const p of P) { if (t >= p + .2) n++; else if (t > p) { n += sm((t - p) / .2); break; } else break; } return n / P.length; }
 
@@ -145,7 +145,7 @@ function rejAtaqueDN(put_, t, x, y, z, o) { if (typeof copiaAtaqueDN === 'functi
 function rejRepartoDN(t, A, RC, o = {}) { const P = RC(t), Q = {};
   Q.ramiro = { tipo: 'ramiro', x: P.r[0], z: P.r[1], dir: -1, mira: -1, pose: P.rp, o: { wet: o.mojados ? 1 : 0, cansado: P.cansado ?? 0, ...(P.ro || {}) } };
   Q.copia = { tipo: 'copia', x: P.c[0], z: P.c[1], dir: 1, mira: 1, pose: P.cp, o: { clavel: 1, mojada: o.mojados ? .8 : 0, ...(P.co || {}) } };
-  for (const v of A.V) { if (t < v.ts - .05 || t > v.tn + 3.5) continue; const [x, z, anda] = rejColaDN(t, v, A.F), mira = v.lado ? 'copia' : 'ramiro';
+  for (const v of A.V) { if (t < v.ts - .05) continue; const [x, z, anda] = rejColaDN(t, v, A.F), mira = v.lado ? 'copia' : 'ramiro';
     Q[v.id] = { tipo: 'ataque', x, z, mira, imprime: v.ts, pose: anda ? rejPasoDN(t + v.k * .13, 12) : 'guard', o: o.victima ? o.victima(v, t) : {} }; }
   if (o.extra) o.extra(Q, t);
   return Q; }
@@ -234,21 +234,26 @@ function becaTiemposDN() { if (BECA_T_DN) return BECA_T_DN; const T = rejTiempos
   orden.slice(0, 7).forEach((i, j) => { moja[i] = T.chofs[j] ?? (T.llueve + 1 + j * .4); });
   orden.slice(7).forEach((i, j) => { empuja[i] = T.golpesBecas[j] ?? (B.luchan + .9 + j * 1.3); });
   /* los que bajan por la escalera de la izquierda: N, uno cada `paso` cm, a `vel` cm/s, desde t0; abajo, cada uno va a su sitio alrededor de la pelea */
-  const baja = { t0: B.luchan - .4, n: 26, paso: 46, vel: 300 };
+  const baja = { t0: B.luchan - .4, n: 26, paso: 42, vel: 340, via: [-700, 720] };
   baja.sitio = i => { const M = REJ_DN.M, sd = i % 2 ? 1 : -1, r = Math.floor(i / 2), c = r % 4, f = Math.floor(r / 4);
     return [sd < 0 ? M.rx - 150 - c * 52 - f * 18 : M.cx + 150 + c * 52 + f * 18, M.z + 110 + f * 62 + (hsh(i, 4.4) - .5) * 24]; };
   /* el pasillo hasta el ascensor: los que bajaron se ponen en dos filas, desde la punta del mostrador hasta el fondo */
   const pas = []; for (let k = 0; k < 13; k++) { const u = k / 12, x = lerp(-270, -40, u), z = lerp(620, 1270, u); pas.push([x - 108, z], [x + 108, z]); }
   /* los golpes de la lucha: los de Ramiro y la Copia (fase2) y los empujones de los becarios hasta la lluvia ('agua': ¡CHOF!) */
   const golB = T.fase2.G.concat(Object.entries(empuja).map(([i, te]) => ({ t: te, a: A.pre + 'x' + i, tipo: 'agua' }))).sort((a, b) => a.t - b.t);
-  return BECA_T_DN = { ...T, moja, empuja, baja, pasillo: pas, golB }; }
+  /* las bolas de papel que dejó la pelea de DNREJ (donde cayó cada víctima: su sitio del golpe + lo lejos que sale despedida + lo que rueda) */
+  const LJ = { canto: 90, voladora: 210, giro: 200 }, bolas = A.V.map(v => { const F = REJ_DN.F, sg = v.lado ? 1 : -1, sx = v.lado ? F.cx + 70 : F.rx - 50, tipo = REJ_TIPOS_DN[T.golpesK[v.k] ?? 0] || 'canto';
+    return [sx + sg * ((LJ[tipo] ?? 120) + 18), F.z + (hsh(v.k, 6.1) - .5) * 20, hsh(v.k * 2 + v.lado, 3.3)]; });
+  return BECA_T_DN = { ...T, moja, empuja, baja, pasillo: pas, golB, bolas }; }
 
 /* el becario i de los que bajan: [x, h, z, anda] */
 function becaBajaDN(t, i, Bj) { const E = REJ_DN.ESC, d = Bj.vel * (t - Bj.t0) - i * Bj.paso, Ls = Math.hypot(E.top[1] - E.bot[1], E.top[2] - E.bot[2]);
   if (d <= 0) return [E.top[0] - 20 - Math.min(160, -d * .6), E.top[1], E.top[2] + Math.min(240, -d), 0];
   if (d < Ls) { const u = d / Ls; return [E.top[0], lerp(E.top[1], E.bot[1], u), lerp(E.top[2], E.bot[2], u), 1]; }
-  const S = Bj.sitio(i), d2 = d - Ls, L2 = Math.hypot(S[0] - E.bot[0], S[1] - E.bot[2]); if (d2 >= L2) return [S[0], 0, S[1], 0];
-  const u = d2 / L2; return [lerp(E.bot[0], S[0], u), 0, lerp(E.bot[2], S[1], u), 1]; }
+  /* abajo, por detrás de la punta del mostrador (W): así no pasan por delante de Ramiro y la Copia */
+  const S = Bj.sitio(i), W = Bj.via || [E.bot[0], E.bot[2]], P = [[E.bot[0], E.bot[2]], W, S]; let d2 = d - Ls;
+  for (let k = 1; k < P.length; k++) { const a = P[k - 1], b = P[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d2 < l) { const u = d2 / Math.max(1, l); return [lerp(a[0], b[0], u), 0, lerp(a[1], b[1], u), 1]; } d2 -= l; }
+  return [S[0], 0, S[1], 0]; }
 
 /* EL RECUERDO: un avión de papel rosa que cruza un cielo de Almagre (en una viñeta arriba a la derecha), con «Desde Rejilla, con amor» */
 function becaRecuerdoDN(t, t0, t1) { const a = Math.min(clamp((t - t0) / .4), clamp((t1 - t) / .4)); if (a <= .01) return; const k = H / 1000, w = 560 * k, h = 330 * k, x0 = W - w - 60 * k, y0 = 70 * k, u = clamp((t - t0) / (t1 - t0));
@@ -262,7 +267,7 @@ function becaRecuerdoDN(t, t0, t1) { const a = Math.min(clamp((t - t0) / .4), cl
   ctx.fillStyle = 'rgb(214,176,120)'; ctx.fillRect(x0 + w * .18, y0 + h * .44, 26 * k, h * .4); ctx.beginPath(); ctx.moveTo(x0 + w * .18 - 6 * k, y0 + h * .44); ctx.lineTo(x0 + w * .18 + 13 * k, y0 + h * .34); ctx.lineTo(x0 + w * .18 + 32 * k, y0 + h * .44); ctx.fill();
   /* el avión */
   const px = x0 + lerp(-.1, 1.05, u) * w, py = y0 + h * (.5 - .22 * Math.sin(u * PI)) + Math.sin(u * 9) * 8 * k;
-  if (typeof avionPantMN === 'function') avionPantMN(px, py, 150 * k, -.08 + Math.cos(u * 9) * .06, { col: 2, rumbo: .25, elev: .5 });
+  if (typeof avionPantMN === 'function') { avionPantMN(px, py, 150 * k, -.08 + Math.cos(u * 9) * .06, { col: 2, rumbo: .25, elev: .5 }); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; }   /* (avionPantMN deja puesta la transformación del mundo) */
   else { ctx.fillStyle = 'rgb(250,190,210)'; ctx.beginPath(); ctx.moveTo(px + 70 * k, py); ctx.lineTo(px - 60 * k, py - 26 * k); ctx.lineTo(px - 40 * k, py + 20 * k); ctx.fill(); }
   ctx.globalAlpha = a * clamp((u - .25) / .2); ctx.fillStyle = 'rgb(200,70,120)'; ctx.font = `700 ${Math.round(34 * k)}px "Caveat", cursive`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('Desde Rejilla, con amor', x0 + 24 * k, y0 + 50 * k);
   ctx.restore();
@@ -274,10 +279,10 @@ function sceneBecariosDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
   const C = { corro: rejCamDN(mM + 20, M.z - 40, 2.2, 0, 170, { d: 620, alt: 420 }), general: rejSitio2DN('vestibuloBecas', rejCamDN(0, 1000, .42, 560, 30, { d: 1900, alt: 400 })),
     pisos: rejSitio2DN('vestibuloPisos', rejCamDN(0, 1300, .62, 700, 20, { d: 1700, alt: 500 })),
     pasarela: rejCamDN(-260, 1360, 2.6, 420, 120, { d: 560, alt: 470 }), blas: rejCamDN(B[0] + 30, B[2] - 20, 5.4, B[1] + 34, 130, { d: 380, alt: B[1] + 60 }),
-    becario: rejCamDN(-440, 1302, 6.2, 410, 40, { d: 330, alt: 430 }), becario2: rejCamDN(410, 1302, 6.2, 410, 40, { d: 330, alt: 430 }),
+    becario: rejCamDN(-440, 1302, 6.2, 410, 40, { d: 330, alt: 430 }), becario2: rejCamDN(495, 1302, 6.2, 410, 40, { d: 330, alt: 430, dx: -55 }),
     copias: rejCamDN(mM + 10, M.z - 30, 3.2, 40, 160, { d: 430, alt: 170 }), ventana: rejSitio2DN('vestibuloVentana', rejCamDN(-420, 1500, 1.4, 570, 0, { d: 700, alt: 500 })),
     lucha: rejCamDN(mM + 80, M.z - 20, 1.45, 60, 150, { d: 820, alt: 240 }), ramiro: rejCamDN(M.rx + 6, M.z, 5.2, 30, 60, { d: 340, alt: 280 }),
-    trio: rejCamDN(mM - 44, M.z, 3.8, 30, 80, { d: 380, alt: 300 }), camino: rejCamDN(-150, 920, 1.3, 40, 190, { d: 980, alt: 430, dx: 30 }), aviones: rejCamDN(0, 1300, .74, 640, -10, { d: 1550, alt: 430 }) };
+    trio: rejCamDN(mM - 44, M.z, 3.8, 30, 80, { d: 380, alt: 300 }), camino: rejCamDN(-190, 860, 1.4, 40, 20, { d: 940, alt: 430, dx: 30 }), aviones: rejCamDN(0, 1300, .74, 640, -10, { d: 1550, alt: 430 }) };
   const L = [[S.A, C.corro, 1.04], [S.fase - .2, C.pisos, 1.06], [S.murmullo - .1, C.pasarela, 1.04], [S.p447 - .3, C.blas, 1.03], [S.nada - .2, C.general, 1.03], [S.nadaE + .1, C.pasarela, 1.05],
     [S.fichabamos - .25, C.becario, 1.03], [S.aviones1 - .2, C.becario2, 1.02], [S.torrija - .25, C.blas, 1.04], [S.aviones - .1, C.aviones, 1.08], [av0 + 2.6, C.copias, 1.03], [S.esquinas - .25, C.blas, 1.02],
     [S.ventanas - .1, C.ventana, 1.04], [S.llueve - .1, C.general, 1.03], [T.chofs[1] - .3, C.copias, 1.03], [luchan - .2, C.lucha, 1.03], [luchan + 3.4, C.trio, 1.03], [S.llueve2 - .2, C.ramiro, 1.03],
@@ -308,12 +313,14 @@ function sceneBecariosDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
   const V = rejVestDN(t, { esquinas: clamp(rejPasosDN(t, T.crecs) * 1.05), lluvia: t >= llueve ? 1 : 0, lluvia0: llueve, gris: lerp(.9, .74, sm(seg(t, llueve, luchan + 2))),
     items: put_ => {
       rejBecasDN(put_, t, { sitios, estado: estPas, mira: [mM, M.z], vida, semilla: 3, aviones: avOpts.aviones,
-        hueco: (x, z, i) => (Math.abs(x - B[0]) < 50 && Math.abs(z - B[2]) < 60) || (bajan && x < -700 && z > 200 && z < 960) || BECA_HABLAN_DN(S).some(([bx]) => Math.abs(x - bx) < 70 && z > 1290 && z < 1370) });
+        hueco: (x, z, i) => (Math.abs(x - B[0]) < 50 && Math.abs(z - B[2]) < 60) || (bajan && x < -700 && z > 200 && z < 960) || BECA_HABLAN_DN(S).some(([bx]) => Math.abs(x - bx) < 100 && z > 1290 && z < 1370) });
       if (t >= av0 - .1 && typeof avionesDN === 'function') avionesDN(t, av0, { put_, becarios: { sitios }, n: 520, lanza: 3.2, semilla: 2, hacia: [mM + 200, 160, 760], radio: 520, vuelo: 2.2, fin: 'cae', k: 1.25, posados: t < llueve + 1.2 });
       /* los que bajan */
       /* (en `camino`, se apartan y hacen el pasillo hasta el ascensor) */
       if (bajan) { const L2 = [], pu = sm(seg(t, S.camino - .4, S.camino + 1.1)); for (let i = 0; i < Bj.n; i++) { const p = becaBajaDN(t, i, Bj), q = T.pasillo[i % T.pasillo.length]; L2.push(pu > 0 ? [lerp(p[0], q[0], pu), lerp(p[1], 0, pu), lerp(p[2], q[1], pu)] : [p[0], p[1], p[2]]); }
         rejBecasDN(put_, t, { sitios: L2, semilla: 7, mira: pu > .9 ? [-150] : [mM, M.z], vida: 1, estado: (i, b) => { const p = becaBajaDN(t, i, Bj); return pu > 0 && pu < 1 ? 'andan+caja' : p[3] ? 'empujan+caja' : (i % 3 === 0 ? 'alegres+vida+paraguas' : i % 3 === 1 ? 'empujan+vida+caja' : 'alegres+vida'); } }); }
+      /* las bolas de papel de la primera pelea */
+      if (typeof pelBolaDN === 'function') for (const [bx, bz, h] of T.bolas) put_(bz - .3, () => pelBolaDN(bx, 0, bz, 10, h, 1 + h * 2, 1));
       /* los dos becarios que hablan (en la primera pasarela del fondo, uno a cada lado): con boca */
       if (t >= S.fichabamos - 1 && t < S.aviones1E + .6 && typeof vecTP === 'function') for (const [bx, a, b] of BECA_HABLAN_DN(S)) { const hab = t >= a && t < b - .25 && Math.floor(t * 8) % 2 === 0;
         vecTP(put_, t, 'becario', { talk: hab, happy: t > S.aviones1 && bx > 0, wide: bx < 0 && t < a + 1.2 }, bx, 1300, { y: 380, flip: bx > 0, who: 'nadie', k: 1.22 }); }
@@ -322,14 +329,17 @@ function sceneBecariosDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
       else rejBlasDN(put_, t, blasF, B[0], blasZ, { y: B[1], flip: false, anda: blasPaso > 0 && blasPaso < 1 ? 1 : 0, lleva: t >= S.torrija - .5 && t < av0 + .3 ? 'avion' : null });
       /* los becarios que empujan a las copias del corro hasta la lluvia (uno por golpe de becario) */
       for (const [i, te] of Object.entries(T.empuja)) { const K = rejCorroDN(+i), sg = K[0] < mM ? -1 : 1, u = sm(seg(t, te - 1.6, te - .25)), x = K[0] + sg * lerp(220, 34, u), z = K[1] + lerp(-60, 0, u);
-        if (t > te - 1.8 && t < S.camino - .1) rejBecasDN(put_, t, { sitios: [[x + (t > te ? sg * 30 * sm(seg(t, te, te + .4)) : 0), 0, z]], semilla: 11 + +i, mira: [K[0]], vida: 1, estado: t < te + .5 ? 'empujan+caja' : 'alegres+paraguas' }); }
+        const va = sm(seg(t, te + .35, te + 1.05));
+        if (t > te - 1.8 && t < S.camino - .1) rejBecasDN(put_, t, { sitios: [[x + (t > te ? sg * 30 * sm(seg(t, te, te + .4)) : 0) + sg * 230 * va, 0, z + 150 * va]], semilla: 11 + +i, mira: [K[0]], vida: 1, estado: t < te + .5 ? 'empujan+caja' : 'alegres+paraguas' }); }
       if (typeof peleaDN === 'function') { PL = peleaDN(t, lucha ? golB : [], reparto); peleaDibujaDN(put_, t, PL, { opc: { ramiro: { wet: mojados ? 1 : 0 } } }); }
       else { rejRamDN(put_, t, Ra.x, Ra.z, { flip: true }); rejCopiaDN(put_, t, Ca.x, Ca.z, { flip: false, clavel: 1 }); } },
     color: put_ => { put_(() => {
       if (PL && typeof peleaFxDN === 'function') peleaFxDN(t, PL, { k: 1.1 });
+      /* el ¡CHOF! de cada copia del corro que se deshace con la lluvia */
+      if (typeof onoDN === 'function') for (const [i, m] of Object.entries(T.moja)) if (t >= m && t < m + .9) { const K = rejCorroDN(+i); onoDN('¡CHOF!', t, m, K[0], 40, K[1], { k: .95, col: '#cfe8ff' }); }
       const Cs = PL && PL.de.copia; if (Cs && !Cs.vuela && !Cs.yace && !(Cs.golpe && Cs.golpe.u > 0 && Cs.golpe.u < 1)) rejClavelDN(t, Cs.x, Cs.z, { anda: Ca.anda });
       /* LA BANDADA: tres mil aviones de papel que cruzan el vestíbulo, en color */
-      if (t >= av0 + .4 && t < S.ventanas + 1 && typeof bandadaPantMN === 'function') bandadaPantMN(t, av0 + .4, { n: 3000, dur: 3.0, de: [-.3, .3, .2, 1.05], hacia: [1, -.32], prof: .8, seed: 11, min: 9, max: 170, fin: 4.4 });
+      if (t >= av0 + .4 && t < S.esquinas - .25 && typeof bandadaPantMN === 'function') bandadaPantMN(t, av0 + .4, { n: 3000, dur: 3.0, de: [-.3, .3, .2, 1.05], hacia: [1, -.32], prof: .8, seed: 11, min: 9, max: 170, fin: 4.4 });
       if (t >= S.aviones1 - .1 && t < S.aviones1E + .3) becaRecuerdoDN(t, S.aviones1 - .1, S.aviones1E + .3); }); } });
   postFx(t, rejTonoDN());
   POS.megafonia = H; POS.gris = H; POS.becario = H * .3; }

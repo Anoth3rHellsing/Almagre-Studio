@@ -1,5 +1,5 @@
 /* =====================================================================
-   DR. NO CONSTA · DIRECCIÓN: DOS, LOS TÍTULOS y VECINOS GRISES (agente D)
+   DR. NO CONSTA · DIRECCIÓN: DOS, LOS TÍTULOS (agente D) · EL ESTANQUE y LA PLAZA (agente D2)
    scenePrologoDN (DNPRO): Ciudad Rejilla, jueves 18, las seis: de noche. La Torre y, dentro, la planta 100 (cienMT, en gris): la Copia junto a
      la mesa de Dirección, con el clavel en su vaso y el agave encima de la mesa (en color); Blas, con su cuaderno. «Dirección: dos.»: se abre el
      ascensor (el núcleo de ascensores, a la izquierda de la sala, con su puerta hacia la cámara) y sale DIRECCIÓN DE RESERVA, la Copia otra vez,
@@ -8,15 +8,11 @@
      el clavel?» «El clavel no consta.» La Copia salta, coge el vaso y se va hacia el ascensor, tac, tac; Blas se queda mirando el agave.
    sceneTitulosDN (DNTTL, 10 s): negro; la barra de luz de una fotocopiadora (blanca verdosa) baja por la pantalla y deja detrás una fotocopia:
      «Ramiro Lagos en» y DR. NO CONSTA, con rayas de tóner, borde granulado y un poco torcido; en el golpe llega abajo, destella y se apaga.
-   sceneOchoDN (DNOCHO): Almagre, la Plaza Mayor, jueves a las ocho, con sol (plazaMQ a las 10: no admite menos), el puesto de Carmen. La luz
-     del Gran Escáner cruza el cielo (hazCieloDN). Junto al puesto cae un folio y se levanta una Carmen gris (grisDN nace); habla como la
-     megafonía (sin retrato, arriba); le planta a Carmen una caja de ARCHIVO encima; plastifica los claveles. Ramiro llega con la regadera de la
-     parada: «Una copia no se moja.» ¡CHOF! «...Esta sí.» La copia se queda en un folio arrugado y mojado. Carmen sale de la caja. Plano general:
-     la luz pasa otra vez y de los folios se levantan copias grises por toda la plaza.
+   sceneEstanqueDN (DNEST, agente D2) y sceneOchoDN (DNOCHO, rehecha por D2: la pelea en la plaza): ver sus cabeceras, más abajo.
    Todo es función de t. Los instantes de lo que suena son los de SON_DN (65_musica.js, leídos al dibujar) y, si no está, las mismas cuentas
    desde las marcas. Lo de otros módulos (reservaDN, grisDN, hazCieloDN, ordenPantDN, fichaPantDN, folioDN, cajaArchivoDN, clavelesPlastDN) se
-   llama con guarda y tiene aquí una reserva sencilla. Ayudas: las comunes empiezan por «pro»; las de los títulos, por «tit»; las de las ocho,
-   por «ocho».
+   llama con guarda y tiene aquí una reserva sencilla. Ayudas: las comunes empiezan por «pro»; las de los títulos, por «tit»; las del estanque,
+   por «est»; las de las ocho, por «ocho».
    ===================================================================== */
 /* ---------- ayudas comunes ---------- */
 /* un instante (o una lista) de la tabla de la música, SON_DN[escena][clave], o el de reserva */
@@ -292,8 +288,8 @@ function sceneTitulosDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 
    debajo lo recorta la superficie); ROT: lo recostado que flota dormido; CAM: las cámaras (argumentos de cEnc), probadas a 1280 × 720 */
 const EST_DN = { RAM: [3200, 900], ORILLA: [2860, 700], SALTO: [3060, 760], DESDE: [2150, 572], PASO: 122, TAC: .6, Y_FLOTA: -16, Y_DUERME: -24, ROT: .72, CORRE: 430,
   CLAVEL: { nivel: .8, mustio: .3, lado: 1, petalos: 3, tallo: .8 },
-  CAM: { gen: [3000, 1100, 1.0, -150, 30, 300, -150], orilla: [3030, 800, 2.0, -40, 85, 300, -100], copia: [2905, 700, 4.2, -30, 115, 250, -80], ram: [3195, 900, 5.2, 4, 120, 480, -55],
-    dos: [3030, 790, 3.1, -25, 110, 300, -90], arco: [3000, 2380, 2.2, -100, 70, 900, -130] } };
+  CAM: { gen: [3000, 1100, 1.0, -150, 30, 300, -150], orilla: [3030, 800, 2.0, -40, 85, 300, -100], copia: [2885, 700, 4.2, -30, 115, 450, -80], ram: [3195, 900, 5.2, 4, 120, 480, -55],
+    dos: [3030, 790, 3.1, -25, 110, 300, -90], arco: [3000, 2380, 2.0, -150, 50, 900, -170] }, NIEBLA_ARCO: .5 };
 let EST_T_DN = null;
 /* los instantes: llega (el último tac de la Copia), despierta (el chapoteo: se incorpora), haz/hazFin, grises (la plaza se queda quieta, con las
    campanadas), sale (el chapuzón: sale del agua), pasos (echan a correr) */
@@ -346,12 +342,12 @@ function sceneEstanqueDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
   if (t < T.sale + 2) { const k0 = Math.floor(t / 1.3) * 1.3; ondas.push({ x: rx, z: rz, t0: k0, k: .6 }, { x: rx, z: rz, t0: k0 - .65, k: .5 }); }
   ondas.push({ x: rx, z: rz, t0: T.despierta, k: 1.4 }, { x: rx, z: rz, t0: T.sale, k: 2 }, { x: rx, z: rz, t0: T.sale + .5, k: 1.4 });
   const items = put_ => { estRamiroDN(put_, t, T, S, sit); estCopiaDN(put_, t, T, S, sit); };
-  if (typeof estanqueDN === 'function') estanqueDN(t, { grises: T.grises, ondas, items });
+  if (typeof estanqueDN === 'function') estanqueDN(t, { grises: T.grises, ondas, items, ...(P.n === 'arco' ? { niebla: Q.NIEBLA_ARCO } : {}) });
   else { items(put); flush(); }
   /* LA LUZ DEL ESCÁNER, por encima de los árboles */
   if (t >= T.haz && t < T.hazFin && (P.n === 'cielo' || P.n === 'dos')) { const u = seg(t, T.haz, T.hazFin);
     /* solo en el cielo y lo lejano: recortada por encima de la orilla de allá */
-    const yh = toPx(PJ(CAM.x, 0, 1850))[1]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, W, Math.max(0, yh)); ctx.clip();
+    const yh = toPx(PJ(CAM.x, 0, 1850))[1]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, W, Math.max(0, yh)); ctx.clip(); T0();
     if (typeof hazCieloDN === 'function') hazCieloDN(t, u, { zRef: 2400, ancho: P.n === 'cielo' ? 260 : 150 }); else proHazDN(t, u); ctx.restore(); T0(); }
   postFx(t, typeof SITIOS2_DN !== 'undefined' && SITIOS2_DN.tono ? SITIOS2_DN.tono.estanque : { tone: [250, 242, 240], vig: .42 });
   POS.ramiro = H; POS.copia = H;
@@ -379,11 +375,11 @@ function sceneEstanqueDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
    dónde van Ramiro y la Copia; PR*: el alcalde gris; EXTRAS: las copias grises que llenan la plaza ([id, x, z, flip]); BECAS: los becarios grises
    que cargan cajas al empezar; ROSA: la Rosa gris y los dos becarios (de ROSA0 a sus sitios, junto al costado del camión) */
 const OCHO_DN = { HORA: 10, CAMION: [1650, 900], GANCHO: [512, 86, 790], CHORRO: [40, 150, 930], R0: [-900, 700], R1: [360, 700], REG: [440, 680], C0: [-990, 700], C1: [280, 700],
-  CF: [212, 748], PR0: [860, 660], PR1: [575, 655], ACEL: 240, PASO: 110, RROSA: 1400, RCORRE: 470, CARRIL: 560,
+  CF: [212, 748], PR0: [860, 660], PR1: [575, 655], ACEL: 240, PASO: 110, RROSA: 1400, RCORRE: 470, CARRIL: 560, UROSA: 84,
   EXTRAS: [['carmen', -700, 905, false], ['teo', -400, 1160, false], ['nora', -160, 1360, false], ['ivan', 260, 1380, true], ['mateo', 720, 1010, true], ['lucia', 890, 1160, true],
     ['ines', 1080, 975, true], ['anselmo', 1230, 1110, true], ['tito', -960, 790, false], ['lucia', -1180, 1010, false], ['teo', 2280, 930, true], ['carmen', 2460, 760, true],
     ['nora', -560, 1300, false], ['mateo', 120, 1600, true], ['anselmo', -1350, 880, false], ['ines', 1500, 1280, true]],
-  BECAS: [[700, 1000], [880, 1035], [1060, 985]], ROSA0: 2500, ROSA: { a: [1664, 752], b: [1748, 752], r: [1540, 690], r2: [1590, 610] }, SUBEN: [[-150, -40], [-40, 30]],
+  BECAS: [[700, 1000], [880, 1035], [1060, 985]], ROSA0: 2500, ROSA: { a: [1692, 752], b: [1776, 752], r: [1540, 690], r2: [1590, 610] }, SUBEN: [[-150, -40], [-40, 30]],
   VR: ['teo', 'lucia', 'nora', 'ines', 'anselmo', 'mateo', 'lucia', 'ivan', 'tito', 'carmen', 'teo', 'nora'], VC: ['anselmo', 'mateo', 'ivan', 'tito', 'carmen', 'nora', 'ines', 'teo', 'lucia', 'mateo', 'ivan', 'carmen'] };
 /* una trayectoria por claves [t, x, z] (suave entre una y otra) → [x, z] */
 function ochoClavesDN(K, t) { if (t <= K[0][0]) return [K[0][1], K[0][2]]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const a = K[i - 1], b = K[i], u = sm(seg(t, a[0], b[0])); return [lerp(a[1], b[1], u), lerp(a[2], b[2], u)]; }
@@ -468,8 +464,8 @@ function ochoCamarasDN(P) { const R = P.R, C = P.C, T = P.T, ce = a => cEnc(...a
   return { gen: ce([620, 900, .7, -110, 120, -600, -200]), paso: ce([370, 700, 3.4, -40, 130, 150, -100]), patada: ce([330, 700, 2.2, -40, 125, 50, -110]),
     hace: ce([310, 700, 3.8, -40, 130, 200, -95]), banco: ce([500, 700, 3.2, -45, 130, 150, -110]), chof: ce([505, 690, 4.0, -40, 130, 250, -100]), fuente: ce([205, 760, 3.2, -60, 135, 150, -130]),
     avanza1: ce([450, 650, 1.8, -50, 125, -150, -130]), corre: t => { const x = (R(t)[0] + C(t)[0]) / 2; return cEnc(x + 50, 600, 2.0, -40, 125, -150, -120); },
-    gen2: ce([900, 860, 1.05, -100, 120, -400, -180]), avanza2: t => cEnc(R(t)[0] - 40, 565, 2.6, -40, 125, -100, -110), cajas: ce([1330, 860, 3.2, -175, 130, 250, -200]),
-    rosa: ce([1560, 740, 2.0, -70, 125, 0, -140]), cajaRosa: ce([1706, 864, 6.0, -196, 40, 450, -190]), ramiro: ce([T.xRosa - 20, 700, 4.6, -35, 130, 300, -90]),
+    gen2: ce([900, 860, 1.05, -100, 120, -400, -180]), avanza2: t => cEnc(R(t)[0] - 40, 565, 2.6, -40, 125, -100, -110), cajas: ce([1360, 856, 4.4, -190, 110, 450, -200]),
+    rosa: ce([1560, 740, 2.0, -70, 125, 0, -140]), cajaRosa: ce([OCHO_DN.CAMION[0] + OCHO_DN.UROSA - 30, 864, 6.0, -196, 40, 450, -190]), ramiro: ce([T.xRosa - 20, 700, 4.6, -35, 130, 300, -90]),
     arranca: t => cEnc(lerp(1750, 2250, sm(seg(t, T.arranca, T.arranca + 2.4))), 760, 1.4, -100, 125, -250, -160) }; }
 function sceneOchoDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = DNOCHO, P = ochoPlanDN(), T = P.T, Q = OCHO_DN;
   /* ----- los planos ----- */
@@ -502,8 +498,8 @@ function sceneOchoDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
     if (t < S.patada) Q.BECAS.forEach(([x0, z], i) => { const x = x0 + (t - S.A) * 95; if (x > kx - 280) return; const fr = typeof andarTP === 'function' ? andarTP(t + i * .3, .26) : {};
       proGrisDN(put_, t, 'becario', fr, x, z, { flip: false, lleva: 'caja', cajaO: { tiembla: 1 } }); });
     /* EL CAMIÓN, con la caja de Carmen (asoma la cabeza mientras grita) y, desde que la suben, la de Rosa; los dos becarios, encima, al arrancar */
-    if (typeof camionDN === 'function') camionDN(t, kx + dA, kz2, { put_, anda: vA, recorrido: dA, ...(CJ ? { cajas: rosaEn ? CJ : CJ.concat([[56, -36, 0, 'ANSELMO (ORIGINAL)']]) } : {}),
-      rosa: rosaEn ? { dentro: true } : false, items: (p2, t2, R) => { const p = R.en(-300 + R.desliza, -44);
+    if (typeof camionDN === 'function') camionDN(t, kx + dA, kz2, { put_, anda: vA, recorrido: dA, ...(CJ ? { cajas: rosaEn ? CJ : CJ.concat([[Q.UROSA, -36, 0, 'ANSELMO (ORIGINAL)']]) } : {}),
+      rosa: rosaEn ? { dentro: true, u: Q.UROSA } : false, items: (p2, t2, R) => { const p = R.en(-300 + R.desliza, -44);
         p2(p[2] - 26, () => { if (typeof cajaArchivoDN === 'function') cajaArchivoDN(t, p[0], p[1], p[2], { dentro: true, quien: 'carmen', asoma: win(t, S.cajas - .4, S.cajasE + .5) ? 'cabeza' : 'mano', etiqueta: 'CARMEN (ORIGINAL)', sombra: false }); });
         Q.SUBEN.forEach(([u, w], i) => { if (t < salta(i) + .5) return; const q = R.en(u, w); proGrisDN(p2, t, 'becario', {}, q[0], q[2], { flip: false, y: q[1], shadow: false }); }); } });
     /* LA ROSA GRIS («Este pan no consta.», con la cesta de pan de la de verdad): llega, le corta el paso a Ramiro y se aparta */
@@ -516,7 +512,7 @@ function sceneOchoDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
         if (t < ts) { proGrisDN(put_, t, 'becario', {}, x0, z0, { flip: true, y: hopR }); return; }
         const u = (t - ts) / .5, tg = Rp ? Rp.en(...Q.SUBEN[i]) : [kx + Q.SUBEN[i][0], 118, kz2 + Q.SUBEN[i][1]], x = lerp(x0, tg[0], u), z = lerp(z0, tg[2], u), y = lerp(0, tg[1], u) + Math.sin(u * PI) * 60;
         proGrisDN(put_, t, 'becario', {}, x, z, { flip: false, y, shadow: false }); });
-      if (!rosaEn) { const tgt = Rp ? (() => { const p = Rp.en(56, -36); return [p[0], p[1] + 52, p[2]]; })() : [kx + 56, 170, kz2 - 36];
+      if (!rosaEn) { const tgt = Rp ? (() => { const p = Rp.en(Q.UROSA, -36); return [p[0], p[1] + 52, p[2]]; })() : [kx + Q.UROSA, 170, kz2 - 36];
         const bx = (RQ.a[0] + RQ.b[0]) / 2 + dxR, x = lerp(bx, tgt[0], lev), y = lerp(34 + hopR, tgt[1], lev) + Math.sin(lev * PI) * 46, z = lerp(RQ.a[1] - 2, tgt[2], lev);
         put_(z - 26, () => proCajaDN(t, x, y, z, { dentro: true, quien: 'rosa', etiqueta: 'ROSA MIJARES (ORIGINAL)', sombra: lev <= 0 })); } }
     /* LA CARMEN GRIS del banco: llega a saltitos, habla y ¡CHOF! */

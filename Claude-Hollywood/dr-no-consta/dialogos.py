@@ -123,7 +123,7 @@ SCENES = [
  #   cierra la compuerta. Tequila ha bajado una bandeja con vasos. bunker: el plano · compuerta: la compuerta se cierra · tetera: la Tetera pone
  #   la copiadora de juguete delante del espejo de bolsillo: ¡se atasca! · mira: todos miran a la Copia · decide: «Yo me atasco» · van: Ramiro
  #   y la Copia salen por la compuerta
- ('DNBOVEDA', .8, [R('8:30', 'BÓVEDA DE A.L.M.A.', '#9fd3ff'), P(2.4, 'bunker'),
+ ('DNBOVEDA', .8, [R('8:30', 'BÓVEDA DE A.L.M.A.', '#9fd3ff', 2.0), P(2.4, 'bunker'),
    L('lina', 'Agua para todos. Del manantial. Nada de Rejilla.', 'normal', {}, k='agua'),
    L('beige', 'Compuerta cerrada. Aquí no entra ni una fotocopia.', 'normal', {}, k='compuerta', hold=.4), P(1.0, 'cierra'),
    L('tequila', 'Aquella mañana, Almagre entero bajó a la bóveda. Hasta mi bar.', 'lento', TQ, k='narra1', hold=.4),
