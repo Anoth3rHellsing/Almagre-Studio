@@ -133,7 +133,7 @@ function sceneBovedaDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     vecinos: (tt, P) => [lerp(-540, -250, sm(seg(tt, P.a, P.b))), 900, 2.0, -60, 100, 250, -100], tequila: xcb(600, 560, 6.5, -40, 110, 400, 280, -70),
     rosa: [-240, 600, 5.0, -30, 120, 320, -60], ramiro: [-150, 560, 8, -28, 120, 400, -45], mesa: [10, 600, 3.6, -40, 130, 280, -60],
     jug: [36, 610, 7, -36, 130, 430, -50], mira: [120, 720, 2.2, -50, 130, 100, -100],
-    copia: xcb(170, 560, 8, -32, 120, -100, 400, -45), tetera: xcb(86, 640, 8, -22, 130, 40, 440, -40), corto: xcb(172, 560, 12, -38, 100, -60, 450, -42),
+    copia: xcb(170, 560, 8, -32, 120, 40, 400, -45), tetera: xcb(86, 640, 8, -22, 130, 40, 440, -40), corto: xcb(172, 560, 12, -38, 100, 60, 450, -42),
     van: xcb(-150, 1000, 1.5, -100, 80, -330, 380, -100) };
   const P = bovCorteDN(t, [[S.A, 'gen', 1.05], [S.agua - .45, 'lina', 1.04], [S.compuerta - .3, 'compuerta', 1.05], [S.narra1 - .1, 'vecinos', 1.0], [S.narra1 + 3.9, 'tequila', 1.05],
     [S.obedece - .1, 'rosa', 1.04], [S.sucopia - .1, 'ramiro', 1.03], [S.tetera - .1, 'mesa', 1.03], [T.juguete - .25, 'jug', 1.05], [S.regla2 + 1.6, 'mesa', 1.04],

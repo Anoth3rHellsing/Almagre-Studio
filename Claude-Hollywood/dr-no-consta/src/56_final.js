@@ -2,14 +2,15 @@
    DR. NO CONSTA · REJILLA, SOLA · UNA RECETA · EL CARTEL (agente I2: la segunda versión, el final de la segunda temporada)
    sceneSalidaDN (DNSALIDA): Ciudad Rejilla, 18:00, lloviendo, en gris. LA TORRE (la de «El mañana nunca muere», encendida, desde el pie de la
      plaza): por la puerta salen los becarios en fila, con sus cajas de cartón y sus paraguas negros, hacia la cámara. LA CALLE DE LA PARADA
-     (paradaMT): una fila larga de paraguas y cajas por la acera hasta la marquesina del siete; la megafonía da el parte de cierre. LA COLA de
-     la fila: Blas, con la bandeja y la Reserva en blanco (tumbada, una cartulina), y LA ÚLTIMA, la Copia, con el clavel en su vaso y el agave
+     (salidaRejillaDN de B2; si no está, paradaMT): una fila larga de paraguas y cajas por la acera hasta la marquesina del siete; la megafonía da el parte de cierre. LA COLA de
+     la fila: Blas, con la bandeja en una mano y la Reserva en blanco de pie dentro (una cartulina sin nada impreso), y LA ÚLTIMA, la Copia, con el clavel en su vaso y el agave
      encima de su canto (lo único en color). Blas se da la vuelta: «¿Y usted, se queda?» La Copia, de cerca: «...Me han invitado.» EL SIETE llega,
      frena y abre (la puerta). Corte: LA TORRE ENTERA, el siete lleno (becarios en todas las ventanillas) cruza la plaza y se va; la Torre se
      apaga planta a planta, de arriba abajo, un clac por tramo (SON_DN.DNSALIDA.clacs). «...Dirección: ninguna.» con la Torre a oscuras.
-   sceneEpilogoDN (DNEPI): ALMAGRE, viernes, 9:00, la calle de la imprenta (drawCalleMO, la de «De molde»), a pleno color: el siete aparcado a
-     la derecha; los becarios llevan sus cajas al BAJO LIBRE de al lado de la imprenta (la persiana subida, «SE ALQUILA» tachado) y las apilan
-     (un golpe por caja: SON_DN.DNEPI.cajas); uno, subido a una caja, clava el cartel nuevo (los martillos). Don Próspero: «Hay bajos libres…»;
+   sceneEpilogoDN (DNEPI): ALMAGRE, viernes, 9:00, la calle de la imprenta (imprentaDN de B2: los bajos vacíos que se van ocupando; si no está,
+     drawCalleMO con un bajo pintado aquí), a pleno color: el siete aparcado a la derecha; los becarios llevan sus cajas al bajo de la derecha
+     de la imprenta y las apilan (un golpe por caja: SON_DN.DNEPI.cajas); uno, subido a una caja, martillea (los martillos); otro, en lo alto
+     de una escalera, pinta el cartel «LO QUE QUERÁIS», que se acaba cuando Rosa lo dice. Don Próspero: «Hay bajos libres…»;
      Blas (con su bandeja): «¿Qué construimos?»; Rosa: «Lo que queráis. Aquí se puede.» EL BAR TEQUILA (barMQ, ya casi en color: o.gris .32):
      la Copia en el taburete de la derecha, el clavel y el agave en la barra; Ramiro en el de en medio; Tequila: «¿Qué va a ser?» «Un vaso. Con
      gas.» «...Un vaso. Con gas.»: Tequila salta al otro lado y desliza dos vasos (paran delante de los dos). La Copia saca la orden y la pone en
