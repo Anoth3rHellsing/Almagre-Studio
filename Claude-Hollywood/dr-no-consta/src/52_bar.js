@@ -63,8 +63,8 @@ const fueCopiaDN = (put_, t, x, z, o) => typeof copiaMT === 'function' ? copiaMT
    alturas), GRIS0 encima de la de IVÁN (−40, 56). BARANDA: donde Ramiro saca el sombrero (encima de la rueda de atrás). PALANCA: la Copia, junto
    al freno de mano (P: u 114, w −92). CAJA_R: Ramiro delante de la caja de Rosa (u 56, w −36, encima de la de Anselmo) para abrirla. ROSA: donde
    baja Rosa. Los de la charla, al final: RAM2, COP2 */
-const CAMN_DN = { X: 0, Z: 700, VEL: 650, FILA: -66, RAM: -165, COP: -240, COP_B: [-200, -34], GRIS: -85, BEC1: [-290, -14, 52], BEC2: [-290, 52, 104], GRIS0: [-40, 56, 52],
-  BAR: [-212, -90], PALANCA: [88, -86], CAJA_R: [36, -88], ROSA: [-4, -40], RAM2: [-62, -74], COP2: [70, -84], RUEDA_D: 236 };
+const CAMN_DN = { X: 0, Z: 700, VEL: 650, FILA: -66, RAM: -165, COP: -240, COP_B: [35, -62], GRIS: -60, BEC1: [-290, -14, 52], BEC2: [-290, 52, 104], GRIS0: [-40, 56, 52],
+  BAR: [-212, -90], PALANCA: [86, -86], CAJA_R: [18, -84], ROSA: [-52, -44], RAM2: [-132, -72], COP2: [10, -80], RUEDA_D: 236 };
 let CAMN_T_DN = null;
 /* los instantes (SON_DN.DNCAMION): salta, saltaCopia, golpes [6] (Ramiro pega), golpesCopia, golpesGris (el gris devuelve), charco (la rueda de
    delante entra en el agua), sombrero, chof, palanca, derrape, parada, abre, rosa */
@@ -90,6 +90,13 @@ function camnSombreroDN(t, x, y, z, lleno, vacia, k = 1) { if (z - CAM.z < 20) r
   const w = seg(t, lleno, lleno + .25) * (1 - seg(t, vacia - .1, vacia + .05)); if (w <= .01) return; const p = PJ(x, -(y + 2.5), z), s = PS(z);
   ctx.save(); ctx.fillStyle = `rgba(150,200,240,${.9 * w})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], 13 * s, 3.2 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = `rgba(240,250,255,${.8 * w})`; ctx.fillRect(p[0] - 6 * s, p[1] - 1.4 * s, 5 * s, 1.1 * s);
   /* gotas que rebosan */ for (let i = 0; i < 3; i++) { const u = ((t * 2.2 + i / 3) % 1), q = PJ(x + (i - 1) * 8, -(y - u * 30), z - 1); ctx.fillStyle = `rgba(170,214,246,${.8 * w * (1 - u)})`; ctx.fillRect(q[0] - s, q[1], 2 * s, 3.4 * s); } ctx.restore(); }
+/* LA OLA: una cortina de agua que sube por el costado del camión de y0 a y1 (en x, z) desde t0 y se deshace en gotas */
+function camnOlaDN(t, t0, x, y0, y1, z) { const a = t - t0; if (a < 0 || a > .95 || z - CAM.z < 20) return; const s = PS(z); ctx.save();
+  for (let i = 0; i < 26; i++) { const h = j => hsh(i, j + 40), d = a - h(1) * .18; if (d < 0) continue; const v = clamp(d / .4), up = y0 + (y1 - y0 + 30 * h(2)) * (1 - (1 - v) * (1 - v)) - (d > .4 ? 300 * (d - .4) * (d - .4) : 0);
+    const xx = x + (h(3) - .5) * 70 + (h(4) - .5) * 60 * d, p = PJ(xx, -up, z - h(5) * 10), r = (3 + 4 * h(6)) * s * (1 - .4 * clamp((d - .4) / .5)), al = .85 * (1 - clamp((d - .55) / .4));
+    ctx.fillStyle = i % 4 ? `rgba(160,208,244,${al})` : `rgba(246,251,255,${al})`; ctx.beginPath(); ctx.ellipse(p[0], p[1], r, r * 1.5, 0, 0, TAU); ctx.fill(); }
+  /* la sábana de agua, translúcida */ if (a < .5) { const pa = PJ(x - 40, -y0, z), pb = PJ(x + 40, -y0, z), top = PJ(x, -(y0 + (y1 - y0) * sm(a / .35)), z); ctx.fillStyle = `rgba(200,230,250,${.35 * (1 - a / .5)})`; ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.quadraticCurveTo(top[0] - 30 * s, top[1], top[0], top[1]); ctx.quadraticCurveTo(top[0] + 30 * s, top[1], pb[0], pb[1]); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); }
 /* el agua que vuela del sombrero al gris (un chorro de gotas en arco, de `a` a `b` entre t0 y t1) */
 function camnChorroDN(t, t0, t1, a, b) { if (t < t0 || t > t1 + .12) return; ctx.save(); for (let i = 0; i < 14; i++) { const u = clamp((t - t0) / (t1 - t0) - i * .035); if (u <= 0 || u >= 1) continue;
     const x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u) + Math.sin(u * PI) * 26, z = lerp(a[2], b[2], u); if (z - CAM.z < 20) continue; const p = PJ(x, -y, z), s = PS(z);
@@ -100,23 +107,25 @@ function camnRutasDN(t, T) { const S = DNCAMION, Q = CAMN_DN, F = Q.FILA;
     [T.sombrero + .2, Q.BAR[0], Q.BAR[1], 0], [T.chof - .45, Q.RAM + 10, F, 0], [T.palanca + .05, Q.RAM + 10, F, 0], [T.palanca + .5, Q.RAM + 60, F, 0], [S.abre - .2, Q.RAM + 60, F, 0],
     [S.abre + .4, Q.CAJA_R[0], Q.CAJA_R[1], 0], [T.abre - .3, Q.CAJA_R[0], Q.CAJA_R[1], 0], [T.abre - .05, Q.CAJA_R[0], Q.CAJA_R[1], 26], [T.abre + .3, Q.CAJA_R[0], Q.CAJA_R[1], 26],
     [T.abre + .6, Q.CAJA_R[0] - 8, Q.CAJA_R[1], 0], [T.rosa + .2, Q.CAJA_R[0] - 8, Q.CAJA_R[1], 0], [T.rosa + 1.0, Q.RAM2[0], Q.RAM2[1], 0]]);
-  const cop = fueRutaDN(t, [[T.saltaC, -262, F, 0], [T.saltaC + .5, -262, F, 0], [T.golpes[0] - 1.0, Q.COP, F, 0], [T.golpes[1] + .55, Q.COP, F, 0], [T.golpes[2] - .55, Q.COP_B[0], Q.COP_B[1], 0],
-    [S.deja - .3, Q.COP_B[0], Q.COP_B[1], 0], [S.deja2E + .1, Q.COP_B[0] + 60, Q.COP_B[1], 0], [T.palanca - 1.0, Q.PALANCA[0], Q.PALANCA[1], 0], [S.abre + .2, Q.PALANCA[0], Q.PALANCA[1], 0],
-    [S.abre + 1.0, Q.COP2[0], Q.COP2[1], 0]]);
+  const l0 = T.golpes[1] + .5, l1 = T.golpes[2] - .45;
+  const cop = fueRutaDN(t, [[T.saltaC, -262, F, 0], [T.saltaC + .5, -262, F, 0], [T.golpes[0] - 1.0, Q.COP, F, 0], [l0, Q.COP, F, 0], [l1, Q.COP_B[0], Q.COP_B[1], 0],
+    [S.deja2E + .1, Q.COP_B[0], Q.COP_B[1], 0], [T.palanca - 1.0, Q.PALANCA[0], Q.PALANCA[1], 0], [T.rosa + 1.3, Q.PALANCA[0], Q.PALANCA[1], 0], [T.rosa + 2.2, Q.COP2[0], Q.COP2[1], 0]]);
+  /* EL SALTO DE LA COPIA por encima del gris (de detrás de Ramiro al otro lado del gris: así le pegan los dos, uno por cada lado) */
+  if (t >= l0 && t < l1) { const u = (t - l0) / (l1 - l0); cop.x = lerp(Q.COP, Q.COP_B[0], u); cop.z = lerp(F, Q.COP_B[1], u); cop.y = Math.sin(u * PI) * 96; cop.salto = u; cop.mueve = false; }
   return { ram, cop }; }
 function sceneCamionDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = DNCAMION, T = camnTiemposDN(), Q = CAMN_DN, F = Q.FILA, GL = camnGolpesDN(T);
   const RT = camnRutasDN(t, T), enCaja = t >= T.salta, copEnCaja = t >= T.saltaC;
   const pelea0 = T.golpes[0] - 1.0, pelea1 = T.gris[T.gris.length - 1] + 1.6;
   /* ----- las cámaras (argumentos de cEnc; el camión en x 0: la cámara no se mueve con él, es la calle la que corre) ----- */
   const SC = typeof SITIOS2_DN !== 'undefined' ? SITIOS2_DN.cam : {}, sc = (n, d) => SC[n] || d;
-  const C = { calle: sc('calle', [0, 700, 1.0, -170, 60, -500, -170]), caja: [-150, 660, 2.1, -170, 40, -60, -300], pelea: [-150, 640, 2.9, -165, 40, 60, -300],
-    tres: [-140, 636, 3.9, -150, 50, 160, -280], dos: [-125, 634, 5.0, -150, 70, 260, -260], charco: sc('calleCharco', [0, 700, 1.6, -60, 120, -200, -150]),
-    sombrero: [-205, 620, 4.4, -150, 50, 190, -250], palanca: [70, 626, 4.4, -170, 60, 190, -280], copia: [Q.PALANCA[0] - 6, 614, 6.2, -150, 80, 320, -240],
-    caja_r: [20, 640, 3.4, -200, 40, 140, -300], rosa: [-10, 660, 4.4, -195, 60, 250, -280], ram: [Q.RAM2[0], 626, 6.4, -150, 80, 330, -230], trio: [10, 650, 2.8, -175, 50, 60, -280] };
+  const C = { calle: [-180, 700, 1.3, -150, 30, -300, -200], parada: [-20, 700, 1.45, -170, 40, -250, -230], caja: [-160, 650, 2.6, -150, 10, 0, -360], pelea: [-100, 640, 3.6, -148, 0, 120, -380],
+    tres: [-65, 636, 4.4, -148, 0, 220, -360], dos: [-112, 634, 5.6, -146, 0, 300, -330], charco: [-40, 700, 1.7, -110, 40, -150, -260],
+    sombrero: [-200, 616, 5.0, -150, -10, 250, -330], palanca: [70, 620, 4.8, -165, 0, 240, -340], copia: [Q.PALANCA[0] - 14, 614, 6.2, -150, 20, 330, -300],
+    caja_r: [10, 640, 3.6, -190, 20, 180, -360], rosa: [-60, 650, 5.0, -175, 10, 280, -330], ram: [Q.RAM2[0] + 22, 628, 6.6, -146, 20, 360, -300], trio: [-40, 650, 3.0, -170, 20, 100, -340], cop2: [Q.COP2[0] + 18, 620, 6.2, -150, 20, 330, -300] };
   const P0 = fueCorteDN(t, [[S.A, 'calle', 1.03], [T.salta + .2, 'caja', 1.03], [pelea0 + .3, 'pelea', 1.03], [T.golpes[2] - .5, 'tres', 1.04], [T.golpes[5] - .5, 'pelea', 1.02],
-    [S.deja - .25, 'dos', 1.04], [S.deja2E + .2, 'charco', 1.04], [T.charco + .45, 'sombrero', 1.03], [T.chof - .45, 'dos', 1.03], [T.palanca - .6, 'palanca', 1.04], [T.palanca + .25, 'calle', 1.02],
+    [S.deja - .25, 'dos', 1.04], [S.deja2E + .2, 'charco', 1.04], [T.charco + .45, 'sombrero', 1.03], [T.chof - .45, 'dos', 1.03], [T.palanca - .6, 'palanca', 1.04], [T.palanca + .25, 'parada', 1.02],
     [S.freno2 - .2, 'copia', 1.04], [S.freno2E + .1, 'caja_r', 1.03], [S.tarde - .15, 'rosa', 1.03], [S.llego - .15, 'ram', 1.04], [S.yesta - .15, 'rosa', 1.03], [S.connosotros - .15, 'ram', 1.03],
-    [S.convosotros - .15, 'copia', 1.04], [S.convosotrosE + .1, 'trio', 1.03]]);
+    [S.convosotros - .15, 'cop2', 1.04], [S.convosotrosE + .1, 'trio', 1.03]]);
   camSet(fueCamDN(t, P0, C)); fill('#000');
   /* ----- LA CALLE QUE CORRE y el camión ----- */
   let P = null, R = null, ramMano = null;
@@ -139,7 +148,7 @@ function sceneCamionDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     const becPos = (B, bajaT, impacto) => tt2 => { const drift = impacto != null && tt2 > impacto + .72 ? -Q.VEL * (tt2 - impacto - .72) : 0, u = seg(tt2, bajaT, bajaT + .45);
       const p = en(lerp(B[0], -300, u), lerp(B[1], F - 4, u), B[2] * (1 - u) + Math.sin(u * PI) * 20); return [p[0] + drift, p[1], p[2]]; };
     const Qp = { ramiro: { tipo: 'ramiro', pos: () => en(lu(RT.ram.x), RT.ram.z), mira: 'gris' },
-      copia: { tipo: 'copia', pos: () => en(lu(RT.cop.x), RT.cop.z), mira: tt < T.golpes[1] + .55 ? -1 : 'gris', o: { mojada: .2 } },
+      copia: { tipo: 'copia', pos: () => en(lu(RT.cop.x), RT.cop.z, RT.cop.y), mira: tt < T.golpes[1] + .55 ? -1 : 'gris', o: { mojada: .2 } },
       gris: { tipo: 'ataque', pos: grisPos, mira: 'ramiro', o: { who: 'gris', beak: habG && Math.floor(tt * 9) % 2 ? 1 : 0 } },
       bec1: { tipo: 'gris', vec: 'becario', pos: becPos(Q.BEC1, S.salta + 2.0, T.golpes[0] + T.dC), dir: 1, guardia: false },
       bec2: { tipo: 'gris', vec: 'becario', pos: becPos(Q.BEC2, T.golpes[1] - .9, T.golpes[1] + T.dC), dir: 1, guardia: false } };
@@ -148,7 +157,7 @@ function sceneCamionDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     const ramPel = enCaja && ((tt >= pelea0 && tt < pelea1) || (tt >= T.chof - .6 && tt < T.chof + .9)), copPel = copEnCaja && tt >= pelea0 && tt < pelea1, grisMano = tt >= S.salta + 2.2 && tt < S.salta + 2.65;
     const sin = []; if (!ramPel) sin.push('ramiro'); if (!copPel) sin.push('copia'); if (grisMano) sin.push('gris');
     const sinSomb = tt >= S.deja2E + .1 && tt < T.palanca + 1.4;
-    if (P && typeof peleaDibujaDN === 'function') peleaDibujaDN(pp, tt, P, { sin, opc: { ramiro: sinSomb ? { hat: 0 } : {} } });
+    if (P && typeof peleaDibujaDN === 'function') peleaDibujaDN(pp, tt, P, { sin, opc: { ramiro: sinSomb ? { hat: 0 } : {}, copia: RT.cop.salto != null ? { peonza: RT.cop.salto, flip: false } : {} } });
     if (grisMano && typeof copiaAtaqueDN === 'function') { const g = grisPos(tt); copiaAtaqueDN(pp, tt, g[0], g[1], g[2], { p: 'tuck', flip: true, who: 'gris' }); }
     /* RAMIRO A MANO: aterriza agachado, en guardia; quieto y con ceño en «¡Deja de copiarme!»; en la barandilla con el sombrero fuera; el tirón
        del frenazo; el saltito a la caja de Rosa; de pie en la charla */
@@ -162,6 +171,8 @@ function sceneCamionDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     else if (P && P.de.ramiro) { const s = P.de.ramiro; ramMano = { x: s.x + s.dir * 16, y: s.y + 30, z: s.z - 2 }; }
     /* LA FEDORA EN LA MANO (desde que se la quita hasta que se la pone, después del frenazo) */
     if (sinSomb && ramMano) { const m = ramMano; pp(m.z, () => camnSombreroDN(tt, m.x, m.y, m.z, T.sombrero - .05, T.chof - .02)); }
+    /* LA CORTINA DE AGUA que sube por el costado (la rueda de atrás en el charco) y le llena el sombrero */
+    if (ramMano && tt > T.sombrero - .5 && tt < T.sombrero + .6) { const m = ramMano, piso = RR.suelo; pp(Q.Z - 112, () => camnOlaDN(tt, T.sombrero - .38, m.x, piso - 70, m.y + 10, Q.Z - 116)); }
     /* el agua del sombrero al gris */
     if (P && P.de.gris && ramMano) { const g = P.de.gris; pp(Math.min(ramMano.z, g.z) - 3, () => camnChorroDN(tt, T.chof - .16, T.chof, [ramMano.x, ramMano.y, ramMano.z], [g.x, g.y + 34, g.z])); }
     /* LA COPIA A MANO: aterriza; anda a tacs hacia la palanca; tira; habla; mira a Rosa y a Ramiro */
@@ -171,8 +182,8 @@ function sceneCamionDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
         ...(aterr > 0 && aterr < 1 ? { sy: 1 - .12 * Math.sin(aterr * PI) } : {}), ...(tt >= T.palanca && tt < T.palanca + .7 ? { vibra: 1 - (tt - T.palanca) / .7 } : {}) };
       fueCopiaDN(pp, tt, p[0], p[2], o); }
     /* ROSA: se levanta dentro de su caja (abierta), sale y baja a la caja de carga */
-    if (tt >= T.rosa - .1 && RR.rosa) { const b = RR.rosa.boca, sal = seg(tt, T.rosa, T.rosa + .55), baja = seg(tt, T.rosa + .75, T.rosa + 1.25), ab = en(Q.ROSA[0], Q.ROSA[1]);
-      const x = lerp(b[0], ab[0], sm(baja)), z = lerp(b[2], ab[2], sm(baja)), y = baja > 0 ? lerp(b[1], ab[1], sm(baja)) + Math.sin(baja * PI) * 26 : b[1] - 74 * (1 - sm(sal));
+    if (tt >= T.rosa - .1 && RR.rosa) { const b = RR.rosa.boca, sal = seg(tt, T.rosa, T.rosa + .45), baja = seg(tt, T.rosa + .75, T.rosa + 1.25), ab = en(Q.ROSA[0], Q.ROSA[1]);
+      const x = lerp(b[0], ab[0], sm(baja)), z = lerp(b[2], ab[2], sm(baja)), y = baja > 0 ? lerp(b[1], ab[1], sm(baja)) + Math.sin(baja * PI) * 30 : b[1] - 58 * (1 - sm(sal)) + Math.sin(clamp(sal * 1.4) * PI) * 6;
       const miraC = tt >= S.yesta - .2 && tt < S.connosotros - .2 || tt >= S.convosotros - .1, f = { wide: win(tt, S.yesta - .2, S.yestaE + .4) || win(tt, T.rosa, T.rosa + .6), happy: win(tt, S.llegoE, S.yesta - .3) || win(tt, S.convosotrosE + .2, S.END) };
       fueVecDN(pp, tt, 'rosa', f, x, z, { y, flip: miraC || baja < 1, zs: baja < 1 ? b[2] + 1 : undefined }); }
   }
@@ -185,7 +196,7 @@ function sceneCamionDN(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     const c = corre(T.saltaC - 1.5, T.saltaC, -1160, -430, -262);
     if (c && tt >= T.saltaC - 1.5) fueCopiaDN(put_, tt, c.x, z, { y: c.y, flip: false, ...(c.salta ? { rot: -.5 * Math.sin(c.salta * PI) } : { anda: 1, fase: tt / .16 }) }); }
   let CR = null;
-  if (typeof calleCamionDN === 'function') CR = calleCamionDN(t, { vel: Q.VEL, frena: T.palanca, durFrena: frenaDur, charco: charcoT, ruedas: [-232, 236], items });
+  if (typeof calleCamionDN === 'function') CR = calleCamionDN(t, { vel: Q.VEL, frena: T.palanca, durFrena: frenaDur, charco: charcoT, ruedas: [-232, 236], cerca: t < T.parada, items });
   else { fill('#9a968c'); items(put); flush(); }
   if (P && typeof peleaFxDN === 'function') peleaFxDN(t, P);
   postFx(t, typeof SITIOS2_DN !== 'undefined' && SITIOS2_DN.tono ? SITIOS2_DN.tono.calle : { tone: [255, 248, 236], vig: .36 });

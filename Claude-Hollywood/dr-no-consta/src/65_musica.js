@@ -512,10 +512,10 @@ function filmEventsDN() {
   at(ES.redoble[0], a => { for (let k = 0; k < 8; k++) nsnare(a + k * ACCION_DN.q / 2, (.35 + .08 * k)); nkick(a, .7); });
   /* LA PLAZA: el murmullo de las copias; el camión, al ralentí; las cajas que cargan; la tensión; LA PELEA (música de acción, golpes dobles, ¡PLAF!); el «Una copia
      no se moja.» en silencio; la regadera y ¡CHOF!; se abren paso; la caja de Rosa sube; silencio; el acorde; el camión arranca */
-  at(O.murmullo[0], a => sonMurmulloGrisDN(a, O.murmullo[1] - O.murmullo[0], 1.8)); motor(O.motor[0], O.motor[1], [[O.motor[0], 44], [O.motor[1], 46]], .45, true);
+  at(O.murmullo[0], a => sonMurmulloGrisDN(a, O.murmullo[1] - O.murmullo[0], 1.8)); motor(O.motor[0], O.motor[1], [[O.motor[0], 44], [O.motor[1], 46]], .25, true);
   O.cargan.forEach((t, k) => at(t, a => { boxThud(a, .45); noiseHit(a + .05, .08, { type: 'bandpass', f: 400, q: 1.2, vol: .05 }); }));
   at(O.pedal[0], a => pedalCopiaMN(a, O.pedal[1] - O.pedal[0], .15));
-  musAccionDN(E, O.accion[0], O.accion[1], { v: .45, pausas: O.pausas, stab: true }); pelea(O, 1);
+  musAccionDN(E, O.accion[0], O.accion[1], { v: .3, pausas: O.pausas, stab: true }); pelea(O, .75);
   at(O.regadera, a => sonRegaderaMQ(a, .8)); at(O.riega, a => sonRegaderaMQ(a, .8, true)); at(O.agua[0], a => sonAguaCaeMQ(a, O.agua[1] - O.agua[0], .8));
   at(O.chof, a => sonChofDN(a, 1.1, 0)); O.chofs.forEach((t, k) => at(t, a => { sonChofDN(a, .9, k + 3); splash(a, .5); }));
   at(O.caja, a => { boxThud(a, .8); for (const [f, a2] of [[240, .03], [395, .018]]) tone(f, a + .02, .6, a2, 'sine', f * .98); clacMN(a + .3, .5); });
@@ -525,7 +525,7 @@ function filmEventsDN() {
   motor(C.motor[0], C.motor[1], [[C.motor[0], 50], [r2DN(C.motor[0] + 1.2), 80], [C.marchas[0], 92], [r2DN(C.marchas[0] + .25), 62], [C.marchas[1], 94], [r2DN(C.marchas[1] + .25), 66],
     [C.marchas[2], 92], [r2DN(C.marchas[2] + .25), 68], [C.palanca, 86], [C.derrape[1], 48], [C.parada, 40], [C.motor[1], 36]], 1);
   C.marchas.forEach(t => at(t, a => sonMarchaCamionDN(a, 1))); at(r2DN(C.salta - .3), a => sonSaltoChapaDN(a + .3, 1)); at(r2DN(C.saltaCopia - .3), a => sonSaltoChapaDN(a + .3, .9, true));
-  musAccionDN(E, C.accion[0], C.accion[1], { v: .45, pausas: C.pausas }); pelea(C, 1);
+  musAccionDN(E, C.accion[0], C.accion[1], { v: .3, pausas: C.pausas }); pelea(C, .75);
   C.golpesGris.forEach((t, i) => { at(r2DN(t - .22), a => sonAireDN(a, .7, C.golpesK[i])); at(t, a => { sonGolpeDN(a, .9, C.golpesK[i], 'gris'); quack(a + .12, .3, 260); }); });
   at(C.charco, a => sonCharcoCamionDN(a, 1)); at(C.sombrero, a => { cloth(a, .25, .4); splash(a + .05, .45); }); at(r2DN(C.chof - .3), a => { whoosh(a, .3, .4, 600, 2000); sonChofDN(a + .3, 1.1, 7); });
   at(C.palanca, a => sonFrenoManoDN(a, 1)); at(C.derrape[0], a => sonDerrapeDN(a, C.derrape[1] - C.derrape[0], 1)); at(C.parada, a => { sonParadaCamionDN(a, 1); spyChord(a + .1, .55, 1.6); });
@@ -555,7 +555,7 @@ function filmEventsDN() {
   at(R.siete[0], a => sonSieteDN(a, R.siete[1] - R.siete[0] + .05, 1)); temaCopiaSV(E, R.tema[0], R.tema[1] - .02, { una: true, v: .34, pedal: false }); at(R.frena, a => frenoJ(a, .6));
   R.arco.forEach(t => at(t, a => sonArcoDN(a, 1))); hiloMusicalMN(E, R.hilo[0], R.hilo[1], { v: .45 });
   at(R.imprime, a => { barridoJ(a, 2.8, .9); zumbidoJ(a, 3, 2); }); R.nacen.forEach((t, k) => at(t, a => { chucJ(a, .7); sonNaceDN(a + .05, .75, k + 30); }));
-  at(R.espalda, a => spyChord(a, .7, 1.8)); musAccionDN(E, R.accion[0], R.accion[1], { v: .45, oscuro: true, stab: true }); pelea(R, 1);
+  at(R.espalda, a => spyChord(a, .7, 1.8)); musAccionDN(E, R.accion[0], R.accion[1], { v: .3, oscuro: true, stab: true }); pelea(R, .75);
   R.imprimeMas.forEach((t, k) => at(t, a => { chucJ(a, .45); sonNaceDN(a + .05, .4, k + 40); }));
   at(R.pedal[0], a => pedalCopiaMN(a, R.pedal[1] - R.pedal[0] + .2, .22)); R.pasos.forEach((t, k) => at(t, a => { stepTap(a, .35, 1500 + 120 * (k % 3)); paperFlip(a + .03, .25); }));
   at(R.pedal[0], a => sonMurmulloGrisDN(a, R.pedal[1] - R.pedal[0], 2.4));
@@ -565,7 +565,7 @@ function filmEventsDN() {
   at(B.ding, a => dingMN(a, .7)); B.blas.forEach(t => at(t, a => motivoBlasMT(a, .32))); at(B.sube, a => rumorMO(a, 3, .5));
   motivo(E, B.recuerdo[0] + .3, B.recuerdo[1], LINA_T, { v: .45, box: true, bass: true, pad: .3 }); at(B.torrija, a => pad([57, 61, 64, 69], a, 2.2, .5));
   at(B.aviones[0], a => sonAvionesDN(a, B.aviones[1] - B.aviones[0], 1)); B.pasan.forEach((t, k) => at(t, a => avionSndMN(a, .9 - .08 * k)));
-  musAccionDN(E, B.accion[0], B.accion[1], { v: .45, intro: 2, coro: true, coroDesde: B.coro, mayorDesde: B.mayor, pausas: B.pausas, stab: true }); pelea(B, .95);
+  musAccionDN(E, B.accion[0], B.accion[1], { v: .3, intro: 2, coro: true, coroDesde: B.coro, mayorDesde: B.mayor, pausas: B.pausas, stab: true }); pelea(B, .7);
   B.golpesBecas.forEach((t, k) => { at(r2DN(t - .22), a => sonAireDN(a, .6, 0)); at(t, a => { sonGolpeDN(a, .9, 0, 'becario'); sonPlafDN(a + .03, .6, k + 80); }); });
   B.crecs.forEach((t, k) => at(t, a => sonCrecDN(a, 1 - .04 * k, k))); at(B.llueve, a => sonLluviaEntraDN(a, 1)); B.chofs.forEach((t, k) => at(t, a => sonChofDN(a, .8 - .04 * k, k + 20)));
   at(B.ascensor, a => { tone(1318, a, 1.2, .03, 'sine'); tone(1046, a + .3, 1.2, .026, 'sine'); });

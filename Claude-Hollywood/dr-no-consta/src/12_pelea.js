@@ -86,6 +86,15 @@
        Devuelve R = { suelo (altura del piso de la caja, con el bote), en(u, w) → [x, y, z] (un sitio de la caja: u a lo largo, de R.u0 a R.u1;
          w a lo ancho, de R.w0 a R.w1, negativo hacia cámara), u0, u1, w0, w1, palanca: [x, y, z], rosa: { x, y, z, boca }, yaw, bote }.
        camionPisoDN(t, x, z, o) da el mismo R sin pintar nada (para colocar a los luchadores antes).
+       LA ZONA LIBRE PARA PELEAR: u de −250 a 20, w de −90 a 0 (la carga va al fondo y en las puntas). El borde de la caja mide 8 cm y la
+         barandilla 74 (por encima de Ramiro y de la Copia). Una cámara a ~2 m de alto ve el piso de la caja.
+
+   NOTAS: · Un golpe que empieza antes de que acabe el anterior del mismo luchador espera a su impacto (se acorta la carrera): deja ≥ .6 s
+     entre dos golpes de quien sea. · Dos que se pegan a la vez el uno al otro (con: [...] cruzado) arremeten cada uno la mitad. · La Copia, en
+     un golpe 'giro', enseña el dorso en blanco a media vuelta (es copiaDueloTN). · Si alguien sale despedido fuera del encuadre, su bola de
+     papel queda donde cae: elige `lejos` según el plano.
+   COSTE (Chromium sin GPU, 1280×720, medido aislado): la pelea con 2 luchadores y 8 copias grises ≈ 1,5–2,5 ms; 300 becarios ≈ 2–2,4 ms (con
+     paraguas y caja, igual: van en el mismo lienzo); 320 aviones ≈ 1,5–2 ms; el camión cargado ≈ 1,3 ms. peleaDN solo, < 0,05 ms.
        Ej.: camionDN(t, 0, 900, { put_, anda: 600, rosa: { abre: S.abre }, frena: S.freno, palanca: seg(t, S.freno - .3, S.freno),
               items: (put_, t, R) => { P = peleaDN(t, G, { ramiro: { pos: () => R.en(-150, -30) }, copia: { pos: () => R.en(-70, -30) },
                 gris1: { pos: () => R.en(-10, -30), dir: -1 } }); peleaDibujaDN(put_, t, P); } })
