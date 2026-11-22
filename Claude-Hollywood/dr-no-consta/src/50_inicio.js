@@ -165,7 +165,7 @@ function proCienDN(t, S, T) { const Q = PRO_DN, V = DNV.CIEN, M = CLB.MESA, top 
   const C = { sala: cEncXCB(250, 700, 1.32, -80, 70, 150, -120, -140), copia: cEncXCB(cx - 45, cz, 6.4, -30, 150, cx - 60, 220, -52),
     asc: cEncXCB(Q.ASC.puerta + 40, Q.ASC.z0, 2.3, -100, 50, Q.ASC.puerta + 120, 260, -110), blas: cEncXCB(bx - 40, bz, 5.2, -30, 150, bx - 70, 200, -55),
     dos: cEncXCB((rx + cx) / 2, (rz + cz) / 2, 4.6, -30, 150, (rx + cx) / 2, 200, -60), resC: cEncXCB(rx - 10, rz, 9.6, -28, 190, rx + 30, 340, -42), copC: cEncXCB(cx + 10, cz, 9.6, -28, 190, cx - 30, 348, -42),
-    mesa: cEncXCB((rx + cx) / 2, 636, 3.9, -50, 150, (rx + cx) / 2, 230, -85), vaso: cEncXCB(vx, vz, 12, -84, 120, vx - 10, 420, -92), tres: cEncXCB((rx + bx) / 2, 640, 3.3, -40, 140, (rx + bx) / 2, 180, -70), lejos: cEncXCB(390, 660, 2.6, -40, 130, 390, 120, -80),
+    mesa: cEncXCB(410, 636, 4.2, -50, 150, 410, 230, -85), vaso: cEncXCB(vx, vz, 12, -84, 120, vx - 10, 420, -92), tres: cEncXCB((rx + bx) / 2, 640, 3.3, -40, 140, (rx + bx) / 2, 180, -70), lejos: cEncXCB(390, 660, 2.6, -40, 130, 390, 120, -80),
     resE: cEncXCB(Q.ESPERA[0] - 10, Q.ESPERA[1], 8.4, -28, 190, Q.ESPERA[0] + 30, 380, -42), ascF: cEncXCB(Q.ASC.puerta, Q.ASC.z0, 4.2, -70, 110, Q.ASC.puerta + 30, 360, -80) };
   const P = proCorteDN(t, [[S.A, 'sala', 1.04], [S.dos - .2, 'copia', 1.03], [S.entra - .1, 'asc', 1.03], [S.p445 - .14, 'blas', 1.02], [S.reserva - .1, 'lejos', 1.04],
     [S.eco1 - .14, 'resE', 1.03], [S.mesa - .1, 'mesa', 1.03], [S.efecto - .12, 'dos', 1.02], [S.porque - .14, 'copC', 1.03], [S.eco2 - .14, 'resC', 1.03], [S.regla - .14, 'dos', 1.03],
