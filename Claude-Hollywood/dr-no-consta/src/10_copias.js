@@ -22,7 +22,7 @@
        nace: t0: cae un folio planeando (.55 s) y de él se levanta la copia (.8 s) con un barrido de luz de escáner; antes de t0 no está
        moja: t0: el agua la empapa: la tinta le chorrea hacia abajo, se escurre y en 1 s queda un folio arrugado y mojado con su mancha
        blanco: t0: se queda en blanco (.35 s), se dobla en un folio (.2 s) que cae planeando (1,7 s) y se queda en el suelo
-       lleva: 'caja' (una caja de ARCHIVO delante, a la altura de las manos; cajaO: sus opciones) · plastifica (0…1): adelanta una funda de
+       lleva: 'caja' (una caja de ARCHIVO de cartón, a su medida, delante y a la altura de las manos; cajaO: { tiembla: 0…1 }: alguien dentro) · plastifica (0…1): adelanta una funda de
          plastificar, la baja sobre lo que tiene delante (plastAlto: a qué altura, en cm) y la sella con una raya de luz
      Devuelve { x, y, cabeza, mano, folio, estado } (cabeza, mano y folio en [x, y, z] de mundo; folio, dónde queda el folio o null; estado:
      'antes' | 'nace' | 'de pie' | 'moja' | 'blanco' | 'folio').

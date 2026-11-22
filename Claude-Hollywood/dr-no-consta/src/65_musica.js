@@ -64,7 +64,7 @@ function sonScanDN(at, dur = .7, v = 1, baja = false) { escanerTN(at, .6 * v, du
 function sonNaceDN(at, v = 1, k = 0) { const p = 1 + .1 * (hsh(k, 101) - .5);
   for (let j = 0; j < 5; j++) noiseHit(at + j * .08 + .015 * hsh(j, k + 103), .05, { type: 'bandpass', f: (1100 + 500 * hsh(j, k + 105)) * p, q: 1.2, vol: .03 * v * (1 - j * .12), atk: .015 });
   noiseHit(at + .42, .012, { type: 'highpass', f: 3500, vol: .025 * v }); tone(240 * p, at + .42, .05, .015 * v, 'sine', 160);
-  noiseHit(at + .45, .5, { type: 'bandpass', f: 1500 * p, f2: 4600 * p, q: 1.6, vol: .045 * v, atk: .32 }); planoSV(620 * p, at + .45, .45, .0035 * v, 'sine').frequency.exponentialRampToValueAtTime(1900 * p, at + .9);
+  noiseHit(at + .45, .5, { type: 'bandpass', f: 1500 * p, f2: 4600 * p, q: 1.6, vol: .045 * v, atk: .32 }); { const w = planoSV(620 * p, at + .45, .45, .0035 * v, 'sine'); w.frequency.setValueAtTime(620 * p, at + .45); w.frequency.exponentialRampToValueAtTime(1900 * p, at + .9); }
   for (let j = 0; j < 6; j++) noiseHit(at + .5 + j * .07, .02, { type: 'highpass', f: 4200 + 1500 * hsh(j, k + 107), vol: .014 * v }); }
 /* ¡CHOF!: el agua da en la copia de papel; la tinta le corre (un siseo que baja) y en un segundo cae el folio mojado */
 function sonChofDN(at, v = 1, k = 0) { const p = 1 + .12 * (hsh(k, 111) - .5);
@@ -83,7 +83,7 @@ function sonFoliosDN(at, dur, v = 1) { ruidoMN(at, dur, { type: 'bandpass', f: 1
     d += .035 + .09 * hsh(k, 137); } }
 /* la plaza llena de copias: un murmullo de bocina, lejos («no consta», «no consta»…): golpes de tres letras cuadradas por un altavoz */
 function sonMurmulloGrisDN(at, dur, v = 1) { const ac = AU.ac, bp = ac.createBiquadFilter(), hp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1250; bp.Q.value = 1.1; hp.type = 'highpass'; hp.frequency.value = 380; bp.connect(hp); hp.connect(lejosSonDN(2200));
-  for (let d = .2, k = 0; d < dur - .4; k++) { const f = 250 + 90 * hsh(k, 141), n = 3 + Math.floor(hsh(k, 143) * 3); for (let j = 0; j < n; j++) planoSV(f * (1 + .06 * (hsh(j, k + 145) - .5)), at + d + j * .085, .05, .006 * v, 'square', bp); d += .7 + 1.1 * hsh(k, 147); } }
+  for (let d = .2, k = 0; d < dur - .4; k++) { const f = 250 + 90 * hsh(k, 141), n = 3 + Math.floor(hsh(k, 143) * 3); for (let j = 0; j < n; j++) planoSV(f * (1 + .06 * (hsh(j, k + 145) - .5)), at + d + j * .085, .05, .02 * v, 'square', bp); d += .7 + 1.1 * hsh(k, 147); } }
 /* la caja de ARCHIVO: el cartón que se dobla y la tapa que cae (o, con abre, las solapas que se abren de un empujón) */
 function sonCajaDN(at, v = 1, abre = false) { if (abre) { noiseHit(at, .14, { type: 'bandpass', f: 900, f2: 1600, q: 1.2, vol: .09 * v, atk: .02 }); thump(at + .02, .1 * v, 180); noiseHit(at + .1, .06, { type: 'bandpass', f: 600, q: 1.4, vol: .06 * v }); creak(at + .05, .25 * v); return; }
   whoosh(at - .35, .3, .25 * v, 700, 1500); noiseHit(at, .08, { type: 'bandpass', f: 700, q: 1.6, vol: .12 * v }); thump(at, .22 * v, 150); noiseHit(at + .03, .12, { type: 'bandpass', f: 1500, f2: 900, q: 1, vol: .04 * v }); }
@@ -123,7 +123,7 @@ function cuacDN(at, v = 1) { const ac = AU.ac, d = .5, x = at + .2;
   const o = ac.createOscillator(), g2 = ac.createGain(), bp2 = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(250, at + .08); o.frequency.linearRampToValueAtTime(300, x); o.frequency.linearRampToValueAtTime(234, at + d);
   bp2.type = 'bandpass'; bp2.frequency.setValueAtTime(900, at + .08); bp2.frequency.linearRampToValueAtTime(1100, x); bp2.Q.value = 3; g2.gain.value = 0; g2.gain.setValueAtTime(0, at + .08); g2.gain.linearRampToValueAtTime(.075 * v, x); g2.gain.setValueAtTime(.075 * v, at + d - .12); g2.gain.setTargetAtTime(0, at + d - .1, .035);
   o.connect(bp2); bp2.connect(g2); g2.connect(AU.bS); o.start(at + .08); o.stop(at + d + .25);
-  const z = tone(50, at, .3, .022 * v, 'sawtooth', null, AU.bS); z.frequency.setValueAtTime(50, at); }
+  tone(50, at, .3, .022 * v, 'sawtooth', null, AU.bS); }
 /* el temblor de la cartulina atascada (dur): el plástico que castañetea contra sí mismo, cada vez más flojo */
 function sonTiemblaDN(at, dur, v = 1) { for (let d = 0, k = 0; d < dur - .05; k++) { const u = d / dur, w = v * (1 - .55 * u); noiseHit(at + d, .02, { type: 'bandpass', f: 3000 + 1300 * hsh(k, 161), q: 6, vol: .022 * w }); if (k % 4 === 0) tone(1650 + 200 * hsh(k, 163), at + d, .03, .006 * w, 'triangle', 2300);
   d += .05 + .035 * hsh(k, 165); } }
