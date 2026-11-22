@@ -52,10 +52,10 @@ function busObjAV(nombre0) { const capa = MUS_AV.capa || '', kc = CAPA_AV[capa] 
   if (nombre === 'bocina') { const hp = bq('highpass', 380, .7), pk = bq('peaking', 1500, 1, 5), lp = bq('lowpass', 3600, .8); cadena(en, hp, pk, lp, sal); sal.gain.value = .9; sal.connect(AU.mus); return o; }
   if (nombre === 'lejos') { const lp = bq('lowpass', 1100, .6); cadena(en, lp, sal); sal.gain.value = .7; sal.connect(AU.amb); return o; }
   if (nombre === 'sepia') { const hp = bq('highpass', 300, .6), lp = bq('lowpass', 2500, .8), ws = ac.createWaveShaper(), dl = ac.createDelay(.05), l = ac.createOscillator(), lg = ac.createGain(), l2 = ac.createOscillator(), lg2 = ac.createGain();
-    ws.curve = curvaAV('escalones16', x => Math.round(x * 8) / 8); dl.delayTime.value = .012; l.frequency.value = .9; lg.gain.value = .0026; l.connect(lg); lg.connect(dl.delayTime); l2.frequency.value = 7.3; lg2.gain.value = .0004; l2.connect(lg2); lg2.connect(dl.delayTime); l.start(); l2.start();
-    cadena(en, hp, ws, lp, dl, sal); sal.gain.value = .8; sal.connect(AU.mus); o.lfo = [l, l2]; return o; }
-  if (nombre === 'sepiaVoz') { const hp = bq('highpass', 320, .6), lp = bq('lowpass', 2600, .8), ws = ac.createWaveShaper(); ws.curve = curvaAV('escalones16', x => Math.round(x * 8) / 8); cadena(en, hp, ws, lp, sal); sal.gain.value = 1; sal.connect(AU.voz); return o; }
-  if (nombre === 'gris') { const pre = ac.createGain(), ws = ac.createWaveShaper(), lp = bq('lowpass', 3400, .7); pre.gain.value = 3.2; ws.curve = curvaAV('escalones9', x => Math.round(x * 4) / 4); cadena(en, pre, ws, lp, sal); sal.gain.value = .28; sal.connect(AU.mus); return o; }
+    const pre = ac.createGain(); pre.gain.value = 6; ws.curve = curvaAV('escalones16', x => Math.round(x * 8) / 8); dl.delayTime.value = .012; l.frequency.value = .9; lg.gain.value = .0026; l.connect(lg); lg.connect(dl.delayTime); l2.frequency.value = 7.3; lg2.gain.value = .0004; l2.connect(lg2); lg2.connect(dl.delayTime); l.start(); l2.start();
+    cadena(en, hp, pre, ws, lp, dl, sal); sal.gain.value = .8 / 6; sal.connect(AU.mus); o.lfo = [l, l2]; return o; }
+  if (nombre === 'sepiaVoz') { const hp = bq('highpass', 320, .6), lp = bq('lowpass', 2600, .8), pre = ac.createGain(), ws = ac.createWaveShaper(); pre.gain.value = 7; ws.curve = curvaAV('escalones16', x => Math.round(x * 8) / 8); cadena(en, hp, pre, ws, lp, sal); sal.gain.value = 1 / 7; sal.connect(AU.voz); return o; }
+  if (nombre === 'gris') { const pre = ac.createGain(), ws = ac.createWaveShaper(), lp = bq('lowpass', 3400, .7); pre.gain.value = 9; ws.curve = curvaAV('escalones9', x => Math.round(x * 4) / 4); cadena(en, pre, ws, lp, sal); sal.gain.value = .1; sal.connect(AU.mus); return o; }   /* como busGris del juego, con más ganancia antes: nuestras notas son más bajas y caían todas en el escalón cero */
   if (nombre === 'radio') { const hp = bq('highpass', 450, .7), pk = bq('peaking', 1700, 1.2, 6), lp = bq('lowpass', 4200, .8), ws = ac.createWaveShaper(); ws.curve = curvaAV('tanh2', x => Math.tanh(2 * x) / Math.tanh(2)); cadena(en, hp, pk, ws, lp, sal); sal.gain.value = .8; sal.connect(AU.mus); return o; }
   if (nombre === 'alarma') { const lp = bq('lowpass', 12000, .6), hp = bq('highpass', 60, .6); cadena(en, hp, lp, sal); sal.gain.value = 1; sal.connect(AU.sfx); const s = ac.createGain(); s.gain.value = 0; lp.connect(s); s.connect(M.salaIn || AU.rev); o.lp = lp; o.eco = s;
     o.sal = { disconnect: () => { try { sal.disconnect(); } catch (e) { } try { s.disconnect(); } catch (e) { } } }; o.g = sal; return o; }
@@ -195,7 +195,7 @@ function timbreTelefonoAV(at, v = 1, corto = false) { const ac = AU.ac; for (con
 /* un cajón de archivador metálico: 'cierra' (corre por sus rodillos y da el golpe, con su chapa y el pestillo) · 'abre' (despacio, chirriando) */
 function cajonAV(at, v = 1, tipo = 'cierra', k = 0) { const p = 1 + .1 * (hsh(k, 401) - .5);
   if (tipo === 'abre') { ruidoMN(at, 1.1, { type: 'bandpass', f: 700 * p, f2: 520 * p, q: 1.2, vol: .03 * v, atk: .2, rel: .3 }); for (let j = 0; j < 9; j++) noiseHit(at + .1 + j * .11, .02, { type: 'bandpass', f: 1600, q: 3, vol: .02 * v }); creak(at + .2, .5 * v); thump(at + 1.15, .1 * v, 150); tone(612 * p, at + 1.15, .4, .008 * v, 'sine', 600 * p); return; }
-  ruidoMN(at - .32, .34, { type: 'bandpass', f: 800 * p, f2: 1200 * p, q: 1.1, vol: .04 * v, atk: .1, rel: .04 }); for (let j = 0; j < 5; j++) noiseHit(at - .3 + j * .06, .015, { type: 'bandpass', f: 1800, q: 3, vol: .02 * v });
+  ruidoMN(Math.max(0, at - .32), .34, { type: 'bandpass', f: 800 * p, f2: 1200 * p, q: 1.1, vol: .04 * v, atk: .1, rel: .04 }); for (let j = 0; j < 5; j++) noiseHit(Math.max(0, at - .3) + j * .06, .015, { type: 'bandpass', f: 1800, q: 3, vol: .02 * v });
   thump(at, .5 * v, 120 * p); noiseHit(at, .06, { type: 'bandpass', f: 900, q: 1.3, vol: .14 * v }); for (const [f, a, d] of [[383, .035, .7], [611, .022, .5], [1021, .012, .35], [1597, .006, .2]]) tone(f * p, at, d, a * v, 'sine', f * p * .99);
   noiseHit(at + .09, .012, { type: 'bandpass', f: 3000, q: 4, vol: .05 * v }); }
 /* EL «CUEC» DE LA COPIA 3: más seco y más duro que el de la Copia. Una cuadrada que cae (sin cuerpo), raspada a 70 Hz, y el tóner (un grano de ruido
@@ -235,18 +235,18 @@ function enciendeNieblaAV(at, v = 1) { thump(at, .4 * v, 70); noiseHit(at, .05, 
   for (let j = 0; j < 6; j++) noiseHit(at + .1 + j * .07, .02, { type: 'highpass', f: 4000, vol: .03 * v }); tone(2350, at + .3, 1.2, .004 * v, 'sine', 2400); }
 /* LA VOZ POR UN MEGÁFONO DE CONO (Beige): la cuadrada por la bocina pequeña: estrecha, apretada y con su eco corto */
 function megafonoAV(at, b, v = 1) { const ac = AU.ac, bp = ac.createBiquadFilter(), hp = ac.createBiquadFilter(), ws = ac.createWaveShaper(), g = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1550; bp.Q.value = 1.5; hp.type = 'highpass'; hp.frequency.value = 600;
-  ws.curve = curvaAV('tanh4', x => Math.tanh(4 * x) / Math.tanh(4)); g.gain.value = .9; ws.connect(bp); bp.connect(hp); hp.connect(g); g.connect(AU.bV);
-  const d = b.dur * 1.2; for (const [dt, w] of [[0, 1], [.09, .3], [.19, .12]]) { const os = ac.createOscillator(), gg = ac.createGain(), a0 = at + dt, pk = b.vol * 3.6 * v * w; oscW(os, 'square'); os.frequency.setValueAtTime(b.f, a0);
+  ws.curve = curvaAV('tanh4', x => Math.tanh(4 * x) / Math.tanh(4)); g.gain.value = .085 * v; ws.connect(bp); bp.connect(hp); hp.connect(g); g.connect(AU.bV);   /* la saturación normaliza: el nivel lo pone g */
+  const d = b.dur * 1.2; for (const [dt, w] of [[0, 1], [.09, .3], [.19, .12]]) { const os = ac.createOscillator(), gg = ac.createGain(), a0 = at + dt, pk = b.vol * 3.6 * w; oscW(os, 'square'); os.frequency.setValueAtTime(b.f, a0);
     gg.gain.value = 0; gg.gain.setValueAtTime(0, a0); gg.gain.linearRampToValueAtTime(pk, a0 + .004); gg.gain.setValueAtTime(pk, a0 + d * .7); gg.gain.linearRampToValueAtTime(0, a0 + d); os.connect(gg); gg.connect(ws); os.start(a0); os.stop(a0 + d + .02); } }
 /* LA VOZ EN EL RECUERDO (Severino, en el píxel antiguo): el bleep por el bus sepia (estrecho, un bit menos y la cinta que tiembla) */
 function vozSepiaAV(at, b, v = 1) { const ac = AU.ac, os = ac.createOscillator(), g = ac.createGain(), d = b.dur; oscW(os, 'pulse'); os.frequency.setValueAtTime(b.f * .97, at); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(b.vol * 1.6 * v, at + .004); g.gain.setValueAtTime(b.vol * 1.6 * v, at + d * .7); g.gain.linearRampToValueAtTime(0, at + d);
   os.connect(g); g.connect(busAV('sepiaVoz')); os.start(at); os.stop(at + d + .02); }
 /* el ¡FUUUSH! del Barón a toda potencia (el sensor salta, el motor arranca de golpe, la gabardina se hincha) y el aire que no para (dur) */
 function fushAV(at, dur = 6, v = 1) { noiseHit(at, .012, { type: 'bandpass', f: 2600, q: 3, vol: .06 * v }); tone(1900, at, .05, .01 * v, 'square');
-  const m = planoSV(90, at + .05, dur, .02 * v, 'sawtooth'); m.frequency.setValueAtTime(70, at + .05); m.frequency.exponentialRampToValueAtTime(260, at + .8); m.frequency.setValueAtTime(260, at + dur - .6); m.frequency.exponentialRampToValueAtTime(120, at + dur);
+  const m = planoSV(90, at + .05, dur, .011 * v, 'sawtooth'); m.frequency.setValueAtTime(70, at + .05); m.frequency.exponentialRampToValueAtTime(260, at + .8); m.frequency.setValueAtTime(260, at + dur - .6); m.frequency.exponentialRampToValueAtTime(120, at + dur);
   noiseHit(at + .04, .9, { type: 'bandpass', f: 300, f2: 2600, q: .7, vol: .2 * v, atk: .08 }); noiseHit(at + .05, .5, { type: 'lowpass', f: 700, vol: .18 * v, brown: true });
   ruidoMN(at + .3, dur, { type: 'bandpass', f: 1600, f2: 1100, q: .5, vol: .045 * v, vol2: .03 * v, atk: .3, rel: .8 }); ruidoMN(at + .3, dur, { type: 'lowpass', f: 420, vol: .035 * v, brown: true, atk: .3, rel: .8 });
-  thump(at + .32, .5 * v, 70); cloth(at + .3, .6, 1.2 * v); for (let k = 0; k < Math.floor(dur / .23); k++) cloth(at + .9 + k * .23 + .04 * hsh(k, 415), .16, .5 * v * (1 - k / (dur / .23) * .5)); }
+  thump(at + .32, .5 * v, 70); cloth(at + .3, .6, 1.2 * v); for (let k = 0; k < Math.floor(dur / .23); k++) cloth(at + .9 + k * .23 + .04 * hsh(k, 415), .16, .22 * v * (1 - k / (dur / .23) * .5)); }
 /* la llave de paso de latón: la vuelta entera (dur): chirridos del vástago, la tubería que gime y la presión que sube */
 function llaveLatonAV(at, dur = 4, v = 1) { for (let k = 0; k < 5; k++) sonLlaveFuenteDN(at + k * dur / 5, .8 * v); const s = planoSV(48, at, dur, .016 * v, 'sawtooth'); s.frequency.setValueAtTime(42, at); s.frequency.linearRampToValueAtTime(78, at + dur);
   ruidoMN(at + .4, dur - .4, { type: 'lowpass', f: 180, f2: 900, brown: true, vol: .02 * v, vol2: .07 * v, atk: .5, rel: .05 }); for (let k = 0; k < 6; k++) noiseHit(at + 1 + k * .45, .25, { type: 'bandpass', f: 220 + 40 * k, q: 3, vol: .02 * v, brown: true }); }
@@ -500,11 +500,11 @@ function musProAV(E, at) { const X = SON_AV.AVPRO, P = AVPRO;
    de espías; cada letra de ALTA VOZ se enciende con una nota del riff de Ramiro (mi · sol · la · si · do# · si · la); EL GOLPE; la firma y la gota */
 function musTtlAV(E, at) { const X = SON_AV.AVTTL, dest = () => busAV('bocina'), dCaos = X.ordena - X.caos[0], obj = [52, 59, 63, 66, 67, 71, 78];
   at(X.caos[0], a => { const ac = AU.ac, g = ac.createGain(), dd = dest(), fin = X.titulo - X.caos[0] + 1.6; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.9, a + .6); g.gain.setValueAtTime(.9, a + fin - 1.4); g.gain.linearRampToValueAtTime(0, a + fin); g.connect(dd);
-    obj.forEach((n, i) => { const o = ac.createOscillator(), og = ac.createGain(); oscW(o, i % 2 ? 'pulse' : 'square'); og.gain.value = .006; let f = 180 + 2400 * hsh(i, 51);
+    obj.forEach((n, i) => { const o = ac.createOscillator(), og = ac.createGain(); oscW(o, i % 2 ? 'pulse' : 'square'); og.gain.value = .0045; let f = 180 + 2400 * hsh(i, 51);
       o.frequency.setValueAtTime(f, a); for (let k = 1; k <= 5; k++) { f = 150 + 2600 * hsh(i * 7 + k, 53); o.frequency.exponentialRampToValueAtTime(f, a + dCaos * k / 5); }
       o.frequency.exponentialRampToValueAtTime(NT(n), a + dCaos + 1.2 + .1 * i); o.connect(og); og.connect(g); o.start(a); o.stop(a + fin + .1); });
     ruidoMN(a, dCaos + 1.4, { type: 'bandpass', f: 2400, q: .7, vol: .025, vol2: .004, atk: .2, rel: .8, dest: dd }); });
-  X.letras.forEach((t, i) => at(t, a => { const n = [64, 67, 69, 71, 73, 71, 69][i]; campanillaAV(n + 12, a, .7); mbox(n + 12, a, .5); noiseHit(a, .015, { type: 'highpass', f: 5000, vol: .02 }); }));
+  X.letras.forEach((t, i) => at(t, a => { const n = [64, 67, 69, 71, 73, 71, 69][i]; campanillaAV(n + 12, a, .6); mbox(n + 12, a, .42); noiseHit(a, .015, { type: 'highpass', f: 5000, vol: .02 }); }));
   at(r2AV(X.titulo - .6), a => platoRevesAV(a, .6, .8));
   at(X.titulo, a => { spyChord(a, .6, 2.6); bomboAV(a, 1.1); platoAV(a, .75, 3.2); timbalRR(a, .7, 40); pianoAcAV([40, 52, 59, 63, 66], a, 4, .45, { vel: .8, arp: .01 }); cuerdasMN([40, 52, 59, 63, 66, 71], a, 3.2, .7, { atk: .05, rel: 1.6 }); });
   at(X.firma, a => { [[0, 64], [.22, 68], [.44, 71], [.7, 76]].forEach(([d, n]) => mbox(n + 12, a + d, .45)); });
@@ -596,7 +596,7 @@ function musPlzAV(E, at) { const X = SON_AV.AVPLZ, Z = AVPLZ, put = (t, f) => E.
   at(X.folios[0], x => sonFoliosDN(x, X.folios[1] - X.folios[0], 1)); X.nacen.forEach((t, k) => at(t, x => sonNaceDN(x, .8 - .04 * k, k)));
   at(X.murmullo[0], x => sonMurmulloGrisDN(x, X.murmullo[1] - X.murmullo[0], .9)); temaCopia3AV(E, X.nacen[0], Z.alarma - .1, { v: .55 });
   at(X.nacen[0], x => pedalCopiaMN(x, Z.alarma - X.nacen[0], .14));
-  X.cajas.forEach((t, k) => at(t, x => { sonCajaDN(x, .85 - .05 * k); cloth(x - .2, .3, .4); }));
+  X.cajas.forEach((t, k) => at(t - .4, x => { sonCajaDN(x + .4, .85 - .05 * k); cloth(x + .2, .3, .4); }));
   motorAV(E, X.camion[0], X.frena + 2.6, [[X.camion[0], 70], [X.frena, 52], [X.frena + .4, 44], [X.frena + 2.6, 44]], .9); at(X.frena, x => { frenoJ(x, .8); noiseHit(x + .4, .5, { type: 'highpass', f: 3000, vol: .05, atk: .01 }); });
   motorAV(E, X.frena + 2.6, X.arranca, [[X.frena + 2.6, 44], [X.arranca, 45]], .35, true);
   X.carga.forEach(t => at(t, x => { boxThud(x, .6); noiseHit(x + .05, .08, { type: 'bandpass', f: 400, q: 1.2, vol: .05 }); })); at(X.chistera, x => { thump(x, .2, 300); const s = planoSV(330, x, .4, .01, 'square'); s.frequency.setValueAtTime(330, x); s.frequency.exponentialRampToValueAtTime(150, x + .4); });
@@ -612,9 +612,9 @@ function musPlzAV(E, at) { const X = SON_AV.AVPLZ, Z = AVPLZ, put = (t, f) => E.
      metales a contratiempo, timbales) · B (la parte nueva del juego, Lam · Do · Re · Si7: la Carmen gris, la regadera) · el puente que sube · A2 (un tono arriba:
      el camión se lleva a Rosa, Ramiro corre) · las paradas de la coda después de «...Con Rosa, no.» */
   ramiroSinfonicoAV(E, X); peleaSonAV(E, X, { copia: true, v: .7 }); X.papeles.forEach(t => at(t, x => { papelJ(x, .4, .5); whoosh(x, .35, .3, 900, 2600); }));
-  at(X.chof, x => { sonRegaderaMQ(x - .45, .8); sonRegaderaMQ(x - .1, .8, true); sonAguaCaeMQ(x - .05, 1.0, .8); sonChofDN(x + .1, 1.1, 0); });
-  at(X.cano[0], x => aguaPlasticoAV(x, X.cano[1] - X.cano[0], .45)); at(X.pipaSalta, x => { cloth(x - .3, .3, .4); boxThud(x + .05, .45); noiseHit(x + .07, .1, { type: 'bandpass', f: 1300, q: 1, vol: .04 }); }); at(X.cajaRosa, x => { boxThud(x, .8); for (const [f, a2] of [[240, .03], [395, .018]]) tone(f, x + .02, .6, a2, 'sine', f * .98); clacMN(x + .3, .5); });
-  at(X.arranca, x => sonArranqueCamionDN(x, .75)); motorAV(E, X.arranca + .9, Z.conrosa + 1, [[X.arranca + .9, 50], [X.arranca + 2.4, 86], [Z.conrosa + 1, 80]], 1, true, t => clamp(1 - (t - X.arranca) / 9, .15, 1));
+  at(X.chof, x => { sonRegaderaMQ(Math.max(0, x - .45), .8); sonRegaderaMQ(Math.max(0, x - .1), .8, true); sonAguaCaeMQ(Math.max(0, x - .05), 1.0, .8); sonChofDN(x + .1, 1.1, 0); });
+  at(X.cano[0], x => aguaPlasticoAV(x, X.cano[1] - X.cano[0], .45)); at(X.pipaSalta, x => { cloth(Math.max(0, x - .3), .3, .4); boxThud(x + .05, .45); noiseHit(x + .07, .1, { type: 'bandpass', f: 1300, q: 1, vol: .04 }); }); at(X.cajaRosa, x => { boxThud(x, .8); for (const [f, a2] of [[240, .03], [395, .018]]) tone(f, x + .02, .6, a2, 'sine', f * .98); clacMN(x + .3, .5); });
+  at(X.arranca, x => sonArranqueCamionDN(x, .55)); motorAV(E, X.arranca + .9, Z.conrosa + 1, [[X.arranca + .9, 50], [X.arranca + 2.4, 86], [Z.conrosa + 1, 80]], 1, true, t => clamp(1 - (t - X.arranca) / 9, .15, 1));
   X.corre.forEach((t, k) => at(t, x => stepTap(x, .55 * (1 - k / 30), 900 + 100 * (k % 2)))); at(r2AV(Z.conrosa - .4), x => jadeoAV(x, 3, .8));
   /* EL BARÓN: silencio (la plaza, el agua, Ramiro sin aliento) · el sensor que no salta · se da la vuelta · ¡FUUUSH! y «AIRE CALIENTE» */
   at(X.silencio[0], x => jadeoAV(x, 6, .7)); at(X.sensor, x => tone(1900, x, .02, .006, 'square')); at(X.vuelta, x => { cloth(x, .3, .4); stepTap(x + .3, .4, 800); });
@@ -624,7 +624,7 @@ function musPlzAV(E, at) { const X = SON_AV.AVPLZ, Z = AVPLZ, put = (t, f) => E.
   at(X.haz2[0], x => sonHazDN(x, X.haz2[1] - X.haz2[0], 1)); X.nacen2.forEach((t, k) => at(t, x => sonNaceDN(x, .75 - .04 * k, k + 20))); at(X.haz2[0], x => pedalCopiaMN(x, X.recuerdo[0] - X.haz2[0] + .3, .2));
   temaCopia3AV(E, X.nacen2[0], X.cintaEntra, { v: .6, faltan: .3 });
   at(X.cintaEntra, x => cintaBarridoAV(x, .55, 1)); at(X.cintaSale, x => cintaBarridoAV(x, .5, 1, true)); pasodobleAV(E, X);
-  at(X.llave[0], x => llaveLatonAV(x, X.llave[1] - X.llave[0], 1)); at(X.revienta, x => { sonChorroDN(x, .6); bigBoomAV(x); rugidoLeonAV(x + .05, .7); });
+  at(X.llave[0], x => llaveLatonAV(x, X.llave[1] - X.llave[0], 1)); at(X.revienta - .45, x => { sonChorroDN(x + .45, .6); bigBoomAV(x + .45); rugidoLeonAV(x + .5, .7); });
   for (let t = X.revienta + .6, k = 0; t < Z.END - .3; t += 1, k++) { const kk = k; put(t, x => sonLluviaFuenteDN(x, .45, kk)); }
   X.chofs.forEach((t, k) => at(t, x => sonChofDN(x, .95 - .03 * k, k + 1))); }
 /* el rugido del León del Caño (el del puente de su tema en el juego: una sierra grave que sube una quinta por un paso bajo) y su gruñido */
@@ -650,7 +650,7 @@ function ramiroSinfonicoAV(E, X) { const A = X.accion, a0 = A.a0, q = A.q, e8 = 
       if (j === 0 || j === 4 || j === 5) put(t, x => bomboAV(x, j === 5 ? .7 : 1)); if (j === 2 || j === 6) put(t, x => cajaAV(x, .85)); put(t, x => charlesAV(x, j % 2 ? .45 : .8)); }
     if (P && c >= 22) put(t0, x => redobleAV(x, cp, .3 + (c - 22) * .3, .7 + (c - 22) * .3));
     if (c === 23) put(t0, x => platoRevesAV(x, cp, 1));
-    if (i === 0 || c === 0) put(t0, x => platoAV(x, c === 0 || c === 8 || c === 24 ? 1.1 : .7));
+    if (i === 0 || c === 0) put(t0, x => platoAV(x, c === 0 || c === 8 ? 1.1 : .7));
     /* el bajo: el de surf en corcheas (RBASS) o el de la B */
     for (let j = 0; j < 8; j++) { const t = t0 + j * e8, n = P ? 40 + (j % 2 ? 12 : 0) : bs != null ? bs + [0, 0, 7, 0, 12, 7, 5, 7][j] - 12 : RBASS[j] + up + (i === 2 ? -2 : i === 3 ? -4 : 0); put(t, x => bajoAV(n, x, e8 * .85, .8)); }
     /* cuerdas: los acordes, largos; en el tutti, también la melodía a la octava baja; metales a contratiempo; timbales en el uno */
@@ -663,7 +663,7 @@ function ramiroSinfonicoAV(E, X) { const A = X.accion, a0 = A.a0, q = A.q, e8 = 
       put(t, x => { surf(nn, x, dur, .75, d > 1); if (tutti) { cuerdasMN([nn, nn - 12], x, dur * .95, .7, { atk: .03, rel: .15, f: 3200 }); chaTrompetaCV(nn, x, dur * .9, .5, { dest: hum() }); } }); } } }
   /* la Carmen gris: el trémolo grave y el golpe de la regadera */
   put(X.carmen, x => tremoloAV([45, 51, 57], x, X.chof - X.carmen, .9, { atk: .4, rel: .1, f: 1400 })); put(X.chof, x => { metalesAV([57, 60, 64], x, .3, 1.2, { sfz: true }); bomboAV(x, 1); });
-  put(AVPLZ.ramiroE + .05, x => { metalesAV([54, 57, 61], x, .25, 1, { sfz: true }); platoAV(x, .6, 1.6); }); }
+}
 /* «AIRE CALIENTE» remasterizado (la segunda mitad de la A: La♭ · Sol° · Fam · Sol7, y la fanfarria del baño, la B, en do mayor): metales en lugar de la
    trompeta de 8 bits, el Hammond sucio en los acordes disminuidos, la tuba, la batería grande, el motor del Gran Secador que sube y su «fsss» */
 function aireCalienteAV(E, X) { const A = X.aire, J = AIRE_AV, hum = () => busAV('humedo');
@@ -672,7 +672,9 @@ function aireCalienteAV(E, X) { const A = X.aire, J = AIRE_AV, hum = () => busAV
     bat: { k: (at, v) => bomboAV(at, v), s: (at, v) => cajaAV(at, .8 * v), h: (at, v) => charlesAV(at, .7 * v), p: (at, v) => tamb(at, .8 * v) },
     extra: (t, s, cp, parte, Ac, so, put) => { if (s === 0 && cp === 0) put(t, at => { const m = planoSV(65, at, J.q * 64, .018, 'sawtooth'); m.frequency.setValueAtTime(65, at); m.frequency.exponentialRampToValueAtTime(130, at + J.q * 64); platoAV(at, 1.1, 2.6); });
       if (s === 0 && cp === 4) put(t, at => { platoAV(at, 1.2, 2.8); cuerdasMN([48, 52, 55, 60, 64, 67], at, J.q * 32, .9, { atk: .1, rel: .4 }); }); if (s === 12 && cp === 6) put(t, at => noiseHit(at, J.q * 4, { type: 'bandpass', f: 1100, f2: 500, q: .5, vol: .06, atk: .05 })); } };
-  cancionAV(E, J, A.a0, A.a0, X.haz2[0], I, { forma: [[0, 'A', 4, 4], [4, 'B', 0, 4]], capa: 'aire' }); E.push([r2AV(X.haz2[0]), at => capaAV('aire', () => { metalesAV([50, 55, 59, 65], at, .5, 1, { sfz: true }); timbalRR(at, .8, 43); })]); }
+  /* mientras habla el Barón («¡Funciono!»… «¡Hoy sí!»), la A sin melodía (el Hammond, la tuba, la batería y el motor): la fanfarria entera llega con el vuelo */
+  const calla = (t, k) => (k === 'mel' || k === 'mel2') && t > AVPLZ.funciono - .15 && t < AVPLZ.hoysiE;
+  cancionAV(E, J, A.a0, A.a0, X.haz2[0], I, { forma: [[0, 'A', 4, 4], [4, 'B', 0, 4]], capa: 'aire', calla }); E.push([r2AV(X.haz2[0]), at => capaAV('aire', () => { metalesAV([50, 55, 59, 65], at, .5, 1, { sfz: true }); timbalRR(at, .8, 43); })]); }
 /* «PASODOBLE DEL CAÑO»: en el recuerdo, como sonaba en el juego (pulso del 25 %, triángulo y pandereta, por el bus sepia); y cuando la Copia abre la llave,
    REMASTERIZADO: la vuelta entera es la intro (la tuba y el redoble que crece), y con la fuente a tope, la A con trompetas a dos voces, acordeón, tuba, cuerdas,
    bombo, caja, pandereta y castañuelas, y un «¡olé!» de acorde al final */
@@ -689,7 +691,8 @@ function pasodobleAV(E, X) { const A = X.paso, J = PASO_AV, a0 = A.a0, cp = A.co
     bajo: (n, at, d, v) => { chaBombardinoCV(n - 12, at, d, 1 * v, hum()); }, ac: (ns, at, d, v) => acordeonAV(ns, at, Math.min(d, .3), .9 * v),
     bat: { k: (at, v) => bomboAV(at, .9 * v), s: (at, v) => cajaAV(at, .7 * v), h: (at, v) => { charlesAV(at, .5 * v); }, p: (at, v) => { tamb(at, .9 * v); noiseHit(at + .03, .02, { type: 'bandpass', f: 3400, q: 3, vol: .02 * v, dest: AU.bM }); } },
     extra: (t, s, cp_, parte, Ac, so, put) => { if (s === 0 && cp_ === 0) put(t, at => { platoAV(at, .85, 3); timbalRR(at, .75, 43); cuerdasMN([43, 55, 58, 62, 67], at, J.q * 16, 1, { atk: .02, rel: .3 }); }); if (s === 0 && cp_ === 4) put(t, at => platoAV(at, .9, 2.4)); } };
-  cancionAV(E, J, a0, a0, X.ole, I, { forma: [[0, 'A', 0, 8]], capa: 'paso' });
+  const calla = (t, k) => (k === 'mel' || k === 'mel2') && (t > AVPLZ.comolosabia - .15 && t < AVPLZ.comolosabiaE || t > AVPLZ.sabiael - .15 && t < AVPLZ.sabiaelE);
+  cancionAV(E, J, a0, a0, X.ole, I, { forma: [[0, 'A', 0, 8]], capa: 'paso', calla });
   pP(X.ole, at => { metalesAV([55, 62, 67, 70, 74], at, 1.8, 1.3, {}); chaTrompetaCV(79, at, 1.8, .9, { dest: hum() }); chaBombardinoCV(31, at, 1.8, 1, hum()); bomboAV(at, 1.2); platoAV(at, 1.2, 3.2); timbalRR(at, 1, 43); acordeonAV([55, 58, 62], at, 1.6, 1); }); }
 /* EL CAMIÓN · la carretera de Rejilla. El motor (por trozos), la carretera y el aire · Ramiro cae en la caja · EL RAMIRO GRIS (el compás −2 de LA PELEA GORDA) ·
    LA PELEA GORDA, primera parte: A (la guitarra larga, el ostinato que sube) · A' (+ golpes de Hammond sucio y metales en 3+3+2, timbales) · la pausa de «¡Deja
@@ -698,7 +701,7 @@ function pasodobleAV(E, X) { const A = X.paso, J = PASO_AV, a0 = A.a0, cp = A.co
    carretera) · la cabina · el freno de mano y el derrape · SILENCIO (se cala el motor; el río debajo del puente) · las tarjetas · el ala: la calma con Rosa */
 function musCamAV(E, at) { const X = SON_AV.AVCAM, C = AVCAM, put = (t, f) => E.push([r2AV(t), f]);
   motorAV(E, X.motor[0], X.motor[1], [[X.motor[0], 80], [X.patada, 84], [C.puerta, 78], [C.cabina, 82], [X.freno, 84], [X.derrape[0] + .6, 64], [X.derrape[1], 40]], .72);
-  at(X.aterriza, x => sonSaltoChapaDN(x, 1)); at(r2AV(X.aparece - .1), x => papelVientoAV(x, 2.2, .8));
+  at(X.aterriza - .35, x => sonSaltoChapaDN(x + .35, 1)); at(r2AV(X.aparece - .1), x => papelVientoAV(x, 2.2, .8));
   laPeleaGordaAV(E, X); peleaSonAV(E, X, { v: .7 });
   at(X.cuecGris, x => cuecSecoAV(x, .85, { p: 1.08 })); at(X.chof, x => { sonChofDN(x, 1.2, 9); splash(x + .05, 1); sonCharcoCamionDN(x + .1, .4); });
   X.cajas.forEach((t, k) => at(t, x => sonCajaDN(x, .9, true))); at(X.fermin, x => { quack(x, .4, 700); for (let k = 0; k < 8; k++) mbox(k % 2 ? 73 : 72, x + .3 + k * .1, .3); });
@@ -773,12 +776,12 @@ const AMB_AV = { room: { vestibulo: .012, junta: .008, bunker: .012, cien: .01, 
   viento: { estanque: .003, calleRej: .003, plaza: .004, muelle: .006, muelleAlarma: .007, tejados: .014, plazaAgua: .003, camion: .008, puente: .004 },
   carretera: { camion: .017 }, aire: { camion: .007, tejados: .006 }, gente: { molienda: .004, plazaM: .004, plaza: .005, plazaAgua: .006 },
   agua: { estanque: .012, plazaM: .012, plaza: .013, plazaAgua: .011, muelle: .006, ribera: .006 }, aguaAlta: { estanque: .002, plazaM: .003, plaza: .004, plazaAgua: .006 },
-  chorro: { plazaAgua: .004 }, cae: { plazaAgua: .007 }, mar: { muelle: .016, muelleAlarma: .016 }, rio: { ribera: .009, puente: .006 },
+  chorro: { plazaAgua: .003 }, cae: { plazaAgua: .005 }, mar: { muelle: .016, muelleAlarma: .016 }, rio: { ribera: .009, puente: .006 },
   lluSorda: { vestibulo: .008, junta: .007, bunker: .002, cien: .009 }, lluPlast: { cien: .004, vestibulo: .003 }, lluMedia: { calleRej: .014 }, lluClara: { calleRej: .003 },
   zumbido: { vestibulo: .002, junta: .0015, bunker: .003, cien: .0018 }, horno: { cocina: .004 }, barraLuz: {} };
 const ECO_AV = { bunker: .34, vestibulo: .1, junta: .08 };
 /* el agache de la música debajo de las voces (el resto, 1) y los sitios donde la música se calla del todo */
-const AGACHE_AV = { def: .34, cocina: .38, molienda: .38, estudio: .42, recuerdo: .5, plaza: .32, plazaAgua: .26, camion: .3, cien: .4, bunker: .4, estanque: .34 };
+const AGACHE_AV = { def: .34, cocina: .38, molienda: .38, estudio: .42, recuerdo: .28, plaza: .28, plazaAgua: .2, camion: .3, cien: .4, bunker: .4, estanque: .34 };
 /* la voz (el bus del motor, con los timbres de los bocadillos) un poco por encima de lo de siempre; los efectos y el ambiente se apartan un poco cuando alguien habla */
 const VOZ_AV = 1.45, AGACHE_SFX_AV = .5, AGACHE_AMB_AV = .6;
 function filmBedsAV(t, n) { const P = lugarAV(t), L = SON_AV.lugares, tc = L.some(([x]) => Math.abs(t - x) < .7) ? .05 : .4;
