@@ -273,9 +273,9 @@ function epiBarDN(t, S, T) { const Q = EPI_DN, AS = Q.AS, ty = (typeof BAR_MQ !=
     firma2: { t0: T.firma, dur: Math.max(.3, T.firmaFin - T.firma), sello: Math.max(.02, T.sello - T.firmaFin) } };
   /* ----- los planos ----- */
   const BC = typeof BAR_MQ !== 'undefined' ? BAR_MQ.cam : {}, bc = (n, d) => BC[n] || d;
-  const C = { general: bc('general', [-30, 900, 2.1, -140, 30, -100, -130]), tequila: [Q.TEQ[0], 790, 6.4, -118, 50, 400, -125], ramiro: [rx + 8, rz, 6.6, -86, 60, 330, -105],
+  const C = { general: bc('general', [-30, 900, 2.1, -140, 30, -100, -130]), tequila: cEncXCB(Q.TEQ[0], 790, 6.6, -118, 60, Q.TEQ[0] + 90, 400, -125), ramiro: [rx + 8, rz, 6.6, -86, 60, 330, -105],
     copia: [cx + 14, cz, 6.4, -94, 60, 330, -106], vasos: bc('barra', [0, 720, 3.4, -118, 110, 150, -125]),
-    tc: cEncXCB(84, 700, 5.0, -104, 70, 210, 290, -112), dos: [55, 650, 4.8, -96, 70, 260, -110] };
+    tc: cEncXCB(178, 700, 3.7, -104, 70, 20, 250, -116), dos: [55, 650, 4.8, -96, 70, 260, -110] };
   const tFirma = S.firma - .1, tDos = T.sello + .32;
   const P = epiCorteDN(t, [[S.bar, 'general', 1.05], [S.quesera - .14, 'tequila', 1.03], [S.congas - .12, 'ramiro', 1.03], [S.congas2 - .12, 'copia', 1.03], [T.vasos[0] - .5, 'vasos', 1.03],
     [S.orden - .1, 'tc', 1.03], [tFirma, 'tc', 1.0], [tDos, 'dos', 1.05]]);
