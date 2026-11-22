@@ -27,13 +27,13 @@
 const CAMI_AV = { VEL: 820, Z: 700, Z1: 790, ROAD: [470, 1110], RAYA: 790, ARC: [300, 470], ARC2: [1110, 1250], ARBOL: 1190, ARBOL_P: 1150, PRADO: [1250, 1560], RIO: [1560, 2120],
   PUENTE: { z0: 1140, z1: 2240, hw: 230, alto: 70 }, PALMO: 22, REJ_Z: 90000,
   /* las cajas de la caja de carga: [u, w, nivel, etiqueta, quien]. Detrás (w 58) la fila de los de Almagre (Fermín, y a su derecha Lina, Teo,
-     Pipa y Próspero: la cadena que abre temblando); en la trasera, dos vacías (las de los latigazos); delante, junto a la cabina, la pila con la de
+     una vacía y Próspero: la cadena que abre temblando; Pipa no tiene caja: se metió de un salto en la de Rosa, en la plaza); en la trasera, dos vacías (las de los latigazos); delante, junto a la cabina, la pila con la de
      Rosa encima (la última) */
   CAJAS: [[-290, -40, 0, 'CARMEN (ORIGINAL)', null], [-290, 58, 0, 'SEVERINO (ORIGINAL)', null], [-228, 58, 0, 'FERMÍN ARRIETA (ORIGINAL)', 'fermin'], [-166, 58, 0, 'LINA (ORIGINAL)', 'linaI'],
-    [-104, 58, 0, 'TEO CAZORLA (ORIGINAL)', 'teo'], [-42, 58, 0, 'PIPA COPETE (ORIGINAL)', 'pipa'], [20, 58, 0, 'D. PRÓSPERO (ORIGINAL)', 'prospero'], [82, 58, 0, 'VALERIA (ORIGINAL)', null],
+    [-104, 58, 0, 'TEO CAZORLA (ORIGINAL)', 'teo'], [-42, 58, 0, 'TITO MIMBRE (ORIGINAL)', null], [20, 58, 0, 'D. PRÓSPERO (ORIGINAL)', 'prospero'], [82, 58, 0, 'VALERIA (ORIGINAL)', null],
     [82, -38, 0, 'ANSELMO (ORIGINAL)', null], [82, -38, 1, 'ROSA MIJARES (ORIGINAL)', 'rosa']],
   /* los tres latigazos de la gabardina (C: SON_AV.AVCAM.cajas) y la cadena de Fermín (salen) */
-  LATIGO: ['CARMEN (ORIGINAL)', 'SEVERINO (ORIGINAL)', 'FERMÍN ARRIETA (ORIGINAL)'], CADENA: ['linaI', 'teo', 'pipa', 'prospero'],
+  LATIGO: ['CARMEN (ORIGINAL)', 'SEVERINO (ORIGINAL)', 'FERMÍN ARRIETA (ORIGINAL)'], CADENA: ['linaI', 'teo', null, 'prospero'], CADENA_ETQ: ['LINA (ORIGINAL)', 'TEO CAZORLA (ORIGINAL)', 'TITO MIMBRE (ORIGINAL)', 'D. PRÓSPERO (ORIGINAL)'],
   /* los de la pelea, a lo largo (u) de la franja libre (w −46) */
   W: -20 };
 let CAM_T_AV = null;
@@ -345,8 +345,8 @@ function camCamAV(t, P, C) { const c0 = C[P.n], c = typeof c0 === 'function' ? c
 /* =========================== LOS DE LA CAJA DE CARGA =========================== */
 /* cuándo se abre cada caja (las de los latigazos; la de Fermín, con el tercero; las de la cadena; la de Rosa, la última) y cuándo asoma quien
    va dentro (Fermín, un poco después de que se abra la suya) */
-function camAbreCajaAV(etq, quien, T) { const Q = CAMI_AV, i = Q.LATIGO.indexOf(etq); if (i >= 0) return T.cajas[i] ?? null; const j = Q.CADENA.indexOf(quien); if (j >= 0) return T.salen[j] ?? null; return quien === 'rosa' ? T.rosa : null; }
-const camSaleAV = (quien, T) => quien === 'fermin' ? T.fermin : camAbreCajaAV(null, quien, T);
+function camAbreCajaAV(etq, quien, T) { const Q = CAMI_AV, i = Q.LATIGO.indexOf(etq); if (i >= 0) return T.cajas[i] ?? null; const j = quien ? Q.CADENA.indexOf(quien) : Q.CADENA_ETQ.indexOf(etq); if (j >= 0) return T.salen[j] ?? null; return quien === 'rosa' ? T.rosa : null; }
+const camSaleAV = (quien, T) => quien === 'fermin' ? T.fermin : quien === 'pipa' ? T.rosa + .08 : camAbreCajaAV(null, quien, T);
 /* la cara de cada uno en t */
 function camCaraAV(id, t, T) { const S = AVCAM, w = (a, b) => t >= a && t < b, frena = w(T.freno, T.parada + 1.2), sal = camSaleAV(id, T) ?? 0;
   if (id === 'fermin') return { wide: w(T.fermin, S.abroE + .3) || w(S.letra, S.cabina) || frena };
@@ -513,7 +513,7 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     charco: tt => cEnc(charco[0] + 90, 430, 2.0, -70, 80, -60, -92),
     cajas: D(-205, 690, 4.6, -165, 40, -174), fermin: [-212, 758, 4.2, -212, 60, 330, -262], salen: [-90, 758, 2.9, -215, 40, 190, -280],
     chistera: D(8, 758, 4.6, -232, 60, -205), ultima: [20, 680, 2.6, -190, 40, 100, -250], rosa: [82, 662, 5.0, -238, 70, 300, -250], ramiro: D(-5, 680, 7.0, -150, 200, -140),
-    puerta: [-230, 690, 2.6, -190, 40, 120, -262], rosaLee: D(-217, 680, 6.4, -186, 60, -178), pipa: D(-67, 758, 5.6, -200, 40, -205), teo: D(-67, 758, 4.4, -205, 30, -205),
+    puerta: [-230, 690, 2.6, -190, 40, 120, -262], rosaLee: D(-217, 680, 6.4, -186, 60, -178), pipa: D(-230, 700, 5.6, -190, 120, -172), teo: D(-80, 758, 4.6, -205, 30, -205),
     rosaMira: D(-217, 680, 5.6, -180, 90, -168), matar: D(-217, 680, 6.2, -185, 80, -165),
     salta: [40, 700, 2.3, -215, 30, -80, -290], ventana: [232, 594, 4.2, -238, 30, 300, -252], lurch: [-100, 700, 2.0, -170, 40, -140, -300],
     trompo: [0, 900, .8, -120, 80, -1500, -1250], silencio: [110, 700, 1.75, -160, 40, -380, -185],
@@ -542,11 +542,18 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
       const mira = quien === 'rosa' ? (tt > S.puerta - .1) : tt > S.puerta + .5 && tt < S.cabina ? true : tt > S.cabina && tt < T.parada ? false : quien === 'fermin' ? false : hsh(u, 3) > .5;
       const tiem = quien === 'fermin' ? .9 : tt > S.letra && tt < S.cabina ? .25 : 0, lean = quien === 'fermin' && tt > S.salen - .3 && tt < (T.salen[0] ?? S.salen) + .5 ? .2 * Math.sin(seg(tt, S.salen - .3, (T.salen[0] ?? S.salen) + .5) * PI) : 0;
       if (quien === 'prospero') camProsperoAV(pp, tt, p[0], Y - hunde + bote, p[2], { corte, zs, flip: mira, f: camCaraAV('prospero', tt, T), aplasta: .3 });
+      else if (quien === 'rosa') { /* LA CAJA DE ROSA: salen las dos; Pipa, pegada a su lado y abrazada a ella (se metió de un salto en la plaza) */
+        const pr = sm(seg(tt, sal + .1, sal + .45)), ph = 84, ps = Math.max(0, 52 - .45 * ph), pu = (1 - pr) * (ph - 4 + ps) - ps, bt = Math.max(0, Math.sin(seg(tt, sal + .1, sal + .6) * PI)) * 10, q2 = en(u + R.desliza + 15, w);
+        camVecAV(pp, tt, 'pipa', camCaraAV('pipa', tt, T), q2[0], Y - pu + bt, p[2] + .5, { corte, zs: zs - .05, flip: true, rot: -.1 * pr, k: 1 }); cab.pipa = camCabezaAV(q2[0], Y - pu + bt, p[2], ph * .85);
+        camVecAV(pp, tt, 'rosa', camCaraAV('rosa', tt, T), p[0] - 11, Y - hunde, p[2], { corte, zs: zs - .1, flip: mira, k: 1 }); }
       else camVecAV(pp, tt, quien, camCaraAV(quien, tt, T), p[0], Y - hunde + bote, p[2], { corte, zs, flip: mira, tiembla: tiem, rot: lean + tumbo, k: 1 });
       cab[quien] = camCabezaAV(p[0], Y - hunde + bote, p[2], hgt * .85); }
     /* ROSA, fuera de su caja: baja de un salto, va con Ramiro a la trasera y lee por encima de la puerta; se vuelve hacia él */
     if (!bajan && tt > S.puerta + .3) { const r = camRutaAV(tt, [[S.puerta + .3, 82, -38, 52], [S.puerta + .75, 40, W0 + 2, 0], [S.letra - .3, -236, W0, 0]]), p = en(r.u + lurch * .6, r.w), mira = r.mueve ? r.dir < 0 : tt < S.nadaE + .3;
       camVecAV(pp, tt, 'rosa', { ...camCaraAV('rosa', tt, T), ...(r.mueve && typeof andarTP === 'function' ? andarTP(tt, .2) : {}) }, p[0], p[1] + r.y, p[2], { flip: mira, tiembla: tt > S.matar && tt < S.cabina + 1 ? .35 : 0 }); cab.rosa = camCabezaAV(p[0], p[1] + r.y, p[2], 70); }
+    /* PIPA, fuera de la caja: baja detrás de Rosa y se queda a su lado (a su izquierda); pregunta mirando a Teo, en su caja */
+    if (!bajan && tt > S.puerta + .3) { const r = camRutaAV(tt, [[S.puerta + .38, 97, -38, 52], [S.puerta + .85, 30, W0 + 10, 0], [S.letra - .2, -258, W0 + 8, 0]]), p = en(r.u + lurch * .6, r.w), mira = r.mueve ? r.dir < 0 : !(tt > S.queesdes - .35 && tt < S.nadaE + .4);
+      camVecAV(pp, tt, 'pipa', { ...camCaraAV('pipa', tt, T), ...(r.mueve && typeof andarTP === 'function' ? andarTP(tt, .16) : {}) }, p[0], p[1] + r.y, p[2], { flip: mira, tiembla: tt > S.nada && tt < S.cabina ? .2 : 0 }); cab.pipa = camCabezaAV(p[0], p[1] + r.y, p[2], 72); }
     /* RAMIRO Y EL GRIS: la pelea (peleaDN) o a mano */
     if (enPelea && typeof peleaDN === 'function') { PEL = peleaDN(tt, tt < S.pelea2 ? G.A : G.B, { ramiro: { tipo: 'ramiro', pos: tt2 => en(camBaseRamAV(tt2), W0), mira: 'gris' }, gris: { tipo: 'ataque', pos: tt2 => en(camBaseGrisAV(tt2), W0), mira: 'ramiro' } });
       const Sr = PEL.de.ramiro, Sg = PEL.de.gris; if (typeof ramiroPeleaDN === 'function') ramiroPeleaDN(pp, tt, Sr, {}); cab.ramiro = camCabezaAV(Sr.x, Sr.y, Sr.z, 50);
