@@ -57,11 +57,11 @@ function plaCopiaAV(put_, t, x, z, o = {}) { if (typeof copiaMT === 'function') 
    ===================================================================== */
 /* RAM: donde flota Ramiro (el de estanqueDN) · COP: donde se queda la Copia a su lado · CAE: donde cae ¡PLOF! · ROAD: la z de la carretera del
    otro lado (detrás de los sauces, delante del arco: el camión va de izquierda a derecha) · TORRE: Rejilla en el horizonte (x, z, alto en cm) */
-const EST_AV = { RAM: [3200, 900], COP: [3075, 906], CAE: [3420, 1380], ROAD: 2290, VCAM: 520, Y_FLOTA: -16, Y_DUERME: -24, ROT: .72, Y_COPIA: -26,
+const EST_AV = { RAM: [3200, 900], COP: [3075, 906], CAE: [3420, 1380], ROAD: 2290, VCAM: 300, Y_FLOTA: -16, Y_DUERME: -24, ROT: .72, Y_COPIA: -26,
   TORRE: { x: 3000 + 3000, z: 200000, h: 30000 },
-  CAM: { gen: [3000, 1100, 1.0, -150, 30, 300, -150], ram: [3195, 900, 5.6, 4, 140, 500, -55], camion: [3060, 2290, .58, -160, 70, 300, -175], plof: [3330, 1750, 1.45, -70, 60, 420, -140],
-    dos: [3138, 903, 4.4, -6, 120, 500, -55], ramC: [3205, 900, 8.2, -8, 150, 560, -45], copC: [3070, 906, 8.2, -8, 150, 560, -45], vaso: [3092, 906, 13, -14, 90, 600, -42],
-    mira: [3170, 903, 4.4, -10, 330, 500, -40], raya: [3000, 2380, 1.2, -260, 10, 300, -170], fin: [3100, 1000, 1.6, -60, 120, 300, -120] } };
+  CAM: { gen: [3000, 1100, 1.0, -150, 30, 300, -150], ram: [3195, 900, 5.6, 4, 140, 500, -55], camion: [3060, 2290, .58, -160, 70, 300, -175], plof: [3560, 1750, 1.45, -70, 60, 420, -140],
+    dos: [3138, 903, 4.4, -6, 120, 500, -55], ramC: [3205, 900, 8.2, -8, 150, 560, -45], copC: [3070, 906, 8.2, -8, 240, 560, -45], vaso: [3092, 906, 13, -14, 90, 600, -42],
+    mira: [3150, 903, 5.4, -10, 330, 560, -38], raya: [3000, 2380, 1.2, -260, 10, 300, -170], fin: [3100, 1000, 1.6, -60, 120, 300, -120] } };
 let EST_T_AV = null;
 /* los instantes (SON_AV.AVEST o las cuentas): pasa (el camión cruza el claro), salta (la Copia salta de la trasera), plof (cae al agua),
    llega (deja de remar a su lado), endereza (tac: se pone de pie en el agua), vaso (lo saca del agua), enciende (la raya), mueve (empieza a moverse) */
@@ -180,8 +180,8 @@ function sceneEstanqueAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
    parada, junto al banco · BANCO: debajo se esconde Pipa · CHORRO / CF: el chorro de la fuente y la Copia debajo · LLAVE: la llave de paso
    delante del pilón (LLC: donde se agacha la Copia) · RF: Ramiro en la pelea (la Copia, DCOPIA cm a su izquierda: espalda con espalda) · ROSACAJA:
    la caja de Rosa en el suelo (la guardan dos becarios grises) · CAJAS: las de los principales ([x, z, etiqueta, quién, u y w en el camión]) */
-const PLA_AV = { SEV: [-130, 780, 50], SEVG: [80, 780, 50], POSTE: [470, 610], RB: [575, 612], CAUDAL: [-1660, 930], BEIGE: [-1390, 760], CARRITO: [-1140, 830],
-  CAMION: [1720, 900], REG: [1196, 0, 598], BANCO: [1300, 566], CHORRO: [30, 150, 935], CF: [212, 752], LLAVE: [-300, 0, 772], LLC: [-345, 760],
+const PLA_AV = { SEV: [-130, 780, 50], SEVG: [80, 780, 50], POSTE: [470, 610], RB: [575, 612], CAUDAL: [-1660, 930], BEIGE: [-1930, 570], CARRITO: [-2230, 860],
+  CAMION: [1720, 900], REG: [1196, 0, 598], BANCO: [1300, 566], CHORRO: [30, 150, 935], CF: [212, 752], LLAVE: [-205, 0, 772], LLC: [-247, 760],
   RF: [880, 700], ROSACAJA: [1480, 742], DCOPIA: 92, VCAM: 520, R0: [-900, 700],
   CAJAS: [[1010, 742, 'TEO CAZORLA (ORIGINAL)', 'teo', -250, 40], [1130, 760, 'LINA · 47 (ORIGINAL)', 'linaI', -180, 46], [1250, 742, 'FERMÍN ARRIETA (ORIGINAL)', 'fermin', -110, 44],
     [1370, 760, 'PRÓSPERO COPETE (ORIGINAL)', 'prospero', -40, 40]],
@@ -190,7 +190,7 @@ const PLA_AV = { SEV: [-130, 780, 50], SEVG: [80, 780, 50], POSTE: [470, 610], R
   VEC: [['rosa', 1080, 690, null, -55], ['teo', 400, 700, null, 210], ['linaI', 690, 742], ['fermin', 800, 738, { blush: true }], ['prospero', 1010, 800, { sash: true }, -38], ['pipa', 230, 660, null, 75],
     ['clemencia', 1120, 810, null, -38], ['carmen', -620, 690], ['anselmo', -1300, 860, null, 40], ['tito', -1020, 760, null, -95], ['hortensia', 620, 900], ['ines', -380, 900, null, 30], ['mateo', 1300, 960, null, -30], ['lucia', -900, 960, null, 25]],
   /* las copias grises que nacen al barrer la luz: [id, x, z, y, nace (s desde AVPLZ.nacen)] */
-  GRIS1: [['severino', 80, 780, 50, .3], ['valeria', -420, 700, 0, 1.0], ['teo', 330, 696, 0, 1.6], ['carmen', 1460, 540, 0, 2.1], ['nora', 120, 640, 0, 2.5], ['ivan', 880, 680, 0, 2.8],
+  GRIS1: [['severino', 80, 780, 50, .3], ['valeria', -420, 700, 0, 1.0], ['teo', 330, 696, 0, 1.6], ['carmen', 1610, 640, 0, 2.1], ['nora', 120, 640, 0, 2.5], ['ivan', 880, 680, 0, 2.8],
     ['anselmo', -1180, 860, 0, 3.1], ['lucia', -700, 900, 0, 3.3], ['mateo', 760, 900, 0, 3.5], ['ines', 1180, 860, 0, 3.7], ['tito', -260, 640, 0, 3.9], ['rosa', 1010, 640, 0, 4.1]],
   /* el orden alfabético de la evacuación (los que entran en Caudal) */
   ALFA: ['anselmo', 'carmen', 'clemencia', 'hortensia', 'ines', 'lucia', 'mateo', 'tito'] };
@@ -291,7 +291,10 @@ function plaVecPosAV(i, t, T) { const S = AVPLZ, Q = PLA_AV, [id, x0, z0, , v] =
   /* los que se van a Caudal: andan hasta su puerta y entran en su turno */
   const k = Q.ALFA.indexOf(id); if (k < 0) return { x: x0, z: z0 };
   const te = T.entra[k], door = [Q.CAUDAL[0] + 70, Q.CAUDAL[1] - 6], dist = Math.hypot(door[0] - x0, door[1] - z0), t0 = Math.min(te - .8, Math.max(T.ondas + .5, te - dist / 340));
-  if (t >= te) return null; const u = seg(t, t0, te); return { x: lerp(x0, door[0], u), z: lerp(z0, door[1], u), mueve: u > 0 && u < 1, mira: -1, entra: clamp((t - (te - .3)) / .3) }; }
+  if (t >= te) return null; const Wq = [door[0] + 230 + 40 * (k % 3), door[1] - 40], u = seg(t, t0, te - .55), w = seg(t, te - .55, te);
+  /* en fila: primero hasta delante de Caudal y luego, en su turno, por la puerta */
+  const x = w > 0 ? lerp(Wq[0], door[0], w) : lerp(x0, Wq[0], u), z = w > 0 ? lerp(Wq[1], door[1], w) : lerp(z0, Wq[1], u);
+  return { x, z, mueve: (u > 0 && u < 1) || w > 0, mira: -1, entra: clamp((t - (te - .3)) / .3) }; }
 /* la caja de Rosa en t: en el suelo · en brazos de los dos becarios · volando al camión · en el camión → [x, y, z, enCamion] */
 function plaRosaCajaAV(t, T) { const Q = PLA_AV, [bx, bz] = Q.ROSACAJA; if (t < T.rosaCoge) return [bx, 0, bz, false];
   const lev = sm(seg(t, T.rosaCoge, T.rosaCoge + .5)); if (t < T.rosaSube) return [bx + 30 * seg(t, T.pipaSalta + .2, T.rosaSube), 36 * lev + 4 * Math.abs(Math.sin(t * 12)), bz, false];
@@ -436,10 +439,10 @@ function plaPeleaAV(put_, t, T, P, cab) { const S = AVPLZ, Q = PLA_AV; if (t < S
   return PE; }
 /* ---------- LA COPIA cuando no pelea (desde que Ramiro vuela): junto a la fuente, mira, la rodean; se agacha en la llave; se aparta del agua ---------- */
 function plaCopiaSolaAV(put_, t, T, cab, oculta) { const S = AVPLZ, Q = PLA_AV; if (t < S.baron || oculta) return; let [x, z] = Q.CF, fl = true, extra = { clavel: 1, mojada: 1, gotas: t > T.abre + 1.5 ? 1 : .3 };
-  if (t >= S.llave - .4 && t < T.gira[1] + .3) { const u = sm(seg(t, S.llave - .4, S.llave)); x = lerp(Q.CF[0], Q.LLC[0], u); z = lerp(Q.CF[1], Q.LLC[1], u); }
+  if (t >= S.acuerdoE - .1 && t < T.gira[1] + .3) { const u = sm(seg(t, S.acuerdoE - .1, S.llave + .1)); x = lerp(Q.CF[0], Q.LLC[0], u); z = lerp(Q.CF[1], Q.LLC[1], u); }
   else if (t >= T.gira[1] + .3) { const u = sm(seg(t, T.gira[1] + .3, T.gira[1] + 1.3)); x = lerp(Q.LLC[0], Q.LLC[0] - 90, u); z = lerp(Q.LLC[1], 700, u); fl = false; }
   if (win(t, S.recuerdo - 1.5, S.recuerdo + .4) || win(t, S.acuerdoE, S.llave)) fl = false;   /* mira a la fuente */
-  const mov = (t >= S.llave - .4 && t < S.llave) || (t >= T.gira[1] + .3 && t < T.gira[1] + 1.3), canal = t > T.abre + 2 ? .5 + .3 * Math.sin(t * 2) : 0;
+  const mov = (t >= S.acuerdoE - .1 && t < S.llave + .1) || (t >= T.gira[1] + .3 && t < T.gira[1] + 1.3), canal = t > T.abre + 2 ? .5 + .3 * Math.sin(t * 2) : 0;
   plaCopiaAV(put_, t, x, z, { flip: fl, ...extra, ...(mov ? { anda: 1, fase: t / .14 } : {}), ...(canal ? { canal, caudal: canal * .8 } : {}) }); cab.copia = [x, 56, z]; }
 /* ---------- LA SEGUNDA PASADA: más grises (nacen detrás de la luz, por toda la plaza) que se acercan a la Copia; el agua los deshace ---------- */
 const PLA_G2_AV = (() => { const L = [], ids = ['teo', 'carmen', 'anselmo', 'rosa', 'mateo', 'ines', 'tito', 'lucia', 'nora', 'ivan', 'valeria', 'severino', 'becario', 'clemencia', 'fermin', 'hortensia'];
@@ -482,7 +485,7 @@ function plaRecuerdoAV(t, T) { const S = AVPLZ; if (t < S.recuerdo - .05 || t > 
 /* ---------- EL MUELLE: el Capitán Niebla, en la punta del muelle de la playa, se ilumina y toca todo lo que robó (nieblaAlarmaAV, de K) ---------- */
 const PLA_NIEBLA_AV = [-1700, 120, 3360];
 function plaMuelleAV(t, T) { const S = AVPLZ, [nx, ny, nz] = PLA_NIEBLA_AV, cab = {};
-  const C = { muelle: [-1640, 3300, .95, -260, 40, 700, -260], niebla: [-1700, nz, 3.6, -(ny + 60), 70, 2700, -(ny + 70)], niebla2: [-1690, nz, 5.0, -(ny + 55), 40, 2860, -(ny + 60)] };
+  const C = { muelle: [-1680, 3340, 1.5, -220, 50, 1300, -240], niebla: [-1700, nz, 3.6, -(ny + 60), 70, 2700, -(ny + 70)], niebla2: [-1690, nz, 5.0, -(ny + 55), 40, 2860, -(ny + 60)] };
   const P = plaCorteAV(t, [[S.alarma, 'muelle', 1.05], [S.suenatodo - .15, 'niebla', 1.03], [S.suena + .2, 'niebla2', 1.05]]); camSet(plaCamAV(t, P, C)); fill('#9cc4e0');
   const items = (put_, tt) => { if (typeof nieblaAlarmaAV === 'function') { const R = nieblaAlarmaAV(put_, t, nx, nz, { t0: T.niebla, k: 1, y: ny }); cab.capitan = R && R.cabeza ? R.cabeza : [nx, ny + 60, nz]; return; }
     /* de reserva: el Capitán (sprite) que se ilumina, temblando, con las ondas del BUUUOOO */
@@ -506,20 +509,20 @@ function plaOndasAV(t, T) { const S = AVPLZ, e = t - T.ondas; if (e < 0 || t > S
 /* ---------- LAS CÁMARAS (argumentos de cEnc o funciones de t) y EL MONTAJE ---------- */
 function plaCamarasAV(T, P) { const S = AVPLZ, Q = PLA_AV, R = P.R;
   const enCamion = (u, w, ps, dy = 50) => t => { const [x, z] = plaCamionXZAV(t, T), Rr = typeof camionPisoDN === 'function' ? camionPisoDN(t, x, z, {}) : null, q = Rr ? Rr.en(u, w) : [x + u, 118, z + w]; return cEnc(q[0], q[2], ps, -(q[1] + dy), 60, q[2] - 340, -(q[1] + dy)); };
-  return { gen: [0, 900, .72, -300, 60, -900, -240], sev: [-130, 780, 3.6, -120, 40, 250, -150], nacen: [-60, 740, 2.6, -65, 140, 200, -95], dos: [-25, 780, 3.1, -120, 30, 250, -150],
+  return { gen: [250, 860, 1.0, -210, 90, -650, -170], sev: [-130, 780, 3.6, -120, 40, 250, -150], nacen: [-60, 740, 2.6, -65, 140, 200, -95], dos: [-25, 780, 3.1, -120, 30, 250, -150],
     empujan: [1050, 740, 3.0, -50, 160, 250, -80], camion: [1560, 800, 2.4, -80, 140, 150, -110], nocabe: enCamion(-40, 40, 4.4, 60),
-    ondas: [-300, 900, .8, -260, 70, -800, -220], beige: [-1350, 760, 3.8, -100, 70, 200, -130], caudal: [-1480, 880, 2.8, -70, 140, 200, -100], caudalC: [-1650, 930, 4.0, -75, 40, 420, -90],
+    ondas: [-300, 900, .8, -260, 70, -800, -220], beige: [-1890, 570, 3.8, -100, 70, 10, -130], caudal: [-1600, 860, 2.0, -70, 140, 0, -100], caudalC: [-1650, 930, 4.0, -75, 40, 420, -90],
     llegan: t => cEnc(R(t)[0] + 120, 700, 3.2, -40, 150, 150, -80), paf: [834, 700, 3.0, -40, 110, 100, -100], pafB: [834, 700, 4.2, -30, 140, 250, -50],
     copias: [836, 700, 6.6, -30, 140, 350, -60], p2a: [834, 700, 2.6, -40, 110, 50, -110], p2gen: [700, 820, 1.1, -100, 100, -500, -160], p2b: [900, 700, 3.4, -35, 130, 150, -80],
     p2c: [834, 700, 4.6, -30, 140, 300, -60], carmen: [1240, 620, 3.2, -45, 150, 150, -85], chof: [1230, 630, 3.6, -40, 120, 200, -100], cano: [212, 752, 4.6, -50, 110, 300, -100],
-    cajaRosa: [1360, 700, 2.6, -60, 150, 150, -100], rosa: enCamion(56, -36, 4.6, 80), suelta: [1080, 690, 4.0, -40, 120, 250, -90],
-    arranca: t => cEnc(lerp(1600, 2900, sm(seg(t, T.arranca, T.arranca + 3.5))), 800, 1.4, -90, 120, -300, -130), corre: t => cEnc(R(t)[0] + 200, R(t)[1], 3.2, -40, 140, R(t)[1] - 400, -70),
-    conrosa: t => cEnc(R(t)[0], R(t)[1], 7.4, -35, 140, R(t)[1] - 350, -55), baron: [535, 612, 2.8, -125, 40, 150, -125], fush: [760, 640, 1.6, -260, 40, -300, -200], funciono: [470, 610, 3.4, -190, 90, 250, -160],
-    primera: [-1720, 700, 5.4, -105, 80, 300, -130], novuelo: t => { const [x, y, z] = plaVueloPosAV(t, T); return cEnc(x, z, 5.0, -(y + 30), 0, z - 520, -(y + 30)); },
-    vuela: t => { const [x, y, z] = plaVueloPosAV(t, T); return cEnc(x + 260, z, 1.15, -y, 60, z - 1800, -(y - 260)); },
-    mas: [0, 900, .72, -300, 60, -900, -240], masC: [212, 752, 3.2, -55, 150, 250, -80], recuerdo: [170, 752, 5.4, -40, 110, 300, -90], agacha: [-260, 760, 3.4, -50, 110, 150, -100],
-    llave: [-300, 772, 7.5, -25, 120, 470, -55], revienta: [0, 1000, .62, -420, 30, -900, -260], chofs: [160, 760, 1.8, -80, 130, -200, -110], lluvia: [-200, 760, 1.6, -100, 90, -150, -60],
-    sevM: [-130, 780, 3.8, -120, 40, 250, -150], sabiael: [-435, 700, 7.0, -35, 140, 350, -60], final: [-150, 900, .9, -280, 50, -700, -200] }; }
+    cajaRosa: [1250, 700, 2.3, -60, 150, 100, -100], rosa: enCamion(56, -36, 4.6, 80), suelta: [1080, 690, 4.0, -40, 120, 250, -90],
+    arranca: t => cEnc(lerp(1600, 2900, sm(seg(t, T.arranca, T.arranca + 3.5))), 800, 1.4, -90, 120, -300, -130), corre: t => cEnc(R(t)[0] + 110, R(t)[1], 5.0, -35, 150, R(t)[1] - 400, -60),
+    conrosa: t => cEnc(R(t)[0], R(t)[1], 7.4, -35, 140, R(t)[1] - 350, -55), baron: [545, 612, 3.5, -115, 30, 200, -120], fush: [760, 640, 1.6, -260, 40, -300, -200], funciono: [470, 610, 3.4, -190, 90, 250, -160],
+    primera: [-1890, 570, 5.4, -105, 80, 110, -130], novuelo: t => { const [x, y, z] = plaVueloPosAV(t, T); return cEnc(x, z, 5.0, -(y + 30), 0, z - 520, -(y + 30)); },
+    vuela: t => { const [x, y, z] = plaVueloPosAV(t, T); return cEnc(x + 160, z, 2.3, -(y + 20), 30, z - 1500, -(y - 180)); },
+    mas: [0, 900, .72, -300, 60, -900, -240], masC: [212, 752, 3.2, -55, 150, 250, -80], recuerdo: [170, 752, 5.4, -40, 110, 300, -90], agacha: [-20, 760, 3.4, -50, 110, 150, -100],
+    llave: [Q.LLAVE[0] - 60, 772, 7.5, -25, 60, 470, -55], revienta: [0, 1000, .62, -420, 30, -900, -260], chofs: [160, 760, 1.8, -80, 130, -200, -110], lluvia: [Q.LLC[0] - 40, 740, 2.2, -90, 110, 0, -60],
+    sevM: [-130, 780, 3.8, -120, 40, 250, -150], sabiael: [Q.LLC[0] - 90, 700, 7.0, -35, 140, 350, -60], final: [-150, 900, .9, -280, 50, -700, -200] }; }
 function plaMontajeAV(T) { const S = AVPLZ;
   return [[S.A, 'gen', 1.04], [T.haz1[1] - .6, 'sev', 1.03], [S.nacen - .1, 'nacen', 1.03], [S.noconstan - .15, 'dos', 1.03], [S.empujan - .1, 'empujan', 1.02], [S.camion - .1, 'camion', 1.02],
     [S.nocabe - .2, 'nocabe', 1.04], [T.ondas - .3, 'ondas', 1.03], [S.evacuacion - .25, 'beige', 1.03], [S.caudal - .1, 'caudal', 1.03], [S.custodia - .1, 'caudalC', 1.03],
@@ -527,16 +530,18 @@ function plaMontajeAV(T) { const S = AVPLZ;
     [S.pelea2 + 7.5, 'p2b', 1.02], [S.pelea2 + 10.8, 'p2c', 1.0], [S.carmen - .1, 'carmen', 1.02], [T.coge - .35, 'chof', 1.03], [S.cano - .1, 'cano', 1.03], [S.cajaRosa - .1, 'cajaRosa', 1.02],
     [S.ramiro - .15, 'rosa', 1.04], [S.ramiroE + .05, 'suelta', 1.0], [T.arranca + .3, 'arranca', 1], [S.corre + .4, 'corre', 1], [S.conrosa - .2, 'conrosa', 1.03], [S.baron - .1, 'baron', 1.02],
     [T.fush - .05, 'fush', 1.0], [S.funciono - .1, 'funciono', 1.03], [S.primera - .12, 'primera', 1.02], [S.novuelo - .12, 'novuelo', 1.0], [S.hoysi - .1, 'funciono', 1.02], [S.vuela - .1, 'vuela', 1.0],
-    [S.mas - .1, 'mas', 1.03], [S.mas + 3.4, 'masC', 1.04], [S.recuerdo - .1, 'recuerdo', 1.05], [S.acuerdoE - .05, 'agacha', 1.02], [S.llave - .1, 'llave', 1.04], [S.revienta - .1, 'revienta', 1.03],
+    [S.mas - .1, 'mas', 1.03], [S.mas + 3.4, 'masC', 1.04], [S.recuerdo - .1, 'recuerdo', 1.05], [S.acuerdoE - .05, 'agacha', 1.02], [S.llave + .15, 'llave', 1.04], [S.revienta - .1, 'revienta', 1.03],
     [S.revienta + 3.2, 'chofs', 1.02], [S.revienta + 6.2, 'lluvia', 1.03], [S.comolosabia - .15, 'sevM', 1.03], [S.sabiael - .12, 'sabiael', 1.04], [S.sabiaelE + .3, 'final', 1.05]]; }
 function scenePlazaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = AVPLZ, T = plaTiemposAV(), P = plaPlanAV(), Q = PLA_AV;
   if (t >= S.alarma && t < T.ondas - .3) { plaMuelleAV(t, T); return; }
+  /* el recuerdo tapa la pantalla entera: no hace falta pintar la plaza debajo */
+  if (typeof leonRecuerdoAV === 'function' && t > S.recuerdo + .7 && t < S.acuerdoE - .7) { camSet(cEnc(170, 752, 5.4, -40, 110, 300, -90)); fill('#000'); plaRecuerdoAV(t, T); POS.copia = POS.severino ?? 0; return; }
   const Pc = plaCorteAV(t, plaMontajeAV(T)), C = plaCamarasAV(T, P); camSet(plaCamAV(t, Pc, C)); fill('#000');
   const cab = {}; let PE = null;
   const items = put_ => {
     plaVecinosAV(put_, t, T, cab); plaGris1AV(put_, t, T, P, cab); plaCajasAV(put_, t, T, cab); plaCamionAV(put_, t, T, cab); plaBaronAV(put_, t, T, cab);
-    if (typeof foliosDN === 'function') { if (t >= T.folios1 && t < S.pelea + 2) foliosDN(t, T.folios1, { put_, n: 110, dur: 4.2, x0: -1700, x1: 1900, z0: 460, z1: 1500, alto: [520, 900] });
-      if (t >= T.folios2) foliosDN(t, T.folios2, { put_, n: 170, dur: 3.4, x0: -1700, x1: 2000, z0: 460, z1: 1500, alto: [520, 900] }); }
+    if (typeof foliosDN === 'function') { if (t >= T.folios1 && t < S.pelea + 2) foliosDN(t, T.folios1, { put_, n: 90, dur: 4.2, x0: -1700, x1: 1900, z0: 460, z1: 1500, alto: [520, 900] });
+      if (t >= T.folios2) foliosDN(t, T.folios2, { put_, n: 130, dur: 3.4, x0: -1700, x1: 2000, z0: 460, z1: 1500, alto: [520, 900] }); }
     if (t < T.fush) PE = plaPeleaAV(put_, t, T, P, cab);
     if (t >= S.baron) plaCopiaSolaAV(put_, t, T, cab, Pc.n === 'llave' && typeof llavePasoAV === 'function');
     if (t >= T.fush) { /* lo que quedó de la pelea (las bolas de papel), quieto */

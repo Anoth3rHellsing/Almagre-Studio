@@ -489,7 +489,7 @@ function musTtlAV(E, at) { const X = SON_AV.AVTTL, dest = () => busAV('bocina'),
     ruidoMN(a, dCaos + 1.4, { type: 'bandpass', f: 2400, q: .7, vol: .025, vol2: .004, atk: .2, rel: .8, dest: dd }); });
   X.letras.forEach((t, i) => at(t, a => { const n = [64, 67, 69, 71, 73, 71, 69][i]; campanillaAV(n + 12, a, .7); mbox(n + 12, a, .5); noiseHit(a, .015, { type: 'highpass', f: 5000, vol: .02 }); }));
   at(r2AV(X.titulo - .6), a => platoRevesAV(a, .6, .8));
-  at(X.titulo, a => { spyChord(a, .8, 2.6); bomboAV(a, 1.2); platoAV(a, .9, 3.2); timbalRR(a, .8, 40); pianoAcAV([28, 40, 52, 59, 63, 66], a, 4, .6, { vel: .8, arp: .01 }); cuerdasMN([40, 52, 59, 63, 66, 71], a, 3.2, 1, { atk: .05, rel: 1.6 }); });
+  at(X.titulo, a => { spyChord(a, .6, 2.6); bomboAV(a, 1.1); platoAV(a, .75, 3.2); timbalRR(a, .7, 40); pianoAcAV([40, 52, 59, 63, 66], a, 4, .45, { vel: .8, arp: .01 }); cuerdasMN([40, 52, 59, 63, 66, 71], a, 3.2, .7, { atk: .05, rel: 1.6 }); });
   at(X.firma, a => { [[0, 64], [.22, 68], [.44, 71], [.7, 76]].forEach(([d, n]) => mbox(n + 12, a + d, .45)); });
   at(X.gota, a => gotaP(a, .9)); at(r2AV(X.gota + .1), a => pianoAV(76, a, 3, .25, { vel: .3 })); }
 /* LA MAÑANA DE ALMAGRE · el desfile de motivos: cada viñeta, el suyo, recortado a su plano y encadenado con el siguiente */

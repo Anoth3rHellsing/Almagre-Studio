@@ -128,9 +128,9 @@ function camPintaAV() { const X = CAMX_AV; if (X.listo) return X; const r = mulb
     wcTex(g, S.c.width, S.c.height, .25, .2); X.colinas = S; }
   /* REJILLA, al fondo: las torres grises, la Torre Sinergia con su planta 100 y, encima, su nube de siempre con la lluvia (lo único gris del día) */
   { const S = spr([-6000, -5200, 6000, 40], .05), g = S.g, rr = mulberry32(5450);
-    const nube = g.createLinearGradient(0, -5200, 0, -2200); nube.addColorStop(0, 'rgba(96,100,112,0)'); nube.addColorStop(.35, 'rgba(96,100,112,.85)'); nube.addColorStop(1, 'rgba(110,114,126,.55)');
-    for (let i = 0; i < 26; i++) { const x = (rr() - .5) * 9000, y = -3800 - rr() * 900, rx = 900 + rr() * 900; g.fillStyle = `rgba(${96 + rr() * 20},${100 + rr() * 20},${112 + rr() * 20},.55)`; g.beginPath(); g.ellipse(x, y, rx, rx * .4, 0, 0, TAU); g.fill(); }
-    g.strokeStyle = 'rgba(120,126,140,.35)'; g.lineWidth = 30; for (let i = 0; i < 90; i++) { const x = (rr() - .5) * 8000; g.beginPath(); g.moveTo(x, -3500); g.lineTo(x - 200, -200); g.stroke(); }
+    for (let i = 0; i < 60; i++) { const x = (rr() - .5) * 8400, y = -3700 - rr() * 1000 + Math.abs(x) * .08, R = 500 + rr() * 700, c = 104 + rr() * 26, gr = g.createRadialGradient(x, y, 0, x, y, R);
+      gr.addColorStop(0, `rgba(${c},${c + 4},${c + 14},.5)`); gr.addColorStop(.6, `rgba(${c},${c + 4},${c + 14},.25)`); gr.addColorStop(1, `rgba(${c},${c + 4},${c + 14},0)`); g.fillStyle = gr; g.fillRect(x - R, y - R, 2 * R, 2 * R); }
+    for (let i = 0; i < 160; i++) { const x = (rr() - .5) * 7600, y0 = -3500 + rr() * 400, gr = g.createLinearGradient(0, y0, 0, -100); gr.addColorStop(0, 'rgba(126,132,148,.22)'); gr.addColorStop(1, 'rgba(126,132,148,0)'); g.strokeStyle = gr; g.lineWidth = 16 + rr() * 26; g.beginPath(); g.moveTo(x, y0); g.lineTo(x - 260, -100); g.stroke(); }
     for (let i = 0; i < 40; i++) { const x = (rr() - .5) * 9000, w = 300 + rr() * 500, h = 600 + rr() * 1600; g.fillStyle = cssc(shc([134, 138, 150], (rr() - .5) * .2)); g.fillRect(x, -h, w, h + 40); g.fillStyle = 'rgba(200,206,220,.25)'; for (let yy = -h + 60; yy < -40; yy += 90) g.fillRect(x + 30, yy, w - 60, 24); }
     g.fillStyle = 'rgb(120,124,136)'; g.fillRect(-500, -4300, 1000, 4340); g.fillStyle = 'rgb(150,156,170)'; g.fillRect(-500, -4300, 1000, 260); g.fillStyle = 'rgba(214,220,236,.6)'; for (let yy = -3900; yy < -60; yy += 120) g.fillRect(-440, yy, 880, 26);
     g.fillStyle = 'rgb(104,108,120)'; g.fillRect(-90, -4800, 180, 520);   // la antena
@@ -267,10 +267,16 @@ function camCabinaGenteAV(put_, t, R, o = {}) { if (typeof pelCamTexDN !== 'func
       ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(-.2 + i * .3); ctx.fillStyle = 'rgb(240,242,246)'; ctx.fillRect(-7 * s, -4.5 * s, 14 * s, 9 * s); ctx.fillStyle = 'rgb(60,62,74)'; ctx.fillRect(-6 * s, -3.5 * s, 4 * s, 4 * s); ctx.fillStyle = 'rgb(200,40,44)'; ctx.fillRect(-1 * s, -3 * s, 7 * s, 1.2 * s); ctx.restore(); }
     /* el reflejo del cielo en el cristal */ const g0 = toPx(PJ(...a)), g1 = toPx(PJ(...cc)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const gr = ctx.createLinearGradient(g0[0], g0[1], g1[0], g1[1]); gr.addColorStop(0, 'rgba(230,240,255,.32)'); gr.addColorStop(.4, 'rgba(230,240,255,.04)'); gr.addColorStop(.55, 'rgba(230,240,255,.16)'); gr.addColorStop(1, 'rgba(230,240,255,0)'); ctx.fillStyle = gr; ctx.fillRect(Math.min(g0[0], g1[0]), Math.min(g0[1], g1[1]), Math.abs(g1[0] - g0[0]), Math.abs(g1[1] - g0[1])); ctx.restore(); T0();
     ctx.restore(); }); }
+/* LA PUERTA DE ATRÁS DE K, otra vez y encima, cuando el camión enseña la trasera a la cámara (después del trompo): la de K va en el orden de la
+   vista de lado y las cajas de la caja de carga se le pondrían delante */
+function camPuertaEncimaAV(put_, R) { if (typeof kitCamTexAV !== 'function' || typeof PEL_CAM_DN === 'undefined') return; const K = PEL_CAM_DN, X2 = kitCamTexAV(), hP = 60, AN = K.AN, q = (w, up) => R.W3(K.U0, K.PISO + up, w), c = q(0, hP / 2);
+  if (c[2] - CAM.z < 30) return; put_(c[2] - 40, () => { const P = poly3([q(-AN, 0), q(AN, 0), q(AN, hP), q(-AN, hP)]); if (P) { ctx.fillStyle = 'rgb(108,112,122)'; ctx.fill(P); }
+    const n = 14, wl = R.fl > 0 ? AN : -AN; for (let i = 0; i < n; i++) { const a0 = lerp(wl, -wl, i / n), a1 = lerp(wl, -wl, (i + 1) / n), A = q(a0, hP), B = q(a1, hP), C = q(a0, 0); texStrip(X2.puerta, i / n, (i + 1) / n, 0, 1, PJ(...A), PJ(...B), PJ(...C)); }
+    const top = poly3([q(-AN, hP), q(AN, hP), R.W3(K.U0 + 4, K.PISO + hP, AN), R.W3(K.U0 + 4, K.PISO + hP, -AN)]); if (top) { ctx.fillStyle = 'rgb(150,154,162)'; ctx.fill(top); } }); }
 /* EL CAMIÓN: camionDestruAV (K) si está; si no, camionDN con la puerta de atrás y Titular y Portada de reserva. o: { x, z, d, v, yaw, frena,
    tarjetas, caras: { titular, portada }, items(put_, t, R) } → R */
 function camCamionAV(t, put_, o) { const yaw = o.yaw ?? 0, x = o.x ?? 0, z = o.z ?? CAMI_AV.Z, K = typeof camionDestruAV === 'function', tp = o.titular !== false;
-  const items = (pp, tt, R) => { if (!K) { camPuertaCamAV(pp, R); if (tp) camCabinaGenteAV(pp, tt, R, { titular: (o.caras || {}).titular, portada: (o.caras || {}).portada, tarjetas: o.tarjetas }); } if (o.items) o.items(pp, tt, R); };
+  const items = (pp, tt, R) => { if (K && Math.abs(yaw) > 1.1) camPuertaEncimaAV(pp, R); if (!K) { camPuertaCamAV(pp, R); if (tp) camCabinaGenteAV(pp, tt, R, { titular: (o.caras || {}).titular, portada: (o.caras || {}).portada, tarjetas: o.tarjetas }); } if (o.items) o.items(pp, tt, R); };
   const opc = { put_, anda: o.v ?? 0, recorrido: o.d ?? 0, frena: o.frena, cajas: [], rosa: false, conductor: false, tarjetas: o.tarjetas, caras: o.caras, titular: tp, ralenti: true, humo: o.humo,
     ...(Math.abs(yaw) > 1e-4 ? { derrapa: t - 2.5, derrapaAng: yaw / .35 } : {}), items };
   if (K) return camionDestruAV(t, x, z, opc);
@@ -294,10 +300,10 @@ function camGrisAV(put_, t, x, y, z, o = {}) { if (typeof ramiroGrisAV === 'func
 function camChisteraAV() { const X = CAMX_AV; if (X.chistera) return X.chistera; const A = elencoCanvas('prospero', { sash: true }), B = elencoCanvas('prospero', { sash: true, noHat: true }), dh = A.height - B.height + 3, c = mk(A.width, dh), g = c.getContext('2d');
   g.drawImage(A, 0, 0, A.width, dh, 0, 0, A.width, dh); c.foot = A.foot; return X.chistera = c; }
 function camProsperoAV(put_, t, x, y, z, o = {}) { const f = { sash: true, noHat: true, ...(o.f || {}) };
-  camVecAV(put_, t, 'prospero', f, x, y, z, { ...o, after: (fx, fy, cell, c) => { const H0 = camChisteraAV(), sq = o.aplasta ?? .22, hh = H0.height * cell * sq, top = fy - c.height * cell, ancho = 1.16;
+  camVecAV(put_, t, 'prospero', f, x, y, z, { ...o, after: (fx, fy, cell, c) => { const H0 = camChisteraAV(), sq = o.aplasta ?? .3, hh = H0.height * cell * sq, top = fy - c.height * cell, ancho = 1.16;
     if (o.corte != null && top - hh > o.corte) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; const cx = (H0.foot + .5) * cell;
-    ctx.translate(Math.round(fx), Math.round(top + cell)); ctx.rotate((o.flip ? 1 : -1) * .24); ctx.scale((o.flip ? -1 : 1) * ancho, 1); ctx.drawImage(H0, -cx, -hh, H0.width * cell, hh * .55); ctx.save(); ctx.translate(0, -hh * .5); ctx.rotate(.22); ctx.drawImage(H0, 0, 0, H0.width, H0.height * .45, -cx, -hh * .55, H0.width * cell, hh * .55); ctx.restore();
-    /* las arrugas del fuelle */ ctx.fillStyle = 'rgba(255,255,255,.22)'; for (let i = 1; i < 4; i++) ctx.fillRect(-cx + 5 * cell, -hh * .55 + hh * .55 * i / 4, (H0.width - 10) * cell, Math.max(1, Math.round(cell * .5)));
+    ctx.translate(Math.round(fx), Math.round(top + cell)); ctx.rotate((o.flip ? 1 : -1) * .24); ctx.scale((o.flip ? -1 : 1) * ancho, 1); ctx.drawImage(H0, -cx, -hh, H0.width * cell, hh);
+    /* las arrugas del fuelle */ ctx.fillStyle = 'rgba(255,255,255,.2)'; for (let i = 1; i < 4; i++) ctx.fillRect(-cx + 5 * cell, -hh + hh * i / 4.2, (H0.width - 10) * cell, Math.max(1, Math.round(cell * .5)));
     ctx.restore(); T0(); } }); }
 
 /* =========================== LA COREOGRAFÍA =========================== */
@@ -400,7 +406,7 @@ function camAsfaltoPxAV(t, y0, y1, v, a = 1) { const g = ctx.createLinearGradien
 /* LA LETRA PEQUEÑA: la puerta de atrás, de lejos a muy cerca. El rótulo grande; la cámara baja hasta la tira de vinilo y se acerca; el
    camión vibra cada vez menos (la música se ha parado: solo el motor) */
 function camInsertoPuertaAV(t, a, b) { const S = AVCAM;
-  if (typeof camionPuertaAV === 'function') { camionPuertaAV(t, { t0: a, t1: b, acerca: seg(t, a + .7, b - .6) }); return; }
+  if (typeof camionPuertaAV === 'function') { camionPuertaAV(t, { t0: a + .15, dur: Math.max(1, b - a - .5) }); return; }
   const T = camPuertaTexAV(), u = sm(seg(t, a + .8, b - .5)), k0 = W * .9 / T.w, k1 = W * 2.6 / T.w, k = lerp(k0, k1, u), fx = lerp(110, 110, u), fy = lerp(50, 62.6, u), tw = Math.sin(t * 31) * H * .002 * (1 - u * .7), th = Math.sin(t * 23 + 1) * H * .002;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); camAsfaltoPxAV(t, 0, H, 2400);
   const x0 = W / 2 - fx * k + tw, y0 = H * .5 - fy * k + th; ctx.imageSmoothingEnabled = true; ctx.drawImage(T.c, x0, y0, T.w * k, T.h * k);
@@ -409,25 +415,34 @@ function camInsertoPuertaAV(t, a, b) { const S = AVCAM;
   /* la sombra de la cabeza de Rosa, que se asoma por encima (con su gorro) */ const ap = sm(seg(t, a + .3, a + 1.4)); if (ap > 0) { ctx.fillStyle = `rgba(20,22,34,${.28 * ap})`; const cx = W * .62, cy = y0 + lerp(-40, 26, ap) * k * .3; ctx.beginPath(); ctx.ellipse(cx, cy, 34 * k * .3, 26 * k * .3, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx, cy - 26 * k * .3, 26 * k * .3, 20 * k * .3, 0, 0, TAU); ctx.fill(); }
   ctx.restore(); T0(); postFx(t, { tone: [236, 238, 246], vig: .62 }); }
 /* EL FRENO DE MANO: dentro de la cabina, la palanca con su puño rojo; el ala de Ramiro (la manga beige y las plumas) tira hacia arriba: ¡CRRRAC! */
-function camInsertoFrenoAV(t, t0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const k = H / 1000, sh = t > t0 && t < t0 + .4 ? (1 - (t - t0) / .4) * 6 * k : 0, jx = Math.sin(t * 57) * sh, jy = Math.cos(t * 49) * sh;
-  ctx.translate(jx, jy); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgb(60,66,80)'); g.addColorStop(.3, 'rgb(40,44,54)'); g.addColorStop(1, 'rgb(24,26,32)'); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
-  /* el parabrisas, arriba: la carretera que corre y los plátanos */ ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H * .24); ctx.clip(); const s2 = ctx.createLinearGradient(0, 0, 0, H * .24); s2.addColorStop(0, 'rgb(150,184,220)'); s2.addColorStop(1, 'rgb(236,226,206)'); ctx.fillStyle = s2; ctx.fillRect(0, 0, W, H * .24);
-    for (let i = 0; i < 8; i++) { const x = W - ((t * 900 * k + i * W / 4) % (W * 2)); ctx.fillStyle = 'rgb(120,110,96)'; ctx.fillRect(x, H * .05, 10 * k, H * .19); ctx.fillStyle = 'rgb(240,238,230)'; ctx.fillRect(x, H * .19, 10 * k, H * .05); } ctx.fillStyle = 'rgba(20,22,30,.5)'; ctx.fillRect(0, H * .2, W, H * .04); ctx.restore();
-  /* los dos asientos (el de Portada, a la izquierda; el de Titular, a la derecha) y el túnel con el fuelle de la palanca */
-  ctx.fillStyle = 'rgb(84,54,48)'; ctx.beginPath(); ctx.roundRect(-W * .05, H * .38, W * .36, H * .7, 40 * k); ctx.fill(); ctx.beginPath(); ctx.roundRect(W * .69, H * .38, W * .4, H * .7, 40 * k); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(W * .02, H * .4, W * .24, 6 * k); ctx.fillStyle = 'rgb(34,36,42)'; ctx.fillRect(W * .32, H * .7, W * .36, H * .3); const bx = W * .5, by = H * .76;
-  ctx.fillStyle = 'rgb(20,20,24)'; ctx.beginPath(); ctx.ellipse(bx, by, 60 * k, 22 * k, 0, 0, TAU); ctx.fill();
-  /* la palanca: de abajo (suelta) a arriba (echada) en el tirón, con la carraca */ const u = sm(seg(t, t0 - .12, t0 + .08)), an = lerp(-.25, -1.25, u) - PI / 2 * 0, L = 330 * k, ex = bx + Math.cos(-PI / 2 + lerp(.95, .15, u)) * L, ey = by + Math.sin(-PI / 2 + lerp(.95, .15, u)) * L;
-  ctx.strokeStyle = 'rgb(130,134,144)'; ctx.lineCap = 'round'; ctx.lineWidth = 26 * k; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 6 * k; ctx.beginPath(); ctx.moveTo(bx - 6 * k, by); ctx.lineTo(ex - 6 * k, ey); ctx.stroke();
-  const gx = lerp(bx, ex, .72), gy = lerp(by, ey, .72); ctx.save(); ctx.translate(gx, gy); ctx.rotate(Math.atan2(ey - by, ex - bx)); ctx.fillStyle = 'rgb(196,40,42)'; ctx.beginPath(); ctx.roundRect(0, -24 * k, 120 * k, 48 * k, 18 * k); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(10 * k, -18 * k, 100 * k, 8 * k); ctx.restore();
-  /* el ala de Ramiro: la manga de la gabardina (beige, con su vuelta) que entra por arriba a la derecha y las plumas, cerradas sobre el puño */
-  const hx = lerp(bx, ex, .86), hy = lerp(by, ey, .86) - 4 * k, sx = W * 1.02, sy = -H * .05; ctx.lineCap = 'butt'; ctx.strokeStyle = 'rgb(196,164,112)'; ctx.lineWidth = 92 * k; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(lerp(sx, hx, .5) + 60 * k, lerp(sy, hy, .5) - 40 * k, hx + 40 * k, hy - 30 * k); ctx.stroke();
-  ctx.strokeStyle = 'rgb(160,128,84)'; ctx.lineWidth = 18 * k; ctx.beginPath(); ctx.moveTo(hx + 90 * k, hy - 80 * k); ctx.lineTo(hx + 10 * k, hy - 6 * k); ctx.stroke();
-  for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? 'rgb(96,88,80)' : 'rgb(120,110,98)'; ctx.beginPath(); ctx.ellipse(hx - 10 * k + i * 14 * k, hy + 6 * k + i * 4 * k, 22 * k, 54 * k, -.5 + i * .25, 0, TAU); ctx.fill(); }
-  ctx.fillStyle = 'rgb(56,110,170)'; ctx.fillRect(hx - 6 * k, hy - 26 * k, 26 * k, 10 * k);   // el espejuelo azul del ala (es un ánade)
+function camInsertoFrenoAV(t, t0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const k = H / 1000, sh = t > t0 && t < t0 + .4 ? (1 - (t - t0) / .4) * 8 * k : 0, jx = Math.sin(t * 57) * sh, jy = Math.cos(t * 49) * sh;
+  ctx.translate(jx, jy);
+  /* el parabrisas, arriba (la carretera que corre, borrosa) y el salpicadero */ const s0 = ctx.createLinearGradient(0, 0, 0, H * .2); s0.addColorStop(0, 'rgb(170,198,226)'); s0.addColorStop(1, 'rgb(232,222,200)'); ctx.fillStyle = s0; ctx.fillRect(-20, -20, W + 40, H * .2 + 20);
+  for (let i = 0; i < 6; i++) { const x = W * 1.2 - ((t * 1400 * k + i * W * .42) % (W * 1.6)); ctx.fillStyle = 'rgba(120,108,94,.8)'; ctx.fillRect(x, 0, 16 * k, H * .2); ctx.fillStyle = 'rgba(244,242,236,.9)'; ctx.fillRect(x, H * .14, 16 * k, H * .06); }
+  const g = ctx.createLinearGradient(0, H * .16, 0, H); g.addColorStop(0, 'rgb(98,100,110)'); g.addColorStop(.25, 'rgb(130,132,140)'); g.addColorStop(1, 'rgb(70,72,80)'); ctx.fillStyle = g; ctx.fillRect(-20, H * .16, W + 40, H);
+  ctx.fillStyle = 'rgb(60,62,70)'; ctx.fillRect(-20, H * .16, W + 40, H * .05);
+  /* los asientos, a los lados (escay granate) y la consola del centro */ ctx.fillStyle = 'rgb(126,60,54)'; ctx.beginPath(); ctx.roundRect(-W * .1, H * .34, W * .3, H * .8, 50 * k); ctx.fill(); ctx.beginPath(); ctx.roundRect(W * .8, H * .34, W * .32, H * .8, 50 * k); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(-W * .05, H * .37, W * .2, 8 * k); ctx.fillRect(W * .83, H * .37, W * .22, 8 * k);
+  ctx.fillStyle = 'rgb(52,54,62)'; ctx.beginPath(); ctx.roundRect(W * .3, H * .66, W * .4, H * .5, 26 * k); ctx.fill(); const bx = W * .44, by = H * .86, R0 = 86 * k;
+  /* el sector dentado de la carraca */ ctx.fillStyle = 'rgb(158,162,172)'; ctx.beginPath(); ctx.arc(bx, by, R0, PI, TAU); ctx.fill(); ctx.fillStyle = 'rgb(52,54,62)'; for (let i = 0; i <= 12; i++) { const a = PI + i / 12 * PI; ctx.beginPath(); ctx.arc(bx + Math.cos(a) * R0, by + Math.sin(a) * R0, 8 * k, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = 'rgb(24,24,28)'; ctx.beginPath(); ctx.ellipse(bx, by, R0 * 1.15, 30 * k, 0, 0, TAU); ctx.fill();
+  /* la palanca: tumbada hacia delante (suelta) → de pie (echada), de un tirón */ const u = sm(seg(t, t0 - .1, t0 + .06)), an = lerp(-.4, -1.32, u), L = H * .64, ex = bx + Math.cos(an) * L, ey = by + Math.sin(an) * L;
+  ctx.lineCap = 'round'; ctx.strokeStyle = 'rgb(186,190,200)'; ctx.lineWidth = 36 * k; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 9 * k; ctx.beginPath(); ctx.moveTo(bx - 9 * k, by - 5 * k); ctx.lineTo(ex - 9 * k, ey - 5 * k); ctx.stroke();
+  /* el puño rojo, gordo, con sus estrías */ const gx = lerp(bx, ex, .6); const gy = lerp(by, ey, .6); ctx.save(); ctx.translate(gx, gy); ctx.rotate(an); ctx.fillStyle = 'rgb(210,38,42)'; ctx.beginPath(); ctx.roundRect(0, -34 * k, L * .42, 68 * k, 30 * k); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.32)'; ctx.fillRect(18 * k, -26 * k, L * .36, 11 * k); ctx.fillStyle = 'rgb(150,24,28)'; for (let i = 0; i < 7; i++) ctx.fillRect((40 + i * 30) * k, 14 * k, 12 * k, 14 * k); ctx.restore();
+  /* EL ALA DE RAMIRO, que baja de arriba a la derecha (está colgado de la ventanilla, boca abajo): la manga beige de la gabardina con su vuelta
+     y las plumas pardas cerradas sobre el puño, con el espejuelo azul del ánade */
+  const hx = lerp(bx, ex, .8), hy = lerp(by, ey, .8), sx = W * .78, sy = -H * .12, ctl = [W * .8, hy - H * .1];
+  ctx.strokeStyle = 'rgb(206,174,120)'; ctx.lineWidth = 120 * k; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ctl[0], ctl[1], hx + 46 * k, hy - 60 * k); ctx.stroke();
+  ctx.strokeStyle = 'rgba(120,90,50,.3)'; ctx.lineWidth = 14 * k; ctx.beginPath(); ctx.moveTo(sx + 30 * k, sy); ctx.quadraticCurveTo(ctl[0] + 30 * k, ctl[1], hx + 70 * k, hy - 70 * k); ctx.stroke();
+  ctx.strokeStyle = 'rgb(180,144,94)'; ctx.lineWidth = 30 * k; ctx.beginPath(); ctx.moveTo(hx + 110 * k, hy - 120 * k); ctx.lineTo(hx + 10 * k, hy - 34 * k); ctx.stroke();
+  for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? 'rgb(104,94,84)' : 'rgb(136,124,106)'; ctx.beginPath(); ctx.ellipse(hx - 30 * k + i * 18 * k, hy + i * 4 * k, 24 * k, 66 * k, -.7 + i * .3, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(40,30,24,.6)'; ctx.lineWidth = 2 * k; ctx.stroke(); }
+  ctx.fillStyle = 'rgb(56,110,190)'; ctx.fillRect(hx - 22 * k, hy - 44 * k, 38 * k, 13 * k); ctx.fillStyle = 'rgb(240,240,236)'; ctx.fillRect(hx - 22 * k, hy - 31 * k, 38 * k, 4 * k);
+  /* las rayas del tirón */ if (u > 0 && u < 1) { ctx.strokeStyle = `rgba(255,255,255,${.7 * Math.sin(u * PI)})`; ctx.lineWidth = 5 * k; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(bx, by, L * (.75 + i * .09), an + .05, an + .55); ctx.stroke(); } }
   ctx.restore(); T0();
-  if (t > t0 - .02 && typeof peleaOnoTN === 'function') { const a = t - t0; if (a < .7) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const px = Math.round(H / 60 * (1 + .4 * Math.exp(-a * 10))), s = '¡CRRRAC!', w = s.length * 6 * px; ctx.globalAlpha = clamp((.7 - a) / .2); pxText(ctx, s, Math.round(W * .2 - w / 2) + px, Math.round(H * .3) + px, px, '#16121c'); pxText(ctx, s, Math.round(W * .2 - w / 2), Math.round(H * .3), px, '#ffd24a'); ctx.restore(); T0(); } }
-  postFx(t, { tone: [255, 240, 226], vig: .7 }); }
+  if (t > t0 - .02) { const a = t - t0; if (a < .75) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const px = Math.round(H / 52 * (1 + .4 * Math.exp(-a * 10))), s = '¡CRRRAC!', w = s.length * 6 * px, x0 = Math.round(Math.max(W * .03, W * .26 - w / 2)), y0 = Math.round(H * .44); ctx.globalAlpha = clamp((.75 - a) / .2);
+    pxText(ctx, s, x0 + px, y0 + px, px, '#16121c'); pxText(ctx, s, x0, y0, px, '#ffd24a'); ctx.restore(); T0(); } }
+  postFx(t, { tone: [255, 242, 228], vig: .55 }); }
 /* A UN PALMO: de perfil y muy cerca, el morro del camión (el parachoques, el faro, la rueda bloqueada) y el pilar del puente con el letrero de
    ALMAGRE tachado; entre los dos, un palmo de aire por el que cae una hoja seca. El camión cabecea y se queda quieto */
 function camInsertoPalmoAV(t, t0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const k = H / 1000, e = t - t0, reb = Math.exp(-e * 3.2) * Math.sin(e * 9) * 18 * k;
@@ -452,7 +467,7 @@ function camInsertoPalmoAV(t, t0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 
 function camInsertoTarjetasAV(t, t0, t1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const k = H / 1000;
   /* por el parabrisas: el puente y Rejilla gris */ const g = ctx.createLinearGradient(0, 0, 0, H * .6); g.addColorStop(0, 'rgb(150,186,222)'); g.addColorStop(1, 'rgb(240,230,212)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(110,116,130,.75)'; for (let i = 0; i < 9; i++) { const x = W * (.4 + i * .025), h = H * (.05 + hsh(i, 1) * .08); ctx.fillRect(x, H * .48 - h, W * .02, h); } ctx.fillStyle = 'rgb(118,124,138)'; ctx.fillRect(W * .5 - W * .012, H * .3, W * .024, H * .18);
-  ctx.fillStyle = 'rgba(100,104,116,.5)'; ctx.beginPath(); ctx.ellipse(W * .5, H * .26, W * .2, H * .05, 0, 0, TAU); ctx.fill();
+  for (let i = 0; i < 9; i++) { const x = W * (.36 + hsh(i, 2) * .28), y = H * (.2 + hsh(i, 3) * .08), R = H * (.06 + hsh(i, 4) * .06), gr = ctx.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, 'rgba(110,114,128,.55)'); gr.addColorStop(1, 'rgba(110,114,128,0)'); ctx.fillStyle = gr; ctx.fillRect(x - R, y - R, 2 * R, 2 * R); }
   ctx.fillStyle = 'rgb(132,150,100)'; ctx.fillRect(0, H * .48, W, H * .1); ctx.fillStyle = 'rgb(176,164,142)'; ctx.beginPath(); ctx.moveTo(W * .38, H * .6); ctx.lineTo(W * .48, H * .48); ctx.lineTo(W * .52, H * .48); ctx.lineTo(W * .62, H * .6); ctx.fill();
   /* el marco del parabrisas y el salpicadero (vinilo gris, con la guantera y el cuentakilómetros) */ ctx.fillStyle = 'rgb(70,72,80)'; ctx.fillRect(0, 0, W, H * .06); ctx.fillRect(0, 0, W * .05, H); ctx.fillRect(W * .95, 0, W * .05, H);
   const d = ctx.createLinearGradient(0, H * .58, 0, H); d.addColorStop(0, 'rgb(96,98,106)'); d.addColorStop(.12, 'rgb(76,78,86)'); d.addColorStop(1, 'rgb(40,42,48)'); ctx.fillStyle = d; ctx.beginPath(); ctx.moveTo(0, H * .64); ctx.quadraticCurveTo(W * .5, H * .56, W, H * .64); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
@@ -471,7 +486,7 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   /* ----- los insertos ----- */
   if (t >= S.letra && t < S.archivo - .15) { camInsertoPuertaAV(t, S.letra, S.archivo - .15); POS.rosa = H * .25; return; }
   if (t >= T.freno - .42 && t < T.freno + .36) { camInsertoFrenoAV(t, T.freno); POS.ramiro = H * .8; return; }
-  if (t >= T.parada + .25 && t < T.parada + 1.75) { camInsertoPalmoAV(t, T.parada + .25); return; }
+  if (t >= T.parada + .2 && t < T.parada + 1.3) { camInsertoPalmoAV(t, T.parada + .2); return; }
   if (t >= S.tarjetas && t < S.ala) { camInsertoTarjetasAV(t, S.tarjetas, T.tarjetas); POS.portada = H * .8; POS.titular = H * .8; return; }
   const M = camRecorridoAV(t, T), xb = camPuenteXAV(t, T), TR = camTrompoAV(t, T), parado = t >= T.parada, p2a = T.p2.length ? T.p2[0][0] : S.pelea2 + .7;
   const VG = camVueloGrisAV(Math.max(t, T.patada), T, null), charco = [camBaseGrisAV(T.patada) - 300 - (M.d - camRecorridoAV(T.chof, T).d), 400, 150, 58];
@@ -487,26 +502,27 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     cajas: D(-142, 690, 3.8, -165, 40, -174), fermin: [-212, 758, 4.2, -212, 60, 330, -262], salen: [-90, 758, 2.9, -215, 40, 190, -280],
     chistera: D(8, 758, 4.6, -232, 60, -205), ultima: [20, 680, 2.6, -190, 40, 100, -250], rosa: [82, 662, 5.0, -238, 70, 300, -250], ramiro: D(8, 680, 7.0, -150, 90, -140),
     puerta: [-230, 690, 2.6, -190, 40, 120, -262], rosaLee: D(-217, 680, 6.4, -186, 60, -178), pipa: D(-67, 758, 5.6, -232, 60, -205), teo: D(-67, 758, 4.4, -232, 50, -205),
-    rosaMira: D(-217, 670, 5.2, -180, 50, -178), matar: D(-217, 670, 6.0, -178, 50, -175),
+    rosaMira: D(-217, 670, 5.2, -180, 50, -178), matar: D(-217, 670, 7.6, -186, 60, -182),
     salta: [-20, 700, 1.4, -230, -10, -540, -310], ventana: [232, 594, 4.2, -238, 30, 300, -252], lurch: [-100, 700, 2.0, -170, 40, -140, -300],
-    trompo: [0, 900, .8, -120, 80, -1500, -1250], silencio: [0, 1000, .95, -150, 40, -620, -205],
-    letraP: [-30, 440, 2.4, -120, 40, -160, -118], papa: [10, 420, 3.0, -100, 60, -100, -105], ala: [-110, 380, 3.4, -70, 80, -40, -100], estoy: [-110, 380, 4.4, -66, 90, 80, -96],
-    fin: [-20, 1100, .74, -170, 30, -1000, -190], ...((typeof window !== 'undefined' && window.__camAV) || {}) };
+    trompo: [0, 900, .8, -120, 80, -1500, -1250], silencio: [120, 900, 1.05, -150, 30, -560, -190],
+    letraP: [-50, 450, 3.0, -122, 40, 60, -135], papa: [60, 440, 3.3, -108, 50, 100, -118], ala: [228, 372, 4.0, -60, 80, 80, -96], estoy: [226, 370, 5.2, -56, 90, 160, -90],
+    fin: tt => { const u = sm(seg(tt, S.estoyE + .35, S.END - .2)), A = [226, 370, 5.2, -56, 90, 160, -90], B = [420, 1300, .5, -260, 70, -1500, -900], v = i => lerp(A[i], B[i], i === 2 ? 1 - Math.pow(1 - u, 2.4) : u);
+      return cEnc(v(0), v(1), A[2] * Math.pow(B[2] / A[2], 1 - Math.pow(1 - u, 2.4)), v(3), v(4), v(5), v(6)); }, ...((typeof window !== 'undefined' && window.__camAV) || {}) };
   const P0 = camCorteAV(t, [[S.A, 'llegada', 1.03], [T.aterriza - .03, 'aterriza', 1.03], [T.aparece - .25, 'gris', 1.04],
     [S.pelea + .7, 'peleaA', 1.02], [S.pelea + 3.6, 'peleaB', 1.02], [S.pelea + 6.4, 'peleaC', 1.02], [S.pelea + 9.0, 'peleaD', 1.03],
     [T.tumba + .55, 'suelo', 1.05], [S.cuecGris - .55, 'grisSuelo', 1.04], [S.cuecGris + .6, 'levantan', 1.02], [p2a + 1.8, 'peleaE', 1.02], [p2a + 4.6, 'peleaF', 1.02], [p2a + 7.2, 'peleaG', 1.03],
     [T.reve - .35, 'reve', 1.05], [T.patada + .1, 'charco', 1.0], [S.cajas + .1, 'cajas', 1.03], [T.fermin - .3, 'fermin', 1.03], [S.salen + .1, 'salen', 1.02],
     [S.chistera - .3, 'chistera', 1.04], [S.ultima + .05, 'ultima', 1.02], [S.llegastarde - .2, 'rosa', 1.04], [S.llego - .15, 'ramiro', 1.04], [S.puerta + .1, 'puerta', 1.02],
     [S.archivo - .15, 'rosaLee', 1.05], [S.queesdes - .15, 'pipa', 1.04], [S.nada - .1, 'teo', 1.04], [S.nadaE + .3, 'rosaMira', 1.03], [S.matar - .25, 'matar', 1.07],
-    [S.cabina + .05, 'salta', 1.02], [S.cabina + 1.25, 'ventana', 1.03], [T.freno + .36, 'lurch', 1.02], [T.freno + 1.9, 'trompo', 1.0], [T.parada + 1.75, 'silencio', 1.02],
-    [S.triturar - .25, 'letraP', 1.03], [S.papa - .2, 'papa', 1.03], [S.ala, 'ala', 1.03], [S.estoy - .25, 'estoy', 1.04], [S.estoyE + .35, 'fin', 1.03]]);
+    [S.cabina + .05, 'salta', 1.02], [S.cabina + 1.25, 'ventana', 1.03], [T.freno + .36, 'lurch', 1.02], [T.freno + 1.9, 'trompo', 1.0], [T.parada + 1.3, 'silencio', 1.02],
+    [S.triturar - .25, 'letraP', 1.03], [S.papa - .2, 'papa', 1.03], [S.ala, 'ala', 1.03], [S.estoy - .25, 'estoy', 1.04], [S.estoyE + .35, 'fin', 1.0]]);
   camSet(camCamAV(t, P0, C)); fill('#000');
   /* ----- lo que pasa en la caja de carga ----- */
   let PEL = null; const cab = {};   /* las cabezas en pantalla de cada uno (para POS) */
-  const enPelea = (t >= S.pelea - .2 && t < T.tumba + .7) || (t >= p2a - .75 && t < T.reve - .2), bajan = t >= T.parada + 1.75;
+  const enPelea = (t >= S.pelea - .2 && t < T.tumba + .7) || (t >= p2a - .75 && t < T.reve - .2), bajan = t >= S.triturar - .25;
   function caja(pp, tt, R) { const en = (u, w) => R.en(u, w), lurch = TR.u > 0 && TR.u < 1 ? Math.sin(TR.u * PI) * 46 : 0, salto = tt > T.aterriza ? Math.exp(-(tt - T.aterriza) * 7) * Math.abs(Math.sin((tt - T.aterriza) * 18)) * 9 : 0;
     /* LAS CAJAS, y quien sale de ellas (recortado por el borde de su caja) */
-    for (const [u, w, nv, etq, quien] of Q.CAJAS) { const p = en(u + R.desliza, w), Y = p[1] + nv * 52 + salto * (nv ? 1.4 : 1), ab = camAbreCajaAV(etq, quien, T), sal = quien ? camSaleAV(quien, T) : null, dentro = !!quien && (sal == null || tt < sal);
+    for (const [u, w, nv, etq, quien] of Q.CAJAS) { const p = en(u + R.desliza, w), Y = p[1] + nv * 52 + salto * (nv ? 1.4 : 1), ab = camAbreCajaAV(etq, quien, T), tumbo = TR.u > 0 && TR.u < 1 ? Math.sin(TR.u * PI) * (TR.gira > 0 ? .3 : .12) * Math.sin(tt * 9 + u) : 0, sal = quien ? camSaleAV(quien, T) : null, dentro = !!quien && (sal == null || tt < sal);
       pp(p[2] - 26, () => { if (typeof cajaArchivoDN === 'function') cajaArchivoDN(tt, p[0], Y, p[2], { etiqueta: etq, sombra: false, dentro, quien: quien === 'linaI' ? 'lina' : quien, abre: ab, asoma: quien === 'fermin' ? 'cabeza' : 'mano' }); });
       if (!quien || sal == null || tt < sal || bajan || (quien === 'rosa' && tt > S.puerta + .3)) continue;
       const d = quien === 'prospero' ? .9 : quien === 'pipa' ? .3 : quien === 'rosa' ? .6 : quien === 'fermin' ? .25 : .45, r = sm(seg(tt, sal + .02, sal + d)), bote = quien === 'pipa' ? Math.max(0, Math.sin(seg(tt, sal, sal + .7) * PI)) * 26 : 0;
@@ -514,10 +530,10 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
       const mira = quien === 'rosa' ? (tt > S.puerta - .1) : tt > S.puerta + .5 && tt < S.cabina ? true : tt > S.cabina && tt < T.parada ? false : quien === 'fermin' ? false : hsh(u, 3) > .5;
       const tiem = quien === 'fermin' ? .9 : tt > S.letra && tt < S.cabina ? .25 : 0, lean = quien === 'fermin' && tt > S.salen - .3 && tt < (T.salen[0] ?? S.salen) + .5 ? .2 * Math.sin(seg(tt, S.salen - .3, (T.salen[0] ?? S.salen) + .5) * PI) : 0;
       if (quien === 'prospero') camProsperoAV(pp, tt, p[0], Y - hunde + bote, p[2], { corte, zs, flip: mira, f: camCaraAV('prospero', tt, T), aplasta: .3 });
-      else camVecAV(pp, tt, quien, camCaraAV(quien, tt, T), p[0], Y - hunde + bote, p[2], { corte, zs, flip: mira, tiembla: tiem, rot: lean, k: 1 });
+      else camVecAV(pp, tt, quien, camCaraAV(quien, tt, T), p[0], Y - hunde + bote, p[2], { corte, zs, flip: mira, tiembla: tiem, rot: lean + tumbo, k: 1 });
       cab[quien] = camCabezaAV(p[0], Y - hunde + bote, p[2], hgt * .85); }
     /* ROSA, fuera de su caja: baja de un salto, va con Ramiro a la trasera y lee por encima de la puerta; se vuelve hacia él */
-    if (!bajan && tt > S.puerta + .3) { const r = camRutaAV(tt, [[S.puerta + .3, 82, -38, 52], [S.puerta + .75, 40, W0 + 2, 0], [S.letra - .3, -236, W0, 0]]), p = en(r.u + lurch * .6, r.w), mira = r.mueve ? r.dir < 0 : tt < S.matar - .55;
+    if (!bajan && tt > S.puerta + .3) { const r = camRutaAV(tt, [[S.puerta + .3, 82, -38, 52], [S.puerta + .75, 40, W0 + 2, 0], [S.letra - .3, -236, W0, 0]]), p = en(r.u + lurch * .6, r.w), mira = r.mueve ? r.dir < 0 : true;
       camVecAV(pp, tt, 'rosa', { ...camCaraAV('rosa', tt, T), ...(r.mueve && typeof andarTP === 'function' ? andarTP(tt, .2) : {}) }, p[0], p[1] + r.y, p[2], { flip: mira, tiembla: tt > S.matar && tt < S.cabina + 1 ? .35 : 0 }); cab.rosa = camCabezaAV(p[0], p[1] + r.y, p[2], 70); }
     /* RAMIRO Y EL GRIS: la pelea (peleaDN) o a mano */
     if (enPelea && typeof peleaDN === 'function') { PEL = peleaDN(tt, G, { ramiro: { tipo: 'ramiro', pos: tt2 => en(camBaseRamAV(tt2), W0), mira: 'gris' }, gris: { tipo: 'ataque', pos: tt2 => en(camBaseGrisAV(tt2), W0), mira: 'ramiro' } });
@@ -532,7 +548,7 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
       const g = camGrisCajaAV(tt, T); if (g && tt < T.patada + .02) { const p = en(g.u, g.w), tum = g.tumbado ?? 0;
         camGrisAV(pp, tt, p[0], p[1] + g.y, p[2], { p: g.p, eye: g.eye, flip: g.flip, beak: g.beak ? (Math.floor(tt * 9) % 2) : 0, hat: 1, nace: g.nace, rot: tum ? -(g.flip ? -1 : 1) * PI / 2 * tum * .92 : 0, ys: p[1] }); cab.gris = camCabezaAV(p[0], p[1] + g.y, p[2], 50 * (1 - tum * .7)); } }
     /* RAMIRO EN LA CABINA: en el techo, colgado boca abajo delante de la ventanilla; se agarra durante el trompo */
-    if (tt >= S.cabina + 1.3 && !bajan) { const dn = sm(seg(tt, S.cabina + 1.3, S.cabina + 1.62)), sw = tt > T.freno ? Math.sin((tt - T.freno) * 7) * .45 * Math.exp(-(tt - T.freno) * .7) : Math.sin(tt * 2.3) * .05, an = typeof PEL_CAM_DN !== 'undefined' ? PEL_CAM_DN.AN : 110, p = R.W3(234, 292, -an - 10);
+    if (tt >= S.cabina + 1.3 && !bajan) { const dn = sm(seg(tt, S.cabina + 1.3, S.cabina + 1.62)), sw = tt > T.freno ? Math.sin((tt - T.freno) * 7) * .45 * Math.exp(-(tt - T.freno) * .7) : Math.sin(tt * 2.3) * .05, an = typeof PEL_CAM_DN !== 'undefined' ? PEL_CAM_DN.AN : 110, p = R.W3(170, 280, -an - 10);
       camRamAV(pp, tt, p[0], -p[1], p[2], { p: tt > S.freno + .3 && tt < T.freno + .2 ? 'reach' : 'stand', eye: tt > T.freno ? 'w' : 'f', flip: true, rot: PI * dn + sw, zs: p[2] - 6 }); cab.ramiro = toPx(PJ(p[0], p[1] + 40 * dn, p[2]))[1]; }
   }
   /* ----- el gris en el aire y en el charco (coordenadas del camión; el suelo corre) ----- */
@@ -552,7 +568,7 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   /* ----- EL DECORADO, EL CAMIÓN Y LOS DE DENTRO ----- */
   const caras = { titular: { wide: t > S.cabina + 1.2 && t < T.parada + 1 }, portada: { wide: t > S.cabina + 1.2 && t < T.parada + 1 } };
   camCarreteraAV(t, { d: M.d, v: M.v, xb, charco, items: put_ => {
-    camCamionAV(t, put_, { x: 0, z: TR.z, d: M.d, v: M.v, yaw: TR.yaw, frena: T.freno, caras, titular: !bajan, items: (pp, tt, R) => { caja(pp, tt, R); papeles(pp, tt, R); }, humo: !parado || t < T.parada + 3 });
+    camCamionAV(t, put_, { x: 0, z: TR.z, d: M.d, v: M.v, yaw: TR.yaw, frena: T.freno, caras, titular: !bajan, items: (pp, tt, R) => { caja(pp, tt, R); papeles(pp, tt, R); }, humo: !parado || t < T.parada + .4 });
     fuera(put_, t); vuela(put_, t);
     /* el humo de goma del trompo (el camión gira de verdad: lo pone esta escena) */
     if (t > T.freno && t < T.parada + 3.5) put_(TR.z - 150, () => { const e = t - T.freno; for (let i = 0; i < 18; i++) { const ag = ((e * 1.1 + i / 18) % 1), born = e - ag / 1.1; if (born < 0 || born > T.parada - T.freno + .2) continue;
@@ -561,14 +577,23 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     /* DESPUÉS DEL TROMPO, todos en tierra: Titular y Portada ante la puerta; Rosa y Ramiro; los demás, detrás; al final, Titular y Portada se van
        andando hacia Almagre */
     if (bajan) { const g = (id, f, x, z, o = {}) => { camVecAV(put_, t, id, f, x, 0, z, o); cab[id] = camCabezaAV(x, 0, z, (ELENCO[id] ? elencoCanvas(id, {}).height * ELENCO[id].cell : 80) * .88); };
-      const ala = sm(seg(t, S.ala + .6, S.ala + 1.6)), rx = lerp(-168, -132, ala), sale = sm(seg(t, S.ala - .2, S.END - .8)), anda = sale > .01 && sale < .99 && typeof andarTP === 'function' ? andarTP(t, .22) : {};
-      g('titular', { sad: true, wide: t < S.triturarE, ...anda }, lerp(-40, -1000, sale), 396, { flip: t > S.ala - .3 ? true : false }); g('portada', { sad: true, ...anda }, lerp(56, -880, sale), 410, { flip: true });
-      g('rosa', { sad: t < S.estoy + .6, happy: t > S.estoyE }, rx, 362, { flip: false, tiembla: t < S.ala + 1.2 ? .45 : 0 });
-      camRamAV(put_, t, -84, 0, 360, { p: t > S.ala + .25 && t < S.ala + 1.7 ? 'reach' : 'stand', eye: 'o', flip: true }); cab.ramiro = camCabezaAV(-84, 0, 360, 50);
-      g('teo', { sad: true }, 220, 330, { flip: true }); g('pipa', { sad: t < S.ala }, 168, 318, { flip: false }); g('linaI', {}, 304, 344, { flip: true }); g('fermin', { wide: true }, 268, 300, { flip: false, tiembla: .8 });
-      camProsperoAV(put_, t, 380, 0, 352, { flip: true, f: { sad: true } }); }
+      const ala = sm(seg(t, S.ala + .6, S.ala + 1.6)), rx = lerp(194, 220, ala), sale = sm(seg(t, S.tarjetas + .2, S.ala + 3)), anda = sale > .01 && sale < .99 && typeof andarTP === 'function' ? andarTP(t, .22) : {}, fin = t > S.estoyE + .3;
+      /* Titular y Portada, a los lados de la puerta (él acaba de leer la letra pequeña); se van andando hacia Almagre por delante de la puerta */
+      g('titular', { sad: true, wide: t < S.triturarE, ...anda }, lerp(-150, -1300, sale), lerp(410, 440, sale), { flip: sale > .01 }); g('portada', { sad: true, ...anda }, lerp(150, -1180, sale), lerp(418, 450, sale), { flip: true });
+      /* Rosa y Ramiro, a la derecha: ella tiembla; él le tiende el ala; ella la coge y se le arrima; al final miran los dos hacia el puente */
+      g('rosa', { sad: t < S.estoy + .6, happy: t > S.estoyE }, rx, 372, { flip: fin, tiembla: t < S.ala + 1.2 ? .45 : 0 });
+      camRamAV(put_, t, 248, 0, 368, { p: t > S.ala + .25 && t < S.ala + 1.7 ? 'reach' : 'stand', eye: 'o', flip: true }); cab.ramiro = camCabezaAV(248, 0, 368, 50);
+      /* los demás, a la izquierda: Teo con Pipa, Lina y Fermín, Próspero con la chistera chafada */
+      g('teo', { sad: t < S.ala + 2 }, -470, 340, { flip: false }); g('pipa', { sad: t < S.ala }, -424, 330, { flip: true }); g('linaI', {}, -570, 352, { flip: false }); g('fermin', { wide: true }, -530, 312, { flip: true, tiembla: .8 });
+      camProsperoAV(put_, t, -650, 0, 360, { flip: false, f: { sad: true } }); }
   } });
   if (PEL && typeof peleaFxDN === 'function') peleaFxDN(t, PEL);
+  /* LAS SOMBRAS DE LOS PLÁTANOS que pasan por encima del camión (en marcha): una banda oscura y blanda que cruza el cuadro cada 1,4 s */
+  if (M.v > 120 && P0.n !== 'charco' && P0.n !== 'llegada' && !TR.gira) { const Pp = Q.ARBOL_P, m = ((M.d % Pp) + Pp) % Pp; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let k = -3; k <= 3; k++) { const xs = k * Pp + 300 - m + 222, a = toPx(PJ(xs, -150, 680)), b = toPx(PJ(xs + 60, -150, 680)), w = Math.max(30, Math.abs(b[0] - a[0])) * 1.6; if (a[0] < -w * 2 || a[0] > W + w * 2) continue;
+      const gr = ctx.createLinearGradient(a[0] - w, 0, a[0] + w, 0); gr.addColorStop(0, 'rgba(20,24,44,0)'); gr.addColorStop(.5, `rgba(20,24,44,${.13 * Math.min(1, M.v / 500)})`); gr.addColorStop(1, 'rgba(20,24,44,0)'); ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.moveTo(a[0] - w + H * .12, 0); ctx.lineTo(a[0] + w + H * .12, 0); ctx.lineTo(a[0] + w - H * .12, H); ctx.lineTo(a[0] - w - H * .12, H); ctx.closePath(); ctx.fill(); }
+    ctx.restore(); T0(); }
   /* ¡PLAF! al caer en la caja; ¡CHOF! en el charco; los «cuec» del gris, en letra de tóner */
   const O = typeof onoDN === 'function' ? onoDN : null, Rr = typeof camionPisoDN === 'function' ? camionPisoDN(t, 0, TR.z, { anda: M.v }) : null, cuec = (t0, g, o) => { if (!g || !Rr) return; const p = Rr.en(g.u, g.w); if (typeof kitCuecAV === 'function') kitCuecAV(t, t0, p[0], p[1] + g.y + 48 * (1 - (g.tumbado ?? 0) * .7), p[2], o); else camCuecAV(t, t0, p[0], p[1] + 60, p[2]); };
   if (O && t > T.aterriza && t < T.aterriza + .8) O('¡PLAF!', t, T.aterriza, -92, 196, 690, { col: '#ffe14a', k: .75, dur: .6, bote: true });
