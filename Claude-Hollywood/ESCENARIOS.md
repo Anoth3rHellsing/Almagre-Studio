@@ -26,7 +26,8 @@ Toda superficie es una **textura pintada una vez** puesta en un **rectángulo 3D
 | `13_particulas.js` | Polvo sin estado: el ambiente y las nubes que se levantan (`dustBurst`). Brilla solo dentro de los haces y se reparte en la lista de profundidad. **`dapple`/`dappleAt`**: komorebi, manchas de sol entre las copas que tiemblan (y la luz que reciben los personajes). **`godRays`**: rayos en el aire húmedo. **`kickBits`**: piedritas y hojas secas que levantan los pasos. **`steamCols`**: vapor en columnas estrechas cuyas ondas suben con el tiempo (calderas, rejillas, lancetas de cafetera, vasos). |
 | `14_tela.js` | **Tela horneada**: malla Verlet 3D simulada una vez en la carga (reposo, golpe, caída) y guardada a 60 Hz. Colisiones con cajas, esferas y suelo; sombreado por normal suavizada; proyecta sombra. |
 | `15_pixel.js` | Personajes pixel en el mundo: escala en píxeles enteros, sombra cuadrada, recorte (asomarse), giro, estela, luz del haz sobre sus píxeles, reflejo fila a fila. |
-| `16_dialogo.js` | **Fuente pixel propia** (5×7 con minúsculas, tildes, ñ, ¿ ¡). Caja de diálogo estilo RPG con retrato y bleeps por letra según el ánimo, y **rótulos de hora**. |
+| `16_dialogo.js` | **Fuente pixel propia** (5×7 con minúsculas, tildes, ñ, ¿ ¡). Caja de diálogo estilo RPG (la de las películas antiguas) con retrato y bleeps por letra según el ánimo, y **rótulos de hora**. |
+| `17_bocadillos.js` | **Bocadillos con carácter, el estándar desde 2026.** Cada personaje habla en su propio material (ficha, papel timbrado, pantalla LED, pósit, neón…), con pestaña de nombre en castellano o inglés, entrada, reposo, efecto de letra y timbre propios. `bocPrep`/`bocDraw` sustituyen a `dlgPrep`/`dlgDraw` con la misma firma. Ver «Bocadillos con carácter». |
 | `17_audio.js` | Núcleo WebAudio: buses (música, efectos, voz, ambiente), reverb, lechos, voz de 8 bits, bostezo y foley (pasos, zuecos, golpes, tela, puerta, tope de goma, marco que traquetea, despertador). Programación con anticipación y grabación sin conexión. |
 | `18_post.js` | Papel, grano, viñeta y tono en una sola pasada, más fundidos y viñeta de cámara lenta. |
 | `22_interiores.js` | **Habitaciones 3D detrás de las ventanas** (ver «Interiores» abajo): `interiorAtlas`, `interiorWindow`, `interiorWindows`, `interiorsOf`, `interiorNightVeil`. |
@@ -192,7 +193,186 @@ Para verlas: `python mapas/build.py` construye `mapas/dist/mapas.html`, un banco
 - **Clips:** `herramientas/clips.json` (película, desde, hasta y título de gancho) y `python herramientas/clips.py` → `peliculas/clips/*.mp4`. Con el título vacío no se añade rótulo.
 - **Películas hechas en vertical** («Planta 99»): `FILM.vertical = true` apaga el reencuadre y se compone para 9:16 (562 × 1000 unidades). La página lleva `<meta name="formato" content="9:16">` y su `.stage` es 9:16; `video.py` la saca siempre en vertical. `portrait()` dice si el lienzo es vertical (diálogos, rótulos) y `vertOn()` si además hay que reencuadrar.
 
-## Diálogos y voz
+## Bocadillos con carácter (el estándar de diálogo desde 2026)
+
+La caja de siempre (`dlgDraw`: fondo negro, borde blanco, retrato y «\*») se parecía demasiado a la de Undertale. Desde 2026, cada personaje habla en **su propio material**: Ramiro en una ficha mecanografiada, Severino en papel timbrado, la megafonía en una pantalla LED, Blas en un pósit numerado. El motor está en `escenarios/src/17_bocadillos.js`.
+
+Las películas antiguas no cambian: siguen llamando a `dlgDraw` y se ven igual que antes. Las nuevas llaman a `bocDraw`.
+
+### Cómo se usa
+
+Dos cambios respecto a una película con `dlgDraw`. Los eventos de sonido no cambian.
+
+```js
+/* en la carga («Afinando los bleeps…») */
+const B = bocPrep(DLG);                       // en vez de dlgPrep(DLG): los mismos tiempos y los mismos bleeps
+for (let i = 0; i < DLG.length - 1; i++) DLG[i].end = Math.min(DLG[i].end, DLG[i + 1].t - .25);
+FILM.bleeps = B.concat(...LABELS.map(labelBleeps));
+
+/* en events, igual que siempre */
+for (const b of FILM.bleeps) if (!b.mute) E.push([b.t, a => bleep(a, b)]);
+
+/* en draw */
+bocDraw(DLG, t, { anchor: d => POS[d.who] ?? 0 });   // en vez de dlgDraw, con las mismas opciones
+```
+
+- **`bocPrep(D)`** llama a `dlgPrep` línea a línea. Por eso salen los mismos `rev`, `tw`, `end` y bleeps, y `dialogos.py` sigue valiendo para calcular los tiempos. Además, a cada bleep le añade el timbre de su estilo (`b.timbre`) y marca el último de cada línea (`b.fin`). También deja pintados de antemano los lienzos de todos los que hablan, para que la primera aparición de cada uno no cueste un cuadro.
+- **`bleep()`** queda envuelto una sola vez. Si un bleep trae `timbre`, suena también ese timbre (un tecleo, una chispa, una burbuja…). Los bleeps de las películas antiguas no traen timbre y suenan igual que antes.
+- **`bocDraw(D, t, o)`** tiene la misma firma y las mismas opciones que `dlgDraw`:
+  - `o.anchor(d)`: si quien habla está en la mitad de abajo, el bocadillo va arriba;
+  - `o.col`: color del texto;
+  - `VERT.D = D`, para que el modo vertical sepa quién habla.
+
+  En vertical va siempre arriba (a 0,1·H), con la letra medida por el ancho, como ahora.
+- **Idioma:** `BOCADILLO.lang = 'en'` para toda la película, `o.lang` en la llamada o `d.lang` en una línea. El idioma cambia la pestaña con el nombre; el texto es el de `d.txt`.
+- **Nombre de una línea:** con `d.nombre = 'Piloto'` (o `{ es: 'Piloto', en: 'Pilot' }`), esa línea lleva otra pestaña. Sirve para un personaje que cambia de nombre a mitad de la serie, como el Octavo, que termina llamándose Piloto.
+- **Sin retrato:** `face: false` en la línea, como antes. La familia LED no lleva retrato nunca: en su lugar enseña un altavoz.
+
+### Qué hace por dentro
+
+- **Mismas medidas que la caja de siempre.** La unidad es un píxel de la fuente (`p` px; 3 a 720p, 5 a 1080p y, en vertical, medida por el ancho). Las medidas:
+  - el bocadillo mide 205 × 50 unidades (en vertical, lo que quepa en el 90 % del ancho);
+  - el retrato va en un hueco de 36 × 36;
+  - el texto empieza en x = 49 (en x = 12 si no hay retrato), con tres líneas de 13;
+  - la pestaña con el nombre sobresale 7 unidades por arriba. Por eso, cuando el bocadillo sube, baja 8 unidades respecto a la caja antigua.
+- **Mismos tiempos.** El bocadillo entra entre `d.t − 0,12` y `d.t + 0,14` (a `d.t` ya se lee; lo que queda es el rebote) y sale entre `end` y `end + 0,15`. La regla de recortar `end` a `siguiente.t − 0,25` sigue igual.
+- **Líneas enlazadas.** Dos líneas seguidas del mismo personaje, con menos de 0,8 s entre ellas, no salen y vuelven a entrar: el bocadillo se queda y solo cambia el texto.
+- **Tres líneas con desplazamiento, como ahora.** Si el texto es más largo, sube y se ven las tres últimas. Un triangulito del color del estilo avisa de que hay más arriba.
+  - El ancho de línea se **mide** con el avance de la letra del estilo, no con un número fijo de letras. Así el inglés y el castellano parten igual.
+  - En horizontal caben unas 24 letras por línea; en vertical (720 de ancho), 17.
+- **Letra:** FONT5, en su atlas, con su caché de tintes (la de `pxText`). Cada estilo puede cambiar el avance (`L.adv`) y el interlineado (`L.lh`). El temblor de `prisa` es el mismo que en `pxText`. Sin asterisco.
+- **Retrato:** sale de `elencoFace`, sin los márgenes vacíos (`bocCara`). Si no hay `faceRect` y el sprite es mucho más alto que ancho (un archivador, un alcalde con chistera), se queda con la parte de arriba. La escala es entera, de hasta `round(1,7·p)`, como antes.
+- **Contraste:** cada familia dice cuál es el fondo del texto, y la tinta se oscurece o se aclara sola hasta un contraste WCAG ≥ 7 (`BOCADILLO_KIT.legible`).
+
+### Rendimiento
+
+- **Lo estático se pinta una vez.** El marco, la textura, el hueco del retrato, la pestaña y los sellos se pintan en unidades de píxel en un lienzo pequeño y se pasan a píxel duro: alfa 0 o 255, o en cuatro niveles para el vidrio, la niebla y los fantasmas. Luego se amplían ×p en un lienzo cacheado por estilo, idioma, tamaño y nombre (`BOCADILLO.cache`, como mucho 40 lienzos).
+- **Cada cuadro solo compone:** el lienzo, el retrato, unas 70 letras y el reposo (unos rectángulos). Lo que respira entero (las ascuas, el tubo de neón, la niebla, el bajo del fantasma, la rejilla LED) es otra capa cacheada que se pinta con su alfa.
+- **Sin `ctx.filter`.** El aire caliente del secamanos se hace con el lienzo en tiras desplazadas.
+- **Medido** con `__perfBoc()` del catálogo, con el rasterizado forzado y tras calentar: 0,3 ms de mediana por cuadro y 0,8 ms en el estilo más caro (el neón).
+
+### Cómo se añade un personaje
+
+1. Su ficha en `ELENCO`, como siempre (con `faceRect` si el sprite es alto).
+2. Su nombre: `BOCADILLO_NOMBRES.nuevo = { es: 'Doña Grapa', en: 'Mrs. Staple' }`. Don y Doña se quedan en inglés; se traducen los títulos y los nombres que son un juego de palabras (Secamanos → Handdryer, Niebla → Fog).
+3. Su estilo: `BOCADILLOS.nuevo = { fam: 'carpeta', c: { carpeta: 'B', acento: 'R' }, sello: 'GRAPADO' }`.
+   - `c` da los colores: una letra de su paleta (`ELENCO[pal ?? id].pal`), un `[r, g, b]` o un `'#hex'`.
+   - Cada familia lee sus propias claves: `sello`, `num`, `casa`, `variante`.
+   - `entrada`, `letra` y `sonido` cambian los de la familia solo para ese personaje.
+   - `retrato: false` lo deja sin retrato; `nombre: false`, sin pestaña.
+4. **Las variantes heredan solas:** `ramiroSeco` → `ramiro`, `vela3` → `vela`, `gotaHielo` → `gota`. Se busca la base quitando el sufijo en mayúscula o el número. Solo hace falta una entrada propia si la variante tiene que verse distinta.
+5. Si no tiene estilo, sale **papel** (tarjeta de acuarela con una franja de su color). Ponlo en el catálogo (`escenarios/bocadillos/catalogo.js`, una línea en `BCAT`) y mira su hoja.
+
+### Cómo se añade una familia
+
+`BOCADILLO_FAMILIAS.nueva = { … }`. Todo es opcional menos `colores` y `pinta`.
+
+**Lo que se pinta una vez** (en el lienzo cacheado):
+
+| Pieza | Qué hace |
+|---|---|
+| `colores(S, id, K)` | Devuelve `C`: la tinta (`tinta`), el fondo del texto (`papel` o `fondo`), la tinta de la pestaña (`tabTinta`) y el color de la marca de desplazamiento (`marca`). |
+| `medidas(S, wu, conCara)` | Devuelve `L`: el hueco del retrato (`slot`), dónde empieza el texto (`tx`, `ty`, `der`) y dónde va la pestaña (`tabX`, `tabSube`, `tabH`, `tabPad`). |
+| `pinta(u, Z, K)` | El marco, en unidades. `(0, 0)` es la esquina del bocadillo; los márgenes dejan sitio para lo que sobresale. |
+| `retrato(u, Z, K)` | El marco del retrato. |
+| `pestana(u, Z, K)` | El fondo de la pestaña. El nombre lo escribe el motor. |
+| `rotulos(g, Z, K, pt)` | Texto fino en px de dispositivo, como el de un sello. |
+| `capas(Z, K)` | Capas extra que se cachean igual (`K.capa(Z, fn)`). |
+
+**Lo que se hace en cada cuadro** (siempre en función de `Z.t`):
+
+| Pieza | Qué hace |
+|---|---|
+| `vivoMarco` | Sustituye el dibujo del lienzo, por ejemplo para ondularlo. |
+| `vivoBajo` | Va debajo del texto. |
+| `vivoAlto` | Va encima de todo. |
+| `mueve` | Desplaza o escala el bocadillo entero (flotar, temblar). |
+| `caraClip`, `caraFondo`, `caraEncima` | El retrato: su recorte, lo que va detrás y lo que va delante. |
+| `icono` | Lo que va en lugar del retrato. |
+
+**Por nombre** (de las listas del motor):
+
+| Pieza | Dónde están |
+|---|---|
+| `entrada` | `BOCADILLO_KIT.ANIM` |
+| `letra` | `BOCADILLO_EFECTOS` |
+| `sonido` | `BOCADILLO_TIMBRES` |
+
+**Más ajustes:** `alfa` (`'duro'` o `'suave'`), `sombra` (su opacidad, o `false`), `mayus` (pestaña en mayúsculas), `sinRetrato`, `contraste` (el mínimo, por defecto 7).
+
+**El kit** (`BOCADILLO_KIT`) pinta en unidades sin suavizado:
+- formas: `caja` (redondeada), `marco` y `anillo` (se pintan aparte y no agujerean lo de debajo), `ovalo`, `disco`, `semi`, `linea`;
+- texturas y piezas: `ruido`, `tornillo`, `clip`, `cinta`, `encima` (textura solo sobre lo ya pintado);
+- en cada cuadro: `RZ` y `capaZ`;
+- color: `col`, `mix`, `osc`, `cla`, `contraste` y `legible`.
+
+Un efecto de letra recibe `(Z, K, n, x, y, age, gi, li)`, donde `age` son los segundos desde que le toca. **Tiene que acabar en la letra quieta y en su tinta**: lo propio es cómo llega.
+
+### Las familias
+
+| Familia | Material | Entrada · letra · sonido | Quién |
+|---|---|---|---|
+| `ficha` | Ficha de detective: cartulina rayada, foto de archivo con clip, etiqueta mecanografiada, sello de goma medio fuera del borde, esquina doblada, carro que parpadea | cae · tecla (golpe y doble impresión) · tecleo y timbre de fin de línea | Ramiro y sus variantes, el Señor Pingüino (ficha negra de gala), el patito |
+| `plastico` | Tarjeta plastificada: funda translúcida, tóner, código de barras, holograma en la foto, brillo que pasa cada 3,4 s | gira · escáner (nace en luz verde) · zumbido de escáner | la Copia |
+| `led` | Pantalla LED fría: carcasa con tornillos, puntos apagados, rejilla de LED, barrido y parpadeo; altavoz en lugar de retrato | enciende (línea de CRT) · matriz · clic | megafonía, Dirección, Dirección de Reserva, copias grises, nadie |
+| `timbrado` | Papel timbrado: guilloché, marca de agua, retrato en camafeo, sello colgado con cintas (el de Severino es un reloj que hace tic; el de Fiel, una balanza que se mece; el de Próspero, una corona y bandas de bando) | sello (golpe) · pluma (tinta mojada que se seca) · tic o papel | Severino, Don Próspero, Su Señoría Fiel |
+| `carpeta` | Carpeta de archivo: pestaña de la propia carpeta, hoja que asoma, CONFIDENCIAL, esquineras en la foto, polvo de archivo | abre · censura (la palabra va tachada hasta completarse) · grapa al final | Doctor Beige, la Junta (carpeta negra), Fiscal Trizas (bajo triturado) |
+| `brasa` | Plancha de carbón con borde de ascuas que respira y chispas que suben | aviva (de abajo arriba) · ascua (amarilla → naranja → crema) · chispa | el Octavo (Piloto) |
+| `vidrio` | Vidrio tintado con brillos, cabeza de cromo y burbujas que suben (por los márgenes) | pop · burbujea (la letra sube) · burbuja | Conde Burbuja, Gota |
+| `hielo` | Bloque escarchado de borde dentado, carámbanos, destellos y una gota que cae | crece · congela (azul claro con destello) · cristal | Profesor Témpano, Cubito, Gota y el Gran Grifo congelados |
+| `calor` | Chapa cromada de secamanos, rejillas, botón rojo; el aire caliente ondula el bocadillo y salen motas calientes | sopla · onda · soplo | Barón Secamanos |
+| `bruma` | Chapa azul de puerto con remaches, ojo de buey de latón y niebla en los bordes que se mueve | niebla · disipa (sale de la niebla) · sirena al final | Capitán Niebla |
+| `duplex` | Dos hojas (las dos caras), retrato impreso dos veces, luz de la fotocopiadora que pasa | imprime · doble (segunda copia que se mueve de registro) · bleep doble | Madame Dúplex |
+| `neon` | Pared de ladrillo con tubo de neón rosa y verde que zumba y parpadea | enciende · neón (halo, se enciende parpadeando) · zumbido | Tequila |
+| `posit` | Pósit con su número en otro pósit, foto con celo y marco a mano, esquina que se levanta | pega · rotulador (a mano) · papel | Blas, los becarios, Lina, Alba |
+| `porcelana` | Loza blanca con orla azul y flores, filo de oro, plato de retrato y vapor | pop · vaho · tintineo | la Tetera, Aguada |
+| `cocina` | Comanda en el riel (con la mesa y el minutero), bolsa de papel de pan con harina y bramante, ficha de receta de cuadros | cae · térmica / harina / sube · campanilla de cocina o papel | Teo (y Teo recalentado), Rosa, Doña Clemencia |
+| `periodico` | Pliego con trama y columnas, tabloide con estrella EXCLUSIVA, revista con aro de luz; foto con pie | despliega · imprenta (el tipo cae en negativo) · papel | Don Cícero, Titular, Portada |
+| `terciopelo` | Terciopelo morado, cordón de oro, borlas, marco dorado con corona y joyas | telón · destello · cascabeles | el Rey Artabán |
+| `laton` | Placa pulida con tornillos y letra grabada; indicador de planta (Botones), timbre de recepción (Doña Paz), dial de caja fuerte (Don Caudal, en acero) | gira · grabado · metal | Monsieur Botones, Doña Paz, Don Caudal, el Pato de Oro |
+| `azulejo` | Azulejo blanco de baño con cenefa azul, grifo de latón que gotea | cae · chorro (la letra cae y salpica) · gota | El Gran Grifo |
+| `pizarra` | Pizarra de café con marco de madera, tiza con su polvo, repisa | cae · tiza · tiza | Valeria |
+| `cera` | Pergamino quemado con gotas y sello de lacre del color de su casa, llamita en la cinta | despliega · gotea · chispa | las velas de la Academia (la casa sale de `ELENCO[id].house`) |
+| `fantasma` | Sábana translúcida que flota, bajo que ondula, perlas (Rosaura) | aparece · eco · eco | los Ulloa |
+| `gelatina` | Flan con caramelo que gotea, plato, tiembla | boing · tiembla · boing | Fermín |
+| `postal` | Correo aéreo: el retrato es el sello (con su valor) y lleva matasellos de olas; versión sepia de 1962 | cae · trazo (el plumín va delante) · papel | Pipa, la playa, la Tortuga, los perros, Paz niña |
+| `mimbre` | Cesto trenzado con paño de cuadros y lo que lleva asomando | cae · salta · mimbre | Tito |
+| `aparato` | Radio de baquelita con dial, tele de mueble con barrido, centralita con clavijas y cable, máquina expendedora con precio en LED | pop / enciende / abre / cae · señal · estática, clic o moneda | Lola, Doña Teletienda, Doña Clavija, la línea, Don Tarifa |
+| `espejo` | Espejo de peluquería con bombillas en cadena y poste de barbero | gira · espejo (la letra llega del revés) · tijeras | Don Nack, Rulo |
+| `herbario` | Pliego de herbario con helecho prensado que se mece (maceta y notas de música para Brote) | cae · brota · hoja | Hortensia, Brote |
+| `papel` | Por defecto: tarjeta de acuarela con una franja de su color | desliza · sube · nada | los vecinos, Bruno, el narrador y cualquiera sin estilo |
+
+### Reglas
+
+- **Se lee siempre:**
+  - tinta con contraste ≥ 7 sobre su fondo, ajustado solo;
+  - la letra del tamaño de la caja antigua;
+  - tres líneas y, si no caben, desplazamiento;
+  - ningún efecto deja la letra a medias cuando ya ha llegado;
+  - las texturas fuertes, las burbujas, la niebla y las chispas van por los márgenes, no detrás del texto.
+- **Nada tapa el centro del plano.** El bocadillo ocupa lo mismo que la caja de siempre (el 48 % del ancho, abajo o arriba). En vertical, arriba.
+- **El rótulo de hora sigue arriba a la izquierda.** Si quien habla está abajo, el bocadillo sube y se pisan, igual que con la caja: la primera frase de una escena con rótulo va después de que el rótulo se vaya.
+- **Fuente pixel:** sin «», sin «…» (escribe «...») y sin º ni ª.
+- **Lo que sobresale por arriba** (pestaña, sello, dial, timbre) cabe en el bocadillo de 162 unidades del vertical; si el sello de la ficha no cabe junto a la pestaña, no se pinta. Revisa siempre el vertical.
+- **Los timbres van muy por debajo del bleep** (≤ 0,3 de su volumen): adornan, no tapan. Mide los LUFS de la película como siempre.
+- **Todo es función de `t`:** el reposo, el reloj del sello y el minutero de la comanda. Nada guarda estado entre cuadros.
+
+### Verificación
+
+```bash
+python Claude-Hollywood/escenarios/bocadillos/build.py      # el catálogo → escenarios/bocadillos/dist/bocadillos.html
+node Claude-Hollywood/escenarios/bocadillos/hojas.js         # hojas de contacto y medidas → escenarios/bocadillos/dist/hojas/
+```
+
+El catálogo es una «película» que pasa por todo el reparto, con una línea en castellano y otra en inglés enlazadas, sonido incluido, y debajo una galería en 16:9 y 9:16. Para tener todos los retratos, toma la cadena de módulos de «Dr. No Consta» sin su montaje y los repartos de la playa, de Don Nack y del juicio.
+
+`hojas.js` saca:
+- `h-es-*`, `h-en-*` y `v-en-*`: el plano entero;
+- `rec-h-*` y `rec-v-*`: el bocadillo a tamaño real, para ver el detalle;
+- `anim-h-*` y `anim-v-*`: seis momentos (entra, primera letra, a medias, entera, reposo y sale);
+- `medidas.json`: los ms de `bocDraw` por estilo, el contraste de cada tinta, el barrido de errores cada 0,2 s en los dos formatos y la prueba de todos los eventos de audio.
+
+## Diálogos y voz (la caja antigua y los ánimos, que siguen valiendo)
 
 ```js
 const DLG = [{ t: 23.0, who: 'teo', mood: 'prisa', txt: '¿¡LAS SIETE Y QUINCE!?', face: { wide: true, mouthO: true }, hold: .6 }];
