@@ -122,17 +122,21 @@ LOAD_AV.push(['Puliendo los espejos de Almagre…', () => { espBandaTexAV(); }])
    la banda en el cielo, para los rayos de los espejos.
    ===================================================================== */
 const ESP_ZB_AV = 14000;
-function espBarridoAV(t, u, o = {}) { const zR = ESP_ZB_AV, X = lerp(o.x0 ?? 11000, o.x1 ?? -11000, clamp(u)), R = [X, 3400, zR], A = clamp(o.a ?? 1); if (A < .01) return R;
-  const sR = PS(zR), cx = (X - CAM.x) * sR + CAM.tx, w = (o.ancho ?? 2600) * sR, yTop = -540, yRoof = PJ(0, -1250, 1800)[1], yBot = Math.min(540, yRoof + 40);
-  if (yBot - yTop < 40 || cx + w * 2 < -SW / 2 || cx - w * 2 > SW / 2) return R;
-  const fl = (.9 + .1 * hsh(Math.floor(t * 40), 3)) * (.95 + .05 * Math.sin(t * 97)), lean = (o.inclina ?? .22) * (yBot - yTop);
-  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = A * fl;
-  /* el halo ancho, el cuerpo y el núcleo (la misma textura, más ancha y más tenue); inclinada: arriba más a la izquierda (gira desde Rejilla) */
-  const tex_ = espBandaTexAV(), capa = (k, a) => { ctx.globalAlpha = A * fl * a; ctx.save(); ctx.transform(1, 0, -lean / (yBot - yTop), 1, lean * (yBot / (yBot - yTop)), 0); ctx.drawImage(tex_, cx - w * k / 2, yTop, w * k, yBot - yTop); ctx.restore(); };
-  capa(3.2, .22); capa(1, .8); capa(.25, .7);
+/* la geometría de la banda en pantalla (unidades): su centro abajo (cx), arriba y abajo (yTop, yBot) y lo que se inclina (arriba, a la derecha) */
+function espBandaGeoAV(u, o = {}) { const zR = ESP_ZB_AV, X = lerp(o.x0 ?? 11000, o.x1 ?? -11000, clamp(u)), sR = PS(zR), cx = (X - CAM.x) * sR + CAM.tx, w = (o.ancho ?? 5200) * sR, yTop = -540, yRoof = PJ(0, -1250, 1800)[1], yBot = Math.min(540, yRoof + 40);
+  return { cx, w, yTop, yBot, lean: (o.inclina ?? .3) * Math.max(0, yBot - yTop), xEn(y) { return this.cx + this.lean * (this.yBot - y) / Math.max(1, this.yBot - this.yTop); } }; }
+/* un punto de mundo que cae en la banda, arriba en el cielo (para que los rayos de los espejos vayan a ella): a z 4000, bajo (x de la banda, y) */
+function espBandaPuntoAV(u, o = {}) { const G = espBandaGeoAV(u, o), y = Math.max(G.yTop + 60, Math.min(-300, G.yBot - 120)), x = G.xEn(y), z = 4000, s = PS(z); return [(x - CAM.tx) / s + CAM.x, -((y - CAM.ty) / s + CAM.y), z]; }
+function espBarridoAV(t, u, o = {}) { const A = clamp(o.a ?? 1); if (A < .01) return; const G = espBandaGeoAV(u, o), { cx, w, yTop, yBot, lean } = G, D = yBot - yTop;
+  if (D < 40 || Math.max(cx, cx + lean) + w * 2 < -SW / 2 || Math.min(cx, cx + lean) - w * 2 > SW / 2) return;
+  const fl = (.9 + .1 * hsh(Math.floor(t * 40), 3)) * (.95 + .05 * Math.sin(t * 97)), tex_ = espBandaTexAV();
+  ctx.save(); ctx.transform(1, 0, -lean / D, 1, lean * yBot / D, 0);
+  /* el halo ancho (en pantalla), el cuerpo y el núcleo (sumados: sobre el cielo claro, blanco) */
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = A * fl * .4; ctx.drawImage(tex_, cx - w * 1.8, yTop, w * 3.6, D);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A * fl * .5; ctx.drawImage(tex_, cx - w / 2, yTop, w, D); ctx.globalAlpha = A * fl * .55; ctx.drawImage(tex_, cx - w * .14, yTop, w * .28, D);
   /* las rayas del zumbido, que bajan deprisa por la banda */
-  ctx.globalAlpha = A * .5; ctx.fillStyle = 'rgba(230,255,240,.5)'; for (let i = 0; i < 9; i++) { const y = yTop + (((i * 0.137 + t * (1.1 + hsh(i, 4) * .8)) % 1) * (yBot - yTop)) * .8, x = cx - lean * ((y - yTop) / (yBot - yTop) - 1) - lean; ctx.fillRect(x - w * .55, y, w * 1.1, Math.max(1 / U, 1.6)); }
-  ctx.restore(); T0(); return R; }
+  ctx.globalAlpha = A * .45; ctx.fillStyle = 'rgba(230,255,240,.6)'; for (let i = 0; i < 9; i++) { const y = yTop + ((i * .137 + t * (1.1 + hsh(i, 4) * .8)) % 1) * D * .85; ctx.fillRect(cx - w * .5, y, w, Math.max(1 / U, 1.6)); }
+  ctx.restore(); T0(); }
 
 /* =====================================================================
    LOS ESPEJOS EN LA MANO
@@ -365,35 +369,41 @@ function espHumoAV(t, a) { if (a < .01) return; const zR = 5200, x0 = -3600, y0 
 /* =====================================================================
    LAS CÁMARAS (argumentos de cEnc: x, z del sujeto, escala en él, la altura (−) que va a sy, sy, z e y de la cámara; o funciones de t) Y EL MONTAJE
    ===================================================================== */
-function espCamarasAV(T) { const Q = ESP_AV, S = AVESP, gC = espGrisCorteAV(T), [cx0, cz0] = Q.COPIA, [cx1, cz1] = Q.COPESP;
+function espCamarasAV(T) { const Q = ESP_AV, S = AVESP, gC = espGrisCorteAV(T), [cx1, cz1] = Q.COPESP;
   return {
-    /* el equipo delante de la fuente; al fondo, a la derecha, los grises que llegan */
-    abre: t => { const u = sm(seg(t, S.A, T.m0)); return cEnc(lerp(-10, 30, u), 650, lerp(1.9, 2.15, u), -50, 150, 650 - 460, -110); },
-    caudal: [-1470, 880, 2.0, -70, 120, 880 - 470, -110],
-    fila: t => { const u = sm(seg(t, T.m0 + 2.45, T.esp[0])); return cEnc(lerp(-1350, -820, u), 740, 2.3, -60, 140, 740 - 440, -100); },
-    bar: [330, 560, 3.5, -46, 30, 560 - 330, -70], barb: [-850, 700, 3.3, -82, 30, 700 - 360, -105], polv: [-1080, 772, 5.6, -60, -30, 772 - 280, -76],
-    cuch: [-752, 614, 5.8, -68, -20, 614 - 270, -80], retro: [-1250, 664, 3.6, -82, 20, 664 - 330, -100],
-    apuntan: t => { const u = sm(seg(t, T.coro, T.plato)); return cEnc(lerp(-520, -380, u), 760, .78, -560, -30, 760 - 1150, -25); },
-    rayos: [1110, 930, 1.55, -40, 120, 930 - 620, -100], caras: [-200, 620, 4.0, -66, 20, 620 - 310, -85],
-    meatasco: [400, 545, 3.9, -48, 50, 545 - 320, -70], atasco: [452, 520, 6.0, -36, 10, 520 - 250, -55], esperan: [-260, 680, 2.0, -70, 170, 680 - 470, -95],
-    siguen: [1140, 1060, 1.35, -40, 160, 1060 - 760, -70],
-    corte: t => { const P = espGrisEnAV(gC, t) || { x: gC.sx, z: gC.sz }; return cEnc(P.x, P.z, 7.2, -30, 20, P.z - 210, -26); },
-    bajan: [-560, 740, 1.4, -80, 170, 740 - 640, -110], copiaSola: [cx1 - 20, cz1, 4.4, -36, 40, cz1 - 300, -60],
-    pipa: [-195, 588, 7.0, -48, -70, 588 - 220, -56], vuelta: t => { const u = sm(seg(t, S.vuelta - .2, S.nosuyos)); return cEnc(lerp(120, 150, u), 720, lerp(2.9, 3.3, u), -60, 90, 720 - 420, -80); },
-    dupCU: [168, 735, 5.8, -60, -70, 735 - 270, -70], dup2: [110, 700, 3.5, -55, 50, 700 - 390, -72], ramReac: [40, 640, 8.6, -34, -40, 640 - 215, -40],
-    dupCU2: [170, 735, 6.6, -60, -80, 735 - 245, -68], ramCU: [42, 640, 9.4, -34, -60, 640 - 205, -38], folio: [150, 735, 4.4, -48, 10, 735 - 330, -70],
-    formacion: [1130, 950, 1.75, -40, 120, 950 - 600, -66], dupCU3: [170, 735, 7.0, -60, -90, 735 - 235, -66], losiento: [166, 735, 9.0, -62, -110, 735 - 200, -64],
+    /* la carretera: los grises llegan uno a uno, a saltos, y forman; detrás, el bar y el teatro */
+    llegan: t => { const u = sm(seg(t, S.A, S.A + 1.6)); return cEnc(lerp(1900, 1760, u), 880, 2.0, -40, 110, 880 - 470, -55); },
+    /* el equipo delante de la fuente */
+    abre: t => { const u = sm(seg(t, S.A + 1.3, T.m0)); return cEnc(lerp(-10, 20, u), 650, lerp(2.0, 2.2, u), -50, 150, 650 - 460, -105); },
+    caudal: [-1400, 890, 2.5, -70, 110, 890 - 420, -95],
+    fila: t => { const u = sm(seg(t, T.m0 + 2.45, T.esp[0])); return cEnc(lerp(-1520, -1260, u), 760, 2.4, -60, 140, 760 - 430, -95); },
+    bar: [338, 562, 4.0, -46, 40, 562 - 300, -60], barb: [-850, 700, 3.4, -84, 0, 700 - 330, -105], polv: [-1080, 772, 5.6, -60, -30, 772 - 280, -76],
+    cuch: [-752, 614, 6.0, -66, -30, 614 - 260, -78], retro: [-1250, 664, 3.6, -84, 10, 664 - 330, -100],
+    /* LA ESPERANZA: plano bajo de la fila, con el cielo encima; la cámara corre a lo largo de la fila (el barrido va al revés) */
+    apuntan: t => { const u = sm(seg(t, T.coro, T.plato + .1)); return cEnc(lerp(-980, -260, u), 700, 1.55, 0, 400, 700 - 380, -22); },
+    rayos: t => { const u = sm(seg(t, T.plato, T.plato + 1.1)); return cEnc(lerp(1200, 1160, u), 900, 2.6, -40, 90, 900 - 420, -60); },
+    caras: [-170, 620, 4.0, -66, 20, 620 - 310, -85],
+    meatasco: [400, 545, 3.9, -48, 50, 545 - 320, -70], atasco: [452, 520, 6.0, -36, 10, 520 - 250, -55], esperan: [40, 650, 2.5, -50, 130, 650 - 430, -85],
+    siguen: t => { const u = sm(seg(t, S.siguen, T.corte)); return cEnc(lerp(1560, 1520, u), 860, 2.5, -40, 80, 860 - 420, -45); },
+    corte: t => { const P = espGrisEnAV(gC, t) || { x: gC.sx, z: gC.sz }; return cEnc(P.x - 6, P.z, 7.4, -30, 10, P.z - 210, -24); },
+    bajan: [-960, 720, 2.2, -64, 120, 720 - 440, -95], copiaSola: [cx1 - 30, cz1, 4.4, -36, 40, cz1 - 300, -60],
+    pipa: [-195, 588, 7.0, -48, -70, 588 - 220, -56],
+    vuelta: t => { const u = sm(seg(t, S.vuelta - .2, S.nosuyos)); return cEnc(lerp(140, 165, u), 735, lerp(3.2, 3.6, u), -50, 110, 735 - 430, -78); },
+    dupCU: [168, 735, 5.8, -60, -70, 735 - 270, -70], dup2: [120, 700, 4.0, -50, 60, 700 - 330, -60], ramReac: [40, 640, 8.6, -34, -40, 640 - 215, -40],
+    dupCU2: [170, 735, 6.6, -60, -80, 735 - 245, -68], ramCU: [42, 640, 9.4, -34, -60, 640 - 205, -38], folio: [150, 735, 4.6, -48, 10, 735 - 320, -66],
+    formacion: t => { const u = sm(seg(t, S.parecerse - .1, S.parecerse + 2.3)); return cEnc(lerp(1190, 1150, u), 950, lerp(1.9, 2.1, u), -40, 110, 950 - 520, -40); },
+    dupCU3: [170, 735, 7.0, -60, -90, 735 - 235, -66], losiento: [166, 735, 9.0, -62, -110, 735 - 200, -64],
     vuelve: [330, 640, 3.3, -50, 70, 640 - 390, -70], obedece: [320, 650, 4.0, -55, 40, 650 - 330, -70], serompe: [40, 640, 9.6, -34, -60, 640 - 200, -38],
-    tinta: [-95, 622, 6.0, -50, -40, 622 - 255, -60], triangulo: [-405, 690, 4.2, -60, 10, 690 - 310, -80], llueve: [-305, 680, 5.6, -70, -70, 680 - 275, -80],
+    tinta: [-95, 622, 6.0, -50, -40, 622 - 255, -60], triangulo: [-380, 690, 4.2, -60, 10, 690 - 310, -80], llueve: [-305, 680, 5.6, -70, -70, 680 - 275, -80],
     nubes: [2600, 1800, .5, -1600, -280, 1800 - 2300, -170],
     miran: t => { const u = sm(seg(t, S.miran, S.miran + 2.6)); return cEnc(lerp(-365, -380, u), 686, lerp(3.4, 3.0, u), -60, 40, 686 - 380, -80); },
     final: t => { const u = sm(seg(t, S.miran + 2.0, S.END)); return cEnc(lerp(-300, -200, u), 900, lerp(.62, .56, u), -420, lerp(-10, -40, u), 900 - 1500, lerp(-260, -300, u)); } }; }
 function espMontajeAV(T) { const S = AVESP; return [
-  [S.A, 'abre', 1.04], [T.m0 - .08, 'caudal', 1.03], [T.m0 + 2.45, 'fila', 1], [T.esp[0] - .1, 'bar', 1.04], [T.esp[1] - .1, 'barb', 1.04], [T.esp[2] - .1, 'polv', 1.05], [T.esp[3] - .1, 'cuch', 1.05],
-  [T.esp[4] - .1, 'retro', 1.04], [T.coro - .04, 'apuntan', 1.0], [T.plato - .04, 'rayos', 1.04], [T.plato + 1.0, 'caras', 1.03], [S.meatasco - .1, 'meatasco', 1.03], [S.atasco - .06, 'atasco', 1.05],
-  [S.atasco + 2.3, 'esperan', 1.02], [S.siguen, 'siguen', 1.02], [T.corte, 'corte', 1.0], [T.corte + 2.2, 'bajan', 1.02], [T.corte + 4.0, 'copiaSola', 1.03], [S.porque - .12, 'pipa', 1.04],
+  [S.A, 'llegan', 1.03], [S.A + 1.5, 'abre', 1.03], [T.m0 - .08, 'caudal', 1.03], [T.m0 + 2.45, 'fila', 1], [T.esp[0] - .1, 'bar', 1.04], [T.esp[1] - .1, 'barb', 1.04], [T.esp[2] - .1, 'polv', 1.05], [T.esp[3] - .1, 'cuch', 1.05],
+  [T.esp[4] - .1, 'retro', 1.04], [T.coro - .04, 'apuntan', 1.0], [T.plato - .04, 'rayos', 1.0], [T.plato + 1.0, 'caras', 1.03], [S.meatasco - .1, 'meatasco', 1.03], [S.atasco - .06, 'atasco', 1.05],
+  [S.atasco + 2.3, 'esperan', 1.03], [S.siguen, 'siguen', 1.0], [T.corte, 'corte', 1.0], [T.corte + 2.2, 'bajan', 1.02], [T.corte + 4.0, 'copiaSola', 1.03], [S.porque - .12, 'pipa', 1.04],
   [S.vuelta - .16, 'vuelta', 1.0], [S.nosuyos - .12, 'dupCU', 1.03], [S.tres - .1, 'dup2', 1.04], [S.tercera - .1, 'ramReac', 1.03], [S.arrugada - .08, 'dupCU2', 1.04],
-  [S.latercera - .12, 'ramCU', 1.03], [S.lahice - .1, 'folio', 1.03], [S.parecerse - .08, 'formacion', 1.02], [S.parecerse + 2.3, 'dupCU3', 1.04], [S.losiento - .08, 'losiento', 1.05],
+  [S.latercera - .12, 'ramCU', 1.03], [S.lahice - .1, 'folio', 1.03], [S.parecerse - .08, 'formacion', 1.0], [S.parecerse + 2.3, 'dupCU3', 1.04], [S.losiento - .08, 'losiento', 1.05],
   [S.vuelve - .1, 'vuelve', 1.03], [S.obedece - .1, 'obedece', 1.03], [S.serompe - .12, 'serompe', 1.04], [S.tinta - .1, 'tinta', 1.03], [S.triangulo - .12, 'triangulo', 1.03],
   [S.llueve - .1, 'llueve', 1.04], [S.llueve + 1.7, 'nubes', 1.03], [S.miran - .06, 'miran', 1.0], [S.miran + 2.0, 'final', 1.0]]; }
 
@@ -404,7 +414,7 @@ function sceneEspejoAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   const P = espCorteAV(t, espMontajeAV(T)), C = espCamarasAV(T); camSet(espCamAV(t, P, C)); fill('#000');
   /* el barrido: uno lejos al empezar (tenue, hacia el horizonte) y el grande, por encima, en SON_AV.AVESP.haz */
   const uH = seg(t, T.haz[0], T.haz[1]), hz = t >= T.haz[0] - .2 && t < T.haz[1] + .4 ? Math.sin(PI * clamp(uH)) * .5 + .5 * clamp(uH * 6) * clamp((1 - uH) * 6) : 0;
-  const bandaPunto = [lerp(11000, -11000, clamp(uH)), 3400, ESP_ZB_AV], X = { hz, banda: bandaPunto }, cab = {};
+  const X = { hz, banda: espBandaPuntoAV(uH) }, cab = {};
   const items = put_ => { espBaronAV(put_, t); espCaudalAV(put_, t, T, cab); espGenteAV(put_, t, T, X, cab); espEquipoAV(put_, t, T, X, cab, P); espBarAV(put_, t, T, X, cab); espGrisesAV(put_, t, T, cab); };
   const hora = 12 + (t - S.A) / 3600;
   if (typeof plazaMQ === 'function') plazaMQ(t, { hora, local: { estado: 'neon', neon: 0 }, puesto: false, gente: 0, items }); else { fill('#8aa4c0'); if (typeof drawPlaza === 'function') drawPlaza(t, { ren: 1, hour: 12, items }); }
