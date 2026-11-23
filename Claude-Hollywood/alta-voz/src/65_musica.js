@@ -350,7 +350,25 @@ const PASO_AV = temaTxtAV({ bpm: 132, div: 4, bar: 16, partes: {
      golpesDevuelta [t | null por golpe] · rasgas, rasgasTipo · trozos [t…] (el remate: el gris pierde trozos) · gag (se queda con un trozo de sí mismo en la mano) ·
      reverencia, reverenciaGris (la copia tarde) · fedora · pausas · cuecGris · patada (LA VOLADORA) · chof (cae al charco) · cajas [t…] (se abren) · fermin · salen [t…] · chistera ·
      rosa (su caja) · letra (SE PARA LA MÚSICA: corte seco) · freno (la carraca) · derrape [de, a] (5 s: unos 2 recto) · gira [de, a] (el trompo) · parada · cala (se cala el motor) · silencio [de, a] ·
-     tarjetas [2] · ala · rosaTema [de, a] (el tema de Rosa, al piano) · fin. */
+     tarjetas [2] · ala · rosaTema [de, a] (el tema de Rosa, al piano) · fin.
+   ── EL ACTO II ──
+   AVBOV · murmullo [de, a] (Almagre entero, apretado) · cuenta [2] (el contador de Beige: «doce», «trece») · cartas [t…] (el mus de la Junta) · agujas [de, a]
+     (Paz teje) · gotas [t…] (la bóveda gotea, con eco) · chorrea [t…] (Ramiro, al lado de Pipa) · rosa [de, a], rosa2 [de, a] (el tema de Rosa al piano, muy bajo) · fin.
+   AVVOZ · sintonia (la radio de Lola) · estatica [t…] (chisporrotea) · reles [8] (las clavijas de Clavija, en rojo, en cascada) · telefono [t…] (el de A.L.M.A.) ·
+     ding (EL DING-DONG: por los altavoces de feria de la plaza, por la radio y por el teléfono a la vez) · dron [de, a] (el miedo) · quietos [de, a] · nombres [3]
+     (EL GOLPE SORDO de cada «no consta»: Rosa, Teo, Pipa) · escaner («Potencia máxima»: el Escáner que sube) · silencio [de, a] (después de «no existirá») ·
+     catres [3] (la Junta se pone de pie) · organo [t…] (el órgano bajo de su confesión) · ecos [[t, quién]…] (beige · baron · duplex · grifo · abrio) · micro
+     (Lola arranca el micro) · acople · cancion { a0, q, compas, fin } («Chicle», a tope) · ahoga [t…] (lo último de la voz, ahogado) · aplausos [de, a].
+   AVEXP · dron [de, a] · baja (el corcho baja) · clava (LA VOZ, en el centro) · hilos [8] (cada hilo que acaba en ella: una cuerda que va a la misma nota) ·
+     ecos [[t, quién]…] (el eco de cada villano en su palabra: baron, tempano, grifo, botones, octavo, incendio, conde, tiempo, trizas) · silencio [de, a] (después de
+     «Doy fe.»: nada).
+   AVESP · tetera (su motivo) · marcha { a0, q, compas, corte } (LA MARCHA DE A.L.M.A. que crece: compás 0 = salen; SE CORTA EN SECO en corte) · espejos [5] y
+     espejosTipo (bar, barbería, polvera, cucharas, retrovisor: cada uno, su cristal) · haz [de, a] (el barrido, en el cielo) · brillos [5] (los reflejos) ·
+     atasco · cuecs [7] (la Copia, ante el espejo del bar) · corte · pasos [de, a] (los grises, que no paran) · vals { a0, q, compas, fin } («Vals a doble cara»,
+     en menor, lento, roto) · chucs [t…] (su chuc-chuc, cojo) · vuelve · serompe (el acorde de Ramiro) · triangulo [3] («Calor», «quemar», «aire»: una nota del
+     motivo de Piloto cada una) · trueno (lejos) · horno (miran al horno: el crepitar).
+   AVPIL · fosforo { a0 (= el compás 0 del tema), q, compas, intro, fin } («FÓSFORO» ENTERO) · motivos [2] (la · sol# · re, que se apaga) · palmas (entran) ·
+     salta (al farol: el motivo de Piloto en caja de música) · caja [de, a] · tapa (el cristal) · frio [de, a] · silencio [de, a] («...Yo voy.»: nada). */
 const SON_AV = (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t0 + d)), cada = (t0, n, p) => Array.from({ length: n }, (_, k) => r2(t0 + k * p));
   const linea = t => DLG.find(x => Math.abs(x.t - t) < .005), palabra = (t, w, fin = false) => { const d = linea(t); if (!d) return t; const i = d.txt.indexOf(w); return i < 0 ? t : r2(t + revLineaMT(d.txt, d.mood)[i + (fin ? w.length : 0)]); };
   const neg = (a0, q, ks) => ks.map(k => r2(a0 + k * q)), d07 = L => L.map(t => r2(t + .07)), d03 = L => L.map(t => r2(t + .03));
@@ -415,12 +433,45 @@ const SON_AV = (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t0 + d))
     cuecGris: r2(C.cuecGris + .05), patada, chof: r2(patada + .55), cajas: mas(C.cajas, [.3, 1.2, 2.1]), fermin: r2(C.abro - .25), salen: mas(C.salen, [.2, .8, 1.5, 2.2]), chistera: r2(C.chistera + .1),
     rosa: r2(C.ultima + .3), letra: C.letra, freno: r2(C.derrape + .05), derrape: derr, gira: [r2(C.derrape + 2.3), derr[1]], parada: r2(derr[1] + .1), cala: r2(derr[1] + .5), silencio: [r2(derr[1] + .6), C.triturar],
     tarjetas: mas(C.tarjetas, [.6, 1.4]), ala: C.ala, rosaTema: [ultRosa, C.END], fin: C.END };
+  /* ===== EL ACTO II ===== */
+  /* LA BÓVEDA · 9:30 (dentro de Don Caudal) */
+  const BV = AVBOV, gotasB = []; for (let t = BV.A + 1.6, k = 0; t < BV.END - .5; k++) { gotasB.push(r2(t)); t += 1.9 + 1.4 * hsh(k, 53); }
+  const AVBOV_ = { murmullo: [BV.dentro, BV.END], cuenta: [palabra(BV.cuenta, 'doce'), palabra(BV.cuenta, 'trece')], cartas: mas(BV.junta, [.5, 1.3, 2.4, 3.1]), agujas: [BV.paz, BV.patitos],
+    gotas: gotasB, chorrea: cada(r2(BV.pipa + .4), 6, .9), rosa: [r2(BV.dentro + 2.0), r2(BV.junta + 2.5)], rosa2: [r2(BV.manana - .4), BV.END], fin: BV.END };
+  /* BUENOS DÍAS, ALMAGRE · la voz, por primera vez en Almagre */
+  const VZ = AVVOZ, CQ = 60 / 132, CC = 4 * CQ;
+  const AVVOZ_ = { sintonia: r2(VZ.A + .3), estatica: cada(VZ.chisporrotea, 9, .19), reles: cada(VZ.clavijas, 8, .065), telefono: [r2(VZ.clavijas + .25)], ding: VZ.ding,
+    dron: [VZ.ding, VZ.lola], quietos: [VZ.quietos, VZ.junta], nombres: [VZ.rosa, VZ.teo, VZ.pipa].map(t => palabra(t, 'no consta')), escaner: palabra(VZ.prevision, 'Potencia'),
+    silencio: [r2(VZ.noexistiraE - .3), r2(VZ.noexistiraE + .9)], catres: mas(VZ.junta, [.2, .7, 1.3]), organo: cada(r2(VZ.esella - .3), 7, 2.4),
+    ecos: [[VZ.sobre, 'beige'], [VZ.cohetes, 'baron'], [VZ.copiasobre, 'duplex'], [VZ.grifo, 'grifo'], [palabra(VZ.grifo, 'Alguien'), 'abrio']],
+    micro: r2(VZ.lola + .5), acople: r2(VZ.lola + .85), cancion: { bpm: 132, q: CQ, compas: CC, a0: VZ.musica, fin: r2(VZ.musica + 4 * CC) }, ahoga: mas(VZ.musica, [.3, .75, 1.3, 1.9, 2.6]),
+    aplausos: [VZ.aplausos, VZ.END] };
+  /* EL EXPEDIENTE · el corcho */
+  const EX = AVEXP;
+  const AVEXP_ = { dron: [EX.corcho, r2(EX.doyfeE - .25)], baja: r2(EX.corcho + .3), clava: r2(EX.tarjeta + .5), hilos: cada(r2(EX.tarjeta + 1.0), 8, .3),
+    ecos: [[palabra(EX.secar, 'Secar'), 'baron'], [palabra(EX.secar, 'Congelarlo'), 'tempano'], [palabra(EX.secar, 'Inundarlo'), 'grifo'], [palabra(EX.ahogar, 'Ahogar'), 'botones'],
+      [palabra(EX.quemar, 'Quemar el cuartel'), 'octavo'], [palabra(EX.quemar, 'Quemar el pueblo'), 'incendio'], [palabra(EX.burbujas, 'burbujas'), 'conde'], [palabra(EX.burbujas, 'Parar'), 'tiempo'],
+      [palabra(EX.triturar, 'triturar'), 'trizas']], silencio: [r2(EX.doyfeE - .25), EX.END] };
+  /* EL ESPEJO · la plaza, 12:00 */
+  const SP = AVESP, corteE = r2(SP.siguen + .8), vq = 60 / 80, chucsV = [];
+  { const v0 = r2(SP.vuelta + .3); for (let k = 0; ; k++) { const t0 = v0 + k * 3 * vq; if (t0 > SP.losiento - .3) break; for (const d of [1, 2]) if (hsh(k * 2 + d, 57) > .3) chucsV.push(r2(t0 + d * vq + (hsh(k, 59) - .5) * .06)); } }
+  const AVESP_ = { tetera: r2(SP.todasE + .05), marcha: { bpm: 120, q: .5, compas: 2, a0: SP.salen, corte: corteE }, espejos: mas(SP.espejos, [0, 1.5, 3.0, 4.6, 6.2]),
+    espejosTipo: ['bar', 'barberia', 'polvera', 'cucharas', 'retrovisor'], haz: [r2(SP.apuntan - .4), r2(SP.apuntan + 4.2)], brillos: mas(SP.apuntan, [.6, 1.0, 1.5, 2.1, 2.6]),
+    atasco: SP.atasco, cuecs: mas(SP.atasco, [.1, .55, 1.0, 1.4, 1.75, 2.1, 2.45]), corte: corteE, pasos: [r2(SP.A + .5), SP.vuelta],
+    vals: { bpm: 80, q: vq, compas: 3 * vq, a0: r2(SP.vuelta + .3), fin: r2(SP.losiento + .4) }, chucs: chucsV, vuelve: r2(SP.vuelve + .3), serompe: r2(SP.serompeE + .05),
+    triangulo: [palabra(SP.triangulo, 'Calor'), palabra(SP.triangulo, 'quemar'), palabra(SP.triangulo, 'aire')], trueno: r2(SP.llueveE + .2), horno: SP.miran };
+  /* PILOTO · la cocina de Brasa y Bruma a oscuras: «FÓSFORO» entero */
+  const PL = AVPIL, qF = 60 / 96, cpF = 4 * qF, f0 = r2(PL.cocina + cpF), salta = r2(PL.farol + .6);
+  const AVPIL_ = { fosforo: { bpm: 96, q: qF, compas: cpF, a0: f0, intro: PL.cocina, fin: salta }, motivos: [f0, r2(f0 + 8 * cpF)], palmas: r2(f0 + 9 * cpF), salta, caja: [salta, r2(PL.copia - .2)],
+    tapa: r2(PL.tapa + .5), frio: [r2(PL.copia - .2), r2(PL.yovoy - .5)], silencio: [r2(PL.yovoy - .5), PL.END] };
   /* dónde estamos: [hasta, lugar] */
   const lugares = [[P.torre, 'negro'], [junta, 'vestibulo'], [P.cajones, 'junta'], [P.cien, 'bunker'], [P.calle, 'cien'], [P.END, 'calleRej'], [T.END, 'titulos'],
     [M.cocina, 'barCalle'], [M.molienda, 'cocina'], [M.plaza, 'molienda'], [M.pipa, 'plazaM'], [M.ribera, 'calleM'], [M.lola, 'ribera'], [M.hotel, 'estudio'], [M.muelle, 'hotel'], [M.END, 'muelle'],
     [ES.END, 'estanque'], [Z.alarma, 'plaza'], [r2(Z.suena + 3.5), 'muelleAlarma'], [aiB, 'plaza'], [Z.mas, 'tejados'], [Z.recuerdo, 'plaza'], [AVPLZ_.recuerdo[1], 'recuerdo'], [paso0, 'plaza'], [Z.END, 'plazaAgua'],
-    [AVCAM_.parada, 'camion'], [C.END, 'puente']];
-  return { pulsos: { accion: AC, gorda: GO, aire: AI, paso: PA }, lugares, AVPRO: AVPRO_, AVTTL: AVTTL_, AVMAN: AVMAN_, AVEST: AVEST_, AVPLZ: AVPLZ_, AVCAM: AVCAM_ }; })();
+    [AVCAM_.parada, 'camion'], [C.END, 'puente'], [BV.END, 'boveda'], [VZ.ding, 'boveda'], [VZ.musica, 'bovedaQuieta'], [VZ.END, 'boveda'], [AVEXP_.silencio[0], 'boveda'], [EX.END, 'silencioExp'],
+    [SP.END, 'plazaMed'], [PL.END, 'cocinaNoche']];
+  return { pulsos: { accion: AC, gorda: GO, aire: AI, paso: PA }, lugares, AVPRO: AVPRO_, AVTTL: AVTTL_, AVMAN: AVMAN_, AVEST: AVEST_, AVPLZ: AVPLZ_, AVCAM: AVCAM_,
+    AVBOV: AVBOV_, AVVOZ: AVVOZ_, AVEXP: AVEXP_, AVESP: AVESP_, AVPIL: AVPIL_ }; })();
 /* ===================================================================== LA PARTITURA ===================================================================== */
 /* ---------- piezas que usan varias escenas ---------- */
 /* EL HILO MUSICAL DE SINERGIA QUE SE ESTROPEA (el de «El mañana nunca muere»: hiloPasoMN, por la bocina). La cinta va cada vez peor: el temblor (la

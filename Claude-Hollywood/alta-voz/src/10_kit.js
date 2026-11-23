@@ -745,6 +745,261 @@ function vozBocinaAV(t, x, y, z, o = {}) { const v = o.suena != null ? clamp(o.s
   if (o.marca !== false && typeof POS !== 'undefined' && z - CAM.z > 10) POS[o.who ?? 'megafonia'] = Q[1];
   return { suena: v, boca: [x + 6, y - 4, z] }; }
 
+/* =====================================================================
+   ACTO II (bloque 2): los altavoces de feria, la radio de Lola, Clavija en rojo, los espejos, la cara de atrás de Dúplex, Piloto en su
+   farol y el corcho de A.L.M.A. con LA VOZ en el centro
+   ===================================================================== */
+/* «cuánto» de una opción que puede ser un instante (> 2: t0, sube en `sube` s) o un valor 0…1 */
+const kitCuantoAV = (v, t, sube = .3) => v == null || v === false ? 0 : v === true ? 1 : v > 2 ? sm(clamp((t - v) / sube)) : clamp(v);
+
+/* ---------- LOS ALTAVOCES DE FERIA DE LA PLAZA (corAltavozRR) cuando habla la voz: vibran y la luz pasa de feria a fría ----------
+   altavozFeriaAV(t, x, y, z, o): (x, y, z) el centro de la bocina. o.lado (±1: hacia dónde mira) · o.habla / o.suena (sin darlas, lee DLG: la
+   voz) · o.frio (0…1: la luz fría; por defecto, lo que suena) · o.bombillas (true: la guirnalda de feria debajo) · o.poste (cm del brazo de
+   hierro hacia abajo; false: sin él) · o.k · o.marca (false: no toca POS.megafonia). Devuelve { boca: [x, y, z], suena } */
+function altavozFeriaAV(t, x, y, z, o = {}) { const k = o.k ?? 1, lado = o.lado ?? 1, v = o.suena != null ? clamp(o.suena) : o.habla != null ? (o.habla ? .8 + .2 * Math.abs(Math.sin(t * 17.3)) : 0) : kitVozAV(t, o.who ?? 'megafonia'), fr = clamp(o.frio ?? v);
+  const R = { boca: [x + lado * 22 * k, y, z], suena: v }; if (z - CAM.z < 30) return R; const s = PS(z) * k, jx = v > .02 ? Math.sin(t * 71) * .7 * v * k : 0;
+  /* el brazo de hierro y la abrazadera */
+  if (o.poste !== false) { const L = (typeof o.poste === 'number' ? o.poste : 70) * k, a = PJ(x - lado * 8 * k, -y, z + 1), b = PJ(x - lado * 8 * k, -(y - L), z + 1); ctx.strokeStyle = 'rgb(58,60,70)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.fillStyle = 'rgb(80,84,96)'; ctx.fillRect(a[0] - 4 * s, a[1] - 2 * s, 8 * s, 4 * s); }
+  /* la guirnalda de bombillas de feria: cálidas; con la voz, frías y temblonas */
+  if (o.bombillas !== false) { const n = 6, pts = []; for (let i = 0; i < n; i++) { const u = i / (n - 1), bx = x - 34 * k + u * 68 * k, by = y - 16 * k - Math.sin(u * PI) * 7 * k; pts.push(PJ(bx, -by, z - .5)); }
+    ctx.strokeStyle = 'rgba(40,40,46,.85)'; ctx.lineWidth = Math.max(1, .5 * s); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+    pts.forEach((p, i) => { const fl = fr > .05 ? (hsh(i + Math.floor(t * 13), 3.3) < .2 ? .4 : 1) : 1, col = mixc([255, 206, 120], [176, 220, 255], fr), lc = col.map(c => c | 0).join(','); ctx.fillStyle = cssc(col, .95 * fl); ctx.beginPath(); ctx.arc(p[0], p[1] + 2.4 * s, 2.2 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(50,50,56)'; ctx.fillRect(p[0] - 1 * s, p[1] - .2 * s, 2 * s, 1.4 * s); LGF(p[0], p[1] + 2.4 * s, 9 * s, lc, .55 * fl); }); }
+  /* la bocina (más grande cuando vibra) */
+  const p = PJ(x + jx, -y, z); ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(k, k); ctx.translate(-p[0], -p[1]); if (typeof corAltavozRR === 'function') corAltavozRR(x + jx, y, z, lado, v); ctx.restore();
+  /* la luz fría en la boca y las ondas */
+  const m = PJ(x + jx + lado * 22 * k, -y, z - .5); if (fr > .02) { LGF(m[0], m[1], 26 * s, '170,215,255', .5 * fr); LGT(m[0] + lado * 30 * s, m[1], 120 * s, '160,200,255', .22 * fr); }
+  if (v > .02) { ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const f = (t * 1.6 + i / 3) % 1, r = (16 + 46 * f) * s; ctx.strokeStyle = `rgba(206,232,255,${v * (1 - f) * .8})`; ctx.lineWidth = Math.max(1, (2.2 - f) * s); ctx.beginPath(); ctx.arc(m[0], m[1], r, lado > 0 ? -.6 : PI - .6, lado > 0 ? .6 : PI + .6); ctx.stroke(); } }
+  if (o.marca !== false && typeof POS !== 'undefined') POS[o.who ?? 'megafonia'] = toPx(m)[1];
+  return R; }
+
+/* ---------- LA RADIO DE LOLA en la bóveda ----------
+   radioLolaAV(put_, t, x, z, o): Lola (su sprite: la radio de transistores rosa) con su equipo de emisión: el micro de estudio en su pie, el
+   emisor con su antena y sus agujas. o.voz: t0 (desde ahí chisporrotea: la voz entra POR ELLA, por su propia rejilla: chispas, luz fría, se le
+   abren los ojos; más fuerte cuando la voz habla) | 0…1 | true · o.arranca: t0 (arranca el micro del pie y se lo pega a su rejilla: ¡TOC!)
+   · o.musica: t0 (su música a tope: la rejilla bombea, notas, agujas al rojo; la voz se ahoga) | 0…1 · o.f (su cara) · o.flip · o.k · o.y.
+   Marca POS.lola. Devuelve { rejilla: [x, y, z], micro: [x, y, z] } */
+function radioLolaAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, y0 = o.y ?? 0, flip = !!o.flip, dir = flip ? -1 : 1, E = ELENCO.lola, cm = E.cell * k, H_ = 32;
+  const W2 = (gx, gy) => [x + dir * (gx + .5 - (E.foot + .5)) * cm, y0 + (H_ - gy - .5) * cm];
+  const mu = o.musica == null ? 0 : o.musica > 2 ? sm(clamp((t - o.musica) / .35)) : clamp(o.musica), vt0 = typeof o.voz === 'number' && o.voz > 2 ? o.voz : null;
+  const vz = (o.voz === true || vt0 != null ? (vt0 == null || t >= vt0 ? .35 + .65 * kitVozAV(t) : 0) : kitCuantoAV(o.voz, t)) * (1 - mu);
+  const beat = mu > 0 ? Math.pow(1 - ((t - (o.musica > 2 ? o.musica : 0)) * 128 / 60) % 1, 3) : 0, ar = o.arranca != null ? t - o.arranca : -1;
+  const rej = W2(9.5, 21.5), soporte = [x + dir * 44 * k, y0 + 54 * k], arr = ar < 0 ? 0 : sm(clamp(ar / .32)), mic = [lerp(soporte[0], rej[0] + dir * 5 * k, arr), lerp(soporte[1], rej[1], arr) + Math.sin(arr * PI) * 18 * k];
+  const R = { rejilla: [rej[0], rej[1], z], micro: [mic[0], mic[1], z - 2] }; if (z - CAM.z < 15) return R;
+  put_(z - .3, () => { const s = PS(z) * k, habla = typeof hablaTP === 'function' && hablaTP('lola', t), bounce = mu * beat * 3 * k;
+    const f = o.f || (mu > .3 ? { sing: Math.floor(t * 4) % 2 === 0, happy: Math.floor(t * 4) % 2 === 1 } : vz > .05 ? { wide: true, sad: vz > .6 } : { sing: habla && Math.floor(t * 8) % 2 === 0, blink: blinkAt(t, 62) });
+    /* el emisor: una caja de baquelita con dos agujas, su antena telescópica y el cable al micro */
+    const ex = x + dir * 70 * k, eb = PJ(ex, -y0, z + 6), et = PJ(ex, -(y0 + 26 * k), z + 6), ew = 30 * s; ctx.fillStyle = 'rgb(70,52,46)'; ctx.fillRect(eb[0] - ew / 2, et[1], ew, eb[1] - et[1]); ctx.fillStyle = 'rgb(96,74,64)'; ctx.fillRect(eb[0] - ew / 2, et[1], ew, 3 * s);
+    for (let i = 0; i < 2; i++) { const cx = eb[0] - ew / 4 + i * ew / 2, cy = et[1] + 10 * s, r = 5 * s; ctx.fillStyle = 'rgb(240,230,200)'; ctx.beginPath(); ctx.arc(cx, cy, r, PI, TAU); ctx.fill(); const nv = clamp(.25 + .5 * vz * Math.abs(Math.sin(t * 23 + i)) + mu * (.6 + .4 * beat)), an = PI + nv * PI;
+      ctx.strokeStyle = nv > .85 ? 'rgb(220,40,40)' : 'rgb(30,30,34)'; ctx.lineWidth = Math.max(1, .7 * s); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(an) * r * .9, cy + Math.sin(an) * r * .9); ctx.stroke(); }
+    ctx.fillStyle = mu > .1 && beat > .5 ? 'rgb(255,80,90)' : vz > .1 ? 'rgb(120,200,255)' : 'rgb(90,200,110)'; ctx.beginPath(); ctx.arc(eb[0] + ew * .35, eb[1] - 6 * s, 1.6 * s, 0, TAU); ctx.fill();
+    const at = PJ(ex + 10 * k, -(y0 + 70 * k), z + 6); ctx.strokeStyle = 'rgb(190,194,204)'; ctx.lineWidth = Math.max(1, .8 * s); ctx.beginPath(); ctx.moveTo(eb[0] + ew * .3, et[1]); ctx.lineTo(at[0], at[1]); ctx.stroke();
+    /* el pie del micro (vacío cuando ya lo ha arrancado) */
+    const sb = PJ(soporte[0], -y0, z - 1), st = PJ(soporte[0], -(soporte[1] - 6 * k), z - 1); ctx.strokeStyle = 'rgb(46,48,56)'; ctx.lineWidth = Math.max(1, 1.6 * s); ctx.beginPath(); ctx.moveTo(sb[0], sb[1]); ctx.lineTo(st[0], st[1]); ctx.stroke(); ctx.fillStyle = 'rgb(46,48,56)'; ctx.beginPath(); ctx.ellipse(sb[0], sb[1], 9 * s, 2 * s, 0, 0, TAU); ctx.fill();
+    /* Lola */
+    const c = elencoCanvas('lola', f), cell = pxCell('lola', z, k), [fx, fy] = pxFoot(x + (vz > .1 ? Math.sin(t * 53) * .8 * vz * k : 0), y0, z); pxShadow('lola', x, z, y0); pxBlit(c, fx, fy, cell, { flip, sq: 1 - .05 * mu * beat });
+    void bounce;
+    /* la voz que entra por ella: chispas en la antena y en la rejilla, y su luz fría */
+    if (vz > .02) { const pr = toPx(PJ(rej[0], -rej[1], z - 1)), an = toPx(PJ(...((g => [g[0], -g[1]])(W2(12.5, .5))), z - 1)), u = s * U; LGF(PJ(rej[0], -rej[1], z)[0], PJ(rej[0], -rej[1], z)[1], 30 * s, '160,210,255', .6 * vz);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+      for (const [P, n, r] of [[pr, 5, 22], [an, 3, 12]]) for (let i = 0; i < n; i++) { if (hsh(i + Math.floor(t * 18) * 7, 2.7) > .35 + .6 * vz) continue; const a0 = hsh(i, Math.floor(t * 18)) * TAU; ctx.strokeStyle = `rgba(200,236,255,${.9 * vz})`; ctx.lineWidth = Math.max(1, .7 * u); ctx.beginPath(); ctx.moveTo(P[0], P[1]); let qx = P[0], qy = P[1];
+        for (let j = 1; j <= 4; j++) { qx += Math.cos(a0 + (hsh(i, j + t) - .5) * 1.4) * r * u / 4; qy += Math.sin(a0 + (hsh(j, i + t) - .5) * 1.4) * r * u / 4; ctx.lineTo(qx, qy); } ctx.stroke(); }
+      ctx.restore(); T0(); }
+    /* su música a tope: la rejilla bombea, anillos rosas, notas */
+    if (mu > .02) { const pr = toPx(PJ(rej[0], -rej[1], z - 1)), u = s * U; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = 'round';
+      for (let i = 0; i < 4; i++) { const f2 = ((t * 128 / 60) / 2 + i / 4) % 1, r = (8 + f2 * 70) * u; ctx.strokeStyle = `rgba(255,${120 + 80 * (i % 2)},190,${.7 * mu * (1 - f2)})`; ctx.lineWidth = Math.max(1, (3 - 2 * f2) * u); ctx.beginPath(); ctx.arc(pr[0], pr[1], r, 0, TAU); ctx.stroke(); }
+      ctx.font = `${Math.max(8, 9 * u) | 0}px serif`; ctx.textAlign = 'center'; for (let i = 0; i < 7; i++) { const f2 = (t * .7 + i / 7) % 1; ctx.fillStyle = i % 2 ? `rgba(255,214,90,${mu * (1 - f2)})` : `rgba(255,120,180,${mu * (1 - f2)})`; ctx.fillText(i % 3 ? '♪' : '♫', pr[0] + Math.sin(i * 2.2 + f2 * 4) * (14 + f2 * 50) * u, pr[1] - (10 + f2 * 90) * u); }
+      ctx.restore(); T0(); LGT(PJ(rej[0], -rej[1], z)[0], PJ(rej[0], -rej[1], z)[1], 140 * s, '255,140,200', .35 * mu * (.6 + .4 * beat)); }
+    /* el micro: en su pie o pegado a su rejilla, con el cable */
+    { const mp = PJ(mic[0], -mic[1], z - 2), r = 4.2 * s, cb = PJ(ex - dir * 10 * k, -(y0 + 8 * k), z + 2); ctx.strokeStyle = 'rgb(30,30,34)'; ctx.lineWidth = Math.max(1, .7 * s); ctx.beginPath(); ctx.moveTo(cb[0], cb[1]); ctx.quadraticCurveTo(lerp(cb[0], mp[0], .5), Math.max(cb[1], mp[1]) + 14 * s, mp[0], mp[1] + r); ctx.stroke();
+      ctx.save(); ctx.translate(mp[0], mp[1]); ctx.rotate(arr * dir * -.5); const gr = ctx.createLinearGradient(-r, 0, r, 0); gr.addColorStop(0, 'rgb(120,124,134)'); gr.addColorStop(.45, 'rgb(240,242,246)'); gr.addColorStop(1, 'rgb(110,114,124)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(-r, -r * 1.6, 2 * r, r * 2.8, r); ctx.fill();
+      ctx.strokeStyle = 'rgba(40,40,48,.5)'; ctx.lineWidth = Math.max(.5, .3 * s); for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(-r * .9, i * r * .45); ctx.lineTo(r * .9, i * r * .45); ctx.stroke(); } ctx.fillStyle = 'rgb(236,120,168)'; ctx.fillRect(-r * .8, r * .9, r * 1.6, r * .5); ctx.restore(); }
+    if (ar >= .28 && ar < .9 && typeof onoDN === 'function') onoDN('¡TOC!', t, o.arranca + .3, rej[0] + dir * 8 * k, rej[1] + 20 * k, z - 3, { col: '#ffd0e4', k: .9, dur: .6 });
+    posMark('lola', x, y0, z, 99 * k); });
+  return R; }
+
+/* ---------- DOÑA CLAVIJA EN ROJO, y el teléfono de A.L.M.A. ----------
+   clavijaRojaAV(put_, t, x, z, o): Clavija (su sprite) que en o.t0 se enciende en rojo entera a la vez (los pilotos y todos los jacks de su
+   cuadro), con los cordones cruzándose solos; a su lado, el teléfono de baquelita de A.L.M.A. sonando (dos ráfagas por timbrazo, cada 3 s).
+   o.t0 · o.ring (t0 del teléfono; por defecto o.t0 + .6; false: no suena) · o.descuelga (t: lo descuelgan; para de sonar) · o.telefono
+   ({ dx, dz }: dónde, respecto a ella; false: sin teléfono) · o.f · o.k · o.flip. Marca POS.clavija. Devuelve { telefono: [x, y, z] } */
+function clavijaRojaAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, t0 = o.t0 ?? 1e9, on = t >= t0, a = t - t0, E = ELENCO.clavija, cm = E.cell * k, H_ = 54;
+  const W2 = (gx, gy) => [x + (gx + .5 - (E.foot + .5)) * cm, (H_ - gy - .5) * cm], TP = o.telefono === false ? null : { dx: 64, dz: -10, ...(o.telefono || {}) }, tel = TP ? [x + TP.dx * k, 46 * k, z + TP.dz * k] : null;
+  const R = { telefono: tel }; if (z - CAM.z < 15) return R;
+  put_(z - .3, () => { const s = PS(z) * k, habla = typeof hablaTP === 'function' && hablaTP('clavija', t);
+    const f = o.f || { rojo: on, wide: on && a < 2.5, talk: habla && Math.floor(t * 8) % 2 === 0, cruza: on && Math.floor(t * 5) % 2 === 0, blink: !on && blinkAt(t, 26), sad: on && a > 2.5 };
+    const c = elencoCanvas('clavija', f), cell = pxCell('clavija', z, k), [fx, fy] = pxFoot(x + (on && a < 1.2 ? Math.sin(t * 61) * (1.2 - a) * k : 0), 0, z); pxShadow('clavija', x, z, 0, { w: 26 }); pxBlit(c, fx, fy, cell, { flip: !!o.flip });
+    /* todos los jacks en rojo a la vez: un fogonazo y luego laten */
+    if (on) { const fl = a < .25 ? 1.6 - a * 2.4 : 1; for (const gy of [10, 22, 26]) for (let i = 0; i < 5; i++) { const [wx, wy] = W2(6 + i * 5 + 1, gy), p = PJ(wx, -wy, z - .6), lat = .7 + .3 * Math.sin(t * 9 + i * 1.7 + gy); LGF(p[0], p[1], 9 * s, '255,60,50', .7 * fl * lat); ctx.fillStyle = `rgba(255,${80 + 60 * lat | 0},70,${Math.min(1, .9 * fl)})`; ctx.beginPath(); ctx.arc(p[0], p[1], 1.5 * s, 0, TAU); ctx.fill(); }
+      const cc = PJ(x, -40 * k, z); LGT(cc[0], cc[1], 160 * s, '255,70,60', .35 * Math.min(1, fl)); }
+    /* el teléfono de A.L.M.A.: un taburete, la baquelita negra, el disco y el auricular que salta al sonar */
+    if (TP) { const [tx, ty, tz] = tel, rg = o.ring === false ? null : (o.ring ?? t0 + .6), cu = o.descuelga ?? 1e9, sonando = rg != null && t >= rg && t < cu, ph = sonando ? (t - rg) % 3 : 9, rafaga = ph < .4 || (ph > .6 && ph < 1), salto = rafaga ? Math.abs(Math.sin(t * 2 * PI * 24)) * 1.2 * k : 0;
+      const pb = PJ(tx, 0, tz), pt = PJ(tx, -(ty - 2 * k), tz), ss = PS(tz) * k; ctx.strokeStyle = 'rgb(110,78,46)'; ctx.lineWidth = Math.max(1, 2.4 * ss); for (const dx of [-9, 9]) { const b2 = PJ(tx + dx * k, 0, tz); ctx.beginPath(); ctx.moveTo(b2[0], b2[1]); ctx.lineTo(pt[0] + dx * .6 * ss, pt[1]); ctx.stroke(); } ctx.fillStyle = 'rgb(140,100,60)'; ctx.fillRect(pt[0] - 14 * ss, pt[1] - 2 * ss, 28 * ss, 4 * ss); void pb;
+      const q = PJ(tx, -(ty + salto * .3), tz - 1); ctx.fillStyle = 'rgb(24,22,24)'; ctx.beginPath(); ctx.moveTo(q[0] - 11 * ss, q[1]); ctx.lineTo(q[0] - 8 * ss, q[1] - 9 * ss); ctx.lineTo(q[0] + 8 * ss, q[1] - 9 * ss); ctx.lineTo(q[0] + 11 * ss, q[1]); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgb(220,214,200)'; ctx.beginPath(); ctx.arc(q[0], q[1] - 4.5 * ss, 3.6 * ss, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(24,22,24)'; for (let i = 0; i < 8; i++) { const an = i / 8 * TAU; ctx.beginPath(); ctx.arc(q[0] + Math.cos(an) * 2.5 * ss, q[1] - 4.5 * ss + Math.sin(an) * 2.5 * ss, .55 * ss, 0, TAU); ctx.fill(); }
+      if (t < cu) { const h = PJ(tx, -(ty + 10 * k + salto), tz - 1.5); ctx.fillStyle = 'rgb(30,28,30)'; ctx.beginPath(); ctx.roundRect(h[0] - 12 * ss, h[1] - 2.4 * ss, 24 * ss, 4 * ss, 2 * ss); ctx.fill(); for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(h[0] + d * 11 * ss, h[1] + 1.2 * ss, 3.6 * ss, 2.4 * ss, 0, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(h[0] - 9 * ss, h[1] - 2 * ss, 14 * ss, .8 * ss); if (rafaga) kitSuenaAV(h, 12 * ss, (t * 5) % 1, .75, 3); }
+      ctx.strokeStyle = 'rgb(30,28,30)'; ctx.lineWidth = Math.max(1, .6 * ss); ctx.beginPath(); ctx.moveTo(q[0] + 10 * ss, q[1] - 2 * ss); ctx.bezierCurveTo(q[0] + 18 * ss, q[1] + 6 * ss, q[0] + 22 * ss, q[1] - 6 * ss, q[0] + 16 * ss, q[1] - 12 * ss); ctx.stroke(); }
+    posMark('clavija', x, 0, z, 120 * k); });
+  return R; }
+
+/* ---------- LOS ESPEJOS DE ALMAGRE ----------
+   espejosAV(put_, t, x, z, o): un espejo levantado por un vecino (el vecino lo pone la escena). (x, o.y, z): el centro del espejo.
+   o.tipo: 'bar' (el del Bar Tequila: grande, marco dorado, con las botellas reflejadas) · 'barberia' (ovalado, cromado, BARBERÍA grabado) ·
+   'polvera' (la de Paz: redonda, la tapa abierta con su borla) · 'cuchara' (de Valeria: el reflejo combado) · 'retrovisor' (el del camión:
+   negro, con su brazo). o.ang (rad: lo inclinan) · o.brilla (0…1: el reflejo del barrido: el destello y el rayo) · o.hacia: [x, y, z] (adónde
+   va el rayo; sin darlo, hacia arriba y delante) · o.k · o.y (por defecto, a la altura de quien lo sujeta: 60 cm; el del bar, 90).
+   Devuelve { centro: [x, y, z], ancho, alto } */
+const KIT_ESP_AV = { bar: [110, 64], barberia: [44, 58], polvera: [10, 10], cuchara: [6, 8.5], retrovisor: [26, 17] };
+function espejosAV(put_, t, x, z, o = {}) { const tipo = o.tipo ?? 'bar', k = o.k ?? 1, [w0, h0] = KIT_ESP_AV[tipo] || KIT_ESP_AV.bar, w = w0 * k, h = h0 * k, y = o.y ?? (tipo === 'bar' ? 90 : 60), ang = o.ang ?? 0, br = clamp(o.brilla ?? 0);
+  const R = { centro: [x, y, z], ancho: w, alto: h }; if (z - CAM.z < 15) return R;
+  put_(z - .6, () => { const p = PJ(x, -y, z), s = PS(z), W_ = w * s, Hh = h * s; ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang);
+    /* la luna: el cielo de mediodía reflejado, con un brillo; cada uno con su forma */
+    const luna = (path, combada = 0) => { ctx.save(); path(); ctx.clip(); const g = ctx.createLinearGradient(0, -Hh / 2, 0, Hh / 2); g.addColorStop(0, 'rgb(170,200,226)'); g.addColorStop(.6, 'rgb(214,226,236)'); g.addColorStop(1, 'rgb(150,160,170)'); ctx.fillStyle = g; ctx.fillRect(-W_, -Hh, 2 * W_, 2 * Hh);
+      if (combada) { ctx.fillStyle = 'rgba(90,100,120,.35)'; ctx.beginPath(); ctx.ellipse(0, Hh * .2, W_ * .35, Hh * .2, 0, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(-W_ * .5, -Hh * .5); ctx.lineTo(-W_ * .2, -Hh * .5); ctx.lineTo(-W_ * .55, Hh * .2); ctx.lineTo(-W_ * .7, Hh * .2); ctx.closePath(); ctx.fill(); ctx.restore(); };
+    if (tipo === 'bar') { ctx.fillStyle = 'rgb(120,84,36)'; ctx.fillRect(-W_ / 2 - 5 * s, -Hh / 2 - 5 * s, W_ + 10 * s, Hh + 10 * s); const g = ctx.createLinearGradient(-W_ / 2, 0, W_ / 2, 0); g.addColorStop(0, 'rgb(170,128,50)'); g.addColorStop(.5, 'rgb(240,206,120)'); g.addColorStop(1, 'rgb(150,110,40)'); ctx.strokeStyle = g; ctx.lineWidth = 3 * s; ctx.strokeRect(-W_ / 2 - 3 * s, -Hh / 2 - 3 * s, W_ + 6 * s, Hh + 6 * s);
+      luna(() => { ctx.beginPath(); ctx.rect(-W_ / 2, -Hh / 2, W_, Hh); });
+      ctx.save(); ctx.beginPath(); ctx.rect(-W_ / 2, -Hh / 2, W_, Hh); ctx.clip(); for (let i = 0; i < 12; i++) { const bx = -W_ / 2 + (i + .5) * W_ / 12, bh = (12 + hsh(i, 2) * 10) * s; ctx.fillStyle = ['rgba(60,110,70,.55)', 'rgba(140,70,40,.5)', 'rgba(200,170,90,.5)', 'rgba(70,60,90,.5)'][i % 4]; ctx.fillRect(bx - 2.4 * s, Hh / 2 - bh, 4.8 * s, bh); ctx.fillRect(bx - 1 * s, Hh / 2 - bh - 4 * s, 2 * s, 4 * s); }
+      ctx.fillStyle = 'rgba(80,56,30,.5)'; ctx.fillRect(-W_ / 2, Hh / 2 - 3 * s, W_, 3 * s); ctx.restore();
+      ctx.fillStyle = 'rgb(240,206,120)'; ctx.font = `${Math.max(4, 6 * s)}px "Playfair Display", serif`; ctx.textAlign = 'center'; ctx.fillText('BAR TEQUILA', 0, -Hh / 2 - 6.5 * s); }
+    else if (tipo === 'barberia') { ctx.fillStyle = 'rgb(150,156,168)'; ctx.beginPath(); ctx.ellipse(0, 0, W_ / 2 + 3 * s, Hh / 2 + 3 * s, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(226,230,238)'; ctx.beginPath(); ctx.ellipse(0, 0, W_ / 2 + 1.6 * s, Hh / 2 + 1.6 * s, 0, 0, TAU); ctx.fill();
+      luna(() => { ctx.beginPath(); ctx.ellipse(0, 0, W_ / 2, Hh / 2, 0, 0, TAU); });
+      ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.font = `${Math.max(4, 4.4 * s)}px "Cinzel", serif`; ctx.textAlign = 'center'; ctx.fillText('BARBERÍA', 0, -Hh * .32);
+      ctx.fillStyle = 'rgb(200,40,46)'; ctx.fillRect(-1.2 * s, Hh / 2 + 3 * s, 2.4 * s, 8 * s); ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) ctx.fillRect(-1.2 * s, Hh / 2 + (4 + i * 2.6) * s, 2.4 * s, 1 * s); }
+    else if (tipo === 'polvera') { const r = W_ / 2; ctx.fillStyle = 'rgb(214,150,176)'; ctx.beginPath(); ctx.arc(0, r * 1.15, r * 1.08, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(240,226,220)'; ctx.beginPath(); ctx.arc(0, r * 1.15, r * .82, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(250,244,240)'; ctx.beginPath(); ctx.arc(-r * .1, r * 1.1, r * .45, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgb(196,140,168)'; ctx.beginPath(); ctx.arc(0, 0, r * 1.12, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(230,196,120)'; ctx.beginPath(); ctx.arc(0, 0, r * 1.02, 0, TAU); ctx.fill(); luna(() => { ctx.beginPath(); ctx.arc(0, 0, r * .92, 0, TAU); }); }
+    else if (tipo === 'cuchara') { ctx.fillStyle = 'rgb(176,180,190)'; ctx.beginPath(); ctx.roundRect(-.8 * s, Hh * .4, 1.6 * s, 14 * s, .8 * s); ctx.fill(); ctx.fillStyle = 'rgb(150,154,166)'; ctx.beginPath(); ctx.ellipse(0, 0, W_ / 2 + .6 * s, Hh / 2 + .6 * s, 0, 0, TAU); ctx.fill(); luna(() => { ctx.beginPath(); ctx.ellipse(0, 0, W_ / 2, Hh / 2, 0, 0, TAU); }, 1); }
+    else { ctx.fillStyle = 'rgb(40,42,48)'; ctx.fillRect(-1.6 * s, Hh / 2, 3.2 * s, 16 * s); ctx.fillStyle = 'rgb(30,30,34)'; ctx.beginPath(); ctx.roundRect(-W_ / 2 - 2.4 * s, -Hh / 2 - 2.4 * s, W_ + 4.8 * s, Hh + 4.8 * s, 3 * s); ctx.fill(); luna(() => { ctx.beginPath(); ctx.roundRect(-W_ / 2, -Hh / 2, W_, Hh, 2 * s); }); }
+    ctx.restore();
+    /* el reflejo del barrido: el destello en la luna y el rayo hacia donde lo apuntan */
+    if (br > .01) { const c = toPx(p), u = s * U, hz = o.hacia ? toPx(PJ(o.hacia[0], -o.hacia[1], o.hacia[2])) : [c[0] + 140 * u * Math.sin(ang), c[1] - 420 * u], L = Math.hypot(hz[0] - c[0], hz[1] - c[1]), an = Math.atan2(hz[1] - c[1], hz[0] - c[0]);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.translate(c[0], c[1]); ctx.rotate(an); const wr = Math.max(W_, Hh) * U * .5, g = ctx.createLinearGradient(0, 0, L, 0); g.addColorStop(0, `rgba(210,255,226,${.55 * br})`); g.addColorStop(1, 'rgba(210,255,226,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -wr * .5); ctx.lineTo(L, -wr * 1.4); ctx.lineTo(L, wr * 1.4); ctx.lineTo(0, wr * .5); ctx.closePath(); ctx.fill(); ctx.rotate(-an);
+      const rr = Math.max(W_, Hh) * U * (.7 + .3 * Math.sin(t * 20)), g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, rr); g2.addColorStop(0, `rgba(255,255,255,${.95 * br})`); g2.addColorStop(.3, `rgba(220,255,234,${.6 * br})`); g2.addColorStop(1, 'rgba(220,255,234,0)'); ctx.fillStyle = g2; ctx.fillRect(-rr, -rr, 2 * rr, 2 * rr);
+      ctx.strokeStyle = `rgba(255,255,255,${.85 * br})`; ctx.lineWidth = Math.max(1, rr * .04); for (let i = 0; i < 4; i++) { const a2 = i * PI / 4 + t; ctx.beginPath(); ctx.moveTo(-Math.cos(a2) * rr * 1.3, -Math.sin(a2) * rr * 1.3); ctx.lineTo(Math.cos(a2) * rr * 1.3, Math.sin(a2) * rr * 1.3); ctx.stroke(); }
+      ctx.restore(); T0(); } });
+  return R; }
+
+/* ---------- LA CARA DE ATRÁS DE MADAME DÚPLEX (BANDEJA 2), la que dice la verdad ----------
+   duplexAtrasAV(put_, t, x, z, o): Dúplex dándose la vuelta despacio sobre sus ruedas (o.gira 0…1: de cara a de espaldas; a media vuelta se ve
+   su costado, el del cajón del papel) hasta la cara de atrás. Esa cara era fría (ojos de ranura, boca recta): aquí, para el plano corto, se le
+   ablanda (o.culpa 0…1; por defecto sube al acabar la vuelta): las ranuras se le caen por los lados, las cejas se le suben en el medio, la boca
+   le tiembla, y le corre una lágrima de tóner (o.llora: t0). La etiqueta BANDEJA 2 se escribe nítida encima. o.folio: t0 (por la bandeja de
+   salida le sale despacio una hoja con una copia de pato gris: la que hizo) · o.f (su cara de delante mientras gira) · o.k · o.flip · o.a.
+   Marca POS.duplex. Devuelve { cabeza: [x, y, z] } */
+function kitDuplexAtrasAV(culpa, habla, tiembla, llora) { const key = 'dupA|' + Math.round(culpa * 4) + (habla ? 1 : 0) + (tiembla ? 1 : 0) + llora; let c = PX_CACHE.get(key); if (c) return c;
+  const G = ELENCO.duplex.frame({ back: true }), set = (x, y, ch) => { if (G[y] && G[y][x] !== undefined) G[y][x] = ch; }, ey = 13, cu = Math.round(culpa * 4) / 4;
+  if (cu > 0) { for (const x of [8, 16]) for (let d = 0; d < 3; d++) set(x + d, ey, 'w');
+    /* las ranuras se caen por fuera; las cejas suben por dentro */
+    for (const [x, L] of [[8, true], [16, false]]) { set(x + 1, ey, 'K'); set(L ? x + 2 : x, ey, 'K'); set(L ? x : x + 2, ey + (cu > .4 ? 1 : 0), 'K'); if (cu > .4) { set(L ? x + 2 : x, ey - 3, 'k'); set(x + 1, ey - 2, 'k'); set(L ? x : x + 2, ey - 2, 'k'); } }
+    for (let x = 10; x <= 16; x++) set(x, ey + 5, 'w'); const my = ey + 5 + (tiembla ? 1 : 0);
+    if (habla) { for (let x = 11; x <= 15; x++) { set(x, my, 'K'); set(x, my + 1, 'r'); } set(10, my + 1, 'K'); set(16, my + 1, 'K'); for (let x = 11; x <= 15; x++) set(x, my + 2, 'K'); }
+    else { for (let x = 11; x <= 15; x++) set(x, my, 'K'); if (cu > .4) { set(10, my + 1, 'K'); set(16, my + 1, 'K'); } }
+    if (llora > 0) for (let i = 0; i < Math.min(5, llora); i++) set(9, ey + 2 + i, i === llora - 1 ? 'B' : 'b'); }
+  c = kitGridCanvasAV(G, ELENCO.duplex.pal); c.foot = ELENCO.duplex.foot; PX_CACHE.set(key, c); return c; }
+function duplexAtrasAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, g = clamp(o.gira ?? 1), E = ELENCO.duplex, cm = E.cell * k, A = o.a ?? 1, R = { cabeza: [x, 80 * k, z] }; if (z - CAM.z < 15) return R;
+  const cu = o.culpa != null ? clamp(o.culpa) : sm(clamp((g - .85) / .15)), habla = typeof hablaTP === 'function' && hablaTP('duplex', t), ll = o.llora != null && t >= o.llora ? Math.min(5, 1 + Math.floor((t - o.llora) * 2.2)) : 0;
+  put_(z - .3, () => { const cx = Math.cos(g * PI), sx = Math.abs(cx), atras = g > .5, cell = pxCell('duplex', z, k), [fx, fy] = pxFoot(x, 0, z), rueda = Math.sin(g * PI * 6) * .6 * (g > 0 && g < 1 ? 1 : 0);
+    pxShadow('duplex', x, z, 0, { w: 30 });
+    /* de canto: el costado, con el cajón del papel y la bandeja de salida */
+    if (sx < .3) { const wpx = Math.max(cell * 3, (1 - sx / .3) * cell * 10 + sx * cell * 25), hp = 22 * cell, top = fy - 25 * cell; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = A * (1 - sx / .3 * .6);
+      ctx.fillStyle = 'rgb(30,24,28)'; ctx.fillRect(fx - wpx / 2 - cell, top - cell, wpx + 2 * cell, hp + 2 * cell); ctx.fillStyle = 'rgb(200,200,196)'; ctx.fillRect(fx - wpx / 2, top, wpx, hp); ctx.fillStyle = 'rgb(160,160,158)'; ctx.fillRect(fx - wpx / 2, top + hp * .7, wpx, hp * .3);
+      ctx.fillStyle = 'rgb(110,118,130)'; ctx.fillRect(fx - wpx / 2, top - 3 * cell, wpx, 3 * cell); ctx.fillStyle = 'rgb(36,36,42)'; ctx.fillRect(fx - wpx * .35, top + hp * .78, wpx * .7, cell); ctx.restore(); T0(); }
+    else { const c = atras ? kitDuplexAtrasAV(cu, habla && cu > .3, cu > .5 && habla && Math.floor(t * 9) % 2 === 0, ll) : elencoCanvas('duplex', { blink: blinkAt(t, 37), ...(o.f || {}) });
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = A; ctx.translate(Math.round(fx), Math.round(fy)); ctx.rotate(rueda * .01); ctx.scale(sx * (o.flip ? -1 : 1), 1); ctx.drawImage(c, -(c.foot + .5) * cell, -c.height * cell, c.width * cell, c.height * cell);
+      /* la etiqueta, nítida: BANDEJA 2 */
+      if (atras) { ctx.fillStyle = 'rgb(30,30,36)'; ctx.font = `700 ${Math.max(5, cell * 1.9) | 0}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (o.flip) ctx.scale(-1, 1); ctx.fillText('BANDEJA 2', (13.5 - (c.foot + .5)) * cell * (o.flip ? -1 : 1), (23.5 - c.height) * cell, 12 * cell); if (o.flip) ctx.scale(-1, 1); }
+      /* atrás, la luz es más baja: un velo frío que se calienta con la culpa */
+      if (atras) { ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = A * .14 * (1 - cu); ctx.fillStyle = 'rgb(40,60,110)'; ctx.fillRect(-(c.foot + .5) * cell, -c.height * cell, c.width * cell, c.height * cell); }
+      ctx.restore(); T0();
+      if (atras && ll > 0) { const [lx, ly] = [x + (9.5 - (E.foot + .5) + .5) * cm * (o.flip ? -1 : 1) * sx, (32 - (13 + 2 + ll) - .5) * cm], lp = toPx(PJ(lx, -ly, z - 1)), u = PS(z) * U * k; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(200,236,255,.7)'; ctx.fillRect(lp[0] - .5 * u, lp[1] - .5 * u, Math.max(1, u), Math.max(1, u)); ctx.restore(); T0(); } }
+    /* el folio que sale por la bandeja: una copia de pato gris (la que hizo ella) */
+    if (o.folio != null && t >= o.folio) { const u = sm(clamp((t - o.folio) / 2.2)), bx = x + (atras ? 1 : -1) * (o.flip ? -1 : 1) * (E.foot + 1.5 - u * 12) * cm * Math.max(.3, sx), by = (32 - 18.5) * cm, p = PJ(bx, -by, z - 2), s = PS(z) * k;
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(-.08 * u); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-11 * s + 1 * s, -1 * s, 22 * s, 15 * s); ctx.fillStyle = 'rgb(246,246,242)'; ctx.fillRect(-11 * s, -2 * s, 22 * s, 15 * s);
+      if (typeof copiaCanvas === 'function') { ctx.imageSmoothingEnabled = false; const cc = copiaCanvas({}, 0); ctx.globalAlpha = .85; ctx.drawImage(cc, -6 * s, 0, 12 * s, 12 * s * cc.height / cc.width); } ctx.restore(); }
+    posMark('duplex', x, 0, z, 96 * k); });
+  return R; }
+
+/* ---------- PILOTO SALTA AL FAROL, y la tapa de cristal de horno ----------
+   pilotoFarolAV(t, x, y, z, o): el farol de latón (farolCV) con Piloto dentro. (x, altura y, z): el centro de su base (o, con o.cuelga, el punto
+   del que cuelga). o.salta (0…1: el salto desde la ventanita del horno, o.desde: [x, y, z] su centro; sin darlo, 70 cm a la izquierda y 30 más
+   alto; antes de 0 el farol está apagado; a .5 vuela por el aire, estirado, con su estela de chispas azules; en 1 está dentro y el farol prende)
+   · o.tapa (0…1: la Tetera le encaja la tapa de cristal de horno en el ojo de buey: baja desde arriba y ¡CLIC!) · o.lluvia (0…1: la lluvia de
+   Rejilla: gotas que chisporrotean en el latón y resbalan por el cristal; la llama tiembla pero aguanta) · o.cuelga · o.rot · o.k · o.happy ·
+   o.miedo (la llama se encoge y tiembla) · o.entra (t: cuando entra, un soplo de chispas). Devuelve { ventana: [x, y, z], piloto: [x, y, z] } */
+function pilotoFarolAV(t, x, y, z, o = {}) { const k = o.k ?? 1, sa = o.salta == null ? 1 : clamp(o.salta), tp = clamp(o.tapa ?? 0), ll = clamp(o.lluvia ?? 0), dent = sa >= 1;
+  const de = o.desde || [x - 70 * k, y + 30 * k, z], R = { ventana: [x, y + 8.8 * k, z], piloto: [x, y + 8.8 * k, z] }; if (z - CAM.z < 15) return R;
+  const F = typeof farolCV === 'function' ? farolCV(x, y, z, { k, cuelga: o.cuelga, rot: o.rot, llama: dent ? (o.miedo ? .6 + .2 * Math.sin(t * 17) : 1) : 0, happy: o.happy, ojos: true, calor: dent ? .6 : 0, luz: dent ? .8 : 0 }) : null;
+  const vx = F ? F.x : x, vy = F ? F.y : y + 8.8 * k; R.ventana = [vx, vy, z]; R.piloto = [vx, vy, z];
+  /* el salto: un arco del horno al farol, la llamita estirada y su estela */
+  if (sa > 0 && sa < 1) { const u = sa, px = lerp(de[0], vx, u), py = lerp(de[1], vy, u) + Math.sin(u * PI) * 46 * k, pz = lerp(de[2], z, u); R.piloto = [px, py, pz];
+    const P = toPx(PJ(px, -py, pz - 2)), s = PS(pz) * U * k, an = Math.atan2(-(vy - de[1] + Math.cos(u * PI) * PI * 46 * k), (vx - de[0]) || 1);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 1; i < 10; i++) { const v = Math.max(0, u - i * .035), q = toPx(PJ(lerp(de[0], vx, v), -(lerp(de[1], vy, v) + Math.sin(v * PI) * 46 * k), pz - 2)); ctx.fillStyle = `rgba(110,170,255,${.5 * (1 - i / 10)})`; ctx.beginPath(); ctx.arc(q[0] + (hsh(i, 2) - .5) * 4 * s, q[1] + (hsh(i, 3) - .5) * 4 * s, (2.6 - i * .2) * s, 0, TAU); ctx.fill(); }
+    ctx.restore(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(P[0], P[1]); ctx.rotate(an + PI / 2); ctx.scale(.85, 1.25); if (typeof patLlamaCV === 'function') patLlamaCV(t, 0, 9 * s, 18 * s, 1, { ojos: true }); ctx.restore(); T0();
+    const pl = PJ(px, -py, pz); LGF(pl[0], pl[1], 30 * PS(pz) * k, '120,170,255', .7); LGT(pl[0], pl[1], 120 * PS(pz) * k, '110,150,255', .35); }
+  /* al entrar: un soplo de chispas y la luz que prende */
+  if (o.salta != null && sa >= 1 && o.entra != null && t - o.entra < .6) { const a = (t - o.entra) / .6, c = toPx(PJ(vx, -vy, z - 3)), s = PS(z) * U * k; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + hsh(i, 5); ctx.fillStyle = `rgba(150,200,255,${1 - a})`; ctx.fillRect(c[0] + Math.cos(an) * a * 22 * s, c[1] + Math.sin(an) * a * 22 * s - a * 8 * s, 1.6 * s, 1.6 * s); } ctx.restore(); T0(); }
+  /* la tapa de cristal de horno: baja desde arriba y encaja en el ojo de buey */
+  if (tp > 0) { const dy = (1 - sm(clamp(tp / .85))) * 30 * k, c = toPx(PJ(vx, -(vy + dy), z - 3)), s = PS(z) * U * k, r = 6.2 * s, clic = tp >= .85 && tp < 1 ? 1 - (tp - .85) / .15 : 0;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clamp(tp * 4); const gr = ctx.createRadialGradient(c[0] - r * .3, c[1] - r * .4, r * .1, c[0], c[1], r); gr.addColorStop(0, 'rgba(255,236,190,.35)'); gr.addColorStop(.7, 'rgba(214,150,70,.28)'); gr.addColorStop(1, 'rgba(150,90,30,.5)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(176,134,60)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = Math.max(1, .8 * s); ctx.beginPath(); ctx.arc(c[0], c[1], r * .72, PI * 1.08, PI * 1.5); ctx.stroke();
+    for (const an of [0, PI / 2, PI, PI * 1.5]) { ctx.fillStyle = 'rgb(120,88,40)'; ctx.beginPath(); ctx.arc(c[0] + Math.cos(an) * r, c[1] + Math.sin(an) * r, .9 * s, 0, TAU); ctx.fill(); }
+    if (clic > 0) kitSuenaAV(c, r * 1.3, 1 - clic, .8 * clic, 2); ctx.restore(); T0(); }
+  /* la lluvia: gotas que caen, chisporrotean en el latón caliente y resbalan por el cristal */
+  if (ll > 0) { const c = toPx(PJ(vx, -vy, z - 3)), s = PS(z) * U * k; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineCap = 'round';
+    for (let i = 0; i < 18; i++) { const ph = (t * (1.6 + hsh(i, 2)) + hsh(i, 3)) % 1, dx = (hsh(i, 4) - .5) * 30 * s, yy = c[1] - 40 * s + ph * 60 * s; ctx.strokeStyle = `rgba(200,214,236,${.6 * ll})`; ctx.lineWidth = Math.max(1, .5 * s); ctx.beginPath(); ctx.moveTo(c[0] + dx, yy); ctx.lineTo(c[0] + dx - 1 * s, yy + 4 * s); ctx.stroke();
+      if (Math.abs(dx) < 8 * s && ph > .55 && ph < .7) { ctx.fillStyle = `rgba(240,246,255,${.7 * ll})`; for (let j = 0; j < 3; j++) ctx.fillRect(c[0] + dx + (j - 1) * 1.6 * s, c[1] - 14 * s - (ph - .55) * 30 * s - j * s, 1 * s, 1 * s); } }
+    for (let i = 0; i < 3; i++) { const ph = (t * .4 + i / 3) % 1; ctx.strokeStyle = `rgba(220,232,255,${.5 * ll})`; ctx.lineWidth = Math.max(1, .6 * s); ctx.beginPath(); ctx.moveTo(c[0] + (i - 1) * 2.5 * s, c[1] - 4 * s + ph * 6 * s); ctx.lineTo(c[0] + (i - 1) * 2.5 * s, c[1] - 2 * s + ph * 9 * s); ctx.stroke(); }
+    ctx.restore(); T0(); }
+  return R; }
+
+/* ---------- EL CORCHO DE A.L.M.A., con LA VOZ en el centro ----------
+   corchoVozAV(t, x, y, z, o): el corcho (300 × 190 cm × o.k; (x, y, z): su centro) con los ocho expedientes de siempre (LA ISLA, EL GRAN SECADOR,
+   EL TRINEO GLACIAR, PLANTA 99, LA PRESA, LA CELDA 8, EL GRAN SIFÓN, EL ROSCÓN), cada uno con la cara de su villano y su gota de lacre, unidos
+   por el hilo rojo de siempre. o.clava (t0: Rosa clava la tarjeta LA VOZ en el centro: tiembla y se queda) · o.hilos (0…1: los hilos nuevos,
+   uno detrás de otro, de cada expediente a LA VOZ) · o.resalta (índice 0…7: ese expediente se ilumina, para los insertos de Lina) · o.k.
+   Devuelve { centro: [x, y, z], expediente(i) → [x, y, z] } */
+const KIT_CORCHO_AV = { W: 300, H: 190, EXP: [['LA ISLA', 'beige', .14, .2], ['EL GRAN SECADOR', 'secamanos', .38, .14], ['EL TRINEO GLACIAR', 'tempano', .62, .16], ['PLANTA 99', 'botones', .86, .22],
+  ['LA PRESA', 'gota', .12, .74], ['LA CELDA 8', 'octavo', .36, .82], ['EL GRAN SIFÓN', 'conde', .64, .8], ['EL ROSCÓN', 'rey', .88, .74]] };
+function kitCorchoTexAV() { if (KIT_AV.corcho) return KIT_AV.corcho; const C = KIT_CORCHO_AV, T = tex(C.W, C.H, 4), g = T.g, r = mulberry32(88);
+  g.fillStyle = 'rgb(176,126,76)'; g.fillRect(0, 0, C.W, C.H); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${r() < .5 ? '120,80,40' : '214,172,120'},${.25 + r() * .3})`; g.fillRect(r() * C.W, r() * C.H, .4 + r() * .8, .4 + r() * .8); }
+  g.strokeStyle = 'rgb(110,74,42)'; g.lineWidth = 6; g.strokeRect(3, 3, C.W - 6, C.H - 6); g.strokeStyle = 'rgba(255,220,170,.3)'; g.lineWidth = 1; g.strokeRect(6, 6, C.W - 12, C.H - 12);
+  /* los hilos rojos de antes, entre expedientes (la red de siempre) */
+  const P = C.EXP.map(e => [e[2] * C.W, e[3] * C.H]); g.strokeStyle = 'rgba(190,30,40,.85)'; g.lineWidth = .7; for (const [a, b] of [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [0, 4], [3, 7], [1, 5], [2, 6]]) { g.beginPath(); g.moveTo(P[a][0], P[a][1]); g.quadraticCurveTo((P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2 + 6, P[b][0], P[b][1]); g.stroke(); }
+  /* los expedientes: la ficha, la cara del villano, el título, la gota de lacre y la chincheta */
+  C.EXP.forEach(([tit, id], i) => { const [cx, cy] = P[i], w = 46, h = 34, rot = (hsh(i, 9) - .5) * .12; g.save(); g.translate(cx, cy); g.rotate(rot); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-w / 2 + 1.2, -h / 2 + 1.6, w, h); g.fillStyle = 'rgb(240,232,210)'; g.fillRect(-w / 2, -h / 2, w, h);
+    g.fillStyle = 'rgb(206,190,150)'; g.fillRect(-w / 2, -h / 2, w, 5); g.fillStyle = 'rgb(40,36,40)'; g.font = '700 3.4px "Space Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EXPEDIENTE ' + String(i + 1).padStart(3, '0'), 0, -h / 2 + 2.6);
+    if (ELENCO[id]) { const c = elencoCanvas(id, {}), sc = Math.min(20 / c.height, 24 / c.width); g.imageSmoothingEnabled = false; g.fillStyle = 'rgb(214,206,190)'; g.fillRect(-w / 2 + 3, -h / 2 + 7, 24, 20); g.drawImage(c, -w / 2 + 3 + (24 - c.width * sc) / 2, -h / 2 + 7 + (20 - c.height * sc) / 2, c.width * sc, c.height * sc); }
+    g.fillStyle = 'rgb(30,30,36)'; g.font = '6px "Bebas Neue", sans-serif'; g.textAlign = 'left'; const pal = tit.split(' '); let ly = -h / 2 + 11; let lin = ''; for (const p of pal) { if ((lin + ' ' + p).length > 8 && lin) { g.fillText(lin, -w / 2 + 29, ly); ly += 6; lin = p; } else lin = lin ? lin + ' ' + p : p; } g.fillText(lin, -w / 2 + 29, ly);
+    g.fillStyle = 'rgb(60,120,190)'; g.beginPath(); g.moveTo(w / 2 - 6, h / 2 - 9); g.quadraticCurveTo(w / 2 - 3, h / 2 - 5, w / 2 - 6, h / 2 - 3.5); g.quadraticCurveTo(w / 2 - 9, h / 2 - 5, w / 2 - 6, h / 2 - 9); g.fill();
+    g.fillStyle = 'rgb(200,30,40)'; g.font = '700 4px "Space Mono", monospace'; g.textAlign = 'center'; g.save(); g.rotate(-.2); g.strokeStyle = 'rgb(200,30,40)'; g.lineWidth = .6; g.strokeRect(-12, h / 2 - 9, 24, 6); g.fillText('CERRADO', 0, h / 2 - 5.8); g.restore();
+    g.fillStyle = 'rgb(200,40,40)'; g.beginPath(); g.arc(0, -h / 2 + .5, 1.6, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(-.7, -h / 2 - .4, .7, .7); g.restore(); });
+  return KIT_AV.corcho = T; }
+function corchoVozAV(t, x, y, z, o = {}) { const C = KIT_CORCHO_AV, k = o.k ?? 1, w = C.W * k, h = C.H * k, T = kitCorchoTexAV(), cl = o.clava, hi = clamp(o.hilos ?? 0);
+  const at = (u, v, dz = -.6) => [x - w / 2 + u * w, y + h / 2 - v * h, z + dz], R = { centro: at(.5, .48), expediente: i => at(C.EXP[i][2], C.EXP[i][3]) }; if (z - CAM.z < 30) return R; const s = PS(z) * k;
+  /* el marco y el corcho */
+  const a = PJ(x - w / 2 - 8 * k, -(y + h / 2 + 8 * k), z + 2), b = PJ(x + w / 2 + 8 * k, -(y - h / 2 - 8 * k), z + 2); ctx.fillStyle = 'rgb(98,66,40)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  const p0 = PJ(...((q => [q[0], -q[1], q[2]])(at(0, 0)))), p1 = PJ(...((q => [q[0], -q[1], q[2]])(at(1, 1)))); ctx.drawImage(T.c, p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]);
+  const PP = (u, v) => { const q = at(u, v, -1); return PJ(q[0], -q[1], q[2]); }, cen = PP(.5, .48);
+  /* el expediente resaltado (para los insertos) */
+  if (o.resalta != null && C.EXP[o.resalta]) { const e = C.EXP[o.resalta], c = PP(e[2], e[3]); LGF(c[0], c[1], 40 * s, '255,236,180', .6); ctx.strokeStyle = 'rgba(255,236,150,.9)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.strokeRect(c[0] - 25 * s, c[1] - 19 * s, 50 * s, 38 * s); }
+  /* LA VOZ: la tarjeta que clava Rosa (tiembla al clavarla) */
+  const clavada = cl == null ? 1 : t >= cl ? 1 : 0;
+  if (clavada) { const e = cl == null ? 9 : t - cl, tb = e < .5 ? Math.sin(e * 50) * (1 - e / .5) * .06 : 0, cw = 52 * s, ch = 34 * s;
+    /* los hilos nuevos: de cada expediente a la tarjeta, uno detrás de otro, tensos */
+    if (hi > 0) { ctx.lineCap = 'round'; C.EXP.forEach((ex, i) => { const u = clamp(hi * C.EXP.length - i); if (u <= 0) return; const c0 = PP(ex[2], ex[3]), pe = [lerp(c0[0], cen[0], u), lerp(c0[1], cen[1], u)];
+      ctx.strokeStyle = 'rgba(120,10,20,.45)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); ctx.moveTo(c0[0] + s, c0[1] + 1.5 * s); ctx.lineTo(pe[0] + s, pe[1] + 1.5 * s); ctx.stroke();
+      ctx.strokeStyle = 'rgb(214,30,44)'; ctx.lineWidth = Math.max(1, 1 * s); ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(pe[0], pe[1]); ctx.stroke(); if (u < 1) { ctx.fillStyle = 'rgb(214,30,44)'; ctx.beginPath(); ctx.arc(pe[0], pe[1], 1.6 * s, 0, TAU); ctx.fill(); } }); }
+    ctx.save(); ctx.translate(cen[0], cen[1]); ctx.rotate(-.03 + tb); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-cw / 2 + 2 * s, -ch / 2 + 3 * s, cw, ch); ctx.fillStyle = 'rgb(250,244,226)'; ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+    ctx.strokeStyle = 'rgba(200,60,70,.35)'; ctx.lineWidth = Math.max(.5, .4 * s); for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-cw / 2, -ch / 2 + i * ch / 5); ctx.lineTo(cw / 2, -ch / 2 + i * ch / 5); ctx.stroke(); }
+    ctx.fillStyle = 'rgb(190,24,36)'; ctx.font = `700 ${Math.max(6, 15 * s) | 0}px "Caveat", cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('LA VOZ', 0, -ch * .06);
+    ctx.strokeStyle = 'rgb(190,24,36)'; ctx.lineWidth = Math.max(1, .9 * s); ctx.beginPath(); ctx.moveTo(-cw * .3, ch * .22); ctx.quadraticCurveTo(0, ch * .3, cw * .3, ch * .2); ctx.stroke();
+    { const bx = cw * .34, by = -ch * .26, sb = s * .5; ctx.fillStyle = 'rgb(60,60,70)'; ctx.beginPath(); ctx.moveTo(bx - 3 * sb, by - 2 * sb); ctx.lineTo(bx + 4 * sb, by - 6 * sb); ctx.lineTo(bx + 4 * sb, by + 6 * sb); ctx.lineTo(bx - 3 * sb, by + 2 * sb); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = 'rgb(30,30,34)'; ctx.beginPath(); ctx.arc(0, -ch / 2 + 2 * s, 2.6 * s, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-1 * s, -ch / 2 + 1 * s, 1 * s, 1 * s); ctx.restore();
+    if (cl != null && e < .4 && typeof onoDN === 'function') onoDN('¡TOC!', t, cl, R.centro[0] + 30 * k, R.centro[1] + 26 * k, z - 2, { col: '#ffe6c0', k: 1, dur: .5 }); }
+  return R; }
+
 /* =========================== LA CARGA =========================== */
 LOAD_AV.push(['Arrugando la Copia 3…', () => { kitPliegosAV(); kitC3HojaAV('ramiro', { spy: true, feet: true, angry: true }); kitC3HojaAV('ramiro', { spy: true, feet: true, angry: true, step: 1 }); kitGrisLienzoAV('ramiroKF', { p: 'guard', coat: 1, hat: 1, eye: 'f' }); }],
   ['Imprimiendo un cuec…', () => { kitCuecTexAV('CUEC.', true); kitCuecTexAV('CUEC', false); }],
@@ -752,5 +1007,6 @@ LOAD_AV.push(['Arrugando la Copia 3…', () => { kitPliegosAV(); kitC3HojaAV('ra
     for (const blink of [false, true]) { kitSepiaAV(elencoCanvas('ramiro', { spy: true, feet: true, blink })); for (const mouthO of [false, true]) kitSepiaAV(elencoCanvas('severino', { lantern: true, blink, mouthO })); }
     if (typeof copiaCanvas === 'function') kitSepiaAV(copiaCanvas({}, 0), true); kitRecCuadroAV(0, 0, {}); }],
   ['Ardiendo por las dobleces (sin un ruido)…', () => { const c = kitC3HojaAV('ramiro', { spy: true, feet: true, angry: true }); for (let i = 1; i <= 40; i++) kitC3ArdeAV(c, i / 40); }],
+  ['Clavando LA VOZ en el corcho…', () => { kitCorchoTexAV(); }],
   ['Sentando a Titular y Portada…', () => { for (const id of ['titular', 'portada']) for (const talk of [false, true]) for (const blink of [false, true]) elencoCanvas(id, { talk, blink }); }],
   ['Pintando la letra pequeña…', () => { kitCamTexAV(); kitPuertaFondoAV(); kitTapaTexAV(); }]);
