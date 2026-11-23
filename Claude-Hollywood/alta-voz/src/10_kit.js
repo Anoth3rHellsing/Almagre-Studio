@@ -295,12 +295,15 @@ function kitRasAV(c, L, n) { const key = L.slice(0, n).join(','); let Mm = KIT_R
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const q = y * w + x; if (quien[q] !== i) continue; const p = ((y - y0) * tw + (x - x0)) * 4; if (vecino(x, y, Q => quien[Q] !== i && src[Q * 4 + 3] > 10) && hsh(x * 2.1 + y, 7.3) < .85) fibra(dt, p, x, y); else { dt[p] = src[q * 4]; dt[p + 1] = src[q * 4 + 1]; dt[p + 2] = src[q * 4 + 2]; dt[p + 3] = 255; } }
     gt.putImageData(it, 0, 0); tc.foot = (sx / n2) - x0; tc.cx = sx / n2; tc.cy = sy / n2; tc.ch = th; return tc; });
   R = { cuerpo, trozos }; Mm.set(key, R); return R; }
-/* un papel tumbado en el suelo, boca arriba: el lienzo pegado al plano del suelo (los pies en X, la cabeza hacia lado), con la esquina de la
-   cabeza un poco levantada y su sombra */
-function kitTumbadoAV(c, X, y, z, cell, lado, A = 1, curva = 2) { const cm = cell / (PS(z) * U), L = c.height * cm, wz = c.width * cm, n = 8, xh = v => lerp(X + lado * L, X, v), yy = v => y + .4 + (1 - v) * (1 - v) * curva;
-  const S = poly3([[X + lado * L * 1.02, -y - .2, z + wz * .55], [X - lado * 2, -y - .2, z + wz * .55], [X - lado * 2, -y - .2, z - wz * .55], [X + lado * L * 1.02, -y - .2, z - wz * .55]]); if (S) { ctx.fillStyle = `rgba(30,30,40,${.22 * A})`; ctx.fill(S); }
+/* un papel tumbado en el suelo, boca arriba: el lienzo pegado al plano del suelo, con los pies hacia la cámara y la cabeza hacia el fondo (se lee
+   como un cartel en el suelo), la cabeza un poco levantada (curva, cm) y su sombra. Con la cámara baja se inclina un poco hacia ella para que
+   se lea. lado: hacia dónde cayó (se corre un poco hacia allí) */
+function kitTumbadoAV(c, X, y, z, cell, lado, A = 1, curva = 2, flip = false) { const cm = cell / (PS(z) * U), L = c.height * cm, wx = c.width * cm, n = 8, fo = ((c.foot ?? c.width / 2) + .5) * cm, nat = (-CAM.y - y) / Math.max(1, z - CAM.z), ex = Math.max(0, .45 - nat);
+  const X0 = X + lado * 4, zz = v => z + L * (.55 - v), yy = v => y + .4 + (1 - v) * (1 - v) * curva + (zz(v) - z) * ex, xl = flip ? X0 + fo : X0 - fo, xr = flip ? xl - wx : xl + wx;
+  if (zz(1) - CAM.z < 12) return;
+  const S = poly3([[Math.min(xl, xr) + 3, -y - .2, zz(0) + 2], [Math.max(xl, xr) + 3, -y - .2, zz(0) + 2], [Math.max(xl, xr) + 3, -y - .2, zz(1) - 1], [Math.min(xl, xr) + 3, -y - .2, zz(1) - 1]].map(p => [p[0], p[1] - (p[2] - z) * ex, p[2]])); if (S) { ctx.fillStyle = `rgba(30,30,40,${.14 * A})`; ctx.fill(S); }
   const T = { c }; ctx.save(); ctx.globalAlpha = A; const sm0 = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, p0 = PJ(xh(v0), -yy(v0), z + wz / 2), p1 = PJ(xh(v0), -yy(v0), z - wz / 2), p2 = PJ(xh(v1), -yy(v1), z + wz / 2); if (Math.min(z - wz / 2) - CAM.z < 12) continue; texStrip(T, 0, 1, v0, v1, p0, p1, p2, .35); }
+  for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, p0 = PJ(xl, -yy(v0), zz(v0)), p1 = PJ(xr, -yy(v0), zz(v0)), p2 = PJ(xl, -yy(v1), zz(v1)); texStrip(T, 0, 1, v0, v1, p0, p1, p2, .35); }
   ctx.imageSmoothingEnabled = sm0; ctx.restore(); }
 function ramiroGrisAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, fl = !!o.flip, dir = fl ? -1 : 1, A = o.a ?? 1, y = o.y ?? 0;
   /* el trozo de sí mismo en la mano: desde o.trozo, la pose de alcanzar y los ojos muy abiertos */
@@ -337,13 +340,13 @@ function ramiroGrisAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, fl = !!o.flip
       const P = poly3(Array.from({ length: 18 }, (_, i) => { const an = i / 18 * TAU, rr = 1 + .16 * Math.sin(an * 3 + x); return [px + Math.cos(an) * (12 + clamp(u) * 30) * rr * k, -ys - .6, pz + Math.sin(an) * (6 + clamp(u) * 12) * rr * k]; }));
       if (P) { ctx.fillStyle = `rgba(52,56,70,${.55 * clamp(u * 2) * A})`; ctx.fill(P); }
       if (u < 1) { const q = Math.max(1, Math.min(8, Math.ceil(u * 8))), m = grisMojaLienzoDN(c, q); if (u > .7) pelFolioDN(px, ys + .8, pz, hsh(x, 4) * 2.6, { a: A * sm((u - .7) / .3), arruga: .9, moja: 1 });
-        if (tumbado) kitTumbadoAV(m, px, ys, pz, cell, tumbaLado, A * (1 - sm(clamp((u - .6) / .4))), .5); else pelBlitDN(m, px, Y, pz, cell, { flip: fl, sy: 1 - .78 * sm(clamp((u - .15) / .85)), a: A * (1 - sm(clamp((u - .8) / .2))) }); }
+        if (tumbado) kitTumbadoAV(m, px, ys, pz, cell, tumbaLado, A * (1 - sm(clamp((u - .6) / .4))), .5, fl); else pelBlitDN(m, px, Y, pz, cell, { flip: fl, sy: 1 - .78 * sm(clamp((u - .15) / .85)), a: A * (1 - sm(clamp((u - .8) / .2))) }); }
       else pelFolioDN(px, ys + .8, pz, hsh(x, 4) * 2.6, { arruga: .9, moja: 1, a: A });
       if (typeof pelSalpicaDN === 'function') pelSalpicaDN(t, o.moja, px, ys + 4, pz, k); if (typeof onoDN === 'function') onoDN('¡CHOF!', t, o.moja, px, Y + 40 * k, pz, { col: '#cfeaff', k: 1.1 });
       return; }
     if (F && t >= F.t0) { R.estado = 'folio'; pelFinalDN(t, c, X, Y, z, cell, F, fl, rot, k, A); return; }
     /* tumbado de verdad: el papel plano en el suelo, boca arriba */
-    if (tumbado) { const e = cae ? t - cae.t0 - (cae.dur ?? .55) : 1; kitTumbadoAV(c, X, ys, z, cell, tumbaLado, A, 2 + 6 * Math.exp(-Math.max(0, e) * 6) * Math.abs(Math.sin(Math.max(0, e) * 14))); if (cae && e < .6 && typeof pelPolvoDN === 'function') pelPolvoDN(t, cae.t0 + (cae.dur ?? .55), X, ys, z, k); if (o.who) posMark(o.who, X, ys, z, 10); return; }
+    if (tumbado) { const e = cae ? t - cae.t0 - (cae.dur ?? .55) : 1; kitTumbadoAV(c, X, ys, z, cell, tumbaLado, A, 2 + 6 * Math.exp(-Math.max(0, e) * 6) * Math.abs(Math.sin(Math.max(0, e) * 14)), fl); if (cae && e < .6 && typeof pelPolvoDN === 'function') pelPolvoDN(t, cae.t0 + (cae.dur ?? .55), X, ys, z, k); if (o.who) posMark(o.who, X, ys, z, 10); return; }
     if (o.shadow !== false) pelSombraDN(X, z, ys, Y - ys, cell, A);
     const jx = o.tiembla ? Math.round(Math.sin(t * 52) * 1.2 * o.tiembla) : 0; pelBlitDN(c, X + jx * .5, Y, z, cell, { flip: fl, rot, sx: o.sx, sy: o.sy, a: A });
     /* el trozo en la mano: lo mira (y le tiembla) */
