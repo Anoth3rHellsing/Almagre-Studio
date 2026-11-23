@@ -366,19 +366,19 @@ function barPianoAV4(E, X) { const T = TEMASON_MQ, q = T.q, tr = q / 3, cp = 4 *
     for (const [s, n, dt] of T.mel) { if (Math.floor(s / 12) !== ix) continue; const t = t0 + (s % 12) * tr, dur = dt * tr; if (t + dur > corte || !libre(t, dur)) continue;
       put(t, x => pianoAV(n, x, dur * 1.3, .55, { vel: .34 })); } }
   /* «Se cuida.»: la bemol con séptima mayor (la primera luz del tema) */
-  const cuida = B.secuida + .75; put(cuida, x => { pianoAV(32, x, 2.6, .5, { vel: .22 }); pianoAcAV([55, 60, 63, 70], x, 2.6, .34, { vel: .24, arp: .07 }); });
+  const cuida = B.secuida + .75; put(cuida, x => { pianoAV(32, x, 2.6, .5, { vel: .22 }); pianoAcAV([55, 60, 63, 70], x, 2.6, .5, { vel: .26, arp: .07 }); });
   /* el guiño después de «Del estanque.» (el relleno del compás 8, adelantado al acorde) y el acorde de «casi sonríe»: do menor con sexta y novena */
-  T.relleno.forEach(([p, n, d], j) => put(X.sonrie - (4 - j) * .2, x => pianoAV(n, x, j === 4 ? Z.fin - X.sonrie + .8 : .5, .4 - .03 * j, { vel: .3 })));
-  put(X.sonrie, x => { pianoAV(36, x, Z.fin - X.sonrie, .5, { vel: .22 }); pianoAcAV([51, 57, 62, 67, 74], x, Z.fin - X.sonrie, .32, { vel: .24, arp: .08 }); });
+  T.relleno.forEach(([p, n, d], j) => put(X.sonrie - (4 - j) * .2, x => pianoAV(n, x, j === 4 ? Z.fin - X.sonrie + .8 : .5, .55 - .03 * j, { vel: .32 })));
+  put(X.sonrie, x => { pianoAV(36, x, Z.fin - X.sonrie, .5, { vel: .22 }); pianoAcAV([51, 57, 62, 67, 74], x, Z.fin - X.sonrie, .58, { vel: .28, arp: .08 }); });
   /* Tequila narra: do menor con novena; «...las once»: do MAYOR, por primera vez */
-  const [n1, n2] = X.narra; put(n1[0], x => { pianoAV(36, x, 4.2, .45, { vel: .2 }); pianoAcAV(T.narra.m.slice(1), x, 4.2, .28, { vel: .2, arp: .09 }); });
-  put(n2[0], x => { pianoAV(36, x, 5.5, .5, { vel: .24 }); pianoAV(24, x, 5.5, .3, { vel: .2 }); pianoAcAV([55, 59, 62, 64, 67, 71, 76], x, 5.5, .3, { vel: .26, arp: .1 }); }); }
+  const [n1, n2] = X.narra; put(n1[0], x => { pianoAV(36, x, 4.2, .45, { vel: .2 }); pianoAcAV(T.narra.m.slice(1), x, 4.2, .6, { vel: .25, arp: .09 }); });
+  put(n2[0], x => { pianoAV(36, x, 5.5, .5, { vel: .24 }); pianoAV(24, x, 5.5, .3, { vel: .2 }); pianoAcAV([55, 59, 62, 64, 67, 71, 76], x, 5.5, .62, { vel: .3, arp: .1 }); }); }
 function musBarAV4(E, at) { const X = SON_AV.AVBAR, B = AVBAR;
   barPianoAV4(E, X);
   at(X.posavasos, x => posavasosAV4(x, 1)); X.pasosPaz.forEach((t, k) => at(t, x => stepTap(x, .45, 1100 + 100 * (k % 2)))); at(X.sillaPaz, x => sillaAV4(x, .6));
   const [em, pD, pV] = X.vasos; at(em, x => { vasoDeslizaAV4(x, pV - em, 1); vasoDeslizaAV4(x + .02, pD - em, .8, { dedal: true }); }); X.intentos.forEach(t => at(t, x => relojParadoAV(x, .5)));
   /* EL TAC, y el reloj que anda por primera vez */
-  at(X.tac, x => tacMinuteroAV4(x, 1)); X.reloj.forEach((t, k) => at(t, x => ticRelojAV4(x, .55 + .15 * clamp(k / 4), k))); }
+  at(X.tac, x => tacMinuteroAV4(x, 1)); X.reloj.forEach((t, k) => at(t, x => ticRelojAV4(x, .75 + .2 * clamp(k / 4), k))); }
 /* ===================================================================== «LO QUE NO SE APAGA» ===================================================================== */
 /* LAS CAPAS, sección a sección (lo que suma; nada sube de volumen por subir): piano siempre · voz desde estrofa1 · cuerdas muy bajas desde el 5.º compás de
    estrofa1, enteras desde estribillo1 · caja de música (Piloto) al cerrar cada estribillo · bajo y batería suave desde estrofa2 · el hola, piano solo ·

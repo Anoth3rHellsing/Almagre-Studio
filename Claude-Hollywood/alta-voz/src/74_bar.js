@@ -42,9 +42,8 @@
      pasosPaz [t…] (sus pasos hasta la silla: le botan y le cambian las patas en cada uno) · sillaPaz (se sienta) · vasos ([empuja, para el dedal,
      para el vaso] o [[sale, para] del grande, [sale, para] del dedal]) · intentos [t…] · tac (el minutero) · reloj [t…] (los tics del segundero
      después del tac; o un número: desde cuándo anda, uno por segundo).
-   Todo es función de t; sin ctx.filter. Lo que se pinta una vez vive en DYUX_AV.
+   Todo es función de t; sin ctx.filter y sin estado entre cuadros (solo el lienzo del mapa de luz, DYU_LM_AV, y la tabla de tiempos, DYU_T_AV).
    ===================================================================== */
-const DYUX_AV = {};
 
 /* LOS SITIOS (cm; la cámara mira hacia +z; las alturas, hacia arriba). La barra de barMQ va de x −260 a 260 (z 675…730) y su tablero queda a 104.
    RAM: el taburete de Ramiro (asiento a 62; mira a la derecha, al rey). REY: el posavasos, en el tablero, a la derecha del pico de Ramiro.

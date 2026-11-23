@@ -8,7 +8,8 @@
        horas, en «Panorama»). Llegan los sietes, uno detrás de otro, con los faros encendidos (SON_AV.AVPOR.sietes · frenos).
      llegan · a ras de calle: los tres sietes frenan en fila; Rosa se baja del banco.
      bajan · la puerta del primero: baja el equipo (Lina, la Copia a tacs, Dúplex, Botones), Blas con su flor, Alba y los becarios con sus cajas.
-     cientos · desde arriba: la plaza se llena; de los otros dos sietes bajan cientos de becarios con sus cajas, que pasan por detrás del primero.
+     cientos · desde arriba, la fila de sietes: de los otros dos bajan los becarios a cientos, con sus cajas, y se juntan delante (hacia la calle
+       del Medialuna: no cruzan por la parada).
      ramiro · el último: Ramiro baja con el farol (Piloto dentro). Se para. · rosa · Rosa lo ve.
      camina · no dice nada: deja el farol en el banco, junto a la tartera, y va directo a ella.
      abrazo · EL PLANO QUE RESPIRA (11 s, sin cortes): de plano medio a plano corto, muy despacio. Rosa se inclina hacia él y cierra los ojos;
@@ -38,10 +39,12 @@
        (SON_AV.AVIMP.campanilla), «Un café.» «¿Para llevar?» «Para tomar aquí.» (Valeria se ruboriza: es la frase de Teo) · silla · sale con su
        taza y se sienta en la cuarta silla, SILLA LIBRE, junto a la fuente (SON_AV.AVIMP.taza · silla): «...Doy fe de que estoy de vacaciones.»
      eco · la imprenta por dentro: Cícero, Titular y Portada componen a mano (SON_AV.AVIMP.componen) la portada REJILLA, VACÍA, al revés en la
-       forma. Titular, con la G en la mano: «Papá, ¿la ge va así?». Cícero se la gira. Inserto: el pliego, al derecho.
+       forma. Titular, con la G en la mano: «Papá, ¿la ge va así?». Cícero asiente y la G se da la vuelta. La prensa (SON_AV.AVIMP.prensa) e
+       inserto: el pliego, al derecho.
 
-   LO QUE USO (con guarda y respaldo): SON_AV.AVPOR / SON_AV.AVIMP (C4, 80_musica4.js: por defecto, las marcas de 07_dialogos.js; las que uso
-     están en IMG_AV.AVPOR / IMG_AV.AVIMP) · de esta película: plaPlazaAV y plaLuzOchoAV no (hago mi hora), pilVentanaAV y pilLlamaAV (E3, la
+   LO QUE USO (con guarda y respaldo): SON_AV.AVPOR (frenos, puertasBus, bajan, ramiro, pasosRamiro, farol, abrazo, aprieta, farolAbre, horno,
+     puertas, tijeras, sello) y SON_AV.AVIMP (persianas, persianasArriba, pintura, notaria, palas, arbol, riego, riegoFin, ayuntamiento,
+     campanilla, silla, taza, tipos, prensa), de C4 (80_musica4.js); sin ellos, las cuentas desde las marcas de 07_dialogos.js (IMG_AV) · de esta película: plaPlazaAV y plaLuzOchoAV no (hago mi hora), pilVentanaAV y pilLlamaAV (E3, la
      ventanita de Piloto), pilotoFarolAV (K) · de las anteriores: plazaMQ (la plaza a la hora: aquí con la luz de las siete), ssBus (el siete),
      ramiroCV y farolCV (Ramiro con el farol), copiaMT (la Copia), salBecarioDN (un becario con su caja), blasMT, vecTP, tarteraMQ, maletaMQ,
      regaderaMQ, macetaMQ, cocinaCV (Brasa y Bruma), calleSinVecinosMO + avenida (la calle Almagre y el Hotel Medialuna), drawCafe (Molienda),
@@ -50,7 +53,7 @@
 
    LO QUE PUBLICO (para G3, el montaje de la canción, y para quien lo quiera):
    · plazaSolAV(t, o): LA PLAZA MAYOR AL SOL, con su luz y su cielo. o.sol: 'alba' (las siete de la mañana: el cielo limpio rosa y oro, el sol que
-       asoma por la derecha, sombras larguísimas, algunas ventanas aún encendidas; por defecto) | 'dia' (las once) | un número (la hora de plazaMQ,
+       asoma por la derecha, sombras larguísimas; por defecto) | 'dia' (las once) | un número (la hora de plazaMQ,
        10…22: p. ej. 21.5 para la plaza de noche) · o.reloj (la hora del reloj de la torre; por defecto la de la luz) · o.items(put_, t) (los
        personajes, en la lista de profundidad) · o.bus (el siete: { x, z, dir, puerta, luces, dentro, v }, como plazaMQ) · o.banco ([x, z] | false)
        · o.local (el Bar Tequila: como plazaMQ) · o.luz (0…1: la luz del alba encima, 1) · o.cielo (false: sin el cielo del alba).
@@ -345,7 +348,7 @@ function mnaPortonAV(t, x0, x1, h, z, u, o = {}) { if (z - CAM.z < 20) return; c
   if (k > .02) { const L = PJ((x0 + x1) / 2, 0, z - 60); if (typeof LGT === 'function') LGT(L[0], L[1], (x1 - x0) * 1.6 * s, luz.join(','), .4 * k); } }
 /* LOS BECARIOS DE LA CALLE ALMAGRE: una explanada de cajas delante del hotel (quietos, mirando a Paz; algunos se miran) y, desde que se abre
    cada puerta, los que van entrando. n: cuántos */
-const MNA_CALLE_AV = (() => { const L = []; for (let i = 0; i < 70; i++) { const fila = Math.floor(i / 10), x = (i % 10 - 4.5) * 128 + (hsh(i, 801) - .5) * 70 + (fila % 2) * 50, z = 640 + fila * 86 + (hsh(i, 802) - .5) * 30; L.push({ i, x, z }); } return L; })();
+const MNA_CALLE_AV = (() => { const L = []; for (let i = 0; i < 48; i++) { const fila = Math.floor(i / 8), x = (i % 8 - 3.5) * 150 + (hsh(i, 801) - .5) * 70 + (fila % 2) * 60, z = 640 + fila * 100 + (hsh(i, 802) - .5) * 30; L.push({ i, x, z }); } return L; })();
 function mnaPazAV(t) { const S = AVPOR, T = mnaPorTiemposAV(), hx = typeof HX !== 'undefined' ? HX : 11140, ZF = typeof CA !== 'undefined' ? CA.ZF : 1400, pz = ZF - 8;
   const p0 = T.puertas[0], abre = seg(t, p0, p0 + .9), aparta = sm(seg(t, p0 + .2, p0 + .8)), px = hx + 78 * aparta;
   const C = { calle: [hx - 60, 1150, .92, -170, 70, 260, -190], paz: () => cuTP('paz', hx, pz, 1.05, { d: 380, sy: 110 }), puerta: [hx, 1380, 1.7, -130, 80, 700, -130] };
@@ -355,7 +358,7 @@ function mnaPazAV(t) { const S = AVPOR, T = mnaPorTiemposAV(), hx = typeof HX !=
     mnaVecAV(put_, t, 'paz', { happy: t >= S.calle - .2, ...(mnaBocaAV('paz', t) ? { talk: true } : {}) }, px, pz, { flip: aparta > .5 });
     for (const B of MNA_CALLE_AV) { let x = hx + B.x, z = B.z, a = 1, anda = false, dir = B.i % 2 ? -1 : 1, y = 0;
       /* desde que se abre la puerta, los de las dos primeras filas van entrando, de dos en dos */
-      if (B.z < 830 && t > p0 + .3) { const te = p0 + .3 + (B.i % 20) * .22, u = seg(t, te, te + 1.4); if (u > 0) { x = lerp(x, hx + (B.i % 2 ? 30 : -30), u); z = lerp(z, pz - 4, u); a = 1 - seg(u, .85, 1); anda = u < 1; dir = Math.sign(hx - (hx + B.x)) || 1; if (a <= 0) continue; } }
+      if (B.z < 850 && t > p0 + .3) { const te = p0 + .3 + (B.i % 16) * .24, u = seg(t, te, te + 1.4); if (u > 0) { x = lerp(x, hx + (B.i % 2 ? 30 : -30), u); z = lerp(z, pz - 4, u); a = 1 - seg(u, .85, 1); anda = u < 1; dir = Math.sign(hx - (hx + B.x)) || 1; if (a <= 0) continue; } }
       if (!mnaVeAV(x, 40, z)) continue;
       if (typeof salBecarioDN === 'function') salBecarioDN(put_, t, B.i, x, z, { dir, anda: anda ? 1 : 0, paraguas: false, a, f: { happy: t >= S.calle + 1.2 && hsh(B.i, 9) < .7, wide: t >= S.calle - .2 && t < S.calle + 1.2 && hsh(B.i, 9) < .4 } });
       else mnaVecAV(put_, t, 'becario', {}, x, z, { flip: dir < 0, a }); } };
@@ -672,10 +675,10 @@ function mnaSillaAV(t, S, T) { const [sx, sz] = typeof EPIP_RR !== 'undefined' ?
     if (typeof maletaMQ === 'function') put_(sz - 30, () => maletaMQ(sentado || sube > .5 ? sx + 58 : r.x - 26, 0, sentado || sube > .5 ? sz - 30 : r.z - 2, { k: .75, t })); } });
   postFx(t, R.tono || MNA_TONO_AV.dia); POS.severino = mnaCabAV(as[0], as[1] + 72, as[2]); }
 /* EL ECO: la imprenta por dentro; componen REJILLA, VACÍA a mano; «Papá, ¿la ge va así?»; el pliego */
-function mnaEcoAV(t, S, T) { const Mx = typeof IM !== 'undefined' ? IM.MESA : { x0: -420, x1: -120, z0: 700, z1: 820, h: 90 }, cx = (Mx.x0 + Mx.x1) / 2, cic = [Mx.x1 + 50, 720], tit = [Mx.x0 - 50, 680], por = [Mx.x1 + 150, 690];
+function mnaEcoAV(t, S, T) { const Mx = typeof IM !== 'undefined' ? IM.MESA : { x0: -420, x1: -120, z0: 700, z1: 820, h: 90 }, cx = (Mx.x0 + Mx.x1) / 2, cic = [Mx.x1 + 40, 720], tit = [Mx.x0 + 30, 650], por = [Mx.x1 + 135, 680];
   const comp = T.componen.filter(q => t >= q).length / T.componen.length, gira = sm(seg(t, T.gira, T.gira + .5));
   if (t >= T.pliego) { fill('#000'); mnaPliegoAV(t, sm(seg(t, T.pliego, T.pliego + .5))); return; }
-  const C = { mesa: [cx + 70, 710, 3.3, -70, 120, 360, -86], lage: () => cEnc(tit[0] + 70, tit[1], 4.4, -60, 120, tit[1] - 300, -74), prensa: [300, 890, 1.9, -140, 60, 380, -140] };
+  const C = { mesa: [cx + 20, 700, 3.0, -70, 120, 360, -86], lage: () => cEnc(tit[0] + 70, tit[1], 4.4, -60, 120, tit[1] - 300, -74), prensa: [300, 890, 1.9, -140, 60, 380, -140] };
   const P = mnaCorteAV(t, [[S.eco, 'mesa', 1.03], [S.lage - .25, 'lage', 1.04], [Math.min(T.gira + .5, T.prensa - .6), 'prensa', 1.04]]); camSet(mnaCamAV(t, P, C)); fill('#000');
   const items = put_ => {
     mnaVecAV(put_, t, 'cicero', { happy: t > T.gira, ...(t >= T.gira - .3 && t < T.gira + .6 ? { wide: true } : {}) }, cic[0], cic[1], { flip: false });
