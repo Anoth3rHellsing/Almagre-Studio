@@ -587,7 +587,7 @@ function finGuirnaldasAV(put_, t, k = 1) { const cols = ['255,214,140', '255,150
   FIN_GUIR_AV.forEach(([x0, z0, x1, z1, h], j) => put_(Math.max(z0, z1) + 5, () => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 70), pts = [];
     for (let i = 0; i <= n; i++) { const u = i / n, x = lerp(x0, x1, u), z = lerp(z0, z1, u), y = h - 60 * 4 * u * (1 - u); if (z - CAM.z < 20) continue; pts.push([PJ(x, -y, z), PS(z), i]); }
     if (pts.length < 2) return; ctx.strokeStyle = 'rgba(30,26,30,.8)'; ctx.lineWidth = Math.max(.5 / U, .9 * pts[0][1]); ctx.beginPath(); pts.forEach(([p], i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
-    for (const [p, s, i] of pts) { const c = cols[(i + j) % cols.length], tw = .85 + .15 * Math.sin(t * 2 + i * 1.7 + j); ctx.fillStyle = `rgba(${c},${k})`; ctx.beginPath(); ctx.arc(p[0], p[1] + 3 * s, 2.6 * s, 0, TAU); ctx.fill(); if (i % 2 === 0 && typeof LGT === 'function') LGT(p[0], p[1] + 3 * s, 60 * s, c, .55 * k * tw); } })); }
+    for (const [p, s, i] of pts) { const c = cols[(i + j) % cols.length], tw = .85 + .15 * Math.sin(t * 2 + i * 1.7 + j); ctx.fillStyle = `rgba(${c},${k})`; ctx.beginPath(); ctx.arc(p[0], p[1] + 3 * s, 2.6 * s, 0, TAU); ctx.fill(); if (i % 3 === 0 && typeof LGT === 'function') LGT(p[0], p[1] + 3 * s, Math.min(60 * s, 56 / U), c, .6 * k * tw); } })); }
 /* todos, en su sitio (la noche): [id, cara, x, z, opciones] */
 const FIN_TODOS_AV = [['rosa', {}, 40, 600, { flip: true }], ['ramiro', { spy: true, feet: true }, -40, 600, {}], ['linaI', { blush: true }, -300, 640, { flip: false }], ['fermin', { blush: true }, -240, 646, { flip: true }],
   ['teo', {}, 260, 660, { flip: true }], ['valeria', { love: true }, 330, 672, { flip: true }], ['pipa', {}, 560, 700, {}], ['clemencia', {}, 640, 720, { flip: true }], ['prospero', { sash: true }, 760, 740, { flip: true }],
@@ -606,13 +606,13 @@ function finTodosAV(put_, t, o = {}) { const vals = o.vals ?? true;
   put_(656, () => { if (typeof pilotoFarolAV === 'function') pilotoFarolAV(t, 238, 46, 656, { happy: true }); });
   if (typeof baronLanzaAV === 'function') baronLanzaAV(put_, t, FIN_AV.POSTE[0], FIN_AV.POSTE[1], { t0: 1e9, f: { happy: true } });
   if (typeof becariosDN === 'function' && o.becarios !== false) becariosDN(put_, t, { filas: [{ x0: -1700, x1: 1700, z: 1250, n: 40, capas: 3, dcapa: [30, 0, 60], jit: 30 }], estado: o.lanzan ? 'lanzan+vida' : 'alegres+vida', mira: [0, 700], semilla: 81, lote: true, ...(o.aviones ? { aviones: o.aviones } : {}) }); }
-function finNocheAV(t, P, plano) { const items = (put_, tt) => { finGuirnaldasAV(put_, t, 1); finTodosAV(put_, t, plano === 'aviones' ? { lanzan: true, aviones: { t0: P.a + .6, n: 360, lanza: 3, semilla: 5 } } : {});
-    if (plano === 'aviones' && typeof avionesDN === 'function') avionesDN(t, P.a + .6, { put_, becarios: { filas: [{ x0: -1700, x1: 1700, z: 1250, n: 40, capas: 3, dcapa: [30, 0, 60], jit: 30 }], semilla: 81 }, n: 360, hacia: [0, 520, 800], radio: 620, lanza: 3, vuelo: 2.4, fin: 'vuelan', rosa: .18, semilla: 5, k: 1.7 }); };
+function finNocheAV(t, P, plano) { const items = (put_, tt) => { finGuirnaldasAV(put_, t, 1); finTodosAV(put_, t, plano === 'aviones' ? { lanzan: true, aviones: { t0: P.a + .6, n: 240, lanza: 3, semilla: 5 } } : {});
+    if (plano === 'aviones' && typeof avionesDN === 'function') avionesDN(t, P.a + .6, { put_, becarios: { filas: [{ x0: -1700, x1: 1700, z: 1250, n: 40, capas: 3, dcapa: [30, 0, 60], jit: 30 }], semilla: 81 }, n: 240, hacia: [0, 520, 800], radio: 620, lanza: 3, vuelo: 2.4, fin: 'vuelan', rosa: .18, semilla: 5, k: 1.8 }); };
   if (plano === 'villanos') camSet(finEncAV([lerp(-1300, -260, sm(P.u)), 880, 2.7, -80, 40, 640, -96]));
   else if (plano === 'baile') finCamAV(P, [0, 600, 5.2, -40, 30, 300, -56], [0, 600, 5.9, -40, 30, 316, -54]);
   else if (plano === 'aviones') finCamAV(P, [0, 900, 1.0, -330, 60, -160, -80], [0, 900, .9, -380, 60, -240, -70]);
   else finCamAV(P, [0, 940, .78, -260, 40, -560, -360], [0, 820, 1.5, -90, 50, 140, -120]);
-  fill('#000'); finPlazaAV(t, { hora: 21.6, items: (put_, tt) => { items(put_, tt); put_(600, () => { const p = PJ(0, 0, 660), s = PS(660); if (typeof LGT === 'function') LGT(p[0], p[1], 1100 * s, '255,190,120', .16); }); } });
+  fill('#000'); finPlazaAV(t, { hora: 21.6, items: (put_, tt) => { items(put_, tt); } });
   postFx(t, typeof tonoPlazaMQ === 'function' ? { ...tonoPlazaMQ(21.6), vig: .5 } : { tone: [236, 226, 246], vig: .5 }); finVeloAV('255,170,110', .1, 'soft-light'); }
 
 /* ---------- CODA · sube / cielo: la cámara sube sobre Almagre de noche, con sus luces ---------- */

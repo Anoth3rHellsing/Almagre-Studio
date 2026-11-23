@@ -435,7 +435,7 @@ function pltItemsAV(put_, t, cab, o = {}) { const S = AVPLA, T = pltTiemposAV(),
     const L0 = []; for (let j = 1; j < N[0]; j++) L0.push(pltPBBecAV(t, j));
     const ai = o.aisla; becariosDN(put_, t, { sitios: L0.map(p => [p.x, p.h, p.z]), semilla: 7, vida: 1, mira: pelea ? [Hp[0], Hp[1]] : [-600, 300], hueco: ai ? (x, z, i) => L0[i].B !== ai.B && Math.abs(x - ai.x) < 170 && Math.abs(z - ai.z) < 110 : undefined, estado: i => { const p = L0[i]; if (p.B) return p.est + (p.B.tipo === 'caja' && t < p.B.tb ? '+caja' : ''); return (p.anda ? 'andan+' : 'alegres+') + (i % 3 === 0 ? 'paraguas' : i % 3 === 1 ? 'caja' : 'vida'); } });
     /* lo que llevan los que pelean: el paraguas cerrado que se abre en la cara del gris, la carpeta */
-    for (const p of L0) { const B = p.B; if (!B || t < B.t0 - .2) continue; const e = t - B.tb;
+    for (const p of L0) { const B = p.B; if (!B || t < B.t0 - .2) continue; if (ai && B !== ai.B) continue; const e = t - B.tb;
       if (B.tipo === 'paraguas') put_(p.z - 2, () => pltParaguasAV(t, p.x + B.lado * 8, 26, p.z - 2, B.lado, sm(clamp((e + .05) / .14)), ['rgb(40,44,60)', 'rgb(46,96,70)', 'rgb(120,40,46)'][B.i % 3], B.tb));
       if (B.tipo === 'carpeta') put_(p.z - 2, () => pltCarpetaAV(p.x + B.lado * 16, 30, p.z - 2, B.lado * lerp(-1.6, .9, sm(seg(t, B.tb - .35, B.tb + .1))), ['rgb(70,110,190)', 'rgb(200,70,60)', 'rgb(60,150,90)'][B.i % 3])); } }
   /* ---- la pareja ---- */
@@ -561,7 +561,7 @@ function pltCamAV(t, n, u, tw) { const S = AVPLA, T = pltTiemposAV(), X = PLT_AV
     case 'parada2': { const P = pltPlanAV(); return E(P.RX + 18 + 56, P.RZ, 5.4, -36, 36, P.RZ - 220, -30); }
     case 'parada3': { const P = pltPlanAV(); return E((P.RX + P.CX) / 2 + 18, P.RZ, 3.2, -40, 46, P.RZ - 300, -40); }
     case 'final': return E(-270, 340, 2.5, -44, 150, 340 - 520, -34);
-    case 'ramCU1': case 'ramCU2': case 'ramCU3': { const P = pltPlanAV(), rx = pltQuienesAV(tw).ramiro.x; return E(rx + (n === 'ramCU2' ? 90 : 56), P.RZ, n === 'ramCU2' ? 3.6 : 4.8, -34, 46, P.RZ - 250, -30); }
+    case 'ramCU1': case 'ramCU2': case 'ramCU3': { const P = pltPlanAV(), rx = pltQuienesAV(tw).ramiro.x; return E(rx + (n === 'ramCU2' ? 84 : 56), P.RZ, n === 'ramCU2' ? 5.0 : 4.8, -34, 46, P.RZ - 250, -30); }
     case 'insBlas': case 'insAlba': case 'insParaguas': return pltInsCamAV(n, tw) || E(-300, 460, 4, -34, 36, 240, -32);
     case 'remate2': return E(-300, 360, 1.7, -40, 90, -320, -84);
     default: return E(0, 1000, .42, -560, 30, -900, -400); } }
@@ -573,7 +573,7 @@ function pltCamAV(t, n, u, tw) { const S = AVPLA, T = pltTiemposAV(), X = PLT_AV
 function pltPisoLuzAV(t, p) { const S = AVPLA, t0 = S.fase2E + 1.05 + .85 * (p - 1); if (t < t0) return .08; const e = t - t0; return e < .34 ? (Math.floor(e * 24) % 3 ? .25 : 1) : 1; }
 function pltLucesAV(t, tw, n) { const S = AVPLA, T = pltTiemposAV(), Hp = pltCercoAV().Hp, X = PLT_AV, L = [];
   const reb = sm(seg(t, S.afirma, T.lluvia + 2.5)), pel = sm(seg(t, S.asisi - .6, T.a0 + .8)), rayo = pltRayoAV(t, pltRayosAV());
-  let base = mixc([50, 56, 84], [88, 94, 122], reb); base = mixc(base, [80, 82, 108], pel);
+  let base = mixc([50, 56, 84], [88, 94, 122], reb); base = mixc(base, [72, 74, 100], pel);
   L.push([Hp[0], 80, Hp[1], 420 - 120 * pel, 1, '255,246,232'], [Hp[0], 20, Hp[1] + 40, 300, .5, '255,246,232'], [Hp[0], 300, Hp[1] + 200, 900, .25 + .25 * pel, '210,220,245']);
   for (let p = 1; p <= 3; p++) { const a = pltPisoLuzAV(t, p);
     for (const x of [-900, -540, -180, 180, 540, 900]) L.push([x, p * 380 + 90, 1390, 440, .8 * a, '226,234,255']);
@@ -584,7 +584,7 @@ function pltLucesAV(t, tw, n) { const S = AVPLA, T = pltTiemposAV(), Hp = pltCer
   { const v = typeof kitVozAV === 'function' ? kitVozAV(t) : 0; if (v > .02) L.push([X.BOCINA[0], X.BOCINA[1], X.BOCINA[2] - 4, 46, .8 * v, '255,70,60']); if (n === 'bocina') L.push([X.BOCINA[0] + 60, X.BOCINA[1] + 80, X.BOCINA[2] - 60, 360, .42, '196,206,236']); }
   if (pel > .02) { L.push([-560, 60, 480, 480, .32 * pel, '250,240,220'], [-40, 60, 520, 480, .28 * pel, '250,240,220']);
     /* RAMIRO, con su luz: que se le vea ganar (y la Copia y los becarios que están pegando, algo menos) */
-    const PE = PLT_X_AV.PE, SR = PE && PE.de.ramiro, SC = PE && PE.de.copia; if (SR) L.push([SR.x, 36 + (SR.y || 0), SR.z - 12, 130, .95 * pel, '255,240,214'], [SR.x, 20, SR.z - 6, 70, .5 * pel, '255,250,236']); if (SC) L.push([SC.x, 40, SC.z - 12, 110, .55 * pel, '236,244,255']);
+    const PE = PLT_X_AV.PE, SR = PE && PE.de.ramiro, SC = PE && PE.de.copia; if (SR) L.push([SR.x, 36 + (SR.y || 0), SR.z - 12, 160, 1 * pel, '255,240,214'], [SR.x, 26 + (SR.y || 0), SR.z - 6, 80, .8 * pel, '255,250,236']); if (SC) L.push([SC.x, 40, SC.z - 12, 110, .55 * pel, '236,244,255']);
     for (const b of pltBecPlanAV()) { const a = pltVenAV(tw, b.tb - 1, b.tb + 1, .4, .5); if (a > .01) L.push([b.sitio[0], 40, b.sitio[1] - 10, 120, .55 * a, '255,236,206']); } }
   /* quien habla en las pasarelas, un poco más iluminado */
   for (const [k, q] of [['p445', X.BLAS], ['tambien', X.BLAS], ['igual', X.ALBA], ['aviones', X.HABLA.aviones], ['despacio', X.HABLA.despacio], ['mar', X.HABLA.mar], ['torrija', X.BLAS]]) { const a = pltVenAV(t, S[k] - .4, (S[k + 'E'] ?? S[k] + 2) + .6, .3, .5); if (a > .01) L.push([q[0], q[1] + 40, q[2] - 20, 190, .55 * a, '255,240,222']); }
@@ -649,7 +649,7 @@ function scenePlantillaAV(t) { if (typeof T_TP !== 'undefined') T_TP = t; if (ty
   /* ¡CREC!: cada esquina que salta */
   for (const [tc, x1, h1] of pltCrecsAV()) pltOnoAV('¡CREC!', tw, tc, x1 - 20, h1 + 10, 1480, { col: '#eef4ff', k: 1.35, dur: .75 });
   const Lz = pltLucesAV(t, tw, n); pltLuzAV(Lz.base, Lz.L);
-  if (t >= T.a0 - .5 && PLT_X_AV.PE && typeof peleaFxDN === 'function') { const zl = pltLimpiaAV(n, tw), PE = PLT_X_AV.PE, Pf = zl == null ? PE : { ...PE, de: Object.fromEntries(Object.entries(PE.de).filter(([, S_]) => S_.z >= zl + 30)), fx: PE.fx.filter(f => f.z >= zl + 30) }; peleaFxDN(tw, Pf, { k: ['combo', 'gags', 'parada1', 'parada2', 'ramCU1', 'ramCU3', 'insBlas', 'insAlba', 'insParaguas'].includes(n) ? .45 : n === 'ramCU2' ? .4 : n === 'codo' || n === 'remate' || n === 'parada3' ? .6 : .95 }); }
+  if (t >= T.a0 - .5 && PLT_X_AV.PE && typeof peleaFxDN === 'function') { const zl = pltLimpiaAV(n, tw), PE = PLT_X_AV.PE, Pf = zl == null ? PE : { ...PE, de: Object.fromEntries(Object.entries(PE.de).filter(([, S_]) => S_.z >= zl + 30)), fx: PE.fx.filter(f => f.z >= zl + 30) }; peleaFxDN(tw, Pf, { k: ['combo', 'gags', 'parada1', 'parada2', 'ramCU1', 'ramCU3', 'insBlas', 'insAlba', 'insParaguas'].includes(n) ? .34 : n === 'ramCU2' ? .4 : n === 'codo' || n === 'remate' || n === 'parada3' ? .6 : .95 }); }
   /* LA BANDADA: tres mil aviones de papel que cruzan el atrio (en pantalla, de «El mañana nunca muere») */
   if ((n === 'tresmil' || n === 'grises') && typeof bandadaPantMN === 'function') bandadaPantMN(t, T.tresmil + .35, { n: n === 'tresmil' ? 3000 : 900, dur: 3.2, de: [-.3, .35, .25, 1.05], hacia: [1, -.36], prof: .8, seed: 11, min: 9, max: 170, fin: 4.6 });
   postFx(t, PLT_TONO_AV);
