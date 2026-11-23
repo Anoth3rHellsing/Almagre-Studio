@@ -30,6 +30,12 @@ La película que cierra la segunda temporada. El guion está en `GUION.md` y el 
 - **Sitios de películas anteriores:** la plaza (`plazaMQ`, con su hora), el Bar Tequila (`barMQ`), la cocina de Brasa y Bruma (`drawCocina`), la planta 100 (`cienMT`), el vestíbulo de Sinergia (`vestibuloMN`), la sala de la Junta (`drawJunta`), el búnker (`drawBunkerGE`, en `goteras-eternas`: añádelo a `EXTRA` si lo usas), el Hotel Medialuna, Molienda, el muelle de Niebla (`capitan-niebla`). Lista completa con archivo y línea en `biblia-sinergia.md`, parte D3.
 - **Música y sonido ya hechos:** ver `/tmp/claude-0/-home-user/1c2cd95b-d4f5-5f4f-8694-73650d7d8331/scratchpad/finalT2/musica.md`.
 
+## Regla de las peleas (nota del director tras el bloque 1)
+- **El papel se rompe.** Los Ramiros grises y los vecinos grises son de papel, sin plastificar: **Ramiro les gana con facilidad**, porque es más fuerte que el papel. Cada buen golpe suyo **rasga** (¡RAS!: una tira que se desprende, una esquina que se va, un agujero), y en dos o tres golpes el gris se arruga o se deshace. Ellos casi no le aguantan ni le devuelven.
+- **Lo que hacía resistente a la Copia era el plástico.** La Copia plastificada aguanta; las de papel no.
+- **La Copia 3 no es más dura, es más rápida:** copia el golpe antes de que termine. Por eso la pelea final es difícil. Pero cuando la tocan, también se rasga.
+- **Variedad.** No se repite el mismo golpe: canto o puño (¡PAF!), voladora (¡ZAS!), giro (¡PLAF!), **aletazo doble** (¡FLAP-FLAP!), **cabezazo** (¡TOC!), **barrido de pata**, **la fedora bumerán**, agarrar y **rasgar**. Nunca dos iguales seguidos, y cada pelea tiene al menos un gag (la reverencia copiada tarde, el gris que se queda con un trozo de sí mismo en la mano…).
+
 ## Reparto del bloque 1 (prólogo y acto I, 0:00–9:00)
 | Agente | Archivo | Qué |
 |---|---|---|
@@ -100,3 +106,56 @@ AV_TAG=c node pruebas/audio.js                                # la música (C)
 - Errores del barrido (deben ser 0) y ms por cuadro.
 - Las rutas de tus hojas.
 - **Lo flojo, con honestidad.**
+
+---
+
+## Bloque 2 (acto II, 9:00–14:15): la bóveda, la voz, el expediente, el espejo, Piloto
+Los tiempos: `AVBOV` (540,5–580,6), `AVVOZ` (580,6–662,0), `AVEXP` (662,0–701,5), `AVESP` (701,5–792,0), `AVPIL` (792,0–854,9). Qué pasa en cada marca: los comentarios de `dialogos.py`. **El tono:** tensión, miedo de verdad e incertidumbre. Por primera vez la voz habla en Almagre. Que se sienta que les va la vida.
+
+| Agente | Archivo | Qué |
+|---|---|---|
+| **K** | `src/10_kit.js` (sigue) | Lo nuevo que comparten las escenas del acto II (abajo) |
+| **C** | `src/65_musica.js` (sigue) | La música y el sonido del acto II, con sus remasters |
+| **E1** | `src/56_boveda.js` | `sceneBovedaAV` (AVBOV), `sceneVozAV` (AVVOZ), `sceneExpedienteAV` (AVEXP): las tres en la bóveda |
+| **E2** | `src/58_espejo.js` | `sceneEspejoAV` (AVESP) |
+| **E3** | `src/60_piloto.js` | `scenePilotoAV` (AVPIL) |
+
+### K · lo nuevo del acto II
+- **`altavozFeriaAV(t, x, y, z, o)`**: los altavoces de feria de la plaza (`corAltavozRR`) cuando habla la voz: vibran y su luz pasa a fría.
+- **`radioLolaAV(put_, t, x, z, o)`**: la radio de Lola en la bóveda, que chisporrotea (`o.voz`: la voz entra por ella), y Lola arrancando el micro (`o.arranca`) y poniendo su música a tope (`o.musica`).
+- **`clavijaRojaAV(put_, t, x, z, o)`**: Doña Clavija con todas las clavijas encendidas en rojo a la vez (`o.t0`), y el teléfono de A.L.M.A. sonando.
+- **`espejosAV(put_, t, x, z, o)`**: un espejo levantado por un vecino. `o.tipo`: el del bar (grande, de botellas), el de la barbería, la polvera de Paz, una cuchara de Valeria o el retrovisor del camión. `o.brilla`: el reflejo del barrido.
+- **`duplexAtrasAV(put_, t, x, z, o)`**: Madame Dúplex dándose la vuelta despacio (`o.gira` 0…1) hasta su cara de atrás, BANDEJA 2, la que dice la verdad. Para el plano corto, culpable y más humana que nunca.
+- **`pilotoFarolAV(t, x, y, z, o)`**: Piloto saltando de la ventanita del horno al farol de latón (`o.salta`), y la tapa de cristal de horno que pone la Tetera (`o.tapa`). Para el bloque 3, también el farol en la mano de Ramiro bajo la lluvia.
+- **`corchoVozAV(t, x, y, z, o)`**: el corcho de A.L.M.A. con los expedientes de siempre (la isla, el Gran Secador, el Trineo Glaciar, la Planta 99, la presa, la celda 8, el Gran Sifón, el roscón), sus hilos rojos y **la tarjeta LA VOZ** que se clava en el centro (`o.clava`): **todos los hilos acaban en ella**, uno tras otro (`o.hilos` 0…1).
+
+### Las escenas
+- **`sceneBovedaAV`** (E1). **Dentro de Don Caudal**: la bóveda es él (canon: «Custodia»). Haz el interior: una bóveda de acero verde y oro (CAUDAL & HIJOS), con paredes de cajitas de depósito numeradas, la gran puerta redonda vista desde dentro con su mecanismo, bombillas y bancos. **Almagre entero**, apretado y con miedo:
+  - Beige contando con su lista;
+  - la Junta en sus catres, jugando al mus con Caudal, ahora callada;
+  - Paz tejiendo con Artabán en el regazo;
+  - la hermana de Ramiro (la de la floristería: una ánade hembra, parda, con delantal de florista; es su primera vez en pantalla) con los tres patitos;
+  - Tequila repartiendo agua;
+  - Fermín temblando.
+
+  Pipa se acerca a Ramiro, que chorrea: «¿Va a haber mañana?» «...Todos los días.»
+- **`sceneVozAV`** (E1). La radio de Lola chisporrotea, las clavijas de Clavija se ponen en rojo, suena el teléfono de A.L.M.A. y, por los altavoces de feria de la plaza, que se oyen desde dentro, **el ding-dong**.
+  - Todos se quedan quietos: planos de caras. La voz nombra a cada uno y cada nombre es un plano de esa persona: Rosa, Teo, Pipa.
+  - La Junta se pone de pie y confiesa lo del teléfono.
+  - Los antiguos villanos se miran: el sobre de la isla, los cohetes, «una copia del sobre».
+  - «Alguien lo abrió.»
+  - Lola arranca el micro: «¡Esta es MI frecuencia!». Su música a tope ahoga la voz y la gente aplaude.
+- **`sceneExpedienteAV`** (E1). El corcho bajado a la bóveda. Rosa clava LA VOZ y todos los hilos acaban en ella. Lina lee la lista de lo que han intentado y cada intento es un inserto rápido de su caso: secar, congelar, inundar, ahogar, quemar, burbujas, parar el tiempo, triturar. «...Esto no es un caso.» «Doy fe.» Sin matiz: es la primera vez.
+- **`sceneEspejoAV`** (E2). La plaza a mediodía; por la carretera siguen llegando Ramiros grises de ataque y el barrido pasa por el cielo.
+  - **Todo Almagre sale con un espejo** (`espejosAV`) y lo apunta al barrido y a la fila de grises. La marcha de A.L.M.A. sube: es el momento de esperanza.
+  - La Copia, delante del espejo del bar: «Yo me atasco», y se atasca (`atascoDN` o lo que haga falta).
+  - **Los grises siguen andando**: no se quedan en blanco y la música se corta. «¿Por qué no funciona?»
+  - Dúplex da la vuelta (`duplexAtrasAV`) y confiesa. Es su escena: culpa, verdad, «...Lo siento».
+  - Cierra con el plan: «Entonces se rompe», la tinta arde, «Calor. Algo que quemar. Y aire.», «En Rejilla llueve siempre.» Y Teo y Rosa miran hacia el horno.
+- **`scenePilotoAV`** (E3). La cocina de Brasa y Bruma a oscuras, con solo la ventanita del horno; Teo, Rosa y Ramiro de pie delante.
+  - **El corazón del acto II.** Piloto tiene miedo de no poder parar de quemar (lo fue: el Incendio).
+  - Planos cortos, la luz de la llamita en las caras y silencios.
+  - «Una llama no se gasta por encender otra.» «...¿Me traéis de vuelta?» «Te traigo yo. Tu horno es este.»
+  - El salto al farol (`pilotoFarolAV`) y la tapa de la Tetera.
+  - Teo: «Calor, Lagos. El plástico no lo aguanta.» Y la Copia, en la puerta, dice su primera frase propia: «...Yo voy.» Nadie dice nada.
+
