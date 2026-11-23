@@ -1,6 +1,40 @@
 /* =====================================================================
-   ALTA VOZ · LAS DIEZ y EL SIETE (acto III, 21:50 y 22:00) · agente F1
-   (cabecera completa al final del trabajo)
+   ALTA VOZ · LAS DIEZ y EL SIETE (acto III, 21:50 y 22:00) · agente F1 · LA CALMA ANTES DE LA TORMENTA
+   sceneDiezAV (AVDIE, 854,9–920,2 s): EL BAR TEQUILA DE NOCHE (barMQ, casi en color: GRIS .25), con el pueblo que se queda al fondo (junto al
+     piano, Severino subido encima; bajo la ventana) y una luz de noche hecha a mano (dieLuzBarAV: el ambiente baja y quedan la botellería, el
+     farol azul de Piloto en la barra, el rojo del neón y, al final, los faros del siete que barren la sala por las lamas). Los planos:
+     reloj (de negro: el reloj de la pared, parado a las diez; el segundero rojo intenta el tic y no da el tac en SON_AV.AVDIE.reloj; rótulo 21:50)
+     → baja (grúa del reloj a la barra: el Conde y Tequila, que seca un vaso; «En mi bar siempre son las diez de la noche.») → sala (el bar
+     entero; «Para los que esperan el siete.») → armero (¡CLIC!: la lámpara del interrogatorio se enciende sobre la barra y el Conde, subido a su
+     caja, va deslizando los sifones por la barra hasta su sitio, uno en el uno de cada compás del vals: SON_AV.AVDIE.sifones) → conde («Sesenta
+     bares...»; en el primer ¡PSSST! del vals suelta él un poco de gas) → nivel (inserto: la ventanita LLENO · ½ · VACÍO del quinto, que llega)
+     → agita (Ramiro coge el suyo y lo agita: chss-chss; la Copia lo pinza con dos esquinas y lo copia medio tiempo después) → dos (los dos,
+     sifón en alto) → beige (la lámpara se apaga; Beige reparte por orden alfabético: Anselmo, Carmen, Hortensia, Pipa —que dispara al techo en
+     el segundo ¡PSSST!—, Próspero, Severino; en cada sello, uno coge su sifón y se va) → equipo (travelling por la fila, cada uno en su firma de
+     SON_AV.AVDIE.equipo: Ramiro, la Copia con su tac, Piloto que se alza, Lina que abre el paraguas rosa ignífugo, Dúplex que escanea e
+     imprime, Botones con 100 en la pantallita) → duplex («Conozco esa torre...») → botones («¿A qué planta, agente?», ^) → condeLuego («Yo iré
+     luego, agente. En lo mío.», y se vuelve hacia la ventana: la playa) → tarifa («Esta la pago yo.»: la tira de billetes del siete por la
+     trampilla y la moneda que rueda en SON_AV.AVDIE.moneda) → LA DESPEDIDA: el bar se queda a oscuras y la lámpara a media luz (Ramiro ha
+     dejado el sifón en la barra): rosaRam (Rosa se pone de puntillas y le baja el cuello de la gabardina, que llevaba subido: SON_AV.AVDIE.cuello)
+     → rosa1 / ram1 / rosa2 / ram2 (primeros planos, cada uno con su luz en la cara) → dos2 (ella se le arrima) → fermin (Fermín, temblando, le
+     da a Lina el vaso de papel) → vasoIns (inserto: HOLA, LINA · OTRA VEZ, con un corazón) → lina («Guardo la primera.»; Fermín se derrite) →
+     luces (se oye el siete: los faros barren la sala por las lamas y todos se vuelven) → ventana (el siete, parado tras las lamas) → tequila (el
+     bar sin ellos; Tequila deja de secar y mira el reloj) → relojFin (las diez; el segundero, otra vez, nada) y a negro.
+   sceneSieteAV (AVSIE, 920,2–948,7 s): EL SIETE POR DENTRO, DE NOCHE (sieteDN: lluvia en los cristales, los fluorescentes casi apagados, el
+     paisaje que va de Almagre a Rejilla). Lina delante, en la ventanilla; Ramiro y la Copia juntos en la fila 2 y, entre los dos, en la costura de
+     los asientos, EL FAROL DE PILOTO, que les ilumina la cara (sieLuzAV: mapa de luz azul y las farolas que pasan y las barren). Los planos:
+     abre (de negro: del cristal mojado se abre al autobús entero; rótulo 22:00) → farol (Piloto, quieto, mirándolos) → dos → ram «¿Tienes
+     miedo?» (Piloto se encoge) → cop «...¿Tienes miedo?» → ram2 «Sí.» → cop2 (silencio de la música) «...Sí.» → dos2 (es suyo: se le arrima,
+     Ramiro parpadea despacio y Piloto sonríe) → lina (las luces de Rejilla le pasan por la cara, SON_AV.AVSIE.luces) → fuera (por el cristal:
+     la cuadrícula de Rejilla y la Torre con la cúpula del Gran Escáner encendida, cada vez más cerca) → todos (los tres, mirando adelante).
+   USO (con guarda y respaldo): SON_AV.AVDIE y SON_AV.AVSIE (C3: bar, reloj, vals, sifones, psst, agita, sellos, equipo, copa, moneda, cuello,
+     rosaFinal, fermin, vaso, lina, siete, mira / silencio, baches, luces; sin ellos, las mismas cuentas desde las marcas) · sifonAV (K3) ·
+     pilotoFarolAV (K) · barMQ, barPlanoMQ, barVentanaMQ, barHiloMQ, BAR_MQ, tequilaMQ, ramiroMQ (Panorama) · sieteDN (Dr. No Consta) · BUS_MN,
+     busBoteMN (El mañana) · ramiroCV, copiaMT, vecTP, KFS, PAT_CV. LA VENTANA Y EL HILO DEL CORCHO: barMQ los pinta en color por encima de todo
+     (taparían a quien se pone delante); dieBarAV los calla mientras barMQ pinta y los mete en la lista de profundidad, detrás de todos.
+   PUBLICO: DIE_AV y SIE_AV (los sitios), dieTiemposAV() y sieTiemposAV() (los instantes de la imagen y el montaje), IMG_AV.AVDIE e IMG_AV.AVSIE.
+   Los bocadillos: POS[who] = la y de los ojos de quien habla (los planos cortos ponen los ojos arriba: el bocadillo va abajo).
+   Todo es función de t; sin ctx.filter. Ayudas: die…AV (el bar y las comunes) y sie…AV (el siete).
    ===================================================================== */
 
 /* ===================================================================== AYUDAS COMUNES ===================================================================== */
@@ -53,7 +87,7 @@ const dieLuzAV = (x, h, z, r, col, a, o = {}) => z - CAM.z < 12 ? null : { p: di
 const DIE_AV = {
   GRIS: .25, TONO: { tone: [236, 230, 246], vig: .82 }, BARRA: 100, Z1: 960,
   CONDE: [-110, 772, 30], TEQ: [40, 790], RAM: [-20, 640], COP: [132, 640], ROSA: [-96, 622], FAROL: [196, 702],
-  LINA: [300, 612], DUPLEX: [440, 580], BOTONES: [524, 540], FERMIN: [236, 556], FERMIN2: [250, 596], TARIFA: [-480, 640],
+  LINA: [300, 612], DUPLEX: [432, 584], BOTONES: [514, 606], FERMIN: [330, 642], FERMIN2: [250, 596], TARIFA: [-480, 640],
   SIF: [[6, 712], [50, 712], [-52, 712], [-78, 712], [-160, 712], [-186, 712]], ZSIF: 699,
   OJOS: { ramiro: 100, copia: 102, rosa: 44, linaI: 50, duplex: 66, botones: 96, conde: 148, tarifa: 150, tequila: 110, fermin: 44 },
   GENTE: [['severino', -480, 902, 124, false], ['lola', -478, 826, 44, false], ['prospero', -352, 866, 0, false], ['teo', -300, 800, 0, true], ['valeria', -250, 826, 0, true],
@@ -97,8 +131,8 @@ function dieCamAV(t, P, T) { const A = DIE_AV, u = seg(t, P.a, P.b), C = (xs, z,
     case 'dos': return M([30, 700, 3.4, 116, -40, 30, 300, 150], [30, 700, 3.7, 116, -40, 30, 314, 150]);
     case 'beige': return M([-306, 470, 3.1, 70, 40, -290, 100, 100], [-300, 470, 3.3, 70, 40, -284, 110, 100]);
     case 'equipo': { const xs = dieRutaEqAV(t, T); return C(xs, 600, 3.5, 78, -20, xs - 10, 300, 100); }
-    case 'duplex': return M([440, 580, 5.0, 66, -150, 424, 330, 84], [440, 580, 5.4, 66, -150, 426, 340, 84]);
-    case 'botones': return M([512, 540, 4.2, 96, -150, 500, 300, 104], [512, 540, 4.5, 96, -150, 502, 310, 104]);
+    case 'duplex': return M([418, 584, 6.0, 66, -150, 404, 330, 84], [418, 584, 6.4, 66, -150, 406, 340, 84]);
+    case 'botones': return M([500, 606, 4.4, 96, -150, 488, 330, 104], [500, 606, 4.7, 96, -150, 490, 340, 104]);
     case 'condeLuego': return M([-96, 772, 4.2, 146, -110, -76, 330, 164], [-90, 772, 4.6, 146, -110, -72, 344, 164]);
     case 'tarifa': return M([-470, 640, 3.1, 150, -290, -450, 484, 140], [-470, 640, 3.3, 150, -290, -450, 488, 140]);
     case 'rosaRam': return M([-58, 630, 7.4, 74, -80, -62, 420, 92], [-58, 630, 8.0, 74, -80, -62, 430, 92]);
@@ -107,7 +141,7 @@ function dieCamAV(t, P, T) { const A = DIE_AV, u = seg(t, P.a, P.b), C = (xs, z,
     case 'rosa2': return M([-90, 622, 10.0, 44, -150, -84, 444, 66], [-90, 622, 11.0, 44, -150, -84, 452, 66]);
     case 'ram2': return M([-26, 640, 10.0, 100, -150, -36, 450, 104], [-26, 640, 10.8, 100, -150, -36, 456, 104]);
     case 'dos2': return M([-58, 630, 7.6, 74, -80, -62, 424, 92], [-58, 630, 8.2, 74, -80, -62, 432, 92]);
-    case 'fermin': return M([276, 604, 5.6, 46, -60, 268, 370, 86], [278, 604, 5.9, 46, -60, 270, 380, 86]);
+    case 'fermin': return M([272, 604, 6.8, 44, -110, 264, 380, 80], [274, 604, 7.2, 44, -110, 266, 390, 80]);
     case 'vasoIns': { const q = dieVasoSitioAV(T); return M([q[0], q[2], 30, q[1] + 6, -40, q[0] - 2, q[2] - 150, q[1] + 30], [q[0], q[2], 33, q[1] + 6, -40, q[0] - 2, q[2] - 146, q[1] + 30]); }
     case 'lina': return M([288, 612, 8.4, 50, -150, 280, 410, 80], [288, 612, 9.0, 50, -150, 280, 420, 80]);
     case 'luces': return M([110, 650, 2.6, 96, 10, 90, 200, 132], [110, 650, 2.75, 96, 10, 90, 210, 132]);
@@ -177,9 +211,9 @@ function dieBarAV(t, o) { if (typeof barMQ !== 'function') { fill('#0c0b0c'); if
    (u 0 → 1: la solapa baja y se aplana contra la nuca). ojo: [x, y, z] de su ojo; dir: hacia dónde mira */
 function dieCuelloAV(t, ojo, dir, z, u) { if (u >= 1 || z - CAM.z < 15 || typeof KFS === 'undefined') return; const cm = KFS.CELL, e = sm(u), px = (cx, cy) => toPx(PJ(ojo[0] - dir * cx * cm, -(ojo[1] - cy * cm), z));
   const cell = Math.max(1, Math.round(cm * PS(z) * U)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const cel = [[2, 5], [3, 5], [3, 4], [4, 4], [4, 3], [5, 3], [5, 2]].map(([a, b]) => [a, lerp(b, 5.4, e)]);
+  const cel = [[4, 4], [4, 3], [5, 3], [5, 2], [5, 1], [6, 1], [6, 0]].map(([a, b]) => [lerp(a, a - .6, e), lerp(b, 4.4, e)]);
   for (const [a, b] of cel) { const p = px(a, b); ctx.fillStyle = 'rgb(30,26,30)'; ctx.fillRect(Math.round(p[0] - cell * .5) - 1, Math.round(p[1] - cell * .5) - 1, cell + 2, cell + 2); }
-  for (const [a, b] of cel) { const p = px(a, b); ctx.fillStyle = b < 3.5 ? 'rgb(236,206,150)' : 'rgb(206,174,120)'; ctx.fillRect(Math.round(p[0] - cell * .5), Math.round(p[1] - cell * .5), cell, cell); }
+  for (const [a, b] of cel) { const p = px(a, b); ctx.fillStyle = b < 2.5 ? 'rgb(238,210,156)' : 'rgb(214,182,128)'; ctx.fillRect(Math.round(p[0] - cell * .5), Math.round(p[1] - cell * .5), cell, cell); }
   ctx.restore(); T0(); }
 /* mientras Ramiro tiene el sifón dejado en la barra (de lo de Tarifa a que llega el siete: en la despedida tiene las alas libres) */
 const dieDejaAV = t => t >= AVDIE.pago && t < AVDIE.siete + .3;
@@ -208,9 +242,9 @@ function dieRepartoAV(put_, t, T, P) { const A = DIE_AV, S = AVDIE, O = A.OJOS, 
   /* --- delante de la barra: RAMIRO y LA COPIA en sus taburetes, con sus sifones --- */
   if (!fuera) {
     const [rx, rz] = A.RAM, ramFlip = desp || (t >= S.reparte && t < S.equipo), sh = ramFlip ? -1 : 1, tiene = t >= T.coge[0] && !dieDejaAV(t), quack = dieHablaAV('ramiro', t);
-    const fR = { spy: true, quack, sad: t >= S.vuelve && t < S.vaso - .3 }, R = typeof ramiroMQ === 'function' ? ramiroMQ(put_, t, rx, rz, { taburete: true, flip: gira ? false : ramFlip, f: fR, ...(tiene ? { vaso: { a: 0 } } : {}), zs: rz - .3 }) : null;
+    const firma = t >= E.ramiro - .05 && t < E.ramiro + .7, fR = { spy: true, quack: quack || (firma && t < E.ramiro + .3), sad: t >= S.vuelve && t < S.vaso - .3 }, R = typeof ramiroMQ === 'function' ? ramiroMQ(put_, t, rx, rz, { taburete: true, flip: gira ? false : ramFlip, f: fR, ...(tiene ? { vaso: { a: 0 } } : {}), zs: rz - .3 }) : null;
     if (tiene && typeof sifonAV === 'function') { const vp = R && R.vaso ? R.vaso : [rx + sh * 14, 62 + 22, rz - 2], up = diePasoAV(t, T.coge[0], T.coge[0] + .3), s0 = A.SIF[0];
-      const apunta = t >= T.sif[5] + .4 && t < S.reparte ? .22 * diePasoAV(t, T.sif[5] + .4, T.sif[5] + .8) : 0, fl = gira ? false : ramFlip;
+      const apunta = t >= T.sif[5] + .4 && t < S.reparte ? .22 * diePasoAV(t, T.sif[5] + .4, T.sif[5] + .8) : firma ? .42 * Math.sin(clamp((t - E.ramiro + .05) / .75) * PI) : 0, fl = gira ? false : ramFlip;
       sifonAV(put_, t, lerp(s0[0], vp[0] + (fl ? -1 : 1) * 2, up), lerp(A.BARRA + 9.6, vp[1] + 4, up), lerp(s0[1], rz - 1.5, up), { quien: 'ramiro', flip: fl, k: .8, nivel: 1, agita: [T.agita[0]], ang: apunta, zs: rz - 1.2 }); }
     cab.ramiro = dieCabAV(rx, O.ramiro, rz);
     if (R && R.ojo && t < T.cuello + .5) put_(rz - .32, () => dieCuelloAV(t, R.ojo, ramFlip ? -1 : 1, rz - .32, diePasoAV(t, T.cuello - .15, T.cuello + .25)));
@@ -222,7 +256,6 @@ function dieRepartoAV(put_, t, T, P) { const A = DIE_AV, S = AVDIE, O = A.OJOS, 
   }
   /* --- ROSA: le endereza el cuello (se pone de puntillas y se le arrima) y, al final, se apoya en él --- */
   { const [x, z] = A.ROSA, cue = T.cuello, lean = desp ? diePasoAV(t, cue - .35, cue) * (1 - diePasoAV(t, cue + .8, cue + 1.2)) : 0, apoya = t >= S.vuelvoE + .05 && t < S.vaso ? diePasoAV(t, S.vuelvoE + .05, S.vuelvoE + .55) : 0;
-    const mira = gira && t >= T.siete.bocina + .1;
     dieVecAV(put_, t, 'rosa', { sad: t >= S.vuelve - .1 && t < S.vaso, happy: t >= T.rosaFinal - .25 && t < S.vaso, ...(lean > .5 ? { blink: true } : {}) }, x + 12 * lean + 8 * apoya, z, { flip: false, y: 6 * lean, rot: .08 * lean + .07 * apoya, who: 'rosa' });
     cab.rosa = dieCabAV(x, O.rosa, z); }
   /* --- EL FAROL DE PILOTO, en la barra (en su firma, la llama se alza y suelta chispas); cuando salen, se lo lleva Lina --- */
@@ -328,7 +361,7 @@ function sieTiemposAV() { if (SIE_T_AV) return SIE_T_AV; const S = AVSIE, r2 = d
   T.K = [[S.A, 'abre'], [r2(S.A + 6.7), 'farol'], [r2(S.miedo - 2.1), 'dos'], [r2(S.miedo - .2), 'ram'], [r2(S.miedo2 - .2), 'cop'], [r2(S.si - .2), 'ram2'],
     [r2(S.siE + .25), 'cop2'], [r2(S.si2E + .1), 'dos2'], [r2(S.luces + .9), 'lina'], [r2(S.luces + 4.5), 'fuera'], [r2(S.luces + 7.3), 'todos']];
   /* las farolas de la carretera que pasan (cada una barre las caras): en el campo, espaciadas; luego, las luces de Rejilla (SON_AV.AVSIE.luces) */
-  T.pasan = cada(r2(S.A + 1.1), Math.floor((S.luces - S.A - 1.1) / 2.7), 2.7).concat(T.luces);
+  T.pasan = cada(r2(S.A + 1.1), Math.floor((S.luces - S.A - 1.1) / 2.7), 2.7).filter(tp => tp + .7 < T.silencio[0] || tp > T.silencio[1]).concat(T.luces);   /* en el silencio no pasa ninguna */
   if (typeof IMG_AV !== 'undefined') IMG_AV.AVSIE = { cortes: T.K.map(k => k[0]), pasan: T.pasan };
   return SIE_T_AV = T; }
 /* LAS CÁMARAS (cEnc(x, z, ps, −h, sy, cz, −ch): el autobús de lado, desde el pasillo) */
@@ -344,8 +377,8 @@ function sieCamAV(t, P) { const u = seg(t, P.a, P.b), C = (x, z, ps, h, sy, cz, 
     case 'cop2': return M([Cp[0] + 6, Cp[1], 8.4, Y + 40, -130, -80, 104], [Cp[0] + 6, Cp[1], 9.6, Y + 40, -130, -80, 104]);
     case 'dos2': return M([fx, 420, 5.6, Y + 34, -40, -60, 120], [fx, 420, 6.0, Y + 34, -40, -60, 120]);
     case 'lina': return M([Li[0] + 20, Li[1], 6.6, Y + 50, -110, -80, 112], [Li[0] + 20, Li[1], 7.4, Y + 50, -110, -80, 112]);
-    case 'fuera': return M([470, 500, 6.6, 112, 20, 330, 112], [470, 500, 7.6, 112, 20, 340, 112]);
-    case 'todos': return M([-110, 440, 2.5, 76, -20, -100, 124], [-96, 440, 2.75, 76, -20, -100, 124]);
+    case 'fuera': return M([470, 500, 8.4, 116, 40, 340, 116], [470, 500, 9.6, 118, 40, 350, 118]);
+    case 'todos': return M([-6, 440, 3.6, 70, -90, -100, 112], [0, 440, 3.9, 70, -90, -100, 112]);
   }
   return C(15, 420, 2.9, 86, -10, -60, 140); }
 /* LA TORRE SINERGIA a lo lejos, por los cristales (en el plano del cristal, recortada a los huecos): la silueta, sus ventanas, y arriba la cúpula
@@ -395,7 +428,7 @@ function sieLuzAV(t, T, P, F) { const S = AVSIE, L = [], frio = seg(t, S.luces -
   dieMapaAV(amb, L);
   /* y además brillan: cada farola, un velo que pasa */
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen';
-  for (const tp of T.pasan) { const e = (t - tp) / .7; if (e < 0 || e > 1) continue; const x = lerp(W * 1.25, -W * .25, e), w = W * .22, g = ctx.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, cssc(col, 0)); g.addColorStop(.5, cssc(col, .1 * Math.sin(e * PI))); g.addColorStop(1, cssc(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - w * 1.5, 0, w * 3, H); }
+  for (const tp of T.pasan) { const e = (t - tp) / .7; if (e < 0 || e > 1) continue; const x = lerp(W * 1.25, -W * .25, e), w = W * .12, g = ctx.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, cssc(col, 0)); g.addColorStop(.5, cssc(col, (tp >= T.luces[0] - .01 ? .22 : .12) * Math.sin(e * PI))); g.addColorStop(1, cssc(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - w * 1.5, 0, w * 3, H); }
   ctx.restore(); T0();
   if (F && F[2] - CAM.z > 20) { const p = diePxAV(F[0], F[1], F[2]); dieHaloAV(p[0], p[1], 60 * PS(F[2]) * U, [140, 180, 255], .45); } }
 function sceneSieteAV(t) { const S = AVSIE, T = sieTiemposAV(), P = dieCorteAV(t, T.K, S.END); T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; SHX = SHY = 0;
