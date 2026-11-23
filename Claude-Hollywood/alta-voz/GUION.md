@@ -754,3 +754,13 @@ Es la primera película con el nuevo estándar de diálogo: cada personaje tiene
   - los bajos de la imprenta;
   - el reloj del bar que se mueve;
   - el recuerdo en píxel del León del Caño.
+
+## Lo que cambió al rodar
+- **La pelea del camión** (nota del director tras el bloque 1): Ramiro repetía el mismo golpe. Ahora hay ocho tipos de golpe que nunca se repiten seguidos, y las copias de papel se rasgan: Ramiro les gana con facilidad, y lo que los pone en peligro es que son demasiados. La Copia 3 no es más dura, solo más rápida.
+- **La plaza:** Rosa y Pipa salen de la misma caja del camión.
+- **Las diez:** Ramiro baja del taburete para despedirse de Rosa cara a cara («Si sube ahí arriba, baja.»), y se ve salir al equipo bajo la lluvia hacia los faros del siete, con Rosa en la puerta.
+- **La planta 100:** la máquina está en el extremo izquierdo de la botellería del Club, con la bisagra a la izquierda; la escena de la máquina y la de la explosión usan el mismo decorado (`cienClubAV`).
+- **Plantilla:** las láminas de plástico de las ventanas se rasgan y caen al saltar las esquinas. La pelea tiene planos cortos de Ramiro y tres insertos de los becarios: la carpeta de Blas, el paraguas que se abre y la caja de Alba.
+- **Por la mañana:** el siete vacío se va en cuanto baja Ramiro, y el abrazo queda a contraluz, con la plaza al amanecer detrás.
+- **Las diez y uno:** las lamas del bar están subidas (sin rayas de luz): ya no llueve en la ventana.
+- **La canción:** crece de −20 a −13 LUFS; antes del golpe de 1782 hay un respiro en el que solo queda la voz. El clímax es una sucesión de planos medios, uno por compás, y el vals de Ramiro y Rosa se baila de verdad.

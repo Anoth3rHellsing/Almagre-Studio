@@ -1848,6 +1848,36 @@ Guion hablado antes que el código (91 líneas la primera versión, 114 la segun
 - **La mezcla de acción se mide con las voces aparte.** Con la primera mezcla, la música de acción tapaba las voces: medidas con ebur128, solo voces frente a todo lo demás, sobresalían +0,3 LU en la plaza y −1,4 en la fuente. Se bajó la acción a v 0,3, y además la música se agacha mientras se habla (`hablaDN`). La referencia es que la voz sobresalga unas +4 LU.
 - **Verificado (segunda versión):** el barrido de medio en medio segundo (1058 instantes, 0 errores) y 12 tramos de reproducción seguida, todos a través de los cortes, sin errores; más de 4500 eventos de audio sin errores; de −14,4 a −16,4 LUFS por capítulos, picos por debajo de 0,7; hojas de contacto de toda la película cada 2 s. Pendiente de oído humano.
 
+## Alta voz (la película final de la segunda temporada, 32:30: la voz de los altavoces era una máquina de 1962)
+El director pidió una película larga y emocional para cerrar la temporada, sin límite de duración. Se hizo en cuatro bloques (prólogo y acto I, acto II, acto III, epílogo y canción), cada uno con su sección en `PRODUCCION.md` y revisión del director entre bloques, con veinte agentes en total.
+- **Una película de media hora se rueda por bloques con contrato, y el contrato fija lo que cruza.** Cada bloque tiene su tabla de tiempos, su reparto de archivos y sus firmas. Cuando dos agentes trabajan a la vez sobre lo mismo (la canción y su montaje), el contrato fija las secciones por tiempo antes de empezar: la música las publica en `SON_AV.AVFIN` y el montaje las usa como respaldo. Así nadie espera a nadie.
+- **Quien dibuja un sitio primero lo publica como función, y los demás la usan.** La planta 100 la rodaron dos agentes (la escena de la máquina y la explosión) y salió con dos decorados distintos. Se arregló haciendo que la segunda llamara a la función de la primera (`cienClubAV`), con guarda y con su versión de respaldo.
+- **El montaje va el último en el orden de módulos.** Para que cupieran los módulos del epílogo y la música nueva, `70_pelicula.js` pasó a ser `99_pelicula.js`. Los módulos de música posteriores se enganchan a la primera por ganchos (`GANCHOS_AV = { eventos, init, lechos }`), sin editarla.
+- **Un formato de tiempos que cambia a mitad de rodaje rompe a quien lo lee.** La música cambió la forma de `vasos` (de pares a una lista) y la cámara del bar se quedó en NaN. Quien lee tiempos de otro agente acepta las dos formas, comprueba que cada valor es un número y, si no, usa sus propias marcas.
+- **Para cambiar un decorado prestado sin tocar su archivo, se sustituye una función solo durante la llamada y se restaura en un `finally`.** Así se quitaron las rayas de persiana que `barMQ` pinta encima de todo y las láminas de plástico de `vestibuloBecasDN`.
+
+### Las peleas (nota del director: «se repite mucho el mismo golpe»)
+- **Nunca dos golpes iguales seguidos.** Hay ocho tipos (canto, voladora, giro, aletazo doble, cabezazo, barrido, fedora bumerán, agarra y rasga) y la rejilla de golpes de la música los reparte.
+- **El papel se rompe:** Ramiro gana a las copias de papel con facilidad (¡RAS!). Lo que los pone en peligro es que **son demasiados**, no que sean fuertes. La Copia 3 no es más dura, solo más rápida: copia el golpe antes de que acabe.
+- **En una multitud gris el protagonista se pierde.** Ramiro lleva su propia luz, la sala se oscurece durante la pelea, los golpes que importan van en plano corto con el mundo congelado 0,22 s en el impacto, y lo que hay entre la cámara y el sujeto se quita.
+
+### Los planos que importan
+- **Mira qué hay detrás del plano más importante.** El abrazo de Ramiro y Rosa salió encuadrado contra el costado naranja del autobús: se leía el autobús, no la emoción. El motor solo mira hacia +z, así que no se puede girar la cámara. Se quitó lo de detrás (el siete se va en cuanto baja Ramiro), la cámara bajó a 12 cm y se puso un contraluz dorado: detrás queda la plaza al amanecer.
+- **Las multitudes tapan los planos cortos.** En el primer plano de Doña Paz, una cabeza de becario llenaba la pantalla. Ahora los becarios a menos de 1,4 m de la cámara desaparecen y los que están a menos de 2,6 m se funden.
+
+### La canción final
+- **La ventana de −14 a −16 LUFS es para diálogo y acción, no para una balada.** La primera mezcla de «Lo que no se apaga» subía solo de −16 a −14 y no crecía. La segunda va de −20 en la intro a −13 en el clímax (rango de loudness 7,7 LU), y la canción entera integra −14,9.
+- **Con el compresor del máster, lo tranquilo se baja y lo grande se llena.** Por debajo del umbral el compresor no trabaja, así que bajar el piano y la voz de la intro baja el nivel casi decibelio por decibelio. Arriba cada décima cuesta mucho, así que el clímax crece sumando capas.
+- **El golpe se prepara con un respiro.** En la última corchea antes del estribillo grande calla todo menos la voz; en el golpe entran a la vez el coro y la batería: +4,4 dB y +11 dB de brillo por encima de 3 kHz en el mismo tiempo.
+- **El crecimiento se mide también en bandas, no solo en LUFS.** La energía por encima de 3 kHz pasa de −35 dB en la intro a −24,5 en el clímax.
+- **`createPeriodicWave` normaliza:** más armónicos dan menos nivel, no más.
+- **Para una canción, la mezcla va por secciones** (`MEZCLA_AV4`: el nivel de cada capa en cada sección), sin tocar las notas.
+
+### Memoria y agentes
+- **Una película de media hora ocupa unos 3,2 GB por navegador.** Con cinco o seis agentes probando a la vez, el OOM-killer del cgroup mata navegadores (`Target crashed`, `Target page… closed`). No es una fuga de la película: se ve en `dmesg`, y midiendo el propio navegador por CDP (`SystemInfo.getProcessInfo`) el renderizador queda estable. Medir con `ps` todos los chrome mezcla los de otros agentes.
+- **La regla:** antes de abrir un navegador, `free -m`; si `available` baja de 4500 MB, no se abre. Un navegador por agente, cerrado siempre. Nunca un `pkill` general, ni borrar de `dist/` lo que es de otro.
+- **Un agente cortado por un error de la API se retoma con un mensaje:** su trabajo sigue en disco.
+
 ## Bocadillos con carácter (el nuevo estándar de diálogo, 2026)
 La caja de siempre (fondo negro, borde blanco, retrato y «*») se parecía demasiado a la de un videojuego conocido. Se sustituyó por un bocadillo propio para cada personaje (`escenarios/src/17_bocadillos.js`), con 30 familias de material y 86 estilos.
 - **Un estándar nuevo no rompe lo viejo.** `bocDraw`/`bocPrep` tienen la misma firma que `dlgDraw`/`dlgPrep`, y `bocPrep` llama a `dlgPrep` línea a línea: mismos tiempos, mismos bleeps y el mismo `dialogos.py`. Las películas antiguas no lo cargan en su dibujo y se comprobó que salen idénticas píxel a píxel, con los mismos eventos de audio.
