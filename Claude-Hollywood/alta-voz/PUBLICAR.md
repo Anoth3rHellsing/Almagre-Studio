@@ -76,4 +76,11 @@ Las miniaturas salen de `alta-voz-miniaturas/` (`python build.py` y `node prueba
 > #RamiroLagos #AlmagreStudios #Shorts #PixelArt #Animación
 
 ## Cómo se renderizó
-(Se completa al terminar los renders: fotogramas, tiempo, peso, LUFS y pico real.)
+**La película:** 117 017 fotogramas a 60 fps, en dos tramos (`--fps 60 --jobs 2`, para dejar memoria al short). El contenedor se reinició con el 72 % hecho y no se repitió entero:
+- el sonido ya estaba terminado;
+- de las dos partes a medias se rescataron 84 171 fotogramas sin recodificar, hasta el último fotograma clave completo de cada una;
+- los 32 846 que faltaban se renderizaron en tres navegadores, en 37 minutos (unos 15 fotogramas por segundo).
+
+Unidas las seis partes con el sonido, el MP4 pesa 2,0 GB y dura 32:30. Sale a −14,9 LUFS con un pico real de −1,3 dBFS. Están todos los fotogramas en orden salvo los 3 últimos (0,05 s del fundido a negro, que `-shortest` corta igual que en un render normal). Las cinco uniones se revisaron fotograma a fotograma.
+
+**El short:** 3547 fotogramas (59 s) en 8 minutos, cuando la película ya había terminado. Pesa 52 MB y sale a −14,7 LUFS con −3,1 dBFS de pico real. Ninguno de los dos necesitó retocar el audio.
