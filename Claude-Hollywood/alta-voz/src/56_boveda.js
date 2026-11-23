@@ -191,7 +191,11 @@ function bovPintaAV() { const X = BOVX_AV; if (X.listo) return X;
   /* los naipes del mus (los de «Roscón Royale»: su carga no entra aquí porque se llama «Barajando en la bóveda…») */
   if (typeof junPaintRR === 'function' && typeof JUNX_RR !== 'undefined' && !JUNX_RR.dorso) junPaintRR();
   X.listo = true; return X; }
-LOAD_AV.push(['Abriendo a Don Caudal por dentro…', bovPintaAV]);
+LOAD_AV.push(['Abriendo a Don Caudal por dentro…', bovPintaAV], ['Revelando las fotos del expediente…', () => { const X = bovPintaAV();
+  /* lo que si no se pinta en el primer cuadro que lo usa (un tirón): las fotos de los casos, el corcho de K y las paredes prefiltradas a lo ancho */
+  for (let i = 0; i < BOV_CASOS_AV.length - 1; i++) bovFotoFondoAV(i);
+  if (typeof kitCorchoTexAV === 'function') kitCorchoTexAV();
+  if (typeof texMipU === 'function') for (const T of [X.parI, X.parD]) for (let k = 1; k <= 4; k++) texMipU(T, k); }]);
 
 /* =========================== EL DECORADO, CADA CUADRO =========================== */
 /* la sección de la bóveda de cañón: el ángulo a (0 = la imposta de la derecha, π = la de la izquierda) → [x, y (hacia abajo)] */
@@ -684,7 +688,7 @@ function bovTiemposExpAV() { if (EXP_T_BOV_AV) return EXP_T_BOV_AV; const S = AV
   T.posa = r2(T.baja + 2.3);
   if (typeof IMG_AV !== 'undefined') IMG_AV.AVEXP = T; if (listo) EXP_T_BOV_AV = T; return T; }
 /* dónde está cada uno a las 11, delante del corcho (los demás, en su sitio) */
-const BOV_EXP_POS_AV = { linaI: [-360, 1060, 0, false], rosa: [-10, 1080, 0, true], teo: [210, 1090, 0, true], severino: [-230, 1000, 46, false], tetera: [80, 1300, 0, true], clemencia: [250, 1180, 0, true],
+const BOV_EXP_POS_AV = { linaI: [-330, 1050, 0, false], rosa: [-10, 1080, 0, true], teo: [210, 1090, 0, true], severino: [-480, 1040, 46, false], tetera: [80, 1300, 0, true], clemencia: [250, 1180, 0, true],
   prospero: [330, 1230, 0, true], fermin: [-440, 1230, 0, false], beige: [-470, 1380, 0, false] };
 const BOV_EXP_RAM_AV = [110, 980];
 function sceneExpedienteAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = AVEXP, T = bovTiemposExpAV(), Q = BOVQ_AV, cab = {}, [CX, CY, CZ] = Q.CORCHO, kC = .8;
