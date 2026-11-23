@@ -13,8 +13,12 @@
      sobre la Copia entre la cascada y la lluvia, hasta que el Gran Sifón se les pone debajo: «¿Con gas o sin gas, agente?» «...Del estanque.»
    Lo de otros, con guarda y con respaldo: cupulaAV, copiaCalorAV, ramiroMojadoAV, granSifonAV, maquinaVozAV, torreCaeAV (K3); copia3AV, kitCuecAV,
      pilotoFarolAV (K); SON_AV.AVCUP (C3); peleaDN y compañía (Dr. No Consta); ramDueloTN, ramiroCV, copiaCV, farolCV, patLlamaCV…
-   EL FUEGO EMPIEZA DONDE CAE PIloto: cupulaAV lo hace correr desde su nodo fijo (LIN[0][0]); mientras no traiga o.inicio, esta escena le presta,
-     solo durante su llamada, una red con las mismas líneas medida desde el nodo (344, 980), junto al cristal roto (cupRedAV).
+   LO QUE ESTA ESCENA LE HACE A LA CÚPULA DE K3, solo durante su llamada (cupDecoAV), y por qué:
+     · EL FUEGO EMPIEZA DONDE CAE Piloto: cupulaAV lo hace correr desde su nodo fijo (LIN[0][0]); le presto una red con las mismas líneas medida
+       desde el nodo (344, 980), junto al cristal roto (cupRedAV), y recortada delante de la cámara (si trae o.inicio, se lo paso también).
+     · su tinta calcula el grosor con PS(800): con la cámara más allá de z 800 el trazo se hacía enorme (bandas por la pantalla); lo acoto
+       (cupTintaFinaAV). Su haz del escáner, igual con la cámara cerca de la barra: o.haz 0 en esos planos.
+     · en los planos cortos del fuego le resto luz a la capa LGT (cupLuzMenosAV) y bajo su lluvia «de dentro» (gotas pegadas al objetivo).
    Las ayudas de este archivo empiezan por «cup» y acaban en AV. Todo es función de t; nada de ctx.filter por cuadro.
    ===================================================================== */
 
@@ -147,7 +151,8 @@ function cupRamAV(t, T, PL, PEL) { const X = CUP_X_AV, K = AVCUP, nC = T.cr.leng
   const Si = X.SIT, g6 = PL.G[nC - 1], fl = K.llama;
   if (t < T.libre) { const u = sm(seg(t, cr6 + .55, cr6 + .9)), x = lerp(g6[0] - 4, Si[0], u), z = lerp(g6[2], Si[1], u);
     let eye = t < T.pisa + 1.2 ? 's' : 'o', flip = true, p = 'sit';
-    if (t > K.enciendo + 1.3 && t < K.enciendo + 2.3) { flip = false; eye = 'o'; }   /* mira la lluvia, por el cristal roto */
+    if (t > K.enciendo + 1.3 && t < K.enciendo + 2.3) { flip = false; eye = 'o'; }   /* mira la lluvia, por el cristal roto… */
+    if (t >= K.enciendo + 2.3 && t < K.hoysi - .3) { flip = true; eye = 'f'; }   /* …y luego la tinta, al otro lado */
     if (t > K.hoysi - .5) eye = 'f';
     if (t > K.enciendo - .2 && t < K.enciendo + 1.3) { flip = false; eye = 'o'; }
     if (t > K.hoysi - .3) flip = false;
@@ -257,18 +262,18 @@ function cupFarolAV(t, T) { const X = CUP_X_AV; if (t < T.deja[1] - .15 || t >= 
   if (t < b) { const u = seg(t, a, b), e = 1 - (1 - u) * (1 - u), tip = sm(seg(u, 0, .12)), up = sm(seg(u, .78, 1)), cx = lerp(F0[0], F1[0], e) + Math.sin(e * PI) * 40, cz = lerp(F0[1], F1[1], e) - Math.sin(e * PI) * 30;
     const rot = (PI / 2) * tip * (1 - up) + (up > 0 && up < 1 ? Math.sin(up * PI * 2) * .25 * (1 - up) : 0) + Math.sin(u * 40) * .06 * (1 - up); return { x: cx, y: 7 * tip * (1 - up), z: cz, rot, salta: 1, puerta: 0, rueda: u }; }
   const pa = clamp((t - T.abre) / .25), sale = t >= T.pilotoSale; return { x: F1[0], y: 0, z: F1[1], rot: 0, salta: sale ? 0 : 1, puerta: pa, miedo: false }; }
-/* PIloto suelto: salta a la tinta; corre con el frente del fuego; en lo alto de la llama; el cometa de vuelta → { x, y, z, h (cm), modo } o null */
+/* Piloto suelto: salta a la tinta; corre con el frente del fuego; en lo alto de la llama; el cometa de vuelta → { x, y, z, h (cm), modo } o null */
 function cupPilotoAV(t, T, lla) { const X = CUP_X_AV, K = AVCUP, a = T.pilotoSale, b = K.llama, F1 = X.ROLL_FIN, I = X.INICIO, Tp = X.TOP_P, [v0, v1] = T.pilotoVuelve;
   if (t < a || t >= v1) return null;
   if (t < b) { const u = seg(t, a, b); return { x: lerp(F1[0], I[0], u), y: 9 + Math.sin(u * PI) * 70, z: lerp(F1[1], I[1], u), h: 13, modo: 'salta', u }; }
   if (t < b + 1.6) { const d = lla * cupRedAV().Dmax, R0 = [[344, 980], [340, 1090]], s = clamp(d / 110), u = seg(t, b + 1.1, b + 1.6);
     return { x: lerp(R0[0][0], R0[1][0], s), y: lerp(2, Tp[1], u * u), z: lerp(R0[0][1], R0[1][1], s), h: 14 + 10 * u, modo: 'corre' }; }
   if (t < v0) return { x: Tp[0], y: Tp[1] + Math.sin(t * 2.3) * 3, z: Tp[2], h: 22, modo: 'cima' };
-  const u = seg(t, v0, v1), D = [X.MIRA_T[0] - 18, 52, X.MIRA_T[1] - 2]; return { x: lerp(Tp[0], D[0], u), y: lerp(Tp[1], D[1], u) + Math.sin(u * PI) * 140, z: lerp(Tp[2], D[2], u), h: 14, modo: 'cometa', u }; }
+  const u = seg(t, v0, v1), D = [X.MIRA_T[0] - 18, 52, X.MIRA_T[1] - 2]; return { x: lerp(Tp[0], D[0], u), y: lerp(Tp[1], D[1], u) + Math.sin(u * PI) * 140, z: lerp(Tp[2], D[2], u), h: 22 - 8 * u, modo: 'cometa', u }; }
 /* cuánto lleva corrido el fuego (0…1, para cupulaAV o.llama) */
 const cupLlamaAV = (t, T) => t < AVCUP.llama ? 0 : clamp((t - AVCUP.llama) / Math.max(1, T.llama.barriles - AVCUP.llama)) * .985 + .015 * seg(t, T.llama.barriles, T.consola);
 
-/* =========================== LA RED DE TINTA DESDE DONDE CAE PIloto =========================== */
+/* =========================== LA RED DE TINTA DESDE DONDE CAE Piloto =========================== */
 /* las mismas líneas de K3 (KT_CUP_AV.LIN), partidas en tramos y medidas por la red (Dijkstra) desde el nodo más cercano a CUP_X_AV.INICIO, con el
    formato de su caché (KIT3_AV.cupL: { L: [{ pts, ds }], Dmax, bar }); solo se presta durante la llamada a cupulaAV */
 let CUP_RED_AV = null;
@@ -341,9 +346,9 @@ function cupFedoraVueloAV(put_, t, PL, r, c) { if (!r || !c || typeof sombreroTN
 function cupDibFarolAV(put_, t, F) { if (!F || F.z - CAM.z < 15) return; put_(F.z - .2, () => { if (typeof pilotoFarolAV === 'function') pilotoFarolAV(t, F.x, F.y, F.z, { rot: F.rot, salta: F.salta, miedo: F.miedo }); else if (typeof farolCV === 'function') farolCV(F.x, F.y, F.z, { rot: F.rot, llama: F.salta });
     if (F.puerta > 0) { const c = toPx(PJ(F.x, -(F.y + 8.8), F.z - 3)), u = PS(F.z) * U, a = F.puerta; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(c[0] - 5 * u, c[1]); ctx.scale(Math.cos(a * 2.2), 1);
       const g = ctx.createRadialGradient(-1 * u, -1 * u, 0, 0, 0, 5 * u); g.addColorStop(0, 'rgb(250,220,140)'); g.addColorStop(1, 'rgb(150,104,40)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(5 * u, 0, 5.2 * u, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(96,66,26)'; ctx.lineWidth = Math.max(1, .8 * u); ctx.stroke(); ctx.restore(); T0(); } }); }
-/* PIloto suelto: la llamita azul con sus ojos (y su estela de chispas) */
+/* Piloto suelto: la llamita azul con sus ojos (y su estela de chispas) */
 function cupDibPilotoAV(put_, t, P) { if (!P || P.z - CAM.z < 15) return; put_(P.z - 3, () => { const c = toPx(PJ(P.x, -P.y, P.z)), u = PS(P.z) * U, h = P.h * u;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; if (P.modo === 'salta' || P.modo === 'cometa') for (let i = 1; i < 12; i++) { const q = toPx(PJ(P.x - (P.modo === 'cometa' ? 1 : -1) * i * 6, -(P.y + i * (P.modo === 'cometa' ? 2.5 : -1.5)), P.z)); ctx.fillStyle = `rgba(110,170,255,${.5 * (1 - i / 12)})`; ctx.beginPath(); ctx.arc(q[0] + (hsh(i, 2) - .5) * 4 * u, q[1] + (hsh(i, 3) - .5) * 4 * u, Math.max(1, (3 - i * .2) * u), 0, TAU); ctx.fill(); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; if (P.modo === 'salta' || P.modo === 'cometa') for (let i = 1; i < 12; i++) { const q = toPx(PJ(P.x - (P.modo === 'cometa' ? 1 : -1) * i * (P.modo === 'cometa' ? 16 : 6), -(P.y + i * (P.modo === 'cometa' ? 2.5 : -1.5)), P.z)); ctx.fillStyle = `rgba(110,170,255,${.5 * (1 - i / 12)})`; ctx.beginPath(); ctx.arc(q[0] + (hsh(i, 2) - .5) * 4 * u, q[1] + (hsh(i, 3) - .5) * 4 * u, Math.max(1, (3 - i * .2) * u), 0, TAU); ctx.fill(); }
   ctx.globalCompositeOperation = 'source-over'; if (typeof patLlamaCV === 'function') patLlamaCV(t, c[0], c[1] + h * .1, h, 1, { ojos: true, happy: P.modo === 'cometa' && P.u > .6 }); else { ctx.fillStyle = 'rgb(120,170,255)'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - h / 2, h * .25, h / 2, 0, 0, TAU); ctx.fill(); }
   ctx.restore(); T0(); const q = PJ(P.x, -(P.y + P.h * .5), P.z); LGF(q[0], q[1], 40 * PS(P.z), '120,170,255', .6); LGT(q[0], q[1], 160 * PS(P.z), '110,150,255', .35); }); }
 /* LA COPIA (plastificada): de pie con el calor, en volandas, volando como un disco, flotando, de tabla */
@@ -400,7 +405,7 @@ function cupPlanosAV(T) { if (CUP_PL_AV) return CUP_PL_AV; const K = AVCUP, g = 
   [K.pelea - .3, 'f_ancho'], [g + 2.7, 'f_medio'], [cr[0] - .82, 'f_cristal1'], [g + 6.0, 'f_rasga'], [g + 7.0, 'f_piloto'], [g + 7.8, 'f_fedora'], [g + 9.9, 'f_pct'], [g + 10.5, 'f_medio3'],
   [cr[1] - .62, 'f_cristal2'], [cr[1] + 1.25, 'f_suelo'], [g + 14.8, 'f_sombrero'], [cr[2] - .62, 'f_lente'], [cr[2] + 1.2, 'f_cansado'], [g + 19.0, 'f_medio4'], [cr[3] - .8, 'f_cristal3'],
   [g + 23.7, 'f_ancho2'], [g + 26.0, 'f_cerca'], [cr[4] - .7, 'f_lente2'], [cr[4] + 1.2, 'f_medio5'], [cr[5] - 1.2, 'f_cristal4'], [cr[5] + .8, 'f_medio6'], [cr[6] - .85, 'f_rompe'],
-  [T.pisa - .4, 'pisa'], [T.pisa + 1.9, 'pisa_cara'], [T.pisa + 3.8, 'pisa_ancho'], [K.farol - .1, 'farol'], [K.enciendo - .1, 'enciendo'], [K.enciendo + 1.35, 'pov_lluvia'], [K.enciendo + 2.3, 'pov_tinta'],
+  [T.pisa - .4, 'pisa'], [T.pisa + 1.9, 'pisa_cara'], [T.pisa + 3.8, 'pisa_ancho'], [K.farol - .1, 'farol'], [K.enciendo - .1, 'enciendo'], [K.enciendo + 1.35, 'pov_lluvia'],
   [K.hoysi - .1, 'hoysi'], [K.abre - .05, 'abre'], [T.pilotoSale - .1, 'salta_piloto'], [K.llama + .45, 'corre_fuego'], [K.llama + 2.2, 'red'], [K.llama + 4.5, 'barriles'],
   [K.moja, 'sale'], [K.moja + 1.1, 'empapa'], [T.moja.vuelve - .1, 'vuelve'], [K.mojado - .1, 'mojado'], [K.salta - .15, 'salto'], [K.salta + 1.65, 'llamas_r'], [K.salta + 3.45, 'llamas_c'],
   [K.arde, 'arde1'], [K.arde + 2.25, 'arde_cara'], [K.arde + 4.25, 'ramiro_mira'], [K.cuec3 - .15, 'cuec'], [K.puerta, 'puerta'], [K.puerta + .9, 'gira'], [K.contigo - .1, 'contigo'], [K.alagua - .1, 'alagua'],
@@ -419,7 +424,7 @@ function cupCamaraAV(P, t, T, PL, st) { const K = AVCUP, X = CUP_X_AV, u = P.u, 
     case 'dentro': return M(C(-210, 70, 430, 40, 120, 820, 1.9, 0, -10), C(-160, 66, 440, 80, 110, 820, 2.05, 0, -10));
     case 'mira': return M(C(300, 36, 470, 345, 40, 650, 4.4, 40, 70), C(300, 34, 480, 350, 42, 650, 4.8, 40, 70));
     case 'aparece': return M(C(330, 56, 480, 0, 60, 900, 1.75, -120, -30), C(325, 54, 488, 20, 60, 880, 1.85, -120, -30));
-    case 'f_ancho': return M(C(150, 70, 412, 254, 30, 717, 3.0, -30, 70), C(160, 66, 420, 260, 30, 717, 3.2, -30, 70));
+    case 'f_ancho': return M(C(170, 62, 440, 254, 30, 717, 3.9, -20, 70), C(176, 60, 446, 260, 30, 717, 4.2, -20, 70));
     case 'f_medio': return cupSigueAV(t, PL, 250, 4.9, 30, 0, 70);
     case 'f_cristal1': return M(C(330, 46, 470, 430, 30, 680, 3.9, 40, 50), C(334, 44, 476, 440, 30, 680, 4.3, 40, 50));
     case 'f_rasga': return C(350, 34, 520, 445, 30, 668, 5.6, 20, 60);
@@ -429,7 +434,7 @@ function cupCamaraAV(P, t, T, PL, st) { const K = AVCUP, X = CUP_X_AV, u = P.u, 
     case 'f_medio3': return cupSigueAV(t, PL, 240, 5.2, 30, 0, 60);
     case 'f_cristal2': return M(C(330, 50, 700, 480, 40, 940, 3.5, 60, 40), C(336, 48, 706, 486, 40, 940, 3.8, 60, 40));
     case 'f_suelo': return C(470, 30, 760, 490, 22, 960, 5.0, 0, 80);
-    case 'f_sombrero': return cupSigueAV(t, PL, 190, 6.2, 34, 30, 50, 10, .62);
+    case 'f_sombrero': return cupSigueAV(t, PL, 250, 5.0, 32, 0, 60);
     case 'f_lente': return M(C(236, 30, 250, 236, 40, 420, 4.8, 0, 30), C(236, 30, 262, 236, 38, 420, 5.4, 0, 30));
     case 'f_cansado': return C(229, 34, 300, 229, 34, 409, 8.6, 30, 40);
     case 'f_medio4': return cupSigueAV(t, PL, 260, 4.6, 30, 0, 60);
@@ -438,27 +443,26 @@ function cupCamaraAV(P, t, T, PL, st) { const K = AVCUP, X = CUP_X_AV, u = P.u, 
     case 'f_cerca': { const c = PL.cb(t); return C(c[0] + 10, 38, c[1] - 112, c[0], 40, c[1], 9.6, -60, 10); }
     case 'f_lente2': return M(C(330, 15, 280, 300, 30, 440, 4.2, 40, 70), C(326, 15, 290, 300, 30, 440, 4.6, 40, 70));
     case 'f_medio5': return cupSigueAV(t, PL, 240, 5.0, 30, 0, 60);
-    case 'f_cristal4': return M(C(300, 30, 720, 480, 30, 950, 4.0, 40, 30), C(306, 30, 726, 484, 30, 950, 4.3, 40, 30));
+    case 'f_cristal4': return M(C(380, 40, 700, 480, 30, 950, 4.0, 40, 30), C(384, 40, 706, 484, 30, 950, 4.3, 40, 30));
     case 'f_medio6': return cupSigueAV(t, PL, 200, 6.0, 30, 0, 60, 0, .6);
-    case 'f_rompe': return M(C(760, 40, 640, 545, 50, 915, 3.1, -160, 10), C(770, 40, 650, 545, 46, 915, 3.4, -160, 10));
+    case 'f_rompe': return M(C(720, 40, 700, 545, 50, 915, 4.6, -120, 20), C(726, 40, 708, 545, 46, 915, 5.0, -120, 20));
     case 'pisa': return M(C(400, 15, 720, 490, 30, 880, 4.4, 0, 40), C(404, 15, 728, 492, 30, 880, 4.8, 0, 40));
     case 'pisa_cara': return M(C(505, 30, 770, 506, 32, 878, 8.2, 0, 20), C(505, 30, 776, 506, 32, 878, 9.0, 0, 20));
     case 'pisa_ancho': return M(C(-100, 120, 420, 300, 60, 850, 1.95, 120, 60), C(-80, 116, 430, 300, 60, 850, 2.1, 120, 60));
     case 'farol': { const F = st.F || { x: 536, z: 846 }; return C(F.x - 70, 16, F.z - 150, F.x, 12, F.z, 4.6, -100, 120); }
     case 'enciendo': return M(C(530, 18, 770, 536, 16, 846, 8.6, -60, 60), C(530, 18, 774, 536, 16, 846, 9.4, -60, 60));
     case 'pov_lluvia': return M(C(420, 45, 760, 553, 50, 990, 3.4, 120, -20), C(424, 46, 766, 553, 50, 990, 3.8, 120, -20));
-    case 'pov_tinta': return M(C(400, 30, 905, 344, 0, 1000, 3.4, -60, 150), C(398, 30, 910, 344, 0, 1000, 3.7, -60, 150));
     case 'hoysi': return M(C(520, 36, 762, 518, 38, 880, 11.6, 40, 10), C(520, 36, 766, 518, 38, 880, 12.8, 40, 10));
     case 'abre': return C(520, 24, 770, 528, 22, 860, 6.8, 0, 40);
     case 'salta_piloto': return C(380, 30, 700, 410, 20, 920, 3.5, 0, 40);
     case 'corre_fuego': return M(C(430, 30, 760, 420, 25, 900, 4.0, 0, 60), C(432, 30, 768, 420, 25, 900, 4.4, 0, 60));
     case 'red': return M(C(-60, 140, 400, 100, 60, 900, 1.55, 0, 40), C(-40, 150, 410, 100, 60, 900, 1.65, 0, 40));
-    case 'barriles': return M(C(60, 30, 760, 200, 60, 1110, 2.1, 0, 0), C(66, 34, 770, 200, 60, 1110, 2.3, 0, 0));
+    case 'barriles': return M(C(470, 60, 760, 280, 70, 1100, 2.1, 0, 0), C(468, 62, 766, 280, 70, 1100, 2.3, 0, 0));
     case 'sale': return C(780, 50, 760, 600, 40, 980, 3.1, -100, 30);
-    case 'empapa': return M(C(652, 40, 820, 652, 35, 966, 5.6, 0, 40), C(652, 40, 826, 652, 35, 966, 6.2, 0, 40));
+    case 'empapa': return M(C(652, 40, 860, 652, 35, 966, 7.6, 0, 40), C(652, 40, 866, 652, 35, 966, 8.4, 0, 40));
     case 'vuelve': return C(380, 40, 760, 505, 35, 950, 4.4, 0, 40);
     case 'mojado': return M(C(470, 38, 830, 494, 34, 936, 6.8, 120, 30), C(472, 38, 836, 494, 34, 936, 7.6, 120, 30));
-    case 'salto': return C(400, 60, 780, 342, 40, 1010, 2.8, 0, 40);
+    case 'salto': return C(450, 60, 800, 342, 40, 1010, 2.8, 0, 40);
     case 'llamas_r': return M(C(420, 36, 920, 392, 34, 1030, 8.4, 60, 20), C(421, 36, 924, 392, 34, 1030, 9.2, 60, 20));
     case 'llamas_c': return M(C(270, 36, 920, 292, 36, 1030, 8.8, -60, 20), C(271, 36, 924, 292, 36, 1030, 9.6, -60, 20));
     case 'arde1': return M(C(342, 46, 905, 342, 34, 1030, 4.4, 0, 50), C(342, 46, 912, 342, 34, 1030, 4.8, 0, 50));
@@ -477,7 +481,7 @@ function cupCamaraAV(P, t, T, PL, st) { const K = AVCUP, X = CUP_X_AV, u = P.u, 
     case 'horno': return M(C(-50, 150, 400, 150, 120, 950, 1.45, 0, 0), C(-40, 146, 410, 150, 120, 950, 1.55, 0, 0));
     case 'ya': return M(C(300, 170, 980, 340, 210, 1088, 8.6, 0, 40), C(302, 172, 984, 340, 210, 1088, 9.4, 0, 40));
     case 'ya2': return M(C(960, 38, 880, 905, 36, 984, 8.6, -40, 20), C(958, 38, 884, 905, 36, 984, 9.4, -40, 20));
-    case 'cometa': return C(720, 120, 520, 640, 110, 1000, 1.55, 0, 0);
+    case 'cometa': return C(700, 120, 640, 640, 120, 1030, 2.4, 0, 0);
     case 'abrazo': return M(C(990, 30, 880, 962, 30, 990, 7.6, 20, 40), C(990, 28, 884, 962, 28, 990, 8.4, 20, 40));
     case 'silencio': return M(C(300, 160, -500, 500, 150, 950, .98, 0, 40), C(300, 160, -490, 500, 150, 950, 1.0, 0, 40));
     case 'estalla': return M(C(300, 160, -490, 500, 150, 950, 1.0, 0, 40), C(300, 150, -560, 500, 220, 950, .86, 0, 40));
@@ -636,7 +640,7 @@ function cupFolioAV(t, T, P) { const u = P.u, c = cupFolioTexAV(), e = t - P.a, 
 /* =========================== LA CAÍDA POR LA FACHADA, Y EL GRAN SIFÓN =========================== */
 /* cuánto han caído (cm, hacia abajo desde el borde del tejado) y dónde están → { x, y (abajo), z, sobre (encima del Gran Sifón) } */
 function cupCaidaAV(t, T) { const X = CUP_X_AV, K = AVCUP, tau = Math.max(0, t - K.caen), lnd = T.sifon.recoge, y = tau * 300 + tau * tau * 160, sal = seg(t, lnd - 1.25, lnd), xs = X.FALL_X + (2500 - X.FALL_X) * (1 - (1 - sal) * (1 - sal));
-  if (t < lnd) return { x: xs, y, z: X.FALL_Z, sobre: false }; const S = cupSifonPosAV(t, T); return { x: S.x - 200, y: -(S.yy + 246 * .99) , z: S.z - 1, sobre: true }; }
+  if (t < lnd) return { x: xs, y, z: lerp(X.FALL_Z, 1299, sm(sal)), sobre: false }; const S = cupSifonPosAV(t, T); return { x: S.x - 200, y: -(S.yy + 246 * .99) , z: S.z - 1, sobre: true }; }
 /* el Gran Sifón: sube desde abajo, se pone debajo de ellos y se los lleva → { x, yy (altura, hacia arriba), z } */
 function cupSifonPosAV(t, T) { const K = AVCUP, lnd = T.sifon.recoge, tau = lnd - K.caen, yL = tau * 300 + tau * tau * 160, yyL = -yL - 246, a = seg(t, K.sifon - 1.2, lnd), e = 1 - Math.pow(1 - a, 3), d = Math.max(0, t - lnd);
   const bota = t > lnd && t < lnd + 1.2 ? -Math.exp(-(t - lnd) * 4) * Math.sin((t - lnd) * 16) * 40 : 0; return { x: lerp(4200, 2700, e) + d * 160, yy: lerp(yyL - 2400, yyL, e) + d * 46 + bota, z: 1300 }; }
@@ -662,7 +666,7 @@ function cupCaeAV(t, T, P) { const K = AVCUP, X = CUP_X_AV, u = P.u, e = sm(u), 
   let cam; switch (P.n) {
     case 'torre_cae': cam = C(3300, -F.y - 60 + 300 * (1 - e), -1500, X.FALL_X, -F.y - 60, X.FALL_Z, 1.0 + .3 * e, -260, 60); break;
     case 'surf': cam = C(F.x + 1400, -F.y + 30, 200, F.x, -F.y + 20, X.FALL_Z, 2.6 + .5 * e, -200, 10); break;
-    case 'sifon': cam = M(C(F.x + 300, -F.y - 40, -200, F.x + 200, -F.y + 30, 1150, 1.45, 0, -150), C(F.x + 320, -F.y - 40, -160, F.x + 200, -F.y + 30, 1150, 1.6, 0, -150)); break;
+    case 'sifon': cam = M(C(F.x + 60, -F.y + 30, 900, F.x + 40, -F.y + 10, 1250, 3.2, 0, 10), C(F.x + 60, -F.y + 30, 910, F.x + 40, -F.y + 10, 1250, 3.6, 0, 10)); break;
     case 'conde': { const cx = S.x - 609, cy = S.yy - 282; cam = M(C(cx + 40, cy + 20, S.z - 260, cx - 10, cy - 10, S.z, 9.0, 0, 60), C(cx + 30, cy + 20, S.z - 250, cx - 10, cy - 10, S.z, 9.8, 0, 60)); break; }
     case 'estanque': cam = M(C(F.x + 30, -F.y + 30, F.z - 230, F.x, -F.y + 24, F.z, 6.6, 30, 30), C(F.x + 30, -F.y + 30, F.z - 220, F.x, -F.y + 24, F.z, 7.2, 30, 30)); break;
     default: cam = M(C(S.x - 1500, S.yy / 2, -9000, 1900, S.yy / 2, 1300, .095, 0, 0), C(S.x - 1300, S.yy / 2, -9600, 2000, S.yy / 2, 1300, .085, 0, 0)); }

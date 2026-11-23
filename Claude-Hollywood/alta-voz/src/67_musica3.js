@@ -114,7 +114,7 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
   const chP = []; { let t = PL.lluvia + .5, k = 0; while (t < PL.bajan - .4) { chP.push(r2(t)); t += .22 + .45 * hsh(k, 611) + .02 * k; k++; } }
   const AVPLA_ = { voz: [PL.fase2, PL.originales], blas: { q: qQ, preguntas: [[r2(PL.silencio + .35), 'sola'], [r2(do2 - 3 * qQ), 'cruel'], [r2(do3 - 3 * qQ), 'miedo'], [q4, 'calida']],
       dos: [r2(PL.silencio + .35 + 3 * qQ), do2, do3, r2(q4 + 3 * qQ)], respuestas: [[PL.consta, 'Cm'], [PL.triplicado, 'Ab'], [r2(PL.triplicado + 2.4), 'G']],
-      ecos: [[r2(PL.aviones + .2), 'Dm', 'pizz'], [r2(PL.despacio + .2), 'Bb', 'vibes'], [r2(PL.mar + .1), 'C', 'voz'], [r2(PL.torrija + .3), 'F6', 'piano']], afirma: r2(PL.afirmaE + .05) },
+      ecos: [[r2(PL.aviones + .2), 'Dm', 'pizz'], [r2(PL.despacio + .2), 'Bb', 'vibes'], [r2(PL.mar + .1), 'C', 'voz'], [r2(PL.torrija + .3), 'F6', 'piano']], afirma: r2(PL.afirmaE + .55) },
     aviones: { uno: r2(PL.avioneS + .3), cien: r2(PL.avioneS + 2.5), tresmil: PL.tresmil, fin: PL.recuerdo }, rosa: [PL.recuerdo, PL.ventana], ventana: r2(PL.ventana + .3),
     crecs: acel(r2(PL.crec + .15), r2(PL.lluvia - .1), .55, .87, .16), lluvia: PL.lluvia, chofs: chP, bajan: [PL.bajan, p0],
     pelea: { bpm: 160, q: qP, compas: cpP, a0: p0, fin: r2(p0 + 15 * cpP) }, golpes: golP, golpesK: gK, golpesCopia: golP.map(t => r2(t + .07)), rasgas: golP.map(t => r2(t + .02)),
@@ -151,9 +151,9 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
     botellas: cada(r2(C.empuja + .1), 8, .22), maquina: r2(C.maquina + .2), bobinas: [C.maquina, C.END], clics, organo: org, porque: [r2(C.porque - .1), C.nadacambie], nadacambie: C.nadacambie,
     spy: r2(C.todocambia + .1), noconsta: C.noconsta, copia3: AVCUP_.gorda.inicio, cuec3: r2(C.cuec3 + .05) };
   /* REJILLA, SOLA · 0:00 */
-  const L = AVSOL, plantas = acel(r2(L.torre + .6), r2(L.torre + 7.0), .5, .9, .16), manz = acel(r2(L.apaga + .5), r2(L.gente - .4), 1.3, .955, .75);
+  const L = AVSOL, plantas = acel(r2(L.torre + .6), r2(L.torre + 7.0), .5, .9, .16), manz = acel(r2(L.apaga + 1.2), r2(L.gente - .4), 1.25, .955, .75);
   const chis = []; for (let t = L.marquesina + .2, k = 0; t < L.ciudadE; k++) { chis.push(r2(t)); t += .35 + .9 * hsh(k, 613); }
-  const AVSOL_ = { hilo: [r2(L.A + .3), r2(L.torre + 7.0)], plantas, derrumbe: [r2(L.torre + 7.3), r2(L.tresmil + .4)], ding: palabra(L.tresmil, 'Ding'), apagaIni: r2(L.apaga - 1.5), manzanas: manz,
+  const AVSOL_ = { hilo: [r2(L.A + .3), r2(L.torre + 7.0)], plantas, derrumbe: [r2(L.torre + 7.3), r2(L.tresmil - .3)], ding: palabra(L.tresmil, 'Ding'), apagaIni: r2(L.tresmilE + .25), manzanas: manz,
     gente: [L.gente, L.sietes], puertas: cada(r2(L.gente + .4), 5, 1.3), sietes: mas(L.sietes, [.2, 1.7, 3.2]), bocinas: mas(L.sietes, [.7, 2.2, 3.7]), lluvia: [r2(L.cielo - .4), r2(L.cielo + 4.6)],
     gotas: mas(L.cielo + 4.8, [0, .7, 1.6, 2.4, 3.9, 5.1, 6.8]), acorde: r2(L.cielo + 3.0), estrellas: cada(r2(L.cielo + 3.2), 9, .52), marquesina: r2(L.marquesina + .15), chispas: chis,
     apaga: r2(L.ciudadE + .3), silencio: [r2(L.ciudadE + 2.0), L.END] };
@@ -175,7 +175,7 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
   pon('zumbido', { vestibuloS: .002, atrio: .0015, cien3: .0018, cienArde: .001 });
   pon('motor3', { siete3: .012 }); pon('escaner3', {}); pon('cinta3', {}); pon('cintaSiseo3', {}); pon('fuego3', {}); pon('llamas3', {}); pon('cascada3', { fachada: .014 });
   Object.assign(ECO_AV, { vestibuloS: .1, atrio: .14, atrioLluvia: .12 });
-  Object.assign(AGACHE_AV, { barNoche: .4, siete3: .2, calleTorre: .34, vestibuloS: .3, atrio: .17, atrioLluvia: .17, ascensor3: .4, cien3: .38, cupula: .3, tejadoFuera: .3, tejadoFuego: .34, cienArde: .42, fachada: .3, granSifon: .36, calleSola: .36, vacia: .4 });
+  Object.assign(AGACHE_AV, { barNoche: .4, siete3: .2, calleTorre: .34, vestibuloS: .3, atrio: .17, atrioLluvia: .17, ascensor3: .4, cien3: .38, cupula: .2, tejadoFuera: .3, tejadoFuego: .3, cienArde: .42, fachada: .3, granSifon: .3, calleSola: .3, vacia: .4 });
   Object.assign(CAPA_AV, { bar3: .8, conde3: .8, marcha3: .55, lina3: .9, lina3b: .9, firma: .8, thriller: .85, lenta: .9, rodean: .9, blas: .9, mayor3: .7, bossa3: .7, muzak: .55, dron3: 1, cien3: .9,
     gorda3: .7, milgrados: .75, chispas3: .8, surf3: .75, conde4: .8, hilo3: 1, ciudad: .9, estrellas: .9 }); })();
 /* ===================================================================== LOS DATOS (la melodía no se toca) ===================================================================== */
@@ -319,7 +319,7 @@ function voces3AV(E, at) { const BL = (typeof FILM !== 'undefined' && FILM.bleep
     if (d.who === 'clavija' && d.t >= AVCIE.A && d.t < AVCIE.END) for (const b of B) { b.mute = true; at(b.t, a => porAV(busAV('vozTel'), () => bleep(a, b), 'bV')); }
     else if (d.who === 'megafonia' && d.t >= AVCIE.A && d.t < AVCIE.END) for (const b of B) at(r2AV(b.t + .015), a => vozCintaAV(a, b, .55));
     else if (d.who === 'megafonia' && d.t >= K.muere1 - .01 && d.t < K.END) for (const b of B) { b.f0 = b.f0 ?? b.f; b.dur0 = b.dur0 ?? b.dur; const u = clamp((b.t - K.muere1) / (K.muere3E - K.muere1)), k = 1 - .5 * u;
-      b.f = b.f0 * k; b.dur = b.dur0 / Math.max(.45, k); at(r2AV(b.t + .01), a => vozCintaAV(a, b, .75, { cae: .08 + .22 * u })); }
+      b.vol0 = b.vol0 ?? b.vol; b.f = b.f0 * k; b.dur = b.dur0 / Math.max(.62, k); b.vol = b.vol0 * (1 - .3 * u); at(r2AV(b.t + .01), a => vozCintaAV(a, b, .5, { cae: .08 + .22 * u })); }
     else if (d.who === 'megafonia' && d.t >= L.A) for (const b of B) { b.f0 = b.f0 ?? b.f; const u = clamp((b.t - L.cierre) / (L.ciudadE - L.cierre)); b.f = b.f0 * (1 - .1 * u - .04 * Math.sin(b.t * 9));
       if (hsh(b.t * 7.7, 619) < .25 + .3 * u) at(r2AV(b.t + .02), a => chispaBateriaAV(a, .35 + .4 * u, Math.round(b.t * 10))); } } }
 /* ===================================================================== LAS PIEZAS ===================================================================== */
@@ -387,8 +387,8 @@ function thrillerAV(E, X) { const P = X.pulso, a0 = P.a0, cp = P.compas, q = P.q
   /* LOS RODEAN: el pulso de la Copia 3 (el tema de la Copia por el bus gris, con cuadros que faltan), el trémolo que crece y el golpe del final */
   const [r0, r1] = X.rodean, pr = ponAV(E, 'rodean'); temaCopia3AV(E, r0, X.golpeFinal, { v: .5, faltan: .22 }); pr(r0, x => { tremoloAV([28, 34, 40, 46], x, X.golpeFinal - r0, .6, { atk: 4, rel: .1, f: 900 }); dronAV(x, X.golpeFinal - r0 + 1, .7, { sube: 1 }); });
   pr(X.golpeFinal, x => { timbalRR(x, 1, 40); metalesAV([28, 40, 47], x, .8, 1.1, { sfz: true }); bomboAV(x, 1.2); platoAV(x, .5, 2.6); cuerdasMN([28, 40], x, 1.6, .9, { atk: .01, rel: 1.4, f: 600 }); }); }
-/* EL TEMA DE BLAS (nuevo): la pregunta cuatro veces, con cuatro armonías (sola · cruel · miedo · calida); la voz contesta con el órgano; los recuerdos, cada uno
-   un eco de la pregunta en otra voz (pizzicato · vibráfono · la voz · el coro · el piano) con el coro de los becarios con la boca cerrada; los aviones (una
+/* EL TEMA DE BLAS (nuevo): la pregunta cuatro veces, con cuatro armonías (sola · cruel · miedo · calida); la voz contesta con el órgano; los recuerdos, con el
+   coro de los becarios con la boca cerrada (y el ¿do? de la pregunta, en otra voz, al final de cada uno); los aviones (una
    flauta; cien: las cuerdas y el coro; TRES MIL: el coro entero, «aa», la pregunta en notas largas sobre fa · re menor · si♭ · do); el avión rosa (LINA_T,
    desde-rejilla/src/65_musica.js:10, en caja de música); la ventana (el trémolo en do, la pregunta sin su do) y EL FA; los ¡CREC!, una escala que sube */
 function blasTemaAV(E, X) { const B = X.blas, q = B.q, put = ponAV(E, 'blas'), NOTAS = BLAS_SV.mel, hum = () => busAV('humedo');
@@ -403,8 +403,9 @@ function blasTemaAV(E, X) { const B = X.blas, q = B.q, put = ponAV(E, 'blas'), N
   /* los recuerdos: el coro con la boca cerrada sostiene el acorde de cada uno y la pregunta vuelve en otra voz */
   { const t0 = B.dos[3], [, ch] = BLAS_ARM_AV.calida[3]; put(t0, x => coroGospelAV(ch, x, B.ecos[0][0] - t0 + .2, .5, { voc: 'mm', atk: .6, rel: .5 })); }
   B.ecos.forEach(([t0, c, voz], j) => { const [bs, ch] = BLAS_ARM_AV.eco[c], t1 = j + 1 < B.ecos.length ? B.ecos[j + 1][0] : X.aviones.uno, d = t1 - t0, qe = .42;
-    put(t0, x => { coroGospelAV(ch, x, d + .2, .55, { voc: j === 3 ? 'oo' : 'mm', atk: .5, rel: .5 }); pianoAV(bs, x, d, .45, { vel: .3 }); });
-    NOTAS.forEach((n, k) => put(t0 + .15 + k * qe, x => { const dd = k === 3 ? qe * 3 : qe * .9; if (voz === 'pizz') pizzMN(n, x, .8, .5); else if (voz === 'vibes') vibes(n, x, dd + .4, .7); else if (voz === 'voz') cantaMN(n, x, dd, .55); else { pianoAV(n, x, dd, .6, { vel: .4 }); mbox(n + 12, x, .3); } })); });
+    put(t0, x => { coroGospelAV(ch, x, d + .2, .42, { voc: j === 3 ? 'oo' : 'mm', atk: .5, rel: .5 }); pianoAV(bs, x, d, .35, { vel: .3 }); });
+    /* la pregunta, en otra voz, solo en la última sílaba de cada recuerdo (las líneas van seguidas: la melodía entera tapaba las voces bajitas) */
+    put(t1 - .5, x => { const n = NOTAS[3]; if (voz === 'pizz') pizzMN(n, x, .5, .5); else if (voz === 'vibes') vibes(n, x, .9, .45); else if (voz === 'voz') cantaMN(n, x, .6, .35); else mbox(n + 12, x, .3); }); });
   /* los aviones: uno (una flauta que sube), cien (cuerdas y coro «oo»), TRES MIL (todo: el coro «aa», timbales y la pregunta en notas largas) */
   const Av = X.aviones; [77, 81, 84, 89].forEach((n, k) => put(Av.uno + k * .45, x => lead(n, x, .5, .45, 'triangle')));
   put(Av.cien, x => { cuerdasMN([53, 57, 60, 65], x, Av.tresmil - Av.cien + .3, .7, { atk: 1.5, rel: .4 }); coroGospelAV([53, 57, 60, 65], x, Av.tresmil - Av.cien + .2, .5, { voc: 'oo', atk: 1.2 }); });
@@ -427,8 +428,8 @@ function blasTemaAV(E, X) { const B = X.blas, q = B.q, put = ponAV(E, 'blas'), N
    cuatro; tres paradas y el acorde final */
 function peleaMayorAV(E, X) { const G = X.pelea, a0 = G.a0, q = G.q, e8 = q / 2, cp = G.compas, put = ponAV(E, 'mayor3'), hum = () => busAV('humedo');
   const CHM = [[52, 56, 59], [52, 56, 59], [51, 54, 59], [49, 52, 57]], RZM = [40, 40, 47, 45], BM = [0, 0, 7, 0, 12, 0, 4, 7];
-  for (let c = -4; c < 0; c++) { const t0 = a0 + c * cp; for (let j = 0; j < 8; j++) put(t0 + j * e8, x => bajoAV(40, x, e8 * .8, .5 + .1 * (c + 4))); put(t0, x => coroGospelAV([52, 56, 59, 64], x, cp * .98, .35 + .1 * (c + 4), { voc: 'oo', atk: .4 })); }
-  put(a0 - 4 * cp, x => redobleAV(x, 4 * cp, .1, .9)); put(a0 - cp, x => platoRevesAV(x, cp, 1));
+  for (let c = -4; c < 0; c++) { const t0 = a0 + c * cp; for (let j = 0; j < 8; j++) put(t0 + j * e8, x => bajoAV(40, x, e8 * .8, .5 + .1 * (c + 4))); put(t0, x => coroGospelAV([52, 56, 59, 64], x, cp * .98, .25 + .06 * (c + 4), { voc: 'oo', atk: .4 })); }
+  put(a0 - 4 * cp, x => redobleAV(x, 4 * cp, .1, .6)); put(a0 - cp, x => platoRevesAV(x, cp, .8));
   for (let c = 0; c < 14; c++) { const t0 = a0 + c * cp, up = c >= 8 ? 1 : 0, i = c % 4, ch = CHM[i].map(n => n + up), rz = RZM[i] + up;
     for (let j = 0; j < 8; j++) { const t = t0 + j * e8; if (j === 0 || j === 4 || j === 5) put(t, x => bomboAV(x, j === 5 ? .7 : 1)); if (j === 2 || j === 6) put(t, x => { cajaAV(x, .85); if (up) palmasAV(x, 1); }); put(t, x => charlesAV(x, j % 2 ? .4 : .7));
       put(t, x => bajoAV(rz + BM[j], x, e8 * .85, .75)); }
@@ -570,7 +571,7 @@ function musPlaAV(E, at) { const X = SON_AV.AVPLA, P = AVPLA;
   blasTemaAV(E, X); at(X.aviones.uno, x => avionSndMN(x, .8)); at(X.aviones.cien, x => sonAvionesDN(x, X.aviones.fin - X.aviones.cien + 1, .8));
   at(X.ventana, x => { nicSV(x, .8); creak(x + .3, .4); }); X.crecs.forEach((t, k) => at(t, x => sonCrecDN(x, .9, k)));
   at(X.lluvia, x => sonLluviaEntraDN(x, 1.1)); X.chofs.forEach((t, k) => at(t, x => sonChofDN(x, .6 + .2 * hsh(k, 631), k + 640)));
-  at(X.bajan[0], x => sonPasosMuchosDN(x, X.bajan[1] - X.bajan[0] + 2, .8, true, 13)); at(X.bajan[0] + 1, x => sonMurmulloBecasDN(x, X.bajan[1] - X.bajan[0], .7, 140));
+  at(X.bajan[0], x => sonPasosMuchosDN(x, X.bajan[1] - X.bajan[0] + 2, .6, true, 13)); at(X.bajan[0] + 1, x => sonMurmulloBecasDN(x, X.bajan[1] - X.bajan[0], .7, 140));
   peleaMayorAV(E, X); peleaSonAV(E, { golpes: X.golpes, golpesK: X.golpesK, golpesCopia: X.golpesCopia, rasgas: X.rasgas, rasgasTipo: X.rasgasTipo, plafs: [] }, { copia: true, v: .65 });
   X.golpesBec.forEach(([t, tipo], k) => at(t, x => { if (tipo === 'caja') boxThud(x, .7); else if (tipo === 'paraguas') { whoosh(x - .15, .2, .4, 600, 2200); thump(x, .3, 230); cloth(x, .2, .4); } else { noiseHit(x, .05, { type: 'bandpass', f: 1900, q: 1.2, vol: .1 }); papelJ(x + .02, .2, .4); thump(x, .2, 300); } }));
   X.chofs2.forEach((t, k) => at(t, x => sonChofDN(x, .6, k + 680))); }
@@ -653,6 +654,10 @@ function arranque3AV() { const ac = AU.ac;
 /* lo que cambia con el tiempo (después de filmBedsAV, que ya ha puesto cada lecho según el lugar): el Escáner que sube; la cinta; el fuego; deja de llover; los
    silencios totales */
 function lechos3AV(t, n, P) { if (t < AVDIE.A - 1) return; const K = AVCUP, Ls = AVSOL, S = SON_AV;
+  /* EL AGACHE, SOSTENIDO: la música no vuelve hasta medio segundo después de la última letra (las de «bajito» se quedaban debajo de la vuelta); y los
+     efectos se apartan un poco más que en el resto de la película */
+  if (t < Ls.END && MUS_AV.duck) { const mudo = S.mudos.some(([a, b]) => t >= a && t < b), ha = hablaAV(t + .1), sigue = !ha && hablaAV(t - .5, .6);
+    if (!mudo && sigue) MUS_AV.duck.gain.setTargetAtTime(AGACHE_AV[P] ?? AGACHE_AV.def, n, .09); if (MUS_AV.duckS && (ha || sigue)) MUS_AV.duckS.gain.setTargetAtTime(.38, n, .08); }
   /* el Escáner: desde la calle se oye arriba; en la cúpula, sube con el porcentaje */
   let es = 0; if (P === 'calleTorre') es = .0025; else if (P === 'tejadoFuera') es = .003; else if (P === 'cupula') es = t < K.llama ? .004 + .004 * clamp((t - K.dentro) / (K.llama - K.dentro)) : .009;
   bedSet('escaner3', es, n, .4);
