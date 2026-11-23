@@ -614,7 +614,7 @@ function musCupAV(E, at) { const X = SON_AV.AVCUP, K = AVCUP;
   milGradosAV(E, X);
   at(X.moja.sale, x => { noiseHit(x, .15, { type: 'highpass', f: 3500, vol: .05 }); cloth(x, .3, .5); }); at(X.moja.vuelve, x => { splash(x, .7); for (let k = 0; k < 8; k++) gotaSV(x + .2 + k * .17, .3); });
   at(X.salta, x => { whoosh(x - .2, .4, .8, 400, 2200); prendeAV(x + .15, .55); }); at(X.salta3, x => whoosh(x - .2, .4, .6, 450, 2400));
-  at(X.cuec3, x => cuecSecoAV(x, .6, { p: .8, d: .32 })); at(X.puerta, x => { thump(x, .25, 130); creak(x + .1, .4); });
+  at(X.cuec3, x => cuecSecoAV(x, .6, { p: .8, d: .32 })); at(X.puerta, x => { thump(x, .18, 130); creak(x + .1, .3); });   /* el pico de la película (0,78–0,90 según el ruido): un poco más bajo */
   for (let t = X.calor[0], k = 0; t < X.calor[1]; k++) { const tt = t; at(tt, x => nicSV(x, .45, .9 + .2 * hsh(k, 641))); t += .5 + .5 * hsh(k, 643); }
   at(X.plaf, x => zambullidaAV(x, 1)); at(X.cierra, x => { noiseHit(x, .03, { type: 'bandpass', f: 2400, q: 3, vol: .06 }); thump(x, .15, 280); tone(3200, x, .3, .006, 'sine'); });
   /* después del silencio: la explosión; la flor de chispas (una lluvia de notas que caen) y el acorde que queda */
