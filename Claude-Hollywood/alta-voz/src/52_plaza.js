@@ -5,19 +5,22 @@
      flote PLANA COMO UNA TABLA y rema con las esquinas hasta él · se endereza (tac) en el agua para hablar · el vaso del clavel, intacto · la
      orden, con la voz de la megafonía metida en la suya · «...La otra yo.» · Ramiro mira hacia Rejilla: en el horizonte, sobre la Torre, una
      raya de luz blanca se enciende y empieza a moverse por el cielo · «...Son las ocho.»
-   scenePlazaAV (AVPLZ): la Plaza Mayor a las ocho (plazaMQ, con el reloj de la torre a las 8:00). La gente a lo suyo (Teo llega corriendo, Rosa
+   scenePlazaAV (AVPLZ): la Plaza Mayor a las ocho (plazaMQ, con el reloj a las 8:00 y la luz de las ocho: sol bajo y dorado, sombras largas,
+     rayos y neblina; plaLuzOchoAV). La gente a lo suyo (Teo llega corriendo, Rosa
      con el pan, Pipa a saltitos) hasta que LA LUZ barre la plaza (hazCieloDN) y se quedan quietos · caen folios y DE ELLOS NACEN VECINOS GRISES
      (grisDN): el Severino gris, en el pretil, al lado del de verdad: «Ustedes no constan» · los grises empujan a los de verdad a sus cajas de ARCHIVO
      (Teo, Lina, Fermín, Próspero; Rosa, en la suya junto a la parada; Pipa se les escapa detrás del banco del siete) · EL CAMIÓN entra marcha
      atrás y les tiran las cajas encima (a Próspero no le cabe la chistera: asoma y salta la tapa) · CORTE AL MUELLE: el Capitán Niebla toca todo lo
-     que robó (nieblaAlarmaAV) · las ondas y los DIN-DON llegan a la plaza; los grises tiemblan · Beige, con el megáfono de cono · DON CAUDAL abre
-     su puerta delante del quiosco y los vecinos entran en fila, por orden alfabético · Ramiro y la Copia llegan corriendo y pegan a la vez: GOLPE
-     DOBLE (peleaDN con `copia:`, en las negras de SON_AV.AVPLZ.golpes) · «¿Me copias?» «Lo que hace él.» · la pelea grande (los grises acaban
-     hechos bolas de papel) · una Carmen gris descubre a Pipa: corre hasta Ramiro · la regadera de la parada: ¡CHOF! «...Esta sí.» · la Copia
+     que robó (nieblaAlarmaAV) · las ondas y los DIN-DON llegan a la plaza; los grises tiemblan · TODO ALMAGRE sale de las calles y se junta por
+     letras con carteles de cartón («A», «B», «C», «D-L», «M-Z»); Beige canta las letras con el megáfono · DON CAUDAL abre su puerta delante del
+     quiosco y entran en tropel ordenado · Ramiro y la Copia llegan corriendo y pegan a la vez: GOLPE DOBLE · LA PELEA, CON LA REGLA DEL PAPEL
+     (peleaDN con `copia:`, en los golpes de SON_AV.AVPLZ): ocho golpes distintos (canto o puño, voladora, giro, aletazo doble, cabezazo, barrido
+     de pata, la fedora bumerán, agarra y rasga), nunca dos iguales seguidos; cada golpe RASGA (¡RAS!: el trozo sale volando, kitRasAV de K) y el
+     gris cae de uno o de dos (SON_AV.AVPLZ.cae); el gag: uno se queda con un trozo de sí mismo en la mano («?») · una Carmen gris descubre a Pipa: corre hasta Ramiro · la regadera de la parada: ¡CHOF! «...Esta sí.» · la Copia
      bajo el chorro de la fuente: «Esta no.» · dos becarios grises cogen la caja de Rosa y PIPA SE METE DE UN SALTO CON ELLA (no la deja sola);
      la tiran al camión; a Ramiro lo sujetan dos grises · «¡Ramiro!» · se los quita de dos patadas; el camión arranca (los becarios, encima) ·
      corre y no llega · «...Con Rosa, no.» · EL BARÓN (en su poste, junto a la fuente): delante, nada (silencio); se da la vuelta y ¡FUUUSH! ·
-     vuela con la gabardina hinchada como una vela (ramiroVuelaAV), por encima de los tejados · el arco vuelve: más grises, que rodean a la Copia
+     vuela con la gabardina hecha vela (ramiroVuelaAV) por encima de los tejados de Almagre, detrás del camión, que se va por la carretera · el arco vuelve: más grises, que rodean a la Copia
      (Severino abre el paraguas: llueven folios) · EL RECUERDO del León del Caño (leonRecuerdoAV) · la llave de paso (llavePasoAV, la vuelta
      entera) · LA FUENTE A TOPE (fuenteTopeDN) barre la plaza y los grises se deshacen en cadena, en los ¡CHOF! de SON_AV.AVPLZ.chofs · Severino,
      empapado · «...Lo sabía él.»
@@ -65,7 +68,7 @@ function plaCopiaAV(put_, t, x, z, o = {}) { if (typeof copiaMT === 'function') 
    otro lado (detrás de los sauces, delante del arco: el camión va de izquierda a derecha) · TORRE: Rejilla en el horizonte (x, z, alto en cm) */
 const EST_AV = { RAM: [3200, 900], COP: [3075, 906], CAE: [3420, 1380], ROAD: 2290, VCAM: 300, Y_FLOTA: -16, Y_DUERME: -24, ROT: .72, Y_COPIA: -26,
   TORRE: { x: 3000 + 3000, z: 200000, h: 30000 },
-  CAM: { gen: [3000, 1100, 1.0, -150, 30, 300, -150], ram: [3195, 900, 5.6, 4, 140, 500, -55], camion: [3060, 2290, .58, -160, 70, 300, -175], plof: [3560, 1750, 1.45, -70, 60, 420, -140],
+  CAM: { gen: [3000, 1100, 1.0, -150, 30, 300, -150], ram: [3195, 900, 5.6, 4, 140, 500, -55], camion: [3060, 2290, .58, -160, 70, 300, -175], salto: [3560, 2200, 1.7, -110, 110, 700, -150], plof: [3420, 1380, 3.0, -20, 100, 700, -100],
     dos: [3138, 903, 4.4, -6, 120, 500, -55], ramC: [3205, 900, 8.2, -8, 150, 560, -45], copC: [3070, 906, 8.2, -8, 240, 560, -45], vaso: [3092, 906, 13, -14, 90, 600, -42],
     mira: [3150, 903, 5.4, -10, 330, 560, -38], raya: [3000, 2380, 1.2, -260, 10, 300, -170], fin: [3100, 1000, 1.6, -60, 120, 300, -120] } };
 let EST_T_AV = null;
@@ -79,7 +82,7 @@ function estCamionPosAV(t) { const S = AVEST, v = EST_AV.VCAM, t0 = estTiemposAV
 function estCamionAV(put_, t, T) { const [x, rec] = estCamionPosAV(t), z = EST_AV.ROAD; if (x < 400 || x > 6800) return null;
   const sal = t < T.salta + .1, items = (p2, t2, R) => { if (!sal) return; const q = R.en(R.u0 + 30, -20), u = seg(t, T.salta - .9, T.salta - .3);
     /* la Copia: una esquina asoma entre las cajas, se pone de pie en el canto de atrás y salta */
-    if (u > 0) plaCopiaAV(p2, t, q[0] - 6, q[2] - 2, { y: q[1] - 40 * (1 - sm(u)), flip: true, a: clamp(u * 3), shadow: false, clavel: 0 }); };
+    if (u > 0) { const q2 = R.en(R.u0 + 4, -70); plaCopiaAV(p2, t, q2[0] - 6, q2[2] - 6, { y: q2[1] + 54 * sm(u), flip: true, a: clamp(u * 3), shadow: false, clavel: 0 }); } };
   const o = { put_, anda: EST_AV.VCAM, recorrido: rec, cajas: undefined, rosa: false, items, tarjetas: false };
   if (typeof camionDestruAV === 'function') camionDestruAV(t, x, z, o); else if (typeof camionDN === 'function') camionDN(t, x, z, o);
   return [x, z]; }
@@ -106,7 +109,7 @@ function estPaladaAV(t, T) { const L = Array.isArray(T.paladas) ? T.paladas : nu
 function estCopiaAV(put_, t, T, enAgua, camPos) { const Q = EST_AV, [cx, cz] = Q.COP, [kx, kz] = Q.CAE;
   if (t < T.salta) return null;
   if (t < T.plof) { /* el salto: desde la trasera del camión (en el instante del salto) en parábola hasta el agua, girando */
-    const [x0] = estCamionPosAV(T.salta), A = [x0 - 380, 170, Q.ROAD], u = seg(t, T.salta, T.plof), x = lerp(A[0], kx, u), z = lerp(A[2], kz, u), y = lerp(A[1], 0, u) + 4 * u * (1 - u) * 260;
+    const [x0] = estCamionPosAV(T.salta), A = [x0 - 330, 172, Q.ROAD - 76], u = seg(t, T.salta, T.plof), x = lerp(A[0], kx, u), z = lerp(A[2], kz, u), y = lerp(A[1], 0, u) + 4 * u * (1 - u) * 120;
     plaCopiaAV(put_, t, x, z, { y, rot: u * 5.5, flip: true, shadow: false, clavel: 0 }); return [x, y + 50, z]; }
   const ondas = []; const e = t - T.plof;
   if (e < .5) return [kx, 0, kz];
@@ -146,7 +149,7 @@ function estRayaAV(t, T, hz) { const R = EST_AV.TORRE, z = R.z; if (t < T.encien
   ctx.restore(); T0(); }
 function sceneEstanqueAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = AVEST, T = estTiemposAV(), Q = EST_AV;
   const C = { ...Q.CAM, rema: tt => { const u = sm(seg(tt, T.plof + .5, T.llega)); return cEnc(lerp(3380, 3150, u), lerp(1330, 960, u), lerp(2.6, 3.6, u), -6, 120, lerp(560, 420, u), -70); } };
-  const P = plaCorteAV(t, [[S.A, 'gen', 1.06], [S.flota + 3.3, 'ram', 1.04], [S.camion, 'camion', 1.02], [T.salta - 1.1, 'plof', 1.03], [T.plof + .45, 'ram', 1.02], [T.plof + 1.6, 'rema', 1],
+  const P = plaCorteAV(t, [[S.A, 'gen', 1.06], [S.flota + 3.3, 'ram', 1.04], [S.camion, 'camion', 1.02], [T.salta - 1.3, 'salto', 1.03], [T.plof - .12, 'plof', 1.03], [T.plof + .55, 'ram', 1.02], [T.plof + 1.6, 'rema', 1],
     [S.lagos - .15, 'dos', 1.03], [S.vaso - .1, 'vaso', 1.04], [S.aqui - .12, 'ramC', 1.02], [S.firmada - .12, 'copC', 1.04], [S.fase3 - .12, 'dos', 1.02], [S.quien - .12, 'ramC', 1.02],
     [S.yo - .12, 'copC', 1.02], [S.tu - .12, 'ramC', 1.0], [S.otrayo - .12, 'copC', 1.04], [S.mira - .1, 'mira', 1.03], [S.raya - .1, 'raya', 1.04], [S.ocho - .15, 'ramC', 1.03], [S.ochoE + .2, 'fin', 1.04]]);
   camSet(plaCamAV(t, P, C)); fill('#a8b4bc');
@@ -187,7 +190,7 @@ function sceneEstanqueAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
    parada, junto al banco · BANCO: debajo se esconde Pipa · CHORRO / CF: el chorro de la fuente y la Copia debajo · LLAVE: la llave de paso
    delante del pilón (LLC: donde se agacha la Copia) · RF: Ramiro en la pelea (la Copia, DCOPIA cm a su izquierda: espalda con espalda) · ROSACAJA:
    la caja de Rosa en el suelo (la guardan dos becarios grises) · CAJAS: las de los principales ([x, z, etiqueta, quién, u y w en el camión]) */
-const PLA_AV = { SEV: [-130, 780, 50], SEVG: [80, 780, 50], POSTE: [470, 610], RB: [575, 612], CAUDAL: [-1660, 930], BEIGE: [-1930, 570], CARRITO: [-2230, 860],
+const PLA_AV = { SEV: [-130, 780, 50], SEVG: [80, 780, 50], POSTE: [470, 610], RB: [575, 612], CAUDAL: [-1660, 930], BEIGE: [-1520, 600], CARRITO: [-1980, 860],
   CAMION: [1720, 900], REG: [1196, 0, 598], BANCO: [1300, 566], CHORRO: [30, 150, 935], CF: [212, 752], LLAVE: [-205, 0, 772], LLC: [-247, 760],
   RF: [880, 700], ROSACAJA: [1480, 742], DCOPIA: 92, VCAM: 520, R0: [-900, 700],
   CAJAS: [[1010, 742, 'TEO CAZORLA (ORIGINAL)', 'teo', -250, 40], [1130, 760, 'LINA · 47 (ORIGINAL)', 'linaI', -180, 46], [1250, 742, 'FERMÍN ARRIETA (ORIGINAL)', 'fermin', -110, 44],
@@ -202,6 +205,9 @@ const PLA_AV = { SEV: [-130, 780, 50], SEVG: [80, 780, 50], POSTE: [470, 610], R
   /* el orden alfabético de la evacuación (los que entran en Caudal) */
   ALFA: ['anselmo', 'carmen', 'clemencia', 'hortensia', 'ines', 'lucia', 'mateo', 'tito'] };
 let PLA_T_AV = null;
+/* la luz barre la plaza de izquierda a derecha, anclada al mundo (para que no salte entre planos): de x HAZX[0] a HAZX[1] en el tiempo de haz */
+const PLA_HAZX_AV = [-2600, 3200];
+const plaLuzPasaAV = (x, hz) => lerp(hz[0], hz[1], clamp((x - PLA_HAZX_AV[0]) / (PLA_HAZX_AV[1] - PLA_HAZX_AV[0])));
 /* LOS INSTANTES (SON_AV.AVPLZ con guarda; si no, las cuentas): haz1/haz2 (las dos pasadas de la luz), folios1/folios2, camion (el camión llega
    marcha atrás: llega), carga (cada caja que sube), niebla (se ilumina), ondas (el sonido llega a la plaza), caudal (abre), golpes (la pelea:
    negras), chof (la regadera), rosa (la caja de Rosa: la cogen, sube), arranca, fush, gira (la llave: de, a), abre (la fuente) */
@@ -217,25 +223,43 @@ function plaTiemposAV() { if (PLA_T_AV) return PLA_T_AV; const S = AVPLZ, r2 = p
   T.mete = [cj[0], cj[1], cj[2], cj[3]]; T.carga = [cg[0], r2(cg[0] + .12), cg[1], r2(cg[1] + .12)];
   T.rosaMete = cj[4] ?? r2(S.empujan + 5.1); T.pipaHuye = r2(S.empujan + 2.4); T.pipaSale = r2(S.carmen + .35); T.rosaCoge = G('cajaRosa', r2(S.cajaRosa + .4)) - .15; T.pipaSalta = r2(S.cajaRosa + 1.25); T.rosaSube = r2(S.cajaRosa + 2.3);
   /* la evacuación: uno cada .55 s */
-  const en = G('entran', [r2(S.caudal + 1.4), r2(S.pelea + 1.5)]); T.entra = PLA_AV.ALFA.map((id, i, L) => r2(lerp(en[0] + .3, en[1], i / (L.length - 1)))); T.cierraCaudal = r2(S.pelea2 + 2.0);
+  const en = G('entran', [r2(S.caudal + 1.4), r2(S.pelea + 1.5)]); T.entran = en; T.entra = [r2(en[0] + .2)]; T.cierraCaudal = r2(S.pelea2 + 2.0);
   /* LA PELEA: los golpes de la música (SON_AV.AVPLZ.golpes, en negras) o la rejilla de negras; se reparten en la del golpe doble y la grande */
   const gDef1 = [0, 2, 5, 7, 10, 12, 15].map(k => r2(S.paf + .38 + k * q)), gDef2 = [0, 2, 4, 7, 9, 12, 14, 17, 19, 22, 24, 27, 30].map(k => r2(S.pelea2 + .32 + k * q));
   let gol = G('golpes', null); if (!Array.isArray(gol)) gol = null; else gol = gol.map(v => typeof v === 'number' ? v : v && v.t).filter(v => Number.isFinite(v));
   const g1 = gol ? gol.filter(v => v >= S.paf && v < S.copias - .4) : [], g2 = gol ? gol.filter(v => v >= S.pelea2 && v < S.carmen - .5) : [];
   T.g1 = g1.length >= 4 ? g1 : gDef1; T.g2 = g2.length >= 6 ? g2 : gDef2;
   const kk = G('golpesK', null); T.k = Array.isArray(kk) && gol && kk.length >= gol.length ? kk : null; T.gol = gol;
+  const ca = G('cae', null); T.cae = Array.isArray(ca) && gol && ca.length >= gol.length ? ca : null; T.fedora = G('fedora', null); T.rasTipo = G('rasgasTipo', null);
   return PLA_T_AV = T; }
 /* el reloj de la torre a la hora de verdad (plazaMQ empieza a las diez): se le cambia la hora a barHoraMQ solo mientras pinta */
 function plaPlazaAV(t, o) { const H0 = typeof barHoraMQ === 'function' ? barHoraMQ : null, hr = o.reloj; let R = null;
-  if (H0 && hr != null) barHoraMQ = h => ({ ...H0(h), hora: hr });
+  /* las ocho: el sol bajo (sombras largas, hacia la izquierda), la luz dorada */
+  if (H0 && hr != null) barHoraMQ = h => { const R = H0(h); return { ...R, hora: hr, sombra: [-3.1, .95, .36], tono: [255, 230, 192], vig: .44 }; };
   try { R = typeof plazaMQ === 'function' ? plazaMQ(t, o) : null; } finally { if (H0) barHoraMQ = H0; }
   if (!R) { fill('#8aa4c0'); if (typeof drawPlaza === 'function') drawPlaza(t, { ren: 1, hour: hr ?? 8, items: o.items, fx: o.fx }); }
   return R; }
+/* LA LUZ DE LAS OCHO, encima de lo que pinte plazaMQ (que no tiene esa hora): el sol bajo y dorado que entra por la derecha en diagonal, unos rayos
+   muy suaves y la neblina lechosa de la mañana en lo lejano. k: cuánto (menos en los planos cortos, para no velar las caras) */
+function plaLuzOchoAV(t, k = 1) { if (k <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen';
+  const g = ctx.createRadialGradient(W * 1.08, H * .02, 0, W * 1.08, H * .02, H * 1.5); g.addColorStop(0, `rgba(255,212,146,${.46 * k})`); g.addColorStop(.42, `rgba(255,198,138,${.17 * k})`); g.addColorStop(1, 'rgba(255,196,136,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 5; i++) { const x0 = W * (1.15 - i * .22 + .03 * Math.sin(t * .3 + i)), w = W * (.05 + .03 * hsh(i, 3)), al = (.035 + .02 * hsh(i, 4)) * k * (.85 + .15 * Math.sin(t * .7 + i * 2));
+    ctx.fillStyle = `rgba(255,222,170,${al})`; ctx.beginPath(); ctx.moveTo(x0, -10); ctx.lineTo(x0 + w, -10); ctx.lineTo(x0 + w - W * .55, H + 10); ctx.lineTo(x0 - W * .55, H + 10); ctx.closePath(); ctx.fill(); }
+  ctx.globalCompositeOperation = 'source-over'; const h = ctx.createLinearGradient(0, 0, 0, H); h.addColorStop(0, `rgba(248,230,204,${.17 * k})`); h.addColorStop(.45, `rgba(248,230,204,${.09 * k})`); h.addColorStop(.75, 'rgba(248,230,204,0)');
+  ctx.fillStyle = h; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
 LOAD_AV.push(['Llenando el carrito de helados de Beige…', () => { if (typeof NX !== 'undefined' && !NX.cart && typeof paintCart === 'function') NX.cart = paintCart(); }]);
 /* ---------- quién empuja a quién (los grises de GRIS1): [índice en GRIS1, índice en VEC (el de verdad), índice de caja (−1: la de Rosa; −2: Pipa, que se escapa)] ---------- */
 const PLA_EMP_AV = [[2, 1, 0], [8, 2, 1], [5, 3, 2], [9, 4, 3], [11, 0, -1], [4, 5, -2]];
-/* las víctimas de la pelea que salen de GRIS1 (los demás nacen de un folio junto a la pelea): [golpe, lado ('a' Ramiro | 'b' la Copia), índice] */
+/* las víctimas de la pelea que salen de GRIS1 (los demás nacen de un folio junto a la pelea): [víctima (n.º), lado ('a' Ramiro | 'b' la Copia), índice] */
 const PLA_VIC1_AV = [[0, 'a', 2], [0, 'b', 0], [1, 'a', 8], [1, 'b', 10], [2, 'a', 5], [2, 'b', 1], [3, 'a', 9], [3, 'b', 4], [4, 'a', 11], [4, 'b', 7]];
+/* los golpes nuevos de la regla del papel, en el kit de peleas (las claves llevan «pla» para no pisar las de nadie): aletazo doble, cabezazo,
+   barrido de pata, la fedora bumerán (no arremete: le da el sombrero) y agarra y rasga */
+if (typeof PEL_DN !== 'undefined' && PEL_DN.TIPOS) Object.assign(PEL_DN.TIPOS, {
+  plaAletazo: { ant: .20, g1: .08, g2: .18, rec: .26, pA: 'flap', pG: 'flap2', pR: 'guard', alc: 40, modo: 'canto', ono: '¡FLAP-FLAP!', lejos: 110, alto: 30, vueltas: 1 },
+  plaCabezazo: { ant: .26, g1: .12, g2: .14, rec: .30, pA: 'crouch', pG: 'tuck', pR: 'guard', alc: 30, modo: 'patada', ono: '¡TOC!', lejos: 120, alto: 34, vueltas: 1 },
+  plaBarrido: { ant: .22, g1: .10, g2: .18, rec: .30, pA: 'crouch', pG: 'horse', pR: 'guard', alc: 44, modo: 'giro', ono: '¡ZASCA!', lejos: 60, alto: 16, vueltas: 1 },
+  plaFedora: { ant: .30, g1: .05, g2: .30, rec: .30, pA: 'chopUp', pG: 'chopDn', pR: 'guard', alc: 260, modo: 'canto', ono: '¡PONK!', lejos: 100, alto: 28, vueltas: 1 },
+  plaRasga: { ant: .24, g1: .08, g2: .22, rec: .30, pA: 'reach', pG: 'chopDn', pR: 'guard', alc: 34, modo: 'canto', ono: '¡RAAS!', lejos: 70, alto: 20, vueltas: 0 } });
 const PLA_IDS_AV = ['teo', 'valeria', 'severino', 'carmen', 'anselmo', 'mateo', 'lucia', 'nora', 'ines', 'ivan', 'tito', 'rosa'];
 const plaIdAV = id => ELENCO[id] ? id : 'teo';
 /* EL PLAN (una vez): por dónde van Ramiro y la Copia, los golpes y las víctimas, y lo que hace cada gris de GRIS1 */
@@ -253,29 +277,40 @@ function plaPlanAV() { if (PLA_P_AV) return PLA_P_AV; const S = AVPLZ, T = plaTi
   /* ----- LA COPIA: entra a tacs rápidos detrás de él · espalda con espalda · se va al caño · bajo el chorro · se queda junto a la fuente ----- */
   const KC = [[r2(S.pelea - .2), Q.R0[0] - 300, rz], [r2(S.pelea + .5), Q.R0[0] - 120, rz], [r2(S.paf - .2), rx0 - d, rz], [r2(S.carmen + .2), rx0 - d, rz], [r2(S.cano - .25), Q.CF[0], Q.CF[1]]];
   const C = t => plaClavesAV(KC, t);
-  /* ----- LOS GOLPES ----- */
-  const V = {}, golpes = [], off = { voladora: 108, giro: 86, patada: 82, puno: 72, canto: 70, empujon: 70 };
-  const tipos1 = ['voladora', 'patada', 'puno', 'giro', 'patada', 'canto', 'voladora'], tipos2 = ['patada', 'puno', 'voladora', 'canto', 'giro', 'patada', 'puno', 'voladora', 'patada', 'giro', 'canto', 'puno', 'voladora', 'patada', 'giro', 'voladora'];
-  const onos = { voladora: '¡ZAS!', giro: '¡PLAF!', patada: '¡PAF!', puno: '¡PAF!', canto: '¡ZAS!' };
-  const de1 = {}; for (const [g, lado, i] of PLA_VIC1_AV) de1[lado + g] = i;
-  const tipoK = (t, def, i) => { if (!T.k || !T.gol) return def; const j = T.gol.indexOf(t); if (j < 0) return def; const k = T.k[j]; return k === 1 ? 'voladora' : k === 2 ? 'giro' : i % 2 ? 'patada' : 'puno'; };
-  const lista = T.g1.map((t, i) => ({ t, tipo: tipoK(t, tipos1[i % tipos1.length], i), i, fase: 1 })).concat(T.g2.map((t, i) => ({ t, tipo: tipoK(t, tipos2[i % tipos2.length], i), i: i + T.g1.length, fase: 2 })));
-  lista.forEach(({ t, tipo, i, fase }) => {
-    const [rx] = R(t), [cx] = C(t), dtC = fase === 1 ? .04 : .07, ia = 'a' + i, ib = 'b' + i, zA = rz + (i % 2 ? -8 : 7), zB = rz + (i % 2 ? 6 : -6);
-    const tA = [rx + off[tipo], zA], tB = [cx - off[tipo] - (tipo === 'voladora' ? 10 : 0), zB];
-    for (const [id, tg, lado] of [[ia, tA, 'a'], [ib, tB, 'b']]) { const g1 = de1[lado + i]; let src = null;
-      if (g1 != null) { const G = Q.GRIS1[g1]; src = PLA_EMP_AV.find(e => e[0] === g1) ? null : [G[1], G[3], G[2]]; V[id] = { vec: plaIdAV(G[0]), sp: tg, t, de: src, g1, ap: [r2(t - 1.5), r2(t - .38)] }; }
-      else V[id] = { vec: plaIdAV(PLA_IDS_AV[(i * 2 + (lado === 'a' ? 0 : 1)) % PLA_IDS_AV.length]), sp: tg, t, nace: r2(t - 1.6), ap: [r2(t - 1.6), r2(t - .4)] }; }
-    golpes.push({ t, quien: 'ramiro', a: ia, tipo, ono: onos[tipo], copia: ib, dtCopia: dtC, ...(i % 4 === 3 ? { final: 'blanco' } : {}) }); });
+  /* ----- LOS GOLPES · LA REGLA DEL PAPEL: cada golpe de Ramiro RASGA (y el de la Copia, a la vez); el gris cae de uno o de dos (SON_AV.AVPLZ.cae:
+     tras un golpe que no tumba, el siguiente va al mismo gris); ocho tipos, nunca dos iguales seguidos (golpesK) ----- */
+  const V = {}, golpes = [], fedoras = [], off = { voladora: 108, giro: 86, puno: 72, canto: 70, empujon: 70, plaAletazo: 64, plaCabezazo: 58, plaBarrido: 74, plaFedora: 160, plaRasga: 48 };
+  const onos = { voladora: '¡ZAS!', giro: '¡PLAF!', puno: '¡PAF!', canto: '¡PAF!', plaAletazo: '¡FLAP-FLAP!', plaCabezazo: '¡TOC!', plaBarrido: '¡ZASCA!', plaFedora: '¡PONK!', plaRasga: '¡RAAS!' };
+  const kDef = [0, 3, 1, 4, 5, 7, 2, 6], caeDef = [1, 0, 1, 1, 0, 1, 1, 0, 1], todos = T.g1.concat(T.g2);
+  const kDe = j => { const i = T.gol ? T.gol.indexOf(todos[j]) : -1, k = T.k && i >= 0 ? T.k[i] : null; return Number.isFinite(k) ? k : kDef[j % 8]; };
+  const caeDe = j => { const i = T.gol ? T.gol.indexOf(todos[j]) : -1, c = T.cae && i >= 0 ? T.cae[i] : null; return c != null ? !!c : !!caeDef[j % 9]; };
+  const tipoDe = (k, j) => k === 0 ? (j % 2 ? 'puno' : 'canto') : ['canto', 'voladora', 'giro', 'plaAletazo', 'plaCabezazo', 'plaBarrido', 'plaFedora', 'plaRasga'][k] || 'canto';
+  /* la Copia no lleva fedora de verdad (la suya es impresa) ni puede agarrar: en esos dos, un canto con la esquina */
+  const tipoCopiaDe = tp => tp === 'plaFedora' ? 'empujon' : tp === 'plaRasga' ? 'canto' : tp;
+  const de1 = {}; for (const [n, lado, gi] of PLA_VIC1_AV) de1[lado + n] = gi;
+  let v = -1, prevCae = true;
+  todos.forEach((t, j) => { const fase = j < T.g1.length ? 1 : 2, k = kDe(j), cae = caeDe(j), tipo = tipoDe(k, j), tc = tipoCopiaDe(tipo), dtC = .07;
+    if (prevCae) { v++; const [rx] = R(t), [cx] = C(t + dtC), zA = rz + (v % 2 ? -8 : 7), zB = rz + (v % 2 ? 6 : -6), tA = [rx + (off[tipo] ?? 80), zA], tB = [cx - (off[tc] ?? 80) - (tc === 'voladora' ? 10 : 0), zB];
+      for (const [id, tg, lado] of [['a' + v, tA, 'a'], ['b' + v, tB, 'b']]) { const g1 = de1[lado + v];
+        if (g1 != null) { const G = Q.GRIS1[g1], src = PLA_EMP_AV.find(e => e[0] === g1) ? null : [G[1], G[3], G[2]]; V[id] = { vec: plaIdAV(G[0]), sp: tg, t, de: src, g1, ap: [r2(t - 1.5), r2(t - .38)], hits: [], n: v }; }
+        else V[id] = { vec: plaIdAV(PLA_IDS_AV[(v * 2 + (lado === 'a' ? 0 : 1)) % PLA_IDS_AV.length]), sp: tg, t, nace: r2(t - 1.6), ap: [r2(t - 1.6), r2(t - .4)], hits: [], n: v }; } }
+    const ia = 'a' + v, ib = 'b' + v; V[ia].hits.push(r2(t + .02)); V[ib].hits.push(r2(t + dtC + .02));
+    const fin = v % 4 === 3 ? 'blanco' : 'arruga', L = { voladora: 150, giro: 140, plaBarrido: 60, plaCabezazo: 120, plaAletazo: 110, plaFedora: 100, plaRasga: 70 }[tipo] ?? 100;
+    golpes.push({ t, quien: 'ramiro', a: ia, tipo, ono: onos[tipo], copia: ib, tipoCopia: tc, dtCopia: dtC, cae, caeCopia: cae, lejosCopia: 100, k,
+      ...(cae ? { dur: .23, lejos: L, alto: tipo === 'plaBarrido' ? 16 : 28, final: fin } : { empuje: 24 }) });
+    if (k === 6) { const F = Array.isArray(T.fedora) ? T.fedora.find(f => Math.abs(f[1] - t) < .05) : null; fedoras.push({ sale: F ? F[0] : r2(t - 1.5 * T.q), t, vuelve: F ? F[2] : r2(t + 1.5 * T.q), a: ia }); }
+    prevCae = cae; });
+  /* EL GAG: el primer gris que aguanta un golpe se queda con el trozo de sí mismo en la mano, lo mira («?») y entonces le llega el segundo */
+  { const g = Object.values(V).find(q => q.hits.length >= 2 && q.n >= 7 && q.hits[1] - q.hits[0] > .6); if (g) g.trozo = g.hits[0]; }
   /* los grises que empujan: después de meter a su original se quedan junto a la caja; los que son víctima salen de ahí */
   const emp = {}; PLA_EMP_AV.forEach(([g, v, c], j) => { emp[g] = { v, c, j }; });
   for (const id in V) { const Vv = V[id]; if (Vv.g1 == null || Vv.de) continue; const e = emp[Vv.g1]; Vv.de = plaGrisRestoAV(e, T); }
   /* LOS DOS QUE SUJETAN A RAMIRO (cajaRosa): nacen a sus lados y él se los quita de dos patadas al gritar Rosa */
   const [hx, hz] = R(S.cajaRosa + .2), k1 = r2(S.ramiroE + .1), k2 = r2(k1 + .5);
-  V.h1 = { vec: 'valeria', sp: [hx + 44, hz + 4], t: k1, nace: r2(S.cajaRosa - .2), ap: [S.cajaRosa - .2, S.cajaRosa - .1], agarra: 1 }; V.h2 = { vec: 'teo', sp: [hx - 50, hz - 4], t: k2, nace: r2(S.cajaRosa), ap: [S.cajaRosa, S.cajaRosa + .1], agarra: -1 };
-  golpes.push({ t: k1, quien: 'ramiro', a: 'h1', tipo: 'patada', ono: '¡PAF!' }, { t: k2, quien: 'ramiro', a: 'h2', tipo: 'giro', ono: '¡PLAF!', final: 'blanco' });
+  V.h1 = { vec: 'valeria', sp: [hx + 44, hz + 4], t: k1, nace: r2(S.cajaRosa - .2), ap: [S.cajaRosa - .2, S.cajaRosa - .1], agarra: 1, hits: [r2(k1 + .02)] }; V.h2 = { vec: 'teo', sp: [hx - 50, hz - 4], t: k2, nace: r2(S.cajaRosa), ap: [S.cajaRosa, S.cajaRosa + .1], agarra: -1, hits: [r2(k2 + .02)] };
+  golpes.push({ t: k1, quien: 'ramiro', a: 'h1', tipo: 'plaAletazo', ono: '¡FLAP-FLAP!', dur: .25, lejos: 110 }, { t: k2, quien: 'ramiro', a: 'h2', tipo: 'plaBarrido', ono: '¡ZASCA!', final: 'blanco', dur: .23, lejos: 60, alto: 16 });
   golpes.sort((a, b) => a.t - b.t);
-  return PLA_P_AV = { R, C, corriendo, V, golpes, tCorre, tPara, xPara }; }
+  return PLA_P_AV = { R, C, corriendo, V, golpes, fedoras, tCorre, tPara, xPara }; }
 /* dónde se queda el gris que empujó (junto a la caja de su original) */
 function plaGrisRestoAV(e, T) { const Q = PLA_AV; if (!e) return null; if (e.c >= 0) { const B = Q.CAJAS[e.c]; return [B[0] - 70, 0, B[1] + 2]; } if (e.c === -1) return [Q.ROSACAJA[0] - 80, 0, Q.ROSACAJA[1] - 30]; const V = Q.VEC[5]; return [V[1] - 56, 0, V[2] + 2]; }
 /* la posición de una víctima en t ([x, y, z]: llega a saltitos desde `de` o nace de un folio en su sitio) y lo que se ve */
@@ -283,7 +318,7 @@ function plaVictimaAV(Vv, t) { const [x1, z1] = Vv.sp; if (Vv.nace != null) retu
   const [x0, y0, z0] = Vv.de || [x1 + 260, 0, z1], u = seg(t, Vv.ap[0], Vv.ap[1]), x = lerp(x0, x1, sm(u)), z = lerp(z0, z1, sm(u)), y = lerp(y0, 0, sm(u)) + (u > 0 && u < 1 ? 9 * Math.abs(Math.sin(u * PI * 4)) : 0);
   return { p: [x, y, z], a: 1 }; }
 /* ---------- LOS DE VERDAD: dónde está cada uno en t (null: en su caja o dentro de Caudal) ---------- */
-function plaVecPosAV(i, t, T) { const S = AVPLZ, Q = PLA_AV, [id, x0, z0, , v] = Q.VEC[i], e = PLA_EMP_AV.find(q => q[1] === i), tS = T.haz1[0] + 1.4;
+function plaVecPosAV(i, t, T) { const S = AVPLZ, Q = PLA_AV, [id, x0, z0, , v] = Q.VEC[i], e = PLA_EMP_AV.find(q => q[1] === i), tS = plaLuzPasaAV(x0, T.haz1);
   /* la mañana: cada uno a lo suyo (llega andando, corriendo, dando saltitos) hasta que le pasa la luz y se queda quieto */
   if (v && t < tS) return { x: x0 - v * (tS - t), z: z0, mueve: true, mira: Math.sign(v), y: id === 'pipa' ? 7 * Math.abs(Math.sin(t * 7)) : 0 };
   /* los que van en caja: empujados hasta ella; Pipa se escapa detrás del banco de la parada y luego sale corriendo */
@@ -295,13 +330,9 @@ function plaVecPosAV(i, t, T) { const S = AVPLZ, Q = PLA_AV, [id, x0, z0, , v] =
     if (t < T.pipaSalta - 1.0) return { x: lerp(B2[0], H1[0], sm(v)), z: lerp(B2[1], H1[1], sm(v)), mueve: v > 0 && v < 1, mira: -1, susto: 1 };
     if (t >= T.pipaSalta) return null; const w = seg(t, T.pipaSalta - 1.0, T.pipaSalta), RC = plaRosaCajaAV(T.pipaSalta, T), y = Math.sin(w * PI) * 46 * sm(clamp((w - .6) / .4)) + lerp(0, RC[1] + 40, sm(clamp((w - .7) / .3)));
     return { x: lerp(H1[0], RC[0], sm(w)), z: lerp(H1[1], RC[2] - 2, sm(w)), y, mueve: w < .8, mira: 1, susto: 1 }; }
-  /* los que se van a Caudal: andan hasta su puerta y entran en su turno */
+  /* los que se van a Caudal: con su letra, en la multitud (plaMultiPosAV) */
   const k = Q.ALFA.indexOf(id); if (k < 0) return { x: x0, z: z0 };
-  const te = T.entra[k], door = [Q.CAUDAL[0] + 70, Q.CAUDAL[1] - 6], dist = Math.hypot(door[0] - x0, door[1] - z0), t0 = Math.min(te - .8, Math.max(T.ondas + .5, te - dist / 340));
-  if (t >= te) return null; const Wq = [door[0] + 230 + 40 * (k % 3), door[1] - 40], u = seg(t, t0, te - .55), w = seg(t, te - .55, te);
-  /* en fila: primero hasta delante de Caudal y luego, en su turno, por la puerta */
-  const x = w > 0 ? lerp(Wq[0], door[0], w) : lerp(x0, Wq[0], u), z = w > 0 ? lerp(Wq[1], door[1], w) : lerp(z0, Wq[1], u);
-  return { x, z, mueve: (u > 0 && u < 1) || w > 0, mira: -1, entra: clamp((t - (te - .3)) / .3) }; }
+  const M = plaMultiAV(T).find(m => m.vec === i); return M ? plaMultiPosAV(M, t, T) : { x: x0, z: z0 }; }
 /* la caja de Rosa en t: en el suelo · en brazos de los dos becarios · volando al camión · en el camión → [x, y, z, enCamion] */
 function plaRosaCajaAV(t, T) { const Q = PLA_AV, [bx, bz] = Q.ROSACAJA; if (t < T.rosaCoge) return [bx, 0, bz, false];
   const lev = sm(seg(t, T.rosaCoge, T.rosaCoge + .5)); if (t < T.rosaSube) return [bx + 30 * seg(t, T.pipaSalta + .2, T.rosaSube), 36 * lev + 4 * Math.abs(Math.sin(t * 12)), bz, false];
@@ -357,11 +388,43 @@ function plaGris1AV(put_, t, T, P, cab) { const S = AVPLZ, Q = PLA_AV, alarma = 
     const fr = andar && typeof andarTP === 'function' ? { ...f, ...andarTP(t + g * .2, .2) } : f, who = id === 'severino' && g === 0 ? 'gris' : undefined;
     if (typeof grisDN === 'function') grisDN(put_, t, plaIdAV(id), fr, x, z, { flip: fl, y, nace, ...(moja ? { moja } : {}), ...(who ? { who } : {}) });
     if (who) cab.gris = [x, y + 112, z]; }); }
+/* ---------- LA EVACUACIÓN: TODO ALMAGRE POR ORDEN ALFABÉTICO ----------
+   Desde que llega el sonido (ondas) la gente sale de las calles y de los portales y se junta por letras delante de Caudal, cada grupo con su
+   cartel de cartón («A», «B», «C», «D–L», «M–Z»); Beige canta las letras con el megáfono y, en «entran», van pasando en tropel ordenado por la
+   puerta: primero las aes, luego las bes… Los de verdad que no van en caja (VEC, ALFA) entran con su letra. Cada uno: { id, g (grupo), m (puesto),
+   x0, z0 (de dónde sale), gx, gz (su sitio en el grupo), te (cuándo entra), vec (índice en VEC, si es uno de ellos) } */
+const PLA_LETRAS_AV = ['A', 'B', 'C', 'D-L', 'M-Z'], PLA_GRUPO_AV = [[-1340, 820], [-1060, 790], [-780, 820], [-500, 790], [-220, 820]];
+let PLA_MULTI_AV = null;
+function plaMultiAV(T) { if (PLA_MULTI_AV) return PLA_MULTI_AV; const Q = PLA_AV, L = [], ids = ['anselmo', 'carmen', 'ines', 'ivan', 'lucia', 'mateo', 'nora'], porLetra = { anselmo: 0, carmen: 2, clemencia: 2, hortensia: 3, ines: 3, lucia: 3, mateo: 4, tito: 4 };
+  const salidas = [[-2900, 820], [-2900, 1050], [0, 1640], [2900, 880], [2900, 1100], [-1500, 1500], [1500, 1500]], N = 8;
+  for (let g = 0; g < 5; g++) { const pro = Q.ALFA.map(id => Q.VEC.findIndex(v => v[0] === id)).filter(i => i >= 0 && porLetra[Q.VEC[i][0]] === g);
+    for (let m = 0; m < N; m++) { const [gx0, gz0] = PLA_GRUPO_AV[g], fila = m % 3, col = Math.floor(m / 3), gx = gx0 - 50 + col * 52 + (fila === 1 ? 26 : 0), gz = gz0 - 50 + fila * 46;
+      const vi = pro[m], VV = vi != null ? Q.VEC[vi] : null, sa = salidas[(g * 3 + m) % salidas.length], h = hsh(g * 11 + m, 4.4);
+      L.push({ id: VV ? VV[0] : ids[(g * 5 + m * 3) % ids.length], g, m, x0: VV ? VV[1] : sa[0] + (h - .5) * 300, z0: VV ? VV[2] : sa[1] + (h - .5) * 160, gx, gz, vec: vi, h }); } }
+  /* el turno: los grupos por orden, y dentro de cada grupo de delante atrás */
+  const n = L.length, en = T.entran; L.forEach((M, i) => { M.te = plaR2AV(lerp(en[0], en[1], (M.g * N + M.m) / (n - 1))); M.llega = plaR2AV(T.ondas + .3 + 3.2 * M.h + (M.vec != null ? 0 : .4)); });
+  return PLA_MULTI_AV = L; }
+/* dónde está uno de la multitud en t: sale (o está quieto en su sitio de la plaza) · llega a su grupo · espera (se mueve un poco) · en su turno,
+   andando deprisa hasta la puerta de Caudal, y entra (se funde en la luz de dentro). null: aún no ha salido o ya ha entrado */
+function plaMultiPosAV(M, t, T) { const Q = PLA_AV, door = [Q.CAUDAL[0] + 60, Q.CAUDAL[1] - 8], v = 420, dd = Math.hypot(door[0] - M.gx, door[1] - M.gz), ta = M.te - dd / v, t0 = T.ondas + .2;
+  if (t >= M.te) return null; if (M.vec == null && t < t0) return null;
+  if (t >= ta) { const u = seg(t, ta, M.te); return { x: lerp(M.gx, door[0], u), z: lerp(M.gz, door[1], u), mueve: true, mira: -1, entra: clamp((t - (M.te - .25)) / .25), prisa: 1 }; }
+  if (t < M.llega) { const u = seg(t, t0, M.llega); return { x: lerp(M.x0, M.gx, sm(u)), z: lerp(M.z0, M.gz, sm(u)), mueve: u > 0 && u < 1, mira: Math.sign(M.gx - M.x0) || -1, prisa: 1, a: M.vec == null ? clamp((t - t0) * 3) : 1 }; }
+  return { x: M.gx + Math.sin(t * 2 + M.h * 9) * 3, z: M.gz, mira: -1, espera: 1 }; }
+/* el cartel de cartón con la letra, en un palo, que lleva el primero de cada grupo */
+function plaCartelAV(x, y, z, letra, a = 1) { proEnDN(x, y, z, { a }, g => { g.fillStyle = 'rgb(120,92,60)'; g.fillRect(-1, -2, 2, 46); g.fillStyle = 'rgb(206,170,118)'; g.fillRect(-15, -66, 30, 24); g.strokeStyle = 'rgba(110,80,50,.8)'; g.lineWidth = .7; g.strokeRect(-15, -66, 30, 24);
+  g.fillStyle = 'rgb(28,26,30)'; g.font = `700 ${letra.length > 1 ? 9 : 15}px "Bebas Neue", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(letra, 0, -53.5); }); }
+function plaMultitudAV(put_, t, T) { const S = AVPLZ; if (t < T.ondas || t > T.entran[1] + .2) return; const L = plaMultiAV(T);
+  for (const M of L) { if (M.vec != null) continue; const p = plaMultiPosAV(M, t, T); if (!p) continue; const f = { wide: t < S.evacuacion, ...(p.mueve && typeof andarTP === 'function' ? andarTP(t + M.h * 3, p.prisa ? .12 : .2) : {}) };
+    if (typeof vecTP === 'function') vecTP(put_, t, plaIdAV(M.id), f, p.x, p.z, { flip: p.mira < 0, a: (p.a ?? 1) * (p.entra ? 1 - p.entra : 1), noMark: true }); }
+  /* los carteles: los lleva el primero de cada grupo (el de verdad, si lo hay) */
+  for (let g = 0; g < 5; g++) { const M = L.find(m => m.g === g && m.m === 0); if (!M) continue; const p = plaMultiPosAV(M, t, T); if (!p) continue; const al = (p.a ?? 1) * (p.entra ? 1 - p.entra : 1) * clamp((t - (M.llega - 1)) * 2);
+    if (al > .02) put_(p.z - 1, () => plaCartelAV(p.x + (p.mira < 0 ? -18 : 18), 70 + Math.abs(Math.sin(t * 3 + g)) * 3, p.z - 1, PLA_LETRAS_AV[g], al)); } }
 /* ---------- LOS DE VERDAD (VEC), Severino en el pretil, Beige con su carrito y el megáfono, Caudal y la fila ---------- */
 function plaVecinosAV(put_, t, T, cab) { const S = AVPLZ, Q = PLA_AV, susto = t > T.haz1[0] && t < T.haz1[1] + 1.2, mira = t > T.ondas && t < S.caudal + 1.5;
   Q.VEC.forEach(([id, x0, z0, fx], i) => { const p = plaVecPosAV(i, t, T); if (!p) return; const f = { ...(fx || {}), wide: susto || mira || p.empujado || p.susto, ...(p.mueve && typeof andarTP === 'function' ? andarTP(t + i * .13, p.susto ? .12 : .2) : {}) };
     if (id === 'prospero' && win(t, S.nocabe - .1, S.nocabeE + .4)) f.wide = true;
-    const fl = p.mira != null ? p.mira < 0 : x0 > 0, a = p.entra ? 1 - p.entra : 1;
+    const fl = p.mira != null ? p.mira < 0 : x0 > 0, a = (p.entra ? 1 - p.entra : 1) * (p.a ?? 1);
     if (typeof vecTP === 'function') vecTP(put_, t, plaIdAV(id), f, p.x + (p.empujado && !p.mueve ? 0 : 0), p.z, { flip: fl, y: p.y ?? 0, a, noMark: true, shadow: (p.y ?? 0) < 4 });
     if (id === 'rosa' && typeof cestaPanMT === 'function') put_(p.z - 6, () => cestaPanMT(p.x + (fl ? -26 : 26), 0, p.z - 6, { n: 2 }));
     if (id === 'pipa') cab.pipa = [p.x, (p.y ?? 0) + 84, p.z]; });
@@ -375,7 +438,10 @@ function plaVecinosAV(put_, t, T, cab) { const S = AVPLZ, Q = PLA_AV, susto = t 
     if (typeof cartDraw === 'function' && typeof NX !== 'undefined' && NX.cart) put_(Q.CARRITO[1], () => cartDraw(t, Q.CARRITO[0], Q.CARRITO[1]));
     if (typeof vecTP === 'function') vecTP(put_, t, 'beige', f, bx, bz, { flip: false, noMark: true });
     if (meg && typeof megafono === 'function') put_(bz - 2, () => megafono(bx + 34, 96 + (hab ? 2 * Math.sin(t * 20) : 0), bz - 2, false));
-    cab.beige = [bx, 122, bz]; }
+    cab.beige = [bx, 122, bz];
+    /* canta las letras con el megáfono, cuando le toca a cada grupo */
+    const L = plaMultiAV(T); [2, 3, 4].forEach(g => { const M = L.find(m => m.g === g && m.m === 0); if (M) { const tl = M.te - .9; if (t >= tl && t < tl + 1.1) put_(bz - 3, () => plaOnoAV(['', '', '¡CES!', '¡DE LA D A LA L!', '¡DE LA EME A LA ZETA!'][g], t, tl, bx + 60, 150, bz - 3, { col: '#fff3c4', k: 1.1, dur: 1.1, sube: 12, min: 1.3 })); } });
+    if (t > S.aesE && t < T.entran[1]) { const megT = true; if (megT && typeof megafono === 'function') put_(bz - 2, () => megafono(bx + 34, 98, bz - 2, false)); } }
   { const [cx, cz] = Q.CAUDAL, ab = t >= T.abreCaudal && t < T.cierraCaudal, f = { open: ab ? 1 : 0, talk: hablaTP('caudal', t), happy: t > T.entra[0] && t < T.cierraCaudal, blink: blinkAt(t, 4) };
     if (typeof vecTP === 'function') vecTP(put_, t, 'caudal', f, cx, cz, { flip: false, k: 1.6, noMark: true });
     if (ab) put_(cz - 3, () => { const p = PJ(cx + 10, -40, cz - 3), s = PS(cz), r = 90 * s; if (typeof LGT === 'function') LGT(...toPx(p), r * U * 1.6, '255,214,140', .5); });
@@ -394,8 +460,29 @@ function plaBaronAV(put_, t, T, cab) { const S = AVPLZ, Q = PLA_AV, [x, z] = Q.P
     const nada = win(t, S.baron + .6, T.fush), f = { happy: t >= T.fush || t < S.baron, wide: nada && t > S.vuelta, angry: nada && t <= S.vuelta, blow: t >= T.fush && fu > .1, laugh: win(t, S.funciono, S.hoysiE + .5) };
     if (typeof baronDraw === 'function') baronDraw(t, x, 150, z - 1, f, { jet: t >= T.fush ? 0 : .12, still: t >= T.fush, shadow: false, rot: t >= T.fush ? -.5 * fu : 0 });
     if (fu > .02 && typeof blastPx === 'function') { const A = toPx(PJ(x + 26, -150, z - 2)), B = toPx(PJ(x + 330, -60 - 400 * seg(t, T.fush, T.fush + 3), z - 2)); blastPx(t, A, B, fu, 1.1); } }); }
+/* ---------- LO QUE SE VE DESDE EL AIRE (el vuelo): detrás de las fachadas de la plaza, los tejados de Almagre (filas de casas con su teja), los
+   campos de la vega y LA CARRETERA DE REJILLA con EL CAMIÓN que se va (camionDestruAV, en su sitio de la carretera). Solo con la cámara alta
+   (desde el suelo lo tapan las fachadas). Todo en la lista de profundidad del decorado, con la bruma de la mañana según lo lejos que está ---------- */
+const PLA_LEJOS_AV = { ROAD: 7600, NIEBLA: [236, 222, 200], casas: null };
+function plaLejosCasasAV() { if (PLA_LEJOS_AV.casas) return PLA_LEJOS_AV.casas; const L = [], r = typeof mulberry32 === 'function' ? mulberry32(812) : Math.random;
+  for (let f = 0; f < 5; f++) { const z = 2700 + f * 720; let x = -4200 + r() * 300; while (x < 9500) { const w = 360 + r() * 260, h = 300 + r() * 360, d = 300 + r() * 160; L.push({ x0: x, x1: x + w, z, h, d, pared: [[236, 220, 196], [222, 196, 160], [240, 232, 214], [214, 176, 140]][Math.floor(r() * 4)], teja: [[176, 86, 58], [158, 74, 52], [190, 104, 70]][Math.floor(r() * 3)] }); x += w + 20 + r() * 120; } }
+  return PLA_LEJOS_AV.casas = L; }
+function plaLejosAV(put_, t, T) { if (CAM.y > -700) return; const Q = PLA_LEJOS_AV, F = Q.NIEBLA, bru = z => clamp((z - 2400) / 22000) * .85, col = (c, z) => cssc(mixc(c, F, bru(z)));
+  /* la vega: el suelo de lejos, a franjas */
+  put_(60000, () => { for (let i = 0; i < 9; i++) { const z0 = 2300 + i * i * 900, z1 = 2300 + (i + 1) * (i + 1) * 900, P = poly3([[-60000, 0, z0], [60000, 0, z0], [60000, 0, z1], [-60000, 0, z1]]); if (P) { ctx.fillStyle = col(i % 2 ? [176, 170, 104] : [154, 160, 96], (z0 + z1) / 2); ctx.fill(P); } } });
+  /* la carretera, con su raya */
+  put_(Q.ROAD + 200, () => { const P = poly3([[-60000, -.5, Q.ROAD - 130], [60000, -.5, Q.ROAD - 130], [60000, -.5, Q.ROAD + 130], [-60000, -.5, Q.ROAD + 130]]); if (P) { ctx.fillStyle = col([120, 118, 116], Q.ROAD); ctx.fill(P); }
+    for (let x = -20000; x < 30000; x += 600) { const D = poly3([[x, -.8, Q.ROAD - 6], [x + 300, -.8, Q.ROAD - 6], [x + 300, -.8, Q.ROAD + 6], [x, -.8, Q.ROAD + 6]]); if (D) { ctx.fillStyle = col([236, 232, 214], Q.ROAD); ctx.fill(D); } } });
+  /* EL CAMIÓN, que se va por la carretera hacia Rejilla (a la derecha) */
+  { const e = t - T.arranca, [rx] = plaVueloPosAV(t, T), x = rx + 700 + 200 * (t - T.fush - 7); if (typeof camionDestruAV === 'function') camionDestruAV(t, x, Q.ROAD, { put_, anda: 640, recorrido: 640 * e, rosa: { u: 56, w: -36, nivel: 1, dentro: true }, tarjetas: false });
+    else if (typeof camionDN === 'function') camionDN(t, x, Q.ROAD, { put_, anda: 640, recorrido: 640 * e }); }
+  /* los tejados: cada casa, su pared de delante y el faldón de teja que sube hacia el fondo */
+  for (const c of plaLejosCasasAV()) put_(c.z + c.d, () => { const { x0, x1, z, h, d } = c, a = poly3([[x0, 0, z], [x1, 0, z], [x1, -h, z], [x0, -h, z]]); if (!a) return; ctx.fillStyle = col(c.pared, z); ctx.fill(a);
+    const r = poly3([[x0 - 10, -h, z - 10], [x1 + 10, -h, z - 10], [x1 + 10, -(h + 150), z + d / 2], [x0 - 10, -(h + 150), z + d / 2]]); if (r) { ctx.fillStyle = col(c.teja, z); ctx.fill(r); }
+    const r2 = poly3([[x0 - 10, -(h + 150), z + d / 2], [x1 + 10, -(h + 150), z + d / 2], [x1 + 10, -h, z + d], [x0 - 10, -h, z + d]]); if (r2) { ctx.fillStyle = col(shc(c.teja, -.18), z); ctx.fill(r2); }
+    for (let wx = x0 + 60; wx < x1 - 60; wx += 120) { const wv = poly3([[wx, -h * .45, z - .5], [wx + 44, -h * .45, z - .5], [wx + 44, -h * .45 - 64, z - .5], [wx, -h * .45 - 64, z - .5]]); if (wv) { ctx.fillStyle = col([96, 84, 76], z); ctx.fill(wv); } } }); }
 /* ---------- RAMIRO VOLANDO (ramiroVuelaAV, de K) o el de reserva: hecho una bola con la gabardina hinchada detrás como una vela ---------- */
-const PLA_VUELO_AV = [[0, 0, 612, 0], [.5, 40, 640, 60], [1.3, 180, 690, 260], [2.6, 520, 760, 620], [4.2, 1060, 900, 980], [6.0, 1760, 1150, 1260], [7.4, 2400, 1420, 1460], [9.4, 3300, 1900, 1640], [12.5, 4800, 2700, 1900]];
+const PLA_VUELO_AV = [[0, 0, 612, 0], [.5, 40, 640, 60], [1.3, 160, 700, 260], [2.6, 400, 780, 620], [4.2, 700, 900, 980], [6.0, 1100, 1100, 1260], [7.4, 1450, 1450, 1450], [9.4, 2000, 2400, 1650], [12.5, 2800, 3800, 1850]];
 function plaVueloPosAV(t, T) { const e = t - T.fush, K = PLA_VUELO_AV, [x0, , z0] = [PLA_AV.RB[0] + 25, 0, PLA_AV.RB[1]];
   if (e <= 0) return [x0, 0, z0]; let i = 1; while (i < K.length - 1 && e > K[i][0]) i++; const a = K[i - 1], b = K[i], u = clamp((e - a[0]) / (b[0] - a[0]));
   const v = u * u * (3 - 2 * u) * .4 + u * .6; return [x0 + lerp(a[1], b[1], v), lerp(a[3], b[3], v), lerp(a[2], b[2], v)]; }
@@ -418,6 +505,34 @@ function plaRegaderaAV(put_, t, T, SR, cg) { const S = AVPLZ, [gx, gy, gz] = PLA
     put_(SR.z - .6, () => ochoRegaderaDN(t, M[0], M[1], SR.z - .6, dir * 1.0 * al + Math.sin(t * 6) * .05 * (1 - al), vi, A, dir)); return; }
   const D = plaPlanAV(), [sx, sz] = D.R(suelta), M0 = typeof ochoManoDN === 'function' ? ochoManoDN({ x: sx, y: 0, p: 'stand', dir: 1 }) : [sx + 16, 22], u = seg(t, suelta, suelta + .45), x = lerp(M0[0], M0[0] - 60, u), y = u < 1 ? M0[1] + Math.sin(u * PI) * 30 - M0[1] * u : 4;
   put_(sz + 6, () => ochoRegaderaDN(t, x, y, sz + 6, u < 1 ? -u * 4 : -1.45, 0, null, 1)); }
+/* ---------- UN VECINO GRIS EN LA PELEA, QUE SE RASGA (la regla del papel) ----------
+   Con el estado S de peleaDN. Cada golpe que le dan (hits) le arranca un trozo: el cuerpo pierde esa región con el borde de fibras blancas
+   (kitRasAV, de K, sobre el lienzo de grisDN) y el trozo sale volando, revolotea y se queda en el suelo. El del gag (trozo) se le queda en la
+   mano: lo mira y le sale un «?». Sin el kit: el de siempre (grisPeleaDN) con una tira que salta en cada golpe */
+function plaGrisPeleaAV(put_, t, S, E, Vv) { const hits = (Vv && Vv.hits) || [], n = hits.filter(h => h <= t).length;
+  if (!n || typeof kitRasAV !== 'function' || typeof grisLienzoDN !== 'function') { if (typeof grisPeleaDN === 'function') grisPeleaDN(put_, t, S, E); if (n) plaTirasAV(put_, t, S, hits); return; }
+  const vec = E.vec || 'teo', base = ELENCO[vec] ? vec : 'teo', o = E.o || {}, k = o.k ?? 1, A = o.a ?? 1, fr = { blink: false, talk: false, ...(E.f || {}) }, c0 = grisLienzoDN(base, fr);
+  const TT = typeof KIT_RAS_AV !== 'undefined' ? KIT_RAS_AV.TIPOS : ['tira', 'esquina', 'ala', 'pico', 'pata'], sh = Math.floor(hsh((Vv.n ?? 0) * 1.7 + vec.length, 3.3) * TT.length);
+  const tipos = TT.map((_, i) => TT[(i + sh) % TT.length]), R = kitRasAV(c0, tipos, Math.min(n, tipos.length)), body = R.cuerpo, cm = ELENCO[base].cell * k;
+  if (S.z - CAM.z < 15) return;
+  const gag = Vv.trozo != null && t >= Vv.trozo && (Vv.hits[1] == null || t < Vv.hits[1]);
+  put_(o.zs ?? S.z - .3, () => { const cell = pxCell(base, S.z, k), fl = S.dir < 0, dir = fl ? -1 : 1;
+    if (S.final && t >= S.final.t0) pelFinalDN(t, body, S.x, S.y, S.z, cell, S.final, fl, S.rot, k, A, S);
+    else { if (S.vuela || S.yace) pelSombraDN(S.x, S.z, S.ys ?? 0, S.y - (S.ys ?? 0), cell, A); else pxShadow(base, S.x, S.z, S.y || 0);
+      pelBlitDN(body, S.x, S.y || 0, S.z, cell, { flip: fl, rot: S.rot || 0, sx: S.sx, sy: S.sy, a: A }); }
+    /* los trozos: salen volando del sitio del que se arrancan, revolotean y se quedan en el suelo (el del gag, en la mano) */
+    R.trozos.forEach((tc, i) => { if (!tc || i >= n) return; const a = t - hits[i]; if (a < 0) return; const x0 = (Vv.sp ? Vv.sp[0] : S.x) + dir * (tc.cx - c0.foot) * cm, y0 = (c0.height - tc.cy) * cm, sem = hsh(i * 3.1 + (Vv.n ?? 0), 5.5), away = (sem < .5 ? -1 : 1);
+      if (gag && i === 0) { const hx = S.x + dir * 16 * k, hy = (S.y || 0) + 26 * k + Math.sin(t * 9) * 1.2; pelBlitDN(tc, hx, hy, S.z - 1, cell, { rot: .3 * Math.sin(t * 3), a: A }); return; }
+      const D = 1.3, u = Math.min(a, D) / D, x = x0 + away * (40 + 50 * sem) * u + Math.sin(a * 7 + i) * 8 * (1 - u), y = Math.max(0, y0 + 70 * u - 120 * u * u) * (u < 1 ? 1 : 0) + (u >= 1 ? 0 : 0), z = S.z - 2 + 14 * sem * u;
+      pelBlitDN(tc, x, y, z, cell, { rot: u < 1 ? a * (5 + 4 * sem) * away : .15 * away, sy: u < 1 ? .6 + .4 * Math.abs(Math.cos(a * 8)) : .26, a: A }); });
+    if (gag && typeof onoDN === 'function') onoDN('?', t, Vv.trozo + .35, S.x - dir * 4, (S.y || 0) + 70 * k, S.z - 1, { col: '#ffffff', k: 1.3, dur: 1.4, sube: 4 }); }); }
+/* de reserva (sin el kit de K): una tira de papel que salta en cada golpe */
+function plaTirasAV(put_, t, S, hits) { hits.forEach((h, i) => { const a = t - h; if (a < 0 || a > 1.4) return; put_(S.z - 1, () => proEnDN(S.x + (i % 2 ? 20 : -20) * a * 3, Math.max(0, 40 + 60 * a - 110 * a * a), S.z - 1, { rot: a * 9 }, g => { g.fillStyle = 'rgb(222,224,228)'; g.fillRect(-7, -2, 14, 4); g.strokeStyle = 'rgba(60,62,72,.7)'; g.lineWidth = .5; g.strokeRect(-7, -2, 14, 4); })); }); }
+/* LA FEDORA BUMERÁN: sale de la cabeza de Ramiro girando, le da al gris en la cabeza y vuelve (por encima, en arco) */
+function plaFedoraVueloAV(put_, t, P, PE, F) { if (t < F.sale || t > F.vuelve || typeof sombreroTN !== 'function') return; const SR = PE.de.ramiro, SV = PE.de[F.a]; if (!SR) return;
+  const H = [SR.x + 4, (SR.y || 0) + 46, SR.z - 1], Vp = SV ? [SV.x, (SV.y || 0) + 52, SV.z - 1] : [SR.x + 160, 50, SR.z], ida = t < F.t, u = ida ? seg(t, F.sale, F.t) : seg(t, F.t, F.vuelve), A = ida ? H : Vp, B = ida ? Vp : H;
+  const x = lerp(A[0], B[0], u), y = lerp(A[1], B[1], u) + Math.sin(u * PI) * (ida ? 40 : 70), z = lerp(A[2], B[2], u) - (ida ? 0 : Math.sin(u * PI) * 30);
+  put_(z - 2, () => { sombreroTN(x, y, z - 2, t * 22); if (typeof onoDN === 'function' && !ida && u < .3) onoDN('¡ZING!', t, F.t + .05, x, y + 14, z - 2, { col: '#f4ecd8', k: .9, dur: .5 }); }); }
 /* ---------- LA PELEA: Ramiro, la Copia y las víctimas (el kit de «Dr. No Consta») ---------- */
 function plaPeleaAV(put_, t, T, P, cab) { const S = AVPLZ, Q = PLA_AV; if (t < S.pelea - .6 || t >= T.fush) return null;
   const [rX, rZ] = P.R(t), [cX, cZ] = P.C(t), dR = P.R(t + .03)[0] - P.R(t - .03)[0], dC = Math.hypot(P.C(t + .03)[0] - P.C(t - .03)[0], P.C(t + .03)[1] - P.C(t - .03)[1]);
@@ -438,7 +553,10 @@ function plaPeleaAV(put_, t, T, P, cab) { const S = AVPLZ, Q = PLA_AV; if (t < S
   if (PE.de.copia && PE.de.copia.fase === 'quieto') { if (dC > .5) Object.assign(opcC, { anda: 1, fase: t / .13 });
     const canal = sm(seg(t, T.cano[0] - .2, T.cano[0] + .3)) * (1 - sm(seg(t, T.cano[1] - .5, T.cano[1]))); if (canal > 0) Object.assign(opcC, { canal, caudal: canal });
     if (t > S.estanoE) Object.assign(opcC, { mojada: 1, gotas: .7 }); }
-  peleaDibujaDN(put_, t, PE, { opc: { ramiro: opcR, copia: opcC } });
+  const fe = P.fedoras.find(F => t >= F.sale - .05 && t < F.vuelve); if (fe) opcR.hat = 0;
+  const vics = Object.keys(PE.de).filter(id => P.V[id]); peleaDibujaDN(put_, t, PE, { opc: { ramiro: opcR, copia: opcC }, sin: vics });
+  for (const id of vics) plaGrisPeleaAV(put_, t, PE.de[id], PE.Q[id] || {}, P.V[id]);
+  if (fe) plaFedoraVueloAV(put_, t, P, PE, fe);
   if (SR) { cab.ramiro = [SR.x, (SR.y || 0) + 48, SR.z]; plaRegaderaAV(put_, t, T, { ...SR, ...(opcR.p ? { p: opcR.p } : {}) }, plaCarmenGrisAV(t, T)); }
   if (PE.de.copia) cab.copia = [PE.de.copia.x, (PE.de.copia.y || 0) + 56, PE.de.copia.z];
   /* el chorro de la fuente sobre la Copia («Esta no.») */
@@ -503,7 +621,7 @@ function plaMuelleAV(t, T) { const S = AVPLZ, [nx, ny, nz] = PLA_NIEBLA_AV, cab 
   if (typeof drawPlaya === 'function') drawPlaya(t, { ren: 1, sunset: 0, items }); else { fill('#9cc4e0'); items(put, t); flush(); }
   /* la luz de Niebla al encenderse */
   if (t >= T.niebla && typeof LGT === 'function') { const p = toPx(PJ(nx, -(ny + 40), nz)); LGT(p[0], p[1], 260 * PS(nz) * U, '255,230,170', .55 * sm(seg(t, T.niebla, T.niebla + .4))); }
-  postFx(t, { tone: [255, 244, 226], vig: .46 });
+  plaLuzOchoAV(t, .7); postFx(t, { tone: [255, 238, 210], vig: .46 });
   if (cab.capitan) POS.capitan = plaCabezaAV(...cab.capitan);
   fadeTo('#fff', .5 * (1 - seg(t, S.alarma, S.alarma + .25))); }
 /* ---------- EL SONIDO LLEGA A LA PLAZA: ondas que entran por la izquierda y lo que suena, a la vez (DIN, PIII, RIIING, BUUUOOO) ---------- */
@@ -516,27 +634,29 @@ function plaOndasAV(t, T) { const S = AVPLZ, e = t - T.ondas; if (e < 0 || t > S
 /* ---------- LAS CÁMARAS (argumentos de cEnc o funciones de t) y EL MONTAJE ---------- */
 function plaCamarasAV(T, P) { const S = AVPLZ, Q = PLA_AV, R = P.R;
   const enCamion = (u, w, ps, dy = 50) => t => { const [x, z] = plaCamionXZAV(t, T), Rr = typeof camionPisoDN === 'function' ? camionPisoDN(t, x, z, {}) : null, q = Rr ? Rr.en(u, w) : [x + u, 118, z + w]; return cEnc(q[0], q[2], ps, -(q[1] + dy), 60, q[2] - 340, -(q[1] + dy)); };
-  return { gen: [250, 860, 1.0, -210, 90, -650, -170], sev: [-130, 780, 3.6, -120, 40, 250, -150], nacen: [-60, 740, 2.6, -65, 140, 200, -95], dos: [-25, 780, 3.1, -120, 30, 250, -150],
-    empujan: [1050, 740, 3.0, -50, 160, 250, -80], camion: [1560, 800, 2.4, -80, 140, 150, -110], nocabe: enCamion(-40, 40, 4.4, 60),
-    ondas: [-300, 900, .8, -260, 70, -800, -220], beige: [-1890, 570, 3.8, -100, 70, 10, -130], caudal: [-1700, 860, 2.0, -70, 140, 0, -100], caudalC: [-1650, 930, 4.0, -75, 40, 420, -90],
+  return { gen: [250, 860, 1.0, -210, 90, -650, -170], arr1: [330, 690, 3.4, -50, 170, 300, -80], arr2: [1060, 740, 3.2, -60, 170, 300, -85], sev: [-130, 780, 3.6, -120, 40, 250, -150], nacen: [-60, 740, 2.6, -65, 140, 200, -95], dos: [-25, 780, 3.1, -120, 30, 250, -150],
+    empA: [1000, 735, 3.4, -50, 170, 300, -80], empB: [1260, 735, 3.4, -50, 170, 300, -80], empC: [1520, 735, 3.0, -50, 170, 280, -80], camion: [1480, 800, 3.0, -80, 160, 300, -100], nocabe: enCamion(-40, 40, 4.4, 60),
+    ondas: [-300, 900, .8, -260, 70, -800, -220], beige: [-1250, 600, 2.0, -90, 160, 150, -110], caudal: [-1560, 860, 2.2, -70, 150, 50, -100], caudalC: [-1650, 930, 4.0, -75, 40, 420, -90],
     llegan: t => cEnc(R(t)[0] + 120, 700, 3.2, -40, 150, 150, -80), paf: [834, 700, 3.0, -40, 110, 100, -100], pafB: [834, 700, 4.2, -30, 140, 250, -50],
-    copias: [836, 700, 6.6, -30, 140, 350, -60], p2a: [834, 700, 2.6, -40, 110, 50, -110], p2gen: [700, 820, 1.1, -100, 100, -500, -160], p2b: [900, 700, 3.4, -35, 130, 150, -80],
+    copias: [836, 700, 6.6, -30, 140, 350, -60], p2a: [834, 700, 2.6, -40, 110, 50, -110], p2gen: [700, 760, 2.4, -55, 150, 50, -100], p2b: [900, 700, 3.4, -35, 130, 150, -80],
     p2c: [834, 700, 4.6, -30, 140, 300, -60], carmen: [1240, 620, 3.2, -45, 150, 150, -85], chof: [1230, 630, 3.6, -40, 120, 200, -100], cano: [212, 752, 4.6, -50, 110, 300, -100],
     cajaRosa: [1250, 700, 2.3, -60, 150, 100, -100], rosa: enCamion(56, -36, 4.6, 80), suelta: [1080, 690, 4.0, -40, 120, 250, -90],
     arranca: t => cEnc(lerp(1600, 2900, sm(seg(t, T.arranca, T.arranca + 3.5))), 800, 1.4, -90, 120, -300, -130), corre: t => cEnc(R(t)[0] + 110, R(t)[1], 5.0, -35, 150, R(t)[1] - 400, -60),
-    conrosa: t => cEnc(R(t)[0], R(t)[1], 7.4, -35, 140, R(t)[1] - 350, -55), baron: [545, 612, 3.5, -115, 30, 200, -120], fush: [760, 640, 1.6, -260, 40, -300, -200], funciono: [470, 610, 3.4, -190, 90, 250, -160],
-    primera: [-1890, 570, 5.4, -105, 80, 110, -130], novuelo: t => { const [x, y, z] = plaVueloPosAV(t, T); return cEnc(x, z, 5.0, -(y + 30), 0, z - 520, -(y + 30)); },
-    vuela: t => { const [x, y, z] = plaVueloPosAV(t, T); return cEnc(x + 160, z, 2.3, -(y + 20), 30, z - 1500, -(y - 180)); },
-    mas: [0, 900, .72, -300, 60, -900, -240], masC: [212, 752, 3.2, -55, 150, 250, -80], recuerdo: [170, 752, 5.4, -40, 110, 300, -90], agacha: [-20, 760, 3.4, -50, 110, 150, -100],
+    conrosa: t => cEnc(R(t)[0], R(t)[1], 7.4, -35, 140, R(t)[1] - 350, -55), baronGen: [525, 612, 2.3, -175, 0, 0, -150], baronC: [505, 610, 4.2, -258, 0, 250, -215], nada: [590, 612, 7.0, -30, 60, 350, -40], vuelta: [550, 612, 4.0, -120, 0, 300, -110], funciono: [470, 610, 3.4, -190, 90, 250, -160],
+    primera: [-1500, 600, 5.4, -105, 80, 140, -130], novuelo: t => { const [x, y, z] = plaVueloPosAV(t, T); return cEnc(x, z, 5.0, -(y + 30), 0, z - 520, -(y + 30)); },
+    vuela: t => { const [x, y, z] = plaVueloPosAV(t, T); return cEnc(x + 80, z, 3.4, -(y + 25), -240, z - 620, -(y + 420)); },
+    mas: [100, 880, 1.3, -150, 110, -450, -160], masC: [212, 752, 3.2, -55, 150, 250, -80], recuerdo: [170, 752, 5.4, -40, 110, 300, -90], agacha: [-20, 760, 3.4, -50, 110, 150, -100],
     llave: [Q.LLAVE[0] - 60, 772, 7.5, -25, 60, 470, -55], revienta: [0, 1000, .62, -420, 30, -900, -260], chofs: [160, 760, 1.8, -80, 130, -200, -110], lluvia: [Q.LLC[0] - 40, 740, 2.2, -90, 110, 0, -60],
     sevM: [-130, 780, 3.8, -120, 40, 250, -150], sabiael: [Q.LLC[0] - 90, 700, 7.0, -35, 140, 350, -60], final: [-150, 900, .9, -280, 50, -700, -200] }; }
 function plaMontajeAV(T) { const S = AVPLZ;
-  return [[S.A, 'gen', 1.04], [T.haz1[1] - .6, 'sev', 1.03], [S.nacen - .1, 'nacen', 1.03], [S.noconstan - .15, 'dos', 1.03], [S.empujan - .1, 'empujan', 1.02], [S.camion - .1, 'camion', 1.02],
+  const pasa = x => plaLuzPasaAV(x, T.haz1);
+  return [[S.A, 'gen', 1.04], [pasa(330) - 1.2, 'arr1', 1.02], [pasa(1060) - .55, 'arr2', 1.02], [T.haz1[1] - .6, 'sev', 1.03], [S.nacen - .1, 'nacen', 1.03], [S.noconstan - .15, 'dos', 1.03],
+    [S.empujan - .1, 'empA', 1.02], [T.mete[1] - .45, 'empB', 1.02], [T.mete[3] - .2, 'empC', 1.02], [S.camion - .1, 'camion', 1.02],
     [S.nocabe - .2, 'nocabe', 1.04], [T.ondas - .3, 'ondas', 1.03], [S.evacuacion - .25, 'beige', 1.03], [S.caudal - .1, 'caudal', 1.0], [S.custodia - .1, 'caudalC', 1.03],
     [S.pelea - .1, 'llegan', 1], [S.paf - .25, 'paf', 1.02], [T.g1[3] - .3, 'pafB', 1.02], [S.copias - .12, 'copias', 1.02], [S.pelea2 - .1, 'p2a', 1.02], [S.pelea2 + 3.6, 'p2gen', 1.03],
     [S.pelea2 + 7.5, 'p2b', 1.02], [S.pelea2 + 10.8, 'p2c', 1.0], [S.carmen - .1, 'carmen', 1.02], [T.coge - .35, 'chof', 1.03], [S.cano - .1, 'cano', 1.03], [S.cajaRosa - .1, 'cajaRosa', 1.02],
-    [S.ramiro - .15, 'rosa', 1.04], [S.ramiroE + .05, 'suelta', 1.0], [T.arranca + .3, 'arranca', 1], [S.corre + .4, 'corre', 1], [S.conrosa - .2, 'conrosa', 1.03], [S.baron - .1, 'baron', 1.02],
-    [T.fush - .05, 'fush', 1.0], [S.funciono - .1, 'funciono', 1.03], [S.primera - .12, 'primera', 1.02], [S.novuelo - .12, 'novuelo', 1.0], [S.hoysi - .1, 'funciono', 1.02], [S.vuela - .1, 'vuela', 1.0],
+    [S.ramiro - .15, 'rosa', 1.04], [S.ramiroE + .05, 'suelta', 1.0], [T.arranca + .3, 'arranca', 1], [S.corre + .4, 'corre', 1], [S.conrosa - .2, 'conrosa', 1.03], [S.baron - .1, 'baronGen', 1.02],
+    [S.baron + 1.0, 'baronC', 1.03], [S.baron + 2.4, 'nada', 1.02], [S.vuelta - .1, 'vuelta', 1.0], [S.funciono - .1, 'funciono', 1.03], [S.primera - .12, 'primera', 1.02], [S.novuelo - .12, 'novuelo', 1.0], [S.hoysi - .1, 'funciono', 1.02], [S.vuela - .1, 'vuela', 1.0],
     [S.mas - .1, 'mas', 1.03], [S.mas + 3.4, 'masC', 1.04], [S.recuerdo - .1, 'recuerdo', 1.05], [S.acuerdoE - .05, 'agacha', 1.02], [S.llave + .15, 'llave', 1.04], [S.revienta - .1, 'revienta', 1.03],
     [S.revienta + 3.2, 'chofs', 1.02], [S.revienta + 6.2, 'lluvia', 1.03], [S.comolosabia - .15, 'sevM', 1.03], [S.sabiael - .12, 'sabiael', 1.04], [S.sabiaelE + .3, 'final', 1.05]]; }
 function scenePlazaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = AVPLZ, T = plaTiemposAV(), P = plaPlanAV(), Q = PLA_AV;
@@ -546,32 +666,35 @@ function scenePlazaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0;
   const Pc = plaCorteAV(t, plaMontajeAV(T)), C = plaCamarasAV(T, P); camSet(plaCamAV(t, Pc, C)); fill('#000');
   const cab = {}; let PE = null;
   const items = put_ => {
-    plaVecinosAV(put_, t, T, cab); plaGris1AV(put_, t, T, P, cab); plaCajasAV(put_, t, T, cab); plaCamionAV(put_, t, T, cab); plaBaronAV(put_, t, T, cab);
+    plaVecinosAV(put_, t, T, cab); plaMultitudAV(put_, t, T); plaGris1AV(put_, t, T, P, cab); plaCajasAV(put_, t, T, cab); plaCamionAV(put_, t, T, cab); plaBaronAV(put_, t, T, cab);
     if (typeof foliosDN === 'function') { if (t >= T.folios1 && t < S.pelea + 2) foliosDN(t, T.folios1, { put_, n: 90, dur: 4.2, x0: -1700, x1: 1900, z0: 460, z1: 1500, alto: [520, 900] });
       if (t >= T.folios2) foliosDN(t, T.folios2, { put_, n: 130, dur: 3.4, x0: -1700, x1: 2000, z0: 460, z1: 1500, alto: [520, 900] }); }
     if (t < T.fush) PE = plaPeleaAV(put_, t, T, P, cab);
     if (t >= S.baron) plaCopiaSolaAV(put_, t, T, cab, Pc.n === 'llave' && typeof llavePasoAV === 'function');
     if (t >= T.fush) { /* lo que quedó de la pelea (las bolas de papel), quieto */
       if (typeof peleaDN === 'function') { const tf = T.fush - .06, QQ = {}; for (const id in P.V) { const Vv = P.V[id], L = plaVictimaAV(Vv, tf); QQ[id] = { tipo: 'gris', vec: Vv.vec, pos: () => L.p, f: {}, o: {} }; }
-        QQ.ramiro = { tipo: 'ramiro', x: -9e4, z: 700 }; const PF = peleaDN(tf, P.golpes, QQ); peleaDibujaDN(put_, tf, PF, { sin: ['ramiro', 'copia'] }); }
+        QQ.ramiro = { tipo: 'ramiro', x: -9e4, z: 700 }; const PF = peleaDN(tf, P.golpes, QQ); for (const id in PF.de) if (P.V[id]) plaGrisPeleaAV(put_, tf, PF.de[id], PF.Q[id] || {}, P.V[id]); }
       /* RAMIRO VUELA (desde el ¡FUUUSH!: la gabardina se hincha) */
       if (t < S.mas + .5) { const [x, y, z] = plaVueloPosAV(t, T), R = plaVuelaAV(put_, t, x, y, z, { infla: sm(seg(t, T.fush, T.fush + .35)), grita: hablaTP('ramiro', t), k: 1 }); cab.ramiro = R && R.cabeza ? R.cabeza : [x, y + 46, z]; }
     }
+    if (t >= T.fush && t < S.mas) plaLejosAV(put_, t, T);
     plaGris2AV(put_, t, T, cab);
     if (t >= T.abre - .1 && typeof fuenteTopeDN === 'function') fuenteTopeDN(t, put_, { abre: T.abre, placa: false });
     if (t >= S.mas) plaLlaveAV(put_, t, T, Pc.n === 'llave');
   };
   plaPlazaAV(t, { hora: 10, reloj: 8 + (t - S.A) / 3600, local: { estado: 'neon', neon: 0 }, puesto: true, gente: 0, items });
   /* LA LUZ: las dos pasadas (lo que toca, gris un instante) */
-  for (const hz of [T.haz1, T.haz2]) if (t >= hz[0] - .1 && t < hz[1] + .6 && typeof hazCieloDN === 'function') hazCieloDN(t, seg(t, hz[0], hz[1]), { zRef: 1000, ancho: 300 });
+  for (const hz of [T.haz1, T.haz2]) if (t >= hz[0] - .1 && t < hz[1] + .6 && typeof hazCieloDN === 'function') hazCieloDN(t, seg(t, hz[0], hz[1]), { zRef: 1000, ancho: 300, x0: PLA_HAZX_AV[0], x1: PLA_HAZX_AV[1] });
   if (PE && typeof peleaFxDN === 'function') peleaFxDN(t, PE);
+  /* ¡RAS!: cada golpe que acierta rasga el papel (los de la Copia, más pequeños) */
+  if (PE && t > S.paf - .5 && t < S.cajaRosa + 6) for (const id in P.V) { const Vv = P.V[id], Sv = PE.de[id]; if (!Sv) continue; Vv.hits.forEach((h, i) => { if (t >= h && t < h + .6) plaOnoAV(i % 2 ? '¡RAS!' : '¡RAAS!', t, h + .05, Sv.x + (id[0] === 'b' ? -26 : 26), (Sv.y || 0) + 84, Sv.z - 2, { col: '#f2f2ee', k: id[0] === 'b' ? .7 : .9, dur: .55, sube: 8, min: 1.0 }); }); }
   /* el ¡CHOF! de la regadera, el de la Carmen gris y los de la fuente en cadena */
   { const cg = plaCarmenGrisAV(T.chof, T); if (t >= T.chof && t < T.chof + .9) { if (typeof pelSalpicaDN === 'function') pelSalpicaDN(t, T.chof, cg.x, 50, cg.z - 4, 1); plaOnoAV('¡CHOF!', t, T.chof + .03, cg.x, 90, cg.z - 4, { col: '#cfe8ff', k: 1.3, dur: .8, bote: true, sube: 10 }); } }
   if (t > T.abre + 1.2) { const O = plaG2OrdenAV(T); PLA_G2_AV.forEach((g, i) => { const tm = O.moja[i], [x, z] = O.fin[i]; if (t >= tm && t < tm + .9 && (Array.isArray(T.chofs) ? T.chofs.includes(tm) : i % 2 === 0)) plaOnoAV('¡CHOF!', t, tm + .05, x, 110, z, { col: '#cfe8ff', k: 1.1, dur: .8, bote: true, min: 1.2 }); }); }
   if (t >= T.fush && t < T.fush + 1.2) { const [x, , z] = Q.RB; plaOnoAV('¡FUUUSH!', t, T.fush + .05, x + 60, 160, z, { col: '#ffe2c0', k: 1.5, dur: 1.1, min: 1.6 }); }
   plaOndasAV(t, T);
-  const tono = typeof tonoPlazaMQ === 'function' ? tonoPlazaMQ(10) : { tone: [255, 251, 240], vig: .4 };
-  postFx(t, { ...tono, tone: [255, 246, 226] });
+  plaLuzOchoAV(t, /^(copias|conrosa|nada|sevM|sabiael|recuerdo|llave|caudalC|primera|novuelo|vuelta|baronC|cano|chof)$/.test(Pc.n) ? .5 : 1);
+  postFx(t, { tone: [255, 236, 204], vig: .46 });
   const Rm = plaRecuerdoAV(t, T);
   /* los bocadillos: la cabeza de quien habla */
   const enRec = t >= S.recuerdo && t < S.acuerdoE + .3;

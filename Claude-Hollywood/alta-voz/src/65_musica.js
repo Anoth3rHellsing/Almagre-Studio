@@ -868,7 +868,7 @@ function violinAV(n, at, dur, v = 1, dest) { const ac = AU.ac, f = NT(n), d = Ma
   for (const dt of [-6, 5]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; vg.connect(o.detune); o.connect(lp); o.start(at); o.stop(at + d + .25); } vib.start(at); vib.stop(at + d + .25);
   ruidoMN(at, d, { type: 'bandpass', f: Math.min(6000, f * 3), q: 1.5, vol: .002 * v, atk: .05, rel: .1, dest: dd }); }
 /* LA VOZ EN ALMAGRE: megaVozMT a la vez por los altavoces de feria (lejos, un pelo tarde, con su eco), la radio de Lola y el teléfono de A.L.M.A. */
-function vozAlmagreAV(at, b, v = 1) { porAV(busAV('vozFeria'), () => megaVozMT(at + .08, b, .95 * v), 'bV'); porAV(busAV('vozRadio'), () => megaVozMT(at, b, .62 * v), 'bV'); porAV(busAV('vozTel'), () => megaVozMT(at + .02, b, .55 * v), 'bV'); }
+function vozAlmagreAV(at, b, v = 1) { porAV(busAV('vozFeria'), () => megaVozMT(at + .08, b, .72 * v), 'bV'); porAV(busAV('vozRadio'), () => megaVozMT(at, b, .46 * v), 'bV'); porAV(busAV('vozTel'), () => megaVozMT(at + .02, b, .4 * v), 'bV'); }
 function dingAlmagreAV(at, v = 1) { porAV(busAV('vozFeria'), () => dingMN(at + .08, .85 * v), 'bS'); porAV(busAV('vozRadio'), () => dingMN(at, .6 * v), 'bS'); porAV(busAV('vozTel'), () => dingMN(at + .02, .55 * v), 'bS'); }
 /* EL DRON DEL MIEDO (dur): cuerdas graves en semitono y tritono (la · si♭ · mi · si♭), dos senos agudos que se baten (el cristal) y un aliento grave. o.sube (0…1: crece) */
 function dronAV(at, dur, v = 1, o = {}) { const ac = AU.ac, sube = o.sube ?? 0, z = at + dur, g = ac.createGain();
@@ -974,12 +974,12 @@ function fosforoAV(E, X) { const F = FOSFORO_AV, Z = X.fosforo, q = Z.q, cp = Z.
 /* ---------- las escenas ---------- */
 /* LA BÓVEDA · dentro de Don Caudal: el eco de la bóveda, el murmullo apretado, el contador de Beige, el mus, las agujas, las gotas y, muy bajo, el tema de Rosa al piano */
 function musBovAV(E, at) { const X = SON_AV.AVBOV;
-  for (let t = X.murmullo[0], k = 0; t < X.murmullo[1] - .5; t += 4, k++) { const d = Math.min(4.3, X.murmullo[1] - t), kk = k, b1 = t + 4 >= X.murmullo[1] - .5; at(t, a => sonMurmulloBecasDN(a, d, .38, 80 + kk, kk === 0, b1)); }
+  for (let t = X.murmullo[0], k = 0; t < X.murmullo[1] - .5; t += 4, k++) { const d = Math.min(4.3, X.murmullo[1] - t), kk = k, b1 = t + 4 >= X.murmullo[1] - .5; at(t, a => sonMurmulloBecasDN(a, d, .5, 80 + kk, kk === 0, b1)); }
   X.cuenta.forEach(t => at(t, a => { noiseHit(a, .012, { type: 'bandpass', f: 3300, q: 4, vol: .05 }); tone(1500, a, .02, .01, 'square'); noiseHit(a + .03, .02, { type: 'bandpass', f: 2200, q: 3, vol: .02 }); }));
   X.cartas.forEach((t, k) => at(t, a => { noiseHit(a, .03, { type: 'bandpass', f: 1700 + 300 * k, q: 1.5, vol: .04 }); thump(a, .05, 240); }));
   for (let t = X.agujas[0] + .2, k = 0; t < X.agujas[1]; k++) { const tt = t; at(tt, a => { noiseHit(a, .008, { type: 'bandpass', f: 4200, q: 6, vol: .02 }); tone(3100, a, .01, .003, 'triangle'); }); t += k % 2 ? .19 : .29; }
   X.gotas.forEach((t, k) => at(t, a => gotaP(a, .5 - .15 * hsh(k, 475)))); X.chorrea.forEach((t, k) => at(t, a => gotaSV(a, .28 - .03 * k)));
-  rosaPianoAV(E, X.rosa[0], X.rosa[1], { v: .45, vel: .85 }); rosaPianoAV(E, X.rosa2[0], X.fin - 1.3, { v: .5, vel: .9, cuerdas: .35, final: r2AV(X.fin - 1.3) }); }
+  rosaPianoAV(E, X.rosa[0], X.rosa[1], { v: .6, vel: .85 }); rosaPianoAV(E, X.rosa2[0], X.fin - 1.3, { v: .62, vel: .9, cuerdas: .4, final: r2AV(X.fin - 1.3) }); }
 /* BUENOS DÍAS, ALMAGRE · la voz, por primera vez en Almagre */
 function musVozAV(E, at) { const X = SON_AV.AVVOZ, V = AVVOZ;
   at(X.sintonia, a => porAV(busAV('radio'), () => sintoniaNC(a, .55))); X.estatica.forEach((t, k) => at(t, a => estaticaAV(a, .9 + .1 * k, k)));
@@ -1062,7 +1062,7 @@ const AMB_AV = { room: { vestibulo: .012, junta: .008, bunker: .012, cien: .01, 
   chorro: { plazaAgua: .003 }, cae: { plazaAgua: .005 }, mar: { muelle: .016, muelleAlarma: .016 }, rio: { ribera: .009, puente: .006 },
   lluSorda: { vestibulo: .008, junta: .007, bunker: .002, cien: .009 }, lluPlast: { cien: .004, vestibulo: .003 }, lluMedia: { calleRej: .014 }, lluClara: { calleRej: .003 },
   zumbido: { vestibulo: .002, junta: .0015, bunker: .003, cien: .0018, boveda: .0028, bovedaQuieta: .0032, silencioExp: .002 }, horno: { cocina: .004, cocinaNoche: .006 }, barraLuz: {} };
-const ECO_AV = { bunker: .34, vestibulo: .1, junta: .08, boveda: .3, bovedaQuieta: .34, silencioExp: .26 };
+const ECO_AV = { bunker: .34, vestibulo: .1, junta: .08, boveda: .3, bovedaQuieta: .24, silencioExp: .26 };
 /* el agache de la música debajo de las voces (el resto, 1) y los sitios donde la música se calla del todo */
 const AGACHE_AV = { def: .34, cocina: .38, molienda: .38, estudio: .42, recuerdo: .28, plaza: .28, plazaAgua: .2, camion: .3, cien: .4, bunker: .4, estanque: .34, boveda: .4, bovedaQuieta: .34, plazaMed: .3, cocinaNoche: .26 };
 /* la voz (el bus del motor, con los timbres de los bocadillos) un poco por encima de lo de siempre; los efectos y el ambiente se apartan un poco cuando alguien habla */

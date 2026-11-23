@@ -301,7 +301,8 @@ function kitRasAV(c, L, n) { const key = L.slice(0, n).join(','); let Mm = KIT_R
 function kitTumbadoAV(c, X, y, z, cell, lado, A = 1, curva = 2, flip = false) { const cm = cell / (PS(z) * U), L = c.height * cm, wx = c.width * cm, n = 8, fo = ((c.foot ?? c.width / 2) + .5) * cm, nat = (-CAM.y - y) / Math.max(1, z - CAM.z), ex = Math.max(0, .45 - nat);
   const X0 = X + lado * 4, zz = v => z + L * (.55 - v), yy = v => y + .4 + (1 - v) * (1 - v) * curva + (zz(v) - z) * ex, xl = flip ? X0 + fo : X0 - fo, xr = flip ? xl - wx : xl + wx;
   if (zz(1) - CAM.z < 12) return;
-  const S = poly3([[Math.min(xl, xr) + 3, -y - .2, zz(0) + 2], [Math.max(xl, xr) + 3, -y - .2, zz(0) + 2], [Math.max(xl, xr) + 3, -y - .2, zz(1) - 1], [Math.min(xl, xr) + 3, -y - .2, zz(1) - 1]].map(p => [p[0], p[1] - (p[2] - z) * ex, p[2]])); if (S) { ctx.fillStyle = `rgba(30,30,40,${.14 * A})`; ctx.fill(S); }
+  const sil = kitSiluetaAV(c, 'rgb(26,26,36)'), tira = (C, a, dx, dy) => { ctx.save(); ctx.globalAlpha = a; for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, p0 = PJ(xl + dx, -(yy(v0) - dy * (1 - v0)), zz(v0)), p1 = PJ(xr + dx, -(yy(v0) - dy * (1 - v0)), zz(v0)), p2 = PJ(xl + dx, -(yy(v1) - dy * (1 - v1)), zz(v1)); texStrip({ c: C }, 0, 1, v0, v1, p0, p1, p2, .35); } ctx.restore(); };
+  { const sm1 = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; tira(sil, .22 * A, 2.5, curva * .8 + .4); ctx.imageSmoothingEnabled = sm1; }
   const T = { c }; ctx.save(); ctx.globalAlpha = A; const sm0 = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, p0 = PJ(xl, -yy(v0), zz(v0)), p1 = PJ(xr, -yy(v0), zz(v0)), p2 = PJ(xl, -yy(v1), zz(v1)); texStrip(T, 0, 1, v0, v1, p0, p1, p2, .35); }
   ctx.imageSmoothingEnabled = sm0; ctx.restore(); }
