@@ -429,15 +429,14 @@ function cupulaAV(t, o = {}) { const K = KT_CUP_AV, [cx, cz] = K.C, RR = K.R, HD
     /* las líneas de tinta: ríos negros con su brillo */ for (const l of red.L) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [wd, col] of [[11, 'rgba(8,8,14,.92)'], [3, 'rgba(110,120,170,.35)']]) { ctx.strokeStyle = col; ctx.beginPath(); l.pts.forEach(([x, z], i) => { const p = PJ(x + (wd < 5 ? -2 : 0), -.6, z - (wd < 5 ? 2 : 0)); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.lineWidth = Math.max(1 / U, wd * PS(800)); ctx.stroke(); } }
     for (const [x, z] of K.BAR) { const P2 = poly3(Array.from({ length: 12 }, (_, i) => [x + Math.cos(i / 12 * TAU) * 52, -.5, z - 10 + Math.sin(i / 12 * TAU) * 26])); if (P2) { ctx.fillStyle = 'rgba(8,8,14,.8)'; ctx.fill(P2); } }
     const ce = PJ(cx, 0, cz + 60); if (pw > .05 && !est) LGT(ce[0], ce[1] - 60 * PS(cz), 700 * PS(cz), '150,240,255', .22 * pw); });
-  const E0 = TJ.ESC, C0 = TJ.CON; TJ.ESC = K.ESC; TJ.CON = K.CON;
-  try {
-    if (!est) { put(K.ESC.z + 60, () => granEscaner(t, { power: pw }));
-      put(K.ESC.z + 59.5, () => { if (typeof sitBarridoEscDN === 'function') sitBarridoEscDN(t, o.ritmo ?? .9, pw, false); });
-      put(K.CON.z + 30, () => { consolaEsc(t, pct / 100, false); const a = PJ(K.CON.x, -117, K.CON.z + 10), s = PS(K.CON.z); LGT(a[0], a[1], 160 * s, '120,255,170', .25); }); }
-    else { put(K.ESC.z + 60, () => { /* el escáner reventado: la cabeza caída, negra y humeando */ const E = K.ESC; box3({ x0: E.x - 130, x1: E.x + 130, y0: -110, y1: -20, z0: E.z - 60, z1: E.z + 60 }, { front: [40, 36, 36], top: [24, 22, 24], left: [30, 28, 28], right: [30, 28, 28] });
+  /* el escáner y la consola de «Desde Rejilla» leen su sitio de TJ al dibujarse: se lo cambiamos solo mientras se dibujan */
+  const enSitio = f => () => { const E0 = TJ.ESC, C0 = TJ.CON; TJ.ESC = K.ESC; TJ.CON = K.CON; try { f(); } finally { TJ.ESC = E0; TJ.CON = C0; } };
+  if (!est) { put(K.ESC.z + 60, enSitio(() => granEscaner(t, { power: pw })));
+    put(K.ESC.z + 59.5, enSitio(() => { if (typeof sitBarridoEscDN === 'function') sitBarridoEscDN(t, o.ritmo ?? .9, pw, false); }));
+    put(K.CON.z + 30, enSitio(() => { consolaEsc(t, pct / 100, false); const a = PJ(K.CON.x, -117, K.CON.z + 10), s = PS(K.CON.z); LGT(a[0], a[1], 160 * s, '120,255,170', .25); })); }
+  else { put(K.ESC.z + 60, () => { /* el escáner reventado: la cabeza caída, negra y humeando */ const E = K.ESC; box3({ x0: E.x - 130, x1: E.x + 130, y0: -110, y1: -20, z0: E.z - 60, z1: E.z + 60 }, { front: [40, 36, 36], top: [24, 22, 24], left: [30, 28, 28], right: [30, 28, 28] });
       ctx.save(); const p = PJ(E.x + 40, -150, E.z - 20); ctx.translate(p[0], p[1]); ctx.rotate(.32); ctx.translate(-p[0], -p[1]); box3({ x0: E.x - 200, x1: E.x + 200, y0: -170, y1: -110, z0: E.z - 70, z1: E.z + 50 }, { front: [46, 42, 42], top: [26, 24, 26] }); ctx.restore(); });
-      put(K.CON.z + 30, () => { box3({ x0: K.CON.x - 70, x1: K.CON.x + 70, y0: -80, y1: 0, z0: K.CON.z - 30, z1: K.CON.z + 30 }, { front: [40, 40, 44], top: [30, 30, 34] }); }); }
-  } finally { TJ.ESC = E0; TJ.CON = C0; }
+    put(K.CON.z + 30, () => { box3({ x0: K.CON.x - 70, x1: K.CON.x + 70, y0: -80, y1: 0, z0: K.CON.z - 30, z1: K.CON.z + 30 }, { front: [40, 40, 44], top: [30, 30, 34] }); }); }
   put(K.CAS.z0 + 50, () => ktCasetaAV(t, o.puerta ?? 0));
   K.BAR.forEach(([x, z], i) => { const f = est ? clamp(1 - te / 30) * .6 : clamp((df - red.bar[i]) / 160); put(z, () => ktBarrilAV(t, x, z, f, est, i)); });
   /* 4 · el fuego por las líneas: lenguas a cada 16 cm, con su edad (azul en la punta, blanco donde lleva más) */
@@ -586,21 +585,23 @@ function ramiroMojadoAV(put_, t, x, z, o = {}) { const y = o.y ?? 0, dir = o.fli
 
 /* =========================== EL GRAN SIFÓN, DE NOCHE =========================== */
 /* el casco pintado de «Las burbujas», pasado una vez a la noche de Rejilla (más frío y más oscuro por arriba) */
-function ktSifonNocheAV() { if (KIT3_AV.sif) return KIT3_AV.sif; if (typeof CIELOX === 'undefined') return null; if (!CIELOX.sifon && typeof sifonPaintCB === 'function') sifonPaintCB(); const S0 = CIELOX.sifon; if (!S0) return null;
-  const c = mk(S0.c.width, S0.c.height), g = c.getContext('2d'); g.drawImage(S0.c, 0, 0); g.globalCompositeOperation = 'source-atop'; const gr = g.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, 'rgba(8,12,26,.66)'); gr.addColorStop(.5, 'rgba(16,24,40,.46)'); gr.addColorStop(1, 'rgba(60,74,100,.32)'); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
-  return KIT3_AV.sif = { c, box: S0.box, d: S0.d }; }
+function ktSifonNocheAV(flip = false) { const key = flip ? 'sifF' : 'sif'; if (KIT3_AV[key]) return KIT3_AV[key]; if (typeof CIELOX === 'undefined') return null; if (!CIELOX.sifon && typeof sifonPaintCB === 'function') sifonPaintCB(); const S0 = CIELOX.sifon; if (!S0) return null;
+  let src = S0; if (flip) { /* mirando a la derecha: se pinta otra vez en espejo, pero con los letreros al derecho */ if (typeof sifonPintaCB !== 'function' || typeof spr !== 'function') return null; const b = S0.box, S1 = spr([-b[2], b[1], -b[0], b[3]], S0.d), g1 = S1.g, ft = g1.fillText.bind(g1);
+    g1.scale(-1, 1); g1.fillText = (txt, x, y, mw) => { g1.save(); g1.translate(x, y); g1.scale(-1, 1); ft(txt, 0, 0, mw); g1.restore(); }; sifonPintaCB(g1, { modo: 'lleno' }); src = S1; }
+  const c = mk(src.c.width, src.c.height), g = c.getContext('2d'); g.drawImage(src.c, 0, 0); g.globalCompositeOperation = 'source-atop'; const gr = g.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, 'rgba(8,12,26,.66)'); gr.addColorStop(.5, 'rgba(16,24,40,.46)'); gr.addColorStop(1, 'rgba(60,74,100,.32)'); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
+  return KIT3_AV[key] = { c, box: src.box, d: src.d }; }
 function granSifonAV(t, x, y, z, o = {}) { const k = o.k ?? .3, fl = o.flip ? -1 : 1, L = typeof SIF_CB !== 'undefined' ? SIF_CB.L : 5200, Rr = typeof SIF_CB !== 'undefined' ? SIF_CB.R : 820, bob = Math.sin(t * .6) * 30 * k, yy = y + bob, luz = o.luz ?? 1;
   const A = (sx, sy) => [x + fl * sx * k, yy - sy * k, z], conde = A(-L / 2 + 570, Rr + 120), foco = A(-L / 2 + 290, Rr + 180);
   const rc = o.recoge, ru = rc == null || rc === false ? 0 : rc > 2 ? clamp((t - rc) / 1.4) : clamp(rc), bota = rc > 2 && t > rc + 1.4 ? Math.exp(-(t - rc - 1.4) * 2) * Math.sin((t - rc - 1.4) * 9) : 0;
-  const R = { x, y: yy, z, conde, red: A(300, Rr * .9 + 1500 * sm(ru) * .9 + 120 + bota * 60), foco }; const S = ktSifonNocheAV(); if (!S || z - CAM.z < 30) return R; const s = PS(z) * k;
-  ctx.save(); const p0 = PJ(x, -yy, z); ctx.translate(p0[0], p0[1]); ctx.rotate(Math.sin(t * .45) * .015); ctx.translate(-p0[0], -p0[1]); bill(S, x, -yy, z, { k, sx: fl }); ctx.restore();
+  const R = { x, y: yy, z, conde, red: A(300, Rr * .9 + 1500 * sm(ru) * .9 + 120 + bota * 60), foco }; const S = ktSifonNocheAV(fl < 0); if (!S || z - CAM.z < 30) return R; const s = PS(z) * k;
+  ctx.save(); const p0 = PJ(x, -yy, z); ctx.translate(p0[0], p0[1]); ctx.rotate(Math.sin(t * .45) * .015); ctx.translate(-p0[0], -p0[1]); bill(S, x, -yy, z, { k }); ctx.restore();
   /* el casco mojado: regueros que bajan por el vidrio y su brillo frío */ { const P = new Path2D(), a = PJ(x - L / 2 * k, -(yy + Rr * k), z), b = PJ(x + L / 2 * k, -(yy - Rr * k), z); P.roundRect(Math.min(a[0], b[0]), a[1], Math.abs(b[0] - a[0]), b[1] - a[1], Rr * s);
     ctx.save(); ctx.clip(P); ctx.strokeStyle = 'rgba(214,232,250,.32)'; ctx.lineWidth = Math.max(.6 / U, 6 * s); ctx.beginPath(); for (let i = 0; i < 46; i++) { const xs = x + (hsh(i, 1) - .5) * L * k, u = (t * (.18 + hsh(i, 2) * .2) + hsh(i, 3)) % 1, y0 = yy + Rr * k * (1 - 2 * u), q0 = PJ(xs, -y0, z), q1 = PJ(xs - 20 * k, -(y0 - 140 * k), z); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); } ctx.stroke(); ctx.restore(); }
   /* el agua que se suelta de la quilla */ ctx.strokeStyle = 'rgba(200,220,240,.4)'; ctx.lineWidth = Math.max(.6 / U, 6 * s); ctx.beginPath(); for (let i = 0; i < 34; i++) { const xs = x + (hsh(i, 11) - .5) * L * .86 * k, u = (t * (.9 + hsh(i, 12) * .6) + hsh(i, 13)) % 1, yb = yy - Rr * k * Math.sqrt(Math.max(0, 1 - ((xs - x) / (L / 2 * k)) ** 8)) - u * 900 * k, q0 = PJ(xs, -yb, z), q1 = PJ(xs, -(yb - 60 * k), z); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); } ctx.stroke();
   /* la góndola: las ventanillas encendidas, y en la de proa, EL CONDE AL TIMÓN */
   for (const wx of [-L / 2 + 570, -L / 2 + 910]) { const c = PJ(...((q => [q[0], -q[1], q[2]])(A(wx, Rr + 120)))); ctx.fillStyle = `rgba(255,214,140,${.9 * luz})`; ctx.beginPath(); ctx.roundRect(c[0] - 90 * s, c[1] - 60 * s, 180 * s, 120 * s, 40 * s); ctx.fill(); LGT(c[0], c[1], 600 * s, '255,210,140', .3 * luz); }
   { const c = PJ(conde[0], -conde[1], z), clip = new Path2D(); clip.roundRect(c[0] - 90 * s, c[1] - 60 * s, 180 * s, 120 * s, 40 * s); ctx.save(); ctx.clip(clip);
-    if (typeof pxDraw === 'function' && ELENCO.conde) { const tk = typeof hablaTP === 'function' && hablaTP('conde', t); pxDraw('conde', { happy: true, talk: tk, blink: ((t + .7) % 5.1) < .12 }, conde[0] - fl * 20 * k, conde[1] - 60 * k, z - 1, { k: k * 1.05, flip: fl > 0 }); }
+    if (typeof pxDraw === 'function' && ELENCO.conde) { const tk = typeof hablaTP === 'function' && hablaTP('conde', t); pxDraw('conde', { happy: true, talk: tk, blink: ((t + .7) % 5.1) < .12 }, conde[0] - fl * 14 * k, conde[1] - 92 * k, z - 1, { k: k * 1.35, flip: fl > 0 }); }
     /* el timón */ const w = PJ(conde[0] + fl * 34 * k, -(conde[1] - 36 * k), z - 2), rw = 26 * s, an = Math.sin(t * .8) * .4; ctx.strokeStyle = 'rgb(120,80,30)'; ctx.lineWidth = Math.max(1 / U, 4 * s); ctx.beginPath(); ctx.arc(w[0], w[1], rw, 0, TAU); ctx.stroke(); for (let i = 0; i < 8; i++) { const a = an + i * PI / 4; ctx.beginPath(); ctx.moveTo(w[0], w[1]); ctx.lineTo(w[0] + Math.cos(a) * rw * 1.3, w[1] + Math.sin(a) * rw * 1.3); ctx.stroke(); } ctx.restore();
     ctx.strokeStyle = 'rgba(40,44,60,.8)'; ctx.lineWidth = Math.max(1 / U, 6 * s); ctx.stroke(clip); }
   /* las luces de navegación: roja a babor, verde a estribor, que parpadean */ for (const [sx, col, ph] of [[-L / 2 + 100, '255,60,50', 0], [L / 2 - 80, '80,255,140', .5]]) { if ((t * .9 + ph) % 1 > .5) continue; const c = PJ(...((q => [q[0], -q[1], q[2]])(A(sx, 0)))); ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(c[0], c[1], 14 * s, 0, TAU); ctx.fill(); LGT(c[0], c[1], 300 * s, col, .5); }
@@ -719,4 +720,4 @@ function bocinaMarquesinaAV(t, x, y, z, o = {}) { const k = o.k ?? 1, conM = o.m
 /* =========================== LA CARGA =========================== */
 LOAD_AV.push(['Rebobinando la voz (1962)…', () => { ktMaqTexAV(); ktPlacaTexAV(); ktPuertaTexAV(); }],
   ['Encendiendo Rejilla por última vez…', () => { ktCiudadAV(); ktPuffAV(0); ktLlamaSprAV(0, 0); }],
-  ['Mojando el Gran Sifón…', () => { ktSifonNocheAV(); if (!DRX.tjFloor && typeof tejadoPaint === 'function') tejadoPaint(); ktCupRedAV(); }]);
+  ['Mojando el Gran Sifón…', () => { ktSifonNocheAV(); ktSifonNocheAV(true); if (!DRX.tjFloor && typeof tejadoPaint === 'function') tejadoPaint(); ktCupRedAV(); }]);
