@@ -5,34 +5,43 @@
    pared del fondo, la gran puerta redonda vista desde dentro (los ocho cerrojos, el engranaje, la cerradura de tiempo con sus cuatro relojes,
    el volante); encima, a los lados, sus dos ojos vistos por detrás: el dial (su monóculo) y el escudo con el ojo de la llave, por donde entra
    la luz de la plaza. Por dentro, Caudal mira: su aguja gira, se para, se enfría. Almagre entero, apretado y con miedo.
-   sceneBovedaAV (AVBOV, 9:30): negro → el ojo de la llave, la luz que entra por él → la nave entera (rótulo) → la fila de caras, de lado a lado
-     → Beige cuenta («Ochocientos doce. Ochocientos trece.»: un tic en su lista por cada uno) → la Junta en sus catres con el mus: Caudal juega
-     con ellos desde una cajita de la pared que se abre y saca su mano de cartas; nadie dice nada → Paz teje con Artabán en el regazo → la
-     hermana de Ramiro (la florista, su primera vez en pantalla) con los tres patitos: uno asoma, «¿Pío?», ella lo tapa con el ala → Fermín, que
-     tiembla («Por una vez... no. Es miedo.») → Ramiro sentado en un banco, la gabardina chorreando (cada gota en la marca de C); Pipa cruza y se le
-     pone delante. «Ramiro... ¿va a haber mañana?» → silencio: Ramiro mira a la gente → «...Todos los días.» → la nave desde arriba; la gotera.
+   sceneBovedaAV (AVBOV, 9:30): negro → el ojo de la llave, la luz que entra por él → la nave entera, la cámara baja (rótulo) → un travelling
+     alto de lado a lado por el fondo → Beige cuenta («Ochocientos doce. Ochocientos trece.»: un tic rojo en su lista por cada número) → la Junta
+     en sus catres con el mus: Caudal juega con ellos desde una cajita de la pared que se abre y saca un brazo de latón con su mano de cartas (sus
+     jugadas vuelan de ahí a la caja); nadie dice nada → Paz teje con Artabán en el regazo → la hermana de Ramiro (la florista, su primera vez en
+     pantalla) con los tres patitos: uno asoma, «¿Pío?», ella lo tapa con el ala → Fermín, que tiembla («Por una vez... no. Es miedo.») → Ramiro
+     sentado en su cajón de CUSTODIA, la gabardina chorreando en un charco (cada gota en la marca `chorrea` de C); Pipa cruza desde su madre y se le
+     pone delante. «Ramiro... ¿va a haber mañana?» → lo que mira Ramiro: la gente, por encima de las cabezas → «...Todos los días.» (plano corto,
+     con el filo de Pipa) → la nave entera que se aleja; la gotera cae en su lata en cada `gotas` de C → negro.
    sceneVozAV (AVVOZ, 10:00): Lola emite desde la bóveda («Oyentes, desde la bóveda...», con la gente que sonríe un poco) → la radio chisporrotea
-     (inserto de las agujas) → las clavijas de Clavija se ponen en rojo y suena el teléfono de A.L.M.A. → LA PLAZA VACÍA (el único plano de fuera):
-     los altavoces de feria vibran, la luz se enfría: el ding-dong → dentro, el ding-dong baja por los ojos de Caudal (polvo de las juntas), la
-     aguja se para; «Buenos días, Almagre.» → QUIETOS: las caras, una a una, y la nave helada → «Originales: sueltos.» → los nombres: cada uno es
+     (plano corto de Lola y su emisor: chispas, la cara se le cae) → las clavijas de Clavija se ponen en rojo y suena el teléfono de A.L.M.A. →
+     LA PLAZA VACÍA (el único plano de fuera): los altavoces de feria del farol vibran con el ding-dong y la luz se enfría; la cámara se aparta y
+     se ve la plaza sin nadie → dentro, los ojos de Caudal: la luz que entra se vuelve fría y la aguja da una vuelta y se para; «Buenos días,
+     Almagre.» → QUIETOS: tres caras (Tequila con la bandeja, la florista con los patitos, Severino) y la nave helada → «Originales: sueltos.» →
+     los nombres: cada uno es
      un plano de esa persona (Rosa, Teo, Pipa), con el golpe sordo de C → «a medianoche… Potencia máxima.»: la luz de los ojos se pone blanca y
-     sube → «Lo que no conste... no existirá.»: una bombilla se apaga; la hermana tapa a los patitos; silencio → LA JUNTA se pone de pie en sus
-     catres (las cartas caen) y confiesa: el teléfono de la planta 60, a las seis (inserto en gris del teléfono que suena) → los antiguos villanos se
-     miran (Beige, el Barón, Dúplex; detrás, Témpano, Botones, Tarifa, el Conde, Niebla) → «El Grifo era un grifo. ...Alguien lo abrió.» → LOLA se
-     levanta, arranca el micro y se lo pega a la rejilla («¡Eh! ¡Esta es MI frecuencia!»): su canción a tope, la nave se llena de color, la voz se
-     ahoga → silencio → aplauden.
-   sceneExpedienteAV (AVEXP, 11:00): el corcho de A.L.M.A. baja por la trampilla de la bóveda con dos cuerdas y se posa en dos cajas → Rosa clava
-     LA VOZ en el centro (¡TAC!) y los ocho hilos acaban en ella uno tras otro → Lina lee la lista y CADA INTENTO ES UN INSERTO de su caso, como una
-     foto del expediente que se mueve (secar, congelar, inundar, el ascensor, el cuartel, el pueblo, las burbujas, parar el tiempo, triturar) → el
-     corcho entero → «No querían copiarnos, Ramiro. Querían que no estuviéramos.» → «...Esto no es un caso.» → «Doy fe.» (sin matiz) → negro.
+     sube → «Lo que no conste... no existirá.»: la hermana tapa a los patitos con el ala; la bombilla de en medio, en plano corto, parpadea y se
+     funde; silencio → LA JUNTA se pone de pie en sus catres (las cartas caen) y confiesa, cada uno en su plano: el teléfono de la planta 60, a las
+     seis (inserto en gris del teléfono de baquelita que tiembla, con el reloj a las seis) → los antiguos villanos se miran (Beige con su lista, el
+     Barón, Dúplex; detrás, Témpano, Botones, Tarifa, el Conde, Niebla) y cada frase es su plano → «El Grifo era un grifo. ...Alguien lo abrió.»
+     (empuje lento sobre Ramiro) → LOLA arranca el micro y se lo pega a la rejilla («¡Eh! ¡Esta es MI frecuencia!»; el acople, un fogonazo): su
+     canción a tope, las bombillas cambian de color con el compás, focos de colores, notas, la gente bota → aplauden (¡CLAP!).
+   sceneExpedienteAV (AVEXP, 11:00): el corcho de A.L.M.A. baja por la trampilla de la bóveda colgado de dos cuerdas y se posa en dos cajones →
+     el equipo delante → Rosa clava LA VOZ en el centro (el ¡TOC! es de K) y los ocho hilos acaban en ella uno tras otro (`hilos` de C) → Lina lee
+     la lista y CADA INTENTO ES UN INSERTO de su caso en el `ecos` de C: una foto del expediente que se mueve (el calor del Gran Secador, la nieve
+     de Témpano, el agua que sube en la presa y en el ascensor de la Planta 99, el Octavo que arde, el Incendio, las burbujas del Conde, el reloj
+     parado de Artabán y, para «triturar», la puerta del camión de K: DESTRUCCIÓN CERTIFICADA · PLANTA 60 · TRIZAS), con su fogonazo, su rótulo a
+     máquina y la gota de lacre; entre unos y otros, Lina → el corcho entero, en silencio → «No querían copiarnos, Ramiro. Querían que no
+     estuviéramos.» → «...Esto no es un caso.» (empuje) → «Doy fe.» (sin matiz) → la nave que se aleja → negro.
    LO QUE USO DE OTROS (con guarda y respaldo): de K (10_kit.js) radioLolaAV, clavijaRojaAV, altavozFeriaAV y corchoVozAV; de C (65_musica.js)
      SON_AV.AVBOV / AVVOZ / AVEXP (cuenta, cartas, gotas, chorrea, estatica, reles, telefono, ding, nombres, escaner, silencio, catres, organo,
      ecos, micro, acople, cancion, ahoga, aplausos, baja, clava, hilos, ecos de AVEXP); de películas anteriores vecTP, ramiroMQ, tequilaMQ,
      copiaMT, catreBovCB, junCartaRR (y junPaintRR, que aquí no carga: su nombre lleva «bóveda»), cajaArchivoDN, plazaMQ, lamparaColgante,
-     el kit de cuac-fu (kfBuild) y los sprites de cada villano.
+     el kit de cuac-fu (kfBuild), bovBandejaDN, charcoCB, onoDN, camionPuertaAV (K) y los sprites de cada villano.
    LO QUE PUBLICO: ELENCO.hermanaAV (la hermana de Ramiro, la florista: ánade hembra parda con delantal verde de florista y una flor en el
-     bolsillo; opciones del kit de cuac-fu: p, eye, beak) · BOVQ_AV (los sitios de la bóveda, por si alguien vuelve a ella) · bovSalaAV(t, o)
-     (el decorado entero: o.items, o.luz, o.fria, o.trampilla) · IMG_AV.AVBOV/AVVOZ/AVEXP (los instantes que uso).
+     bolsillo; opciones del kit de cuac-fu: p, eye, beak; ALTO 46) · BOVQ_AV (los sitios de la bóveda, por si alguien vuelve a ella) ·
+     bovSalaAV(t, o) (el decorado entero: o.items, o.luz, o.fria, o.apaga, o.aguja, o.ojos, o.trampilla, o.color, o.fx) · IMG_AV.AVBOV/AVVOZ/AVEXP
+     (los instantes que uso, para las pruebas). Lo que carga: 'Abriendo a Don Caudal por dentro…' y 'Revelando las fotos del expediente…'.
    Todo es función de t; lo que se pinta una vez va en LOAD_AV; nunca ctx.filter. Ayudas: empiezan por «bov» y acaban en AV.
    ===================================================================== */
 
@@ -51,7 +60,7 @@ const BOVQ_AV = { XW: 560, Z0: -300, ZB: 1650, YW: 250, YA: 400, PUERTA: { x: 0,
     /* la segunda: Clavija con el teléfono de A.L.M.A., Severino en su caja, Lina, los Copete */
     ['clavija', -470, 900, 0, false], ['severino', -210, 880, 46, false], ['linaI', 130, 840, 0, false], ['clemencia', 110, 1000, 0, false], ['prospero', 30, 1070, 0, false],
     /* la tercera: Paz en el banco con Artabán, Fermín, la Tetera; la Copia, apartada */
-    ['paz', -516, 1130, 44, false], ['fermin', -350, 1170, 0, false], ['tetera', -40, 1190, 0, false],
+    ['paz', -516, 1130, 44, false], ['fermin', -350, 1170, 0, false], ['tetera', 230, 1300, 0, true],
     /* la cuarta: los antiguos villanos (Beige va y viene con su lista) */
     ['duplex', -290, 1340, 0, false], ['secamanos', -60, 1330, 0, true], ['capitan', 120, 1420, 0, false], ['botones', -430, 1440, 0, false],
     /* junto a la puerta: Almagre entero, apretado; los grandes, contra las paredes */
@@ -286,7 +295,7 @@ function bovBancoAV(lado, z0, z1) { const x1 = lado * (BOVQ_AV.XW - 6), x0 = lad
    garrafas de agua y la radio de pilas de alguien */
 const BOV_UTIL_AV = { CAJAS: [[505, 0, 520, 'ROSA MIJARES (ORIGINAL)'], [505, 52, 520, 'TEO CAZORLA (ORIGINAL)'], [448, 0, 500, 'PIPA COPETE (ORIGINAL)'], [-500, 0, 1480, 'LINA (ORIGINAL)']],
   MANTAS: [[-60, 1270, 90, 60, [150, 84, 120]], [-330, 760, 80, 56, [64, 104, 150]], [210, 1310, 90, 70, [176, 62, 58]], [-180, 1460, 100, 60, [196, 150, 70]]],
-  MALETAS: [[-120, 1290, [120, 70, 44]], [40, 1330, [70, 90, 120]], [-420, 820, [150, 110, 60]], [360, 1480, [110, 60, 70]]], GARRAFAS: [[-30, 1210], [-10, 1222], [12, 1208]] };
+  MALETAS: [[-120, 1290, [120, 70, 44]], [40, 1330, [70, 90, 120]], [-420, 820, [150, 110, 60]], [360, 1480, [110, 60, 70]]], GARRAFAS: [[-470, 790], [-452, 802], [-432, 788]] };
 function bovUtileriaAV(put_, t) { const U_ = BOV_UTIL_AV, lejos = z => z - CAM.z > 210;
   for (const [x, z, w, d, c] of U_.MANTAS) put_(z + d / 2 + 2, () => { const P = poly3([[x - w / 2, -.6, z + d / 2], [x + w / 2, -.6, z + d / 2], [x + w / 2 - 4, -.6, z - d / 2], [x - w / 2 + 5, -.6, z - d / 2]]); if (!P) return; ctx.fillStyle = cssc(c); ctx.fill(P); ctx.save(); ctx.clip(P); ctx.strokeStyle = cssc(shc(c, .3), .5); ctx.lineWidth = Math.max(.6 / U, 2 * PS(z)); for (let k = -3; k <= 3; k++) { const a = PJ(x + k * 13, -.6, z - d / 2), b = PJ(x + k * 13, -.6, z + d / 2); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } ctx.restore(); });
   for (const [x, z, c] of U_.MALETAS) if (lejos(z)) put_(z + 12, () => { if (typeof sombraContacto === 'function') sombraContacto(x - 24, x + 24, z - 10, z + 10, { r: 8, a: .45 }); box3({ x0: x - 24, x1: x + 24, y0: -34, y1: 0, z0: z - 10, z1: z + 10 }, { front: c, top: shc(c, .2), left: shc(c, -.2), right: shc(c, -.2) });
@@ -333,11 +342,11 @@ function bovCaraAV(t, id, i, E) { const c = E.caras && E.caras[id]; if (c) retur
 const bovTremAV = (t, k) => typeof trem === 'function' ? trem(t, k) : (Math.sin(t * 61) * 1.4 + Math.sin(t * 37.3) * .8) * k;
 /* TODOS LOS DE LA LISTA G que no pinta la escena aparte (E.sin), con su cara, su mirada y, si están sentados, en el banco.
    cab: las cabezas en pantalla (para POS). E.mira(id, i, flip) → flip, si la escena quiere que miren a alguien */
-function bovGenteAV(put_, t, E, cab) { BOVQ_AV.G.forEach(([id, x0, z0, y0, fl0], i) => { if (E.sin && E.sin.includes(id)) return; const Pp = E.pos && E.pos[id], x = Pp ? Pp[0] : x0, z = Pp ? Pp[1] : z0, y = Pp ? Pp[2] ?? 0 : y0, fl = Pp ? Pp[3] ?? fl0 : fl0, dz = z - CAM.z; if (!ELENCO[id] || dz < 110) return;
+function bovGenteAV(put_, t, E, cab) { BOVQ_AV.G.forEach(([id, x0, z0, y0, fl0], i) => { if (E.sin && E.sin.includes(id)) return; const Pp = E.pos && E.pos[id], x = Pp ? Pp[0] : x0, z = Pp ? Pp[1] : z0, y = Pp ? Pp[2] ?? 0 : y0, fl = Pp ? Pp[3] ?? fl0 : fl0, dz = z - CAM.z; if (!ELENCO[id] || dz < 140) return;
   const q = E.quieto ?? 0, flip = E.mira ? E.mira(id, i, fl) : q > .5 ? fl : bovMiraAV(t, i, fl), f = bovCaraAV(t, id, i, E);
   const tiem = id === 'fermin' ? (E.tiembla ?? 1) : (E.tiemblan ?? 0) * (hsh(i, 5) < .5 ? .5 : 0), dx = tiem ? bovTremAV(t + i, tiem) : 0;
   const ff = id === 'prospero' ? { sash: true, noHat: true, ...f } : id === 'severino' ? { lantern: true, ...f } : id === 'linaI' ? f : f;
-  bovVecAV(put_, t, id, ff, x, z, { flip, y: y + (E.bote ? E.bote(i) : 0), dx, a: clamp((dz - 110) / 50) });
+  bovVecAV(put_, t, id, ff, x, z, { flip, y: y + (E.bote ? E.bote(i) : 0), dx });
   cab[id] = bovCabAV(x, y, z, bovAltoAV(id) * .86); }); }
 
 /* ---------- LOS QUE SE PINTAN APARTE ---------- */
@@ -400,7 +409,7 @@ function bovJuntaAV(put_, t, o, cab) { const Q = BOVQ_AV, pie = clamp(o.pie ?? 0
   Q.CATRES.forEach(([x, z, i]) => put_(z + 40, () => { if (typeof catreBovCB === 'function') catreBovCB(x, z, i); }));
   Q.CATRES.forEach(([x, z, i]) => { const sube = sm(seg(pie, i * .15, .6 + i * .15)), y = lerp(40, 0, sube) + (sube > 0 && sube < 1 ? Math.sin(sube * PI) * 6 : 0), xx = x + (i === 2 ? -1 : 1) * 0 + (MX - x) * .25 * sube, zz = z - 30 * sube;
     const hab = o.habla === i, f = { talk: hab && bovBocaAV('junta', t), ...(o.f || {}) };
-    if (typeof actor === 'function' && zz - CAM.z > 100) actor(put_, 'junta', f, xx, y, zz, { shadow: sube > .5, flip: x > MX, noMark: true, zs: zz - 6 }); cab['junta' + i] = bovCabAV(xx, y, zz, 120);
+    if (typeof actor === 'function' && zz - CAM.z > (o.cerca ?? 100)) actor(put_, 'junta', f, xx, y, zz, { shadow: sube > .5, flip: x > MX, noMark: true, zs: zz - 6 }); cab['junta' + i] = bovCabAV(xx, y, zz, 120);
     if (hab) cab.junta = cab['junta' + i]; });
   /* la caja de en medio y las cartas jugadas (boca abajo); las que caen al ponerse de pie */
   put_(MZ + 30, () => { if (typeof junCajaRR === 'function') junCajaRR(MX, MZ, 36); });
@@ -545,7 +554,7 @@ function sceneVozAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; c
     tapa: bovCUAV('hermanaAV', her[1] + 36, her[2], .62, { y: Q.BANCO, d: 280, f: { p: 'sit' }, sy: 0 }), bombilla: [Q.BOMB[2][0], Q.BOMB[2][1], 11, -(Q.YA - 90 + 6), 0, Q.BOMB[2][1] - 260, -260],
     junta: [380, 1300, 2.3, -110, 40, 1300 - 560, -60], j0: bovCUAV('junta', 286, 1170, .48, { d: 300 }), j1: bovCUAV('junta', 439, 1220, .48, { d: 300 }), j2: bovCUAV('junta', 369, 1390, .44, { d: 330 }),
     junta3: tt => { const u = sm(seg(tt, S.haciamos - .1, S.miran)); return cEnc(370, 1300, lerp(2.3, 2.9, u), -100, 50, 1300 - 520, -70); }, ramq: [RAMP[0] - 10, RAMP[1], 7.0, -30, -70, RAMP[1] - 290, -40],
-    villanos: [-170, 1360, 1.9, -80, 60, 1360 - 600, -110], beige: bovCUAV('beige', -170, 1250, .45, { d: 300 }), baron: bovCUAV('secamanos', -60, 1330, .42, { d: 300, y: 20 }), duplex: bovCUAV('duplex', -290, 1340, .45, { d: 300 }),
+    villanos: [-150, 1340, 2.3, -75, 30, 1340 - 520, -240], beige: bovCUAV('beige', -170, 1250, .45, { d: 300 }), baron: bovCUAV('secamanos', -60, 1330, .42, { d: 300, y: 20 }), duplex: bovCUAV('duplex', -290, 1340, .45, { d: 300 }),
     grifo: tt => { const u = sm(seg(tt, S.grifo, S.grifoE + .4)); return cEnc(RAMP[0] - 8, RAMP[1], lerp(6.4, 9.6, u), -30, lerp(-60, -90, u), RAMP[1] - 290, -40); },
     lola2: [L[1] + 30, L[2], 4.6, -44, 60, L[2] - 330, -54], fiesta: tt => cEnc(0, 1100, .95, -150, 10 + beat * 8, 80, -200), pipaB: [Q.PIPA1[0] + 30, Q.PIPA1[1], 3.4, -50, 80, Q.PIPA1[1] - 360, -60],
     aplausos: tt => { const u = sm(seg(tt, S.aplausos, S.END)); return cEnc(0, 1100, lerp(.95, .85, u), -150, 0, 80, -200); } };
@@ -571,7 +580,7 @@ function sceneVozAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; c
     alegres: fiesta > .3 || aplaude, pos: { beige: [-170, 1250, 0, false] }, bote };
   for (const k in caras) if (caras[k]) E.caras[k] = caras[k]; if (fiesta > .3 || aplaude) { E.quieto = 0; E.caras = { fermin: { happy: true } }; }
   bovSalaAV(t, { luz: (t >= S.noexistira + 2.6 && t < S.junta + .6 ? .72 : 1) * (1 - .25 * fr), fria: fr, apaga: t >= S.noexistira + 2.6 && t < S.lola ? 2 : -1, ojos: lerp(1, 1.6, sm(seg(t, T.escaner - .4, T.escaner + .8)) * (1 - sm(seg(t, S.noexistira, S.noexistiraE)))),
-    aguja: t < T.ding ? Math.sin(t * .35) * .9 : t < T.ding + 1 ? Math.sin(T.ding * .35) * .9 + (t - T.ding) * 9 : musica ? (t - T.cancion.a0) * 3 : 0, color: fiesta,
+    aguja: t < T.ding ? Math.sin(t * .35) * .9 : t < T.ding + 1 ? Math.sin(T.ding * .35) * .9 + (t - T.ding) * 9 : musica ? (t - T.cancion.a0) * 3 : 0, color: fiesta * (1 - sm(seg(t, T.cancion.fin, T.cancion.fin + 1.6))),
     items: put_ => {
       bovGenteAV(put_, t, E, cab);
       /* LOLA: emite; la voz entra por su radio; arranca el micro y se lo pega a la rejilla; su música a tope */
@@ -585,9 +594,10 @@ function sceneVozAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; c
         if (typeof ramiroMQ === 'function') ramiroMQ(put_, t, RAMP[0], RAMP[1], { flip: true, f: { spy: true, sad: t > S.grifo + 1.5 && !fiesta, happy: aplaude } }); else bovVecAV(put_, t, 'ramiro', { spy: true }, RAMP[0], RAMP[1], { flip: true });
         cab.ramiro = bovCabAV(RAMP[0], 0, RAMP[1], 42); }
       bovTequilaAV(put_, t, { ruta: [[S.A, -120, 760]], flip: false, f: quieto ? { wide: true } : {} }, cab);
-      bovJuntaAV(put_, t, { cartas: [], cajita: 0, pie, habla: [S.esella, S.telefono, S.sesenta, S.nunca, S.decia, S.haciamos].reduce((h, t0, i) => t >= t0 - .1 ? i % 3 : h, -1), f: pie > .5 ? { sad: t > S.haciamos } : {} }, cab);
+      bovJuntaAV(put_, t, { cartas: [], cajita: 0, pie, cerca: P.n === 'j2' ? 200 : 100, habla: [S.esella, S.telefono, S.sesenta, S.nunca, S.decia, S.haciamos].reduce((h, t0, i) => t >= t0 - .1 ? i % 3 : h, -1), f: pie > .5 ? { sad: t > S.haciamos } : {} }, cab);
       bovGoteraAV(put_, t, [S.A + 2.1, S.A + 9.4, S.A + 31.5, S.A + 44.2, S.A + 60.8, S.A + 73.1]);
       bovCopiaAV(put_, t, { pos: [150, 1200], flip: true }, cab);
+      bovBeigeAV(put_, t, { ruta: [[S.A, -170, 1250]], flip: miran ? Math.floor((t - S.miran) * 1.3) % 2 === 0 : false, tics: [], f: caras.beige || (quieto ? { wide: true } : fiesta > .3 || aplaude ? { party: aplaude } : {}) }, cab);
       /* los aplausos: un «¡CLAP!» aquí y allá */
       if (aplaude && typeof onoDN === 'function') for (let k = 0; k < 4; k++) { const t0 = S.aplausos + k * .55, x = [-300, 120, -60, 300][k], z = [900, 1000, 1300, 800][k]; if (t > t0 && t < t0 + .7) put_(z - 50, () => onoDN('¡CLAP!', t, t0, x, 130, z - 50, { col: '#fff3c0', k: .55, dur: .7 })); }
     }, fx: tt => {
@@ -703,7 +713,7 @@ function sceneExpedienteAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on
     equipo: tt => { const u = sm(seg(tt, S.tarjeta - 3.8, S.tarjeta)); return cEnc(CX + 90, CZ - 100, lerp(2.2, 2.6, u), -95, 50, CZ - 600, -100); },
     tarjeta: [CX, CZ, 4.2, -CY, -20, CZ - 380, -CY + 10], lina: bovCUAV('linaI', lin[0], lin[1], .46, { d: 260 }),
     corcho: tt => { const u = sm(seg(tt, S.triturarE + .45, S.noestuvieramos)); return cEnc(CX, CZ, lerp(2.6, 3.1, u), -CY, 0, CZ - 520, -CY + 20); },
-    rosa: bovCUAV('rosa', ros[0], ros[1], .5, { d: 280 }), ramiro: tt => { const u = sm(seg(tt, S.noestuvieramosE, S.nocasoE)); return cEnc(RX2 - 4, RZ2, lerp(6.4, 9.2, u), -30, lerp(-60, -90, u), RZ2 - 290, -40); },
+    rosa: bovCUAV('rosa', ros[0], ros[1], .5, { d: 280 }), ramiro: tt => { const u = sm(seg(tt, S.noestuvieramosE, S.nocasoE)); return cEnc(RX2 - 4, RZ2, lerp(6.4, 9.2, u), -30, lerp(-110, -140, u), RZ2 - 290, -40); },
     sev: bovCUAV('severino', sev[0], sev[1], .44, { y: 46, d: 280 }),
     fin: tt => { const u = sm(seg(tt, S.doyfeE, S.END)); return cEnc(CX + 80, CZ - 40, lerp(1.6, 1.15, u), -110, 50, CZ - lerp(640, 900, u), -130); } };
   const P = bovCorteAV(t, [[S.A, 'baja', 1.0], [S.tarjeta - 4, 'equipo', 1.0], [S.tarjeta, 'tarjeta', 1.06], [E[0] - .6, 'lina', 1.03], [S.triturarE + .45, 'corcho', 1.0], [S.noestuvieramos - .15, 'rosa', 1.06],
@@ -723,7 +733,8 @@ function sceneExpedienteAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on
     bovPipaAV(put_, t, { ruta: [[S.A, 260, 1000]], flip: true, f: { sad: true } }, cab);
     bovLolaAV(put_, t, { f: { sad: true }, pos: [-470, 1330] }, cab); bovClavijaAV(put_, t, { ring: false, pos: [-300, 1480] }, cab);
     const pz = Q.G.find(g => g[0] === 'paz'), hr = Q.G.find(g => g[0] === 'hermanaAV'); bovPazAV(put_, t, { pos: [pz[1], pz[2]], teje: 0 }, cab); bovHermanaAV(put_, t, { pos: [hr[1], hr[2]], f: { blink: true } }, cab);
-    bovJuntaAV(put_, t, { cartas: [], cajita: 0, pie: 0 }, cab); bovGoteraAV(put_, t, [S.A + 3.3, S.A + 15.2, S.A + 27.9, S.A + 36.4]); bovCopiaAV(put_, t, { pos: [150, 1200], flip: true }, cab);
+    bovJuntaAV(put_, t, { cartas: [], cajita: 0, pie: 0 }, cab); bovGoteraAV(put_, t, [S.A + 3.3, S.A + 15.2, S.A + 27.9, S.A + 36.4]); bovCopiaAV(put_, t, { pos: [420, 1190], flip: true }, cab);
+    bovBeigeAV(put_, t, { ruta: [[S.A, -470, 1380]], flip: false, tics: [], f: { sad: true } }, cab);
   } });
   postFx(t, { tone: [255, 236, 206], vig: .72 });
   for (const k in cab) if (Number.isFinite(cab[k])) POS[k] = cab[k]; if (Number.isFinite(cab.linaI)) POS.lina = cab.linaI;
