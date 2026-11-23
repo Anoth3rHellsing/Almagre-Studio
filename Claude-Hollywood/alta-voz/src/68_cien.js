@@ -127,7 +127,7 @@ function cieAuricularAV(t, R) { const dir = R.flip ? -1 : 1, s = PS(R.z), h = to
 
 /* ---------- LA COPIA 3 en la mesa de Dirección: de espaldas y gacha hasta que levanta la vista y se vuelve ---------- */
 function cieC3AV(put_, t, T, rojo, o = {}) { const X = CIE_AV, M = CLB.MESA, lev = t >= T.copia3 + .3, vu = t >= T.copia3 + .95;
-  const op = { y: -M.top, p: lev ? 'stand' : 'bow', flip: vu, hipo: lev, luz: [255, 60, 40, clamp(rojo * .95)], contra: clamp(rojo * (o.contra ?? .45)), k: 1 };
+  const op = { y: -M.top, p: lev ? 'stand' : 'bow', flip: vu, hipo: lev, luz: [255, 60, 40, clamp(rojo * .55)], contra: clamp(rojo * (o.contra ?? .22)), k: 1 };
   if (typeof copia3AV === 'function') copia3AV(put_, t, X.C3[0], X.C3[1], op); else if (typeof copiaAtaqueDN === 'function') copiaAtaqueDN(put_, t, X.C3[0], -M.top, X.C3[1], { p: op.p, flip: vu });
   return [X.C3[0], -M.top + (lev ? 46 : 40), X.C3[1]]; }
 
@@ -220,13 +220,13 @@ function cieCamCieAV(P, t, T, R) { const C = cieCamAV, X = CIE_AV, e = sm(P.u), 
     case 'dos': return M(C(-650, 40, 900, mx, 125, mz, 2.7, -250, -30), C(-650, 40, 916, mx, 125, mz, 2.8, -250, -30));
     case 'contador': return M(C(mx + 61, 93, 1366, mx + 61, 93, mz, 15, 0, 20), C(mx + 61, 93, 1372, mx + 61, 93, mz, 16.5, 0, 20));
     case 'causa': return M(C(R.x + 70, 38, R.z - 200, R.x, 36, R.z, 7.2, 160, 40), C(R.x + 66, 38, R.z - 196, R.x, 36, R.z, 8.0, 160, 40));
-    case 'lagos': return M(C(R.x - 30, 16, R.z - 250, R.x - 60, 80, R.z + 80, 3.4, 260, 20), C(R.x - 30, 16, R.z - 240, R.x - 60, 80, R.z + 80, 3.6, 260, 20));
+    case 'lagos': return M(C(R.x - 100, 14, R.z - 200, R.x, 30, R.z, 5.0, 420, 170), C(R.x - 96, 14, R.z - 194, R.x, 30, R.z, 5.3, 420, 170));
     case 'consta': return M(C(mx, 231, 1330, mx, 231, mz, 11, 0, 0), C(mx, 231, 1334, mx, 231, mz, 12, 0, 0));
     case 'porque': return M(C(R.x + 60, 40, R.z - 170, R.x, 38, R.z, 9.4, 150, 30), C(R.x + 58, 40, R.z - 168, R.x, 38, R.z, 10, 150, 30));
     case 'nadacambie': return M(C(mx, 82, 1320, mx, 82, mz, 12, 0, 0), C(mx, 82, 1350, mx, 82, mz, 19, 0, 0));
     case 'todocambia': return M(C(R.x + 40, 12, R.z - 180, R.x, 42, R.z, 6.6, 120, 60), C(R.x + 40, 12, R.z - 176, R.x, 42, R.z, 7.0, 120, 60));
-    case 'noconsta': return M(C(-280, 10, 560, mx, 135, mz, 1.5, -60, -50), C(-290, 10, 600, mx, 135, mz, 1.62, -60, -50));
-    case 'copia3': return M(C(250, 52, 520, X.C3[0], 105, X.C3[1], 4.2, 150, -200), C(254, 52, 530, X.C3[0], 105, X.C3[1], 4.5, 150, -200));
+    case 'noconsta': return cieMezAV(C(-280, 10, 560, mx, 135, mz, 1.45, -60, -50), C(-300, 12, 700, mx, 140, mz, 2.05, -60, -60), eio(P.u));
+    case 'copia3': return M(C(300, 56, 540, X.C3[0], 105, X.C3[1], 5.0, 80, -170), C(304, 56, 548, X.C3[0], 105, X.C3[1], 5.4, 80, -170));
     case 'cuec': return M(C(300, 112, 600, X.C3[0], 112, X.C3[1], 10, 40, 90), C(304, 112, 606, X.C3[0], 112, X.C3[1], 10.8, 40, 90));
   }
   return C(0, 120, 300, -200, 120, 1200, 1.4); }
@@ -395,7 +395,7 @@ function sceneSolaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
       if (par) cieVeloAV('200,214,255', .07, 'screen'); tono = [206, 212, 236]; break; }
     /* ---------- LA GENTE GRIS: sale a la calle y mira arriba ---------- */
     case 'gente': case 'miran': { const ancho = P.n === 'gente';
-      camSet(ancho ? M(C(-420, 50, 260, -300, 130, 1250, 1.25, 0, 20), C(-420, 50, 280, -300, 130, 1250, 1.32, 0, 20)) : M(C(-250, 40, 260, -300, 70, 1150, 2.6, 0, 60), C(-250, 40, 280, -300, 70, 1150, 2.75, 0, 60)));
+      camSet(ancho ? M(C(-470, 46, 560, -330, 100, 1250, 2.0, -120, 40), C(-470, 46, 590, -330, 100, 1250, 2.12, -120, 40)) : M(C(-250, 40, 260, -300, 70, 1150, 2.6, 0, 60), C(-250, 40, 280, -300, 70, 1150, 2.75, 0, 60)));
       cieCalleRJAV(t, S, { pw: 0, off: () => 1, lluvia: ll, items: put_ => cieGrisesAV(put_, t, S, false, !ancho) }); tono = [200, 208, 234]; break; }
     /* ---------- LOS SIETES ---------- */
     case 'sietes': { camSet(M(C(-520, 90, -380, -800, 150, 820, 1.05, 0, 20), C(-560, 90, -340, -800, 150, 820, 1.12, 0, 20)));
@@ -412,7 +412,7 @@ function sceneSolaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
       const cams = { marquesina: M(C(-260, 110, -520, Mq[0], 140, Mq[1], 1.45, 120, 40), C(-280, 110, -480, Mq[0], 140, Mq[1], 1.55, 120, 40)),
         bocina: M(C(h[0] + 90, 190, h[2] - 260, h[0], 175, h[2], 4.2, 260, 60), C(h[0] + 88, 190, h[2] - 250, h[0], 175, h[2], 4.5, 260, 60)),
         ciudad: M(C(h[0] + 40, 208, h[2] - 130, h[0], 210, h[2], 10, 140, -40), C(h[0] + 36, 208, h[2] - 124, h[0], 210, h[2], 11.5, 140, -40)),
-        vacia: cieMezAV(C(-280, 110, -480, Mq[0], 140, Mq[1], 1.55, 120, 40), C(-340, 260, -1100, -600, 1500, 1300, .3, 60, 60), eio(P.u)) };
+        vacia: cieMezAV(C(-280, 110, -480, Mq[0], 140, Mq[1], 1.55, 120, 40), C(-340, 300, -1100, -600, 2100, 1300, .3, 60, 100), eio(P.u)) };
       camSet(cams[P.n]); let Rb = null;
       cieCalleRJAV(t, S, { pw: 0, off: () => 1, lluvia: ll, cielo, items: put_ => { if (P.n === 'marquesina') cieSietesAV(put_, t, S, { suben: false }); Rb = cieMarquesinaAV(put_, t, S, { gotas: clamp(1 - (t - S.lluvia[1]) / 6) * .7 }); },
         fx: () => { cieVeloAV('34,40,70', .16 * cielo, 'screen'); } });
@@ -428,7 +428,7 @@ function sceneSolaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
 function cieTresAV(put_, t, S, plano) { const L = AVSOL, B = plano === 'botones' ? [160, 380] : [-60, 300];
   /* Botones: «¡Tres mil! ¡Ding!» (tres cifras: 3 · 000); los brazos arriba en el Ding */
   const ding = t >= S.ding - .05, habla = t >= L.tresmil && t < L.tresmilE, disp = ding ? (Math.floor((t - S.ding) * 3) % 2 ? '000' : '3') : habla ? (Math.floor(t * 6) % 2 ? '3' : '000') : t > S.derrumbe[0] ? 'v' : '^';
-  if (typeof vecTP === 'function') vecTP(put_, t, 'botones', { disp, happy: ding || habla, wide: !ding && !habla && t > S.derrumbe[0], arms: ding ? 'up' : undefined, lit: ding ? 'all' : undefined }, B[0], B[1], { flip: plano === 'botones', who: 'botones' });
+  if (typeof vecTP === 'function') vecTP(put_, t, 'botones', { disp, happy: ding || habla, wide: !ding && !habla && t > S.derrumbe[0], arms: ding ? 'up' : undefined, lit: ding ? 'all' : undefined }, B[0], B[1], { flip: false, who: 'botones' });
   POS.botones = toPx(PJ(B[0], -112, B[1]))[1];
   if (plano === 'calle') { if (typeof vecTP === 'function') { vecTP(put_, t, 'linaI', { wide: true }, B[0] - 150, B[1] + 40, { flip: false, who: 'linaI' }); vecTP(put_, t, 'duplex', {}, B[0] + 170, B[1] + 60, { flip: true, who: 'duplex' }); }
     put_(B[1] + 39, () => { if (typeof paraguasLinaCB === 'function') paraguasLinaCB(B[0] - 144, 30, B[1] + 39, .78); }); } }
@@ -437,7 +437,7 @@ function cieGrisesAV(put_, t, S, lejos, corrillo = true) { if (typeof becariosDN
   /* cada portal que se abre: un rectángulo de luz gris de la escalera, y su luz en la acera */
   X.forEach((x, k) => { const t0 = S.puertas[k] ?? AVSOL.gente + k, a = sm(seg(t, t0 - .15, t0 + .25)) * (1 - .5 * sm(seg(t, t0 + 4, t0 + 7))); if (a <= .01) return;
     put_(1297, () => { const P = poly3([[x - 42, -205, 1297], [x + 42, -205, 1297], [x + 42, 0, 1297], [x - 42, 0, 1297]]); if (!P) return; ctx.fillStyle = `rgba(150,156,170,${.55 * a})`; ctx.fill(P); const c = PJ(x, -80, 1290), s = PS(1290); LGT(c[0], c[1], 260 * s, '170,180,205', .3 * a); LGT(c[0], c[1] + 80 * s, 200 * s, '170,180,205', .2 * a); }); });
-  X.forEach((x, k) => { const t0 = S.puertas[k] ?? AVSOL.gente + k; becariosDN(put_, t, { camino: { pts: [[x, 1296], [x - 20, 1150], [x + 240 * (k % 2 ? -1 : 1), 1010]], n: 7, paso: 52, vel: 95, t0, d0: -20, fin: 'cola' }, estado: b => b.anda ? 'andan' : 'miran+sorpresa', semilla: 50 + k, lote: !!lejos }); });
+  X.forEach((x, k) => { const t0 = S.puertas[k] ?? AVSOL.gente + k; becariosDN(put_, t, { camino: { pts: [[x, 1296], [x - 20, 1140], [x + 260 * (k % 2 ? -1 : 1), 980]], n: 11, paso: 50, vel: 105, t0, d0: -20, fin: 'cola' }, estado: b => b.anda ? 'andan' : 'miran+sorpresa', semilla: 50 + k, lote: !!lejos }); });
   /* y los que ya estaban fuera: un corrillo en la acera de delante, con la cabeza arriba */
   if (corrillo) becariosDN(put_, t, { filas: [{ x0: -900, x1: 300, z: 560, n: 12, capas: 2, dcapa: [30, 0, 50], jit: 30 }], estado: lejos ? 'miran' : 'miran+sorpresa', mira: [-300, 1300], semilla: 61, lote: !!lejos }); }
 /* Lina con su paraguas rosa en la marquesina: cuando escampa, lo baja y saca la mano */
