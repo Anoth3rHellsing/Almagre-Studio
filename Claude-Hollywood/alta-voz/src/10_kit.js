@@ -244,18 +244,64 @@ function kitGrisLienzoAV(id, fr) { const key = id + JSON.stringify(fr); let c = 
       d[q] = v * .94; d[q + 1] = v * .98; d[q + 2] = Math.min(255, v * 1.05 + 4); d[q + 3] = 255; }
     else if (y < h - 1) { const n1 = en(x - 1, y) || en(x + 1, y) || en(x, y - 1) || en(x, y + 1); if (n1 && hh < .16) { d[q] = d[q + 1] = 30 + hh * 90; d[q + 2] = 36 + hh * 90; d[q + 3] = 220; } } }
   g.putImageData(im, 0, 0); c.foot = (src.foot ?? w0 / 2) + M; c.src = src; KIT_AV.gris.set(key, c); return c; }
-function ramiroGrisAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, fl = !!o.flip, dir = fl ? -1 : 1, A = o.a ?? 1, y = o.y ?? 0, C = kitCuadroAV(o.p || !o.f ? { ...o, p: o.p ?? 'guard' } : o);
+/* ---------- EL PAPEL SE ROMPE: los rasgones de los grises ----------
+   cada rasgón quita una región del lienzo (una tira, una esquina, la fedora, un trozo del ala, el pico…) y deja el borde rasgado en blanco
+   (las fibras del papel); el trozo arrancado sale volando, revolotea como un papel y se queda en el suelo. Se acumulan: a los cuatro o cinco,
+   el gris está hecho jirones. Todo en caché por lienzo y número de rasgones */
+const KIT_RAS_AV = { TIPOS: ['tira', 'fedora', 'esquina', 'ala', 'tira2', 'pico', 'pata'], L: new Map(), T: new Map() };
+function kitRasRegionAV(tipo, c) { const B = cajaTP(c.src || c), M = typeof GRIS_DN !== 'undefined' ? GRIS_DN.M : 2, top = B.top + M, l = B.l + M, r = B.r + M, cx = (l + r) / 2, by = c.height - 1, fo = c.foot, cy = (top + by) / 2;
+  switch (tipo) {
+    case 'fedora': return (x, y) => y <= top + 4 + (hsh(x, 6.6) > .7 ? 1 : 0);
+    case 'ala': return (x, y) => Math.hypot(x - (fo + 5.5), (y - (by - 10)) * 1.1) < 3.6 + hsh(x + y * 7, 1.1) * .9;
+    case 'esquina': return (x, y) => y > top + 6 && (x - l) + (by - y) * .9 < 7.5 + hsh(x * 3 + y, 2.2) * 1.4;
+    case 'pico': return (x, y) => y > top + 4 && (r - x) + Math.abs(y - (top + 9)) * .8 < 5 + hsh(x + y * 5, 3.3);
+    case 'pata': return (x, y) => y > by - 3.5 && x > fo - 1 && x < fo + 6;
+    case 'tira': return (x, y) => y > top + 3 && Math.abs((x - cx) * .55 + (y - cy) * .84 - 1) < .95 + hsh(y * 3.1 + x, 4.4) * .9;
+    case 'tira2': return (x, y) => y > top + 3 && Math.abs((y - cy - 2) - (x - cx) * .25) < .85 + hsh(x * 2.3 + y, 5.5) * .9;
+  } return () => false; }
+/* el lienzo con n rasgones (de la lista de tipos L) y, aparte, cada trozo arrancado (con su borde blanco y su centro) */
+function kitRasAV(c, L, n) { const key = L.slice(0, n).join(','); let Mm = KIT_RAS_AV.L.get(c); if (!Mm) { if (KIT_RAS_AV.L.size > 160) KIT_RAS_AV.L.clear(); KIT_RAS_AV.L.set(c, Mm = new Map()); } let R = Mm.get(key); if (R) return R;
+  const w = c.width, h = c.height, src = c.getContext('2d').getImageData(0, 0, w, h).data, quien = new Int8Array(w * h).fill(-1), F = L.slice(0, n).map(tp => kitRasRegionAV(tp, c));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (src[q * 4 + 3] < 10) continue; for (let i = 0; i < F.length; i++) if (F[i](x, y)) { quien[q] = i; break; } }
+  const fibra = (d, p, x, y) => { const v = 236 + hsh(x * 7.7 + y * 3.1, 8.2) * 18; d[p] = v; d[p + 1] = v; d[p + 2] = v - 4; d[p + 3] = 255; }, vecino = (x, y, f) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X >= 0 && Y >= 0 && X < w && Y < h && f(Y * w + X); });
+  const cuerpo = mk(w, h), gc = cuerpo.getContext('2d'), ic = gc.createImageData(w, h), dc = ic.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x, p = q * 4; if (src[p + 3] < 10 || quien[q] >= 0) continue; if (vecino(x, y, Q => quien[Q] >= 0) && hsh(x * 1.3 + y * 2.9, 6.1) < .8) { fibra(dc, p, x, y); continue; } dc[p] = src[p]; dc[p + 1] = src[p + 1]; dc[p + 2] = src[p + 2]; dc[p + 3] = src[p + 3]; }
+  gc.putImageData(ic, 0, 0); cuerpo.foot = c.foot; cuerpo.src = c.src;
+  const trozos = F.map((_, i) => { let x0 = w, x1 = 0, y0 = h, y1 = 0, n2 = 0, sx = 0, sy = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (quien[y * w + x] === i) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); sx += x; sy += y; n2++; }
+    if (!n2) return null; const tw = x1 - x0 + 1, th = y1 - y0 + 1, tc = mk(tw, th), gt = tc.getContext('2d'), it = gt.createImageData(tw, th), dt = it.data;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const q = y * w + x; if (quien[q] !== i) continue; const p = ((y - y0) * tw + (x - x0)) * 4; if (vecino(x, y, Q => quien[Q] !== i && src[Q * 4 + 3] > 10) && hsh(x * 2.1 + y, 7.3) < .85) fibra(dt, p, x, y); else { dt[p] = src[q * 4]; dt[p + 1] = src[q * 4 + 1]; dt[p + 2] = src[q * 4 + 2]; dt[p + 3] = 255; } }
+    gt.putImageData(it, 0, 0); tc.foot = (sx / n2) - x0; tc.cx = sx / n2; tc.cy = sy / n2; tc.ch = th; return tc; });
+  R = { cuerpo, trozos }; Mm.set(key, R); return R; }
+/* un papel tumbado en el suelo, boca arriba: el lienzo pegado al plano del suelo (los pies en X, la cabeza hacia lado), con la esquina de la
+   cabeza un poco levantada y su sombra */
+function kitTumbadoAV(c, X, y, z, cell, lado, A = 1, curva = 2) { const cm = cell / (PS(z) * U), L = c.height * cm, wz = c.width * cm, n = 8, xh = v => lerp(X + lado * L, X, v), yy = v => y + .4 + (1 - v) * (1 - v) * curva;
+  const S = poly3([[X + lado * L * 1.02, -y - .2, z + wz * .55], [X - lado * 2, -y - .2, z + wz * .55], [X - lado * 2, -y - .2, z - wz * .55], [X + lado * L * 1.02, -y - .2, z - wz * .55]]); if (S) { ctx.fillStyle = `rgba(30,30,40,${.22 * A})`; ctx.fill(S); }
+  const T = { c }; ctx.save(); ctx.globalAlpha = A; const sm0 = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, p0 = PJ(xh(v0), -yy(v0), z + wz / 2), p1 = PJ(xh(v0), -yy(v0), z - wz / 2), p2 = PJ(xh(v1), -yy(v1), z + wz / 2); if (Math.min(z - wz / 2) - CAM.z < 12) continue; texStrip(T, 0, 1, v0, v1, p0, p1, p2, .35); }
+  ctx.imageSmoothingEnabled = sm0; ctx.restore(); }
+function ramiroGrisAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, fl = !!o.flip, dir = fl ? -1 : 1, A = o.a ?? 1, y = o.y ?? 0;
+  /* el trozo de sí mismo en la mano: desde o.trozo, la pose de alcanzar y los ojos muy abiertos */
+  const tz = o.trozo != null && t >= o.trozo, C = kitCuadroAV(tz ? { ...o, p: 'reach', eye: 'w', f: undefined } : o.p || !o.f ? { ...o, p: o.p ?? 'guard' } : o);
   const R = { x, y, z, cabeza: [x, y + 46 * k, z], estado: 'de pie' }, CAE = typeof GRIS_DN !== 'undefined' ? GRIS_DN.CAE : .55, SUBE = typeof GRIS_DN !== 'undefined' ? GRIS_DN.SUBE : .8;
   if ((o.nace != null && t < o.nace) || (o.imprime != null && t < o.imprime)) { R.estado = 'antes'; return R; }
-  /* sale despedido de espaldas y se queda tumbado */
-  let X = x, Y = y, rot = o.rot ?? 0, tumbado = false; const cae = o.cae == null ? null : typeof o.cae === 'number' ? { t0: o.cae } : o.cae;
-  if (cae && t >= cae.t0) { const dur = cae.dur ?? .55, u = clamp((t - cae.t0) / dur), cd = cae.dir ?? -dir, L = (cae.lejos ?? 90) * k, alto = (cae.alto ?? 34) * k;
-    X = x + cd * L * u; Y = y + alto * 4 * u * (1 - u); rot += cd * (PI / 2) * sm(u) + (u < 1 ? cd * Math.sin(u * PI) * .6 : 0); tumbado = u >= 1; R.estado = tumbado ? 'suelo' : 'cae';
-    if (tumbado) { const e = t - cae.t0 - dur; Y += Math.max(0, 6 * k * Math.exp(-e * 9) * Math.abs(Math.sin(e * 18))); } }
+  /* sale despedido de espaldas y se queda tumbado (de verdad: plano en el suelo) */
+  let X = x, Y = y, rot = o.rot ?? 0, tumbado = false, tumbaLado = -dir; const cae = o.cae == null ? null : typeof o.cae === 'number' ? { t0: o.cae } : o.cae;
+  if (cae && t >= cae.t0) { const dur = cae.dur ?? .55, u = clamp((t - cae.t0) / dur), cd = cae.dir ?? -dir, L = (cae.lejos ?? 90) * k, alto = (cae.alto ?? 34) * k; tumbaLado = cd;
+    X = x + cd * L * u; Y = y + alto * 4 * u * (1 - u); rot += cd * (PI / 2) * sm(u) + (u < 1 ? cd * Math.sin(u * PI) * .6 : 0); tumbado = u >= 1; R.estado = tumbado ? 'suelo' : 'cae'; }
+  const tb = o.tumbado == null || o.tumbado === false ? 0 : o.tumbado === true ? 1 : o.tumbado > 2 ? (t >= o.tumbado ? 1 : 0) : clamp(o.tumbado); if (tb >= .5) { tumbado = true; R.estado = 'suelo'; }
   R.x = X; R.y = Y; R.cabeza = [X, Y + 46 * k, z];
   if (z - CAM.z < 15) return R;
-  const c = kitGrisLienzoAV(C.id, C.fr), F = o.final, ys = o.ys ?? (cae ? y : Y);
-  put_(o.zs ?? z - .3, () => { const cell = pxCell(C.id, z, k), [fx, fy] = pxFoot(X, Y, z);
+  /* los rasgones: cuántos lleva, de qué tipo (nunca dos iguales seguidos) */
+  const ras = (o.rasgas || []).filter(v => v <= t), tiposR = o.rasTipos || KIT_RAS_AV.TIPOS.map((_, i) => KIT_RAS_AV.TIPOS[(i + Math.floor(hsh(x * .37 + z * .11, 3.3) * 7)) % 7]);
+  const tiposT = tz ? [o.trozoTipo ?? 'esquina', ...tiposR.filter(v => v !== (o.trozoTipo ?? 'esquina'))] : tiposR, nR = Math.min(tiposT.length, ras.length + (tz ? 1 : 0)), t0s = tz ? [o.trozo, ...ras] : ras;
+  const c0 = kitGrisLienzoAV(C.id, C.fr), RS = nR > 0 ? kitRasAV(c0, tiposT, nR) : null, c = RS ? RS.cuerpo : c0, F = o.final, ys = o.ys ?? (cae ? y : Y);
+  put_(o.zs ?? z - .3, () => { const cell = pxCell(C.id, z, k), [fx, fy] = pxFoot(X, Y, z), cm = cell / (PS(z) * U);
+    /* los trozos arrancados: vuelan, revolotean y se quedan en el suelo (el del trozo en la mano no) */
+    if (RS) RS.trozos.forEach((tc, i) => { if (!tc || (tz && i === 0)) return; const a = t - t0s[i], sem = hsh(i * 3.7 + x, 2.2), x0 = x + dir * (tc.cx - c0.foot) * cm, y0 = y + (c0.height - tc.cy) * cm;
+      const vu = a < .3 ? Math.sin(a / .3 * PI / 2) : 1, yy = Math.max(0, a < .3 ? y0 + 30 * k * vu : y0 + 30 * k - 48 * k * (a - .3)), suelo = yy <= 0, dx = -dir * (45 + sem * 70) * k * (1 - Math.exp(-a * 2.4)) + Math.sin(a * 3.3 + i) * 9 * k * Math.min(1, a) * (suelo ? 0 : 1);
+      const ta = suelo ? (y0 + 30 * k) / (48 * k) + .3 : a, rr = (sem - .5) * 9 * Math.min(a, ta) + (suelo ? 0 : Math.sin(a * 6 + i) * .4);
+      pelBlitDN(tc, x0 + dx, Math.max(0, yy), z - .4 - i * .01, cell, { rot: rr, sy: suelo ? .32 : .75 + .25 * Math.cos(a * 7 + i), a: A, flip: fl });
+      if (typeof onoDN === 'function') onoDN(i % 2 ? '¡RAS!' : '¡RRAS!', t, t0s[i], x0, y0 + 14 * k, z - 1, { col: '#fff3dc', k: .95, dur: .55 }); });
     /* nace de un folio que cae planeando, y se levanta con la barra de luz */
     if (o.nace != null && t < o.nace + CAE + SUBE) { const a = t - o.nace; R.estado = 'nace';
       if (a < CAE) { if (typeof grisPlaneaDN === 'function' && typeof grisFolioDN === 'function') { const w = a / CAE, g = grisPlaneaDN(w, o.naceAlto ?? 150, 1.5, hsh(x, 4)); grisFolioDN(X + g.dx * .6 * (1 - w), g.y, z, g.ph, g.th, g.ps, { a: A }); } return; }
@@ -268,13 +314,19 @@ function ramiroGrisAV(put_, t, x, z, o = {}) { const k = o.k ?? 1, fl = !!o.flip
       const P = poly3(Array.from({ length: 18 }, (_, i) => { const an = i / 18 * TAU, rr = 1 + .16 * Math.sin(an * 3 + x); return [px + Math.cos(an) * (12 + clamp(u) * 30) * rr * k, -ys - .6, pz + Math.sin(an) * (6 + clamp(u) * 12) * rr * k]; }));
       if (P) { ctx.fillStyle = `rgba(52,56,70,${.55 * clamp(u * 2) * A})`; ctx.fill(P); }
       if (u < 1) { const q = Math.max(1, Math.min(8, Math.ceil(u * 8))), m = grisMojaLienzoDN(c, q); if (u > .7) pelFolioDN(px, ys + .8, pz, hsh(x, 4) * 2.6, { a: A * sm((u - .7) / .3), arruga: .9, moja: 1 });
-        if (tumbado) pelBlitDN(m, px, Y, pz, cell, { flip: fl, rot, a: A * (1 - sm(clamp((u - .6) / .4))) }); else pelBlitDN(m, px, Y, pz, cell, { flip: fl, sy: 1 - .78 * sm(clamp((u - .15) / .85)), a: A * (1 - sm(clamp((u - .8) / .2))) }); }
+        if (tumbado) kitTumbadoAV(m, px, ys, pz, cell, tumbaLado, A * (1 - sm(clamp((u - .6) / .4))), .5); else pelBlitDN(m, px, Y, pz, cell, { flip: fl, sy: 1 - .78 * sm(clamp((u - .15) / .85)), a: A * (1 - sm(clamp((u - .8) / .2))) }); }
       else pelFolioDN(px, ys + .8, pz, hsh(x, 4) * 2.6, { arruga: .9, moja: 1, a: A });
       if (typeof pelSalpicaDN === 'function') pelSalpicaDN(t, o.moja, px, ys + 4, pz, k); if (typeof onoDN === 'function') onoDN('¡CHOF!', t, o.moja, px, Y + 40 * k, pz, { col: '#cfeaff', k: 1.1 });
       return; }
     if (F && t >= F.t0) { R.estado = 'folio'; pelFinalDN(t, c, X, Y, z, cell, F, fl, rot, k, A); return; }
+    /* tumbado de verdad: el papel plano en el suelo, boca arriba */
+    if (tumbado) { const e = cae ? t - cae.t0 - (cae.dur ?? .55) : 1; kitTumbadoAV(c, X, ys, z, cell, tumbaLado, A, 2 + 6 * Math.exp(-Math.max(0, e) * 6) * Math.abs(Math.sin(Math.max(0, e) * 14))); if (cae && e < .6 && typeof pelPolvoDN === 'function') pelPolvoDN(t, cae.t0 + (cae.dur ?? .55), X, ys, z, k); if (o.who) posMark(o.who, X, ys, z, 10); return; }
     if (o.shadow !== false) pelSombraDN(X, z, ys, Y - ys, cell, A);
     const jx = o.tiembla ? Math.round(Math.sin(t * 52) * 1.2 * o.tiembla) : 0; pelBlitDN(c, X + jx * .5, Y, z, cell, { flip: fl, rot, sx: o.sx, sy: o.sy, a: A });
+    /* el trozo en la mano: lo mira (y le tiembla) */
+    if (tz && RS && RS.trozos[0]) { const tc = RS.trozos[0], jj = typeof kfJoints === 'function' && C.id === 'ramiroKF' ? kfJoints(C.fr).tipN : null, hx = X + dir * ((jj ? jj[0] : c0.foot + 7) + (typeof GRIS_DN !== 'undefined' ? GRIS_DN.M : 2) - c0.foot + 2) * cm, hy = Y + (c0.height - (jj ? jj[1] + (typeof GRIS_DN !== 'undefined' ? GRIS_DN.M : 2) : 14) - 2) * cm, a = t - o.trozo;
+      pelBlitDN(tc, hx + Math.sin(t * 31) * .4 * k, hy - tc.ch * cm * .5, z - .5, cell, { rot: -.3 * dir + Math.sin(t * 5) * .06, flip: fl, a: A });
+      if (a > .5 && a < 2.6 && typeof onoDN === 'function') onoDN('?', t, o.trozo + .5, X - dir * 6 * k, Y + 62 * k, z - 1, { col: '#ffffff', k: 1.2, dur: 2, sube: 4 }); }
     if (cae && t >= cae.t0 && t < cae.t0 + .9 && typeof pelPolvoDN === 'function') pelPolvoDN(t, cae.t0 + (cae.dur ?? .55), X, ys, z, k);
     if (o.who) posMark(o.who, X, Y, z, 46 * k); });
   return R; }

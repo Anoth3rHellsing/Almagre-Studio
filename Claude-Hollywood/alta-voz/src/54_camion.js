@@ -161,7 +161,7 @@ function camPintaAV() { const X = CAMX_AV; if (X.listo) return X; const r = mulb
   /* la piedra del puente (sillería con líquenes) para los pretiles */
   X.sillar = matAshlar(600, 90, { seed: 5460, bw: 46, bh: 22, d: .9, c: [184, 172, 150] });
   X.listo = true; return X; }
-LOAD_AV.push(['Asfaltando la carretera de Rejilla…', () => { camPintaAV(); camCieloPintaAV(); }]);
+LOAD_AV.push(['Asfaltando la carretera de Rejilla…', () => { camPintaAV(); camCieloPintaAV(); }], ['Echando el freno de mano…', () => { camFrenoFondoAV(); camPalmoFondoAV(); }]);
 
 /* =========================== EL DECORADO: CADA CUADRO =========================== */
 /* lo de muy lejos (colinas, Rejilla) se dibuja con la cámara corrida: casi no se mueve */
@@ -344,12 +344,12 @@ let CAM_G_AV = null;
 const CAM_K_AV = { base: ['puno', 'voladora', 'giro', 'canto', 'puno', 'patada', 'canto', 'puno'], ono: [null, null, null, '¡FLAP-FLAP!', '¡TOC!', '¡FIUUU!', '¡TOC!', '¡RAS!'] };
 function camGolpesAV(T) { if (CAM_G_AV) return CAM_G_AV; const L = [], L2 = [], K = CAM_K_AV;
   /* un golpe de Ramiro: el gris (de papel) recula mucho; el barrido lo tumba y se levanta; la fedora va sola (Ramiro no arremete) */
-  const de = ({ t, k }, i) => ({ t, k, quien: 'ramiro', a: 'gris', tipo: k === 0 ? (i % 2 ? 'canto' : 'puno') : K.base[k], ...(K.ono[k] ? { ono: K.ono[k] } : {}),
+  const de = ({ t, k }, i) => ({ t, kt: k, quien: 'ramiro', a: 'gris', tipo: k === 0 ? (i % 2 ? 'canto' : 'puno') : K.base[k], ...(K.ono[k] ? { ono: K.ono[k] } : {}),
     ...(k === 5 ? { cae: true, lejos: 30, alto: 22, vueltas: 0, final: 'levanta', levanta: .3 } : { cae: false, empuje: k === 1 || k === 2 ? 44 : 34 }), ...(k === 6 ? { max: 0 } : {}) });
   T.p1.forEach((g, i) => { const r = de(g, i);
     if (g.choque) { L.push({ ...r, tipo: 'puno', ono: '¡TOC!', cae: true, lejos: 22, alto: 22, vueltas: 0, final: 'tumba', empuje: undefined });
-      L.push({ t: g.tg, k: 4, quien: 'gris', a: 'ramiro', tipo: 'puno', ono: '¡TOC!', cae: true, lejos: 50, alto: 24, vueltas: 0, final: 'tumba' }); return; }
-    L.push(r); if (g.tg != null) { const kg = g.kg ?? g.k; L.push({ t: g.tg, k: kg, quien: 'gris', a: 'ramiro', tipo: kg === 0 ? 'puno' : CAM_K_AV.base[kg], ...(CAM_K_AV.ono[kg] ? { ono: CAM_K_AV.ono[kg] } : {}), cae: false, empuje: 22 }); } });
+      L.push({ t: g.tg, kt: 4, quien: 'gris', a: 'ramiro', tipo: 'puno', ono: '¡TOC!', cae: true, lejos: 50, alto: 24, vueltas: 0, final: 'tumba' }); return; }
+    L.push(r); if (g.tg != null) { const kg = g.kg ?? g.k; L.push({ t: g.tg, kt: kg, quien: 'gris', a: 'ramiro', tipo: kg === 0 ? 'puno' : CAM_K_AV.base[kg], ...(CAM_K_AV.ono[kg] ? { ono: CAM_K_AV.ono[kg] } : {}), cae: false, empuje: 22 }); } });
   T.p2.forEach((g, i) => L2.push(de(g, i)));
   return CAM_G_AV = { A: L, B: L2 }; }
 /* ¿el kit ya rasga al gris y le pone el trozo en la mano? (si no, las tiras y el trozo los pinta esta escena) */
@@ -480,52 +480,112 @@ function camInsertoPuertaAV(t, a, b) { const S = AVCAM;
   /* la sombra de la cabeza de Rosa, que se asoma por encima (con su gorro) */ const ap = sm(seg(t, a + .3, a + 1.4)); if (ap > 0) { ctx.fillStyle = `rgba(20,22,34,${.28 * ap})`; const cx = W * .62, cy = y0 + lerp(-40, 26, ap) * k * .3; ctx.beginPath(); ctx.ellipse(cx, cy, 34 * k * .3, 26 * k * .3, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx, cy - 26 * k * .3, 26 * k * .3, 20 * k * .3, 0, 0, TAU); ctx.fill(); }
   ctx.restore(); T0(); postFx(t, CAM_TONO_AV); camVeloAV([214, 222, 240], .35); }
 /* EL FRENO DE MANO: dentro de la cabina, la palanca con su puño rojo; el ala de Ramiro (la manga beige y las plumas) tira hacia arriba: ¡CRRRAC! */
+/* el interior de la cabina para el inserto del freno (se pinta una vez por tamaño): el salpicadero, los dos asientos de escay con su pespunte y
+   su brillo, la consola con el fuelle de goma y el sector dentado de la carraca, la luz que entra por la ventanilla */
+function camFrenoFondoAV() { const X = CAMX_AV; if (X.freno && X.freno.width === W && X.freno.height === H) return X.freno; const c = mk(W, H), g = c.getContext('2d'), k = H / 1000;
+  const fondo = g.createLinearGradient(0, H * .16, 0, H); fondo.addColorStop(0, 'rgb(104,106,116)'); fondo.addColorStop(.3, 'rgb(128,130,138)'); fondo.addColorStop(1, 'rgb(62,64,72)'); g.fillStyle = fondo; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgb(58,60,68)'; g.fillRect(0, H * .16, W, H * .06); const bd = g.createLinearGradient(0, H * .16, 0, H * .22); bd.addColorStop(0, 'rgba(255,255,255,.25)'); bd.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = bd; g.fillRect(0, H * .16, W, H * .03);
+  /* un asiento: escay granate con su volumen (luz arriba a la derecha), el pespunte y las arrugas */
+  const asiento = (x, y, w, h) => { const sg = g.createLinearGradient(x, y, x + w, y + h); sg.addColorStop(0, 'rgb(150,74,64)'); sg.addColorStop(.45, 'rgb(122,58,50)'); sg.addColorStop(1, 'rgb(70,30,28)'); g.fillStyle = sg; g.beginPath(); g.roundRect(x, y, w, h, 56 * k); g.fill();
+    g.strokeStyle = 'rgba(40,14,12,.45)'; g.lineWidth = 2 * k; g.setLineDash([6 * k, 5 * k]); g.beginPath(); g.roundRect(x + 18 * k, y + 18 * k, w - 36 * k, h - 36 * k, 40 * k); g.stroke(); g.setLineDash([]);
+    for (let i = 1; i < 4; i++) { g.strokeStyle = 'rgba(40,14,12,.3)'; g.lineWidth = 3 * k; g.beginPath(); g.moveTo(x + 24 * k, y + h * i / 4); g.quadraticCurveTo(x + w / 2, y + h * i / 4 + 12 * k, x + w - 24 * k, y + h * i / 4); g.stroke(); }
+    const br = g.createRadialGradient(x + w * .7, y + h * .12, 0, x + w * .7, y + h * .12, w * .5); br.addColorStop(0, 'rgba(255,220,200,.28)'); br.addColorStop(1, 'rgba(255,220,200,0)'); g.fillStyle = br; g.fillRect(x, y, w, h); };
+  asiento(-W * .12, H * .34, W * .33, H * .82); asiento(W * .79, H * .34, W * .35, H * .82);
+  /* la consola, el fuelle de goma (anillos) y el sector dentado */ const cg = g.createLinearGradient(W * .3, 0, W * .7, 0); cg.addColorStop(0, 'rgb(40,42,50)'); cg.addColorStop(.5, 'rgb(64,66,74)'); cg.addColorStop(1, 'rgb(34,36,42)'); g.fillStyle = cg; g.beginPath(); g.roundRect(W * .29, H * .64, W * .42, H * .5, 30 * k); g.fill();
+  const bx = W * .44, by = H * .86, R0 = 90 * k; for (let i = 5; i >= 0; i--) { g.fillStyle = i % 2 ? 'rgb(24,24,28)' : 'rgb(50,50,56)'; g.beginPath(); g.ellipse(bx, by + i * 6 * k, R0 * (1.25 - i * .04), 30 * k - i * 2 * k, 0, 0, TAU); g.fill(); }
+  const sd = g.createLinearGradient(bx - R0, by - R0, bx + R0, by); sd.addColorStop(0, 'rgb(220,224,232)'); sd.addColorStop(.5, 'rgb(140,144,154)'); sd.addColorStop(1, 'rgb(90,94,104)'); g.fillStyle = sd; g.beginPath(); g.arc(bx, by, R0, PI, TAU); g.fill();
+  g.fillStyle = 'rgb(46,48,56)'; for (let i = 0; i <= 14; i++) { const a = PI + i / 14 * PI; g.beginPath(); g.moveTo(bx + Math.cos(a) * R0 * .82, by + Math.sin(a) * R0 * .82); g.lineTo(bx + Math.cos(a + .08) * R0 * 1.02, by + Math.sin(a + .08) * R0 * 1.02); g.lineTo(bx + Math.cos(a - .08) * R0 * 1.02, by + Math.sin(a - .08) * R0 * 1.02); g.fill(); }
+  /* la luz de la ventanilla: un haz cálido que entra en diagonal */ g.save(); g.globalCompositeOperation = 'screen'; const hz = g.createLinearGradient(W, 0, W * .3, H); hz.addColorStop(0, 'rgba(255,226,180,.34)'); hz.addColorStop(.6, 'rgba(255,226,180,.1)'); hz.addColorStop(1, 'rgba(255,226,180,0)'); g.fillStyle = hz;
+  g.beginPath(); g.moveTo(W * .62, H * .16); g.lineTo(W, H * .16); g.lineTo(W * .78, H); g.lineTo(W * .28, H); g.closePath(); g.fill(); g.restore();
+  return X.freno = c; }
+/* EL FRENO DE MANO: dentro de la cabina, la palanca cromada con su puño rojo; el ala de Ramiro (colgado de la ventanilla, boca abajo: la manga
+   de la gabardina baja de arriba) la agarra y tira: ¡CRRRAC! */
 function camInsertoFrenoAV(t, t0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const k = H / 1000, sh = t > t0 && t < t0 + .4 ? (1 - (t - t0) / .4) * 8 * k : 0, jx = Math.sin(t * 57) * sh, jy = Math.cos(t * 49) * sh;
   ctx.translate(jx, jy);
-  /* el parabrisas, arriba (la carretera que corre, borrosa) y el salpicadero */ const s0 = ctx.createLinearGradient(0, 0, 0, H * .2); s0.addColorStop(0, 'rgb(170,198,226)'); s0.addColorStop(1, 'rgb(232,222,200)'); ctx.fillStyle = s0; ctx.fillRect(-20, -20, W + 40, H * .2 + 20);
+  /* por el parabrisas, arriba: la carretera que corre (los plátanos encalados pasan) */ const s0 = ctx.createLinearGradient(0, 0, 0, H * .2); s0.addColorStop(0, 'rgb(170,198,226)'); s0.addColorStop(1, 'rgb(236,224,200)'); ctx.fillStyle = s0; ctx.fillRect(-20, -20, W + 40, H * .2 + 20);
   for (let i = 0; i < 6; i++) { const x = W * 1.2 - ((t * 1400 * k + i * W * .42) % (W * 1.6)); ctx.fillStyle = 'rgba(120,108,94,.8)'; ctx.fillRect(x, 0, 16 * k, H * .2); ctx.fillStyle = 'rgba(244,242,236,.9)'; ctx.fillRect(x, H * .14, 16 * k, H * .06); }
-  const g = ctx.createLinearGradient(0, H * .16, 0, H); g.addColorStop(0, 'rgb(98,100,110)'); g.addColorStop(.25, 'rgb(130,132,140)'); g.addColorStop(1, 'rgb(70,72,80)'); ctx.fillStyle = g; ctx.fillRect(-20, H * .16, W + 40, H);
-  ctx.fillStyle = 'rgb(60,62,70)'; ctx.fillRect(-20, H * .16, W + 40, H * .05);
-  /* los asientos, a los lados (escay granate) y la consola del centro */ ctx.fillStyle = 'rgb(126,60,54)'; ctx.beginPath(); ctx.roundRect(-W * .1, H * .34, W * .3, H * .8, 50 * k); ctx.fill(); ctx.beginPath(); ctx.roundRect(W * .8, H * .34, W * .32, H * .8, 50 * k); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(-W * .05, H * .37, W * .2, 8 * k); ctx.fillRect(W * .83, H * .37, W * .22, 8 * k);
-  ctx.fillStyle = 'rgb(52,54,62)'; ctx.beginPath(); ctx.roundRect(W * .3, H * .66, W * .4, H * .5, 26 * k); ctx.fill(); const bx = W * .44, by = H * .86, R0 = 86 * k;
-  /* el sector dentado de la carraca */ ctx.fillStyle = 'rgb(158,162,172)'; ctx.beginPath(); ctx.arc(bx, by, R0, PI, TAU); ctx.fill(); ctx.fillStyle = 'rgb(52,54,62)'; for (let i = 0; i <= 12; i++) { const a = PI + i / 12 * PI; ctx.beginPath(); ctx.arc(bx + Math.cos(a) * R0, by + Math.sin(a) * R0, 8 * k, 0, TAU); ctx.fill(); }
-  ctx.fillStyle = 'rgb(24,24,28)'; ctx.beginPath(); ctx.ellipse(bx, by, R0 * 1.15, 30 * k, 0, 0, TAU); ctx.fill();
-  /* la palanca: tumbada hacia delante (suelta) → de pie (echada), de un tirón */ const u = sm(seg(t, t0 - .1, t0 + .06)), an = lerp(-.4, -1.32, u), L = H * .64, ex = bx + Math.cos(an) * L, ey = by + Math.sin(an) * L;
-  ctx.lineCap = 'round'; ctx.strokeStyle = 'rgb(186,190,200)'; ctx.lineWidth = 36 * k; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 9 * k; ctx.beginPath(); ctx.moveTo(bx - 9 * k, by - 5 * k); ctx.lineTo(ex - 9 * k, ey - 5 * k); ctx.stroke();
-  /* el puño rojo, gordo, con sus estrías */ const gx = lerp(bx, ex, .6); const gy = lerp(by, ey, .6); ctx.save(); ctx.translate(gx, gy); ctx.rotate(an); ctx.fillStyle = 'rgb(210,38,42)'; ctx.beginPath(); ctx.roundRect(0, -34 * k, L * .42, 68 * k, 30 * k); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.32)'; ctx.fillRect(18 * k, -26 * k, L * .36, 11 * k); ctx.fillStyle = 'rgb(150,24,28)'; for (let i = 0; i < 7; i++) ctx.fillRect((40 + i * 30) * k, 14 * k, 12 * k, 14 * k); ctx.restore();
-  /* EL ALA DE RAMIRO, que baja de arriba a la derecha (está colgado de la ventanilla, boca abajo): la manga beige de la gabardina con su vuelta
-     y las plumas pardas cerradas sobre el puño, con el espejuelo azul del ánade */
-  const hx = lerp(bx, ex, .8), hy = lerp(by, ey, .8), sx = W * .78, sy = -H * .12, ctl = [W * .8, hy - H * .1];
-  ctx.strokeStyle = 'rgb(206,174,120)'; ctx.lineWidth = 120 * k; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ctl[0], ctl[1], hx + 46 * k, hy - 60 * k); ctx.stroke();
-  ctx.strokeStyle = 'rgba(120,90,50,.3)'; ctx.lineWidth = 14 * k; ctx.beginPath(); ctx.moveTo(sx + 30 * k, sy); ctx.quadraticCurveTo(ctl[0] + 30 * k, ctl[1], hx + 70 * k, hy - 70 * k); ctx.stroke();
-  ctx.strokeStyle = 'rgb(180,144,94)'; ctx.lineWidth = 30 * k; ctx.beginPath(); ctx.moveTo(hx + 110 * k, hy - 120 * k); ctx.lineTo(hx + 10 * k, hy - 34 * k); ctx.stroke();
-  for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? 'rgb(104,94,84)' : 'rgb(136,124,106)'; ctx.beginPath(); ctx.ellipse(hx - 30 * k + i * 18 * k, hy + i * 4 * k, 24 * k, 66 * k, -.7 + i * .3, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(40,30,24,.6)'; ctx.lineWidth = 2 * k; ctx.stroke(); }
-  ctx.fillStyle = 'rgb(56,110,190)'; ctx.fillRect(hx - 22 * k, hy - 44 * k, 38 * k, 13 * k); ctx.fillStyle = 'rgb(240,240,236)'; ctx.fillRect(hx - 22 * k, hy - 31 * k, 38 * k, 4 * k);
-  /* las rayas del tirón */ if (u > 0 && u < 1) { ctx.strokeStyle = `rgba(255,255,255,${.7 * Math.sin(u * PI)})`; ctx.lineWidth = 5 * k; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(bx, by, L * (.75 + i * .09), an + .05, an + .55); ctx.stroke(); } }
+  ctx.drawImage(camFrenoFondoAV(), 0, H * .16, W, H * .84, 0, H * .16, W, H * .84); const bx = W * .44, by = H * .86;
+  /* la palanca: un cilindro cromado (degradado de lado a lado) que va de tumbada a de pie en el tirón */ const u = sm(seg(t, t0 - .1, t0 + .06)), an = lerp(-.4, -1.32, u), L = H * .64, ex = bx + Math.cos(an) * L, ey = by + Math.sin(an) * L, nx = -Math.sin(an), ny = Math.cos(an), rw = 18 * k;
+  const cg = ctx.createLinearGradient(bx + nx * rw, by + ny * rw, bx - nx * rw, by - ny * rw); cg.addColorStop(0, 'rgb(90,94,104)'); cg.addColorStop(.35, 'rgb(236,240,246)'); cg.addColorStop(.6, 'rgb(170,174,184)'); cg.addColorStop(1, 'rgb(70,72,80)');
+  ctx.fillStyle = cg; ctx.beginPath(); ctx.moveTo(bx + nx * rw, by + ny * rw); ctx.lineTo(ex + nx * rw * .8, ey + ny * rw * .8); ctx.lineTo(ex - nx * rw * .8, ey - ny * rw * .8); ctx.lineTo(bx - nx * rw, by - ny * rw); ctx.closePath(); ctx.fill();
+  /* el puño rojo, gordo y estriado, con su brillo */ const g0 = .56, gw = 34 * k, ax = lerp(bx, ex, g0), ay = lerp(by, ey, g0); ctx.save(); ctx.translate(ax, ay); ctx.rotate(an); const pg = ctx.createLinearGradient(0, -gw, 0, gw); pg.addColorStop(0, 'rgb(120,18,22)'); pg.addColorStop(.3, 'rgb(236,70,64)'); pg.addColorStop(.55, 'rgb(196,34,38)'); pg.addColorStop(1, 'rgb(96,12,16)');
+  ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect(0, -gw, L * .46, gw * 2, gw * .9); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.beginPath(); ctx.roundRect(16 * k, -gw * .72, L * .4, 9 * k, 5 * k); ctx.fill();
+  ctx.fillStyle = 'rgba(70,8,12,.55)'; for (let i = 0; i < 8; i++) ctx.fillRect((34 + i * 26) * k, gw * .25, 9 * k, gw * .55); ctx.restore();
+  /* EL ALA DE RAMIRO: la manga beige de la gabardina, con su volumen y sus pliegues, la vuelta del puño y las plumas pardas cerradas sobre el
+     puño, con el espejuelo azul del ánade */
+  const hx = lerp(bx, ex, .8), hy = lerp(by, ey, .8), sx = W * .78, sy = -H * .12, c1 = [W * .8, hy - H * .12], mg = ctx.createLinearGradient(sx - 60 * k, 0, sx + 60 * k, 0); mg.addColorStop(0, 'rgb(170,138,94)'); mg.addColorStop(.4, 'rgb(220,190,138)'); mg.addColorStop(1, 'rgb(150,118,78)');
+  ctx.lineCap = 'round'; ctx.strokeStyle = mg; ctx.lineWidth = 124 * k; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(c1[0], c1[1], hx + 44 * k, hy - 62 * k); ctx.stroke();
+  ctx.strokeStyle = 'rgba(110,80,44,.4)'; ctx.lineWidth = 8 * k; for (let i = 0; i < 3; i++) { const yy = lerp(sy + 60 * k, hy - 120 * k, (i + 1) / 4); ctx.beginPath(); ctx.moveTo(lerp(sx, hx + 44 * k, (i + 1) / 4) - 46 * k, yy); ctx.quadraticCurveTo(lerp(sx, hx, (i + 1) / 4), yy + 16 * k, lerp(sx, hx + 44 * k, (i + 1) / 4) + 46 * k, yy - 6 * k); ctx.stroke(); }
+  const vg = ctx.createLinearGradient(hx, hy - 130 * k, hx + 110 * k, hy - 40 * k); vg.addColorStop(0, 'rgb(196,160,108)'); vg.addColorStop(1, 'rgb(150,116,74)'); ctx.strokeStyle = vg; ctx.lineWidth = 34 * k; ctx.beginPath(); ctx.moveTo(hx + 112 * k, hy - 124 * k); ctx.lineTo(hx + 8 * k, hy - 32 * k); ctx.stroke();
+  for (let i = 0; i < 5; i++) { const fx_ = hx - 32 * k + i * 18 * k, fy_ = hy + i * 4 * k, fg = ctx.createLinearGradient(fx_ - 20 * k, fy_ - 60 * k, fx_ + 20 * k, fy_ + 60 * k); fg.addColorStop(0, i % 2 ? 'rgb(128,116,102)' : 'rgb(156,142,122)'); fg.addColorStop(1, 'rgb(72,64,56)');
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(fx_, fy_, 24 * k, 68 * k, -.7 + i * .3, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(36,26,20,.65)'; ctx.lineWidth = 2 * k; ctx.stroke(); ctx.strokeStyle = 'rgba(255,240,220,.25)'; ctx.beginPath(); ctx.moveTo(fx_ - 4 * k, fy_ - 50 * k); ctx.lineTo(fx_ + 6 * k, fy_ + 40 * k); ctx.stroke(); }
+  ctx.fillStyle = 'rgb(56,110,190)'; ctx.fillRect(hx - 24 * k, hy - 46 * k, 40 * k, 14 * k); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(hx - 24 * k, hy - 46 * k, 40 * k, 4 * k); ctx.fillStyle = 'rgb(240,240,236)'; ctx.fillRect(hx - 24 * k, hy - 32 * k, 40 * k, 4 * k);
+  /* las rayas del tirón y las motas de polvo en el haz */ if (u > 0 && u < 1) { ctx.strokeStyle = `rgba(255,255,255,${.75 * Math.sin(u * PI)})`; ctx.lineWidth = 5 * k; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(bx, by, L * (.75 + i * .09), an + .05, an + .55); ctx.stroke(); } }
+  for (let i = 0; i < 22; i++) { const yy = H * (.2 + ((hsh(i, 5) + t * .05 * (1 + hsh(i, 6))) % 1) * .8), xx = W * (.45 + hsh(i, 7) * .4) + (yy / H) * W * -.15; ctx.fillStyle = `rgba(255,244,214,${.35 + .4 * hsh(i, 8)})`; ctx.fillRect(xx, yy, 2.4 * k, 2.4 * k); }
   ctx.restore(); T0();
   if (t > t0 - .02) { const a = t - t0; if (a < .75) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const px = Math.round(H / 52 * (1 + .4 * Math.exp(-a * 10))), s = '¡CRRRAC!', w = s.length * 6 * px, x0 = Math.round(Math.max(W * .03, W * .26 - w / 2)), y0 = Math.round(H * .44); ctx.globalAlpha = clamp((.75 - a) / .2);
     pxText(ctx, s, x0 + px, y0 + px, px, '#16121c'); pxText(ctx, s, x0, y0, px, '#ffd24a'); ctx.restore(); T0(); } }
   postFx(t, CAM_TONO_AV); }
-/* A UN PALMO: de perfil y muy cerca, el morro del camión (el parachoques, el faro, la rueda bloqueada) y el pilar del puente con el letrero de
-   ALMAGRE tachado; entre los dos, un palmo de aire por el que cae una hoja seca. El camión cabecea y se queda quieto */
-function camInsertoPalmoAV(t, t0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const k = H / 1000, e = t - t0, reb = Math.exp(-e * 3.2) * Math.sin(e * 9) * 18 * k;
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgb(170,198,226)'); g.addColorStop(.55, 'rgb(236,228,212)'); g.addColorStop(.56, 'rgb(120,140,96)'); g.addColorStop(1, 'rgb(96,112,78)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  /* al fondo, el río con su neblina y la otra orilla (chopos pelados) */ ctx.fillStyle = 'rgba(160,186,200,.9)'; ctx.fillRect(0, H * .55, W, H * .06); ctx.fillStyle = 'rgba(244,244,246,.5)'; ctx.fillRect(0, H * .52, W, H * .05);
-  for (let i = 0; i < 14; i++) { const x = W * (i / 13) + hsh(i, 1) * 40 * k; ctx.strokeStyle = 'rgba(150,146,136,.7)'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(x, H * .55); ctx.lineTo(x, H * (.25 + hsh(i, 2) * .1)); ctx.stroke(); }
-  /* el suelo de tierra de la boca del puente, con las rodadas */ ctx.fillStyle = 'rgb(150,136,112)'; ctx.fillRect(0, H * .8, W, H * .2); ctx.fillStyle = 'rgba(90,80,64,.35)'; ctx.fillRect(0, H * .86, W, H * .02);
-  /* el pilar del puente, a la derecha: sillares, la bola y, detrás, el letrero de fin de poblado */ const px0 = W * .58; if (CAMX_AV.finAlmagre) { const T = CAMX_AV.finAlmagre; ctx.fillStyle = 'rgb(130,132,140)'; ctx.fillRect(W * .86, H * .18, 10 * k, H * .62); ctx.drawImage(T.c, W * .74, H * .12, W * .24, W * .12); }
-  ctx.fillStyle = 'rgb(186,174,152)'; ctx.fillRect(px0, H * .3, W * .16, H * .52); for (let j = 0; j < 7; j++) for (let i = 0; i < 2; i++) { ctx.strokeStyle = 'rgba(100,90,74,.55)'; ctx.lineWidth = 2 * k; ctx.strokeRect(px0 + (j % 2 ? -W * .04 : 0) + i * W * .08, H * .3 + j * H * .074, W * .08, H * .074); }
-  ctx.fillStyle = 'rgb(214,206,188)'; ctx.fillRect(px0 - 8 * k, H * .27, W * .16 + 16 * k, H * .035); ctx.beginPath(); ctx.arc(px0 + W * .08, H * .22, H * .055, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(px0, H * .3, W * .03, H * .52);
-  /* el morro del camión, a la izquierda (gris de Sinergia: el parachoques, la rejilla, el faro y el guardabarros con la rueda) */ const mx = W * .5 + reb;
-  ctx.fillStyle = 'rgb(132,136,146)'; ctx.fillRect(-10, H * .02, mx + 10, H * .5); ctx.fillStyle = 'rgb(96,100,110)'; ctx.fillRect(-10, H * .52, mx + 10, H * .1); ctx.fillStyle = 'rgb(60,62,70)'; ctx.fillRect(mx - W * .07, H * .2, W * .07, H * .3);
-  for (let j = 0; j < 6; j++) { ctx.fillStyle = 'rgba(30,30,36,.7)'; ctx.fillRect(mx - W * .066, H * (.22 + j * .045), W * .062, H * .02); }
-  ctx.fillStyle = 'rgb(236,232,206)'; ctx.beginPath(); ctx.arc(mx - W * .14, H * .3, H * .055, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(70,72,80)'; ctx.lineWidth = 6 * k; ctx.stroke();
-  ctx.fillStyle = 'rgb(44,46,52)'; ctx.fillRect(-10, H * .6, mx + W * .02, H * .07);   // el parachoques
-  ctx.fillStyle = 'rgb(26,26,30)'; ctx.beginPath(); ctx.arc(W * .2, H * .8, H * .17, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(160,162,170)'; ctx.beginPath(); ctx.arc(W * .2, H * .8, H * .09, 0, TAU); ctx.fill();
-  /* el humo de goma que se va, por debajo */ for (let i = 0; i < 8; i++) { const a = clamp(e / 1.6), x = W * (.05 + hsh(i, 3) * .4) + a * 60 * k, y = H * (.86 - a * .2 - hsh(i, 4) * .1), r = (40 + hsh(i, 5) * 60 + a * 80) * k; ctx.fillStyle = `rgba(226,226,230,${.35 * (1 - a)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
-  /* la hoja seca que cae por el palmo */ const lf = seg(t, t0 + .2, t0 + 1.5), lx = lerp(mx, px0, .5) + Math.sin(lf * 9) * 14 * k, ly = lerp(H * .1, H * .78, lf); ctx.save(); ctx.translate(lx, ly); ctx.rotate(Math.sin(lf * 7) * .8); ctx.fillStyle = 'rgb(196,128,52)'; ctx.beginPath(); ctx.ellipse(0, 0, 14 * k, 7 * k, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(120,70,30)'; ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.moveTo(-14 * k, 0); ctx.lineTo(14 * k, 0); ctx.stroke(); ctx.restore();
+/* A UN PALMO: de perfil y a ras de suelo, el morro del camión (la chapa con su brillo, la calandria, el faro con el cielo dentro, el parachoques
+   cromado y la rueda bloqueada) y, a un palmo, el pilar de sillería del puente con su bola y el letrero de ALMAGRE tachado. Por el palmo pasa el
+   sol de la mañana (un haz con motas de polvo) y cae una hoja seca. El camión cabecea y se queda quieto; el humo de goma se va. Una vez se pinta
+   el fondo (el cielo, la ribera desenfocada, el suelo de grava, el pilar) y en cada cuadro solo el camión, la luz, el humo y la hoja */
+function camPalmoFondoAV() { const X = CAMX_AV; if (X.palmo && X.palmo.width === W && X.palmo.height === H) return X.palmo; const c = mk(W, H), g = c.getContext('2d'), k = H / 1000, r = mulberry32(5490);
+  const sk = g.createLinearGradient(0, 0, 0, H * .62); sk.addColorStop(0, 'rgb(128,170,216)'); sk.addColorStop(.7, 'rgb(214,222,226)'); sk.addColorStop(1, 'rgb(246,228,200)'); g.fillStyle = sk; g.fillRect(0, 0, W, H);
+  /* la ribera, lejos y desenfocada (se pinta grande y blanda): Rejilla gris, los chopos, el agua con brillos */
+  g.save(); g.filter = `blur(${Math.round(6 * k)}px)`; g.fillStyle = 'rgba(126,132,148,.55)'; for (let i = 0; i < 9; i++) { const x = W * (.6 + i * .035), h = H * (.04 + r() * .06); g.fillRect(x, H * .5 - h, W * .022, h); }
+  for (let i = 0; i < 16; i++) { const x = W * r(), h = H * (.18 + r() * .14); g.fillStyle = `rgba(${150 + r() * 20},${146 + r() * 16},${136 + r() * 10},.75)`; g.fillRect(x, H * .52 - h, 9 * k, h); g.beginPath(); g.ellipse(x + 4 * k, H * .52 - h * .7, 26 * k, h * .4, 0, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgb(130,150,104)'; g.fillRect(0, H * .5, W, H * .07); const ag = g.createLinearGradient(0, H * .55, 0, H * .63); ag.addColorStop(0, 'rgb(186,206,220)'); ag.addColorStop(1, 'rgb(120,150,160)'); g.fillStyle = ag; g.fillRect(0, H * .555, W, H * .07);
+  g.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 40; i++) g.fillRect(W * r(), H * (.56 + r() * .06), (10 + r() * 30) * k, 2 * k); g.restore();
+  /* la neblina sobre el río */ const nb = g.createLinearGradient(0, H * .45, 0, H * .62); nb.addColorStop(0, 'rgba(246,244,240,0)'); nb.addColorStop(.6, 'rgba(246,244,240,.5)'); nb.addColorStop(1, 'rgba(246,244,240,0)'); g.fillStyle = nb; g.fillRect(0, H * .45, W, H * .17);
+  /* el suelo: la tierra apisonada de la boca del puente, con grava, en perspectiva (más grano cerca) y las rodadas de goma del frenazo */
+  const sg = g.createLinearGradient(0, H * .62, 0, H); sg.addColorStop(0, 'rgb(170,154,126)'); sg.addColorStop(1, 'rgb(132,116,92)'); g.fillStyle = sg; g.fillRect(0, H * .62, W, H * .38);
+  for (let i = 0; i < 2600; i++) { const y = H * (.62 + Math.pow(r(), .7) * .38), d = (y - H * .62) / (H * .38), R0 = (.6 + d * 3.2) * k * (.5 + r()); g.fillStyle = cssc(pick3(r, [[196, 184, 160], [120, 106, 86], [160, 146, 120], [210, 200, 182]]), .55 + r() * .4); g.beginPath(); g.ellipse(W * r(), y, R0 * 1.4, R0, 0, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(40,34,30,.35)'; g.fillRect(0, H * .9, W * .58, H * .025); g.fillRect(0, H * .8, W * .5, H * .015);
+  /* EL PILAR DEL PUENTE (a la derecha): sillares con su junta y su relieve, la luz por la izquierda y la sombra a la derecha, líquenes; la albardilla
+     y la bola, con su volumen */
+  const px = W * .6, pw = W * .17, py = H * .26, pb = H * .9, sill = CAMX_AV.sillar; g.fillStyle = 'rgb(178,166,144)'; g.fillRect(px, py, pw, pb - py);
+  if (sill) { g.save(); g.beginPath(); g.rect(px, py, pw, pb - py); g.clip(); for (let yy = py; yy < pb; yy += pw * .3) g.drawImage(sill.c, 0, 0, sill.c.width, sill.c.height * .5, px - ((yy / 7) % 30), yy, pw * 1.3, pw * .3); g.restore(); }
+  for (let j = 0; j < 9; j++) { const yy = py + j * (pb - py) / 9; g.fillStyle = 'rgba(70,60,48,.55)'; g.fillRect(px, yy, pw, 3 * k); g.fillStyle = 'rgba(255,248,230,.25)'; g.fillRect(px, yy + 3 * k, pw, 2 * k); const xo = px + (j % 2 ? pw * .45 : pw * .2); g.fillStyle = 'rgba(70,60,48,.5)'; g.fillRect(xo, yy, 3 * k, (pb - py) / 9); }
+  const lz = g.createLinearGradient(px, 0, px + pw, 0); lz.addColorStop(0, 'rgba(255,236,200,.35)'); lz.addColorStop(.35, 'rgba(255,236,200,0)'); lz.addColorStop(.75, 'rgba(30,30,50,.1)'); lz.addColorStop(1, 'rgba(30,30,50,.42)'); g.fillStyle = lz; g.fillRect(px, py, pw, pb - py);
+  for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(${110 + r() * 40},${130 + r() * 30},${70},.45)`; g.beginPath(); g.ellipse(px + r() * pw, py + (pb - py) * (.5 + r() * .5), (6 + r() * 14) * k, (3 + r() * 6) * k, 0, 0, TAU); g.fill(); }
+  const cap = g.createLinearGradient(0, py - 30 * k, 0, py); cap.addColorStop(0, 'rgb(226,218,200)'); cap.addColorStop(1, 'rgb(176,168,150)'); g.fillStyle = cap; g.fillRect(px - 12 * k, py - 30 * k, pw + 24 * k, 32 * k); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(px - 12 * k, py, pw + 24 * k, 8 * k);
+  const bx = px + pw / 2, by = py - 30 * k - H * .055, br = H * .06, bg = g.createRadialGradient(bx - br * .4, by - br * .45, br * .1, bx, by, br); bg.addColorStop(0, 'rgb(244,238,222)'); bg.addColorStop(.55, 'rgb(196,186,164)'); bg.addColorStop(1, 'rgb(120,110,94)'); g.fillStyle = bg; g.beginPath(); g.arc(bx, by, br, 0, TAU); g.fill();
+  g.fillStyle = 'rgb(170,160,140)'; g.fillRect(bx - br * .5, by + br * .8, br, br * .5);
+  /* el letrero de fin de poblado, detrás (con su poste y su sombra en el pilar) */ if (CAMX_AV.finAlmagre) { const T0_ = CAMX_AV.finAlmagre; g.fillStyle = 'rgb(130,134,144)'; g.fillRect(W * .88, H * .2, 12 * k, H * .7); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(W * .88, H * .2, 3 * k, H * .7);
+    g.fillStyle = 'rgba(30,30,40,.25)'; g.fillRect(W * .79 + 10 * k, H * .1 + 10 * k, W * .2, W * .1); g.drawImage(T0_.c, W * .79, H * .1, W * .2, W * .1); }
+  return X.palmo = c; }
+function camInsertoPalmoAV(t, t0) { const k = H / 1000, e = t - t0, reb = Math.exp(-e * 3.2) * Math.sin(e * 9) * 16 * k, cab = Math.exp(-e * 3) * Math.sin(e * 8) * .012; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(camPalmoFondoAV(), 0, 0);
+  /* EL HAZ DE SOL que pasa por el palmo (entre el morro y el pilar), con motas de polvo que flotan */ const gx0 = W * .5 + reb, gx1 = W * .6, sx = (gx0 + gx1) / 2;
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; const hz = ctx.createLinearGradient(sx - W * .05, 0, sx + W * .1, H); hz.addColorStop(0, 'rgba(255,230,180,.0)'); hz.addColorStop(.4, 'rgba(255,226,170,.38)'); hz.addColorStop(1, 'rgba(255,220,160,.12)');
+  ctx.fillStyle = hz; ctx.beginPath(); ctx.moveTo(gx0 - W * .02, 0); ctx.lineTo(gx1 + W * .04, 0); ctx.lineTo(gx1 + W * .12, H); ctx.lineTo(gx0 + W * .04, H); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 26; i++) { const yy = H * ((hsh(i, 1) + e * .03 * (1 + hsh(i, 2))) % 1), xx = lerp(gx0, gx1, hsh(i, 3)) + (yy / H) * W * .06 + Math.sin(e * 1.3 + i) * 6 * k; ctx.fillStyle = `rgba(255,244,214,${.5 + .5 * hsh(i, 4)})`; ctx.fillRect(xx, yy, 2.2 * k, 2.2 * k); }
+  ctx.restore();
+  /* EL MORRO DEL CAMIÓN (a la izquierda), con su volumen: la chapa con el brillo largo, la calandria con lamas, el faro, el parachoques, la rueda */
+  ctx.save(); ctx.translate(reb, 0); ctx.translate(0, H * .9); ctx.rotate(cab); ctx.translate(0, -H * .9); const mx = W * .5;
+  const ch = ctx.createLinearGradient(0, H * .02, 0, H * .62); ch.addColorStop(0, 'rgb(156,160,170)'); ch.addColorStop(.35, 'rgb(136,140,150)'); ch.addColorStop(1, 'rgb(96,100,110)'); ctx.fillStyle = ch; ctx.beginPath(); ctx.moveTo(-20, H * .02); ctx.lineTo(mx - W * .02, H * .02); ctx.quadraticCurveTo(mx + W * .005, H * .03, mx, H * .1); ctx.lineTo(mx, H * .62); ctx.lineTo(-20, H * .62); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(-20, H * .1, mx - 10 * k, 5 * k); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(-20, H * .13, mx - 20 * k, 2 * k);
+  ctx.fillStyle = 'rgba(40,42,50,.6)'; ctx.fillRect(W * .08, H * .02, 4 * k, H * .6);   /* la junta de la puerta */
+  /* la calandria: lamas con su sombra y su canto de luz */ const gx = mx - W * .085; ctx.fillStyle = 'rgb(46,48,56)'; ctx.fillRect(gx, H * .17, W * .08, H * .34);
+  for (let j = 0; j < 9; j++) { const yy = H * (.18 + j * .036); const lg = ctx.createLinearGradient(0, yy, 0, yy + H * .02); lg.addColorStop(0, 'rgb(150,154,164)'); lg.addColorStop(1, 'rgb(70,72,80)'); ctx.fillStyle = lg; ctx.fillRect(gx + 4 * k, yy, W * .08 - 8 * k, H * .02); }
+  /* el faro: el aro cromado, el cristal con el cielo dentro y su brillo */ const fx = mx - W * .17, fy = H * .3, fr = H * .07; const ar = ctx.createLinearGradient(fx - fr, fy - fr, fx + fr, fy + fr); ar.addColorStop(0, 'rgb(236,238,242)'); ar.addColorStop(.5, 'rgb(120,124,134)'); ar.addColorStop(1, 'rgb(200,204,212)');
+  ctx.fillStyle = ar; ctx.beginPath(); ctx.arc(fx, fy, fr, 0, TAU); ctx.fill(); const cr = ctx.createRadialGradient(fx - fr * .3, fy - fr * .3, fr * .05, fx, fy, fr * .8); cr.addColorStop(0, 'rgb(255,252,236)'); cr.addColorStop(.5, 'rgb(220,226,224)'); cr.addColorStop(1, 'rgb(150,170,190)'); ctx.fillStyle = cr; ctx.beginPath(); ctx.arc(fx, fy, fr * .8, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,130,140,.5)'; ctx.lineWidth = 1.5 * k; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.arc(fx, fy, fr * .8 * i / 4, 0, TAU); ctx.stroke(); } ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.ellipse(fx - fr * .35, fy - fr * .35, fr * .16, fr * .09, -.6, 0, TAU); ctx.fill();
+  /* el parachoques cromado: el brillo del cielo arriba y el reflejo del suelo abajo */ const pg = ctx.createLinearGradient(0, H * .6, 0, H * .7); pg.addColorStop(0, 'rgb(236,240,246)'); pg.addColorStop(.35, 'rgb(150,156,166)'); pg.addColorStop(.6, 'rgb(70,72,80)'); pg.addColorStop(1, 'rgb(150,136,112)');
+  ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect(-20, H * .6, mx + W * .018 + 20, H * .1, 10 * k); ctx.fill(); ctx.fillStyle = 'rgba(30,30,36,.55)'; ctx.fillRect(-20, H * .7, mx, H * .015);
+  /* la rueda bloqueada: la goma con sus tacos, el flanco, la llanta y las tuercas (y el guardabarros que la tapa arriba) */ const rx = W * .2, ry = H * .8, rr = H * .17;
+  const rg = ctx.createRadialGradient(rx, ry, rr * .5, rx, ry, rr); rg.addColorStop(0, 'rgb(44,44,50)'); rg.addColorStop(.85, 'rgb(28,28,32)'); rg.addColorStop(1, 'rgb(16,16,18)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgb(54,54,60)'; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; ctx.save(); ctx.translate(rx + Math.cos(a) * rr * .93, ry + Math.sin(a) * rr * .93); ctx.rotate(a); ctx.fillRect(-4 * k, -7 * k, 8 * k, 14 * k); ctx.restore(); }
+  const ll = ctx.createRadialGradient(rx - rr * .15, ry - rr * .15, rr * .05, rx, ry, rr * .55); ll.addColorStop(0, 'rgb(220,222,228)'); ll.addColorStop(1, 'rgb(110,114,124)'); ctx.fillStyle = ll; ctx.beginPath(); ctx.arc(rx, ry, rr * .55, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgb(70,72,80)'; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; ctx.beginPath(); ctx.arc(rx + Math.cos(a) * rr * .3, ry + Math.sin(a) * rr * .3, rr * .05, 0, TAU); ctx.fill(); } ctx.fillStyle = 'rgb(46,48,56)'; ctx.beginPath(); ctx.arc(rx, ry, rr * .1, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgb(84,86,96)'; ctx.beginPath(); ctx.ellipse(rx, ry - rr * .05, rr * 1.25, rr * 1.1, 0, PI, TAU); ctx.lineTo(rx + rr * 1.25, ry - rr * .05); ctx.fill();
+  /* la sombra del camión sobre la grava (larga, hacia la derecha: el sol bajo) */ ctx.restore(); ctx.fillStyle = 'rgba(30,26,30,.35)'; ctx.beginPath(); ctx.moveTo(0, H * .95); ctx.lineTo(mx + reb, H * .95); ctx.lineTo(mx + reb + W * .05, H); ctx.lineTo(0, H); ctx.fill();
+  /* el humo de goma que se va, por abajo */ for (let i = 0; i < 9; i++) { const a = clamp(e / 1.4), x = W * (.02 + hsh(i, 3) * .42) + a * 70 * k, y = H * (.9 - a * .22 - hsh(i, 4) * .1), R = (40 + hsh(i, 5) * 60 + a * 90) * k, gs = ctx.createRadialGradient(x, y, 0, x, y, R);
+    gs.addColorStop(0, `rgba(232,230,232,${.4 * (1 - a)})`); gs.addColorStop(1, 'rgba(232,230,232,0)'); ctx.fillStyle = gs; ctx.fillRect(x - R, y - R, 2 * R, 2 * R); }
+  /* la hoja seca que cae por el palmo, girando, iluminada al pasar por el haz */ const lf = seg(t, t0 + .1, t0 + 1.05), lx = lerp(W * .5, W * .6, .5) + Math.sin(lf * 9) * 16 * k, ly = lerp(H * .05, H * .86, lf), sol = 1 - Math.abs(lf - .5) * 1.6;
+  ctx.save(); ctx.translate(lx, ly); ctx.rotate(Math.sin(lf * 7) * .9); ctx.scale(1, .6 + .4 * Math.cos(lf * 11)); const hg = ctx.createLinearGradient(-16 * k, 0, 16 * k, 0); hg.addColorStop(0, 'rgb(170,96,36)'); hg.addColorStop(1, `rgb(${220 + 30 * sol},${150 + 40 * sol},${60})`); ctx.fillStyle = hg;
+  ctx.beginPath(); ctx.moveTo(-17 * k, 0); ctx.quadraticCurveTo(0, -11 * k, 17 * k, 0); ctx.quadraticCurveTo(0, 11 * k, -17 * k, 0); ctx.fill(); ctx.strokeStyle = 'rgb(110,60,24)'; ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.moveTo(-17 * k, 0); ctx.lineTo(19 * k, 1 * k); ctx.stroke(); ctx.restore();
   ctx.restore(); T0(); postFx(t, CAM_TONO_AV); }
 /* LAS TARJETAS: el salpicadero visto desde el asiento; por el parabrisas, el puente y Rejilla al fondo. Dos tarjetas de Sinergia con su cinta
    caen sobre el salpicadero, una detrás de otra (la de Titular y la de Portada, con su foto) */
@@ -610,9 +670,9 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
     /* RAMIRO Y EL GRIS: la pelea (peleaDN) o a mano */
     if (enPelea && typeof peleaDN === 'function') { const LG = tt < S.pelea2 ? G.A : G.B; PEL = peleaDN(tt, LG, { ramiro: { tipo: 'ramiro', pos: tt2 => en(camBaseRamAV(tt2), W0), mira: 'gris' }, gris: { tipo: 'ataque', pos: tt2 => en(camBaseGrisAV(tt2), W0), mira: 'ramiro' } });
       const Sr = PEL.de.ramiro, Sg = PEL.de.gris, gR = LG.find(g => g.quien === 'ramiro' && g.t === Sr.golpeT);
-      if (gR && gR.k != null && (Sr.fase === 'ant' || Sr.fase === 'golpe' || Sr.fase === 'pega')) camPoseKAV(Sr, gR.k, tt, gR.t);
+      if (gR && gR.kt != null && (Sr.fase === 'ant' || Sr.fase === 'golpe' || Sr.fase === 'pega')) camPoseKAV(Sr, gR.kt, tt, gR.t);
       const fd = (T.fedora || []).find(f => tt >= f[0] && tt <= f[2] + .05), bum = fd ? { t: fd[1], f: fd } : null; if (fd && (tt < fd[0] + .22 || tt > fd[2] - .14)) Sr.p = 'reach';
-      const gG = LG.find(g => g.quien === 'gris' && g.t === Sg.golpeT); if (gG && gG.k != null && (Sg.fase === 'ant' || Sg.fase === 'golpe' || Sg.fase === 'pega')) camPoseKAV(Sg, gG.k, tt, gG.t);
+      const gG = LG.find(g => g.quien === 'gris' && g.t === Sg.golpeT); if (gG && gG.kt != null && (Sg.fase === 'ant' || Sg.fase === 'golpe' || Sg.fase === 'pega')) camPoseKAV(Sg, gG.kt, tt, gG.t);
       if (typeof ramiroPeleaDN === 'function') ramiroPeleaDN(pp, tt, Sr, bum ? { hat: 0 } : {}); cab.ramiro = camCabezaAV(Sr.x, Sr.y, Sr.z, 50);
       /* el gag: el gris copia el «agarra y rasga»… y se rasga a sí mismo; se queda mirando el trozo que tiene en la mano */
       const gag = T.trozo != null && tt >= T.trozo && tt < T.trozo + 1.15 && !['impacto', 'tambalea', 'vuela', 'suelo', 'levanta'].includes(Sg.fase);
@@ -631,8 +691,15 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
         if (g.trozoMano) camTrozoManoAV(pp, tt, T, { x: p[0], y: p[1] + g.y, z: p[2], dir: g.flip ? -1 : 1 }); camGrisAV(pp, tt, p[0], p[1] + g.y, p[2], { ...camRasgaOpcAV(tt, T), sx: camFlacoAV(tt, T), tiembla: g.tiembla, p: g.p, eye: g.eye, flip: g.flip, beak: g.beak ? (Math.floor(tt * 9) % 2) : 0, nace: g.nace, rot: tum ? -(g.flip ? -1 : 1) * PI / 2 * tum * .92 : 0, ys: p[1] }); cab.gris = camCabezaAV(p[0], p[1] + g.y, p[2], 50 * (1 - tum * .7)); } }
     camTirasAV(pp, tt, R, T);
     /* RAMIRO EN LA CABINA: en el techo, colgado boca abajo delante de la ventanilla; se agarra durante el trompo */
-    if (tt >= S.cabina + 1.3 && !bajan) { const dn = sm(seg(tt, S.cabina + 1.3, S.cabina + 1.62)), sw = tt > T.freno ? Math.sin((tt - T.freno) * 7) * .45 * Math.exp(-(tt - T.freno) * .7) : Math.sin(tt * 2.3) * .05, an = typeof PEL_CAM_DN !== 'undefined' ? PEL_CAM_DN.AN : 110, p = R.W3(170, 280, -an - 10);
-      camRamAV(pp, tt, p[0], -p[1], p[2], { p: tt > S.freno + .3 && tt < T.freno + .2 ? 'reach' : 'stand', eye: tt > T.freno ? 'w' : 'f', flip: true, rot: PI * dn + sw, zs: p[2] - 6 }); cab.ramiro = toPx(PJ(p[0], p[1] + 40 * dn, p[2]))[1]; }
+    if (tt >= S.cabina + 1.3 && !bajan) { const dn = sm(seg(tt, S.cabina + 1.3, S.cabina + 1.62)), sw = tt > T.freno ? Math.sin((tt - T.freno) * 7) * .45 * Math.exp(-(tt - T.freno) * .7) : Math.sin(tt * 2.3) * .06, an = typeof PEL_CAM_DN !== 'undefined' ? PEL_CAM_DN.AN : 110, p = R.W3(196, 290, -an - 12), cuelga = dn > .98;
+      /* la gabardina, que se le cae hacia abajo (por detrás de él: así se lee que está boca abajo) */
+      if (cuelga) pp(p[2] - 5.8, () => { const s2 = PS(p[2]), a0 = toPx(PJ(p[0], p[1] + 14, p[2])), ang = sw * .9 + Math.sin(tt * 3.1) * .05; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(a0[0], a0[1]); ctx.rotate(-ang); const u2 = s2 * U, gg = ctx.createLinearGradient(-14 * u2, 0, 14 * u2, 0);
+        gg.addColorStop(0, 'rgb(150,120,78)'); gg.addColorStop(.5, 'rgb(206,174,120)'); gg.addColorStop(1, 'rgb(140,110,70)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(-9 * u2, 0); ctx.lineTo(9 * u2, 0); ctx.lineTo(15 * u2, 44 * u2); ctx.quadraticCurveTo(0, 50 * u2, -15 * u2, 44 * u2); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(60,40,20,.7)'; ctx.lineWidth = Math.max(1, 1.2 * u2); ctx.stroke(); ctx.strokeStyle = 'rgba(110,80,44,.55)'; ctx.beginPath(); ctx.moveTo(-2 * u2, 4 * u2); ctx.lineTo(-4 * u2, 44 * u2); ctx.moveTo(5 * u2, 4 * u2); ctx.lineTo(8 * u2, 43 * u2); ctx.stroke(); ctx.restore(); T0(); });
+      camRamAV(pp, tt, p[0], -p[1], p[2], { p: tt > S.freno + .3 && tt < T.freno + .2 ? 'reach' : cuelga ? 'flap2' : 'tuck', eye: tt > T.freno ? 'w' : 'f', flip: true, rot: PI * dn + sw, zs: p[2] - 6 });
+      /* el canto del techo, por delante de sus pies (los pies, enganchados por encima) */
+      pp(p[2] - 6.4, () => { const A2 = PJ(...R.W3(150, 289, -an - 1)), B2 = PJ(...R.W3(250, 295, -an - 1)); ctx.fillStyle = 'rgb(150,154,164)'; ctx.fillRect(Math.min(A2[0], B2[0]), B2[1], Math.abs(B2[0] - A2[0]), A2[1] - B2[1]); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(Math.min(A2[0], B2[0]), B2[1], Math.abs(B2[0] - A2[0]), (A2[1] - B2[1]) * .3); });
+      cab.ramiro = toPx(PJ(p[0], p[1] + 44 * dn, p[2]))[1]; }
   }
   /* ----- el gris en el aire y en el charco (coordenadas del camión; el suelo corre) ----- */
   function fuera(pp, tt) { if (tt < T.patada) return; const v = VG; if (v.z - CAM.z < 15) return;
