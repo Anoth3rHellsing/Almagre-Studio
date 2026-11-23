@@ -297,14 +297,16 @@ function mnaPorPlazaAV(t) { const S = AVPOR, T = mnaPorTiemposAV(), Q = MNA_AV, 
   const A = cEnc(1250, 1900, .55, -2300, -60, -900, -260), B = cEnc(1350, 1000, .62, -230, 80, -700, -220);
   const C = { cielo: tt => mnaMezAV(A, B, sm(sm(seg(tt, S.A + .2, T.frenos[0] - 1.1)))), llegan: [2150, 700, 1.05, -150, 60, -50, -130], bajan: [1180, 650, 2.6, -55, 120, 230, -85],
     cientos: [3000, 800, .62, -60, 220, -300, -650], ramiro: [1150, 660, 3.4, -40, 130, 330, -60], rosa: () => cuTP('rosa', rx, rz, 1.55, { d: 300, sy: 90 }), camina: [1260, 556, 2.9, -46, 120, 150, -70],
-    abrazo: tt => mnaMezAV(cEnc(1372, 548, 3.4, -30, 170, 230, -26), cEnc(1384, 548, 7.8, -30, 236, 400, -20), sm(seg(tt, T.abrazo - .4, T.abrazo + 8.5))) };
+    /* el abrazo: un contraplano bajo y angular (la cámara a 12 cm del suelo y cada vez más cerca: de 2,5 m a 90 cm), que encoge el fondo y deja
+       ver la plaza y el cielo del amanecer detrás de ellos; al final ocupan la mitad de abajo del cuadro (los bocadillos van arriba) */
+    abrazo: tt => mnaMezAV(cEnc(1374, 548, 3.6, -30, 190, 300, -16), cEnc(1384, 548, 7.8, -30, 236, 458, -12), sm(seg(tt, T.abrazo - .4, T.abrazo + 6.5))) };
   const P = mnaCorteAV(t, [[S.A, 'cielo', 1], [T.frenos[0] - 1.0, 'llegan', 1.02], [T.bajan - .3, 'bajan', 1.02], [T.bajan + 2.2, 'cientos', 1.03], [T.ramBaja - .35, 'ramiro', 1.03], [T.ramBaja + 1.15, 'rosa', 1.03],
     [T.ramBaja + 2.15, 'camina', 1.0], [T.abrazo - .6, 'abrazo', 1]]);
   camSet(mnaCamAV(t, P, C)); fill('#000');
   const cab = {}, abr = P.n === 'abrazo', sube = abr ? sm(seg(t, T.abrazo - .2, T.abrazo + 2.2)) : 0;
   const R = plazaSolAV(t, { sol: 'alba', reloj: 7 + (t - S.A) / 3600, luz: abr ? .5 + .3 * sube : P.n === 'rosa' ? .6 : 1, items: put_ => mnaGentePlazaAV(put_, t, cab, { rim: abr ? .45 + .5 * sube : 0 }) });
   /* el sol bajo, detrás de ellos: un resplandor dorado que se abre con el vals (a media resolución, una pasada) */
-  if (abr) { const [rx, rz] = MNA_AV.ROSA, c = toPx(PJ(rx + 30, -150, rz + 900)); mnaBloomAV(c[0], c[1], H * 1.05, .38 + .32 * sube); }
+  if (abr) { const [rx, rz] = MNA_AV.ROSA, c = toPx(PJ(rx + 150, -300, rz + 1400)); mnaBloomAV(c[0], c[1], H * 1.0, .3 + .22 * sube); }
   /* el abrazo: el sol se abre detrás de ellos (un resplandor cálido que late una vez, despacio) */
   postFx(t, R && R.tono ? R.tono : MNA_TONO_AV.alba);
   for (const w of ['rosa', 'ramiro', 'octavo', 'copia']) if (cab[w]) POS[w] = mnaCabAV(...cab[w]);

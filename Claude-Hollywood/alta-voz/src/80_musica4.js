@@ -172,10 +172,10 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
 /* LA MEZCLA DE LA CANCIÓN: base (lo de cada capa en lo grande) y, por sección, lo que se mueve (el piano y la voz llevan las secciones solas y se apartan cuando
    entra la banda; las cuerdas y el órgano se oyen cuando son lo que se suma) */
 const MEZCLA_AV4 = { base: { piano4: .28, voz4: .32, coro4: .24, cuerdas4: .56, organo4: .49, bajo4: .5, bateria4: .29, guitarra4: .6, caja4: .7 },
-  intro: { piano4: 1.95 }, estrofa1: { piano4: 1.5, voz4: 1.5, cuerdas4: 1.2 }, estribillo1: { piano4: 1.05, voz4: .9, cuerdas4: 1.5, caja4: .9 }, estrofa2: { piano4: 1.25, voz4: 1.3, cuerdas4: 1.25, bajo4: 1.05, bateria4: .9 },
+  intro: { piano4: 1.65 }, estrofa1: { piano4: 1.16, voz4: 1.16, cuerdas4: .95 }, estribillo1: { piano4: .93, voz4: .8, cuerdas4: 1.33, caja4: .8 }, estrofa2: { piano4: 1.07, voz4: 1.12, cuerdas4: 1.08, bajo4: .92, bateria4: .78 },
   hola: { piano4: 2.35 }, puente: { piano4: 1.5, voz4: 1.45, organo4: 1.45, coro4: 1.05, bajo4: 1.05, bateria4: 1.05, cuerdas4: 1.35 },
   estribillo2: { piano4: 1.4, voz4: 1.4, coro4: 1.4, cuerdas4: 1.4, organo4: 1.4, bajo4: 1.4, bateria4: 1.4, caja4: 1.2 }, solo: { piano4: 1.45, coro4: 1.4, cuerdas4: 1.45, organo4: 1.45, bajo4: 1.45, bateria4: 1.45, guitarra4: 1.5 },
-  climax: { piano4: 1.2, voz4: 1.45, coro4: 1.36, cuerdas4: 1.7, organo4: 1.7, bajo4: 1.7, bateria4: 1.45, guitarra4: 1.45 },
+  climax: { piano4: 1.1, voz4: 1.35, coro4: 1.26, cuerdas4: 1.58, organo4: 1.58, bajo4: 1.58, bateria4: 1.35, guitarra4: 1.35 },
   coda: { piano4: 1.2, voz4: 1.25, coro4: 1, organo4: 1, cuerdas4: 1.1, bajo4: 1.2, bateria4: 1.2, guitarra4: 1.2 }, apaga: { piano4: 1.9, coro4: 1.1, organo4: 1.1, cuerdas4: 1.2 } };
 /* ===================================================================== DÓNDE ESTAMOS, LOS LECHOS, EL AGACHE Y LAS CAPAS DEL EPÍLOGO ===================================================================== */
 (() => { const S = SON_AV;
@@ -393,18 +393,18 @@ function cancionAV4(E, X) { const C = CAN_AV4, S = C.sec, ts = C.ts, AC = ACORDE
   /* EL PIANO DE HIMNO: la mano derecha en corcheas (el pulso), la izquierda en octavas en el uno (y en el tres si cambia el acorde o si o.tres) */
   const pulso = (s, i0, i1, v, o = {}) => { const P = L('piano4', s); for (let i = i0; i < i1; i++) for (let e = 0; e < 8; e++) { const p = 4 * i + e / 2, t = ts(s, p), te = ts(s, p + .5), A = ac(s, p), acc = [1, .55, .72, .55, .85, .55, .72, .62][e] * (o.vf ? o.vf(i, e) : 1); if (acc <= 0) continue;
       P(t, x => pianoAcAV(o.oct && e % 2 === 0 ? A.p.concat([A.p[A.p.length - 1] + 12]) : A.p, x, (te - t) * .92, v * acc, { vel: (o.vel ?? .32) * (.85 + .15 * acc), arp: .008 }));
-      if (e === 0 || (e === 4 && (o.tres || acordeAV4(s, p) !== acordeAV4(s, p - 2)))) { const tf = ts(s, e === 0 && !(o.tres || acordeAV4(s, p + 2) !== acordeAV4(s, p)) ? p + 4 : p + 2);
+      if (e === 0 || (e === 4 && (o.tres || acordeAV4(s, p) !== acordeAV4(s, p - 2)))) { const tf = Math.min(o.hasta ?? Infinity, ts(s, e === 0 && !(o.tres || acordeAV4(s, p + 2) !== acordeAV4(s, p)) ? p + 4 : p + 2));
         P(t, x => { pianoAV(A.b, x, tf - t, .62 * v / .55, { vel: (o.vel ?? .32) + .05 }); pianoAV(A.b - 12, x, tf - t, .42 * v / .55, { vel: .28 }); }); } } };
   /* recorre los acordes de un tramo (uno por compás, o uno por mitad) */
   const porAcorde = (s, i0, i1, fn, corta = Infinity) => { for (let i = i0; i < i1; i++) for (const h of [0, 2]) { const p = 4 * i + h, nm = acordeAV4(s, p); if (h === 2 && nm === acordeAV4(s, p - 2)) continue;
       const mitad = acordeAV4(s, p + 2) !== nm && h === 0, t = ts(s, p); fn(i, t, Math.max(t + .1, Math.min(ts(s, p + (mitad ? 2 : 4 - h)), corta)), AC[nm]); } };
   /* las cuerdas, legato · el órgano (o.reg los tiradores, o.lento el Leslie despacio) · el coro (o.de la vocal; o.a a la que se abre) */
   const cuerdas = (s, i0, i1, v, o = {}) => { const P = L('cuerdas4', s); porAcorde(s, i0, i1, (i, t, tf, A) => { const w = v * (o.vf ? o.vf(i) : 1);
-      P(t, x => porAV(moj(), () => cuerdasMN(o.alto ? A.s.concat([A.s[A.s.length - 1] + 12]) : A.s, x, tf - t + .1, w, { atk: o.atk ?? .5, rel: .7, f: o.f ?? 1900, v0: o.v0 ?? .3 }))); }); };
+      P(t, x => porAV(moj(), () => cuerdasMN(o.alto ? A.s.concat([A.s[A.s.length - 1] + 12]) : A.s, x, tf - t + .1, w, { atk: o.atk ?? .5, rel: .7, f: o.f ?? 1900, v0: o.v0 ?? .3 }))); }, o.hasta); };
   const organo = (s, i0, i1, v, o = {}) => { const P = L('organo4', s); porAcorde(s, i0, i1, (i, t, tf, A) => { const reg = typeof o.reg === 'function' ? o.reg(i) : o.reg || '838000000', w = v * (o.vf ? o.vf(i) : 1);
-      P(t, x => { hammondAV(A.c, x, tf - t - .03, w, { reg, lento: !!o.lento, sucio: o.sucio, dest: cat() }); hammondAV([A.b], x, tf - t - .03, w * .7, { reg: '800000000', lento: !!o.lento, dest: cat() }); }); }); };
+      P(t, x => { hammondAV(A.c, x, tf - t - .03, w, { reg, lento: !!o.lento, sucio: o.sucio, dest: cat() }); hammondAV([A.b], x, tf - t - .03, w * .7, { reg: '800000000', lento: !!o.lento, dest: cat() }); }); }, o.hasta); };
   const coro = (s, i0, i1, v, o = {}) => { const P = L('coro4', s); porAcorde(s, i0, i1, (i, t, tf, A) => { const w = v * (o.vf ? o.vf(i) : 1);
-      P(t, x => coroGospelAV(o.alto ? A.c.concat([A.c[1] + 12]) : A.c, x, tf - t, w, { voc: o.de || 'oo', a: o.a, atk: o.atk ?? .35, rel: o.rel ?? .45, dest: moj() })); }); };
+      P(t, x => coroGospelAV(o.alto ? A.c.concat([A.c[1] + 12]) : A.c, x, tf - t, w, { voc: o.de || 'oo', a: o.a, atk: o.atk ?? .35, rel: o.rel ?? .45, dest: moj() })); }, o.hasta); };
   /* el bajo: la fundamental en el uno (larga) y, si o.mov, la corchea del dos y la del cuatro y medio que lleva al siguiente */
   const bajo = (s, i0, i1, v, o = {}) => { const P = L('bajo4', s); for (let i = i0; i < i1; i++) { const A0 = ac(s, 4 * i), A2 = ac(s, 4 * i + 2), Sg = i + 1 < nb(s) ? ac(s, 4 * i + 4) : A0;
       if (!o.mov) { P(ts(s, 4 * i), x => bajoAV(A0.b, x, ts(s, 4 * i + (A2 !== A0 ? 2 : 4)) - ts(s, 4 * i) - .05, v)); if (A2 !== A0) P(ts(s, 4 * i + 2), x => bajoAV(A2.b, x, ts(s, 4 * i + 4) - ts(s, 4 * i + 2) - .05, v)); continue; }
@@ -441,12 +441,13 @@ function cancionAV4(E, X) { const C = CAN_AV4, S = C.sec, ts = C.ts, AC = ACORDE
     P(H[1].t, x => { pianoAV(28, x, H[1].d + .8, .6, { vel: .3 }); pianoAV(40, x, H[1].d + .8, .5, { vel: .28 }); pianoAcAV([52, 59, 64, 66, 68, 71], x, H[1].d + .8, .42, { vel: .32, arp: .07 }); });
     [[6.5, 71, 1], [7, 76, 1.5]].forEach(([p, n, d]) => P(ts('hola', p), x => pianoAV(n, x, d * H[1].q + .5, .3, { vel: .26 }))); }
   /* ---------- puente: el riff de Ramiro que bajaba (Mim · Re/Fa# · Do) y Do · Re · Do · Re, que suben; órgano; el coro con la boca cerrada; timbales y toms;
-     el redoble, el plato al revés y el trémolo de las cuerdas, que acaban EN 1782 ---------- */
+     el redoble y el trémolo de las cuerdas que crecen y, en la última corchea, EL RESPIRO: se calla todo menos la voz, que sostiene el mi, y el plato al revés,
+     que inhala hasta 1782 ---------- */
   const resp = 1782 - CAN_AV4.sec.puente.bars[7].q / 2;   /* EL RESPIRO: la última corchea del puente */
-  pulso('puente', 0, 8, .44, { vel: .28, vf: (i, e) => i === 7 && e === 7 ? 0 : i < 4 ? .8 : .85 + .1 * (i - 4) });
+  pulso('puente', 0, 8, .44, { vel: .28, hasta: resp - .12, vf: (i, e) => i === 7 && e === 7 ? 0 : i < 4 ? .8 : .85 + .1 * (i - 4) });
   canta('puente', .9, { vf: t => t < ts('puente', 16) ? .85 : 1 + .3 * clamp((t - ts('puente', 16)) / 14) });
-  organo('puente', 0, 8, .5, { lento: true, reg: i => ['808000000', '808000000', '808400000', '808400000', '838400000', '848600000', '868606000', '888606000'][i], vf: i => .7 + .06 * i });
-  coro('puente', 4, 8, .55, { de: 'mm', atk: 1.2, vf: i => .7 + .15 * (i - 4) }); bajo('puente', 4, 8, .6); cuerdas('puente', 4, 7, .3, { atk: 1.5, f: 1500, vf: i => .8 + .2 * (i - 4) });
+  organo('puente', 0, 8, .5, { lento: true, reg: i => ['808000000', '808000000', '808400000', '808400000', '838400000', '848600000', '868606000', '888606000'][i], vf: i => .7 + .06 * i, hasta: resp });
+  coro('puente', 4, 8, .55, { de: 'mm', atk: 1.2, vf: i => .7 + .15 * (i - 4), hasta: resp }); bajo('puente', 4, 7, .6); L('bajo4', 'puente')(ts('puente', 28), x => bajoAV(38, x, resp - ts('puente', 28) - .03, .6)); cuerdas('puente', 4, 7, .3, { atk: 1.5, f: 1500, vf: i => .8 + .2 * (i - 4) });
   { const B = L('bateria4', 'puente'), Cu = L('cuerdas4', 'puente');
     for (const [i, n] of [[4, 36], [5, 38], [6, 36], [7, 38]]) { B(ts('puente', 4 * i), x => timbalRR(x, .6 + .1 * (i - 4), n)); B(ts('puente', 4 * i + 2), x => timbalRR(x, .45 + .1 * (i - 4), n + 7)); }
     for (let e = 0; e < 8; e++) B(ts('puente', 24 + e / 2), x => tomAV([45, 45, 43, 43, 45, 47, 48, 50][e], x, .35 + .05 * e));

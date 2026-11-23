@@ -702,7 +702,10 @@ const FIN_VIN_AV = { alba: finAlbaAV, nomina: finNominaAV, moneda: finMonedaPlan
   noche: (t, P) => finNocheAV(t, P, 'noche'), villanos: (t, P) => finNocheAV(t, P, 'villanos'), baile: (t, P) => finNocheAV(t, P, 'baile'), aviones: (t, P) => finNocheAV(t, P, 'aviones'),
   sube: finSubeAV, cielo: finCieloPlanoAV, apagaCielo: finApagaCieloAV, apagaCalle: finApagaCalleAV, sola: finSolaAV, cartel: finCartelAV };
 function sceneFinAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const P = finPlanoAV(t), f = FIN_VIN_AV[P.n];
-  try { if (f) f(t, P); else fill('#000'); } finally { SHX = 0; SHY = 0; T0(); }
+  /* las caras de lado de las fachadas, en escorzo, pintadas píxel a píxel (vplaneSW) costaban la mitad del cuadro en los planos anchos de la
+     plaza, la calle y Rejilla (lo midió F4 en «Rejilla, sola»): aquí van por tiras, el camino de siempre de vplane */
+  const SW0 = typeof vplaneSW === 'function' ? vplaneSW : null; if (SW0) vplaneSW = undefined;
+  try { if (f) f(t, P); else fill('#000'); } finally { if (SW0) vplaneSW = SW0; SHX = 0; SHY = 0; T0(); }
   if (POS.fermin == null) POS.fermin = H; if (POS.linaI == null) POS.linaI = H;
   /* entra del negro (las diez y uno acaban en negro) */
   fadeTo('#000', 1 - finSegAV(t, AVFIN.A, AVFIN.A + .9)); }
