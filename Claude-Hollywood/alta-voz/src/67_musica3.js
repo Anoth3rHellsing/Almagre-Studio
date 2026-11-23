@@ -1,5 +1,5 @@
 /* =====================================================================
-   ALTA VOZ · LA MÚSICA Y EL SONIDO DEL ACTO III (Rejilla, 14:15–24:18) · agente C3
+   ALTA VOZ · LA MÚSICA Y EL SONIDO DEL ACTO III (Rejilla, 14:15–24:19) · agente C3
    Va detrás de 65_musica.js (C) y usa su infraestructura tal cual: los buses (busAV), las capas (capaAV y CAPA_AV: así se iguala una pieza sin tocar sus
    notas), el agache (MUS_AV.duck), los lugares (SON_AV.lugares), los silencios (SON_AV.mudos), sus instrumentos nuevos (pianoAV, coroGospelAV, hammondAV,
    guitarraAV, la batería grande, bajoAV, metalesAV, cuerdaAV/rasgueoAV…) y el analizador de partituras del juego (temaTxtAV, cancionAV). Se engancha por
@@ -47,7 +47,7 @@
      pasos de los que los rodean: doce, veinte, más) · golpeFinal (después de «...Son demasiados.»).
    AVPLA · voz [t…] (el órgano bajo de la voz) · blas { q, preguntas [[t, armonía]…] (EL TEMA DE BLAS: cuatro veces fa · la · sol · ¿do?; armonía: sola · cruel ·
      miedo · calida), dos (cuándo cae el ¿do? de cada pregunta), respuestas [[t, acorde]…] (la voz contesta con el órgano), ecos [[t, acorde, voz]…] (los
-     recuerdos de los becarios: la pregunta, otra vez, en otra voz), afirma (EL FA: «No. No es una pregunta.» resuelve) } · aviones { uno, cien, tresmil, fin } ·
+     recuerdos de los becarios: el coro con la boca cerrada y el ¿do? de la pregunta al final de cada uno), afirma (EL FA: medio segundo después de «No. No es una pregunta.», resuelve) } · aviones { uno, cien, tresmil, fin } ·
      rosa [de, a] (el avión rosa: LINA_T en caja de música) · ventana · crecs [t…] (las esquinas que saltan: cada una, una nota que sube) · lluvia (LA MÚSICA
      SE PARA: entra la lluvia) · chofs [t…] (los grises que se deshacen) · bajan [de, a] · pelea { bpm, q, compas, a0, fin } · golpes [t…], golpesK (los ocho
      tipos de C, nunca dos iguales seguidos), golpesCopia (+ 0,07), rasgas, rasgasTipo · golpesBec [[t, 'caja'|'paraguas'|'carpeta']…] (los becarios) ·
@@ -64,7 +64,7 @@
      respiro, subida } (compases [de, a]) · golpes [t…] (Ramiro: el impacto, en negras), golpesK · golpes3 [t…] (LA COPIA 3: CAE UNA CORCHEA ANTES, el mismo
      tipo, mejor) · golpes3K · aciertos [bool por golpe] (cuando Ramiro da: ella se rasga) · rasgas [t…], rasgasTipo · cristal [t…] (Ramiro contra el cristal) ·
      levanta [t…] · pisa (94 %) · pct [[t, %]…] (la consola: un pitido por cada punto) · farol [de, a] (rueda) · abre · llama { a, azul, amarilla, blanca,
-     barriles } · mil { bpm, a0, fases [[t, fase]…], fin } («MIL GRADOS») · moja { sale, vuelve } · salta, salta3 · arde [de, a] (la Copia 3 arde sin un ruido:
+     barriles } · mil { bpm, a0, fases [[t, fase]…] (la 3 entra en la puerta, con la Copia), fin } («MIL GRADOS») · moja { sale, vuelve } · salta, salta3 · arde [de, a] (la Copia 3 arde sin un ruido:
      la música se queda sin batería) · cuec3 · puerta · calor [de, a] · tira · plaf (al depósito) · consola (99 %) · cierra (el farol) · silencio [de, a] (UN
      SEGUNDO SIN NADA: ni música, ni lluvia, ni fuego) · explosion · cristales [t…] · chispas [de, a] · folios [de, a] · bobinas [de, a] (arden: la cinta cada
      vez más despacio) · cintaSuelta [t…] (el cabo de la cinta, que golpea) · deposito { cruje, revienta, ola [de, a] } · caen [de, a] · surf { bpm, a0, fin } ·
@@ -131,7 +131,7 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
   const K = AVCUP, g0 = K.pelea, cpG = (K.llama - g0) / 38, qG = cpG / 4, nG = (b, beat = 0) => r2(g0 + b * cpG + beat * qG);
   const bG = [2, 6, 9, 11, 14, 18, 21, 23, 26, 30, 33, 35, 38, 41, 43, 46, 49, 51, 54, 57, 59, 62, 65, 67, 70, 73, 75, 78, 81, 83, 86, 89, 91, 94, 97, 99, 102];
   const KG = [0, 3, 1, 4, 5, 7, 2, 6, 3, 0, 4, 1, 7, 5, 6, 2, 1, 4, 0, 3, 6, 2, 7, 5, 4, 1, 3, 0, 2, 6, 5, 7, 0, 3, 1, 4, 5], golG = bG.map(b => nG(0, b)), acG = bG.map((b, i) => [2, 5, 9, 13, 18, 22, 28].includes(i));
-  const crist = [4, 10, 15, 21, 27, 32, 36].map(i => r2(golG[i] + qG)), m1 = K.llama, mq = f => 60 / 150 / Math.pow(1.06, f - 1), m2 = r2(m1 + 7 * 4 * mq(1)), m3 = r2(m2 + 8 * 4 * mq(2));
+  const crist = [4, 10, 15, 21, 27, 32, 36].map(i => r2(golG[i] + qG)), m1 = K.llama, mq = f => 60 / 150 / Math.pow(1.06, f - 1), m2 = r2(m1 + 7 * 4 * mq(1)), m3 = r2(K.puerta);   /* la fase 3 entra con la Copia, en la puerta (la 2 se corta ahí) */
   const flap = []; { let t = K.muere3E + .9, d = .11; while (t < K.deposito - .3 && d < .9) { flap.push(r2(t)); t += d; d *= 1.09; } }
   const AVCUP_ = { gorda: { bpm: r2(240 / cpG * 100) / 100, q: r2(qG * 1e4) / 1e4, compas: r2(cpG * 1e4) / 1e4, a0: g0, inicio: nG(-10), fin: K.llama },
     secciones: { intro1: [-10, -6], intro2: [-6, 0], A: [0, 8], A2: [8, 16], B: [16, 20], B2: [20, 26], caida: [26, 30], respiro: [30, 34], subida: [34, 38] },
@@ -177,7 +177,7 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
   Object.assign(ECO_AV, { vestibuloS: .1, atrio: .14, atrioLluvia: .12 });
   Object.assign(AGACHE_AV, { barNoche: .4, siete3: .2, calleTorre: .34, vestibuloS: .3, atrio: .17, atrioLluvia: .17, ascensor3: .4, cien3: .38, cupula: .2, tejadoFuera: .3, tejadoFuego: .3, cienArde: .42, fachada: .3, granSifon: .3, calleSola: .3, vacia: .4 });
   Object.assign(CAPA_AV, { bar3: .8, conde3: .8, marcha3: .55, lina3: .9, lina3b: .9, firma: .8, thriller: .85, lenta: .9, rodean: .9, blas: .9, mayor3: .7, bossa3: .7, muzak: .55, dron3: 1, cien3: .9,
-    gorda3: .7, milgrados: .75, chispas3: .8, surf3: .75, conde4: .8, hilo3: 1, ciudad: .9, estrellas: .9 }); })();
+    gorda3: .62, milgrados: .7, chispas3: .8, surf3: .75, conde4: .8, hilo3: 1, ciudad: .9, estrellas: .9 }); })();
 /* ===================================================================== LOS DATOS (la melodía no se toca) ===================================================================== */
 /* «HILO MUSICAL DE LA PLANTA 99» (Monsieur Botones): archivos-agua/src/72_musica.js:707 (JEFE_TEMAS.botones, la A, fa mayor), a doble tiempo (208) y, en el
    ascensor, a su tempo (104) */
@@ -429,7 +429,7 @@ function blasTemaAV(E, X) { const B = X.blas, q = B.q, put = ponAV(E, 'blas'), N
 function peleaMayorAV(E, X) { const G = X.pelea, a0 = G.a0, q = G.q, e8 = q / 2, cp = G.compas, put = ponAV(E, 'mayor3'), hum = () => busAV('humedo');
   const CHM = [[52, 56, 59], [52, 56, 59], [51, 54, 59], [49, 52, 57]], RZM = [40, 40, 47, 45], BM = [0, 0, 7, 0, 12, 0, 4, 7];
   for (let c = -4; c < 0; c++) { const t0 = a0 + c * cp; for (let j = 0; j < 8; j++) put(t0 + j * e8, x => bajoAV(40, x, e8 * .8, .5 + .1 * (c + 4))); put(t0, x => coroGospelAV([52, 56, 59, 64], x, cp * .98, .25 + .06 * (c + 4), { voc: 'oo', atk: .4 })); }
-  put(a0 - 4 * cp, x => redobleAV(x, 4 * cp, .1, .6)); put(a0 - cp, x => platoRevesAV(x, cp, .8));
+  const L1 = AVPLA.asisi - .1, L2 = AVPLA.asisiE + .05; put(a0 - 4 * cp, x => redobleAV(x, L1 - (a0 - 4 * cp), .1, .4)); put(L2, x => redobleAV(x, a0 - L2, .4, .8)); put(a0 - cp, x => platoRevesAV(x, cp, .8));   /* el redoble se calla en «¡Becarios! ¡Así sí!» */
   for (let c = 0; c < 14; c++) { const t0 = a0 + c * cp, up = c >= 8 ? 1 : 0, i = c % 4, ch = CHM[i].map(n => n + up), rz = RZM[i] + up;
     for (let j = 0; j < 8; j++) { const t = t0 + j * e8; if (j === 0 || j === 4 || j === 5) put(t, x => bomboAV(x, j === 5 ? .7 : 1)); if (j === 2 || j === 6) put(t, x => { cajaAV(x, .85); if (up) palmasAV(x, 1); }); put(t, x => charlesAV(x, j % 2 ? .4 : .7));
       put(t, x => bajoAV(rz + BM[j], x, e8 * .85, .75)); }
@@ -606,8 +606,8 @@ function musCieAV(E, at) { const X = SON_AV.AVCIE, C = AVCIE, cat = () => busAV(
 function musCupAV(E, at) { const X = SON_AV.AVCUP, K = AVCUP;
   gordaEnteraAV(E, X);
   X.golpes.forEach((t, i) => { const k = X.golpesK[i]; at(r2AV(t - .22), x => sonAireDN(x, .55, Math.min(2, k))); at(t, x => golpeTipoAV(x, k, X.aciertos[i] ? .8 : .4, 'ramiro', i + 400)); });
-  X.golpes3.forEach((t, i) => { at(r2AV(t - .2), x => sonAireDN(x, .5, Math.min(2, X.golpes3K[i]))); at(t, x => golpeTipoAV(x, X.golpes3K[i], .85, 'gris', i + 300)); });
-  X.rasgas.forEach((t, i) => at(t, x => rasgaAV(x, .9, i + 800, X.rasgasTipo[i % X.rasgasTipo.length]))); X.cristal.forEach((t, i) => at(t, x => cristalGolpeAV(x, 1 - .05 * i))); X.levanta.forEach(t => at(t, x => cloth(x, .35, .4)));
+  X.golpes3.forEach((t, i) => { at(r2AV(t - .2), x => sonAireDN(x, .5, Math.min(2, X.golpes3K[i]))); at(t, x => golpeTipoAV(x, X.golpes3K[i], .7, 'gris', i + 300)); });
+  X.rasgas.forEach((t, i) => at(t, x => rasgaAV(x, .9, i + 800, X.rasgasTipo[i % X.rasgasTipo.length]))); X.cristal.forEach((t, i) => at(t, x => cristalGolpeAV(x, .75 - .04 * i))); X.levanta.forEach(t => at(t, x => cloth(x, .35, .4)));
   at(X.pisa, x => pisaPapelAV(x, 1.2)); X.pct.forEach(([t, p]) => at(t, x => pctBeepAV(x, p)));
   at(X.farol[0], x => farolRuedaAV(x, X.farol[1] - X.farol[0], 1)); at(X.abre, x => { noiseHit(x, .02, { type: 'bandpass', f: 2600, q: 3, vol: .05 }); creak(x + .05, .3); for (let k = 0; k < 6; k++) crepitaAV(x + .2 + k * .06, .9, k + 1200); });
   at(X.llama.a, x => llamaCorreAV(x, X.llama.barriles - X.llama.a, 1)); at(X.llama.barriles, x => { prendeAV(x, 1); prendeAV(x + .6, .7); });

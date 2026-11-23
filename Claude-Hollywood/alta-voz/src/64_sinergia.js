@@ -13,11 +13,18 @@
    pantallita; Dúplex, detrás: «Por triplicado, querido.» Al final de la galería, el pasillo se llena de grises y los dos entran de espaldas en
    EL ATRIO de los tres pisos (vestibuloBecasDN, a oscuras: una sola luz sobre ellos): «¿Cuánto te queda?» «...¿Cuánto te queda?» «Poco.»
    Pfff. Pfff. VACÍO. Los grises salen de la oscuridad a la luz: doce, veinte, más. «...Son demasiados.» Y dan todos un paso a la vez.
-   PLANOS (sngPlanosAV): calle · calle2 · torre (la ciudad con la cúpula que brilla, zum) · consola (41 %) · arco · bocina · miran · imprime ·
-     duelo (contrapicado) · trav1 (travelling lateral, con las columnas pasando delante) · giro · dos · trav2 · medio (inserto ½) · lenta1
-     (cámara lenta) · reflejo (la cámara a ras del mármol: medio cuadro es el reflejo) · cenital (desde el techo, girando despacio) · duplex ·
-     trav3 · giro2 · cuarto (inserto ¼) · lenta2 · marea · retirada · atrio · cuanto · vacio (inserto: pfff, pfff, VACÍO) · rodean (la grúa
-     sube) · demasiados · paso.
+   PLANOS (sngPlanosAV; los de tiempo fijo, con las marcas de AVSIN y SON_AV.AVSIN): calle (948,7: la calle de lado, la fachada con el
+     vestíbulo encendido, los seis andando por la acera mojada) · calle2 (952,4: de cerca, el paraguas y el farol, el reflejo en los charcos) ·
+     torre (cupula: la ciudad de K3 con zum hacia arriba y la cúpula que brilla sobre SINERGIA) · consola (957,5: COPIANDO ALMAGRE 41 %, la
+     potencia que sube) · arco (vestibulo: los seis salen del arco hacia cámara, un pitido cada uno) · bocina (963,9) · miran (966,3) · imprime
+     (968,9: el arco imprime cinco grises; la pareja recula) · duelo (sifon: CONTRAPICADO a ras de suelo, el techo y sus luces encima; el primer
+     chorro) · trav1 (977,4: TRAVELLING LATERAL con las columnas de delante pasando) · giro (984,8: a ras del charco) · dos (987,2: la patada
+     que rasga en dos) · trav2 (989,2) · medio (inserto: la ventanita llega a ½) · lenta1 y lenta1b (CÁMARA LENTA: el gris de cerca, el chorro
+     entra por el borde y se deshace en tinta; luego la Copia disparando) · reflejo (996,7: la cámara a ras del mármol, medio cuadro es el
+     reflejo) · cenital (1001,4: DESDE EL TECHO, bajando y girando: los charcos de tinta, los grises que son rayas de papel) · duplex (1007:
+     «Por triplicado, querido», Botones con la cuenta) · trav3 (sifon2) · giro2 (contrapicado) · cuarto (inserto ¼) · lenta2 · marea (1018,8:
+     la galería se llena de grises) · retirada (1024,2: entran de espaldas por el portal del atrio) · atrio · cuanto · vacio (inserto: pfff,
+     pfff, VACÍO; y los dos que se miran) · rodean (la grúa sube: el cerco) · demasiados · paso (golpeFinal: todos un paso a la vez).
    USA (con guarda y con respaldo): SON_AV.AVSIN (C3, 67_musica3.js: pulso, expulsa, imprime, disparosTodos, patadas, rasgaDos, giros, agita,
      agitaCopia, lentas, nivel, nivelCopia, pfff, grises, golpeFinal; sin ellos, las mismas cuentas desde las marcas con el patrón del thriller) ·
      sifonAV, cupulaAV, torreCaeAV (K3) · ramiroGrisAV, kitGrisLienzoAV, kitCuadroAV, kitTumbadoAV, vozBocinaAV (K) · ramDueloTN, kfJoints,
@@ -151,7 +158,7 @@ function sngGrisEstAV(G, τ) { if (τ < G.t0) return null; const S = { G, x: G.e
   if (G.imp != null && τ < G.imp + .9) { S.fase = 'imprime'; S.dir = 1; return S; }
   const a0 = G.imp != null ? G.imp + .9 : G.t0;
   if (G.tipo === 'sigue') { const H = sngRutaAV(Math.min(τ, 1031)), u = sm(seg(τ, a0, G.tLlega)), ang = G.ang ?? G.s * TAU, rad = G.rad ?? 320, tg = [H[0] - Math.abs(Math.cos(ang)) * rad - 60, clamp(H[1] + Math.sin(ang) * rad * .6, 180, 1060)];
-    S.x = lerp(G.ent[0], tg[0], u); S.z = lerp(G.ent[1], tg[1], u); const b = sngGrisEstAV._v || (sngGrisEstAV._v = {}); S.dir = H[0] >= S.x ? 1 : -1; S.p = u < .98 ? sngPasoAV(τ, 6, G.s * 3) : 'guard'; S.fase = u < .98 ? 'anda' : 'quieto'; return S; }
+    S.x = lerp(G.ent[0], tg[0], u); S.z = lerp(G.ent[1], tg[1], u); S.dir = H[0] >= S.x ? 1 : -1; S.p = u < .98 ? sngPasoAV(τ, 6, G.s * 3) : 'guard'; S.fase = u < .98 ? 'anda' : 'quieto'; return S; }
   if (τ < G.tLlega) { const u = seg(τ, a0, G.tLlega); S.x = lerp(G.ent[0], G.hit[0], u); S.z = lerp(G.ent[1], G.hit[1], u); S.fase = 'anda'; S.p = sngPasoAV(τ, 6.5, G.s * 3); S.dir = G.hit[0] >= G.ent[0] ? 1 : -1; if (Math.abs(G.hit[0] - G.ent[0]) < 30) S.dir = G.dir; }
   else { S.x = G.hit[0]; S.z = G.hit[1]; S.p = τ > G.wc - .5 && G.tipo !== 'chof' ? 'punchN' : 'guard'; }
   if (G.tipo === 'chof' && τ > G.wc - .28 && τ < G.wc) S.eye = 'w';
@@ -254,13 +261,13 @@ function sngTintaGeoAV(τ) { const C = sngCoreoAV(), R = [];
     R.push({ pts: P, a: .9 });
     /* los regueros: a la junta más cercana en x y en z, y por ella */
     const jx = Math.round(x / 100) * 100, jz = Math.round(z / 100) * 100, n = 2 + (s > .55 ? 1 : 0);
-    for (let k = 0; k < n; k++) { const h = hsh(g.i, k + 30), L = (60 + 150 * h) * (1 - Math.exp(-Math.max(0, e - .3) * .7)); if (L < 2) continue; const w0 = 3.2 + 2 * h, Q = [];
+    for (let k = 0; k < n; k++) { const h = hsh(g.i, k + 30), L = (60 + 150 * h) * (1 - Math.exp(-Math.max(0, e - .3) * .7)); if (L < 2) continue; const w0 = 2.2 + 1.4 * h, Q = [];
       if (k === 0) { const sg = h > .5 ? 1 : -1; Q.push([jx - w0, z], [jx + w0, z], [jx + w0 * .3, z + sg * L], [jx - w0 * .3, z + sg * L]); }
       else if (k === 1) { const sg = h > .5 ? 1 : -1; Q.push([x, jz - w0 * .6], [x, jz + w0 * .6], [x + sg * L, jz + w0 * .2], [x + sg * L, jz - w0 * .2]); }
       else { const sg = h > .5 ? 1 : -1; Q.push([jx - w0 * .7, jz], [jx + w0 * .7, jz], [jx + w0 * .2, jz - sg * L * .7], [jx - w0 * .2, jz - sg * L * .7]); }
-      R.push({ pts: Q, a: .85 }); } }
+      R.push({ pts: Q, a: .74 }); } }
   return R; }
-function sngTintaAV(τ) { const L = sngTintaGeoAV(τ); for (const q of L) { const P = poly3(q.pts.map(p => [p[0], -.35, p[1]])); if (!P) continue; ctx.fillStyle = `rgba(16,18,28,${q.a})`; ctx.fill(P); }
+function sngTintaAV(τ) { const L = sngTintaGeoAV(τ); for (const q of L) { if (q.pts.length === 4 && Math.min(...q.pts.map(p => p[1])) - CAM.z < 150) continue; const P = poly3(q.pts.map(p => [p[0], -.35, p[1]])); if (!P) continue; ctx.fillStyle = `rgba(16,18,28,${q.a})`; ctx.fill(P); }
   /* el brillo de la tinta mojada: un filo claro en el borde de los charcos (los de cerca) */
   ctx.save(); ctx.globalCompositeOperation = 'screen'; for (const q of L) { if (q.pts.length < 10) continue; const P = poly3(q.pts.slice(9, 15).map(p => [p[0], -.4, p[1]])); if (!P) continue; ctx.strokeStyle = 'rgba(150,164,200,.28)'; ctx.lineWidth = Math.max(.6 / U, 1.2 * PS(q.pts[12][1])); ctx.stroke(P); }
   ctx.restore(); T0(); }
@@ -448,7 +455,7 @@ function sngConsolaAV(t, a, b) { const u = sm(seg(t, a, b)), cu = sngFnAV('cupul
 /* desde el techo, girando despacio y bajando: el mármol, los charcos y los regueros de tinta, los grises (son papel: desde arriba, una raya
    con su sombra; los caídos, el pato impreso en el suelo), Ramiro (la fedora), la Copia (una raya blanca: es una cartulina), los chorros, el
    paraguas rosa de Lina con el farol que calienta el suelo, Dúplex y Botones. u: 0…1 a lo largo del plano */
-function sngCenitalAV(t, τ, u) { sngSalaPintaAV(); const V = SNG_AV.V, X = SNG_X_AV, C = sngCoreoAV(), P = sngParejaAV(τ), cx = P.h[0] + 30, cz = P.h[1] + 90, kp = H / lerp(600, 400, eio(u)), th = lerp(.42, .1, u);
+function sngCenitalAV(t, τ, u) { sngSalaPintaAV(); const V = SNG_AV.V, X = SNG_X_AV, C = sngCoreoAV(), P = sngParejaAV(τ), cx = P.h[0] + 30, cz = P.h[1] + 90, kp = H / lerp(560, 390, eio(u)), th = lerp(.42, .1, u);
   fill('#0a0b10'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(W / 2, H / 2); ctx.rotate(th); ctx.scale(kp, kp); ctx.translate(-cx, cz);
   const Pz = z => -z, px = 1 / kp;
   ctx.drawImage(X.piso.c, V.X0, -V.ZB, V.X1 - V.X0, V.ZB - V.Z0);
@@ -504,10 +511,19 @@ function sngBokehAV(t, tono = [30, 34, 46]) { fill(cssc(tono)); ctx.save(); ctx.
   for (let i = 0; i < 22; i++) { const x = (hsh(i, 1) * 1.2 - .1) * W + Math.sin(t * .4 + i) * 6, y = (hsh(i, 2) * .9) * H, r = (.05 + .09 * hsh(i, 3)) * H, g = ctx.createRadialGradient(x, y, r * .7, x, y, r); g.addColorStop(0, `rgba(${hsh(i, 4) < .2 ? '255,200,140' : '200,214,255'},${.07 + .08 * hsh(i, 5)})`); g.addColorStop(1, 'rgba(200,214,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
   ctx.restore(); T0(); }
 function sngInsertoAV(t, τ, quienes, o = {}) { if (typeof sifonAV !== 'function') { fill('#000'); return; } sngBokehAV(t); const n = quienes.length;
-  camSet(n > 1 ? cEnc(0, 300, o.ps ?? 11, -2, 30, 0, -2) : cEnc(-2.4, 300, o.ps ?? 26, 2, 0, 0, 0)); lightsBegin(); T0();
+  const marcas = []; camSet(n > 1 ? cEnc(0, 300, o.ps ?? 11, 2, -10, 0, 0) : cEnc(-2.4, 300, o.ps ?? 26, 2, 0, 0, 0)); lightsBegin(); T0();
   quienes.forEach((q, i) => { const x = n > 1 ? (i ? 15 : -15) : 0, fr = q === 'ramiro' ? sngRamPoseAV(τ, sngParejaAV(τ)) : sngCopPoseAV(τ, sngParejaAV(τ)), pf = sngTauAV(sngTiemposAV().pfff[q === 'ramiro' ? 0 : 1] ?? 1e9);
-    const dis = o.pfff ? [pf] : fr.dispara; sifonAV(put, τ, x, 0, 300 + i * .1, { quien: q, flip: q === 'copia', k: 1, nivel: o.nivel != null ? o.nivel : sngNivelAV(q, τ), dispara: dis, hacia: o.pfff ? null : (fr.hacia ? [x + (q === 'copia' ? -300 : 300), 14, 300] : null), agita: [], ang: o.ang ?? 0, ono: o.ono }); });
-  flush(); lightsComp(0); }
+    const dis = o.pfff ? [pf] : fr.dispara, nv = o.nivel != null ? o.nivel : sngNivelAV(q, τ); sifonAV(put, τ, x, 0, 300 + i * .1, { quien: null, flip: q === 'copia', k: 1, nivel: nv, dispara: dis, hacia: o.pfff ? null : (fr.hacia ? [x + (q === 'copia' ? -300 : 300), 14, 300] : null), agita: [], ang: o.ang ?? 0, ono: o.ono });
+    marcas.push([x, q === 'copia' ? -1 : 1, nv]); });
+  flush(); lightsComp(0);
+  /* la marca, grande, al lado del agua (la chapa de la Tetera dice LLENO · ½ · VACÍO; aquí se lee): ½, ¼ o VACÍO, que parpadea en rojo */
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  for (const [x, d, nv] of marcas) { const yl = 2.2 + 15.6 * nv - 12, p = toPx(PJ(x + d * 2.2, -yl, 300)), q0 = toPx(PJ(x - d * 2.75, 9.8, 300)), q1 = toPx(PJ(x - d * 2.75, -5.8, 300)), k = H / 720;
+    const txt = nv <= .03 ? 'VACÍO' : nv < .15 ? '' : nv < .37 ? '¼' : nv < .75 ? '½' : 'LLENO', rojo = nv <= .03, on = !rojo || Math.floor(t * 3) % 2 === 0, fs = (rojo ? 46 : 70) * k * (n > 1 ? .8 : 1);
+    ctx.strokeStyle = rojo ? 'rgba(255,80,60,.8)' : 'rgba(250,226,150,.8)'; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + d * 34 * k, p[1]); ctx.stroke();
+    ctx.font = `${fs}px "Bebas Neue", sans-serif`; ctx.textAlign = d > 0 ? 'left' : 'right'; const tx = p[0] + d * 42 * k, ty = rojo ? (q0[1] + q1[1]) / 2 + (n > 1 ? 120 * k : 0) : p[1];
+    ctx.strokeStyle = 'rgba(14,12,10,.85)'; ctx.lineWidth = fs * .14; ctx.strokeText(txt, tx, ty); ctx.fillStyle = rojo ? (on ? 'rgb(255,64,48)' : 'rgb(140,30,26)') : 'rgb(246,214,120)'; ctx.fillText(txt, tx, ty); }
+  ctx.restore(); T0(); }
 
 /* =========================== EL ATRIO =========================== */
 /* el cerco: grises que salen de la oscuridad (por el arco del atrio, por las escaleras, por la puerta de la galería) y se plantan alrededor en
@@ -545,7 +561,7 @@ function sceneSinergiaAV(t) { if (typeof T_TP !== 'undefined') T_TP = t; if (typ
   const n = P0.n, Pj = sngParejaAV(τ), lenta = sngLentaAV(t);
   /* ---------- LA CALLE ---------- */
   if (n === 'calle' || n === 'calle2') { const C = SNG_AV.C, x0 = t => lerp(-260, 560, seg(t, S.A, S.cupula)), xR = x0(t), y = C.ACERA, z = C.ZP;
-    camSet(empuje(n === 'calle' ? cEnc(240, z, .8, -230, 40, -650, -36) : cEnc(xR - 160, z, 2.4, -46, 120, 760, -24)));
+    camSet(empuje(n === 'calle' ? cEnc(250, z, 1.05, -330, 40, 150, -30) : cEnc(xR - 160, z, 2.4, -46, 120, 760, -24)));
     const walkers = (put_) => { const fila = [['ramiro', 0], ['copia', 92], ['lina', 205], ['duplex', 330], ['botones', 455]];
       for (const [q, d] of fila) { const x = xR - d, zz = z + (q === 'lina' ? 30 : q === 'duplex' ? 50 : q === 'botones' ? 40 : 0);
         if (q === 'ramiro') cab.ramiro = sngRamiroAV(put_, t, t, x, zz, { dir: 1, y, pose: { p: sngPasoAV(t, 6.4) }, wet: true });
@@ -561,7 +577,7 @@ function sceneSinergiaAV(t) { if (typeof T_TP !== 'undefined') T_TP = t; if (typ
   if (n === 'consola') { sngConsolaAV(t, P0.a, P0.b); postFx(t, { tone: [214, 226, 240], vig: .62 }); return; }
   /* ---------- LOS INSERTOS ---------- */
   if (n === 'medio' || n === 'cuarto') { sngInsertoAV(t, τ, ['ramiro'], { ps: 30, ono: false }); postFx(t, { tone: [210, 220, 238], vig: .7 }); return; }
-  if (n === 'vacio') { const ins = t < (T.pfff[1] ?? S.vacio + 1) + 1.1; if (ins) { sngInsertoAV(t, τ, ['ramiro', 'copia'], { ps: 11, pfff: true }); postFx(t, { tone: [210, 216, 236], vig: .72 }); return; } }
+  if (n === 'vacio') { const ins = t < (T.pfff[1] ?? S.vacio + 1) + 1.1; if (ins) { sngInsertoAV(t, τ, ['ramiro', 'copia'], { ps: 17, pfff: true }); postFx(t, { tone: [210, 216, 236], vig: .72 }); return; } }
   /* ---------- EL CENITAL ---------- */
   if (n === 'cenital') { sngCenitalAV(t, τ, u); postFx(t, { tone: [212, 220, 240], vig: .66 }); return; }
   /* ---------- EL ATRIO ---------- */
@@ -600,12 +616,12 @@ function sceneSinergiaAV(t) { if (typeof T_TP !== 'undefined') T_TP = t; if (typ
 /* las cámaras del vestíbulo (cEnc: x, z del sujeto, escala en el sujeto, la y que va a sy, sy, z e y de la cámara) */
 function sngCamVestAV(t, τ, n, P0, u, Pj) { const V = SNG_AV.V, Hh = Pj.h, A = V.ARCO, S = AVSIN;
   switch (n) {
-    case 'arco': return cEnc(A.x + 30, 540, 2.5, -70, 50, -110, -34);
+    case 'arco': return cEnc(A.x + 30, 560, 3.1, -75, 60, -60, -32);
     case 'bocina': return cEnc(V.BOCINA[0] + 6, V.BOCINA[2], 9.5, -V.BOCINA[1] + 6, -20, 760, -V.BOCINA[1] + 30);
     case 'miran': return cEnc(-1090, 500, 3.5, -45, 175, 220, -14);
     case 'imprime': return cEnc(lerp(-1010, -900, u), 560, 2.3, -70, 90, -80, -30);
-    case 'duelo': return cEnc(Hh[0] - 6, Hh[1], 3.5, 0, 330, Hh[1] - 100, -7);
-    case 'trav1': case 'trav2': case 'trav3': { const lado = n === 'trav3' ? 1 : -1, dx = lado * lerp(120, -50, u); return cEnc(Hh[0] + dx, Hh[1], 2.6, -36, 100, -420, -40); }
+    case 'duelo': return cEnc(Hh[0] - 6, Hh[1], 3.9, 0, 310, Hh[1] - 105, -7);
+    case 'trav1': case 'trav2': case 'trav3': { const lado = n === 'trav2' ? -1 : 1, dx = lado * lerp(170, -170, u); return cEnc(Hh[0] + dx, Hh[1], 2.6, -36, 100, -420, -40); }
     case 'giro': return cEnc(Hh[0], Hh[1], 4.0, -10, 210, Hh[1] - 330, -11);
     case 'giro2': return cEnc(Hh[0] - 10, Hh[1], 4.0, 0, 335, Hh[1] - 112, -6);
     case 'dos': { const g = sngCoreoAV().rojos.find(g => g.tipo === 'dos'), x = g ? (g.hit[0] + Pj.r[0]) / 2 : Hh[0]; return cEnc(x + 20, Hh[1], 4.8, -30, 50, Hh[1] - 220, -26); }
@@ -616,13 +632,13 @@ function sngCamVestAV(t, τ, n, P0, u, Pj) { const V = SNG_AV.V, Hh = Pj.h, A = 
       if (!b) return cEnc(g.hit[0] - g.vuela * 34 + lerp(-8, 8, u), g.hit[1], 6.2, -26, 40, g.hit[1] - 200, -24);
       return cEnc(lerp(sh[0], g.hit[0], .5), (sh[1] + g.hit[1]) / 2, 3.5, -28, 70, (sh[1] + g.hit[1]) / 2 - 260, -22); }
     case 'reflejo': return cEnc(Hh[0] + lerp(-70, 50, u), Hh[1], 4.0, 0, 30, Hh[1] - 330, -3);
-    case 'duplex': { const D = sngSequitoAV('duplex', τ); return cEnc(D.x - 70, D.z, 3.2, -62, 80, Hh[1] + 40, -48); }
+    case 'duplex': { const D = sngSequitoAV('duplex', τ); return cEnc(D.x - 150, D.z, 2.7, -60, 175, Hh[1] + 40, -46); }
     case 'marea': return cEnc(Hh[0] - 300, Hh[1] + 100, 1.3, -40, 230, -560, -290);
     case 'retirada': return cEnc(lerp(Hh[0] - 120, 1430, u), lerp(Hh[1], 800, u), lerp(2.2, 1.6, u), -50, 130, -200, -34);
     default: return cEnc(Hh[0], Hh[1], 2, -40, 60, Hh[1] - 400, -40); } }
 /* EL ATRIO: los planos de la llegada, el «¿Cuánto te queda?», el VACÍO, el cerco y «...Son demasiados.» */
 function sngEscenaAtrioAV(t, τ, P0, u, cab) { const S = AVSIN, T = sngTiemposAV(), A = SNG_AV.A, Ha = sngAtrioHAV(τ), n = P0.n, Hf = A.H;
-  const cams = { atrio: cEnc(lerp(160, -120, u), 400, 1.6, -150, 110, -300, -22), cuanto: cEnc(Hf[0] - 2, Hf[1], 5.0, -32, 95, Hf[1] - 120, -28), vacio: cEnc(Hf[0], Hf[1], 4.2, -30, 110, Hf[1] - 120, -26),
+  const cams = { atrio: cEnc(Ha[0] + 140, 420, 1.6, -150, 110, -300, -22), cuanto: cEnc(Hf[0] - 2, Hf[1], 5.0, -32, 95, Hf[1] - 120, -28), vacio: cEnc(Hf[0], Hf[1], 4.2, -30, 110, Hf[1] - 120, -26),
     rodean: (() => { const w = eio(u); return cEnc(Hf[0], Hf[1] + 60 * w, lerp(2.6, .95, w), lerp(-30, 0, w), lerp(110, 250, w), lerp(Hf[1] - 140, Hf[1] - 1150, w), lerp(-36, -760, w)); })(),
     demasiados: cEnc(Hf[0] + 24, Hf[1], 8.2, -40, 40, Hf[1] - 95, -38), paso: cEnc(Hf[0], Hf[1] + 60, .92, 0, 250, Hf[1] - 1150, -800) };
   const c = cams[n] || cams.atrio, k = lerp(1, P0.k, sm(u)); camSet({ ...c, zoom: c.zoom * k, ty: (c.ty ?? 0) * k });
