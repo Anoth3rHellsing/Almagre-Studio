@@ -70,7 +70,7 @@ function camTiemposAV() { if (CAM_T_AV) return CAM_T_AV; const S = AVCAM, r2 = c
   const fedoraC = G('fedora', null), fedora = Array.isArray(fedoraC) && fedoraC.length ? fedoraC : p1.concat(p2).filter(g => g.k === 6).map(g => [r2(g.t - .54), g.t, r2(g.t + .54)]);
   const reve = +G('reverencia', r2(patada - 3 * q)), gag = +G('gag', p2.length ? r2(p2[p2.length - 1].t + 2) : null);
   const freno = +G('freno', r2(S.derrape + .05)), dr = G('derrape', null), parada = +G('parada', r2((Array.isArray(dr) ? dr[1] : freno + 5) + .1));
-  return CAM_T_AV = { q, cp, g0, aterriza: +G('aterriza', r2(S.cae + 1.1)), aparece: +G('aparece', r2(g0 - 2 * cp)), p1, p2, tumba: choque, mutuo: true, rasgas, rasgasTipo, trozo: gag, fedora, finB: p2.length ? r2(p2[p2.length - 1].t + .7) : r2(S.pelea2 + 1),
+  return CAM_T_AV = { q, cp, g0, aterriza: +G('aterriza', r2(S.cae + 1.1)), aparece: +G('aparece', r2(g0 - 2 * cp)), p1, p2, tumba: choque, mutuo: true, rasgas, rasgasTipo, trozo: gag, fedora, rasgasKit: [1, 3, 5, 8, 11, 14].map(i => rasgas[i]).filter(Number.isFinite), finB: p2.length ? r2(p2[p2.length - 1].t + .7) : r2(S.pelea2 + 1),
     reve, reveGris: +G('reverenciaGris', r2(reve + q)), patada, chof, vuelo: Math.max(.3, chof - patada),
     cajas: camNumAV(G('cajas', [.3, 1.2, 2.1].map(d => r2(S.cajas + d)))), fermin: +G('fermin', r2(S.abro - .25)), salen: camNumAV(G('salen', [.2, .8, 1.5, 2.2].map(d => r2(S.salen + d)))),
     rosa: +G('rosa', r2(S.ultima + .3)), freno, parada, tarjetas: camNumAV(G('tarjetas', [.6, 1.4].map(d => r2(S.tarjetas + d)))) }; }
@@ -356,8 +356,8 @@ function camGolpesAV(T) { if (CAM_G_AV) return CAM_G_AV; const L = [], L2 = [], 
 let CAM_KIT_RAS_AV = null;
 const camKitRasAV = () => CAM_KIT_RAS_AV ?? (CAM_KIT_RAS_AV = typeof ramiroGrisAV === 'function' && /rasgas/.test(String(ramiroGrisAV)));
 /* dónde está cada uno de la pelea (u), en la A y en la B */
-const camBaseRamAV = t => t < AVCAM.pelea2 ? -112 : -118;
-const camBaseGrisAV = t => t < AVCAM.pelea2 ? -222 : -232;
+const camBaseRamAV = t => t < AVCAM.pelea2 ? -92 : -118;
+const camBaseGrisAV = t => t < AVCAM.pelea2 ? -202 : -232;
 
 /* =========================== LOS PLANOS =========================== */
 /* cada plano: [t0, nombre, empuje]; la cámara de cada uno (argumentos de cEnc o función de t) y un empuje lento hasta el corte siguiente */
@@ -374,7 +374,7 @@ function camPoseKAV(S, k, t, t0) { const a = S.fase === 'ant';
   else if (k === 6) S.p = a ? 'tie' : 'reach';
   else if (k === 7) S.p = a ? 'reach' : 'chopDn'; }
 /* las rasgaduras que ya lleva el gris en t (para ramiroGrisAV: o.rasgas, o.trozo); sin el kit, al tercer ¡RAS! pierde la fedora */
-function camRasgaOpcAV(t, T) { const L = T.rasgas.filter(r => r <= t + .01); return { rasgas: L, rasgasTipo: (T.rasgasTipo || []).slice(0, L.length), trozo: T.trozo != null && t >= T.trozo ? T.trozo : undefined, hat: camKitRasAV() ? 1 : L.length >= 3 ? 0 : 1 }; }
+function camRasgaOpcAV(t, T) { const K = camKitRasAV(), L = (K ? T.rasgasKit : T.rasgas).filter(r => r <= t + .01); return { rasgas: L, trozo: T.trozo != null && t >= T.trozo ? T.trozo : undefined, hat: K ? 1 : L.length >= 3 ? 0 : 1 }; }
 /* el papel que pierde le estrecha un poco la silueta (de reserva: con el kit, lo pinta él) */
 const camFlacoAV = (t, T) => camKitRasAV() ? 1 : 1 - Math.min(.14, T.rasgas.filter(r => r <= t).length * .011);
 /* el trozo en la mano del gris (de reserva): un pedazo de papel gris con su raya de tóner, que mira */
@@ -382,8 +382,8 @@ function camTrozoManoAV(pp, t, T, Sg) { if (camKitRasAV() || T.trozo == null || 
   pp(z - .5, () => { const p = PJ(x, -y, z), s = PS(z), a = Math.sin((t - T.trozo) * 5) * .2; ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(a); ctx.fillStyle = 'rgb(196,198,204)'; ctx.beginPath(); ctx.moveTo(-6 * s, -7 * s); ctx.lineTo(5 * s, -8 * s); ctx.lineTo(7 * s, 3 * s); ctx.lineTo(1 * s, 8 * s); ctx.lineTo(-7 * s, 5 * s); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = 'rgba(30,30,36,.8)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); ctx.moveTo(-4 * s, -2 * s); ctx.lineTo(4 * s, -3 * s); ctx.stroke(); ctx.restore(); }); }
 /* LAS TIRAS que saltan con cada ¡RAS! y se van quedando en el piso de la caja de carga (de reserva: el kit las pinta con o.rasgas) */
-function camTirasAV(pp, t, R, T) { if (camKitRasAV() || t < (T.rasgas[0] ?? 1e9)) return; const W0 = CAMI_AV.W;
-  T.rasgas.forEach((r, i) => { if (t < r) return; const ug = camBaseGrisAV(r) + 6; for (let j = 0; j < 3; j++) { const h = q => hsh(i * 7 + j, q + 61), dur = .45 + h(1) * .3, e = clamp((t - r) / dur), u1 = ug - 20 - h(2) * 70, w1 = W0 + (h(3) - .5) * 60;
+function camTirasAV(pp, t, R, T) { if (t < (T.rasgas[0] ?? 1e9)) return; const W0 = CAMI_AV.W, K = camKitRasAV();
+  T.rasgas.forEach((r, i) => { if (t < r || (K && T.rasgasKit.includes(r))) return; const ug = camBaseGrisAV(r) + 6; for (let j = 0; j < 3; j++) { const h = q => hsh(i * 7 + j, q + 61), dur = .45 + h(1) * .3, e = clamp((t - r) / dur), u1 = ug - 20 - h(2) * 70, w1 = W0 + (h(3) - .5) * 60;
     const u = lerp(ug, u1, e), w = lerp(W0, w1, e), yy = lerp(30 + h(4) * 20, .4, e) + Math.sin(e * PI) * (40 + h(5) * 30), p = R.en(u, w), z = p[2];
     pp(z - .2, () => { if (z - CAM.z < 15) return; const q = PJ(p[0], -(p[1] + yy), z), s = PS(z), rot = e < 1 ? (t - r) * (8 + h(6) * 8) : h(7) * 6; ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(rot); ctx.scale(1, e < 1 ? Math.cos(rot * 1.3) : .45);
       const tp = (T.rasgasTipo || [])[i] ?? i % 3; ctx.fillStyle = h(8) < .5 ? 'rgb(214,216,222)' : 'rgb(184,186,194)'; ctx.strokeStyle = 'rgba(70,72,84,.7)'; ctx.lineWidth = Math.max(.6, .6 * s);
@@ -620,9 +620,9 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   const fijoX = (x0, tt0) => camRecorridoAV(tt0, T).d - M.d + x0;   /* una cámara quieta en la cuneta: el mundo no corre, el camión se va */
   const D = (x, zs, ps, yc, sy, cy) => [x, zs, ps, yc, sy, 606, cy];   /* dentro de la caja: la cámara pasa la barandilla de acá (x lejos de sus postes) */
   const C = { llegada: [-240, 700, 1.45, -250, -10, -700, -285], aterriza: D(-142, 680, 5.0, -152, 40, -162), gris: D(-142, 680, 4.5, -152, 40, -165),
-    peleaA: [-165, 680, 3.6, -150, 50, 240, -210], peleaB: D(-142, 680, 5.6, -150, 0, -150), peleaC: D(-142, 680, 4.4, -150, 50, -200), peleaD: D(-142, 680, 4.6, -152, 30, -172),
+    peleaA: [-165, 680, 3.6, -150, 50, 240, -210], peleaB: D(-142, 680, 5.6, -150, 0, -150), peleaC: D(-142, 680, 4.4, -150, 40, -172), peleaD: D(-142, 680, 4.6, -152, 30, -172),
     suelo: D(-67, 680, 7.4, -136, 80, -136), grisSuelo: D(-205, 680, 6.6, -136, 80, -138), levantan: [-170, 680, 3.6, -150, 50, 240, -210], mira: D(-205, 680, 6.0, -150, 50, -160),
-    peleaE: D(-142, 680, 5.2, -150, 0, -150), peleaF: D(-205, 680, 5.6, -150, 20, -190), peleaG: D(-142, 680, 4.4, -152, 30, -170), reve: D(-142, 680, 4.8, -150, 30, -160), gag: D(-205, 680, 7.2, -150, 70, -158),
+    peleaE: D(-142, 680, 5.2, -150, 0, -150), peleaF: D(-205, 680, 5.4, -150, 30, -168), peleaG: D(-142, 680, 4.4, -152, 30, -170), reve: D(-142, 680, 4.8, -150, 30, -160), gag: D(-205, 680, 7.2, -150, 70, -158),
     charco: tt => cEnc(charco[0] + 110, 420, 3.0, -55, 90, 90, -70),
     cajas: D(-205, 690, 4.6, -165, 40, -174), fermin: [-212, 758, 4.2, -212, 60, 330, -262], salen: [-90, 758, 2.9, -215, 40, 190, -280],
     chistera: D(8, 758, 4.6, -232, 60, -205), ultima: [20, 680, 2.6, -190, 40, 100, -250], rosa: [86, 662, 5.0, -238, 150, 300, -250], ramiro: D(-5, 680, 7.0, -150, 200, -140),
@@ -688,7 +688,7 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
           ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(206,174,120,${.9 * Math.sin(v * PI)})`; ctx.lineWidth = 8 * s; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(lerp(a[0], c[0], .5), Math.min(a[1], c[1]) - 40 * s, lerp(a[0], c[0], v), lerp(a[1], c[1], v) - Math.sin(v * PI) * 24 * s); ctx.stroke();
           ctx.strokeStyle = `rgba(255,255,255,${.5 * Math.sin(v * PI)})`; ctx.lineWidth = 2 * s; ctx.stroke(); ctx.restore(); }); } }
       const g = camGrisCajaAV(tt, T); if (g && tt < T.patada + .02) { const p = en(g.u, g.w), tum = g.tumbado ?? 0;
-        if (g.trozoMano) camTrozoManoAV(pp, tt, T, { x: p[0], y: p[1] + g.y, z: p[2], dir: g.flip ? -1 : 1 }); camGrisAV(pp, tt, p[0], p[1] + g.y, p[2], { ...camRasgaOpcAV(tt, T), sx: camFlacoAV(tt, T), tiembla: g.tiembla, p: g.p, eye: g.eye, flip: g.flip, beak: g.beak ? (Math.floor(tt * 9) % 2) : 0, nace: g.nace, rot: tum ? -(g.flip ? -1 : 1) * PI / 2 * tum * .92 : 0, ys: p[1] }); cab.gris = camCabezaAV(p[0], p[1] + g.y, p[2], 50 * (1 - tum * .7)); } }
+        if (g.trozoMano) camTrozoManoAV(pp, tt, T, { x: p[0], y: p[1] + g.y, z: p[2], dir: g.flip ? -1 : 1 }); const kTum = typeof ramiroGrisAV === 'function' && /o\.tumbado/.test(String(ramiroGrisAV)); camGrisAV(pp, tt, p[0], p[1] + g.y, p[2], { ...camRasgaOpcAV(tt, T), sx: camFlacoAV(tt, T), tiembla: g.tiembla, p: g.p, eye: g.eye, flip: g.flip, beak: g.beak ? (Math.floor(tt * 9) % 2) : 0, nace: g.nace, ...(kTum ? { tumbado: tum } : { rot: tum ? -(g.flip ? -1 : 1) * PI / 2 * tum * .92 : 0 }), ys: p[1] }); cab.gris = camCabezaAV(p[0], p[1] + g.y, p[2], 50 * (1 - tum * .7)); } }
     camTirasAV(pp, tt, R, T);
     /* RAMIRO EN LA CABINA: en el techo, colgado boca abajo delante de la ventanilla; se agarra durante el trompo */
     if (tt >= S.cabina + 1.3 && !bajan) { const dn = sm(seg(tt, S.cabina + 1.3, S.cabina + 1.62)), sw = tt > T.freno ? Math.sin((tt - T.freno) * 7) * .45 * Math.exp(-(tt - T.freno) * .7) : Math.sin(tt * 2.3) * .06, an = typeof PEL_CAM_DN !== 'undefined' ? PEL_CAM_DN.AN : 110, p = R.W3(196, 290, -an - 12), cuelga = dn > .98;

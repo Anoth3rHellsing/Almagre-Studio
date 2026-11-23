@@ -40,7 +40,7 @@ function porAV(dest, fn, k = 'bM') { const b = AU[k]; AU[k] = dest; try { fn(); 
 /* LOS BUSES (ver arriba). Todos acaban en un nodo fijo del motor (AU.mus/sfx/amb) o en la sala */
 function busAV(nombre) { return busObjAV(nombre).en; }
 /* LAS CAPAS (la mezcla por piezas): capaAV('gorda', fn) toca fn con todos sus buses (y AU.bM) a su nivel, CAPA_AV[capa]; así se iguala una pieza entera sin tocar sus notas */
-const CAPA_AV = { hilo: 1, organo: .9, titulo: .9, desfile: 1, estanque: 1, grises: .9, sinfonico: .7, aire: .7, recuerdo: 1, paso: .66, gorda: .7, rosa: 1, lola: .8, marcha: .78, vals: .9, fosforo: .85, dron: 1, organo2: .8 };
+const CAPA_AV = { hilo: 1, organo: .9, titulo: .9, desfile: 1, estanque: 1, grises: .9, sinfonico: .7, aire: .7, recuerdo: 1, paso: .66, gorda: .7, rosa: 1, lola: .8, marcha: .66, vals: .9, fosforo: .85, dron: 1, organo2: .8 };
 function capaAV(c, fn) { const b = AU.bM, prev = MUS_AV.capa; MUS_AV.capa = c; try { AU.bM = busAV('seco'); fn(); } finally { AU.bM = b; MUS_AV.capa = prev; } }
 function busObjAV(nombre0) { const capa = MUS_AV.capa || '', kc = CAPA_AV[capa] ?? 1, nombre = nombre0; return nodoAV('bus:' + nombre + '|' + capa, () => { const ac = AU.ac, en = ac.createGain(), sal = ac.createGain(), M = MUS_AV; en.gain.value = kc;
   const cadena = (...ns) => { for (let i = 0; i < ns.length - 1; i++) ns[i].connect(ns[i + 1]); return ns[ns.length - 1]; };
@@ -746,7 +746,7 @@ function bigBoomAV(at) { thump(at, .4, 60); noiseHit(at, 1.4, { type: 'lowpass',
 /* el tema de Ramiro sinfónico (la rejilla de SON_AV.AVPLZ.accion) */
 function ramiroSinfonicoAV(E, X) { const A = X.accion, a0 = A.a0, q = A.q, e8 = q / 2, cp = A.compas, put = (t, f) => E.push([r2AV(t), x => capaAV('sinfonico', () => f(x))]), hum = () => busAV('humedo');
   const sec = c => c < 0 ? 'intro' : c < 8 ? 'A' : c < 16 ? 'A2' : c < 20 ? 'B' : c < 24 ? 'P' : c < 31 ? 'A3' : c < 32 ? 'hold' : 'coda';
-  const callaMel = t => t > AVPLZ.copias - .3 && t < AVPLZ.haceE + .1 || t > AVPLZ.estasi - .2 && t < AVPLZ.estanoE + .1;
+  const callaMel = t => t > AVPLZ.copias - .3 && t < AVPLZ.haceE + .1 || t > AVPLZ.estasi - .2 && t < AVPLZ.estanoE + .1 || t > AVPLZ.ramiro - .2 && t < AVPLZ.ramiroE + .15 || t > AVPLZ.conrosa - .2 && t < AVPLZ.conrosaE;
   for (let c = -2; c < 33; c++) { const t0 = a0 + c * cp, s = sec(c), up = s === 'A3' ? 2 : 0, i = ((c % 4) + 4) % 4;
     if (s === 'intro') { for (let j = 0; j < 8; j++) put(t0 + j * e8, x => { bajoAV(40, x, e8 * .8, .7 + .1 * (c + 2)); }); put(t0, x => { tremoloAV([52, 55, 59, 63, 66], x, cp, .7 + .3 * (c + 2), { atk: .3, rel: .1 }); timbalRR(x, .5, 40); });
       if (c === -1) put(t0, x => { redobleAV(x, cp, .15, 1); platoRevesAV(x, cp, .8); }); continue; }
@@ -868,8 +868,8 @@ function violinAV(n, at, dur, v = 1, dest) { const ac = AU.ac, f = NT(n), d = Ma
   for (const dt of [-6, 5]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; vg.connect(o.detune); o.connect(lp); o.start(at); o.stop(at + d + .25); } vib.start(at); vib.stop(at + d + .25);
   ruidoMN(at, d, { type: 'bandpass', f: Math.min(6000, f * 3), q: 1.5, vol: .002 * v, atk: .05, rel: .1, dest: dd }); }
 /* LA VOZ EN ALMAGRE: megaVozMT a la vez por los altavoces de feria (lejos, un pelo tarde, con su eco), la radio de Lola y el teléfono de A.L.M.A. */
-function vozAlmagreAV(at, b, v = 1) { porAV(busAV('vozFeria'), () => megaVozMT(at + .08, b, 1.35 * v), 'bV'); porAV(busAV('vozRadio'), () => megaVozMT(at, b, .95 * v), 'bV'); porAV(busAV('vozTel'), () => megaVozMT(at + .02, b, .9 * v), 'bV'); }
-function dingAlmagreAV(at, v = 1) { porAV(busAV('vozFeria'), () => dingMN(at + .08, 1.1 * v), 'bS'); porAV(busAV('vozRadio'), () => dingMN(at, .8 * v), 'bS'); porAV(busAV('vozTel'), () => dingMN(at + .02, .8 * v), 'bS'); }
+function vozAlmagreAV(at, b, v = 1) { porAV(busAV('vozFeria'), () => megaVozMT(at + .08, b, .95 * v), 'bV'); porAV(busAV('vozRadio'), () => megaVozMT(at, b, .62 * v), 'bV'); porAV(busAV('vozTel'), () => megaVozMT(at + .02, b, .55 * v), 'bV'); }
+function dingAlmagreAV(at, v = 1) { porAV(busAV('vozFeria'), () => dingMN(at + .08, .85 * v), 'bS'); porAV(busAV('vozRadio'), () => dingMN(at, .6 * v), 'bS'); porAV(busAV('vozTel'), () => dingMN(at + .02, .55 * v), 'bS'); }
 /* EL DRON DEL MIEDO (dur): cuerdas graves en semitono y tritono (la · si♭ · mi · si♭), dos senos agudos que se baten (el cristal) y un aliento grave. o.sube (0…1: crece) */
 function dronAV(at, dur, v = 1, o = {}) { const ac = AU.ac, sube = o.sube ?? 0, z = at + dur, g = ac.createGain();
   cuerdasMN([45, 46, 52, 58], at, dur, .55 * v * (1 + .5 * sube), { atk: Math.min(3, dur * .3), rel: 1.4, f: 900 + 900 * sube });
@@ -952,7 +952,7 @@ function valsRotoAV(E, X) { const V = X.vals, J = DUPLEX_VALS_AV, rot = () => bu
 function fosforoAV(E, X) { const F = FOSFORO_AV, Z = X.fosforo, q = Z.q, cp = Z.compas, a0 = Z.a0, cap = f => x => capaAV('fosforo', () => f(x)), put = (t, f) => { if (t < Z.fin - .02) E.push([r2AV(t), cap(f)]); }, putF = (t, f) => E.push([r2AV(t), cap(f)]);
   putF(Z.intro, x => cuerdasMN([45, 57], x, cp + .5, .45, { atk: 1.5, rel: .5, f: 900 }));
   for (let s = 0; s < 16; s++) { const h = hsh(s, 4.4); if (h > .5) putF(Z.intro + s * q / 4, x => chasquidoSonAV(x, .4 + .6 * h, s)); }
-  for (let c = 0; ; c++) { const t0 = a0 + c * cp; if (t0 >= Z.fin - .05) break; const i = c % 4, ch = F.ch[i], bs = F.bajo[i], cyc = c % 8, pase = c < 8 ? 1 : 2, L = c < 8 ? 0 : c < 9 ? 1 : c < 10 ? 2 : c < 11 ? 3 : 4, gv = pase === 1 ? .45 : .62;
+  for (let c = 0; ; c++) { const t0 = a0 + c * cp; if (t0 >= Z.fin - .05) break; const i = c % 4, ch = F.ch[i], bs = F.bajo[i], cyc = c % 8, pase = c < 8 ? 1 : 2, L = c < 8 ? 0 : c < 9 ? 1 : c < 10 ? 2 : c < 11 ? 3 : 4, gv = pase === 1 ? .38 : .6;
     put(t0, x => bajoAV(bs, x, q * 1.7, .55)); put(t0 + 2 * q, x => bajoAV(bs, x, q * .9, .45)); put(t0 + 3 * q, x => bajoAV(bs + 7, x, q * .9, .4));
     put(t0, x => rasgueoAV(ch, x, .9 * gv, 5, 1)); put(t0 + q * 1.5, x => rasgueoAV(ch, x, .55 * gv, 1, -1, .18)); put(t0 + q * 2, x => rasgueoAV(ch, x, .7 * gv, 1, 1, .22));
     put(t0 + q * 3, x => rasgueoAV(ch, x, .8 * gv, 3, 1, .26)); put(t0 + q * 3.5, x => rasgueoAV(ch, x, .5 * gv, 1, -1, .18));
@@ -974,12 +974,12 @@ function fosforoAV(E, X) { const F = FOSFORO_AV, Z = X.fosforo, q = Z.q, cp = Z.
 /* ---------- las escenas ---------- */
 /* LA BÓVEDA · dentro de Don Caudal: el eco de la bóveda, el murmullo apretado, el contador de Beige, el mus, las agujas, las gotas y, muy bajo, el tema de Rosa al piano */
 function musBovAV(E, at) { const X = SON_AV.AVBOV;
-  for (let t = X.murmullo[0], k = 0; t < X.murmullo[1] - .5; t += 4, k++) { const d = Math.min(4.3, X.murmullo[1] - t), kk = k, b1 = t + 4 >= X.murmullo[1] - .5; at(t, a => sonMurmulloBecasDN(a, d, .22, 80 + kk, kk === 0, b1)); }
+  for (let t = X.murmullo[0], k = 0; t < X.murmullo[1] - .5; t += 4, k++) { const d = Math.min(4.3, X.murmullo[1] - t), kk = k, b1 = t + 4 >= X.murmullo[1] - .5; at(t, a => sonMurmulloBecasDN(a, d, .38, 80 + kk, kk === 0, b1)); }
   X.cuenta.forEach(t => at(t, a => { noiseHit(a, .012, { type: 'bandpass', f: 3300, q: 4, vol: .05 }); tone(1500, a, .02, .01, 'square'); noiseHit(a + .03, .02, { type: 'bandpass', f: 2200, q: 3, vol: .02 }); }));
   X.cartas.forEach((t, k) => at(t, a => { noiseHit(a, .03, { type: 'bandpass', f: 1700 + 300 * k, q: 1.5, vol: .04 }); thump(a, .05, 240); }));
   for (let t = X.agujas[0] + .2, k = 0; t < X.agujas[1]; k++) { const tt = t; at(tt, a => { noiseHit(a, .008, { type: 'bandpass', f: 4200, q: 6, vol: .02 }); tone(3100, a, .01, .003, 'triangle'); }); t += k % 2 ? .19 : .29; }
   X.gotas.forEach((t, k) => at(t, a => gotaP(a, .5 - .15 * hsh(k, 475)))); X.chorrea.forEach((t, k) => at(t, a => gotaSV(a, .28 - .03 * k)));
-  rosaPianoAV(E, X.rosa[0], X.rosa[1], { v: .3, vel: .85 }); rosaPianoAV(E, X.rosa2[0], X.fin - 1.3, { v: .34, vel: .9, cuerdas: .25, final: r2AV(X.fin - 1.3) }); }
+  rosaPianoAV(E, X.rosa[0], X.rosa[1], { v: .45, vel: .85 }); rosaPianoAV(E, X.rosa2[0], X.fin - 1.3, { v: .5, vel: .9, cuerdas: .35, final: r2AV(X.fin - 1.3) }); }
 /* BUENOS DÍAS, ALMAGRE · la voz, por primera vez en Almagre */
 function musVozAV(E, at) { const X = SON_AV.AVVOZ, V = AVVOZ;
   at(X.sintonia, a => porAV(busAV('radio'), () => sintoniaNC(a, .55))); X.estatica.forEach((t, k) => at(t, a => estaticaAV(a, .9 + .1 * k, k)));
@@ -1053,18 +1053,18 @@ function filmAudioInitAV() { AU.vol = 3.8; const ac = AU.ac, M = MUS_AV; M.cache
   AU.voz.connect(en); AU.sfx.connect(en); en.connect(lpE); lpE.connect(d1); lpE.connect(d2); d1.connect(f1); f1.connect(d1); d2.connect(f2); f2.connect(d2); d1.connect(se); d2.connect(se); se.connect(AU.master); M.eco = en; }
 /* dónde estamos (decide los lechos, el eco, la alarma y el agache). LOS CORTES DE IMAGEN ENTRE SITIOS CAEN AQUÍ (SON_AV.lugares) */
 function lugarAV(t) { for (const [b, n] of SON_AV.lugares) if (t < b) return n; return 'fin'; }
-const AMB_AV = { room: { vestibulo: .012, junta: .008, bunker: .012, cien: .01, titulos: .003, barCalle: .003, cocina: .008, estudio: .008, hotel: .009, recuerdo: .004, boveda: .012, bovedaQuieta: .01, silencioExp: .006, cocinaNoche: .007 },
+const AMB_AV = { room: { vestibulo: .012, junta: .008, bunker: .012, cien: .01, titulos: .003, barCalle: .003, cocina: .008, estudio: .008, hotel: .009, recuerdo: .004, boveda: .016, bovedaQuieta: .01, silencioExp: .006, cocinaNoche: .007 },
   hiss: { negro: .004, cien: .002, titulos: .002, recuerdo: .003 }, cinta: { negro: .006, recuerdo: .005 }, sepia: { recuerdo: .006 },
   calle: { calleRej: .006, barCalle: .006, molienda: .006, plazaM: .005, calleM: .006, plaza: .004, plazaAgua: .003, tejados: .003, plazaMed: .005 },
   viento: { estanque: .003, calleRej: .003, plaza: .004, muelle: .006, muelleAlarma: .007, tejados: .014, plazaAgua: .003, camion: .008, puente: .004 },
-  carretera: { camion: .017 }, aire: { camion: .007, tejados: .006 }, gente: { molienda: .004, plazaM: .004, plaza: .005, plazaAgua: .006, boveda: .007, plazaMed: .004 },
+  carretera: { camion: .017 }, aire: { camion: .007, tejados: .006 }, gente: { molienda: .004, plazaM: .004, plaza: .005, plazaAgua: .006, boveda: .011, plazaMed: .004 },
   agua: { estanque: .012, plazaM: .012, plaza: .013, plazaAgua: .011, muelle: .006, ribera: .006, plazaMed: .011 }, aguaAlta: { estanque: .002, plazaM: .003, plaza: .004, plazaAgua: .006, plazaMed: .003 },
   chorro: { plazaAgua: .003 }, cae: { plazaAgua: .005 }, mar: { muelle: .016, muelleAlarma: .016 }, rio: { ribera: .009, puente: .006 },
   lluSorda: { vestibulo: .008, junta: .007, bunker: .002, cien: .009 }, lluPlast: { cien: .004, vestibulo: .003 }, lluMedia: { calleRej: .014 }, lluClara: { calleRej: .003 },
   zumbido: { vestibulo: .002, junta: .0015, bunker: .003, cien: .0018, boveda: .0028, bovedaQuieta: .0032, silencioExp: .002 }, horno: { cocina: .004, cocinaNoche: .006 }, barraLuz: {} };
 const ECO_AV = { bunker: .34, vestibulo: .1, junta: .08, boveda: .3, bovedaQuieta: .34, silencioExp: .26 };
 /* el agache de la música debajo de las voces (el resto, 1) y los sitios donde la música se calla del todo */
-const AGACHE_AV = { def: .34, cocina: .38, molienda: .38, estudio: .42, recuerdo: .28, plaza: .28, plazaAgua: .2, camion: .3, cien: .4, bunker: .4, estanque: .34, boveda: .36, bovedaQuieta: .34, plazaMed: .3, cocinaNoche: .32 };
+const AGACHE_AV = { def: .34, cocina: .38, molienda: .38, estudio: .42, recuerdo: .28, plaza: .28, plazaAgua: .2, camion: .3, cien: .4, bunker: .4, estanque: .34, boveda: .4, bovedaQuieta: .34, plazaMed: .3, cocinaNoche: .26 };
 /* la voz (el bus del motor, con los timbres de los bocadillos) un poco por encima de lo de siempre; los efectos y el ambiente se apartan un poco cuando alguien habla */
 const VOZ_AV = 1.45, AGACHE_SFX_AV = .5, AGACHE_AMB_AV = .6;
 function filmBedsAV(t, n) { const P = lugarAV(t), L = SON_AV.lugares, tc = L.some(([x]) => Math.abs(t - x) < .7) ? .05 : .4;
