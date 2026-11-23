@@ -10,6 +10,12 @@
      INCIDENCIAS 0037) · «Causa: una.» (Ramiro, rojo) · «Lagos. Ramiro Lagos.» · «Consta.» · «¿Por qué?» · «Para que nada cambie.» (la placa) ·
      «Todo cambia.» (Piloto se aviva en el farol) · «No consta.» (la máquina entera, el órgano: impone). Detrás, en la mesa de Dirección, la Copia 3
      levanta la cabeza y se vuelve: «Cuec.» (letra de tóner).
+     PLANOS (ciePlanosCieAV): llega (el ascensor se abre: la cabina encendida, Ramiro dentro) · timbre (el teléfono en la punta de la barra:
+     ¡RIIING!) · sube (corre, salta al taburete y a la barra, descuelga) · llamada (Clavija, en el auricular) · espejo (mira el espejo; la cámara
+     sigue el cable hasta la rendija roja) · tira (la botella falsa: ¡CLIC!) · abre (el espejo se abre y golpea la pared: ¡TOC!) · revela
+     (contrapicado: la máquina y Ramiro, pequeño, en rojo) · grua (de la rejilla del altavoz al ojo) · placa · ojo («Agente Lagos.») · dos (la
+     máquina y Ramiro) · contador (0037) · causa · lagos · consta · porque · nadacambie (la placa) · todocambia · noconsta (el plano más ancho, que
+     empuja) · copia3 (el agave delante; la Copia 3 en la mesa levanta la cabeza y se vuelve: aquí empieza LA PELEA GORDA) · cuec.
    sceneSolaAV (AVSOL): ver más abajo, en su parte.
    EL SITIO (el Club de «Las burbujas son eternas», CLB, el mismo del prólogo; la cámara mira hacia +z): la máquina va en el extremo izquierdo de la
      botellería (CIE_AV.MAQ: el centro del pie del espejo en (−549, 1400); el espejo se abre hacia la cámara con la bisagra a la izquierda, como en
@@ -38,6 +44,9 @@ function cieRutaAV(t, K) { const n = K.length - 1; if (t <= K[0][0]) return { x:
 const cieVozAV = (t, who = 'megafonia') => typeof kitVozAV === 'function' ? kitVozAV(t, who) : 0;
 /* la silueta de un cuadro de sprite en un color (para teñirlo de luz), en caché en el propio lienzo */
 function cieSilAV(c, col) { const k = 'cieSil' + col; if (c[k]) return c[k]; const s = mk(c.width, c.height), g = s.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, s.width, s.height); s.foot = c.foot; return c[k] = s; }
+/* ¿se ve algo de estos puntos (x, y abajo, z) en pantalla? (para no pintar lo que cae fuera del plano) */
+function cieVisAV(pts) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, n = 0; for (const q of pts) { if (q[2] - CAM.z < 8) continue; const p = PJ(q[0], q[1], q[2]); n++; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  return n > 0 && x1 > -SW / 2 - 20 && x0 < SW / 2 + 20 && y1 > -520 && y0 < 520; }
 /* un velo de pantalla (screen: luz; multiply: sombra) */
 function cieVeloAV(col, a, comp = 'screen') { if (a <= .004) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = comp; ctx.globalAlpha = clamp(a); ctx.fillStyle = `rgb(${col})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
 /* un resplandor radial en px de pantalla (aditivo) */
@@ -139,12 +148,13 @@ function cieC3AV(put_, t, T, rojo, o = {}) { const X = CIE_AV, M = CLB.MESA, lev
    Devuelve lo que devuelve maquinaVozAV (ojo, placa, bobinas…) o null. Para el plano de las bobinas de la cúpula: la máquina está en
    CIE_AV.MAQ = (−549, 1400) (el de la cúpula la ponía en (0, 1300): x −549, z +100) y se abre con la bisagra a la izquierda */
 function cienClubAV(t, o = {}) { const X = CIE_AV, M = CLB.MESA, top = -M.top, V = typeof FIN_SV !== 'undefined' && FIN_SV.V ? FIN_SV.V : X.VENT, rojo = clamp(o.rojo ?? 0);
+  const veVent = o.ventana !== false && cieVisAV([[V.x, -V.y1, V.z0], [V.x, -V.y1, V.z1], [V.x, -V.y0, V.z1], [V.x, -V.y0, V.z0]]), veMesa = cieVisAV([[M.x - M.r, -M.top, M.z - M.r], [M.x + M.r, -M.top, M.z - M.r], [M.x + M.r, -M.top, M.z + M.r], [M.x - M.r, -M.top, M.z + M.r]]);
   if (typeof drawClubCB !== 'function' || typeof CLB === 'undefined') { fill('#120c10'); let R = null; if (typeof maquinaVozAV === 'function') R = maquinaVozAV(t, X.MAQ[0], 0, X.MAQ[1], o.maq || {}); return R; }
   const B0 = CLB.BAR, TB0 = CLB.TABURETES, S0 = CLB.SILLAS, F0 = CLBX.barFront, P0 = CLBX.barTop, BX = cieBarraTexAV(); let R = null;
   CLB.BAR = { ...B0, x0: X.BARRA[0], x1: X.BARRA[1] }; CLB.TABURETES = X.TABURETES; CLB.SILLAS = S0.filter((_, i) => i === 1 || i === 2); if (BX) { CLBX.barFront = BX.front; CLBX.barTop = BX.top; }
   try { drawClubCB(t, { lamp: 0, barra: o.barra ?? 0, silla: 0, items: put_ => {
       /* el ventanal: Rejilla encendida, la lluvia en el cristal */
-      if (o.ventana !== false) put_(CLB.ZB - 1, () => { if (typeof finVentanalSV === 'function') finVentanalSV(t); if (typeof finLluviaCristalTN === 'function') finLluviaCristalTN(t, V); });
+      if (veVent) put_(CLB.ZB - 1, () => { if (typeof finVentanalSV === 'function') finVentanalSV(t); if (typeof finLluviaCristalTN === 'function') finLluviaCristalTN(t, V); });
       if (typeof firHuecoSV === 'function') put_(CLB.ZB - 2, () => firHuecoSV(0));
       /* LA MÁQUINA en su nicho, con el espejo de botellas */
       if (o.maq !== false) put_(X.MAQ[1] - .5, () => { const mo = { bisagra: -1, ...(o.maq || {}) };
@@ -154,7 +164,7 @@ function cienClubAV(t, o = {}) { const X = CIE_AV, M = CLB.MESA, top = -M.top, V
         ctx.restore(); T0(); cieEspejoCosasAV(t, o); });
       /* la silla de Dirección, la orden en la mesa y el cerco del vaso del clavel */
       if (typeof sillaDireccionMN === 'function') put_(880, () => sillaDireccionMN(t, 655, 876, { giro: -.5, dir: 1 }));
-      put_(M.z - M.r - 1, () => { if (typeof ordenTonerTN === 'function') ordenTonerTN(360, top, 716, 1.6, { rot: .08, brillo: false }); cieCercoAV(442, top, 708); });
+      if (veMesa) put_(M.z - M.r - 1, () => { if (typeof ordenTonerTN === 'function') ordenTonerTN(360, top, 716, 1.6, { rot: .08, brillo: false }); cieCercoAV(442, top, 708); });
       /* el agave, en la moqueta */ put_(X.AGAVE[1], () => { if (typeof agaveMQ === 'function') agaveMQ(X.AGAVE[0], 0, X.AGAVE[1], { t }); });
       /* el teléfono de la barra (delante de la barra en la lista: si no, su tablero lo tapa) */
       put_(CLB.BAR.z0 - 4, () => { if (typeof telefonoPQ === 'function') telefonoPQ(t, X.TEL[0], X.TEL[1], X.TEL[2], 1, { ring: !!(o.tel && o.tel.ring), descolgado: !!(o.tel && o.tel.descolgado) }); });
@@ -164,7 +174,7 @@ function cienClubAV(t, o = {}) { const X = CIE_AV, M = CLB.MESA, top = -M.top, V
       if (o.items) o.items(put_, t);
     }, fx: () => {
       /* la luz de la ciudad por el ventanal, fría */
-      if (o.ventana !== false && typeof luzVentana === 'function') luzVentana(t, { pts: [[V.x, -V.y1, V.z0], [V.x, -V.y1, V.z1], [V.x, -V.y0, V.z1], [V.x, -V.y0, V.z0]], dir: [-1, .8, .04], col: [150, 172, 236], a: .08 * (1 - .6 * rojo), dust: 20 });
+      if (veVent && typeof luzVentana === 'function') luzVentana(t, { pts: [[V.x, -V.y1, V.z0], [V.x, -V.y1, V.z1], [V.x, -V.y0, V.z1], [V.x, -V.y0, V.z0]], dir: [-1, .8, .04], col: [150, 172, 236], a: .08 * (1 - .6 * rojo), dust: 20 });
       if (o.fx) o.fx(t); } });
   } finally { CLB.BAR = B0; CLB.TABURETES = TB0; CLB.SILLAS = S0; CLBX.barFront = F0; CLBX.barTop = P0; }
   return R; }
@@ -195,6 +205,9 @@ function cieEspejoCosasAV(t, o) { const X = CIE_AV, hx = X.MAQ[0] - 131, z = X.M
 function cieMaqRespaldoAV(t, o) { const X = CIE_AV, a = PJ(X.MAQ[0] - 105, -250, X.MAQ[1] + 30), b = PJ(X.MAQ[0] + 105, 0, X.MAQ[1] + 30), s = PS(X.MAQ[1] + 30); ctx.fillStyle = 'rgb(40,48,46)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
   const e = PJ(X.MAQ[0], -231, X.MAQ[1] + 29); ctx.fillStyle = 'rgb(255,50,40)'; ctx.beginPath(); ctx.arc(e[0], e[1], 9 * s, 0, TAU); ctx.fill(); LGT(e[0], e[1], 200 * s, '255,40,30', .4); if (typeof POS !== 'undefined') POS.megafonia = toPx(e)[1]; }
 
+LOAD_AV.push(['Apagando el Club de la planta 100…', () => { cieBarraTexAV(); }],
+  /* la calle de la Torre de F2 se pinta la primera vez que sale (unos 4 s): si se salta directamente a Rejilla, sola, mejor tenerla ya */
+  ['Mojando la calle de la Torre…', () => { if (typeof sngCallePintaAV === 'function') sngCallePintaAV(); }]);
 /* =========================== LA ESCENA: PLANTA 100 =========================== */
 /* los planos */
 let CIE_PL_AV = null;
@@ -243,6 +256,10 @@ function sceneCienAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
     items: put_ => { cieRamAV(put_, t, R, { rojo: rojo * (R.x < -300 ? 1 : .4), luz: .5, llama: t >= C.todocambia && t < C.noconsta + .4 ? 1 : .9, calor: t >= C.todocambia && t < C.noconsta ? .8 : 0 }); st = cieC3AV(put_, t, T, rojo * .55 + (t > T.copia3 - .2 ? .25 : 0)); },
     fx: tt => cieLuzCieAV(t, T, R, rojo, voz, nc, ab, P) });
   lightsComp(1);
+  /* las onomatopeyas: el timbre en la oscuridad, el clic de la botella falsa y el golpe del espejo contra la pared */
+  if (typeof onoDN === 'function') { const Tl = X.TEL; for (const a of T.timbres) for (const d of [0, .6]) if (t < T.descuelga) onoDN('¡RIIING!', t, a + d, Tl[0] + 6, Tl[1] + 34, Tl[2] - 40, { col: '#f2ead8', k: .7, dur: .42, tiembla: true });
+    onoDN('¡CLIC!', t, T.espejo[0], X.MAQ[0] + 117, 205, X.MAQ[1] - 10, { col: '#ffe6a0', k: .6, dur: .5 }); if (P.n === 'abre') onoDN('¡TOC!', t, T.espejo[1], X.MAQ[0] - 150, 160, X.MAQ[1] - 140, { col: '#e8d8c8', k: .8, dur: .6 }); }
+  if (P.n === 'abre' && t > T.espejo[1] && t < T.espejo[1] + .3) { const k = 1 - (t - T.espejo[1]) / .3; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = .12 * k; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   postFx(t, { tone: [232, 226, 236], vig: .72 });
   /* los bocadillos: Clavija, en el auricular; la voz, en el ojo (si se ve) o arriba */
   const hp = (x, y, z) => z - CAM.z > 15 ? toPx(PJ(x, -y, z))[1] : null;
@@ -279,6 +296,13 @@ function cieLuzCieAV(t, T, R, rojo, voz, nc, ab, P) { const X = CIE_AV, s0 = z =
      el paraguas y saca la mano. EL CIELO: por primera vez, estrellas sobre Rejilla, cada una con su campanilla. Los sietes se van. En la marquesina
      vacía, la última bocina, con la batería: «Parte de cierre. Proyectos: ninguno. Plantilla: ninguna.» «Ciudad: ...no consta.» Chisporrotea y se
      apaga. La calle, vacía y en silencio, con el cielo encima. Negro.
+   PLANOS (ciePlanosSolAV): lejos (torreCaeAV) · calle (sngCalleAV de F2: la fachada se apaga planta a planta, sincronizada con las nueve últimas
+     franjas de SON_AV.AVSOL.plantas) · cae (el derrumbe, con folios) · botones · apaga (rejillaApagaAV) · neon (una calle, drawRJ: las torres, los
+     rótulos y las farolas se apagan en los golpes 5, 6 y 7 de SON_AV.AVSOL.manzanas) · ultimas · gente (los portales se encienden en
+     SON_AV.AVSOL.puertas y sale la gente) · miran · sietes (llegan en SON_AV.AVSOL.sietes y frenan 1,6 s después; suben en fila) · para (la lluvia
+     de SON_AV.AVSOL.lluvia se acaba en el haz de los faros; Lina baja el paraguas) · cielo (en SON_AV.AVSOL.acorde; las nueve estrellas en
+     SON_AV.AVSOL.estrellas) · marquesina (el último siete se va) · bocina · ciudad (muere en SON_AV.AVSOL.apaga, de cerca) · vacia (la grúa sube
+     de la marquesina al cielo; fundido a negro en el silencio).
    ===================================================================== */
 let CIE_S_AV = null;
 const cieAcelAV = (t0, t1, d0, k, dmin) => { const L = []; for (let t = t0, d = d0; t < t1 - .01; t += d, d = Math.max(dmin, d * k)) L.push(cieR2AV(t)); return L; };
@@ -337,7 +361,7 @@ function cieFachadaOscuraAV(t, S) { const P = S.plantas, n = P.length, E = j => 
   ctx.save(); ctx.fillStyle = `rgba(8,10,16,${.94 * parp})`; ctx.fill(Q); ctx.restore(); }
 
 /* ---------- LAS CALLES DE REJILLA (drawRJ, de «Sin sustos»): la que se apaga, la de la gente gris, la de los sietes y la marquesina ---------- */
-const CIE_RJ_AV = { MQ: [-600, 600], PUERTA_X: -480, BUS_Z: 820, BUS_DX: 1250, SALEN: [-1500, -950, -300, 350, 900] };
+const CIE_RJ_AV = { MQ: [-600, 600], PUERTA_X: -480, BUS_Z: 820, BUS_DX: 1250, SALEN: [-300, -700, 100, -1100, 500] };   /* los portales por donde sale la gente gris, en el orden en que se abren */
 const cieBusLAV = () => typeof SSX !== 'undefined' && SSX.busR ? SSX.busR.L : 1100;
 /* dónde está cada siete en t: { x (centro), v, puerta, luces, dentro } */
 function cieBusAV(t, S, k) { const L = cieBusLAV(), xs = CIE_RJ_AV.PUERTA_X - L / 2 + 87 - k * CIE_RJ_AV.BUS_DX, ta = S.sietes[k] - .3, tp = S.parar[k], tv = S.vanse[k], u = seg(t, ta, tp);
@@ -346,8 +370,11 @@ function cieBusAV(t, S, k) { const L = cieBusLAV(), xs = CIE_RJ_AV.PUERTA_X - L 
 /* la calle: o.pw (las luces de la ciudad: 1…0), o.off(i) (el apagón en cadena), o.lluvia (0…1), o.cielo (0…1: las estrellas), o.items, o.fx */
 function cieCalleRJAV(t, S, o = {}) { if (typeof drawRJ !== 'function') { fill('#10131c'); return false; }
   const ll = clamp(o.lluvia ?? 1), ci = clamp(o.cielo ?? 0);
-  drawRJ(t, { night: 1, power: o.pw ?? 0, off: o.off, wet: .85, rain: ll, cars: false, walkers: false, bill2: 'no', litP: o.litP, items: (put_, tt) => { if (o.items) o.items(put_, tt); },
-    fx0: () => { cieNubesAV(t, (o.pw ?? 0) > .5 ? .3 * ll : Math.max(ll, 1 - ci), .55); cieEstrellasAV(t, S, ci, o.hastaCielo ?? .14, true); }, fx: () => { if (o.fx) o.fx(t); } });
+  /* las caras de lado de las fachadas, en escorzo, con el pintado exacto píxel a píxel (vplaneSW) costaban 60–75 ms por cuadro en los planos
+     anchos; de noche y apagadas no se nota la diferencia: aquí van por tiras (el camino de siempre de vplane) */
+  const SW0 = typeof vplaneSW === 'function' ? vplaneSW : null; if (SW0) vplaneSW = undefined;
+  try { drawRJ(t, { night: 1, power: o.pw ?? 0, off: o.off, wet: .85, rain: ll, cars: false, walkers: false, bill2: 'no', litP: o.litP, items: (put_, tt) => { if (o.items) o.items(put_, tt); },
+    fx0: () => { cieNubesAV(t, (o.pw ?? 0) > .5 ? .3 * ll : Math.max(ll, 1 - ci), .55); cieEstrellasAV(t, S, ci, o.hastaCielo ?? .14, true); }, fx: () => { if (o.fx) o.fx(t); } }); } finally { if (SW0) vplaneSW = SW0; }
   if (ll > .02 && typeof lluviaTN === 'function') lluviaTN(t, ll * 1.1, { viento: .16, a: .85 });
   return true; }
 /* los sietes en la calle (y la gente que sube) */
@@ -366,7 +393,7 @@ function cieMarquesinaAV(put_, t, S, o = {}) { const M = CIE_RJ_AV.MQ; let R = n
 let CIE_PS_AV = null;
 function ciePlanosSolAV(S) { if (CIE_PS_AV) return CIE_PS_AV; const L = AVSOL;
   return CIE_PS_AV = [[L.A - .2, 'lejos'], [L.A + 4.45, 'calle'], [S.derrumbe[0] - .1, 'cae'], [L.tresmil - 1.15, 'botones'], [L.apaga + .1, 'apaga'], [L.apaga + 6.1, 'neon'], [L.apaga + 9.4, 'ultimas'],
-    [L.gente, 'gente'], [L.gente + 4.2, 'miran'], [L.sietes, 'sietes'], [L.cielo - .2, 'para'], [S.acorde - .1, 'cielo'], [L.marquesina, 'marquesina'], [L.cierre - .1, 'bocina'], [L.ciudad - .1, 'ciudad'], [L.vacia, 'vacia']]; }
+    [L.gente, 'gente'], [L.gente + 4.2, 'miran'], [L.sietes, 'sietes'], [L.cielo - .2, 'para'], [S.acorde - .1, 'cielo'], [L.marquesina, 'marquesina'], [L.cierre - .1, 'bocina'], [L.ciudad - .1, 'ciudad'], [S.apaga + 1.0, 'vacia']]; }
 
 function sceneSolaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const L = AVSOL, S = cieSolTiemposAV(), P = ciePlanoAV(ciePlanosSolAV(S), t, L.END), e = sm(P.u), ll = cieLluviaAV(t, S), C = cieCamAV, M = (A, B) => cieMezAV(A, B, e);
   const cielo = sm(seg(t, S.acorde - .8, S.estrellas[8] + .6)); SHX = 0; SHY = 0; let tono = [214, 220, 240];
@@ -396,9 +423,9 @@ function sceneSolaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
     /* ---------- LA GENTE GRIS: sale a la calle y mira arriba ---------- */
     case 'gente': case 'miran': { const ancho = P.n === 'gente';
       camSet(ancho ? M(C(-470, 46, 560, -330, 100, 1250, 2.0, -120, 40), C(-470, 46, 590, -330, 100, 1250, 2.12, -120, 40)) : M(C(-250, 40, 260, -300, 70, 1150, 2.6, 0, 60), C(-250, 40, 280, -300, 70, 1150, 2.75, 0, 60)));
-      cieCalleRJAV(t, S, { pw: 0, off: () => 1, lluvia: ll, items: put_ => cieGrisesAV(put_, t, S, false, !ancho) }); tono = [200, 208, 234]; break; }
+      cieCalleRJAV(t, S, { pw: 0, off: () => 1, lluvia: ll, items: put_ => cieGrisesAV(put_, t, S, false, !ancho), fx: () => cieVeloAV('26,30,46', ancho ? .16 : .05, 'screen') }); tono = [200, 208, 234]; break; }
     /* ---------- LOS SIETES ---------- */
-    case 'sietes': { camSet(M(C(-520, 90, -380, -800, 150, 820, 1.05, 0, 20), C(-560, 90, -340, -800, 150, 820, 1.12, 0, 20)));
+    case 'sietes': { camSet(cieMezAV(C(-560, 90, -360, -800, 150, 820, 1.05, 120, 20), C(-1500, 90, -420, -1850, 150, 820, .95, 0, 20), sm(seg(t, AVSOL.sietes + 1.6, AVSOL.cielo - .6))));
       cieCalleRJAV(t, S, { pw: 0, off: () => 1, lluvia: ll, items: put_ => { cieSietesAV(put_, t, S); cieMarquesinaAV(put_, t, S, { marca: false }); cieGrisesAV(put_, t, S, true); } }); tono = [206, 210, 230]; break; }
     /* ---------- DEJA DE LLOVER: en el haz de los faros; Lina baja el paraguas ---------- */
     case 'para': { camSet(M(C(-430, 60, 330, -470, 62, 600, 4.6, -260, 60), C(-430, 60, 340, -470, 62, 600, 4.9, -260, 60)));
@@ -422,7 +449,7 @@ function sceneSolaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
   } finally { SHX = 0; SHY = 0; T0(); }
   postFx(t, { tone: tono, vig: .66 });
   /* entra del negro (la cúpula acaba en negro) y acaba en negro, en silencio */
-  fadeTo('#000', 1 - seg(t, L.A, L.A + .6)); fadeTo('#000', seg(t, L.END - 2.2, L.END - .1)); }
+  fadeTo('#000', 1 - seg(t, L.A, L.A + .6)); fadeTo('#000', seg(t, L.END - 1.7, L.END - .1)); }
 
 /* ---------- los tres mil, y Lina, Dúplex y Botones delante (calle de la Torre) ---------- */
 function cieTresAV(put_, t, S, plano) { const L = AVSOL, B = plano === 'botones' ? [160, 380] : [-60, 300];
@@ -436,7 +463,7 @@ function cieTresAV(put_, t, S, plano) { const L = AVSOL, B = plano === 'botones'
 function cieGrisesAV(put_, t, S, lejos, corrillo = true) { if (typeof becariosDN !== 'function') return; const X = CIE_RJ_AV.SALEN;
   /* cada portal que se abre: un rectángulo de luz gris de la escalera, y su luz en la acera */
   X.forEach((x, k) => { const t0 = S.puertas[k] ?? AVSOL.gente + k, a = sm(seg(t, t0 - .15, t0 + .25)) * (1 - .5 * sm(seg(t, t0 + 4, t0 + 7))); if (a <= .01) return;
-    put_(1297, () => { const P = poly3([[x - 42, -205, 1297], [x + 42, -205, 1297], [x + 42, 0, 1297], [x - 42, 0, 1297]]); if (!P) return; ctx.fillStyle = `rgba(150,156,170,${.55 * a})`; ctx.fill(P); const c = PJ(x, -80, 1290), s = PS(1290); LGT(c[0], c[1], 260 * s, '170,180,205', .3 * a); LGT(c[0], c[1] + 80 * s, 200 * s, '170,180,205', .2 * a); }); });
+    put_(1297, () => { const P = poly3([[x - 42, -205, 1297], [x + 42, -205, 1297], [x + 42, 0, 1297], [x - 42, 0, 1297]]); if (!P) return; ctx.fillStyle = `rgba(170,176,190,${.8 * a})`; ctx.fill(P); const c = PJ(x, -80, 1290), s = PS(1290), kk = clamp(2.2 / s, .3, 1); LGT(c[0], c[1], 380 * s, '170,180,205', .42 * a * kk); LGT(c[0], c[1] + 120 * s, 300 * s, '170,180,205', .3 * a * kk); }); });
   X.forEach((x, k) => { const t0 = S.puertas[k] ?? AVSOL.gente + k; becariosDN(put_, t, { camino: { pts: [[x, 1296], [x - 20, 1140], [x + 260 * (k % 2 ? -1 : 1), 980]], n: 11, paso: 50, vel: 105, t0, d0: -20, fin: 'cola' }, estado: b => b.anda ? 'andan' : 'miran+sorpresa', semilla: 50 + k, lote: !!lejos }); });
   /* y los que ya estaban fuera: un corrillo en la acera de delante, con la cabeza arriba */
   if (corrillo) becariosDN(put_, t, { filas: [{ x0: -900, x1: 300, z: 560, n: 12, capas: 2, dcapa: [30, 0, 50], jit: 30 }], estado: lejos ? 'miran' : 'miran+sorpresa', mira: [-300, 1300], semilla: 61, lote: !!lejos }); }
