@@ -15,16 +15,17 @@
        copias, ATASCO DE PAPEL · BANDEJA 2; cuec, cuec, cuec, en cada cuec de C) → todos esperan, conteniendo el aliento.
      · LOS GRISES SIGUEN: el plano de la fila que no se detiene; en SON_AV.AVESP.marcha.corte, CORTE SECO a un gris de cerca que pasa de largo
        con el ojo fijo, la luz le resbala, sin música → los espejos bajan uno a uno → la Copia, sola, atascada para nada → «...¿Por qué no funciona?»
-     · DÚPLEX SE DA LA VUELTA (duplexAtrasAV) hasta BANDEJA 2. SU ESCENA: plano corto y contraplano con Ramiro; una nube tapa el sol; «La hice
-       yo» (por su bandeja sale despacio el folio con la copia de pato) · los grises en formación, quietos («No tiene a quién parecerse») ·
-       «...Lo siento.» (una lágrima de tóner; el vals se queda en un acorde).
-     · LA COPIA VUELVE EN SÍ (la esquina le tiembla) · «Y el Escáner no ve, querida. Obedece.» · «Entonces se rompe.» · la Tetera: la tinta arde ·
+     · DÚPLEX SE DA LA VUELTA (duplexAtrasAV) hasta BANDEJA 2. SU ESCENA: plano corto y contraplano con Ramiro; una nube tapa el sol; el pueblo
+       escucha; «La hice yo» (por su bandeja sale despacio el folio con la copia de pato) · los grises en formación, quietos («No tiene a quién
+       parecerse») · «...Lo siento.» (una lágrima de tóner; el vals se queda en un acorde).
+     · LA COPIA VUELVE EN SÍ (el pasillo se recoge, la esquina le tiembla) y Dúplex rueda hasta ponerse a su lado · «Y el Escáner no ve, querida.
+       Obedece.» · «Entonces se rompe.» (la nube se va) · la Tetera: la tinta arde ·
        Teo: «Calor. Algo que quemar. Y aire.» (el triángulo del fuego se dibuja en el aire, un lado por palabra) · Rosa: «En Rejilla llueve
        siempre.» (el cielo hacia Rejilla, negro; un relámpago lejos) · Teo y Rosa se miran y miran hacia el paseo de la Bruma: el plano general
        de la plaza, el ejército gris a un lado, y a lo lejos, por encima de los tejados, el humo del horno. Negro.
    USA (con guarda y respaldo): de K (10_kit.js) espejosAV, duplexAtrasAV, ramiroGrisAV, kitSaltoAV, baronLanzaAV; de C (65_musica.js)
      SON_AV.AVESP (tetera, marcha { a0, compas, corte }, espejos, haz, brillos, atasco, cuecs, pasos, vals, vuelve, serompe, triangulo, trueno,
-     horno; ver espTiemposAV); de «Dr. No Consta» atascoDN y onoDN; de antes plazaMQ, tonoPlazaMQ, vecTP, ramTP, copiaMT, tequilaMQ, espejo (el
+     horno; ver espTiemposAV); de «Dr. No Consta» atascoDN; de antes plazaMQ, tonoPlazaMQ, vecTP, ramTP, copiaMT, tequilaMQ, espejo (el
      de bolsillo de «Desde Rejilla»), ELENCO.rey (Artabán), ELENCO.hermanaAV (de E1).
    PUBLICA: ESP_AV (los sitios) y espTiemposAV() (los instantes que usa la imagen), por si otra escena vuelve a esta plaza.
    Los bocadillos: POS[who] = la y en pantalla de la cabeza de quien habla. Todo es función de t; sin ctx.filter; lo que se pinta una vez, en ESPX_AV.
@@ -59,27 +60,27 @@ const espCercaAV = z => z - CAM.z < 150;
    n (las cucharas: cuántas), clave (0…4: uno de los cinco espejos de la marcha), apunta ('cielo' | 'grises')
    ===================================================================== */
 const ESP_AV = { TETERA: [-95, 622], RAMIRO: [40, 640], PIPA: [-195, 588], ROSA: [-305, 680], TEO: [-425, 690], LINA: [-560, 660], DUPLEX: [170, 735], COPIA: [238, 642],
-  SEV: [-130, 792, 50], BAR: [330, 46, 560], TEQ: [262, 570], FER: [408, 606], COPESP: [470, 516], POSTE: [470, 610],
+  DUPLEX2: [612, 592], SEV: [-130, 792, 50], BAR: [330, 46, 560], TEQ: [262, 570], FER: [408, 606], COPESP: [470, 516], POSTE: [470, 610],
   CAUDAL: [-1660, 930], PUERTA: [-1560, 905], BEIGE: [-1810, 890],
   ENTRA: [3700, 880], FORM: { x0: 860, dx: 150, z0: 800, dz: 105, cols: 6, filas: 4 },
   GENTE: [
-    ['prospero', -880, 700, { tipo: 'barberia', k: .85, dx: 50, y: 98, clave: 1, apunta: 'cielo' }, { sash: true }],
-    ['clemencia', -990, 748, { tipo: 'polvera', k: 1.1, dx: 30, y: 86, apunta: 'cielo' }],
-    ['paz', -1110, 772, { tipo: 'polvera', k: 1.5, dx: 30, y: 64, clave: 2, apunta: 'cielo', rey: true }],
-    ['valeria', -770, 614, { tipo: 'cuchara', k: 1.5, dx: 30, y: 72, n: 3, clave: 3, apunta: 'grises' }],
-    ['titular', -1300, 655, { tipo: 'retrovisor', k: 1.15, dx: 42, y: 104, clave: 4, apunta: 'cielo' }],
-    ['portada', -1222, 668, null],
-    ['hortensia', -1390, 792, { tipo: 'barberia', k: .42, dx: 32, y: 88, apunta: 'cielo' }],
-    ['tito', -1010, 852, { tipo: 'cuchara', k: 1.2, dx: 22, y: 70, apunta: 'grises' }],
-    ['carmen', -868, 864, { tipo: 'polvera', k: 1.1, dx: 24, y: 70, apunta: 'cielo' }],
-    ['anselmo', -1200, 862, { tipo: 'espejo', k: .8, dx: 26, y: 70, apunta: 'grises' }],
-    ['lola', -700, 800, { tipo: 'barberia', k: .45, dx: 32, y: 84, apunta: 'cielo' }],
-    ['ines', -1500, 712, { tipo: 'espejo', k: .8, dx: 24, y: 68, apunta: 'cielo' }],
-    ['mateo', -640, 884, { tipo: 'cuchara', k: 1.1, dx: 22, y: 66, apunta: 'grises' }],
-    ['nora', -1330, 905, { tipo: 'polvera', k: 1, dx: 24, y: 66, apunta: 'cielo' }],
-    ['ivan', -940, 925, { tipo: 'espejo', k: .8, dx: 24, y: 66, apunta: 'grises' }],
-    ['lucia', -1110, 935, { tipo: 'cuchara', k: 1, dx: 20, y: 60, apunta: 'cielo' }],
-    ['hermanaAV', -790, 945, { tipo: 'polvera', k: 1, dx: 22, y: 44, apunta: 'cielo' }]] };
+    ['prospero', -880, 870, { tipo: 'barberia', k: .85, dx: 50, y: 98, clave: 1, apunta: 'cielo' }, { sash: true }],
+    ['clemencia', -990, 918, { tipo: 'polvera', k: 1.1, dx: 30, y: 86, apunta: 'cielo' }],
+    ['paz', -1110, 942, { tipo: 'polvera', k: 1.5, dx: 30, y: 64, clave: 2, apunta: 'cielo', rey: true }],
+    ['valeria', -770, 784, { tipo: 'cuchara', k: 1.5, dx: 30, y: 72, n: 3, clave: 3, apunta: 'grises' }],
+    ['titular', -1300, 825, { tipo: 'retrovisor', k: 1.15, dx: 42, y: 104, clave: 4, apunta: 'cielo' }],
+    ['portada', -1222, 838, null],
+    ['hortensia', -1390, 962, { tipo: 'barberia', k: .42, dx: 32, y: 88, apunta: 'cielo' }],
+    ['tito', -1010, 1022, { tipo: 'cuchara', k: 1.2, dx: 22, y: 70, apunta: 'grises' }],
+    ['carmen', -868, 1034, { tipo: 'polvera', k: 1.1, dx: 24, y: 70, apunta: 'cielo' }],
+    ['anselmo', -1200, 1032, { tipo: 'espejo', k: .8, dx: 26, y: 70, apunta: 'grises' }],
+    ['lola', -700, 970, { tipo: 'barberia', k: .45, dx: 32, y: 84, apunta: 'cielo' }],
+    ['ines', -1500, 882, { tipo: 'espejo', k: .8, dx: 24, y: 68, apunta: 'cielo' }],
+    ['mateo', -640, 1054, { tipo: 'cuchara', k: 1.1, dx: 22, y: 66, apunta: 'grises' }],
+    ['nora', -1330, 1075, { tipo: 'polvera', k: 1, dx: 24, y: 66, apunta: 'cielo' }],
+    ['ivan', -940, 1095, { tipo: 'espejo', k: .8, dx: 24, y: 66, apunta: 'grises' }],
+    ['lucia', -1110, 1105, { tipo: 'cuchara', k: 1, dx: 20, y: 60, apunta: 'cielo' }],
+    ['hermanaAV', -790, 1115, { tipo: 'polvera', k: 1, dx: 22, y: 44, apunta: 'cielo' }]] };
 
 /* ---------- LOS INSTANTES (SON_AV.AVESP con guarda; si no, las cuentas) ----------
    tetera (su motivo) · m0 / cp / corte (la marcha: el compás 0, lo que dura un compás, el corte seco) · coro (la capa grande: el coro góspel)
@@ -100,7 +101,7 @@ function espTiemposAV() { if (ESP_T_AV) return ESP_T_AV; const S = AVESP, r2 = e
   /* la vuelta de Dúplex: de cara a BANDEJA 2 en 1,9 s; el folio sale con «La hice yo»; la lágrima, con «...Lo siento.» */
   T.gira = [r2(S.vuelta + .1), r2(S.vuelta + 2.0)]; T.folio = r2(S.lahice + .35); T.llora = r2(S.losiento + .25);
   /* los espejos bajan uno a uno después del corte; la nube tapa el sol mientras confiesa */
-  T.bajan = r2(corte + 1.0); T.nube = [r2(S.porque - 1.2), r2(S.vuelta + 1.5)];
+  T.bajan = r2(corte + 2.1); T.nube = [r2(S.porque - 1.2), r2(S.vuelta + 1.5)];
   return ESP_T_AV = T; }
 
 /* =====================================================================
@@ -132,8 +133,8 @@ function espBarridoAV(t, u, o = {}) { const A = clamp(o.a ?? 1); if (A < .01) re
   const fl = (.9 + .1 * hsh(Math.floor(t * 40), 3)) * (.95 + .05 * Math.sin(t * 97)), tex_ = espBandaTexAV();
   ctx.save(); ctx.transform(1, 0, -lean / D, 1, lean * yBot / D, 0);
   /* el halo ancho (en pantalla), el cuerpo y el núcleo (sumados: sobre el cielo claro, blanco) */
-  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = A * fl * .4; ctx.drawImage(tex_, cx - w * 1.8, yTop, w * 3.6, D);
-  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A * fl * .5; ctx.drawImage(tex_, cx - w / 2, yTop, w, D); ctx.globalAlpha = A * fl * .55; ctx.drawImage(tex_, cx - w * .14, yTop, w * .28, D);
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = A * fl * .55; ctx.drawImage(tex_, cx - w * 1.8, yTop, w * 3.6, D);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A * fl * .75; ctx.drawImage(tex_, cx - w / 2, yTop, w, D); ctx.globalAlpha = A * fl * .85; ctx.drawImage(tex_, cx - w * .14, yTop, w * .28, D);
   /* las rayas del zumbido, que bajan deprisa por la banda */
   ctx.globalAlpha = A * .45; ctx.fillStyle = 'rgba(230,255,240,.6)'; for (let i = 0; i < 9; i++) { const y = yTop + ((i * .137 + t * (1.1 + hsh(i, 4) * .8)) % 1) * D * .85; ctx.fillRect(cx - w * .5, y, w, Math.max(1 / U, 1.6)); }
   ctx.restore(); T0(); }
@@ -193,7 +194,7 @@ function espGentePlanAV(T) { if (ESP_GENTE_AV) return ESP_GENTE_AV; const Q = ES
 function espGenteAV(put_, t, T, X, cab) { const Q = ESP_AV, [px, pz] = Q.PUERTA, S = AVESP, L = espGentePlanAV(T);
   const animo = espAnimoAV(t, T);
   const [cx, cz] = Q.CAUDAL, D = [cx + 36, cz - 14];
-  for (const g of L) { if (t < g.sale) continue; const u = clamp((t - g.sale) / (g.llega - g.sale)), x = lerp(D[0], g.x, u), z = lerp(D[1], g.z, u); if (espCercaAV(z)) continue;
+  for (const g of L) { if (t < g.sale || !ELENCO[g.id]) continue; const u = clamp((t - g.sale) / (g.llega - g.sale)), x = lerp(D[0], g.x, u), z = lerp(D[1], g.z, u); if (espCercaAV(z)) continue;
     /* salen de dentro de él: por su puerta, pequeños, y crecen al pisar la plaza */
     const anda = u < 1, kk = lerp(.3, 1, sm(clamp((t - g.sale) / .42))), ap = clamp((t - g.sale) / .12), f = { ...g.f, ...animo.cara, ...(anda ? andarTP(t + g.i * .13, .17) : {}) };
     if (typeof vecTP === 'function') vecTP(put_, t, g.id, f, x, z, { flip: anda ? false : animo.mira < 0, noMark: true, a: ap, k: kk, zs: kk < 1 ? cz - 30 : z - .3 });
@@ -237,7 +238,7 @@ function espEquipoAV(put_, t, T, X, cab, P) { const Q = ESP_AV, S = AVESP, A = e
       vecTP(put_, t, 'ramiro', f, x, z, { flip: t >= S.vuelta + .6 && t < S.serompe - .2, noMark: true }); }
     cab.ramiro = [x, 36, z]; }
   /* DÚPLEX: de cara (contenta con la marcha; con el corte, muy abierta) hasta que se da la vuelta: BANDEJA 2 */
-  { const [x, z] = Q.DUPLEX, g = sm(seg(t, T.gira[0], T.gira[1])); if (!espCercaAV(z)) {
+  { const [x, z] = espRutaAV([[S.vuelve + .2, ...Q.DUPLEX], [S.vuelve + 2.6, ...Q.DUPLEX2]], t), g = sm(seg(t, T.gira[0], T.gira[1])); if (!espCercaAV(z)) {
       if (t < T.gira[0] || typeof duplexAtrasAV !== 'function') vecTP(put_, t, 'duplex', { happy: t > T.coro && t < T.corte, wide: t >= T.corte && t < T.gira[0], blink: blinkAt(t, 37) }, x, z, { noMark: true });
       else duplexAtrasAV(put_, t, x, z, { gira: g, folio: T.folio, llora: T.llora, f: { wide: true } }); }
     cab.duplex = [x, 66, z]; }
@@ -276,9 +277,14 @@ function espBarAV(put_, t, T, X, cab) { const Q = ESP_AV, [bx, by, bz] = Q.BAR, 
       if (v <= 0) { const p0 = PJ(bx - w / 2, -(St.y + h / 2), bz), s = PS(bz); ctx.save(); ctx.fillStyle = 'rgb(240,236,226)'; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p0[0] + w * s, p0[1]); ctx.lineTo(p0[0] + w * s + 2 * s, p0[1] + (h + 10) * s); ctx.quadraticCurveTo(p0[0] + w * s * .5, p0[1] + (h + 4) * s, p0[0] - 3 * s, p0[1] + (h + 12) * s); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = 'rgba(160,60,60,.35)'; ctx.lineWidth = Math.max(1, .8 * s); for (let i = 1; i < 8; i++) { ctx.beginPath(); ctx.moveTo(p0[0] + i * w / 8 * s, p0[1]); ctx.lineTo(p0[0] + i * w / 8 * s + (i - 4) * .4 * s, p0[1] + (h + 8) * s); ctx.stroke(); }
         ctx.fillStyle = 'rgba(120,110,100,.22)'; for (let i = 0; i < 4; i++) ctx.fillRect(p0[0] + (14 + i * 28) * s, p0[1], 3 * s, (h + 6) * s); ctx.restore(); return; }
-      const cx = bx - 30 - 150 * v, cy = Math.max(4, St.y + 30 * Math.sin(v * PI) * (1 - v) - (St.y - 4) * v * v), rot = -1.2 * v, sc = 1 - .45 * v, p = PJ(cx, -cy, bz - 1), s = PS(bz) * sc;
-      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(rot); ctx.fillStyle = 'rgb(240,236,226)'; ctx.beginPath(); ctx.moveTo(-w / 2 * s, -h / 2 * s * (1 - v * .6)); ctx.quadraticCurveTo(0, -h * s * .2, w / 2 * s, -h / 2 * s * (1 - v * .7)); ctx.lineTo(w / 2.4 * s, h / 2 * s); ctx.quadraticCurveTo(0, h * s * (.2 + .3 * v), -w / 2.2 * s, h / 2 * s); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(160,60,60,.3)'; ctx.lineWidth = Math.max(1, .8 * s); for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * w / 8 * s, -h / 2 * s * .8); ctx.quadraticCurveTo(i * w / 9 * s + 6 * s * v, 0, i * w / 8 * s * .9, h / 2 * s); ctx.stroke(); } ctx.restore(); }); }
+      if (v < 1) { const cx = bx - 30 - 148 * v, cy = Math.max(6, St.y + 26 * Math.sin(v * PI) * (1 - v) - (St.y - 6) * v * v), rot = -1.1 * v, sc = 1 - .5 * v, p = PJ(cx, -cy, bz - 1), s = PS(bz) * sc;
+        ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(rot); ctx.scale(1, 1 - .6 * v); ctx.fillStyle = 'rgb(240,236,226)'; ctx.beginPath(); ctx.moveTo(-w / 2 * s, -h / 2 * s * (1 - v * .6)); ctx.quadraticCurveTo(0, -h * s * .2, w / 2 * s, -h / 2 * s * (1 - v * .7)); ctx.lineTo(w / 2.4 * s, h / 2 * s); ctx.quadraticCurveTo(0, h * s * (.2 + .3 * v), -w / 2.2 * s, h / 2 * s); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(160,60,60,.3)'; ctx.lineWidth = Math.max(1, .8 * s); for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * w / 8 * s, -h / 2 * s * .8); ctx.quadraticCurveTo(i * w / 9 * s + 6 * s * v, 0, i * w / 8 * s * .9, h / 2 * s); ctx.stroke(); } ctx.restore(); return; }
+      /* en el suelo: un montón arrugado, bajo, con sus pliegues */
+      const P0 = poly3(Array.from({ length: 14 }, (_, i) => { const an = i / 14 * TAU, rr = 1 + .18 * Math.sin(an * 3 + 1) + .1 * Math.sin(an * 5); return [bx - 178 + Math.cos(an) * 26 * rr, -.4, bz + 44 + Math.sin(an) * 9 * rr]; }));
+      if (P0) { ctx.fillStyle = 'rgba(40,30,30,.18)'; ctx.fill(P0); } const c = PJ(bx - 178, -4, bz + 44), s = PS(bz + 44) * .75; ctx.save(); ctx.translate(c[0], c[1]); ctx.fillStyle = 'rgb(236,232,222)';
+      ctx.beginPath(); ctx.moveTo(-30 * s, 4 * s); ctx.quadraticCurveTo(-26 * s, -7 * s, -12 * s, -6 * s); ctx.quadraticCurveTo(-4 * s, -12 * s, 6 * s, -7 * s); ctx.quadraticCurveTo(20 * s, -9 * s, 28 * s, 3 * s); ctx.quadraticCurveTo(0, 8 * s, -30 * s, 4 * s); ctx.fill();
+      ctx.strokeStyle = 'rgba(160,60,60,.35)'; ctx.lineWidth = Math.max(1, .7 * s); for (const [x0, x1] of [[-20, -10], [-6, 4], [10, 20]]) { ctx.beginPath(); ctx.moveTo(x0 * s, 3 * s); ctx.quadraticCurveTo((x0 + x1) / 2 * s, -6 * s, x1 * s, 2 * s); ctx.stroke(); } ctx.restore(); }); }
   cab.tequila = [Q.TEQ[0], 36, Q.TEQ[1]]; cab.fermin = [Q.FER[0], 50, Q.FER[1]]; }
 
 /* =====================================================================
@@ -291,7 +297,7 @@ function espGrisesPlanAV() { if (ESP_G_AV) return ESP_G_AV; const Q = ESP_AV, F 
   for (let r = 0; r < F.filas; r++) for (let c = 0; c < F.cols; c++) L.push({ sx: F.x0 + c * F.dx + (r % 2) * F.dx * .5 + (hsh(r * 7 + c, 2.2) - .5) * 14, sz: F.z0 + r * F.dz + (hsh(r * 5 + c, 3.3) - .5) * 10 });
   /* los más lejos de la entrada llegan primero */
   L.sort((a, b) => Math.hypot(b.sx - ex, b.sz - ez) - Math.hypot(a.sx - ex, a.sz - ez));
-  const v = 150; L.forEach((g, i) => { g.sale = i < 9 ? -1e9 : espR2AV(AVESP.A - 14 + (i - 9) * 2.2); g.llega = i < 9 ? -1e9 : espR2AV(g.sale + Math.hypot(g.sx - ex, g.sz - ez) / v); g.i = i; });
+  const v = 90; L.forEach((g, i) => { g.sale = i < 9 ? -1e9 : espR2AV(AVESP.A - 9.95 + (i - 9) * 1.6); g.llega = i < 9 ? -1e9 : espR2AV(g.sale + Math.hypot(g.sx - ex, g.sz - ez) / v); g.i = i; });
   return ESP_G_AV = L; }
 /* dónde está el gris g en t: { x, z, anda, paso, flip, a } o null (aún no ha salido) */
 function espGrisEnAV(g, t) { const [ex, ez] = ESP_AV.ENTRA; if (t >= g.llega) return { x: g.sx, z: g.sz, anda: false, paso: 0, flip: true, a: 1 }; if (t < g.sale) return null;
@@ -300,16 +306,20 @@ function espGrisEnAV(g, t) { const [ex, ez] = ESP_AV.ENTRA; if (t >= g.llega) re
   return { x, z, anda: true, paso: s.j % 2, flip: g.sx < ex, a: clamp((t - g.sale) / .5) }; }
 function espGrisesAV(put_, t, T, cab) { const L = espGrisesPlanAV(); let n = 0;
   for (const g of L) { const P = espGrisEnAV(g, t); if (!P || espCercaAV(P.z)) continue; n++;
-    if (typeof ramiroGrisAV === 'function') ramiroGrisAV(put_, t, P.x, P.z, { p: P.anda ? (P.paso ? 'walk1' : 'walk0') : 'stand', flip: P.flip, a: P.a, eye: 'o' });
+    const hipo = !P.anda && (t + g.i * .53) % 3.7 < .1 ? 1 : 0;
+    if (typeof ramiroGrisAV === 'function') ramiroGrisAV(put_, t, P.x, P.z, { p: P.anda ? (P.paso ? 'walk1' : 'walk0') : 'stand', flip: P.flip, a: P.a, eye: 'o', tiembla: hipo });
     else vecTP(put_, t, 'ramiro', { spy: true, feet: true }, P.x, P.z, { flip: P.flip, noMark: true, a: P.a * .6 }); }
   return n; }
 /* el gris que pasa de largo en el plano del corte: el que va por la mitad de su camino en el corte */
 function espGrisCorteAV(T) { const L = espGrisesPlanAV(); let best = L[L.length - 1], bd = 9; for (const g of L) { if (g.sale > T.corte || g.llega < T.corte + 2) continue; const u = (T.corte + 1 - g.sale) / (g.llega - g.sale), d = Math.abs(u - .55); if (d < bd) { bd = d; best = g; } } return best; }
 /* la luz de los espejos que baila sobre los grises (manchas de sol reflejado), desde el barrido hasta que bajan los espejos */
-function espManchasAV(t, T) { const k = sm(seg(t, T.haz[0], T.haz[0] + 1.2)) * (1 - sm(seg(t, T.bajan, T.bajan + 1.8))); if (k < .01) return;
+/* o: { x, z, ax, az, y, ay, r, n, a } (dónde bailan: los grises de serie; el equipo, cuando el sol rebota en las caras) */
+function espManchasAV(t, T, o = {}) { const k = sm(seg(t, T.haz[0], T.haz[0] + 1.2)) * (1 - sm(seg(t, T.bajan, T.bajan + 1.8))) * (o.a ?? 1); if (k < .01) return;
   ctx.save(); ctx.globalCompositeOperation = 'screen';
-  for (let i = 0; i < 11; i++) { const x = 1250 + 420 * Math.sin(t * (.5 + .07 * i) + i * 2.1), z = 950 + 150 * Math.sin(t * (.37 + .05 * i) + i), y = 30 + 22 * Math.sin(t * 1.1 + i * 1.7); if (z - CAM.z < 40) continue;
-    const p = PJ(x, -y, z), r = (58 + 16 * Math.sin(t * 3 + i)) * PS(z), g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r), a = .72 * k * (.7 + .3 * Math.sin(t * 6 + i * 3));
+  for (let i = 0; i < (o.n ?? 11); i++) { const x = (o.x ?? 1250) + (o.ax ?? 420) * Math.sin(t * (.5 + .07 * i) + i * 2.1), z = (o.z ?? 950) + (o.az ?? 150) * Math.sin(t * (.37 + .05 * i) + i), y = (o.y ?? 30) + (o.ay ?? 22) * Math.sin(t * 1.1 + i * 1.7); if (z - CAM.z < 40) continue;
+    const p = PJ(x, -y, z), r = ((o.r ?? 58) + 16 * Math.sin(t * 3 + i)) * PS(z), g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r), a = .72 * k * (.7 + .3 * Math.sin(t * 6 + i * 3));
+    if (o.rayos && i % 2 === 0) { const q = PJ(x - 1500, -(150 + 60 * Math.sin(i * 2.3)), z - 380), gr = ctx.createLinearGradient(q[0], q[1], p[0], p[1]); gr.addColorStop(0, 'rgba(220,255,232,0)'); gr.addColorStop(1, `rgba(240,255,236,${.13 * a})`);
+      ctx.fillStyle = gr; const dx = p[0] - q[0], dy = p[1] - q[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, w0 = r * .08, w1 = r * .32; ctx.beginPath(); ctx.moveTo(q[0] + nx * w0, q[1] + ny * w0); ctx.lineTo(p[0] + nx * w1, p[1] + ny * w1); ctx.lineTo(p[0] - nx * w1, p[1] - ny * w1); ctx.lineTo(q[0] - nx * w0, q[1] - ny * w0); ctx.closePath(); ctx.fill(); }
     g.addColorStop(0, `rgba(255,255,236,${a})`); g.addColorStop(.4, `rgba(220,255,232,${a * .45})`); g.addColorStop(1, 'rgba(220,255,232,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); }
   ctx.restore(); T0(); }
 
@@ -351,19 +361,20 @@ function espTrianguloAV(t, T, x, y, z) { const S = AVESP, fin = 1 - sm(seg(t, S.
 function espNubeSolAV(t, T) { const S = AVESP, k = sm(seg(t, T.nube[0], T.nube[1])) * (1 - .55 * sm(seg(t, S.serompe - .3, S.serompe + 1.2))); if (k < .01) return;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(176,186,214,${.42 * k})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
 /* EL CIELO DE REJILLA, a la derecha: un frente de nubes negras sobre el horizonte, con la cortina de lluvia, y el relámpago (lejos, en el trueno) */
-function espNubarronAV(t, T, a = 1) { if (a < .01) return; const zR = 16000, s = PS(zR), x0 = (2000 - CAM.x) * s + CAM.tx, yH = PJ(0, -900, zR)[1];
-  ctx.save(); for (let i = 0; i < 14; i++) { const x = x0 + i * 2400 * s + Math.sin(t * .2 + i) * 300 * s, y = yH - (1200 + 1600 * hsh(i, 2.7)) * s, r = (1300 + 900 * hsh(i, 3.1)) * s;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(54,58,74,${.9 * a})`); g.addColorStop(.7, `rgba(70,76,96,${.55 * a})`); g.addColorStop(1, 'rgba(80,86,104,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
-  ctx.fillStyle = `rgba(70,78,96,${.35 * a})`; for (let i = 0; i < 40; i++) { const x = x0 + (i / 40) * 30000 * s + ((t * 300) % 600) * s * .2; ctx.fillRect(x, yH - 1200 * s, Math.max(1 / U, 40 * s), 1300 * s); }
-  const r = espPulsoAV(t, T.trueno - .12, .03, .18) + .6 * espPulsoAV(t, T.trueno + .05, .02, .12); if (r > .01) { const lx = x0 + 9000 * s, ly = yH - 2600 * s;
-    ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 5000 * s); g.addColorStop(0, `rgba(230,236,255,${.8 * r * a})`); g.addColorStop(1, 'rgba(200,210,255,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 5000 * s, ly - 5000 * s, 10000 * s, 10000 * s);
-    ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = `rgba(255,255,255,${.95 * r * a})`; ctx.lineWidth = Math.max(1.2 / U, 60 * s); ctx.beginPath(); let px = lx, py = ly; ctx.moveTo(px, py); for (let i = 0; i < 6; i++) { px += (hsh(i, 41) - .5) * 900 * s; py += 300 * s; ctx.lineTo(px, py); } ctx.stroke(); }
+function espNubarronAV(t, T, a = 1) { if (a < .01) return; const yC = Math.min(PJ(0, -1250, 1800)[1], PJ(0, -1520, 2220)[1]); if (yC < -500) return; const zR = 5000, s = PS(zR), X = x => (x - CAM.x) * s + CAM.tx;
+  ctx.save(); ctx.beginPath(); ctx.rect(-SW, -600, 2 * SW, yC + 600); ctx.clip();
+  /* la cortina de lluvia, de las nubes a los tejados */
+  ctx.fillStyle = `rgba(96,104,124,${.28 * a})`; for (let i = 0; i < 46; i++) { const x = X(1400 + i * 190 + hsh(i, 5) * 80) + ((t * 40) % 30) * s; ctx.fillRect(x, yC - 1400 * s, Math.max(1 / U, 26 * s), 1400 * s); }
+  for (let i = 0; i < 16; i++) { const x = X(1300 + i * 560 + Math.sin(t * .15 + i) * 120), y = yC - (1100 + 900 * hsh(i, 2.7)) * s, r = (650 + 520 * hsh(i, 3.1)) * s;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(52,56,72,${.92 * a})`); g.addColorStop(.65, `rgba(70,76,96,${.6 * a})`); g.addColorStop(1, 'rgba(86,92,110,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  const r = espPulsoAV(t, T.trueno - .12, .03, .2) + .7 * espPulsoAV(t, T.trueno + .06, .02, .14); if (r > .01) { const lx = X(5200), ly = yC - 1500 * s;
+    ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 2600 * s); g.addColorStop(0, `rgba(230,236,255,${.85 * r * a})`); g.addColorStop(1, 'rgba(200,210,255,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 2600 * s, ly - 2600 * s, 5200 * s, 5200 * s);
+    ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = `rgba(255,255,255,${r * a})`; ctx.lineWidth = Math.max(1.2 / U, 22 * s); ctx.beginPath(); let px = lx, py = ly; ctx.moveTo(px, py); for (let i = 0; i < 7; i++) { px += (hsh(i, 41) - .5) * 340 * s; py += 220 * s; ctx.lineTo(px, py); } ctx.stroke(); }
   ctx.restore(); T0(); }
-/* EL HUMO DEL HORNO, por encima de los tejados de la izquierda (hacia el paseo de la Bruma): un hilo cálido que sube y se dobla con el viento */
-function espHumoAV(t, a) { if (a < .01) return; const zR = 5200, x0 = -3600, y0 = 1500; if (zR - CAM.z < 50) return; const s = PS(zR);
+/* EL HUMO DEL HORNO, por encima de los tejados de la izquierda (hacia el paseo de la Bruma): un hilo que sube del tejado y se dobla con el viento */
+function espHumoAV(t, a) { if (a < .01) return; const zR = 4200, x0 = -4100, y0 = 1960; if (zR - CAM.z < 50) return; const s = PS(zR);
   ctx.save(); for (let i = 0; i < 26; i++) { const u = ((t * .16 + i / 26) % 1), x = x0 + 260 * u + 120 * Math.sin(u * 5 + t * .6) + 520 * u * u, y = y0 + 1400 * u, p = PJ(x, -y, zR), r = (40 + 220 * u) * s;
-    const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r), al = a * .5 * (1 - u) * clamp(u * 8); g.addColorStop(0, `rgba(250,226,196,${al})`); g.addColorStop(1, 'rgba(240,220,200,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); }
-  /* la chimenea que lo suelta: una brasa en la boca */ const c = PJ(x0, -y0, zR); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], 90 * s); g.addColorStop(0, `rgba(255,170,80,${.5 * a * (.8 + .2 * Math.sin(t * 9))})`); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.fillRect(c[0] - 90 * s, c[1] - 90 * s, 180 * s, 180 * s);
+    const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r), al = a * .9 * (1 - u) * clamp(u * 8); g.addColorStop(0, `rgba(186,170,158,${al})`); g.addColorStop(.6, `rgba(176,164,156,${al * .55})`); g.addColorStop(1, 'rgba(170,160,152,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); }
   ctx.restore(); T0(); }
 
 /* =====================================================================
@@ -372,41 +383,41 @@ function espHumoAV(t, a) { if (a < .01) return; const zR = 5200, x0 = -3600, y0 
 function espCamarasAV(T) { const Q = ESP_AV, S = AVESP, gC = espGrisCorteAV(T), [cx1, cz1] = Q.COPESP;
   return {
     /* la carretera: los grises llegan uno a uno, a saltos, y forman; detrás, el bar y el teatro */
-    llegan: t => { const u = sm(seg(t, S.A, S.A + 1.6)); return cEnc(lerp(2250, 2080, u), 900, 3.0, -40, 70, 640, -36); },
+    llegan: t => { const u = seg(t, S.A, S.A + 1.6); return cEnc(lerp(2930, 2800, u), 880, 4.6, -34, 40, 880 - 230, -26); },
     /* el equipo delante de la fuente */
     abre: t => { const u = sm(seg(t, S.A + 1.3, T.m0)); return cEnc(lerp(-10, 20, u), 650, lerp(2.0, 2.2, u), -50, 150, 650 - 460, -105); },
     caudal: [-1560, 890, 2.5, -70, 110, 890 - 420, -95],
-    fila: t => { const u = sm(seg(t, T.m0 + 2.45, T.esp[0])); return cEnc(lerp(-1520, -1260, u), 760, 2.4, -60, 140, 760 - 430, -95); },
-    bar: [338, 562, 4.0, -46, 40, 562 - 300, -60], barb: [-850, 700, 3.4, -84, 0, 700 - 330, -105], polv: [-1080, 772, 5.6, -60, -30, 772 - 280, -76],
-    cuch: [-752, 614, 6.0, -66, -30, 614 - 260, -78], retro: [-1250, 664, 3.6, -84, 10, 664 - 330, -100],
+    fila: t => { const u = sm(seg(t, T.m0 + 2.45, T.esp[0])); return cEnc(lerp(-1480, -1180, u), 930, 2.4, -60, 140, 625, -95); },
+    bar: [338, 562, 4.0, -46, 40, 562 - 300, -60], barb: [-850, 870, 3.4, -84, 0, 625, -105], polv: [-1080, 942, 5.6, -60, -30, 942 - 280, -76],
+    cuch: [-752, 784, 6.0, -66, -30, 624, -78], retro: [-1250, 834, 3.6, -84, 10, 624, -100],
     /* LA ESPERANZA: plano bajo de la fila, con el cielo encima; la cámara corre a lo largo de la fila (el barrido va al revés) */
-    apuntan: t => { const u = sm(seg(t, T.coro, T.brillos[0])); return cEnc(lerp(-520, 60, u), 700, 1.8, 0, 420, 700 - 380, -18); },
+    apuntan: t => { const u = sm(seg(t, T.coro, T.brillos[0])); return cEnc(lerp(-300, 220, u), 700, 2.4, 0, 405, 700 - 300, -12); },
     /* los cinco destellos, uno por brillo: cada espejo de cerca, con su rayo hacia el barrido */
-    b0: [330, 560, 5.0, -46, 0, 560 - 260, -50], b1: [-830, 700, 5.0, -98, -40, 700 - 260, -95], b2: [-1080, 772, 7.5, -64, -40, 772 - 230, -64],
-    b3: [-745, 614, 8.0, -72, -60, 614 - 220, -72], b4: [-1258, 664, 5.2, -100, -40, 664 - 280, -100],
-    rayos: t => { const u = sm(seg(t, T.plato, T.plato + 1.1)); return cEnc(lerp(1230, 1190, u), 950, 2.4, -40, 90, 640, -60); },
+    b0: [330, 560, 5.0, -46, 0, 560 - 260, -50], b1: [-830, 870, 5.0, -98, -40, 630, -95], b2: [-1080, 942, 7.5, -64, -40, 942 - 230, -64],
+    b3: [-745, 784, 8.0, -72, -60, 624, -72], b4: [-1258, 834, 5.2, -100, -40, 624, -100],
+    rayos: t => { const u = sm(seg(t, T.plato, T.plato + 1.1)); return cEnc(lerp(1180, 1120, u), 900, 3.2, -36, 70, 640, -50); },
     caras: [-170, 620, 4.0, -66, 20, 620 - 310, -85],
     meatasco: [400, 545, 3.9, -48, 50, 545 - 320, -70], atasco: [452, 520, 6.0, -36, 10, 520 - 250, -55], esperan: [40, 650, 2.5, -50, 130, 650 - 430, -85],
     siguen: t => { const u = sm(seg(t, S.siguen, T.corte)); return cEnc(lerp(1560, 1500, u), 900, 2.8, -40, 70, 640, -40); },
     corte: t => { const P = espGrisEnAV(gC, t) || { x: gC.sx, z: gC.sz }; return cEnc(P.x - 6, P.z, 7.4, -30, 10, P.z - 210, -24); },
-    bajan: [-1320, 720, 2.2, -64, 120, 720 - 440, -95], copiaSola: [cx1 - 30, cz1, 4.4, -36, 40, cz1 - 300, -60],
+    bajan: [-860, 860, 3.2, -80, 40, 625, -100], copiaSola: [cx1 - 30, cz1, 4.4, -36, 40, cz1 - 300, -60],
     pipa: [-195, 588, 7.0, -48, -70, 588 - 220, -56],
     vuelta: t => { const u = sm(seg(t, S.vuelta - .2, S.nosuyos)); return cEnc(lerp(140, 165, u), 735, lerp(3.2, 3.6, u), -50, 110, 735 - 430, -78); },
-    dupCU: [168, 735, 5.8, -60, -70, 735 - 270, -70], dup2: [120, 700, 4.0, -50, 60, 700 - 330, -60], ramReac: [40, 640, 8.6, -34, -40, 640 - 215, -40],
+    dupCU: [168, 735, 5.8, -60, -70, 735 - 270, -70], dup2: [120, 700, 4.0, -50, 60, 700 - 330, -60], ramReac: [40, 640, 8.6, -34, -110, 640 - 215, -40], escuchan: [-150, 640, 3.3, -55, 40, 640 - 350, -80],
     dupCU2: [170, 735, 6.6, -60, -80, 735 - 245, -68], ramCU: [42, 640, 9.4, -34, -60, 640 - 205, -38], folio: [150, 735, 4.6, -48, 10, 735 - 320, -66],
     formacion: t => { const u = sm(seg(t, S.parecerse - .1, S.parecerse + 2.3)); return cEnc(lerp(1190, 1150, u), 950, lerp(1.9, 2.1, u), -40, 110, 620, -40); },
     dupCU3: [170, 735, 7.0, -60, -90, 735 - 235, -66], losiento: [166, 735, 9.0, -62, -110, 735 - 200, -64],
-    vuelve: [330, 640, 3.3, -50, 70, 640 - 390, -70], obedece: [320, 650, 4.0, -55, 40, 650 - 330, -70], serompe: [40, 640, 9.6, -34, -60, 640 - 200, -38],
+    vuelve: t => { const u = sm(seg(t, S.vuelve, S.obedece)); return cEnc(lerp(470, 520, u), 560, 3.6, -45, 10, 560 - 300, -60); }, obedece: [540, 560, 4.3, -55, -50, 560 - 290, -64], serompe: [40, 640, 9.6, -34, -60, 640 - 200, -38],
     tinta: [-95, 622, 6.0, -50, -40, 622 - 255, -60], triangulo: [-380, 690, 4.2, -60, 10, 690 - 310, -80], llueve: [-305, 680, 5.6, -70, -70, 680 - 275, -80],
-    nubes: [2600, 1800, .5, -1600, -280, 1800 - 2300, -170],
-    miran: t => { const u = sm(seg(t, S.miran, S.miran + 2.6)); return cEnc(lerp(-365, -380, u), 686, lerp(3.4, 3.0, u), -60, 40, 686 - 380, -80); },
-    final: t => { const u = sm(seg(t, S.miran + 2.0, S.END)); return cEnc(lerp(-300, -200, u), 900, lerp(.62, .56, u), -420, lerp(-10, -40, u), 900 - 1500, lerp(-260, -300, u)); } }; }
+    nubes: [2400, 2200, .55, -2000, -60, 2200 - 2600, -160],
+    miran: t => { const u = sm(seg(t, S.miran, S.miran + 2.0)); return cEnc(lerp(-362, -380, u), 686, lerp(4.6, 4.2, u), -60, 10, 686 - 300, -74); },
+    final: t => { const u = sm(seg(t, S.miran + 2.0, S.END)); return cEnc(lerp(-420, -300, u), 900, lerp(.66, .58, u), -420, lerp(-10, -40, u), 900 - 1500, lerp(-260, -300, u)); } }; }
 function espMontajeAV(T) { const S = AVESP; return [
   [S.A, 'llegan', 1.03], [S.A + 1.5, 'abre', 1.03], [T.m0 - .08, 'caudal', 1.03], [T.m0 + 2.45, 'fila', 1], [T.esp[0] - .1, 'bar', 1.04], [T.esp[1] - .1, 'barb', 1.04], [T.esp[2] - .1, 'polv', 1.05], [T.esp[3] - .1, 'cuch', 1.05],
   [T.esp[4] - .1, 'retro', 1.04], [T.coro - .04, 'apuntan', 1.0], ...T.brillos.map((b, i) => [b - .12, 'b' + i, 1.06]), [T.plato - .04, 'rayos', 1.0], [T.plato + 1.0, 'caras', 1.03], [S.meatasco - .1, 'meatasco', 1.03], [S.atasco - .06, 'atasco', 1.05],
   [S.atasco + 2.3, 'esperan', 1.03], [S.siguen, 'siguen', 1.0], [T.corte, 'corte', 1.0], [T.corte + 2.2, 'bajan', 1.02], [T.corte + 4.0, 'copiaSola', 1.03], [S.porque - .12, 'pipa', 1.04],
   [S.vuelta - .16, 'vuelta', 1.0], [S.nosuyos - .12, 'dupCU', 1.03], [S.tres - .1, 'dup2', 1.04], [S.tercera - .1, 'ramReac', 1.03], [S.arrugada - .08, 'dupCU2', 1.04],
-  [S.latercera - .12, 'ramCU', 1.03], [S.lahice - .1, 'folio', 1.03], [S.parecerse - .08, 'formacion', 1.0], [S.parecerse + 2.3, 'dupCU3', 1.04], [S.losiento - .08, 'losiento', 1.05],
+  [S.arrugada + 2.0, 'escuchan', 1.02], [S.latercera - .12, 'ramCU', 1.03], [S.lahice - .1, 'folio', 1.03], [S.parecerse - .08, 'formacion', 1.0], [S.parecerse + 2.3, 'dupCU3', 1.04], [S.losiento - .08, 'losiento', 1.05],
   [S.vuelve - .1, 'vuelve', 1.03], [S.obedece - .1, 'obedece', 1.03], [S.serompe - .12, 'serompe', 1.04], [S.tinta - .1, 'tinta', 1.03], [S.triangulo - .12, 'triangulo', 1.03],
   [S.llueve - .1, 'llueve', 1.04], [S.llueve + 1.7, 'nubes', 1.03], [S.miran - .06, 'miran', 1.0], [S.miran + 2.0, 'final', 1.0]]; }
 
@@ -425,17 +436,21 @@ function sceneEspejoAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   if (t < T.m0 + 1) espBarridoAV(t, seg(t, S.A - 3, S.A + 7), { a: .45 * (1 - seg(t, T.m0 - .6, T.m0 + 1)), x0: 16000, x1: 4000, ancho: 1800 });
   if (t >= T.haz[0] - .2 && t < T.haz[1] + .4) espBarridoAV(t, uH, { a: clamp(uH * 8) * clamp((1 - uH) * 8) });
   if (t >= S.tinta) espNubarronAV(t, T, sm(seg(t, S.tinta, S.llueve + 1)));
-  if (P.n === 'final') espHumoAV(t, sm(seg(t, S.miran + 2.2, S.miran + 3.6)));
-  espManchasAV(t, T);
+  if (P.n === 'final') espHumoAV(t, sm(seg(t, S.miran + 2.05, S.miran + 2.9)));
+  espManchasAV(t, T, { rayos: /^(rayos|siguen)$/.test(P.n) });
+  /* el sol de los espejos rebota también en las caras del equipo (los primeros planos de la esperanza) */
+  if (/^(caras|esperan|apuntan)$/.test(P.n)) espManchasAV(t, T, { x: -120, ax: 300, z: 640, az: 50, y: 50, ay: 20, r: 26, n: 9, a: .55 });
   /* el cuec del atasco, en verde de máquina, alrededor de la Copia */
   if (cab.copia && t >= T.atasco && t < T.cuecs[T.cuecs.length - 1] + .8) espCuecsAV(t, T, cab.copia[0], cab.copia[1], cab.copia[2]);
   /* el triángulo del fuego, junto a Teo */
-  { const [x, z] = Q.TEO; espTrianguloAV(t, T, x + 74, 104, z - 6); }
+  { const [x, z] = Q.TEO; espTrianguloAV(t, T, x + 78, 96, z - 6); }
   espNubeSolAV(t, T);
   postFx(t, t >= T.corte && t < S.serompe ? { tone: [236, 240, 252], vig: .5 } : tonoPlazaMQ(12));
   /* los bocadillos: la cabeza de quien habla, si se ve; si no, abajo (POS 0) */
-  for (const w of ['tetera', 'copia', 'pipa', 'duplex', 'ramiro', 'teo', 'rosa']) if (cab[w]) { const y = espCabAV(...cab[w]); POS[w] = y > 0 && y < H ? y : 0; }
+  for (const w of ['tetera', 'copia', 'pipa', 'duplex', 'ramiro', 'teo', 'rosa']) if (cab[w]) { const [x, h, z] = cab[w], p = z - CAM.z < 15 ? null : pxFoot(x, h, z), dentro = p && p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H;
+    POS[w] = dentro ? p[1] : H * .75; }
   /* la Dúplex que habla fuera de plano (en los contraplanos de Ramiro y de los grises): el bocadillo, abajo */
-  if (/^(ramReac|ramCU|formacion|pipa)$/.test(P.n)) POS.duplex = 0;
+  if (/^(ramReac|ramCU|formacion|pipa|escuchan)$/.test(P.n)) POS.duplex = 0;
+  if (P.n === 'nubes') POS.rosa = 0;
   if (/^(caudal|fila|bar|barb|polv|cuch|retro|apuntan)$/.test(P.n)) POS.tetera = 0;
-  fadeTo('#000', 1 - sm(seg(t, S.A, S.A + .7))); fadeTo('#000', sm(seg(t, S.END - 1.4, S.END - .05))); }
+  fadeTo('#000', 1 - sm(seg(t, S.A, S.A + .7))); fadeTo('#000', sm(seg(t, S.END - 1.0, S.END - .05))); }

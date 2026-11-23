@@ -1025,10 +1025,14 @@ function musPilAV(E, at) { const X = SON_AV.AVPIL, P = AVPIL;
   at(X.frio[0], a => pedalCopiaMN(a, X.frio[1] - X.frio[0], .14));
   for (let t = X.caja[0] + 1, k = 0; t < P.END - .3; k++) { const h = hsh(k, 481); if (h > .35) { const tt = t; at(tt, a => chasquidoSonAV(a, .35 + .4 * h, k + 500)); } t += .12 + .2 * hsh(k, 483); } }
 /* ===================================================================== FILMEVENTS ===================================================================== */
+/* LOS GANCHOS (para los módulos de música que se cargan detrás, como 67_musica3.js): eventos [['nombre', fn(E, at)]…] · init [fn()] (al final de
+   filmAudioInitAV) · lechos [fn(t, n, lugar)] (al final de filmBedsAV) */
+const GANCHOS_AV = { eventos: [], init: [], lechos: [] };
 function filmEventsAV() { const E = [], at = (t, f) => E.push([r2AV(t), f]);
   const parte = (nombre, fn) => { try { fn(E, at); } catch (e) { console.warn('música · ' + nombre, e); } };
   parte('voces', vocesAV); parte('AVPRO', musProAV); parte('AVTTL', musTtlAV); parte('AVMAN', musManAV); parte('AVEST', musEstAV); parte('AVPLZ', musPlzAV); parte('AVCAM', musCamAV);
   parte('AVBOV', musBovAV); parte('AVVOZ', musVozAV); parte('AVEXP', musExpAV); parte('AVESP', musEspAV); parte('AVPIL', musPilAV);
+  for (const [n, f] of GANCHOS_AV.eventos) parte(n, f);
   return E; }
 /* ===================================================================== LOS LECHOS, DÓNDE ESTAMOS Y EL AGACHE ===================================================================== */
 function filmAudioInitAV() { AU.vol = 3.8; const ac = AU.ac, M = MUS_AV; M.cache = { id: null, nodos: {} };
@@ -1050,7 +1054,8 @@ function filmAudioInitAV() { AU.vol = 3.8; const ac = AU.ac, M = MUS_AV; M.cache
   /* EL ECO DE BÚNKER (el archivo de la Planta −50): voz y efectos a dos retardos que se realimentan (como el de «Dr. No Consta») */
   const en = ac.createGain(), d1 = ac.createDelay(1), d2 = ac.createDelay(1), f1 = ac.createGain(), f2 = ac.createGain(), lpE = ac.createBiquadFilter(), se = ac.createGain();
   en.gain.value = 0; d1.delayTime.value = .13; d2.delayTime.value = .29; f1.gain.value = .42; f2.gain.value = .36; lpE.type = 'lowpass'; lpE.frequency.value = 2200; se.gain.value = .8;
-  AU.voz.connect(en); AU.sfx.connect(en); en.connect(lpE); lpE.connect(d1); lpE.connect(d2); d1.connect(f1); f1.connect(d1); d2.connect(f2); f2.connect(d2); d1.connect(se); d2.connect(se); se.connect(AU.master); M.eco = en; }
+  AU.voz.connect(en); AU.sfx.connect(en); en.connect(lpE); lpE.connect(d1); lpE.connect(d2); d1.connect(f1); f1.connect(d1); d2.connect(f2); f2.connect(d2); d1.connect(se); d2.connect(se); se.connect(AU.master); M.eco = en;
+  for (const f of GANCHOS_AV.init) { try { f(); } catch (e) { console.warn('música · arranque', e); } } }
 /* dónde estamos (decide los lechos, el eco, la alarma y el agache). LOS CORTES DE IMAGEN ENTRE SITIOS CAEN AQUÍ (SON_AV.lugares) */
 function lugarAV(t) { for (const [b, n] of SON_AV.lugares) if (t < b) return n; return 'fin'; }
 const AMB_AV = { room: { vestibulo: .012, junta: .008, bunker: .012, cien: .01, titulos: .003, barCalle: .003, cocina: .008, estudio: .008, hotel: .009, recuerdo: .004, boveda: .016, bovedaQuieta: .01, silencioExp: .006, cocinaNoche: .007 },
@@ -1078,4 +1083,5 @@ function filmBedsAV(t, n) { const P = lugarAV(t), L = SON_AV.lugares, tc = L.som
   B.lp.frequency.setTargetAtTime(cerca ? 12000 : 1500, n, tc); B.g.gain.setTargetAtTime((cerca ? .72 : .42) * (ha ? .32 : 1), n, .12); B.eco.gain.setTargetAtTime(cerca ? .15 : .5, n, tc);
   /* el agache: la música baja cuando alguien habla (un pelo antes: la voz se programa por delante); en la letra pequeña, nada hasta el ala */
   const MU = SON_AV.mudos.find(([a, b]) => t >= a && t < b), mudo = !!MU; if (MUS_AV.duck) MUS_AV.duck.gain.setTargetAtTime(mudo ? 0 : ha ? (AGACHE_AV[P] ?? AGACHE_AV.def) : 1, n, mudo ? .015 : ha ? .09 : .3);
-  if (MUS_AV.duckS) { MUS_AV.duckS.gain.setTargetAtTime(ha ? AGACHE_SFX_AV : 1, n, ha ? .08 : .3); MUS_AV.duckA.gain.setTargetAtTime(ha ? AGACHE_AMB_AV : 1, n, ha ? .1 : .4); } }
+  if (MUS_AV.duckS) { MUS_AV.duckS.gain.setTargetAtTime(ha ? AGACHE_SFX_AV : 1, n, ha ? .08 : .3); MUS_AV.duckA.gain.setTargetAtTime(ha ? AGACHE_AMB_AV : 1, n, ha ? .1 : .4); }
+  for (const f of GANCHOS_AV.lechos) f(t, n, P); }
