@@ -16,9 +16,13 @@
        mano) · crec (las primeras ventanas que saltan: cada ¡CREC! de C3 es una esquina) · crec2 (la pared entera; algunos traen relámpago) ·
        lluvia (ENTRA LA LLUVIA: la música se para; los grises de delante del cerco se deshacen uno tras otro, ¡CHOF!) · chof (de cerca) ·
        bajan (las tres escaleras llenas de becarios con cajas, paraguas y carpetas) · asisi (Lina, con el paraguas en alto: «¡Becarios! ¡Así
-       sí!») · LA PELEA (22 s, en mayor, épica): carga · combo · gags · codo (travelling: Ramiro, la Copia y los becarios en fila, codo con
-       codo) · aviones2 (desde arriba: los de los pisos tiran aviones mojados) · remate · parada1–3 (los tres golpes con la música parada: el
-       mundo se congela un instante en el impacto, con su fogonazo) · final (el cuadro: todos en pie entre las bolas de papel).
+       sí!») · LA PELEA (22 s, en mayor, épica; pltPlanosPeleaAV): carga · ramCU1 (Ramiro de cerca, en color y con su luz: la voladora) ·
+       insBlas (inserto a la altura del becario: la carpeta de Blas, ¡PLAS!) · combo (Ramiro y su fila de grises; el del trozo en la mano) ·
+       gags · insParaguas (el paraguas que se abre de golpe y el agua que lo deshace) · codo (travelling: Ramiro, la Copia y los becarios en
+       fila, codo con codo) · insAlba (la caja de Alba en la cabeza: el gris anda a ciegas) · aviones2 (desde arriba: aviones mojados) ·
+       ramCU2 (la fedora bumerán) · remate · ramCU3 (otra voladora) · remate2 · parada1–3 (los tres de Ramiro, con la música parada: el mundo
+       se congela un instante en el impacto) · final. En los planos cortos se limpia lo que queda delante (pltLimpiaAV) y en los insertos se
+       apartan los becarios de al lado (pltAislaAV). Las ventanas destapadas se rasgan y caen (pltVentanaAV, ver más abajo).
      LA REGLA DEL PAPEL: cada golpe de Ramiro y de la Copia RASGA (ramiroGrisAV o.rasgas) y en uno o dos golpes el gris sale despedido y se
        arruga; los becarios: la CAJA en la cabeza (el gris anda a ciegas y se da contra el suelo), el PARAGUAS que se abre de golpe (el agua que
        llevaba lo deshace: ¡CHOF!) y la CARPETA (¡PLAS!: lo rasga y lo tumba). Ocho golpes distintos, nunca dos iguales seguidos (los de C3).
