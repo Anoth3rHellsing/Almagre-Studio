@@ -147,6 +147,10 @@ function mnaLuzAlbaAV(t, k = 1) { if (k <= .01) return; const w = Math.ceil(W / 
     for (let i = 0; i < 6; i++) { const y0 = h * (.08 + i * .13), ww = h * (.03 + .025 * hsh(i, 61)), al = .03 + .025 * hsh(i, 62); g.fillStyle = `rgba(255,214,170,${al})`; g.beginPath(); g.moveTo(w + 10, y0); g.lineTo(w + 10, y0 + ww); g.lineTo(-10, y0 + ww + h * .34); g.lineTo(-10, y0 + h * .3); g.closePath(); g.fill(); }
     const hz = g.createLinearGradient(0, 0, 0, h); hz.addColorStop(0, 'rgba(110,90,80,.5)'); hz.addColorStop(.5, 'rgba(70,60,56,.3)'); hz.addColorStop(.8, 'rgba(0,0,0,0)'); g.fillStyle = hz; g.fillRect(0, 0, w, h); }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp(k * (.92 + .08 * Math.sin(t * .6))); ctx.drawImage(C, 0, 0, W, H); ctx.restore(); T0(); }
+const MNA_BLOOM_AV = { c: null };
+function mnaBloomAV(x, y, r, k) { if (k <= .01) return; let C = MNA_BLOOM_AV.c; if (!C) { C = MNA_BLOOM_AV.c = mk(256, 256); const g = C.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(255,240,206,1)'); gr.addColorStop(.12, 'rgba(255,214,160,.75)'); gr.addColorStop(.4, 'rgba(255,186,140,.28)'); gr.addColorStop(1, 'rgba(255,170,130,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp(k); ctx.drawImage(C, x - r, y - r, 2 * r, 2 * r); ctx.restore(); T0(); }
 const MNA_TONO_AV = { alba: { tone: [255, 232, 210], vig: .46 }, dia: { tone: [255, 249, 238], vig: .38 } };
 /* LA PLAZA MAYOR AL SOL (ver la cabecera) */
 function plazaSolAV(t, o = {}) { const sol = o.sol ?? 'alba', alba = sol === 'alba', hora = alba ? 10 : sol === 'dia' ? 11 : +sol || 11, hr = o.reloj ?? (alba ? 7 : null), H0 = typeof barHoraMQ === 'function' ? barHoraMQ : null; let R = null;
@@ -198,8 +202,10 @@ function mnaGentePorAV() { const Q = MNA_AV, T = mnaPorTiemposAV(), key = T.baja
 function mnaSitioAV(G, t) { if (t < G.te) return null; const e = t - G.te; if (e < .35) { const u = e / .35; return { x: G.P[0][0], z: G.P[0][1] + 20 * (1 - u), y: 34 * (1 - u) * (1 - u) + 6 * Math.sin(u * PI), anda: true, dir: -1 }; }
   const r = mnaPoliAV(G.P, G.te + .35, G.v, t); return { ...r, y: 0 }; }
 /* EL SIETE i en t: entra frenando desde la derecha (x + 2600 en 2,8 s) y se queda; la puerta se abre al pararse → { x, v, puerta } */
-function mnaBusAV(i, t) { const T = mnaPorTiemposAV(), xs = MNA_AV.BUS[i], tf = T.frenos[i], ti = tf - 2.8, u = clamp((t - ti) / 2.8), D = 2600;
-  return { x: xs + D * (1 - u) * (1 - u), v: t < tf ? 2 * D * (1 - u) / 2.8 : 0, puerta: sm(seg(t, T.abre[i], T.abre[i] + .5)), ve: t >= ti - .2 }; }
+function mnaBusAV(i, t) { const T = mnaPorTiemposAV(), xs = MNA_AV.BUS[i], tf = T.frenos[i], ti = tf - 2.8, u = clamp((t - ti) / 2.8), D = 2600, tp = T.ramBaja + 1.45;
+  /* el primero, vacío, cierra y se va hacia la izquierda en cuanto baja Ramiro (acelerando): el abrazo queda contra la plaza y el amanecer */
+  if (i === 0 && t > tp) { const e = t - tp, a = 420; return { x: xs - .5 * a * e * e, v: a * e, puerta: 0, ve: xs - .5 * a * e * e > -3200 }; }
+  return { x: xs + D * (1 - u) * (1 - u), v: t < tf ? 2 * D * (1 - u) / 2.8 : 0, puerta: sm(seg(t, T.abre[i], T.abre[i] + .5)) * (i === 0 ? 1 - sm(seg(t, tp - .55, tp - .1)) : 1), ve: t >= ti - .2 }; }
 /* RAMIRO EN LA PLAZA: baja el último (el escalón), se para, ve a Rosa, va al banco, deja el farol y va directo a ella.
    → { x, z, y, anda, farol (lo lleva), deja (0…1: el farol del ala al banco), abraza (0…1), flip } */
 function mnaRamiroPorAV(t) { const Q = MNA_AV, T = mnaPorTiemposAV(), S = AVPOR, [dx, dz] = [Q.BUS[0] + Q.PUERTA, Q.BZ - 34], [rx, rz] = Q.ROSA, P = T.pasos;
@@ -227,11 +233,15 @@ function mnaEnRejillaAV(c, fx, fy, cell, o, fn) { cell = Math.max(1, Math.round(
    le falta a Ramiro para llegar, en cm). LAS MEDIDAS: el pan de Rosa son 19 filas de 3,2 cm (los ojos a 29 cm del suelo); Ramiro, 15 filas de
    2,6 cm (el ojo a 34): de pie, su cabeza le llega a la cara. Él, de perfil, le mete el pico junto a la mejilla; el ala (la manga beige) le cruza
    la barriga; el brazo de masa de ella le pasa por la espalda y la mano le agarra la gabardina, que se frunce. Devuelve { rosa, ramiro } (cabezas) */
+const MNA_SIL_AV = new WeakMap();
+function mnaSiluetaAV(c) { let s = MNA_SIL_AV.get(c); if (s) return s; s = mk(c.width, c.height); const g = s.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(255,214,150)'; g.fillRect(0, 0, c.width, c.height); s.foot = c.foot; MNA_SIL_AV.set(c, s); return s; }
 function mnaAbrazoAV(put_, t, x, z, u, o = {}) { const Q = MNA_AV, ap = clamp(o.aprieta ?? 0), mece = Math.sin(t * .9) * .012 * u, xm = x + Q.ABR + (o.dx ?? 0), R = { rosa: [x - 4, 56, z], ramiro: [xm + 2, 46, z - 3] };
   put_(z - .2, () => { if (z - CAM.z < 15 || typeof elencoCanvas !== 'function') return; const K = cssc(PXK), PR = ELENCO.rosa.pal, PM = ELENCO.ramiro.pal;
     const fR = { ...(o.rosaF || {}) }, cR = elencoCanvas('rosa', fR), cellR = pxCell('rosa', z), [fxR, fyR] = pxFoot(x, 0, z), oR = { rot: -(.05 + .025 * ap) * u + mece, sq: 1 - .025 * ap }, fR0 = cR.foot ?? 11;
     const fM = { spy: true, feet: true, ...(o.ramF || {}) }, cM = elencoCanvas('ramiro', fM), cellM = pxCell('ramiro', z - 3), [fxM, fyM] = pxFoot(xm, 0, z - 3), oM = { rot: (.05 + .02 * ap) * u - mece * .5, sq: 1 + .015 * ap }, fM0 = cM.foot ?? 8;
     if (typeof pxShadow === 'function') { pxShadow('rosa', x, z, 0); pxShadow('ramiro', xm, z - 3, 0); }
+    /* el contraluz dorado: el borde de los dos, del lado del sol (arriba a la derecha) */
+    const rim = clamp(o.rim ?? 0); if (rim > .01) { pxBlit(mnaSiluetaAV(cR), fxR + Math.max(1, cellR * .5), fyR - Math.max(1, cellR * .45), cellR, { ...oR, a: rim }); pxBlit(mnaSiluetaAV(cM), fxM + Math.max(1, cellM * .5), fyM - Math.max(1, cellM * .45), cellM, { ...oM, a: rim }); }
     pxBlit(cR, fxR, fyR, cellR, oR);
     pxBlit(cM, fxM, fyM, cellM, oM);
     const a = clamp((u - .45) / .55); if (a <= 0) return;
@@ -252,7 +262,7 @@ function mnaAbrazoAV(put_, t, x, z, u, o = {}) { const Q = MNA_AV, ap = clamp(o.
   return R; }
 LOAD_AV.push(['Esperando el siete de las siete…', () => { mnaGentePorAV(); }]);
 /* LA PLAZA DE LAS SIETE: los sietes, los que bajan, Rosa y Ramiro, y lo del banco. cab: las cabezas (para los bocadillos) */
-function mnaGentePlazaAV(put_, t, cab, o = {}) { const Q = MNA_AV, T = mnaPorTiemposAV(), S = AVPOR;
+function mnaGentePlazaAV(put_, t, cab, o = {}) { /* o.rim: el contraluz del abrazo */ const Q = MNA_AV, T = mnaPorTiemposAV(), S = AVPOR;
   /* LOS TRES SIETES (el siete de «Fermín, sin sustos»: naranja y crema, LÍNEA 7 · ALMAGRE ⇄ CIUDAD REJILLA), con los faros encendidos */
   if (typeof ssBus === 'function' && typeof SSX !== 'undefined' && SSX.busL) for (let i = 2; i >= 0; i--) { const B = mnaBusAV(i, t); if (!B.ve) continue; if (!mnaVeAV(B.x, 150, Q.BZ, 700)) continue;
     const luces = .55 * (1 - seg(t, T.frenos[i] + .4, T.frenos[i] + 1.6)); put_(Q.BZ, () => ssBus(t, B.x, Q.BZ, { dir: -1, door: B.puerta, v: B.v, lights: luces > .01 ? luces : 0, inside: .45 })); }
@@ -275,7 +285,7 @@ function mnaGentePlazaAV(put_, t, cab, o = {}) { const Q = MNA_AV, T = mnaPorTie
   /* ROSA y RAMIRO: hasta el abrazo, cada uno; desde el abrazo, juntos (mnaAbrazoAV) */
   const P = mnaRosaPorAV(t);
   if (Rm && Rm.abraza > 0) { const ap = Math.max(...T.aprieta.map(a => Math.sin(clamp((t - a) / 1.3) * PI))), hab = mnaHablaAV('rosa', t), habR = mnaHablaAV('ramiro', t);
-    const A = mnaAbrazoAV(put_, t, rx, rz, Rm.abraza, { aprieta: ap, dx: Rm.x - (rx + Q.ABR), lagrima: t > T.lagrima ? t - T.lagrima : null,
+    const A = mnaAbrazoAV(put_, t, rx, rz, Rm.abraza, { rim: o.rim ?? 0, aprieta: ap, dx: Rm.x - (rx + Q.ABR), lagrima: t > T.lagrima ? t - T.lagrima : null,
       rosaF: Rm.abraza > .6 ? { blink: true, ...(hab ? { talk: Math.floor(t * 8) % 2 === 0 } : {}) } : {}, ramF: Rm.abraza > .5 ? { blink: true, quack: habR && Math.floor(t * 8) % 2 === 0 } : {} });
     cab.rosa = A.rosa; cab.ramiro = A.ramiro; }
   else { const ve = t >= T.ramBaja + .5, f = { ...(P.anda ? mnaAndaAV(t, true, 0, .18) : {}), wide: ve && t < T.ramBaja + 1.4, happy: ve && t >= T.ramBaja + 1.4 && t < S.abrazo + .5, blink: blinkAt(t, 3) && !ve };
@@ -287,11 +297,14 @@ function mnaPorPlazaAV(t) { const S = AVPOR, T = mnaPorTiemposAV(), Q = MNA_AV, 
   const A = cEnc(1250, 1900, .55, -2300, -60, -900, -260), B = cEnc(1350, 1000, .62, -230, 80, -700, -220);
   const C = { cielo: tt => mnaMezAV(A, B, sm(sm(seg(tt, S.A + .2, T.frenos[0] - 1.1)))), llegan: [2150, 700, 1.05, -150, 60, -50, -130], bajan: [1180, 650, 2.6, -55, 120, 230, -85],
     cientos: [3000, 800, .62, -60, 220, -300, -650], ramiro: [1150, 660, 3.4, -40, 130, 330, -60], rosa: () => cuTP('rosa', rx, rz, 1.55, { d: 300, sy: 90 }), camina: [1260, 556, 2.9, -46, 120, 150, -70],
-    abrazo: tt => mnaMezAV(cEnc(1362, 548, 3.0, -40, 150, 140, -60), cEnc(1384, 548, 7.2, -30, 240, 390, -38), sm(seg(tt, T.abrazo - .4, T.abrazo + 8.5))) };
+    abrazo: tt => mnaMezAV(cEnc(1372, 548, 3.4, -30, 170, 230, -26), cEnc(1384, 548, 7.8, -30, 236, 400, -20), sm(seg(tt, T.abrazo - .4, T.abrazo + 8.5))) };
   const P = mnaCorteAV(t, [[S.A, 'cielo', 1], [T.frenos[0] - 1.0, 'llegan', 1.02], [T.bajan - .3, 'bajan', 1.02], [T.bajan + 2.2, 'cientos', 1.03], [T.ramBaja - .35, 'ramiro', 1.03], [T.ramBaja + 1.15, 'rosa', 1.03],
     [T.ramBaja + 2.15, 'camina', 1.0], [T.abrazo - .6, 'abrazo', 1]]);
   camSet(mnaCamAV(t, P, C)); fill('#000');
-  const cab = {}; const R = plazaSolAV(t, { sol: 'alba', reloj: 7 + (t - S.A) / 3600, luz: P.n === 'abrazo' ? .62 + .38 * sm(seg(t, T.abrazo - .2, T.abrazo + 1.8)) : P.n === 'rosa' ? .6 : 1, items: put_ => mnaGentePlazaAV(put_, t, cab) });
+  const cab = {}, abr = P.n === 'abrazo', sube = abr ? sm(seg(t, T.abrazo - .2, T.abrazo + 2.2)) : 0;
+  const R = plazaSolAV(t, { sol: 'alba', reloj: 7 + (t - S.A) / 3600, luz: abr ? .5 + .3 * sube : P.n === 'rosa' ? .6 : 1, items: put_ => mnaGentePlazaAV(put_, t, cab, { rim: abr ? .45 + .5 * sube : 0 }) });
+  /* el sol bajo, detrás de ellos: un resplandor dorado que se abre con el vals (a media resolución, una pasada) */
+  if (abr) { const [rx, rz] = MNA_AV.ROSA, c = toPx(PJ(rx + 30, -150, rz + 900)); mnaBloomAV(c[0], c[1], H * 1.05, .38 + .32 * sube); }
   /* el abrazo: el sol se abre detrás de ellos (un resplandor cálido que late una vez, despacio) */
   postFx(t, R && R.tono ? R.tono : MNA_TONO_AV.alba);
   for (const w of ['rosa', 'ramiro', 'octavo', 'copia']) if (cab[w]) POS[w] = mnaCabAV(...cab[w]);
@@ -348,7 +361,7 @@ function mnaPortonAV(t, x0, x1, h, z, u, o = {}) { if (z - CAM.z < 20) return; c
   if (k > .02) { const L = PJ((x0 + x1) / 2, 0, z - 60); if (typeof LGT === 'function') LGT(L[0], L[1], (x1 - x0) * 1.6 * s, luz.join(','), .4 * k); } }
 /* LOS BECARIOS DE LA CALLE ALMAGRE: una explanada de cajas delante del hotel (quietos, mirando a Paz; algunos se miran) y, desde que se abre
    cada puerta, los que van entrando. n: cuántos */
-const MNA_CALLE_AV = (() => { const L = []; for (let i = 0; i < 48; i++) { const fila = Math.floor(i / 8), x = (i % 8 - 3.5) * 150 + (hsh(i, 801) - .5) * 70 + (fila % 2) * 60, z = 640 + fila * 100 + (hsh(i, 802) - .5) * 30; L.push({ i, x, z }); } return L; })();
+const MNA_CALLE_AV = (() => { const L = []; [[-150, 1300], [150, 1300], [-270, 1270], [270, 1270], [-390, 1300], [390, 1300]].forEach(([x, z], k) => L.push({ i: 100 + k, x, z, frente: true })); for (let i = 0; i < 48; i++) { const fila = Math.floor(i / 8), x = (i % 8 - 3.5) * 150 + (hsh(i, 801) - .5) * 70 + (fila % 2) * 60, z = 640 + fila * 100 + (hsh(i, 802) - .5) * 30; L.push({ i, x, z }); } return L; })();
 function mnaPazAV(t) { const S = AVPOR, T = mnaPorTiemposAV(), hx = typeof HX !== 'undefined' ? HX : 11140, ZF = typeof CA !== 'undefined' ? CA.ZF : 1400, pz = ZF - 8;
   const p0 = T.puertas[0], abre = seg(t, p0, p0 + .9), aparta = sm(seg(t, p0 + .2, p0 + .8)), px = hx + 78 * aparta;
   const C = { calle: [hx - 60, 1150, .92, -170, 70, 260, -190], paz: () => cuTP('paz', hx, pz, 1.05, { d: 380, sy: 110 }), puerta: [hx, 1380, 1.7, -130, 80, 700, -130] };
@@ -359,7 +372,7 @@ function mnaPazAV(t) { const S = AVPOR, T = mnaPorTiemposAV(), hx = typeof HX !=
     for (const B of MNA_CALLE_AV) { let x = hx + B.x, z = B.z, a = 1, anda = false, dir = B.i % 2 ? -1 : 1, y = 0;
       /* desde que se abre la puerta, los de las dos primeras filas van entrando, de dos en dos */
       if (B.z < 850 && t > p0 + .3) { const te = p0 + .3 + (B.i % 16) * .24, u = seg(t, te, te + 1.4); if (u > 0) { x = lerp(x, hx + (B.i % 2 ? 30 : -30), u); z = lerp(z, pz - 4, u); a = 1 - seg(u, .85, 1); anda = u < 1; dir = Math.sign(hx - (hx + B.x)) || 1; if (a <= 0) continue; } }
-      if (!mnaVeAV(x, 40, z)) continue;
+      a *= clamp((z - CAM.z - 140) / 120); if (a <= .02 || !mnaVeAV(x, 40, z)) continue;
       if (typeof salBecarioDN === 'function') salBecarioDN(put_, t, B.i, x, z, { dir, anda: anda ? 1 : 0, paraguas: false, a, f: { happy: t >= S.calle + 1.2 && hsh(B.i, 9) < .7, wide: t >= S.calle - .2 && t < S.calle + 1.2 && hsh(B.i, 9) < .4 } });
       else mnaVecAV(put_, t, 'becario', {}, x, z, { flip: dir < 0, a }); } };
   if (typeof calleSinVecinosMO === 'function' && typeof avenida === 'function') calleSinVecinosMO(t, { sinTrafico: true, ...avenida(t, { night: 0 }), items });
