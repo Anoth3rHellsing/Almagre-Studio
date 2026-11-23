@@ -1,6 +1,6 @@
 /* =====================================================================
    ALTA VOZ · LO QUE NO SE APAGA (la canción final) Y EL CARTEL · agente G3
-   sceneFinAV (AVFIN, 1651,6–1950,3): el montaje de «Lo que no se apaga» y el cartel de fin de temporada. Cada viñeta es un plano con su
+   sceneFinAV (AVFIN, 1651,6–1950,3): el montaje de «Lo que no se apaga» y el cartel: FIN. Cada viñeta es un plano con su
    decorado de verdad y su gente; EL CORTE VA A LA MÚSICA: cada viñeta empieza en un inicio de compás (SON_AV.AVFIN.compases de C4, o la
    rejilla de respaldo: 2,4 s desde el comienzo de cada sección de la tabla de PRODUCCION.md) y nunca a mitad de frase. Los planos, sección
    a sección (los nombres de FIN_PLAN_AV):
@@ -31,9 +31,9 @@
      coda · sube: la grúa sube desde la fiesta por encima de los tejados · cielo: Almagre de noche a vista de pájaro, con sus luces.
      apaga · apagaCielo: las luces se apagan una a una… menos una · apagaCalle: la calle de la imprenta: las ventanas y las farolas se
        apagan, menos la de Piloto · sola: la farola de Piloto, sola en la noche, con su corazón azul.
-     cartel · la plaza a oscuras, la farola de Piloto encendida delante del bar y el neón: RAMIRO LAGOS VOLVERÁ, letra a letra, y «(con
-       alma)»; abajo, ALTA VOZ · ALMAGRE STUDIOS y FIN DE LA SEGUNDA TEMPORADA.
-   USA (con guarda y con respaldo): de C4, SON_AV.AVFIN (las secciones, compases, golpes; y si las publica, zumbido/neon/sub/temporada del
+     cartel · la plaza a oscuras, la farola de Piloto encendida delante del bar y el neón, que dice solo FIN, letra a letra; la cámara se
+       aleja hasta la farola y funde. (Antes decía RAMIRO LAGOS VOLVERÁ: el director lo quitó. Todo lo bueno tiene su final.)
+   USA (con guarda y con respaldo): de C4, SON_AV.AVFIN (las secciones, compases, golpes; y si las publica, zumbido/neon/parpadeos del
      cartel) · de G1, calleImprentaAV si la publica (si no, drawCalleMO de «De molde» con los rótulos de los bajos pintados aquí) · de K,
      baronLanzaAV · de D1/D2, manHazAV y PLA_NIEBLA_AV · de películas anteriores: plazaMQ, barHoraMQ, barNeonMQ, BAR_MQ, terrazaCV (CVV),
      cocinaCV, drawRibera, cabinaPlazaMO, drawRJ, bocinaMarquesinaAV, charcoPx, avionPapel, drawPlaya, drawCalleMO, farola3D, conoLuz,
@@ -745,31 +745,25 @@ function finSolaAV(t, P) { const [fx, fz] = FIN_AV.FAROLA; finCamAV(P, [fx + 60,
   if (c) finGlowAV(c[0], c[1], H * .5, '255,200,140', .18 + .04 * Math.sin(t * 2.2) + .12 * late); finCorazonAV(t, fx, 380, fz, 1 + .5 * late);
   postFx(t, { tone: [206, 210, 244], vig: .72 }); fadeTo('#000', sm(finSegAV(t, P.b - 1.3, P.b - .05))); }
 
-/* ---------- CARTEL · RAMIRO LAGOS VOLVERÁ (con alma) · FIN DE LA SEGUNDA TEMPORADA ---------- */
-const FIN_CARTEL_AV = { TIT: 'RAMIRO LAGOS VOLVERÁ', SUB: '(con alma)', PIE: 'ALTA VOZ', ESTUDIO: 'ALMAGRE STUDIOS', FIN: 'FIN DE LA SEGUNDA TEMPORADA',
+/* ---------- CARTEL · FIN: el neón del bar dice solo eso; delante, la farola de Piloto, encendida ----------
+   (nota del director: sin «volverá» ni «por ahora»: todo lo bueno tiene su final) */
+const FIN_CARTEL_AV = { TIT: 'FIN',
   NEON: [2354, 2254, 4.9, -318, 0, 1794, -200], FACHADA: [2292, 2254, 2.0, -256, -30, 1690, -170] };
 let FIN_CT_AV = null;
-function finCartelTiemposAV() { if (FIN_CT_AV) return FIN_CT_AV; const A = finSeccionesAV().cartel[0], r2 = finR2AV, n = FIN_CARTEL_AV.TIT.replace(/ /g, '').length, m = FIN_CARTEL_AV.SUB.replace(/ /g, '').length, zum = finSonAV('zumbido', r2(A + .8));
+/* las tres letras prenden despacio (SON_AV.AVFIN.neon, de C4; si no, una cada 0,9 s desde el zumbido) */
+function finCartelTiemposAV() { if (FIN_CT_AV) return FIN_CT_AV; const A = finSeccionesAV().cartel[0], r2 = finR2AV, n = FIN_CARTEL_AV.TIT.length, zum = finSonAV('zumbido', r2(A + .8));
   const ok = (v, len) => Array.isArray(v) && v.length >= len && v.every(Number.isFinite) ? v : null;
-  const neon = ok(finSonAV('neon', null), n) || Array.from({ length: n }, (_, i) => r2(zum + .5 + i * .2)), sub = ok(finSonAV('sub', null), m) || Array.from({ length: m }, (_, i) => r2(neon[n - 1] + .9 + i * .09));
-  const temporada = finSonAV('temporada', r2(sub[m - 1] + 2.4)); return FIN_CT_AV = { zum, neon, sub, rotulo: r2(sub[m - 1] + .6), temporada: typeof temporada === 'number' ? temporada : r2(sub[m - 1] + 2.4) }; }
-function finRotuloAV(t, T) { const u = clamp((t - T.rotulo) / .8); if (u <= 0) return; const k = H / 1000, fin = sm(clamp((t - T.temporada) / .7)), Q = FIN_CARTEL_AV;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  const y0 = H * .855 - 44 * k * fin, alto = 112 * k + 92 * k * fin; ctx.globalAlpha = u * .96; ctx.fillStyle = 'rgba(6,4,10,.7)'; ctx.fillRect(W * .5 - 430 * k, y0 - 64 * k, 860 * k, alto + 8 * k);
-  ctx.fillStyle = 'rgb(255,214,206)'; ctx.font = `${54 * k}px "Bebas Neue", sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${6 * k}px`; ctx.fillText(Q.PIE, W * .5, y0); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  ctx.fillStyle = 'rgb(214,150,150)'; ctx.font = `${26 * k}px "Bebas Neue", sans-serif`; ctx.fillText(Q.ESTUDIO, W * .5, y0 + 34 * k);
-  if (fin > 0) { ctx.globalAlpha = u * fin; ctx.fillStyle = 'rgba(255,214,206,.55)'; ctx.fillRect(W * .5 - 170 * k * fin, y0 + 54 * k, 340 * k * fin, Math.max(1, 1.8 * k));
-    ctx.fillStyle = 'rgb(255,236,214)'; ctx.font = `${50 * k}px "Bebas Neue", sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${5 * k}px`; ctx.fillText(Q.FIN, W * .5 + 2.5 * k, y0 + 112 * k); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; }
-  ctx.restore(); T0(); }
-function finCartelAV(t, P) { const T = finCartelTiemposAV(), Q = FIN_CARTEL_AV, C = typeof BAR_MQ !== 'undefined' ? BAR_MQ.casa : { x: FIN_AV.CASA[0], z: FIN_AV.CASA[1] }, [px, pz] = FIN_AV.FAROLA_BAR;
-  const tVa = T.sub[0] + .2, tLlega = Math.min(AVFIN.END - 2.6, T.temporada + .2), v = sm(finSegAV(t, tVa, tLlega)), e = finSegAV(t, P.a, tVa);
+  const neon = ok(finSonAV('neon', null), n) || Array.from({ length: n }, (_, i) => r2(zum + .9 + i * .9));
+  return FIN_CT_AV = { zum, neon, fin: neon[n - 1] }; }
+/* de cerca, FIN solo; cuando prende la N, la cámara se aleja despacio hasta la fachada con la farola de Piloto delante, se queda y funde */
+function finCartelAV(t, P) { const T = finCartelTiemposAV(), Q = FIN_CARTEL_AV, [px, pz] = FIN_AV.FAROLA_BAR;
+  const tVa = T.fin + 1.2, tLlega = Math.max(tVa + 2, AVFIN.END - 4.5), v = sm(finSegAV(t, tVa, tLlega)), e = finSegAV(t, P.a, tVa);
   const A = Q.NEON.map((x, i) => i === 2 ? x * lerp(1, 1.04, e) : x); camSet(finMezAV(finEncAV(A), finEncAV(Q.FACHADA), v)); fill('#000');
-  const par = finSonAV('parpadeos', null), lo = { estado: 'neon', texto: Q.TIT, neon: T.neon, sub: Q.SUB, subNeon: T.sub, zumba: 1, parpadeo: T.temporada, ...(Array.isArray(par) ? { chispa: par } : {}) };
+  const par = finSonAV('parpadeos', null), lo = { estado: 'neon', texto: Q.TIT, neon: T.neon, zumba: 1, ...(Array.isArray(par) ? { chispa: par } : {}) };
   finPlazaAV(t, { hora: 22, luz: FIN_LUZ_AV.apagada, local: lo, items: put_ => put_(pz, () => finFarolaPilotoAV(t, px, pz, { k: 1, h: 300 })) });
-  if (typeof carSubBrillaMQ === 'function') carSubBrillaMQ(t, lo);
   const c = finPxAV(px, 320, pz); if (c) finGlowAV(c[0], c[1], H * .3, '255,200,140', .14); finCorazonAV(t, px, 320, pz, 1);
   postFx(t, typeof tonoPlazaMQ === 'function' ? { ...tonoPlazaMQ(22), vig: .62 } : { tone: [236, 234, 255], vig: .6 });
-  finRotuloAV(t, T); fadeTo('#000', 1 - finSegAV(t, P.a, P.a + .5)); fadeTo('#000', sm(finSegAV(t, AVFIN.END - 1.6, AVFIN.END - .05))); }
+  fadeTo('#000', 1 - finSegAV(t, P.a, P.a + .5)); fadeTo('#000', sm(finSegAV(t, AVFIN.END - 1.6, AVFIN.END - .05))); }
 
 /* =====================================================================
    LA ESCENA

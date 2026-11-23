@@ -73,8 +73,8 @@
      [t…] (todos los tiempos) · golpes [t…] (LOS ACENTOS GRANDES: 1782 el primero = la farola; 1812, 1842, los dos «MI» del mantra (1864,8 y 1876,2), 1880) ·
      manos (el acorde que resuelve) · farola (= 1782) · tics [t…] (el reloj del bar, que se va en la intro) · piloto [3] (el motivo de Piloto en caja: al
      cerrar los dos estribillos y al apagarse) · apagan [[t, capa]…] (cada capa que se va: LAS LUCES QUE SE APAGAN UNA A UNA; la de Piloto no está) · ultimo
-     (el último acorde) · parpadeos [3] (el neón que duda) · zumbido (el neón prende: el transformador y su zumbido, que se queda) · neon [18] (cada letra de
-     RAMIRO LAGOS VOLVERÁ que se enciende) · sub [9] (las de «(con alma)») · temporada (FIN DE LA SEGUNDA TEMPORADA) · crepita [de, a] (el crepitar de la
+     (el último acorde) · parpadeos [3] (el neón que duda) · zumbido (el neón prende: el transformador y su zumbido, que se queda) · neon [3] (cada letra de
+     FIN que se enciende, una cada 0,9 s) · sub [] (ya no hay segunda línea) · crepita [de, a] (el crepitar de la
      farola de Piloto, que no se apaga) · fin.
    ===================================================================== */
 /* ---------- LA REJILLA DE LA CANCIÓN: las secciones de la tabla, cada una con sus compases. Los segundos cuadran exactos: dentro de una sección los
@@ -169,7 +169,7 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
     piloto: [r2(ts('estribillo1', 28.5)), r2(ts('estribillo2', 28.5)), r2(ts('apaga', 21))],
     apagan: [[r2(A[0].t), 'guitarra'], [r2(A[0].t), 'voz'], [r2(A[1].t), 'bajo'], [r2(A[2].t), 'organo'], [r2(A[3].t), 'cuerdas'], [r2(A[4].t), 'coro'], [r2(A[5].t), 'pulso'], [r2(A[6].t), 'piano']],
     ultimo: r2(A[6].t), parpadeos: mas(AVFIN.cartel, [.3, .48, .6]), zumbido: r2(AVFIN.cartel + .8), crepita: [r2(AVFIN.apaga), r2(AVFIN.END)], fin: AVFIN.END };
-  AVFIN_.neon = cada(r2(AVFIN_.zumbido + .5), 18, .2); AVFIN_.sub = cada(r2(AVFIN_.neon[17] + .9), 9, .09); AVFIN_.temporada = r2(AVFIN_.sub[8] + 2.4);
+  AVFIN_.neon = cada(r2(AVFIN_.zumbido + .9), 3, .9); AVFIN_.sub = [];   /* el cartel dice solo FIN: tres letras, despacio */
   return { AVPOR: AVPOR_, AVIMP: AVIMP_, AVBAR: AVBAR_, AVFIN: AVFIN_ }; })());
 /* LA MEZCLA DE LA CANCIÓN: base (lo de cada capa en lo grande) y, por sección, lo que se mueve (el piano y la voz llevan las secciones solas y se apartan cuando
    entra la banda; las cuerdas y el órgano se oyen cuando son lo que se suma). LA CANCIÓN NO VA EN LA VENTANA DE −14 A −16 DE LOS DIÁLOGOS (lo pidió el director):
@@ -510,7 +510,7 @@ function musFinAV4(E, at) { const X = SON_AV.AVFIN, F = AVFIN;
   /* la farola de Piloto, que no se apaga: su crepitar desde que se apagan las capas hasta el final */
   for (let t = X.crepita[0], k = 0; t < X.crepita[1] - .3; k++) { const tt = t, u = clamp((tt - X.crepita[0]) / 20); at(tt, x => crepitaAV(x, (.15 + .3 * u) * (.6 + .4 * hsh(k, 841)), k + 1600)); t += .16 + .5 * hsh(k, 843); }
   /* el cartel: el neón que duda y prende */
-  X.parpadeos.forEach(t => at(t, x => neonAV4(x, .7))); at(X.zumbido, x => neonAV4(x, 1, true)); X.neon.forEach((t, k) => at(t, x => neonLetraAV4(x, .7, k))); X.sub.forEach((t, k) => at(t, x => neonLetraAV4(x, .4, k + 40))); }
+  X.parpadeos.forEach(t => at(t, x => neonAV4(x, .7))); at(X.zumbido, x => neonAV4(x, 1, true)); X.neon.forEach((t, k) => at(t, x => neonLetraAV4(x, 1, k))); X.sub.forEach((t, k) => at(t, x => neonLetraAV4(x, .4, k + 40))); }
 /* ===================================================================== LOS GANCHOS ===================================================================== */
 function eventos4AV(E, at) { const parte = (n, fn) => { try { fn(E, at); } catch (e) { console.warn('música · ' + n, e); } };
   parte('AVPOR', musPorAV4); parte('AVIMP', musImpAV4); parte('AVBAR', musBarAV4); parte('AVFIN', musFinAV4); }
@@ -526,5 +526,5 @@ function lechos4AV(t, n, P) { if (t < AVPOR.A - .5) return; const S = SON_AV, L 
   if (MUS_AV.duckA) MUS_AV.duckA.gain.setTargetAtTime(mudo ? 0 : ha ? AGACHE_AMB_AV : 1, n, mudo ? .02 : ha ? .1 : .4);
   if (MUS_AV.duck && !mudo) { const sigue = !ha && hablaAV(t - .5, .6); if (sigue) MUS_AV.duck.gain.setTargetAtTime(AGACHE_AV[P] ?? AGACHE_AV.def, n, .09); }
   const X = S.AVPOR; if (P === 'plazaAlba') bedSet('horno', t > X.horno - .5 && t < AVPOR.paz ? .0025 : 0, n, .3);
-  const F = S.AVFIN; if (P === 'cartel4' || (t >= AVFIN.cartel && t < AVFIN.END)) { const u = t < F.zumbido ? 0 : t < F.neon[17] ? .6 : 1; bedSet('zumbido', .0032 * u, n, .12); bedSet('barraLuz', .0005 * u, n, .2); } }
+  const F = S.AVFIN; if (P === 'cartel4' || (t >= AVFIN.cartel && t < AVFIN.END)) { const u = t < F.zumbido ? 0 : t < F.neon[F.neon.length - 1] ? .6 : 1; bedSet('zumbido', .0032 * u, n, .12); bedSet('barraLuz', .0005 * u, n, .2); } }
 GANCHOS_AV.eventos.push(['epílogo', eventos4AV]); GANCHOS_AV.init.push(arranque4AV); GANCHOS_AV.lechos.push(lechos4AV);

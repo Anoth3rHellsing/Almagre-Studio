@@ -315,7 +315,7 @@ En este bloque no hay kit compartido: cada uno hace sus piezas en su archivo, co
 | `climax` | 1842 | 1880 | Todo a la vez, el estribillo final | La plaza de noche con todos |
 | `coda` | 1880 | 1902,28 | El coro sostiene | La cámara sube sobre Almagre de noche, con sus luces |
 | `apaga` | 1902,28 | 1934,28 | Las capas se van; vuelve el piano solo; último acorde y la cola de la sala | Las luces se apagan una a una… **menos la farola de Piloto**, que sigue encendida |
-| `cartel` | 1934,28 | 1950,28 | Silencio; el zumbido del neón y el crepitar de Piloto | RAMIRO LAGOS VOLVERÁ *(con alma)* · FIN DE LA SEGUNDA TEMPORADA |
+| `cartel` | 1934,28 | 1950,28 | Silencio; el zumbido del neón y el crepitar de Piloto | FIN (el neón, letra a letra; antes RAMIRO LAGOS VOLVERÁ, quitado por el director) |
 
 **«Lo que no se apaga» (C4).**
 - Una balada de piano que crece hasta la catarsis.
@@ -348,7 +348,7 @@ En este bloque no hay kit compartido: cada uno hace sus piezas en su archivo, co
   - Cada viñeta es un plano con su decorado de verdad (búscalo en las películas anteriores), no un dibujo plano.
   - El corte va a la música: las viñetas cambian en los compases que publica C4 (`SON_AV.AVFIN.compases`), nunca a mitad de frase.
   - Si un bocadillo mudo ayuda (una palabra, el icono del personaje), puedes pintarlo con su familia de `BOCADILLOS`, sin sonido.
-  - El cartel en neón, como los de las películas anteriores: RAMIRO LAGOS VOLVERÁ *(con alma)* · FIN DE LA SEGUNDA TEMPORADA. Busca cómo se hizo antes.
+  - El cartel en neón, como los de las películas anteriores. (Al final dice solo FIN: el director quitó «RAMIRO LAGOS VOLVERÁ».)
 
 ### C4 · lo que publica
 - `SON_AV.AVPOR`: `sietes`, `frenos`, `bajan`, `abrazo` (la música entra en el abrazo: el vals de Rosa y Ramiro, `valsNC`), `horno` (Piloto vuelve: su crepitar), `puertas` [t…], `tijeras`, `sello`.

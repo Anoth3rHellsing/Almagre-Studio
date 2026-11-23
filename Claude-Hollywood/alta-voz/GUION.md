@@ -1,6 +1,6 @@
 # Alta voz · guion
 
-**La película que cierra la segunda temporada de *Ramiro Lagos* (Ramiro 21).** Sustituye a *Dr. No Consta*, que se queda como borrador y no se publica. Unos 46 minutos de película y 5 de canción final.
+**La película que cierra la segunda temporada de *Ramiro Lagos* (Ramiro 21), y con ella la serie.** Sustituye a *Dr. No Consta*, que se queda como borrador y no se publica. Unos 46 minutos de película y 5 de canción final.
 
 **Título.** Es una parodia de *Alta tensión*, el título en España de una de las de espías. En Rejilla, el altavoz es la voz que manda. En Almagre, cada uno tiene la suya y la dice en voz alta. Es también la película que estrena los bocadillos con carácter: por primera vez, cada personaje habla con su propia voz en pantalla.
 
@@ -697,9 +697,7 @@ Ramiro casi sonríe. Tequila mira el reloj del bar, que lleva toda la serie para
 - Piloto enciende la primera farola de la calle de la imprenta;
 - la plaza, de noche, con todos.
 
-Cartel en neón:
-- **RAMIRO LAGOS VOLVERÁ** *(con alma)*
-- **FIN DE LA SEGUNDA TEMPORADA**
+Cartel: el neón del bar dice solo **FIN**, letra a letra, con la farola de Piloto encendida delante. Sin «volverá» y sin «por ahora»: todo lo bueno tiene su final.
 
 ---
 
@@ -763,4 +761,5 @@ Es la primera película con el nuevo estándar de diálogo: cada personaje tiene
 - **Plantilla:** las láminas de plástico de las ventanas se rasgan y caen al saltar las esquinas. La pelea tiene planos cortos de Ramiro y tres insertos de los becarios: la carpeta de Blas, el paraguas que se abre y la caja de Alba.
 - **Por la mañana:** el siete vacío se va en cuanto baja Ramiro, y el abrazo queda a contraluz, con la plaza al amanecer detrás.
 - **Las diez y uno:** las lamas del bar están subidas (sin rayas de luz): ya no llueve en la ventana.
+- **El cartel** (nota del director al ver la película entera): se quita «RAMIRO LAGOS VOLVERÁ (con alma)» y «FIN DE LA SEGUNDA TEMPORADA». La serie se queda en pausa, sin saber si vuelve, así que el neón dice solo FIN. «Todo lo bueno tiene su final. Es lo que diría Ramiro.»
 - **La canción:** crece de −20 a −13 LUFS; antes del golpe de 1782 hay un respiro en el que solo queda la voz. El clímax es una sucesión de planos medios, uno por compás, y el vals de Ramiro y Rosa se baila de verdad.

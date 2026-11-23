@@ -404,7 +404,7 @@ SCENES = [
  # AVFIN · la canción final, «Lo que no se apaga» (≈ 4:45), y el cartel. Montaje por capas: montaje1 (becarios con su primera nómina; la Copia
  #   de ronda con Lina; el Barón seca a un patito que no lo miraba; Niebla suena con niebla de verdad) · terraza (Fermín y Lina) · subida
  #   (Rejilla vacía, al sol, con un avión de papel en un charco; Piloto enciende la primera farola de la calle de la imprenta; la plaza de
- #   noche con todos) · apaga (las capas se van) · cartel (RAMIRO LAGOS VOLVERÁ (con alma) · FIN DE LA SEGUNDA TEMPORADA)
+ #   noche con todos) · apaga (las capas se van) · cartel (el neón dice solo FIN)
  ('AVFIN', .4, [P(4.0, 'cancion'), P(88.0, 'montaje1'),
    L('fermin', 'Hola, Lina.', 'bajito', H, k='hola'),
    L('linaI', '...Hola, Fermín.', 'bajito', {'blush': True}, k='hola2', hold=1.2), P(4.0, 'manos'), P(150.0, 'subida'), P(32.0, 'apaga'), P(16.0, 'cartel')]),
