@@ -329,7 +329,7 @@ function finPatitoAV(put_, t, x, z, o = {}) { const f = { chick: true, wet: !!o.
 function finBaronAV(t, P, cerca) { const [bx, bz] = FIN_AV.POSTE, T = finBaronTiemposAV(P), px = lerp(bx + 300, bx + 16, sm(finSegAV(t, T.a + .2, T.llega))), pz = bz + 20, anda = t < T.llega;
   const sopla = t >= T.sensor && t < T.fin, fu = sopla ? .42 * sm(finSegAV(t, T.sensor, T.sensor + .3)) * (1 - sm(finSegAV(t, T.fin - .5, T.fin))) : 0, seco = sm(finSegAV(t, T.sensor + .4, T.fin - .3)), vuelve = t > T.fin + .2;
   if (!cerca) finCamAV(P, [bx + 60, bz, 3.0, -110, 60, bz - 420, -100], [bx + 40, bz, 3.3, -110, 60, bz - 400, -96]);
-  else finCamAV(P, [bx + 12, bz + 20, 3.0, -104, 10, bz - 360, -96], [bx + 14, bz + 20, 3.25, -104, 10, bz - 350, -96]);
+  else finCamAV(P, [bx + 12, bz + 20, 3.0, -130, 10, bz - 360, -112], [bx + 14, bz + 20, 3.2, -130, 10, bz - 350, -112]);
   fill('#000');
   finPlazaAV(t, { hora: 11, reloj: 11, luz: FIN_LUZ_AV.manana, items: put_ => {
     if (typeof baronLanzaAV === 'function') baronLanzaAV(put_, t, bx, bz, { t0: T.sensor, fuerza: fu, hacia: [px, 14, pz], f: { happy: vuelve || seco > .5, blow: sopla, wide: sopla && seco < .3 } });
@@ -460,7 +460,7 @@ function finSolAV(t, a = 1, x = .85) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 
   finGlowAV(W * x, -H * .05, H * .9, '255,236,190', .45 * a); finVeloAV('255,214,160', .08 * a, 'screen'); finHazAV(t, 1.1 * a, x - .25, -.42); }
 const finRJAV = (t, o) => { if (typeof drawRJ === 'function') drawRJ(t, { night: 0, power: 0, wet: o.wet ?? .35, rain: 0, cars: false, walkers: false, bill2: 'no', items: o.items }); else fill('#a8acb4'); };
 function finRejillaAV(t, P) { const M = typeof CIE_RJ_AV !== 'undefined' ? CIE_RJ_AV.MQ : [-600, 600];
-  finCamAV(P, [200, 900, .9, -250, 40, -200, -180], [-60, 900, .98, -240, 40, -180, -176], false); fill('#000');
+  finCamAV(P, [700, 900, 1.05, -230, 40, -100, -170], [-460, 900, 1.15, -236, 40, -60, -174], false); fill('#000');
   finRJAV(t, { wet: .4, items: put_ => { let R = null; put_(M[1] + 30, () => { if (typeof bocinaMarquesinaAV === 'function') R = bocinaMarquesinaAV(t, M[0], 0, M[1], { luz: 0, marca: false, k: 1 }); });
     put_(M[1] - 40, () => { finPalomaAV(t, M[0] + 60, 248, M[1] - 40, 1); }); for (let i = 0; i < 3; i++) put_(700 + i * 20, () => finPalomaAV(t, 300 + i * 70 + Math.sin(t * .4 + i) * 20, 0, 700 + i * 20, i)); } });
   finSolAV(t, 1); postFx(t, { tone: [255, 246, 228], vig: .42 }); }
@@ -592,7 +592,7 @@ function finGuirnaldasAV(put_, t, k = 1) { const cols = ['255,214,140', '255,150
 const FIN_TODOS_AV = [['rosa', {}, 40, 600, { flip: true }], ['ramiro', { spy: true, feet: true }, -40, 600, {}], ['linaI', { blush: true }, -300, 640, { flip: false }], ['fermin', { blush: true }, -240, 646, { flip: true }],
   ['teo', {}, 260, 660, { flip: true }], ['valeria', { love: true }, 330, 672, { flip: true }], ['pipa', {}, 560, 700, {}], ['clemencia', {}, 640, 720, { flip: true }], ['prospero', { sash: true }, 760, 740, { flip: true }],
   ['beige', { party: true }, -900, 860, {}], ['tarifa', {}, -760, 880, {}], ['duplex', {}, -610, 870, {}], ['botones', { lit: 'all' }, -470, 880, {}], ['caudal', {}, -330, 890, {}], ['tempano', {}, -1060, 870, {}],
-  ['capitan', {}, -1220, 900, { k: 1.2 }], ['clavija', {}, -1380, 900, {}], ['paz', {}, -1200, 800, {}], ['rey', {}, -1170, 800, { y: 62 }], ['lola', { phones: true }, -1440, 780, {}], ['tito', {}, 1000, 760, { flip: true }],
+  ['capitan', {}, -1220, 900, { k: 1.2 }], ['clavija', {}, -1380, 900, {}], ['paz', {}, -1190, 930, {}], ['rey', {}, -1160, 930, { y: 62 }], ['lola', { phones: true }, -1460, 940, {}], ['tito', {}, 1000, 760, { flip: true }],
   ['hortensia', {}, 1110, 820, { flip: true }], ['hermanaAV', {}, 880, 640, { flip: true }], ['patitoKF', { chick: true }, 840, 620, {}], ['patitoKF', { chick: true }, 812, 628, {}], ['patitoKF', { chick: true }, 786, 616, {}],
   ['blas', { nombre: true }, 1250, 640, { flip: true }], ['b48', { lazo: true, sinCorbata: true }, 1320, 650, { flip: true }], ['titular', {}, 1480, 700, { flip: true }], ['portada', {}, 1560, 710, { flip: true }], ['cicero', {}, 1650, 740, { flip: true }],
   ['severino', {}, -130, 780, { y: 50 }], ['tetera', {}, 470, 860, {}], ['anselmo', {}, -560, 700, {}]];
@@ -608,7 +608,7 @@ function finTodosAV(put_, t, o = {}) { const vals = o.vals ?? true;
   if (typeof becariosDN === 'function' && o.becarios !== false) becariosDN(put_, t, { filas: [{ x0: -1700, x1: 1700, z: 1250, n: 40, capas: 3, dcapa: [30, 0, 60], jit: 30 }], estado: o.lanzan ? 'lanzan+vida' : 'alegres+vida', mira: [0, 700], semilla: 81, lote: true, ...(o.aviones ? { aviones: o.aviones } : {}) }); }
 function finNocheAV(t, P, plano) { const items = (put_, tt) => { finGuirnaldasAV(put_, t, 1); finTodosAV(put_, t, plano === 'aviones' ? { lanzan: true, aviones: { t0: P.a + .6, n: 240, lanza: 3, semilla: 5 } } : {});
     if (plano === 'aviones' && typeof avionesDN === 'function') avionesDN(t, P.a + .6, { put_, becarios: { filas: [{ x0: -1700, x1: 1700, z: 1250, n: 40, capas: 3, dcapa: [30, 0, 60], jit: 30 }], semilla: 81 }, n: 240, hacia: [0, 520, 800], radio: 620, lanza: 3, vuelo: 2.4, fin: 'vuelan', rosa: .18, semilla: 5, k: 1.8 }); };
-  if (plano === 'villanos') camSet(finEncAV([lerp(-1300, -260, sm(P.u)), 880, 2.7, -80, 40, 640, -96]));
+  if (plano === 'villanos') camSet(finEncAV([lerp(-1300, -300, sm(P.u)), 890, 2.5, -86, 30, 730, -110]));
   else if (plano === 'baile') finCamAV(P, [0, 600, 5.2, -40, 30, 300, -56], [0, 600, 5.9, -40, 30, 316, -54]);
   else if (plano === 'aviones') finCamAV(P, [0, 900, 1.0, -330, 60, -160, -80], [0, 900, .9, -380, 60, -240, -70]);
   else finCamAV(P, [0, 940, .78, -260, 40, -560, -360], [0, 820, 1.5, -90, 50, 140, -120]);
@@ -652,7 +652,7 @@ function finApagaCalleAV(t, P) { const N = finNegrasAV(P.a + .4, P.b - .6), ap =
   const cuando = [ap[0] ?? N[2] ?? P.a + 1.5, N[Math.floor(N.length * .45)] ?? P.a + 3.5, ap[1] ?? N[N.length - 3] ?? P.a + 6], fl = { 2400: cuando[0], '-2400': cuando[1], 1000: cuando[2] };
   const k = x => { const t0 = fl[x] ?? fl[String(x)]; if (t0 == null || t < t0) return 1; const e = t - t0; return e < .3 ? [.4, 1, .2, .7, 0, 0][Math.min(5, Math.floor(e / .05))] : 0; };
   const litP = .5 * (1 - N.filter(v => v <= t).length / Math.max(1, N.length)), osc = sm(finSegAV(t, P.a + .5, P.b - .4)), [fx, fz] = FIN_AV.FAROLA;
-  finCamAV(P, [-700, 1300, .56, -330, 60, -200, -200], [-700, 1300, .5, -360, 60, -300, -210]); fill('#000');
+  finCamAV(P, [-700, 1300, .44, -380, 80, -200, -200], [-700, 1300, .4, -400, 80, -300, -210]); fill('#000');
   finCalleAV(t, { night: 1, farolas: k, litP, rotulos: i => t < cuando[Math.min(2, i)] ? 1 : 0, piloto: { k: 1 } });
   /* todo se va a oscuro… menos la farola de Piloto, que se vuelve a pintar encima con su luz */
   finVeloAV('8,10,30', .55 * osc, 'multiply'); const c = finPxAV(fx, 382, fz); if (c) { finGlowAV(c[0], c[1], H * .45, '255,200,140', .1 + .14 * osc); finGlowAV(c[0], PJ(0, 0, fz)[1] * U + H / 2, H * .25, '255,190,130', .08 * osc); } finCorazonAV(t, fx, 380, fz, 1 + .5 * finLatidoAV(t));
@@ -687,7 +687,7 @@ function finCartelAV(t, P) { const T = finCartelTiemposAV(), Q = FIN_CARTEL_AV, 
   if (typeof carSubBrillaMQ === 'function') carSubBrillaMQ(t, lo);
   const c = finPxAV(px, 320, pz); if (c) finGlowAV(c[0], c[1], H * .3, '255,200,140', .14); finCorazonAV(t, px, 320, pz, 1);
   postFx(t, typeof tonoPlazaMQ === 'function' ? { ...tonoPlazaMQ(22), vig: .62 } : { tone: [236, 234, 255], vig: .6 });
-  finRotuloAV(t, T); fadeTo('#000', 1 - finSegAV(t, P.a, P.a + .5)); }
+  finRotuloAV(t, T); fadeTo('#000', 1 - finSegAV(t, P.a, P.a + .5)); fadeTo('#000', sm(finSegAV(t, AVFIN.END - 1.6, AVFIN.END - .05))); }
 
 /* =====================================================================
    LA ESCENA
