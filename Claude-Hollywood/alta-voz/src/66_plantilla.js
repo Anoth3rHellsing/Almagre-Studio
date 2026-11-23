@@ -494,7 +494,8 @@ function pltCamAV(t, n, u, tw) { const S = AVPLA, T = pltTiemposAV(), X = PLT_AV
     case 'linaRosa': case 'recuerdo': { const Lp = pltLinaPosAV(tw); return E(Lp.x + 10, Lp.z, n === 'recuerdo' ? 5.4 : 4.2, -62, 20, Lp.z - 400, -236); }
     case 'ventana': return E(40, 1420, 2.4, -450, 30, 1420 - 640, -470);
     case 'afirma': return E(96, 1466, 6.8, -436, 24, 1466 - 260, -440);
-    case 'crec': return E(0, 1500, 1.25, -570, 10, 1500 - 1000, -560);
+    case 'crec': { const Cr = pltCrecsAV().slice().sort((a, b) => a[0] - b[0]).slice(0, 4), mx = Cr.length ? Cr.reduce((s_, c) => s_ + c[1] - 100, 0) / Cr.length : 0, mh = Cr.length ? Cr.reduce((s_, c) => s_ + c[2] - 130, 0) / Cr.length : 570;
+      return E(clamp(mx, -560, 560), 1500, 1.15, -mh, 10, 1500 - 1100, -mh + 10); }
     case 'crec2': return E(0, 1500, .56, -700, -10, -380, -420);
     case 'lluvia': return E(-180, 700, .82, -260, 120, -460, -150);
     case 'chof': return E(Hp[0] - 10, Hp[1], 2.5, -40, 80, Hp[1] - 330, -52);
@@ -527,7 +528,7 @@ function pltLucesAV(t, tw, n) { const S = AVPLA, T = pltTiemposAV(), Hp = pltCer
   for (const x of [-700, 0, 700]) L.push([x, 130, 1420, 460, .35 + .3 * reb, '210,220,245']);
   const VN = typeof sit2VbVentanasDN === 'function' ? sit2VbVentanasDN() : []; for (const v of VN) L.push([(v[0] + v[1]) / 2, (v[2] + v[3]) / 2, 1494, 250, .3 + .25 * reb + .7 * rayo, '170,190,235']);
   { const Lp = pltLinaPosAV(tw); L.push([Lp.x - 15, 40, Lp.z, 330, .55 + .05 * Math.sin(t * 13), '255,186,110']); }
-  { const v = typeof kitVozAV === 'function' ? kitVozAV(t) : 0; if (v > .02) L.push([X.BOCINA[0], X.BOCINA[1], X.BOCINA[2] - 4, 150, .7 * v, '255,70,60'], [X.BOCINA[0], X.BOCINA[1] - 40, X.BOCINA[2] - 30, 420, .18, '200,210,240']); }
+  { const v = typeof kitVozAV === 'function' ? kitVozAV(t) : 0; if (v > .02) L.push([X.BOCINA[0], X.BOCINA[1], X.BOCINA[2] - 4, 46, .8 * v, '255,70,60']); if (n === 'bocina') L.push([X.BOCINA[0] + 60, X.BOCINA[1] + 80, X.BOCINA[2] - 60, 360, .42, '196,206,236']); }
   if (pel > .02) L.push([-560, 60, 480, 560, .5 * pel, '250,240,220'], [-40, 60, 520, 560, .4 * pel, '250,240,220']);
   /* quien habla en las pasarelas, un poco más iluminado */
   for (const [k, q] of [['p445', X.BLAS], ['tambien', X.BLAS], ['igual', X.ALBA], ['aviones', X.HABLA.aviones], ['despacio', X.HABLA.despacio], ['mar', X.HABLA.mar], ['torrija', X.BLAS]]) { const a = pltVenAV(t, S[k] - .4, (S[k + 'E'] ?? S[k] + 2) + .6, .3, .5); if (a > .01) L.push([q[0], q[1] + 40, q[2] - 20, 190, .55 * a, '255,240,222']); }
@@ -560,7 +561,7 @@ function scenePlantillaAV(t) { if (typeof T_TP !== 'undefined') T_TP = t; if (ty
   /* ¡CREC!: cada esquina que salta */
   for (const [tc, x1, h1] of pltCrecsAV()) pltOnoAV('¡CREC!', tw, tc, x1 - 20, h1 + 10, 1480, { col: '#eef4ff', k: 1.35, dur: .75 });
   const Lz = pltLucesAV(t, tw, n); pltLuzAV(Lz.base, Lz.L);
-  if (t >= T.a0 - .5 && PLT_X_AV.PE && typeof peleaFxDN === 'function') peleaFxDN(tw, PLT_X_AV.PE, { k: ['combo', 'gags', 'parada1', 'parada2'].includes(n) ? .62 : n === 'codo' || n === 'remate' || n === 'parada3' ? .8 : 1.05 });
+  if (t >= T.a0 - .5 && PLT_X_AV.PE && typeof peleaFxDN === 'function') peleaFxDN(tw, PLT_X_AV.PE, { k: ['combo', 'gags', 'parada1', 'parada2'].includes(n) ? .45 : n === 'codo' || n === 'remate' || n === 'parada3' ? .8 : 1.05 });
   /* LA BANDADA: tres mil aviones de papel que cruzan el atrio (en pantalla, de «El mañana nunca muere») */
   if ((n === 'tresmil' || n === 'grises') && typeof bandadaPantMN === 'function') bandadaPantMN(t, T.tresmil + .35, { n: n === 'tresmil' ? 3000 : 900, dur: 3.2, de: [-.3, .35, .25, 1.05], hacia: [1, -.36], prof: .8, seed: 11, min: 9, max: 170, fin: 4.6 });
   postFx(t, PLT_TONO_AV);
@@ -582,7 +583,7 @@ const PTC_AV = { Z: 1478, CUADRO: [-1060, -880, 60, 250], SALIDA: [596, 804, 0, 
   ASC: { A: [-240, -110, 0, 232], T: [-90, 90, 0, 232], B: [120, 270, 0, 232] },
   BOT: [-960, 1438], PUERTA: [700, 1490], FIN: [0, 0, 1560],
   /* el camino de la fila hacia la salida y el de los que bajan en los ascensores */
-  FILA: [[-700, 720], [-220, 820], [300, 900], [620, 1120], [700, 1300], [700, 1496]], CHAT: { ramiro: [-214, 586], copia: [-142, 604] } };
+  FILA: [[-700, 720], [-220, 820], [300, 900], [620, 1120], [700, 1300], [700, 1496]], CHAT: { ramiro: [-226, 586], copia: [-128, 610] } };
 const ptcR2AV = pltR2AV;
 let PTC_T_AV = null;
 function ptcTiemposAV() { if (PTC_T_AV) return PTC_T_AV; const S = AVPR7, r2 = ptcR2AV, G = (k, d) => pltSonAV('AVPR7', k, d);
@@ -620,7 +621,7 @@ function ptcAscensorAV(x0, x1, h1, z, ab, piso, luz = 1) { if (z - CAM.z < 30) r
   PTC_X_AV.huecos = PTC_X_AV.huecos || {}; return { a, b, w, s }; }
 function ptcHojasAV(x0, x1, h1, z, ab) { if (z - CAM.z < 30) return; const s = PS(z), a = PJ(x0, -h1, z - 1.5), b = PJ(x1, 0, z - 1.5), w = b[0] - a[0];
   for (const [xx, ww] of [[a[0], w / 2 * (1 - ab)], [a[0] + w / 2 + w / 2 * ab, w / 2 * (1 - ab)]]) { if (ww < .5) continue; const g = ctx.createLinearGradient(xx, 0, xx + ww, 0); g.addColorStop(0, 'rgb(136,140,152)'); g.addColorStop(.45, 'rgb(192,196,208)'); g.addColorStop(1, 'rgb(122,126,138)'); ctx.fillStyle = g; ctx.fillRect(xx, a[1], ww, b[1] - a[1]); ctx.fillStyle = 'rgba(40,42,50,.6)'; ctx.fillRect(xx + (xx > a[0] + 1 ? 0 : ww - 1.2 * s), a[1], 1.2 * s, b[1] - a[1]); } }
-function ptcIndicadorAV(x, h, z, txt, on = 1) { if (z - CAM.z < 30) return; const s = PS(z), p = PJ(x, -h, z - 1); ctx.fillStyle = 'rgb(24,24,28)'; ctx.fillRect(p[0] - 22 * s, p[1] - 9 * s, 44 * s, 18 * s);
+function ptcIndicadorAV(x, h, z, txt, on = 1, k = 1) { if (z - CAM.z < 30) return; const s = PS(z) * k, p = PJ(x, -h, z - 1); ctx.fillStyle = 'rgb(24,24,28)'; ctx.fillRect(p[0] - 22 * s, p[1] - 9 * s, 44 * s, 18 * s);
   ctx.fillStyle = on ? 'rgb(255,168,52)' : 'rgb(90,50,20)'; ctx.font = `700 ${Math.max(3, 12 * s)}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, p[0], p[1] + .5 * s); if (on) LGT(p[0], p[1], 40 * s, '255,160,50', .3); }
 const PTC_X_AV = {};
 /* LA SALIDA: puerta de cristal doble (la calle de noche, con lluvia, detrás) y su letrero verde */
@@ -719,7 +720,7 @@ function ptcItemsAV(put_, t, cab, o = {}) { const S = AVPR7, T = ptcTiemposAV(),
   /* (dentro de los ascensores, lo de dentro y la gente va entre el fondo y las hojas) */
   put_(1497.9, () => { const aA = PTC_X_AV.abA ?? 0, aT = PTC_X_AV.abT ?? 0; for (const [k, ab] of [['A', aA], ['T', aT], ['B', aA]]) { const A = X.ASC[k]; ptcHojasAV(A[0], A[1], A[3], 1497.9, ab); }
     const pis = t < T.enchufa ? '--' : t < tD ? String(Math.max(0, 50 - Math.floor((t - T.enchufa) * 9))) : '0', sube = t > T.sube[0] + .9 ? String(Math.min(100, Math.floor((t - T.sube[0] - .9) * 9 + 1))) : pis;
-    ptcIndicadorAV((X.ASC.A[0] + X.ASC.A[1]) / 2, 252, 1497.9, pis); ptcIndicadorAV((X.ASC.B[0] + X.ASC.B[1]) / 2, 252, 1497.9, pis); ptcIndicadorAV(0, 252, 1497.9, sube); });
+    ptcIndicadorAV((X.ASC.A[0] + X.ASC.A[1]) / 2, 252, 1497.9, pis); ptcIndicadorAV((X.ASC.B[0] + X.ASC.B[1]) / 2, 252, 1497.9, pis); ptcIndicadorAV(0, 266, 1497.9, sube === '0' ? 'PB' : sube, 1, 1.5); });
   put_(Z, () => { const VN = typeof sit2VbVentanasDN === 'function' ? sit2VbVentanasDN() : [];
     ptcPersianaAV(X.SALIDA[0], X.SALIDA[1], X.SALIDA[2], X.SALIDA[3], Z, ptcPersianaUAV(t, 0), roja);
     for (const k of ['A', 'T', 'B']) { const A = X.ASC[k]; ptcPersianaAV(A[0], A[1], A[2], A[3], Z, ptcPersianaUAV(t, 1), roja); }
@@ -732,8 +733,9 @@ function ptcItemsAV(put_, t, cab, o = {}) { const S = AVPR7, T = ptcTiemposAV(),
     if (typeof ramiroMojadoAV === 'function') { const M = ramiroMojadoAV(put_, t, R.x, zz, { ...op, lluvia: 0, charco: 0 }); cab.ramiro = M && M.cabeza ? pltCabAV(M.cabeza[0], M.cabeza[1], M.cabeza[2]) : pltCabAV(R.x, 44, zz); PTC_X_AV.farolR = M && M.farol ? M.farol : null; }
     else { cab.ramiro = pltRamAV(put_, t, R.x, zz, { p: R.anda ? (Math.floor(t * 6.5) % 2 ? 'walk1' : 'walk0') : 'stand', flip: R.dir < 0 }); PTC_X_AV.farolR = R.farol ? [R.x + 16, 30, zz] : null; } }
   /* ---- la Copia ---- */
-  { const C = ptcCopiaPosAV(t); if (!C.fuera) { if (C.calor > .005 && typeof copiaCalorAV === 'function') { const R = copiaCalorAV(put_, t, C.x, C.z, { calor: C.calor, flip: C.dir < 0 }); cab.copia = R && R.cabeza ? pltCabAV(R.cabeza[0], R.cabeza[1], R.cabeza[2]) : pltCabAV(C.x, 52, C.z); }
-      else { const pa = pltVenAV(t, S.poraqui - .2, S.poraquiE + .5, .25, .4); cab.copia = pltCopiaAV(put_, t, C.x, C.z, { flip: C.dir < 0, anda: C.anda, extra: pa > .01 ? { empuja: pa, alcance: 30 } : {} }); } } }
+  { const C = ptcCopiaPosAV(t); if (!C.fuera) { const pa = pltVenAV(t, S.poraqui - .2, S.poraquiE + .5, .25, .4); cab.copia = pltCopiaAV(put_, t, C.x, C.z, { flip: C.dir < 0, anda: C.anda, extra: pa > .01 ? { empuja: pa, alcance: 30 } : {} });
+      /* LA ESQUINA: la de arriba, la del lado del farol, se le levanta (el calor: el plástico se despega y se ve el dorso, lechoso) */
+      if (C.calor > .005) { const F = PTC_X_AV.farolR, sd = F ? Math.sign(F[0] - C.x) || -1 : -1; put_(C.z - .8, () => ptcEsquinaAV(t, C.x + sd * 27.3, 56.5, C.z - .8, -sd, C.calor)); } } }
   /* ---- Lina, Dúplex y Botones ---- */
   { const L = ptcLinaPosAV(t); if (!L.fuera) cab.lina = pltLinaAV(put_, t, L.x, L.z, { dir: L.dir || 1, anda: L.anda, sinFarol: !L.farol, f: { wide: t > T.sirA + .4 && t < tD, happy: t >= tD } });
     const D = ptcDupPosAV(t), pasa = ptcPBAV().some(q => { const s = ptcSaleAV(t, 'pb' + q.j, q.sp, AVPR7.abren + 1.3 + q.ord * .24, 150); return s.anda && Math.abs(s.z - 1460) < 22; });
@@ -748,6 +750,17 @@ function ptcItemsAV(put_, t, cab, o = {}) { const S = AVPR7, T = ptcTiemposAV(),
     pltOnoAV('¡ZAP!', t, T.enchufa, PTC_AV.CUADRO[0] + 90, 150, 1490, { col: '#fff09a', k: 1.4, dur: .6 }); }
   /* ---- la bocina ---- */
   pltBocinaAV(put_, t, { marca: !!o.bocina }); }
+
+/* la esquina de la funda de la Copia que se levanta con el calor: (X, Y) la esquina (mundo), sx hacia dentro (+1 si la esquina es la izquierda),
+   c 0…1. El triángulo de la esquina se dobla hacia delante y hacia dentro; en su doblez, un brillo; detrás, el aire que tiembla */
+function ptcEsquinaAV(t, X, Y, z, sx, c) { if (z - CAM.z < 15) return; const e = 13 * sm(clamp(c / .34)) * (1 + .06 * Math.sin(t * 11)), lev = clamp(c / .34);
+  const A = [X + sx * e, Y], B = [X, Y - e], ap = [X + sx * e * (.55 + .25 * lev), Y - e * (.45 + .2 * lev)];
+  const P = poly3([[A[0], -A[1], z], [B[0], -B[1], z], [ap[0], -ap[1], z - 7 * lev]]), Q = poly3([[A[0], -A[1], z + .2], [X, -Y, z + .2], [B[0], -B[1], z + .2]]);
+  if (Q) { ctx.fillStyle = 'rgba(40,46,60,.22)'; ctx.fill(Q); }
+  if (P) { const a = PJ(...[(A[0] + B[0]) / 2, -(A[1] + B[1]) / 2, z]), b = PJ(ap[0], -ap[1], z - 7 * lev), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, 'rgba(214,222,232,.95)'); g.addColorStop(1, 'rgba(252,252,255,.98)');
+    ctx.fillStyle = g; ctx.fill(P); ctx.strokeStyle = 'rgba(70,80,100,.75)'; ctx.lineWidth = Math.max(.6 / U, .9 * PS(z)); ctx.stroke(P);
+    const p0 = PJ(A[0], -A[1], z), p1 = PJ(B[0], -B[1], z); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(.6 / U, 1.3 * PS(z)); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); }
+  /* el aire caliente, encima */ ctx.save(); ctx.strokeStyle = `rgba(255,236,210,${.25 * lev})`; ctx.lineWidth = Math.max(.6 / U, .8 * PS(z)); for (let i = 0; i < 4; i++) { ctx.beginPath(); for (let k = 0; k <= 8; k++) { const yy = Y + 2 + k * 2.5, xx = X + sx * (3 + i * 3) + Math.sin(t * 9 + k * .9 + i) * 1.2, p = PJ(xx, -yy, z - 1); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); } ctx.restore(); }
 
 /* =========================== EL GRAN MOMENTO DE BOTONES: EL CUADRO DE LOS ASCENSORES =========================== */
 /* a pantalla completa: la placa de caoba y latón de la Torre, con ocho huecos de ascensor de la planta 100 a la baja; cada cabina (una luz ámbar
@@ -835,7 +848,7 @@ function ptcCamAV(t, n, u) { const X = PTC_AV, B = PLT_AV.BOCINA, E = (...a) => 
     case 'conellos': case 'porfavor': return E(C.ramiro[0] - 6, C.ramiro[1], 6.0, -40, 24, C.ramiro[1] - 300, -46);
     case 'contigo': return E(C.copia[0] + 10, C.copia[1], 5.6, -50, 30, C.copia[1] - 300, -52);
     case 'esquina': return E((C.ramiro[0] + C.copia[0]) / 2, C.copia[1], 4.4, -46, 40, C.copia[1] - 380, -52);
-    case 'esquinaCU': { const Cp = ptcCopiaPosAV(t); return E(Cp.x - 22, Cp.z, 10.5, -50, 10, Cp.z - 150, -50); }
+    case 'esquinaCU': { const Cp = ptcCopiaPosAV(t), F = PTC_X_AV.farolR; return E(Cp.x - 26, Cp.z, 9.5, -44, 20, Cp.z - 160, -46); }
     case 'seva': return E(60, 900, 1.15, -110, 50, 900 - 900, -150);
     case 'ascensor': return E(20, 1440, 1.7, -120, 40, 1440 - 760, -110);
     case 'aquep': return E(0, 1548, 5.0, -56, 40, 1548 - 430, -60);

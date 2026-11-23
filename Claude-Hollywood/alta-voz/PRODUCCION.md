@@ -13,7 +13,7 @@ La película que cierra la segunda temporada. El guion está en `GUION.md` y el 
 
 ## Cómo está montada
 - `build.py` = la cadena de *Dr. No Consta* (+ *Dr. No Consta* entera, menos su montaje, como biblioteca: su guion entra como `DLG_DN`) + `EXTRA` + `src/`.
-- `src/70_pelicula.js` es el montaje (`ESCENAS_AV`): cada escena es una función `sceneXxxAV(t)`. **Si tu función no existe todavía, la película pinta una tarjeta negra con el nombre**; así cada módulo se prueba solo.
+- `src/99_pelicula.js` es el montaje (`ESCENAS_AV`): cada escena es una función `sceneXxxAV(t)`. **Si tu función no existe todavía, la película pinta una tarjeta negra con el nombre**; así cada módulo se prueba solo.
 - **Los diálogos van con el estándar nuevo: `bocPrep`/`bocDraw`** (`escenarios/src/17_bocadillos.js`, y la guía «Bocadillos con carácter» en `ESCENARIOS.md`). Cada personaje tiene su bocadillo. El bocadillo va abajo o arriba según `POS[who]`: pon en `POS[who]` la y en pantalla de la cabeza de quien habla (si está en la mitad de abajo, el bocadillo sube).
 - **La Copia 3 no tiene bocadillo.** Su «Cuec» se escribe sobre el plano, en letra de tóner, en las marcas `cuec3` y `cuecGris` (`kitCuecAV`, del kit).
 - Las cargas de esta película van en **`LOAD_AV`** (un `const LOAD_AV = []` lo declara `src/05_base.js`; tú haces `LOAD_AV.push(['Pintando…', () => {…}])`).
@@ -188,7 +188,7 @@ Los tiempos:
 | **F4** | `src/68_cien.js` | `sceneCienAV` (AVCIE) y `sceneSolaAV` (AVSOL) |
 | **F5** | `src/70_cupula.js` → **`src/69_cupula.js`** | `sceneCupulaAV` (AVCUP): la pelea final y la explosión |
 
-(`70_pelicula.js` tiene que ir el último: por eso la cúpula es `69_cupula.js`.)
+(El montaje va el último: desde el bloque 4 es `99_pelicula.js`.)
 
 ### K · lo nuevo del acto III
 - **`sifonAV(put_, t, x, y, z, o)`**: el sifón del Conde como pistola de agua con gas.
@@ -281,3 +281,81 @@ Los tiempos:
   - **Rejilla entera se apaga, manzana a manzana.** La gente gris sale de las oficinas a mirar arriba. Llegan los sietes y se llenan.
   - **Deja de llover.** Por primera vez se ve el cielo de Rejilla, con estrellas.
   - La última bocina: «Ciudad: ...no consta.». Se apaga y la calle queda vacía y en silencio.
+
+## Bloque 4 (epílogo y canción, 24:19–32:30): lo que no se apaga
+| Escena | Desde | Hasta |
+|---|---|---|
+| `AVPOR` | 1459,5 | 1515,7 |
+| `AVIMP` | 1515,7 | 1565,2 |
+| `AVBAR` | 1565,2 | 1651,6 |
+| `AVFIN` | 1651,6 | 1950,3 |
+
+**El tono:** después de la tormenta. Luz, calma, humor bajito y mucha emoción contenida. Nada de acción. Se cuida cada mirada.
+
+| Agente | Archivo | Qué |
+|---|---|---|
+| **C4** | `src/80_musica4.js` | La música y el sonido del epílogo, y **la canción final «Lo que no se apaga»** |
+| **G1** | `src/72_manana.js` | `scenePorLaMananaAV` (AVPOR) y `sceneImprentaAV` (AVIMP) |
+| **G2** | `src/74_bar.js` | `sceneBarAV` (AVBAR): Artabán, las diez y uno |
+| **G3** | `src/76_final.js` | `sceneFinAV` (AVFIN): el montaje de la canción y el cartel |
+
+En este bloque no hay kit compartido: cada uno hace sus piezas en su archivo, con su sufijo. Si una pieza de otro te sirve (por ejemplo, la calle de la imprenta de G1 en el montaje de G3), úsala **con guarda y con respaldo**, porque se rueda a la vez.
+
+### La canción: secciones fijas (C4 las publica en `SON_AV.AVFIN`; G3 las usa como respaldo)
+| Sección | Desde | Hasta | Qué suena | Qué se ve (G3) |
+|---|---|---|---|---|
+| `intro` | 1651,96 | 1660 | Piano solo; asoma el motivo de Rosa | Almagre al amanecer; el título de la canción, pequeño |
+| `estrofa1` | 1660 | 1690 | Piano y voz sin palabras | Montaje 1: los becarios cobran su primera nómina en almadólares; la Copia hace su primera ronda de A.L.M.A. con Lina |
+| `estribillo1` | 1690 | 1720 | Entra el motivo de Piloto; cuerdas | El Barón seca a un patito que no lo miraba; el Capitán Niebla suena solo cuando hay niebla de verdad |
+| `estrofa2` | 1720 | 1743,96 | Bajo y batería suave | Más vecinos: lo que cada uno hace ahora que no le copian |
+| `hola` | 1743,96 | 1752,28 | Se queda el piano solo (hablan) | Fermín y Lina en la terraza: «Hola, Lina.» «...Hola, Fermín.» En `manos` (1748,28) **ella le coge la mano**: un acorde que resuelve |
+| `puente` | 1752,28 | 1782 | Do · Re · Mi que sube; órgano | Rejilla vacía, al sol, sin lluvia; un avión de papel en un charco |
+| `estribillo2` | 1782 | 1812 | **El coro góspel y la batería grande entran a la vez** | **Piloto enciende la primera farola** de la calle de la imprenta, justo en el golpe de 1782 |
+| `solo` | 1812 | 1842 | Guitarra solista | La gente gris de Rejilla baja del siete en Almagre… a desayunar temprano |
+| `climax` | 1842 | 1880 | Todo a la vez, el estribillo final | La plaza de noche con todos |
+| `coda` | 1880 | 1902,28 | El coro sostiene | La cámara sube sobre Almagre de noche, con sus luces |
+| `apaga` | 1902,28 | 1934,28 | Las capas se van; vuelve el piano solo; último acorde y la cola de la sala | Las luces se apagan una a una… **menos la farola de Piloto**, que sigue encendida |
+| `cartel` | 1934,28 | 1950,28 | Silencio; el zumbido del neón y el crepitar de Piloto | RAMIRO LAGOS VOLVERÁ *(con alma)* · FIN DE LA SEGUNDA TEMPORADA |
+
+**«Lo que no se apaga» (C4).**
+- Una balada de piano que crece hasta la catarsis.
+- Tiene que hacer sentir lo que hacía sentir «Sign of the Times», **sin tomar su melodía, sus acordes, su tonalidad ni su letra**: la forma de crecer, la sala grande, el coro que entra tarde, la guitarra que llora y un final que se deshace.
+- Sin palabras. La voz solista es un «oh» (formantes).
+- Motivos de la serie: el de Rosa en la estrofa, el de Piloto en el estribillo, Do · Re · Mi en la subida. Busca en `65_musica.js` y `67_musica3.js` lo que ya existe.
+- Lo que hay que construir: piano de balada, voz solista sin palabras, coro góspel por voces, órgano tipo Hammond, guitarra solista saturada, batería grande y una sala de reverberación larga. Lo que ya construyeron C y C3 se reutiliza: búscalo.
+- **El crecimiento sale de sumar capas, no de subir el volumen:** la canción entera dentro de −14…−16 LUFS por tramo, con picos por debajo de .85.
+
+### Las escenas
+- **`scenePorLaMananaAV`** (G1). La plaza de Almagre a las 7:00, al amanecer, con el cielo limpio.
+  - Llegan los sietes. Baja el equipo y bajan los becarios a cientos, con sus cajas. Ramiro baja el último, con el farol.
+  - Rosa está en la parada. Ramiro no dice nada: suelta el farol en el banco, va directo a ella y la abraza. Un abrazo largo; ella le aprieta la gabardina. «...Has bajado.» «Todos los días.» **Es el momento más importante del epílogo:** dale tiempo y un plano que respire.
+  - Teo coge el farol, lo abre ante el horno de Brasa y Bru y Piloto vuelve a su ventanita: «...Encendí.» «Ya lo sé.».
+  - Doña Paz, en la puerta del Medialuna, ante tres mil becarios: «En Almagre nadie se queda en la calle, mijos.». **Se abren todas las puertas**, una a una.
+  - Lina recorta de su propia caja una placa de cartón, A.L.M.A., y se la pone a la Copia. Beige la sella: «Copia. Con ce.». «...Cuac.» «Casi.» Severino: «Doy fe. ...Y me gusta.».
+- **`sceneImprentaAV`** (G1). Un mes después, en la calle de la imprenta.
+  - Las persianas de los bajos suben y dejan ver los rótulos recién pintados: INVERSIONES («Los becarios sabemos contar»), PINTURAS (por primera vez pintan algo de color, y es una pared de Almagre) y NOTARÍA · POR TRIPLICADO.
+  - Blas: «Pregunta cuatrocientas cincuenta. ¿Qué construimos?». Rosa: «Lo que queráis. Aquí se puede.».
+  - Hortensia planta el árbol nuevo en el hueco de la plaza y Pipa lo riega.
+  - Las vacaciones de Severino: sale del Ayuntamiento con maleta y sombrero, cruza la plaza y entra en Molienda. «Un café.» «¿Para llevar?» «Para tomar aquí.». Sale con su taza y se sienta en la cuarta silla, SILLA LIBRE: «...Doy fe de que estoy de vacaciones.».
+  - El Eco: Titular y Portada componen a mano, con Cícero, la portada REJILLA, VACÍA. «Papá, ¿la ge va así?».
+- **`sceneBarAV`** (G2). El Bar Tequila a las 22:00.
+  - Ramiro en la barra con su vaso con gas. Doña Paz deja a Artabán (el rey del roscón) sobre un posavasos, a su lado, y se va a una mesa con Tequila. Es la primera vez que Artabán habla en la película.
+  - El monólogo de Artabán, con planos íntimos y casi sin movimiento. El peso está en las pausas.
+  - «No se controla.» «...No.» «Se cuida.»
+  - Tequila desliza dos vasos por la barra, uno grande y un dedal: «Un vaso. Con gas.» «Del estanque.». Ramiro **casi** sonríe.
+  - El reloj del bar, que lleva toda la serie parado a las diez: **la aguja grande se mueve**, un solo tac, y son las diez y uno. Tequila narra: «Aquella noche, en mi bar, fueron las diez... ...y luego, por primera vez, las once.».
+- **`sceneFinAV`** (G3). El montaje de la canción, según la tabla de arriba.
+  - Cada viñeta es un plano con su decorado de verdad (búscalo en las películas anteriores), no un dibujo plano.
+  - El corte va a la música: las viñetas cambian en los compases que publica C4 (`SON_AV.AVFIN.compases`), nunca a mitad de frase.
+  - Si un bocadillo mudo ayuda (una palabra, el icono del personaje), puedes pintarlo con su familia de `BOCADILLOS`, sin sonido.
+  - El cartel en neón, como los de las películas anteriores: RAMIRO LAGOS VOLVERÁ *(con alma)* · FIN DE LA SEGUNDA TEMPORADA. Busca cómo se hizo antes.
+
+### C4 · lo que publica
+- `SON_AV.AVPOR`: `sietes`, `frenos`, `bajan`, `abrazo` (la música entra en el abrazo: el vals de Rosa y Ramiro, `valsNC`), `horno` (Piloto vuelve: su crepitar), `puertas` [t…], `tijeras`, `sello`.
+- `SON_AV.AVIMP`: `persianas` [t…], `pintura`, `arbol`, `riego`, `campanilla` (Molienda), `taza`, `silla`, `componen` (los tipos de Cícero).
+- `SON_AV.AVBAR`: `piano` (el tema del bar, solo piano), `vasos` (los dos deslizando), `tac` (**el tac del minutero**, el sonido más importante del bloque: seco, con un segundo de silencio delante), `reloj`.
+- `SON_AV.AVFIN`: las secciones de la tabla, `compases` (todos los inicios de compás de la canción) y `golpes` (los acentos grandes: 1782 el primero).
+- Se engancha con `GANCHOS_AV` (`65_musica.js`, como `67_musica3.js`).
+
+### Memoria (lee esto antes de abrir un navegador)
+Cada navegador con la película ocupa unos 3,2 GB y la máquina tiene 15. **Antes de abrir uno, mira `free -m`: si la columna `available` baja de 4500, no lo abras**; sigue escribiendo código y vuelve a mirar luego. Un solo navegador por agente y ciérralo siempre.

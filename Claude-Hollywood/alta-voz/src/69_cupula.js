@@ -553,24 +553,38 @@ function cupEstantesTexAV() { if (CUP_TEX_AV.est) return CUP_TEX_AV.est; const T
 function cupMoquetaTexAV() { if (CUP_TEX_AV.moq) return CUP_TEX_AV.moq; const T = tex(800, 600, 1), g = T.g, r = mulberry32(6902); g.fillStyle = 'rgb(66,22,26)'; g.fillRect(0, 0, 800, 600);
   for (let y = 0; y < 600; y += 40) for (let x = (y / 40 % 2) * 20; x < 800; x += 40) { g.fillStyle = 'rgba(120,70,40,.25)'; g.beginPath(); g.moveTo(x, y + 10); g.lineTo(x + 10, y); g.lineTo(x + 20, y + 10); g.lineTo(x + 10, y + 20); g.closePath(); g.fill(); }
   for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(${r() < .5 ? '20,6,8' : '110,50,46'},.25)`; g.fillRect(r() * 800, r() * 600, 2, 2); } return CUP_TEX_AV.moq = T; }
-function cupCienAV(t, T, P) { const K = AVCUP, u = P.u, e = sm(u), C = cupCamAV, Z = 1300, M = (A, B) => cupMezclaCamAV(A, B, e);
-  const cams = { cien1: M(C(0, 140, 560, 0, 140, Z + 30, 1.2, 0, 10), C(0, 140, 580, 0, 140, Z + 30, 1.35, 0, 10)), cien2: M(C(0, 156, 1130, 0, 156, Z + 30, 3.4, 0, 30), C(0, 156, 1140, 0, 156, Z + 30, 3.8, 0, 30)),
-    cien3: M(C(-40, 80, 1170, -40, 74, Z + 30, 5.0, 0, 0), C(-40, 80, 1176, -40, 74, Z + 30, 5.4, 0, 0)), cien4: M(C(0, 231, 1170, 0, 231, Z + 30, 5.4, 0, 0), C(0, 231, 1180, 0, 231, Z + 30, 7.6, 0, 0)),
-    cien5: M(C(0, 92, 1160, 0, 85, Z + 30, 5.0, 0, -30), C(0, 90, 1180, 0, 85, Z + 30, 7.2, 0, -20)) };
-  camSet(cams[P.n] || cams.cien1); fill('#000'); lightsBegin(); T0(); SHX = SHY = 0;
-  /* el fuego baja del tejado por el cable (TEJADO · CONSOLA) y prende la cinta */
-  const b0 = K.bobinas, baja = seg(t, b0 + .2, b0 + 1.5), arde = sm(seg(t, b0 + 1.2, K.muere3 + .6)), muere = K.muere1 - .3, mD = Math.max(4, K.nadie + 1.4 - muere);
-  /* la pared, el suelo, el techo */
-  const ES = cupEstantesTexAV(), NW = 131, NH = 292; hplane(cupMoquetaTexAV(), -900, 900, 600, Z, 0);
-  for (const [x0, x1, y0, y1] of [[-900, -NW, -420, 0], [NW, 900, -420, 0], [-NW, NW, -420, -NH]]) { const P3 = poly3([[x0, y0, Z], [x1, y0, Z], [x1, y1, Z], [x0, y1, Z]]); if (P3) { ctx.save(); ctx.clip(P3); const a = PJ(-900, -420, Z), b = PJ(900, 0, Z); ctx.drawImage(ES.c, a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore(); } }
-  let R = null; if (typeof maquinaVozAV === 'function') R = maquinaVozAV(t, 0, 0, Z, { espejo: 1, arde, muere, muereDur: mD });
-  else { const a = PJ(-105, -250, Z + 30), b = PJ(105, 0, Z + 30); ctx.fillStyle = 'rgb(40,48,46)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); const o = PJ(0, -231, Z + 30); ctx.fillStyle = `rgba(255,40,30,${1 - seg(t, K.nadie, K.nadie + 1)})`; ctx.beginPath(); ctx.arc(o[0], o[1], 9 * PS(Z), 0, TAU); ctx.fill(); POS.megafonia = toPx(o)[1]; }
-  /* la chispa que baja por el cable, y las llamas de la cinta */
-  if (baja > 0 && baja < 1) { const p = PJ(-40, -(NH + 260 - (NH + 260 - 250) * baja), Z + 60), s = PS(Z); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 30 * s); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(.3, 'rgba(255,170,60,.7)'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - 30 * s, p[1] - 30 * s, 60 * s, 60 * s); ctx.restore(); LGT(p[0], p[1], 200 * s, '255,170,80', .5); }
-  if (arde > .05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { const x = -90 + hsh(i, 4) * 180, h = (20 + 50 * hsh(i, 5)) * arde * (1 - .6 * seg(t, K.nadie, K.nadie + 2.5)); if (typeof ktLlamaAV === 'function') ktLlamaAV(t, x, 120 + hsh(i, 6) * 20, Z + 28, h, 8, .4 + .4 * arde, i); } ctx.restore();
-    const c = PJ(0, -150, Z + 30); LGT(c[0], c[1], 500 * PS(Z), '255,150,60', .45 * arde * (1 - .7 * seg(t, K.nadie, K.nadie + 2.5))); }
-  /* el humo bajo el techo */ { const a = arde * .6; if (a > .02) for (let i = 0; i < 6; i++) { const q = PJ((hsh(i, 1) - .5) * 400 + Math.sin(t * .3 + i) * 40, -(300 + hsh(i, 2) * 80), Z - 40), r = (120 + 80 * hsh(i, 3)) * PS(Z), g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, `rgba(30,26,28,${a})`); g.addColorStop(1, 'rgba(30,26,28,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); } }
-  cupLuzMenosAV(P.n === 'cien1' ? .1 : .5); ssVeil('90,70,80', .3); lightsComp(0); lightsComp(1);
+/* el fuego de la máquina: la chispa que baja del tejado por el cable, las llamas de la cinta y el humo bajo el techo; (MX, Z): el pie del espejo */
+function cupCienFuegoAV(t, MX, Z, baja, arde, apaga) { const NH = 292;
+  if (baja > 0 && baja < 1) { const p = PJ(MX - 40, -(NH + 34 - 84 * baja), Z + 60), s = PS(Z); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 30 * s); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(.3, 'rgba(255,170,60,.7)'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - 30 * s, p[1] - 30 * s, 60 * s, 60 * s); ctx.restore(); }
+  if (arde > .05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { const x = MX - 90 + hsh(i, 4) * 180, h = (20 + 50 * hsh(i, 5)) * arde * (1 - .6 * apaga); if (typeof ktLlamaAV === 'function') ktLlamaAV(t, x, 120 + hsh(i, 6) * 20, Z + 28, h, 8, .4 + .4 * arde, i); } ctx.restore(); }
+  { const a = arde * .6; if (a > .02) for (let i = 0; i < 6; i++) { const q = PJ(MX + (hsh(i, 1) - .5) * 400 + Math.sin(t * .3 + i) * 40, -(250 + hsh(i, 2) * 60), Z - 40), r = (120 + 80 * hsh(i, 3)) * PS(Z), g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, `rgba(30,26,28,${a})`); g.addColorStop(1, 'rgba(30,26,28,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); } } }
+/* sus luces (en la capa de luz: la chispa y el fuego de la cinta) */
+function cupCienLucesAV(MX, Z, baja, arde, apaga) { if (baja > 0 && baja < 1) { const p = PJ(MX - 40, -(326 - 84 * baja), Z + 60); LGT(p[0], p[1], 200 * PS(Z), '255,170,80', .5); }
+  if (arde > .05) { const c = PJ(MX, -150, Z + 30); LGT(c[0], c[1], 500 * PS(Z), '255,150,60', .45 * arde * (1 - .7 * apaga)); } }
+/* LA PLANTA 100 DE F4 (cienClubAV: el Club con la máquina en el extremo izquierdo de la botellería, CIE_AV.MAQ, el espejo abierto contra la pared
+   lateral, la barra desde x −390); si no está, la nuestra de respaldo (la pared de botellas, la moqueta y la máquina en (0, 1300)). Las cámaras
+   se dan respecto al pie del espejo y se mueven con él */
+function cupCienAV(t, T, P) { const K = AVCUP, u = P.u, e = sm(u), C = cupCamAV, M = (A, B) => cupMezclaCamAV(A, B, e);
+  const club = typeof cienClubAV === 'function' && typeof CIE_AV !== 'undefined' && Array.isArray(CIE_AV.MAQ), MX = club ? CIE_AV.MAQ[0] : 0, Z = club ? CIE_AV.MAQ[1] : 1300, dz = Z - 1300;
+  const c = (cx, ch, cz, x, h, z, ps, sx, sy) => C(cx + MX, ch, cz + dz, x + MX, h, z + dz, ps, sx, sy);
+  const cams = { cien1: club ? M(c(70, 150, 520, 0, 140, 1330, 1.05, -120, 10), c(66, 148, 545, 0, 140, 1330, 1.16, -120, 10)) : M(c(0, 140, 560, 0, 140, 1330, 1.2, 0, 10), c(0, 140, 580, 0, 140, 1330, 1.35, 0, 10)),
+    cien2: M(c(0, 156, 1130, 0, 156, 1330, 3.4, 0, 30), c(0, 156, 1140, 0, 156, 1330, 3.8, 0, 30)),
+    cien3: M(c(-40, 80, 1170, -40, 74, 1330, 5.0, 0, 0), c(-40, 80, 1176, -40, 74, 1330, 5.4, 0, 0)), cien4: M(c(0, 231, 1170, 0, 231, 1330, 5.4, 0, 0), c(0, 231, 1180, 0, 231, 1330, 7.6, 0, 0)),
+    cien5: M(c(0, 92, 1160, 0, 85, 1330, 5.0, 0, -30), c(0, 90, 1180, 0, 85, 1330, 7.2, 0, -20)) };
+  camSet(cams[P.n] || cams.cien1); SHX = SHY = 0; T0();
+  /* el fuego baja del tejado por el cable (TEJADO · CONSOLA) y prende la cinta; la máquina se muere con la voz */
+  const b0 = K.bobinas, baja = seg(t, b0 + .2, b0 + 1.5), arde = sm(seg(t, b0 + 1.2, K.muere3 + .6)), apaga = seg(t, K.nadie, K.nadie + 2.5), muere = K.muere1 - .3, mD = Math.max(4, K.nadie + 1.4 - muere), menos = P.n === 'cien1' ? .1 : .5;
+  let R = null;
+  if (club) { fill('#05040a');
+    R = cienClubAV(t, { maq: { espejo: .82, arde, muere, muereDur: mD }, rojo: 1, items: put_ => put_(Z - 1, () => cupCienFuegoAV(t, MX, Z, baja, arde, apaga)), fx: () => { cupCienLucesAV(MX, Z, baja, arde, apaga); cupLuzMenosAV(menos); } });
+    lightsComp(1); }
+  else { fill('#000'); lightsBegin(); T0();
+    const ES = cupEstantesTexAV(), NW = 131, NH = 292; hplane(cupMoquetaTexAV(), -900, 900, 600, Z, 0);
+    for (const [x0, x1, y0, y1] of [[-900, -NW, -420, 0], [NW, 900, -420, 0], [-NW, NW, -420, -NH]]) { const P3 = poly3([[x0, y0, Z], [x1, y0, Z], [x1, y1, Z], [x0, y1, Z]]); if (P3) { ctx.save(); ctx.clip(P3); const a = PJ(-900, -420, Z), b = PJ(900, 0, Z); ctx.drawImage(ES.c, a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore(); } }
+    if (typeof maquinaVozAV === 'function') R = maquinaVozAV(t, 0, 0, Z, { espejo: 1, arde, muere, muereDur: mD });
+    else { const a = PJ(-105, -250, Z + 30), b = PJ(105, 0, Z + 30); ctx.fillStyle = 'rgb(40,48,46)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); const o = PJ(0, -231, Z + 30); ctx.fillStyle = `rgba(255,40,30,${1 - seg(t, K.nadie, K.nadie + 1)})`; ctx.beginPath(); ctx.arc(o[0], o[1], 9 * PS(Z), 0, TAU); ctx.fill(); POS.megafonia = toPx(o)[1]; }
+    cupCienFuegoAV(t, MX, Z, baja, arde, apaga); cupCienLucesAV(MX, Z, baja, arde, apaga);
+    cupLuzMenosAV(menos); ssVeil('90,70,80', .3); lightsComp(0); lightsComp(1); }
   if (P.n !== 'cien1' && P.n !== 'cien4' && R) POS.megafonia = H * .18;
   return R; }
 
