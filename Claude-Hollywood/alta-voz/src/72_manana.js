@@ -147,7 +147,7 @@ function mnaLuzAlbaAV(t, k = 1) { if (k <= .01) return; const w = Math.ceil(W / 
 const MNA_TONO_AV = { alba: { tone: [255, 232, 210], vig: .46 }, dia: { tone: [255, 249, 238], vig: .38 } };
 /* LA PLAZA MAYOR AL SOL (ver la cabecera) */
 function plazaSolAV(t, o = {}) { const sol = o.sol ?? 'alba', alba = sol === 'alba', hora = alba ? 10 : sol === 'dia' ? 11 : +sol || 11, hr = o.reloj ?? (alba ? 7 : null), H0 = typeof barHoraMQ === 'function' ? barHoraMQ : null; let R = null;
-  if (H0 && (alba || hr != null)) barHoraMQ = h => { const Q = H0(h); return alba ? { ...Q, hora: hr, night: .03, lit: .22, gente: 0, sombra: [-4.6, .9, .3], tono: [255, 222, 196], vig: .46 } : { ...Q, hora: hr }; };
+  if (H0 && (alba || hr != null)) barHoraMQ = h => { const Q = H0(h); return alba ? { ...Q, hora: hr, night: 0, lit: 0, gente: 0, sombra: [-4.6, .9, .3], tono: [255, 222, 196], vig: .46 } : { ...Q, hora: hr }; };
   const items = (put_, tt) => { if (alba && o.cielo !== false) put_(1e5, () => mnaCieloAV(t, 1)); if (o.items) o.items(put_, tt); };
   try { if (typeof plazaMQ === 'function') R = plazaMQ(t, { hora, local: o.local ?? { estado: 'neon', neon: 0 }, puesto: o.puesto ?? false, gente: o.gente ?? 0, bus: o.bus, banco: o.banco, items, fx: o.fx, emite: o.emite }); }
   finally { if (H0) barHoraMQ = H0; }
