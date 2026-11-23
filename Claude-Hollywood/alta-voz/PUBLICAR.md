@@ -64,12 +64,12 @@ Las miniaturas salen de `alta-voz-miniaturas/` (`python build.py` y `node prueba
 ## El short · `alta-voz-short.mp4`
 **Título:** La voz que lo controlaba todo… era una máquina 🔊 Ramiro Lagos #shorts
 
-(El título final depende del gancho del short: se ajusta cuando esté hecho.)
+(Dura 0:59. Abre con el gancho: la bocina sobre Rejilla, «LA VOZ QUE LO CONTROLABA TODO…», y el corte a la máquina de 1962, «…ERA UNA MÁQUINA». Siguen seis momentos de la película: «Buenos días, Almagre», la planta 100, «¿Enciendo?» «Hoy sí.», la cúpula, el abrazo al amanecer y el bar. Cierra con el cartel, sin decir que vuelve.)
 
 **Descripción:**
-> Sesenta años hablando por todos los altavoces de una ciudad, con una sola orden: que nada cambie. «Para que nada cambie.» «Todo cambia.» Un pato detective, una llama que no se apaga y tres mil becarios que dejan de ser plantilla. 🕯️
+> Sesenta años hablando por todos los altavoces de una ciudad, con una sola orden: que nada cambie. «Para que nada cambie.» «Todo cambia.» 🕯️
 >
-> «Alta voz», la película final de Ramiro Lagos, completa en el canal.
+> «Alta voz», la película final de Ramiro Lagos, completa en el canal. Todo lo bueno tiene su final.
 >
 > Animación y música hechas solo con código: un HTML, Canvas y WebAudio.
 >
