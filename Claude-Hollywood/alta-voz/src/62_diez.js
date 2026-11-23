@@ -177,10 +177,12 @@ function dieBarAV(t, o) { if (typeof barMQ !== 'function') { fill('#0c0b0c'); if
    (u 0 → 1: la solapa baja y se aplana contra la nuca). ojo: [x, y, z] de su ojo; dir: hacia dónde mira */
 function dieCuelloAV(t, ojo, dir, z, u) { if (u >= 1 || z - CAM.z < 15 || typeof KFS === 'undefined') return; const cm = KFS.CELL, e = sm(u), px = (cx, cy) => toPx(PJ(ojo[0] - dir * cx * cm, -(ojo[1] - cy * cm), z));
   const cell = Math.max(1, Math.round(cm * PS(z) * U)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const cel = [[3, 3], [4, 3], [4, 2], [5, 2], [5, 1], [6, 1]].map(([a, b]) => [a, lerp(b, 4.2, e)]);
+  const cel = [[2, 5], [3, 5], [3, 4], [4, 4], [4, 3], [5, 3], [5, 2]].map(([a, b]) => [a, lerp(b, 5.4, e)]);
   for (const [a, b] of cel) { const p = px(a, b); ctx.fillStyle = 'rgb(30,26,30)'; ctx.fillRect(Math.round(p[0] - cell * .5) - 1, Math.round(p[1] - cell * .5) - 1, cell + 2, cell + 2); }
-  for (const [a, b] of cel) { const p = px(a, b); ctx.fillStyle = b < 2.5 ? 'rgb(214,184,130)' : 'rgb(186,154,104)'; ctx.fillRect(Math.round(p[0] - cell * .5), Math.round(p[1] - cell * .5), cell, cell); }
+  for (const [a, b] of cel) { const p = px(a, b); ctx.fillStyle = b < 3.5 ? 'rgb(236,206,150)' : 'rgb(206,174,120)'; ctx.fillRect(Math.round(p[0] - cell * .5), Math.round(p[1] - cell * .5), cell, cell); }
   ctx.restore(); T0(); }
+/* mientras Ramiro tiene el sifón dejado en la barra (de lo de Tarifa a que llega el siete: en la despedida tiene las alas libres) */
+const dieDejaAV = t => t >= AVDIE.pago && t < AVDIE.siete + .3;
 /* dónde tiene Lina el vaso de papel (abrazado, delante del pecho) */
 const dieVasoSitioAV = T => [DIE_AV.LINA[0] - 13, 16, DIE_AV.LINA[1] - 5];
 /* ---------- LOS PERSONAJES DEL BAR ---------- */
@@ -201,11 +203,11 @@ function dieRepartoAV(put_, t, T, P) { const A = DIE_AV, S = AVDIE, O = A.OJOS, 
     dieVecAV(put_, t, 'conde', { talk: dieHablaAV('conde', t), happy: (t >= S.bares - .3 && t < S.baresE + .5) || (t > T.sif[5] + .2 && t < S.reparte) || (t >= S.luegoE && t < S.despedida), lever, fizz: t >= fizz && t < fizz + .7 ? 3 : 1 }, x, z, { y, flip: mira || gira, shadow: false });
     cab.conde = dieCabAV(x, O.conde, z); }
   /* --- los sifones sobre la barra (hasta que los cogen): 0 Ramiro, 1 la Copia; 2…5, el pueblo (se los lleva Beige) --- */
-  for (let i = 0; i < 6; i++) { if (i < 2 && t >= T.coge[i]) continue; if (i >= 2 && t >= T.lampOff + .2) continue; const q = dieSifSitioAV(t, T, i); if (!q) continue;
+  for (let i = 0; i < 6; i++) { if (i === 0 && t >= T.coge[0] && !dieDejaAV(t)) continue; if (i === 1 && t >= T.coge[1]) continue; if (i >= 2 && t >= T.lampOff + .2) continue; const q = dieSifSitioAV(t, T, i); if (!q) continue;
     if (typeof sifonAV === 'function') sifonAV(put_, t, q[0], q[1], q[2], { k: .8, ang: q[3], nivel: 1, zs: DIE_AV.ZSIF, ono: false }); }
   /* --- delante de la barra: RAMIRO y LA COPIA en sus taburetes, con sus sifones --- */
   if (!fuera) {
-    const [rx, rz] = A.RAM, ramFlip = desp || (t >= S.reparte && t < S.equipo), sh = ramFlip ? -1 : 1, tiene = t >= T.coge[0], quack = dieHablaAV('ramiro', t);
+    const [rx, rz] = A.RAM, ramFlip = desp || (t >= S.reparte && t < S.equipo), sh = ramFlip ? -1 : 1, tiene = t >= T.coge[0] && !dieDejaAV(t), quack = dieHablaAV('ramiro', t);
     const fR = { spy: true, quack, sad: t >= S.vuelve && t < S.vaso - .3 }, R = typeof ramiroMQ === 'function' ? ramiroMQ(put_, t, rx, rz, { taburete: true, flip: gira ? false : ramFlip, f: fR, ...(tiene ? { vaso: { a: 0 } } : {}), zs: rz - .3 }) : null;
     if (tiene && typeof sifonAV === 'function') { const vp = R && R.vaso ? R.vaso : [rx + sh * 14, 62 + 22, rz - 2], up = diePasoAV(t, T.coge[0], T.coge[0] + .3), s0 = A.SIF[0];
       const apunta = t >= T.sif[5] + .4 && t < S.reparte ? .22 * diePasoAV(t, T.sif[5] + .4, T.sif[5] + .8) : 0, fl = gira ? false : ramFlip;
@@ -228,7 +230,7 @@ function dieRepartoAV(put_, t, T, P) { const A = DIE_AV, S = AVDIE, O = A.OJOS, 
   /* --- LINA (con su paraguas rosa, que abre en su firma), FERMÍN (le da el vaso), DÚPLEX y BOTONES --- */
   if (!fuera) { const [lx, lz] = A.LINA, ab = diePasoAV(t, E.lina - .08, E.lina + .25) * (1 - diePasoAV(t, S.torre + .4, S.torre + 1.0));
     dieVecAV(put_, t, 'linaI', { happy: (t >= E.lina && t < E.lina + 1.4) || (t >= S.guardo - .2 && t < S.siete), blush: t >= T.vaso && t < S.guardo }, lx, lz, { flip: !gira, who: 'linaI' });
-    put_(lz - 1.5, () => dieParaguasAV(t, lx - 15, 26, lz - 1.5, ab, 1, true));
+    { const ux = lerp(lx + 17, lx - 3, ab), uz = lerp(lz + 1.2, lz - 1.5, ab); put_(uz, () => dieParaguasAV(t, ux, 26, uz, ab, 1, true)); }
     cab.linaI = dieCabAV(lx, O.linaI, lz); }
   { const vaso = t >= S.vaso - .7 && t < S.siete + 2.6, [fx1, fz1] = A.FERMIN, [fx2, fz2] = A.FERMIN2, an = diePasoAV(t, S.vaso - .7, S.vaso - .15), anda = vaso && t < S.vaso - .15;
     const fx = vaso ? lerp(fx1, fx2, an) : fx1, fz = vaso ? lerp(fz1, fz2, an) : fz1, ofrece = t >= S.vaso - .15 && t < T.vaso + .1;
@@ -333,7 +335,7 @@ function sieTiemposAV() { if (SIE_T_AV) return SIE_T_AV; const S = AVSIE, r2 = d
 function sieCamAV(t, P) { const u = seg(t, P.a, P.b), C = (x, z, ps, h, sy, cz, ch) => cEnc(x, z, ps, -h, sy, cz, -ch), M = (a, b, v = u) => dieMezAV(C(...a), C(...b), v);
   const R = sieSitioAV('ramiro'), Cp = sieSitioAV('copia'), Li = sieSitioAV('linaI'), Y = typeof BUS_MN !== 'undefined' ? BUS_MN.Y : 38, fx = (R[0] + Cp[0]) / 2;
   switch (P.n) {
-    case 'abre': return M([fx + 20, 500, 5.4, 118, 40, 100, 118], [-40, 430, 2.1, 80, -10, -100, 132], sm(seg(t, P.a + .6, P.b - .3)));
+    case 'abre': return M([fx + 20, 500, 5.4, 118, 40, 100, 118], [-60, 430, 2.5, 80, -10, -100, 132], sm(seg(t, P.a + .6, P.b - .3)));
     case 'farol': return M([fx, SIE_AV.FZ, 12, Y + 12, -60, -60, Y + 30], [fx, SIE_AV.FZ, 13.5, Y + 12, -60, -60, Y + 30]);
     case 'dos': return M([fx, 420, 5.2, Y + 34, -40, -60, 122], [fx, 420, 5.6, Y + 34, -40, -60, 122]);
     case 'ram': return M([R[0] + 6, R[1], 7.6, Y + 36, -120, -80, 104], [R[0] + 6, R[1], 8.2, Y + 36, -120, -80, 104]);
@@ -343,7 +345,7 @@ function sieCamAV(t, P) { const u = seg(t, P.a, P.b), C = (x, z, ps, h, sy, cz, 
     case 'dos2': return M([fx, 420, 5.6, Y + 34, -40, -60, 120], [fx, 420, 6.0, Y + 34, -40, -60, 120]);
     case 'lina': return M([Li[0] + 20, Li[1], 6.6, Y + 50, -110, -80, 112], [Li[0] + 20, Li[1], 7.4, Y + 50, -110, -80, 112]);
     case 'fuera': return M([470, 500, 6.6, 112, 20, 330, 112], [470, 500, 7.6, 112, 20, 340, 112]);
-    case 'todos': return M([20, 450, 3.0, 76, -30, -100, 118], [30, 450, 3.3, 76, -30, -100, 118]);
+    case 'todos': return M([-110, 440, 2.5, 76, -20, -100, 124], [-96, 440, 2.75, 76, -20, -100, 124]);
   }
   return C(15, 420, 2.9, 86, -10, -60, 140); }
 /* LA TORRE SINERGIA a lo lejos, por los cristales (en el plano del cristal, recortada a los huecos): la silueta, sus ventanas, y arriba la cúpula
@@ -368,7 +370,8 @@ function sieRepartoAV(put_, t, T, P) { const S = AVSIE, O = SIE_AV.OJOS, Y = typ
   if (typeof ramiroCV === 'function') ramiroCV(put_, t, rx, rz, { y: Y + bote, sentado: 1, flip: mira, f: { spy: true, quack, ...(t >= S.si2E + .2 && t < S.si2E + .45 ? { blink: true } : {}) } });
   else dieVecAV(put_, t, 'ramiro', { spy: true }, rx, rz, { y: Y + bote, flip: mira });
   cab.ramiro = dieCabAV(rx, Y + O.ramiro + bote, rz);
-  if (typeof copiaMT === 'function') copiaMT(put_, t, cx, cz, { flip: miran, y: Y + bote, clavel: 1, noMark: true, ...(t >= S.si2 - .1 && t < S.si2 + .3 ? { vibra: .3 } : {}) });
+  const arrima = t >= S.si2E && t < S.luces + .4 ? diePasoAV(t, S.si2E, S.si2E + .8) : 0;
+  if (typeof copiaMT === 'function') copiaMT(put_, t, cx + 5 * arrima, cz, { flip: miran, y: Y + bote, clavel: 1, noMark: true, ...(arrima > 0 ? { rot: .07 * arrima } : {}), ...(t >= S.si2 - .1 && t < S.si2 + .3 ? { vibra: .3 } : {}) });
   cab.copia = dieCabAV(cx, Y + O.copia + bote, cz);
   /* el farol de Piloto, en la costura de los dos asientos: con «¿Tienes miedo?» se encoge; con el «Sí» de ella, sonríe */
   const fx = (rx + cx) / 2 + 2; if (typeof pilotoFarolAV === 'function') put_(SIE_AV.FZ - .5, () => pilotoFarolAV(t, fx, Y + bote * .6, SIE_AV.FZ, { k: 1, miedo: t >= S.miedo + .3 && t < S.si2, happy: t >= S.si2 + .6 && t < S.luces + 2 }));

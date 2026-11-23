@@ -7,33 +7,41 @@
        los fluorescentes de las pasarelas, uno por piso, y están todos ahí, mirando: «Los originales, a destrucción.») · silencio (travelling
        por las caras de la primera pasarela) · blas (da un paso hasta la barandilla: la 445, «¿Plantilla... somos nosotros?») · consta (los
        grises tiemblan todos a la vez cuando habla la voz) · blas2 («...¿Y a nosotros también nos destruyen?») · triplicado (los tres pisos
-       bajan la cabeza) · alba · aviones1 · despacio · mar (cada recuerdo, un becario en su piso) · ramiroMira (Ramiro y la Copia, abajo,
-       levantan la vista) · torrija (Blas sonríe) · uno (Blas lanza UN avión: cruza el atrio despacio y se posa a los pies de Ramiro) · cien ·
-       tresmil (desde el suelo: todos los pisos lanzan, y la bandada de tres mil en color) · grises (los grises manotean entre los aviones) ·
-       linaRosa (a Lina le cae en el paraguas un avión ROSA) · recuerdo (la viñeta: Almagre, la tarde de «Desde Rejilla», el avión rosa con
-       «Desde Rejilla, con amor») · linaCara · ventana (Blas va a su ventana plastificada y agarra la esquina) · afirma (de cerca: «No. No es
-       una pregunta.» y tira) · crec (la pared del fondo: las esquinas saltan una a una, ¡CREC!, y cada una trae un relámpago) · lluvia (ENTRA
-       LA LLUVIA: la música se para; los grises del cerco se deshacen uno tras otro, ¡CHOF!) · chof (de cerca, en lenta) · bajan (las tres
-       escaleras llenas de becarios con cajas, paraguas y carpetas) · asisi (Lina, con el paraguas en alto: «¡Becarios! ¡Así sí!») · LA PELEA
-       (22 s, en mayor, épica): carga · combo · gags · codo (Ramiro, la Copia y los becarios en fila, codo con codo) · aviones2 (los de los
-       pisos tiran aviones mojados) · paradas (tres golpes parados) · final (el cuadro: todos en pie entre las bolas de papel).
+       bajan la cabeza) · alba · aviones1 · despacio · mar (cada recuerdo, un becario en su piso, delante de los demás y con la cara
+       iluminada) · torrija (Blas sonríe, con su avión en la mano) · uno (Blas lanza UN avión: cruza el atrio despacio y se posa a los pies de
+       Ramiro) · cien (la segunda pasarela lanza) · tresmil (desde el suelo: todos los pisos lanzan, y la bandada de tres mil en color) ·
+       grises (los grises manotean entre los aviones) · linaRosa (a Lina le cae en el paraguas un avión ROSA) · recuerdo (la viñeta: una postal
+       de Almagre a la acuarela, la tarde de «Desde Rejilla»; el avión rosa la cruza y la dedicatoria se escribe sola) · ventana (Blas va a su
+       ventana plastificada y agarra la esquina de abajo) · afirma (de cerca: «No. No es una pregunta.» y tira: la lámina, de la ventana a su
+       mano) · crec (las primeras ventanas que saltan: cada ¡CREC! de C3 es una esquina) · crec2 (la pared entera; algunos traen relámpago) ·
+       lluvia (ENTRA LA LLUVIA: la música se para; los grises de delante del cerco se deshacen uno tras otro, ¡CHOF!) · chof (de cerca) ·
+       bajan (las tres escaleras llenas de becarios con cajas, paraguas y carpetas) · asisi (Lina, con el paraguas en alto: «¡Becarios! ¡Así
+       sí!») · LA PELEA (22 s, en mayor, épica): carga · combo · gags · codo (travelling: Ramiro, la Copia y los becarios en fila, codo con
+       codo) · aviones2 (desde arriba: los de los pisos tiran aviones mojados) · remate · parada1–3 (los tres golpes con la música parada: el
+       mundo se congela un instante en el impacto, con su fogonazo) · final (el cuadro: todos en pie entre las bolas de papel).
      LA REGLA DEL PAPEL: cada golpe de Ramiro y de la Copia RASGA (ramiroGrisAV o.rasgas) y en uno o dos golpes el gris sale despedido y se
        arruga; los becarios: la CAJA en la cabeza (el gris anda a ciegas y se da contra el suelo), el PARAGUAS que se abre de golpe (el agua que
        llevaba lo deshace: ¡CHOF!) y la CARPETA (¡PLAS!: lo rasga y lo tumba). Ocho golpes distintos, nunca dos iguales seguidos (los de C3).
-       El gag: el gris que se queda con un trozo de sí mismo en la mano; y los becarios copian a la Copia, que copia a Ramiro.
+       Los gags: el gris que se queda con un trozo de sí mismo en la mano («?»), y dos becarios que se ponen detrás de la Copia y le copian cada
+       golpe (ella copia a Ramiro; ellos, a ella).
    sceneProtocoloAV (AVPR7).
-     PLANOS (ptcPlanosAV): sirena (la luz se pone roja y gira: «Protocolo siete. Nadie entra. Nadie sale.») · bocinaRoja · persianas (las
-       persianas de acero caen una a una, ¡CLANG!: la salida, las cuatro filas de ventanas —la lluvia se corta— y los ascensores) · caras ·
-       botones («¿Nadie sale? En mi torre se sale.»: se arremanga los guantes y SE ENCHUFA al cuadro de los ascensores; chispas) · cuadro
-       (SU GRAN MOMENTO: el cuadro de los ascensores a pantalla completa, con su cara en cada indicador y las cabinas que bajan planta a planta
-       al compás de la bossa; su pantallita: 30, 40, 50) · ding (¡Planta baja!: se abren todas a la vez y salen los de arriba) · abren (las
-       persianas suben; la fila hacia la salida; Lina le da el farol a Ramiro) · poraqui (la Copia a la cabeza: «Por aquí.», la primera vez que
-       manda) · conellos · contigo · porfavor (plano y contraplano, con el farol en medio) · esquina (se acerca al farol y se le levanta la
-       esquina: lo ve, da un paso atrás y se va con ellos) · ascensor (Ramiro, solo, hasta el ascensor del tejado; DING) · aquep (Botones, en
-       la pantallita de la cabina: «¿A qué planta, agente?») · ultima («A la última.»: las puertas se cierran y el indicador sube).
+     PLANOS (ptcPlanosAV): sirena (el mismo encuadre con el que acaba la pelea: la luz se pone roja, late con la sirena y cuatro balizas barren
+       la sala: «Protocolo siete. Nadie entra. Nadie sale.») · bocinaRoja · salida (la persiana de la SALIDA cae de golpe: ¡CLANG!) · persianas
+       (caen una a una: los ascensores, las cuatro filas de ventanas —la lluvia se corta— y la claraboya) · caras · botones (corre al cuadro de
+       los ascensores: «¿Nadie sale? En mi torre se sale.», saca su cable y SE ENCHUFA: ¡ZAP!) · cuadro (SU GRAN MOMENTO: el cuadro de los
+       ascensores de la Torre a pantalla completa, caoba y latón, ocho huecos de la 100 a la baja; las cabinas, con tres becarios cada una,
+       bajan al compás de la bossa y suenan al llegar; Botones dirige con los guantes, los botones se encienden en olas y su pantallita canta
+       la planta: 30, 40, 50, PB) · ding (¡Ding!: se abren los ascensores y salen los de arriba) · abren (las persianas suben, una por ¡clonc!;
+       la fila hacia la salida) · farol (Lina le da el farol a Ramiro) · poraqui (la Copia a la cabeza de la fila: «Por aquí.», la primera vez
+       que manda) · conellos · contigo · porfavor (plano y contraplano, con el farol en medio y la fila saliendo detrás) · esquina ·
+       esquinaCU (da un paso hacia el farol y se le levanta la esquina de la funda: se la mira) · esquina (da el paso atrás) · seva (se va
+       con ellos; Ramiro, hacia el ascensor) · ascensor (DING: se abre el del tejado) · aquep (Ramiro dentro, con el farol; Botones en la
+       pantallita de la cabina: «¿A qué planta, agente?») · ultima («A la última.»: las puertas se cierran y el indicador sube).
+     Los de la planta baja salen en fila por la SALIDA (ptcSaleAV: cada uno desde donde acabó la pelea, por el camino PTC_AV.FILA); los de los
+     ascensores, derechos a la puerta; Dúplex, en la puerta, cuenta a cada uno que sale (su barra de luz).
    USA (con guarda y con respaldo): SON_AV.AVPLA y SON_AV.AVPR7 (C3, 67_musica3.js; sin ellos, las mismas cuentas desde las marcas) · SNG_AV,
      sngCercoAV (F2: dónde acaban todos) · vestibuloBecasDN, sit2VbSitiosDN, becariosDN, avionesDN, peleaDN, peleaDibujaDN, peleaFxDN,
-     pelBolaDN, onoDN, cajaArchivoDN, becaRecuerdoDN (Dr. No Consta) · ramiroGrisAV, vozBocinaAV, pilotoFarolAV (K) · copiaCalorAV,
+     onoDN, cajaArchivoDN, sit2VbVentanasDN (Dr. No Consta) · botonesPantalla (Planta 99) · ramiroGrisAV, vozBocinaAV, pilotoFarolAV (K) · copiaCalorAV,
      ramiroMojadoAV (K3) · ramDueloTN, sombreroTN, lluviaTN (Tóner) · blasMT, copiaMT (Sin tiempo) · bandadaPantMN, avionPantMN (El mañana) ·
      paraguasLinaCB (Burbujas) · los golpes nuevos de la plaza en PEL_DN.TIPOS (plaAletazo…, de D2) · vecTP, andarTP.
    PUBLICA: PLT_AV (los sitios: dónde acaba cada uno para Protocolo 7) y PTC_AV.FIN (dónde acaba Ramiro: en el ascensor del tejado, para la
@@ -424,7 +432,10 @@ function pltItemsAV(put_, t, cab, o = {}) { const S = AVPLA, T = pltTiemposAV(),
   else { const P = pltPlanAV(), Q = pltQuienesAV(t);
     if (typeof peleaDN === 'function') { const PE = peleaDN(t, P.golpes, Q), fe = P.fedoras.find(F => t >= F.sale - .05 && t < F.vuelve);
       peleaDibujaDN(put_, t, PE, { opc: { ramiro: { wet: 1, ...(fe ? { hat: 0 } : {}) } } }); if (fe) pltFedoraAV(put_, t, PE, fe); PLT_X_AV.PE = PE;
-      const SR = PE.de.ramiro, SC = PE.de.copia; if (SR) cab.ramiro = pltCabAV(SR.x, (SR.y || 0) + 44, SR.z); if (SC) cab.copia = pltCabAV(SC.x, (SC.y || 0) + 54, SC.z); }
+      const SR = PE.de.ramiro, SC = PE.de.copia; if (SR) cab.ramiro = pltCabAV(SR.x, (SR.y || 0) + 44, SR.z); if (SC) cab.copia = pltCabAV(SC.x, (SC.y || 0) + 54, SC.z);
+      /* EL GAG: dos becarios se le ponen detrás a la Copia y le copian cada golpe (ella copia a Ramiro; ellos, a ella) */
+      if (SC && typeof becariosDN === 'function' && t > T.a0 - .3) { const ult = T.golpes.map(g => g + .19).filter(g => g <= t).pop(), cop = ult != null && t - ult < .3, ll = sm(seg(t, T.a0 - .3, T.a0 + .7));
+        becariosDN(put_, t, { sitios: [[Q.copia.x - 40 - 240 * (1 - ll), 0, Q.copia.z + 46], [Q.copia.x - 86 - 260 * (1 - ll), 0, Q.copia.z + 30]], semilla: 41, vida: 1, mira: [Q.copia.x - 400], estado: ll < 1 ? 'andan+vida' : cop ? 'empujan+vida' : 'alegres+vida' }); } }
     else { cab.ramiro = pltRamAV(put_, t, Q.ramiro.x, Q.ramiro.z, {}); cab.copia = pltCopiaAV(put_, t, Q.copia.x, Q.copia.z, { flip: true }); } }
   /* ---- el séquito ---- */
   { const L = pltLinaPosAV(t), alza = Math.max(pltVenAV(t, S.asisi - .25, S.asisiE + .5, .25, .4), L.pega ? Math.sin(L.pega * PI) * .6 : 0);
@@ -581,7 +592,7 @@ function scenePlantillaAV(t) { if (typeof T_TP !== 'undefined') T_TP = t; if (ty
    cristal doble con su letrero verde, encima de la cuarta ventana). Cada hueco con su persiana de acero */
 const PTC_AV = { Z: 1478, CUADRO: [-1060, -880, 60, 250], SALIDA: [596, 804, 0, 264],
   ASC: { A: [-240, -110, 0, 232], T: [-90, 90, 0, 232], B: [120, 270, 0, 232] },
-  BOT: [-960, 1438], PUERTA: [700, 1490], FIN: [0, 0, 1560],
+  BOT: [-960, 1438], PUERTA: [700, 1490], FIN: [0, 0, 1548],
   /* el camino de la fila hacia la salida y el de los que bajan en los ascensores */
   FILA: [[-700, 720], [-220, 820], [300, 900], [620, 1120], [700, 1300], [700, 1496]], CHAT: { ramiro: [-226, 586], copia: [-128, 610] } };
 const ptcR2AV = pltR2AV;
@@ -725,6 +736,10 @@ function ptcItemsAV(put_, t, cab, o = {}) { const S = AVPR7, T = ptcTiemposAV(),
     ptcPersianaAV(X.SALIDA[0], X.SALIDA[1], X.SALIDA[2], X.SALIDA[3], Z, ptcPersianaUAV(t, 0), roja);
     for (const k of ['A', 'T', 'B']) { const A = X.ASC[k]; ptcPersianaAV(A[0], A[1], A[2], A[3], Z, ptcPersianaUAV(t, 1), roja); }
     VN.forEach(v => { if (v[4] === 0 && v[0] === 600) return; ptcPersianaAV(v[0], v[1], v[2], v[3], Z, ptcPersianaUAV(t, 2 + v[4]), roja); }); });
+  /* la claraboya: una chapa de acero que la tapa de delante atrás (la séptima) */
+  { const u = ptcPersianaUAV(t, 6); if (u > .005 && CAM.y > -1490) put_(1501, () => { const z1 = 200 + 1100 * clamp(u), P = poly3([[-600, -1498, 200], [600, -1498, 200], [600, -1498, z1], [-600, -1498, z1]]); if (!P) return;
+      ctx.fillStyle = 'rgb(96,100,112)'; ctx.fill(P); ctx.strokeStyle = 'rgba(50,52,60,.8)'; ctx.lineWidth = Math.max(.6 / U, 1.2 * PS(800)); ctx.beginPath(); for (let z = 200; z < z1; z += 60) { const a = PJ(-600, -1498, z), b = PJ(600, -1498, z); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke();
+      if (roja > .02) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,40,30,${.2 * roja})`; ctx.fill(P); ctx.restore(); } }); }
   /* ¡CLANG! (cada persiana que cae) y ¡CLONC! (las que suben) */
   { const ct = [X.SALIDA, X.ASC.T, [-460, -260, 70, 330], [-520, -320, 440, 700], [-520, -320, 820, 1080], [-520, -320, 1200, 1460]];
     T.persianas.forEach((tp, i) => { const c = ct[i]; if (c) pltOnoAV('¡CLANG!', t, tp, (c[0] + c[1]) / 2, (c[2] + c[3]) / 2 + 30, Z - 6, { col: '#e6ecf6', k: i === 0 ? 1.6 : 1.2, dur: .6 }); }); }
