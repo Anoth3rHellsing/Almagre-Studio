@@ -204,7 +204,9 @@ LOAD_AV.push(['Abriendo a Don Caudal por dentro…', bovPintaAV], ['Revelando la
   /* lo que si no se pinta en el primer cuadro que lo usa (un tirón): las fotos de los casos, el corcho de K y las paredes prefiltradas a lo ancho */
   for (let i = 0; i < BOV_CASOS_AV.length - 1; i++) bovFotoFondoAV(i);
   if (typeof kitCorchoTexAV === 'function') kitCorchoTexAV();
-  if (typeof texMipU === 'function') for (const T of [X.parI, X.parD]) for (let k = 1; k <= 4; k++) texMipU(T, k); }]);
+  if (typeof texMipU === 'function') for (const T of [X.parI, X.parD]) for (let k = 1; k <= 4; k++) texMipU(T, k);
+  /* los cuadros de la gente con las caras de estas escenas (vecTP les añade blink y talk): el primer cuadro de cada plano no los pinta */
+  for (const [id] of BOVQ_AV.G) if (ELENCO[id]) for (const f of [{}, { sad: true }, { wide: true }, { happy: true }]) for (const b of [false, true]) try { elencoCanvas(id, { blink: b, talk: false, ...(id === 'prospero' ? { sash: true, noHat: true } : {}), ...f }); } catch (e) { } }]);
 
 /* =========================== EL DECORADO, CADA CUADRO =========================== */
 /* la sección de la bóveda de cañón: el ángulo a (0 = la imposta de la derecha, π = la de la izquierda) → [x, y (hacia abajo)] */
@@ -312,7 +314,7 @@ function bovSalaAV(t, o = {}) { const Q = BOVQ_AV, X = bovPintaAV(), XW = Q.XW, 
   /* el suelo, la bóveda y las paredes (las paredes, después: tapan los bordes) */
   hplane(X.suelo, -XW, XW, Q.Z0, Q.ZB, 0);
   bovBovedaAV({ luz, fria: fr }); bovTrampillaAV(t, o.trampilla ?? 0);
-  if (typeof vplaneC === 'function') { vplaneC(X.parI, [-XW, zc], [-XW, Q.ZB], -Q.YW, 0, { u0 }); vplaneC(X.parD, [XW, Q.ZB], [XW, zc], -Q.YW, 0, { u1: 1 - u0 }); }
+  if (typeof vplaneC === 'function') { const nW = o.tiras ?? 22; vplaneC(X.parI, [-XW, zc], [-XW, Q.ZB], -Q.YW, 0, { u0, n: nW }); vplaneC(X.parD, [XW, Q.ZB], [XW, zc], -Q.YW, 0, { u1: 1 - u0, n: nW }); }
   else { vplane(X.parI, [-XW, zc], [-XW, Q.ZB], -Q.YW, 0, { u0 }); vplane(X.parD, [XW, Q.ZB], [XW, zc], -Q.YW, 0, { u1: 1 - u0 }); }
   if (typeof rinconSombra === 'function') { rinconSombra([-XW, zc], [-XW, Q.ZB], { h: 30, d: 50, a: .36 }); rinconSombra([XW, zc], [XW, Q.ZB], { h: 30, d: 50, a: .36 }); rinconSombra([-XW, Q.ZB], [XW, Q.ZB], { h: 30, d: 60, a: .4 }); }
   /* la imposta de oro que corre por encima de las cajitas */

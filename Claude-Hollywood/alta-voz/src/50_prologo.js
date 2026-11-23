@@ -708,15 +708,25 @@ function manPersianaAV(t, S, T) { const [tx, tz] = MAN_AV.TEQ, p0 = T.persiana[0
   manHazAV(t, .8, .05, .5); postFx(t, MAN_TONO_AV); POS.tequila = manCabezaAV('tequila', tx, 0, tz); }
 function manCocinaAV(t, S, T) { const [px, py, pz] = [260, 40, 690], R0 = [600, 676], TE = [[T.puerta - .1, 640, 860], [T.pasosTeo[T.pasosTeo.length - 1] + .05, 430, 660]], tr = proRutaAV(t, TE), dentro = t >= T.puerta - .1;
   const crep = proHablaAV('octavo', t) ? 1 : 0;
-  const C = { ancha: (tt, P) => proMezclaCamAV(cEnc(420, 668, 2.0, -50, 150, 566, -78), cEnc(430, 668, 2.25, -50, 150, 566, -74), seg(tt, P.a, P.b)),
+  const C = { ancha: (tt, P) => proMezclaCamAV(cEnc(420, 684, 3.3, -44, 110, 566, -62), cEnc(424, 684, 3.6, -44, 110, 566, -60), seg(tt, P.a, P.b)),
     piloto: [px, pz, 8.5, -py - 4, 30, px - 6, 566, -py - 10], rosa: () => cEnc(R0[0] - 30, R0[1], 6.2, -60, 40, 566, -70), teo: () => cEnc(500, 668, 3.4, -50, 120, 566, -64) };
   const P = proCorteAV(t, [[S.cocina, 'ancha', 1], [S.buenosRosa - .15, 'piloto', 1.04], [T.puerta - .3, 'teo', 1], [S.tarde - .1, 'rosa', 1.03]]); camSet(proCamAV(t, P, C)); fill('#e8e0d4');
   const items = put_ => { const amasa = !(t >= S.tarde - .2 && t < S.tardeE); manVecAV(put_, t, 'rosa', { happy: t < S.buenosPilE + .3, ...(amasa ? { chop: Math.floor(t * 2.2) % 2 === 0 } : {}) }, R0[0], R0[1], { flip: t < S.llego || t > S.tarde - .2 ? true : false });
     if (dentro) manVecAV(put_, t, 'teo', { wide: true, ...(tr.mueve ? andarTP(t, .12) : {}) }, tr.x, tr.z, { flip: true, y: tr.mueve ? Math.abs(Math.sin(t * 24)) * 3 : 0 }); };
-  if (typeof cocinaCV === 'function') cocinaCV(t, { items, piloto: { happy: true, k: 1 + .15 * crep }, calor: .25 + .2 * crep, door: tt => 1.6 * sm(seg(tt, T.puerta - .15, T.puerta + .15)) * (1 - sm(seg(tt, T.puerta + .9, T.puerta + 1.4))) });
+  if (typeof cocinaCV === 'function') cocinaCV(t, { items, piloto: { happy: true, k: 1.25 + .15 * crep }, fx: () => { const p = PJ(px, -py - 6, pz - 2), s = PS(pz); LGT(p[0], p[1], 120 * s, '255,170,90', .35 + .25 * crep); LGF(p[0], p[1], 26 * s, '255,200,120', .45 + .3 * crep); }, calor: .25 + .2 * crep, door: tt => 1.6 * sm(seg(tt, T.puerta - .15, T.puerta + .15)) * (1 - sm(seg(tt, T.puerta + .9, T.puerta + 1.4))) });
   else if (typeof drawCocina === 'function') drawCocina(t, { items });
   manHazAV(t, .55, .65, -.45); postFx(t, { tone: [255, 236, 210], vig: .4 }); POS.rosa = manCabezaAV('rosa', R0[0], 0, R0[1]); POS.teo = manCabezaAV('teo', tr.x, 0, tr.z); POS.octavo = toPx(PJ(px, -py - 18, pz))[1]; }
-function manMoliendaAV(t, S, T) { const [vx, vz, vy] = MAN_AV.VAL, [fx, fz] = MAN_AV.FER, [lx, lz] = MAN_AV.LINA;
+function manMoliendaAV(t, S, T) { if (typeof terrazaCV !== 'function' || typeof CVV === 'undefined' || !CVV.TERRAZA) return manMoliendaDentroAV(t, S, T);
+  /* LA TERRAZA DE MOLIENDA, en la plaza: el velador con su sombrilla; Fermín y Lina sentados; Valeria llega con la bandeja y se queda de pie */
+  const Tz = CVV.TERRAZA, [mx, mz] = Tz.mesa, Si = Tz.sillas, fx = Si[1][0], fz = Si[1][1], lx = Si[2][0], lz = Si[2][1], vr = proRutaAV(t, [[S.molienda + .3, mx + 320, mz + 40], [S.despacio - .3, mx + 120, mz + 20]]), vx = vr.x, vz = vr.z;
+  const C = { ancha: (tt, P) => proMezclaCamAV(cEncXCB(mx + 40, mz + 40, 2.6, -60, 90, mx + 60, mz - 400, -100), cEncXCB(mx + 40, mz + 40, 2.9, -60, 90, mx + 50, mz - 380, -98), seg(tt, P.a, P.b)),
+    valeria: () => cuTP('valeria', vx, vz, .9, { d: 320, sy: 40 }), mesa: () => cEncXCB((fx + lx) / 2, mz, 4.6, -55, 110, (fx + lx) / 2 - 10, mz - 300, -70) };
+  const P = proCorteAV(t, [[S.molienda, 'ancha', 1], [S.despacio - .1, 'valeria', 1.03], [S.tomar - .12, 'mesa', 1.03]]); camSet(proCamAV(t, P, C)); fill('#9cb4cc');
+  manPlazaAV(t, { items: put_ => { terrazaCV(put_, t, { tazas: t >= T.tazas[T.tazas.length - 1] ? 4 : 3 });
+    manVecAV(put_, t, 'valeria', { happy: true, ...(vr.mueve ? andarTP(t, .14) : {}) }, vx, vz, { flip: true, y: vr.mueve ? Math.abs(Math.sin(t * 18)) * 2 : 0 });
+    manVecAV(put_, t, 'fermin', { blush: t >= S.cuarto - .1, happy: t >= S.cuarto }, fx, fz + 4, { flip: false, y: 34, zs: fz - 2 }); manVecAV(put_, t, 'linaI', { happy: t >= S.azucar }, lx, lz + 4, { flip: true, y: 34, zs: lz - 2 }); } });
+  manHazAV(t, .8, .05, .5); postFx(t, MAN_TONO_AV); POS.valeria = manCabezaAV('valeria', vx, 0, vz); POS.fermin = manCabezaAV('fermin', fx, 34, fz); POS.linaI = manCabezaAV('linaI', lx, 34, lz); }
+function manMoliendaDentroAV(t, S, T) { const [vx, vz, vy] = MAN_AV.VAL, [fx, fz] = MAN_AV.FER, [lx, lz] = MAN_AV.LINA;
   const C = { ancha: (tt, P) => proMezclaCamAV(cEncXCB(0, 600, 1.3, -110, 50, -20, 40, -130), cEncXCB(-20, 600, 1.45, -104, 50, -30, 120, -126), seg(tt, P.a, P.b)),
     valeria: () => cuTP('valeria', vx, vz, .95, { y: vy, d: 300, sy: 40 }), mesa: () => cEncXCB((fx + lx) / 2, fz, 4.6, -42, 110, (fx + lx) / 2 - 10, fz - 280, -60) };
   const P = proCorteAV(t, [[S.molienda, 'ancha', 1], [S.despacio - .1, 'valeria', 1.03], [S.tomar - .12, 'mesa', 1.03]]); camSet(proCamAV(t, P, C)); fill('#3a2a22');
@@ -795,15 +805,21 @@ function manHotelAV(t, S, T) { const HP = typeof HL !== 'undefined' ? HL.PAZ : {
     put_(RY[1] - .6, () => { const p = PJ(RY[0], -(RY[2] + 10), RY[1] - .6), s = PS(RY[1]); ctx.fillStyle = 'rgb(240,136,176)'; ctx.fillRect(p[0] - 3.4 * s, p[1] - 1.2 * s, 6.8 * s, 2.4 * s); ctx.fillRect(p[0] + 1.4 * s, p[1], 1.8 * s, 4.6 * s); }); } });
   else fill('#5a3a30');
   manHazAV(t, .6, .02, .5); postFx(t, { tone: [255, 232, 206], vig: .46 }); POS.paz = manCabezaAV('paz', HP.x, HP.y, HP.z); POS.rey = manCabezaAV('rey', RY[0], RY[2], RY[1]); }
-function manMuelleAV(t, S, T) { const [nx, nz] = MAN_AV.NIEBLA, cruje = T.oxido.reduce((h, c) => Math.max(h, t > c && t < c + .5 ? Math.sin((t - c) / .5 * PI) : 0), 0);
-  if (typeof BRX !== 'undefined' && !BRX.deck && typeof brumaPaint === 'function') brumaPaint();
-  const C = { ancha: (tt, P) => proMezclaCamAV(cEncXCB(nx - 120, nz, 3.0, -60, 110, nx - 200, nz - 480, -80), cEncXCB(nx - 90, nz, 3.4, -60, 110, nx - 170, nz - 460, -78), seg(tt, P.a, P.b)),
-    niebla: (tt, P) => proMezclaCamAV(cuTP('capitan', nx, nz, .9, { d: 380, sy: 50 }), cuTP('capitan', nx, nz, 1.25, { d: 340, sy: 60 }), seg(tt, P.a, P.b)) };
-  const P = proCorteAV(t, [[S.muelle, 'ancha', 1], [S.ninguna - .2, 'niebla', 1]]); camSet(proCamAV(t, P, C)); fill('#c8d4dc');
-  if (typeof drawBruma === 'function') drawBruma(t, { hour: 7.6, mist: .85, items: put => { manVecAV(put, t, 'capitan', { sad: true, rust: 1 }, nx, nz, { flip: false, dx: cruje * 1.2 });
-    /* las gaviotas que cruzan (cada graznido, una) */ for (let i = 0; i < T.gaviotas.length; i++) { const a = t - T.gaviotas[i] + 1.2; if (a < 0 || a > 6) continue; put(1600, () => { const x = nx - 1400 + a * 600 + i * 200, y = -420 - i * 40 + Math.sin(a * 2) * 30, p = PJ(x, y, 1600), s = PS(1600), w = Math.sin(t * 9 + i) * 6 * s; ctx.strokeStyle = 'rgba(240,240,236,.9)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(p[0] - 14 * s, p[1] - w); ctx.quadraticCurveTo(p[0] - 6 * s, p[1] - 6 * s, p[0], p[1]); ctx.quadraticCurveTo(p[0] + 6 * s, p[1] - 6 * s, p[0] + 14 * s, p[1] - w); ctx.stroke(); }); } } });
-  else fill('#b8c8d4');
-  postFx(t, { tone: [236, 236, 236], vig: .5 }); POS.capitan = manCabezaAV('capitan', nx, 0, nz); POS.tequila = H; }
+/* EL MUELLE: el mismo sitio y el mismo encuadre que la alarma de la plaza (D2: PLA_NIEBLA_AV, la punta del muelle de la playa, drawPlaya):
+   Niebla quieto y apagado (nieblaAlarmaAV antes de su t0: oxidado, con todo lo que robó colgado y callado), mirando el pueblo; las gaviotas
+   y el crujido del óxido (SON_AV.AVMAN.oxido) */
+function manMuelleAV(t, S, T) { const N = typeof PLA_NIEBLA_AV !== 'undefined' ? PLA_NIEBLA_AV : [-1700, 120, 3360], [nx, ny, nz] = N, cruje = T.oxido.reduce((h, c) => Math.max(h, t > c && t < c + .5 ? Math.sin((t - c) / .5 * PI) : 0), 0);
+  const C = { muelle: (tt, P) => proMezclaCamAV(cEnc(-1680, 3340, 1.5, -220, 50, 1300, -240), cEnc(-1690, 3340, 1.65, -215, 55, 1380, -236), seg(tt, P.a, P.b)),
+    niebla: (tt, P) => proMezclaCamAV(cEnc(-1700, nz, 3.6, -(ny + 60), 70, 2700, -(ny + 70)), cEnc(-1696, nz, 4.6, -(ny + 56), 50, 2820, -(ny + 62)), seg(tt, P.a, P.b)) };
+  const P = proCorteAV(t, [[S.muelle, 'muelle', 1], [S.ninguna - .2, 'niebla', 1]]); camSet(proCamAV(t, P, C)); fill('#9cc4e0'); let cab = [nx, ny + 70, nz];
+  const items = (put_, tt) => { const x = nx + Math.sin(t * 40) * 1.4 * cruje;
+    if (typeof nieblaAlarmaAV === 'function') { const R = nieblaAlarmaAV(put_, t, x, nz, { t0: 1e9, k: 1, y: ny, rust: 1, f: { sad: true } }); if (R && R.cabeza) cab = R.cabeza; }
+    else manVecAV(put_, t, 'capitan', { rust: true, sad: true, blink: blinkAt(t, 3) }, x, nz, { y: ny, flip: true, k: 1.4 });
+    /* las gaviotas que cruzan por encima del mar (una por graznido) */
+    for (let i = 0; i < T.gaviotas.length; i++) { const a = t - T.gaviotas[i] + 1.2; if (a < 0 || a > 6) continue; const z = nz + 900 + i * 300; put_(z, () => { const xx = nx - 1500 + a * 650 + i * 240, y = -(ny + 420 + i * 50) + Math.sin(a * 2) * 30, p = PJ(xx, y, z), s = PS(z), w = Math.sin(t * 9 + i) * 6 * s;
+      ctx.strokeStyle = 'rgba(244,244,240,.92)'; ctx.lineWidth = Math.max(1, 2 * s); ctx.beginPath(); ctx.moveTo(p[0] - 14 * s, p[1] - w); ctx.quadraticCurveTo(p[0] - 6 * s, p[1] - 6 * s, p[0], p[1]); ctx.quadraticCurveTo(p[0] + 6 * s, p[1] - 6 * s, p[0] + 14 * s, p[1] - w); ctx.stroke(); }); } };
+  if (typeof drawPlaya === 'function') drawPlaya(t, { ren: 1, sunset: 0, items }); else { fill('#9cc4e0'); items(put, t); flush(); }
+  manHazAV(t, .6, .6, -.4); postFx(t, { tone: [255, 240, 216], vig: .46 }); POS.capitan = toPx(PJ(cab[0], -cab[1], cab[2]))[1]; POS.tequila = H; }
 function sceneMananaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const S = AVMAN, T = manTiemposAV();
   if (t < S.cocina) manPersianaAV(t, S, T);
   else if (t < S.molienda) manCocinaAV(t, S, T);

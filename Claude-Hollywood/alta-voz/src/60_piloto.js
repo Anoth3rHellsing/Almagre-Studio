@@ -1,0 +1,325 @@
+/* =====================================================================
+   ALTA VOZ · PILOTO (acto II, 18:00) · agente E3
+   scenePilotoAV (AVPIL, 792,0–854,9 s): la cocina de Brasa y Bruma A OSCURAS. La única luz es la llamita azul de Piloto en la ventanita de
+   latón del horno; Teo, Rosa y Ramiro, de pie a los lados, con esa luz en la cara. Es la escena más íntima de la película: planos cortos,
+   silencios, caras que se miran. Los cortes caen en los compases de «Fósforo» (SON_AV.AVPIL.fosforo: compás 0 = a0, cada `compas` s).
+     ancho (negro → la cocina a oscuras: la ventanita, tres siluetas, la puerta entornada con su frío; rótulo 18:00)
+     → c0 piloto0: Piloto solo, adormilado; abre los ojos → c1 teo1: «Piloto. Te necesitamos para quemar algo.» (en «quemar» se encoge)
+     → c2–c3 piloto1: «...Yo no quemo.» (mira al suelo) «Yo enciendo.» (se alza) → c4 rosa1: «Ya lo sé.»
+     → c5 piloto2: «Me hicieron para quemar una vez.» y, en `mira`, los ojos se le van a Ramiro → c6 dos: Piloto y Ramiro: «Para él.»
+     → c7 ramiro1: «Hoy no es para mí. Es conmigo.» → c8 piloto3: «...¿Y si no paro?» (tiembla)
+     → c9 caras: «Si no paro de quemar... no me apago.»: la llama se vuelve naranja y crece, las caras se encienden en rojo y, en «no me
+       apago», dos fogonazos del Incendio (el árbol de la plaza hecho gigante: el recuerdo)
+     → c10 teoBaja: silencio; la llama, encogida y con los ojos cerrados; Teo se acerca al cristal → c11 cristal: «Una llama no se gasta por
+       encender otra.» (la cara de Teo pegada al cristal, toda la luz en ella) → c12 piloto4: «...¿Me traéis de vuelta?»
+     → c13 rosa2: «Te traigo yo. Tu horno es este.» (sonríe) → c14 salto: Teo acerca el farol de latón, la ventanita se abre y Piloto salta
+       al farol (en SON_AV.salta: la luz de la cocina viaja con él, del horno al suelo)
+     → caja 1 tetera: la Tetera sale de lo oscuro con la tapa de cristal de horno y se la encaja (¡CLIC! en SON_AV.tapa)
+     → caja 2 teteraCU: «Ni la lluvia de Rejilla, cielo.» → frio puerta: todos se vuelven: LA COPIA, en la puerta, a contraluz (el frío del
+       comedor detrás, los cantos del plástico encendidos); Teo: «Calor, Lagos. El plástico no lo aguanta.» → ramiro2: «Ella no sube.»
+     → copia: silencio; «...Yo voy.» (su primera frase propia: da un tac hacia dentro) → nadie: nadie dice nada → farolFin: la escena se
+       apaga sobre la luz del farol.
+   LA LUZ (sin ctx.filter): el decorado y los personajes se pintan a su color; luego, un mapa de luz a media resolución (ambiente casi negro
+   + la llamita + el frío de la puerta + el farol) se multiplica encima; después, cada personaje recibe en sus píxeles la luz de la llama por
+   el lado que la mira (pilLuzPjAV) y la llama se lleva su halo. Todo es función de t.
+   LO QUE USO DE OTROS (con guarda y respaldo): pilotoFarolAV (K, 10_kit.js) · SON_AV.AVPIL (C: fosforo, salta, caja, tapa, frio,
+     silencio) · de películas anteriores: la cocina de «Entre el Vapor y el Bit» (KI, KIX, cocinaPaint), carMesaCV (la mesa de Rosa), copiaMT
+     (la Copia plastificada), incendioOC (el Incendio, para el recuerdo), farolCV (a través del kit), elencoCanvas/pxDraw (teo, rosa, ramiro,
+     tetera), hablaTP, ramTP.
+   LO QUE PUBLICO: IMG_AV.AVPIL (los instantes de la imagen) · PIL_AV (los sitios de la cocina a oscuras).
+   Ayudas: empiezan por «pil» y acaban en AV.
+   ===================================================================== */
+
+/* ---------- LOS SITIOS (cm; la cámara mira hacia +z; y es la altura) ----------
+   VENT: el centro de la ventanita de Piloto (la cuarta puerta del fogón, x 210…360; el frente del fogón está en z 700) · TEO, ROSA, RAM:
+   donde están de pie (pegados al fogón, a los lados de la ventanita, para que la luz les dé en la cara) · FAROL0 → FAROL: el farol de latón,
+   en el suelo, antes y después de que Teo lo acerque · TET0 → TET: la Tetera, que entra desde la izquierda · COPIA: en la puerta del comedor
+   (KI.DOOR: x 560…670 en la pared del fondo, z 900) · MESA: la mesa baja de Rosa (desplazada a la derecha para no pisarla) · CAB: la altura
+   de los ojos de cada uno (para su bocadillo y para la luz) */
+const PIL_AV = { VENT: [260, 40, 699.5], TEO: [150, 688], TEOC: [214, 690], ROSA: [400, 690], RAM: [318, 678], FAROL0: [168, 664], FAROL: [222, 664],
+  TET0: [-80, 650], TET: [138, 650], COPIA: [615, 884], PUERTA: 1.05, MESA: { x0: 470, x1: 600, z0: 660, z1: 712, alto: 34 },
+  CAB: { teo: 33, rosa: 27, ramiro: 31, tetera: 40, copia: 42, octavo: 40 },
+  AMB: [7, 8, 14], AZUL: [150, 182, 255], NARANJA: [255, 120, 40], FRIO: [128, 150, 196] };
+
+/* ---------- LOS TIEMPOS ---------- */
+/* un instante de la tabla de la música (SON_AV.AVPIL[k]) o el de reserva. SON_AV se declara después: solo se lee al dibujar */
+function pilSonAV(k, def) { let Z = null; try { Z = typeof SON_AV !== 'undefined' && SON_AV ? SON_AV.AVPIL : null; } catch (e) { Z = null; } return Z && Z[k] != null ? Z[k] : def; }
+/* el instante en que empieza una palabra de la línea que empieza en la marca k (con los tiempos de letra de bocPrep: d.rev) */
+function pilPalabraAV(k, w) { const t0 = AVPIL[k]; if (typeof DLG === 'undefined') return t0; const d = DLG.find(q => Math.abs(q.t - t0) < .03); if (!d) return t0; const i = d.txt.indexOf(w); if (i < 0) return t0;
+  return d.rev && d.rev[i] != null ? t0 + d.rev[i] : t0 + i / 16; }
+let PIL_T_AV = null;
+function pilTiemposAV() { if (PIL_T_AV) return PIL_T_AV; const S = AVPIL, r2 = v => Math.round(v * 100) / 100, F = pilSonAV('fosforo', null) || {};
+  const a0 = F.a0 ?? r2(S.cocina + 2.5), cp = F.compas ?? 2.5, b = n => r2(a0 + n * cp), salta = pilSonAV('salta', r2(S.farol + .6)), caja = pilSonAV('caja', [salta, r2(S.copia - .2)]);
+  const cajaQ = (F.q ?? .625) / .72, c1 = r2(caja[0] + 2.6), c2 = r2(c1 + 4 * cajaQ);
+  const T = { a0, cp, b, salta, saltaFin: r2(salta + .55), caja, cajaB: [c1, c2], tapa: pilSonAV('tapa', r2(S.tapa + .5)), frio: pilSonAV('frio', [r2(S.copia - .2), r2(S.yovoy - .5)]),
+    silencio: pilSonAV('silencio', [r2(S.yovoy - .5), S.END]), quemar: pilPalabraAV('necesitamos', 'quemar'), apago: pilPalabraAV('noapago', 'no me'), conmigo: pilPalabraAV('conmigo', 'conmigo'),
+    horno: pilPalabraAV('traigo', 'Tu horno'), lluvia: pilPalabraAV('ni', 'lluvia') };
+  /* EL MONTAJE: [t0, plano]. Los cortes, en los compases de «Fósforo»; tras el salto, en los de la caja de música y en el frío */
+  T.K = [[S.A, 'ancho'], [b(0), 'piloto0'], [b(1), 'teo1'], [b(2), 'piloto1'], [b(4), 'rosa1'], [b(5), 'piloto2'], [b(6), 'dos'], [b(7), 'ramiro1'], [b(8), 'piloto3'],
+    [b(9), 'caras'], [b(10), 'teoBaja'], [b(11), 'cristal'], [b(12), 'piloto4'], [b(13), 'rosa2'], [b(14), 'salto'], [c1, 'tetera'], [c2, 'teteraCU'], [T.frio[0], 'puerta'],
+    [r2(S.nosube - .32), 'ramiro2'], [r2(S.nosubeE + .3), 'copia'], [r2(S.yovoyE + .45), 'nadie'], [r2(S.END - 1.6), 'farolFin']];
+  /* el recuerdo del Incendio: dos fogonazos en «no me apago» */
+  T.flash = [[r2(T.apago + .02), r2(T.apago + .24)], [r2(T.apago + .42), r2(T.apago + .56)]];
+  if (typeof IMG_AV !== 'undefined') IMG_AV.AVPIL = { cortes: T.K.map(k => k[0]), salta, tapa: T.tapa, flash: T.flash, abre: r2(S.farol + .05), tet: [r2(c1 - .4), r2(c1 + 1.2)], tac: r2(S.yovoy + .15) };
+  return PIL_T_AV = T; }
+/* el plano que toca: { n, a, b, i } */
+function pilCorteAV(t, K) { let i = 0; while (i < K.length - 1 && t >= K[i + 1][0]) i++; return { n: K[i][1], a: K[i][0], b: i < K.length - 1 ? K[i + 1][0] : AVPIL.END, i }; }
+/* ¿habla who en t? */
+function pilHablaAV(who, t) { if (typeof DLG === 'undefined') return false; for (const d of DLG) if (d.who === who && t >= d.t && t < (d.end ?? d.t + 1.5)) return true; return false; }
+const pilPasoAV = (t, a, b) => sm(seg(t, a, b));
+
+/* ---------- PILOTO: cómo está en cada instante ----------
+   k (cuánto arde), col (0 azul … 1 el naranja del Octavo), ojos, mira [dx, dy] (−1…1: derecha / abajo), tiembla (0…1). En la ventanita hasta el salto */
+function pilPilotoAV(t, T) { const S = AVPIL, P = (a, b) => pilPasoAV(t, a, b);
+  let k = .78, col = 0, ojos = 'medio', mira = [0, .35], tb = 0;
+  if (t >= S.cocina + 3.6) { ojos = 'abiertos'; mira = [Math.sin(t * 1.3) * .5, .2]; k = .86; }                             // los oye: abre los ojos y mira
+  if (t >= S.necesitamos - .3) { mira = [-.75, .25]; k = .9; }
+  if (t >= T.quemar - .05) { k = lerp(.9, .62, P(T.quemar - .05, T.quemar + .3)); ojos = 'miedo'; tb = .35; }                // «quemar»: se encoge
+  if (t >= S.noquemo - .1) { ojos = 'triste'; mira = [-.15, .85]; k = .64; tb = .15; }                                       // «...Yo no quemo.»
+  if (t >= S.enciendo - .05) { ojos = 'abiertos'; mira = [-.6, .05]; k = lerp(.64, 1.05, P(S.enciendo, S.enciendo + .45)); tb = 0; }   // «Yo enciendo.»: se alza
+  if (t >= S.yalose - .2) { mira = [.8, .25]; k = lerp(1.05, .95, P(S.yalose, S.yalose + .6)); }                             // Rosa
+  if (t >= S.unavez) { ojos = 'triste'; mira = [0, .8]; k = .86; }                                                            // «Me hicieron para quemar una vez.»
+  if (t >= S.mira) { ojos = 'abiertos'; mira = [lerp(0, .8, P(S.mira, S.mira + .35)), lerp(.8, .55, P(S.mira, S.mira + .35))]; }   // mira a Ramiro
+  if (t >= T.conmigo) { ojos = t < T.conmigo + .7 ? 'miedo' : 'abiertos'; k = lerp(.86, 1.0, P(T.conmigo, T.conmigo + .8)); }   // «conmigo»: no se lo esperaba
+  if (t >= S.sinoparo - .1) { ojos = 'triste'; mira = [.1, .6]; k = .9; tb = .3; }                                           // «...¿Y si no paro?»
+  if (t >= S.noapago) { const u = P(S.noapago + .2, T.apago); col = u; k = lerp(.95, 1.5, u); ojos = 'miedo'; mira = [0, -.2]; tb = .5 + .5 * u; }   // se le va: naranja
+  if (t >= T.apago) { col = 1; k = 1.55 + .12 * Math.sin(t * 31); tb = 1; }
+  if (t >= S.noapagoE - .35) { const u = P(S.noapagoE - .35, S.noapagoE + .5); col = 1 - u; k = lerp(1.55, .5, u); tb = lerp(1, .45, u); ojos = u > .5 ? 'cerrados' : 'miedo'; mira = [0, .5]; }   // se encoge
+  if (t >= S.noapagoE + .5) { tb = lerp(.45, .12, P(S.noapagoE + .5, S.otra)); }
+  if (t >= S.otra - .5) { ojos = 'medio'; mira = [-.7, .1]; }
+  if (t >= S.otra + .5) { ojos = 'abiertos'; mira = [-.85, -.05]; k = lerp(.5, .95, P(S.otra + .5, S.otraE)); tb = lerp(.12, 0, P(S.otra, S.otra + 1.5)); }   // Teo, pegado al cristal
+  if (t >= S.vuelta - .1) { mira = [-.6, -.15]; k = .92; }                                                                    // «...¿Me traéis de vuelta?»
+  if (t >= S.vueltaE - .2) mira = [.75, 0];
+  if (t >= T.horno) { ojos = 'feliz'; k = lerp(.92, 1.08, P(T.horno, T.horno + .5)); }                                       // «Tu horno es este.»
+  if (t >= S.traigoE + .3) { ojos = 'abiertos'; mira = [-.55, .75]; }                                                         // mira el farol
+  if (t >= T.salta - .4) { k = 1.08 - .2 * Math.sin(P(T.salta - .4, T.salta) * PI); mira = [-.7, .8]; }                       // coge aire
+  return { k, col, ojos, mira, tiembla: tb }; }
+
+/* ---------- LA LLAMITA (en px de dispositivo): la base en (px, py), alto h px. o.k, o.col, o.ojos, o.mira, o.tiembla, o.inclina, o.seed ---------- */
+function pilLlamaAV(t, px, py, h, o = {}) { const k = o.k ?? 1, ti = clamp(o.tiembla ?? 0), sd = o.seed ?? 3, c = clamp(o.col ?? 0);
+  const fl = .88 + .08 * Math.sin(t * 13 + sd * 7) + .04 * Math.sin(t * 29 + sd) + ti * (.1 * Math.sin(t * 41) + .07 * Math.sin(t * 67 + 1)), hh = h * fl * k, w = h * .46 * (.86 + .14 * Math.min(k, 1.3));
+  const sw = Math.sin(t * 5 + sd * 3) * w * (.14 + .22 * ti) + (o.inclina ?? 0) * w * .5, jx = ti * Math.sin(t * 53) * w * .07;
+  const forma = q => { ctx.beginPath(); ctx.moveTo(px + jx - w * q / 2, py - hh * .18); ctx.quadraticCurveTo(px + jx - w * q * .62, py - hh * .62, px + jx + sw, py - hh * (q > .9 ? 1 : .55 + .45 * q));
+    ctx.quadraticCurveTo(px + jx + w * q * .62, py - hh * .62, px + jx + w * q / 2, py - hh * .18); ctx.arc(px + jx, py - hh * .18, w * q / 2, 0, PI); ctx.closePath(); };
+  const C1 = mixc([60, 100, 246], [214, 60, 20], c), C2 = mixc([136, 186, 255], [255, 150, 44], c), C3 = mixc([228, 242, 255], [255, 238, 180], c);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  forma(1); ctx.fillStyle = cssc(C1, .92); ctx.fill(); forma(.72); ctx.fillStyle = cssc(C2, .96); ctx.fill(); forma(.42); ctx.fillStyle = cssc(C3); ctx.fill();
+  if (c > .02) { ctx.fillStyle = `rgba(90,130,255,${.7 * c})`; ctx.beginPath(); ctx.ellipse(px + jx, py - hh * .1, w * .3, hh * .08, 0, 0, TAU); ctx.fill(); }   // el pie azul del fuego de verdad
+  /* los ojos: dos cuadritos blancos de calor (sin boca). La mirada los corre; el miedo los abre; la pena les baja el párpado por dentro */
+  const oj = o.ojos ?? 'abiertos', e = Math.max(2, Math.round(h * .13 * Math.min(1.2, .8 + .2 * k))), gap = Math.max(1, Math.round(h * .075)), M = o.mira || [0, 0];
+  const ey0 = Math.round(py - hh * .47 + M[1] * e * .55), sombra = cssc(mixc([26, 40, 118], [130, 30, 12], c));
+  for (const sdx of [-1, 1]) { const ex = Math.round(px + jx + sw * .5 + sdx * (gap + e / 2) - e / 2 + M[0] * e * .75), ey = ey0;
+    if (oj === 'cerrados') { ctx.fillStyle = sombra; ctx.fillRect(ex - 1, ey + e * .45, e + 2, Math.max(2, e * .5)); ctx.fillStyle = '#fff'; ctx.fillRect(ex, ey + e * .6, e, Math.max(1, e * .3)); continue; }
+    if (oj === 'feliz') { const q = Math.ceil(e / 2); ctx.fillStyle = sombra; ctx.fillRect(ex - q * .5, ey - q, e + q * 1.5, e * 1.2); ctx.fillStyle = '#fff'; ctx.fillRect(ex, ey, q, q); ctx.fillRect(ex + e / 2, ey - e / 2, q, q); ctx.fillRect(ex + e, ey, q, q); continue; }
+    const hgt = oj === 'miedo' ? e * 1.45 : oj === 'medio' ? e * .5 : e, y0 = oj === 'medio' ? ey + e * .5 : oj === 'miedo' ? ey - e * .45 : ey, ww = oj === 'miedo' ? e * 1.15 : e;
+    ctx.fillStyle = sombra; ctx.fillRect(ex - Math.max(1, e * .25), y0 - e * .2, ww * 1.5, hgt + e * .5); ctx.fillStyle = '#fff'; ctx.fillRect(ex, y0, ww, hgt);
+    if (oj === 'triste') { ctx.fillStyle = cssc(C2); ctx.beginPath(); const xi = sdx < 0 ? ex + ww : ex, xo = sdx < 0 ? ex : ex + ww; ctx.moveTo(xi, y0 - 1); ctx.lineTo(xi, y0 + hgt * .55); ctx.lineTo(xo, y0 - 1); ctx.closePath(); ctx.fill(); } }
+  ctx.restore(); T0(); return { x: px + jx + sw * .4, y: py - hh * .5, hh, w }; }
+
+/* ---------- LA VENTANITA DE LATÓN DEL HORNO, con Piloto dentro ----------
+   (x, altura y, z): su centro. o.p (el estado de Piloto; null: vacía) · o.abre (0…1: el cristal se abre sobre su bisagra, a la izquierda).
+   Devuelve { X, Y (px del centro), R (px del radio), llama: { x, y } (px) } */
+function pilVentanaAV(t, x, y, z, o = {}) { if (z - CAM.z < 15) return null; const p = toPx(PJ(x, -y, z)), sc = PS(z) * U, R = 9 * sc, ab = clamp(o.abre ?? 0);
+  const R0 = { X: p[0], Y: p[1], R, llama: null };
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  /* el aro: latón con remaches */ ctx.fillStyle = 'rgb(110,80,36)'; ctx.beginPath(); ctx.arc(p[0], p[1], R * 1.34, 0, TAU); ctx.fill();
+  const gr = ctx.createLinearGradient(p[0] - R, p[1] - R, p[0] + R, p[1] + R); gr.addColorStop(0, 'rgb(244,210,124)'); gr.addColorStop(.5, 'rgb(192,148,64)'); gr.addColorStop(1, 'rgb(104,74,34)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p[0], p[1], R * 1.22, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(20,18,26)'; ctx.beginPath(); ctx.arc(p[0], p[1], R, 0, TAU); ctx.fill();
+  for (let j = 0; j < 8; j++) { const a = j / 8 * TAU + .2; ctx.fillStyle = 'rgb(86,60,28)'; ctx.beginPath(); ctx.arc(p[0] + Math.cos(a) * R * 1.12, p[1] + Math.sin(a) * R * 1.12, Math.max(.8, R * .065), 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,236,180,.5)'; ctx.fillRect(p[0] + Math.cos(a) * R * 1.12 - R * .03, p[1] + Math.sin(a) * R * 1.12 - R * .04, Math.max(1, R * .03), Math.max(1, R * .03)); }
+  /* dentro: el quemador y su azul de fondo; la llama recortada al círculo */
+  ctx.save(); ctx.beginPath(); ctx.arc(p[0], p[1], R * .97, 0, TAU); ctx.clip();
+  const fondo = ctx.createRadialGradient(p[0], p[1] + R * .5, 0, p[0], p[1] + R * .5, R * 1.3), c = o.p ? clamp(o.p.col) : 0, kk = o.p ? o.p.k : 0;
+  fondo.addColorStop(0, cssc(mixc([50, 70, 150], [150, 60, 20], c), .5 + .3 * Math.min(1, kk))); fondo.addColorStop(1, 'rgba(14,14,24,0)'); ctx.fillStyle = fondo; ctx.fillRect(p[0] - R, p[1] - R, R * 2, R * 2);
+  ctx.fillStyle = 'rgb(46,46,56)'; ctx.fillRect(p[0] - R * .55, p[1] + R * .55, R * 1.1, R * .14); ctx.fillStyle = 'rgba(120,150,255,.5)'; for (let i = 0; i < 6; i++) ctx.fillRect(p[0] - R * .48 + i * R * .19, p[1] + R * .53, R * .08, R * .04);
+  if (o.p) R0.llama = pilLlamaAV(t, p[0], p[1] + R * .55, R * 1.3, { ...o.p, seed: 3 });
+  ctx.restore();
+  /* el cristal ahumado, con su bisagra a la izquierda: al abrirse se ve de canto y se aparta */
+  const an = ab * PI * .62, cx = p[0] - R + Math.cos(an) * R, rx = Math.max(.6, R * Math.abs(Math.cos(an)));
+  ctx.fillStyle = `rgba(150,146,150,${.14 + .1 * ab})`; ctx.beginPath(); ctx.ellipse(cx, p[1], rx, R, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, R * .09); ctx.beginPath(); ctx.ellipse(cx, p[1], rx * .72, R * .72, 0, PI * 1.1, PI * 1.45); ctx.stroke();
+  if (ab > .02) { ctx.strokeStyle = 'rgb(150,112,50)'; ctx.lineWidth = Math.max(1, R * .1); ctx.beginPath(); ctx.ellipse(cx, p[1], rx, R, 0, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgb(90,64,30)'; ctx.fillRect(p[0] - R * 1.08, p[1] - R * .2, R * .16, R * .4); }
+  ctx.restore(); T0(); return R0; }
+
+/* ---------- LA COCINA A OSCURAS (la de «Entre el Vapor y el Bit», KI/KIX, sin el pase: la cámara se pone donde estaba) ----------
+   o.items(put_, t) · o.puerta (0…: cuánto está abierta la puerta del comedor, rad) · o.hora (las manecillas) */
+function pilCocinaAV(t, o = {}) { if (typeof KIX === 'undefined' || typeof KI === 'undefined') { fill('#05060a'); return; } if (!KIX.floor && typeof cocinaPaint === 'function') cocinaPaint(); if (!KIX.floor) { fill('#05060a'); return; }
+  const ZB = KI.ZB, HD = KI.HOOD, Rg = KI.RANGE, Dr = KI.DOOR, da = o.puerta ?? PIL_AV.PUERTA;
+  hplane(KIX.ceil, KI.X0, KI.X1, -400, ZB, KI.Y0); hplane(KIX.floor, KI.X0, KI.X1, 20, ZB, 0); hplane(KIX.floor, KI.X0, KI.X1, -900, 20, 0);
+  vplane(KIX.plaster, [KI.X0, ZB], [KI.X1, ZB], KI.Y0, -260); vplane(KIX.tile, [KI.X0, ZB], [KI.X1, ZB], -260, 0);
+  vplane(KIX.wallL, [KI.X0, -400], [KI.X0, ZB], KI.Y0, 0, { u0: 0, u1: 1 }); vplane(KIX.wallR, [KI.X1, ZB], [KI.X1, -400], KI.Y0, 0);
+  /* la puerta del comedor: el comedor detrás (en el mapa de luz va su frío), el marco y la hoja batiente abierta hacia la cocina */
+  vplane(KIX.dining, [Dr.x0, ZB - .3], [Dr.x1, ZB - .3], -210, 0);
+  { const fr = poly3([[Dr.x0 - 6, -216, ZB - .4], [Dr.x1 + 6, -216, ZB - .4], [Dr.x1 + 6, 0, ZB - .4], [Dr.x1, 0, ZB - .4], [Dr.x1, -210, ZB - .4], [Dr.x0, -210, ZB - .4], [Dr.x0, 0, ZB - .4], [Dr.x0 - 6, 0, ZB - .4]]); if (fr) { ctx.fillStyle = 'rgb(150,154,162)'; ctx.fill(fr); } }
+  /* el reloj de pared: las seis y pico */ if (KIX.clock) { bill(KIX.clock, KI.CLK[0], KI.CLK[1], ZB - 3); const c = PJ(KI.CLK[0], KI.CLK[1], ZB - 4), s = PS(ZB), mi = (t - AVPIL.A) / 60 + 1, hm = [6 + mi / 60, mi];
+    ctx.strokeStyle = 'rgb(30,30,34)'; ctx.lineCap = 'round'; for (const [a, L, w] of [[hm[0] / 12 * TAU, 15, 2.6], [hm[1] / 60 * TAU, 24, 1.6]]) { ctx.lineWidth = Math.max(1, w * s); ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[0] + Math.sin(a) * L * s, c[1] - Math.cos(a) * L * s); ctx.stroke(); } }
+  /* el cobre colgado y los cuchillos (de noche solo se les ven los brillos) */
+  if (KIX.pans) { for (const [x0, x1] of [[-680, -440], [690, 790]]) { const a = PJ(x0, -262, ZB - 6), b = PJ(x1, -262, ZB - 6); ctx.strokeStyle = 'rgb(60,62,68)'; ctx.lineWidth = Math.max(1, 3 * PS(ZB)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    [[-660, 0], [-610, 1], [-555, 2], [-500, 3], [-458, 4], [712, 5], [764, 6]].forEach(([x, k]) => bill(KIX.pans[k], x, -262, ZB - 8)); }
+  if (KIX.knives) bill(KIX.knives, -6, -204, ZB - 4);
+  const L = [];
+  L.push([ZB - 2, () => { const de = [Dr.x0 + Math.cos(da) * 110, ZB - 1 - Math.sin(da) * 110]; vplane(KIX.door, [Dr.x0, ZB - 1], de, -210, 0, { n: da > .02 ? 12 : 1 }); }]);
+  /* el fogón (su frente lleva las cuatro puertas de horno; la cuarta es la de Piloto), la campana encima */
+  L.push([Rg.z0 + 1, () => { if (typeof rinconSombra === 'function') rinconSombra([Rg.x0, Rg.z0], [Rg.x1, Rg.z0], { h: 0, d: 30, a: .4 });
+    box3({ x0: Rg.x0, x1: Rg.x1, y0: Rg.top, y1: 0, z0: Rg.z0, z1: Rg.z1 }, { front: KIX.rangeF, top: KIX.rangeTop, left: KIX.side });
+    /* el cristal de la puerta del horno de Piloto: oscuro, con el resplandor azul del quemador por dentro */
+    const z = Rg.z0 - .6, a = PJ(215, -53, z), b = PJ(355, -7, z), g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, 'rgb(16,18,30)'); g.addColorStop(1, 'rgb(34,40,72)'); ctx.fillStyle = g; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(lerp(a[0], b[0], .1), a[1]); ctx.lineTo(lerp(a[0], b[0], .3), a[1]); ctx.lineTo(lerp(a[0], b[0], .18), b[1]); ctx.lineTo(a[0], b[1]); ctx.closePath(); ctx.fill(); }]);
+  L.push([HD.z0 - 1, () => box3({ x0: HD.x0, x1: HD.x1, y0: HD.y0, y1: HD.y1, z0: HD.z0, z1: ZB }, { front: KIX.hoodF, bottom: KIX.hoodB, left: KIX.side })]);
+  /* la mesa baja de Rosa, con la masa madre tapada con un paño */
+  { const M = PIL_AV.MESA; L.push([M.z0 - .5, () => { if (typeof carMesaCV === 'function' && typeof CAR_COCINA_CV !== 'undefined') { const m0 = CAR_COCINA_CV.mesa; CAR_COCINA_CV.mesa = M; try { carMesaCV(); } finally { CAR_COCINA_CV.mesa = m0; } }
+    const c = PJ((M.x0 + M.x1) / 2 + 20, -M.alto, (M.z0 + M.z1) / 2), s = PS((M.z0 + M.z1) / 2); ctx.fillStyle = 'rgb(200,196,186)'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - 9 * s, 17 * s, 11 * s, 0, PI, TAU); ctx.lineTo(c[0] + 19 * s, c[1]); ctx.lineTo(c[0] - 19 * s, c[1]); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgb(226,222,210)'; ctx.fillRect(c[0] - 21 * s, c[1] - 9 * s, 42 * s, 3 * s); ctx.fillStyle = 'rgba(180,60,60,.6)'; ctx.fillRect(c[0] - 21 * s, c[1] - 7.5 * s, 42 * s, 1.2 * s); }]); }
+  for (const [z, f] of L) put(z, f);
+  if (o.items) o.items(put, t);
+  flush(); }
+
+/* ---------- LOS PERSONAJES (pxDraw) y la luz en sus píxeles ----------
+   pilPjAV registra cada sprite pintado en PIL_PJ_AV (la lista de este cuadro: se vacía al empezar cada uno) para la pasada de luz */
+const PIL_PJ_AV = [];
+function pilPjAV(put_, t, id, f, x, z, o = {}) { if (!ELENCO[id]) return; const y = o.y ?? 0;
+  put_(o.zs ?? z - .3, () => { if (o.shadow !== false && typeof pxShadow === 'function') pxShadow(id, x, z, y, { a: .5 }); pxDraw(id, f, x, y, z, { flip: o.flip, rot: o.rot, k: o.k, a: o.a }); PIL_PJ_AV.push({ id, f, x, y, z, flip: !!o.flip, rot: o.rot || 0, k: o.k ?? 1, luz: o.luz ?? 1 }); }); }
+/* la luz de una fuente (px, en el mundo [x, y, z]) sobre los píxeles de un sprite: un degradado desde la fuente, solo en su silueta, que se suma */
+let PIL_TMP_AV = null;
+function pilLuzPjAV(P, L) { if (P.z - CAM.z < 15) return; const c = elencoCanvas(P.id, P.f), cell = pxCell(P.id, P.z, P.k), [fx, fy] = pxFoot(P.x, P.y, P.z), sx = P.flip ? -1 : 1, cx = (c.foot ?? c.width / 2) + .5;
+  const d = Math.hypot(P.x - L.w[0], (P.y + (PIL_AV.CAB[P.id] ?? 30)) - L.w[1], (P.z - L.w[2]) * .6), I = L.a * P.luz / (1 + (d / L.r0) ** 2); if (I < .02) return;
+  if (!PIL_TMP_AV) PIL_TMP_AV = mk(96, 96); const g = PIL_TMP_AV.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 96, 96); g.drawImage(c, 0, 0);
+  /* la fuente en las coordenadas del sprite (en celdas) */
+  const x0 = Math.round(fx - cx * cell * sx), y0 = Math.round(fy - c.height * cell), lx = P.flip ? (x0 - L.p[0]) / cell : (L.p[0] - x0) / cell, ly = (L.p[1] - y0) / cell, rr = Math.max(c.width, c.height) * 1.25;
+  g.globalCompositeOperation = 'source-atop'; const gr = g.createRadialGradient(lx, ly, 0, lx, ly, Math.hypot(lx - c.width / 2, ly - c.height / 2) + rr * .6), [R, G, B] = L.col;
+  gr.addColorStop(0, `rgba(${R},${G},${B},1)`); gr.addColorStop(.45, `rgba(${R},${G},${B},.8)`); gr.addColorStop(1, `rgba(${R},${G},${B},0)`); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp(I);
+  if (P.rot) { const ox = Math.round(fx), oy = Math.round(fy - c.height * cell * .45); ctx.translate(ox, oy); ctx.rotate(P.rot); ctx.translate(-ox, -oy); }
+  ctx.translate(x0, y0); ctx.scale(sx, 1); ctx.drawImage(PIL_TMP_AV, 0, 0, c.width, c.height, 0, 0, c.width * cell, c.height * cell); ctx.restore(); T0(); }
+
+/* ---------- EL MAPA DE LUZ (a media resolución): ambiente + fuentes; se multiplica encima del cuadro ---------- */
+let PIL_LM_AV = null;
+function pilMapaAV(amb, luces, sombras) { const w = Math.ceil(W / 2), h = Math.ceil(H / 2); if (!PIL_LM_AV || PIL_LM_AV.width !== w || PIL_LM_AV.height !== h) PIL_LM_AV = mk(w, h);
+  const g = PIL_LM_AV.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = cssc(amb); g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'lighter';
+  for (const L of luces) { if (L.poly) { const q = L.poly; if (!q) continue; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0] / 2, p[1] / 2) : g.moveTo(p[0] / 2, p[1] / 2)); g.closePath();
+      if (L.grad) { const [a, b] = L.grad, gr = g.createLinearGradient(a[0] / 2, a[1] / 2, b[0] / 2, b[1] / 2); gr.addColorStop(0, cssc(L.col.map(v => v * L.a))); gr.addColorStop(1, 'rgb(0,0,0)'); g.fillStyle = gr; } else g.fillStyle = cssc(L.col.map(v => v * L.a)); g.fill(); continue; }
+    const x = L.p[0] / 2, y = L.p[1] / 2, r = Math.max(2, L.r / 2), gr = g.createRadialGradient(x, y, 0, x, y, r);
+    for (const [u, v] of L.st || [[0, 1], [.06, .9], [.18, .58], [.36, .28], [.6, .09], [1, 0]]) gr.addColorStop(u, cssc(L.col.map(c => Math.min(255, c * v * L.a))));
+    g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  /* lo que tapa una luz que viene de detrás (la Copia a contraluz): se vuelve a oscurecer */
+  g.globalCompositeOperation = 'source-over'; for (const S of sombras || []) { if (!S.poly) continue; g.fillStyle = cssc(S.col || amb); g.beginPath(); S.poly.forEach((p, i) => i ? g.lineTo(p[0] / 2, p[1] / 2) : g.moveTo(p[0] / 2, p[1] / 2)); g.closePath(); g.fill(); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(PIL_LM_AV, 0, 0, W, H); ctx.restore(); T0(); }
+/* un halo que se suma (bloom) en px */
+function pilHaloAV(x, y, r, col, a) { if (a <= .005 || r < 1) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, cssc(col, clamp(a))); g.addColorStop(.3, cssc(col, clamp(a) * .35)); g.addColorStop(1, cssc(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore(); T0(); }
+const pilPxAV = (x, y, z) => toPx(PJ(x, -y, z));
+const pilQuadAV = pts => { for (const p of pts) if (p[2] - CAM.z < 12) return null; return pts.map(p => pilPxAV(p[0], p[1], p[2])); };
+
+/* ---------- EL RECUERDO: el Incendio (el árbol de la plaza hecho gigante, la Nochebuena del ep. 28), en un fogonazo ---------- */
+function pilIncendioAV(t, a) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgb(30,6,4)'); g.addColorStop(.7, 'rgb(120,30,8)'); g.addColorStop(1, 'rgb(220,90,20)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
+  camSet(cEnc(0, 1000, .62, -380, 40, 0, -120)); lightsBegin();
+  if (typeof incendioOC === 'function') { try { incendioOC(t, 40, 1000, { h: 760, paso: (t * .6) % 1, brazoL: [.9, .95], brazoR: [.5, .9] }); } catch (e) { /* respaldo: la silueta sola */ } }
+  lightsComp(0); lightsComp(1);
+  /* chispas que suben y el blanco quemado del recuerdo */
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 60; i++) { const ph = (t * (.5 + hsh(i, 2) * .6) + hsh(i, 3)) % 1; ctx.fillStyle = `rgba(255,${150 + 80 * hsh(i, 4) | 0},60,${(1 - ph) * .9})`; ctx.fillRect(hsh(i, 5) * W, H * (1 - ph * 1.1), 3 * H / 720, 3 * H / 720); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(255,236,200,${.35 * (1 - a)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+
+/* ---------- LAS CÁMARAS: cEncXCB(xs, z, ps, yc, sy, cx, cz, cy) ----------
+   xs: la x del mundo que va al centro de la pantalla a la profundidad z · ps: unidades de pantalla (alto = 1000) por cm a esa profundidad ·
+   yc → sy: la altura (y del motor, negativa hacia arriba) que cae en sy · (cx, cz, cy): dónde está la cámara. Cada plano empuja despacio (emp) */
+function pilCamAV(t, P, T) { const V = PIL_AV.VENT, u = sm(seg(t, P.a, P.b)), C = (xs, z, ps, yc, sy, cx, cz, cy) => cEncXCB(xs, z, ps, yc, sy, cx, cz, cy), mez = (A, B, v) => { const e = sm(v); return { x: lerp(A.x, B.x, e), y: lerp(A.y, B.y, e), z: lerp(A.z, B.z, e), zoom: lerp(A.zoom, B.zoom, e), tx: lerp(A.tx ?? 0, B.tx ?? 0, e), ty: lerp(A.ty ?? 0, B.ty ?? 0, e) }; };
+  const ven = (ps, xs = V[0], sy = -70, cx = V[0] - 6, dz = 190) => C(xs, V[2], ps, -V[1], sy, cx, V[2] - dz, -V[1] - 2);
+  switch (P.n) {
+    case 'ancho': return mez(C(285, 690, 2.7, -62, 70, 300, 40, -48), C(280, 690, 3.15, -58, 60, 292, 120, -46), seg(t, P.a, P.b + 1));
+    case 'piloto0': return mez(ven(10.5), ven(12.2), u);
+    case 'teo1': return mez(C(178, 688, 8.2, -40, -170, 170, 430, -36), C(180, 688, 8.8, -40, -175, 172, 440, -36), u);
+    case 'piloto1': return mez(ven(11, 250, -60, 240), ven(12.6, 252, -64, 244), u);
+    case 'rosa1': return mez(C(372, 690, 9.2, -32, -150, 380, 430, -32), C(370, 690, 9.8, -32, -150, 378, 440, -32), u);
+    case 'piloto2': return mez(ven(15), ven(17.5, V[0] + 4), u);
+    case 'dos': return mez(C(292, 690, 7.4, -36, -80, 280, 430, -34), C(292, 690, 7.9, -36, -84, 282, 440, -34), u);
+    case 'ramiro1': return mez(C(304, 678, 13, -30, -150, 300, 470, -30), C(303, 678, 14, -30, -150, 300, 476, -30), u);
+    case 'piloto3': return mez(ven(12.5), ven(14), u);
+    case 'caras': return mez(C(280, 690, 4.4, -40, -10, 282, 300, -38), C(280, 690, 4.9, -40, -10, 282, 320, -38), u);
+    case 'teoBaja': return mez(C(222, 690, 7.2, -36, -60, 214, 420, -34), C(228, 690, 8.2, -38, -70, 220, 440, -36), u);
+    case 'cristal': return mez(C(238, 690, 15.5, -38, -40, 236, 520, -38), C(240, 690, 16.5, -38, -40, 238, 526, -38), u);
+    case 'piloto4': return mez(ven(17, V[0] - 4, -70, V[0] - 20), ven(19, V[0] - 3, -74, V[0] - 18), u);
+    case 'rosa2': return mez(C(386, 690, 11.5, -30, -170, 392, 470, -30), C(386, 690, 12.4, -30, -170, 392, 476, -30), u);
+    case 'salto': return mez(C(238, 680, 7.6, -26, -30, 236, 420, -24), C(238, 680, 8.1, -26, -30, 236, 430, -24), u);
+    case 'tetera': return mez(C(200, 670, 6.4, -34, -60, 190, 400, -32), C(205, 670, 6.9, -34, -60, 196, 410, -32), u);
+    case 'teteraCU': return mez(C(170, 650, 9.4, -30, -130, 160, 430, -30), C(172, 650, 10.1, -30, -130, 162, 438, -30), u);
+    case 'puerta': return mez(C(385, 720, 3.3, -64, 30, 300, 120, -40), C(420, 760, 3.7, -64, 20, 340, 170, -42), u);
+    case 'ramiro2': return mez(C(318, 678, 13.5, -26, -140, 300, 470, -24), C(318, 678, 14.2, -26, -140, 300, 476, -24), u);
+    case 'copia': return mez(C(612, 884, 7.6, -40, -60, 520, 520, -36), C(612, 884, 8.6, -40, -60, 528, 540, -36), u);
+    case 'nadie': return mez(C(270, 690, 4.8, -36, -30, 300, 310, -34), C(270, 690, 5.2, -36, -30, 300, 320, -34), u);
+    case 'farolFin': return mez(C(222, 664, 12, -16, -40, 222, 470, -14), C(222, 664, 13.5, -16, -40, 222, 476, -14), u);
+  }
+  return C(V[0], V[2], 4, -40, 0, V[0], 300, -40); }
+
+/* ---------- LA ESCENA ---------- */
+function scenePilotoAV(t) { const S = AVPIL, T = pilTiemposAV(), A = PIL_AV, V = A.VENT, P = pilCorteAV(t, T.K); T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0;
+  PIL_PJ_AV.length = 0; SHX = SHY = 0;
+  /* el recuerdo: dos fogonazos del Incendio, a pantalla completa */
+  for (const [a, b] of T.flash) if (t >= a && t < b) { pilIncendioAV(t, (t - a) / (b - a)); postFx(t, { tone: [255, 220, 190], vig: .6 }); POS.octavo = H * .3; return; }
+  /* temblor: en el fuego de «no me apago» */
+  { const e = t >= S.noapago + .6 && t < S.noapagoE + .2 ? clamp((t - S.noapago - .6) / 1.2) * (1 - seg(t, S.noapagoE - .3, S.noapagoE + .2)) : 0; if (e > 0) { SHX = Math.sin(t * 61) * 3 * e * H / 720; SHY = Math.cos(t * 47) * 2.4 * e * H / 720; } }
+  camSet(pilCamAV(t, P, T)); fill('#05060a'); lightsBegin(); T0();
+  /* --- quién está dónde --- */
+  const pil = t < T.salta ? pilPilotoAV(t, T) : null, salta = clamp((t - T.salta) / (T.saltaFin - T.salta)), tapa = clamp((t - S.tapa) / ((T.tapa - S.tapa) / .85));
+  /* Teo: al cristal en «Una llama…»; vuelve; acerca el farol (lo empuja con el cuerpo); se aparta para la Tetera */
+  const teoX = lerp(lerp(lerp(lerp(A.TEO[0], A.TEOC[0], pilPasoAV(t, S.noapagoE + .7, S.otra + .4)), 172, pilPasoAV(t, S.traigoE - 1.2, S.traigoE - .2)), 198, pilPasoAV(t, S.farol - .7, S.farol + .1)), 236, pilPasoAV(t, T.saltaFin + .6, T.cajaB[0] + .2));
+  const teoAnda = (t > S.noapagoE + .7 && t < S.otra + .4) || (t > S.traigoE - 1.2 && t < S.traigoE - .2) || (t > S.farol - .7 && t < S.farol + .1) || (t > T.saltaFin + .6 && t < T.cajaB[0] + .2);
+  const teoRot = .16 * pilPasoAV(t, S.otra - .1, S.otra + .4) * (1 - pilPasoAV(t, S.traigoE - 1.4, S.traigoE - .8)) + .12 * pilPasoAV(t, S.farol + .05, S.farol + .35) * (1 - pilPasoAV(t, T.salta + .1, T.saltaFin + .3));
+  const teoY = 4 * pilPasoAV(t, S.otra - .1, S.otra + .4) * (1 - pilPasoAV(t, S.traigoE - 1.4, S.traigoE - .8));
+  const mira = t >= S.copia ? 'puerta' : null;
+  const teoF = { mouthO: pilHablaAV('teo', t) && Math.floor(t * 8) % 2 === 0, blink: blinkAt(t, 3), ...(t >= T.quemar && t < S.noquemoE ? {} : {}), ...(t > S.noapago + .6 && t < S.noapagoE + .3 ? { wide: true } : {}), ...(t >= T.horno && t < S.traigoE + .8 ? { happy: true } : {}), ...(t >= T.saltaFin && t < T.saltaFin + 1.4 ? { happy: true } : {}) };
+  const rosaX = A.ROSA[0] + 10 * pilPasoAV(t, S.noapago + .5, S.noapago + 1) * (1 - pilPasoAV(t, S.noapagoE + .4, S.noapagoE + 1.4)) - 8 * pilPasoAV(t, S.traigo - .3, S.traigo + .3);
+  const rosaF = { blink: blinkAt(t, 5), ...(t > S.noapago + .6 && t < S.noapagoE + .3 ? { wide: true } : {}), ...(t >= T.horno && t < S.traigoE + 1.2 ? { happy: true } : {}) };
+  const ramX = A.RAM[0] - 10 * pilPasoAV(t, S.conmigo, S.conmigo + .5), ramF = ramTP(t, { ...(t > S.noapago + .6 && t < S.noapagoE + .3 ? { wide: true } : {}), ...(t >= S.nosube - .1 && t < S.nosubeE + .6 ? { angry: true } : {}) });
+  const tetX = lerp(A.TET0[0], A.TET[0], pilPasoAV(t, T.cajaB[0] - .4, T.cajaB[0] + 1.3)), tetAnda = t > T.cajaB[0] - .4 && t < T.cajaB[0] + 1.3, tetEn = t >= T.cajaB[0] - .4;
+  const farX = lerp(A.FAROL0[0], A.FAROL[0], pilPasoAV(t, S.farol - .6, S.farol + .1)), ab = pilPasoAV(t, S.farol + .05, S.farol + .45);
+  /* la Copia: espera en la puerta; con «...Yo voy.» da un tac hacia dentro */
+  const tac = pilPasoAV(t, S.yovoy + .15, S.yovoy + .5), copX = A.COPIA[0] - 10 * tac, copZ = A.COPIA[1] - 26 * tac;
+  let COP = null, VEN = null, FAR = null;
+  pilCocinaAV(t, { items: put_ => {
+    put_(V[2], () => { VEN = pilVentanaAV(t, V[0], V[1], V[2], { p: pil, abre: ab }); });
+    pilPjAV(put_, t, 'teo', teoF, teoX, A.TEO[1], { flip: mira === 'puerta' ? false : false, rot: teoRot, y: teoAnda ? Math.abs(Math.sin(t * 18)) * 2 + teoY : teoY });
+    pilPjAV(put_, t, 'rosa', rosaF, rosaX, A.ROSA[1], { flip: mira !== 'puerta', rot: -.05 * pilPasoAV(t, S.traigo - .3, S.traigo + .3) * (1 - pilPasoAV(t, S.traigoE + .2, S.traigoE + .8)) });
+    pilPjAV(put_, t, 'ramiro', ramF, ramX, A.RAM[1], { flip: mira !== 'puerta' });
+    if (tetEn) pilPjAV(put_, t, 'tetera', { blink: blinkAt(t, 7), ...(t >= T.tapa && t < S.niE + .5 ? { happy: true } : {}) }, tetX, A.TET[1], { flip: mira === 'puerta' ? false : false, y: tetAnda ? Math.abs(Math.sin(t * 16)) * 2.4 : 0 });
+    put_(A.FAROL[1] - .5, () => { FAR = typeof pilotoFarolAV === 'function' ? pilotoFarolAV(t, farX, 0, A.FAROL[1], { salta: t < T.salta ? 0 : salta, desde: [V[0], V[1], V[2] - 2], entra: T.saltaFin, tapa, happy: t > T.saltaFin + .2 && t < S.copia, k: 1 }) : null; });
+    if (typeof copiaMT === 'function') COP = copiaMT(put_, t, copX, copZ, { flip: true, clavel: 1, noMark: true, ...(tac > 0 && tac < 1 ? { anda: S.yovoy + .15 } : {}), esquina: .25 * pilPasoAV(t, S.plastico + .6, S.plastico + 1.2) * (1 - pilPasoAV(t, S.nosube, S.nosube + .6)) });
+  } });
+  /* --- la luz --- */
+  const luces = [], sombras = [], lucesPj = [];
+  /* la llamita: azul; en el recuerdo, naranja y grande; tras el salto, en el farol */
+  if (pil && VEN && VEN.llama) { const c = pil.col, k = pil.k * (1 + .35 * c), fl = .9 + .1 * Math.sin(t * 13) * (1 + 2 * pil.tiembla) + .05 * Math.sin(t * 29), col = mixc(A.AZUL, A.NARANJA, c).map(v => v * (1 + .5 * c));
+    const s = PS(V[2]) * U, r = (150 + 110 * c) * k * fl * s; luces.push({ p: [VEN.llama.x, VEN.llama.y], r, col, a: 1.15 }, { p: [VEN.llama.x, VEN.llama.y], r: r * .25, col: [255, 255, 255], a: .9 });
+    lucesPj.push({ w: [V[0], V[1], V[2]], p: [VEN.llama.x, VEN.llama.y], col: mixc([170, 200, 255], [255, 170, 90], c), a: (.95 + .5 * c) * Math.min(1.3, pil.k), r0: (58 + 30 * c) * Math.min(1.4, pil.k) }); }
+  /* el salto: la luz viaja con él (R.piloto del kit) */
+  if (FAR && t >= T.salta) { const pp = FAR.piloto, q = pilPxAV(pp[0], pp[1], pp[2]), s = PS(pp[2]) * U, ent = clamp((t - T.saltaFin) / .3), bri = salta < 1 ? 1 : .8 + .25 * ent, fin = 1 - .35 * seg(t, S.END - 2.2, S.END - .3);
+    luces.push({ p: q, r: 150 * s * bri * fin, col: A.AZUL, a: 1.1 }, { p: q, r: 36 * s * bri * fin, col: [255, 255, 255], a: .8 });
+    lucesPj.push({ w: [pp[0], pp[1] + 6, pp[2]], p: q, col: [170, 200, 255], a: .95 * fin, r0: 52 * fin }); }
+  /* la puerta del comedor: el frío de la tarde que entra (y, a contraluz, la Copia) */
+  { const Dr = KI.DOOR, ZB = KI.ZB, aP = .55 + .45 * seg(t, T.frio[0] - .2, T.frio[0] + .6), q = pilQuadAV([[Dr.x0 + 2, 206, ZB], [Dr.x1 - 2, 206, ZB], [Dr.x1 - 2, 0, ZB], [Dr.x0 + 2, 0, ZB]]);
+    if (q) luces.push({ poly: q, col: A.FRIO, a: aP });
+    const f = pilQuadAV([[Dr.x0 + 10, 0, ZB - 2], [Dr.x1, 0, ZB - 2], [Dr.x1 + 40, 0, ZB - 230], [Dr.x0 - 60, 0, ZB - 230]]); if (f) luces.push({ poly: f, grad: [f[0], [(f[2][0] + f[3][0]) / 2, (f[2][1] + f[3][1]) / 2]], col: A.FRIO, a: .5 * aP });
+    if (COP && COP.w) { const m = 2; sombras.push({ poly: [[COP.x + m, COP.y + m], [COP.x + COP.w - m, COP.y + m], [COP.x + COP.w - m, COP.y + COP.h], [COP.x + m, COP.y + COP.h]], col: [10, 12, 20] }); } }
+  /* el ambiente: casi negro; al final, se apaga también */
+  const amb = A.AMB.map(v => v * (1 - .7 * seg(t, S.END - 2.2, S.END - .4)));
+  pilMapaAV(amb, luces, sombras);
+  /* la luz de la llama en los píxeles de cada uno, por el lado que la mira */
+  for (const Pj of PIL_PJ_AV) for (const L of lucesPj) pilLuzPjAV(Pj, L);
+  /* la Copia a contraluz: los cantos del plástico encendidos por el frío de detrás */
+  if (COP && COP.w && P.n !== 'ancho') { const aC = (.35 + .65 * seg(t, T.frio[0] - .2, T.frio[0] + .8)) * (P.n === 'copia' ? 1 : .8); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
+    const u = Math.max(1, COP.w / 60); ctx.strokeStyle = `rgba(170,196,240,${.55 * aC})`; ctx.lineWidth = 2.2 * u; ctx.strokeRect(COP.x + u, COP.y + u, COP.w - 2 * u, COP.h - 2 * u);
+    ctx.strokeStyle = `rgba(236,244,255,${.7 * aC})`; ctx.lineWidth = .9 * u; ctx.beginPath(); ctx.moveTo(COP.x + COP.w - u, COP.y + COP.h * .1); ctx.lineTo(COP.x + COP.w - u, COP.y + COP.h); ctx.moveTo(COP.x + COP.w * .2, COP.y + u); ctx.lineTo(COP.x + COP.w - u, COP.y + u); ctx.stroke(); ctx.restore(); T0(); }
+  /* el halo de la llama (y el de su farol) */
+  if (pil && VEN && VEN.llama) { const c = pil.col, col = mixc([120, 170, 255], [255, 140, 50], c); pilHaloAV(VEN.llama.x, VEN.llama.y, VEN.R * (3.2 + 2.5 * c) * pil.k, col, .55 + .3 * c); pilHaloAV(VEN.llama.x, VEN.llama.y, VEN.R * .9 * pil.k, [230, 240, 255], .35); }
+  if (FAR && t >= T.salta) { const pp = FAR.piloto, q = pilPxAV(pp[0], pp[1], pp[2]), s = PS(pp[2]) * U; pilHaloAV(q[0], q[1], 30 * s, [120, 170, 255], .5); }
+  lightsComp(0); lightsComp(1);
+  /* el rojo del recuerdo en toda la cocina */ if (pil && pil.col > .02) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = .45 * pil.col; ctx.fillStyle = 'rgb(255,110,40)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  postFx(t, { tone: [226, 230, 255], vig: .62 });
+  /* --- los bocadillos: la y de la cabeza de quien habla (en los primeros planos, que el bocadillo no tape la cara) --- */
+  const cab = (id, x, y, z) => pilPxAV(x, y + (A.CAB[id] ?? 30), z)[1];
+  POS.teo = cab('teo', teoX, teoY, A.TEO[1]); POS.rosa = cab('rosa', rosaX, 0, A.ROSA[1]); POS.ramiro = cab('ramiro', ramX, 0, A.RAM[1]); POS.tetera = cab('tetera', tetX, 0, A.TET[1]);
+  POS.octavo = VEN ? VEN.Y : (FAR ? pilPxAV(FAR.piloto[0], FAR.piloto[1], FAR.piloto[2])[1] : H * .4); POS.copia = COP && COP.w ? COP.y : H * .3;
+  /* --- fundidos: de negro al empezar; al final, se apaga sobre la luz del farol --- */
+  fadeTo('#000', 1 - pilPasoAV(t, S.A + .2, S.A + 2.2));
+  if (t > S.END - 1.2) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const q = FAR ? pilPxAV(FAR.piloto[0], FAR.piloto[1], FAR.piloto[2]) : [W / 2, H / 2], u = seg(t, S.END - 1.2, S.END - .15), g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], Math.max(4, H * .9 * (1 - u)));
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, `rgba(0,0,0,${.6 * u})`); g.addColorStop(1, `rgba(0,0,0,${Math.min(1, .5 + u)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); fadeTo('#000', seg(t, S.END - .3, S.END - .02)); } }
