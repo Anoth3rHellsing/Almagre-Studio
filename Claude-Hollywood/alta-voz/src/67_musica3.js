@@ -46,8 +46,8 @@
      de Ramiro: 1 · ½ · ¼ · 0, en esos instantes) · nivelCopia [[t, valor]…] · pfff [2] (Ramiro, la Copia: VACÍO) · vacio · rodean [de, a] · grises [t…] (los
      pasos de los que los rodean: doce, veinte, más) · golpeFinal (después de «...Son demasiados.»).
    AVPLA · voz [t…] (el órgano bajo de la voz) · blas { q, preguntas [[t, armonía]…] (EL TEMA DE BLAS: cuatro veces fa · la · sol · ¿do?; armonía: sola · cruel ·
-     miedo · calida), dos (cuándo cae el ¿do? de cada pregunta), respuestas [[t, acorde]…] (la voz contesta con el órgano), ecos [[t, acorde]…] (los recuerdos
-     de los becarios: la pregunta, otra vez, en otra voz), afirma (EL FA: «No. No es una pregunta.» resuelve) } · aviones { uno, cien, tresmil, fin } ·
+     miedo · calida), dos (cuándo cae el ¿do? de cada pregunta), respuestas [[t, acorde]…] (la voz contesta con el órgano), ecos [[t, acorde, voz]…] (los
+     recuerdos de los becarios: la pregunta, otra vez, en otra voz), afirma (EL FA: «No. No es una pregunta.» resuelve) } · aviones { uno, cien, tresmil, fin } ·
      rosa [de, a] (el avión rosa: LINA_T en caja de música) · ventana · crecs [t…] (las esquinas que saltan: cada una, una nota que sube) · lluvia (LA MÚSICA
      SE PARA: entra la lluvia) · chofs [t…] (los grises que se deshacen) · bajan [de, a] · pelea { bpm, q, compas, a0, fin } · golpes [t…], golpesK (los ocho
      tipos de C, nunca dos iguales seguidos), golpesCopia (+ 0,07), rasgas, rasgasTipo · golpesBec [[t, 'caja'|'paraguas'|'carpeta']…] (los becarios) ·
@@ -114,7 +114,7 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
   const chP = []; { let t = PL.lluvia + .5, k = 0; while (t < PL.bajan - .4) { chP.push(r2(t)); t += .22 + .45 * hsh(k, 611) + .02 * k; k++; } }
   const AVPLA_ = { voz: [PL.fase2, PL.originales], blas: { q: qQ, preguntas: [[r2(PL.silencio + .35), 'sola'], [r2(do2 - 3 * qQ), 'cruel'], [r2(do3 - 3 * qQ), 'miedo'], [q4, 'calida']],
       dos: [r2(PL.silencio + .35 + 3 * qQ), do2, do3, r2(q4 + 3 * qQ)], respuestas: [[PL.consta, 'Cm'], [PL.triplicado, 'Ab'], [r2(PL.triplicado + 2.4), 'G']],
-      ecos: [[r2(PL.igual + .3), 'Fmaj7'], [r2(PL.aviones + .2), 'Dm'], [r2(PL.despacio + .2), 'Bb'], [r2(PL.mar + .1), 'C'], [r2(PL.torrija + .3), 'F6']], afirma: r2(PL.afirmaE + .05) },
+      ecos: [[r2(PL.aviones + .2), 'Dm', 'pizz'], [r2(PL.despacio + .2), 'Bb', 'vibes'], [r2(PL.mar + .1), 'C', 'voz'], [r2(PL.torrija + .3), 'F6', 'piano']], afirma: r2(PL.afirmaE + .05) },
     aviones: { uno: r2(PL.avioneS + .3), cien: r2(PL.avioneS + 2.5), tresmil: PL.tresmil, fin: PL.recuerdo }, rosa: [PL.recuerdo, PL.ventana], ventana: r2(PL.ventana + .3),
     crecs: acel(r2(PL.crec + .15), r2(PL.lluvia - .1), .55, .87, .16), lluvia: PL.lluvia, chofs: chP, bajan: [PL.bajan, p0],
     pelea: { bpm: 160, q: qP, compas: cpP, a0: p0, fin: r2(p0 + 15 * cpP) }, golpes: golP, golpesK: gK, golpesCopia: golP.map(t => r2(t + .07)), rasgas: golP.map(t => r2(t + .02)),
@@ -148,7 +148,7 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
   /* PLANTA 100 · 23:47 */
   const C = AVCIE, clics = ['agente', 'procedimientos', 'causa', 'consta', 'nadacambie', 'noconsta'].map(k => r2(C[k] - .18)), org = []; for (let t = C.maquina + .3; t + 2.4 <= C.porque + .05; t += 2.4) org.push(r2(t));
   const AVCIE_ = { llega: r2(C.A + .15), puertas: [r2(C.A + .4), r2(C.A + 1.2)], telefono: [r2(C.club + 1.6), r2(C.club + 3.0)], descuelga: r2(C.lepongo - .35), espejo: [C.empuja, C.maquina],
-    botellas: cada(r2(C.empuja + .1), 8, .22), maquina: r2(C.maquina + .2), bobinas: [C.maquina, r2(C.END + .5)], clics, organo: org, porque: [r2(C.porque - .1), C.nadacambie], nadacambie: C.nadacambie,
+    botellas: cada(r2(C.empuja + .1), 8, .22), maquina: r2(C.maquina + .2), bobinas: [C.maquina, C.END], clics, organo: org, porque: [r2(C.porque - .1), C.nadacambie], nadacambie: C.nadacambie,
     spy: r2(C.todocambia + .1), noconsta: C.noconsta, copia3: AVCUP_.gorda.inicio, cuec3: r2(C.cuec3 + .05) };
   /* REJILLA, SOLA · 0:00 */
   const L = AVSOL, plantas = acel(r2(L.torre + .6), r2(L.torre + 7.0), .5, .9, .16), manz = acel(r2(L.apaga + .5), r2(L.gente - .4), 1.3, .955, .75);
@@ -394,16 +394,17 @@ function thrillerAV(E, X) { const P = X.pulso, a0 = P.a0, cp = P.compas, q = P.q
 function blasTemaAV(E, X) { const B = X.blas, q = B.q, put = ponAV(E, 'blas'), NOTAS = BLAS_SV.mel, hum = () => busAV('humedo');
   B.preguntas.forEach(([t0, tipo], j) => { const A = BLAS_ARM_AV[tipo]; NOTAS.forEach((n, k) => { const t = t0 + k * q, ult = k === 3, d = ult ? q * 3 : q * .95, [bs, ch] = A[k % A.length];
     put(t, x => { mbox(n, x, ult ? .95 : .8); if (tipo === 'calida') pianoAV(n, x, d, .45, { vel: .4 });
-      if (tipo === 'sola') { if (k === 0) { pianoAV(bs - 12, x, 4 * q, .5, { vel: .3 }); pad(ch, x, 4 * q, .4); } }
-      else if (tipo === 'cruel') { if (k % 2 === 0) pianoAcAV([bs - 12, ...ch], x, 2 * q, .35, { vel: .3, arp: .03 }); }
-      else if (tipo === 'miedo') { if (k % 2 === 0) { cuerdasMN([bs - 12, ...ch], x, 2 * q, .55, { atk: .3, rel: .3, f: 1100 }); pianoAV(bs - 12, x, 2 * q, .45, { vel: .3 }); } }
-      else { pianoAcAV([bs - 12, ...ch], x, q * (ult ? 3 : 1), .32, { vel: .3, arp: .02 }); cuerdasMN([bs, ...ch], x, q * (ult ? 3 : 1), .45, { atk: .2, rel: .5, f: 1600 }); } }); }); });
+      if (tipo === 'sola') { if (k === 0) { pianoAV(bs, x, 4 * q, .5, { vel: .3 }); pad(ch, x, 4 * q, .4); } }
+      else if (tipo === 'cruel') { if (k % 2 === 0) pianoAcAV([bs, ...ch], x, 2 * q, .35, { vel: .3, arp: .03 }); }
+      else if (tipo === 'miedo') { if (k % 2 === 0) { cuerdasMN([bs - 12, ...ch], x, 2 * q, .55, { atk: .3, rel: .3, f: 1100 }); pianoAV(bs, x, 2 * q, .45, { vel: .3 }); } }
+      else { pianoAcAV([bs, ...ch], x, q * (ult ? 3 : 1), .32, { vel: .3, arp: .02 }); cuerdasMN([bs, ...ch], x, q * (ult ? 3 : 1), .45, { atk: .2, rel: .5, f: 1600 }); } }); }); });
   /* la voz contesta: el órgano de la Junta (do menor · la♭ · sol) */
   B.respuestas.forEach(([t, c]) => put(t, x => { hammondAV(BLAS_ARM_AV.voz[c], x, 2.3, .8, { reg: '808604000', lento: true, dest: busAV('catedral') }); hammondAV([BLAS_ARM_AV.voz[c][0] - 12], x, 2.3, .5, { reg: '800000000', lento: true, dest: busAV('catedral') }); }));
   /* los recuerdos: el coro con la boca cerrada sostiene el acorde de cada uno y la pregunta vuelve en otra voz */
-  B.ecos.forEach(([t0, c], j) => { const [bs, ch] = BLAS_ARM_AV.eco[c], t1 = j + 1 < B.ecos.length ? B.ecos[j + 1][0] : X.aviones.uno, d = t1 - t0, qe = .5;
-    put(t0, x => { coroGospelAV(ch, x, d + .2, .55, { voc: 'mm', atk: .5, rel: .5 }); pianoAV(bs - 12, x, d, .45, { vel: .3 }); });
-    NOTAS.forEach((n, k) => put(t0 + .15 + k * qe, x => { const dd = k === 3 ? qe * 2.5 : qe * .9; if (j === 0) pizzMN(n, x, .8, .5); else if (j === 1) vibes(n, x, dd + .4, .7); else if (j === 2) cantaMN(n, x, dd, .55); else if (j === 3) coroGospelAV([n], x, dd, .7, { voc: 'oo', atk: .08, rel: .3 }); else { pianoAV(n, x, dd, .6, { vel: .4 }); mbox(n + 12, x, .3); } })); });
+  { const t0 = B.dos[3], [, ch] = BLAS_ARM_AV.calida[3]; put(t0, x => coroGospelAV(ch, x, B.ecos[0][0] - t0 + .2, .5, { voc: 'mm', atk: .6, rel: .5 })); }
+  B.ecos.forEach(([t0, c, voz], j) => { const [bs, ch] = BLAS_ARM_AV.eco[c], t1 = j + 1 < B.ecos.length ? B.ecos[j + 1][0] : X.aviones.uno, d = t1 - t0, qe = .42;
+    put(t0, x => { coroGospelAV(ch, x, d + .2, .55, { voc: j === 3 ? 'oo' : 'mm', atk: .5, rel: .5 }); pianoAV(bs, x, d, .45, { vel: .3 }); });
+    NOTAS.forEach((n, k) => put(t0 + .15 + k * qe, x => { const dd = k === 3 ? qe * 3 : qe * .9; if (voz === 'pizz') pizzMN(n, x, .8, .5); else if (voz === 'vibes') vibes(n, x, dd + .4, .7); else if (voz === 'voz') cantaMN(n, x, dd, .55); else { pianoAV(n, x, dd, .6, { vel: .4 }); mbox(n + 12, x, .3); } })); });
   /* los aviones: uno (una flauta que sube), cien (cuerdas y coro «oo»), TRES MIL (todo: el coro «aa», timbales y la pregunta en notas largas) */
   const Av = X.aviones; [77, 81, 84, 89].forEach((n, k) => put(Av.uno + k * .45, x => lead(n, x, .5, .45, 'triangle')));
   put(Av.cien, x => { cuerdasMN([53, 57, 60, 65], x, Av.tresmil - Av.cien + .3, .7, { atk: 1.5, rel: .4 }); coroGospelAV([53, 57, 60, 65], x, Av.tresmil - Av.cien + .2, .5, { voc: 'oo', atk: 1.2 }); });
@@ -430,7 +431,7 @@ function peleaMayorAV(E, X) { const G = X.pelea, a0 = G.a0, q = G.q, e8 = q / 2,
   put(a0 - 4 * cp, x => redobleAV(x, 4 * cp, .1, .9)); put(a0 - cp, x => platoRevesAV(x, cp, 1));
   for (let c = 0; c < 14; c++) { const t0 = a0 + c * cp, up = c >= 8 ? 1 : 0, i = c % 4, ch = CHM[i].map(n => n + up), rz = RZM[i] + up;
     for (let j = 0; j < 8; j++) { const t = t0 + j * e8; if (j === 0 || j === 4 || j === 5) put(t, x => bomboAV(x, j === 5 ? .7 : 1)); if (j === 2 || j === 6) put(t, x => { cajaAV(x, .85); if (up) palmasAV(x, 1); }); put(t, x => charlesAV(x, j % 2 ? .4 : .7));
-      put(t, x => bajoAV(rz + BM[j] - 12, x, e8 * .85, .75)); }
+      put(t, x => bajoAV(rz + BM[j], x, e8 * .85, .75)); }
     if (i === 0) put(t0, x => { platoAV(x, c === 0 || c === 8 ? 1.1 : .7); timbalRR(x, .7, rz); });
     put(t0, x => { coroGospelAV(ch.map(n => n + 12), x, cp * .98, up ? .8 : .6, { voc: 'aa', atk: .1, rel: .25 }); cuerdasMN([rz, ...ch], x, cp, .7, { atk: .08, rel: .3, v0: c ? .6 : 0 }); });
     for (const j of [3, 7]) put(t0 + j * e8, x => metalesAV(ch.map(n => n + 12), x, e8 * .9, .8, { sfz: true }));
@@ -467,6 +468,8 @@ function gordaEnteraAV(E, X) { const G = X.gorda, a0 = G.a0, cp = G.compas, q = 
     const dst = t => s === 'intro1' || t < dentro - .02 ? lej() : AU.bM;
     if (s === 'intro1' || s === 'intro2' || s === 'A' || s === 'A2' || s === 'B' || s === 'B2' || (s === 'subida' && c >= 36)) {
       for (let j = 0; j < 8; j++) { const n = J.bajo[j] + up + (b4 === 3 && j >= 4 ? 2 : 0), t = t0 + j * q / 2; put(t, x => { const d = dst(t); bajoAV(n, x, q * .42, s === 'intro1' ? .7 : .85, d); if (s !== 'intro1' && t >= dentro) bajoAV(n + 12, x, q * .3, .3, d); }); } }
+    /* la Copia 3, en la intro: su nota cuadrada, por el bus gris, en el uno y el tres (le faltan cuadros) */
+    if (c < -3) for (const j of [0, 2]) if (hsh(c * 4 + j, 671) > .2) put(t0 + j * q, x => porAV(gris(), () => notaCopiaSV(40, x, q * .9, s === 'intro1' ? .4 : .5)));
     if (s === 'intro1') continue;
     if (s === 'intro2') { if (t0 >= dentro - .02 || t0 + cp > dentro) { for (let j = 0; j < 16; j++) { const t = t0 + j * s16; if (t >= dentro) put(t, x => charlesAV(x, j % 4 ? .25 : .5)); } }
       if (c === -4) put(dentro, x => { metalesAV([40, 52, 59, 64], x, .45, 1.1, { sfz: true }); timbalRR(x, .9, 40); bomboAV(x, 1.1); spyChord(x + .2, .55, 3.2); });
@@ -596,7 +599,7 @@ function musCieAV(E, at) { const X = SON_AV.AVCIE, C = AVCIE, cat = () => busAV(
   at(X.nadacambie, x => capaAV('cien3', () => { hammondAV([36, 48, 51, 55, 60], x, 2.4, .8, { reg: '868808060', lento: true, dest: cat() }); hammondAV([24], x, 2.4, .6, { reg: '800000000', lento: true, dest: cat() }); }));
   at(X.spy, x => capaAV('cien3', () => spyChord(x, .4, 1.3)));
   at(X.noconsta, x => capaAV('cien3', () => { hammondAV([36, 48, 51, 55, 60, 63, 67, 72], x, 1.8, 1.1, { reg: '888808080', lento: true, dest: cat() }); timbalRR(x, 1, 36); timbalRR(x + .02, .7, 43); thump(x, .5, 50); platoAV(x, .6, 2.6); }));
-  temaCopia3AV(E, X.copia3, r2AV(AVCUP.dentro), { v: .35, faltan: .2, sinTema: true }); at(X.cuec3, x => cuecSecoAV(x, 1)); }
+  at(X.cuec3, x => cuecSecoAV(x, 1)); }
 /* LA CÚPULA · LA PELEA GORDA COMPLETA y la pelea; la consola; el farol; «MIL GRADOS»; el fuego; la Copia 3 arde; la Copia; el depósito; UN SEGUNDO DE SILENCIO;
    la explosión; la voz que muere; el depósito revienta; la caída; el Gran Sifón con su vals, en mayor */
 function musCupAV(E, at) { const X = SON_AV.AVCUP, K = AVCUP;
