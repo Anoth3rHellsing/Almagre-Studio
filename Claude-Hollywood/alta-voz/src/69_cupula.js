@@ -567,7 +567,7 @@ function cupCienLucesAV(MX, Z, baja, arde, apaga) { if (baja > 0 && baja < 1) { 
 function cupCienAV(t, T, P) { const K = AVCUP, u = P.u, e = sm(u), C = cupCamAV, M = (A, B) => cupMezclaCamAV(A, B, e);
   const club = typeof cienClubAV === 'function' && typeof CIE_AV !== 'undefined' && Array.isArray(CIE_AV.MAQ), MX = club ? CIE_AV.MAQ[0] : 0, Z = club ? CIE_AV.MAQ[1] : 1300, dz = Z - 1300;
   const c = (cx, ch, cz, x, h, z, ps, sx, sy) => C(cx + MX, ch, cz + dz, x + MX, h, z + dz, ps, sx, sy);
-  const cams = { cien1: club ? M(c(70, 150, 520, 0, 140, 1330, 1.05, -120, 10), c(66, 148, 545, 0, 140, 1330, 1.16, -120, 10)) : M(c(0, 140, 560, 0, 140, 1330, 1.2, 0, 10), c(0, 140, 580, 0, 140, 1330, 1.35, 0, 10)),
+  const cams = { cien1: club ? M(C(-410, 34, 760, MX, 130, Z + 30, 1.7, -40, -60), C(-418, 32, 800, MX, 130, Z + 30, 1.95, -40, -60)) : M(c(0, 140, 560, 0, 140, 1330, 1.2, 0, 10), c(0, 140, 580, 0, 140, 1330, 1.35, 0, 10)),
     cien2: M(c(0, 156, 1130, 0, 156, 1330, 3.4, 0, 30), c(0, 156, 1140, 0, 156, 1330, 3.8, 0, 30)),
     cien3: M(c(-40, 80, 1170, -40, 74, 1330, 5.0, 0, 0), c(-40, 80, 1176, -40, 74, 1330, 5.4, 0, 0)), cien4: M(c(0, 231, 1170, 0, 231, 1330, 5.4, 0, 0), c(0, 231, 1180, 0, 231, 1330, 7.6, 0, 0)),
     cien5: M(c(0, 92, 1160, 0, 85, 1330, 5.0, 0, -30), c(0, 90, 1180, 0, 85, 1330, 7.2, 0, -20)) };
