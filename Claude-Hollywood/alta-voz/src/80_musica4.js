@@ -48,26 +48,33 @@
    SON_AV.AVPOR … SON_AV.AVFIN (segundos de película). LOS NOMBRES NO CAMBIAN; si se mueve un tiempo, se mueve aquí. Se leen AL DIBUJAR (este módulo va
    después de las escenas), con guarda y respaldo:  const S = (typeof SON_AV !== 'undefined' && SON_AV.AVFIN) || {};  const C = S.compases || [...];
    [de, a] = un tramo · [t…] = instantes · { a0, q, compas, … } = la rejilla de una pieza (a0, su compás 0; q, la negra; compas, lo que dura un compás).
-   AVPOR · campanadas [7] (el reloj del Ayuntamiento da las siete, lejos) · sietes [2] (cada siete que entra en plano) · frenos [2] (el freno de aire: se paran) ·
-     puertasBus [2] (se abren las puertas) · bajan [de, a] (los pasos de cientos de becarios, con sus cajas) · ramiro (baja el último) · pasosRamiro [t…] ·
-     farol (lo suelta en el banco) · ABRAZO (el abrazo: AQUÍ ENTRA EL VALS) · aprieta (ella le aprieta la gabardina) · vals { bpm, q, compas, a0 (= abrazo),
-     compases (24: dos vueltas de 12), fin } · farolAbre (Teo abre la puertecita del farol) · horno (PILOTO VUELVE A SU VENTANITA: su motivo empieza) ·
-     puertas [9] (CADA PUERTA QUE SE ABRE, en una negra del vals) · tijeras [3] (cada corte de Lina) · sello (el golpe del sello de Beige) · fin (el acorde final).
-   AVIMP · swing { bpm, q, compas, a0 (= persianas), compases (22), fin } · persianas [3] (cada una empieza a subir) · persianasArriba [3] (el tope) ·
-     pintura (la primera pasada del rodillo) · pinceladas [3] · palas [3] (Hortensia cava) · arbol (el cepellón entra en el hoyo) · tierra [2] · riego (Pipa
-     empieza a regar) · riegoFin · ayuntamiento (Severino abre la puerta) · pasos [t…] (con la maleta) · campanilla (la de la puerta de Molienda) ·
-     cafetera · silla (se sienta en la cuarta) · taza (la deja en el plato) · componen (empiezan los tipos de Cícero) · tipos [t…] (cada tipo en el
-     componedor) · prensa (el golpe de la prensa: REJILLA, VACÍA) · fin.
-   AVBAR · piano { q, compas, a0, fin } (el tema del bar, solo piano) · posavasos (Paz deja a Artabán) · pasosPaz [t…] · sillaPaz · vasos [[sale, para],
-     [sale, para]] (el grande y el dedal deslizando por la barra) · sonrie (el acorde de «casi sonríe») · silencio [de, a] (UN SEGUNDO SIN NADA) · TAC (EL
-     MINUTERO: la aguja grande salta a las diez y uno) · reloj [t…] (tic… tic…: el reloj anda, uno por segundo; sigue en SON_AV.AVFIN.tics) · narra
-     [[t, acorde]…] ('m' do menor con novena; 'M' do mayor: «...las once»).
+   NÚMERO = un instante; [t…] = una lista de instantes; [de, a] = un tramo. Los que vienen en el contrato (PRODUCCION.md, «C4 · lo que publica») son NÚMEROS salvo
+   persianas, puertas, tijeras, compases y golpes (listas).
+   AVPOR · campanadas [7] (el reloj del Ayuntamiento da las siete, lejos) · sietes [3] (cada siete empieza a llegar: frenos − 2,8) · frenos [3] (el freno de
+     aire: se paran) · puertasBus [3] (se abren: frenos + 0,45) · bajan (empiezan a bajar cientos de becarios, con sus cajas) · bajanHasta · ramiro (baja el
+     último) · pasosRamiro [t…] · farol (lo suelta en el banco) · ABRAZO (el abrazo: AQUÍ ENTRA EL VALS) · aprieta (ella le aprieta la gabardina) · vals
+     { bpm, q, compas, a0 (= abrazo), compases (24: dos vueltas de 12), fin } · farolAbre (Teo levanta la tapa del farol) · horno (PILOTO SALTA A SU VENTANITA:
+     su motivo en caja, en las negras del vals) · puertas [4] (CADA PUERTA, en una negra del vals: puertasQuien = hotel · molienda (con su campanilla) · bar ·
+     ayuntamiento; cada una, una campanilla que sube por el acorde) · entran [de, a] (los pasos de los becarios que entran) · tijeras [3] (cada corte de
+     Lina) · sello (el golpe del sello de Beige) · fin (el acorde final, con la campana de Severino).
+   AVIMP · swing { bpm, q, compas, a0 (= persianas), compases (22), fin } · persianas [4] (cada una empieza a subir) · persianasArriba [4] (el tope) · pintura
+     (la primera pasada del rodillo) · pinceladas [2] · notaria [3] (¡PAM! ¡PAM! ¡PAM!: los tres sellos, en negras) · palas [3] (Hortensia cava) · arbol (el
+     cepellón entra en el hoyo) · tierra [2] · riego (Pipa empieza a regar) · riegoFin · ayuntamiento (Severino sale: la puerta) · pasos [t…] (con la maleta)
+     · campanilla (la de la puerta de Molienda) · cafetera · silla (se sienta en la cuarta: desde aquí el tictac del swing va a la mitad) · taza (la deja en
+     el plato) · componen (el primer tipo) · tipos [8] (cada tipo en el componedor, en las negras) · prensa (el golpe de la prensa, en el acorde final) · fin.
+   AVBAR · piano { q, compas, a0, fin } (el tema del bar, solo piano) · posavasos (Paz deja a Artabán) · pasosPaz [t…] · sillaPaz · vasos [empuja, para el
+     dedal, para el vaso] (Tequila los desliza a la vez; el dedal frena antes) · intentos [2] (el segundero que lo intenta y no da el tac: el reloj parado de
+     «Las diez») · sonrie (el acorde de «casi sonríe») · silencio [de, a] (UN SEGUNDO SIN NADA) · TAC (EL MINUTERO: la aguja grande salta a las diez y
+     uno) · reloj [t…] (tic… tic…: el reloj anda, uno por segundo; sigue en SON_AV.AVFIN.tics, porque es el pulso de la canción) · narra [[t, acorde]…] ('m'
+     do menor con novena; 'M' DO MAYOR, en la palabra «once»).
    AVFIN · secciones { intro, estrofa1, estribillo1, estrofa2, hola, puente, estribillo2, solo, climax, coda, apaga, cartel: [de, a] } (LAS DE LA TABLA DE
-     PRODUCCION.md, exactas) · compases [t…] (TODOS LOS INICIOS DE COMPÁS: corta ahí, nunca a mitad de frase) · compasesSec { sección: [t…] } · negras [t…]
-     (todos los tiempos) · golpes [t…] (LOS ACENTOS GRANDES: 1782 el primero = la farola; 1812, 1842, los dos «MI» del mantra, 1880) · manos (el acorde que
-     resuelve) · farola (= 1782) · tics [t…] (el reloj del bar, que se va en la intro) · piloto [t…] (el motivo de Piloto en caja de música) · apagan [[t, capa]…]
-     (cada capa que se va: las luces que se apagan una a una) · ultimo (el último acorde) · neon (el cartel se enciende del todo) · parpadeos [t…] (antes, el
-     neón que duda) · crepita [de, a] (el crepitar de la farola de Piloto, que no se apaga) · fin.
+     PRODUCCION.md, exactas) · compases [t…] (TODOS LOS INICIOS DE COMPÁS, 73: corta ahí, nunca a mitad de frase) · compasesSec { sección: [t…] } · negras
+     [t…] (todos los tiempos) · golpes [t…] (LOS ACENTOS GRANDES: 1782 el primero = la farola; 1812, 1842, los dos «MI» del mantra (1864,8 y 1876,2), 1880) ·
+     manos (el acorde que resuelve) · farola (= 1782) · tics [t…] (el reloj del bar, que se va en la intro) · piloto [3] (el motivo de Piloto en caja: al
+     cerrar los dos estribillos y al apagarse) · apagan [[t, capa]…] (cada capa que se va: LAS LUCES QUE SE APAGAN UNA A UNA; la de Piloto no está) · ultimo
+     (el último acorde) · parpadeos [3] (el neón que duda) · zumbido (el neón prende: el transformador y su zumbido, que se queda) · neon [18] (cada letra de
+     RAMIRO LAGOS VOLVERÁ que se enciende) · sub [9] (las de «(con alma)») · temporada (FIN DE LA SEGUNDA TEMPORADA) · crepita [de, a] (el crepitar de la
+     farola de Piloto, que no se apaga) · fin.
    ===================================================================== */
 /* ---------- LA REJILLA DE LA CANCIÓN: las secciones de la tabla, cada una con sus compases. Los segundos cuadran exactos: dentro de una sección los
    compases son iguales y de una a otra el tempo apenas se mueve (la intro a ♩ = 60, que es el tic del reloj; casi todo a 64; el puente y la coda a 64,6;
@@ -101,7 +108,8 @@ const FORMA_AV4 = { intro: ['E', 'A/E'], estrofa1: ['E', 'A/E', 'E', 'B/E', 'C#m
 function acordeAV4(s, p) { const L = FORMA_AV4[s], i = Math.max(0, Math.min(L.length - 1, Math.floor(p / 4 + 1e-9))), x = L[i].split(','); return x[x.length > 1 && p - 4 * i >= 2 - 1e-9 ? 1 : 0]; }
 /* LA VOZ: [pulso de la sección, nota, pulsos, { abre (la vocal va hacia «a»), falsete }]. La estrofa es el tema de Rosa (truco-o-pato: do fa sol la·· sol fa·· re
    mi···, aquí en mi y en 4/4: si mi fa# sol#… fa# mi…); el estribillo arranca con el motivo de Piloto (la · do# · mi · la → mi · sol# · si · mi); el puente
-   sube Do · Re · Do · Re y se queda en el mi que, al llegar el acorde, ES el Mi; el clímax es el estribillo en falsete y el mantra (sol mi sol · la fa# la · si) */
+   sube Do · Re · Do · Re y se queda en el mi que, al llegar el acorde, ES el Mi; el clímax es el estribillo una octava arriba, con el falsete en los si5, y el
+   mantra (sol mi sol · la fa# la · si) */
 const VOZ_AV4 = {
   estrofa1: [[1, 59, .5], [1.5, 64, .5], [2, 66, 1], [3, 68, 2], [5, 66, 1], [6, 64, 2], [9, 61, .5], [9.5, 63, .5], [10, 64, 1], [11, 66, 3], [14, 63, 1], [15, 59, 1],
     [17, 59, .5], [17.5, 64, .5], [18, 68, 1], [19, 71, 2], [21, 69, 1], [22, 68, .5], [22.5, 66, .5], [23, 64, 1], [24.5, 64, .5], [25, 66, 1], [26, 68, 1], [27, 69, 1.5], [28.5, 68, .5], [29, 66, 3]],
@@ -113,8 +121,8 @@ const VOZ_AV4 = {
     [16, 64, 1], [17, 67, 1], [18, 72, 2], [20, 66, 1], [21, 69, 1], [22, 74, 2], [24, 67, 1], [25, 72, 1], [26, 74, 2], [28, 69, 1], [29, 74, 1], [30, 76, 2, { abre: .6, crece: 1 }]],
   estribillo2: [[0, 76, 4, { abre: 1 }], [4, 76, 3, { abre: .5 }], [7, 75, .5], [7.5, 73, .5], [8, 71, 1.5], [9.5, 69, .5], [10, 68, 1], [11, 69, 1], [12, 66, 3],
     [16, 64, 1], [17, 68, 1], [18, 71, 2], [20, 73, 3, { abre: .4 }], [23, 71, 1], [24, 69, 2], [26, 71, 2], [28, 68, 4]],
-  climax: [[0, 71, 1, { falsete: 1 }], [1, 76, 1, { falsete: 1 }], [2, 80, 2, { falsete: 1, abre: .5 }], [4, 83, 3, { falsete: 1, abre: 1 }], [7, 81, .5, { falsete: 1 }], [7.5, 80, .5, { falsete: 1 }],
-    [8, 80, 1.5, { falsete: 1 }], [9.5, 78, .5, { falsete: 1 }], [10, 76, 1, { falsete: 1 }], [11, 78, 1, { falsete: 1 }], [12, 76, 2, { falsete: 1 }], [14, 75, 2, { falsete: 1 }],
+  climax: [[0, 71, 1], [1, 76, 1, { abre: .4 }], [2, 80, 2, { abre: .7 }], [4, 83, 3, { falsete: 1, abre: 1 }], [7, 81, .5, { abre: .5 }], [7.5, 80, .5],
+    [8, 80, 1.5, { abre: .5 }], [9.5, 78, .5], [10, 76, 1], [11, 78, 1, { abre: .4 }], [12, 76, 2, { abre: .5 }], [14, 75, 2],
     [16, 79, 1, { abre: .6 }], [17, 76, 1], [18, 79, 2, { abre: .6 }], [20, 81, 1, { abre: .6 }], [21, 78, 1], [22, 81, 2, { abre: .7 }], [24, 83, 4, { falsete: 1, abre: 1 }],
     [28, 79, 1, { abre: .6 }], [29, 76, 1], [30, 79, 2, { abre: .6 }], [32, 81, 1, { abre: .6 }], [33, 78, 1], [34, 81, 2, { abre: .7 }], [36, 83, 2, { falsete: 1, abre: 1 }], [38, 80, 1, { falsete: 1 }], [39, 76, 1]],
   coda: [[0, 79, 2, { abre: .4 }], [2, 76, 2], [4, 78, 2, { abre: .3 }], [6, 74, 2], [8, 76, 4, { abre: .3 }], [12, 72, 2, { voc: 'u' }], [14, 71, 2, { voc: 'u' }], [16, 69, 2, { voc: 'u' }], [18, 66, 2, { voc: 'u' }], [20, 68, 4, { voc: 'u' }]] };
@@ -123,7 +131,8 @@ const GUITARRA_AV4 = {
   solo: [[0, 76, 1.5, { desde: -2 }], [1.5, 78, .5], [2, 76, 1], [3, 73, 1], [4, 71, 2], [6, 73, .5], [6.5, 76, .5], [7, 78, 1], [8, 81, 2, { desde: -2 }], [10, 80, .5], [10.5, 78, .5], [11, 76, 1],
     [12, 78, 3, { vib: 40 }], [15, 75, 1], [16, 80, 1.5, { desde: -1 }], [17.5, 83, .5], [18, 85, 2, { desde: -2, vib: 40 }], [20, 83, 1], [21, 81, 1], [22, 80, 1], [23, 76, 1],
     [24, 79, 2, { desde: -2 }], [26, 76, 1], [27, 79, 1], [28, 81, 2, { bend: [200, .9, 1.6] }], [30, 86, 2, { desde: -2, vib: 45 }]],
-  climax: [[0, 88, 3.5, { desde: -2, vib: 50 }], [12, 83, 2, { desde: -2 }], [14, 81, 1], [15, 80, 1], [24.5, 88, 2, { desde: -2 }], [26.5, 86, .5], [27, 83, 1], [36, 88, 4, { desde: -1, vib: 50 }]],
+  climax: [[0, 88, 3.5, { desde: -2, vib: 50 }], [7, 83, .5], [7.5, 85, .5, { desde: -1 }], [11, 80, .5], [11.5, 83, .5], [12, 83, 2, { desde: -2 }], [14, 81, 1], [15, 80, 1],
+    [16, 88, 4, { desde: -2, vib: 45 }], [20, 90, 4, { desde: -2, vib: 45 }], [24, 88, 4, { bend: [200, 1.5, 2.5], vib: 50 }], [28, 88, 4, { vib: 45 }], [32, 90, 4, { desde: -2, vib: 45 }], [36, 88, 4, { desde: -1, vib: 55 }]],
   coda: [[0, 83, 3, { desde: -2, vib: 40 }], [3, 81, 1], [4, 81, 2, { bend: [200, .8, 1.4] }], [6, 78, 2], [8, 76, 4, { vib: 35 }]] };
 /* EL SWING DE TEO Y VALERIA (vive-y-deja-arder/src/65_musica.js:112–113, SWG_B_OC, SWG_CH_OC, SWG_MEL_OC: copiados tal cual; fa mayor, 4 compases) */
 const SWING_AV4 = { bajo: [[53, 57, 60, 62], [50, 53, 57, 60], [55, 58, 62, 64], [48, 52, 55, 58]], ch: [[64, 69, 72], [65, 69, 72], [65, 70, 74], [64, 67, 70]],
@@ -135,7 +144,7 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
   const P = AVPOR, qV = .55, cV = 3 * qV, v0 = r2(P.abrazo + 1.8), vb = k => r2(v0 + k * qV);
   const frenos = mas(P.llegan, [2.9, 3.6, 4.2]);
   const AVPOR_ = { campanadas: cada(r2(P.A + .45), 7, 1.45), sietes: frenos.map(t => r2(t - 2.8)), frenos, puertasBus: frenos.map(t => r2(t + .45)),
-    bajan: [r2(P.bajan + .1), r2(P.abrazo - .2)], ramiro: r2(P.ramiro + .4), pasosRamiro: cada(r2(P.ramiro + .5), 5, .52).concat(cada(r2(P.abrazo + .55), 3, .45)), farol: r2(P.abrazo + .3),
+    bajan: r2(P.bajan + .1), bajanHasta: r2(P.abrazo - .2), ramiro: r2(P.ramiro + .4), pasosRamiro: cada(r2(P.ramiro + .5), 5, .52).concat(cada(r2(P.abrazo + .55), 3, .45)), farol: r2(P.abrazo + .3),
     abrazo: v0, aprieta: r2(v0 + 3.6), vals: { bpm: r2(60 / qV), q: qV, compas: r2(cV), a0: v0, compases: 24, fin: vb(72) },
     farolAbre: r2(vb(23) - 1), horno: vb(23), puertas: [41, 43, 45, 47].map(vb), puertasQuien: ['hotel', 'molienda', 'bar', 'ayuntamiento'], entran: [vb(42), vb(54)], tijeras: [52, 53, 54].map(vb), sello: vb(59), fin: vb(72) };
   /* UN MES DESPUÉS · la calle de la imprenta */
@@ -163,9 +172,9 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
 /* LA MEZCLA DE LA CANCIÓN: base (lo de cada capa en lo grande) y, por sección, lo que se mueve (el piano y la voz llevan las secciones solas y se apartan cuando
    entra la banda; las cuerdas y el órgano se oyen cuando son lo que se suma) */
 const MEZCLA_AV4 = { base: { piano4: .28, voz4: .32, coro4: .24, cuerdas4: .56, organo4: .49, bajo4: .5, bateria4: .29, guitarra4: .6, caja4: .7 },
-  intro: { piano4: 2 }, estrofa1: { piano4: 2, voz4: 1.9, cuerdas4: 1.64 }, estribillo1: { piano4: 1.45, voz4: 1.28, cuerdas4: 1.64 }, estrofa2: { piano4: 1.6, voz4: 1.6, cuerdas4: 1.4, bajo4: 1.2 },
-  hola: { piano4: 2 }, puente: { piano4: 1.6, voz4: 1.5, organo4: 1.5, coro4: 1.1, bajo4: 1.1, bateria4: 1.1, cuerdas4: 1.4 }, climax: { piano4: .95 },
-  coda: { piano4: 1.2, voz4: 1.15, coro4: 1.1, organo4: 1.1, cuerdas4: 1.1 }, apaga: { piano4: 1.9, coro4: 1.1, organo4: 1.1, cuerdas4: 1.2 } };
+  intro: { piano4: 2.2 }, estrofa1: { piano4: 2.05, voz4: 2.05, cuerdas4: 1.64 }, estribillo1: { piano4: 1.35, voz4: 1.15, cuerdas4: 1.9 }, estrofa2: { piano4: 1.4, voz4: 1.45, cuerdas4: 1.4, bajo4: 1.2 },
+  hola: { piano4: 2 }, puente: { piano4: 1.6, voz4: 1.5, organo4: 1.5, coro4: 1.1, bajo4: 1.1, bateria4: 1.1, cuerdas4: 1.4 }, climax: { piano4: .7, voz4: .85, coro4: .8, bateria4: .85, guitarra4: .85 },
+  coda: { piano4: 1, voz4: 1.05, coro4: .85, organo4: .85, cuerdas4: .9 }, apaga: { piano4: 1.9, coro4: 1.1, organo4: 1.1, cuerdas4: 1.2 } };
 /* ===================================================================== DÓNDE ESTAMOS, LOS LECHOS, EL AGACHE Y LAS CAPAS DEL EPÍLOGO ===================================================================== */
 (() => { const S = SON_AV;
   S.lugares.push([AVPOR.END, 'plazaAlba'], [AVIMP.END, 'calleImprenta'], [AVBAR.END, 'barNoche4'], [AVFIN.cartel, 'cancion'], [AVFIN.END + 5, 'cartel4']);
@@ -173,9 +182,9 @@ const MEZCLA_AV4 = { base: { piano4: .28, voz4: .32, coro4: .24, cuerdas4: .56, 
   const pon = (bed, tabla) => { AMB_AV[bed] = AMB_AV[bed] || {}; Object.assign(AMB_AV[bed], tabla); };
   pon('room', { barNoche4: .008, cartel4: .002 }); pon('calle', { plazaAlba: .004, calleImprenta: .006 }); pon('viento', { plazaAlba: .003 }); pon('gente', { calleImprenta: .003 });
   pon('agua', { plazaAlba: .01 }); pon('aguaAlta', { plazaAlba: .002 }); pon('zumbido', { barNoche4: .0012 }); pon('hiss', { cancion: .0006, cartel4: .0008 });
-  Object.assign(AGACHE_AV, { plazaAlba: .34, calleImprenta: .36, barNoche4: .5, cancion: .3, cartel4: .3 });
+  Object.assign(AGACHE_AV, { plazaAlba: .27, calleImprenta: .36, barNoche4: .5, cancion: .3, cartel4: .3 });
   /* el nivel de cada capa (las piezas enteras se igualan aquí, sin tocar sus notas) */
-  Object.assign(CAPA_AV, { vals4: .9, swing4: .85, bar4: .62 });
+  Object.assign(CAPA_AV, { vals4: .9, swing4: .85, bar4: .8 });
   /* la canción: el nivel de cada capa en cada sección (MEZCLA_AV4: lo de base por lo de la sección). Con el compresor del máster encima, esto no es «más fuerte»: es
      quién se aparta cuando entra la banda. El crecimiento lo hacen las capas */
   for (const s of CAN_AV4.orden) for (const c in MEZCLA_AV4.base) CAPA_AV[c + '.' + s] = MEZCLA_AV4.base[c] * ((MEZCLA_AV4[s] || {})[c] ?? 1); })();
@@ -184,11 +193,11 @@ const MEZCLA_AV4 = { base: { piano4: .28, voz4: .32, coro4: .24, cuerdas4: .56, 
 function ponAV4(E, capa, a = -1e9, b = 1e9) { return (t, f) => { if (t >= a - .001 && t < b - .001) E.push([t, x => capaAV(capa, () => f(x))]); }; }
 /* LA VOZ SOLISTA, SIN PALABRAS: un «oh». La glotis (dos ondas de armónicos que caen a unos −7 dB por octava, desafinadas ±5 cents) por cuatro formantes de
    «o» abierta (500 · 860 · 2650 · 3350 Hz), más el pecho (la fundamental, que los formantes se comerían). Portamento desde la nota anterior (o.desde, la
-   nota MIDI de la que viene), vibrato que llega tarde y se ensancha en las notas largas, una deriva lenta de afinación (no es una máquina) y el aire al
+   nota MIDI de la que viene; la tercera y la cuarta formantes, juntas, son el «formante del cantante», lo que hace que la voz pase por encima de la banda), vibrato que llega tarde y se ensancha en las notas largas, una deriva lenta de afinación (no es una máquina) y el aire al
    empezar cada frase. o.abre (0…1: la vocal se abre hacia «a» a lo largo de la nota) · o.voc ('o' | 'u' | 'a') · o.falsete (menos armónicos, la primera
    formante más alta: el registro frágil) · o.crece (la nota sube un poco al final) · o.dest */
-const GLOTIS_AV4 = Array.from({ length: 36 }, (_, i) => Math.pow(i + 1, -1.15) * (i % 2 ? .9 : 1)), GLOTIS_F_AV4 = Array.from({ length: 16 }, (_, i) => Math.pow(i + 1, -2.1));
-const FORM_AV4 = { o: [[500, 1, 8], [860, .48, 10], [2650, .13, 14], [3350, .06, 16]], a: [[760, 1, 7], [1180, .55, 9], [2550, .18, 13], [3450, .07, 15]], u: [[370, 1, 7], [720, .28, 9], [2400, .05, 13], [3300, .02, 15]] };
+const GLOTIS_AV4 = Array.from({ length: 36 }, (_, i) => Math.pow(i + 1, -.92) * (i % 2 ? .9 : 1)), GLOTIS_F_AV4 = Array.from({ length: 16 }, (_, i) => Math.pow(i + 1, -2.1));
+const FORM_AV4 = { o: [[500, 1, 8], [860, .5, 9], [2700, .5, 8], [3300, .26, 10]], a: [[760, 1, 7], [1180, .6, 8], [2650, .55, 8], [3400, .28, 10]], u: [[370, 1, 7], [720, .3, 8], [2550, .26, 9], [3300, .12, 11]] };
 function vozOhAV4(n, at, dur, v = 1, o = {}) { const ac = AU.ac, f = NT(n), d = Math.max(.15, dur), dest = o.dest || busAV('mojado'), fin = at + d + .7, fal = !!o.falsete;
   const src = ac.createGain(), out = ac.createGain(), lp = ac.createBiquadFilter(), cu = ac.createBiquadFilter(), cg = ac.createGain();
   const V0 = FORM_AV4[o.voc || 'o'], V1 = FORM_AV4.a, k = clamp(o.abre ?? 0), tA = at + Math.max(.25, d * .7);
@@ -204,7 +213,7 @@ function vozOhAV4(n, at, dur, v = 1, o = {}) { const ac = AU.ac, f = NT(n), d = 
   for (const [dt, a] of [[-5, 1], [5, .6]]) { const os = ac.createOscillator(), og = ac.createGain(); os.setPeriodicWave(w); os.frequency.setValueAtTime(f0, at); os.frequency.setTargetAtTime(f, at + .012, o.desde != null ? .05 : .035);
     os.detune.value = dt; vg.connect(os.detune); dg.connect(os.detune); og.gain.value = a; os.connect(og); og.connect(src); os.start(at); os.stop(fin); }
   vib.start(at); vib.stop(fin); der.start(at); der.stop(fin);
-  const pk = .06 * v * (fal ? .85 : 1), atk = o.atk ?? (o.desde != null ? .06 : .11), rel = o.rel ?? .16, top = pk * (o.crece ? 1.2 : 1);
+  const pk = .087 * v * (fal ? .8 : 1), atk = o.atk ?? (o.desde != null ? .06 : .11), rel = o.rel ?? .16, top = pk * (o.crece ? 1.2 : 1);
   out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(pk * .8, at + atk); out.gain.linearRampToValueAtTime(top, at + Math.max(atk + .02, d * .7)); out.gain.setValueAtTime(top, at + d); out.gain.linearRampToValueAtTime(0, at + d + rel);
   if (o.desde == null) noiseHit(at, .2, { type: 'bandpass', f: 1500, q: .8, vol: .008 * v, atk: .06, dest: src }); }
 /* canta una lista de notas (la de VOZ_AV4) en una sección: las que se tocan van ligadas (portamento y se funden) */
@@ -255,7 +264,7 @@ function sillaAV4(at, v = 1) { noiseHit(at, .32, { type: 'bandpass', f: 650, f2:
 function tazaAV4(at, v = 1) { for (const [f, a, d] of [[2950, .012, .3], [4150, .006, .2], [1720, .005, .12]]) tone(f, at, d, a * v, 'sine', f * .998); noiseHit(at, .01, { type: 'bandpass', f: 3500, q: 3, vol: .03 * v }); }
 /* un tipo de plomo que entra en el componedor (k: cada uno distinto) · la prensa de mano que baja */
 function tipoAV4(at, v = 1, k = 0) { const p = 1 + .2 * (hsh(k, 801) - .5); noiseHit(at, .012, { type: 'bandpass', f: 4300 * p, q: 4, vol: .05 * v }); tone(3300 * p, at, .03, .005 * v, 'square'); thump(at, .03 * v, 400); }
-function prensaAV4(at, v = 1) { creak(at - .35, .4 * v); thump(at, .55 * v, 80); noiseHit(at, .08, { type: 'bandpass', f: 700, q: 1.2, vol: .08 * v }); paperFlip(at + .35, .5 * v); }
+function prensaAV4(at, v = 1) { thump(at, .55 * v, 80); noiseHit(at, .08, { type: 'bandpass', f: 700, q: 1.2, vol: .08 * v }); paperFlip(at + .35, .5 * v); }
 /* Artabán en el posavasos: una figurita de roscón sobre cartón */
 function posavasosAV4(at, v = 1) { noiseHit(at, .015, { type: 'bandpass', f: 2200, q: 2, vol: .03 * v }); tone(900, at, .03, .006 * v, 'triangle'); }
 /* un vaso que desliza por la barra (dur) hasta pararse: el cristal en la madera; o.dedal (el de Artabán: más agudo y más pequeño) */
@@ -282,7 +291,7 @@ function neonLetraAV4(at, v = 1, k = 0) { const p = 1 + .12 * (hsh(k, 851) - .5)
    Segunda vuelta: las cuerdas cantan la melodía, el piano acompaña (bajo y el dos y el tres), contrabajo pellizcado; las puertas y las tijeras caen en
    sus negras. Bajo las voces, la melodía baja (y además se agacha la música entera) */
 function valsAbrazoAV4(E, X) { const V = VALS_NC, Z = X.vals, q = Z.q, a0 = Z.a0, put = ponAV4(E, 'vals4'), hum = () => busAV('humedo'), moj = () => busAV('mojado');
-  const VOZ = { E: [56, 59, 64], 'C#m': [56, 61, 64], A: [57, 61, 64], B: [54, 59, 63] }, baja = t => hablaAV(t, .3) ? .55 : 1;
+  const VOZ = { E: [56, 59, 64], 'C#m': [56, 61, 64], A: [57, 61, 64], B: [54, 59, 63] }, baja = t => hablaAV(t, .3) ? .45 : 1;
   for (let c = 0; c < 24; c++) { const k = c % 12, ar = V.arm[k], [bs] = V.ac[ar], t0 = a0 + c * 3 * q, seg = c >= 12, w = seg ? 1 : .85;
     put(t0, x => { pianoAV(bs, x, 3 * q, .7 * w, { vel: .32 }); pianoAV(bs - 12, x, 3 * q, .35 * w, { vel: .25 }); });
     for (const j of [1, 2]) put(t0 + j * q, x => pianoAcAV(VOZ[ar], x, q * .95, (j === 1 ? .34 : .28) * w * baja(t0 + j * q), { vel: .22, arp: .015 }));
@@ -300,14 +309,14 @@ function musPorAV4(E, at) { const X = SON_AV.AVPOR, P = AVPOR;
   X.campanadas.forEach((t, k) => at(t, x => sonCampanaMQ(x, .55, { lejos: .65, grave: k === 0 })));
   X.sietes.forEach((t, k) => at(r2AV(t - .6), x => porAV(lejosAV(1700 + 500 * k), () => sonSieteDN(x, X.frenos[k] - t + 2.0, .85 - .12 * k), 'bS'))); X.frenos.forEach((t, k) => at(t, x => frenoAireAV(x, .55 - .1 * k, lejosAV(3200 - 300 * k))));
   X.puertasBus.forEach(t => at(t, x => porAV(lejosAV(2600), () => puertaBusJ(x, .6), 'bS')));
-  at(X.bajan[0], x => { sonPasosMuchosDN(x, X.bajan[1] - X.bajan[0], .6, false, 21); sonMurmulloBecasDN(x + .4, X.bajan[1] - X.bajan[0], .5, 160); });
-  for (let k = 0; k < 9; k++) { const t = X.bajan[0] + .4 + k * .62 + .2 * hsh(k, 815); at(t, x => boxThud(x, .25 + .15 * hsh(k, 817))); }
+  at(X.bajan, x => { sonPasosMuchosDN(x, X.bajanHasta - X.bajan, .6, false, 21); sonMurmulloBecasDN(x + .4, X.bajanHasta - X.bajan, .5, 160); });
+  for (let k = 0; k < 9; k++) { const t = X.bajan + .4 + k * .62 + .2 * hsh(k, 815); at(t, x => boxThud(x, .25 + .15 * hsh(k, 817))); }
   X.pasosRamiro.forEach((t, k) => at(t, x => pasoPatoAV4(x, .8, k))); at(X.farol, x => farolBancoAV4(x, .9)); at(X.aprieta, x => cloth(x, .9, .55));
   valsAbrazoAV4(E, X);
   /* Piloto vuelve a su ventanita: la puertecita del farol, la llama que salta y su motivo en caja de música */
   at(X.farolAbre, x => { creak(x, .25); noiseHit(x + .25, .02, { type: 'bandpass', f: 3000, q: 3, vol: .03 }); for (let j = 0; j < 6; j++) crepitaAV(x + .1 + j * .08, .8, j + 1520); });
   at(r2AV(X.horno - .2), x => { whoosh(x, .35, .45, 400, 2000); prendeAV(x + .15, .35); }); E.push([X.horno, x => capaAV('caja4', () => cajaPilotoAV4(x, .9, { q: X.vals.q }))]);
-  for (let t = X.horno + .3, k = 0; t < P.END; k++) { const tt = t; at(tt, x => crepitaAV(x, .25 + .25 * hsh(k, 819), k + 1540)); t += .18 + .45 * hsh(k, 821); }
+  for (let t = X.horno + .3, k = 0; t < P.paz - .2; k++) { const tt = t; at(tt, x => crepitaAV(x, .25 + .25 * hsh(k, 819), k + 1540)); t += .18 + .45 * hsh(k, 821); }   /* en la cocina, hasta que cortamos a la calle */
   /* las puertas, una a una: cada campanilla sube por el acorde del compás */
   const NP = [76, 80, 83, 88]; X.puertas.forEach((t, k) => at(t, x => { puertaCasaAV4(x, k === 3 ? 1.1 : .8, k, NP[k]); if (X.puertasQuien[k] === 'molienda') campanillaTiendaAV4(x + .08, .8); if (k === 3) doorStop(x + .5, .3); }));
   at(X.entran[0], x => sonPasosMuchosDN(x, X.entran[1] - X.entran[0], .45, false, 29));
@@ -339,9 +348,9 @@ function musImpAV4(E, at) { const X = SON_AV.AVIMP, I = AVIMP;
   X.persianas.forEach((t, k) => at(t, x => persianaAV(x, X.persianasArriba[k] - t, .75 - .08 * k))); X.pinceladas.forEach((t, k) => at(t, x => rodilloAV4(x, .85, .9)));
   X.notaria.forEach((t, k) => at(t, x => selloSalaMN(x, .55, 1 + .1 * k))); X.palas.forEach((t, k) => at(t, x => palaAV4(x, .9, k))); at(X.arbol, x => { thump(x, .4, 75); noiseHit(x, .3, { type: 'lowpass', f: 500, vol: .08, brown: true }); cloth(x + .1, .4, .4); });
   X.tierra.forEach(t => at(t, x => { thump(x, .15, 110); noiseHit(x, .06, { type: 'lowpass', f: 700, vol: .04, brown: true }); })); at(X.riego, x => riegoAV4(x, X.riegoFin - X.riego, 1));
-  at(X.ayuntamiento, x => { doorSlam(x, .2); creak(x - .3, .3); }); X.pasos.forEach((t, k) => at(t, x => { stepTap(x, .7, 1400); if (k % 2) thump(x + .05, .08, 200); }));
+  at(r2AV(X.ayuntamiento - .3), x => creak(x, .3)); at(X.ayuntamiento, x => doorSlam(x, .2)); X.pasos.forEach((t, k) => at(t, x => { stepTap(x, .7, 1400); if (k % 2) thump(x + .05, .08, 200); }));
   at(X.campanilla, x => campanillaTiendaAV4(x, 1)); at(X.cafetera, x => cafeteraAV4(x, .8)); at(X.silla, x => sillaAV4(x, 1)); at(X.taza, x => tazaAV4(x, 1)); at(r2AV(X.taza + 1.1), x => tazaAV4(x, .5));
-  X.tipos.forEach((t, k) => at(t, x => tipoAV4(x, .9, k))); at(X.prensa, x => prensaAV4(x, .8)); }
+  X.tipos.forEach((t, k) => at(t, x => tipoAV4(x, .9, k))); at(r2AV(X.prensa - .35), x => creak(x, .32)); at(X.prensa, x => prensaAV4(x, .8)); }
 /* ===================================================================== LAS DIEZ Y UNO ===================================================================== */
 /* EL TEMA DEL BAR SOLO AL PIANO (panorama-para-mordisquear/src/65_musica.js:33, TEMASON_MQ: los doce compases de do menor, la negra a 0,9 s, en tresillos;
    la melodía no se toca). Muy bajo: la mano izquierda (la fundamental, larga), los acordes sin fundamental en el uno y, flojitos, en el 2y; la melodía SOLO
@@ -414,7 +423,7 @@ function cancionAV4(E, X) { const C = CAN_AV4, S = C.sec, ts = C.ts, AC = ACORDE
   /* ---------- estrofa1: + la voz; las cuerdas, muy bajas, desde el 5.º compás ---------- */
   pulso('estrofa1', 0, 8, .46, { vel: .28 }); canta('estrofa1', .95); cuerdas('estrofa1', 4, 8, .22, { atk: 1.5, f: 1300, v0: 0 });
   /* ---------- estribillo1: el motivo de Piloto arriba; cuerdas; la caja al cerrar ---------- */
-  pulso('estribillo1', 0, 8, .54, { vel: .34 }); canta('estribillo1', 1.05); cuerdas('estribillo1', 0, 8, .42, { atk: .9, f: 1900 });
+  pulso('estribillo1', 0, 8, .54, { vel: .34 }); canta('estribillo1', 1.05); cuerdas('estribillo1', 0, 8, .5, { atk: .9, f: 2100, alto: true });
   L('cuerdas4', 'estribillo1')(ts('estribillo1', 0) - 1.6, x => porAV(moj(), () => platoRevesAV(x, 1.6, .25))); L('caja4', 'estribillo1')(X.piloto[0], x => cajaPilotoAV4(x, .9));
   /* ---------- estrofa2: + bajo y batería suave (bombo, aro, charles); el calderón en Si7sus4 ---------- */
   { const P = L('piano4', 'estrofa2'), B = L('bateria4', 'estrofa2'); pulso('estrofa2', 0, 5, .5, { vel: .3 });
@@ -485,12 +494,12 @@ function arranque4AV() { }
    · 67_musica3.js apaga TODOS los lechos desde el silencio del final de Rejilla (SON_AV.AVSOL.silencio[0]) sin tope de fin (su `fin` no se acaba en
      AVSOL.END): aquí se vuelven a poner los de cada lugar, y el ambiente vuelve a su agache;
    · el agache sostenido de C3 (la música no vuelve hasta medio segundo después de la última letra) se alarga al epílogo;
-   · el horno de Brasa y Bruma, desde que Piloto vuelve; EL SEGUNDO DE SILENCIO antes del tac (ni lechos ni ambiente); el neón del cartel */
+   · el horno de Brasa y Bruma, desde que Piloto vuelve hasta que la escena sale a la calle (la marca paz); EL SEGUNDO DE SILENCIO antes del tac (ni lechos ni ambiente); el neón del cartel */
 function lechos4AV(t, n, P) { if (t < AVPOR.A - .5) return; const S = SON_AV, L = S.lugares, tc = L.some(([x]) => Math.abs(t - x) < .7) ? .05 : .4, ha = hablaAV(t + .1);
   const mudo = S.mudos.find(([a, b]) => t >= a && t < b), kb = mudo && mudo[2] ? 0 : 1;
   for (const k in AMB_AV) bedSet(k, (AMB_AV[k][P] ?? (k === 'hiss' ? .0012 : 0)) * kb, n, mudo ? .03 : tc);
   if (MUS_AV.duckA) MUS_AV.duckA.gain.setTargetAtTime(mudo ? 0 : ha ? AGACHE_AMB_AV : 1, n, mudo ? .02 : ha ? .1 : .4);
   if (MUS_AV.duck && !mudo) { const sigue = !ha && hablaAV(t - .5, .6); if (sigue) MUS_AV.duck.gain.setTargetAtTime(AGACHE_AV[P] ?? AGACHE_AV.def, n, .09); }
-  const X = S.AVPOR; if (P === 'plazaAlba' && t > X.horno - .5) bedSet('horno', .0025, n, .6);
-  const F = S.AVFIN; if (P === 'cartel4' || (t >= AVFIN.cartel && t < AVFIN.END)) { const u = t < F.zumbido ? 0 : t < F.neon[17] ? .6 : 1; bedSet('zumbido', .0045 * u, n, .12); bedSet('barraLuz', .0007 * u, n, .2); } }
+  const X = S.AVPOR; if (P === 'plazaAlba') bedSet('horno', t > X.horno - .5 && t < AVPOR.paz ? .0025 : 0, n, .3);
+  const F = S.AVFIN; if (P === 'cartel4' || (t >= AVFIN.cartel && t < AVFIN.END)) { const u = t < F.zumbido ? 0 : t < F.neon[17] ? .6 : 1; bedSet('zumbido', .0032 * u, n, .12); bedSet('barraLuz', .0005 * u, n, .2); } }
 GANCHOS_AV.eventos.push(['epílogo', eventos4AV]); GANCHOS_AV.init.push(arranque4AV); GANCHOS_AV.lechos.push(lechos4AV);

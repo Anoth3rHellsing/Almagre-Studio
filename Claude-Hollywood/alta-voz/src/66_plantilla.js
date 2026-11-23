@@ -44,8 +44,11 @@
      onoDN, cajaArchivoDN, sit2VbVentanasDN (Dr. No Consta) · botonesPantalla (Planta 99) · ramiroGrisAV, vozBocinaAV, pilotoFarolAV (K) · copiaCalorAV,
      ramiroMojadoAV (K3) · ramDueloTN, sombreroTN, lluviaTN (Tóner) · blasMT, copiaMT (Sin tiempo) · bandadaPantMN, avionPantMN (El mañana) ·
      paraguasLinaCB (Burbujas) · los golpes nuevos de la plaza en PEL_DN.TIPOS (plaAletazo…, de D2) · vecTP, andarTP.
-   PUBLICA: PLT_AV (los sitios: dónde acaba cada uno para Protocolo 7) y PTC_AV.FIN (dónde acaba Ramiro: en el ascensor del tejado, para la
-     planta 100). Las ayudas de este archivo empiezan por «plt» (Plantilla) o «ptc» (Protocolo 7) y acaban en AV. Todo es función de t; sin
+   PUBLICA: PLT_AV (los sitios del atrio y de cada uno) · PTC_AV (lo que esta escena pone en la pared del fondo de la planta baja: el cuadro de
+     los ascensores, la SALIDA, los ascensores A, T —el del tejado— y B; el camino de la fila) y PTC_AV.FIN = [0, 0, 1548]: Ramiro acaba DENTRO
+     del ascensor del tejado, con el farol en la mano, subiendo (para la planta 100) · pltLuzAV(base, luces, pant): la luz de escena (un lienzo a
+     un cuarto de resolución que multiplica: una luz es [x, altura, z, radio cm, fuerza, 'r,g,b']) · PLT_TONO_AV (el tono de postFx de las dos
+     escenas, el mismo que el atrio de Sinergia: no rehace su lienzo en el corte). Las ayudas de este archivo empiezan por «plt» (Plantilla) o «ptc» (Protocolo 7) y acaban en AV. Todo es función de t; sin
      ctx.filter (la luz es un lienzo a un cuarto de resolución que multiplica).
    ===================================================================== */
 
@@ -69,6 +72,8 @@ function pltSonAV(esc, k, def) { let Z = null; try { Z = typeof SON_AV !== 'unde
   const v = Z && Z[k] != null ? Z[k] : null; return v != null && (!Array.isArray(v) || v.length) ? v : def; }
 /* una ventana de tiempo suave: 0 fuera, 1 dentro, con rampas */
 const pltVenAV = (t, a, b, fi = .3, fo = .3) => clamp(Math.min((t - a) / fi, (b - t) / fo));
+/* el orden de los rasgones de cada gris, fijo (ramiroGrisAV lo saca de x y z: mientras vuela cambiaría en cada cuadro y rehará sus trozos) */
+const pltRasAV = k => { const L = typeof KIT_RAS_AV !== 'undefined' ? KIT_RAS_AV.TIPOS : ['tira', 'fedora', 'esquina', 'ala', 'tira2', 'pico', 'pata']; return L.map((_, i) => L[(i + k) % L.length]); };
 
 /* =========================== LOS INSTANTES (una vez) =========================== */
 let PLT_T_AV = null;
@@ -182,7 +187,7 @@ function pltPlanAV() { if (PLT_P_AV) return PLT_P_AV; const T = pltTiemposAV(), 
       const tp0 = sg > 0 ? tipoDe(k0[0], j) : tipoCopiaDe(tipoDe(k0[0], j)), spot = [ax + sg * (K.off[tp0] ?? 80), RZ + (v % 2 ? -9 : 8)];
       const ent = g ? (g.espera || [g.x, g.z]) : [X.ARCO[0], X.ARCO[1] - 6], imp = g ? null : r2(h0 - 3.4), a = g ? r2(h0 - .85) : r2(h0 - 2.3), b = r2(h0 - .22);
       if (g) g.suerte = 'pelea';
-      Q[id] = { tipo: 'ataque', dir: -sg, pos: t => { const u = sm(seg(t, a, b)); return [lerp(ent[0], spot[0], u), lerp(ent[1], spot[1], u)]; }, mira: sg > 0 ? 'ramiro' : 'copia', o: { rasgas: hits.map(t => r2(t + dt + .02)) }, ...(imp != null ? { imprime: imp } : {}) };
+      Q[id] = { tipo: 'ataque', dir: -sg, pos: t => { const u = sm(seg(t, a, b)); return [lerp(ent[0], spot[0], u), lerp(ent[1], spot[1], u)]; }, mira: sg > 0 ? 'ramiro' : 'copia', o: { rasgas: hits.map(t => r2(t + dt + .02)), rasTipos: pltRasAV(v * 2 + (sg > 0 ? 0 : 3)) }, ...(imp != null ? { imprime: imp } : {}) };
       vics.push({ id, g, sg, a, b, imp, hits: hits.map(t => r2(t + dt)) }); }
     hits.forEach((t, m) => { const jj = j + m, k = k0[m], tipo = tipoDe(k, jj), tc = tipoCopiaDe(tipo), cae = m === hits.length - 1, L = K.lejos[tipo] ?? 110;
       golpes.push({ t, quien: 'ramiro', a: 'r' + v, tipo, ono: K.ono[tipo] || '¡PAF!', copia: 'c' + v, tipoCopia: tc, dtCopia: .07, cae, caeCopia: cae, lejosCopia: L * .85, k,
@@ -193,7 +198,7 @@ function pltPlanAV() { if (PLT_P_AV) return PLT_P_AV; const T = pltTiemposAV(), 
      contra un gris que acaba de imprimir el arco */
   const PA = T.paradas; if (PA.length >= 3) [[PA[0], 'ramiro', 'voladora', 'x0'], [PA[1], 'copia', 'giro', 'x1'], [PA[2], 'ramiro', 'voladora', 'x2'], [PA[2] + .02, 'copia', 'voladora', 'x3']].forEach(([tt, quien, tipo, id], m) => {
     const sg = quien === 'ramiro' ? 1 : -1, ax = (sg > 0 ? RX : CX) + 18, spot = [ax + sg * (K.off[tipo] ?? 90), RZ + (m % 2 ? -7 : 7)], ent = [X.ARCO[0] + (m - 1.5) * 40, X.ARCO[1] - 6], imp = r2(tt - 3.6), a = r2(tt - 2.4), b = r2(tt - .24);
-    Q[id] = { tipo: 'ataque', dir: -sg, pos: t => { const u = sm(seg(t, a, b)); return [lerp(ent[0], spot[0], u), lerp(ent[1], spot[1], u)]; }, mira: quien, o: { rasgas: [r2(tt + .02)] }, imprime: imp };
+    Q[id] = { tipo: 'ataque', dir: -sg, pos: t => { const u = sm(seg(t, a, b)); return [lerp(ent[0], spot[0], u), lerp(ent[1], spot[1], u)]; }, mira: quien, o: { rasgas: [r2(tt + .02)], rasTipos: pltRasAV(m + 1) }, imprime: imp };
     golpes.push({ t: tt, quien, a: id, tipo, ono: m === 3 ? '' : K.ono[tipo] || '¡PAF!', cae: true, lejos: 210, alto: 48, final: 'arruga', k: 1.3 }); });
   /* EL GAG: el primero que aguanta dos se queda con un trozo de sí mismo en la mano (lo mira: «?») antes del segundo */
   const gag = vics.find(q => q.sg > 0 && q.hits.length === 2 && q.hits[1] - q.hits[0] > .7 && q.hits[0] > T.a0 + 4); if (gag) Q[gag.id].o.trozo = gag.hits[0] + .02;
@@ -245,7 +250,7 @@ function pltBecGrisAV(B, t) { const g = B.g, tb = B.tb, o = { p: 'guard', flip: 
     caja = [cx, cy, z - 1, rot]; return { x, z, o, caja }; }
   if (B.tipo === 'paraguas') { o.moja = tb + .14; if (t > tb - .3) o.eye = 'w'; return { x, z, o, caja }; }
   /* la carpeta: ¡PLAS!, lo rasga y lo tumba */
-  o.rasgas = [tb + .02]; o.cae = { t0: tb + .03, dir: B.lado, lejos: 76, alto: 24, dur: .5 }; return { x, z, o, caja }; }
+  o.rasgas = [tb + .02]; o.rasTipos = pltRasAV(B.i); o.cae = { t0: tb + .03, dir: B.lado, lejos: 76, alto: 24, dur: .5 }; return { x, z, o, caja }; }
 /* el que pega en t → [x, z, fase ('corre' | 'pega' | 'queda'), u (0…1 del golpe)] */
 function pltBecQuienAV(B, t) { if (B.quien === 'lina') { const L = PLT_AV.LINA, a = [L[0] - 250, L[1] - 250];
     const u = sm(seg(t, B.t0, B.t1)); return [lerp(a[0], B.sitio[0], u), lerp(a[1], B.sitio[1], u), t < B.t1 ? 'corre' : t < B.tb + .5 ? 'pega' : 'queda', clamp((t - B.tb + .25) / .6)]; }
@@ -860,7 +865,7 @@ function ptcLucesAV(t, n) { const S = AVPR7, T = ptcTiemposAV(), Hp = pltCercoAV
 function ptcPlanosAV() { if (PTC_X_AV.planos) return PTC_X_AV.planos; const S = AVPR7, T = ptcTiemposAV(), r2 = ptcR2AV, P = T.persianas, tD = T.dings[4] ?? S.fueraE;
   return PTC_X_AV.planos = [[S.A, 'sirena', 1.03], [r2(S.protocolo + 2.0), 'bocinaRoja', 1.06], [r2((P[0] ?? S.persianas) - .3), 'salida', 1.04], [r2((P[1] ?? S.persianas + 1) - .25), 'persianas', 1.03],
     [r2((P[6] ?? S.sesale - 1) + .15), 'caras', 1.05], [r2(S.sesale - .3), 'botones', 1.05], [r2(S.bajando - .2), 'cuadro', 1], [r2(tD - .45), 'ding', 1.04], [S.abren, 'abren', 1.02], [r2(T.farol - 1.4), 'farol', 1.04],
-    [r2(S.poraqui - .4), 'poraqui', 1.05], [r2(S.conellos - .2), 'conellos', 1.05], [r2(S.contigo - .2), 'contigo', 1.05], [r2(S.porfavor - .2), 'porfavor', 1.07], [r2(S.esquina - .1), 'esquina', 1.03], [r2(T.esquina - .3), 'esquinaCU', 1.05], [r2(T.esquina + .95), 'esquina', 1.03],
+    [r2(S.poraqui - .4), 'poraqui', 1.05], [r2(S.conellos - .2), 'conellos', 1.05], [r2(S.contigo - .2), 'contigo', 1.05], [r2(S.porfavor - .2), 'porfavor', 1.07], [r2(S.esquina - .1), 'esquina', 1.03], [r2(T.esquina + .05), 'esquinaCU', 1.05], [r2(T.esquina + 1.2), 'esquina', 1.03],
     [r2(T.esquina + 1.9), 'seva', 1.02], [r2(S.ascensor - .1), 'ascensor', 1.03], [r2(S.aquep - .25), 'aquep', 1.05], [r2(S.ultima - .25), 'ultima', 1]]; }
 function ptcCorteAV(t) { const K = ptcPlanosAV(); let i = 0; while (i < K.length - 1 && t >= K[i + 1][0]) i++; return { n: K[i][1], a: K[i][0], b: i < K.length - 1 ? K[i + 1][0] : AVPR7.END, k: K[i][2] ?? 1.03 }; }
 function ptcCamAV(t, n, u) { const X = PTC_AV, B = PLT_AV.BOCINA, E = (...a) => cEnc(...a), C = X.CHAT;

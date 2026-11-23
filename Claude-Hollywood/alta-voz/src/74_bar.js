@@ -29,8 +29,8 @@
      teqMira   Tequila, en la otra punta de la barra, se yergue y mira el reloj (las orejas)
      tac       el reloj: un segundo de silencio y EL TAC: la aguja grande salta a las diez y uno (con su rebote y un soplo de polvo) y
                el segundero rojo, por fin, echa a andar
-     final     de la esfera hacia atrás, hasta la barra: el reloj ya anda; Tequila con las orejas arriba, el rey feliz y Ramiro con el ala
-               de la fedora bajada («Aquella noche, en mi bar, fueron las diez…»)
+     final     de la esfera, que ya anda, la cámara baja hasta la barra: los tres, Ramiro con el ala de la fedora bajada, el rey feliz
+               y Tequila con las orejas arriba («Aquella noche, en mi bar, fueron las diez…»)
      fuera     la plaza de noche, despejada: el neón TEQUILA, la ventana encendida, las estrellas; la grúa sube despacio
                («…y luego, por primera vez, las once.») y funde a negro para que entre la canción
    LO QUE USA (todo con guarda y respaldo): barMQ, BAR_MQ, barPlanoMQ, barNeonLetrasMQ, barVentanaMQ/barHiloMQ (los calla y los repinta
@@ -131,13 +131,13 @@ const DYU_CAM_AV = {
   ram3: [[-6, 640, 15, 93, -40, -4, 510, 95], [-6, 640, 15.6, 93, -40, -4, 512, 95]],
   rey6: [[26, 681, 36, 114, -100, 30, 556, 117], [26, 681, 37, 114, -100, 30, 558, 117]],
   dosC: [[8, 662, 12, 102, -160, 6, 440, 116], [8, 662, 12.6, 102, -160, 6, 444, 116]],
-  barra: [[100, 700, 7.4, 106, 0, 90, 330, 150], [100, 700, 7.7, 106, 0, 90, 336, 150]],
+  barra: [[72, 700, 7.0, 104, -20, 62, 330, 146], [72, 700, 7.3, 104, -20, 62, 336, 146]],
   vasos: [[14, 680, 24, 108, 10, 16, 556, 136], [14, 680, 25, 108, 10, 16, 559, 136]],
   rey7: [[26, 681, 30, 113, -110, 30, 548, 116], [26, 681, 31, 113, -110, 30, 550, 116]],
   sonrie: [[-10, 640, 17, 93, -10, -6, 530, 95], [-10, 640, 18, 93, -10, -6, 534, 95]],
   teqMira: [[180, 790, 12, 118, 20, 220, 560, 122], [180, 790, 12.6, 118, 20, 220, 566, 122]],
   tac: [[20, 960, 12, 262, -20, 20, 680, 250], [20, 960, 12.6, 262, -20, 20, 684, 250]],
-  final: [[20, 960, 10, 262, -20, 20, 680, 246], [40, 820, 2.38, 170, -168, 40, 300, 150]] };
+  final: [[20, 960, 10, 262, -20, 20, 680, 246], [80, 700, 5.6, 110, -60, 70, 300, 135]] };
 function dyuCamAV(t, P) { const C = DYU_CAM_AV[P.n] || DYU_CAM_AV.sala, u = seg(t, P.a, P.b), e = P.n === 'final' ? sm(seg(t, P.a + .4, P.b - .1)) : u;
   return dyuMezAV(dyuCam0AV(...C[0]), dyuCam0AV(...C[1]), e); }
 
@@ -285,11 +285,11 @@ function dyuTequilaAV(put_, t, T, P) { if (typeof tequilaMQ !== 'function') retu
   return tequilaMQ(put_, t, f, x, tz, { y: ty, flip: false, noMark: true, delantal: true, ...(salta ? { anda: 1 } : desl != null ? { desliza: desl } : mira ? { erguido: true, orejas: tac ? 1 : .5 } : { seca: 1 }) }); }
 
 /* ===================================================================== LA LUZ ===================================================================== */
-/* EL MAPA DE LUZ (a media resolución; se multiplica encima): el ambiente y las fuentes radiales (L.p, L.r en px; L.sy aplasta) */
+/* EL MAPA DE LUZ (a un cuarto de resolución: es suave y se estira con suavizado; se multiplica encima): el ambiente y las fuentes radiales (L.p, L.r en px; L.sy aplasta) */
 let DYU_LM_AV = null;
-function dyuMapaAV(amb, luces) { const w = Math.ceil(W / 2), h = Math.ceil(H / 2); if (!DYU_LM_AV || DYU_LM_AV.width !== w || DYU_LM_AV.height !== h) DYU_LM_AV = mk(w, h);
+function dyuMapaAV(amb, luces) { const Q = 4, w = Math.ceil(W / Q), h = Math.ceil(H / Q); if (!DYU_LM_AV || DYU_LM_AV.width !== w || DYU_LM_AV.height !== h) DYU_LM_AV = mk(w, h);
   const g = DYU_LM_AV.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = cssc(amb); g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
-  for (const L of luces) { if (!L || L.a <= .005) continue; const x = L.p[0] / 2, y = L.p[1] / 2, r = Math.max(2, L.r / 2), gr = g.createRadialGradient(x, y, 0, x, y, r);
+  for (const L of luces) { if (!L || L.a <= .005) continue; const x = L.p[0] / Q, y = L.p[1] / Q, r = Math.max(2, L.r / Q); if (x + r < 0 || x - r > w || y + r < 0 || y - r > h) continue; const gr = g.createRadialGradient(x, y, 0, x, y, r);
     for (const [u, v] of [[0, 1], [.1, .84], [.25, .55], [.42, .27], [.62, .1], [.82, .03], [1, 0]]) gr.addColorStop(u, cssc(L.col.map(c => Math.min(255, c * v * L.a))));
     g.save(); if (L.sy) { g.translate(x, y); g.scale(1, L.sy); g.translate(-x, -y); } g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore(); }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(DYU_LM_AV, 0, 0, W, H); ctx.restore(); T0(); }
@@ -319,7 +319,7 @@ function dyuEstrellasAV(t) { if (9e4 - CAM.z < 100) return; const Z = 9e4, s = P
   const m = PJ(49600, -47270, Z); if (m[1] > -560 && m[1] < 560) { const r = 18, g = ctx.createRadialGradient(m[0], m[1], 0, m[0], m[1], r * 5); g.addColorStop(0, 'rgba(220,226,255,.28)'); g.addColorStop(1, 'rgba(220,226,255,0)'); ctx.fillStyle = g; ctx.fillRect(m[0] - r * 5, m[1] - r * 5, r * 10, r * 10);
     ctx.fillStyle = 'rgb(240,236,214)'; ctx.beginPath(); ctx.arc(m[0], m[1], r, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgb(20,26,56)'; ctx.beginPath(); ctx.arc(m[0] + r * .45, m[1] - r * .2, r * .92, 0, TAU); ctx.fill(); } }
 /* la grúa: de la fachada con el neón a la plaza entera y el cielo */
-const DYU_FUERA_AV = [[2360, 2254, 1.6, 300, -60, 2340, 1100, 200], [2330, 2254, .5, 1250, 0, 2300, 300, 900]];
+const DYU_FUERA_AV = [[2300, 2254, 1.6, 300, -60, 2260, 1100, 200], [2250, 2254, .5, 1250, 0, 2200, 300, 900]];
 function dyuFueraAV(t, P, T) { const u = sm(seg(t, P.a, AVBAR.END)), cam = dyuMezAV(dyuCam0AV(...DYU_FUERA_AV[0]), dyuCam0AV(...DYU_FUERA_AV[1]), u); camSet(cam); fill('#05060c');
   const hora = 22 + Math.min(59, Math.floor(1 + (t - T.tac) / 60)) / 60;
   if (typeof plazaMQ === 'function') plazaMQ(t, { hora, local: { estado: 'neon', neon: 1, zumba: 1, luzDentro: 1, lamas: .25 }, gente: 0, kiosco: false, puesto: false, gorriones: false, items: put_ => { put_(9e4, () => dyuEstrellasAV(t)); } });
@@ -336,7 +336,9 @@ function sceneBarAV(t) { const S = AVBAR, T = dyuTiemposAV(), A = DYU_AV, P = dy
   /* la casi sonrisa y el ala de la fedora */
   const son = t < T.sonrie[0] ? 0 : t < T.sonrie[1] ? 1 : t < T.sombrero + 1.2 ? 2 : 1, baja = t >= T.sombrero;
   const bebe = T.sorbos.reduce((m, [a, b]) => Math.max(m, pulsoTP(t, a, b, .3, .35)), 0);
-  dyuBarAV(t, { gris: A.GRIS, lleno: 1, lampara: 0, bus: 0, neon: 1, lamas: .5,
+  /* (en los planos cortos el humo y el ventilador quedan fuera de cuadro: no se pintan) */
+  const corto = /^(rey|ram|dos|vaso|sonrie|reloj|tac|ventana)/.test(P.n);
+  dyuBarAV(t, { gris: A.GRIS, lleno: 1, lampara: 0, bus: 0, neon: 1, lamas: .5, humo: !corto, ventilador: !corto,
     items: put_ => {
       /* el reloj de la pared */ put_(BAR_MQ.dentro.Z1 - 1.1, () => dyuRelojAV(t, T));
       /* RAMIRO, con su vaso en el ala */

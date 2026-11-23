@@ -115,30 +115,35 @@ function mnaOnoAV(s, t, t0, x, y, z, o = {}) { if (t < t0 || t > t0 + (o.dur ?? 
    ===================================================================== */
 /* EL CIELO DEL ALBA, limpio: un degradado anclado al horizonte (sube y baja con la cámara: la grúa del principio lo recorre), unas nubes
    largas y finas encendidas por debajo, y el sol que asoma por la derecha detrás de los tejados. Se pinta por cuadro (pocas cosas) */
-function mnaCieloAV(t, k = 1) { const Pb = PJ(0, 0, PZ.ZA + 520), yb = Pb ? Pb[1] * U + H / 2 + (SHY || 0) : NaN; if (!Number.isFinite(yb) || yb < -20) return; const hp = Math.min(H, yb + 2), span = H * 1.7;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, W, hp); ctx.clip();
-  const g = ctx.createLinearGradient(0, yb - span, 0, yb); g.addColorStop(0, 'rgb(46,78,142)'); g.addColorStop(.38, 'rgb(104,138,196)'); g.addColorStop(.62, 'rgb(196,178,196)'); g.addColorStop(.8, 'rgb(246,196,170)'); g.addColorStop(.92, 'rgb(255,214,160)'); g.addColorStop(1, 'rgb(255,236,196)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hp);
-  /* las últimas estrellas, arriba del todo (solo si la cámara mira alto) */
-  for (let i = 0; i < 14; i++) { const y = yb - span * (.72 + .28 * hsh(i, 41)); if (y > hp || y < 0) continue; ctx.fillStyle = `rgba(255,250,236,${(.25 + .4 * hsh(i, 42)) * k})`; ctx.fillRect(hsh(i, 43) * W, y, 1.6 * H / 720, 1.6 * H / 720); }
-  /* el sol: el resplandor grande y el disco que asoma */
-  const sx = W * .84, sy = yb - H * .035, R = H * .62; let rg = ctx.createRadialGradient(sx, sy, 0, sx, sy, R); rg.addColorStop(0, 'rgba(255,236,190,.95)'); rg.addColorStop(.12, 'rgba(255,214,150,.6)'); rg.addColorStop(.45, 'rgba(255,190,150,.18)'); rg.addColorStop(1, 'rgba(255,180,150,0)');
-  ctx.fillStyle = rg; ctx.fillRect(sx - R, sy - R, 2 * R, 2 * R); ctx.fillStyle = 'rgba(255,250,232,.95)'; ctx.beginPath(); ctx.arc(sx, sy, H * .034, 0, TAU); ctx.fill();
-  /* las nubes largas: el vientre encendido de rosa y oro, el lomo violeta */
-  for (let i = 0; i < 6; i++) { const cx = ((hsh(i, 51) * 1.3 + t * .0025 * (1 + hsh(i, 52))) % 1.3 - .15) * W, cy = yb - H * (.12 + .5 * hsh(i, 53)), w = H * (.28 + .34 * hsh(i, 54)), h = H * (.012 + .012 * hsh(i, 55)), near = 1 - clamp(Math.abs(cx - sx) / (W * .7));
-    ctx.fillStyle = `rgba(150,130,170,${.5 * k})`; ctx.beginPath(); ctx.ellipse(cx, cy - h * .5, w, h * 1.2, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = `rgba(255,${190 + 40 * near | 0},${160 + 30 * near | 0},${(.55 + .3 * near) * k})`; ctx.beginPath(); ctx.ellipse(cx + w * .08, cy + h * .4, w * .86, h * .7, 0, 0, TAU); ctx.fill(); }
-  /* la bruma del horizonte */
-  const hz = ctx.createLinearGradient(0, yb - H * .16, 0, yb); hz.addColorStop(0, 'rgba(255,226,196,0)'); hz.addColorStop(1, 'rgba(255,230,204,.55)'); ctx.fillStyle = hz; ctx.fillRect(0, yb - H * .16, W, H * .16);
-  ctx.restore(); T0(); }
+const MNA_CIELO_AV = { c: null, key: '' };
+function mnaCieloAV(t, k = 1) { const Pb = PJ(0, 0, PZ.ZA + 520), yb = Pb ? Pb[1] * U + H / 2 + (SHY || 0) : NaN; if (!Number.isFinite(yb) || yb < -20) return; const hp = Math.min(H, Math.ceil(yb + 2)), span = H * 1.7, ybr = Math.round(yb / 2) * 2;
+  /* se pinta una vez por tamaño y altura del horizonte (en la grúa del principio cambia cada cuadro; en los planos quietos, nunca) */
+  const key = W + 'x' + H + '|' + ybr; let C = MNA_CIELO_AV.c;
+  if (MNA_CIELO_AV.key !== key) { if (!C || C.width !== W || C.height !== H) C = MNA_CIELO_AV.c = mk(W, H); MNA_CIELO_AV.key = key; const g = C.getContext('2d'); g.clearRect(0, 0, W, H); const y0 = ybr;
+    const gr = g.createLinearGradient(0, y0 - span, 0, y0); gr.addColorStop(0, 'rgb(46,78,142)'); gr.addColorStop(.38, 'rgb(104,138,196)'); gr.addColorStop(.62, 'rgb(196,178,196)'); gr.addColorStop(.8, 'rgb(246,196,170)'); gr.addColorStop(.92, 'rgb(255,214,160)'); gr.addColorStop(1, 'rgb(255,236,196)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, Math.min(H, y0 + 2));
+    /* las últimas estrellas, arriba del todo (solo si la cámara mira alto) */
+    for (let i = 0; i < 14; i++) { const y = y0 - span * (.72 + .28 * hsh(i, 41)); if (y > y0 || y < 0) continue; g.fillStyle = `rgba(255,250,236,${.25 + .4 * hsh(i, 42)})`; g.fillRect(hsh(i, 43) * W, y, 1.6 * H / 720, 1.6 * H / 720); }
+    /* el sol: el resplandor grande y el disco que asoma */
+    const sx = W * .84, sy = y0 - H * .035, R = H * .62, rg = g.createRadialGradient(sx, sy, 0, sx, sy, R); rg.addColorStop(0, 'rgba(255,236,190,.95)'); rg.addColorStop(.12, 'rgba(255,214,150,.6)'); rg.addColorStop(.45, 'rgba(255,190,150,.18)'); rg.addColorStop(1, 'rgba(255,180,150,0)');
+    g.fillStyle = rg; g.fillRect(sx - R, sy - R, 2 * R, 2 * R); g.fillStyle = 'rgba(255,250,232,.95)'; g.beginPath(); g.arc(sx, sy, H * .034, 0, TAU); g.fill();
+    /* las nubes largas: el vientre encendido de rosa y oro, el lomo violeta */
+    for (let i = 0; i < 6; i++) { const cx = (hsh(i, 51) * 1.3 - .15) * W, cy = y0 - H * (.12 + .5 * hsh(i, 53)), w = H * (.28 + .34 * hsh(i, 54)), h = H * (.012 + .012 * hsh(i, 55)), near = 1 - clamp(Math.abs(cx - sx) / (W * .7));
+      g.fillStyle = 'rgba(150,130,170,.5)'; g.beginPath(); g.ellipse(cx, cy - h * .5, w, h * 1.2, 0, 0, TAU); g.fill();
+      g.fillStyle = `rgba(255,${190 + 40 * near | 0},${160 + 30 * near | 0},${.55 + .3 * near})`; g.beginPath(); g.ellipse(cx + w * .08, cy + h * .4, w * .86, h * .7, 0, 0, TAU); g.fill(); }
+    /* la bruma del horizonte */
+    const hz = g.createLinearGradient(0, y0 - H * .16, 0, y0); hz.addColorStop(0, 'rgba(255,226,196,0)'); hz.addColorStop(1, 'rgba(255,230,204,.55)'); g.fillStyle = hz; g.fillRect(0, y0 - H * .16, W, H * .16); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clamp(k); ctx.drawImage(C, 0, 0, W, hp, 0, 0, W, hp); ctx.restore(); T0(); }
 /* LA LUZ DEL ALBA encima de todo: el sol bajo, rosa y dorado, que entra por la derecha casi horizontal; rayos largos y la neblina de las siete.
    k: cuánto (menos en los planos cortos, para no velar las caras) */
-function mnaLuzAlbaAV(t, k = 1) { if (k <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen';
-  const g = ctx.createRadialGradient(W * 1.06, H * .3, 0, W * 1.06, H * .3, H * 1.6); g.addColorStop(0, `rgba(255,200,150,${.5 * k})`); g.addColorStop(.4, `rgba(255,184,150,${.18 * k})`); g.addColorStop(1, 'rgba(255,180,150,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 6; i++) { const y0 = H * (.08 + i * .13 + .02 * Math.sin(t * .2 + i)), w = H * (.03 + .025 * hsh(i, 61)), al = (.03 + .025 * hsh(i, 62)) * k * (.8 + .2 * Math.sin(t * .6 + i * 2));
-    ctx.fillStyle = `rgba(255,214,170,${al})`; ctx.beginPath(); ctx.moveTo(W + 10, y0); ctx.lineTo(W + 10, y0 + w); ctx.lineTo(-10, y0 + w + H * .34); ctx.lineTo(-10, y0 + H * .3); ctx.closePath(); ctx.fill(); }
-  ctx.globalCompositeOperation = 'source-over'; const h = ctx.createLinearGradient(0, 0, 0, H); h.addColorStop(0, `rgba(250,222,206,${.12 * k})`); h.addColorStop(.5, `rgba(250,226,206,${.06 * k})`); h.addColorStop(.8, 'rgba(250,226,206,0)');
-  ctx.fillStyle = h; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+const MNA_LUZ_AV = { c: null, key: '' };
+function mnaLuzAlbaAV(t, k = 1) { if (k <= .01) return; const w = Math.ceil(W / 2), h = Math.ceil(H / 2), key = w + 'x' + h; let C = MNA_LUZ_AV.c;
+  /* el sol de cara, los rayos largos y la neblina, en un lienzo a media resolución (una vez): por cuadro, una sola pasada en pantalla */
+  if (MNA_LUZ_AV.key !== key) { if (!C) C = MNA_LUZ_AV.c = mk(w, h); C.width = w; C.height = h; MNA_LUZ_AV.key = key; const g = C.getContext('2d');
+    const gr = g.createRadialGradient(w * 1.06, h * .3, 0, w * 1.06, h * .3, h * 1.6); gr.addColorStop(0, 'rgba(255,200,150,.5)'); gr.addColorStop(.4, 'rgba(255,184,150,.18)'); gr.addColorStop(1, 'rgba(255,180,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6; i++) { const y0 = h * (.08 + i * .13), ww = h * (.03 + .025 * hsh(i, 61)), al = .03 + .025 * hsh(i, 62); g.fillStyle = `rgba(255,214,170,${al})`; g.beginPath(); g.moveTo(w + 10, y0); g.lineTo(w + 10, y0 + ww); g.lineTo(-10, y0 + ww + h * .34); g.lineTo(-10, y0 + h * .3); g.closePath(); g.fill(); }
+    const hz = g.createLinearGradient(0, 0, 0, h); hz.addColorStop(0, 'rgba(110,90,80,.5)'); hz.addColorStop(.5, 'rgba(70,60,56,.3)'); hz.addColorStop(.8, 'rgba(0,0,0,0)'); g.fillStyle = hz; g.fillRect(0, 0, w, h); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp(k * (.92 + .08 * Math.sin(t * .6))); ctx.drawImage(C, 0, 0, W, H); ctx.restore(); T0(); }
 const MNA_TONO_AV = { alba: { tone: [255, 232, 210], vig: .46 }, dia: { tone: [255, 249, 238], vig: .38 } };
 /* LA PLAZA MAYOR AL SOL (ver la cabecera) */
 function plazaSolAV(t, o = {}) { const sol = o.sol ?? 'alba', alba = sol === 'alba', hora = alba ? 10 : sol === 'dia' ? 11 : +sol || 11, hr = o.reloj ?? (alba ? 7 : null), H0 = typeof barHoraMQ === 'function' ? barHoraMQ : null; let R = null;
@@ -161,7 +166,7 @@ function plazaSolAV(t, o = {}) { const sol = o.sol ?? 'alba', alba = sol === 'al
    ROSA) · EQUIPO: a dónde va cada uno al bajar · BAJAN: los del primer siete detrás del equipo */
 const MNA_AV = { BUS: [1560, 2900, 4100], BZ: 700, PUERTA: -464, ROSA0: [1335, 34, 566], ROSA: [1404, 548], RAM: [1096, 668], DEJA: [1222, 536], FAROL: [1258, 34, 563], TARTERA: [1302, 34, 563], ABR: -46,
   EQUIPO: [['linaI', 846, 604], ['copia', 780, 616], ['duplex', 930, 690], ['botones', 690, 660], ['blas', 610, 640], ['b48', 548, 664]],
-  NB0: 5, NB: 56, VB: 84 };
+  NB0: 4, NB: 56, VB: 90 };
 let MNA_T_AV = null;
 /* LOS INSTANTES (SON_AV.AVPOR con guarda; si no, las cuentas desde las marcas) */
 function mnaPorTiemposAV() { if (MNA_T_AV) return MNA_T_AV; const S = AVPOR, r2 = mnaR2AV, G = (k, d) => mnaSonAV('AVPOR', k, d), L = (k, d) => { const v = mnaListaAV(G(k, d)); return v.length ? v : d; }, N = (k, d) => { const v = G(k, d); return Array.isArray(v) ? (typeof v[0] === 'number' ? v[0] : d) : typeof v === 'number' ? v : d; };
@@ -180,11 +185,11 @@ function mnaPorTiemposAV() { if (MNA_T_AV) return MNA_T_AV; const S = AVPOR, r2 
 let MNA_GENTE_AV = null;
 function mnaGentePorAV() { const Q = MNA_AV, T = mnaPorTiemposAV(), key = T.bajan + '|' + T.abre.join(); if (MNA_GENTE_AV && MNA_GENTE_AV.key === key) return MNA_GENTE_AV; const L = []; L.key = key;
   const puerta = b => [Q.BUS[b] + Q.PUERTA, Q.BZ - 34];
-  Q.EQUIPO.forEach(([id, x, z], i) => { const te = T.bajan + i * .5, [dx, dz] = puerta(0); L.push({ b: 0, id, te, P: [[dx, dz], [dx - 60, 640], [x, z]], v: id === 'copia' ? 70 : 88, i }); });
-  for (let j = 0; j < Q.NB0; j++) { const te = T.bajan + Q.EQUIPO.length * .5 + j * .32, [dx, dz] = puerta(0), x = 260 + hsh(j, 701) * 420, z = 640 + hsh(j, 702) * 140; L.push({ b: 0, id: 'becario', te, P: [[dx, dz], [dx - 60, 646], [x, z]], v: Q.VB, i: j }); }
+  Q.EQUIPO.forEach(([id, x, z], i) => { const te = T.bajan + i * .4, [dx, dz] = puerta(0); L.push({ b: 0, id, te, P: [[dx, dz], [dx - 60, 640], [x, z]], v: id === 'copia' ? 70 : 88, i }); });
+  for (let j = 0; j < Q.NB0; j++) { const te = T.bajan + Q.EQUIPO.length * .4 + .1 + j * .28, [dx, dz] = puerta(0), x = 260 + hsh(j, 701) * 420, z = 640 + hsh(j, 702) * 140; L.push({ b: 0, id: 'becario', te, P: [[dx, dz], [dx - 60, 646], [x, z]], v: Q.VB, i: j }); }
   for (const b of [1, 2]) for (let j = 0; j < Q.NB; j++) { const te = T.abre[b] + .4 + j * .21, [dx, dz] = puerta(b), k = b * 100 + j;
-    let x = -1500 + hsh(k, 703) * 2300, z = 640 + hsh(k, 704) * 820; if (Math.hypot(x, (z - 1000) * 1.2) < 330) x -= 420;
-    L.push({ b, id: 'becario', te, P: [[dx, dz], [dx - 80, 760], [Q.BUS[0] + 560, 790 + hsh(k, 705) * 30], [Q.BUS[0] - 590, 790 + hsh(k, 706) * 30], [x, z]], v: Q.VB + hsh(k, 707) * 20, i: j + b * 7 }); }
+    const x = dx - 260 + hsh(k, 703) * 1500, z = 430 + hsh(k, 704) * 220;
+    L.push({ b, id: 'becario', te, P: [[dx, dz], [dx - 20, 600], [x, z]], v: Q.VB + hsh(k, 707) * 20, i: j + b * 7 }); }
   return MNA_GENTE_AV = L; }
 /* dónde está uno de los de los sietes en t: null antes de bajar; el escalón (.35 s, desde 34 de alto) y luego su recorrido */
 function mnaSitioAV(G, t) { if (t < G.te) return null; const e = t - G.te; if (e < .35) { const u = e / .35; return { x: G.P[0][0], z: G.P[0][1] + 20 * (1 - u), y: 34 * (1 - u) * (1 - u) + 6 * Math.sin(u * PI), anda: true, dir: -1 }; }
@@ -247,7 +252,7 @@ LOAD_AV.push(['Esperando el siete de las siete…', () => { mnaGentePorAV(); }])
 function mnaGentePlazaAV(put_, t, cab, o = {}) { const Q = MNA_AV, T = mnaPorTiemposAV(), S = AVPOR;
   /* LOS TRES SIETES (el siete de «Fermín, sin sustos»: naranja y crema, LÍNEA 7 · ALMAGRE ⇄ CIUDAD REJILLA), con los faros encendidos */
   if (typeof ssBus === 'function' && typeof SSX !== 'undefined' && SSX.busL) for (let i = 2; i >= 0; i--) { const B = mnaBusAV(i, t); if (!B.ve) continue; if (!mnaVeAV(B.x, 150, Q.BZ, 700)) continue;
-    put_(Q.BZ, () => ssBus(t, B.x, Q.BZ, { dir: -1, door: B.puerta, v: B.v, lights: .55, inside: .45 })); }
+    const luces = .55 * (1 - seg(t, T.frenos[i] + .4, T.frenos[i] + 1.6)); put_(Q.BZ, () => ssBus(t, B.x, Q.BZ, { dir: -1, door: B.puerta, v: B.v, lights: luces > .01 ? luces : 0, inside: .45 })); }
   /* LOS QUE BAJAN */
   const L = mnaGentePorAV();
   const tapa = CAM.y > -320, bx0 = Q.BUS[0] - 540, bx1 = Q.BUS[0] + 540;
@@ -276,17 +281,15 @@ function mnaGentePlazaAV(put_, t, cab, o = {}) { const Q = MNA_AV, T = mnaPorTie
       if (!R) mnaVecAV(put_, t, 'ramiro', ramTP(t, Rm.anda ? waddle(t) : {}), Rm.x, Rm.z, { y: Rm.y }); cab.ramiro = [Rm.x, Rm.y + 44, Rm.z]; } } }
 /* LOS PLANOS DE LA PLAZA (hasta el horno) */
 function mnaPorPlazaAV(t) { const S = AVPOR, T = mnaPorTiemposAV(), Q = MNA_AV, [rx, rz] = Q.ROSA;
-  const A = cEnc(1250, 1900, .55, -1250, -40, -900, -260), B = cEnc(1350, 1000, .62, -230, 80, -700, -220);
+  const A = cEnc(1250, 1900, .55, -2300, -60, -900, -260), B = cEnc(1350, 1000, .62, -230, 80, -700, -220);
   const C = { cielo: tt => mnaMezAV(A, B, sm(sm(seg(tt, S.A + .2, T.frenos[0] - 1.1)))), llegan: [2150, 700, 1.05, -150, 60, -50, -130], bajan: [1180, 650, 2.6, -55, 120, 230, -85],
-    cientos: [1200, 900, .7, -60, 230, -400, -750], ramiro: [1130, 660, 3.2, -40, 130, 320, -60], rosa: () => cuTP('rosa', rx, rz, 1.55, { d: 300, sy: 90 }), camina: [1260, 556, 2.9, -46, 120, 150, -70],
-    abrazo: tt => mnaMezAV(cEnc(1362, 548, 3.0, -40, 150, 140, -60), cEnc(1384, 548, 8.4, -30, 200, 400, -38), sm(seg(tt, T.abrazo - .4, T.abrazo + 8.5))) };
+    cientos: [3000, 800, .62, -60, 220, -300, -650], ramiro: [1150, 660, 3.4, -40, 130, 330, -60], rosa: () => cuTP('rosa', rx, rz, 1.55, { d: 300, sy: 90 }), camina: [1260, 556, 2.9, -46, 120, 150, -70],
+    abrazo: tt => mnaMezAV(cEnc(1362, 548, 3.0, -40, 150, 140, -60), cEnc(1384, 548, 7.2, -30, 240, 390, -38), sm(seg(tt, T.abrazo - .4, T.abrazo + 8.5))) };
   const P = mnaCorteAV(t, [[S.A, 'cielo', 1], [T.frenos[0] - 1.0, 'llegan', 1.02], [T.bajan - .3, 'bajan', 1.02], [T.bajan + 2.2, 'cientos', 1.03], [T.ramBaja - .35, 'ramiro', 1.03], [T.ramBaja + 1.15, 'rosa', 1.03],
     [T.ramBaja + 2.15, 'camina', 1.0], [T.abrazo - .6, 'abrazo', 1]]);
   camSet(mnaCamAV(t, P, C)); fill('#000');
-  const cab = {}; const R = plazaSolAV(t, { sol: 'alba', reloj: 7 + (t - S.A) / 3600, luz: P.n === 'abrazo' ? .7 : P.n === 'rosa' ? .6 : 1, items: put_ => mnaGentePlazaAV(put_, t, cab) });
+  const cab = {}; const R = plazaSolAV(t, { sol: 'alba', reloj: 7 + (t - S.A) / 3600, luz: P.n === 'abrazo' ? .62 + .38 * sm(seg(t, T.abrazo - .2, T.abrazo + 1.8)) : P.n === 'rosa' ? .6 : 1, items: put_ => mnaGentePlazaAV(put_, t, cab) });
   /* el abrazo: el sol se abre detrás de ellos (un resplandor cálido que late una vez, despacio) */
-  if (P.n === 'abrazo') { const k = sm(seg(t, T.abrazo - .2, T.abrazo + 1.6)) * (1 - .35 * sm(seg(t, T.abrazo + 6, S.END))); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen';
-    const g = ctx.createRadialGradient(W * .7, H * .32, 0, W * .7, H * .32, H * 1.1); g.addColorStop(0, `rgba(255,214,170,${.32 * k})`); g.addColorStop(.5, `rgba(255,190,160,${.1 * k})`); g.addColorStop(1, 'rgba(255,190,160,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   postFx(t, R && R.tono ? R.tono : MNA_TONO_AV.alba);
   for (const w of ['rosa', 'ramiro', 'octavo', 'copia']) if (cab[w]) POS[w] = mnaCabAV(...cab[w]);
   return P; }
@@ -303,7 +306,7 @@ function mnaSaltoAV(t, A, B, u) { if (u <= 0 || u >= 1) return null; const P = v
   const pl = PJ(q[0], -q[1], q[2]); LGF(pl[0], pl[1], 26 * PS(q[2]), '120,170,255', .7); LGT(pl[0], pl[1], 110 * PS(q[2]), '110,150,255', .3); return q; }
 function mnaHornoAV(t) { const S = AVPOR, T = mnaPorTiemposAV(), Q = MNA_HORNO_AV, [vx, vy, vz] = Q.VENT, [fx, fy, fz] = Q.FAROL, [tx, tz] = Q.TEO;
   const tapa = 1 - sm(seg(t, T.tapa, T.tapa + .6)), sal = seg(t, T.horno - .55, T.horno), dentro = t >= T.horno, abre = sm(seg(t, T.horno - .7, T.horno - .45)) * (1 - sm(seg(t, T.horno + .35, T.horno + .8)));
-  const C = { horno: [215, 680, 5.0, -34, 120, 566, -44], piloto: () => cEncXCB(vx, vz - 9, 8.6, -vy - 2, 30, vx - 6, 566, -vy - 8), teo: () => cuTP('teo', tx, tz, 1.9, { d: 230, sy: 80, dx: 30 }) };
+  const C = { horno: [215, 680, 5.0, -34, 120, 566, -44], piloto: () => cEncXCB(vx, vz - 9, 8.6, -vy - 2, 30, vx - 6, 566, -vy - 8), teo: () => cuTP('teo', tx, tz, 1.9, { d: 230, sy: 130, dx: 30 }) };
   const P = mnaCorteAV(t, [[S.horno, 'horno', 1.03], [S.encendi - .3, 'piloto', 1.04], [S.yalose - .25, 'teo', 1.03]]); camSet(mnaCamAV(t, P, C)); fill('#e8e0d4');
   const habT = mnaHablaAV('teo', t), inclina = sm(seg(t, T.tapa - .3, T.tapa + .2)) * (1 - sm(seg(t, T.horno + .2, T.horno + .9)));
   let farolR = null;
@@ -321,7 +324,7 @@ function mnaHornoAV(t) { const S = AVPOR, T = mnaPorTiemposAV(), Q = MNA_HORNO_A
     g.addColorStop(0, `rgba(120,170,255,${.35 * clamp(e / .5)})`); g.addColorStop(1, 'rgba(120,170,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   mnaOnoAV('crrrc', t, T.horno + .02, vx + 8, vy + 22, vz - 2, { col: '#bcd8ff', k: .55, dur: .6, min: .9 });
   postFx(t, { tone: [255, 238, 214], vig: .42 });
-  POS.teo = mnaCabAV(tx, 64, tz); POS.octavo = V ? Math.min(H, V.Y + V.R * 1.6) : mnaCabAV(vx, vy, vz); }
+  POS.teo = mnaCabAV(tx, 46, tz); POS.octavo = V ? Math.min(H, V.Y + V.R * 1.6) : mnaCabAV(vx, vy, vz); }
 
 /* =====================================================================
    PAZ Y LAS PUERTAS · la calle Almagre ante el Hotel Medialuna, y las puertas que se abren
@@ -364,7 +367,7 @@ function mnaPuertaCafeAV(t, p) { const S = AVPOR, D = typeof MO !== 'undefined' 
   camSet(mnaMezAV(cEncXCB(-560, 670, 3.4, -100, 70, -470, 330, -105), cEncXCB(-560, 670, 3.7, -100, 70, -475, 350, -105), seg(t, p - .45, p + 1.2))); fill('#3a2a22');
   if (typeof MOX !== 'undefined' && !MOX.floor && typeof cafePaint === 'function') cafePaint();
   const items = put_ => { mnaVecAV(put_, t, 'valeria', { happy: true }, -540, 600, { flip: true });
-    for (let k = 0; k < 6; k++) { const te = p + .25 + k * .32, u = seg(t, te, te + 1.3); if (u <= 0) continue; const x = lerp(X0 - 40, -360 + k * 40, u), z = lerp(670, 560 + (k % 3) * 40, u);
+    for (let k = 0; k < 6; k++) { const te = p - .2 + k * .28, u = seg(t, te, te + 1.3); if (u <= 0) continue; const x = lerp(X0 - 40, -360 + k * 40, u), z = lerp(670, 560 + (k % 3) * 40, u);
       if (typeof salBecarioDN === 'function') salBecarioDN(put_, t, k + 20, x, z, { dir: 1, anda: u < 1 ? 1 : 0, paraguas: false, a: clamp(u * 4), f: { happy: true } }); } };
   if (typeof drawCafe === 'function') drawCafe(t, { noGrinder: true, custo: [], opens: [p], doorAng: tt => 1.2 * sm(seg(tt, p, p + .4)) * (1 - sm(seg(tt, p + 2.6, p + 3.2))), items }); else fill('#5a4030');
   postFx(t, { tone: [255, 236, 210], vig: .4 }); }
@@ -372,7 +375,7 @@ function mnaPuertaBarAV(t, p) { const S = AVPOR, B = typeof MQV !== 'undefined' 
   camSet(mnaMezAV(cEnc(2380, 2240, 2.4, -150, 70, 1720, -130), cEnc(2390, 2240, 2.6, -150, 70, 1740, -130), seg(t, p - .45, p + 1.2))); fill('#000');
   const R = plazaSolAV(t, { sol: 'alba', reloj: 7.5, luz: .55, local: { estado: 'neon', neon: 0, abierta: sm(seg(t, p, p + .5)), luzDentro: sm(seg(t, p, p + .6)) }, items: put_ => {
     if (typeof tequilaMQ === 'function') tequilaMQ(put_, t, { happy: t > p + .3 }, B[0] - 70, B[1] - 30, { flip: true }); else mnaVecAV(put_, t, 'tequila', {}, B[0] - 70, B[1] - 30, {});
-    for (let k = 0; k < 6; k++) { const te = p + .3 + k * .3, u = seg(t, te, te + 1.4); if (u <= 0) continue; const x = lerp(2180 + k * 30, B[0], u), z = lerp(2000 + (k % 2) * 40, B[1] - 6, u);
+    for (let k = 0; k < 6; k++) { const te = p - .35 + k * .28, u = seg(t, te, te + 1.4); if (u <= 0) continue; const x = lerp(2180 + k * 30, B[0], u), z = lerp(2000 + (k % 2) * 40, B[1] - 6, u);
       if (typeof salBecarioDN === 'function') salBecarioDN(put_, t, k + 30, x, z, { dir: 1, anda: u < 1 ? 1 : 0, paraguas: false, a: 1 - seg(u, .85, 1), f: { happy: true } }); } } });
   postFx(t, R.tono || MNA_TONO_AV.alba); }
 function mnaPuertaAytoAV(t, p) { const S = AVPOR, Z = typeof PZ !== 'undefined' ? PZ.ZA : 1800, D = typeof PZ !== 'undefined' ? PZ.DOOR : { x0: -120, x1: 120, h: 340 };
@@ -381,7 +384,7 @@ function mnaPuertaAytoAV(t, p) { const S = AVPOR, Z = typeof PZ !== 'undefined' 
     put_(Z - 1, () => mnaPortonAV(t, D.x0, D.x1, D.h, Z - 1.5, seg(t, p, p + 1.1), { col: [96, 60, 34] }));
     mnaVecAV(put_, t, 'prospero', { sash: true, happy: t > p + .5 }, -150, 1745, { y: 28, flip: false }); mnaVecAV(put_, t, 'clemencia', { happy: true }, 150, 1745, { y: 28, flip: true });
     mnaVecAV(put_, t, 'pipa', { happy: true, ...mnaAndaAV(t, t > p + .4, 0, .14) }, 210 + 8 * Math.sin(t * 9) * (t > p + .4 ? 1 : 0), 1690, { flip: true, y: Math.abs(Math.sin(t * 7)) * 5 * (t > p + .4 ? 1 : 0) });
-    for (let k = 0; k < 10; k++) { const te = p + .2 + k * .28, u = seg(t, te, te + 2.0); const x0 = -260 + (k % 5) * 130, x = lerp(x0, (k % 2 ? 30 : -30), u), z = lerp(1440 - (k % 3) * 40, 1760, u), y = u > .45 ? lerp(0, 28, clamp((u - .45) / .3)) : 0;
+    for (let k = 0; k < 10; k++) { const te = p - .2 + k * .26, u = seg(t, te, te + 2.0); const x0 = -260 + (k % 5) * 130, x = lerp(x0, (k % 2 ? 30 : -30), u), z = lerp(1440 - (k % 3) * 40, 1760, u), y = u > .45 ? lerp(0, 28, clamp((u - .45) / .3)) : 0;
       if (typeof salBecarioDN === 'function') salBecarioDN(put_, t, k + 40, x, z, { dir: x0 < 0 ? 1 : -1, anda: u > 0 && u < 1 ? 1 : 0, y, paraguas: false, a: 1 - seg(u, .9, 1), f: { happy: true } }); } } });
   postFx(t, R.tono || MNA_TONO_AV.alba); }
 
@@ -503,7 +506,7 @@ function calleImprentaAV(t, o = {}) { const I = typeof sit2ImpPaintDN === 'funct
           if (p < .995) { const yb = -300 * p; vplane(mnaPersianaTexAV(), [b.x0 - 4, z - 2], [b.x1 + 4, z - 2], -300, yb, { n: 1, v0: p, v1: 1 }); if (typeof sit2PDN === 'function') sit2PDN([[b.x0 - 4, yb - 6, z - 3], [b.x1 + 4, yb - 6, z - 3], [b.x1 + 4, yb, z - 3], [b.x0 - 4, yb, z - 3]], [70, 74, 76]); }
           /* PINTURAS: su pared (la franja de encima del hueco) pintada de colores, raya a raya */
           if (i === 1 && pin > 0) { const n = MNA_PINTA_AV.length * 3, x0 = b.x0 - 40, x1 = b.x1 + 40; for (let k = 0; k < n; k++) { const u0 = k / n, u1 = (k + 1) / n; if (u0 >= pin) break; const xa = lerp(x0, x1, u0), xb = lerp(x0, x1, Math.min(u1, pin));
-              const P = poly3([[xa, -380, z - 2.5], [xb, -380, z - 2.5], [xb + 40, -306, z - 2.5], [xa + 40, -306, z - 2.5]]); if (P) { ctx.fillStyle = cssc(MNA_PINTA_AV[k % MNA_PINTA_AV.length]); ctx.fill(P); } } }
+              const P = poly3([[xa, -440, z - 2.5], [xb, -440, z - 2.5], [xb + 60, -304, z - 2.5], [xa + 60, -304, z - 2.5]]); if (P) { ctx.fillStyle = cssc(MNA_PINTA_AV[k % MNA_PINTA_AV.length]); ctx.fill(P); } } }
           mnaRotuloAV(tt, b.x0 + 30, b.x1 - 30, z - 3, rot[i] || MNA_ROT_AV[i]); }); });
       /* las farolas encendidas (para la noche de la canción, y para la primera de Piloto) */
       R.farolas.forEach(([x, z], i) => { const k = clamp(far[i] ?? 0); if (k > .01 && N < .05) put_(z - 1, () => { const p = PJ(x, -415, z), s = PS(z); if (typeof LGF === 'function') LGF(p[0], p[1], 40 * s, '255,214,150', .8 * k); if (typeof LGT === 'function') LGT(p[0], p[1], 260 * s, '255,214,150', .45 * k); }); });
@@ -559,7 +562,7 @@ function mnaRegaderaAV(x, y, z, ang, dir = 1, k = 1) { const R = [x + dir * 16 *
   ctx.beginPath(); ctx.arc(-1 * s, -12 * s, 5 * s, PI, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(6 * s, -4 * s); ctx.lineTo(16 * s, -10 * s); ctx.stroke(); ctx.fillStyle = 'rgb(50,104,70)'; ctx.beginPath(); ctx.arc(16.5 * s, -10.5 * s, 1.8 * s, 0, TAU); ctx.fill(); ctx.restore();
   const c = Math.cos(ang), sn = Math.sin(ang); return [x + dir * (16 * c + 10 * sn) * k, y + (10 * c - 16 * sn) * k, z - 1]; }
 /* EL PLIEGO: la portada de El Eco de Almagre, al derecho, a pantalla casi entera (a: 0…1) */
-function mnaPliegoAV(t, a) { if (a <= .01) return; const k = H / 1000; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; fill('#2a2018');
+function mnaPliegoAV(t, a) { if (a <= .01) return; const k = H / 1000; fill('#2a2018'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
   ctx.translate(W / 2, H * .53); ctx.rotate(-.025 + .01 * Math.sin(t * .5)); const w = 620 * k, h = 820 * k; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-w / 2 + 10 * k, -h / 2 + 14 * k, w, h); ctx.fillStyle = 'rgb(244,238,222)'; ctx.fillRect(-w / 2, -h / 2, w, h);
   ctx.fillStyle = 'rgb(30,26,26)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 ${58 * k}px "Playfair Display", serif`; ctx.fillText('El Eco de Almagre', 0, -h / 2 + 64 * k);
   ctx.fillRect(-w / 2 + 30 * k, -h / 2 + 104 * k, w - 60 * k, 3 * k); ctx.font = `${15 * k}px "Space Mono", monospace`; ctx.fillText('COMPUESTO A MANO · CALLE DE MOLDE, 1 · UN ALMADÓLAR', 0, -h / 2 + 122 * k); ctx.fillRect(-w / 2 + 30 * k, -h / 2 + 138 * k, w - 60 * k, 1.5 * k);
@@ -579,14 +582,15 @@ function sceneImprentaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on =
   else mnaEcoAV(t, S, T);
   fadeTo('#000', 1 - seg(t, S.A, S.A + .9)); fadeTo('#000', seg(t, S.END - .8, S.END - .03)); }
 /* LA CALLE: las persianas, los cuatro bajos y su gente; Blas y Rosa */
-const MNA_IMP_AV = { ABACO: [-2040, 1470], PIZ: [-2330, 1440], ESC: [-830, 1532], MESA: [924, 1478], BLAS: [1700, 1395], ROSA: [1812, 1385] };
+const MNA_IMP_AV = { ABACO: [-2040, 1470], PIZ: [-2250, 1450], ESC: [-830, 1532], MESA: [924, 1478], BLAS: [1700, 1395], ROSA: [1812, 1385] };
 function mnaCalleAV(t, S, T) { const Q = MNA_IMP_AV, pers = T.persianas.map((p, i) => sm(seg(t, p, Math.max(p + .4, T.arriba[i])))), pin = .2 + .8 * sm(seg(t, S.A + 1, S.arbol - .5));
-  const C = { calle: tt => mnaMezAV(cEnc(-1250, 1300, .62, -260, 40, 600, -170), cEnc(650, 1300, .62, -260, 40, 600, -170), sm(seg(tt, S.A + .6, S.contar - .6))),
-    contar: [-2120, 1460, 2.5, -70, 110, 1060, -90], pintura: [-960, 1500, 1.35, -250, 40, 860, -200], notaria: [924, 1480, 2.4, -70, 120, 1060, -90],
-    blas: () => cuTP('blas', Q.BLAS[0], Q.BLAS[1], 1.25, { d: 280, sy: 70 }), rosa: [1760, 1392, 3.1, -55, 120, 1080, -80] };
+  const xs = [-2103, -1063, 924, 1837], pc = T.persianas, cx = tt => tt < pc[0] ? xs[0] - 300 : tt >= pc[3] ? xs[3] - 200 : (() => { let i = 0; while (i < 2 && tt >= pc[i + 1]) i++; return lerp(xs[i], xs[i + 1], sm(seg(tt, pc[i] + .4, pc[i + 1] + .2))); })();
+  const C = { calle: tt => cEnc(cx(tt), 1500, 1.0, -210, 70, 1180, -180),
+    contar: [-2075, 1470, 3.4, -55, 120, 1150, -70], pintura: [-1000, 1530, 1.15, -300, 40, 1180, -230], notaria: [924, 1490, 2.1, -170, 40, 1150, -150],
+    blas: () => cuTP('blas', Q.BLAS[0], Q.BLAS[1], 1.25, { d: 280, sy: 70 }), rosa: [1770, 1392, 4.4, -45, 130, 1130, -62] };
   const P = mnaCorteAV(t, [[S.A, 'calle', 1], [S.contar - .35, 'contar', 1.03], [S.pintura - .1, 'pintura', 1.03], [S.notaria - .1, 'notaria', 1.03], [S.p450 - .2, 'blas', 1.03], [S.aquisepuede - .2, 'rosa', 1.03]]);
   camSet(mnaCamAV(t, P, C)); fill('#000'); const cab = {};
-  const R = calleImprentaAV(t, { persianas: pers, pintura: pin, items: put_ => {
+  const R = calleImprentaAV(t, { persianas: pers, pintura: pin, vida: P.n === 'calle', items: put_ => {
     /* INVERSIONES: el del ábaco en la puerta y la pizarra en su caballete */
     mnaBecAV(put_, t, 1, Q.ABACO[0], Q.ABACO[1], { cosa: 'abaco', flip: false, f: { ...(mnaBocaAV('becario', t) ? { talk: true } : {}) } }); cab.becario = [Q.ABACO[0], 54, Q.ABACO[1]];
     put_(Q.PIZ[1], () => { const [x, z] = Q.PIZ, s = PS(z); if (z - CAM.z < 20) return; for (const dx of [-26, 26]) { const a = PJ(x + dx, -120, z), b = PJ(x + dx * 1.3, 0, z); ctx.strokeStyle = 'rgb(120,84,50)'; ctx.lineWidth = Math.max(1, 3 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
@@ -613,7 +617,7 @@ function mnaCalleAV(t, S, T) { const Q = MNA_IMP_AV, pers = T.persianas.map((p, 
 /* EL ÁRBOL: Hortensia lo planta en el hueco de la plaza y Pipa lo riega */
 function mnaArbolPlazaAV(t, S, T) { const Hq = typeof MAN_AV !== 'undefined' ? MAN_AV.HUECO : [600, 1000], [hx, hz] = Hq, ho = [hx + 92, hz - 22], pi = [hx - 96, hz - 34], baja = sm(seg(t, T.arbol - .9, T.arbol)), riega = clamp(seg(t, T.riego - .3, T.riego + .2)) * (1 - seg(t, T.riegoFin - .2, T.riegoFin + .3));
   const pala = Math.max(0, ...T.palas.map(q => t >= q - .3 && t < q + .25 ? 1 - Math.abs(t - q) / .3 : 0)), llega = sm(seg(t, T.arbol + .2, T.riego - .4));
-  const C = { planta: [hx + 30, hz, 2.3, -110, 110, hz - 420, -110], riego: tt => mnaMezAV(cEnc(hx - 20, hz, 2.6, -90, 120, hz - 400, -95), cEnc(hx - 30, hz, 1.9, -120, 110, hz - 500, -120), sm(seg(tt, T.riego, S.severino))) };
+  const C = { planta: [hx + 30, hz, 2.6, -100, 110, hz - 200, -100], riego: tt => mnaMezAV(cEnc(hx - 20, hz, 2.9, -85, 120, hz - 190, -90), cEnc(hx - 30, hz, 2.2, -110, 110, hz - 220, -110), sm(seg(tt, T.riego, S.severino))) };
   const P = mnaCorteAV(t, [[S.arbol, 'planta', 1.03], [T.arbol + .7, 'riego', 1]]); camSet(mnaCamAV(t, P, C)); fill('#000');
   const R = plazaSolAV(t, { sol: 'dia', items: put_ => {
     put_(hz + 1, () => mnaAlcorqueAV(hx, hz, { mojada: t > T.riego + .6 }));
@@ -633,7 +637,7 @@ function mnaSeveDibAV(put_, t, x, z, o = {}) { const y = o.y ?? 0, fl = !!o.flip
   put_(z - 1.5, () => { mnaCanotierAV(x - d * 1, y + 70, z - 1.5, 1); if (o.maleta !== false && typeof maletaMQ === 'function') maletaMQ(x - d * 26, y + 3, z - 2, { k: .75, t }); if (o.taza) mnaTazaAV(t, x + d * 24, y + 30, z - 2, 1); }); }
 function mnaSeveSaleAV(t, S, T) { const ta = T.ayto, K = [[ta + .35, 0, 1765], [ta + 1.0, 0, 1700], [ta + 1.5, -30, 1640], [ta + 3.6, -330, 1220]], r = mnaRutaAV(t, K), y = t < ta + 1.0 ? 28 : t < ta + 1.5 ? 28 * (1 - seg(t, ta + 1.0, ta + 1.5)) : 0, fuera = t >= ta + .35;
   const t2 = ta + 1.75, Hq = typeof MAN_AV !== 'undefined' ? MAN_AV.HUECO : [600, 1000], K2 = [[t2, Hq[0] + 230, 880], [T.campanilla - .25, Hq[0] - 230, 830]], r2 = mnaRutaAV(t, K2), segunda = t >= t2;
-  camSet(segunda ? mnaMezAV(cEnc(Hq[0] + 60, 880, 2.0, -90, 110, 400, -100), cEnc(Hq[0] - 40, 880, 2.1, -90, 110, 400, -100), seg(t, t2, T.campanilla)) : mnaMezAV(cEncXCB(30, 1700, 1.8, -110, 70, 40, 1040, -120), cEncXCB(-40, 1680, 1.9, -110, 70, -30, 1060, -120), seg(t, S.severino, t2))); fill('#000');
+  camSet(segunda ? mnaMezAV(cEnc(Hq[0] + 60, 880, 2.4, -90, 110, 790, -100), cEnc(Hq[0] - 40, 880, 2.5, -90, 110, 790, -100), seg(t, t2, T.campanilla)) : mnaMezAV(cEncXCB(30, 1700, 2.2, -110, 70, 40, 1300, -120), cEncXCB(-40, 1680, 2.3, -110, 70, -30, 1310, -120), seg(t, S.severino, t2))); fill('#000');
   const R = plazaSolAV(t, { sol: 'dia', items: put_ => {
     if (segunda) { put_(Hq[1] + 1, () => mnaAlcorqueAV(Hq[0], Hq[1], { mojada: true })); put_(Hq[1], () => mnaArbolAV(t, Hq[0], 0, Hq[1], { k: .95 })); mnaVecAV(put_, t, 'hortensia', { happy: true }, Hq[0] + 92, Hq[1] - 22, { flip: true }); mnaVecAV(put_, t, 'pipa', { happy: true }, Hq[0] - 96, Hq[1] - 34, { flip: false });
       mnaSeveDibAV(put_, t, r2.x, r2.z, { flip: true, anda: r2.mueve }); }
@@ -641,15 +645,15 @@ function mnaSeveSaleAV(t, S, T) { const ta = T.ayto, K = [[ta + .35, 0, 1765], [
       mnaVecAV(put_, t, 'prospero', { sash: true, happy: true }, -170, 1745, { y: 28, flip: false }); } } });
   postFx(t, R.tono || MNA_TONO_AV.dia); }
 /* MOLIENDA: la campanilla, «Un café.» «¿Para llevar?» «Para tomar aquí.» */
-function mnaCafeAV(t, S, T) { const tc = T.campanilla, K = [[tc, -660, 670], [tc + .6, -430, 612]], r = mnaRutaAV(t, K), hop = seg(t, tc + .7, tc + 1.15), sube = t >= tc + .7, x = sube ? lerp(-430, -300, sm(hop)) : r.x, z = sube ? lerp(612, 688, sm(hop)) : r.z, y = sube ? 105 * sm(hop) + Math.sin(hop * PI) * 26 : 0;
-  camSet(mnaMezAV(cEncXCB(-240, 690, 3.0, -150, 70, -250, 300, -150), cEncXCB(-220, 690, 3.3, -150, 70, -225, 330, -150), seg(t, tc - .3, S.silla))); fill('#3a2a22');
+function mnaCafeAV(t, S, T) { const tc = T.campanilla, K = [[tc - .1, 40, 600], [tc + .6, 250, 610]], r = mnaRutaAV(t, K), hop = seg(t, tc + .7, tc + 1.15), sube = t >= tc + .7, x = sube ? lerp(250, 330, sm(hop)) : r.x, z = sube ? lerp(610, 690, sm(hop)) : r.z, y = sube ? 105 * sm(hop) + Math.sin(hop * PI) * 26 : 0;
+  camSet(mnaMezAV(cEncXCB(250, 690, 3.2, -150, 80, 245, 300, -150), cEncXCB(255, 690, 3.5, -150, 80, 250, 330, -150), seg(t, tc - .3, S.silla))); fill('#3a2a22');
   if (typeof MOX !== 'undefined' && !MOX.floor && typeof cafePaint === 'function') cafePaint();
   const vf = { happy: true, ...(t >= S.tomarE - .4 ? { blush: true } : {}), ...(mnaBocaAV('valeria', t) ? { talk: true } : {}) };
-  const items = put_ => { mnaVecAV(put_, t, 'valeria', vf, -110, 700, { y: 105, flip: true });
+  const items = put_ => { mnaVecAV(put_, t, 'valeria', vf, 170, 700, { y: 105, flip: true });
     mnaSeveDibAV(put_, t, x, z, { y, flip: false, anda: !sube && r.mueve, f: { ...(mnaBocaAV('severino', t) ? { mouthO: true } : {}) } });
-    if (t >= T.servir - .3) put_(690, () => { const u = sm(seg(t, T.servir - .3, T.servir)); mnaTazaAV(t, lerp(-130, -205, u), 105 + 6 * Math.sin(u * PI), 690, 1.1); }); };
+    if (t >= T.servir - .3) put_(690, () => { const u = sm(seg(t, T.servir - .3, T.servir)); mnaTazaAV(t, lerp(200, 280, u), 105 + 6 * Math.sin(u * PI), 690, 1.1); }); };
   if (typeof drawCafe === 'function') drawCafe(t, { noGrinder: true, custo: [[520, 300, 2, true], [-200, 380, 1, false, 'anselmo']], opens: [tc], doorAng: tt => 1.1 * sm(seg(tt, tc - .1, tc + .25)) * (1 - sm(seg(tt, tc + .9, tc + 1.4))), items }); else fill('#5a4030');
-  postFx(t, { tone: [255, 236, 210], vig: .4 }); POS.severino = mnaCabAV(x, y + 72, z); POS.valeria = mnaCabAV(-110, 105 + 70, 700); }
+  postFx(t, { tone: [255, 236, 210], vig: .4 }); POS.severino = mnaCabAV(x, y + 72, z); POS.valeria = mnaCabAV(170, 105 + 70, 700); }
 /* LA CUARTA SILLA: sale con su taza y se sienta. SILLA LIBRE · de quien esté cansado */
 function mnaSillaAV(t, S, T) { const [sx, sz] = typeof EPIP_RR !== 'undefined' ? EPIP_RR.SILLA : [196, 780], pl = typeof EPIP_RR !== 'undefined' ? EPIP_RR.PLACA : [124, 0, 764], ts = T.silla;
   const K = [[S.silla - .2, sx - 90, sz - 80], [ts - .5, sx - 6, sz - 52]], r = mnaRutaAV(t, K), sube = seg(t, ts - .45, ts), sentado = t >= ts;
@@ -668,17 +672,17 @@ function mnaSillaAV(t, S, T) { const [sx, sz] = typeof EPIP_RR !== 'undefined' ?
     if (typeof maletaMQ === 'function') put_(sz - 30, () => maletaMQ(sentado || sube > .5 ? sx + 58 : r.x - 26, 0, sentado || sube > .5 ? sz - 30 : r.z - 2, { k: .75, t })); } });
   postFx(t, R.tono || MNA_TONO_AV.dia); POS.severino = mnaCabAV(as[0], as[1] + 72, as[2]); }
 /* EL ECO: la imprenta por dentro; componen REJILLA, VACÍA a mano; «Papá, ¿la ge va así?»; el pliego */
-function mnaEcoAV(t, S, T) { const Mx = typeof IM !== 'undefined' ? IM.MESA : { x0: -420, x1: -120, z0: 700, z1: 820, h: 90 }, cx = (Mx.x0 + Mx.x1) / 2, cic = [cx, 868], tit = [Mx.x0 - 60, 660], por = [Mx.x1 + 60, 662];
+function mnaEcoAV(t, S, T) { const Mx = typeof IM !== 'undefined' ? IM.MESA : { x0: -420, x1: -120, z0: 700, z1: 820, h: 90 }, cx = (Mx.x0 + Mx.x1) / 2, cic = [Mx.x1 + 50, 720], tit = [Mx.x0 - 50, 680], por = [Mx.x1 + 150, 690];
   const comp = T.componen.filter(q => t >= q).length / T.componen.length, gira = sm(seg(t, T.gira, T.gira + .5));
   if (t >= T.pliego) { fill('#000'); mnaPliegoAV(t, sm(seg(t, T.pliego, T.pliego + .5))); return; }
-  const C = { mesa: [cx, 760, 2.1, -90, 110, 300, -110], lage: () => cEnc(tit[0] + 60, tit[1], 3.4, -70, 110, tit[1] - 330, -84), prensa: [300, 890, 1.9, -140, 60, 380, -140] };
+  const C = { mesa: [cx + 70, 710, 3.3, -70, 120, 360, -86], lage: () => cEnc(tit[0] + 70, tit[1], 4.4, -60, 120, tit[1] - 300, -74), prensa: [300, 890, 1.9, -140, 60, 380, -140] };
   const P = mnaCorteAV(t, [[S.eco, 'mesa', 1.03], [S.lage - .25, 'lage', 1.04], [Math.min(T.gira + .5, T.prensa - .6), 'prensa', 1.04]]); camSet(mnaCamAV(t, P, C)); fill('#000');
   const items = put_ => {
     mnaVecAV(put_, t, 'cicero', { happy: t > T.gira, ...(t >= T.gira - .3 && t < T.gira + .6 ? { wide: true } : {}) }, cic[0], cic[1], { flip: false });
     mnaVecAV(put_, t, 'titular', { ...(mnaBocaAV('titular', t) ? { talk: true } : {}), happy: t > T.gira + .4 }, tit[0], tit[1], { flip: false });
     mnaVecAV(put_, t, 'portada', { happy: true }, por[0], por[1], { flip: true });
     /* la G de plomo en la mano de Titular (al revés: así va en la forma), y Cícero se la gira */
-    if (t >= S.lage - .6) put_(tit[1] - 4, () => { const p = PJ(tit[0] + 30, -66, tit[1] - 4), s = PS(tit[1]); ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(PI * (1 - gira)); ctx.fillStyle = 'rgb(130,134,146)'; ctx.fillRect(-4 * s, -5 * s, 8 * s, 10 * s);
+    if (t >= S.lage - .6) put_(tit[1] - 4, () => { const p = PJ(tit[0] + 34, -62, tit[1] - 4), s = PS(tit[1]) * 2.4; ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(PI * (1 - gira)); ctx.fillStyle = 'rgb(130,134,146)'; ctx.fillRect(-4 * s, -5 * s, 8 * s, 10 * s);
       ctx.fillStyle = 'rgb(214,218,228)'; ctx.font = `700 ${8 * s}px "Playfair Display", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.scale(-1, 1); ctx.fillText('G', 0, .5 * s); ctx.restore(); }); };
   if (typeof drawImprentaMO === 'function') drawImprentaMO(t, { luz: 'dia', lamp: .7, forma: .35 + .65 * comp, pliegos: 9, chib: 1, press: sm(seg(t, T.prensa - .5, T.prensa)), items }); else fill('#5a4030');
   /* el clic de los tipos al entrar en la forma (un brillo en el plomo) */
