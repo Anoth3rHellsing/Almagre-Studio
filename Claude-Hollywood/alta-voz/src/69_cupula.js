@@ -22,9 +22,9 @@
    la puerta de la escalera (la caseta) detrás a la izquierda · el escáner en el centro · la consola delante a la izquierda · el panel que se
    rompe (el 0 de K3) a la derecha, hacia el depósito · el depósito fuera, a la derecha · el borde del tejado en x 1500 */
 const CUP_X_AV = { C: [0, 900], RR: 560, HD: 470,
-  ENTRA: [[-150, 585], [330, 652]], FAROL0: [380, 640], SIT: [518, 880], PIN: [458, 878], INICIO: [344, 980], ROLL_FIN: [484, 868],
+  ENTRA: [[-150, 585], [330, 652]], FAROL0: [380, 640], SIT: [518, 880], PIN: [484, 878], INICIO: [344, 980], ROLL_FIN: [536, 846],
   HOLE_IN: [516, 968], HOLE_OUT: [612, 990], FUERA: [652, 966], C3_HOLE: [488, 918], MOJADO_R: [494, 936],
-  FUEGO_R: [362, 995], FUEGO_C: [275, 930], ESPERA_C: [165, 882], PUERTA: [-385, 1174], COPIA_D: [-300, 1110], RAM_D: [-228, 1098],
+  FUEGO_R: [392, 1030], FUEGO_C: [292, 1030], ESPERA_C: [190, 960], PUERTA: [-385, 1174], COPIA_D: [-360, 960], RAM_D: [-272, 942],
   LANZA: [655, 978], MIRA_T: [905, 984], JUNTO: [962, 992], FRENTE_T: [1034, 950], BORDE: [1446, 958], TANQUE: [1060, 294, 1060],
   /* los siete choques contra el cristal (grados: 0 = +x) y dónde está la pelea antes de cada uno (Ramiro; la Copia 3, 92 cm a su izquierda) */
   ANG: [-25, 9, -65, -15, -58, 9, 1.5], S: [[300, 720], [400, 800], [330, 640], [360, 720], [360, 620], [400, 815], [430, 830]], OFF: [-92, -6],
@@ -84,12 +84,12 @@ let CUP_P_AV = null;
 /* → { rb(t), cb(t) (dónde están Ramiro y la Copia 3: la Copia 3 va a saltos, como un vídeo al que le faltan cuadros), L (la lista de peleaDN),
    G (los puntos de cada choque, por dentro), V (en el cristal), fed (la fedora), whiff (los golpes de Ramiro que no llegan) } */
 function cupPlanAV(T) { if (CUP_P_AV) return CUP_P_AV; const X = CUP_X_AV, nC = T.cr.length, G = X.ANG.map(a => cupVidrioAV(a, 17)), V = X.ANG.map(a => cupVidrioAV(a, 0, 30)), Sx = X.S;
-  const rb = t => { let j = 0; while (j < nC && t >= T.cr[j]) j++; if (j === 0) return Sx[0]; if (j >= nC) return X.SIT; const g = [G[j - 1][0] - 6, G[j - 1][2]], l = T.lev[j - 1] + .3; if (t < l) return g;
+  const rb = t => { let j = 0; while (j < nC && t >= T.cr[j]) j++; if (j === 0) return Sx[0]; if (j >= nC) return X.SIT; const g = [G[j - 1][0] - 6, G[j - 1][2]], l = T.lev[j - 1] + (X.ANG[j - 1] < -40 ? .9 : .3); if (t < l) return g;
     const u = sm((t - l) / 2.2), s = Sx[Math.min(j, Sx.length - 1)]; return [lerp(g[0], s[0], u), lerp(g[1], s[1], u)]; };
   const cb = t => { const tq = Math.floor((t - .1) * 7) / 7, r = rb(tq); return [r[0] + X.OFF[0], r[1] + X.OFF[1]]; };
   const L = [], whiff = [];
   T.golpes.forEach((t, i) => { const k = T.K[i] ?? 0, tipo = k === 0 ? (i % 2 ? 'canto' : 'puno') : CUP_K_AV.tipo[k], ono = CUP_K_AV.ono[k], t3 = T.g3[i];
-    if (T.ac[i]) { L.push({ t, kt: k, quien: 'ramiro', a: 'c3', tipo, cae: false, empuje: 42, ...(ono ? { ono } : {}) }); return; }
+    if (T.ac[i]) { L.push({ t, kt: k, quien: 'ramiro', a: 'c3', tipo, cae: false, empuje: 42, ono: '¡RAS!', onoCol: '#f4f4ee' }); return; }
     L.push({ t, kt: k, quien: 'ramiro', a: null, dir: -1, tipo, max: 0, ono: '' }); whiff.push(t);
     L.push({ t: t3, kt: k, quien: 'c3', a: 'ramiro', tipo, cae: false, empuje: T.crI.includes(i) ? 6 : 30, ...(ono ? { ono } : {}), k: 1.15 }); });
   /* LA FEDORA: la primera vez que Ramiro la lanza, la Copia 3 la caza y SE LA PONE; la segunda se la devuelve a la cabeza (¡TOC!) y se le queda
@@ -101,7 +101,7 @@ function cupPlanAV(T) { if (CUP_P_AV) return CUP_P_AV; const X = CUP_X_AV, nC = 
     else { fed.push({ de: 'r', a0: t - .62, a1: t - .36 }); fed.push({ de: 'c', a0: t - .3, a1: t3, cae: t3 + .3 }); } });
   return CUP_P_AV = { rb, cb, L, G, V, fed, whiff }; }
 /* ¿lleva Ramiro su fedora en t? */
-function cupSombreroAV(t, PL) { for (const f of PL.fed) { if (f.de === 'r' && t >= f.a0 && (f.queda ? t < (f.hasta + .32 + .3) : false)) return 0; if (f.de === 'r' && !f.queda && t >= f.a0) { const v = PL.fed.find(g => g.de === 'c' && g.a0 >= f.a0); if (v && t < v.cae) return 0; } if (f.de === 'c' && t >= f.a0 && t < f.cae) return 0; } return 1; }
+function cupSombreroAV(t, PL) { const F = PL.fed; for (let i = 0; i < F.length; i++) { const f = F[i]; if (f.de !== 'r') continue; const v = F.slice(i + 1).find(g => g.de === 'c'), fin = v ? v.cae : 1e9; if (t >= f.a0 && t < fin) return 0; } return 1; }
 /* la pose de cada golpe nuevo, encima del estado de peleaDN (aletazo doble, cabezazo, barrido, fedora, agarra y rasga) */
 function cupPoseKAV(S, k, t, t0) { const a = S.fase === 'ant';
   if (k === 3) S.p = a ? 'flap2' : Math.floor((t - t0 + .2) * 16) % 2 ? 'flap' : 'flap2';
@@ -149,6 +149,8 @@ function cupRamAV(t, T, PL, PEL) { const X = CUP_X_AV, K = AVCUP, nC = T.cr.leng
     let eye = t < T.pisa + 1.2 ? 's' : 'o', flip = true, p = 'sit';
     if (t > K.enciendo + 1.3 && t < K.enciendo + 2.3) { flip = false; eye = 'o'; }   /* mira la lluvia, por el cristal roto */
     if (t > K.hoysi - .5) eye = 'f';
+    if (t > K.enciendo - .2 && t < K.enciendo + 1.3) { flip = false; eye = 'o'; }
+    if (t > K.hoysi - .3) flip = false;
     if (t > T.abre - .35 && t < T.abre + .55) p = 'seiza';
     if (t > T.pisa - .2 && t < T.pisa + .4) eye = 'w';
     return R(x, z, p, { eye, flip, cansado: .9, rot: -.08 }); }
@@ -180,10 +182,11 @@ function cupRamAV(t, T, PL, PEL) { const X = CUP_X_AV, K = AVCUP, nC = T.cr.leng
   if (t < pu + .35) return R(F[0], F[1], t < s1 + .2 ? 'crouch' : t < baja ? 'guard' : 'stand', { moj: true, farol: 'espalda', vapor: 1, eye: t > baja + .6 ? (((t - baja) % 2.8) < .2 ? 's' : 'o') : 'f' });
   /* 8 · LA COPIA: corre hacia ella; «¡Al agua!»; la coge en volandas; la cruza por el fuego y sale por el cristal roto; la tira al depósito */
   const D = X.RAM_D;
-  if (t < K.contigo - .2) { const u = seg(t, pu + .4, K.contigo - .2); if (u <= 0) return R(F[0], F[1], 'stand', { moj: true, farol: 'espalda', vapor: 1, eye: 'w' }); return R(lerp(F[0], D[0], sm(u)), lerp(F[1], D[1], sm(u)), cupPasoAV(t, 16), { moj: true, farol: 'espalda', vapor: .8, rot: .12 }); }
+  const va = [[pu + .25, F[0], F[1]], [pu + .5, 430, 900], [pu + .8, 300, 800], [K.contigo - .25, -180, 790], [K.contigo + .3, D[0], D[1]]];
+  if (t < K.contigo + .3) { if (t < pu + .25) return R(F[0], F[1], 'stand', { moj: true, farol: 'espalda', vapor: 1, eye: 'w' }); const r = cupRutaAV(t, va); return R(r.x, r.z, cupPasoAV(t, 16), { moj: true, farol: 'espalda', vapor: .8, rot: .12 * (r.dir || 1), flip: r.dir < 0 }); }
   if (t < T.agarra) return R(D[0], D[1], 'stand', { moj: true, farol: 'espalda', vapor: .7, eye: t > K.alagua - .1 ? 'w' : 'o' });
   if (t < K.tira) return R(D[0], D[1], t < T.agarra + .2 ? 'reach' : 'tie', { moj: true, farol: 'espalda', vapor: .7, flip: t < T.agarra + .35 });
-  const ruta = [[K.tira, D[0], D[1]], [K.tira + .3, 0, 1050], [K.tira + .62, X.HOLE_IN[0], X.HOLE_IN[1]], [K.tira + .76, X.HOLE_OUT[0], X.HOLE_OUT[1], 14], [T.lanza - .2, X.LANZA[0], X.LANZA[1]]];
+  const cut = K.tira + .78, ruta = [[K.tira, D[0], D[1]], [K.tira + .3, -180, 790], [cut - .01, 140, 790], [cut, X.HOLE_IN[0], X.HOLE_IN[1]], [cut + .12, X.HOLE_OUT[0], X.HOLE_OUT[1], 14], [T.lanza - .2, X.LANZA[0], X.LANZA[1]]];
   if (t < T.lanza - .2) { const r = cupRutaAV(t, ruta); return R(r.x, r.z, 'tie', { y: r.y + (Math.floor(t * 14) % 2 ? 2 : 0), moj: true, farol: 'espalda', flip: false, vapor: .4, lleva: 1 }); }
   if (t < T.lanza + .35) return R(X.LANZA[0], X.LANZA[1], t < T.lanza ? 'chopUp' : 'chopDn', { moj: true, farol: 'espalda', flip: false, lleva: t < T.lanza ? 1 : 0 });
   /* 9 · espera al pie del depósito; «Ya.»: levanta el farol abierto; Piloto vuelve; lo cierra y lo aprieta contra el pecho; se agacha */
@@ -219,7 +222,7 @@ function cupC3AV(t, T, PL, PEL) { const X = CUP_X_AV, K = AVCUP, R = (x, z, p, o
   const Pn = X.PIN;
   if (t < T.c3turn) { const a0 = cr6 + .55, n = t < a0 ? 0 : t < a0 + .3 ? 1 : 2, b0 = PL.cb(cr6 + .45), f = n / 2;
     const x = lerp(b0[0], Pn[0], f), z = lerp(b0[1], Pn[1], f), p = t < T.pisa - .35 ? 'stand' : t < T.pisa ? 'crane' : 'kick';
-    return R(x, z, p, { rot: p === 'kick' ? .32 : 0, y: p === 'kick' ? 3 : 0, eco: n > 0 && t < a0 + .75 ? [lerp(b0[0], Pn[0], (n - 1) / 2), lerp(b0[1], Pn[1], (n - 1) / 2), n === 1 ? a0 : a0 + .3] : null }); }
+    return R(x, z, p, { rot: p === 'kick' ? .05 : 0, y: p === 'kick' ? 2 : 0, eco: n > 0 && t < a0 + .75 ? [lerp(b0[0], Pn[0], (n - 1) / 2), lerp(b0[1], Pn[1], (n - 1) / 2), n === 1 ? a0 : a0 + .3] : null }); }
   /* 4 · la llama: mira la luz; la patada la suelta; recula; COPIA A RAMIRO COGIENDO EL FAROL (con las alas vacías) */
   if (t < T.moja.sale + .2) { const a = T.libre;
     if (t < a + .42) return R(Pn[0], Pn[1], 'stand', { flip: true, eye: 'o' });
@@ -240,7 +243,7 @@ const cupArdeAV = (t, T) => { const K = AVCUP; if (t < T.saltoC[1]) return 0; re
 /* LA COPIA (plastificada) en t → { x, y, z, flip, calor, anda, modo: 'pie' | 'lleva' | 'vuela' | 'agua' | 'tabla', rot, peonza } o null */
 function cupCopiaAV(t, T, Rm) { const X = CUP_X_AV, K = AVCUP; if (t < T.puerta - .05) return null;
   const P = X.PUERTA, D = X.COPIA_D, calor = clamp(.12 + .62 * seg(t, T.puerta + .3, K.alagua + .3));
-  if (t < T.agarra + .15) { const u = seg(t, T.puerta + .35, K.contigo - .1); return { x: lerp(P[0], D[0], u), y: 0, z: lerp(P[1], D[1], u), flip: false, calor, anda: u > 0 && u < 1, modo: 'pie' }; }
+  if (t < T.agarra + .15) { const u = seg(t, T.puerta + .3, K.contigo - .1); return { x: lerp(P[0], D[0], u), y: 0, z: lerp(P[1], D[1], u), flip: false, calor, anda: u > 0 && u < 1, modo: 'pie' }; }
   if (t < T.lanza && Rm) return { x: Rm.x + 3, y: (Rm.y || 0) + 58, z: Rm.z - .5, flip: false, calor: calor * (1 - seg(t, K.tira + .8, T.lanza)), rot: PI / 2, modo: 'lleva' };
   const Tq = X.TANQUE; if (t < T.plaf) { const u = seg(t, T.lanza, T.plaf), A = [X.LANZA[0] + 3, 104, X.LANZA[1]]; return { x: lerp(A[0], Tq[0], u), y: lerp(A[1], Tq[1] + 10, u) + Math.sin(u * PI) * 230, z: lerp(A[2], Tq[2] - 10, u), flip: false, calor: 0, peonza: u * 2.4, rot: PI / 2 + u * .4, modo: 'vuela' }; }
   if (t < T.revienta + .1) return { x: Tq[0], y: Tq[1], z: Tq[2], modo: 'agua' };
@@ -278,10 +281,18 @@ function cupRedAV() { if (CUP_RED_AV) return CUP_RED_AV; const KC = typeof KT_CU
   const Dmax = Math.max(...[...D.values()]), bar = (KC.BAR || []).map(b => { let best = 1e9; for (const [k, p] of N) { const dd = Math.hypot(p[0] - b[0], p[1] - b[1]); if (dd < 60) best = Math.min(best, (D.get(k) ?? 1e4) + dd); } return best < 1e9 ? best : Dmax; });
   return CUP_RED_AV = { L, Dmax, bar, ok: true, inicio: N.get(s) }; }
 /* la cúpula de K3, con la red prestada (y o.inicio, si K3 ya lo admite), o el respaldo */
-function cupDecoAV(t, o) { if (typeof cupulaAV !== 'function') return cupRespaldoAV(t, o);
-  const R = cupRedAV(), nativo = /o\.inicio/.test(String(cupulaAV)), presta = !nativo && R.ok && typeof KIT3_AV !== 'undefined' && typeof ktCupRedAV === 'function', viejo = presta ? KIT3_AV.cupL : null;
-  if (presta) { const K0 = ktCupRedAV(); if (!K0 || !Array.isArray(K0.L) || !Array.isArray(K0.bar) || K0.bar.length !== R.bar.length) return cupulaAV(t, o); KIT3_AV.cupL = R; }
-  try { return cupulaAV(t, nativo ? { ...o, inicio: CUP_X_AV.INICIO } : o); } finally { if (presta) KIT3_AV.cupL = viejo; } }
+function cupRedCorteAV(R, m) { const zc = CAM.z + m, L = []; for (const l of R.L) { const [a, b] = l.pts, [da, db] = l.ds; if (a[1] < zc && b[1] < zc) continue;
+    if (a[1] >= zc && b[1] >= zc) { L.push(l); continue; } const f = (zc - a[1]) / (b[1] - a[1]), c = [lerp(a[0], b[0], f), zc], dc = lerp(da, db, f); L.push(a[1] < zc ? { pts: [c, b], ds: [dc, db] } : { pts: [a, c], ds: [da, dc] }); }
+  return { L, Dmax: R.Dmax, bar: R.bar }; }
+function cupTintaFinaAV(put_) { const cap = 11 * FOC * CAM.zoom / 150; if (PS(800) * 11 <= cap) return;
+  put_(1461.5, () => { const st = CanvasRenderingContext2D.prototype.stroke; ctx.stroke = function (...a) { if (this.lineWidth > cap) this.lineWidth = cap; return st.apply(this, a); }; });
+  put_(1460.5, () => { if (Object.prototype.hasOwnProperty.call(ctx, 'stroke')) delete ctx.stroke; }); }
+function cupDecoAV(t, o, margen = 25) { if (typeof cupulaAV !== 'function') return cupRespaldoAV(t, o); const it = o.items; o = { ...o, items: (put_, tt) => { cupTintaFinaAV(put_); if (it) it(put_, tt); } };
+  const R = cupRedAV(), nativo = /o\.inicio/.test(String(cupulaAV)), presta = R.ok && typeof KIT3_AV !== 'undefined' && typeof ktCupRedAV === 'function', viejo = presta ? KIT3_AV.cupL : null;
+  if (presta) { const K0 = ktCupRedAV(); if (!K0 || !Array.isArray(K0.L) || !Array.isArray(K0.bar) || K0.bar.length !== R.bar.length) return cupulaAV(t, o); KIT3_AV.cupL = cupRedCorteAV(R, margen); }
+  try { return cupulaAV(t, nativo ? { ...o, inicio: CUP_X_AV.INICIO } : o); } finally { if (presta) KIT3_AV.cupL = viejo; if (Object.prototype.hasOwnProperty.call(ctx, 'stroke')) delete ctx.stroke; } }
+/* menos luz de fuego en la capa de luces (los planos cortos junto a las llamas se quemaban): se le resta una fracción antes de componerla */
+function cupLuzMenosAV(k) { if (k <= .01 || typeof lca === 'undefined' || !lca) return; lca.save(); lca.setTransform(1, 0, 0, 1, 0, 0); lca.globalCompositeOperation = 'destination-out'; lca.globalAlpha = clamp(k); lca.fillStyle = '#000'; lca.fillRect(0, 0, LCA.width, LCA.height); lca.restore(); }
 /* EL RESPALDO (si K3 no está): el suelo de grava, una cúpula de líneas, el escáner de «Desde Rejilla», la lluvia */
 function cupRespaldoAV(t, o) { lightsBegin(); T0(); if (typeof DRX !== 'undefined' && !DRX.tjFloor && typeof tejadoPaint === 'function') tejadoPaint();
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgb(8,10,16)'); g.addColorStop(1, 'rgb(40,46,62)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
@@ -336,7 +347,10 @@ function cupDibPilotoAV(put_, t, P) { if (!P || P.z - CAM.z < 15) return; put_(P
   ctx.globalCompositeOperation = 'source-over'; if (typeof patLlamaCV === 'function') patLlamaCV(t, c[0], c[1] + h * .1, h, 1, { ojos: true, happy: P.modo === 'cometa' && P.u > .6 }); else { ctx.fillStyle = 'rgb(120,170,255)'; ctx.beginPath(); ctx.ellipse(c[0], c[1] - h / 2, h * .25, h / 2, 0, 0, TAU); ctx.fill(); }
   ctx.restore(); T0(); const q = PJ(P.x, -(P.y + P.h * .5), P.z); LGF(q[0], q[1], 40 * PS(P.z), '120,170,255', .6); LGT(q[0], q[1], 160 * PS(P.z), '110,150,255', .35); }); }
 /* LA COPIA (plastificada): de pie con el calor, en volandas, volando como un disco, flotando, de tabla */
-function cupDibCopiaAV(put_, t, c) { if (!c) return; if (c.modo === 'agua') { if (typeof copiaCalorAV === 'function') copiaCalorAV(put_, t, c.x, c.z, { agua: AVCUP.tira + 1.6 > 0 ? cupTiemposAV().plaf : t, aguaY: c.y, calor: .5, flip: false }); return; }
+function cupDibCopiaAV(put_, t, c) { if (!c) return; if (c.modo === 'agua') { if (CAM.y > -(c.y + 12)) return; const D = c, putA = (z, f) => put_(Math.min(z, 990), f);
+    putA(990, () => { const P = poly3([[D.x - 72, -D.y, D.z - 52], [D.x + 72, -D.y, D.z - 52], [D.x + 72, -D.y, D.z + 52], [D.x - 72, -D.y, D.z + 52]]); if (!P) return; ctx.fillStyle = 'rgb(40,70,100)'; ctx.fill(P); ctx.save(); ctx.clip(P);
+      for (let i = 0; i < 26; i++) { const u = (t * 1.6 + hsh(i, 1)) % 1, q = PJ(D.x + (hsh(Math.floor(t * 1.6 + hsh(i, 1)), i) - .5) * 140, -D.y, D.z + (hsh(i, 3) - .5) * 100), s = PS(D.z); ctx.strokeStyle = `rgba(200,226,250,${.5 * (1 - u)})`; ctx.lineWidth = Math.max(.6 / U, .8 * s); ctx.beginPath(); ctx.ellipse(q[0], q[1], (1 + u * 9) * s, (.4 + u * 3) * s, 0, 0, TAU); ctx.stroke(); } ctx.restore(); });
+    if (typeof copiaCalorAV === 'function') copiaCalorAV(putA, t, c.x, c.z - 50, { agua: cupTiemposAV().plaf, aguaY: c.y + 1, calor: .5, flip: false }); return; }
   if (c.z - CAM.z < 15) return;
   if (c.modo === 'pie') { if (typeof copiaCalorAV === 'function') copiaCalorAV(put_, t, c.x, c.z, { calor: c.calor, flip: c.flip }); else if (typeof copiaMT === 'function') copiaMT(put_, t, c.x, c.z, { flip: c.flip, anda: c.anda ? 1 : 0 }); return; }
   const o = { flip: c.flip, y: c.y, rot: c.rot ?? 0, peonza: c.peonza ?? 0, shadow: c.modo === 'tabla', mojada: c.modo === 'tabla' ? 1 : 0, gotas: c.modo === 'tabla' ? 1 : 0 };
@@ -345,8 +359,8 @@ function cupDibCopiaAV(put_, t, c) { if (!c) return; if (c.modo === 'agua') { if
 /* =========================== EFECTOS EN EL MUNDO =========================== */
 /* LAS GRIETAS DEL CRISTAL: cada choque deja la suya en el punto donde da Ramiro (y se van sumando); las del panel que revienta se van con él */
 function cupGrietasAV(put_, t, T, PL) { T.cr.forEach((c, j) => { if (t < c) return; const ult = j === T.cr.length - 1, P = PL.V[j], panel0 = CUP_X_AV.ANG[j] > -1; if (panel0 && t >= T.cr6 && !ult) return; if (ult) return;
-    put_(P[2] - 4, () => { const p = PJ(P[0], -P[1], P[2]), s = PS(P[2]), e = clamp((t - c) / .08), n = 9 + j, R = (30 + 8 * T.cr.filter((x, i) => i <= j && CUP_X_AV.ANG[i] === CUP_X_AV.ANG[j]).length) * s * e;
-      ctx.save(); ctx.strokeStyle = 'rgba(236,246,255,.8)'; ctx.lineWidth = Math.max(.6 / U, 1.1 * s); ctx.beginPath();
+    if (P[2] - CAM.z < 90) return; put_(P[2] - 4, () => { const p = PJ(P[0], -P[1], P[2]), s = PS(P[2]), e = clamp((t - c) / .08), n = 9 + j, R = (20 + 6 * T.cr.filter((x, i) => i <= j && CUP_X_AV.ANG[i] === CUP_X_AV.ANG[j]).length) * s * e;
+      ctx.save(); ctx.strokeStyle = 'rgba(236,246,255,.6)'; ctx.lineWidth = Math.max(.6 / U, .7 * s); ctx.beginPath();
       for (let i = 0; i < n; i++) { let a = i / n * TAU + hsh(j, i) * .5, x = p[0], y = p[1]; ctx.moveTo(x, y); for (let m = 0; m < 4; m++) { a += (hsh(i * 5 + m, j + 7) - .5) * .8; const L = R * (.2 + .25 * hsh(i, m + j)); x += Math.cos(a) * L; y += Math.sin(a) * L * .9; ctx.lineTo(x, y); } }
       for (const f of [.3, .62]) { ctx.moveTo(p[0] + R * f, p[1]); for (let i = 1; i <= n; i++) { const a = i / n * TAU, rr = R * f * (.85 + .3 * hsh(i, j + f * 9)); ctx.lineTo(p[0] + Math.cos(a) * rr, p[1] + Math.sin(a) * rr * .9); } } ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(p[0], p[1], 2.4 * s, 0, TAU); ctx.fill(); ctx.restore(); }); }); }
@@ -356,7 +370,7 @@ function cupTirasAV(put_, t, T, PL) { T.ras.forEach((r, i) => { if (t < r || t >
     put_(z - .2, () => { const q = PJ(x, -y, z), s = PS(z), rot = e < 1 ? (t - r) * (8 + h(6) * 8) : h(7) * 6; ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(rot); ctx.scale(1, e < 1 ? Math.cos(rot * 1.3) : .45); ctx.fillStyle = h(8) < .5 ? 'rgb(70,70,78)' : 'rgb(46,46,54)'; ctx.strokeStyle = 'rgb(220,220,214)'; ctx.lineWidth = Math.max(.6 / U, .6 * s);
       if (j === 0) { ctx.fillRect(-7 * s, -1.6 * s, 14 * s, 3.2 * s); ctx.strokeRect(-7 * s, -1.6 * s, 14 * s, 3.2 * s); } else { ctx.beginPath(); ctx.moveTo(-6 * s, -5 * s); ctx.lineTo(6 * s, -5 * s); ctx.lineTo(-6 * s, 6 * s); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.restore(); }); } }); }
 /* el fuego a los pies (la tinta que salpican al caer en ella): un corro de lenguas de K3 (o las nuestras) */
-function cupCorroAV(put_, t, x, z, r, k, sem) { if (k <= .01 || z - CAM.z < 20) return; put_(z - 2, () => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const n = 9; for (let i = 0; i < n; i++) { const a = i / n * TAU + sem, px = x + Math.cos(a) * r * (.6 + .4 * hsh(i, sem)), pz = z + Math.sin(a) * r * .45, hh = (24 + 34 * hsh(i, sem + 1)) * k;
+function cupCorroAV(put_, t, x, z, r, k, sem) { if (k <= .01 || z - CAM.z < 20) return; put_(z - 2, () => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const n = 9; for (let i = 0; i < n; i++) { const a = PI * (1.05 + .9 * i / (n - 1)) + sem * .1, px = x + Math.cos(a) * r * (.7 + .3 * hsh(i, sem)), pz = z - Math.sin(a) * r * .5, hh = (8 + 16 * hsh(i, sem + 1)) * k;
     if (typeof ktLlamaAV === 'function') ktLlamaAV(t, px, .5, pz, hh, 8 + 6 * k, .5 + .4 * k, i * 13 + sem); else { const p = PJ(px, 0, pz), s = PS(pz), f = .8 + .2 * Math.sin(t * 13 + i); ctx.fillStyle = 'rgba(255,170,60,.7)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] - hh * s * f / 2, 5 * s, hh * s * f / 2, 0, 0, TAU); ctx.fill(); } }
     ctx.restore(); const c = PJ(x, -30, z); LGT(c[0], c[1], 200 * PS(z), '255,170,70', .25 * k); }); }
 /* el vapor de Ramiro al meterse en el fuego (¡TSSS!) */
@@ -389,9 +403,9 @@ function cupPlanosAV(T) { if (CUP_PL_AV) return CUP_PL_AV; const K = AVCUP, g = 
   [T.pisa - .4, 'pisa'], [T.pisa + 1.9, 'pisa_cara'], [T.pisa + 3.8, 'pisa_ancho'], [K.farol - .1, 'farol'], [K.enciendo - .1, 'enciendo'], [K.enciendo + 1.35, 'pov_lluvia'], [K.enciendo + 2.3, 'pov_tinta'],
   [K.hoysi - .1, 'hoysi'], [K.abre - .05, 'abre'], [T.pilotoSale - .1, 'salta_piloto'], [K.llama + .45, 'corre_fuego'], [K.llama + 2.2, 'red'], [K.llama + 4.5, 'barriles'],
   [K.moja, 'sale'], [K.moja + 1.1, 'empapa'], [T.moja.vuelve - .1, 'vuelve'], [K.mojado - .1, 'mojado'], [K.salta - .15, 'salto'], [K.salta + 1.65, 'llamas_r'], [K.salta + 3.45, 'llamas_c'],
-  [K.arde, 'arde1'], [K.arde + 2.25, 'arde_cara'], [K.arde + 4.25, 'ramiro_mira'], [K.cuec3 - .15, 'cuec'], [K.puerta, 'puerta'], [K.contigo - .1, 'contigo'], [K.alagua - .1, 'alagua'],
+  [K.arde, 'arde1'], [K.arde + 2.25, 'arde_cara'], [K.arde + 4.25, 'ramiro_mira'], [K.cuec3 - .15, 'cuec'], [K.puerta, 'puerta'], [K.puerta + .9, 'gira'], [K.contigo - .1, 'contigo'], [K.alagua - .1, 'alagua'],
   [K.tira - .05, 'corre'], [K.tira + .78, 'lanza'], [K.tira + 2.65, 'espera'], [K.estasi - .1, 'estasi'], [K.consola - .1, 'consola'], [K.consola + 1.9, 'horno'], [K.ya - .1, 'ya'], [K.ya2 - .1, 'ya2'],
-  [K.cierra - .1, 'cometa'], [K.cierra + .9, 'abrazo'], [K.silencio, 'silencio'], [K.explosion, 'estalla'], [K.explosion + 1.95, 'ramiro_exp'], [K.explosion + 3.75, 'ciudad', 'torre'], [K.explosion + 5.95, 'folio', 'folio'],
+  [K.cierra - .1, 'cometa'], [K.cierra + .9, 'abrazo'], [K.silencio, 'silencio'], [K.explosion, 'estalla'], [K.explosion + 1.7, 'ciudad', 'torre'], [K.explosion + 3.7, 'ramiro_exp'], [K.explosion + 5.95, 'folio', 'folio'],
   [K.bobinas, 'cien1', 'cien'], [K.muere1 - .1, 'cien2', 'cien'], [K.muere2 - .1, 'cien3', 'cien'], [K.muere3 - .1, 'cien4', 'cien'], [K.nadie, 'cien5', 'cien'],
   [K.deposito, 'cruje'], [T.revienta - .1, 'ola'], [T.alBorde + .15, 'borde'], [K.caen, 'torre_cae', 'cae'], [K.caen + 2.3, 'surf', 'cae'], [K.sifon, 'sifon', 'cae'], [K.congas - .1, 'conde', 'cae'],
   [K.estanque - .2, 'estanque', 'cae'], [K.estanqueE + .2, 'fin', 'cae']];
@@ -414,7 +428,7 @@ function cupCamaraAV(P, t, T, PL, st) { const K = AVCUP, X = CUP_X_AV, u = P.u, 
     case 'f_pct': return M(C(-320, 117, 600, -320, 117, 700, 6.6, 0, 0), C(-320, 117, 608, -320, 117, 700, 7.2, 0, 0));
     case 'f_medio3': return cupSigueAV(t, PL, 240, 5.2, 30, 0, 60);
     case 'f_cristal2': return M(C(330, 50, 700, 480, 40, 940, 3.5, 60, 40), C(336, 48, 706, 486, 40, 940, 3.8, 60, 40));
-    case 'f_suelo': return C(420, 20, 800, 480, 22, 960, 5.0, 0, 80);
+    case 'f_suelo': return C(470, 30, 760, 490, 22, 960, 5.0, 0, 80);
     case 'f_sombrero': return cupSigueAV(t, PL, 190, 6.2, 34, 30, 50, 10, .62);
     case 'f_lente': return M(C(236, 30, 250, 236, 40, 420, 4.8, 0, 30), C(236, 30, 262, 236, 38, 420, 5.4, 0, 30));
     case 'f_cansado': return C(229, 34, 300, 229, 34, 409, 8.6, 30, 40);
@@ -428,34 +442,35 @@ function cupCamaraAV(P, t, T, PL, st) { const K = AVCUP, X = CUP_X_AV, u = P.u, 
     case 'f_medio6': return cupSigueAV(t, PL, 200, 6.0, 30, 0, 60, 0, .6);
     case 'f_rompe': return M(C(760, 40, 640, 545, 50, 915, 3.1, -160, 10), C(770, 40, 650, 545, 46, 915, 3.4, -160, 10));
     case 'pisa': return M(C(400, 15, 720, 490, 30, 880, 4.4, 0, 40), C(404, 15, 728, 492, 30, 880, 4.8, 0, 40));
-    case 'pisa_cara': return M(C(440, 30, 790, 518, 34, 880, 8.4, 40, 20), C(444, 30, 796, 518, 34, 880, 9.2, 40, 20));
+    case 'pisa_cara': return M(C(505, 30, 770, 506, 32, 878, 8.2, 0, 20), C(505, 30, 776, 506, 32, 878, 9.0, 0, 20));
     case 'pisa_ancho': return M(C(-100, 120, 420, 300, 60, 850, 1.95, 120, 60), C(-80, 116, 430, 300, 60, 850, 2.1, 120, 60));
-    case 'farol': return C(330, 12, 540, 440, 10, 760, 3.5, 0, 90);
-    case 'enciendo': return M(C(430, 18, 790, 495, 20, 872, 9.0, 20, 40), C(434, 18, 796, 495, 20, 872, 9.8, 20, 40));
+    case 'farol': { const F = st.F || { x: 536, z: 846 }; return C(F.x - 70, 16, F.z - 150, F.x, 12, F.z, 4.6, -100, 120); }
+    case 'enciendo': return M(C(530, 18, 770, 536, 16, 846, 8.6, -60, 60), C(530, 18, 774, 536, 16, 846, 9.4, -60, 60));
     case 'pov_lluvia': return M(C(420, 45, 760, 553, 50, 990, 3.4, 120, -20), C(424, 46, 766, 553, 50, 990, 3.8, 120, -20));
-    case 'pov_tinta': return M(C(404, 10, 846, 330, 2, 940, 5.0, -80, 140), C(400, 9, 850, 330, 2, 940, 5.6, -80, 140));
-    case 'hoysi': return M(C(450, 36, 812, 518, 38, 880, 12, 70, 10), C(452, 36, 816, 518, 38, 880, 13.4, 70, 10));
-    case 'abre': return C(420, 25, 780, 500, 22, 874, 7.2, 0, 40);
+    case 'pov_tinta': return M(C(400, 30, 905, 344, 0, 1000, 3.4, -60, 150), C(398, 30, 910, 344, 0, 1000, 3.7, -60, 150));
+    case 'hoysi': return M(C(520, 36, 762, 518, 38, 880, 11.6, 40, 10), C(520, 36, 766, 518, 38, 880, 12.8, 40, 10));
+    case 'abre': return C(520, 24, 770, 528, 22, 860, 6.8, 0, 40);
     case 'salta_piloto': return C(380, 30, 700, 410, 20, 920, 3.5, 0, 40);
-    case 'corre_fuego': return M(C(300, 40, 650, 380, 30, 880, 2.9, 0, 40), C(296, 44, 640, 370, 30, 880, 2.7, 0, 40));
+    case 'corre_fuego': return M(C(430, 30, 760, 420, 25, 900, 4.0, 0, 60), C(432, 30, 768, 420, 25, 900, 4.4, 0, 60));
     case 'red': return M(C(-60, 140, 400, 100, 60, 900, 1.55, 0, 40), C(-40, 150, 410, 100, 60, 900, 1.65, 0, 40));
     case 'barriles': return M(C(60, 30, 760, 200, 60, 1110, 2.1, 0, 0), C(66, 34, 770, 200, 60, 1110, 2.3, 0, 0));
     case 'sale': return C(780, 50, 760, 600, 40, 980, 3.1, -100, 30);
     case 'empapa': return M(C(652, 40, 820, 652, 35, 966, 5.6, 0, 40), C(652, 40, 826, 652, 35, 966, 6.2, 0, 40));
     case 'vuelve': return C(380, 40, 760, 505, 35, 950, 4.4, 0, 40);
-    case 'mojado': return M(C(420, 38, 800, 494, 34, 936, 6.6, 120, 30), C(424, 38, 806, 494, 34, 936, 7.4, 120, 30));
-    case 'salto': return C(300, 60, 640, 330, 40, 940, 2.6, 0, 50);
-    case 'llamas_r': return M(C(330, 36, 880, 362, 34, 995, 8.6, 60, 20), C(332, 36, 884, 362, 34, 995, 9.4, 60, 20));
-    case 'llamas_c': return M(C(250, 36, 820, 275, 36, 930, 9.0, -60, 20), C(252, 36, 824, 275, 36, 930, 9.8, -60, 20));
-    case 'arde1': return M(C(318, 42, 760, 318, 34, 960, 4.1, 0, 40), C(318, 42, 770, 318, 34, 960, 4.5, 0, 40));
-    case 'arde_cara': return M(C(255, 38, 850, 275, 40, 930, 12.4, -30, 0), C(257, 38, 854, 275, 40, 930, 13.6, -30, 0));
-    case 'ramiro_mira': return M(C(345, 36, 910, 362, 36, 995, 11.4, 60, 10), C(346, 36, 914, 362, 36, 995, 12.4, 60, 10));
-    case 'cuec': return C(275, 40, 800, 275, 34, 930, 6.2, 0, 30);
-    case 'puerta': return M(C(430, 50, 860, -200, 80, 1150, 1.55, -160, 0), C(426, 52, 862, -210, 80, 1150, 1.62, -160, 0));
-    case 'contigo': return M(C(-290, 50, 1000, -300, 40, 1110, 6.6, -40, 30), C(-290, 50, 1004, -300, 40, 1110, 7.2, -40, 30));
-    case 'alagua': return C(-200, 36, 1000, -228, 36, 1098, 9.6, 60, 10);
-    case 'corre': { const x = r ? clamp(r.x, -260, 500) : 0; return C(x, 60, 800, x, 50, 1050, 2.5, 0, 30); }
-    case 'lanza': return C(800, 90, 520, 850, 160, 1010, 1.45, 0, -20);
+    case 'mojado': return M(C(470, 38, 830, 494, 34, 936, 6.8, 120, 30), C(472, 38, 836, 494, 34, 936, 7.6, 120, 30));
+    case 'salto': return C(400, 60, 780, 342, 40, 1010, 2.8, 0, 40);
+    case 'llamas_r': return M(C(420, 36, 920, 392, 34, 1030, 8.4, 60, 20), C(421, 36, 924, 392, 34, 1030, 9.2, 60, 20));
+    case 'llamas_c': return M(C(270, 36, 920, 292, 36, 1030, 8.8, -60, 20), C(271, 36, 924, 292, 36, 1030, 9.6, -60, 20));
+    case 'arde1': return M(C(342, 46, 905, 342, 34, 1030, 4.4, 0, 50), C(342, 46, 912, 342, 34, 1030, 4.8, 0, 50));
+    case 'arde_cara': return M(C(282, 40, 950, 292, 40, 1030, 12, -30, 0), C(283, 40, 954, 292, 40, 1030, 13, -30, 0));
+    case 'ramiro_mira': return M(C(402, 36, 952, 392, 36, 1030, 11, 60, 10), C(401, 36, 956, 392, 36, 1030, 12, 60, 10));
+    case 'cuec': return C(300, 42, 905, 292, 34, 1030, 6.0, 0, 30);
+    case 'puerta': return M(C(-400, 60, 940, -385, 92, 1176, 2.9, 0, 0), C(-400, 60, 948, -385, 92, 1176, 3.2, 0, 0));
+    case 'gira': return C(0, 60, 600, 0, 40, 820, 2.6, 0, 40);
+    case 'contigo': return M(C(-420, 50, 850, -360, 40, 960, 6.4, -60, 30), C(-420, 50, 856, -360, 40, 960, 7.0, -60, 30));
+    case 'alagua': return C(-200, 36, 830, -272, 36, 942, 9.4, 60, 10);
+    case 'corre': { const x = r ? clamp(r.x, -380, 420) : 0; return C(x, 60, 560, x, 50, 800, 3.0, 0, 30); }
+    case 'lanza': return C(720, 60, 760, 800, 120, 1000, 2.4, 0, 0);
     case 'espera': return M(C(860, 20, 880, 905, 40, 984, 4.6, 0, 130), C(862, 20, 884, 905, 40, 984, 5.0, 0, 130));
     case 'estasi': return M(C(1060, 430, 900, 1060, 294, 1060, 3.0, 0, 40), C(1060, 426, 906, 1060, 294, 1060, 3.3, 0, 40));
     case 'consola': return M(C(-320, 117, 600, -320, 117, 700, 6.2, 0, 0), C(-320, 117, 610, -320, 117, 700, 7.0, 0, 0));
@@ -468,7 +483,7 @@ function cupCamaraAV(P, t, T, PL, st) { const K = AVCUP, X = CUP_X_AV, u = P.u, 
     case 'estalla': return M(C(300, 160, -490, 500, 150, 950, 1.0, 0, 40), C(300, 150, -560, 500, 220, 950, .86, 0, 40));
     case 'ramiro_exp': return M(C(1010, 40, 860, 962, 30, 990, 5.8, 40, 60), C(1012, 40, 866, 962, 30, 990, 6.3, 40, 60));
     case 'cruje': return M(C(980, 30, 820, 1040, 120, 1010, 2.5, 0, 0), C(982, 30, 826, 1040, 120, 1010, 2.7, 0, 0));
-    case 'ola': return C(1150, 120, 300, 1250, 60, 960, 1.3, 0, 30);
+    case 'ola': return C(1250, 80, 600, 1250, 60, 960, 2.0, 0, 40);
     case 'borde': return M(C(1330, 40, 840, 1460, 30, 958, 4.8, -60, 40), C(1334, 40, 846, 1460, 30, 958, 5.3, -60, 40));
   }
   return C(0, 150, -400, 0, 150, 900, 1, 0, 0); }
@@ -494,25 +509,195 @@ function cupTejadoAV(t, T, P) { const K = AVCUP, X = CUP_X_AV, PL = cupPlanAV(T)
     if (t > T.saltoC[1] - .05 && t < K.tira + .6) cupCorroAV(put_, t, X.FUEGO_C[0], X.FUEGO_C[1], 34, clamp((t - T.saltoC[1] + .05) / .3), 3);
     if (R && R.moj && (R.vapor ?? 0) > .55 && t < K.tira) cupVaporAV(put_, t, R.x, R.y, R.z, (R.vapor - .5) * 2);
     cupCenizaAV(put_, t, T);
-    if (t > T.explosion) cupFoliosAV(put_, t, T, X.JUNTO[0], X.JUNTO[1] + 200, 18);
+    if (t > T.explosion) cupFoliosAV(put_, t, T, X.JUNTO[0], X.JUNTO[1] + 120, 30);
     /* el agua que se escapa por las costuras del depósito cuando cruje */
     if (t > T.deposito.cruje && t < T.revienta) put_(X.TANQUE[2] - 60, () => { const D = X.TANQUE, e = t - T.deposito.cruje; for (let i = 0; i < 6; i++) { if (e < i * .2) continue; const ay = 200 + (hsh(i, 1) - .5) * 90, ax = D[0] + (hsh(i, 2) - .5) * 130, a = PJ(ax, -ay, D[2] - 56), b = PJ(ax + (hsh(i, 3) - .5) * 30, -ay + 60, D[2] - 140), s = PS(D[2] - 56);
       ctx.strokeStyle = 'rgba(190,220,250,.8)'; ctx.lineWidth = Math.max(.6 / U, 2.2 * s); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(lerp(a[0], b[0], .5), a[1] - 6 * s, b[0], b[1]); ctx.stroke(); } });
   };
-  const R0 = cupDecoAV(tw, { pct: cupPctAV(t, T), roto: T.cr6, llama: lla, estalla: T.explosion, deposito: T.revienta - .14, puerta, lluvia: 1, power: t < T.explosion ? 1 : 0, haz: .5, items });
+  const fuegoCerca = /^(llamas_r|llamas_c|arde1|arde_cara|ramiro_mira|cuec|mojado|salto|barriles|alagua|contigo|corre|puerta)$/.test(P.n), menos = lla > .02 && t < T.explosion ? (fuegoCerca ? .55 : .3) : 0;
+  const R0 = cupDecoAV(tw, { pct: cupPctAV(t, T), roto: T.cr6, llama: lla, estalla: T.explosion, deposito: T.revienta - .14, puerta, lluvia: fuegoCerca && Math.hypot(CAM.x, CAM.z - 900) < 540 ? .35 : 1, power: t < T.explosion ? 1 : 0, haz: CAM.z > 640 || Math.hypot(CAM.x, CAM.z - 889) < 300 ? 0 : .5, items, fx: () => cupLuzMenosAV(menos) }, fuegoCerca ? 110 : 25);
+  if (fuegoCerca && lla > .05 && t < T.explosion) tint('150,134,140', .3);
   /* los golpes de la pelea (sin los que Ramiro da al aire) */
   if (PEL && typeof peleaFxDN === 'function') { const fx = PEL.fx.filter(f => !PL.whiff.some(w => Math.abs(f.t0 - w) < .001)); peleaFxDN(t, { ...PEL, fx }, { k: Math.min(1.2, 3.4 / Math.max(.1, PS(760))) }); }
   cupOnosAV(t, T, PL, st);
+  /* MEDIANOCHE MENOS UNO: en la pantalla de la consola, la hora (de las 23:52 a las 23:59, minuto a minuto, con el porcentaje) */
+  if (t < T.explosion) { const Cn = typeof KT_CUP_AV !== 'undefined' ? KT_CUP_AV.CON : { x: -320, z: 690 }, p = PJ(Cn.x + 50, -146, Cn.z + 9.6), s = PS(Cn.z); if (s * U > 1.2 && Cn.z - CAM.z > 30) {
+    const mm = Math.min(59, 52 + Math.floor((cupPctAV(t, T) - 88) * 7 / 11)), parp = mm === 59 && Math.floor(t * 2) % 2; ctx.save(); ctx.fillStyle = parp ? 'rgba(255,120,110,.95)' : 'rgba(120,255,170,.9)'; ctx.font = `700 ${Math.max(3, 6 * s)}px "Space Mono", monospace`; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('23:' + mm, p[0], p[1]); ctx.restore(); } }
   return { R0, st }; }
 /* las onomatopeyas que no son de la pelea */
 function cupOnosAV(t, T, PL, st) { const K = AVCUP, X = CUP_X_AV, O = (s, t0, x, y, z, o) => { if (typeof onoDN === 'function' && t >= t0 && t < t0 + (o.dur ?? .8)) onoDN(s, t, t0, x, y, z, o); };
   T.cr.forEach((c, j) => { const V = PL.V[j]; O(j === T.cr.length - 1 ? '¡CRASH!' : '¡CRAC!', c, V[0] - 14, V[1] + 30, V[2] - 6, { col: '#e8f4ff', k: j === T.cr.length - 1 ? 1.25 : .95, dur: .7, bote: true }); });
-  T.ras.forEach(r => { const b = PL.cb(r); O('¡RAS!', r + .02, b[0], 52, b[1] - 4, { col: '#f2f2ee', k: .8, dur: .6, tiembla: true }); });
   O('¡PAF!', T.libre + .38, X.PIN[0] - 20, 26, X.PIN[1] - 4, { col: '#ffe14a', k: .8, dur: .6 });
   if (st.F && st.F.puerta > 0) O('clic', T.abre, X.ROLL_FIN[0] + 6, 22, X.ROLL_FIN[1] - 4, { col: '#ffe9b0', k: .45, dur: .5 });
   O('¡TSSSS!', T.saltoR[1], X.FUEGO_R[0] + 10, 70, X.FUEGO_R[1] - 4, { col: '#eef4ff', k: .8, dur: 1.1, sube: 30 });
   O('¡FUUUM!', K.llama + .02, X.INICIO[0], 40, X.INICIO[1] - 4, { col: '#9cc8ff', k: .9, dur: .7 });
   O('clic', T.cierra, X.MIRA_T[0] - 20, 60, X.MIRA_T[1] - 4, { col: '#ffe9b0', k: .5, dur: .5 });
+  O('¡PLAF!', T.plaf, X.TANQUE[0], X.TANQUE[1] + 40, X.TANQUE[2] - 70, { col: '#e8f4ff', k: 1.1, dur: .9, bote: true });
+  if (t > T.plaf && t < T.plaf + 1.2 && typeof onoDN === 'function') { const e = t - T.plaf, D = X.TANQUE, p = PJ(D[0], -(D[1] + 10), D[2] - 56), s = PS(D[2] - 56); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 22; i++) { const an = -PI * (.1 + .8 * hsh(i, 9)), v = (90 + 160 * hsh(i, 10)) * s * U, q = toPx(p); ctx.fillStyle = `rgba(220,240,255,${.85 * (1 - e / 1.2)})`; ctx.fillRect(q[0] + Math.cos(an) * v * e, q[1] + Math.sin(an) * v * e + 420 * s * U * e * e, Math.max(2, 3 * s * U), Math.max(2, 3 * s * U)); } ctx.restore(); T0(); }
   O('¡CRRRAC!', T.deposito.cruje, X.TANQUE[0], 240, X.TANQUE[2] - 70, { col: '#d8e0ea', k: .9, dur: .9, tiembla: true });
-  if (st.C3 && t >= T.cuec3 - .05 && t < T.cuec3 + 2.4 && typeof kitCuecAV === 'function') { const c = st.C3; kitCuecAV(t, T.cuec3, c.x, (c.y || 0) + 48, c.z, { txt: '...Cuec.', dur: 2.4, lado: -1, k: .9 }); }
-  else if (!st.C3 && t >= T.cuec3 && t < T.cuec3 + 2.4 && typeof kitCuecAV === 'function') kitCuecAV(t, T.cuec3, X.FUEGO_C[0], 48, X.FUEGO_C[1], { txt: '...Cuec.', dur: 2.4, lado: -1, k: .9 }); }
+  if (st.C3 && t >= T.cuec3 - .05 && t < Math.min(T.cuec3 + 2.4, AVCUP.puerta) && typeof kitCuecAV === 'function') { const c = st.C3; kitCuecAV(t, T.cuec3, c.x, (c.y || 0) + 48, c.z, { txt: '...Cuec.', dur: 2.4, lado: -1, k: .9 }); }
+  else if (!st.C3 && t >= T.cuec3 && t < Math.min(T.cuec3 + 2.4, AVCUP.puerta) && typeof kitCuecAV === 'function') kitCuecAV(t, T.cuec3, X.FUEGO_C[0], 48, X.FUEGO_C[1], { txt: '...Cuec.', dur: 2.4, lado: -1, k: .9 }); }
+
+/* =========================== LA PLANTA 100: ARDEN LAS BOBINAS =========================== */
+/* el Club a oscuras: la pared de botellas alrededor del nicho abierto (pintada una vez), la moqueta; la máquina de K3 (maquinaVozAV) ardiendo */
+const CUP_TEX_AV = {};
+function cupEstantesTexAV() { if (CUP_TEX_AV.est) return CUP_TEX_AV.est; const T = tex(900, 420, 2), g = T.g, r = mulberry32(6901);
+  g.fillStyle = 'rgb(30,20,18)'; g.fillRect(0, 0, 900, 420); for (let y = 40; y < 420; y += 92) { g.fillStyle = 'rgb(58,38,28)'; g.fillRect(0, y + 70, 900, 8); g.fillStyle = 'rgba(255,220,170,.08)'; g.fillRect(0, y + 70, 900, 2);
+    for (let x = 6; x < 894;) { const w = 9 + r() * 9, h = 34 + r() * 30, c = [[60, 90, 60], [110, 60, 30], [70, 50, 80], [140, 120, 70], [40, 60, 90]][Math.floor(r() * 5)]; g.fillStyle = cssc(c, .85); g.fillRect(x, y + 70 - h, w, h); g.fillRect(x + w * .3, y + 70 - h - 10, w * .4, 11);
+      g.fillStyle = 'rgba(255,240,210,.22)'; g.fillRect(x + w * .2, y + 70 - h + 4, 1.6, h - 8); x += w + 2 + r() * 5; } }
+  g.fillStyle = 'rgb(176,140,70)'; g.font = '700 24px "Bebas Neue", sans-serif'; g.textAlign = 'center'; g.fillText('CLUB SINERGIA · 1962', 450, 26); if (typeof wcTex === 'function') wcTex(g, T.c.width, T.c.height, .2, .2); return CUP_TEX_AV.est = T; }
+function cupMoquetaTexAV() { if (CUP_TEX_AV.moq) return CUP_TEX_AV.moq; const T = tex(800, 600, 1), g = T.g, r = mulberry32(6902); g.fillStyle = 'rgb(66,22,26)'; g.fillRect(0, 0, 800, 600);
+  for (let y = 0; y < 600; y += 40) for (let x = (y / 40 % 2) * 20; x < 800; x += 40) { g.fillStyle = 'rgba(120,70,40,.25)'; g.beginPath(); g.moveTo(x, y + 10); g.lineTo(x + 10, y); g.lineTo(x + 20, y + 10); g.lineTo(x + 10, y + 20); g.closePath(); g.fill(); }
+  for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(${r() < .5 ? '20,6,8' : '110,50,46'},.25)`; g.fillRect(r() * 800, r() * 600, 2, 2); } return CUP_TEX_AV.moq = T; }
+function cupCienAV(t, T, P) { const K = AVCUP, u = P.u, e = sm(u), C = cupCamAV, Z = 1300, M = (A, B) => cupMezclaCamAV(A, B, e);
+  const cams = { cien1: M(C(0, 140, 560, 0, 140, Z + 30, 1.2, 0, 10), C(0, 140, 580, 0, 140, Z + 30, 1.35, 0, 10)), cien2: M(C(0, 156, 1130, 0, 156, Z + 30, 3.4, 0, 30), C(0, 156, 1140, 0, 156, Z + 30, 3.8, 0, 30)),
+    cien3: M(C(-40, 80, 1170, -40, 74, Z + 30, 5.0, 0, 0), C(-40, 80, 1176, -40, 74, Z + 30, 5.4, 0, 0)), cien4: M(C(0, 231, 1170, 0, 231, Z + 30, 5.4, 0, 0), C(0, 231, 1180, 0, 231, Z + 30, 7.6, 0, 0)),
+    cien5: M(C(0, 92, 1160, 0, 85, Z + 30, 5.0, 0, -30), C(0, 90, 1180, 0, 85, Z + 30, 7.2, 0, -20)) };
+  camSet(cams[P.n] || cams.cien1); fill('#000'); lightsBegin(); T0(); SHX = SHY = 0;
+  /* el fuego baja del tejado por el cable (TEJADO · CONSOLA) y prende la cinta */
+  const b0 = K.bobinas, baja = seg(t, b0 + .2, b0 + 1.5), arde = sm(seg(t, b0 + 1.2, K.muere3 + .6)), muere = K.muere1 - .3, mD = Math.max(4, K.nadie + 1.4 - muere);
+  /* la pared, el suelo, el techo */
+  const ES = cupEstantesTexAV(), NW = 131, NH = 292; hplane(cupMoquetaTexAV(), -900, 900, 600, Z, 0);
+  for (const [x0, x1, y0, y1] of [[-900, -NW, -420, 0], [NW, 900, -420, 0], [-NW, NW, -420, -NH]]) { const P3 = poly3([[x0, y0, Z], [x1, y0, Z], [x1, y1, Z], [x0, y1, Z]]); if (P3) { ctx.save(); ctx.clip(P3); const a = PJ(-900, -420, Z), b = PJ(900, 0, Z); ctx.drawImage(ES.c, a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore(); } }
+  let R = null; if (typeof maquinaVozAV === 'function') R = maquinaVozAV(t, 0, 0, Z, { espejo: 1, arde, muere, muereDur: mD });
+  else { const a = PJ(-105, -250, Z + 30), b = PJ(105, 0, Z + 30); ctx.fillStyle = 'rgb(40,48,46)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); const o = PJ(0, -231, Z + 30); ctx.fillStyle = `rgba(255,40,30,${1 - seg(t, K.nadie, K.nadie + 1)})`; ctx.beginPath(); ctx.arc(o[0], o[1], 9 * PS(Z), 0, TAU); ctx.fill(); POS.megafonia = toPx(o)[1]; }
+  /* la chispa que baja por el cable, y las llamas de la cinta */
+  if (baja > 0 && baja < 1) { const p = PJ(-40, -(NH + 260 - (NH + 260 - 250) * baja), Z + 60), s = PS(Z); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 30 * s); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(.3, 'rgba(255,170,60,.7)'); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.fillRect(p[0] - 30 * s, p[1] - 30 * s, 60 * s, 60 * s); ctx.restore(); LGT(p[0], p[1], 200 * s, '255,170,80', .5); }
+  if (arde > .05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { const x = -90 + hsh(i, 4) * 180, h = (20 + 50 * hsh(i, 5)) * arde * (1 - .6 * seg(t, K.nadie, K.nadie + 2.5)); if (typeof ktLlamaAV === 'function') ktLlamaAV(t, x, 120 + hsh(i, 6) * 20, Z + 28, h, 8, .4 + .4 * arde, i); } ctx.restore();
+    const c = PJ(0, -150, Z + 30); LGT(c[0], c[1], 500 * PS(Z), '255,150,60', .45 * arde * (1 - .7 * seg(t, K.nadie, K.nadie + 2.5))); }
+  /* el humo bajo el techo */ { const a = arde * .6; if (a > .02) for (let i = 0; i < 6; i++) { const q = PJ((hsh(i, 1) - .5) * 400 + Math.sin(t * .3 + i) * 40, -(300 + hsh(i, 2) * 80), Z - 40), r = (120 + 80 * hsh(i, 3)) * PS(Z), g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, `rgba(30,26,28,${a})`); g.addColorStop(1, 'rgba(30,26,28,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); } }
+  cupLuzMenosAV(P.n === 'cien1' ? .1 : .5); ssVeil('90,70,80', .3); lightsComp(0); lightsComp(1);
+  if (P.n !== 'cien1' && P.n !== 'cien4' && R) POS.megafonia = H * .18;
+  return R; }
+
+/* =========================== REJILLA DE LEJOS: LA FLOR DE TINTA =========================== */
+/* EL MUNDO DE FUERA (la Torre por fuera, la ciudad, la caída): la Torre es una caja de 100 plantas de 380 cm, con el tejado en y = 0 (y crece
+   hacia abajo, como en el motor); la fachada del depósito es el plano x = CUP_X_AV.FACH. Las ventanas se pintan cada cuadro, solo las que se ven */
+const CUP_TORRE_AV = { X0: -1514, X1: 1514, Z0: -900, Z1: 1700, PISO: 380, PISOS: 100, BAHIA: 150 };
+function cupCieloNocheAV(t, o = {}) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgb(6,8,14)'); g.addColorStop(.55, 'rgb(20,24,36)'); g.addColorStop(1, 'rgb(40,44,60)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 8; i++) { const xx = ((hsh(i, 1) * 1.4 - .2) * W + t * 8 * (1 + hsh(i, 2))) % (W * 1.4) - W * .2, yy = H * (.08 + hsh(i, 3) * .5), rw = W * (.25 + hsh(i, 4) * .3), gc = ctx.createRadialGradient(xx, yy, 0, xx, yy, rw); gc.addColorStop(0, 'rgba(60,66,86,.3)'); gc.addColorStop(1, 'rgba(60,66,86,0)'); ctx.save(); ctx.translate(xx, yy); ctx.scale(1, .3); ctx.translate(-xx, -yy); ctx.fillStyle = gc; ctx.fillRect(xx - rw, yy - rw, 2 * rw, 2 * rw); ctx.restore(); }
+  /* la ciudad, abajo y lejos (la de K3, si está) */ const Cc = typeof ktCiudadAV === 'function' ? ktCiudadAV() : null; if (Cc && o.ciudad !== false) { const hz = o.hz ?? H * .72; ctx.globalAlpha = o.ciudadA ?? .9; ctx.drawImage(Cc.lit, 0, Cc.H * .25, Cc.W, Cc.H * .75, -W * .15, hz, W * 1.3, Math.max(10, H - hz + H * .05)); ctx.globalAlpha = 1; }
+  if (o.glow) { const [gx, gy, gr, ga] = o.glow; const gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr); gg.addColorStop(0, `rgba(255,170,80,${ga})`); gg.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H); }
+  ctx.restore(); T0(); }
+/* la Torre (las dos caras que ven nuestras cámaras: la de delante, z = Z0, y la del depósito, x = X1) con sus ventanas encendidas */
+function cupTorreCarasAV(t, o = {}) { const K = CUP_TORRE_AV, yMax = K.PISO * K.PISOS, apag = o.apagadas ?? 0;
+  const cara = (pts, col) => { const P = poly3(pts); if (P) { ctx.fillStyle = col; ctx.fill(P); } };
+  cara([[K.X0, 0, K.Z0], [K.X1, 0, K.Z0], [K.X1, yMax, K.Z0], [K.X0, yMax, K.Z0]], 'rgb(30,34,46)');
+  if (CAM.x > K.X1) cara([[K.X1, 0, K.Z0], [K.X1, 0, K.Z1], [K.X1, yMax, K.Z1], [K.X1, yMax, K.Z0]], 'rgb(22,25,36)');
+  /* los pisos que se ven: del borde de arriba de la pantalla al de abajo (a la profundidad media de la cara) */
+  const zM = CAM.x > K.X1 ? Math.max(CAM.z + 60, K.Z1) : K.Z0, s = Math.min(PS(zM), PS(K.Z0)), yTop = CAM.y + (-(H / 2) / U - CAM.ty) / s, yBot = CAM.y + ((H / 2) / U - CAM.ty) / s, f0 = clamp(Math.floor(yTop / K.PISO) - 1, 0, K.PISOS), f1 = clamp(Math.ceil(yBot / K.PISO) + 1, 0, K.PISOS);
+  const paso = Math.max(1, Math.round(1.2 / Math.max(.02, K.PISO * s / 40)));
+  for (let f = f0; f < f1; f += paso) { const y0 = f * K.PISO + 70, y1 = y0 + 220;
+    /* la cara de delante */ for (let x = K.X0 + 60; x < K.X1 - 100; x += K.BAHIA) { const lit = hsh(f * .37 + x * .011, 3.1) < .55 && hsh(f, x) > apag, a = PJ(x, y0, K.Z0 - 1), b = PJ(x + 110, y1, K.Z0 - 1); if (b[0] < -(W / 2) / U - 50 || a[0] > (W / 2) / U + 50) continue; ctx.fillStyle = lit ? (hsh(f, x * .3) < .1 ? 'rgb(240,214,160)' : 'rgb(190,206,232)') : 'rgb(40,46,62)'; ctx.fillRect(a[0], a[1], Math.max(.6 / U, b[0] - a[0]), Math.max(.6 / U, b[1] - a[1])); }
+    /* la del depósito, en perspectiva */ if (CAM.x > K.X1) for (let z = K.Z0 + 60; z < K.Z1 - 100; z += K.BAHIA) { if (z - CAM.z < 30) continue; const lit = hsh(f * .41 + z * .013, 4.7) < .55 && hsh(f + 7, z) > apag, Q = poly3([[K.X1 + 1, y0, z], [K.X1 + 1, y0, z + 110], [K.X1 + 1, y1, z + 110], [K.X1 + 1, y1, z]]); if (!Q) continue; ctx.fillStyle = lit ? 'rgb(150,168,198)' : 'rgb(36,40,56)'; ctx.fill(Q); if (PS(z) * U > 1.5) { ctx.strokeStyle = 'rgba(20,22,30,.85)'; ctx.lineWidth = Math.max(1 / U, 7 * PS(z)); ctx.stroke(Q); { const m0 = PJ(K.X1 + 1.5, (y0 + y1) / 2, z), m1 = PJ(K.X1 + 1.5, (y0 + y1) / 2, z + 110); ctx.lineWidth = Math.max(1 / U, 4 * PS(z)); ctx.beginPath(); ctx.moveTo(m0[0], m0[1]); ctx.lineTo(m1[0], m1[1]); ctx.stroke(); } if (lit) { const G = poly3([[K.X1 + 1.6, y0 + 10, z + 10], [K.X1 + 1.6, y0 + 10, z + 40], [K.X1 + 1.6, y1 - 10, z + 30], [K.X1 + 1.6, y1 - 10, z + 6]]); if (G) { ctx.fillStyle = 'rgba(230,240,255,.18)'; ctx.fill(G); } } } }
+    /* la línea del forjado */ const A = PJ(K.X0, y0 - 70, K.Z0 - 1), B = PJ(K.X1, y0 - 70, K.Z0 - 1); ctx.fillStyle = 'rgb(50,54,68)'; ctx.fillRect(A[0], A[1], B[0] - A[0], Math.max(.6 / U, 12 * PS(K.Z0))); }
+  /* el rótulo SINERGIA de arriba (en la cara de delante) */ { const p = PJ(0, 200, K.Z0 - 2), s2 = PS(K.Z0); if (s2 * U > .02) { ctx.fillStyle = 'rgba(214,226,246,.9)'; ctx.font = `${Math.max(2, 150 * s2)}px "Bebas Neue", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SINERGIA', p[0], p[1]); } } }
+/* lo que queda de la cúpula ardiendo en lo alto (visto desde fuera, por encima del borde del tejado) */
+function cupCimaArdeAV(t, T, k = 1) { const e = t - T.explosion; if (e < 0) return; const s = PS(900), c = PJ(0, -180, 900), a = clamp(1 - e / 60) * k;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const x = -500 + hsh(i, 1) * 1000, h = (120 + 220 * hsh(i, 2)) * (.8 + .2 * Math.sin(t * 9 + i)), p = PJ(x, 0, 900), w = (60 + 40 * hsh(i, 3)) * s, g = ctx.createLinearGradient(0, p[1], 0, p[1] - h * s); g.addColorStop(0, `rgba(255,200,110,${.7 * a})`); g.addColorStop(1, 'rgba(255,90,30,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p[0], p[1] - h * s / 2, w / 2, h * s / 2, 0, 0, TAU); ctx.fill(); }
+  ctx.restore(); LGT(c[0], c[1], 1800 * s, '255,150,60', .45 * a);
+  for (let i = 0; i < 12; i++) { const u = ((t * .05 + i / 12) % 1), q = PJ(-200 + hsh(i, 5) * 400 + u * 900, -(300 + u * 5000), 900), r = (300 + u * 1400) * s, g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, `rgba(24,22,26,${.6 * (1 - u) * a})`); g.addColorStop(1, 'rgba(24,22,26,0)'); ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, 2 * r, 2 * r); } }
+/* LA FLOR: los pétalos de chispas y los folios ardiendo que suben y caen, alrededor de lo alto de la Torre (en el mundo) */
+function cupFlorAV(t, T, k = 1) { const e = t - T.explosion; if (e < 0 || e > 9) return; const E = [0, -260, 900], s0 = PS(900);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rf = (700 + 3000 * (1 - Math.exp(-e * 2.2))) * s0 * k, al = clamp(1 - e / 5), c = PJ(E[0], E[1], E[2]);
+  if (al > 0) { const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], rf); g.addColorStop(0, `rgba(255,250,230,${al})`); g.addColorStop(.25, `rgba(255,200,110,${al * .85})`); g.addColorStop(.6, `rgba(230,90,30,${al * .4})`); g.addColorStop(1, 'rgba(120,30,10,0)'); ctx.fillStyle = g; ctx.fillRect(c[0] - rf, c[1] - rf, 2 * rf, 2 * rf); }
+  for (let i = 0; i < 320; i++) { const h = n => hsh(i, 700 + n), pet = Math.floor(h(1) * 13), an = -PI / 2 + (pet - 6) * .26 + (h(2) - .5) * .12, v = (1400 + 3800 * h(3)) * k, ee = Math.min(e, 5), dd = v * (1 - Math.exp(-ee * 1.1)) / 1.1, px = E[0] + Math.cos(an) * dd, py = E[1] + Math.sin(an) * dd + 300 * ee * ee, life = clamp(1 - e / (3 + 3 * h(5)));
+    if (life <= 0) continue; const p = PJ(px, py, E[2]), q = PJ(px - Math.cos(an) * 60, py - Math.sin(an) * 60 + 120 * ee, E[2]), col = life > .6 ? '255,250,220' : life > .3 ? '255,200,90' : '255,120,40'; ctx.strokeStyle = `rgba(${col},${life})`; ctx.lineWidth = Math.max(1.4 / U, 12 * s0); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); }
+  for (let i = 0; i < 60; i++) { const h = n => hsh(i, 800 + n), u = clamp(e / (5 + 4 * h(1))), x = E[0] + (h(2) - .5) * 3000 * Math.min(1, e) + Math.sin(e * 1.3 + i) * 200, y = E[1] - 2400 * Math.sin(Math.min(1, e / 1.5) * PI / 2) * h(3) + u * u * 5000, p = PJ(x, y, E[2] + (h(4) - .5) * 600), sp = PS(E[2]);
+    if (u >= 1) continue; ctx.fillStyle = u < .6 ? `rgba(255,${150 + 80 * h(5) | 0},70,${1 - u})` : `rgba(80,60,50,${1 - u})`; ctx.fillRect(p[0], p[1], Math.max(1 / U, 22 * sp), Math.max(1 / U, 28 * sp)); }
+  ctx.restore(); }
+/* el plano de Rejilla: la Torre entera de lejos, la ciudad, y la flor de tinta en lo alto */
+function cupCiudadAV(t, T, P) { const e = sm(P.u), cam = cupMezclaCamAV(cupCamAV(-2600, -1500, -40000, 0, -1500, -900, .064, 0, 40), cupCamAV(-2500, -1400, -40000, 0, -1700, -900, .07, 0, 40), e); camSet(cam); fill('#000'); lightsBegin(); T0(); SHX = SHY = 0;
+  const top = toPx(PJ(0, -260, 900)), ee = t - T.explosion; cupCieloNocheAV(t, { hz: H * .62, ciudadA: 1, glow: ee > 0 ? [top[0], top[1], H * (.4 + .3 * clamp(ee / 2)), .45 * clamp(1 - ee / 8)] : null });
+  cupTorreCarasAV(t, {}); cupCimaArdeAV(t, T, 1.4); cupFlorAV(t, T, 1.9); ssVeil('70,80,110', .25); lightsComp(0); lightsComp(1); if (typeof lluviaTN === 'function') lluviaTN(t, 1, { viento: .18, a: .55 }); }
+
+/* =========================== EL FOLIO QUE ARDE (inserto) =========================== */
+/* un folio de la copia de Almagre (la plaza en gris, con su rótulo de máquina) que baja ardiendo en la lluvia, se apaga y cae en un charco */
+function cupFolioTexAV() { if (CUP_TEX_AV.folio) return CUP_TEX_AV.folio; const w = 420, h = 594, c = mk(w, h), g = c.getContext('2d'), r = mulberry32(6903);
+  g.fillStyle = 'rgb(240,238,232)'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(40,40,48,.85)'; g.font = '700 22px "Space Mono", monospace'; g.textAlign = 'center'; g.fillText('COPIANDO ALMAGRE', w / 2, 44); g.font = '700 40px "Space Mono", monospace'; g.fillText('99 %', w / 2, 92);
+  /* la plaza, fotocopiada: la torre del reloj, los tejados, la fuente */
+  g.fillStyle = 'rgba(70,70,78,.75)'; g.fillRect(70, 140, 280, 4); for (let i = 0; i < 7; i++) { const x = 60 + i * 44, hh = 70 + r() * 60; g.fillRect(x, 330 - hh, 40, hh); g.beginPath(); g.moveTo(x - 4, 330 - hh); g.lineTo(x + 20, 300 - hh); g.lineTo(x + 44, 330 - hh); g.fill(); }
+  g.fillRect(190, 150, 46, 180); g.beginPath(); g.arc(213, 190, 16, 0, TAU); g.fillStyle = 'rgba(220,220,214,.9)'; g.fill(); g.fillStyle = 'rgba(70,70,78,.75)'; g.fillRect(100, 400, 220, 30); g.beginPath(); g.ellipse(210, 400, 110, 22, 0, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(70,70,78,.4)'; for (let i = 0; i < 40; i++) { g.beginPath(); g.moveTo(0, r() * h); g.lineTo(w, r() * h); g.stroke(); }
+  g.fillStyle = 'rgba(40,40,48,.7)'; g.font = '16px "Space Mono", monospace'; g.fillText('ORIGINAL: AL ARCHIVO', w / 2, 500); g.fillText('SINERGIA S.A. · DIRECCIÓN', w / 2, 528); return CUP_TEX_AV.folio = c; }
+function cupFolioAV(t, T, P) { const u = P.u, c = cupFolioTexAV(), e = t - P.a, d = P.b - P.a; fill('rgb(10,10,16)'); SHX = SHY = 0; T0(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  /* el fondo: la lluvia y las luces del fuego, desenfocadas (redondeles) */
+  for (let i = 0; i < 18; i++) { const x = hsh(i, 1) * W, y = hsh(i, 2) * H * .8, r = H * (.03 + hsh(i, 3) * .07), g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,${140 + 80 * hsh(i, 4) | 0},70,${.25 * (1 - u * .6)})`); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  /* el charco de abajo */ const yc = H * .9; ctx.fillStyle = 'rgba(40,46,62,.9)'; ctx.fillRect(0, yc, W, H - yc); for (let i = 0; i < 9; i++) { const ph = (t * .9 + i / 9) % 1, x = hsh(Math.floor(t * .9 + i / 9), i) * W; ctx.strokeStyle = `rgba(200,214,236,${.4 * (1 - ph)})`; ctx.lineWidth = Math.max(1, H / 600); ctx.beginPath(); ctx.ellipse(x, yc + H * .04, ph * H * .06, ph * H * .012, 0, 0, TAU); ctx.stroke(); }
+  /* el folio: baja meciéndose; el borde quemado avanza; la lluvia lo apaga (sale humo); toca el agua */
+  const fy = lerp(H * .3, yc - H * .16, sm(u)), fx = W * .5 + Math.sin(e * 1.8) * W * .08, rot = Math.sin(e * 1.5) * .35, fw = H * .42, fh = fw * 1.414, quema = clamp(.15 + u * .55), apaga = seg(u, .55, .85);
+  ctx.save(); ctx.translate(fx, fy); ctx.rotate(rot); ctx.scale(1, .55 + .45 * Math.abs(Math.cos(e * 1.1))); const path = new Path2D(); const N = 48;
+  for (let i = 0; i <= N; i++) { const a = i / N * TAU, bx = Math.cos(a) * fw * .62, by = Math.sin(a) * fh * .62, x = clamp(bx, -fw / 2, fw / 2), y = clamp(by, -fh / 2, fh / 2), m = 1 - quema * (.55 + .45 * N2(i * .7, 3.3)) * (.6 + .4 * Math.sin(a * 3 + 1)); i ? path.lineTo(x * m, y * m) : path.moveTo(x * m, y * m); }
+  ctx.save(); ctx.clip(path); ctx.drawImage(c, -fw / 2, -fh / 2, fw, fh); const gq = ctx.createRadialGradient(0, 0, fw * .2, 0, 0, fw * .75); gq.addColorStop(0, 'rgba(60,40,20,0)'); gq.addColorStop(1, `rgba(40,24,12,${.6 + .3 * quema})`); ctx.fillStyle = gq; ctx.fillRect(-fw, -fh, 2 * fw, 2 * fh); ctx.restore();
+  ctx.lineWidth = Math.max(2, H / 180); ctx.strokeStyle = `rgba(255,${150 + 60 * Math.sin(t * 20) | 0},60,${1 - apaga})`; ctx.stroke(path); ctx.strokeStyle = `rgba(30,20,16,${.8})`; ctx.lineWidth = Math.max(1, H / 400); ctx.stroke(path);
+  ctx.restore(); if (apaga > 0) for (let i = 0; i < 8; i++) { const ph = ((t * .7 + i / 8) % 1), x = fx + (hsh(i, 9) - .5) * fw, y = fy - ph * H * .3, r = H * (.02 + ph * .06), g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(200,200,206,${.3 * apaga * (1 - ph)})`); g.addColorStop(1, 'rgba(200,200,206,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  ctx.restore(); T0(); if (typeof lluviaTN === 'function') lluviaTN(t, 1.1, { viento: .12, a: .75 }); }
+
+/* =========================== LA CAÍDA POR LA FACHADA, Y EL GRAN SIFÓN =========================== */
+/* cuánto han caído (cm, hacia abajo desde el borde del tejado) y dónde están → { x, y (abajo), z, sobre (encima del Gran Sifón) } */
+function cupCaidaAV(t, T) { const X = CUP_X_AV, K = AVCUP, tau = Math.max(0, t - K.caen), lnd = T.sifon.recoge, y = tau * 300 + tau * tau * 160, sal = seg(t, lnd - 1.25, lnd), xs = X.FALL_X + (2500 - X.FALL_X) * (1 - (1 - sal) * (1 - sal));
+  if (t < lnd) return { x: xs, y, z: X.FALL_Z, sobre: false }; const S = cupSifonPosAV(t, T); return { x: S.x - 200, y: -(S.yy + 246 * .99) , z: S.z - 1, sobre: true }; }
+/* el Gran Sifón: sube desde abajo, se pone debajo de ellos y se los lleva → { x, yy (altura, hacia arriba), z } */
+function cupSifonPosAV(t, T) { const K = AVCUP, lnd = T.sifon.recoge, tau = lnd - K.caen, yL = tau * 300 + tau * tau * 160, yyL = -yL - 246, a = seg(t, K.sifon - 1.2, lnd), e = 1 - Math.pow(1 - a, 3), d = Math.max(0, t - lnd);
+  const bota = t > lnd && t < lnd + 1.2 ? -Math.exp(-(t - lnd) * 4) * Math.sin((t - lnd) * 16) * 40 : 0; return { x: lerp(4200, 2700, e) + d * 160, yy: lerp(yyL - 2400, yyL, e) + d * 46 + bota, z: 1300 }; }
+/* Ramiro (empapado, con el farol) de pie sobre la Copia, que hace de tabla */
+function cupSurfistasAV(put_, t, T, F, o = {}) { const X = CUP_X_AV, K = AVCUP, rot = o.rot ?? -.35, sobre = F.sobre, h = -F.y, zz = F.z;
+  /* la tabla */ if (typeof copiaCV === 'function') copiaCV(put_, t, F.x - 27, zz + .5, { flip: false, y: h, rot: sobre ? PI / 2 : PI / 2 + rot, mojada: 1, gotas: 1, shadow: false });
+  const R = { x: F.x + (sobre ? -4 : Math.sin(rot) * 10), y: h + (sobre ? 8 : 10), z: zz - .5, p: sobre ? (t > K.estanque - .3 ? 'stand' : 'sit') : (Math.floor(t * 3) % 2 ? 'crouch' : 'guard'), eye: sobre ? 'o' : 'f', flip: false, moj: true, farol: sobre ? 'pecho' : 'mano', rot: sobre ? 0 : rot * .6, lluviaF: 1 };
+  if (typeof ramiroMojadoAV === 'function') ramiroMojadoAV(put_, t, R.x, R.z, { y: R.y, p: R.farol === 'mano' ? 'farol' : R.p, flip: false, eye: R.eye, rot: R.rot, farol: R.farol === 'mano', piloto: { salta: 1, lluvia: 1 }, lluvia: 1, charco: 0, shadow: false });
+  else if (typeof ramDueloTN === 'function') ramDueloTN(put_, t, R.x, R.y, R.z, { p: R.p, wet: true, rot: R.rot, shadow: false });
+  if (R.farol === 'pecho') cupFarolPechoAV(put_, t, R); return R; }
+/* la cascada por la fachada: la lámina que baja pegada a la pared, con su espuma (en el mundo) */
+function cupCascadaAV(t, yA, yB, zc = 960, ancho = 300) { const X = CUP_X_AV; if (CAM.x < X.FACH) return; ctx.save(); ctx.lineCap = 'round';
+  /* la lámina: dos velos de agua, uno pegado a la pared y otro un poco fuera, y la espuma en el borde de arriba */
+  for (const [dx, al] of [[4, .22], [30, .16]]) { const P = poly3([[X.FACH + dx, yA, zc - ancho / 2], [X.FACH + dx, yA, zc + ancho / 2], [X.FACH + dx, yB, zc + ancho / 2], [X.FACH + dx, yB, zc - ancho / 2]]); if (P) { ctx.fillStyle = `rgba(190,216,242,${al})`; ctx.fill(P); } }
+  { const P = poly3([[X.FACH - 4, yA - 70, zc - ancho / 2], [X.FACH - 4, yA - 70, zc + ancho / 2], [X.FACH + 40, yA + 60, zc + ancho / 2], [X.FACH + 40, yA + 60, zc - ancho / 2]]); if (P) { ctx.fillStyle = 'rgba(230,242,252,.5)'; ctx.fill(P); } }
+  for (let i = 0; i < 46; i++) { const z = zc + (hsh(i, 1) - .5) * ancho, x = X.FACH + 6 + hsh(i, 2) * 50, L = 300 + hsh(i, 3) * 500, ph = ((t * (1.6 + hsh(i, 4)) + hsh(i, 5)) % 1), ys = yA + ph * (yB - yA) * .02 + ((t * 2600 + hsh(i, 6) * 8000) % Math.max(1, yB - yA));
+    if (z - CAM.z < 30) continue; const a = PJ(x, ys, z), b = PJ(x + 4, ys + L, z); ctx.strokeStyle = `rgba(206,228,248,${.25 + .35 * hsh(i, 7)})`; ctx.lineWidth = Math.max(1.6 / U, (6 + 10 * hsh(i, 8)) * PS(z)); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  ctx.restore(); }
+/* la lluvia vista cayendo con ellos: las gotas suben */
+function cupLluviaSubeAV(t, k = 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = `rgba(210,222,240,${.45 * k})`; ctx.lineWidth = Math.max(1, H / 900); ctx.beginPath();
+  for (let i = 0; i < 160; i++) { const x = hsh(i, 1) * W * 1.1 - W * .05, y = H * 1.1 - ((t * H * (1.2 + hsh(i, 2) * .6) + hsh(i, 3) * H * 1.2) % (H * 1.2)), L = H * (.04 + hsh(i, 4) * .05); ctx.moveTo(x, y); ctx.lineTo(x + L * .12, y + L); } ctx.stroke(); ctx.restore(); T0(); }
+function cupCaeAV(t, T, P) { const K = AVCUP, X = CUP_X_AV, u = P.u, e = sm(u), C = cupCamAV, F = cupCaidaAV(t, T), S = cupSifonPosAV(t, T), M = (A, B) => cupMezclaCamAV(A, B, e), sobre = F.sobre;
+  let cam; switch (P.n) {
+    case 'torre_cae': cam = C(3300, -F.y - 60 + 300 * (1 - e), -1500, X.FALL_X, -F.y - 60, X.FALL_Z, 1.0 + .3 * e, -260, 60); break;
+    case 'surf': cam = C(F.x + 1400, -F.y + 30, 200, F.x, -F.y + 20, X.FALL_Z, 2.6 + .5 * e, -200, 10); break;
+    case 'sifon': cam = M(C(F.x + 300, -F.y - 40, -200, F.x + 200, -F.y + 30, 1150, 1.45, 0, -150), C(F.x + 320, -F.y - 40, -160, F.x + 200, -F.y + 30, 1150, 1.6, 0, -150)); break;
+    case 'conde': { const cx = S.x - 609, cy = S.yy - 282; cam = M(C(cx + 40, cy + 20, S.z - 260, cx - 10, cy - 10, S.z, 9.0, 0, 60), C(cx + 30, cy + 20, S.z - 250, cx - 10, cy - 10, S.z, 9.8, 0, 60)); break; }
+    case 'estanque': cam = M(C(F.x + 30, -F.y + 30, F.z - 230, F.x, -F.y + 24, F.z, 6.6, 30, 30), C(F.x + 30, -F.y + 30, F.z - 220, F.x, -F.y + 24, F.z, 7.2, 30, 30)); break;
+    default: cam = M(C(S.x - 1500, S.yy / 2, -9000, 1900, S.yy / 2, 1300, .095, 0, 0), C(S.x - 1300, S.yy / 2, -9600, 2000, S.yy / 2, 1300, .085, 0, 0)); }
+  camSet(cam); fill('#000'); lightsBegin(); T0(); SHX = SHY = 0;
+  const top = toPx(PJ(0, -260, 900)); cupCieloNocheAV(t, { hz: H * .78, ciudadA: .8, glow: [top[0], top[1], H * .5, .22] });
+  cupTorreCarasAV(t, {}); cupCimaArdeAV(t, T, 1);
+  /* la cascada: desde el borde del tejado hasta muy abajo; se agota poco a poco */ cupCascadaAV(t, 0, 12000 + (t - K.caen) * 2600, X.FALL_Z, 320);
+  const L = []; const pp = (z, f) => L.push([z, f]);
+  if (t > K.sifon - 1.3 && typeof granSifonAV === 'function') pp(S.z, () => { const R = granSifonAV(t, S.x, S.yy, S.z, { k: .3, foco: P.n === 'sifon' ? .55 - .4 * e : .3, luz: 1 }); if (P.n === 'conde' && R && R.conde) POS.conde = toPx(PJ(R.conde[0], -R.conde[1] - 30, R.conde[2]))[1]; });
+  cupSurfistasAV(pp, t, T, F, { rot: -.35 + .1 * Math.sin(t * 2.3) });
+  L.sort((a, b) => b[0] - a[0]); for (const [, f] of L) { f(); T0(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  /* ¡BOING! al caer en el Sifón */ if (typeof onoDN === 'function' && t > T.sifon.recoge && t < T.sifon.recoge + .9) onoDN('¡BOING!', t, T.sifon.recoge, F.x, -F.y + 40, F.z - 4, { col: '#9ff0c0', k: P.n === 'sifon' ? 2.2 : 1, dur: .9, bote: true });
+  ssVeil('70,80,110', .3); lightsComp(0); lightsComp(1);
+  if (P.n === 'surf' || P.n === 'torre_cae') cupLluviaSubeAV(t, P.n === 'surf' ? 1 : .6); else if (typeof lluviaTN === 'function') lluviaTN(t, 1, { viento: .2, a: .6 });
+  if (P.n === 'conde' && POS.conde == null) POS.conde = H * .62; }
+
+/* =========================== LA ESCENA =========================== */
+LOAD_AV.push(['Llenando la cúpula de tinta…', () => { cupRedAV(); cupFolioTexAV(); cupEstantesTexAV(); cupMoquetaTexAV(); if (typeof ktCiudadAV === 'function') ktCiudadAV(); if (typeof ktSifonNocheAV === 'function') ktSifonNocheAV(); if (typeof DRX !== 'undefined' && !DRX.tjFloor && typeof tejadoPaint === 'function') tejadoPaint(); }]);
+function sceneCupulaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const K = AVCUP, T = cupTiemposAV(), P = cupPlanoAV(t, T);
+  let res = null; try {
+    if (P.tipo === 'cien') cupCienAV(t, T, P); else if (P.tipo === 'torre') cupCiudadAV(t, T, P); else if (P.tipo === 'folio') cupFolioAV(t, T, P); else if (P.tipo === 'cae') cupCaeAV(t, T, P);
+    else res = cupTejadoAV(t, T, P);
+  } finally { SHX = 0; SHY = 0; T0(); }
+  /* los bocadillos: la cabeza de quien habla, cuando su plano no la marca solo */
+  if (res && res.st) { const st = res.st, hp = (x, y, z) => toPx(PJ(x, -y, z))[1];
+    if (st.Pi && st.Pi.z - CAM.z > 15) POS.octavo = hp(st.Pi.x, st.Pi.y + st.Pi.h, st.Pi.z);
+    if (P.n === 'estasi') POS.copia = hp(1060, 300, 1060);
+    if (P.n === 'contigo' && st.CO) POS.copia = hp(st.CO.x, 60, st.CO.z); }
+  /* la luz: fría bajo la lluvia; caliente con el fuego; blanca en la explosión */
+  const lla = cupLlamaAV(t, T), cal = P.tipo === 'cup' ? clamp(lla * 1.4) * (t < T.explosion ? 1 : clamp(1 - (t - T.explosion) / 10)) : 0;
+  postFx(t, { tone: [236, 238, 252], vig: .5 });
+  if (cal > .02 && P.tipo === 'cup') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = .18 * cal; ctx.fillStyle = 'rgb(255,150,70)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  /* EL SEGUNDO DE SILENCIO: el cuadro se queda casi blanco de calor, sin un ruido */
+  const [s0, s1] = T.silencio; if (t >= s0 && t < s1) { const u = seg(t, s0, s1); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .1 + .25 * u; ctx.fillStyle = 'rgb(255,236,210)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  /* los fundidos: entra desde la planta 100; sale a «Rejilla, sola» */
+  fadeTo('#000', 1 - seg(t, K.A, K.A + .45)); fadeTo('#000', seg(t, K.END - 1.1, K.END - .05));
+  /* entre la flor y el folio, y al ir a la planta 100: un parpadeo de negro */
+  if (t >= K.bobinas && t < K.bobinas + .35) fadeTo('#000', .9 * (1 - seg(t, K.bobinas, K.bobinas + .35))); }
