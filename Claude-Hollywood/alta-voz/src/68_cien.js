@@ -127,7 +127,7 @@ function cieAuricularAV(t, R) { const dir = R.flip ? -1 : 1, s = PS(R.z), h = to
 
 /* ---------- LA COPIA 3 en la mesa de Dirección: de espaldas y gacha hasta que levanta la vista y se vuelve ---------- */
 function cieC3AV(put_, t, T, rojo, o = {}) { const X = CIE_AV, M = CLB.MESA, lev = t >= T.copia3 + .3, vu = t >= T.copia3 + .95;
-  const op = { y: -M.top, p: lev ? 'stand' : 'bow', flip: vu, hipo: lev, luz: [255, 60, 40, clamp(rojo * .75)], contra: clamp(rojo * (o.contra ?? .8)), k: 1 };
+  const op = { y: -M.top, p: lev ? 'stand' : 'bow', flip: vu, hipo: lev, luz: [255, 60, 40, clamp(rojo * .95)], contra: clamp(rojo * (o.contra ?? .45)), k: 1 };
   if (typeof copia3AV === 'function') copia3AV(put_, t, X.C3[0], X.C3[1], op); else if (typeof copiaAtaqueDN === 'function') copiaAtaqueDN(put_, t, X.C3[0], -M.top, X.C3[1], { p: op.p, flip: vu });
   return [X.C3[0], -M.top + (lev ? 46 : 40), X.C3[1]]; }
 
@@ -184,12 +184,12 @@ function cieEspejoCosasAV(t, o) { const X = CIE_AV, hx = X.MAQ[0] - 131, z = X.M
     for (const [w, col] of [[5.2, 'rgb(8,8,10)'], [1.4, `rgba(${150 + 105 * cl},${120 + 40 * cl},${100},${.25 + .45 * cl})`]]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1 / U, w * PS(z)); ctx.beginPath(); pts.forEach((q, i) => { const p = PJ(q[0] - (w < 2 ? 1.2 : 0), -q[1] - (w < 2 ? 1.2 : 0), q[2]); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }
     const q = PJ(X.MAQ[0] + 126, -296, z), s = PS(z); ctx.fillStyle = 'rgb(150,140,120)'; ctx.fillRect(q[0] - 4 * s, q[1] - 1.2 * s, 8 * s, 2.4 * s); }
   /* la rendija roja por el canto libre del espejo (antes de abrirse; luego la pinta la máquina) */
-  const ra = clamp(o.raya ?? 0) * (esp > 0 ? 0 : 1); if (ra > .01) { const xe = X.MAQ[0] + 131, a = PJ(xe, -288, z), b = PJ(xe, -4, z), s = PS(z); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, `rgba(255,40,30,${.15 * ra})`); g.addColorStop(.6, `rgba(255,60,40,${.7 * ra})`); g.addColorStop(1, `rgba(255,40,30,${.3 * ra})`); ctx.fillStyle = g; ctx.fillRect(a[0] - 1.2 * s, a[1], 2.4 * s, b[1] - a[1]); ctx.restore(); LGT(a[0], (a[1] + b[1]) / 2, 120 * s, '255,40,30', .22 * ra); LGF(a[0], (a[1] + b[1]) / 2, 30 * s, '255,60,40', .3 * ra); }
+  const ra = clamp(o.raya ?? 0) * (esp > 0 ? 0 : 1); if (ra > .01) { const xe = X.MAQ[0] + 131, a = PJ(xe, -288, z), b = PJ(xe, -4, z), s = PS(z); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, a[1], 0, b[1]); g.addColorStop(0, `rgba(255,40,30,${.15 * ra})`); g.addColorStop(.6, `rgba(255,60,40,${.7 * ra})`); g.addColorStop(1, `rgba(255,40,30,${.3 * ra})`); ctx.fillStyle = g; ctx.fillRect(a[0] - 1.2 * s, a[1], 2.4 * s, b[1] - a[1]); ctx.restore(); LGT(a[0], (a[1] + b[1]) / 2, 120 * s, '255,40,30', .22 * ra); for (let i = 0; i < 7; i++) LGF(a[0], lerp(a[1], b[1], (i + .5) / 7) + Math.sin(t * 3 + i) * 3 * s, 16 * s, '255,70,50', .38 * ra); }
   /* la botella falsa de latón: en el estante de abajo, a 248 cm de la bisagra; se vuelca (o.botella) y se va con la puerta */
   if (th < 1.2) { const d = X.BOTELLA, bx = hx + d * Math.cos(th), bz = z - d * Math.sin(th) - .4, p = PJ(bx, -172, bz), s = PS(bz), sx = Math.max(.15, Math.cos(th)), vu = clamp(o.botella ?? 0) * .5;
     ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(-vu); ctx.scale(sx, 1); const g = ctx.createLinearGradient(-6 * s, 0, 6 * s, 0); g.addColorStop(0, 'rgb(120,88,36)'); g.addColorStop(.35, 'rgb(250,214,120)'); g.addColorStop(.6, 'rgb(196,150,70)'); g.addColorStop(1, 'rgb(96,70,30)'); ctx.fillStyle = g;
     ctx.beginPath(); ctx.moveTo(-6 * s, 0); ctx.lineTo(-6 * s, -22 * s); ctx.quadraticCurveTo(-6 * s, -28 * s, -2 * s, -30 * s); ctx.lineTo(-2 * s, -40 * s); ctx.lineTo(2 * s, -40 * s); ctx.lineTo(2 * s, -30 * s); ctx.quadraticCurveTo(6 * s, -28 * s, 6 * s, -22 * s); ctx.lineTo(6 * s, 0); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(255,250,220,.55)'; ctx.fillRect(-3.6 * s, -24 * s, 1.4 * s, 20 * s); ctx.restore(); }
+    ctx.fillStyle = 'rgba(255,250,220,.55)'; ctx.fillRect(-3.6 * s, -24 * s, 1.4 * s, 20 * s); ctx.restore(); const gb = clamp(o.brillo ?? 0); if (gb > .02) { const q = PJ(bx - 3 * sx, -194, bz); LGF(q[0], q[1], 14 * s, '255,236,170', .7 * gb); } }
 }
 /* si K3 no está: un armario oscuro con su ojo rojo */
 function cieMaqRespaldoAV(t, o) { const X = CIE_AV, a = PJ(X.MAQ[0] - 105, -250, X.MAQ[1] + 30), b = PJ(X.MAQ[0] + 105, 0, X.MAQ[1] + 30), s = PS(X.MAQ[1] + 30); ctx.fillStyle = 'rgb(40,48,46)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
@@ -217,7 +217,7 @@ function cieCamCieAV(P, t, T, R) { const C = cieCamAV, X = CIE_AV, e = sm(P.u), 
     case 'grua': { const h = lerp(40, 222, eio(P.u)); return C(mx + 40, h, 1150, mx, h + 8, mz, 3.9, 0, 0); }
     case 'placa': return M(C(mx, 86, 1330, mx, 86, mz, 11, 0, 0), C(mx, 86, 1340, mx, 86, mz, 12.5, 0, 0));
     case 'ojo': return M(C(mx + 20, 210, 1220, mx, 205, mz, 5.4, 0, -60), C(mx + 18, 210, 1236, mx, 208, mz, 6.0, 0, -60));
-    case 'dos': return M(C(-360, 34, 900, -490, 118, 1340, 2.6, -80, 20), C(-364, 34, 916, -490, 118, 1340, 2.72, -80, 20));
+    case 'dos': return M(C(-650, 40, 900, mx, 125, mz, 2.7, -250, -30), C(-650, 40, 916, mx, 125, mz, 2.8, -250, -30));
     case 'contador': return M(C(mx + 61, 93, 1366, mx + 61, 93, mz, 15, 0, 20), C(mx + 61, 93, 1372, mx + 61, 93, mz, 16.5, 0, 20));
     case 'causa': return M(C(R.x + 70, 38, R.z - 200, R.x, 36, R.z, 7.2, 160, 40), C(R.x + 66, 38, R.z - 196, R.x, 36, R.z, 8.0, 160, 40));
     case 'lagos': return M(C(R.x - 30, 16, R.z - 250, R.x - 60, 80, R.z + 80, 3.4, 260, 20), C(R.x - 30, 16, R.z - 240, R.x - 60, 80, R.z + 80, 3.6, 260, 20));
@@ -226,7 +226,7 @@ function cieCamCieAV(P, t, T, R) { const C = cieCamAV, X = CIE_AV, e = sm(P.u), 
     case 'nadacambie': return M(C(mx, 82, 1320, mx, 82, mz, 12, 0, 0), C(mx, 82, 1350, mx, 82, mz, 19, 0, 0));
     case 'todocambia': return M(C(R.x + 40, 12, R.z - 180, R.x, 42, R.z, 6.6, 120, 60), C(R.x + 40, 12, R.z - 176, R.x, 42, R.z, 7.0, 120, 60));
     case 'noconsta': return M(C(-280, 10, 560, mx, 135, mz, 1.5, -60, -50), C(-290, 10, 600, mx, 135, mz, 1.62, -60, -50));
-    case 'copia3': return M(C(150, 96, 500, X.C3[0], 112, X.C3[1], 4.4, 230, 40), C(162, 96, 520, X.C3[0], 112, X.C3[1], 5.0, 230, 40));
+    case 'copia3': return M(C(250, 52, 520, X.C3[0], 105, X.C3[1], 4.2, 150, -200), C(254, 52, 530, X.C3[0], 105, X.C3[1], 4.5, 150, -200));
     case 'cuec': return M(C(300, 112, 600, X.C3[0], 112, X.C3[1], 10, 40, 90), C(304, 112, 606, X.C3[0], 112, X.C3[1], 10.8, 40, 90));
   }
   return C(0, 120, 300, -200, 120, 1200, 1.4); }
@@ -239,8 +239,8 @@ function sceneCienAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
   SHX = 0; SHY = 0; if (nc > .3 && P.n === 'noconsta') { SHX = Math.sin(t * 61) * 5 * nc * H / 720; SHY = Math.cos(t * 47) * 4 * nc * H / 720; }
   camSet(cieCamCieAV(P, t, T, R)); fill('#05040a');
   const maq = { espejo: esp, bisagra: -1 }; let st = null;
-  const Rm = cienClubAV(t, { maq, asc: ab, rojo, tel: { ring, descolgado: t >= T.descuelga && t < T.cuelga + .1 }, botella: seg(t, T.tira + .1, T.espejo[0] + .05), raya: seg(t, C.lepongo + 2.6, C.lepongo + 3.4), cable: seg(t, C.lepongo + 2.4, C.lepongo + 3.2),
-    items: put_ => { cieRamAV(put_, t, R, { rojo: rojo * (R.x < -300 ? 1 : .4), luz: .85, llama: t >= C.todocambia && t < C.noconsta + .4 ? 1 : .9, calor: t >= C.todocambia && t < C.noconsta ? .8 : 0 }); st = cieC3AV(put_, t, T, rojo * .55 + (t > T.copia3 - .2 ? .25 : 0)); },
+  const Rm = cienClubAV(t, { maq, asc: ab, rojo, tel: { ring, descolgado: t >= T.descuelga && t < T.cuelga + .1 }, botella: seg(t, T.tira + .1, T.espejo[0] + .05), brillo: Math.max(seg(t, C.lepongo + 3.3, C.lepongo + 3.8) * (1 - seg(t, T.espejo[0], T.espejo[0] + .5)), 0), raya: seg(t, C.lepongo + 2.6, C.lepongo + 3.4), cable: seg(t, C.lepongo + 2.4, C.lepongo + 3.2),
+    items: put_ => { cieRamAV(put_, t, R, { rojo: rojo * (R.x < -300 ? 1 : .4), luz: .5, llama: t >= C.todocambia && t < C.noconsta + .4 ? 1 : .9, calor: t >= C.todocambia && t < C.noconsta ? .8 : 0 }); st = cieC3AV(put_, t, T, rojo * .55 + (t > T.copia3 - .2 ? .25 : 0)); },
     fx: tt => cieLuzCieAV(t, T, R, rojo, voz, nc, ab, P) });
   lightsComp(1);
   postFx(t, { tone: [232, 226, 236], vig: .72 });
@@ -256,13 +256,198 @@ function sceneCienAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; 
   SHX = 0; SHY = 0; }
 /* las luces de la planta 100 (después del tinte del Club: no las apaga) */
 function cieLuzCieAV(t, T, R, rojo, voz, nc, ab, P) { const X = CIE_AV, s0 = z => PS(z);
+  /* el agave, en la luz fría del ventanal */ { const g = PJ(X.AGAVE[0], -24, X.AGAVE[1]), sg = s0(X.AGAVE[1]); if (X.AGAVE[1] - CAM.z > 20) LGT(g[0], g[1], 70 * sg, '160,190,230', .16); }
   /* la cabina encendida */ if (ab > .02) { const c = PJ(-165, -100, 800), s = s0(800); LGT(c[0], c[1] + 60 * s, 260 * s, '236,238,226', .5 * ab); }
   /* el farol de Piloto: su luz caliente alrededor de Ramiro (en la mano, delante o a la espalda) */
   if (R.z - CAM.z > 20) { const dir = R.flip ? -1 : 1, fx = R.x + (R.lado === 'detras' ? -dir * 22 : dir * 16), c = PJ(fx, -(R.y + 22), R.z), s = s0(R.z), fl = .9 + .1 * Math.sin(t * 13) + .05 * Math.sin(t * 31), k = t >= AVCIE.todocambia && t < AVCIE.noconsta + .4 ? 1.35 : 1;
-    LGT(c[0], c[1], 170 * s * k, '255,190,110', .34 * fl * k); LGT(c[0], c[1], 60 * s, '150,190,255', .25 * fl); }
+    LGT(c[0], c[1], 120 * s * k, '255,190,110', .2 * fl * k); LGT(c[0], c[1], 40 * s, '150,190,255', .12 * fl); }
   /* EL ROJO: desde el nicho, por el suelo y la pared; el ojo, más vivo que el tinte del Club */
-  if (rojo > .01) { const mx = X.MAQ[0], mz = X.MAQ[1] + 30, n = PJ(mx, -150, mz), s = s0(mz), o = PJ(mx, -231, mz - 1), f = PJ(mx + 40, 0, X.MAQ[1] - 120);
-    LGT(n[0], n[1], 300 * s, '255,40,26', .16 * rojo); LGT(f[0], f[1], 260 * s0(X.MAQ[1] - 120), '255,30,20', .13 * rojo);
+  if (rojo > .01) { const mx = X.MAQ[0], mz = X.MAQ[1] + 30, n = PJ(mx, -150, mz), s = s0(mz), o = PJ(mx, -231, mz - 1), f = PJ(mx + 40, 0, X.MAQ[1] - 120), kz = clamp(2.4 / s, .2, 1);
+    LGT(n[0], n[1], 300 * s, '255,40,26', .16 * rojo * kz); LGT(f[0], f[1], 260 * s0(X.MAQ[1] - 120), '255,30,20', .13 * rojo * kz);
     cieGlowAV(toPx(o)[0], toPx(o)[1], 34 * s * U * (1 + .4 * voz + .7 * nc), '255,70,50', (.22 + .3 * voz + .45 * nc) * clamp(rojo));
     /* el haz rojo hacia Ramiro: le da en la cara */ if (R.z - CAM.z > 20) { const c = PJ(R.x + 6, -(R.y + 36), R.z), sr = s0(R.z); LGT(c[0], c[1], 46 * sr, '255,50,36', .12 * rojo * (R.x < -300 ? 1 : .3)); }
+    /* el rebote rojo por la sala, hasta la mesa de Dirección */ { const q = PJ(120, -150, 1330), sq = s0(1330); LGT(q[0], q[1], 700 * sq, '255,40,30', .09 * rojo * kz); }
     /* «No consta»: la sala entera se tiñe un instante */ cieVeloAV('120,10,8', .12 * nc, 'screen'); } }
+
+/* =====================================================================
+   sceneSolaAV (AVSOL) · REJILLA, SOLA (0:00). Rejilla de lejos, bajo la lluvia, con la Torre encendida: se apaga PLANTA A PLANTA de arriba abajo
+     (torreCaeAV) y, desde la calle, tres mil becarios (y Lina, Dúplex y Botones) ven cómo la oscuridad baja por la fachada hasta el vestíbulo.
+     LA TORRE SE DERRUMBA HACIA DENTRO; en la calle, el polvo y los folios caen como nieve. Botones: «¡Tres mil! ¡Ding!» (su pantallita solo tiene
+     tres cifras: 3 · 000). REJILLA SE APAGA MANZANA A MANZANA (rejillaApagaAV): de lejos; desde una calle, los rótulos, las torres y las farolas,
+     una a una; de lejos otra vez, las últimas. LA GENTE GRIS sale de las oficinas a la calle y mira arriba, bajo la lluvia. LLEGAN LOS SIETES, con
+     los faros en la lluvia, uno detrás de otro, a la marquesina, y se llenan. DEJA DE LLOVER: en el haz de los faros, la lluvia se acaba; Lina baja
+     el paraguas y saca la mano. EL CIELO: por primera vez, estrellas sobre Rejilla, cada una con su campanilla. Los sietes se van. En la marquesina
+     vacía, la última bocina, con la batería: «Parte de cierre. Proyectos: ninguno. Plantilla: ninguna.» «Ciudad: ...no consta.» Chisporrotea y se
+     apaga. La calle, vacía y en silencio, con el cielo encima. Negro.
+   ===================================================================== */
+let CIE_S_AV = null;
+const cieAcelAV = (t0, t1, d0, k, dmin) => { const L = []; for (let t = t0, d = d0; t < t1 - .01; t += d, d = Math.max(dmin, d * k)) L.push(cieR2AV(t)); return L; };
+function cieSolTiemposAV() { if (CIE_S_AV) return CIE_S_AV; const L = AVSOL, G = (k, d) => cieSonAV('AVSOL', k, d), r2 = cieR2AV, par = (v, d) => Array.isArray(v) && v.length > 1 ? [+v[0], +v[1]] : d, lista = (v, d) => (Array.isArray(v) && v.length ? v : d).map(Number);
+  const S = { plantas: lista(G('plantas', null), cieAcelAV(r2(L.torre + .6), r2(L.torre + 7), .5, .9, .16)), derrumbe: par(G('derrumbe', null), [r2(L.torre + 7.3), r2(L.tresmil - .3)]), ding: +G('ding', r2(L.tresmil + .9)),
+    manzanas: lista(G('manzanas', null), cieAcelAV(r2(L.apaga + 1.2), r2(L.gente - .4), 1.25, .955, .75)), puertas: lista(G('puertas', null), [0, 1, 2, 3, 4].map(k => r2(L.gente + .4 + k * 1.3))),
+    sietes: lista(G('sietes', null), [.2, 1.7, 3.2].map(d => r2(L.sietes + d))), lluvia: par(G('lluvia', null), [r2(L.cielo - .4), r2(L.cielo + 4.6)]), acorde: +G('acorde', r2(L.cielo + 3)),
+    estrellas: lista(G('estrellas', null), Array.from({ length: 9 }, (_, k) => r2(L.cielo + 3.2 + k * .52))), apaga: +G('apaga', r2(L.ciudadE + .3)) };
+  S.parar = S.sietes.map(a => r2(a + 1.6)); S.vanse = [r2(S.lluvia[1] - .7), r2(S.lluvia[1] + .2), r2(S.lluvia[1] + 1.1)];
+  return CIE_S_AV = S; }
+const cieLluviaAV = (t, S) => 1 - sm(seg(t, S.lluvia[0], S.lluvia[1]));
+
+/* ---------- el cielo: las nubes bajas mientras llueve (tapan lo de arriba) y, cuando escampa, las estrellas (las nueve que suenan, más vivas) ---------- */
+const CIE_EST_AV = [[.16, .13], [.31, .07], [.44, .21], [.58, .09], [.71, .17], [.86, .06], [.25, .3], [.52, .34], [.8, .29]];
+function cieNubesAV(t, k, hasta = .5) { if (k <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createLinearGradient(0, 0, 0, H * hasta); g.addColorStop(0, `rgba(20,22,32,${.97 * k})`); g.addColorStop(.6, `rgba(26,28,40,${.85 * k})`); g.addColorStop(1, 'rgba(26,28,40,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * hasta);
+  /* los jirones, que corren */ for (let i = 0; i < 7; i++) { const x = ((hsh(i, 41) * 1.4 + t * (.012 + .01 * hsh(i, 42))) % 1.4 - .2) * W, y = H * (.05 + .3 * hsh(i, 43)), r = H * (.18 + .14 * hsh(i, 44)), gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(40,42,56,${.5 * k})`); gr.addColorStop(1, 'rgba(40,42,56,0)'); ctx.fillStyle = gr; ctx.fillRect(x - r, y - r * .5, 2 * r, r); }
+  ctx.restore(); T0(); }
+function cieEstrellasAV(t, S, a, hasta = .45, soloNueve = false) { if (a <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter';
+  if (!soloNueve) for (let i = 0; i < 140; i++) { const x = hsh(i, 51) * W, y = Math.pow(hsh(i, 52), 1.3) * H * hasta, tw = .55 + .45 * Math.sin(t * (1.3 + hsh(i, 53) * 2) + i), s = Math.max(1, H / 720 * (hsh(i, 54) < .15 ? 1.6 : 1)); ctx.fillStyle = `rgba(230,236,255,${a * (.3 + .5 * hsh(i, 55)) * tw})`; ctx.fillRect(x, y, s, s); }
+  /* las nueve que suenan: cada una se enciende en su campanilla, con un destello */
+  CIE_EST_AV.forEach(([fx, fy], k) => { const t0 = S.estrellas[k] ?? 1e9, e = t - t0; if (e < 0) return; const x = fx * W, y = fy * H * (hasta / .45), q = H / 720, fl = Math.exp(-e * 2.5), r = (2.2 + 6 * fl) * q, al = a * (.75 + .25 * Math.sin(t * 2 + k));
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 5); g.addColorStop(0, `rgba(240,246,255,${al})`); g.addColorStop(.25, `rgba(200,220,255,${al * .35})`); g.addColorStop(1, 'rgba(200,220,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - r * 5, y - r * 5, r * 10, r * 10);
+    ctx.strokeStyle = `rgba(240,246,255,${al * (.4 + .6 * fl)})`; ctx.lineWidth = Math.max(1, q); ctx.beginPath(); ctx.moveTo(x - r * 3, y); ctx.lineTo(x + r * 3, y); ctx.moveTo(x, y - r * 3); ctx.lineTo(x, y + r * 3); ctx.stroke();
+    if (e < 1.2) { ctx.strokeStyle = `rgba(220,232,255,${.5 * (1 - e / 1.2) * a})`; ctx.beginPath(); ctx.arc(x, y, (6 + 40 * e) * q, 0, TAU); ctx.stroke(); } });
+  ctx.restore(); T0(); }
+
+/* una vía láctea muy tenue, en diagonal (de una vez, en caché) */
+function cieViaLacteaAV(t, a) { if (a <= .01) return; if (!CIE_X_AV.via || CIE_X_AV.via.width !== Math.round(W / 2)) { const c = mk(Math.round(W / 2), Math.round(H / 2)), g = c.getContext('2d'), r = mulberry32(4242), w = c.width, h = c.height;
+    g.save(); g.translate(w * .5, h * .25); g.rotate(-.42); for (let i = 0; i < 26; i++) { const x = (r() - .5) * w * 1.3, y = (r() - .5) * h * .1, rr = h * (.08 + .14 * r()), gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(150,170,230,.09)'); gr.addColorStop(1, 'rgba(150,170,230,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); }
+    for (let i = 0; i < 900; i++) { const x = (r() - .5) * w * 1.3, y = (r() + r() + r() - 1.5) * h * .06; g.fillStyle = `rgba(230,236,255,${.15 + .5 * r()})`; g.fillRect(x, y, 1, 1); } g.restore();
+    /* solo en lo alto del cielo: se desvanece antes de llegar a los edificios */ g.globalCompositeOperation = 'destination-in'; const m = g.createLinearGradient(0, 0, 0, h * .42); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.6, 'rgba(0,0,0,.7)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, w, h); CIE_X_AV.via = c; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp(a); ctx.drawImage(CIE_X_AV.via, 0, 0, W, H); ctx.restore(); T0(); }
+/* ---------- el polvo del derrumbe y los folios que caen como nieve (en pantalla) ---------- */
+function ciePolvoAV(t, t0, a = 1, base = .8) { const e = t - t0; if (e < 0 || a <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = 0; i < 14; i++) { const x = (hsh(i, 61) * 1.3 - .15) * W + Math.sin(t * .2 + i) * W * .03 + (hsh(i, 62) - .5) * e * W * .03, y = H * (base - .45 * hsh(i, 63)) - e * H * .01, r = H * (.25 + .3 * hsh(i, 64)) * (1 + e * .08), g = ctx.createRadialGradient(x, y, 0, x, y, r), al = a * .35 * clamp(e / 1.2) * clamp(1.4 - e * .07);
+    g.addColorStop(0, `rgba(130,128,128,${al})`); g.addColorStop(.6, `rgba(110,108,110,${al * .5})`); g.addColorStop(1, 'rgba(110,108,110,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  ctx.restore(); T0(); }
+function cieFoliosAV(t, t0, n = 60, a = 1) { const e = t - t0; if (e < 0 || a <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const q = H / 720;
+  for (let i = 0; i < n; i++) { const per = 5 + 4 * hsh(i, 71), u = ((e / per + hsh(i, 72)) % 1), x = hsh(i, 73) * W * 1.1 - W * .05 + Math.sin(e * (1 + hsh(i, 74)) + i) * 30 * q, y = -H * .1 + u * H * 1.2, rot = e * (1.5 + 2 * hsh(i, 75)) + i, w = (6 + 8 * hsh(i, 76)) * q * (hsh(i, 77) < .3 ? 1.6 : 1);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(rot) * .9); ctx.scale(1, .3 + .7 * Math.abs(Math.cos(rot))); ctx.globalAlpha = a * clamp(e / .8) * (.55 + .45 * hsh(i, 78)); ctx.fillStyle = 'rgb(226,226,220)'; ctx.fillRect(-w / 2, -w * .65, w, w * 1.3); ctx.fillStyle = 'rgba(90,90,100,.6)'; for (let l = 0; l < 3; l++) ctx.fillRect(-w * .35, -w * .4 + l * w * .3, w * .7, Math.max(1, .6 * q)); ctx.restore(); }
+  ctx.restore(); T0(); }
+
+/* ---------- LA CALLE DE LA TORRE (la de F2, sngCalleAV), con los tres mil delante; la fachada se apaga de arriba abajo ---------- */
+function cieCalleTorreAV(t, S, o = {}) { const conF2 = typeof sngCalleAV === 'function' && typeof SNG_AV !== 'undefined';
+  const items = put_ => { if (typeof becariosDN === 'function') becariosDN(put_, t, { filas: [{ x0: -1700, x1: 1700, z: 1060, n: 46, capas: 3, dcapa: [23, 0, -60], jit: 18 }, { x0: -1400, x1: 1400, z: 760, n: 34, capas: 2, dcapa: [31, 0, -70], jit: 22 }, { x0: -1100, x1: 1100, z: 470, n: 22, capas: 2, dcapa: [27, 0, -80], jit: 26 }, ...(o.delante ? [{ x0: -420, x1: 380, z: o.delante, n: 7, capas: 1, jit: 20 }] : [])],
+      estado: o.estado ?? 'miran+sorpresa', mira: [0, 1700], semilla: 7, vida: .2, lote: true });
+    if (conF2) put_(SNG_AV.C.ZF - 2, () => cieFachadaOscuraAV(t, S));
+    if (o.items) o.items(put_, t); };
+  if (conF2) sngCalleAV(t, { items, fx: () => { const P = S.plantas, e8 = P[P.length - 1] ?? 1e9; if (t >= e8) cieVeloAV('60,64,84', .3 * clamp((t - e8) / .5), 'multiply'); if (o.fx) o.fx(t); } });
+  else { fill('#141824'); if (typeof torreCaeAV === 'function') torreCaeAV(t, { k: 2.4, tx: .5 }); }
+  return conF2; }
+/* la oscuridad que baja por la fachada (las últimas franjas de plantas de torreCaeAV son las de abajo, las que se ven desde la calle) */
+function cieFachadaOscuraAV(t, S) { const P = S.plantas, n = P.length, E = j => P[Math.max(0, n - 9 + j)] ?? 1e9, C = SNG_AV.C, z = C.ZF - 1.5; let j = -1; while (j < 8 && t >= E(j + 1)) j++;
+  /* lo de arriba de la fachada ya está a oscuras; cada franja, una planta (340 cm); la novena, el vestíbulo y las letras */
+  const lv = j < 0 ? 3200 : j < 8 ? 3000 - 340 * j : -40, parp = j >= 0 && t < E(j) + .1 ? .55 : 1, Q = poly3([[C.X0, -6000, z], [C.X1, -6000, z], [C.X1, -lv, z], [C.X0, -lv, z]]); if (!Q) return;
+  ctx.save(); ctx.fillStyle = `rgba(8,10,16,${.94 * parp})`; ctx.fill(Q); ctx.restore(); }
+
+/* ---------- LAS CALLES DE REJILLA (drawRJ, de «Sin sustos»): la que se apaga, la de la gente gris, la de los sietes y la marquesina ---------- */
+const CIE_RJ_AV = { MQ: [-600, 600], PUERTA_X: -480, BUS_Z: 820, BUS_DX: 1250, SALEN: [-1500, -950, -300, 350, 900] };
+const cieBusLAV = () => typeof SSX !== 'undefined' && SSX.busR ? SSX.busR.L : 1100;
+/* dónde está cada siete en t: { x (centro), v, puerta, luces, dentro } */
+function cieBusAV(t, S, k) { const L = cieBusLAV(), xs = CIE_RJ_AV.PUERTA_X - L / 2 + 87 - k * CIE_RJ_AV.BUS_DX, ta = S.sietes[k] - .3, tp = S.parar[k], tv = S.vanse[k], u = seg(t, ta, tp);
+  if (t < ta) return null; let x = xs - 2400 * (1 - u) * (1 - u), v = u < 1 ? 2400 * 2 * (1 - u) / Math.max(.1, tp - ta) : 0; if (t > tv) { const e = t - tv; x = xs + 420 * e * e + 160 * e; v = 840 * e + 160; }
+  const pu = sm(seg(t, tp + .25, tp + .75)) * (1 - sm(seg(t, tv - .7, tv - .2))), lleno = clamp((t - (tp + .8)) / 4.5); return { x, v, puerta: pu, luces: 1, dentro: .45 + .55 * lleno, lleno, z: CIE_RJ_AV.BUS_Z }; }
+/* la calle: o.pw (las luces de la ciudad: 1…0), o.off(i) (el apagón en cadena), o.lluvia (0…1), o.cielo (0…1: las estrellas), o.items, o.fx */
+function cieCalleRJAV(t, S, o = {}) { if (typeof drawRJ !== 'function') { fill('#10131c'); return false; }
+  const ll = clamp(o.lluvia ?? 1), ci = clamp(o.cielo ?? 0);
+  drawRJ(t, { night: 1, power: o.pw ?? 0, off: o.off, wet: .85, rain: ll, cars: false, walkers: false, bill2: 'no', litP: o.litP, items: (put_, tt) => { if (o.items) o.items(put_, tt); },
+    fx0: () => { cieNubesAV(t, (o.pw ?? 0) > .5 ? .3 * ll : Math.max(ll, 1 - ci), .55); cieEstrellasAV(t, S, ci, o.hastaCielo ?? .14, true); }, fx: () => { if (o.fx) o.fx(t); } });
+  if (ll > .02 && typeof lluviaTN === 'function') lluviaTN(t, ll * 1.1, { viento: .16, a: .85 });
+  return true; }
+/* los sietes en la calle (y la gente que sube) */
+function cieSietesAV(put_, t, S, o = {}) { const L = cieBusLAV();
+  for (let k = 0; k < 3; k++) { const B = cieBusAV(t, S, k); if (!B) continue; if (typeof ssBus === 'function') put_(B.z, () => { ssBus(t, B.x, B.z, { dir: 1, door: B.puerta, v: B.v, lights: B.luces, inside: B.dentro, night: true });
+      /* las cabezas en las ventanillas: se van llenando */ const n = Math.round(8 * B.lleno); for (let j = 0; j < n; j++) { const xx = B.x - L / 2 + 140 + j * 118 + 30, p = PJ(xx, -232, B.z - 1.5), s = PS(B.z); ctx.fillStyle = 'rgba(40,34,30,.85)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 13 * s, 15 * s, 0, 0, TAU); ctx.fill(); ctx.fillRect(p[0] - 18 * s, p[1] + 10 * s, 36 * s, 30 * s); } }); }
+  /* la gente sube: una fila hacia cada puerta, desde la acera */
+  if (o.suben !== false && typeof becariosDN === 'function') for (let k = 0; k < 3; k++) { const B = cieBusAV(t, S, k), xd = CIE_RJ_AV.PUERTA_X - k * CIE_RJ_AV.BUS_DX; if (B && t > S.vanse[k] - .7) continue;
+    becariosDN(put_, t, { camino: { pts: [[xd - 70, 660], [xd, 660], [xd, 800]], n: 16, paso: 44, vel: 150, t0: S.parar[k] + .7, d0: 70, fin: 'desaparece' }, estado: b => b.anda ? 'andan' : 'miran', mira: [xd], semilla: 30 + k, lote: false }); } }
+/* la marquesina vacía con la última bocina */
+function cieMarquesinaAV(put_, t, S, o = {}) { const M = CIE_RJ_AV.MQ; let R = null; put_(M[1] + 30, () => { if (typeof bocinaMarquesinaAV === 'function') R = bocinaMarquesinaAV(t, M[0], 0, M[1], { luz: 0, marca: o.marca ?? true, k: 1 }); });
+  /* las últimas gotas del techo de la marquesina */ if (o.gotas) put_(M[1] - 25, () => { for (let i = 0; i < 7; i++) { const per = .9 + hsh(i, 81) * 1.4, ph = (t / per + hsh(i, 82)) % 1, xx = M[0] - 150 + i * 46 + hsh(i, 83) * 20, yy = 236 * (1 - ph * ph), z = M[1] - 20; if (hsh(Math.floor(t / per + hsh(i, 82)) + i * 13, 84) > o.gotas) continue; const p = PJ(xx, -yy, z), s = PS(z); ctx.fillStyle = 'rgba(214,228,250,.85)'; ctx.fillRect(p[0] - .7 * s, p[1] - 5 * s, 1.4 * s, 6 * s); } });
+  return () => R; }
+
+/* ---------- los planos de Rejilla, sola ---------- */
+let CIE_PS_AV = null;
+function ciePlanosSolAV(S) { if (CIE_PS_AV) return CIE_PS_AV; const L = AVSOL;
+  return CIE_PS_AV = [[L.A - .2, 'lejos'], [L.A + 4.45, 'calle'], [S.derrumbe[0] - .1, 'cae'], [L.tresmil - 1.15, 'botones'], [L.apaga + .1, 'apaga'], [L.apaga + 6.1, 'neon'], [L.apaga + 9.4, 'ultimas'],
+    [L.gente, 'gente'], [L.gente + 4.2, 'miran'], [L.sietes, 'sietes'], [L.cielo - .2, 'para'], [S.acorde - .1, 'cielo'], [L.marquesina, 'marquesina'], [L.cierre - .1, 'bocina'], [L.ciudad - .1, 'ciudad'], [L.vacia, 'vacia']]; }
+
+function sceneSolaAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const L = AVSOL, S = cieSolTiemposAV(), P = ciePlanoAV(ciePlanosSolAV(S), t, L.END), e = sm(P.u), ll = cieLluviaAV(t, S), C = cieCamAV, M = (A, B) => cieMezAV(A, B, e);
+  const cielo = sm(seg(t, S.acorde - .8, S.estrellas[8] + .6)); SHX = 0; SHY = 0; let tono = [214, 220, 240];
+  try {
+  switch (P.n) {
+    /* ---------- LA TORRE, DE LEJOS: planta a planta ---------- */
+    case 'lejos': case 'cae': { fill('#0c0e16'); const R = typeof torreCaeAV === 'function' ? torreCaeAV(t, { k: P.n === 'lejos' ? lerp(1.0, 1.1, e) : lerp(1.06, 1.0, e), lluvia: ll }) : null;
+      if (R && R.sacude) { SHX = Math.sin(t * 53) * R.sacude * .6 * H / 720; SHY = Math.cos(t * 41) * R.sacude * .5 * H / 720; }
+      if (P.n === 'cae') cieFoliosAV(t, S.derrumbe[0] + 1.2, 40, .8);
+      if (typeof lluviaTN === 'function') lluviaTN(t, ll, { viento: .2, a: .7 }); tono = [206, 212, 236]; break; }
+    /* ---------- DESDE LA CALLE: los tres mil miran arriba; la oscuridad baja por la fachada ---------- */
+    case 'calle': { camSet(M(C(-60, 22, -160, 0, 900, 1700, .36, 0, -40), C(-60, 22, -130, 0, 860, 1700, .37, 0, -30)));
+      cieCalleTorreAV(t, S, { delante: 60, items: put_ => cieTresAV(put_, t, S, 'calle') });
+      if (typeof lluviaTN === 'function') lluviaTN(t, ll * 1.1, { viento: .14, a: .85 }); tono = [206, 216, 240]; break; }
+    /* ---------- BOTONES: «¡Tres mil! ¡Ding!», entre el polvo y los folios ---------- */
+    case 'botones': { camSet(M(C(80, 80, 60, 160, 80, 380, 3.6, -330, 60), C(84, 80, 76, 160, 80, 380, 3.8, -330, 60)));
+      cieCalleTorreAV(t, S, { estado: t > L.tresmil + .5 ? 'alegres+vida' : 'miran+sorpresa', items: put_ => cieTresAV(put_, t, S, 'botones') });
+      ciePolvoAV(t, S.derrumbe[0] + 1, .55, .45); cieFoliosAV(t, S.derrumbe[0] + 1, 70, 1);
+      if (typeof lluviaTN === 'function') lluviaTN(t, ll, { viento: .14, a: .7 }); tono = [210, 212, 228]; break; }
+    /* ---------- REJILLA SE APAGA, MANZANA A MANZANA ---------- */
+    case 'apaga': case 'ultimas': { fill('#0b0d14'); if (typeof rejillaApagaAV === 'function') rejillaApagaAV(t, { k: P.n === 'apaga' ? lerp(1.0, 1.08, e) : lerp(1.18, 1.1, e), pan: P.n === 'apaga' ? 0 : lerp(.35, .2, e), torre: 'polvo', lluvia: ll });
+      if (typeof lluviaTN === 'function') lluviaTN(t, ll * .9, { viento: .2, a: .6 }); tono = [206, 212, 236]; break; }
+    case 'neon': { camSet(M(C(-200, 160, -900, 200, 500, 1300, .55, 0, -120), C(-160, 160, -880, 200, 500, 1300, .58, 0, -120)));
+      const mz = S.manzanas, a = mz[5] ?? L.apaga + 6.9, b = mz[6] ?? L.apaga + 7.9, c = mz[7] ?? L.apaga + 8.9, off = i => i < 9 ? 1 : i < 12 ? (t >= a ? 1 : 0) : i < 16 ? (t >= b ? 1 : 0) : (t >= c ? 1 : 0);
+      const pw = t >= c ? 0 : 1, par = [a, b, c].some(q => t >= q && t < q + .14) ? 1 : 0; cieCalleRJAV(t, S, { pw, off, lluvia: ll });
+      if (par) cieVeloAV('200,214,255', .07, 'screen'); tono = [206, 212, 236]; break; }
+    /* ---------- LA GENTE GRIS: sale a la calle y mira arriba ---------- */
+    case 'gente': case 'miran': { const ancho = P.n === 'gente';
+      camSet(ancho ? M(C(-420, 50, 260, -300, 130, 1250, 1.25, 0, 20), C(-420, 50, 280, -300, 130, 1250, 1.32, 0, 20)) : M(C(-250, 40, 260, -300, 70, 1150, 2.6, 0, 60), C(-250, 40, 280, -300, 70, 1150, 2.75, 0, 60)));
+      cieCalleRJAV(t, S, { pw: 0, off: () => 1, lluvia: ll, items: put_ => cieGrisesAV(put_, t, S, false, !ancho) }); tono = [200, 208, 234]; break; }
+    /* ---------- LOS SIETES ---------- */
+    case 'sietes': { camSet(M(C(-520, 90, -380, -800, 150, 820, 1.05, 0, 20), C(-560, 90, -340, -800, 150, 820, 1.12, 0, 20)));
+      cieCalleRJAV(t, S, { pw: 0, off: () => 1, lluvia: ll, items: put_ => { cieSietesAV(put_, t, S); cieMarquesinaAV(put_, t, S, { marca: false }); cieGrisesAV(put_, t, S, true); } }); tono = [206, 210, 230]; break; }
+    /* ---------- DEJA DE LLOVER: en el haz de los faros; Lina baja el paraguas ---------- */
+    case 'para': { camSet(M(C(-430, 60, 330, -470, 62, 600, 4.6, -260, 60), C(-430, 60, 340, -470, 62, 600, 4.9, -260, 60)));
+      cieCalleRJAV(t, S, { pw: 0, off: () => 1, lluvia: ll, cielo: cielo * .6, items: put_ => { cieSietesAV(put_, t, S); cieMarquesinaAV(put_, t, S, { marca: false }); cieLinaAV(put_, t, S); } });
+      cieHazAV(t, S, ll); tono = [212, 214, 234]; break; }
+    /* ---------- EL CIELO ---------- */
+    case 'cielo': { fill('#070912'); if (typeof rejillaApagaAV === 'function') rejillaApagaAV(t, { k: lerp(1.0, 1.05, e), pan: .1, torre: 'polvo', lluvia: ll, estrellas: cielo });
+      cieEstrellasAV(t, S, cielo * .5, .5); cieViaLacteaAV(t, cielo * .8); tono = [220, 224, 246]; break; }
+    /* ---------- LA MARQUESINA VACÍA Y LA ÚLTIMA BOCINA ---------- */
+    case 'marquesina': case 'bocina': case 'ciudad': case 'vacia': { const Mq = CIE_RJ_AV.MQ, h = [Mq[0] - 70, 212, Mq[1] - 6];
+      const cams = { marquesina: M(C(-260, 110, -520, Mq[0], 140, Mq[1], 1.45, 120, 40), C(-280, 110, -480, Mq[0], 140, Mq[1], 1.55, 120, 40)),
+        bocina: M(C(h[0] + 90, 190, h[2] - 260, h[0], 175, h[2], 4.2, 260, 60), C(h[0] + 88, 190, h[2] - 250, h[0], 175, h[2], 4.5, 260, 60)),
+        ciudad: M(C(h[0] + 40, 208, h[2] - 130, h[0], 210, h[2], 10, 140, -40), C(h[0] + 36, 208, h[2] - 124, h[0], 210, h[2], 11.5, 140, -40)),
+        vacia: cieMezAV(C(-280, 110, -480, Mq[0], 140, Mq[1], 1.55, 120, 40), C(-340, 260, -1100, -600, 1500, 1300, .3, 60, 60), eio(P.u)) };
+      camSet(cams[P.n]); let Rb = null;
+      cieCalleRJAV(t, S, { pw: 0, off: () => 1, lluvia: ll, cielo, items: put_ => { if (P.n === 'marquesina') cieSietesAV(put_, t, S, { suben: false }); Rb = cieMarquesinaAV(put_, t, S, { gotas: clamp(1 - (t - S.lluvia[1]) / 6) * .7 }); },
+        fx: () => { cieVeloAV('34,40,70', .16 * cielo, 'screen'); } });
+      const r = Rb && Rb(); if (r && r.boca && r.boca[2] - CAM.z > 15) { const y = toPx(PJ(r.boca[0], -r.boca[1], r.boca[2]))[1]; POS.megafonia = y > 0 && y < H ? y : H; } else POS.megafonia = H;
+      tono = [214, 218, 240]; break; }
+  }
+  } finally { SHX = 0; SHY = 0; T0(); }
+  postFx(t, { tone: tono, vig: .66 });
+  /* entra del negro (la cúpula acaba en negro) y acaba en negro, en silencio */
+  fadeTo('#000', 1 - seg(t, L.A, L.A + .6)); fadeTo('#000', seg(t, L.END - 2.2, L.END - .1)); }
+
+/* ---------- los tres mil, y Lina, Dúplex y Botones delante (calle de la Torre) ---------- */
+function cieTresAV(put_, t, S, plano) { const L = AVSOL, B = plano === 'botones' ? [160, 380] : [-60, 300];
+  /* Botones: «¡Tres mil! ¡Ding!» (tres cifras: 3 · 000); los brazos arriba en el Ding */
+  const ding = t >= S.ding - .05, habla = t >= L.tresmil && t < L.tresmilE, disp = ding ? (Math.floor((t - S.ding) * 3) % 2 ? '000' : '3') : habla ? (Math.floor(t * 6) % 2 ? '3' : '000') : t > S.derrumbe[0] ? 'v' : '^';
+  if (typeof vecTP === 'function') vecTP(put_, t, 'botones', { disp, happy: ding || habla, wide: !ding && !habla && t > S.derrumbe[0], arms: ding ? 'up' : undefined, lit: ding ? 'all' : undefined }, B[0], B[1], { flip: plano === 'botones', who: 'botones' });
+  POS.botones = toPx(PJ(B[0], -112, B[1]))[1];
+  if (plano === 'calle') { if (typeof vecTP === 'function') { vecTP(put_, t, 'linaI', { wide: true }, B[0] - 150, B[1] + 40, { flip: false, who: 'linaI' }); vecTP(put_, t, 'duplex', {}, B[0] + 170, B[1] + 60, { flip: true, who: 'duplex' }); }
+    put_(B[1] + 39, () => { if (typeof paraguasLinaCB === 'function') paraguasLinaCB(B[0] - 144, 30, B[1] + 39, .78); }); } }
+/* la gente gris que sale de las oficinas (en fila desde cada portal) y se queda en la calle mirando arriba, bajo la lluvia */
+function cieGrisesAV(put_, t, S, lejos, corrillo = true) { if (typeof becariosDN !== 'function') return; const X = CIE_RJ_AV.SALEN;
+  /* cada portal que se abre: un rectángulo de luz gris de la escalera, y su luz en la acera */
+  X.forEach((x, k) => { const t0 = S.puertas[k] ?? AVSOL.gente + k, a = sm(seg(t, t0 - .15, t0 + .25)) * (1 - .5 * sm(seg(t, t0 + 4, t0 + 7))); if (a <= .01) return;
+    put_(1297, () => { const P = poly3([[x - 42, -205, 1297], [x + 42, -205, 1297], [x + 42, 0, 1297], [x - 42, 0, 1297]]); if (!P) return; ctx.fillStyle = `rgba(150,156,170,${.55 * a})`; ctx.fill(P); const c = PJ(x, -80, 1290), s = PS(1290); LGT(c[0], c[1], 260 * s, '170,180,205', .3 * a); LGT(c[0], c[1] + 80 * s, 200 * s, '170,180,205', .2 * a); }); });
+  X.forEach((x, k) => { const t0 = S.puertas[k] ?? AVSOL.gente + k; becariosDN(put_, t, { camino: { pts: [[x, 1296], [x - 20, 1150], [x + 240 * (k % 2 ? -1 : 1), 1010]], n: 7, paso: 52, vel: 95, t0, d0: -20, fin: 'cola' }, estado: b => b.anda ? 'andan' : 'miran+sorpresa', semilla: 50 + k, lote: !!lejos }); });
+  /* y los que ya estaban fuera: un corrillo en la acera de delante, con la cabeza arriba */
+  if (corrillo) becariosDN(put_, t, { filas: [{ x0: -900, x1: 300, z: 560, n: 12, capas: 2, dcapa: [30, 0, 50], jit: 30 }], estado: lejos ? 'miran' : 'miran+sorpresa', mira: [-300, 1300], semilla: 61, lote: !!lejos }); }
+/* Lina con su paraguas rosa en la marquesina: cuando escampa, lo baja y saca la mano */
+function cieLinaAV(put_, t, S) { const x = -470, z = 600, baja = sm(seg(t, S.lluvia[0] + 1.7, S.lluvia[0] + 2.7)), mira = t > S.lluvia[0] + 2.4;
+  if (typeof vecTP === 'function') vecTP(put_, t, 'linaI', { wide: mira, happy: t > S.acorde - .6 }, x, z, { flip: false, who: 'linaI' });
+  if (baja < .98) put_(z - 1.5, () => { if (typeof paraguasLinaCB === 'function') paraguasLinaCB(x - 6, 30 - 40 * baja, z - 1.5, .78); });
+  POS.linaI = toPx(PJ(x, -66, z))[1]; }
+/* el haz de los faros del primer siete, con la lluvia dentro (que se acaba) */
+function cieHazAV(t, S, ll) { const B = cieBusAV(t, S, 0); if (!B) return; const L = cieBusLAV(), fx = B.x + L / 2 - 8, z = B.z - 2, a = PJ(fx, -103, z), s = PS(z); if (z - CAM.z < 20) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const len = 900 * s, g = ctx.createLinearGradient(a[0], a[1], a[0] + len, a[1]); g.addColorStop(0, 'rgba(255,240,200,.32)'); g.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(a[0], a[1] - 8 * s); ctx.lineTo(a[0] + len, a[1] - 160 * s); ctx.lineTo(a[0] + len, a[1] + 120 * s); ctx.lineTo(a[0], a[1] + 8 * s); ctx.closePath(); ctx.fill();
+  ctx.clip(); ctx.strokeStyle = 'rgba(255,246,220,.75)'; ctx.lineWidth = Math.max(1, 1.2 * s * U); ctx.beginPath(); const n = Math.round(90 * ll); for (let i = 0; i < n; i++) { const x = a[0] + hsh(i, 91) * len, y = a[1] - 170 * s + ((t * 900 + hsh(i, 92) * 700) % 330) * s; ctx.moveTo(x, y); ctx.lineTo(x - 3 * s, y + 22 * s); } ctx.stroke();
+  /* las últimas gotas, sueltas, que se ven caer */ if (ll < .3 && ll > 0) for (let i = 0; i < 4; i++) { const ph = (t * .9 + i * .27) % 1, x = a[0] + (.15 + .2 * i) * len, y = a[1] - 170 * s + ph * 300 * s; ctx.fillStyle = `rgba(255,246,220,${.8 * (1 - ll / .3)})`; ctx.fillRect(x, y, 1.6 * s * U, 10 * s); }
+  ctx.restore(); T0(); }
