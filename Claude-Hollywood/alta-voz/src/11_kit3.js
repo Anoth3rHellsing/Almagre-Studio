@@ -40,9 +40,16 @@
          la puerta de la caseta) · o.grietas ([t…]: cada golpe contra el cristal deja una estrella en el panel que acabará roto) · o.cruje (t0:
          el depósito se abomba y se le escapan chorritos por las juntas, antes de reventar) · o.items(put_, t) · o.fx(t).
        CON LA MÚSICA: cupulaSonAV(t) da { pct, grietas, roto, llama, estalla, cruje, deposito } desde SON_AV.AVCUP (C3): cupulaAV(t, { ...cupulaSonAV(t), … }).
+       EL SITIO (KT_CUP_AV, cm; la cámara mira hacia +z): la cúpula en [0, 900], radio 560 (z 340…1460), alto 470; el escáner en (0, 960) sobre sus
+       barriles; la consola en (−320, 690); la caseta de la escalera en x −470…−300, z 1200…1300 (su puerta mira a −z); la línea de tinta empieza en
+       (−150, 560) (donde cae el farol: R.inicio); el panel roto, a +x (R.roto por dentro, R.rotoFuera por fuera); el depósito en (1060, 1060), con el
+       agua a 294 cm (R.deposito) y la escalerilla por el lado de la cúpula; la ola va hacia +x y se va por el borde (x 1500). Para un plano DE DENTRO, la
+       cámara tiene que estar dentro: a menos de ~500 cm del centro y por debajo de la cúpula (p. ej. cEnc(0, 960, 1.5, −120, 40, 450, −110)); pegada al
+       cristal por fuera, el vidrio vela la imagen (a propósito).
        Devuelve { centro, radio, alto, dentro, escaner, consola, pantalla, barriles, lineas, inicio (donde empieza la línea: donde cae el farol),
          frente (la punta del fuego, o null), cima (lo más alto del fuego), roto (el hueco: [x, 0, z] por dentro), rotoFuera, deposito (la
          superficie del agua: [x, y, z]), ola ({ x, y, z, u } o null), puerta, sacude (px de temblor sugeridos), pct }.
+   · cupulaSonAV(t): las opciones de la cúpula en cada instante según SON_AV.AVCUP (arriba).
    · copiaCalorAV(put_, t, x, z, o): LA COPIA PLASTIFICADA CERCA DEL FUEGO. o.calor (0…1): se le levantan las esquinas (las de arriba primero,
        se ven por detrás, lechosas), el plástico se ondula, le salen ampollas y la cara impresa se tuerce; el aire tiembla encima.
        o.agua (t0: cae al agua: ¡PLAF!, un soplo de vapor y se queda flotando, plana e intacta; o.aguaY: la altura del agua) · o.flip (true:
@@ -282,7 +289,7 @@ function maquinaVozAV(t, x, y, z, o = {}) { const K = KT_MAQ_AV, k = o.k ?? 1, s
     if (glow > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gg = ctx.createRadialGradient(b[0], b[1] - hv * .45, 0, b[0], b[1] - hv * .45, wv * 1.1); gg.addColorStop(0, `rgba(255,190,110,${.95 * glow})`); gg.addColorStop(.4, `rgba(255,120,40,${.6 * glow})`); gg.addColorStop(1, 'rgba(255,90,20,0)'); ctx.fillStyle = gg; ctx.fillRect(b[0] - wv * 1.1, b[1] - hv * 1.1, wv * 2.2, hv * 1.3); ctx.restore(); const pw = PJ(R.placa[0], -R.placa[1], zf); LGT(b[0], b[1] - hv * .5, 40 * s, '255,140,60', .18 * glow); }
     ctx.strokeStyle = 'rgba(210,220,230,.55)'; ctx.lineWidth = Math.max(.5 / U, .3 * s); ctx.beginPath(); if (rota) { ctx.moveTo(b[0] - wv / 2, b[1] - 2 * s); ctx.lineTo(b[0] - wv / 2, b[1] - hv * .55); ctx.lineTo(b[0] - wv * .2, b[1] - hv * .7); ctx.lineTo(b[0], b[1] - hv * .5); ctx.lineTo(b[0] + wv * .25, b[1] - hv * .75); ctx.lineTo(b[0] + wv / 2, b[1] - hv * .6); ctx.lineTo(b[0] + wv / 2, b[1] - 2 * s); }
     else { ctx.moveTo(b[0] - wv / 2, b[1] - 2 * s); ctx.lineTo(b[0] - wv / 2, b[1] - hv + wv / 2); ctx.arc(b[0], b[1] - hv + wv / 2, wv / 2, PI, TAU); ctx.lineTo(b[0] + wv / 2, b[1] - 2 * s); } ctx.stroke();
-    if (fl > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,250,230,${fl})`; ctx.beginPath(); ctx.arc(b[0], b[1] - hv * .6, 12 * s * fl, 0, TAU); ctx.fill(); ctx.restore(); } }
+    if (fl > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const c = [b[0], b[1] - hv * .6], rf = 9 * s * fl, gf = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], rf); gf.addColorStop(0, `rgba(255,250,230,${.9 * fl})`); gf.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = gf; ctx.fillRect(c[0] - rf, c[1] - rf, 2 * rf, 2 * rf); ctx.restore(); } }
   /* la malla delante de las válvulas */ { const a = L(18, 69.4), b = L(192, 47.2); ctx.strokeStyle = 'rgba(150,150,156,.35)'; ctx.lineWidth = Math.max(.5 / U, .22 * s); ctx.beginPath(); for (let xx = a[0]; xx < b[0]; xx += 2.4 * s) { ctx.moveTo(xx, a[1]); ctx.lineTo(xx, b[1]); } for (let yy = a[1]; yy < b[1]; yy += 2.4 * s) { ctx.moveTo(a[0], yy); ctx.lineTo(b[0], yy); } ctx.stroke(); }
   /* 9 · la rejilla del altavoz: las lamas tiemblan con cada sílaba y detrás se enciende una luz fría */
   { const a = L(18, 42), b = L(192, 10); if (v > .02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 90 * s); gr.addColorStop(0, `rgba(170,210,255,${.4 * v})`); gr.addColorStop(1, 'rgba(170,210,255,0)'); ctx.fillStyle = gr; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore(); }

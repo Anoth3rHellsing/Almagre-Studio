@@ -175,8 +175,8 @@ Object.assign(SON_AV, (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t
   pon('zumbido', { vestibuloS: .002, atrio: .0015, cien3: .0018, cienArde: .001 });
   pon('motor3', { siete3: .012 }); pon('escaner3', {}); pon('cinta3', {}); pon('cintaSiseo3', {}); pon('fuego3', {}); pon('llamas3', {}); pon('cascada3', { fachada: .014 });
   Object.assign(ECO_AV, { vestibuloS: .1, atrio: .14, atrioLluvia: .12 });
-  Object.assign(AGACHE_AV, { barNoche: .4, siete3: .2, calleTorre: .34, vestibuloS: .3, atrio: .17, atrioLluvia: .22, ascensor3: .4, cien3: .38, cupula: .3, tejadoFuera: .3, tejadoFuego: .34, cienArde: .42, fachada: .3, granSifon: .36, calleSola: .36, vacia: .4 });
-  Object.assign(CAPA_AV, { bar3: .8, conde3: .8, marcha3: .55, lina3: .9, lina3b: .9, firma: .8, thriller: .85, lenta: .9, rodean: .9, blas: .9, mayor3: .7, bossa3: .75, muzak: .55, dron3: 1, cien3: .9,
+  Object.assign(AGACHE_AV, { barNoche: .4, siete3: .2, calleTorre: .34, vestibuloS: .3, atrio: .17, atrioLluvia: .17, ascensor3: .4, cien3: .38, cupula: .3, tejadoFuera: .3, tejadoFuego: .34, cienArde: .42, fachada: .3, granSifon: .36, calleSola: .36, vacia: .4 });
+  Object.assign(CAPA_AV, { bar3: .8, conde3: .8, marcha3: .55, lina3: .9, lina3b: .9, firma: .8, thriller: .85, lenta: .9, rodean: .9, blas: .9, mayor3: .7, bossa3: .7, muzak: .55, dron3: 1, cien3: .9,
     gorda3: .7, milgrados: .75, chispas3: .8, surf3: .75, conde4: .8, hilo3: 1, ciudad: .9, estrellas: .9 }); })();
 /* ===================================================================== LOS DATOS (la melodía no se toca) ===================================================================== */
 /* «HILO MUSICAL DE LA PLANTA 99» (Monsieur Botones): archivos-agua/src/72_musica.js:707 (JEFE_TEMAS.botones, la A, fa mayor), a doble tiempo (208) y, en el
