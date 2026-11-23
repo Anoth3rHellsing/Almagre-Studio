@@ -159,3 +159,125 @@ Los tiempos: `AVBOV` (540,5–580,6), `AVVOZ` (580,6–662,0), `AVEXP` (662,0–
   - El salto al farol (`pilotoFarolAV`) y la tapa de la Tetera.
   - Teo: «Calor, Lagos. El plástico no lo aguanta.» Y la Copia, en la puerta, dice su primera frase propia: «...Yo voy.» Nadie dice nada.
 
+
+---
+
+## Bloque 3 (acto III, 14:15–24:18): Rejilla
+Los tiempos:
+
+| Escena | Desde | Hasta |
+|---|---|---|
+| `AVDIE` | 854,9 | 920,2 |
+| `AVSIE` | 920,2 | 948,7 |
+| `AVSIN` | 948,7 | 1051,9 |
+| `AVPLA` | 1051,9 | 1153,7 |
+| `AVPR7` | 1153,7 | 1199,4 |
+| `AVCIE` | 1199,4 | 1242,9 |
+| `AVCUP` | 1242,9 | 1392,4 |
+| `AVSOL` | 1392,4 | 1458,0 |
+
+**El tono:** acción, caos y emoción. Es el clímax de la temporada: como el final de la primera, pero más difícil. Rejilla, de noche, bajo la lluvia.
+
+| Agente | Archivo | Qué |
+|---|---|---|
+| **K** | `src/10_kit.js` (sigue) | Lo nuevo del acto III (abajo) |
+| **C** | `src/65_musica.js` (sigue) | La música y el sonido del acto III |
+| **F1** | `src/62_diez.js` | `sceneDiezAV` (AVDIE) y `sceneSieteAV` (AVSIE) |
+| **F2** | `src/64_sinergia.js` | `sceneSinergiaAV` (AVSIN): la secuencia de los sifones |
+| **F3** | `src/66_plantilla.js` | `scenePlantillaAV` (AVPLA) y `sceneProtocoloAV` (AVPR7) |
+| **F4** | `src/68_cien.js` | `sceneCienAV` (AVCIE) y `sceneSolaAV` (AVSOL) |
+| **F5** | `src/70_cupula.js` → **`src/69_cupula.js`** | `sceneCupulaAV` (AVCUP): la pelea final y la explosión |
+
+(`70_pelicula.js` tiene que ir el último: por eso la cúpula es `69_cupula.js`.)
+
+### K · lo nuevo del acto III
+- **`sifonAV(put_, t, x, y, z, o)`**: el sifón del Conde como pistola de agua con gas.
+  - Cuerpo de vidrio verde tallado, malla, cabeza cromada y la ventanita de nivel de la Tetera, con las marcas LLENO · ½ · VACÍO.
+  - Opciones: `o.nivel` (0…1), `o.dispara` (lista de instantes: el chorro ¡PSSST! con su espuma), `o.agita` (t0: chss-chss) y `o.quien` (quién lo sostiene: Ramiro con el ala o la Copia con dos esquinas).
+  - Cuando se vacía, sale un pfff de aire.
+- **`maquinaVozAV(t, x, y, z, o)`**: **la voz**, un armario de cinta de 1962 escondido detrás del espejo de botellas del Club.
+  - Dos bobinas grandes, cabezales, una luz roja, válvulas que brillan y una rejilla de altavoz.
+  - Una placa de latón: SISTEMA DE NOTIFICACIONES SINERGIA · 1962 · «QUE NADA CAMBIE» · A.
+  - Cables que suben (al tejado) y bajan (a toda la ciudad).
+  - Opciones:
+    - `o.habla` (lee `DLG`: las bobinas giran y la luz late);
+    - `o.espejo` (0…1: el espejo de botellas se abre como una puerta);
+    - `o.arde` (0…1: la cinta se funde y las válvulas revientan);
+    - `o.muere` (t0: las bobinas van cada vez más despacio y la luz se apaga).
+- **`cupulaAV(t, o)`**: el tejado de la Torre de noche, bajo la lluvia.
+  - **El Gran Escáner bajo una cúpula de cristal** (ni lluvia ni espejos), sobre barriles de tinta con líneas de tinta por el suelo, y la consola con COPIANDO ALMAGRE y su `%`.
+  - Fuera, **el depósito de agua** sobre sus patas.
+  - Opciones:
+    - `o.pct` (el porcentaje);
+    - `o.roto` (un cristal roto por donde sale y entra Ramiro);
+    - `o.llama` (0…1: el fuego corre por la línea de tinta, azul → amarilla → blanca, y prende los barriles);
+    - `o.estalla` (t0: la cúpula estalla hacia arriba en una flor de chispas y folios ardiendo bajo la lluvia);
+    - `o.deposito` (t0: el depósito revienta y sale una ola).
+  - Para planos: dentro (seco y caliente, con luz de tinta) y fuera (lluvia a mares).
+- **`copiaCalorAV(put_, t, x, z, o)`**: la Copia plastificada cerca del fuego.
+  - `o.calor` (0…1): se le levantan las esquinas, el plástico se ondula y la cara impresa se tuerce. Canon: «El calor levanta las esquinas».
+  - `o.agua` (t0): cae al depósito y flota, intacta.
+- **`ramiroMojadoAV(put_, t, x, z, o)`**: Ramiro empapado y chorreando, con las plumas apelmazadas («Un pato mojado no se quema»), y con el farol en la mano.
+- **`granSifonAV(t, x, y, z, o)`**: el dirigible de vidrio verde del Conde (`granSifonCB`) volando en la noche de Rejilla bajo la lluvia, con el Conde al timón y una red o una burbuja que recoge (`o.recoge`).
+- **`torreCaeAV(t, o)`**: la Torre Sinergia que se apaga planta a planta, de arriba abajo, y se derrumba hacia dentro, con polvo y folios. Base: `carTorreRR`.
+- **`rejillaApagaAV(t, o)`**: el horizonte de Rejilla.
+  - Las manzanas se apagan una a una (anuncios, ventanas, marquesinas).
+  - `o.lluvia` (1 → 0: deja de llover).
+  - `o.estrellas` (salen las estrellas por primera vez).
+- **`bocinaMarquesinaAV(t, x, y, z, o)`**: la última bocina, en una marquesina vacía, con la batería: chisporrotea y se apaga.
+
+### Las escenas
+- **`sceneDiezAV`** (F1). El Bar Tequila, a las 21:50.
+  - El reloj del bar, parado a las diez («Para los que esperan el siete»).
+  - **El armero:** el Conde reparte los sifones sobre la barra como pistolas, con la ventanita del nivel. Ramiro agita el suyo. Beige reparte por orden alfabético a los que se quedan defendiendo la plaza.
+  - El equipo: Ramiro, la Copia, Piloto en su farol, Lina con su paraguas ignífugo, Dúplex y Botones. Tarifa paga los billetes. El Conde «irá luego, en lo mío», y mira hacia la playa, donde está el Gran Sifón.
+  - **La despedida de Rosa:** «Si sube ahí arriba, baja.» «Bajo.» «Ramiro. ...Vuelve.» «Vuelvo.» Íntima.
+  - Fermín le da a Lina un vaso de papel: HOLA, LINA · OTRA VEZ. «Guardo la primera.»
+  - Se oye el siete. Tequila mira el reloj, que sigue a las diez.
+- **`sceneSieteAV`** (F1). El siete por dentro, de noche, con lluvia en los cristales (`sieteDN` o `drawBusMN`).
+  - El farol de Piloto ilumina las caras.
+  - Ramiro y la Copia, sentados juntos: «¿Tienes miedo?» «...¿Tienes miedo?» «Sí.» «...Sí.» El último «Sí» ya es suyo.
+  - Lina mira las luces de Rejilla, que se acercan.
+- **`sceneSinergiaAV`** (F2). La calle de la Torre bajo la lluvia. Arriba, la cúpula con COPIANDO ALMAGRE 41 %.
+  - **El vestíbulo:** el arco imprime Ramiros grises de ataque, uno tras otro.
+  - **LA SECUENCIA DE LOS SIFONES**, con estilo de thriller de acción: el director quiere «una escena tipo John Wick».
+    - Ramiro y la Copia avanzan espalda con espalda, despacio, por el mármol.
+    - Cada chorro, ¡PSSST!, deshace a un gris (¡CHOF!, tinta que corre). Recargan agitando (chss-chss).
+    - Patada, chorro, patada; giros sobre el charco; un gris de papel se rasga en dos de una patada.
+    - Planos largos y coreografiados, en cámara lenta a ratos y con encuadres de cine.
+    - Dúplex cuenta detrás: «Por triplicado, querido».
+    - **Las ventanitas van bajando:** ½, ¼, VACÍO. Pfff.
+  - Llegan al atrio de los tres pisos: «¿Cuánto te queda?» «Poco.» Los rodean: «...Son demasiados.»
+  - Recuerda que el papel se rompe y que Ramiro les gana con facilidad. Lo que los pierde es que **son demasiados**, no que sean fuertes.
+- **`scenePlantillaAV`** (F3). Los tres pisos de becarios del atrio (`vestibuloBecasDN`, `becariosDN`).
+  - La voz: «Fase dos. Sustituir plantilla».
+  - Blas, en la barandilla: la 445, «¿Plantilla... somos nosotros?», y luego «¿Y a nosotros también nos destruyen?».
+  - Alba y los becarios se acuerdan: los aviones, «Desayunar despacio», «Ver el mar». «...A mí me ha cambiado una torrija.»
+  - **Tres mil aviones de papel**, y la viñeta del avión rosa de Lina sobre Almagre.
+  - Blas tira de la esquina levantada de su ventana plastificada: «No. No es una pregunta.» Las esquinas saltan una a una (¡CREC!) y **entra la lluvia**: los grises se deshacen.
+  - Los becarios bajan la escalera con cajas, paraguas y carpetas. Lina: «¡Becarios! ¡Así sí!». Pelean codo con codo con Ramiro y la Copia.
+- **`sceneProtocoloAV`** (F3). Sirena roja y persianas de acero: «Protocolo siete. Nadie entra. Nadie sale.»
+  - **Monsieur Botones** se enchufa al cuadro de los ascensores: «En mi torre se sale». Baja a tres mil becarios planta a planta, con su pantallita de plantas y sus dings.
+  - La Copia se pone a la cabeza: «Por aquí», la primera vez que manda.
+  - «Tú, con ellos.» «...Contigo.» «Con ellos. Por favor.» A la Copia se le levanta la esquina con solo acercarse al farol.
+  - Ramiro entra solo en el ascensor con Piloto. «¿A qué planta, agente?» «A la última.»
+- **`sceneCienAV`** (F4). La planta 100, a oscuras; el agave sigue en la moqueta.
+  - Clavija, por el teléfono de la barra: «El cable de la voz entra por detrás del espejo».
+  - El espejo de botellas se abre y aparece **la máquina** (`maquinaVozAV`).
+  - **El diálogo con la voz, tú a tú:** «Para que nada cambie.» «Todo cambia.» «No consta.»
+  - Detrás, en la mesa de Dirección, la Copia 3 levanta la vista. Cuec.
+- **`sceneCupulaAV`** (F5). **La pelea final**, contra la Copia 3, dentro de la cúpula (`cupulaAV`).
+  - La Copia 3 copia cada golpe **antes** de que acabe y lo devuelve mejor. Ramiro cae una y otra vez contra el cristal. 94 %.
+  - El farol rueda: «...¿Enciendo?» «...Hoy sí.» Piloto salta a la línea de tinta y la llama corre.
+  - Ramiro sale a la lluvia por el cristal roto y vuelve **empapado**: «Un pato mojado no se quema.» Se mete de un salto en el fuego.
+  - La Copia 3 lo copia, como siempre, pero **en seco**: prende por las dobleces y arde de dentro afuera, sin un ruido (`copia3AV o.arde`). «...Cuec.»
+  - Llega la Copia, que no ha podido quedarse abajo. El calor le levanta las esquinas (`copiaCalorAV`). «¡Al agua!»: Ramiro la tira al depósito. «...Esta sí.»
+  - 99 %. «...¿Ya?» «Ya.» Piloto vuelve al farol.
+  - **Silencio total de un segundo.** Después, **la explosión de tinta**: una flor de chispas y folios ardiendo bajo la lluvia.
+  - En la planta 100 arden las bobinas: «Parte de incidencias... ...una... ...¿por... qué...?». La única pregunta que ha hecho nunca, y nadie la contesta.
+  - El depósito revienta. La ola los saca del tejado y caen por la fachada surfeando sobre la Copia, entre la cascada y la lluvia… hasta que los recoge el Gran Sifón. «¿Con gas o sin gas, agente?» «...Del estanque.»
+- **`sceneSolaAV`** (F4). Medianoche.
+  - **La Torre se apaga planta a planta y se derrumba hacia dentro.** En la calle, tres mil becarios a salvo: «¡Tres mil! ¡Ding!».
+  - **Rejilla entera se apaga, manzana a manzana.** La gente gris sale de las oficinas a mirar arriba. Llegan los sietes y se llenan.
+  - **Deja de llover.** Por primera vez se ve el cielo de Rejilla, con estrellas.
+  - La última bocina: «Ciudad: ...no consta.». Se apaga y la calle queda vacía y en silencio.
