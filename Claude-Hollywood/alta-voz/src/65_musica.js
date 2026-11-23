@@ -314,9 +314,11 @@ const PASO_AV = temaTxtAV({ bpm: 132, div: 4, bar: 16, partes: {
      const S = (typeof SON_AV !== 'undefined' && SON_AV.AVCAM) || {};  const golpes = S.golpes || [...];
    Arriba: pulsos { accion (la pelea de la plaza: ♩ = 160, negra 0,375, compás 1,5), gorda (el camión: ♩ = 168, 0,357, 1,429), aire (♩ = 138),
    paso (♩ = 132) } · lugares [[hasta, 'lugar']…] (lo que devuelve lugarAV; LOS CORTES ENTRE SITIOS CAEN AHÍ: los lechos cambian en seco).
-   EN CADA PELEA (mismas claves que en «Dr. No Consta»): golpes [t…] (EL IMPACTO de Ramiro: pon ahí la pose de golpe) · golpesCopia (la Copia, a la
-   vez: + 0,07) · golpesGris (el Ramiro gris DEVUELVE el golpe: una negra después) · golpesK (0 canto de ala ¡PAF! · 1 patada voladora ¡ZAS! · 2 giratoria)
-   · plafs (las copias grises golpeadas se arrugan: ¡PLAF!) · chofs (¡CHOF!: se mojan) · pausas [[de, a]…] (la música calla: un golpe de acorde al empezar).
+   EN CADA PELEA (LA REGLA DEL PAPEL: Ramiro es más fuerte que el papel; cada golpe que acierta RASGA, y los grises caen de uno o de dos): golpes [t…] (EL
+   IMPACTO de Ramiro: pon ahí la pose de golpe) · golpesK (por golpe, OCHO TIPOS, nunca dos iguales seguidos: 0 canto o puño ¡PAF! · 1 voladora ¡ZAS! · 2 giro
+   ¡PLAF! · 3 aletazo doble ¡FLAP-FLAP! · 4 cabezazo ¡TOC! · 5 barrido de pata · 6 fedora bumerán (sale y vuelve: fedora [[sale, golpe, vuelve]…]) · 7
+   agarra y rasga ¡RAAS!) · golpesCopia (la Copia, a la vez: + 0,07) · rasgas [t…] (cada ¡RAS! de papel; rasgasTipo: 0 tira · 1 esquina · 2 agujero) · plafs
+   (los que se arrugan al caer) · chofs (¡CHOF!: se mojan) · pausas [[de, a]…] (la música calla: un golpe de acorde al empezar).
    AVPRO · siseo (la cinta) · clic (el micro) · ding (el ding-dong) · hilo [de, a] (el hilo musical: se va estropeando) · atasca (se atasca: el disco rayado,
      cuando sale la Copia 3) · muere (la cinta se para) · clac (EL RELOJ DE FICHAR) · plantas [t…] (la subida: un soplo por planta) · telefono [t…] (cada
      timbrazo: dos ráfagas de 0,4 s) · cuelga (deja de sonar) · cajones [t…] (SE CIERRAN SOLOS) · abre (el que se abre: 1,1 s) · figura · respingos [2] (el papel se mueve: «Causa: una.») · recorte (el riff de
@@ -340,10 +342,13 @@ const PASO_AV = temaTxtAV({ bpm: 132, div: 4, bar: 16, partes: {
      vuelan) · carmen (la Carmen gris: la tensión) · chof (LA REGADERA) · cano [de, a] (el agua por la Copia) · cajaRosa · pipaSalta (Pipa se mete en la caja de Rosa) · grito (¡Ramiro!) · arranca ·
      corre [t…] (los pasos de Ramiro) · paradas [3] (después de «...Con Rosa, no.») · silencio [de, a] · sensor · vuelta · fush (¡FUUUSH!: = baronLanzaAV
      t0) · aire { a0, B (empieza la fanfarria: el vuelo) } · vuela [de, a] · haz2 [de, a] · nacen2 [8] · recuerdo [de, a] · cintaEntra, cintaSale · paso { a0
-     (= revienta) } · llave [de, a] (la vuelta entera: = llavePasoAV gira de 0 a 1) · revienta (= fuenteTopeDN abre) · chofs [12] (en cadena) · ole (el
+     (= revienta) } · cae [bool por golpe] (ese golpe tumba a su gris) · caen [t…] (el instante en que cae) · rasgasCopia (los ¡RAS! de los golpes de la
+     Copia) · llave [de, a] (la vuelta entera: = llavePasoAV gira de 0 a 1) · revienta (= fuenteTopeDN abre) · chofs [12] (en cadena) · ole (el
      acorde final).
-   AVCAM · motor [de, a] (en marcha) · aterriza · aparece (el Ramiro gris: el compás −2) · gorda { a0 (= el compás 0 de la A), B (la B), fin } · golpes,
-     golpesGris, golpesK, plafs · pausas · cuecGris · patada (LA VOLADORA) · chof (cae al charco) · cajas [t…] (se abren) · fermin · salen [t…] · chistera ·
+   AVCAM · motor [de, a] (en marcha) · aterriza · aparece (el Ramiro gris: el compás −2) · gorda { a0 (= el compás 0 de la A), B (la B), fin } · golpes, golpesK
+     · golpesGris [3] (SOLO TRES: devuelve los dos primeros, una negra después, y el CHOQUE copiado antes de «¡Deja de copiarme!»: choque, a la vez) · golpesGrisK ·
+     golpesDevuelta [t | null por golpe] · rasgas, rasgasTipo · trozos [t…] (el remate: el gris pierde trozos) · gag (se queda con un trozo de sí mismo en la mano) ·
+     reverencia, reverenciaGris (la copia tarde) · fedora · pausas · cuecGris · patada (LA VOLADORA) · chof (cae al charco) · cajas [t…] (se abren) · fermin · salen [t…] · chistera ·
      rosa (su caja) · letra (SE PARA LA MÚSICA: corte seco) · freno (la carraca) · derrape [de, a] (5 s: unos 2 recto) · gira [de, a] (el trompo) · parada · cala (se cala el motor) · silencio [de, a] ·
      tarjetas [2] · ala · rosaTema [de, a] (el tema de Rosa, al piano) · fin. */
 const SON_AV = (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t0 + d)), cada = (t0, n, p) => Array.from({ length: n }, (_, k) => r2(t0 + k * p));
@@ -378,7 +383,8 @@ const SON_AV = (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t0 + d))
     organo: palabra(ES.fase3, 'destrucción'), otrayo: r2(ES.otrayo + .5), raya: r2(ES.raya + .35), tension: [r2(ES.raya + .35), ES.ocho], ocho: r2(ES.ochoE + .05) };
   /* LA PLAZA · 8:00 */
   const Z = AVPLZ, a0 = Z.paf, qA = AC.q, golA = neg(a0, qA, [0, 1, 4, 6, 9, 11, 14, 16, 18]), golB = neg(a0, qA, [32, 34, 36, 39, 41, 44, 46, 48, 50, 53, 56, 58, 60, 62]), golpes = golA.concat(golB);
-  const kA = [0, 0, 1, 0, 2, 0, 1, 0, 2], kB = [0, 1, 0, 0, 2, 0, 1, 0, 0, 2, 0, 1, 0, 1], chof = r2(a0 + 75 * qA), fush = r2(Z.fush + .02), aiA = fush, aiB = r2(aiA + 4 * AI.compas);
+  /* los ocho golpes (ver arriba), nunca dos iguales seguidos; y quién cae: los grises de papel caen de un golpe o de dos */
+  const kA = [0, 3, 1, 4, 5, 7, 2, 6, 0], kB = [3, 1, 7, 4, 0, 2, 5, 6, 3, 7, 1, 4, 2, 0], caeP = [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1].map(Boolean), chof = r2(a0 + 75 * qA), fush = r2(Z.fush + .02), aiA = fush, aiB = r2(aiA + 4 * AI.compas);
   const paso0 = r2(Z.revienta), qP = PA.q, chofs = neg(paso0, qP, [4, 5, 6, 6.5, 7, 8, 9, 9.5, 10, 11, 12, 13]);
   const pelPar = r2(a0 + 32 * AC.compas), suenaA = r2(Z.suena), alarma = { campana: cada(r2(suenaA + .05), 9, 1.62), silbato: cada(r2(suenaA + .3), 13, 1.08), cajita: [suenaA, r2(Z.caudal + .5)],
     campanilla: cada(r2(suenaA + .6), 15, .9), timbre: cada(r2(suenaA + .9), 7, 2.2), pase: cada(r2(suenaA + .45), 11, 1.3), bici: cada(r2(suenaA + 1.2), 9, 1.7),
@@ -386,17 +392,26 @@ const SON_AV = (() => { const r2 = r2AV, mas = (t0, L) => L.map(d => r2(t0 + d))
   const AVPLZ_ = { haz: [r2(Z.barrido + .1), r2(Z.barrido + 5.3)], grisea: mas(Z.barrido, [1.4, 2.2, 3.0, 3.8, 4.6]), folios: [r2(Z.nacen - .4), r2(Z.nacen + 5.6)], nacen: mas(Z.nacen, [.55, 1.25, 1.95, 2.75, 3.6, 4.4]),
     murmullo: [r2(Z.nacen + 1.0), r2(Z.camion + 4.8)], cajas: mas(Z.empujan, [.5, 1.6, 2.8, 3.9, 5.1]), camion: [r2(Z.camion - .6), r2(Z.camion + 2.1)], frena: r2(Z.camion + 2.1), carga: mas(Z.camion, [2.8, 3.4]),
     chistera: r2(Z.nocabeE + .05), alarma: r2(Z.alarma + .1), suena: [suenaA, r2(Z.custodia + .8)], ...alarma, caudal: r2(Z.caudal + .3), entran: [r2(Z.caudal + 1.4), r2(Z.pelea + 1.5)],
-    negra: AC.q, accion: { ...AC, a0, intro: r2(a0 - 2 * AC.compas), compases: 33 }, golpes, golpesCopia: d07(golpes), golpesK: kA.concat(kB), plafs: d03(golB), papeles: neg(a0, qA, [33, 40, 47, 54, 61]),
+    negra: AC.q, accion: { ...AC, a0, intro: r2(a0 - 2 * AC.compas), compases: 33 }, golpes, golpesCopia: d07(golpes), golpesK: kA.concat(kB), cae: caeP, caen: golpes.filter((t, i) => caeP[i]).map(t => r2(t + .25)),
+    plafs: golpes.filter((t, i) => caeP[i]).map(t => r2(t + .28)), rasgas: golpes.map(t => r2(t + .02)), rasgasCopia: d07(golpes).map(t => r2(t + .02)), rasgasTipo: golpes.map((t, i) => [0, 2, 1, 0, 1, 2, 2, 0, 1][i % 9]),
+    fedora: golpes.map((t, i) => kA.concat(kB)[i] === 6 ? [r2(t - 1.5 * qA), t, r2(t + 1.5 * qA)] : null).filter(Boolean), papeles: neg(a0, qA, [33, 40, 47, 54, 61]),
     carmen: r2(Z.carmen + .1), chof, cano: [r2(Z.cano + .2), r2(Z.cajaRosa - .2)], cajaRosa: r2(Z.cajaRosa + .4), grito: Z.ramiro, arranca: r2(Z.arranca + .1),
     pipaSalta: r2(Z.cajaRosa + 1.25), corre: cada(r2(Z.corre + .1), 22, .17), paradas: neg(pelPar, AC.q / 4, [0, 3, 6]), silencio: [r2(pelPar + 1.0), fush], sensor: r2(Z.baron + 1.2), vuelta: r2(Z.vuelta + .2), fush,
     aire: { ...AI, a0: aiA, B: aiB }, vuela: [aiB, Z.mas], haz2: [r2(Z.mas + .2), r2(Z.mas + 4.4)], nacen2: mas(Z.mas, [2.0, 2.4, 2.8, 3.2, 3.6, 4.0, 4.4, 4.8]),
     recuerdo: [Z.recuerdo, r2(Z.acuerdoE + .2)], cintaEntra: r2(Z.recuerdo - .3), cintaSale: r2(Z.acuerdoE - .1), paso: { ...PA, a0: paso0, intro: r2(paso0 - 2 * PA.compas) },
     llave: [r2(Z.llave + .2), paso0], revienta: paso0, chofs, ole: r2(paso0 + 8 * PA.compas) };
   /* EL CAMIÓN · 8:12 */
-  const C = AVCAM, g0 = C.pelea, qG = GO.q, gA = neg(g0, qG, [2, 5, 8, 10, 13, 16, 18, 21, 24, 26, 29]), gB = neg(g0, qG, [42, 45, 48, 50, 53, 56, 58, 61, 64, 66, 69]), patada = r2(g0 + 74 * qG), gol = gA.concat(gB, [patada]);
+  /* LA PELEA DEL CAMIÓN con la regla del papel: el gris solo devuelve las dos primeras (copia al instante) y el choque copiado antes de «¡Deja de copiarme!»;
+     desde ahí Ramiro lo desmonta (la B), y al final lo remata mientras el gris pierde trozos: el gag de quedarse con un trozo de sí mismo en la mano, la
+     reverencia (Ramiro; el gris la copia tarde) y la voladora al charco */
+  const C = AVCAM, g0 = C.pelea, qG = GO.q, kGA = [2, 5, 8, 10, 13, 16, 19, 21, 24, 26, 31], tGA = [0, 1, 3, 4, 5, 0, 6, 2, 7, 1, 4], kGB = [42, 44, 46, 49, 51, 54, 56, 58], tGB = [5, 3, 0, 7, 2, 4, 6, 0];
+  const gA = neg(g0, qG, kGA), gB = neg(g0, qG, kGB), patada = r2(g0 + 74 * qG), gol = gA.concat(gB, [patada]), choque = gA[10], tiposG = tGA.concat(tGB, [1]);
+  const grisG = [r2(gA[0] + qG), r2(gA[1] + qG), choque], devuelta = gol.map((t, i) => i === 0 ? grisG[0] : i === 1 ? grisG[1] : i === 10 ? choque : null), trozos = neg(g0, qG, [60, 61.5, 63, 65, 66.5, 68]);
   const ultRosa = r2(C.ala - .2), derr = [r2(C.derrape + .25), r2(C.derrape + 5.2)];
   const AVCAM_ = { motor: [C.A, r2(derr[1] + .15)], aterriza: r2(C.cae + 1.1), aparece: r2(g0 - 2 * GO.compas), gorda: { ...GO, a0: g0, B: r2(g0 + 10 * GO.compas), fin: r2(g0 + 20 * GO.compas) },
-    golpes: gol, golpesGris: gA.concat(gB).map(t => r2(t + qG)), golpesK: [0, 1, 0, 0, 2, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0, 2, 0, 1, 0, 0, 2, 0, 1], plafs: [], pausas: [[r2(g0 + 8 * GO.compas), r2(g0 + 10 * GO.compas)]],
+    golpes: gol, golpesK: tiposG, golpesGris: grisG, golpesGrisK: [0, 1, 4], golpesDevuelta: devuelta, choque, plafs: [], rasgas: gol.filter(t => t !== choque).map(t => r2(t + .02)).concat(trozos).sort((a, b) => a - b),
+    rasgasTipo: gol.filter(t => t !== choque).concat(trozos).sort((a, b) => a - b).map((t, i) => [1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2][i % 12]), trozos, gag: r2(g0 + 64 * qG), reverencia: r2(patada - 3 * qG), reverenciaGris: r2(patada - 1.6 * qG),
+    fedora: gol.map((t, i) => tiposG[i] === 6 ? [r2(t - 1.5 * qG), t, r2(t + 1.5 * qG)] : null).filter(Boolean), pausas: [[r2(g0 + 8 * GO.compas), r2(g0 + 10 * GO.compas)]],
     cuecGris: r2(C.cuecGris + .05), patada, chof: r2(patada + .55), cajas: mas(C.cajas, [.3, 1.2, 2.1]), fermin: r2(C.abro - .25), salen: mas(C.salen, [.2, .8, 1.5, 2.2]), chistera: r2(C.chistera + .1),
     rosa: r2(C.ultima + .3), letra: C.letra, freno: r2(C.derrape + .05), derrape: derr, gira: [r2(C.derrape + 2.3), derr[1]], parada: r2(derr[1] + .1), cala: r2(derr[1] + .5), silencio: [r2(derr[1] + .6), C.triturar],
     tarjetas: mas(C.tarjetas, [.6, 1.4]), ala: C.ala, rosaTema: [ultRosa, C.END], fin: C.END };
@@ -450,10 +465,40 @@ function vocesAV(E, at) { const BL = (typeof FILM !== 'undefined' && FILM.bleeps
     else if (d.who === 'severino' && sepia.some(x => Math.abs(d.t - x) < .01)) for (const b of L) { b.mute = true; at(b.t, a => { vozSepiaAV(a, b, 1); timbre(a, b); }); }
     else if (d.who === 'tequila' && Math.abs(kT - 1) > .001) for (const b of L) { b.f0 = b.f0 ?? b.f; b.f = b.f0 * kT; b.wave = 'triangle'; } } }
 /* ---------- las peleas ---------- */
-function peleaSonAV(E, Z, o = {}) { const v = o.v ?? 1, at = (t, f) => E.push([r2AV(t), f]);
-  Z.golpes.forEach((t, i) => { const k = (Z.golpesK || [])[i] ?? 0; at(t - .22, a => sonAireDN(a, v, k)); at(t, a => sonGolpeDN(a, v, k, 'ramiro')); if (o.copia) at(Z.golpesCopia[i], a => sonGolpeDN(a, .9 * v, k, 'copia')); });
-  (Z.plafs || []).forEach((t, i) => at(t, a => { sonPlafDN(a, .8 * v, i); sonPlafDN(a + .07, .6 * v, i + 50); }));
-  (Z.golpesGris || []).forEach((t, i) => { const k = (Z.golpesK || [])[i] ?? 0; at(t - .2, a => sonAireDN(a, .7 * v, k)); at(t, a => { sonGolpeDN(a, .9 * v, k, 'gris'); quack(a + .12, .28 * v, 250 + 20 * (i % 3)); }); }); }
+/* ¡RAS!: el papel que se rasga (cada uno distinto: k). tipo 0 una tira (largo, que sube) · 1 una esquina (corto y seco) · 2 un agujero (el puñetazo que atraviesa) */
+function rasgaAV(at, v = 1, k = 0, tipo = 0) { const h = hsh(k, 441), p = 1 + .3 * (h - .5), dur = [.24, .1, .16][tipo] * (.8 + .5 * hsh(k, 443));
+  for (let j = 0, d = 0; d < dur; j++) { const u = d / dur, f = (tipo === 0 ? 1800 + 3600 * u : tipo === 1 ? 3800 - 1200 * u : 2600) * p * (1 + .2 * hsh(j, k + 445)); noiseHit(at + d, .01, { type: 'bandpass', f, q: 2.4, vol: .055 * v * (1 - .5 * u) }); d += .006 + .007 * hsh(j, k + 447); }
+  if (tipo === 2) { thump(at, .12 * v, 180 * p); noiseHit(at, .03, { type: 'bandpass', f: 900, q: 1.2, vol: .06 * v }); }
+  noiseHit(at + dur, .05, { type: 'highpass', f: 3000 * p, vol: .02 * v, atk: .01 }); if (h > .5) papelJ(at + dur + .03, .18, .25 * v); }
+/* el sonido de cada tipo de golpe (los tres primeros, los de «Dr. No Consta»; los demás, nuevos). quien: 'ramiro' · 'copia' (plastificada) · 'gris' (papel) */
+function golpeTipoAV(at, k, v = 1, quien = 'ramiro', i = 0) { if (k <= 2) { sonGolpeDN(at, v, k, quien); return; } const p = quien === 'copia' ? 1.15 : quien === 'gris' ? .9 : 1;
+  if (k === 3) { for (const d of [0, .085]) { noiseHit(at + d, .07, { type: 'bandpass', f: 1300 * p, q: .9, vol: .13 * v }); thump(at + d, .18 * v, 150 * p); cloth(at + d - .01, .12, .5 * v); } }   /* el aletazo doble: ¡FLAP-FLAP! */
+  else if (k === 4) { tone(520 * p, at, .09, .05 * v, 'triangle', 340 * p); tone(1250 * p, at, .04, .02 * v, 'square', 900); noiseHit(at, .03, { type: 'bandpass', f: 1500, q: 2.5, vol: .12 * v }); thump(at, .25 * v, 120); }   /* el cabezazo: ¡TOC! */
+  else if (k === 5) { whoosh(at - .05, .3, .5 * v, 300, 1100); noiseHit(at + .06, .22, { type: 'bandpass', f: 700, f2: 400, q: 1, vol: .07 * v, atk: .02 }); thump(at + .28, .35 * v, 95); papelJ(at + .3, .25, .3 * v); }   /* el barrido de pata: el pie que barre y el gris que cae */
+  else if (k === 6) { noiseHit(at, .03, { type: 'bandpass', f: 1100, q: 1.5, vol: .1 * v }); thump(at, .2 * v, 170); tone(700, at, .05, .012 * v, 'triangle', 500); }   /* la fedora: el impacto (el vuelo va en fedoraAV) */
+  else if (k === 7) { cloth(at - .12, .14, .6 * v); thump(at - .1, .12 * v, 200); rasgaAV(at, 1.3 * v, i + 90, 0); noiseHit(at + .05, .35, { type: 'bandpass', f: 2200, f2: 5200, q: 1.5, vol: .05 * v, atk: .05 }); } }   /* agarra y rasga: ¡RAAS! */
+/* la fedora bumerán: sale girando (un zumbido que late), da, y vuelve a la cabeza */
+function fedoraAV(sale, golpe, vuelve, v = 1) { const ac = AU.ac, d = vuelve - sale, am = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), bp = ac.createBiquadFilter(), g = ac.createGain();
+  l.frequency.value = 14; lg.gain.value = .5; am.gain.value = .5; l.connect(lg); lg.connect(am.gain); bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.setValueAtTime(700, sale); bp.frequency.linearRampToValueAtTime(1900, golpe); bp.frequency.linearRampToValueAtTime(800, vuelve);
+  g.gain.setValueAtTime(0, sale); g.gain.linearRampToValueAtTime(.06 * v, sale + .1); g.gain.setValueAtTime(.06 * v, vuelve - .1); g.gain.linearRampToValueAtTime(0, vuelve); bp.connect(am); am.connect(g); g.connect(AU.bS);
+  const s = ac.createBufferSource(); s.buffer = AU.white; s.connect(bp); s.start(sale, hsh(sale, 449) * 2); s.stop(vuelve + .05); l.start(sale); l.stop(vuelve + .05); cloth(vuelve, .12, .4 * v); thump(vuelve, .06 * v, 260); }
+function peleaSonAV(E, Z, o = {}) { const v = o.v ?? 1, at = (t, f) => E.push([r2AV(t), f]), K = Z.golpesK || [];
+  Z.golpes.forEach((t, i) => { const k = K[i] ?? 0; at(t - .22, a => sonAireDN(a, v, Math.min(2, k))); at(t, a => golpeTipoAV(a, k, v, 'ramiro', i)); if (o.copia) at(Z.golpesCopia[i], a => golpeTipoAV(a, k, .9 * v, 'copia', i + 40)); });
+  (Z.rasgas || []).forEach((t, i) => at(t, a => rasgaAV(a, .8 * v, i, (Z.rasgasTipo || [])[i] ?? i % 3))); (Z.rasgasCopia || []).forEach((t, i) => at(t, a => rasgaAV(a, .55 * v, i + 200, ((Z.rasgasTipo || [])[i] ?? 0) === 0 ? 1 : 0)));
+  (Z.plafs || []).forEach((t, i) => at(t, a => sonPlafDN(a, .7 * v, i)));
+  (Z.fedora || []).forEach(([s0, g, s1]) => at(s0, a => fedoraAV(a, a + (g - s0), a + (s1 - s0), .9 * v)));
+  (Z.golpesGris || []).forEach((t, i) => { const k = (Z.golpesGrisK || [])[i] ?? 0, choque = Z.choque != null && Math.abs(t - Z.choque) < .01; if (choque) { at(t, a => { golpeTipoAV(a + .015, k, .8 * v, 'gris', 77); tone(330, a, .4, .012 * v, 'sine', 300); }); return; }
+    at(t - .2, a => sonAireDN(a, .7 * v, Math.min(2, k))); at(t, a => { golpeTipoAV(a, k, .9 * v, 'gris', i + 60); quack(a + .12, .28 * v, 250 + 20 * (i % 3)); }); });
+  if (Z.gag != null) at(Z.gag, a => { rasgaAV(a, .7 * v, 300, 1); cuecSecoAV(a + .55, .3, { p: 1.3, d: .12 }); }); }
+/* el acento de la música en cada golpe (en su negra): según el tipo, un golpe de metales, de timbal, dos semicorcheas, un silbido que sube… ch: el acorde del compás */
+function acentoGolpeAV(at, k, ch, v = 1) { const hum = busAV('humedo');
+  if (k === 1 || k === 2) { metalesAV(ch.map(n => n + 12), at, .18, .7 * v, { sfz: true }); timbalRR(at, .5 * v, ch[0] - 12); }
+  else if (k === 3) { for (const d of [0, .085]) metalesAV([ch[2] + 12], at + d, .07, .55 * v, { sfz: true }); }
+  else if (k === 4) { timbalRR(at, .7 * v, ch[0] - 5); sonXiloCV(ch[0] + 24, at, .5 * v); }
+  else if (k === 5) { cuerdasMN([ch[0] - 12, ch[0]], at, .3, .7 * v, { atk: .01, rel: .1, f: 1500 }); tomAV(43, at + .28, .6 * v, hum); }
+  else if (k === 6) { const s = planoSV(NT(ch[2] + 24), at - .3, .3, .004 * v, 'triangle', hum); s.frequency.setValueAtTime(NT(ch[0] + 24), at - .3); s.frequency.exponentialRampToValueAtTime(NT(ch[2] + 24), at); }
+  else if (k === 7) { cuerdasMN([ch[1] + 12, ch[2] + 12], at, .35, .8 * v, { atk: .01, rel: .2, f: 4000 }); }
+  else metalesAV([ch[0] + 12], at, .12, .5 * v, { sfz: true }); }
 /* el motor del camión: trozos de 1 s por una curva [[t, vueltas]…] (sonMotorCamionDN, de «Dr. No Consta») */
 function motorAV(E, a0, b0, curva, v = 1, lejos = false, vk) { const f = t => { let i = 0; while (i < curva.length - 2 && t >= curva[i + 1][0]) i++; const [t0, f0] = curva[i], [t1, f1] = curva[i + 1]; return f0 + (f1 - f0) * clamp((t - t0) / (t1 - t0)); };
   for (let t = a0; t < b0 - .05; t += 1) { const d = Math.min(1.18, b0 - t), t0 = r2AV(t), w = v * (vk ? vk(t0) : 1); E.push([t0, a => sonMotorCamionDN(a, d, f(t0), f(t0 + d), w, lejos)]); } }
@@ -661,6 +706,8 @@ function ramiroSinfonicoAV(E, X) { const A = X.accion, a0 = A.a0, q = A.q, e8 = 
     /* la melodía: el riff (o la B) en la guitarra surf; en el tutti, doblada por las cuerdas y una trompeta */
     if (!P) { const R = s === 'B' ? RAMIRO_B_AV.riff : RRIFF; for (const [st, n, d] of R) { if (Math.floor(st / 8) !== i) continue; const t = t0 + (st % 8) * e8, dur = d * e8, nn = n + up; if (callaMel(t)) continue;
       put(t, x => { surf(nn, x, dur, .75, d > 1); if (tutti) { cuerdasMN([nn, nn - 12], x, dur * .95, .7, { atk: .03, rel: .15, f: 3200 }); chaTrompetaCV(nn, x, dur * .9, .5, { dest: hum() }); } }); } } }
+  /* los acentos en los golpes (en su negra; según el tipo) */
+  X.golpes.forEach((t, i) => { const c = Math.floor((t - a0) / cp + 1e-6), s = sec(c), i4 = ((c % 4) + 4) % 4, up = s === 'A3' ? 2 : 0, ch = (s === 'B' ? RAMIRO_B_AV.ch[i4] : RCH[i4]).map(n => n + up); put(t, x => acentoGolpeAV(x, X.golpesK[i], ch, .75)); });
   /* la Carmen gris: el trémolo grave y el golpe de la regadera */
   put(X.carmen, x => tremoloAV([45, 51, 57], x, X.chof - X.carmen, .9, { atk: .4, rel: .1, f: 1400 })); put(X.chof, x => { metalesAV([57, 60, 64], x, .3, 1.2, { sfz: true }); bomboAV(x, 1); });
 }
@@ -741,6 +788,9 @@ function laPeleaGordaAV(E, X) { const G = X.gorda, a0 = G.a0, q = G.q, s16 = q /
     if (s === 'B2' && c === 14) put(t0, x => { platoAV(x, 1.2, 2.6); });
     /* en la B', el coro (las voces de la casa, «aa») sostiene los acordes del riff, medio tono arriba */
     if (s === 'B2') put(t0, x => coroGospelAV(RCH[b4].map(n => n + 12 + up), x, cp * .98, .55, { voc: 'aa', atk: .12, rel: .25 })); }
+  X.golpes.forEach((t, i) => { if (t === X.patada) return; const c = Math.floor((t - a0) / cp + 1e-6), up = sec(c) === 'B2' ? 1 : 0; put(t, x => acentoGolpeAV(x, X.golpesK[i], [52 + up, 55 + up, 59 + up], .7)); });
+  /* el remate: cada trozo que pierde el gris, un pizzicato que baja */
+  (X.trozos || []).forEach((t, i) => put(t, x => pizzMN(76 - 2 * i, x, .5, .25)));
   put(X.patada, x => { metalesAV([52, 59, 64, 67, 71], x, .5, 1.05, { sfz: true }); bomboAV(x, 1.1); platoAV(x, .9, 2.8); timbalRR(x, .85, 40); bajoAV(40, x, .6, .9); }); }
 /* ===================================================================== FILMEVENTS ===================================================================== */
 function filmEventsAV() { const E = [], at = (t, f) => E.push([r2AV(t), f]);

@@ -52,12 +52,21 @@ function camTiemposAV() { if (CAM_T_AV) return CAM_T_AV; const S = AVCAM, r2 = c
   const q = go && go.q ? go.q : 60 / 168, cp = go && go.compas ? go.compas : 4 * q, g0 = go && go.a0 ? go.a0 : S.pelea;
   const gA = [2, 5, 8, 10, 13, 16, 18, 21, 24, 26, 29].map(k => r2(g0 + k * q)), gB = [42, 45, 48, 50, 53, 56, 58, 61, 64, 66, 69].map(k => r2(g0 + k * q));
   const patada = +G('patada', r2(g0 + 74 * q)), chof = +G('chof', r2(patada + .55));
-  const gC = camNumAV(G('golpes', gA.concat(gB, [patada]))), kC = G('golpesK', []), grC = camNumAV(G('golpesGris', gA.concat(gB).map(t => r2(t + q))));
-  const tipo = i => ['canto', 'voladora', 'giro'][Array.isArray(kC) && kC[i] != null ? kC[i] : [0, 1, 0, 0, 2][i % 5]] || 'canto';
-  const lista = (a, b) => gC.map((t, i) => [t, tipo(i), grC.find(g => g > t + .1 && g < t + .7) ?? r2(t + q)]).filter(([t]) => t > a && t < b);
-  const p1 = lista(S.pelea + .2, S.dejadecopiarme - .9), p2 = lista(S.pelea2 - .4, patada - .5), reve = r2(patada - 3 * q);
+  /* LOS GOLPES DE RAMIRO (los de C) y su tipo: 0 canto o puño · 1 voladora · 2 giro · 3 aletazo doble · 4 cabezazo · 5 barrido de pata ·
+     6 fedora bumerán · 7 agarra y rasga. Los de C si ya traen los ocho; si no, los de reserva. Nunca dos iguales seguidos */
+  const gC = camNumAV(G('golpes', gA.concat(gB, [patada]))).filter(t => t < patada - .3), kC = G('golpesK', null), nuevo = Array.isArray(kC) && kC.some(k => k >= 3);
+  const kA0 = [0, 2, 3, 4, 5, 1, 6, 7, 3, 0, 1], kB0 = [0, 4, 2, 5, 3, 7, 6, 0, 2, 4, 3];
+  const A = gC.filter(t => t > S.pelea + .2 && t < S.dejadecopiarme - .9), B = gC.filter(t => t > S.pelea2 - .4 && t < patada - .5);
+  const tipos = (L, def, off) => { let prev = -1; return L.map((t, i) => { let k = nuevo && kC[gC.indexOf(t)] != null ? +kC[gC.indexOf(t)] : def[i % def.length]; if (k === prev) k = (k + 3) % 8; prev = k; return k; }); };
+  const kA = tipos(A, kA0), kB = tipos(B, kB0); if (A.length) kA[A.length - 1] = 1;   /* la última de la A: la voladora del choque */
+  /* LO QUE DEVUELVE EL GRIS: solo tres (los dos primeros de la A, una negra después, y el choque copiado: la misma voladora a la vez) */
+  const grC = camNumAV(G('golpesGris', [])), grisN = grC.length && grC.length <= 5 ? grC : A.length >= 3 ? [r2(A[0] + q), r2(A[1] + q), A[A.length - 1]] : [];
+  const choque = grisN.length ? grisN[grisN.length - 1] : r2(S.dejadecopiarme - 1.3), mutuo = A.length ? Math.abs(choque - A[A.length - 1]) < .12 : false;
+  const p1 = A.map((t, i) => ({ t, k: kA[i], tg: i === A.length - 1 ? choque : grisN.slice(0, -1).find(g => g > t + .05 && g < t + .7) ?? null })), p2 = B.map((t, i) => ({ t, k: kB[i] }));
+  /* ¡RAS!: cada golpe de Ramiro que acierta rasga (los de C, si los publica) · el gag del trozo: el gris copia el «agarra y rasga» y se rasga a sí mismo */
+  const rasgas = camNumAV(G('rasgas', A.concat(B))), b7 = p2.find((g, i) => g.k === 7 && i >= 2) || p2[Math.min(5, p2.length - 1)], trozo = b7 ? r2(b7.t + q) : null, reve = r2(patada - 3 * q);
   const freno = +G('freno', r2(S.derrape + .05)), dr = G('derrape', null), parada = +G('parada', r2((Array.isArray(dr) ? dr[1] : freno + 5) + .1));
-  return CAM_T_AV = { q, cp, g0, aterriza: +G('aterriza', r2(S.cae + 1.1)), aparece: +G('aparece', r2(g0 - 2 * cp)), p1, p2, tumba: p1.length ? p1[p1.length - 1][2] : r2(S.dejadecopiarme - 1.3),
+  return CAM_T_AV = { q, cp, g0, aterriza: +G('aterriza', r2(S.cae + 1.1)), aparece: +G('aparece', r2(g0 - 2 * cp)), p1, p2, tumba: choque, mutuo, rasgas, trozo,
     reve, reveGris: r2(reve + q), patada, chof, vuelo: Math.max(.3, chof - patada),
     cajas: camNumAV(G('cajas', [.3, 1.2, 2.1].map(d => r2(S.cajas + d)))), fermin: +G('fermin', r2(S.abro - .25)), salen: camNumAV(G('salen', [.2, .8, 1.5, 2.2].map(d => r2(S.salen + d)))),
     rosa: +G('rosa', r2(S.ultima + .3)), freno, parada, tarjetas: camNumAV(G('tarjetas', [.6, 1.4].map(d => r2(S.tarjetas + d)))) }; }
@@ -328,11 +337,20 @@ const camPasoAV = (t, f = 10) => Math.floor(t * f) % 2 ? 'walk1' : 'walk0';
 /* LOS GOLPES (una vez): Ramiro pega en la música (golpes); el gris le devuelve el mismo golpe una negra después (golpesGris). En la A, la última
    devuelta lo tumba; en la B, se lo devuelve todo hasta la reverencia */
 let CAM_G_AV = null;
-function camGolpesAV(T) { if (CAM_G_AV) return CAM_G_AV; const L = [], L2 = [];
-  T.p1.forEach(([t, tp, tg], i) => { L.push({ t, quien: 'ramiro', a: 'gris', tipo: tp, cae: false, empuje: 14 });
-    L.push(i === T.p1.length - 1 ? { t: tg, quien: 'gris', a: 'ramiro', tipo: tp, cae: true, lejos: 70, alto: 34, vueltas: 0, final: 'tumba' } : { t: tg, quien: 'gris', a: 'ramiro', tipo: tp, cae: false, empuje: 26 }); });
-  T.p2.forEach(([t, tp, tg]) => { L2.push({ t, quien: 'ramiro', a: 'gris', tipo: tp, cae: false, empuje: 14 }); L2.push({ t: tg, quien: 'gris', a: 'ramiro', tipo: tp, cae: false, empuje: 26 }); });
+const CAM_K_AV = { base: ['puno', 'voladora', 'giro', 'canto', 'puno', 'patada', 'canto', 'puno'], ono: [null, null, null, '¡FLAP-FLAP!', '¡TOC!', '¡FIUUU!', '¡TOC!', '¡RAS!'] };
+function camGolpesAV(T) { if (CAM_G_AV) return CAM_G_AV; const L = [], L2 = [], K = CAM_K_AV;
+  /* un golpe de Ramiro: el gris (de papel) recula mucho; el barrido lo tumba y se levanta; la fedora va sola (Ramiro no arremete) */
+  const de = ({ t, k }, i) => ({ t, k, quien: 'ramiro', a: 'gris', tipo: k === 0 ? (i % 2 ? 'canto' : 'puno') : K.base[k], ...(K.ono[k] ? { ono: K.ono[k] } : {}),
+    ...(k === 5 ? { cae: true, lejos: 30, alto: 22, vueltas: 0, final: 'levanta', levanta: .3 } : { cae: false, empuje: k === 1 || k === 2 ? 44 : 34 }), ...(k === 6 ? { max: 0 } : {}) });
+  T.p1.forEach((g, i) => { const ult = i === T.p1.length - 1, r = de(g, i);
+    if (ult) { L.push({ ...r, tipo: 'voladora', ...(T.mutuo ? { cae: true, lejos: 54, alto: 30, vueltas: 0, final: 'tumba' } : {}) });
+      L.push({ t: g.tg, quien: 'gris', a: 'ramiro', tipo: 'voladora', cae: true, lejos: 70, alto: 34, vueltas: 0, final: 'tumba' }); return; }
+    L.push(r); if (g.tg != null) L.push({ t: g.tg, quien: 'gris', a: 'ramiro', tipo: r.tipo, cae: false, empuje: 24 }); });
+  T.p2.forEach((g, i) => L2.push(de(g, i)));
   return CAM_G_AV = { A: L, B: L2 }; }
+/* ¿el kit ya rasga al gris y le pone el trozo en la mano? (si no, las tiras y el trozo los pinta esta escena) */
+let CAM_KIT_RAS_AV = null;
+const camKitRasAV = () => CAM_KIT_RAS_AV ?? (CAM_KIT_RAS_AV = typeof ramiroGrisAV === 'function' && /rasgas/.test(String(ramiroGrisAV)));
 /* dónde está cada uno de la pelea (u), en la A y en la B */
 const camBaseRamAV = t => t < AVCAM.pelea2 ? -112 : -118;
 const camBaseGrisAV = t => t < AVCAM.pelea2 ? -222 : -232;
@@ -357,7 +375,7 @@ function camCaraAV(id, t, T) { const S = AVCAM, w = (a, b) => t >= a && t < b, f
   if (id === 'rosa') return { wide: w(T.rosa, T.rosa + .45) || w(S.puerta + .9, S.archivo) || frena, sad: w(S.archivo, S.matarE + .8), happy: w(S.llegoE + .05, S.puerta + .4) };
   return {}; }
 /* RAMIRO EN LA CAJA, fuera de la pelea: { u, w, y, p, eye, flip, rot, tumbado, latigo, objetivo } (y: sobre el piso de la caja) */
-function camRamiroCajaAV(t, T) { const S = AVCAM, q = T.q, W0 = CAMI_AV.W, B1 = camBaseRamAV(S.pelea), B2 = camBaseRamAV(S.pelea2 + 1), p2a = T.p2.length ? T.p2[0][0] : S.pelea2 + .7;
+function camRamiroCajaAV(t, T) { const S = AVCAM, q = T.q, W0 = CAMI_AV.W, B1 = camBaseRamAV(S.pelea), B2 = camBaseRamAV(S.pelea2 + 1), p2a = T.p2.length ? T.p2[0].t : S.pelea2 + .7;
   /* A · LA LLEGADA: cae agachado; se levanta; se coloca la fedora; mira los papeles que vuelan; se da la vuelta (¡ahí está!) y se pone en guardia */
   if (t < S.pelea - .2) { const a = T.aterriza, u0 = -92, vuelta = t >= T.aparece + 2.2;
     if (t < a + .4) return { u: u0, w: W0, y: 0, p: 'crouch', eye: 'f', flip: false };
@@ -393,7 +411,7 @@ function camRamiroCajaAV(t, T) { const S = AVCAM, q = T.q, W0 = CAMI_AV.W, B1 = 
   return null; }
 /* EL GRIS fuera de la pelea: se levanta de un folio (aparece); copia a Ramiro UNA NEGRA DESPUÉS (la postura, la caída, el grito callado, el
    levantarse); dice «Cuec»; la reverencia (la de Ramiro, una negra después). → { u, w, y, p, eye, flip, tumbado, beak, nace } */
-function camGrisCajaAV(t, T) { const S = AVCAM, q = T.q, W0 = CAMI_AV.W, B1 = camBaseGrisAV(S.pelea), B2 = camBaseGrisAV(S.pelea2 + 1), p2a = T.p2.length ? T.p2[0][0] : S.pelea2 + .7;
+function camGrisCajaAV(t, T) { const S = AVCAM, q = T.q, W0 = CAMI_AV.W, B1 = camBaseGrisAV(S.pelea), B2 = camBaseGrisAV(S.pelea2 + 1), p2a = T.p2.length ? T.p2[0].t : S.pelea2 + .7;
   if (t < S.pelea - .2) { if (t < T.aparece) return null; const R = camRamiroCajaAV(t - q, T), u = lerp(-206, B1, sm(seg(t, S.pelea - .95 + q, S.pelea - .45 + q)));
     return { u, w: W0, y: 0, p: t < T.aparece + 1.4 || !R ? 'guard' : R.p === 'crouch' ? 'stand' : R.p, eye: 'f', flip: false, nace: T.aparece, beak: t > T.aparece + 2.4 && t < T.aparece + 2.7 }; }
   if (t >= T.tumba + .7 && t < p2a - .75) { const x0 = B1 - 18, tc = T.tumba + q, xr0 = camBaseRamAV(S.pelea) + 70, xr2 = camBaseRamAV(S.pelea2 + 1);
@@ -500,7 +518,7 @@ function sceneCamionAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0
   if (t >= T.freno - .42 && t < T.freno + .36) { camInsertoFrenoAV(t, T.freno); POS.ramiro = H * .8; return; }
   if (t >= T.parada + .2 && t < T.parada + 1.3) { camInsertoPalmoAV(t, T.parada + .2); return; }
   if (t >= S.tarjetas && t < S.ala) { camInsertoTarjetasAV(t, S.tarjetas, T.tarjetas); POS.portada = H * .8; POS.titular = H * .8; return; }
-  const M = camRecorridoAV(t, T), xb = camPuenteXAV(t, T), TR = camTrompoAV(t, T), parado = t >= T.parada, p2a = T.p2.length ? T.p2[0][0] : S.pelea2 + .7;
+  const M = camRecorridoAV(t, T), xb = camPuenteXAV(t, T), TR = camTrompoAV(t, T), parado = t >= T.parada, p2a = T.p2.length ? T.p2[0].t : S.pelea2 + .7;
   const VG = camVueloGrisAV(Math.max(t, T.patada), T, null), charco = [camBaseGrisAV(T.patada) - 300 - (M.d - camRecorridoAV(T.chof, T).d), 400, 150, 58];
   /* ----- las cámaras (cEnc: x, z del sujeto, escala en el sujeto, la y que va a sy, sy, z e y de la cámara). El camión en x 0, z 700; el piso de
      la caja a 118 cm ----- */
