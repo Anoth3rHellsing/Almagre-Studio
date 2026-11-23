@@ -42,7 +42,8 @@
      pasosPaz [t…] (sus pasos hasta la silla: le botan y le cambian las patas en cada uno) · sillaPaz (se sienta) · vasos ([empuja, para el dedal,
      para el vaso] o [[sale, para] del grande, [sale, para] del dedal]) · intentos [t…] · tac (el minutero) · reloj [t…] (los tics del segundero
      después del tac; o un número: desde cuándo anda, uno por segundo).
-   Todo es función de t; sin ctx.filter y sin estado entre cuadros (solo el lienzo del mapa de luz, DYU_LM_AV, y la tabla de tiempos, DYU_T_AV).
+   Todo es función de t; sin ctx.filter y sin estado entre cuadros (solo lienzos reutilizados —el mapa de luz, DYU_LM_AV; el pulso, DYU_PULSO_AV— y la
+   tabla de tiempos, DYU_T_AV). La precarga (LOAD_AV, al final) pinta un cuadro de cada plano durante la carga.
    ===================================================================== */
 
 /* LOS SITIOS (cm; la cámara mira hacia +z; las alturas, hacia arriba). La barra de barMQ va de x −260 a 260 (z 675…730) y su tablero queda a 104.
@@ -327,7 +328,7 @@ function dyuFueraAV(t, P, T) { const u = sm(seg(t, P.a, AVBAR.END)), cam = dyuMe
 
 /* ===================================================================== LA ESCENA ===================================================================== */
 function sceneBarAV(t) { const S = AVBAR, T = dyuTiemposAV(), A = DYU_AV, P = dyuCorteAV(t, T.K, S.END); T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; SHX = SHY = 0;
-  if (P.n === 'fuera') { dyuFueraAV(t, P, T); POS.tequila = H * .2; dyuFundidosAV(t); return; }
+  if (P.n === 'fuera') { dyuFueraAV(t, P, T); POS.tequila = H * .2; dyuFundidosAV(t); dyuPulsoAV(); return; }
   camSet(dyuCamAV(t, P)); fill('#0c0b0c');
   const cab = {}, [rx, rz] = A.RAM, [kx, kz] = A.REY, TOP = A.TOP, tac = t >= T.tac;
   /* el gas del vaso de Ramiro se va yendo con el monólogo (que nada cambie: se queda sin burbujas); el de los nuevos, a tope */
@@ -335,9 +336,10 @@ function sceneBarAV(t) { const S = AVBAR, T = dyuTiemposAV(), A = DYU_AV, P = dy
   /* la casi sonrisa y el ala de la fedora */
   const son = t < T.sonrie[0] ? 0 : t < T.sonrie[1] ? 1 : t < T.sombrero + 1.2 ? 2 : 1, baja = t >= T.sombrero;
   const bebe = T.sorbos.reduce((m, [a, b]) => Math.max(m, pulsoTP(t, a, b, .3, .35)), 0);
-  /* (en los planos cortos el humo y el ventilador quedan fuera de cuadro: no se pintan) */
+  /* (en los planos cortos el humo y el ventilador quedan fuera de cuadro: no se pintan. Y sin las rayas de las lamas: un mes después, Tequila
+     las tiene subidas —ver la ventana— y además eran lo más caro de pintar del bar, 7–20 ms por cuadro) */
   const corto = /^(rey|ram|dos|vaso|sonrie|reloj|tac|ventana)/.test(P.n);
-  dyuBarAV(t, { gris: A.GRIS, lleno: 1, lampara: 0, bus: 0, neon: 1, lamas: .5, humo: !corto, ventilador: !corto,
+  dyuBarAV(t, { gris: A.GRIS, lleno: 1, lampara: 0, bus: 0, neon: 1, lamas: 0, humo: !corto, ventilador: !corto,
     items: put_ => {
       /* el reloj de la pared */ put_(BAR_MQ.dentro.Z1 - 1.1, () => dyuRelojAV(t, T));
       /* RAMIRO, con su vaso en el ala */
@@ -367,7 +369,12 @@ function sceneBarAV(t) { const S = AVBAR, T = dyuTiemposAV(), A = DYU_AV, P = dy
   postFx(t, A.TONO);
   /* LOS BOCADILLOS: la y de la cabeza de quien habla; en los insertos, donde no tape lo que se ve */
   POS.rey = { vaso: H * .8, ventana: H * .8, mesa: H * .2, reloj: H * .2 }[P.n] ?? cab.rey; POS.ramiro = cab.ramiro; POS.tequila = H * .2;
-  dyuFundidosAV(t); }
+  dyuFundidosAV(t); dyuPulsoAV(); }
+/* EL PULSO: el lienzo se rasteriza en cada cuadro (se copia un píxel de cv a un lienzo de 1 × 1, como hacen sin querer las escenas que copian el
+   lienzo para su luz de noche). Sin esto, en un bucle sin presentar (barrido.js, las pruebas) Chrome acumula ~30 cuadros del bar y los rasteriza de
+   golpe: un cuadro de medio segundo cada medio segundo. En la reproducción de verdad cada cuadro se presenta y el coste es el mismo, pero repartido */
+let DYU_PULSO_AV = null;
+function dyuPulsoAV() { try { if (typeof cv === 'undefined' || !cv || !cv.width) return; if (!DYU_PULSO_AV) DYU_PULSO_AV = mk(1, 1).getContext('2d'); DYU_PULSO_AV.drawImage(cv, 0, 0, 1, 1, 0, 0, 1, 1); } catch (e) { } }
 /* la cara del rey en t: el gesto de cada frase (con guarda: si no hay palabra, la línea entera) */
 function dyuCaraReyAV(t, T) { const S = AVBAR, en = (a, b) => t >= a && t < b, f = {};
   if (en(S.error, S.cajon - .3) || en(S.sesenta - .2, S.alma - .3) || en(S.no - .2, S.vasos)) f.sad = true;
@@ -381,3 +388,13 @@ function dyuCaraReyAV(t, T) { const S = AVBAR, en = (a, b) => t >= a && t < b, f
   return f; }
 /* los fundidos: de negro al empezar; a negro al final, despacio (para que entre la canción) */
 function dyuFundidosAV(t) { const S = AVBAR; fadeTo('#000', 1 - sm(seg(t, S.A + .05, S.A + 1.3))); fadeTo('#000', sm(seg(t, S.END - 2.6, S.END - .05))); }
+
+/* LA PRECARGA (LOAD_AV): el primer cuadro del bar no puede pagar las cachés (la pared del fondo de barMQ, el neón del revés de la ventana, los
+   cuadros de Paz, del rey, de Tequila y de Ramiro casi sonriendo, el lienzo del mapa de luz, la plaza de noche y los reescalados del raster).
+   Aquí, durante la carga, se pinta un cuadro de cada plano de la escena en el lienzo de verdad (forzando el raster) y luego se deja limpio */
+LOAD_AV.push(['Subiendo las lamas del Bar Tequila…', () => { if (!(W > 0 && H > 0) || typeof sceneBarAV !== 'function' || typeof AVBAR === 'undefined') return;
+  if (typeof BARX_MQ !== 'undefined' && !BARX_MQ.fondo && typeof barFondoPaintMQ === 'function') barFondoPaintMQ();
+  if (typeof barNeonLetrasMQ === 'function') barNeonLetrasMQ('TEQUILA');
+  const T = dyuTiemposAV(), S = AVBAR, ts = T.K.map(k => k[0] + .1).concat([T.reyBaja[0] + .2, T.pazVa + .6, T.empuja + .5, T.sonrie[1] + .2, T.tac + .3, S.END - 3, S.END - .5]);
+  for (const t of ts) { try { ctx.save(); sceneBarAV(t); ctx.getImageData(0, 0, 1, 1); } catch (e) { console.warn('precarga del bar', t, e); } finally { ctx.restore(); DLIST = []; } }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H); SHX = SHY = 0; }]);

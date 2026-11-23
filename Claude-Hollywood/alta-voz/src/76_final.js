@@ -122,15 +122,20 @@ const FIN_PLAN_AV = [
   ['baron', 'estribillo1', 0], ['seco', 'estribillo1', .27], ['niebla', 'estribillo1', .5], ['bocina', 'estribillo1', .74],
   ['temprano', 'estrofa2', 0], ['rio', 'estrofa2', .34], ['oyentes', 'estrofa2', .67],
   ['rejilla', 'puente', 0], ['charco', 'puente', .33], ['vuela', 'puente', .62], ['pertiga', 'puente', .84],
-  ['farola', 'estribillo2', 0], ['calle', 'estribillo2', .16], ['caras', 'estribillo2', .48], ['anochece', 'estribillo2', .74],
+  ['farola', 'estribillo2', 0], ['calle', 'estribillo2', .16], ['caras', 'estribillo2', .37], ['anochece', 'estribillo2', .74],
   ['siete', 'solo', 0], ['desayuno', 'solo', .33], ['vecinos', 'solo', .64],
-  ['noche', 'climax', 0], ['villanos', 'climax', .25], ['baile', 'climax', .5], ['aviones', 'climax', .75],
+  /* el clímax, compás a compás (c: el número de compás de la sección): planos medios de los nuestros, el vals (dos compases) y el único plano
+     ancho, el de los aviones (dos compases) */
+  ['farolTeo', 'climax', { c: 0 }], ['fermin', 'climax', { c: 1 }], ['copiaLina', 'climax', { c: 2 }], ['severino', 'climax', { c: 3 }], ['cuatro', 'climax', { c: 4 }],
+  ['becarios', 'climax', { c: 5 }], ['baile', 'climax', { c: 6 }], ['aviones', 'climax', { c: 8 }],
   ['sube', 'coda', 0], ['cielo', 'coda', .5],
   ['apagaCielo', 'apaga', 0], ['apagaCalle', 'apaga', .4], ['sola', 'apaga', .74],
   ['cartel', 'cartel', 0]];
 let FIN_P_AV = null;
 function finPlanosAV() { if (FIN_P_AV) return FIN_P_AV; const S = finSeccionesAV(), C = finCompasesAV(), L = [], golpe = finGolpeAV();
-  for (const [n, sec, u] of FIN_PLAN_AV) { const [a, b] = S[sec]; let t0 = u === 0 ? a : a + u * (b - a);
+  for (const [n, sec, u0] of FIN_PLAN_AV) { const [a, b] = S[sec], Cs = C.filter(c => c >= a - .01 && c < b - .3), u = typeof u0 === 'object' ? (Cs.length ? (Cs[u0.c] ?? b) - a : u0.c * (b - a) / 10) / (b - a) : u0;
+    let t0 = u === 0 ? a : a + u * (b - a);
+    if (typeof u0 === 'object') { L.push([finR2AV(Cs[u0.c] ?? t0), n, sec]); continue; }
     if (u > 0) { const prev = L.length ? L[L.length - 1][0] : a, cand = C.filter(c => c > a + 1.5 && c < b - 1.5 && c > prev + 2.2); if (cand.length) t0 = cand.reduce((m, c) => Math.abs(c - t0) < Math.abs(m - t0) ? c : m, cand[0]); }
     /* la pértiga: que dé tiempo a subir antes del golpe (entre 3,5 y 7 s antes) */
     if (n === 'pertiga') { const cand = C.filter(c => c > golpe - 7.2 && c < golpe - 3.4); if (cand.length) t0 = cand[0]; else t0 = golpe - 4.8; }
@@ -518,22 +523,27 @@ function finFarolaPlanoAV(t, P) { const [fx, fz] = FIN_AV.FAROLA, g = finGolpeAV
 /* ---------- ESTRIBILLO 2 · calle / caras / anochece: la calle se enciende, farola a farola, a compás; la luz llega a la plaza ---------- */
 /* el orden de la cascada: después de la de Piloto, las otras tres farolas, los rótulos y las ventanas (una negra cada cosa) */
 let FIN_CASC_AV = null;
-const finCalleXAV = u => lerp(-1150, 1900, sm(u));
-function finCascadaAV() { if (FIN_CASC_AV) return FIN_CASC_AV; const g = finGolpeAV(), L = finPlanosAV(), i = L.findIndex(p => p[1] === 'calle'), a = i >= 0 ? L[i][0] : g + 4.8, b = i >= 0 && L[i + 1] ? L[i + 1][0] : a + 9.6, N = finNegrasAV(a, b + 6);
+const finCalleXAV = u => u < .46 ? lerp(860, 1060, u / .46) : u < .58 ? lerp(1060, 2280, sm((u - .46) / .12)) : lerp(2280, 2460, (u - .58) / .42);
+function finCascadaAV() { if (FIN_CASC_AV) return FIN_CASC_AV; const g = finGolpeAV(), L = finPlanosAV(), i = L.findIndex(p => p[1] === 'calle'), a = i >= 0 ? L[i][0] : g + 4.8, b = i >= 0 && L[i + 1] ? L[i + 1][0] : a + 7.5, N = finNegrasAV(a, b + 6);
   /* cuándo pasa la cámara por x (menos lo que se adelanta), llevado a la negra más cercana */
   const llega = (x, ant) => { let u = 1; for (let k = 0; k <= 60; k++) if (finCalleXAV(k / 60) >= x - ant) { u = k / 60; break; } const t0 = a + u * (b - a); return N.length ? N.reduce((m, v) => Math.abs(v - t0) < Math.abs(m - t0) ? v : m, N[0]) : t0; };
-  return FIN_CASC_AV = { farolas: { 1000: llega(1000, 640), '-2400': a + .4, 2400: llega(2400, 640) }, rotulos: finBajosAV().map(x => llega(x, 380)), ventanas: N, a, b, g }; }
+  const C = finCompasesAV().filter(c => c >= a - .01 && c < b - .3), q = (b - a) / Math.max(1, C.length) / 4;
+  return FIN_CASC_AV = { farolas: { 1000: finR2AV(a + q * .6), '-2400': a + .3, 2400: finR2AV((C[1] ?? a + (b - a) / 2) + q * .6) }, rotulos: finBajosAV().map(x => llega(x, 380)), ventanas: N, a, b, g }; }
 const finFarolaKAV = (t, x) => { const C = finCascadaAV(), t0 = C.farolas[x] ?? C.farolas[String(x)]; if (t0 == null || t < t0) return 0; const e = t - t0; return e < .25 ? [1, .3, 1, .6, 1][Math.min(4, Math.floor(e / .05))] : 1; };
 const finVentanasAV = t => { const C = finCascadaAV(); return .14 + .46 * C.ventanas.filter(v => v <= t).length / Math.max(1, C.ventanas.length); };
 const finRotuloKAV = (t, i) => { const C = finCascadaAV(); return C.rotulos[i] != null && t >= C.rotulos[i] ? 1 : 0; };
-function finCalleLuzAV(t, P) { const [fx, fz] = FIN_AV.FAROLA, xc = finCalleXAV(P.u);
-  camSet(finEncAV([xc, 1250, 1.05, -230, 40, 480, -160])); fill('#000');
+/* los que esperan debajo de cada farola: [farola, id, cara, x, z] */
+const FIN_DEBAJO_AV = [[1000, 'blas', { nombre: true }, 930, 1200], [1000, 'b48', { lazo: true, sinCorbata: true }, 1010, 1214], [1000, 'becario', {}, 1080, 1236], [1000, 'becario', { tie: 1 }, 870, 1240],
+  [2400, 'tito', {}, 2320, 1210], [2400, 'hortensia', {}, 2400, 1232], [2400, 'pipa', {}, 2470, 1206], [2400, 'clemencia', {}, 2550, 1236]];
+function finCalleLuzAV(t, P) { const xc = finCalleXAV(P.u);
+  camSet(finEncAV([xc, 1230, 1.7, -205, 10, 1230 - 430, -150])); fill('#000');
   finCalleAV(t, { night: .74, farolas: x => finFarolaKAV(t, x), litP: finVentanasAV(t), rotulos: i => finRotuloKAV(t, i), piloto: { k: 1 }, items: put_ => {
-    if (typeof becariosDN === 'function') becariosDN(put_, t, { filas: [{ x0: -1500, x1: 3000, z: 1340, n: 44, capas: 2, dcapa: [34, 0, 50], jit: 26 }], estado: 'alegres+vida', mira: [xc, 1110], semilla: 41, lote: true });
-    for (const [id, f, x, z] of FIN_GENTE_AV) finVecAV(put_, t, id, { ...f, happy: true }, x, z, { flip: false });
-    finVecAV(put_, t, 'anselmo', { happy: true }, fx - 70, fz + 50, { flip: false }); } });
-  finCorazonAV(t, fx, 380, fz, 1); postFx(t, { tone: [214, 214, 246], vig: .54 }); }
-function finCarasAV(t, P) { const [fx, fz] = FIN_AV.FAROLA, x = lerp(-960, -610, sm(P.u)), luz = finPxAV(fx, 382, fz);
+    if (typeof becariosDN === 'function') becariosDN(put_, t, { filas: [{ x0: 200, x1: 3000, z: 1370, n: 30, capas: 2, dcapa: [34, 0, 50], jit: 26 }], estado: t > finCascadaAV().farolas[1000] ? 'alegres+vida' : 'miran', mira: [xc, 1110], semilla: 41, lote: true });
+    for (const [fx, id, f, x, z] of FIN_DEBAJO_AV) { const t0 = finCascadaAV().farolas[fx], e = t - t0, luz = e >= 0; finVecAV(put_, t, id, { ...f, happy: luz, wide: luz && e < .8 }, x, z, { flip: x > fx, y: luz && e < .6 ? Math.sin(e / .6 * PI) * 8 : 0 }); } } });
+  /* la luz de cada farola, de verdad, sobre los de debajo (encima del velo de la noche) */
+  for (const fx of [1000, 2400]) { const k = finFarolaKAV(t, fx); if (k <= .01) continue; const g = finPxAV(fx, 70, 1215), l = finPxAV(fx, 400, 1110), s = PS(1215) * U; if (g) { finGlowAV(g[0], g[1], 260 * s, '255,200,140', .34 * k); finGlowAV(g[0], g[1] + 40 * s, 170 * s, '255,214,160', .22 * k); } if (l) finGlowAV(l[0], l[1], 120 * s, '255,214,160', .4 * k); }
+  finCorazonAV(t, FIN_AV.FAROLA[0], 380, FIN_AV.FAROLA[1], 1); postFx(t, { tone: [222, 214, 240], vig: .5 }); }
+function finCarasAV(t, P) { const [fx, fz] = FIN_AV.FAROLA, x = lerp(-1000, -560, sm(P.u)), luz = finPxAV(fx, 382, fz);
   camSet(finEncAV([x, 1262, 4.6, -50, 20, 1262 - 300, -60])); fill('#000');
   finCalleAV(t, { night: .8, farolas: x2 => finFarolaKAV(t, x2), litP: finVentanasAV(t), rotulos: 1, piloto: { k: 1 }, items: put_ => {
     for (const [id, f, x2, z] of FIN_GENTE_AV) finVecAV(put_, t, id, { ...f, happy: id !== 'ramiro', blush: id === 'rosa' || id === 'linaI' || id === 'fermin', blink: finParpaAV(t, x2 * .01) }, x2, z, { flip: true });
@@ -583,11 +593,19 @@ function finVecinosAV(t, P) { const xc = lerp(-1200, 1150, P.u), [bx, bz] = FIN_
 /* ---------- CLÍMAX · noche / villanos / baile / aviones: la plaza de noche con todos, bajo las guirnaldas ---------- */
 /* las guirnaldas de bombillas, colgadas de lado a lado de la plaza (catenarias), cada bombilla con su luz */
 const FIN_GUIR_AV = [[-1700, 1350, 1700, 1350, 430], [-1500, 900, 1500, 900, 400], [-1300, 520, 1300, 520, 380], [-1600, 1200, 0, 450, 420], [0, 450, 1600, 1200, 420]];
-function finGuirnaldasAV(put_, t, k = 1) { const cols = ['255,214,140', '255,150,120', '150,210,255', '255,236,170', '180,255,170'];
+function finGuirnaldasAV(put_, t, k = 1, o = {}) { const cols = ['255,214,140', '255,150,120', '150,210,255', '255,236,170', '180,255,170'];
+  if (o.bokeh) return finBokehAV(put_, t, k, cols);
   FIN_GUIR_AV.forEach(([x0, z0, x1, z1, h], j) => put_(Math.max(z0, z1) + 5, () => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 70), pts = [];
     for (let i = 0; i <= n; i++) { const u = i / n, x = lerp(x0, x1, u), z = lerp(z0, z1, u), y = h - 60 * 4 * u * (1 - u); if (z - CAM.z < 20) continue; pts.push([PJ(x, -y, z), PS(z), i]); }
     if (pts.length < 2) return; ctx.strokeStyle = 'rgba(30,26,30,.8)'; ctx.lineWidth = Math.max(.5 / U, .9 * pts[0][1]); ctx.beginPath(); pts.forEach(([p], i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
     for (const [p, s, i] of pts) { const c = cols[(i + j) % cols.length], tw = .85 + .15 * Math.sin(t * 2 + i * 1.7 + j); ctx.fillStyle = `rgba(${c},${k})`; ctx.beginPath(); ctx.arc(p[0], p[1] + 3 * s, 2.6 * s, 0, TAU); ctx.fill(); if (i % 3 === 0 && typeof LGT === 'function') LGT(p[0], p[1] + 3 * s, Math.min(60 * s, 56 / U), c, .6 * k * tw); } })); }
+/* las guirnaldas fuera de foco (para los planos medios): cada bombilla, un círculo blando y grande; sin cable */
+function finBokehAV(put_, t, k, cols) { FIN_GUIR_AV.forEach(([x0, z0, x1, z1, h], j) => put_(Math.max(z0, z1) + 5, () => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 70);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i <= n; i++) { const u = i / n, x = lerp(x0, x1, u), z = lerp(z0, z1, u), y = h - 240 * u * (1 - u); if (z - CAM.z < 60) continue; const p = PJ(x, -y, z), s = PS(z), r = Math.max(2.2 / U, 9 * s);
+      if (p[0] < -SW / 2 - r || p[0] > SW / 2 + r || p[1] < -520 - r || p[1] > 520 + r) continue; const c = cols[(i + j) % cols.length], tw = .8 + .2 * Math.sin(t * 2 + i * 1.7 + j), g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+      g.addColorStop(0, `rgba(${c},${.55 * k * tw})`); g.addColorStop(.7, `rgba(${c},${.32 * k * tw})`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.fillRect(p[0] - r, p[1] - r, 2 * r, 2 * r); }
+    ctx.restore(); })); }
 /* todos, en su sitio (la noche): [id, cara, x, z, opciones] */
 const FIN_TODOS_AV = [['rosa', {}, 40, 600, { flip: true }], ['ramiro', { spy: true, feet: true }, -40, 600, {}], ['linaI', { blush: true }, -300, 640, { flip: false }], ['fermin', { blush: true }, -240, 646, { flip: true }],
   ['teo', {}, 260, 660, { flip: true }], ['valeria', { love: true }, 330, 672, { flip: true }], ['pipa', {}, 560, 700, {}], ['clemencia', {}, 640, 720, { flip: true }], ['prospero', { sash: true }, 760, 740, { flip: true }],
@@ -612,13 +630,75 @@ function finNocheAV(t, P, plano) { const items = (put_, tt) => { finGuirnaldasAV
   else if (plano === 'baile') finCamAV(P, [0, 600, 5.2, -40, 30, 300, -56], [0, 600, 5.9, -40, 30, 316, -54]);
   else if (plano === 'aviones') finCamAV(P, [0, 900, 1.0, -330, 60, -160, -80], [0, 900, .9, -380, 60, -240, -70]);
   else finCamAV(P, [0, 940, .78, -260, 40, -560, -360], [0, 820, 1.5, -90, 50, 140, -120]);
-  fill('#000'); finPlazaAV(t, { hora: 21.6, items: (put_, tt) => { items(put_, tt); } });
-  postFx(t, typeof tonoPlazaMQ === 'function' ? { ...tonoPlazaMQ(21.6), vig: .5 } : { tone: [236, 226, 246], vig: .5 }); finVeloAV('255,170,110', .1, 'soft-light'); }
+  fill('#000'); finPlazaAV(t, { hora: 21, items: (put_, tt) => { items(put_, tt); } });
+  finDoradoAV(t, 1); }
+
+/* ---------- CLÍMAX (repaso): la plaza de noche, dorada, y los planos medios de los nuestros ---------- */
+/* lo que está a menos de d0 cm de la cámara no se pinta y lo que está a menos de d1 se funde (como hizo G1): ningún banco ni vecino tapa el plano */
+function finCercaAV(fn, d0 = 140, d1 = 260) { const F0 = typeof flush === 'function' ? flush : null; if (!F0 || typeof DLIST === 'undefined') return fn();
+  flush = function () { DLIST = DLIST.filter(e => e[0] - CAM.z >= d0).map(e => { const d = e[0] - CAM.z; if (d >= d1) return e; const a = (d - d0) / (d1 - d0), f = e[1]; return [e[0], () => { ctx.globalAlpha = a; f(); }]; }); return F0(); };
+  try { return fn(); } finally { flush = F0; } }
+/* la noche dorada: el tono cálido, la luz de las guirnaldas que baja de arriba y un velo de oro */
+function finDoradoAV(t, k = 1) { postFx(t, { tone: [255, 222, 184], vig: .46 }); finVeloAV('255,168,88', .22 * k, 'soft-light');
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(255,196,120,${.18 * k})`); g.addColorStop(.6, `rgba(255,170,90,${.05 * k})`); g.addColorStop(1, 'rgba(255,170,90,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+/* un plano medio en la fiesta: la plaza de noche, las guirnaldas fuera de foco, los becarios al fondo y lo que se diga delante */
+function finFiestaAV(t, cam, items, o = {}) { camSet(cam); fill('#000');
+  finCercaAV(() => finPlazaAV(t, { hora: 21, puesto: false, items: (put_, tt) => { finGuirnaldasAV(put_, t, 1, { bokeh: true });
+    if (o.fondo !== false && typeof becariosDN === 'function') becariosDN(put_, t, { filas: [{ x0: CAM.x - 800, x1: CAM.x + 800, z: 1290, n: 22, capas: 2, dcapa: [30, 0, 60], jit: 30 }], estado: 'alegres+vida', mira: [CAM.x, 700], semilla: 91, lote: true });
+    items(put_, tt); } }));
+  finDoradoAV(t, o.oro ?? 1); }
+const finMedioAV = (P, c, k = 1.08) => finMezAV(finEncAV(c), finEncAV([c[0], c[1], c[2] * k, ...c.slice(3)]), sm(P.u));
+/* la negra (lo que dura un tiempo) en t, de la música */
+const finNegraAV = t => { const N = finNegrasAV(t - 3, t + 3); for (let i = 1; i < N.length; i++) if (N[i] > t) return N[i] - N[i - 1]; return .95; };
+const finRebotaAV = (t, i = 0) => Math.abs(Math.sin((t / finNegraAV(t)) * PI + i * .7)) * 3;
+/* un tazón con su plato y su humo (x, y, z) */
+function finTazaAV(t, x, y, z, k = 1) { if (z - CAM.z < 15) return; const p = PJ(x, -y, z), s = PS(z) * k; ctx.fillStyle = 'rgb(236,232,222)'; ctx.beginPath(); ctx.ellipse(p[0], p[1], 6 * s, 1.6 * s, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgb(40,30,28)'; ctx.fillRect(p[0] - 4.2 * s, p[1] - 6 * s, 8.4 * s, 6.4 * s); ctx.fillStyle = 'rgb(248,246,240)'; ctx.fillRect(p[0] - 3.6 * s, p[1] - 5.4 * s, 7.2 * s, 5.4 * s); ctx.fillStyle = 'rgb(46,110,80)'; ctx.fillRect(p[0] - 3.6 * s, p[1] - 3.4 * s, 7.2 * s, 1.4 * s); ctx.fillStyle = 'rgb(110,70,40)'; ctx.fillRect(p[0] - 3.2 * s, p[1] - 5.4 * s, 6.4 * s, 1 * s); ctx.strokeStyle = 'rgb(220,216,206)'; ctx.lineWidth = Math.max(.5 / U, .9 * s); ctx.beginPath(); ctx.arc(p[0] + 4.4 * s, p[1] - 3 * s, 1.6 * s, -PI / 2, PI / 2); ctx.stroke();
+  for (let i = 0; i < 2; i++) { const q = PJ(x - 1 + i * 2, -(y + 7 + ((t * 9 + i * 5) % 12)), z); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(q[0], q[1], 1 * s, 3 * s); } }
+/* c0 · Piloto en su farol, en alto: Teo lo levanta y Valeria mira */
+function finFarolTeoAV(t, P) { const x = 300, z = 650, sube = sm(finSegAV(t, P.a, P.a + 1.2));
+  finFiestaAV(t, finMedioAV(P, [x + 30, z, 6.6, -46, 20, z - 330, -54]), put_ => { finVecAV(put_, t, 'teo', { happy: true }, x, z, { flip: false, y: finRebotaAV(t) });
+    finVecAV(put_, t, 'valeria', { love: true, happy: true }, x + 96, z + 8, { flip: true, y: finRebotaAV(t, 2) });
+    put_(z - 4, () => { if (typeof pilotoFarolAV === 'function') pilotoFarolAV(t, x + 34, lerp(36, 62, sube), z - 4, { happy: true, k: 1.6 }); }); });
+  const p = finPxAV(x + 34, lerp(36, 62, sube) + 14, z - 4); if (p) { finGlowAV(p[0], p[1], H * .32, '255,190,120', .22); finGlowAV(p[0], p[1], H * .06, '140,180,255', .25); } }
+/* c1 · Fermín y Lina, de la mano, sin temblar */
+function finFerminFiestaAV(t, P) { const x = -300, z = 640, m = Math.sin((t / finNegraAV(t)) * PI / 1.5) * 3, fx = x - 30 + m, lx = x + 30 + m;
+  finFiestaAV(t, finMedioAV(P, [x, z, 8.2, -30, 10, z - 300, -40]), put_ => { finVecAV(put_, t, 'fermin', { blush: true, happy: true, arms: 'fwd', blink: finParpaAV(t, 2) }, fx, z, { flip: false });
+    finVecAV(put_, t, 'linaI', { blush: true, happy: true, blink: finParpaAV(t, 9) }, lx, z + 2, { flip: true });
+    /* las manos cogidas, en medio: el bracito de flan y la mano de cartón */
+    put_(z - 3, () => { const s = PS(z), K = cssc(typeof PXK !== 'undefined' ? PXK : [30, 20, 24]), a = PJ(fx + 14, -24, z - 3), b = PJ(lx - 13, -24, z - 3), mid = (a[0] + b[0]) / 2; ctx.fillStyle = K; ctx.fillRect(a[0], a[1] - 2.6 * s, b[0] - a[0], 5.2 * s);
+      ctx.fillStyle = 'rgb(250,218,128)'; ctx.fillRect(a[0], a[1] - 1.6 * s, mid - a[0], 3.2 * s); ctx.fillStyle = 'rgb(218,178,124)'; ctx.fillRect(mid - 1.6 * s, a[1] - 1.6 * s, b[0] - mid + 1.6 * s, 3.2 * s); ctx.fillStyle = 'rgb(246,120,170)'; ctx.fillRect(b[0] - 5 * s, a[1] - 1.6 * s, 2 * s, 3.2 * s); }); }); }
+/* c2 · la Copia baila con Lina: le copia cada paso un tiempo tarde… y el último, a la vez */
+function finCopiaLinaAV(t, P) { const x = -700, z = 650, q = finNegraAV(t), lag = t < P.b - q * 1.2 ? q : q * clamp((P.b - q * .2 - t) / q), paso = tt => Math.sin((tt - P.a) / q * PI), sube = tt => Math.abs(Math.sin((tt - P.a) / q * PI)) * 4;
+  finFiestaAV(t, finMedioAV(P, [x, z, 7.4, -30, 10, z - 320, -42]), put_ => { finVecAV(put_, t, 'linaI', { happy: true, blink: finParpaAV(t, 9) }, x - 44 + paso(t) * 6, z + 4, { flip: false, y: sube(t) });
+    finCopiaAV(put_, t, x + 40 + paso(t - lag) * 6, z, { flip: true, rot: .1 * paso(t - lag), y: sube(t - lag), kp: .9 }); }); }
+/* c3 · Severino, en el pretil, con su taza: da fe */
+function finSeverinoFiestaAV(t, P) { const [sx, sz, sy] = FIN_AV.SEV, q = finNegraAV(t), b = (t - P.a) / q, sorbo = b > 1.2 && b < 2.6 ? Math.sin((b - 1.2) / 1.4 * PI) : 0;
+  finFiestaAV(t, finMedioAV(P, [sx + 14, sz, 8.0, -(sy + 36), 10, sz - 300, -(sy + 40)]), put_ => { finVecAV(put_, t, 'severino', { happy: true, blink: sorbo > .5 }, sx, sz, { y: sy });
+    put_(sz - 3, () => finTazaAV(t, sx + 38 - 12 * sorbo, sy + 16 + 22 * sorbo, sz - 3, 1.9)); }, { fondo: false }); }
+/* c4 · los de A.L.M.A.: Botones, Dúplex, el Conde y Beige, de fiesta */
+function finCuatroAV(t, P) { const z = 700, L = [['botones', { lit: 'all', happy: true }, 560], ['duplex', { happy: true }, 680], ['conde', { happy: true, fizz: true }, 800], ['beige', { party: true, laugh: true }, 920]];
+  finFiestaAV(t, finMedioAV(P, [740, z, 2.9, -74, 10, z - 340, -82]), put_ => { L.forEach(([id, f, x], i) => finVecAV(put_, t, id, { ...f, blink: finParpaAV(t, i * 2.3) }, x, z + (i % 2) * 10, { flip: x > 740, y: finRebotaAV(t, i) }));
+    /* el Conde sirve con gas: las burbujas suben del vaso de Beige */ put_(z - 6, () => { for (let i = 0; i < 6; i++) { const ph = (t * .9 + i / 6) % 1, p = PJ(862 + Math.sin(i * 2 + t * 3) * 4, -(70 + ph * 50), z - 6), s = PS(z); ctx.fillStyle = `rgba(230,246,255,${.8 * (1 - ph)})`; ctx.beginPath(); ctx.arc(p[0], p[1], 1.4 * s, 0, TAU); ctx.fill(); } }); }); }
+/* c5 · los becarios, con Blas (su flor) y Alba (su lazo) delante */
+function finBecariosFiestaAV(t, P) { const x = -1500, z = 680;
+  finFiestaAV(t, finMedioAV(P, [x, z, 6.4, -34, 10, z - 320, -46]), put_ => { finVecAV(put_, t, 'blas', { nombre: true, happy: true, blink: finParpaAV(t, 4) }, x - 36, z, { flip: false, y: finRebotaAV(t) });
+    finVecAV(put_, t, 'b48', { lazo: true, sinCorbata: true, happy: true, blush: true }, x + 36, z + 6, { flip: true, y: finRebotaAV(t, 1) });
+    if (typeof becariosDN === 'function') becariosDN(put_, t, { filas: [{ x0: x - 330, x1: x + 330, z: 780, n: 10, capas: 2, dcapa: [26, 0, 60], jit: 24 }], estado: 'alegres+vida', mira: [x, 600], semilla: 93, lote: false }); }, { fondo: true }); }
+/* c6–c7 · EL VALS: Ramiro y Rosa abrazados (el abrazo de G1: el ala de él en su espalda, el brazo de masa de ella), se mecen a tres tiempos; a
+   media frase ella da una vuelta bajo su ala y vuelve a apoyarse en él */
+function finValsAV(t, P) { const x = 30, z = 600, q = finNegraAV(t), D = P.b - P.a, g0 = P.a + D * .4, g1 = P.a + D * .6, giro = t >= g0 && t < g1, fase = (t - P.a) / (3 * q) * TAU, mece = Math.sin(fase) * 12;
+  finFiestaAV(t, finMezAV(finEncAV([x - 22, z, 8.6, -36, 0, z - 300, -44]), finEncAV([x - 22, z, 10.2, -36, 0, z - 300, -46]), sm(P.u)), put_ => {
+    if (!giro) { if (typeof mnaAbrazoAV === 'function') mnaAbrazoAV(put_, t, x + mece, z, 1, { aprieta: t >= g1 ? .7 : .35, rosaF: { happy: true, blink: t >= g1 + .3 }, ramF: { spy: true, feet: true }, rim: .55 });
+      else { finVecAV(put_, t, 'rosa', { happy: true }, x + mece, z, { flip: true }); finVecAV(put_, t, 'ramiro', { spy: true, feet: true }, x - 40 + mece, z - 3, {}); } }
+    else { const u = finSegAV(t, g0, g1); finVecAV(put_, t, 'ramiro', { spy: true, feet: true, flap: true }, x - 46 + mece, z - 3, {});
+      finVecAV(put_, t, 'rosa', { happy: true, blink: u > .3 && u < .7 }, x + 16 + Math.sin(u * PI) * 26 + mece, z, { flip: Math.floor(u * 6) % 2 === 1, y: Math.sin(u * PI) * 6 }); } }); }
 
 /* ---------- CODA · sube / cielo: la cámara sube sobre Almagre de noche, con sus luces ---------- */
 function finSubeAV(t, P) { const u = sm(finSegAV(t, P.a, P.b + .4)); camSet(finMezAV(finEncAV([0, 1000, .98, -150, 40, -260, -168]), finEncAV([0, 1500, .42, -420, 170, -2100, -1500]), u)); fill('#000');
-  finPlazaAV(t, { hora: 21.8, items: (put_, tt) => { finGuirnaldasAV(put_, t, 1); finTodosAV(put_, t, { becarios: u < .6 }); } });
-  postFx(t, typeof tonoPlazaMQ === 'function' ? tonoPlazaMQ(21.8) : { tone: [236, 226, 246], vig: .5 }); finVeloAV('255,190,130', .04, 'screen');
+  finPlazaAV(t, { hora: 21, items: (put_, tt) => { finGuirnaldasAV(put_, t, 1); finTodosAV(put_, t, { becarios: u < .6 }); } });
+  finDoradoAV(t, 1 - .5 * u);
   /* al final, la noche se abre hacia arriba (se funde con el cielo del plano siguiente) */
   fadeTo('#1c2448', .9 * sm(finSegAV(t, P.b - .7, P.b))); }
 /* LAS LUCES DEL PUEBLO VISTO DESDE ARRIBA (en metros desde la plaza): una lista fija; cada una se apaga a su hora en el apagado. La última, la
@@ -648,15 +728,17 @@ function finApagaCieloAV(t, P) { const a = P.a + .8, b = P.b - 1.4, Lz = finLuce
   const N = finNegrasAV(a, b), cuando = i => { const f = Math.pow(i / n, .8); return N.length ? N[Math.min(N.length - 1, Math.floor(f * N.length))] + (i % 2) * .12 : lerp(a, b, f); };
   finCieloAV(t, { alt: lerp(64, 72, sm(P.u)), luz: (ord, i) => t < cuando(i) ? 1 : clamp(1 - (t - cuando(i)) / .35), oscuro: sm(finSegAV(t, a, b)) });
   postFx(t, { tone: [214, 220, 246], vig: lerp(.52, .66, P.u) }); }
-function finApagaCalleAV(t, P) { const N = finNegrasAV(P.a + .4, P.b - .6), ap = (finSonAV('apagan', []) || []).map(v => Array.isArray(v) ? v[0] : v).filter(v => Number.isFinite(v) && v > P.a + .3 && v < P.b - .3);
-  const cuando = [ap[0] ?? N[2] ?? P.a + 1.5, N[Math.floor(N.length * .45)] ?? P.a + 3.5, ap[1] ?? N[N.length - 3] ?? P.a + 6], fl = { 2400: cuando[0], '-2400': cuando[1], 1000: cuando[2] };
+function finApagaCalleAV(t, P) { const D = P.b - P.a, N = finNegrasAV(P.a + .6, P.b - .4), ap = (finSonAV('apagan', []) || []).map(v => Array.isArray(v) ? v[0] : v).filter(v => Number.isFinite(v) && v > P.a + 2.8 && v < P.a + D * .45);
+  /* las tres farolas se apagan mientras el plano está abierto (la última, con el coro que se va); luego la cámara se acerca a la de Piloto y llega
+     al encuadre con el que empieza «sola» */
+  const fl = { 2400: P.a + .9, 1000: P.a + 2.6, '-2400': ap[0] ?? P.a + 4.2 }, [fx, fz] = FIN_AV.FAROLA;
   const k = x => { const t0 = fl[x] ?? fl[String(x)]; if (t0 == null || t < t0) return 1; const e = t - t0; return e < .3 ? [.4, 1, .2, .7, 0, 0][Math.min(5, Math.floor(e / .05))] : 0; };
-  const litP = .5 * (1 - N.filter(v => v <= t).length / Math.max(1, N.length)), osc = sm(finSegAV(t, P.a + .5, P.b - .4)), [fx, fz] = FIN_AV.FAROLA;
-  finCamAV(P, [-700, 1300, .44, -380, 80, -200, -200], [-700, 1300, .4, -400, 80, -300, -210]); fill('#000');
-  finCalleAV(t, { night: 1, farolas: k, litP, rotulos: i => t < cuando[Math.min(2, i)] ? 1 : 0, piloto: { k: 1 } });
+  const litP = .5 * (1 - N.filter(v => v <= t).length / Math.max(1, N.length)), osc = sm(finSegAV(t, P.a + .5, P.b - .4)), uc = sm(finSegAV(t, P.a + D * .36, P.b));
+  camSet(finMezAV(finEncAV([-700, 1300, .44, -380, 80, -200, -200]), finEncAV([fx + 60, fz, 1.7, -200, 40, fz - 620, -150]), uc)); fill('#000');
+  finCalleAV(t, { night: 1, farolas: k, litP, rotulos: i => t < P.a + 1.6 + i * 1.3 ? 1 : 0, piloto: { k: 1 } });
   /* todo se va a oscuro… menos la farola de Piloto, que se vuelve a pintar encima con su luz */
-  finVeloAV('8,10,30', .55 * osc, 'multiply'); const c = finPxAV(fx, 382, fz); if (c) { finGlowAV(c[0], c[1], H * .45, '255,200,140', .1 + .14 * osc); finGlowAV(c[0], PJ(0, 0, fz)[1] * U + H / 2, H * .25, '255,190,130', .08 * osc); } finCorazonAV(t, fx, 380, fz, 1 + .5 * finLatidoAV(t));
-  postFx(t, { tone: [206, 210, 244], vig: lerp(.56, .72, P.u) }); }
+  finVeloAV('8,10,30', .3 * osc, 'multiply'); const c = finPxAV(fx, 382, fz), g = finPxAV(fx, 0, fz), s = PS(fz) * U; if (c) finGlowAV(c[0], c[1], H * .45, '255,200,140', .12 + .12 * osc); if (g) finGlowAV(g[0], g[1], 240 * s, '255,190,130', .1 + .1 * osc);
+  finCorazonAV(t, fx, 380, fz, 1 + .5 * finLatidoAV(t)); postFx(t, { tone: [210, 212, 244], vig: lerp(.54, .64, P.u) }); }
 function finSolaAV(t, P) { const [fx, fz] = FIN_AV.FAROLA; finCamAV(P, [fx + 60, fz, 1.7, -200, 40, fz - 620, -150], [fx + 6, fz, 4.4, -372, 20, fz - 460, -300]); fill('#000');
   finCalleAV(t, { night: 1, farolas: () => 0, litP: 0, rotulos: 0, piloto: { k: 1, core: 1 } });
   finVeloAV('8,10,30', .55, 'multiply'); const late = finLatidoAV(t), c = finPxAV(fx, 382, fz);
@@ -699,7 +781,8 @@ const FIN_VIN_AV = { alba: finAlbaAV, nomina: finNominaAV, moneda: finMonedaPlan
   rejilla: finRejillaAV, charco: finCharcoPlanoAV, vuela: finVuelaAV, pertiga: finPertigaPlanoAV,
   farola: finFarolaPlanoAV, calle: finCalleLuzAV, caras: finCarasAV, anochece: finAnocheceAV,
   siete: finSieteAV, desayuno: finDesayunoAV, vecinos: finVecinosAV,
-  noche: (t, P) => finNocheAV(t, P, 'noche'), villanos: (t, P) => finNocheAV(t, P, 'villanos'), baile: (t, P) => finNocheAV(t, P, 'baile'), aviones: (t, P) => finNocheAV(t, P, 'aviones'),
+  farolTeo: finFarolTeoAV, fermin: finFerminFiestaAV, copiaLina: finCopiaLinaAV, severino: finSeverinoFiestaAV, cuatro: finCuatroAV, becarios: finBecariosFiestaAV, baile: finValsAV,
+  noche: (t, P) => finNocheAV(t, P, 'noche'), villanos: (t, P) => finNocheAV(t, P, 'villanos'), aviones: (t, P) => finNocheAV(t, P, 'aviones'),
   sube: finSubeAV, cielo: finCieloPlanoAV, apagaCielo: finApagaCieloAV, apagaCalle: finApagaCalleAV, sola: finSolaAV, cartel: finCartelAV };
 function sceneFinAV(t) { T_TP = t; if (typeof SOL !== 'undefined') SOL.on = 0; const P = finPlanoAV(t), f = FIN_VIN_AV[P.n];
   /* las caras de lado de las fachadas, en escorzo, pintadas píxel a píxel (vplaneSW) costaban la mitad del cuadro en los planos anchos de la
