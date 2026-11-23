@@ -494,7 +494,7 @@ function gordaEnteraAV(E, X) { const G = X.gorda, a0 = G.a0, cp = G.compas, q = 
       put(t - q / 2, x => porAV(gris(), () => notaCopiaSV(nn - (s === 'B2' ? 24 : 12), x, dur * .9, s === 'B2' ? .7 : .45))); }
     if (s === 'B2') put(t0, x => coroGospelAV(RCH[b4].map(n => n + 12 + up), x, cp * .98, .55, { voc: 'aa', atk: .12, rel: .25 })); }
   X.golpes.forEach((t, i) => { const c = Math.floor((t - a0) / cp + 1e-6), up = sec(c) === 'B2' ? 1 : 0; put(t, x => acentoGolpeAV(x, X.golpesK[i], [52 + up, 55 + up, 59 + up], .6)); });
-  put(X.llama.a, x => { metalesAV([57, 64, 69, 72], x, .5, 1.2, { sfz: true }); platoAV(x, 1.2, 2.6); bomboAV(x, 1.2); timbalRR(x, 1, 45); }); }
+  put(X.llama.a, x => { metalesAV([57, 64, 69, 72], x, .5, 1.2, { sfz: true }); platoAV(x, 1, 2.6); bomboAV(x, 1); timbalRR(x, .85, 45);   /* bajado: llegaba a 0,86 de pico */ }); }
 /* «MIL GRADOS», remasterizada (MIL_AV): el bajo de pulso en corcheas, ahora bajo eléctrico; los arpegios de 16 bits en semicorcheas; el rasgueo de rumba de
    «Fósforo» en los acordes de la cadencia andaluza; la melodía de jefe en la guitarra saturada con los metales debajo (y su eco); la batería grande con
    palmas; el crepitar como percusión; en la tercera fase, el coro y la melodía doblada arriba. Los colores de la llama (azul, amarilla, blanca) y los barriles
