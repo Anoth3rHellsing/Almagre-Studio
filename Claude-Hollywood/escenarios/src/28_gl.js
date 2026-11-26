@@ -6,7 +6,9 @@
      glMar(t, o)     · mar: cielo con sol y nubes, olas con dispersión real, espuma en las crestas, luz que atraviesa la ola,
                        destellos del sol, islas al horizonte y bruma. o = {preset:'tarde'|'tormenta'|'noche', cam, k, olas, islas}
      glBosque(t, o)  · bosque: terreno con sendero, pinos con pisos de ramas que se mecen, rocas con musgo, hierba al viento,
-                       niebla de altura, rayos de luz entre los troncos y luciérnagas. o = {preset:'oscuro'|'dia', cam, k, seed}
+                       niebla de altura, rayos de luz entre los troncos y luciérnagas. o = {preset:'oscuro'|'dia', cam, k, seed, claros}
+   Las dos aceptan o.extra(C, U): se llama con la escena ya pintada y el búfer de profundidad vivo, para meter geometría propia
+   (personajes 3D, utilería) que se ordena con el entorno. glMar con o.playa = {z0, pend, curva} añade la orilla de arena.
    Cámara propia en METROS con y hacia ARRIBA (no es el contrato en cm de 10_mundo.js): o.cam = {p:[x,y,z], at:[x,y,z], fov, roll}.
    glOk() dice si hay WebGL2; si no, las dos funciones pintan un degradado y avisan una vez por consola.
    ===================================================================== */
@@ -104,21 +106,26 @@ vec3 nubes(vec3 d,vec3 c){ if(d.y<=0.||uNube<=0.) return c; vec2 p=d.xz/(d.y+.08
    EL MAR
    ===================================================================== */
 const GL_MAR_PRE = {
+  atardecer: { sun: [-.12, .045, -1], sunC: [3.2, 1.55, .62], skyA: [.06, .12, .30], skyB: [.92, .46, .24], fog: [.46, .34, .32], deep: [.004, .035, .08], sss: [.01, .12, .13], amp: .7, chop: .6, nube: .45, foam: .9, sunK: 1, amb: [.26, .22, .28], gnd: [.10, .07, .05], fogK: .004 },
   tarde: { sun: [.05, .07, -1], sunC: [3.0, 1.75, .9], skyA: [.07, .17, .40], skyB: [.80, .48, .30], fog: [.42, .38, .40], deep: [.004, .042, .10], sss: [.01, .14, .16], amp: 1.25, chop: .7, nube: .38, foam: .9, sunK: 1 },
   tormenta: { sun: [.3, .25, -1], sunC: [1.1, 1.15, 1.2], skyA: [.17, .20, .24], skyB: [.42, .46, .50], fog: [.40, .44, .48], deep: [.006, .03, .04], sss: [.03, .14, .13], amp: 1.9, chop: .85, nube: 1, foam: 1, sunK: .15 },
   noche: { sun: [-.25, .16, -1], sunC: [.75, .85, 1.1], skyA: [.012, .022, .055], skyB: [.05, .07, .13], fog: [.05, .07, .12], deep: [.002, .008, .02], sss: [.005, .03, .05], amp: .6, chop: .5, nube: .35, foam: .35, sunK: .7 },
 };
 const GL_MAR_FS = `#version 300 es
 ${GL_COMUN}
-uniform vec3 uCP,uCF,uCR,uCU; uniform vec2 uTan; uniform float uAmp,uChop,uFoam,uIslas; uniform vec3 uDeep,uSss;
+uniform vec3 uCP,uCF,uCR,uCU; uniform vec2 uTan; uniform float uAmp,uChop,uFoam,uIslas; uniform vec3 uDeep,uSss; uniform mat4 uVP; uniform vec4 uPlaya;
 in vec2 vUv; out vec4 o;
+/* la orilla: alto de la arena (igual que glArena en JS, sin las dunas) y lo que se apaga el oleaje al llegar */
+float arena(vec2 p){ return (p.y-uPlaya.y-uPlaya.w*sin(p.x*.045+1.))*uPlaya.z; }
+float orilla(vec2 p){ return uPlaya.x>.5?smoothstep(.0,3.5,-arena(p)):1.; }
 /* oleaje: ondas direccionales con la dispersión del agua profunda (w = sqrt(g k)), crestas afiladas y un leve arrastre de ruido */
 float olas(vec2 p,int n){ vec2 w=p+vec2(vn(p*.031),vn(p*.031+5.2))*9.; float h=0.,a=1.,k=.09,tot=0.; vec2 dir=normalize(vec2(.55,-.84));
   for(int i=0;i<10;i++){ if(i>=n) break; float ph=dot(w,dir)*k-uT*sqrt(9.81*k)+float(i)*1.7; float s=sin(ph)*.5+.5; s=pow(s,1.+uChop*2.2);
     h+=a*s; tot+=a; dir=mat2(.80,-.60,.60,.80)*dir*(i%2==0?1.:-1.); dir=normalize(dir+vec2(.13,.07)); k*=1.86; a*=.46; }
   return (h/tot-.5)*2.*uAmp; }
-float mapa(vec3 p,int n){ return p.y-olas(p.xz,n); }
-vec3 normal(vec3 p,float e,int n){ float h=olas(p.xz,n); return normalize(vec3(h-olas(p.xz+vec2(e,0.),n),e,h-olas(p.xz+vec2(0.,e),n))); }
+float mapa(vec3 p,int n){ return p.y-olas(p.xz,n)*orilla(p.xz); }
+float olasO(vec2 p,int n){ return olas(p,n)*orilla(p); }
+vec3 normal(vec3 p,float e,int n){ float h=olasO(p.xz,n); return normalize(vec3(h-olasO(p.xz+vec2(e,0.),n),e,h-olasO(p.xz+vec2(0.,e),n))); }
 /* islas al horizonte: siluetas por ángulo, con nieve en las cumbres */
 vec4 islas(vec3 d){ float a=atan(d.x,-d.z); float m=0.; m=max(m,(.045+.030*fbm(vec2(a*9.,1.)))*smoothstep(.30,.10,abs(a+.55)));
   m=max(m,(.026+.018*fbm(vec2(a*14.,4.)))*smoothstep(.20,.06,abs(a-.42))); m=max(m,(.012+.010*fbm(vec2(a*20.,7.)))*smoothstep(.5,.2,abs(a-1.1)));
@@ -127,6 +134,7 @@ void main(){ vec2 q=vUv*2.-1.; vec3 rd=normalize(uCF+q.x*uTan.x*uCR+q.y*uTan.y*u
   vec3 hz=normalize(vec3(rd.x,.0,rd.z)); vec3 hor=mix(cielo(vec3(hz.x,.015,hz.z)),uFogC,.35);
   float top=uAmp*1.05;
   float t0=rd.y<0.?max(0.,(ro.y-top)/-rd.y):1e9;
+  float zd=1.;
   if(rd.y>=0.||t0>2600.){ col=nubes(rd,cielo(rd)); vec4 il=islas(rd); il.rgb=mix(il.rgb,uFogC,.55); col=mix(col,il.rgb*(.35+.65*uSunC.r*.25),il.a); }
   else { float t1=min(2600.,(ro.y+top)/-rd.y); float a=t0,b=t1,pa=mapa(ro+rd*a,4); bool hit=false;
     float s0=max(t0,.4); a=s0; pa=mapa(ro+rd*a,4); for(int i=1;i<=56;i++){ float tt=s0*pow(t1/s0,float(i)/56.); float pv=mapa(ro+rd*tt,4); if(pv<0.){ b=tt; hit=true; break; } a=tt; pa=pv; }
@@ -145,18 +153,52 @@ void main(){ vec2 q=vUv*2.-1.; vec3 rd=normalize(uCF+q.x*uTan.x*uCR+q.y*uTan.y*u
     float fz=vn(p.xz*.9+uT*.15)*.6+vn(p.xz*3.1-uT*.2)*.4; float lace=smoothstep(.35,.75,vn(p.xz*1.7+vec2(uT*.3,0.))+vn(p.xz*6.+3.)*.5-.25);
     float pat=smoothstep(.42,.72,vn(p.xz*2.2+vec2(uT*.2,0.))*.6+vn(p.xz*7.3)*.4); float foam=smoothstep(.80,.97,hh+(fz-.5)*.2)*pat*uFoam; foam=max(foam,smoothstep(.70,.88,hh)*lace*pat*.35*uFoam); foam*=1.-fd*.85;
     vec3 fc=vec3(.80,.85,.87)*(.45+.55*max(dot(n,uSun),0.))*(.55+.45*uSunC.g*.35)+uSkyA*.25; col=mix(col,fc,clamp(foam,0.,.95));
-    float fog=1.-exp(-t*.0007); col=mix(col,hor,fog); }
+    if(uPlaya.x>.5){ float wd=-arena(p.xz); vec3 sand=vec3(.62,.52,.38)*(.55+.45*dif); float sh=exp(-max(wd,0.)*1.6); col=mix(col,mix(sand*(.45+.3*uSunC.r*.3),uSss*2.2+sand*.3,.35),sh*.75);
+      float band=sin(wd*7.-uT*1.4+vn(p.xz*.3)*4.)*.5+.5; float sw=smoothstep(.75,.95,band)*smoothstep(1.4,.15,wd)*(.4+.6*vn(p.xz*2.+uT*.2)); sw=max(sw,smoothstep(.22,.0,wd)*(.6+.4*vn(p.xz*5.)));
+      col=mix(col,vec3(.86,.88,.88)*(.5+.5*dif)+uSunC*.06,clamp(sw,0.,1.)*.85); }
+    float fog=1.-exp(-t*.0007); col=mix(col,hor,fog); vec4 cc=uVP*vec4(p,1.); zd=clamp(cc.z/cc.w*.5+.5,0.,.999999); }
+  gl_FragDepth=zd;
   col=aces(col*.78); col=srgb(col); col+=(h12(gl_FragCoord.xy+uT)-.5)/255.; o=vec4(col,1.); }`;
 function glMar(t, o = {}) {
   if (!glOk()) return glNone(t, '#6c8fb4', '#0b2a3a');
-  const g = GLX.g, S = GL_MAR_PRE[o.preset || 'tarde'], k = o.k ?? 1;
-  glSize(k); g.bindFramebuffer(g.FRAMEBUFFER, null); g.disable(g.DEPTH_TEST); g.disable(g.BLEND);
+  const g = GLX.g, S = typeof o.preset === 'object' ? o.preset : GL_MAR_PRE[o.preset || 'tarde'], k = o.k ?? 1, PL = o.playa;
+  glSize(k);
   const bob = Math.sin(t * .9) * .35 + Math.sin(t * 1.7 + 1) * .12;
   const C = glCam(o.cam || { p: [0, 2.6 + bob, -t * 2.2], at: [0, 2.0 + bob * .5, -t * 2.2 - 40], fov: 52, roll: Math.sin(t * .7) * .03 }, GLX.w / GLX.h);
+  const full = !!(o.extra || PL), F = full ? glFbo() : null;
+  g.bindFramebuffer(g.FRAMEBUFFER, full ? F.ms : null); g.viewport(0, 0, GLX.w, GLX.h); g.disable(g.BLEND);
+  if (full) { g.enable(g.DEPTH_TEST); g.depthFunc(g.ALWAYS); g.depthMask(true); } else g.disable(g.DEPTH_TEST);
   const P = glProg('mar', GL_VQ, GL_MAR_FS), M = glMesh('tri-mar', P, { aQ: [GL_TRI, 2] });
-  glUse(P, { uT: t, uSun: n3(S.sun), uSunC: S.sunC, uSkyA: S.skyA, uSkyB: S.skyB, uFogC: S.fog, uNube: o.nubes ?? S.nube, uSunK: S.sunK, uCP: C.p, uCF: C.f, uCR: C.r, uCU: C.u, uTan: C.tan,
-    uAmp: o.olas ?? S.amp, uChop: S.chop, uFoam: o.espuma ?? S.foam, uIslas: o.islas ?? 1, uDeep: S.deep, uSss: S.sss });
-  glDraw(M); glPaste();
+  const sun = n3(S.sun), U = { uT: t, uSun: sun, uSunC: S.sunC, uSkyA: S.skyA, uSkyB: S.skyB, uFogC: S.fog, uNube: o.nubes ?? S.nube, uSunK: S.sunK, uCP: C.p, uCF: C.f, uCR: C.r, uCU: C.u, uTan: C.tan,
+    uAmp: o.olas ?? S.amp, uChop: S.chop, uFoam: o.espuma ?? S.foam, uIslas: o.islas ?? 1, uDeep: S.deep, uSss: S.sss, uVP: C.VP, uPlaya: PL ? [1, PL.z0, PL.pend, PL.curva ?? 0] : [0, 0, 0, 0],
+    uAmb: S.amb || [.3, .3, .35], uGnd: S.gnd || [.08, .07, .06], uFogK: S.fogK ?? .004, uWind: o.viento ?? 1 };
+  glUse(P, U); glDraw(M);
+  if (!full) return glPaste();
+  g.depthFunc(g.LESS);
+  if (PL) { const A = glPlayaPrep(PL), Pa = glProg('playa', GL_VS_TER, GL_FS_ARENA); glUse(Pa, U); glDraw(glMesh('playa-' + A.key, Pa, { aP: [A.P, 3], aN: [A.N, 3], aA: [A.A, 4] }, A.I)); }
+  if (o.extra) o.extra(C, U);
+  glResolve(C, sun, S, t, o.rayos ?? 0);
+}
+/* resolver el MSAA y la pasada final (rayos hacia el sol si r > 0, viñeta y grano), y pegar en el 2D */
+function glResolve(C, sun, S, t, r) {
+  const g = GLX.g, F = GLX.fb; g.disable(g.BLEND); g.depthMask(true); g.colorMask(true, true, true, true);
+  g.bindFramebuffer(g.READ_FRAMEBUFFER, F.ms); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, F.rs); g.blitFramebuffer(0, 0, GLX.w, GLX.h, 0, 0, GLX.w, GLX.h, g.COLOR_BUFFER_BIT, g.NEAREST);
+  g.bindFramebuffer(g.FRAMEBUFFER, null); g.disable(g.DEPTH_TEST);
+  const Pq = glProg('bq-post', GL_VQ, GL_FS_POST); glUse(Pq, { tA: { tex: F.t }, uSol: C.scr(sun), uSunC: S.sunC, uRays: r, uT: t }); glDraw(glMesh('tri-post', Pq, { aQ: [GL_TRI, 2] }));
+  glPaste();
+}
+/* la arena: el mismo plano inclinado que ve el agua (arena() del shader) más dunas donde ya está seco */
+function glArena(x, z, P) { const b = (z - P.z0 - (P.curva ?? 0) * Math.sin(x * .045 + 1)) * P.pend; return b + sm((b - .3) / 1.2) * (FBM(x * .07 + 3, z * .07, 3) * .9 + FBM(x * .3, z * .3 + 5, 2) * .12); }
+const GL_PLAYAS = {};
+function glPlayaPrep(P) {
+  const key = [P.z0, P.pend, P.curva ?? 0, P.x0 ?? -90, P.x1 ?? 90, P.z1 ?? 60].join('_'); if (GL_PLAYAS[key]) return GL_PLAYAS[key];
+  const X0 = P.x0 ?? -90, X1 = P.x1 ?? 90, Z0 = P.z0 - 14, Z1 = P.z0 + (P.z1 ?? 60), NX = 200, NZ = 150, Pp = [], N = [], A = [], I = [];
+  for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+    const x = lerp(X0, X1, i / NX), z = Z0 + (Z1 - Z0) * Math.pow(j / NZ, 1.6), y = glArena(x, z, P), e = .4; Pp.push(x, y, z);
+    N.push(...n3([(glArena(x - e, z, P) - glArena(x + e, z, P)) / (2 * e), 1, (glArena(x, z - e, P) - glArena(x, z + e, P)) / (2 * e)])); A.push(0, 0, FBM(x * .2, z * .2 + 9, 3), 1);
+  }
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; I.push(a, c, b, b, c, d); }
+  return GL_PLAYAS[key] = { key, P: new Float32Array(Pp), N: new Float32Array(N), A: new Float32Array(A), I: new Uint32Array(I) };
 }
 
 /* =====================================================================
@@ -197,18 +239,19 @@ function glRoca(R2) {
   return { P: new Float32Array(P), N: new Float32Array(N), G: new Float32Array(G) };
 }
 let GL_BQ = null;
-function glBosqueArma(seed = 7) {
+function glBosqueArma(seed = 7, claros = []) {
+  const libre = (x, z, m = 0) => !claros.some(([cx, cz, r]) => (x - cx) ** 2 + (z - cz) ** 2 < (r + m) ** 2);
   const R2 = mulberry32(seed), B = { trees: [], rocks: [] }, GRD = new Map(), cel = (x, z) => Math.floor(x / 8) + ',' + Math.floor(z / 8), near = (x, z, f) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of GRD.get((Math.floor(x / 8) + a) + ',' + (Math.floor(z / 8) + b)) || []) f(q); };
   /* terreno: rejilla de 200 × 220 m alrededor del sendero */
   const X0 = -100, X1 = 100, Z0 = -200, Z1 = 20, NX = 180, NZG = 200, P = [], A = [], I = [];
   /* árboles: lejos del sendero, con claros; se apuntan antes para oscurecer el suelo bajo las copas */
   for (let i = 0; i < 9000 && B.trees.length < 1700; i++) {
     const x = lerp(X0 + 4, X1 - 4, R2()), z = lerp(Z0 + 4, Z1 - 2, R2()), d = Math.abs(x - GL_SENDA(z));
-    if (d < 4.6 + R2() * 3) continue; if (FBM(x * .03 + 40, z * .03, 2) > .22 && R2() < .7) continue;
+    if (d < 4.6 + R2() * 3 || !libre(x, z, 2.5)) continue; if (FBM(x * .03 + 40, z * .03, 2) > .22 && R2() < .7) continue;
     let lleno = false; near(x, z, q => { if ((q[0] - x) ** 2 + (q[2] - z) ** 2 < 2.4) lleno = true; }); if (lleno) continue;
     const h = lerp(11, 27, Math.pow(R2(), .7)) * (d < 8 ? .8 : 1); const q = [x, glAltura(x, z) - .3, z, h, R2() * TAU, R2(), (R2() - .5) * .5, R2() * 50]; B.trees.push(q); const ck = cel(x, z); if (!GRD.has(ck)) GRD.set(ck, []); GRD.get(ck).push(q);
   }
-  for (let i = 0; i < 90; i++) { const z = lerp(Z0 + 10, Z1 - 4, R2()), side = R2() < .5 ? -1 : 1, x = GL_SENDA(z) + side * lerp(2.6, 20, Math.pow(R2(), 1.5)), s = lerp(.35, 2.2, Math.pow(R2(), 2)); B.rocks.push([x, glAltura(x, z) - s * .25, z, s, R2() * TAU, R2(), 0, 0]); }
+  for (let i = 0; i < 90; i++) { const z = lerp(Z0 + 10, Z1 - 4, R2()), side = R2() < .5 ? -1 : 1, x = GL_SENDA(z) + side * lerp(2.6, 20, Math.pow(R2(), 1.5)), s = lerp(.35, 2.2, Math.pow(R2(), 2)); if (!libre(x, z, s)) continue; B.rocks.push([x, glAltura(x, z) - s * .25, z, s, R2() * TAU, R2(), 0, 0]); }
   for (let j = 0; j <= NZG; j++) for (let i = 0; i <= NX; i++) {
     const x = lerp(X0, X1, i / NX), z = lerp(Z0, Z1, j / NZG), y = glAltura(x, z); P.push(x, y, z);
     let occ = 0; near(x, z, q => { const dd = (q[0] - x) ** 2 + (q[2] - z) ** 2; if (dd < 40) occ += Math.exp(-dd / 9) * q[3] / 20; });
@@ -220,7 +263,7 @@ function glBosqueArma(seed = 7) {
   B.ter.N = new Float32Array(N);
   /* hierba: matas cerca del sendero y de la cámara */
   const GP = [], GA = []; for (let i = 0; i < 26000; i++) { const z = lerp(-70, 16, Math.pow(R2(), .8)), side = R2() < .5 ? -1 : 1, d = Math.pow(R2(), 1.7) * 22, x = GL_SENDA(z) + side * (1.1 + d);
-    if (d < 1.2 && R2() < .6) continue; GP.push(x, glAltura(x, z), z, lerp(.25, .75, R2()) * (d < 2 ? .6 : 1)); GA.push(R2() * TAU, R2(), R2(), 0); }
+    if ((d < 1.2 && R2() < .6) || !libre(x, z)) continue; GP.push(x, glAltura(x, z), z, lerp(.25, .75, R2()) * (d < 2 ? .6 : 1)); GA.push(R2() * TAU, R2(), R2(), 0); }
   B.grass = { P: new Float32Array(GP), A: new Float32Array(GA) };
   /* luciérnagas */
   const FP = []; for (let i = 0; i < 260; i++) { const z = lerp(-60, 12, R2()), x = GL_SENDA(z) + (R2() - .5) * 26; FP.push(x, glAltura(x, z) + lerp(.3, 2.6, R2()), z, R2() * 50); } B.flies = new Float32Array(FP);
@@ -287,6 +330,16 @@ float h12(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); retur
 void main(){ vec4 b=texture(tA,vUv); vec3 c=b.rgb; if(uRays>0.){ vec2 d=(uSol-vUv); float j=h12(gl_FragCoord.xy+fract(uT)*91.); float s=0.; for(int i=0;i<48;i++){ float f=(float(i)+j)/48.; s+=texture(tA,vUv+d*f*.92).a*(1.-f); }
   s/=24.; float fall=exp(-length(d*vec2(1.6,1.))*1.6); c=1.-(1.-c)*(1.-clamp(uSunC*.16*s*s*fall*uRays,0.,1.)); }
   vec2 v=vUv-.5; c*=1.-.35*dot(v,v); c+=(h12(gl_FragCoord.xy+uT)-.5)/255.; o=vec4(c,1.); }`;
+const GL_FS_ARENA = `#version 300 es
+${GL_COMUN}${GL_LUZ}
+uniform vec4 uPlaya; in vec3 vW,vN; in vec4 vA; out vec4 o;
+void main(){ vec3 n=normalize(vN); float a=vn(vW.xz*.6),b=vn(vW.xz*3.7),c=vn(vW.xz*19.); float rip=sin(dot(vW.xz,vec2(.9,1.7))*3.1+b*3.)*.5+.5;
+  vec3 alb=mix(vec3(.55,.45,.32),vec3(.72,.62,.46),a*.55+b*.3+c*.15); alb*=.92+.12*rip*smoothstep(.2,.8,vW.y);
+  float swash=.06+.10*(sin(uT*.55)*.5+.5)+.05*sin(uT*1.3+vW.x*.2); float wet=smoothstep(swash+.35,swash,vW.y); alb=mix(alb,alb*.48,wet);
+  float film=smoothstep(swash+.02,swash-.03,vW.y); vec3 v=normalize(uCP-vW); vec3 rf=reflect(-v,n); vec3 sk=cielo(normalize(vec3(rf.x,abs(rf.y),rf.z))); sk=min(sk,uSkyB*1.4+uSunC*.12);   /* la arena mojada es un espejo áspero: sin disco de sol nítido */
+  vec3 col=luz(alb,n,1.,1.); col=mix(col,sk*.5,(wet*.35+film*.4)*pow(1.-max(dot(n,v),0.),2.)); col+=uSunC*pow(max(dot(rf,uSun),0.),40.)*(wet*.12+film*.25);
+  col+=uSunC*.5*step(.985,h12(floor(vW.xz*140.)))*pow(max(dot(rf,uSun),0.),20.)*(1.-wet);
+  o=fin(niebla(col,vW)); }`;
 function glFboFree() { const g = GLX.g, F = GLX.fb; g.deleteFramebuffer(F.ms); g.deleteFramebuffer(F.rs); g.deleteRenderbuffer(F.c); g.deleteRenderbuffer(F.d); g.deleteTexture(F.t); GLX.fb = null; }
 function glFbo() {
   if (GLX.fb) return GLX.fb; const g = GLX.g, w = GLX.w, h = GLX.h, F = {};
@@ -300,10 +353,10 @@ function glFbo() {
   g.bindFramebuffer(g.FRAMEBUFFER, null); return GLX.fb = F;
 }
 /* se puede llamar en FILM.load para que el primer cuadro no se trabe armando el bosque */
-function glBosquePrep(seed) { if (!GL_BQ) GL_BQ = glBosqueArma(seed); return GL_BQ; }
+function glBosquePrep(seed, claros) { if (!GL_BQ) GL_BQ = glBosqueArma(seed, claros); return GL_BQ; }
 function glBosque(t, o = {}) {
   if (!glOk()) return glNone(t, '#1d2a30', '#050806');
-  const g = GLX.g, S = GL_BOSQUE_PRE[o.preset || 'oscuro'], B = glBosquePrep(o.seed), k = o.k ?? 1;
+  const g = GLX.g, S = typeof o.preset === 'object' ? o.preset : GL_BOSQUE_PRE[o.preset || 'oscuro'], B = glBosquePrep(o.seed, o.claros), k = o.k ?? 1;
   glSize(k); const F = glFbo();
   const z = 10 - t * 1.25, cx = GL_SENDA(z), cz = z, eye = [cx + Math.sin(t * .4) * .15, glAltura(cx, cz) + 1.75 + Math.sin(t * 2.6) * .025, cz], az = z - 14;
   const C = glCam(o.cam || { p: eye, at: [GL_SENDA(az) * .6, glAltura(GL_SENDA(az), az) + 2.4, az], fov: 58, roll: Math.sin(t * .5) * .008 }, GLX.w / GLX.h);
@@ -326,6 +379,7 @@ function glBosque(t, o = {}) {
     const Pm = glProg('bq-mosca', GL_VS_MOSCA, GL_FS_MOSCA); glUse(Pm, { ...U, uCR: C.r, uCU: C.u });
     glDraw(glMesh('bq-moscas', Pm, { aQ: [new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), 2], iP: [B.flies, 4, 1] }, null, B.flies.length / 4));
     g.colorMask(true, true, true, true); g.depthMask(true); g.disable(g.BLEND); }
+  if (o.extra) o.extra(C, U);
   /* resolver el MSAA y la pasada final: rayos de luz entre los troncos (lo que deja ver el cielo), viñeta y grano */
   g.bindFramebuffer(g.READ_FRAMEBUFFER, F.ms); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, F.rs); g.blitFramebuffer(0, 0, GLX.w, GLX.h, 0, 0, GLX.w, GLX.h, g.COLOR_BUFFER_BIT, g.NEAREST);
   g.bindFramebuffer(g.FRAMEBUFFER, null); g.disable(g.DEPTH_TEST);

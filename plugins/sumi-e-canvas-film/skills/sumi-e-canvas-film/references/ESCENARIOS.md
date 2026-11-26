@@ -86,6 +86,12 @@ Hay paisajes que el Canvas 2D no puede dar: un mar abierto que se mueve de verda
 - **Sin WebGL2** (navegador muy viejo), las dos funciones pintan un degradado y avisan una vez por consola: la película no se rompe.
 - **Para hacer otro entorno** (un lago, una cueva, nieve): copia el patrón de `glBosque`. Programas con `glProg`, mallas instanciadas con `glMesh`, cielo primero con alfa 1, geometría con alfa 0 y la pasada final con los rayos. Comparte la luz y la niebla con `GL_COMUN` y `GL_LUZ`.
 
+- **Preset como objeto:** `preset` acepta también un objeto con los mismos campos que `GL_MAR_PRE` o `GL_BOSQUE_PRE` (`sun`, `sunC`, `skyA`, `skyB`, `fog`, `amb`, `gnd`, `fogK`…). Así la luz puede cambiar con `t` (un sol que baja): `{ ...GL_MAR_PRE.atardecer, sun: [-.1, y(t), -1] }`. Hay preset `atardecer` para el mar.
+- **Una playa:** `glMar(t, { playa: {z0, pend, curva} })` levanta la arena como un plano inclinado con dunas donde está seco. El agua la ve en el *shader* (`arena()`: aguas someras, espuma de la resaca) y la arena se pinta como malla (`glPlayaPrep(P)` en `FILM.load`) con arena mojada, ondas y destellos. `glArena(x, z, P)` da la altura del suelo en JS para apoyar cosas.
+- **Cosas tuyas dentro del 3D:** `o.extra(C, U)` en `glMar` y `glBosque` se llama con la cámara y los *uniforms* comunes después de pintar el entorno y antes de la pasada final. Lo que dibujes ahí (personajes en malla, utilería) comparte profundidad, niebla y rayos de luz. El mar escribe `gl_FragDepth`, así que lo tuyo queda delante o detrás del agua según donde esté. `o.rayos` (0–1) enciende los rayos de luz también en el mar. Si haces tu propia pasada, termina con `glResolve(C, sun, S, t, r)`.
+- **Claros en el bosque:** `glBosquePrep(seed, claros)` con `claros = [[x, z, radio], …]` deja sin árboles, rocas ni hierba los sitios donde pasa algo. La primera llamada fija el bosque: hazla en la carga.
+- **Ejemplo completo:** `la-ultima-tarde/` (un lobo en malla con pelo y huesos, una tela que se ata, la playa al atardecer). El lobo, la tela y las sombras de contacto son de la película, no del motor: cópialos de ahí.
+
 **Banco:** `escenarios/banco-gl/` (`python build.py` → `dist/banco-gl.html`): 0–5 s el mar a media tarde, 5–10 s el bosque oscuro.
 
 ## Interiores detrás de las ventanas (`22_interiores.js`)
