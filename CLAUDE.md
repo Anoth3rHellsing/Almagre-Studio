@@ -24,6 +24,7 @@ python Claude-Hollywood/mapa-almagre/build.py           # el mapa de Almagre en 
 python plugins/sumi-e-canvas-film/sync.py               # copia motor y guías al skill público, prueba la plantilla y rehace dist/sumi-e-canvas-film.zip
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py   # cada película de la carpeta → .mp4 (YouTube); la carpeta es local: copia ahí los HTML del archivo o de dist/
 python Claude-Hollywood/herramientas/convertir-a-mp4.pyw          # lo mismo con ventana (o doble clic en «Claude-Hollywood/Convertir a MP4»)
+python Claude-Hollywood/exportador/exportador.py                 # el Exportador: vista previa, cola, progreso, 1080p60/1440p/4K/vertical y reanudación si se corta (o doble clic en «Claude-Hollywood/Exportador»)
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py --vertical   # en vertical 9:16 (Reels, Shorts, TikTok) → *-vertical.mp4
 python Claude-Hollywood/herramientas/clips.py      # los clips de herramientas/clips.json → peliculas/clips/*.mp4 (verticales, con gancho); --serie risas: los 22 momentos graciosos
 claude plugin validate . && claude plugin validate plugins/sumi-e-canvas-film --strict

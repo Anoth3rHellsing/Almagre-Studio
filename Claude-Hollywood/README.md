@@ -78,7 +78,9 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `juramento-roto/BIBLIA.md` | Biblia de la serie: personajes y guiones por tiempos de los tres episodios. |
 | `motor/` | Código fuente de cada película y `build.py` para reconstruirlas. |
 | `herramientas/` | Scripts de prueba (capturas, hojas de contacto, rendimiento, audio, notas), `video.py` (película → MP4 para YouTube) y su ventana `convertir-a-mp4.pyw`. |
-| `Convertir a MP4` (`.bat`, `.command`, `.sh`) | Doble clic para abrir la ventana que pasa las películas a MP4. |
+| `exportador/` | **El Exportador**: película → MP4 con vista previa, cola, barra de progreso, pausa y reanudación (si se corta, sigue donde iba). `exportador.py` es la ventana; `motor.py`, el trabajo por bloques. |
+| `Exportador` (`.bat`, `.command`, `.sh`) | Doble clic para abrir el Exportador. |
+| `Convertir a MP4` (`.bat`, `.command`, `.sh`) | Doble clic para abrir la ventana sencilla de antes, que pasa las películas a MP4. |
 | `canal/` | **Almagre Studios**: el banner (2560×1440) y la foto de perfil (800×800) del canal de YouTube, dibujados con el motor Escenarios sobre la calle Almagre (`python build.py && python render.py`). |
 | `civ6-almagre/` | **Almagre para Civilization VI**: la civ de Almagre (Don Próspero de líder y Ramiro Lagos en vez del Robot Gigante de la Muerte) y un mod que pone al elenco en las unidades del juego, con el arte sacado de `personajes/src/elenco.js` (`python build.py`). Incluye los recortes de cartón para un experimento 3D. Guía en su `README.md`. |
 | `capturas/` | Hojas de contacto y capturas de revisión: **archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas)** (`capturas/`). Las que se hagan aquí no se versionan. |
@@ -157,9 +159,47 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 
 Controles: espacio pausa, ← → salta 10 s, M silencia, F pantalla completa. Las fuentes se cargan de Google Fonts: sin internet se ve con las de reserva.
 
-## Pasar una película a vídeo (para YouTube)
+## Exportar a vídeo: el Exportador
 
-Sin consola y sin saber programar:
+La forma recomendada de pasar las películas a MP4, con vista previa, cola de trabajos y barra de progreso.
+
+1. Haz doble clic en **«Exportador»**, en esta misma carpeta:
+   - Windows: `Exportador.bat`;
+   - Mac: `Exportador.command` (la primera vez, clic derecho → *Abrir*);
+   - Linux: `exportador.sh`.
+
+   Se abre una ventana propia (Edge o Chrome en modo aplicación; si no hay ninguno, el Chromium de Playwright). Si arrastras películas `.html` sobre el lanzador, aparecen en la lista.
+2. Si arriba pone **«Falta: …»**, pulsa **«Instalar lo necesario»**. Se hace una sola vez.
+3. **Elige la película** a la izquierda: salen las del archivo (`AlmagreStudios-peliculas/peliculas/`, si está al lado de este repositorio), las de `peliculas/` y las construidas en cada `dist/`. «Añadir» busca en cualquier carpeta.
+   Verás su duración, sus capítulos y una vista previa; arrastra la barra de tiempo para ver cualquier momento.
+4. **Elige el formato** a la derecha:
+   - **YouTube 1080p · 60 fps**, el de la casa;
+   - 1080p a 30 fps;
+   - 1440p;
+   - 4K;
+   - **vertical 9:16** (Shorts, Reels, TikTok);
+   - un borrador a 720p.
+
+   Las películas hechas en vertical salen en vertical solas.
+   En *Ajustes avanzados* se cambian la resolución, los fotogramas por segundo, la calidad, la compresión, el sonido, los intermedios en PNG sin pérdida y cuántos navegadores dibujan a la vez.
+5. **Qué exportar**: toda la película, un capítulo o un tramo. Las teclas **I** y **O** marcan el inicio y el final en la posición de la vista previa.
+6. Pulsa **«Exportar ahora»**, o **«+ Cola»** para encadenar varias y dejarlas trabajando.
+   Abajo se ven el porcentaje, los fotogramas, la velocidad, cuánto queda, a qué hora termina y, en directo, lo que se está dibujando. Se puede pausar, detener y reanudar.
+
+**Al terminar**, el Exportador comprueba que están todos los fotogramas y mide el volumen (LUFS, como YouTube) y el pico real. Lo enseña en verde si está bien; el botón ⓘ abre el informe completo.
+
+**Si se corta** (cierras la ventana, se va la luz o falta memoria), no se pierde lo hecho:
+- la imagen se hace en bloques de 10 a 30 segundos y el sonido en tramos de 30, guardados en la carpeta `<vídeo>.partes`, junto al vídeo;
+- al volver a abrir el Exportador, el trabajo sale como «Interrumpido», y «Reanudar» sigue donde iba;
+- al terminar, esa carpeta se borra sola.
+
+Los ajustes y la cola se guardan en `~/.claude-hollywood/exportador/`. Desde la consola:
+- `python exportador/exportador.py` abre la ventana;
+- `python exportador/motor.py película.html salida.mp4 --fps 60` exporta sin ventana.
+
+## Pasar una película a vídeo con la ventana sencilla
+
+La ventana de antes sigue funcionando. Sin consola y sin saber programar:
 
 1. Haz doble clic en **«Convertir a MP4»**, en esta misma carpeta:
    - Windows: `Convertir a MP4.bat`;

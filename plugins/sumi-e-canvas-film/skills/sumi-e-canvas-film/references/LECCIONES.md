@@ -1881,6 +1881,48 @@ El director pidió una película larga y emocional para cerrar la temporada, sin
 - **De noche, lo caro es componer la capa de luz:** cuenta las llamadas a `LGT` y su tamaño. Y `vplaneSW` (las caras de las fachadas en escorzo) puede costar 60–75 ms en una calle; las escenas de calle lo apagan mientras duran y lo restauran.
 - **Verificado:** el barrido de medio en medio segundo de toda la película (3901 instantes, 0 errores) y 22 tramos de reproducción seguida a través de todos los cortes, sin errores; 17 231 eventos de audio sin errores; de −14,0 a −15,7 LUFS por capítulos (la bóveda, −17,6, y la canción, más bajas a propósito), picos por debajo de 0,85 (en la cúpula, la puerta y la tinta que prende llegaban a 0,86–0,90 según el ruido: se bajaron y queda en 0,76; con ruido aleatorio el pico varía de una pasada a otra, así que se mide dos veces); hojas de contacto de toda la película cada 10 s y de cada escena cada 0,5–2 s. Pendiente de oído humano: el audio está medido, no escuchado.
 
+### El short y las miniaturas
+- **El short (`alta-voz-short/`, 0:59) decide el encuadre vertical por el nombre del plano de la película,** no por tramos de tiempo: las escenas ya publican su lista de planos (`ciePlanoAV`, `cupPlanoAV`, `dyuCorteAV`) y el short dice qué hacer en cada uno (`{ s: 'ramiro' }`, `{ m: ['rosa', 'ramiro'] }`, `{ x, z }` para la cúpula). Así la cámara vertical solo cambia donde la película corta, nunca a media toma.
+- **Anotar quién está dónde, en lo más bajo:** envolviendo `pxDraw` y `posMark` se anota casi todo el elenco sin tocar una escena. Lo que se pinta con su propio lienzo (el abrazo, `mnaAbrazoAV`) o no es un personaje (la punta del fuego que corre por la tinta, `cupulaAV().frente`) necesita su envoltorio.
+- **Al alejarse para que quepan dos, el grupo cae al fondo del cuadro.** Con la altura de la cámara y su `ty` se sabe dónde cae el medio de cada uno, y el short lo pone a la altura que pide el plano (`yPant`). Para acercarse (un plano general donde Ramiro es un punto), lo mismo con `zk` > 1.
+- **Memoria: una película de media hora más lo que pinta de todas las anteriores no cabe al lado de un render.** Con la carga entera el navegador del short llegaba a 3 GB y el OOM lo mató mientras se renderizaba la película. El short salta 47 cargas de decorados que no salen en sus tramos (`OMITE_SAV`): pico de 2,4–2,7 GB. Se comprobó píxel a píxel contra capturas con la carga entera (93 cuadros, iguales). Además, las pruebas llevan una guardia (`pruebas/guardia.js`): no abren el navegador con menos de 4,5 GB disponibles y cierran el suyo si bajan de 1,3 GB.
+- **Las miniaturas, en dos pasadas:** la máquina mide 250 cm y Ramiro 46, y con una sola cámara no se ven los dos con Ramiro grande. Primero el Club con una cámara propia sobre la máquina y sin Ramiro (`cieRamAV` anulado durante la llamada); después Ramiro con el farol (`ramiroCV`) delante, con la suya. Un filo rojo hecho con la silueta de otra postura (la de `ramiroKF`) dejó píxeles rojos sueltos alrededor del sombrero: el rojo va detrás, como halo.
+- **El primer cuadro del short ya es el gancho:** sin fundido de entrada y con el rótulo puesto desde el cuadro 0, porque es el que se ve al pasar el dedo (el short abría con 0,2 s de negro).
+- **Un render cortado a medias se rescata sin recodificar.** El contenedor se reinició con el 72 % de la película hecho. Las partes de `video.py` (`p00.mp4`, `p01.mp4`) quedan sin `moov` y ffmpeg no las abre, pero el `mdat` (que empieza en el byte 48) es una lista de NAL con su longitud delante:
+  1. Se leen hasta el último fotograma clave completo (un slice por fotograma; con GOP cerrado, todo lo anterior a un IDR está entero).
+  2. Se les ponen delante el SPS y el PPS de un vídeo de dos fotogramas codificado con la misma orden. Se comprueba que el SEI de x264 (la línea con todas sus opciones) es idéntico, y así lo es también el SPS.
+  3. Se vuelven a empaquetar con PyAV, con el pts sacado del orden de presentación y el dts del de decodificación. `ffmpeg -fflags +genpts -r 60 -i x.h264 -c copy` no sirve: pone pts = dts y descarta los primeros fotogramas.
+  4. Se renderiza lo que falta con `video_part` de `video.py` y se une con el concat de ffmpeg y el `audio.wav`, que ya estaba hecho.
+
+  Para comprobarlo sin decodificar, se casan los tamaños de los paquetes de la salida con los de las partes: el concat añade 44 bytes (SPS y PPS) a cada fotograma clave de las partes que no son la primera. Así se vio que solo faltaban los 3 últimos fotogramas, que `-shortest` corta siempre. Se ahorraron dos horas de render.
+- **El título en LED se lee a 320 px** si los LED son gordos (radio 0,46 del paso) y llevan una placa oscura detrás; en vertical, en dos líneas (ALTA / VOZ).
+- **Verificado:** 0 errores en el barrido de cuarto en cuarto de segundo (237 instantes) y en la reproducción seguida (3548 cuadros); 732 eventos de audio sin errores; −14,6 LUFS y 0,71 de pico en dos medidas (por tramos, de −12,9 en «Buenos días, Almagre» a −16,4 en el bar); hoja de contacto cada segundo y capturas a 1080 × 1920. Pendiente de oído humano.
+
+## El Exportador (película → MP4 con ventana, cola y reanudación, 2026)
+El render de *Alta voz* (32:30 a 60 fps) se cortó al 72 % cuando se reinició la máquina, y hubo que rescatarlo a mano. El Exportador (`exportador/`) nace para que eso no vuelva a costar horas.
+
+**Cómo trabaja**
+- **Un render largo va en bloques que se pueden reanudar.** Cada bloque de imagen (de 10 a 30 s) es su propio MP4 y se marca con un `.ok` al cerrarse bien. El sonido va en tramos de 30 s, guardados en disco con su `.ok`.
+  - Todo vive en `<vídeo>.partes/` con un `plan.json`: los ajustes, más el tamaño y la fecha del HTML. Si algo cambia, se empieza de cero; si no, se rehace solo lo que falta.
+  - El tamaño del bloque depende solo de la duración, no de cuántos navegadores haya: al reanudar sale el mismo reparto aunque haya otra memoria libre.
+  - Se probó matando el proceso a mitad, como en un apagón. Al volver, el bloque terminado se aprovechó y el vídeo final tenía exactamente sus 2899 fotogramas.
+- **Los navegadores toman bloques de una cola, no tramos fijos.** El que acaba antes coge el siguiente, y nadie espera a nadie. Los tramos fijos de `video.py` dejaban un navegador parado si su mitad era más ligera.
+- **Varios trabajadores en un bucle asyncio no pueden escribir a ffmpeg con `stdin.write` bloqueante:** uno para a todos. Se usa `asyncio.create_subprocess_exec` y `drain()`.
+- **La velocidad se mide desde el primer fotograma, no desde que se abre el navegador.** Si no, la carga de los decorados (20–40 s) da «1 fps, quedan 50 min». El tiempo que queda es el mayor entre lo que falta de imagen y lo que falta de sonido.
+
+**Cómo se comprobó**
+- **Dos renders del mismo sonido no son iguales muestra a muestra:** las películas usan ruido aleatorio. Se comparan por correlación, que da ≈ 1,00 con desfase 0, y por volumen. Solo los tramos de puro ruido salen sin correlación, al mismo nivel.
+- **La imagen se comparó con la de `video.py` en el mismo tramo:** PSNR medio de 54,7 dB (lo mínimo, 42,9) y los mismos fotogramas.
+- **Los colores se dejaron como estaban.** Se midió si convenía convertir a BT.709 y etiquetarlo: la cadena de siempre (JPEG → x264, etiquetada BT.470BG) ya da un error medio de 1–3 niveles. La conversión «buena» empeoraba.
+
+**La ventana**
+- **Es Edge o Chrome con `--app=` y un perfil propio.** En Windows siempre hay Edge, así que no hay que instalar nada para tener ventana.
+  - El Chromium de Playwright (Chrome for Testing) pone una barra de «solo para pruebas automatizadas»: se quita con `--test-type`.
+  - La traducción automática se quita con `translate="no"` y `<meta name="google" content="notranslate">`.
+- **Cerrar la ventana cierra el programa:** se vigila su proceso, y lo que se estaba exportando se detiene y queda para reanudar. Si ese proceso termina en menos de 8 s, el navegador pasó la ventana a otro proceso suyo, y entonces se vigila a la interfaz.
+- **El servidor local solo escucha en 127.0.0.1** y exige una clave por sesión en la cabecera `X-Clave`; otras webs no pueden poner cabeceras sin CORS. Además, comprueba el `Host`, contra el *DNS rebinding*.
+- **La vista previa no empieza en el segundo 0:** muchas películas y capítulos empiezan fundiendo desde negro, y un cuadro negro parece un error. Se enseña 2,5 s después del corte.
+
 ## Bocadillos con carácter (el nuevo estándar de diálogo, 2026)
 La caja de siempre (fondo negro, borde blanco, retrato y «*») se parecía demasiado a la de un videojuego conocido. Se sustituyó por un bocadillo propio para cada personaje (`escenarios/src/17_bocadillos.js`), con 30 familias de material y 86 estilos.
 - **Un estándar nuevo no rompe lo viejo.** `bocDraw`/`bocPrep` tienen la misma firma que `dlgDraw`/`dlgPrep`, y `bocPrep` llama a `dlgPrep` línea a línea: mismos tiempos, mismos bleeps y el mismo `dialogos.py`. Las películas antiguas no lo cargan en su dibujo y se comprobó que salen idénticas píxel a píxel, con los mismos eventos de audio.

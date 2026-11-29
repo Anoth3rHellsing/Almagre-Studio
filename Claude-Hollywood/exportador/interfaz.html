@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="es" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exportador · Claude Hollywood</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c4502f'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #121015; --panel: #19161d; --panel2: #201c25; --panel3: #282330; --line: #2d2833; --line2: #3c3544;
+  --text: #f3ede4; --muted: #b0a79f; --dim: #7f7782; --accent: #c4502f; --accent2: #de6741; --accent-soft: rgba(196, 80, 47, .16);
+  --ok: #7fc98a; --ok-soft: rgba(127, 201, 138, .13); --warn: #f0b25a; --warn-soft: rgba(240, 178, 90, .13); --err: #ef6b5b; --err-soft: rgba(239, 107, 91, .13);
+  --live: #ff4d4d; --radius: 10px; --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "SF Pro Text", Roboto, Ubuntu, sans-serif;
+  --mono: "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 13.5px/1.45 var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--accent); color: #fff; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 10px; border: 2px solid var(--panel); } ::-webkit-scrollbar-track { background: transparent; }
+:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* ---------- estructura ---------- */
+#app { display: grid; grid-template-rows: 54px minmax(0, 1fr) auto; height: 100vh; }
+header { display: flex; align-items: center; gap: 14px; padding: 0 16px; border-bottom: 1px solid var(--line); background: linear-gradient(#1b1820, #17141b); }
+.marca { display: flex; align-items: center; gap: 10px; }
+.logo { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; }
+.marca h1 { font-size: 15px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+.marca small { color: var(--dim); font-size: 12px; margin-left: 2px; }
+header .sep { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); font-size: 12px; white-space: nowrap; }
+.chip.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.chip.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.chip.err { color: var(--err); background: var(--err-soft); border-color: transparent; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+main { display: grid; grid-template-columns: 290px minmax(0, 1fr) 372px; min-height: 0; }
+section.panel { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--panel); }
+section.panel:last-child { border-right: 0; }
+.cab { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px; }
+.cab h2 { margin: 0; font-size: 11.5px; letter-spacing: .9px; text-transform: uppercase; color: var(--dim); font-weight: 650; flex: 1; }
+.scroll { overflow: auto; min-height: 0; flex: 1; }
+
+/* ---------- botones ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel3); cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s, transform .05s; }
+.btn:hover { background: #312b39; border-color: #4a4253; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.pri:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn.grande { height: 42px; font-size: 14.5px; padding: 0 18px; border-radius: 10px; }
+.btn.fantasma { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.fantasma:hover { background: var(--panel3); color: var(--text); }
+.btn.peq { height: 26px; padding: 0 8px; font-size: 12px; border-radius: 7px; }
+.btn.icono { width: 32px; padding: 0; }
+.btn.peq.icono { width: 26px; }
+.btn.peligro:hover { color: var(--err); border-color: var(--err); }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.btn.peq svg.i { width: 14px; height: 14px; }
+
+/* ---------- biblioteca ---------- */
+.buscar { margin: 0 12px 8px; position: relative; }
+.buscar input { width: 100%; height: 34px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel2); padding: 0 10px 0 32px; outline: none; }
+.buscar input:focus { border-color: var(--accent); }
+.buscar svg { position: absolute; left: 10px; top: 9px; color: var(--dim); }
+.grupo > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 8px 14px 4px; color: var(--dim); font-size: 11.5px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; user-select: none; }
+.grupo > summary::-webkit-details-marker { display: none; }
+.grupo > summary .flecha { transition: transform .15s; }
+.grupo[open] > summary .flecha { transform: rotate(90deg); }
+.grupo > summary .n { margin-left: auto; font-weight: 500; }
+.peli { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin: 1px 6px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.peli:hover { background: var(--panel2); }
+.peli.sel { background: var(--accent-soft); border-color: rgba(196, 80, 47, .45); }
+.peli .mini { width: 34px; height: 22px; border-radius: 4px; background: var(--panel3); display: grid; place-items: center; color: var(--dim); flex: none; border: 1px solid var(--line); }
+.peli .mini.v { width: 16px; height: 26px; margin: 0 9px; }
+.peli .t { min-width: 0; flex: 1; }
+.peli .t b { display: block; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.peli .t span { display: block; color: var(--dim); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.peli .hecho { color: var(--ok); }
+.vacio { padding: 26px 18px; color: var(--dim); text-align: center; font-size: 12.5px; }
+
+/* ---------- vista previa ---------- */
+#centro { background: radial-gradient(1200px 500px at 50% -10%, #1f1a24 0%, var(--bg) 60%); }
+.titulo-peli { padding: 16px 20px 8px; display: flex; align-items: flex-end; gap: 14px; }
+.titulo-peli h3 { margin: 0; font-size: 21px; font-weight: 650; letter-spacing: -.2px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.metas { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 20px 12px; }
+.lienzo-zona { flex: 1; min-height: 0; display: grid; place-items: center; padding: 6px 20px 10px; position: relative; }
+.lienzo { position: relative; background: #000; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow), 0 0 0 1px var(--line); max-width: 100%; max-height: 100%; display: grid; place-items: center; }
+.lienzo img { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity .15s; }
+.lienzo .cargando { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 8, 12, .55); color: var(--muted); font-size: 12.5px; gap: 10px; align-content: center; text-align: center; padding: 20px; }
+.giro { width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--accent2); animation: gira 0.9s linear infinite; margin: 0 auto; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.directo { position: absolute; left: 12px; top: 12px; background: rgba(0,0,0,.65); color: #fff; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 650; letter-spacing: .5px; display: flex; gap: 6px; align-items: center; }
+.directo .dot { background: var(--live); animation: late 1.2s ease-in-out infinite; }
+@keyframes late { 50% { opacity: .25; } }
+.marca-t { position: absolute; right: 12px; bottom: 10px; background: rgba(0,0,0,.6); padding: 2px 8px; border-radius: 6px; font: 12px var(--mono); }
+.vista-modo { display: inline-flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
+.vista-modo button { border: 0; background: transparent; padding: 4px 10px; border-radius: 6px; cursor: pointer; color: var(--muted); font-size: 12px; }
+.vista-modo button.on { background: var(--panel3); color: var(--text); }
+.linea { padding: 4px 20px 6px; }
+.regla { position: relative; height: 34px; cursor: pointer; touch-action: none; }
+.regla .pista { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 6px; background: var(--panel3); }
+.regla .tramo { position: absolute; top: 14px; height: 6px; background: rgba(196, 80, 47, .55); border-radius: 6px; }
+.regla .cap { position: absolute; top: 9px; width: 2px; height: 16px; background: #5b5263; border-radius: 2px; transform: translateX(-1px); }
+.regla .cabezal { position: absolute; top: 5px; width: 14px; height: 24px; margin-left: -7px; border-radius: 5px; background: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.regla .cabezal::after { content: ""; position: absolute; left: 6px; top: 5px; width: 2px; height: 14px; background: var(--accent); border-radius: 2px; }
+.tiempos { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.tiempos .t { font: 13px var(--mono); color: var(--text); }
+.tiempos .sp { flex: 1; }
+.caps { display: flex; gap: 6px; overflow-x: auto; padding: 8px 20px 16px; scrollbar-width: thin; }
+.caps button { flex: none; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+.caps button:hover { color: var(--text); border-color: var(--line2); }
+.caps button.on { color: #fff; background: var(--accent-soft); border-color: rgba(196,80,47,.5); }
+.caps button .num { color: var(--dim); margin-right: 5px; }
+.bienvenida { max-width: 440px; text-align: center; color: var(--muted); }
+.bienvenida h3 { color: var(--text); font-size: 20px; margin: 14px 0 6px; }
+.bienvenida .logo { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto; }
+
+/* ---------- ajustes ---------- */
+.bloque { padding: 4px 16px 14px; }
+.bloque + .bloque { border-top: 1px solid var(--line); padding-top: 14px; }
+.etq { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--dim); text-transform: uppercase; letter-spacing: .8px; font-weight: 650; margin-bottom: 8px; }
+.preajustes { display: grid; gap: 6px; }
+.pre { display: grid; grid-template-columns: 18px 1fr auto; gap: 1px 10px; align-items: center; padding: 7px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; transition: border-color .12s, background .12s; }
+.pre:hover { border-color: var(--line2); }
+.pre.on { border-color: var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--panel2); }
+.pre .r { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line2); grid-row: span 2; }
+.pre.on .r { border: 5px solid var(--accent2); }
+.pre b { font-weight: 600; }
+.pre .tag { font: 11px var(--mono); color: var(--dim); }
+.pre span.d { grid-column: 2 / 4; color: var(--dim); font-size: 11.8px; }
+.badge { font-size: 10px; padding: 1px 6px; border-radius: 5px; background: var(--accent); color: #fff; font-weight: 650; margin-right: 7px; letter-spacing: .3px; vertical-align: 1px; }
+details.mas > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; color: var(--muted); padding: 10px 2px 2px; user-select: none; }
+details.mas > summary::-webkit-details-marker { display: none; }
+details.mas > summary .flecha { transition: transform .15s; }
+details.mas[open] > summary .flecha { transform: rotate(90deg); }
+.fila { display: grid; grid-template-columns: 118px 1fr; align-items: center; gap: 8px; margin-top: 10px; }
+.fila > label { color: var(--muted); font-size: 12.5px; }
+.seg { display: flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { flex: 1; border: 0; background: transparent; border-radius: 6px; padding: 5px 4px; cursor: pointer; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.seg button:hover { color: var(--text); }
+.seg button.on { background: var(--panel3); color: var(--text); box-shadow: 0 0 0 1px var(--line2) inset; }
+select, input.campo { height: 32px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel2); padding: 0 9px; outline: none; width: 100%; }
+select:focus, input.campo:focus { border-color: var(--accent); }
+.pista-txt { color: var(--dim); font-size: 12px; margin-top: 6px; }
+.interruptor { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+.interruptor input { display: none; }
+.interruptor i { width: 34px; height: 20px; border-radius: 20px; background: var(--line2); position: relative; transition: background .15s; flex: none; }
+.interruptor i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.interruptor input:checked + i { background: var(--accent); }
+.interruptor input:checked + i::after { transform: translateX(14px); }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tc { position: relative; }
+.tc input { font-family: var(--mono); padding-right: 30px; }
+.tc button { position: absolute; right: 3px; top: 3px; height: 26px; width: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--dim); cursor: pointer; display: grid; place-items: center; }
+.tc button:hover { background: var(--panel3); color: var(--text); }
+.tc small { position: absolute; left: 10px; top: -8px; font-size: 10.5px; background: var(--panel); color: var(--dim); padding: 0 4px; }
+.destino { display: flex; gap: 6px; align-items: center; }
+.ruta { flex: 1; min-width: 0; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); padding: 0 10px; display: flex; align-items: center; color: var(--muted); font-size: 12.5px; overflow: hidden; white-space: nowrap; direction: rtl; text-overflow: ellipsis; }
+.ruta span { direction: ltr; unicode-bidi: plaintext; }
+.nombre { display: flex; align-items: center; margin-top: 8px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel2); overflow: hidden; }
+.nombre:focus-within { border-color: var(--accent); }
+.nombre input { flex: 1; border: 0; background: transparent; height: 32px; padding: 0 10px; outline: none; min-width: 0; }
+.nombre span { color: var(--dim); padding-right: 10px; }
+.aviso { margin-top: 8px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-size: 12.5px; }
+.aviso.info { background: var(--panel2); color: var(--muted); }
+.resumen { margin: 0 16px; padding: 12px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.resumen div small { display: block; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+.resumen div b { font-weight: 600; font-size: 14px; }
+.acciones { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 12px 16px 16px; }
+
+/* ---------- cola ---------- */
+#cola { border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; max-height: 46vh; min-height: 52px; }
+#cola.plegada .lista-cola { display: none; }
+#cola .cab { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+#cola .cab h2 { flex: none; }
+.cuenta { color: var(--dim); font-size: 12px; flex: 1; }
+.lista-cola { overflow: auto; min-height: 0; padding: 8px 12px 12px; display: grid; gap: 8px; }
+.lista-cola:empty { display: none; }
+.trabajo { border: 1px solid var(--line); background: var(--panel2); border-radius: var(--radius); padding: 10px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.trabajo.activo { border-color: rgba(196, 80, 47, .55); background: linear-gradient(90deg, rgba(196,80,47,.08), transparent 40%), var(--panel2); }
+.trabajo .ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--panel3); color: var(--muted); }
+.trabajo.activo .ico { background: var(--accent-soft); color: var(--accent2); }
+.trabajo.hecho .ico { background: var(--ok-soft); color: var(--ok); }
+.trabajo.error .ico { background: var(--err-soft); color: var(--err); }
+.trabajo.parado .ico { background: var(--warn-soft); color: var(--warn); }
+.trabajo .nom { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.trabajo .nom b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trabajo .nom .tags { color: var(--dim); font: 11.5px var(--mono); white-space: nowrap; }
+.trabajo .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trabajo .sub.err { color: var(--err); white-space: normal; }
+.barra { height: 6px; border-radius: 6px; background: var(--panel3); overflow: hidden; margin-top: 7px; position: relative; }
+.barra i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 6px; transition: width .5s ease; }
+.barra.ok i { background: var(--ok); }
+.barra.pausa i { background: var(--warn); }
+.barra.anim i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent); animation: brillo 1.6s linear infinite; }
+@keyframes brillo { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.botones { display: flex; gap: 4px; }
+.detalle { grid-column: 1 / -1; display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 16px; padding-top: 2px; align-items: start; }
+.detalle .mini-vista { width: 176px; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); position: relative; }
+.detalle .mini-vista.v { aspect-ratio: auto; height: 99px; width: 56px; margin: 0 auto; }
+.detalle .mini-vista img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.grande-pct { display: flex; align-items: baseline; gap: 10px; }
+.grande-pct b { font-size: 26px; font-weight: 650; letter-spacing: -.5px; }
+.grande-pct span { color: var(--muted); }
+.etapas { display: flex; gap: 4px; margin: 8px 0 8px; flex-wrap: wrap; }
+.etapa { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 6px; border-radius: 999px; font-size: 12px; color: var(--dim); background: var(--panel); border: 1px solid var(--line); }
+.etapa .e { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line2); display: grid; place-items: center; }
+.etapa.on { color: var(--text); border-color: rgba(196,80,47,.5); }
+.etapa.on .e { border-color: var(--accent2); border-top-color: transparent; animation: gira 1s linear infinite; }
+.etapa.ok { color: var(--ok); }
+.etapa.ok .e { border-color: var(--ok); background: var(--ok); }
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 14px; }
+.stats div small { display: block; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.stats div b { font-weight: 600; font-size: 13.5px; }
+.registro { grid-column: 1 / -1; background: #0e0c10; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: 11.5px/1.5 var(--mono); color: var(--muted); max-height: 150px; overflow: auto; white-space: pre-wrap; }
+.informe-linea { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 3px; color: var(--muted); font-size: 12.5px; }
+.informe-linea .bien { color: var(--ok); } .informe-linea .mal { color: var(--warn); }
+
+/* ---------- ventanas modales y avisos ---------- */
+.velo { position: fixed; inset: 0; background: rgba(6, 5, 8, .62); display: grid; place-items: center; z-index: 20; animation: aparece .12s ease-out; backdrop-filter: blur(2px); }
+@keyframes aparece { from { opacity: 0; } }
+.modal { width: min(620px, calc(100vw - 40px)); max-height: calc(100vh - 60px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line2); border-radius: 14px; box-shadow: var(--shadow); }
+.modal header { height: auto; padding: 14px 16px; background: none; }
+.modal header h3 { margin: 0; font-size: 15.5px; flex: 1; }
+.modal .cuerpo { padding: 4px 16px 12px; overflow: auto; min-height: 0; }
+.modal footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.explorador .ruta-actual { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+.explorador .atajos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.explorador .lista { border: 1px solid var(--line); border-radius: 8px; max-height: 46vh; overflow: auto; }
+.explorador .ent { display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.explorador .ent:last-child { border-bottom: 0; }
+.explorador .ent:hover { background: var(--panel2); }
+.explorador .ent.sel { background: var(--accent-soft); }
+.tabla-inf { width: 100%; border-collapse: collapse; }
+.tabla-inf td { padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.tabla-inf td:first-child { color: var(--muted); width: 44%; }
+.tabla-inf .bien { color: var(--ok); } .tabla-inf .mal { color: var(--warn); }
+.ayuda h4 { margin: 14px 0 6px; font-size: 13px; }
+.ayuda p, .ayuda li { color: var(--muted); }
+kbd { font: 11.5px var(--mono); background: var(--panel3); border: 1px solid var(--line2); border-bottom-width: 2px; padding: 1px 6px; border-radius: 5px; color: var(--text); }
+#avisos { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 30; }
+.toast { background: var(--panel3); border: 1px solid var(--line2); border-radius: 10px; padding: 10px 14px; box-shadow: var(--shadow); max-width: 380px; display: flex; gap: 10px; align-items: flex-start; animation: sube .18s ease-out; }
+.toast.ok { border-color: rgba(127,201,138,.5); } .toast.err { border-color: rgba(239,107,91,.6); }
+@keyframes sube { from { transform: translateY(10px); opacity: 0; } }
+.oculto { display: none !important; }
+@media (max-width: 1180px) { main { grid-template-columns: 250px minmax(0, 1fr) 340px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="marca"><div class="logo"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M5 3l8 5-8 5z" fill="#fff"/></svg></div>
+      <h1>Exportador <small>Claude Hollywood</small></h1></div>
+    <div class="sep"></div>
+    <span id="chip-sis" class="chip num" title="Memoria libre y núcleos de este ordenador"></span>
+    <span id="chip-deps" class="chip">Comprobando…</span>
+    <button id="b-instalar" class="btn peq oculto">Instalar lo necesario</button>
+    <button class="btn fantasma icono" id="b-ayuda" title="Ayuda y atajos (F1)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg></button>
+  </header>
+
+  <main>
+    <!-- biblioteca -->
+    <section class="panel" id="biblioteca">
+      <div class="cab"><h2>Películas</h2>
+        <button class="btn peq icono fantasma" id="b-reescanear" title="Volver a buscar películas"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3h3M4 13a8 8 0 0 0 14.6 4.5M20 20v-3h-3"/></svg></button>
+        <button class="btn peq" id="b-anadir" title="Añadir películas HTML de cualquier carpeta"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Añadir</button></div>
+      <div class="buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Buscar película…" autocomplete="off"></div>
+      <div class="scroll" id="lista-pelis"><div class="vacio">Buscando películas…</div></div>
+    </section>
+
+    <!-- vista previa -->
+    <section class="panel" id="centro">
+      <div id="sin-peli" class="lienzo-zona"><div class="bienvenida">
+        <div class="logo"><svg viewBox="0 0 16 16" width="24" height="24"><path d="M5 3l8 5-8 5z" fill="#fff"/></svg></div>
+        <h3>Elige una película</h3>
+        <p>Selecciónala a la izquierda (o pulsa «Añadir» para buscarla en otra carpeta), elige cómo exportarla a la derecha y pulsa <b>Exportar</b>.</p>
+        <p style="color:var(--dim)">Cada fotograma se dibuja a su tiempo exacto: el vídeo sale igual que la película en el navegador, aunque el ordenador sea lento.</p>
+      </div></div>
+      <div id="con-peli" class="oculto" style="display:flex;flex-direction:column;min-height:0;flex:1">
+        <div class="titulo-peli"><h3 id="p-titulo"></h3>
+          <div class="vista-modo" id="vista-modo"><button data-m="peli" class="on">Película</button><button data-m="directo">En directo</button></div></div>
+        <div class="metas" id="p-metas"></div>
+        <div class="lienzo-zona" id="zona"><div class="lienzo" id="lienzo"><img id="img" alt=""><div class="cargando oculto" id="cargando"><div class="giro"></div><div id="cargando-txt"></div></div>
+          <div class="directo oculto" id="directo"><span class="dot"></span>EN DIRECTO</div><div class="marca-t num" id="marca-t"></div></div></div>
+        <div class="linea">
+          <div class="regla" id="regla"><div class="pista"></div><div class="tramo" id="r-tramo"></div><div id="r-caps"></div><div class="cabezal" id="r-cab"></div></div>
+          <div class="tiempos"><span class="t num" id="t-actual">0:00</span><span>/</span><span class="num" id="t-total">–</span>
+            <span class="sp"></span>
+            <button class="btn peq" id="b-in" title="Marcar el inicio del tramo aquí (I)">[ Inicio aquí</button>
+            <button class="btn peq" id="b-out" title="Marcar el final del tramo aquí (O)">Final aquí ]</button></div>
+        </div>
+        <div class="caps" id="caps"></div>
+      </div>
+    </section>
+
+    <!-- ajustes -->
+    <section class="panel" id="ajustes">
+      <div class="cab"><h2>Exportación</h2></div>
+      <div class="scroll">
+        <div class="bloque">
+          <div class="etq">Formato</div>
+          <div class="preajustes" id="preajustes"></div>
+          <details class="mas" id="det-mas"><summary><svg class="i flecha" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Ajustes avanzados</summary>
+            <div class="fila"><label>Resolución</label><select id="a-res">
+              <option value="1280x720">1280 × 720 (720p)</option><option value="1920x1080">1920 × 1080 (1080p)</option><option value="2560x1440">2560 × 1440 (1440p)</option>
+              <option value="3840x2160">3840 × 2160 (4K)</option><option value="1080x1920">1080 × 1920 (vertical)</option><option value="720x1280">720 × 1280 (vertical)</option></select></div>
+            <div class="fila"><label>Fotogramas/s</label><div class="seg" id="a-fps"><button data-v="24">24</button><button data-v="25">25</button><button data-v="30">30</button><button data-v="50">50</button><button data-v="60">60</button></div></div>
+            <div class="fila"><label>Calidad</label><div class="seg" id="a-cal"><button data-v="maxima">Máxima</button><button data-v="alta">Alta</button><button data-v="equilibrada">Media</button><button data-v="ligera">Ligera</button></div></div>
+            <div class="fila"><label>Compresión</label><div class="seg" id="a-preset"><button data-v="veryfast">Rápida</button><button data-v="medium">Normal</button><button data-v="slow">Cuidada</button></div></div>
+            <div class="fila"><label>Sonido</label><div style="display:flex;gap:10px;align-items:center"><label class="interruptor"><input type="checkbox" id="a-audio" checked><i></i></label>
+              <select id="a-abr" style="width:auto"><option value="192">AAC 192 kb/s</option><option value="256">AAC 256 kb/s</option><option value="320">AAC 320 kb/s</option></select></div></div>
+            <div class="fila"><label>Intermedios</label><div class="seg" id="a-trans"><button data-v="jpeg">JPEG 95 % (rápido)</button><button data-v="png">PNG sin pérdida</button></div></div>
+            <div class="fila"><label>Navegadores</label><select id="a-navs"></select></div>
+            <div class="pista-txt" id="a-pista"></div>
+          </details>
+        </div>
+        <div class="bloque">
+          <div class="etq">Qué exportar</div>
+          <div class="seg" id="tramo-modo"><button data-v="toda" class="on">Toda</button><button data-v="cap">Un capítulo</button><button data-v="pers">Un tramo</button></div>
+          <div id="tramo-cap" class="oculto" style="margin-top:10px"><select id="sel-cap"></select></div>
+          <div id="tramo-pers" class="oculto" style="margin-top:14px">
+            <div class="par"><div class="tc"><small>Inicio</small><input class="campo num" id="desde" placeholder="0:00.000"><button id="b-desde-aqui" title="Poner la posición actual"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M6 9l6-6 6 6" transform="rotate(90 12 12)"/></svg></button></div>
+              <div class="tc"><small>Final</small><input class="campo num" id="hasta" placeholder="fin"><button id="b-hasta-aqui" title="Poner la posición actual"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M6 9l6-6 6 6" transform="rotate(90 12 12)"/></svg></button></div></div>
+            <label class="interruptor" style="margin-top:10px"><input type="checkbox" id="fundido" checked><i></i><span style="color:var(--muted)">Fundir el sonido al entrar y al salir</span></label>
+          </div>
+        </div>
+        <div class="bloque">
+          <div class="etq">Guardar en</div>
+          <div class="destino"><div class="ruta" id="carpeta" title=""><span></span></div><button class="btn" id="b-carpeta">Cambiar…</button></div>
+          <div class="nombre"><input id="nombre" spellcheck="false"><span>.mp4</span></div>
+          <div id="aviso-existe" class="aviso oculto"><svg class="i" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Ya existe un vídeo con ese nombre: se reemplazará.</span></div>
+        </div>
+        <div class="resumen" id="resumen"></div>
+      </div>
+      <div class="acciones">
+        <button class="btn pri grande" id="b-exportar" disabled><svg class="i" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" fill="currentColor" stroke="none"/></svg>Exportar ahora</button>
+        <button class="btn grande" id="b-cola" disabled title="Añadir a la cola sin empezar">+ Cola</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- cola -->
+  <section id="cola">
+    <div class="cab"><button class="btn peq icono fantasma" id="b-plegar" title="Plegar o desplegar la cola"><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <h2>Cola de exportación</h2><span class="cuenta num" id="cuenta"></span>
+      <button class="btn peq" id="b-iniciar"><svg class="i" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg>Iniciar cola</button>
+      <button class="btn peq fantasma" id="b-limpiar">Quitar terminadas</button></div>
+    <div class="lista-cola" id="lista-cola"></div>
+  </section>
+</div>
+<div id="avisos"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Exportador · interfaz. Habla con exportador.py (POST /api/<acción> con la clave de la sesión) y se refresca leyendo /api/estado.
+   ===================================================================== */
+const K = new URLSearchParams(location.search).get('k') || '';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const el = (tag, attrs = {}, ...hijos) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v); } for (const h of hijos.flat()) if (h !== null && h !== undefined && h !== false) e.append(h.nodeType ? h : document.createTextNode(h)); return e; };
+async function api(accion, datos = {}) {
+  const r = await fetch('/api/' + accion, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Clave': K }, body: JSON.stringify(datos) });
+  if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
+}
+const ICON = {
+  play: '<path d="M7 4l12 8-12 8z"/>', pausa: '<path d="M8 5v14M16 5v14"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7"/>', chev: '<path d="M9 6l6 6-6 6"/>', reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', alerta: '<path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/>',
+  carpeta: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', abrir: '<path d="M7 4l12 8-12 8z"/>', arriba: '<path d="M12 19V5M6 11l6-6 6 6"/>', abajo: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  reanudar: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>', registro: '<path d="M5 6h14M5 12h14M5 18h9"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>', peli: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/>', engr: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+};
+const ico = (n, cls = 'i') => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', cls); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = ICON[n] || ''; return s; };
+
+/* ---------- formatos ---------- */
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+function reloj(s, ms = false) { if (s == null || !isFinite(s)) return '–'; const neg = s < 0; s = Math.abs(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  const sec = ms ? x.toFixed(3).padStart(6, '0') : pad(Math.floor(x)); return (neg ? '−' : '') + (h ? h + ':' + pad(m) + ':' + sec : m + ':' + sec); }
+function duracion(s) { if (s == null || !isFinite(s)) return '–'; s = Math.round(s); if (s < 60) return s + ' s'; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return h ? h + ' h ' + pad(m) + ' min' : m + ' min ' + pad(s % 60) + ' s'; }
+function tamano(mb) { if (mb == null || !isFinite(mb)) return '–'; return mb >= 1000 ? (mb / 1000).toFixed(mb >= 10000 ? 0 : 1).replace('.', ',') + ' GB' : Math.max(1, Math.round(mb)) + ' MB'; }
+const miles = n => n == null ? '–' : Math.round(n).toLocaleString('es-ES');
+const coma = (x, d = 1) => x == null ? '–' : x.toFixed(d).replace('.', ',');
+function leerTC(txt) { txt = (txt || '').trim().replace(',', '.'); if (!txt) return null; const p = txt.split(':').map(Number); if (p.some(isNaN)) return NaN; return p.reduce((a, b) => a * 60 + b, 0); }
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const slug = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+/* ---------- estado de la interfaz ---------- */
+const S = { est: null, pelis: [], bibVer: -1, sel: null, info: null, infoDe: null, t: 0, modoVista: 'peli', tramo: 'toda', cap: 0, desde: null, hasta: null,
+  preajuste: 'yt1080p60', av: { res: '1920x1080', fps: 60, calidad: 'alta', preset: 'medium', audio: true, abr: 256, trans: 'jpeg', navs: 'auto' }, carpeta: '', nombreTocado: false,
+  autoNavs: null, abiertos: new Set(), regAbierto: new Set(), plegada: false, avisados: new Set(), existe: false, pidiendoFoto: 0 };
+
+/* ---------- avisos ---------- */
+function aviso(txt, tipo = '', ms = 4200) { const t = el('div', { class: 'toast ' + tipo }, ico(tipo === 'err' ? 'alerta' : tipo === 'ok' ? 'ok' : 'info'), el('div', {}, txt)); $('#avisos').append(t); setTimeout(() => t.remove(), ms); }
+function campana() { try { const a = new AudioContext(), t = a.currentTime; [[659.3, 0], [880, .12], [1318.5, .24]].forEach(([f, d]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.12, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .9); o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + 1); }); } catch (e) {} }
+
+/* ---------- ventanas modales ---------- */
+function modal(titulo, cuerpo, botones = [], ancho) {
+  return new Promise(res => {
+    const cerrar = v => { velo.remove(); document.removeEventListener('keydown', tecla); res(v); };
+    const tecla = e => { if (e.key === 'Escape') cerrar(null); };
+    const pie = el('footer', {}, botones.map(b => el('button', { class: 'btn ' + (b.clase || ''), onclick: () => cerrar(b.valor) }, b.texto)));
+    const m = el('div', { class: 'modal' }, el('header', {}, el('h3', {}, titulo), el('button', { class: 'btn fantasma icono', onclick: () => cerrar(null), title: 'Cerrar' }, ico('x'))), el('div', { class: 'cuerpo' }, cuerpo), botones.length ? pie : null);
+    if (ancho) m.style.width = ancho;
+    const velo = el('div', { class: 'velo', onmousedown: e => { if (e.target === velo) cerrar(null); } }, m);
+    document.body.append(velo); document.addEventListener('keydown', tecla); velo.cerrar = cerrar;
+    const f = m.querySelector('.btn.pri') || m.querySelector('footer .btn'); if (f) setTimeout(() => f.focus(), 30);
+  });
+}
+
+/* explorador propio: cuando el sistema no ofrece sus diálogos */
+async function explorar(modo, inicial) {
+  let sel = new Set(), actual = null;
+  const cuerpo = el('div', { class: 'explorador' }), rutaEl = el('div', { class: 'ruta', style: 'direction:ltr' }), atajos = el('div', { class: 'atajos' }), lista = el('div', { class: 'lista' });
+  const subir = el('button', { class: 'btn peq', title: 'Carpeta de arriba' }, ico('arriba'));
+  cuerpo.append(el('div', { class: 'ruta-actual' }, subir, rutaEl), atajos, lista, el('div', { class: 'pista-txt' }, modo === 'carpeta' ? 'Entra en la carpeta y pulsa «Elegir esta carpeta».' : 'Haz clic en las películas (.html) que quieras añadir; doble clic en una carpeta para entrar.'));
+  async function ir(d) {
+    const r = await api('listar', { dir: d }); actual = r; sel.clear(); rutaEl.textContent = r.dir; subir.disabled = !r.padre; subir.onclick = () => ir(r.padre);
+    atajos.replaceChildren(...(r.atajos || []).map(a => el('button', { class: 'btn peq', onclick: () => ir(a.ruta) }, a.nombre)));
+    const ents = r.entradas.filter(e => modo !== 'carpeta' || e.tipo === 'dir');
+    lista.replaceChildren(...(ents.length ? ents.map(e => { const fila = el('div', { class: 'ent' }, ico(e.tipo === 'dir' ? 'carpeta' : 'peli'), el('span', {}, e.nombre));
+      if (e.tipo === 'dir') fila.ondblclick = () => ir(e.ruta), fila.onclick = () => { if (modo === 'carpeta') ir(e.ruta); };
+      else fila.onclick = () => { fila.classList.toggle('sel'); fila.classList.contains('sel') ? sel.add(e.ruta) : sel.delete(e.ruta); };
+      return fila; }) : [el('div', { class: 'vacio' }, r.error || 'No hay carpetas ni películas aquí.')]));
+  }
+  await ir(inicial);
+  const v = await modal(modo === 'carpeta' ? 'Elegir carpeta' : 'Añadir películas', cuerpo, [{ texto: 'Cancelar', valor: null }, { texto: modo === 'carpeta' ? 'Elegir esta carpeta' : 'Añadir', valor: 'ok', clase: 'pri' }], '640px');
+  if (v !== 'ok') return null;
+  return modo === 'carpeta' ? [actual.dir] : [...sel];
+}
+
+/* ---------- biblioteca ---------- */
+async function cargarBiblioteca(reescanear = false) {
+  const r = await api('biblioteca', { reescanear }); S.pelis = r.peliculas; S.bibVer = r.version; pintarBiblioteca();
+}
+function pintarBiblioteca() {
+  const q = slug($('#q').value), cont = $('#lista-pelis'), grupos = new Map();
+  const hechas = new Set((S.est?.cola || []).filter(t => t.estado === 'hecho').map(t => t.src));
+  for (const p of S.pelis) { if (q && !slug(p.titulo + ' ' + p.nombre).includes(q)) continue; if (!grupos.has(p.grupo)) grupos.set(p.grupo, []); grupos.get(p.grupo).push(p); }
+  if (!grupos.size) { cont.replaceChildren(el('div', { class: 'vacio' }, S.pelis.length ? 'Ninguna película coincide con la búsqueda.' : 'No he encontrado películas. Pulsa «Añadir» para elegirlas en cualquier carpeta.')); return; }
+  cont.replaceChildren(...[...grupos].map(([g, ps]) => {
+    const d = el('details', { class: 'grupo', open: !S.abiertos.has('cerrado:' + g) }, el('summary', {}, ico('chev', 'i flecha'), g, el('span', { class: 'n' }, ps.length)),
+      ps.map(p => el('div', { class: 'peli' + (S.sel === p.ruta ? ' sel' : ''), title: p.ruta, onclick: () => elegir(p.ruta), 'data-ruta': p.ruta },
+        el('div', { class: 'mini' + (p.vertical ? ' v' : '') }, ico('play', 'i')),
+        el('div', { class: 't' }, el('b', {}, p.titulo || p.nombre), el('span', {}, p.nombre + ' · ' + coma(p.mb) + ' MB' + (p.vertical ? ' · vertical' : '') + (p.compatible === 'mudo' ? ' · sin sonido' : ''))),
+        hechas.has(p.ruta) ? el('span', { class: 'hecho', title: 'Ya exportada en esta cola' }, ico('ok')) : null)));
+    d.addEventListener('toggle', () => d.open ? S.abiertos.delete('cerrado:' + g) : S.abiertos.add('cerrado:' + g)); return d; }));
+}
+const peliDe = ruta => S.pelis.find(p => p.ruta === ruta) || { ruta, nombre: ruta.split(/[\\/]/).pop().replace(/\.html$/i, ''), titulo: null, vertical: false };
+
+async function elegir(ruta) {
+  S.sel = ruta; S.info = null; S.infoDe = ruta; S.t = 0; S.tramo = 'toda'; S.desde = S.hasta = null; S.nombreTocado = false; S.modoVista = 'peli';
+  $$('#tramo-modo button').forEach(b => b.classList.toggle('on', b.dataset.v === 'toda')); $('#tramo-cap').classList.add('oculto'); $('#tramo-pers').classList.add('oculto');
+  pintarBiblioteca(); $('#sin-peli').classList.add('oculto'); $('#con-peli').classList.remove('oculto');
+  const p = peliDe(ruta); $('#p-titulo').textContent = p.titulo || p.nombre; $('#img').removeAttribute('src');
+  pintarMetas(); proponerNombre(); refrescarTodo(); pintarVista();
+  pedirAuto();
+  if (S.est?.ocupado) { cargando('Hay una exportación en marcha: la vista previa y la duración de esta película se leerán cuando termine. Puedes añadirla a la cola igualmente.', false); return; }
+  cargando('Abriendo la película para leer su duración y sus capítulos…<br><span style="color:var(--dim)">Las películas largas tardan un poco: se pintan todos sus decorados.</span>');
+  const info = await api('info', { ruta }).catch(e => ({ error: e.message }));
+  if (S.sel !== ruta) return;
+  if (info.ocupado) { cargando('Hay una exportación en marcha: la vista previa vuelve cuando termine.', false); return; }
+  if (info.error) { cargando('⚠ ' + esc(info.error), false); return; }
+  S.info = info; if (info.titulo) $('#p-titulo').textContent = info.titulo; S.t = info.capitulos?.length > 1 ? trasCorte(1) : Math.min(info.dur, info.dur * .08);
+  pintarMetas(); pintarCapitulos(); pintarRegla(); proponerNombre(); refrescarTodo(); pedirFoto();
+}
+function cargando(html, giro = true) { const c = $('#cargando'); c.classList.remove('oculto'); c.querySelector('.giro').style.display = giro ? '' : 'none'; $('#cargando-txt').innerHTML = html; }
+function listo() { $('#cargando').classList.add('oculto'); }
+
+function pintarMetas() {
+  const p = peliDe(S.sel), i = S.info, m = [];
+  if (i) m.push(el('span', { class: 'chip num' }, ico('reloj'), reloj(i.dur)));
+  m.push(el('span', { class: 'chip' }, (i ? i.vertical : p.vertical) ? 'Vertical 9:16' : 'Horizontal 16:9'));
+  if (i) m.push(el('span', { class: 'chip' + (i.sonido ? '' : ' warn') }, i.sonido ? 'Con sonido' : 'Sin sonido'));
+  if (i && i.capitulos.length) m.push(el('span', { class: 'chip' }, i.capitulos.length + ' capítulos'));
+  m.push(el('span', { class: 'chip num', title: p.ruta }, coma(p.mb || 0) + ' MB de HTML'));
+  $('#p-metas').replaceChildren(...m);
+}
+/* un instante que enseñe algo: un poco después del corte de un capítulo (muchos empiezan fundiendo desde negro) */
+function trasCorte(i) { const c = S.info?.capitulos || [], d = S.info?.dur || 0; if (!c.length) return Math.min(d, Math.max(0, d * .08));
+  const a = c[i][0], b = i + 1 < c.length ? c[i + 1][0] : d; return Math.min(b - .05, a + Math.min(2.5, (b - a) / 3)); }
+function pintarCapitulos() {
+  const caps = S.info?.capitulos || [];
+  $('#caps').replaceChildren(...caps.map(([t, n], i) => el('button', { class: S.tramo === 'cap' && S.cap === i ? 'on' : '', onclick: () => { S.t = trasCorte(i); pintarRegla(); pedirFoto(); }, ondblclick: () => { ponerTramo('cap'); S.cap = i; $('#sel-cap').value = i; refrescarTodo(); }, title: 'Clic: ir · doble clic: exportar solo este capítulo' },
+    el('span', { class: 'num' }, reloj(t)), n)));
+  $('#sel-cap').replaceChildren(...caps.map(([t, n], i) => el('option', { value: i }, reloj(t) + ' · ' + n)));
+  $('#tramo-modo button[data-v=cap]').disabled = !caps.length;
+}
+
+/* ---------- regla de tiempo ---------- */
+function pintarRegla() {
+  const d = S.info?.dur || 0, r = $('#regla'); $('#t-total').textContent = reloj(d); $('#t-actual').textContent = reloj(S.t, true);
+  $('#r-cab').style.left = d ? (100 * S.t / d) + '%' : '0';
+  $('#r-caps').replaceChildren(...(S.info?.capitulos || []).filter(([t]) => t > 0).map(([t, n]) => el('div', { class: 'cap', style: `left:${100 * t / d}%`, title: n })));
+  const [a, b] = tramoActual(); const tr = $('#r-tramo');
+  if (d && S.tramo !== 'toda') { tr.style.display = ''; tr.style.left = (100 * a / d) + '%'; tr.style.width = (100 * Math.max(0, b - a) / d) + '%'; } else tr.style.display = 'none';
+  $('#marca-t').textContent = reloj(S.t, true);
+}
+(() => { const r = $('#regla'); let arr = false;
+  const mover = e => { const d = S.info?.dur; if (!d) return; const b = r.getBoundingClientRect(); S.t = Math.max(0, Math.min(d, (e.clientX - b.left) / b.width * d)); pintarRegla(); pedirFoto(true); };
+  r.addEventListener('pointerdown', e => { arr = true; r.setPointerCapture(e.pointerId); mover(e); });
+  r.addEventListener('pointermove', e => { if (arr) mover(e); });
+  r.addEventListener('pointerup', () => { arr = false; pedirFoto(); }); })();
+let fotoTimer = null;
+function pedirFoto(arrastrando = false) {
+  if (!S.info || S.modoVista !== 'peli') return;
+  clearTimeout(fotoTimer); fotoTimer = setTimeout(async () => {
+    const n = ++S.pidiendoFoto, v = verticalPedido() ? 1 : 0, img = $('#img');
+    const url = `/api/fotograma?k=${encodeURIComponent(K)}&ruta=${encodeURIComponent(S.sel)}&t=${S.t.toFixed(3)}&v=${v}`;
+    const lento = setTimeout(() => { if (n === S.pidiendoFoto) cargando('Preparando la vista previa…'); }, 450);
+    const r = await fetch(url).catch(() => null); clearTimeout(lento);
+    if (n !== S.pidiendoFoto) return;
+    if (!r || r.status !== 200) { if (r && r.status === 204 && !img.getAttribute('src')) cargando('Hay una exportación en marcha: la vista previa vuelve cuando termine.', false); return; }
+    const b = await r.blob(); const u = URL.createObjectURL(b); img.onload = () => URL.revokeObjectURL(u); img.src = u; listo(); ajustarLienzo();
+  }, arrastrando ? 140 : 30);
+}
+function verticalPedido() { const [w, h] = resolucion(); return h > w; }
+function ajustarLienzo() {
+  const z = $('#zona'), l = $('#lienzo'), v = S.modoVista === 'directo' ? (S.vivoVertical ?? verticalPedido()) : (S.info?.vertical || verticalPedido());
+  const W = z.clientWidth - 40, H = z.clientHeight - 16, ar = v ? 9 / 16 : 16 / 9; let w = W, h = W / ar; if (h > H) { h = H; w = H * ar; }
+  l.style.width = Math.max(120, w) + 'px'; l.style.height = Math.max(68, h) + 'px';
+}
+addEventListener('resize', ajustarLienzo);
+
+/* ---------- vista en directo ---------- */
+let vivoTimer = null, vivoUlt = 0;
+$('#vista-modo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.modoVista = b.dataset.m; pintarVista(); });
+function pintarVista() {
+  $$('#vista-modo button').forEach(b => b.classList.toggle('on', b.dataset.m === S.modoVista));
+  const act = (S.est?.cola || []).find(t => t.activo);
+  $('#vista-modo button[data-m=directo]').disabled = !act; $('#vista-modo button[data-m=peli]').disabled = !S.sel;
+  if (S.modoVista === 'directo' && !act) S.modoVista = 'peli';
+  $('#directo').classList.toggle('oculto', S.modoVista !== 'directo'); $('#marca-t').classList.toggle('oculto', S.modoVista === 'directo');
+  $('.linea').style.visibility = S.modoVista === 'directo' ? 'hidden' : '';
+  clearInterval(vivoTimer);
+  if (S.modoVista === 'directo') { listo(); vivoTimer = setInterval(refrescarVivo, 900); refrescarVivo(); }
+  else if (S.info) pedirFoto(); else if (!S.est?.ocupado && S.sel && !S.info) {}
+  ajustarLienzo();
+}
+async function refrescarVivo() {
+  const act = (S.est?.cola || []).find(t => t.activo); if (!act) { S.modoVista = 'peli'; pintarVista(); return; }
+  if (act.vivo && act.vivo.vista_t === vivoUlt) return; vivoUlt = act.vivo?.vista_t;
+  const r = await fetch(`/api/vista?k=${encodeURIComponent(K)}&id=${act.id}&n=${Date.now()}`).catch(() => null);
+  if (!r || r.status !== 200) return; const u = URL.createObjectURL(await r.blob()); const img = $('#img'); img.onload = () => URL.revokeObjectURL(u); img.src = u;
+  S.vivoVertical = act.h > act.w; ajustarLienzo();
+}
+
+/* ---------- ajustes ---------- */
+function preajusteActual() { return (S.est?.preajustes || []).find(p => p.id === S.preajuste) || null; }
+function resolucion() { const [w, h] = S.av.res.split('x').map(Number); const vertPeli = S.info ? S.info.vertical : peliDe(S.sel || '').vertical;
+  return vertPeli && w > h ? [h, w] : [w, h]; }
+function pintarPreajustes() {
+  const ps = S.est?.preajustes || [], vert = S.info ? S.info.vertical : (S.sel ? peliDe(S.sel).vertical : false);
+  $('#preajustes').replaceChildren(...ps.map(p => { let w = p.w, h = p.h; if (vert && w > h) [w, h] = [h, w];
+    return el('div', { class: 'pre' + (S.preajuste === p.id ? ' on' : ''), tabindex: 0, role: 'radio', 'aria-checked': S.preajuste === p.id, onclick: () => aplicarPreajuste(p.id), onkeydown: e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); aplicarPreajuste(p.id); } } },
+      el('div', { class: 'r' }), el('b', {}, p.nombre), el('span', { class: 'tag' }, `${w}×${h}`), el('span', { class: 'd' }, p.recomendado ? el('span', { class: 'badge' }, 'RECOMENDADO') : null, p.detalle)); }),
+    ...(S.preajuste === 'pers' ? [el('div', { class: 'pre on' }, el('div', { class: 'r' }), el('b', {}, 'Personalizado'), el('span', { class: 'tag' }, S.av.res.replace('x', '×') + ' · ' + S.av.fps), el('span', { class: 'd' }, 'Los ajustes avanzados de abajo.'))] : []));
+}
+function aplicarPreajuste(id) {
+  const p = (S.est?.preajustes || []).find(x => x.id === id); if (!p) return;
+  S.preajuste = id; S.av.res = p.w + 'x' + p.h; S.av.fps = p.fps; S.av.calidad = p.calidad; guardarAjustes(); proponerNombre(); refrescarTodo(); if (S.info) pedirFoto();
+}
+function pintarAvanzado() {
+  $('#a-res').value = S.av.res;
+  for (const [id, k] of [['#a-fps', 'fps'], ['#a-cal', 'calidad'], ['#a-preset', 'preset'], ['#a-trans', 'trans']]) $$(id + ' button').forEach(b => b.classList.toggle('on', String(S.av[k]) === b.dataset.v));
+  $('#a-audio').checked = S.av.audio; $('#a-abr').value = String(S.av.abr); $('#a-abr').disabled = !S.av.audio;
+  const n = S.autoNavs, opts = [['auto', 'Automático' + (n ? ' (' + n + ')' : '')], ...[1, 2, 3, 4, 5, 6].map(x => [String(x), String(x)])];
+  $('#a-navs').replaceChildren(...opts.map(([v, t]) => el('option', { value: v }, t))); $('#a-navs').value = String(S.av.navs);
+  const pistas = { maxima: 'Máxima: casi sin pérdida, archivos el doble de grandes.', alta: 'Alta: la de siempre (CRF 18). Indistinguible del original en YouTube.', equilibrada: 'Media: más ligera; puede notarse en lluvia y degradados.', ligera: 'Ligera: para borradores y enviar por mensaje.' };
+  const ram = S.est?.sistema; $('#a-pista').innerHTML = esc(pistas[S.av.calidad]) + (S.av.trans === 'png' ? '<br>PNG: sin pérdida entre el navegador y el compresor; bastante más lento.' : '') +
+    '<br>Navegadores: más es más rápido, pero cada uno ocupa memoria (' + (S.sel ? '≈ ' + tamano(memPagina()) : '1–3 GB') + ' esta película).' + (ram?.libre ? ' Libre ahora: ' + tamano(ram.libre) + '.' : '');
+}
+const memPagina = () => 600 + 250 * (peliDe(S.sel || '').mb || 5);
+function cambiaAvanzado(k, v) { S.av[k] = v; S.preajuste = coincidePreajuste(); guardarAjustes(); proponerNombre(); refrescarTodo(); if (k === 'res' && S.info) pedirFoto(); }
+function coincidePreajuste() { const p = (S.est?.preajustes || []).find(p => p.w + 'x' + p.h === S.av.res && p.fps === S.av.fps && p.calidad === S.av.calidad); return p ? p.id : 'pers'; }
+$('#a-res').onchange = e => cambiaAvanzado('res', e.target.value);
+for (const [id, k, num] of [['#a-fps', 'fps', true], ['#a-cal', 'calidad'], ['#a-preset', 'preset'], ['#a-trans', 'trans']])
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) cambiaAvanzado(k, num ? Number(b.dataset.v) : b.dataset.v); });
+$('#a-audio').onchange = e => cambiaAvanzado('audio', e.target.checked);
+$('#a-abr').onchange = e => cambiaAvanzado('abr', Number(e.target.value));
+$('#a-navs').onchange = e => cambiaAvanzado('navs', e.target.value);
+let guardarTimer = null;
+function guardarAjustes() { clearTimeout(guardarTimer); guardarTimer = setTimeout(() => api('ajustes', { preajuste: S.preajuste, avanzado: S.av, carpeta: S.carpeta }).catch(() => {}), 400); }
+async function pedirAuto() { if (!S.sel) return; const r = await api('auto', { ruta: S.sel, sonido: S.av.audio }).catch(() => null); if (r) { S.autoNavs = r.navegadores; pintarAvanzado(); refrescarResumen(); } }
+
+/* ---------- tramo ---------- */
+$('#tramo-modo').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { ponerTramo(b.dataset.v); refrescarTodo(); } });
+function ponerTramo(m) {
+  S.tramo = m; $$('#tramo-modo button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
+  $('#tramo-cap').classList.toggle('oculto', m !== 'cap'); $('#tramo-pers').classList.toggle('oculto', m !== 'pers');
+  if (m === 'pers' && S.desde == null) { S.desde = 0; S.hasta = S.info?.dur ?? null; }
+  pintarTramoCampos(); proponerNombre();
+}
+function tramoActual() {
+  const d = S.info?.dur ?? null;
+  if (S.tramo === 'cap' && S.info?.capitulos.length) { const c = S.info.capitulos, i = Math.min(S.cap, c.length - 1); return [c[i][0], i + 1 < c.length ? c[i + 1][0] : d]; }
+  if (S.tramo === 'pers') return [S.desde ?? 0, S.hasta ?? d];
+  return [0, d];
+}
+function pintarTramoCampos() { $('#desde').value = S.desde != null ? reloj(S.desde, true) : ''; $('#hasta').value = S.hasta != null ? reloj(S.hasta, true) : ''; }
+$('#sel-cap').onchange = e => { S.cap = Number(e.target.value); S.t = trasCorte(S.cap); pintarRegla(); pedirFoto(); proponerNombre(); refrescarTodo(); };
+for (const [id, k] of [['#desde', 'desde'], ['#hasta', 'hasta']]) $(id).addEventListener('change', e => { const v = leerTC(e.target.value); if (v === null) S[k] = k === 'desde' ? 0 : S.info?.dur ?? null; else if (!isNaN(v)) S[k] = Math.max(0, S.info?.dur ? Math.min(v, S.info.dur) : v); pintarTramoCampos(); proponerNombre(); refrescarTodo(); });
+function marcar(k) { if (!S.info) return; if (S.tramo !== 'pers') { const [a, b] = tramoActual(); ponerTramo('pers'); S.desde = a; S.hasta = b; } S[k] = S.t; if (S.desde != null && S.hasta != null && S.hasta < S.desde) [S.desde, S.hasta] = [S.hasta, S.desde]; pintarTramoCampos(); proponerNombre(); refrescarTodo(); }
+$('#b-in').onclick = () => marcar('desde'); $('#b-out').onclick = () => marcar('hasta');
+$('#b-desde-aqui').onclick = () => marcar('desde'); $('#b-hasta-aqui').onclick = () => marcar('hasta');
+$('#fundido').onchange = () => refrescarResumen();
+
+/* ---------- destino ---------- */
+function proponerNombre() {
+  if (!S.sel || S.nombreTocado) { comprobarExiste(); return; }
+  const p = peliDe(S.sel), [w, h] = resolucion(); let n = p.nombre;
+  const vertPeli = S.info ? S.info.vertical : p.vertical; if (h > w && !vertPeli) n += '-vertical';
+  if (S.tramo === 'cap' && S.info?.capitulos.length) n += '-' + (S.cap + 1) + '-' + slug(S.info.capitulos[S.cap][1]);
+  else if (S.tramo === 'pers') { const [a, b] = tramoActual(); n += '-' + reloj(a).replace(/:/g, 'm') + 's-' + reloj(b).replace(/:/g, 'm') + 's'; }
+  if (S.preajuste === 'borrador') n += '-borrador';
+  $('#nombre').value = n; comprobarExiste();
+}
+$('#nombre').addEventListener('input', () => { S.nombreTocado = true; comprobarExiste(); });
+function salida() { const n = ($('#nombre').value.trim() || 'video').replace(/\.mp4$/i, '').replace(/[\\/:*?"<>|]+/g, '-'); const sep = S.carpeta.includes('\\') ? '\\' : '/'; return S.carpeta.replace(/[\\/]+$/, '') + sep + n + '.mp4'; }
+let existeTimer = null;
+function comprobarExiste() { clearTimeout(existeTimer); existeTimer = setTimeout(async () => { if (!S.carpeta) return; const r = await api('existe', { ruta: salida() }).catch(() => null);
+  const enCola = (S.est?.cola || []).some(t => t.out === salida() && !['hecho', 'error'].includes(t.estado));
+  S.existe = !!(r && r.existe) || enCola; const a = $('#aviso-existe'); a.classList.toggle('oculto', !S.existe);
+  a.querySelector('span').textContent = enCola ? 'Ya hay un trabajo en la cola con este nombre: se sustituirá.' : 'Ya existe un vídeo con ese nombre: se reemplazará.'; }, 150); }
+function pintarCarpeta() { const c = $('#carpeta'); c.title = S.carpeta; c.firstChild.textContent = S.carpeta || '—'; }
+$('#b-carpeta').onclick = async () => {
+  let r = S.est?.dialogo_nativo ? await api('dialogo', { tipo: 'carpeta', inicial: S.carpeta }) : { nativo: false };
+  let rutas = r.nativo ? r.rutas : await explorar('carpeta', S.carpeta);
+  if (rutas && rutas[0]) { S.carpeta = rutas[0]; pintarCarpeta(); guardarAjustes(); comprobarExiste(); }
+};
+
+/* ---------- resumen y estimaciones ---------- */
+function estimaciones() {
+  const [w, h] = resolucion(), fps = S.av.fps, [a, b] = tramoActual(), dur = a != null && b != null ? b - a : null, nf = dur != null ? Math.round(dur * fps) : null;
+  const aj = S.est?.ajustes || {}, kb = `${w}x${h}@${fps}:${S.av.calidad}`;
+  let mbps = aj.bitrates?.[kb]; if (!mbps) { const px = w * h / 2073600, f = { maxima: 1.9, alta: 1, equilibrada: .62, ligera: .42 }[S.av.calidad] || 1; mbps = 8.2 * Math.pow(px, .8) * Math.pow(fps / 60, .65) * f; }
+  const mb = dur != null ? (mbps * dur / 8) + (S.av.audio ? S.av.abr * dur / 8000 : 0) : null;
+  let vel = aj.velocidades?.[`${w}x${h}`], aprox = false;
+  if (!vel) { const ks = Object.entries(aj.velocidades || {}); if (ks.length) { const [k, v] = ks[0]; const [kw, kh] = k.split('x').map(Number); vel = v * Math.pow(kw * kh / (w * h), .85); aprox = true; } }
+  if (vel && S.av.trans === 'png') vel *= .6;
+  return { w, h, fps, dur, nf, mb, seg: vel && nf ? nf / vel : null, aprox };
+}
+function refrescarResumen() {
+  const e = estimaciones(), r = $('#resumen');
+  r.replaceChildren(
+    el('div', {}, el('small', {}, 'Vídeo'), el('b', { class: 'num' }, `${e.w}×${e.h} · ${e.fps} fps`)),
+    el('div', {}, el('small', {}, 'Duración'), el('b', { class: 'num' }, e.dur != null ? reloj(e.dur) : 'al empezar')),
+    el('div', {}, el('small', {}, 'Fotogramas'), el('b', { class: 'num' }, e.nf != null ? miles(e.nf) : '–')),
+    el('div', {}, el('small', {}, 'Tamaño aprox.'), el('b', { class: 'num' }, e.mb != null ? '≈ ' + tamano(e.mb) : '–')),
+    el('div', { style: 'grid-column:1/-1' }, el('small', {}, 'Tiempo de exportación'), el('b', { class: 'num' }, e.seg ? (e.aprox ? '≈ ' : '≈ ') + duracion(e.seg) + ' en este ordenador' : (e.nf ? 'se calcula al empezar' : '–'))));
+}
+function refrescarTodo() { pintarPreajustes(); pintarAvanzado(); refrescarResumen(); pintarRegla(); pintarCapitulos(); const ok = !!S.sel && S.est?.deps?.ok !== false; $('#b-exportar').disabled = !ok; $('#b-cola').disabled = !ok; }
+
+/* ---------- exportar ---------- */
+async function exportar(ahora) {
+  if (!S.sel) return;
+  const [w, h] = resolucion(), [a, b] = tramoActual();
+  if (S.tramo !== 'toda' && b != null && b - a < .1) { aviso('El tramo está vacío: revisa el inicio y el final.', 'err'); return; }
+  const datos = { ruta: S.sel, salida: salida(), ahora, ajustes: { w, h, fps: S.av.fps, calidad: S.av.calidad, preset: S.av.preset, audio: S.av.audio, abr: S.av.abr, transferencia: S.av.trans, navegadores: S.av.navs,
+    desde: S.tramo === 'toda' ? 0 : a, hasta: S.tramo === 'toda' ? null : b, fundido: $('#fundido').checked } };
+  let r = await api('anadir', datos);
+  if (r.conflicto) {
+    const v = await modal('¿Reemplazar el vídeo?', el('p', {}, r.en_cola ? 'Ya hay un trabajo en la cola que guarda en ' : 'Ya existe ', el('b', {}, r.salida.split(/[\\/]/).pop()), r.en_cola ? '. Se sustituirá por este.' : ' en esa carpeta. Si sigues, se reemplazará al terminar la exportación.'),
+      [{ texto: 'Cancelar', valor: null }, { texto: 'Reemplazar', valor: 'si', clase: 'pri' }]);
+    if (v !== 'si') return; r = await api('anadir', { ...datos, reemplazar: true });
+  }
+  if (r.error) { aviso(r.error, 'err'); return; }
+  aviso(ahora ? 'Exportación en marcha.' : 'Añadida a la cola. Pulsa «Iniciar cola» cuando quieras.', 'ok'); S.plegada = false; $('#cola').classList.remove('plegada'); refrescar();
+}
+$('#b-exportar').onclick = () => exportar(true);
+$('#b-cola').onclick = () => exportar(false);
+
+/* ---------- cola ---------- */
+const NOMBRE_ESTADO = { en_cola: 'En cola', preparando: 'Preparando', renderizando: 'Exportando', uniendo: 'Uniendo', comprobando: 'Comprobando', hecho: 'Listo', error: 'Error', detenido: 'Detenido', interrumpido: 'Interrumpido', descartado: 'Descartado' };
+const ETAPAS = [['preparando', 'Abrir'], ['imagen', 'Imagen'], ['sonido', 'Sonido'], ['uniendo', 'Unir'], ['comprobando', 'Comprobar']];
+function etiquetas(t) { const rango = (t.desde || t.hasta != null) ? ' · ' + reloj(t.desde || 0) + '–' + (t.hasta != null ? reloj(t.hasta) : 'fin') : '';
+  return `${t.w}×${t.h} · ${t.fps} fps · ${({ maxima: 'máxima', alta: 'alta', equilibrada: 'media', ligera: 'ligera' })[t.calidad] || t.calidad}${rango}`; }
+async function accion(id, ac) { const r = await api('trabajo', { id, accion: ac }); if (r.error) aviso(r.error, 'err'); refrescar(); }
+function botonesTrabajo(t) {
+  const B = (n, tit, ac, cls = '') => el('button', { class: 'btn peq icono ' + cls, title: tit, onclick: e => { e.stopPropagation(); accion(t.id, ac); } }, ico(n));
+  const v = t.vivo || {}, bs = [];
+  if (t.activo) {
+    bs.push(v.pausado ? el('button', { class: 'btn peq', onclick: () => accion(t.id, 'seguir') }, ico('play'), 'Seguir') : el('button', { class: 'btn peq', onclick: () => accion(t.id, 'pausar') }, ico('pausa'), 'Pausar'));
+    bs.push(el('button', { class: 'btn peq peligro', title: 'Detener: lo hecho se guarda y se puede reanudar', onclick: async () => { const r = await modal('¿Detener la exportación?', el('p', {}, 'Lo que ya está hecho se guarda: con «Reanudar» seguirá donde iba. Si la descartas, se borra lo hecho.'), [{ texto: 'Seguir exportando', valor: null }, { texto: 'Descartar', valor: 'descartar' }, { texto: 'Detener', valor: 'detener', clase: 'pri' }]); if (r) accion(t.id, r); } }, ico('stop'), 'Detener'));
+  } else if (['detenido', 'interrumpido', 'error'].includes(t.estado)) {
+    bs.push(el('button', { class: 'btn peq pri', onclick: () => accion(t.id, 'reanudar') }, ico('reanudar'), t.estado === 'error' ? 'Reintentar' : 'Reanudar'));
+    bs.push(B('x', 'Quitar de la cola (lo hecho se borra)', 'descartar', 'peligro'));
+  } else if (t.estado === 'en_cola') { bs.push(B('arriba', 'Subir', 'subir'), B('abajo', 'Bajar', 'bajar'), B('x', 'Quitar', 'quitar', 'peligro')); }
+  else if (t.estado === 'hecho') {
+    bs.push(el('button', { class: 'btn peq', onclick: () => accion(t.id, 'abrir') }, ico('abrir'), 'Ver'), el('button', { class: 'btn peq', onclick: () => accion(t.id, 'carpeta') }, ico('carpeta'), 'Carpeta'));
+    bs.push(el('button', { class: 'btn peq icono', title: 'Informe', onclick: () => informe(t) }, ico('info')), B('x', 'Quitar de la lista (el vídeo se queda)', 'quitar'));
+  }
+  if (t.vivo?.log?.length && !t.activo) bs.splice(bs.length - 1, 0, el('button', { class: 'btn peq icono', title: 'Registro', onclick: () => { S.regAbierto.has(t.id) ? S.regAbierto.delete(t.id) : S.regAbierto.add(t.id); pintarCola(); } }, ico('registro')));
+  return el('div', { class: 'botones' }, bs);
+}
+function pintarCola() {
+  const cola = S.est?.cola || [], cont = $('#lista-cola');
+  const n = { cola: cola.filter(t => t.estado === 'en_cola').length, hechas: cola.filter(t => t.estado === 'hecho').length, act: cola.filter(t => t.activo).length,
+    par: cola.filter(t => ['detenido', 'interrumpido'].includes(t.estado)).length, err: cola.filter(t => t.estado === 'error').length };
+  $('#cuenta').textContent = cola.length ? [n.act ? '1 exportando' : null, n.cola ? n.cola + ' en cola' : null, n.par ? n.par + ' por reanudar' : null, n.err ? n.err + ' con error' : null,
+    n.hechas ? n.hechas + ' terminada' + (n.hechas > 1 ? 's' : '') : null].filter(Boolean).join(' · ') : 'vacía';
+  const bi = $('#b-iniciar'); bi.disabled = !n.cola && !S.est?.cola_activa; bi.replaceChildren(...(S.est?.cola_activa ? [ico('stop'), 'Parar al terminar esta'] : [ico('play'), 'Iniciar cola']));
+  bi.onclick = () => api(S.est?.cola_activa ? 'parar_cola' : 'iniciar').then(refrescar);
+  $('#b-limpiar').disabled = !n.hechas;
+  if (!cola.length) { cont.replaceChildren(); $('#cuenta').textContent = 'vacía · aquí aparecen las exportaciones: puedes encadenar varias y dejar el ordenador trabajando'; return; }
+  cont.replaceChildren(...cola.map(t => {
+    const v = t.vivo || {}, pct = t.total ? Math.min(100, 100 * t.hechos / t.total) : 0, activo = t.activo, err = t.estado === 'error', hecho = t.estado === 'hecho', parado = ['detenido', 'interrumpido'].includes(t.estado);
+    const icono = hecho ? 'ok' : err ? 'alerta' : activo ? (v.pausado ? 'pausa' : 'engr') : parado ? 'pausa' : 'reloj';
+    let sub;
+    if (activo) sub = (v.pausado ? 'En pausa · ' : '') + (t.etapa || NOMBRE_ESTADO[t.estado]) + (v.fps ? ' · ' + coma(v.fps) + ' fotogramas/s' : '') + (v.eta != null && !v.pausado ? ' · quedan ' + duracion(v.eta) : '');
+    else if (hecho && t.informe) sub = null;
+    else if (err) sub = 'Error: ' + (t.error || 'desconocido');
+    else if (parado) sub = (t.estado === 'interrumpido' ? 'Se cortó' : 'Detenido') + (t.total ? ' al ' + Math.floor(pct) + ' %' : '') + ' · lo hecho se conserva: «Reanudar» sigue donde iba';
+    else sub = 'Esperando su turno · ' + t.out;
+    const cab = el('div', { class: 'nom' }, el('b', { title: t.out }, t.nombre), el('span', { class: 'tags' }, etiquetas(t)));
+    const cuerpo = el('div', {}, cab);
+    if (sub) cuerpo.append(el('div', { class: 'sub' + (err ? ' err' : '') }, sub));
+    if (hecho && t.informe) cuerpo.append(lineaInforme(t));
+    if (!hecho && !activo && (parado || t.hechos)) cuerpo.append(el('div', { class: 'barra' + (v.pausado || parado ? ' pausa' : activo ? ' anim' : '') }, el('i', { style: `width:${pct}%` })));
+    const fila = el('div', { class: 'trabajo' + (activo ? ' activo' : '') + (hecho ? ' hecho' : '') + (err ? ' error' : '') + (parado ? ' parado' : '') }, el('div', { class: 'ico' }, ico(icono)), cuerpo, botonesTrabajo(t));
+    if (activo) fila.append(detalleActivo(t));
+    else if (S.regAbierto.has(t.id) && v.log) fila.append(el('div', { class: 'registro' }, v.log.join('\n')));
+    return fila; }));
+  const reg = cont.querySelector('.registro'); if (reg && !reg.dataset.mano) reg.scrollTop = reg.scrollHeight;
+}
+function detalleActivo(t) {
+  const v = t.vivo || {}, pct = t.total ? 100 * t.hechos / t.total : 0, vert = t.h > t.w;
+  const fase = t.estado === 'preparando' ? 0 : t.estado === 'uniendo' ? 3 : t.estado === 'comprobando' ? 4 : 1;
+  const imgOk = t.total && t.hechos >= t.total, sonOk = v.audio && v.audio[1] && v.audio[0] >= v.audio[1];
+  const estE = i => { if (i === 0) return fase > 0 ? 'ok' : 'on'; if (i === 1) return imgOk || fase > 1 ? 'ok' : fase === 1 ? 'on' : ''; if (i === 2) return !t.audio ? 'ok' : (sonOk || fase > 2) ? 'ok' : fase === 1 ? 'on' : '';
+    return fase > i ? 'ok' : fase === i ? 'on' : ''; };
+  const fin = v.eta != null && !v.pausado ? new Date(Date.now() + v.eta * 1000).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : null;
+  const img = el('img', { alt: '' }); const mv = el('div', { class: 'mini-vista' + (vert ? ' v' : '') }, img);
+  if (v.vista_t) img.src = `/api/vista?k=${encodeURIComponent(K)}&id=${t.id}&n=${Math.floor(v.vista_t)}`;
+  mv.onclick = () => { S.modoVista = 'directo'; pintarVista(); }; mv.style.cursor = 'zoom-in'; mv.title = 'Ver en grande';
+  return el('div', { class: 'detalle' }, mv, el('div', {},
+    el('div', { class: 'grande-pct' }, el('b', { class: 'num' }, Math.floor(pct) + ' %'), el('span', { class: 'num' }, miles(t.hechos) + ' de ' + miles(t.total) + ' fotogramas')),
+    el('div', { class: 'barra' + (v.pausado ? ' pausa' : ' anim'), style: 'height:9px;margin-top:6px' }, el('i', { style: `width:${pct}%` })),
+    el('div', { class: 'etapas' }, ETAPAS.map(([k, n], i) => el('span', { class: 'etapa ' + estE(i) }, el('span', { class: 'e' }), n + (i === 2 && v.audio && v.audio[1] ? ' ' + v.audio[0] + '/' + v.audio[1] : '') + (i === 1 && v.bloques && v.bloques[1] ? ' ' + v.bloques[0] + '/' + v.bloques[1] : '')))),
+    el('div', { class: 'stats' },
+      el('div', {}, el('small', {}, 'Velocidad'), el('b', { class: 'num' }, v.fps ? coma(v.fps) + ' fps' : 'midiendo…')),
+      el('div', {}, el('small', {}, 'Transcurrido'), el('b', { class: 'num' }, duracion(v.segundos))),
+      el('div', {}, el('small', {}, 'Queda'), el('b', { class: 'num' }, v.pausado ? 'en pausa' : v.eta != null ? duracion(v.eta) : 'calculando…')),
+      el('div', {}, el('small', {}, 'Termina hacia'), el('b', { class: 'num' }, fin || '–')),
+      el('div', {}, el('small', {}, 'Navegadores'), el('b', { class: 'num' }, (v.navegadores || 0) + ' + sonido')))),
+    el('details', { class: 'mas', style: 'grid-column:1/-1', open: S.regAbierto.has(t.id), ontoggle: e => e.target.open ? S.regAbierto.add(t.id) : S.regAbierto.delete(t.id) },
+      el('summary', {}, ico('chev', 'i flecha'), 'Registro'), el('div', { class: 'registro', style: 'margin-top:6px', onscroll: e => { e.target.dataset.mano = e.target.scrollTop + e.target.clientHeight < e.target.scrollHeight - 8 ? '1' : ''; } }, (v.log || []).join('\n'))));
+}
+function lineaInforme(t) {
+  const i = t.informe, f = [];
+  f.push(el('span', { class: i.completo ? 'bien' : 'mal' }, (i.completo ? '✓ ' : '⚠ ') + miles(i.fotogramas) + ' fotogramas'));
+  f.push(el('span', {}, tamano(i.mb)), el('span', {}, reloj(i.duracion)));
+  if (i.lufs != null) f.push(el('span', { class: i.lufs >= -17 && i.lufs <= -12 ? 'bien' : 'mal' }, coma(i.lufs) + ' LUFS'), el('span', { class: i.pico <= -1 ? 'bien' : 'mal' }, 'pico ' + coma(i.pico) + ' dBTP'));
+  if (i.segundos) f.push(el('span', {}, 'hecho en ' + duracion(i.segundos)));
+  return el('div', { class: 'informe-linea num' }, f);
+}
+function informe(t) {
+  const i = t.informe || {}, fila = (a, b, cls = '') => el('tr', {}, el('td', {}, a), el('td', { class: cls + ' num' }, b));
+  modal('Informe · ' + t.nombre, el('table', { class: 'tabla-inf' },
+    fila('Archivo', t.out), fila('Vídeo', `${i.ancho || t.w}×${i.alto || t.h} · ${t.fps} fps · H.264 · ` + (({ maxima: 'calidad máxima', alta: 'calidad alta', equilibrada: 'calidad media', ligera: 'calidad ligera' })[t.calidad] || '')),
+    fila('Duración', reloj(i.duracion, true)), fila('Fotogramas', miles(i.fotogramas) + ' de ' + miles(i.esperados) + (i.completo ? ' ✓' : ' ⚠'), i.completo ? 'bien' : 'mal'),
+    fila('Tamaño', tamano(i.mb) + (i.duracion ? ' · ' + coma(i.mb * 8 / i.duracion) + ' Mb/s' : '')),
+    i.lufs != null ? fila('Volumen integrado', coma(i.lufs) + ' LUFS' + (i.lufs >= -17 && i.lufs <= -12 ? ' ✓ (YouTube normaliza a −14)' : ' (YouTube lo ajustará a −14)'), i.lufs >= -17 && i.lufs <= -12 ? 'bien' : 'mal') : fila('Sonido', 'sin sonido'),
+    i.pico != null ? fila('Pico real', coma(i.pico) + ' dBTP' + (i.pico <= -1 ? ' ✓' : ' (por encima de −1: puede saturar)'), i.pico <= -1 ? 'bien' : 'mal') : null,
+    i.lra != null ? fila('Rango de volumen', coma(i.lra) + ' LU') : null,
+    fila('Tiempo de exportación', duracion(i.segundos) + (i.fps_render ? ' · ' + coma(i.fps_render) + ' fotogramas/s' : ''))),
+    [{ texto: 'Mostrar en la carpeta', valor: 'c' }, { texto: 'Ver vídeo', valor: 'v', clase: 'pri' }]).then(r => { if (r === 'c') accion(t.id, 'carpeta'); if (r === 'v') accion(t.id, 'abrir'); });
+}
+$('#b-limpiar').onclick = () => api('limpiar').then(refrescar);
+$('#b-plegar').onclick = () => { S.plegada = !S.plegada; $('#cola').classList.toggle('plegada', S.plegada); $('#b-plegar').style.transform = S.plegada ? 'rotate(180deg)' : ''; setTimeout(ajustarLienzo, 30); };
+
+/* ---------- dependencias ---------- */
+function pintarDeps() {
+  const d = S.est.deps, c = $('#chip-deps'), b = $('#b-instalar');
+  if (d.instalando) { c.className = 'chip warn'; c.replaceChildren(el('span', { class: 'dot' }), 'Instalando…'); b.classList.add('oculto'); }
+  else if (d.ok === null) { c.className = 'chip'; c.textContent = 'Comprobando lo necesario…'; b.classList.add('oculto'); }
+  else if (d.ok) { c.className = 'chip ok'; c.replaceChildren(el('span', { class: 'dot' }), 'Todo listo'); b.classList.add('oculto'); }
+  else { c.className = 'chip warn'; c.replaceChildren(el('span', { class: 'dot' }), 'Falta: ' + d.falta.join(', ')); b.classList.remove('oculto'); }
+  const s = S.est.sistema; $('#chip-sis').textContent = (s.libre ? tamano(s.libre) + ' libres · ' : '') + s.cpus + ' núcleos';
+}
+$('#b-instalar').onclick = async () => {
+  await api('instalar');
+  const pre = el('div', { class: 'registro', style: 'max-height:50vh' }, 'Empezando…'), cuerpo = el('div', {}, el('p', { style: 'color:var(--muted)' }, 'Se instalan Playwright (para dibujar las películas), su Chromium y un ffmpeg propio. Hace falta una sola vez: unos minutos y unos 200 MB.'), pre);
+  const t = setInterval(() => { const d = S.est?.deps; if (d) { pre.textContent = d.log.join('\n'); pre.scrollTop = pre.scrollHeight; } }, 500);
+  await modal('Instalando lo necesario', cuerpo, [{ texto: 'Cerrar', valor: 1 }]); clearInterval(t);
+};
+
+/* ---------- añadir películas ---------- */
+$('#b-anadir').onclick = async () => {
+  const r = S.est?.dialogo_nativo ? await api('dialogo', { tipo: 'abrir', inicial: S.est?.ajustes?.ultima_carpeta }) : { nativo: false };
+  let rutas = r.nativo ? r.rutas : await explorar('abrir', S.est?.ajustes?.ultima_carpeta);
+  if (!rutas || !rutas.length) return;
+  if (!r.nativo) await api('anadir_biblioteca', { rutas });
+  const dir = rutas[0].replace(/[\\/][^\\/]*$/, ''); api('ajustes', { ultima_carpeta: dir });
+  await cargarBiblioteca(); elegir(rutas[0]); aviso(rutas.length === 1 ? 'Película añadida.' : rutas.length + ' películas añadidas.', 'ok');
+};
+$('#b-reescanear').onclick = () => cargarBiblioteca(true).then(() => aviso('Lista de películas actualizada.'));
+$('#q').addEventListener('input', pintarBiblioteca);
+
+/* ---------- ayuda ---------- */
+function ayuda() {
+  modal('Cómo funciona', el('div', { class: 'ayuda' },
+    el('h4', {}, 'Exportar'), el('p', {}, 'Elige una película, un formato y pulsa «Exportar ahora». El vídeo se guarda en la carpeta de «Guardar en». Con «+ Cola» puedes encadenar varias y dejarlas trabajando.'),
+    el('h4', {}, 'Si se corta'), el('p', {}, 'La imagen se hace en bloques de 10 a 30 segundos y el sonido en tramos de 30. Si cierras la ventana, se va la luz o falta memoria, lo hecho se conserva junto al vídeo (carpeta «.partes») y «Reanudar» sigue donde iba. Al terminar, esa carpeta se borra sola.'),
+    el('h4', {}, 'Comprobación'), el('p', {}, 'Al acabar se cuentan los fotogramas y se mide el volumen (LUFS, como YouTube) y el pico real. Lo verás en verde si todo está bien.'),
+    el('h4', {}, 'Velocidad'), el('p', {}, 'Cada navegador en paralelo dibuja un bloque distinto. «Automático» elige cuántos caben en la memoria libre. A 60 fps se tarda el doble que a 30.'),
+    el('h4', {}, 'Atajos'), el('ul', {}, el('li', {}, el('kbd', {}, '←'), ' ', el('kbd', {}, '→'), ' mover un segundo (con ', el('kbd', {}, 'Mayús'), ', diez)'),
+      el('li', {}, el('kbd', {}, 'I'), ' / ', el('kbd', {}, 'O'), ' marcar el inicio / el final del tramo'), el('li', {}, el('kbd', {}, 'Ctrl'), ' + ', el('kbd', {}, 'Intro'), ' exportar ahora'), el('li', {}, el('kbd', {}, 'F1'), ' esta ayuda'))),
+    [{ texto: 'Entendido', valor: 1, clase: 'pri' }]);
+}
+$('#b-ayuda').onclick = ayuda;
+addEventListener('keydown', e => {
+  if (document.querySelector('.velo')) return;
+  const enCampo = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName);
+  if (e.key === 'F1') { e.preventDefault(); ayuda(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (!$('#b-exportar').disabled) exportar(true); return; }
+  if (enCampo || !S.info) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); S.t = Math.max(0, Math.min(S.info.dur, S.t + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 10 : 1))); pintarRegla(); pedirFoto(true); }
+  if (e.key === 'i' || e.key === 'I') marcar('desde'); if (e.key === 'o' || e.key === 'O') marcar('hasta');
+});
+addEventListener('beforeunload', e => { if ((S.est?.cola || []).some(t => t.activo)) { e.preventDefault(); e.returnValue = 'Hay una exportación en marcha. Si cierras, se detiene (luego podrás reanudarla).'; } });
+
+/* ---------- el bucle ---------- */
+let prevActivo = null, prevEstados = {};
+async function refrescar() {
+  let est; try { est = await api('estado'); } catch (e) { $('#chip-deps').className = 'chip err'; $('#chip-deps').textContent = 'Sin conexión con el exportador'; return; }
+  const primera = !S.est; S.est = est;
+  if (primera) {
+    S.preajuste = est.ajustes.preajuste || 'yt1080p60'; Object.assign(S.av, est.ajustes.avanzado || {}); S.carpeta = est.ajustes.carpeta || ''; pintarCarpeta();
+    if (!est.ajustes.avanzado) { const p = preajusteActual(); if (p) { S.av.res = p.w + 'x' + p.h; S.av.fps = p.fps; S.av.calidad = p.calidad; } }
+    refrescarTodo();
+  }
+  if (est.bib_version !== S.bibVer) await cargarBiblioteca();
+  // avisos de cambio de estado
+  for (const t of est.cola) { const a = prevEstados[t.id];
+    if (a && a !== t.estado) { if (t.estado === 'hecho') { aviso('✓ Listo: ' + t.nombre + (t.informe?.lufs != null ? ' · ' + coma(t.informe.lufs) + ' LUFS' : ''), 'ok', 8000); campana(); }
+      if (t.estado === 'error') aviso('Error en ' + t.nombre + ': ' + (t.error || ''), 'err', 9000); }
+    prevEstados[t.id] = t.estado; }
+  const act = est.cola.find(t => t.activo);
+  document.title = act ? (act.vivo?.pausado ? '⏸ ' : '') + Math.floor(act.total ? 100 * act.hechos / act.total : 0) + ' % · ' + act.nombre + ' — Exportador' : 'Exportador · Claude Hollywood';
+  if (!!act !== !!prevActivo) { if (act) S.modoVista = 'directo'; pintarVista(); if (!act && S.sel && !S.info) elegir(S.sel); }
+  if (!S.sel) {   // sin película elegida: el centro enseña la exportación en marcha (o la bienvenida)
+    $('#sin-peli').classList.toggle('oculto', !!act); $('#con-peli').classList.toggle('oculto', !act);
+    if (act) { $('#p-titulo').textContent = 'Exportando · ' + act.nombre; $('#p-metas').replaceChildren(el('span', { class: 'chip num' }, `${act.w}×${act.h} · ${act.fps} fps`)); $('#caps').replaceChildren(); }
+  }
+  prevActivo = act;
+  pintarDeps(); pintarCola(); if (!primera) { $('#b-exportar').disabled = !S.sel || est.deps.ok === false; $('#b-cola').disabled = $('#b-exportar').disabled; }
+  if (primera) pintarBiblioteca();
+}
+(async function bucle() { await refrescar(); setTimeout(bucle, (S.est?.cola || []).some(t => t.activo) ? 700 : 1600); })();
+new ResizeObserver(ajustarLienzo).observe($('#zona'));
+</script>
+</body>
+</html>

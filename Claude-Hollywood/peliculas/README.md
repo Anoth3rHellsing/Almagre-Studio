@@ -1,6 +1,6 @@
 # peliculas/ (carpeta local)
 
-Aquí se ponen los HTML que se quieren ver o pasar a MP4 con `herramientas/video.py`, `clips.py` o la ventana «Convertir a MP4». No se versionan.
+Aquí se ponen los HTML que se quieren ver o pasar a MP4 con `herramientas/video.py`, `clips.py` el Exportador o la ventana «Convertir a MP4». No se versionan.
 
 Las películas terminadas están archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas):
 
