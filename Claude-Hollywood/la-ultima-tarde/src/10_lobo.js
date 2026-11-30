@@ -38,7 +38,7 @@ const LB_J0 = (() => {
   for (const s of [1, -1]) { const k = s > 0 ? 'L' : 'R';
     J['Sc' + k] = [.11, .93, .07 * s]; J['Sh' + k] = [.22, .70, .115 * s]; J['El' + k] = [.15, .44, .12 * s]; J['Wr' + k] = [.19, .15, .11 * s]; J['Pa' + k] = [.235, .036, .11 * s]; J['To' + k] = [.305, .026, .11 * s];
     J['Hp' + k] = [-.40, .73, .12 * s]; J['Kn' + k] = [-.26, .49, .13 * s]; J['Hk' + k] = [-.50, .21, .11 * s]; J['Hq' + k] = [-.47, .036, .11 * s]; J['Ht' + k] = [-.395, .026, .11 * s];
-    J['EB' + k] = [.495, 1.205, .062 * s]; J['ET' + k] = [.465, 1.345, .088 * s]; }
+    J['EB' + k] = [.485, 1.20, .068 * s]; J['ET' + k] = [.45, 1.39, .112 * s]; }
   return J;
 })();
 /* huesos: [cabeza, cola] (articulaciones) */
@@ -47,52 +47,60 @@ const LB_HUESOS = [['P', 'S'], ['S', 'C'], ['C', 'N1'], ['N1', 'HB'], ['HB', 'SN
   ['HpL', 'KnL'], ['KnL', 'HkL'], ['HkL', 'HqL'], ['HqL', 'HtL'], ['HpR', 'KnR'], ['KnR', 'HkR'], ['HkR', 'HqR'], ['HqR', 'HtR'], ['EBL', 'ETL'], ['EBR', 'ETR']];
 const LB_H = Object.fromEntries(LB_HUESOS.map((h, i) => [h[0] + '>' + h[1], i]));
 const LB_HEAD = 4, LB_JAW = 5;
-/* ---------- el cuerpo como campo de distancias: [tipo, ..., hueso, pelo (m)] ---------- */
+/* ---------- el cuerpo como campo de distancias: [tipo, ..., hueso, pelo (m), peinado] ----------
+   Proporciones y pelo sacados de fotos y modelos de lobo gris: pecho hondo y estrecho (su fondo, a media altura de la cruz),
+   patas largas y finas de pelo corto, gorguera larga en cuello, hombros y mejillas, orejas grandes, hocico largo de pelo raso.
+   El peinado (co) es la dirección del pelo en reposo: 'hueso' = a lo largo del hueso, hacia la punta (patas, cola). */
+const LB_ATRAS = [-1, -.42, 0];
 const LB_PRIM = (() => {
   const J = LB_J0, P = [], H = (a, b) => LB_H[a + '>' + b];
-  const cap = (a, b, ra, rb, h, fur, k = .06) => P.push({ t: 'c', a, b, ra, rb, h, fur, k });
-  const ell = (c, r, h, fur, k = .06) => P.push({ t: 'e', c, r, h, fur, k });
-  /* tronco: pecho hondo, cintura recogida, cadera */
-  ell([.15, .845, 0], [.25, .205, .152], H('S', 'C'), .05);
-  cap([-.14, .845, 0], [.12, .86, 0], .145, .16, H('S', 'C'), .04);
-  cap([-.38, .835, 0], [-.10, .84, 0], .118, .128, H('P', 'S'), .035, .07);
-  ell([-.43, .80, 0], [.155, .135, .128], H('P', 'S'), .036);
-  /* cuello con gorguera, nuca */
-  cap([.20, .90, 0], [.45, 1.06, 0], .13, .095, H('C', 'N1'), .06);
-  ell([.30, .91, 0], [.13, .17, .155], H('C', 'N1'), .075, .08);
-  cap(J.N1, [.50, 1.11, 0], .095, .085, H('N1', 'HB'), .05);
-  /* cabeza: cráneo, mejillas con gorguera, hocico, mandíbula */
-  ell([.53, 1.125, 0], [.118, .098, .094], LB_HEAD, .024, .05);
-  ell([.565, 1.07, 0], [.10, .072, .098], LB_HEAD, .032, .05);
-  cap([.60, 1.095, 0], [.80, 1.05, 0], .062, .036, LB_HEAD, .011, .05);
-  cap([.545, 1.04, 0], [.77, .99, 0], .05, .028, LB_JAW, .014, .035);
-  /* orejas (cápsula aplastada contra un plano) */
-  for (const k of ['L', 'R']) P.push({ t: 'o', a: J['EB' + k], b: J['ET' + k], ra: .05, rb: .007, h: H('EB' + k, 'ET' + k), fur: .012, k: .03 });
-  /* patas delanteras: escápula, brazo, antebrazo, muñeca y mano */
+  const cap = (a, b, ra, rb, h, fur, k = .06, co = LB_ATRAS) => P.push({ t: 'c', a, b, ra, rb, h, fur, k, co });
+  const ell = (c, r, h, fur, k = .06, co = LB_ATRAS) => P.push({ t: 'e', c, r, h, fur, k, co });
+  /* tronco: pecho hondo y estrecho (quilla), cintura recogida, cadera */
+  ell([.14, .80, 0], [.26, .255, .148], H('S', 'C'), .04, .06, [-.7, -.7, 0]);
+  cap([-.14, .845, 0], [.12, .86, 0], .14, .15, H('S', 'C'), .042);
+  cap([-.38, .835, 0], [-.10, .845, 0], .112, .12, H('P', 'S'), .036, .07);
+  ell([-.43, .80, 0], [.15, .135, .125], H('P', 'S'), .038);
+  /* pechera y gorguera: el pelo más largo, en el cuello, la cruz y el pecho */
+  ell([.30, .84, 0], [.11, .17, .12], H('S', 'C'), .075, .08, [-.25, -1, 0]);
+  cap([.20, .90, 0], [.45, 1.06, 0], .125, .09, H('C', 'N1'), .085, .06, [-1, -.6, 0]);
+  ell([.30, .93, 0], [.13, .16, .15], H('C', 'N1'), .09, .08, [-1, -.55, 0]);
+  cap(J.N1, [.50, 1.11, 0], .092, .082, H('N1', 'HB'), .06);
+  /* cabeza: cráneo ancho, mejillas con gorguera hacia fuera, hocico largo, mandíbula */
+  ell([.53, 1.125, 0], [.12, .095, .098], LB_HEAD, .022, .05, [-1, .15, 0]);
+  ell([.555, 1.065, 0], [.095, .07, .095], LB_HEAD, .03, .05, [-1, -.2, 0]);
+  for (const s of [1, -1]) ell([.505, 1.045, .075 * s], [.075, .078, .055], LB_HEAD, .06, .05, [-.55, -.45, .75 * s]);
+  cap([.60, 1.092, 0], [.845, 1.045, 0], .058, .033, LB_HEAD, .011, .05, [-1, .2, 0]);
+  cap([.545, 1.035, 0], [.80, .995, 0], .048, .025, LB_JAW, .011, .035, [-1, -.25, 0]);
+  /* la trufa, parte de la piel (una esfera aparte se leía como una bola pegada) */
+  ell([.866, 1.057, 0], [.024, .021, .027], LB_HEAD, 0, .014, [-1, 0, 0]);
+  /* orejas grandes (cápsula aplastada contra un plano), con pelo hacia arriba */
+  for (const k of ['L', 'R']) P.push({ t: 'o', a: J['EB' + k], b: J['ET' + k], ra: .07, rb: .012, h: H('EB' + k, 'ET' + k), fur: .012, k: .03, co: 'hueso' });
+  /* patas delanteras: escápula, brazo, antebrazo fino, muñeca y mano */
   for (const k of ['L', 'R']) {
-    cap(J['Sc' + k], J['Sh' + k], .075, .07, H('Sc' + k, 'Sh' + k), .035, .08);
-    cap(J['Sh' + k], J['El' + k], .078, .06, H('Sh' + k, 'El' + k), .028, .06);
-    cap(J['El' + k], J['Wr' + k], .05, .038, H('El' + k, 'Wr' + k), .016, .04);
-    cap(J['Wr' + k], J['Pa' + k], .037, .037, H('Wr' + k, 'To' + k), .012, .03);
-    ell(v3.lerp(J['Pa' + k], J['To' + k], .45), [.058, .034, .045], H('Wr' + k, 'To' + k), .01, .03);
+    cap(J['Sc' + k], J['Sh' + k], .075, .068, H('Sc' + k, 'Sh' + k), .03, .08);
+    cap(J['Sh' + k], J['El' + k], .07, .052, H('Sh' + k, 'El' + k), .018, .06, 'hueso');
+    cap(J['El' + k], J['Wr' + k], .043, .031, H('El' + k, 'Wr' + k), .012, .04, 'hueso');
+    cap(J['Wr' + k], J['Pa' + k], .03, .03, H('Wr' + k, 'To' + k), .01, .03, 'hueso');
+    ell(v3.lerp(J['Pa' + k], J['To' + k], .45), [.062, .034, .047], H('Wr' + k, 'To' + k), .01, .03, [1, -.3, 0]);
   }
-  /* patas traseras: muslo con calzón, pierna, metatarso y pie */
+  /* patas traseras: muslo con calzón atrás, pierna, metatarso fino y pie */
   for (const k of ['L', 'R']) {
-    cap(J['Hp' + k], J['Kn' + k], .11, .072, H('Hp' + k, 'Kn' + k), .04, .08);
-    cap(J['Kn' + k], J['Hk' + k], .062, .038, H('Kn' + k, 'Hk' + k), .022, .045);
-    cap(J['Hk' + k], J['Hq' + k], .034, .034, H('Hk' + k, 'Hq' + k), .012, .03);
-    ell(v3.lerp(J['Hq' + k], J['Ht' + k], .45), [.058, .034, .045], H('Hq' + k, 'Ht' + k), .01, .03);
+    cap(J['Hp' + k], J['Kn' + k], .108, .068, H('Hp' + k, 'Kn' + k), .038, .08, [-.6, -1, 0]);
+    cap(J['Kn' + k], J['Hk' + k], .056, .033, H('Kn' + k, 'Hk' + k), .013, .045, 'hueso');
+    cap(J['Hk' + k], J['Hq' + k], .03, .028, H('Hk' + k, 'Hq' + k), .01, .03, 'hueso');
+    ell(v3.lerp(J['Hq' + k], J['Ht' + k], .45), [.062, .034, .047], H('Hq' + k, 'Ht' + k), .01, .03, [1, -.3, 0]);
   }
-  /* cola: tupida por el pelo */
-  cap(J.T0, J.T1, .052, .066, H('T0', 'T1'), .085, .05);
-  cap(J.T1, J.T2, .066, .066, H('T1', 'T2'), .1, .04);
-  cap(J.T2, J.T3, .064, .028, H('T2', 'T3'), .09, .04);
-  return P;
+  /* cola: tupida por el pelo, cuelga hasta el corvejón */
+  cap(J.T0, J.T1, .05, .062, H('T0', 'T1'), .085, .05, 'hueso');
+  cap(J.T1, J.T2, .062, .064, H('T1', 'T2'), .1, .04, 'hueso');
+  cap(J.T2, J.T3, .062, .03, H('T2', 'T3'), .1, .04, 'hueso');
+  return P.map(q => Object.assign(q, { co: q.co === 'hueso' ? n3(v3.sub(q.b, q.a)) : n3(q.co) }));
 })();
 function lbPrimD(q, p) {
   if (q.t === 'e') { const x = (p[0] - q.c[0]) / q.r[0], y = (p[1] - q.c[1]) / q.r[1], z = (p[2] - q.c[2]) / q.r[2], k0 = Math.hypot(x, y, z), k1 = Math.hypot(x / q.r[0], y / q.r[1], z / q.r[2]); return k0 * (k0 - 1) / (k1 || 1e-9); }
   const ba = v3.sub(q.b, q.a), pa = v3.sub(p, q.a), h = clamp(v3.dot(pa, ba) / v3.dot(ba, ba)), d = v3.len(v3.sub(pa, v3.mul(ba, h))) - lerp(q.ra, q.rb, h);
-  if (q.t === 'o') { const n = [.94, .12, 0], sl = Math.abs(v3.dot(pa, n) - .004) - .018; return Math.max(d, sl); }
+  if (q.t === 'o') { const n = [.94, .12, 0], sl = Math.abs(v3.dot(pa, n) - .004) - .021; return Math.max(d, sl); }
   return d;
 }
 const lbSmin = (a, b, k) => { const h = clamp(.5 + .5 * (b - a) / k); return lerp(b, a, h) - k * h * (1 - h); };
@@ -123,30 +131,31 @@ function loboMalla(cel = .0105) {
     if (j < NY && (F[at(i, j + 1, k)] < 0) !== f0) quad(VI[cidx(i - 1, j, k - 1)], VI[cidx(i - 1, j, k)], VI[cidx(i, j, k)], VI[cidx(i, j, k - 1)], !f0);
     if (k < NZ && (F[at(i, j, k + 1)] < 0) !== f0) quad(VI[cidx(i - 1, j - 1, k)], VI[cidx(i, j - 1, k)], VI[cidx(i, j, k)], VI[cidx(i - 1, j, k)], !f0);
   }
-  const nv = pos.length / 3, N = new Float32Array(nv * 3), W = new Float32Array(nv * 4), I = new Float32Array(nv * 4), FU = new Float32Array(nv), e = .004;
+  const nv = pos.length / 3, N = new Float32Array(nv * 3), W = new Float32Array(nv * 4), I = new Float32Array(nv * 4), FU = new Float32Array(nv), CO = new Float32Array(nv * 3), e = .004;
   /* dónde quedan los ojos y la trufa sobre la piel (las mismas cuentas que las esferas de abajo) */
   const surf = (from, dir) => { let p = from; for (let i = 0; i < 200; i++) { const d = lbSdf(p); if (d > 0) break; p = v3.add(p, v3.mul(dir, .002)); } return p; };
-  const OJOS = [1, -1].map(s => { const d = n3([.9, .22, .55 * s]); return { d, p: surf([.56, 1.12, 0], d) }; }), TRUFA = surf([.70, 1.06, 0], [1, .15, 0]);
+  const OJOS = [1, -1].map(s => { const d = n3([.9, .22, .55 * s]); return { d, p: surf([.56, 1.12, 0], d) }; }), TRUFA = surf([.84, 1.057, 0], [1, 0, 0]);
   for (let n = 0; n < nv; n++) {
     const p = [pos[n * 3], pos[n * 3 + 1], pos[n * 3 + 2]];
     const g = n3([lbSdf([p[0] + e, p[1], p[2]]) - lbSdf([p[0] - e, p[1], p[2]]), lbSdf([p[0], p[1] + e, p[2]]) - lbSdf([p[0], p[1] - e, p[2]]), lbSdf([p[0], p[1], p[2] + e]) - lbSdf([p[0], p[1], p[2] - e])]);
     N.set(g, n * 3);
     const ds = LB_PRIM.map(q => lbPrimD(q, p)), dm = Math.min(...ds), wb = new Float32Array(LB_HUESOS.length); let fw = 0, fs = 0;
-    LB_PRIM.forEach((q, i) => { const w = Math.exp(-Math.max(0, ds[i] - dm) / .018); wb[q.h] += w; fw += w * q.fur; fs += w; });
+    let co = [0, 0, 0]; LB_PRIM.forEach((q, i) => { const w = Math.exp(-Math.max(0, ds[i] - dm) / .018); wb[q.h] += w; fw += w * q.fur; fs += w; co = v3.add(co, v3.mul(q.co, w)); });
+    CO.set(n3(co), n * 3);
     const top = [...wb.keys()].sort((a, b) => wb[b] - wb[a]).slice(0, 4), tw = top.reduce((s, h) => s + wb[h], 0);
     top.forEach((h, i) => { I[n * 4 + i] = h; W[n * 4 + i] = wb[h] / tw; });
     let fur = fw / fs;
     /* sin pelo largo alrededor de los ojos y en la trufa */
     for (const o of OJOS) fur *= sm((v3.len(v3.sub(p, o.p)) - .016) / .022) * .85 + .15;
-    fur *= sm((v3.len(v3.sub(p, TRUFA)) - .012) / .022);
+    fur *= sm((v3.len(v3.mul(v3.sub(p, [.866, 1.057, 0]), 1)) - .026) / .008);
     FU[n] = fur;
   }
   /* ojos y trufa: esferas rígidas pegadas al hueso de la cabeza */
   const RP = [], RN = [], RK = [], sph = (c, r, kind, ns = 16) => { for (let a = 0; a < ns; a++) for (let b = 0; b < ns; b++) { const q = (u, v) => { const th = u / ns * PI, ph = v / ns * TAU; return [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; };
       for (const [u, v] of [[a, b], [a + 1, b], [a + 1, b + 1], [a, b], [a + 1, b + 1], [a, b + 1]]) { const d = q(u, v); RP.push(c[0] + d[0] * r[0], c[1] + d[1] * r[1], c[2] + d[2] * r[2]); RN.push(...n3([d[0] / r[0], d[1] / r[1], d[2] / r[2]])); RK.push(kind, ...c); } } };
-  for (const o of OJOS) sph(v3.sub(o.p, v3.mul(o.d, .011)), [.0175, .0165, .0175], 0);
-  sph(v3.sub(TRUFA, [.02, 0, 0]), [.018, .02, .025], 1);
-  return LB_MESH = { OJO: OJOS[0].p, P: new Float32Array(pos), N, W, I, FU, idx: new Uint32Array(idx), RP: new Float32Array(RP), RN: new Float32Array(RN), RK: new Float32Array(RK), nv };
+  for (const o of OJOS) sph(v3.sub(o.p, v3.mul(o.d, .012)), [.0175, .0165, .0175], 0);
+  /* la trufa: más ancha que alta, de frente plano, arriba en la punta del hocico */
+  return LB_MESH = { OJO: OJOS[0].p, P: new Float32Array(pos), N, W, I, FU, CO, idx: new Uint32Array(idx), RP: new Float32Array(RP), RN: new Float32Array(RN), RK: new Float32Array(RK), nv };
 }
 
 /* ---------- poses ---------- */
@@ -190,11 +199,11 @@ function loboPose(st) {
     const key = del ? k : k.toLowerCase(), up = alto[key] || 0;
     let P = pies[key] ? pies[key].slice() : [LB_J0[pa][0], 0.036, LB_J0[pa][2]];
     /* echado: manos al frente, patas traseras recogidas al lado */
-    if (ech > 0) { const E = del ? [.52, .036, .12 * s] : [-.36, .036, .2 * s]; P = v3.lerp(P, E, ech); }
-    const off = del ? v3.lerp([-.045, .115, 0], [-.11, .03, 0], ech) : v3.lerp([-.03, .175, 0], [-.13, .03, .04 * s], ech);
+    if (ech > 0) { const E = del ? [.46, .03, .13 * s] : [-.36, .036, .2 * s]; P = v3.lerp(P, E, ech); }
+    const off = del ? v3.lerp([-.045, .115, 0], [-.13, .012, 0], ech) : v3.lerp([-.03, .175, 0], [-.13, .03, .04 * s], ech);
     let W = v3.add(P, v3.lerp(off, del ? [-.075, .1, 0] : [-.07, .15, 0], up));
     if (up > 0) P = v3.add(P, [-.02 * up, .01 * up, 0]);
-    const l1 = LB_LEN(sh, el), l2 = LB_LEN(el, wr), pole = del ? v3.lerp([-1, -.1, 0], [-1, -.3, .25 * s], ech) : v3.lerp([1, -.2, 0], [.4, -.2, s], ech);
+    const l1 = LB_LEN(sh, el), l2 = LB_LEN(el, wr), pole = del ? v3.lerp([-1, -.1, 0], [-1, -.2, .15 * s], ech) : v3.lerp([1, -.2, 0], [.4, -.2, s], ech);
     J[el] = lbIK(J[sh], W, l1, l2, pole); J[wr] = v3.add(J[el], v3.mul(n3(v3.sub(W, J[el])), l2));
     J[pa] = v3.add(J[wr], v3.mul(n3(v3.sub(P, J[wr])), LB_LEN(wr, pa)));
     const tdir = up > .05 ? n3([.4, -1, 0]) : n3([1, -.12, 0]); J[to] = v3.add(J[pa], v3.mul(tdir, LB_LEN(pa, to)));
@@ -236,38 +245,64 @@ function loboAndar(camino, alt, s, mov, o = {}) {
 /* ---------- shaders del lobo ---------- */
 const LB_VS = `#version 300 es
 precision highp float;
-in vec3 aP,aN; in vec4 aW,aI; in float aF; uniform mat4 uVP,uB[27]; uniform float uSh,uT,uWind; out vec3 vW,vN,vR,vC; out float vF;
+in vec3 aP,aN,aC; in vec4 aW,aI; in float aF; uniform mat4 uVP,uB[27]; uniform float uSh,uT,uWind; out vec3 vW,vN,vR,vC; out float vF;
 void main(){ mat4 M=uB[int(aI.x)]*aW.x+uB[int(aI.y)]*aW.y+uB[int(aI.z)]*aW.z+uB[int(aI.w)]*aW.w;
-  vec3 p=(M*vec4(aP,1.)).xyz; vec3 n=normalize(mat3(M)*aN); vec3 comb=mat3(M)*normalize(vec3(-1.,-.55,0.)); comb=normalize(comb-n*dot(comb,n));
+  vec3 p=(M*vec4(aP,1.)).xyz; vec3 n=normalize(mat3(M)*aN); vec3 comb=mat3(M)*aC; comb=normalize(comb-n*dot(comb,n));
   float h=uSh, L=aF; vec3 wind=vec3(.7,0.,.3)*sin(uT*2.3+aP.x*9.+aP.y*7.)*.25*uWind;
   p+=n*L*h*1.05+comb*L*h*h*.75+vec3(0.,-1.,0.)*L*h*h*.35+wind*L*h*h;
   vW=p; vN=n; vR=aP; vC=comb; vF=L; gl_Position=uVP*vec4(p,1.); }`;
 const LB_FS = `#version 300 es
 ${GL_COMUN}${GL_LUZ}
-uniform float uSh,uBlanca,uHerida,uDens; uniform vec3 uK0,uK1,uK2,uOjoP; in vec3 vW,vN,vR,vC; in float vF; out vec4 o;
+uniform float uSh,uBlanca,uHerida,uDens; uniform vec3 uK0,uK1,uK2,uK3,uOjoP; in vec3 vW,vN,vR,vC; in float vF; out vec4 o;
 float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
 float vn3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); float a=mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y); float b=mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+1.),f.x),f.y); return mix(a,b,f.z); }
-/* el color del pelaje según el sitio del cuerpo (en reposo) */
-vec3 manto(vec3 r){ float lado=abs(r.z); float n=vn3(r*14.)*.6+vn3(r*41.)*.4;
-  float silla=smoothstep(.80,.95,r.y+n*.06)*smoothstep(-.62,-.35,r.x)*smoothstep(.42,.12,r.x);
-  float vientre=smoothstep(.80,.68,r.y-lado*.6+n*.05)*step(r.x,.30)+smoothstep(.62,.45,r.y)*.4;
-  float cara=smoothstep(.025,.0,abs(r.y-1.06)-.035+(r.x-.62)*.15)*step(.55,r.x)+smoothstep(.04,.0,lado-.075)*step(.58,r.x)*smoothstep(1.11,1.05,r.y);
-  float garganta=smoothstep(.95,.86,r.y)*step(.25,r.x)*step(r.x,.55)*smoothstep(.10,.0,lado-.02);
-  float cejas=smoothstep(.012,.0,abs(r.y-1.165)-.008)*step(.6,r.x)*step(r.x,.66);
-  float pata=smoothstep(.40,.15,r.y); float cola=smoothstep(-.80,-.86,r.x)*smoothstep(.5,.35,r.y);
-  float oreja=smoothstep(1.2,1.26,r.y)*step(r.x,.52);
-  vec3 c=uK0*(.85+.3*n); c=mix(c,uK1,silla*.85); c=mix(c,uK2,clamp(vientre+cara+garganta,0.,1.)); c=mix(c,uK2*.95,pata*.7); c=mix(c,uK1,cola*.9+oreja*.6+cejas*.5);
-  /* la punta del hocico y los labios son negros también en ella: sin esto el hocico parece cortado a cuchillo */
-  float punta=smoothstep(.045,.028,length((r-vec3(.81,1.05,0.))*vec3(1.,1.25,1.))), labio=smoothstep(.005,.0,abs(r.y-1.02+(r.x-.6)*.06)-.002)*smoothstep(.64,.72,r.x)*step(.03,lado);
-  c=mix(c,vec3(.035,.03,.027),max(punta,labio*.6));
-  /* el borde negro del párpado: sin él, la piel sin pelo alrededor del ojo se lee como un ojo de susto */
-  float rim=smoothstep(.034,.02,length(vec3(r.x,r.y,abs(r.z))-uOjoP)); c=mix(c,vec3(.03,.026,.024),rim*.92);
+/* el color del pelaje según el sitio del cuerpo (en reposo, r) y la altura en el pelo (h: 0 raíz … 1 punta).
+   Lobo gris: pelo agutí (raíz crema, banda clara, punta negra) muy marcado en la silla y la cruz; vientre, pechera,
+   mejillas, labios y garganta crema; frente y caña del hocico más oscuras; orejas leonadas; cola con la punta negra. */
+vec3 manto(vec3 r,float h,float sr){ float lado=abs(r.z); float n=vn3(r*14.)*.6+vn3(r*41.)*.4;
+  float torso=step(-.62,r.x)*step(r.x,.45)*step(.5,r.y);
+  float silla=smoothstep(.83,.97,r.y+n*.06)*smoothstep(-.62,-.32,r.x)*smoothstep(.48,.12,r.x);
+  float cruz=smoothstep(.92,1.02,r.y+n*.04)*step(.12,r.x)*step(r.x,.48);
+  float vientre=torso*smoothstep(.76,.62,r.y-lado*.55+n*.05);
+  float pechera=step(.22,r.x)*step(r.x,.5)*smoothstep(.98,.86,r.y)*smoothstep(.09,.03,lado)*smoothstep(.55,.62,r.y);
+  float pata=smoothstep(.56,.40,r.y+n*.04);
+  float cabeza=step(.42,r.x)*step(.98,r.y);
+  float mejilla=cabeza*smoothstep(.055,.085,lado+n*.01)*smoothstep(1.12,1.07,r.y);
+  float labios=cabeza*step(.58,r.x)*smoothstep(1.052,1.035,r.y+n*.01)*smoothstep(.012,.03,lado);
+  float frente=cabeza*smoothstep(1.11,1.15,r.y)*smoothstep(.07,.03,lado)+cabeza*step(.62,r.x)*smoothstep(1.06,1.085,r.y)*smoothstep(.045,.02,lado)*.7;
+  float ceja=smoothstep(.016,.006,length(vec3(r.x,r.y,lado)-(uOjoP+vec3(-.006,.026,-.004))));
+  float antifaz=smoothstep(.05,.025,length(vec3(r.x,r.y,lado)-uOjoP-vec3(-.01,.006,0.)));
+  float oreja=smoothstep(1.19,1.24,r.y)*step(r.x,.56);
+  float cola=step(r.x,-.52)*step(r.y,.86); float punta=step(r.x,-.80)*smoothstep(.52,.40,r.y+n*.04);
+  /* el tono de base (la raíz y el cuerpo del pelo) */
+  vec3 c=uK0*(.85+.3*n); c=mix(c,mix(uK0,uK1,.55),clamp(silla*.75+cruz*.45+cola*.35,0.,1.));
+  c=mix(c,uK2,clamp(vientre+pechera+mejilla+labios,0.,1.));
+  c=mix(c,mix(uK2,uK3,.45),pata*(1.-vientre)*.85);
+  c=mix(c,uK3*.8,frente*.8); c=mix(c,uK3,oreja*.8); c=mix(c,uK2,ceja*.7);
+  /* agutí: una banda clara a media altura y la punta oscura, sobre todo en la silla, la cruz y la cola */
+  float oscuro=clamp(silla*.95+cruz*.75+cola*.7+torso*.35+frente*.5-vientre-pechera-pata*.8,0.,1.);
+  c=mix(c,mix(uK2,uK3,.3),smoothstep(.35,.55,h)*smoothstep(.85,.6,h)*oscuro*.6);
+  c=mix(c,uK1,smoothstep(.62,.9,h)*step(sr,oscuro*.95+.05)*oscuro);
+  c=mix(c,uK1,clamp(punta*.95+antifaz*.55+oreja*smoothstep(1.30,1.36,r.y)*.7,0.,1.));
+  /* la punta del hocico y los labios negros */
+  float pnt=smoothstep(.2,-.05,length((r-vec3(.866,1.057,0.))/vec3(.024,.021,.027))-1.), labio=smoothstep(.005,.0,abs(r.y-1.02+(r.x-.6)*.06)-.002)*smoothstep(.64,.72,r.x)*step(.03,lado);
+  c=mix(c,vec3(.035,.03,.027),labio*.6);
+  /* la piel rasa junto a la trufa, más oscura: si no, un anillo blanco */
+  float dn=length((r-vec3(.866,1.057,0.))/vec3(.024,.021,.027))-1.; c=mix(c,c*.45+uK1*.15,smoothstep(.55,.05,dn)*(1.-pnt));
+  c=mix(c,vec3(.016,.014,.013)*(.55+.9*vn3(r*1500.)),pnt);
+  /* el borde negro del párpado */
+  float rim=smoothstep(.03,.019,length(vec3(r.x,r.y,lado)-uOjoP)); c=mix(c,vec3(.03,.026,.024),rim*.92);
   if(uBlanca>.5){ float man=uHerida*(smoothstep(.10,.0,length((r-vec3(-.18,.80,.15))*vec3(1.,1.4,1.))-.03+n*.05)+smoothstep(.05,.0,length(r-vec3(.19,.38,.12))-.02+n*.03)*.8);
     c=mix(c,vec3(.32,.06,.04),clamp(man,0.,1.)*.85); }
   return c; }
-void main(){ vec3 n=normalize(vN); vec3 v=normalize(uCP-vW); float h=uSh;
-  if(h>0.){ vec3 q=vR*uDens+vec3(vn3(vR*20.),vn3(vR*20.+7.),vn3(vR*20.+3.))*1.6; vec3 cid=floor(q); vec3 f=fract(q)-.5-(vec3(h31(cid),h31(cid+5.),h31(cid+9.))-.5)*.5; float hl=.45+.55*h31(cid+2.); if(h>hl) discard; if(length(f)>.5*(1.-h/hl)+.05) discard; }
-  vec3 alb=manto(vR); float ao=mix(.32,1.,smoothstep(0.,.9,h)); if(vF<.008) ao=1.;
+void main(){ vec3 n=normalize(vN); vec3 v=normalize(uCP-vW); float h=uSh, hr=0., sr=.5;
+  if(h>0.){
+    /* mechones: las hebras de un mismo mechón se juntan hacia la punta (más en el pelo largo) */
+    float dC=uDens*.2; vec3 cc=floor(vR*dC); vec3 cp=(cc+.5+(vec3(h31(cc),h31(cc+3.),h31(cc+6.))-.5)*.8)/dC;
+    float kc=.7*smoothstep(.008,.04,vF); vec3 r0=cp+(vR-cp)/(1.-kc*h);
+    vec3 q=r0*uDens+vec3(vn3(r0*20.),vn3(r0*20.+7.),vn3(r0*20.+3.))*1.6; vec3 cid=floor(q); vec3 f=fract(q)-.5-(vec3(h31(cid),h31(cid+5.),h31(cid+9.))-.5)*.5;
+    float hl=(.55+.45*h31(cc+1.))*(.72+.28*h31(cid+2.)); if(h>hl) discard; if(length(f)>.5*(1.-h/hl)+.05) discard; hr=h/hl; sr=h31(cid+11.); }
+  vec3 alb=manto(vR,hr,sr)*(.92+.16*sr); float ao=mix(.32,1.,smoothstep(0.,.9,h)); if(vF<.006) ao=1.;
   float nl=dot(n,uSun); vec3 T=vC; vec3 H=normalize(uSun+v); float th=dot(T,H); float kk=sqrt(max(0.,1.-th*th));
   vec3 c=alb*(uSunC*(max(nl,0.)*.65+.15*max(nl+.35,0.))*ao+mix(uGnd,uAmb,n.y*.5+.5)*1.7*ao);
   c+=uSunC*alb*pow(kk,40.)*.25*h; c+=uSunC*(alb*.6+.04)*pow(max(dot(-v,uSun),0.),3.)*h*h*.55*(1.-max(dot(n,v),0.));
@@ -279,19 +314,22 @@ const LB_FSR = `#version 300 es
 ${GL_COMUN}${GL_LUZ}
 uniform float uOjo; uniform vec3 uK0,uIris; in vec3 vW,vN,vL,vC; in float vK; out vec4 o;
 void main(){ vec3 n=normalize(vN); vec3 v=normalize(uCP-vW); vec3 c;
-  if(vK<.5){ vec3 l=normalize(vL); float fw=dot(l,normalize(vec3(.75,.18,.62*sign(vC.z)))); float iris=smoothstep(.55,.62,fw), pupila=smoothstep(.86,.9,fw);
+  if(vK<.5){ vec3 l=normalize(vL); float fw=dot(l,normalize(vec3(.8,.04,.6*sign(vC.z)))); float iris=smoothstep(.40,.47,fw), pupila=smoothstep(.935,.955,fw);
     c=mix(vec3(.10,.06,.035),uIris,iris); c=mix(c,vec3(.005),pupila); c*=.8+.4*vn(vL.xy*900.);
-    float lid=(uOjo*2.-1.)*.0175; if(vL.y>lid) c=uK0*.55; else { c=c*(.25+.6*max(dot(n,uSun),0.))+mix(uGnd,uAmb,.6)*c; c+=uSunC*pow(max(dot(reflect(-v,n),uSun),0.),120.)*.9+cielo(reflect(-v,n))*.08; } }
-  else { c=vec3(.012,.010,.010)*(.7+.6*vn(vL.xz*600.)); c+=uSunC*pow(max(dot(reflect(-v,n),uSun),0.),40.)*.12; c+=mix(uGnd,uAmb,.5)*.02; }
+    /* párpados en almendra: el de arriba baja con uOjo, el de abajo fijo; los dos suben hacia la comisura de atrás */
+    float sube=-vL.x*.45, arriba=mix(-.016,.0085,uOjo)+sube, abajo=-.0085+sube*.6;
+    if(vL.y>arriba||vL.y<abajo) c=vec3(.03,.026,.024); else { c=c*(.25+.6*max(dot(n,uSun),0.))+mix(uGnd,uAmb,.6)*c; c+=uSunC*pow(max(dot(reflect(-v,n),uSun),0.),120.)*.9+cielo(reflect(-v,n))*.08; } }
+  else { float gr=vn(vL.yz*1400.)*.6+vn(vL.yz*600.)*.4; c=vec3(.018,.015,.014)*(.6+.8*gr); c+=uSunC*pow(max(dot(reflect(-v,n),uSun),0.),18.)*.035*gr; c+=mix(uGnd,uAmb,.5)*.03; }
   o=fin(niebla(c,vW)); }`;
 /* paletas: gris (macho) y blanca (ella) */
-const LB_PAL = { gris: { k0: [.19, .185, .175], k1: [.045, .042, .04], k2: [.44, .40, .34], iris: [.75, .48, .12], blanca: 0 }, blanca: { k0: [.86, .85, .82], k1: [.70, .70, .70], k2: [.93, .91, .87], iris: [.50, .40, .20], blanca: 1 } };
+const LB_PAL = { gris: { k0: [.31, .29, .26], k1: [.03, .027, .024], k2: [.60, .575, .52], k3: [.42, .34, .25], iris: [.78, .50, .13], blanca: 0 },
+  blanca: { k0: [.86, .84, .80], k1: [.60, .58, .55], k2: [.94, .92, .88], k3: [.86, .80, .70], iris: [.62, .45, .18], blanca: 1 } };
 function loboDraw(C, U, L) {
   const g = GLX.g, M = loboMalla(), P = glProg('lobo', LB_VS, LB_FS), R = glProg('lobo-ojo', LB_VSR, LB_FSR), pal = LB_PAL[L.pal || 'gris'];
   const B = loboHuesos(L.root, L.J);
-  const mesh = glMesh('lobo', P, { aP: [M.P, 3], aN: [M.N, 3], aW: [M.W, 4], aI: [M.I, 4], aF: [M.FU, 1] }, M.idx);
+  const mesh = glMesh('lobo', P, { aP: [M.P, 3], aN: [M.N, 3], aW: [M.W, 4], aI: [M.I, 4], aF: [M.FU, 1], aC: [M.CO, 3] }, M.idx);
   const pos = m4.p(L.root, [0, .8, 0]), dist = v3.len(v3.sub(pos, C.p)), n = L.n ?? Math.round(clamp(30 - dist * 1.2, 8, 26));
-  const base = { ...U, uB: B, uBlanca: pal.blanca, uHerida: L.herida || 0, uDens: 300, uOjoP: M.OJO, uK0: pal.k0, uK1: pal.k1, uK2: pal.k2 };
+  const base = { ...U, uB: B, uBlanca: pal.blanca, uHerida: L.herida || 0, uDens: 300, uOjoP: M.OJO, uK0: pal.k0, uK1: pal.k1, uK2: pal.k2, uK3: pal.k3 };
   g.useProgram(P.p); const lb = P.loc.uB ?? (P.loc.uB = g.getUniformLocation(P.p, 'uB[0]')); g.uniformMatrix4fv(lb, false, B);
   for (let i = 0; i <= n; i++) { glUseLobo(P, base, i / n); glDraw(mesh); }
   const rmesh = glMesh('lobo-ojos', R, { aP: [M.RP, 3], aN: [M.RN, 3], aK: [M.RK, 4] });
