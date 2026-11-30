@@ -107,9 +107,8 @@ const lbSmin = (a, b, k) => { const h = clamp(.5 + .5 * (b - a) / k); return ler
 function lbSdf(p) { let d = 1e9; for (const q of LB_PRIM) d = lbSmin(d, lbPrimD(q, p), q.k); return d; }
 
 /* ---------- la malla: surface nets sobre una rejilla, pesos de piel y largo del pelo ---------- */
-let LB_MESH = null;
-function loboMalla(cel = .0105) {
-  if (LB_MESH) return LB_MESH;
+/* surface nets: la superficie del campo de distancias como malla de cuadriláteros (en triángulos) */
+function lbRedes(cel) {
   const X0 = -1.0, Y0 = -.02, Z0 = -.31, NX = Math.ceil(1.95 / cel), NY = Math.ceil(1.48 / cel), NZ = Math.ceil(.62 / cel), at = (i, j, k) => (k * (NY + 1) + j) * (NX + 1) + i;
   const F = new Float32Array((NX + 1) * (NY + 1) * (NZ + 1));
   for (let k = 0; k <= NZ; k++) for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) F[at(i, j, k)] = lbSdf([X0 + i * cel, Y0 + j * cel, Z0 + k * cel]);
@@ -131,6 +130,12 @@ function loboMalla(cel = .0105) {
     if (j < NY && (F[at(i, j + 1, k)] < 0) !== f0) quad(VI[cidx(i - 1, j, k - 1)], VI[cidx(i - 1, j, k)], VI[cidx(i, j, k)], VI[cidx(i, j, k - 1)], !f0);
     if (k < NZ && (F[at(i, j, k + 1)] < 0) !== f0) quad(VI[cidx(i - 1, j - 1, k)], VI[cidx(i, j - 1, k)], VI[cidx(i, j, k)], VI[cidx(i - 1, j, k)], !f0);
   }
+  return { pos, idx };
+}
+let LB_MESH = null;
+function loboMalla(cel = .0105) {
+  if (LB_MESH) return LB_MESH;
+  const { pos, idx } = lbRedes(cel);
   const nv = pos.length / 3, N = new Float32Array(nv * 3), W = new Float32Array(nv * 4), I = new Float32Array(nv * 4), FU = new Float32Array(nv), CO = new Float32Array(nv * 3), e = .004;
   /* dónde quedan los ojos y la trufa sobre la piel (las mismas cuentas que las esferas de abajo) */
   const surf = (from, dir) => { let p = from; for (let i = 0; i < 200; i++) { const d = lbSdf(p); if (d > 0) break; p = v3.add(p, v3.mul(dir, .002)); } return p; };
@@ -322,9 +327,10 @@ void main(){ vec3 n=normalize(vN); vec3 v=normalize(uCP-vW); vec3 c;
   else { float gr=vn(vL.yz*1400.)*.6+vn(vL.yz*600.)*.4; c=vec3(.018,.015,.014)*(.6+.8*gr); c+=uSunC*pow(max(dot(reflect(-v,n),uSun),0.),18.)*.035*gr; c+=mix(uGnd,uAmb,.5)*.03; }
   o=fin(niebla(c,vW)); }`;
 /* paletas: gris (macho) y blanca (ella) */
-const LB_PAL = { gris: { k0: [.31, .29, .26], k1: [.03, .027, .024], k2: [.60, .575, .52], k3: [.42, .34, .25], iris: [.78, .50, .13], blanca: 0 },
+const LB_PAL = { gris: { k0: [.25, .235, .21], k1: [.035, .03, .027], k2: [.54, .51, .46], k3: [.38, .30, .22], iris: [.78, .50, .13], blanca: 0 },
   blanca: { k0: [.86, .84, .80], k1: [.60, .58, .55], k2: [.94, .92, .88], k3: [.86, .80, .70], iris: [.62, .45, .18], blanca: 1 } };
 function loboDraw(C, U, L) {
+  if (LB_ESTILO === 'lowpoly') return loboDrawLP(C, U, L);
   const g = GLX.g, M = loboMalla(), P = glProg('lobo', LB_VS, LB_FS), R = glProg('lobo-ojo', LB_VSR, LB_FSR), pal = LB_PAL[L.pal || 'gris'];
   const B = loboHuesos(L.root, L.J);
   const mesh = glMesh('lobo', P, { aP: [M.P, 3], aN: [M.N, 3], aW: [M.W, 4], aI: [M.I, 4], aF: [M.FU, 1], aC: [M.CO, 3] }, M.idx);

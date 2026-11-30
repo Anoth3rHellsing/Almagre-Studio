@@ -4,7 +4,7 @@
 const FILM = {
   DUR: HIS.DUR, CHAPTERS: [[0, 'El bosque'], [19.2, 'Las bayas'], [36, 'La tela'], [50, 'La playa'], [66, 'Ella'], [92, 'La última tarde']],
   fonts: ['italic 400 40px "Playfair Display"', '400 20px "Josefin Sans"'], playLabel: '▶ Ver «La última tarde» (con sonido)',
-  load: [['Tallando al lobo…', () => loboMalla()], ['Sembrando el bosque…', () => { H_CLAROS = hbPrep(); glBosquePrep(7, H_CLAROS); hbArbusto(); hbCabezaPrep(); }], ['Llevando la arena a la orilla…', () => { hpPrep(); hpCabezaPrep(); glPlayaPrep(HP.playa); }]],
+  load: [['Tallando al lobo…', () => LB_ESTILO === 'lowpoly' ? loboMallaLP() : loboMalla()], ['Sembrando el bosque…', () => { H_CLAROS = hbPrep(); glBosquePrep(7, H_CLAROS); hbArbusto(); hbCabezaPrep(); }], ['Llevando la arena a la orilla…', () => { hpPrep(); hpCabezaPrep(); glPlayaPrep(HP.playa); }]],
   draw(t) {
     hDraw(t);
     postFx(t, { tone: t < HIS.T_BOSQUE ? [250, 252, 248] : [255, 246, 236], vig: .42, paper: .07 });
