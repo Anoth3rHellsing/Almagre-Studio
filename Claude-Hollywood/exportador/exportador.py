@@ -175,6 +175,8 @@ class App:
     def fuentes(self):
         f = [('Archivo de películas', os.path.normpath(os.path.join(REPO, '..', 'AlmagreStudios-peliculas', 'peliculas'))),
              ('Carpeta peliculas', os.path.join(RAIZ, 'peliculas'))]
+        casa = os.path.expanduser('~')   # en la app instalada no hay repositorio al lado: las películas suelen estar aquí
+        f += [('Descargas', os.path.join(casa, 'Downloads')), ('Escritorio', os.path.join(casa, 'Desktop')), ('Vídeos', self.ajustes['carpeta'])]
         return f
 
     def ficha(self, ruta, grupo):
