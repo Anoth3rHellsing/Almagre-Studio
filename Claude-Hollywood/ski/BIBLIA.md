@@ -30,7 +30,15 @@ Un mercenario mediocre se pone una máscara maldita que le cura todas las herida
 - **Qué es:** una máscara de las ruinas nórdicas de Hvítmark. Antes de SKI la llevaron otros. Habla dentro de su cabeza (en pantalla, con su propio bocadillo).
 - **Su carácter:** antigua, formal, pedante y literal; no entiende las bromas, y eso es la mitad del humor. Lleva las cuentas: «Antebrazo izquierdo. Se anota.»
 - **Lo que hace:** cura cualquier herida rellenándola de éter, con la forma y la textura de antes.
-- **Lo que quiere:** su objetivo no se sabe en la temporada 1. Hay pistas: los portadores anteriores y la palabra «factura».
+- **Lo que quiere (secreto de la serie):** **armarse un cuerpo humano propio con las partes de SKI que se van cayendo.**
+  - Lo que el éter sustituye no desaparece. Cada costilla, cada dedo y cada trozo de piel que la máscara «cura» queda guardado en las ruinas de Hvítmark, en una cámara que Grímr llama «el almacén».
+  - «Se anota» no es una manía: es un inventario literal.
+  - Con los portadores anteriores lo intentó y no le bastó. Por eso los Huecos son solo cáscaras de éter: les quitó todo lo que era carne.
+  - El miedo de SKI se invierte: no es que la máscara siga andando con su forma, sino que algún día un cuerpo hecho con sus partes ande por ahí con su cara. Y la máscara, por fin, sin necesidad de nadie.
+  - Cómo se dosifica:
+    - En la temporada 1 no se cuenta. Solo se ven pistas: el inventario, que Grímr se interese mucho por qué parte se ha roto, y que en los Huecos falte todo lo blando.
+    - En el capítulo 8, «La factura», la primera petición de Grímr es volver a las ruinas «a dejar un pedido».
+    - La revelación llega cuando a la serie le convenga, como final de temporada.
 
 ## El éter: las reglas (no se rompen)
 1. **Qué es:** maná tan denso que no sirve para la magia normal. Es negro, viscoso y frío, con un reflejo morado.
@@ -38,7 +46,7 @@ Un mercenario mediocre se pone una máscara maldita que le cura todas las herida
 3. **Cómo se ve:** cada parte curada queda con una marca visible de éter; la máscara le da forma, pero no lo esconde del todo. Esas partes no sienten frío ni dolor, y tampoco sienten una caricia.
 4. **Cómo reacciona:** el éter se agita cerca de la magia y se endurece con el frío.
 5. **Qué vale:** en el mercado negro, mucho. Las refinerías de maná lo producen como residuo y lo tiran, y hay quien lo quiere recuperar. SKI es, literalmente, un hombre hecho de basura cara.
-6. **El contador:** cada capítulo termina con el inventario de Grímr, por ejemplo «Éter: 4 %». Es el chiste recurrente y, a la vez, el reloj de la serie.
+6. **El contador:** cada capítulo termina con el inventario de Grímr, por ejemplo «Éter: 4 %». Es una tarjeta al final, nunca en pantalla durante el capítulo. Es el chiste recurrente y, a la vez, el reloj de la serie; cuando se sepa lo del almacén, el inventario dejará de hacer gracia.
 
 ## El mundo
 - **El tono:** fantasía con cañones. Espadas, magia y runas conviven con artillería, pólvora y chimeneas: un mundo en plena industrialización del maná. Eso lo aleja del medieval genérico.
@@ -61,10 +69,10 @@ Un mercenario mediocre se pone una máscara maldita que le cura todas las herida
 2. **«Primer contrato».** SKI intenta trabajar por su cuenta. Oda le redacta su primer contrato: echar a un trol de un puente de peaje. Pierde de forma estrepitosa y aprende que huir también es una técnica. Aparece Brusca.
 3. **«La espada barata».** Compra la peor espada del mercado y la bautiza. Entrena a golpes defendiendo una aldea y gana por accidente, a medias. Grímr anota tres costillas.
 4. **«Precio por kilo».** Hesper Calda llega al pueblo. SKI descubre cuánto vale el éter, y que él está hecho de él. Persecución por una refinería.
-5. **«Los Huecos».** Vuelve a las ruinas para preguntar por la máscara y encuentra a los portadores anteriores. Grímr no quiere hablar de ellos.
+5. **«Los Huecos».** Vuelve a las ruinas para preguntar por la máscara y encuentra a los portadores anteriores, estatuas de éter vacías por dentro. Hay una puerta cerrada al fondo («el almacén», aunque eso aún no se sabe). Grímr no quiere hablar de ellos.
 6. **«Paga doble».** Dos aldeas enfrentadas le contratan a la vez sin saberlo. Es una farsa de enredo, y Oda tiene que deshacer los dos contratos.
 7. **«La Compañía Gris».** Reencuentro con Brann, que le ofrece volver. SKI puede vengarse o proteger a los de la aldea: elige lo segundo, y le cuesta.
-8. **«La factura».** Grímr presenta su primera petición: la máscara necesita algo, y no es éter. Final abierto. «Éter: 19 %.»
+8. **«La factura».** Grímr presenta su primera petición: volver a las ruinas «a dejar un pedido». SKI no sabe qué lleva encima. Final abierto. «Éter: 19 %.»
 
 ## Tono y límites (YouTube, público adulto)
 - **Comedia de aventuras.** Los chistes van primero, la tristeza llega por sorpresa y la acción es clara y con ritmo.
@@ -76,6 +84,7 @@ Un mercenario mediocre se pone una máscara maldita que le cura todas las herida
 
 ## Producción (motor Escenarios)
 - **Personajes:** pixel art a unos 32×48, con contorno, sin suavizado y con más cuadros por animación que Ramiro: reposo, andar, tajo, bloqueo, golpe recibido, huida y el efecto de reparación con éter (el éter cubre la herida y la máscara lo alisa).
+- **Voces:** bleeps de 8 bits, como Ramiro, con un timbre propio para cada personaje (el de Grímr, grave y lento, casi un zumbido de piedra).
 - **Diálogos:** el estándar de bocadillos.
   - SKI: papel de contrato rasgado.
   - Grímr: piedra tallada con runas.
@@ -86,6 +95,5 @@ Un mercenario mediocre se pone una máscara maldita que le cura todas las herida
 
 ## Por decidir
 - La variante del diseño de SKI (ver `diseno/hoja-variantes.png`).
-- ¿Voces con bleeps, como Ramiro, o algo distinto para diferenciar la serie?
-- ¿El contador de éter va al final de cada capítulo o en una esquina, como la vida de un videojuego?
-- Qué quiere Grímr de verdad (no se cuenta en la temporada 1, pero hay que saberlo ya).
+- Decidido: voces con bleeps; contador de éter al final de cada capítulo; Grímr quiere armarse un cuerpo con las partes de SKI.
+- Pendiente: cuándo se revela el almacén (¿final de la temporada 1 o de la 2?), y qué hace SKI cuando lo sepa.
