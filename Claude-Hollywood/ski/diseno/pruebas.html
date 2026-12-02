@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>SKI · pruebas de pixel</title>
+<style>
+  html,body{margin:0;background:#2a2730;color:#e8e2d6;font:14px/1.3 system-ui,sans-serif}
+  canvas{display:block;image-rendering:pixelated}
+</style></head><body>
+<canvas id="hoja"></canvas>
+<canvas id="silu"></canvas>
+<script>
+/* =====================================================================
+   SKI · pruebas de diseño en pixel (cuatro direcciones). Código propio, sin el motor:
+   cuadrícula de caracteres → paleta, contorno K, sin suavizado (mismo sistema que elenco.js).
+   Capas: capa (procedural, ondea con el tiempo) · cuerpo · delante (espada, mano).
+   ?static=1 → hojas quietas para exportar. ?f=1 → segundo cuadro de la capa.
+   ===================================================================== */
+const PXK = [30, 24, 28];
+const ETHER = { E: [18, 12, 30], e: [84, 52, 150], q: [178, 160, 255], u: [44, 30, 82] }; // éter: negro brillante con reflejo violeta
+const gridOf = rows => { const w = Math.max(...rows.map(r => r.length)); return rows.map(r => r.padEnd(w, '.').split('')); };
+const blank = (w, h) => Array.from({ length: h }, () => Array(w).fill('.'));
+
+/* contorno de una capa: todo vacío que toca (4-vecinos) algo pintado se vuelve K */
+function outline(g) {
+  const H = g.length, W = g[0].length, o = g.map(r => r.slice());
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y][x] === '.' &&
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) o[y][x] = 'K';
+  return o;
+}
+function stamp(dst, src, x0, y0) { src.forEach((r, j) => r.forEach((c, i) => { if (c !== '.' && dst[y0 + j] && dst[y0 + j][x0 + i] !== undefined) dst[y0 + j][x0 + i] = c; })); }
+
+/* capa de tela procedural: filas de arriba (top) a abajo (bot); bordes que se abren; pliegues; jirones en el bajo.
+   f (0/1) = cuadro del ciclo: el bajo se va hacia atrás (izquierda) y los jirones cambian. */
+function cape(c, f) {
+  const O = 8, g = blank(c.w + O, c.h), L = c.bot - c.top;
+  for (let y = c.top; y <= c.bot + 6; y++) {
+    const k = Math.max(0, Math.min(1, (y - c.top) / L)), sway = Math.round((f ? c.sway1 : c.sway0) * Math.pow(k, 1.4));
+    const xl = Math.round(c.xl0 + (c.xl1 - c.xl0) * k) - sway, xr = Math.round(c.xr0 + (c.xr1 - c.xr0) * k) - Math.round(sway * 0.5);
+    for (let x = xl; x <= xr; x++) {
+      const t = c.teeth[((x + sway + (f ? c.shift : 0)) % c.teeth.length + c.teeth.length) % c.teeth.length];
+      if (y > c.bot - t + (f ? (x % 2) : 0) || y > c.bot) continue;
+      if (y > c.bot - 1 && t === 0 && y > c.bot) continue;
+      let col = c.cols[0];
+      const fx = ((x - xl + (f ? 2 : 0)) % c.fold + c.fold) % c.fold;
+      if (fx === 0 && k > 0.12) col = c.cols[1]; else if (fx === 1 && k < 0.7) col = c.cols[2];
+      if (x === xl || x === xr) col = c.cols[1];
+      if (y >= c.bot - t - 1 && k > 0.6) col = c.cols[1];
+      if (c.trim && y <= c.top + c.trim.n) col = (x + y) % 3 ? c.trim.c[0] : c.trim.c[1];
+      if (g[y] && x + O >= 0 && x + O < c.w + O) g[y][x + O] = col;
+    }
+  }
+  if (c.patch) for (const [x, y, ch] of c.patch) if (g[y] && g[y][x + O] !== '.') g[y][x + O] = ch;
+  return g;
+}
+
+/* ===================================================================== RAMIRO (referencia de tamaño, copia de elenco.js) */
+const RAMIRO = {
+  pal: { K: PXK, G: [44, 118, 76], g: [30, 82, 56], T: [255, 255, 255], Y: [236, 196, 60], W: [244, 244, 240], B: [130, 72, 52], S: [184, 184, 178], s: [112, 112, 118] },
+  grid: gridOf(['........KKKK......', '.......KGGGgK.....', '......KGGTKGgK....', '......KGGGGGgKYYK.', '......KgGGGGgKYYYK', '.......KWWWWKKKKK.', '..KK...KBBBBBK....', '.KssK.KBBBBBBBK...',
+    'KsssSKSSSSSSSBBK..', 'KssSSSSSSSSSSSBK..', '.KSSSSSSSSSSSSK...', '..KKSSSSSSSSKK....', '....KKKKKKKKK.....']),
+};
+
+/* ===================================================================== VARIANTES */
+const V = {};
+
+/* ---------- A · Máscara rúnica: media máscara de hueso anguloso (mandíbula a la vista), runas grabadas,
+   una grieta cosida con éter (kintsugi negro) que se mete en la cuenca izquierda; un solo ojo encendido. */
+V.A = {
+  titulo: 'A · Máscara rúnica', nota: 'media máscara de hueso, kintsugi de éter, un solo ojo',
+  pal: { K: PXK, ...ETHER, H: [58, 92, 84], h: [36, 60, 58], j: [92, 130, 112], M: [232, 220, 188], m: [180, 164, 132], n: [118, 98, 82],
+    C: [170, 255, 226], c: [60, 190, 170], S: [224, 172, 134], s: [172, 122, 96], d: [110, 60, 56], L: [130, 90, 58], l: [88, 60, 42],
+    I: [170, 178, 188], i: [108, 114, 128], W: [236, 240, 244], Y: [214, 172, 84], y: [150, 112, 54], B: [74, 70, 84], b: [50, 46, 58], O: [98, 66, 46], o: [64, 44, 34] },
+  frente: [
+    { cape: { w: 32, h: 50, top: 21, bot: 41, xl0: 4, xl1: -3, xr0: 21, xr1: 22, sway0: 1, sway1: 5, fold: 5, shift: 2,
+      teeth: [0, 3, 5, 1, 0, 2, 4, 6, 2, 0, 1, 4, 2], cols: ['H', 'h', 'j'] }, x: 2, y: 0 },
+    { x: 4, y: 0, top: true, rows: [
+      'hh',
+      'hHh',
+      '.hHh',
+      '..hHhh',
+      '...hHHh',
+      '....hHjHh',
+      '.....hHjHhhhh',
+      '.....hHHjjjjHHh',
+      '....hHHjjjjjjjHHh',
+      '...hHHjjjjjjjjjHHh',
+      '...hHjjKKKKKKKKKjHh',
+      '..hHHjKMMMMMMMMMKHHh',
+      '..hHjKMnMnMMEMMMMKHh',
+      '..hHjKMMnMMEMMMnMMKh',
+      '..hHjKKKKEMMKKKKMMKh',
+      '..hHhKmEEqKMMKCCKMKh',
+      '..hHhKmuEEKMMKcCKmKh',
+      '..hHhKmmKKmMMMKKmmKh',
+      '..hhhhKKmmmmMmmmKKhh',
+      '..hhhhKSKKKKmKKKSKhh',
+      '..hhhhKSSSSSKSSSSKhh',
+      '..hhhhhKSddSSSSdSKhh',
+      '..hhhhhhKSSddddSKhhh',
+      '..hhhhhhhKKKKKKhhhhh',
+      '.hhHHhhhhhhhhhhhhHHhh',
+      'hhHjjHHhhhhhhhhhhHjjHh',
+      'hHjjHHHHHhhhhhHHHHjjHh',
+      'hHjHHHHhKLIIILLKhHHjHh',
+      'hhhHhhhKLLIWIILLKhhhHh',
+      '.h.hhKKLLLIIiLLLKKhh.h',
+      '...KSKLLlLLiiLLlLKSSK',
+      '...KSKLLlLLLLLLlLKSSK',
+      '...KsKllKKKKKKKllKsSK',
+      '...KKKKYllllYlllKKKK',
+      '.....KLLlLLLLLlLLK',
+      '.....KLLlLLEELLlLK',
+      '.....KllllEeqElllK',
+      '.....KBBBBKEEKBBBK',
+      '.....KBBBbK.KBBBbK',
+      '.....KBBBbK.KBBBbK',
+      '.....KIIiiK.KIIiiK',
+      '.....KBBBbK.KBBBbK',
+      '.....KBBbbK.KBBbbK',
+      '....KOOOooK.KOOOooK',
+      '....KOOOooK.KOOOOooK',
+      '...KOOOOooK.KOOOOOooK',
+      '...KKKKKKKK.KKKKKKKKK'] },
+    { blade: [25, 31, 33, 42, 2], rune: 'C' },
+    { x: 21, y: 26, rows: ['Yy....', '.ll...', '..SS..', '..SSYy', '...yYy'] }],
+};
+V.A.frente.dy = 3;
+
+/* ---------- B · Yelmo fundido: trozo de yelmo vikingo (nasal, anteojeras) soldado a la cara; la capucha rota
+   deja salir la cúpula y un cuerno partido; bufanda de lana que le tapa la boca y ondea. Espada al hombro. */
+V.B = {
+  titulo: 'B · Yelmo fundido', nota: 'nasal y anteojeras, capucha rota, cuerno partido, bufanda',
+  pal: { K: PXK, ...ETHER, H: [146, 62, 44], h: [96, 40, 34], j: [186, 98, 64], I: [150, 156, 166], i: [94, 98, 112], W: [222, 228, 234], Y: [204, 158, 74], y: [140, 100, 48],
+    T: [255, 250, 230], G: [84, 110, 128], g: [54, 74, 92], S: [224, 172, 134], s: [172, 122, 96], L: [110, 80, 56], l: [74, 54, 40], B: [68, 66, 76], b: [46, 44, 52], O: [92, 64, 46], o: [60, 42, 32],
+    N: [238, 230, 210], n: [176, 164, 140] },
+  frente: [
+    { cape: { w: 32, h: 50, top: 20, bot: 40, xl0: 4, xl1: -3, xr0: 20, xr1: 21, sway0: 1, sway1: 5, fold: 5, shift: 1,
+      teeth: [1, 4, 0, 3, 6, 2, 0, 5, 1, 3], cols: ['H', 'h', 'j'] }, x: 2, y: 0 },
+    { x: 0, y: 12, frames: [[
+      '.......GG',
+      '....GGGGg',
+      '..GGGggg.',
+      '.GGgg....',
+      'GGg......',
+      'Gg.......',
+      'g........'], [
+      '......GGG',
+      '.GGGGGGgg',
+      'GGGGggg..',
+      'Ggg......',
+      '.........',
+      '.........',
+      '.........']] },
+    { x: 3, y: 0, rows: [
+      '...........KK',
+      '.........KiIWK....KN',
+      '........KiIIWIK..KNn',
+      '...hh..KiIIIWIIK.KNn',
+      '..hHHhKiIIIIWIIIKNnK',
+      '.hHjHKiIIIIIWIIIINK',
+      '.hHjhKYYYYYYYYYYYYK',
+      'hHjhKiIIKKKiIKKKIiK',
+      'hHjhKIIKKKKKIKKTKIiK',
+      'hHhhKIIKKTKKIKKKKIiK',
+      'hHhhKiIIKKKIIIKKIIiK',
+      'hHhhKEEiIIIiIiIIIiiK',
+      'hhhhKEeqiiiiIiiiiiK',
+      'hhhhKuEKGGGGIGGGGGK',
+      'hhhhKGGGGGGGgGGGGGGK',
+      '.hhhKGgGGGGGGGGGgGGK',
+      '.hhhKGGgggGGGGggGGgK',
+      '.hhhhKgGGGggggGGggK',
+      '..hhhhKKgggggggggK',
+      '.hhHHhhLLKKKKKKKLLh',
+      'hhHHHhhLLLIIIILLLLh',
+      'hHjjHhLLLIIWWIIiLLLh',
+      'hHjHHhKLLIIIIIIiLLKh',
+      'hhhhhKSKLLIiiiiLLKSK',
+      '.KKKKSSKLLLLLLLLLKSSK',
+      '..KSSSKLLLLLLLLLKKSSK',
+      '..KSSKKlllllllllKKSK',
+      '..KKK.KYlllYllllYK',
+      '......KLLlLLLLLlLK',
+      '......KLLlLLLLLlLK',
+      '......KllKllllKllK',
+      '......KBBBbK.KBBbK',
+      '......KBBEEK.KBBbK',
+      '......KBEeqK.KBBbK',
+      '......KBBEuK.KBBbK',
+      '......KBBBbK.KBBbK',
+      '......KBBBbK.KBBbK',
+      '.....KOOOooK.KOOoK',
+      '.....KOOOooK.KOOooK',
+      '....KOOOOooK.KOOOooK',
+      '....KKKKKKKK.KKKKKKK'] },
+    { blade: [20, 17, 33, 4, 2] },
+    { x: 16, y: 18, rows: ['.yYYy', '.YyyY', '..SS.', '.SSl.', '.ll..', 'Yy...'] }],
+};
+
+/* ---------- C · Mercenario: gambesón acolchado, capa corta con cuello de piel, la máscara torcida (se le ve
+   un ojo de verdad, la ceja levantada y la sonrisa), manga rota con el antebrazo de éter. Espada clavada. */
+V.C = {
+  titulo: 'C · Mercenario', nota: 'gambesón, cuello de piel, máscara torcida, brazo de éter',
+  pal: { K: PXK, ...ETHER, F: [204, 186, 158], f: [146, 124, 102], P: [92, 100, 70], p: [62, 70, 48], T: [206, 178, 120], t: [158, 128, 84],
+    M: [220, 212, 196], m: [160, 150, 138], n: [104, 98, 96], R: [196, 64, 52], S: [224, 172, 134], s: [172, 122, 96], d: [110, 60, 56], A: [86, 54, 40], a: [52, 32, 26], Z: [255, 255, 255],
+    I: [170, 178, 188], i: [108, 114, 128], W: [236, 240, 244], Y: [204, 158, 74], y: [140, 100, 48], L: [110, 78, 52], l: [74, 52, 38], B: [84, 74, 70], b: [56, 50, 48], O: [92, 64, 46], o: [60, 42, 32] },
+  quilt: ['T', 't'],
+  frente: [
+    { cape: { w: 32, h: 50, top: 19, bot: 35, xl0: 3, xl1: -2, xr0: 21, xr1: 21, sway0: 1, sway1: 4, fold: 5, shift: 2,
+      teeth: [0, 2, 1, 3, 0, 1, 2, 0, 3, 1], cols: ['P', 'p', 'P'], trim: { n: 0, c: ['F', 'f'] } }, x: 2, y: 0 },
+    { x: 4, y: 1, rows: [
+      '.......aa.aa',
+      '.....aaAAaAAa',
+      '....aAAAAAAAAa',
+      '...aAAAAAAAAAAa',
+      '...aAAAAAAAAAAAa',
+      '..aAAAAKKKAAAaAAa',
+      '..aAAKKMMMKKAaAAa',
+      '..aKKMMRMRMMKKAAAa',
+      '.aKMMMMMRMMMMMKAAa',
+      '.aKMMMMMRMMMMKSAAa',
+      '..KMMKKKMMMMMKSKKa',
+      '..KMKEqKMMMMKSZKZa',
+      '..KmMKKMMMMMKSZKSK',
+      '...KmMMMMMMKSSSSSK',
+      '...KmmMMMMKSddddsK',
+      '....KmmmmKSSSddsK',
+      '.....KKKKSSSSSsK',
+      '.......KKKKKKKK',
+      '...fFFFFFFFFFFFFf',
+      '.fFFfFFFFfFFFFfFFf',
+      'fFfFFFfFFFFFFFfFFFf',
+      'KffKQQQQQQQQQQQKffK',
+      'KQQKQQQQQQQQQQQKQQK',
+      'KQtKQQQQQQQQQQQKQtK',
+      'KStKQQQQQQQQQQQKQtK',
+      'KEEKQQQQQQQQQQQKQtK',
+      'KEqKKYyllYlllllKSSK',
+      'KuEKQQQQQQQQQQQKSSK',
+      'KSSKQQQQQQQQQQQKKK',
+      '.KKKQQQQQKQQQQQK',
+      '...KttttK.KttttK',
+      '...KBBBbK.KBBBbK',
+      '...KBBBbK.KBBBbK',
+      '...KLLllK.KLLllK',
+      '...KBBBbK.KBBBbK',
+      '...KBBBbK.KBBBbK',
+      '..KOOOooK.KOOOooK',
+      '..KOOOooK.KOOOOooK',
+      '.KOOOOooK.KOOOOOooK',
+      '.KKKKKKKK.KKKKKKKKK'] },
+    { blade: [26, 31, 26, 42, 3] },
+    { x: 24, y: 26, rows: ['.Yy.', '.ll.', 'yYYy', '.II.'] },
+    { x: 21, y: 26, rows: ['.SS', 'SSS'] }],
+};
+
+/* ---------- D · Cara de piedra (propuesta): la máscara es una cara de piedra rúnica de viejo vikingo, con cejas,
+   bigote y barba tallados y una banda de runas pintada con almagre. Detrás, un chaval que no se calla: sus ojos
+   de verdad se mueven en los agujeros y el éter le cae como una lágrima. Capucha añil de punta caída;
+   la espada le queda grande y la sujeta con las dos manos. */
+V.D = {
+  titulo: 'D · Cara de piedra', nota: 'cara de piedra con barba tallada, almagre, ojos vivos (propuesta)',
+  pal: { K: PXK, ...ETHER, H: [56, 62, 120], h: [36, 38, 80], j: [88, 98, 160], M: [184, 186, 176], m: [132, 134, 130], n: [88, 90, 94], R: [190, 68, 46],
+    Z: [255, 255, 255], z: [40, 30, 26], L: [140, 106, 70], l: [96, 70, 48], N: [214, 196, 160], v: [160, 140, 110], I: [170, 178, 188], i: [108, 114, 128], W: [236, 240, 244], Y: [204, 158, 74], y: [140, 100, 48],
+    B: [72, 64, 58], b: [48, 42, 40], O: [96, 70, 50], o: [62, 44, 34], S: [224, 172, 134] },
+  frente: [
+    { cape: { w: 32, h: 50, top: 21, bot: 42, xl0: 3, xl1: -3, xr0: 21, xr1: 22, sway0: 1, sway1: 5, fold: 5, shift: 1,
+      teeth: [0, 1, 3, 0, 2, 4, 1, 0, 3, 2], cols: ['H', 'h', 'j'] }, x: 2, y: 0 },
+    { x: 4, y: 0, rows: [
+      '......hhhhh',
+      '....hhHHjjHHhh',
+      '..hhHHjjjjjjHHh',
+      '.hHHhjjjjjjjjHHh',
+      'hHhhHjjjjjjjjjHh',
+      'hHhhHjjjjjjjjjHHh',
+      'hHhHjjKKKKKKKKjHh',
+      'hHhHjKMMMMMMMMMKHh',
+      'hjhHKMRMRRMRRMRMKh',
+      '.hhHKMMMMMMMMMMMKh',
+      '..hHKnnnnMMMnnnnKh',
+      '..hHKnZzKMMKZzKnKh',
+      '..hHKmEKKMmMKKKmKh',
+      '..hhKmEmmMMMmmmmKh',
+      '..hhKmqmmMnMmmmmKh',
+      '..hhKmmMMnnnMMmmKh',
+      '.hhhKmMMMMMMMMMmKhh',
+      '..hhKMMnnKKKnnMMKh',
+      '..hhhKMnMMMMMnMKhh',
+      '..hhhKMnMnMnMnMKhh',
+      '..hHhKmMnMnMnMmKHh',
+      '.hHjHhKmMnMnMmKhHjh',
+      'hHjjHHhKmnMnmKhHHjjh',
+      'hHjHHHhhKmMmKhhHHjHh',
+      'hhhHhhKNNKmKNNNKhhHh',
+      '.hhhhKNNNNKNNNNNKhhh',
+      '..KKNNLLLLLLLLLLNKK',
+      '..KNvKLlLLLLLLlLKvNK',
+      '..KNvKLlLLLLLLlLKvNK',
+      '..KNvKllKKKKKKllKvNK',
+      '...KvKYllllYlllllKvK',
+      '....KKLLlLLLLLlLLKK',
+      '.....KLLlLLLLLlLK',
+      '.....KllllKKllllK',
+      '.....KBBBbK.KBBBbK',
+      '.....KBEEbK.KBBBbK',
+      '.....KEeqEK.KBBBbK',
+      '.....KBEubK.KBBBbK',
+      '.....KBBBbK.KBBBbK',
+      '.....KBBBbK.KBBBbK',
+      '....KOOOooK.KOOOooK',
+      '....KOOOooK.KOOOOooK',
+      '...KOOOOooK.KOOOOOooK',
+      '...KKKKKKKK.KKKKKKKKK'] },
+    { blade: [23, 26, 31, 2, 3] },
+    { x: 19, y: 26, rows: ['YYYYYY', '..yl..', '.SSlS.', '.SSlS.', '..ll..', '..Yy..'] }],
+};
+
+/* ---------- perfiles 3/4 (mirando a la derecha): cuerpo común + cabeza propia de cada variante.
+   El cuerpo se pinta con letras genéricas y cada variante las traduce con su mapa. */
+const PERFIL_CUERPO = [
+  '....KLLIIIK',
+  '...KLLLIWIIK',
+  '..KLLLLIIIiK',
+  '..KLLKKKLLLK',
+  '..KLLKAAKLLK',
+  '..KLLKAaKLLK',
+  '..KllKAaKllK',
+  '..KYlKSSKYlK',
+  '..KLLlKKLLLK',
+  '..KLLEELLlLK',
+  '..KllEqElllK',
+  '..KBBBKBBBbK',
+  '.KBBBKKBBBbK',
+  '.KBBbK.KBBbK',
+  'KBBbK..KIIiK',
+  'KIIiK..KBBbK',
+  'KBBbK..KBBbK',
+  'KBBbK...KBBbK',
+  'KOOoK...KOOOoK',
+  'KOOOoK..KOOOOOK',
+  'KOOOooK.KOOOOOooK',
+  'KKKKKKK.KKKKKKKKK'];
+const cuerpo = (map, x, y) => ({ x, y, rows: PERFIL_CUERPO.map(r => r.replace(/./g, c => map[c] || c)) });
+
+V.A.perfil = [
+  { cape: { w: 32, h: 50, top: 21, bot: 41, xl0: 4, xl1: -4, xr0: 13, xr1: 11, sway0: 2, sway1: 6, fold: 5, shift: 2,
+    teeth: [0, 3, 5, 1, 0, 2, 4, 6, 2, 0, 1, 4, 2], cols: ['H', 'h', 'j'] }, x: 4, y: 0 },
+  cuerpo({ A: 'L', a: 'l' }, 9, 22),
+  { x: 6, y: 0, top: true, rows: [
+    'hh',
+    'hHh',
+    '.hHh',
+    '..hHhh',
+    '..hHjHh',
+    '...hHjHhhh',
+    '...hHHjjjHHh',
+    '..hHHjjjjjjHh',
+    '.hHHjjjjjjjjHh',
+    '.hHjjjjKKKKKKjh',
+    'hHHjjjKMMMMMMMK',
+    'hHjjjKMMnMEMMMMK',
+    'hHjjjKMnMMMEMMMK',
+    'hHjjjKMMKKKKEKMK',
+    'hHhjjKMKCCKMMMMK',
+    'hHhhjKmKcCKMMMMMK',
+    'hHhhhKmmKKmmmmmK',
+    'hhhhhKKmmmmmmKK',
+    'hhhhhhKSSSSSSK',
+    'hhhhhhKSSSddSK',
+    '.hhhhhKSSSSSK',
+    'hhHhhhhKKKKKh',
+    'hHjHhhhhhhhhHh',
+    'hHjHHhhhhhhHHh',
+    '.hhhHhhhhhHHh',
+    '..hhhhh.hhhh'] },
+  { blade: [18, 31, 27, 42, 2], rune: 'C' },
+  { x: 15, y: 28, rows: ['ll.', 'SSY', 'SSy'] }];
+V.A.perfil.dy = 2;
+
+V.B.perfil = [
+  { cape: { w: 32, h: 50, top: 20, bot: 40, xl0: 4, xl1: -4, xr0: 13, xr1: 11, sway0: 2, sway1: 6, fold: 5, shift: 1,
+    teeth: [1, 4, 0, 3, 6, 2, 0, 5, 1, 3], cols: ['H', 'h', 'j'] }, x: 4, y: 0 },
+  { x: -2, y: 12, frames: [['.......GGG', '...GGGGGgg', '.GGGgggg..', 'GGgg......', 'Gg........', 'g.........'], ['..........', 'GGGGGGGGGG', 'GGggggggg.', 'gg........', '..........', '..........']] },
+  cuerpo({ A: 'L', a: 'l' }, 9, 22),
+  { x: 7, y: 0, rows: [
+    '..KN',
+    '..KNnK..KK',
+    '..KNnKKiIWK',
+    'hh.KnKiIIWIK',
+    'hHhKKiIIIIWIK',
+    'hHjKiIIIIIIWIK',
+    'hHjKYYYYYYYYYYK',
+    'hHjKiIIIIKKKIIK',
+    'hHhKiIIIKKTKIIIK',
+    'hHhKiIIIIKKKIIIIK',
+    'hHhKEiIIIIIIiIIK',
+    'hhhKEeiiiiiiiIK',
+    'hhhKuGGGGGGGGGK',
+    'hhhKGGGGGGGGGGGK',
+    'hhhKGgGGGGGGgGK',
+    'hhhhKgggggggggK',
+    '.hhhhKKKKKKKKK',
+    'hhHhhhhhhhhhh',
+    'hHjHhhhhhhhHh',
+    'hHjHHhhhhhHHh',
+    '.hhhHhhhhHHh',
+    '..hhhhh.hhh'] },
+  { blade: [19, 25, 2, 9, 2] },
+  { x: 14, y: 26, rows: ['.yYYy', '.YyyY', '..SS.', '..SS.'] }];
+
+V.C.perfil = [
+  { cape: { w: 32, h: 50, top: 19, bot: 35, xl0: 4, xl1: -3, xr0: 13, xr1: 11, sway0: 2, sway1: 5, fold: 5, shift: 2,
+    teeth: [0, 2, 1, 3, 0, 1, 2, 0, 3, 1], cols: ['P', 'p', 'P'] }, x: 4, y: 0 },
+  cuerpo({ L: 'Q', l: 't', I: 'Q', W: 'T', i: 't', A: 'e', a: 'E', S: 'S' }, 9, 21),
+  { x: 7, y: 1, rows: [
+    '....aaa.a',
+    '..aaAAAaAa',
+    '.aAAAAAAAAa',
+    'aAAAAAAAAAAa',
+    'aAAAAAAAAAAAa',
+    'aAKKKKAAAAaAAa',
+    'aKMMRMKAAAAaAa',
+    'KMMRMMMKAaaSSa',
+    'KMMRMMMKSSSSSSK',
+    'KMKKMMMKSSZKSSK',
+    'KMKEMMKSSSSSSSSK',
+    'KmMMMMKSSSSSSSK',
+    '.KmmMKSSSSddddK',
+    '..KKKSSSSSSSsK',
+    '....KKSSSSSKK',
+    '......KKKKK',
+    '..fFFFFFFFFFf',
+    '.fFFfFFFFfFFFf',
+    'fFfFFFfFFFFfFFf',
+    '.fff.fff.fffff'] },
+  { blade: [19, 30, 29, 42, 3] },
+  { x: 15, y: 27, rows: ['.ll', 'eqY', 'EEy'] }];
+
+V.D.perfil = [
+  { cape: { w: 32, h: 50, top: 21, bot: 42, xl0: 4, xl1: -5, xr0: 13, xr1: 11, sway0: 2, sway1: 6, fold: 5, shift: 1,
+    teeth: [0, 1, 3, 0, 2, 4, 1, 0, 3, 2], cols: ['H', 'h', 'j'] }, x: 4, y: 0 },
+  cuerpo({ I: 'N', W: 'N', i: 'v', A: 'N', a: 'v' }, 9, 22),
+  { x: 6, y: 0, rows: [
+    'hh',
+    'hHh',
+    'hHjh',
+    '.hHjhhhh',
+    '.hHHjjjjHh',
+    'hHHjjjjjjHh',
+    'hHjjjjjjjjHh',
+    'hHjjjKKKKKKKh',
+    'hHjjKMMMMMMMK',
+    'hHjjKMRMRRMRMK',
+    'hHjjKMMMMMMMMK',
+    'hHjjKMnnnnnnnnK',
+    'hHhjKmMKZzKMMMK',
+    'hHhhKmEMMMMMMMMK',
+    'hHhhKmEmmMMMMMMMK',
+    'hhhhKmqmmmMnnMMK',
+    'hhhhKmmMMMMMMMMMK',
+    'hhhhKmmMnKKKnMMK',
+    '.hhhKmMnMnMnMnMK',
+    'hhhhhKMnMnMnMnMK',
+    'hHjhhKmMnMnMnMK',
+    'hHjHhhKMnMnMnKh',
+    '.hhhHhKmMnMKHh',
+    '..hhhhhKMnKhh'] },
+  { blade: [19, 27, 29, 3, 3] },
+  { x: 16, y: 26, rows: ['YYYYYY', '..yl..', '.SSlS.', '..ll..', '..Yy..'] }];
+
+/* espada: hoja de w píxeles (2 o 3) de (x0,y0) a (x1,y1); filo claro W, lomo I/i; rune = runas que brillan en la hoja */
+function blade(b, rune) { const [x0, y0, x1, y1, w] = b, g = blank(40, 50), n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  const steep = Math.abs(y1 - y0) >= Math.abs(x1 - x0);
+  for (let k = 0; k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n);
+    const put = (dx, dy, c) => { if (g[y + dy] && g[y + dy][x + dx] !== undefined) g[y + dy][x + dx] = c; };
+    const core = rune && k > 2 && k < n - 2 && k % 3 === 1 ? rune : 'W';
+    if (steep) { put(0, 0, core); put(1, 0, 'i'); if (w > 2) put(-1, 0, 'I'); } else { put(0, 0, core); put(0, 1, 'i'); if (w > 2) put(0, -1, 'I'); }
+    if (k === n) { put(0, 0, 'I'); put(1, 0, '.'); put(0, 1, steep ? '.' : 'i'); } }
+  return g; }
+/* ---------- composición: capas de atrás a delante, cada una con su contorno */
+function compose(v, f = 0, sil = false, pf = false) {
+  const W = 44, H = 50, OX = 6, out = blank(W, H);
+  const lay = (g, x, y) => { const big = blank(W, H); stamp(big, g, x + OX, y); stamp(out, outline(big), 0, 0); };
+  const view = pf ? v.perfil : v.frente, dv = view.dy || 0;
+  for (const l of view) { const dy = l.top ? 0 : dv;
+    if (l.cape) lay(cape(l.cape, f), l.x - 8, l.y + dy);
+    else if (l.blade) lay(blade(l.blade, l.rune), 0, dy);
+    else lay(gridOf(l.frames ? l.frames[f] : l.rows), l.x, l.y + dy);
+  }
+  if (v.quilt) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (out[y][x] === 'Q') out[y][x] = ((x + y) % 4 === 0 || (x - y + 400) % 4 === 0) ? v.quilt[1] : v.quilt[0];
+  if (sil) for (const r of out) for (let x = 0; x < W; x++) if (r[x] !== '.') r[x] = 'K';
+  return out;
+}
+function paint(ctx, g, pal, x0, y0, s, silCol) {
+  for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) { const c = g[y][x]; if (c === '.') continue;
+    const p = silCol || pal[c]; if (!p) { ctx.fillStyle = '#f0f'; } else ctx.fillStyle = `rgb(${p[0]},${p[1]},${p[2]})`;
+    ctx.fillRect(x0 + x * s, y0 + y * s, s, s); }
+}
+/* pie de cada cuadrícula: la última fila con algo pintado (para alinear todos al suelo) */
+const footOf = g => { for (let y = g.length - 1; y >= 0; y--) if (g[y].some(c => c !== '.')) return y; return 0; };
+
+/* ---------- fondo de bosque bajo la luna (pixel al mismo tamaño que los personajes) */
+function forest(ctx, x0, y0, w, h, s, seed = 1) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  const W = Math.ceil(w / s), H = Math.ceil(h / s);
+  let r = seed * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  for (let y = 0; y < H; y++) { const k = y / H; ctx.fillStyle = `rgb(${Math.round(30 + 40 * k)},${Math.round(34 + 46 * k)},${Math.round(62 + 52 * k)})`; ctx.fillRect(x0, y0 + y * s, w, s); }
+  const mx = Math.round(W * 0.68), my = Math.round(H * 0.22), mr = Math.round(H * 0.13);
+  for (let y = -mr - 6; y <= mr + 6; y++) for (let x = -mr - 6; x <= mr + 6; x++) { const d = Math.hypot(x, y);
+    if (d <= mr) ctx.fillStyle = d > mr - 1.5 ? '#cfd8e6' : (x + y * 2) % 7 === 0 && d < mr * 0.6 ? '#d6dcea' : '#e8ecf2';
+    else if (d <= mr + 5 && (x + y) % 2 === 0) ctx.fillStyle = 'rgba(160,180,220,0.18)'; else continue;
+    ctx.fillRect(x0 + (mx + x) * s, y0 + (my + y) * s, s, s); }
+  const trees = [];
+  for (let i = 0; i < 9; i++) trees.push({ x: Math.floor(rnd() * W), w: 2 + Math.floor(rnd() * 4), far: rnd() < 0.55 });
+  for (const t of trees.sort((a, b) => b.far - a.far)) { ctx.fillStyle = t.far ? '#4a5478' : '#232840';
+    ctx.fillRect(x0 + t.x * s, y0, t.w * s, h);
+    for (let b = 0; b < 4; b++) { const by = Math.floor(rnd() * H * 0.6), dir = rnd() < 0.5 ? -1 : 1, len = 3 + Math.floor(rnd() * 7);
+      for (let k = 0; k < len; k++) ctx.fillRect(x0 + (t.x + (dir > 0 ? t.w : -1) + dir * k) * s, y0 + (by - Math.floor(k / 2)) * s, s, s); } }
+  const gy = H - 6; ctx.fillStyle = '#2a3050'; ctx.fillRect(x0, y0 + gy * s, w, h - gy * s);
+  ctx.fillStyle = '#3a4468'; for (let x = 0; x < W; x++) if ((x * 7 + 3) % 5 < 2) ctx.fillRect(x0 + x * s, y0 + gy * s, s, s);
+  ctx.fillStyle = 'rgba(190,200,235,0.10)'; for (let y = gy - 4; y < gy + 1; y++) ctx.fillRect(x0, y0 + y * s, w, s);
+  ctx.restore();
+}
+
+/* ---------- hoja */
+const Q = new URLSearchParams(location.search), STATIC = Q.has('static');
+const S = 5, SPW = 44, CELLW = 40 * S, ROWH = 50 * S, LAB = 30, GAP = 12;
+const ORDER = ['A', 'B', 'C', 'D'];
+const NEUTRO = '#cdc7bb', NEUTRO2 = '#e9e5dc';
+/* recorta el ancho vacío de una cuadrícula para colocarla centrada en su celda */
+const spanOf = g => { let a = 99, b = -1; for (const r of g) r.forEach((c, x) => { if (c !== '.') { a = Math.min(a, x); b = Math.max(b, x); } }); return [a, b]; };
+function putIn(ctx, g, pal, cx, w, base, s, sil) { const [a, b] = spanOf(g), f = footOf(g); paint(ctx, g, pal, Math.round(cx + (w - (b - a + 1) * s) / 2 - a * s), base - (f + 1) * s, s, sil); }
+function drawSheet(t) {
+  const cols = [['idle · cuadro 1 (+ Ramiro)', 1.55, NEUTRO], ['capa · cuadro 2', 1, NEUTRO], ['perfil 3/4', 1, NEUTRO], ['silueta', 1, NEUTRO2], ['silueta perfil', 1, NEUTRO2], ['bosque de luna', 1, 0], ['bosque · perfil', 1, 0], ['×1   ×2', 0.62, NEUTRO]];
+  const Wd = 20 + cols.reduce((a, c) => a + c[1] * CELLW + GAP, 0), Hd = 96 + ORDER.length * (ROWH + LAB + 14) + 10;
+  const cv = document.getElementById('hoja'); cv.width = Wd; cv.height = Hd; const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#ddd8ce'; ctx.fillRect(0, 0, Wd, Hd);
+  ctx.fillStyle = '#2a2420'; ctx.font = 'bold 24px system-ui'; ctx.fillText('SKI · pruebas de diseño en pixel', 20, 36);
+  ctx.font = '13px system-ui'; ctx.fillStyle = '#5a5048';
+  ctx.fillText('×5 · contorno K, sin suavizado · el éter es negro brillante con reflejo violeta · Ramiro Lagos a la misma escala (18×13)', 20, 58);
+  const fr = STATIC ? (Q.get('f') | 0) : Math.floor(t / 0.32) % 2;
+  ORDER.forEach((k, i) => {
+    const v = V[k], y0 = 82 + i * (ROWH + LAB + 14), base = y0 + LAB + ROWH - 14;
+    ctx.fillStyle = '#2a2420'; ctx.font = 'bold 19px system-ui'; ctx.fillText(v.titulo, 20, y0 + 22);
+    ctx.font = '13px system-ui'; ctx.fillStyle = '#5a5048'; ctx.fillText(v.nota, 230, y0 + 22);
+    let x = 20;
+    const gs = { idle: compose(v, STATIC ? 0 : fr), f1: compose(v, 1), pf: compose(v, STATIC ? 0 : fr, false, true) };
+    cols.forEach(([lab, wf, bg], ci) => {
+      const w = wf * CELLW;
+      if (bg) { ctx.fillStyle = bg; ctx.fillRect(x, y0 + LAB, w, ROWH); } else forest(ctx, x, y0 + LAB, w, ROWH, S, i * 3 + ci);
+      if (i === 0) { ctx.fillStyle = '#5a5048'; ctx.font = 'bold 12px system-ui'; ctx.fillText(lab, x + 2, y0 - 6 + 0 * LAB); }
+      if (ci === 0) { putIn(ctx, gs.idle, v.pal, x, CELLW, base, S); paint(ctx, RAMIRO.grid, RAMIRO.pal, x + w - 18 * S - 8, base - 13 * S, S); }
+      if (ci === 1) putIn(ctx, gs.f1, v.pal, x, w, base, S);
+      if (ci === 2) putIn(ctx, gs.pf, v.pal, x, w, base, S);
+      if (ci === 3) putIn(ctx, compose(v, 0, true), v.pal, x, w, base, S, PXK);
+      if (ci === 4) putIn(ctx, compose(v, 0, true, true), v.pal, x, w, base, S, PXK);
+      if (ci === 5) putIn(ctx, gs.idle, v.pal, x, w, base, S);
+      if (ci === 6) putIn(ctx, gs.pf, v.pal, x, w, base, S);
+      if (ci === 7) { putIn(ctx, gs.idle, v.pal, x + 4, 30, base, 1); paint(ctx, RAMIRO.grid, RAMIRO.pal, x + 34, base - 13, 1); putIn(ctx, gs.idle, v.pal, x + 30, w - 30, base, 2); }
+      x += w + GAP;
+    });
+  });
+}
+function drawSil() {
+  const s = 4, cw = 36 * s, Wd = 40 + ORDER.length * (2 * cw + 30) + 120, Hd = 50 + 50 * s + 150;
+  const cv = document.getElementById('silu'); cv.width = Wd; cv.height = Hd; const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ece8e0'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#2a2420'; ctx.font = 'bold 22px system-ui';
+  ctx.fillText('SKI · siluetas (frente y perfil; ×4, y abajo ×2 y ×1)', 20, 32);
+  ORDER.forEach((k, i) => { const v = V[k], x = 20 + i * (2 * cw + 30), base = 44 + 50 * s;
+    putIn(ctx, compose(v, 0, true), v.pal, x, cw, base, s, PXK); putIn(ctx, compose(v, 1, true, true), v.pal, x + cw + 10, cw, base, s, PXK);
+    putIn(ctx, compose(v, 0, true), v.pal, x + 20, 100, base + 112, 2, PXK); putIn(ctx, compose(v, 0, true, true), v.pal, x + 110, 100, base + 112, 2, PXK);
+    putIn(ctx, compose(v, 0, true), v.pal, x + 220, 44, base + 112, 1, PXK); putIn(ctx, compose(v, 0, true, true), v.pal, x + 262, 44, base + 112, 1, PXK);
+    ctx.font = 'bold 15px system-ui'; ctx.fillStyle = '#2a2420'; ctx.fillText(v.titulo, x + 10, base + 138); });
+  const x = Wd - 110, base = 44 + 50 * s; paint(ctx, RAMIRO.grid, RAMIRO.pal, x, base - 13 * s, s, PXK);
+  ctx.font = '13px system-ui'; ctx.fillText('Ramiro', x + 10, base + 22);
+}
+function drawSolo(k) {
+  const v = V[k], z = +(Q.get('z') || 10), cv = document.getElementById('hoja'), views = [compose(v, 0), compose(v, 1)];
+  if (v.perfil) views.push(compose(v, 0, false, true));
+  cv.width = views.length * 44 * z + 20; cv.height = 52 * z; const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#cfc9bd'; ctx.fillRect(0, 0, cv.width, cv.height);
+  views.forEach((g, i) => paint(ctx, g, v.pal, 10 + i * 44 * z, 0, z));
+}
+function loop(ts) { if (Q.get('solo')) { drawSolo(Q.get('solo')); return; } drawSheet(ts / 1000); if (!STATIC) requestAnimationFrame(loop); }
+drawSil(); loop(0);
+window.__ready = true;
+</script></body></html>
