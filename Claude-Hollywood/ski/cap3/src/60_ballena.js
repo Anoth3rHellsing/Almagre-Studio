@@ -172,6 +172,7 @@ function balMonSK(put_, t, id, x, z, o = {}) {
   const kid = balIdKSK(id, o), A = typeof REP_ANIM_SK !== 'undefined' ? REP_ANIM_SK[kid] : null;
   if (A && typeof monstruoSK === 'function' && typeof ELENCO !== 'undefined' && ELENCO[kid]) {
     const q = { ...o, anim: balElegirSK(A, o.anim) }; if (!o.quien) q.quien = id; delete q.var; if (o.pos === false) q.pos = false;
+    if (typeof rep3SerSK === 'function') { try { return rep3SerSK(put_, t, kid, x, z, q) || { cabeza: [x, 100, z], pies: [x, 0, z] }; } catch (e) { } }
     const f = typeof seresSK === 'function' ? seresSK : monstruoSK; return f(put_, t, kid, x, z, q) || { cabeza: [x, 100, z], pies: [x, 0, z] }; }
   const fn = balFnSK(id + 'SK'); if (fn && id !== 'escarabajo') return fn(put_, t, x, z, { ...o, anim: [].concat(o.anim || 'reposo')[0] }) || { cabeza: [x, 100, z], pies: [x, 0, z] };
   return balMonFbSK(put_, t, id, x, z, o); }
@@ -224,8 +225,8 @@ function balBolaPintaSK() { if (BAL_X_SK.bola) return BAL_X_SK.bola; const n = 6
 /* una rampa tramada (la de E si está) */
 function balRampaSK(R, v, x, y) { if (typeof decRampaSK === 'function') return decRampaSK(R, v, x, y); v = clamp(v) * (R.length - 1); return R[Math.min(R.length - 1, Math.round(v))]; }
 function balBolaSK(put_, t, x, z, o = {}) { const r = o.r ?? 80, y = o.y ?? 0;
-  if (o.rota != null) { const f = balFnSK('bolaRotaSK'); if (f) return f(put_, t, x, z, o); }
-  else { const f = balFnSK('bolaSK'); if (f) return f(put_, t, x, z, o); }
+  /* la de K1 (rep3BolaSK: r en celdas, giro en radianes; rota sí o no) */
+  if (typeof rep3BolaSK === 'function' && typeof REP_CELL_SK !== 'undefined') { try { return rep3BolaSK(put_, t, x, y, z, { r: Math.round(r / REP_CELL_SK), giro: o.giro, rota: o.rota != null && o.rota > .25, semilla: o.semilla ?? Math.round(Math.abs(x)) % 7 }); } catch (e) { } }
   if (z - CAM.z < 15) return;
   put_(o.zs ?? z, () => { const s = PS(z), p = PJ(x, -(y + r), z), R = r * s, c = balBolaPintaSK();
     if (y < 40) balSombraSK(x, z, r * 1.1, .35 * (1 - y / 60));
@@ -932,7 +933,7 @@ function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = bal
     for (const k of [0, 1]) { const vuelve = balSegSK(t, S.A + 6, S.levanta + 2), xe = (k ? 980 : 520) + (1 - vuelve) * 1400, ze = (k ? 1420 : 1330); balMonSK(put_, t, 'escarabajo', xe, ze, { anim: vuelve < 1 ? ['andar', 'rueda'] : 'reposo', var: k, dir: -1, pos: false, luz }); }
     /* la Patrona (ábaco), Aguijón, Pliego y Brusca */
     const hP = t >= S.siete && t < S.sieteE || t >= S.diecisiete && t < S.diecisieteE;
-    balMonSK(put_, t, 'patrona', xP, zP, { anim: t >= T.da && t < T.da + 1.6 ? ['da', 'hablar'] : t >= T.abaco && t < S.diecisieteE ? (hP ? ['hablar', 'abaco'] : ['abaco', 'reposo']) : hP ? 'hablar' : 'reposo', t0: t >= T.da ? T.da : T.abaco, dir: -1, luz });
+    balMonSK(put_, t, 'patrona', xP, zP, { anim: t >= T.da && t < T.da + 1.6 ? ['da', 'hablar'] : t >= T.abaco && t < S.diecisieteE ? (hP ? ['hablar', 'abaco'] : ['abaco', 'reposo']) : hP ? 'hablar' : 'reposo', t0: t >= T.da ? T.da : T.abaco, dir: -1, luz, ...(t >= T.abaco && t < S.diecisieteE ? { lleva: 'abaco', cuentas: Math.min(5, Math.floor((t - T.abaco) * 1.4)) } : {}) });
     if (t >= T.abaco && !balKSK('patrona')) put_(zP - 30, () => balAbacoSK(xP - 40, 60, zP - 30, { cuenta: Math.floor((t - T.abaco) * 3) % 21, k: 1 }));
     const hA = t >= S.amedias && t < S.amediasE || t >= S.leccion4 && t < S.leccion4E || t >= S.yaesta && t < S.yaestaE;
     const anA = t >= T.toque - .2 && t < T.toque + .6 ? ['toque', 'reposo'] : t >= T.asiente && t < T.asiente + .9 ? ['asiente', 'reposo'] : hA ? ['hablar', 'reposo'] : t >= T.vuelve ? ['andar', 'reposo'] : 'reposo';
@@ -1161,7 +1162,7 @@ function balTiemposSK() { const V = balVieTSK(), D = balDenTSK(), M = balMedTSK(
     SKDEN: { golpes: [[r(D.gota), 'agua', .3], [r(D.clava), 'golpe', .6]], tiembla: (D.tiembla || []).map(([a, f, d]) => [r(a), f, d ?? 0]), levanta: r(D.levanta), gota: r(D.gota), eter: { t0: r(D.eter), dur: D.eterDur },
       traga: r(D.traga), resbala: r(D.resbala), llega: r(D.llega), clava: r(D.clava), contrae: r(D.contrae), temblor: r(D.temblor), aaa: r(D.aaa), achis: r(D.achis) },
     SKMED: { golpes: golpes(M.golpes), tiembla: M.tiembla.map(([a, f, d]) => [r(a), f, d ?? 0]), geiser: r(M.geiser), caen: Object.fromEntries(Object.entries(M.cae).map(([k, F]) => [k, [r(F[0]), r(F[1])]])),
-      hunde: r(M.hunde), resoplidos: M.resopla.map(r), levanta: r(M.levanta), alza: r(M.alza), abaco: r(M.abaco), da: r(M.da), toque: r(M.toque), asiente: r(M.asiente), vuelve: r(M.vuelve) },
+      hunde: r(M.hunde), resoplidos: M.resopla.map(r), levanta: r(M.levanta), alza: r(M.alza), abaco: r(M.abaco), da: r(M.da), toque: r(M.toque), asiente: r(M.asiente), /* el tambor de Aguijón: el cuadro 2 de cada gesto (toque .1 s/cuadro con t0 = toque − .2; asiente .14 s/cuadro) */ tambor: { toque: r(M.toque), asiente: r(M.asiente + .28) }, vuelve: r(M.vuelve) },
     SKQUE: { golpes: Q.golpes.map(g => [r(g), 'metal', .35]), clava: r(Q.clava), coge: r(Q.coge), dobla: r(Q.dobla), suspira: r(Q.suspira) },
     SKSAL: { brilla: r(Z.brilla), clac: r(Z.clac), paraMasticar: r(Z.para), cae: r(Z.tunel), almacen: r(Z.almacen), caja: r(Z.caja), cae2: r(Z.cae2), ciudad: r(Z.ciudad) },
     SKFIN: { losa: SKFIN.piedra, eter: SKFIN.eter7, creditos: SKFIN.creditos } }; }
