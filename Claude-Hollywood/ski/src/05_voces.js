@@ -1,0 +1,14 @@
+/* =====================================================================
+   SKI · LAS VOCES DE LA SERIE (ánimos de los bleeps). La velocidad (cps) tiene que coincidir con CPS de cada dialogos.py.
+   Las voces de cada personaje (ELENCO[who].voz: base y onda) las da su ficha (ski.js, 10_reparto.js).
+   ===================================================================== */
+Object.assign(MOODS, Object.fromEntries(Object.entries({
+  grito: { cps: 26, every: 2, pitch: .86, wave: 'square', vol: .06, shake: true, dur: .05 },
+  bajito: { cps: 16, every: 3, pitch: 1.04, wave: 'triangle', vol: .03, dur: .05 },
+  lento: { cps: 13, every: 2, pitch: .94, wave: 'sine', vol: .05, dur: .07 },
+  pensar: { cps: 15, every: 2, pitch: .96, wave: 'triangle', vol: .04, dur: .06 },
+  grimr: { cps: 10, every: 2, pitch: .42, wave: 'sawtooth', vol: .05, dur: .14, glide: .9 },   // piedra: muy grave y lento, casi un zumbido
+  brann: { cps: 17, every: 2, pitch: .7, wave: 'triangle', vol: .055, dur: .08 },
+  pim: { cps: 26, every: 2, pitch: 1.45, wave: 'square', vol: .035, dur: .035, shake: true },
+  coro: { cps: 20, every: 1, pitch: 1.2, wave: 'square', vol: .05, dur: .05 },
+}).filter(([k]) => !MOODS[k])));
