@@ -11,7 +11,8 @@
      skiSK(put, t, x, z, {...luz: D.luz(x, -80, z)});   ← la escena mete a los personajes
      flush(); D.fin();                            ← fin(): luces (LGT/LGF), velos, postFx
    o, en una sola llamada:  trincheraSK(put, t, { ...o, items: (put_, t, D) => {...} })  (hace flush y fin ella sola).
-   Todos devuelven D = { fin(), luz(x, y, z) → {k, col:[r,g,b]} (para iluminar a los personajes), ...sus sitios }.
+   Todos devuelven D = { fin(), luz(x, y, z) → {k (0…1), col:[r,g,b]}, luzSK(x, y, z) → {col, a, modo: 'screen'} | undefined (el formato de
+   o.luz de skiSK y monstruoSK: a = min(.6, k · .55)), ...sus sitios }.
    Opciones comunes: o.nieve (0…1, la nieve que cae; por defecto la de cada sitio), o.actores [[x, z, alto], …] (proyectan
    sombra con la bengala o el sol), o.post (false: sin postFx), o.tono ([r,g,b] del postFx), o.temblor (false: sin temblor).
    Sin estado: todo es función de t. Sin ctx.filter en los cuadros (los desenfoques se hornean en la carga).
@@ -49,21 +50,6 @@ const decSprSK = (c, cmpx, ax = .5) => ({ c, g: c.getContext('2d'), box: [-c.wid
 function decNitSK(f, on = true) { ctx.save(); ctx.imageSmoothingEnabled = !on; f(); ctx.restore(); }
 /* un sprite de pie, nítido */
 function decBillSK(S, x, y, z, o = {}) { if (z - CAM.z < 12) return; ctx.save(); ctx.imageSmoothingEnabled = false; bill(S, x, y, z, o); ctx.restore(); }
-/* un suelo (plano horizontal y, de x0 a x1 y de z0 a z1) por filas de pantalla: en un plano así cada fila tiene una sola z, así que basta un
-   drawImage por banda de 2 px (una fila de la textura estirada a lo ancho), sin recortes ni transformaciones. Mismo mapeo que hplane
-   (u a lo largo de x; v desde el fondo, z1, arriba de la imagen). Exacto y unas cinco veces más barato en CPU. o.a: alfa */
-function decSueloSK(T, x0, x1, z0, z1, y, o = {}) {
-  const dy = y - CAM.y; if (Math.abs(dy) < .5) return; const zn = Math.max(z0, CAM.z + 12); if (zn >= z1) return;
-  const K = FOC * CAM.zoom, Yf = CAM.ty + dy * K / (z1 - CAM.z), Yn = CAM.ty + dy * K / (zn - CAM.z), lo = Math.max(Math.min(Yf, Yn), -502), hi = Math.min(Math.max(Yf, Yn), 502); if (hi <= lo) return;
-  const iw = T.c.width, ih = T.c.height, bh = 2 / U, zOf = Y => CAM.z + dy * K / (Y - CAM.ty), L = z1 - z0, XL = -SW / 2 - 2, XR = SW / 2 + 2;
-  ctx.save(); if (o.a !== undefined) ctx.globalAlpha = o.a;
-  for (let Y = lo; Y < hi; Y += bh) { const Y2 = Math.min(hi, Y + bh), zA = clamp(zOf(Y), zn, z1), zB = clamp(zOf(Y2), zn, z1), zm = (zA + zB) / 2, s = K / (zm - CAM.z);
-    const xa = CAM.tx + (x0 - CAM.x) * s, xb = CAM.tx + (x1 - CAM.x) * s, X0 = Math.max(xa, XL), X1 = Math.min(xb, XR); if (X1 <= X0) continue;
-    const u0 = (CAM.x + (X0 - CAM.tx) / s - x0) / (x1 - x0), u1 = (CAM.x + (X1 - CAM.tx) / s - x0) / (x1 - x0), vA = (z1 - Math.max(zA, zB)) / L * ih, vB = (z1 - Math.min(zA, zB)) / L * ih;
-    const sh = Math.max(.5, vB - vA), sw = Math.max(.5, (u1 - u0) * iw); ctx.imageSmoothingEnabled = sh > (Y2 - Y) * U * 1.5 || sw > (X1 - X0) * U * 1.5;
-    ctx.drawImage(T.c, Math.max(0, u0 * iw), Math.min(ih - .5, vA), Math.min(sw, iw - u0 * iw), Math.min(sh, ih - vA), X0, Y, X1 - X0, Y2 - Y + .5 / U); }
-  ctx.restore();
-}
 /* un polígono 3D relleno */
 function decPolySK(pts, col) { const P = poly3(pts); if (P) { ctx.fillStyle = col; ctx.fill(P); } return P; }
 /* el horizonte en px de pantalla y un punto del mundo en px */
@@ -131,7 +117,7 @@ function decCieloSK(t, o = {}) {
   if (o.resplandor) for (const R_ of [].concat(o.resplandor)) { const x = W * R_.x + par * 3, rr = H * (R_.r ?? .5), g = ctx.createRadialGradient(x, hy, 0, x, hy, rr); g.addColorStop(0, cssc(R_.col || AMBAR_SK, (R_.a ?? .35) * (.9 + .1 * Math.sin(t * 2.3 + x)))); g.addColorStop(1, cssc(R_.col || AMBAR_SK, 0));
     ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(x - rr, hy - rr, rr * 2, rr); ctx.globalCompositeOperation = 'source-over'; }
   /* nubes que pasan, dos capas */
-  const nk = o.nubes ?? .8; if (nk > .01) for (const [ly, sp, sc, a] of [[.42, 3, 1.4, .45], [.24, 6, 2.1, .6]]) { const img = al > .5 ? C.nubesA : C.nubesN, w = W * sc, h = w * img.height / img.width, y = hy - H * ly - h / 2, x0 = ((-(t * sp * H / 720) + par * 4) % w + w) % w - w;
+  const nk = o.nubes ?? .8; if (nk > .01) for (const [ly, sp, sc, a] of (nk > .75 ? [[.42, 3, 1.4, .45], [.24, 6, 2.1, .6]] : [[.3, 4, 1.8, .6]])) { const img = al > .5 ? C.nubesA : C.nubesN, w = W * sc, h = w * img.height / img.width, y = hy - H * ly - h / 2, x0 = ((-(t * sp * H / 720) + par * 4) % w + w) % w - w;
     ctx.globalAlpha = a * nk; for (let x = x0; x < W; x += w) ctx.drawImage(img, x, y, w, h); ctx.globalAlpha = 1; }
   ctx.restore(); T0();
 }
@@ -279,23 +265,23 @@ function decBolaSK(age, seed) {
   g.putImageData(im, 0, 0); return DEC_BOLA_SK;
 }
 function decExplosionSK(put_, t, e, o = {}) {
-  const [te, x, z] = e, a = t - te; if (a < -.05 || a > 14 || z - CAM.z < 40) return; const sd = te * 13.7 + x * .01;
+  const [te, x, z] = e, a = t - te; if (a < -.05 || a > 9 || z - CAM.z < 40) return; const sd = te * 13.7 + x * .01, tam = PS(z) * U * 160, nP = Math.round(clamp(tam / 60, .25, 1) * 120), nN = tam < 40 ? 4 : 8;   /* lejos, menos piezas */
   /* el fogonazo: luz que lo baña todo un instante */
   if (a >= 0 && a < .9) { const p = PJ(x, -80, z), s = PS(z), k = Math.exp(-a * 5); LGT(p[0], p[1], 1600 * s, '255,200,130', .9 * k); LGF(p[0], p[1], 500 * s, '255,240,210', .8 * k);
     if (a < .12) put_(-1e6 + 1, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(255,236,210,${.35 * (1 - a / .12) * (o.flash ?? 1)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }); }
   /* tierra y nieve: terrones (caen rápido) y polvo de nieve (frena y flota) */
   put_(z - 2, () => {
     if (a < 0) return; ctx.save();
-    for (let i = 0; i < 120; i++) { const h = q => hsh(i + sd, q), clod = h(1) < .35, ang = (h(2) - .5) * 1.3, v = (clod ? 800 : 1000) + h(3) * 1100, vx = Math.sin(ang) * v * .6, vy = -Math.cos(ang) * v, vz = (h(4) - .5) * 400;
+    for (let i = 0; i < nP; i++) { const h = q => hsh(i + sd, q), clod = h(1) < .35, ang = (h(2) - .5) * 1.3, v = (clod ? 800 : 1000) + h(3) * 1100, vx = Math.sin(ang) * v * .6, vy = -Math.cos(ang) * v, vz = (h(4) - .5) * 400;
       let px, py, pz; if (clod) { const tt = Math.min(a, 3); px = x + vx * tt; py = Math.min(0, vy * tt + 490 * tt * tt); pz = z + vz * tt; if (a > 4) continue; }
       else { const kk = 3 + h(5) * 2, ee = (1 - Math.exp(-kk * a)) / kk; px = x + vx * ee + Math.sin(a * .7 + i) * 30 * a; py = Math.min(-4, vy * ee + a * a * 18 + a * 30); pz = z + vz * ee; }
       if (pz - CAM.z < 20) continue; const p = PJ(px, py, pz), s = PS(pz), r = Math.max(1 / U, (clod ? 6 + h(6) * 6 : 4 + h(6) * 5) * s), al = clod ? 1 : clamp(1 - a / (4 + h(7) * 5));
       if (al <= .02) continue; ctx.fillStyle = clod ? cssc(h(8) < .5 ? [34, 30, 36] : [70, 62, 66]) : cssc(mixc([200, 214, 240], [255, 220, 180], clamp(1 - a * 2)), al); ctx.fillRect(p[0] - r / 2, p[1] - r / 2, r, r); }
     /* la nube de polvo de nieve que sube, se abre y se queda flotando */
     const img = decTintadoSK([206, 216, 236]), sm_ = decTintadoSK([60, 58, 66]);
-    for (let i = 0; i < 14; i++) { const h = q => hsh(i + sd, q + 40), kk = 1.6 + h(1), ee = (1 - Math.exp(-kk * a)) / kk, px = x + (h(2) - .5) * 520 * ee + a * 14, py = -(160 + h(3) * 420) * ee * 2 + a * a * 6, r = (80 + h(4) * 110) * (.5 + ee * 1.7), p = PJ(px, Math.min(-r * .3, py), z + (h(5) - .5) * 120), s = PS(z), rr = r * s;
-      ctx.globalAlpha = .75 * clamp(1 - a / 10) * clamp(a * 6); ctx.drawImage(img, p[0] - rr, p[1] - rr, rr * 2, rr * 2);
-      if (i < 5) { ctx.globalAlpha = .45 * clamp(1 - a / 12) * clamp((a - .2) * 3); const q = PJ(px * .9 + x * .1 + a * 18, py - a * 40, z), r2 = rr * (1 + a * .15); ctx.drawImage(sm_, q[0] - r2, q[1] - r2, r2 * 2, r2 * 2); } }
+    for (let i = 0; i < nN; i++) { const h = q => hsh(i + sd, q + 40), kk = 1.6 + h(1), ee = (1 - Math.exp(-kk * a)) / kk, px = x + (h(2) - .5) * 520 * ee + a * 14, py = -(160 + h(3) * 420) * ee * 2 + a * a * 6, r = (100 + h(4) * 120) * (.5 + ee * 1.5), p = PJ(px, Math.min(-r * .3, py), z + (h(5) - .5) * 120), s = PS(z), rr = Math.min(r * s, 420);
+      ctx.globalAlpha = .75 * clamp(1 - a / 8) * clamp(a * 6); ctx.drawImage(img, p[0] - rr, p[1] - rr, rr * 2, rr * 2);
+      if (i < 3) { ctx.globalAlpha = .45 * clamp(1 - a / 9) * clamp((a - .2) * 3); const q = PJ(px * .9 + x * .1 + a * 18, py - a * 40, z), r2 = rr * (1 + a * .15); ctx.drawImage(sm_, q[0] - r2, q[1] - r2, r2 * 2, r2 * 2); } }
     ctx.globalAlpha = 1;
     /* la bola de fuego */
     if (a < .8) { const b = decBolaSK(a, sd), s = PS(z), R = (150 + a * 320) * s, p = PJ(x, -R / s * .62, z); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = clamp(1 - (a - .55) * 4); ctx.drawImage(b, p[0] - R, p[1] - R, R * 2, R * 2); }
@@ -313,12 +299,18 @@ function decCierreSK(o, def) {
   let hecho = false;
   return (o2 = {}) => { if (hecho) return; hecho = true; const q = { ...def, ...o, ...o2 };
     if (q.antesLuz) q.antesLuz();
-    lightsComp(0); lightsComp(1);
+    /* las dos capas de luz en una sola pasada a pantalla completa: LGF se suma (screen) a LGT a media resolución y se compone una vez
+       (screen es asociativo: el resultado es el mismo; en CPU ahorra ~4 ms) */
+    if (LUSE[1] && LCA && LCB) { lca.save(); lca.setTransform(1, 0, 0, 1, 0, 0); lca.globalCompositeOperation = 'screen'; lca.globalAlpha = 1; lca.drawImage(LCB, 0, 0); lca.restore(); LUSE[0] = LDIRTY[0] = 1; LUSE[1] = 0; }
+    lightsComp(0);
     if (q.despues) q.despues();
     if (q.post !== false) postFx(T, { tone: q.tono || def.tono, vig: q.vig ?? .72, paper: .03 }); };
 }
 /* corre el decorado completo si la escena pasa o.items */
-function decConItemsSK(D, put_, t, o) { if (!o.items) return D; o.items(put_, t, D); flush(); D.fin(); return D; }
+function decConItemsSK(D, put_, t, o) {
+  /* la luz en el formato de skiSK / monstruoSK (K): {col, a, modo} */
+  if (D.luz && !D.luzSK) D.luzSK = (x, y, z) => { const L = D.luz(x, y ?? -80, z); return L && L.k > .02 ? { col: L.col, a: Math.min(.6, L.k * .55), modo: 'screen' } : undefined; };
+  if (!o.items) return D; o.items(put_, t, D); flush(); D.fin(); return D; }
 
 /* =====================================================================
    1 · LA TRINCHERA (trincheraSK): trinchera nevada de noche, con sacos terreros, tablones, faroles y alambre. Al fondo, la
@@ -462,9 +454,9 @@ function trincheraSK(put_, t, o = {}) {
   if (L) { const p = toPx(PJ(L.x, L.y, L.z)), R_ = H * 1.3; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R_);
     g.addColorStop(0, `rgba(210,222,255,${.55 * Math.min(1, Lk)})`); g.addColorStop(.25, `rgba(150,170,230,${.3 * Math.min(1, Lk)})`); g.addColorStop(1, 'rgba(120,140,210,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   /* el campo de fuera, solo si la cámara asoma por encima del parapeto */
-  if (CAM.y < Q.CAMPO - 10) { const C = D_.campo; decSueloSK(C, C.x0, C.x1, C.z0, C.z1, Q.CAMPO); if (L) decCharcoSK(L.x, Q.CAMPO, L.z, 2600, [200, 214, 255], .35 * Lk); }
+  if (CAM.y < Q.CAMPO - 10) { const C = D_.campo; hplane(C, C.x0, C.x1, C.z0, C.z1, Q.CAMPO); if (L) decCharcoSK(L.x, Q.CAMPO, L.z, 2600, [200, 214, 255], .35 * Lk); }
   /* el suelo de la trinchera (nítido) */
-  decSueloSK(D_.suelo, Q.X0, Q.X1, Q.Z0, ZM, 0);
+  decNitSK(() => hplane(D_.suelo, Q.X0, Q.X1, Q.Z0, ZM, 0));
   /* lo que pinta la luz en el suelo: charcos de los faroles y del brasero; la bengala por encima del parapeto y las sombras */
   Q.FAROLES.forEach((x, i) => { const k = far(i) * parpadeo(t, i + 3, 'vela'); decCharcoSK(x, 0, 560, 230, [255, 170, 80], .3 * k); });
   if (o.brasero !== false) decCharcoSK(Q.BRASERO[0], 0, Q.BRASERO[1], 340, [255, 150, 60], .3 * (.9 + .1 * Math.sin(t * 13)));
@@ -550,9 +542,10 @@ function decRestosPaintSK() {
     g.strokeStyle = cssc(K); g.lineWidth = 2; g.beginPath(); g.arc(70, 12, 11, 0, TAU); g.stroke(); g.strokeStyle = cssc(MA2); g.lineWidth = 1; g.beginPath(); g.arc(70, 12, 10, 0, TAU); g.stroke();
     for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .3; g.beginPath(); g.moveTo(70, 12); g.lineTo(70 + Math.cos(a) * 10, 12 + Math.sin(a) * 10); g.stroke(); } F(68, 10, 4, 4, K);
     g.strokeStyle = cssc(K); g.lineWidth = 2; g.beginPath(); g.arc(24, 44, 11, PI * 1.05, PI * 1.95); g.stroke();       /* la otra rueda, medio enterrada */
-    g.fillStyle = cssc(NS); g.beginPath(); g.ellipse(46, 52, 48, 9, 0, PI, TAU); g.fill(); for (let x = 6; x < 86; x += 3) F(x, 52 - Math.sqrt(Math.max(0, 1 - ((x - 46) / 48) ** 2)) * 9 - (Math.sin(x * .3) + 1), 3, 2, N);   /* la nieve amontonada */
+    /* (la nieve amontonada va aparte, en R.canonNieve: así el cañón se puede levantar sin llevársela) */
     F(-2 + 30, 7, 38, 2, N); F(4, 25, 22, 2, N); });
   /* la rueda rota medio enterrada, el casco, la caja reventada, el tocón quemado, la espada clavada, el carro destrozado */
+  R.canonNieve = decPiezaSK(92, 12, (g, w, h, F) => { g.fillStyle = cssc(NS); g.beginPath(); g.ellipse(46, 12, 48, 9, 0, PI, TAU); g.fill(); for (let x = 6; x < 86; x += 3) F(x, 12 - Math.sqrt(Math.max(0, 1 - ((x - 46) / 48) ** 2)) * 9 - (Math.sin(x * .3) + 1), 3, 2, N); });
   R.rueda = decPiezaSK(34, 22, (g, w, h, F) => { g.strokeStyle = cssc(MA); g.lineWidth = 3; g.beginPath(); g.arc(17, 20, 14, PI, TAU * .93); g.stroke(); g.lineWidth = 1.5; for (let i = 0; i < 4; i++) { const a = PI + i / 4 * PI + .3; g.beginPath(); g.moveTo(17, 20); g.lineTo(17 + Math.cos(a) * 13, 20 + Math.sin(a) * 13); g.stroke(); } F(0, 19, 34, 3, NS); F(2, 18, 30, 1, N); });
   R.casco = decPiezaSK(14, 8, (g, w, h, F) => { F(2, 2, 10, 4, HI); F(1, 5, 12, 2, K); F(3, 1, 8, 1, HI2); F(0, 7, 14, 1, NS); F(4, 1, 5, 1, N); });
   R.caja = decPiezaSK(30, 18, (g, w, h, F) => { F(2, 6, 22, 12, MA); F(2, 6, 22, 2, MA2); F(13, 4, 3, 14, K); F(24, 9, 5, 9, [40, 32, 32]); F(4, 9, 6, 2, [150, 130, 90]); F(0, 16, 30, 2, NS); F(2, 5, 12, 1, N); g.save(); g.translate(26, 8); g.rotate(.6); F(0, 0, 10, 2, MA); g.restore(); });
@@ -573,7 +566,7 @@ function decRestosPaintSK() {
    Alambradas en z 1700 (dos tramos, con un paso en x −500…500), 2900 y 4300. El cañón volcado en o.canon [x, z] (por defecto [262, 1250]):
    Pim, atrapado debajo, en (x − 22, z + 8) (detrás del tubo). El puesto de los Escarcheros en (900, 5200); el carro que arde en (−1600, 3600).
    o: { explosiones: [[t, x, z(, fuerza)], …] (fogonazo, bola, nieve y tierra que suben y caen, humo, la mancha quemada y el temblor),
-        bengala (t0 | {t, x, z}), alba (0…1: amanecer), canon ([x, z] | false), nieve (.55), humo (1), actores, items, temblor, post, tono }
+        bengala (t0 | {t, x, z}), alba (0…1: amanecer), canon ([x, z] | false), canonAlza (0…1: SKI levanta el extremo de la rueda; tiembla y suelta nieve), nieve (.55), humo (1), actores, items, temblor, post, tono }
    ===================================================================== */
 const NADIE_SK = { X0: -6000, X1: 6000, ZN: [-1500, 3200], ZF: [3200, 16000], GENTE: [600, 1300], CANON: [262, 1250], PUESTO: [900, 5200], FUEGO: [-1600, 3600],
   ALAMBRADAS: [[1700, -2800, -500], [1700, 500, 2900], [2900, -2000, 1700], [4300, -3600, 3400]],
@@ -610,7 +603,7 @@ function decAlambradaSK(z, xa, xb, t, seed) {
 }
 /* niebla y humo bajos que derivan sobre el campo (bocanadas grandes, horneadas) */
 function decBancosHumoSK(put_, t, k, col) { if (k < .01) return; const img = decTintadoSK(col);
-  for (let i = 0; i < 9; i++) { const h = q => hsh(i, q + 70), z = 900 + h(1) * 5200, span = 9000, x = ((h(2) * span + t * (14 + h(3) * 20)) % span) - span / 2, r = 380 + h(4) * 500, y = -r * .25;
+  for (let i = 0; i < 6; i++) { const h = q => hsh(i, q + 70), z = 900 + h(1) * 5200, span = 9000, x = ((h(2) * span + t * (14 + h(3) * 20)) % span) - span / 2, r = 380 + h(4) * 500, y = -r * .25;
     put_(z + 1, () => { if (z - CAM.z < 60) return; const p = PJ(x, y, z), s = PS(z), rr = r * s; if (p[0] + rr * 1.6 < -SW / 2 || p[0] - rr * 1.6 > SW / 2) return; ctx.globalAlpha = .22 * k * (.7 + .3 * Math.sin(t * .2 + i)); ctx.drawImage(img, p[0] - rr * 1.6, p[1] - rr * .5, rr * 3.2, rr); ctx.globalAlpha = 1; }); } }
 
 function tierraNadieSK(put_, t, o = {}) {
@@ -625,8 +618,9 @@ function tierraNadieSK(put_, t, o = {}) {
   if (L) { const p = toPx(PJ(L.x, L.y, L.z)), R_ = H * 1.4; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R_); g.addColorStop(0, `rgba(210,222,255,${.5 * Math.min(1, Lk)})`); g.addColorStop(.3, `rgba(150,170,230,${.22 * Math.min(1, Lk)})`); g.addColorStop(1, 'rgba(120,140,210,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   /* el suelo: lejos (suave) y cerca (nítido); al alba se funde con su versión rosada */
   const lj = Dn.lej, cc = Dn.cerc;
-  if (al < 1) decSueloSK(Dn.lejos, lj[0], lj[1], lj[2], lj[3], 0); if (al > 0) decSueloSK(Dn.lejosA, lj[0], lj[1], lj[2], lj[3], 0, { a: al < 1 ? al : undefined });
-  if (al < 1) decSueloSK(Dn.cerca, cc[0], cc[1], cc[2], cc[3], 0); if (al > 0) decSueloSK(Dn.cercaA, cc[0], cc[1], cc[2], cc[3], 0, { a: al < 1 ? al : undefined });
+  if (CAM.z < cc[2] + 60) hplane(Dn.lejos, lj[0], lj[1], CAM.z - 200, cc[2] + 2, 0);   /* la cámara muy atrás: más nieve hasta sus pies */
+  if (al < 1) hplane(Dn.lejos, lj[0], lj[1], lj[2], lj[3], 0); if (al > 0) hplane(Dn.lejosA, lj[0], lj[1], lj[2], lj[3], 0, al < 1 ? { a: al } : {});
+  decNitSK(() => { if (al < 1) hplane(Dn.cerca, cc[0], cc[1], cc[2], cc[3], 0); if (al > 0) hplane(Dn.cercaA, cc[0], cc[1], cc[2], cc[3], 0, al < 1 ? { a: al } : {}); });
   /* las manchas quemadas de las explosiones, la luz de la bengala en el suelo y sus sombras */
   for (const e of EX) decQuemadoSK(t, e);
   if (L) { decCharcoSK(L.x, 0, L.z, 2400, [190, 206, 255], .55 * Math.min(1, Lk));
@@ -641,7 +635,14 @@ function tierraNadieSK(put_, t, o = {}) {
   put_(Q.PUESTO[1], () => { decBillSK(RS.puesto, Q.PUESTO[0], 4, Q.PUESTO[1]); const p = PJ(Q.PUESTO[0] + 8, -150, Q.PUESTO[1]); LGT(p[0], p[1], 400 * PS(Q.PUESTO[1]), '90,170,255', .5 * (.85 + .15 * Math.sin(t * 3))); });
   put_(Q.FUEGO[1], () => { const [x, z] = Q.FUEGO; decBillSK(RS.carro, x, 4, z); decFuegoSK(t, x - 20, -40, z - 2, 90, 120, { r: 700 }); decFuegoSK(t + .37, x + 50, -30, z - 3, 60, 80, { r: 400, seed: 3 }); decChispasSK(t, x, -120, z - 4, { n: 14, h: 260, wx: 60 }); });
   put_(Q.FUEGO[1] + 2, () => decHumoSK(t, Q.FUEGO[0] + 10, -160, Q.FUEGO[1] + 2, { n: 12, per: 8, h: 1600, r: 420, r0: 60, wx: 700, a: .55, col: [44, 44, 54] }));
-  if (canon) put_(canon[1] - 6, () => { sombraContacto(canon[0] - 110, canon[0] + 110, canon[1] - 30, canon[1] + 30, { a: .45 }); decBillSK(RS.canon, canon[0], 4, canon[1] - 6); });
+  if (canon) { const alza = clamp(o.canonAlza ?? 0), mueve = alza > .001 && alza < .999, jit = mueve ? 1 : 0;
+    put_(canon[1] - 6, () => { sombraContacto(canon[0] - 110, canon[0] + 110, canon[1] - 30, canon[1] + 30, { a: .45 * (1 - alza * .4) });
+      /* o.canonAlza 0…1: SKI levanta el extremo de la rueda (gira sobre el pie izquierdo), con su temblor */
+      const rot = -alza * .42 + jit * Math.sin(t * 41) * .012, dx = jit * Math.sin(t * 53) * 1.5;
+      decBillSK(RS.canon, canon[0] + dx, 4 - 8 * 2.6 + 8 - alza * 6, canon[1] - 6, alza > 0 ? { rot, px: -100, py: 0 } : {}); decBillSK(RS.canonNieve, canon[0], 3, canon[1] - 7);
+      /* la nieve que se le cae de encima mientras sube */
+      if (mueve) { const s = PS(canon[1]); for (let i = 0; i < 16; i++) { const per = .7 + hsh(i, 1) * .4, u = ((t + hsh(i, 2) * per) % per) / per, fx = lerp(-90, 110, hsh(i, 3)), ang = rot, x0 = canon[0] - 108 + (fx + 108) * Math.cos(ang), y0 = -60 - 30 * hsh(i, 4) + (fx + 108) * Math.sin(ang) * 1;
+        const p = PJ(x0 + u * 14 * (hsh(i, 5) - .5), Math.min(0, y0 + 490 * u * u * .5), canon[1] - 10), sz = Math.max(1 / U, (3 + hsh(i, 6) * 5) * s); ctx.fillStyle = cssc(PAL_SK.nieve[4 + (i % 2)], 1 - u * .5); ctx.fillRect(p[0] - sz / 2, p[1] - sz / 2, sz, sz * .8); } } }); }
   decBancosHumoSK(put_, t, (o.humo ?? 1) * (1 - al * .4), al > .5 ? [150, 130, 150] : [70, 78, 100]);
   for (const e of EX) decExplosionSK(put_, t, e, { flash: e[3] ?? 1 });
   Bs.forEach((b, i) => { if (Ls[i]) put_(Ls[i].z, () => decBengalaDibSK(t, Ls[i], b)); });
@@ -817,9 +818,9 @@ function ruinasSK(put_, t, o = {}) {
   /* la negrura de arriba y un brillo azul muy hondo al fondo */
   fill('rgb(3,5,10)'); { const p = toPx(PJ(Q.AX, -300, Q.Z1)), rg = H * .9; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rg); g.addColorStop(0, 'rgba(40,90,150,.45)'); g.addColorStop(1, 'rgba(40,90,150,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   /* el suelo y las paredes */
-  decSueloSK(R.suelo, Q.X0, Q.X1, Q.Z0, Q.Z1, 0);
+  decNitSK(() => hplane(R.suelo, Q.X0, Q.X1, Q.Z0, Q.Z1, 0));
   put_(Q.Z1 + 1, () => { vplane(R.muroF, [Q.X0, Q.Z1], [Q.X1, Q.Z1], -1770, 0); const p = toPx(PJ(Q.AX, -500, Q.Z1)), rg = H * .8; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rg); g.addColorStop(0, 'rgba(60,130,200,.55)'); g.addColorStop(.4, 'rgba(40,90,160,.2)'); g.addColorStop(1, 'rgba(40,90,160,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); });
-  put_(Q.Z1, () => { vplane(R.muroL, [Q.X0, Q.Z0], [Q.X0, Q.Z1], -1770, 0, { strips: true, n: 30 }); vplane(R.muroL, [Q.X1, Q.Z1], [Q.X1, Q.Z0], -1770, 0, { strips: true, n: 30 }); });
+  put_(Q.Z1, () => { decParedSK(R.muroL, Q.X0, Q.Z0, Q.Z1, -1770, 0, 1, { lejos: 9000 }); decParedSK(R.muroL, Q.X1, Q.Z0, Q.Z1, -1770, 0, -1, { lejos: 9000 }); });
   /* el muro de los Huecos (dos tramos con su cara y su canto) y los nichos con sus estatuas */
   const ZM_ = Q.MURO; for (const [xa, xb] of [[Q.X0, Q.HUECO[0]], [Q.HUECO[1], Q.X1]]) put_(ZM_ + 40, () => { const u0 = (xa - Q.X0) / (Q.X1 - Q.X0), u1 = (xb - Q.X0) / (Q.X1 - Q.X0); decNitSK(() => vplane(R.muroH, [xa, ZM_], [xb, ZM_], -1770, 0, { u0, u1 }));
     const ex = xa === Q.X0 ? xb : xa; decPolySK([[ex, -1770, ZM_], [ex, -1770, ZM_ + 80], [ex, 0, ZM_ + 80], [ex, 0, ZM_]], 'rgb(14,20,34)'); rinconSombra([xa, ZM_], [xb, ZM_], { h: 60, d: 80, a: .45 }); });
@@ -851,7 +852,7 @@ function ruinasSK(put_, t, o = {}) {
   put_(800, () => brumaSuelo(t, { x0: Q.X0, x1: Q.X1, z0: 300, z1: 4200 }, { a: .1, col: [120, 170, 220], n: 12, seed: 51 }));
   /* motas de hielo en el aire (brillan dentro de los haces) */
   dustPut(dustAmbient(t, { x0: Q.X0, x1: Q.X1, y0: -900, y1: -5, z0: 200, z1: 2600 }, 260, 51), { bands: [[0, 1000], [1000, 1700], [1700, 3000]], dim: .05, bright: .9, dcol: [140, 180, 230] });
-  const fin = decCierreSK(o, { tono: [210, 226, 250], vig: .8, antesLuz: () => { tint([90, 120, 180], .3 * (o.grado ?? 1)); for (const L of VOLS) conoVol(L); } });
+  const fin = decCierreSK(o, { tono: [210, 226, 250], vig: .8, antesLuz: () => { tint([90, 120, 180], .2 * (o.grado ?? 1)); for (const L of VOLS) conoVol(L); } });
   const luz = (x, y, z) => { let k = 0, col = [150, 180, 240]; const v = volIn([x, y, z]); if (v) { k = v.k * .8; col = v.col; }
     const dp = Math.hypot(x - px, z - pz); if (kPed > 0 && clamp(1 - dp / 400) * kPed * .7 > k) { k = clamp(1 - dp / 400) * kPed * .7; col = [255, 170, 70]; }
     Q.COLS.forEach(([cx, cz], i) => { const kk = kr(rango.get(i)) * clamp(1 - Math.hypot(x - cx, z - cz) / 380) * .6; if (kk > k) { k = kk; col = [255, 170, 70]; } }); return { k, col }; };
@@ -975,7 +976,7 @@ function lomaSK(put_, t, o = {}) {
   const F0 = { hr: 150 / 400, span: 3.2, cx: .5, dist: 200000 }, Fp = (() => { const k = FOC * Math.pow(CAM.zoom, .5) * 3.2 / 1280, hx = CAM.tx - CAM.x * FOC * CAM.zoom / 200000, hy = CAM.ty; return { map: (px, py) => toPx([hx + (px - 640) * k, hy + (py - 150) * k]), k: k * U }; })();
   const sp = decSolSK(t, Fp, am); const F = decFondoSK(D_.valle, { ...F0, relleno: 'rgb(150,120,150)' }); decValleVivoSK(t, F);
   /* la cima */
-  decSueloSK(D_.suelo, Q.X0, Q.X1, Q.Z0, Q.ZB, 0);
+  decNitSK(() => hplane(D_.suelo, Q.X0, Q.X1, Q.Z0, Q.ZB, 0));
   /* sombras largas hacia la cámara (el sol bajo, de frente) */
   const tanE = lerp(.08, .3, am), sx = (640 - 640) * 0, act = o.actores || [];
   decSombrasDirSK([...act.map(a => [a[0], a[1], a[2] ?? 140, a[3] ?? 40]), [Q.ARBOL[0], Q.ARBOL[1], 300, 20], ...Q.ROCAS.map(([x, z, h]) => [x, z, h * .5, h])], .12, -1, tanE, .55);
@@ -1124,12 +1125,20 @@ function decEtiquetaSK(txt, x, y, z, wcm, o = {}) {
 /* una pared de pasillo (plano x = cte, de z0 a z1) vista desde dentro, por columnas de pantalla: en un plano así cada columna tiene una
    sola z, así que basta un drawImage por banda de ~3 px (sin recortes ni transformaciones): exacta y barata. dir: 1 si la textura avanza
    con z (pared de la izquierda), −1 si al revés (la de la derecha) */
-function decParedSK(T, x, z0, z1, y0, y1, dir = 1) {
+function decParedSK(T, x, z0, z1, y0, y1, dir = 1, o = {}) {
   const za = Math.max(z0, CAM.z + 14); if (za >= z1) return; const K = FOC * CAM.zoom, XA = PJ(x, 0, za)[0], XB = PJ(x, 0, z1)[0], lo = Math.max(Math.min(XA, XB), -SW / 2 - 2), hi = Math.min(Math.max(XA, XB), SW / 2 + 2); if (hi <= lo) return;
-  const zOf = X => CAM.z + (x - CAM.x) * K / (X - CAM.tx), iw = T.c.width, ih = T.c.height, bw = 3 / U, L = z1 - z0; ctx.save();
-  for (let X = lo; X < hi; X += bw) { const X2 = Math.min(hi, X + bw), zA = clamp(zOf(X), za, z1), zB = clamp(zOf(X2), za, z1), zm = (zA + zB) / 2, uA = (zA - z0) / L, uB = (zB - z0) / L;
-    let sA = (dir > 0 ? uA : 1 - uA) * iw, sB = (dir > 0 ? uB : 1 - uB) * iw; if (sB < sA) { const q = sA; sA = sB; sB = q; } const sw = Math.max(1, sB - sA), top = PJ(x, y0, zm)[1], bot = PJ(x, y1, zm)[1];
-    ctx.imageSmoothingEnabled = sw > (X2 - X) * U * 1.5; ctx.drawImage(T.c, Math.min(iw - 1, sA), 0, Math.min(sw, iw - sA), ih, X, top, X2 - X + .4 / U, bot - top); }
+  const zOf = X => CAM.z + (x - CAM.x) * K / (X - CAM.tx), iw = T.c.width, ih = T.c.height, L = z1 - z0, zMax = CAM.z + (o.lejos ?? 4800), v0 = (o.v0 ?? 0) * ih, vh = ih - v0;
+  /* se recorta una vez a la pared de verdad (cuadrilátero) y se pinta por bandas: la escala en pantalla de una pared x = cte crece lineal con
+     |X − tx|, así que la banda puede ser tanto más ancha cuanto más lejos del punto de fuga (error < 3 %) */
+  const zf = Math.min(z1, zMax); if (zf <= za) return; const P = poly3([[x, y0, za], [x, y0, zf], [x, y1, zf], [x, y1, za]]); if (!P) return;
+  ctx.save(); ctx.clip(P); ctx.imageSmoothingQuality = 'low';
+  for (let X = lo; X < hi;) { const bw = Math.max(3 / U, Math.abs(X - CAM.tx) * .03), X2 = Math.min(hi, X + bw), zA = clamp(zOf(X), za, z1), zB = clamp(zOf(X2), za, z1); if (Math.min(zA, zB) > zMax) { X = X2; continue; }
+    const uA = (zA - z0) / L, uB = (zB - z0) / L; let sA = (dir > 0 ? uA : 1 - uA) * iw, sB = (dir > 0 ? uB : 1 - uB) * iw; if (sB < sA) { const q = sA; sA = sB; sB = q; }
+    const tA = PJ(x, y0, zA)[1], tB = PJ(x, y0, zB)[1], bA = PJ(x, y1, zA)[1], bB = PJ(x, y1, zB)[1], top = Math.min(tA, tB), bot = Math.max(bA, bB), px = (X2 - X) * U;
+    const kk = typeof texMipU === 'function' ? Math.min(6, Math.max(0, Math.floor(Math.log2(Math.max(1, (sB - sA) / Math.max(.5, px)))))) : 0, img = kk ? texMipU(T, kk) : T.c, sc = img.width / iw, sw = Math.max(1, (sB - sA) * sc);
+    /* la banda cubre de la arista más alta a la más baja (el recorte quita lo que sobra); la textura, estirada a ese alto medio */
+    const hm = ((bA + bB) - (tA + tB)) / 2, vT = v0 + (top - (tA + tB) / 2) / hm * vh, vB = v0 + (bot - (tA + tB) / 2) / hm * vh;
+    ctx.imageSmoothingEnabled = sw > px * 1.5 || vh > hm * U * 1.5; ctx.drawImage(img, Math.min(img.width - 1, sA * sc), vT, Math.min(sw, img.width - sA * sc), vB - vT, X, top, X2 - X + .4 / U, bot - top); X = X2; }
   ctx.restore();
 }
 function almacenSK(put_, t, o = {}) {
@@ -1138,11 +1147,13 @@ function almacenSK(put_, t, o = {}) {
   /* los segmentos visibles: de la cámara hacia el fondo (6000 cm) */
   const s0 = Math.floor(Math.max(0, CAM.z - 200) / SEG), s1 = Math.floor((CAM.z + 6400) / SEG);
   /* el suelo (nítido cerca) y la luz de las lámparas en él */
-  for (let k = s0; k <= s1; k++) decSueloSK(A.suelo, -Q.XF, Q.XF, k * SEG, (k + 1) * SEG, 0);
+  decNitSK(() => { for (let k = s0; k <= s1; k++) hplane(A.suelo, -Q.XF, Q.XF, k * SEG, (k + 1) * SEG, 0); });
   const lam = []; for (let z = Q.LAMPARAS.z0; z < CAM.z + 3400; z += Q.LAMPARAS.paso) if (z > CAM.z + 20) lam.push(z);
   /* las paredes de estanterías (dos lados) por segmentos */
   for (let k = s0; k <= s1; k++) { const z0 = k * SEG, z1 = z0 + SEG, Tl = (k % 2) ? A.paredA : A.paredB, Tr = (k % 2) ? A.paredB : A.paredA;
-    put_(z1 + 1, () => { decParedSK(Tl, -XS, z0, z1, -1100, 0, 1); decParedSK(Tr, XS, z0, z1, -1100, 0, -1); }); }
+    put_(z1 + 1, () => { /* lo de arriba de y −700 es negrura: se pinta liso y la textura solo de ahí abajo */
+      for (const sd of [-1, 1]) decPolySK([[sd * XS, -1600, Math.max(z0, CAM.z + 14)], [sd * XS, -1600, z1], [sd * XS, -698, z1], [sd * XS, -698, Math.max(z0, CAM.z + 14)]], 'rgb(7,5,9)');
+      decParedSK(Tl, -XS, z0, z1, -700, 0, 1, { v0: 400 / 1100 }); decParedSK(Tr, XS, z0, z1, -700, 0, -1, { v0: 400 / 1100 }); }); }
   /* el canto de cada balda (su cara de arriba o de abajo, según la cámara), a lo largo de todo el pasillo */
   put_(Math.max(CAM.z + 40, 0) + 2, () => { const zA = Math.max(CAM.z + 14, 0), zB = CAM.z + 6400; for (const yb of Q.BALDAS) for (const sd of [-1, 1]) { const xa = sd * XS, xb = sd * (XS - 12); const top = CAM.y < yb; decPolySK([[xa, yb, zA], [xb, yb, zA], [xb, yb, zB], [xa, yb, zB]], top ? 'rgb(84,60,42)' : 'rgb(20,14,12)'); } });
   /* las lámparas de campana, colgadas de la negrura, con su charco de luz */
