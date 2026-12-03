@@ -63,7 +63,7 @@ SCENES = [
    S('...¿Me estás haciendo un presupuesto?', 'agotado', CASCO, k='presupuesto'),
    B('Nada personal, SKI. Es contabilidad.', k='contabilidad', hold=.7),
    S('Para que conste: me debes tres pagas y una disculpa.', 'agotado', CASCO, k='conste'),
-   B('Que conste.', k='queconste', hold=.4), P(1.4, 'apunta'), P(2.4, 'se_van'), P(1.8, 'pim_mira'), P(1.0)]),
+   B('Que conste.', k='queconste', hold=.4), P(2.4, 'apunta'), P(2.4, 'se_van'), P(1.8, 'pim_mira'), P(1.0)]),
  # ============================== 5 · ARRASTRARSE ==============================
  # arrastra: solo, por la nieve, bajo la artillería · grieta: la nieve cede · cae · oscuro
  ('SKARR', 0.3, [P(4.0, 'arrastra'),

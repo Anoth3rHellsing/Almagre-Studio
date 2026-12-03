@@ -215,8 +215,9 @@ function decSombrasSK(L, objs, o = {}) {
 function decCharcoSK(x, y, z, R, col, a) {
   if (a < .005 || z - CAM.z < 30) return; const c = PJ(x, y - .3, z), s = PS(z), rx = R * s, ry = rx * clamp(Math.abs(y - CAM.y) / Math.max(60, z - CAM.z) * 1.05, .05, 1);
   if (c[0] + rx < -SW / 2 || c[0] - rx > SW / 2 || c[1] + ry < -520 || c[1] - ry > 520) return;
-  ctx.save(); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], rx); g.addColorStop(0, cssc(col, a)); g.addColorStop(.5, cssc(col, a * .4)); g.addColorStop(1, cssc(col, 0));
-  ctx.translate(c[0], c[1]); ctx.scale(1, ry / rx); ctx.translate(-c[0], -c[1]); ctx.fillStyle = g; const x0 = Math.max(c[0] - rx, -SW / 2 - 4), x1 = Math.min(c[0] + rx, SW / 2 + 4); ctx.fillRect(x0, c[1] - rx, x1 - x0, rx * 2); ctx.restore();
+  /* el charco es un sprite horneado (degradado radial) por color: en CPU un degradado grande por cuadro costaba varios ms */
+  const key = 'charco' + col.join(','); if (!DEC_SK[key]) DEC_SK[key] = decLienzoSK(128, 128, g => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, cssc(col, 1)); gr.addColorStop(.5, cssc(col, .4)); gr.addColorStop(1, cssc(col, 0)); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = clamp(a); ctx.drawImage(DEC_SK[key], c[0] - rx, c[1] - ry, rx * 2, ry * 2); ctx.restore();
 }
 
 /* =====================================================================
@@ -831,7 +832,7 @@ function ruinasSK(put_, t, o = {}) {
   put_(Q.Z1 - 1, () => { ctx.save(); for (let i = 0; i < 34; i++) { const x = Q.X0 + hsh(i, 1) * (Q.X1 - Q.X0), z = 600 + hsh(i, 2) * 4400, L_ = 200 + hsh(i, 3) * 700, y0 = -1500 - hsh(i, 4) * 500; if (z - CAM.z < 60) continue;
     const a = PJ(x - 30, y0, z), b = PJ(x + 30, y0, z), c = PJ(x + 4, y0 + L_, z); const g = ctx.createLinearGradient(0, a[1], 0, c[1]); g.addColorStop(0, 'rgba(10,20,36,1)'); g.addColorStop(1, 'rgba(80,150,210,.85)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.fill(); } ctx.restore(); });
   /* la niebla en capas (la cueva se hunde en el azul oscuro) y la bruma baja */
-  for (const [z, a] of [[2300, .18], [3000, .22], [3700, .25], [4400, .3]]) put_(z, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(8,18,34,${a * (o.niebla ?? 1)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); });
+  for (const [z, a] of [[2450, .3], [3800, .42]]) put_(z, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(8,18,34,${a * (o.niebla ?? 1)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); });
   put_(800, () => brumaSuelo(t, { x0: Q.X0, x1: Q.X1, z0: 300, z1: 4200 }, { a: .1, col: [120, 170, 220], n: 12, seed: 51 }));
   /* motas de hielo en el aire (brillan dentro de los haces) */
   dustPut(dustAmbient(t, { x0: Q.X0, x1: Q.X1, y0: -900, y1: -5, z0: 200, z1: 2600 }, 260, 51), { bands: [[0, 1000], [1000, 1700], [1700, 3000]], dim: .05, bright: .9, dcol: [140, 180, 230] });
@@ -1123,14 +1124,17 @@ function almacenSK(put_, t, o = {}) {
   const s0 = Math.floor(Math.max(0, CAM.z - 200) / SEG), s1 = Math.floor((CAM.z + 6400) / SEG);
   /* el suelo (nítido cerca) y la luz de las lámparas en él */
   decNitSK(() => { for (let k = s0; k <= s1; k++) hplane(A.suelo, -Q.XF, Q.XF, k * SEG, (k + 1) * SEG, 0); });
-  const lam = []; for (let z = Q.LAMPARAS.z0; z < CAM.z + 5600; z += Q.LAMPARAS.paso) if (z > CAM.z - 100) lam.push(z);
+  const lam = []; for (let z = Q.LAMPARAS.z0; z < CAM.z + 3400; z += Q.LAMPARAS.paso) if (z > CAM.z + 20) lam.push(z);
   /* las paredes de estanterías (dos lados) por segmentos */
   for (let k = s0; k <= s1; k++) { const z0 = k * SEG, z1 = z0 + SEG, Tl = (k % 2) ? A.paredA : A.paredB, Tr = (k % 2) ? A.paredB : A.paredA;
     put_(z1 + 1, () => { decParedSK(Tl, -XS, z0, z1, -1100, 0, 1); decParedSK(Tr, XS, z0, z1, -1100, 0, -1); }); }
   /* el canto de cada balda (su cara de arriba o de abajo, según la cámara), a lo largo de todo el pasillo */
   put_(Math.max(CAM.z + 40, 0) + 2, () => { const zA = Math.max(CAM.z + 14, 0), zB = CAM.z + 6400; for (const yb of Q.BALDAS) for (const sd of [-1, 1]) { const xa = sd * XS, xb = sd * (XS - 12); const top = CAM.y < yb; decPolySK([[xa, yb, zA], [xb, yb, zA], [xb, yb, zB], [xa, yb, zB]], top ? 'rgb(84,60,42)' : 'rgb(20,14,12)'); } });
   /* las lámparas de campana, colgadas de la negrura, con su charco de luz */
-  lam.forEach((z, i) => put_(z, () => lamparaColgante(t, { x: Q.LAMPARAS.x, y: Q.LAMPARAS.y, z, y0: -1000, kind: 'campana', col: [255, 206, 140], k: luces * clamp(1 - (z - CAM.z - 1200) / 2600) * (i % 7 === 3 ? parpadeo(t, i, 'neon') : parpadeo(t, i, 'bombilla')), r: 22, rf: 230, sway: .3, shade: [50, 70, 60], vol: .07, glow: 60 })));
+  lam.forEach((z, i) => { const k = luces * clamp(1 - (z - CAM.z - 1200) / 2600) * (i % 7 === 3 ? parpadeo(t, i, 'neon') : parpadeo(t, i, 'bombilla')), col = [255, 206, 140];
+    if (k > .02) decCharcoSK(Q.LAMPARAS.x, 0, z, 230, col, .5 * k);
+    put_(z, () => { lamparaColgante(t, { x: Q.LAMPARAS.x, y: Q.LAMPARAS.y, z, y0: -1000, kind: 'campana', col, k, r: 22, rf: 1, sway: .3, shade: [50, 70, 60], vol: 0, glow: 60 });
+      const L = VOLS[VOLS.length - 1]; if (L && L.z === z) { L.rf = 230; L.vol = z - CAM.z < 2000 ? .07 : 0; } }); });
   /* el reloj de pared, colgado del poste: hora y segundero con t; el péndulo se mece */
   { const [x, y, z] = Q.RELOJ; put_(z - 5, () => { if (z - CAM.z < 15) return; decBillSK({ ...decSprSK(A.reloj, 1.3), box: [-18.2, -37.7, 18.2, 37.7] }, x + 14, y, z); const s = PS(z), c = PJ(x + 14, y - 21, z), pc = PJ(x + 14, y - 1, z);
     const sec = Math.floor(t) % 60, an = sec / 60 * TAU - PI / 2, mn = (t / 60 + 17) / 60 * TAU - PI / 2, hr_ = ((t / 3600 + 3.6) / 12) * TAU - PI / 2; ctx.strokeStyle = 'rgb(30,20,20)'; ctx.lineCap = 'round';

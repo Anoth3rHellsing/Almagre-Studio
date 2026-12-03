@@ -461,7 +461,7 @@ function sonNadSK(E, at) { const N = SKNAD, X = SON_SK.SKNAD;
   at(N.ja, a => sonConBusSK('mus', () => { sonMetalesSK([50, 54, 57, 62], a, .7, 1.3, { sfz: true }); sonTubaSK(38, a, .6, 1.2); sonPlatoSK(a, .8, 1.8); sonMarcoSK(a, 1.1); }));
   X.pasos.forEach((t, k) => at(t, a => sonPasoNieveSK(a, .8, { s: k, pan: -.2 })));
   at(X.clava, a => sonClavaSK(a)); X.tirones.forEach((t, k) => at(t, a => { noiseHit(a, .08, { type: 'bandpass', f: 1500 + 300 * (k % 3), q: 2, vol: .05 }); tone(260 + 20 * k, a, .12, .015, 'triangle', 200, AU.bS, .002); }));
-  at(X.tropieza, a => sonTropiezaSK(a - .3)); at(X.alSuelo, a => sonPasoNieveSK(a, .8, { s: 11 }));
+  at(X.tropieza - .3, a => sonTropiezaSK(a)); at(X.alSuelo, a => sonPasoNieveSK(a, .8, { s: 11 }));
   X.choques.forEach((t, k) => { at(t - .14, a => whoosh(a, .16, .5, 600, 2600)); at(t, a => sonEspadaSK(a, 1, k, k % 2 ? .25 : -.25)); });
   at(X.pierde - .1, a => sonEspadaSK(a, 1.1, 9)); [.1, .32, .54, .76].forEach(dt => at(X.pierde + dt, a => whoosh(a, .2, .35, 900, 2200))); at(X.espadaClavada, a => sonClavaSK(a, .7));
   at(X.zambullida, a => { whoosh(a, .25, .4, 400, 1400); sonPasoNieveSK(a + .2, 1, { s: 13 }); });
