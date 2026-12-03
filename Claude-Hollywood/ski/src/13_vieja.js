@@ -157,6 +157,9 @@ function vieNubeLienzoSK(n, tono) { return vieCacheSK('nube' + n + tono, () => {
   return B.lienzo(); }); }
 const VIE_NUBE_N_SK = [8, 12, 16, 24, 32, 48, 64, 96];
 function vieNubeSK(x, al, z, r, a, o = {}, ref) { if (a < .02 || r <= 0) return; const rp = r * vieEscSK(z, o), n = VIE_NUBE_N_SK.find(v => v >= rp * 2 / 3.5) || 96, c = vieNubeLienzoSK(n, o.tono || 'luz'), L = vieTintaSK('nube' + n + (o.tono || 'luz'), c, o.luz);
+  if (o.tono === 'sombra') { /* la sombra va tumbada en la arena: una elipse aplastada, no un disco de pie */
+    if (!o.pantalla && z - CAM.z < 12) return; const sc = vieEscSK(z, o), [px, py] = viePxSK(x, al, z, o, ref || [x, al]), ww = 2 * r * sc, hh = ww * .1;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a * .7 * (o.a ?? 1); ctx.drawImage(L, px - ww / 2, py - hh / 2, ww, hh); ctx.restore(); T0(); return; }
   vieBlitSK(L, n / 2, n / 2, 2 * r / n, x, al, z, { ...o, a: a * .7 * (o.a ?? 1), flip: false, clip: undefined }, ref); }
 /* el orden: dentro de put_ si hay, si no ahora */
 function vieMeteSK(put_, z, f) { if (put_) put_(z, f); else f(); }

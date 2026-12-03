@@ -1,4 +1,39 @@
-/* SKI · EL REPARTO DEL CAPÍTULO 3 (agente K1) — en obras */
+/* =====================================================================
+   SKI · EL REPARTO DEL CAPÍTULO 3 «La espada barata» (agente K1). Pixel de rejilla como 10_reparto.js y 11_reparto2.js
+   (celda de 2,6 cm, contorno K, luz de arriba a la izquierda), registrado con rep2FichaSK: monstruoSK los pinta tal cual.
+
+   EN ESCENA: rep3SerSK(put_, t, id, x, z, o) = monstruoSK(…) + los puntos de enganche del cuadro ya en el mundo ([x, alto cm, z]):
+     R.pinza / R.pinzaF (punta de la pinza de cerca / de lejos), R.boca, R.olla (boca de la olla de Tenazas), R.ojo, R.mano / R.manoF,
+     R.sello (la cara del sello de la Patrona), R.frasco, R.abaco, R.bola (donde la Patrona apoya la bola), R.aguijon, R.cabeza3.
+     Además de R.cabeza y R.pies de siempre. Opciones de monstruoSK (anim, t0, i, dir, k, y, una/loop, lento, luz, borde, expr…) y las
+     propias de cada uno (abajo). POS[id] se anota solo (bocadillos).
+   · 'tenazas'  cangrejo ermitaño; su concha es una olla esmaltada abollada llena de espadas. ~46 px. voz feriante.
+       anims: reposo, hablar (pinzas de feriante), saca (7 cuadros, una: 0-1 agarra el puño, 2 tira, 3 en alto, 4-6 la presenta con
+       brillo), muestra (2, bucle: la presenta), rebusca (12, una: medio cuerpo en la olla, saca trastos: bota, cucharón, raspa),
+       da (4, una: el 3 abre la pinza y suelta), cobra (7, una: coge las gotas, muerde una (3), las echa a la olla (5)), andar.
+       o.espada ('partecielos' | 'lamento' | 'sinnombre' | 'ganga') para saca/muestra; o.faltan (lista o 'a,b'): las que ya no
+       están en la olla; o.lleva ('papelito' | 'gotas' | una espada) en da/cobra; o.n (gotas que lleva, 1…4).
+   · 'patrona'  escarabaja pelotera, gafas de arena, pañuelo, cinturón con frasquitos. ~50 px. voz seca.
+       anims: reposo, hablar, abaco (6: pasa las cuentas), sella (5, una: 0-1 alza, 2 golpe, 3-4 aguanta; R.sello), da (4, bucle:
+       saca un frasquito del cinturón y lo da; el 3 lo suelta; R.frasco), empuja (8: inclinada contra la bola), andar.
+   · 'escarabajo1'…'escarabajo4'  cobre, verdín, acero, oro viejo. ~22 px de largo, de perfil.
+       anims: reposo, andar, rueda (8: empuja la bola), desbandada (6, corre con sudor; avanza 1,6 celdas por ciclo), susto (2, una).
+       o.compra: un hatillo a la espalda (extras del mercado).
+   · 'aguijon'  escorpión viejo, aguijón vendado, cicatrices, pinza mellada; habla poco. ~50 px con la cola.
+       anims: reposo, andar (8), hablar (apenas mueve la boca), asiente (6, una: el golpe seco es el cuadro 2), toque (5, una: el
+       impacto de la pinza es el cuadro 2), cuenta (2: alza la pinza; o.n = 1 cerrada, 2 abierta en V), grita (2: ¡NO LA SUELTES!).
+   · 'lagarto1'…'lagarto4'  lagartos con turbante (cántaro, viejo con barba, mercader con faja, lagartija con cesta).
+       anims: reposo, andar, regatea (6), hablar. o.lleva ('cantaro' | 'cesta' | 'compra').
+   · 'camaleon'  anims: reposo, andar, regatea, hablar. o.color 0…7; en regatea, sin o.color, cambia solo (2,5 por segundo).
+   · 'tortuga'  vende a la sombra. anims: reposo, abanico, hablar.
+   LA CARAVANA Y LAS BOLAS: rep3CaravanaSK(put_, t, id, x, z, o) → { bola, quien } (el escarabajo o la patrona y su bola delante, que
+     rueda con o.dist, de serie x); rep3BolaSK(put_, t, x, y, z, o): o.r (de serie 18 px), o.giro, o.semilla, o.rota, o.compra;
+     devuelve R.centro y R.r (cm).
+   UTILERÍA: rep3EspadaSK, rep3PapelitoSK, rep3GotasSK, rep3AbacoSK, rep3SelloSK (ver «LA UTILERÍA SUELTA», más abajo).
+   BOCADILLOS: tenazas (etiqueta de precio de cartón con cordel), patrona (albarán con el sello de la caravana), aguijon (pellejo
+     cosido con tiento); caravana / escarabajo (albarán verde), mercado / lagarto / camaleon / tortuga (etiqueta azul). Timbres
+     nuevos: carton, estampa, tambor.
+   ===================================================================== */
 const REP3_TAU_SK = Math.PI * 2;
 /* las cargas de capítulos que no son el 3 no precalientan este reparto */
 const rep3Cap3SK = () => typeof SKVAR !== 'undefined';
@@ -30,15 +65,15 @@ function rep3EspadaDibSK(g, A, ang, tipo, o = {}) {
   const vis = Math.min(L, o.vis ?? L), dobla = (E.dobla || 0) + (o.doblez || 0) * .4, curva = E.curva || 0;
   /* la hoja: una polilínea (curva el sable negro, se tuerce Ganga) */
   const P = []; let a = ang, p = A.slice();
-  for (let i = 0; i <= 8; i++) { const k = i / 8, sd = vis * k; if (tipo === 'ganga' && i > 0) { const pa = rep3EnSK(A, u, 0); }
+  for (let i = 0; i <= 8; i++) { const k = i / 8, sd = vis * k;
     const n = curva * (sd / L) * (sd / L) * L / 6; let q = rep3EnSK(A, u, sd, -n);
     if (dobla && sd > L * .55) { const s0 = L * .55, B = rep3EnSK(A, u, s0), u2 = rep3USK(ang - dobla); q = rep3EnSK(B, u2, sd - s0); }
     P.push(q); }
   const punta = vis >= L, R = P.map((_, i) => { const k = i / 8; return punta && k > .78 ? E.w * Math.max(.25, (1 - k) / .22) : E.w; });
-  if (tipo !== 'lamento' || o.vis === undefined) repTuboSK(g, P, R, E.hoja, { l: .15 }); else repTuboSK(g, P, R, E.hoja, { l: .15 });
+  repTuboSK(g, P, R, E.hoja, { l: .15 });
   /* el filo con luz y el canal: dorado en Partecielos, violeta en el Lamento, manchas de óxido y la mella en Ganga */
   for (let i = 1; i < 8; i++) { const k = i / 8, q = P[i]; if (tipo === 'partecielos' && k < .7) repSobreSK(g, q[0], q[1], '9');
-    if (tipo === 'lamento') { const e = rep3EnSK(q, [0, 0], 0); repSobreSK(g, q[0] - u[1] * .9, q[1] + u[0] * .9, '^'); }
+    if (tipo === 'lamento') { repSobreSK(g, q[0] - u[1] * .9, q[1] + u[0] * .9, '^'); }
     if (tipo === 'ganga' && hsh(i, 7) < .45) repSobreSK(g, q[0] + u[1] * .6, q[1] - u[0] * .6, '<'); }
   if (tipo === 'ganga' && vis > 9) { const m = P[3]; repPonSK(g, m[0] + u[1] * 1.2, m[1] - u[0] * 1.2, '.'); repPonSK(g, m[0] + u[1] * 1.2 + u[0], m[1] - u[0] * 1.2 + u[1], '.'); }
   /* la cruz */
@@ -377,14 +412,14 @@ const REP3_ANIM_ESC_SK = {
 
 /* =====================================================================
    LAS BOLAS · tinajas envueltas en barro seco y atadas con soga. rep3BolaSK(put_, t, x, y, z, o): o.r (radio en px de SKI, de serie
-   18; 6…30), o.giro (radianes; de serie rueda con x: giro = x / r), o.semilla (grietas y bocas de tinaja), o.rota (la bola rota:
+   18; 6…30), o.giro (radianes, de 1/16 de vuelta en 1/16; de serie rueda con x: giro = x / r), o.semilla (grietas y bocas de tinaja), o.rota (la bola rota:
    cáscara abierta, tinajas rotas y el agua oscureciendo la arena), o.compra (bolita de mercado, r 7). Dibuja con los pies en (x, y, z).
    ===================================================================== */
 const REP3_PAL_BOLA_SK = { ...REP3_PAL_UTIL_SK, L: [246, 208, 152], l: [214, 164, 104], m: [176, 122, 74], j: [128, 84, 52], J: [84, 52, 36],
   T: [196, 116, 70], t: [150, 82, 50], u: [98, 52, 36], Q: [52, 32, 30], C: [232, 210, 150], c: [184, 156, 96], o: [128, 102, 64],
   W: [118, 160, 186], w: [80, 116, 146], A: [170, 214, 236], P: [232, 212, 120], p: [182, 150, 70] };
 function rep3BolaDibSK(o = {}) {
-  const r = Math.max(6, Math.min(30, Math.round(o.r || 18))), C = repCuadroSK(2 * r + 22, 2 * r + 10, r + 11, 2 * r + 6), a = o.giro || 0, s = o.semilla || 0, CL = 'LLmjJ';
+  const r = Math.max(6, Math.min(30, Math.round(o.r || 18))), C = repCuadroSK(2 * r + 22, 2 * r + 10, r + 11, 2 * r + 6), a = (o.giro || 0) * REP3_TAU_SK / 16, s = o.semilla || 0, CL = 'LLmjJ';
   const rot = (u, v) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)], cy = -r;
   if (o.rota) {
     /* el agua derramada: una mancha oscura en la arena */
@@ -422,7 +457,7 @@ function rep3BolaIdSK(r) { const id = 'rep3Bola' + r; if (typeof ELENCO !== 'und
 function rep3BolaSK(put_, t, x, y, z, o = {}) {
   const r = Math.max(6, Math.min(30, Math.round(o.compra ? 7 : o.r || 18))), k = o.k ?? 1, paso = REP3_TAU_SK / 16;
   const giro = o.rota ? 0 : Math.round((o.giro ?? x / (r * REP_CELL_SK * k)) / paso) * paso;
-  const f = { giro: ((giro % REP3_TAU_SK) + REP3_TAU_SK) % REP3_TAU_SK, semilla: o.semilla || 0 }; if (o.rota) f.rota = 1;
+  const f = { giro: ((Math.round(giro / paso) % 16) + 16) % 16, semilla: o.semilla || 0 }; if (o.rota) f.rota = 1;
   const R = repPintaSK(put_, rep3BolaIdSK(r), f, x, z, { ...o, y, pos: false, despues: undefined, sombra: o.sombra ?? !o.rota }, r);
   const cm = REP_CELL_SK * k; R.centro = [x, y + r * cm, z]; R.r = r * cm; R.giro = giro;
   return R; }
@@ -444,7 +479,7 @@ function rep3CaravanaSK(put_, t, id, x, z, o = {}) {
    boca, venda (fase de la punta suelta).
    ===================================================================== */
 const REP3_PAL_AGUIJON_SK = { ...REP3_PAL_UTIL_SK,
-  H: [240, 206, 148], O: [204, 154, 94], o: [156, 106, 64], u: [104, 68, 46], U: [66, 42, 34],          /* el caparazón */
+  H: [244, 208, 146], O: [196, 140, 82], o: [146, 96, 58], u: [96, 60, 42], U: [60, 36, 30],          /* el caparazón */
   P: [222, 176, 112], p: [170, 120, 74], c: [250, 232, 196],                                          /* pinzas y cicatrices */
   B: [246, 240, 224], b: [206, 194, 170], n: [150, 134, 116],                                          /* la venda */
   k: [22, 16, 20], Z: [255, 250, 236], G: [120, 108, 100], g: [84, 74, 70], M: [226, 220, 210], m: [168, 158, 150], N: [70, 26, 28], R: [170, 70, 70] };
@@ -465,10 +500,10 @@ function rep3AguijonSK(o = {}) {
   const cl = o.cola || 0, CO = [[-19, -12], [-26 - cl * 2, -17 - cl * 2], [-30 - cl * 2, -27 - cl * 5], [-27 - cl, -38 - cl * 7], [-19 + cl * 2, -45 - cl * 7], [-10 + cl * 5, -47 - cl * 5]];
   const tel = [-4 + cl * 7, -43 - cl * 3];
   /* las patas de lejos */
-  const pata = (hx, fs, lejos) => C.capa(g => { const H = F([hx, -9]), p = repPasoSK(fs, 2.5, 2); const A = [hx + p[0] + (hx > 0 ? 8 : hx > -4 ? 3 : -5), -p[1]];
-    const kn = [(H[0] + A[0]) / 2 + (hx > -4 ? 1 : -1), -14 + b]; repTuboSK(g, [H, kn, A], [1.1, .9, .5], lejos ? 'ouuUU' : 'OOouu'); });
+  const pata = (hx, fs, lejos) => C.capa(g => { const H = F([hx, -9]), p = repPasoSK(fs, 2.5, 2); const s = hx > -4 ? 1 : -1, A = [hx + p[0] + s * 7, -p[1]];
+    const kn = [hx + s * 5, -10 + b]; repTuboSK(g, [H, kn, A], [1.2, 1, .5], lejos ? 'ouuUU' : 'HOouu'); });
   const fz = o.fase ?? 0;
-  for (const [i, hx] of [-12, -6, 0, 5].entries()) pata(hx + 1, fz + (i % 2 ? .5 : 0) + .25, true);
+  for (const [i, hx] of [-12, -6, 0, 5].entries()) pata(hx - 1, fz + (i % 2 ? .5 : 0) + .25, true);
   const bF = o.bF || [[13, -10], [20, -13], [26, -15], -.25], bN = o.bN || [[16, -8], [23, -6], [29, -9], -.15];
   const pinzaF = brazo(bF, true, o.abreF ?? .15, false);
   /* el cuerpo: el abdomen en anillos y el prosoma, con cicatrices */
@@ -481,7 +516,7 @@ function rep3AguijonSK(o = {}) {
   C.capa(g => { const c = F([-5, -11]); repElSK(g, c[0], c[1], 15, 5.5, CAP, { l: .05 });
     for (let x = -16; x <= 6; x += 4) for (let y = -15; y <= -7; y++) { const q = F([x, y]); repSobreSK(g, q[0], q[1], 'u', 'HOo'); }
     for (const [x, y] of [[-10, -14], [-9, -13], [-8, -12], [-1, -14], [0, -13]]) { const q = F([x, y]); repSobreSK(g, q[0], q[1], 'c', 'HOou'); } });
-  for (const [i, hx] of [-11, -5, 1, 6].entries()) pata(hx, fz + (i % 2 ? 0 : .5), false);
+  for (const [i, hx] of [-11, -7, 1, 5].entries()) pata(hx + 1, fz + (i % 2 ? 0 : .5), false);
   C.capa(g => { const c = F([13, -13]); repElSK(g, c[0], c[1], 8.5, 6.8, CAP, { l: .2 });
     /* cicatriz en cruz y una muesca */
     for (const [x, y] of [[9, -17], [10, -16], [11, -15], [11, -17], [9, -15]]) { const q = F([x, y]); repSobreSK(g, q[0], q[1], 'c', 'HOou'); }
@@ -531,6 +566,8 @@ function rep3LagartoSK(o = {}, V = 'lagarto1') {
     repTuboSK(g, [[hx, -9 + b], A], [2, 1.6], d ? 'OOouu' : PI); repFilasSK(g, Math.round(A[0]) - 1, Math.round(A[1]), [d ? 'ooo.' : 'OOOO']); });
   /* el cesto a la espalda o el cántaro (detrás) */
   if (lleva === 'cesta') C.capa(g => { repElSK(g, -8, top + 10 + b, 5, 6, 'BBbdd', { l: .2 }); for (let y = top + 6; y < top + 16; y += 2) repSobreSK(g, -8, y + b, 'd'); repTuboSK(g, [[-9, top + 4 + b], [-7, top - 1 + b]], [1.2, .7], 'VVvvv'); repFilasSK(g, -12, top + 3 + b, ['XX', 'Xc']); });
+  /* el cántaro al hombro, por detrás de la cabeza (lo sujeta el brazo de lejos) */
+  if (lleva === 'cantaro') C.capa(g => { const x = -7, y = top + 2 + b; repElSK(g, x, y - 4, 5, 5.5, 'CCcdd', { l: .2 }); repFilasSK(g, x - 2, y - 12, ['CCCCC', '.ccc.']); repTuboSK(g, [[x + 3, y - 9], [x + 6, y - 6], [x + 4, y - 3]], .7, 'ccddd'); for (let i = -4; i <= 4; i++) repSobreSK(g, x + i, y - 3, 'X', 'CHc'); });
   /* el brazo de lejos */
   C.capa(g => repTuboSK(g, [[-2, top + 6 + b], [-5, top + 13 + b], [-3, top + 18 + b]], [1.5, 1.3, 1.2], 'Oouuu'));
   /* la túnica, ancha abajo, con su franja; y la faja del mercader */
@@ -553,18 +590,16 @@ function rep3LagartoSK(o = {}, V = 'lagarto1') {
   /* el brazo de cerca (regatea con la mano) y lo que lleva */
   const bN = o.bN || [[3, top + 6], [7, top + 12], [10, top + 10]];
   C.capa(g => { const P = bN.map(p => [p[0], p[1] + b]); repTuboSK(g, P, [1.6, 1.4, 1.3], PI); repElSK(g, P[2][0], P[2][1], 1.6, 1.4, PI); });
-  if (lleva === 'cantaro') C.capa(g => { const x = 3, y = top - 1 + b; repElSK(g, x + 4, y - 4, 4.5, 4, 'CCcdd', { l: .2 }); repFilasSK(g, x + 2, y - 10, ['CCCC', '.cc.']); repTuboSK(g, [[x + 7, y - 6], [x + 9, y - 3], [x + 7, y - 1]], .7, 'ccddd'); });
   if (lleva === 'compra') C.capa(g => { const P = bN[2]; repElSK(g, P[0] + 1, P[1] + 5 + b, 3.5, 3, 'BBbdd'); repTuboSK(g, [[P[0], P[1] + b], [P[0] + 1, P[1] + 3 + b]], .5, 'ddddd'); repFilasSK(g, P[0], P[1] + 1 + b, ['VX']); });
   C.out.mano = [bN[2][0], bN[2][1] + b]; C.out.boca = [12, top + 1 + b]; C.out.cabeza3 = [4, top - 2 + b];
   return C.out; }
 const REP3_ANIM_LAG_SK = {
   reposo: [{}, { dy: -1 }, { dy: -1 }, { expr0: 'parpadeo' }],
   andar: repN8(6, i => ({ fase: i / 6, dy: [0, -1, 0, 0, -1, 0][i] })),
-  regatea: [{ boca: 1, expr0: 'regatea', bN: [[3, -20], [8, -24], [11, -29]] }, { bN: [[3, -20], [8, -22], [13, -24]] }, { boca: 1, bN: [[3, -20], [9, -23], [12, -28]] },
-    { expr0: 'ofendido', bN: [[3, -20], [6, -14], [10, -15]] }, { boca: 1, expr0: 'ofendido', bN: [[3, -20], [9, -18], [14, -19]] }, { bN: [[3, -20], [7, -14], [10, -16]] }],
-  hablar: [{ boca: 1 }, {}, { boca: 1, bN: [[3, -20], [8, -22], [12, -25]] }, {}] };
+  regatea: [{ boca: 1, expr0: 'regatea', bN: [[3, -20], [9, -17], [14, -21]] }, { bN: [[3, -20], [9, -16], [15, -18]] }, { boca: 1, bN: [[3, -20], [10, -17], [14, -22]] },
+    { expr0: 'ofendido', bN: [[3, -20], [6, -14], [10, -15]] }, { boca: 1, expr0: 'ofendido', bN: [[3, -20], [9, -16], [15, -16]] }, { bN: [[3, -20], [7, -14], [10, -16]] }],
+  hablar: [{ boca: 1 }, {}, { boca: 1, bN: [[3, -20], [9, -16], [14, -19]] }, {}] };
 /* los brazos del regateo están pensados para el lagarto de alto 0: los demás los suben o bajan con su alto */
-for (const fr of REP3_ANIM_LAG_SK.regatea.concat(REP3_ANIM_LAG_SK.hablar)) if (fr.bN) fr.bN0 = fr.bN;
 function rep3LagartoPoseSK(o, V) { const al = REP3_LAGARTOS_SK[V].alto, q = { ...o }; if (o.bN) q.bN = o.bN.map(p => [p[0], p[1] - al]); return rep3LagartoSK(q, V); }
 
 /* el camaleón: el color (o.color 0…7) entra en el cuadro; en regatea, si no se le da, cambia solo con t (rep3AntesSK) */
@@ -626,31 +661,166 @@ function rep3TortugaSK(o = {}) {
 const REP3_ANIM_TOR_SK = { reposo: [{ abre: 0, giro: -.4 }, { abre: 0, giro: -.4, expr0: 'parpadeo' }, { abre: 0, giro: -.4 }],
   abanico: [{ giro: -.9 }, { giro: -.5 }, { giro: -.2 }, { giro: -.5 }], hablar: [{ boca: 1, abre: 0, giro: -.4 }, { abre: 0, giro: -.4 }] };
 /* =====================================================================
+   LA UTILERÍA SUELTA (en el mundo, con los pies o el centro en (x, y, z); y = alto en cm)
+   · rep3EspadaSK(put_, t, x, y, z, o): o.tipo ('partecielos' | 'lamento' | 'sinnombre' | 'ganga' | 'vieja'), o.ang (hacia dónde va la
+     hoja, radianes de pantalla: −π/2 hacia arriba, 0 a la derecha; de 0,05 en 0,05), (x, y) = la cruz. o.clavada: la punta hundida en
+     el suelo (o.hunde px, de serie 7; ang de serie π/2 − 0,25) y (x, y) = donde entra en la arena. o.doblez, o.viento (Ganga).
+     Devuelve R con .punta y .pomo ([x, alto, z]).
+   · rep3PapelitoSK(put_, t, x, y, z, o): el papelito de garantía (o.giro 0…3, cuartos de vuelta).
+   · rep3GotasSK(put_, t, x, y, z, o): o.n frasquitos de agua (1…6 en fila; más, en montón, hasta 28).
+   · rep3AbacoSK(put_, t, x, y, z, o): el ábaco de la Patrona (o.cuentas 0…6). · rep3SelloSK(…): el sello de la caravana suelto.
+   ===================================================================== */
+const REP3_PAL_PROPS_SK = { ...REP3_PAL_UTIL_SK, W: [238, 198, 102], w: [168, 126, 50], v: [96, 62, 36], s: [200, 40, 46], S: [120, 24, 30], Z: [255, 255, 255] };
+function rep3AbacoDibSK(g, x0, y0, n = 0) {
+  repFilasSK(g, x0, y0, ['WWWWWWWWWWWWWW', 'Wv..........vW', 'Wv..........vW', 'Wv..........vW', 'Wv..........vW', 'Wv..........vW', 'Wv..........vW', 'Wv..........vW', 'wwwwwwwwwwwwww']);
+  [['$', '%'], ['*', '_'], ['9', '0']].forEach(([c, c2], j) => { const y = y0 + 2 + j * 2; repLineaSK(g, x0 + 2, y, x0 + 11, y, 'v');
+    const pasa = Math.max(0, Math.min(4, n - j * 2)); for (let i = 0; i < 4; i++) { const x = i < pasa ? x0 + 11 - i * 1.2 - (pasa - 1 - i) * .2 : x0 + 2 + i * 1.2; repPonSK(g, x, y, c); repPonSK(g, x, y + 1, c2); } }); }
+function rep3UtilDibSK(o = {}) {
+  if (o.que === 'espada') { const C = repCuadroSK(84, 84, 42, 42), T = o.tipo || 'vieja', a = o.ang ?? -Math.PI / 2, E = REP3_ESP_SK[T] || REP3_ESP_SK.vieja;
+    C.capa(g => { const u = rep3USK(a), L = E.L, hd = o.clavada ? (o.hunde ?? 7) : 0, A = o.clavada ? [-u[0] * (L - hd), -u[1] * (L - hd)] : [0, 0];
+      const r = rep3EspadaDibSK(g, A, a, T, { viento: o.viento, doblez: o.doblez, semilla: o.semilla });
+      if (o.clavada) { for (let y = 1; y < 42; y++) for (let x = -42; x < 42; x++) repPonSK(g, x, y, '.'); }
+      C.out.punta = r.punta; C.out.pomo = r.pomo; });
+    return C.out; }
+  if (o.que === 'papelito') { const C = repCuadroSK(14, 14, 7, 11); C.capa(g => rep3PapelitoDibSK(g, 0, 0, o.giro || 0)); return C.out; }
+  if (o.que === 'gotas') { const C = repCuadroSK(40, 34, 20, 32), n = Math.max(1, Math.min(28, o.n || 1));
+    C.capa(g => { if (n <= 6) { for (let i = 0; i < n; i++) rep3FrascoDibSK(g, (i - (n - 1) / 2) * 4, 0); return; }
+      /* el montón: filas de 7, 6, 5… de abajo arriba */
+      let left = n, row = 0; while (left > 0) { const k = Math.min(left, 7 - row); for (let i = 0; i < k; i++) rep3FrascoDibSK(g, (i - (k - 1) / 2) * 3.4, -row * 5); left -= k; row++; } });
+    return C.out; }
+  if (o.que === 'abaco') { const C = repCuadroSK(18, 12, 7, 10); C.capa(g => rep3AbacoDibSK(g, -7, -9, o.cuentas || 0)); return C.out; }
+  if (o.que === 'sello') { const C = repCuadroSK(10, 12, 5, 10); C.capa(g => { repTuboSK(g, [[0, -8], [0, -3]], .9, 'WWwvv'); repElSK(g, 0, -8.5, 1.8, 1.5, 'WWwvv', { l: .3 }); repFilasSK(g, -2, -2, ['vvvvv', 'sssss', 'SSSSS']); }); return C.out; }
+  return repCuadroSK(2, 2, 1, 1).out; }
+const REP3_UTIL_PIE_SK = { espada: [42, 42], papelito: [7, 11], gotas: [20, 32], abaco: [7, 10], sello: [5, 10] };
+function rep3UtilIdSK(que) { const id = 'rep3Util_' + que, P = REP3_UTIL_PIE_SK[que] || [1, 1];
+  if (typeof ELENCO !== 'undefined' && !ELENCO[id]) ELENCO[id] = { nombre: 'Utilería del capítulo 3', rol: que, pal: REP3_PAL_PROPS_SK, cell: REP_CELL_SK, foot: P[0], suelo: P[1], sombraW: que === 'espada' ? 4 : 5,
+    frame(o = {}) { return rep3UtilDibSK({ ...o, que }); } }; return id; }
+function rep3UtilSK(put_, t, que, f, x, y, z, o, cab) {
+  const id = rep3UtilIdSK(que), R = repPintaSK(put_, id, f, x, z, { ...o, y, pos: false, sombra: o.sombra ?? (y < 5) }, cab);
+  const c = typeof elencoCanvas === 'function' ? elencoCanvas(id, f) : null, g = c && c.grid, cm = REP_CELL_SK * (o.k ?? 1), d = o.dir === -1 ? -1 : 1;
+  if (g) for (const key of ['punta', 'pomo']) if (g[key]) R[key] = [x + d * g[key][0] * cm, y - g[key][1] * cm, z - .5];
+  return R; }
+function rep3EspadaSK(put_, t, x, y, z, o = {}) { const tipo = o.tipo || 'vieja', cl = !!o.clavada, a = o.ang ?? (cl ? Math.PI / 2 - .25 : -Math.PI / 2);
+  const f = { tipo, ang: Math.round(a / .05) * .05 }; if (cl) { f.clavada = 1; f.hunde = o.hunde ?? 7; }
+  if (tipo === 'ganga') { f.viento = o.viento ?? Math.floor(t * 6) % 4 / 4; if (o.doblez) f.doblez = Math.round(o.doblez * 10) / 10; }
+  if (o.semilla) f.semilla = o.semilla;
+  return rep3UtilSK(put_, t, 'espada', f, x, y, z, { ...o, sombra: o.sombra ?? cl }, 20); }
+function rep3PapelitoSK(put_, t, x, y, z, o = {}) { return rep3UtilSK(put_, t, 'papelito', { giro: (o.giro || 0) % 4 }, x, y, z, o, 8); }
+function rep3GotasSK(put_, t, x, y, z, o = {}) { return rep3UtilSK(put_, t, 'gotas', { n: Math.max(1, Math.min(28, Math.round(o.n ?? 1))) }, x, y, z, o, 8); }
+function rep3AbacoSK(put_, t, x, y, z, o = {}) { return rep3UtilSK(put_, t, 'abaco', { cuentas: o.cuentas || 0 }, x, y, z, o, 9); }
+function rep3SelloSK(put_, t, x, y, z, o = {}) { return rep3UtilSK(put_, t, 'sello', {}, x, y, z, o, 10); }
+/* =====================================================================
+   LOS BOCADILLOS DEL CAPÍTULO 3 (el estándar de 17_bocadillos.js con tres materiales nuevos)
+   etiqueta (Tenazas: etiqueta de precio de cartón, con el agujero reforzado y su cordel; se mece un poco; variante 'mercado':
+   cartulina azul para los extras) · albaran (la Patrona: albarán de papel de copia con el borde perforado, columnas y el sello
+   redondo de la caravana; variante 'caravana' para los escarabajos) · pellejo (Aguijón: piel curtida, cosida al borde con tiento,
+   con una quemadura).
+   ===================================================================== */
+if (typeof BOCADILLO_FAMILIAS !== 'undefined' && typeof BOCADILLO_KIT !== 'undefined') {
+  const F = BOCADILLO_FAMILIAS, K = BOCADILLO_KIT, { R, P, caja, ovalo, disco, anillo, linea, ruido, encima, mix, osc, cla, RZ } = K;
+  /* ---------- ETIQUETA (Tenazas) ---------- */
+  F.etiqueta = { entrada: 'cae', letra: 'rotulador', sonido: 'carton', mayus: false,
+    colores(S) { const az = S.variante === 'mercado'; return { papel: az ? [206, 226, 236] : [222, 184, 128], tinta: [34, 26, 30], borde: az ? [90, 120, 150] : [140, 98, 56], fibra: az ? [180, 204, 220] : [200, 160, 104],
+      cordel: [236, 222, 190], cordelO: [160, 136, 100], ojal: [236, 196, 96], ojalO: [150, 110, 40], rojo: [204, 50, 50], tabTinta: [255, 244, 220], marca: [204, 50, 50] }; },
+    medidas: () => ({ slot: { x: 14, y: 8, w: 34, h: 34 }, tx: 55, der: 12, tabX: 16, tabSube: 7 }),
+    pinta(u, Z) { const { wu: w, hu: h, C } = Z;
+      /* el cartón con la punta de etiqueta a la izquierda (esquinas cortadas) */
+      const forma = (d, col) => { for (let y = d; y < h - d; y++) { const m = Math.max(0, 9 - Math.min(y - d, h - 1 - d - y)); R(u, d + m, y, w - 2 * d - m - (y < d + 2 || y > h - d - 3 ? 1 : 0), 1, col); } };
+      forma(0, C.borde); forma(1, C.papel);
+      encima(u, () => { ruido(u, 0, 0, w, h, [120, 80, 40], .08, 301, .35); for (let k = 0; k < 40; k++) { const x = Math.floor(hsh(k, 302) * w), y = Math.floor(hsh(k, 303) * h); R(u, x, y, 2 + Math.floor(hsh(k, 304) * 3), 1, C.fibra); }
+        /* un precio viejo tachado, en rojo, arriba a la derecha */ const px = w - 24, py = h - 9; R(u, px, py, 3, 1, C.rojo); R(u, px + 2, py, 1, 4, C.rojo); R(u, px, py + 4, 3, 1, C.rojo); R(u, px + 5, py, 1, 5, C.rojo); R(u, px + 5, py, 3, 1, C.rojo); R(u, px + 7, py, 1, 5, C.rojo); R(u, px + 5, py + 4, 3, 1, C.rojo);
+        linea(u, px - 2, py + 5, px + 10, py - 1, C.tinta); });
+      /* el ojal reforzado y el cordel que sale hacia arriba */
+      const ox = 6, oy = Math.round(h / 2); disco(u, ox, oy, 3.5, C.ojalO); disco(u, ox, oy, 2.6, C.ojal); u.clearRect(ox - 1, oy - 1, 2, 2);
+      for (let k = 0; k < 18; k++) { const x = ox - 1 + Math.round(Math.sin(k * .35) * 2) - k * .15, y = oy - 2 - k; P(u, Math.round(x), y, k % 3 ? C.cordel : C.cordelO); } },
+    retrato(u, Z) { const s = Z.slot, C = Z.C; R(u, s.x - 2, s.y - 2, s.w + 4, s.h + 4, C.borde); R(u, s.x - 1, s.y - 1, s.w + 2, s.h + 2, C.fibra); R(u, s.x, s.y, s.w, s.h, [74, 58, 54]);
+      for (let k = 0; k < 6; k++) P(u, s.x + 2 + Math.floor(hsh(k, 305) * (s.w - 4)), s.y + 2 + Math.floor(hsh(k, 306) * (s.h - 4)), [96, 76, 70]); },
+    pestana(u, Z) { const T = Z.tab, C = Z.C; caja(u, T.x, T.y, T.w, T.h, 1, osc(C.rojo, .4)); caja(u, T.x + 1, T.y + 1, T.w - 2, T.h - 1, 1, C.rojo); R(u, T.x + 1, T.y + 1, T.w - 2, 1, cla(C.rojo, .3)); },
+    mueve(Z) { return { dy: Math.round(Math.sin(Z.t * 2.1) * .7) }; },
+    vivoAlto(Z) { /* un destello de feria que cruza el precio tachado */ const k = (Z.t * .35) % 1; if (k > .18) return; const x = Z.wu - 26 + k * 70; RZ(Z, x, Z.hu - 10, 1, 6, [255, 250, 220], .7); } };
+  /* ---------- ALBARÁN (la Patrona) ---------- */
+  F.albaran = { entrada: 'imprime', letra: 'tecla', sonido: 'estampa', mayus: true,
+    colores(S) { const cv = S.variante === 'caravana'; return { papel: cv ? [236, 246, 232] : [250, 244, 214], tinta: [30, 34, 60], borde: [170, 156, 120], raya: [176, 196, 214], rayaO: [120, 146, 176],
+      cabecera: cv ? [120, 170, 140] : [96, 130, 170], sello: [190, 46, 58], copia: [80, 90, 170], tabTinta: [255, 255, 255], marca: [190, 46, 58] }; },
+    medidas: () => ({ slot: { x: 16, y: 9, w: 34, h: 34 }, tx: 57, der: 22, tabX: 18, tabSube: 7 }),
+    pinta(u, Z) { const { wu: w, hu: h, C } = Z;
+      R(u, 0, 0, w, h, C.borde); R(u, 1, 1, w - 2, h - 2, C.papel);
+      /* el borde perforado a la izquierda (agujeros de verdad) y el trepado */
+      for (let y = 4; y < h - 3; y += 6) { u.clearRect(4, y, 3, 3); P(u, 4, y + 3, C.borde); P(u, 6, y + 3, C.borde); }
+      for (let y = 2; y < h - 1; y += 2) P(u, 10, y, C.borde);
+      encima(u, () => { ruido(u, 0, 0, w, h, [120, 120, 90], .05, 311, .3);
+        R(u, 11, 1, w - 12, 4, C.cabecera); for (let x = 14; x < w - 4; x += 4) P(u, x, 2, cla(C.cabecera, .4));
+        for (let y = 12; y < h - 3; y += 6) for (let x = 54; x < w - 3; x++) if ((x + y) % 3) P(u, x, y, C.raya);
+        for (const x of [w - 46, w - 24]) { for (let y = 5; y < 9; y++) P(u, x, y, C.rayaO); for (let y = h - 5; y < h - 1; y++) P(u, x, y, C.rayaO); }
+        /* el calco de papel de copia: una línea fantasma, un poco corrida */ for (let x = 60; x < w - 50; x++) if (hsh(x, 312) < .5) P(u, x, h - 7, mix(C.papel, C.copia, .25)); });
+      /* el sello de la caravana: un círculo con la bola rodando dentro, ladeado */
+      const sx = w - 12, sy = h - 11; anillo(u, sx, sy, 7, 7, 1, C.sello); anillo(u, sx, sy, 5, 5, 1, mix(C.sello, C.papel, .35)); disco(u, sx, sy + 1, 2.5, C.sello);
+      R(u, sx - 4, sy + 4, 9, 1, C.sello);
+      for (let k = 0; k < 14; k++) if (hsh(k, 313) < .35) u.clearRect(sx - 7 + Math.floor(hsh(k, 314) * 14), sy - 7 + Math.floor(hsh(k, 315) * 14), 1, 1); },
+    retrato(u, Z) { const s = Z.slot, C = Z.C; R(u, s.x - 2, s.y - 2, s.w + 4, s.h + 4, C.rayaO); R(u, s.x - 1, s.y - 1, s.w + 2, s.h + 2, C.papel); R(u, s.x, s.y, s.w, s.h, [58, 66, 70]);
+      for (let y = s.y + 3; y < s.y + s.h; y += 4) R(u, s.x, y, s.w, 1, [66, 74, 78]); },
+    pestana(u, Z) { const T = Z.tab, C = Z.C; R(u, T.x, T.y, T.w, T.h, osc(C.cabecera, .4)); R(u, T.x + 1, T.y + 1, T.w - 2, T.h - 1, C.cabecera); for (let x = T.x + 2; x < T.x + T.w - 1; x += 3) P(u, x, T.y + 1, cla(C.cabecera, .35)); },
+    vivoAlto(Z) { /* la tinta del sello aún brilla un poco */ const k = (Z.t * .5) % 1; if (k > .25) return; RZ(Z, Z.wu - 17 + Math.round(k * 40), Z.hu - 17, 1, 1, [255, 160, 160], .8); } };
+  /* ---------- PELLEJO (Aguijón) ---------- */
+  F.pellejo = { entrada: 'cae', letra: 'grabado', sonido: 'tambor', mayus: true,
+    colores() { return { papel: [200, 160, 112], tinta: [44, 24, 18], borde: [96, 62, 40], mancha: [176, 134, 88], tiento: [70, 44, 30], tientoL: [150, 110, 76], quema: [64, 40, 30], tabTinta: [250, 230, 200], marca: [150, 60, 40] }; },
+    medidas: () => ({ slot: { x: 12, y: 8, w: 34, h: 34 }, tx: 53, der: 14, tabX: 14, tabSube: 7 }),
+    pinta(u, Z) { const { wu: w, hu: h, C } = Z;
+      /* la piel: borde irregular, con dos lóbulos (las patas del pellejo) */
+      for (let y = 0; y < h; y++) { const a = Math.round(1 + Math.sin(y * .5) * 1 + hsh(y, 321) * 1.5), b = Math.round(1 + Math.sin(y * .43 + 2) * 1 + hsh(y, 322) * 1.5);
+        R(u, a, y, w - a - b, 1, C.borde); R(u, a + 1, y, w - a - b - 2, 1, C.papel); }
+      for (let x = 0; x < w; x++) { const t = Math.round(hsh(x, 323) * 1.4 + (x % 37 < 4 ? 1 : 0)); if (t) u.clearRect(x, 0, 1, t); if (t) P(u, x, t, C.borde); const v = Math.round(hsh(x, 324) * 1.4 + (x % 41 < 4 ? 1 : 0)); if (v) u.clearRect(x, h - v, 1, v); if (v) P(u, x, h - v - 1, C.borde); }
+      encima(u, () => { ruido(u, 0, 0, w, h, [90, 56, 30], .1, 325, .4); for (let k = 0; k < 9; k++) ovalo(u, 8 + hsh(k, 326) * (w - 16), 6 + hsh(k, 327) * (h - 12), 2 + hsh(k, 328) * 4, 1 + hsh(k, 329) * 2, C.mancha);
+        /* la quemadura, abajo a la derecha */ ovalo(u, w - 22, h - 8, 7, 4, mix(C.papel, C.quema, .45)); ovalo(u, w - 22, h - 8, 4, 2, C.quema); });
+      /* el tiento: puntadas cruzadas por todo el borde */
+      for (let x = 6; x < w - 6; x += 6) { linea(u, x, 3, x + 3, 5, C.tiento); P(u, x + 1, 3, C.tientoL); linea(u, x, h - 6, x + 3, h - 4, C.tiento); P(u, x + 1, h - 6, C.tientoL); }
+      for (let y = 7; y < h - 7; y += 6) { linea(u, 3, y, 5, y + 3, C.tiento); linea(u, w - 4, y, w - 6, y + 3, C.tiento); } },
+    retrato(u, Z) { const s = Z.slot, C = Z.C; caja(u, s.x - 2, s.y - 2, s.w + 4, s.h + 4, 3, C.tiento); caja(u, s.x - 1, s.y - 1, s.w + 2, s.h + 2, 2, C.mancha); caja(u, s.x, s.y, s.w, s.h, 2, [66, 50, 44]);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; P(u, Math.round(s.x + s.w / 2 + Math.cos(a) * (s.w / 2 + 1.5)), Math.round(s.y + s.h / 2 + Math.sin(a) * (s.h / 2 + 1.5)), C.tientoL); } },
+    pestana(u, Z) { const T = Z.tab, C = Z.C; caja(u, T.x, T.y, T.w, T.h, 2, C.tiento); caja(u, T.x + 1, T.y + 1, T.w - 2, T.h - 1, 1, mix(C.tiento, C.marca, .5)); },
+    vivoAlto(Z) { /* una brasa que se apaga en la quemadura */ const b = .3 + .3 * Math.sin(Z.t * 1.7); RZ(Z, Z.wu - 23, Z.hu - 9, 2, 1, [255, 140, 60], b); } };
+  if (typeof BOCADILLO_TIMBRES !== 'undefined') { const T = BOCADILLO_TIMBRES, V = () => AU.bV, h = b => hsh(b.t * 13.7, b.f * .01);
+    /* el cartón: un roce seco de rotulador; al acabar, la campanilla de feria */
+    T.carton = (at, b) => { if (h(b) < .4) noiseHit(at, .03, { type: 'bandpass', f: 1600 + h(b) * 900, q: 3, vol: .025, dest: V() }); if (b.fin) { tone(1568, at + .12, .18, .014, 'triangle', null, V()); tone(2093, at + .2, .26, .012, 'triangle', null, V()); } };
+    /* la estampa: teclas de máquina y, al acabar, el golpe del sello sobre el albarán */
+    T.estampa = (at, b) => { T.tecla && T.tecla(at, b); if (b.fin) { noiseHit(at + .16, .06, { type: 'lowpass', f: 500, vol: .09, dest: V() }); tone(96, at + .16, .1, .04, 'sine', 70, V()); } };
+    /* el tambor: el cuero que retumba bajo, poco y seco */
+    T.tambor = (at, b) => { if (h(b) < .18) tone(70 + h(b) * 30, at, .08, .02, 'sine', 50, V()); if (b.fin) { noiseHit(at + .12, .09, { type: 'lowpass', f: 300, vol: .08, dest: V() }); tone(58, at + .12, .22, .05, 'sine', 40, V()); } }; }
+}
+if (typeof BOCADILLOS !== 'undefined') Object.assign(BOCADILLOS, {
+  tenazas: { fam: 'etiqueta' }, patrona: { fam: 'albaran' }, aguijon: { fam: 'pellejo' },
+  caravana: { fam: 'albaran', variante: 'caravana' }, escarabajo: { fam: 'albaran', variante: 'caravana' }, mercado: { fam: 'etiqueta', variante: 'mercado' },
+  lagarto: { fam: 'etiqueta', variante: 'mercado' }, camaleon: { fam: 'etiqueta', variante: 'mercado' }, tortuga: { fam: 'etiqueta', variante: 'mercado' } });
+if (typeof BOCADILLO_NOMBRES !== 'undefined') Object.assign(BOCADILLO_NOMBRES, {
+  tenazas: { es: 'TENAZAS', en: 'PINCERS' }, patrona: { es: 'LA PATRONA', en: 'THE BOSS' }, aguijon: { es: 'AGUIJÓN', en: 'STINGER' },
+  caravana: { es: 'LA CARAVANA', en: 'THE CARAVAN' }, escarabajo: { es: 'ESCARABAJO', en: 'BEETLE' }, mercado: { es: 'EL MERCADO', en: 'THE MARKET' }, lagarto: { es: 'LAGARTO', en: 'LIZARD' },
+  camaleon: { es: 'CAMALEÓN', en: 'CHAMELEON' }, tortuga: { es: 'TORTUGA', en: 'TORTOISE' } });
+/* =====================================================================
    LAS FICHAS (en las tablas de 10_reparto.js, con rep2FichaSK de 11_reparto2.js: monstruoSK las usa tal cual)
    ===================================================================== */
 rep2FichaSK('tenazas', 'Tenazas', 'Cangrejo ermitaño chatarrero: su concha es una olla llena de espadas; charlatán de feria', { base: 430, paso: 1.06, onda: 'square' },
-  REP3_PAL_TENAZAS_SK, 50, 82, 30, 34, [52, 40, 82, 72], rep3TenPoseSK, REP3_ANIM_TEN_SK,
+  REP3_PAL_TENAZAS_SK, 50, 82, 30, 34, [50, 38, 82, 70], rep3TenPoseSK, REP3_ANIM_TEN_SK,
   { reposo: .4, hablar: .13, saca: .21, muestra: .3, rebusca: .25, da: .16, cobra: .2, andar: .12 }, ['saca', 'rebusca', 'da', 'cobra'], { andar: 1 },
   ['espada', 'faltan', 'lleva', 'n', 'viento']);
 rep2FichaSK('patrona', 'La Patrona', 'Escarabaja pelotera, jefa de la caravana: gafas de arena, pañuelo y ábaco; seca y exacta', { base: 290, paso: 1.04, onda: 'square' },
-  REP3_PAL_PATRONA_SK, 40, 72, 44, 24, [38, 20, 62, 40], rep3PatronaSK, REP3_ANIM_PAT_SK,
+  REP3_PAL_PATRONA_SK, 40, 72, 44, 24, [35, 17, 61, 43], rep3PatronaSK, REP3_ANIM_PAT_SK,
   { reposo: .45, hablar: .14, abaco: .16, sella: .14, da: .2, empuja: .13, andar: .12 }, ['sella'], { andar: 1, empuja: 1 },
   ['lleva', 'cuentas', 'quedan', 'viento']);
 for (const V of ['escarabajo1', 'escarabajo2', 'escarabajo3', 'escarabajo4'])
   rep2FichaSK(V, { escarabajo1: 'Escarabajo de cobre', escarabajo2: 'Escarabajo verdín', escarabajo3: 'Escarabajo de acero', escarabajo4: 'Escarabajo de oro viejo' }[V],
     'Escarabajo de la caravana: empuja una bola enorme y se asusta de todo', { base: 520 + 40 * +V.slice(-1), paso: 1.08, onda: 'triangle' },
-    { ...REP3_PAL_ESC_BASE_SK, ...REP3_METALES_SK[V] }, 24, 32, 16, 12, [28, 14, 44, 30], o => rep3EscarabajoSK(o, V), REP3_ANIM_ESC_SK,
+    { ...REP3_PAL_ESC_BASE_SK, ...REP3_METALES_SK[V] }, 24, 32, 16, 12, [26, 14, 46, 34], o => rep3EscarabajoSK(o, V), REP3_ANIM_ESC_SK,
     { reposo: .4, andar: .1, rueda: .12, desbandada: .07, susto: .2 }, ['susto'], { andar: 1, rueda: 1, desbandada: 1.6 }, ['compra', 'sudor']);
 rep2FichaSK('aguijon', 'Aguijón', 'Escorpión viejo: el aguijón vendado, cicatrices y una pinza mellada; habla poco y seco', { base: 150, paso: 1.02, onda: 'square' },
-  REP3_PAL_AGUIJON_SK, 44, 66, 30, 30, [52, 42, 72, 60], rep3AguijonSK, REP3_ANIM_AG_SK,
+  REP3_PAL_AGUIJON_SK, 44, 66, 30, 30, [48, 40, 72, 64], rep3AguijonSK, REP3_ANIM_AG_SK,
   { reposo: .5, andar: .13, hablar: .16, asiente: .14, toque: .1, cuenta: .4, grita: .12 }, ['asiente', 'toque'], { andar: 1 }, ['n', 'venda']);
 for (const V of Object.keys(REP3_LAGARTOS_SK))
   rep2FichaSK(V, { lagarto1: 'Lagarto del cántaro', lagarto2: 'Lagarto viejo', lagarto3: 'Lagarto mercader', lagarto4: 'Lagartija de la cesta' }[V], 'Extra del mercado: lagarto con turbante y túnica',
-    { base: { lagarto1: 400, lagarto2: 300, lagarto3: 340, lagarto4: 560 }[V], paso: 1.05, onda: 'triangle' }, rep3PalLagartoSK(V), 30, 58, 34 + REP3_LAGARTOS_SK[V].alto, 14, [30, 20, 48, 38],
+    { base: { lagarto1: 400, lagarto2: 300, lagarto3: 340, lagarto4: 560 }[V], paso: 1.05, onda: 'triangle' }, rep3PalLagartoSK(V), 30, 58, 34 + REP3_LAGARTOS_SK[V].alto, 14, [26, 20, 48, 42],
     o => rep3LagartoPoseSK(o, V), REP3_ANIM_LAG_SK, { reposo: .45, andar: .12, regatea: .2, hablar: .14 }, [], { andar: 1 }, ['lleva']);
-rep2FichaSK('camaleon', 'Camaleón', 'Extra del mercado: cambia de color cuando regatea', { base: 470, paso: 1.1, onda: 'triangle' }, REP3_PAL_CAM_SK, 28, 54, 36, 12, [30, 14, 46, 30],
+rep2FichaSK('camaleon', 'Camaleón', 'Extra del mercado: cambia de color cuando regatea', { base: 470, paso: 1.1, onda: 'triangle' }, REP3_PAL_CAM_SK, 28, 54, 36, 12, [24, 14, 46, 36],
   rep3CamaleonSK, REP3_ANIM_CAM_SK, { reposo: .4, andar: .13, regatea: .2, hablar: .14 }, [], { andar: 1 }, ['color', 'lleva']);
-rep2FichaSK('tortuga', 'Tortuga', 'Extra del mercado: vende a la sombra y se abanica', { base: 220, paso: 1.02, onda: 'triangle' }, REP3_PAL_TORTUGA_SK, 28, 50, 32, 16, [30, 16, 46, 32],
+rep2FichaSK('tortuga', 'Tortuga', 'Extra del mercado: vende a la sombra y se abanica', { base: 220, paso: 1.02, onda: 'triangle' }, REP3_PAL_TORTUGA_SK, 28, 50, 32, 16, [28, 16, 48, 36],
   rep3TortugaSK, REP3_ANIM_TOR_SK, { reposo: .6, abanico: .18, hablar: .16 }, [], {}, []);
 /* =====================================================================
    EN EL MUNDO · rep3SerSK = monstruoSK + los puntos de enganche de cada cuadro, ya en el mundo ([x, alto en cm, z])
@@ -669,3 +839,9 @@ function rep3SerSK(put_, t, id, x, z, o = {}) {
 }
 /* lo que se decide con t antes de pintar: el camaleón cambia de color al regatear (si no se le da o.color) */
 function rep3AntesSK(id, t, q) { if (id === 'camaleon' && q.color === undefined) q.color = q.anim === 'regatea' ? Math.floor(Math.max(0, t - (q.t0 || 0)) * 2.5) % 8 : 0; }
+/* en la carga del capítulo 3: lo que no precalienta 10_reparto.js (las otras espadas de Tenazas, las bolas que ruedan, la utilería) */
+if (typeof LOAD_SERIE_SK !== 'undefined') LOAD_SERIE_SK.push(['Rodando las bolas de la caravana…', () => { if (!rep3Cap3SK() || typeof elencoCanvas !== 'function') return;
+  for (const espada of ['lamento', 'sinnombre', 'ganga']) for (const anim of ['saca', 'muestra']) for (let i = 0; i < REP_ANIM_SK.tenazas[anim].length; i++) elencoCanvas('tenazas', { anim, i, espada });
+  for (const r of [18, 24]) for (let k = 0; k < 16; k++) elencoCanvas(rep3BolaIdSK(r), { giro: k, semilla: 0 });
+  elencoCanvas(rep3BolaIdSK(18), { giro: 0, semilla: 0, rota: 1 });
+  for (const tipo of ['partecielos', 'lamento', 'sinnombre', 'ganga']) elencoCanvas(rep3UtilIdSK('espada'), { tipo, ang: Math.round(-Math.PI / 2 / .05) * .05 }); }]);

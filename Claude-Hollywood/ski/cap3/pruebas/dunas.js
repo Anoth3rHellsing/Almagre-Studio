@@ -43,7 +43,7 @@ const PRUEBAS = [
   const rows = Math.ceil(lista.length / cols), ms = [];
   await p.evaluate(({ W, H }) => { const S = document.createElement('canvas'); S.width = W; S.height = H; S.id = 'hojaSK'; const g = S.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, W, H); document.body.appendChild(S); S.style.display = 'none'; }, { W: cols * tw, H: rows * (th + 20) + 34 });
   for (let i = 0; i < lista.length; i++) { const [rot, sitio, o, t] = lista[i];
-    const r = await p.evaluate(({ sitio, o, t, i, cols, tw, th, rot, perf }) => {
+    let r; try { r = await p.evaluate(({ sitio, o, t, i, cols, tw, th, rot, perf }) => {
       const prep = () => { const q = { ...o }, L = DUN_LADERA_SK;
         if (q.skiL) q.ski = q.skiL.map(u => { const [x, z] = dunLaderaSK(u); return [x, z, u > 0 && u < 1 ? { anim: 'caida', i: 3 } : {}]; });
         if (q.bruscaL) q.brusca = [[L.BRUSCA[0], L.BRUSCA[1]]];
@@ -56,7 +56,7 @@ const PRUEBAS = [
       const S = document.getElementById('hojaSK'), g = S.getContext('2d'), x = (i % cols) * tw, y = 34 + Math.floor(i / cols) * (th + 20);
       g.drawImage(document.getElementById('cv'), x, y + 20, tw, th); g.fillStyle = '#ddd'; g.font = '13px sans-serif'; g.fillText(rot + (pf ? `  · ${pf.med.toFixed(1)} ms` : ''), x + 5, y + 15);
       return { pf, full: document.getElementById('cv').toDataURL('image/png') };
-    }, { sitio, o, t, i, cols, tw, th, rot, perf: process.env.PERF !== '0' });
+    }, { sitio, o, t, i, cols, tw, th, rot, perf: process.env.PERF !== '0' }); } catch (e) { errs.push(rot + ': ' + e.message.split('\n').slice(0, 3).join(' ')); ms.push([rot, null]); continue; }
     if (process.env.FULL) fs.writeFileSync(path.join(out, `dun_${String(i).padStart(2, '0')}.png`), Buffer.from(r.full.split(',')[1], 'base64'));
     ms.push([rot, r.pf]); }
   const url = await p.evaluate(() => { const S = document.getElementById('hojaSK'), g = S.getContext('2d'); g.fillStyle = '#eee'; g.font = 'bold 18px sans-serif'; g.fillText('Las desventuras de SKI · cap. 3 · el Mar de Dunas (agente E1) · 1280×720 reducidas · ms por cuadro (CPU)', 10, 24); return S.toDataURL('image/png'); });

@@ -1,4 +1,40 @@
-/* LAS DESVENTURAS DE SKI · EL MAR DE DUNAS (capítulo 3, agente E1) — cabecera provisional */
+/* =====================================================================
+   LAS DESVENTURAS DE SKI · 22 · EL MAR DE DUNAS (capítulo 3) · prefijo dun / camp / oas / ciu, sufijo SK
+   Decorados del capítulo 3, con el contrato de 20_decorados.js: cada uno es fn(put_, t, o) → D = { fin, luz(x, y, z) → {k, col}, luzSK, … }
+   y con o.items(put_, t, D) hace flush y D.fin() (como trincheraSK, almacenSK…). Encuadres en DUN_ENC_SK (también en DEC_ENC_SK).
+   Unidades del motor: 1 = 1 cm, y hacia abajo (el suelo llano en y 0), la cámara mira hacia +z.
+
+   dunasSK(put_, t, o)   EL MAR DE DUNAS. Un campo de alturas analítico por sitio (dunas con barlovento suave y cara de avalancha a 31°),
+     con el suelo pintado con su luz al cargar (ondas, sombras arrojadas, regueros, huellas de escarabajo) y las dunas de cerca como malla.
+     o.sitio: 'ladera' (escena 1: la duna de la croqueta) · 'cresta' (la cresta larga de la caravana) · 'llanura' (el llano del amanecer, el
+       hundimiento) · también 'campamento' y 'oasis' (mejor con sus funciones).
+     o.hora: 'dia' (blanco de calor, sol duro de lado, calima) · 'amanecer' (rosa y frío, sombras largas) · 'tarde' (oro, sol bajo de frente,
+       contraluz y rayos) · 'noche' (azul, con el cielo de estrellas de campCieloSK).
+     o.aleta: el surco de una aleta que cruza la arena (estela en V, abultamiento, polvo): t0 (trayectoria por defecto del sitio,
+       DUN_ALETA_SK), {t0, pts: [[dt, x, z, k], …]} o [[t, x, z, k], …] absolutos (k: 0 hundida … 1 fuera). D.aleta(t) → {x, z, k, alto, ang,
+       dir: [dx, dz], v} para que el de la aleta (aletaSK) la dibuje encima, en su sitio y con su rumbo.
+     o.hundimiento: {t, x, z, r, dur, cierra, durCierra, hondo, giro} (o lista): un embudo de arena que gira y traga (GLUP: r 80, dur .5;
+       la Vieja: r 900). o.ola: {t, x, z, v, alto, dura}: la ola de arena que sale del hundimiento; D.olaAlto(x, z, t).
+     o.brilla (t0), o.brillaX, o.brillaZ: la arena brilla (el siguiente salto). o.varadero: true | false | {x, z} (en 'ladera', por
+       defecto en DUN_LADERA_SK.VARADERO, pequeño en el horizonte). o.viento, o.calima, o.destellos (0…1), o.sol {az, el}, o.grado,
+       o.rayos, o.actores [[x, z, alto, ancho]] (sombras sobre la arena, siguiendo el relieve), o.antesLuz, o.items, o.post, o.tono.
+     D: alto(x, z) → cm hacia arriba; alSol(x, z) → 0…1; opcSK(x, z, extra) → opciones de skiSK / monstruoSK para estar de pie en la arena
+       ({y, luz, borde, sombraCol, sombraA, sombra: false si y > 4}); aleta(t); olaAlto(x, z, t); sombras(lista); sol (px del sol);
+       ladera | cresta | llanura (sus coordenadas).
+     Coordenadas: DUN_LADERA_SK {CRESTA [x, z, alto], PIE, ESPADA, BRUSCA, PLIEGO, VARADERO} y dunLaderaSK(u) → [x, z, alto] (u 0 la cresta …
+       1 el pie: el camino de la croqueta); dunCrestaSK(x) → [x, z, alto] (la caravana por la cresta, x de −6000 a 6000);
+       DUN_LLANURA_SK {CARAVANA {z, x0, x1}, HUNDE [x, z], ALETA_DESDE, DUNA}; dunAlturaSK(x, z, sitio), dunPendienteSK(x, z, sitio).
+   campamentoSK(put_, t, o)   LA NOCHE: el cielo enorme (campCieloSK: vía láctea, miles de estrellas, fugaces), la hoguera, las bolas de la
+     caravana en corro, tiendas, cactus; el de entrenar con o.rama (t0: le corta el brazo, cae) y o.puas (t0 | {t, dir}). Ver CAMP_SK.
+   oasisSK(put_, t, o)   EL OASIS DE LA GOTA AL ATARDECER: la charca que refleja el cielo y el sol, palmeras a contraluz que se mecen, rocas,
+     juncos y la piedra de enderezar (OASIS_SK.PIEDRA). o.brilla (t0) para el siguiente salto. Ver OASIS_SK.
+   ciudadHundidaSK(put_, t, o)   EL VISTAZO AL CAPÍTULO 4: la ciudad bajo el agua, farolas, rayos, burbujas y la cola de peces con corbata
+     delante de la VENTANILLA. Ver CIUDAD_SK.
+   almacenSK + o.cajas: [{txt: 'Índice dcho.'}] y el cristal nuevo de «Mano dcha.» (ver más abajo; sin eso, el almacén de siempre).
+
+   Coste (CPU, 1280 × 720, con la luz y el acabado): ver el informe del agente E1 y pruebas/dunas.js (SK_TAG=… node pruebas/dunas.js).
+   Lo pesado se pinta una vez: en el capítulo 3, en la carga (LOAD_SERIE_SK); en otro capítulo, la primera vez que se usa cada sitio.
+   ===================================================================== */
 const DUN_SK = { suelo: {}, rejilla: {}, sombra: {}, cielo: {}, telon: {}, lejos: {} };      /* lo pintado (cada cosa la primera vez que se usa) */
 /* ---------- las horas: el sol (acimut desde +z hacia +x y altura, en grados), la luz y la paleta de la arena ---------- */
 const DUN_HORA_SK = {
@@ -151,7 +187,7 @@ function dunCercaSK(sk, hora) {
    ===================================================================== */
 function dunCieloPintaSK(hora) {
   if (DUN_SK.cielo[hora]) return DUN_SK.cielo[hora]; const P = DUN_HORA_SK[hora], w = 480, h = 300, hr = 246, r = mulberry32(3301 + hora.length);
-  const c = decPixSK(w, h, (x, y) => { const u = clamp(y / hr); let v = Math.pow(u, hora === 'dia' ? 1.9 : 1.5) + N2(x * .03, y * .05) * .025; if (y > hr) v = 1; return dunRampaSK(P.cielo, v, x, y); }), g = c.getContext('2d');
+  const c = decPixSK(w, h, (x, y) => { const u = clamp(y / hr); let v = Math.pow(u, hora === 'dia' ? 1.9 : 1.5) + N2(x * .03, y * .05) * .025; if (y > hr) v = 1; v = clamp(v + (DUN_BAYER_SK[(y & 3) * 4 + (x & 3)] - .5) * .03) * (P.cielo.length - 1); const i = Math.min(P.cielo.length - 2, Math.floor(v)); return mixc(P.cielo[i], P.cielo[i + 1], v - i); }), g = c.getContext('2d');
   const banda = (cy, alto, largo, cols, seed, a = 1) => { for (let x = 0; x < w; x++) for (let y = Math.max(0, cy - alto); y < Math.min(hr - 2, cy + alto); y++) {
     const v = FBM(x * .012 * (300 / largo) + seed, y * .09, 4) * 1.4 + .2 - Math.abs(y - cy - N2(x * .01, seed) * alto * .5) / alto; if (v < .1) continue;
     const lit = clamp((cy - y) / alto * -.6 + .5 + (v - .1) * 1.2); g.fillStyle = cssc(dunRampaSK(cols, lit, x, y), (v > .2 ? .9 : .45) * a); g.fillRect(x, y, 1, 1); } };
@@ -288,12 +324,9 @@ function dunCalimaSK(put_, t, k, P) {
     /* el espejismo: el cielo bajo el horizonte */
     const g = ctx.createLinearGradient(0, hy - 2, 0, hy + bh * .8); g.addColorStop(0, cssc(P.cielo[5], .75 * k)); g.addColorStop(1, cssc(P.cielo[5], 0)); ctx.fillStyle = g;
     for (let y = hy - 2; y < hy + bh * .8; y += rh) { const off = Math.sin(t * 2.3 + y * .21) * 6 * k + Math.sin(t * 5.1 + y * .5) * 2; ctx.fillRect(off, y, W, rh); }
-    /* el temblor */
-    /* (una sola copia de la franja a un lienzo aparte; las filas se desplazan desde ahí) */
-    const y0 = Math.max(0, hy - bh), y1 = Math.min(H, hy + Math.round(bh * .5)), bw = Math.ceil(W), bhh = y1 - y0; if (bhh > 0) { let B = DUN_SK.calimaBuf; if (!B || B.width !== bw || B.height < bhh) { B = DUN_SK.calimaBuf = document.createElement('canvas'); B.width = bw; B.height = bhh + 8; }
-      const bg = B.getContext('2d'); bg.clearRect(0, 0, bw, B.height); bg.drawImage(ctx.canvas, 0, y0, bw, bhh, 0, 0, bw, bhh);
-      for (let y = y0; y < y1; y += rh) { const f = 1 - Math.abs(y - hy) / bh, off = Math.round((Math.sin(t * 7.3 + y * .37) * 2.2 + Math.sin(t * 3.1 + y * .11) * 1.4) * f * k * H / 720);
-        if (off) ctx.drawImage(B, 0, y - y0, bw, rh, off, y, bw, rh); } }
+    /* el temblor: hilos de luz que tiemblan sobre el horizonte (sin copiar la pantalla: leerla cuesta ~40 ms por cuadro) */
+    for (let y = hy - bh * .6; y < hy + bh * .3; y += rh * 2) { const f = 1 - Math.abs(y - hy) / bh, a = (.05 + .07 * Math.sin(t * 6.1 + y * .9)) * f * k; if (a <= 0) continue;
+      ctx.fillStyle = cssc(P.bruma, a); for (let x = (Math.sin(t * 1.7 + y) * 40) % 80 - 80; x < W; x += 80 + (y % 3) * 20) ctx.fillRect(x + Math.sin(t * 4 + y * .3 + x * .01) * 6, y, 46, Math.max(1, rh - 1)); }
     ctx.restore(); T0(); });
 }
 /* destellos de los cristales de la arena al sol (de cerca) */
@@ -412,7 +445,7 @@ function dunOlaSK(put_, t, O, sk, hora) {
 const DUN_LADERA_SK = (() => { const D = dunPrepSK(DUN_SITIOS_SK.ladera.dunas[0]), [cx, cz, ca] = dunCrestaPuntoSK('ladera', 0, -420), L = ca / DUN_TAN_SK + 160;
   const pie = [cx + D.mx * L, cz + D.mz * L], esp = [pie[0] + D.mx * 220 - D.rx * 160, pie[1] + D.mz * 220 - D.rz * 160];
   return { CRESTA: [cx, cz, ca], PIE: pie, ESPADA: esp, BRUSCA: [pie[0] - D.rx * 260 + D.mx * 60, pie[1] - D.rz * 260 + D.mz * 60], PLIEGO: [pie[0] + D.rx * 200 + D.mx * 120, pie[1] + D.rz * 200 + D.mz * 120],
-    BAJA: [D.mx, D.mz], RIDGE: [D.rx, D.rz], VARADERO: { x: 4200, z: 42000 } }; })();
+    BAJA: [D.mx, D.mz], RIDGE: [D.rx, D.rz], VARADERO: { x: -16000, z: 40000 } }; })();
 /* el camino de la croqueta: u 0 (la cresta) … 1 (el pie) → [x, z, alto]; recto ladera abajo, con un pelín de deriva */
 function dunLaderaSK(u) { const Q = DUN_LADERA_SK, [cx, cz] = Q.CRESTA, L = Math.hypot(Q.PIE[0] - cx, Q.PIE[1] - cz), d = clamp(u) * L, w = Math.sin(clamp(u) * PI) * 60, x = cx + Q.BAJA[0] * d + Q.RIDGE[0] * w, z = cz + Q.BAJA[1] * d + Q.RIDGE[1] * w; return [x, z, dunAlturaSK(x, z, 'ladera')]; }
 const DUN_CRESTA_SK = { Z: 2700, CARAVANA: [-2600, 2600], SOL: 'tarde' };
@@ -482,7 +515,7 @@ function dunDosLucesSK(w, h, cm, fn, o = {}) {
   const B = [0, 1, 2].map(() => setBufSK(w, h)), amb = o.amb || [64, 80, 128], fue = o.fuego || [255, 160, 90], dia = o.dia ? setBufSK(w, h) : null;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = fn(x, y); if (!q || !q.c) continue; const k = (y * w + x) * 4, n = [q.nx || 0, q.ny || 0], nz = Math.sqrt(Math.max(.05, 1 - n[0] * n[0] - n[1] * n[1])), a = q.a ?? 255, c = q.c;
     const nn = (.55 + .45 * n[1]) * (q.oc ?? 1); setPonSK(B[0], k, [c[0] * amb[0] / 255 * nn * 1.5, c[1] * amb[1] / 255 * nn * 1.5, c[2] * amb[2] / 255 * nn * 1.5], a);
-    for (const [i, sx] of [[1, -1], [2, 1]]) { const lam = Math.max(0, n[0] * sx * .78 + n[1] * .15 + nz * .6) * (q.oc ?? 1), f = .25 + lam * 1.15; setPonSK(B[i], k, [Math.min(255, c[0] * fue[0] / 255 * f + c[0] * .08), Math.min(255, c[1] * fue[1] / 255 * f + c[1] * .06), Math.min(255, c[2] * fue[2] / 255 * f + c[2] * .1)], a); }
+    for (const [i, sx] of [[1, -1], [2, 1]]) { const lam = Math.max(0, n[0] * sx * .95 + n[1] * .1 + nz * .3) * (q.oc ?? 1), f = .12 + lam * 1.2; setPonSK(B[i], k, [Math.min(255, c[0] * fue[0] / 255 * f + c[0] * .08), Math.min(255, c[1] * fue[1] / 255 * f + c[1] * .06), Math.min(255, c[2] * fue[2] / 255 * f + c[2] * .1)], a); }
     if (q.brilla) setPonSK(B[0], k, q.brilla, a);
     if (dia) { const lam = Math.max(0, n[0] * .5 + n[1] * .4 + nz * .75), f = .45 + lam * .7; setPonSK(dia, k, [Math.min(255, c[0] * f * 1.1), Math.min(255, c[1] * f * 1.02), Math.min(255, c[2] * f * .92)], a); } }
   const S = c => decSprSK(c, cm, o.ax ?? .5); return { noche: S(setFinBufSK(B[0])), luzI: S(setFinBufSK(B[1])), luzD: S(setFinBufSK(B[2])), dia: dia ? S(setFinBufSK(dia)) : null, cm, w, h };
@@ -499,7 +532,7 @@ function dunCactusPintaSK(sem, alto, brazos, cm = 2.6, o = {}) {
   /* la columna (redondeada arriba), con costillas verticales; u = −1…1 a lo ancho */
   const col = (x, y, x0, y0, ancho, largo, horiz) => { const L = horiz ? x - x0 : y0 - y, Wd = ancho / 2, u = horiz ? (y - (y0)) / Wd : (x - x0) / Wd; if (L < 0 || L > largo + Wd || Math.abs(u) > 1) return null;
     if (L > largo) { const dd = Math.hypot(u, (L - largo) / Wd); if (dd > 1) return null; }
-    const rib = Math.cos(u * 5.4 + (horiz ? 0 : 0)), v = .52 + rib * .18 - Math.abs(u) * .2 + N2(x * .2, y * .2) * .05, c = dunRampaSK(verde, v, x, y), spine = rib > .92 && ((horiz ? x : y) % 3 === 0);
+    const rib = Math.cos(u * 7.5), v = .5 + rib * .22 - Math.abs(u) * .22 + N2(x * .2, y * .2) * .05, c = dunRampaSK(verde, v, x, y), spine = rib > .92 && ((horiz ? x : y) % 3 === 0);
     return { c: spine ? [236, 226, 196] : c, nx: horiz ? 0 : u, ny: horiz ? -u * .8 : .2, oc: 1 }; };
   const arms = brazos.map(([lado, ya, sale, sube, gros = .7]) => ({ lado, ya: Math.round(ya / cm), sale: Math.round(sale / cm), sube: Math.round(sube / cm), aw: Math.round(tw * gros) }));
   const tronco = dunDosLucesSK(wpx, hpx, cm, (x, y) => { const q = col(x, y, cx, base, tw, base - Math.round(tw / 2) - 2, false); if (q) return q;
@@ -523,11 +556,10 @@ function dunBolaPintaSK(sem) {
   const cm = 3, R = 85, w = Math.round(R * 2 / cm) + 4, h = Math.round(R * 2 / cm) + 14, cx = w / 2, cy = h - R / cm - 2, r = mulberry32(sem), cuellos = [[-.35, .2], [.1, .32], [.42, .12]].map(([u, v]) => [cx + u * R / cm, cy - Math.sqrt(1 - u * u) * R / cm * .92 + v * 6]);
   const barro = [[86, 58, 40], [120, 84, 56], [150, 110, 76], [176, 136, 96], [204, 166, 120]], cuerda = [[90, 64, 40], [134, 98, 60], [170, 132, 84]], terra = [[120, 56, 36], [168, 86, 50], [206, 124, 74]];
   return dunDosLucesSK(w, h, cm, (x, y) => { const dx = (x - cx) / (R / cm), dy = (y - cy) / (R / cm), d = Math.hypot(dx, dy);
-    for (const [nx_, ny_] of cuellos) { const ex = x - nx_, ey = y - ny_; if (Math.abs(ex) <= 3 && ey > -7 && ey < 3) return { c: dunRampaSK(terra, .5 - ex * .12 + (ey < -5 ? .3 : 0), x, y), nx: ex / 3, ny: .3 }; if (Math.abs(ex) <= 4 && ey >= -9 && ey <= -7) return { c: terra[2], nx: ex / 4, ny: .8 }; }
     if (d > 1) return null; const nz = Math.sqrt(1 - d * d);
     const grieta = Math.abs(N2(x * .25 + sem, y * .25)) < .03, banda = Math.abs(dy * .9 + dx * .35) < .07 || Math.abs(dx * .95 - dy * .25) < .065, nudo = Math.hypot(dx - .05, dy + .05) < .12;
     let c = dunRampaSK(barro, .55 + N2(x * .12, y * .12) * .2 - (grieta ? .35 : 0), x, y); if (banda || nudo) c = dunRampaSK(cuerda, .6 + Math.sin((x + y) * 1.6) * .3, x, y);
-    if (dy > .8) c = shc(c, -.25); return { c, nx: dx, ny: -dy, oc: .75 + .25 * nz }; }, { ax: .5 });
+    if (!banda && !nudo && hsh(x * 3 + sem, y * 5) < .05) c = [214, 186, 120]; if (dy > .8) c = shc(c, -.25); return { c, nx: dx, ny: -dy, oc: .75 + .25 * nz }; }, { ax: .5 });
 }
 function dunTiendaPintaSK(sem, col1, col2) {
   const cm = 3, w = 60, h = 46, r = mulberry32(sem);
@@ -606,7 +638,7 @@ function campRamaSK(t, t0) {
 function campamentoSK(put_, t, o = {}) {
   const Pt = campPintaSK(), Q = CAMP_SK, [fx, fz] = Q.FUEGO, fk = clamp(o.fuego ?? 1), fl = campFuegoKSK(t, fk);
   const D = dunMundoSK(put_, t, { viento: .25, destellos: 0, ...o, items: undefined }, 'campamento', 'noche');
-  const luzF = (x, z) => fl * clamp(1.18 - Math.hypot(x - fx, (z - fz) * 1.2) / 1500), lado = x => x < fx ? 1 : -1;
+  const luzF = (x, z) => fl * .8 * clamp(1.1 - Math.hypot(x - fx, (z - fz) * 1.2) / 1500), lado = x => x < fx ? 1 : -1;
   /* el suelo alrededor del fuego: el charco de luz y el corro ennegrecido */
   put_(fz + 400, () => { decCharcoSK(fx, 0, fz, 1500, [255, 140, 60], .42 * fl); decCharcoSK(fx, 0, fz, 520, [255, 190, 110], .38 * fl); sombraContacto(fx - 90, fx + 90, fz - 26, fz + 26, { r: 30, a: .55, col: [10, 6, 8], round: true }); });
   /* la hoguera: piedras y troncos, el fuego en píxeles, chispas y un hilo de humo */
@@ -676,7 +708,7 @@ function dunBrillaSK(put_, t, t0, bx, bz, sk, R0 = 180) {
    o: { brilla (t0), brillaX, brillaZ (por defecto OASIS_SK.BRILLA), viento (las copas, 1), espejo (false: sin reflejo), actores, items, post, tono }
    D: agua (la charca), piedra, palmas, brilla(t) → 0…1, opcSK(x, z) (de pie en la arena, con la luz del brillo si lo hay).
    ===================================================================== */
-const OASIS_SK = { AGUA: [250, 2700, 820, 360], PIEDRA: [-620, 1500, 62], SKI: [-700, 1440], CRUZ: [-500, 1420], BRILLA: [-420, 1380],
+const OASIS_SK = { AGUA: [250, 2650, 860, 470], PIEDRA: [-620, 1500, 62], SKI: [-700, 1440], CRUZ: [-500, 1420], BRILLA: [-420, 1380],
   PALMAS: [[-480, 3080, 640, -.1, 0], [720, 3170, 560, .16, 1], [1180, 2980, 720, .24, 2], [-1000, 2640, 500, -.2, 1], [1760, 3480, 600, .1, 0], [-1560, 3420, 690, -.05, 2], [2350, 2600, 540, .2, 1], [-2300, 2300, 470, -.24, 0]],
   ROCAS: [[-260, 2270, 58, 0], [1040, 2400, 44, 1], [-1150, 2120, 36, 2], [1620, 2050, 70, 0], [-1900, 1600, 50, 1], [300, 1650, 26, 2]] };
 /* la orilla: el contorno de la charca en el plano (irregular) */
@@ -698,9 +730,9 @@ function oasCopaPintaSK(sem, R = 360) {
   const pinta = (col, ox, oy, lw) => { g.strokeStyle = col; g.lineCap = 'round'; for (const F of frondas) { g.lineWidth = lw * 1.4; g.beginPath(); F.pts.forEach(([x, y], j) => j ? g.lineTo(x + ox, y + oy) : g.moveTo(x + ox, y + oy)); g.stroke(); g.lineWidth = lw;
     for (let j = 2; j < 21; j++) { const [x, y] = F.pts[j], [x2, y2] = F.pts[j + 1], tx = x2 - x, ty = y2 - y, tl = Math.hypot(tx, ty) || 1, s = j / 21, l = F.L * .26 * Math.sqrt(Math.sin(s * PI)) * (1 - s * .3);
       for (const sd of [-1, 1]) { const nx = -ty / tl * sd, ny = tx / tl * sd, ex = x + (nx * .7 + tx / tl * -.3) * l, ey = y + (ny * .7 + .55) * l; g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(ex + ox, ey + oy); g.stroke(); } } } };
-  pinta('rgb(255,184,96)', 1, -1, 1.1); pinta('rgb(46,58,40)', 0, 0, 1.1);
+  pinta('rgb(255,184,96)', 1, -1, 1.1); pinta('rgb(24,30,24)', 0, 0, 1.1);
   /* algunas hojas de un verde más claro y los racimos de dátiles */
-  g.globalAlpha = .5; pinta('rgb(80,92,52)', 0, .5, .6); g.globalAlpha = 1;
+  g.globalAlpha = .45; pinta('rgb(54,62,38)', 0, .5, .6); g.globalAlpha = 1;
   for (let k = 0; k < 3; k++) { const bx = cx + (k - 1) * 7, by = cy + 5 + (k % 2) * 3; for (let j = 0; j < 9; j++) { g.fillStyle = j % 3 ? 'rgb(150,70,36)' : 'rgb(230,140,60)'; g.fillRect(Math.round(bx + (j % 3) - 1), Math.round(by + Math.floor(j / 3)), 1, 1); } }
   g.fillStyle = 'rgb(60,40,34)'; g.fillRect(Math.round(cx) - 3, Math.round(cy) - 2, 6, 5);
   return { c, g, box: [-cx * cm, -cy * cm, (w - cx) * cm, (h - cy) * cm] };
@@ -710,9 +742,9 @@ function oasRocaPintaSK(alto, sem, plana = false) {
   const cm = 2.5, w = Math.round(alto * 2.4 / cm), h = Math.round(alto / cm) + 2, r = mulberry32(sem), cx = w / 2, R = w / 2 - 1;
   const osc = [[34, 24, 34], [58, 40, 48], [88, 60, 58], [124, 88, 70], [168, 118, 80]], oro = [[220, 140, 70], [255, 190, 110], [255, 226, 160]];
   const c = decPixSK(w, h, (x, y) => { const dx = (x - cx) / R, an = Math.atan2(-(h - 1 - y), dx), rr = .82 + .12 * Math.sin(an * 3 + sem) + .06 * Math.sin(an * 7 + sem * 2), dy = (h - 1 - y) / (h - 1);
-    if (Math.hypot(dx, dy) > rr) return null; if (plana && dy > .82) return null; const nx = dx / rr, ny = dy / rr, top = plana && dy > .74;
+    if (Math.hypot(dx, dy) > rr) return null; if (plana && dy > .62) return null; const nx = dx / rr, ny = dy / rr, top = plana && dy > .54;
     let v = .3 + nx * .22 + ny * .2 + N2(x * .3 + sem, y * .3) * .14 + (hsh(x, y + sem) - .5) * .06; if (top) v = .62 + N2(x * .4, y) * .06; const grieta = Math.abs(N2(x * .12 + sem, y * .2)) < .025;
-    let col = dunRampaSK(osc, v - (grieta ? .25 : 0), x, y); const filo = clamp((nx * .7 + ny * .6 - .5) * 2.4) * (top ? .5 : 1); if (filo > 0) col = mixc(col, dunRampaSK(oro, filo, x, y), filo * .85); if (top && dy > .79) col = mixc(col, oro[1], .6); return col; });
+    let col = dunRampaSK(osc, v - (grieta ? .25 : 0), x, y); const filo = clamp((nx * .7 + ny * .6 - .5) * 2.4) * (top ? .5 : 1); if (filo > 0) col = mixc(col, dunRampaSK(oro, filo, x, y), filo * .85); if (top && dy > .59) col = mixc(col, oro[1], .6); return col; });
   return decSprSK(c, cm, .5);
 }
 /* una mata de hierba o los juncos de la orilla (contraluz: oscuros con las puntas de oro) */
@@ -725,7 +757,7 @@ function oasMataPintaSK(sem, alto = 50, n = 14, ancho = 60) {
 function oasPintaSK() {
   if (DUN_SK.oasis) return DUN_SK.oasis; const Q = OASIS_SK;
   const troncos = Q.PALMAS.map(([x, z, h, lean], i) => oasTroncoPintaSK(h, lean, i + 1)), copas = [0, 1, 2].map(i => oasCopaPintaSK(8101 + i, 330 + i * 30));
-  const rocas = [0, 1, 2].map(i => oasRocaPintaSK(60, 8201 + i)), piedra = oasRocaPintaSK(Q.PIEDRA[2] / .82, 8211, true), matas = [0, 1, 2].map(i => oasMataPintaSK(8301 + i, 40 + i * 14)), juncos = oasMataPintaSK(8311, 110, 22, 50);
+  const rocas = [0, 1, 2].map(i => oasRocaPintaSK(60, 8201 + i)), piedra = oasRocaPintaSK(Q.PIEDRA[2] / .62, 8211, true), matas = [0, 1, 2].map(i => oasMataPintaSK(8301 + i, 40 + i * 14)), juncos = oasMataPintaSK(8311, 110, 22, 50);
   /* las matas y los juncos: en la orilla y alrededor (posiciones fijas) */
   const r = mulberry32(8401), orilla = oasOrillaSK(1.04), plantas = [];
   orilla.forEach(([x, z], i) => { if (r() < .55) plantas.push([x + (r() - .5) * 40, z + (r() - .5) * 20, r() < .6 ? 'junco' : 'mata', r()]); });
@@ -737,10 +769,7 @@ function oasEspejoSK(S, x, y, z, o = {}) { if (z - CAM.z < 12) return; const s =
   ctx.drawImage(S.c, b[0] * s, b[1] * s, (b[2] - b[0]) * s, (b[3] - b[1]) * s); ctx.restore(); }
 function oasisSK(put_, t, o = {}) {
   const Pt = oasPintaSK(), Q = OASIS_SK, [ax, az, arx, arz] = Q.AGUA, vk = o.viento ?? 1, sway = (i, tt) => (Math.sin(tt * .9 + i * 1.7) * .035 + Math.sin(tt * 2.3 + i) * .012) * vk;
-  /* el cielo y los telones, copiados en cuanto se pintan (para el reflejo del agua) */
-  let esp = null; const trasTelones = () => { if (o.espejo === false) return; const hy = Math.round(decHorSK()), ora = oasOrillaSK(1).map(([x, z]) => toPx(PJ(x, 0, z))), yb = Math.min(H, Math.ceil(Math.max(...ora.map(p => p[1]))) + 2), alto = yb - hy; if (alto <= 2 || hy < 0) return;
-    let B = DUN_SK.espejoBuf; if (!B || B.width !== Math.ceil(W) || B.height < alto) { B = DUN_SK.espejoBuf = mk(Math.ceil(W), alto + 16); } const g = B.getContext('2d'); g.clearRect(0, 0, B.width, B.height); const y0 = Math.max(0, hy - alto); g.drawImage(ctx.canvas, 0, y0, Math.ceil(W), hy - y0, 0, 0, Math.ceil(W), hy - y0); esp = { B, hy, y0, alto: hy - y0 }; };
-  const D = dunMundoSK(put_, t, { ...o, items: undefined, trasTelones }, 'oasis', 'tarde'), sp = D.sol;
+  const D = dunMundoSK(put_, t, { ...o, items: undefined }, 'oasis', 'tarde'), sp = D.sol;
   /* las sombras largas de las palmeras, hacia la cámara (el sol bajo, de frente) */
   put_(40000, () => { ctx.save(); for (const [x, z, h, lean] of Q.PALMAS) { const L = Math.min(2600, h * 4.2), ex = x - L * .22, ez = z - L, P = poly3([[x - 16, -.3, z], [x + 16, -.3, z], [ex + 8, -.3, ez], [ex - 8, -.3, ez]]), cr = PJ(ex, -.3, ez), s = PS(ez);
       if (P) { ctx.fillStyle = 'rgba(80,34,60,.28)'; ctx.fill(P); } if (ez - CAM.z > 20) { ctx.fillStyle = 'rgba(80,34,60,.22)'; ctx.beginPath(); ctx.ellipse(cr[0], cr[1], 260 * s, 50 * s, 0, 0, TAU); ctx.fill(); } } ctx.restore(); });
@@ -748,7 +777,10 @@ function oasisSK(put_, t, o = {}) {
   put_(az + arz * 1.3 + 30, () => { const P1 = poly3(oasOrillaSK(1.14).map(([x, z]) => [x, -.2, z])); if (P1) { ctx.fillStyle = 'rgba(70,30,30,.38)'; ctx.fill(P1); }
     const P = poly3(oasOrillaSK(1).map(([x, z]) => [x, -.4, z])); if (!P) return; ctx.save(); ctx.clip(P); ctx.fillStyle = 'rgb(40,46,70)'; ctx.fill(P);
     /* el reflejo del cielo (y de los telones), boca abajo sobre el horizonte */
-    if (esp) { ctx.save(); ctx.setTransform(1, 0, 0, -1, 0, 2 * esp.hy); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = .88; ctx.drawImage(esp.B, 0, 0, esp.B.width, esp.alto, 0, esp.y0, esp.B.width, esp.alto); ctx.restore(); }
+    if (o.espejo !== false) { const C = dunCieloPintaSK('tarde'), hy = decHorSK(), sh = H * 1.3, top = hy - sh * (C.hr / 300), par = clamp(-CAM.x * .003 * U, -W * .045, W * .045); ctx.save(); ctx.setTransform(1, 0, 0, -1, 0, 2 * hy); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = .9;
+      ctx.drawImage(C.c, -W * .05 + par, top, W * 1.1, sh); ctx.globalAlpha = 1;
+      /* el sol reflejado y, junto a la orilla de atrás, el reflejo oscuro de las dunas */ if (sp) { const g = ctx.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], H * .25); g.addColorStop(0, 'rgba(255,236,180,.9)'); g.addColorStop(.1, 'rgba(255,200,120,.45)'); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(sp[0] - H * .25, sp[1] - H * .25, H * .5, H * .5); ctx.globalCompositeOperation = 'source-over'; }
+      const df = toPx(PJ(ax, 0, az + arz))[1] - hy, g2 = ctx.createLinearGradient(0, hy - df - H * .06, 0, hy - df + 2); g2.addColorStop(0, 'rgba(120,52,46,0)'); g2.addColorStop(1, 'rgba(120,52,46,.75)'); ctx.fillStyle = g2; ctx.fillRect(0, hy - df - H * .06, W, H * .06 + 2); ctx.restore(); }
     /* las palmeras de la orilla de atrás, reflejadas (con su vaivén) */
     Q.PALMAS.forEach(([x, z, h, lean, cv], i) => { if (z < az - arz * .2 || Math.abs(x - ax) > arx * 1.6) return; const Tr = Pt.troncos[i], rot = sway(i, t); ctx.globalAlpha = .7; oasEspejoSK(Tr, x, 0, z); oasEspejoSK(Pt.copas[cv], x + Tr.top[0], -Tr.top[1], z, { rot }); ctx.globalAlpha = 1; });
     /* el agua oscurece hacia la orilla de delante (se ve el fondo) y se aclara hacia el fondo (refleja más) */
@@ -830,7 +862,7 @@ function ciuPezPintaSK(sem) {
     if (Math.hypot(x - 41, y - 11) < 3) return Math.hypot(x - 41.6, y - 11) < 1.6 ? [20, 20, 26] : [250, 250, 244];   /* el ojo */
     if (x > 45 && Math.abs(y - 16) < 1 && x < 48) return [80, 40, 40];   /* la boca */
     const v = .7 - dy * .35 - (dx < -.6 ? .1 : 0) + (Math.sin(x * .9) > .7 && dy < .3 ? .12 : 0); return dunRampaSK(cuerpos, v, x, y); });
-  return decSprSK(c, cm, .5);
+  return ciuSprSK(c, cm, .5);
 }
 function ciuFarolaPintaSK() {
   const cm = 3, w = 24, h = 120, c = decPixSK(w, h, (x, y) => { const cx = 12;
@@ -865,7 +897,7 @@ function ciudadHundidaSK(put_, t, o = {}) {
   { const p = PJ(0, 0, 9000), s = PS(9000), w = 22000 * s, h = w * Pt.lejos.height / Pt.lejos.width; ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = .7; ctx.drawImage(Pt.lejos, p[0] - w / 2, p[1] - h, w, h); ctx.restore(); }
   /* el suelo de adoquines con arena, las cáusticas que se mueven, y la niebla del suelo */
   decNitSK(() => hplane(Pt.suelo.T, -6000, 6000, 200, 9000, 0));
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ox = Math.sin(t * .6) * 60, oz = Math.cos(t * .5) * 50; hplane(Pt.suelo.C, -6000 + ox, 6000 + ox, 200 + oz, 9000 + oz, -.3, { a: .16 }); hplane(Pt.suelo.C, -6100 - ox * .7, 5900 - ox * .7, 260 - oz, 9060 - oz, -.4, { a: .1 }); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ox = Math.sin(t * .6) * 60, oz = Math.cos(t * .5) * 50; hplane(Pt.suelo.C, -6000 + ox, 6000 + ox, 200 + oz, 9000 + oz, -.3, { a: .09 }); hplane(Pt.suelo.C, -6100 - ox * .7, 5900 - ox * .7, 260 - oz, 9060 - oz, -.4, { a: .06 }); ctx.restore();
   { const p0 = PJ(0, 0, 9000), p1 = PJ(0, 0, 1500); ctx.save(); const g = ctx.createLinearGradient(0, p0[1], 0, p1[1]); g.addColorStop(0, cssc(A.niebla, .95)); g.addColorStop(1, cssc(A.niebla, 0)); ctx.fillStyle = g; ctx.fillRect(-SW, p0[1] - 2, SW * 2, p1[1] - p0[1] + 2); ctx.restore(); }
   /* las casas */
   Q.CASAS.forEach(([x, z, k], i) => put_(z, () => { const S = Pt.casas[i]; sombraContacto(x - S.w / 2, x + S.w / 2, z - 40, z + 40, { r: 40, a: .4, col: [4, 16, 26] }); ciuBillSK(S, x, 0, z);
@@ -939,13 +971,13 @@ if (typeof almacenSK === 'function') { const dunAlmacenOrigSK = almacenSK;
    ===================================================================== */
 const DUN_ENC_SK = {
   dunas: { cielo: [0, 6000, .14, -900, -200, -1200, -160], general: [-300, 2400, .42, -260, 150, -1800, -170], rueda: [-500, 1900, .62, -300, 70, -900, -110], pie: [-150, 1500, 2.2, -70, 120, 200, -60],
-    aleta: [600, 1900, .55, -60, 200, -900, -150], vaina: [-260, 1400, 3.2, -90, 60, 500, -110], horizonte: [4200, 42000, .06, -500, -60, -600, -1100], espada: [-150, 1500, 3.4, -40, 120, 700, -60] },
+    aleta: [600, 1900, .55, -60, 200, -900, -150], vaina: [-260, 1400, 3.2, -90, 60, 500, -110], horizonte: [-3600, 40000, .07, -300, -40, -600, -300], espada: [-150, 1500, 3.4, -40, 120, 700, -60] },
   cresta: { silueta: [-1200, 2700, .55, -480, -80, -900, -60], larga: [0, 2700, .28, -400, -30, -2500, -90], pie: [-2600, 2600, 1.6, -500, -60, 400, -120] },
   llanura: { general: [0, 2600, .4, -120, 200, -2200, -150], caravana: [0, 1900, 1.0, -90, 140, -300, -110], horizonte: [-300, 6000, .5, -160, 120, -1600, -120], hunde: [500, 3300, .55, -200, 160, -700, -200] },
   campamento: { general: [-100, 1600, .62, -110, 240, -700, -150], cielo: [0, 4000, .2, -200, 400, -700, -120], cactus: [-620, 1250, 2.1, -130, 40, 500, -110], fuego: [-200, 1400, 1.5, -90, 120, 200, -120] },
-  oasis: { general: [250, 2700, .55, -160, 170, -600, -160], piedra: [-640, 1500, 2.4, -70, 110, 600, -110], agua: [300, 2700, 1.0, -60, 200, 300, -150] },
+  oasis: { general: [250, 2600, .5, 0, 260, -900, -520], piedra: [-640, 1500, 2.4, -70, 110, 600, -110], agua: [300, 2600, .9, 0, 200, 0, -420] },
   ciudad: { general: [0, 3000, .42, -300, 60, -900, -260], ventanilla: [0, 2400, 1.1, -120, 60, 400, -140], cae: [0, 3000, .32, -200, 160, -1400, -1500] },
-  almacen: { mano: [178, 860, 3.0, -205, 20, 540, -180], caja: [190, 1000, 4.6, -205, 10, 740, -190] },
+  almacen: { mano: [40, 860, 2.6, -205, 20, 470, -190], caja: [60, 1010, 3.4, -205, 10, 640, -200] },
 };
 function dunPruebaSK(sitio, t, o = {}) {
   const E = DUN_ENC_SK[sitio] || {}, pl = (o.plano && typeof o.plano === 'object') ? o.plano : E[o.plano] || Object.values(E)[0]; camSet(Array.isArray(pl) ? cEnc(...pl) : pl); fill('#000');

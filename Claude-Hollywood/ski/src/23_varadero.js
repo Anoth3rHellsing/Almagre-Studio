@@ -68,7 +68,8 @@ const PAL_VAR_SK = {
 };
 /* las telas de los toldos: [claro, oscuro] (las rayas alternan) */
 const VAR_TELAS_SK = [[[236, 164, 44], [252, 236, 200]], [[190, 52, 56], [246, 226, 196]], [[40, 160, 168], [240, 232, 210]], [[60, 74, 160], [238, 200, 90]],
-  [[214, 92, 138], [250, 228, 220]], [[156, 186, 64], [244, 236, 200]], [[226, 110, 50], [92, 50, 90]], [[250, 216, 120], [196, 80, 50]]];
+  [[214, 92, 138], [250, 228, 220]], [[156, 186, 64], [244, 236, 200]], [[226, 110, 50], [92, 50, 90]], [[250, 216, 120], [196, 80, 50]]]
+  .map(par => par.map(c => c.map((v, i) => Math.round(v * .8 + [206, 172, 130][i] * .2))));   /* tela vieja, con el sol de muchos años: algo apagada */
 const VAR_SOL_SK = { dx: .5, dz: .22, col: [255, 244, 222] };   /* el sol: por cada cm que baja la luz, avanza .5 en x y .22 en z (viene de arriba a la izquierda, por detrás de la cámara) */
 const VAR_AZUL_SK = [120, 180, 255];
 /* texto en la letra pixel de la serie (pxText) con lo que le falta: «ª» (una a voladita con su raya) */
@@ -425,35 +426,42 @@ function varCartelTenazasPintaSK() {
    ===================================================================== */
 function varSombraSK(X, Z) {
   const Q = VARADERO_SK, dx = VAR_SOL_SK.dx, dz = VAR_SOL_SK.dz, AR = VAR_ARCO_SK, M = VAR_SK.mascaras; let k = 0, tinte = null;
-  if (X < -2300 || X > 3000 || Z < -360 || Z > 9800) return [0, null];   /* fuera de aquí no cae sombra de nada */
-  const mask = (A, lx, ly, cm, x0, y0) => { const px = Math.floor((lx - x0) / cm), py = Math.floor((ly - y0) / cm); return px >= 0 && py >= 0 && px < A.w && py < A.h && A.M[py * A.w + px]; };
+  if (X < -2300 || X > 3000 || Z < -360 || Z > 9800) return VAR_SOMBRA_NADA_SK;   /* fuera de aquí no cae sombra de nada */
+  const Sc = varSombraCacheSK();
   /* las costillas (dos muestras en su grueso: penumbra) */
   for (const c of Q.COSTILLAS) { if (Z < c.z || Z > c.z + AR.D * c.k + dz * 1900 * c.k) continue; let n = 0;
-    for (const zr of [c.z + 8, c.z + AR.D * c.k - 8]) { const h = (Z - zr) / dz; if (h < 0 || h > 1850 * c.k) continue; let lx = (X - dx * h) / c.k; if (c.fl) lx = -lx; if (mask(M.arcos[c.vari], lx, -h / c.k, AR.CM, -AR.HX, -AR.HY)) n++; }
-    k = Math.max(k, n / 2); if (k >= 1) return [1, null]; }
+    for (let q = 0; q < 2; q++) { const zr = q ? c.z + AR.D * c.k - 8 : c.z + 8, h = (Z - zr) / dz; if (h < 0 || h > 1850 * c.k) continue; let lx = (X - dx * h) / c.k; if (c.fl) lx = -lx; if (varMascaraEnSK(M.arcos[c.vari], lx, -h / c.k, AR.CM, -AR.HX, -AR.HY)) n++; }
+    k = Math.max(k, n / 2); if (k >= 1) return VAR_SOMBRA_LLENA_SK; }
   /* la columna (vértebras entre arcos) y la cola */
-  { const C = Q.COSTILLAS, z0 = C[0].z, z1 = C[C.length - 1].z; for (const kk of [.86, .7]) { const hv = 1460 * kk, zc = Z - dz * hv; if (zc < z0 || zc > z1) continue; const i = Math.min(C.length - 2, Math.floor((zc - z0) / 480)), kz = lerp(C[i].k, C[i + 1].k, (zc - C[i].z) / 480), h2 = 1460 * kz, zc2 = Z - dz * h2;
-    if (zc2 >= z0 && zc2 <= z1 && Math.abs(X - dx * h2) < 120 * kz) return [1, null]; } }
-  for (const v of VAR_COLA_SK) { const h = -v.y, cx = v.x + dx * h, cz = v.z + dz * h; if (Math.hypot((X - cx) / (120 * v.k), (Z - cz) / (60 * v.k)) < 1) { k = Math.max(k, .9); break; } }
+  { const C = Q.COSTILLAS, z0 = C[0].z, z1 = C[C.length - 1].z; for (let q = 0; q < 2; q++) { const kk = q ? .7 : .86, hv = 1460 * kk, zc = Z - dz * hv; if (zc < z0 || zc > z1) continue; const i = Math.min(C.length - 2, Math.floor((zc - z0) / 480)), kz = lerp(C[i].k, C[i + 1].k, (zc - C[i].z) / 480), h2 = 1460 * kz, zc2 = Z - dz * h2;
+    if (zc2 >= z0 && zc2 <= z1 && Math.abs(X - dx * h2) < 120 * kz) return VAR_SOMBRA_LLENA_SK; } }
+  if (Z > 6400) for (const v of VAR_COLA_SK) { const h = -v.y, cx = v.x + dx * h, cz = v.z + dz * h; if (Math.hypot((X - cx) / (120 * v.k), (Z - cz) / (60 * v.k)) < 1) { k = Math.max(k, .9); break; } }
   /* la calavera (su cara, empujada hacia atrás lo que mide de hondo; arriba, menos) */
-  { const S = VAR_SK.calavera; if (Z > -10 && Z < 1600 && X > -1500 && X < 2500) for (let h = 0; h < 1950; h += 30) { const zs = Z - dz * h; if (zs < 0) break; if (zs > 1100 * (1 - h / 2300)) continue; if (mask(S.alfa, X - dx * h, -h, S.cm, S.X0, S.Y0)) return [1, null]; } }
+  { const S = VAR_SK.calavera; if (Z > -10 && Z < 1600 && X > -1500 && X < 2500) for (let h = 0; h < 1950; h += 30) { const zs = Z - dz * h; if (zs < 0) break; if (zs > 1100 * (1 - h / 2300)) continue; if (varMascaraEnSK(S.alfa, X - dx * h, -h, S.cm, S.X0, S.Y0)) return VAR_SOMBRA_LLENA_SK; } }
   /* los mostradores (y lo que tienen encima) */
-  for (const P of Q.PUESTOS) { const m = P.mostrador; if (X < m.x0 - 10 || X > m.x1 + 120 || Z < m.z0 || Z > m.z1 + 60) continue; for (const h of [10, 50, 90, P.tipo === 'cantaros' || P.tipo === 'telas' ? 150 : 110]) { const x = X - dx * h, z = Z - dz * h; if (x > m.x0 && x < m.x1 && z > m.z0 && z < m.z1) { k = Math.max(k, .95); break; } } }
-  { const m = Q.TENAZAS.mostrador; for (const h of [10, 50, 95]) { const x = X - dx * h, z = Z - dz * h; if (x > m.x0 && x < m.x1 && z > m.z0 && z < m.z1) { k = Math.max(k, .95); break; } } }
+  for (const P of Q.PUESTOS) { const m = P.mostrador; if (X < m.x0 - 10 || X > m.x1 + 120 || Z < m.z0 || Z > m.z1 + 60) continue; const hm = P.tipo === 'cantaros' || P.tipo === 'telas' ? 150 : 110;
+    for (let q = 0; q < 4; q++) { const h = q < 3 ? 10 + q * 40 : hm, x = X - dx * h, z = Z - dz * h; if (x > m.x0 && x < m.x1 && z > m.z0 && z < m.z1) { k = Math.max(k, .95); break; } } }
+  { const m = Q.TENAZAS.mostrador; if (X > m.x0 - 10 && X < m.x1 + 60 && Z > m.z0 && Z < m.z1 + 30) for (let q = 0; q < 3; q++) { const h = q === 2 ? 95 : 10 + q * 40, x = X - dx * h, z = Z - dz * h; if (x > m.x0 && x < m.x1 && z > m.z0 && z < m.z1) { k = Math.max(k, .95); break; } } }
   /* las cortinas del fondo de los puestos (telas colgadas: tapan casi todo) */
   for (const c of Q.CORTINAS) { const h = (X - c.x) / dx; if (h < 0 || h > -c.y0) continue; const z = Z - dz * h; if (z > c.z0 && z < c.z1) { k = Math.max(k, .82); tinte = VAR_TELAS_SK[c.tela][0]; } }
   /* el cartel de la entrada y sus postes */
   { const C = Q.CARTEL, h = (Z - C.z) / dz; if (h > 0 && h < 370) { const x = X - dx * h; if ((h > -C.y0 && h < -C.y1 && Math.abs(x - C.x) < 250) || Math.abs(Math.abs(x - C.x) - 192) < 11) k = Math.max(k, .95); } }
   if (k > .9) return [k, null];
-  /* los toldos y las velas: sombra de color, con rayas */
-  const enQuad = (P, x, z) => { let s = 0; for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4], c = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]); if (c === 0) continue; if (s === 0) s = Math.sign(c); else if (Math.sign(c) !== s) return false; } return true; };
-  const toldo = (T, opaco) => { const pr = (x, y, z) => [x + dx * -y, z + dz * -y], P = [pr(T.x0, T.y0, T.z0), pr(T.x1, T.y1, T.z0), pr(T.x1, T.y1, T.z1), pr(T.x0, T.y0, T.z1)];
-    if (!enQuad(P, X, Z)) return; const hm = -(T.y0 + T.y1) / 2, zt = Z - dz * hm, f = (zt - T.z0) / Math.max(1, T.z1 - T.z0), ray = Math.floor(f * 16) % 2, [A, B] = VAR_TELAS_SK[T.tela];
-    const kk = opaco ? .9 : ray ? .62 : .8; if (kk > k) { k = kk; tinte = ray ? B : A; } };
-  for (const T of Q.TOLDOS) if (Math.abs(X - (T.x0 + T.x1) / 2) < 900 && Z > T.z0 && Z < T.z1 + 300) toldo(T);
-  { const T = Q.TENAZAS.toldo; toldo({ x0: T.x0, x1: T.x1, y0: T.y0, y1: T.y0, z0: T.z0, z1: T.z1, tela: 1 }, false); }
+  /* los toldos y las velas: sombra de color, con rayas (sus cuadriláteros proyectados, una vez) */
+  for (const T of Sc.toldos) { if (X < T.bx0 || X > T.bx1 || Z < T.bz0 || Z > T.bz1 || !varEnQuadSK(T.P, X, Z)) continue;
+    const zt = Z - dz * T.hm, f = (zt - T.z0) / Math.max(1, T.z1 - T.z0), ray = Math.floor(f * 16) % 2, kk = ray ? .62 : .8; if (kk > k) { k = kk; tinte = ray ? T.B : T.A; } }
   for (const V of Q.VELAS) { const h = -V.y + V.comba * .6, x = X - dx * h, z = Z - dz * h; if (x > V.x0 && x < V.x1 && z > V.z0 && z < V.z1) { const f = (x - V.x0) / (V.x1 - V.x0), ray = Math.floor(f * 12) % 2, [A, B] = VAR_TELAS_SK[V.tela]; const kk = ray ? .55 : .72; if (kk > k) { k = kk; tinte = ray ? B : A; } } }
-  return [k, tinte];
+  return k > 0 ? [k, tinte] : VAR_SOMBRA_NADA_SK;
+}
+const VAR_SOMBRA_NADA_SK = [0, null], VAR_SOMBRA_LLENA_SK = [1, null];
+function varMascaraEnSK(A, lx, ly, cm, x0, y0) { const px = Math.floor((lx - x0) / cm), py = Math.floor((ly - y0) / cm); return px >= 0 && py >= 0 && px < A.w && py < A.h && A.M[py * A.w + px]; }
+function varEnQuadSK(P, x, z) { let s = 0; for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) & 3], c = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]); if (c === 0) continue; if (s === 0) s = Math.sign(c); else if (Math.sign(c) !== s) return false; } return true; }
+/* los toldos proyectados en la arena (cuadrilátero y su caja), una vez */
+function varSombraCacheSK() {
+  if (VAR_SK.sombraCache) return VAR_SK.sombraCache; const Q = VARADERO_SK, dx = VAR_SOL_SK.dx, dz = VAR_SOL_SK.dz, pr = (x, y, z) => [x + dx * -y, z + dz * -y];
+  const uno = T => { const P = [pr(T.x0, T.y0, T.z0), pr(T.x1, T.y1, T.z0), pr(T.x1, T.y1, T.z1), pr(T.x0, T.y0, T.z1)], xs = P.map(p => p[0]), zs = P.map(p => p[1]), [A, B] = VAR_TELAS_SK[T.tela];
+    return { P, bx0: Math.min(...xs), bx1: Math.max(...xs), bz0: Math.min(...zs), bz1: Math.max(...zs), hm: -(T.y0 + T.y1) / 2, z0: T.z0, z1: T.z1, A, B }; };
+  const Tz = Q.TENAZAS.toldo; return (VAR_SK.sombraCache = { toldos: [...Q.TOLDOS.map(uno), uno({ x0: Tz.x0, x1: Tz.x1, y0: Tz.y0, y1: Tz.y0, z0: Tz.z0, z1: Tz.z1, tela: 1 })] });
 }
 /* la cola: vértebras que bajan hasta la arena y se tuercen a la derecha */
 const VAR_COLA_SK = Array.from({ length: 12 }, (_, j) => ({ x: j * j * 5, y: -Math.max(0, 1060 - j * 96), z: 6560 + j * 250, k: .62 - j * .035 }));
@@ -467,11 +475,11 @@ function varArenaSK(X, Z, px, py, cm) {
   const enCalle = Math.abs(X) < 430 + N2(Z * .004, 3) * 60 && Z > 1250 && Z < 6700;
   const cx = Z < 1150 ? lerp(-1500, 0, clamp((-Z + 1150) / 4700)) + Math.sin(Z * .0012) * 220 : -1500, enCamino = Z < 1300 && Z > -4600 && Math.abs(X - cx) < 170 + N2(Z * .003, 9) * 50;
   if (enCalle || enCamino) { v = .5 + N2(X * .01, Z * .01) * .05 - (fino ? rip * .3 : 0);
-    if (enCalle) for (const rx of [-200, 160]) { const d = Math.abs(X - rx - Math.sin(Z * .002 + rx) * 60); if (d < 22) v -= .08 * (1 - d / 22); else if (d < 30) v += .05; }
+    if (enCalle) for (let q = 0; q < 2; q++) { const rx = q ? 160 : -200; const d = Math.abs(X - rx - Math.sin(Z * .002 + rx) * 60); if (d < 22) v -= .08 * (1 - d / 22); else if (d < 30) v += .05; }
     if (fino) { const fx = Math.floor(X / 26), fz = Math.floor(Z / 34), hf = hsh(fx + 31, fz); if (hf < .16) { const ux = X - (fx + .5) * 26, uz = Z - (fz + .5) * 34; if (Math.hypot(ux / 6, uz / 9) < 1) v -= .1; } } }
   let c = decRampaSK(A, v, px, py);
   /* los montones de arena al pie de cada costilla (lisos, claros) */
-  for (const cc of Q.COSTILLAS) { const dzz = Z - cc.z - 20; if (Math.abs(dzz) > 200) continue; for (const sg of [-1, 1]) { const d = Math.hypot((X - sg * cc.A) / 230, dzz / 150); if (d < 1) c = decRampaSK(A, .66 + (1 - d) * .12 - (X - sg * cc.A) / 2000, px, py); } }
+  for (const cc of Q.COSTILLAS) { const dzz = Z - cc.z - 20; if (Math.abs(dzz) > 200) continue; for (let sg = -1; sg <= 1; sg += 2) { const d = Math.hypot((X - sg * cc.A) / 230, dzz / 150); if (d < 1) c = decRampaSK(A, .66 + (1 - d) * .12 - (X - sg * cc.A) / 2000, px, py); } }
   /* bajo los puestos: esteras de palma; en el de las gotas, la arena mojada */
   if (fino) for (const P of Q.PUESTOS) { const m = P.mostrador; if (Z > m.z0 - 20 && Z < m.z1 + 20 && X * P.lado > 420 && X * P.lado < 940) { const e = (Math.floor(X / 8) + Math.floor(Z / 8)) % 2; c = mixc(c, e ? [200, 160, 96] : [170, 128, 72], .55); if (Math.abs(X * P.lado - 940) < 6) c = mixc(c, [120, 80, 50], .5); }
     if (P.tipo === 'gotas' && Math.hypot(X - P.x + P.lado * 160, (Z - P.z) * .7) < 120 + N2(X * .03, Z * .03) * 40) c = mixc(c, [140, 96, 70], .45); }
@@ -886,7 +894,7 @@ function barrigaSK(put_, t, o = {}) {
   for (const [jx, jz, jr] of Q.JUGO) { const z = jz + tr.dz; put_(z + jr, () => { if (z - CAM.z < 30) return; ctx.save(); for (let k = 0; k < 7; k++) { const h = q => hsh(k + jx, q), per = 1.2 + h(1) * 1.6, u = ((t + h(2) * per) % per) / per, bx = jx + (h(3) - .5) * jr * 1.2, bz = z + (h(4) - .5) * jr * .8, s = PS(bz), p = PJ(bx, -1, bz), r = (3 + h(5) * 6) * s * (u < .85 ? .4 + u : 1.4);
       if (u < .85) { ctx.fillStyle = 'rgba(220,250,150,.55)'; ctx.beginPath(); ctx.ellipse(p[0], p[1] - r * .5, r, r * .8, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,230,.8)'; ctx.fillRect(p[0] - r * .4, p[1] - r, Math.max(1 / U, r * .3), Math.max(1 / U, r * .3)); }
       else { ctx.strokeStyle = `rgba(230,255,180,${(1 - u) * 4})`; ctx.lineWidth = Math.max(1 / U, s); ctx.beginPath(); ctx.ellipse(p[0], p[1], r * 1.8, r * .6, 0, 0, TAU); ctx.stroke(); } } ctx.restore(); });
-    const p = PJ(jx, 0, z), s = PS(z); LGT(p[0], p[1], jr * 2.6 * s, '190,240,90', .22 * (.4 + .6 * luz)); }
+    const p = PJ(jx, 0, z), s = PS(z); LGT(p[0], p[1], jr * 2.2 * s, '190,240,90', .1 * (.4 + .6 * luz)); }
   /* lo tragado en años */
   const cosas = o.cosas ?? (typeof balCosasSK !== 'function'), Cs = Q.COSAS, cae = (x, z, S, rot, k = 1) => { const zz = z + tr.dz; put_(zz, () => { if (zz - CAM.z < 20) return; sombraContacto(x - 60 * k, x + 60 * k, zz - 20, zz + 20, { round: true, a: .5, r: 14 }); decBillSK(S, x, 0, zz, { k, rot, px: 0, py: 0 }); }); };
   if (cosas) { for (const [x, z, i, rot] of Cs.cantaros) cae(x, z, P.cantaro[i], rot * .3); cae(...Cs.carreta, B.carreta, -.12, 1.2); cae(...Cs.cartel, B.cartel, .35); cae(...Cs.espinas, B.espinas, 0); cae(...Cs.bota, B.bota, -.4); }
@@ -919,7 +927,7 @@ function barrigaSK(put_, t, o = {}) {
    el decorado con o.plano y a SKI en o.ski [[x, z, {opciones de skiSK}], …] con la luz del decorado (y o.brusca, o.pliego).
    ===================================================================== */
 const VAR_ENC_SK = {
-  varadero: { general: [300, 2600, .2, -700, 60, -6500, -2600], frente: [300, 0, .25, -820, 10, -4300, -420], lado: [-3000, 1500, .26, -700, 20, -4300, -700], duna: [-200, -2900, 1.0, -110, 140, -4100, -260], cartel: [-1750, -350, 1.7, -230, 30, -1300, -150],
+  varadero: { general: [0, 1000, .22, -700, 120, -8000, -3200], frente: [300, 0, .25, -820, 10, -4300, -420], lado: [-4000, 2000, .2, -700, 40, -5000, -900], duna: [-200, -2900, 1.0, -110, 140, -4100, -260], cartel: [-1750, -350, 1.7, -230, 30, -1300, -150],
     entrada: [-900, 600, .55, -500, 60, -2600, -170], calle: [0, 3600, .62, -330, 40, 1500, -165], mercado: [0, 3300, .42, -560, 30, 1450, -190],
     puestos: [300, 2700, 1.05, -120, 70, 1700, -150], tenazas: [250, 3500, 1.25, -150, 80, 2700, -150], puesto: [330, 3480, 1.9, -170, 40, 3000, -150],
     calavera: [0, 0, .55, -520, 40, -2200, -170], alto: [0, 3200, .5, -400, 120, 1500, -1200], contra: [0, 3200, .5, -900, -200, 1700, -60] },

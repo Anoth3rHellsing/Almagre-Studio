@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
   const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }); const errs = [];
   p.on('pageerror', e => errs.push(e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
   p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-cap3${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 180000 });
+  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-cap3${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 420000 });
   await p.addStyleTag({ content: '#play,.prog,.hint{display:none!important}' });
   const url = await p.evaluate(() => {
     const G = 'ganga', F = (vista, anim, n, o = {}) => Array.from({ length: n }, (_, i) => ({ vista, anim, i, ...o }));

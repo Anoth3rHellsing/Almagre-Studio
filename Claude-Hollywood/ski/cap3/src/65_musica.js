@@ -274,11 +274,18 @@ function sonGalloSK(at, v = 1) { const d = sonBusSK('sfx'); sonLataSK(at, .8 * v
    Por escena (SON_SK.SKDUN…), para que lo lean 50_mercado.js y 60_ballena.js. Lo que dibujan D1 y D2 manda: merTiemposSK() y balTiemposSK(), con guarda,
    en la forma {SKDUN: {clave: segundo, …}, …}; las claves que se leen son las de cada escena aquí abajo (de(dX, 'clave', reserva)); lo que falte sale de
    las marcas de 07_dialogos.js. Se calcula al cargar y otra vez al montar el sonido (filmEventsSK), por si D1 o D2 publican tarde. */
-function sonTiemposSK() { const D = SKDUN, V = SKVAR, P = SKPAT, G = SKGAN, N = SKENT, J = SKVIE, B = SKDEN, M = SKMED, Q = SKQUE, Z = SKSAL, F = SKFIN;
+function sonTiemposSK(soloMarcas) { const D = SKDUN, V = SKVAR, P = SKPAT, G = SKGAN, N = SKENT, J = SKVIE, B = SKDEN, M = SKMED, Q = SKQUE, Z = SKSAL, F = SKFIN;
   const lee = f => { try { const r = f(); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };
-  const D1 = typeof merTiemposSK === 'function' ? lee(merTiemposSK) : {}, D2 = typeof balTiemposSK === 'function' ? lee(balTiemposSK) : {};
+  const D1 = !soloMarcas && typeof merTiemposSK === 'function' ? lee(merTiemposSK) : {}, D2 = !soloMarcas && typeof balTiemposSK === 'function' ? lee(balTiemposSK) : {};
   const dD = D1.SKDUN || {}, dV = D1.SKVAR || {}, dP = D1.SKPAT || {}, dG = D1.SKGAN || {}, dN = D1.SKENT || {};
-  const dJ = D2.SKVIE || {}, dB = D2.SKDEN || {}, dM = D2.SKMED || {}, dQ = D2.SKQUE || {}, dZ = D2.SKSAL || {}, dF = D2.SKFIN || {};
+  /* D2 (balTiemposSK) publica en su forma; aquí se traduce a la mía (lo que no traduzco se lee tal cual) */
+  const n1 = x => Array.isArray(x) ? x[0] : x, tr = (o, f) => { if (!o) return {}; try { const r = Object.assign({}, o); for (const [k, v] of Object.entries(f(o))) if (v != null) r[k] = v; else delete r[k]; return r; } catch (e) { return {}; } };
+  const dJ = tr(D2.SKVIE, o => ({ salta: o.salto, endereza: n1(o.endereza), cola: o.coletazo ?? n1(o.cola), boca: n1(o.boca) }));
+  const dB = tr(D2.SKDEN, o => ({ resbala: o.resbala != null ? [o.resbala, o.llega ?? o.resbala + 1] : null, contrae: o.contrae != null ? [o.contrae, o.temblor ?? o.contrae + 2] : null, estornudo: o.achis }));
+  const dM = tr(D2.SKMED, o => ({ vieja: o.resoplidos && o.resoplidos[0], abaco: o.abaco != null ? [o.abaco, SKMED.cincuentaE + .1, o.da ?? SKMED.diecisiete + 2.4] : null }));
+  const dQ = tr(D2.SKQUE, o => { const g = (o.golpes || []).map(x => x[0]); return { endereza: g.filter(t => t < SKQUE.cruz), endereza2: g.filter(t => t > SKQUE.suspira), cruz: o.clava }; });
+  const dZ = tr(D2.SKSAL, o => ({ brilla: null, cierra: o.clac, aterriza: o.almacen, cae: null, caeT: o.cae, masca: o.paraMasticar }));
+  const dF = tr(D2.SKFIN, o => ({ creditos: null }));
   const no = x => x == null || (typeof x === 'number' && !isFinite(x)) || (Array.isArray(x) && !x.length), de = (o, k, def) => no(o[k]) ? def : o[k];
   const cada = (t0, t1, p, f = (t, k) => t) => { const o = []; for (let t = t0, k = 0; t < t1 - 1e-6; t += p, k++) o.push(f(t, k)); return o; };
   /* ---------- 1 · ATERRIZAJE ---------- */
@@ -333,24 +340,27 @@ function sonTiemposSK() { const D = SKDUN, V = SKVAR, P = SKPAT, G = SKGAN, N = 
     SKVIE: { amanecer: J.amanecer, bolas: [J.amanecer, J.silencio], vibra: [J.vibra, J.aleta], aleta: [de(dJ, 'aleta', J.aleta), J.desbandada + 1], desbandada: de(dJ, 'desbandada', J.desbandada + .2),
       salta, tapa: J.tapa, cae: caeV, ola: de(dJ, 'ola', [J.ola, J.planta]), planta: de(dJ, 'planta', J.planta + .3), ojo: de(dJ, 'ojo', J.ojo + .2), clonk,
       duelo: { t0: J.clonk, compas: (J.boca - J.clonk) / 8 }, endereza: de(dJ, 'endereza', J.endereza + .3), cola: de(dJ, 'cola', J.cola + .6), rueda: de(dJ, 'rueda', J.rueda + .1),
-      boca: de(dJ, 'boca', J.boca + .2), traga, golpes: [[caeV, 1], [clonk, .8], [de(dJ, 'cola', J.cola + .6), .7], [traga, 1]], parones: de(dJ, 'parones', []) },
+      boca: de(dJ, 'boca', J.boca + .2), traga, golpes: [[caeV, 1], [clonk, .8], [de(dJ, 'cola', J.cola + .6), .7], [traga, 1]], parones: de(dJ, 'parones', []),
+      tiembla: de(dJ, 'tiembla', []), cierra: de(dJ, 'cierra', J.traga + .75), hunde: de(dJ, 'hunde', J.traga + 1.15), lomo: de(dJ, 'lomo', null), parpadeo: de(dJ, 'parpadeo', null), levanta: de(dJ, 'levanta', null) },
     SKDEN: { latidos: cada(B.oscuro + .4, B.traga, 1.7), goteras: cada(B.oscuro + .8, B.END - .3, 1.25, (t, k) => t + .6 * hsh(k, 7)), algas: B.algas, cosas: de(dB, 'cosas', [B.cosas + .5, B.cosas + 1.6, B.cosas + 2.8]),
       empunadura: B.empunadura, jugo: de(dB, 'jugo', B.jugo + .3), eter: de(dB, 'eter', { t0: B.eter, dur: 2.4 }), traga: de(dB, 'traga', B.traga + .2), resbala: de(dB, 'resbala', [B.resbala, B.clava]),
-      clava: de(dB, 'clava', B.clava + .3), contrae: de(dB, 'contrae', [B.contrae + .2, B.temblor + .1]), chu, inhala: Math.min(2.2, chu - B.temblor - .3) },
-    SKMED: { geiser: de(dM, 'geiser', M.geiser), caen, vieja: de(dM, 'vieja', M.vieja_se_va + .4), levanta: M.levanta, fanfarria: M.ganado + .25,
+      clava: de(dB, 'clava', B.clava + .3), contrae: de(dB, 'contrae', [B.contrae + .2, B.temblor + .1]), chu, inhala: dB.aaa != null ? Math.max(.5, Math.min(2.2, chu - dB.aaa + .5)) : Math.min(2.2, chu - B.temblor - .3), gota: de(dB, 'gota', null), tiembla: de(dB, 'tiembla', []) },
+    SKMED: { geiser: de(dM, 'geiser', M.geiser), caen, vieja: de(dM, 'vieja', M.vieja_se_va + .4), levanta: de(dM, 'levanta', M.levanta), fanfarria: M.ganado + .25,
       rota: de(dM, 'rota', M.rota + .3), abaco: de(dM, 'abaco', [M.abaco + .2, M.cincuentaE + .1, M.diecisiete + 2.4]), ostinato: [M.rota + .4, M.toque], toque: de(dM, 'toque', M.toque + .5),
-      asiente: asiente2, cierre: M.yaestaE + .2 },
+      asiente: asiente2, cierre: M.yaestaE + .2, tiembla: de(dM, 'tiembla', []), hunde: de(dM, 'hunde', M.vieja_se_va + .1), resoplidos: de(dM, 'resoplidos', null), alza: de(dM, 'alza', null) },
     SKQUE: { oasis: { t0: Q.oasis, compas: (Q.END - .4 - Q.oasis) / 12 }, endereza: de(dQ, 'endereza', cada(Q.endereza + .3, Q.cruz - .2, .62)), cruz: de(dQ, 'cruz', Q.cruz + .8),
       dobla: de(dQ, 'dobla', Q.dobla + .4), suspira: de(dQ, 'suspira', Q.suspira + .2), endereza2: de(dQ, 'endereza2', [Q.suspira + 1.2, Q.suspira + 1.8]) },
-    SKSAL: { brilla: [Z.brilla, Z.cae], masca: cada(Z.brilla + .1, Z.cierra, .4), cierra: de(dZ, 'cierra', Z.cierra + .25), cae: [Z.cae, de(dZ, 'aterriza', Z.almacen + .25)],
+    SKSAL: { brilla: [Z.brilla, Z.cae], masca: cada(Z.brilla + .1, de(dZ, 'masca', Z.cierra), .4), cierra: de(dZ, 'cierra', Z.cierra + .25), cae: [de(dZ, 'caeT', Z.cae), de(dZ, 'aterriza', Z.almacen + .25)],
       aterriza: de(dZ, 'aterriza', Z.almacen + .25), tictac: { t0: Z.almacen + .5, fin: Z.cae2 }, frasco: de(dZ, 'frasco', Z.almacen + .9), caja: de(dZ, 'caja', Z.caja + .1),
       cae2: [de(dZ, 'cae2', Z.cae2), Z.ciudad], ciudad: [Z.ciudad, Z.END], timbre: de(dZ, 'timbre', Z.ciudad + 2.6) },
     SKFIN: { losa: de(dF, 'losa', F.piedra), creditos: { t0: F.creditos, compas: .952 } } }; }
-const SON_SK = sonTiemposSK();
+const SON_SK = sonTiemposSK(true);   /* sin lo publicado: D1 y D2 se leen al montar la partitura (filmEventsSK), con todo cargado */
 /* ===================================================================== LAS ESCENAS ===================================================================== */
 /* el ostinato seco de la Patrona: pizzicato en sol menor que va y viene (sol · re | re · la), el borde de la darbuka a contratiempo y un oud de vez en cuando */
 function sonPatronaOstSK(at_, t0, t1, v = 1) { const p = .62; for (let t = t0, k = 0; t < t1 - .1; k++, t += p) { const kk = k; at_(t, a => sonConBusSK('mus', () => {
   sonPizzSK(kk % 4 < 2 ? (kk % 2 ? 50 : 43) : (kk % 2 ? 45 : 38), a, .9 * v, .25); if (kk % 2) sonDarbukaSK(a, .16 * v, 'ka'); if (kk % 8 === 0) sonOudSK(55, a, .5, .4 * v); })); } }
+/* los retumbos que publica D2 ([t, fuerza, dur]): solo los largos (los cortos ya llevan su golpe); un rugido grave, sin ataque, bajo los efectos */
+function sonTiemblaSK(at, L, v = 1) { (L || []).forEach(([t, f, d]) => { if (!(d > 0)) return; at(t, a => sonRuidoSK(a, d, { type: 'lowpass', f: 110, f2: 70, brown: true, vol: .18 * f * v, vol2: 0, atk: .12, rel: d * .6, dest: sonBusSK('sfxSala') })); }); }
 /* 1 · ATERRIZAJE: el túnel, EL CIELO BLANCO (se abre el desierto: bordón, cuerdas, oud en trémolo, el ney lejos), la caída, el cabezazo, LA CROQUETA (cada
    vuelta, una nota de oud que baja y un golpe de darbuka; ¡ta-chán! al pie), la espada que gira (tres notas que suben) y se clava, Brusca de pie, Pliego de
    canto, LA ALETA (el surco que se acerca, el canto lejos y re y mi♭ que se pisan cada vez más deprisa), ¡GLUP! (y el silencio), la vaina vacía, el bordón
@@ -496,6 +506,11 @@ function sonVieSK(E, at) { const J = SKVIE, X = SON_SK.SKVIE;
     sonConBusSK('epica', () => sonCoroSK([38, 39, 45], a, J.traga - J.boca + .6, .9, { voc: 'oo', atk: 1.2, rel: .2 })); });
   at(X.traga, a => { sonTragaSK(a, 1.3, 1.8); sonConBusSK('epica', () => { sonTimbalSK(38, a, 1.2); sonMetalesSK([38, 45], a + .1, 1.4, 1, { smear: -6, brillo: 1300 }); }); });
   at(J.nosueltesE + .3, a => tone(34, a, 2, .25, 'sine', 30, sonBusSK('sfxSala'), .3));
+  at(X.cierra, a => { thump(a, 1.1, 55); noiseHit(a, .25, { type: 'lowpass', f: 400, brown: true, vol: .3, dest: sonBusSK('sfxSala') }); });
+  at(X.hunde, a => sonOlaArenaSK(a, 2.2, .7));
+  if (X.lomo != null) at(X.lomo, a => sonArenillaSK(a, .7, 1.2));
+  if (X.levanta != null) at(X.levanta, a => cloth(a, .4, .6));
+  sonTiemblaSK(at, X.tiembla);
   sonParonesSK(at, X.parones); }
 /* 7 · DENTRO DE LA BALLENA: la oscuridad (bordón grave, el latido lento, el goteo con eco), LAS ALGAS (un brillo que tiembla), lo tragado, LA EMPUÑADURA (la
    cabeza del tema de SKI en menor, en el oud, despacio), el jugo, EL ÉTER (la mano derecha), la tragada desde dentro, resbalar, LA CAMPANILLA, la tensión
@@ -515,7 +530,9 @@ function sonDenSK(E, at) { const B = SKDEN, X = SON_SK.SKDEN;
   X.contrae.forEach((t, k) => at(t, a => { sonRuidoSK(a, 1.6, { type: 'lowpass', f: 200, f2: 500, brown: true, vol: .15 + .1 * k, vol2: .05, atk: .6, rel: .8, dest: sonBusSK('cuevaFx') }); thump(a + .6, .8 + .3 * k, 50); }));
   { const c0 = X.contrae[0], du = X.chu - c0; at(c0, a => sonConBusSK('epica', () => { sonCoroSK([38, 45, 50], a, du, .8, { voc: 'oo', a: 'aa', atk: du * .9, crece: 1, rel: .1 }); sonRedobleSK(a + du * .4, du * .6, .1, 1); }));
     for (let k = 0; k * .14 < du - .1; k++) at(c0 + k * .14, a => sonConBusSK('epica', () => sonTimbalSK(38, a, .2 + .6 * k * .14 / du))); }
-  at(X.chu, a => sonEstornudoSK(a, X.inhala, 1.2)); }
+  at(X.chu, a => sonEstornudoSK(a, X.inhala, 1.2));
+  if (X.gota != null) at(X.gota, a => sonGotaSK(a, 1, 55));
+  sonTiemblaSK(at, X.tiembla, .8); }
 /* 8 · A MEDIAS: EL GÉISER, lo que cae del cielo por orden (cada golpe con su nota: bola entera, bola rota, carreta, cartel y SKI), la Vieja que se va ofendida
    (resoplido, canto y una tuba muy digna que baja), «¡He ganado!» (una fanfarria que «A medias» corta en seco), los cántaros rotos, el ábaco y el ostinato de la
    Patrona, la pinza en la mano, EL TAMBOR DE AGUIJÓN y una cadencia de oud */
@@ -524,8 +541,11 @@ function sonMedSK(E, at) { const M = SKMED, X = SON_SK.SKMED;
   at(X.geiser, a => { sonGeiserSK(a, Math.max(2, (C.bola1 ? C.bola1[0] : a + 3.6) - a + 1.5), 1.1); sonConBusSK('epica', () => { sonTamborSK(a, 1.2); sonPlatoSK(a, 1, 2.5); sonMetalesSK([50, 57, 62], a, .6, .9, { sfz: true }); }); });
   orden.forEach((k, i) => { const L = C[k]; if (!L) return; const [t0, t1] = L; at(t0, a => sonCaeSilbaSK(a, Math.max(.3, t1 - t0), .9, [-.4, .3, -.1, .5, 0][i]));
     at(t1, a => { sonImpactoSK(a, tipo[k], 1, i); sonConBusSK('mus', () => { sonOudSK(nota[k], a, .8, .8); sonDarbukaSK(a, .6, k === 'ski' ? 'dum' : ['dum', 'tek', 'ka', 'tek'][i % 4]); if (k === 'ski') sonLataSK(a + .15, .8, 'golpe'); }); }); });
-  at(X.vieja, a => { sonResoplidoSK(a, 1, 1.5); sonBallenaSK(a + 1.2, 2.5, .7, { f: [80, 95, 40], ronco: .4 }); });
-  [50, 48, 46, 45, 43, 42, 39, 38].forEach((n, i) => at(X.vieja + .8 + i * .42, a => sonConBusSK('mus', () => { sonTubaSK(n, a, i === 7 ? 1.2 : .38, 1.1); if (i === 0 || i === 7) sonDarbukaSK(a, .5, 'dum'); })));
+  const R = X.resoplidos || [X.vieja]; R.forEach((t, k) => at(t, a => sonResoplidoSK(a, 1 - .25 * k, 1.5 - .4 * k))); at(R[0] + 1.2, a => sonBallenaSK(a, 2.5, .7, { f: [80, 95, 40], ronco: .4 }));
+  at(X.hunde, a => sonOlaArenaSK(a, 3, .6));
+  if (X.alza != null) at(X.alza, a => cloth(a, .3, .5));
+  sonTiemblaSK(at, X.tiembla, .7);
+  [50, 48, 46, 45, 43, 42, 39, 38].forEach((n, i) => at(R[0] + .8 + i * .42, a => sonConBusSK('mus', () => { sonTubaSK(n, a, i === 7 ? 1.2 : .38, 1.1); if (i === 0 || i === 7) sonDarbukaSK(a, .5, 'dum'); })));
   at(X.levanta, a => cloth(a, .5, .6));
   at(X.fanfarria, a => sonConBusSK('mus', () => { sonMetalesSK([62, 66, 69], a, .25, .8, { sfz: true }); sonMetalesSK([62, 66, 69, 74], a + .3, 1.2, .9); sonLataSK(a, .7, 'grave'); sonTimbalSK(50, a + .3, .6); }));
   at(X.rota, a => { const d = sonBusSK('sfx'); for (let k = 0; k < 5; k++) tone(2400 + 1800 * hsh(k, 77), a + k * .23, .1, .012, 'sine', null, d, .001); });
