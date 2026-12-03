@@ -4,11 +4,11 @@
    Diálogos con el estándar de la casa: bocPrep / bocDraw (escenarios/src/17_bocadillos.js); los estilos de SKI y su reparto los da ski/src.
    ===================================================================== */
 const ESCENAS_SK = [
-  ['SKATE', 'sceneAterrizajeSK', 'Aterrizaje'], ['SKALD', 'sceneAldeaSK', 'La aldea'], ['SKMAY', 'sceneMayorSK', 'La Seta Mayor'],
+  ['SKINT', 'sceneIntroSK', 'Intro'], ['SKATE', 'sceneAterrizajeSK', 'Aterrizaje'], ['SKALD', 'sceneAldeaSK', 'La aldea'], ['SKMAY', 'sceneMayorSK', 'La Seta Mayor'],
   ['SKTRO', 'sceneTroncoSK', 'El tronco hueco'], ['SKNOC', 'sceneAnochecerSK', 'El anochecer'], ['SKSOT', 'sceneSotanoSK', 'El sótano'],
   ['SKCEN', 'sceneCenaSK', 'La cena'], ['SKHUI', 'sceneHuidaSK', 'Huir es una técnica'], ['SKPUE', 'scenePuenteSK', 'El puente de raíces'],
   ['SKQUE', 'sceneQuedaSK', 'Lo que queda'], ['SKSAL2', 'sceneSaltoSK', 'El siguiente salto'], ['SKFIN', 'sceneFinSK', 'Se anota']];
-const Q_SK = { SKATE, SKALD, SKMAY, SKTRO, SKNOC, SKSOT, SKCEN, SKHUI, SKPUE, SKQUE, SKSAL2, SKFIN };
+const Q_SK = { SKINT, SKATE, SKALD, SKMAY, SKTRO, SKNOC, SKSOT, SKCEN, SKHUI, SKPUE, SKQUE, SKSAL2, SKFIN };
 function sinEscenaSK(nombre, S) { return t => { fill('#000'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(120,130,140)'; ctx.font = `${H / 22}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(`[${nombre} · ${S.A.toFixed(1)}–${S.END.toFixed(1)} s · sin escena todavía]`, W / 2, H / 2); ctx.restore(); T0(); }; }
 const SEQ_SK = ESCENAS_SK.map(([q, fn, nombre]) => [Q_SK[q].A, typeof globalThis[fn] === 'function' ? globalThis[fn] : sinEscenaSK(nombre, Q_SK[q])]);

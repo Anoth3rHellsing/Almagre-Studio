@@ -34,6 +34,9 @@ def PL(txt, k=None, hold=.4, mood='pedante'): return L('pliego', txt, mood, {}, 
 def MY(txt, k=None, hold=.45): return L('mayor', txt, 'abuela', {}, hold=hold, k=k)
 def HG(txt, k=None, hold=.5): return L('hongo', txt, 'viejo', {}, hold=hold, k=k)
 SCENES = [
+ # ============================== 0 · INTRO (la cabecera de la serie) ==============================
+ # golpe: arranca el tema en negro · mascara: las runas de Grímr se encienden · frascos: el almacén pasa · logo: LAS DESVENTURAS DE SKI · capitulo: 2 · PRIMER CONTRATO
+ ('SKINT', 0.0, [P(1.2, 'golpe'), P(3.6, 'mascara'), P(3.4, 'frascos'), P(4.2, 'logo'), P(3.6, 'capitulo'), P(.8, 'funde')]),
  # ============================== 1 · ATERRIZAJE ==============================
  # tunel · esporas: lluvia dorada sobre el bosque · cae: sobre el sombrero de una seta · bote1/2/3 · musgo: aterriza · brusca: le cae encima
  ('SKATE', 0.0, [P(3.4, 'tunel'), P(3.0, 'esporas'), P(1.4, 'cae'), P(1.0, 'bote1'), P(.8, 'bote2'), P(.7, 'bote3'), P(1.4, 'musgo'), P(1.4, 'brusca'), P(1.0),
@@ -156,7 +159,7 @@ SCENES = [
  # ============================== 8 · EL PUENTE DE RAÍCES ==============================
  # combate · parada: su primer golpe bueno (contra) · mira: mira la espada sorprendido · corta: las raíces · caen: las amanitas al barranco
  # otro_lado: la Seta Mayor con el contrato · come: Brusca se lo come
- ('SKPUE', 0.2, [P(3.0, 'llegan'), L('amanita', '¡Alto en nombre de la cena!', 'grito', {}, k='alto', hold=.3), P(10.0, 'combate'), P(1.6, 'parada'), P(2.0, 'mira'),
+ ('SKPUE', 0.2, [P(3.0, 'llegan'), L('amanita', '¡Alto en nombre de la cena!', 'grito', {}, k='alto', hold=.3), P(13.5, 'combate'), P(1.6, 'parada'), P(2.0, 'mira'),
    S('...Oh.', 'bajito', ALR, k='oh', hold=.6), P(2.4, 'corta'), P(3.6, 'caen'), P(2.6, 'otro_lado'),
    MY('Un contrato es un contrato, querido.', k='uncontrato'),
    PL('Cláusula catorce, párrafo dos. Este contrato pierde su validez si el documento original resulta...', k='parrafo', hold=.2), P(1.6, 'come'),
