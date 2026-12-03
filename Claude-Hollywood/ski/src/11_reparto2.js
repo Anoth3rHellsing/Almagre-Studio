@@ -44,7 +44,23 @@
        amanitas rojas de lunares, con gorguera, banda y lanza. ~50 px (cab 34). seresSK anota POS.amanita.
        anims: reposo (firmes) · andar (marcial) · correr · ataca* (estocada con la lanza) · corta (la lanza atravesada:
               cortan el paso) · cae* (caen al barranco, dando vueltas) · rebota (en las esporas: aplasta y estira) ·
-              mareada (sentada, con estrellas). expr: serio (de serie) | enfado | sorpresa | mareo | parpadeo.
+              mareada (sentada, con estrellas).
+              EL COMBATE DEL PUENTE (* = una vez): molinete (gira la lanza delante y avanza; 8 cuadros de .06) ·
+              barrido* (bajo, rasante: se carga 2 cuadros, barre en el 5.º, a +.24 s) · salto* (la estocada larga con salto: se
+              agacha 3, despega en el 5.º, vuela hasta el 9.º y cae en zancada en el 10.º, a +.63 s; dy ya lleva el vuelo) ·
+              bloqueo* (el asta atravesada a la altura de la cara; encaja en el 3.º, a +.14 s) · agacha (aplastada, para que
+              pase otra por encima) · cabezazo* (se echa atrás, escarba, embiste con el sombrero; choca en el 7.º, a +.48 s, y
+              queda mareada) · recibe* (la cabeza atrás, los brazos arriba; .4 s) · tambalea (a la pata coja en el borde,
+              los brazos como aspas; bucle de .64 s) · manos (se mira las manos: vacías o con el palo; pon arma) · huye (los
+              brazos al aire, pánico; avanza como correr) · pincha* (arriba y abajo, tres veces; abajo en +.1, +.3, +.5 s) · tira
+              (de la lanza clavada) · combinado* (las dos a la vez: la lanza arriba y atrás, el grito, y el tajo de arriba
+              abajo en el 5.º, a +.32 s).
+              EL ARMA (o.arma, vale en todas): 'lanza' (de serie) | 'rota' (media lanza, astillada justo pasadas las manos) |
+              'ninguna'. Pásala en o (monstruoSK la deja pasar: está en REP_EXTRA_SK) y entra en la caché del cuadro.
+              expr: serio (de serie) | enfado | sorpresa | mareo | parpadeo | abajo (mirando las manos) | panico | ay (ojos
+              apretados del golpe).
+   · lanzaVuelaSK(put_, t, x, y, z, o) · la lanza de una amanita en el aire, girando sobre su centro: o.parte 'entera' |
+       'punta' (la hoja con su trozo de asta, astillada) | 'asta' (el palo sin hoja); o.giro (rad; de serie t·10).
    · 'cocinero' · el rebozuelo cocinero: dorado, gorro de cocina, delantal y cucharón. ~50 px con el gorro (cab 34).
        anims: reposo · andar · correr · remueve (en la olla) · lanza* (tira el cucharón: se queda sin él) · recoge*
               (lo caza al volver). o.cucharon (false: sin cucharón). El cucharón en vuelo: cucharonVueloSK.
@@ -421,68 +437,174 @@ function rep2AldeanoSK(o = {}, V = 'niscalo') {
 /* =====================================================================
    LAS AMANITAS DE LA GUARDIA · altas, sombrero rojo con verrugas blancas, gorguera (el anillo de la amanita) como cuello
    de uniforme, la volva por botas, banda roja cruzada y lanza con banderín. amanita1 con bigote; amanita2, más joven.
-   Todo pasa por T (rot, sx/sy, dx/dy) para caer, rodar y rebotar sin perder la luz.
-   Opciones: dy, dx, rot, sx, sy, fase, pose ('ataca' | 'corta' | 'corre' | 'cae' | 'sentada'), k, expr/expr0, boca, estrellas.
+   Todo pasa por T (rot, sx/sy, dx/dy: caer, rodar, rebotar) y por S, la pose: lean inclina el cuerpo desde los pies (una
+   cizalla: cuanto más alto, más adelante; el sombrero manda en el cabezazo) y sq lo aplasta contra el suelo (agacharse, coger
+   impulso). EL ARMA, o.arma: 'lanza' (de serie) · 'rota' (media lanza: el asta hasta un poco más allá de las manos, con la
+   astilla clara del corte; la otra mitad vuela aparte, con lanzaVuelaSK) · 'ninguna' (las manos vacías). Vale en todas las poses.
+   Opciones: dy, dx, rot, sx, sy, piv, fase, pose, k (0…1: por dónde va el movimiento), giro (el molinete, en vueltas), expr/expr0,
+   boca, estrellas, arma, mira.
+   Las poses de siempre: reposo · andar · corre · ataca · corta · cae · sentada. Las del combate del puente van por fotogramas clave
+   (REP2_POSE_AM_SK: cada clave da lean, sq, los pies aN/aF, las manos mN/mF, la lanza de A, el regatón, a B, donde empieza la hoja,
+   front (la lanza por delante del cuerpo), ex, boca, la estela, las líneas de velocidad, el sombrero aplastado, el choque, el sudor):
+   barre · salto · bloqueo · agacha · cabezazo · recibe · manos · pincha · tira · combinado; y, a mano (dependen de la fase o del
+   giro): molinete · tambalea · huye.
    ===================================================================== */
 const REP2_PAL_AMANITA_SK = { K: REP_K_SK,
   F: [252, 248, 236], A: [238, 232, 216], B: [210, 202, 184], C: [168, 160, 142], D: [120, 112, 98],
   R: [246, 92, 78], Q: [226, 48, 40], q: [184, 30, 30], u: [132, 22, 28], U: [86, 18, 24],
   Z: [255, 255, 250], z: [222, 214, 200], k: [36, 24, 24], E: [190, 86, 92], N: [74, 30, 36],
   T: [150, 108, 68], t: [106, 74, 46], y: [70, 48, 30], S: [226, 230, 240], s: [160, 166, 182], j: [104, 108, 124],
-  O: [240, 196, 90], o: [180, 130, 44], H: [92, 70, 58], Y: [255, 236, 120] };
+  O: [240, 196, 90], o: [180, 130, 44], H: [92, 70, 58], Y: [255, 236, 120],
+  X: [240, 214, 160], w: [255, 248, 226, 120], W: [255, 252, 238, 210], G: [170, 220, 255] };
 const REP2_OJOS_AMANITA_SK = { serio: [['kkk', '.Zk', '.kk'], ['kkk', 'Zk.', 'kk.']], enfado: [['k..', '.kk', '.Zk'], ['..k', 'kk.', 'Zk.']],
-  sorpresa: [['.k.', 'kZk', '.k.']], mareo: [['k.k', '.k.', 'k.k']], parpadeo: [['...', 'kkk']] };
+  sorpresa: [['.k.', 'kZk', '.k.']], mareo: [['k.k', '.k.', 'k.k']], parpadeo: [['...', 'kkk']],
+  abajo: [['...', 'kkk', '.Zk'], ['...', 'kkk', 'Zk.']], panico: [['kk.', 'ZZZ', 'ZkZ'], ['.kk', 'ZZZ', 'ZkZ']], ay: [['...', 'kk.', '..k'], ['...', '.kk', 'k..']] };
+/* fotogramas clave: L = [[k, {…}], …] → la pose en k (los números y los pares [x, y] se interpolan; lo demás, el más cercano) */
+function rep2ClaveSK(L, k) { if (k <= L[0][0]) return L[0][1]; const n = L.length;
+  for (let i = 1; i < n; i++) if (k <= L[i][0]) { const [k0, a] = L[i - 1], [k1, b] = L[i], u = (k - k0) / Math.max(1e-6, k1 - k0), o = {};
+    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) { const va = a[key] ?? b[key], vb = b[key] ?? a[key];
+      if (Array.isArray(va) && Array.isArray(vb) && typeof va[0] === 'number') o[key] = [repLerpSK(va[0], vb[0], u), repLerpSK(va[1], vb[1], u)];
+      else if (typeof va === 'number' && typeof vb === 'number') o[key] = repLerpSK(va, vb, u); else o[key] = u < .5 ? va : vb; }
+    return o; }
+  return L[n - 1][1]; }
+/* las poses del combate (mirando a la derecha; y hacia arriba negativa; el pie en 0) */
+const REP2_POSE_AM_SK = {
+  /* barrido bajo: se carga atrás agachada (la lanza a la espalda, rasante), barre por el suelo de atrás adelante y se pasa */
+  barre: [[0, { lean: -1, sq: .94, aN: [-6, -1.5], aF: [5, -1.8], mN: [-2, -17], mF: [4, -18], A: [10, -20], B: [-20, -8], front: true, ex: 'enfado' }],
+    [.25, { lean: -3, sq: .86, aN: [-8, -1.5], aF: [6, -1.8], mN: [-6, -14], mF: [0, -15], A: [8, -18], B: [-26, -4], front: true, ex: 'enfado' }],
+    [.55, { lean: 4, sq: .84, aN: [-10, -1.5], aF: [10, -1.8], mN: [6, -11], mF: [12, -10], A: [-10, -14], B: [32, -3], front: true, ex: 'enfado', boca: 1, estela: { c: [4, -6], r: [30, 5], a0: Math.PI * .95, a1: Math.PI * .1 } }],
+    [.75, { lean: 4, sq: .86, aN: [-10, -1.5], aF: [10, -1.8], mN: [7, -13], mF: [13, -13], A: [-8, -15], B: [30, -9], front: true, ex: 'enfado', boca: 1, estela: { c: [4, -6], r: [30, 5], a0: Math.PI * .55, a1: -.2 } }],
+    [.9, { lean: 3, sq: .9, aN: [-9, -1.5], aF: [9, -1.8], mN: [8, -16], mF: [13, -17], A: [-6, -18], B: [26, -26], front: true, ex: 'enfado' }],
+    [1, { lean: 1, sq: .97, aN: [-6, -1.5], aF: [6, -1.8], mN: [4, -18], mF: [10, -19], A: [-8, -16], B: [28, -28], front: true, ex: 'serio' }]],
+  /* la estocada larga con salto: se agacha, se estira, vuela con la lanza por delante y cae en zancada, a la altura de la cara */
+  salto: [[0, { mN: [-2, -20], mF: [5, -21], A: [-12, -18], B: [24, -30], front: true, ex: 'enfado' }],
+    [.25, { lean: -2, sq: .8, aN: [-6, -1.5], aF: [5, -1.8], mN: [-6, -17], mF: [0, -18], A: [-18, -14], B: [18, -28], front: true, ex: 'enfado' }],
+    [.4, { lean: 3, sq: 1.1, aN: [-5, -3], aF: [3, -5], mN: [0, -24], mF: [8, -25], A: [-12, -22], B: [26, -32], front: true, ex: 'enfado', boca: 1 }],
+    [.6, { lean: 5, sq: .96, aN: [-8, -7], aF: [0, -8], mN: [6, -27], mF: [14, -29], A: [-8, -26], B: [36, -38], front: true, ex: 'enfado', boca: 1, lineas: 1 }],
+    [.85, { lean: 6, sq: .9, aN: [-11, -1.5], aF: [12, -1.8], mN: [8, -29], mF: [17, -31], A: [-6, -28], B: [42, -40], front: true, ex: 'enfado', boca: 1, lineas: 1 }],
+    [1, { lean: 3, sq: .96, aN: [-9, -1.5], aF: [10, -1.8], mN: [6, -24], mF: [14, -26], A: [-6, -22], B: [36, -32], front: true, ex: 'enfado' }]],
+  /* el bloqueo con el asta: la sube atravesada a la altura de la gorguera, encaja el golpe (se le cierran los ojos) y aguanta */
+  bloqueo: [[0, { mN: [-6, -22], mF: [6, -24], A: [-10, -12], B: [16, -38], front: true, ex: 'serio' }],
+    [.4, { lean: -1, mN: [-4, -28], mF: [9, -29], A: [-14, -27], B: [22, -31], front: true, ex: 'enfado' }],
+    [.7, { lean: -3, sq: .94, aN: [-6, -1.5], aF: [4, -1.8], mN: [-6, -27], mF: [7, -28], A: [-16, -26], B: [20, -30], front: true, ex: 'ay', choque: 1 }],
+    [1, { lean: -1, mN: [-4, -28], mF: [9, -29], A: [-14, -27], B: [22, -31], front: true, ex: 'enfado' }]],
+  /* agacharse (que pase la compañera por encima): aplastada, con la lanza atravesada */
+  agacha: [[0, { sq: .8, lean: -1, mN: [-7, -16], mF: [6, -17], A: [-18, -16], B: [22, -18], front: true, ex: 'sorpresa' }],
+    [1, { sq: .74, lean: -1, mN: [-7, -15], mF: [6, -16], A: [-18, -15], B: [22, -17], front: true, ex: 'parpadeo' }]],
+  /* la embestida con el sombrero: se echa atrás, escarba con la bota, sale de cabeza (la lanza a la espalda) y el sombrero
+     se aplasta contra lo que encuentra; rebota mareada */
+  cabezazo: [[0, { lean: -3, mN: [-10, -20], mF: [-3, -22], A: [-12, -4], B: [2, -46], ex: 'enfado' }],
+    [.2, { lean: -4, sq: .95, aF: [0, -3.5], mN: [-10, -21], mF: [-3, -23], A: [-12, -4], B: [2, -46], ex: 'enfado' }],
+    [.35, { lean: -5, sq: .92, aF: [6, -1.8], mN: [-10, -20], mF: [-3, -22], A: [-12, -4], B: [2, -46], ex: 'enfado', boca: 1 }],
+    [.55, { lean: 10, sq: .9, aN: [-10, -2], aF: [6, -1.8], mN: [-14, -18], mF: [-9, -20], A: [-2, -22], B: [-34, -8], ex: 'enfado', lineas: 1 }],
+    [.75, { lean: 12, sq: .88, aN: [-9, -1.5], aF: [7, -1.8], mN: [-14, -18], mF: [-9, -20], A: [-2, -22], B: [-34, -8], ex: 'ay', somb: [1.22, .72], impacto: 1 }],
+    [1, { lean: 3, mN: [-10, -20], mF: [-4, -22], A: [-12, -4], B: [4, -44], ex: 'mareo', somb: [.94, 1.1] }]],
+  /* recibir un golpe: la cabeza atrás, los brazos al aire (la lanza se le va hacia arriba), y vuelve mareada */
+  recibe: [[0, { lean: -7, sq: 1.04, mN: [-14, -30], mF: [9, -33], A: [11, -14], B: [5, -60], ex: 'sorpresa', boca: 1, choque: 1 }],
+    [.35, { lean: -5, sq: 1.02, mN: [-13, -27], mF: [10, -30], A: [13, -10], B: [7, -58], ex: 'sorpresa', boca: 1 }],
+    [.7, { lean: -3, sq: .95, mN: [-11, -22], mF: [10, -25], A: [14, -4], B: [8, -52], ex: 'mareo' }],
+    [1, { lean: -1, sq: .98, mN: [-9, -18], mF: [9, -19], A: [10, 0], B: [10, -48], ex: 'mareo' }]],
+  /* mirarse las manos (vacías, o con el palo que le queda): las sube delante del pecho y se inclina a mirarlas */
+  manos: [[0, { lean: 2, mN: [1, -18], mF: [8, -19], A: [4, -6], B: [12, -46], front: true, ex: 'abajo' }],
+    [.5, { lean: 3, mN: [2, -19], mF: [9, -20], A: [5, -7], B: [13, -47], front: true, ex: 'abajo' }],
+    [1, { lean: 3, mN: [1, -18], mF: [8, -19], A: [4, -6], B: [12, -46], front: true, ex: 'parpadeo', sudor: 1 }]],
+  /* pinchar hacia abajo (a los pies de quien rueda): arriba, abajo; la punta se clava en las tablas */
+  pincha: [[0, { lean: 1, sq: 1.02, mN: [6, -34], mF: [9, -24], A: [1, -50], B: [14, -8], front: true, ex: 'enfado' }],
+    [1, { lean: 3, sq: .92, aN: [-6, -1.5], aF: [7, -1.8], mN: [10, -24], mF: [13, -14], A: [6, -38], B: [19, 4], front: true, ex: 'enfado', boca: 1 }]],
+  /* tirar de la lanza clavada: se echa atrás con las botas por delante */
+  tira: [[0, { lean: -4, sq: .95, aN: [-8, -1.5], aF: [5, -1.8], mN: [9, -30], mF: [11, -24], A: [7, -40], B: [19, 4], front: true, ex: 'enfado' }],
+    [1, { lean: -7, sq: .9, aN: [-9, -1.5], aF: [4, -1.8], mN: [9, -30], mF: [11, -24], A: [7, -40], B: [19, 4], front: true, ex: 'ay', boca: 1, sudor: 1 }]],
+  /* el ataque combinado: las dos a la vez, la lanza arriba y atrás (el grito), y el golpe de arriba abajo */
+  combinado: [[0, { lean: -2, sq: .92, aN: [-6, -1.5], aF: [6, -1.8], mN: [2, -30], mF: [7, -33], A: [8, -22], B: [-12, -60], front: true, ex: 'enfado' }],
+    [.3, { lean: -3, sq: .9, aN: [-8, -1.5], aF: [6, -1.8], mN: [1, -31], mF: [6, -34], A: [9, -22], B: [-16, -58], front: true, ex: 'enfado', boca: 1 }],
+    [.7, { lean: 4, sq: .94, aN: [-9, -1.5], aF: [9, -1.8], mN: [8, -31], mF: [14, -33], A: [-2, -26], B: [26, -62], front: true, ex: 'enfado', boca: 1, estela: { c: [6, -30], r: [27, 27], a0: -2.4, a1: -1.25 } }],
+    [1, { lean: 6, sq: .9, aN: [-10, -1.5], aF: [11, -1.8], mN: [10, -30], mF: [16, -32], A: [-6, -28], B: [32, -58], front: true, ex: 'enfado', boca: 1 }]] };
+/* el asta de A (regatón) a B (donde empieza la hoja) en la rejilla g: o.hasta (0…1: hasta dónde llega; si es < 1, la astilla del
+   corte), o.astillaIni (la astilla al principio: la punta que vuela), o.sinHoja */
+function rep2AstaSK(g, A, B, o = {}) { const d = [B[0] - A[0], B[1] - A[1]], L = Math.hypot(d[0], d[1]) || 1, u = [d[0] / L, d[1] / L], n = [-u[1], u[0]], h = o.hasta ?? 1;
+  const P1 = repMasSK(A, u[0] * L * h, u[1] * L * h); repTuboSK(g, [A, P1], .9, 'TTtyy');
+  const astilla = (Q, s) => { repPonSK(g, Q[0] + u[0] * s, Q[1] + u[1] * s, 'X'); repPonSK(g, Q[0] + u[0] * 2 * s + n[0], Q[1] + u[1] * 2 * s + n[1], 'X');
+    repPonSK(g, Q[0] + u[0] * 1.4 * s - n[0], Q[1] + u[1] * 1.4 * s - n[1], 'T'); repPonSK(g, Q[0] + u[0] * 2.8 * s + n[0] * .4, Q[1] + u[1] * 2.8 * s + n[1] * .4, 't'); };
+  if (o.astillaIni) astilla(A, -1);
+  if (h < 1 || o.sinHoja) { astilla(P1, 1); return; }
+  repPolSK(g, [repMasSK(B, n[0] * 1.8, n[1] * 1.8), repMasSK(B, u[0] * 6, u[1] * 6), repMasSK(B, -n[0] * 1.8, -n[1] * 1.8)], 'SSsjj', { cur: .6 });
+  /* el banderín, rojo con lunar */ const p = repMasSK(B, -u[0] * 2, -u[1] * 2), q = repMasSK(p, -u[0] * 4, -u[1] * 4), f = n[0] > 0 ? -1 : 1;
+  repPolSK(g, [p, q, repMasSK(repEntreSK(p, q, .5), n[0] * 5 * f - u[0], n[1] * 5 * f - u[1])], 'RQquU', { cur: .5 }); repSobreSK(g, ...repMasSK(repEntreSK(p, q, .5), n[0] * 1.8 * f, n[1] * 1.8 * f), 'Z'); }
 function rep2AmanitaSK(o = {}, V = 'amanita1') {
-  const C = repCuadroSK(96, 84, 48, 72), pose = o.pose || 'reposo', k = o.k ?? 1, ex = o.expr || o.expr0 || 'serio', T = rep2TransSK(o, o.piv || [0, -22]);
-  const PIE = 'FABCD', SOM = 'RQquU', MAD = 'TTtyy', ACE = 'SSsjj', joven = V === 'amanita2', sw = o.fase !== undefined ? Math.sin(o.fase * REP2_TAU_SK) : 0;
-  const sent = pose === 'sentada', lean = pose === 'corre' ? 2 : pose === 'ataca' ? 2 * k : 0;
+  const C = repCuadroSK(96, 84, 48, 72), pose = o.pose || 'reposo', k = o.k ?? 1, joven = V === 'amanita2', arma = o.arma || 'lanza', TAU = REP2_TAU_SK;
+  const PIE = 'FABCD', SOM = 'RQquU', fz = o.fase, sw = fz !== undefined ? Math.sin(fz * TAU) : 0, sent = pose === 'sentada';
+  /* LA POSE: P = { lean, sq, aN, aF (los pies), mN, mF (las manos), A, B (la lanza), front, ex, … } */
+  let P = { lean: 0, sq: 1, aN: [-4, -1.5], aF: [4, -1.8], mN: [-9 - sw, -17], mF: [9 + sw, -16], A: null, B: null, front: false };
+  const paso = (Am, lift) => { const p1 = repPasoSK(fz, Am, lift), p2 = repPasoSK(fz + .5, Am, lift); P.aN = [-4 + p1[0], -1.5 + p1[1]]; P.aF = [4 + p2[0], -1.8 + p2[1]]; };
+  if (REP2_POSE_AM_SK[pose]) P = { ...P, ...rep2ClaveSK(REP2_POSE_AM_SK[pose], k) };
+  else if (pose === 'corre') { paso(4, 3); Object.assign(P, { lean: 2, mF: [11, -20], mN: [9, -18], A: [-8, -10], B: [26, -30], front: true }); }
+  else if (pose === 'ataca') Object.assign(P, { lean: 2 * k, aN: [-6, -1.5], aF: [repLerpSK(4, 9, k), -1.8], mF: [repLerpSK(6, 16, k), -20], mN: [repLerpSK(2, 9, k), -19],
+    A: [repLerpSK(-10, 0, k), -17], B: [repLerpSK(22, 36, k), -23], front: true });
+  else if (pose === 'corta') Object.assign(P, { mF: [8, -20], mN: [-8, -20], A: [-22, -20], B: [24, -20], front: true });
+  else if (pose === 'cae') Object.assign(P, { aN: [-5, -4 - k * 4], aF: [5, -6 - k * 2], mF: [12, -38 + k * 4], mN: [-12, -36 + k * 2] });
+  else if (sent) Object.assign(P, { aN: [3, -1.5], aF: [9, -1.8], mF: [10, -12], mN: [-9, -11], A: [14, 0], B: [22, -32] });
+  else if (pose === 'molinete') { /* la lanza gira por delante, cogida por el centro; el otro brazo, fuera, para el equilibrio; avanza */
+    if (fz !== undefined) paso(2.4, 2); const a = (o.giro || 0) * TAU, c = [12, -25], u = [Math.cos(a), Math.sin(a)];
+    Object.assign(P, { lean: 1, mF: c, mN: [-11, -22 - Math.round(sw)], A: [c[0] - u[0] * 24, c[1] - u[1] * 24], B: [c[0] + u[0] * 18, c[1] + u[1] * 18], front: true, ex: 'enfado',
+      estela: [{ c, r: [24, 24], a0: a - 1.7, a1: a - .25 }, { c, r: [23, 23], a0: a + Math.PI - 1.7, a1: a + Math.PI - .25 }] }); }
+  else if (pose === 'tambalea') { /* a la pata coja en el borde, los brazos como aspas y la lanza que se le va */
+    const f = (fz || 0) * TAU, a = -Math.PI / 2 + .9 * Math.sin(f), mF = [12 + 4 * Math.cos(f + Math.PI), -31 + 6 * Math.sin(f + Math.PI)], u = [Math.cos(a), Math.sin(a)];
+    Object.assign(P, { aN: [-1, -1.5], aF: [8, -6 - 2 * Math.sin(f)], mN: [-12 + 4 * Math.cos(f), -30 + 6 * Math.sin(f)], mF, A: [mF[0] - u[0] * 14, mF[1] - u[1] * 14], B: [mF[0] + u[0] * 30, mF[1] + u[1] * 30],
+      front: true, ex: 'panico', boca: Math.sin(f) > 0 ? 1 : undefined, sudor: 1 }); }
+  else if (pose === 'huye') { /* huir: los brazos al aire, el cuerpo por delante (y la lanza, si la hay, en alto) */
+    if (fz !== undefined) paso(4, 3); Object.assign(P, { lean: 5, mN: [-13, -31 + 3 * sw], mF: [13, -33 - 3 * sw], A: [10, -18], B: [18, -62], front: true, ex: 'panico', boca: 1, sudor: 1 }); }
+  else { /* reposo, andar */ if (fz !== undefined) paso(3, 2); Object.assign(P, { mF: [9, -18 + (fz !== undefined ? Math.round(sw) : 0)], A: [10, 0], B: [10, -48] }); if (arma === 'ninguna') { P.mF = [8, -15]; P.mN = [-8, -15]; } }
+  const ex = o.expr || o.expr0 || P.ex || 'serio', boca = o.boca ?? P.boca, T = rep2TransSK(o, o.piv || [0, -22]), lean = P.lean || 0, sq = P.sq ?? 1;
+  const S = p => T([p[0] + lean * Math.max(0, -p[1] - 4) / 30, p[1] * sq]);
+  /* la estela del golpe y las líneas de velocidad (sin contorno, detrás de todo) */
+  if (P.estela) C.capa(g => { for (const E of [].concat(P.estela)) { const n = 20; for (let i = 0; i <= n; i++) { const a = repLerpSK(E.a0, E.a1, i / n), p = S([E.c[0] + Math.cos(a) * E.r[0], E.c[1] + Math.sin(a) * E.r[1]]);
+    repPonSK(g, p[0], p[1], i > n * .55 ? 'W' : 'w'); if (i > n * .3) { const q = S([E.c[0] + Math.cos(a) * (E.r[0] - 1.2), E.c[1] + Math.sin(a) * (E.r[1] - 1.2)]); repPonSK(g, q[0], q[1], 'w'); } } } }, undefined, null);
+  if (P.lineas) C.capa(g => { for (const [y, l] of [[-36, 7], [-27, 12], [-19, 9], [-10, 6]]) { const p = S([-14 - l, y]); repLineaSK(g, p[0], p[1], p[0] + l, p[1], 'w'); } }, undefined, null);
   /* las botas (la volva) */
-  let aN = [-4, -1.5], aF = [4, -1.8]; if (o.fase !== undefined) { const A = pose === 'corre' ? 4 : 3, p1 = repPasoSK(o.fase, A, pose === 'corre' ? 3 : 2), p2 = repPasoSK(o.fase + .5, A, pose === 'corre' ? 3 : 2); aN = [-4 + p1[0], -1.5 + p1[1]]; aF = [4 + p2[0], -1.8 + p2[1]]; }
-  if (pose === 'ataca') { aN = [-6, -1.5]; aF = [repLerpSK(4, 9, k), -1.8]; }
-  if (pose === 'cae') { aN = [-5, -4 - k * 4]; aF = [5, -6 - k * 2]; }
-  if (sent) { aN = [3, -1.5]; aF = [9, -1.8]; }
-  const bota = a => C.capa(g => { repTuboSK(g, [T([a[0] * .7, sent ? -3 : -8]), T([a[0], a[1] - 1])], 2, PIE); repElSK(g, ...T([a[0] + .8, a[1]]), 3.3, 2, PIE, { rot: o.rot || 0, l: .2 }); repSobreSK(g, ...T([a[0] - 1, a[1] - 1.5]), 'C', 'FAB'); });
-  bota(aF);
-  /* la lanza: detrás en reposo, atravesada al cortar el paso, adelante al atacar */
-  const hF = [6 + lean, -26], hN = [-6 + lean, -26]; let mF = [9 + sw, -16], mN = [-9 - sw, -17];
-  let lanza = null;
-  if (pose === 'reposo' || pose === 'andar' || pose === undefined) { mF = [9, -18 + (o.fase !== undefined ? Math.round(sw) : 0)]; lanza = [[10, 0], [10, -48]]; }
-  if (pose === 'corre') { mF = [10 + lean, -20]; mN = [8 + lean, -18]; lanza = [[-8, -10], [26, -30]]; }
-  if (pose === 'ataca') { mF = [repLerpSK(6, 16, k), -20]; mN = [repLerpSK(2, 9, k), -19]; lanza = [[repLerpSK(-10, 0, k), -17], [repLerpSK(22, 36, k), -23]]; }
-  if (pose === 'corta') { mF = [8, -20]; mN = [-8, -20]; lanza = [[-22, -20], [24, -20]]; }
-  if (pose === 'cae') { mF = [12, -38 + k * 4]; mN = [-12, -36 + k * 2]; lanza = null; }
-  if (sent) { mF = [10, -12]; mN = [-9, -11]; lanza = [[14, 0], [22, -32]]; }
-  const brazo = (h, m) => C.capa(g => { const H = T(h), M = T(m), e = [(H[0] + M[0]) / 2 + (M[0] > H[0] ? 1 : -1), (H[1] + M[1]) / 2 + 1.5]; repTuboSK(g, [H, e, M], [2.2, 1.9, 1.8], PIE); repTuboSK(g, [H, repEntreSK(H, M, .3)], [2.6, 2.3], 'RQquU'); repElSK(g, M[0], M[1], 2.1, 2, PIE, { l: .2 }); });
-  const asta = () => { if (!lanza) return; C.capa(g => { const A = T(lanza[0]), B = T(lanza[1]); repTuboSK(g, [A, B], .9, MAD);
-    const d = [B[0] - A[0], B[1] - A[1]], L = Math.hypot(...d), u = [d[0] / L, d[1] / L], n = [-u[1], u[0]];
-    repPolSK(g, [repMasSK(B, n[0] * 1.8, n[1] * 1.8), repMasSK(B, u[0] * 6, u[1] * 6), repMasSK(B, -n[0] * 1.8, -n[1] * 1.8)], ACE, { cur: .6 });
-    /* el banderín, rojo con lunar */ const p = repMasSK(B, -u[0] * 2, -u[1] * 2), q = repMasSK(p, -u[0] * 4, -u[1] * 4), f = n[0] > 0 ? -1 : 1;
-    repPolSK(g, [p, q, repMasSK(repEntreSK(p, q, .5), n[0] * 5 * f - u[0], n[1] * 5 * f - u[1])], 'RQquU', { cur: .5 }); repSobreSK(g, ...repMasSK(repEntreSK(p, q, .5), n[0] * 1.8 * f, n[1] * 1.8 * f), 'Z'); }); };
-  if (pose !== 'corta' && pose !== 'ataca' && pose !== 'corre') asta();
-  brazo(hF, mF);
-  bota(aN);
+  const bota = a => C.capa(g => { repTuboSK(g, [S([a[0] * .7, Math.min(sent ? -3 : -8, a[1] - 4)]), S([a[0], a[1] - 1])], 2, PIE); repElSK(g, ...S([a[0] + .8, a[1]]), 3.3, 2, PIE, { rot: o.rot || 0, l: .2 }); repSobreSK(g, ...S([a[0] - 1, a[1] - 1.5]), 'C', 'FAB'); });
+  /* la lanza: entera, rota (hasta un poco más allá de las manos) o ninguna */
+  const lanza = () => { if (!P.A || !P.B || arma === 'ninguna') return; const A = S(P.A), B = S(P.B);
+    let h = 1; if (arma === 'rota') { const d = [B[0] - A[0], B[1] - A[1]], L2 = d[0] * d[0] + d[1] * d[1] || 1, s = M => ((M[0] - A[0]) * d[0] + (M[1] - A[1]) * d[1]) / L2; h = repClampSK(Math.max(s(S(P.mN)), s(S(P.mF))) + .16, .3, .62); }
+    C.capa(g => rep2AstaSK(g, A, B, { hasta: h })); };
+  const mano = m => { const M = S(m); C.capa(g => { repElSK(g, M[0], M[1], 2.1, 2, PIE, { l: .2 }); if (arma === 'ninguna' && pose === 'manos') repPonSK(g, M[0] - .5, M[1] - .8, 'F'); }); };
+  const brazo = (h, m) => C.capa(g => { const H = S(h), M = S(m), e = [(H[0] + M[0]) / 2 + (M[0] > H[0] ? 1 : -1), (H[1] + M[1]) / 2 + 1.5]; repTuboSK(g, [H, e, M], [2.2, 1.9, 1.8], PIE); repTuboSK(g, [H, repEntreSK(H, M, .3)], [2.6, 2.3], SOM); repElSK(g, M[0], M[1], 2.1, 2, PIE, { l: .2 }); });
+  bota(P.aF);
+  if (!P.front) lanza();
+  brazo([6, -26], P.mF);
+  bota(P.aN);
   /* el pie (tronco del uniforme), la banda cruzada, la gorguera */
   C.capa(g => { const Q = sent ? [[-6, -30], [6, -30], [8, -10], [7, -3], [-7, -3], [-8, -10]] : [[-6, -30], [6, -30], [7, -16], [8, -6], [6, -4], [-6, -4], [-8, -6], [-7, -16]];
-    repPolSK(g, Q.map(p => T([p[0] + lean * (p[1] < -15 ? .6 : 0), p[1]])), PIE, { cur: .8, l: .1 });
-    repLineaSK(g, ...T([-6 + lean * .6, -24]), ...T([6, -12]), 'Q', 'FABCD'); repLineaSK(g, ...T([-6 + lean * .6, -23]), ...T([6, -11]), 'q', 'FABCD');
-    repFilasSK(g, ...T([0, -18]).map(Math.round), ['OO', 'oO']); });
-  C.capa(g => { const c = T([lean * .6, -28]); repElSK(g, c[0], c[1], 8.5, 2.8, 'FFABC', { rot: o.rot || 0, l: .3 }); for (let x = -7; x <= 7; x += 2) repSobreSK(g, ...T([x + lean * .6, -26.5]), 'B', 'FAB'); });
+    repPolSK(g, Q.map(S), PIE, { cur: .8, l: .1 });
+    repLineaSK(g, ...S([-6, -24]), ...S([6, -12]), 'Q', 'FABCD'); repLineaSK(g, ...S([-6, -23]), ...S([6, -11]), 'q', 'FABCD');
+    repFilasSK(g, ...S([0, -18]).map(Math.round), ['OO', 'oO']); });
+  C.capa(g => { const c = S([0, -28]); repElSK(g, c[0], c[1], 8.5, 2.8, 'FFABC', { rot: o.rot || 0, l: .3 }); for (let x = -7; x <= 7; x += 2) repSobreSK(g, ...S([x, -26.5]), 'B', 'FAB'); });
   /* la cara bajo el ala */
-  C.capa(g => { const c = T([1.5 + lean, -32]), E = REP2_OJOS_AMANITA_SK[ex] || REP2_OJOS_AMANITA_SK.serio;
+  C.capa(g => { const c = S([1.5, -32]), E = REP2_OJOS_AMANITA_SK[ex] || REP2_OJOS_AMANITA_SK.serio;
     rep2OjosSK(g, Math.round(c[0] - 4), Math.round(c[1] - 1), E, 2, o.mira);
     const my = Math.round(c[1] + 2.6), mx = Math.round(c[0]);
     if (!joven) repFilasSK(g, mx - 3, my - 1, ['HHH.HHH', 'H.....H']);
-    if (o.boca) repFilasSK(g, mx - 1, my, ['kkk', 'kEk', 'kkk']); else if (ex === 'sorpresa' || ex === 'mareo') repFilasSK(g, mx, my, ['kk', 'kk']); else repLineaSK(g, mx - 1, my + (joven ? 0 : 1), mx + 2, my + (joven ? 0 : 1), 'k');
+    if (boca) repFilasSK(g, mx - 1, my, ['kkk', 'kEk', 'kkk']); else if (ex === 'sorpresa' || ex === 'mareo' || ex === 'panico') repFilasSK(g, mx, my, ['kk', 'kk']); else repLineaSK(g, mx - 1, my + (joven ? 0 : 1), mx + 2, my + (joven ? 0 : 1), 'k');
     if (joven) repPonSK(g, mx - 4, my, 'E'); }, undefined, null);
-  /* el sombrero rojo con las verrugas */
-  C.capa(g => { const c = T([1 + lean * .8, -36]), rx = joven ? 13 : 14.5, ry = joven ? 10 : 11; repCupulaSK(g, c[0], c[1] + 1, rx, ry, SOM, { l: .15 });
+  /* el sombrero rojo con las verrugas (P.somb lo aplasta en el cabezazo) */
+  C.capa(g => { const c = S([1, -36]), [ax, ay] = P.somb || [1, 1], rx = (joven ? 13 : 14.5) * ax, ry = (joven ? 10 : 11) * ay; repCupulaSK(g, c[0], c[1] + 1, rx, ry, SOM, { l: .15 });
     repElSK(g, c[0], c[1] + 1, rx + .5, 1.5, 'zzBBC');
-    for (const [x, y, r] of [[-7, -5, 1.4], [-2, -8, 1.6], [4, -7, 1.3], [8, -3, 1.1], [-10, -1.5, 1], [1, -3.5, 1.2], [-4, -2, 1], [6, -1, .9]]) { if (joven && r < 1) continue; repElSK(g, c[0] + x, c[1] + y, r * 1.2, r, 'ZZZzz', { rim: false }); } });
-  brazo(hN, mN);
-  if (pose === 'corta' || pose === 'ataca' || pose === 'corre') { asta(); C.capa(g => { const M = T(mN); repElSK(g, M[0], M[1], 2.1, 2, PIE, { l: .2 }); const M2 = T(mF); repElSK(g, M2[0], M2[1], 2.1, 2, PIE, { l: .2 }); }); }
-  if (o.estrellas !== undefined) C.capa(g => { const c = T([1, -52]); for (let i = 0; i < 3; i++) { const an = o.estrellas * .9 + i * REP2_TAU_SK / 3, p = [c[0] + Math.cos(an) * 8, c[1] + Math.sin(an) * 2.5]; repFilasSK(g, Math.round(p[0]) - 1, Math.round(p[1]) - 1, ['.Y.', 'YYY', '.Y.']); } }, undefined, null);
+    for (const [x, y, r] of [[-7, -5, 1.4], [-2, -8, 1.6], [4, -7, 1.3], [8, -3, 1.1], [-10, -1.5, 1], [1, -3.5, 1.2], [-4, -2, 1], [6, -1, .9]]) { if (joven && r < 1) continue; repElSK(g, c[0] + x * ax, c[1] + y * ay, r * 1.2, r, 'ZZZzz', { rim: false }); } });
+  brazo([-6, -26], P.mN);
+  if (P.front) { lanza(); mano(P.mN); mano(P.mF); }
+  /* el choque (el sombrero contra algo; el asta que encaja) y el sudor */
+  if (P.impacto) C.capa(g => { const c = S([1, -36]); for (const [dx, dy, l] of [[18, -8, 3], [19, -2, 4], [18, 4, 3], [15, -13, 2], [15, 9, 2]]) repLineaSK(g, c[0] + dx, c[1] + dy, c[0] + dx + l, c[1] + dy + Math.sign(dy) * l * .6, 'Y'); }, undefined, null);
+  if (P.choque) C.capa(g => { const c = S([10, -30]); for (const [dx, dy] of [[4, -5], [6, 0], [4, 5]]) repLineaSK(g, c[0] + dx, c[1] + dy, c[0] + dx * 1.6, c[1] + dy * 1.6, 'Y'); }, undefined, null);
+  if (P.sudor) C.capa(g => { const c = S([-14, -42]); repFilasSK(g, Math.round(c[0]), Math.round(c[1]), ['.G', 'GG', '.G']); if (pose !== 'manos') repFilasSK(g, Math.round(c[0]) + 30, Math.round(c[1]) + 3, ['G.', 'GG']); });
+  if (o.estrellas !== undefined) C.capa(g => { const c = T([1, -52]); for (let i = 0; i < 3; i++) { const an = o.estrellas * .9 + i * TAU / 3, p = [c[0] + Math.cos(an) * 8, c[1] + Math.sin(an) * 2.5]; repFilasSK(g, Math.round(p[0]) - 1, Math.round(p[1]) - 1, ['.Y.', 'YYY', '.Y.']); } }, undefined, null);
   return C.out;
 }
+/* LA LANZA EN EL AIRE (o lo que queda de ella), girando sobre su centro: o.parte 'entera' · 'punta' (la mitad de la hoja, con la astilla
+   del corte) · 'asta' (la otra mitad, astillada); o.giro en radianes */
+function rep2LanzaVuelaSK(o = {}) { const C = repCuadroSK(64, 64, 32, 32), a = o.giro || 0, u = [Math.cos(a), Math.sin(a)], p = o.parte || 'entera';
+  const [a0, b0] = p === 'entera' ? [-27, 21] : p === 'punta' ? [-14, 10] : [-12, 12];
+  C.capa(g => rep2AstaSK(g, [u[0] * a0, u[1] * a0], [u[0] * b0, u[1] * b0], { astillaIni: p === 'punta', sinHoja: p === 'asta' })); return C.out; }
+if (typeof ELENCO !== 'undefined') ELENCO.lanzaVuelaSK = { nombre: 'La lanza de una amanita (en vuelo)', rol: 'utilería', pal: REP2_PAL_AMANITA_SK, cell: REP_CELL_SK, foot: 32, suelo: 32, sombraW: 10,
+  frame(o = {}) { return rep2LanzaVuelaSK(o); } };
 
 /* =====================================================================
    EL REBOZUELO COCINERO · dorado, con el sombrero de embudo ondulado y las falsas láminas que bajan por el pie, el gorro
@@ -679,11 +801,27 @@ const REP2_ANIM_AMANITA_SK = {
   corta: [{ pose: 'corta', expr0: 'enfado' }, { pose: 'corta', expr0: 'enfado', dy: 1 }],
   cae: repN8(8, i => ({ pose: 'cae', k: i < 2 ? i / 2 : 1, rot: -i / 8 * REP2_TAU_SK, expr0: 'sorpresa', boca: i % 2 ? 1 : undefined })),
   rebota: [{ sy: .62, sx: 1.3, piv: [0, 0], expr0: 'sorpresa' }, { sy: 1.18, sx: .88, piv: [0, 0], dy: -3, expr0: 'sorpresa', boca: 1 }, { sy: .9, sx: 1.08, piv: [0, 0], expr0: 'mareo' }, { piv: [0, 0], expr0: 'mareo' }],
-  mareada: repN8(6, i => ({ pose: 'sentada', expr0: 'mareo', estrellas: i, sy: .8, sx: 1.06, piv: [0, 0], rot: [0, .04, .06, .04, 0, -.03][i] })) };
-const REP2_ANIM_T_AMANITA_SK = { reposo: .5, andar: .11, correr: .07, ataca: .07, corta: .5, cae: .07, rebota: .08, mareada: .12 };
+  mareada: repN8(6, i => ({ pose: 'sentada', expr0: 'mareo', estrellas: i, sy: .8, sx: 1.06, piv: [0, 0], rot: [0, .04, .06, .04, 0, -.03][i] })),
+  /* las del combate del puente (k por fotograma: anticipación, golpe y recuperación legibles) */
+  molinete: repN8(8, i => ({ pose: 'molinete', giro: i / 8, fase: i / 8, dy: [0, -1, 0, 0, 0, -1, 0, 0][i] })),
+  barrido: [0, .12, .25, .25, .55, .75, .75, .9, 1].map(k => ({ pose: 'barre', k })),
+  salto: [0, .25, .25, .25, .4, .6, .6, .6, .6, .85, .85, .85, 1].map((k, i) => ({ pose: 'salto', k, dy: [0, 0, 0, 0, -8, -16, -19, -18, -12, 0, 0, 0, 0][i] })),
+  bloqueo: [0, .4, .7, .7, 1].map(k => ({ pose: 'bloqueo', k })),
+  agacha: [{ pose: 'agacha', k: 0 }, { pose: 'agacha', k: 1 }],
+  cabezazo: [0, .2, .35, .2, .35, .55, .75, .75, 1, 1].map((k, i) => ({ pose: 'cabezazo', k, dx: [0, 0, 0, 0, 0, 3, 5, 5, 0, 0][i] })),
+  recibe: [0, 0, .35, .7, 1].map((k, i) => ({ pose: 'recibe', k, dx: [0, -2, -3, -2, -1][i] })),
+  tambalea: repN8(8, i => ({ pose: 'tambalea', fase: i / 8, rot: Math.sin(i / 8 * REP2_TAU_SK) * .2, piv: [0, 0] })),
+  manos: [0, .5, .5, 1].map(k => ({ pose: 'manos', k })),
+  huye: repN8(6, i => ({ pose: 'huye', fase: i / 6, dy: rep2CorreSK[i] })),
+  pincha: [0, 1, 0, 1, 0, 1].map(k => ({ pose: 'pincha', k })),
+  tira: [0, 1, .5, 1].map(k => ({ pose: 'tira', k })),
+  combinado: [0, .3, .3, .7, 1, 1].map((k, i) => ({ pose: 'combinado', k, dy: [0, 0, -1, 0, 0, 0][i] })) };
+const REP2_ANIM_T_AMANITA_SK = { reposo: .5, andar: .11, correr: .07, ataca: .07, corta: .5, cae: .07, rebota: .08, mareada: .12,
+  molinete: .06, barrido: .06, salto: .07, bloqueo: .07, agacha: .3, cabezazo: .08, recibe: .08, tambalea: .08, manos: .3, huye: .07, pincha: .1, tira: .12, combinado: .08 };
 for (const [id, nombre, base] of [['amanita1', 'Amanita del bigote', 210], ['amanita2', 'Amanita joven', 250], ['amanita', 'La guardia', 220]])
   rep2FichaSK(id, nombre, 'Guardia de la aldea: roja, de lunares, con lanza y muy poco humor', { base, paso: 1.02, onda: 'square' }, REP2_PAL_AMANITA_SK, 48, 72, 34, 14, [30, 14, 68, 50],
-    o => rep2AmanitaSK(o, id === 'amanita2' ? 'amanita2' : 'amanita1'), REP2_ANIM_AMANITA_SK, REP2_ANIM_T_AMANITA_SK, ['ataca', 'rebota'], { andar: 1.5, correr: 2.67 }, []);
+    o => rep2AmanitaSK(o, id === 'amanita2' ? 'amanita2' : 'amanita1'), REP2_ANIM_AMANITA_SK, REP2_ANIM_T_AMANITA_SK,
+    ['ataca', 'rebota', 'barrido', 'salto', 'bloqueo', 'cabezazo', 'recibe', 'pincha', 'combinado'], { andar: 1.5, correr: 2.67, molinete: 1, huye: 2.67 }, ['arma']);
 /* el cocinero */
 rep2FichaSK('cocinero', 'El cocinero', 'Rebozuelo cocinero: delantal, gorro y un cucharón que siempre vuelve', { base: 280, paso: 1.03, onda: 'triangle' }, REP2_PAL_COCINERO_SK, 40, 62, 34, 12, [26, 20, 58, 50], rep2CocineroSK, {
   reposo: [{}, { dy: 1 }, { dy: 1 }, { expr0: 'parpadeo' }],
@@ -833,6 +971,8 @@ function tazasTeSK(put_, t, x, y, z, o = {}) {
     ctx.restore(); T0(); });
   return R; }
 function cucharonSK(put_, t, x, y, z, o = {}) { return repPintaSK(put_, 'cucharonSK', { giro: rep2Giro16SK(o.giro ?? t * 14) }, x, z, { ...o, y, pos: false, sombra: o.sombra ?? y < 60 }, 4); }
+/* lanzaVuelaSK(put_, t, x, y, z, o) · la lanza de una amanita (o.parte 'entera' | 'punta' | 'asta') girando en el aire (o.giro) */
+function lanzaVuelaSK(put_, t, x, y, z, o = {}) { return repPintaSK(put_, 'lanzaVuelaSK', { parte: o.parte || 'entera', giro: rep2Giro16SK(o.giro ?? t * 10) }, x, z, { ...o, y, pos: false, sombra: o.sombra ?? y < 60 }, 10); }
 function espadaVuelaSK(put_, t, x, y, z, o = {}) { return repPintaSK(put_, 'espadaVuelaSK', { giro: rep2Giro16SK(o.giro ?? t * 12) }, x, z, { ...o, y, pos: false, sombra: o.sombra ?? y < 60 }, 10); }
 /* el vuelo de bumerán del cucharón: de A a B por arriba y de vuelta por abajo (y un poco en profundidad) */
 function cucharonVueloSK(put_, t, t0, A, B, o = {}) {

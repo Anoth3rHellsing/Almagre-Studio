@@ -16,6 +16,8 @@
      bumerán, las lanzas de las amanitas, las raíces que se cortan, el puente que se descuelga, las amanitas que rebotan en las esporas, el
      desierto con algo enorme debajo y los grillos de la noche.
    · LA INFRAESTRUCTURA DEL CAPÍTULO: filmAudioInitSK (sonMasterSK + lechos), filmBedsSK (sonMezclaSK con MEZCLA_SK y los grillos), filmEventsSK.
+   · LA INTRO (SKINT): la cabecera de la serie, sonCabeceraSK (../../src/31_cabecera_musica.js) con las opciones de 45_intro.js (INT_OPC_SK);
+     su sitio es 'intro' (sin ambiente: solo la cabecera) y su enlace (timbal, aire y cuerdas) entra en el túnel de SKATE.
    · LO QUE PUBLICA PARA LAS ESCENAS: SON_SK (los tiempos, por escena: SON_SK.SKATE.botes, .brusca…; SON_SK.SKPUE.golpesEpica para golpeSK).
      LO QUE LEE: aldTiemposSK() (D1, 50_aldea.js) y huiTiemposSK() (D2, 60_huida.js), con guarda; si no están, las marcas de 07_dialogos.js.
    NADA DE ESTO SE HA ESCUCHADO: está medido (LUFS por escena, picos, la voz frente al resto) con pruebas/audio.js y __renderSong, no oído.
@@ -303,7 +305,7 @@ const SON_SK = (() => { const A = SKATE, L = SKALD, M = SKMAY, T = SKTRO, N = SK
   const huiB = (hombro - .2 - H.corre) / 35, fin2 = (H.END - .7 - (H.arte - .05)) / 6;
   return {
     /* dónde estamos (decide los lechos y el agache): [desde, nombre] */
-    lugares: [[0, 'negro'], [A.tunel, 'tunel'], [A.esporas, 'bosque'], [L.A, 'aldea'], [M.casa, 'casa'], [T.A, 'camino'], [T.entra, 'tronco'], [N.A, 'atardecer'], [S.A, 'aldeaNoche'],
+    lugares: [[0, 'negro'], [SKINT.A, 'intro'], [A.tunel, 'tunel'], [A.esporas, 'bosque'], [L.A, 'aldea'], [M.casa, 'casa'], [T.A, 'camino'], [T.entra, 'tronco'], [N.A, 'atardecer'], [S.A, 'aldeaNoche'],
       [S.sotano, 'sotano'], [SKCEN.A, 'cena'], [H.A, 'aldeaNoche'], [P.A, 'barranco'], [Z.A, 'bosqueNoche'], [Z.cae, 'nada'], [Z.almacen, 'almacen'], [Z.cae2, 'nada'], [Z.desierto, 'desierto'], [F.A, 'fin']],
     /* LOS SILENCIOS DE COMEDIA: [desde, hasta, cuánto ambiente queda]; la música se calla del todo */
     mudos: [[A.silencio_seta, A.normal - .05, .6], [M.senotaE + .1, M.problema - .1, .8], [T.miran, T.otro - .1, .8], [S.cenaE + .05, S.dequien - .05, .8],
@@ -524,7 +526,7 @@ function sonSal2SK(E, at) { const X = SON_SK.SKSAL2;
 function sonCierreSK(E, at) { const X = SON_SK.SKFIN; at(X.losa, a => sonLosaSK(a, 1)); sonCreditosSK(E, at, X.creditos.t0, X.creditos.compas, 8); }
 function filmEventsSK() { const E = [], at = (t, f) => E.push([t, f]);
   const parte = (nombre, fn) => { try { fn(E, at); } catch (e) { console.warn('sonido · ' + nombre, e); } };
-  parte('Grímr', sonGrimrTodoSK); parte('SKATE', sonAteSK); parte('SKALD', sonAldSK); parte('SKMAY', sonMaySK); parte('SKTRO', sonTroSK); parte('SKNOC', sonNocSK); parte('SKSOT', sonSotSK);
+  parte('SKINT', (E2) => sonCabeceraSK(E2, SKINT.A, INT_OPC_SK)); parte('Grímr', sonGrimrTodoSK); parte('SKATE', sonAteSK); parte('SKALD', sonAldSK); parte('SKMAY', sonMaySK); parte('SKTRO', sonTroSK); parte('SKNOC', sonNocSK); parte('SKSOT', sonSotSK);
   parte('SKCEN', sonCenSK); parte('SKHUI', sonHuiSK); parte('SKPUE', sonPueSK); parte('SKQUE', sonQueSK); parte('SKSAL2', sonSal2SK); parte('SKFIN', sonCierreSK);
   return E.filter(([t]) => t >= 0 && t < SKFIN.END + 1); }
 /* ===================================================================== EL MÁSTER, LOS LECHOS Y EL AGACHE ===================================================================== */
@@ -537,7 +539,7 @@ const MEZCLA_SK = { vol: 3.0, voz: 1.5,
     grillos: { atardecer: .0025, aldeaNoche: .004, barranco: .003, bosqueNoche: .003 } },
   racha: ['brisa'],
   agache: { def: .32, bosque: .22, atardecer: .13, aldea: .3, casa: .55, sotano: .5, cena: .13, tronco: .25, almacen: .16, bosqueNoche: .2, grimr: .16, sfx: .62, amb: .55, piedra: .45 },
-  trim: { SKATE: 1.6, SKALD: 1.1, SKMAY: 2.0, SKTRO: 1.7, SKNOC: 2.1, SKSOT: 2.0, SKCEN: 1.4, SKHUI: 1, SKPUE: 1.75, SKQUE: 2.5, SKSAL2: 1.5, SKFIN: 1 },
+  trim: { SKINT: 1, SKATE: 1.6, SKALD: 1.1, SKMAY: 2.0, SKTRO: 1.7, SKNOC: 2.1, SKSOT: 2.0, SKCEN: 1.4, SKHUI: 1, SKPUE: 1.75, SKQUE: 2.5, SKSAL2: 1.5, SKFIN: 1 },
   /* donde el compresor ya no deja subir con el recorte (la voz de Pliego y el combate llenan el compresor), la ganancia tras él (el techo guarda el pico) */
   post: { SKMAY: 1.12, SKSOT: 1.15, SKCEN: 1.1, SKPUE: 1.13, SKQUE: 1.17, SKSAL2: 1.1 } };
 function filmAudioInitSK() { const ac = AU.ac; sonMasterSK(MEZCLA_SK);

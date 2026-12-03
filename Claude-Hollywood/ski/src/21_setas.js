@@ -21,7 +21,8 @@
        La seta del aterrizaje (sombrero botable) en BOSQUE_SK.SOMBRERO = {x −40, z 1500, y −742, r 190} (y = lo alto del sombrero;
        r = radio donde se puede caer de pie). Otros dos sombreros, más bajos, en BOSQUE_SK.SOMBREROS[1] y [2] (escalones).
        El musgo donde cae de espaldas: BOSQUE_SK.MUSGO [300, 1400]. La seta pequeña que «no habla»: BOSQUE_SK.CHICA [470, 1330]
-       (mide 34). El sendero hacia la aldea sale de z 900 y se curva hacia (700, 5200). El tronco hueco del Hongo, por fuera:
+       (mide 34). El sendero hacia la aldea sale de z 900 y se curva hacia (700, 5200) (medio ancho setAnchoSendaSK, ~90–130; más allá
+       del plano de cerca es una cinta en perspectiva exacta, setSendaSK). El suelo llega al horizonte (flancos y falda, setFaldaSK). El tronco hueco del Hongo, por fuera:
        BOSQUE_SK.TRONCO [−1150, 2750] (la puerta, en (−1150, 2690), de 150 × 190, mirando a cámara).
    · ALDEA_SK (aldeaSetasSK): plaza de tierra apisonada y 0, centro ALDEA_SK.PLAZA (0, 1900), radio 1000; casitas al pie de las setas.
        El cartel «BIENBENIDOS, FORASTEROS» (la B tachada y una V fina encima, de Pliego) en ALDEA_SK.CARTEL (−330, 760), la tabla de
@@ -49,8 +50,10 @@
        paredes (cientos de contratos, algún sombrero y unas botas de forastero). El escritorio de Pliego: SOTANO_SK.ESCRITORIO
        (120, 860; tablero a y −78) con su vela (VELA, o.vela 0…1). La argolla de la cadena en el suelo: SOTANO_SK.ARGOLLA (−40, 900).
        o.cadena = [x, y, z] (donde está Pliego; de serie, junto al escritorio) y o.rompe (t0: la cadena salta y caen los eslabones).
-       La trampilla del techo: SOTANO_SK.TRAMPILLA {x −420, z 420, w 120, d 100}; la escalera baja de ESC0 (−420, −330, 420) a
-       ESC1 (−420, 0, 860). o.trampilla (t0) la abre: luz desde arriba.
+       La trampilla del techo: SOTANO_SK.TRAMPILLA {x −400, z 1080, w 120, d 170}; la escalera (3D, diez peldaños de 33 × 36, ESCALERA)
+       baja HACIA la cámara de ESC0 (−400, −330, 1165: el borde del fondo del hueco) a ESC1 (−400, 0, 805: el pie); se llega al suelo en
+       z ESCALERA.pie (770). o.trampilla (t0) la abre: luz desde arriba. Para bajar peldaño a peldaño: setBajadaSK(a, o) → {x, h, z, k, fase…};
+       para que el techo tape a quien asoma por el hueco: ctx.save(); setBajoTechoSK(z); … ctx.restore() (D.bajada, D.bajoTecho).
    · PUENTE_SK (puenteRaicesSK): el barranco corre en z; el puente cruza en x de PUENTE_SK.A (−900, z 800) a PUENTE_SK.B (900, 800),
        a y 0 en los extremos, con su comba (y +40 en el centro) y 90 de ancho. Las orillas (suelo y 0) acaban en x −900 / 900; el mar de
        esporas, a y +760 (SIMA). D.tablero(x) → y del tablero en x (o null si ahí no hay puente: después del corte); D.forma = {pts, th, cuelga} en este t.
@@ -324,7 +327,7 @@ function setTelonPintaSK() {
     const f = L.f + (y > hr - 30 ? (y - hr + 30) / 30 * .15 : 0);
     setPonSK(BD, k, mixc(cD, hazeD(y), f)); setPonSK(BN, k, mixc(cN, hazeN(y), f * .85)); if (b > 0) setPonSK(BB, k, m.glow, Math.round(255 * b * (1 - L.f * .6))); }
   /* la bruma baja sobre el horizonte */
-  const nieb = (B, col, a) => { const g = B.g; g.putImageData(B.im, 0, 0); for (let y = hr - 40; y < hr + 8; y++) { const k = 1 - Math.abs(y - hr + 8) / 40; for (let x = 0; x < w; x++) if (k * a * (.7 + .3 * N2(x * .03, y * .2)) > decDitSK(x, y)) { g.fillStyle = cssc(col, .5); g.fillRect(x, y, 1, 1); } } return B.c; };
+  const nieb = (B, col, a) => { const g = B.g; g.putImageData(B.im, 0, 0); for (let y = hr - 56; y < hr; y++) { const k = y < hr - 22 ? 1 - (hr - 22 - y) / 34 : 1 - (y - hr + 22) / 26; for (let x = 0; x < w; x++) if (k * a * (.7 + .3 * N2(x * .03, y * .2)) > decDitSK(x, y)) { g.fillStyle = cssc(col, .5); g.fillRect(x, y, 1, 1); } } return B.c; };
   SET_SK.telon = { dia: nieb(BD, [255, 238, 200], .55), noche: nieb(BN, [30, 70, 92], .4), brillo: setFinBufSK(BB), hr: hr / h };
 }
 function setTelonSK(t, n, b, o = {}) {
@@ -347,22 +350,53 @@ function setSueloPintaSK(R, cm, f, extra) {
 function setSueloNocheSK(c, dens = .0016, seed = 5) { const r = mulberry32(seed); return setMultSK(c, [44, 74, 124], (g, w, h) => { const n = Math.round(w * h * dens);
   for (let i = 0; i < n; i++) { const x = r() * w | 0, y = r() * h | 0, c2 = r() < .6 ? PAL_SET_SK.cian : PAL_SET_SK.turquesa; g.fillStyle = cssc(c2, .5 + r() * .5); g.fillRect(x, y, 1, 1); if (r() < .15) { g.fillStyle = cssc(c2, .3); g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } } }); }
 const setSenderoXSK = Z => 40 + Math.sin(Z * .0012) * 150 + Math.max(0, Z - 1300) * .14;
-function setMusgoSK(X, Z, x, y, cm, sombras) {
-  const M = PAL_SET_SK.musgo; let v = .42 + FBM(X * .0025, Z * .0025, 3) * .22 + N2(X * .03, Z * .03) * .08 + (cm < 5 ? N2(X * .2, Z * .2) * .06 : 0);
+/* el medio ancho del sendero (se abre un poco a lo lejos, como los caminos de verdad) */
+const setAnchoSendaSK = Z => 88 + N2(Z * .01, 3) * 26 + Math.max(0, Z - 3000) * .003;
+function setMusgoSK(X, Z, x, y, cm, sombras, senda = true, fino = true) {
+  const M = PAL_SET_SK.musgo; let v = .42 + FBM(X * .0025, Z * .0025, 3) * .22 + (fino ? N2(X * .03, Z * .03) * .08 : 0) + (cm < 5 ? N2(X * .2, Z * .2) * .06 : 0);
   if (N2(X * .012 + 3, Z * .012) > .22) v += .13;
   const sol = N2(X * .0018 + 11, Z * .0022 + 4); let oro = sol > .18 ? clamp((sol - .18) * 4) : 0;
   for (const [sx, sz, sr] of sombras) { const d = Math.hypot(X - sx, (Z - sz) * 1.35) / sr; if (d < 1) { v -= .26 * (1 - d * d); oro *= d; } }
   let c = decRampaSK(M, v + oro * .12, x, y); if (oro > 0) c = mixc(c, [236, 214, 120], oro * .35);
   /* el sendero: tierra pisada con losas redondas */
-  const xp = setSenderoXSK(Z), dp = Math.abs(X - xp) - (70 + N2(Z * .01, 3) * 22);
-  if (dp < 0 && Z > 700) { c = decRampaSK(PAL_SET_SK.tierra, .42 + N2(X * .05, Z * .05) * .15 + (dp > -10 ? -.15 : 0), x, y);
+  const xp = setSenderoXSK(Z), dp = Math.abs(X - xp) - setAnchoSendaSK(Z);
+  if (senda && dp < 0 && Z > 700) { c = decRampaSK(PAL_SET_SK.tierra, .42 + N2(X * .05, Z * .05) * .15 + (dp > -10 ? -.15 : 0), x, y);
     const cz = Math.floor(Z / 70), sx = xp + (hsh(cz, 7) - .5) * 70, sz = cz * 70 + 35, ds = Math.hypot(X - sx, (Z - sz) * 1.2) / (20 + hsh(cz, 8) * 8);
     if (ds < 1) c = decRampaSK(PAL_SET_SK.piedra, .62 - ds * .3 + (Z - sz > 6 ? .12 : 0) + N2(X * .3, Z * .3) * .08, x, y); else if (ds < 1.25) c = decRampaSK(PAL_SET_SK.tierra, .15, x, y); }
-  else if (dp < 14 && Z > 700) c = decRampaSK(M, v - .18, x, y);
+  else if (senda && dp < 14 && Z > 700) c = decRampaSK(M, v - .18, x, y);
   /* florecitas, tréboles y esporas caídas (solo cerca) */
   if (cm < 5) { const fx = Math.floor(X / 9), fz = Math.floor(Z / 9), hf = hsh(fx, fz); if (hf < .014 && dp > 10) { const ux = X - fx * 9 - 4.5, uz = Z - fz * 9 - 4.5; if (Math.abs(ux) < 3 && Math.abs(uz) < 3) c = Math.abs(ux) < 1.5 && Math.abs(uz) < 1.5 ? [250, 220, 90] : [[255, 250, 240], [250, 180, 200], [200, 210, 255], [255, 236, 150]][Math.floor(hf * 1000) % 4]; }
     if (hsh(x, y + 7) < .003) c = [255, 226, 140]; }
   return c;
+}
+
+/* LA FALDA DEL HORIZONTE: el suelo más allá del plano lejano (z 24000) hasta la raya del horizonte, en pantalla y de una pasada: del color del
+   borde lejano del musgo (muestreado al pintar) a la bruma del pie del telón. Sin ella, entre el césped y los pies de las setas lejanas quedaba
+   una banda beige plana (el relleno del telón) y las setas parecían flotar. Va después del telón y antes de los planos del suelo. */
+function setFaldaSK(n, zLej = 24000) {
+  const F = SET_SK.falda; if (!F || CAM.y >= 0) return; const hz = decHorSK(), yl = Math.max(hz + 2, decPxSK(CAM.x, 0, zLej)[1]); if (hz >= H) return;
+  const lej = mixc(F.dia, F.noche, n), bru = mixc(F.bruD, F.bruN, n), g = ctx.createLinearGradient(0, hz, 0, yl);
+  g.addColorStop(0, cssc(mixc(lej, bru, .7))); g.addColorStop(.3, cssc(mixc(lej, bru, .35))); g.addColorStop(1, cssc(lej));
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = g; ctx.fillRect(0, Math.floor(hz), W, H - Math.floor(hz) + 1); ctx.restore(); T0(); }
+/* EL SENDERO MÁS ALLÁ DEL PLANO DE CERCA: una cinta en el suelo en perspectiva exacta (poly3 con su z en cada punto), con el borde de musgo
+   pisado, las losas redondas hasta z 7000 y la bruma de lejos (la misma del plano lejano); se pierde en la distancia hacia z 20000. */
+const SET_SENDA_SK = { z0: 2870, z1: 20500, tierra: [140, 100, 62], borde: [62, 84, 32], piedra: [182, 172, 152], losa: [104, 76, 50] };
+function setSendaSK(n) {
+  const Q = SET_SENDA_SK, za = Math.max(Q.z0, CAM.z + 16); if (za >= Q.z1 || CAM.y >= -1) return;
+  const ancho = setAnchoSendaSK, noche = c => mixc(c, [c[0] * 44 / 255, c[1] * 74 / 255, c[2] * 124 / 255], n), niebla = z => clamp((z - 6000) / 16000) * .6;
+  const col = (c, z) => noche(mixc(c, SET_NIEBLA_D_SK, niebla(z)));
+  const Yz = z => PJ(CAM.x, 0, z)[1], Ya = Yz(za), Yb = Yz(Q.z1); if (Ya - Yb < .5) return;
+  const zs = []; for (let z = za; z < Q.z1; z += Math.max(30, (z - CAM.z) * .025)) zs.push(z); zs.push(Q.z1);
+  const cinta = (extra, c, alfa) => { ctx.beginPath(); zs.forEach((z, i) => { const p = PJ(setSenderoXSK(z) - ancho(z) - extra, 0, z); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+    for (let i = zs.length - 1; i >= 0; i--) { const z = zs[i], p = PJ(setSenderoXSK(z) + ancho(z) + extra, 0, z); ctx.lineTo(p[0], p[1]); } ctx.closePath();
+    const g = ctx.createLinearGradient(0, Ya, 0, Yb); for (const z of [za, 4000, 6000, 9000, 12000, 15000, 18000, Q.z1]) { if (z < za) continue; g.addColorStop(clamp((Ya - Yz(z)) / (Ya - Yb)), cssc(col(c, z), alfa * (1 - sm(clamp((z - 12500) / 8000))))); }
+    ctx.fillStyle = g; ctx.fill(); };
+  cinta(14, Q.borde, .55); cinta(0, Q.tierra, 1);
+  /* las losas: cada 70 cm, como en el plano de cerca */
+  for (let cz = Math.ceil((za - 35) / 70); cz * 70 + 35 < 7000; cz++) { const sz = cz * 70 + 35, sx = setSenderoXSK(sz) + (hsh(cz, 7) - .5) * 70, r = 20 + hsh(cz, 8) * 8, d = sz - CAM.z, s = PS(sz);
+    const rx = r * s, ry = Math.max(.3 / U, rx * -CAM.y / d * 1.2); if (rx * U < .7) break; const p = PJ(sx, 0, sz);
+    ctx.fillStyle = cssc(col(Q.losa, sz)); ctx.beginPath(); ctx.ellipse(p[0], p[1], rx * 1.25, ry * 1.25, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = cssc(col(Q.piedra, sz)); ctx.beginPath(); ctx.ellipse(p[0], p[1] - ry * .15, rx, ry, 0, 0, TAU); ctx.fill(); }
 }
 
 /* =====================================================================
@@ -438,10 +472,19 @@ function setBosquePintaSK() {
   if (SET_SK.bosque) return; setCielosPintaSK(); setTelonPintaSK(); for (const k in SET_ESPECIES_SK) setEspecieSK(k, SET_ESPECIES_SK[k]); if (!SET_SK.piezas) setPiezasPintaSK();
   const L = setBosqueListaSK(), sombras = L.filter(m => m.z < 6000).map(m => { const E = SET_SK.esp[m.e], k = m.k ?? 1; return [m.x + E.R * k * .28, m.z - E.R * k * .12, E.R * k * .95]; }).concat([[BOSQUE_SK.TRONCO[0] + 90, BOSQUE_SK.TRONCO[1], 330]]);
   const cerca = setSueloPintaSK({ x0: -1500, x1: 1500, z0: 600, z1: 2900 }, 2.6, (X, Z, x, y, cm) => setMusgoSK(X, Z, x, y, cm, sombras));
-  const medio = setSueloPintaSK({ x0: -4200, x1: 4200, z0: -1000, z1: 6200 }, 7, (X, Z, x, y, cm) => setMusgoSK(X, Z, x, y, cm, sombras));
-  const lejos = setSueloPintaSK({ x0: -16000, x1: 16000, z0: 6000, z1: 24000 }, 24, (X, Z, x, y, cm) => mixc(setMusgoSK(X, Z, x, y, cm, []), SET_NIEBLA_D_SK, clamp((Z - 6000) / 16000) * .6));
+  /* el sendero, más allá del plano de cerca, no va en las texturas (en tiras de hplane salía en zigzag): es una cinta en perspectiva exacta (setSendaSK) */
+  const medio = setSueloPintaSK({ x0: -4200, x1: 4200, z0: -1000, z1: 6200 }, 7, (X, Z, x, y, cm) => setMusgoSK(X, Z, x, y, cm, sombras, false));
+  const lejos = setSueloPintaSK({ x0: -16000, x1: 16000, z0: 6000, z1: 24000 }, 24, (X, Z, x, y, cm) => mixc(setMusgoSK(X, Z, x, y, cm, [], false), SET_NIEBLA_D_SK, clamp((Z - 6000) / 16000) * .6));
+  /* los flancos: el musgo a los lados del plano medio (x ±4200…±16000) hasta donde empieza el lejano; sin ellos, en los planos altos quedaban
+     dos triángulos sin suelo abajo a los lados */
+  const flanco = (x0, x1) => setSueloPintaSK({ x0, x1, z0: -3000, z1: 6000 }, 16, (X, Z, x, y, cm) => setMusgoSK(X, Z, x, y, cm, [], false, false));
+  const fI = flanco(-16000, -4200), fD = flanco(4200, 16000), lejosN = setSueloNocheSK(lejos, .001, 7);
+  /* el color del borde lejano del musgo (para la falda del horizonte) */
+  const borde = c => { const d = c.getContext('2d').getImageData(0, 0, c.width, 4).data; let r = 0, g = 0, b = 0, k = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0) { r += d[i]; g += d[i + 1]; b += d[i + 2]; k++; } return [r / k, g / k, b / k].map(Math.round); };
+  SET_SK.falda = { dia: borde(lejos), noche: borde(lejosN), bruD: [252, 234, 194], bruN: [26, 62, 82] };
   SET_SK.bosque = { cerca: { dia: decTexSK(cerca, 2.6), noche: decTexSK(setSueloNocheSK(cerca, .0016, 5), 2.6) }, medio: { dia: decTexSK(medio, 7), noche: decTexSK(setSueloNocheSK(medio, .002, 6), 7) },
-    lejos: { dia: decTexSK(lejos, 24), noche: decTexSK(setSueloNocheSK(lejos, .001, 7), 24) }, tocon: setToconPintaSK() };
+    lejos: { dia: decTexSK(lejos, 24), noche: decTexSK(lejosN, 24) }, flancoI: { dia: decTexSK(fI, 16), noche: decTexSK(setSueloNocheSK(fI, .001, 8), 16) },
+    flancoD: { dia: decTexSK(fD, 16), noche: decTexSK(setSueloNocheSK(fD, .001, 9), 16) }, tocon: setToconPintaSK() };
   /* los sombreros botables */
   BOSQUE_SK.SOMBREROS = [L[0], L[1], L[2]].map(setTopeSK); BOSQUE_SK.SOMBRERO = BOSQUE_SK.SOMBREROS[0];
 }
@@ -451,11 +494,13 @@ const SET_BOSQUE_PIEZAS_SK = [['helecho', 0, -380, 1320, 1], ['helecho', 2, 820,
   ['mini', 0, 520, 1310, 1], ['mini', 1, 500, 1345, 1], ['mini', 2, -320, 1250, 1], ['mini', 1, -300, 1270, .8], ['mini', 0, 900, 1500, 1.2], ['mini', 2, 120, 1250, .9], ['mini', 1, -700, 1450, 1.1], ['mini', 0, -1000, 2650, 1.5], ['mini', 2, -1290, 2700, 1.4]];
 function bosqueSetasSK(put_, t, o = {}) {
   setBosquePintaSK(); const B = SET_SK.bosque, Q = BOSQUE_SK, n = setNocheSK(o), bG = setBrilloSK(t, o, 0, n), L = setBosqueListaSK(); lightsBegin(); T0();
-  setCieloSK(t, { noche: n }); setTelonSK(t, n, bG);
-  /* el suelo: lejos, medio y cerca (este, nítido) */
+  setCieloSK(t, { noche: n }); setTelonSK(t, n, bG); setFaldaSK(n);
+  /* el suelo: lejos, los flancos, medio y cerca (este, nítido); luego el sendero */
   const suelo = (T, x0, x1, z0, z1, a) => hplane(T, x0, x1, z0, z1, 0, a < 1 ? { a } : {});
-  for (const [P, R_, nit] of [[B.lejos, [-16000, 16000, 6000, 24000]], [B.medio, [-4200, 4200, -1000, 6200]], [B.cerca, [-1500, 1500, 600, 2900], 1]]) {
+  for (const [P, R_, nit] of [[B.lejos, [-16000, 16000, 6000, 24000]], [B.flancoI, [-16000, -4200, -3000, 6000]], [B.flancoD, [4200, 16000, -3000, 6000]], [B.medio, [-4200, 4200, -1000, 6200]], [B.cerca, [-1500, 1500, 600, 2900], 1]]) {
+    if (R_[1] < CAM.x - 2.2 * (R_[3] - CAM.z) / Math.max(.05, CAM.zoom) || R_[0] > CAM.x + 2.2 * (R_[3] - CAM.z) / Math.max(.05, CAM.zoom)) continue;
     const f = () => { if (n < 1) suelo(P.dia, ...R_, 1); if (n > 0) suelo(P.noche, ...R_, n); }; nit ? decNitSK(f) : f(); }
+  setSendaSK(n);
   /* las setas, cada una en su z */
   const brillos = [];
   for (const m of L) { if (m.z - CAM.z < 15) continue; const b = setBrilloSK(t, o, m.i, n); put_(m.z, () => setSetaSK(m, n, b, { sombra: m.z < 3200 }));
@@ -721,7 +766,7 @@ function setAldeaCuerdasSK() {
 }
 function aldeaSetasSK(put_, t, o = {}) {
   setAldeaPintaSK(); const A = SET_SK.aldea, Q = ALDEA_SK, n = setNocheSK(o), bG = setBrilloSK(t, o, 0, n), ven = clamp(o.ventanas ?? (.12 + .88 * sm(clamp((n - .25) / .5))));
-  lightsBegin(); T0(); setCieloSK(t, { noche: n }); setTelonSK(t, n, bG);
+  lightsBegin(); T0(); setCieloSK(t, { noche: n }); setTelonSK(t, n, bG); setFaldaSK(n);
   /* el suelo */
   { const B = SET_SK.bosque.lejos; if (n < 1) hplane(B.dia, -16000, 16000, 6400, 24000, 0); if (n > 0) hplane(B.noche, -16000, 16000, 6400, 24000, 0, { a: n }); }
   for (const [P, nit] of [[A.medio], ...A.cerca.map(c => [c, 1])]) { const R_ = P.R, f = () => { if (n < 1) hplane(P.dia, R_.x0, R_.x1, R_.z0, R_.z1, 0); if (n > 0) hplane(P.noche, R_.x0, R_.x1, R_.z0, R_.z1, 0, { a: n }); }; nit ? decNitSK(f) : f(); }
@@ -1001,8 +1046,33 @@ function troncoHuecoSK(put_, t, o = {}) {
    o.rompe: t0, la cadena salta y caen los eslabones); la escalera que baja de la trampilla del techo (o.trampilla: t0, cae la luz de arriba).
    o: { noche (1), trampilla, cadena, rompe, vela (1), items, post, tono }
    ===================================================================== */
-const SOTANO_SK = { X0: -620, X1: 620, Z0: 0, Z1: 1500, TECHO: -330, ESCRITORIO: [120, 860], TABLERO: -78, ARGOLLA: [-40, 900], TRAMPILLA: { x: -420, z: 420, w: 120, d: 100 },
-  ESC0: [-420, -330, 420], ESC1: [-420, 0, 860], VELA: [170, -78, 850] };
+const SOTANO_SK = { X0: -620, X1: 620, Z0: 0, Z1: 1500, TECHO: -330, ESCRITORIO: [120, 860], TABLERO: -78, ARGOLLA: [-40, 900], TRAMPILLA: { x: -400, z: 1080, w: 120, d: 170 },
+  ESC0: [-400, -330, 1165], ESC1: [-400, 0, 805], VELA: [170, -78, 850],
+  /* la escalera de verdad (3D): diez peldaños de 33 de alto y 36 de huella, de 120 de ancho, que bajan HACIA la cámara: el de arriba (el 9, a ras
+     del techo) en el borde del fondo del hueco (z 1129…1165) y el primero (el 0) en z 805…841; el pie de la escalera, en el suelo, en z ~770 */
+  ESCALERA: { x: -400, w: 120, n: 10, alto: 33, huella: 36, z0: 805, pie: 770, arriba: 1290 } };
+/* BAJAR LA ESCALERA, peldaño a peldaño: a = segundos desde que echa a andar arriba (en el piso de la casa, z o.desde ?? 1290, detrás del hueco);
+   o.entra (s hasta el borde del hueco, .4), o.paso (s por peldaño, .22), o.bote (cm de saltito en cada peldaño: los bajitos botan), o.pie (s
+   andando del pie de la escalera a z ESCALERA.pie). → { x, h (alto de los pies sobre el suelo del sótano), z, k (peldaño que pisa, 10 = arriba,
+   −1 = el suelo), f (0…1 dentro del paso), fase: 'arriba' | 'peldaño' | 'abajo', dur (lo que dura todo), paso (nº de paso, para los pies) } */
+function setBajadaSK(a, o = {}) {
+  const E = SOTANO_SK.ESCALERA, n = E.n, entra = o.entra ?? .4, paso = o.paso ?? .22, pieT = o.pie ?? .25, desde = o.desde ?? E.arriba, cen = j => E.z0 + j * E.huella + E.huella / 2;
+  const dur = entra + n * paso + pieT, x = E.x;
+  if (a < entra) { const u = clamp(a / entra); return { x, h: n * E.alto, z: lerp(desde, cen(n - 1), u), k: n, f: u, fase: 'arriba', dur, paso: u * 2 }; }
+  const b = a - entra, m = Math.min(n - 1, Math.floor(b / paso));
+  if (b < n * paso) { const f = clamp((b - m * paso) / paso), j = n - 1 - m, hA = (j + 1) * E.alto, hB = j * E.alto, zA = cen(j), zB = j > 0 ? cen(j - 1) : E.z0 - E.huella / 2;
+    /* primero el cuerpo avanza y luego cae al peldaño de abajo (y un saltito, si bota) */
+    const cae = sm(clamp((f - .3) / .6)); return { x, h: lerp(hA, hB, cae) + (o.bote || 0) * Math.sin(PI * f), z: lerp(zA, zB, sm(f)), k: j, f, fase: 'peldaño', dur, paso: 2 + m + f }; }
+  const u = clamp((b - n * paso) / pieT); return { x, h: 0, z: lerp(E.z0 - E.huella / 2, E.pie, u), k: -1, f: u, fase: 'abajo', dur, paso: 2 + n + u };
+}
+/* el techo tapa lo que está por encima de él (salvo por el hueco de la trampilla, si está abierta): recorte para dibujar a alguien en la
+   profundidad z que asoma por el hueco o baja por él. ctx.save() antes y ctx.restore() después. */
+function setBajoTechoSK(z, abierta = 1) {
+  const Q = SOTANO_SK, T2 = Q.TRAMPILLA, y0 = PJ(0, Q.TECHO, Math.max(z, CAM.z + 20))[1], X = SW / 2 + 40, ori = P => { let A = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; A += a[0] * b[1] - b[0] * a[1]; } return A < 0 ? P.slice().reverse() : P; };
+  const L = [ori([[-X, y0], [X, y0], [X, 700], [-X, 700]])];
+  if (abierta > .01) { const q = clipNear([[T2.x - T2.w / 2, Q.TECHO, T2.z - T2.d / 2], [T2.x + T2.w / 2, Q.TECHO, T2.z - T2.d / 2], [T2.x + T2.w / 2, Q.TECHO, T2.z + T2.d / 2], [T2.x - T2.w / 2, Q.TECHO, T2.z + T2.d / 2]]); if (q.length > 2) L.push(ori(pj3(q))); }
+  ctx.clip(pPolys(L));
+}
 function setSotanoPintaSK() {
   if (SET_SK.sotano) return; const Q = SOTANO_SK, cm = 2, M = PAL_SET_SK.madera, T_ = PAL_SET_SK.tierra;
   /* una estantería llena: baldas cada 52 cm, en cada hueco rollos (con lazo rojo y lacre), legajos atados, cajas; de vez en cuando un sombrero o
@@ -1023,7 +1093,7 @@ function setSotanoPintaSK() {
     /* cajas con etiqueta */ const dx = xx - 32; if (Math.abs(dx) < 26 && hh < 38) { if (Math.abs(dx) < 8 && Math.abs(hh - 22) < 4) return decRampaSK(PAP, .7, x, y); return decRampaSK([[80, 56, 36], [120, 86, 54], [160, 120, 76]], .5 - dx / 70 + (hh > 35 ? .2 : 0), x, y); } return decRampaSK(T_, .08, x, y); };
   const tierraM = (X, Y, x, y, v) => decRampaSK(T_, v + N2(X * .02, Y * .02) * .12 + N2(X * .1, Y * .1) * .05, x, y);
   const fondo = setTexPintaSK(1240, 330, cm, (X, Yd, x, y) => { const Y = 330 - Yd; if (Y > 300) return tierraM(X, Y, x, y, .2); return estante(X + 10, Y, x, y, 0); });
-  const lado = sem => setTexPintaSK(1500, 330, cm, (Zc, Yd, x, y) => { const Y = 330 - Yd; if (Y > 300) return tierraM(Zc, Y, x, y, .2); if (sem === 1 && Zc > 300 && Zc < 560) return tierraM(Zc, Y, x, y, .25); return estante(Zc + sem * 300, Y, x, y, sem * 50); });
+  const lado = sem => setTexPintaSK(1500, 330, cm, (Zc, Yd, x, y) => { const Y = 330 - Yd; if (Y > 300) return tierraM(Zc, Y, x, y, .2); if (sem === 1 && Zc > 740 && Zc < 1200) return tierraM(Zc, Y, x, y, .25); return estante(Zc + sem * 300, Y, x, y, sem * 50); });
   const suelo = setTexPintaSK(1240, 1500, cm, (X, Zd, x, y) => { const Xw = X - 620, Zw = 1500 - Zd; let c = tierraM(X, Zd, x, y, .3); if (hsh(Math.floor(X / 3), Math.floor(Zd / 3)) < .01) c = decRampaSK(PAP, .5, x, y);
     /* papeles caídos y la argolla */ const dpa = N2(Xw * .02 + 5, Zw * .02); if (dpa > .5 && ((Xw * .7 + Zw * .3) % 26 + 26) % 26 < 18) c = decRampaSK(PAP, .4 + dpa * .3, x, y);
     const [ax, az] = Q.ARGOLLA, da = Math.hypot(Xw - ax, (Zw - az) * 1.3); if (da < 12) c = da > 8 ? [90, 86, 90] : da > 5 ? [40, 38, 42] : c; if (da < 4) c = [60, 58, 62]; return c; });
@@ -1034,9 +1104,12 @@ function setSotanoPintaSK() {
     F(38, 24, 44, 4, M[1]); for (let i = 0; i < 9; i++) F(14 + (i % 3), 17 - i * 2, 24, 2, i % 2 ? PAP[2] : PAP[3]); F(20, 0, 2, 17, [150, 120, 80]); F(46, 12, 20, 6, PAP[3]); F(48, 13, 14, 1, [90, 80, 80]); F(48, 15, 12, 1, [90, 80, 80]); F(66, 14, 3, 1, [170, 30, 30]);
     F(70, 10, 6, 8, [30, 30, 40]); F(71, 9, 4, 2, [50, 50, 60]); F(74, 0, 1, 10, [236, 230, 214]); F(75, 1, 2, 6, [250, 246, 236]);
     F(92, 12, 10, 6, [150, 150, 160]); F(90, 16, 14, 2, [120, 120, 130]); F(95, 2, 4, 10, [250, 240, 210]); F(95, 2, 4, 2, [255, 255, 240]); });
-  const escalera = decPiezaSK(90, 170, (g, w, h, F) => { for (let k = 0; k < 11; k++) { const y = h - 8 - k * 15, x = 6 + k * 3.2; F(x, y, 70, 6, M[3]); F(x, y, 70, 2, M[4]); F(x, y + 6, 70, 9, M[1]); } F(2, 0, 5, h, M[2]); F(82, 0, 5, h, M[2]); for (let y = 0; y < h; y += 30) { F(2, y, 5, 2, M[0]); F(82, y, 5, 2, M[0]); } });
+  /* la escalera: la huella (una tabla con la veta a lo ancho, gastada en el centro y con el canto claro delante) y la tabica (más oscura) */
+  const E = Q.ESCALERA, huella = setTexPintaSK(E.w, E.huella, 2, (X, Y, x, y) => { const gast = Math.exp(-Math.pow((X - E.w / 2) / 26, 2)) * .1, veta = N2(X * .02, Y * .35) * .1 + (((Y / 6) | 0) % 2 ? .03 : 0);
+      return decRampaSK(M, (Y > E.huella - 5 ? .72 : Y < 2 ? .22 : .5) + gast + veta, x, y); }),
+    tabica = setTexPintaSK(E.w, E.alto, 2, (X, Y, x, y) => decRampaSK(M, (Y < 2 ? .12 : Y > E.alto - 3 ? .18 : .3) + N2(X * .03, Y * .3) * .08 + (X < 6 || X > E.w - 6 ? -.08 : 0), x, y));
   const S = (c, k = 1.6) => decSprSK(c, k, .5);
-  SET_SK.sotano = { sala: { suelo: suelo.T, fondo: fondo.T, izq: lado(1).T, der: lado(2).T, techo: techo.T }, mesa: S(mesa), escalera: S(escalera, 2) };
+  SET_SK.sotano = { sala: { suelo: suelo.T, fondo: fondo.T, izq: lado(1).T, der: lado(2).T, techo: techo.T }, mesa: S(mesa), huella: huella.T, tabica: tabica.T };
 }
 /* la cadena: eslabones de a (argolla, en el suelo) a b, combada; rota: los eslabones de la mitad caen (u 0…1 desde o.rompe) */
 function setCadenaSK(a, b, t, rompe) {
@@ -1045,16 +1118,50 @@ function setCadenaSK(a, b, t, rompe) {
     if (u >= 0 && f > .4 && f < .62) { const k = hsh(i, 5); x += (k - .5) * 60 * u; y = Math.min(0, y + 260 * u * u + 30 * u); z -= 10 * u; } else if (u >= 0 && f >= .62) { y = lerp(y, 0, u * .6); }
     const p = PJ(x, y, z); ctx.strokeStyle = i % 2 ? 'rgb(110,106,112)' : 'rgb(70,68,74)'; ctx.lineWidth = Math.max(1, 1.6 * s); ctx.beginPath(); if (i % 2) ctx.ellipse(p[0], p[1], r * 1.4, r * .7, .3, 0, TAU); else ctx.ellipse(p[0], p[1], r * .5, r, .3, 0, TAU); ctx.stroke(); }
 }
+/* la escalera en 3D: cada peldaño en su z de la lista (la tabica en su z, la huella en el fondo de su huella), así quien baja queda entre el
+   peldaño que pisa y el de delante; las zancas (tablas a lo largo, a los lados) por tramos y el pasamanos del lado de la sala */
+function setEscaleraSK(put_, C) {
+  const Q = SOTANO_SK, E = Q.ESCALERA, x0 = E.x - E.w / 2, x1 = E.x + E.w / 2, M = PAL_SET_SK.madera, zk = k => E.z0 + k * E.huella, hk = k => k * E.alto;
+  const pend = E.alto / E.huella, L = z => E.alto + (z - E.z0) * pend, zI = E.z0 - 36, zF = zk(E.n), arr = z => Math.min(-Q.TECHO, L(z) + 10), aba = z => Math.max(0, L(z) - 44);
+  const zanca = (x, za, zb, col, filo) => { const P = poly3([[x, -arr(za), za], [x, -arr(zb), zb], [x, -aba(zb), zb], [x, -aba(za), za]]); if (!P) return; ctx.fillStyle = col; ctx.fill(P);
+    if (filo) { const p = PJ(x, -arr(za), za), q = PJ(x, -arr(zb), zb); ctx.strokeStyle = filo; ctx.lineWidth = Math.max(1 / U, 2.4 * PS(za)); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } };
+  const cerca = CAM.x > E.x ? x1 : x0, lejos = CAM.x > E.x ? x0 : x1, ve = CAM.x > x1 || CAM.x < x0;
+  /* la zanca del otro lado (asoma por debajo de los peldaños) */
+  put_(zF + 2, () => { if (zF - CAM.z < 15) return; zanca(lejos, zI, zF, cssc(M[0])); });
+  for (let k = 0; k < E.n; k++) { const z = zk(k), h0 = hk(k), h1 = hk(k + 1);
+    /* la tabica (de cara) */
+    put_(z, () => { if (z - CAM.z < 15) return; decNitSK(() => vplane(C.tabica, [x0, z], [x1, z], -h1, -h0)); });
+    /* la huella (solo si se ve por arriba) */
+    put_(zk(k + 1) - .1, () => { if (z - CAM.z < 15 || CAM.y > -h1) return; decNitSK(() => hplane(C.huella, x0, x1, z, zk(k + 1), -h1)); });
+    /* la zanca de este lado y el pasamanos, a tramos */
+    put_(z - .05, () => { if (z - CAM.z < 15) return; const za = k ? z : zI, zb = zk(k + 1); if (ve) zanca(cerca, za, zb, cssc(M[1]), cssc(M[3]));
+      const pa = PJ(x1, -(L(za) + 92), za), pb = PJ(x1, -(L(zb) + 92), zb); ctx.save(); setBajoTechoSK(zb); ctx.strokeStyle = cssc(M[2]); ctx.lineWidth = Math.max(1 / U, 4 * PS(za)); ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
+      ctx.strokeStyle = cssc(M[4]); ctx.lineWidth = Math.max(.6 / U, 1.2 * PS(za)); ctx.beginPath(); ctx.moveTo(pa[0], pa[1] - 1.5 * PS(za)); ctx.lineTo(pb[0], pb[1] - 1.5 * PS(za)); ctx.stroke();
+      if (k % 3 === 0) { const b0 = PJ(x1 - 3, -L(za) + 4, za), b1 = PJ(x1 - 3, -(L(za) + 92), za); ctx.strokeStyle = cssc(M[1]); ctx.lineWidth = Math.max(1 / U, 3 * PS(za)); ctx.beginPath(); ctx.moveTo(b0[0], b0[1]); ctx.lineTo(b1[0], b1[1]); ctx.stroke(); }
+      ctx.restore(); }); }
+  /* el poste del pie */
+  put_(zI - .1, () => { if (zI - CAM.z < 15) return; const s = PS(zI), b = PJ(x1, 0, zI), q = PJ(x1, -(L(zI) + 100), zI); ctx.fillStyle = cssc(M[1]); ctx.fillRect(b[0] - 3.5 * s, q[1], 7 * s, b[1] - q[1]); ctx.fillStyle = cssc(M[3]); ctx.fillRect(b[0] - 3.5 * s, q[1], 2 * s, b[1] - q[1]); ctx.fillRect(b[0] - 5 * s, q[1] - 4 * s, 10 * s, 4 * s); });
+}
+/* el haz que cae del hueco del techo hasta el pie de la escalera: la envolvente de los dos rectángulos (el hueco y la mancha del suelo) */
+function setHazSK(T2, techo, a) {
+  const E = SOTANO_SK.ESCALERA, zA = E.pie - 20, pts = [[T2.x - T2.w / 2, techo, T2.z - T2.d / 2], [T2.x + T2.w / 2, techo, T2.z - T2.d / 2], [T2.x + T2.w / 2, techo, T2.z + T2.d / 2], [T2.x - T2.w / 2, techo, T2.z + T2.d / 2],
+    [T2.x - 100, 0, zA], [T2.x + 100, 0, zA], [T2.x + 100, 0, zA + 190], [T2.x - 100, 0, zA + 190]];
+  if (pts.some(p => p[2] - CAM.z < 20)) return; const P = pj3(pts).sort((p, q) => p[0] - q[0] || p[1] - q[1]), cr = (o, a2, b) => (a2[0] - o[0]) * (b[1] - o[1]) - (a2[1] - o[1]) * (b[0] - o[0]), lo = [], hi = [];
+  for (const p of P) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; while (hi.length > 1 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  const H_ = lo.slice(0, -1).concat(hi.slice(0, -1)), p0 = PJ(T2.x, techo, T2.z), p1 = PJ(T2.x, 0, zA + 95), g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+  g.addColorStop(0, `rgba(255,220,160,${.32 * a})`); g.addColorStop(.7, `rgba(255,220,160,${.1 * a})`); g.addColorStop(1, 'rgba(255,220,160,0)');
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fill(pPolys([H_])); ctx.restore();
+}
 function sotanoContratosSK(put_, t, o = {}) {
   setSotanoPintaSK(); const Q = SOTANO_SK, C = SET_SK.sotano, a = setAbreSK(t, o.trampilla, .8), vela = clamp(o.vela ?? 1); lightsBegin(); T0(); fill('rgb(10,8,10)');
   setSalaSK(put_, C.sala, { x0: Q.X0, x1: Q.X1, z0: Q.Z0, z1: Q.Z1, top: Q.TECHO });
   rinconSombra([Q.X0, Q.Z1], [Q.X1, Q.Z1], { h: 60, d: 60, a: .45 }); rinconSombra([Q.X0, Q.Z0], [Q.X0, Q.Z1], { h: 80, d: 60, a: .4 }); rinconSombra([Q.X1, Q.Z1], [Q.X1, Q.Z0], { h: 80, d: 60, a: .4 });
-  /* la trampilla del techo (abierta: la luz cae) y la escalera */
-  put_(Q.TRAMPILLA.z + 60, () => { if (a > .005) setTrampillaSK(Q.TRAMPILLA, a, Q.TECHO, { luz: [255, 220, 160], sinTapa: true }); });
-  { const [x, , z] = Q.ESC1; put_(z - 10, () => { if (z - CAM.z < 15) return; decBillSK(C.escalera, x, 0, z - 10); }); }
-  if (a > .01) { const T2 = Q.TRAMPILLA; put_(T2.z - 60, () => { const P = poly3([[T2.x - 60, Q.TECHO, T2.z - 50], [T2.x + 60, Q.TECHO, T2.z - 50], [T2.x + 160, 0, T2.z + 200], [T2.x - 120, 0, T2.z + 200]]); if (!P) return; const p0 = PJ(T2.x, Q.TECHO, T2.z), p1 = PJ(T2.x, 0, T2.z + 200), g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
-    g.addColorStop(0, `rgba(255,220,160,${.35 * a})`); g.addColorStop(1, 'rgba(255,220,160,0)'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fill(P); ctx.restore(); });
-    const p = PJ(T2.x, Q.TECHO, T2.z); LGT(p[0], p[1], 500 * PS(T2.z), '255,220,160', .5 * a); decCharcoSK(T2.x + 20, 0, T2.z + 160, 260, [255, 220, 160], .3 * a); }
+  /* la trampilla del techo (abierta: el hueco, detrás de todo lo de la sala, para que lo que asoma por él se vea) y la escalera que baja de ella */
+  put_(Q.Z1 + .5, () => { if (a > .005) setTrampillaSK(Q.TRAMPILLA, a, Q.TECHO, { luz: [255, 220, 160], sinTapa: true }); });
+  setEscaleraSK(put_, C);
+  if (a > .01) { const T2 = Q.TRAMPILLA; put_(T2.z - T2.d / 2 - 1, () => setHazSK(T2, Q.TECHO, a));
+    const p = PJ(T2.x, Q.TECHO, T2.z); LGT(p[0], p[1], 500 * PS(T2.z), '255,220,160', .5 * a); decCharcoSK(T2.x, 0, Q.ESCALERA.z0 + 20, 240, [255, 220, 160], .3 * a); }
   /* el escritorio con la vela; la argolla y la cadena hasta Pliego */
   { const [x, z] = Q.ESCRITORIO; put_(z, () => { if (z - CAM.z < 15) return; sombraContacto(x - 95, x + 95, z - 30, z + 30, { a: .5, r: 16 }); decBillSK(C.mesa, x, 0, z); }); }
   { const [vx, vy, vz] = Q.VELA; put_(vz - 1, () => { if (vz - CAM.z < 15 || vela < .01) return; const p = PJ(vx - 1, vy - 18, vz), s = PS(vz), fl = .85 + .15 * Math.sin(t * 13) * Math.sin(t * 5.7);
@@ -1068,7 +1175,7 @@ function sotanoContratosSK(put_, t, o = {}) {
     ctx.fillStyle = `rgba(255,210,150,${.22 * (.5 + .5 * Math.sin(t * 2 + i)) * (.4 + .6 * vela)})`; ctx.fillRect(p[0], p[1], r, r); } ctx.restore(); });
   const fin = decCierreSK(o, { tono: [214, 208, 236], vig: .88, antesLuz: () => { tint([60, 70, 120], .45); tint([255, 190, 140], .08, 'soft-light'); } });
   const luz = (x, y, z) => { const [vx, , vz] = Q.VELA, d = Math.hypot(x - vx, z - vz) / 700; let k = (1 - d) * .55 * vela, col = [255, 180, 100]; const T2 = Q.TRAMPILLA, d2 = Math.hypot(x - T2.x, z - T2.z - 150) / 500, k2 = (1 - d2) * .6 * a; if (k2 > k) { k = k2; col = [255, 220, 160]; } return { k: Math.max(.08, k), col }; };
-  return decConItemsSK({ fin, luz, abierta: a, escritorio: Q.ESCRITORIO, argolla: Q.ARGOLLA }, put_, t, o);
+  return decConItemsSK({ fin, luz, abierta: a, escritorio: Q.ESCRITORIO, argolla: Q.ARGOLLA, escalera: Q.ESCALERA, bajada: setBajadaSK, bajoTecho: z => setBajoTechoSK(z, a) }, put_, t, o);
 }
 
 /* =====================================================================

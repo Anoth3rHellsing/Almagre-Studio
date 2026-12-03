@@ -23,23 +23,25 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
   if (partes.includes('fichas')) {
     const ids = ['pliego', 'mayor', 'niscalo', 'aldeano1', 'aldeano2', 'aldeano3', 'aldeano4', 'amanita1', 'amanita2', 'cocinero', 'hongo', 'brusca', 'trasgo1', 'brann', 'ogro', 'escarchero']
       .filter(id => !filtro.length || filtro.includes(id));
-    for (const id of ids) {
-      const url = await p.evaluate(({ id, esc }) => {
+    /* las amanitas, una hoja por estado del arma (lanza, rota, ninguna) */
+    const hojas = ids.flatMap(id => /^amanita/.test(id) ? ['lanza', 'rota', 'ninguna'].map(arma => [id, arma]) : [[id, null]]);
+    for (const [id, arma] of hojas) {
+      const url = await p.evaluate(({ id, esc, arma }) => {
         const A = REP_ANIM_SK[id], solo = { brusca: ['come'], trasgo1: ['correr'], brann: ['correr'], ogro: ['correr'], escarchero: ['embestida', 'retrocede', 'derrapa', 'puñetazo'] }[id];
         const anims = Object.keys(A).filter(a => !solo || solo.includes(a)), C = {};
         /* la caja común de todos los cuadros (para recortar el margen vacío) */
         let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
-        for (const a of anims) { C[a] = A[a].map((_, i) => elencoCanvas(id, { anim: a, i })); for (const c of C[a]) { const G = c.grid; for (let y = 0; y < G.length; y++) for (let x = 0; x < G[0].length; x++) if (G[y][x] !== '.') { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } }
+        for (const a of anims) { C[a] = A[a].map((_, i) => elencoCanvas(id, arma ? { anim: a, i, arma } : { anim: a, i })); for (const c of C[a]) { const G = c.grid; for (let y = 0; y < G.length; y++) for (let x = 0; x < G[0].length; x++) if (G[y][x] !== '.') { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } }
         x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); const cw = (x1 - x0 + 3) * esc, ch = (y1 - y0 + 3) * esc, maxN = Math.max(...anims.map(a => C[a].length)), lab = 110, gap = 16;
         const S = document.createElement('canvas'); S.width = lab + 2 * maxN * cw + gap; S.height = 30 + anims.length * (ch + 18); const g = S.getContext('2d'); g.imageSmoothingEnabled = false;
-        g.fillStyle = '#2a2a30'; g.fillRect(0, 0, S.width, S.height); g.fillStyle = '#fff'; g.font = 'bold 16px monospace'; g.fillText(id + ' · ' + (ELENCO[id].nombre || ''), 8, 20);
+        g.fillStyle = '#2a2a30'; g.fillRect(0, 0, S.width, S.height); g.fillStyle = '#fff'; g.font = 'bold 16px monospace'; g.fillText(id + ' · ' + (ELENCO[id].nombre || '') + (arma ? ' · arma: ' + arma : ''), 8, 20);
         anims.forEach((a, r) => { const y = 30 + r * (ch + 18); g.fillStyle = '#ddd'; g.font = '13px monospace'; g.fillText(a, 6, y + 16); g.fillText((REP_ANIM_T_SK[id][a] || 0) + ' s', 6, y + 32);
           if ((REP_UNA_SK[id] || []).includes(a)) g.fillText('(una vez)', 6, y + 48);
           C[a].forEach((c, i) => { for (const [k, fondo] of [[0, '#e9e3d6'], [1, '#161a28']]) { const x = lab + k * (maxN * cw + gap) + i * cw; g.fillStyle = fondo; g.fillRect(x, y, cw - 2, ch);
             /* la línea del suelo y el ancla */ g.fillStyle = k ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'; const sy = y + (ELENCO[id].suelo - y0 + 1) * esc; g.fillRect(x, sy, cw - 2, 1);
             g.drawImage(c, x0, y0, x1 - x0 + 3, y1 - y0 + 3, x, y, cw - 2, ch); g.fillStyle = k ? '#889' : '#887'; g.font = '10px monospace'; g.fillText(i, x + 3, y + 11); } }); });
-        return S.toDataURL('image/png'); }, { id, esc });
-      guarda(`reparto2_${id}.png`, url);
+        return S.toDataURL('image/png'); }, { id, esc, arma });
+      guarda(arma ? `reparto2_${id}_${arma}.png` : `reparto2_${id}.png`, url);
     }
   }
 
@@ -88,7 +90,8 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
         else if (tipo === 'vuelo') { camSet(cEnc(0, 800, 1.98, -60, 40)); suelo(0);
           seresSK(put, t, 'cocinero', -300, 800, { anim: t < .1 ? 'lanza' : t > 1.3 ? 'recoge' : 'reposo', t0: 0, cucharon: t < .1 || t > 1.3 });
           cucharonVueloSK(put, t, .1, [-280, 60, 800], [250, 60, 800], { dur: 1.2 }); skiSK(put, t, 250, 800, { anim: 'reposo', dir: -1 });
-          espadaVuelaSK(put, t, 0, 160, 800, {}); }
+          espadaVuelaSK(put, t, 0, 160, 800, {});
+          lanzaVuelaSK(put, t, -90, 110, 800, { parte: 'entera' }); lanzaVuelaSK(put, t, 60, 200, 800, { parte: 'punta', giro: t * 14 }); lanzaVuelaSK(put, t, 120, 90, 800, { parte: 'asta', giro: -t * 8 }); }
         else if (tipo === 'red') { camSet(cEnc(0, 800, 1.98, -60, 40)); suelo(1);
           skiSK(put, t, -250, 800, {}); redMicelioSK(put, t, -250, 60, 790, { modo: 'vuela', t0: 0, desde: [-600, 120, 800] });
           skiSK(put, t, 0, 800, {}); redMicelioSK(put, t, 0, 0, 790, { modo: 'enreda' });

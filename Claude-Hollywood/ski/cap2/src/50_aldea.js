@@ -42,7 +42,7 @@ const ALD_SK = {
     CASA_MAYOR: [-260, 2700], MIRADOR: { x: 620, z: 2900, y: -300, r: 300 } },
   CASA: { MESA: [0, 520], MESA_Y: 72, SILLON: [-190, 560], SILLA: [170, 500], TRAMPILLA: { x: -40, z: 300, w: 110, d: 90 } },
   TRONCO: { MECEDORA: [150, 640], ASIENTO: 46, CESTA: [-260, 600], PUERTA: [-80, 80], FONDO: 1000 },
-  SOTANO: { ESCRITORIO: [120, 860], TABLERO: 78, ARGOLLA: [-40, 900], ESC0: [-420, -330, 420], ESC1: [-420, 0, 860], TECHO: -330 },
+  SOTANO: { ESCRITORIO: [120, 860], TABLERO: 78, ARGOLLA: [-40, 900], ESC0: [-400, -330, 1165], ESC1: [-400, 0, 805], TECHO: -330 },
 };
 /* en la carga: los sitios de E, si ya existen */
 function aldSitiosSK() { const Q = ALD_SK;
@@ -52,7 +52,8 @@ function aldSitiosSK() { const Q = ALD_SK;
       if (A.PUERTAS && A.PUERTAS.length) D.PUERTAS = A.PUERTAS.map(p => Array.isArray(p) ? p.slice(0, 2) : [p.x, p.z]); if (A.MIRADOR) D.MIRADOR = { ...A.MIRADOR }; } } catch (e) { }
   try { if (typeof CASA_SK !== 'undefined' && CASA_SK.TRAMPILLA) Q.CASA.TRAMPILLA = { ...CASA_SK.TRAMPILLA }; } catch (e) { }
   try { if (typeof SOTANO_SK !== 'undefined') { const S = SOTANO_SK; if (S.ESCRITORIO) Q.SOTANO.ESCRITORIO = Array.isArray(S.ESCRITORIO) ? S.ESCRITORIO.slice(0, 2) : [S.ESCRITORIO.x, S.ESCRITORIO.z];
-      if (S.ARGOLLA) Q.SOTANO.ARGOLLA = S.ARGOLLA.slice ? S.ARGOLLA.slice(0, 2) : [S.ARGOLLA.x, S.ARGOLLA.z]; } } catch (e) { }
+      if (S.ARGOLLA) Q.SOTANO.ARGOLLA = S.ARGOLLA.slice ? S.ARGOLLA.slice(0, 2) : [S.ARGOLLA.x, S.ARGOLLA.z];
+      if (S.ESC0) Q.SOTANO.ESC0 = S.ESC0.slice(); if (S.ESC1) Q.SOTANO.ESC1 = S.ESC1.slice(); } } catch (e) { }
   ALD_BOTES_SK = null; }
 const aldTSK = (t, a, b) => clamp((t - a) / Math.max(1e-3, b - a));
 const aldEnSK = (t, a, b) => t >= a && t < b;
@@ -931,14 +932,21 @@ function aldSotanoFbSK(t, o) { const Q = ALD_SK.SOTANO, ab = o.trampilla != null
 function aldVeloSK(put_, z, a, col = '10,8,16') { if (a < .01) return; put_(z, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(${col},${a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); }); }
 function aldFrioSK(t, k) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = k; ctx.fillStyle = 'rgb(150,162,215)'; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; const g = ctx.createRadialGradient(W * .5, H * .5, H * .32, W * .5, H * .5, W * .72); g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(1, `rgba(4,6,18,${.85 * Math.min(1, k * 1.6)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+/* bajar la escalera del sótano: la de E (setBajadaSK, peldaño a peldaño) o, de respaldo, en línea recta de ESC0 a ESC1 */
+function aldBajadaSK(a, o = {}) { if (typeof setBajadaSK === 'function') return setBajadaSK(a, o);
+  const Q = ALD_SK.SOTANO, dur = 2.4, u = clamp(a / dur); return { x: Q.ESC1[0], h: -Q.ESC0[1] * (1 - u), z: lerp(Q.ESC0[2], Q.ESC1[2], u), dur, paso: u * 10, fase: u < 1 ? 'peldaño' : 'abajo' }; }
+/* quien asoma por el hueco del techo o baja por él: lo que queda por encima del techo se recorta (salvo por el hueco abierto) */
+function aldPutTechoSK(put_, D, P) { if (!P || !(P.y > 90) || !D || typeof D.bajoTecho !== 'function') return put_;
+  return (z, f) => put_(z, () => { ctx.save(); D.bajoTecho(P.z); f(); ctx.restore(); }); }
 function sceneSotanoSK(t) { aldAldeaSK(); const S = SKSOT, A = ALD_SK.ALDEA, Q = ALD_SK.SOTANO, [ex, ez] = Q.ESCRITORIO, CM = A.CASA_MAYOR, fuera = t < S.sotano;
   const tTr = S.sotano - .2, tCome = aldSonSK('SKSOT', 'come', S.come), tCl = aldSonSK('SKSOT', 'golpe', S.cadena), tRo = aldSonSK('SKSOT', 'eslabon', S.cadena + 1.8);
   /* fuera: de puntillas por la plaza azul hasta la puerta de la Mayor */
   const skF = aldRutaSK(t, [[S.A, CM[0] + 900, CM[1] - 900], [S.cuela, CM[0] + 360, CM[1] - 380], [S.sotano - .4, CM[0] + 40, CM[1] - 60]], true);
   /* dentro: baja la escalera; se acerca al escritorio; Brusca se va a la estantería */
-  const e0 = Q.ESC0, e1 = Q.ESC1, bj = aldTSK(t, S.sotano + .3, S.sotano + 2.6), skP = [ex - 230, ez - 80];
-  const skD = t < S.sotano + 2.6 ? { x: e1[0], z: lerp(e0[2], e1[2], bj), y: lerp(-e0[1], 0, bj) - 0, mueve: bj > 0 && bj < 1 } : (r => ({ ...r, y: 0 }))(aldRutaSK(t, [[S.sotano + 2.7, e1[0], e1[2]], [S.pliego + .6, skP[0], skP[1]]], true));
-  const brD = aldRutaSK(t, [[S.sotano + 2.4, e1[0] + 40, e1[2] - 40], [S.sotano + 5.2, 380, 1060], [tCome - 1.6, 380, 1060], [tCome - .6, 470, 1160]], true);
+  /* bajan por la escalera de verdad, peldaño a peldaño y de cara (SKI delante, Brusca detrás): entran por el hueco y llegan al pie (aldBajadaSK) */
+  const skP = [ex - 230, ez - 80], tB = S.sotano + .2, bS = aldBajadaSK(t - tB, { paso: .19 }), tBF = tB + bS.dur, tBr = tB + 1.0, bB = aldBajadaSK(t - tBr, { paso: .19, entra: .5 }), tBrF = tBr + bB.dur;
+  const skD = t < tBF ? { ...bS, y: bS.h, mueve: true, baja: true } : (r => ({ ...r, y: 0 }))(aldRutaSK(t, [[tBF, bS.x, bS.z], [S.clausula - .3, skP[0], skP[1]]], true));
+  const brD = t < tBrF ? { ...bB, y: bB.h, mueve: true, baja: true } : (r => ({ ...r, y: 0 }))(aldRutaSK(t, [[tBrF, bB.x, bB.z], [S.sotano + 6.2, 380, 1060], [tCome - 1.6, 380, 1060], [tCome - .6, 470, 1160]], true));
   /* el tajo a la cadena: ¡CLANG!, parón, los brazos vibran; la cadena se abre sola un rato después */
   const tTj = tCl - .27, par = [[tCl, .22]], ta = aldParonSK(t, par);
   const C_ = {
@@ -968,12 +976,13 @@ function sceneSotanoSK(t) { aldAldeaSK(); const S = SKSOT, A = ALD_SK.ALDEA, Q =
       aldVeloSK(put_, nP === 'brusca' ? 1260 : ez + 40, kV);
       const L = (x, z) => aldLuzSK(D, x, -80, z);
       /* SKI: baja, se planta, lee… y el tajo */
-      let so = skD.mueve ? { anim: 'andar', t0: S.sotano } : { anim: 'reposo', t0: S.A };
+      /* en la escalera, de frente, un paso de los pies por peldaño (tres cuadros de andar por paso); abajo, andando a 3/4 */
+      let so = skD.baja ? { vista: 'frente', anim: 'andar', i: Math.floor(skD.paso * 3) % 6 } : skD.mueve ? { anim: 'andar', t0: S.sotano } : { anim: 'reposo', t0: S.A };
       if (t >= tTj - .1) { const a = ta - tTj; so = a < aldDurSK('tajo') ? { anim: 'tajo', i: Math.min(4, Math.floor(a / .09)) } : { anim: 'tajo', i: 4 }; if (t >= tCl + .22 && t < tCl + 1.1) so.x = Math.sin(t * 95) * 3 * Math.exp(-(t - tCl - .22) * 4);
         if (t >= tCl + 1.3) so = { anim: 'reposo', t0: tCl + 1.3 }; }
       const exS = t >= tCl + .3 && t < tRo ? 'sarcasmo' : t >= tRo + .1 ? 'risa' : t >= S.sotano && t < S.pliego + 1 ? 'alarma' : undefined;
-      const R = aldSkiSK(put_, t, (skD.x) + (so.x || 0), skD.z, { ...so, y: skD.y || 0, dir: t < S.sotano + 2.6 ? 1 : 1, vista: skD.mueve && t < S.sotano + 2.6 ? 'espalda' : undefined, expr: aldExprSK(t, exS), luz: L(skD.x, skD.z) });
-      aldGuirnaldaSK(put_, R, skD.z, { dir: 1 });
+      const R = aldSkiSK(aldPutTechoSK(put_, D, skD), t, (skD.x) + (so.x || 0), skD.z, { ...so, y: skD.y || 0, dir: 1, expr: aldExprSK(t, exS), luz: L(skD.x, skD.z) });
+      if (!skD.baja) aldGuirnaldaSK(put_, R, skD.z, { dir: 1 });
       /* Pliego, encadenado en su escritorio, escribe sin mirar; con «¡Eso es un archivo!» levanta la tapa de golpe */
       const pa = t >= tRo ? 'rota' : t >= S.archivo - .1 && t < S.archivoE + .3 ? 'hablar' : 'encadenado';
       aldMonSK(put_, t, 'pliego', ex, ez - 4, { anim: pa, t0: pa === 'rota' ? tRo : S.A, y: Q.TABLERO, dir: -1, cadena: false, /* una sola cadena: la de E, de la argolla del suelo al costado (la de K no llega al suelo) */
@@ -982,7 +991,7 @@ function sceneSotanoSK(t) { aldAldeaSK(); const S = SKSOT, A = ALD_SK.ALDEA, Q =
       put_(ez - 12, () => { if (ez - CAM.z < 15) return; const s = PS(ez), fl = .85 + .15 * Math.sin(t * 13) * Math.sin(t * 5.7), y0 = Q.TABLERO;
         for (const [dx, dy, r, k] of [[30, -46, 34, .42], [34, -22, 26, .3], [14, -50, 22, .3], [4, -18, 12, .34]]) { const p = PJ(ex + dx, y0 + dy, ez - 8); LGF(p[0], p[1], r * s, '255,176,96', k * fl); } });
       /* Brusca: se va a la estantería y se come un contrato entero */
-      aldMonSK(put_, t, 'brusca', brD.x, brD.z, { anim: brD.mueve ? 'andar' : t >= tCome - .6 && t < tCome + 2.8 ? 'come' : t >= tCome + 2.8 && t < S.porque ? 'mirar' : 'reposo', t0: t >= tCome ? tCome : S.A, dir: brD.mueve ? (brD.dir || 1) : 1,
+      aldMonSK(aldPutTechoSK(put_, D, brD), t, 'brusca', brD.x, brD.z, { y: brD.y || 0, anim: brD.mueve ? 'andar' : t >= tCome - .6 && t < tCome + 2.8 ? 'come' : t >= tCome + 2.8 && t < S.porque ? 'mirar' : 'reposo', t0: t >= tCome ? tCome : S.A, dir: brD.baja ? -1 : brD.mueve ? (brD.dir || 1) : 1,
         /* lo saca de la balda y lo sujeta entero en la boca; con el ¡ÑAM!, lo mastica despacio (que se lea) y se lo traga */
         i: !brD.mueve && t >= tCome - .6 && t < tCome ? 0 : undefined, lento: t >= tCome - .6 && t < tCome + 2.8 ? 1.4 : undefined, luz: L(brD.x, brD.z) });
     }, () => {
@@ -1025,5 +1034,5 @@ function aldTiemposSK() { const A = SKATE, B = ALD_BOTES_SK || aldBotesSK(), L =
         vibra: r2(off(CB.M[8][0])), esquiva: r2(off(CB.M[9][0])), rodar: r2(off(CB.M[10][0])), tajo: r2(off(CB.M[13][0])), tropiezo: r2(off(CB.M[14][0])), recibe: r2(off(CB.M[19][0])) },
       hongo: CB.HG.slice(1).map(h => [r2(off(h[0])), h[1]]) },
     SKNOC: { encienden: N.encienden, levanta: r2(N.vamos + .6), salta: r2(N.bajan + .2), aterriza: r2(tL), bruscaAterriza: r2(N.bajan + .2 + .35 + .85) },
-    SKSOT: { puerta: r2(S.sotano - .4), trampilla: r2(S.sotano - .2), escalera: [r2(S.sotano + .3), r2(S.sotano + 2.6)], come: S.come, nam: r2(S.come + .5), tajo: r2(tCl - .27), cadenaGolpe: tCl,
+    SKSOT: { puerta: r2(S.sotano - .4), trampilla: r2(S.sotano - .2), escalera: [r2(S.sotano + .6), r2(S.sotano + 2.5)], peldanos: Array.from({ length: 10 }, (_, m) => r2(S.sotano + .6 + m * .19 + .16)), peldanosBrusca: Array.from({ length: 10 }, (_, m) => r2(S.sotano + 1.5 + m * .19 + .16)), come: S.come, nam: r2(S.come + .5), tajo: r2(tCl - .27), cadenaGolpe: tCl,
       parones: [[tCl, .22]], vibra: r2(tCl + .22), cadenaRota: r2(tCl + 1.8) } }; }
