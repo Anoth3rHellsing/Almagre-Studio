@@ -303,8 +303,8 @@ function huiMundoSK(t, nombreE, fb, o, items, extra = {}) {
    izquierdo), para que se separen del fondo. HUI_NOCHE_SK (0…1) lo pone cada escena al empezar su cuadro. */
 let HUI_NOCHE_SK = 0, HUI_TARDE_SK = [];
 function huiNocheLuzSK(o) { const k = HUI_NOCHE_SK; if (k <= 0 || o.noche === false) return o; const q = { ...o };
-  q.luz = [].concat(o.luz ?? []).concat([{ col: [96, 120, 170], a: .34 * k, modo: 'screen' }]);
-  if (q.borde == null) q.borde = [{ col: [178, 232, 255], a: .85 * k, lado: 'arriba', grosor: 1 }, { col: [120, 186, 255], a: .5 * k, lado: 'izq', grosor: 1 }];
+  q.luz = [].concat(o.luz ?? []).concat([{ col: [96, 120, 170], a: .16 * k, modo: 'screen' }]);
+  if (q.borde == null) q.borde = [{ col: [178, 232, 255], a: .75 * k, lado: 'arriba', grosor: 1 }, { col: [120, 186, 255], a: .35 * k, lado: 'izq', grosor: 1 }];
   return q; }
 const huiLuzSK = (D, x, z, y = -80) => { if (!D) return undefined; if (D.luzSK) return D.luzSK(x, y, z); if (!D.luz) return undefined; const L = D.luz(x, y, z); return L && L.k > .02 ? { col: L.col, a: Math.min(.45, L.k * .45), modo: 'screen' } : undefined; };
 /* un lienzo de píxeles (el decPixSK de E si está) */
@@ -836,7 +836,7 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const 
     pliego: [[xP0, zP0, 6.2, -40, 50, zP0 - 240, -45], [xP0, zP0, 6.6, -40, 50, zP0 - 240, -45]],
     tres: [[(xP0 + mx0) / 2 + 10, mz0 + 30, 2.8, -62, 40, mz0 - 300, -95], [(xP0 + mx0) / 2 + 10, mz0 + 30, 2.95, -62, 40, mz0 - 300, -95]],
     tres2: [[(xP0 + mx0) / 2 + 20, mz0 + 30, 2.75, -62, 40, mz0 - 300, -95], [(xP0 + mx0) / 2 + 20, mz0 + 30, 2.85, -62, 40, mz0 - 300, -95]],
-    tres3: [[(xP0 + mx0) / 2 + 10, mz0 + 30, 2.6, -62, 40, mz0 - 300, -95], [xP0 + 110, mz0 + 40, 3.3, -55, 50, mz0 - 300, -90]],
+    tres3: [[(xP0 + mx0) / 2 + 10, mz0 + 30, 2.6, -62, 40, mz0 - 300, -95], [(xP0 + mx0) / 2 - 10, mz0 + 30, 3.05, -60, 45, mz0 - 300, -93]],
     brusca: [[mx0 - 60, mz0 + 20, 3.0, -70, 50, mz0 - 300, -90], [mx0 - 50, mz0 + 20, 3.2, -70, 50, mz0 - 300, -90]],
     come: [[mx0 - 40, mz0, 4.2, -75, 40, mz0 - 280, -85], [mx0 - 40, mz0, 4.6, -75, 40, mz0 - 280, -85]],
     mayor2: [[mx0 + 5, mz0, 5.0, -98, 10, mz0 - 280, -100], [mx0 + 5, mz0, 5.4, -98, 10, mz0 - 280, -100]],
