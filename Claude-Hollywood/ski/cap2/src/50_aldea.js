@@ -91,10 +91,11 @@ function aldGrimrSK(t) { let h = 0; for (const d of DLG) if (d.who === 'grimr' &
    SKI EN EL MUNDO: con la máscara (sin casco) y sus parches de éter (pecho y antebrazo). o: anim, t0, i, vista, dir, expr, k, y, rot, a, luz, borde,
    sinEspada, lento, una. Con Grímr hablando, sus ojos se encienden (un halo ámbar sobre la cabeza, en LGF).
    ===================================================================== */
+let ALD_ULT_SKI_SK = null;
 function aldSkiSK(put_, t, x, z, o = {}) {
   const q = { parches: ['pecho', 'brazo'], casco: false, ...o }; if (o.expr === undefined) q.expr = aldExprSK(t); if (!q.expr) delete q.expr;
   if (o.i === undefined && q.t0 === undefined) q.t0 = 0;
-  let R; if (typeof skiSK === 'function') R = skiSK(put_, t, x, z, q);
+  ALD_ULT_SKI_SK = { t, x, z, q }; let R; if (typeof skiSK === 'function') R = skiSK(put_, t, x, z, q);
   else { const f = { vista: q.vista || 'tres4', anim: q.anim || 'reposo', i: q.i ?? Math.floor(Math.max(0, t - (q.t0 || 0)) / (SKI.ANIM_T[q.vista || 'tres4'][q.anim || 'reposo'] || .3)) }; if (q.expr) f.expr = q.expr;
     put_(z - .3, () => pxDraw('ski', f, x, q.y || 0, z, { k: q.k, flip: q.dir === -1, rot: q.rot, a: q.a })); POS.ski = aldYSK(x, (q.y || 0) + 146, z); R = { cabeza: [x, (q.y || 0) + 122, z] }; }
   const g = aldGrimrSK(t); if (g > .01 && !o.sinGrimr && R && R.cabeza && z - CAM.z > 15) {
@@ -511,13 +512,15 @@ function aldOllaFbSK(t, x, z, noche) { if (z - CAM.z < 20) return; const s = PS(
 
 /* LA GUIRNALDA de setitas que le cuelgan al cuello (SKALD y SKMAY): un arco de setitas de colores sobre los hombros, con la cabeza de SKI */
 const aldBajaSK = (anim, i) => anim === 'recibe' ? (i >= 2 && i <= 4 ? 34 : i === 5 ? 26 : 0) : anim === 'caida' && i === 1 ? 30 : 0;
-function aldGuirnaldaSK(put_, R, z, o = {}) { if (!R || !R.cabeza || R.tumbado) return; const [hx, hy] = R.cabeza, dir = o.dir === -1 ? -1 : 1;
+function aldGuirnaldaSK(put_, R, z, o = {}) { if (!R || !R.cabeza || R.tumbado) return;
+  /* la de K (sigue el cuadro de SKI: su dy, su dx); la última llamada a aldSkiSK dice cuál */
+  const U_ = ALD_ULT_SKI_SK; if (typeof guirnaldaSK === 'function' && U_ && U_.z === z) { if (!U_.q.rot) guirnaldaSK(put_, U_.t, U_.x, U_.q.y || 0, z, { ...U_.q, modo: 'puesta' }); return; } const [hx, hy] = R.cabeza, dir = o.dir === -1 ? -1 : 1;
   put_(z - .6, () => { if (z - CAM.z < 15) return; const s = PS(z), cell = Math.max(1, Math.round(2.6 * s * U)), c = toPx(PJ(hx + 2 * dir, -(hy - 36 - (o.baja || 0)), z));
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const n = 9; for (let i = 0; i < n; i++) { const a = PI * (.1 + .8 * i / (n - 1)), x = c[0] + Math.cos(a) * 9 * cell, y = c[1] + Math.sin(a) * 5 * cell - 3 * cell;
       ctx.fillStyle = ['#e2763a', '#f4ead2', '#d24a3c', '#f0b040'][i % 4]; ctx.fillRect(Math.round(x - cell * 1.5), Math.round(y - cell), cell * 3, cell * 2); ctx.fillStyle = '#f4ead2'; ctx.fillRect(Math.round(x - cell * .5), Math.round(y + cell), cell, cell);
       ctx.fillStyle = '#4a8a30'; if (i % 2) ctx.fillRect(Math.round(x + cell), Math.round(y + cell), cell * 2, cell); } ctx.restore(); T0(); }); }
 /* LA CINTA DE MEDIR: de un punto a otro del mundo (amarilla, con sus rayitas) */
-function aldCintaSK(put_, a, b, z, u = 1) { put_(z - .7, () => { if (z - CAM.z < 15) return; const p = toPx(PJ(a[0], -a[1], z)), q0 = toPx(PJ(b[0], -b[1], z)), q = [lerp(p[0], q0[0], u), lerp(p[1], q0[1], u)], cell = Math.max(1, Math.round(2.6 * PS(z) * U));
+function aldCintaSK(put_, a, b, z, u = 1) { if (typeof cintaMedirSK === 'function') return cintaMedirSK(put_, 0, [a[0], a[1], z], [lerp(a[0], b[0], u), lerp(a[1], b[1], u), z], { comba: 4 }); put_(z - .7, () => { if (z - CAM.z < 15) return; const p = toPx(PJ(a[0], -a[1], z)), q0 = toPx(PJ(b[0], -b[1], z)), q = [lerp(p[0], q0[0], u), lerp(p[1], q0[1], u)], cell = Math.max(1, Math.round(2.6 * PS(z) * U));
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = '#f2d24a'; ctx.lineWidth = cell * 1.6; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
   const L = Math.hypot(q[0] - p[0], q[1] - p[1]); ctx.fillStyle = '#5a3a10'; for (let d = cell * 3; d < L; d += cell * 3) { const f = d / L; ctx.fillRect(Math.round(lerp(p[0], q[0], f)), Math.round(lerp(p[1], q[1], f)) - cell * .5, Math.max(1, cell * .5), cell); }
   ctx.restore(); T0(); }); }
