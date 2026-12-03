@@ -304,7 +304,7 @@ const SON_SK = (() => { const A = SKATE, L = SKALD, M = SKMAY, T = SKTRO, N = SK
   return {
     /* dónde estamos (decide los lechos y el agache): [desde, nombre] */
     lugares: [[0, 'negro'], [A.tunel, 'tunel'], [A.esporas, 'bosque'], [L.A, 'aldea'], [M.casa, 'casa'], [T.A, 'camino'], [T.entra, 'tronco'], [N.A, 'atardecer'], [S.A, 'aldeaNoche'],
-      [S.sotano, 'sotano'], [H.A, 'aldeaNoche'], [P.A, 'barranco'], [Z.A, 'bosqueNoche'], [Z.cae, 'nada'], [Z.almacen, 'almacen'], [Z.cae2, 'nada'], [Z.desierto, 'desierto'], [F.A, 'fin']],
+      [S.sotano, 'sotano'], [SKCEN.A, 'cena'], [H.A, 'aldeaNoche'], [P.A, 'barranco'], [Z.A, 'bosqueNoche'], [Z.cae, 'nada'], [Z.almacen, 'almacen'], [Z.cae2, 'nada'], [Z.desierto, 'desierto'], [F.A, 'fin']],
     /* LOS SILENCIOS DE COMEDIA: [desde, hasta, cuánto ambiente queda]; la música se calla del todo */
     mudos: [[A.silencio_seta, A.normal - .05, .6], [M.senotaE + .1, M.problema - .1, .8], [T.miran, T.otro - .1, .8], [S.cenaE + .05, S.dequien - .05, .8],
       [C.rapidoE + .05, C.arranca - .02, 1], [hombro + .05, H.arte - .15, .6]],
@@ -440,7 +440,7 @@ function sonSotSK(E, at) { const S = SKSOT, X = SON_SK.SKSOT;
   at(X.eslabon, a => sonEslabonSK(a, 1)); }
 /* 7 · LA CENA: la trampilla, las antorchas de luciérnaga, LA TORCIDA ENTERA (con tambor), «Una. Huir.», el silencio y el arranque de la huida */
 function sonCenSK(E, at) { const C = SKCEN, X = SON_SK.SKCEN;
-  at(X.trampilla, a => sonTrampillaSK(a, 1)); at(X.antorchas[0], a => sonLuciernagasSK(a, X.antorchas[1] - X.antorchas[0], 1));
+  at(X.trampilla, a => sonTrampillaSK(a, 1)); at(X.antorchas[0], a => sonLuciernagasSK(a, X.antorchas[1] - X.antorchas[0], .5));
   at(X.coge, a => { cloth(a, .4, .7); sonTapaSK(a + .15, .5, true); });
   sonPisadasSK(at, X.antorchas[0], X.antorchas[0] + 1.6, 4, .35, 70);
   sonTocaSK(E, { tema: TEMA_BOSQUE_SK, ver: 'torcida', t0: X.torcida.t0, compas: X.torcida.compas, forma: [['T', 0, 8], ['T', 0, 8]], tambor: true, trem: true, hasta: C.rapidoE });
@@ -533,13 +533,13 @@ const MEZCLA_SK = { vol: 3.0, voz: 1.5,
   amb: { brisa: { negro: .002, bosque: .007, aldea: .005, camino: .007, atardecer: .006, aldeaNoche: .004, barranco: .012, bosqueNoche: .004, desierto: .004 },
     hojas: { bosque: .0025, aldea: .0015, camino: .0025, atardecer: .0015 },
     chispa: { bosque: .0012, aldea: .0006, camino: .0008, atardecer: .0008, bosqueNoche: .0006 },
-    room: { casa: .011, tronco: .011, sotano: .013, almacen: .011, fin: .007 }, hondo: { barranco: .016, sotano: .004, desierto: .018, nada: .006 },
+    room: { casa: .011, tronco: .011, sotano: .013, cena: .013, almacen: .011, fin: .007 }, hondo: { barranco: .016, sotano: .004, cena: .004, desierto: .018, nada: .006 },
     grillos: { atardecer: .0025, aldeaNoche: .004, barranco: .003, bosqueNoche: .003 } },
   racha: ['brisa'],
-  agache: { def: .32, bosque: .22, atardecer: .13, aldea: .3, casa: .55, sotano: .5, grimr: .16, sfx: .62, amb: .55 },
+  agache: { def: .32, bosque: .22, atardecer: .13, aldea: .3, casa: .55, sotano: .5, cena: .13, tronco: .25, almacen: .16, bosqueNoche: .2, grimr: .16, sfx: .62, amb: .55, piedra: .45 },
   trim: { SKATE: 1.6, SKALD: 1.1, SKMAY: 2.0, SKTRO: 1.7, SKNOC: 2.1, SKSOT: 2.0, SKCEN: 1.4, SKHUI: 1, SKPUE: 1.75, SKQUE: 2.5, SKSAL2: 1.5, SKFIN: 1 },
   /* donde el compresor ya no deja subir con el recorte (la voz de Pliego y el combate llenan el compresor), la ganancia tras él (el techo guarda el pico) */
-  post: { SKMAY: 1.12, SKSOT: 1.15, SKPUE: 1.13, SKQUE: 1.17 } };
+  post: { SKMAY: 1.12, SKSOT: 1.15, SKCEN: 1.1, SKPUE: 1.13, SKQUE: 1.17, SKSAL2: 1.1 } };
 function filmAudioInitSK() { const ac = AU.ac; sonMasterSK(MEZCLA_SK);
   /* LOS LECHOS: la brisa del bosque, las hojas, las chispas de las esporas, la habitación, lo hondo (el barranco, el desierto) */
   auBed('brisa', AU.white, 'bandpass', 650, .5); auBed('hojas', AU.white, 'highpass', 4200, .5); auBed('chispa', AU.white, 'bandpass', 7200, 4);

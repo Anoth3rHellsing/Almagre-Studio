@@ -10,7 +10,7 @@
                                     'piedra' (Grímr: no se agacha) y 'directo' (ni agache ni paso bajo). Con window.__soloSK = 'voz'|'resto', lineal
                                     y sin compresor (para medir la voz contra el resto: pruebas/audio.js)
        sonMezclaSK(t, n, X, C)      lo de cada cuadro (para filmBedsSK): lechos por sitio (X.lugares), silencios de comedia (X.mudos), el agache bajo
-                                    las voces (C.agache: def, <sitio>, grimr, quien[who], sfx, amb; X.agacheEsp), el paso bajo (C.lp(t)) y el
+                                    las voces (C.agache: def, <sitio>, grimr, quien[who], sfx, amb, piedra; X.agacheEsp), el paso bajo (C.lp(t)) y el
                                     recorte por escena (C.trim[SKxxx]) y, si lo hay, la ganancia tras el compresor (C.post[SKxxx]); devuelve {P, corte, mudo, ha}
        sonEscenaSK(t) · sonLugarSK(t, lugares) · sonHablaSK(t)
        sonParonesSK(at, parones, g) la música calla g s antes de cada parón (hit-stop ≥ 0,08 s) y vuelve al soltarse la imagen
@@ -339,6 +339,7 @@ function sonMezclaSK(t, n, X, C) { const M = MUS_SK; if (!M.M) return null; cons
   M.M.duck.gain.setTargetAtTime(dM, n, mudo ? .012 : ha ? .07 : .35);
   M.S.duck.gain.setTargetAtTime(ha ? A.sfx : 1, n, ha ? .08 : .3);
   M.A.duck.gain.setTargetAtTime(kA * (ha ? A.amb : 1), n, mudo ? .03 : ha ? .1 : .4);
+  if (A.piedra != null) M.piedra.gain.setTargetAtTime(ha === 'grimr' ? A.piedra : 1, n, ha ? .25 : .4);   /* el acorde de Grímr se asienta bajo su línea (si el capítulo lo pide) */
   const fs = Math.min(C.lp ? C.lp(t) : 20000, AU.ac.sampleRate * .45); for (const c of [M.M, M.S, M.A]) c.lp.frequency.setTargetAtTime(fs, n, .06);
   const esc = sonEscenaSK(t); M.trim.gain.setTargetAtTime(C.trim[esc] ?? 1, n, corte ? .05 : .3);
   if (M.post && C.post) M.post.gain.setTargetAtTime(C.post[esc] ?? 1, n, corte ? .05 : .3);

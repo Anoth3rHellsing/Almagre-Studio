@@ -629,21 +629,22 @@ function sceneHuidaSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const S
   const P = huiPlanoSK(t, [[S.A, 'puerta'], [T.frente, 'frente'], [T.am, 'amanitas'], [T.baches, 'baches'], [T.redes, 'redes'], [T.cuch, 'cucharon'], [T.tej, 'tejados'], [T.cj, 'callejon'],
     [T.hom, 'hombro'], [T.close, 'eter'], [T.sigue, 'sigue'], [T.arte, 'arte'], [T.pue, 'puente']]);
   const sx = tt => huiSkiHuidaSK(tt).x, C = {
-    puerta: tt => [Math.max(-2350, sx(tt) + 120), Z, 1.9, -110, 50, Z - 700, -120],
+    puerta: tt => [Math.max(-2350, sx(tt) + 120), Z, 2.4, -100, 50, Z - 700, -120],
     frente: tt => { const k = huiSkiHuidaSK(tt); return [20, k.z, 2.3, -95, 70, k.z - 560, -110]; },
-    amanitas: tt => [lerp(T.amX0 + 380, T.xLev + 120, sm(huiSegSK(tt, T.am + .4, T.choque + .6))), Z, 2.05, -110, 60, Z - 760, -120],
+    amanitas: tt => [lerp(T.amX0 + 380, T.xLev + 120, sm(huiSegSK(tt, T.am + .4, T.choque + .6))), Z, 2.45, -100, 55, Z - 760, -120],
     baches: tt => [sx(tt) + 30, Z, 3.6, -80, 40, Z - 380, -80],
-    redes: tt => [lerp(T.rx0 + 200, T.xRed + 60, sm(huiSegSK(tt, T.redes, T.atrapa))) + (tt > T.sigueRed ? V * .6 * (tt - T.sigueRed) : 0), Z, 2.0, -140, 60, Z - 800, -150],
-    cucharon: tt => [lerp(T.cx0 + 300, T.xClonc - 80, sm(huiSegSK(tt, T.cuch, T.clonc))), 860, 1.75, -150, 40, 0, -160],
-    tejados: tt => [lerp(4700, 5300, sm(huiSegSK(tt, T.tej, T.botes[3]))), Z, 1.8, -160, 40, Z - 900, -130],
+    redes: tt => [lerp(T.rx0 + 200, T.xRed + 60, sm(huiSegSK(tt, T.redes, T.atrapa))) + (tt > T.sigueRed ? V * .6 * (tt - T.sigueRed) : 0), Z, 2.45, -120, 55, Z - 800, -140],
+    cucharon: tt => [lerp(T.cx0 + 260, T.xClonc - 40, sm(huiSegSK(tt, T.cuch, T.clonc))), Z, 2.3, -120, 50, Z - 700, -150],
+    /* los botes: la cámara sigue a SKI (y sube con él, suavizada) */
+    tejados: tt => { const yy = [-.3, 0, .3].reduce((m, d) => m + (huiSkiHuidaSK(tt + d).y || 0), 0) / 3, k = huiSkiHuidaSK(tt); return [k.x + 80, Z, 2.5, -(yy * .8 + 100), 50, Z - 650, -(yy * .8 + 110)]; },
     /* el callejón: la cámara se queda en la boca (fuera de los faroles y de la niebla de dentro) y sigue a SKI con tele */
     callejon: tt => { const k = huiSkiHuidaSK(tt), z = clamp(k.z, 950, 1960); return [HUI_SK.ALD.CALLEJON, z, 2.6, -90, 50, 640, -120]; },
     hombro: tt => [lerp(T.hx0 + 120, T.hx0 + 260, huiSegSK(tt, T.hom, T.close)), Z, 2.9, -100, 50, Z - 480, -105],
     eter: tt => { const k = huiSkiHuidaSK(tt); return [k.x + 16, Z, 8.4, -95, 40, Z - 220, -95]; },
-    sigue: tt => [sx(tt) + 120, Z, 2.4, -100, 50, Z - 600, -110],
-    arte: tt => [sx(tt) + 150, Z, 1.9, -110, 40, Z - 700, -130],
+    sigue: tt => [sx(tt) + 120, Z, 2.8, -95, 50, Z - 600, -110],
+    arte: tt => [sx(tt) + 130, Z, 2.6, -100, 45, Z - 700, -125],
     /* el puente: un general corto (el barranco) y enseguida a su lado, en plano medio */
-    puente: tt => [sx(tt) + 150, HUI_SK.PUE.Z, lerp(1.7, 2.8, sm(huiSegSK(tt, T.pue + .4, T.pue + 1.6))), -80, 60, HUI_SK.PUE.Z - 380, -120] };
+    puente: tt => [sx(tt) + 150, HUI_SK.PUE.Z, lerp(2.2, 2.8, sm(huiSegSK(tt, T.pue + .4, T.pue + 1.6))), -80, 60, HUI_SK.PUE.Z - 380, -120] };
   huiCamSK(t, P, C); huiEmpujeSK(t, T.golpes.map(g => [g[0], 0, 0, 0, 0, 0, g[6]])); huiTiembleSK(t, T.golpes.filter(g => g[6] >= .3).map(g => [g[0], g[6] * .8]));
   const enPuente = P.n === 'puente', Lz = (tt, d) => { const k = huiSkiHuidaSK(tt); return k; };
   /* los que persiguen: un grupo con antorchas que sale por la puerta de la Mayor y corre detrás (más despacio) */
@@ -818,11 +819,11 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const 
   const bandas = P.n === 'mira' ? sm(huiSegSK(t, S.mira, S.mira + .5)) * (1 - huiSegSK(t, T.corre - .3, T.corre)) : 0;
   const C = {
     /* llegan: un general corto y en seguida con SKI en plano medio; ¡alto!: las dos amanitas, en plano medio (cámara por delante de la seta (−1250, 400)) */
-    llegan: tt => tt < S.A + 1.1 ? [lerp(T.x0 + 200, T.x0 + 320, huiSegSK(tt, S.A, S.A + 1.1)), Z, 1.3, -80, 100, Z - 1000, -170] : [xS + 90, Z, 2.8, -85, 60, Z - 380, -120],
+    llegan: tt => [xS + 90, Z, lerp(2.3, 2.8, sm(huiSegSK(tt, S.A, S.A + 1.2))), -85, 60, Z - 380, -120],
     alto: tt => { const A1 = huiPueAmSK(tt, 0), A2 = huiPueAmSK(tt, 1), xa = A1 && A2 ? (A1.x + A2.x) / 2 : 300; return [xa + 30, Z + 20, 2.7, -95, 50, Z - 380, -125]; },
-    combate: tt => [lerp(mid, 500, .4), Z, 2.4, -85, 55, Z - 560, -120],
+    combate: tt => [lerp(mid, 500, .3), Z, 2.8, -85, 50, Z - 560, -120],
     atasca: [[T.xSki(T.tajo) - 70, Z, 2.7, -70, 60, Z - 420, -90], [T.xSki(T.tajo) - 80, Z, 2.9, -70, 60, Z - 420, -90]],
-    combate2: tt => [lerp(mid, 520, .4), Z, 2.5, -85, 55, Z - 560, -120],
+    combate2: tt => [lerp(mid, 520, .3), Z, 2.85, -85, 50, Z - 560, -120],
     alza: [[515, Z, 2.0, -100, 70, Z - 600, -60], [515, Z, 2.2, -100, 70, Z - 600, -60]],
     parada: [[(T.xSki(T.parada) + 470) / 2, Z, 3.0, -100, 40, Z - 400, -100], [(T.xSki(T.parada) + 470) / 2, Z, 3.3, -100, 40, Z - 400, -100]],
     mira: [[T.xSki(S.mira) - 10, Z, 5.6, -96, -40, Z - 250, -25], [T.xSki(S.mira) - 10, Z, 6.4, -96, -40, Z - 250, -25]],
@@ -830,7 +831,7 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const 
     corta: [[Q.X1 - 40, Z, 2.4, -70, 70, Z - 480, -100], [Q.X1 - 60, Z, 2.5, -70, 70, Z - 480, -100]],
     cae: [[80, Z, .62, 120, 30, Z - 1700, -260], [40, Z, .55, 200, 10, Z - 1700, -260]],
     rebotan: [[470, Z, 2.1, Q.SIMA - 70, 80, Z - 700, Q.SIMA - 300], [460, Z, 2.2, Q.SIMA - 80, 60, Z - 700, Q.SIMA - 300]],
-    otro: [[860, Z, 1.5, -80, 90, Z - 760, -130], [880, Z, 1.6, -80, 90, Z - 760, -130]],
+    otro: [[1130, Q.RAIZ[1], 2.2, -80, 60, 340, -115], [1150, Q.RAIZ[1], 2.35, -80, 60, 340, -115]],
     /* la orilla de allá (la Mayor y Brusca delante de la raíz; la cámara, por detrás de la seta de (1500, 300)): */
     mayor: [[mx0 + 10, mz0, 3.8, -88, 30, mz0 - 300, -92], [mx0 + 10, mz0, 4.1, -88, 30, mz0 - 300, -92]],
     pliego: [[xP0, zP0, 6.2, -40, 50, zP0 - 240, -45], [xP0, zP0, 6.6, -40, 50, zP0 - 240, -45]],
@@ -906,10 +907,10 @@ function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const S
     dos: [[(T.x0 + hx) / 2, hz, 1.9, -90, 70, hz - 520, -110], [(T.xH + hx) / 2, hz, 2.2, -90, 70, hz - 520, -110]],
     cuarta: [[(T.xH + hx) / 2, hz, 3.2, -95, 40, hz - 440, -105], [(T.xH + hx) / 2, hz, 3.5, -95, 40, hz - 440, -105]],
     gracias: [[T.xH, hz - 40, 6.4, -112, -10, hz - 270, -112], [T.xH, hz - 40, 7.0, -112, -10, hz - 270, -112]],
-    aldeanos: [[-1250, 1250, 1.2, -60, 80, 1250 - 560, -120], [-1230, 1250, 1.3, -60, 80, 1250 - 560, -120]],
+    aldeanos: [[-1330, 1220, 1.6, -60, 70, 1250 - 560, -110], [-1310, 1220, 1.7, -60, 70, 1250 - 560, -110]],
     hongo2: [[hx - 30, hz, 3.8, -100, 40, hz - 400, -100], [hx - 30, hz, 4.0, -100, 40, hz - 400, -100]],
     aldea2: [[-1200, 1250, 2.2, -60, 60, 1250 - 600, -90], [-1200, 1250, 2.4, -60, 60, 1250 - 600, -90]],
-    sienta: [[rx + 120, rz, 1.6, -70, 90, rz - 380, -120], [rx + 110, rz, 1.7, -70, 90, rz - 380, -120]],
+    sienta: [[rx + 100, rz, 2.2, -70, 70, rz - 380, -115], [rx + 90, rz, 2.35, -70, 70, rz - 380, -115]],
     nuevo: [[rx + 60, rz, 3.0, -75, 50, rz - 390, -85], [rx + 60, rz, 3.3, -75, 50, rz - 390, -85]],
     ski: [[rx, rz, 6.2, -100, 0, rz - 240, -100], [rx, rz, 6.6, -100, 0, rz - 240, -100]],
     pliego: [[rx + 100, rz - 10, 7, -36, 40, rz - 10 - 220, -40], [rx + 100, rz - 10, 7.4, -36, 40, rz - 10 - 220, -40]],
