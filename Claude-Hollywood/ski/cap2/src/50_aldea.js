@@ -799,7 +799,7 @@ function sceneTroncoSK(t) { const S = SKTRO, T = ALD_SK.TRONCO, CB = ALD_COMBATE
     camino: tt => { const u = sm(aldTSK(tt, S.A, S.delante)); return cEnc(lerp(PT[0] + 380, PT[0] + 140, u), PT[1] - 300, lerp(.95, 1.25, u), -240, 80, lerp(PT[1] - 1500, PT[1] - 1250, u), -170); },
     grimr: [sk0[0] + 4, sk0[1], 8.2, -120, 0, sk0[1] - 230, -112], desen: [sk0[0] - 30, sk0[1], 3.4, -90, 50, sk0[1] - 470, -88],
     entra: [PT[0] + 40, PT[1] - 120, 1.6, -150, 80, PT[1] - 860, -130],
-    interior: typeof SET_ENC_SK !== 'undefined' && SET_ENC_SK.tronco && SET_ENC_SK.tronco.general ? SET_ENC_SK.tronco.general : [-20, 560, 1.3, -170, 80, -420, -150], hongo: [HX - 10, HZ, 3.2, -100, 50, HZ - 440, -100], hongoC: [HX + 20, HZ, 5.0, -66, 30, HZ - 340, -66],
+    interior: typeof SET_ENC_SK !== 'undefined' && SET_ENC_SK.tronco && SET_ENC_SK.tronco.general ? SET_ENC_SK.tronco.general : [-20, 560, 1.3, -170, 80, -420, -150], hongo: [HX - 10, HZ, 3.2, -100, 50, HZ - 440, -100], hongoC: [HX + 35, HZ, 6.0, -64, 30, HZ - 340, -64],
     skiC: [G0[0] + 6, G0[1], 6.4, -116, 0, G0[1] - 260, -112], skiG: [G0[0] + 20, G0[1], 3.2, -90, 50, G0[1] - 470, -90],
     pelea, skiS: [10, 600, 4.6, -66, 30, 600 - 380, -62], dos2: [80, 610, 2.4, -95, 70, 610 - 560, -95],
     bufandas: tt => { const u = sm(aldTSK(tt, S.tres + .7, S.mira_ovillos)); return cEnc(lerp(-300, 110, u), T.FONDO, 2.7, -150, 40, T.FONDO - 700, -150); },

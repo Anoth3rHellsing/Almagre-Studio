@@ -1932,3 +1932,17 @@ La caja de siempre (fondo negro, borde blanco, retrato y «*») se parecía dema
 - **Pensado para el inglés desde el principio:** el nombre va en una tabla `es`/`en`, el ancho de línea se mide con el avance de la letra (no con un número de letras) y una línea puede cambiar el nombre (`d.nombre`, para el Octavo que pasa a llamarse Piloto).
 - **Pendiente de oído humano:** los timbres (tecleo, chispa, burbuja…) van a ≤ 0,3 del bleep y no se han escuchado.
 
+
+## Las desventuras de SKI · capítulo 2 «Primer contrato» (9:01, mundo de setas, 2026)
+Segundo capítulo de la serie. Es el primero que comparte lo común de la serie (reparto, decorados y música) con el anterior.
+- **Lo que va a repetirse se saca a la serie antes de escribir el segundo capítulo.** El tema de SKI, el acorde de Grímr, el éter, el salto, el almacén y la mezcla pasaron de `cap1/src/65_musica.js` a `ski/src/30_musica.js`. El capítulo 1 se midió escena a escena antes y después del cambio: ninguna se movió más de 0,1 LU.
+- **Una mezcla día→noche a medias cuesta el doble.** Con `noche` entre 0 y 1 el decorado pinta los dos mundos (45–55 ms por cuadro). Un anochecer barato es `noche: 1` desde el principio, `grado` que sube y un degradado de ocaso encima: 2–5 ms.
+- **Los decorados publican sus sitios** (`ALDEA_SK`, `PUENTE_SK`, `SOTANO_SK`…) y los directores los leen en lugar de copiar números. Donde se copiaron, los personajes acabaron detrás de raíces y tocones.
+- **La noche bonita no se lee.** La primera versión de la huida y del puente era fiel al decorado y no se veía a nadie. Se arregló así:
+  - luz propia y contorno azul en los personajes (`o.luz`, `o.borde`);
+  - `grado` más bajo en el decorado;
+  - los personajes de los planos de acción ocupan al menos 1/4 del alto del cuadro;
+  - en las líneas de diálogo se ve siempre a quien habla.
+- **Un personaje de papel sobre un fondo de papel desaparece.** En el sótano de los contratos, a Pliego (lengua de pergamino) se le dio un velo oscuro detrás del escritorio y un filo cálido de vela. Después, ya se le veía.
+- **Una sola cadena.** Si el reparto y el decorado dibujan los dos el mismo objeto, se elige uno; el que llega a su ancla en el suelo es el del decorado.
+- **Un objeto en la boca tiene que verse antes de comérselo.** El chiste del contrato comido necesita un plano previo con el papel en la mano de la Mayor, y luego en la boca de Brusca.
