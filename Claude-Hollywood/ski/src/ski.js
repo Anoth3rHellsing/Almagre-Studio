@@ -565,11 +565,11 @@ const SKI_ANIM_T_ESPALDA = { reposo: 0.5, alejarse: 0.14 };
    El brazo cercano (su derecha) lleva la espada, la hombrera y el brazal; el lejano asoma a la derecha.
    Tumbado, arrastrarse y levantarse: figura tumbada dibujada a mano (no es la de pie girada).
    ===================================================================== */
-const SKI_CAPUCHA_34 = { 0: [17, 21], 1: [15, 24], 2: [14, 26], 3: [13, 28], 4: [12, 29], 5: [12, 30], 6: [11, 30], 7: [11, 31], 8: [11, 31], 9: [11, 31], 10: [11, 31],
-  11: [11, 31], 12: [11, 31], 13: [11, 31], 14: [11, 31], 15: [11, 31], 16: [11, 31], 17: [11, 31], 18: [12, 30], 19: [12, 30], 20: [13, 29], 21: [14, 28] };
-const SKI_MASCARA_34 = { 8: [22, 26], 9: [20, 28], 10: [19, 29], 11: [19, 29], 12: [19, 29], 13: [19, 29], 14: [19, 29], 15: [19, 29], 16: [19, 29],
-  17: [20, 29], 18: [21, 29], 19: [22, 29], 20: [23, 28] };
-/* el ojo lejano: más estrecho (3 px), junto al borde lejano de la máscara */
+const SKI_CAPUCHA_34 = { 0: [17, 21], 1: [15, 24], 2: [14, 26], 3: [13, 28], 4: [12, 29], 5: [12, 30], 6: [11, 31], 7: [11, 32], 8: [11, 32], 9: [11, 32], 10: [11, 32],
+  11: [11, 32], 12: [11, 32], 13: [11, 32], 14: [11, 32], 15: [11, 32], 16: [11, 32], 17: [11, 32], 18: [12, 31], 19: [12, 30], 20: [13, 29], 21: [14, 28] };
+const SKI_MASCARA_34 = { 8: [22, 27], 9: [20, 29], 10: [19, 30], 11: [19, 30], 12: [19, 30], 13: [19, 30], 14: [19, 30], 15: [19, 30], 16: [19, 30],
+  17: [20, 30], 18: [21, 30], 19: [22, 29], 20: [23, 28] };
+/* (ya no se usa en 3/4: los dos ojos son iguales) ojo estrecho de 3 px */
 const SKI_OJOS_LEJOS = {
   neutro: ['MRM', 'RGR', 'ROR', 'MRM'], sarcasmo: ['MMM', 'nnn', 'ROR', 'MRM'], alarma: ['zRz', 'RGR', 'RGR', 'ROR', 'zRz'],
   risa: ['MMM', 'MOM', 'OMO', 'MMM'], triste: ['MMM', 'MrM', 'rRr', 'MrM'], parpadeo: ['MMM', 'MMM', 'RRR', 'MMM'],
@@ -581,15 +581,16 @@ function ski34Cabeza(ojos = 'neutro') {
       if (yy <= 3 && x < 24) c = 'j'; if (x === x0 && yy >= 1) c = 'J'; if (yy === 0) c = 'J'; skiSet(g, x, yy, c); } }
   skiLinePts(18, 2, 14, 14).forEach(([x, y]) => skiSet(g, x, y, 'h')); skiLinePts(22, 1, 17, 7).forEach(([x, y]) => skiSet(g, x, y, 'h'));
   const inM = (x, y) => { const r = SKI_MASCARA_34[y]; return r && x >= r[0] && x <= r[1]; };
-  for (let y = 6; y <= 22; y++) for (let x = 16; x <= 33; x++) if (!inM(x, y) &&
+  for (let y = 6; y <= 22; y++) for (let x = 16; x <= 34; x++) if (!inM(x, y) &&
     [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([a, b]) => inM(x + a, y + b))) skiSet(g, x, y, 'K');
-  for (let y = 6; y <= 22; y++) for (let x = 15; x <= 32; x++) if (!inM(x, y) && skiGet(g, x, y) !== 'K' && skiGet(g, x, y) !== '.' &&
+  for (let y = 6; y <= 22; y++) for (let x = 15; x <= 33; x++) if (!inM(x, y) && skiGet(g, x, y) !== 'K' && skiGet(g, x, y) !== '.' &&
     [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => skiGet(g, x + a, y + b) === 'K')) skiSet(g, x, y, 'h');
   for (const y in SKI_MASCARA_34) { const [x0, x1] = SKI_MASCARA_34[y], yy = +y;
     for (let x = x0; x <= x1; x++) skiSet(g, x, yy, x1 - x <= 0 ? 'm' : yy >= 18 || x1 - x <= 1 && yy >= 15 ? 'm' : 'M'); }
-  for (const [x, y] of [[27, 9], [28, 10], [27, 15], [26, 16], [26, 17]]) skiSet(g, x, y, 'E');
-  const E = SKI_OJOS[ojos] || SKI_OJOS.neutro, F = SKI_OJOS_LEJOS[ojos] || SKI_OJOS_LEJOS.neutro;
-  skiPut(g, 20, 11 - (E.length - 4), E.map(r => r.replace(/K/g, 'n'))); skiPut(g, 25, 11 - (F.length - 4), F);
+  for (const [x, y] of [[28, 9], [29, 10], [28, 15], [27, 16], [27, 17]]) skiSet(g, x, y, 'E');
+  /* los dos ojos iguales y redondos, como de frente (2 px entre ellos; el lejano junto al borde lejano) */
+  const E = (SKI_OJOS[ojos] || SKI_OJOS.neutro).map(r => r.replace(/K/g, 'n'));
+  skiPut(g, 20, 11 - (E.length - 4), E); skiPut(g, 26, 11 - (E.length - 4), E);
   return g;
 }
 /* torso en 3/4: túnica más estrecha (≈2/3), la X de las correas un poco escorzada, cinto y bolsita */
@@ -678,23 +679,23 @@ function ski34(o = {}) {
    delante y tapa media máscara (los ojos asoman), los codos tiran por delante, la rodilla lejana avanza.
    o: alza (cuerpo levantado), bC/bL ({sh?, el, ha} absolutos), rodilla (rodilla lejana adelantada 0..1), capa, ojos, fx, dx */
 const SKI_CABEZA_TUMBADA = [
-  '......hhhhhhh.......',
-  '....hhHHjjjjjhh.....',
-  '..hhHjjjjjjjjjjHh...',
-  '.hHjjjjjjjjjjjjjHh..',
-  'hJjjjjjjjjjjjjjjjHh.',
-  'hJjjjjjjjjjjjjjjjjHh',
-  'hJjjjjjjjjjjjjjjjjhH',
-  'hJjjjjjjjjjjjjjjjhhh',
-  'hHjjjjjjjjhhhhhhhhhh',
-  'hHjjjjjjjhKKKKKKKKKK',
-  '.hHjjjjjhKMRRMMMRRMK',
-  '.hHjjjjhhKRGORMRGOMK',
-  '..hHjjjhhKROORMROOMK',
-  '..hhhhhhhKMRRMMMRRMK',
-  '...hhhhhhKmMMMMEMMmK',
-  '.....hhhhKmmmmmmmmmK',
-  '.......hhhKKKKKKKKK.'].map((r, y) => y >= 2 && y <= 8 ? r.replace(/j/g, (m, i) => i > 6 ? 'H' : 'j') : r);
+  '......hhhhhhh........',
+  '....hhHHjjjjjhh......',
+  '..hhHjjjjjjjjjjHh....',
+  '.hHjjjjjjjjjjjjjHh...',
+  'hJjjjjjjjjjjjjjjjHh..',
+  'hJjjjjjjjjjjjjjjjjHh.',
+  'hJjjjjjjjjjjjjjjjjjhH',
+  'hJjjjjjjjjjjjjjjjjhhh',
+  'hHjjjjjjjjhhhhhhhhhhh',
+  'hHjjjjjjjhKKKKKKKKKKK',
+  '.hHjjjjjhKMRRMMMMRRMK',
+  '.hHjjjjhhKRGORMMRGORK',
+  '..hHjjjhhKROORMMROORK',
+  '..hhhhhhhKMRRMMMMRRMK',
+  '...hhhhhhKmMMMMMEMMmK',
+  '.....hhhhKmmmmmmmmmmK',
+  '.......hhhKKKKKKKKKK.'].map((r, y) => y >= 2 && y <= 8 ? r.replace(/j/g, (m, i) => i > 6 ? 'H' : 'j') : r);
 function ski34Tumbado(o = {}) {
   const out = skiBlank(), X = o.dx || 0, A = o.alza || 0, lay = (g, ring) => { let r = skiOutline(skiShift(g, X, 0));
     if (ring) r = r.map(row => row.map(c => c === 'K' ? ring : c)); skiStamp(out, r); };

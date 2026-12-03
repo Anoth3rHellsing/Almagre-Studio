@@ -173,8 +173,8 @@ function hoja34() {
   SKI.ANIM.tres4.eter.forEach((_, i) => { const g = cuadro('tres4', 'eter', i), z = 10, gx = 20 + i * (16 * z + 8), crop = g.slice(PY - 33, PY - 17).map(r => r.slice(PX - 13, PX + 3));
     ctx.fillStyle = '#cdc7bb'; ctx.fillRect(gx, y + 8, 16 * z, 16 * z); paint(ctx, crop, SKI.pal, gx, y + 8, z); T(String(i + 1), gx + 4, y + 22, '11px system-ui', '#2a2420'); });
   y += 16 * 10 + 44;
-  T('expresiones en 3/4 (los dos ojos: el cercano redondo, el lejano más estrecho)', 20, y, 'bold 15px system-ui', '#2a2420');
-  SKI.OJOS.forEach((e, i) => { const g = SKI.frame({ vista: 'tres4', expr: e }), z = 8, crop = g.slice(PY - 61, PY - 38).map(r => r.slice(PX - 11, PX + 11)), x = 20 + i * (22 * z + 12);
+  T('expresiones en 3/4 (los dos ojos iguales y redondos, como de frente)', 20, y, 'bold 15px system-ui', '#2a2420');
+  SKI.OJOS.forEach((e, i) => { const g = SKI.frame({ vista: 'tres4', expr: e }), z = 8, crop = g.slice(PY - 61, PY - 38).map(r => r.slice(PX - 11, PX + 12)), x = 20 + i * (23 * z + 12);
     ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y + 8, 22 * z, 23 * z); paint(ctx, crop, SKI.pal, x, y + 8, z); T(e, x + 4, y + 8 + 23 * z + 16, '12px system-ui'); });
   y += 23 * 8 + 52;
   T('×1 · ×2 con Ramiro (y el espejo)', 20, y, 'bold 15px system-ui', '#2a2420'); ctx.fillStyle = '#cdc7bb'; ctx.fillRect(20, y + 8, 700, 150);
