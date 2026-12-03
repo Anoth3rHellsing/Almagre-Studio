@@ -622,7 +622,7 @@ function rep3CamaleonSK(o = {}) {
   C.capa(g => { repElSK(g, 0, -17 + b, 7, 9, M, { l: .1 }); for (let y = -25; y <= -10; y += 3) repSobreSK(g, -6, y + b, M[3]); for (const y of [-21, -17, -13]) for (let x = -4; x <= 4; x++) if ((x + y) % 4 === 0) repSobreSK(g, x, y + b, M[1]);
     for (let y = -26; y <= -12; y += 2) repPonSK(g, -7 - ((y / 2) & 1), y + b, M[3]); });
   /* la cabeza con su casco y el ojo de torreta */
-  C.capa(g => { const hy = -29 + b; repElSK(g, 5, hy, 6, 5, M, { l: .2 }); repPolSK(g, [[-1, hy - 2], [3, hy - 9], [6, hy - 4]], M, { cur: .6 }); repPolSK(g, [[7, hy - 2], [14, hy], [13, hy + 3], [7, hy + 4]], M, { cur: .5, l: .2 });
+  C.capa(g => { const hy = -29 + b; repElSK(g, 5, hy, 6, 5, M, { l: .2 }); repPolSK(g, [[-2, hy], [0, hy - 5], [4, hy - 7], [7, hy - 5]], M, { cur: .5, l: -.2 }); for (const [x, y] of [[0, hy - 3], [2, hy - 5], [4, hy - 6]]) repSobreSK(g, x, y, M[3]); repPolSK(g, [[7, hy - 2], [14, hy], [13, hy + 3], [7, hy + 4]], M, { cur: .5, l: .2 });
     if (o.boca) repFilasSK(g, 8, hy + 2, ['NNNNN', '.NNN.']); else repLineaSK(g, 7, hy + 2, 13, hy + 1, M[4]);
     /* la torreta: un cono con el ojo en la punta, que mira adonde le da la gana */
     repElSK(g, 7, hy - 2, 3.6, 3.4, M, { l: .4 }); for (let a = 0; a < REP3_TAU_SK; a += .4) repSobreSK(g, 7 + Math.cos(a) * 2.8, hy - 2 + Math.sin(a) * 2.6, M[3]);

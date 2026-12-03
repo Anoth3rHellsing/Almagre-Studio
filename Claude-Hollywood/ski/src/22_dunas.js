@@ -283,14 +283,14 @@ function dunMallaPrepSK(sk) {
     return V; });
   return S.malla;
 }
-function dunMallaSK(put_, sk, T) {
+function dunMallaSK(put_, sk, T, liso = false) {
   const M = dunMallaPrepSK(sk), img = T.c, zc = CAM.z + 14;
   for (const V of M) { const P = V.map(f => f.map(q => q.z > zc ? PJ(q.x, q.y, q.z) : null));
     for (let i = 0; i < V.length - 1; i++) for (let j = 0; j < V[0].length - 1; j++) { const a = V[i][j], b = V[i + 1][j], c = V[i + 1][j + 1], d = V[i][j + 1];
       if (a.h < .8 && b.h < .8 && c.h < .8 && d.h < .8) continue; const pa = P[i][j], pb = P[i + 1][j], pc = P[i + 1][j + 1], pd = P[i][j + 1]; if (!pa || !pb || !pc || !pd) continue;
       const x0 = Math.min(pa[0], pb[0], pc[0], pd[0]), x1 = Math.max(pa[0], pb[0], pc[0], pd[0]), y0 = Math.min(pa[1], pb[1], pc[1], pd[1]), y1 = Math.max(pa[1], pb[1], pc[1], pd[1]);
       if (x1 < -SW / 2 - 4 || x0 > SW / 2 + 4 || y1 < -510 || y0 > 510) continue;
-      put_(Math.max(a.z, b.z, c.z, d.z) + .5, () => { ctx.save(); ctx.imageSmoothingEnabled = false;
+      put_(Math.max(a.z, b.z, c.z, d.z) + .5, () => { ctx.save(); ctx.imageSmoothingEnabled = liso;
         texTri(img, b.u, b.v, c.u, c.v, d.u, d.v, pb[0], pb[1], pc[0], pc[1], pd[0], pd[1], [pa, pb, pc, pd]); texTri(img, a.u, a.v, b.u, b.v, d.u, d.v, pa[0], pa[1], pb[0], pb[1], pd[0], pd[1]); ctx.restore(); }); } }
 }
 /* la arena que vuela: granos rasantes (saltación) hacia +x, el humo de arena que sale de las crestas y velos lejanos */
@@ -445,7 +445,7 @@ function dunOlaSK(put_, t, O, sk, hora) {
 const DUN_LADERA_SK = (() => { const D = dunPrepSK(DUN_SITIOS_SK.ladera.dunas[0]), [cx, cz, ca] = dunCrestaPuntoSK('ladera', 0, -420), L = ca / DUN_TAN_SK + 160;
   const pie = [cx + D.mx * L, cz + D.mz * L], esp = [pie[0] + D.mx * 220 - D.rx * 160, pie[1] + D.mz * 220 - D.rz * 160];
   return { CRESTA: [cx, cz, ca], PIE: pie, ESPADA: esp, BRUSCA: [pie[0] - D.rx * 260 + D.mx * 60, pie[1] - D.rz * 260 + D.mz * 60], PLIEGO: [pie[0] + D.rx * 200 + D.mx * 120, pie[1] + D.rz * 200 + D.mz * 120],
-    BAJA: [D.mx, D.mz], RIDGE: [D.rx, D.rz], VARADERO: { x: -16000, z: 40000 } }; })();
+    BAJA: [D.mx, D.mz], RIDGE: [D.rx, D.rz], VARADERO: { x: -13000, z: 40000 } }; })();
 /* el camino de la croqueta: u 0 (la cresta) … 1 (el pie) → [x, z, alto]; recto ladera abajo, con un pelín de deriva */
 function dunLaderaSK(u) { const Q = DUN_LADERA_SK, [cx, cz] = Q.CRESTA, L = Math.hypot(Q.PIE[0] - cx, Q.PIE[1] - cz), d = clamp(u) * L, w = Math.sin(clamp(u) * PI) * 60, x = cx + Q.BAJA[0] * d + Q.RIDGE[0] * w, z = cz + Q.BAJA[1] * d + Q.RIDGE[1] * w; return [x, z, dunAlturaSK(x, z, 'ladera')]; }
 const DUN_CRESTA_SK = { Z: 2700, CARAVANA: [-2600, 2600], SOL: 'tarde' };
@@ -472,9 +472,9 @@ function dunMundoSK(put_, t, o, sk, hora) {
   const vd = o.varadero === false ? null : o.varadero === true || o.varadero == null && sk === 'ladera' ? DUN_LADERA_SK.VARADERO : typeof o.varadero === 'object' ? o.varadero : null;
   dunTelonesSK(t, hora, o, () => dunVaraderoSK(hora, vd)); if (o.trasTelones) o.trasTelones();
   hplane(LJ.F.T, -70000, 70000, 16000, 90000, 0); hplane(LJ.M.T, -16000, 16000, -3000, 16000, 0);
-  decNitSK(() => hplane(T.T, C.x0, C.x1, C.z0, C.z1, 0));
+  const liso = C.cm * PS(CAM.z + 700) * U > 5; decNitSK(() => hplane(T.T, C.x0, C.x1, C.z0, C.z1, 0), !liso);
   /* las dunas de cerca, con volumen */
-  dunMallaSK(put_, sk, T);
+  dunMallaSK(put_, sk, T, liso);
   /* el aire: viento, calima, destellos */
   const vk = o.viento ?? { dia: 1, amanecer: .35, tarde: .7, noche: .25 }[hora]; dunVientoSK(put_, t, sk, hora, vk);
   if (hora === 'dia' || hora === 'tarde') dunCalimaSK(put_, t, o.calima ?? (hora === 'dia' ? 1 : .35), P);
@@ -932,13 +932,13 @@ function ciudadHundidaSK(put_, t, o = {}) {
 /* =====================================================================
    EL ALMACÉN, PARA EL FINAL DEL CAPÍTULO 3 (sin tocar 20_decorados.js ni 21_setas.js: almacenSK se envuelve otra vez aquí).
    - o.frascos ya existe (21_setas.js): ['Pierna izq. (parcial)', {txt: 'Hombro izq.'}, {txt: 'Mano dcha.', brilla: true}] pone el de
-     siempre, el del capítulo 2 y el nuevo, uno tras otro hacia el fondo en la balda de encima (Hombro en z 820, Mano en z 870). Aquí se
+     siempre, el del capítulo 2 y el nuevo en la balda de encima (Hombro en z 820). El nuevo, si no trae z, va delante (z 760, que se lea). Aquí se
      añade a los frascos con {nuevo: true} (y a «Mano dcha.» siempre) el cristal recién hecho: un destello que lo recorre y un brillo en el filo.
    - o.cajas (nuevo): [{txt: 'Índice dcho.', x, y, z}] cajitas de cartón con su etiqueta en una estantería, por defecto detrás de los
-     frascos en DUN_CAJA_SK = [190, −200, 1010] (una tras otra hacia el fondo).
+     frascos en DUN_CAJA_SK = [184, −200, 960] (una tras otra hacia el fondo).
    Sin o.cajas ni frascos nuevos, almacenSK hace exactamente lo de antes (capítulos 1 y 2 iguales).
    ===================================================================== */
-const DUN_CAJA_SK = [190, -200, 1010];
+const DUN_CAJA_SK = [184, -200, 960];
 function dunCajaPintaSK() {
   if (DUN_SK.caja) return DUN_SK.caja; const c = decPixSK(22, 15, (x, y) => { if (y < 3) { const sk = 3 - y; if (x < sk || x > 21) return null; return x > 16 ? [150, 110, 70] : [196, 156, 104]; }
     if (x > 16) return (y % 5 === 0 ? [120, 86, 56] : [140, 102, 64]); const cinta = Math.abs(x - 8) < 1.5 && y < 7; return cinta ? [214, 200, 160] : decRampaSK([[150, 110, 70], [178, 136, 88], [200, 160, 108]], .5 + N2(x * .4, y * .4) * .3 - y * .02, x, y); });
@@ -946,9 +946,12 @@ function dunCajaPintaSK() {
 }
 if (typeof almacenSK === 'function') { const dunAlmacenOrigSK = almacenSK;
   almacenSK = function (put_, t, o = {}) {
-    const cajas = o.cajas || [], viejo = 'Pierna izq. (parcial)', otros = (o.frascos || []).filter(f => (typeof f === 'string' ? f : f.txt) !== viejo).map(f => typeof f === 'string' ? { txt: f } : f);
-    const nuevos = otros.map((f, i) => ({ f, i })).filter(({ f }) => f.nuevo || f.txt === 'Mano dcha.'); if (!cajas.length && !nuevos.length) return dunAlmacenOrigSK(put_, t, o);
+    const cajas = o.cajas || [], viejo = 'Pierna izq. (parcial)', esNuevo = f => typeof f === 'object' && (f.nuevo || f.txt === 'Mano dcha.') || f === 'Mano dcha.';
+    if (!cajas.length && !(o.frascos || []).some(esNuevo)) return dunAlmacenOrigSK(put_, t, o);
     const Q = typeof ALMACEN_SK !== 'undefined' ? ALMACEN_SK : { FRASCO: [186, -110, 820] };
+    /* el nuevo, si no dice dónde, va delante de los otros en la misma balda (que se lea), no detrás */
+    const frascos = (o.frascos || []).map(f => { if (!esNuevo(f)) return f; const q = typeof f === 'string' ? { txt: f } : f; return q.z == null ? { ...q, z: Q.FRASCO[2] - 60, x: q.x ?? Q.FRASCO[0] - 6 } : q; });
+    const otros = frascos.filter(f => (typeof f === 'string' ? f : f.txt) !== viejo).map(f => typeof f === 'string' ? { txt: f } : f), nuevos = otros.map((f, i) => ({ f, i })).filter(({ f }) => esNuevo(f));
     const extra = (put2, tt) => {
       /* el cristal nuevo: un destello que lo cruza cada pocos segundos y el filo que brilla */
       for (const { f, i } of nuevos) { const x = f.x ?? Q.FRASCO[0], y = f.y ?? Q.FRASCO[1] - 90, z = f.z ?? Q.FRASCO[2] + i * 50;
@@ -957,8 +960,8 @@ if (typeof almacenSK === 'function') { const dunAlmacenOrigSK = almacenSK;
           const q = PJ(x - 9, y - 30, z - 2); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(q[0], q[1], 1.3 * s, 14 * s); ctx.restore(); }); }
       /* las cajitas */
       cajas.forEach((cj, i) => { const x = cj.x ?? DUN_CAJA_SK[0], y = cj.y ?? DUN_CAJA_SK[1], z = cj.z ?? DUN_CAJA_SK[2] + i * 40; put2(z - 3, () => { if (z - CAM.z < 15) return; decBillSK(dunCajaPintaSK(), x, y, z);
-        decEtiquetaSK(cj.txt, x - 2, y - 9, z - 1, Math.max(14, cj.txt.length * 1.5), { alto: 6.5, sub: cj.sub ?? 'skuggi', rot: -.02 }); }); }); };
-    const items0 = o.items, q = { ...o, items: items0 ? (p2, tt, D) => { extra(p2, tt); items0(p2, tt, D); } : undefined };
+        decEtiquetaSK(cj.txt, x - 2, y - 10, z - 1, Math.max(19, cj.txt.length * 1.9), { alto: 8, sub: cj.sub ?? 'skuggi', rot: -.02 }); }); }); };
+    const items0 = o.items, q = { ...o, frascos, items: items0 ? (p2, tt, D) => { extra(p2, tt); items0(p2, tt, D); } : undefined };
     if (q.items) return dunAlmacenOrigSK(put_, t, q);
     const D = dunAlmacenOrigSK(put_, t, q); extra(put_, t); return D;
   };
@@ -971,13 +974,13 @@ if (typeof almacenSK === 'function') { const dunAlmacenOrigSK = almacenSK;
    ===================================================================== */
 const DUN_ENC_SK = {
   dunas: { cielo: [0, 6000, .14, -900, -200, -1200, -160], general: [-300, 2400, .42, -260, 150, -1800, -170], rueda: [-500, 1900, .62, -300, 70, -900, -110], pie: [-150, 1500, 2.2, -70, 120, 200, -60],
-    aleta: [600, 1900, .55, -60, 200, -900, -150], vaina: [-260, 1400, 3.2, -90, 60, 500, -110], horizonte: [-3600, 40000, .07, -300, -40, -600, -300], espada: [-150, 1500, 3.4, -40, 120, 700, -60] },
+    aleta: [600, 1900, .55, -60, 200, -900, -150], vaina: [-260, 1400, 3.2, -90, 60, 500, -110], horizonte: [-9000, 40000, .07, -300, -40, -600, -300], espada: [-150, 1500, 3.4, -40, 120, 700, -60] },
   cresta: { silueta: [-1200, 2700, .55, -480, -80, -900, -60], larga: [0, 2700, .28, -400, -30, -2500, -90], pie: [-2600, 2600, 1.6, -500, -60, 400, -120] },
   llanura: { general: [0, 2600, .4, -120, 200, -2200, -150], caravana: [0, 1900, 1.0, -90, 140, -300, -110], horizonte: [-300, 6000, .5, -160, 120, -1600, -120], hunde: [500, 3300, .55, -200, 160, -700, -200] },
   campamento: { general: [-100, 1600, .62, -110, 240, -700, -150], cielo: [0, 4000, .2, -200, 400, -700, -120], cactus: [-620, 1250, 2.1, -130, 40, 500, -110], fuego: [-200, 1400, 1.5, -90, 120, 200, -120] },
   oasis: { general: [250, 2600, .5, 0, 260, -900, -520], piedra: [-640, 1500, 2.4, -70, 110, 600, -110], agua: [300, 2600, .9, 0, 200, 0, -420] },
   ciudad: { general: [0, 3000, .42, -300, 60, -900, -260], ventanilla: [0, 2400, 1.1, -120, 60, 400, -140], cae: [0, 3000, .32, -200, 160, -1400, -1500] },
-  almacen: { mano: [40, 860, 2.6, -205, 20, 470, -190], caja: [60, 1010, 3.4, -205, 10, 640, -200] },
+  almacen: { mano: [100, 790, 4.2, -215, 20, 500, -200], caja: [110, 960, 5.5, -210, 0, 700, -200] },
 };
 function dunPruebaSK(sitio, t, o = {}) {
   const E = DUN_ENC_SK[sitio] || {}, pl = (o.plano && typeof o.plano === 'object') ? o.plano : E[o.plano] || Object.values(E)[0]; camSet(Array.isArray(pl) ? cEnc(...pl) : pl); fill('#000');

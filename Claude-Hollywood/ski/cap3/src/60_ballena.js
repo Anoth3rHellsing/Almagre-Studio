@@ -760,8 +760,8 @@ function sceneViejaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKVIE, T = balV
   const D = balDunasSK(t, { hora: 'amanecer', llanura: true }, items, { despues: () => { if (t >= T.s0 && t < T.cae) tint([90, 60, 110], .35 * Math.sin(PI * balSegSK(t, S.tapa, T.cae)), 'multiply'); } });
   /* lo que vuela con el viento; la ola que tapa la cámara; la tragada que deja a oscuras */
   balVientoSK(t, { n: 50, a: .3 + (t > T.cae ? .2 : 0), col: '255,226,206' });
-  if (P.n === 'ola') { const k = sm(balSegSK(t, T.olaLlega + .3, S.planta - .05)); fadeTo('rgb(226,176,150)', k); }
-  if (P.n === 'planta') fadeTo('rgb(226,176,150)', 1 - balSegSK(t, S.planta, S.planta + .5));
+  if (P.n === 'ola') { const k = sm(balSegSK(t, T.olaLlega + .3, S.planta - .05)); fadeTo('rgb(226,176,150)', .82 * k); }
+  if (P.n === 'planta') fadeTo('rgb(226,176,150)', .82 - .82 * balSegSK(t, S.planta, S.planta + .5));
   if (P.n === 'traga') fadeTo('#000', sm(balSegSK(t, T.traga + .35, T.cierra)) * (t < T.hunde - .1 ? 1 : 0));
   if (P.n === 'sombra') { const k = Math.sin(PI * balSegSK(t, S.tapa + 2.1, S.cae)); fadeTo('rgb(40,20,40)', .45 * k); }
   /* los bocadillos: quien habla fuera de plano, arriba */
@@ -873,7 +873,11 @@ function balMedTSK() { if (BAL_MEDT_SK) return BAL_MEDT_SK; const S = SKMED, L =
   T.golpes = [[T.cae.bola1[1], 'arena', 420, 20, 1240, 'PUMBA', .9], [T.cae.bola2[1], 'golpe', 880, 40, 1330, '¡CRAC!', 1], [T.cae.carreta[1], 'golpe', 1320, 40, 1720, '¡CATACRAC!', 1], [T.cae.cartel[1], 'arena', -300, 30, 1420, 'TOC', .5], [T.cae.ski[1], 'arena', T.sx, 20, T.sz, '¡PLAF!', .9], [T.toque, 'metal', T.sx + 60, 70, T.sz - 10, 'TIC', .3]];
   return (BAL_MEDT_SK = T); }
 /* la parábola de lo que cae desde lo alto del géiser */
-function balCaidaSK(t, F, x0, z0, alto) { const [ts, tc, x1, z1] = F, u = (t - ts) / (tc - ts); if (u < 0) return null; if (u >= 1) return { x: x1, z: z1, y: 0, u: 1, giro: 0 };
+function balCaidaSK(t, F, x0, z0, alto) { const [ts, tc, x1, z1] = F;
+  /* con K2: la misma partícula que su géiser (vieTiroSK: sube por el chorro .5 s y vuela hasta donde cae) */
+  if (typeof vieTiroSK === 'function') { const R = vieTiroSK(t, { t0: ts, base: [x0, z0], alto, sube: .5, hasta: [x1, z1], vuelo: tc - ts - .5, vueltas: 2, rebota: true }); if (!R) return null;
+    return { x: R.x, z: R.z, y: Math.max(0, R.y), u: R.fase === 'suelo' ? 1 : R.k * .999, giro: R.giro }; }
+  const u = (t - ts) / (tc - ts); if (u < 0) return null; if (u >= 1) return { x: x1, z: z1, y: 0, u: 1, giro: 0 };
   return { x: lerp(x0, x1, u), z: lerp(z0, z1, u), y: Math.max(0, lerp(alto, 0, u) + alto * .55 * Math.sin(PI * u)), u, giro: u * 9 }; }
 function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = balMedTSK(), L = BAL_SK.LL, [gx, gz] = L.GEISER, sx = T.sx, sz = T.sz;
   const P = balPlanoSK(t, [[S.A, 'geiser'], [S.bola1 - .5, 'bola1'], [S.carreta - .45, 'carreta'], [S.cartel - .3, 'cartel'], [S.ski - .4, 'ski'], [S.vieja_se_va, 'vieja'], [S.levanta, 'levanta'], [S.ganado - .1, 'ganado'],
@@ -894,15 +898,15 @@ function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = bal
   if (!cS) { xS = -9999; }
   const dob = 1;
   const C = {
-    geiser: [[gx - 500, gz, .14, -400, 300, -2000, -60], [gx - 400, gz, .12, -2400, 200, -2000, -60]],
+    geiser: [[gx - 200, gz, .2, -1000, 220, -700, -40], [gx - 200, gz, .2, -2300, 40, -700, -40]],
     bola1: [[440, 1240, 1.1, -120, 90, 300, -120], [440, 1240, 1.15, -120, 90, 300, -120]],
     carreta: [[1050, 1600, .8, -140, 90, 200, -120], [1050, 1600, .84, -140, 90, 200, -120]],
-    cartel: [[-300, 1420, 3.0, -150, 30, 1420 - 400, -120], [-300, 1420, 3.2, -150, 30, 1420 - 400, -120]],
+    cartel: [[-300, 1420, 2.4, -150, 40, 1420 - 800, -120], [-300, 1420, 2.55, -150, 40, 1420 - 800, -120]],
     ski: [[sx + 120, sz, 1.35, -90, 120, sz - 820, -150], [sx + 120, sz, 1.42, -90, 120, sz - 820, -150]],
     vieja: [[900, 3600, .34, -250, 110, -1400, -140], [1300, 3600, .32, -250, 110, -1400, -140]],
     levanta: [[sx + 30, sz, 2.6, -80, 80, sz - 450, -60], [sx + 30, sz, 2.75, -80, 80, sz - 450, -60]],
     ganado: [[sx + 20, sz, 2.4, -110, 60, sz - 470, -40], [sx + 20, sz, 2.6, -110, 60, sz - 470, -40]],
-    amedias: [[xA + 30, zA, 5.2, -70, 40, zA - 260, -80], [xA + 30, zA, 5.5, -70, 40, zA - 260, -80]],
+    amedias: [[xA + 60, zA, 5.0, -70, 40, zA - 520, -80], [xA + 60, zA, 5.3, -70, 40, zA - 520, -80]],
     amedias_q: [[sx + 20, sz, 6.0, -116, -10, sz - 230, -112], [sx + 20, sz, 6.4, -116, -10, sz - 230, -112]],
     rota: [[sx + 300, 1250, .95, -80, 110, 1250 - 900, -110], [880, 1300, 1.3, -60, 110, 1300 - 700, -110]],
     abaco: [[xP + 20, zP, 4.2, -70, 40, zP - 300, -80], [xP + 20, zP, 4.4, -70, 40, zP - 300, -80]],
@@ -910,14 +914,14 @@ function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = bal
     veinte: [[sx + 20, sz, 6.0, -116, -10, sz - 230, -112], [sx + 20, sz, 6.2, -116, -10, sz - 230, -112]],
     diecisiete: [[(sx + xP) / 2, sz, 2.6, -80, 60, sz - 450, -100], [(sx + xP) / 2, sz, 2.75, -80, 60, sz - 450, -100]],
     toque: [[(sx + xA) / 2, sz, 2.9, -70, 70, sz - 400, -90], [(sx + xA) / 2, sz, 3.1, -70, 70, sz - 400, -90]],
-    leccion4: [[xA + 30, zA, 5.0, -70, 40, zA - 270, -80], [xA + 30, zA, 5.3, -70, 40, zA - 270, -80]],
+    leccion4: [[xA + 60, zA, 4.8, -70, 40, zA - 520, -80], [xA + 60, zA, 5.1, -70, 40, zA - 520, -80]],
     cual: [[sx + 20, sz, 6.0, -116, -10, sz - 230, -112], [sx + 20, sz, 6.2, -116, -10, sz - 230, -112]],
     yaesta: [[(sx + xA) / 2 + 40, sz, 1.9, -80, 100, sz - 560, -110], [(sx + xA) / 2 + 40, sz, 1.75, -80, 100, sz - 560, -110]] };
   balCamSK(t, P, C); balEmpujeSK(t, [[T.geiser, .5], [T.cae.ski[1], .6]]); balTiembleSK(t, T.tiembla);
   const items = (put_, D) => { const luz = balLuzSK(D, sx, sz);
     if (xS > -9000) balSkiSK(put_, t, xS, zS, { anim: an, t0, i, y, dir, expr, rot, doblez: dob, mano: true, luz });
     /* EL GÉISER */
-    balVieSK('estornudoSK', put_, t, gx, gz, { t0: T.geiser, alto: altoG + 600, dur: 7.5, w: 240 });
+    balVieSK('estornudoSK', put_, t, gx, gz, { t0: T.geiser, alto: altoG, dur: 7.5, w: 240 });
     /* lo que cae: bola entera, bola rota, la carreta, el cartel */
     const b1 = balCaidaSK(t, T.cae.bola1, gx, gz, altoG); if (b1) { const rb = b1.u >= 1 ? Math.max(0, Math.sin(clamp((t - T.cae.bola1[1]) / .5) * PI)) * 60 * Math.exp(-(t - T.cae.bola1[1]) * 2) : 0; balBolaSK(put_, t, b1.x, b1.z, { r: 80, y: b1.y + rb, giro: b1.giro }); }
     const b2 = balCaidaSK(t, T.cae.bola2, gx, gz, altoG); if (b2) { if (b2.u < 1) balBolaSK(put_, t, b2.x, b2.z, { r: 80, y: b2.y, giro: b2.giro }); else balBolaSK(put_, t, b2.x, b2.z, { r: 80, rota: sm(balSegSK(t, T.cae.bola2[1], T.cae.bola2[1] + .4)) }); }
@@ -937,7 +941,7 @@ function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = bal
     const hL = t >= S.cincuenta && t < S.cincuentaE; balMonSK(put_, t, 'pliego', xL, zL, { anim: hL ? ['hablar', 'reposo'] : 'reposo', dir: -1, expr: hL ? 'triste' : t >= S.rota ? 'neutro' : 'sorpresa', luz });
     balMonSK(put_, t, 'brusca', xB, zB, { anim: 'masticar', dir: 1, luz });
     /* LA VIEJA SE VA: el lomo se hunde, resopla dos veces y la aleta, muy digna, se aleja al fondo */
-    if (balFnSK('hundeSK') && t >= T.hunde - .3 && t < S.levanta + 4) balVieSK('hundeSK', put_, t, gx + 200, gz + 300, { t0: T.hunde, dur: 4.6, dir: 1, lejos: 1800 });
+    if (balFnSK('hundeSK') && t >= T.hunde - .3 && t < S.levanta + 4) { const R = balVieSK('hundeSK', put_, t, gx + 200, gz + 300, { t0: T.hunde, dur: 4.6, dir: 1, lejos: 1800 }) || {}; T.resopla.forEach(r => balResoplaSK(put_, t, r, (R.x ?? gx + 200) - 300, 560, gz + 280)); }
     else if (t >= T.hunde - .3 && t < S.levanta + 3) { const u = balSegSK(t, T.hunde, T.hunde + 1.6); balVieSK('lomoSK', put_, t, gx + 200, gz + 300, { L: 2800, h: 600 * (1 - sm(u)), desliza: u * 200 });
       T.resopla.forEach(r => balResoplaSK(put_, t, r, gx + 500, 600 * (1 - sm(balSegSK(r, T.hunde, T.hunde + 1.6))) + 20, gz + 290));
       const ua = balSegSK(t, T.hunde + 1.2, S.levanta + 3); if (ua > 0) balVieSK('aletaSK', put_, t, gx + 300 + ua * 3200, gz + 600 + ua * 2600, { h: 420 * sm(balSegSK(t, T.hunde + 1.2, T.hunde + 1.8)), dir: 1, vel: .6 }); }
