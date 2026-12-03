@@ -337,7 +337,7 @@ function sonTiemposSK(soloMarcas) { const D = SKDUN, V = SKVAR, P = SKPAT, G = S
       quita: de(dN, 'quita', [N.quita1 + .9, N.quita2 + .9]), vuela: de(dN, 'vuela', [[N.quita1 + .95, N.quita1 + 1.9], [N.quita2 + .95, N.quita2 + 1.9]]), cuenta: de(dN, 'cuenta', [N.uno + .3, N.dos + .3]),
       pliego: de(dN, 'pliego', null), masca: de(dN, 'masca', cada(N.brusca + .3, N.arrastra - .2, .45)),
       arrastra: de(dN, 'arrastra', [N.arrastra + .5, N.arrastra + .6, N.arrastra + 2.6]), asiente: asiente1, combo, dobla: de(dN, 'dobla', N.dobla + .4),
-      golpesEpica: [[combo.tajo, .7], [combo.parada, .8], [combo.estocada, .9], [combo.rama, 1]], parones: de(dN, 'parones', []), dedo: de(dN, 'dedo', null), ramaCae: de(dN, 'ramaCae', null) },
+      golpesEpica: [[combo.tajo, .7], [combo.parada, .8], [combo.estocada, .9], [combo.rama, 1]], parones: de(dN, 'parones', []), dedo: de(dN, 'dedo', null), toque: de(dN, 'toque', []), ramaCae: de(dN, 'ramaCae', null) },
     SKVIE: { amanecer: J.amanecer, bolas: [J.amanecer, J.silencio], vibra: [J.vibra, J.aleta], aleta: [de(dJ, 'aleta', J.aleta), J.desbandada + 1], desbandada: de(dJ, 'desbandada', J.desbandada + .2),
       salta, tapa: J.tapa, cae: caeV, ola: de(dJ, 'ola', [J.ola, J.planta]), planta: de(dJ, 'planta', J.planta + .3), ojo: de(dJ, 'ojo', J.ojo + .2), clonk,
       duelo: { t0: J.clonk, compas: (J.boca - J.clonk) / 8 }, endereza: de(dJ, 'endereza', J.endereza + .3), cola: de(dJ, 'cola', J.cola + .6), rueda: de(dJ, 'rueda', J.rueda + .1),
@@ -480,6 +480,7 @@ function sonEntSK(E, at) { const N = SKENT, X = SON_SK.SKENT;
   X.masca.forEach((t, k) => at(t, a => sonMasticaSK(a, 1, k + 70)));
   { const [tq, d0, d1] = X.arrastra; at(tq, a => { sonPinzaSK(a, 1); sonEspadaSK(a, .6, 66); }); at(d0, a => sonArrastreSK(a, Math.max(.4, d1 - d0), 1)); }
   at(X.asiente, a => sonTamborAguijonSK(a, 1));
+  [].concat(X.toque).forEach(t => at(t, a => sonTamborAguijonSK(a, .75)));   /* el tambor de Aguijón también en sus toques de pinza (D1: SKENT.toque) */
   const C = X.combo; sonTocaSK(E, { ver: 'epicaDunas', tema: TEMA_SK, t0: N.combo, compas: Math.max(.9, (C.rama - N.combo) / 2), forma: [['A', 0, 2]], hasta: C.rama - .02 });
   at(C.tajo, a => { whoosh(a - .12, .2, .7, 600, 3200); sonCactusSK(a, .6); }); at(C.parada, a => { whoosh(a - .08, .12, .5, 700, 2200); sonEspadaSK(a, .9, 71); });
   at(C.estocada, a => { whoosh(a - .1, .14, .7, 900, 3400); sonCactusSK(a, .5); }); at(C.rama, a => sonRamaSK(a, 1.2)); if (X.ramaCae != null) at(X.ramaCae, a => { thump(a, .7, 90); sonArenillaSK(a, .6, .5); }); if (X.dedo != null) at(X.dedo, a => sonCrotalosSK(a, .25, { corto: true, s: 9 }));
