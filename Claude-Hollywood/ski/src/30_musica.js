@@ -5,13 +5,13 @@
    · LA INFRAESTRUCTURA
        MUS_SK                       el estado (caché de nodos por salto, curvas, el bus en curso, el máster y sus cadenas)
        sonMasterSK({vol, voz})      el máster propio: AU.master → recorte (MUS_SK.trim) → compresor (−21 dB, 6:1) → techo suave (recto hasta 0,7;
-                                    rodilla tanh hasta 0,84); música, efectos y ambiente → agache → paso bajo → máster; EL PARÓN (MUS_SK.paron, en
+                                    rodilla tanh hasta 0,84; entre compresor y techo, MUS_SK.post); música, efectos y ambiente → agache → paso bajo → máster; EL PARÓN (MUS_SK.paron, en
                                     la música, detrás del agache); las dos salas largas (4,2 s: salaIn para la música, salaFx para los efectos);
                                     'piedra' (Grímr: no se agacha) y 'directo' (ni agache ni paso bajo). Con window.__soloSK = 'voz'|'resto', lineal
                                     y sin compresor (para medir la voz contra el resto: pruebas/audio.js)
        sonMezclaSK(t, n, X, C)      lo de cada cuadro (para filmBedsSK): lechos por sitio (X.lugares), silencios de comedia (X.mudos), el agache bajo
                                     las voces (C.agache: def, <sitio>, grimr, quien[who], sfx, amb; X.agacheEsp), el paso bajo (C.lp(t)) y el
-                                    recorte por escena (C.trim[SKxxx]); devuelve {P, corte, mudo, ha}
+                                    recorte por escena (C.trim[SKxxx]) y, si lo hay, la ganancia tras el compresor (C.post[SKxxx]); devuelve {P, corte, mudo, ha}
        sonEscenaSK(t) · sonLugarSK(t, lugares) · sonHablaSK(t)
        sonParonesSK(at, parones, g) la música calla g s antes de cada parón (hit-stop ≥ 0,08 s) y vuelve al soltarse la imagen
        golpeSK(t, lista, tau)       un pulso 0…1 que salta en cada golpe de una lista (para que la imagen siga a la música)
@@ -298,14 +298,15 @@ function sonEstrellasSK(at, v = 1, vueltas = 2) { const d = sonBusSK('sfx'); for
 /* ===================================================================== LA INFRAESTRUCTURA DE MEZCLA ===================================================================== */
 /* EL MÁSTER PROPIO (para filmAudioInitSK; o.vol: el volumen del máster del motor, o.voz: la ganancia del bus de las voces). El del motor tiene el
    techo en 0,99; aquí el pico tiene que quedarse por debajo de 0,85. AU.master → recorte → compresor → techo suave (recto hasta 0,7; rodilla tanh
-   hasta 0,84). En las pruebas por partes (window.__soloSK = 'voz' | 'resto'), lineal y sin compresor. Los lechos los pone cada capítulo después */
+   hasta 0,84); entre el compresor y el techo, MUS_SK.post (C.post[SKxxx]: la ganancia tras el compresor, para las escenas que el compresor no deja
+   subir con el recorte). En las pruebas por partes (window.__soloSK = 'voz' | 'resto'), lineal y sin compresor. Los lechos los pone cada capítulo después */
 function sonMasterSK(o = {}) { const ac = AU.ac, M = MUS_SK, solo = (typeof window !== 'undefined' && window.__soloSK) || null;
   AU.vol = o.vol ?? 3.0; M.cache = { id: null, nodos: {} }; M.solo = solo;
   try { AU.master.disconnect(); } catch (e) { }
   M.trim = ac.createGain(); M.trim.gain.value = 1; AU.master.connect(M.trim);
   if (solo) { const g = ac.createGain(); g.gain.value = .25; M.trim.connect(g); g.connect(ac.destination); }
   else { const comp = ac.createDynamicsCompressor(), techo = ac.createWaveShaper(); comp.threshold.value = -21; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = .004; comp.release.value = .22;
-    techo.curve = sonCurvaSK('techo', x => { const m = Math.abs(x); return Math.sign(x) * (m <= .7 ? m : .7 + .14 * Math.tanh((m - .7) / .14)); }); M.trim.connect(comp); comp.connect(techo); techo.connect(ac.destination); }
+    techo.curve = sonCurvaSK('techo', x => { const m = Math.abs(x); return Math.sign(x) * (m <= .7 ? m : .7 + .14 * Math.tanh((m - .7) / .14)); }); M.post = ac.createGain(); M.post.gain.value = 1; M.trim.connect(comp); comp.connect(M.post); M.post.connect(techo); techo.connect(ac.destination); }
   /* LOS AGACHES Y LOS OÍDOS: cada bus fijo del motor (música, efectos, ambiente) → agache → paso bajo → (solo) → máster, y su envío a la reverb del motor detrás */
   const cadena = (bus, rv) => { const duck = ac.createGain(), lp = ac.createBiquadFilter(), so = ac.createGain(), s = ac.createGain(); try { bus.disconnect(); } catch (e) { }
     bus.connect(duck); duck.connect(lp); lp.type = 'lowpass'; lp.frequency.value = ac.sampleRate * .45; lp.Q.value = .5; lp.connect(so); so.gain.value = solo === 'voz' ? 0 : 1; so.connect(AU.master); s.gain.value = rv; so.connect(s); s.connect(AU.rev); return { duck, lp, so }; };
@@ -339,7 +340,8 @@ function sonMezclaSK(t, n, X, C) { const M = MUS_SK; if (!M.M) return null; cons
   M.S.duck.gain.setTargetAtTime(ha ? A.sfx : 1, n, ha ? .08 : .3);
   M.A.duck.gain.setTargetAtTime(kA * (ha ? A.amb : 1), n, mudo ? .03 : ha ? .1 : .4);
   const fs = Math.min(C.lp ? C.lp(t) : 20000, AU.ac.sampleRate * .45); for (const c of [M.M, M.S, M.A]) c.lp.frequency.setTargetAtTime(fs, n, .06);
-  M.trim.gain.setTargetAtTime(C.trim[sonEscenaSK(t)] ?? 1, n, corte ? .05 : .3);
+  const esc = sonEscenaSK(t); M.trim.gain.setTargetAtTime(C.trim[esc] ?? 1, n, corte ? .05 : .3);
+  if (M.post && C.post) M.post.gain.setTargetAtTime(C.post[esc] ?? 1, n, corte ? .05 : .3);
   return { P, corte, mudo, ha }; }
 /* LOS PARONES (hit-stop): la música (y solo ella) calla g s antes de cada parón grande (d ≥ 0,08) y vuelve cuando se suelta la imagen */
 function sonParonesSK(at, parones, g = .14) { for (const [t, d] of parones || []) if (d >= .08) at(Math.max(0, t - g), a => { const P = MUS_SK.paron; if (!P) return; P.gain.cancelScheduledValues(a); P.gain.setTargetAtTime(0, a, .012); P.gain.setTargetAtTime(1, a + g + d, .06); }); }

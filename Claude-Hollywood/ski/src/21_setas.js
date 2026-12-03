@@ -23,33 +23,55 @@
        El musgo donde cae de espaldas: BOSQUE_SK.MUSGO [300, 1400]. La seta pequeña que «no habla»: BOSQUE_SK.CHICA [470, 1330]
        (mide 34). El sendero hacia la aldea sale de z 900 y se curva hacia (700, 5200). El tronco hueco del Hongo, por fuera:
        BOSQUE_SK.TRONCO [−1150, 2750] (la puerta, en (−1150, 2690), de 150 × 190, mirando a cámara).
-   · ALDEA_SK (aldeaSetasSK): plaza de tierra apisonada y 0, centro (0, 1900), radio 1000. Casitas en los pies de las setas.
-       El cartel en ALDEA_SK.CARTEL (x −330, z 760; tabla de 300 × 64 a y −150…−214). El libro de visitas en su atril: ALDEA_SK.LIBRO
-       (x 260, z 820; las hojas a y −112). La cocina comunal: ALDEA_SK.COCINA (x 980, z 1900); la olla de 230 de ancho y 150 de alto.
-       Puertas de las casas: ALDEA_SK.PUERTAS [[x, z], …]; la de la Seta Mayor, ALDEA_SK.CASA_MAYOR. Tejados (sombreros para correr por
-       encima): ALDEA_SK.TEJADOS [{x, z, y, r}, …]. El callejón entre dos casas: ALDEA_SK.CALLEJON [x0, x1, z]. El mirador (un sombrero
-       bajo y ancho donde sentarse al anochecer): ALDEA_SK.MIRADOR {x, z, y, r}. Faroles de luciérnaga: ALDEA_SK.FAROLES.
+   · ALDEA_SK (aldeaSetasSK): plaza de tierra apisonada y 0, centro ALDEA_SK.PLAZA (0, 1900), radio 1000; casitas al pie de las setas.
+       El cartel «BIENBENIDOS, FORASTEROS» (la B tachada y una V fina encima, de Pliego) en ALDEA_SK.CARTEL (−330, 760), la tabla de
+       y −140 a −232 (CARTEL_Y). El libro de visitas en su atril: ALDEA_SK.LIBRO (260, 820), hojas a y −112 (o.firma t0: SKI firma, ~1,6 s).
+       La cocina comunal: ALDEA_SK.COCINA (980, 1900); la olla, ALDEA_SK.OLLA {w 230, h 150, y −30}. Un fogón más en la calle: COCINA2.
+       La calle de la huida: ALDEA_SK.CALLE {z 700 (acera z 590…820), x −4600…8600}; CALLE_FRENTE (x ±140 frente a la plaza).
+       El callejón: ALDEA_SK.CALLEJON {x 6000, x0 5830, x1 6170, z 900…2380}. Los taburetes de la calle (setitas que se aplastan con
+       o.botes [[x, alto, k 0…1], …]): ALDEA_SK.BOTES, en x 4800 / 5150 / 5500 (alto 130 / 190 / 150). La casa de la huida: CASA_HUIDA
+       (−2400, 900). El mirador (sombrero bajo y ancho para sentarse al anochecer): ALDEA_SK.MIRADOR {x −1650, z 1300, y −300, r 300}
+       (y se recalcula del sombrero pintado). PUERTAS [[x, z], …] (primero las de la plaza), CASA_MAYOR (−260, 2700), TEJADOS [{x, z, y, r}]
+       y FAROLES se llenan al pintar (la primera vez que se dibuja). Opciones: o.noche, o.encienden, o.brillo, o.ventanas (0…1, luz de las
+       ventanas), o.firma, o.botes, o.esporas, o.rayos. D: puertas, tejados, mirador, botes, noche.
    · CASA_SK (casaMayorSK): interior, suelo y 0, x ±520, z 0…900 (pared del fondo en z 900, techo en y −360: la cara de abajo del
-       sombrero, con sus láminas). La mesa de té en (0, 520), redonda, r 95, sobre a y −72. El sillón de la Mayor en (−190, 560);
-       la silla de SKI en (170, 500). La trampilla, en el suelo: CASA_SK.TRAMPILLA = {x −40, z 300, w 110, d 90}; o.trampilla (t0,
-       o {t0, t1} para cerrarla, o una función t → 0…1). Pliego sube por CASA_SK.TRAMPILLA (y de 0 a −10 cuando asoma).
-   · TRONCO_SK (troncoHuecoSK): interior de un tronco hueco, suelo y 0, círculo de radio 560 con centro en (0, 500). La mecedora en
-       TRONCO_SK.MECEDORA (150, 640) (el asiento a y −46); o.mece (0…1, de serie 1: se mece sola). La cesta de ovillos en (−260, 600).
-       Bufandas colgadas en la pared del fondo (z 1000). Sitio para pelear: x −380…380, z 260…620. Entrada (la puerta) en (−80, 80).
+       sombrero, con sus láminas). La mesa de té en (0, 520), redonda, r 95, tablero a y −72. El sillón de la Mayor en (−190, 560);
+       la silla de SKI en (170, 500). La lámpara en (0, −290, 520) (o.lampara 0…1). Ventanas redondas en la pared del fondo (x ±300).
+       La puerta, en la pared derecha (x 520, z 300). La trampilla, en el suelo: CASA_SK.TRAMPILLA = {x −40, z 300, w 110, d 90};
+       o.trampilla (t0, o {t0, t1} para cerrarla, o una función t → 0…1). Pliego sube por ella (y de 0 a −10 cuando asoma).
+       D: trampilla (el rectángulo), abierta (0…1), mesa.
+   · TRONCO_SK (troncoHuecoSK): interior del tronco hueco del Hongo, suelo y 0, x ±560, z −60…1000, techo y −380. La mecedora en
+       TRONCO_SK.MECEDORA (150, 640) (asiento a y −46); o.mece (0…1, de serie 1: se mece sola). La cesta de ovillos en (−260, 600) y
+       ovillos sueltos por el suelo. Bufandas colgadas de siete perchas en la pared del fondo (TRONCO_SK.PERCHAS, y −170; z 1000).
+       La estufa en (−420, 860); la ventana redonda (320, −200) en el fondo. Sitio para pelear: PELEA x −380…380, z 260…620.
+       La puerta en (−80, 80). D: mece(t) (ángulo), mecedora, asiento, perchas.
    · SOTANO_SK (sotanoContratosSK): sótano, suelo y 0, x ±620, z 0…1500, techo en y −330. Estanterías hasta el techo en las tres
-       paredes (cientos de contratos). El escritorio de Pliego: SOTANO_SK.ESCRITORIO (x 120, z 860; el tablero a y −78). La argolla de la
-       cadena en el suelo: SOTANO_SK.ARGOLLA (−40, 900). o.cadena = [x, y, z] (donde está Pliego; de serie, encima del escritorio) y
-       o.rompe (t0: la cadena salta y caen los eslabones). La escalera baja de la trampilla del techo SOTANO_SK.TRAMPILLA (−420, −330,
-       420) hasta el suelo en (−420, 0, 860); o.trampilla (t0) la abre: luz desde arriba.
-   · PUENTE_SK (puenteRaicesSK): el barranco corre en z; el puente cruza en x de PUENTE_SK.A (−700, z 1000) a PUENTE_SK.B (700, 1000),
-       a y 0 en los extremos y con su comba (y +40 en el centro). El borde de cada lado (suelo y 0) acaba en x −700 / 700; el colchón de
-       esporas, en y +620 (lo más alto de los cúmulos). D.tablero(x) → y del tablero en x (o null si ahí no hay puente: después del
-       corte). o.corte (t0): se cortan las raíces del lado B y el puente se descuelga, colgado del lado A. o.caidas [[t, x, z], …]:
-       algo cae en las esporas (salpicadura mullida que rebota). La Seta Mayor espera en el lado B: PUENTE_SK.MAYOR (980, 1060).
-   · desiertoAsomaSK: dunas al sol, arena y 0, z 0…30000. Lo que nada bajo la arena cruza de x −3000 a 3000 en z 2600 (o.asoma t0,
-       o.dur 3.4). SKI, si hace falta, en (−260, 700).
-   Encuadres: SET_ENC_SK[sitio][plano] = argumentos de cEnc (y también en DEC_ENC_SK). Prueba sin escenas:
-     window.__prueba = t => setPruebaSK('bosque', t, { plano: 'general', noche: 1 }).
+       paredes (cientos de contratos, algún sombrero y unas botas de forastero). El escritorio de Pliego: SOTANO_SK.ESCRITORIO
+       (120, 860; tablero a y −78) con su vela (VELA, o.vela 0…1). La argolla de la cadena en el suelo: SOTANO_SK.ARGOLLA (−40, 900).
+       o.cadena = [x, y, z] (donde está Pliego; de serie, junto al escritorio) y o.rompe (t0: la cadena salta y caen los eslabones).
+       La trampilla del techo: SOTANO_SK.TRAMPILLA {x −420, z 420, w 120, d 100}; la escalera baja de ESC0 (−420, −330, 420) a
+       ESC1 (−420, 0, 860). o.trampilla (t0) la abre: luz desde arriba.
+   · PUENTE_SK (puenteRaicesSK): el barranco corre en z; el puente cruza en x de PUENTE_SK.A (−900, z 800) a PUENTE_SK.B (900, 800),
+       a y 0 en los extremos, con su comba (y +40 en el centro) y 90 de ancho. Las orillas (suelo y 0) acaban en x −900 / 900; el mar de
+       esporas, a y +760 (SIMA). D.tablero(x) → y del tablero en x (o null si ahí no hay puente: después del corte); D.forma = {pts, th, cuelga} en este t.
+       o.cortes [t, t, t]: las tres raíces del anclaje B se rompen una a una; o.corte (t0): el puente se descuelga, colgado del lado A.
+       o.caidas [[t, x, z], …]: algo cae en las esporas (salpicadura mullida). o.alba (0…1) aclara la noche. En la orilla de allá:
+       la Seta Mayor PUENTE_SK.MAYOR (1260, 760), Brusca BRUSCA (1130, 860), el tocón TRONCO (1700, 980), la raíz donde se sienta SKI
+       RAIZ (1320, 720) y el Hongo HONGO (1720, 1000).
+   · DESIERTO_SK (desiertoAsomaSK): dunas al sol, arena y 0, z hasta 30000. Lo que nada bajo la arena (una joroba de 300 de alto con
+       ocho púas) cruza de x −3000 a 3000 en z 2600 (o.asoma t0, o.dur 3.4; o.x0, o.x1, o.z para cambiarlo). D.bicho(t) → {x, k (0…1: cuánto asoma), u} o
+       null. SKI, si hace falta, en DESIERTO_SK.SKI (−260, 700).
+   ENCUADRES: SET_ENC_SK[sitio][plano] = argumentos de cEnc (también en DEC_ENC_SK, sin pisar los del capítulo 1):
+     bosque: general, sombrero, botes, musgo, chica, contrapicado, sendero, tronco · aldea: general, cartel, libro, cocina, tejados,
+     mirador, calle, callejon, botes, casa · casa: general, trampilla, mesa, ventana · tronco: general, mecedora, perchas, pelea ·
+     sotano: general, escritorio, escalera, estantes · puente: general, barranco, orilla, tablero · desierto: general, cerca ·
+     almacen: hombro (los dos frascos, uno sobre otro).
+   Prueba sin escenas: window.__prueba = t => setPruebaSK('bosque', t, { plano: 'general', noche: 1 }); hoja: cap2/pruebas/setas.js.
+   LO QUE CUESTA (ms de CPU por cuadro a 1280×720, mediana, en esta máquina; la trinchera del capítulo 1 da ~15 y el almacén ~33
+   medidos igual): bosque día ~17, noche ~20; mientras o.encienden enciende las setas (~3 s) se dibuja dos veces: ~40–70 (sendero, mirador);
+   aldea día ~24, noche ~28, calle ~27; casa ~16; tronco ~15; sótano ~14; puente ~21 (tablero de cerca ~30); desierto ~11.
+   La noche cuesta más que el día por la capa de brillo; las setas ya encendidas usan un sprite con la luz horneada (E.lit).
+   La primera vez que se dibuja cada sitio se pinta (de 0,3 a 2 s); en el capítulo 2 se pinta en la carga.
    EL ALMACÉN (de 20_decorados.js) aprende o.frascos desde aquí, sin tocar su archivo: ver el final («almacenSK · o.frascos»).
    ===================================================================== */
 const SET_SK = {};                                   /* lo pintado en la carga */
@@ -927,6 +949,9 @@ function setTroncoPintaSK() {
   const suelo = setTexPintaSK(1120, 1060, cm, (X, Zd, x, y) => { const Xw = X - 560, Zw = 1000 - Zd, r = Math.hypot(Xw - 40, Zw - 700) + N2(Xw * .01, Zw * .01) * 30, ring = (r / 22) % 1;
     let c = decRampaSK(M, .48 + (ring < .15 ? -.15 : 0) + N2(Xw * .04, Zw * .04) * .08 + (r < 30 ? -.2 : 0), x, y);
     /* la alfombra de trapo, ovalada, delante de la mecedora */
+    /* ovillos sueltos por el suelo, con su hebra */
+    for (const [ox, oz, col] of [[-120, 300, [200, 70, 60]], [260, 420, [240, 200, 110]], [-330, 760, [90, 140, 110]], [380, 760, [120, 120, 200]]]) { const d = Math.hypot(Xw - ox, (Zw - oz) * 1.4); if (d < 11) return mixc(col, [0, 0, 0], (Math.sin((Xw - ox) * .9 + Zw * .5) > .5 ? .25 : 0) + (Zw < oz ? .15 : 0));
+      if (Math.abs(Zw - oz - Math.sin((Xw - ox) * .03) * 30 + 10) < 1.2 && Xw > ox && Xw < ox + 160) return col; }
     const da = Math.hypot((Xw - 60) / 1.4, Zw - 560); if (da < 130) c = decRampaSK([[[70, 90, 120], [110, 140, 170]], [[170, 90, 70], [210, 130, 100]], [[200, 180, 120], [236, 220, 170]]][Math.floor(da / 14) % 3], .5 + N2(Xw * .3, Zw * .3) * .4, x, y);
     return c; });
   const techo = setTexPintaSK(1120, 1060, 4, (X, Zd, x, y) => { const r = Math.hypot(X - 560, 1060 - Zd - 500); return decRampaSK(C, .25 + ((r / 30) % 1 < .3 ? -.1 : 0) + N2(X * .02, Zd * .02) * .1 - r / 2400, x, y); });
@@ -956,6 +981,11 @@ function troncoHuecoSK(put_, t, o = {}) {
   /* la ventana: luz de bosque (día) o de luna (noche) */
   { const [vx, vy, vz, vr] = Q.VENTANA; put_(vz - 3, () => setRayoVentanaSK(vx, vy, vz, vr, n > .5 ? [120, 170, 255] : [255, 226, 160], n > .5 ? .5 : .9, 700, -160)); const p = PJ(vx, vy, vz), s = PS(vz); LGT(p[0], p[1], 240 * s, n > .5 ? '100,140,230' : '255,230,170', .35); }
   { const [x, z] = Q.ESTUFA; decCharcoSK(x + 40, 0, z - 100, 260, [255, 160, 80], .2); }
+  /* lo demás de la casa del Hongo: la lámpara de luciérnagas, el taburete, macetas con setitas */
+  if (typeof setCasaPintaSK === 'function') { setCasaPintaSK(); const K = SET_SK.casa; for (const [S, x, z] of [[K.taburete, 330, 600], [K.maceta, -480, 940], [K.maceta, 470, 930], [K.maceta, -300, 960]]) put_(z, () => { if (z - CAM.z < 15) return; sombraContacto(x - 24, x + 24, z - 12, z + 12, { round: true, a: .4, r: 10 }); decBillSK(S, x, 0, z); }); }
+  { const lx = 40, ly = -300, lz = 620; put_(lz - 2, () => { if (lz - CAM.z < 15) return; const s = PS(lz), p0 = PJ(lx, Q.TECHO, lz), p = PJ(lx, ly, lz); ctx.strokeStyle = 'rgb(50,34,24)'; ctx.lineWidth = Math.max(1 / U, 1 * s); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+    ctx.fillStyle = 'rgba(160,210,200,.35)'; ctx.fillRect(p[0] - 11 * s, p[1], 22 * s, 28 * s); ctx.fillStyle = 'rgb(176,130,80)'; ctx.fillRect(p[0] - 12 * s, p[1] - 3 * s, 24 * s, 4 * s);
+    setLuciernagasSK(t, lx - 36, lz + 1, .9, 78); LGT(p[0], p[1] + 14 * s, 460 * s, '255,210,130', .35); LGF(p[0], p[1] + 14 * s, 50 * s, '230,255,190', .35); }); }
   /* motas en el aire */
   put_(600, () => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 20; i++) { const h = q => hsh(i + 50, q), x = -400 + h(1) * 800 + Math.sin(t * .3 + i) * 20, y = -40 - h(2) * 300 + Math.sin(t * .2 + h(3) * 9) * 15, z = 300 + h(4) * 600, p = PJ(x, y, z), r = Math.max(1, 1.5 * PS(z));
     ctx.fillStyle = `rgba(255,220,160,${.3 * (.5 + .5 * Math.sin(t * 2 + i))})`; ctx.fillRect(p[0], p[1], r, r); } ctx.restore(); });
@@ -1053,7 +1083,7 @@ const PUENTE_SK = { Z: 800, X0: -900, X1: 900, SIMA: 760, COMBA: 40, ANCHO: 90, 
 function setPuentePintaSK() {
   if (SET_SK.puente) return; setBosquePintaSK(); const Q = PUENTE_SK, T_ = PAL_SET_SK.tierra, M = PAL_SET_SK.musgo;
   /* las orillas (6 cm): musgo, el borde de tierra que se desmorona y raíces que asoman */
-  const orilla = (x0, x1) => setSueloPintaSK({ x0, x1, z0: -600, z1: 9000 }, 6, (X, Z, x, y) => { const borde = Math.min(Math.abs(Math.abs(X) - 900), 400), e = borde + N2(Z * .01, X * .001) * 40;
+  const orilla = (x0, x1) => setSueloPintaSK({ x0, x1, z0: -2400, z1: 9000 }, 6, (X, Z, x, y) => { const borde = Math.min(Math.abs(Math.abs(X) - 900), 400), e = borde + N2(Z * .01, X * .001) * 40;
     let c = setMusgoSK(X + 20000, Z, x, y, 6, []); if (e < 60) c = decRampaSK(T_, .35 + e / 200 + N2(X * .1, Z * .1) * .1, x, y); else if (e < 90) c = mixc(c, T_[2], (90 - e) / 30 * .6);
     if (e < 140 && Math.abs(Math.sin(Z * .013 + N2(Z * .01, 2) * 3)) < .08) c = decRampaSK(PAL_SET_SK.corteza, .5, x, y); return c; });
   const izq = orilla(-6000, -900), der = orilla(900, 6000);
@@ -1065,7 +1095,7 @@ function setPuentePintaSK() {
     const sx = Math.floor(Z / 180), sy = 120 + hsh(sx, sem + 3) * 500, dx = Z - sx * 180 - 90, dy = Y - sy; if (hsh(sx, sem + 4) < .5 && dy > -10 && dy < 0 && Math.abs(dx) < 20 * Math.sqrt(1 + dy / 10)) return noche ? decRampaSK([[20, 60, 90], [60, 160, 200], [150, 240, 255]], .6 + dy / -20, x, y) : decRampaSK(PAL_SET_SK.caps.miel, .6 + dy / -25, x, y);
     let c = decRampaSK(T_, v, x, y); if (noche) { c = mixc(c, [8, 16, 32], .82 - clamp(Y / 800) * .2); if (Y > 500) c = mixc(c, [40, 120, 160], (Y - 500) / 300 * .35); if (hsh(x, y + sem) < .005) c = PAL_SET_SK.cian; } else c = mixc(c, [250, 230, 190], clamp((Y - 250) / 550) * .55); return c; });
   /* el mar de esporas visto desde arriba (8 cm): cúmulos redondos de pelusa, oro y crema (día) o cian y azul (noche) */
-  const mar = noche => decPixSK(240, 1225, (x, y) => { const X = -960 + x * 8, Z = 9000 - y * 8, gx = Math.floor(X / 90), gz = Math.floor(Z / 70); let best = 9, sh = 0;
+  const mar = noche => decPixSK(240, 1425, (x, y) => { const X = -960 + x * 8, Z = 9000 - y * 8, gx = Math.floor(X / 90), gz = Math.floor(Z / 70); let best = 9, sh = 0;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const cx = (gx + i) * 90 + 45 + (hsh(gx + i, gz + j) - .5) * 50, cz = (gz + j) * 70 + 35 + (hsh(gx + i, gz + j + 9) - .5) * 40, r = 55 + hsh(gx + i, gz + j + 3) * 40, d = Math.hypot(X - cx, (Z - cz) * 1.3) / r; if (d < best) { best = d; sh = (X - cx) / r * .5 - (Z - cz) / r * .4; } }
     const v = clamp(1 - best) * .7 + .15 - sh * .4 + N2(X * .2, Z * .2) * .08; const fade = clamp((Z - 2500) / 6500);
     let c = noche ? decRampaSK([[8, 20, 40], [20, 60, 90], [60, 140, 170], [140, 220, 240]], v, x, y) : decRampaSK([[170, 140, 90], [214, 186, 130], [240, 220, 170], [255, 244, 214]], v, x, y);
@@ -1074,9 +1104,11 @@ function setPuentePintaSK() {
   const bola = decPixSK(60, 48, (x, y) => { const dx = (x - 30) / 29, dy = (y - 30) / 24, d = Math.hypot(dx, dy) + N2(x * .3, y * .3) * .08; if (d > 1 || y > 46) return null; const v = .55 - dx * .25 - dy * .35 + (d > .9 ? .1 : 0) + N2(x * .5, y * .5) * .08; return decRampaSK([[190, 160, 110], [226, 204, 150], [246, 232, 196], [255, 250, 232]], v, x, y); });
   const bolaN = decPixSK(60, 48, (x, y) => { const dx = (x - 30) / 29, dy = (y - 30) / 24, d = Math.hypot(dx, dy) + N2(x * .3, y * .3) * .08; if (d > 1 || y > 46) return null; const v = .5 - dx * .2 - dy * .3 + (d > .85 ? .25 : 0); return decRampaSK([[10, 30, 56], [30, 80, 120], [80, 170, 210], [170, 240, 255]], v, x, y); });
   /* los anclajes (raíces gordas en arco, 2,6 cm) y la raíz donde se sienta SKI */
-  const ancla = decPiezaSK(110, 110, (g, w, h, F) => { for (let k = 0; k < 4; k++) { const a0 = PI * (.9 + k * .05), r = 46 - k * 6, cx = 60 + k * 4, cy = 108; for (let s = 0; s < 60; s++) { const an = a0 + (s / 60) * PI * .85, x = cx + Math.cos(an) * r * 1.1, y = cy + Math.sin(an) * r * 1.9, th = 7 - k - s / 30;
-      for (let j = -th * 1.6; j <= th * 1.6; j++) F(x + j * .3, y + j * .6, 2, 2, decRampaSK(PAL_SET_SK.corteza, .62 - j / th * .25 + (s % 9 < 1 ? -.15 : 0) + N2(x * .2, y * .2) * .1, x, j)); } }
-    for (let x = 10; x < 100; x++) F(x, h - 4 - Math.round(N2(x * .2, 1) * 3), 1, 4, decRampaSK(M, .4 + N2(x, 2) * .2, x, 0)); });
+  const ancla = decPiezaSK(110, 110, (g, w, h, F) => { /* raíces gordas que salen del suelo y se retuercen hacia el punto donde se ata el pasamanos (arriba a la derecha) */
+    for (let k = 0; k < 7; k++) { const x0 = 6 + k * 13, y0 = h - 3, x1 = 100, y1 = h - 40 - (k % 3) * 8, cx = (x0 + x1) / 2 - 10 + k * 3, cy = h - 60 - k * 5, th = 6.5 - k * .5;
+      for (let s = 0; s <= 50; s++) { const u = s / 50, x = (1 - u) ** 2 * x0 + 2 * u * (1 - u) * cx + u * u * x1, y = (1 - u) ** 2 * y0 + 2 * u * (1 - u) * cy + u * u * y1, tt = th * (1.3 - u * .6);
+        for (let j = -tt; j <= tt; j++) F(x, y + j, 2, 1, decRampaSK(PAL_SET_SK.corteza, .6 - j / tt * .3 + (s % 7 < 1 ? -.18 : 0) + N2(x * .2, y * .2) * .08, x, j)); } }
+    for (let x = 4; x < 104; x++) F(x, h - 4 - Math.round(N2(x * .2, 1) * 3), 1, 4, decRampaSK(M, .4 + N2(x, 2) * .2, x, 0)); });
   const raiz = decPiezaSK(120, 50, (g, w, h, F) => { for (let s = 0; s < 120; s++) { const x = s, y = 44 - Math.sin(s / 120 * PI) * 30 + Math.sin(s * .2) * 2, th = 6 + Math.sin(s / 120 * PI) * 2; for (let j = -th; j <= th; j++) F(x, y + j, 1, 1, decRampaSK(PAL_SET_SK.corteza, .5 - j / th * .3 + (s % 11 < 1 ? -.2 : 0), x, j)); if (s % 17 === 0) F(x, y - th - 2, 3, 2, decRampaSK(M, .55, s, 0)); } });
   const S = (c, k) => decSprSK(c, k, .5);
   SET_SK.puente = { izq: { dia: decTexSK(izq, 6), noche: decTexSK(setSueloNocheSK(izq, .0014, 21), 6) }, der: { dia: decTexSK(der, 6), noche: decTexSK(setSueloNocheSK(der, .0014, 22), 6) },
@@ -1100,8 +1132,8 @@ function puenteRaicesSK(put_, t, o = {}) {
   { const B = SET_SK.bosque.lejos; capa(B, -16000, -900, 9000, 24000); capa(B, 900, 16000, 9000, 24000); }
   /* EL BARRANCO, todo de una vez y recortado a su boca (lo que hay dentro solo se ve por ella): el mar de esporas, las paredes, los cúmulos
      de pelusa que respiran (y su brillo), las salpicaduras (o.caidas) y la bruma que sube */
-  { const zb = Math.max(CAM.z + 15, -600), boca = CAM.y < -5 ? poly3([[Q.X0, 0, zb], [Q.X1, 0, zb], [Q.X1, 0, 9000], [Q.X0, 0, 9000]]) : null; ctx.save(); if (boca) ctx.clip(boca);
-    decNitSK(() => { capa(P.mar, -960, 960, -800, 9000, Q.SIMA); const W_ = n > .5 ? P.pared.noche : P.pared.dia; decParedSK(W_[0], Q.X0, -600, 8400, 0, 804, 1, { lejos: 9000 }); decParedSK(W_[1], Q.X1, -600, 8400, 0, 804, -1, { lejos: 9000 }); });
+  { const zb = Math.max(CAM.z + 15, -2400), boca = CAM.y < -5 ? poly3([[Q.X0, 0, zb], [Q.X1, 0, zb], [Q.X1, 0, 9000], [Q.X0, 0, 9000]]) : null; ctx.save(); if (boca) ctx.clip(boca);
+    decNitSK(() => { capa(P.mar, -960, 960, -2400, 9000, Q.SIMA); const W_ = n > .5 ? P.pared.noche : P.pared.dia; decParedSK(W_[0], Q.X0, -2400, 8400, 0, 804, 1, { lejos: 9000 }); decParedSK(W_[1], Q.X1, -2400, 8400, 0, 804, -1, { lejos: 9000 }); });
     const cs = P.cumulos.map((c, i) => [c, i]).sort((a, b) => b[0].z - a[0].z);
     for (const [c, i] of cs) { if (c.z - CAM.z < 30) continue; const k = c.k * (1 + .04 * Math.sin(t * 1.3 + i)), y = Q.SIMA + 20 - Math.sin(t * .9 + i) * 6; if (n < 1) decBillSK(P.bola.dia, c.x, y, c.z, { k }); if (n > 0) decBillSK(P.bola.noche, c.x, y, c.z, { k, a: n });
       if (n > .2 && c.z < 3000) { const p = PJ(c.x, y - 60 * k, c.z); LGT(p[0], p[1], 160 * k * PS(c.z), '90,210,255', .14 * n * bG); } }
@@ -1112,7 +1144,7 @@ function puenteRaicesSK(put_, t, o = {}) {
     { const zz = Math.max(CAM.z + 40, 300), a = PJ(0, Q.SIMA, zz), b = PJ(0, 120, zz), xa = PJ(Q.X0, 400, zz), xb = PJ(Q.X1, 400, zz), col = n > .5 ? [60, 150, 200] : [255, 236, 190], g = ctx.createLinearGradient(0, a[1], 0, b[1]);
       g.addColorStop(0, cssc(col, .35)); g.addColorStop(1, cssc(col, 0)); ctx.fillStyle = g; ctx.fillRect(xa[0] - 400, b[1], xb[0] - xa[0] + 800, a[1] - b[1]); }
     ctx.restore(); }
-  decNitSK(() => { capa(P.izq, -6000, -900, -600, 9000); capa(P.der, 900, 6000, -600, 9000); });
+  decNitSK(() => { capa(P.izq, -6000, -900, -2400, 9000); capa(P.der, 900, 6000, -2400, 9000); });
   /* los anclajes en cada orilla y el tablero con sus pasamanos */
   const anc = (x, z, flip) => put_(z, () => { if (z - CAM.z < 15) return; if (n < 1) decBillSK(P.ancla.dia, x, 0, z, { sx: flip ? -1 : undefined }); if (n > 0) decBillSK(P.ancla.noche, x, 0, z, { a: n, sx: flip ? -1 : undefined }); });
   anc(Q.X0 - 40, Q.Z + 60, false); anc(Q.X0 - 40, Q.Z - 60, false); anc(Q.X1 + 40, Q.Z + 60, true); anc(Q.X1 + 40, Q.Z - 60, true);

@@ -277,6 +277,7 @@ function sonLuchaSK(E, at, X) { const Mv = X.movs || {};
   if (Mv.resbala != null) at(Mv.resbala, a => sonRuidoSK(a, .45, { type: 'bandpass', f: 1100, f2: 500, q: 1, vol: .05, atk: .02, rel: .2, dest: sonBusSK('sfx') }));
   if (Mv.tropiezo != null) at(Mv.tropiezo, a => tone(1500, a, .32, .016, 'sine', 520, sonBusSK('sfx'), .01));
   if (Mv.recibe != null) at(Mv.recibe, a => { thump(a, .7, 100); cloth(a, .3, .6); });
+  if (Mv.vibra != null && !(X.golpes || []).some(g => Math.abs(g[0] - Mv.vibra) < .35 && /tonc/i.test(g[1] + ' ' + (g[3] || '')))) at(Mv.vibra, a => sonVibraSK(a, .7));   /* los brazos que vibran (si el ¡TONC! no lo trae ya) */
   if (Mv.espadaAtascada != null) at(Mv.espadaAtascada, a => { tone(240, a, .15, .08, 'triangle', 180, sonBusSK('sfx'), .001); creak(a + .1, .6); });
   sonParonesSK(at, X.parones, X.silencioParon ?? .14); }
 /* los golpes de una lista que NO caen (±0,06 s) en ninguno de esos instantes (los que ya suenan con su sonido propio) */
@@ -536,7 +537,7 @@ const MEZCLA_SK = { vol: 3.0, voz: 1.5,
     grillos: { atardecer: .0025, aldeaNoche: .004, barranco: .003, bosqueNoche: .003 } },
   racha: ['brisa'],
   agache: { def: .32, bosque: .22, atardecer: .13, aldea: .3, casa: .55, sotano: .5, grimr: .16, sfx: .62, amb: .55 },
-  trim: { SKATE: 1.45, SKALD: 1.1, SKMAY: 1.9, SKTRO: 1.5, SKNOC: 1.8, SKSOT: 1.6, SKCEN: 1, SKHUI: 1, SKPUE: 1, SKQUE: 1, SKSAL2: 1, SKFIN: 1 } };
+  trim: { SKATE: 1.6, SKALD: 1.1, SKMAY: 2.0, SKTRO: 1.7, SKNOC: 2.1, SKSOT: 2.0, SKCEN: 1.4, SKHUI: 1, SKPUE: 1.75, SKQUE: 2.5, SKSAL2: 1.5, SKFIN: 1 } };
 function filmAudioInitSK() { const ac = AU.ac; sonMasterSK(MEZCLA_SK);
   /* LOS LECHOS: la brisa del bosque, las hojas, las chispas de las esporas, la habitación, lo hondo (el barranco, el desierto) */
   auBed('brisa', AU.white, 'bandpass', 650, .5); auBed('hojas', AU.white, 'highpass', 4200, .5); auBed('chispa', AU.white, 'bandpass', 7200, 4);

@@ -451,6 +451,8 @@ function huiPuenteAngSK(t, t0) { if (t0 == null || t < t0) return 0; const a = t
 /* la altura del tablero del puente (cm sobre el suelo; negativa: por debajo) en x, entero o descolgado */
 function huiPuenteYSK(x, t, t0) { const Q = HUI_SK.PUE, L = Q.X1 - Q.X0, d = clamp(x - Q.X0, 0, L), comba = -Q.COMBA * Math.sin(PI * d / L), th = huiPuenteAngSK(t, t0);
   if (!th) return comba; return -Math.sin(th) * d + comba * Math.cos(th); }
+/* el tablero entero tiene comba (la parábola de E): lo que pisa el puente baja con él (cm; negativa: por debajo de las orillas) */
+function huiCombaSK(x) { const Q = HUI_SK.PUE, s = (x - Q.X0) / (Q.X1 - Q.X0); return s > 0 && s < 1 ? -Q.COMBA * 4 * s * (1 - s) : 0; }
 function huiPuenteXSK(x, t, t0) { const Q = HUI_SK.PUE, d = clamp(x - Q.X0, 0, Q.X1 - Q.X0), th = huiPuenteAngSK(t, t0); return Q.X0 + Math.cos(th) * d; }
 function huiPuenteFbSK(put_, t, o = {}) { const X = huiPintaSK(), Q = HUI_SK.PUE, sima = Q.SIMA, zF = 14000;
   huiCieloNocheSK(t, { calido: o.alba });
@@ -638,7 +640,7 @@ function sceneHuidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKHUI, T = huiH
     if (t < t0 + d) continue; huiMonSK(put_, t, id, x, z, { anim: ['correr', 'andar'], t0: t0 + d, dir, var: i % 4, pos: false, lento: .5, luz: huiLuzSK(D, x, z) });
     if (id === 'niscalo' && !huiKSK('niscalo')) put_(z - 2, () => huiAntorchaSK(t, x + dir * 20, 40, z - 2, i, 1)); } };
   const items = (put_, D) => {
-    const skiO = { anim: K.anim, i: K.i, t0: K.t0, vista: K.vista, dir: K.dir ?? 1, expr: K.expr, y: K.y, lento: K.lento, hombro: K.hombro, luz: huiLuzSK(D, K.x, K.z) };
+    const skiO = { anim: K.anim, i: K.i, t0: K.t0, vista: K.vista, dir: K.dir ?? 1, expr: K.expr, y: (K.y || 0) + (P.n === 'puente' ? huiCombaSK(K.x) : 0), lento: K.lento, hombro: K.hombro, luz: huiLuzSK(D, K.x, K.z) };
     const R = huiSkiSK(put_, t, K.x, K.z, skiO);
     /* Pliego: en brazos (al revés); por el aire mientras SKI rueda; cerrado dentro de la red */
     if (K.vuela || (a >= T.rodar - .02 && a < T.caza)) { const u = huiSegSK(a, T.rodar - .02, T.caza), x = lerp(T.xRod + 20, T.xLev + 10, u), y = lerp(60, 58, u) + 320 * 4 * u * (1 - u);
@@ -647,7 +649,7 @@ function sceneHuidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKHUI, T = huiH
     else if (K.vista === 'frente') huiMonSK(put_, t, 'pliego', K.x + 8, K.z - 6, { anim: ['brazos', 'reposo'], y: 58 + (K.y || 0), dir: 1, k: .9, sombra: false });
     /* Brusca, siempre delante y tan tranquila (trota con las patas, pero no corre) */
     if (P.n !== 'eter' && P.n !== 'callejon') { const bx = P.n === 'frente' ? 230 : P.n === 'puente' ? -300 + 130 * (t - T.pue) : K.x + 380 + 40 * Math.sin(t * .7), bz = P.n === 'frente' ? K.z - 260 : P.n === 'puente' ? HUI_SK.PUE.Z + 30 : Z + 40;
-      if (P.n !== 'hombro' && P.n !== 'sigue') huiMonSK(put_, t, 'brusca', bx, bz, { anim: 'andar', t0: 0, dir: P.n === 'frente' ? -1 : 1, lento: .35, luz: huiLuzSK(D, bx, bz), y: P.n === 'puente' ? -huiPuenteYSK(bx, t) * 0 : 0 }); }
+      if (P.n !== 'hombro' && P.n !== 'sigue') huiMonSK(put_, t, 'brusca', bx, bz, { anim: 'andar', t0: 0, dir: P.n === 'frente' ? -1 : 1, lento: .35, luz: huiLuzSK(D, bx, bz), y: P.n === 'puente' ? huiCombaSK(bx) : 0 }); }
     /* --- los tramos --- */
     if (P.n === 'puerta') turba(put_, D, -2420, T.sale + 1.1, Z);
     if (P.n === 'frente') { for (let i = 0; i < 6; i++) { const id = ['niscalo', 'amanita', 'cocinero', 'niscalo', 'amanita', 'niscalo'][i], z = K.z + 480 + i * 90 + Math.sin(i * 2) * 40, x = (i % 2 ? 1 : -1) * (60 + i * 18);
@@ -781,7 +783,7 @@ function huiPueAmSK(t, k) { const S = SKPUE, T = huiPueTSK(), Q = HUI_SK.PUE, Z 
   const base = -HUI_SK.PUE.SIMA; let j = 0; while (j < R.length - 1 && t >= R[j + 1]) j++; const hs = [150, 60, 20, 0][j], a = t - R[j], d = j < R.length - 1 ? R[j + 1] - R[j] : 1, u = clamp(a / d);
   const y = base + (hs ? hs * 4 * u * (1 - u) : 0), apl = Math.max(0, 1 - a / .12) * (j < 3 ? 1 : 0);
   return { x: xx, y, z: Z, anim: j >= 3 ? ['mareada', 'reposo'] : ['rebota', 'reposo'], t0: R[j], dir: 1, sy: 1 - .35 * apl, rot: j < 3 ? (k ? -1 : 1) * u * TAU * .5 : 0, modo: null, expr: 'mareo', abajo: true }; }
-function huiPueAmPintaSK(put_, t, k, D) { const A = huiPueAmSK(t, k); if (!A) return null; const L = A.modo ? huiLanzaPoseSK(A.x, A.dir, A.modo, A.u ?? 0, A.y + (A.alto || 0)) : null;
+function huiPueAmPintaSK(put_, t, k, D) { const A = huiPueAmSK(t, k); if (!A) return null; if (t < huiPueTSK().carga) A.y += huiCombaSK(A.x); const L = A.modo ? huiLanzaPoseSK(A.x, A.dir, A.modo, A.u ?? 0, A.y + (A.alto || 0)) : null;
   /* la lanza rota: el palo corto en la mano; la punta vuela y cae al barranco */
   const T = huiPueTSK(); let Lr = L; if (L && A.rota) Lr = [L[0], L[1], lerp(L[0], L[2], .42), lerp(L[1], L[3], .42)];
   huiAmanitaSK(put_, t, A.x, A.z, { anim: A.anim, t0: A.t0, dir: A.dir, y: A.y, lanza: Lr, rota: A.rota, rot: A.rot, sy: A.sy, expr: A.expr, var: k, quien: 'amanita', pos: k ? false : undefined, luz: huiLuzSK(D, A.x, A.z), sombra: !A.abajo && !A.cayendo });
@@ -816,7 +818,7 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKPUE, T = hui
   huiCamSK(t, P, C); huiEmpujeSK(t, T.golpes); huiTiembleSK(t, T.golpes.filter(g => g[6] >= .5).map(g => [g[0], g[6] * .7]).concat([[T.cae, .9], [T.cae + .5, .5]]));
   const items = (put_, D) => {
     /* SKI */
-    const tamb = K.tamb ? .12 * Math.sin((a - T.tamb) * 18) * Math.exp(-(a - T.tamb) * 2.5) : 0, R = huiSkiSK(put_, t, xS, Z, { anim: K.anim, i: K.i, t0: K.t0, dir: K.dir, expr: K.expr, rot: tamb || undefined, hombro: true, luz: huiLuzSK(D, xS, Z) });
+    const tamb = K.tamb ? .12 * Math.sin((a - T.tamb) * 18) * Math.exp(-(a - T.tamb) * 2.5) : 0, R = huiSkiSK(put_, t, xS, Z, { y: t < T.cae ? huiCombaSK(xS) : 0, anim: K.anim, i: K.i, t0: K.t0, dir: K.dir, expr: K.expr, rot: tamb || undefined, hombro: true, luz: huiLuzSK(D, xS, Z) });
     /* Pliego: en brazos hasta que lo deja en la orilla; ahí, asustado, luego pedante */
     const xP = Q.X1 + 140, zP = Z + 40;
     if (a < T.deja) huiPliegoBrazosSK(put_, t, R, { cerrado: a >= T.frena && a < T.frena + .3 });
@@ -874,19 +876,20 @@ function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKQUE, T = huiQ
   const C = {
     oscuro: [[hx - 20, hz, 4.4, -110, 10, hz - 330, -100], [hx - 20, hz, 4.7, -110, 10, hz - 330, -100]],
     hongo: [[hx - 30, hz, 3.4, -100, 40, hz - 420, -100], [hx - 30, hz, 3.6, -100, 40, hz - 420, -100]],
-    dos: [[(T.x0 + hx) / 2, hz, 1.9, -90, 70, hz - 650, -110], [(T.xH + hx) / 2, hz, 2.2, -90, 70, hz - 620, -110]],
+    dos: [[(T.x0 + hx) / 2, hz, 1.9, -90, 70, hz - 520, -110], [(T.xH + hx) / 2, hz, 2.2, -90, 70, hz - 520, -110]],
     cuarta: [[(T.xH + hx) / 2, hz, 3.2, -95, 40, hz - 440, -105], [(T.xH + hx) / 2, hz, 3.5, -95, 40, hz - 440, -105]],
     gracias: [[T.xH, hz - 40, 6.4, -112, -10, hz - 270, -112], [T.xH, hz - 40, 7.0, -112, -10, hz - 270, -112]],
-    aldeanos: [[-1250, 1250, 1.2, -60, 80, 1250 - 900, -130], [-1230, 1250, 1.3, -60, 80, 1250 - 900, -130]],
+    aldeanos: [[-1250, 1250, 1.2, -60, 80, 1250 - 560, -120], [-1230, 1250, 1.3, -60, 80, 1250 - 560, -120]],
     hongo2: [[hx - 30, hz, 3.8, -100, 40, hz - 400, -100], [hx - 30, hz, 4.0, -100, 40, hz - 400, -100]],
     aldea2: [[-1200, 1250, 2.2, -60, 60, 1250 - 600, -90], [-1200, 1250, 2.4, -60, 60, 1250 - 600, -90]],
-    sienta: [[rx + 120, rz, 1.6, -70, 90, rz - 760, -120], [rx + 110, rz, 1.7, -70, 90, rz - 760, -120]],
-    nuevo: [[rx + 60, rz, 3.0, -75, 50, rz - 440, -85], [rx + 60, rz, 3.3, -75, 50, rz - 440, -85]],
+    sienta: [[rx + 120, rz, 1.6, -70, 90, rz - 380, -120], [rx + 110, rz, 1.7, -70, 90, rz - 380, -120]],
+    nuevo: [[rx + 60, rz, 3.0, -75, 50, rz - 390, -85], [rx + 60, rz, 3.3, -75, 50, rz - 390, -85]],
     ski: [[rx, rz, 6.2, -100, 0, rz - 240, -100], [rx, rz, 6.6, -100, 0, rz - 240, -100]],
     pliego: [[rx + 100, rz - 10, 7, -36, 40, rz - 10 - 220, -40], [rx + 100, rz - 10, 7.4, -36, 40, rz - 10 - 220, -40]],
     firma: [[rx + 52, rz - 10, 7.5, -38, 30, rz - 10 - 200, -40], [rx + 52, rz - 10, 8.0, -38, 30, rz - 10 - 200, -40]],
-    dos2: [[rx + 60, rz, 3.4, -75, 50, rz - 420, -85], [rx + 60, rz, 3.5, -75, 50, rz - 420, -85]],
-    brusca: [[rx + 90, rz, 2.4, -70, 70, rz - 560, -100], [rx + 80, rz, 2.5, -70, 70, rz - 560, -100]] };
+    dos2: [[rx + 60, rz, 3.4, -75, 50, rz - 390, -85], [rx + 60, rz, 3.5, -75, 50, rz - 390, -85]],
+    brusca: [[rx + 90, rz, 2.4, -70, 70, rz - 390, -100], [rx + 80, rz, 2.5, -70, 70, rz - 390, -100]] };
+  /* (E planta setas medianas en (−1250, 400) y (1500, 300): las cámaras de esta escena se quedan por detrás de ellas, nunca dentro) */
   huiCamSK(t, P, C);
   const items = (put_, D) => {
     const R = huiSkiSK(put_, t, xS, zS, { anim: an, t0, i, dir, y, expr, bufanda: conBuf, hombro: true, luz: huiLuzSK(D, xS, zS) });
