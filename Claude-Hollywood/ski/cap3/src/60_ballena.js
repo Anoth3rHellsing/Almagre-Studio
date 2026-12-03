@@ -888,7 +888,7 @@ function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = bal
   const P = balPlanoSK(t, [[S.A, 'geiser'], [S.bola1 - .5, 'bola1'], [S.carreta - .45, 'carreta'], [S.cartel - .3, 'cartel'], [S.ski - .4, 'ski'], [S.vieja_se_va, 'vieja'], [S.levanta, 'levanta'], [S.ganado - .1, 'ganado'],
     [S.amedias - .12, 'amedias'], [S.amedias_q - .12, 'amedias_q'], [S.rota, 'rota'], [S.abaco, 'abaco'], [S.cincuenta - .12, 'cincuenta'], [S.veinte - .12, 'veinte'], [S.diecisiete - .12, 'diecisiete'], [S.toque - .1, 'toque'],
     [S.leccion4 - .12, 'leccion4'], [S.cual - .12, 'cual'], [S.yaesta - .12, 'yaesta']]);
-  const altoG = 3600, xA = sx - 210, zA = sz + 40, xP = sx + 330, zP = sz + 60, xL = sx + 160, zL = sz - 90, xB = sx - 420, zB = sz + 110;
+  const altoG = 3600, xA = sx - 210, zA = sz + 40, xP = sx + 330, zP = sz + 60, xL = sx + 160, zL = sz - 90, xB = sx + 560, zB = sz + 240;
   /* SKI: cae de plancha, se levanta con Ganga más torcida que nunca, la alza; Aguijón le toca la mano */
   const cS = balCaidaSK(t, T.cae.ski, gx, gz, altoG); let an = 'reposo', t0 = 0, i, y = 0, dir = 1, expr, rot = 0, xS = sx, zS = sz;
   if (cS && cS.u < 1) { an = 'caida'; i = 1; xS = cS.x; zS = cS.z; y = cS.y; rot = cS.giro; expr = 'alarma'; }
@@ -978,7 +978,7 @@ function balQueTSK() { if (BAL_QUET_SK) return BAL_QUET_SK; const S = SKQUE, T =
 function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKQUE, T = balQueTSK(), Q = BAL_SK.OA, [px, pz] = Q.PIEDRA, [sx, sz] = Q.SKI, [cx, cz] = Q.CRUZ, [lx, lz] = Q.PLIEGO, [bx, bz] = Q.BRUSCA;
   const P = balPlanoSK(t, [[S.A, 'oasis'], [S.endereza - .15, 'endereza'], [S.cruz, 'mira'], [T.clava - .5, 'cruz'], [S.vender - .12, 'vender'], [S.no - .1, 'no'], [S.peor - .12, 'peor'], [S.mia - .12, 'mia'], [S.dobla, 'dobla'], [S.suspira, 'suspira']]);
   const C = {
-    oasis: [[300, 2000, .3, -120, 170, -1400, -110], [200, 1900, .34, -120, 170, -1400, -110]],
+    oasis: typeof DUN_ENC_SK !== 'undefined' && DUN_ENC_SK.oasis && DUN_ENC_SK.oasis.general ? [DUN_ENC_SK.oasis.general, [...DUN_ENC_SK.oasis.general.slice(0, 2), DUN_ENC_SK.oasis.general[2] * 1.08, ...DUN_ENC_SK.oasis.general.slice(3)]] : [[300, 2000, .3, -120, 170, -1400, -110], [200, 1900, .34, -120, 170, -1400, -110]],
     endereza: [[sx + 80, sz, 2.5, -70, 110, sz - 480, -80], [sx + 70, sz, 2.7, -70, 110, sz - 480, -80]],
     mira: [[sx + 40, sz, 5.4, -100, 10, sz - 250, -100], [sx + 40, sz, 5.8, -100, 10, sz - 250, -100]],
     cruz: [[cx - 22, cz, 9, -22, 140, cz - 240, -14], [cx - 18, cz, 9.6, -22, 140, cz - 240, -14]],
@@ -1026,7 +1026,7 @@ function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKQUE, T = balQ
    la cajita «Índice dcho.». Siguen cayendo: el capítulo 4, la ciudad hundida (farolas, peces con corbata haciendo cola en una ventanilla). */
 function balSalTSK() { const S = SKSAL; return { brilla: S.brilla + .1, clac: S.cierra + .12, para: S.cierra + .35, cae: S.cae, tunel: S.cae + .1, almacen: S.almacen, caja: S.caja, cae2: S.cae2, ciudad: S.ciudad }; }
 /* la balda del almacén (se pinta una vez): los frascos de SKI y el nuevo, «Mano dcha.»; detrás, otra balda con la cajita «Índice dcho.» */
-function balBaldaPintaSK() { if (BAL_X_SK.balda) return BAL_X_SK.balda; const w = 1800, h = 460, c = mk(w, h), g = c.getContext('2d');
+function balBaldaPintaSK() { if (BAL_X_SK.balda) return BAL_X_SK.balda; const w = 2120, h = 460, c = mk(w, h), g = c.getContext('2d');
   /* la balda de delante */
   g.fillStyle = 'rgb(84,58,38)'; g.fillRect(0, 380, w, 28); g.fillStyle = 'rgb(122,88,58)'; g.fillRect(0, 380, w, 5); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 408, w, 34);
   const etiqueta = (cx, ly, lw, fsz, txt, nuevo) => { const lh = fsz * 2.1; g.fillStyle = nuevo ? 'rgb(248,242,224)' : 'rgb(222,208,176)'; g.fillRect(cx - lw / 2, ly, lw, lh); g.strokeStyle = 'rgba(120,96,70,.6)'; g.lineWidth = 2; g.strokeRect(cx - lw / 2, ly, lw, lh);
@@ -1044,22 +1044,23 @@ function balBaldaPintaSK() { if (BAL_X_SK.balda) return BAL_X_SK.balda; const w 
   frasco(840, 110, 150, '170,150,110', 'Oreja dcha.', 22); frasco(970, 130, 210, '140,160,150', 'Riñón\n(otro)', 26);
   frasco(1130, 150, 170, '160,140,120', 'Muela\n(dos)', 26); frasco(1310, 120, 230, '150,120,150', 'Costilla 4', 24); frasco(1460, 200, 190, '170,170,130', 'Rodilla izq.', 30);
   /* LA CAJITA (en la balda, al fondo a la derecha: pequeña, de cartón, con su etiqueta; no se la mira) */
-  const bx = 1680, by = 380 - 64; g.fillStyle = 'rgba(20,14,10,.35)'; g.fillRect(bx - 50, 376, 104, 8); g.fillStyle = 'rgb(176,136,92)'; g.fillRect(bx - 52, by, 104, 64); g.fillStyle = 'rgb(206,166,116)'; g.fillRect(bx - 52, by, 104, 10); g.fillStyle = 'rgb(140,104,70)'; g.fillRect(bx + 40, by, 12, 64);
-  g.strokeStyle = 'rgba(70,50,34,.7)'; g.lineWidth = 2; g.strokeRect(bx - 52, by, 104, 64); etiqueta(bx - 6, by + 22, 84, 16, 'Índice dcho.', true);
+  const bx = 1720, by = 380 - 92; g.fillStyle = 'rgba(20,14,10,.35)'; g.fillRect(bx - 72, 376, 150, 8); g.fillStyle = 'rgb(176,136,92)'; g.fillRect(bx - 75, by, 150, 92); g.fillStyle = 'rgb(206,166,116)'; g.fillRect(bx - 75, by, 150, 12); g.fillStyle = 'rgb(140,104,70)'; g.fillRect(bx + 57, by, 18, 92);
+  g.strokeStyle = 'rgba(70,50,34,.7)'; g.lineWidth = 2; g.strokeRect(bx - 75, by, 150, 92); etiqueta(bx - 8, by + 30, 122, 24, 'Índice dcho.', true);
+  frasco(1840, 130, 190, '150,150,120', 'Tobillo izq.', 24); frasco(1996, 100, 140, '160,140,140', 'Uña\n(gorda)', 20);
   return (BAL_X_SK.balda = c); }
 function balInsertoAlmacenSK(t, S, T) { const F = balBaldaPintaSK(), u = balSegSK(t, T.almacen, T.cae2); fill('rgb(14,10,8)');
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   /* la penumbra cálida de baldas, desenfocada a mano (que sube: estamos cayendo) */
   for (let i = 0; i < 30; i++) { const x = hsh(i, 1) * W, y = ((hsh(i, 2) * H * 1.4 - u * H * .8) % (H * 1.4) + H * 1.4) % (H * 1.4) - H * .2, r = H * (.03 + hsh(i, 3) * .07); const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,${190 + hsh(i, 4) * 40 | 0},120,${.12 + .1 * hsh(i, 5)})`); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
   /* la balda pasa: se detiene casi en el frasco nuevo (lento) y luego sigue y pasa la cajita sin pararse; y todo sube despacio (caemos) */
-  const fw = W * 1.9, fh = fw * F.height / F.width, xN = 695 / 1800, xC = 1680 / 1800;
+  const fw = W * 1.9 * F.width / 1800, fh = fw * F.height / F.width, xN = 695 / F.width, xC = 1720 / F.width;
   /* la cajita pasa por el centro hacia u ≈ .74 (la marca caja + .25 s), sin frenar */
   const v = u < .8 ? lerp(.62, .5, sm(clamp(u / .55))) : lerp(.5, .1, sm((u - .8) / .2));
   const xf = u < .55 ? lerp(xN - .12, xN + .02, sm(u / .55)) : xN + .02 + (u - .55) * (xC - xN - .02) / .19 * (1 + .3 * Math.max(0, u - .74));
   const fx = W * .5 - fw * xf, fy = H * v - fh * .8;
   ctx.imageSmoothingEnabled = true; ctx.drawImage(F, fx, fy, fw, fh);
   /* el éter del frasco nuevo: remolinos y chispas violetas (función de t) */
-  const jx0 = fx + fw * 580 / 1800, jy0 = fy + fh * (380 - 290 * .82) / 460, jw = fw * 230 / 1800, jh = fh * 290 * .82 / 460;
+  const jx0 = fx + fw * 580 / F.width, jy0 = fy + fh * (380 - 290 * .82) / 460, jw = fw * 230 / F.width, jh = fh * 290 * .82 / 460;
   ctx.save(); ctx.beginPath(); ctx.rect(jx0, jy0, jw, jh); ctx.clip(); ctx.globalCompositeOperation = 'screen';
   for (let i = 0; i < 7; i++) { const cx = jx0 + jw * (.5 + .3 * Math.sin(t * .9 + i * 1.7)), cy = jy0 + jh * (.55 + .3 * Math.cos(t * .7 + i * 2.3)), r = jw * (.25 + .1 * Math.sin(t * 1.3 + i)), g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
     g.addColorStop(0, `rgba(${170 + 40 * Math.sin(i)},120,255,.38)`); g.addColorStop(1, 'rgba(120,60,200,0)'); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r); }
@@ -1087,7 +1088,7 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL, T = balS
   if (P.n === 'tunel' || P.n === 'tunel2') { balTunelSK(t, P.n === 'tunel' ? T.tunel : T.cae2); if (P.n === 'tunel2') fadeTo('rgb(120,90,200)', .5 * Math.sin(PI * balSegSK(t, S.cae2, S.ciudad))); balGrimrSK(); fadeTo('#fff', 1 - balSegSK(t, P.a, P.a + .25)); return; }
   if (P.n === 'ciudad') { const u = balSegSK(t, S.ciudad, S.END), f = balFnSK('ciudadHundidaSK');
     if (f) { const E = typeof DUN_ENC_SK !== 'undefined' && DUN_ENC_SK.ciudad, A = E && E.cae ? E.cae : [0, 3000, .32, -200, 160, -1400, -1500], B = E && E.general ? E.general : [0, 3000, .42, -300, 60, -900, -260];
-      camSet(balMezSK(cEnc(...A), cEnc(...B), sm(clamp(u * 1.6)))); fill('#04101c'); const D = f(put, t, {}) || {}; flush(); if (D.fin) D.fin(); else postFx(t, { tone: [200, 230, 255], vig: .8 }); }
+      const V = E && E.ventanilla ? E.ventanilla : B; camSet(u < .45 ? balMezSK(cEnc(...A), cEnc(...B), sm(u / .45)) : balMezSK(cEnc(...B), cEnc(...V), sm(clamp((u - .45) / .45)))); fill('#04101c'); const D = f(put, t, {}) || {}; flush(); if (D.fin) D.fin(); else postFx(t, { tone: [200, 230, 255], vig: .8 }); }
     else { balCiudadFbSK(t, u); postFx(t, { tone: [200, 230, 255], vig: .8 }); }
     POS.ski = H * .2; balGrimrSK(); fadeTo('rgb(200,240,255)', 1 - balSegSK(t, S.ciudad, S.ciudad + .5)); fadeTo('#000', balSegSK(t, S.END - .5, S.END)); return; }
   const C = {
@@ -1097,7 +1098,7 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL, T = balS
     peligro: [[sx + 20, sz, 7.0, -118, -40, sz - 200, -114], [sx + 20, sz, 7.6, -118, -40, sz - 200, -114]],
     playa: [[sx + 20, sz, 6.0, -112, -10, sz - 230, -108], [sx + 20, sz, 6.1, -112, -10, sz - 230, -108]] };
   balCamSK(t, P, C); balTiembleSK(t, [[T.clac, .12], [S.cae - .4, .5, .5]]);
-  const items = (put_, D) => { const luz = balLuzSK(D, sx, sz), borde = balBordeSK(1, 'der', [255, 196, 120]);
+  const items = (put_, D) => { const luz = { col: [150, 255, 190], a: .08 + .1 * balSegSK(t, S.brilla, S.cae), modo: 'screen' }, borde = balBordeSK(1, 'der', [255, 196, 120]);
     const ex = t < S.grimr ? 'alarma' : t < S.playa ? 'alarma' : 'sarcasmo';
     balSkiSK(put_, t, sx, sz, { anim: t < S.cierra ? 'reposo' : 'guardia', expr: ex, doblez: .12, mano: true, luz, borde });
     balMonSK(put_, t, 'pliego', lx, lz, { anim: t < T.clac ? 'reposo' : t < T.clac + .4 ? ['cerrar', 'cerrado'] : 'cerrado', t0: T.clac, dir: -1, luz, borde });
