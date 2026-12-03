@@ -517,7 +517,7 @@ function sonPimSK(E, at) { const M = SKPIM, X = SON_SK.SKPIM;
   at(X.gana, a => sonConBusSK('mus', () => { sonMetalesSK([50, 54, 57, 62], a, .8, 1.3, { sfz: true }); sonTubaSK(38, a, .7, 1.2); sonPlatoSK(a, .9, 2); sonTamborSK(a, 1); }));
   X.choques.forEach((t, k) => { at(t - .14, a => whoosh(a, .16, .5, 600, 2600)); at(t, a => sonEspadaSK(a, 1, k + 20, k % 2 ? .3 : -.3)); });
   at(X.brazo.t, a => { noiseHit(a, .05, { type: 'bandpass', f: 900, q: 1, vol: .15 }); thump(a, .4, 120); }); at(X.brazo.eter.t0, a => sonEterSK(a, X.brazo.eter.dur, .8, { corto: true }));
-  at(X.gana + .3, a => sonResbalaSK(a, .8)); at(X.ganaCae, a => sonResbalaSK(a, 1, true));
+  at(X.gana + .45, a => sonResbalaSK(a, .8)); at(X.ganaCae, a => sonResbalaSK(a, 1, true));
   at(X.saca[0], a => sonHierroSK(a, X.saca[1] - X.saca[0])); at(X.saca[1], a => { thump(a, 1, 70); noiseHit(a, .3, { type: 'lowpass', f: 1500, vol: .08 }); });
   sonTocaSK(E, { ver: 'intima', t0: X.intimo.t0, compas: X.intimo.compas, forma: [['I', 0, 8]], hasta: M.inventario2 + .3 });
   X.pimCorre.forEach((t, k) => at(t, a => sonPasoNieveSK(a, .45 * (1 - k / X.pimCorre.length), { s: k + 70, pan: .5 * k / X.pimCorre.length }))); }
