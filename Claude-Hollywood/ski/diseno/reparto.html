@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>SKI · el reparto</title>
+<style>
+  html,body{margin:0;background:#d8d3c8;color:#2a2420;font:13px/1.3 system-ui,sans-serif}
+  canvas{display:block;image-rendering:pixelated}
+</style></head><body>
+<canvas id="hoja"></canvas>
+<script src="../../personajes/src/elenco.js"></script>
+<script src="../src/ski.js"></script>
+<script>const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };</script>
+<script src="../src/10_reparto.js"></script>
+<script>
+/* =====================================================================
+   SKI · HOJA DEL REPARTO (agente K). Sin el motor: cada cuadro de ELENCO se pinta con su paleta, a escala entera,
+   con el suelo de cada ficha en la misma línea. Arriba, todos junto a SKI a la misma escala (×4); debajo, las poses (×3).
+   ?s=N cambia la escala de la fila de arriba. La guarda pruebas: ski/diseno/hoja-reparto.png.
+   ===================================================================== */
+const Q = new URLSearchParams(location.search), S1 = +(Q.get('s') || 4), S2 = 3;
+function lienzo(id, f) { const E = ELENCO[id], g = E.frame(f), h = g.length, w = g[0].length, c = mk(w, h), x = c.getContext('2d'), im = x.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const col = E.pal[g[y][i]]; if (!col) continue; const k = (y * w + i) * 4; im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = col[3] ?? 255; }
+  x.putImageData(im, 0, 0); return { c, E, suelo: E.suelo ?? h - 1, foot: E.foot ?? w / 2 }; }
+const W = 2400, cv = document.getElementById('hoja'); cv.width = W; cv.height = 10000; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+let Y = 20;
+function titulo(t, s) { g.fillStyle = '#2a2420'; g.font = 'bold 22px system-ui'; g.fillText(t, 20, Y + 20); if (s) { g.font = '14px system-ui'; g.fillStyle = '#5a5048'; g.fillText(s, 20, Y + 40); } Y += s ? 52 : 32; }
+/* una fila: piezas [id, f, rótulo] alineadas al suelo; devuelve el alto */
+function fila(piezas, s, fondo, sep = 24) {
+  const L = piezas.map(([id, f, r]) => ({ ...lienzo(id, f), r }));
+  const arriba = Math.max(...L.map(p => p.suelo + 1)), abajo = Math.max(...L.map(p => p.c.height - 1 - p.suelo)), h = (arriba + abajo) * s + 40;
+  let x = 30; if (fondo) { g.fillStyle = fondo; g.fillRect(20, Y, W - 40, h); }
+  const base = Y + 10 + arriba * s;
+  for (const p of L) { const bb = caja(p); const w = (bb[1] - bb[0] + 1) * s; const x0 = x - bb[0] * s;
+    g.drawImage(p.c, x0, base - (p.suelo + 1) * s, p.c.width * s, p.c.height * s);
+    g.fillStyle = fondo ? '#d8d0c4' : '#5a5048'; g.font = '12px system-ui'; g.fillText(p.r || '', x, base + 22); x += Math.max(w, 60) + sep; if (x > W - 120) break; }
+  g.strokeStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.moveTo(20, base + .5); g.lineTo(W - 20, base + .5); g.stroke();
+  Y += h + 14; }
+function caja(p) { const d = p.c.getContext('2d').getImageData(0, 0, p.c.width, p.c.height).data; let x0 = 1e9, x1 = -1; for (let y = 0; y < p.c.height; y++) for (let x = 0; x < p.c.width; x++) if (d[(y * p.c.width + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } return [x0, x1]; }
+const A = id => REP_ANIM_SK[id];
+titulo('SKI y el reparto de Hvítmark · a la misma escala (×' + S1 + ')', 'Las desventuras de SKI, cap. 1 · pixel art a 2,6 cm por píxel, contorno K por capa, luz de luna desde arriba a la izquierda');
+fila([['ski', { vista: 'tres4', anim: 'reposo', i: 0, casco: 1 }, 'SKI (con casco)'], ['ski', { vista: 'tres4', anim: 'reposo', i: 0, parches: 'pecho' }, 'SKI (máscara)'], ['brann', {}, 'Brann'], ['ogro', {}, 'el ogro'],
+  ['trasgo1', {}, 'trasgo 1'], ['trasgo2', {}, 'trasgo 2'], ['trasgo3', {}, 'trasgo 3'], ['pim', { anim: 'reposo', i: 1 }, 'Pim'], ['escarchero', {}, 'Escarchero'], ['brusca', {}, 'Brusca'], ['grimr', {}, 'Grímr']], S1, '#2b3044', 30);
+const poses = (id, nombre, lista) => { titulo(nombre); for (const anim of lista) fila(A(id)[anim].map((_, i) => [id, { anim, i }, anim + ' ' + (i + 1)]), S2); };
+poses('brann', 'Brann · reposo, andar, apunta en el cuaderno, señala, mira atrás', ['reposo', 'andar', 'apunta', 'senala', 'mira']);
+poses('ogro', 'El ogro de la olla · reposo, andar, ¡hurra!', ['reposo', 'andar', 'hurra']);
+titulo('Los trasgos de la Compañía Gris · reposo, andar, ¡hurra!, arrastrar el carro');
+for (const id of ['trasgo1', 'trasgo2', 'trasgo3']) fila(['reposo', 'hurra', 'arrastra'].flatMap(a => A(id)[a].map((_, i) => [id, { anim: a, i }, a + ' ' + (i + 1)])), S2);
+fila(A('trasgo1').andar.map((_, i) => ['trasgo1', { anim: 'andar', i }, 'andar ' + (i + 1)]), S2);
+poses('pim', 'Pim · reposo (tiembla), andar, correr, atrapado, ¡hurra!, mira atrás', ['reposo', 'correr', 'atrapado', 'hurra', 'mira']);
+poses('escarchero', 'El Escarchero · reposo, andar, atacar, resbalar, caer', ['reposo', 'andar', 'atacar', 'resbalar', 'caer']);
+poses('brusca', 'Brusca · masticar, mirar a cámara, andar', ['reposo', 'mirar', 'andar']);
+titulo('Expresiones y retratos de los bocadillos');
+fila([...Object.keys(REP_OJOS_BRANN_SK).map(e => ['brann', { expr: e }, e])], S2);
+fila([...Object.keys(REP_OJOS_TRASGO_SK).map(e => ['trasgo1', { expr: e }, e]), ...['neutro', 'contento', 'sorpresa', 'serio'].map(e => ['ogro', { expr: e }, 'ogro ' + e])], S2);
+titulo('SKI con casco · la visera bajada y los dos puntos (blancos o ámbar)');
+fila([...['neutro', 'alarma', 'sarcasmo', 'risa', 'dolor', 'parpadeo'].map(e => ['ski', { vista: 'tres4', expr: e, casco: 1 }, e]), ['ski', { vista: 'tres4', casco: 1, ojosCasco: 'ambar' }, 'ámbar'], ['ski', { vista: 'tres4', casco: 'suelto' }, 'sin casco'],
+  ['ski', { vista: 'tres4', anim: 'correr', i: 1, casco: 1 }, 'correr'], ['ski', { vista: 'tres4', anim: 'tajo', i: 1, casco: 1, sinEspada: 1 }, 'sin espada'], ['ski', { vista: 'tres4', anim: 'caida', i: 3, casco: 1 }, 'caída'], ['ski', { vista: 'tres4', anim: 'arrastrarse', i: 2, casco: 1 }, 'arrastrarse'], ['cascoSK', { giro: .8 }, 'casco suelto'], ['espadaSK', { ang: .3 }, 'espada clavada']], S2);
+titulo('El carro de la paga');
+fila([['carroSK', {}, 'carro'], ['carroSK', { giro: .4, abierto: 1 }, 'cofre abierto'], ['trasgo1', { anim: 'arrastra', i: 2 }, ''], ['trasgo3', { anim: 'arrastra', i: 6 }, '']], S2);
+document.title = 'listo'; window.__alto = Y;
+</script></body></html>
