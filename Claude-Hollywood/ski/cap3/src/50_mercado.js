@@ -463,7 +463,7 @@ function merGolpeSK(t, G) { const [t0, tipo, x, y, z, txt, f] = G, a = t - t0; i
       ctx.fillStyle = tipo === 'arena' ? (i % 3 ? '#f2c886' : '#fff0cc') : tipo === 'madera' ? (i % 2 ? '#a0703c' : '#e8c890') : tipo === 'papel' ? (i % 2 ? '#f4ead0' : '#c8b890') : tipo === 'gota' ? (i % 2 ? '#bfe6ff' : '#ffffff') : tipo === 'cactus' ? (i % 2 ? '#8ccf6e' : '#f4f0d0') : (i % 2 ? '#fff6c0' : '#ffffff');
       ctx.globalAlpha = clamp(1 - a / .8); ctx.fillRect(Math.round(q[0] / cell) * cell, Math.round(q[1] / cell) * cell, cell, cell); } ctx.restore(); }
   ctx.restore(); T0();
-  merOnoSK(txt, t, t0 + .02, x, y + 34, z, { col: MER_GOLPE_COL_SK[tipo], k: .9 + f * .6, rot: (hsh(t0, 2) - .5) * .4, dur: .55 + .35 * f, a: G[7] ?? 1 }); }
+  merOnoSK(txt, t, t0 + .02, x, y + (G[8] ?? 34), z, { col: MER_GOLPE_COL_SK[tipo], k: .9 + f * .6, rot: (hsh(t0, 2) - .5) * .4, dur: .55 + .35 * f, a: G[7] ?? 1 }); }
 /* el polvo de arena que se queda flotando (una nube que se abre y cae): t0, x, z, o.r, o.n */
 function merPolvoSK(put_, t, t0, x, z, o = {}) { const a = t - t0, dur = o.dur ?? 1.6; if (a < 0 || a > dur) return; put_(z - 2, () => { if (z - CAM.z < 20) return; const s = PS(z), n = o.n ?? 14, r = o.r ?? 120;
   for (let i = 0; i < n; i++) { const an = (hsh(i, 11 + t0) - .5) * PI * .9 - PI / 2, d = r * (.3 + .7 * hsh(i, 12)) * (1 - Math.exp(-a * 3)), p = PJ(x + Math.sin(an) * d * 1.4, -(30 + Math.abs(Math.cos(an)) * d * .6 - a * 18), z + (hsh(i, 13) - .5) * 40), rr = (20 + 30 * hsh(i, 14)) * s * (.6 + a * .6);
@@ -549,7 +549,7 @@ function sceneDunasSK(t) { merDunaE1SK(); const S = SKDUN, D = MER_DUNA_SK, [xp,
   const KAL = D.E1 ? dunAletaClavesSK({ aleta: S.aleta, espada: D.ESP }, 'ladera') : null, AE = KAL ? dunAletaSK(KAL, t, 'ladera') : null,
     AL = KAL ? (AE ? [AE.x, AE.z] : null) : merAletaDunaSK(t), alAs = AE ? AE.k : AL ? merTSK(t, S.aleta, S.aleta + 1) * (1 - merTSK(t, S.vaina - .4, S.vaina + .4)) : 0;
   /* los golpes */
-  const GOL = [[S.cae, 'arena', D.SKI0[0], hC, D.SKI0[1] - 20, '¡PUMF!', 1], [tCl, 'arena', xs, 4, zs - 6, '¡CHAS!', .6], [tB, 'arena', xb, 4, zb - 6, 'puf.', .25, .9], [tP, 'madera', xl, 30, zl - 6, '¡TONC!', .5], [tP + .55, 'arena', xl, 4, zl - 6, 'toc.', .2, .9]];
+  const GOL = [[S.cae, 'arena', D.SKI0[0], hC, D.SKI0[1] - 20, '¡PUMF!', 1], [tCl, 'arena', xs, 4, zs - 6, '¡CHAS!', .6, 1, 150], [tB, 'arena', xb, 4, zb - 6, 'puf.', .25, .9], [tP, 'madera', xl, 30, zl - 6, '¡TONC!', .5], [tP + .55, 'arena', xl, 4, zl - 6, 'toc.', .2, .9]];
   /* --- los planos --- */
   const C = {
     cielo: tt => { const u = eio(merTSK(tt, S.cielo, S.cae - .35)); return merMezclaSK(cEnc(D.SKI0[0] + 300, D.ZC, .34, -2200, 0, -2500, -300), cEnc(D.SKI0[0] + 500, D.ZC, .42, -520, 150, -2500, -300), u); },

@@ -418,7 +418,7 @@ function sonVarSK(E, at) { const V = SKVAR, X = SON_SK.SKVAR;
   if (X.nic != null) at(X.nic, a => sonEspadaSK(a, .2, 33));
   if (X.trato != null) at(X.trato, a => { cloth(a, .25, .5); sonCrotalosSK(a + .1, .3, { corto: true }); });
   at(X.ganga, a => { sonResuelloSK(a, 1); sonDoblaSK(a + .7, .35, 5); });
-  at(X.esesta, a => { sonCrotalosSK(a, .6, { corto: true, dest: sonBusSK('sfx') }); sonDarbukaSK(a + .15, .7, 'sak', sonBusSK('sfx')); });
+  at(X.esesta, a => sonDarbukaSK(a + .2, .7, 'sak', sonBusSK('sfx')));   /* la campanilla de feria la pone el bocadillo de Tenazas al acabar (timbre «carton»): aquí solo el golpe seco, después */
   X.bolsillos.forEach(t => at(t, a => cloth(a, .4, .7))); at(X.arenilla, a => sonArenillaSK(a, 1, .7));
   sonTocaSK(E, { tema: TEMA_TENAZAS_SK, ver: 'feria', t0: X.siempre, compas: .85, forma: [['A', 6, 2]], hasta: SKPAT.calavera }); }
 /* 3 · LA PATRONA: la calavera por fuera (el aire en las cuencas, el bordón y el oud grave), los pasos huecos en el hueso, EL TABLÓN (cuerdas que rozan, la
@@ -454,7 +454,7 @@ function sonGanSK(E, at) { const G = SKGAN, X = SON_SK.SKGAN;
   at(a0 + .4, a => { sonRuidoSK(a, du - .4, { type: 'bandpass', f: 600, f2: 900, q: .6, vol: .02, vol2: .06, atk: 1, rel: .5, dest: sonBusSK('sfx') }); sonCrotalosSK(a + du * .6, .5, { dest: sonBusSK('sfx') }); });
   at(X.dobla, a => { sonDoblaSK(a, 1); sonMetalesSK([45], a + .25, 1.1, .9, { smear: -5, brillo: 1500, dest: sonBusSK('sfx') }); });
   at(X.recibo, a => paperFlip(a, .8)); at(X.come[0], a => sonComePapelSK(a, Math.max(.8, X.come[1] - X.come[0]), 1));
-  at(X.tenia, a => sonTachanSK(a, .9, [55, 58])); if (X.nam != null) at(X.nam, a => sonMasticaSK(a, 1, 80)); }
+  at(X.tenia + .35, a => sonTachanSK(a, .9, [55, 58]));   /* tras la campanilla del bocadillo */ if (X.nam != null) at(X.nam, a => sonMasticaSK(a, 1, 80)); }
 /* 5 · ENTRENAR A GOLPES: LA CARAVANA al sol bajo (el tema del desierto, B, con cuerdas y crótalos; las bolas que ruedan), la noche (la hoguera, los grillos y el
    oud solo), las lecciones en seco y EL MONTAJE: EL TEMA DE SKI BARATO, tramo a tramo (cada corte, más afinado: sonAfinaSK), el cactus y sus púas, la pinza
    que quita la espada (vuela y se clava; uno… dos), Pliego de rival (la tapa y la parada, a tiempo), Brusca mastica (solo la lata), el arrastre, EL TAMBOR
@@ -562,7 +562,7 @@ function sonMedSK(E, at) { const M = SKMED, X = SON_SK.SKMED;
   sonPatronaOstSK(at, X.ostinato[0], X.ostinato[1], .9);
   at(X.toque, a => { sonPinzaSK(a, 1); sonEspadaSK(a + .01, .3, 99); });
   at(X.asiente, a => sonTamborAguijonSK(a, 1));
-  at(X.cierre, a => sonConBusSK('sala', () => { [[67, 0, .5], [66, .5, .25], [63, .75, .5], [66, 1.25, .25], [62, 1.5, 1.6]].forEach(([n, dt, du]) => sonOudSK(n, a + dt, du + .3, .8, { trem: du > 1 ? 10 : 0 })); sonDarbukaSK(a, .4, 'dum'); sonDarbukaSK(a + 1.5, .5, 'dum'); sonCrotalosSK(a + 1.5, .4); sonBordonSK([38, 45], a, 2, .5, { atk: .3, rel: .8 }); })); }
+  at(X.cierre, a => sonConBusSK('sala', () => { [[67, 0, .5], [66, .5, .25], [63, .75, .5], [66, 1.25, .25], [62, 1.5, 1.6]].forEach(([n, dt, du]) => sonOudSK(n, a + dt, du + .3, .8, { trem: du > 1 ? 10 : 0 })); sonDarbukaSK(a + 1.5, .5, 'dum');   /* el primer golpe es el tambor del bocadillo de Aguijón */ sonCrotalosSK(a + 1.5, .4); sonBordonSK([38, 45], a, 2, .5, { atk: .3, rel: .8 }); })); }
 /* 9 · LO QUE QUEDA: el oasis al atardecer (el tema de SKI en la armonía íntima: silbido, oud en arpegio y cuerdas; sin melodía bajo las voces), enderezar
    sobre la piedra (toques con cuidado), la empuñadura en la arena, la hoja que se dobla otra vez, el suspiro y dos toques */
 function sonQueSK(E, at) { const Q = SKQUE, X = SON_SK.SKQUE;
@@ -604,7 +604,7 @@ const MEZCLA3_SK = { vol: 3.0, voz: 1.5,
   racha: ['viento', 'arena', 'aullido'],
   agache: { def: .3, cielo: .25, dunas: .25, mercado: .22, puesto: .25, oficina: .35, noche: .4, barriga: .3, oasis: .3, almacen: .2, grimr: .16, sfx: .6, amb: .55, piedra: .45 },
   trim: { SKINT: .92, SKDUN: 1.5, SKVAR: 1.3, SKPAT: 1.8, SKGAN: 1.6, SKENT: 1.4, SKVIE: 1.1, SKDEN: 1.6, SKMED: 1.4, SKQUE: 2.2, SKSAL: 1.5, SKFIN: 1 },
-  post: {},
+  post: { SKVAR: 1.12, SKPAT: 1.2, SKENT: 1.12, SKMED: .7 },
   lp: t => t >= SKSAL.ciudad && t < SKSAL.END ? 1100 : 20000 };
 function filmAudioInitSK() { const ac = AU.ac; sonMasterSK(MEZCLA3_SK);
   /* LOS LECHOS: el viento y la arena, lo hondo (debajo de la duna, la barriga), la sala (la oficina, el almacén), el aire en las cuencas de la calavera,
