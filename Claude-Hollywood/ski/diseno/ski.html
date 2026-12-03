@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>SKI · sprite y animaciones</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --fondo: #ddd8ce; --tinta: #2a2420; --suave: #5a5048; }
+  html, body { margin: 0; background: var(--fondo); color: var(--tinta); font: 14px/1.35 system-ui, sans-serif; }
+  header { padding: 16px 16px 4px; } h1 { margin: 0; font-size: 22px; } p { margin: 4px 0; color: var(--suave); }
+  .barra { padding: 4px 16px 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; padding: 4px 10px; border: 1px solid #a89f92; background: #ece8e0; border-radius: 4px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #2a2420; color: #fff; }
+  canvas { display: block; image-rendering: pixelated; max-width: 100%; }
+  #vista { margin: 0 16px 16px; }
+</style></head><body>
+<header><h1>SKI · sprite limpio y animaciones</h1><p>Cada animación en bucle, a ×4. Pixel limpio del dibujo, contorno K, sin suavizado.</p></header>
+<div class="barra"><button id="bF" aria-pressed="true">bosque de luna</button><button id="bN" aria-pressed="false">fondo neutro</button></div>
+<canvas id="vista"></canvas>
+<canvas id="hoja" style="display:none"></canvas>
+<img id="crudo" src="ski-pixelizado-60.png" alt="" style="display:none">
+<script src="../src/ski.js"></script>
+<script>
+/* Ramiro Lagos (copia de elenco.js) para la escala */
+const RAMIRO = { pal: { K: [30, 24, 28], G: [44, 118, 76], g: [30, 82, 56], T: [255, 255, 255], Y: [236, 196, 60], W: [244, 244, 240], B: [130, 72, 52], S: [184, 184, 178], s: [112, 112, 118] },
+  grid: ['........KKKK......', '.......KGGGgK.....', '......KGGTKGgK....', '......KGGGGGgKYYK.', '......KgGGGGgKYYYK', '.......KWWWWKKKKK.', '..KK...KBBBBBK....', '.KssK.KBBBBBBBK...',
+    'KsssSKSSSSSSSBBK..', 'KssSSSSSSSSSSSBK..', '.KSSSSSSSSSSSSK...', '..KKSSSSSSSSKK....', '....KKKKKKKKK.....'].map(r => r.split('')) };
+function paint(ctx, g, pal, x0, y0, s) { for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) { const c = g[y][x]; if (c === '.') continue;
+  const p = pal[c] || [255, 0, 255]; ctx.fillStyle = `rgb(${p[0]},${p[1]},${p[2]})`; ctx.fillRect(x0 + x * s, y0 + y * s, s, s); } }
+const FOOT = SKI.OY + 61;   // fila de los pies dentro de la cuadrícula
+/* pinta un cuadro de SKI con los pies en (cx, base) */
+function ski(ctx, g, cx, base, s) { paint(ctx, g, SKI.pal, Math.round(cx - (SKI.OX + 22.5) * s), base - (FOOT + 1) * s, s); }
+function forest(ctx, x0, y0, w, h, s, seed = 1) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  const W = Math.ceil(w / s), H = Math.ceil(h / s); let r = seed * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  for (let y = 0; y < H; y++) { const k = y / H; ctx.fillStyle = `rgb(${Math.round(30 + 40 * k)},${Math.round(34 + 46 * k)},${Math.round(62 + 52 * k)})`; ctx.fillRect(x0, y0 + y * s, w, s); }
+  const mx = Math.round(W * 0.72), my = Math.round(H * 0.2), mr = Math.max(4, Math.round(Math.min(W, H) * 0.14));
+  for (let y = -mr - 6; y <= mr + 6; y++) for (let x = -mr - 6; x <= mr + 6; x++) { const d = Math.hypot(x, y);
+    if (d <= mr) ctx.fillStyle = d > mr - 1.5 ? '#cfd8e6' : '#e8ecf2'; else if (d <= mr + 5 && (x + y) % 2 === 0) ctx.fillStyle = 'rgba(160,180,220,0.18)'; else continue;
+    ctx.fillRect(x0 + (mx + x) * s, y0 + (my + y) * s, s, s); }
+  const trees = []; for (let i = 0; i < 8; i++) trees.push({ x: Math.floor(rnd() * W), w: 2 + Math.floor(rnd() * 4), far: rnd() < 0.55 });
+  for (const t of trees.sort((a, b) => b.far - a.far)) { ctx.fillStyle = t.far ? '#4a5478' : '#232840'; ctx.fillRect(x0 + t.x * s, y0, t.w * s, h);
+    for (let b = 0; b < 3; b++) { const by = Math.floor(rnd() * H * 0.6), dir = rnd() < 0.5 ? -1 : 1, len = 3 + Math.floor(rnd() * 6);
+      for (let k = 0; k < len; k++) ctx.fillRect(x0 + (t.x + (dir > 0 ? t.w : -1) + dir * k) * s, y0 + (by - Math.floor(k / 2)) * s, s, s); } }
+  const gy = H - 5; ctx.fillStyle = '#2a3050'; ctx.fillRect(x0, y0 + gy * s, w, h - gy * s);
+  ctx.fillStyle = '#3a4468'; for (let x = 0; x < W; x++) if ((x * 7 + 3) % 5 < 2) ctx.fillRect(x0 + x * s, y0 + gy * s, s, s);
+  ctx.restore(); return y0 + gy * s;
+}
+const NOMBRES = { reposo: 'reposo · la capa respira (4)', andar: 'andar (6)', tajo: 'tajo: carga · corte · sigue · recupera · vuelve (5)', guardia: 'guardia: para · aguanta el golpe (2)',
+  golpe: 'recibe un golpe: impacto · encoge · se rehace · «ay» (4)', huida: 'huida cómica (4)', eter: 'el éter: corte · herida · brota · cubre · brilla · se alisa · costura (8)' };
+const CORTOS = { reposo: 'reposo (4)', andar: 'andar (6)', tajo: 'tajo (5)', guardia: 'guardia (2)', golpe: 'recibe un golpe (4)', huida: 'huida cómica (4)', eter: 'el éter cura una herida (8)' };
+const ORDEN = ['reposo', 'andar', 'tajo', 'guardia', 'golpe', 'huida', 'eter'];
+const CACHE = {}; const fr = (k, i) => (CACHE[k + i] = CACHE[k + i] || SKI.frame(SKI.ANIM[k][i]));
+let fondo = 'bosque';
+document.getElementById('bF').onclick = () => { fondo = 'bosque'; bF.setAttribute('aria-pressed', 'true'); bN.setAttribute('aria-pressed', 'false'); };
+document.getElementById('bN').onclick = () => { fondo = 'neutro'; bN.setAttribute('aria-pressed', 'true'); bF.setAttribute('aria-pressed', 'false'); };
+
+/* ---------- vista animada */
+function vista(t) {
+  const s = 4, cw = 70 * s, ch = 76 * s, cols = Math.max(1, Math.min(4, Math.floor((window.innerWidth - 32) / (cw + 12)))), filas = Math.ceil((ORDEN.length + 1) / cols);
+  const cv = document.getElementById('vista'); cv.width = cols * (cw + 12); cv.height = filas * (ch + 28); const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  [...ORDEN, 'ojos'].forEach((k, i) => { const x = (i % cols) * (cw + 12), y = Math.floor(i / cols) * (ch + 28) + 20;
+    ctx.fillStyle = '#5a5048'; ctx.font = 'bold 12px system-ui'; ctx.fillText(k === 'ojos' ? 'ojos (expresiones)' : CORTOS[k], x, y - 6);
+    let base = y + ch - 12; if (fondo === 'bosque') base = forest(ctx, x, y, cw, ch, s, i + 3); else { ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y, cw, ch); }
+    if (k === 'ojos') { const e = SKI.OJOS.filter(n => n !== 'dolor' && n !== 'brillo'), n = e[Math.floor(t / 0.8) % e.length];
+      ski(ctx, CACHE['o' + n] = CACHE['o' + n] || SKI.frame({ ojos: n }), x + cw / 2, base, s); ctx.fillStyle = '#fff'; ctx.fillText(n, x + 6, y + 16); return; }
+    const A = SKI.ANIM[k], j = Math.floor(t / SKI.ANIM_T[k]) % A.length; ski(ctx, fr(k, j), x + cw / 2, base, s);
+    ctx.fillStyle = fondo === 'bosque' ? '#fff' : '#2a2420'; ctx.font = '11px system-ui'; ctx.fillText((j + 1) + '/' + A.length, x + 6, y + 16); });
+}
+
+/* ---------- hoja estática (para exportar): ?hoja=1 */
+function hoja() {
+  const cv = document.getElementById('hoja'); cv.style.display = 'block'; document.getElementById('vista').style.display = 'none';
+  const W = 1900, s6 = 6, s4 = 4, H = 3200; cv.width = W; cv.height = H; const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#ddd8ce'; ctx.fillRect(0, 0, W, H);
+  const T = (txt, x, y, f = 'bold 13px system-ui', c = '#5a5048') => { ctx.font = f; ctx.fillStyle = c; ctx.fillText(txt, x, y); };
+  T('SKI · del dibujo al sprite', 20, 38, 'bold 28px system-ui', '#2a2420');
+  T('dibujo original · pixelado en crudo (60 px) · sprite limpio, todo a ×6 · el sprite en el bosque de luna · ×1 y ×2 con Ramiro Lagos', 20, 62, '14px system-ui');
+  /* fila 1: original | crudo | limpio | bosque | ×1 ×2 */
+  const y1 = 80, h1 = 66 * s6, cw1 = 44 * s6;
+  ctx.fillStyle = '#cdc7bb'; [0, 1, 2].forEach(i => ctx.fillRect(20 + i * (cw1 + 14), y1 + 20, cw1, h1));
+  T('dibujo original', 20, y1 + 14); T('pixelado en crudo (35×62)', 20 + cw1 + 14, y1 + 14); T('sprite limpio (×6)', 20 + 2 * (cw1 + 14), y1 + 14);
+  const img = document.getElementById('crudo'); ctx.drawImage(img, 20 + cw1 + 14 + (cw1 - img.width * s6) / 2, y1 + 20 + h1 - 12 - img.height * s6, img.width * s6, img.height * s6);
+  const g0 = SKI.frame(); ski(ctx, g0, 20 + 2 * (cw1 + 14) + cw1 / 2, y1 + 20 + h1 - 12, s6);
+  const xb = 20 + 3 * (cw1 + 14); T('bosque de luna', xb, y1 + 14); const gb = forest(ctx, xb, y1 + 20, cw1 + 60, h1, s6, 4); ski(ctx, g0, xb + (cw1 + 60) / 2, gb + 2 * s6, s6);
+  const xs = xb + cw1 + 74; T('×1 · ×2 con Ramiro', xs, y1 + 14); ctx.fillStyle = '#cdc7bb'; ctx.fillRect(xs, y1 + 20, W - xs - 20, h1);
+  const bs = y1 + 20 + h1 - 20; ski(ctx, g0, xs + 40, bs, 1); paint(ctx, RAMIRO.grid, RAMIRO.pal, xs + 70, bs - 13, 1);
+  ski(ctx, g0, xs + 160, bs, 2); paint(ctx, RAMIRO.grid, RAMIRO.pal, xs + 215, bs - 26, 2);
+  T('×1', xs + 10, bs + 16, '12px system-ui'); T('×2', xs + 140, bs + 16, '12px system-ui');
+  /* tiras */
+  let y = y1 + 20 + h1 + 40; const cw = 50 * s4, ch = 70 * s4;
+  for (const k of ORDEN) { const A = SKI.ANIM[k]; T(NOMBRES[k], 20, y, 'bold 15px system-ui', '#2a2420');
+    A.forEach((o, i) => { const x = 20 + i * (cw + 8); ctx.fillStyle = i % 2 ? '#d3cdc2' : '#cdc7bb'; ctx.fillRect(x, y + 8, cw, ch);
+      ski(ctx, fr(k, i), x + cw / 2, y + 8 + ch - 8, s4); T(String(i + 1), x + 4, y + 22, '11px system-ui'); });
+    if (k === 'eter') { y += ch + 30; T('el brazo de cerca (×10)', 20, y, 'bold 13px system-ui');
+      A.forEach((o, i) => { const g = fr(k, i), z = 10, gx = 20 + i * (14 * z + 8), gy = y + 8;
+        ctx.fillStyle = '#cdc7bb'; ctx.fillRect(gx, gy, 14 * z, 14 * z);
+        const crop = g.slice(SKI.OY + 25, SKI.OY + 39).map(r => r.slice(SKI.OX + 26, SKI.OX + 40)); paint(ctx, crop, SKI.pal, gx, gy, z); T(String(i + 1), gx + 4, gy + 14, '11px system-ui', '#2a2420'); });
+      y += 14 * 10 - ch + 10; }
+    y += ch + 40; }
+  /* expresiones */
+  T('expresiones (solo con los ojos de la máscara)', 20, y, 'bold 15px system-ui', '#2a2420');
+  SKI.OJOS.forEach((n, i) => { const g = SKI.frame({ ojos: n }), z = 8, crop = g.slice(SKI.OY + 1, SKI.OY + 22).map(r => r.slice(SKI.OX + 11, SKI.OX + 35)), x = 20 + i * (24 * z + 12);
+    ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y + 8, 24 * z, 21 * z); paint(ctx, crop, SKI.pal, x, y + 8, z); T(n, x + 4, y + 8 + 21 * z + 16, '12px system-ui'); });
+  window.__altoHoja = y + 8 + 21 * 8 + 30;
+}
+const Q = new URLSearchParams(location.search);
+function bucle(ts) { vista(ts / 1000); requestAnimationFrame(bucle); }
+window.addEventListener('load', () => { if (Q.has('hoja')) hoja(); else requestAnimationFrame(bucle); window.__ready = true; });
+</script></body></html>
