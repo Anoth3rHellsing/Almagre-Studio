@@ -334,7 +334,7 @@ const SON_SK = (() => { const A = SKATE, L = SKALD, M = SKMAY, T = SKTRO, N = SK
     SKNOC: { encienden: [0, .45, .85, 1.2, 1.5, 1.78, 2.03, 2.25].map((x, i) => [de(dN, 'encienden', N.encienden) + x, [74, 76, 79, 81, 83, 86, 88, 91][i]]),
       nocturna: { t0: N.encienden + 2.8, compas: (N.bajan - N.encienden - 2.8) / 16 }, brusca: N.brusca, levanta: de(dN, 'levanta', N.vamos + .6),
       salta: de(dN, 'salta', N.bajan + .2), aterriza: de(dN, 'aterriza', N.bajan + 1.25), bruscaAterriza: de(dN, 'bruscaAterriza', N.bajan + 1.6) },
-    SKSOT: { puerta: de(dS, 'puerta', S.sotano - .4), cuela: [S.cuela, S.sotano], trampilla: de(dS, 'trampilla', S.sotano - .2), escalera: de(dS, 'escalera', [S.sotano + .3, S.sotano + 2.6]),
+    SKSOT: { puerta: de(dS, 'puerta', S.sotano - .4), cuela: [S.cuela, S.sotano], trampilla: de(dS, 'trampilla', S.sotano - .2), escalera: de(dS, 'escalera', [S.sotano + .3, S.sotano + 2.6]), peldanos: de(dS, 'peldanos', null), peldanosBrusca: de(dS, 'peldanosBrusca', null),
       cadena: cada(S.pliego + .3, S.clausula, 1.1), pluma: [S.pliego, S.clausula - .2], cena: S.cenaE + .05,
       preciosa: S.preciosaE + .05, come: de(dS, 'come', S.come), nam: de(dS, 'nam', S.come + .5), margenes: { t0: S.margenes, compas: (S.salir - S.margenes) / 5 }, alivio: S.loquequieras,
       tajo: de(dS, 'tajo', S.cadena - .27), golpe: de(dS, 'cadenaGolpe', S.cadena), parones: de(dS, 'parones', [[S.cadena, .22]]), vibra: de(dS, 'vibra', S.cadena + .22), eslabon: de(dS, 'cadenaRota', S.cadena + 1.8) },
@@ -432,7 +432,10 @@ function sonNocSK(E, at) { const N = SKNOC, X = SON_SK.SKNOC;
 function sonSotSK(E, at) { const S = SKSOT, X = SON_SK.SKSOT;
   { const [a0, a1] = X.cuela, B = (a1 - a0) / 4; for (let k = 0; k < 16; k++) { const t = a0 + k * B / 4, n = [43, 46, 48, 49][k % 4] - (k >= 8 ? 2 : 0); at(t, a => sonConBusSK('mus', () => { sonPizzSK(n, a, k % 4 ? .7 : 1, .2); if (k % 2 === 0) sonFagotSK(n + 12, a, .15, .5, { stac: true }); })); } }
   at(X.puerta, a => creak(a, .45)); at(X.trampilla, a => sonTrampillaSK(a, .6));
-  for (let t = X.escalera[0], k = 0; t < X.escalera[1]; t += .48, k++) { const kk = k; at(t, a => { sonPasoMusgoSK(a, .5, { s: kk + 90, madera: true }); if (kk % 2) creak(a + .05, .35); }); }
+  if (X.peldanos) {   // un paso por peldaño de la escalera 3D (aldTiemposSK): SKI y, detrás, la pezuña de Brusca
+    X.peldanos.forEach((t, k) => at(t, a => { sonPasoMusgoSK(a, .5, { s: k + 90, madera: true }); if (k % 3 === 1) creak(a + .05, .35); }));
+    (X.peldanosBrusca || []).forEach((t, k) => at(t, a => sonPasoMusgoSK(a, .32, { s: k + 120, madera: true })));
+  } else for (let t = X.escalera[0], k = 0; t < X.escalera[1]; t += .48, k++) { const kk = k; at(t, a => { sonPasoMusgoSK(a, .5, { s: kk + 90, madera: true }); if (kk % 2) creak(a + .05, .35); }); }
   X.cadena.forEach((t, k) => at(t, a => sonCadenaSK(a, .6, 3, k))); at(X.pluma[0], a => sonPlumaSK(a, X.pluma[1] - X.pluma[0], .7, false, 30));
   at(X.cena, a => sonConBusSK('sala', () => { sonFagotSK(34, a, 2, .9, { cae: -2 }); sonClavecinSK(53, a, 1.2, .5); sonClavecinSK(54, a + .02, 1.2, .5); }));
   at(X.preciosa, a => sonConBusSK('mus', () => { for (let k = 0; k < 6; k++) sonClavecinSK(k % 2 ? 79 : 77, a + k * .07, .07, .6); sonClavecinSK(77, a + .45, .5, .7); sonClavecinSK(65, a + .45, .5, .45); }));

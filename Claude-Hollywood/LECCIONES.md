@@ -1955,3 +1955,13 @@ Segundo capítulo de la serie. Es el primero que comparte lo común de la serie 
 - **Las miniaturas salen de la misma página que el short** (`?mini=…`): la escena a pelo llamada con su hora, sin `bocDraw`, oscurecida donde va el texto, la frase en Cinzel con borde y el logo de la serie con la máscara. Un mismo navegador saca las cuatro (`window.__mini`). Ojo con el texto encima de la cabeza del protagonista: en la del short, «DE HVÍTMARK» tapaba el casco y bajó a la esquina.
 - **El scratchpad puede ser compartido con otros agentes:** se usan carpetas con nombre propio, nunca `c/`, `s/` o `out/`.
 - **Verificado:** el capítulo, 23 314 fotogramas en 47 min con dos navegadores, −14,6 LUFS y −1,1 dBTP; el short (0:56), −13,9 LUFS y −3,6 dBTP, barrido sin errores y 314 eventos de audio sin errores. Pendiente de oído humano.
+
+### Segunda vuelta del capítulo 2 (notas del director)
+- **Un capítulo empieza con la cabecera de la serie.** Sin intro, los primeros segundos parecían rotos: había silencio y no había título. La cabecera (`ski/src/40_cabecera.js` y `31_cabecera_musica.js`) toma el número y el título del capítulo como parámetros, y su música enlaza con la primera escena para no dejar ningún hueco.
+- **El motor sube el máster en rampa en el primer segundo** (`min(1, t/1.2 + .1)`) para que no haya chasquido. Si la película empieza con un golpe, `FILM.fade` lo compensa. Al exportar no hace falta.
+- **El suelo tiene que llegar a los bordes del cuadro en cualquier plano abierto.** Para que no flote nada, la bruma va por encima del horizonte, nunca por debajo. Una falda del color de la lejanía tapa lo que queda bajo el horizonte.
+- **Un camino curvo no se pinta dentro de las texturas del suelo,** porque `hplane` lo parte en tiras y sale en dientes de sierra. Va como una cinta propia con su proyección.
+- **Una escalera por la que baja alguien es geometría 3D, no un cartel.** El hueco del techo, el primer peldaño y la trayectoria de cada personaje salen de las mismas medidas, y el sonido pisa en cada peldaño, no a un ritmo fijo.
+- **Si una pose cambia el arma, el arma cambia en el sprite, no en una capa aparte.** Las amanitas llevan `o.arma` ('lanza', 'rota' o 'ninguna') en todas sus poses. Desde el desarme, eso se mantiene en todas las escenas que vienen después.
+- **Al interpolar fotogramas clave,** si a uno de los dos extremos le falta una clave, el valor no puede quedar `undefined`.
+- **Una pelea se coreografía en una tabla:** tiempo, golpe, respuesta y plano. Ningún golpe se repite, hay pausas de impacto en los choques buenos y el terreno participa (tablas que saltan, barandilla que se comba).

@@ -810,7 +810,7 @@ function huiPueTSK() { if (HUI_PUET_SK) return HUI_PUET_SK; const S = SKPUE, T =
     [T.tamb + .3, xs(T.aterriza) - 190, Z + 40], [T.engancha - .05, xs(T.plof) - 92, Z + 5], [T.tiron, xs(T.plof) - 92, Z + 5], [T.salva, xs(T.plof) - 78, Z], [T.tajo + .05, xs(T.plof) - 78, Z], [T.tonc, xs(T.plof) - 102, Z],
     [T.ataca2, xs(T.plof) - 102, Z], [T.ataca2 + .2, xs(T.plof) - 94, Z], [T.ataca2 + .55, xs(T.plof) - 94, Z],
     [T.pincha, xs(T.pinchazos[0]) - 75, Z], ...T.pinchazos.map(tp => [tp, xs(tp) - 69, Z]), [T.pong, xs(T.pinchazos[2]) - 69, Z], [T.vuelta, 350, Z - 15], [T.grito, 350, Z - 15], [T.cargaA, 360, Z - 20],
-    [T.salta2, xK2, Z - 22], [T.parada - .16, xK2 + 25, Z - 22], [T.chas, xK2 + 25, Z - 22], [T.chas + .4, xK2, Z - 18]];
+    [T.salta2, xK2, Z - 22], [T.parada - .16, xK2 + 25, Z - 22], [T.chas, xK2 + 25, Z - 22], [T.chas + .4, xK2 - 30, Z - 18]];
   const comb = [[T.grito, 'combinado', { i: 0 }], [T.grito + .1, 'combinado', { i: 1 }], [T.cargaA, 'combinado', { i: 2 }], [T.parada - .16, 'combinado', { i: 3 }], [T.parada, 'combinado', { i: 4 }], [T.clang + .02, 'combinado', { i: 5 }],
     [T.chas, 'recibe', {}], [T.manos, 'manos', {}]];
   T.L1 = [[T.llegaA, 'corta', { expr: 'enfado' }], [T.mol, 'molinete', {}], [T.barre, 'barrido', {}], [T.barre + .56, 'reposo', { expr: 'enfado' }], [T.bloq, 'bloqueo', {}], [T.agacha, 'agacha', {}],
@@ -912,7 +912,7 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const 
     reagrupa: [[395, Z, 3.3, -75, 60, Z - 400, -70], [400, Z, 3.5, -75, 60, Z - 400, -70]],
     carga: [[xm(T.cargaA) - 10, Z, 2.55, -75, 80, Z - 430, -30], [xm(T.parada) - 10, Z, 2.95, -80, 80, Z - 430, -32]],
     parada: [[xm(T.parada), Z, 3.0, -100, 40, Z - 400, -100], [xm(T.parada), Z, 3.3, -100, 40, Z - 400, -100]],
-    manos: [[(huiPueAmSK(T.manos, 0).x + huiPueAmSK(T.manos, 1).x) / 2, Z + 12, 4.6, -72, 20, Z - 290, -78], [(huiPueAmSK(T.manos, 0).x + huiPueAmSK(T.manos, 1).x) / 2, Z + 12, 4.9, -72, 20, Z - 290, -78]],
+    manos: [[(huiPueAmSK(T.manos, 0).x + huiPueAmSK(T.manos, 1).x) / 2, Z + 12, 3.9, -62, 30, Z - 290, -70], [(huiPueAmSK(T.manos, 0).x + huiPueAmSK(T.manos, 1).x) / 2, Z + 12, 4.2, -62, 30, Z - 290, -70]],
     mira: [[T.xSki(S.mira) - 10, Z, 5.6, -96, -40, Z - 250, -25], [T.xSki(S.mira) - 10, Z, 6.4, -96, -40, Z - 250, -25]],
     corre: tt => [lerp(T.xCorre, Q.X1, .5), Z, 1.7, -80, 80, Z - 700, -130],
     corta: [[Q.X1 - 40, Z, 2.4, -70, 70, Z - 480, -100], [Q.X1 - 60, Z, 2.5, -70, 70, Z - 480, -100]],
@@ -1034,7 +1034,7 @@ function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const S
     if (t >= T.aparta) { const u = sm(huiSegSK(t, T.aparta, T.aparta + .3)); huiContratoSK(put_, t, lerp(xP - 46, xS + 22, u), lerp(34, 80, u) + 8 * Math.sin(u * PI), zS - 4, { tipo: 'nuevo', firma: 1, lineas: 1, k: 1.3, rot: .3 * (1 - u) }); }
     /* LOS ALDEANOS al otro lado del barranco, con sus antorchas */
     for (let k = 0; k < 7; k++) { const id = ['niscalo', 'amanita', 'cocinero', 'niscalo', 'niscalo', 'amanita', 'niscalo'][k], x = -1020 - k * 95 - (k % 2) * 30, z = 1120 + (k % 3) * 80, quien = k === 0 ? 'niscalo' : k === 3 ? 'aldea' : null;
-      huiMonSK(put_, t, id, x, z, { anim: t >= S.sopa2 && t < S.sopa2E + .5 ? ['siniestro', 'reposo'] : 'reposo', dir: 1, var: k, quien: quien || id, pos: quien ? undefined : false, expr: t >= S.sopa2 ? 'triste' : 'neutro', antorcha: id === 'niscalo', luz: huiLuzSK(D, x, z) });
+      huiMonSK(put_, t, id, x, z, { anim: t >= S.sopa2 && t < S.sopa2E + .5 ? ['siniestro', 'reposo'] : 'reposo', dir: 1, var: k, quien: quien || id, pos: quien ? undefined : false, expr: t >= S.sopa2 ? 'triste' : 'neutro', antorcha: id === 'niscalo', arma: id === 'amanita' ? (k === 1 ? 'rota' : 'ninguna') : undefined, luz: huiLuzSK(D, x, z) });
       if (id === 'niscalo' && !huiKSK('niscalo')) put_(z - 2, () => huiAntorchaSK(t, x + 20, 40, z - 2, k, 1)); }
     /* las gafas en lo oscuro y las luciérnagas que se encienden alrededor del Hongo */
     const luci = huiSegSK(t, S.hongo, S.hongo + 2.2); if (luci > 0) put_(hz + 40, () => { for (let k = 0; k < 14; k++) { if (hsh(k, 3) > luci) continue; const p = PJ(hx - 220 + hsh(k, 1) * 440 + Math.sin(t * .8 + k) * 20, -(40 + hsh(k, 2) * 220 + Math.sin(t * 1.3 + k * 2) * 12), hz + 40 + hsh(k, 4) * 200), s = PS(hz + 40);
