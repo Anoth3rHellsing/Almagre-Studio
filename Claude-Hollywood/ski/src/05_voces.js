@@ -11,4 +11,7 @@ Object.assign(MOODS, Object.fromEntries(Object.entries({
   brann: { cps: 17, every: 2, pitch: .7, wave: 'triangle', vol: .055, dur: .08 },
   pim: { cps: 26, every: 2, pitch: 1.45, wave: 'square', vol: .035, dur: .035, shake: true },
   coro: { cps: 20, every: 1, pitch: 1.2, wave: 'square', vol: .05, dur: .05 },
+  abuela: { cps: 14, every: 2, pitch: 1.18, wave: 'triangle', vol: .045, dur: .07, glide: .96 },   // la Seta Mayor
+  pedante: { cps: 20, every: 2, pitch: 1.06, wave: 'pulse', vol: .04, dur: .04 },                // Pliego: seco, pulcro
+  viejo: { cps: 12, every: 2, pitch: .6, wave: 'sawtooth', vol: .045, dur: .09 },                // el Hongo
 }).filter(([k]) => !MOODS[k])));
