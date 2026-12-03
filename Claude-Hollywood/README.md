@@ -163,6 +163,8 @@ Controles: espacio pausa, ← → salta 10 s, M silencia, F pantalla completa. L
 
 La forma recomendada de pasar las películas a MP4, con vista previa, cola de trabajos y barra de progreso.
 
+**Sin clonar el repositorio:** descarga la app desde [Releases](https://github.com/Anoth3rHellsing/Claude-Hollywood/releases/latest): el `.dmg` para Mac o el instalador `-setup.exe` para Windows (y un `.zip` de cada uno, por si acaso). Se rehacen con `python exportador/empaquetar_mac.py` (necesita `xorriso`) y `python exportador/empaquetar_windows.py` (necesita NSIS). No van firmados: la primera vez, macOS pide «Abrir igualmente» en Privacidad y seguridad, y Windows SmartScreen, «Más información» → «Ejecutar de todas formas».
+
 1. Haz doble clic en **«Exportador»**, en esta misma carpeta:
    - Windows: `Exportador.bat`;
    - Mac: `Exportador.command` (la primera vez, clic derecho → *Abrir*);
