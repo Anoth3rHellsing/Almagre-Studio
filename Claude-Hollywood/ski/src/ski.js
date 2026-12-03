@@ -664,7 +664,8 @@ function ski34(o = {}) {
   lay(ski34Torso(), X, by);
   lay(ski34Esclavina(o.capa || 0), X, by);
   const brazo = () => { const g = skiBlank(), el = add(shC, bC.el), ha = add(shC, bC.ha);
-    if (bC.tip !== null) { const tip = bC.tip ? [bC.tip[0] + X, bC.tip[1]] : [ha[0] - 10, Math.min(60, ha[1] + 23)]; skiEspada(g, ha, tip); }
+    if (o.espadaClavada) skiEspada(g, o.espadaClavada.ha, o.espadaClavada.tip);
+    else if (bC.tip !== null) { const tip = bC.tip ? [bC.tip[0] + X, bC.tip[1]] : [ha[0] - 10, Math.min(60, ha[1] + 23)]; skiEspada(g, ha, tip); }
     skiBrazoLado(g, shC, el, ha, true);
     if (o.eter) skiEter(g, o.eter, 0, 0, Math.round(el[0] + (ha[0] - el[0]) * 0.72), Math.round(el[1] + (ha[1] - el[1]) * 0.72));
     lay(g); };
@@ -673,6 +674,8 @@ function ski34(o = {}) {
   lay(ski34Cabeza(o.ojos), X + (o.hx || 0), by + (o.hy || 0));
   if (o.brazoDelante) { bolsa(); brazo(); }
   skiFx(out, o.fx, o);
+  /* nada por debajo del suelo (la punta clavada, sentado) */
+  for (let y = SKI_OY + 62; y < SKI_H; y++) out[y].fill('.');
   return out;
 }
 /* ---------- tumbado boca abajo, dibujado a mano: la capa se arrastra detrás con nieve, la capucha cae hacia
@@ -697,40 +700,83 @@ const SKI_CABEZA_TUMBADA = [
   '.....hhhhKmmmmmmmmmmK',
   '.......hhhKKKKKKKKKK.'].map((r, y) => y >= 2 && y <= 8 ? r.replace(/j/g, (m, i) => i > 6 ? 'H' : 'j') : r);
 function ski34Tumbado(o = {}) {
-  const out = skiBlank(), X = o.dx || 0, A = o.alza || 0, lay = (g, ring) => { let r = skiOutline(skiShift(g, X, 0));
+  const out = skiBlank(), X = o.dx || 0, A = o.alza || 0, C = o.cab || 0, lay = (g, ring) => { let r = skiOutline(skiShift(g, X, 0));
     if (ring) r = r.map(row => row.map(c => c === 'K' ? ring : c)); skiStamp(out, r); };
   const ph = o.capa || 0, rod = o.rodilla || 0, teeth = [0, 2, 4, 1, 3, 0, 5, 2, 1, 3];
-  /* brazo lejano (detrás de la cabeza) */
+  const kL = [-5 + 10 * rod, 57 - Math.round(3 * rod) - (A ? 1 : 0)], aL = [-14 + 8 * rod, 57];
+  /* brazo lejano (detrás de la cabeza; la mano asoma delante) */
   if (o.bL) { const g = skiBlank(); skiBrazoLado(g, [23, 48 - A], o.bL.el, o.bL.ha, false); lay(g); }
-  /* piernas: hacia atrás, por el suelo; la lejana dobla la rodilla hacia delante al arrastrarse */
-  { const g = skiBlank(); skiPiernaLado(g, [4, 53 - A], [-5 + 9 * rod, 57 - Math.round(2 * rod)], [-14 + 6 * rod, 57], 'atras', false); lay(g); }
-  { const g = skiBlank(); skiPiernaLado(g, [5, 54 - A], [-6, 57], [-15, 57], 'atras', true); lay(g); }
-  /* cuerpo bajo la capa (asoma el costado y el cinto) */
+  /* piernas: la lejana empuja (la rodilla viene hacia delante); la cercana, herida, se arrastra estirada y quieta */
+  { const g = skiBlank(); skiPiernaLado(g, [4, 53 - A], kL, aL, 'atras', false); lay(g); }
+  { const g = skiBlank(); skiPiernaLado(g, [5, 54 - A], [-6, 57], [-15, 57], 'atras', true);
+    if (o.herida !== false) { skiSet(g, -9, 56, 'x'); skiSet(g, -8, 56, 'X'); skiSet(g, -10, 57, 'x'); } lay(g); }
+  /* cuerpo bajo la capa */
   { const g = skiBlank(); for (let x = 2; x <= 22; x++) for (let y = 49 - A + (x < 8 ? 2 : 0); y <= 58 - (A ? 1 : 0); y++) skiSet(g, x, y, y >= 57 - (A ? 1 : 0) ? 'a' : x % 5 === 0 ? 'a' : 'A');
-    for (let x = 7; x <= 9; x++) for (let y = 52 - A; y <= 58; y++) skiSet(g, x, y, y === 55 - Math.round(A / 2) ? 'S' : 'a');
-    skiPut(g, 10, 56 - A, ['VVv', 'VUv', 'vvv']); lay(g); }
-  /* la capa encima, arrastrándose detrás con el bajo roto; la rodilla adelantada la levanta un poco */
+    lay(g); }
+  /* la capa encima, arrastrándose con el bajo roto y cogiendo nieve; la rodilla adelantada la levanta */
   { const g = skiBlank();
-    for (let x = -12; x <= 23; x++) { const k = (23 - x) / 35, joroba = rod * Math.max(0, 3 - Math.abs(x - 2) * 0.5);
-      const top = Math.round(44 - A + k * 11 - joroba + Math.sin(ph * 6.28 + x * 0.4) * k), bot = x < 2 ? 59 : 57 - A;
+    for (let x = -12; x <= 23; x++) { const k = (23 - x) / 35, joroba = rod * Math.max(0, 4 - Math.abs(x - kL[0] + 2) * 0.6);
+      const top = Math.round(44 - A - C * 0.5 * (x > 14 ? 1 : 0) + k * 11 - joroba + Math.sin(ph * 6.28 + x * 0.4) * k), bot = x < 2 ? 59 : 57 - A;
       for (let y = top; y <= bot; y++) { const t = teeth[(y + Math.round(ph * 4)) % teeth.length]; if (x < -10 + t) continue;
         let c = y === top ? 'J' : y === top + 1 ? 'j' : ((x + Math.round(Math.sin(y * 0.5 + ph * 6.28))) % 4 + 4) % 4 === 0 ? 'h' : 'H';
-        if (y >= bot - 1 || x < -8 + t) c = 'h'; skiSet(g, x, y, c); } }
-    skiPut(g, 13, 46 - A, ['.sS', 'sSs']); lay(g); }
-  /* la cabeza: apoyada delante de los hombros, la capucha caída sobre la máscara */
-  { const g = skiBlank(); const rows = SKI_CABEZA_TUMBADA.map((r, y) => (o.ojos === 'parpadeo' || o.ojos === 'dolor') && y >= 10 && y <= 13 ? (y === 12 ? r.replace(/[GO]/g, 'R') : r.replace(/[RGO]/g, 'M')) : r);
-    skiPut(g, 21, 43 - A, rows); lay(g); }
-  /* brazo cercano, por delante */
+        if (y >= bot - 1 || x < -8 + t) c = 'h';
+        if (x < 4 && y === top && (x * 7 + 3) % 4 === 0) c = 'Z'; if (x < -4 && y >= bot - 1 && (x + y) % 3 === 0) c = 'Z';
+        skiSet(g, x, y, c); } }
+    skiPut(g, 13, 46 - A - Math.round(C / 2), ['.sS', 'sSs']); lay(g); }
+  /* la rodilla que empuja asoma bajo la capa (rodillera), y la bolsa morada en la cadera */
+  if (rod > 0.45) { const g = skiBlank(); skiPut(g, kL[0] - 1, 57, ['sSs', 'SWS']); lay(g); }
+  { const g = skiBlank(); skiPut(g, 10, 56 - A, ['VVv', 'VUv']); lay(g, 'w'); }
+  /* la cabeza: delante de los hombros, la capucha caída sobre la máscara; se levanta un poco al tirar (cab) */
+  { const g = skiBlank(); const rows = SKI_CABEZA_TUMBADA.map((r, y) => (o.ojos === 'parpadeo' || o.ojos === 'dolor') && y >= 10 && y <= 13 ? (y === 12 ? r.replace(/[GO]/g, 'R') : r.replace(/[RGO]/g, 'M')) : r)
+      .map((r, y) => y === 0 ? r.replace(/h/g, 'J') : y === 1 ? r.replace(/^(\.*)hh/, '$1JJ') : r);
+    skiPut(g, 21, 41 - A - C, rows); lay(g); }
+  /* brazo cercano, por delante (el brazal de plata pilla la luz) */
   if (o.bC) { const g = skiBlank(); skiBrazoLado(g, o.bC.sh || [20, 49 - A], o.bC.el, o.bC.ha, true); lay(g); }
   skiFx(out, o.fx, { ...o, dx: X });
   return out;
 }
-/* nieve que levanta al arrastrarse */
+/* SKI hecho una bola (rodar): la capa envuelve; la capucha, las botas y la espada giran con ang */
+function ski34Bola(o = {}) {
+  const out = skiBlank(), X = o.dx || 0, a = o.ang || 0, cx = 22, cy = 47, R = 12, lay = g => skiStamp(out, skiOutline(skiShift(g, X, 0)));
+  const u = (t, r) => [Math.round(cx + Math.sin(t) * r), Math.round(cy - Math.cos(t) * r)];
+  { const g = skiBlank(); const [sx, sy] = u(a + 1.9, 4), [tx, ty] = u(a + 1.9, 24); skiEspada(g, [sx, sy], [tx, ty]); lay(g); }
+  { const g = skiBlank(); const [bx, by] = u(a + Math.PI, 11); skiPut(g, bx - 2, by - 1, ['BBBb', 'BBBb', 'bbb.']); const [kx, ky] = u(a + 2.6, 10); skiPut(g, kx - 1, ky - 1, ['sSs', 'SWS']); lay(g); }
+  { const g = skiBlank();
+    for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { const d = Math.hypot(x - cx, y - cy); if (d > R) continue;
+      const ang = Math.atan2(y - cy, x - cx), s = ((Math.round((x - cx) * Math.cos(a) + (y - cy) * Math.sin(a)) % 4) + 4) % 4;
+      let c = s === 0 ? 'h' : 'H'; if (d > R - 1.2 && ang < -0.6 && ang > -2.8) c = 'J'; else if (d > R - 1.2) c = 'h'; else if (d > R - 2.5 && ang < -0.8 && ang > -2.6) c = 'j';
+      skiSet(g, x, y, c); }
+    lay(g); }
+  { const g = skiBlank(), [hx, hy] = u(a, 8);
+    for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (x * x + y * y <= 38) skiSet(g, hx + x, hy + y, x * x + y * y > 28 && y < 0 ? 'J' : x < -2 ? 'j' : 'H');
+    const [mx, my] = u(a, 11); skiPut(g, mx - 2, my - 2, ['.MM.', 'MRRM', 'MMMM', '.mm.']); lay(g); }
+  skiFx(out, o.fx, { ...o, dx: X });
+  return out;
+}
+/* nieve que levanta al arrastrarse; estelas de los cortes (o.arcos), estelas rectas (o.lineas), estrellas de mareo */
 { const fx1 = skiFx; skiFx = function (g, fx, o) { fx1(g, (fx || []).filter(f => f !== 'nieve'), o);
-  if ((fx || []).includes('nieve')) for (const [x, y] of o.nieve || []) skiPut(g, x + (o.dx || 0), y, ['.Z.', 'ZcZ']); }; }
+  const X = o.dx || 0;
+  if ((fx || []).includes('nieve')) for (const [x, y] of o.nieve || []) skiPut(g, x + X, y, ['.Z.', 'ZcZ']);
+  /* arco de elipse: {c, rx, ry, a0, a1, w, viejo}; delante (sen a > 0,2) pinta por encima del cuerpo */
+  for (const A of o.arcos || []) { const [cx, cy] = A.c, w = A.w || 3, lo = Math.min(A.a0, A.a1), hi = Math.max(A.a0, A.a1);
+    for (let a = lo; a <= hi; a += 0.025) { const k = (a - lo) / (hi - lo), punta = A.a1 > A.a0 ? k : 1 - k;
+      for (let r = 0; r < w; r++) { if (r > w * (0.35 + 0.65 * punta)) continue;
+        const x = Math.round(cx + X + (A.rx - r) * Math.cos(a)), y = Math.round(cy + (A.ry - r * A.ry / A.rx) * Math.sin(a)), cur = skiGet(g, x, y);
+        if (cur !== '.' && !(Math.sin(a) > 0.2 && !A.atras)) continue;
+        skiSet(g, x, y, r === 0 ? (A.viejo ? 'S' : 'W') : (Math.round(a * 40) % 6 === 0 && punta > 0.3 ? 'O' : A.viejo ? 's' : 'S')); } } }
+  for (const [x0, y, x1] of o.lineas || []) for (let x = x0; x <= x1; x++) if (skiGet(g, x + X, y) === '.') skiSet(g, x + X, y, x > x1 - 3 ? 'W' : 'S');
+  if ((fx || []).includes('estrellas')) { const f = o.estrellas || 0;
+    for (let i = 0; i < 3; i++) { const a = f * 1.3 + i * 2.1, x = Math.round(22 + X + Math.cos(a) * 12), y = Math.round(2 + (o.dy || 0) + Math.sin(a) * 3);
+      skiPut(g, x - 1, y - 1, i === 0 ? ['.G.', 'GZG', '.G.'] : ['.O.', 'OGO', '.O.']); } }
+}; }
 
 /* ---------- animaciones 3/4 */
 const sh34 = (p, dx, dy) => [p[0] + dx, p[1] + dy];
+/* posturas de combate: guardia (pie cercano atrás, lejano delante) y estocada (zancada larga) */
+const G34 = { cerca: [[18, 48], [15, 57], 'plano'], lejos: [[28, 47], [30, 56], 'plano'] };
+const L34 = { dy: 2, cerca: [[15, 50], [9, 57], 'punta'], lejos: [[32, 49], [35, 56], 'plano'] };
+/* la espada clavada en la nieve (empuñadura arriba, la punta enterrada), en coordenadas absolutas */
+const ESP34 = { ha: [37, 38], tip: [41, 66] };
 const SKI_ANIM_34 = {
   reposo: [{ capa: 0 }, { capa: 0.25 }, { capa: 0.5, dy: 1 }, { capa: 0.75, dy: 1, ojos: 'parpadeo' }],
   andar: SKI_CAMINA.map((c, i) => ({ capa: i / 8, dy: c.dy, vuelo: 0.18 + 0.05 * Math.sin(i * Math.PI / 4), abre: i % 4 === 0 ? 1 : 0,
@@ -755,30 +801,117 @@ const SKI_ANIM_34 = {
     { capa: 0.7, dx: -5, hx: -1, cerca: [[17, 48], [14, 57], 'plano'], ojos: 'dolor', vuelo: -0.15 },
     { capa: 0.9, dx: -6, ojos: 'sarcasmo' }],
   eter: [{ eter: 0 }, { eter: 1, ojos: 'alarma' }, { eter: 2, ojos: 'dolor' }, { eter: 3, ojos: 'dolor' }, { eter: 4, ojos: 'brillo' }, { eter: 5, ojos: 'brillo' }, { eter: 6 }, { eter: 7, ojos: 'sarcasmo' }],
-  /* de pie → de rodillas → de bruces (a mano) */
+  /* de pie → de rodillas → de bruces; enlaza con el primer cuadro de arrastrarse */
   caida: [
     { capa: 0.2, dy: 4, hx: 1, hy: 1, cerca: [[23, 50], [18, 57], 'plano'], lejos: [[27, 49], [24, 56], 'plano'], bC: { el: [2, 7], ha: [6, 11], tip: [36, 52] }, ojos: 'dolor' },
     { capa: 0.4, dy: 10, hx: 2, hy: 1, cerca: [[25, 57], [15, 57], 'atras'], lejos: [[29, 56], [19, 56], 'atras'], bC: { el: [4, 6], ha: [8, 9], tip: [40, 58] }, ojos: 'dolor' },
-    { tumbado: true, capa: 0.6, alza: 4, bC: { el: [30, 53], ha: [42, 57] }, bL: { el: [30, 51], ha: [40, 56] }, ojos: 'alarma', fx: ['polvo', 'nieve'], polvo: [[38, 57]], nieve: [[42, 56], [-6, 56]] },
-    { tumbado: true, capa: 0.8, bC: { el: [30, 57], ha: [41, 58] }, bL: { el: [29, 56], ha: [38, 57] }, ojos: 'dolor', fx: ['nieve'], nieve: [[42, 57], [-12, 57], [0, 57]] }],
+    { tumbado: true, capa: 0.6, alza: 5, cab: 3, rodilla: 0.5, bC: { el: [31, 53], ha: [44, 57] }, bL: { el: [31, 51], ha: [42, 56] }, ojos: 'alarma', fx: ['polvo', 'nieve'], polvo: [[44, 57]], nieve: [[46, 56], [-6, 56]] },
+    { tumbado: true, capa: 0.8, rodilla: 0.1, bC: { el: [30, 58], ha: [46, 58] }, bL: { el: [30, 55], ha: [39, 57] }, ojos: 'dolor', fx: ['nieve'], nieve: [[46, 57], [-12, 57], [0, 57]] }],
+  /* arrastrarse herido (8): los antebrazos se alargan delante y tiran, alternando; la cabeza sube al tirar;
+     la rodilla lejana viene y empuja; la pierna herida se arrastra quieta; la capa coge nieve */
   arrastrarse: [
-    { tumbado: true, capa: 0.0, rodilla: 0, bC: { el: [31, 57], ha: [44, 57] }, bL: { el: [30, 55], ha: [38, 57] }, fx: ['nieve'], nieve: [[-13, 57], [46, 56]] },
-    { tumbado: true, capa: 1 / 6, rodilla: 0.3, bC: { el: [30, 58], ha: [42, 58] }, bL: { el: [30, 55], ha: [40, 57] } },
-    { tumbado: true, capa: 2 / 6, rodilla: 0.7, bC: { el: [28, 58], ha: [39, 58] }, bL: { el: [31, 54], ha: [44, 56] }, fx: ['nieve'], nieve: [[38, 57]] },
-    { tumbado: true, capa: 3 / 6, rodilla: 1, bC: { el: [26, 58], ha: [36, 58] }, bL: { el: [31, 55], ha: [43, 57] }, ojos: 'parpadeo' },
-    { tumbado: true, capa: 4 / 6, rodilla: 0.6, bC: { el: [30, 56], ha: [41, 56] }, bL: { el: [29, 56], ha: [39, 58] }, fx: ['nieve'], nieve: [[-13, 57], [-6, 58]] },
-    { tumbado: true, capa: 5 / 6, rodilla: 0.2, bC: { el: [31, 56], ha: [44, 56] }, bL: { el: [28, 57], ha: [37, 58] } }],
+    { tumbado: true, capa: 0 / 8, rodilla: 0.1, cab: 0, bC: { el: [30, 58], ha: [46, 58] }, bL: { el: [30, 55], ha: [39, 57] }, fx: ['nieve'], nieve: [[-13, 57]] },
+    { tumbado: true, capa: 1 / 8, rodilla: 0.4, cab: 1, bC: { el: [30, 57], ha: [44, 58] }, bL: { el: [30, 55], ha: [38, 57] } },
+    { tumbado: true, capa: 2 / 8, rodilla: 0.9, cab: 2, bC: { el: [28, 58], ha: [41, 58] }, bL: { el: [31, 54], ha: [41, 56] }, ojos: 'dolor', fx: ['nieve'], nieve: [[42, 57]] },
+    { tumbado: true, capa: 3 / 8, rodilla: 0.6, cab: 1, bC: { el: [26, 57], ha: [38, 58] }, bL: { el: [32, 54], ha: [44, 56] } },
+    { tumbado: true, capa: 4 / 8, rodilla: 0.2, cab: 0, bC: { el: [26, 58], ha: [37, 58] }, bL: { el: [32, 55], ha: [47, 56] }, ojos: 'parpadeo', fx: ['nieve'], nieve: [[-13, 57], [-6, 58]] },
+    { tumbado: true, capa: 5 / 8, rodilla: 0.4, cab: 1, bC: { el: [28, 57], ha: [41, 57] }, bL: { el: [31, 56], ha: [45, 57] } },
+    { tumbado: true, capa: 6 / 8, rodilla: 0.9, cab: 2, bC: { el: [30, 58], ha: [44, 58] }, bL: { el: [29, 56], ha: [42, 58] }, ojos: 'dolor', fx: ['nieve'], nieve: [[44, 58]] },
+    { tumbado: true, capa: 7 / 8, rodilla: 0.5, cab: 1, bC: { el: [30, 58], ha: [46, 58] }, bL: { el: [28, 57], ha: [40, 58] } }],
+  /* sobre las manos → de rodillas → casi de pie (sale del primer cuadro de arrastrarse) */
   levantarse: [
-    { tumbado: true, capa: 0.2, alza: 5, rodilla: 0.8, bC: { sh: [20, 45], el: [22, 51], ha: [23, 57] }, bL: { el: [26, 51], ha: [27, 57] } },
+    { tumbado: true, capa: 0.2, alza: 5, cab: 3, rodilla: 1, bC: { sh: [20, 44], el: [23, 51], ha: [25, 57] }, bL: { el: [26, 51], ha: [28, 57] }, ojos: 'dolor' },
     { capa: 0.4, dy: 10, hx: 1, cerca: [[25, 57], [15, 57], 'atras'], lejos: [[29, 56], [19, 56], 'atras'], bC: { el: [4, 6], ha: [8, 9], tip: [40, 58] }, ojos: 'sarcasmo' },
     { capa: 0.6, dy: 4, hx: 1, cerca: [[23, 50], [18, 57], 'plano'], lejos: [[27, 49], [24, 56], 'plano'], bC: { el: [2, 7], ha: [6, 11], tip: [34, 56] } }],
+
+  /* ===== COMBATE (las poses clave se repiten para sostenerlas: carga larga, golpe rápido, final sostenido) ===== */
+  tajoH: [
+    { ...G34, capa: 0.0, dx: -1, hx: -1, bC: { el: [-4, 1], ha: [-8, -1], tip: [-17, 20] }, bL: { el: [2, 4], ha: [-1, 7] }, ojos: 'sarcasmo' },
+    { ...G34, capa: 0.15, dx: -1, dy: 1, hx: -2, bC: { el: [-4, 2], ha: [-9, 0], tip: [-18, 22] }, bL: { el: [2, 4], ha: [-2, 7] }, ojos: 'sarcasmo' },
+    { ...G34, capa: 0.3, dx: 2, hx: 1, brazoDelante: true, bC: { el: [6, 1], ha: [12, 2], tip: [51, 25] }, ojos: 'alarma', vuelo: 0.3,
+      arcos: [{ c: [20, 27], rx: 30, ry: 8, a0: 3.0, a1: 0.05, w: 4 }] },
+    { ...G34, capa: 0.45, dx: 3, hx: 1, brazoDelante: true, bC: { el: [7, 2], ha: [11, 4], tip: [45, 14] }, ojos: 'alarma', vuelo: 0.35,
+      arcos: [{ c: [20, 27], rx: 30, ry: 8, a0: 1.9, a1: -0.4, w: 3, viejo: true }] },
+    { ...G34, capa: 0.6, dx: 3, hx: 1, brazoDelante: true, bC: { el: [7, 2], ha: [11, 4], tip: [44, 15] }, ojos: 'sarcasmo', vuelo: 0.2 },
+    { ...G34, capa: 0.75, dx: 1, bC: { el: [3, 6], ha: [5, 10], tip: [28, 56] } },
+    { capa: 0.9 }],
+  estocada: [
+    { ...G34, capa: 0.0, bC: { el: [-3, 4], ha: [-2, 8], tip: [40, 31] }, bL: { el: [2, 5], ha: [-1, 8] }, ojos: 'sarcasmo' },
+    { ...G34, capa: 0.15, dx: -2, dy: 1, hx: -1, bC: { el: [-4, 4], ha: [-5, 7], tip: [35, 30] }, bL: { el: [2, 5], ha: [-2, 8] }, ojos: 'sarcasmo' },
+    { ...L34, capa: 0.3, dx: 5, hx: 2, brazoDelante: true, bC: { el: [7, 2], ha: [14, 3], tip: [60, 27] }, ojos: 'alarma', vuelo: 0.45,
+      lineas: [[30, 25, 58], [24, 31, 44], [26, 22, 40]] },
+    { ...L34, capa: 0.45, dx: 5, hx: 2, brazoDelante: true, bC: { el: [7, 2], ha: [14, 3], tip: [60, 28] }, ojos: 'alarma', vuelo: 0.35 },
+    { ...L34, capa: 0.6, dx: 5, hx: 2, brazoDelante: true, bC: { el: [7, 2], ha: [14, 4], tip: [59, 31] }, ojos: 'sarcasmo', vuelo: 0.2 },
+    { ...G34, capa: 0.75, dx: 2, bC: { el: [2, 5], ha: [4, 10], tip: [30, 52] } },
+    { capa: 0.9 }],
+  tajoArriba: [
+    { ...G34, capa: 0.0, dy: 2, hx: -1, bC: { el: [-3, 6], ha: [-5, 11], tip: [-13, 56] }, ojos: 'sarcasmo' },
+    { ...G34, capa: 0.15, dy: 3, hx: -2, hy: 1, bC: { el: [-3, 6], ha: [-6, 11], tip: [-15, 57] }, ojos: 'sarcasmo' },
+    { ...G34, capa: 0.3, dx: 2, dy: -1, hx: 1, brazoDelante: true, bC: { el: [7, -2], ha: [12, -7], tip: [42, -20] }, ojos: 'alarma', vuelo: 0.3,
+      arcos: [{ c: [19, 26], rx: 28, ry: 28, a0: 2.4, a1: -1.25, w: 4 }] },
+    { ...G34, capa: 0.45, dx: 2, dy: -1, hx: 1, brazoDelante: true, bC: { el: [7, -3], ha: [11, -8], tip: [38, -24] }, ojos: 'alarma',
+      arcos: [{ c: [19, 26], rx: 28, ry: 28, a0: 0.6, a1: -1.4, w: 3, viejo: true }] },
+    { ...G34, capa: 0.6, dx: 2, dy: -1, hx: 1, brazoDelante: true, bC: { el: [7, -3], ha: [11, -8], tip: [37, -24] }, ojos: 'sarcasmo' },
+    { ...G34, capa: 0.75, dx: 1, bC: { el: [3, 5], ha: [5, 10], tip: [28, 56] } }],
+  parada: [
+    { ...G34, capa: 0.0, brazoDelante: true, bC: { el: [5, 3], ha: [9, 1], tip: [33, -6] }, bL: { el: [3, 3], ha: [5, 0] }, ojos: 'sarcasmo' },
+    { ...G34, capa: 0.2, dx: -1, hx: -1, brazoDelante: true, bC: { el: [6, 2], ha: [10, 0], tip: [36, -8] }, bL: { el: [3, 3], ha: [5, 0] }, ojos: 'alarma', vuelo: -0.25,
+      fx: ['chispa'], chispa: [31, 0] },
+    { ...G34, capa: 0.4, dx: -2, hx: -2, brazoDelante: true, bC: { el: [5, 3], ha: [9, 2], tip: [33, -3] }, bL: { el: [3, 3], ha: [5, 1] }, ojos: 'alarma', vuelo: -0.15 }],
+  contra: [
+    { ...G34, capa: 0.5, dx: -2, hx: -1, bC: { el: [-3, -3], ha: [-5, -9], tip: [-11, -23] }, ojos: 'sarcasmo' },
+    { ...G34, capa: 0.65, dx: 3, hx: 1, brazoDelante: true, bC: { el: [7, 3], ha: [11, 8], tip: [45, 46] }, ojos: 'alarma', vuelo: 0.3,
+      arcos: [{ c: [19, 24], rx: 27, ry: 27, a0: -2.2, a1: 0.95, w: 4 }] },
+    { ...G34, capa: 0.8, dx: 3, hx: 1, brazoDelante: true, bC: { el: [5, 6], ha: [7, 11], tip: [33, 59] }, ojos: 'sarcasmo',
+      arcos: [{ c: [19, 24], rx: 27, ry: 27, a0: -0.3, a1: 1.3, w: 3, viejo: true }] },
+    { ...G34, capa: 0.95, dx: 3, hx: 1, brazoDelante: true, bC: { el: [5, 6], ha: [7, 11], tip: [33, 59] }, ojos: 'sarcasmo' },
+    { capa: 0.1, dx: 1 }],
+  esquiva: [
+    { ...G34, capa: 0.0, dy: 3, hy: 1, ojos: 'alarma', bC: { el: [1, 6], ha: [4, 10], tip: [30, 50] } },
+    { capa: 0.2, dx: -5, dy: -5, cerca: [[13, 41], [10, 47], 'aire'], lejos: [[20, 40], [18, 46], 'aire'], ojos: 'alarma', vuelo: -0.5, bC: { el: [-2, 4], ha: [-5, 8], tip: [-14, 30] }, bL: { el: [3, 3], ha: [7, 1] }, fx: ['polvo'], polvo: [[20, 57]] },
+    { capa: 0.35, dx: -9, dy: -6, cerca: [[9, 41], [5, 46], 'aire'], lejos: [[16, 39], [13, 45], 'aire'], ojos: 'alarma', vuelo: -0.4, bC: { el: [-2, 5], ha: [-4, 9], tip: [-14, 34] }, bL: { el: [3, 3], ha: [7, 0] } },
+    { ...G34, capa: 0.5, dx: -12, dy: 3, ojos: 'sarcasmo', bC: { el: [1, 6], ha: [4, 10], tip: [28, 52] }, fx: ['polvo'], polvo: [[8, 57], [16, 57]] },
+    { capa: 0.7, dx: -12, ojos: 'sarcasmo' }],
+  rodar: [
+    { capa: 0.0, dy: 6, hx: 2, hy: 2, cerca: [[24, 51], [19, 57], 'plano'], lejos: [[28, 50], [25, 56], 'plano'], bC: { el: [3, 6], ha: [7, 9], tip: [32, 48] }, ojos: 'alarma' },
+    { bola: true, dx: 6, ang: 0.9, fx: ['polvo'], polvo: [[10, 57]] },
+    { bola: true, dx: 12, ang: 2.5 },
+    { bola: true, dx: 18, ang: 4.1, fx: ['nieve'], nieve: [[24, 57]] },
+    { bola: true, dx: 24, ang: 5.7 },
+    { capa: 0.4, dx: 28, dy: 10, hx: 1, cerca: [[25, 57], [15, 57], 'atras'], lejos: [[29, 56], [19, 56], 'atras'], bC: { el: [4, 6], ha: [8, 9], tip: [40, 58] }, ojos: 'sarcasmo', fx: ['polvo'], polvo: [[22, 57]] }],
+  tropiezo: [
+    { capa: 0.0, cerca: [[23, 47], [26, 57], 'plano'], lejos: [[23, 47], [20, 55], 'punta'], bC: { el: [1, 6], ha: [2, 11], tip: [24, 56] } },
+    { capa: 0.2, dx: 2, hx: 3, hy: 1, cerca: [[17, 48], [12, 56], 'punta'], lejos: [[28, 45], [31, 51], 'aire'], bC: { el: [-4, -3], ha: [-6, -9], tip: [-14, -18] }, bL: { el: [3, -4], ha: [7, -9] }, ojos: 'alarma', fx: ['sudorL'] },
+    { capa: 0.35, dx: 5, dy: 2, hx: 4, hy: 2, cerca: [[18, 50], [12, 57], 'punta'], lejos: [[30, 49], [33, 56], 'plano'], bC: { el: [4, -5], ha: [9, -9], tip: [24, -24] }, bL: { el: [4, -3], ha: [8, -7] }, ojos: 'alarma', vuelo: 0.4 },
+    { capa: 0.5, dx: 7, dy: 3, hx: 4, hy: 2, cerca: [[18, 50], [12, 57], 'punta'], lejos: [[30, 49], [33, 56], 'plano'], brazoDelante: true, bC: { el: [7, 3], ha: [11, 8], tip: [51, 47] }, ojos: 'alarma', vuelo: 0.5,
+      arcos: [{ c: [19, 24], rx: 29, ry: 26, a0: -1.6, a1: 0.95, w: 4 }], fx: ['chispa'], chispa: [49, 45] },
+    { capa: 0.65, dx: 8, dy: 10, hx: 1, cerca: [[25, 57], [15, 57], 'atras'], lejos: [[29, 56], [19, 56], 'atras'], bC: { el: [6, 4], ha: [10, 7], tip: [45, 53] }, ojos: 'parpadeo', fx: ['polvo'], polvo: [[30, 57]] },
+    { ...G34, capa: 0.8, dx: 8, bC: { el: [6, 2], ha: [11, -2], tip: [40, -10] }, brazoDelante: true, ojos: 'risa' },
+    { ...G34, capa: 0.95, dx: 8, bC: { el: [6, 2], ha: [11, -2], tip: [40, -10] }, brazoDelante: true, ojos: 'sarcasmo' }],
+  recibe: [
+    { capa: 0.2, dx: -1, hx: -2, fx: ['impactoL'], ojos: 'alarma', bC: { el: [-2, 5], ha: [-5, 9], tip: [-10, 34] }, vuelo: -0.3 },
+    { capa: 0.35, dx: -3, dy: 1, hx: -2, cerca: [[17, 48], [13, 57], 'plano'], lejos: [[22, 46], [19, 52], 'aire'], ojos: 'dolor', vuelo: -0.4, bC: { el: [-3, 4], ha: [-6, 7], tip: [-12, 30] } },
+    { capa: 0.5, dx: -4, dy: 13, hx: -1, cerca: [[25, 49], [30, 57], 'plano'], lejos: [[28, 48], [33, 56], 'plano'], bC: { el: [-3, 4], ha: [-6, 8], tip: [-2, 58] }, bL: { el: [-1, 5], ha: [-4, 9] }, ojos: 'dolor',
+      fx: ['polvo', 'nieve'], polvo: [[12, 57]], nieve: [[30, 57]] },
+    { capa: 0.6, dx: -4, dy: 13, hx: -1, cerca: [[25, 49], [30, 57], 'plano'], lejos: [[28, 48], [33, 56], 'plano'], bC: { el: [-3, 4], ha: [-6, 8], tip: [-2, 58] }, bL: { el: [-1, 5], ha: [-4, 9] }, ojos: 'parpadeo', fx: ['estrellas'], estrellas: 0 },
+    { capa: 0.7, dx: -4, dy: 13, hx: -1, cerca: [[25, 49], [30, 57], 'plano'], lejos: [[28, 48], [33, 56], 'plano'], bC: { el: [-3, 4], ha: [-6, 8], tip: [-2, 58] }, bL: { el: [-1, 5], ha: [-4, 9] }, ojos: 'sarcasmo', fx: ['estrellas'], estrellas: 1 },
+    { capa: 0.8, dx: -4, dy: 10, hx: 1, cerca: [[25, 57], [15, 57], 'atras'], lejos: [[29, 56], [19, 56], 'atras'], bC: { el: [4, 6], ha: [8, 9], tip: [40, 58] }, ojos: 'sarcasmo' },
+    { capa: 0.9, dx: -4, dy: 3, ojos: 'sarcasmo', cerca: [[22, 49], [19, 57], 'plano'], lejos: [[27, 48], [25, 56], 'plano'] }],
+  espadaAtascada: [
+    { capa: 0.0, dx: 7, dy: 2, espadaClavada: ESP34, bC: { el: [6, 7], ha: [13, 12] }, bL: { el: [2, 6], ha: [1, 12] }, cerca: [[22, 48], [19, 57], 'plano'], lejos: [[27, 47], [27, 56], 'plano'], ojos: 'neutro', fx: ['nieve'], nieve: [[39, 58]] },
+    { capa: 0.3, dx: 5, dy: 3, hx: -2, espadaClavada: ESP34, bC: { el: [7, 7], ha: [15, 11] }, bL: { el: [3, 6], ha: [3, 11] }, cerca: [[18, 49], [14, 57], 'plano'], lejos: [[25, 48], [29, 56], 'plano'], ojos: 'dolor', fx: ['sudorL'] },
+    { capa: 0.6, dx: 4, dy: 4, hx: -3, hy: 1, espadaClavada: ESP34, bC: { el: [8, 6], ha: [16, 10] }, bL: { el: [4, 5], ha: [4, 10] }, cerca: [[16, 50], [12, 57], 'plano'], lejos: [[24, 49], [30, 56], 'plano'], ojos: 'dolor', fx: ['sudorL', 'nieve'], nieve: [[38, 58], [42, 58]] },
+    { capa: 0.9, dx: 6, dy: 1, espadaClavada: ESP34, bC: { el: [7, 7], ha: [14, 13] }, bL: { el: [2, 7], ha: [2, 13] }, cerca: [[21, 48], [18, 57], 'plano'], lejos: [[26, 47], [26, 56], 'plano'], ojos: 'sarcasmo' }],
 };
-const SKI_ANIM_T_34 = { reposo: 0.4, andar: 0.11, correr: 0.08, tajo: 0.09, guardia: 0.3, golpe: 0.12, eter: 0.32, caida: 0.18, arrastrarse: 0.2, levantarse: 0.3 };
+const SKI_ANIM_T_34 = { reposo: 0.4, andar: 0.11, correr: 0.08, tajo: 0.09, guardia: 0.3, golpe: 0.12, eter: 0.32, caida: 0.18, arrastrarse: 0.17, levantarse: 0.3,
+  tajoH: 0.08, estocada: 0.08, tajoArriba: 0.08, parada: 0.12, contra: 0.08, esquiva: 0.09, rodar: 0.08, tropiezo: 0.1, recibe: 0.14, espadaAtascada: 0.22 };
 
 /* ---------- la ficha completa y su API */
 SKI.ANIM = { tres4: SKI_ANIM_34, frente: SKI_ANIM_FRENTE, lado: SKI_ANIM_LADO, espalda: SKI_ANIM_ESPALDA };
 SKI.ANIM_T = { tres4: SKI_ANIM_T_34, frente: SKI_ANIM_T_FRENTE, lado: SKI_ANIM_T_LADO, espalda: SKI_ANIM_T_ESPALDA };
-SKI.AVANCE = { tres4: { andar: 3.25, correr: 6.5, arrastrarse: 1.5 }, lado: SKI_AVANCE, frente: {}, espalda: {} };
+SKI.AVANCE = { tres4: { andar: 3.25, correr: 6.5, arrastrarse: 2 }, lado: SKI_AVANCE, frente: {}, espalda: {} };
+/* los movimientos de una vez llevan su desplazamiento dentro de los cuadros (dx); al acabar, el motor suma esto a x */
+SKI.DESPLAZA = { tres4: { golpe: -6, tajoH: 0, estocada: 0, contra: 0, esquiva: -12, rodar: 28, tropiezo: 8, recibe: -4 }, lado: { golpe: -6 } };
 SKI.OJOS = Object.keys(SKI_OJOS);
 SKI.PIES = [SKI_OX + 22, SKI_OY + 60];   // columna del centro y fila del suelo dentro de la cuadrícula
 /* SKI.frame({ vista: 'tres4' | 'lado' | 'frente' | 'espalda', anim, i, t, expr, dir, ...opciones sueltas })
@@ -790,7 +923,7 @@ SKI.frame = function (o = {}) {
   if (o.anim) { const L = SKI.ANIM[vista][o.anim], i = o.i !== undefined ? o.i : Math.floor((o.t || 0) / SKI.ANIM_T[vista][o.anim]);
     op = { ...L[((i % L.length) + L.length) % L.length], ...o }; delete op.anim; }
   if (o.expr) op = { ...op, ojos: o.expr };
-  const g = vista === 'frente' ? SKI.frente(op) : vista === 'espalda' ? skiEspalda(op) : vista === 'lado' ? skiLado(op) : op.tumbado ? ski34Tumbado(op) : ski34(op);
+  const g = vista === 'frente' ? SKI.frente(op) : vista === 'espalda' ? skiEspalda(op) : vista === 'lado' ? skiLado(op) : op.tumbado ? ski34Tumbado(op) : op.bola ? ski34Bola(op) : ski34(op);
   if (o.dir === -1 || o.espejo) g.forEach(r => r.reverse());
   return g;
 };

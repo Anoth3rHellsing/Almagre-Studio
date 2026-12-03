@@ -59,7 +59,8 @@ function bosque(ctx, x0, y0, w, h, s, seed = 1, off = 0) {
 /* ---------- interfaz */
 let vista = 'tres4', anim = 'andar', dir = 1, fondo = 'bosque';
 const ETQ = { reposo: 'reposo', andar: 'andar', correr: 'correr', tajo: 'tajo', guardia: 'guardia', golpe: 'golpe y empujón', caida: 'caída', arrastrarse: 'arrastrarse',
-  levantarse: 'levantarse', eter: 'el éter', huida: 'huida cómica', alejarse: 'alejarse' };
+  levantarse: 'levantarse', eter: 'el éter', huida: 'huida cómica', alejarse: 'alejarse', tajoH: 'tajo horizontal', estocada: 'estocada', tajoArriba: 'tajo hacia arriba',
+  parada: 'parada', contra: 'contra', esquiva: 'esquiva', rodar: 'rodar', tropiezo: 'tropiezo', recibe: 'recibe y cae de culo', espadaAtascada: 'espada atascada' };
 function botones() {
   const bv = document.getElementById('bVista'), ba = document.getElementById('bAnim');
   bv.querySelectorAll('button').forEach(b => b.remove()); ba.querySelectorAll('button').forEach(b => b.remove());
@@ -183,6 +184,38 @@ function hoja34() {
   ski(ctx, g1, 260, bs, 2); paint(ctx, RAMIRO.grid, RAMIRO.pal, 320, bs - 26, 2); ski(ctx, SKI.frame({ dir: -1, anim: 'andar', i: 2 }), 430, bs, 2);
   window.__altoHoja = y + 170;
 }
+/* ---------- hoja del combate y del arrastrarse (3/4): ?hoja=combate */
+function hojaCombate() {
+  document.querySelectorAll('header, .barra, #escena, #tiras').forEach(e => e.style.display = 'none');
+  const cv = document.getElementById('hoja'); cv.style.display = 'block';
+  const W = 2500, H = 6400; cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ddd8ce'; ctx.fillRect(0, 0, W, H);
+  const T = (txt, x, y, f = 'bold 13px system-ui', c = '#5a5048') => { ctx.font = f; ctx.fillStyle = c; ctx.fillText(txt, x, y); };
+  T('SKI · combate, arrastrarse, caída y levantarse (3/4, ×4)', 20, 38, 'bold 28px system-ui', '#2a2420');
+  T('Cada tira con su tiempo por cuadro; las poses clave se repiten para sostenerlas (carga larga, golpe rápido, final sostenido). dx dentro de los cuadros = desplazamiento del movimiento.', 20, 62, '14px system-ui');
+  const s4 = 4, ch = 74 * s4; let y = 100;
+  const NOM = { arrastrarse: 'arrastrarse herido (8) · AVANCE 2 px/cuadro: antebrazos que tiran alternando, la cabeza sube al tirar, la rodilla lejana empuja, la pierna herida quieta, nieve en la capa',
+    caida: 'caída (4): rodillas · de rodillas · de bruces · en el suelo (enlaza con arrastrarse)', levantarse: 'levantarse (3): sobre las manos · de rodillas · casi de pie',
+    tajoH: 'tajoH, tajo horizontal (7): carga · carga · CORTE · sigue · sostiene · recupera · reposo', estocada: 'estocada (7): guardia · se encoge · ZANCADA · sostiene · sostiene · recupera · reposo',
+    tajoArriba: 'tajoArriba (6): abajo · abajo · CORTE hacia arriba · sigue · sostiene · recupera', parada: 'parada (3): guardia · ¡CLANG! · aguanta', contra: 'contra (5): gira · CORTE en diagonal · sigue · sostiene · reposo',
+    esquiva: 'esquiva (5): se agacha · salta atrás · en el aire · cae · de pie (dx −12)', rodar: 'rodar (6): se agacha · bola ×4 · de rodillas (dx +28)',
+    tropiezo: 'tropiezo (7): paso · tropieza · se va · ¡corte sin querer! · de rodillas · «lo tenía pensado» · (dx +8)', recibe: 'recibe (7): golpe · trastabilla · de culo · mareado · mareado · de rodillas · de pie (dx −4)',
+    espadaAtascada: 'espadaAtascada (4): agarra · tira · tira más · resopla' };
+  const bosqueTira = (k, n) => { T('arrastrarse en el bosque de luna (¿se lee de noche?)', 20, y, 'bold 15px system-ui', '#2a2420');
+    const w = 2440, gb = bosque(ctx, 20, y + 8, w, ch, s4, 9); for (let i = 0; i < n; i++) ski(ctx, cuadro('tres4', k, i), 20 + 160 + i * 290 + i * 2 * s4, gb + 2 * s4, s4); y += ch + 44; };
+  for (const k of ['arrastrarse', 'caida', 'levantarse', 'tajoH', 'estocada', 'tajoArriba', 'parada', 'contra', 'esquiva', 'rodar', 'tropiezo', 'recibe', 'espadaAtascada']) {
+    const A = SKI.ANIM.tres4[k], cw = 84 * s4 > (W - 40) / A.length - 8 ? (W - 40) / A.length - 8 : 84 * s4;
+    T(NOM[k] + ' · ' + SKI.ANIM_T.tres4[k] + ' s/cuadro', 20, y, 'bold 15px system-ui', '#2a2420');
+    A.forEach((_, i) => { const x = 20 + i * (cw + 8); ctx.fillStyle = i % 2 ? '#d3cdc2' : '#cdc7bb'; ctx.fillRect(x, y + 8, cw, ch);
+      ski(ctx, cuadro('tres4', k, i), x + cw / 2 - 2 * s4, y + 8 + ch - 10, s4); T(String(i + 1), x + 4, y + 22, '11px system-ui'); });
+    y += ch + 44;
+    if (k === 'arrastrarse') bosqueTira('arrastrarse', 8);
+  }
+  T('mirando a la izquierda (espejo): tajoH 3 · estocada 3 · contra 2 · tropiezo 4', 20, y, 'bold 15px system-ui', '#2a2420');
+  [['tajoH', 2], ['estocada', 2], ['contra', 1], ['tropiezo', 3]].forEach(([k, i], j) => { const x = 20 + j * (84 * s4 + 8); ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y + 8, 84 * s4, ch);
+    ski(ctx, cuadro('tres4', k, i, { dir: -1 }), x + 42 * s4, y + 8 + ch - 10, s4); });
+  window.__altoHoja = y + ch + 30;
+}
 /* ---------- hoja del frente (la de antes): ?hoja=frente */
 function hojaFrente() {
   document.querySelectorAll('header, .barra, #escena, #tiras').forEach(e => e.style.display = 'none');
@@ -207,6 +240,6 @@ function hojaFrente() {
 }
 const Q = new URLSearchParams(location.search);
 window.addEventListener('load', () => {
-  if (Q.get('hoja') === 'lado') hojaLado(); else if (Q.get('hoja') === '34') hoja34(); else if (Q.get('hoja') === 'frente') hojaFrente(); else { botones(); requestAnimationFrame(bucle); }
+  if (Q.get('hoja') === 'lado') hojaLado(); else if (Q.get('hoja') === '34') hoja34(); else if (Q.get('hoja') === 'combate') hojaCombate(); else if (Q.get('hoja') === 'frente') hojaFrente(); else { botones(); requestAnimationFrame(bucle); }
   window.__ready = true; });
 </script></body></html>

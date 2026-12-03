@@ -757,7 +757,7 @@ function repPintaSK(put_, id, f, x, z, o, cabPx) {
     if (!o.rot && !hunde) repLucesSK(c, fx, fy, cell, dir < 0, o);
     if (o.despues) o.despues(R, { fx, fy: fy0, cell }); });
   return R; }
-const REP_UNA_SKI_SK = ['tajo', 'golpe', 'eter', 'caida', 'levantarse'];
+const REP_UNA_SKI_SK = ['tajo', 'golpe', 'eter', 'caida', 'levantarse', 'tajoH', 'estocada', 'tajoArriba', 'parada', 'contra', 'esquiva', 'rodar', 'tropiezo', 'recibe', 'espadaAtascada'];
 /* SKI en el mundo */
 function skiSK(put_, t, x, z, o = {}) {
   const vista = SKI.ANIM[o.vista] ? o.vista : 'tres4', A = SKI.ANIM[vista], anim = A[o.anim] ? o.anim : 'reposo', L = A[anim], T = SKI.ANIM_T[vista][anim] * (o.lento || 1), n = L.length;
