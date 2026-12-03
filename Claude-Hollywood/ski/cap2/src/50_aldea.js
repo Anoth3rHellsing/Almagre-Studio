@@ -982,8 +982,9 @@ function sceneSotanoSK(t) { aldAldeaSK(); const S = SKSOT, A = ALD_SK.ALDEA, Q =
       put_(ez - 12, () => { if (ez - CAM.z < 15) return; const s = PS(ez), fl = .85 + .15 * Math.sin(t * 13) * Math.sin(t * 5.7), y0 = Q.TABLERO;
         for (const [dx, dy, r, k] of [[30, -46, 34, .42], [34, -22, 26, .3], [14, -50, 22, .3], [4, -18, 12, .34]]) { const p = PJ(ex + dx, y0 + dy, ez - 8); LGF(p[0], p[1], r * s, '255,176,96', k * fl); } });
       /* Brusca: se va a la estantería y se come un contrato entero */
-      aldMonSK(put_, t, 'brusca', brD.x, brD.z, { anim: brD.mueve ? 'andar' : t >= tCome && t < tCome + 2.2 ? 'come' : t >= tCome + 2.2 && t < S.porque ? 'mirar' : 'reposo', t0: t >= tCome ? tCome : S.A, dir: brD.mueve ? (brD.dir || 1) : 1,
-        contrato: t >= tCome - .7 && t < tCome + .2 ? 1 : undefined, papel: t >= tCome + .2 && t < tCome + 1.8 ? 1 - aldTSK(t, tCome + .2, tCome + 1.8) : undefined, luz: L(brD.x, brD.z) });
+      aldMonSK(put_, t, 'brusca', brD.x, brD.z, { anim: brD.mueve ? 'andar' : t >= tCome - .6 && t < tCome + 2.8 ? 'come' : t >= tCome + 2.8 && t < S.porque ? 'mirar' : 'reposo', t0: t >= tCome ? tCome : S.A, dir: brD.mueve ? (brD.dir || 1) : 1,
+        /* lo saca de la balda y lo sujeta entero en la boca; con el ¡ÑAM!, lo mastica despacio (que se lea) y se lo traga */
+        i: !brD.mueve && t >= tCome - .6 && t < tCome ? 0 : undefined, lento: t >= tCome - .6 && t < tCome + 2.8 ? 1.4 : undefined, luz: L(brD.x, brD.z) });
     }, () => {
       aldGolpeSK(t, [tCl, 'metal', lerp(skP[0], ex, .62), 60, ez - 20, '¡CLANG!', 1]);
       if (t >= tCl + .22 && t < tCl + 1.2) aldOnoSK('brrrrr', t, tCl + .22, skP[0] + 40, 150, skP[1] - 10, { dur: .9, k: .6, rot: .05 });
