@@ -9,7 +9,7 @@ sonido sin conexión con __renderSong. La diferencia es cómo reparte el trabajo
     memoria), al volver a exportar con los mismos ajustes se rehace solo lo que faltaba;
   · al final une los bloques sin recodificar, comprueba que están todos los fotogramas y mide el volumen (LUFS y pico real).
 Lo usa exportador.py; también se puede llamar solo:  python motor.py pelicula.html salida.mp4 [--fps 60] [--w 1920 --h 1080]"""
-import asyncio, base64, collections, json, os, pathlib, re, shutil, struct, subprocess, sys, threading, time
+import asyncio, base64, collections, json, os, pathlib, re, shutil, struct, subprocess, sys, tempfile, threading, time
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(AQUI, '..', 'herramientas')))
@@ -24,6 +24,69 @@ CALIDADES = {'maxima': 14, 'alta': 18, 'equilibrada': 21, 'ligera': 24}   # CRF 
 
 
 class Detenido(Exception): pass
+
+
+# ---------------------------------------------------------------- la gráfica
+# Codificar con la gráfica (NVENC, AMF, Quick Sync, VideoToolbox) quita a la CPU todo el trabajo de x264, y esos núcleos
+# quedan para los navegadores que dibujan. Dibujar con la gráfica (Chromium con aceleración) es aparte y experimental:
+# cada fotograma hay que leerlo de vuelta de la gráfica, así que en unas películas gana y en otras no. «Probar la gráfica» lo mide.
+HW = [('h264_nvenc', 'NVIDIA (NVENC)', 5), ('h264_amf', 'AMD (AMF)', 3), ('h264_qsv', 'Intel (Quick Sync)', 3), ('h264_videotoolbox', 'Apple (VideoToolbox)', 3)]
+NOMBRES_COD = dict([('libx264', 'Procesador (x264)')] + [(c, n) for c, n, _s in HW])
+SESIONES = {c: s for c, _n, s in HW}
+
+
+def args_codificador(cod, calidad='alta', preset='medium'):
+    """Los argumentos de ffmpeg de cada codificador, con la calidad equivalente al CRF de x264 de cada nivel."""
+    crf = CALIDADES.get(calidad, 18)
+    if cod == 'h264_nvenc':
+        return ['-c:v', 'h264_nvenc', '-preset', {'veryfast': 'p3', 'medium': 'p5', 'slow': 'p7'}.get(preset, 'p5'), '-tune', 'hq', '-rc', 'vbr', '-cq', str(crf + 1), '-b:v', '0',
+                '-spatial-aq', '1', '-temporal-aq', '1', '-rc-lookahead', '20', '-bf', '3', '-profile:v', 'high', '-pix_fmt', 'yuv420p']
+    if cod == 'h264_amf':
+        q = crf + 1
+        return ['-c:v', 'h264_amf', '-quality', {'veryfast': 'speed', 'medium': 'balanced', 'slow': 'quality'}.get(preset, 'balanced'), '-rc', 'cqp',
+                '-qp_i', str(q), '-qp_p', str(q + 2), '-qp_b', str(q + 4), '-profile:v', 'high', '-pix_fmt', 'yuv420p']
+    if cod == 'h264_qsv':
+        return ['-c:v', 'h264_qsv', '-preset', {'veryfast': 'veryfast', 'medium': 'medium', 'slow': 'slower'}.get(preset, 'medium'), '-global_quality', str(crf + 2),
+                '-profile:v', 'high', '-pix_fmt', 'nv12']
+    if cod == 'h264_videotoolbox':
+        return ['-c:v', 'h264_videotoolbox', '-q:v', str({14: 80, 18: 68, 21: 58, 24: 48}.get(crf, 68)), '-allow_sw', '0', '-profile:v', 'high', '-pix_fmt', 'yuv420p']
+    return ['-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p']
+
+
+def probar_codificador(ff, cod, w=1920, h=1080, fps=60, calidad='alta', preset='medium'):
+    """(funciona, error): codifica unos fotogramas de verdad con ese codificador y esos ajustes (que esté en la lista de ffmpeg
+    no basta: puede faltar el controlador, la gráfica o la sesión)."""
+    n = 6; cmd = [ff, '-hide_banner', '-nostdin', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', '%dx%d' % (w, h), '-r', str(fps), '-i', '-',
+                  *args_codificador(cod, calidad, preset), '-f', 'null', '-']
+    try:
+        r = subprocess.run(cmd, input=bytes(w * h * 3 // 2) * n, capture_output=True, timeout=90, **NOWIN)
+        return r.returncode == 0, r.stderr.decode('utf-8', 'replace').strip()[-400:]
+    except Exception as e: return False, str(e)
+
+
+_HW_CACHE = {}
+def codificadores_graficos(ff=None):
+    """Los codificadores de la gráfica que funcionan en este ordenador: [{'id', 'nombre'}] (se mira una vez)."""
+    ff = ff or V.ffmpeg_exe()
+    if not ff: return []
+    if ff in _HW_CACHE: return _HW_CACHE[ff]
+    try: lista = subprocess.run([ff, '-hide_banner', '-encoders'], capture_output=True, text=True, errors='replace', timeout=30, **NOWIN).stdout
+    except Exception: lista = ''
+    ok = [{'id': c, 'nombre': n} for c, n, _s in HW if re.search(r'\b%s\b' % c, lista) and probar_codificador(ff, c)[0]]
+    _HW_CACHE[ff] = ok; return ok
+
+
+def flags_gpu():
+    """Chromium con la gráfica (sin ventana, Chromium suele dibujar con SwiftShader, que es la CPU)."""
+    f = ['--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-accelerated-2d-canvas', '--enable-zero-copy']
+    if sys.platform == 'win32': f.append('--use-angle=d3d11')
+    elif sys.platform == 'darwin': f.append('--use-angle=metal')
+    return f
+
+
+RENDERER_JS = '''() => { try { const g = document.createElement('canvas').getContext('webgl'); const e = g && g.getExtension('WEBGL_debug_renderer_info');
+  return g ? (e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)) : 'sin WebGL'; } catch (x) { return 'desconocido'; } }'''
+def es_software(renderer): return not renderer or any(k in renderer.lower() for k in ('swiftshader', 'llvmpipe', 'software', 'basic render', 'sin webgl'))
 
 
 # ---------------------------------------------------------------- el sistema
@@ -87,14 +150,20 @@ def buscar_chromium(extra=None):
     return None
 
 
-async def lanzar(p, chrome=None):
-    """Chromium sin ventana: el de Playwright si está bien instalado; si no, el que se encuentre."""
+async def lanzar(p, chrome=None, gpu=False):
+    """Chromium sin ventana: el de Playwright si está bien instalado; si no, el que se encuentre. Con gpu, con la gráfica
+    (y, si están, Chrome o Edge del sistema, que la aprovechan mejor que el Chromium de pruebas)."""
+    args = V.LAUNCH + (flags_gpu() if gpu else [])
+    if gpu and not chrome:
+        for canal in ('chrome', 'msedge'):
+            try: return await p.chromium.launch(channel=canal, args=args)
+            except Exception: pass
     if not chrome:
-        try: return await p.chromium.launch(args=V.LAUNCH)
+        try: return await p.chromium.launch(args=args)
         except Exception: pass
     c = buscar_chromium(chrome)
     if not c: raise RuntimeError('No encuentro Chromium: pulsa «Instalar lo necesario» (o: python -m playwright install chromium)')
-    return await p.chromium.launch(executable_path=c, args=V.LAUNCH)
+    return await p.chromium.launch(executable_path=c, args=args)
 
 
 def bloque_s(dur):
@@ -155,7 +224,7 @@ class Inspector:
 class Trabajo:
     """Lo que hay que exportar y cómo va. exportador.py lo guarda en la cola (a_dict / de_dict) y lee su estado."""
     CAMPOS = ('id', 'src', 'out', 'w', 'h', 'fps', 'calidad', 'preset', 'audio', 'abr', 'desde', 'hasta', 'fundido', 'navegadores', 'transferencia',
-              'nombre', 'estado', 'error', 'informe', 'creado', 'segundos', 'hechos', 'total')
+              'codificador', 'dibujo', 'codec_usado', 'nombre', 'estado', 'error', 'informe', 'creado', 'segundos', 'hechos', 'total')
 
     def __init__(self, **kw):
         self.id = kw.get('id') or '%x' % int(time.time() * 1000)
@@ -165,6 +234,10 @@ class Trabajo:
         self.audio, self.abr = bool(kw.get('audio', True)), int(kw.get('abr', 256))
         self.desde, self.hasta = float(kw.get('desde') or 0), (float(kw['hasta']) if kw.get('hasta') not in (None, '') else None)
         self.fundido = bool(kw.get('fundido', True)); self.navegadores = kw.get('navegadores') or 'auto'
+        self.codificador = kw.get('codificador') or 'auto'          # 'auto' (la gráfica si hay), 'cpu' o un codificador de HW
+        self.dibujo = kw.get('dibujo') or 'cpu'                     # 'cpu' o 'grafica' (Chromium con aceleración)
+        self.codec_usado = kw.get('codec_usado')
+        self.cod, self.sem = 'libx264', None                        # en vivo: el codificador elegido y el límite de sesiones de la gráfica
         self.transferencia = kw.get('transferencia', 'jpeg'); self.nombre = kw.get('nombre') or os.path.basename(self.out)
         self.estado, self.error, self.informe = kw.get('estado', 'en_cola'), kw.get('error'), kw.get('informe')
         self.creado = kw.get('creado') or time.time(); self.segundos = float(kw.get('segundos') or 0)   # trabajo acumulado (sin pausas)
@@ -245,7 +318,7 @@ class Motor:
     """Un bucle asyncio en su propio hilo con un navegador compartido (inspector) y las exportaciones."""
     def __init__(self, chrome=None, al_terminar=None):
         self.chrome, self.al_terminar = chrome, al_terminar
-        self.loop = asyncio.new_event_loop(); self._pw = self._b = None; self.insp = None; self.activo = None
+        self.loop = asyncio.new_event_loop(); self._pw = self._b = None; self._b_gpu = False; self.insp = None; self.activo = None; self.probando = False
         self.hilo = threading.Thread(target=self._corre, daemon=True); self.hilo.start()
 
     def _corre(self):
@@ -258,11 +331,17 @@ class Motor:
 
     def en_bucle(self, fn, *a): self.loop.call_soon_threadsafe(fn, *a)
 
-    async def navegador(self):
-        if self._b and self._b.is_connected(): return self._b
+    async def navegador(self, gpu=None):
+        """El navegador compartido. gpu None: el que haya; True/False: con o sin la gráfica (si no es así, se relanza)."""
+        if self._b and self._b.is_connected() and (gpu is None or gpu == self._b_gpu): return self._b
+        if self._b:
+            await self.insp.cerrar()
+            try: await self._b.close()
+            except Exception: pass
+            self._b = None
         from playwright.async_api import async_playwright
         if not self._pw: self._pw = await async_playwright().start()
-        self._b = await lanzar(self._pw, self.chrome); return self._b
+        self._b = await lanzar(self._pw, self.chrome, bool(gpu)); self._b_gpu = bool(gpu); return self._b
 
     async def cerrar(self):
         await self.insp.cerrar()
@@ -284,7 +363,11 @@ class Motor:
             os.makedirs(tr.carpeta, exist_ok=True); tr.anota('exportando %s → %s' % (tr.src, tr.out))
             libre_gb = shutil.disk_usage(tr.carpeta).free / 1e9
             if libre_gb < 4: tr.anota('aviso: quedan %.1f GB libres en el disco; una película larga a 1080p60 necesita unas dos veces su tamaño mientras se exporta' % libre_gb)
-            b = await self.navegador()
+            b = await self.navegador(gpu=tr.dibujo == 'grafica')
+            if tr.dibujo == 'grafica':
+                pg, _e = await V.open_film(b, url(tr.src), 320, 180); rnd = await pg.evaluate(RENDERER_JS); await pg.close()
+                tr.anota('dibujo con la gráfica: %s%s' % (rnd, ' (¡ojo!: es por software, no se nota la gráfica)' if es_software(rnd) else ''))
+            await self._elige_codificador(tr, ff)
             if tr.meta and tr.meta.get('huella') == huella(tr.src): dur_film, tiene_son, titulo = tr.meta['dur'], tr.meta['sonido'], tr.meta['titulo']
             else:
                 pg, _e = await V.open_film(b, url(tr.src), 320, 180)
@@ -295,6 +378,7 @@ class Motor:
             if tr.audio and not tiene_son: tr.anota('esta película no tiene sonido sin conexión: el vídeo sale mudo')
             plan = {'src': os.path.abspath(tr.src), 'huella': huella(tr.src), 'w': tr.w, 'h': tr.h, 'fps': tr.fps, 'crf': CALIDADES.get(tr.calidad, 18),
                     'preset': tr.preset, 'desde': desde, 'hasta': hasta, 'transferencia': tr.transferencia, 'bloque': bloque_s(dur), 'sonido': sonido, 'version': 1}
+            if tr.cod != 'libx264': plan['codec'] = tr.cod   # los bloques se unen sin recodificar: todos con el mismo codificador
             pp = os.path.join(tr.carpeta, 'plan.json')
             viejo = json.load(open(pp, encoding='utf-8')) if os.path.exists(pp) else None
             if viejo and viejo != plan:
@@ -346,6 +430,70 @@ class Motor:
             if self.al_terminar: self.al_terminar(tr)
         return tr
 
+    async def _elige_codificador(self, tr, ff):
+        """tr.cod: el codificador de la gráfica si se pide (o si es «auto» y hay uno que funcione con estos ajustes); si no, x264."""
+        tr.cod, tr.sem = 'libx264', None
+        if tr.codificador not in ('cpu', 'libx264'):
+            hw = [c['id'] for c in await asyncio.to_thread(codificadores_graficos, ff)]
+            quiero = hw if tr.codificador == 'auto' else [tr.codificador]
+            for c in quiero:
+                ok, err = await asyncio.to_thread(probar_codificador, ff, c, tr.w, tr.h, tr.fps, tr.calidad, tr.preset)
+                if ok: tr.cod = c; break
+                tr.anota('%s no sirve para este vídeo (%s): se usa el procesador' % (NOMBRES_COD.get(c, c), (err.splitlines() or ['sin detalle'])[-1][:160]))
+            if tr.codificador == 'auto' and not hw: tr.anota('no hay codificador de la gráfica: se codifica con el procesador (x264)')
+        if tr.cod != 'libx264': tr.sem = asyncio.Semaphore(SESIONES.get(tr.cod, 3))
+        tr.codec_usado = tr.cod; tr.anota('codificador: %s' % NOMBRES_COD.get(tr.cod, tr.cod))
+
+    async def probar_grafica(self, src, w=1920, h=1080, fps=60, calidad='alta', preset='medium', avance=None):
+        """Mide los fotogramas por segundo de verdad con el procesador, codificando con la gráfica y dibujando también con ella:
+        varios navegadores a la vez (como al exportar), unos segundos cada uno desde puntos distintos de la película."""
+        ff = V.ffmpeg_exe()
+        if not ff: raise RuntimeError('Falta ffmpeg: pulsa «Instalar lo necesario»')
+        if self.activo: raise RuntimeError('Hay una exportación en marcha')
+        self.probando = True; res = []; carpeta = tempfile.mkdtemp(prefix='exportador-prueba-'); seg = 3.0
+        try:
+            hw = await asyncio.to_thread(codificadores_graficos, ff)
+            cods = ['libx264'] + [c['id'] for c in hw[:1]]
+            pruebas = [(c, False) for c in cods] + [(cods[-1], True)]
+            j = max(1, min(4, navegadores_auto(src, False)))
+            for n, (cod, gpu) in enumerate(pruebas):
+                nombre = NOMBRES_COD[cod] + (' + dibujo con la gráfica' if gpu else '')
+                if avance: avance(n, len(pruebas), nombre)
+                r = {'codificador': 'cpu' if cod == 'libx264' else cod, 'dibujo': 'grafica' if gpu else 'cpu', 'nombre': nombre}
+                tr = Trabajo(src=src, out=os.path.join(carpeta, 'p%d.mp4' % n), w=w, h=h, fps=fps, calidad=calidad, preset=preset, audio=False)
+                tr.continuar = asyncio.Event(); tr.continuar.set(); tr.cod = cod
+                if cod != 'libx264': tr.sem = asyncio.Semaphore(SESIONES.get(cod, 3))
+                os.makedirs(tr.carpeta, exist_ok=True); pgs = []
+                try:
+                    b = await self.navegador(gpu=gpu)
+                    for _k in range(j): pgs.append((await V.open_film(b, url(src), w, h))[0])
+                    if gpu: r['renderer'] = await pgs[0].evaluate(RENDERER_JS); r['software'] = es_software(r['renderer'])
+                    dur = await pgs[0].evaluate('FILM.DUR'); nf = int(seg * fps)
+                    k0s = [int(dur * fps * (k + 1) / (j + 1)) for k in range(j)]
+                    t0 = time.time()
+                    await asyncio.gather(*(self._render_bloque(tr, pgs[k], ff, (k, k0s[k], k0s[k] + nf), 0.0, k) for k in range(j)))
+                    r['fps'] = round(j * nf / (time.time() - t0), 2); r['ok'] = True
+                except Exception as e: r['ok'] = False; r['error'] = (str(e).splitlines() or [e.__class__.__name__])[0][:240]
+                finally:
+                    for pg in pgs:
+                        try: await pg.close()
+                        except Exception: pass
+                res.append(r)
+            if self._b_gpu:   # la gráfica, libre otra vez
+                try: await self._b.close()
+                except Exception: pass
+                self._b = None
+        finally:
+            self.probando = False; shutil.rmtree(carpeta, ignore_errors=True)
+        buenos = [r for r in res if r.get('ok')]
+        base = next((r['fps'] for r in buenos if r['codificador'] == 'cpu' and r['dibujo'] == 'cpu'), None)
+        for r in buenos: r['ganancia'] = round(r['fps'] / base, 2) if base else None
+        # lo más rápido, pero solo si gana de verdad (más de un 5 %: menos es ruido) y, al dibujar, si la gráfica se usó de verdad
+        mejor = buenos[0] if buenos else None
+        for r in buenos[1:]:
+            if r['fps'] > mejor['fps'] * 1.05 and not r.get('software'): mejor = r
+        return {'resultados': res, 'mejor': mejor, 'navegadores': j, 'segundos': seg, 'w': w, 'h': h, 'fps': fps, 'graficas': hw, 'cuando': time.time()}
+
     @staticmethod
     def _bloque(tr, i): return os.path.join(tr.carpeta, 'b%04d.mp4' % i)
 
@@ -389,10 +537,15 @@ class Motor:
     async def _render_bloque(self, tr, pg, ff, bl, desde, n):
         i, k0, k1 = bl; dst = self._bloque(tr, i); tmp = dst[:-4] + '.tmp.mp4'; fps = tr.fps; ticks = max(1, round(60 / fps))
         png = tr.transferencia == 'png'
-        enc = await asyncio.create_subprocess_exec(
-            ff, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png' if png else 'mjpeg', '-framerate', str(fps), '-i', '-',
-            '-c:v', 'libx264', '-preset', tr.preset, '-crf', str(CALIDADES.get(tr.calidad, 18)), '-pix_fmt', 'yuv420p', '-r', str(fps), tmp,
-            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE, **NOWIN)
+        if tr.sem: await tr.sem.acquire()   # la gráfica admite pocas sesiones de codificación a la vez
+        try:
+            enc = await asyncio.create_subprocess_exec(
+                ff, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png' if png else 'mjpeg', '-framerate', str(fps), '-i', '-',
+                *args_codificador(tr.cod, tr.calidad, tr.preset), '-r', str(fps), tmp,
+                stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE, **NOWIN)
+        except BaseException:
+            if tr.sem: tr.sem.release()
+            raise
         contados = 0
         try:
             # medio segundo de calentamiento antes del primer fotograma (telas y física quedan como si viniera de atrás)
@@ -421,6 +574,8 @@ class Motor:
             try: os.remove(tmp)
             except OSError: pass
             raise
+        finally:
+            if tr.sem: tr.sem.release()
 
     async def _sonido(self, tr, b, desde, hasta):
         """El sonido en tramos de 30 s (con 12 s de colchón previo y uniones fundidas en 50 ms), cada uno guardado en disco."""
@@ -526,9 +681,16 @@ if __name__ == '__main__':
     ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--fps', type=int, default=60); ap.add_argument('--w', type=int, default=1920); ap.add_argument('--h', type=int, default=1080)
     ap.add_argument('--calidad', default='alta', choices=list(CALIDADES)); ap.add_argument('--desde', type=float, default=0); ap.add_argument('--hasta', type=float)
     ap.add_argument('--navegadores', default='auto'); ap.add_argument('--sin-sonido', action='store_true'); ap.add_argument('--chrome')
+    ap.add_argument('--codificador', default='auto', help="auto (la gráfica si hay), cpu o h264_nvenc / h264_amf / h264_qsv / h264_videotoolbox")
+    ap.add_argument('--dibujo', default='cpu', choices=['cpu', 'grafica']); ap.add_argument('--probar', action='store_true', help='mide procesador y gráfica (out se ignora)')
     a = ap.parse_args()
     m = Motor(chrome=a.chrome)
-    tr = Trabajo(src=a.src, out=a.out, fps=a.fps, w=a.w, h=a.h, calidad=a.calidad, desde=a.desde, hasta=a.hasta, navegadores=a.navegadores, audio=not a.sin_sonido)
+    if a.probar:
+        print(json.dumps(m.llama(m.probar_grafica(a.src, a.w, a.h, a.fps, a.calidad, avance=lambda n, t, s: print('prueba %d/%d: %s' % (n + 1, t, s), flush=True)), 1800),
+                         ensure_ascii=False, indent=1))
+        m.llama(m.cerrar(), 30); sys.exit(0)
+    tr = Trabajo(src=a.src, out=a.out, fps=a.fps, w=a.w, h=a.h, calidad=a.calidad, desde=a.desde, hasta=a.hasta, navegadores=a.navegadores, audio=not a.sin_sonido,
+                 codificador=a.codificador, dibujo=a.dibujo)
     if V.es_vertical(a.src) and tr.w > tr.h: tr.w, tr.h = tr.h, tr.w
     f = m.llama(m.exportar(tr)); ultimo = ''
     try:

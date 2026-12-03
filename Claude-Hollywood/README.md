@@ -184,6 +184,11 @@ La forma recomendada de pasar las películas a MP4, con vista previa, cola de tr
 
    Las películas hechas en vertical salen en vertical solas.
    En *Ajustes avanzados* se cambian la resolución, los fotogramas por segundo, la calidad, la compresión, el sonido, los intermedios en PNG sin pérdida y cuántos navegadores dibujan a la vez.
+
+   **La gráfica.** Si el ordenador tiene una gráfica que codifica vídeo (NVIDIA con NVENC, AMD, Intel Quick Sync o Apple), el Exportador la usa sola para comprimir el MP4. *Codificar con* → «Automático». Así la CPU queda libre para los navegadores que dibujan. Si la gráfica falla con esos ajustes, vuelve a x264 sin hacer nada.
+   - *Dibujar con* → «Gráfica» hace que también Chromium dibuje con ella. Es experimental: en unas películas gana y en otras no.
+   - **«Probar la gráfica»** mide en unos 2 minutos, con la película elegida, el procesador, la gráfica y la gráfica dibujando. Con «Usar lo más rápido» se queda con lo que gane de verdad (más de un 5 %).
+   - Desde la consola: `python exportador/motor.py película.html /dev/null --probar`, y `--codificador cpu|h264_nvenc|…` y `--dibujo grafica` al exportar.
 5. **Qué exportar**: toda la película, un capítulo o un tramo. Las teclas **I** y **O** marcan el inicio y el final en la posición de la vista previa.
 6. Pulsa **«Exportar ahora»**, o **«+ Cola»** para encadenar varias y dejarlas trabajando.
    Abajo se ven el porcentaje, los fotogramas, la velocidad, cuánto queda, a qué hora termina y, en directo, lo que se está dibujando. Se puede pausar, detener y reanudar.

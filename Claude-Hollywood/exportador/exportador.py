@@ -8,7 +8,7 @@ Opciones: --sin-ventana (solo el servidor; imprime la dirección) · --puerto N 
 
 Cómo está hecho: un servidor local (solo 127.0.0.1, con una clave por sesión) sirve interfaz.html y una API JSON; la ventana es
 Edge, Chrome o el Chromium de Playwright en modo aplicación (sin barras de navegador). El trabajo lo hace motor.py."""
-import http.server, importlib, importlib.util, json, os, queue, re, secrets, shutil, subprocess, sys, threading, time, urllib.parse, urllib.request, webbrowser
+import asyncio, http.server, importlib, importlib.util, json, os, queue, re, secrets, shutil, subprocess, sys, threading, time, urllib.parse, urllib.request, webbrowser
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.normpath(os.path.join(AQUI, '..'))                   # Claude-Hollywood/Claude-Hollywood
@@ -129,6 +129,7 @@ class App:
             if tr.estado in ('interrumpido', 'detenido'): tr.hechos = M.progreso_guardado(tr)
         self.cola_activa = False; self.procesando = False
         self.deps = {'ok': None, 'falta': [], 'instalando': False, 'log': []}
+        self.graficas = None; self.prueba = None   # codificadores de la gráfica que funcionan; la prueba en marcha
         self.bib, self.bib_version, self.bib_cache = [], 0, {}
         self.info_cache = {}; self.cargando = {}
         self.ultimo_ping = time.time(); self.ventana = None; self.t_ventana = 0; self.salida_pedida = False
@@ -150,6 +151,28 @@ class App:
             except Exception as e: falta.append('Chromium'); print('chromium:', e)
         if not V.ffmpeg_exe(): falta.append('ffmpeg')
         self.deps.update(ok=not falta, falta=falta)
+        if V.ffmpeg_exe():
+            try: self.graficas = M.codificadores_graficos()
+            except Exception as e: self.graficas = []; print('gráfica:', e)
+
+    # ---- probar la gráfica
+    def probar(self, d):
+        if self.motor.activo or self.procesando: return {'error': 'Espera a que termine la exportación en marcha.'}
+        if self.prueba and self.prueba.get('estado') == 'probando': return {'ok': True}
+        src = os.path.abspath(d.get('ruta') or '')
+        if not os.path.isfile(src): return {'error': 'Elige primero una película: la prueba la usa.'}
+        w, h = int(d.get('w', 1920)), int(d.get('h', 1080))
+        if V.es_vertical(src) and w > h: w, h = h, w
+        self.prueba = {'estado': 'probando', 'paso': 'Preparando', 'n': 0, 'total': 3, 'pelicula': os.path.basename(src)}
+        def avance(n, total, nombre): self.prueba.update(paso=nombre, n=n, total=total)
+        def run():
+            try:
+                r = self.motor.llama(self.motor.probar_grafica(src, w, h, int(d.get('fps', 60)), d.get('calidad', 'alta'), d.get('preset', 'medium'), avance), 1800)
+                r['pelicula'] = os.path.basename(src); self.ajustes['prueba_grafica'] = r; self.guardar()
+                self.prueba = {'estado': 'hecho'}
+            except Exception as e: self.prueba = {'estado': 'error', 'error': str(e) or e.__class__.__name__}
+        threading.Thread(target=run, daemon=True).start()
+        return {'ok': True}
 
     def instalar(self):
         if self.deps['instalando']: return
@@ -232,13 +255,13 @@ class App:
         try: k = (ruta, M.huella(ruta))
         except OSError: return {'error': 'No encuentro el archivo'}
         if k in self.info_cache: return self.info_cache[k]
-        if self.motor.activo: return {'ocupado': True}
+        if self.motor.activo or self.motor.probando: return {'ocupado': True}
         try: d = self.motor.llama(self.motor.insp.info(ruta), 240)
         except Exception as e: return {'error': 'No se pudo abrir la película: %s' % (str(e).splitlines()[0] if str(e) else e.__class__.__name__)}
         d['huella'] = k[1]; self.info_cache[k] = d; return d
 
     def fotograma(self, ruta, t, vertical):
-        if self.motor.activo: return None
+        if self.motor.activo or self.motor.probando: return None
         return self.motor.llama(self.motor.insp.fotograma(ruta, t, vertical), 120)
 
     # ---- la cola
@@ -262,6 +285,7 @@ class App:
         tr = M.Trabajo(src=src, out=out, w=w, h=h, fps=int(a.get('fps', 60)), calidad=a.get('calidad', 'alta'), preset=a.get('preset', 'medium'),
                        audio=a.get('audio', True), abr=int(a.get('abr', 256)), desde=a.get('desde') or 0, hasta=a.get('hasta'), fundido=a.get('fundido', True),
                        navegadores=a.get('navegadores', 'auto'), transferencia=a.get('transferencia', 'jpeg'),
+                       codificador=a.get('codificador', 'auto'), dibujo=a.get('dibujo', 'cpu'),
                        meta={'dur': info['dur'], 'sonido': info['sonido'], 'titulo': info['titulo'], 'huella': info['huella']} if info and 'dur' in info else None)
         with self.lock:
             if d.get('ahora'):
@@ -282,6 +306,7 @@ class App:
     async def _procesar(self):
         try:
             while self.cola_activa:
+                while self.motor.probando: await asyncio.sleep(1)   # la prueba de la gráfica usa los navegadores
                 tr = next((t for t in self.cola if t.estado == 'en_cola'), None)
                 if not tr: break
                 await self.motor.exportar(tr)
@@ -346,7 +371,8 @@ class App:
             d = t.a_dict(); d['etapa'] = t.etapa; d['activo'] = t.estado in ACTIVOS
             if d['activo'] or t.log: d['vivo'] = t.vivo()
             cola.append(d)
-        return {'version': VERSION, 'deps': self.deps, 'sistema': {'cpus': os.cpu_count(), 'ram': tot, 'libre': libre, 'plataforma': sys.platform},
+        return {'version': VERSION, 'deps': self.deps, 'sistema': {'cpus': os.cpu_count(), 'ram': tot, 'libre': libre, 'plataforma': sys.platform,
+                                                                    'graficas': self.graficas, 'codificadores': M.NOMBRES_COD}, 'prueba': self.prueba,
                 'dialogo_nativo': self.dialogos.ok, 'bib_version': self.bib_version, 'cola': cola, 'cola_activa': self.cola_activa or self.procesando,
                 'ajustes': self.ajustes, 'preajustes': PREAJUSTES, 'ocupado': bool(self.motor.activo)}
 
@@ -471,6 +497,7 @@ def hacer_manejador(app):
                 r = d.get('ruta', '')
                 return {'ok': abrir_en_sistema(r, d.get('carpeta', False)) if os.path.exists(r) else False}
             if ac == 'instalar': app.instalar(); return {'ok': True}
+            if ac == 'probar': return app.probar(d)
             if ac == 'salir': threading.Thread(target=app.salir, daemon=True).start(); return {'ok': True}
             return {'error': 'acción desconocida: %s' % ac}
     return H

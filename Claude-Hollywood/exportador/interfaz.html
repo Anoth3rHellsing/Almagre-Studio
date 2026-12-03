@@ -147,6 +147,12 @@ details.mas[open] > summary .flecha { transform: rotate(90deg); }
 select, input.campo { height: 32px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel2); padding: 0 9px; outline: none; width: 100%; }
 select:focus, input.campo:focus { border-color: var(--accent); }
 .pista-txt { color: var(--dim); font-size: 12px; margin-top: 6px; }
+.prueba { margin-top: 8px; display: grid; gap: 4px; font-size: 12.5px; }
+.prueba:empty { display: none; }
+.prueba .pf { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 5px 8px; border-radius: 7px; background: var(--panel3); }
+.prueba .pf.mejor { outline: 1px solid var(--accent); }
+.prueba .pf small { color: var(--dim); grid-column: 1 / -1; }
+.prueba .pie { color: var(--dim); font-size: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .interruptor { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
 .interruptor input { display: none; }
 .interruptor i { width: 34px; height: 20px; border-radius: 20px; background: var(--line2); position: relative; transition: background .15s; flex: none; }
@@ -316,6 +322,10 @@ kbd { font: 11.5px var(--mono); background: var(--panel3); border: 1px solid var
               <select id="a-abr" style="width:auto"><option value="192">AAC 192 kb/s</option><option value="256">AAC 256 kb/s</option><option value="320">AAC 320 kb/s</option></select></div></div>
             <div class="fila"><label>Intermedios</label><div class="seg" id="a-trans"><button data-v="jpeg">JPEG 95 % (rápido)</button><button data-v="png">PNG sin pérdida</button></div></div>
             <div class="fila"><label>Navegadores</label><select id="a-navs"></select></div>
+            <div class="fila"><label>Codificar con</label><select id="a-cod"></select></div>
+            <div class="fila"><label>Dibujar con</label><div class="seg" id="a-dib"><button data-v="cpu">Procesador</button><button data-v="grafica">Gráfica (experimental)</button></div></div>
+            <div class="fila"><label>Rendimiento</label><div><button class="btn peq" id="b-probar" type="button">Probar la gráfica</button> <span class="pista-txt" id="prueba-paso"></span></div></div>
+            <div class="prueba" id="prueba-res"></div>
             <div class="pista-txt" id="a-pista"></div>
           </details>
         </div>
@@ -390,7 +400,7 @@ const slug = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase
 
 /* ---------- estado de la interfaz ---------- */
 const S = { est: null, pelis: [], bibVer: -1, sel: null, info: null, infoDe: null, t: 0, modoVista: 'peli', tramo: 'toda', cap: 0, desde: null, hasta: null,
-  preajuste: 'yt1080p60', av: { res: '1920x1080', fps: 60, calidad: 'alta', preset: 'medium', audio: true, abr: 256, trans: 'jpeg', navs: 'auto' }, carpeta: '', nombreTocado: false,
+  preajuste: 'yt1080p60', av: { res: '1920x1080', fps: 60, calidad: 'alta', preset: 'medium', audio: true, abr: 256, trans: 'jpeg', navs: 'auto', cod: 'auto', dib: 'cpu' }, carpeta: '', nombreTocado: false,
   autoNavs: null, abiertos: new Set(), regAbierto: new Set(), plegada: false, avisados: new Set(), existe: false, pidiendoFoto: 0 };
 
 /* ---------- avisos ---------- */
@@ -566,23 +576,49 @@ function aplicarPreajuste(id) {
 }
 function pintarAvanzado() {
   $('#a-res').value = S.av.res;
-  for (const [id, k] of [['#a-fps', 'fps'], ['#a-cal', 'calidad'], ['#a-preset', 'preset'], ['#a-trans', 'trans']]) $$(id + ' button').forEach(b => b.classList.toggle('on', String(S.av[k]) === b.dataset.v));
+  for (const [id, k] of [['#a-fps', 'fps'], ['#a-cal', 'calidad'], ['#a-preset', 'preset'], ['#a-trans', 'trans'], ['#a-dib', 'dib']]) $$(id + ' button').forEach(b => b.classList.toggle('on', String(S.av[k]) === b.dataset.v));
+  const gr = S.est?.sistema?.graficas, nom = S.est?.sistema?.codificadores || {};
+  const copts = [['auto', 'Automático: ' + (gr == null ? 'comprobando la gráfica…' : gr.length ? gr[0].nombre : 'procesador (no hay gráfica compatible)')], ['cpu', 'Procesador (x264)'],
+    ...(gr || []).map(g => [g.id, 'Gráfica: ' + g.nombre])];
+  if (!copts.some(o => o[0] === S.av.cod)) copts.push([S.av.cod, (nom[S.av.cod] || S.av.cod) + ' (no detectada)']);
+  $('#a-cod').replaceChildren(...copts.map(([v, t]) => el('option', { value: v }, t))); $('#a-cod').value = S.av.cod;
+  pintarPrueba();
   $('#a-audio').checked = S.av.audio; $('#a-abr').value = String(S.av.abr); $('#a-abr').disabled = !S.av.audio;
   const n = S.autoNavs, opts = [['auto', 'Automático' + (n ? ' (' + n + ')' : '')], ...[1, 2, 3, 4, 5, 6].map(x => [String(x), String(x)])];
   $('#a-navs').replaceChildren(...opts.map(([v, t]) => el('option', { value: v }, t))); $('#a-navs').value = String(S.av.navs);
   const pistas = { maxima: 'Máxima: casi sin pérdida, archivos el doble de grandes.', alta: 'Alta: la de siempre (CRF 18). Indistinguible del original en YouTube.', equilibrada: 'Media: más ligera; puede notarse en lluvia y degradados.', ligera: 'Ligera: para borradores y enviar por mensaje.' };
   const ram = S.est?.sistema; $('#a-pista').innerHTML = esc(pistas[S.av.calidad]) + (S.av.trans === 'png' ? '<br>PNG: sin pérdida entre el navegador y el compresor; bastante más lento.' : '') +
+    (S.av.cod !== 'cpu' && S.est?.sistema?.graficas?.length ? '<br>Gráfica: la CPU queda libre para dibujar; a igual calidad, el archivo sale algo más grande que con x264.' : '') +
+    (S.av.dib === 'grafica' ? '<br>Dibujar con la gráfica es experimental: en unas películas va más rápido y en otras más lento. «Probar la gráfica» lo mide.' : '') +
     '<br>Navegadores: más es más rápido, pero cada uno ocupa memoria (' + (S.sel ? '≈ ' + tamano(memPagina()) : '1–3 GB') + ' esta película).' + (ram?.libre ? ' Libre ahora: ' + tamano(ram.libre) + '.' : '');
 }
 const memPagina = () => 600 + 250 * (peliDe(S.sel || '').mb || 5);
 function cambiaAvanzado(k, v) { S.av[k] = v; S.preajuste = coincidePreajuste(); guardarAjustes(); proponerNombre(); refrescarTodo(); if (k === 'res' && S.info) pedirFoto(); }
 function coincidePreajuste() { const p = (S.est?.preajustes || []).find(p => p.w + 'x' + p.h === S.av.res && p.fps === S.av.fps && p.calidad === S.av.calidad); return p ? p.id : 'pers'; }
 $('#a-res').onchange = e => cambiaAvanzado('res', e.target.value);
-for (const [id, k, num] of [['#a-fps', 'fps', true], ['#a-cal', 'calidad'], ['#a-preset', 'preset'], ['#a-trans', 'trans']])
+for (const [id, k, num] of [['#a-fps', 'fps', true], ['#a-cal', 'calidad'], ['#a-preset', 'preset'], ['#a-trans', 'trans'], ['#a-dib', 'dib']])
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) cambiaAvanzado(k, num ? Number(b.dataset.v) : b.dataset.v); });
 $('#a-audio').onchange = e => cambiaAvanzado('audio', e.target.checked);
 $('#a-abr').onchange = e => cambiaAvanzado('abr', Number(e.target.value));
 $('#a-navs').onchange = e => cambiaAvanzado('navs', e.target.value);
+$('#a-cod').onchange = e => cambiaAvanzado('cod', e.target.value);
+$('#b-probar').onclick = async () => {
+  if (!S.sel) { aviso('Elige primero una película: la prueba dibuja unos segundos de ella.', 'err'); return; }
+  const [w, h] = resolucion(), r = await api('probar', { ruta: S.sel, w, h, fps: S.av.fps, calidad: S.av.calidad, preset: S.av.preset }).catch(e => ({ error: String(e) }));
+  if (r.error) aviso(r.error, 'err', 7000); else { S.est.prueba = { estado: 'probando', paso: 'Preparando', n: 0, total: 3 }; pintarPrueba(); }
+};
+function pintarPrueba() {
+  const p = S.est?.prueba, r = S.est?.ajustes?.prueba_grafica, probando = p?.estado === 'probando', ocupado = (S.est?.cola || []).some(t => t.activo);
+  $('#b-probar').disabled = probando || ocupado; $('#b-probar').textContent = probando ? 'Probando…' : r ? 'Probar otra vez' : 'Probar la gráfica';
+  $('#prueba-paso').textContent = probando ? `${(p.n || 0) + 1} de ${p.total || 3}: ${p.paso || ''}` : p?.estado === 'error' ? 'Error: ' + p.error : ocupado ? 'Cuando termine la exportación.' : r ? '' : 'Unos 2 minutos: mide de verdad qué va más rápido en este ordenador.';
+  if (!r || probando) { $('#prueba-res').replaceChildren(); return; }
+  const filas = r.resultados.map(x => el('div', { class: 'pf' + (r.mejor && x.nombre === r.mejor.nombre ? ' mejor' : '') }, el('span', {}, x.nombre),
+    el('b', { class: 'num' }, x.ok ? coma(x.fps) + ' fps' : 'falló'), el('span', { class: 'num' }, x.ok && x.ganancia ? '×' + coma(x.ganancia) : ''),
+    x.error ? el('small', {}, x.error) : x.software ? el('small', {}, 'Chromium no usó la gráfica (dibujó por software): ' + x.renderer) : x.renderer ? el('small', {}, x.renderer) : null));
+  const m = r.mejor, yaEs = m && S.av.cod === m.codificador && S.av.dib === m.dibujo;
+  $('#prueba-res').replaceChildren(...filas, el('div', { class: 'pie' }, el('span', {}, `${r.pelicula || ''} · ${r.w}×${r.h} · ${r.navegadores} navegador${r.navegadores > 1 ? 'es' : ''} · ${r.segundos} s cada uno` + (r.graficas && !r.graficas.length ? ' · no hay codificador de la gráfica' : '')),
+    m && !yaEs ? el('button', { class: 'btn peq pri', type: 'button', onclick: () => { S.av.cod = m.codificador; S.av.dib = m.dibujo; guardarAjustes(); refrescarTodo(); aviso('Ajustes: ' + m.nombre, 'ok'); } }, 'Usar lo más rápido') : m ? el('span', {}, '✓ Ya usas lo más rápido') : null));
+}
 let guardarTimer = null;
 function guardarAjustes() { clearTimeout(guardarTimer); guardarTimer = setTimeout(() => api('ajustes', { preajuste: S.preajuste, avanzado: S.av, carpeta: S.carpeta }).catch(() => {}), 400); }
 async function pedirAuto() { if (!S.sel) return; const r = await api('auto', { ruta: S.sel, sonido: S.av.audio }).catch(() => null); if (r) { S.autoNavs = r.navegadores; pintarAvanzado(); refrescarResumen(); } }
@@ -660,7 +696,7 @@ async function exportar(ahora) {
   if (!S.sel) return;
   const [w, h] = resolucion(), [a, b] = tramoActual();
   if (S.tramo !== 'toda' && b != null && b - a < .1) { aviso('El tramo está vacío: revisa el inicio y el final.', 'err'); return; }
-  const datos = { ruta: S.sel, salida: salida(), ahora, ajustes: { w, h, fps: S.av.fps, calidad: S.av.calidad, preset: S.av.preset, audio: S.av.audio, abr: S.av.abr, transferencia: S.av.trans, navegadores: S.av.navs,
+  const datos = { ruta: S.sel, salida: salida(), ahora, ajustes: { w, h, fps: S.av.fps, calidad: S.av.calidad, preset: S.av.preset, audio: S.av.audio, abr: S.av.abr, transferencia: S.av.trans, navegadores: S.av.navs, codificador: S.av.cod, dibujo: S.av.dib,
     desde: S.tramo === 'toda' ? 0 : a, hasta: S.tramo === 'toda' ? null : b, fundido: $('#fundido').checked } };
   let r = await api('anadir', datos);
   if (r.conflicto) {
@@ -761,7 +797,7 @@ function lineaInforme(t) {
 function informe(t) {
   const i = t.informe || {}, fila = (a, b, cls = '') => el('tr', {}, el('td', {}, a), el('td', { class: cls + ' num' }, b));
   modal('Informe · ' + t.nombre, el('table', { class: 'tabla-inf' },
-    fila('Archivo', t.out), fila('Vídeo', `${i.ancho || t.w}×${i.alto || t.h} · ${t.fps} fps · H.264 · ` + (({ maxima: 'calidad máxima', alta: 'calidad alta', equilibrada: 'calidad media', ligera: 'calidad ligera' })[t.calidad] || '')),
+    fila('Archivo', t.out), fila('Vídeo', `${i.ancho || t.w}×${i.alto || t.h} · ${t.fps} fps · H.264${t.codec_usado ? ' (' + ((S.est?.sistema?.codificadores || {})[t.codec_usado] || t.codec_usado) + ')' : ''} · ` + (({ maxima: 'calidad máxima', alta: 'calidad alta', equilibrada: 'calidad media', ligera: 'calidad ligera' })[t.calidad] || '')),
     fila('Duración', reloj(i.duracion, true)), fila('Fotogramas', miles(i.fotogramas) + ' de ' + miles(i.esperados) + (i.completo ? ' ✓' : ' ⚠'), i.completo ? 'bien' : 'mal'),
     fila('Tamaño', tamano(i.mb) + (i.duracion ? ' · ' + coma(i.mb * 8 / i.duracion) + ' Mb/s' : '')),
     i.lufs != null ? fila('Volumen integrado', coma(i.lufs) + ' LUFS' + (i.lufs >= -17 && i.lufs <= -12 ? ' ✓ (YouTube normaliza a −14)' : ' (YouTube lo ajustará a −14)'), i.lufs >= -17 && i.lufs <= -12 ? 'bien' : 'mal') : fila('Sonido', 'sin sonido'),
@@ -848,6 +884,9 @@ async function refrescar() {
     if (act) { $('#p-titulo').textContent = 'Exportando · ' + act.nombre; $('#p-metas').replaceChildren(el('span', { class: 'chip num' }, `${act.w}×${act.h} · ${act.fps} fps`)); $('#caps').replaceChildren(); }
   }
   prevActivo = act;
+  if ((est.prueba?.estado || '') !== (S.prevPrueba || '') || est.prueba?.estado === 'probando' || (est.sistema?.graficas != null) !== !!S.prevGraf) {
+    if (S.prevPrueba === 'probando' && est.prueba?.estado === 'hecho' && est.ajustes.prueba_grafica?.mejor) aviso('Prueba terminada: lo más rápido es ' + est.ajustes.prueba_grafica.mejor.nombre, 'ok', 8000);
+    S.prevPrueba = est.prueba?.estado || ''; S.prevGraf = est.sistema?.graficas != null; pintarAvanzado(); }
   pintarDeps(); pintarCola(); if (!primera) { $('#b-exportar').disabled = !S.sel || est.deps.ok === false; $('#b-cola').disabled = $('#b-exportar').disabled; }
   if (primera) pintarBiblioteca();
 }
