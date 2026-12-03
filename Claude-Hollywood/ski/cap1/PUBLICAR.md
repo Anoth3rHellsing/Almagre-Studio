@@ -4,7 +4,8 @@ Dos vídeos y cinco miniaturas. Los MP4 y los PNG viven en `Claude-Hollywood/pel
 
 | Qué | Archivo | Formato |
 |---|---|---|
-| El capítulo | `ski-cap1-fuego-de-cobertura.mp4` | 1920×1080 a 60 fps, 6:28 |
+| El capítulo | `ski-cap1-fuego-de-cobertura.mp4` | 1920×1080 a 60 fps, 6:28 (585 MB) |
+| El capítulo en dos partes (menos de 380 MiB cada una) | `ski-cap1-fuego-de-cobertura.parte1.mp4` y `.parte2.mp4`, que se unen con `unir-ski-cap1.sh` (o `.bat` en Windows) | sin recodificar |
 | El short | `ski-cap1-short.mp4` | 1080×1920 a 60 fps, 0:56 |
 | Miniatura del capítulo · A (la recomendada) | `ski-cap1-miniatura-a-presupuesto.png` | 1280×720 |
 | Miniatura del capítulo · B | `ski-cap1-miniatura-b-se-anota.png` | 1280×720 |
@@ -99,4 +100,11 @@ Sin destripes: se corta antes de que SKI se ponga la máscara. No salen el éter
 Después, un capítulo cada dos semanas a la misma hora (martes a las 20:00) da tiempo a cerrar el capítulo 2 y su short sin prisas.
 
 ## Cómo salieron
-(se rellena al terminar: ver más abajo)
+| Vídeo | Duración | Fotogramas | Tamaño | LUFS integrados | Pico verdadero | Audio |
+|---|---|---|---|---|---|---|
+| El capítulo | 6:28,57 | 23 314 (todos) | 585 MB | −14,6 (LRA 6,6 LU) | −1,1 dBTP | AAC 48 kHz estéreo, 256 kb/s |
+| El short | 0:56,37 | 3382 (todos) | 48 MB | −13,9 (LRA 3,1 LU) | −3,6 dBTP | AAC 48 kHz estéreo |
+
+- **El capítulo** salió del Exportador por bloques (13 bloques de 30 s, dos navegadores de imagen y uno de sonido) en 47 minutos, compartiendo la máquina con otros tres agentes. Se renderizó de una copia fija del HTML (`dist/ski-cap1-pub.html`, idéntica byte a byte a `dist/ski-cap1.html`), para que la huella del plan no cambie si alguien reconstruye mientras tanto. ffprobe: 60/1 fps, 1920×1080, sin cuadros perdidos (los 23 314 esperados) y decodifica entero sin errores. Las dos partes se hicieron con el muxer de segmentos de ffmpeg (`-c copy`, corte a los 195 s en un fotograma clave): 11 829 + 11 485 fotogramas; unidas con el script, los paquetes de vídeo son idénticos a los del original.
+- **El short** salió del Exportador en 10 minutos, después del capítulo. Antes: barrido sin errores (226 instantes cada 0,25 s y 3000 cuadros seguidos alrededor de cada corte) y 314 eventos de audio sin errores; por tramos, de −13,6 a −13,9 LUFS.
+- Se miraron cuadros sacados de los dos MP4 (también el primero y el último). El volumen se midió con `ffmpeg -af ebur128=peak=true`. Pendiente de oído humano.
