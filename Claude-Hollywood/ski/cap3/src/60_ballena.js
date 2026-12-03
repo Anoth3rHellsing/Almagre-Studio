@@ -829,8 +829,10 @@ function sceneDentroSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKDEN, T = bal
   balCamSK(t, P, C); balEmpujeSK(t, [[T.clava, .5], [T.achis, 1]]); balTiembleSK(t, T.tiembla);
   if (P.n === 'estornudo' && t < T.achis) { const u = balSegSK(t, T.aaa, T.achis); CAM.zoom *= 1 - .08 * sm(u); }
   const items = (put_, D) => {
-    const lz = { col: [120, 255, 160], a: .1 + .25 * luz, modo: 'screen' }, borde = luz > .1 ? [{ col: [150, 255, 180], a: .6 * luz, lado: 'arriba', grosor: 1 }, { col: [150, 255, 180], a: .4 * luz, lado: 'izq', grosor: 1 }] : undefined;
-    const R = balSkiSK(put_, t, xS, zS, { anim: an, t0, i, y, dir, expr, rot, doblez: dob, mano, luz: lz, borde, sombra: y < 30 });
+    const lz = { col: [110, 230, 150], a: .05 + .1 * luz, modo: 'screen' }, borde = luz > .1 ? [{ col: [150, 255, 180], a: .6 * luz, lado: 'arriba', grosor: 1 }, { col: [150, 255, 180], a: .4 * luz, lado: 'izq', grosor: 1 }] : undefined;
+    /* colgado: con la barriga de E2, la punta de Ganga (SKI.ANCLA.colgar.punta) va donde se clava en su campanilla, que se balancea */
+    let xH = xS, zH = zS, yH = y, rH = rot; if (t >= T.clava && vuela <= 0 && D && D.campanilla && SKI.ANCLA && SKI.ANCLA.colgar) { const Cc = D.campanilla(t), [px, py] = SKI.ANCLA.colgar.punta; xH = Cc.clava[0] - px * SKI.cell; yH = -Cc.clava[1] - py * SKI.cell; zH = Cc.clava[2] + 2; rH = 0; }
+    const R = balSkiSK(put_, t, xH, zH, { anim: an, t0, i, y: yH, dir, expr, rot: rH, doblez: dob, mano, luz: lz, borde, sombra: yH < 30 });
     /* la empuñadura vieja, en un charco de jugo (la coge al hablar de ella: la sostiene junto al pecho) */
     if (t < S.traga) balEmpunaduraSK(put_, t, Q.ESPADA[0], 1, Q.ESPADA[1], { ang: PI / 2 + .2, k: 1.2 });
     else if (t < T.achis) balEmpunaduraSK(put_, t, Q.ESPADA[0] + Math.sin(t * 3) * 40, 1, Q.ESPADA[1] + (t - S.traga) * 200, { ang: PI / 2 + t, k: 1.2 });

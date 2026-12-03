@@ -374,7 +374,10 @@ function merBolaSK(put_, t, x, z, o = {}) { if (typeof rep3BolaSK === 'function'
    mella, lazo rosa; o.doblez) | 'vieja' (la de SKI). o.k (escala), o.brillo (0…1: destello de feria), o.hunde (cm bajo la arena). */
 const MER_ESP_K_SK = { partecielos: 'partecieloSK', lamento: 'lamentoSK', sinnombre: 'sinNombreSK', ganga: 'gangaSK', vieja: 'espadaViejaSK' };
 function merEspadaSK(put_, t, tipo, x, y, z, o = {}) {
-  const fk = MER_ESP_K_SK[tipo], F = fk && typeof globalThis[fk] === 'function' ? globalThis[fk] : null;
+  if ((tipo === 'vieja' || tipo === 'ganga') && typeof espadaViejaSK === 'function' && (!o.respaldo || o.clavada)) { try { const tp = tipo === 'ganga' ? 'ganga' : 'normal';
+    return o.clavada ? espadaViejaSK(put_, t, x, 0, z, { tipo: tp, clavada: true, ang: o.angClav ?? .3, hunde: o.hunde, doblez: o.doblez, k: o.k, luz: o.luz })
+      : espadaViejaSK(put_, t, x, y, z, { tipo: tp, ang: (o.ang || 0) + PI, doblez: o.doblez, k: o.k, luz: o.luz, zs: o.zs, estela: o.estela }); } catch (e) { } }
+  const fk = MER_ESP_K_SK[tipo] && tipo !== 'vieja' ? MER_ESP_K_SK[tipo] : null, F = fk && typeof globalThis[fk] === 'function' ? globalThis[fk] : null;
   if (F && !o.respaldo) { try { return F(put_, t, x, y, z, { ...o, giro: o.ang }); } catch (e) { } }
   if (tipo === 'vieja' && typeof espadaVuelaSK === 'function' && !o.hunde && !o.respaldo) return espadaVuelaSK(put_, t, x, y, z, { giro: (o.ang || 0) - PI / 2, k: o.k, zs: o.zs });
   put_(o.zs ?? z - .4, () => { if (z - CAM.z < 15) return; const s = PS(z) * (o.k || 1), p = PJ(x, -y, z), a = o.ang || 0, L = { partecielos: 150, lamento: 118, sinnombre: 104, ganga: 92, vieja: 96 }[tipo] || 100;
@@ -587,6 +590,7 @@ function sceneDunasSK(t) { merDunaE1SK(); const S = SKDUN, D = MER_DUNA_SK, [xp,
       if (K.rueda) merPolvoSK(put_, t, Math.floor(t * 6) / 6, K.x, K.z - 10, { r: 70, n: 6, dur: .5 }); }
     /* la espada vieja */
     if (esp) { if (esp.vuela) merEspadaSK(put_, t, 'vieja', esp.x, esp.y, esp.z, { ang: esp.ang, zs: esp.z - 1 });
+      else if (typeof espadaViejaSK === 'function') merEspadaSK(put_, t, 'vieja', esp.x, 0, esp.z, { clavada: true, angClav: esp.ang - PI, hunde: 4 + Math.max(0, 70 - esp.y) / 2.6, luz: merLuzSK(D2, esp.x, -40, esp.z) });
       else put_(esp.z - .4, () => { const g = PJ(esp.x, 0, esp.z); ctx.save(); ctx.beginPath(); ctx.rect(-SW, -600, SW * 2, g[1] + 600); ctx.clip(); const q = []; merEspadaSK((z, f) => q.push(f), t, 'vieja', esp.x, esp.y, esp.z, { ang: esp.ang, respaldo: 1 }); q.forEach(f => f()); ctx.restore(); }); }
     /* el remolino del GLUP */
     if (!D.E1 && t >= tGl - .3 && t < tGl + 1.4) put_(zs - 2, () => { if (zs - CAM.z < 20) return; const a = t - tGl, s = PS(zs), c = PJ(xs, 0, zs), k = clamp((a + .3) / .3) * (1 - clamp((a - .7) / .7));
@@ -599,7 +603,7 @@ function sceneDunasSK(t) { merDunaE1SK(); const S = SKDUN, D = MER_DUNA_SK, [xp,
       merMonSK(put_, t, 'pliego', xl, zl, { anim: mied ? 'asustado' : esc ? 'lengua' : plq.anim, t0: esc ? S.arena : plq.t0 ?? tP, y: plq.y, rot: plq.rot, dir: -1, abre: ab, lengua: esc ? .3 : undefined, lenguaModo: 'colgando', expr: mied ? 'miedo' : undefined, luz: merLuzSK(D2, xl, -40, zl) });
       if (esc) for (let k = 0; k < 3; k++) { const t0 = S.arena + .3 + k * .45; GOL.push([t0, 'arena', xl - 40, 30, zl - 8, k === 2 ? 'ptú.' : '', .15, .9]); } }
     /* la aleta y su estela */
-    if (AE && alAs > .01) merAletaSK(put_, t, AE.x, AE.z, { asoma: alAs, rumbo: AE.ang, vel: clamp(AE.v / 600), surco: false, k: .9 });
+    if (AE && alAs > .01) merAletaSK(put_, t, AE.x, AE.z, { asoma: alAs, rumbo: AE.ang, vel: clamp(AE.v / 600), surco: false, k: .62 });
     else if (AL && alAs > .01) merAletaSK(put_, t, AL[0], AL[1], { asoma: alAs, dir: (merAletaDunaSK(t + .05) || AL)[0] < AL[0] ? -1 : 1, rastro: merAletaDunaSK, k: 1 });
     if (AL && !AE) merPolvoSK(put_, t, Math.floor(t * 3) / 3, AL[0], AL[1] + 20, { r: 200, n: 8, dur: .9, col: '250,226,180' });
     /* las costillas, pequeñas en el horizonte (de verdad, muy lejos) */
@@ -816,7 +820,7 @@ function scenePatronaSK(t) { const S = SKPAT, Q = merCalSK(), [px, pz] = Q.PAT, 
   if (P.n === 'sello') merTiemblaSK(t, [[tSel, .6, .4]]);
   /* la Patrona: escondida detrás del mostrador hasta que sale (con la bola del ábaco) */
   const sube = merTSK(t, S.patrona - .15, S.patrona + .2), pY = lerp(-90, 0, sube) + (t > S.patrona + .2 && t < S.patrona + .45 ? 6 * Math.sin((t - S.patrona - .2) * 25) : 0);
-  const patA = t >= tSel - .5 && t < tSel + .7 ? { anim: 'sella', t0: tSel - .5 } : t >= S.adelanto && t < tRet + .3 ? { anim: 'da', t0: S.adelanto } : merHablaSK('patrona', t) ? { anim: 'hablar', t0: S.escolta }
+  const patA = t >= tSel - .5 && t < tSel + .7 ? { anim: 'sella', t0: tSel - .28 } : t >= S.adelanto && t < tRet + .3 ? { anim: 'da', t0: S.adelanto } : merHablaSK('patrona', t) ? { anim: 'hablar', t0: S.escolta }
     : t >= S.escolta + 3.0 && t < S.escolta + 3.7 ? { anim: 'abaco', t0: S.escolta + 3.0 } : t < S.patrona + .8 ? { anim: 'abaco', t0: S.patrona } : { anim: 'reposo', t0: S.patrona };
   /* Pliego: la lengua (sale por el suelo en S.lengua y se queda), escribe, firma, sella */
   const pli = t >= S.sello - .1 ? { anim: t < S.sello + .6 ? 'sellar' : 'reposo', t0: S.sello - .1, lengua: 1 } : t >= S.firma ? { anim: 'firmar', t0: tFir, lengua: 1 } : t >= S.lengua ? (t < tLen + .7 ? { anim: 'lengua', t0: tLen } : { anim: merHablaSK('pliego', t) ? 'escribir' : 'escribir', t0: tLen + .7 }) : { anim: merHablaSK('pliego', t) ? 'hablar' : 'reposo', t0: S.dentro };
@@ -1002,10 +1006,10 @@ function sceneEntrenaSK(t) { const S = SKENT, CK = typeof CAMP_SK !== 'undefined
       if (t >= tPuas + .1 && t < S.quita1) put_(mt[1] - 2, () => { const s = PS(mt[1]); ctx.strokeStyle = 'rgba(250,246,220,.95)'; ctx.lineWidth = Math.max(1 / U, 1.6 * s); for (let k = 0; k < 9; k++) { const p = PJ(mt[0] + 4 + hsh(k, 2) * 26, -(98 + hsh(k, 3) * 30), mt[1] - 2);
         ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + (6 + 4 * hsh(k, 4)) * s, p[1] - 2 * s); ctx.stroke(); } });
       if (t >= S.quita1 && t < S.arrastra) merMonSK(put_, t, 'aguijon', agM[0], agM[1], { anim: t >= tQu[0] - .35 && t < tQu[0] + .4 || t >= tQu[1] - .35 && t < tQu[1] + .4 ? 'toque' : t >= tCu[0] - .3 && t < S.quita2 ? 'cuenta' : t >= tCu[1] - .3 ? 'cuenta' : 'reposo',
-        t0: t >= tQu[1] - .35 ? (t >= tCu[1] - .3 ? tCu[1] - .3 : tQu[1] - .35) : t >= tCu[0] - .3 ? tCu[0] - .3 : tQu[0] - .35, n: t >= tCu[1] - .3 ? 2 : t >= tCu[0] - .3 ? 1 : 0, dir: 1, luz: L(agM[0], agM[1]) });
+        t0: t >= tQu[1] - .35 ? (t >= tCu[1] - .3 ? tCu[1] - .3 : tQu[1] - .2) : t >= tCu[0] - .3 ? tCu[0] - .3 : tQu[0] - .2, /* toque: impacto en el cuadro 2 (.1 s/cuadro) = tQu */ n: t >= tCu[1] - .3 ? 2 : t >= tCu[0] - .3 ? 1 : 0, dir: 1, luz: L(agM[0], agM[1]) });
       if (t >= S.montaje && t < S.quita1) merMonSK(put_, t, 'aguijon', agM[0] - 200, agM[1] + 160, { anim: 'reposo', dir: 1, luz: L(agM[0], agM[1]) });
-      if (t >= S.asiente - .2 && t < S.noche2) merMonSK(put_, t, 'aguijon', agM[0] + 260, agM[1] + 40, { anim: t >= tAs - .3 ? 'asiente' : 'reposo', t0: tAs - .3, dir: 1, luz: L(agM[0], agM[1]) });
-      if (esp) { if (esp.vuela) merEspadaSK(put_, t, 'ganga', esp.x, esp.y, esp.z, { ang: esp.ang, zs: esp.z - 1 }); else merEspadaSK(put_, t, 'ganga', esp.x, esp.y, esp.z, { ang: esp.ang, respaldo: 1 }); }
+      if (t >= S.asiente - .2 && t < S.noche2) merMonSK(put_, t, 'aguijon', agM[0] + 260, agM[1] + 40, { anim: t >= tAs - .28 ? 'asiente' : 'reposo', t0: tAs - .28, dir: 1, luz: L(agM[0], agM[1]) });
+      if (esp) { if (esp.vuela) merEspadaSK(put_, t, 'ganga', esp.x, esp.y, esp.z, { ang: esp.ang, zs: esp.z - 1, estela: 1 }); else merEspadaSK(put_, t, 'ganga', esp.x, esp.y, esp.z, { ang: esp.ang, respaldo: 1, clavada: 1, angClav: .45, hunde: 6 }); }
       /* Pliego de rival: tres embestidas, SKI para las tres; Brusca masca; Brusca lo arrastra */
       if (t >= S.pliego && t < S.brusca) { const k = tPl.findIndex(a => t >= a - .5 && t < a + .4), emb = k >= 0 ? Math.sin(clamp((t - tPl[k] + .5) / .9) * PI) : 0, mar = t > tPl[2] + .5;
         merMonSK(put_, t, 'pliego', mt[0] - 240 + emb * 120, mt[1] + 10, { anim: mar ? 'asustado' : emb > .1 ? 'hablar' : 'reposo', t0: S.pliego, dir: 1, y: emb * 30, luz: L(mt[0], mt[1]) }); }
@@ -1055,7 +1059,7 @@ function merTiemposSK() { const D = SKDUN, V = SKVAR, P = SKPAT, G = SKGAN, N = 
     SKGAN: { gotas: r2s([G.paga + .4, G.paga + 1.0, G.paga + 1.6]), cobra: r2(G.paga + 2.1), coge: r2(G.coge + .5), alza: r2(G.alza), dobla: r2(G.dobla + .3), recibo: r2(G.recibo + .4),
       come: r2s([G.come + .1, G.come + 2.2]), nam: r2(G.come + .35) },
     SKENT: { cactus: r2(N.cactus + .8), puas: r2(N.cactus + 1.35), dedo: r2(N.indice + .3), quita: r2s([N.quita1 + .9, N.quita2 + .9]), vuela: [r2s([N.quita1 + .9, N.quita1 + 1.85]), r2s([N.quita2 + .9, N.quita2 + 1.85])],
-      cuenta: r2s([N.uno + .3, N.dos + .3]), pliego: r2s([N.pliego + .9, N.pliego + 2.2, N.pliego + 3.5]), arrastra: r2s([N.arrastra + .5, N.arrastra + .6, N.arrastra + 2.6]), asiente: r2(N.asiente + .5),
+      cuenta: r2s([N.uno + .3, N.dos + .3]), pliego: r2s([N.pliego + .9, N.pliego + 2.2, N.pliego + 3.5]), arrastra: r2s([N.arrastra + .5, N.arrastra + .6, N.arrastra + 2.6]), asiente: r2(N.asiente + .5), toque: r2s([N.quita1 + .9, N.quita2 + .9]),
       combo: { tajo: r2(N.combo + CB.tajo), parada: r2(N.combo + CB.parada + .1), estocada: r2(N.combo + CB.estocada + .1), rama: r2(tRama) }, ramaCae: r2(tRama + CB.paron + 1.0),
       parones: [[r2(tRama), CB.paron]], dobla: r2(N.dobla + .4) } }; }
 LOAD_SK.push(['Levantando las dunas…', () => { merSitiosSK(); }]);
