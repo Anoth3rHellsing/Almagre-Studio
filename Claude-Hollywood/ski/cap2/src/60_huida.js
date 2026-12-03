@@ -46,7 +46,7 @@ const HUI_SK = {
   SOT: { SKI: [-40, 740], PLI: [60, 720], BRU: [230, 880], MAY: [-250, 760], ESC_A: [-420, 330, 420], ESC_B: [-420, 0, 860], TECHO: 330,
     X0: -620, X1: 620, Z0: 0, Z1: 1500, MESA: [120, 860], TRAMPA: [-480, -360, 360, 480] },
   ALD: { Z: 700, MAYOR: [-2400, 900], COCINA: [4300, 1250], BOTE: [[4800, 130], [5150, 190], [5500, 150]], CALLE_X: 0, CALLEJON: 6000, FONDO_CJ: 2300 },
-  PUE: { Z: 800, X0: -900, X1: 900, SIMA: 760, COMBA: 40, MAYOR: [1260, 760], BRUSCA: [1130, 860], TRONCO: [1700, 980], RAIZ: [1320, 720], HONGO: [1720, 910] },
+  PUE: { Z: 800, X0: -900, X1: 900, SIMA: 760, COMBA: 40, MAYOR: [1260, 640], BRUSCA: [1130, 690], TRONCO: [1700, 980], RAIZ: [1320, 720], HONGO: [1720, 910] },
 };
 /* los sitios de E, si están (formatos [x, z], [x, y, z] u {x, y, z}): se leen en la carga */
 function huiSitiosSK() { const xz = p => Array.isArray(p) ? (p.length > 2 ? [p[0], p[2]] : [p[0], p[1]]) : p && p.x != null ? [p.x, p.z] : null, num = v => typeof v === 'number' && isFinite(v);
@@ -58,7 +58,9 @@ function huiSitiosSK() { const xz = p => Array.isArray(p) ? (p.length > 2 ? [p[0
     if (a && b) { Q.X0 = a[0]; Q.X1 = b[0]; Q.Z = a[1]; } for (const k of ['Z', 'X0', 'X1', 'COMBA']) if (num(E[k])) Q[k] = E[k]; if (num(E.SIMA)) Q.SIMA = Math.abs(E.SIMA); else if (num(E.ESPORAS)) Q.SIMA = Math.abs(E.ESPORAS);
     for (const k of ['MAYOR', 'BRUSCA', 'TRONCO', 'RAIZ', 'HONGO']) { const v = xz(E[k]); if (v) Q[k] = v; }
     /* el tocón es un cartel en z TRONCO: el Hongo, sentado delante de su puerta (si queda detrás, el tocón lo tapa) */
-    if (Q.HONGO[1] > Q.TRONCO[1] - 60) Q.HONGO = [Q.TRONCO[0] + 20, Q.TRONCO[1] - 70]; } } catch (e) { }
+    if (Q.HONGO[1] > Q.TRONCO[1] - 60) Q.HONGO = [Q.TRONCO[0] + 20, Q.TRONCO[1] - 70];
+    /* la Mayor y Brusca, delante de la raíz (un cartel en z RAIZ: detrás, las tapa) */
+    if (Q.MAYOR[1] > Q.RAIZ[1] - 60) Q.MAYOR = [Q.MAYOR[0], Q.RAIZ[1] - 80]; if (Q.BRUSCA[1] > Q.RAIZ[1] - 20) Q.BRUSCA = [Q.BRUSCA[0], Q.RAIZ[1] - 30]; } } catch (e) { }
   try { if (typeof ALDEA_SK !== 'undefined') { const E = ALDEA_SK, Q = HUI_SK.ALD; if (E.CALLE && num(E.CALLE.z)) Q.Z = E.CALLE.z; if (E.CALLEJON && num(E.CALLEJON.x)) Q.CALLEJON = E.CALLEJON.x;
     const c2 = xz(E.COCINA2), cm = xz(E.CASA_HUIDA); if (c2) Q.COCINA = c2; if (cm) Q.MAYOR = cm;
     if (Array.isArray(E.BOTES) && E.BOTES.length >= 3 && E.BOTES[0].x != null) Q.BOTE = E.BOTES.slice(0, 3).map(B => [B.x, Math.abs(B.y)]); } } catch (e) { } }
@@ -119,7 +121,7 @@ const HUI_UNA_SK = ['tajo', 'golpe', 'eter', 'caida', 'levantarse', 'tajoH', 'es
 /* SKI en el mundo. o: anim, i (cuadro fijo) o t0, vista, dir, expr, sinEspada, hombro, bufanda, k, y (alto), rot, a, luz/borde, una/loop, lento,
    zs (z de orden), sombra, encima(R) (lo que va pegado a él, en la misma pasada: Pliego en brazos, la red). Devuelve R = { x, z, y, dir, F, cab }
    y anota POS.ski. Sin ELENCO.huiSkiSK (no debería pasar), skiSK de K tal cual. */
-function huiSkiSK(put_, t, x, z, o = {}) {
+function huiSkiSK(put_, t, x, z, o = {}) { o = huiNocheLuzSK(o);
   const vista = SKI.ANIM[o.vista] ? o.vista : 'tres4', A = SKI.ANIM[vista], anim = A[o.anim] ? o.anim : 'reposo', L = A[anim], T = SKI.ANIM_T[vista][anim] * (o.lento || 1), n = L.length;
   const una = o.loop === true ? false : (o.una ?? HUI_UNA_SK.includes(anim));
   let i = o.i ?? Math.floor(Math.max(0, t - (o.t0 ?? 0)) / T); i = una ? clamp(i, 0, n - 1) : ((i % n) + n) % n;
@@ -153,7 +155,7 @@ function huiIdKSK(id, o) { const v = o.var || 0; if (id === 'amanita') return 'a
 function huiMonSK(put_, t, id, x, z, o = {}) {
   const kid = typeof REP_ANIM_SK !== 'undefined' && REP_ANIM_SK[huiIdKSK(id, o)] ? huiIdKSK(id, o) : id, A = typeof REP_ANIM_SK !== 'undefined' ? REP_ANIM_SK[kid] : null;
   if (A && typeof monstruoSK === 'function' && typeof ELENCO !== 'undefined' && ELENCO[kid]) {
-    const q = { ...o, anim: huiElegirSK(A, o.anim) }; if (o.pos === false) q.pos = false; if (!o.quien) q.quien = id; delete q.var; if (id === 'niscalo' && q.antorcha == null) q.antorcha = true;
+    const q = huiNocheLuzSK({ ...o, anim: huiElegirSK(A, o.anim) }); if (o.pos === false) q.pos = false; if (!o.quien) q.quien = id; delete q.var; if (id === 'niscalo' && q.antorcha == null) q.antorcha = true;
     const f = typeof seresSK === 'function' ? seresSK : monstruoSK; return f(put_, t, kid, x, z, q) || { cabeza: [x, 100, z], pies: [x, 0, z] }; }
   const fn = huiFnSK(HUI_FN_K_SK[id] || '');
   if (fn) { const q = { ...o, anim: [].concat(o.anim || 'reposo')[0] }; return fn(put_, t, x, z, q) || { cabeza: [x, 100, z], pies: [x, 0, z] }; }
@@ -297,6 +299,13 @@ function huiMundoSK(t, nombreE, fb, o, items, extra = {}) {
   lightsBegin(); T0(); const D = fb(put, t, o) || {}; if (items) items(put, D); flush();
   if (D.tinte) tint(D.tinte[0], D.tinte[1]); if (extra.antesLuz) extra.antesLuz(); lightsComp(0); lightsComp(1); postFx(t, { tone: extra.tono || D.tono || [200, 214, 255], vig: .74 }); return D; }
 /* la luz del decorado sobre alguien (formato de K), si la da */
+/* LA NOCHE LEGIBLE: de noche, los personajes llevan algo de luz propia (sube sus sombras) y el contorno azul de las setas (arriba y del lado
+   izquierdo), para que se separen del fondo. HUI_NOCHE_SK (0…1) lo pone cada escena al empezar su cuadro. */
+let HUI_NOCHE_SK = 0, HUI_TARDE_SK = [];
+function huiNocheLuzSK(o) { const k = HUI_NOCHE_SK; if (k <= 0 || o.noche === false) return o; const q = { ...o };
+  q.luz = [].concat(o.luz ?? []).concat([{ col: [96, 120, 170], a: .34 * k, modo: 'screen' }]);
+  if (q.borde == null) q.borde = [{ col: [178, 232, 255], a: .85 * k, lado: 'arriba', grosor: 1 }, { col: [120, 186, 255], a: .5 * k, lado: 'izq', grosor: 1 }];
+  return q; }
 const huiLuzSK = (D, x, z, y = -80) => { if (!D) return undefined; if (D.luzSK) return D.luzSK(x, y, z); if (!D.luz) return undefined; const L = D.luz(x, y, z); return L && L.k > .02 ? { col: L.col, a: Math.min(.45, L.k * .45), modo: 'screen' } : undefined; };
 /* un lienzo de píxeles (el decPixSK de E si está) */
 function huiPixSK(w, h, fn) { if (typeof decPixSK === 'function') return decPixSK(w, h, fn); const c = mk(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
@@ -496,7 +505,7 @@ function huiCenaAldeanoSK(t, S, fila) { const Q = HUI_SK.SOT, [id, v, d, xf, zf]
   const d2 = Math.hypot(xf - B[0], zf - B[2]), t1 = t0 + bajar + d2 / 130, paso = 40 * sm(huiSegSK(t, S.firmaste, S.firmaste + .5));
   if (t < t1) { const u = (t - t0 - bajar) / (t1 - t0 - bajar); return { id, v, x: lerp(B[0], xf, u), z: lerp(B[2], zf, u), y: 0, anim: 'andar', dir: Math.sign(xf - B[0]) || 1, t0 }; }
   return { id, v, x: xf + paso, z: zf, y: 0, anim: t < S.firmaste + .5 && t > S.firmaste ? 'andar' : 'reposo', dir: 1, t0 }; }
-function sceneCenaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKCEN, Q = HUI_SK.SOT, [sx, sz] = Q.SKI, [lx, lz] = Q.PLI, [bx, bz] = Q.BRU, [mx, mz] = Q.MAY, V = HUI_V_SK();
+function sceneCenaSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 0; const S = SKCEN, Q = HUI_SK.SOT, [sx, sz] = Q.SKI, [lx, lz] = Q.PLI, [bx, bz] = Q.BRU, [mx, mz] = Q.MAY, V = HUI_V_SK();
   const tTrampa = huiSonSK('SKCEN', 'trampilla', S.trampilla + .15), tCoge = S.rapidoE + .05, tCorre = S.arranca;
   const P = huiPlanoSK(t, [[S.A, 'techo'], [S.antorchas - .1, 'escalera'], [S.mesa - .2, 'mayor'], [S.leido - .2, 'ski'], [S.incomodo - .2, 'mayor2'], [S.bastante - .15, 'skiC'],
     [S.firmaste - .2, 'grupo'], [S.cuatroveces - .2, 'pliego'], [S.legal - .2, 'dos'], [S.huir - .15, 'pliego2'], [S.eslegal - .1, 'skiC'], [S.rapido - .15, 'dos2'], [S.arranca - .25, 'sale']]);
@@ -616,7 +625,7 @@ function huiLanzaPoseSK(x, dir, modo, u = 0, y = 0) { const hx = x + dir * 18, h
 const huiLanzaKSK = () => typeof REP_ANIM_SK !== 'undefined' && !!REP_ANIM_SK.amanita1;
 function huiAmanitaSK(put_, t, x, z, o = {}) { const R = huiMonSK(put_, t, 'amanita', x, z, { ...o, anim: o.anim || 'reposo', sinLanza: true });
   if (o.lanza && !huiLanzaKSK()) { const L = o.lanza; put_(z - 1.5, () => huiLanzaSK(L[0], L[1], L[2], L[3], z - 1.5, { rota: o.rota })); } return R; }
-function sceneHuidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKHUI, T = huiHuiTSK(), K = huiSkiHuidaSK(t), a = K.a, V = HUI_V_SK(), Z = HUI_SK.ALD.Z;
+function sceneHuidaSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const S = SKHUI, T = huiHuiTSK(), K = huiSkiHuidaSK(t), a = K.a, V = HUI_V_SK(), Z = HUI_SK.ALD.Z;
   const P = huiPlanoSK(t, [[S.A, 'puerta'], [T.frente, 'frente'], [T.am, 'amanitas'], [T.baches, 'baches'], [T.redes, 'redes'], [T.cuch, 'cucharon'], [T.tej, 'tejados'], [T.cj, 'callejon'],
     [T.hom, 'hombro'], [T.close, 'eter'], [T.sigue, 'sigue'], [T.arte, 'arte'], [T.pue, 'puente']]);
   const sx = tt => huiSkiHuidaSK(tt).x, C = {
@@ -625,14 +634,16 @@ function sceneHuidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKHUI, T = huiH
     amanitas: tt => [lerp(T.amX0 + 380, T.xLev + 120, sm(huiSegSK(tt, T.am + .4, T.choque + .6))), Z, 2.05, -110, 60, Z - 760, -120],
     baches: tt => [sx(tt) + 30, Z, 3.6, -80, 40, Z - 380, -80],
     redes: tt => [lerp(T.rx0 + 200, T.xRed + 60, sm(huiSegSK(tt, T.redes, T.atrapa))) + (tt > T.sigueRed ? V * .6 * (tt - T.sigueRed) : 0), Z, 2.0, -140, 60, Z - 800, -150],
-    cucharon: tt => [lerp(T.cx0 + 300, T.xClonc - 80, sm(huiSegSK(tt, T.cuch, T.clonc))), 860, 1.45, -170, 30, 0, -170],
-    tejados: tt => [lerp(4700, 5300, sm(huiSegSK(tt, T.tej, T.botes[3]))), Z, 1.55, -170, 40, Z - 900, -130],
-    callejon: tt => { const k = huiSkiHuidaSK(tt), z = clamp(k.z, 950, 1960); return [HUI_SK.ALD.CALLEJON, z, 2.1, -100, 60, z - 620, -130]; },
+    cucharon: tt => [lerp(T.cx0 + 300, T.xClonc - 80, sm(huiSegSK(tt, T.cuch, T.clonc))), 860, 1.75, -150, 40, 0, -160],
+    tejados: tt => [lerp(4700, 5300, sm(huiSegSK(tt, T.tej, T.botes[3]))), Z, 1.8, -160, 40, Z - 900, -130],
+    /* el callejón: la cámara se queda en la boca (fuera de los faroles y de la niebla de dentro) y sigue a SKI con tele */
+    callejon: tt => { const k = huiSkiHuidaSK(tt), z = clamp(k.z, 950, 1960); return [HUI_SK.ALD.CALLEJON, z, 2.6, -90, 50, 640, -120]; },
     hombro: tt => [lerp(T.hx0 + 120, T.hx0 + 260, huiSegSK(tt, T.hom, T.close)), Z, 2.9, -100, 50, Z - 480, -105],
     eter: tt => { const k = huiSkiHuidaSK(tt); return [k.x + 16, Z, 8.4, -95, 40, Z - 220, -95]; },
     sigue: tt => [sx(tt) + 120, Z, 2.4, -100, 50, Z - 600, -110],
-    arte: tt => [sx(tt) + 260, Z, 1.25, -150, 30, Z - 900, -160],
-    puente: [[-700, 1500, .62, -60, 60, -1100, -520], [-900, 1200, .95, -90, 60, -800, -260], eio] };
+    arte: tt => [sx(tt) + 150, Z, 1.9, -110, 40, Z - 700, -130],
+    /* el puente: un general corto (el barranco) y enseguida a su lado, en plano medio */
+    puente: tt => [sx(tt) + 150, HUI_SK.PUE.Z, lerp(1.7, 2.8, sm(huiSegSK(tt, T.pue + .4, T.pue + 1.6))), -80, 60, HUI_SK.PUE.Z - 380, -120] };
   huiCamSK(t, P, C); huiEmpujeSK(t, T.golpes.map(g => [g[0], 0, 0, 0, 0, 0, g[6]])); huiTiembleSK(t, T.golpes.filter(g => g[6] >= .3).map(g => [g[0], g[6] * .8]));
   const enPuente = P.n === 'puente', Lz = (tt, d) => { const k = huiSkiHuidaSK(tt); return k; };
   /* los que persiguen: un grupo con antorchas que sale por la puerta de la Mayor y corre detrás (más despacio) */
@@ -641,12 +652,15 @@ function sceneHuidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKHUI, T = huiH
     if (id === 'niscalo' && !huiKSK('niscalo')) put_(z - 2, () => huiAntorchaSK(t, x + dir * 20, 40, z - 2, i, 1)); } };
   const items = (put_, D) => {
     const skiO = { anim: K.anim, i: K.i, t0: K.t0, vista: K.vista, dir: K.dir ?? 1, expr: K.expr, y: (K.y || 0) + (P.n === 'puente' ? huiCombaSK(K.x) : 0), lento: K.lento, hombro: K.hombro, luz: huiLuzSK(D, K.x, K.z) };
-    const R = huiSkiSK(put_, t, K.x, K.z, skiO);
+    /* en el callejón, SKI y Pliego se pintan después de las luces (los faroles verdes, sumados encima, los lavaban): con su propio tinte de noche */
+    const tarde = P.n === 'callejon', putS = tarde ? (z, f) => HUI_TARDE_SK.push([z, f]) : put_, nocheT = { col: [70, 100, 170], a: .3, modo: 'multiply' };
+    if (tarde) skiO.luz = [nocheT].concat(skiO.luz ?? []);
+    const R = huiSkiSK(putS, t, K.x, K.z, skiO);
     /* Pliego: en brazos (al revés); por el aire mientras SKI rueda; cerrado dentro de la red */
     if (K.vuela || (a >= T.rodar - .02 && a < T.caza)) { const u = huiSegSK(a, T.rodar - .02, T.caza), x = lerp(T.xRod + 20, T.xLev + 10, u), y = lerp(60, 58, u) + 320 * 4 * u * (1 - u);
       huiMonSK(put_, t, 'pliego', x, K.z - 3, { anim: ['cerrado', 'golpe', 'reposo'], y, rot: u * TAU * 1.5, sombra: true, k: .9 }); }
-    else if (K.vista !== 'espalda' && K.vista !== 'frente') huiPliegoBrazosSK(put_, t, R, { cerrado: K.red || (a >= T.bache[0] - .1 && a < T.bache[0] + .3) });
-    else if (K.vista === 'frente') huiMonSK(put_, t, 'pliego', K.x + 8, K.z - 6, { anim: ['brazos', 'reposo'], y: 58 + (K.y || 0), dir: 1, k: .9, sombra: false });
+    else if (K.vista !== 'espalda' && K.vista !== 'frente') huiPliegoBrazosSK(putS, t, R, { luz: tarde ? nocheT : undefined, cerrado: K.red || (a >= T.bache[0] - .1 && a < T.bache[0] + .3) });
+    else if (K.vista === 'frente') huiMonSK(putS, t, 'pliego', K.x + 8, K.z - 6, { anim: ['brazos', 'reposo'], y: 58 + (K.y || 0), dir: 1, k: .9, sombra: false, luz: tarde ? nocheT : undefined });
     /* Brusca, siempre delante y tan tranquila (trota con las patas, pero no corre) */
     if (P.n !== 'eter' && P.n !== 'callejon') { const bx = P.n === 'frente' ? 230 : P.n === 'puente' ? -300 + 130 * (t - T.pue) : K.x + 380 + 40 * Math.sin(t * .7), bz = P.n === 'frente' ? K.z - 260 : P.n === 'puente' ? HUI_SK.PUE.Z + 30 : Z + 40;
       if (P.n !== 'hombro' && P.n !== 'sigue') huiMonSK(put_, t, 'brusca', bx, bz, { anim: 'andar', t0: 0, dir: P.n === 'frente' ? -1 : 1, lento: .35, luz: huiLuzSK(D, bx, bz), y: P.n === 'puente' ? huiCombaSK(bx) : 0 }); }
@@ -697,8 +711,9 @@ function sceneHuidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKHUI, T = huiH
     /* los golpes */
     for (const G of T.golpes) { if (t < G[0] || t > G[0] + .9) continue; const g = G.slice(); if (!g[2]) { g[2] = K.x + (g[1] === 'golpe' && g[5] === '¡TONC!' ? 260 : 26); } if (g[5] === '¡TONC!' && P.n !== 'hombro' && P.n !== 'eter') continue; put_(g[4] - 8, () => huiGolpeSK(t, g)); }
   };
-  if (enPuente) huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true }, items);
-  else huiMundoSK(t, 'aldeaSetasSK', huiAldeaFbSK, { noche: true, botes: P.n === 'tejados' ? HUI_SK.ALD.BOTE.map(([x, h], i) => [x, h, K.bote != null && Math.min(K.bote, 2) === i ? clamp(1 - (K.a - T.botes[K.bote]) / .2) : 0]) : null }, items);
+  if (enPuente) huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true, grado: .6 }, items);
+  else { HUI_TARDE_SK = []; huiMundoSK(t, 'aldeaSetasSK', huiAldeaFbSK, { noche: true, grado: .6, botes: P.n === 'tejados' ? HUI_SK.ALD.BOTE.map(([x, h], i) => [x, h, K.bote != null && Math.min(K.bote, 2) === i ? clamp(1 - (K.a - T.botes[K.bote]) / .2) : 0]) : null }, items,
+    { antesLuz: () => { const L = HUI_TARDE_SK.sort((p, q) => q[0] - p[0]); HUI_TARDE_SK = []; for (const [, f] of L) f(); T0(); } }); }
   huiEsporasSK(t, { n: 60, col: '140,200,255', vel: -6, a: .5 });
   if (P.n === 'eter') { slowVig(.6); }
   if (['puerta', 'amanitas', 'cucharon', 'tejados', 'arte', 'puente'].includes(P.n) && !(P.n === 'tejados' && t >= S.izquierda - .2)) { if (P.n === 'puente' || P.n === 'arte') POS.ski = H * .25; }
@@ -794,15 +809,17 @@ function huiPueAmPintaSK(put_, t, k, D) { const A = huiPueAmSK(t, k); if (!A) re
   const T = huiPueTSK(); let Lr = L; if (L && A.rota) Lr = [L[0], L[1], lerp(L[0], L[2], .42), lerp(L[1], L[3], .42)];
   huiAmanitaSK(put_, t, A.x, A.z, { anim: A.anim, t0: A.t0, dir: A.dir, y: A.y, lanza: Lr, rota: A.rota, rot: A.rot, sy: A.sy, expr: A.expr, var: k, quien: 'amanita', pos: k ? false : undefined, luz: huiLuzSK(D, A.x, A.z), sombra: !A.abajo && !A.cayendo });
   return A; }
-function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKPUE, T = huiPueTSK(), Q = HUI_SK.PUE, Z = Q.Z, a = huiParonSK(t, T.paron), K = huiCoreoSK(a, T.x0, T.L), V = HUI_V_SK();
+function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const S = SKPUE, T = huiPueTSK(), Q = HUI_SK.PUE, Z = Q.Z, a = huiParonSK(t, T.paron), K = huiCoreoSK(a, T.x0, T.L), V = HUI_V_SK();
   const xS = K.x, A1 = huiPueAmSK(t, 0), xA = A1 ? A1.x : 380, mid = (xS + xA) / 2;
   const P = huiPlanoSK(t, [[S.A, 'llegan'], [S.alto - .1, 'alto'], [S.combate - .1, 'combate'], [T.tajo - .15, 'atasca'], [T.rodar - .2, 'combate2'], [T.alza - .3, 'alza'], [T.parada - .12, 'parada'],
     [S.mira, 'mira'], [T.corre - .05, 'corre'], [T.llega - .05, 'corta'], [T.cae - .05, 'cae'], [T.rebota[0][0] - .25, 'rebotan'], [S.otro_lado - .2, 'otro'], [S.uncontrato - .15, 'mayor'],
-    [S.parrafo - .15, 'pliego'], [T.mira - .3, 'brusca'], [S.come - .12, 'come'], [S.ingerido - .12, 'pliego2'], [S.noloponia - .12, 'mayor2'], [S.preciosa2 - .12, 'pliego3'], [T.seVa - .3, 'final']]);
+    [S.parrafo - .15, 'tres'], [T.mira - .3, 'brusca'], [S.come - .12, 'come'], [S.ingerido - .12, 'tres2'], [S.noloponia - .12, 'mayor2'], [S.preciosa2 - .12, 'tres3'], [T.seVa - .3, 'final']]);
+  const [mx0, mz0] = Q.MAYOR, xP0 = Q.X1 + 140, zP0 = Q.RAIZ[1] - 20;
   const bandas = P.n === 'mira' ? sm(huiSegSK(t, S.mira, S.mira + .5)) * (1 - huiSegSK(t, T.corre - .3, T.corre)) : 0;
   const C = {
-    llegan: tt => [lerp(T.x0 + 200, 480, sm(huiSegSK(tt, S.A, S.alto))), Z, 1.45, -80, 110, Z - 1000, -170],
-    alto: [[240, Z, 1.15, -80, 90, Z - 1100, -170], [220, Z, 1.25, -80, 90, Z - 1100, -170]],
+    /* llegan: un general corto y en seguida con SKI en plano medio; ¡alto!: las dos amanitas, en plano medio (cámara por delante de la seta (−1250, 400)) */
+    llegan: tt => tt < S.A + 1.1 ? [lerp(T.x0 + 200, T.x0 + 320, huiSegSK(tt, S.A, S.A + 1.1)), Z, 1.3, -80, 100, Z - 1000, -170] : [xS + 90, Z, 2.8, -85, 60, Z - 380, -120],
+    alto: tt => { const A1 = huiPueAmSK(tt, 0), A2 = huiPueAmSK(tt, 1), xa = A1 && A2 ? (A1.x + A2.x) / 2 : 300; return [xa + 30, Z + 20, 2.7, -95, 50, Z - 380, -125]; },
     combate: tt => [lerp(mid, 500, .4), Z, 2.4, -85, 55, Z - 560, -120],
     atasca: [[T.xSki(T.tajo) - 70, Z, 2.7, -70, 60, Z - 420, -90], [T.xSki(T.tajo) - 80, Z, 2.9, -70, 60, Z - 420, -90]],
     combate2: tt => [lerp(mid, 520, .4), Z, 2.5, -85, 55, Z - 560, -120],
@@ -814,19 +831,22 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKPUE, T = hui
     cae: [[80, Z, .62, 120, 30, Z - 1700, -260], [40, Z, .55, 200, 10, Z - 1700, -260]],
     rebotan: [[470, Z, 2.1, Q.SIMA - 70, 80, Z - 700, Q.SIMA - 300], [460, Z, 2.2, Q.SIMA - 80, 60, Z - 700, Q.SIMA - 300]],
     otro: [[860, Z, 1.5, -80, 90, Z - 760, -130], [880, Z, 1.6, -80, 90, Z - 760, -130]],
-    mayor: [[Q.MAYOR[0] + 10, Q.MAYOR[1], 4.0, -92, 20, Q.MAYOR[1] - 360, -95], [Q.MAYOR[0] + 10, Q.MAYOR[1], 4.3, -92, 20, Q.MAYOR[1] - 360, -95]],
-    pliego: [[Q.X1 + 150, Z + 40, 6.2, -40, 50, Z + 40 - 240, -45], [Q.X1 + 150, Z + 40, 6.6, -40, 50, Z + 40 - 240, -45]],
-    brusca: [[Q.MAYOR[0] - 70, Q.MAYOR[1], 2.6, -70, 60, Q.MAYOR[1] - 480, -90], [Q.MAYOR[0] - 60, Q.MAYOR[1], 2.8, -70, 60, Q.MAYOR[1] - 480, -90]],
-    come: [[Q.MAYOR[0] - 40, Q.MAYOR[1], 4.4, -70, 40, Q.MAYOR[1] - 330, -80], [Q.MAYOR[0] - 40, Q.MAYOR[1], 4.8, -70, 40, Q.MAYOR[1] - 330, -80]],
-    mayor2: [[Q.MAYOR[0] + 10, Q.MAYOR[1], 4.6, -92, 20, Q.MAYOR[1] - 330, -95], [Q.MAYOR[0] + 10, Q.MAYOR[1], 5.0, -92, 20, Q.MAYOR[1] - 330, -95]],
+    /* la orilla de allá (la Mayor y Brusca delante de la raíz; la cámara, por detrás de la seta de (1500, 300)): */
+    mayor: [[mx0 + 10, mz0, 3.8, -88, 30, mz0 - 300, -92], [mx0 + 10, mz0, 4.1, -88, 30, mz0 - 300, -92]],
+    pliego: [[xP0, zP0, 6.2, -40, 50, zP0 - 240, -45], [xP0, zP0, 6.6, -40, 50, zP0 - 240, -45]],
+    tres: [[(xP0 + mx0) / 2 + 10, mz0 + 30, 2.8, -62, 40, mz0 - 300, -95], [(xP0 + mx0) / 2 + 10, mz0 + 30, 2.95, -62, 40, mz0 - 300, -95]],
+    tres2: [[(xP0 + mx0) / 2 + 20, mz0 + 30, 2.75, -62, 40, mz0 - 300, -95], [(xP0 + mx0) / 2 + 20, mz0 + 30, 2.85, -62, 40, mz0 - 300, -95]],
+    tres3: [[(xP0 + mx0) / 2 + 10, mz0 + 30, 2.6, -62, 40, mz0 - 300, -95], [xP0 + 110, mz0 + 40, 3.3, -55, 50, mz0 - 300, -90]],
+    brusca: [[mx0 - 60, mz0 + 20, 3.0, -70, 50, mz0 - 300, -90], [mx0 - 50, mz0 + 20, 3.2, -70, 50, mz0 - 300, -90]],
+    come: [[mx0 - 40, mz0, 4.2, -75, 40, mz0 - 280, -85], [mx0 - 40, mz0, 4.6, -75, 40, mz0 - 280, -85]],
+    mayor2: [[mx0 + 5, mz0, 5.0, -98, 10, mz0 - 280, -100], [mx0 + 5, mz0, 5.4, -98, 10, mz0 - 280, -100]],
     final: [[870, Z, 1.4, -80, 90, Z - 800, -140], [900, Z, 1.25, -80, 90, Z - 850, -150]] };
-  C.pliego2 = C.pliego; C.pliego3 = C.pliego;
   huiCamSK(t, P, C); huiEmpujeSK(t, T.golpes); huiTiembleSK(t, T.golpes.filter(g => g[6] >= .5).map(g => [g[0], g[6] * .7]).concat([[T.cae, .9], [T.cae + .5, .5]]));
   const items = (put_, D) => {
     /* SKI */
-    const tamb = K.tamb ? .12 * Math.sin((a - T.tamb) * 18) * Math.exp(-(a - T.tamb) * 2.5) : 0, R = huiSkiSK(put_, t, xS, Z, { y: t < T.cae ? huiCombaSK(xS) : 0, anim: K.anim, i: K.i, t0: K.t0, dir: K.dir, expr: K.expr, rot: tamb || undefined, hombro: true, luz: huiLuzSK(D, xS, Z) });
+    const tamb = K.tamb ? .12 * Math.sin((a - T.tamb) * 18) * Math.exp(-(a - T.tamb) * 2.5) : 0, zSk = t < T.cae + 2 ? Z : lerp(Z, Q.RAIZ[1] - 40, sm(huiSegSK(t, T.cae + 2, T.cae + 2.8))), R = huiSkiSK(put_, t, xS, zSk, { y: t < T.cae ? huiCombaSK(xS) : 0, anim: K.anim, i: K.i, t0: K.t0, dir: K.dir, expr: K.expr, rot: tamb || undefined, hombro: true, luz: huiLuzSK(D, xS, Z) });
     /* Pliego: en brazos hasta que lo deja en la orilla; ahí, asustado, luego pedante */
-    const xP = Q.X1 + 140, zP = Z + 40;
+    const xP = xP0, zP = zP0;
     if (a < T.deja) huiPliegoBrazosSK(put_, t, R, { cerrado: a >= T.frena && a < T.frena + .3 });
     else if (a < T.deja + .35) { const u = huiSegSK(a, T.deja, T.deja + .35); huiMonSK(put_, t, 'pliego', lerp(xS + 30, xP, u), lerp(Z - 3, zP, u), { anim: ['asustado', 'cerrado'], y: 60 * (1 - u) + 30 * Math.sin(u * PI), dir: -1 }); }
     else { const hab = t >= S.parrafo && t < S.parrafoE || t >= S.ingerido && t < S.ingeridoE + .2 || t >= S.preciosa2 && t < S.preciosa2E;
@@ -841,7 +861,8 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKPUE, T = hui
     if (t >= S.otro_lado - .6) { const anM = t >= T.seVa ? 'andar' : llegaM < 1 ? 'andar' : t >= S.uncontrato && t < S.uncontratoE + .4 ? ['contrato', 'reposo'] : t >= T.come && t < S.noloponiaE ? ['sorpresa', 'reposo'] : 'reposo';
       const R2 = huiMonSK(put_, t, 'mayor', xM, mz, { anim: anM, t0: S.otro_lado, dir: t >= T.seVa ? 1 : -1, contrato: t < T.come, tetera: false, expr: t >= T.come && t < S.noloponiaE ? 'sorpresa' : t >= S.noloponia ? 'abiertos' : 'siniestro', luz: huiLuzSK(D, xM, mz), lento: .8 });
       if (t < T.come && !huiKSK('mayor')) { const al = t >= S.uncontrato && t < S.uncontratoE + .4 ? 30 : 0; huiContratoSK(put_, t, xM - 34, 70 + al, mz - 3, { tipo: 'original', abierto: al ? 1 : 0 }); } }
-    const [bx0, bz0] = Q.BRUSCA, xB = t < T.va ? bx0 : lerp(bx0, mx - 55, sm(huiSegSK(t, T.va, T.come - .1))), zB = lerp(bz0, mz - 10, huiSegSK(t, T.va, T.come - .1));
+    /* Brusca: detrás de Pliego (no lo tapa) y, para comer, a la izquierda de la Mayor (la cabeza llega al contrato; el cuerpo no la tapa) */
+    const bx0 = Q.BRUSCA[0] + 40, bz0 = Q.RAIZ[1] - 5, xB = t < T.va ? bx0 : lerp(bx0, mx - 110, sm(huiSegSK(t, T.va, T.come - .1))), zB = lerp(bz0, mz - 5, huiSegSK(t, T.va, T.come - .1));
     const anB = t < T.mira ? 'masticar' : t < T.va ? 'mirar' : t < T.come - .1 ? 'andar' : t < T.traga + .9 ? ['come', 'masticar'] : t < S.preciosa2 ? 'masticar' : 'reposo';
     huiMonSK(put_, t, 'brusca', xB, zB, { anim: anB, t0: t < T.come - .1 ? 0 : T.come - .1, dir: t < T.mira ? -1 : 1, papel: t >= T.come ? 1 - comido : 0, contrato: t >= T.come - .1 && t < T.traga ? 1 - comido : 0, lento: anB === 'andar' ? .5 : 1, luz: huiLuzSK(D, xB, zB) });
     /* el bocado: los trocitos de papel, la onomatopeya */
@@ -853,7 +874,7 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKPUE, T = hui
     /* el destello de la contra: la espada que brilla (y las esporas doradas que se levantan) */
     if (t >= T.chas - .05 && t < S.oh) put_(Z - 9, () => { const [hx, hh, hz] = huiHombroSK(R), p = PJ(hx - 70 * K.dir * -1, -(hh - 10), hz), s = PS(hz), k = clamp(1 - (t - T.chas) / 2.5) * (.6 + .4 * Math.sin(t * 9)); LGF(p[0], p[1], 90 * s, '255,230,160', .55 * k); });
   };
-  huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true, corte: T.cae, cortes: T.cortes, caidas: [[T.rebota[0][0], 440, Z], [T.rebota[1][0], 380, Z + 50]] }, items);
+  huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true, grado: .6, corte: T.cae, cortes: T.cortes, caidas: [[T.rebota[0][0], 440, Z], [T.rebota[1][0], 380, Z + 50]] }, items);
   if (P.n === 'mira') huiEsporasSK(t, { n: 80, col: '255,214,130', vel: -10, a: .8, seed: 9 }); else huiEsporasSK(t, { n: 50, col: '255,220,150', vel: -8, a: .45 });
   huiBandasSK(bandas);
   if (['cae', 'rebotan'].includes(P.n)) POS.ski = H * .2;
@@ -870,7 +891,7 @@ function huiQueTSK() { if (HUI_QUET_SK) return HUI_QUET_SK; const S = SKQUE, Q =
   T.x0 = Q.RAIZ[0] + 40; T.anda = S.horaE - .6; T.xH = Q.HONGO[0] - 150; T.llega = T.anda + (T.xH - T.x0) / 110; T.da = S.cuarta + .6; T.coge = S.cuarta + 1.0; T.pone = T.coge + .25; T.puesta = T.coge + .8;
   T.vuelve = S.sopa2 - .6; T.sienta = S.sienta; T.xR = Q.RAIZ[0]; T.ofrece = S.nuevo + .6; T.firma0 = S.firmo + .25; T.firma1 = S.firmo + .95; T.va = S.brusca - .3; T.muerde = S.brusca + .35; T.aparta = S.brusca + .4;
   T.glint = [S.A + .35, S.A + 1.0]; T.luz = S.hongo + .6; return (HUI_QUET_SK = T); }
-function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKQUE, T = huiQueTSK(), Q = HUI_SK.PUE, Z = Q.Z, [hx, hz] = Q.HONGO, [rx, rz] = Q.RAIZ;
+function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const S = SKQUE, T = huiQueTSK(), Q = HUI_SK.PUE, Z = Q.Z, [hx, hz] = Q.HONGO, [rx, rz] = Q.RAIZ;
   const P = huiPlanoSK(t, [[S.A, 'oscuro'], [S.hora - .15, 'hongo'], [T.anda - .2, 'dos'], [S.cuarta - .15, 'cuarta'], [S.gracias - .15, 'gracias'], [S.aldeanos - .15, 'aldeanos'], [S.sopa - .15, 'hongo2'],
     [S.sopa2 - .15, 'aldea2'], [S.sienta - .5, 'sienta'], [S.nuevo - .1, 'nuevo'], [S.pequena - .12, 'ski'], [S.siempre - .12, 'pliego'], [S.firmo - .12, 'firma'], [S.sinleer - .12, 'dos2'], [S.brusca - .25, 'brusca']]);
   /* SKI: va hasta el Hongo, coge la bufanda, se la pone; vuelve a la raíz y se sienta */
@@ -925,7 +946,7 @@ function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKQUE, T = huiQ
     const luci = huiSegSK(t, S.hongo, S.hongo + 2.2); if (luci > 0) put_(hz + 40, () => { for (let k = 0; k < 14; k++) { if (hsh(k, 3) > luci) continue; const p = PJ(hx - 220 + hsh(k, 1) * 440 + Math.sin(t * .8 + k) * 20, -(40 + hsh(k, 2) * 220 + Math.sin(t * 1.3 + k * 2) * 12), hz + 40 + hsh(k, 4) * 200), s = PS(hz + 40);
       const f = .6 + .4 * Math.sin(t * 5 + k * 3); ctx.fillStyle = `rgba(230,255,160,${f})`; ctx.fillRect(p[0] - 1.6 * s, p[1] - 1.6 * s, 3.2 * s, 3.2 * s); LGT(p[0], p[1], 120 * s, '210,255,150', .22 * f); } });
   };
-  const D = huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true, corte: SKPUE.corta + 1.07, alba: false }, items);
+  const D = huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true, grado: .6, corte: SKPUE.corta + 1.07, alba: false }, items);
   /* a oscuras: solo el brillo de las gafas (dos destellos); luego las luciérnagas lo descubren */
   const osc = .93 * (1 - sm(huiSegSK(t, T.luz, T.luz + 1.6))); if (osc > 0) { fadeTo('#000', osc);
     for (const g of T.glint) { const a = t - g; if (a < 0 || a > .5) continue; const p = toPx(PJ(hx - 10, -(34 + 104), hz - 20)), s = PS(hz) * U, k = Math.sin(a / .5 * PI);
@@ -989,7 +1010,7 @@ function huiDesiertoSK(t, t0) { const f = huiFnSK('desiertoAsomaSK'); if (f) { c
     const al = clamp((a - .5) / .4) * (1 - clamp((a - 2.9) / .4)); if (al > 0) { const hA = Math.round(17 * al); for (let j = 0; j < hA; j++) { const w2 = (hA - j) * .62; ctx.fillStyle = j > hA * .55 ? 'rgb(84,58,52)' : 'rgb(58,40,36)'; px(x + 2 * m + j * .5 * m, yb - 5 * m - j * m, w2 * m, m); } }
     for (let i = 0; i < 46; i++) { const u = ((a * 1.6 + hsh(i, 1)) % 1); ctx.fillStyle = `rgba(240,210,150,${.85 * (1 - u)})`; px(x - 30 * m - u * 50 * m + hsh(i, 2) * 30 * m, yb - 4 * m - u * 16 * m * hsh(i, 3), m, m); } }
   ctx.restore(); T0(); postFx(t, { tone: [255, 236, 200], vig: .7 }); }
-function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL2, T = huiSalTSK(), Q = HUI_SK.PUE, Z = Q.Z, [rx, rz] = Q.RAIZ;
+function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const S = SKSAL2, T = huiSalTSK(), Q = HUI_SK.PUE, Z = Q.Z, [rx, rz] = Q.RAIZ;
   const P = huiPlanoSK(t, [[S.A, 'brilla'], [S.quees - .15, 'pliego'], [S.elige - .12, 'ski'], [S.peligro2 - .15, 'brilla2'], [S.cae, 'tunel'], [S.almacen, 'almacen'], [S.inventario - .12, 'inventario'],
     [S.yo - .12, 'yo'], [S.caligrafia - .12, 'inventario2'], [S.frasco, 'frasco'], [S.cae2, 'cae2'], [S.desierto, 'desierto']]);
   /* el inserto del frasco: mi inserto pintado (los dos rótulos legibles, uno junto a otro). El encuadre SET_ENC_SK.almacen.hombro de E deja el
@@ -1018,7 +1039,7 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL2, T = hui
       const cb = huiSegSK(t, S.almacen, T.brusca); huiMonSK(put_, t, 'brusca', bx, bz, { anim: t < T.brusca + .6 ? 'reposo' : 'masticar', t0: T.brusca, dir: -1, y: 340 * (1 - cb * cb), luz: huiLuzSK(D, bx, bz) });
       const cp = huiSegSK(t, S.almacen, T.pliego), vu = huiSegSK(t, T.vuelca, T.vuelca + .3), hab = t >= S.inventario && t < S.inventarioE || t >= S.caligrafia && t < S.caligrafiaE;
       huiMonSK(put_, t, 'pliego', lx, lz, { anim: t < T.vuelca ? 'cerrado' : hab ? ['hablar', 'habla', 'reposo'] : 'reposo', t0: S.inventario, dir: -1, y: 380 * (1 - cp * cp) + 30 * Math.sin(vu * PI), rot: t < T.vuelca ? PI : PI * (1 - vu), expr: hab ? 'pedante' : t >= S.cae2 ? 'miedo' : 'enfado', luz: huiLuzSK(D, lx, lz) }); };
-    const D = huiMundoSK(t, 'almacenSK', (put_, tt) => { fill('rgb(20,14,10)'); return {}; }, { brilla: T.brilla2, brillaX: ax, brillaZ: az, frasco: true, frascos: ['Pierna izq. (parcial)', { txt: 'Hombro izq.', brilla: true }], aterriza: [T.aterriza, ax, az] }, items);
+    HUI_NOCHE_SK = 0; const D = huiMundoSK(t, 'almacenSK', (put_, tt) => { fill('rgb(20,14,10)'); return {}; }, { brilla: T.brilla2, brillaX: ax, brillaZ: az, frasco: true, frascos: ['Pierna izq. (parcial)', { txt: 'Hombro izq.', brilla: true }], aterriza: [T.aterriza, ax, az] }, items);
     if (t >= T.cae2) fadeTo('rgb(160,255,190)', huiSegSK(t, T.cae2 - .1, S.desierto));
     if (P.n === 'inventario' || P.n === 'inventario2') POS.ski = H * .2;
     huiGrimrSK(); fadeTo('#000', 1 - huiSegSK(t, S.almacen, S.almacen + .2)); return; }
@@ -1038,7 +1059,7 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL2, T = hui
       ctx.fillStyle = 'rgb(210,255,225)'; for (let i = 0; i < 30; i++) { const per = .8 + hsh(i, 1), u = ((t + hsh(i, 2) * per) % per) / per, an = hsh(i, 3) * TAU, rr = R * Math.sqrt(hsh(i, 4)), p = PJ(rx + 30 + Math.cos(an) * rr, -u * 160, rz + Math.sin(an) * rr * .7), s = PS(rz); ctx.globalAlpha = kb * Math.sin(u * PI); ctx.fillRect(p[0], p[1], 2.6 * s, 2.6 * s); } ctx.globalAlpha = 1; });
     if (t >= T.clac && t < T.clac + .9) put_(rz - 15, () => huiOnoSK('¡CLAC!', t, T.clac, rx + 100, 50, rz - 15, { col: '#f0c890' }));
   };
-  huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true, corte: SKPUE.corta + 1.07 }, items);
+  huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true, grado: .6, corte: SKPUE.corta + 1.07 }, items);
   huiEsporasSK(t, { n: 50, col: '170,255,200', vel: -14 * (1 + 3 * kb2), a: .3 + .5 * kb });
   if (P.n === 'pliego') POS.ski = H * .2;
   huiGrimrSK(); fadeTo('rgb(200,255,220)', kb2 * kb2 * .9); fadeTo('#000', 1 - huiSegSK(t, S.A, S.A + .2)); }
@@ -1066,7 +1087,7 @@ function huiTalladoSK(txt, cx, cy, size, k, a = 1, pul = 1) { ctx.save(); ctx.se
   if (k > 0) { const w = ctx.measureText(txt).width, x0 = cx - w / 2; ctx.save(); ctx.beginPath(); ctx.rect(x0 - 4, cy - size, (w + 8) * k, size * 2); ctx.clip();
     ctx.shadowColor = `rgba(255,150,50,${.9 * pul})`; ctx.shadowBlur = size * .4; ctx.fillStyle = 'rgb(255,186,84)'; ctx.fillText(txt, cx, cy); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,240,200,.6)'; ctx.fillText(txt, cx, cy - size * .03); ctx.restore(); }
   ctx.restore(); T0(); }
-function sceneFinSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKFIN, L = huiPiedraPintaSK(); fill('#000');
+function sceneFinSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 0; const S = SKFIN, L = huiPiedraPintaSK(); fill('#000');
   const cred = huiSegSK(t, S.creditos - .2, S.creditos + .8);
   if (cred < 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; const z = lerp(1.04, 1, sm(huiSegSK(t, S.A, S.creditos))); ctx.globalAlpha = 1 - cred; ctx.drawImage(L, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z);
     const n = 22, u = huiSegSK(t, S.piedra, S.eter5 + .3);
