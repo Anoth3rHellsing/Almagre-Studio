@@ -345,7 +345,8 @@ const SON_SK = (() => { const A = SKATE, L = SKALD, M = SKMAY, T = SKTRO, N = SK
       baches: de(dH, 'baches', cada(H.corre + .3, H.puente, .54)), amanitas: de(dH, 'amanitas', { lanzas: [H.amanitas + .4, H.amanitas + 1.6], esquiva: H.amanitas + .55, rueda: H.amanitas + 1.75 }),
       redes: de(dH, 'redes', { lanza: H.redes + .2, atrapa: H.redes + .8, cortes: [H.redes + 2.3, H.redes + 2.75, H.redes + 3.2] }), cucharon: de(dH, 'cucharon', { lanza: H.cucharon + .3, golpe: ay }),
       ay, hombro, eter: de(dH, 'eter', { t0: hombro + .35, dur: 2.4 }), cabezazo: de(dH, 'cabezazo', null) },
-    SKPUE: { combate: { t0: P.combate, compas: .8, hasta: parada - .05 }, golpes: de(dP, 'golpes', pueGolpes), parones: de(dP, 'parones', [[parada, .3]]), movs: de(dP, 'movs', {}),
+    SKPUE: { combate: { t0: P.combate, compas: (parada - .05 - P.combate) / 16, hasta: parada - .05 }, golpes: de(dP, 'golpes', pueGolpes), parones: de(dP, 'parones', [[parada, .3]]), movs: de(dP, 'movs', {}),
+      amanitas: de(dP, 'amanitas', null), tablas: de(dP, 'tablas', []), barandilla: de(dP, 'barandilla', []), lanzas: de(dP, 'lanzas', null), golpeSki: de(dP, 'golpeSki', null),
       parada, contra, epica: { t0: contra, compas: 1.2 }, acorde: contra + 1.2, mira: P.mira, cortes: de(dP, 'cortes', [P.corta + .25, P.corta + .95]), caen: de(dP, 'caen', P.caen),
       rebotes: de(dP, 'rebotes', [P.caen + 1.5, P.caen + 1.85, P.caen + 2.3, P.caen + 2.9]), rebotesTodos: de(dP, 'rebotesTodos', null), pertiga: de(dP, 'pertiga', null),
       otro: { t0: P.otro_lado, compas: 1.9, hasta: P.come }, come: de(dP, 'come', P.come + .2), traga: de(dP, 'traga', P.come + 1.6),
@@ -479,10 +480,56 @@ function sonHuiSK(E, at) { const H = SKHUI, X = SON_SK.SKHUI;
 /* 9 · EL PUENTE DE RAÍCES: el viento del barranco, «¡Alto!», LA LUCHA (el tema en menor, tenso), PARADA Y CONTRA (el parón y LA ÉPICA CORTA: la cabeza del tema
    y un acorde que se queda), la espada que se mira, LAS RAÍCES, EL PUENTE QUE CAE, LAS AMANITAS QUE REBOTAN, la Seta Mayor al otro lado (la torcida del todo),
    Brusca se come el original y «...ingerido.» (el clavecín triunfal) */
+/* LAS AMANITAS DEL PUENTE (SKPUE): el molinete (el aire cortado en pulsos, dos por vuelta), el barrido (rasante y grave), el cabezazo (el sombrero de
+   goma: ¡BOING!), las tablas (crujen o saltan), la barandilla de raíces (se comba y devuelve; se espantan los bichitos), los pinchazos en las tablas
+   (el último se clava y vibra), la lanza que se parte (¡CHAS!: astillas) y la que cae girando al barranco (el zumbido que se aleja) */
+function sonMolineteSK(at, dur, v = 1) { const d = sonBusSK('sfx'), n = Math.floor(dur / .24); for (let k = 0; k < n; k++) noiseHit(at + k * .24, .2, { type: 'bandpass', f: 650 + 140 * (k % 2), f2: 1900, q: 1.6, vol: .05 * v * (.7 + .3 * (k % 2)), atk: .09, dest: d }); }
+function sonBarridoSK(at, v = 1) { const d = sonBusSK('sfx'); noiseHit(at - .14, .32, { type: 'bandpass', f: 280, f2: 1300, q: 1, vol: .11 * v, atk: .18, dest: d }); noiseHit(at, .18, { type: 'lowpass', f: 500, vol: .05 * v, brown: true, dest: d }); }
+function sonSetazoSK(at, v = 1) { sonBoteSetaSK(at, v, 2); thump(at, .6 * v, 120); noiseHit(at, .06, { type: 'bandpass', f: 900, q: 1, vol: .07 * v, dest: sonBusSK('sfx') }); }
+function sonTablaSK(at, f = .5, modo = 'cruje') { const d = sonBusSK('sfx');
+  if (modo === 'salta') { noiseHit(at, .05, { type: 'bandpass', f: 1600, q: 2, vol: .15 * f, dest: d }); tone(320, at, .12, .05 * f, 'triangle', 200, d, .001); thump(at + .16, .35 * f, 110); noiseHit(at + .16, .05, { type: 'bandpass', f: 1200, q: 2, vol: .09 * f, dest: d }); }
+  else { creak(at, .3 + .5 * f); tone(170 + 60 * f, at, .18, .018 * f, 'sawtooth', 130, d, .02); } }
+function sonBarandillaSK(at, f = 1) { const d = sonBusSK('sfx'); creak(at, .9 * f); creak(at + .18, .6 * f); tone(95, at, .5, .06 * f, 'triangle', 140, d, .02);
+  noiseHit(at + .05, .5, { type: 'bandpass', f: 2600, f2: 1800, q: 3, vol: .03 * f, atk: .1, dest: d }); for (let k = 0; k < 5; k++) tone(3200 + k * 260, at + .05 + k * .05, .06, .005 * f, 'sine', 3600 + k * 200, d, .005); }
+function sonPinchaSK(at, v = 1, clava = false) { const d = sonBusSK('sfx'); whoosh(at - .08, .1, .3 * v, 900, 2600); noiseHit(at, .04, { type: 'bandpass', f: 1800, q: 2.5, vol: .13 * v, dest: d });
+  tone(clava ? 210 : 380, at, clava ? .3 : .1, .045 * v, 'triangle', clava ? 190 : 300, d, .001); if (clava) sonVibraSK(at + .02, .45 * v); }
+function sonLanzaRotaSK(at, v = 1) { const d = sonBusSK('sfx'); noiseHit(at, .09, { type: 'highpass', f: 2200, vol: .18 * v, dest: d }); noiseHit(at + .01, .12, { type: 'bandpass', f: 900, q: 1.4, vol: .12 * v, dest: d });
+  tone(520, at, .05, .04 * v, 'square', 260, d, .001); for (let k = 0; k < 4; k++) noiseHit(at + .05 + k * .04, .03, { type: 'bandpass', f: 2500 + 400 * k, q: 3, vol: .045 * v, dest: d }); }
+function sonLanzaCaeSK(at, dur, v = 1, pan = 0) { const d = sonPanSK(sonBusSK('sfx'), pan), du = Math.max(.4, dur);
+  for (let k = 0; k * .17 < du; k++) { const u = k * .17 / du; noiseHit(at + k * .17, .13, { type: 'bandpass', f: 1500 - 900 * u, q: 1.6, vol: .04 * v * (1 - .75 * u), atk: .06, dest: d }); }
+  tone(1300, at + .25, du - .25, .007 * v, 'sine', 320, d, .05); noiseHit(at + du, .25, { type: 'lowpass', f: 400, vol: .03 * v, brown: true, dest: d }); }
+function sonPueAmSK(at, X) { const M = X.amanitas || {}, d = () => sonBusSK('sfx');
+  if (M.molinete) at(M.molinete[0], a => sonMolineteSK(a, M.molinete[1] - M.molinete[0], .9));
+  if (M.barrido != null) at(M.barrido, a => sonBarridoSK(a, 1));
+  if (M.salto) { at(M.salto[0] - .2, a => { cloth(a, .2, .5); thump(a + .2, .3, 140); whoosh(a + .2, .35, .5, 500, 2200); }); at(M.salto[1], a => { thump(a, .5, 120); cloth(a, .2, .5); }); }
+  if (M.agacha != null) at(M.agacha, a => cloth(a, .25, .6));
+  if (M.cabezazo) { at(M.cabezazo[0] + .2, a => { for (let k = 0; k < 2; k++) noiseHit(a + k * .16, .08, { type: 'bandpass', f: 900, q: 1, vol: .045, dest: d() }); }); at(M.cabezazo[1] - .12, a => whoosh(a, .14, .5, 500, 1800)); at(M.cabezazo[1], a => sonSetazoSK(a, 1.05)); }
+  if (M.plof != null) at(M.plof, a => { sonPlofSK(a, .85, 3); sonEstrellasSK(a + .2, .8, 1); });
+  if (M.tambalea) for (let s = M.tambalea[0]; s < M.tambalea[1] - .2; s += .32) at(s, a => whoosh(a, .25, .22, 400, 1200));
+  if (M.engancha != null) at(M.engancha, a => sonBastonSK(a, .6, 'engancha'));
+  if (M.tiron != null) at(M.tiron, a => { cloth(a, .3, .8); whoosh(a, .2, .4, 300, 900); });
+  if (M.ataca != null) at(M.ataca, a => sonLanzaSK(a - .1, .9, false));
+  (M.pincha || []).forEach((t, k) => at(t, a => sonPinchaSK(a, .8 + .1 * k, k === 2)));
+  if (M.tira) at(M.tira[0] + .1, a => { creak(a, .45); creak(a + .3, .35); });
+  if (M.pong != null) at(M.pong, a => { sonBastonSK(a, 1, 'toc'); sonBoteSetaSK(a + .02, .65, 4); });
+  if (M.giro) at(M.giro[0] + .05, a => whoosh(a, .45, .5, 600, 2000));
+  if (M.aterriza != null) at(M.aterriza, a => { thump(a, .4, 130); sonEstrellasSK(a + .1, .6, 1); });
+  if (M.grito != null) at(M.grito, a => { tone(300, a, .45, .025, 'sawtooth', 380, d(), .03); tone(250, a + .02, .45, .02, 'sawtooth', 320, d(), .03); });
+  if (M.pisan != null) at(M.pisan, a => { thump(a, .9, 70); thump(a + .03, .6, 90); });
+  (M.saltitos || []).forEach(t => at(t, a => cloth(a, .12, .3)));
+  if (M.salta != null) at(M.salta, a => whoosh(a, .4, .55, 400, 1800));
+  if (M.combinado != null) at(M.combinado, a => whoosh(a - .05, .2, .75, 500, 2600));
+  (M.recibe || []).forEach(t => at(t + .05, a => cloth(a, .3, .6)));
+  if (M.huye != null) at(M.huye + .1, a => tone(900, a, .5, .016, 'square', 1300, d(), .02));
+  (X.tablas || []).forEach(([t, f, m]) => at(t, a => sonTablaSK(a, f, m)));
+  (X.barandilla || []).forEach(([t, f]) => at(t, a => sonBarandillaSK(a, f)));
+  if (X.golpeSki != null) at(X.golpeSki + .05, a => cloth(a, .4, .8));
+  if (X.lanzas) { at(X.lanzas.rota, a => sonLanzaRotaSK(a, 1)); (X.lanzas.cae || []).forEach(([t0, t1, p]) => at(t0, a => sonLanzaCaeSK(a, t1 - t0, .9, p))); } }
 function sonPueSK(E, at) { const P = SKPUE, X = SON_SK.SKPUE;
   at(P.alto - .3, a => sonConBusSK('mus', () => sonMetalesSK([43, 46, 50], a, .5, .8, { sfz: true, mute: true })));
   sonTocaSK(E, { tema: TEMA_SK, ver: 'lucha', t0: X.combate.t0, compas: X.combate.compas, forma: [['Am', 0, 8], ['Am', 0, 8]], hasta: X.combate.hasta });
   sonLuchaSK(E, at, { golpes: sonQuitaSK(X.golpes, [X.parada, X.contra, X.cortes, X.caen, X.come, X.rebotes]), movs: X.movs, parones: X.parones });
+  if (X.amanitas) sonPueAmSK(at, X);
   if (X.pertiga != null) at(X.pertiga, a => { whoosh(a, .5, .6, 400, 1600); sonBoteSetaSK(a + .45, .4, 4); });
   at(X.parada, a => { sonParadaSK(a, 1.2); sonConBusSK('mus', () => sonPlatoSK(a, .6, 1.2)); });
   at(X.contra, a => { whoosh(a - .1, .15, .7, 900, 3400); sonEspadaSK(a, 1, 88, .2); });
@@ -539,7 +586,7 @@ const MEZCLA_SK = { vol: 3.0, voz: 1.5,
     grillos: { atardecer: .0025, aldeaNoche: .004, barranco: .003, bosqueNoche: .003 } },
   racha: ['brisa'],
   agache: { def: .32, bosque: .22, atardecer: .13, aldea: .3, casa: .55, sotano: .5, cena: .13, tronco: .25, almacen: .16, bosqueNoche: .2, grimr: .16, sfx: .62, amb: .55, piedra: .45 },
-  trim: { SKINT: 1, SKATE: 1.6, SKALD: 1.1, SKMAY: 2.0, SKTRO: 1.7, SKNOC: 2.1, SKSOT: 2.0, SKCEN: 1.4, SKHUI: 1, SKPUE: 1.75, SKQUE: 2.5, SKSAL2: 1.5, SKFIN: 1 },
+  trim: { SKINT: .92, SKATE: 1.6, SKALD: 1.1, SKMAY: 2.0, SKTRO: 1.7, SKNOC: 2.1, SKSOT: 2.0, SKCEN: 1.4, SKHUI: 1, SKPUE: 1.75, SKQUE: 2.5, SKSAL2: 1.5, SKFIN: 1 },
   /* donde el compresor ya no deja subir con el recorte (la voz de Pliego y el combate llenan el compresor), la ganancia tras él (el techo guarda el pico) */
   post: { SKMAY: 1.12, SKSOT: 1.15, SKCEN: 1.1, SKPUE: 1.13, SKQUE: 1.17, SKSAL2: 1.1 } };
 function filmAudioInitSK() { const ac = AU.ac; sonMasterSK(MEZCLA_SK);

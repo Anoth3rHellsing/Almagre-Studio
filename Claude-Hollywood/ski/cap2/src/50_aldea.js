@@ -982,7 +982,7 @@ function sceneSotanoSK(t) { aldAldeaSK(); const S = SKSOT, A = ALD_SK.ALDEA, Q =
         if (t >= tCl + 1.3) so = { anim: 'reposo', t0: tCl + 1.3 }; }
       const exS = t >= tCl + .3 && t < tRo ? 'sarcasmo' : t >= tRo + .1 ? 'risa' : t >= S.sotano && t < S.pliego + 1 ? 'alarma' : undefined;
       const R = aldSkiSK(aldPutTechoSK(put_, D, skD), t, (skD.x) + (so.x || 0), skD.z, { ...so, y: skD.y || 0, dir: 1, expr: aldExprSK(t, exS), luz: L(skD.x, skD.z) });
-      if (!skD.baja) aldGuirnaldaSK(put_, R, skD.z, { dir: 1 });
+      aldGuirnaldaSK(aldPutTechoSK(put_, D, skD), R, skD.z, { dir: 1 });
       /* Pliego, encadenado en su escritorio, escribe sin mirar; con «¡Eso es un archivo!» levanta la tapa de golpe */
       const pa = t >= tRo ? 'rota' : t >= S.archivo - .1 && t < S.archivoE + .3 ? 'hablar' : 'encadenado';
       aldMonSK(put_, t, 'pliego', ex, ez - 4, { anim: pa, t0: pa === 'rota' ? tRo : S.A, y: Q.TABLERO, dir: -1, cadena: false, /* una sola cadena: la de E, de la argolla del suelo al costado (la de K no llega al suelo) */

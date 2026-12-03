@@ -23,7 +23,7 @@ const FILM = {
   door: () => 0,
   events: () => { const E = typeof filmEventsSK === 'function' ? filmEventsSK() : []; for (const b of FILM.bleeps) if (!b.mute) E.push([b.t, a => bleep(a, b)]); return E; },
   audioInit: () => { if (typeof filmAudioInitSK === 'function') filmAudioInitSK(); else AU.vol = 3.8; }, beds: (t, n) => { if (typeof filmBedsSK === 'function') filmBedsSK(t, n); },
-  fade: t => 1 - sm((t - (SKFIN.END - 2.4)) / 2.4),
+  fade: t => (t < 1.1 ? 1 / Math.min(1, t / 1.2 + .1) : 1) * (1 - sm((t - (SKFIN.END - 2.4)) / 2.4)),   // la intro arranca con un golpe: se compensa la rampa del máster en directo
   draw(t) { POS = {}; T_TP = t; if (window.__prueba) { window.__prueba(t); return; }
     drawSeqSK(t); bocDraw(DLG, t, { anchor: d => POS[d.who] ?? 0 }); for (const L of LABELS) labelDraw(L, t); if (typeof hudSK === 'function') hudSK(t); },
 };

@@ -21,7 +21,7 @@
        La seta del aterrizaje (sombrero botable) en BOSQUE_SK.SOMBRERO = {x −40, z 1500, y −742, r 190} (y = lo alto del sombrero;
        r = radio donde se puede caer de pie). Otros dos sombreros, más bajos, en BOSQUE_SK.SOMBREROS[1] y [2] (escalones).
        El musgo donde cae de espaldas: BOSQUE_SK.MUSGO [300, 1400]. La seta pequeña que «no habla»: BOSQUE_SK.CHICA [470, 1330]
-       (mide 34). El sendero hacia la aldea sale de z 900 y se curva hacia (700, 5200) (medio ancho setAnchoSendaSK, ~90–130; más allá
+       (mide 34). El sendero hacia la aldea sale de z 900 y se curva hacia (700, 5200) (medio ancho setAnchoSendaSK, ~95–190; más allá
        del plano de cerca es una cinta en perspectiva exacta, setSendaSK). El suelo llega al horizonte (flancos y falda, setFaldaSK). El tronco hueco del Hongo, por fuera:
        BOSQUE_SK.TRONCO [−1150, 2750] (la puerta, en (−1150, 2690), de 150 × 190, mirando a cámara).
    · ALDEA_SK (aldeaSetasSK): plaza de tierra apisonada y 0, centro ALDEA_SK.PLAZA (0, 1900), radio 1000; casitas al pie de las setas.
@@ -351,7 +351,7 @@ function setSueloNocheSK(c, dens = .0016, seed = 5) { const r = mulberry32(seed)
   for (let i = 0; i < n; i++) { const x = r() * w | 0, y = r() * h | 0, c2 = r() < .6 ? PAL_SET_SK.cian : PAL_SET_SK.turquesa; g.fillStyle = cssc(c2, .5 + r() * .5); g.fillRect(x, y, 1, 1); if (r() < .15) { g.fillStyle = cssc(c2, .3); g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } } }); }
 const setSenderoXSK = Z => 40 + Math.sin(Z * .0012) * 150 + Math.max(0, Z - 1300) * .14;
 /* el medio ancho del sendero (se abre un poco a lo lejos, como los caminos de verdad) */
-const setAnchoSendaSK = Z => 88 + N2(Z * .01, 3) * 26 + Math.max(0, Z - 3000) * .003;
+const setAnchoSendaSK = Z => 96 + N2(Z * .01, 3) * 28 + Math.max(0, Z - 3000) * .005;
 function setMusgoSK(X, Z, x, y, cm, sombras, senda = true, fino = true) {
   const M = PAL_SET_SK.musgo; let v = .42 + FBM(X * .0025, Z * .0025, 3) * .22 + (fino ? N2(X * .03, Z * .03) * .08 : 0) + (cm < 5 ? N2(X * .2, Z * .2) * .06 : 0);
   if (N2(X * .012 + 3, Z * .012) > .22) v += .13;

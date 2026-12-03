@@ -47,7 +47,7 @@
               mareada (sentada, con estrellas).
               EL COMBATE DEL PUENTE (* = una vez): molinete (gira la lanza delante y avanza; 8 cuadros de .06) ·
               barrido* (bajo, rasante: se carga 2 cuadros, barre en el 5.º, a +.24 s) · salto* (la estocada larga con salto: se
-              agacha 3, despega en el 5.º, vuela hasta el 9.º y cae en zancada en el 10.º, a +.63 s; dy ya lleva el vuelo) ·
+              agacha 3, despega en el 5.º, vuela hasta el 9.º y cae en zancada en el 10.º, a +.63 s; dy lleva un poco del vuelo, el arco lo pone la escena) ·
               bloqueo* (el asta atravesada a la altura de la cara; encaja en el 3.º, a +.14 s) · agacha (aplastada, para que
               pase otra por encima) · cabezazo* (se echa atrás, escarba, embiste con el sombrero; choca en el 7.º, a +.48 s, y
               queda mareada) · recibe* (la cabeza atrás, los brazos arriba; .4 s) · tambalea (a la pata coja en el borde,
@@ -541,7 +541,7 @@ function rep2AmanitaSK(o = {}, V = 'amanita1') {
   else if (pose === 'ataca') Object.assign(P, { lean: 2 * k, aN: [-6, -1.5], aF: [repLerpSK(4, 9, k), -1.8], mF: [repLerpSK(6, 16, k), -20], mN: [repLerpSK(2, 9, k), -19],
     A: [repLerpSK(-10, 0, k), -17], B: [repLerpSK(22, 36, k), -23], front: true });
   else if (pose === 'corta') Object.assign(P, { mF: [8, -20], mN: [-8, -20], A: [-22, -20], B: [24, -20], front: true });
-  else if (pose === 'cae') Object.assign(P, { aN: [-5, -4 - k * 4], aF: [5, -6 - k * 2], mF: [12, -38 + k * 4], mN: [-12, -36 + k * 2] });
+  else if (pose === 'cae') { const mF = [12, -38 + k * 4]; Object.assign(P, { aN: [-5, -4 - k * 4], aF: [5, -6 - k * 2], mF, mN: [-12, -36 + k * 2], A: [mF[0] - 10, mF[1] + 14], B: [mF[0] + 12, mF[1] - 16], front: true }); }
   else if (sent) Object.assign(P, { aN: [3, -1.5], aF: [9, -1.8], mF: [10, -12], mN: [-9, -11], A: [14, 0], B: [22, -32] });
   else if (pose === 'molinete') { /* la lanza gira por delante, cogida por el centro; el otro brazo, fuera, para el equilibrio; avanza */
     if (fz !== undefined) paso(2.4, 2); const a = (o.giro || 0) * TAU, c = [12, -25], u = [Math.cos(a), Math.sin(a)];
@@ -805,7 +805,7 @@ const REP2_ANIM_AMANITA_SK = {
   /* las del combate del puente (k por fotograma: anticipación, golpe y recuperación legibles) */
   molinete: repN8(8, i => ({ pose: 'molinete', giro: i / 8, fase: i / 8, dy: [0, -1, 0, 0, 0, -1, 0, 0][i] })),
   barrido: [0, .12, .25, .25, .55, .75, .75, .9, 1].map(k => ({ pose: 'barre', k })),
-  salto: [0, .25, .25, .25, .4, .6, .6, .6, .6, .85, .85, .85, 1].map((k, i) => ({ pose: 'salto', k, dy: [0, 0, 0, 0, -8, -16, -19, -18, -12, 0, 0, 0, 0][i] })),
+  salto: [0, .25, .25, .25, .4, .6, .6, .6, .6, .85, .85, .85, 1].map((k, i) => ({ pose: 'salto', k, dy: [0, 0, 0, 0, -4, -8, -10, -9, -6, 0, 0, 0, 0][i] })),
   bloqueo: [0, .4, .7, .7, 1].map(k => ({ pose: 'bloqueo', k })),
   agacha: [{ pose: 'agacha', k: 0 }, { pose: 'agacha', k: 1 }],
   cabezazo: [0, .2, .35, .2, .35, .55, .75, .75, 1, 1].map((k, i) => ({ pose: 'cabezazo', k, dx: [0, 0, 0, 0, 0, 3, 5, 5, 0, 0][i] })),

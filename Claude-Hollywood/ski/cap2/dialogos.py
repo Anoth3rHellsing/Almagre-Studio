@@ -36,7 +36,7 @@ def HG(txt, k=None, hold=.5): return L('hongo', txt, 'viejo', {}, hold=hold, k=k
 SCENES = [
  # ============================== 0 · INTRO (la cabecera de la serie) ==============================
  # golpe: arranca el tema en negro · mascara: las runas de Grímr se encienden · frascos: el almacén pasa · logo: LAS DESVENTURAS DE SKI · capitulo: 2 · PRIMER CONTRATO
- ('SKINT', 0.0, [P(1.2, 'golpe'), P(3.6, 'mascara'), P(3.4, 'frascos'), P(4.2, 'logo'), P(3.6, 'capitulo'), P(.8, 'funde')]),
+ ('SKINT', 0.0, [P(1.2, 'golpe'), P(3.5, 'mascara'), P(3.5, 'frascos'), P(4.2, 'logo'), P(3.6, 'capitulo'), P(.8, 'funde')]),
  # ============================== 1 · ATERRIZAJE ==============================
  # tunel · esporas: lluvia dorada sobre el bosque · cae: sobre el sombrero de una seta · bote1/2/3 · musgo: aterriza · brusca: le cae encima
  ('SKATE', 0.0, [P(3.4, 'tunel'), P(3.0, 'esporas'), P(1.4, 'cae'), P(1.0, 'bote1'), P(.8, 'bote2'), P(.7, 'bote3'), P(1.4, 'musgo'), P(1.4, 'brusca'), P(1.0),

@@ -498,7 +498,7 @@ function huiPuenteFbSK(put_, t, o = {}) { const X = huiPintaSK(), Q = HUI_SK.PUE
    dan un paso todos a la vez. Con «No. Pero es rápido.» SKI coge a Pliego en brazos y arranca, Brusca delante. */
 /* [id, var, retraso, x final, z final] (sin x final: se quedan en la escalera, a esa fracción de la bajada) */
 /* (la escalera de E baja hacia la cámara de la trampilla del fondo, x −400, z 1165 → 805: los sitios finales quedan a su derecha, sin pisarla) */
-const HUI_CENA_SK = [['mayor', 0, 0, -250, 760], ['amanita', 0, .45, -290, 900], ['amanita', 1, .85, -160, 930], ['cocinero', 0, 1.25, -230, 1030], ['niscalo', 0, 1.6, -110, 1070], ['niscalo', 1, 1.95, null, .5], ['niscalo', 2, 2.35, null, .8]];
+const HUI_CENA_SK = [['mayor', 0, 0, -250, 760], ['amanita', 0, .45, -235, 905], ['amanita', 1, .85, -130, 940], ['cocinero', 0, 1.25, -200, 1040], ['niscalo', 0, 1.6, -90, 1080], ['niscalo', 1, 1.95, null, .5], ['niscalo', 2, 2.35, null, .8]];
 /* los bajitos botan en cada peldaño (cm) */
 const HUI_CENA_BOTE_SK = { mayor: 3, amanita: 0, cocinero: 5, niscalo: 7 };
 /* bajar: la escalera de E peldaño a peldaño (setBajadaSK: entran por el hueco, pisan cada peldaño y llegan al pie); de respaldo, en línea recta */
@@ -510,8 +510,10 @@ function huiCenaAldeanoSK(t, S, fila) { const [id, v, d, xf, zf] = fila, t0 = S.
   /* los que se quedan en la escalera: se paran en el peldaño de esa fracción de la bajada (con su antorcha) */
   if (xf == null) { const pasos = Math.round(10 * zf), aStop = (typeof setBajadaSK === 'function' ? .35 + pasos * .14 : zf * bajar), a = Math.min(aStop, t - t0); return { id, v, ...huiCenaBajaSK(a, id), anim: t - t0 < aStop ? 'andar' : 'reposo', dir: 1, t0 }; }
   if (t < t0 + bajar) return { id, v, ...huiCenaBajaSK(t - t0, id), anim: 'andar', dir: 1, t0 };
-  const d2 = Math.hypot(xf - P[0], zf - P[1]), t1 = t0 + bajar + d2 / 130, paso = 40 * sm(huiSegSK(t, S.firmaste, S.firmaste + .5));
-  if (t < t1) { const u = (t - t0 - bajar) / (t1 - t0 - bajar); return { id, v, x: lerp(P[0], xf, u), z: lerp(P[1], zf, u), y: 0, anim: 'andar', dir: Math.sign(xf - P[0]) || 1, t0 }; }
+  /* del pie, primero hacia la sala (rodeando la esquina de la escalera) y luego a su sitio */
+  const W2 = [P[0] + 120, P[1] - 10], d1 = Math.hypot(W2[0] - P[0], W2[1] - P[1]), d2 = d1 + Math.hypot(xf - W2[0], zf - W2[1]), t1 = t0 + bajar + d2 / 130, paso = 40 * sm(huiSegSK(t, S.firmaste, S.firmaste + .5));
+  if (t < t1) { const s2 = (t - t0 - bajar) * 130, u = clamp(s2 / d1), u2 = clamp((s2 - d1) / Math.max(1, d2 - d1)), x = s2 < d1 ? lerp(P[0], W2[0], u) : lerp(W2[0], xf, u2), z = s2 < d1 ? lerp(P[1], W2[1], u) : lerp(W2[1], zf, u2);
+    return { id, v, x, z, y: 0, anim: 'andar', dir: s2 < d1 ? 1 : Math.sign(xf - W2[0]) || 1, t0 }; }
   return { id, v, x: xf + paso, z: zf, y: 0, anim: t < S.firmaste + .5 && t > S.firmaste ? 'andar' : 'reposo', dir: 1, t0 }; }
 /* quien asoma por el hueco del techo o baja por él: lo que queda por encima del techo lo tapa el techo (salvo por el hueco abierto) */
 function huiCenaTechoSK(put_, D, A) { if (!A || !(A.y > 90) || !D || typeof D.bajoTecho !== 'function') return put_; return (z, f) => put_(z, () => { ctx.save(); D.bajoTecho(A.z); f(); ctx.restore(); }); }
@@ -748,83 +750,148 @@ function huiCoreoSK(t, x0, L, dir0 = 1) { let x = x0, dir = dir0;
   return { x, anim: 'reposo', t0: 0, dir }; }
 
 /* ===================================================================== 9 · EL PUENTE DE RAÍCES (SKPUE) =====================================================================
-   SKI cruza con Pliego en brazos; «¡Alto en nombre de la cena!»; deja a Pliego en la orilla y se planta. EL COMBATE (diez movimientos, ninguno se
-   repite, torpe hasta el final): esquiva · tajo al aire · tropiezo que acaba en ¡CLINC! · estocada a un sombrero (¡TOC!) que le devuelve el golpe ·
-   la amanita 2 salta con pértiga por encima de la 1 · tajo que se clava en el puente (¡TONC!, la espada atascada) · al soltarse, de culo (la lanza
-   pasa por encima) · rueda · tajo arriba que desarma (¡TONC!, la lanza al barranco) · y LA PARADA Y CONTRA limpias (¡CLANG! con parón; ¡CHAS!, la
-   lanza en dos). Se mira la espada (plano bajo, bandas, esporas doradas). «...Oh.» Corre a la orilla y corta las raíces (¡CRAC! ×3): el puente se
-   descuelga y las amanitas caen al mar de esporas, y rebotan. Al otro lado, la Seta Mayor con el original; Pliego cita la cláusula catorce; Brusca
-   se come el original; «...ingerido.» */
+   SKI cruza con Pliego en brazos; «¡Alto en nombre de la cena!»; deja a Pliego en la orilla y se planta.
+   EL COMBATE (13,5 s, de S.combate a S.parada; ningún golpe se repite; SKI torpe hasta el final; los tiempos, desde S.combate):
+     0,00 la amanita 1 avanza girando la lanza (el molinete; crujen las tablas) · 1,25 barrido bajo: SKI lo salta hacia atrás (¡FIUU!) ·
+     2,05 tajo de SKI, que ella para con el asta atravesada (¡TOC!; a él le vibran las manos) · 2,75 la 1 se agacha y la 2 salta por encima: la
+     estocada larga desde el aire; a SKI se le levanta una tabla (¡CRAC!), tropieza, la lanza le pasa por encima y su espadazo a ciegas la desvía
+     (¡CLINC!) · 3,85 primer plano: SKI, muy satisfecho de sí mismo, y un sombrero que entra por la izquierda (¡BOING!): el cabezazo lo lanza contra la
+     barandilla de raíces, que se comba (¡ÑIIC!) y lo devuelve · 4,98 sale despedido en estocada contra el sombrero (¡PLOF!, esporas) · 5,55 la 1 se
+     tambalea en el borde (¡CRIIIC!) y la 2 la engancha con el asta y la salva · 7,05 tajo de SKI: la 2 se agacha y la espada se clava en las tablas
+     (¡TONC!) · 8,00 al soltarla, de culo, y la estocada de la 2 le pasa por encima (¡FIUU!) · 9,06 rueda y la 2 le pincha los talones tres veces
+     (¡TAC! ¡TOC! ¡TUNC!: se le queda clavada) · 10,00 tajo arriba a la lanza clavada, que salta y le da en el sombrero (¡PONG!): la 2 da una vuelta
+     en el aire · 10,85 se miran · 11,35 el grito, ¡TUM!, y la carga a saltitos de las dos · 12,95 la 2 salta: el ataque combinado ·
+     13,50 LA PARADA Y CONTRA limpias (¡CLANG! con parón; ¡CHAS!): la 1 se queda con media lanza (la punta sale volando) y la 2 sin nada (su lanza
+     gira y cae al barranco); se miran las manos.
+   Se mira la espada (plano bajo, bandas, esporas doradas). «...Oh.» Corre a la orilla y corta las raíces (¡CRAC! ×3): la 1 carga con su palo, la 2
+   huye; el puente se descuelga y caen al mar de esporas, y rebotan. Al otro lado, la Seta Mayor con el original; Pliego cita la cláusula catorce;
+   Brusca se come el original; «...ingerido.» */
 let HUI_PUET_SK = null;
-function huiPueTSK() { if (HUI_PUET_SK) return HUI_PUET_SK; const S = SKPUE, T = {}, V = HUI_V_SK();
+/* el tramo de una coreografía que toca en t: L = [[t0, anim, {…}], …] (vale el último que ha empezado) → { anim, t0, … } */
+function huiPueAmTramoSK(t, L) { let j = 0; while (j < L.length - 1 && t >= L[j + 1][0]) j++; const [t0, anim, o = {}] = L[j]; return { ...o, anim, t0 }; }
+function huiPueTSK() { if (HUI_PUET_SK) return HUI_PUET_SK; const S = SKPUE, T = {}, V = HUI_V_SK(), c = S.combate, Q = HUI_SK.PUE, Z = Q.Z;
   T.x0 = -120; T.frena = S.alto + .21; T.xFrena = T.x0 + V * (T.frena - S.A); T.gira = S.alto + .5; T.deja = S.alto + .75; T.guardia = S.altoE - .5;
-  T.esq = S.combate + .15; T.tajoH = S.combate + .9; T.trop = S.combate + 1.75; T.clinc = T.trop + .3; T.estoc = S.combate + 2.85; T.toc = T.estoc + .25; T.empuja = T.estoc + .35; T.tamb = T.empuja + .3; T.firme = T.tamb + .55;
-  T.pertiga = S.combate + 4.25; T.aterriza2 = T.pertiga + .45; T.tajo = S.combate + 5.05; T.clava = T.tajo + .25; T.ataca2 = T.clava + .55; T.suelta = T.clava + 1.0; T.pasa = T.suelta + .05;
-  T.rodar = S.combate + 7.2; T.arriba = T.rodar + .65; T.desarma = T.arriba + .25; T.alza = S.combate + 8.85; T.parada = S.parada; T.clang = S.parada + .06; T.paronD = .18; T.contra = S.parada + .38; T.chas = T.contra + .14;
+  /* EL COMBATE (los golpes, en el cuadro en que tocan) */
+  T.mol = c; T.cruje = [c + .45, c + .95]; T.barre = c + 1.25; T.fiuu1 = T.barre + .24; T.esq = c + 1.33;
+  T.tajoH = c + 2.05; T.toc = T.tajoH + .16; T.bloq = T.toc - .14; T.vibra = T.toc + .1;
+  T.agacha = c + 2.75; T.salto = c + 2.8; T.despega = T.salto + .28; T.aterriza = T.salto + .63; T.trop = c + 3.12; T.crac = T.trop + .06; T.clinc = T.trop + .3; T.fiuu2 = T.clinc - .07;
+  T.cerca = c + 3.85; T.cabe = c + 4.0; T.boing = T.cabe + .48; T.baranda = T.boing + .37; T.estoc = c + 4.98; T.plof = T.estoc + .16;
+  T.tamb = c + 5.55; T.criic = c + 5.85; T.engancha = c + 6.45; T.tiron = c + 6.8; T.salva = c + 7.0;
+  T.tajo = c + 7.05; T.tonc = T.tajo + .18; T.clava = T.tonc + .07; T.ataca2 = c + 8.0; T.suelta = c + 8.08; T.fiuu3 = T.ataca2 + .15;
+  T.pincha = c + 9.05; T.pinchazos = [.1, .3, .5].map(d => T.pincha + d); T.rodar = c + 9.06; T.tira = T.pincha + .6; T.vuelve = c + 9.62;
+  T.arriba = c + 10.0; T.pong = T.arriba + .16; T.vuelta = T.pong + .56; T.miran = c + 10.85; T.grito = c + 11.35; T.pisan = c + 11.45; T.cargaA = c + 11.9; T.salta2 = c + 12.95;
+  T.saltitos = []; for (let s = T.cargaA + .25; s < T.salta2; s += .25) T.saltitos.push(s);
+  T.parada = S.parada; T.clang = S.parada + .06; T.paronD = .18; T.contra = S.parada + .38; T.chas = T.contra + .14; T.manos = T.chas + .45;
   T.corre = S.ohE - .45; T.llega = S.corta - .1; T.corta1 = S.corta; T.corta2 = S.corta + .5; T.cortes = [S.corta + .17, S.corta + .62, S.corta + .92]; T.cae = S.corta + 1.07;
   T.caida = [T.cae + .15, T.cae + .3]; T.g = 980; T.mira2 = S.otro_lado + .17;
   T.carga = S.corta + .2;
   /* la coreografía de SKI (dir 1: mira a la derecha; -1: a las amanitas) */
   T.L = [[S.A, 'correr', { dx: T.xFrena - T.x0, hasta: T.frena, expr: 'risa' }], [T.frena, 'reposo', { dx: 15, hasta: T.frena + .2, i: 0, expr: 'alarma', derrapa: true }], [T.gira, 'reposo', { dir: -1, expr: 'alarma' }],
-    [T.guardia, 'guardia', { expr: 'sarcasmo' }], [T.esq, 'esquiva', { expr: 'alarma' }], [T.esq + .45, 'guardia', {}], [T.tajoH, 'tajoH', { expr: 'sarcasmo' }], [T.tajoH + .56, 'guardia', {}],
-    [T.trop, 'tropiezo', { expr: 'alarma' }], [T.trop + .7, 'guardia', { expr: 'risa' }], [T.estoc, 'estocada', { expr: 'sarcasmo' }], [T.empuja, 'golpe', { expr: 'dolor' }], [T.tamb, 'reposo', { i: 0, expr: 'dolor', tamb: true }],
-    [T.firme, 'guardia', { expr: 'alarma' }], [T.tajo, 'tajo', { expr: 'sarcasmo' }], [T.clava, 'espadaAtascada', { expr: 'alarma' }], [T.suelta, 'recibe', { expr: 'alarma' }], [T.rodar, 'rodar', { expr: 'alarma' }],
-    [T.rodar + .48, 'guardia', {}], [T.arriba, 'tajoArriba', { expr: 'sarcasmo' }], [T.arriba + .5, 'guardia', { expr: 'sarcasmo' }], [T.alza + .4, 'guardia', { expr: 'alarma' }], [T.parada, 'parada', { expr: 'alarma' }],
+    [T.guardia, 'guardia', { expr: 'sarcasmo' }], [c, 'guardia', { expr: 'alarma' }], [T.esq, 'esquiva', { expr: 'alarma' }], [T.esq + .45, 'guardia', { expr: 'sarcasmo' }],
+    [T.tajoH, 'tajoH', { dx: -30, hasta: T.toc, expr: 'sarcasmo' }], [T.tajoH + .56, 'guardia', { expr: 'dolor' }], [T.trop, 'tropiezo', { expr: 'alarma' }], [T.trop + .7, 'guardia', { expr: 'risa' }],
+    [T.boing, 'golpe', { dx: 45, hasta: T.baranda, expr: 'dolor' }], [T.estoc, 'estocada', { dx: -50, hasta: T.plof, expr: 'sarcasmo' }], [T.estoc + .56, 'guardia', { expr: 'sarcasmo' }],
+    [T.tamb + .3, 'guardia', { expr: 'alarma' }], [T.tajo, 'tajo', { expr: 'sarcasmo' }], [T.clava, 'espadaAtascada', { expr: 'alarma' }], [T.suelta, 'recibe', { expr: 'alarma' }],
+    [T.rodar, 'rodar', { dir: 1, expr: 'alarma' }], [T.rodar + .48, 'guardia', { expr: 'alarma' }], [T.vuelve, 'guardia', { dir: -1, dx: -50, hasta: T.arriba - .04, expr: 'sarcasmo' }],
+    [T.arriba, 'tajoArriba', { expr: 'sarcasmo' }], [T.arriba + .5, 'guardia', { expr: 'sarcasmo' }], [T.grito, 'guardia', { expr: 'alarma' }], [T.parada, 'parada', { expr: 'alarma' }],
     [T.contra, 'contra', {}], [T.contra + .4, 'contra', { i: 4 }], [T.corre, 'correr', { dir: 1, dx: 0, expr: 'alarma' }], [T.llega, 'reposo', { dir: -1, expr: 'alarma' }], [T.corta1, 'tajoH', { expr: 'sarcasmo' }],
     [T.corta2, 'tajo', { expr: 'sarcasmo' }], [T.corta2 + .45, 'reposo', { expr: 'alarma', i: 0 }], [T.cae + 2.2, 'reposo', { expr: 'risa' }], [T.mira2, 'reposo', { dir: 1, expr: 'sarcasmo' }]];
   /* dónde acaba la carrera: hasta la orilla (x 740) */
   const xc = huiCoreoSK(T.corre - .01, T.x0, T.L).x; T.xCorre = xc; T.L[T.L.findIndex(L => L[0] === T.corre)][2].dx = (HUI_SK.PUE.X1 + 40) - xc; T.L[T.L.findIndex(L => L[0] === T.corre)][2].hasta = T.llega;
-  T.xSki = tt => huiCoreoSK(huiParonSK(tt, [[T.clang, T.paronD]]), T.x0, T.L).x;
-  /* las amanitas: a1 (la que se queda) y a2 (la de la pértiga) */
+  T.paron = [[T.toc, .07], [T.clinc, .05], [T.boing, .1], [T.plof, .06], [T.tonc, .06], [T.pong, .05], [T.clang, T.paronD]];
+  const xs = tt => huiCoreoSK(tt, T.x0, T.L).x; T.xSki = tt => xs(huiParonSK(tt, T.paron));
+  /* LAS AMANITAS: a1 (la del bigote) y a2 (la joven). Ruta [[t, x, z], …] (suave entre claves) y coreografía [[t0, anim, {…}], …], atadas a donde está SKI */
   T.a1 = 380; T.a2 = 200; T.llegaA = S.combate - .15;
-  T.golpes = [[T.esq - .1, 'lanza', 0, 0, 0, '', .4], [T.clinc, 'metal', 0, 100, 0, '¡CLINC!', .5], [T.toc, 'golpe', 0, 120, 0, '¡TOC!', .5], [T.clava, 'madera', 0, 30, 0, '¡TONC!', .6], [T.pasa, 'aire', 0, 110, 0, '¡FIUU!', 0],
-    [T.desarma, 'metal', 0, 140, 0, '¡TONC!', .7], [T.clang, 'metal', 0, 105, 0, '¡CLANG!', 1], [T.chas, 'madera', 0, 110, 0, '¡CHAS!', .9],
-    [T.cortes[0], 'madera', 0, 20, 0, '¡CRAC!', .6], [T.cortes[1], 'madera', 0, 30, 0, '¡CRAC!', .7], [T.cortes[2], 'madera', 0, 10, 0, '¡CRAC!', .8]];
-  T.paron = [[T.clinc, .05], [T.desarma, .08], [T.clang, T.paronD]];
-  /* las caídas y los rebotes: [cuándo toca las esporas, …] */
+  const xg = xs(c), xP = xs(T.parada), xK1 = xP - 112, xK2 = xP - 192;
+  T.r1 = [[T.llegaA, T.a1, Z], [c + .05, T.a1, Z], [T.barre - .05, xg - 110, Z], [T.fiuu1 - .06, xg - 110, Z], [T.fiuu1 + .04, xg - 100, Z], [T.bloq, xg - 110, Z], [T.toc, xg - 112, Z], [T.toc + .12, xg - 122, Z],
+    [T.aterriza + .3, xg - 122, Z], [T.cabe - .05, xg - 145, Z], [T.boing - .1, xg - 145, Z], [T.boing, xs(T.boing) - 90, Z], [T.boing + .3, xs(T.plof) - 95, Z], [T.plof, xs(T.plof) - 95, Z],
+    [T.tamb, xs(T.plof) - 125, Z - 34], [T.tiron, xs(T.plof) - 125, Z - 34], [T.salva, xs(T.plof) - 142, Z - 4], [T.miran - .3, xs(T.plof) - 160, Z], [T.cargaA, xs(T.plof) - 160, Z],
+    [T.parada - .16, xK1, Z], [T.chas, xK1, Z], [T.chas + .4, xK1 - 28, Z]];
+  T.r2 = [[T.llegaA, T.a2, Z + 50], [c + .6, T.a2, Z + 50], [c + 2.4, xg - 215, Z + 20], [T.despega, xg - 215, Z + 20], [T.aterriza, xs(T.aterriza) - 100, Z + 10], [T.aterriza + .6, xs(T.aterriza) - 190, Z + 40],
+    [T.tamb + .3, xs(T.aterriza) - 190, Z + 40], [T.engancha - .05, xs(T.plof) - 92, Z + 5], [T.tiron, xs(T.plof) - 92, Z + 5], [T.salva, xs(T.plof) - 78, Z], [T.tajo + .05, xs(T.plof) - 78, Z], [T.tonc, xs(T.plof) - 102, Z],
+    [T.ataca2, xs(T.plof) - 102, Z], [T.ataca2 + .2, xs(T.plof) - 94, Z], [T.ataca2 + .55, xs(T.plof) - 94, Z],
+    [T.pincha, xs(T.pinchazos[0]) - 75, Z], ...T.pinchazos.map(tp => [tp, xs(tp) - 69, Z]), [T.pong, xs(T.pinchazos[2]) - 69, Z], [T.vuelta, 350, Z - 15], [T.grito, 350, Z - 15], [T.cargaA, 360, Z - 20],
+    [T.salta2, xK2, Z - 22], [T.parada - .16, xK2 + 25, Z - 22], [T.chas, xK2 + 25, Z - 22], [T.chas + .4, xK2, Z - 18]];
+  const comb = [[T.grito, 'combinado', { i: 0 }], [T.grito + .1, 'combinado', { i: 1 }], [T.cargaA, 'combinado', { i: 2 }], [T.parada - .16, 'combinado', { i: 3 }], [T.parada, 'combinado', { i: 4 }], [T.clang + .02, 'combinado', { i: 5 }],
+    [T.chas, 'recibe', {}], [T.manos, 'manos', {}]];
+  T.L1 = [[T.llegaA, 'corta', { expr: 'enfado' }], [T.mol, 'molinete', {}], [T.barre, 'barrido', {}], [T.barre + .56, 'reposo', { expr: 'enfado' }], [T.bloq, 'bloqueo', {}], [T.agacha, 'agacha', {}],
+    [T.aterriza + .1, 'reposo', { expr: 'enfado' }], [T.cabe, 'cabezazo', {}], [T.plof, 'recibe', {}], [T.tamb, 'tambalea', {}], [T.tiron, 'reposo', { expr: 'sorpresa' }], [T.salva + .4, 'reposo', { expr: 'mareo' }],
+    [T.salva + 1.4, 'reposo', { expr: 'enfado' }], [T.miran, 'reposo', { dir: -1, expr: 'parpadeo' }], [T.miran + .2, 'reposo', { dir: -1, expr: 'serio' }], ...comb];
+  T.L2 = [[T.llegaA, 'corta', { expr: 'enfado' }], [c + .6, 'andar', {}], [c + 2.4, 'reposo', { expr: 'enfado' }], [T.salto, 'salto', {}], [T.aterriza + .12, 'reposo', { expr: 'enfado' }], [T.tamb + .3, 'andar', {}],
+    [T.engancha, 'corta', { expr: 'enfado' }], [T.tiron, 'tira', { i: 1 }], [T.salva, 'reposo', { expr: 'serio' }], [T.tajo + .05, 'agacha', {}], [T.tonc + .25, 'reposo', { expr: 'enfado' }],
+    [T.ataca2, 'ataca', {}], [T.ataca2 + .55, 'andar', {}], [T.pincha, 'pincha', {}], [T.tira, 'tira', {}], [T.pong, 'cae', {}], [T.vuelta, 'rebota', {}], [T.vuelta + .32, 'reposo', { expr: 'mareo' }],
+    [T.miran + .2, 'reposo', { expr: 'parpadeo' }], [T.miran + .4, 'reposo', { expr: 'enfado' }], ...comb];
+  /* la carga, cuando el puente ya se está cortando: la 1 carga con su palo y la 2 huye */
+  T.xM = [T.r1[T.r1.length - 1][1], T.r2[T.r2.length - 1][1]]; T.zM = [Z, Z - 18]; T.vC = [170, -150];
+  /* las caídas y los rebotes: [cuándo toca las esporas, …] y dónde */
   const caeEn = k => T.caida[k] + Math.sqrt(2 * (HUI_SK.PUE.SIMA + 40) / T.g), dur = h => 2 * Math.sqrt(2 * h / T.g);
   T.rebota = [0, 1].map(k => { const L = [caeEn(k)]; for (const h of [150, 60, 20]) L.push(L[L.length - 1] + dur(h)); return L; });
+  T.splash = [0, 1].map(k => [T.rebota[k][0], T.xM[k] + T.vC[k] * (T.caida[k] - T.carga) - 40 * Math.sign(T.vC[k]), T.zM[k]]);
   /* Brusca y el original */
   T.mira = S.parrafoE - 1.4; T.va = S.parrafoE - .8; T.come = S.come; T.traga = S.ingerido - .2; T.mayorLlega = S.otro_lado + 1.0; T.seVa = S.preciosa2E - .8;
-  return (HUI_PUET_SK = T); }
-/* la amanita del puente: dónde está y qué hace (k 0: a1, 1: a2) → { x, y, z, anim, dir, lanza, rot, rota } */
+  HUI_PUET_SK = T;
+  /* los golpes: [t, tipo, x, alto, z, 'TEXTO', fuerza, propio (suena con lo suyo, no con el genérico)] */
+  const A = (tt, k) => huiPueAmSK(tt, k) || { x: xs(tt) - 110, y: 0, z: Z };
+  T.golpes = [[T.fiuu1, 'aire', A(T.fiuu1, 0).x + 75, 18, Z - 8, '¡FIUU!', 0], [T.toc, 'madera', (xs(T.toc) + A(T.toc, 0).x) / 2 + 12, 80, Z - 8, '¡TOC!', .5],
+    [T.crac, 'madera', xs(T.crac) + 6, 6, Z - 8, '¡CRAC!', .35, true], [T.fiuu2, 'aire', xs(T.fiuu2) + 20, 128, Z - 8, '¡FIUU!', 0], [T.clinc, 'metal', xs(T.clinc) - 42, 118, Z - 8, '¡CLINC!', .5],
+    [T.boing, 'golpe', xs(T.boing) - 22, 100, Z - 8, '¡BOING!', .7, true], [T.baranda, 'madera', xs(T.baranda) + 25, 40, Z - 44, '¡ÑIIC!', .3, true], [T.plof, 'esporas', A(T.plof, 0).x + 6, 100, Z - 8, '¡PLOF!', .5, true],
+    [T.criic, 'madera', A(T.criic, 0).x - 10, 62, Z - 44, '¡CRIIIC!', .25, true], [T.tonc, 'madera', xs(T.tonc) - 70, 30, Z - 8, '¡TONC!', .6], [T.fiuu3, 'aire', xs(T.fiuu3) - 5, 85, Z - 8, '¡FIUU!', 0],
+    ...T.pinchazos.map((tp, j) => [tp, 'madera', A(tp, 1).x + 50, 8, Z - 8, ['¡TAC!', '¡TOC!', '¡TUNC!'][j], .22 + .1 * j, true]),
+    [T.pong, 'golpe', A(T.pong, 1).x + 18, 118, Z - 8, '¡PONG!', .6, true], [T.pisan, 'madera', (A(T.pisan, 0).x + A(T.pisan, 1).x) / 2, 4, Z + 12, '¡TUM!', .4, true],
+    [T.clang, 'metal', xs(T.clang) - 48, 118, Z - 8, '¡CLANG!', 1], [T.chas, 'madera', xs(T.chas) - 62, 112, Z - 8, '¡CHAS!', .9],
+    [T.cortes[0], 'madera', Q.X1 + 4, 20, Z - 8, '¡CRAC!', .6], [T.cortes[1], 'madera', Q.X1 + 4, 30, Z - 8, '¡CRAC!', .7], [T.cortes[2], 'madera', Q.X1 + 4, 10, Z - 8, '¡CRAC!', .8]];
+  /* las tablas que crujen o saltan: [t, x, z, fuerza, modo ('cruje' | 'salta')] */
+  T.tablas = [[T.cruje[0], A(T.cruje[0], 0).x + 8, Z, .45, 'cruje'], [T.cruje[1], A(T.cruje[1], 0).x - 8, Z, .55, 'cruje'], [T.crac, xs(T.crac) + 6, Z, 1, 'salta'],
+    [T.pisan, (A(T.pisan, 0).x + A(T.pisan, 1).x) / 2, Z + 12, .9, 'cruje'], ...T.saltitos.map((s, j) => [s, A(s, j % 2).x, A(s, j % 2).z, .3, 'cruje'])];
+  /* lo que vuela tras el ¡CHAS!: la punta de la lanza de a1 y la lanza entera de a2 (al barranco): [x0, alto0, z0, vx, vy, vz, giro0, vgiro] */
+  const P1 = A(T.chas, 0), P2 = A(T.chas, 1);
+  T.vuelan = [{ parte: 'punta', p: [P1.x + 95, 150, Z - 4], v: [70, 380, -85], g: [-.6, 15] }, { parte: 'entera', p: [P2.x + 30, 105, Z + 22], v: [105, 520, -75], g: [.4, 9] }];
+  T.vuelan.forEach(F => { const a = -.5 * T.g, b = F.v[1], cc = F.p[1] + Q.SIMA + 60; F.dur = (-b - Math.sqrt(b * b - 4 * a * cc)) / (2 * a); });
+  return T; }
+/* la amanita del puente: dónde está y qué hace (k 0: a1, 1: a2) → { x, y, z, anim, t0, i, dir, expr, arma, rot, ta (el tiempo de su cuadro) } */
 function huiPueAmSK(t, k) { const S = SKPUE, T = huiPueTSK(), Q = HUI_SK.PUE, Z = Q.Z + (k ? 50 : 0), xF = k ? T.a2 : T.a1, ent = S.alto - 1.9 + k * .25;
   if (t < ent) return null;
-  if (t < T.llegaA) { const u = huiSegSK(t, ent, T.llegaA); return { x: lerp(Q.X0 - 400, xF, u), y: 0, z: Z, anim: 'correr', dir: 1, modo: 'guardia' }; }
-  if (t < T.carga) {
-    if (k === 0) { /* a1: estocada, retrocede, el ¡CLINC!, el sombrero, la pértiga de a2 (se agacha), alza la lanza y la parte */
-      const x = xF - 40 * sm(huiSegSK(t, T.tajoH - .2, T.tajoH + .1)) + 90 * sm(huiSegSK(t, T.alza - .6, T.alza));
-      if (t >= T.esq - .2 && t < T.esq + .3) return { x, y: 0, z: Z, anim: ['ataca', 'reposo'], t0: T.esq - .2, dir: 1, modo: 'estoca', u: sm(huiSegSK(t, T.esq - .2, T.esq - .05)) * (1 - huiSegSK(t, T.esq + .1, T.esq + .3)) };
-      if (t >= T.clinc - .1 && t < T.clinc + .4) return { x, y: 0, z: Z, anim: 'reposo', dir: 1, modo: 'guardia', rot: -.08 * Math.sin(huiSegSK(t, T.clinc, T.clinc + .4) * PI) };
-      if (t >= T.toc && t < T.toc + .5) { const u = huiSegSK(t, T.toc, T.toc + .5); return { x, y: 0, z: Z, anim: 'reposo', dir: 1, modo: 'guardia', sy: 1 - .25 * Math.sin(u * PI) * Math.exp(-u * 2) }; }
-      if (t >= T.pertiga - .1 && t < T.aterriza2) return { x, y: 0, z: Z, anim: 'reposo', dir: 1, modo: 'guardia', sy: .8 };
-      if (t >= T.alza - .6 && t < T.parada) return { x, y: 0, z: Z, anim: 'reposo', dir: 1, modo: 'alto', u: sm(huiSegSK(t, T.alza - .2, T.alza + .5)) };
-      if (t >= T.parada && t < T.chas) return { x, y: 0, z: Z, anim: ['ataca', 'reposo'], t0: T.parada, dir: 1, modo: 'baja', u: sm(huiSegSK(t, T.parada - .1, T.clang)) };
-      if (t >= T.chas) return { x, y: 0, z: Z, anim: ['mareada', 'sorpresa', 'reposo'], dir: 1, modo: 'baja', u: 1, rota: true, expr: 'sorpresa' };
-      return { x, y: 0, z: Z, anim: 'reposo', dir: 1, modo: 'guardia' }; }
-    /* a2: la pértiga por encima de a1, la estocada que pasa por encima de SKI y el desarme */
-    if (t < T.pertiga) return { x: xF, y: 0, z: Z, anim: 'reposo', dir: 1, modo: 'guardia' };
-    if (t < T.aterriza2) { const u = huiSegSK(t, T.pertiga, T.aterriza2); return { x: lerp(xF, 470, sm(u)), y: 210 * Math.sin(u * PI), z: Z - 25 * Math.sin(u * PI), anim: ['rebota', 'reposo'], dir: 1, modo: 'alto', u: 1 - u, rot: .5 * Math.sin(u * PI) }; }
-    const x2 = 470 - 60 * sm(huiSegSK(t, T.desarma + .4, T.desarma + .9));
-    if (t < T.ataca2) return { x: x2, y: 0, z: Z, anim: 'reposo', dir: 1, modo: 'guardia', sy: 1 - .2 * Math.exp(-(t - T.aterriza2) * 8) };
-    if (t < T.desarma) return { x: x2, y: 0, z: Z, anim: ['ataca', 'reposo'], t0: T.ataca2, dir: 1, modo: t < T.suelta + .3 ? 'estoca' : 'guardia', u: sm(huiSegSK(t, T.ataca2, T.suelta)), alto: t < T.suelta + .3 ? 30 : 0 };
-    return { x: x2, y: 0, z: Z, anim: ['sorpresa', 'reposo'], dir: 1, modo: null, expr: 'sorpresa' }; }
+  if (t < T.llegaA) { const u = huiSegSK(t, ent, T.llegaA); return { x: lerp(Q.X0 - 400, xF, u), y: 0, z: Z, anim: 'correr', dir: 1, ta: t }; }
+  const arma = t < T.chas ? 'lanza' : k ? 'ninguna' : 'rota';
+  if (t < T.carga) { const a = huiParonSK(t, T.paron), R = huiRutaSK(a, k ? T.r2 : T.r1, false), M = huiPueAmTramoSK(a, k ? T.L2 : T.L1);
+    let y = 0, rot;
+    if (k && a >= T.despega && a < T.aterriza) y += 70 * Math.sin(PI * huiSegSK(a, T.despega, T.aterriza));
+    if (k && a >= T.pong && a < T.vuelta) y += 45 * Math.sin(PI * huiSegSK(a, T.pong, T.vuelta));
+    if (a >= T.cargaA && a < T.parada - .16 && !(k && a >= T.salta2)) y += 9 * Math.abs(Math.sin(PI * (a - T.cargaA + k * .12) / .25));
+    if (k && a >= T.salta2 && a < T.parada + .3) y += 70 * Math.sin(PI * huiSegSK(a, T.salta2, T.parada + .3));
+    if (a >= T.chas && a < T.chas + .3) y += 14 * Math.sin(PI * huiSegSK(a, T.chas, T.chas + .3));
+    return { x: R.x, y, z: R.z, anim: M.anim, t0: M.t0, i: M.i, dir: M.dir || 1, expr: M.expr, arma, rot, ta: a }; }
   /* LA CARGA (no se enteran de que el puente se corta), LA CAÍDA y LOS REBOTES */
-  const x0 = k ? 410 : 470, tf = T.caida[k], xc = x0 + 170 * (Math.min(t, tf) - T.carga);
-  if (t < tf) return { x: xc, y: huiPuenteYSK(xc, t, T.cae), z: Z, anim: 'correr', dir: 1, modo: k ? null : 'baja', u: 1, rota: true };
-  const R = T.rebota[k], h0 = huiPuenteYSK(xc, tf, T.cae), xx = xc - 40 * huiSegSK(t, tf, R[0]);
-  if (t < R[0]) { const a = t - tf; return { x: xx, y: h0 - .5 * T.g * a * a, z: Z, anim: ['cae', 'reposo'], t0: tf, dir: 1, rot: a * (k ? -7 : 6), modo: null, cayendo: true }; }
+  const zc = T.zM[k], v = T.vC[k], dk = Math.sign(v), x0 = T.xM[k], tf = T.caida[k], xc = x0 + v * (Math.min(t, tf) - T.carga);
+  if (t < tf) return { x: xc, y: huiPuenteYSK(xc, t, T.cae), z: zc, anim: k ? 'huye' : 'correr', t0: T.carga, dir: dk, arma, expr: k ? undefined : 'enfado', ta: t };
+  const R = T.rebota[k], h0 = huiPuenteYSK(xc, tf, T.cae), xx = xc - 40 * dk * huiSegSK(t, tf, R[0]);
+  if (t < R[0]) { const a = t - tf; return { x: xx, y: h0 - .5 * T.g * a * a, z: zc, anim: ['cae', 'reposo'], t0: tf, dir: dk, rot: a * (k ? -7 : 6), arma, cayendo: true, ta: t }; }
   const base = -HUI_SK.PUE.SIMA; let j = 0; while (j < R.length - 1 && t >= R[j + 1]) j++; const hs = [150, 60, 20, 0][j], a = t - R[j], d = j < R.length - 1 ? R[j + 1] - R[j] : 1, u = clamp(a / d);
-  const y = base + (hs ? hs * 4 * u * (1 - u) : 0), apl = Math.max(0, 1 - a / .12) * (j < 3 ? 1 : 0);
-  return { x: xx, y, z: Z, anim: j >= 3 ? ['mareada', 'reposo'] : ['rebota', 'reposo'], t0: R[j], dir: 1, sy: 1 - .35 * apl, rot: j < 3 ? (k ? -1 : 1) * u * TAU * .5 : 0, modo: null, expr: 'mareo', abajo: true }; }
-function huiPueAmPintaSK(put_, t, k, D) { const A = huiPueAmSK(t, k); if (!A) return null; if (t < huiPueTSK().carga) A.y += huiCombaSK(A.x); const L = A.modo ? huiLanzaPoseSK(A.x, A.dir, A.modo, A.u ?? 0, A.y + (A.alto || 0)) : null;
-  /* la lanza rota: el palo corto en la mano; la punta vuela y cae al barranco */
-  const T = huiPueTSK(); let Lr = L; if (L && A.rota) Lr = [L[0], L[1], lerp(L[0], L[2], .42), lerp(L[1], L[3], .42)];
-  huiAmanitaSK(put_, t, A.x, A.z, { anim: A.anim, t0: A.t0, dir: A.dir, y: A.y, lanza: Lr, rota: A.rota, rot: A.rot, sy: A.sy, expr: A.expr, var: k, quien: 'amanita', pos: k ? false : undefined, luz: huiLuzSK(D, A.x, A.z), sombra: !A.abajo && !A.cayendo });
+  const y = base + (hs ? hs * 4 * u * (1 - u) : 0);
+  return { x: xx, y, z: zc, anim: j >= 3 ? ['mareada', 'reposo'] : ['rebota', 'reposo'], t0: R[j], dir: dk, rot: j < 3 ? (k ? -1 : 1) * u * TAU * .5 : 0, arma, expr: 'mareo', abajo: true, ta: t }; }
+/* la pinta: el sprite de K con su arma (lanza, rota o ninguna); sin K, el respaldo con la lanza de palo */
+function huiPueAmPintaSK(put_, t, k, D) { const A = huiPueAmSK(t, k); if (!A) return null; const T = huiPueTSK(); if (t < T.carga) A.y += huiCombaSK(A.x);
+  huiMonSK(put_, A.ta ?? t, 'amanita', A.x, A.z, { anim: A.anim, t0: A.t0, i: A.i, dir: A.dir, y: A.y, rot: A.rot || undefined, expr: A.expr, arma: A.arma, var: k, quien: 'amanita', pos: k ? false : undefined, luz: huiLuzSK(D, A.x, A.z), sombra: !A.abajo && !A.cayendo });
+  if (!huiLanzaKSK() && A.arma !== 'ninguna') { const L = huiLanzaPoseSK(A.x, A.dir, 'guardia', 0, A.y); put_(A.z - 1.5, () => huiLanzaSK(L[0], L[1], L[2], L[3], A.z - 1.5, { rota: A.arma === 'rota' })); }
   return A; }
+/* una tabla del puente que cruje (se hunde un poco) o salta (se levanta por un extremo y vuelve), en el mundo: G = [t0, x, z, fuerza, modo] */
+function huiTablaSK(t, G) { const [t0, x, z, f, modo] = G, a = t - t0; if (a < 0 || a > .7 || z - CAM.z < 15) return; const s = PS(z), y0 = huiCombaSK(x) + 1;
+  const ang = modo === 'salta' ? .55 * f * Math.sin(Math.min(1, a / .12) * PI / 2) * Math.exp(-Math.max(0, a - .12) * 7) : 0, hund = modo === 'cruje' ? -3 * f * Math.sin(a * 30) * Math.exp(-a * 6) : 0;
+  const L = 34, A = PJ(x - L, -(y0 + hund), z - 2), B = PJ(x - L + Math.cos(ang) * 2 * L, -(y0 + hund + Math.sin(ang) * 2 * L), z - 2);
+  ctx.save(); ctx.lineCap = 'butt'; ctx.strokeStyle = 'rgb(58,38,26)'; ctx.lineWidth = Math.max(1.5 / U, 9 * s); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  ctx.strokeStyle = 'rgb(124,88,58)'; ctx.lineWidth = Math.max(1 / U, 6 * s); ctx.beginPath(); ctx.moveTo(A[0], A[1] - 1.5 * s); ctx.lineTo(B[0], B[1] - 1.5 * s); ctx.stroke(); ctx.restore(); }
+/* la barandilla de raíces que se comba hacia la cámara y devuelve a quien se le echa encima (x, alto 0–85, en la z de delante) y los bichitos que
+   se espantan: G = [t0, x, fuerza] */
+function huiBarandaSK(t, G, z) { const [t0, x, f] = G, a = t - t0; if (a < -.05 || a > .9 || z - CAM.z < 15) return; const s = PS(z), b = f * 18 * Math.sin(Math.max(0, a) * 22) * Math.exp(-Math.max(0, a) * 5);
+  ctx.save(); ctx.lineCap = 'round'; for (const [h, w, c] of [[82, 7, 'rgb(64,44,32)'], [82, 4, 'rgb(122,90,62)'], [48, 4, 'rgb(64,44,32)']]) { ctx.strokeStyle = c; ctx.lineWidth = Math.max(1 / U, w * s); ctx.beginPath();
+    for (let i = 0; i <= 12; i++) { const u = i / 12, xx = x - 70 + 140 * u, p = PJ(xx, -(huiCombaSK(xx) + h - b * .25 * Math.sin(PI * u)), z - b * Math.sin(PI * u)); ctx[i ? 'lineTo' : 'moveTo'](p[0], p[1]); } ctx.stroke(); }
+  ctx.restore(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const cell = Math.max(1, Math.round(SKI.cell * s * U));
+  for (let i = 0; i < 7; i++) { const an = -PI / 2 + (hsh(i, 7) - .5) * 2.6, v = 90 + 120 * hsh(i, 9), aa = Math.max(0, a), q = toPx(PJ(x + Math.cos(an) * v * aa, -(80 + -Math.sin(an) * v * aa + Math.sin(aa * 30 + i) * 6), z - 3));
+    ctx.globalAlpha = clamp(1 - aa / .9) * (Math.sin(t * 40 + i) > -.3 ? 1 : .3); ctx.fillStyle = i % 2 ? '#9ff0ff' : '#e6fff6'; ctx.fillRect(Math.round(q[0]), Math.round(q[1]), cell, cell); }
+  ctx.restore(); T0(); }
 function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const S = SKPUE, T = huiPueTSK(), Q = HUI_SK.PUE, Z = Q.Z, a = huiParonSK(t, T.paron), K = huiCoreoSK(a, T.x0, T.L), V = HUI_V_SK();
-  const xS = K.x, A1 = huiPueAmSK(t, 0), xA = A1 ? A1.x : 380, mid = (xS + xA) / 2;
-  const P = huiPlanoSK(t, [[S.A, 'llegan'], [S.alto - .1, 'alto'], [S.combate - .1, 'combate'], [T.tajo - .15, 'atasca'], [T.rodar - .2, 'combate2'], [T.alza - .3, 'alza'], [T.parada - .12, 'parada'],
+  const xS = K.x, xm = (tt, k = 0) => { const A = huiPueAmSK(tt, k); return A ? (T.xSki(tt) + A.x) / 2 : T.xSki(tt) - 60; };
+  const P = huiPlanoSK(t, [[S.A, 'llegan'], [S.alto - .1, 'alto'], [S.combate - .1, 'combate'], [T.barre - .08, 'barre'], [T.agacha - .05, 'salto'], [T.cerca, 'cerca'], [T.boing + .12, 'golpe'],
+    [T.tamb - .05, 'borde'], [T.tajo - .1, 'atasca'], [T.rodar - .05, 'rueda'], [T.miran - .1, 'reagrupa'], [T.cargaA - .05, 'carga'], [T.parada - .12, 'parada'], [T.manos + .05, 'manos'],
     [S.mira, 'mira'], [T.corre - .05, 'corre'], [T.llega - .05, 'corta'], [T.cae - .05, 'cae'], [T.rebota[0][0] - .25, 'rebotan'], [S.otro_lado - .2, 'otro'], [S.uncontrato - .15, 'mayor'],
     [S.parrafo - .15, 'tres'], [T.mira - .3, 'brusca'], [S.come - .12, 'come'], [S.ingerido - .12, 'tres2'], [S.noloponia - .12, 'mayor2'], [S.preciosa2 - .12, 'tres3'], [T.seVa - .3, 'final']]);
   const [mx0, mz0] = Q.MAYOR, xP0 = Q.X1 + 140, zP0 = Q.RAIZ[1] - 20;
@@ -833,11 +900,19 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const 
     /* llegan: un general corto y en seguida con SKI en plano medio; ¡alto!: las dos amanitas, en plano medio (cámara por delante de la seta (−1250, 400)) */
     llegan: tt => [xS + 90, Z, lerp(2.3, 2.8, sm(huiSegSK(tt, S.A, S.A + 1.2))), -85, 60, Z - 380, -120],
     alto: tt => { const A1 = huiPueAmSK(tt, 0), A2 = huiPueAmSK(tt, 1), xa = A1 && A2 ? (A1.x + A2.x) / 2 : 300; return [xa + 30, Z + 20, 2.7, -95, 50, Z - 380, -125]; },
-    combate: tt => [lerp(mid, 500, .3), Z, 2.8, -85, 50, Z - 560, -120],
+    /* EL COMBATE: generales para leer dónde está cada uno, medios para los golpes, un primer plano para la cara de SKI */
+    combate: [[xm(S.combate) - 20, Z, 2.05, -85, 70, Z - 640, -95], [xm(T.barre) - 10, Z, 2.3, -85, 70, Z - 640, -95]],
+    barre: [[xm(T.fiuu1) + 10, Z, 3.3, -45, 80, Z - 400, -28], [xm(T.toc) + 10, Z, 3.5, -50, 80, Z - 400, -30]],
+    salto: [[xm(T.aterriza, 1) - 30, Z, 2.35, -100, 70, Z - 560, -85], [xm(T.aterriza, 1) - 20, Z, 2.5, -100, 70, Z - 560, -85]],
+    cerca: [[T.xSki(T.cerca) - 18, Z, 8.4, -112, 0, Z - 210, -108], [T.xSki(T.cerca) - 22, Z, 9.2, -112, 0, Z - 210, -108]],
+    golpe: [[T.xSki(T.baranda) - 40, Z - 15, 3.0, -80, 60, Z - 440, -60], [T.xSki(T.plof) - 50, Z - 15, 3.2, -80, 60, Z - 440, -60]],
+    borde: [[xm(T.tamb) - 40, Z - 25, 3.4, -55, 70, Z - 420, -25], [xm(T.tiron) - 40, Z - 25, 3.6, -55, 70, Z - 420, -25]],
     atasca: [[T.xSki(T.tajo) - 70, Z, 2.7, -70, 60, Z - 420, -90], [T.xSki(T.tajo) - 80, Z, 2.9, -70, 60, Z - 420, -90]],
-    combate2: tt => [lerp(mid, 520, .3), Z, 2.85, -85, 50, Z - 560, -120],
-    alza: [[515, Z, 2.0, -100, 70, Z - 600, -60], [515, Z, 2.2, -100, 70, Z - 600, -60]],
-    parada: [[(T.xSki(T.parada) + 470) / 2, Z, 3.0, -100, 40, Z - 400, -100], [(T.xSki(T.parada) + 470) / 2, Z, 3.3, -100, 40, Z - 400, -100]],
+    rueda: tt => [lerp(xm(tt, 1), T.xSki(T.vuelve), .35), Z, 2.7, -75, 60, Z - 460, -100],
+    reagrupa: [[395, Z, 3.3, -75, 60, Z - 400, -70], [400, Z, 3.5, -75, 60, Z - 400, -70]],
+    carga: [[xm(T.cargaA) - 10, Z, 2.55, -75, 80, Z - 430, -30], [xm(T.parada) - 10, Z, 2.95, -80, 80, Z - 430, -32]],
+    parada: [[xm(T.parada), Z, 3.0, -100, 40, Z - 400, -100], [xm(T.parada), Z, 3.3, -100, 40, Z - 400, -100]],
+    manos: [[(huiPueAmSK(T.manos, 0).x + huiPueAmSK(T.manos, 1).x) / 2, Z + 12, 4.6, -72, 20, Z - 290, -78], [(huiPueAmSK(T.manos, 0).x + huiPueAmSK(T.manos, 1).x) / 2, Z + 12, 4.9, -72, 20, Z - 290, -78]],
     mira: [[T.xSki(S.mira) - 10, Z, 5.6, -96, -40, Z - 250, -25], [T.xSki(S.mira) - 10, Z, 6.4, -96, -40, Z - 250, -25]],
     corre: tt => [lerp(T.xCorre, Q.X1, .5), Z, 1.7, -80, 80, Z - 700, -130],
     corta: [[Q.X1 - 40, Z, 2.4, -70, 70, Z - 480, -100], [Q.X1 - 60, Z, 2.5, -70, 70, Z - 480, -100]],
@@ -857,7 +932,9 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const 
   huiCamSK(t, P, C); huiEmpujeSK(t, T.golpes); huiTiembleSK(t, T.golpes.filter(g => g[6] >= .5).map(g => [g[0], g[6] * .7]).concat([[T.cae, .9], [T.cae + .5, .5]]));
   const items = (put_, D) => {
     /* SKI */
-    const tamb = K.tamb ? .12 * Math.sin((a - T.tamb) * 18) * Math.exp(-(a - T.tamb) * 2.5) : 0, zSk = t < T.cae + 2 ? Z : lerp(Z, Q.RAIZ[1] - 40, sm(huiSegSK(t, T.cae + 2, T.cae + 2.8))), R = huiSkiSK(put_, t, xS, zSk, { y: t < T.cae ? huiCombaSK(xS) : 0, anim: K.anim, i: K.i, t0: K.t0, dir: K.dir, expr: K.expr, rot: tamb || undefined, hombro: true, luz: huiLuzSK(D, xS, Z) });
+    /* el cabezazo lo echa contra la barandilla de delante (z −36), que se comba y lo devuelve */
+    const bar = sm(huiSegSK(a, T.boing, T.baranda)) * (1 - sm(huiSegSK(a, T.baranda + .05, T.plof))), zSk = (t < T.cae + 2 ? Z : lerp(Z, Q.RAIZ[1] - 40, sm(huiSegSK(t, T.cae + 2, T.cae + 2.8)))) - 36 * bar;
+    const R = huiSkiSK(put_, a, xS, zSk, { y: t < T.cae ? huiCombaSK(xS) : 0, anim: K.anim, i: K.i, t0: K.t0, dir: K.dir, expr: K.expr, hombro: true, luz: huiLuzSK(D, xS, zSk) });
     /* Pliego: en brazos hasta que lo deja en la orilla; ahí, asustado, luego pedante */
     const xP = xP0, zP = zP0;
     if (a < T.deja) huiPliegoBrazosSK(put_, t, R, { cerrado: a >= T.frena && a < T.frena + .3 });
@@ -866,9 +943,14 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const 
       huiMonSK(put_, t, 'pliego', xP, zP, { anim: t < S.mira ? ['asustado', 'cerrado'] : hab ? ['hablar', 'habla', 'reposo'] : 'reposo', t0: S.parrafo, dir: t < S.otro_lado ? -1 : 1, expr: t < S.mira ? 'miedo' : t >= S.ingerido && t < S.noloponia ? 'contento' : 'pedante', luz: huiLuzSK(D, xP, zP) }); }
     /* las amanitas */
     huiPueAmPintaSK(put_, t, 0, D); huiPueAmPintaSK(put_, t, 1, D);
-    /* la lanza de a2 que sale volando al barranco y la punta de la de a1 */
-    if (t >= T.desarma && t < T.desarma + 2.5) { const u = t - T.desarma; put_(Z - 6, () => { const x = 430 + 160 * u, y = 150 + 420 * u - 490 * u * u, an = u * 9; huiLanzaSK(x - Math.cos(an) * 110, y - Math.sin(an) * 110, x + Math.cos(an) * 110, y + Math.sin(an) * 110, Z - 6); }); }
-    if (t >= T.chas && t < T.chas + 2.5) { const u = t - T.chas; put_(Z - 6, () => { const x = 560 + 80 * u, y = 100 + 160 * u - 490 * u * u, an = -.6 + u * 7; huiLanzaSK(x - Math.cos(an) * 60, y - Math.sin(an) * 60, x + Math.cos(an) * 70, y + Math.sin(an) * 70, Z - 6); }); }
+    /* tras el ¡CHAS!: la punta de la lanza de a1 y la lanza entera de a2, girando, al barranco */
+    for (const F of T.vuelan) { const u = a - T.chas; if (u < 0 || u > F.dur) continue; const x = F.p[0] + F.v[0] * u, y = F.p[1] + F.v[1] * u - .5 * T.g * u * u, z = F.p[2] + F.v[2] * u, g = F.g[0] + F.g[1] * u;
+      if (typeof lanzaVuelaSK === 'function') lanzaVuelaSK(put_, t, x, y, z, { parte: F.parte, giro: g, sombra: false, luz: huiLuzSK(D, x, z) });
+      else put_(z, () => { const l = F.parte === 'entera' ? 110 : 55; huiLanzaSK(x - Math.cos(g) * l, y - Math.sin(g) * l, x + Math.cos(g) * l, y + Math.sin(g) * l, z, { rota: F.parte === 'asta' }); }); }
+    /* las tablas que crujen o saltan y la barandilla que se comba */
+    for (const G of T.tablas) if (G[4] === 'salta' && a >= G[0] && a < G[0] + .7) put_(G[2] - 2, () => huiTablaSK(a, G));
+    if (a >= T.boing && a < T.baranda + .9) put_(Z - 47, () => huiBarandaSK(a, [T.baranda, T.xSki(T.baranda), 1], Z - 46));
+    if (a >= T.tamb && a < T.criic + .9) put_(Z - 47, () => huiBarandaSK(a, [T.criic, huiPueAmSK(T.criic, 0).x, .5], Z - 46));
     /* la Seta Mayor (llega al otro lado con el original), Brusca (se lo come) */
     const [mx, mz] = Q.MAYOR, llegaM = huiSegSK(t, S.otro_lado - .6, T.mayorLlega), xM = t < T.seVa ? lerp(mx + 260, mx, sm(llegaM)) : mx + 120 * (t - T.seVa), comido = huiSegSK(t, T.come, T.traga);
     if (t >= S.otro_lado - .6) { const anM = t >= T.seVa ? 'andar' : llegaM < 1 ? 'andar' : t >= S.uncontrato && t < S.uncontratoE + .4 ? ['contrato', 'reposo'] : t >= T.come && t < S.noloponiaE ? ['sorpresa', 'reposo'] : 'reposo';
@@ -882,12 +964,11 @@ function scenePuenteSK(t) { T_TP = t; SHX = 0; SHY = 0; HUI_NOCHE_SK = 1; const 
     if (t >= T.come && t < T.come + .9) put_(zB - 5, () => huiGolpeSK(t, [T.come, 'bocado', xB + 40, 60, zB - 5, '¡ÑAM!', .4]));
     if (t >= T.traga && t < T.traga + .8) put_(zB - 5, () => huiOnoSK('¡GLUP!', t, T.traga, xB + 30, 70, zB - 5, { col: '#ffffff', k: .9 }));
     /* los golpes del combate, en su sitio (x de SKI o de la amanita) */
-    for (const G of T.golpes) { if (t < G[0] || t > G[0] + .9 || !G[5]) continue; const g = G.slice(), xs = T.xSki(G[0]);
-      g[2] = G[5] === '¡CRAC!' ? Q.X1 + 4 : G[5] === '¡TONC!' && G[3] === 30 ? xs - 70 : G[5] === '¡FIUU!' ? xs - 10 : (xs + (huiPueAmSK(G[0], G[0] >= T.pertiga && G[0] < T.alza ? 1 : 0) || { x: xs - 150 }).x) / 2 + 20; g[4] = Z - 8; put_(Z - 8, () => huiGolpeSK(t, g)); }
+    for (const G of T.golpes) { if (t < G[0] || t > G[0] + .9 || !G[5]) continue; put_(G[4], () => huiGolpeSK(t, G)); }
     /* el destello de la contra: la espada que brilla (y las esporas doradas que se levantan) */
     if (t >= T.chas - .05 && t < S.oh) put_(Z - 9, () => { const [hx, hh, hz] = huiHombroSK(R), p = PJ(hx - 70 * K.dir * -1, -(hh - 10), hz), s = PS(hz), k = clamp(1 - (t - T.chas) / 2.5) * (.6 + .4 * Math.sin(t * 9)); LGF(p[0], p[1], 90 * s, '255,230,160', .55 * k); });
   };
-  huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true, grado: .6, corte: T.cae, cortes: T.cortes, caidas: [[T.rebota[0][0], 440, Z], [T.rebota[1][0], 380, Z + 50]] }, items);
+  huiMundoSK(t, 'puenteRaicesSK', huiPuenteFbSK, { noche: true, grado: .6, corte: T.cae, cortes: T.cortes, caidas: T.splash }, items);
   if (P.n === 'mira') huiEsporasSK(t, { n: 80, col: '255,214,130', vel: -10, a: .8, seed: 9 }); else huiEsporasSK(t, { n: 50, col: '255,220,150', vel: -8, a: .45 });
   huiBandasSK(bandas);
   if (['cae', 'rebotan'].includes(P.n)) POS.ski = H * .2;
@@ -1133,9 +1214,15 @@ function huiTiemposSK() { const H2 = huiHuiTSK(), P = huiPueTSK(), Q = huiQueTSK
       amanitas: { lanzas: [r(H2.estoca1), r(H2.barre), r(H2.choque)], esquiva: r(H2.esq), rueda: r(H2.rodar), choque: r(H2.choque), cazaPliego: r(H2.caza) },
       redes: { lanza: r(H2.lanzaRed), atrapa: r(H2.atrapa), cortes: [r(H2.rasga)] }, cucharon: { lanza: r(H2.tira), esquiva: r(H2.esqC), golpe: r(H2.clonc), vuelve: r(H2.recoge) },
       tejados: H2.botes.map(r), frenazo: r(H2.frena), hombro: r(H2.hiere), ay: r(H2.clonc), eter: { t0: r(H2.eter), dur: H2.eterDur }, cabezazo: r(H2.cabezazo) },
-    SKPUE: { golpes: golpes(P.golpes), parones: P.paron.map(([a, d]) => [r(a), d]), parada: r(P.clang), contra: r(P.chas),
-      movs: { esquiva: r(P.esq), tajoH: r(P.tajoH), tropiezo: r(P.trop), estocada: r(P.estoc), tajo: r(P.tajo), espadaAtascada: r(P.clava), recibe: r(P.suelta), rodar: r(P.rodar), tajoArriba: r(P.arriba), parada: r(P.parada), contra: r(P.contra) },
-      pertiga: r(P.pertiga), cortes: P.cortes.map(r), caen: r(P.cae), rebotes: [P.rebota[0][0], P.rebota[1][0], P.rebota[0][1], P.rebota[1][1]].map(r), rebotesTodos: P.rebota.map(L => L.map(r)),
+    SKPUE: { golpes: P.golpes.filter(g => !g[7] && g[1] !== 'aire' && g[1] !== 'esporas').map(g => [r(g[0]), g[1], g[6], g[5]]), parones: P.paron.map(([a, d]) => [r(a), d]), parada: r(P.clang), contra: r(P.chas),
+      movs: { esquiva: r(P.esq), tajoH: r(P.tajoH), vibra: r(P.vibra), tropiezo: r(P.trop), estocada: r(P.estoc), tajo: r(P.tajo), espadaAtascada: r(P.clava), recibe: r(P.suelta), rodar: r(P.rodar), tajoArriba: r(P.arriba), parada: r(P.parada), contra: r(P.contra) },
+      /* lo de las amanitas, con su sonido propio (65_musica: sonPueAmSK) */
+      amanitas: { molinete: [r(P.mol), r(P.barre)], barrido: r(P.fiuu1), salto: [r(P.despega), r(P.aterriza)], bloqueo: r(P.toc), agacha: r(P.agacha), cabezazo: [r(P.cabe), r(P.boing)], plof: r(P.plof),
+        recibe: [r(P.plof), r(P.chas)], tambalea: [r(P.tamb), r(P.tiron)], engancha: r(P.engancha), tiron: r(P.tiron), ataca: r(P.fiuu3 - .03), pincha: P.pinchazos.map(r), tira: [r(P.tira), r(P.pong)], pong: r(P.pong),
+        giro: [r(P.pong), r(P.vuelta)], aterriza: r(P.vuelta), grito: r(P.grito), pisan: r(P.pisan), carga: [r(P.cargaA), r(P.parada)], saltitos: P.saltitos.map(r), salta: r(P.salta2), combinado: r(P.parada - .1), huye: r(P.carga) },
+      tablas: P.tablas.map(g => [r(g[0]), g[3], g[4]]), barandilla: [[r(P.baranda), 1], [r(P.criic), .6]], golpeSki: r(P.boing),
+      lanzas: { rota: r(P.chas), cae: P.vuelan.map((F, j) => [r(P.chas + .12), r(P.chas + F.dur), j ? .35 : -.25]) },
+      pertiga: null, cortes: P.cortes.map(r), caen: r(P.cae), rebotes: [P.rebota[0][0], P.rebota[1][0], P.rebota[0][1], P.rebota[1][1]].map(r), rebotesTodos: P.rebota.map(L => L.map(r)),
       come: r(P.come + .05), traga: r(P.traga) },
     SKQUE: { gafas: Q.glint.map(r), bufanda: r(Q.coge), puesta: r(Q.puesta), sienta: r(Q.sienta), firma: r(Q.firma0), aparta: r(Q.aparta) },
     SKSAL2: { tapa: r(Z.clac), aterriza: r(Z.aterriza), pliegoCae: r(Z.pliego), cae2: r(Z.cae2), asoma: r(Z.asoma) },
