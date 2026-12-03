@@ -1,108 +1,170 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>SKI · sprite y animaciones</title>
+<html lang="es"><head><meta charset="utf-8"><title>SKI · vistas y animaciones</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root { --fondo: #ddd8ce; --tinta: #2a2420; --suave: #5a5048; }
+  :root { --fondo: #ddd8ce; --tinta: #2a2420; --suave: #5a5048; --borde: #a89f92; }
   html, body { margin: 0; background: var(--fondo); color: var(--tinta); font: 14px/1.35 system-ui, sans-serif; }
   header { padding: 16px 16px 4px; } h1 { margin: 0; font-size: 22px; } p { margin: 4px 0; color: var(--suave); }
-  .barra { padding: 4px 16px 10px; display: flex; gap: 8px; flex-wrap: wrap; }
-  button { font: inherit; padding: 4px 10px; border: 1px solid #a89f92; background: #ece8e0; border-radius: 4px; cursor: pointer; }
-  button[aria-pressed="true"] { background: #2a2420; color: #fff; }
+  .barra { padding: 6px 16px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .barra b { font-size: 12px; color: var(--suave); margin: 0 4px 0 10px; }
+  button { font: inherit; padding: 4px 10px; border: 1px solid var(--borde); background: #ece8e0; border-radius: 4px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
   canvas { display: block; image-rendering: pixelated; max-width: 100%; }
-  #vista { margin: 0 16px 16px; }
+  #escena { margin: 8px 16px; border: 1px solid var(--borde); }
+  #tiras { margin: 8px 16px 24px; }
 </style></head><body>
-<header><h1>SKI · sprite limpio y animaciones</h1><p>Cada animación en bucle, a ×4. Pixel limpio del dibujo, contorno K, sin suavizado.</p></header>
-<div class="barra"><button id="bF" aria-pressed="true">bosque de luna</button><button id="bN" aria-pressed="false">fondo neutro</button></div>
-<canvas id="vista"></canvas>
+<header><h1>SKI · vistas y animaciones</h1><p>Elige vista y animación. Andar, correr, arrastrarse y el empujón se desplazan; el bosque se mueve más despacio detrás.</p></header>
+<div class="barra" id="bVista"><b>vista</b></div>
+<div class="barra" id="bAnim"><b>animación</b></div>
+<div class="barra"><b>dirección</b><button id="dDer" aria-pressed="true">→</button><button id="dIzq" aria-pressed="false">←</button>
+  <b>fondo</b><button id="fB" aria-pressed="true">bosque</button><button id="fN" aria-pressed="false">neutro</button></div>
+<canvas id="escena"></canvas>
+<canvas id="tiras"></canvas>
 <canvas id="hoja" style="display:none"></canvas>
 <img id="crudo" src="ski-pixelizado-60.png" alt="" style="display:none">
 <script src="../src/ski.js"></script>
 <script>
-/* Ramiro Lagos (copia de elenco.js) para la escala */
 const RAMIRO = { pal: { K: [30, 24, 28], G: [44, 118, 76], g: [30, 82, 56], T: [255, 255, 255], Y: [236, 196, 60], W: [244, 244, 240], B: [130, 72, 52], S: [184, 184, 178], s: [112, 112, 118] },
   grid: ['........KKKK......', '.......KGGGgK.....', '......KGGTKGgK....', '......KGGGGGgKYYK.', '......KgGGGGgKYYYK', '.......KWWWWKKKKK.', '..KK...KBBBBBK....', '.KssK.KBBBBBBBK...',
     'KsssSKSSSSSSSBBK..', 'KssSSSSSSSSSSSBK..', '.KSSSSSSSSSSSSK...', '..KKSSSSSSSSKK....', '....KKKKKKKKK.....'].map(r => r.split('')) };
 function paint(ctx, g, pal, x0, y0, s) { for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) { const c = g[y][x]; if (c === '.') continue;
   const p = pal[c] || [255, 0, 255]; ctx.fillStyle = `rgb(${p[0]},${p[1]},${p[2]})`; ctx.fillRect(x0 + x * s, y0 + y * s, s, s); } }
-const FOOT = SKI.OY + 61;   // fila de los pies dentro de la cuadrícula
-/* pinta un cuadro de SKI con los pies en (cx, base) */
-function ski(ctx, g, cx, base, s) { paint(ctx, g, SKI.pal, Math.round(cx - (SKI.OX + 22.5) * s), base - (FOOT + 1) * s, s); }
-function forest(ctx, x0, y0, w, h, s, seed = 1) {
+const [PX, PY] = SKI.PIES;   // centro y suelo dentro de la cuadrícula
+/* pinta un cuadro con los pies en (cx, suelo) */
+function ski(ctx, g, cx, suelo, s) { paint(ctx, g, SKI.pal, Math.round(cx - (PX + 0.5) * s), suelo - (PY + 1) * s, s); }
+const CACHE = {}; const cuadro = (v, a, i, extra = {}) => { const k = JSON.stringify([v, a, i, extra]); return CACHE[k] = CACHE[k] || SKI.frame({ vista: v, anim: a, i, ...extra }); };
+
+/* bosque de luna; off = desplazamiento horizontal en píxeles de pantalla (para que se mueva) */
+function bosque(ctx, x0, y0, w, h, s, seed = 1, off = 0) {
   ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
-  const W = Math.ceil(w / s), H = Math.ceil(h / s); let r = seed * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const W = Math.ceil(w / s), H = Math.ceil(h / s);
   for (let y = 0; y < H; y++) { const k = y / H; ctx.fillStyle = `rgb(${Math.round(30 + 40 * k)},${Math.round(34 + 46 * k)},${Math.round(62 + 52 * k)})`; ctx.fillRect(x0, y0 + y * s, w, s); }
-  const mx = Math.round(W * 0.72), my = Math.round(H * 0.2), mr = Math.max(4, Math.round(Math.min(W, H) * 0.14));
-  for (let y = -mr - 6; y <= mr + 6; y++) for (let x = -mr - 6; x <= mr + 6; x++) { const d = Math.hypot(x, y);
+  const mx = Math.round(W * 0.75), my = Math.round(H * 0.18), mr = Math.max(4, Math.round(Math.min(W, H) * 0.12));
+  for (let y = -mr - 5; y <= mr + 5; y++) for (let x = -mr - 5; x <= mr + 5; x++) { const d = Math.hypot(x, y);
     if (d <= mr) ctx.fillStyle = d > mr - 1.5 ? '#cfd8e6' : '#e8ecf2'; else if (d <= mr + 5 && (x + y) % 2 === 0) ctx.fillStyle = 'rgba(160,180,220,0.18)'; else continue;
     ctx.fillRect(x0 + (mx + x) * s, y0 + (my + y) * s, s, s); }
-  const trees = []; for (let i = 0; i < 8; i++) trees.push({ x: Math.floor(rnd() * W), w: 2 + Math.floor(rnd() * 4), far: rnd() < 0.55 });
-  for (const t of trees.sort((a, b) => b.far - a.far)) { ctx.fillStyle = t.far ? '#4a5478' : '#232840'; ctx.fillRect(x0 + t.x * s, y0, t.w * s, h);
-    for (let b = 0; b < 3; b++) { const by = Math.floor(rnd() * H * 0.6), dir = rnd() < 0.5 ? -1 : 1, len = 3 + Math.floor(rnd() * 6);
-      for (let k = 0; k < len; k++) ctx.fillRect(x0 + (t.x + (dir > 0 ? t.w : -1) + dir * k) * s, y0 + (by - Math.floor(k / 2)) * s, s, s); } }
+  for (const [capa, par, col] of [[0, 0.35, '#4a5478'], [1, 0.7, '#232840']]) {
+    const o = Math.floor(off * par / s), period = 140;
+    for (let i = -2; i < W / 18 + 3; i++) { const id = i + Math.floor(o / 18), r = Math.abs(Math.sin(id * 12.9898 + seed * 78.233 + capa * 3.1) * 43758.5453) % 1;
+      const tx = id * 18 - o + Math.floor(r * 10), tw = 2 + Math.floor(r * 4); if (r < 0.25) continue;
+      ctx.fillStyle = col; ctx.fillRect(x0 + tx * s, y0, tw * s, h);
+      for (let b = 0; b < 2; b++) { const by = Math.floor(((r * 7 + b * 0.37) % 1) * H * 0.55), dir = b % 2 ? 1 : -1, len = 3 + Math.floor(r * 5);
+        for (let k = 0; k < len; k++) ctx.fillRect(x0 + (tx + (dir > 0 ? tw : -1) + dir * k) * s, y0 + (by - Math.floor(k / 2)) * s, s, s); } } }
   const gy = H - 5; ctx.fillStyle = '#2a3050'; ctx.fillRect(x0, y0 + gy * s, w, h - gy * s);
-  ctx.fillStyle = '#3a4468'; for (let x = 0; x < W; x++) if ((x * 7 + 3) % 5 < 2) ctx.fillRect(x0 + x * s, y0 + gy * s, s, s);
+  const og = Math.floor(off / s); ctx.fillStyle = '#3a4468'; for (let x = 0; x < W; x++) if ((((x + og) * 7 + 3) % 5 + 5) % 5 < 2) ctx.fillRect(x0 + x * s, y0 + gy * s, s, s);
+  ctx.fillStyle = '#e8ecf4'; for (let x = 0; x < W; x++) if ((((x + og) * 13) % 11 + 11) % 11 === 0) ctx.fillRect(x0 + x * s, y0 + (gy + 1) * s, s, s);
   ctx.restore(); return y0 + gy * s;
 }
-const NOMBRES = { reposo: 'reposo · la capa respira (4)', andar: 'andar (6)', tajo: 'tajo: carga · corte · sigue · recupera · vuelve (5)', guardia: 'guardia: para · aguanta el golpe (2)',
-  golpe: 'recibe un golpe: impacto · encoge · se rehace · «ay» (4)', huida: 'huida cómica (4)', eter: 'el éter: corte · herida · brota · cubre · brilla · se alisa · costura (8)' };
-const CORTOS = { reposo: 'reposo (4)', andar: 'andar (6)', tajo: 'tajo (5)', guardia: 'guardia (2)', golpe: 'recibe un golpe (4)', huida: 'huida cómica (4)', eter: 'el éter cura una herida (8)' };
-const ORDEN = ['reposo', 'andar', 'tajo', 'guardia', 'golpe', 'huida', 'eter'];
-const CACHE = {}; const fr = (k, i) => (CACHE[k + i] = CACHE[k + i] || SKI.frame(SKI.ANIM[k][i]));
-let fondo = 'bosque';
-document.getElementById('bF').onclick = () => { fondo = 'bosque'; bF.setAttribute('aria-pressed', 'true'); bN.setAttribute('aria-pressed', 'false'); };
-document.getElementById('bN').onclick = () => { fondo = 'neutro'; bN.setAttribute('aria-pressed', 'true'); bF.setAttribute('aria-pressed', 'false'); };
 
-/* ---------- vista animada */
-function vista(t) {
-  const s = 4, cw = 70 * s, ch = 76 * s, cols = Math.max(1, Math.min(4, Math.floor((window.innerWidth - 32) / (cw + 12)))), filas = Math.ceil((ORDEN.length + 1) / cols);
-  const cv = document.getElementById('vista'); cv.width = cols * (cw + 12); cv.height = filas * (ch + 28); const ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  [...ORDEN, 'ojos'].forEach((k, i) => { const x = (i % cols) * (cw + 12), y = Math.floor(i / cols) * (ch + 28) + 20;
-    ctx.fillStyle = '#5a5048'; ctx.font = 'bold 12px system-ui'; ctx.fillText(k === 'ojos' ? 'ojos (expresiones)' : CORTOS[k], x, y - 6);
-    let base = y + ch - 12; if (fondo === 'bosque') base = forest(ctx, x, y, cw, ch, s, i + 3); else { ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y, cw, ch); }
-    if (k === 'ojos') { const e = SKI.OJOS.filter(n => n !== 'dolor' && n !== 'brillo'), n = e[Math.floor(t / 0.8) % e.length];
-      ski(ctx, CACHE['o' + n] = CACHE['o' + n] || SKI.frame({ ojos: n }), x + cw / 2, base, s); ctx.fillStyle = '#fff'; ctx.fillText(n, x + 6, y + 16); return; }
-    const A = SKI.ANIM[k], j = Math.floor(t / SKI.ANIM_T[k]) % A.length; ski(ctx, fr(k, j), x + cw / 2, base, s);
-    ctx.fillStyle = fondo === 'bosque' ? '#fff' : '#2a2420'; ctx.font = '11px system-ui'; ctx.fillText((j + 1) + '/' + A.length, x + 6, y + 16); });
+/* ---------- interfaz */
+let vista = 'lado', anim = 'andar', dir = 1, fondo = 'bosque';
+const ETQ = { reposo: 'reposo', andar: 'andar', correr: 'correr', tajo: 'tajo', guardia: 'guardia', golpe: 'golpe y empujón', caida: 'caída', arrastrarse: 'arrastrarse',
+  levantarse: 'levantarse', eter: 'el éter', huida: 'huida cómica', alejarse: 'alejarse' };
+function botones() {
+  const bv = document.getElementById('bVista'), ba = document.getElementById('bAnim');
+  bv.querySelectorAll('button').forEach(b => b.remove()); ba.querySelectorAll('button').forEach(b => b.remove());
+  for (const v of ['lado', 'frente', 'espalda']) { const b = document.createElement('button'); b.textContent = v; b.setAttribute('aria-pressed', v === vista);
+    b.onclick = () => { vista = v; if (!SKI.ANIM[v][anim]) anim = Object.keys(SKI.ANIM[v])[0]; t0 = performance.now(); botones(); }; bv.appendChild(b); }
+  for (const a of Object.keys(SKI.ANIM[vista])) { const b = document.createElement('button'); b.textContent = ETQ[a] || a; b.setAttribute('aria-pressed', a === anim);
+    b.onclick = () => { anim = a; t0 = performance.now(); botones(); }; ba.appendChild(b); }
 }
+const par = (id, fn) => document.getElementById(id).onclick = fn;
+par('dDer', () => { dir = 1; dDer.setAttribute('aria-pressed', 'true'); dIzq.setAttribute('aria-pressed', 'false'); });
+par('dIzq', () => { dir = -1; dIzq.setAttribute('aria-pressed', 'true'); dDer.setAttribute('aria-pressed', 'false'); });
+par('fB', () => { fondo = 'bosque'; fB.setAttribute('aria-pressed', 'true'); fN.setAttribute('aria-pressed', 'false'); });
+par('fN', () => { fondo = 'neutro'; fN.setAttribute('aria-pressed', 'true'); fB.setAttribute('aria-pressed', 'false'); });
+let t0 = performance.now();
 
-/* ---------- hoja estática (para exportar): ?hoja=1 */
-function hoja() {
-  const cv = document.getElementById('hoja'); cv.style.display = 'block'; document.getElementById('vista').style.display = 'none';
-  const W = 1900, s6 = 6, s4 = 4, H = 3200; cv.width = W; cv.height = H; const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+function escena(now) {
+  const cv = document.getElementById('escena'), s = 4, w = Math.min(1200, window.innerWidth - 34), h = 90 * s;
+  cv.width = w; cv.height = h; const ctx = cv.getContext('2d');
+  const t = (now - t0) / 1000, A = SKI.ANIM[vista][anim], T = SKI.ANIM_T[vista][anim], n = Math.floor(t / T), i = n % A.length;
+  const v = vista === 'lado' ? (SKI.AVANCE[anim] || 0) : 0;
+  /* el personaje avanza v px de dibujo por cuadro; la cámara le sigue a la mitad: el suelo se mueve, él cruza la pantalla */
+  const recorrido = anim === 'golpe' ? -6 * Math.floor(n / A.length) : v * n, cam = recorrido * 0.5 * s, xs = ((recorrido * s - cam + w / 2 + 120) % (w + 240) + (w + 240)) % (w + 240) - 120;
+  const cx = v || anim === 'golpe' ? (dir > 0 ? xs : w - xs) : w / 2;
+  let suelo = h - 20; if (fondo === 'bosque') suelo = bosque(ctx, 0, 0, w, h, s, 3, cam * dir); else { ctx.fillStyle = '#cdc7bb'; ctx.fillRect(0, 0, w, h); }
+  ski(ctx, cuadro(vista, anim, i, { dir }), cx, suelo + 2 * s, s);
+  ctx.fillStyle = fondo === 'bosque' ? '#fff' : '#2a2420'; ctx.font = '12px system-ui'; ctx.fillText(`${vista} · ${ETQ[anim] || anim} · cuadro ${i + 1}/${A.length}`, 10, 18);
+}
+function tiras() {
+  const cv = document.getElementById('tiras'), s = 2, A = SKI.ANIM[vista][anim], cw = 72 * s;
+  cv.width = Math.min(window.innerWidth - 34, A.length * (cw + 6)); cv.height = 76 * s; const ctx = cv.getContext('2d');
+  A.forEach((_, i) => { const x = i * (cw + 6); ctx.fillStyle = i % 2 ? '#d3cdc2' : '#cdc7bb'; ctx.fillRect(x, 0, cw, cv.height); ski(ctx, cuadro(vista, anim, i, { dir }), x + cw / 2, cv.height - 6, s); });
+}
+let ultimo = '';
+function bucle(now) { escena(now); const k = vista + anim + dir; if (k !== ultimo) { tiras(); ultimo = k; } requestAnimationFrame(bucle); }
+
+/* ---------- hoja de la vista de lado (para exportar): ?hoja=lado */
+function hojaLado() {
+  document.querySelectorAll('header, .barra, #escena, #tiras').forEach(e => e.style.display = 'none');
+  const cv = document.getElementById('hoja'); cv.style.display = 'block';
+  const W = 2400, H = 4200; cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
   ctx.fillStyle = '#ddd8ce'; ctx.fillRect(0, 0, W, H);
   const T = (txt, x, y, f = 'bold 13px system-ui', c = '#5a5048') => { ctx.font = f; ctx.fillStyle = c; ctx.fillText(txt, x, y); };
-  T('SKI · del dibujo al sprite', 20, 38, 'bold 28px system-ui', '#2a2420');
-  T('dibujo original · pixelado en crudo (60 px) · sprite limpio, todo a ×6 · el sprite en el bosque de luna · ×1 y ×2 con Ramiro Lagos', 20, 62, '14px system-ui');
-  /* fila 1: original | crudo | limpio | bosque | ×1 ×2 */
-  const y1 = 80, h1 = 66 * s6, cw1 = 44 * s6;
+  T('SKI · la vista de lado (la principal), el frente y la espalda', 20, 38, 'bold 28px system-ui', '#2a2420');
+  T('a ×6: dibujo original · frente · lado · espalda · lado en el bosque de luna · ×1 y ×2 con Ramiro Lagos. Debajo, todas las animaciones de lado a ×4, las expresiones, la espalda y el éter de cerca.', 20, 62, '14px system-ui');
+  const s6 = 6, y1 = 84, h1 = 68 * s6, cw1 = 46 * s6;
+  const slot = (i, lab, bg = true) => { const x = 20 + i * (cw1 + 14); if (bg) { ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y1 + 20, cw1, h1); } T(lab, x, y1 + 14); return x; };
+  slot(0, 'dibujo original'); const suelo1 = y1 + 20 + h1 - 14;
+  ski(ctx, SKI.frame({ vista: 'frente' }), slot(1, 'frente') + cw1 / 2, suelo1, s6);
+  ski(ctx, SKI.frame({ vista: 'lado' }), slot(2, 'lado (mira a la derecha)') + cw1 / 2, suelo1, s6);
+  ski(ctx, SKI.frame({ vista: 'espalda' }), slot(3, 'espalda') + cw1 / 2, suelo1, s6);
+  const xb = slot(4, 'lado en el bosque de luna', false), gb = bosque(ctx, xb, y1 + 20, cw1 + 40, h1, s6, 5); ski(ctx, SKI.frame({ vista: 'lado' }), xb + (cw1 + 40) / 2, gb + 2 * s6, s6);
+  const xs = xb + cw1 + 54; T('×1 · ×2 con Ramiro', xs, y1 + 14); ctx.fillStyle = '#cdc7bb'; ctx.fillRect(xs, y1 + 20, W - xs - 20, h1);
+  const bs = y1 + 20 + h1 - 24, g1 = SKI.frame({ vista: 'lado' });
+  ski(ctx, g1, xs + 40, bs, 1); paint(ctx, RAMIRO.grid, RAMIRO.pal, xs + 70, bs - 13, 1); ski(ctx, SKI.frame({ vista: 'lado', dir: -1 }), xs + 120, bs, 1);
+  ski(ctx, g1, xs + 220, bs, 2); paint(ctx, RAMIRO.grid, RAMIRO.pal, xs + 280, bs - 26, 2); T('×1 (y su espejo)', xs + 10, bs + 18, '12px system-ui'); T('×2', xs + 200, bs + 18, '12px system-ui');
+  /* tiras de lado */
+  let y = y1 + 20 + h1 + 44; const s4 = 4, cw = 66 * s4, ch = 70 * s4;
+  const NOM = { reposo: 'reposo · la capa respira y parpadea (4)', andar: 'andar (8): contacto · bajada · paso · subida, dos veces — rodillas dobladas, brazos que van y vienen, capa detrás', correr: 'correr, cómico (6): zancadas largas, la capa al viento, sudor y la espada agitándose',
+    tajo: 'tajo hacia delante (5): carga detrás · corte con estela · sigue · recupera · vuelve', guardia: 'guardia (2): para · aguanta', golpe: 'golpe y empujón hacia atrás (4)', caida: 'caída al suelo (4): se le doblan las rodillas · de rodillas · se va de bruces · en el suelo',
+    arrastrarse: 'arrastrarse por la nieve (4)', levantarse: 'levantarse (3): flexión · de rodillas · casi de pie', eter: 'el éter en el brazo cercano (8): corte · herida · brota · cubre · brilla · se alisa · costura' };
+  for (const k of Object.keys(SKI.ANIM.lado)) { const A = SKI.ANIM.lado[k], cw = ['caida', 'arrastrarse', 'levantarse'].includes(k) ? 84 * s4 : 66 * s4; T(NOM[k] || k, 20, y, 'bold 15px system-ui', '#2a2420');
+    A.forEach((_, i) => { const x = 20 + i * (cw + 8); ctx.fillStyle = i % 2 ? '#d3cdc2' : '#cdc7bb'; ctx.fillRect(x, y + 8, cw, ch);
+      ski(ctx, cuadro('lado', k, i), x + cw / 2, y + 8 + ch - 10, s4); T(String(i + 1), x + 4, y + 22, '11px system-ui'); });
+    y += ch + 40; }
+  /* el éter de cerca */
+  T('el éter de cerca (×10)', 20, y, 'bold 15px system-ui', '#2a2420');
+  SKI.ANIM.lado.eter.forEach((_, i) => { const g = cuadro('lado', 'eter', i), z = 10, gx = 20 + i * (16 * z + 8), crop = g.slice(PY - 35, PY - 19).map(r => r.slice(PX - 4, PX + 12));
+    ctx.fillStyle = '#cdc7bb'; ctx.fillRect(gx, y + 8, 16 * z, 16 * z); paint(ctx, crop, SKI.pal, gx, y + 8, z); T(String(i + 1), gx + 4, y + 22, '11px system-ui', '#2a2420'); });
+  y += 16 * 10 + 44;
+  /* expresiones de lado */
+  T('expresiones de lado (un solo ojo a la vista)', 20, y, 'bold 15px system-ui', '#2a2420');
+  SKI.OJOS.forEach((e, i) => { const g = SKI.frame({ vista: 'lado', expr: e }), z = 8, crop = g.slice(PY - 61, PY - 38).map(r => r.slice(PX - 9, PX + 15)), x = 20 + i * (24 * z + 12);
+    ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y + 8, 24 * z, 23 * z); paint(ctx, crop, SKI.pal, x, y + 8, z); T(e, x + 4, y + 8 + 23 * z + 16, '12px system-ui'); });
+  y += 23 * 8 + 52;
+  /* espalda */
+  T('espalda: reposo (2) · alejarse (6)', 20, y, 'bold 15px system-ui', '#2a2420');
+  let x = 20; for (const k of ['reposo', 'alejarse']) SKI.ANIM.espalda[k].forEach((_, i) => { ctx.fillStyle = k === 'reposo' ? '#c7c1b5' : i % 2 ? '#d3cdc2' : '#cdc7bb'; ctx.fillRect(x, y + 8, cw, ch);
+    ski(ctx, cuadro('espalda', k, i), x + cw / 2, y + 8 + ch - 10, s4); T(k + ' ' + (i + 1), x + 4, y + 22, '11px system-ui'); x += cw + 8; });
+  y += ch + 30;
+  window.__altoHoja = y;
+}
+/* ---------- hoja del frente (la de antes): ?hoja=frente */
+function hojaFrente() {
+  document.querySelectorAll('header, .barra, #escena, #tiras').forEach(e => e.style.display = 'none');
+  const cv = document.getElementById('hoja'); cv.style.display = 'block';
+  const W = 2000, H = 3300, s4 = 4; cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ddd8ce'; ctx.fillRect(0, 0, W, H);
+  const T = (txt, x, y, f = 'bold 13px system-ui', c = '#5a5048') => { ctx.font = f; ctx.fillStyle = c; ctx.fillText(txt, x, y); };
+  T('SKI · del dibujo al sprite (frente)', 20, 38, 'bold 28px system-ui', '#2a2420');
+  const s6 = 6, y1 = 70, h1 = 68 * s6, cw1 = 44 * s6;
   ctx.fillStyle = '#cdc7bb'; [0, 1, 2].forEach(i => ctx.fillRect(20 + i * (cw1 + 14), y1 + 20, cw1, h1));
   T('dibujo original', 20, y1 + 14); T('pixelado en crudo (35×62)', 20 + cw1 + 14, y1 + 14); T('sprite limpio (×6)', 20 + 2 * (cw1 + 14), y1 + 14);
-  const img = document.getElementById('crudo'); ctx.drawImage(img, 20 + cw1 + 14 + (cw1 - img.width * s6) / 2, y1 + 20 + h1 - 12 - img.height * s6, img.width * s6, img.height * s6);
-  const g0 = SKI.frame(); ski(ctx, g0, 20 + 2 * (cw1 + 14) + cw1 / 2, y1 + 20 + h1 - 12, s6);
-  const xb = 20 + 3 * (cw1 + 14); T('bosque de luna', xb, y1 + 14); const gb = forest(ctx, xb, y1 + 20, cw1 + 60, h1, s6, 4); ski(ctx, g0, xb + (cw1 + 60) / 2, gb + 2 * s6, s6);
-  const xs = xb + cw1 + 74; T('×1 · ×2 con Ramiro', xs, y1 + 14); ctx.fillStyle = '#cdc7bb'; ctx.fillRect(xs, y1 + 20, W - xs - 20, h1);
-  const bs = y1 + 20 + h1 - 20; ski(ctx, g0, xs + 40, bs, 1); paint(ctx, RAMIRO.grid, RAMIRO.pal, xs + 70, bs - 13, 1);
-  ski(ctx, g0, xs + 160, bs, 2); paint(ctx, RAMIRO.grid, RAMIRO.pal, xs + 215, bs - 26, 2);
-  T('×1', xs + 10, bs + 16, '12px system-ui'); T('×2', xs + 140, bs + 16, '12px system-ui');
-  /* tiras */
-  let y = y1 + 20 + h1 + 40; const cw = 50 * s4, ch = 70 * s4;
-  for (const k of ORDEN) { const A = SKI.ANIM[k]; T(NOMBRES[k], 20, y, 'bold 15px system-ui', '#2a2420');
-    A.forEach((o, i) => { const x = 20 + i * (cw + 8); ctx.fillStyle = i % 2 ? '#d3cdc2' : '#cdc7bb'; ctx.fillRect(x, y + 8, cw, ch);
-      ski(ctx, fr(k, i), x + cw / 2, y + 8 + ch - 8, s4); T(String(i + 1), x + 4, y + 22, '11px system-ui'); });
-    if (k === 'eter') { y += ch + 30; T('el brazo de cerca (×10)', 20, y, 'bold 13px system-ui');
-      A.forEach((o, i) => { const g = fr(k, i), z = 10, gx = 20 + i * (14 * z + 8), gy = y + 8;
-        ctx.fillStyle = '#cdc7bb'; ctx.fillRect(gx, gy, 14 * z, 14 * z);
-        const crop = g.slice(SKI.OY + 25, SKI.OY + 39).map(r => r.slice(SKI.OX + 26, SKI.OX + 40)); paint(ctx, crop, SKI.pal, gx, gy, z); T(String(i + 1), gx + 4, gy + 14, '11px system-ui', '#2a2420'); });
-      y += 14 * 10 - ch + 10; }
+  const img = document.getElementById('crudo'); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, 20 + cw1 + 14 + (cw1 - img.width * s6) / 2, y1 + 20 + h1 - 14 - img.height * s6, img.width * s6, img.height * s6);
+  ski(ctx, SKI.frame({ vista: 'frente' }), 20 + 2 * (cw1 + 14) + cw1 / 2, y1 + 20 + h1 - 14, s6);
+  let y = y1 + 20 + h1 + 44; const cw = 50 * s4, ch = 70 * s4;
+  for (const k of Object.keys(SKI.ANIM.frente)) { const A = SKI.ANIM.frente[k]; T(k + ' (' + A.length + ')', 20, y, 'bold 15px system-ui', '#2a2420');
+    A.forEach((_, i) => { const x = 20 + i * (cw + 8); ctx.fillStyle = i % 2 ? '#d3cdc2' : '#cdc7bb'; ctx.fillRect(x, y + 8, cw, ch); ski(ctx, cuadro('frente', k, i), x + cw / 2, y + 8 + ch - 10, s4); });
     y += ch + 40; }
-  /* expresiones */
-  T('expresiones (solo con los ojos de la máscara)', 20, y, 'bold 15px system-ui', '#2a2420');
-  SKI.OJOS.forEach((n, i) => { const g = SKI.frame({ ojos: n }), z = 8, crop = g.slice(SKI.OY + 1, SKI.OY + 22).map(r => r.slice(SKI.OX + 11, SKI.OX + 35)), x = 20 + i * (24 * z + 12);
-    ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y + 8, 24 * z, 21 * z); paint(ctx, crop, SKI.pal, x, y + 8, z); T(n, x + 4, y + 8 + 21 * z + 16, '12px system-ui'); });
-  window.__altoHoja = y + 8 + 21 * 8 + 30;
+  T('expresiones', 20, y, 'bold 15px system-ui', '#2a2420');
+  SKI.OJOS.forEach((e, i) => { const g = SKI.frame({ vista: 'frente', expr: e }), z = 8, crop = g.slice(PY - 60, PY - 39).map(r => r.slice(PX - 11, PX + 13)), x = 20 + i * (24 * z + 12);
+    ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y + 8, 24 * z, 21 * z); paint(ctx, crop, SKI.pal, x, y + 8, z); T(e, x + 4, y + 8 + 21 * z + 16, '12px system-ui'); });
+  window.__altoHoja = y + 21 * 8 + 40;
 }
 const Q = new URLSearchParams(location.search);
-function bucle(ts) { vista(ts / 1000); requestAnimationFrame(bucle); }
-window.addEventListener('load', () => { if (Q.has('hoja')) hoja(); else requestAnimationFrame(bucle); window.__ready = true; });
+window.addEventListener('load', () => {
+  if (Q.get('hoja') === 'lado') hojaLado(); else if (Q.get('hoja') === 'frente') hojaFrente(); else { botones(); requestAnimationFrame(bucle); }
+  window.__ready = true; });
 </script></body></html>
