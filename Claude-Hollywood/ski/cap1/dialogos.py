@@ -54,7 +54,7 @@ SCENES = [
  # resbala: el Escarchero resbala y SKI gana · artilleria: se acerca · obus: cae junto a SKI · blanco: fundido a blanco con zumbido · suelo
  ('SKNAD', 0.2, [P(3.4, 'corre'), P(2.2, 'clava'),
    S('¡Esto es una técnica!', 'grito', CASCO, k='tecnica', hold=.2, gap=.2), P(2.0, 'tropieza'),
-   S('¡Se llama caída controlada!', 'grito', CASCO, k='caida', hold=.2), P(3.2, 'duelo'), P(2.8, 'pierde'),
+   S('¡Se llama caída controlada!', 'grito', CASCO, k='caida', hold=.2), P(3.8, 'duelo'), P(3.2, 'pierde'),
    S('¡Le estoy cansando!', 'grito', CASCO, k='cansando', hold=.2), P(2.6, 'casco'), P(2.4, 'resbala'),
    S('...¡Ja! ¡Técnica!', 'grito', CASCO, k='ja', hold=.3), P(2.4, 'artilleria'), P(1.6, 'obus'), P(2.0, 'blanco'), P(3.0, 'suelo')]),
  # ============================== 4 · CONTABILIDAD ==============================

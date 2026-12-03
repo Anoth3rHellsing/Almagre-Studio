@@ -30,7 +30,7 @@ const GUE_SK = {
   TRI: { Z: 500, PARED: 640, ALTO: 150, CZ: -600, SKI: 0, PIM: 96, OGRO: -160, OGRO2: -214, BRANN: [470, 420], BRANN0: [980, 430],
     TR: [['trasgo3', -392, 530, 1], ['trasgo1', 232, 494, 1], ['trasgo2', 336, 540, 1], ['trasgo1', -520, 516, 1]],
     LOMA: [1300, 4200], CARRO: [1700, 4500] },
-  NAD: { Z: 800, X0: -620, PIEDRA: 180, ESCAR: 470, ESPADA: 40, OBUS: [140, 770], SUELO: 96, CARRO_Z: 1040 },
+  NAD: { Z: 800, ESPADA: 20, OBUS: [-50, 770], SUELO: 96, CARRO_Z: 1040 },
 };
 const gueTSK = (t, a, b) => clamp((t - a) / Math.max(1e-3, b - a));
 /* un instante de SON_SK[esc][k] (65_musica.js, de C; se declara después: solo se lee al dibujar) o el de reserva */
@@ -379,45 +379,194 @@ function scenePagaSK(t) { const S = SKPAG, Q = GUE_SK.TRI, EXP = gueSonSK('SKPAG
 /* =====================================================================
    3 · TIERRA DE NADIE (SKNAD)
    ===================================================================== */
-/* la carga: la velocidad de correr sin patinar (SKI.AVANCE) */
+/* la carga: la velocidad de correr sin patinar (SKI.AVANCE) y los cm que avanza cada cuadro de correr */
 const GUE_V_SK = () => SKI.AVANCE.tres4.correr * SKI.cell / SKI.ANIM_T.tres4.correr;
+const GUE_PASO_SK = () => SKI.AVANCE.tres4.correr * SKI.cell;
+/* el cuadro de un movimiento de una vez desde t0 (se queda en el último) y lo que desplaza al acabar (SKI.DESPLAZA, en cm, por dir) */
+function gueMovSK(t, t0, anim, vista = 'tres4') { const L = SKI.ANIM[vista][anim], dt = SKI.ANIM_T[vista][anim]; return clamp(Math.floor((t - t0) / dt), 0, L.length - 1); }
+const gueDurSK = (anim, vista = 'tres4') => SKI.ANIM[vista][anim].length * SKI.ANIM_T[vista][anim];
+const gueDespSK = (anim, dir = 1) => ((SKI.DESPLAZA && SKI.DESPLAZA.tres4 || {})[anim] || 0) * SKI.cell * dir;
+/* EL PARÓN (hit-stop): en cada golpe, la acción se queda quieta d segundos (la cámara, la nieve y el temblor siguen) */
+function gueParonSK(t, L) { for (const [a, d] of L) if (t >= a && t < a + d) return a; return t; }
+/* un recorrido a velocidad constante por una polilínea [[x, z], …] de t0 a t1 → { x, z, dir, d (cm recorridos) } */
+function guePoliSK(t, t0, t1, P) { let L = 0; const seg = []; for (let i = 0; i < P.length - 1; i++) { const d = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); seg.push(d); L += d; }
+  let d = L * clamp((t - t0) / (t1 - t0)), i = 0; const D = d; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; } const f = seg[i] ? clamp(d / seg[i]) : 0;
+  return { x: lerp(P[i][0], P[i + 1][0], f), z: lerp(P[i][1], P[i + 1][1], f), dir: P[i + 1][0] >= P[i][0] ? 1 : -1, d: D }; }
+
+/* LA COREOGRAFÍA (SKNAD). B = donde cae la espada (GUE_SK.NAD.ESPADA); todo lo demás sale de las marcas de 07_dialogos.js.
+   carga (correr) → TAJO que se clava en la nieve (¡CHAF!) → espadaAtascada (tirones: «¡Esto es una técnica!») → sale de golpe: TROPIEZO que acaba en un
+   tajo sin querer que corta la estaca de la alambrada (¡CLINC!) y la pose de «lo quería hacer» → un trasgo le arrolla: CAÍDA de bruces («caída
+   controlada») → se levanta → DUELO: estocada (el Escarchero se echa atrás) · zarpazo → ESQUIVA · el Escarchero salta → RUEDA por debajo (cambian de
+   lado) · zarpazo → PARADA (¡CLANG!) · CONTRA que rebota en el hielo (¡TONC!) · puñetazo → RECIBE (de culo, aturdido) y la espada sale volando por encima
+   del Escarchero y se clava (¡TCHUNK!) → huye a la derecha, da la vuelta («¡Le estoy cansando!»), el Escarchero derrapa → se tira a por la espada: el
+   casco salta (inserto: el guante lo caza) → de espaldas se lo encasqueta y se vuelve → el Escarchero carga, SKI suelta un TAJO HORIZONTAL demasiado
+   pronto, el Escarchero resbala y se desliza contra la hoja (¡CLONC!) → TAJO ARRIBA de victoria: «…¡Ja! ¡Técnica!» → la artillería → el obús */
+function gueNadTSK() { const S = SKNAD, B = GUE_SK.NAD.ESPADA, V = GUE_V_SK(), T = { B };
+  T.xs = B + 238; T.xC = T.xs - 30 - gueDespSK('tropiezo'); T.X0 = T.xC - V * (S.clava - S.corre);
+  T.golpeClava = S.clava + .27; T.atasca = S.clava + .36; T.suelta = S.tropieza; T.corte = S.tropieza + .3; T.empujon = S.tropieza + 1.0; T.alSuelo = T.empujon + .54;
+  T.levanta = S.caidaE - .2; T.llega = S.duelo - .3; T.planta = S.duelo + .2;
+  T.estocada = S.duelo + .32; T.zarpa1 = S.duelo + .86; T.esquiva = S.duelo + .9; T.salto = S.duelo + 1.42; T.rodar = S.duelo + 1.45; T.aterriza = T.salto + .4;
+  T.zarpa2 = S.duelo + 2.0; T.parada = S.duelo + 2.06; T.clang = T.parada + .12; T.contra = S.duelo + 2.5; T.tonc = T.contra + .08;
+  T.zarpa3 = S.pierde - .27; T.recibe = S.pierde - .16; T.culo = T.recibe + .28; T.pierde = S.pierde; T.vuelaFin = S.pierde + .85; T.huye = T.recibe + gueDurSK('recibe');
+  T.vuelta = S.cansando - .3; T.derrapa = S.cansando - .1;
+  T.zamb = S.casco + .05; T.salta = S.casco + .45; T.caza = S.casco + 1.15; T.puesto = S.casco + 1.75; T.gira = S.casco + 2.05;
+  T.carga = S.resbala; T.tajoH = S.resbala + .3; T.slip = S.resbala + .62; T.bonk = S.resbala + 1.15; T.tajoArriba = S.ja - .25;
+  T.obus = gueSonSK('SKNAD', 'obus', S.obus + .9);
+  /* los sitios: SKI tras el tropiezo (xs), tras la esquiva (x1), tras rodar (x2: ya a la derecha del Escarchero), tras recibir (x3) */
+  T.x1 = T.xs + gueDespSK('esquiva'); T.x2 = T.x1 + gueDespSK('rodar'); T.x3 = T.x2 + gueDespSK('recibe', -1);
+  T.e1 = T.xs + 115; T.e2 = T.xs - 75;
+  /* el recorrido de la huida (a velocidad constante): a la derecha, la vuelta por delante (hacia la cámara) y de vuelta a la espada */
+  T.huida = [[T.x3, 800], [B + 520, 800], [B + 585, 745], [B + 540, 680], [B + 420, 705], [B + 70, 792]];
+  /* los parones (hit-stop) y los golpes: [t, tipo, x, y, z, onomatopeya, fuerza] */
+  T.paron = [[T.golpeClava, .08], [T.corte, .07], [T.alSuelo, .05], [T.clang, .08], [T.tonc, .06], [T.recibe, .1], [T.vuelaFin, .04], [T.bonk, .12]];
+  T.golpes = [[T.golpeClava, 'nieve', T.xC + 30 + 44, 4, 796, '¡CHAF!', .35], [T.suelta, 'nieve', T.xC + 30 + 40, 4, 796, '¡PLOP!', .2], [T.corte, 'corte', T.xC + 30 + 106, 62, 792, '¡CLINC!', .3],
+    [T.empujon, 'golpe', T.xs - 14, 70, 794, '¡PUM!', .25], [T.alSuelo, 'nieve', T.xs + 40, 6, 796, '¡PLAF!', .35], [T.zarpa1 + .11, 'zarpa', T.e1 - 60, 80, 796, '¡ZAS!', 0],
+    [T.aterriza, 'nieve', T.e2, 4, 800, '', .3], [T.clang, 'metal', T.x2 - 56, 104, 794, '¡CLANG!', .45], [T.tonc, 'hielo', T.x2 - 62, 66, 794, '¡TONC!', .35],
+    [T.recibe, 'golpe', T.x2 - 6, 100, 794, '¡PAF!', .6], [T.culo, 'nieve', T.x2 + 10, 4, 796, '', .3], [T.vuelaFin, 'clavada', B, 10, 790, '¡TCHUNK!', .2],
+    [T.derrapa, 'nieve', B + 600, 4, 805, '', .15], [T.bonk, 'hielo', B + 58, 30, 796, '¡CLONC!', .8]];
+  return T; }
+let GUE_NADT_SK = null;
+const gueNadSK = () => GUE_NADT_SK || (GUE_NADT_SK = gueNadTSK());
 /* dónde está SKI y qué hace en cada instante de SKNAD (una sola función de t para todos los planos) */
-function gueSkiNadieSK(t) { const S = SKNAD, N = GUE_SK.NAD, V = GUE_V_SK(), xC = N.X0 + V * (S.clava - S.corre);
-  const SALTA = S.tropieza + .05, CAE = SALTA + .45, xT = xC + 110;
-  const T = { pierde: S.pierde + .2, vuelaFin: S.pierde + 1.05, huye: S.pierde + .55, zamb: S.casco + .05, salta: S.casco + .45, caza: S.casco + 1.15, puesto: S.casco + 1.75, gira: S.casco + 2.05,
-    slip: S.resbala + .55, bonk: S.resbala + 1.25, obus: gueSonSK('SKNAD', 'obus', S.obus + .9) };
+function gueSkiNadieSK(t) { const S = SKNAD, N = GUE_SK.NAD, T = gueNadSK(), B = T.B, V = GUE_V_SK(), a = gueParonSK(t, T.paron);
+  const M = (anim, t0) => ({ anim, i: gueMovSK(a, t0, anim) });
   let o;
-  if (t < S.clava) o = { x: N.X0 + V * Math.max(0, t - S.corre), anim: 'correr', t0: S.corre };
-  else if (t < S.clava + .36) o = { x: xC + 40 * gueTSK(t, S.clava, S.clava + .36), anim: 'tajo', i: Math.min(3, Math.floor((t - S.clava) / .09)), expr: 'alarma' };
-  else if (t < SALTA) { const tir = Math.sin((t - S.clava) * 15) > 0; o = { x: xC + 40 - (tir ? 5 : 0), anim: 'tajo', i: 3, expr: tir ? 'dolor' : 'alarma', tira: tir }; }
-  else if (t < CAE) o = { x: xC + 40 + 140 * gueTSK(t, SALTA, CAE), anim: 'correr', t0: SALTA, expr: 'alarma' };
-  else if (t < S.caidaE - .1) o = { x: xT + 70 + 50 * sm(gueTSK(t, CAE, CAE + .5)), anim: 'caida', i: Math.min(3, Math.floor((t - CAE) / .16)), expr: 'alarma' };
-  else if (t < S.duelo + .5) o = { x: xT + 120, anim: 'levantarse', i: Math.min(2, Math.floor((t - S.caidaE + .1) / .3)), expr: 'sarcasmo' };
-  else if (t < T.pierde - .25) { const e1 = S.duelo + 1.05, e2 = S.duelo + 2.15, par = t >= e1 && t < e1 + .35 || t >= e2 && t < e2 + .35; o = { x: xT + 120 - (par ? 8 : 0), anim: 'guardia', i: par ? 1 : 0, expr: par ? 'alarma' : 'sarcasmo' }; }
-  else if (t < T.pierde) o = { x: xT + 120, anim: 'tajo', i: Math.min(2, Math.floor((t - T.pierde + .25) / .09)), expr: 'alarma' };
-  else if (t < T.huye) o = { x: xT + 120 - 30 * gueTSK(t, T.pierde, T.huye), anim: 'golpe', i: Math.min(3, Math.floor((t - T.pierde) / .12)), sinEspada: true, expr: 'alarma' };
-  else if (t < T.zamb) { /* huye en círculo alrededor de la piedra: a la izquierda, por delante, y vuelve a por la espada */
-    const u = gueTSK(t, T.huye, T.zamb), ang = PI * 1.1 * u, cx = (xT + 90 + N.ESPADA) / 2, r = (xT + 90 - N.ESPADA) / 2;
-    o = { x: cx + r * Math.cos(ang), z: N.Z - 120 * Math.sin(ang), anim: 'correr', t0: T.huye, sinEspada: true, dir: -1, expr: 'alarma' }; }
-  else if (t < T.caza) o = { x: N.ESPADA + 60 - 50 * gueTSK(t, T.zamb, T.salta), anim: 'caida', i: Math.min(3, Math.floor((t - T.zamb) / .14)), dir: -1, sinEspada: t < T.salta, expr: 'alarma', sinCasco: t >= T.salta };
-  else if (t < T.gira) o = { x: N.ESPADA + 6, anim: 'reposo', vista: 'espalda', i: 0, sinCasco: t < T.puesto };
-  else if (t < S.resbala + 1.35) o = { x: N.ESPADA + 6, anim: t >= T.slip - .2 ? 'guardia' : 'reposo', i: 0, t0: S.A, expr: t >= T.slip ? 'alarma' : undefined };
-  else if (t < S.artilleria) o = { x: N.ESPADA + 6, anim: t < S.ja - .2 ? 'guardia' : 'tajo', i: 0, expr: 'sarcasmo' };
-  else if (t < T.obus) o = { x: N.ESPADA + 6, anim: 'reposo', t0: S.A, expr: 'alarma', dir: t > S.artilleria + .6 && t < S.obus ? -1 : 1 };
+  if (a < S.clava) o = { x: T.X0 + V * Math.max(0, a - S.corre), anim: 'correr', t0: S.corre };
+  else if (a < T.atasca) o = { x: T.xC + 30 * gueTSK(a, S.clava, T.atasca), anim: 'tajo', i: Math.min(3, Math.floor((a - S.clava) / .09)), expr: 'alarma' };
+  else if (a < T.suelta) o = { x: T.xC + 30, anim: 'espadaAtascada', i: Math.floor((a - T.atasca) / SKI.ANIM_T.tres4.espadaAtascada) % 4 };
+  else if (a < T.suelta + gueDurSK('tropiezo')) o = { x: T.xC + 30, ...M('tropiezo', T.suelta) };
+  else if (a < T.empujon) o = { x: T.xs, anim: 'tropiezo', i: a < T.suelta + .85 ? 5 : 6 };
+  else if (a < T.levanta) o = { x: T.xs, ...M('caida', T.empujon), expr: a < T.alSuelo + .3 ? 'alarma' : 'sarcasmo' };
+  else if (a < T.estocada) o = { x: T.xs, ...M('levantarse', T.levanta) };
+  else if (a < T.esquiva) o = { x: T.xs, ...M('estocada', T.estocada) };
+  else if (a < T.rodar) o = { x: T.xs, ...M('esquiva', T.esquiva) };
+  else if (a < T.rodar + gueDurSK('rodar')) o = { x: T.x1, ...M('rodar', T.rodar) };
+  else if (a < T.parada) o = { x: T.x2, anim: 'guardia', i: 0, dir: -1, expr: 'alarma' };
+  else if (a < T.contra) o = { x: T.x2, ...M('parada', T.parada), dir: -1 };
+  else if (a < T.recibe) o = { x: T.x2, ...M('contra', T.contra), dir: -1, expr: a >= T.tonc ? 'dolor' : undefined };
+  else if (a < T.huye) o = { x: T.x2, ...M('recibe', T.recibe), dir: -1, sinEspada: a >= T.pierde };
+  else if (a < T.zamb) { const R = guePoliSK(a, T.huye, T.zamb, T.huida); o = { x: R.x, z: R.z, anim: 'correr', i: Math.floor(R.d / GUE_PASO_SK()), sinEspada: true, dir: R.dir, expr: 'alarma' }; }
+  else if (a < T.caza) o = { x: B + 70 - 60 * sm(gueTSK(a, T.zamb, T.salta)), ...M('caida', T.zamb), dir: -1, sinEspada: a < T.salta, expr: 'alarma', sinCasco: a >= T.salta };
+  else if (a < T.gira) o = { x: B + 6, anim: 'reposo', vista: 'espalda', i: 0, sinCasco: a < T.puesto };
+  else if (a < T.tajoH) o = { x: B + 6, anim: 'guardia', i: a >= T.carga + .15 ? 1 : 0, expr: a >= T.carga ? 'alarma' : 'sarcasmo' };
+  else if (a < T.tajoArriba) { const i = gueMovSK(a, T.tajoH, 'tajoH'); o = { x: B + 6, anim: 'tajoH', i: a >= T.tajoH + .4 && a < T.bonk + .35 ? 5 : i, expr: a >= T.bonk ? 'sarcasmo' : 'alarma' }; }
+  else if (a < S.artilleria) o = { x: B + 6, anim: 'tajoArriba', i: Math.min(4, gueMovSK(a, T.tajoArriba, 'tajoArriba')), expr: 'sarcasmo' };
+  else if (a < T.obus) o = { x: B + 6, anim: 'reposo', t0: S.A, expr: 'alarma', dir: a > S.artilleria + .6 && a < S.obus ? -1 : 1 };
   else o = { x: N.SUELO, anim: 'caida', i: 3, expr: 'dolor' };
-  o.z = o.z ?? N.Z; o.T = T; o.xC = xC; o.xT = xT; o.SALTA = SALTA; o.CAE = CAE; return o; }
-/* el Escarchero: llega por la derecha, ataca dos veces, le quita la espada, persigue, carga, resbala, se desliza y se da con la hoja */
-function gueEscarSK(t, K) { const S = SKNAD, N = GUE_SK.NAD, T = K.T, xE = K.xT + 240;
-  if (t < S.duelo - .2 || t >= T.obus + .1) return null;
-  if (t < S.duelo + .6) return { x: lerp(xE + 400, xE, sm(gueTSK(t, S.duelo - .2, S.duelo + .6))), z: N.Z, anim: 'andar', t0: S.duelo, dir: -1 };
-  const e1 = S.duelo + .85, e2 = S.duelo + 1.95;
-  if (t < T.pierde - .1) return { x: xE, z: N.Z, anim: t >= e1 && t < e1 + .5 || t >= e2 && t < e2 + .5 ? 'atacar' : 'reposo', t0: t >= e2 ? e2 : e1, dir: -1 };
-  if (t < T.huye) return { x: xE, z: N.Z, anim: 'atacar', t0: T.pierde - .15, dir: -1 };
-  if (t < T.zamb) { const u = gueTSK(t, T.huye + .2, T.zamb); return { x: lerp(xE, K.xT + 60, u), z: N.Z, anim: 'andar', t0: T.huye, dir: -1 }; }
-  if (t < S.resbala) return { x: K.xT + 140, z: N.Z, anim: 'reposo', t0: S.A, dir: -1 };
-  if (t < T.slip) return { x: lerp(K.xT + 140, K.xT, gueTSK(t, S.resbala, T.slip)), z: N.Z, anim: 'correr', t0: S.resbala, dir: -1 };
-  const xs = lerp(K.xT, N.ESPADA + 70, sm(gueTSK(t, T.slip, T.bonk)));
-  return { x: xs, z: N.Z, anim: t < T.bonk + .1 ? 'resbalar' : t < T.bonk + .65 ? 'caer' : 'tendido', t0: t < T.bonk + .1 ? T.slip : t < T.bonk + .65 ? T.bonk + .1 : T.bonk + .65, dir: -1, ko: t >= T.bonk };
+  o.z = o.z ?? N.Z; o.T = T; o.a = a; return o; }
+/* el Escarchero: entra derrapando, se echa atrás ante la estocada, zarpazo, salta (y SKI rueda por debajo), zarpazo contra la parada, puñetazo; persigue,
+   derrapa en la vuelta, espera jadeando, carga, resbala, se desliza contra la hoja y queda tendido con sus estrellas */
+function gueEscarSK(t, K) { const S = SKNAD, N = GUE_SK.NAD, T = K.T, B = T.B, a = K.a, Z = N.Z;
+  if (a < T.llega || t >= T.obus + .1) return null;
+  if (a < T.planta) { const u = gueTSK(a, T.llega, T.planta); return { x: lerp(T.e1 + 420, T.e1, sm(u)), z: Z, anim: u < .7 ? 'andar' : 'resbalar', rapido: u < .7, t0: T.llega, dir: -1, rot: u > .7 ? .12 : 0 }; }
+  if (a < T.zarpa1) { const e = Math.max(0, Math.sin(clamp((a - T.estocada - .08) / .45) * PI)); return { x: T.e1 + 26 * e, z: Z, anim: 'reposo', t0: S.A, dir: -1, rot: .32 * e, expr: e > .2 ? 'sorpresa' : 'enfado' }; }
+  if (a < T.salto) return { x: lerp(T.e1, T.e1 - 22, gueTSK(a, T.zarpa1, T.zarpa1 + .2)), z: Z, anim: 'atacar', t0: T.zarpa1, dir: -1 };
+  if (a < T.aterriza) { const u = gueTSK(a, T.salto, T.aterriza); return { x: lerp(T.e1 - 22, T.e2, u), y: Math.sin(u * PI) * 70, z: Z, anim: 'atacar', i: 1, dir: -1, rot: -.25 + .5 * u }; }
+  if (a < T.zarpa2) return { x: T.e2, z: Z, anim: 'reposo', t0: S.A, dir: a >= T.aterriza + .12 ? 1 : -1, expr: 'enfado' };
+  if (a < T.zarpa3) return { x: T.e2, z: Z, anim: a < T.contra ? 'atacar' : 'reposo', t0: T.zarpa2, dir: 1, expr: a >= T.tonc ? 'enfado' : undefined, rot: a >= T.tonc && a < T.tonc + .3 ? -.06 : 0 };
+  if (a < T.huye + .2) return { x: T.e2, z: Z, anim: 'atacar', t0: T.zarpa3, dir: 1 };
+  if (a < T.derrapa) { const R = guePoliSK(a, T.huye + .2, T.derrapa, [[T.e2, Z], [B + 560, 810]]); return { x: R.x, z: Z, anim: 'andar', rapido: true, t0: T.huye, dir: 1 }; }
+  if (a < T.derrapa + .55) { const u = gueTSK(a, T.derrapa, T.derrapa + .55); return { x: B + 560 + 60 * Math.sin(u * PI / 2), z: Z + 10, anim: 'resbalar', t0: T.derrapa, dir: 1, rot: -.15 }; }
+  if (a < T.zamb + .5) return { x: lerp(B + 620, B + 330, sm(gueTSK(a, T.derrapa + .55, T.zamb + .5))), z: Z, anim: 'andar', rapido: true, t0: T.derrapa, dir: -1 };
+  if (a < T.carga) return { x: B + 330, z: Z, anim: 'reposo', t0: S.A, dir: -1, expr: 'enfado' };
+  if (a < T.slip) { const u = gueTSK(a, T.carga, T.slip); return { x: lerp(B + 330, B + 170, u * u), z: Z, anim: 'andar', rapido: true, t0: T.carga, dir: -1, rot: .14, expr: 'enfado' }; }
+  const xs = lerp(B + 170, B + 58, sm(gueTSK(a, T.slip, T.bonk)));
+  return { x: xs, z: Z, anim: a < T.bonk + .1 ? 'resbalar' : a < T.bonk + .65 ? 'caer' : 'tendido', t0: a < T.bonk + .1 ? T.slip : a < T.bonk + .65 ? T.bonk + .1 : T.bonk + .65, dir: -1, ko: a >= T.bonk };
+}
+/* LOS GOLPES CON PESO: el destello, una estrella de cómic fría (hielo y acero), la nieve que salta y la onomatopeya pegada al mundo */
+function gueOnoSK(s, t, t0, x, y, z, o = {}) { const a = t - t0, dur = o.dur ?? .7; if (!s || a < 0 || a > dur || z - CAM.z < 15) return; const p = toPx(PJ(x, -(y + a * 16), z)), u = PS(z) * U;
+  const px = Math.max(2, Math.min(Math.round(H / 60), Math.round(u * 2.1 * (o.k ?? 1) * (1 + .6 * Math.exp(-a * 12))))), w = s.length * 6 * px - px;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clamp((dur - a) / .16) * clamp(a / .03); ctx.translate(Math.round(p[0]), Math.round(p[1])); ctx.rotate(o.rot ?? -.1);
+  for (let pas = 0; pas < 2; pas++) for (let i = 0; i < s.length; i++) { if (s[i] === ' ') continue; const by = Math.round((hsh(i, Math.floor(t * 20)) - .5) * 1.4) * px * (a < .25 ? 1 : 0), xx = -w / 2 + i * 6 * px, yy = by - 7 * px;
+    if (!pas) for (const [dx, dy] of [[1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]]) pxText(ctx, s[i], xx + dx * px, yy + dy * px, px, '#0e1020'); else pxText(ctx, s[i], xx, yy, px, o.col ?? '#fff'); }
+  ctx.restore(); T0(); }
+const GUE_GOLPE_COL_SK = { nieve: '#e8f0ff', corte: '#ffe7a6', golpe: '#ffd25a', zarpa: '#bfe6ff', metal: '#ffe7a6', hielo: '#bfe6ff', clavada: '#e8f0ff' };
+function gueGolpeSK(t, G) { const [t0, tipo, x, y, z, txt, f] = G, a = t - t0; if (a < 0 || a > .9 || z - CAM.z < 15) return; const s = PS(z), p = PJ(x, -y, z), u = s;
+  ctx.save(); ctx.lineCap = 'round';
+  if (tipo === 'zarpa') { /* tres rayas de garra que cortan el aire */ const e = clamp(a / .18), al = clamp(1 - (a - .12) / .2);
+    for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(200,236,255,${al})`; ctx.lineWidth = Math.max(1.5 / U, 3 * u); ctx.beginPath(); const yy = p[1] + (i - 1) * 12 * u; ctx.moveTo(p[0] + 40 * u, yy - 20 * u); ctx.lineTo(p[0] + (40 - 90 * e) * u, yy + (-20 + 40 * e) * u); ctx.stroke(); } }
+  else if (tipo !== 'nieve' && tipo !== 'clavada') { /* la estrella (dura 1–2 cuadros más que el parón) y las rayas que salen */
+    if (a < .14) { const R = (9 + 15 * clamp(a / .05)) * u * (1 + .6 * f), n = 10; ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const an = i / (n * 2) * TAU + t0 * 5, r = (i % 2 ? .42 : 1) * R * (i % 2 ? 1 : .8 + .4 * hsh(i, t0)); ctx[i ? 'lineTo' : 'moveTo'](p[0] + Math.cos(an) * r, p[1] + Math.sin(an) * r); } ctx.closePath();
+      ctx.fillStyle = '#0e1020'; ctx.fill(); ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(.82, .82); ctx.translate(-p[0], -p[1]); ctx.fillStyle = tipo === 'golpe' ? '#ffd25a' : tipo === 'hielo' ? '#cdeeff' : '#fff6d6'; ctx.fill(); ctx.restore();
+      LGF(p[0], p[1], 70 * u * (1 + f), tipo === 'hielo' ? '190,230,255' : '255,236,190', .55 * (1 - a / .14)); }
+    const e = clamp(a / .28); if (e < 1) for (let i = 0; i < 9; i++) { const an = i / 9 * TAU + t0 * 3, r0 = (14 + e * 30) * u, r1 = r0 + (8 + 10 * hsh(i, t0)) * u * (1 - e * .5);
+      ctx.strokeStyle = `rgba(255,252,236,${1 - e})`; ctx.lineWidth = Math.max(1 / U, 2.2 * u); ctx.beginPath(); ctx.moveTo(p[0] + Math.cos(an) * r0, p[1] + Math.sin(an) * r0); ctx.lineTo(p[0] + Math.cos(an) * r1, p[1] + Math.sin(an) * r1); ctx.stroke(); } }
+  /* la nieve (o las esquirlas de hielo) que salta: parábolas sin estado, en píxeles del tamaño de los de SKI */
+  if (tipo === 'nieve' || tipo === 'clavada' || tipo === 'hielo' || tipo === 'corte' || tipo === 'golpe') { const n = tipo === 'nieve' ? 22 : 12, cell = Math.max(1, Math.round(SKI.cell * s * U * 1.3));
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < n; i++) { const an = -PI / 2 + (hsh(i, t0 * 7) - .5) * 2.4, v = (120 + 260 * hsh(i, t0 * 3)) * (.6 + f), tt = Math.min(a, .9);
+      const q = toPx(PJ(x + Math.cos(an) * v * tt * .6, -(y + Math.max(-y, -Math.sin(an) * v * tt - 490 * tt * tt)), z - 3)); if (a > .75) continue;
+      ctx.fillStyle = tipo === 'hielo' ? (i % 2 ? '#cdeeff' : '#8fc6ee') : tipo === 'corte' ? (i % 3 ? '#ffe7a6' : '#6b4a30') : (i % 4 ? '#eef3fb' : '#9aa6c4'); ctx.globalAlpha = clamp(1 - a / .75);
+      ctx.fillRect(Math.round(q[0] / cell) * cell, Math.round(q[1] / cell) * cell, cell, cell); } ctx.restore(); }
+  ctx.restore(); T0();
+  gueOnoSK(txt, t, t0 + .02, x, y + 34, z, { col: GUE_GOLPE_COL_SK[tipo], k: .9 + f * .6, rot: (hsh(t0, 2) - .5) * .4, dur: .5 + .3 * f }); }
+/* la estaca de la alambrada que corta sin querer: el aspa de madera con su alambre; tras el corte, la punta sale girando y el alambre salta */
+function gueEstacaSK(t, x, z, tc) { if (z - CAM.z < 20) return; const s = PS(z), lw = Math.max(1.5 / U, 6 * s), cort = t >= tc, h0 = 62;
+  const palo = (x0, y0, x1, y1) => { const a = PJ(x0, -y0, z), b = PJ(x1, -y1, z); ctx.strokeStyle = 'rgb(58,42,32)'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.strokeStyle = 'rgba(220,230,246,.7)'; ctx.lineWidth = lw * .35; ctx.beginPath(); ctx.moveTo(a[0], a[1] - lw * .3); ctx.lineTo(b[0], b[1] - lw * .3); ctx.stroke(); };
+  palo(x - 26, 0, x + 18, cort ? h0 : 118); palo(x + 26, 0, x - 18, cort ? h0 : 118);
+  /* el alambre: tenso hasta el corte; luego dos cabos que se recogen hacia los lados */
+  ctx.strokeStyle = 'rgba(34,34,44,.9)'; ctx.lineWidth = Math.max(.8 / U, 1.6 * s); const w = (xx, yy) => PJ(xx, -yy, z);
+  if (!cort) { ctx.beginPath(); ctx.moveTo(...w(x - 260, 90)); ctx.quadraticCurveTo(...w(x - 120, 82), ...w(x, 96)); ctx.quadraticCurveTo(...w(x + 120, 82), ...w(x + 260, 90)); ctx.stroke(); }
+  else { const e = 1 - Math.exp(-(t - tc) * 7); for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(...w(x + sg * 260, 90)); ctx.quadraticCurveTo(...w(x + sg * (200 - 40 * e), 70 - 30 * e), ...w(x + sg * (20 + 140 * e), 60 - 50 * e)); ctx.stroke(); } }
+  for (let k = -2; k <= 2; k++) { if (cort && Math.abs(k) < 1) continue; const q = w(x + k * 55, 88); ctx.fillStyle = 'rgba(34,34,44,.9)'; ctx.fillRect(q[0] - 2 * s, q[1] - 2 * s, 4 * s, 4 * s); }
+  /* la punta cortada, que sale girando */
+  if (cort && t < tc + 1.4) { const a = t - tc, px = x + 90 * a, py = 90 + 260 * a - 490 * a * a; if (py > -20) { const c = PJ(px, -Math.max(0, py), z); ctx.save(); ctx.translate(...c); ctx.rotate(a * 11);
+    ctx.strokeStyle = 'rgb(58,42,32)'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(-28 * s, 0); ctx.lineTo(28 * s, 0); ctx.moveTo(0, -24 * s); ctx.lineTo(0, 24 * s); ctx.stroke(); ctx.restore(); } }
+  T0(); }
+function sceneNadieSK(t) { const S = SKNAD, N = GUE_SK.NAD, K = gueSkiNadieSK(t), T = K.T, B = T.B, E = gueEscarSK(t, K), Z = N.Z;
+  /* la artillería: lejos al principio; con «artilleria» se acerca a SKI en cuatro golpes; el obús cae a su lado */
+  const X0 = T.X0, ex = [[S.corre + .4, X0 + 900, 3200], [S.corre + 1.6, X0 + 1900, 4200], [S.corre + 2.9, X0 + 300, 2600], [S.clava + 1.2, B + 1600, 4800], [S.duelo - 1.2, B - 900, 3600], [S.cansando, B + 2600, 5200],
+    [S.artilleria + .2, B + 1560, 3600], [S.artilleria + .9, B + 1060, 2500], [S.artilleria + 1.6, B + 660, 1700], [S.artilleria + 2.2, B + 380, 1200], [T.obus, N.OBUS[0], N.OBUS[1], 1.6]];
+  const EXPS = gueSonSK('SKNAD', 'explosiones', ex);
+  /* los planos: uno general de la carga para la escala y luego dentro, a la altura de la pelea */
+  const sx = tt => gueSkiNadieSK(tt).x, C = {
+    carga: (tt) => [lerp(X0 + 360, X0 + 760, gueTSK(tt, S.A, S.clava)), Z, 1.45, -110, 90, -500, -150],
+    corre: (tt) => [sx(tt) + 80, Z, 2.4, -80, 70, Z - 420, -70],
+    clava: [T.xC + 60, Z, 3.3, -80, 60, Z - 320, -70], tecnica: [T.xC + 44, Z, 5.4, -70, 40, Z - 220, -60],
+    tropieza: (tt) => [lerp(T.xC + 70, T.xs + 40, sm(gueTSK(tt, T.suelta, T.empujon + .4))), Z, 2.7, -80, 70, Z - 360, -70], suelo1: [T.xs + 30, Z, 4.2, -25, 150, Z - 260, -30],
+    duelo: [T.xs + 62, Z, 3.0, -85, 60, Z - 340, -80], rodar: [T.xs + 40, Z, 2.3, -85, 70, Z - 440, -80], parada: [T.x2 - 40, Z, 3.9, -92, 50, Z - 260, -88],
+    recibe: [T.x2 - 90, Z, 2.7, -100, 70, Z - 380, -95], huye: (tt) => { const k = gueSkiNadieSK(tt), e = gueEscarSK(tt, k); return [((k.x + (e ? e.x : k.x)) / 2) * .7 + (B + 330) * .3, Z, 2.0, -95, 80, Z - 480, -100]; },
+    zamb: [B + 40, Z, 2.8, -80, 80, Z - 330, -60], casco: { x: B + 20, y: -60, z: 500, zoom: 2.2, ty: -40 }, pone: [B + 30, Z, 3.0, -120, 40, Z - 500, -110],
+    resbala: [B + 150, Z, 2.5, -90, 80, Z - 420, -80], ja: [B + 24, Z, 4.0, -120, 30, Z - 300, -50], arti: [B + 230, Z, 1.05, -240, 80, -600, -150], obus: [B + 30, Z, 4.4, -130, 30, Z - 500, -120],
+    suelo: [N.SUELO + 30, Z, 4.6, -22, 150, Z - 420, -34] };
+  const P = guePlanoSK(t, [[S.A, 'carga', 1.0], [S.corre + 1.6, 'corre', 1.0], [S.clava - .25, 'clava', 1.04], [S.tecnica - .2, 'tecnica', 1.05], [T.suelta - .05, 'tropieza', 1.0],
+    [T.alSuelo - .15, 'suelo1', 1.04], [T.levanta + .3, 'duelo', 1.03], [T.salto - .08, 'rodar', 1.0], [T.parada - .1, 'parada', 1.04], [T.recibe - .06, 'recibe', 1.0],
+    [T.huye + .05, 'huye', 1.02], [S.casco - .1, 'zamb', 1.02], [T.salta - .05, 'casco', 1.08], [T.caza + .25, 'pone', 1.03],
+    [S.resbala - .05, 'resbala', 1.02], [T.tajoArriba - .1, 'ja', 1.05], [S.artilleria - .05, 'arti', 1.04], [S.obus - .1, 'obus', 1.1], [S.suelo - .3, 'suelo', 1.05]]);
+  /* el empujón de cámara en cada golpe fuerte (un 6 % que se suelta en una décima) y su temblor */
+  const cam = gueCamSK(t, P, C); let pu = 0; for (const G of T.golpes) { const a = t - G[0]; if (a >= 0 && a < .4 && G[6] >= .3) pu = Math.max(pu, G[6] * Math.exp(-a / .07)); }
+  camSet({ ...cam, zoom: cam.zoom * (1 + .07 * pu), ty: (cam.ty ?? 0) * (1 + .07 * pu) });
+  gueTiembleSK(t, EXPS.map(e => [e[0], e[1], e[2], e[3] || 1]).concat(T.golpes.filter(G => G[6] > 0).map(G => [G[0], G[6]])));
+  const enBlanco = t >= T.obus + .1 && t < S.suelo - .3;
+  if (P.n === 'casco') gueCascoAireSK(t, T);
+  else if (!enBlanco) gueMundoSK('nadie', t, { explosiones: t >= S.suelo - .3 ? EXPS.filter(e => e[0] < S.artilleria) : EXPS }, put_ => {
+    /* SKI (sin casco, del salto a cuando se lo encasqueta: 'suelto' = la capucha en sombra; de espaldas no se le ve nada) */
+    gueSkiSK(put_, t, K.x, K.z, { anim: K.anim, i: K.i, t0: K.t0, vista: K.vista, dir: K.dir, expr: K.expr, sinEspada: K.sinEspada, casco: K.sinCasco ? 'suelto' : true });
+    /* el casco que salta al tirarse y el que se encasqueta de espaldas */
+    if (K.a >= T.salta && K.a < T.caza) { const a = K.a - T.salta; gueCascoSueltoSK(put_, t, K.x - 10 - a * 40, 60 + a * 900 - 400 * a * a, K.z - 2, a * 9); }
+    if (K.a >= T.caza && K.a < T.puesto) { const u = sm(gueTSK(K.a, T.caza + .25, T.puesto)); gueCascoSueltoSK(put_, t, K.x - 4, lerp(240, 128, u), K.z - 2, (1 - u) * .8); }
+    /* la espada: vuela por encima del Escarchero (de la mano de SKI a B) y se clava; ahí espera hasta que la coge */
+    if (K.a >= T.pierde && K.a < T.vuelaFin) put_(Z - 4, () => { const u = gueTSK(K.a, T.pierde, T.vuelaFin), x = lerp(T.x2 - 30, B, u), y = 90 + Math.sin(u * PI) * 190 - u * 80;
+      gueSueltoSK(gueSprSK().espada, x, y, Z - 4, -u * 15 - .2, { ay: 12 }); });
+    if (K.a >= T.vuelaFin && K.a < T.salta) { if (typeof espadaSK === 'function') espadaSK(put_, t, B, Z - 4, { ang: .35, hunde: 6 }); else gueEspadaClavadaSK(put_, B, Z - 4, .3, 7); }
+    /* la estaca de la alambrada que corta sin querer (está ahí desde la carga) */
+    if (t < S.duelo + 1) { const xe = T.xC + 30 + 112; put_(Z - 2, () => gueEstacaSK(K.a, xe, Z - 2, T.corte)); }
+    /* el trasgo que le arrolla por detrás, rueda y sigue corriendo */
+    { const tz = Z - 8, t0 = T.empujon - .75, rod = K.a >= T.empujon && K.a < T.empujon + .6, x = K.a < T.empujon ? lerp(T.xs - 260, T.xs - 30, gueTSK(K.a, t0, T.empujon)) : rod ? T.xs - 30 + 230 * (K.a - T.empujon) : T.xs + 108 + 300 * (K.a - T.empujon - .6);
+      if (K.a > t0 && K.a < T.empujon + 1.6) gueMonSK(put_, t, 'trasgo2', x, tz, { anim: rod ? 'reposo' : 'correr', t0, noPos: true, rot: rod ? (K.a - T.empujon) * 11 : 0, expr: rod ? 'miedo' : 'enfado', y: rod ? Math.sin((K.a - T.empujon) / .6 * PI) * 30 : 0 }); }
+    /* la Compañía, que corre por delante y por detrás (y le adelanta mientras tira de la espada) */
+    if (t < S.duelo) for (const [id, dx, dz, d0, v] of [['trasgo1', 260, 340, .2, 1.05], ['ogro', 60, 300, 1.6, .9], ['trasgo3', 420, 150, 0, 1.05], ['pim', -200, 230, 2.4, .95], ['brann', 600, 700, .1, 1], ['trasgo1', -400, 120, 2.8, 1], ['trasgo3', -600, 380, 3.4, 1.05]]) {
+      const x = X0 + dx + GUE_V_SK() * v * Math.max(0, t - S.corre - d0); if (t > S.corre + d0 - .5) gueMonSK(put_, t, id, x, Z + dz, { anim: 'correr', t0: S.corre + d0, noPos: id !== 'pim' }); }
+    /* el Escarchero */
+    if (E) { gueMonSK(put_, t, 'escarchero', E.x, E.z, { anim: E.anim, t0: E.t0, i: E.i, dir: E.dir, y: E.y, rot: E.rot, expr: E.expr, rapido: E.rapido }); if (E.ko && typeof monstruoSK !== 'function') put_(E.z - 1, () => gueKoSK(t, E.x, 60, E.z)); }
+    /* los golpes (con el tiempo de verdad: el destello dura más que el parón) */
+    for (const G of T.golpes) if (t >= G[0] && t < G[0] + .9) put_(G[4] - 8, () => gueGolpeSK(t, G));
+    /* después del obús: la mancha en la nieve */
+    if (t >= S.suelo - .3) put_(Z + 2, () => gueManchaSK(N.SUELO + 10, Z + 2, gueTSK(t, S.suelo, S.suelo + 1.6)));
+  });
+  /* EL OBÚS: el silbido (C), el fogonazo, BLANCO (con el pitido de oídos de C) y la vuelta: oscura, desenfocada por la viñeta, que late */
+  if (t >= T.obus) { const fb = t < T.obus + .12 ? gueTSK(t, T.obus, T.obus + .12) : t < S.suelo ? 1 : 1 - sm(gueTSK(t, S.suelo, S.suelo + 1.8)); fadeTo('#fff', fb);
+    if (t >= S.suelo - .3) { tint('60,66,96', .25 * (1 - .5 * gueTSK(t, S.suelo, S.END)), 'multiply'); slowVig(1.2 - .5 * gueTSK(t, S.suelo, S.END)); slowVig(.4 + .3 * Math.sin((t - S.suelo) * 2.2)); } }
+  if (P.n === 'arti' || P.n === 'carga') POS.ski = 0;
 }
 /* las estrellitas del KO (sin gore): tres puntos que giran sobre la cabeza */
 function gueKoSK(t, x, h, z) { if (z - CAM.z < 20) return; const s = PS(z); for (let i = 0; i < 3; i++) { const a = t * 5 + i * TAU / 3, p = PJ(x + Math.cos(a) * 26, -h + Math.sin(a) * 6, z);
@@ -427,59 +576,6 @@ function gueManchaSK(x, z, u) { if (u <= 0 || z - CAM.z < 20) return; const cell
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const px = [[0, 0], [1, 0], [-1, 0], [0, 1], [2, 0], [1, 1], [-2, 1], [3, 1], [6, 0], [7, 0], [6, 1]];
   px.forEach(([i, j], n) => { if (n / px.length > u) return; ctx.fillStyle = n % 3 ? 'rgb(110,24,34)' : 'rgb(78,16,26)'; ctx.fillRect(Math.round(p[0] + i * cell), Math.round(p[1] + j * cell - cell), cell, cell); });
   ctx.restore(); T0(); }
-function sceneNadieSK(t) { const S = SKNAD, N = GUE_SK.NAD, K = gueSkiNadieSK(t), T = K.T, E = gueEscarSK(t, K);
-  /* la artillería: lejos al principio; con «artilleria» se acerca a SKI en cuatro golpes; el obús cae a su lado */
-  const X0 = N.X0, ex = [[S.corre + .4, X0 + 900, 3200], [S.corre + 1.6, X0 + 1900, 4200], [S.corre + 2.9, X0 + 300, 2600], [S.clava + 1.2, 1400, 4800], [S.duelo - 1.2, -900, 3600], [S.cansando, 2600, 5200],
-    [S.artilleria + .2, 1600, 3600], [S.artilleria + .9, 1100, 2500], [S.artilleria + 1.6, 700, 1700], [S.artilleria + 2.2, 420, 1200], [T.obus, N.OBUS[0], N.OBUS[1], 1.6]];
-  const EXPS = gueSonSK('SKNAD', 'explosiones', ex);
-  /* los planos */
-  const xs = K.x, C = {
-    carga: (tt) => [lerp(X0 + 360, X0 + 760, gueTSK(tt, S.A, S.clava)), N.Z, 1.45, -110, 90, -500, -150],
-    clava: [K.xC + 40, N.Z, 2.6, -90, 60, 200, -80], tropieza: (tt) => [lerp(K.xC + 60, K.xT + 140, sm(gueTSK(tt, S.tropieza, S.caida))), N.Z, 2.0, -80, 80, 100, -60],
-    caida: [K.xT + 110, N.Z, 3.6, -40, 140, 300, -40], duelo: [K.xT + 210, N.Z, 2.5, -90, 70, 200, -90], perdida: [K.xT + 60, N.Z, 1.75, -130, 60, 0, -120],
-    huye: [(K.xT + N.ESPADA) / 2 + 60, N.Z, 1.15, -100, 70, -300, -110], zamb: [N.ESPADA + 60, N.Z, 2.6, -80, 80, 150, -60],
-    casco: { x: N.ESPADA + 20, y: -60, z: 500, zoom: 2.2, ty: -40 }, pone: [N.ESPADA + 10, N.Z, 3.0, -120, 40, 300, -110], resbala: [N.ESPADA + 150, N.Z, 1.75, -90, 80, 0, -80],
-    ja: [N.ESPADA + 20, N.Z, 3.4, -120, 40, 150, -110], arti: [N.ESPADA + 380, N.Z, .95, -260, 80, -700, -160], obus: [N.ESPADA + 30, N.Z, 4.4, -130, 30, 300, -120],
-    suelo: [N.SUELO + 30, N.Z, 4.6, -22, 150, N.Z - 420, -34] };
-  const P = guePlanoSK(t, [[S.A, 'carga', 1.0], [S.clava - .3, 'clava', 1.05], [S.tropieza - .05, 'tropieza', 1.0], [S.caida - .1, 'caida', 1.04], [S.duelo - .05, 'duelo', 1.03],
-    [T.pierde - .3, 'perdida', 1.02], [S.cansando - .3, 'huye', 1.02], [S.casco - .1, 'zamb', 1.02], [T.salta - .05, 'casco', 1.08], [T.caza + .25, 'pone', 1.03],
-    [S.resbala - .05, 'resbala', 1.02], [S.ja - .2, 'ja', 1.05], [S.artilleria - .05, 'arti', 1.04], [S.obus - .1, 'obus', 1.1], [S.suelo - .3, 'suelo', 1.05]]);
-  camSet(gueCamSK(t, P, C)); gueTiembleSK(t, EXPS.map(e => [e[0], e[1], e[2], e[3] || 1]));
-  const enBlanco = t >= T.obus + .1 && t < S.suelo - .3;
-  if (P.n === 'casco') { /* EL CASCO EN EL AIRE: contra el cielo de noche, dando vueltas; la mano entra por abajo y lo caza */
-    gueCascoAireSK(t, T); }
-  else if (!enBlanco) gueMundoSK('nadie', t, { explosiones: t >= S.suelo - .3 ? EXPS.filter(e => e[0] < S.artilleria) : EXPS }, put_ => {
-    /* SKI */
-    /* sin casco (del salto a cuando se lo encasqueta): 'suelto' = la capucha en sombra; de espaldas no se le ve nada */
-    const skO = { anim: K.anim, i: K.i, t0: K.t0, vista: K.vista, dir: K.dir, expr: K.expr, sinEspada: K.sinEspada, casco: K.sinCasco ? 'suelto' : true, luz: K.luz };
-    gueSkiSK(put_, t, K.x, K.z, skO);
-    /* el casco que salta al tirarse (sube y sale por arriba) y el que se encasqueta de espaldas */
-    if (t >= T.salta && t < T.caza) { const a = t - T.salta; gueCascoSueltoSK(put_, t, K.x - 10 - a * 40, 60 + a * 900 - 400 * a * a, K.z - 2, a * 9); }
-    if (t >= T.caza && t < T.puesto) { const u = sm(gueTSK(t, T.caza + .25, T.puesto)); gueCascoSueltoSK(put_, t, K.x - 4, lerp(240, 128, u), K.z - 2, (1 - u) * .8); }
-    /* la espada: clavada en la nieve (el tirón), volando (la pierde) y clavada detrás; luego en su mano */
-    if (t >= T.pierde && t < T.vuelaFin) put_(N.Z - 4, () => { const u = gueTSK(t, T.pierde, T.vuelaFin), x = lerp(K.xT + 150, N.ESPADA, u), y = 120 + Math.sin(u * PI) * 160 - u * 120;
-      gueSueltoSK(gueSprSK().espada, x, y, N.Z - 4, u * 13 + .2, { ay: 12 }); });
-    if (t >= T.vuelaFin && t < T.salta) { if (typeof espadaSK === 'function') espadaSK(put_, t, N.ESPADA, N.Z - 4, { ang: -.35, hunde: 6 }); else gueEspadaClavadaSK(put_, N.ESPADA, N.Z - 4, -.3, 7); }
-    if (t >= S.clava + .2 && t < K.SALTA + .1) put_(N.Z - 1, () => { const p = PJ(K.xC + 40 + 72, 0, N.Z), s = PS(N.Z), a = (t - S.clava) % .3;
-      for (let i = 0; i < 6; i++) { const r = Math.max(1.5 / U, 4 * s); ctx.fillStyle = 'rgba(236,240,250,.9)'; ctx.fillRect(p[0] + (hsh(i, 1) - .5) * 40 * s, p[1] - a * 120 * s * hsh(i, 2), r, r); } T0(); });
-    /* el trasgo con el que tropieza: cruza por delante corriendo, rueda y sigue */
-    { const tz = N.Z - 70, t0 = K.SALTA - .5, u = gueTSK(t, t0, K.SALTA + 1.8), x = lerp(K.xC - 160, K.xT + 700, u), rod = t >= K.SALTA + .25 && t < K.SALTA + .9;
-      if (t > t0 && t < K.SALTA + 1.8) gueMonSK(put_, t, 'trasgo2', rod ? K.xT + 10 + (t - K.SALTA - .25) * 140 : x, tz, { anim: rod ? 'reposo' : 'correr', t0: rod ? K.SALTA + .25 : t0, noPos: true, rot: rod ? (t - K.SALTA - .25) * 10 : 0, expr: rod ? 'miedo' : 'enfado' }); }
-    /* la Compañía, que corre por delante y por detrás */
-    if (t < S.duelo + 1) for (const [id, dx, dz, d0] of [['trasgo1', 260, 340, .2], ['ogro', 160, 520, .4], ['trasgo3', 420, 150, 0], ['pim', 60, 260, .5], ['brann', 600, 700, .1], ['trasgo1', -200, 900, .6]]) {
-      const x = X0 + dx + GUE_V_SK() * 1.05 * Math.max(0, t - S.corre - d0); gueMonSK(put_, t, id, x, N.Z + dz, { anim: 'correr', t0: S.corre + d0, noPos: id !== 'pim' }); }
-    /* el Escarchero */
-    if (E) { gueMonSK(put_, t, 'escarchero', E.x, E.z, { anim: E.anim, t0: E.t0, dir: E.dir }); if (E.ko && typeof monstruoSK !== 'function') put_(E.z - 1, () => gueKoSK(t, E.x, 60, E.z)); }
-    if (t >= T.bonk && t < T.bonk + .25) put_(N.Z - 5, () => { const p = PJ(N.ESPADA + 60, -60, N.Z), s = PS(N.Z), u = (t - T.bonk) / .25; LGF(p[0], p[1], 120 * s, '255,250,220', .9 * (1 - u));
-      ctx.strokeStyle = `rgba(255,250,220,${1 - u})`; ctx.lineWidth = Math.max(1, 3 * s); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, r0 = 14 * s * (1 + u * 2), r1 = r0 + 18 * s; ctx.beginPath(); ctx.moveTo(p[0] + Math.cos(a) * r0, p[1] + Math.sin(a) * r0); ctx.lineTo(p[0] + Math.cos(a) * r1, p[1] + Math.sin(a) * r1); ctx.stroke(); } T0(); });
-    /* después del obús: la mancha en la nieve */
-    if (t >= S.suelo - .3) put_(N.Z + 2, () => gueManchaSK(N.SUELO + 10, N.Z + 2, gueTSK(t, S.suelo, S.suelo + 1.6)));
-  });
-  /* EL OBÚS: el silbido (C), el fogonazo, BLANCO (con el pitido de oídos de C) y la vuelta: oscura, desenfocada por la viñeta, que late */
-  if (t >= T.obus) { const fb = t < T.obus + .12 ? gueTSK(t, T.obus, T.obus + .12) : t < S.suelo ? 1 : 1 - sm(gueTSK(t, S.suelo, S.suelo + 1.8)); fadeTo('#fff', fb);
-    if (t >= S.suelo - .3) { tint('60,66,96', .25 * (1 - .5 * gueTSK(t, S.suelo, S.END)), 'multiply'); slowVig(1.2 - .5 * gueTSK(t, S.suelo, S.END)); slowVig(.4 + .3 * Math.sin((t - S.suelo) * 2.2)); } }
-  if (P.n === 'arti' || P.n === 'carga') POS.ski = 0;
-}
 /* el giro en dieciseisavos de vuelta (el lienzo de cada cuadro se guarda en caché por sus opciones: con el giro continuo, la caché no pararía de crecer) */
 const gueGiroSK = a => Math.round(a / (TAU / 16)) * (TAU / 16) % TAU;
 /* el casco suelto en el mundo: el de K (cascoSK) o el de respaldo */
@@ -544,7 +640,7 @@ function sceneContabilidadSK(t) { const S = SKCON, N = GUE_SK.NAD, xS = N.SUELO,
     pim: [pimR.x + 30, 1160, 3.4, -70, 40, 900, -60], solo: { x: xS + 80, y: -260, z: zS - 700, zoom: .5, ty: -10 } };
   const P = guePlanoSK(t, [[S.A, 'llega', 1.03], [S.mira - .3, 'brannC', 1.0], [m3 - .25, 'carro', 1.04], [m3 + .45, 'brannC', 1.03], [S.presupuesto - .15, 'ski', 1.05], [S.presupuesto + 3.0, 'dos', 1.03],
     [S.contabilidad - .2, 'brannC', 1.04], [S.conste - .2, 'dos', 1.02], [S.conste + 3.6, 'skiC', 1.05], [S.queconste - .2, 'brannC', 1.06], [S.apunta - .1, 'libreta', 1],
-    [S.se_van + 1.0, 'van', 1.02], [S.pim_mira - .15, 'pim', 1.05], [S.pim_mira + 2.0, 'solo', 1.0]]);
+    [Math.max(S.apunta + 2.3, S.se_van), 'van', 1.02], [S.pim_mira - .15, 'pim', 1.05], [S.pim_mira + 2.0, 'solo', 1.0]]);
   if (P.n === 'libreta') { gueLibretaSK(t, S.cuaderno + .3, S.apunta); POS.brann = 0; return; }
   camSet(gueCamSK(t, P, C)); const EX = [[S.A + 1.5, -2400, 6000], [S.cuaderno + .4, 2600, 7000], [S.conste + 2, -3000, 6500], [S.se_van + 1, 3400, 8000]];
   gueMundoSK('nadie', t, { explosiones: EX }, put_ => {
@@ -633,11 +729,17 @@ function gueOscuroSK(t, S) { const u = gueTSK(t, S.oscuro, S.END); ctx.save(); c
 LOAD_SK.push(['Cavando la trinchera…', () => { gueSprSK(); gueSkiCascoIdSK(); }]);
 /* LOS INSTANTES DE LAS ACCIONES DE ESTAS ESCENAS (para que el sonido los siga; C los puede leer con guarda o copiarlos a SON_SK):
    golpes de la espada, el tropiezo, el casco, el ¡clonc!, las explosiones que se ven… Todo sale de las marcas de 07_dialogos.js */
-function gueTiemposSK() { const N = gueSkiNadieSK(SKNAD.A), T = N.T, S = SKNAD;
+function gueTiemposSK() { const T = gueNadSK(), S = SKNAD, dA = SKI.ANIM_T.tres4.espadaAtascada;
   return { SKTRI: { bengala: gueSonSK('SKTRI', 'bengala', SKTRI.bengala + .05), arrodilla: SKTRI.discrecion - .2, ogroPaso: SKTRI.siE + .45 },
     SKPAG: { explota: gueSonSK('SKPAG', 'explota', SKPAG.explota + .1), carga: SKPAG.carga + .05 },
-    SKNAD: { clava: S.clava + .27, tirones: [0, 1, 2, 3, 4, 5, 6].map(k => +(S.clava + .36 + k * .42).toFixed(2)).filter(x => x < N.SALTA), suelta: N.SALTA, tropieza: N.CAE, alSuelo: N.CAE + .5,
-      paradas: [S.duelo + 1.05, S.duelo + 2.15], pierde: T.pierde, espadaClavada: T.vuelaFin, zambullida: T.zamb, cascoSalta: T.salta, cascoCazado: T.caza, cascoPuesto: T.puesto,
-      resbala: T.slip, clonc: T.bonk, obus: T.obus, blanco: T.obus + .1, vuelve: S.suelo },
+    /* SKNAD: los golpes llevan su tipo (nieve, corte, golpe, zarpa, metal, hielo, clavada) y su fuerza 0…1: golpes = [[t, tipo, fuerza], …]; los parones
+       (hit-stop) = [[t, d], …]; los movimientos de SKI con su arranque (estocada, esquiva, rodar, parada, contra, recibe, tajoH, tajoArriba) */
+    SKNAD: { clava: T.golpeClava, tirones: [0, 1, 2, 3, 4, 5, 6, 7].map(k => +(T.atasca + (2 + 4 * k) * dA).toFixed(2)).filter(x => x < T.suelta), suelta: T.suelta, corte: T.corte,
+      tropieza: T.empujon, alSuelo: T.alSuelo, paradas: [T.clang, T.tonc], pierde: T.pierde, espadaClavada: T.vuelaFin, zambullida: T.zamb, cascoSalta: T.salta, cascoCazado: T.caza,
+      cascoPuesto: T.puesto, resbala: T.slip, clonc: T.bonk, obus: T.obus, blanco: T.obus + .1, vuelve: S.suelo,
+      golpes: T.golpes.map(G => [+G[0].toFixed(2), G[1], G[6]]), parones: T.paron.map(([a, d]) => [+a.toFixed(2), d]),
+      escarchero: { llega: T.llega, zarpazos: [T.zarpa1 + .11, T.zarpa2 + .11, T.zarpa3 + .11], salto: T.salto, aterriza: T.aterriza, derrapa: T.derrapa, carga: T.carga },
+      movs: { tajo: S.clava, tropiezo: T.suelta, caida: T.empujon, levantarse: T.levanta, estocada: T.estocada, esquiva: T.esquiva, rodar: T.rodar, parada: T.parada, contra: T.contra,
+        recibe: T.recibe, huye: T.huye, vuelta: T.vuelta, tajoH: T.tajoH, tajoArriba: T.tajoArriba } },
     SKCON: { carroPara: SKCON.mira - .1, lapiz1: SKCON.cuaderno + .3, lapiz2: SKCON.apunta, seVan: SKCON.se_van + .2 },
     SKARR: { bengala: gueSonSK('SKARR', 'bengala', SKARR.bengala2 + .05), grieta: SKARR.grieta, cae: SKARR.cae } }; }

@@ -4,15 +4,15 @@
    ===================================================================== */
 const SKTRI = {"A": 0.0, "negro": 1.0, "rotulo": 3.6, "trinchera": 3.6, "recap": 8.2, "recapE": 12.29, "correcto": 12.69, "correctoE": 13.39, "durar": 13.79, "durarE": 16.16, "bengala": 16.56, "silencio": 17.76, "discrecion": 19.36, "discrecionE": 21.66, "ogro": 22.06, "casco": 23.66, "cascoE": 27.54, "higiene": 27.94, "higieneE": 28.99, "tuya": 29.39, "tuyaE": 31.2, "si": 31.6, "siE": 32.53, "END": 34.33};
 const SKPAG = {"A": 34.33, "brann": 34.73, "buenas": 36.33, "buenasE": 40.06, "hurra": 40.46, "hurraE": 41.16, "loma": 41.56, "lomaE": 46.71, "senala": 47.11, "ahi": 47.71, "ahiE": 48.42, "explota": 48.82, "malas": 51.02, "malasE": 53.33, "planb": 53.73, "planbE": 55.74, "corriendo": 56.14, "corriendoE": 59.18, "carga": 59.58, "END": 60.58};
-const SKNAD = {"A": 60.58, "corre": 60.78, "clava": 64.18, "tecnica": 66.38, "tecnicaE": 67.39, "tropieza": 67.59, "caida": 69.59, "caidaE": 70.82, "duelo": 71.22, "pierde": 74.42, "cansando": 77.22, "cansandoE": 78.16, "casco": 78.56, "resbala": 81.16, "ja": 83.56, "jaE": 84.81, "artilleria": 85.21, "obus": 87.61, "blanco": 89.21, "suelo": 91.21, "END": 94.21};
-const SKCON = {"A": 94.21, "carro": 94.51, "mira": 96.71, "cuaderno": 99.11, "presupuesto": 100.51, "presupuestoE": 106.14, "contabilidad": 106.54, "contabilidadE": 109.8, "conste": 110.2, "consteE": 117.98, "queconste": 118.38, "queconsteE": 119.43, "apunta": 119.83, "se_van": 122.23, "pim_mira": 124.63, "END": 127.43};
-const SKARR = {"A": 127.43, "arrastra": 127.73, "contratiempo": 131.73, "contratiempoE": 144.03, "bengala2": 144.43, "piernas": 147.43, "piernasE": 159.78, "grieta": 160.18, "cae": 162.58, "oscuro": 164.78, "END": 167.18};
-const SKRUI = {"A": 167.18, "cueva": 167.48, "huecos": 172.48, "pedestal": 176.48, "runas": 179.88, "skuggi": 182.28, "skuggiE": 183.88, "hola": 184.38, "holaE": 193.04, "muriendo": 193.44, "muriendoE": 195.84, "cita": 196.34, "citaE": 203.12, "arreglar": 203.52, "arreglarE": 205.82, "cobras": 206.32, "cobrasE": 209.24, "seanota1": 209.64, "seanota1E": 211.34, "precio": 211.84, "precioE": 215.05, "unico": 215.45, "unicoE": 218.35, "mira": 218.85, "total": 221.65, "totalE": 227.45, "quita": 227.85, "pone": 229.85, "END": 232.45};
-const SKETE = {"A": 232.45, "eter": 232.65, "levanta": 239.05, "manos": 241.45, "ja2": 243.65, "ja2E": 244.62, "salto": 245.02, "lavando": 245.82, "lavandoE": 246.98, "no1": 247.38, "no1E": 248.38, "nombre": 248.88, "nombreE": 251.28, "grimr": 251.68, "grimrE": 252.88, "skuggi2": 253.38, "skuggi2E": 255.72, "sombra": 256.12, "sombraE": 259.32, "taberna": 259.82, "tabernaE": 262.54, "aleja": 262.94, "alquiler": 263.74, "alquilerE": 266.03, "inventario1": 266.43, "inventario1E": 273.07, "que": 273.57, "queE": 274.1, "nada": 274.5, "nadaE": 275.8, "END": 277.1};
-const SKPIM = {"A": 277.1, "sale": 277.4, "ve": 281.0, "escarcheros": 283.6, "noproblema": 285.6, "noproblemaE": 289.6, "quieto": 290.0, "odio": 292.0, "odioE": 293.21, "respira": 293.61, "pelea": 294.61, "deuno": 297.01, "deunoE": 298.93, "brazo": 299.33, "dolido": 302.33, "dolidoE": 304.48, "gana": 304.88, "saca": 308.48, "porque": 310.48, "porqueE": 311.34, "alguien": 311.74, "alguienE": 313.74, "busca": 314.14, "corre": 314.94, "correE": 317.93, "pim_corre": 318.33, "inventario2": 319.73, "inventario2E": 323.63, "END": 324.73};
-const SKENG = {"A": 324.73, "loma": 325.03, "anos": 330.03, "anosE": 332.74, "rotulo_falso": 333.14, "no2": 336.34, "no2E": 337.14, "runas": 337.64, "circulo": 338.24, "disco": 339.04, "comoqueno": 339.44, "comoquenoE": 340.31, "cae": 340.71, "END": 342.11};
-const SKSAL = {"A": 342.11, "tunel": 342.11, "aterriza": 346.11, "almacen": 347.71, "brusca": 351.71, "hola2": 353.91, "hola2E": 354.88, "cabra": 355.28, "donde": 356.68, "dondeE": 358.17, "sala": 358.57, "salaE": 361.27, "frasco": 361.77, "brilla": 365.37, "setas": 366.97, "nonono": 368.57, "nononoE": 370.36, "cae2": 370.76, "END": 371.56};
-const SKFIN = {"A": 371.56, "piedra": 371.96, "eter2": 372.56, "eter2E": 375.46, "seanota2": 375.96, "seanota2E": 378.06, "creditos": 378.56, "END": 387.56};
+const SKNAD = {"A": 60.58, "corre": 60.78, "clava": 64.18, "tecnica": 66.38, "tecnicaE": 67.39, "tropieza": 67.59, "caida": 69.59, "caidaE": 70.82, "duelo": 71.22, "pierde": 75.02, "cansando": 78.22, "cansandoE": 79.16, "casco": 79.56, "resbala": 82.16, "ja": 84.56, "jaE": 85.81, "artilleria": 86.21, "obus": 88.61, "blanco": 90.21, "suelo": 92.21, "END": 95.21};
+const SKCON = {"A": 95.21, "carro": 95.51, "mira": 97.71, "cuaderno": 100.11, "presupuesto": 101.51, "presupuestoE": 107.14, "contabilidad": 107.54, "contabilidadE": 110.8, "conste": 111.2, "consteE": 118.98, "queconste": 119.38, "queconsteE": 120.43, "apunta": 120.83, "se_van": 123.23, "pim_mira": 125.63, "END": 128.43};
+const SKARR = {"A": 128.43, "arrastra": 128.73, "contratiempo": 132.73, "contratiempoE": 145.03, "bengala2": 145.43, "piernas": 148.43, "piernasE": 160.78, "grieta": 161.18, "cae": 163.58, "oscuro": 165.78, "END": 168.18};
+const SKRUI = {"A": 168.18, "cueva": 168.48, "huecos": 173.48, "pedestal": 177.48, "runas": 180.88, "skuggi": 183.28, "skuggiE": 184.88, "hola": 185.38, "holaE": 194.04, "muriendo": 194.44, "muriendoE": 196.84, "cita": 197.34, "citaE": 204.12, "arreglar": 204.52, "arreglarE": 206.82, "cobras": 207.32, "cobrasE": 210.24, "seanota1": 210.64, "seanota1E": 212.34, "precio": 212.84, "precioE": 216.05, "unico": 216.45, "unicoE": 219.35, "mira": 219.85, "total": 222.65, "totalE": 228.45, "quita": 228.85, "pone": 230.85, "END": 233.45};
+const SKETE = {"A": 233.45, "eter": 233.65, "levanta": 240.05, "manos": 242.45, "ja2": 244.65, "ja2E": 245.62, "salto": 246.02, "lavando": 246.82, "lavandoE": 247.98, "no1": 248.38, "no1E": 249.38, "nombre": 249.88, "nombreE": 252.28, "grimr": 252.68, "grimrE": 253.88, "skuggi2": 254.38, "skuggi2E": 256.72, "sombra": 257.12, "sombraE": 260.32, "taberna": 260.82, "tabernaE": 263.54, "aleja": 263.94, "alquiler": 264.74, "alquilerE": 267.03, "inventario1": 267.43, "inventario1E": 274.07, "que": 274.57, "queE": 275.1, "nada": 275.5, "nadaE": 276.8, "END": 278.1};
+const SKPIM = {"A": 278.1, "sale": 278.4, "ve": 282.0, "escarcheros": 284.6, "noproblema": 286.6, "noproblemaE": 290.6, "quieto": 291.0, "odio": 293.0, "odioE": 294.21, "respira": 294.61, "pelea": 295.61, "deuno": 298.01, "deunoE": 299.93, "brazo": 300.33, "dolido": 303.33, "dolidoE": 305.48, "gana": 305.88, "saca": 309.48, "porque": 311.48, "porqueE": 312.34, "alguien": 312.74, "alguienE": 314.74, "busca": 315.14, "corre": 315.94, "correE": 318.93, "pim_corre": 319.33, "inventario2": 320.73, "inventario2E": 324.63, "END": 325.73};
+const SKENG = {"A": 325.73, "loma": 326.03, "anos": 331.03, "anosE": 333.74, "rotulo_falso": 334.14, "no2": 337.34, "no2E": 338.14, "runas": 338.64, "circulo": 339.24, "disco": 340.04, "comoqueno": 340.44, "comoquenoE": 341.31, "cae": 341.71, "END": 343.11};
+const SKSAL = {"A": 343.11, "tunel": 343.11, "aterriza": 347.11, "almacen": 348.71, "brusca": 352.71, "hola2": 354.91, "hola2E": 355.88, "cabra": 356.28, "donde": 357.68, "dondeE": 359.17, "sala": 359.57, "salaE": 362.27, "frasco": 362.77, "brilla": 366.37, "setas": 367.97, "nonono": 369.57, "nononoE": 371.36, "cae2": 371.76, "END": 372.56};
+const SKFIN = {"A": 372.56, "piedra": 372.96, "eter2": 373.56, "eter2E": 376.46, "seanota2": 376.96, "seanota2E": 379.06, "creditos": 379.56, "END": 388.56};
 const DLG = [{"t": 8.2, "who": "ski", "mood": "normal", "txt": "Recapitulemos. Nos pagan por tiempo, no por resultados. ¿Correcto?", "face": {"casco": true}, "hold": 0.35},
   {"t": 12.69, "who": "pim", "mood": "pim", "txt": "Correcto.", "face": {}, "hold": 0.35},
   {"t": 13.79, "who": "ski", "mood": "normal", "txt": "Entonces la estrategia es clara: durar.", "face": {"casco": true}, "hold": 0.6},
@@ -30,51 +30,51 @@ const DLG = [{"t": 8.2, "who": "ski", "mood": "normal", "txt": "Recapitulemos. N
   {"t": 56.14, "who": "brann", "mood": "brann", "txt": "El plan B es el plan A, pero corriendo.", "face": {}, "hold": 0.6},
   {"t": 66.38, "who": "ski", "mood": "grito", "txt": "¡Esto es una técnica!", "face": {"casco": true}, "hold": 0.2},
   {"t": 69.59, "who": "ski", "mood": "grito", "txt": "¡Se llama caída controlada!", "face": {"casco": true}, "hold": 0.2},
-  {"t": 77.22, "who": "ski", "mood": "grito", "txt": "¡Le estoy cansando!", "face": {"casco": true}, "hold": 0.2},
-  {"t": 83.56, "who": "ski", "mood": "grito", "txt": "...¡Ja! ¡Técnica!", "face": {"casco": true}, "hold": 0.3},
-  {"t": 100.51, "who": "ski", "mood": "agotado", "txt": "...¿Me estás haciendo un presupuesto?", "face": {"casco": true}, "hold": 0.35},
-  {"t": 106.54, "who": "brann", "mood": "brann", "txt": "Nada personal, SKI. Es contabilidad.", "face": {}, "hold": 0.7},
-  {"t": 110.2, "who": "ski", "mood": "agotado", "txt": "Para que conste: me debes tres pagas y una disculpa.", "face": {"casco": true}, "hold": 0.35},
-  {"t": 118.38, "who": "brann", "mood": "brann", "txt": "Que conste.", "face": {}, "hold": 0.4},
-  {"t": 131.73, "who": "ski", "mood": "agotado", "txt": "Bien. Bien. Esto es un contratiempo. Los grandes héroes tienen contratiempos.", "face": {"casco": true}, "hold": 0.4},
-  {"t": 147.43, "who": "ski", "mood": "agotado", "txt": "...Los grandes héroes también tienen piernas que funcionan, pero no generalicemos.", "face": {"casco": true}, "hold": 0.5},
-  {"t": 182.28, "who": "grimr", "mood": "grimr", "txt": "Skuggi.", "face": {}, "hold": 0.9},
-  {"t": 184.38, "who": "ski", "mood": "agotado", "txt": "...Sí, hola. Perdone, ¿con quién hablo? ¿Y de dónde?", "face": {"casco": true}, "hold": 0.35},
-  {"t": 193.44, "who": "grimr", "mood": "grimr", "txt": "Te estás muriendo.", "face": {}, "hold": 0.6},
-  {"t": 196.34, "who": "ski", "mood": "agotado", "txt": "Eso es un poco directo para una primera cita.", "face": {"casco": true}, "hold": 0.35},
-  {"t": 203.52, "who": "grimr", "mood": "grimr", "txt": "Puedo arreglarlo.", "face": {}, "hold": 0.6},
-  {"t": 206.32, "who": "ski", "mood": "agotado", "txt": "...¿Cuánto cobras?", "face": {"casco": true}, "hold": 0.35},
-  {"t": 209.64, "who": "grimr", "mood": "grimr", "txt": "Se anota.", "face": {}, "hold": 0.8},
-  {"t": 211.84, "who": "ski", "mood": "agotado", "txt": "Eso no es un precio.", "face": {"casco": true}, "hold": 0.35},
-  {"t": 215.45, "who": "grimr", "mood": "grimr", "txt": "Es el único que hay.", "face": {}, "hold": 0.9},
-  {"t": 221.65, "who": "ski", "mood": "agotado", "txt": "Bueno. Total, peor no voy a estar.", "face": {"casco": true}, "hold": 0.5},
-  {"t": 243.65, "who": "ski", "mood": "bajito", "txt": "...Ja.", "face": {"expr": "risa"}, "hold": 0.6},
-  {"t": 245.82, "who": "ski", "mood": "normal", "txt": "¿Esto sale lavando?", "face": {"expr": "alarma"}, "hold": 0.3},
-  {"t": 247.38, "who": "grimr", "mood": "grimr", "txt": "No.", "face": {}, "hold": 0.7},
-  {"t": 248.88, "who": "ski", "mood": "normal", "txt": "¿Y tú tienes nombre, o te llamo «máscara»?", "face": {"expr": "sarcasmo"}, "hold": 0.35},
-  {"t": 251.68, "who": "grimr", "mood": "grimr", "txt": "Grímr.", "face": {}, "hold": 0.6},
-  {"t": 253.38, "who": "ski", "mood": "normal", "txt": "Encantado, Grímr. ¿Y lo de skuggi?", "face": {}, "hold": 0.35},
-  {"t": 256.12, "who": "grimr", "mood": "grimr", "txt": "Sombra. Es lo que eres.", "face": {}, "hold": 0.6},
-  {"t": 259.82, "who": "ski", "mood": "normal", "txt": "Mmm. SKI. Suena más a cartel de taberna.", "face": {"expr": "sarcasmo"}, "hold": 0.3},
-  {"t": 263.74, "who": "ski", "mood": "normal", "txt": "SKI, espadachín de alquiler. Sí.", "face": {"expr": "risa"}, "hold": 0.4},
-  {"t": 266.43, "who": "grimr", "mood": "grimr", "txt": "Costado derecho. Pierna izquierda, parcial. Se anota.", "face": {}, "hold": 0.6},
-  {"t": 273.57, "who": "ski", "mood": "normal", "txt": "¿Qué?", "face": {"expr": "alarma"}, "hold": 0.3},
-  {"t": 274.5, "who": "grimr", "mood": "grimr", "txt": "Nada.", "face": {}, "hold": 0.8},
-  {"t": 285.6, "who": "ski", "mood": "prisa", "txt": "No es mi problema. No me pagan. Me abandonaron. Tengo una cara nueva que estrenar...", "face": {"expr": "sarcasmo"}, "hold": 0.3},
-  {"t": 292.0, "who": "ski", "mood": "bajito", "txt": "...Odio esto.", "face": {"expr": "triste"}, "hold": 0.4},
-  {"t": 297.01, "who": "ski", "mood": "grito", "txt": "¡Vale! ¡Vale! ¡De uno en uno!", "face": {"expr": "alarma"}, "hold": 0.2},
-  {"t": 302.33, "who": "ski", "mood": "bajito", "txt": "...Eso debería haber dolido.", "face": {"expr": "alarma"}, "hold": 0.4},
-  {"t": 310.48, "who": "pim", "mood": "pim", "txt": "¿Por qué...?", "face": {}, "hold": 0.4},
-  {"t": 311.74, "who": "ski", "mood": "pensar", "txt": "Porque alguien tiene que...", "face": {}, "hold": 0.2},
-  {"t": 314.94, "who": "ski", "mood": "normal", "txt": "...no sé. Ya se me ocurrirá algo mejor. Corre.", "face": {"expr": "sarcasmo"}, "hold": 0.3},
-  {"t": 319.73, "who": "grimr", "mood": "grimr", "txt": "Antebrazo izquierdo. Se anota.", "face": {}, "hold": 0.6},
-  {"t": 330.03, "who": "ski", "mood": "normal", "txt": "Bueno. Parece que tengo trabajo para años.", "face": {}, "hold": 0.5},
-  {"t": 336.34, "who": "grimr", "mood": "grimr", "txt": "No.", "face": {}, "hold": 0.5},
-  {"t": 339.44, "who": "ski", "mood": "grito", "txt": "¡¿CÓMO QUE NO?!", "face": {"expr": "alarma"}, "hold": 0.3},
-  {"t": 353.91, "who": "ski", "mood": "normal", "txt": "...Hola.", "face": {}, "hold": 0.6},
-  {"t": 356.68, "who": "ski", "mood": "normal", "txt": "¿Dónde estamos, Grímr?", "face": {"expr": "alarma"}, "hold": 0.35},
-  {"t": 358.57, "who": "grimr", "mood": "grimr", "txt": "En la sala de espera.", "face": {}, "hold": 0.6},
-  {"t": 368.57, "who": "ski", "mood": "prisa", "txt": "Oh, no. No, no, no, no...", "face": {"expr": "alarma"}, "hold": 0.1},
-  {"t": 372.56, "who": "grimr", "mood": "grimr", "txt": "Éter: dos por ciento.", "face": {}, "hold": 0.8},
-  {"t": 375.96, "who": "grimr", "mood": "grimr", "txt": "Se anota.", "face": {}, "hold": 1.2}];
+  {"t": 78.22, "who": "ski", "mood": "grito", "txt": "¡Le estoy cansando!", "face": {"casco": true}, "hold": 0.2},
+  {"t": 84.56, "who": "ski", "mood": "grito", "txt": "...¡Ja! ¡Técnica!", "face": {"casco": true}, "hold": 0.3},
+  {"t": 101.51, "who": "ski", "mood": "agotado", "txt": "...¿Me estás haciendo un presupuesto?", "face": {"casco": true}, "hold": 0.35},
+  {"t": 107.54, "who": "brann", "mood": "brann", "txt": "Nada personal, SKI. Es contabilidad.", "face": {}, "hold": 0.7},
+  {"t": 111.2, "who": "ski", "mood": "agotado", "txt": "Para que conste: me debes tres pagas y una disculpa.", "face": {"casco": true}, "hold": 0.35},
+  {"t": 119.38, "who": "brann", "mood": "brann", "txt": "Que conste.", "face": {}, "hold": 0.4},
+  {"t": 132.73, "who": "ski", "mood": "agotado", "txt": "Bien. Bien. Esto es un contratiempo. Los grandes héroes tienen contratiempos.", "face": {"casco": true}, "hold": 0.4},
+  {"t": 148.43, "who": "ski", "mood": "agotado", "txt": "...Los grandes héroes también tienen piernas que funcionan, pero no generalicemos.", "face": {"casco": true}, "hold": 0.5},
+  {"t": 183.28, "who": "grimr", "mood": "grimr", "txt": "Skuggi.", "face": {}, "hold": 0.9},
+  {"t": 185.38, "who": "ski", "mood": "agotado", "txt": "...Sí, hola. Perdone, ¿con quién hablo? ¿Y de dónde?", "face": {"casco": true}, "hold": 0.35},
+  {"t": 194.44, "who": "grimr", "mood": "grimr", "txt": "Te estás muriendo.", "face": {}, "hold": 0.6},
+  {"t": 197.34, "who": "ski", "mood": "agotado", "txt": "Eso es un poco directo para una primera cita.", "face": {"casco": true}, "hold": 0.35},
+  {"t": 204.52, "who": "grimr", "mood": "grimr", "txt": "Puedo arreglarlo.", "face": {}, "hold": 0.6},
+  {"t": 207.32, "who": "ski", "mood": "agotado", "txt": "...¿Cuánto cobras?", "face": {"casco": true}, "hold": 0.35},
+  {"t": 210.64, "who": "grimr", "mood": "grimr", "txt": "Se anota.", "face": {}, "hold": 0.8},
+  {"t": 212.84, "who": "ski", "mood": "agotado", "txt": "Eso no es un precio.", "face": {"casco": true}, "hold": 0.35},
+  {"t": 216.45, "who": "grimr", "mood": "grimr", "txt": "Es el único que hay.", "face": {}, "hold": 0.9},
+  {"t": 222.65, "who": "ski", "mood": "agotado", "txt": "Bueno. Total, peor no voy a estar.", "face": {"casco": true}, "hold": 0.5},
+  {"t": 244.65, "who": "ski", "mood": "bajito", "txt": "...Ja.", "face": {"expr": "risa"}, "hold": 0.6},
+  {"t": 246.82, "who": "ski", "mood": "normal", "txt": "¿Esto sale lavando?", "face": {"expr": "alarma"}, "hold": 0.3},
+  {"t": 248.38, "who": "grimr", "mood": "grimr", "txt": "No.", "face": {}, "hold": 0.7},
+  {"t": 249.88, "who": "ski", "mood": "normal", "txt": "¿Y tú tienes nombre, o te llamo «máscara»?", "face": {"expr": "sarcasmo"}, "hold": 0.35},
+  {"t": 252.68, "who": "grimr", "mood": "grimr", "txt": "Grímr.", "face": {}, "hold": 0.6},
+  {"t": 254.38, "who": "ski", "mood": "normal", "txt": "Encantado, Grímr. ¿Y lo de skuggi?", "face": {}, "hold": 0.35},
+  {"t": 257.12, "who": "grimr", "mood": "grimr", "txt": "Sombra. Es lo que eres.", "face": {}, "hold": 0.6},
+  {"t": 260.82, "who": "ski", "mood": "normal", "txt": "Mmm. SKI. Suena más a cartel de taberna.", "face": {"expr": "sarcasmo"}, "hold": 0.3},
+  {"t": 264.74, "who": "ski", "mood": "normal", "txt": "SKI, espadachín de alquiler. Sí.", "face": {"expr": "risa"}, "hold": 0.4},
+  {"t": 267.43, "who": "grimr", "mood": "grimr", "txt": "Costado derecho. Pierna izquierda, parcial. Se anota.", "face": {}, "hold": 0.6},
+  {"t": 274.57, "who": "ski", "mood": "normal", "txt": "¿Qué?", "face": {"expr": "alarma"}, "hold": 0.3},
+  {"t": 275.5, "who": "grimr", "mood": "grimr", "txt": "Nada.", "face": {}, "hold": 0.8},
+  {"t": 286.6, "who": "ski", "mood": "prisa", "txt": "No es mi problema. No me pagan. Me abandonaron. Tengo una cara nueva que estrenar...", "face": {"expr": "sarcasmo"}, "hold": 0.3},
+  {"t": 293.0, "who": "ski", "mood": "bajito", "txt": "...Odio esto.", "face": {"expr": "triste"}, "hold": 0.4},
+  {"t": 298.01, "who": "ski", "mood": "grito", "txt": "¡Vale! ¡Vale! ¡De uno en uno!", "face": {"expr": "alarma"}, "hold": 0.2},
+  {"t": 303.33, "who": "ski", "mood": "bajito", "txt": "...Eso debería haber dolido.", "face": {"expr": "alarma"}, "hold": 0.4},
+  {"t": 311.48, "who": "pim", "mood": "pim", "txt": "¿Por qué...?", "face": {}, "hold": 0.4},
+  {"t": 312.74, "who": "ski", "mood": "pensar", "txt": "Porque alguien tiene que...", "face": {}, "hold": 0.2},
+  {"t": 315.94, "who": "ski", "mood": "normal", "txt": "...no sé. Ya se me ocurrirá algo mejor. Corre.", "face": {"expr": "sarcasmo"}, "hold": 0.3},
+  {"t": 320.73, "who": "grimr", "mood": "grimr", "txt": "Antebrazo izquierdo. Se anota.", "face": {}, "hold": 0.6},
+  {"t": 331.03, "who": "ski", "mood": "normal", "txt": "Bueno. Parece que tengo trabajo para años.", "face": {}, "hold": 0.5},
+  {"t": 337.34, "who": "grimr", "mood": "grimr", "txt": "No.", "face": {}, "hold": 0.5},
+  {"t": 340.44, "who": "ski", "mood": "grito", "txt": "¡¿CÓMO QUE NO?!", "face": {"expr": "alarma"}, "hold": 0.3},
+  {"t": 354.91, "who": "ski", "mood": "normal", "txt": "...Hola.", "face": {}, "hold": 0.6},
+  {"t": 357.68, "who": "ski", "mood": "normal", "txt": "¿Dónde estamos, Grímr?", "face": {"expr": "alarma"}, "hold": 0.35},
+  {"t": 359.57, "who": "grimr", "mood": "grimr", "txt": "En la sala de espera.", "face": {}, "hold": 0.6},
+  {"t": 369.57, "who": "ski", "mood": "prisa", "txt": "Oh, no. No, no, no, no...", "face": {"expr": "alarma"}, "hold": 0.1},
+  {"t": 373.56, "who": "grimr", "mood": "grimr", "txt": "Éter: dos por ciento.", "face": {}, "hold": 0.8},
+  {"t": 376.96, "who": "grimr", "mood": "grimr", "txt": "Se anota.", "face": {}, "hold": 1.2}];
 const LABELS = [{"t0": 3.8, "t1": 8.0, "big": "HVÍTMARK", "small": "AÑO TRES DE LA GUERRA DE LAS CHIMENEAS", "col": "#e8eef8"}];
