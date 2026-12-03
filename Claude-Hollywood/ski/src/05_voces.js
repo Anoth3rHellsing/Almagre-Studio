@@ -14,4 +14,7 @@ Object.assign(MOODS, Object.fromEntries(Object.entries({
   abuela: { cps: 14, every: 2, pitch: 1.18, wave: 'triangle', vol: .045, dur: .07, glide: .96 },   // la Seta Mayor
   pedante: { cps: 20, every: 2, pitch: 1.06, wave: 'pulse', vol: .04, dur: .04 },                // Pliego: seco, pulcro
   viejo: { cps: 12, every: 2, pitch: .6, wave: 'sawtooth', vol: .045, dur: .09 },                // el Hongo
+  feriante: { cps: 28, every: 2, pitch: 1.32, wave: 'square', vol: .035, dur: .035, glide: 1.06 },   // Tenazas: rápido y chillón, de mercadillo
+  seco: { cps: 18, every: 2, pitch: .9, wave: 'pulse', vol: .042, dur: .05 },                     // la Patrona: medio, plano, sin subidas
+  aguijon: { cps: 9, every: 3, pitch: .5, wave: 'triangle', vol: .055, dur: .12 },               // Aguijón: muy grave y corto, dos o tres bleeps por frase
 }).filter(([k]) => !MOODS[k])));
