@@ -49,6 +49,21 @@ const decSprSK = (c, cmpx, ax = .5) => ({ c, g: c.getContext('2d'), box: [-c.wid
 function decNitSK(f, on = true) { ctx.save(); ctx.imageSmoothingEnabled = !on; f(); ctx.restore(); }
 /* un sprite de pie, nítido */
 function decBillSK(S, x, y, z, o = {}) { if (z - CAM.z < 12) return; ctx.save(); ctx.imageSmoothingEnabled = false; bill(S, x, y, z, o); ctx.restore(); }
+/* un suelo (plano horizontal y, de x0 a x1 y de z0 a z1) por filas de pantalla: en un plano así cada fila tiene una sola z, así que basta un
+   drawImage por banda de 2 px (una fila de la textura estirada a lo ancho), sin recortes ni transformaciones. Mismo mapeo que hplane
+   (u a lo largo de x; v desde el fondo, z1, arriba de la imagen). Exacto y unas cinco veces más barato en CPU. o.a: alfa */
+function decSueloSK(T, x0, x1, z0, z1, y, o = {}) {
+  const dy = y - CAM.y; if (Math.abs(dy) < .5) return; const zn = Math.max(z0, CAM.z + 12); if (zn >= z1) return;
+  const K = FOC * CAM.zoom, Yf = CAM.ty + dy * K / (z1 - CAM.z), Yn = CAM.ty + dy * K / (zn - CAM.z), lo = Math.max(Math.min(Yf, Yn), -502), hi = Math.min(Math.max(Yf, Yn), 502); if (hi <= lo) return;
+  const iw = T.c.width, ih = T.c.height, bh = 2 / U, zOf = Y => CAM.z + dy * K / (Y - CAM.ty), L = z1 - z0, XL = -SW / 2 - 2, XR = SW / 2 + 2;
+  ctx.save(); if (o.a !== undefined) ctx.globalAlpha = o.a;
+  for (let Y = lo; Y < hi; Y += bh) { const Y2 = Math.min(hi, Y + bh), zA = clamp(zOf(Y), zn, z1), zB = clamp(zOf(Y2), zn, z1), zm = (zA + zB) / 2, s = K / (zm - CAM.z);
+    const xa = CAM.tx + (x0 - CAM.x) * s, xb = CAM.tx + (x1 - CAM.x) * s, X0 = Math.max(xa, XL), X1 = Math.min(xb, XR); if (X1 <= X0) continue;
+    const u0 = (CAM.x + (X0 - CAM.tx) / s - x0) / (x1 - x0), u1 = (CAM.x + (X1 - CAM.tx) / s - x0) / (x1 - x0), vA = (z1 - Math.max(zA, zB)) / L * ih, vB = (z1 - Math.min(zA, zB)) / L * ih;
+    const sh = Math.max(.5, vB - vA), sw = Math.max(.5, (u1 - u0) * iw); ctx.imageSmoothingEnabled = sh > (Y2 - Y) * U * 1.5 || sw > (X1 - X0) * U * 1.5;
+    ctx.drawImage(T.c, Math.max(0, u0 * iw), Math.min(ih - .5, vA), Math.min(sw, iw - u0 * iw), Math.min(sh, ih - vA), X0, Y, X1 - X0, Y2 - Y + .5 / U); }
+  ctx.restore();
+}
 /* un polígono 3D relleno */
 function decPolySK(pts, col) { const P = poly3(pts); if (P) { ctx.fillStyle = col; ctx.fill(P); } return P; }
 /* el horizonte en px de pantalla y un punto del mundo en px */
@@ -447,9 +462,9 @@ function trincheraSK(put_, t, o = {}) {
   if (L) { const p = toPx(PJ(L.x, L.y, L.z)), R_ = H * 1.3; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R_);
     g.addColorStop(0, `rgba(210,222,255,${.55 * Math.min(1, Lk)})`); g.addColorStop(.25, `rgba(150,170,230,${.3 * Math.min(1, Lk)})`); g.addColorStop(1, 'rgba(120,140,210,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   /* el campo de fuera, solo si la cámara asoma por encima del parapeto */
-  if (CAM.y < Q.CAMPO - 10) { const C = D_.campo; hplane(C, C.x0, C.x1, C.z0, C.z1, Q.CAMPO); if (L) decCharcoSK(L.x, Q.CAMPO, L.z, 2600, [200, 214, 255], .35 * Lk); }
+  if (CAM.y < Q.CAMPO - 10) { const C = D_.campo; decSueloSK(C, C.x0, C.x1, C.z0, C.z1, Q.CAMPO); if (L) decCharcoSK(L.x, Q.CAMPO, L.z, 2600, [200, 214, 255], .35 * Lk); }
   /* el suelo de la trinchera (nítido) */
-  decNitSK(() => hplane(D_.suelo, Q.X0, Q.X1, Q.Z0, ZM, 0));
+  decSueloSK(D_.suelo, Q.X0, Q.X1, Q.Z0, ZM, 0);
   /* lo que pinta la luz en el suelo: charcos de los faroles y del brasero; la bengala por encima del parapeto y las sombras */
   Q.FAROLES.forEach((x, i) => { const k = far(i) * parpadeo(t, i + 3, 'vela'); decCharcoSK(x, 0, 560, 230, [255, 170, 80], .3 * k); });
   if (o.brasero !== false) decCharcoSK(Q.BRASERO[0], 0, Q.BRASERO[1], 340, [255, 150, 60], .3 * (.9 + .1 * Math.sin(t * 13)));
@@ -610,8 +625,8 @@ function tierraNadieSK(put_, t, o = {}) {
   if (L) { const p = toPx(PJ(L.x, L.y, L.z)), R_ = H * 1.4; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R_); g.addColorStop(0, `rgba(210,222,255,${.5 * Math.min(1, Lk)})`); g.addColorStop(.3, `rgba(150,170,230,${.22 * Math.min(1, Lk)})`); g.addColorStop(1, 'rgba(120,140,210,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   /* el suelo: lejos (suave) y cerca (nítido); al alba se funde con su versión rosada */
   const lj = Dn.lej, cc = Dn.cerc;
-  hplane(Dn.lejos, lj[0], lj[1], lj[2], lj[3], 0); if (al > 0) hplane(Dn.lejosA, lj[0], lj[1], lj[2], lj[3], 0, { a: al });
-  decNitSK(() => { hplane(Dn.cerca, cc[0], cc[1], cc[2], cc[3], 0); if (al > 0) hplane(Dn.cercaA, cc[0], cc[1], cc[2], cc[3], 0, { a: al }); });
+  if (al < 1) decSueloSK(Dn.lejos, lj[0], lj[1], lj[2], lj[3], 0); if (al > 0) decSueloSK(Dn.lejosA, lj[0], lj[1], lj[2], lj[3], 0, { a: al < 1 ? al : undefined });
+  if (al < 1) decSueloSK(Dn.cerca, cc[0], cc[1], cc[2], cc[3], 0); if (al > 0) decSueloSK(Dn.cercaA, cc[0], cc[1], cc[2], cc[3], 0, { a: al < 1 ? al : undefined });
   /* las manchas quemadas de las explosiones, la luz de la bengala en el suelo y sus sombras */
   for (const e of EX) decQuemadoSK(t, e);
   if (L) { decCharcoSK(L.x, 0, L.z, 2400, [190, 206, 255], .55 * Math.min(1, Lk));
@@ -802,7 +817,7 @@ function ruinasSK(put_, t, o = {}) {
   /* la negrura de arriba y un brillo azul muy hondo al fondo */
   fill('rgb(3,5,10)'); { const p = toPx(PJ(Q.AX, -300, Q.Z1)), rg = H * .9; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rg); g.addColorStop(0, 'rgba(40,90,150,.45)'); g.addColorStop(1, 'rgba(40,90,150,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   /* el suelo y las paredes */
-  decNitSK(() => hplane(R.suelo, Q.X0, Q.X1, Q.Z0, Q.Z1, 0));
+  decSueloSK(R.suelo, Q.X0, Q.X1, Q.Z0, Q.Z1, 0);
   put_(Q.Z1 + 1, () => { vplane(R.muroF, [Q.X0, Q.Z1], [Q.X1, Q.Z1], -1770, 0); const p = toPx(PJ(Q.AX, -500, Q.Z1)), rg = H * .8; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rg); g.addColorStop(0, 'rgba(60,130,200,.55)'); g.addColorStop(.4, 'rgba(40,90,160,.2)'); g.addColorStop(1, 'rgba(40,90,160,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); });
   put_(Q.Z1, () => { vplane(R.muroL, [Q.X0, Q.Z0], [Q.X0, Q.Z1], -1770, 0, { strips: true, n: 30 }); vplane(R.muroL, [Q.X1, Q.Z1], [Q.X1, Q.Z0], -1770, 0, { strips: true, n: 30 }); });
   /* el muro de los Huecos (dos tramos con su cara y su canto) y los nichos con sus estatuas */
@@ -960,7 +975,7 @@ function lomaSK(put_, t, o = {}) {
   const F0 = { hr: 150 / 400, span: 3.2, cx: .5, dist: 200000 }, Fp = (() => { const k = FOC * Math.pow(CAM.zoom, .5) * 3.2 / 1280, hx = CAM.tx - CAM.x * FOC * CAM.zoom / 200000, hy = CAM.ty; return { map: (px, py) => toPx([hx + (px - 640) * k, hy + (py - 150) * k]), k: k * U }; })();
   const sp = decSolSK(t, Fp, am); const F = decFondoSK(D_.valle, { ...F0, relleno: 'rgb(150,120,150)' }); decValleVivoSK(t, F);
   /* la cima */
-  decNitSK(() => hplane(D_.suelo, Q.X0, Q.X1, Q.Z0, Q.ZB, 0));
+  decSueloSK(D_.suelo, Q.X0, Q.X1, Q.Z0, Q.ZB, 0);
   /* sombras largas hacia la cámara (el sol bajo, de frente) */
   const tanE = lerp(.08, .3, am), sx = (640 - 640) * 0, act = o.actores || [];
   decSombrasDirSK([...act.map(a => [a[0], a[1], a[2] ?? 140, a[3] ?? 40]), [Q.ARBOL[0], Q.ARBOL[1], 300, 20], ...Q.ROCAS.map(([x, z, h]) => [x, z, h * .5, h])], .12, -1, tanE, .55);
@@ -1123,7 +1138,7 @@ function almacenSK(put_, t, o = {}) {
   /* los segmentos visibles: de la cámara hacia el fondo (6000 cm) */
   const s0 = Math.floor(Math.max(0, CAM.z - 200) / SEG), s1 = Math.floor((CAM.z + 6400) / SEG);
   /* el suelo (nítido cerca) y la luz de las lámparas en él */
-  decNitSK(() => { for (let k = s0; k <= s1; k++) hplane(A.suelo, -Q.XF, Q.XF, k * SEG, (k + 1) * SEG, 0); });
+  for (let k = s0; k <= s1; k++) decSueloSK(A.suelo, -Q.XF, Q.XF, k * SEG, (k + 1) * SEG, 0);
   const lam = []; for (let z = Q.LAMPARAS.z0; z < CAM.z + 3400; z += Q.LAMPARAS.paso) if (z > CAM.z + 20) lam.push(z);
   /* las paredes de estanterías (dos lados) por segmentos */
   for (let k = s0; k <= s1; k++) { const z0 = k * SEG, z1 = z0 + SEG, Tl = (k % 2) ? A.paredA : A.paredB, Tr = (k % 2) ? A.paredB : A.paredA;
