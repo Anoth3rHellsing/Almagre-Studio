@@ -105,7 +105,7 @@ SCENES = [
  ('SKPIM', 0.3, [P(3.6, 'sale'), P(2.6, 've'), P(2.0, 'escarcheros'),
    S('No es mi problema. No me pagan. Me abandonaron. Tengo una cara nueva que estrenar...', 'prisa', SAR, k='noproblema', hold=.3),
    P(2.0, 'quieto'),
-   S('...Odio esto.', 'bajito', TRI, k='odio', hold=.4), P(2.4, 'pelea'),
+   S('...Odio esto.', 'bajito', TRI, k='odio', hold=.4), P(1.0, 'respira'), P(2.4, 'pelea'),
    S('¡Vale! ¡Vale! ¡De uno en uno!', 'grito', ALR, k='deuno', hold=.2), P(3.0, 'brazo'),
    S('...Eso debería haber dolido.', 'bajito', ALR, k='dolido', hold=.4), P(3.6, 'gana'), P(2.0, 'saca'),
    L('pim', '¿Por qué...?', 'pim', {}, k='porque', hold=.4),
