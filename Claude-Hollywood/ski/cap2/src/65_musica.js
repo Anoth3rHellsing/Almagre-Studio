@@ -537,7 +537,9 @@ const MEZCLA_SK = { vol: 3.0, voz: 1.5,
     grillos: { atardecer: .0025, aldeaNoche: .004, barranco: .003, bosqueNoche: .003 } },
   racha: ['brisa'],
   agache: { def: .32, bosque: .22, atardecer: .13, aldea: .3, casa: .55, sotano: .5, grimr: .16, sfx: .62, amb: .55 },
-  trim: { SKATE: 1.6, SKALD: 1.1, SKMAY: 2.0, SKTRO: 1.7, SKNOC: 2.1, SKSOT: 2.0, SKCEN: 1.4, SKHUI: 1, SKPUE: 1.75, SKQUE: 2.5, SKSAL2: 1.5, SKFIN: 1 } };
+  trim: { SKATE: 1.6, SKALD: 1.1, SKMAY: 2.0, SKTRO: 1.7, SKNOC: 2.1, SKSOT: 2.0, SKCEN: 1.4, SKHUI: 1, SKPUE: 1.75, SKQUE: 2.5, SKSAL2: 1.5, SKFIN: 1 },
+  /* donde el compresor ya no deja subir con el recorte (la voz de Pliego y el combate llenan el compresor), la ganancia tras él (el techo guarda el pico) */
+  post: { SKMAY: 1.12, SKSOT: 1.15, SKPUE: 1.13, SKQUE: 1.17 } };
 function filmAudioInitSK() { const ac = AU.ac; sonMasterSK(MEZCLA_SK);
   /* LOS LECHOS: la brisa del bosque, las hojas, las chispas de las esporas, la habitación, lo hondo (el barranco, el desierto) */
   auBed('brisa', AU.white, 'bandpass', 650, .5); auBed('hojas', AU.white, 'highpass', 4200, .5); auBed('chispa', AU.white, 'bandpass', 7200, 4);

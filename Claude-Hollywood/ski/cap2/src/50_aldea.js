@@ -685,8 +685,8 @@ function sceneMayorSK(t) { const S = SKMAY, C = ALD_SK.CASA, TR = C.TRAMPILLA, [
   const pliZ = t < pS1 ? lerp(TR.z, pZ, aldTSK(t, pS0, pS1)) : t < tCi - .2 ? pZ : lerp(pZ, TR.z, aldTSK(t, tCi - .2, tCi + .3));
   const lenU = aldTSK(t, tLe, tLe + 1.0) * (1 - aldTSK(t, tCi - .7, tCi - .2)), escrito = aldTSK(t, S.contrato, S.contratoE - 1);
   const C_ = {
-    casa: tt => { const u = sm(aldTSK(tt, S.A, S.coma - .2)); return cEnc(lerp(120, 20, u), 520, lerp(1.05, 1.3, u), -150, 70, lerp(-700, -600, u), -150); },
-    mayor: [myP[0] + 30, myP[1], 3.3, -70, 40, myP[1] - 420, -80], may2: [myP[0] + 20, myP[1], 6.2, -88, 10, myP[1] - 260, -92],
+    casa: tt => { const u = sm(aldTSK(tt, S.A, S.coma - .2)); return cEnc(lerp(80, 10, u), 540, lerp(1.24, 1.36, u), -140, 80, lerp(-420, -360, u), -160); },
+    mayor: [myP[0] + 30, myP[1], 3.3, -70, 40, myP[1] - 420, -80], may2: [myP[0] + 24, myP[1], 5.2, -76, 30, myP[1] - 300, -80],
     ski: [skP[0] - 10, skP[1], 3.3, -80, 40, skP[1] - 430, -86], ski2: [skP[0] + 6, skP[1], 6.4, -84, 10, skP[1] - 240, -86],
     dos: [-10, 520, 1.75, -90, 60, -60, -100], palm: [myP[0] + 10, myP[1], 4.2, -60, 30, myP[1] - 340, -60],
     tramp: [TR.x + 20, TR.z, 3.0, -30, 50, TR.z - 470, -24], pli: [pX + 40, pZ, 5.0, -34, 30, pZ - 560, -34], pli2: [pX + 12, pZ, 7.6, -28, 0, pZ - 420, -28],
@@ -726,6 +726,7 @@ function sceneMayorSK(t) { const S = SKMAY, C = ALD_SK.CASA, TR = C.TRAMPILLA, [
     aldInsertoSK(t, S, tF); });
   /* los bocadillos: Pliego, abajo; en el inserto, todos abajo */
   if (P.n === 'tramp' || P.n === 'lengua') POS.pliego = H * .8;
+  if (P.n === 'mayor' || P.n === 'may2' || P.n === 'palm') POS.mayor = H * .8;
   if (t >= tF[0] - .4 && t < S.noleido) { POS.pliego = POS.ski = POS.mayor = H * .8; }
   POS.grimr = POS.ski;
   fadeTo('#000', 1 - aldTSK(t, S.A, S.A + .5)); fadeTo('#000', aldTSK(t, S.END - .4, S.END));
@@ -798,10 +799,10 @@ function sceneTroncoSK(t) { const S = SKTRO, T = ALD_SK.TRONCO, CB = ALD_COMBATE
     camino: tt => { const u = sm(aldTSK(tt, S.A, S.delante)); return cEnc(lerp(PT[0] + 380, PT[0] + 140, u), PT[1] - 300, lerp(.95, 1.25, u), -240, 80, lerp(PT[1] - 1500, PT[1] - 1250, u), -170); },
     grimr: [sk0[0] + 4, sk0[1], 8.2, -120, 0, sk0[1] - 230, -112], desen: [sk0[0] - 30, sk0[1], 3.4, -90, 50, sk0[1] - 470, -88],
     entra: [PT[0] + 40, PT[1] - 120, 1.6, -150, 80, PT[1] - 860, -130],
-    interior: [-20, 560, 1.3, -170, 80, -420, -150], hongo: [HX - 10, HZ, 3.6, -120, 40, HZ - 420, -118], hongoC: [HX - 6, HZ, 5.2, -146, 10, HZ - 320, -146],
+    interior: typeof SET_ENC_SK !== 'undefined' && SET_ENC_SK.tronco && SET_ENC_SK.tronco.general ? SET_ENC_SK.tronco.general : [-20, 560, 1.3, -170, 80, -420, -150], hongo: [HX - 10, HZ, 3.2, -100, 50, HZ - 440, -100], hongoC: [HX - 8, HZ, 4.6, -92, 30, HZ - 340, -92],
     skiC: [G0[0] + 6, G0[1], 6.4, -116, 0, G0[1] - 260, -112], skiG: [G0[0] + 20, G0[1], 3.2, -90, 50, G0[1] - 470, -90],
     pelea, skiS: [10, 600, 4.6, -66, 30, 600 - 380, -62], dos2: [80, 610, 2.4, -95, 70, 610 - 560, -95],
-    bufandas: tt => { const u = sm(aldTSK(tt, S.tres + .7, S.mira_ovillos)); return cEnc(lerp(-60, 140, u), T.FONDO, 2.6, -220, 40, T.FONDO - 700, -210); },
+    bufandas: tt => { const u = sm(aldTSK(tt, S.tres + .7, S.mira_ovillos)); return cEnc(lerp(-300, 110, u), T.FONDO, 2.7, -150, 40, T.FONDO - 700, -150); },
     agujas: [HX - 24, HZ, 7.0, -56, 10, HZ - 280, -60] };
   const P = aldPlanoSK(t, [[S.A, 'camino', 1], [S.delante - .15, 'grimr', 1.06], [S.desenvaina - .3, 'desen', 1.03], [S.entra + .1, 'entra', 1.02],
     [S.dentro, 'interior', 1.03], [S.miran, 'hongoC', 1.02], [S.miran + .9, 'skiC', 1.02], [S.otro - .1, 'hongoC', 1.05], [S.guardia - .15, 'skiG', 1.03], [S.sientate - .15, 'hongo', 1.04],
@@ -921,6 +922,9 @@ function aldSotanoFbSK(t, o) { const Q = ALD_SK.SOTANO, ab = o.trampilla != null
 /* =====================================================================
    6 · EL SÓTANO (SKSOT)
    ===================================================================== */
+/* el frío del sótano: la viñeta oscura y un velo azul encima del decorado (una pasada; sin filtros) */
+function aldFrioSK(t, k) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = k; ctx.fillStyle = 'rgb(150,162,215)'; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; const g = ctx.createRadialGradient(W * .5, H * .55, H * .25, W * .5, H * .55, W * .7); g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(1, `rgba(4,6,18,${.8 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
 function sceneSotanoSK(t) { aldAldeaSK(); const S = SKSOT, A = ALD_SK.ALDEA, Q = ALD_SK.SOTANO, [ex, ez] = Q.ESCRITORIO, CM = A.CASA_MAYOR, fuera = t < S.sotano;
   const tTr = S.sotano - .2, tCome = aldSonSK('SKSOT', 'come', S.come), tCl = aldSonSK('SKSOT', 'golpe', S.cadena), tRo = aldSonSK('SKSOT', 'eslabon', S.cadena + 1.8);
   /* fuera: de puntillas por la plaza azul hasta la puerta de la Mayor */
@@ -928,7 +932,7 @@ function sceneSotanoSK(t) { aldAldeaSK(); const S = SKSOT, A = ALD_SK.ALDEA, Q =
   /* dentro: baja la escalera; se acerca al escritorio; Brusca se va a la estantería */
   const e0 = Q.ESC0, e1 = Q.ESC1, bj = aldTSK(t, S.sotano + .3, S.sotano + 2.6), skP = [ex - 230, ez - 80];
   const skD = t < S.sotano + 2.6 ? { x: e1[0], z: lerp(e0[2], e1[2], bj), y: lerp(-e0[1], 0, bj) - 0, mueve: bj > 0 && bj < 1 } : (r => ({ ...r, y: 0 }))(aldRutaSK(t, [[S.sotano + 2.7, e1[0], e1[2]], [S.pliego + .6, skP[0], skP[1]]], true));
-  const brD = aldRutaSK(t, [[S.sotano + 2.4, e1[0] - 30, e1[2] - 60], [S.sotano + 4.8, -470, 1080], [tCome - 1.6, -470, 1080], [tCome - .6, -520, 1180]], true);
+  const brD = aldRutaSK(t, [[S.sotano + 2.4, e1[0] + 40, e1[2] - 40], [S.sotano + 5.2, 380, 1060], [tCome - 1.6, 380, 1060], [tCome - .6, 470, 1160]], true);
   /* el tajo a la cadena: ¡CLANG!, parón, los brazos vibran; la cadena se abre sola un rato después */
   const tTj = tCl - .27, par = [[tCl, .22]], ta = aldParonSK(t, par);
   const C_ = {
@@ -937,7 +941,7 @@ function sceneSotanoSK(t) { aldAldeaSK(); const S = SKSOT, A = ALD_SK.ALDEA, Q =
     baja: tt => { const u = sm(aldTSK(tt, S.sotano, S.pliego)); return cEnc(lerp(-260, 0, u), lerp(800, 1100, u), lerp(1.2, 1.0, u), lerp(-200, -160, u), 60, lerp(-80, -200, u), -150); },
     pliego: tt => { const u = sm(aldTSK(tt, S.pliego, S.clausula)); return cEnc(ex, ez, lerp(3.4, 4.2, u), -110, 30, ez - 440, -110); },
     ski: [skP[0] + 6, skP[1], 5.8, -116, 10, skP[1] - 270, -112], pli: [ex - 6, ez, 6.0, -104, 10, ez - 300, -104], dos: [lerp(skP[0], ex, .5), ez, 2.4, -110, 60, ez - 560, -110],
-    brusca: [-470, 1150, 3.4, -100, 40, 1150 - 460, -110], cadena: [lerp(skP[0], ex, .55), ez, 3.3, -80, 50, ez - 470, -80], eslabon: [ex - 40, ez, 5.2, -88, 20, ez - 340, -88] };
+    brusca: [430, 1160, 3.2, -100, 40, 1160 - 480, -110], cadena: [lerp(skP[0], ex, .55), ez, 3.3, -80, 50, ez - 470, -80], eslabon: [ex - 30, ez, 4.4, -110, 30, ez - 380, -110] };
   const P = aldPlanoSK(t, [[S.A, 'plaza', 1], [S.cuela, 'cuela', 1.04], [S.sotano, 'baja', 1], [S.pliego, 'pliego', 1], [S.clausula - .15, 'ski', 1.03], [S.cena - .1, 'pli', 1.06], [S.dequien - .15, 'ski', 1.04],
     [S.salsa - .1, 'pli', 1.04], [S.noponia - .15, 'ski', 1.04], [S.preciosa - .1, 'pli', 1.05], [tCome - .9, 'brusca', 1.04], [S.archivo - .05, 'pli', 1.03], [S.porque - .15, 'ski', 1.03],
     [S.margenes - .1, 'pli', 1.07], [S.margenes + 4, 'dos', 1.03], [S.salir - .15, 'ski', 1.04], [S.bisagras - .1, 'pli', 1.04], [S.llevo - .15, 'ski', 1.03], [S.concontrato - .1, 'pli', 1.04],
@@ -966,13 +970,14 @@ function sceneSotanoSK(t) { aldAldeaSK(); const S = SKSOT, A = ALD_SK.ALDEA, Q =
       aldMonSK(put_, t, 'pliego', ex, ez - 4, { anim: pa, t0: pa === 'rota' ? tRo : S.A, y: Q.TABLERO, dir: -1, cadena: t >= tRo + .1 ? 'rota' : true, cadenaA: [Math.round((ex - Q.ARGOLLA[0]) / 2.6) * 1, Math.round(Q.TABLERO / 2.6)],
         abre: pa === 'hablar' ? 1 : .5, expr: pa === 'hablar' ? 'enfado' : t >= S.loquequieras && t < tTj ? 'sorpresa' : undefined, luz: L(ex, ez) });
       /* Brusca: se va a la estantería y se come un contrato entero */
-      aldMonSK(put_, t, 'brusca', brD.x, brD.z, { anim: brD.mueve ? 'andar' : t >= tCome && t < tCome + 2.2 ? 'come' : t >= tCome + 2.2 && t < S.porque ? 'mirar' : 'reposo', t0: t >= tCome ? tCome : S.A, dir: brD.mueve ? (brD.dir || -1) : -1,
+      aldMonSK(put_, t, 'brusca', brD.x, brD.z, { anim: brD.mueve ? 'andar' : t >= tCome && t < tCome + 2.2 ? 'come' : t >= tCome + 2.2 && t < S.porque ? 'mirar' : 'reposo', t0: t >= tCome ? tCome : S.A, dir: brD.mueve ? (brD.dir || 1) : 1,
         contrato: t >= tCome - .6 && t < tCome ? 1 : undefined, papel: t >= tCome && t < tCome + 1.6 ? 1 - aldTSK(t, tCome, tCome + 1.6) : undefined, luz: L(brD.x, brD.z) });
     }, () => {
       aldGolpeSK(t, [tCl, 'metal', lerp(skP[0], ex, .62), 60, ez - 20, '¡CLANG!', 1]);
       if (t >= tCl + .22 && t < tCl + 1.2) aldOnoSK('brrrrr', t, tCl + .22, skP[0] + 40, 150, skP[1] - 10, { dur: .9, k: .6, rot: .05 });
       aldGolpeSK(t, [tRo, 'cadena', ex - 60, 30, ez - 10, '¡clinc!', .35]);
-      aldGolpeSK(t, [tCome + .5, 'papel', -520, 90, 1170, '¡ÑAM!', .6]); });
+      aldGolpeSK(t, [tCome + .5, 'papel', 500, 90, 1150, '¡ÑAM!', .6]);
+      aldFrioSK(t, lerp(.75, .45, aldTSK(t, S.sotano, S.pliego + 2))); });
     if (P.n === 'baja' || P.n === 'brusca' || P.n === 'cadena' || P.n === 'eslabon') { POS.ski = H * .8; POS.pliego = H * .8; }
   }
   POS.grimr = POS.ski;
