@@ -13,6 +13,7 @@
        o.casco (true: casco con la visera bajada · 'suelto': sin casco, solo la sombra de la capucha), o.ojosCasco ('blanco' | 'ambar'),
        o.parches ('pecho' | 'brazo' o una lista: el éter que se queda), o.sinEspada, o.k (escala), o.y (altura), o.a, o.rot,
        o.loop / o.una (las de una vez —tajo, golpe, eter, caida, levantarse— se quedan en su último cuadro), o.lento (× segundos por cuadro), o.i (cuadro fijo),
+       capítulo 3: o.espada ('normal' | 'ganga' | 'ninguna'), o.doblez, o.lazo, o.viento, o.vaina; o.parches también 'hombro' | 'manoD' | 'indiceD',
        o.luz / o.borde / o.sil (la luz de la escena, ver repLucesSK), o.sombra (false la quita), o.zs (z de orden).
        Anota POS.ski (y en pantalla de la cabeza).
    · monstruoSK(put_, t, id, x, z, o) → { cabeza, pies, mano?, farol?, lanza? } · id: brann | pim | ogro | trasgo1 | trasgo2 |
@@ -758,16 +759,28 @@ function repPintaSK(put_, id, f, x, z, o, cabPx) {
     if (o.despues) o.despues(R, { fx, fy: fy0, cell }); });
   return R; }
 const REP_UNA_SKI_SK = ['tajo', 'golpe', 'eter', 'caida', 'levantarse', 'tajoH', 'estocada', 'tajoArriba', 'parada', 'contra', 'esquiva', 'rodar', 'tropiezo', 'recibe', 'espadaAtascada'];
-/* SKI en el mundo */
+/* SKI en el mundo. Capítulo 3 (K2): o.espada ('normal' | 'ganga' | 'ninguna'), o.doblez (0…1, Ganga), o.lazo (fase 0…1; de serie ondea
+   con t), o.viento (-1: el lazo vuela a la izquierda del cuadro), o.vaina (de serie, con 'ninguna'), y en o.parches además 'hombro', 'manoD'
+   e 'indiceD'. Las animaciones nuevas (rodarDuna, enderezar, colgar, arrastrado, alzar, alHombro) en SKI.ANIM; colgar y arrastrado
+   devuelven R.mano y R.punta ([x, alto, z]: dónde agarra y dónde está la punta de la espada, de SKI.ANCLA) */
 function skiSK(put_, t, x, z, o = {}) {
   const vista = SKI.ANIM[o.vista] ? o.vista : 'tres4', A = SKI.ANIM[vista], anim = A[o.anim] ? o.anim : 'reposo', L = A[anim], T = SKI.ANIM_T[vista][anim] * (o.lento || 1), n = L.length;
-  const una = o.loop === false || o.una === true || (o.loop !== true && o.una !== false && REP_UNA_SKI_SK.includes(anim));
+  const una = o.loop === false || o.una === true || (o.loop !== true && o.una !== false && (REP_UNA_SKI_SK.includes(anim) || (SKI.UNA || []).includes(anim)));
   let i = o.i ?? Math.floor(Math.max(0, t - (o.t0 || 0)) / T); i = una ? Math.min(Math.max(0, i), n - 1) : ((i % n) + n) % n;
   const f = { vista, anim, i };
   if (o.expr) f.expr = o.expr; if (o.casco) f.casco = o.casco === true ? 1 : o.casco; if (o.ojosCasco) f.ojosCasco = o.ojosCasco;
-  if (o.parches) f.parches = [].concat(o.parches).join(','); if (o.sinEspada) f.sinEspada = 1;
-  const tumb = !!L[i].tumbado, R = repPintaSK(put_, 'ski', f, x, z, o, tumb ? 8 : 47);
-  R.tumbado = tumb; return R; }
+  if (o.parches) { const P = [].concat(o.parches), resto = P.filter(p => !['hombro', 'manoD', 'indiceD'].includes(p));
+    if (resto.length) f.parches = resto.join(','); for (const p of ['hombro', 'manoD', 'indiceD']) if (P.includes(p)) f[p] = 1; }
+  if (o.sinEspada) f.sinEspada = 1;
+  if (o.espada && o.espada !== 'normal') f.espada = o.espada;
+  if (o.espada === 'ganga') { if (o.doblez !== undefined) f.doblez = Math.round(Math.max(0, Math.min(1, o.doblez)) * 10) / 10;
+    f.lazo = o.lazo !== undefined ? Math.round((((o.lazo % 1) + 1) % 1) * 6) % 6 / 6 : Math.floor(Math.max(0, t) * 7) % 6 / 6; if (o.viento !== undefined) f.viento = o.viento; }
+  if (o.vaina !== undefined) f.vaina = !!o.vaina;
+  const fr = L[i] || {}, tumb = !!(fr.tumbado || fr.croqueta), R = repPintaSK(put_, 'ski', f, x, z, o, tumb ? 8 : 47);
+  R.tumbado = tumb;
+  const An = SKI.ANCLA && SKI.ANCLA[anim]; if (An) { const cm = SKI.cell * (o.k ?? 1), d = o.dir === -1 ? -1 : 1, y = o.y ?? 0, X = (fr.dx || 0) * (anim === 'colgar' ? 1 : 0);
+    R.mano = [x + d * (An.mano[0] + X) * cm, y + An.mano[1] * cm, z]; R.punta = [x + d * (An.punta[0] + X) * cm, y + An.punta[1] * cm, z]; }
+  return R; }
 /* un monstruo en el mundo */
 const REP_EXTRA_SK = { brusca: ['papel', 'mira'], brann: [], ogro: ['cuchara'], escarchero: [], pim: ['sudor'] };
 function monstruoSK(put_, t, id, x, z, o = {}) {
