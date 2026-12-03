@@ -565,7 +565,7 @@ function drawSil() {
   ctx.fillStyle = '#ece8e0'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#2a2420'; ctx.font = 'bold 22px system-ui';
   ctx.fillText('SKI · siluetas (frente y perfil; ×4, y abajo ×2 y ×1)', 20, 32);
   ORDER.forEach((k, i) => { const v = V[k], x = 20 + i * (2 * cw + 30), base = 44 + 50 * s;
-    putIn(ctx, compose(v, 0, true), v.pal, x, cw, base, s, PXK); putIn(ctx, compose(v, 1, true, true), v.pal, x + cw + 10, cw, base, s, PXK);
+    putIn(ctx, compose(v, 0, true), v.pal, x, cw, base, s, PXK); putIn(ctx, compose(v, 0, true, true), v.pal, x + cw + 10, cw, base, s, PXK);
     putIn(ctx, compose(v, 0, true), v.pal, x + 20, 100, base + 112, 2, PXK); putIn(ctx, compose(v, 0, true, true), v.pal, x + 110, 100, base + 112, 2, PXK);
     putIn(ctx, compose(v, 0, true), v.pal, x + 220, 44, base + 112, 1, PXK); putIn(ctx, compose(v, 0, true, true), v.pal, x + 262, 44, base + 112, 1, PXK);
     ctx.font = 'bold 15px system-ui'; ctx.fillStyle = '#2a2420'; ctx.fillText(v.titulo, x + 10, base + 138); });
