@@ -57,13 +57,13 @@ function bosque(ctx, x0, y0, w, h, s, seed = 1, off = 0) {
 }
 
 /* ---------- interfaz */
-let vista = 'lado', anim = 'andar', dir = 1, fondo = 'bosque';
+let vista = 'tres4', anim = 'andar', dir = 1, fondo = 'bosque';
 const ETQ = { reposo: 'reposo', andar: 'andar', correr: 'correr', tajo: 'tajo', guardia: 'guardia', golpe: 'golpe y empujón', caida: 'caída', arrastrarse: 'arrastrarse',
   levantarse: 'levantarse', eter: 'el éter', huida: 'huida cómica', alejarse: 'alejarse' };
 function botones() {
   const bv = document.getElementById('bVista'), ba = document.getElementById('bAnim');
   bv.querySelectorAll('button').forEach(b => b.remove()); ba.querySelectorAll('button').forEach(b => b.remove());
-  for (const v of ['lado', 'frente', 'espalda']) { const b = document.createElement('button'); b.textContent = v; b.setAttribute('aria-pressed', v === vista);
+  for (const v of ['tres4', 'lado', 'frente', 'espalda']) { const b = document.createElement('button'); b.textContent = v === 'tres4' ? '3/4' : v; b.setAttribute('aria-pressed', v === vista);
     b.onclick = () => { vista = v; if (!SKI.ANIM[v][anim]) anim = Object.keys(SKI.ANIM[v])[0]; t0 = performance.now(); botones(); }; bv.appendChild(b); }
   for (const a of Object.keys(SKI.ANIM[vista])) { const b = document.createElement('button'); b.textContent = ETQ[a] || a; b.setAttribute('aria-pressed', a === anim);
     b.onclick = () => { anim = a; t0 = performance.now(); botones(); }; ba.appendChild(b); }
@@ -79,13 +79,13 @@ function escena(now) {
   const cv = document.getElementById('escena'), s = 4, w = Math.min(1200, window.innerWidth - 34), h = 90 * s;
   cv.width = w; cv.height = h; const ctx = cv.getContext('2d');
   const t = (now - t0) / 1000, A = SKI.ANIM[vista][anim], T = SKI.ANIM_T[vista][anim], n = Math.floor(t / T), i = n % A.length;
-  const v = vista === 'lado' ? (SKI.AVANCE[anim] || 0) : 0;
+  const v = (SKI.AVANCE[vista] || {})[anim] || 0;
   /* el personaje avanza v px de dibujo por cuadro; la cámara le sigue a la mitad: el suelo se mueve, él cruza la pantalla */
   const recorrido = anim === 'golpe' ? -6 * Math.floor(n / A.length) : v * n, cam = recorrido * 0.5 * s, xs = ((recorrido * s - cam + w / 2 + 120) % (w + 240) + (w + 240)) % (w + 240) - 120;
   const cx = v || anim === 'golpe' ? (dir > 0 ? xs : w - xs) : w / 2;
   let suelo = h - 20; if (fondo === 'bosque') suelo = bosque(ctx, 0, 0, w, h, s, 3, cam * dir); else { ctx.fillStyle = '#cdc7bb'; ctx.fillRect(0, 0, w, h); }
   ski(ctx, cuadro(vista, anim, i, { dir }), cx, suelo + 2 * s, s);
-  ctx.fillStyle = fondo === 'bosque' ? '#fff' : '#2a2420'; ctx.font = '12px system-ui'; ctx.fillText(`${vista} · ${ETQ[anim] || anim} · cuadro ${i + 1}/${A.length}`, 10, 18);
+  ctx.fillStyle = fondo === 'bosque' ? '#fff' : '#2a2420'; ctx.font = '12px system-ui'; ctx.fillText(`${vista === 'tres4' ? '3/4' : vista} · ${ETQ[anim] || anim} · cuadro ${i + 1}/${A.length}`, 10, 18);
 }
 function tiras() {
   const cv = document.getElementById('tiras'), s = 2, A = SKI.ANIM[vista][anim], cw = 72 * s;
@@ -141,6 +141,48 @@ function hojaLado() {
   y += ch + 30;
   window.__altoHoja = y;
 }
+/* ---------- hoja de la vista 3/4 (la principal): ?hoja=34 */
+function hoja34() {
+  document.querySelectorAll('header, .barra, #escena, #tiras').forEach(e => e.style.display = 'none');
+  const cv = document.getElementById('hoja'); cv.style.display = 'block';
+  const W = 2400, H = 4400; cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ddd8ce'; ctx.fillRect(0, 0, W, H);
+  const T = (txt, x, y, f = 'bold 13px system-ui', c = '#5a5048') => { ctx.font = f; ctx.fillStyle = c; ctx.fillText(txt, x, y); };
+  T('SKI · la vista 3/4 (45°, la principal)', 20, 38, 'bold 28px system-ui', '#2a2420');
+  T('a ×6: dibujo original · frente · 3/4 · lado · espalda · 3/4 en el bosque de luna. Debajo, las animaciones 3/4 a ×4, las expresiones con los dos ojos, el éter de cerca y ×1 · ×2 con Ramiro.', 20, 62, '14px system-ui');
+  const s6 = 6, y1 = 84, h1 = 68 * s6, cw1 = 46 * s6;
+  const slot = (i, lab, bg = true) => { const x = 20 + i * (cw1 + 14); if (bg) { ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y1 + 20, cw1, h1); } T(lab, x, y1 + 14); return x; };
+  slot(0, 'dibujo original'); const suelo1 = y1 + 20 + h1 - 14;
+  ski(ctx, SKI.frame({ vista: 'frente' }), slot(1, 'frente') + cw1 / 2, suelo1, s6);
+  ski(ctx, SKI.frame({ vista: 'tres4' }), slot(2, '3/4 (la principal)') + cw1 / 2, suelo1, s6);
+  ski(ctx, SKI.frame({ vista: 'lado' }), slot(3, 'lado') + cw1 / 2, suelo1, s6);
+  ski(ctx, SKI.frame({ vista: 'espalda' }), slot(4, 'espalda') + cw1 / 2, suelo1, s6);
+  const xb = slot(5, '3/4 en el bosque de luna', false), gb = bosque(ctx, xb, y1 + 20, W - xb - 20, h1, s6, 5); ski(ctx, SKI.frame({ vista: 'tres4' }), xb + 150, gb + 2 * s6, s6);
+  let y = y1 + 20 + h1 + 44; const s4 = 4, ch = 70 * s4;
+  const NOM = { reposo: 'reposo · la capa respira y parpadea (4)', andar: 'andar (8): contacto · bajada · paso · subida, dos veces — rodillas dobladas, brazos que van y vienen, capa detrás',
+    correr: 'correr, cómico (6): zancadas largas, capa al viento, sudor, espada agitándose', tajo: 'tajo hacia delante (5): carga detrás · corte con estela · sigue · recupera · vuelve',
+    guardia: 'guardia (2)', golpe: 'golpe y empujón hacia atrás (4)', eter: 'el éter en el brazo cercano (8): corte · herida · brota · cubre · brilla · se alisa · costura',
+    caida: 'caída (4, a mano): se le doblan las rodillas · de rodillas · de bruces · en el suelo, la capucha tapa media máscara', arrastrarse: 'arrastrarse por la nieve (6, a mano): codos delante, la rodilla lejana avanza, la capa se arrastra',
+    levantarse: 'levantarse (3): sobre las manos · de rodillas · casi de pie' };
+  for (const k of Object.keys(SKI.ANIM.tres4)) { const A = SKI.ANIM.tres4[k], cw = ['caida', 'arrastrarse', 'levantarse'].includes(k) ? 64 * s4 : 52 * s4;
+    T(NOM[k] || k, 20, y, 'bold 15px system-ui', '#2a2420');
+    A.forEach((_, i) => { const x = 20 + i * (cw + 8); ctx.fillStyle = i % 2 ? '#d3cdc2' : '#cdc7bb'; ctx.fillRect(x, y + 8, cw, ch);
+      ski(ctx, cuadro('tres4', k, i), x + cw / 2 + (cw > 52 * s4 ? 8 * s4 : 0), y + 8 + ch - 10, s4); T(String(i + 1), x + 4, y + 22, '11px system-ui'); });
+    y += ch + 40; }
+  T('el éter de cerca (×10)', 20, y, 'bold 15px system-ui', '#2a2420');
+  SKI.ANIM.tres4.eter.forEach((_, i) => { const g = cuadro('tres4', 'eter', i), z = 10, gx = 20 + i * (16 * z + 8), crop = g.slice(PY - 33, PY - 17).map(r => r.slice(PX - 13, PX + 3));
+    ctx.fillStyle = '#cdc7bb'; ctx.fillRect(gx, y + 8, 16 * z, 16 * z); paint(ctx, crop, SKI.pal, gx, y + 8, z); T(String(i + 1), gx + 4, y + 22, '11px system-ui', '#2a2420'); });
+  y += 16 * 10 + 44;
+  T('expresiones en 3/4 (los dos ojos: el cercano redondo, el lejano más estrecho)', 20, y, 'bold 15px system-ui', '#2a2420');
+  SKI.OJOS.forEach((e, i) => { const g = SKI.frame({ vista: 'tres4', expr: e }), z = 8, crop = g.slice(PY - 61, PY - 38).map(r => r.slice(PX - 11, PX + 11)), x = 20 + i * (22 * z + 12);
+    ctx.fillStyle = '#cdc7bb'; ctx.fillRect(x, y + 8, 22 * z, 23 * z); paint(ctx, crop, SKI.pal, x, y + 8, z); T(e, x + 4, y + 8 + 23 * z + 16, '12px system-ui'); });
+  y += 23 * 8 + 52;
+  T('×1 · ×2 con Ramiro (y el espejo)', 20, y, 'bold 15px system-ui', '#2a2420'); ctx.fillStyle = '#cdc7bb'; ctx.fillRect(20, y + 8, 700, 150);
+  const bs = y + 8 + 136, g1 = SKI.frame();
+  ski(ctx, g1, 60, bs, 1); paint(ctx, RAMIRO.grid, RAMIRO.pal, 90, bs - 13, 1); ski(ctx, SKI.frame({ dir: -1 }), 140, bs, 1);
+  ski(ctx, g1, 260, bs, 2); paint(ctx, RAMIRO.grid, RAMIRO.pal, 320, bs - 26, 2); ski(ctx, SKI.frame({ dir: -1, anim: 'andar', i: 2 }), 430, bs, 2);
+  window.__altoHoja = y + 170;
+}
 /* ---------- hoja del frente (la de antes): ?hoja=frente */
 function hojaFrente() {
   document.querySelectorAll('header, .barra, #escena, #tiras').forEach(e => e.style.display = 'none');
@@ -165,6 +207,6 @@ function hojaFrente() {
 }
 const Q = new URLSearchParams(location.search);
 window.addEventListener('load', () => {
-  if (Q.get('hoja') === 'lado') hojaLado(); else if (Q.get('hoja') === 'frente') hojaFrente(); else { botones(); requestAnimationFrame(bucle); }
+  if (Q.get('hoja') === 'lado') hojaLado(); else if (Q.get('hoja') === '34') hoja34(); else if (Q.get('hoja') === 'frente') hojaFrente(); else { botones(); requestAnimationFrame(bucle); }
   window.__ready = true; });
 </script></body></html>
