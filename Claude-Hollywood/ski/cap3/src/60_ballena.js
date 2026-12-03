@@ -45,7 +45,9 @@ const BAL_SK = {
 function balSitiosSK() { const xz = p => Array.isArray(p) ? (p.length > 2 ? [p[0], p[2]] : [p[0], p[1]]) : p && p.x != null ? [p.x, p.z] : null;
   try { if (typeof DUNAS_SK !== 'undefined' && DUNAS_SK) { const E = DUNAS_SK.LLANURA || DUNAS_SK.llanura || DUNAS_SK; const c = xz(E.CENTRO || E.SKI); if (c && Math.abs(c[0]) < 20000) { const dx = c[0] - BAL_SK.LL.SKI[0], dz = c[1] - BAL_SK.LL.SKI[1];
     if (Math.abs(dz) > 1) { const mv = p => { p[0] += dx; p[1] += dz; }; const L = BAL_SK.LL; [L.SKI, L.PATRONA, L.AGUIJON, L.PLIEGO, L.BRUSCA, L.DUNA, L.ALETA0, L.ALETA1, L.CAE, L.CABEZA, L.GEISER, ...L.BOLAS].forEach(mv); L.SALTO.x0 += dx; L.SALTO.x1 += dx; L.SALTO.z += dz; } } } } catch (e) { }
-  try { if (typeof OASIS_SK !== 'undefined' && OASIS_SK) { const E = OASIS_SK, Q = BAL_SK.OA, p = xz(E.PIEDRA); if (p) { Q.PIEDRA = p; Q.SKI = [p[0] - 80, p[1] - 40]; Q.CRUZ = [p[0] + 180, p[1] - 100]; Q.PLIEGO = [p[0] + 240, p[1] - 140]; } } } catch (e) { } }
+  try { if (typeof OASIS_SK !== 'undefined' && OASIS_SK) { const E = OASIS_SK, Q = BAL_SK.OA, p = Array.isArray(E.PIEDRA) ? [E.PIEDRA[0], E.PIEDRA[1]] : null; /* los de E1: [x, z(, alto)] */
+    if (p) { Q.PIEDRA = p; Q.SKI = E.SKI ? [E.SKI[0], E.SKI[1]] : [p[0] - 80, p[1] - 60]; Q.CRUZ = E.CRUZ ? [E.CRUZ[0], E.CRUZ[1]] : [p[0] + 120, p[1] - 80]; Q.BRILLA = E.BRILLA ? [E.BRILLA[0], E.BRILLA[1]] : null;
+      Q.PLIEGO = [Q.CRUZ[0] + 200, Q.CRUZ[1] - 40]; Q.BRUSCA = [Q.SKI[0] - 340, Q.SKI[1] + 140]; } } } catch (e) { } }
 
 /* ===================================================================== LAS AYUDAS DE SIEMPRE (las del capítulo 2, con prefijo bal) ===================================================================== */
 const balSegSK = (t, a, b) => clamp((t - a) / Math.max(1e-3, b - a));
@@ -1084,7 +1086,8 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL, T = balS
   if (P.n === 'almacen') { balInsertoAlmacenSK(t, S, T); return; }
   if (P.n === 'tunel' || P.n === 'tunel2') { balTunelSK(t, P.n === 'tunel' ? T.tunel : T.cae2); if (P.n === 'tunel2') fadeTo('rgb(120,90,200)', .5 * Math.sin(PI * balSegSK(t, S.cae2, S.ciudad))); balGrimrSK(); fadeTo('#fff', 1 - balSegSK(t, P.a, P.a + .25)); return; }
   if (P.n === 'ciudad') { const u = balSegSK(t, S.ciudad, S.END), f = balFnSK('ciudadHundidaSK');
-    if (f) { camSet(cEnc(0, 2400, lerp(.32, .4, u), -300 + u * 200, 120, -1600, -400 + u * 200)); fill('#04101c'); const D = f(put, t, {}) || {}; flush(); if (D.fin) D.fin(); else postFx(t, { tone: [200, 230, 255], vig: .8 }); }
+    if (f) { const E = typeof DUN_ENC_SK !== 'undefined' && DUN_ENC_SK.ciudad, A = E && E.cae ? E.cae : [0, 3000, .32, -200, 160, -1400, -1500], B = E && E.general ? E.general : [0, 3000, .42, -300, 60, -900, -260];
+      camSet(balMezSK(cEnc(...A), cEnc(...B), sm(clamp(u * 1.6)))); fill('#04101c'); const D = f(put, t, {}) || {}; flush(); if (D.fin) D.fin(); else postFx(t, { tone: [200, 230, 255], vig: .8 }); }
     else { balCiudadFbSK(t, u); postFx(t, { tone: [200, 230, 255], vig: .8 }); }
     POS.ski = H * .2; balGrimrSK(); fadeTo('rgb(200,240,255)', 1 - balSegSK(t, S.ciudad, S.ciudad + .5)); fadeTo('#000', balSegSK(t, S.END - .5, S.END)); return; }
   const C = {
@@ -1103,7 +1106,8 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL, T = balS
     /* la arena que tiembla y se hunde un poco al final */
     if (t > S.cae - .6) for (let i = 0; i < 20; i++) { const a = t - (S.cae - .6), r = q => hsh(i, q + 71), p = [sx - 300 + r(1) * 700, 0, sz - 200 + r(2) * 500]; put_(p[2], () => { const q = PJ(p[0], -a * 60 * r(3), p[2]), s = PS(p[2]); ctx.fillStyle = 'rgba(170,255,200,.8)'; ctx.fillRect(q[0], q[1], 3 * s, 3 * s); }); } };
   const fb = (put_, tt, o) => balOasisFbSK(put_, tt, o);
-  balMundoSK(t, 'oasisSK', fb, { hora: 'tarde', brilla: T.brilla, brillaEn: [sx + 80, sz + 20], brilla2: balSegSK(t, S.peligro, S.cae) }, items, { tono: [236, 255, 236] });
+  const bE = Q.BRILLA || [sx + 80, sz + 20];
+  balMundoSK(t, 'oasisSK', fb, { hora: 'tarde', brilla: T.brilla, brillaEn: bE, brillaX: bE[0], brillaZ: bE[1], brilla2: balSegSK(t, S.peligro, S.cae) }, items, { tono: [236, 255, 236] });
   if (P.n === 'cierra') POS.ski = H * .2;
   balBandasSK(1); balGrimrSK(); fadeTo('#fff', balSegSK(t, S.cae - .25, S.cae)); }
 
