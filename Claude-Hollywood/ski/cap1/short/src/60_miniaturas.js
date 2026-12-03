@@ -20,7 +20,24 @@ function velaMSK(lado, a = .8, f = .55) { ctx.save(); ctx.setTransform(1, 0, 0, 
   g.addColorStop(0, `rgba(4,6,12,${a})`); g.addColorStop(.6, `rgba(4,6,12,${a * .55})`); g.addColorStop(1, 'rgba(4,6,12,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
 /* un marco fino para que la miniatura no se funda con el fondo oscuro de YouTube */
 function marcoMSK(col = 'rgba(255,186,84,.85)') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const b = Math.max(3, Math.round(H / 150)); ctx.fillStyle = col; ctx.fillRect(0, 0, W, b); ctx.fillRect(0, H - b, W, b); ctx.fillRect(0, 0, b, H); ctx.fillRect(W - b, 0, b, H); ctx.restore(); T0(); }
+/* EL LOGO NUEVO de la serie (el de la cabecera, ../../src/40_cabecera.js): «LAS DESVENTURAS DE» y SKI en pixel con la I-espada mordida,
+   el tajo en diagonal y su filo violeta, como queda al final de la cabecera (la misma función que logoSKS en ../../cap2/short/src/50_short.js).
+   (x, cy) = borde izquierdo y centro del SKI; cell = la celda del logo. Solo lo usa la miniatura «presNuevo». */
+function logoNuevoMSK(x, cy, cell) { const Lg = cabLogoPintaSK(), img = Lg.entM, lw = img.width * cell, lh = img.height * cell, m = Lg.ent.m;
+  const x0 = Math.round(x), y0 = Math.round(cy - lh / 2), [c0, p] = CAB_LOGO_SK.corte, dl = Math.hypot(1, p), dx = Math.round(.6 / dl * cell), dy = Math.round(.6 * p / dl * cell);
+  const YL = X => y0 + (c0 + p * ((X - x0) / cell - m) + m) * cell;
+  cabPxSK(() => { cabBrilloSK(x0 + lw / 2, cy, lw * .75, '255,150,60', .35);
+    const X0 = x0 - W, X1 = x0 + lw + W, media = (abajo, ox, oy) => { ctx.save(); ctx.beginPath(); ctx.moveTo(X0, YL(X0)); ctx.lineTo(X1, YL(X1)); ctx.lineTo(X1, abajo ? H * 3 : -H * 3); ctx.lineTo(X0, abajo ? H * 3 : -H * 3); ctx.closePath(); ctx.clip(); ctx.drawImage(img, x0 + ox, y0 + oy, lw, lh); ctx.restore(); };
+    media(true, 0, 0); media(false, dx, dy);
+    const X = i => x0 + (i + m) * cell, Y = i => y0 + (c0 + p * i + m) * cell; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(190,130,255,.3)'; ctx.lineWidth = Math.max(2, cell * .35);
+    ctx.beginPath(); ctx.moveTo(X(-1), Y(-1)); ctx.lineTo(X(Lg.w + 1), Y(Lg.w + 1)); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; });
+  const sc = Math.max(2, Math.round(cell * .3)); cabTextoSK('LAS DESVENTURAS DE', x0 + lw / 2, y0 - sc * 4, sc, 'ambar', { brillo: ['rgba(255,140,40,.6)', sc * 2] }); }
 const MINIS_MSK = {
+  /* A con el logo nuevo (la misma imagen y la misma frase; solo cambia el logo) */
+  presNuevo: () => { const s = H / 720; T_TP = 104; POS = {}; sceneContabilidadSK(104); velaMSK('izq', .85, .62); velaMSK('arriba', .5, .3);
+    const L = ['¿ME ESTÁS', 'HACIENDO UN', 'PRESUPUESTO?'], px = cabeSKS(L, 92 * s, W * .56);
+    L.forEach((t, i) => rotuloSKS(t, W * .04, H * (.17 + i * .155), i === 2 ? px * 1.08 : px, i === 2 ? 'rgb(255,190,92)' : 'rgb(244,240,232)', { align: 'left', brillo: i === 2 ? 'rgba(255,140,40,.7)' : null }));
+    const c = Math.round(10 * s); logoNuevoMSK(W * .965 - cabLogoPintaSK().entM.width * c, H * .865, c); marcoMSK(); },   // abajo a la derecha: a la izquierda tapaba a SKI en la nieve
   /* A · «¿Me estás haciendo un presupuesto?»: Brann, enorme, mira a SKI tirado en la nieve */
   pres: () => { const s = H / 720; T_TP = 104; POS = {}; sceneContabilidadSK(104); velaMSK('izq', .85, .62); velaMSK('arriba', .5, .3);
     const L = ['¿ME ESTÁS', 'HACIENDO UN', 'PRESUPUESTO?'], px = cabeSKS(L, 92 * s, W * .56);
