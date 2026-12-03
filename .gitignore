@@ -11,3 +11,6 @@ Claude-Hollywood/mapa-almagre/pruebas/capturas/
 
 # Las salidas de las pruebas de cada película (capturas, hojas, wav) no se versionan
 Claude-Hollywood/**/pruebas/out/
+
+# Renders y entregables de SKI (MP4, partes, miniaturas): no se versionan aquí.
+Claude-Hollywood/peliculas/ski/
