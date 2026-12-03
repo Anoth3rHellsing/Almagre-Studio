@@ -34,7 +34,7 @@
    ===================================================================== */
 const MUS_SK = { cache: { id: null, nodos: {} }, ac: null, ondas: {}, curvas: {}, bus: null };
 /* ---------- utilidades ---------- */
-function sonNodoSK(k, mk) { const C = MUS_SK.cache; if (C.id !== AU.buses) { for (const n of Object.values(C.nodos)) { for (const s of n.sal || []) { try { s.disconnect(); } catch (e) { } } for (const s of n.stop || []) { try { s.stop(); } catch (e) { } } } C.nodos = {}; C.id = AU.buses; }
+function sonNodoSK(k, mk) { const C = MUS_SK.cache; if (C.id !== AU.buses) { for (const n of Object.values(C.nodos)) { for (const s of n.sal || []) { try { s.disconnect(); } catch (e) { } } for (const s of n.stop || []) { try { s.stop(); } catch (e) { } } } C.nodos = {}; C.id = AU.buses; const P = MUS_SK.paron; if (P && P.context === AU.ac) { P.gain.cancelScheduledValues(0); P.gain.value = 1; } }
   return C.nodos[k] || (C.nodos[k] = mk()); }
 function sonCurvaSK(nombre, f) { let c = MUS_SK.curvas[nombre]; if (c) return c; c = new Float32Array(2049); for (let i = 0; i < c.length; i++) c[i] = f(i / 1024 - 1); return MUS_SK.curvas[nombre] = c; }
 function sonBusSK(nombre) { return sonNodoSK('bus:' + nombre, () => { const ac = AU.ac, M = MUS_SK, en = ac.createGain(), sal = [], stop = [];
@@ -401,7 +401,10 @@ const SON_SK = (() => { const T = SKTRI, P = SKPAG, N = SKNAD, C = SKCON, A = SK
     SKPAG: { explota, pasosBrann: cada(P.brann, P.brann + 2.4, .62), tension: [P.malas + .1, P.carga], cuerno: [P.carga, P.carga + .5] },
     SKNAD: { tema: { t0: N.corre, compas: nadB, compases: 24, golpes: cada(N.corre, N.ja + .01, nadB) }, pasos: cada(N.corre + .07, N.clava - .1, .29),
       clava: gN.clava ?? N.clava + .27, tirones: gN.tirones ?? [], tropieza: gN.tropieza ?? N.tropieza + .5, alSuelo: gN.alSuelo ?? N.tropieza + 1,
-      choques: [N.duelo + .25, N.duelo + .62].concat(gN.paradas ?? [N.duelo + 1.05, N.duelo + 2.15]), pierde: gN.pierde ?? N.pierde + .2, espadaClavada: gN.espadaClavada ?? N.pierde + 1.05,
+      pierde: gN.pierde ?? N.pierde + .2, espadaClavada: gN.espadaClavada ?? N.pierde + 1.05,
+      /* LA PELEA (D1): golpes [[t, tipo, fuerza]], parones [[t, d]] (hit-stop), escarchero {llega, zarpazos, salto, aterriza, derrapa, carga}, movs {tajo, estocada…};
+         silencioParon: cuánto calla la música ANTES de cada parón grande (d ≥ 0,08) */
+      golpes: gN.golpes ?? [[N.duelo + 2.2, 'metal', .45]], parones: gN.parones ?? [], escarchero: gN.escarchero ?? {}, movs: gN.movs ?? {}, silencioParon: .14,
       zambullida: gN.zambullida ?? N.casco + .05, cascoSalta: gN.cascoSalta ?? N.casco + .45, cascoCazado: gN.cascoCazado ?? N.casco + 1.15, cascoPuesto: gN.cascoPuesto ?? N.casco + 1.75,
       resbala: gN.resbala ?? N.resbala + .55, clonc: gN.clonc ?? N.resbala + 1.25, ja: N.ja, silba: impacto - 1.45, impacto, blanco, vuelve, pitido: [impacto + .04, impacto + 9.5],
       latidos: cada(vuelve + .1, C.mira, 1, (t, k) => t + .02 * k * k).filter(t => t < C.mira) },
@@ -454,6 +457,61 @@ function sonPagSK(E, at) { const P = SKPAG, X = SON_SK.SKPAG;
   at(X.tension[0], a => sonConBusSK('mus', () => sonCuerdasSK([38, 39, 50], a, X.tension[1] - X.tension[0], .8, { atk: 1.5, trem: 9, f: 1200, rel: .2 })));
   for (let t = X.tension[0] + .2, k = 0; t < X.tension[1] - .2; t += .75, k++) { const v = .35 + .03 * k; at(t, a => sonTimbalSK(38, a, v, sonBusSK('mus'))); }
   at(X.cuerno[0], a => { sonCuernoSK(45, a, .55, 1); sonRedobleSK(a, SKNAD.corre - X.cuerno[0], .2, 1, sonBusSK('mus')); }); at(X.cuerno[1], a => sonCuernoSK(50, a, .7, 1.1)); }
+/* ===================================================================== LA PELEA DE LA TIERRA DE NADIE (la de D1, golpe a golpe) ===================================================================== */
+/* el chirrido del hielo al resbalar (sin el golpe: ese llega en su golpe) */
+function sonChirridoSK(at, v = 1) { const d = sonBusSK('sfx'); tone(800, at, .28, .025 * v, 'sine', 2300, d, .01); tone(810, at, .28, .012 * v, 'square', 2320, d, .01); noiseHit(at, .5, { type: 'bandpass', f: 2200, f2: 1200, q: 2, vol: .05 * v, atk: .05, dest: d }); }
+/* el hielo que rasca al derrapar: ruido arenoso (trémolo cuadrado a 38 Hz) que baja, y un chillido */
+function sonRaspaHieloSK(at, dur = .9, v = 1, pan = 0) { const ac = AU.ac, d = sonPanSK(sonBusSK('sfx'), pan), s = ac.createBufferSource(), bp = ac.createBiquadFilter(), am = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain();
+  s.buffer = AU.white; s.loop = true; bp.type = 'bandpass'; bp.Q.value = 2.5; bp.frequency.setValueAtTime(3400, at); bp.frequency.exponentialRampToValueAtTime(1500, at + dur); l.type = 'square'; l.frequency.value = 38; lg.gain.value = .45; am.gain.value = .55; l.connect(lg); lg.connect(am.gain);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.09 * v, at + .04); g.gain.linearRampToValueAtTime(.05 * v, at + dur * .7); g.gain.linearRampToValueAtTime(0, at + dur); s.connect(bp); bp.connect(am); am.connect(g); g.connect(d); s.start(at, hsh(at, 3) * 2); l.start(at); s.stop(at + dur + .05); l.stop(at + dur + .05);
+  tone(1700, at + .05, dur * .6, .008 * v, 'sine', 1200, d, .02); }
+/* las estrellitas del culetazo (y del KO): tres campanitas que dan vueltas de lado a lado */
+function sonEstrellasSK(at, v = 1, vueltas = 2) { const d = sonBusSK('sfx'); for (let k = 0; k < 3 * vueltas; k++) { const a = at + k * .17, f = [2637, 3136, 3520][k % 3]; tone(f, a, .22, .012 * v * (1 - k / (3 * vueltas + 1)), 'sine', f * 1.03, sonPanSK(d, [-.5, 0, .5][k % 3]), .004); tone(f * 2.01, a, .08, .003 * v, 'sine', null, d, .002); } }
+/* EL CORTE DE LA ESTACA: el ¡CLINC! de la hoja, la madera que salta y el alambre que se suelta y vibra («bwoiiing») */
+function sonCorteSK(at, v = 1) { const ac = AU.ac, d = sonBusSK('sfx'); [[2900, 1, .35], [4300, .6, .25], [6100, .3, .15]].forEach(([f, a, du]) => tone(f, at, du, .03 * v * a, 'sine', f * .997, d, .001)); noiseHit(at, .02, { type: 'highpass', f: 3500, vol: .1 * v, dest: d });
+  noiseHit(at + .01, .06, { type: 'bandpass', f: 950, q: 2, vol: .08 * v, dest: d }); tone(310, at + .01, .07, .04 * v, 'triangle', 240, d, .001);
+  const os = ac.createOscillator(), bp = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), a = at + .04, du = 1.3; os.type = 'sawtooth'; os.frequency.setValueAtTime(190, a); os.frequency.exponentialRampToValueAtTime(150, a + du);
+  l.frequency.value = 9; lg.gain.setValueAtTime(26, a); lg.gain.exponentialRampToValueAtTime(2, a + du); l.connect(lg); lg.connect(os.frequency); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 1.6;
+  g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(.06 * v, a + .01); g.gain.exponentialRampToValueAtTime(.0005, a + du); os.connect(bp); bp.connect(g); g.connect(d); os.start(a); l.start(a); os.stop(a + du + .05); l.stop(a + du + .05); }
+/* el zarpazo del Escarchero: aire rápido y uñas de hielo */
+function sonZarpaSK(at, v = 1, pan = 0) { const d = sonPanSK(sonBusSK('sfx'), pan); noiseHit(at, .22, { type: 'bandpass', f: 900, f2: 3200, q: 1.1, vol: .1 * v, atk: .12, dest: d });
+  for (let i = 0; i < 4; i++) tone(3400 + 900 * hsh(i, 5), at + .1 + i * .018, .05, .008 * v, 'sine', null, d, .001); }
+/* la parada: ¡CLANG! y el acero que se queda sonando */
+function sonParadaSK(at, v = 1) { const d = sonBusSK('sfx'); sonEspadaSK(at, 1.3 * v, 77); [[1870, .5, 2.4], [2730, .3, 1.8], [3980, .15, 1.2]].forEach(([f, a, du]) => { tone(f, at, du, .02 * v * a, 'sine', f * .998, d, .002); tone(f * 1.004, at, du * .8, .012 * v * a, 'sine', null, d, .002); }); thump(at, .3 * v, 140); }
+/* hielo hueco: el ¡TONC! (la espada en la cabeza de cristal) y el ¡CLONC! grande */
+function sonToncSK(at, v = 1) { const d = sonBusSK('sfx'); tone(330, at, .3, .12 * v, 'triangle', 250, d, .002); tone(990, at, .15, .03 * v, 'sine', 800, d, .002); noiseHit(at, .05, { type: 'bandpass', f: 1300, q: 1.5, vol: .1 * v, dest: d });
+  for (let k = 0; k < 5; k++) tone(3200 + 2800 * hsh(k, 61), at + .03 + k * .04, .15, .008 * v, 'sine', null, d, .001); }
+/* TODA LA PELEA: los golpes (por tipo y por cuál es), los movimientos de SKI, el Escarchero y los parones (la música calla un instante antes de los grandes) */
+function sonPeleaSK(E, at, X) { const Mv = X.movs || {}, Es = X.escarchero || {}, ids = { clava: X.clava, suelta: X.suelta ?? Mv.tropiezo, alSuelo: X.alSuelo, culo: Mv.recibe != null ? Mv.recibe + .28 : null, aterriza: Es.aterriza, derrapa: Es.derrapa };
+  const es = (t, k) => ids[k] != null && Math.abs(t - ids[k]) < .03;
+  for (const [t, tipo, f] of X.golpes) { const v = .7 + f;
+    if (tipo === 'nieve') { if (es(t, 'clava')) at(t, a => sonClavaSK(a, 1));
+      else if (es(t, 'suelta')) at(t, a => { tone(480, a, .09, .05, 'sine', 1100, AU.bS, .002); noiseHit(a, .2, { type: 'highpass', f: 2500, vol: .05 }); });
+      else if (es(t, 'culo')) at(t, a => { thump(a, 1.1, 68); noiseHit(a, .35, { type: 'lowpass', f: 1600, vol: .1 }); sonEstrellasSK(a + .18, 1, 2); });
+      else if (es(t, 'aterriza')) at(t, a => sonPasoNieveSK(a, 1.2, { peso: 2.4, hielo: true, s: 21 }));
+      else if (es(t, 'derrapa')) at(t, a => sonRaspaHieloSK(a, .9, 1, .4));
+      else at(t, a => { thump(a, .5 + f, 80); noiseHit(a, .3, { type: 'lowpass', f: 1600, vol: .1 * v }); sonPasoNieveSK(a, v, { s: (t * 7) | 0 }); }); }
+    else if (tipo === 'corte') at(t, a => sonCorteSK(a, 1));
+    else if (tipo === 'golpe') at(t, a => { thump(a, .6 + f, 100); noiseHit(a, .05, { type: 'bandpass', f: 1500, q: 1, vol: .15 * v }); cloth(a, .25, .7); });
+    else if (tipo === 'metal') at(t, a => sonParadaSK(a, v));
+    else if (tipo === 'hielo') at(t, a => { sonToncSK(a, v); if (f >= .6) { sonCascoSK(a, .8); sonEstrellasSK(a + .25, .9, 3); } });
+    else if (tipo === 'clavada') at(t, a => sonClavaSK(a, .8, true));
+    else if (tipo !== 'zarpa') at(t, a => thump(a, v, 90)); }
+  /* los zarpazos (el aire antes del golpe), el salto, la llegada y la carga del Escarchero */
+  (Es.zarpazos || []).forEach((t, k) => at(Math.max(0, t - .12), a => sonZarpaSK(a, 1, k % 2 ? .3 : -.2)));
+  if (Es.salto != null) at(Es.salto, a => { whoosh(a, .35, .5, 300, 1200); sonPasoNieveSK(a, .8, { hielo: true, s: 23 }); });
+  if (Es.llega != null) for (let k = 0; k < 4; k++) at(Es.llega - 1.4 + k * .35, a => sonPasoNieveSK(a, .5 + k * .15, { peso: 1.6, hielo: true, s: 30 + k, pan: .5 }));
+  if (Es.carga != null) for (let t = Es.carga, k = 0; t < X.resbala - .05; t += .21, k++) at(t, a => sonPasoNieveSK(a, .8, { peso: 1.6, hielo: true, s: 40 + k, pan: .3 }));
+  /* los movimientos de SKI: el aire de cada tajo, la esquiva, rodar por la nieve, levantarse, huir */
+  const corte = (t, du, v, f0, f1) => { if (t != null) at(t, a => whoosh(a, du, v, f0, f1)); };
+  corte(Mv.tajo, .25, .6, 500, 2600); corte(Mv.estocada, .18, .55, 800, 3000); corte(Mv.parada, .12, .4, 700, 2200); corte(Mv.contra, .1, .55, 900, 3200); corte(Mv.tajoH, .3, .7, 500, 2800); corte(Mv.tajoArriba, .25, .7, 600, 3400);
+  if (Mv.esquiva != null) at(Mv.esquiva, a => { cloth(a, .25, .8); whoosh(a, .2, .3, 300, 1000); });
+  if (Mv.rodar != null) at(Mv.rodar, a => { cloth(a, .5, .9); for (let k = 0; k < 3; k++) sonPasoNieveSK(a + .08 + k * .15, .7, { s: 50 + k }); });
+  if (Mv.caida != null && X.alSuelo != null) at(Mv.caida, a => tone(1500, a, Math.max(.2, X.alSuelo - Mv.caida), .016, 'sine', 480, AU.bS, .01));   /* el silbato de émbolo que baja */
+  if (Mv.levantarse != null) at(Mv.levantarse, a => { cloth(a, .4, .6); sonPasoNieveSK(a + .3, .6, { s: 55 }); });
+  if (Mv.huye != null && Mv.vuelta != null) { for (let t = Mv.huye, k = 0; t < Mv.vuelta; t += .27, k++) at(t, a => sonPasoNieveSK(a, .75, { s: 60 + k, pan: .2 })); at(Mv.vuelta, a => { cloth(a, .3, .6); sonRaspaHieloSK(a, .3, .4); }); }
+  /* LOS PARONES: la música (y solo ella) calla X.silencioParon s antes de cada parón grande y vuelve cuando se suelta la imagen */
+  for (const [t, d] of X.parones) if (d >= .08) { const g = X.silencioParon; at(Math.max(0, t - g), a => { const P = MUS_SK.paron; if (!P) return; P.gain.cancelScheduledValues(a); P.gain.setTargetAtTime(0, a, .012); P.gain.setTargetAtTime(1, a + g + d, .06); }); } }
 /* 3 · TIERRA DE NADIE: EL TEMA DE SKI EN HUIDA (A · B · A con trompeta), los golpes del duelo torpe (en los instantes que dibuja D1), el ¡Ja!,
    la artillería que se acerca, EL OBÚS, el pitido y el corazón */
 function sonNadSK(E, at) { const N = SKNAD, X = SON_SK.SKNAD;
@@ -461,13 +519,12 @@ function sonNadSK(E, at) { const N = SKNAD, X = SON_SK.SKNAD;
   at(N.ja, a => sonConBusSK('mus', () => { sonMetalesSK([50, 54, 57, 62], a, .7, 1.3, { sfz: true }); sonTubaSK(38, a, .6, 1.2); sonPlatoSK(a, .8, 1.8); sonMarcoSK(a, 1.1); }));
   X.pasos.forEach((t, k) => at(t, a => sonPasoNieveSK(a, .8, { s: k, pan: -.2 })));
   at(X.clava, a => sonClavaSK(a)); X.tirones.forEach((t, k) => at(t, a => { noiseHit(a, .08, { type: 'bandpass', f: 1500 + 300 * (k % 3), q: 2, vol: .05 }); tone(260 + 20 * k, a, .12, .015, 'triangle', 200, AU.bS, .002); }));
-  at(X.tropieza - .3, a => sonTropiezaSK(a)); at(X.alSuelo, a => sonPasoNieveSK(a, .8, { s: 11 }));
-  X.choques.forEach((t, k) => { at(t - .14, a => whoosh(a, .16, .5, 600, 2600)); at(t, a => sonEspadaSK(a, 1, k, k % 2 ? .25 : -.25)); });
-  at(X.pierde - .1, a => sonEspadaSK(a, 1.1, 9)); [.1, .32, .54, .76].forEach(dt => at(X.pierde + dt, a => whoosh(a, .2, .35, 900, 2200))); at(X.espadaClavada, a => sonClavaSK(a, .7));
+  sonPeleaSK(E, at, X);
+  [.1, .32, .54].forEach(dt => at(X.pierde + dt, a => whoosh(a, .2, .35, 900, 2200)));
   at(X.zambullida, a => { whoosh(a, .25, .4, 400, 1400); sonPasoNieveSK(a + .2, 1, { s: 13 }); });
   at(X.cascoSalta, a => sonCascoSK(a, 1)); [.12, .34, .56].forEach(dt => at(X.cascoSalta + dt, a => whoosh(a, .18, .3, 800, 2000)));
   at(X.cascoCazado, a => { sonCascoSK(a, .45); cloth(a, .2, .6); }); at(X.cascoPuesto, a => sonCascoSK(a, .3));
-  at(X.resbala - .55, a => sonResbalaSK(a)); at(X.clonc, a => { sonCascoSK(a, .9); tone(1900, a + .05, .5, .012, 'sine', 2600, AU.bS, .01); });
+  at(X.resbala, a => sonChirridoSK(a, 1));
   at(X.silba, a => sonSilbaObusSK(a, X.impacto - X.silba, 1.1, .15));
   at(X.impacto, a => { sonCanonCercaSK(a, 1.35, .1, 7); sonPitidoSK(a + .04, X.pitido[1] - X.pitido[0], 1); });
   X.latidos.forEach((t, k) => at(t, a => sonLatidoSK(a, Math.max(.35, 1 - k * .06)))); }
@@ -596,6 +653,8 @@ function filmAudioInitSK() { const ac = AU.ac, M = MUS_SK, solo = (typeof window
   const cadena = (bus, rv) => { const duck = ac.createGain(), lp = ac.createBiquadFilter(), so = ac.createGain(), s = ac.createGain(); try { bus.disconnect(); } catch (e) { }
     bus.connect(duck); duck.connect(lp); lp.type = 'lowpass'; lp.frequency.value = ac.sampleRate * .45; lp.Q.value = .5; lp.connect(so); so.gain.value = solo === 'voz' ? 0 : 1; so.connect(AU.master); s.gain.value = rv; so.connect(s); s.connect(AU.rev); return { duck, lp, so }; };
   M.M = cadena(AU.mus, .2); M.S = cadena(AU.sfx, .14); M.A = cadena(AU.amb, .25);
+  /* EL PARÓN: una ganancia más en la música (detrás del agache) que solo mueven los eventos de la pelea; se pone a 1 al saltar */
+  M.paron = ac.createGain(); M.M.duck.disconnect(); M.M.duck.connect(M.paron); M.paron.connect(M.M.lp);
   AU.voz.gain.value = solo === 'resto' ? 0 : VOZ_SK;
   /* LAS SALAS LARGAS (4,2 s, oscuras al final): una para la música (sale por su agache: los silencios la callan) y otra para los efectos */
   const sala = (seed, dest, k) => { const len = Math.floor(ac.sampleRate * 4.2), ir = ac.createBuffer(2, len, ac.sampleRate), r = mulberry32(seed);
