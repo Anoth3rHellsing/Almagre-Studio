@@ -7,6 +7,7 @@
 <canvas id="hoja"></canvas>
 <canvas id="silu"></canvas>
 <canvas id="enc"></canvas>
+<canvas id="cmp"></canvas>
 <script>
 /* =====================================================================
    SKI · pruebas de diseño en pixel (cuatro direcciones). Código propio, sin el motor:
@@ -57,7 +58,7 @@ function cape(c, f) {
    siguen la onda y el bajo cambia de jirones. f = cuadro; c.frames = cuántos cuadros tiene el ciclo (2 o 4). */
 function capeOnda(c, f) {
   const O = 8, g = blank(c.w + O, c.h), L = c.bot - c.top, n = c.frames || 2;
-  const ph = n === 4 ? f * Math.PI / 2 + Math.PI / 4 : Math.PI / 2 + f * Math.PI;
+  const ph = n === 2 ? Math.PI / 2 + f * Math.PI : (f - (c.lag || 0)) * 2 * Math.PI / n + Math.PI / 4;
   for (let y = c.top; y <= c.bot + 6; y++) {
     const k = Math.max(0, Math.min(1, (y - c.top) / L));
     const wave = Math.sin(y * 0.38 - ph), rip = Math.round(c.ripple * k * wave);
@@ -80,7 +81,7 @@ function capeOnda(c, f) {
 /* pierna procedural (para andar): cadera → rodilla → pie, 3 px de ancho, rodillera y bota.
    cols = [claro, oscuro, rodillera, brillo, bota, bota oscura, puntera] */
 function legGrid(hip, knee, foot, cols, patch) {
-  const g = blank(44, 50), [C, c, S, W, A, a, T] = cols;
+  const g = blank(44, 58), [C, c, S, W, A, a, T] = cols;
   const seg = (p, q) => { const n = Math.max(1, Math.abs(q[1] - p[1])); for (let i = 0; i <= n; i++) { const y = p[1] + Math.sign(q[1] - p[1] || 1) * i, x = Math.round(p[0] + (q[0] - p[0]) * i / n);
     if (g[y]) { g[y][x - 1] = C; g[y][x] = C; g[y][x + 1] = c; } } };
   seg(hip, knee); seg(knee, foot);
@@ -510,8 +511,8 @@ V.D.perfil = [
    ojos ámbar que brillan, armadura negra con ribetes de plata, correas en X, bolsas, bolsa morada, capa larga
    rota, espadón oscuro). Lo nuestro, sin cambiar el aspecto: grieta fina de éter en la máscara (kintsugi),
    la bolsa morada brilla un poco (lleva éter), runas ámbar en la hoja, parche de éter en la espinilla. */
-V.E = {
-  titulo: 'E · Encapuchado', nota: 'el elegido: fiel a la referencia + kintsugi, bolsa de éter, runas ámbar',
+V.E1 = {
+  titulo: 'E1 · Encapuchado (1.ª)', nota: 'primera pasada',
   pal: { K: PXK, ...ETHER, H: [36, 34, 44], h: [20, 18, 26], j: [62, 60, 78], M: [242, 240, 232], m: [196, 196, 202],
     R: [150, 66, 24], O: [252, 152, 40], G: [255, 234, 150], A: [66, 68, 84], a: [42, 42, 54], g: [104, 108, 130],
     S: [190, 196, 208], s: [122, 126, 142], W: [246, 248, 252], L: [74, 52, 38], l: [48, 34, 28], P: [146, 100, 60], p: [100, 66, 40],
@@ -616,16 +617,179 @@ function ePerfil(legs, dy, frames, atras) {
     atras ? { x: 7, y: 27 + dy, rows: ['....sS', '...l..', '..AAa.', '..AAa.', 'sSs...'] } : { x: 8, y: 27 + dy, rows: ['Ss...', '.l...', '..AAa', '..AAa', '...sSs'] }];
   return L;
 }
-V.E.perfil = ePerfil([[14, 37], [13, 42], [18, 37], [19, 42]], 0, 2);
+V.E1.perfil = ePerfil([[14, 37], [13, 42], [18, 37], [19, 42]], 0, 2);
 /* paso de 4 cuadros: contacto · cruce (sube 1) · contacto contrario · cruce contrario */
-V.E.paso = [
+V.E1.paso = [
   ePerfil([[13, 37], [11, 42], [19, 37], [21, 42]], 0, 4, true),
   ePerfil([[18, 35], [14, 39], [17, 36], [16, 42]], -1, 4, true),
   ePerfil([[19, 37], [21, 42], [15, 37], [13, 42]], 0, 4, true),
   ePerfil([[16, 36], [16, 42], [19, 35], [15, 39]], -1, 4, true)];
 
+/* ---------- E2 · Encapuchado (segunda pasada): proporción de la referencia (cabeza ≈ 30 %, piernas largas, 54 px),
+   máscara ovalada más pequeña con ojos redondos y tranquilos, luz de borde gris que separa cuerpo y capa,
+   esclavina gris más clara que la capucha, forro de la capa más claro, espada fuera de la silueta, paso de 6 cuadros. */
+V.E2 = {
+  titulo: 'E2 · Encapuchado', nota: 'fiel a la referencia + grieta de éter, bolsa de éter, runas ámbar, rodillera de éter',
+  pal: { K: PXK, ...ETHER, H: [36, 34, 44], h: [20, 18, 26], j: [70, 68, 84], C: [66, 66, 80], c: [44, 44, 56], r: [128, 130, 148], k: [50, 48, 62],
+    N: [54, 58, 86], n: [38, 40, 62], A: [50, 50, 62], a: [32, 32, 42], g: [112, 116, 134],
+    S: [180, 186, 200], s: [114, 118, 136], W: [240, 243, 248], L: [128, 86, 52], l: [84, 56, 36], P: [150, 104, 62], p: [102, 68, 42],
+    V: [132, 76, 186], v: [88, 48, 134], U: [216, 180, 255], w: [100, 66, 156], D: [100, 102, 120], d: [66, 68, 82], x: [40, 40, 52],
+    M: [244, 242, 236], m: [198, 198, 206], G: [255, 244, 200], O: [255, 172, 52], R: [196, 96, 26], z: [246, 206, 168],
+    B: [84, 88, 106], b: [46, 48, 60], Y: [196, 146, 74], y: [134, 94, 46] },
+  frente: [
+    { cape: { w: 30, h: 58, top: 17, bot: 51, xl0: 3, xl1: 6, xr0: 18, xr1: 20, sway: 2, ripple: 2, back: 0.3, fold: 4,
+      teeth: [0, 2, 4, 1, 0, 3, 5, 2, 0, 1, 4, 2, 0, 3], cols: ['k', 'h', 'j'] }, x: 4, y: 0 },
+    { x: 4, y: 0, top: true, rows: [
+      '.......hhhhhhh',
+      '.....hhHHHHHHHHhh',
+      '....hHHHjjjjjjHHHh',
+      '...hHHjjKKKKKKjjHHh',
+      '...hHjKKMMMMMMKKjHh',
+      '..hHjKMMMMMMMEMMKjHh',
+      '..hHKMzRRzMMzRRzMKHh',
+      '..hHKMRGORMMRGORMKHh',
+      '..hHKMROORMMROORMKHh',
+      '..hHKMzRRzMMzRRzMKHh',
+      '..hHKMMMMMMMMMEMmKHh',
+      '..hHjKmMMMMMMEmmKjHh',
+      '..hHhjKmMMMMEmmKjHHh',
+      '..hHhhjKmmMmmmKjhhHh',
+      '..hHhhhhKmmmmKhhhhHh',
+      '..hHhhhhhKKKKhhhhhHh',
+      '...hhhhhhhhhhhhhhh',
+      '.rCCCCcLNNNNNLcCCCCc.',
+      'rCSsSCcNLNNNLNcCCSCCc',
+      'rCsSsCcNNLNLNNcCCCCCc',
+      'rCCSCCcNNNSNNNcCCCCcc',
+      '.rCCcCcNNLNLNNcCcCCc.',
+      '.gAAaKANLNNNLNAKgAAa.',
+      '.gAAaKALNNNNNLAKgAAa.',
+      '.gAAaKlllSWSlllKgAAa.',
+      '.SWSsKAAAAaAAAAKSWSs.',
+      '.sSSsKAAAAaAAAAKsSSs.',
+      '.SWSsKAAAaKaAAAKSWSs.',
+      '.KaAaKAAAaKaAAAKaAaK.',
+      '.KaAAKAAAaKaAAAKAAaK.',
+      '..KaaKAAAaKaAAAKaaK..',
+      '...KKKAAAaKaAAAKKK...',
+      '...KgAADDdKDDdAAaK',
+      '...KgAADDdKDDdAAaK',
+      '...KgAADDdKDDdAAaK',
+      '..KgAAADDdKDDdAAAaK',
+      '..KgAAADDdKDDdAAAaK',
+      '..KgAAADDdKDDdAAAaK',
+      '..KgAaKDDdKDDdKaAaK',
+      '..Kg.aKDDdKDDdKa.aK',
+      '..K..KSWSsKSWSsK..K',
+      '.....KsEqsKsSSsK',
+      '......KsssKsssK',
+      '......KDDdKDDdK',
+      '......KDDdKDDdK',
+      '......KDDdKDDdK',
+      '......KDDdKDDdK',
+      '......KDDdKDDdK',
+      '......KDDdKDDdK',
+      '......KDDdKDDdK',
+      '......KAAaKAAaK',
+      '......KAAaKAAaK',
+      '.....KgAAaKgAAaK',
+      '....KgAAAaKgAAAaK',
+      '....KKKKKKKKKKKKK'] },
+    { x: 10, y: 24, rows: ['PPp', 'PSp', 'ppp'] },
+    { x: 16, y: 24, ring: 'w', rows: ['l...', 'VVVv', 'VUVv', 'VVvv', '.vv.'] },
+    { blade: [5, 31, -6, 50, 3], rune: 'O', bc: ['B', 'W', 'b'] },
+    { x: 3, y: 26, rows: ['....Y', '....l', '.....', '.....', 'yYYYy'] }],
+};
+V.E2.frente.dy = 1;
+/* brazo procedural (para andar): hombro → codo → mano; manga negra con luz de borde, brazal de plata, guante */
+function armGrid(sh, el, ha) {
+  const g = blank(44, 58), pts = [];
+  const seg = (p, q) => { const n = Math.max(1, Math.abs(q[1] - p[1]), Math.abs(q[0] - p[0])); for (let i = 0; i <= n; i++) pts.push([Math.round(p[0] + (q[0] - p[0]) * i / n), Math.round(p[1] + (q[1] - p[1]) * i / n)]); };
+  seg(sh, el); seg(el, ha);
+  pts.forEach(([x, y], i) => { const brac = i > pts.length - 6 && i < pts.length - 1; if (!g[y]) return;
+    g[y][x - 1] = brac ? 'S' : 'g'; g[y][x] = brac ? (i % 2 ? 'W' : 'S') : 'A'; g[y][x + 1] = brac ? 's' : 'a'; });
+  const [hx, hy] = ha; for (const [dx, dy, c] of [[-1, 0, 'A'], [0, 0, 'A'], [1, 0, 'a'], [-1, 1, 'a'], [0, 1, 'A'], [1, 1, 'a']]) g[hy + dy][hx + dx] = c;
+  return g;
+}
+/* pierna de E2: como legGrid pero con rodillera grande (4×3) que se lee a ×1; ether = parche en la rodillera */
+function leg2(hip, knee, foot, cols, ether) {
+  const g = legGrid(hip, knee, foot, cols).map(r => r.slice()); while (g.length < 58) g.push(Array(44).fill('.'));
+  const [kx, ky] = knee, [, , S, W, , , ] = cols;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 2; dx++) g[ky + dy][kx + dx] = dy === 1 ? 's' : dx === 0 && dy === -1 ? W : dx === 2 ? 's' : S;
+  if (ether) { g[ky][kx] = 'E'; g[ky][kx + 1] = 'q'; g[ky - 1][kx + 1] = 'e'; }
+  return g;
+}
+const E2_CABEZA = [
+  '......hhhhhh',
+  '....hhHHHHHHh',
+  '...hHHjjjjjHHh',
+  '..hHHjjjKKKKKjh',
+  '..hHjjKKMMMMMKhh',
+  '.hHHjKMMMMMMEMKh',
+  '.hHjKMzRRzMMzRKh',
+  '.hHjKMRGORMMRGKh',
+  '.hHjKMROORMMROKh',
+  '.hHjKMzRRzMMzRKh',
+  '.hHjKMMMMMMEMMKh',
+  '.hHjjKmMMMMEmKh',
+  '.hHhjKmMMMEmmKh',
+  '.hHhhjKmmmmmK',
+  '.hHhhhhKKKKK',
+  '.hhhhhhhhhhh',
+  '..rCCCCCCCCc',
+  '.rCSsSCCCCCCc',
+  '.rCsSsCCCCCcc',
+  '.rCCSCCCCCcc',
+  '..rCcCCcCCc',
+  '..KgAAAANLNK',
+  '..KgAAAANNLK',
+  '..KglllllSWK',
+  '..KgAAAAAAAaK',
+  '..KgAAAAAAAaK',
+  '..KgAAAAAAAaK',
+  '..KgAAAAAAAaK',
+  '..KgAAAAAAAaK',
+  '..KgAAAAAAAaK',
+  '.KgAAAAAAAAaK',
+  '.KgAAAAAAAAaK',
+  '.KgAAAAAAAaK',
+  '.KgAAAAAAaK',
+  'KgAAAAAAaK',
+  'KgAAAAAaK',
+  'KgAAAAK',
+  'gA.AaK',
+  'g..aK'];
+const E2_LEJOS = ['d', 'x', 's', 'S', 'a', 'a', 's'], E2_CERCA = ['D', 'd', 'S', 'W', 'A', 'a', 'S'];
+/* o: { far:[knee,foot], near:[knee,foot], arm:[elbow,hand] (brazo libre, el cercano), dy, f (cuadro), n (cuadros), espada: 'delante'|'atras' } */
+function e2Perfil(o) {
+  const dy = o.dy || 0, X = 8, hip = [16, 31 + dy], sh = [15, 19 + dy];
+  const L = [
+    { cape: { w: 30, h: 58, top: 17, bot: 51, xl0: 3, xl1: -3, xr0: 11, xr1: 9, sway: 4, ripple: 2, back: 0.6, fold: 4, frames: o.n || 2, lag: o.n ? 1 : 0,
+      teeth: [0, 2, 4, 1, 0, 3, 5, 2, 0, 1, 4, 2, 0, 3], cols: ['k', 'h', 'j'] }, x: X, y: dy }];
+  if (o.espada === 'atras') L.push({ blade: [13, 31 + dy, 3, 50, 3], rune: 'O', bc: ['B', 'W', 'b'] }, { x: 12, y: 27 + dy, rows: ['Yy', '.l', 'aa', 'yYy'] });
+  L.push({ leg: [hip, o.far[0], o.far[1], E2_LEJOS], fn: leg2 }, { x: X, y: dy, rows: E2_CABEZA },
+    { x: 15, y: 23 + dy, rows: ['l..', 'Pp.', 'PSp', 'ppp'] },
+    { leg: [[hip[0] + 1, hip[1]], o.near[0], o.near[1], E2_CERCA, true], fn: leg2 },
+    { x: 17, y: 24 + dy, ring: 'w', rows: ['l..', 'VVv', 'UVv', 'vv.'] },
+    { arm: [sh, [o.arm[0][0], o.arm[0][1] + dy], [o.arm[1][0], o.arm[1][1] + dy]] });
+  if (o.espada === 'delante') { const [hx, hy] = o.arm[1]; L.push({ blade: [hx + 2, hy + dy + 3, hx + 11, hy + dy + 21, 3], rune: 'O', bc: ['B', 'W', 'b'] },
+    { x: hx - 1, y: hy + dy - 2, rows: ['Y..', '.l.', '...', '..yY', '...Yy'] }); }
+  return L;
+}
+V.E2.perfil = e2Perfil({ far: [[15, 41], [14, 52]], near: [[18, 41], [19, 52]], arm: [[16, 25], [18, 29]], espada: 'delante' });
+/* paso de 6 cuadros: contacto · bajada · cruce (sube) · contacto contrario · bajada · cruce. El brazo libre va
+   al revés que su pierna; la espada, en la otra mano, cuelga hacia atrás; la capa va un cuadro por detrás. */
+const PASO2 = [
+  { near: [[19, 40], [21, 52]], far: [[14, 41], [11, 51]], arm: [[13, 24], [11, 28]], dy: 0 },
+  { near: [[18, 41], [19, 52]], far: [[14, 40], [12, 49]], arm: [[14, 24], [12, 29]], dy: 1 },
+  { near: [[17, 40], [16, 52]], far: [[19, 39], [16, 48]], arm: [[15, 25], [15, 30]], dy: -1 },
+  { far: [[19, 40], [21, 52]], near: [[14, 41], [11, 51]], arm: [[17, 24], [20, 28]], dy: 0 },
+  { far: [[18, 41], [19, 52]], near: [[14, 40], [12, 49]], arm: [[16, 25], [18, 29]], dy: 1 },
+  { far: [[17, 40], [16, 52]], near: [[19, 39], [16, 48]], arm: [[15, 25], [15, 30]], dy: -1 }];
+V.E2.paso = PASO2.map((p, f) => e2Perfil({ ...p, f, n: 6, espada: 'atras' }));
+
 /* espada: hoja de w píxeles (2 o 3) de (x0,y0) a (x1,y1); filo claro W, lomo I/i; rune = runas que brillan en la hoja */
-function blade(b, rune, bc = ['W', 'I', 'i']) { const [x0, y0, x1, y1, w] = b, g = blank(40, 50), n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+function blade(b, rune, bc = ['W', 'I', 'i']) { const [x0, y0, x1, y1, w] = b, g = blank(44, 58), n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
   const steep = Math.abs(y1 - y0) >= Math.abs(x1 - x0);
   for (let k = 0; k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n);
     const put = (dx, dy, c) => { if (g[y + dy] && g[y + dy][x + dx] !== undefined) g[y + dy][x + dx] = c; };
@@ -635,14 +799,15 @@ function blade(b, rune, bc = ['W', 'I', 'i']) { const [x0, y0, x1, y1, w] = b, g
   return g; }
 /* ---------- composición: capas de atrás a delante, cada una con su contorno */
 function compose(v, f = 0, sil = false, pf = false) {
-  const W = 44, H = 50, OX = 6, out = blank(W, H);
+  const W = 44, H = 58, OX = 6, out = blank(W, H);
   const lay = (g, x, y, ring) => { const big = blank(W, H); stamp(big, g, x + OX, y); let o = outline(big);
     if (ring) o = o.map((r, j) => r.map((c, i) => c === 'K' && big[j][i] === '.' ? ring : c)); stamp(out, o, 0, 0); };
   const view = pf === 'paso' ? v.paso[f] : pf ? v.perfil : v.frente, dv = view.dy || 0;
   for (const l of view) { const dy = l.top ? 0 : dv;
     if (l.cape) lay(cape(l.cape, f), l.x - 8, l.y + dy);
     else if (l.blade) lay(blade(l.blade, l.rune, l.bc), 0, dy);
-    else if (l.leg) lay(legGrid(...l.leg), 0, dy);
+    else if (l.leg) lay((l.fn || legGrid)(...l.leg), 0, l.fn ? 0 : dy);
+    else if (l.arm) lay(armGrid(...l.arm), 0, 0);
     else lay(gridOf(l.frames ? l.frames[f] : l.rows), l.x, l.y + dy, l.ring);
   }
   if (v.quilt) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (out[y][x] === 'Q') out[y][x] = ((x + y) % 4 === 0 || (x - y + 400) % 4 === 0) ? v.quilt[1] : v.quilt[0];
@@ -682,8 +847,8 @@ function forest(ctx, x0, y0, w, h, s, seed = 1) {
 
 /* ---------- hoja */
 const Q = new URLSearchParams(location.search), STATIC = Q.has('static');
-const S = 5, SPW = 44, CELLW = 40 * S, ROWH = 50 * S, LAB = 30, GAP = 12;
-const ORDER = ['A', 'B', 'C', 'D', 'E'];
+const S = 5, SPW = 44, CELLW = 40 * S, ROWH = 58 * S, LAB = 30, GAP = 12;
+const ORDER = ['A', 'B', 'C', 'D', 'E2'];
 const NEUTRO = '#cdc7bb', NEUTRO2 = '#e9e5dc';
 /* recorta el ancho vacío de una cuadrícula para colocarla centrada en su celda */
 const spanOf = g => { let a = 99, b = -1; for (const r of g) r.forEach((c, x) => { if (c !== '.') { a = Math.min(a, x); b = Math.max(b, x); } }); return [a, b]; };
@@ -720,42 +885,42 @@ function drawSheet(t) {
   });
 }
 function drawSil() {
-  const s = 4, cw = 36 * s, Wd = 40 + ORDER.length * (2 * cw + 30) + 120, Hd = 50 + 50 * s + 150;
+  const s = 4, cw = 36 * s, Wd = 40 + ORDER.length * (2 * cw + 30) + 120, Hd = 50 + 58 * s + 150;
   const cv = document.getElementById('silu'); cv.width = Wd; cv.height = Hd; const ctx = cv.getContext('2d');
   ctx.fillStyle = '#ece8e0'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#2a2420'; ctx.font = 'bold 22px system-ui';
   ctx.fillText('SKI · siluetas (frente y perfil; ×4, y abajo ×2 y ×1)', 20, 32);
-  ORDER.forEach((k, i) => { const v = V[k], x = 20 + i * (2 * cw + 30), base = 44 + 50 * s;
+  ORDER.forEach((k, i) => { const v = V[k], x = 20 + i * (2 * cw + 30), base = 44 + 58 * s;
     putIn(ctx, compose(v, 0, true), v.pal, x, cw, base, s, PXK); putIn(ctx, compose(v, 0, true, true), v.pal, x + cw + 10, cw, base, s, PXK);
     putIn(ctx, compose(v, 0, true), v.pal, x + 20, 100, base + 112, 2, PXK); putIn(ctx, compose(v, 0, true, true), v.pal, x + 110, 100, base + 112, 2, PXK);
     putIn(ctx, compose(v, 0, true), v.pal, x + 220, 44, base + 112, 1, PXK); putIn(ctx, compose(v, 0, true, true), v.pal, x + 262, 44, base + 112, 1, PXK);
     ctx.font = 'bold 15px system-ui'; ctx.fillStyle = '#2a2420'; ctx.fillText(v.titulo, x + 10, base + 138); });
-  const x = Wd - 110, base = 44 + 50 * s; paint(ctx, RAMIRO.grid, RAMIRO.pal, x, base - 13 * s, s, PXK);
+  const x = Wd - 110, base = 44 + 58 * s; paint(ctx, RAMIRO.grid, RAMIRO.pal, x, base - 13 * s, s, PXK);
   ctx.font = '13px system-ui'; ctx.fillText('Ramiro', x + 10, base + 22);
 }
 function drawSolo(k) {
   const v = V[k], z = +(Q.get('z') || 10), cv = document.getElementById('hoja'), views = [compose(v, 0), compose(v, 1)];
   if (v.perfil) views.push(compose(v, 0, false, true));
-  if (v.paso) for (let k = 0; k < 4; k++) views.push(compose(v, k, false, 'paso'));
-  cv.width = views.length * 44 * z + 20; cv.height = 52 * z; const ctx = cv.getContext('2d');
+  if (v.paso) for (let k = 0; k < v.paso.length; k++) views.push(compose(v, k, false, 'paso'));
+  cv.width = views.length * 44 * z + 20; cv.height = 58 * z; const ctx = cv.getContext('2d');
   ctx.fillStyle = '#cfc9bd'; ctx.fillRect(0, 0, cv.width, cv.height);
   views.forEach((g, i) => paint(ctx, g, v.pal, 10 + i * 44 * z, 0, z));
 }
 /* ---------- hoja de E sola (×6): todas sus piezas y el paso de 4 cuadros */
 function drawEnc(t) {
-  const v = V.E, s = 6, cw = 40 * s, rh = 50 * s, lab = 26, gap = 12;
-  const fr = STATIC ? 0 : Math.floor(t / 0.32) % 2, pf = STATIC ? -1 : Math.floor(t / 0.18) % 4;
+  const v = V.E2, s = 6, cw = 36 * s, rh = 58 * s, lab = 26, gap = 12;
+  const fr = STATIC ? 0 : Math.floor(t / 0.32) % 2, pf = STATIC ? -1 : Math.floor(t / 0.14) % 6;
   const fila1 = [['idle · cuadro 1 (+ Ramiro)', 1.5, NEUTRO, () => compose(v, STATIC ? 0 : fr)], ['capa · cuadro 2', 1, NEUTRO, () => compose(v, 1)],
     ['perfil 3/4', 1, NEUTRO, () => compose(v, STATIC ? 0 : fr, false, true)], ['silueta', 1, NEUTRO2, () => compose(v, 0, true)], ['silueta perfil', 1, NEUTRO2, () => compose(v, 0, true, true)]];
   const fila2 = [['bosque de luna', 1.5, 0, () => compose(v, STATIC ? 0 : fr)], ['bosque · perfil', 1, 0, () => compose(v, 0, false, true)],
     ['bosque · paso', 1, 0, () => compose(v, pf < 0 ? 1 : pf, false, 'paso')], ['×1  ×2', 1, NEUTRO, null], ['capa: cuadro 2 − cuadro 1', 1, NEUTRO2, 'capas']];
-  const fila3 = [0, 1, 2, 3].map(k => ['paso · cuadro ' + (k + 1) + (k % 2 ? ' (cruce, sube 1)' : ' (contacto)'), 1, NEUTRO, () => compose(v, k, false, 'paso')]);
+  const fila3 = [0, 1, 2, 3, 4, 5].map(k => ['paso ' + (k + 1) + ' · ' + ['contacto', 'bajada', 'cruce (sube)'][k % 3], 1, NEUTRO, () => compose(v, k, false, 'paso')]);
   fila3.push(['paso · silueta', 1, NEUTRO2, () => compose(v, 0, true, 'paso')]);
-  const rows = [fila1, fila2, fila3], Wd = 20 + fila1.reduce((a, c) => a + c[1] * cw + gap, 0), Hd = 80 + rows.length * (rh + lab + 10);
+  const rows = [fila1, fila2, fila3], Wd = 20 + fila3.reduce((a, c) => a + c[1] * cw + gap, 0), Hd = 80 + rows.length * (rh + lab + 10);
   const cv = document.getElementById('enc'); cv.width = Wd; cv.height = Hd; const ctx = cv.getContext('2d');
   ctx.fillStyle = '#ddd8ce'; ctx.fillRect(0, 0, Wd, Hd);
-  ctx.fillStyle = '#2a2420'; ctx.font = 'bold 26px system-ui'; ctx.fillText('SKI · E · Encapuchado (×6)', 20, 36);
+  ctx.fillStyle = '#2a2420'; ctx.font = 'bold 26px system-ui'; ctx.fillText('SKI · E2 · Encapuchado (×6)', 20, 36);
   ctx.font = '13px system-ui'; ctx.fillStyle = '#5a5048';
-  ctx.fillText('fiel a la referencia · lo nuestro: grieta de éter en la máscara, bolsa morada que brilla (lleva éter), runas ámbar en la hoja, parche de éter en la espinilla · Ramiro a la misma escala', 20, 58);
+  ctx.fillText('fiel a la referencia · lo nuestro: grieta de éter en la máscara, bolsa morada que brilla (lleva éter), runas ámbar en la hoja, parche de éter en la rodillera · Ramiro a la misma escala', 20, 58);
   rows.forEach((fila, r) => { let x = 20; const y0 = 76 + r * (rh + lab + 10), base = y0 + lab + rh - 16;
     fila.forEach(([label, wf, bg, fn], ci) => { const w = wf * cw;
       if (bg) { ctx.fillStyle = bg; ctx.fillRect(x, y0 + lab, w, rh); } else forest(ctx, x, y0 + lab, w, rh, s, 7 + r * 3 + ci);
@@ -769,7 +934,20 @@ function drawEnc(t) {
         putIn(ctx, g, v.pal, x + 90, 100, base, 2); paint(ctx, RAMIRO.grid, RAMIRO.pal, x + 190, base - 26, 2); }
       x += w + gap; }); });
 }
+/* ---------- comparación E1 | E2 (| referencia, se pega aparte al exportar) */
+function drawCmp() {
+  const s = 6, cw = 44 * s, rh = 58 * s, Wd = 20 + 3 * (cw + 16), Hd = 70 + rh + 170;
+  const cv = document.getElementById('cmp'); cv.width = Wd; cv.height = Hd; const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ddd8ce'; ctx.fillRect(0, 0, Wd, Hd); ctx.fillStyle = '#2a2420'; ctx.font = 'bold 24px system-ui'; ctx.fillText('SKI · E1 | E2 | referencia', 20, 34);
+  [['E1', 'E1 · primera pasada (×6)'], ['E2', 'E2 · segunda pasada (×6)'], [null, 'referencia (reducida)']].forEach(([k, lab], i) => {
+    const x = 20 + i * (cw + 16), y0 = 56, base = y0 + rh - 6; ctx.fillStyle = NEUTRO; ctx.fillRect(x, y0, cw, rh);
+    ctx.fillStyle = '#5a5048'; ctx.font = 'bold 13px system-ui'; ctx.fillText(lab, x, y0 + rh + 20);
+    if (!k) return; const v = V[k], g = compose(v, 0); putIn(ctx, g, v.pal, x, cw, base, s);
+    ctx.fillStyle = NEUTRO; ctx.fillRect(x, y0 + rh + 30, cw, 130); const b2 = y0 + rh + 150;
+    putIn(ctx, g, v.pal, x + 10, 50, b2, 1); paint(ctx, RAMIRO.grid, RAMIRO.pal, x + 60, b2 - 13, 1); putIn(ctx, g, v.pal, x + 90, 100, b2, 2); paint(ctx, RAMIRO.grid, RAMIRO.pal, x + 190, b2 - 26, 2);
+  });
+}
 function loop(ts) { if (Q.get('solo')) { drawSolo(Q.get('solo')); return; } drawSheet(ts / 1000); drawEnc(ts / 1000); if (!STATIC) requestAnimationFrame(loop); }
-drawSil(); loop(0);
+drawSil(); drawCmp(); loop(0);
 window.__ready = true;
 </script></body></html>
