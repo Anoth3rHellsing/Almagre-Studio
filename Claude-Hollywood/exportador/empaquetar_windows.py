@@ -220,7 +220,7 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "${DESINST}"
   DeleteRegKey HKCU "Software\Almagre Studios\Exportador"
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "¿Borrar también lo que instaló «Instalar lo necesario» (Python propio, Playwright, Chromium y ffmpeg, unos 300 MB) y los ajustes?$\r$\n$\r$\nLos vídeos que hayas exportado no se tocan." IDNO fin
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "¿Borrar también lo que instaló «Instalar lo necesario» (Python propio, Playwright, Chromium y ffmpeg, unos 300 MB) y los ajustes?$\r$\n$\r$\nLos vídeos que hayas exportado no se tocan." /SD IDNO IDNO fin
     RMDir /r "$PROFILE\.claude-hollywood\exportador"
     RMDir "$PROFILE\.claude-hollywood"
   fin:
