@@ -32,8 +32,10 @@
      delante de la VENTANILLA. Ver CIUDAD_SK.
    almacenSK + o.cajas: [{txt: 'Índice dcho.'}] y el cristal nuevo de «Mano dcha.» (ver más abajo; sin eso, el almacén de siempre).
 
-   Coste (CPU, 1280 × 720, con la luz y el acabado): ver el informe del agente E1 y pruebas/dunas.js (SK_TAG=… node pruebas/dunas.js).
-   Lo pesado se pinta una vez: en el capítulo 3, en la carga (LOAD_SERIE_SK); en otro capítulo, la primera vez que se usa cada sitio.
+   Coste medido (CPU, 1280 × 720, con la luz y el acabado; pruebas/dunas.js): 4–9 ms por cuadro las dunas, 5–8 el campamento, 5–7 el oasis,
+   5 la ciudad. Nada lee la pantalla (un drawImage del lienzo principal sobre sí mismo cuesta ~40 ms en CPU: la calima y el reflejo del
+   oasis se pintan sin copiarla). Lo pesado se pinta una vez: en el capítulo 3, en la carga (LOAD_SERIE_SK, seis pasos: 19 s medidos con
+   la máquina muy cargada); en otro capítulo, la primera vez que se usa cada sitio (0,2–1 s).
    ===================================================================== */
 const DUN_SK = { suelo: {}, rejilla: {}, sombra: {}, cielo: {}, telon: {}, lejos: {} };      /* lo pintado (cada cosa la primera vez que se usa) */
 /* ---------- las horas: el sol (acimut desde +z hacia +x y altura, en grados), la luz y la paleta de la arena ---------- */
@@ -528,7 +530,7 @@ function dunDosLucesDibSK(P, x, y, z, k, lado, o = {}) { if (z - CAM.z < 12) ret
    ===================================================================== */
 function dunCactusPintaSK(sem, alto, brazos, cm = 2.6, o = {}) {
   const wpx = Math.round(150 / cm), hpx = Math.round((alto + 20) / cm), tw = Math.round(36 / cm * (o.grueso ?? 1)), cx = Math.round(wpx / 2), base = hpx - 1;
-  const verde = [[34, 60, 44], [56, 92, 58], [84, 124, 72], [120, 156, 92], [160, 186, 120]];
+  const verde = [[22, 42, 34], [38, 68, 46], [60, 96, 58], [90, 126, 74], [128, 158, 100]];
   /* la columna (redondeada arriba), con costillas verticales; u = −1…1 a lo ancho */
   const col = (x, y, x0, y0, ancho, largo, horiz) => { const L = horiz ? x - x0 : y0 - y, Wd = ancho / 2, u = horiz ? (y - (y0)) / Wd : (x - x0) / Wd; if (L < 0 || L > largo + Wd || Math.abs(u) > 1) return null;
     if (L > largo) { const dd = Math.hypot(u, (L - largo) / Wd); if (dd > 1) return null; }
@@ -652,7 +654,7 @@ function campamentoSK(put_, t, o = {}) {
     if (i === 1) { const p = PJ(x, -40, z - 2), s = PS(z); LGT(p[0], p[1], 120 * s, '255,190,110', .5 * (.9 + .1 * Math.sin(t * 7))); ctx.fillStyle = `rgba(255,190,110,${.55 + .1 * Math.sin(t * 7)})`; ctx.fillRect(p[0] - 10 * s, p[1] - 14 * s, 20 * s, 30 * s); } }));
   /* los cactus de fondo y el de entrenar (con su brazo, que cae con o.rama) */
   Q.CACTOS.forEach(([x, z, i, k]) => put_(z, () => { const P = Pt.otros[i % 3]; sombraContacto(x - 30 * k, x + 30 * k, z - 12, z + 12, { r: 18, a: .4, col: [6, 6, 14], round: true }); dunDosLucesDibSK(P.tronco, x, 2, z, luzF(x, z), lado(x), { k }); }));
-  const [cx, cz] = Q.CACTUS, R_ = campRamaSK(t, o.rama), kc = luzF(cx, cz);
+  const [cx, cz] = Q.CACTUS, R_ = campRamaSK(t, o.rama), kc = luzF(cx, cz) * .75;
   put_(cz, () => { const C = Pt.cactus; sombraContacto(cx - 26, cx + 26, cz - 10, cz + 10, { r: 16, a: .55, col: [6, 6, 14], round: true });
     if (!R_) dunDosLucesDibSK(C.tronco, cx, 2, cz, kc, lado(cx));
     else { /* sin el brazo derecho: el tronco limpio (un lienzo sin brazos) y el brazo suelto */
