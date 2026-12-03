@@ -4,8 +4,8 @@ Dos vídeos y cuatro miniaturas. Los MP4 y los PNG viven en `Claude-Hollywood/pe
 
 | Qué | Archivo | Formato |
 |---|---|---|
-| El capítulo | `ski-cap2-primer-contrato.mp4` | 1920×1080 a 60 fps, 9:21 (__TAM__) |
-| El capítulo en partes (menos de 380 MiB cada una) | `ski-cap2-primer-contrato.parte1.mp4`… `.parte__NP__.mp4`, que se unen con `unir-ski-cap2.sh` (o `.bat` en Windows) | sin recodificar |
+| El capítulo | `ski-cap2-primer-contrato.mp4` | 1920×1080 a 60 fps, 9:21 (1,22 GB) |
+| El capítulo en partes (menos de 380 MiB cada una) | `ski-cap2-primer-contrato.parte1.mp4`… `.parte4.mp4`, que se unen con `unir-ski-cap2.sh` (o `.bat` en Windows) | sin recodificar |
 | El short | `ski-cap2-short.mp4` | 1080×1920 a 60 fps, 0:56 |
 | Miniatura del capítulo · A (la recomendada) | `ski-cap2-miniatura-a-hay-salsa.png` | 1280×720 |
 | Miniatura del capítulo · B | `ski-cap2-miniatura-b-hace-falta.png` | 1280×720 |
@@ -110,7 +110,11 @@ El capítulo 3 tocaría el martes 5 de enero (víspera de Reyes); si no está li
 ## Cómo salieron
 | Vídeo | Duración | Fotogramas | Tamaño | LUFS integrados | Pico verdadero | Audio |
 |---|---|---|---|---|---|---|
-| El capítulo | __DUR__ | __NF__ | __TAM__ | __LUFS__ | __TP__ | AAC 48 kHz estéreo, 256 kb/s |
-| El short | __SDUR__ | __SNF__ | __STAM__ | __SLUFS__ | __STP__ | AAC 48 kHz estéreo |
+| El capítulo | 9:21,34 | 33 680 (todos) | 1,22 GB | −14,4 (LRA 7,2 LU) | −1,8 dBTP | AAC 48 kHz estéreo, 256 kb/s |
+| El short | 0:56,95 | 3417 (todos) | 63 MB | −14,6 (LRA 5,0 LU) | −1,4 dBTP | AAC 48 kHz estéreo |
 
-__NOTAS__
+- **El capítulo** salió del Exportador por bloques (19 bloques de 30 s, dos navegadores de imagen y uno de sonido) en 73 minutos. Se renderizó de una copia fija del HTML (`dist/ski-cap2-pub.html`, idéntica byte a byte a `dist/ski-cap2.html` y a la versión aprobada), para que la huella del plan no cambie si alguien reconstruye mientras tanto. ffprobe: 60/1 fps, 1920×1080, sin cuadros perdidos (los 33 680 esperados) y decodifica entero sin errores.
+- **El pico del capítulo:** el MP4 del Exportador medía +1,8 dBTP por un chasquido de una muestra en «¡Un forastero!» (73,0 s). Se recodificó solo el audio con un limitador a 192 kHz (`alimiter`, techo 0,79) y la imagen copiada tal cual (`-c:v copy`): el flujo de vídeo tiene el mismo MD5 que antes. Quedó en −14,4 LUFS y −1,8 dBTP.
+- **Las cuatro partes** se hicieron con el muxer de segmentos de ffmpeg (`-c copy`, cortes en fotogramas clave a los 98,03, 205,35 y 387,5 s): 5882 + 6439 + 10 929 + 10 430 fotogramas, de 293 a 307 MB cada una. Los paquetes de vídeo de las partes son idénticos a los del original (`framemd5`), y unidas con `concat` también (comparando con el original pasado por `h264_mp4toannexb`, que es lo que aplica `concat`); el audio unido tiene el mismo MD5.
+- **El short** salió del Exportador en 7 minutos, después del capítulo. Antes: barrido sin errores (228 instantes y unos 3000 cuadros seguidos alrededor de cada corte), 529 eventos de audio sin errores y las miniaturas sin errores. Los tres tramos se igualaron después del compresor (`NIVEL_SKS`): sin eso salían a −16,9, −13,9 y −11,1 LUFS.
+- Se miraron cuadros sacados de los dos MP4: del capítulo, la cabecera (negro, máscara, almacén, logo, mordisco de Brusca, losa), el bosque, la aldea, el sótano, el puente y el final; del short, el primer cuadro con el rótulo, el inserto del contrato, el combate, el sótano y el cartel. El volumen se midió con `ffmpeg -af ebur128=peak=true`. Pendiente de oído humano.

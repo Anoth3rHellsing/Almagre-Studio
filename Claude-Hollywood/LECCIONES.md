@@ -1965,3 +1965,29 @@ Segundo capítulo de la serie. Es el primero que comparte lo común de la serie 
 - **Si una pose cambia el arma, el arma cambia en el sprite, no en una capa aparte.** Las amanitas llevan `o.arma` ('lanza', 'rota' o 'ninguna') en todas sus poses. Desde el desarme, eso se mantiene en todas las escenas que vienen después.
 - **Al interpolar fotogramas clave,** si a uno de los dos extremos le falta una clave, el valor no puede quedar `undefined`.
 - **Una pelea se coreografía en una tabla:** tiempo, golpe, respuesta y plano. Ningún golpe se repite, hay pausas de impacto en los choques buenos y el terreno participa (tablas que saltan, barandilla que se comba).
+
+## Las desventuras de SKI · capítulo 2 · la publicación (MP4, short y miniaturas, 2026)
+- **Un inserto pensado para 16:9 no se reencuadra: se compone otra vez para el vertical.** El contrato de las cuatro firmas se salía por los lados. En el short, `aldInsertoSK` se envuelve y, en vertical, dibuja su propio papel a pantalla completa (`insertoVSKS` en `ski/cap2/short/src/50_short.js`): las tres firmas una debajo de otra y la letra pequeña abajo, con los mismos tiempos y la misma pluma.
+- **El encuadre vertical por tramos necesita zum, no solo centro.** `ENCUADRE_SKS` lleva `[desde, hasta, c, k, ym]`: centro horizontal, zum y la altura de pantalla que se queda quieta (`CAM.zoom *= k; CAM.ty = ty0*k + ym*(1-k)`). Hay dos motivos:
+  - si se aleja la cámara sin fijar el suelo, sale negro por debajo;
+  - en vertical los bocadillos van siempre arriba, así que una cara que quede en el tercio superior se tapa (la tapa de Pliego).
+- **Una pelea en vertical va en un solo plano abierto** (`k = .6`, con el suelo fijo). Con los cortes de la película, el vertical enseñaba pared vacía en la mitad de los golpes.
+- **El nivel de cada tramo del short se iguala después del compresor** (`MUS_SK.post`, en `beds`, con un factor por tramo). Los tres tramos salieron a −16,9, −13,9 y −11,1 LUFS. `FILM.fade` no vale para esto, porque solo actúa en directo y no en el render del Exportador. Al subir un tramo, se vuelve a medir el pico verdadero: el ¡TONC! del bastón pasó a +0,2 dBTP.
+- **El logo nuevo de la serie en una miniatura es el de la cabecera, no una versión en Cinzel:**
+  - `entM` (la I mordida), con las dos mitades separadas por el tajo y la de arriba desplazada;
+  - «LAS DESVENTURAS DE» encima;
+  - celda de 10 px o más a 720 de alto, para que se lea a 160 px.
+  
+  Las frases van con la misma letra pixel (`cabTextoSK`). Con `alto` en `frasesMSK`, la frase no baja hasta el logo.
+- **Para rehacer una miniatura vieja con otro logo, primero se comprueba que la vieja sale igual píxel a píxel.** Así se sabe que lo único que cambia es el logo (`presNuevo` en `ski/cap1/short/src/60_miniaturas.js`).
+- **La cuenta atrás del Exportador miente cuando la CPU no da para todo.** Mientras x264 y los dos navegadores de imagen trabajaban, cada segmento de sonido de 30 s tardaba media hora y la estimación decía 28 min para el final. Al acabar la imagen, cada segmento tardó unos 40 s.
+- **El Exportador borra su carpeta `.partes` al terminar bien, `sonido.wav` incluido.** Si se piensa retocar el audio, hay que guardarlo antes. Aquí no se guardó, y el arreglo del pico se hizo sobre el AAC.
+- **Un chasquido de una sola muestra da +1,8 dBTP después del AAC.** Pasó con «¡Un forastero!» a 73,0 s, aunque el render anterior medía −1. El pico verdadero cambia de un render a otro, así que se mide siempre el MP4 final. El arreglo fue recodificar solo el audio, sin tocar la imagen:
+  ```
+  ffmpeg -i X.mp4 -map 0:v -map 0:a -c:v copy -af "aresample=192000,alimiter=limit=0.79:attack=1:release=30:level=false,aresample=48000" -c:a aac -b:a 256k X.limitado.mp4
+  ```
+  La imagen queda idéntica (mismo MD5 del flujo de vídeo) y el resultado medía −14,4 LUFS y −1,8 dBTP.
+- **Con poco disco, los bloques terminados se pueden mover a `/dev/shm` y dejar un enlace en su sitio.** El Exportador los sigue encontrando, y así cabe el último paso, la unión.
+- **Las partes de menos de 380 MiB se cortan en fotogramas clave con el muxer `segment`.** Se comprueban así:
+  - `framemd5` de las partes contra el original: los paquetes son iguales;
+  - la unión con `concat`, comparada con el original pasado por `h264_mp4toannexb`, porque el demuxer `concat` lo aplica y el `md5` de la unión no coincide con el del original aunque los fotogramas sean los mismos.
