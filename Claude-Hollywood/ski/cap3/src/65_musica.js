@@ -603,7 +603,7 @@ const MEZCLA3_SK = { vol: 3.0, voz: 1.5,
     room: { oficina: .012, almacen: .011, fin: .007 }, aullido: { calavera: .008, oficina: .002 },
     gentio: { mercado: .03, puesto: .018, oficina: .003 }, fuego: { noche: .02 }, grillos: { noche: .003, oasis: .0015 }, tripa: { barriga: .02 }, agua: { agua: .03 } },
   racha: ['viento', 'arena', 'aullido'],
-  agache: { def: .3, cielo: .25, dunas: .25, mercado: .22, puesto: .25, oficina: .35, noche: .4, barriga: .22, oasis: .3, almacen: .2, grimr: .16, sfx: .6, amb: .55, piedra: .45 },
+  agache: { def: .3, cielo: .25, dunas: .25, mercado: .22, puesto: .25, oficina: .35, noche: .4, barriga: .14, oasis: .3, almacen: .2, grimr: .16, sfx: .6, amb: .55, piedra: .45 },
   trim: { SKINT: .92, SKDUN: 1.5, SKVAR: 1.3, SKPAT: 1.8, SKGAN: 1.6, SKENT: 1.4, SKVIE: 1.1, SKDEN: 1.6, SKMED: 1.4, SKQUE: 2.2, SKSAL: 1.5, SKFIN: 1 },
   post: { SKVAR: 1.12, SKPAT: 1.2, SKENT: 1.12, SKMED: 1.18, SKDEN: 1.06 },
   lp: t => t >= SKSAL.ciudad && t < SKSAL.END ? 1100 : 20000 };
