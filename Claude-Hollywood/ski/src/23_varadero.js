@@ -246,7 +246,7 @@ function varAldeaListaSK() {
   const Q = VARADERO_SK; if (Q.PUESTOS.length) return; const C = Q.COSTILLAS, r = mulberry32(3401), tipos = ['frutas', 'cantaros', 'telas', 'alfombras', 'especias', 'gotas', 'frutas', 'cantaros', 'telas', 'especias'];
   for (let i = 0; i < C.length - 1; i++) for (const lado of [-1, 1]) { const za = C[i].z + VAR_ARCO_SK.D * C[i].k, zb = C[i + 1].z, Am = Math.min(C[i].A, C[i + 1].A), tela = (i * 2 + (lado > 0 ? 1 : 0)) * 3 % VAR_TELAS_SK.length;
     const tenazas = i === 4 && lado > 0, vacio = (i === 0 && lado < 0) || (i === 9 && lado > 0) || (i === 6 && lado < 0);
-    Q.TOLDOS.push({ x0: lado * Am * .9, x1: lado * 400, z0: za, z1: zb, y0: -400 - (i % 3) * 14, y1: -300 + (i % 2) * 8, tela, lado, i });
+    Q.TOLDOS.push({ x0: lado * Am * .9, x1: lado * 400, z0: za, z1: zb, y0: -400 - (i % 3) * 14, y1: -300 + (i % 2) * 8, tela, lado, i, sinPalos: tenazas, sinPaloZ1: i === 3 && lado > 0 });
     if (i % 3 !== 2 || lado < 0) Q.CORTINAS.push({ x: lado * Am * .88, z0: za + 10, z1: zb - 10, y0: -400 - (i % 3) * 14, tela: (tela + 3) % VAR_TELAS_SK.length, lado, alfombra: i % 4 === 1 });
     if (tenazas || vacio) { if (vacio) Q.EXTRAS.push([lado * 560, (za + zb) / 2, -lado, 'curioso']); continue; }
     const tipo = tipos[(i * 2 + (lado > 0 ? 3 : 0)) % tipos.length], m = { x0: lado > 0 ? 430 : -650, x1: lado > 0 ? 650 : -430, z0: za + 70, z1: zb - 60, y: -92 };
@@ -555,7 +555,8 @@ function varaderoSK(put_, t, o = {}) {
   /* LOS PUESTOS: toldo, cortina (o alfombras colgadas) del fondo, mostrador con su género y los palos */
   for (const T of Q.TOLDOS) { if (T.z1 - CAM.z < 20) continue; const yl = T.y1 + Math.sin(t * 2.3 + T.i * 1.7 + T.lado) * 5 * vto, Tx = P.telas[T.tela];
     put_(T.z0 + 1, () => { varQuadSK(Tx, [T.x0, T.y0, T.z0], [T.x0, T.y0, T.z1], [T.x1, yl, T.z0], [T.x1, yl, T.z1], 7); ctx.save(); ctx.globalCompositeOperation = 'lighter'; varQuadSK(Tx, [T.x0, T.y0, T.z0], [T.x0, T.y0, T.z1], [T.x1, yl, T.z0], [T.x1, yl, T.z1], 3, { a: .14 }); ctx.restore();
-      varPaloSK(T.x1, 0, T.z0 + 14, T.x1, yl, T.z0 + 14, 4); varPaloSK(T.x1, 0, T.z1 - 14, T.x1, yl, T.z1 - 14, 4); }); }
+      /* sin palos en el hueco de Tenazas, ni el trasero del puesto de al lado: quedaban justo delante de él desde la calle */
+      if (!T.sinPalos) { varPaloSK(T.x1, 0, T.z0 + 14, T.x1, yl, T.z0 + 14, 4); if (!T.sinPaloZ1) varPaloSK(T.x1, 0, T.z1 - 14, T.x1, yl, T.z1 - 14, 4); } }); }
   for (const Cc of Q.CORTINAS) put_(Cc.z1, () => { if (Cc.z1 - CAM.z < 20) return; const Tc = Cc.alfombra ? P.alfombras[Cc.tela] : P.cortinas[Cc.tela], dir = Cc.lado < 0 ? 1 : -1; if ((Cc.lado < 0 && CAM.x > Cc.x) || (Cc.lado > 0 && CAM.x < Cc.x)) decNitSK(() => decParedSK(Tc, Cc.x, Cc.z0, Cc.z1, Cc.y0 + 30, 0, dir)); });
   for (const Pu of Q.PUESTOS) { const m = Pu.mostrador; put_(m.z0 + 2, () => { varMostradorSK(m, P.frente[Pu.tela], P.tablero, Pu.lado);
       /* el género, encima del tablero (de atrás adelante) */
@@ -564,7 +565,8 @@ function varaderoSK(put_, t, o = {}) {
         else if (Pu.tipo === 'telas') { decBillSK(P.rollos[(j * 3 + Pu.i) % 8], x - 26, m.y, z); decBillSK(P.rollos[(j * 3 + Pu.i + 1) % 8], x + 22, m.y, z + 6); }
         else if (Pu.tipo === 'especias') { decBillSK(P.especias[j % 4], x - 24, m.y, z); decBillSK(P.especias[(j + 2) % 4], x + 24, m.y, z + 4); } else if (Pu.tipo === 'gotas') decBillSK(P.gotas, x, m.y, z);
         else decBillSK(P.rollos[(j + 4) % 8], x, m.y, z); }
-      if (Pu.tipo === 'cantaros') for (let j = 0; j < 3; j++) decBillSK(P.cantaro[j % 3], m.x0 + (Pu.lado > 0 ? -60 : m.x1 - m.x0 + 60), 0, m.z0 + 40 + j * 70, { k: 1.4 }); }); }
+      });
+    if (Pu.tipo === 'cantaros') for (let j = 0; j < 3; j++) { const zj = m.z0 + 40 + j * 70; put_(zj, () => { if (zj - CAM.z > 20) decBillSK(P.cantaro[j % 3], m.x0 + (Pu.lado > 0 ? -60 : m.x1 - m.x0 + 60), 0, zj, { k: 1.4 }); }); } }
   /* LAS VELAS sobre la calle (dos medias, combadas; vistas por debajo, de trasluz) */
   for (const V of Q.VELAS) { if (V.z1 - CAM.z < 20) continue; const cb = V.comba + Math.sin(t * 1.2 + V.z0 * .01) * 10 * vto, T = P.velas[V.tela];
     put_(V.z0, () => { for (const [xa, xb] of [[V.x0, 0], [0, V.x1]]) { const ya = xa === 0 ? V.y + cb : V.y, yb = xb === 0 ? V.y + cb : V.y; varQuadSK(T, [xa, ya, V.z0], [xb, yb, V.z0], [xa, ya, V.z1], [xb, yb, V.z1], 6);

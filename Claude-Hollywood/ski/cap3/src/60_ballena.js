@@ -85,6 +85,10 @@ function balPixSK(w, h, fn) { if (typeof decPixSK === 'function') return decPixS
 const balSprSK = (c, cm = 2.6, ax = .5) => ({ c, box: [-c.width * cm * ax, -c.height * cm, c.width * cm * (1 - ax), 0] });
 function balBillSK(S, x, y, z, o = {}) { if (z - CAM.z < 12) return; ctx.save(); ctx.imageSmoothingEnabled = false; bill(S, x, y, z, o); ctx.restore(); }
 const BAL_X_SK = {};
+/* EL SUELO DE VERDAD: mientras se colocan los personajes de un decorado de dunas (balMundoSK lo apunta en BAL_SITIO_SK), todo lo que pisa arena
+   (balSkiSK, balMonSK, balBolaSK) suma la altura que publica el decorado (dunAlturaSK) en su (x, z): nadie flota ni se hunde si se mueve un sitio. */
+let BAL_SITIO_SK = null;
+const balSueloSK = (x, z) => BAL_SITIO_SK && typeof dunAlturaSK === 'function' ? dunAlturaSK(x, z, BAL_SITIO_SK) : 0;
 
 /* ===================================================================== LOS GOLPES Y LA ARENA ===================================================================== */
 /* la onomatopeya pegada al mundo (letras de píxel con contorno), como en el capítulo 2 */
@@ -150,12 +154,12 @@ function balSkiSK(put_, t, x, z, o = {}) {
   const una = o.loop === true ? false : (o.una ?? BAL_UNA_SK.includes(anim)); let i = o.i ?? Math.floor(Math.max(0, t - (o.t0 ?? 0)) / T); i = una ? clamp(i, 0, n - 1) : ((i % n) + n) % n;
   /* los respaldos que no son lo mismo: colgar = el cuadro de caída quieto, en el aire */
   if (anim !== pedida && pedida === 'colgar') i = Math.floor(t * 6) % 2;
-  const F = A[i] || {}, tumb = !!F.tumbado, k = o.k ?? 1, y = o.y ?? 0, dir = o.dir === -1 ? -1 : 1, cab = y + (tumb ? 8 : 47) * SKI.cell * k;
+  const F = A[i] || {}, tumb = !!F.tumbado, k = o.k ?? 1, y = (o.y ?? 0) + balSueloSK(x, z), dir = o.dir === -1 ? -1 : 1, cab = y + (tumb ? 8 : 47) * SKI.cell * k;
   const R = { x, z, y, dir, F, i, anim, vista, k, cab, tumb };
   if (z - CAM.z > 15 && o.pos !== false) POS.ski = balYSK(x, cab, z);
   if (z - CAM.z < 15 || typeof skiSK !== 'function') return R;
   const parches = ['pecho', 'brazo', 'hombro'].concat(o.mano ? ['manoD', 'indiceD'] : []);
-  const q = { ...o, anim, i, vista, parches, espada: o.sinEspada ? undefined : (o.espada ?? 'ganga'), doblez: Math.round(clamp(o.doblez ?? 0) * 8) / 8 }; delete q.t0; delete q.pos;
+  const q = { ...o, y, anim, i, vista, parches, espada: o.sinEspada ? undefined : (o.espada ?? 'ganga'), doblez: Math.round(clamp(o.doblez ?? 0) * 8) / 8 }; delete q.t0; delete q.pos;
   skiSK(put_, t, x, z, q); return R; }
 /* dónde está la mano de la espada (aprox., para el jugo, el éter y el toque): [x, alto, z] */
 function balManoSK(R) { const F = R.F || {}, X = F.dx || 0, Y = F.dy || 0; return [R.x + R.dir * (7 + X) * SKI.cell * R.k, R.y + (60 - 36 - Y) * SKI.cell * R.k, R.z - 3]; }
@@ -173,7 +177,7 @@ function balIdKSK(id, o) { if (typeof REP_ANIM_SK === 'undefined') return id; co
 function balMonSK(put_, t, id, x, z, o = {}) {
   const kid = balIdKSK(id, o), A = typeof REP_ANIM_SK !== 'undefined' ? REP_ANIM_SK[kid] : null;
   if (A && typeof monstruoSK === 'function' && typeof ELENCO !== 'undefined' && ELENCO[kid]) {
-    const q = { ...o, anim: balElegirSK(A, o.anim) }; if (!o.quien) q.quien = id; delete q.var; if (o.pos === false) q.pos = false;
+    const q = { ...o, y: (o.y ?? 0) + balSueloSK(x, z), anim: balElegirSK(A, o.anim) }; if (!o.quien) q.quien = id; delete q.var; if (o.pos === false) q.pos = false;
     if (typeof rep3SerSK === 'function') { try { return rep3SerSK(put_, t, kid, x, z, q) || { cabeza: [x, 100, z], pies: [x, 0, z] }; } catch (e) { } }
     const f = typeof seresSK === 'function' ? seresSK : monstruoSK; return f(put_, t, kid, x, z, q) || { cabeza: [x, 100, z], pies: [x, 0, z] }; }
   const fn = balFnSK(id + 'SK'); if (fn && id !== 'escarabajo') return fn(put_, t, x, z, { ...o, anim: [].concat(o.anim || 'reposo')[0] }) || { cabeza: [x, 100, z], pies: [x, 0, z] };
@@ -204,7 +208,7 @@ function balFbPintaSK(id, v = 0) { const key = id + v; if (BAL_FB_SK[key]) retur
   else return null;
   const c = balPixSK(w, h, (x, y) => { const v0 = fn(x, y); if (v0) return v0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h && fn(x + dx, y + dy)) return [30, 22, 26]; return null; });
   return (BAL_FB_SK[key] = c); }
-function balMonFbSK(put_, t, id, x, z, o = {}) { const k = o.k ?? 1, y = o.y ?? 0, dir = o.dir === -1 ? -1 : 1, an = [].concat(o.anim || 'reposo')[0];
+function balMonFbSK(put_, t, id, x, z, o = {}) { const k = o.k ?? 1, y = (o.y ?? 0) + balSueloSK(x, z), dir = o.dir === -1 ? -1 : 1, an = [].concat(o.anim || 'reposo')[0];
   const altos = { patrona: 100, aguijon: 80, escarabajo: 50, pliego: 60, brusca: 110 }, cab = (altos[id] || 80) * k + y;
   if (z - CAM.z > 15 && o.pos !== false) POS[o.quien || id] = balYSK(x, cab, z);
   if (id === 'pliego' || id === 'brusca') return { cabeza: [x, cab, z], pies: [x, y, z] };
@@ -226,7 +230,7 @@ function balBolaPintaSK() { if (BAL_X_SK.bola) return BAL_X_SK.bola; const n = 6
   return (BAL_X_SK.bola = c); }
 /* una rampa tramada (la de E si está) */
 function balRampaSK(R, v, x, y) { if (typeof decRampaSK === 'function') return decRampaSK(R, v, x, y); v = clamp(v) * (R.length - 1); return R[Math.min(R.length - 1, Math.round(v))]; }
-function balBolaSK(put_, t, x, z, o = {}) { const r = o.r ?? 80, y = o.y ?? 0;
+function balBolaSK(put_, t, x, z, o = {}) { const r = o.r ?? 80, y = (o.y ?? 0) + balSueloSK(x, z);
   /* la de K1 (rep3BolaSK: r en celdas, giro en radianes; rota sí o no) */
   if (typeof rep3BolaSK === 'function' && typeof REP_CELL_SK !== 'undefined') { try { return rep3BolaSK(put_, t, x, y, z, { r: Math.round(r / REP_CELL_SK), giro: o.giro, rota: o.rota != null && o.rota > .25, semilla: o.semilla ?? Math.round(Math.abs(x)) % 7 }); } catch (e) { } }
   if (z - CAM.z < 15) return;
@@ -459,9 +463,9 @@ const BAL_VIE_K2_SK = {
   ojoSK: (f, put_, t, x, z, o) => f(put_, t, x, lerp(-260, 500, clamp((o.h ?? 700) / 700)), z, { abre: o.abre ?? 1, mira: [o.mira ?? 0, .25], enfado: o.enfado ?? 1, t0: o.t0, luz: balLuzVSK() }),
   bocaSK: (f, put_, t, x, z, o) => f(put_, t, x, -(1 - Math.min(1, o.sube ?? 1)) * 1000, z, { abre: o.abre ?? 1, traga: o.traga, k: (o.W ?? 1500) / 1500, luz: balLuzVSK() }),
   colaSK: (f, put_, t, x, z, o) => { const x0 = o.x0 ?? x - 800, x1 = o.x1 ?? x + 800; return f(put_, t, (x0 + x1) / 2, z, { t0: o.t0, dur: (o.t1 ?? o.t0 + 2.4) - o.t0, ancho: Math.abs(x1 - x0), dir: Math.sign(x1 - x0) || 1, luz: balLuzVSK() }); },
-  saltoSK: (f, put_, t, x, z, o) => f(put_, t, (o.x0 + o.x1) / 2, z, { t0: o.t0, dur: o.t1 - o.t0, alto: o.alto, largo: Math.abs(o.x1 - o.x0), dir: Math.sign(o.x1 - o.x0) || 1, sil: true, ola: true, luz: balLuzVSK() }),
-  estornudoSK: (f, put_, t, x, z, o) => f(put_, t, x, z, { t0: o.t0, alto: o.alto, dur: o.dur, cabeza: o.cabeza ?? true, luz: balLuzVSK() }),
-  hundeSK: (f, put_, t, x, z, o) => f(put_, t, x, z, { t0: o.t0, dur: o.dur, dir: o.dir, lejos: o.lejos, luz: balLuzVSK() }) };
+  saltoSK: (f, put_, t, x, z, o) => f(put_, t, (o.x0 + o.x1) / 2, z, { k: o.k ?? 1, t0: o.t0, dur: o.t1 - o.t0, alto: o.alto / (o.k ?? 1), largo: Math.abs(o.x1 - o.x0) / (o.k ?? 1), dir: Math.sign(o.x1 - o.x0) || 1, sil: true, ola: true, luz: balLuzVSK() }),
+  estornudoSK: (f, put_, t, x, z, o) => f(put_, t, x, z, { t0: o.t0, alto: o.alto, dur: o.dur, ...(o.ancho ? { ancho: o.ancho } : {}), cabeza: o.cabeza ?? true, luz: balLuzVSK() }),
+  hundeSK: (f, put_, t, x, z, o) => f(put_, t, x, z, { k: o.k ?? 1, t0: o.t0, dur: o.dur, dir: o.dir, lejos: o.lejos / (o.k ?? 1), luz: balLuzVSK() }) };
 function balVieSK(parte, put_, t, x, z, o = {}) { const f = balFnSK(parte), ad = BAL_VIE_K2_SK[parte]; if (f && ad) { try { return ad(f, put_, t, x, z, o); } catch (e) { /* la de K2 a medias: el respaldo */ } } const fb = BAL_VIE_FB_SK[parte]; return fb ? fb(put_, t, x, z, o) : null; }
 
 /* ===================================================================== LOS DECORADOS: EL DE E O MI RESPALDO =====================================================================
@@ -470,10 +474,12 @@ function balVieSK(parte, put_, t, x, z, o = {}) { const f = balFnSK(parte), ad =
    postFx (el grado de la hora). Devuelve D (con D.luzSK si es el de E). */
 function balMundoSK(t, nombreE, fb, o, items, extra = {}) {
   const fE = balFnSK(nombreE); fill(extra.bg || '#05070d');
-  if (fE) { const D = fE(put, t, { ...o }) || {}; if (items) items(put, D); flush(); if (D.fin) D.fin(extra.despues ? { despues: extra.despues } : {}); else { lightsComp(0); if (extra.despues) extra.despues(); lightsComp(1); } return D; }
+  if (fE) { const D = fE(put, t, { ...o }) || {}; if (items) { BAL_SITIO_SK = D.sitio && typeof DUN_SITIOS_SK !== 'undefined' && DUN_SITIOS_SK[D.sitio] ? D.sitio : null; try { items(put, D); } finally { BAL_SITIO_SK = null; } } flush(); if (D.fin) D.fin(extra.despues ? { despues: extra.despues } : {}); else { lightsComp(0); if (extra.despues) extra.despues(); lightsComp(1); } return D; }
   lightsBegin(); T0(); const D = fb(put, t, o) || {}; if (items) items(put, D); flush();
   lightsComp(0); if (extra.despues) extra.despues(); lightsComp(1); postFx(t, { tone: extra.tono || D.tono || [255, 240, 220], vig: .7 }); return D; }
-const balLuzSK = (D, x, z, y = -80) => { if (!D) return undefined; if (D.luzSK) return D.luzSK(x, y, z); if (!D.luz) return undefined; const L = D.luz(x, y, z); return L && L.k > .02 ? { col: L.col, a: Math.min(.45, L.k * .45), modo: 'screen' } : undefined; };
+/* el tinte de la hora sobre los personajes, con tope: a .44 (la tarde del oasis) SKI se quedaba pálido en los primeros planos */
+const BAL_LUZ_MAX_SK = .2;
+const balLuzSK = (D, x, z, y = -80) => { if (!D) return undefined; if (D.luzSK) { const L = D.luzSK(x, y, z); return L && !Array.isArray(L) && L.a > BAL_LUZ_MAX_SK ? { ...L, a: BAL_LUZ_MAX_SK } : L; } if (!D.luz) return undefined; const L = D.luz(x, y, z); return L && L.k > .02 ? { col: L.col, a: Math.min(.45, L.k * .45), modo: 'screen' } : undefined; };
 /* el borde de luz del sol bajo (amanecer, atardecer) sobre los personajes, del lado del sol */
 const balBordeSK = (k, lado = 'der', col = [255, 200, 170]) => k > 0 ? [{ col, a: .8 * k, lado, grosor: 1 }, { col, a: .45 * k, lado: 'arriba', grosor: 1 }] : undefined;
 
@@ -608,6 +614,7 @@ function balCiudadFbSK(t, u) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); c
    Los instantes de la escena (de las marcas): la aleta, el salto, la caída, la ola, el lomo, el ojo, el CLONK, enderezar, la cola, la boca y la
    tragada. El sol del amanecer está a la derecha, bajo: las sombras largas caen hacia delante y a la izquierda. */
 let BAL_VIET_SK = null;
+const BAL_VIE_K_SK = 1.35;   /* la Vieja del salto, un tercio más grande que la de serie: tiene que imponer en el plano general */
 function balVieTSK() { if (BAL_VIET_SK) return BAL_VIET_SK; const S = SKVIE, L = BAL_SK.LL, T = {};
   T.anda0 = S.A; T.para = S.silencio + .5; T.mira = S.debajoE - .2;
   T.al0 = S.aleta + .1; T.al1 = S.desbandada - .1; T.alHunde = S.desbandada + .5; T.alX0 = 3400; T.alX1 = L.SKI[0] + 900;
@@ -628,6 +635,7 @@ function balVieTSK() { if (BAL_VIET_SK) return BAL_VIET_SK; const S = SKVIE, L =
 function balSombraLargaSK(x, z, h, w, a = .32, dx = -.85, dz = -.55) { const L = h * 3.2, P = poly3([[x - w / 2, -.3, z], [x + w / 2, -.3, z + w * .2], [x + w / 2 + dx * L, -.3, z + w * .2 + dz * L], [x - w / 2 + dx * L, -.3, z + dz * L]]); if (!P) return;
   const a0 = PJ(x, 0, z), a1 = PJ(x + dx * L, 0, z + dz * L), g = ctx.createLinearGradient(a0[0], a0[1], a1[0], a1[1]); g.addColorStop(0, `rgba(120,60,110,${a})`); g.addColorStop(1, 'rgba(120,60,110,0)'); ctx.fillStyle = g; ctx.fill(P); }
 /* una duna baja (la loma de Aguijón): un montón de arena con su cara en sombra */
+const balLomaAltoSK = x => { const D = BAL_SK.LL.DUNA, u = (x - D[0]) / 1100; return Math.abs(u) >= 1 ? 0 : D[2] * Math.pow(1 - u * u, 1.4); };   /* el alto de la loma (ancho 2200) en x: quien se sube pisa esto */
 function balDunaSK(x, z, h, w = 1400) { const P = new Path2D(); for (let i = 0; i <= 30; i++) { const u = i / 30 * 2 - 1, p = PJ(x + u * w / 2, -h * Math.pow(1 - u * u, 1.4), z); i ? P.lineTo(p[0], p[1]) : P.moveTo(p[0], p[1]); } P.closePath();
   const a = PJ(x - w * .2, -h, z), b = PJ(x + w * .3, 0, z), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]); g.addColorStop(0, 'rgb(250,214,190)'); g.addColorStop(.5, 'rgb(226,170,140)'); g.addColorStop(1, 'rgb(170,110,110)'); ctx.fillStyle = g; ctx.fill(P); }
 /* el cielo propio para los contrapicados (sin suelo): rosa abajo, violeta arriba, el sol; o.sol [px, py] (px de dispositivo), o.tapa (0…1) */
@@ -652,13 +660,13 @@ function sceneViejaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKVIE, T = balV
   if (t >= T.fin0 && t < T.end0) { an = t < T.clonk - .3 ? 'guardia' : t < T.clonk + .1 ? 'tajoH' : 'recibe'; t0 = t < T.clonk + .1 ? T.clonk - .3 : T.clonk + .1; expr = t > T.clonk ? 'dolor' : 'alarma'; }
   if (t >= T.end0 && t < S.cola) { an = 'enderezar'; t0 = T.end0; expr = 'sarcasmo'; if (t > T.end1) { an = 'guardia'; expr = undefined; } }
   if (t >= S.cola && t < T.boca0) { an = 'guardia'; expr = 'alarma';
-    if (t >= T.salto && t < T.rueda) { an = 'esquiva'; t0 = T.salto; y = 130 * Math.sin(PI * balSegSK(t, T.salto, T.rueda)); xS = sx0 - 80 * balSegSK(t, T.salto, T.rueda); }
+    if (t >= T.salto - .2 && t < T.rueda) { const uj = balSegSK(t, T.salto - .2, T.salto + .75); an = uj < 1 ? 'esquiva' : 'guardia'; t0 = T.salto - .2; y = 150 * Math.sin(PI * uj); xS = sx0 - 80 * uj; }   /* salta (0,95 s: lo que dura un salto de 1,5 m), cae y aguanta agachado hasta rodar */
     if (t >= T.rueda && t < T.levanta) { an = 'rodar'; t0 = T.rueda; xS = sx0 - 80 - 160 * balSegSK(t, T.rueda, T.levanta); }
     if (t >= T.levanta) { xS = sx0 - 240; an = t < T.levanta + .9 ? 'levantarse' : 'guardia'; t0 = T.levanta; } }
   if (t >= T.boca0) { xS = sx0 - 240 + 240 * sm(balSegSK(t, S.boca - .5, S.boca + .4)); an = 'guardia'; expr = 'alarma'; }
   const dob = T.doblez(t), alba = 1 - .5 * sm(balSegSK(t, T.cae, S.planta));
   /* LA OLA: un frente de arena que viene hacia la cámara desde la caída (z) y su alto */
-  const olaZ = T.olaZ0 - T.olaV * (t - T.ola0), olaH = t >= T.ola0 ? 260 * clamp((t - T.ola0) / .5) * (1 - sm(balSegSK(t, T.olaLlega + .6, T.olaLlega + 2))) : 0;
+  const olaZ = T.olaZ0 - T.olaV * (t - T.ola0), olaH = t >= T.ola0 ? 430 * clamp((t - T.ola0) / .5) * (1 - sm(balSegSK(t, T.olaLlega + .6, T.olaLlega + 2))) : 0;
   const bajo = z => olaH > 0 && olaZ < z + 80 && olaZ > z - 900;   /* ¿le está pasando la ola por encima? */
   const C = {
     amanecer: [[sx0 + 300, 1100, .3, -160, 170, -2600, -220], [sx0 + 200, 1100, .34, -170, 170, -2600, -220]],
@@ -678,14 +686,14 @@ function sceneViejaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKVIE, T = balV
     hola: [[xS + 20, sz0, 6.2, -118, -20, sz0 - 230, -112], [xS + 20, sz0, 6.6, -118, -20, sz0 - 230, -112]],
     clonk: [[sx0 + 60, sz0, 1.65, -90, 80, sz0 - 700, -110], [sx0 + 40, sz0, 1.75, -90, 80, sz0 - 700, -110]],
     endereza: [[sx0 + 20, sz0, 3.0, -80, 70, sz0 - 380, -95], [sx0 + 20, sz0, 3.2, -80, 70, sz0 - 380, -95]],
-    cola: [[sx0 - 120, sz0, 1.05, -90, 120, sz0 - 1000, -90], [sx0 - 200, sz0, 1.1, -90, 120, sz0 - 1000, -90]],
+    cola: [[sx0 - 60, sz0, .66, -300, 70, sz0 - 1150, -80], [sx0 - 220, sz0, .72, -300, 70, sz0 - 1150, -80]],
     clausula: [[L.BOLAS[3][0] + 110, L.BOLAS[3][1] + 40, 4.4, -40, 60, L.BOLAS[3][1] - 120, -50], [L.BOLAS[3][0] + 110, L.BOLAS[3][1] + 40, 4.8, -40, 60, L.BOLAS[3][1] - 120, -50]],
     boca: [[sx0 + 40, L.CABEZA[1], .5, -480, 30, -260, -110], [sx0 + 40, L.CABEZA[1], .56, -500, 30, -260, -110]],
     traga: [[sx0 + 40, L.CABEZA[1], .56, -500, 30, -260, -110], [sx0 + 40, L.CABEZA[1], .9, -420, 30, -260, -110]],
     hunde: [[sx0 + 100, 1400, .55, -150, 120, -1200, -140], [sx0 + 100, 1400, .6, -150, 120, -1200, -140]],
     nosueltes: [[L.DUNA[0] + 80, L.DUNA[1], 2.0, -L.DUNA[2] - 80, 20, L.DUNA[1] - 900, -L.DUNA[2] - 40], [L.DUNA[0] + 80, L.DUNA[1], 2.15, -L.DUNA[2] - 80, 20, L.DUNA[1] - 900, -L.DUNA[2] - 40]] };
   /* EL CONTRAPICADO: solo cielo, el sol y la silueta que lo tapa */
-  if (P.n === 'tapa') { balCamSK(t, P, C); const so = { t0: T.s0, t1: T.s1, x0: L.SALTO.x0, x1: L.SALTO.x1, alto: L.SALTO.alto, contraluz: 1, n: 200 }, ap = balSaltoPosSK(T.s0 + (T.s1 - T.s0) * .52, so), sp = toPx(PJ(ap.x, ap.y + 120, L.SALTO.z));
+  if (P.n === 'tapa') { balCamSK(t, P, C); const so = { t0: T.s0, t1: T.s1, x0: L.SALTO.x0, x1: L.SALTO.x1, alto: L.SALTO.alto, contraluz: 1, n: 200, k: BAL_VIE_K_SK }, ap = balSaltoPosSK(T.s0 + (T.s1 - T.s0) * .52, so), sp = toPx(PJ(ap.x, ap.y + 120, L.SALTO.z));
     const cur = balSaltoPosSK(t, so), cp = toPx(PJ(cur.x, cur.y, L.SALTO.z)), d = Math.hypot(cp[0] - sp[0], cp[1] - sp[1]) / (PS(L.SALTO.z) * U * 1500), tapa = clamp(1.25 - d * 1.1);
     balTiembleSK(t, T.tiembla); balCieloAlbaSK(t, { sol: sp, tapa }); lightsBegin(); T0();
     balVieSK('saltoSK', put, t, L.SALTO.x0, L.SALTO.z, so); flush();
@@ -697,7 +705,7 @@ function sceneViejaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKVIE, T = balV
   const items = (put_, D) => {
     const borde = balBordeSK(alba * .9, 'der', [255, 190, 200]), luz = balLuzSK(D, xS, zS);
     /* las sombras largas (antes que nadie) */
-    put_(1e5, () => { for (const [x, z, h, w] of [[xS, zS, 140, 50], ...L.BOLAS.map(([bx, bz]) => [bx + dx, bz, 160, 150]), [L.PATRONA[0] + dx, L.PATRONA[1], 100, 70], [L.AGUIJON[0] + dx, L.AGUIJON[1], 80, 90]]) balSombraLargaSK(x, z, h, w, .3 * alba); });
+    put_(1e5, () => { for (const [x, z, h, w] of [[xS, zS, 140, 50], ...L.BOLAS.map(([bx, bz]) => [bx + dx, bz, 160, 150]), [L.PATRONA[0] + dx, L.PATRONA[1], 100, 70], [L.AGUIJON[0] + dx, L.AGUIJON[1], 80, 90], [L.BRUSCA[0] + dx, L.BRUSCA[1], 110, 110], t >= T.planta ? [L.BOLAS[3][0] + 95, L.BOLAS[3][1] + 40, 60, 60] : [L.PLIEGO[0] + dx, L.PLIEGO[1], 60, 60]]) if (P.n !== 'nosueltes') balSombraLargaSK(x, z, h, w, .3 * alba); });
     /* SKI (se lo traga la boca: desaparece en la tragada) */
     const dentro = t >= T.cierra - .1;
     if (!dentro) balSkiSK(put_, t, xS, zS, { anim: an, t0, i, y, dir, expr, doblez: dob, luz, borde, a: bajo(zS) ? .0 : 1 });
@@ -716,14 +724,15 @@ function sceneViejaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKVIE, T = balV
     /* la Patrona, Aguijón, Pliego y Brusca */
     const caida = (z) => t >= T.olaLlega - .15 && t < T.planta + .6 && Math.abs(olaZ - z) < 400;
     const xP = L.PATRONA[0] + dx, xA = L.AGUIJON[0] + dx, xL = L.PLIEGO[0] + dx, xB = L.BRUSCA[0] + dx;
-    if (P.n !== 'nosueltes') {
+    if (P.n !== 'nosueltes') {   /* en el último plano están en la loma (más abajo) */
       balMonSK(put_, t, 'patrona', xP, L.PATRONA[1], { anim: anda ? ['empuja', 'andar'] : t >= T.huye && t < T.olaLlega ? ['grita', 'hablar', 'reposo'] : 'reposo', t0: T.huye, dir: 1, luz, borde, rot: caida(L.PATRONA[1]) ? Math.sin(t * 9) * .8 : 0 });
       balMonSK(put_, t, 'aguijon', xA, L.AGUIJON[1], { anim: anda ? 'andar' : 'reposo', dir: 1, luz, borde, rot: caida(L.AGUIJON[1]) ? Math.sin(t * 8) * .7 : 0 }); }
     const enBola = t >= T.planta, xPl = enBola ? L.BOLAS[3][0] + 95 : xL, zPl = enBola ? L.BOLAS[3][1] + 40 : L.PLIEGO[1], habla = t >= S.clausula && t < S.clausulaE;
     balMonSK(put_, t, 'pliego', xPl, zPl, { anim: anda ? 'andar' : habla ? ['hablar', 'reposo'] : t >= S.vibra && t < T.planta ? ['asustado', 'cerrado'] : enBola ? 'reposo' : 'reposo', t0: S.clausula, dir: enBola ? 1 : -1, expr: habla ? 'enfado' : t >= S.vibra ? 'miedo' : 'pedante', luz, borde, rot: caida(zPl) ? t * 8 : 0, y: caida(zPl) ? 60 * Math.abs(Math.sin(t * 5)) : 0 });
     balMonSK(put_, t, 'brusca', xB, L.BRUSCA[1], { anim: anda ? 'andar' : 'masticar', t0: 0, dir: 1, luz, borde, rot: caida(L.BRUSCA[1]) ? Math.sin(t * 7) : 0 });
     /* la duna de Aguijón (lejos, a la izquierda) */
-    put_(L.DUNA[1] + 400, () => balDunaSK(L.DUNA[0], L.DUNA[1] + 400, L.DUNA[2], 2200));
+    put_(L.DUNA[1] + 3, () => { balDunaSK(L.DUNA[0], L.DUNA[1], L.DUNA[2], 2200);
+      if (P.n === 'nosueltes') for (const [qx, r] of [[L.DUNA[0] + 80, 100], [L.DUNA[0] - 150, 48]]) { const c = PJ(qx, -balLomaAltoSK(qx) + 3, L.DUNA[1]), s = PS(L.DUNA[1]); ctx.fillStyle = 'rgba(110,56,100,.42)'; ctx.beginPath(); ctx.ellipse(c[0] - 14 * s, c[1], r * s, 9 * s, 0, 0, TAU); ctx.fill(); } });
     /* LA ARENA QUE VIBRA: granos que saltan alrededor (y la bola que tiembla) */
     if (t >= S.vibra && t < S.desbandada + 1) { const kv = sm(balSegSK(t, S.vibra, S.vibra + .8)) * (1 - balSegSK(t, S.desbandada, S.desbandada + 1)); put_(sz0 - 50, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       for (let k = 0; k < 160; k++) { const h = q => hsh(k, q + 70), x = xS - 500 + h(1) * 1400, z = sz0 - 200 + h(2) * 700, per = .12 + h(3) * .1, u = ((t + h(4) * per) % per) / per, yy = -Math.sin(u * PI) * (4 + 10 * h(5)) * kv; if (z - CAM.z < 20) continue;
@@ -731,15 +740,18 @@ function sceneViejaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKVIE, T = balV
     /* LA ALETA: viene por la arena hacia la caravana y se hunde */
     if (t >= T.al0 - .2 && t < T.alHunde + .6) { const u = balSegSK(t, T.al0, T.al1), x = lerp(T.alX0, T.alX1, u), h = 380 * sm(balSegSK(t, T.al0 - .2, T.al0 + .5)) * (1 - sm(balSegSK(t, T.al1, T.alHunde))); balVieSK('aletaSK', put_, t, x, lerp(2900, sz0 + 420, u), { h, dir: -1, vel: 1 }); }
     /* EL SALTO (en los planos que lo ven desde abajo) y la caída: una explosión de arena */
-    if (t >= T.s0 - .1 && t < T.s1 + .2 && P.n !== 'sombra') balVieSK('saltoSK', put_, t, L.SALTO.x0, L.SALTO.z, { t0: T.s0, t1: T.s1, x0: L.SALTO.x0, x1: L.SALTO.x1, alto: L.SALTO.alto, contraluz: .25 });
+    if (t >= T.s0 - .1 && t < T.s1 + .2 && P.n !== 'sombra') balVieSK('saltoSK', put_, t, L.SALTO.x0, L.SALTO.z, { t0: T.s0, t1: T.s1, x0: L.SALTO.x0, x1: L.SALTO.x1, alto: L.SALTO.alto, contraluz: .25, k: BAL_VIE_K_SK });
+    if (t >= T.cae - .5 && t < T.cae + 5) balVieSK('estornudoSK', put_, t, L.SALTO.x1, L.SALTO.z - 60, { t0: T.cae - .4, alto: 1900, dur: 1.1, cabeza: false, ancho: 520 });
     if (t >= T.s0 - .05 && t < T.s0 + 3) put_(L.SALTO.z - 40, () => { balChorroSK(t, T.s0, { x0: L.SALTO.x0 - 600, x1: L.SALTO.x0 + 400, z0: L.SALTO.z - 200, z1: L.SALTO.z + 200 }, { n: 160, v: 1600, abre: 1.1, life: 2.6, gr: 900, cm: 9, dur: .4 }); balNubeSK(t, T.s0, L.SALTO.x0, L.SALTO.z - 50, { r: 700, n: 10, vida: 5, a: .7 }); });
     if (t >= T.cae - .05 && t < T.cae + 6) put_(L.CAE[1] - 40, () => { balChorroSK(t, T.cae, { x0: L.SALTO.x1 - 1200, x1: L.SALTO.x1 + 1200, z0: L.SALTO.z - 300, z1: L.SALTO.z + 300 }, { n: 240, v: 2000, abre: 1.4, life: 2.8, gr: 900, cm: 10, dur: .3 }); balNubeSK(t, T.cae, L.SALTO.x1, L.SALTO.z - 100, { r: 1100, n: 12, vida: 7, a: .8 }); });
     /* LA OLA DE ARENA: un frente que avanza hacia la cámara, con la cresta que rompe */
-    if (olaH > 2 && olaZ - CAM.z > 20) put_(olaZ, () => { const s = PS(olaZ), P2 = new Path2D(), x0 = CAM.x - 6000, x1 = CAM.x + 6000; for (let i = 0; i <= 60; i++) { const xx = lerp(x0, x1, i / 60), hh = olaH * (.8 + .2 * Math.sin(xx * .004 + t * 3)), p = PJ(xx, -hh, olaZ); i ? P2.lineTo(p[0], p[1]) : P2.moveTo(p[0], p[1]); }
-      const e = PJ(x1, 0, olaZ + 300), b = PJ(x0, 0, olaZ + 300); P2.lineTo(e[0], e[1]); P2.lineTo(b[0], b[1]); P2.closePath(); const top = PJ(0, -olaH, olaZ), bot = PJ(0, 0, olaZ), g = ctx.createLinearGradient(0, top[1], 0, bot[1]); g.addColorStop(0, 'rgb(255,226,200)'); g.addColorStop(.3, 'rgb(236,180,150)'); g.addColorStop(1, 'rgb(190,120,110)'); ctx.fillStyle = g; ctx.fill(P2);
-      balChorroSK(t, Math.floor(t * 6) / 6, { x0: x0, x1: x1, z0: olaZ - 40, z1: olaZ, y: -olaH }, { n: 120, v: 300, ang: -PI / 2 - .6, abre: 1.2, life: .5, gr: 600, cm: 5 }); });
+    if (olaH > 2 && olaZ - CAM.z > 20) put_(olaZ, () => { const s = PS(olaZ), P2 = new Path2D(), x0 = CAM.x - 6000, x1 = CAM.x + 6000; for (let i = 0; i <= 160; i++) { const xx = lerp(x0, x1, i / 160), hh = olaH * (.74 + .18 * Math.sin(xx * .004 + t * 3) + .1 * Math.sin(xx * .0061 - t * 5)), p = PJ(xx, -hh, olaZ); i ? P2.lineTo(p[0], p[1]) : P2.moveTo(p[0], p[1]); }
+      const e = PJ(x1, 0, olaZ + 300), b = PJ(x0, 0, olaZ + 300); P2.lineTo(e[0], e[1]); P2.lineTo(b[0], b[1]); P2.closePath(); const top = PJ(0, -olaH, olaZ), bot = PJ(0, 0, olaZ), g = ctx.createLinearGradient(0, top[1], 0, bot[1]); g.addColorStop(0, 'rgb(255,228,200)'); g.addColorStop(.05, 'rgb(216,142,130)'); g.addColorStop(.25, 'rgb(140,80,106)'); g.addColorStop(1, 'rgb(84,44,82)');   /* a contraluz: oscura, con el filo encendido */
+      /* su sombra por delante (el sol está detrás) y el muro */ if (olaZ - 520 - CAM.z > 30) { const Sh = poly3([[x0, -.4, olaZ], [x1, -.4, olaZ], [x1, -.4, olaZ - 520], [x0, -.4, olaZ - 520]]); if (Sh) { ctx.fillStyle = 'rgba(92,40,92,.3)'; ctx.fill(Sh); } }
+      ctx.fillStyle = g; ctx.fill(P2); ctx.strokeStyle = 'rgba(255,236,214,.85)'; ctx.lineWidth = Math.max(1 / U, 7 * s); ctx.lineJoin = 'round'; ctx.beginPath(); for (let i = 0; i <= 160; i++) { const xx = lerp(x0, x1, i / 160), hh = olaH * (.74 + .18 * Math.sin(xx * .004 + t * 3) + .1 * Math.sin(xx * .0061 - t * 5)), p = PJ(xx, -hh, olaZ); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke();
+      balChorroSK(t, Math.floor(t * 6) / 6, { x0: x0, x1: x1, z0: olaZ - 40, z1: olaZ, y: -olaH }, { n: 260, v: 460, ang: -PI / 2 - .6, abre: 1.2, life: .6, gr: 600, cm: 8 }); });
     /* EL LOMO que sube detrás de las bolas (planta / eh) y LA CABEZA con EL OJO */
-    if (t >= T.lomo0 && t < S.ojo) balVieSK('lomoSK', put_, t, L.CABEZA[0] - 200, L.CABEZA[1] + 600, { L: 2600, h: 420 * sm(balSegSK(t, T.lomo0, T.lomo0 + 1.6)), desliza: (t - T.lomo0) * 40 });
+    if (t >= T.lomo0 && t < S.ojo) balVieSK('lomoSK', put_, t, L.CABEZA[0] - 200, L.CABEZA[1] + 260, { k: 1.35, L: 2600, t0: T.lomo0, h: 440 * sm(balSegSK(t, T.lomo0, T.lomo0 + 1.6)), desliza: (t - T.lomo0) * 40 });
     if (t >= S.ojo - .2 && t < T.fin0) balVieSK('ojoSK', put_, t, L.CABEZA[0], L.CABEZA[1], { R: 170, h: 700 * sm(balSegSK(t, S.ojo - .2, S.ojo + .5)), L: 3000, abre: t < T.ojo ? 0 : sm(balSegSK(t, T.ojo, T.ojo + .7)) * (t >= T.parpa && t < T.parpa + .25 ? .05 : 1), mira: t < S.hola ? -.2 : -.5, enfado: .9 });
     /* EL CLONK: la aleta pasa a ras de SKI (de derecha a izquierda); Ganga rebota con chispas */
     if (t >= T.fin0 && t < T.fin1) { const u = balSegSK(t, T.fin0, T.fin1), x = lerp(sx0 + 1500, sx0 - 1300, u * u * (3 - 2 * u) * .6 + u * .4); balVieSK('aletaSK', put_, t, x, sz0 + 140, { h: 360 * sm(balSegSK(t, T.fin0, T.fin0 + .4)) * (1 - sm(balSegSK(t, T.fin1 - .4, T.fin1))), dir: -1 }); }
@@ -752,15 +764,16 @@ function sceneViejaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKVIE, T = balV
     if (t >= T.boca0 && t < T.hunde) { const sube = sm(balSegSK(t, T.boca0, T.boca0 + 1.1)), ab = sm(balSegSK(t, T.boca0 + .5, T.boca1)) * (1 - sm(balSegSK(t, T.traga + .25, T.cierra))), av = sm(balSegSK(t, T.traga, T.traga + .4));
       balVieSK('bocaSK', put_, t, sx0 + 40, L.CABEZA[1] - av * 700, { W: 1700, abre: ab, sube: sube * (1 + .2 * av), traga: T.traga }); }
     if (t >= T.hunde - .1 && t < T.hunde + 4) { const u = balSegSK(t, T.hunde - .1, T.hunde + 1.4); balVieSK('lomoSK', put_, t, sx0 + 200, L.CABEZA[1] + 300, { L: 2400, h: 520 * (1 - sm(u)), desliza: -u * 300 });
-      put_(L.CABEZA[1] + 200, () => { balNubeSK(t, T.hunde, sx0 + 200, L.CABEZA[1] + 200, { r: 600, n: 10, vida: 5, a: .6 }); /* el remolino de arena que se cierra */ const c = PJ(sx0 + 200, 0, L.CABEZA[1] + 300), s = PS(L.CABEZA[1] + 300), k = clamp((t - T.hunde) / 3); ctx.strokeStyle = `rgba(150,96,90,${.6 * (1 - k)})`; ctx.lineWidth = Math.max(1 / U, 6 * s);
+      put_(L.CABEZA[1] + 200, () => { balNubeSK(t, T.hunde, sx0 + 200, L.CABEZA[1] + 200, { r: 600, n: 10, vida: 5, a: .6 }); if (balFnSK('dunasSK')) return; /* sin el decorado: el remolino de arena que se cierra */ const c = PJ(sx0 + 200, 0, L.CABEZA[1] + 300), s = PS(L.CABEZA[1] + 300), k = clamp((t - T.hunde) / 3); ctx.strokeStyle = `rgba(150,96,90,${.6 * (1 - k)})`; ctx.lineWidth = Math.max(1 / U, 6 * s);
         for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(c[0], c[1], (300 + i * 260) * s * (1 - k * .5), (40 + i * 30) * s * (1 - k * .5), 0, t * 2 + i, t * 2 + i + 4); ctx.stroke(); } }); }
     /* Aguijón en su duna, gritando (el plano final) */
-    if (P.n === 'nosueltes' || P.n === 'hunde') { balMonSK(put_, t, 'aguijon', L.DUNA[0] + 80, L.DUNA[1], { anim: t >= S.nosueltes && t < S.nosueltesE + .3 ? ['grita', 'hablar', 'reposo'] : 'reposo', t0: S.nosueltes, dir: 1, y: L.DUNA[2] - 10, luz, borde });
-      balMonSK(put_, t, 'patrona', L.DUNA[0] - 140, L.DUNA[1] - 60, { anim: 'reposo', dir: 1, y: L.DUNA[2] - 40, luz, borde, pos: false }); }
+    if (P.n === 'nosueltes') { balMonSK(put_, t, 'aguijon', L.DUNA[0] + 80, L.DUNA[1] - 1, { sombra: false, anim: t >= S.nosueltes && t < S.nosueltesE + .3 ? ['grita', 'hablar', 'reposo'] : 'reposo', t0: S.nosueltes, dir: 1, y: balLomaAltoSK(L.DUNA[0] + 80), luz, borde });
+      balMonSK(put_, t, 'patrona', L.DUNA[0] - 150, L.DUNA[1] - 2, { sombra: false, anim: 'reposo', dir: 1, y: balLomaAltoSK(L.DUNA[0] - 150), luz, borde, pos: false }); }
     /* el polvo que deja todo en el aire */
     if (t >= T.cae) put_(sz0 + 2000, () => balPolvoSK(t, sx0 - 200, -100, sz0 + 2000, { a: .35 * (1 - balSegSK(t, T.cae + 6, T.cae + 14)), n: 8, per: 5, h: 500, r0: 300, r: 900, wx: 300, seed: 31 }));
   };
-  const D = balDunasSK(t, { hora: 'amanecer', llanura: true }, items, { despues: () => { if (t >= T.s0 && t < T.cae) tint([90, 60, 110], .35 * Math.sin(PI * balSegSK(t, S.tapa, T.cae)), 'multiply'); } });
+  const hoyos = [{ t: T.s0, x: L.SALTO.x0, z: L.SALTO.z, r: 760, dur: .5, cierra: T.s0 + 2.5, durCierra: 3 }, { t: T.cae, x: L.SALTO.x1, z: L.SALTO.z, r: 900, dur: .5, cierra: T.cae + 3, durCierra: 4 }, { t: T.hunde, x: sx0 + 200, z: L.CABEZA[1] + 300, r: 760, dur: 1, cierra: T.hunde + 1.6, durCierra: 2.4 }];
+  const D = balDunasSK(t, { hora: 'amanecer', llanura: true, hundimiento: hoyos, ola: { t: T.cae, x: L.SALTO.x1, z: L.SALTO.z, v: 1500, alto: 340, dura: 2.6, r0: 500 } }, items, { despues: () => { if (t >= T.s0 && t < T.cae) tint([90, 60, 110], .35 * Math.sin(PI * balSegSK(t, S.tapa, T.cae)), 'multiply'); } });
   /* lo que vuela con el viento; la ola que tapa la cámara; la tragada que deja a oscuras */
   balVientoSK(t, { n: 50, a: .3 + (t > T.cae ? .2 : 0), col: '255,226,206' });
   if (P.n === 'ola') { const k = sm(balSegSK(t, T.olaLlega + .3, S.planta - .05)); fadeTo('rgb(226,176,150)', .82 * k); }
@@ -871,11 +884,11 @@ let BAL_MEDT_SK = null;
 function balMedTSK() { if (BAL_MEDT_SK) return BAL_MEDT_SK; const S = SKMED, L = BAL_SK.LL, [gx, gz] = L.GEISER, T = {};
   T.geiser = S.geiser + .2; T.sx = 60; T.sz = 1000;
   /* lo que cae: [nombre, sale (t), cae (t), x, z (donde aterriza), alto de salida] */
-  T.cae = { bola1: [S.bola1 - 1.4, S.bola1 + .25, 420, 1240], bola2: [S.bola2 - 1.4, S.bola2 + .3, 880, 1330], carreta: [S.carreta - 1.5, S.carreta + .35, 1320, 1720], cartel: [S.cartel - 1.4, S.cartel + .4, -300, 1420], ski: [S.ski - 1.8, S.ski + .5, T.sx, T.sz] };
+  T.cae = { bola1: [S.bola1 - 1.4, S.bola1 + .25, 470, 1420], bola2: [S.bola2 - 1.4, S.bola2 + .3, 880, 1330], carreta: [S.carreta - 1.5, S.carreta + .35, 1320, 1720], cartel: [S.cartel - 1.4, S.cartel + .4, -300, 1420], ski: [S.ski - 1.8, S.ski + .5, T.sx, T.sz] };
   T.hunde = S.vieja_se_va + .1; T.resopla = [S.vieja_se_va + .3, S.vieja_se_va + 1.2]; T.levanta = S.levanta + .1; T.alza = S.ganado + .1;
   T.abaco = S.abaco + .3; T.da = S.diecisieteE - .4; T.toque = S.toque + .35; T.asiente = S.asiente + .15; T.vuelve = S.yaestaE + .2;
   T.tiembla = [[T.geiser, .9], [T.geiser, .6, 3.2], [T.cae.bola1[1], .5], [T.cae.bola2[1], .5], [T.cae.carreta[1], .45], [T.cae.cartel[1], .25], [T.cae.ski[1], .6], [T.hunde, .3, 3.5], [T.toque, .12]];
-  T.golpes = [[T.cae.bola1[1], 'arena', 420, 20, 1240, 'PUMBA', .9], [T.cae.bola2[1], 'golpe', 880, 40, 1330, '¡CRAC!', 1], [T.cae.carreta[1], 'golpe', 1320, 40, 1720, '¡CATACRAC!', 1], [T.cae.cartel[1], 'arena', -300, 30, 1420, 'TOC', .5], [T.cae.ski[1], 'arena', T.sx, 20, T.sz, '¡PLAF!', .9], [T.toque, 'metal', T.sx + 60, 70, T.sz - 10, 'TIC', .3]];
+  T.golpes = [[T.cae.bola1[1], 'arena', 470, 20, 1420, 'PUMBA', .9], [T.cae.bola2[1], 'golpe', 880, 40, 1330, '¡CRAC!', 1], [T.cae.carreta[1], 'golpe', 1320, 40, 1720, '¡CATACRAC!', 1], [T.cae.cartel[1], 'arena', -300, 30, 1420, 'TOC', .5], [T.cae.ski[1], 'arena', T.sx, 20, T.sz, '¡PLAF!', .9], [T.toque, 'metal', T.sx + 60, 70, T.sz - 10, 'TIC', .3]];
   return (BAL_MEDT_SK = T); }
 /* la parábola de lo que cae desde lo alto del géiser */
 function balCaidaSK(t, F, x0, z0, alto) { const [ts, tc, x1, z1] = F;
@@ -904,11 +917,11 @@ function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = bal
   const dob = 1;
   const C = {
     geiser: [[gx - 200, gz, .2, -1000, 220, -700, -40], [gx - 200, gz, .2, -2300, 40, -700, -40]],
-    bola1: [[440, 1240, 1.1, -120, 90, 300, -120], [440, 1240, 1.15, -120, 90, 300, -120]],
+    bola1: [[470, 1300, 1.1, -120, 90, 300, -120], [470, 1300, 1.15, -120, 90, 300, -120]],
     carreta: [[1050, 1600, .8, -140, 90, 200, -120], [1050, 1600, .84, -140, 90, 200, -120]],
-    cartel: [[-300, 1420, 2.4, -150, 40, 1420 - 800, -120], [-300, 1420, 2.55, -150, 40, 1420 - 800, -120]],
+    cartel: [[-475, 1420, 2.2, -150, 40, 1420 - 800, -120], [-475, 1420, 2.35, -150, 40, 1420 - 800, -120]],   /* a la izquierda del cartel: Aguijón y su bola quedan fuera de cuadro */
     ski: [[sx + 120, sz, 1.35, -90, 120, sz - 820, -150], [sx + 120, sz, 1.42, -90, 120, sz - 820, -150]],
-    vieja: [[900, 3600, .34, -250, 110, -1400, -140], [1300, 3600, .32, -250, 110, -1400, -140]],
+    vieja: [[1100, 3700, .46, -330, 100, -1400, -140], [2100, 3700, .44, -330, 100, -1400, -140]],
     levanta: [[sx + 30, sz, 2.6, -80, 80, sz - 450, -60], [sx + 30, sz, 2.75, -80, 80, sz - 450, -60]],
     ganado: [[sx + 20, sz, 2.4, -110, 60, sz - 470, -40], [sx + 20, sz, 2.6, -110, 60, sz - 470, -40]],
     amedias: [[xA + 60, zA, 5.0, -70, 40, zA - 520, -80], [xA + 60, zA, 5.3, -70, 40, zA - 520, -80]],
@@ -933,11 +946,12 @@ function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = bal
     const ca = balCaidaSK(t, T.cae.carreta, gx, gz, altoG); if (ca) put_(ca.z, () => balCarretaSK(ca.x, ca.y, ca.z, { giro: ca.u < 1 ? ca.giro : -.18 + .05 * Math.exp(-(t - T.cae.carreta[1]) * 4) * Math.sin((t - T.cae.carreta[1]) * 20), k: 1.7 }));
     const ct = balCaidaSK(t, T.cae.cartel, gx, gz, altoG); if (ct) put_(ct.z, () => balCartelSK(ct.x, ct.y, ct.z, { giro: ct.u < 1 ? ct.giro * .6 : .06 * Math.exp(-(t - T.cae.cartel[1]) * 3) * Math.sin((t - T.cae.cartel[1]) * 16), hunde: 40 }));
     /* las bolas que no se tragó, y los escarabajos que vuelven (de puntillas) a por ellas */
-    for (const k of [2, 3]) { const [bx, bz] = L.BOLAS[k]; balCargaSK(put_, t, bx + 260, bz + 120, { r: 80, var: k, dir: k === 3 ? -1 : 1, luz, mueve: false }); }
+    for (const k of [2, 3]) { if (k === 3 && P.n === 'cartel') continue;   /* en el inserto del cartel, la bola del borde quedaba cortada */
+      const [bx, bz] = L.BOLAS[k]; balCargaSK(put_, t, bx + 260, bz + 120, { r: 80, var: k, dir: k === 3 ? -1 : 1, luz, mueve: false }); }
     for (const k of [0, 1]) { const vuelve = balSegSK(t, S.A + 6, S.levanta + 2), xe = (k ? 980 : 520) + (1 - vuelve) * 1400, ze = (k ? 1420 : 1330); balMonSK(put_, t, 'escarabajo', xe, ze, { anim: vuelve < 1 ? ['andar', 'rueda'] : 'reposo', var: k, dir: -1, pos: false, luz }); }
     /* la Patrona (ábaco), Aguijón, Pliego y Brusca */
     const hP = t >= S.siete && t < S.sieteE || t >= S.diecisiete && t < S.diecisieteE;
-    balMonSK(put_, t, 'patrona', xP, zP, { anim: t >= T.da && t < T.da + 1.6 ? ['da', 'hablar'] : t >= T.abaco && t < S.diecisieteE ? (hP ? ['hablar', 'abaco'] : ['abaco', 'reposo']) : hP ? 'hablar' : 'reposo', t0: t >= T.da ? T.da : T.abaco, dir: -1, luz, ...(t >= T.abaco && t < S.diecisieteE ? { lleva: 'abaco', cuentas: Math.min(5, Math.floor((t - T.abaco) * 1.4)) } : {}) });
+    balMonSK(put_, t, 'patrona', xP, zP, { anim: t < S.vieja_se_va ? ['grita', 'hablar', 'reposo'] : t >= T.da && t < T.da + 1.6 ? ['da', 'hablar'] : t >= T.abaco && t < S.diecisieteE ? (hP ? ['hablar', 'abaco'] : ['abaco', 'reposo']) : hP ? 'hablar' : 'reposo', t0: t >= T.da ? T.da : T.abaco, dir: -1, luz, ...(t >= T.abaco && t < S.diecisieteE ? { lleva: 'abaco', cuentas: Math.min(5, Math.floor((t - T.abaco) * 1.4)) } : {}) });
     if (t >= T.abaco && !balKSK('patrona')) put_(zP - 30, () => balAbacoSK(xP - 40, 60, zP - 30, { cuenta: Math.floor((t - T.abaco) * 3) % 21, k: 1 }));
     const hA = t >= S.amedias && t < S.amediasE || t >= S.leccion4 && t < S.leccion4E || t >= S.yaesta && t < S.yaestaE;
     const anA = t >= T.toque - .2 && t < T.toque + .6 ? ['toque', 'reposo'] : t >= T.asiente && t < T.asiente + .9 ? ['asiente', 'reposo'] : hA ? ['hablar', 'reposo'] : t >= T.vuelve ? ['andar', 'reposo'] : 'reposo';
@@ -946,7 +960,7 @@ function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = bal
     const hL = t >= S.cincuenta && t < S.cincuentaE; balMonSK(put_, t, 'pliego', xL, zL, { anim: hL ? ['hablar', 'reposo'] : 'reposo', dir: -1, expr: hL ? 'triste' : t >= S.rota ? 'neutro' : 'sorpresa', luz });
     balMonSK(put_, t, 'brusca', xB, zB, { anim: 'masticar', dir: 1, luz });
     /* LA VIEJA SE VA: el lomo se hunde, resopla dos veces y la aleta, muy digna, se aleja al fondo */
-    if (balFnSK('hundeSK') && t >= T.hunde - .3 && t < S.levanta + 4) { const R = balVieSK('hundeSK', put_, t, gx + 200, gz + 300, { t0: T.hunde, dur: 4.6, dir: 1, lejos: 1800 }) || {}; T.resopla.forEach(r => balResoplaSK(put_, t, r, (R.x ?? gx + 200) - 300, 560, gz + 280)); }
+    if (balFnSK('hundeSK') && t >= T.hunde - .3 && t < S.levanta + 4) { const R = balVieSK('hundeSK', put_, t, gx + 200, gz + 300, { t0: T.hunde, dur: 4.6, dir: 1, lejos: 1800, k: 1.3 }) || {}; T.resopla.forEach(r => balResoplaSK(put_, t, r, (R.x ?? gx + 200) - 300, 560, gz + 280)); }
     else if (t >= T.hunde - .3 && t < S.levanta + 3) { const u = balSegSK(t, T.hunde, T.hunde + 1.6); balVieSK('lomoSK', put_, t, gx + 200, gz + 300, { L: 2800, h: 600 * (1 - sm(u)), desliza: u * 200 });
       T.resopla.forEach(r => balResoplaSK(put_, t, r, gx + 500, 600 * (1 - sm(balSegSK(r, T.hunde, T.hunde + 1.6))) + 20, gz + 290));
       const ua = balSegSK(t, T.hunde + 1.2, S.levanta + 3); if (ua > 0) balVieSK('aletaSK', put_, t, gx + 300 + ua * 3200, gz + 600 + ua * 2600, { h: 420 * sm(balSegSK(t, T.hunde + 1.2, T.hunde + 1.8)), dir: 1, vel: .6 }); }
@@ -956,7 +970,11 @@ function sceneMediasSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKMED, T = bal
     /* el agua de la bola rota, que la arena se bebe */
     if (t >= T.cae.bola2[1]) put_(1330 + 60, () => { const k = clamp(1 - (t - T.cae.bola2[1]) / 14), c = PJ(880, 0, 1330), s = PS(1330); if (k <= 0) return; ctx.fillStyle = `rgba(150,96,70,${.5 * k})`; ctx.beginPath(); ctx.ellipse(c[0], c[1], 220 * s * (1.2 - k * .2), 40 * s, 0, 0, TAU); ctx.fill(); });
   };
-  balDunasSK(t, { hora: 'dia', llanura: true }, items);
+  /* las sombras del sol sobre la arena (las pone el decorado, siguiendo su relieve) de todo lo que está posado */
+  const posado = (k, alto, ancho) => t >= T.cae[k][1] ? [[T.cae[k][2], T.cae[k][3], alto, ancho]] : [];
+  const actores = [[xP, zP, 110, 80], [t >= T.vuelve ? xA - (t - T.vuelve) * 60 : xA, zA, 80, 120], [xL, zL, 60, 60], [xB, zB, 110, 120], ...[2, 3].map(k => [L.BOLAS[k][0] + 260, L.BOLAS[k][1] + 120, 160, 150]),
+    ...posado('bola1', 160, 150), ...posado('bola2', 70, 200), ...posado('carreta', 120, 260), ...posado('cartel', 150, 40), ...posado('ski', t >= T.levanta + .5 ? 140 : 30, t >= T.levanta + .5 ? 50 : 130)];
+  balDunasSK(t, { hora: 'dia', llanura: true, actores }, items);
   balVientoSK(t, { n: 46, a: .3 });
   /* los bocadillos de los que no están en plano */
   if (P.n === 'cincuenta') { POS.ski = H * .2; } if (P.n === 'vieja' || P.n === 'geiser') POS.ski = H * .2;
@@ -978,10 +996,10 @@ function balQueTSK() { if (BAL_QUET_SK) return BAL_QUET_SK; const S = SKQUE, T =
 function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKQUE, T = balQueTSK(), Q = BAL_SK.OA, [px, pz] = Q.PIEDRA, [sx, sz] = Q.SKI, [cx, cz] = Q.CRUZ, [lx, lz] = Q.PLIEGO, [bx, bz] = Q.BRUSCA;
   const P = balPlanoSK(t, [[S.A, 'oasis'], [S.endereza - .15, 'endereza'], [S.cruz, 'mira'], [T.clava - .5, 'cruz'], [S.vender - .12, 'vender'], [S.no - .1, 'no'], [S.peor - .12, 'peor'], [S.mia - .12, 'mia'], [S.dobla, 'dobla'], [S.suspira, 'suspira']]);
   const C = {
-    oasis: typeof DUN_ENC_SK !== 'undefined' && DUN_ENC_SK.oasis && DUN_ENC_SK.oasis.general ? [DUN_ENC_SK.oasis.general, [...DUN_ENC_SK.oasis.general.slice(0, 2), DUN_ENC_SK.oasis.general[2] * 1.08, ...DUN_ENC_SK.oasis.general.slice(3)]] : [[300, 2000, .3, -120, 170, -1400, -110], [200, 1900, .34, -120, 170, -1400, -110]],
+    oasis: [[sx + 620, sz + 460, .4, -170, 162, sz - 2200, -150], [sx + 500, sz + 420, .52, -170, 162, sz - 2200, -150]],   /* el general, con SKI y los suyos dentro de cuadro (por encima de la banda) */
     endereza: [[sx + 80, sz, 2.5, -70, 110, sz - 480, -80], [sx + 70, sz, 2.7, -70, 110, sz - 480, -80]],
     mira: [[sx + 40, sz, 5.4, -100, 10, sz - 250, -100], [sx + 40, sz, 5.8, -100, 10, sz - 250, -100]],
-    cruz: [[cx - 22, cz, 9, -22, 140, cz - 240, -14], [cx - 18, cz, 9.6, -22, 140, cz - 240, -14]],
+    cruz: [[cx + 34, cz, 6.2, -24, 120, cz - 260, -16], [cx + 26, cz, 6.9, -24, 120, cz - 260, -16]],   /* menos encima: la piedra ya no llena medio cuadro de píxeles gordos */
     vender: [[(sx + lx) / 2, sz, 2.4, -70, 90, sz - 500, -90], [(sx + lx) / 2, sz, 2.5, -70, 90, sz - 500, -90]],
     no: [[sx + 20, sz, 6.0, -112, -10, sz - 230, -108], [sx + 20, sz, 6.1, -112, -10, sz - 230, -108]],
     peor: [[lx, lz, 5.0, -50, 40, lz - 240, -60], [lx, lz, 5.2, -50, 40, lz - 240, -60]],
@@ -1014,7 +1032,8 @@ function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKQUE, T = balQ
     balMonSK(put_, t, 'pliego', lx, lz, { anim: hL ? ['hablar', 'reposo'] : 'reposo', dir: -1, expr: hL ? 'neutro' : undefined, luz, borde });
     balMonSK(put_, t, 'brusca', bx, bz, { anim: 'masticar', dir: 1, luz, borde }); };
   const fb = (put_, tt, o) => balOasisFbSK(put_, tt, o);
-  balMundoSK(t, 'oasisSK', fb, { hora: 'tarde', sol: { az: 10, el: 4 } }, items, { tono: [255, 226, 200] });
+  const corto = ['mira', 'no', 'mia', 'peor', 'dobla'].includes(P.n);   /* en los primeros planos, menos rayos encima de la cara */
+  balMundoSK(t, 'oasisSK', fb, { hora: 'tarde', sol: { az: 10, el: 4 }, rayos: corto ? .3 : .8, actores: [[sx, sz, 120, 50], [lx, lz, 60, 60], [bx, bz, 110, 120]] }, items, { tono: [255, 226, 200] });
   /* la cruz pequeña a contraluz: un halo del sol detrás de la empuñadura clavada */
   if (P.n === 'cruz') { const p = toPx(PJ(cx, -20, cz)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], H * .5); g.addColorStop(0, 'rgba(255,190,120,.35)'); g.addColorStop(1, 'rgba(255,190,120,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
   if (P.n === 'peor') POS.ski = H * .2; if (P.n === 'no' || P.n === 'mia') POS.pliego = H * .2;
@@ -1042,21 +1061,21 @@ function balBaldaPintaSK() { if (BAL_X_SK.balda) return BAL_X_SK.balda; const w 
   /* EL NUEVO (el líquido vivo lo pone el inserto) */
   frasco(580, 230, 290, '70,40,110', 'Mano dcha.', 50, true);
   frasco(840, 110, 150, '170,150,110', 'Oreja dcha.', 22); frasco(970, 130, 210, '140,160,150', 'Riñón\n(otro)', 26);
-  frasco(1130, 150, 170, '160,140,120', 'Muela\n(dos)', 26); frasco(1310, 120, 230, '150,120,150', 'Costilla 4', 24); frasco(1460, 200, 190, '170,170,130', 'Rodilla izq.', 30);
+  frasco(1400, 150, 170, '160,140,120', 'Muela\n(dos)', 26); frasco(1580, 120, 230, '150,120,150', 'Costilla 4', 24); frasco(1730, 200, 190, '170,170,130', 'Rodilla izq.', 30);
   /* LA CAJITA (en la balda, al fondo a la derecha: pequeña, de cartón, con su etiqueta; no se la mira) */
-  const bx = 1720, by = 380 - 92; g.fillStyle = 'rgba(20,14,10,.35)'; g.fillRect(bx - 72, 376, 150, 8); g.fillStyle = 'rgb(176,136,92)'; g.fillRect(bx - 75, by, 150, 92); g.fillStyle = 'rgb(206,166,116)'; g.fillRect(bx - 75, by, 150, 12); g.fillStyle = 'rgb(140,104,70)'; g.fillRect(bx + 57, by, 18, 92);
-  g.strokeStyle = 'rgba(70,50,34,.7)'; g.lineWidth = 2; g.strokeRect(bx - 75, by, 150, 92); etiqueta(bx - 8, by + 30, 122, 24, 'Índice dcho.', true);
-  frasco(1840, 130, 190, '150,150,120', 'Tobillo izq.', 24); frasco(1996, 100, 140, '160,140,140', 'Uña\n(gorda)', 20);
+  const bx = 1250, by = 380 - 150; g.fillStyle = 'rgba(20,14,10,.35)'; g.fillRect(bx - 112, 376, 236, 8); g.fillStyle = 'rgb(176,136,92)'; g.fillRect(bx - 115, by, 230, 150); g.fillStyle = 'rgb(206,166,116)'; g.fillRect(bx - 115, by, 230, 18); g.fillStyle = 'rgb(140,104,70)'; g.fillRect(bx + 89, by, 26, 150); g.fillStyle = 'rgba(90,64,40,.5)'; g.fillRect(bx - 115, by + 17, 204, 3); g.fillStyle = 'rgb(226,206,160)'; g.fillRect(bx - 30, by, 34, 18);
+  g.strokeStyle = 'rgba(70,50,34,.7)'; g.lineWidth = 2; g.strokeRect(bx - 115, by, 230, 150); etiqueta(bx - 13, by + 48, 184, 38, 'Índice dcho.', true);
+  frasco(1960, 130, 190, '150,150,120', 'Tobillo izq.', 24);
   return (BAL_X_SK.balda = c); }
 function balInsertoAlmacenSK(t, S, T) { const F = balBaldaPintaSK(), u = balSegSK(t, T.almacen, T.cae2); fill('rgb(14,10,8)');
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   /* la penumbra cálida de baldas, desenfocada a mano (que sube: estamos cayendo) */
   for (let i = 0; i < 30; i++) { const x = hsh(i, 1) * W, y = ((hsh(i, 2) * H * 1.4 - u * H * .8) % (H * 1.4) + H * 1.4) % (H * 1.4) - H * .2, r = H * (.03 + hsh(i, 3) * .07); const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,${190 + hsh(i, 4) * 40 | 0},120,${.12 + .1 * hsh(i, 5)})`); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
   /* la balda pasa: se detiene casi en el frasco nuevo (lento) y luego sigue y pasa la cajita sin pararse; y todo sube despacio (caemos) */
-  const fw = W * 1.9 * F.width / 1800, fh = fw * F.height / F.width, xN = 695 / F.width, xC = 1720 / F.width;
+  const fw = W * 1.9 * F.width / 1800, fh = fw * F.height / F.width, xN = 695 / F.width, xC = 1250 / F.width;
   /* la cajita pasa por el centro hacia u ≈ .74 (la marca caja + .25 s), sin frenar */
   const v = u < .8 ? lerp(.62, .5, sm(clamp(u / .55))) : lerp(.5, .1, sm((u - .8) / .2));
-  const xf = u < .55 ? lerp(xN - .12, xN + .02, sm(u / .55)) : xN + .02 + (u - .55) * (xC - xN - .02) / .19 * (1 + .3 * Math.max(0, u - .74));
+  const xf = u < .5 ? lerp(xN - .12, xN + .02, sm(u / .5)) : xN + .02 + (u - .5) * (xC - xN - .02) / .24 * (1 + .3 * Math.max(0, u - .74));
   const fx = W * .5 - fw * xf, fy = H * v - fh * .8;
   ctx.imageSmoothingEnabled = true; ctx.drawImage(F, fx, fy, fw, fh);
   /* el éter del frasco nuevo: remolinos y chispas violetas (función de t) */
@@ -1098,7 +1117,8 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL, T = balS
     peligro: [[sx + 20, sz, 7.0, -118, -40, sz - 200, -114], [sx + 20, sz, 7.6, -118, -40, sz - 200, -114]],
     playa: [[sx + 20, sz, 6.0, -112, -10, sz - 230, -108], [sx + 20, sz, 6.1, -112, -10, sz - 230, -108]] };
   balCamSK(t, P, C); balTiembleSK(t, [[T.clac, .12], [S.cae - .4, .5, .5]]);
-  const items = (put_, D) => { const luz = { col: [150, 255, 190], a: .08 + .1 * balSegSK(t, S.brilla, S.cae), modo: 'screen' }, borde = balBordeSK(1, 'der', [255, 196, 120]);
+  /* la luz: la de la tarde, como en la escena anterior (un velo verde encima del morado de SKI lo dejaba gris); el brillo de la arena le llega como un filo verde desde abajo */
+  const items = (put_, D) => { const luz = balLuzSK(D, sx - 2400, sz), kb = sm(balSegSK(t, T.brilla, T.brilla + 1.2)), borde = [...balBordeSK(1, 'der', [255, 196, 120]), { col: [170, 255, 210], a: .38 * kb, lado: 'abajo', grosor: 1 }];
     const ex = t < S.grimr ? 'alarma' : t < S.playa ? 'alarma' : 'sarcasmo';
     balSkiSK(put_, t, sx, sz, { anim: t < S.cierra ? 'reposo' : 'guardia', expr: ex, doblez: .12, mano: true, luz, borde });
     balMonSK(put_, t, 'pliego', lx, lz, { anim: t < T.clac ? 'reposo' : t < T.clac + .4 ? ['cerrar', 'cerrado'] : 'cerrado', t0: T.clac, dir: -1, luz, borde });
@@ -1107,8 +1127,8 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL, T = balS
     /* la arena que tiembla y se hunde un poco al final */
     if (t > S.cae - .6) for (let i = 0; i < 20; i++) { const a = t - (S.cae - .6), r = q => hsh(i, q + 71), p = [sx - 300 + r(1) * 700, 0, sz - 200 + r(2) * 500]; put_(p[2], () => { const q = PJ(p[0], -a * 60 * r(3), p[2]), s = PS(p[2]); ctx.fillStyle = 'rgba(170,255,200,.8)'; ctx.fillRect(q[0], q[1], 3 * s, 3 * s); }); } };
   const fb = (put_, tt, o) => balOasisFbSK(put_, tt, o);
-  const bE = Q.BRILLA || [sx + 80, sz + 20];
-  balMundoSK(t, 'oasisSK', fb, { hora: 'tarde', brilla: T.brilla, brillaEn: bE, brillaX: bE[0], brillaZ: bE[1], brilla2: balSegSK(t, S.peligro, S.cae) }, items, { tono: [236, 255, 236] });
+  const cortoS = P.n === 'grimr' || P.n === 'peligro' || P.n === 'playa', b0 = Q.BRILLA || [sx + 80, sz + 20], bE = cortoS ? [b0[0] + 900, b0[1]] : b0;   /* en los primeros planos el foco del brillo queda fuera de cuadro: que no le lave la cara */
+  balMundoSK(t, 'oasisSK', fb, { hora: 'tarde', rayos: cortoS ? .3 : .8, brilla: T.brilla, brillaEn: bE, brillaX: bE[0], brillaZ: bE[1], brilla2: balSegSK(t, S.peligro, S.cae) }, items, { tono: [236, 255, 236] });
   if (P.n === 'cierra') POS.ski = H * .2;
   balBandasSK(1); balGrimrSK(); fadeTo('#fff', balSegSK(t, S.cae - .25, S.cae)); }
 

@@ -144,7 +144,7 @@ function vieBlitSK(c, ax, ay, cm, x, alto, z, o = {}, ref) {
 const vieSueloPxSK = (x, z, o, ref) => viePxSK(x, 0, z, o, ref)[1];
 /* motas: cuadraditos de píxel (tam en cm) en puntos del mundo. M = [[x, alto, z, tam, col, a], …] */
 function vieMotasSK(M, o = {}, ref) { if (!M.length) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  for (const [x, al, z, tam, col, a] of M) { if (!o.pantalla && z - CAM.z < 12) continue; const s = vieEscSK(z, o), [px, py] = viePxSK(x, al, z, o, ref), q = Math.max(1, tam * s);
+  for (const [x, al, z, tam, col, a] of M) { if (!o.pantalla && z - CAM.z < 12) continue; const s = vieEscSK(z, o), [px, py] = viePxSK(x, al, z, o, ref), q = Math.max(1, Math.min(tam * s, o.motaMax ?? H / 40));   /* de cerca, una mota no pasa de un grano gordo (antes: cuadrados de 80 px en la estela) */
     if (px < -q || py < -q || px > W + q || py > H + q) continue;
     ctx.globalAlpha = (a ?? 1) * (o.a ?? 1); ctx.fillStyle = `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`; ctx.fillRect(Math.round(px - q / 2), Math.round(py - q / 2), Math.ceil(q), Math.ceil(q)); }
   ctx.restore(); T0(); }
@@ -592,7 +592,7 @@ function saltoSK(put_, t, x, z, o = {}) {
     /* antes de salir: la arena tiembla y se abomba */
     if (q < 0) { const a = 1 + q / .15, [sx] = pos(0); for (let i = 0; i < 4; i++) vieNubeSK(sx + (i - 1.5) * 200 * k, 30 * k, z, 140 * k * a, .5 * a, { ...o, luz }, ref); return; }
     /* el cuerpo (con la parte que aún está bajo la arena recortada) */
-    if (q <= 1) { const c0 = vieCuerpoLienzoSK(res, sil, o.borde), g = vieGiraSK(`cuerpo${res}${sil ? 's' : 'l'}${o.borde || ''}`, c0, -ang * dir), c = sil ? g : vieTintaSK(`cuerpoG${res}${ang}`, g, luz), D = g.giro.D;
+    if (q <= 1) { const c0 = vieCuerpoLienzoSK(res, sil, o.borde), g = vieGiraSK(`cuerpo${res}${sil ? 's' : 'l'}${o.borde || ''}`, c0, -ang) /* el espejo (dir < 0) ya invierte el giro: girar siempre con el morro arriba al subir */, c = sil ? g : vieTintaSK(`cuerpoG${res}${ang}`, g, luz), D = g.giro.D;
       const clipY = vieSueloPxSK(cx, z, o, ref);
       R.caja = vieBlitSK(c, D / 2, D / 2, cm, cx, cy, z, { ...o, flip: dir < 0, clip: clipY + 1 }, ref);
       /* la sombra en la arena */

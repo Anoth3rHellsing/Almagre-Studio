@@ -132,7 +132,7 @@ const REP3_OJOS_TEN_SK = {   /* encima del globo de 6 × 5: párpado (r, q) y pu
   contento: ['.rrrr.', 'rrrrrr', 'rkkkkr', 'k....k', '......'], sorpresa: ['......', '......', '..kk..', '......', '......'], parpadeo: ['.rrrr.', 'rrrrrr', 'rrrrrr', 'kkkkkk', '......'],
   abajo: ['.rrrr.', 'rrrrrr', '......', '..kk..', '..kk..'] };
 function rep3TenazasSK(o = {}) {
-  const C = repCuadroSK(100, 88, 50, 82), O = rep3OllaSK(o), b = o.dy || 0, dn = repClampSK(o.dentro || 0), ex = o.expr || o.expr0 || 'neutro';
+  const C = repCuadroSK(128, 88, 50, 82) /* 128 de ancho: la espada que presenta (hasta 59 px por delante) cabe entera; con 100 salía cortada */, O = rep3OllaSK(o), b = o.dy || 0, dn = repClampSK(o.dentro || 0), ex = o.expr || o.expr0 || 'neutro';
   const faltan = rep3LisSK(o.faltan), CAR = 'SRrqQ', TRI = 'CCcdd', OLLA = 'LBbvV';
   const CC = [13 - dn * 15 + (o.sacude || 0) * .5, -20 + b + dn * 4];
   const pN = o.pN || { h: [27, -9 + b], a: -.25, abre: .15 }, pF = o.pF || { h: [23, -8 + b], a: -.1, abre: .1 };
@@ -836,6 +836,48 @@ function rep3SerSK(put_, t, id, x, z, o = {}) {
   const f = rep2CuadroSK(id, t, q), g = f && ELENCO[id] ? elencoCanvas(id, f).grid : null, y = q.y ?? 0;
   if (g) for (const key of REP3_PUNTOS_SK) if (g[key]) R[key] = rep2MundoSK(id, x, y, z, q, g[key]);
   return R;
+}
+/* =====================================================================
+   BRUSCA · tira (capítulo 3, el arrastre del montaje): clavada de patas, el cuello tendido y la cabeza a ras de arena, con la punta de
+   Ganga entre los dientes; recula. Se envuelve ELENCO.brusca.frame (sin tocar 10_reparto.js), como el «come» de 11_reparto2.js.
+   La boca queda en (24, −5) px desde el punto entre las patas (REP3_BRUSCA_BOCA_SK): a la altura de la punta de la espada de SKI
+   arrastrado (SKI.ANCLA.arrastrado.punta). Opciones de cuadro: fase (las patas), dy, aprieta (el ojo cerrado del esfuerzo).
+   ===================================================================== */
+const REP3_BRUSCA_BOCA_SK = [24, 5];
+function rep3BruscaTiraSK(o = {}) {
+  const C = repCuadroSK(70, 56, 30, 55), PEL = 'PABCD', BAR = 'FFfBC', CUE = 'HHhjj', b = o.dy || 0;
+  const f = o.fase, L = (ph, x0) => { if (f === undefined) return [x0, 0]; const p = repPasoSK(f + ph, 3, 2); return [x0 + p[0], p[1]]; };
+  const pata = (cad, pie, lejos) => C.capa(g => { const kn = repEntreSK(cad, pie, .5); repTuboSK(g, [cad, [kn[0] + (lejos ? -1 : 1), kn[1]], pie], [2.4, 1.6, 1.3], lejos ? 'ABCDD' : PEL);
+    repFilasSK(g, pie[0] - 1, pie[1] - 1, ['XXx', 'xXx']); });
+  /* recula: la grupa baja y atrás, las patas de delante clavadas por delante */
+  const dF = L(.5, 13), dT = L(0, -12), cF = L(0, 9), cT = L(.5, -16);
+  pata([10, -15 + b], dF, true); pata([-11, -15 + b], dT, true);
+  C.capa(g => { repTuboSK(g, [[-21, -21 + b], [-25, -24 + b]], [1.8, .8], PEL); repElSK(g, -4, -19 + b, 15, 8, PEL, { rot: .1 }); repElSK(g, -15, -19 + b, 6, 7.5, PEL); repElSK(g, 7, -21 + b, 7.5, 7.5, PEL);
+    for (let x = -16; x <= 11; x += 2) repPonSK(g, x, -11 + b + ((x * 3) & 1), 'B'); for (let x = -13; x <= 5; x += 3) repSobreSK(g, x, -13 + b, 'f', 'BC');
+    for (const [x, y] of [[-9, -24], [-3, -25], [3, -24], [-12, -18], [-1, -17]]) repSobreSK(g, x, y + b, 'B', 'PA'); });
+  pata([6, -15 + b], cF, false); pata([-15, -15 + b], cT, false);
+  /* el cuello tendido hacia delante y abajo */
+  C.capa(g => { repTuboSK(g, [[8, -22 + b], [13, -16], [17, -11]], [5, 4.4, 4], PEL); });
+  /* el cuerno y la oreja de lejos */
+  C.capa(g => { repTuboSK(g, [[18, -15], [14, -19], [9, -19]], [1.4, 1, .5], 'hhjjj'); repTuboSK(g, [[15, -12], [10, -10]], [1.6, .6], 'BBCDD'); });
+  /* la cabeza, el hocico pegado a la arena, los dientes apretados sobre la hoja */
+  C.capa(g => { repElSK(g, 18, -11, 5.5, 4.8, PEL); repTuboSK(g, [[19, -10], [24.5, -6.5]], [4, 2.8], PEL);
+    repPonSK(g, 25, -8, 'N'); repPonSK(g, 26, -7, 'N'); repPonSK(g, 24, -9, 'D');
+    repFilasSK(g, 15, -13, o.aprieta ? ['DDDD', 'kkkk'] : ['CCCC', 'Ykkk', 'yYYy']);
+    repFilasSK(g, 23, -5, ['FkF']); });
+  /* la quijada y la barba, que barre la arena */
+  C.capa(g => { repFilasSK(g, 21, -4, ['DDDD']); repPolSK(g, [[19, -3], [23, -3], [21, 0], [19, -1]], BAR, { cur: .6 }); });
+  /* la oreja de cerca (hacia atrás) y el cuerno de cerca */
+  C.capa(g => { repTuboSK(g, [[15, -12], [11, -11], [7, -9]], [2, 1.5, .6], PEL); repLineaSK(g, 13, -11, 9, -10, 'E'); });
+  C.capa(g => { repTuboSK(g, [[17, -15], [14, -20], [9, -22], [7, -20]], [1.7, 1.3, .8, .5], CUE); repPonSK(g, 14, -19, 'h'); repPonSK(g, 11, -21, 'h'); });
+  return C.out;
+}
+if (typeof REP_ANIM_SK !== 'undefined' && REP_ANIM_SK.brusca) {
+  REP_ANIM_SK.brusca.tira = repN8(8, i => ({ fase: 1 - i / 8, dy: i % 4 === 1 ? 1 : 0, aprieta: i % 4 < 2 ? 1 : 0 }));
+  REP_ANIM_T_SK.brusca.tira = .09;
+  if (typeof ELENCO !== 'undefined' && ELENCO.brusca) { const F1 = ELENCO.brusca.frame;
+    ELENCO.brusca.frame = function (o = {}) { if (o.anim !== 'tira') return F1.call(this, o);
+      const L = REP_ANIM_SK.brusca.tira, q = { ...L[(((o.i || 0) % L.length) + L.length) % L.length], ...o }; delete q.anim; delete q.i; return rep3BruscaTiraSK(q); }; }
 }
 /* lo que se decide con t antes de pintar: el camaleón cambia de color al regatear (si no se le da o.color) */
 function rep3AntesSK(id, t, q) { if (id === 'camaleon' && q.color === undefined) q.color = q.anim === 'regatea' ? Math.floor(Math.max(0, t - (q.t0 || 0)) * 2.5) % 8 : 0; }
