@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
   p.on('pageerror', e => errs.push(e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
   p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   const cap = path.basename(path.resolve(__dirname, '..'));
-  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 180000 });
+  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });
   await p.addStyleTag({ content: '#play,.prog,.hint{display:none!important}' });
   const out = path.resolve(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
   const dur = await p.evaluate(() => FILM.DUR);
