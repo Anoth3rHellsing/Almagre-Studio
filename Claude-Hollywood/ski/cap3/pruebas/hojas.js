@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
   const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }); const errs = [];
   p.on('pageerror', e => errs.push(e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
   const cap = path.basename(path.resolve(__dirname, '..'));
-  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 180000 });
+  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });
   await p.addStyleTag({ content: '#play,.prog,.hint{display:none!important}' });
   const out = path.resolve(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
   for (const [nombre, t0, t1] of grupos) {

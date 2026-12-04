@@ -1206,7 +1206,8 @@ function almacenSK(put_, t, o = {}) {
 function decCalientaSK(T) { if (typeof texMipU === 'function') for (let k = 1; k <= 6; k++) texMipU(T, k); }
 if (typeof LOAD_SERIE_SK !== 'undefined') LOAD_SERIE_SK.push(
   ['Nevando en Hvítmark…', () => { decCielosPaintSK(); decNieveBokehSK(); decPuffSK(); decTrincheraPaintSK(); }],
-  ['Cavando la tierra de nadie…', () => { decNadiePaintSK(); }],
-  ['Tallando las runas…', () => { decRuinasPaintSK(); }],
+  /* la tierra de nadie y las ruinas solo salen en el capítulo 1 (SKNAD): en otro capítulo se pintarían la primera vez que se usen, y aquí costaban casi un minuto de carga */
+  ['Cavando la tierra de nadie…', () => { if (typeof SKNAD === 'undefined') return; decNadiePaintSK(); }],
+  ['Tallando las runas…', () => { if (typeof SKNAD === 'undefined') return; decRuinasPaintSK(); }],
   ['Subiendo a la loma…', () => { decLomaPaintSK(); decTunelPaintSK(); }],
   ['Etiquetando frascos…', () => { decAlmacenPaintSK(); decCalientaSK(DEC_SK.alm.paredA); decCalientaSK(DEC_SK.alm.paredB); }]);
