@@ -721,7 +721,7 @@ function merVecinosSK(put_, t, D, o = {}) { const L = merVecListaSK(), sin = o.s
     if (dz < 1100 && toPx(PJ(x, 0, z))[1] > H * .95) continue;   /* nadie cortado por el borde de abajo */
     if (x > -520 && x < 720 && z > 3120 && z < 3980) continue;
     if (CA && x > CA[0] && x < CA[1] && z > CA[2] && z < CA[3]) continue;
-    q.luz = merLuzSK(D, x, -80, z); const anda = q.anda; delete q.anda;
+    const anda = q.anda; delete q.anda;
     if (v.que === 'carga' && typeof rep3CaravanaSK === 'function') { try { rep3CaravanaSK(put_, t, v.id, x, z, { r: 11, dir: q.dir, dist: x * q.dir, anim: anda ? 'rueda' : 'reposo', t0: 0, luz: q.luz, pos: false }); } catch (e) { } continue; }
     merMonSK(put_, t, v.id, x, z, q); } }
 
@@ -1061,7 +1061,9 @@ function sceneEntrenaSK(t) { const S = SKENT, CK = typeof CAMP_SK !== 'undefined
   if (esp && !esp.vuela) GOL.push([tQu[t >= tQu[1] ? 1 : 0] + .95, 'arena', mt[0] + 150, 10, mt[1] + 150, '', .2, .7]);
   const items = (put_, D) => {
     if (cresta) {
-      for (const [id, x0] of CAR) { const x = cabeza(x0), [X, Z, h] = enCresta(x), L = merLuzSK(D, X, -h - 80, Z), Q = D.opcSK ? D.opcSK(X, Z, {}) : { y: h };
+      /* de lejos (silueta, larga) la malla de la duna va a escalones de varios píxeles: la caravana se asienta 10 u (≈4 px) en la arena para que ningún pie quede por encima del canto */
+      const hund = P.n === 'camino' ? 0 : 10;
+      for (const [id, x0] of CAR) { const x = cabeza(x0), [X, Z, h0] = enCresta(x), h = h0 - hund, L = merLuzSK(D, X, -h - 80, Z), Q = { ...(D.opcSK ? D.opcSK(X, Z, {}) : {}), y: h };
         if (id === 'ski') merSkiSK(put_, t, X, Z, { ...Q, anim: merAnimSK('alHombro') ? 'alHombro' : 'andar', t0: S.A, dir: 1, espada: 'ganga', y: Q.y ?? h, luz: L });
         else if (id === 'pliego' || id === 'brusca') merMonSK(put_, t, id, X, Z, { ...Q, anim: 'andar', t0: S.A, dir: 1, y: Q.y ?? h, luz: L });
         else if (id === 'aguijon') merMonSK(put_, t, 'aguijon', X, Z, { ...Q, anim: 'andar', t0: S.A, dir: 1, y: Q.y ?? h, luz: L });

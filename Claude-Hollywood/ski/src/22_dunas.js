@@ -5,7 +5,12 @@
    Unidades del motor: 1 = 1 cm, y hacia abajo (el suelo llano en y 0), la cámara mira hacia +z.
 
    dunasSK(put_, t, o)   EL MAR DE DUNAS. Un campo de alturas analítico por sitio (dunas con barlovento suave y cara de avalancha a 31°),
-     con el suelo pintado con su luz al cargar (ondas, sombras arrojadas, regueros, huellas de escarabajo) y las dunas de cerca como malla.
+     con la LUZ del suelo pintada al cargar en mapas de un byte con sus reducciones (ondas, sombras arrojadas, regueros, huellas de
+     escarabajo) y el suelo entero —llano y dunas, con su volumen— trazado en cada cuadro por dunSueloSK: un campo de alturas por columnas,
+     de cerca a lejos, en un lienzo de H/360 por píxel; el color sale de una tabla suave (rampa de la hora × bruma por distancia). Así no hay
+     tiras ni triángulos afines: ni parches de borde recto, ni saltos de trama, ni bandas (antes: tres hplane + una malla de 16 × 13).
+     Lo que queda detrás o debajo de una duna lo tapa (las dunas se repintan por tramos de distancia en la lista de profundidad).
+     Las crestas están redondeadas (DUN_FILO_SK cm a cada lado) para que lo pintado y lo que pisa quien camina sean la misma altura.
      o.sitio: 'ladera' (escena 1: la duna de la croqueta) · 'cresta' (la cresta larga de la caravana) · 'llanura' (el llano del amanecer, el
        hundimiento) · también 'campamento' y 'oasis' (mejor con sus funciones).
      o.hora: 'dia' (blanco de calor, sol duro de lado, calima) · 'amanecer' (rosa y frío, sombras largas) · 'tarde' (oro, sol bajo de frente,
@@ -32,7 +37,8 @@
      delante de la VENTANILLA. Ver CIUDAD_SK.
    almacenSK + o.cajas: [{txt: 'Índice dcho.'}] y el cristal nuevo de «Mano dcha.» (ver más abajo; sin eso, el almacén de siempre).
 
-   Coste medido (CPU, 1280 × 720, con la luz y el acabado; pruebas/dunas.js): 4–9 ms por cuadro las dunas, 5–8 el campamento, 5–7 el oasis,
+   Coste medido (CPU, 1280 × 720, con la luz y el acabado; pruebas/dunas.js): 6–15 ms de JS por cuadro las dunas (21–40 con el
+   rasterizado, que antes eran 36–60: el suelo ya no pasa por drawImage de tiras), 5–8 el campamento, 5–7 el oasis,
    5 la ciudad. Nada lee la pantalla (un drawImage del lienzo principal sobre sí mismo cuesta ~40 ms en CPU: la calima y el reflejo del
    oasis se pintan sin copiarla). Lo pesado se pinta una vez: en el capítulo 3, en la carga (LOAD_SERIE_SK, seis pasos: 19 s medidos con
    la máquina muy cargada); en otro capítulo, la primera vez que se usa cada sitio (0,2–1 s).
@@ -70,6 +76,7 @@ function dunSolDirSK(P, o = {}) { const az = (o.sol?.az ?? P.az) * PI / 180, el 
    cerca: la textura de cerca (cm por píxel); en ella va horneada la luz de cada hora (sombras arrojadas incluidas).
    ===================================================================== */
 const DUN_TAN_SK = .6;        /* la cara de avalancha: tan 31° */
+const DUN_FILO_SK = 40;       /* el radio (cm, en planta) con que se redondea el filo de la cresta */
 const DUN_SITIOS_SK = {
   ladera: { cerca: { x0: -4800, x1: 4800, z0: -600, z1: 6600, cm: 6 }, rizo: 1,
     dunas: [{ x: -700, z: 2700, ang: 37, lado: 1, len: 2900, h: 640, ws: 2300, curva: 800, serp: 60, sem: 1 },
@@ -100,9 +107,10 @@ const dunCrestaDSK = (D, s) => (D.curva || 0) * (s / D.len) ** 2 + (D.serp || 0)
 function dunUnaSK(D, x, z) {
   const dx = x - D.x, dz = z - D.z, s = dx * D.rx + dz * D.rz; if (Math.abs(s) >= D.len) return 0;
   const hc = dunCrestaHSK(D, s); if (hc <= 0) return 0; const d = dx * D.mx + dz * D.mz - dunCrestaDSK(D, s);
-  if (d < 0) { const ws = D.ws * Math.sqrt(hc / D.h), u = -d / ws; if (u >= 1) return 0; return hc * (1 - u * u * (3 - 2 * u)); }
-  /* la cara de avalancha: recta a 31° con el pie suave (softplus) */
-  const v = hc - d * DUN_TAN_SK, e = 28; return v > 6 * e ? v : e * Math.log1p(Math.exp(v / e));
+  let w = hc; if (d < 0) { const ws = D.ws * Math.sqrt(hc / D.h), u = -d / ws; if (u >= 1) return 0; w = hc * (1 - u * u * (3 - 2 * u)); if (d <= -DUN_FILO_SK) return w; }
+  /* la cara de avalancha: recta a 31° con el pie suave (softplus); el filo de la cresta, redondeado (±DUN_FILO_SK cm: baja como mucho 6 cm):
+     así la rejilla con que se pinta y este alto que pisan los personajes coinciden también en el filo */
+  const r = DUN_FILO_SK, v = w - (d < r ? (d + r) * (d + r) / (4 * r) : d) * DUN_TAN_SK, e = 28; return v > 6 * e ? v : e * Math.log1p(Math.exp(v / e));
 }
 function dunSitioSK(k) { const S = DUN_SITIOS_SK[k] || DUN_SITIOS_SK.ladera; S.dunas.forEach(dunPrepSK); S.hmax = Math.max(1, ...S.dunas.map(d => d.h * 1.12)); return S; }
 /* EL ALTO DEL SUELO en (x, z) de un sitio: cm hacia arriba (0 en el llano). Para poner a alguien encima: skiSK(…, { y: dunAlturaSK(x, z, 'ladera') }) */
@@ -198,8 +206,8 @@ function dunPintaArenaSK(R, hora, sk) {
       /* la cara de avalancha: regueros ladera abajo (en las coordenadas de su duna: no se tuercen), más clara hacia el pie (la luz que
          devuelve el llano); el filo de la cresta, encendido donde le da el sol, y el pie, un pelo más oscuro */
       if (g2 > .1225 && S) { const gl = Math.sqrt(g2); let stp = (gl - .35) / .2; if (stp > 1) stp = 1; if (dunSDSK(S, X, Z) > 0) { let u = Q[1] * DUN_TAN_SK / Q[2]; u = u < 0 ? 0 : u > 1 ? 1 : u;
-        v += (N2(Q[0] * .03 + Q[3] * 9, Q[1] * .0035) * .09 + N2(Q[0] * .011, Q[1] * .008 + Q[3] * 5) * .05 + .07 * u - .03) * stp; } }
-      if (cv < -1) { let c = -cv / 12; if (c > 1) c = 1; let lt = lam * 2; if (lt > 1) lt = 1; v += c * .1 * dif * lt * (1 - sh); } else if (cv > 1) { let c = cv / 12; if (c > 1) c = 1; v -= c * .035; }
+        v += (N2(Q[0] * .03 + Q[3] * 9, Q[1] * .0035) * .06 + N2(Q[0] * .011, Q[1] * .008 + Q[3] * 5) * .035 + .07 * u - .03) * stp; } }
+      if (cv < -.4) { let c = -cv / 3.5; if (c > 1) c = 1; let lt = lam * 2; if (lt > 1) lt = 1; v += c * .1 * dif * lt * (1 - sh); } else if (cv > 1) { let c = cv / 12; if (c > 1) c = 1; v -= c * .035; }
       d[row + x] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255 + .5 | 0; } }
   return { x0: R.x0, x1: R.x0 + w * cm, z0: R.z1 - h * cm, z1: R.z1, cm, w, h, L: dunMipsSK(d, w, h, cm, R.niveles ?? 5) };
 }
@@ -342,7 +350,7 @@ function dunLutSK(hora) { const B = DUN_REN_SK; if (B.lut[hora]) return B.lut[ho
 function dunTiraSK(o, off, i0, i1, M, pie, X0, dX, z, lut, lo, det) {
   let lv = 0; if (pie > M.cm * 1.4) { lv = Math.round(Math.log2(pie / M.cm)); if (lv >= M.L.length) lv = M.L.length - 1; }
   const T = M.L[lv], cm = T.cm, w = T.w, h = T.h, td = T.d;
-  if (lv === 0 && dX < cm * .6) { let fz = (M.z1 - z) / cm - .5; if (fz < 0) fz = 0; else if (fz > h - 1.001) fz = h - 1.001; const r0 = fz | 0, wz = fz - r0, a = r0 * w, b = a + w, gs = dX < 1.6 ? .5 : .25, ga = dX < 2.5 ? .042 : dX < 4 ? .042 * (4 - dX) / 1.5 : 0, zr = ((z * gs) & 255) << 8, wm = w - 1.001;
+  if (dX < cm * .6) { let fz = (M.z1 - z) / cm - .5; if (fz < 0) fz = 0; else if (fz > h - 1.001) fz = h - 1.001; const r0 = fz | 0, wz = fz - r0, a = r0 * w, b = a + w, gs = dX < 1.6 ? .5 : .25, ga = dX < 2.5 ? .042 : dX < 4 ? .042 * (4 - dX) / 1.5 : 0, zr = ((z * gs) & 255) << 8, wm = w - 1.001;
     let X = X0 + i0 * dX; const k = 1 / cm, x0 = M.x0;
     for (let i = i0; i < i1; i++, X += dX) { if (o[off + i] !== 0) continue; let fx = (X - x0) * k - .5; if (fx < 0) fx = 0; else if (fx > wm) fx = wm; const c0 = fx | 0, wx = fx - c0, t0 = td[a + c0] + (td[a + c0 + 1] - td[a + c0]) * wx, t1 = td[b + c0] + (td[b + c0 + 1] - td[b + c0]) * wx;
       const v = t0 + (t1 - t0) * wz + det[((X * gs) & 255) | zr] * ga; o[off + i] = lut[lo | (v <= 0 ? 0 : v >= 255 ? 255 : v | 0)]; }
@@ -389,7 +397,7 @@ function dunSueloSK(put_, sk, hora) {
         if (enCz && Xr >= cX0 && Xr < cX1) { M = MC; l = lC + mas; if (l > nC) l = nC; } else { M = MM; l = lM + mas; if (l > nM) l = nM; }
         /* la posición en el mapa es lineal en la fila de pantalla: fx = fa + jj·fb, fy = fc + jj·fe */
         const T = M.L[l], td = T.d, w = T.w, h = T.h, ic = 1 / T.cm, e = dd * iD, dt0 = d - (.5 - j) * e, fb = -xk * e * ic, fe = e * ic;
-        if (l === 0 && dX < T.cm * .6) { const wm = w - 1.001, hm = h - 1.001, fa = (cx + xk * dt0 - M.x0) * ic - .5, fc = (M.z1 - cz - dt0) * ic - .5, kg = T.cm * gs;
+        if (dX < T.cm * .6) { const wm = w - 1.001, hm = h - 1.001, fa = (cx + xk * dt0 - M.x0) * ic - .5, fc = (M.z1 - cz - dt0) * ic - .5, kg = T.cm * gs;
           for (let jj = jt; jj < jb; jj++) { let fx = fa + jj * fb, fy = fc + jj * fe; if (fx < 0) fx = 0; else if (fx > wm) fx = wm; if (fy < 0) fy = 0; else if (fy > hm) fy = hm;
             const c0 = fx | 0, q0 = fy | 0, wx = fx - c0, a = q0 * w + c0, t0 = td[a] + (td[a + 1] - td[a]) * wx, t1 = td[a + w] + (td[a + w + 1] - td[a + w]) * wx, v = t0 + (t1 - t0) * (fy - q0) + det[((fx * kg) & 255) | (((fy * kg) & 255) << 8)] * ga;
             o[jj * rw + i] = lut[lo | (v <= 0 ? 0 : v >= 255 ? 255 : v | 0)]; } }
@@ -504,17 +512,23 @@ function dunAletaSK(K, t, sk) {
   const A = dunAletaEnSK(K, t); if (!A) return null; const B = dunAletaEnSK(K, Math.min(t + .05, K[K.length - 1][0])) || A, C = dunAletaEnSK(K, Math.max(t - .05, K[0][0])) || A, dx = B.x - C.x, dz = B.z - C.z, dt = Math.max(.01, Math.min(t + .05, K[K.length - 1][0]) - Math.max(t - .05, K[0][0]));
   return { x: A.x, z: A.z, k: A.k, alto: dunAlturaSK(A.x, A.z, sk), ang: Math.atan2(dz, dx), dir: dx >= 0 ? 1 : -1, v: Math.hypot(dx, dz) / dt };
 }
+/* ¿queda (x, y, z) detrás de una duna, visto desde la cámara? (se camina del punto hacia la cámara; para marcas del suelo que cruzan una cresta) */
+function dunTapadoSK(sk, x, y, z) { const dx = CAM.x - x, dy = CAM.y - y, dz = CAM.z - z, L = Math.hypot(dx, dy, dz); if (L < 60) return false;
+  for (let k = 0, s = 30; k < 11 && s < L - 20; k++, s *= 1.5) { const u = s / L; if (dunAlturaSK(x + dx * u, z + dz * u, sk) > -(y + dy * u) + 3) return true; } return false; }
 function dunSurcoSK(put_, t, K, sk, hora) {
-  if (!K) return; const P = DUN_HORA_SK[hora], AR = P.arena, tau = 5, dt = .06, tA = Math.max(K[0][0], t - tau), tB = Math.min(t, K[K.length - 1][0]); if (tB <= tA) return;
+  if (!K) return; const P = DUN_HORA_SK[hora], Ls = dunSolDirSK(P), AR = P.arena, tau = 5, dt = .06, tA = Math.max(K[0][0], t - tau), tB = Math.min(t, K[K.length - 1][0]); if (tB <= tA) return;
   /* las muestras del surco (de la más vieja a la cabeza) */
   const M = []; for (let te = tA; te <= tB + 1e-6; te += dt) { const q = dunAletaSK(K, te, sk); if (q) M.push({ ...q, te }); } const Hd = dunAletaSK(K, tB, sk); if (Hd) M.push({ ...Hd, te: tB }); if (M.length < 2) return;
+  for (let i = 0; i < M.length; i++) M[i].tap = M[i].alto > 1 && dunTapadoSK(sk, M[i].x, -M[i].alto - 5, M[i].z);
   /* en tramos cortos, cada uno en su profundidad */
   const tramo = 4; for (let i0 = 0; i0 < M.length - 1; i0 += tramo) { const seg = M.slice(i0, Math.min(M.length, i0 + tramo + 1)), zmin = Math.min(...seg.map(m => m.z));
-    put_(zmin - 1, () => { for (let i = 0; i < seg.length - 1; i++) { const m = seg[i], n = seg[i + 1], age = t - m.te, kk = Math.min(m.k, n.k); if (kk < .05) continue; const fade = Math.pow(clamp(1 - age / tau), 1.4) * clamp(kk * 1.6); if (fade < .02) continue;
+    put_(zmin - 1, () => { for (let i = 0; i < seg.length - 1; i++) { const m = seg[i], n = seg[i + 1], age = t - m.te, kk = Math.min(m.k, n.k); if (kk < .05 || m.tap || n.tap) continue; const fade = Math.pow(clamp(1 - age / tau), 1.4) * clamp(kk * 1.6); if (fade < .02) continue;
         const ax = Math.cos(m.ang), az = Math.sin(m.ang), bx = Math.cos(n.ang), bz = Math.sin(n.ang), sp = 1 + age * .25, wc = 34 * kk * sp, wb = 70 * kk * sp;
         const Pp = (q, cx, cz, off, dy) => { const X = q.x - cz * off, Z = q.z + cx * off; return Z - CAM.z < 15 ? null : PJ(X, -dunAlturaSK(X, Z, sk) + dy, Z); };
         const quad = (o0, o1, dy, col, a) => { const p = [Pp(m, ax, az, o0, dy), Pp(n, bx, bz, o0, dy), Pp(n, bx, bz, o1, dy), Pp(m, ax, az, o1, dy)]; if (p.some(q => !q)) return; ctx.fillStyle = cssc(col, a); ctx.beginPath(); p.forEach((q, j) => j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); };
-        quad(-wb, -wc, -4, AR[5], .8 * fade); quad(wc, wb, -4, AR[4], .7 * fade); quad(-wc, wc, -.6, AR[1], .75 * fade); quad(-wc * .4, wc * .4, -.4, AR[0], .5 * fade); } });
+        /* dos lomos claros, el canal en sombra y, encima, la pared que mira al sol (lado: el borde del que cuelga la pared en sombra) */
+        const lado = -az * Ls[0] + ax * Ls[2] > 0 ? 1 : -1;
+        quad(-wb, -wc * .9, -4, AR[5], .5 * fade); quad(wc * .9, wb, -4, AR[5], .5 * fade); quad(-wc, wc, -.6, AR[2], .8 * fade); quad(lado * wc * .1, lado * wc, -.5, AR[1], .75 * fade); quad(-lado * wc * .25, -lado * wc, -.5, AR[4], .6 * fade); } });
   }
   /* la cabeza: lomo de arena delante, estela en V, salpicaduras y polvo */
   const h = M[M.length - 1]; if (h.k < .05 || h.z - CAM.z < 30) return; const ax = Math.cos(h.ang), az = Math.sin(h.ang), vk = clamp(h.v / 500) * h.k;
@@ -609,6 +623,8 @@ function dunMundoSK(put_, t, o, sk, hora) {
   dunTelonesSK(t, hora, o, () => dunVaraderoSK(hora, vd)); if (o.trasTelones) o.trasTelones();
   /* el suelo entero (el llano y las dunas, con su volumen), y en la lista lo que las dunas tapan */
   dunSueloSK(put_, sk, hora);
+  /* ¿cuánto asoma el sol sobre las dunas? 0…1 (si lo tapa una duna, ni rayos ni destello de lente: cruzaban la ladera como una raya) */
+  let solVe = 1; if (sp) { const B = DUN_REN_SK, r = H * .03; let n = 0; if (B.o) for (let q = 0; q < 9; q++) { const i = Math.round((sp[0] - SHX + (q % 3 - 1) * r) / B.px) + B.m, j = Math.round((sp[1] - SHY + ((q / 3 | 0) - 1) * r) / B.px) + B.m; if (i >= 0 && i < B.rw && j >= 0 && j < B.rh && B.o[j * B.rw + i] !== 0) n++; } solVe = 1 - n / 9; }
   /* el aire: viento, calima, destellos */
   const vk = o.viento ?? { dia: 1, amanecer: .35, tarde: .7, noche: .25 }[hora]; dunVientoSK(put_, t, sk, hora, vk);
   if (hora === 'dia' || hora === 'tarde') dunCalimaSK(put_, t, o.calima ?? (hora === 'dia' ? 1 : .35), P);
@@ -616,13 +632,15 @@ function dunMundoSK(put_, t, o, sk, hora) {
   /* la aleta, el hundimiento y la ola; las sombras de quien esté */
   const K = dunAletaClavesSK(o, sk); dunSurcoSK(put_, t, K, sk, hora); dunHundeSK(put_, t, o.hundimiento, sk, hora); dunOlaSK(put_, t, o.ola, sk, hora);
   dunSombrasSK(put_, sk, hora, o.actores, o);
+  /* el velo blanco del mediodía sobre el horizonte: va en la lista, lejos (las dunas de cerca lo tapan; antes cruzaba la ladera como una banda) */
+  if (hora === 'dia') put_(11500, () => { const g = o.grado ?? 1, hy = decHorSK(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createLinearGradient(0, 0, 0, Math.max(H * .2, hy + H * .05));
+    gr.addColorStop(0, `rgba(255,250,236,${.1 * g})`); gr.addColorStop(.75, 'rgba(255,250,236,0)'); gr.addColorStop(.97, `rgba(255,246,226,${.25 * g})`); gr.addColorStop(1, 'rgba(255,246,226,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, Math.max(H * .2, hy + H * .05)); ctx.restore(); });
   /* el acabado de cada hora */
   const fin = decCierreSK(o, { tono: P.tono, vig: hora === 'noche' ? .8 : .55, antesLuz: () => { const g = o.grado ?? 1, hy = decHorSK();
-    if (hora === 'dia') { tint([255, 226, 190], .1 * g, 'soft-light'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const gr = ctx.createLinearGradient(0, 0, 0, Math.max(H * .2, hy + H * .05));
-      gr.addColorStop(0, `rgba(255,250,236,${.1 * g})`); gr.addColorStop(.75, 'rgba(255,250,236,0)'); gr.addColorStop(.97, `rgba(255,246,226,${.25 * g})`); gr.addColorStop(1, 'rgba(255,246,226,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, Math.max(H * .2, hy + H * .05)); ctx.restore(); T0();
+    if (hora === 'dia') { tint([255, 226, 190], .1 * g, 'soft-light');
       if (sp) { const q = decU(sp); LGF(q[0], q[1], 900, '255,250,230', .35); } }
     if (hora === 'amanecer') { tint([255, 196, 206], .16 * g, 'soft-light'); tint([236, 226, 255], .06 * g); if (sp) { const q = decU(sp); LGT(q[0], q[1], 1400, '255,170,150', .45); LGF(q[0], q[1], 260, '255,220,190', .45); } }
-    if (hora === 'tarde') { tint([255, 196, 120], .2 * g, 'soft-light'); if (sp) { const q = decU(sp); LGT(q[0], q[1], 1600, '255,170,80', .5); LGF(q[0], q[1], 320, '255,226,160', .55); decRayosSolSK(t, sp, (o.rayos ?? .8) * clamp(1 - Math.abs(sp[0] / W - .5) * 1.4)); } }
+    if (hora === 'tarde') { tint([255, 196, 120], .2 * g, 'soft-light'); if (sp) { const q = decU(sp); LGT(q[0], q[1], 1600, '255,170,80', .5); LGF(q[0], q[1], 320, '255,226,160', .55); if (solVe > 0) decRayosSolSK(t, sp, (o.rayos ?? .8) * solVe * clamp(1 - Math.abs(sp[0] / W - .5) * 1.4)); } }
     if (o.antesLuz) o.antesLuz(); } });
   /* la luz de quien esté en (x, z): la de la hora si le da el sol; en la cara en sombra (o a la sombra de otra duna), la de la sombra */
   const SH = dunSombraRejSK(sk, hora), G = dunRejillaSK(sk), sol = (x, z) => { if (hora === 'noche') return 1; const [gx, gz] = dunPendienteSK(x, z, sk), nl = 1 / Math.sqrt(gx * gx + 1 + gz * gz), lam = Math.max(0, (-gx * L[0] + L[1] - gz * L[2]) * nl);
