@@ -20,27 +20,27 @@ const FORMATOS_PRS = {
   /* EL FEED DE INSTAGRAM (1080 × 1350): la frase arriba, el reparto en medio y el logo abajo, sobre el charco */
   '4x5': { tam: [1080, 1350], lay: (v) => { const c = Math.round(H / 166);
     return { cell: c, suelo: H * .6, cortes: [[.38, .27], [.73, .62]], desliz: 1.4,
-      paneles: [{ mundo: 'nadie', dx: -.12, dy: -.04, k: 1.12 }, { mundo: v || 'bosqueNoche', dx: 0, dy: .05, k: 1.12 }, { mundo: 'dunas', dx: .1, dy: -.1, k: 1.12 }],
+      paneles: [{ mundo: 'nadie', dx: -.45, dy: -.06, k: 1.12 }, { mundo: v || 'bosqueNoche', dx: 0, dy: .05, k: 1.12 }, { mundo: 'dunas', t: 22, dx: .16, dy: -.16, k: 1.12 }],
       ski: { x: W * .55 }, brusca: { x: W * .33, k: .72 }, pliego: { x: W * .82, flip: true, k: .72 }, frascos: [{ x: W * .09, y: H * .6 + c * 3, n: 1, k: .75 }, { x: W * .91, y: H * .6 + c * 4, n: 2, desde: 0, k: .62 }],
       logo: { x: W * .5, y: H * .755, cell: Math.round(W / 70), align: 'centro' }, frase: { x: W * .5, y: H * .05, ancho: W * .7, align: 'centro' },
       cartela: [{ i: 0, x: W * .5, y: H * .9, ancho: W * .82, align: 'centro' }, { i: 1, x: W * .5, ancho: W * .6, align: 'centro', k: .67 }],
       velo: [['arriba', .75, .22], ['abajo', .7, .42]] }; } },
   /* LAS HISTORIAS (1080 × 1920): el logo arriba, la frase, el reparto grande y la cartela sobre el charco (lejos de los bordes, donde van los botones) */
-  '9x16': { tam: [1080, 1920], lay: (v) => { const c = Math.round(H / 160);
-    return { cell: c, suelo: H * .815, cortes: [[.42, .26], [.76, .6]], desliz: 1.4,
-      paneles: [{ mundo: 'nadie', dx: -.12, dy: 0, k: 1.1 }, { mundo: v || 'bosqueNoche', dx: 0, dy: .04, k: 1.1 }, { mundo: 'dunas', dx: .12, dy: -.04, k: 1.1 }],
-      ski: { x: W * .56 }, brusca: { x: W * .3, k: .72 }, pliego: { x: W * .83, flip: true, k: .72 }, frascos: [{ x: W * .1, y: H * .815 + c * 3, n: 1, k: .7 }, { x: W * .9, y: H * .815 + c * 4, n: 2, desde: 0, k: .6 }],
-      logo: { x: W * .5, y: H * .2, cell: Math.round(W / 46), align: 'centro' }, frase: { x: W * .5, y: H * .305, ancho: W * .74, align: 'centro' },
-      cartela: [{ i: 0, x: W * .5, y: H * .875, ancho: W * .84, align: 'centro' }, { i: 1, x: W * .5, ancho: W * .6, align: 'centro', k: .67 }],
+  '9x16': { tam: [1080, 1920], lay: (v) => { const c = Math.round(H / 168);
+    return { cell: c, suelo: H * .83, cortes: [[.42, .26], [.76, .6]], desliz: 1.4,
+      paneles: [{ mundo: 'nadie', dx: -.45, dy: 0, k: 1.1 }, { mundo: v || 'bosqueNoche', dx: 0, dy: .04, k: 1.1 }, { mundo: 'dunas', t: 22, dx: .05, dy: -.12, k: 1.1 }],
+      ski: { x: W * .56 }, brusca: { x: W * .3, k: .72 }, pliego: { x: W * .83, flip: true, k: .72 }, frascos: [{ x: W * .1, y: H * .83 + c * 3, n: 1, k: .7 }, { x: W * .9, y: H * .83 + c * 4, n: 2, desde: 0, k: .6 }],
+      logo: { x: W * .5, y: H * .165, cell: Math.round(W / 56), align: 'centro' }, frase: { x: W * .5, y: H * .27, ancho: W * .66, align: 'centro' },
+      cartela: [{ i: 0, x: W * .5, y: H * .9, ancho: W * .84, align: 'centro' }, { i: 1, x: W * .5, ancho: W * .6, align: 'centro', k: .67 }],
       velo: [['arriba', .85, .42], ['abajo', .6, .2]] }; } },
   /* EL BANNER DE YOUTUBE (2560 × 1440): todo lo que importa, dentro de la zona segura central de 1546 × 423; fuera, solo los mundos y el charco */
   banner: { tam: [2560, 1440], lay: (v) => { const S = zonaSeguraPRS(), c = Math.max(2, Math.round(S.h / 78));
     return { cell: c, suelo: S.y1 - S.h * .03, cortes: [[.45, .405], [.625, .58]], desliz: 1.4, segura: S,
       paneles: [{ mundo: 'nadie', dx: -.08, dy: .04, k: 1.1 }, { mundo: v || 'bosqueNoche', dx: 0, dy: .06, k: 1.12 }, { mundo: 'dunas', dx: .1, dy: -.02, k: 1.1 }],
-      ski: { x: S.x0 + S.w * .545 }, brusca: { x: S.x0 + S.w * .45, k: .72 }, pliego: { x: S.x0 + S.w * .655, flip: true, k: .72 }, frascos: [{ x: S.x0 + S.w * .735, n: 1, desde: 2, k: .6 }],
+      ski: { x: S.x0 + S.w * .545 }, brusca: { x: S.x0 + S.w * .45, k: .72 }, pliego: { x: S.x0 + S.w * .645, flip: true, k: .72 }, frascos: [{ x: S.x0 + S.w * .725, n: 1, desde: 2, k: .6 }],
       logo: { x: S.x0 + S.w * .015, y: S.y0 + S.h * .56, cell: Math.round(S.h / 32), align: 'izq' },
       frase: { x: S.x1 - S.w * .015, y: S.y0 + S.h * .2, ancho: S.w * .24, align: 'der', lineas: ['EL PEOR', 'MERCENARIO DE', 'TODOS LOS MUNDOS'] },
-      cartela: [{ i: 0, x: S.x1 - S.w * .015, y: S.y0 + S.h * .8, ancho: S.w * .26, align: 'der' }, { i: 1, x: S.x1 - S.w * .015, ancho: S.w * .2, align: 'der', k: .67 }],
+      cartela: [{ i: 0, x: S.x1 - S.w * .015, y: S.y0 + S.h * .55, ancho: S.w * .26, align: 'der' }, { i: 1, x: S.x1 - S.w * .015, ancho: S.w * .2, align: 'der', k: .67 }],
       velo: [['izq', .55, .45], ['der', .55, .45]] }; } },
 };
 /* la zona segura del banner de YouTube: 1546 × 423 en el centro de 2560 × 1440 (a escala si el lienzo es otro) */

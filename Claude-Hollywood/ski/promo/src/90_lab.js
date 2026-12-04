@@ -1,7 +1,7 @@
 /* =====================================================================
    SKI · LA IMAGEN PROMOCIONAL · EL BANCO DE PRUEBAS (lo que se mira mientras se compone; no sale en los PNG)
    window.__dibujaPRS(nombre): un formato del cartel (16x9, 4x5, 9x16, banner) o una prueba:
-     'mundo:<nombre>' (un decorado tal cual, MUNDOS_PRS) · 'sprites' (hoja de poses de SKI, Brusca y Pliego).
+     'mundo:<nombre>[@t]' (un decorado tal cual, MUNDOS_PRS, a su hora o a la hora t) · 'sprites' (hoja de poses de SKI, Brusca y Pliego).
    ===================================================================== */
 const LAB_PRS = {
   paneles() { const L = FORMATOS_PRS['16x9'].lay(); fill('#000'); panelesPRS(L); },
@@ -17,4 +17,4 @@ const LAB_PRS = {
     B.forEach(([id, f, n], i) => cel(id, f, W * (.62 + (i % 3) * .13), H * (i < 3 ? .32 : .64), c, n));
     ctx.fillStyle = '#fff'; ctx.font = '14px monospace'; ctx.fillText('brusca anims: ' + Object.keys(REP_ANIM_SK.brusca).join(' '), 10, H - 40); ctx.fillText('pliego anims: ' + Object.keys(REP_ANIM_SK.pliego).join(' '), 10, H - 20); },
 };
-window.__dibujaPRS = n => { if (FORMATOS_PRS[n.split('~')[0]]) return cartelPRS(n); if (n.startsWith('mundo:')) return mundoPintaPRS(n.slice(6)); if (LAB_PRS[n]) return LAB_PRS[n](); fill('#400'); };
+window.__dibujaPRS = n => { if (FORMATOS_PRS[n.split('~')[0]]) return cartelPRS(n); if (n.startsWith('mundo:')) { const [m, t] = n.slice(6).split('@'); return mundoPintaPRS(m, t ? { t: +t } : {}); } if (LAB_PRS[n]) return LAB_PRS[n](); fill('#400'); };
