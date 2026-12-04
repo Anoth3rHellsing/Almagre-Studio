@@ -317,7 +317,7 @@ function sonTiemposSK(soloMarcas) { const D = SKDUN, V = SKVAR, P = SKPAT, G = S
       brusca: de(dD, 'brusca', D.brusca + .5), pliego: pl3[0], pliegoT: pl3, mmf: de(dD, 'mmf', null), sacude: de(dD, 'sacude', [D.sacude + .1, D.sacude + .6, D.sacude + 1.1]),
       aleta: [de(dD, 'aleta', D.aleta), glup], acerca: D.acerca, glup, aleja: [de(dD, 'aleja', D.aleja), D.vaina + .4], vaina: de(dD, 'vaina', D.vaina + .6),
       escupe: de(dD, 'escupe', [D.arena + .3, D.arena + .8, D.arena + 1.3]), levanta: de(dD, 'levanta', D.levanta + .2), pasos: de(dD, 'pasos', cada(D.caminan + .2, D.END + 1, .42)),
-      bordon: [D.cuenta - .6, D.levanta + .4], tema: { t0: D.levanta, compas: (V.costillas - D.levanta) / 6 } },
+      bordon: [D.cuentaE + .1, D.levanta + .4], tema: { t0: D.levanta, compas: (V.costillas - D.levanta) / 6 } },
     SKVAR: { costillas: { t0: V.costillas, compas: (V.cartel - V.costillas) / 3 }, cartel: V.cartel, nosefia: de(dV, 'nosefia', V.cartel + 2.2),
       zoco: { t0: V.mercado, compas: (V.puesto - V.mercado) / 9 }, camaleon: de(dV, 'camaleon', [V.camaleon + .4, V.camaleon + 1.2, V.camaleon + 2.0, V.camaleon + 2.8]),
       gotas: de(dV, 'gotas', [V.gotas + .5, V.gotas + .85, V.gotas + 1.2, V.gotas + 1.9]), pasos: cada(V.mercado + .3, V.puesto, .5),
@@ -329,7 +329,7 @@ function sonTiemposSK(soloMarcas) { const D = SKDUN, V = SKVAR, P = SKPAT, G = S
     SKGAN: { feria: { t0: G.puesto, compas: (G.paga - G.puesto) / 2 }, gotas: de(dG, 'gotas', [G.paga + .4, G.paga + 1.0, G.paga + 1.6]), cobra: de(dG, 'cobra', G.paga + 2.1), coge: de(dG, 'coge', G.coge + .5),
       pueblo: G.pueblo, gallo: G.gangaE + .15, alza: [G.alza, de(dG, 'dobla', G.dobla + .3)], dobla: de(dG, 'dobla', G.dobla + .3), recibo: de(dG, 'recibo', G.recibo + .4),
       come: de(dG, 'come', [G.come + .1, G.come + 2.2]), tenia: G.teniaE + .1, nam: de(dG, 'nam', null) },
-    SKENT: { caravana: { t0: N.caravana, compas: (N.noche - N.caravana) / 8 }, bolas: [N.caravana, N.noche], noche: N.noche, fuego: [N.noche, N.END], oud: N.noche + .8,
+    SKENT: { caravana: { t0: N.caravana, compas: (N.noche - N.caravana) / 8 }, bolas: [N.caravana, N.noche], noche: N.noche, fuego: [N.noche, N.END], oud: N.noche + .4,
       /* el montaje, tramo a tramo: [desde, hasta, compases, parte, compás de la parte] (EL TEMA DE SKI: A y B), y lo que pasa dentro de cada uno */
       montaje: [[N.montaje, N.quita1, 6, 'A', 0], [N.quita1, N.quita2, 4, 'A', 6], [N.quita2, N.pliego, 4, 'B', 2], [N.pliego, N.brusca, 4, 'B', 6], [N.brusca, N.arrastra, 2, 'A', 2],
         [N.arrastra, N.asiente, 3, 'A', 4], [N.noche2, N.combo, 2, 'B', 6]],
@@ -348,7 +348,7 @@ function sonTiemposSK(soloMarcas) { const D = SKDUN, V = SKVAR, P = SKPAT, G = S
       clava: de(dB, 'clava', B.clava + .3), contrae: de(dB, 'contrae', [B.contrae + .2, B.temblor + .1]), chu, inhala: dB.aaa != null ? Math.max(.5, Math.min(2.2, chu - dB.aaa + .5)) : Math.min(2.2, chu - B.temblor - .3), gota: de(dB, 'gota', null), tiembla: de(dB, 'tiembla', []) },
     SKMED: { geiser: de(dM, 'geiser', M.geiser), caen, vieja: de(dM, 'vieja', M.vieja_se_va + .4), levanta: de(dM, 'levanta', M.levanta), fanfarria: M.ganado + .25,
       rota: de(dM, 'rota', M.rota + .3), abaco: de(dM, 'abaco', [M.abaco + .2, M.cincuentaE + .1, M.diecisiete + 2.4]), ostinato: [M.rota + .4, M.toque], toque: de(dM, 'toque', M.toque + .5),
-      asiente: asiente2, cierre: M.yaestaE + .2, tiembla: de(dM, 'tiembla', []), hunde: de(dM, 'hunde', M.vieja_se_va + .1), resoplidos: de(dM, 'resoplidos', null), alza: de(dM, 'alza', null) },
+      asiente: asiente2, cierre: M.yaestaE + .2, tiembla: de(dM, 'tiembla', []), hunde: de(dM, 'hunde', M.vieja_se_va + .1), resoplidos: de(dM, 'resoplidos', null), alza: de(dM, 'alza', null), tambor: de(dM, 'tambor', null) },
     SKQUE: { oasis: { t0: Q.oasis, compas: (Q.END - .4 - Q.oasis) / 12 }, endereza: de(dQ, 'endereza', cada(Q.endereza + .3, Q.cruz - .2, .62)), cruz: de(dQ, 'cruz', Q.cruz + .8),
       dobla: de(dQ, 'dobla', Q.dobla + .4), suspira: de(dQ, 'suspira', Q.suspira + .2), endereza2: de(dQ, 'endereza2', [Q.suspira + 1.2, Q.suspira + 1.8]) },
     SKSAL: { brilla: [Z.brilla, Z.cae], masca: cada(Z.brilla + .1, de(dZ, 'masca', Z.cierra), .4), cierra: de(dZ, 'cierra', Z.cierra + .25), cae: [de(dZ, 'caeT', Z.cae), de(dZ, 'aterriza', Z.almacen + .25)],
@@ -386,9 +386,9 @@ function sonDunSK(E, at) { const D = SKDUN, X = SON_SK.SKDUN;
   at(al0, a => { sonSurcoSK(a, gl - al0, 1); sonBallenaSK(a + .3, 3.4, .55, { bus: 'lejos', f: [52, 88, 46], alto: .7 }); sonConBusSK('sala', () => sonCuerdasSK([38, 39], a, gl - al0, .9, { atk: Math.max(.3, gl - al0 - .3), trem: 8, f: 700, rel: .05 })); });
   { let t = X.acerca, p = .55, k = 0; while (t < gl - .12) { const kk = k; at(t, a => sonConBusSK('mus', () => { sonOudSK(kk % 2 ? 39 : 38, a, .4, .8); if (kk % 2 === 0) sonTimbalSK(38, a, .35 + .03 * kk); })); t += p; p = Math.max(.17, p * .9); k++; } }
   at(gl, a => sonGlupSK(a, 1.1));
-  at(X.aleja[0], a => { sonSurcoSK(a, X.aleja[1] - a, .8, { aleja: true }); sonBallenaSK(a + .5, 2.4, .35, { bus: 'lejos', f: [60, 80, 70] }); });
+  at(X.aleja[0], a => { sonSurcoSK(a, X.aleja[1] - X.aleja[0], .8, { aleja: true }); sonBallenaSK(a + .5, 2.4, .35, { bus: 'lejos', f: [60, 80, 70] }); });
   at(X.vaina, a => sonVainaSK(a, 1));
-  at(X.bordon[0], a => sonConBusSK('sala', () => sonBordonSK([38, 45], a, X.bordon[1] - a, .6, { atk: 2, rel: 1.5 })));
+  at(X.bordon[0], a => sonConBusSK('sala', () => sonBordonSK([38, 45], a, X.bordon[1] - X.bordon[0], .45, { atk: 2, rel: 1.5, f: 320 })));
   X.escupe.forEach((t, k) => at(t, a => sonEscupeSK(a, 1 - .2 * k)));
   at(X.levanta, a => cloth(a, .5, .6));
   sonTocaSK(E, { tema: TEMA_DUNAS_SK, ver: 'dunas', t0: X.tema.t0, compas: X.tema.compas, forma: [['A', 0, 6]], cuerdas: .5, ney: true, hasta: SKVAR.costillas - .02 });
@@ -431,8 +431,8 @@ function sonPatSK(E, at) { const P = SKPAT, X = SON_SK.SKPAT;
   at(X.patrona, a => { sonBolasSK(a, 1.4, .7); thump(a + 1.3, .5, 90); });
   sonPatronaOstSK(at, X.ostinato[0], X.ostinato[1], 1);
   X.abaco.forEach((t, k) => at(t, a => sonAbacoSK(a, 1, 6, k)));
-  at(P.incluidaE + .3, a => sonBallenaSK(a, 2.6, .55, { bus: 'lejos', f: [44, 62, 38] }));
-  at(X.lengua, a => sonLenguaSK(a, 1.3, 1));
+  at(P.incluidaE + .05, a => sonBallenaSK(a, 1.4, .4, { bus: 'lejos', f: [44, 62, 38] }));
+  at(X.lengua, a => sonLenguaSK(a, 1, 1));
   at(X.ami, a => sonConBusSK('sala', () => [50, 55, 58, 62].forEach((n, i) => sonOudSK(n, a + i * .07, 1.6, .55))));
   at(X.firma[0], a => sonFirmaSK(a, Math.max(.5, X.firma[1] - X.firma[0]), 1, 3)); at(X.sello, a => sonSelloSK(a, 1));
   X.gotas.forEach((t, k) => at(t, a => sonGotaSK(a, 1, k + 10))); if (X.retira != null) at(X.retira, a => cloth(a, .35, .5)); at(X.gotas[X.gotas.length - 1] + .8, a => sonAbacoSK(a, .7, 2, 9)); }
@@ -464,7 +464,7 @@ function sonEntSK(E, at) { const N = SKENT, X = SON_SK.SKENT;
   sonTocaSK(E, { tema: TEMA_DUNAS_SK, ver: 'dunas', t0: X.caravana.t0, compas: X.caravana.compas, forma: [['B', 0, 8]], cuerdas: .8, crot: true, hasta: N.noche - .05 });
   at(X.bolas[0], a => sonBolasSK(a, X.bolas[1] - X.bolas[0], .8)); sonPasosArenaSK(at, N.sale, N.noche - .3, .5, .4, 300);
   sonFuegoSK(at, X.fuego[0], X.fuego[1], 1);
-  [[62, 0, 1.2], [63, 1.2, .5], [66, 1.7, 1.0], [67, 2.7, .6], [69, 3.3, 2.0]].forEach(([n, dt, du]) => at(X.oud + dt, a => sonConBusSK('sala', () => sonOudSK(n, a, du + .4, .7, { trem: du > .8 ? 10 : 0, desliza: .5 }))));
+  [[62, 0, 1], [63, 1, .4], [66, 1.4, .8], [67, 2.2, .5], [69, 2.7, .8]].forEach(([n, dt, du]) => at(X.oud + dt, a => sonConBusSK('sala', () => sonOudSK(n, a, du + .4, .7, { trem: du > .7 ? 10 : 0, desliza: .5 }))));   /* acaba antes de «Lección uno» */
   /* el montaje: el tema barato, tramo a tramo */
   at(N.montaje - .02, a => sonConBusSK('mus', () => { sonLataSK(a, .9, 'golpe'); sonLataSK(a + .18, .6, 'tic'); }));
   X.montaje.forEach(([t0, t1, n, parte, k0], i) => sonTocaSK(E, { ver: 'barata', tema: TEMA_SK, t0, compas: (t1 - t0) / n, forma: [[parte, k0, n]], afina: sonAfinaSK, soloLata: i === 4, hasta: t1 - .03 }));
@@ -500,14 +500,14 @@ function sonVieSK(E, at) { const J = SKVIE, X = SON_SK.SKVIE;
   at(al0, a => { sonSurcoSK(a, al1 - al0, 1.3); sonBallenaSK(a + .2, 3.6, .9, { f: [44, 96, 52], alto: 1, pico: .5 }); sonConBusSK('sala', () => sonCuerdasSK([38, 39], a, X.salta - al0, 1, { atk: X.salta - al0 - .4, trem: 9, f: 800, rel: .05 })); });
   { let t = al0 + .4, p = .6, k = 0; while (t < X.salta - .1) { const kk = k; at(t, a => sonConBusSK('mus', () => { sonOudSK(kk % 2 ? 39 : 38, a, .4, .9); sonTimbalSK(kk % 2 ? 39 : 38, a, .4 + .025 * kk); if (kk % 4 === 0) sonDarbukaSK(a, .5, 'dum'); })); t += p; p = Math.max(.15, p * .92); k++; } }
   at(X.desbandada, a => sonDesbandadaSK(a, 3, 1));
-  at(X.salta, a => { sonOlaArenaSK(Math.max(0, a - .2), 1.6, .9); sonBallenaSK(a, 3.4, 1.3, { f: [48, 110, 55], pico: .35, ronco: .6, alto: 1 }); const dt = X.cae - a;
+  at(X.salta, a => { sonOlaArenaSK(Math.max(0, a - .2), 1.6, .9); sonBallenaSK(a, 3.4, 1.3, { f: [48, 110, 55], pico: .35, ronco: .6, alto: 1 }); const dt = X.cae - X.salta;
     sonConBusSK('epica', () => { sonTamborSK(a, 1.3); sonPlatoSK(a, 1, 2.5); sonCoroSK([38, 45, 50, 54], a, dt, 1.1, { voc: 'oo', a: 'aa', atk: .5, rel: .3 }); sonCuerdasSK([26, 38, 45], a, dt, 1, { atk: .3, f: 900, rel: .2 }); });
     for (let k = 0; k * .11 < dt - .15; k++) sonConBusSK('epica', () => sonTimbalSK(k % 2 ? 45 : 38, a + k * .11, .3 + .5 * k * .11 / dt)); });
-  at(X.tapa, a => { sonConBusSK('epica', () => sonCuerdasSK([62, 69, 74], a, X.cae - a, .6, { atk: .8, f: 2500, rel: .1 })); noiseHit(a, 1.5, { type: 'lowpass', f: 300, brown: true, vol: .15, atk: .6, dest: sonBusSK('sfxSala') }); });
+  at(X.tapa, a => { sonConBusSK('epica', () => sonCuerdasSK([62, 69, 74], a, X.cae - X.tapa, .6, { atk: .8, f: 2500, rel: .1 })); noiseHit(a, 1.5, { type: 'lowpass', f: 300, brown: true, vol: .15, atk: .6, dest: sonBusSK('sfxSala') }); });
   at(X.cae, a => { thump(a, 1.6, 45); sonImpactoSK(a, 'bola', 1.4); sonConBusSK('epica', () => { sonTamborSK(a, 1.5); sonTimbalSK(38, a, 1.3); sonPlatoSK(a, 1.2, 3); sonMetalesSK([38, 45, 50], a, 1.2, 1.1, { sfz: true }); }); });
   at(X.ola[0], a => { sonOlaArenaSK(a, X.ola[1] - X.ola[0], 1); cloth(a + .8, .8, .8); sonDesbandadaSK(a + .4, 1.8, .5); });
   at(X.planta, a => sonConBusSK('mus', () => { sonLataSK(a, .9, 'grave'); [[62, 0, .45, -35], [69, .45, .3, 25], [71, .75, .7, -50]].forEach(([n, dt, du, c]) => sonPifanoSK(n + 12, a + dt, du, .9, { cents: c, temblor: .6 })); sonDarbukaSK(a + .75, .6, 'dum'); }));
-  at(X.ojo, a => { sonOjoSK(a, 1, 1.8); sonBallenaSK(a + .6, 1.6, .6, { f: [41, 52, 38] }); });
+  at(X.ojo, a => { sonOjoSK(a, 1, 1.3); sonBallenaSK(a + .3, 1, .5, { f: [41, 52, 38] }); });   /* acaba antes de «...Hola.» */
   at(X.clonk, a => { sonClonkSK(a, 1.1); sonDoblaSK(a + .5, .8, 4); });
   sonTocaSK(E, { tema: TEMA_DUNAS_SK, ver: 'duelo', t0: X.duelo.t0, compas: X.duelo.compas, forma: [['S', 0, 8]], hasta: X.boca - .05 });
   at(X.endereza, a => sonEnderezaSK(a, 1)); at(X.cola, a => sonColaSK(a, 1.1));
@@ -527,11 +527,11 @@ function sonVieSK(E, at) { const J = SKVIE, X = SON_SK.SKVIE;
    que sube, las contracciones y EL ESTORNUDO */
 function sonDenSK(E, at) { const B = SKDEN, X = SON_SK.SKDEN;
   at(B.oscuro, a => sonConBusSK('cueva', () => { sonBordonSK([26, 33], a, B.traga - B.oscuro, .9, { f: 260, atk: 2.5, rel: 2 }); sonCoroSK([38, 45], a + 2, B.traga - B.oscuro - 2, .45, { voc: 'mm', atk: 3, rel: 1.5 }); }));
-  X.latidos.forEach(t => at(t, a => sonLatidoBallenaSK(a, 1))); X.goteras.forEach((t, k) => at(t, a => sonGoteraSK(a, .9, k)));
+  X.latidos.forEach(t => at(t, a => sonLatidoBallenaSK(a, .8))); X.goteras.forEach((t, k) => at(t, a => sonGoteraSK(a, .9, k)));
   at(X.algas, a => { sonBrillaSK(a, 3, .8); sonConBusSK('cueva', () => sonCuerdasSK([74, 81, 86], a, 8, .3, { atk: 2, f: 3000, trem: 4, rel: 2 })); });
   X.cosas.forEach((t, k) => at(t, a => { const d = sonBusSK('cuevaFx'); if (k === 0) { tone(300, a, .4, .06, 'triangle', 280, d, .002); tone(610, a, .25, .02, 'sine', null, d, .002); } else if (k === 1) creak(a, .8); else { noiseHit(a, .06, { type: 'bandpass', f: 900, q: 1.5, vol: .1, dest: d }); tone(260, a, .15, .05, 'triangle', 200, d, .001); } }));
-  at(X.empunadura + .4, a => sonConBusSK('cueva', () => { const e = .42; [[62, 0, 3], [69, 3, 2], [70, 5, 1], [72, 6, 2], [70, 8, 1], [69, 9, 2], [65, 11, 4]].forEach(([n, p, d]) => sonOudSK(n - 12, a + p * e, d * e + .5, .75, { trem: d >= 3 ? 9 : 0, desliza: p === 0 ? .6 : 0 }));
-    sonCuerdasSK([38, 50, 53, 57], a, 15 * e, .5, { atk: 1.5, f: 1100, rel: 1.5 }); }));
+  at(X.empunadura, a => sonConBusSK('cueva', () => { const e = .34; [[62, 0, 3], [69, 3, 2], [70, 5, 1], [72, 6, 3]].forEach(([n, p, d]) => sonOudSK(n - 12, a + p * e, d * e + .3, .75, { trem: d >= 3 ? 9 : 0, desliza: p === 0 ? .6 : 0 }));
+    sonCuerdasSK([38, 50, 53, 57], a, 8 * e, .5, { atk: 1.2, f: 1100, rel: .6 }); }));   /* solo la cabeza: acaba antes de «...Era una buena espada.» */
   at(X.jugo, a => sonJugoSK(a, 1.4, 1)); at(X.eter.t0, a => sonEterSK(a, X.eter.dur, 1));
   at(X.traga, a => { sonTragaSK(a, .8, 2); sonRuidoSK(a, 2, { type: 'lowpass', f: 160, brown: true, vol: .3, vol2: .1, atk: .3, rel: 1, dest: sonBusSK('cuevaFx') }); });
   at(X.resbala[0], a => sonResbalaSK(a, Math.max(.5, X.resbala[1] - X.resbala[0]), 1));
@@ -548,7 +548,7 @@ function sonDenSK(E, at) { const B = SKDEN, X = SON_SK.SKDEN;
    Patrona, la pinza en la mano, EL TAMBOR DE AGUIJÓN y una cadencia de oud */
 function sonMedSK(E, at) { const M = SKMED, X = SON_SK.SKMED;
   const C = X.caen, orden = ['bola1', 'bola2', 'carreta', 'cartel', 'ski'], tipo = { bola1: 'bola', bola2: 'rota', carreta: 'carreta', cartel: 'cartel', ski: 'ski' }, nota = { bola1: 38, bola2: 45, carreta: 50, cartel: 57, ski: 62 };
-  at(X.geiser, a => { sonGeiserSK(a, Math.max(2, (C.bola1 ? C.bola1[0] : a + 3.6) - a + 1.5), 1.1); sonConBusSK('epica', () => { sonTamborSK(a, 1.2); sonPlatoSK(a, 1, 2.5); sonMetalesSK([50, 57, 62], a, .6, .9, { sfz: true }); }); });
+  at(X.geiser, a => { sonGeiserSK(a, Math.max(2, (C.bola1 ? C.bola1[0] : X.geiser + 3.6) - X.geiser + 1.5), 1.1); sonConBusSK('epica', () => { sonTamborSK(a, 1.2); sonPlatoSK(a, 1, 2.5); sonMetalesSK([50, 57, 62], a, .6, .9, { sfz: true }); }); });
   orden.forEach((k, i) => { const L = C[k]; if (!L) return; const [t0, t1] = L; at(t0, a => sonCaeSilbaSK(a, Math.max(.3, t1 - t0), .9, [-.4, .3, -.1, .5, 0][i]));
     at(t1, a => { sonImpactoSK(a, tipo[k], 1, i); sonConBusSK('mus', () => { sonOudSK(nota[k], a, .8, .8); sonDarbukaSK(a, .6, k === 'ski' ? 'dum' : ['dum', 'tek', 'ka', 'tek'][i % 4]); if (k === 'ski') sonLataSK(a + .15, .8, 'golpe'); }); }); });
   const R = X.resoplidos || [X.vieja]; R.forEach((t, k) => at(t, a => sonResoplidoSK(a, 1 - .25 * k, 1.5 - .4 * k))); at(R[0] + 1.2, a => sonBallenaSK(a, 2.5, .7, { f: [80, 95, 40], ronco: .4 }));
@@ -562,7 +562,7 @@ function sonMedSK(E, at) { const M = SKMED, X = SON_SK.SKMED;
   X.abaco.forEach((t, k) => at(t, a => sonAbacoSK(a, 1, 6, k + 30)));
   sonPatronaOstSK(at, X.ostinato[0], X.ostinato[1], .9);
   at(X.toque, a => { sonPinzaSK(a, 1); sonEspadaSK(a + .01, .3, 99); });
-  at(X.asiente, a => sonTamborAguijonSK(a, 1));
+  const TB = X.tambor || { asiente: X.asiente }; at(TB.asiente ?? X.asiente, a => sonTamborAguijonSK(a, 1)); if (TB.toque != null) at(TB.toque, a => sonTamborAguijonSK(a, .75));   /* D2: el tambor en el cuadro 2 de asiente y de toque */
   at(X.cierre, a => sonConBusSK('sala', () => { [[67, 0, .5], [66, .5, .25], [63, .75, .5], [66, 1.25, .25], [62, 1.5, 1.6]].forEach(([n, dt, du]) => sonOudSK(n, a + dt, du + .3, .8, { trem: du > 1 ? 10 : 0 })); sonDarbukaSK(a + 1.5, .5, 'dum');   /* el primer golpe es el tambor del bocadillo de Aguijón */ sonCrotalosSK(a + 1.5, .4); sonBordonSK([38, 45], a, 2, .5, { atk: .3, rel: .8 }); })); }
 /* 9 · LO QUE QUEDA: el oasis al atardecer (el tema de SKI en la armonía íntima: silbido, oud en arpegio y cuerdas; sin melodía bajo las voces), enderezar
    sobre la piedra (toques con cuidado), la empuñadura en la arena, la hoja que se dobla otra vez, el suspiro y dos toques */
@@ -599,13 +599,13 @@ function filmEventsSK() { const E = [], at = (t, f) => E.push([t, f]);
 const MEZCLA3_SK = { vol: 3.0, voz: 1.5,
   amb: { viento: { negro: .002, cielo: .012, dunas: .009, tarde: .007, amanecer: .005, combate: .008, calavera: .006, mercado: .003, puesto: .002, oasis: .004, noche: .002 },
     arena: { cielo: .003, dunas: .004, tarde: .003, amanecer: .002, combate: .004, calavera: .002 },
-    hondo: { dunas: .006, amanecer: .01, combate: .012, barriga: .022, nada: .006, agua: .014 },
+    hondo: { dunas: .006, amanecer: .01, combate: .012, barriga: .016, nada: .006, agua: .014 },
     room: { oficina: .012, almacen: .011, fin: .007 }, aullido: { calavera: .008, oficina: .002 },
-    gentio: { mercado: .03, puesto: .018, oficina: .003 }, fuego: { noche: .02 }, grillos: { noche: .003, oasis: .0015 }, tripa: { barriga: .03 }, agua: { agua: .03 } },
+    gentio: { mercado: .03, puesto: .018, oficina: .003 }, fuego: { noche: .02 }, grillos: { noche: .003, oasis: .0015 }, tripa: { barriga: .02 }, agua: { agua: .03 } },
   racha: ['viento', 'arena', 'aullido'],
-  agache: { def: .3, cielo: .25, dunas: .25, mercado: .22, puesto: .25, oficina: .35, noche: .4, barriga: .3, oasis: .3, almacen: .2, grimr: .16, sfx: .6, amb: .55, piedra: .45 },
+  agache: { def: .3, cielo: .25, dunas: .25, mercado: .22, puesto: .25, oficina: .35, noche: .4, barriga: .22, oasis: .3, almacen: .2, grimr: .16, sfx: .6, amb: .55, piedra: .45 },
   trim: { SKINT: .92, SKDUN: 1.5, SKVAR: 1.3, SKPAT: 1.8, SKGAN: 1.6, SKENT: 1.4, SKVIE: 1.1, SKDEN: 1.6, SKMED: 1.4, SKQUE: 2.2, SKSAL: 1.5, SKFIN: 1 },
-  post: { SKVAR: 1.12, SKPAT: 1.2, SKENT: 1.12, SKMED: .7 },
+  post: { SKVAR: 1.12, SKPAT: 1.2, SKENT: 1.12, SKMED: 1.18, SKDEN: 1.06 },
   lp: t => t >= SKSAL.ciudad && t < SKSAL.END ? 1100 : 20000 };
 function filmAudioInitSK() { const ac = AU.ac; sonMasterSK(MEZCLA3_SK);
   /* LOS LECHOS: el viento y la arena, lo hondo (debajo de la duna, la barriga), la sala (la oficina, el almacén), el aire en las cuencas de la calavera,
