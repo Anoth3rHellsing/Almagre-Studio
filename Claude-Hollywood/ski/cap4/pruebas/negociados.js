@@ -3,7 +3,7 @@
    uso: SK_TAG=e2 node pruebas/negociados.js [filtro]   → pruebas/out/hoja_negociados[-filtro].png (1280×720 reducidas) y la tabla de ms por cuadro
         FULL=1 también guarda cada cuadro a tamaño real (pruebas/out/neg_<n>.png) · PERF=0 no mide · COLS=4 · CARGA=1 mide cada paso de la carga
    Cada prueba: [rótulo, sitio, opciones (plano, ski, sitios…), t]. Usa negPruebaSK (ski/src/25_negociados.js) como window.__prueba.
-   Los ms se miden con el rasterizado forzado (getImageData en cada cuadro): mediana de 14 cuadros seguidos.
+   Los ms se miden con el rasterizado forzado (getImageData en cada cuadro): mediana de 14 cuadros seguidos (con otros procesos en la máquina baila ±5 ms: «almacén · el de siempre» sirve de vara de medir).
    Mira free -m (más de 3000 libres) antes de abrir el navegador. */
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
 const S = (x, z, o = {}) => [x, z, o];

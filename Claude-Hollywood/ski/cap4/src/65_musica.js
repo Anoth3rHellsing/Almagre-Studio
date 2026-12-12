@@ -211,7 +211,7 @@ Object.assign(VERSION_SK, {
       if (G > .3 && s % 2) put(t, a => sonMaquinaSK(a, .4 * v * G, 'tecla', { s: sd + 2 }));
       if (s === 3 && frase === 3 && !o.sinCarro) put(t, a => sonMaquinaSK(a, .7 * v, 'campanilla'));
       if (s === 3 && I.split) put(t, a => sonTubaSK(A.r, a, e8 * 1.2, .7 * v));
-      if (o.timbre && s === 4 && frase === 1) put(t, a => sonTimbreMostradorSK(a, .5 * v, { n: A.n[2] + 36 > 100 ? A.n[2] + 24 : A.n[2] + 36, dur: .9 })); },
+      if (o.timbre && s === 4 && frase === 1) put(t, a => sonTimbreMostradorSK(a, .3 * v, { n: A.n[2] + 36 > 100 ? A.n[2] + 24 : A.n[2] + 36, dur: .9 })); },
     mel(n, a, d, v, I) { sonVibrafonoSK(n, a, Math.min(.5, d + .12), .95 * v, { seco: true }); sonPizzSK(n + 12, a, .55 * v, .2); if (I.o.clave && I.o.clave(I.b)) sonClaveSK(n, a, Math.min(.4, d), .8 * v); } },
   /* LA ESGRIMA: el clave con la melodía a dos octavas y el bajo en 1 y 4, los acordes arpegiados en 3 y 6, y las castañuelas (ta en 1 y 4, pi en 3, el redoble
      en 6). Con o.lento (0…1), A CÁMARA LENTA: las castañuelas graves y largas, los arpegios desgranados, un colchón de cuerdas que sostiene, el timbal cada dos
@@ -273,7 +273,7 @@ function m4TiemposSK(soloMarcas) { const M = SKMAR, B = SKBAJ, S = SKBAS, R = SK
     mudos: [[S.anteriorE + .05, S.sinnombre - .05, .7], [R.silencio, R.intranquila - .05, .8], [V.marcador + .1, V.manana - .05, 1], [V.letra + .1, V.disposicion - .05, .8], [U.silencio, U.tocado - .05, .6],
       [plom + .06, L.levanta, .5], [Q.silencio - .2, Q.tenazas - .1, 1], [Z.aterriza + .8, Z.END, 1]],
     /* agaches especiales (la música que tiene que oírse debajo de la voz): [desde, hasta, nivel] */
-    agacheEsp: [[U.lento, U.tic, .5], [V.sale, V.letra, .42]],
+    agacheEsp: [[U.lento, U.tic, .5]],
     grimr: DLG.filter(d => d.who === 'grimr').map(d => d.t),
     SKMAR: { tunel: [M.tunel, chof], chof, chofs: li(dM, 'chofs', [chof + .25, chof + .5]), hunde: M.hunde, mofletes: nu(dM, 'mofletes', M.mofletes + .3), brusca: li(dM, 'brusca', [M.brusca + .4, M.brusca + .9, M.brusca + 1.4]),
       pliego: par(dM, 'pliego', [M.pliego + .2, M.pliego + 2.2]), fondo: li(dM, 'fondo', [M.fondo + .3, M.fondo + .9, M.fondo + 1.5]), pop, respira: nu(dM, 'respira', M.respira + .2),
@@ -503,9 +503,9 @@ const MEZCLA4_SK = { vol: 3.0, voz: 1.5,
     room: { aduana: .008, ventanillas: .006, subastas: .008, vacia: .01, sello: .012, almacen: .011, fin: .007 },
     peces: { ciudad: .02, aduana: .012, ventanillas: .016, subastas: .022 } },
   racha: ['corriente'],
-  agache: { def: .3, ciudad: .28, aduana: .28, borde: .35, almacen: .2, grimr: .16, quien: { recolectora: .42 }, sfx: .6, amb: .55, piedra: .45 },
+  agache: { def: .3, ciudad: .28, aduana: .28, ventanillas: .26, borde: .35, almacen: .2, grimr: .16, quien: { recolectora: .36 }, sfx: .6, amb: .55, piedra: .45 },
   trim: { SKINT: .92, SKMAR: 1.85, SKBAJ: 1.7, SKBAS: 1.95, SKREC: 1.38, SKVEN: 1.8, SKDUE: 1.5, SKSEL: 1.8, SKPER: 1.45, SKQUE: 2.5, SKSAL: 1.65, SKFIN: 1 },
-  post: {},
+  post: { SKMAR: 1.1, SKBAJ: 1.12, SKBAS: 1.16, SKREC: .92, SKVEN: 1.2, SKDUE: 1.08, SKSEL: 1.18, SKQUE: 1.17, SKSAL: 1.08 },
   agua: { seco: 1150, pompa: 2600, llena: 6000, lento: 2400 },
   eco: { mar: .3, fondo: .3, ciudad: .32, aduana: .22, deposito: .3, ventanillas: .2, subastas: .26, vacia: .34, sello: .2, borde: .28 },
   lp: t => m4AguaSK(t) };

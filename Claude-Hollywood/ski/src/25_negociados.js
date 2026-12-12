@@ -1,6 +1,31 @@
 /* =====================================================================
-   LAS DESVENTURAS DE SKI · LOS NEGOCIADOS DE BAJAMAR Y EL ALMACÉN DEL FINAL (capítulo 4, agente E2)
-   (cabecera provisional: la API completa va al final de la producción)
+   SKI · LOS NEGOCIADOS DE BAJAMAR (capítulo 4, «Precio por kilo») Y EL ALMACÉN DEL FINAL · agente E2 · prefijo neg / NEG_
+   Cinco interiores bajo el agua (un ministerio viejo: sillería verde botella, latón, madera hinchada, archivadores hasta el techo, coral
+   por los rincones) y el almacén de siempre con lo que estrena este final. Cada sitio lleva su ficha (planta, opciones, D) encima de su
+   función:
+     aduanaSK       la báscula del tamaño de una plaza: el plato, la esfera con su aguja (o.aguja), la campana y las luces (o.alarma)
+     depositoSK     la estantería de los lotes con el sitio de SKI entre el 30 y el 32; la puerta por la que entra una sombra (o.sombra)
+     ventanillasSK  el muro de ventanillas (huecos de verdad), el marcador (o.turno), el dispensador y la puerta de Estoque (o.puerta)
+     subastasSK     el estrado, las gradas, la primera fila, la pista del duelo, la columna de expedientes (o.clava), el reloj (o.hora) y
+                    la sirena (o.sirena)
+     selloSK        la catedral: el Sello Mayor (o.cara, o.cae), el acta, la rueda, la palanca y la soga (o.cabo)
+     almacenSK      envuelto: o.pieIzq, o.dePie, o.polvo, o.hueco (negHuecoSK). Sin esas opciones, el de siempre.
+   EL CONTRATO (el de 23_varadero.js): camSet(cEnc(...NEG_ENC_SK.sitio.plano)) → D = xxxSK(put, t, o) → personajes → flush(); D.fin();
+   o con o.items: (put_, t, D) => {…} lo hace todo el decorado. D trae fin, luz(x, y, z) → {k, col}, luzSK(x, y, z) (el o.luz de skiSK /
+   monstruoSK), altoSK(x, z) (el alto del suelo ahí: el plato, la mesa del sello, las gradas…), opcSK(x, z, extra) → {y, luz, borde,
+   sombraCol, sombraA} listo para skiSK / monstruoSK (lo pintado y lo pisado salen de la misma tabla), y los SITIOS de cada sala
+   (coordenadas [x, z] en el suelo o [x, alto, z] con el alto en cm hacia arriba: y del motor = −alto). Las mismas tablas están en
+   NEG_ADUANA_SK, NEG_DEPOSITO_SK, NEG_VENT_SK, NEG_SUB_SK, NEG_SELLO_SK y NEG_ALMACEN_SK.
+   Opciones comunes de los cinco interiores: luces (0…1 los farolillos), rayos (0…1 los haces de las vidrieras), causticas (0…1), agua
+   (0…1 motas y burbujas), grado (0…1 el tinte verde botella, dentro del tono del postFx), velo (0…1, de serie 0: el velo de E1), aguaPropia
+   (true: el respaldo de aquí aunque exista bajAguaSK), temblor ([[t0, x, z, k]…], como tiembleSK), items, post, tono.
+   TODO es función de t (aguja, campana, alarma, sombra, turno, puerta, hojas de la columna, sirena, dado, tinta, soga, motas, burbujas).
+   EL AGUA es la de E1 (bajAguaSK, 24_bajamar.js: cáusticas sobre el suelo, motas y burbujas por capas, sin sus rayos de superficie); si
+   no existe o falla, el respaldo de aquí (negCausticasSK, negMotasSK). Los haces de luz van en la capa de luz del motor (media resolución).
+   LA CARGA: en el capítulo 4 (typeof SKBAJ !== 'undefined') se pinta todo al cargar (~1,8 s); en otro capítulo, nada hasta el primer uso.
+   OJO (lección): con la cámara DENTRO de la sala, hplane reparte sus 140 tiras hasta 12 cm delante de la cámara y lo horneado en el suelo
+   (una alfombra, un aro) sale movido: aquí los suelos van con negPlanoSK (tiras de 8 unidades de pantalla).
+   Banco de pruebas: negPruebaSK(sitio, t, {plano, ski, brusca, pliego, sitios…}); hoja: cap4/pruebas/negociados.js → out/hoja_negociados.png
    ===================================================================== */
 const NEG_SK = {};                                    /* lo pintado (la primera vez que se usa, o en la carga del capítulo 4) */
 const PAL_NEG_SK = {
@@ -494,7 +519,7 @@ function depositoSK(put_, t, o = {}) {
    es un HUECO DE VERDAD en el muro: el funcionario va DETRÁS (dentro: [x, alto 60, 990], sobre la tarima de la trastienda) y el muro lo
    recorta; el cliente, delante (cliente: [x, 800]); el mostrador sobresale 32 cm a 100 de alto.
    Planta (cm): x −2000…1500, z −900…900, techo −620. Ventanillas (VENT): la 1 (x −1500, cerrada), la 3 (−1000), la 9 (−500), EL NEGOCIADO 14
-   (x 0: hueco de 300 × 190, el más grande: un pez globo hinchado NO cabe por él), la 8 de doña Octavia (x 600, doble: 340 de ancho) y la 5
+   (x 0: hueco de 220 × 152 con el arco: el pez globo cabe deshinchado (57 cm) e hinchado al 2 (161 cm) NO: el muro lo recorta), la 8 de doña Octavia (x 600, doble: 340 de ancho) y la 5
    (1150, cerrada: «VUELVA AYER»). El MARCADOR de turno cuelga entre la 9 y la 14; el DISPENSADOR de números, a la izquierda (x −1560).
    LA PUERTA de don Estoque está en la pared de la derecha (x 1500, z 490…750, 330 de alto): se entra de perfil, hacia −x, la espada por
    delante; la pared de este lado se pinta por delante de quien aún está fuera (fuera: [1720, 620]) y por detrás de quien ya entró.
@@ -507,7 +532,7 @@ function depositoSK(put_, t, o = {}) {
    ===================================================================== */
 const NEG_VENT_SK = { X0: -2000, X1: 1500, Z0: -900, Z1: 900, TECHO: -620, TRAS: 1150, TARIMA: 60,
   VENT: [{ n: 1, x: -1500, ancho: 180, y0: 100, y1: 260, cerrada: 'CERRADO' }, { n: 3, x: -1000, ancho: 180, y0: 100, y1: 260 }, { n: 9, x: -500, ancho: 180, y0: 100, y1: 260 },
-    { n: 14, x: 0, ancho: 300, y0: 100, y1: 290, rot: 'NEGOCIADO 14' }, { n: 8, x: 600, ancho: 340, y0: 100, y1: 270 }, { n: 5, x: 1150, ancho: 180, y0: 100, y1: 260, cerrada: 'VUELVA AYER' }],
+    { n: 14, x: 0, ancho: 220, y0: 100, y1: 252, rot: 'NEGOCIADO 14' }, { n: 8, x: 600, ancho: 340, y0: 100, y1: 270 }, { n: 5, x: 1150, ancho: 180, y0: 100, y1: 260, cerrada: 'VUELVA AYER' }],
   MARCADOR: { x: -250, y: -505, z: 720 }, DISPENSADOR: { x: -1560, z: 770, boca: [-1560, 104, 768] }, PUERTA: { x: 1500, z: 620, z0: 490, z1: 750, ancho: 260, alto: 330, fuera: [1720, 620], dentro: [1280, 620] },
   FAROLES: [{ x: -1250, y0: -620, y: -400, z: 470, i: 0, r: 520 }, { x: 260, y0: -620, y: -400, z: 330, i: 1, r: 520 }, { x: 750, y0: -620, y: -400, z: 470, i: 2, r: 520 }],
   AVISOS: [[-1250, ['COJA', 'NÚMERO']], [-750, ['SIN NÚMERO', 'NO HAY', 'TURNO']], [320, ['IMPRESO', 'B-12 BIS:', 'EN LA 9']], [880, ['RECLAME', 'EN LA 14']]] };
@@ -610,11 +635,11 @@ function ventanillasSK(put_, t, o = {}) {
    Planta (cm): x −1500…1500, z −900…2300, techo −900. LA PISTA del duelo: una alfombra de terciopelo con ribete de latón, x −560…560,
    z 880…1120 (se pelea de perfil en z 1000; las marcas de «en guardia» en x ±200). En su extremo izquierdo, LA COLUMNA DE EXPEDIENTES del
    árbitro (x −650, z 1000; 124 de ancho, 330 de alto: el árbitro va encima, en [−650, alto 330, 1000]; la espada de Estoque se clava en su
-   cara derecha: CLAVA [−588, alto 150, 1000]). Al fondo, EL ESTRADO (x ±380, z 1500…1820, alto 90) con el mostrador del subastador
+   cara derecha, x −588, a cualquier alto hasta 330: de serie CLAVA [−588, alto 112, 1000]). Al fondo, EL ESTRADO (x ±380, z 1500…1820, alto 90) con el mostrador del subastador
    (x ±170, z 1500…1560, alto 200 desde el suelo; él detrás, en [0, alto 90, 1640]), el caballete del lote y el mazo. A los lados del estrado,
    LAS GRADAS (4 escalones de 70 cm; GRADAS: 56 sitios [x, alto, z]). Delante, LA PRIMERA FILA de butacas mirando a la pista (z 1330;
-   BUTACAS: [x, alto 46, z] del asiento); en el hueco de la derecha, la Recolectora (RECOLECTORA [640, 1330]) con su tarro al lado, en una
-   butaca (TARRO [800, alto 46, 1326]). Arriba, EL RELOJ (centro (0, −650, 2298), radio 120) y LA SIRENA del desayuno (a su derecha).
+   BUTACAS: [x, alto 46, z] del asiento); en el hueco de la derecha (x 250…740, medio millar de centímetros de babosa), la Recolectora
+   (RECOLECTORA [520, 1330]) con su tarro al lado, en una butaca (TARRO [800, alto 46, 1326]). Arriba, EL RELOJ (centro (0, −650, 2298), radio 120) y LA SIRENA del desayuno (a su derecha).
    o: { hora (horas con decimales: 11.75 = las doce menos cuarto), sirena (t0: la bocina tiembla, da anillos y la sala late en ámbar;
         sirenaFin: de serie t0 + 6), clava (t0: la columna se cimbrea y sueltan papeles), lote (el número del caballete; sin él, vacío),
         mazo (false: lo tiene alguien en la mano), luces (1), rayos (1), causticas, agua, grado, temblor, items, post, tono }
@@ -624,12 +649,12 @@ function ventanillasSK(put_, t, o = {}) {
         sirena (0…1, ahora) }
    ===================================================================== */
 const NEG_SUB_SK = { X0: -1500, X1: 1500, Z0: -900, Z1: 2300, TECHO: -900, PISTA: { x0: -560, x1: 560, z0: 880, z1: 1120, z: 1000, guardia: [-200, 200] },
-  COLUMNA: { x: -650, z: 1000, ancho: 124, alto: 330, cima: [-650, 330, 1000], clava: [-588, 150, 1000] }, ESTRADO: { x0: -380, x1: 380, z0: 1500, z1: 1820, alto: 90 },
+  COLUMNA: { x: -650, z: 1000, ancho: 124, alto: 330, cima: [-650, 330, 1000], clava: [-588, 112, 1000] }, ESTRADO: { x0: -380, x1: 380, z0: 1500, z1: 1820, alto: 90 },
   MOSTRADOR: { x0: -170, x1: 170, z0: 1500, z1: 1560, alto: 200 }, SUBASTADOR: [0, 90, 1640], MAZO: [84, 200, 1530], CABALLETE: [-285, 90, 1600], GRADAS: [], BUTACAS: [], FILA: 1330,
-  RECOLECTORA: [640, 1330], TARRO: [800, 46, 1326], RELOJ: { x: 0, y: -650, z: 2298, r: 120 }, SIRENA: [330, -690, 2296], VENTANAS: [-800, 800],
+  RECOLECTORA: [520, 1330], TARRO: [800, 46, 1326], RELOJ: { x: 0, y: -650, z: 2298, r: 120 }, SIRENA: [330, -690, 2296], VENTANAS: [-800, 800],
   FAROLES: [{ x: -700, y0: -900, y: -520, z: 700, i: 0, r: 600 }, { x: 700, y0: -900, y: -520, z: 700, i: 1, r: 600 }, { x: -520, y0: -900, y: -560, z: 1700, i: 2, r: 600 }, { x: 520, y0: -900, y: -560, z: 1700, i: 3, r: 600 }] };
 (() => { const Q = NEG_SUB_SK; for (const s of [-1, 1]) for (let k = 0; k < 4; k++) for (let i = 0; i < 7; i++) Q.GRADAS.push([s * (500 + i * 134 + (k & 1) * 50), 70 * (k + 1), 1590 + 190 * k]);
-  for (const x of [-940, -790, -640, -490, -340, 340, 490, 800, 950]) Q.BUTACAS.push([x, 46, 1326]); })();
+  for (const x of [-940, -790, -640, -490, -340, 800, 950]) Q.BUTACAS.push([x, 46, 1326]); })();
 function negSubPintaSK() {
   if (NEG_SK.sub) return NEG_SK.sub; const Q = NEG_SUB_SK, P = PAL_NEG_SK, M = P.madera, L = P.laton, R = { x0: Q.X0, x1: Q.X1, z0: Q.Z0, z1: Q.Z1, top: Q.TECHO }, PI_ = Q.PISTA, RJ = Q.RELOJ;
   const S = negSalaPintaSK(R, {
@@ -842,8 +867,8 @@ function selloSK(put_, t, o = {}) {
       decNitSK(() => quad3T(A.caras[k], Aq, Bq, Cq, Dq, { nu: 6, nv: 2 })); const som = (1 - Math.max(0, -nz)) * .42 + (ny > .5 ? .2 : 0); if (som > .02) decPolySK([Aq, Bq, Cq, Dq], `rgba(6,10,20,${som})`); } });
   /* la nube de tinta del golpe: sale por los cuatro lados del dado y se queda colgada */
   if (ag >= 0 && ag < 6) put_(Q.DADO.z0 - 30, () => { const s0 = PS(Q.DADO.z0), e = (1 - Math.exp(-ag * 2.2)) / 2.2, al = clamp(ag * 12) * clamp((6 - ag) / 3.5); ctx.save();
-    for (let i = 0; i < 16; i++) { const h = q => hsh(i, q + 300), an = i / 16 * TAU + h(1) * .3, dx = Math.cos(an), dz = Math.sin(an), x = dx * (280 + 480 * e * (.6 + h(2) * .6)), z = ez + dz * (100 + 300 * e * (.5 + h(3) * .6)), y = -PA.alto - 10 - (20 + h(4) * 90) * ag * .5 - 30 * e, r = (50 + 150 * e + 22 * ag) * (.7 + h(5) * .6), p = PJ(x, y, Math.max(z, CAM.z + 50)), s = PS(Math.max(z, CAM.z + 50));
-      ctx.globalAlpha = al * (.34 + .3 * h(6)); ctx.drawImage(A.tinta, p[0] - r * s, p[1] - r * s * .62, r * 2 * s, r * 1.24 * s); }
+    for (let i = 0; i < 10; i++) { const h = q => hsh(i, q + 300), an = i / 10 * TAU + h(1) * .3, dx = Math.cos(an), dz = Math.sin(an), x = dx * (280 + 480 * e * (.6 + h(2) * .6)), z = ez + dz * (100 + 300 * e * (.5 + h(3) * .6)), y = -PA.alto - 10 - (20 + h(4) * 90) * ag * .5 - 30 * e, r = (60 + 150 * e + 10 * ag) * (.7 + h(5) * .6), p = PJ(x, y, Math.max(z, CAM.z + 50)), s = PS(Math.max(z, CAM.z + 50));
+      ctx.globalAlpha = al * (.42 + .3 * h(6)); ctx.drawImage(A.tinta, p[0] - r * s, p[1] - r * s * .62, r * 2 * s, r * 1.24 * s); }
     if (ag < .35) { const p = PJ(0, -PA.alto, Q.DADO.z0), u = ag / .35; ctx.globalAlpha = (1 - u) * .8; ctx.strokeStyle = 'rgb(200,230,255)'; ctx.lineWidth = Math.max(1 / U, 7 * s0 * (1 - u)); ctx.beginPath(); ctx.ellipse(p[0], p[1], (300 + 500 * u) * s0, (30 + 70 * u) * s0, 0, 0, TAU); ctx.stroke(); } ctx.restore(); });
   /* la rueda (gira con la cara) y su cadena columna arriba */
   put_(RU.z - 1, () => { if (RU.z - CAM.z < 40) return; const p = PJ(RU.x, -RU.alto, RU.z), q = PJ(RU.x + 26, -Q.VIGA, RU.z), s = PS(RU.z); ctx.strokeStyle = cssc(P.hierro[2]); ctx.lineWidth = Math.max(1 / U, 4 * s); ctx.setLineDash([6 * s, 4 * s]); ctx.lineDashOffset = -cara * 300 * s; ctx.beginPath(); ctx.moveTo(p[0] + 26 * s, p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.setLineDash([]);

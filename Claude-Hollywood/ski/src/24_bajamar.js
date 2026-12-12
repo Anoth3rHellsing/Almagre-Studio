@@ -937,6 +937,103 @@ function bajamarSK(put_, t, o = {}) {
 }
 
 /* =====================================================================
+   bordeSK(put_, t, o): EL BORDE DE LA CIUDAD SOBRE EL ABISMO. La meseta de Bajamar (suelo LLANO, y 0) se acaba en un acantilado: el canto
+   (BAJ_BORDE_SK.CANTO, en planta) viene de la izquierda, hace un saliente y se pierde hacia el fondo; a la derecha y por delante, el vacío:
+   el azul que cae a negro, con algo lejano que brilla muy abajo. En la punta del saliente, sobre una roca, la FAROLA-RAPE GRANDE, que
+   ronca, con el farolillo colgando sobre el abismo: SKI se sienta en su lomo (D.asiento, que sube y baja con el ronquido). Detrás, a la
+   izquierda, la ciudad con sus luces (los mismos edificios de bajamarSK) y el telón lejano. La cámara va SOBRE el vacío, mirando al saliente.
+     BAJ_BORDE_SK: FAROLA {x 190, z 1480, lado 1 (mira a +x, al abismo)} · ASIENTO [208, 306, 1480] (x, alto, z: en reposo) · BRUSCA [−270, 1240]
+       (pasta en una pradera de cintas) · PLIEGO [−50, 1370] · ROTULO «NO ASOMARSE» · BRILLO [2500, 2300, 7000] (x, y del motor —abajo—, z).
+     o.brilla  t0: el fondo empieza a brillar (sube en 3,5 s: el abismo se enciende desde abajo, el acantilado y la meseta se iluminan,
+               D.luz pasa a venir de abajo) · o.brillaCol ([196, 246, 255]) · o.ronca 0…1 (1) · o.rayos, o.particulas, o.burbujas ·
+     o.items, o.post, o.tono, o.temblor.
+   D: { fin, luz, luzSK, opcSK(x, z, extra), suelo (0), sitios (BAJ_BORDE_SK), asiento [x, alto, z] (en este instante), farol [x, y, z],
+        brilla (0…1), ronquido, dentro(x, z) (si ese punto es meseta), agua }.
+   ===================================================================== */
+const BAJ_BORDE_SK = {
+  SUELO: 0, PROF: .8,
+  CANTO: [[-6000, 400], [-3600, 430], [-1500, 520], [-560, 700], [-150, 1000], [150, 1220], [300, 1470], [210, 1800], [330, 2300], [130, 3200], [-60, 5000], [-240, 6200]],
+  FAROLA: { x: 190, z: 1480, lado: 1, pedestal: 150 }, ASIENTO: [208, 306, 1480], BRUSCA: [-270, 1240], PLIEGO: [-50, 1370], ROTULO: [-390, 1060], BRILLO: [2500, 2300, 7000],
+  /* [índice en BAJ_CIUDAD_SK.EDIFICIOS, x, z] */
+  EDIFICIOS: [[0, -1500, 2300], [9, -700, 2900], [2, -2300, 2700], [4, -1350, 3500], [10, -400, 4100], [3, -2500, 4000], [14, -3300, 3300], [15, -1900, 4700], [17, -900, 5300], [16, -3400, 5200]],
+  FAROLAS: [[-760, 2050, 1], [-250, 3300, 1], [-1700, 1500, -1]],
+  POSTES: [[-1500, 640], [-1180, 700], [-860, 760], [-560, 840]],
+};
+/* el canto se trocea en tramos de ~260 cm con un poco de desorden (sin estado: una vez, al cargar el módulo): más caras, menos regla */
+(() => { const K = BAJ_BORDE_SK.CANTO, out = [K[0]]; for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.min(7, Math.round(L / (b[1] > 2600 ? 520 : 260)))), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+    for (let k = 1; k <= n; k++) { const u = k / n, j = k < n ? (hsh(i * 13 + k, 700) - .5) * (b[1] > 2600 ? 110 : 64) : 0; out.push([Math.round(lerp(a[0], b[0], u) + nx * j), Math.round(lerp(a[1], b[1], u) + nz * j)]); } } BAJ_BORDE_SK.CANTO = out; })();
+function bajBordeDentroSK(X, Z) { const P = BAJ_BORDE_SK.CANTO, n = P.length + 1; let dentro = false;   /* la meseta: el canto y, por detrás, hasta x −6000 y z 6200 */
+  for (let i = 0, j = n - 1; i < n; j = i++) { const ax = i < P.length ? P[i][0] : -6000, az = i < P.length ? P[i][1] : 6200, bx = j < P.length ? P[j][0] : -6000, bz = j < P.length ? P[j][1] : 6200; if ((az > Z) !== (bz > Z) && X < (bx - ax) * (Z - az) / (bz - az) + ax) dentro = !dentro; }
+  return dentro; }
+function bajBordeDistSK(X, Z) { const P = BAJ_BORDE_SK.CANTO; let m = 1e9; for (let i = 0; i < P.length - 1; i++) { const ax = P[i][0], az = P[i][1], dx = P[i + 1][0] - ax, dz = P[i + 1][1] - az, u = clamp(((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz)), d = Math.hypot(X - ax - dx * u, Z - az - dz * u); if (d < m) m = d; } return m; }
+function bajBordePintaSK() {
+  if (BAJ_SK.borde) return BAJ_SK.borde; const P = {}, Rc = { x0: -1100, x1: 420, z0: 560, z1: 2500 }, Rl = { x0: -6000, x1: 400, z0: 380, z1: 6200 };
+  const px = (fino) => (X, Z, x, y) => { if (!bajBordeDentroSK(X, Z)) return null; const d = bajBordeDistSK(X, Z), n2 = N2(X * .011, Z * .011), n3 = N2(X * .04 + 9, Z * .04);
+    if (d < 70 + n2 * 50) return decRampaSK(PAL_BAJ_SK.roca, .5 + (d < 12 ? .34 : 0) + n3 * .2 + n2 * .14 - (Math.abs(N2(X * .02, Z * .05)) < .03 ? .2 : 0), x, y);
+    const c = bajArenaPxSK(X, Z, x, y, fino), ciudad = clamp((Z - 1900 - X * .25) / 700) * clamp((-X - 200) / 500); if (ciudad > .3 + n2 * .4) return bajLosaPxSK(clamp(X % 900, -440, 440), Z, x, y, fino); return mixc(c, PAL_BAJ_SK.roca[3], .22 + n3 * .12); };
+  P.cerca = { T: decTexSK(setSueloPintaSK(Rc, 5, px(true)), 5), R: Rc }; P.lejos = { T: decTexSK(setSueloPintaSK(Rl, 14, px(false)), 14), R: Rl };
+  P.rapeG = bajRapePintaSK(330, 2.6, 9); P.pedestal = bajRocaPintaSK(5801, 300, 176, { cm: 2.6, coral: 2 }); P.noasomarse = bajRotuloPintaSK('NO ASOMARSE', { alto: 60 }); P.fin = bajRotuloPintaSK('FIN DE BAJAMAR', { alto: 78 });
+  /* las agujas de roca de lo hondo: siluetas afiladas, desenfocadas una vez, que se deshacen por abajo */
+  P.agujas = [5811, 5812, 5813].map(sem => { const r = mulberry32(sem), c = decLienzoSK(72, 200, g => { g.fillStyle = cssc(BAJ_NIEBLA_SK); for (let k = 0; k < 4; k++) { const cx = 36 + (r() - .5) * 34, top = k === 0 ? 4 : 30 + r() * 80, w0 = 10 + r() * 12; g.beginPath(); g.moveTo(cx - 2, top); for (let y = top; y <= 200; y += 12) g.lineTo(cx + w0 * (.2 + (y - top) / 120) + (r() - .5) * 7, y); for (let y = 200; y >= top; y -= 12) g.lineTo(cx - w0 * (.2 + (y - top) / 120) + (r() - .5) * 7, y); g.closePath(); g.fill(); }
+      g.globalCompositeOperation = 'destination-in'; const gr = g.createLinearGradient(0, 70, 0, 200); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 72, 200); }); return decSprSK(decBorrosoSK(c, 2), 12, .5); });
+  /* una chispa: lo que brilla abajo */
+  P.chispa = decLienzoSK(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.18, 'rgba(210,245,255,.6)'); gr.addColorStop(1, 'rgba(160,220,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(31, 8, 2, 48); g.fillRect(8, 31, 48, 2); });
+  return (BAJ_SK.borde = P);
+}
+function bordeSK(put_, t, o = {}) {
+  const Q = BAJ_BORDE_SK, P = bajBordePintaSK(), PC = bajCiudadPintaSK(), prof = Q.PROF, C = bajColSK(prof), N = C.niebla; lightsBegin(); T0(); if (o.temblor && typeof tiembleSK === 'function') tiembleSK(t, o.temblor);
+  const kb = o.brilla != null ? sm(clamp((t - o.brilla) / 3.5)) : 0, bc = o.brillaCol || [196, 246, 255], bcs = bc.join(','), late = .86 + .14 * Math.sin(t * 2.3) * Math.sin(t * .9 + 1);
+  /* el agua de arriba y el abismo: del horizonte para abajo, el azul cae a negro */
+  bajFondoAguaSK(t, C, { brillo: .3 });
+  const abismo = (a0) => { const yh = CAM.ty, g = ctx.createLinearGradient(0, yh - 280, 0, yh + 640), c1 = mixc(C.abajo, [4, 20, 44], .3); g.addColorStop(0, cssc(c1, 0)); g.addColorStop(.2, cssc(c1, .3 * a0)); g.addColorStop(.36, cssc(c1, .78 * a0)); g.addColorStop(.52, cssc(mixc([3, 13, 34], bc, kb * .2), .95 * a0)); g.addColorStop(.74, cssc(mixc([2, 8, 24], bc, kb * .32), a0)); g.addColorStop(1, cssc(mixc([0, 3, 12], bc, kb * .6), a0)); ctx.fillStyle = g; ctx.fillRect(-SW, yh - 280, SW * 2, 1500); };
+  abismo(1);
+  /* agujas de roca que suben de lo hondo, muy lejos (siluetas), y el negro que se las come por abajo */
+  { const Ag = [[2300, 2300, 6400, 3.4, 0, .5], [4300, 2700, 8200, 4.6, 1, .4], [900, 3000, 4700, 2.6, 2, .5], [3300, 3300, 5600, 3, 0, .42], [6200, 2600, 9500, 5.4, 2, .3], [1700, 3900, 3600, 2.2, 1, .38]]; ctx.save(); ctx.imageSmoothingEnabled = true;
+    for (const [x, y, z, k, q, a] of Ag) if (z - CAM.z > 600) bill(P.agujas[q], x, y, z, { k, a }); ctx.restore();
+    const yh = CAM.ty, g = ctx.createLinearGradient(0, yh + 60, 0, yh + 560); g.addColorStop(0, 'rgba(1,6,20,0)'); g.addColorStop(1, cssc(mixc([0, 3, 12], bc, kb * .5), .96)); ctx.fillStyle = g; ctx.fillRect(-SW, yh + 60, SW * 2, 1200); }
+  /* lo que brilla abajo, lejos; con o.brilla, sube y lo llena todo */
+  { const B = Q.BRILLO, p = PJ(B[0], B[1], B[2]), tw = .6 + .4 * Math.sin(t * 1.7) * Math.sin(t * .63 + 2), r0 = 34 + 10 * tw; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .55 + .35 * tw; ctx.drawImage(P.chispa, p[0] - r0, p[1] - r0, r0 * 2, r0 * 2); ctx.restore();
+    LGT(p[0], p[1], 150 + 900 * kb, bcs, (.2 + .1 * tw) * (1 - kb) + .5 * kb * late); if (kb > .01) { LGT(p[0] * .4, 560, 1500 * kb, bcs, .7 * kb * late); LGF(p[0] * .4, 620, 900 * kb, '255,255,255', .5 * kb * late); } }
+  /* la ciudad lejana, a la izquierda */
+  bajTelonSK(t, -6700, 9400, { a: .7, luces: .9 }); { const p = PJ(-4200, -500, 9400), s = PS(9400); LGT(p[0], p[1], 4200 * s, '255,190,110', .14); }
+  /* el acantilado: las caras que dan a la cámara, de lejos a cerca, con sus estratos */
+  { const K = Q.CANTO, caras = []; for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1]; if ((b[0] - a[0]) * (CAM.z - a[1]) - (b[1] - a[1]) * (CAM.x - a[0]) < 0 && Math.max(a[1], b[1]) > CAM.z + 20) caras.push(i); }
+    caras.sort((i, j) => (K[j][1] + K[j + 1][1]) - (K[i][1] + K[i + 1][1]));
+    for (const i of caras) { const a = K[i], b = K[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nz = -(b[0] - a[0]) / L, nx = (b[1] - a[1]) / L, lz = clamp(.5 - nz * .34 + nx * .2), zm = (a[1] + b[1]) / 2, f = bajNieSK(zm), H0 = 2600;
+      const Pw = poly3([[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], H0, b[1]], [a[0], H0, a[1]]]); if (!Pw) continue; const y0 = Math.min(PJ(a[0], 0, Math.max(a[1], CAM.z + 14))[1], PJ(b[0], 0, Math.max(b[1], CAM.z + 14))[1]), y1 = y0 + 760 * Math.max(.25, PS(Math.max(zm, CAM.z + 200))) + 200;
+      const g = ctx.createLinearGradient(0, y0, 0, y1), top = mixc(mixc(PAL_BAJ_SK.roca[2], PAL_BAJ_SK.roca[5], lz), N, f); g.addColorStop(0, cssc(top)); g.addColorStop(.1, cssc(mixc(top, [10, 24, 46], .45))); g.addColorStop(.5, cssc(mixc(mixc([5, 14, 34], N, f * .5), bc, kb * .3))); g.addColorStop(1, cssc(mixc([1, 5, 16], bc, kb * .62))); ctx.fillStyle = g; ctx.fill(Pw);
+      /* estratos: cornisas claras y vetas oscuras */
+      for (let k = 0; k < 6; k++) { const yy = 18 + k * k * 30 + hsh(i, k) * 46, hh = 7 + hsh(i + 3, k) * 12, Ps = poly3([[a[0], yy, a[1]], [b[0], yy, b[1]], [b[0], yy + hh, b[1]], [a[0], yy + hh, a[1]]]); if (!Ps) continue; ctx.fillStyle = k % 2 ? `rgba(2,8,20,${.34 - k * .03})` : cssc(mixc(PAL_BAJ_SK.roca[5], N, f), (.3 - k * .034) * (.5 + lz)); ctx.fill(Ps); }
+      for (let k = 0; k < 2; k++) { const u = .2 + hsh(i, k + 30) * .6, gx = lerp(a[0], b[0], u), gz = lerp(a[1], b[1], u), w = 5 + hsh(i, k + 40) * 7, d = 160 + hsh(i, k + 50) * 420, Pg = poly3([[gx - w, 8, gz], [gx + w, 8, gz], [gx + w * .2 + (hsh(i, k + 60) - .5) * 60, d, gz]]); if (Pg) { ctx.fillStyle = 'rgba(2,8,20,.5)'; ctx.fill(Pg); } }
+      if (zm - CAM.z > 240 && f < .6) { const u = .25 + hsh(i, 80) * .5, gx = lerp(a[0], b[0], u), gz = lerp(a[1], b[1], u); if (hsh(i, 81) < .6) bajBillSK(PC.corales[i % 5], gx, 30 + hsh(i, 82) * 120, gz - 1, { k: .7 + hsh(i, 83) * .6 }); else bajAlgaSK(PC.matas[i % 3], gx, gz - 1, t, { y: 20 + hsh(i, 82) * 90, k: .8 }); }
+      const Pc = poly3([[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], 9, b[1]], [a[0], 9, a[1]]]); if (Pc) { ctx.fillStyle = cssc(mixc(PAL_BAJ_SK.roca[5], N, f), .9); ctx.fill(Pc); } } }
+  /* la meseta: lejos, cerca, sus cáusticas (recortadas a la meseta) y la bruma */
+  { const L = P.lejos; hplane(L.T, L.R.x0, L.R.x1, L.R.z0, L.R.z1, 0); } decNitSK(() => { const G = P.cerca; hplane(G.T, G.R.x0, G.R.x1, G.R.z0, G.R.z1, 0); });
+  { const K = Q.CANTO, pts = K.filter(p => p[1] > CAM.z - 400).map(p => [p[0], 0, p[1]]).concat([[-6000, 0, 6200]]), Pm = poly3(pts); if (Pm) { ctx.save(); ctx.clip(Pm); if ((o.causticas ?? 1) > .01) bajCausticasSK(t, { x0: -4200, x1: 600, z0: 300, z1: 5200, y: 0 }, { k: (o.causticas ?? 1) * .7 }); bajBrumaSueloSK(N, CAM.z + 10000, CAM.z + 2300, .95);
+      if (kb > .01) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${bcs},${.2 * kb * late})`; ctx.fillRect(-SW, -600, SW * 2, 1300); } ctx.restore(); } }
+  /* la ciudad, detrás: los edificios de Bajamar y dos farolas */
+  for (const [ie, x, z] of Q.EDIFICIOS) { const S = PC.edif[ie], E = BAJ_CIUDAD_SK.EDIFICIOS[ie]; if (S) put_(z, () => { sombraContacto(x - E[3] * .46, x + E[3] * .46, z - 50, z + 10, { r: 60, a: .5, col: [4, 16, 34] }); bajBillSK(S, x, 0, z); }); }
+  Q.FAROLAS.forEach(([x, z, lado], i) => bajFarolaSK(put_, t, x, z, lado, { S: i % 2 ? PC.rape2 : PC.rape }));
+  put_(Q.ROTULO[1], () => bajBillSK(P.noasomarse, Q.ROTULO[0], 0, Q.ROTULO[1])); put_(1830, () => bajBillSK(P.fin, -80, 0, 1830));
+  Q.POSTES.forEach((a, k) => { const b = Q.POSTES[k + 1]; put_(a[1], () => { sombraContacto(a[0] - 7, a[0] + 7, a[1] - 5, a[1] + 5, { r: 8, a: .35, col: [6, 20, 40], round: true }); bajBillSK(PC.posteC, a[0], 0, a[1]); }); if (b) put_((a[1] + b[1]) / 2 - .2, () => bajMaromaSK(a, b)); });
+  /* el canto: rocas, coral y cintas que lo rompen; y la pradera donde pasta Brusca */
+  { const K = Q.CANTO; for (let i = 1; i < K.length - 2; i++) for (let k = 0; k < 1; k++) { const h = q => hsh(i * 9 + k, q + 610), u = (k + h(1)) / 4, x = lerp(K[i][0], K[i + 1][0], u), z = lerp(K[i][1], K[i + 1][1], u), nx = -(K[i + 1][1] - K[i][1]), nz = K[i + 1][0] - K[i][0], nl = Math.hypot(nx, nz), d = 26 + h(2) * 70, X = x + nx / nl * d, Z = z + nz / nl * d;
+      if (Math.hypot(X - Q.FAROLA.x, Z - Q.FAROLA.z) < 190 || Z - CAM.z < 200) continue; put_(Z, () => { if (h(3) < .34) bajBillSK(PC.rocas[3], X, 2, Z, { k: .5 + h(4) * .6, sx: h(5) < .5 ? -1 : 1 }); else if (h(3) < .62) bajBillSK(PC.corales[(i + k) % 5], X, 0, Z, { k: .7 + h(4) * .7 }); else bajAlgaSK(PC.matas[(i + k) % 3], X, Z, t, { k: .7 + h(4) * .6 }); }); }
+    for (let k = 0; k < 9; k++) { const h = q => hsh(k, q + 640), X = Q.BRUSCA[0] - 150 + h(1) * 300, Z = Q.BRUSCA[1] + 20 + h(2) * 110; put_(Z, () => bajAlgaSK(PC.matas[k % 3], X, Z, t, { k: .6 + h(3) * .5 })); } }
+  /* LA FAROLA-RAPE GRANDE, en la punta, sobre su roca */
+  const F = Q.FAROLA; put_(F.z + .5, () => { sombraContacto(F.x - 120, F.x + 120, F.z - 40, F.z + 30, { r: 40, a: .5, col: [4, 16, 34], round: true }); bajBillSK(P.pedestal, F.x, 4, F.z, { niebla: 0 }); });
+  const ron = o.ronca ?? 1, R = bajRonquidoSK(t), kk = 1 + .045 * R.k * ron, farol = bajFarolaSK(put_, t, F.x, F.z, F.lado, { S: P.rapeG, alto: F.pedestal - 8, ronca: Math.max(.011, ron), poste: false, suelo: false });
+  const asiento = [F.x + F.lado * P.rapeG.asiento[0] * kk, F.pedestal - 8 + P.rapeG.asiento[1] * kk, F.z - 2];
+  /* el agua */
+  const A = bajAguaSK(t, { put: put_, prof, rayos: (o.rayos ?? 1) * 1.2, causticas: 0, particulas: o.particulas, burbujas: (o.burbujas ?? 1) * .6, origen: [-W * .1, -H * 1.2], sem: 17 });
+  const fin = decCierreSK(o, { tono: mixc([170, 214, 236], bc, kb * .5), vig: .8, antesLuz: () => { A.velo(); if (o.antesLuz) o.antesLuz(); } });
+  const luz = (x, y, z) => { const d = Math.hypot(x - farol[0], z - farol[2]) / 520, m = d < 1 ? 1 - d : 0; return { k: .3 + m * .3 + kb * .34, col: mixc(mixc([104, 196, 226], [255, 206, 130], m), bc, kb * .8) }; };
+  const D = { fin, luz, suelo: 0, sitios: Q, asiento, farol, brilla: kb, ronquido: R, dentro: bajBordeDentroSK, agua: A };
+  D.opcSK = (x, z, ex = {}) => ({ y: 0, luz: D.luzSK ? D.luzSK(x, -80, z) : undefined, borde: kb > .05 ? { col: bc, a: .3 + .5 * kb, lado: 'abajo' } : { col: [176, 236, 240], a: .4, lado: 'arriba' }, sombraCol: '6,22,44', sombraA: .34, ...ex });
+  return decConItemsSK(D, put_, t, o);
+}
+
+/* =====================================================================
    ENCUADRES Y BANCO DE PRUEBAS
    BAJ_ENC_SK[sitio][plano] = argumentos de cEnc(x, z, ps, yc, sy, cz, cy) (también copiados en DEC_ENC_SK). bajPruebaSK(sitio, t, o) dibuja
    el decorado con o.plano y a SKI en o.ski [[x, z, {opciones de skiSK; p: profundidad en 'mar'}], …] con D.opcSK (y o.brusca, o.pliego).
@@ -944,9 +1041,10 @@ function bajamarSK(put_, t, o = {}) {
 const BAJ_ENC_SK = {
   mar: { chof: [0, 1500, .5, 150, -170, 0, 460], bajo: bajMarEncSK(700, .8), medio: bajMarEncSK(1900, .9), hondo: bajMarEncSK(3700, .9), fila: [-300, 3900, .5, 2650, 0, 600, 2500] },
   bajamar: { revelacion: [0, 300, .4, -360, 60, -2300, -160], puerta: [0, 300, .62, -330, 60, -900, -170], entrada: [0, 1500, .36, -560, 40, -700, -240], general: [0, 2300, .3, -420, 60, -500, -1050], numero: [0, 2000, .5, -330, 60, 400, -170],
-    calle: [0, 3000, .5, -330, 60, 1000, -200], colas: [-60, 2600, .45, -470, 40, 950, -230], vertical: [-470, 1940, .5, -640, 0, 1290, -60], cartel: [0, 300, 1.05, -560, 0, -1100, -260], dispensador: [-235, 860, 1.5, -135, 30, -60, -120],
+    calle: [0, 3000, .5, -370, 70, 800, -210], colas: [-60, 2600, .45, -470, 40, 950, -230], vertical: [-470, 1940, .5, -640, 0, 1290, -60], cartel: [0, 300, 1.05, -560, 0, -1100, -260], dispensador: [-235, 860, 1.5, -135, 30, -60, -120],
     marcador: [0, 1500, 1.8, -490, 0, 500, -330], tablon: [290, 900, 1.7, -125, 20, 100, -100], papel: [290, 896, 4.6, -122, 0, 380, -122], ventanilla: [640, 1450, .95, -170, 40, 800, -130], aduana: [0, 5200, .55, -440, 40, 3500, -200],
     farola: [-440, 760, 1.25, -340, 0, 330, -230] },
+  borde: { general: [330, 1480, .6, -250, 30, -350, -300], ski: [215, 1480, 1.0, -330, 0, 600, -330], abismo: [900, 1480, .42, 150, 0, -300, -560], ciudad: [-600, 2600, .4, -420, 40, 250, -300], brusca: [-200, 1260, 1.25, -70, 60, 640, -100], alto: [200, 1480, .3, -500, 0, -900, -900] },
   fondo: { general: [0, 1500, .55, -220, 60, -500, -170], llegan: [0, 1450, .5, -420, 0, -900, -260], quiosco: [240, 1480, 1.35, -170, 0, 500, -150], cartel: [260, 1468, 2.6, -280, 0, 900, -200], ciudad: [-700, 3000, .4, -500, 0, 300, -200], ras: [100, 1420, 1.1, -60, 150, 400, -40] },
 };
 function bajPruebaSK(sitio, t, o = {}) {
@@ -968,5 +1066,6 @@ const bajEsCap4SK = () => { try { return BAJ_CARGA_SK.on || typeof SKBAJ !== 'un
 if (typeof LOAD_SERIE_SK !== 'undefined') LOAD_SERIE_SK.push(
   ['Llenando el mar…', () => { if (!bajEsCap4SK()) return; bajRayoPintaSK(); bajCausPintaSK(); bajBurbPintaSK(); bajMarPintaSK(); }],
   ['Montando el quiosco de burbujas…', () => { if (!bajEsCap4SK()) return; bajTelonPintaSK(); bajFondoPintaSK(); }],
-  ['Abriendo las ventanillas de Bajamar…', () => { if (!bajEsCap4SK()) return; bajCiudadPintaSK(); }]);
+  ['Abriendo las ventanillas de Bajamar…', () => { if (!bajEsCap4SK()) return; bajCiudadPintaSK(); }],
+  ['Despertando a los rapes…', () => { if (!bajEsCap4SK()) return; bajBordePintaSK(); }]);
 for (const s in BAJ_ENC_SK) if (typeof DEC_ENC_SK !== 'undefined') DEC_ENC_SK[s] = { ...(DEC_ENC_SK[s] || {}), ...BAJ_ENC_SK[s] };

@@ -202,15 +202,25 @@ function rep2PliegoSK(o = {}) {
     repPolSK(g, [P(x0 + 1, 0, 0), P(x1 - 1, 0, 0), lidF[1], lidF[0]], 'nnnnn', { rim: false, borde: false }); }, undefined, null);
   if (abierta) C.capa(g => { for (let x = x0 + 2; x <= x1 - 2; x++) { const q = (x - x0) % 3, X = x + dx; if (q === 1) { repPonSK(g, X, rimY - 1, 's'); continue; }
     repPonSK(g, X, rimY - 1, q ? 't' : 'T'); repPonSK(g, X, rimY - 2, 'T'); } }, undefined, null);
+  /* capítulo 4 · el acta tendida delante de él, en su mismo suelo (el mostrador o la mesa donde está subido): torcida (actaSesgo px) o cuadrada, y con su lacre */
+  if (o.acta) C.capa(g => { const s = o.actaSesgo || 0, ACT = 'FFFfX', Q = [[12 + dx + s, -4 - (s > 1 ? 1 : 0)], [30 + dx + s, -4 + (s > 2 ? 1 : 0)], [34 + dx - s * .4, 2], [16 + dx - s * .4, 2 + (s > 1 ? 1 : 0)]];
+    repPolSK(g, Q, ACT, { cur: .15, l: .4 });
+    for (const [y, a, b2] of [[-3, 15, 28], [-2, 16, 29], [-1, 16, 27], [0, 17, 30], [1, 18, 26]]) for (let x = a; x <= b2; x++) if ((x * 7 + y * 3) % 5 && (y & 1 || x % 3)) repSobreSK(g, x + dx + s * (y < -1 ? .8 : .3), y, y === -3 ? 'k' : 'x', 'Ff');
+    const se = o.actaSello || 0; if (se > 0) { const c = [29.5 + dx, .4]; if (se < .5) repElSK(g, c[0], c[1] - (1 - se * 2) * 9 - 3, 1.3, 1.3, 'SRRrr'); else { repElSK(g, c[0], c[1], 2.3, 1.5, 'SRRrr', { l: .2 }); repPonSK(g, c[0], c[1], 'r'); repPonSK(g, c[0] - 1, c[1] - 1, 'S'); } } });
   /* la lengua de pergamino */
   const lk = repClampSK(o.lengua || 0), modo = o.lenguaModo || 'suelo'; let punta = null;
   if (abierta && lk > .01) C.capa(g => { const b = [xm + 1.5 + dx, rimY - 1];
     let Pth;
     if (modo === 'ofrece') Pth = [b, [b[0] + 4, rimY - 2.6], [b[0] + 9, rimY - 4.2], [b[0] + 14, rimY - 4.4]];
     else if (modo === 'colgando') { const w = Math.sin((o.onda || 0) * REP2_TAU_SK) * 1.4; Pth = [b, [b[0] + 1.4, rimY + 2], [b[0] + 1 + w, rimY + 5.5]]; }
+    else if (modo === 'flota') { /* capítulo 4: bajo el agua, la lengua sube ondeando por un lado de la boca */ const w = Math.sin((o.onda || 0) * REP2_TAU_SK) * 1.6, v = Math.cos((o.onda || 0) * REP2_TAU_SK) * 1.6, c = [b[0] + 4.5, rimY - 1];
+      Pth = [c, [c[0] + 3.5, rimY - 3], [c[0] + 5 + w, rimY - 8], [c[0] + 4.5 + v, rimY - 14], [c[0] + 6 - w, rimY - 20], [c[0] + 5.5 - v, rimY - 25]]; }
+    else if (modo === 'dedos') { /* capítulo 4: la lengua baja hasta el papel que tiene delante */ Pth = [b, [b[0] + 5, rimY - 3], [b[0] + 11, rimY - 1.5], [b[0] + 15.5, rimY + 3]]; }
     else Pth = [b, [b[0] + 1.2, rimY + 1.5], [b[0] + 1.8, yb - .5], [b[0] + 3.2, 1.2], [b[0] + 6, 2], [b[0] + 38, 2]];
     const T = rep2TramoSK(Pth, modo === 'suelo' ? lk : Math.min(1, lk * 1.4)), tip = T.pts[T.pts.length - 1]; punta = tip;
     repTuboSK(g, T.pts, 1.7, PAP, { l: .2 });
+    if (modo === 'dedos' && lk > .9) { /* tres dedos de lengua sobre el acta: dan toquecitos a los bordes */ const d = o.dedos || 0, n = d === 4 ? 0 : [0, 1, 0, 1][d % 4], lev = d === 4 ? 0 : d < 2 ? 0 : 1;
+      for (const [fx, fy, q] of [[13 + n, -1, 0], [17, 1 - (d % 2 ? lev : 0), 1], [21 - n, -1, 2]]) { const F = [fx + dx, fy - (d !== 4 && d % 2 === q % 2 ? 1 : 0)]; repTuboSK(g, [tip, [(tip[0] + F[0]) / 2 + (q - 1) * 1.2, (tip[1] + F[1]) / 2 - 1], F], [1.3, 1.1, .9], PAP, { l: .2 }); repPonSK(g, F[0], F[1], 'X'); } }
     /* la letra pequeña (en el suelo: dos renglones; la recién escrita, húmeda) */
     const esc = o.escrito ?? 0, s0 = modo === 'suelo' ? 12 : 3, sw = s0 + (T.s - s0) * repClampSK(esc);
     if (modo === 'suelo' && esc > 0) for (let X = Math.ceil(b[0] + 6); X <= tip[0] - 2; X++) { const s = s0 + (X - b[0] - 6) + 1; if (s > sw) break;
@@ -251,6 +261,11 @@ function rep2PliegoSK(o = {}) {
   if (o.mov) C.capa(g => { const t0 = P(xm, 4, 9); for (const [ddx, h] of [[-7, 0], [0, -2], [7, 0]]) repLineaSK(g, t0[0] + ddx, t0[1] + h, t0[0] + ddx + (ddx > 0 ? 1 : ddx < 0 ? -1 : 0), t0[1] + h - 3, 'Z'); }, undefined, null);
   if (o.polvo) C.capa(g => { const n = o.polvo; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = (s < 0 ? x0 - 2 : x1 + 2) + s * (i * 2 + n), y = -1 - (i % 2) - (n > 1 ? 1 : 0); repPonSK(g, x, y, 'D'); if (i === 1) repPonSK(g, x + s, y - 1, 'D'); } }, undefined, null);
   if (o.sudor) C.capa(g => { const c = P(x1 + 2, 0, 3 + (o.sudor % 2)); repFilasSK(g, c[0], c[1], ['.W', 'WW', 'WZ']); }, undefined, null);
+  /* capítulo 4 · el cangrejito que escupe ([x, y, cuadro]), las burbujas que se le escapan por la boca y la lágrima (que es agua de mar) */
+  if (o.cangrejo) C.capa(g => { const [cx, cy, cf] = o.cangrejo; repFilasSK(g, Math.round(cx) - 3, Math.round(cy) - 3, (cf | 0) % 2 ? ['.R...R.', '.RZRZR.', 'RRRSRRR', '.r.r.r.'] : ['R.....R', 'RRZRZRR', '.RRSRR.', 'r..r..r']); });
+  if (o.burb !== undefined) C.capa(g => { const B0 = [x1 - 1 + dx, rimY - 3]; for (let i = 0; i < 4; i++) { const u = ((o.burb + i / 4) % 1 + 1) % 1, y = B0[1] - u * (B0[1] + 56), x = B0[0] - i * 3.4 + Math.sin(u * 7 + i * 2.2) * 1.8;
+    if (u < .18) repPonSK(g, x, y, 'G'); else if (u < .92) repFilasSK(g, Math.round(x), Math.round(y), i % 2 ? ['GZ', 'GG'] : ['.G.', 'GZG', '.G.']); else repPonSK(g, x, y, 'Z'); } }, undefined, null);
+  if (o.lagrima && abierta && fi > .3) C.capa(g => { const ey = Math.round(OJ[1]) - 1, xl = Math.round(OJ[0]) - 4; repPonSK(g, xl, ey + 2, 'W'); repPonSK(g, xl - 1, ey + 3 + (o.lagrima > 1 ? 1 : 0), 'W'); if (o.lagrima > 1) { repPonSK(g, xl + 7, ey + 2, 'W'); repPonSK(g, xl + 8, ey + 3, 'W'); } }, undefined, null);
   C.out.punta = punta; C.out.aro = aro;
   return C.out;
 }
@@ -765,6 +780,27 @@ rep2FichaSK('pliego', 'Pliego', 'Cofre mímico escribano: pulcro, quisquilloso y
   { reposo: .35, cerrado: 1, abrir: .07, cerrar: .06, hablar: .11, lengua: .08, escribir: .12, firmar: .09, sellar: .12, ofrecer: .3, golpe: .06, asustado: .09, andar: .09, brazos: .08, encadenado: .34, rota: .12 },
   ['abrir', 'cerrar', 'lengua', 'escribir', 'firmar', 'sellar', 'golpe', 'rota'], { andar: 1.07 },
   ['cadena', 'cadenaA', 'escrito', 'tapa', 'lengua', 'lenguaModo', 'firma', 'sello', 'manos', 'onda']);
+/* Pliego · capítulo 4 (Bajamar):
+     plomo (6, bucle)       se llena de agua y baja a plomo: las patas colgando, la lengua ondeando hacia arriba y burbujas por la boca
+     cangrejito (8, una)    algo se le mueve dentro; abre y escupe un cangrejito, que cae delante y se queda en [34, 1] px
+     emocionado (4, bucle)  la lengua le tiembla, los ojos conmovidos y una lágrima («Es agua de mar.»)
+     cuadra (8, una)        cuadra el acta que tiene delante con tres dedos de lengua («Los márgenes.»)
+     planta (6, una)        planta el acta delante de un lengüetazo, salta y la lacra con lacre propio («Persona. Consta.»)
+     cuentas (8, bucle)     hace cuentas en la lengua, mirando el papel y pensando
+   Opciones de cuadro nuevas: lenguaModo 'flota' | 'dedos' (+ dedos 0…4), acta (1) + actaSesgo (px) + actaSello (0…1), cangrejo [x, y, cuadro],
+   burb (0…1), lagrima (1 | 2). El acta queda tendida delante, de 12 a 34 px del centro y a la altura de sus patas (súbelo a la mesa con o.y). */
+Object.assign(REP_ANIM_SK.pliego, {
+  plomo: repN8(6, i => ({ cuelga: 1, tapa: 30 + [0, 2, 3, 2, 0, -1][i], lengua: 1, lenguaModo: 'flota', onda: i / 6, burb: i / 6, expr0: i === 4 ? 'parpadeo' : 'pedante' })),
+  cangrejito: [{ tapa: 0, dx: 1 }, { tapa: 0, dx: -1 }, { tapa: 10, dx: 1, expr0: 'enfado' }, { tapa: 60, expr0: 'enfado', mov: 1, cangrejo: [13, -15, 0] }, { tapa: 52, expr0: 'enfado', cangrejo: [22, -13, 1] },
+    { tapa: 44, expr0: 'enfado', cangrejo: [29, -5, 0] }, { tapa: 40, cangrejo: [33, 1, 1] }, { tapa: 40, cangrejo: [34, 1, 0] }],
+  emocionado: repN8(4, i => ({ tapa: 54 + (i % 2) * 2, lengua: 1, lenguaModo: 'colgando', onda: i / 4, expr0: 'triste', lagrima: i < 2 ? 1 : 2 })),
+  cuadra: repN8(8, i => ({ tapa: 50, lengua: 1, lenguaModo: 'dedos', dedos: [0, 1, 2, 3, 0, 1, 2, 0][i], acta: 1, actaSesgo: [3, 3, 2, 2, 1, 1, 0, 0][i], expr0: 'abajo' })),
+  planta: [{ tapa: 64, lengua: 1, lenguaModo: 'ofrece', escrito: 1, dy: -1 }, { tapa: 50, lengua: 1, lenguaModo: 'dedos', dedos: 4, acta: 1, mov: 1, expr0: 'abajo' }, { tapa: 70, dy: -4, acta: 1, actaSello: .3, expr0: 'neutro' },
+    { tapa: 24, acta: 1, actaSello: .8, polvo: 1, expr0: 'parpadeo' }, { tapa: 44, acta: 1, actaSello: 1, polvo: 2 }, { tapa: 40, acta: 1, actaSello: 1 }],
+  cuentas: repN8(8, i => ({ tapa: 44 + (i % 2) * 3, lengua: .62, escrito: .3 + i * .1, expr0: i === 3 || i === 7 ? 'neutro' : 'abajo' })) });
+Object.assign(REP_ANIM_T_SK.pliego, { plomo: .16, cangrejito: .11, emocionado: .07, cuadra: .14, planta: .11, cuentas: .16 });
+REP_UNA_SK.pliego.push('cangrejito', 'cuadra', 'planta'); REP_EXTRA_SK.pliego.push('acta', 'actaSesgo', 'actaSello', 'cangrejo', 'burb', 'lagrima');
+if (typeof REP_CAP4_SK !== 'undefined') REP_CAP4_SK.pliego = ['plomo', 'cangrejito', 'emocionado', 'cuadra', 'planta', 'cuentas'];
 /* la Seta Mayor */
 rep2FichaSK('mayor', 'La Seta Mayor', 'Colmenilla anciana, dulcísima; es la que manda (y la que pone la mesa)', { base: 300, paso: 1.02, onda: 'triangle' }, REP2_PAL_MAYOR_SK, 36, 66, 44, 14, [24, 20, 54, 52], rep2MayorSK, {
   reposo: [{}, { inclina: 1 }, { inclina: 1, dy: 1 }, { inclina: 0 }],
