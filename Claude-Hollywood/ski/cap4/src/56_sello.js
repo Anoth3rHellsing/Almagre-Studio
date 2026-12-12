@@ -213,8 +213,8 @@ const SEL_CAMP_SK = {
   doce: (t) => { const L = SKPER, a = cEnc(0, 2298, 2.0, -650, 0, 1100, -420), b = cEnc(0, 1000, .62, -330, -20, -840, -260); return selMezclaSK(a, b, eio(selTSK(t, L.doce + 1.0, L.lote - .5))); },
   general: [0, 1000, .62, -330, -20, -840, -260], estrado: [-235, 1560, 1.35, -330, 10, 520, -280], mostrador: [-40, 1530, 2.3, -265, 10, 950, -250], mostrador2: [22, 1560, 2.9, -276, 20, 1010, -260],
   skiFin: (t) => { const u = eio(selTSK(t, selPersonaTSK().fin, SKPER.END)); return selMezclaSK(cEnc(0, 1560, 1.45, -250, 10, 560, -270), cEnc(-200, 1572, 2.35, -205, 10, 860, -215), u); },
-  etiqueta: [-215, 1590, 3.1, -205, 0, 1100, -205], skiP: [-320, 1575, 3.4, -200, 70, 1080, -190], skiP2: [-300, 1575, 3.4, -185, 0, 1080, -190], lenP: [-55, 1640, 3.2, -262, 0, 1120, -250],
-  recA: [120, 1480, 1.4, -230, 10, 520, -230], burbuja: [-345, 1575, 3.2, -182, 0, 1080, -186], recP: [330, 1440, 2.0, -205, 0, 760, -200], recB: [300, 1440, 1.7, -175, 0, 700, -190], pieP: [-320, 1575, 3.0, -210, 30, 1050, -170],
+  etiqueta: [-215, 1590, 3.1, -205, 0, 1100, -205], skiP: [-312, 1575, 2.8, -200, 70, 1080, -190], skiP2: [-312, 1575, 2.8, -188, 0, 1080, -190], lenP: [-55, 1640, 3.2, -262, 0, 1120, -250],
+  recA: [120, 1480, 1.4, -230, 10, 520, -230], burbuja: [-318, 1575, 2.8, -184, 0, 1080, -186], recP: [330, 1440, 2.0, -205, 0, 760, -200], recB: [300, 1440, 1.7, -175, 0, 700, -190], pieP: [-312, 1575, 2.8, -205, 30, 1050, -170],
   sale: (t) => { const u = selTSK(t, SKPER.rastro - .1, SKPER.END); return cEnc(lerp(420, 700, sm(u)), 1300, .95, -215, -10, 60, -230); } };
 /* dónde le queda la burbuja al burbujero y dónde el centro de la escafandra de SKI, desde sus pies (sin pintar) */
 function selSondaSK() { if (SEL_PER_SK.SONDA) return SEL_PER_SK.SONDA; const nada = () => { }, S = { burb: [40, 112], ski: [-8, 112] };

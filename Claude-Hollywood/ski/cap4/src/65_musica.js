@@ -279,7 +279,7 @@ function m4TiemposSK(soloMarcas) { const M = SKMAR, B = SKBAJ, S = SKBAS, R = SK
     mudos: [[S.anteriorE + .05, S.sinnombre - .05, .7], [R.silencio, R.intranquila - .05, .8], [V.marcador + .1, V.manana - .05, 1], [V.letra + .1, V.disposicion - .05, .8], [U.silencio, U.tocado - .05, .6],
       [plom + .06, L.levanta, .5], [Q.silencio - .2, Q.tenazas - .1, 1], [Z.aterriza + .8, Z.END, 1]],
     /* agaches especiales: [desde, hasta, nivel]. A cámara lenta el tema se oye bajo las voces; en «No la sueltes.» (Aguijón, un segundo) casi calla */
-    agacheEsp: [[U.nosueltes - .15, U.nosueltesE + .1, .1], linea('funcionario', V.poliza, .13), linea('globo', V.manana2, .1), linea('pliego', L.valido, .14), [U.lento, U.tic, .34]],
+    agacheEsp: [[U.nosueltes - .15, U.nosueltesE + .1, .07], linea('funcionario', V.poliza, .11), linea('globo', V.manana2, .085), linea('pliego', L.valido, .14), [U.lento, U.tic, .34]],
     grimr: DLG.filter(d => d.who === 'grimr').map(d => d.t),
     SKMAR: { tunel: [M.tunel, chof], chof, chofs: li(dM, 'chofs', [chof + .25, chof + .5]), hunde: M.hunde, mofletes: nu(dM, 'mofletes', M.mofletes + .3), brusca: li(dM, 'brusca', [M.brusca + .4, M.brusca + .9, M.brusca + 1.4]),
       pliego: par(dM, 'pliego', [M.pliego + .2, M.pliego + 2.2]), fondo: li(dM, 'fondo', [M.fondo + .3, M.fondo + .9, M.fondo + 1.5]), pop, respira: nu(dM, 'respira', M.respira + .2),
@@ -446,7 +446,7 @@ function m4DueSK(E, at) { const U = SKDUE, X = SON_SK.SKDUE;
   sonTocaSK(E, { ver: 'huida', heroico: true, t0: X.tic + .28, compas: .952, forma: [['A', 0, 2]], hasta: U.silencio - .02 });
   at(X.estocada1[0], a => m4TajoAguaSK(a, X.estocada1[1] - X.estocada1[0], 1, 1, .3));
   at(X.tajo[0], a => m4TajoAguaSK(a, X.tajo[1] - X.tajo[0], .9, 2, -.3)); at(X.tajo[1], a => m4EspadaAguaSK(a, 1, 1));
-  at(X.tambor, a => m4TamborAguijonSK(a, .5));
+  at(X.tambor, a => m4TamborAguijonSK(a, .36));
   at(X.banderin, a => { cloth(a, .25, .8); cloth(a + .12, .2, .5); }); at(X.ceja, a => tone(540, a, .13, .028, 'triangle', 800, sonBusSK('sfx'), .01));
   at(X.desarma[0], a => { m4EspadaAguaSK(a, .9, 2, .2); m4TajoAguaSK(a + .1, Math.max(.4, X.desarma[1] - X.desarma[0] - .1), .7, 3); }); at(X.desarma[1], a => { sonBrilloEterSK(a, .5); thump(a, .4, 80); });
   at(X.rampa[0], a => m4TajoAguaSK(a, X.rampa[1] - X.rampa[0], 1, 4, .3));
