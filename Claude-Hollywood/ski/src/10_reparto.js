@@ -173,6 +173,10 @@ function repSkiFrameSK(o = {}) {
 }
 const REP_SKI_SK = Object.assign(Object.create(SKI), { pal: REP_PAL_SKI_SK, frame: repSkiFrameSK, faceRect: [33, 9, 63, 42], suelo: SKI.PIES[1], cab: 47, sombraW: 16 });
 if (typeof ELENCO !== 'undefined') ELENCO.ski = REP_SKI_SK;
+/* capítulo 4: el mismo SKI en la rejilla grande (132 × 112; el pie en la columna 72 y el suelo en la fila 94): cabe la espada estirada,
+   la capa que sube y las piernas que cuelgan. skiSK lo usa solo en el capítulo 4 (o con o.grande) */
+const REP_SKI4_SK = Object.assign(Object.create(REP_SKI_SK), { foot: 72, suelo: 94, faceRect: [57, 31, 87, 64], frame(o = {}) { return skiGrande(() => repSkiFrameSK(o)); } });
+if (typeof ELENCO !== 'undefined') ELENCO.ski4 = REP_SKI4_SK;
 /* el casco suelto (vuela cuando se le cae): de lado, con la visera; giro en radianes */
 function repCascoSueltoSK(o = {}) {
   const C = repCuadroSK(30, 30, 15, 29), a = o.giro || 0, ca = Math.cos(a), sa = Math.sin(a), T = p => [p[0] * ca - (p[1] + 9) * sa, p[0] * sa + (p[1] + 9) * ca - 9];
@@ -762,25 +766,143 @@ const REP_UNA_SKI_SK = ['tajo', 'golpe', 'eter', 'caida', 'levantarse', 'tajoH',
 /* SKI en el mundo. Capítulo 3 (K2): o.espada ('normal' | 'ganga' | 'ninguna'), o.doblez (0…1, Ganga), o.lazo (fase 0…1; de serie ondea
    con t), o.viento (-1: el lazo vuela a la izquierda del cuadro), o.vaina (de serie, con 'ninguna'), y en o.parches además 'hombro', 'manoD'
    e 'indiceD'. Las animaciones nuevas (rodarDuna, enderezar, colgar, arrastrado, alzar, alHombro) en SKI.ANIM; colgar y arrastrado
-   devuelven R.mano y R.punta ([x, alto, z]: dónde agarra y dónde está la punta de la espada, de SKI.ANCLA) */
+   devuelven R.mano y R.punta ([x, alto, z]: dónde agarra y dónde está la punta de la espada, de SKI.ANCLA).
+   Capítulo 4 (K2), en la rejilla grande (nada se corta):
+   · o.burbuja (0…1,15): la escafandra de aire (1 holgada, .36 justa, .1 una pompa en la nariz); o.pop = t0 del POP de ponérsela (antes de t0 no hay burbuja);
+   · o.agua: true → la capa y el lazo flotan y ondean despacio, salen burbujitas (o.burbujitas: n o false); o.onda (0…1): Ganga ondea como un alga;
+   · o.parches con 'pieI' (el pie izquierdo de éter) y o.relieve (0…1: los bultos del sello sobre el éter); o.espada: 'envainada' (Ganga en la vaina, asoman el puño y el lazo);
+   · o.etiqueta (la del lote, colgada de la capucha); o.papel: false (sentadoBorde sin el papel); o.mofletes;
+   · o.u (0…1) con anim 'guardia' | 'guardiaLenta' | 'tajoLento' | 'paradaRampa' | 'estocadaLenta' | 'noSuelta': la fase elige el cuadro (cámara lenta a gusto);
+   · sentadoBalda y sentadoBorde: (x, o.y, z) es el asiento, las piernas cuelgan por debajo;
+   · R.mano y R.punta (la mano de la espada y la punta de verdad, con la hoja torcida), R.burbuja = { centro, r } (cm), R.cara (el centro de la máscara),
+     R.pieI (el pie izquierdo), R.rueda (giraRueda: el eje, a 39 cm por delante y 75 de alto) */
+const REP_BURB_SK = {};
+function repBurbujaLzSK(r2) { if (REP_BURB_SK[r2]) return REP_BURB_SK[r2]; const r = r2 / 2, R = Math.ceil(r) + 1, n = R * 2 + 1, c = mk(n, n), g = c.getContext('2d'), im = g.createImageData(n, n), d = im.data;
+  const set = (x, y, col, a) => { const k = (y * n + x) * 4; d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = a; };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = x - R, dy = y - R, q = Math.hypot(dx, dy), an = Math.atan2(dy, dx); if (q > r + .5) continue;
+    if (q > r - .6) { const luz = dx + dy < -r * .3, osc = dx + dy > r * .9; set(x, y, luz ? [244, 255, 255] : osc ? [110, 180, 214] : [176, 230, 244], luz ? 240 : osc ? 170 : 205); continue; }
+    let col = [150, 214, 236], a = r < 5 ? 34 : 22;
+    if (r >= 5) { if (q > r - 3.4 && q < r - 1.9 && an > -2.75 && an < -1.85) { col = [255, 255, 255]; a = 215; } else if (q > r - 3.2 && q < r - 2.2 && an > -1.6 && an < -1.35) { col = [255, 255, 255]; a = 170; }
+      else if (q > r - 2.8 && q < r - 1.8 && an > .5 && an < 1.1) { col = [214, 246, 252]; a = 110; } else if (q > r - 1.8) { col = [170, 226, 244]; a = 60; } }
+    else if (dx === -1 && dy === -1) { col = [255, 255, 255]; a = 220; }
+    set(x, y, col, a); }
+  g.putImageData(im, 0, 0); c.R = R; return REP_BURB_SK[r2] = c; }
+/* el centro de la máscara en la rejilla de un cuadro (se guarda en el lienzo) */
+function repSkiCaraSK(c) { if (c._caraSK) return c._caraSK; const G = c.grid; let sx = 0, sy = 0, n = 0; for (let y = 0; y < G.length; y++) { const r = G[y]; for (let x = 0; x < r.length; x++) if (r[x] === 'M' || r[x] === 'm') { sx += x; sy += y; n++; } }
+  return c._caraSK = n ? [sx / n + .5, sy / n + .5] : [(c.foot ?? G[0].length / 2) + 2.5, G.length - 64]; }
+/* la burbuja: radio y centro (en px del sprite, desde el centro de la máscara) según cuánto aire queda */
+function repBurbujaSK(b, t, pop) { let e = 1; if (pop !== undefined && pop !== null) { e = (t - pop) / .5; if (e < 0) return null; }
+  if (!(b > 0)) return null; b = Math.min(1.2, b);
+  let r = b >= .36 ? 12 + (b - .36) / .64 * 5.5 : Math.max(2.5, 3 + (b - .1) / .26 * 9); const k = sm(clamp((b - .1) / .32)), cx = lerp(3, -3, k), cy = lerp(3.5, -3.5, k);
+  if (e < 1) r *= e < .35 ? sm(e / .35) * 1.24 : 1.24 - .24 * sm((e - .35) / .65); else if (b > .3 && Math.floor(t * 2.2) % 2) r += .5;
+  return { r, cx, cy, e }; }
+function repSkiAguaSK(t, c, E, o, q, dir) { const [mx, my] = repSkiCaraSK(c), cell = q.cell, X0 = q.fx + dir * (mx - E.foot - .5) * cell, Y0 = q.fy + (my - E.suelo - 1) * cell, B = repBurbujaSK(o.burbuja, t, o.pop);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; const al = o.a ?? 1;
+  let sx = X0 + dir * 2.5 * cell, sy = Y0 + 2 * cell;
+  if (B) { const lz = repBurbujaLzSK(Math.max(4, Math.round(B.r * 2))), bx = Math.round(X0 + dir * B.cx * cell), by = Math.round(Y0 + B.cy * cell); ctx.globalAlpha = al;
+    ctx.drawImage(lz, 0, 0, lz.width, lz.height, bx - (lz.R + .5) * cell, by - (lz.R + .5) * cell, lz.width * cell, lz.height * cell); sx = bx; sy = by - B.r * cell;
+    if (B.e < 1) { /* el POP: un aro y gotas que saltan */ const e = B.e, rr = (B.r * (1.1 + e * .9)) * cell; ctx.globalAlpha = al * (1 - e); ctx.fillStyle = '#f4ffff';
+      for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + .3, s = Math.max(1, Math.round(cell * (k % 3 ? 1 : 2) * (1 - e * .5))); ctx.fillRect(Math.round(bx + Math.cos(a) * rr), Math.round(by + Math.sin(a) * rr + e * e * 8 * cell), s, s); }
+      if (e < .3) { ctx.globalAlpha = al * (1 - e / .3) * .8; const lz2 = repBurbujaLzSK(Math.round(B.r * 2.6)); ctx.drawImage(lz2, 0, 0, lz2.width, lz2.height, bx - (lz2.R + .5) * cell, by - (lz2.R + .5) * cell, lz2.width * cell, lz2.height * cell); } } }
+  /* burbujitas que suben */
+  const b = o.burbuja ?? 0, nb = o.burbujitas === false ? 0 : o.burbujitas ?? (o.agua ? (b <= 0 ? 3 : b < .3 ? 6 : 2) : 0);
+  for (let k = 0; k < nb; k++) { const p = (t * (.3 + .14 * hsh(k, 3)) + hsh(k, 4)) % 1, s = (hsh(k, 5) < .35 ? 2 : 1) * cell, px = Math.round(sx + Math.sin(p * 9 + k * 2.1) * (1 + 3 * p) * cell + (hsh(k, 6) - .5) * 4 * cell), py = Math.round(sy - p * 44 * cell);
+    ctx.globalAlpha = al * (p < .08 ? p / .08 : 1 - p) * .9; ctx.fillStyle = '#b4e6f4'; ctx.fillRect(px, py, s, s); ctx.fillStyle = '#ffffff'; ctx.fillRect(px, py, Math.max(1, s >> 1), Math.max(1, s >> 1)); }
+  ctx.restore(); T0(); }
 function skiSK(put_, t, x, z, o = {}) {
-  const vista = SKI.ANIM[o.vista] ? o.vista : 'tres4', A = SKI.ANIM[vista], anim = A[o.anim] ? o.anim : 'reposo', L = A[anim], T = SKI.ANIM_T[vista][anim] * (o.lento || 1), n = L.length;
+  const vista = SKI.ANIM[o.vista] ? o.vista : 'tres4', A = SKI.ANIM[vista], an0 = o.anim === 'guardia' && o.u !== undefined && A.guardiaLenta ? 'guardiaLenta' : o.anim, anim = A[an0] ? an0 : 'reposo', L = A[anim], T = SKI.ANIM_T[vista][anim] * (o.lento || 1), n = L.length;
   const una = o.loop === false || o.una === true || (o.loop !== true && o.una !== false && (REP_UNA_SKI_SK.includes(anim) || (SKI.UNA || []).includes(anim)));
-  let i = o.i ?? Math.floor(Math.max(0, t - (o.t0 || 0)) / T); i = una ? Math.min(Math.max(0, i), n - 1) : ((i % n) + n) % n;
-  const f = { vista, anim, i };
+  let i = o.i ?? (o.u !== undefined && (SKI.FASE || []).includes(anim) ? Math.round(Math.max(0, Math.min(1, o.u)) * (n - 1)) : Math.floor(Math.max(0, t - (o.t0 || 0)) / T)); i = una ? Math.min(Math.max(0, i), n - 1) : ((i % n) + n) % n;
+  const f = { vista, anim, i }, SUELTOS = ['hombro', 'manoD', 'indiceD', 'pieI'];
   if (o.expr) f.expr = o.expr; if (o.casco) f.casco = o.casco === true ? 1 : o.casco; if (o.ojosCasco) f.ojosCasco = o.ojosCasco;
-  if (o.parches) { const P = [].concat(o.parches), resto = P.filter(p => !['hombro', 'manoD', 'indiceD'].includes(p));
-    if (resto.length) f.parches = resto.join(','); for (const p of ['hombro', 'manoD', 'indiceD']) if (P.includes(p)) f[p] = 1; }
+  if (o.parches) { const P = [].concat(o.parches), resto = P.filter(p => !SUELTOS.includes(p));
+    if (resto.length) f.parches = resto.join(','); for (const p of SUELTOS) if (P.includes(p)) f[p] = 1; }
   if (o.sinEspada) f.sinEspada = 1;
   if (o.espada && o.espada !== 'normal') f.espada = o.espada;
-  if (o.espada === 'ganga') { if (o.doblez !== undefined) f.doblez = Math.round(Math.max(0, Math.min(1, o.doblez)) * 10) / 10;
-    f.lazo = o.lazo !== undefined ? Math.round((((o.lazo % 1) + 1) % 1) * 6) % 6 / 6 : Math.floor(Math.max(0, t) * 7) % 6 / 6; if (o.viento !== undefined) f.viento = o.viento; }
+  if (o.espada === 'ganga' || o.espada === 'envainada') { if (o.doblez !== undefined) f.doblez = Math.round(Math.max(0, Math.min(1, o.doblez)) * 10) / 10;
+    f.lazo = o.lazo !== undefined ? Math.round((((o.lazo % 1) + 1) % 1) * 6) % 6 / 6 : Math.floor(Math.max(0, t) * (o.agua ? 3 : 7)) % 6 / 6; if (o.viento !== undefined) f.viento = o.viento; }
   if (o.vaina !== undefined) f.vaina = !!o.vaina;
-  const fr = L[i] || {}, tumb = !!(fr.tumbado || fr.croqueta), R = repPintaSK(put_, 'ski', f, x, z, o, tumb ? 8 : 47);
+  /* capítulo 4 */
+  const c4 = o.grande ?? (typeof SKBAJ !== 'undefined'), fr = L[i] || {}, tumb = !!(fr.tumbado || fr.croqueta), sent = (SKI.SENTADO || []).includes(anim);
+  if (o.agua) f.agua = (Math.floor(Math.max(0, t) * 4) % 8) / 8;
+  if (o.espada === 'ganga') { const on = o.onda ?? (o.agua ? .25 : 0); if (on > 0) { f.onda = Math.round(Math.min(1, on) * 4) / 4; if (!o.agua) f.ondaF = (Math.floor(Math.max(0, t) * 4) % 8) / 8; } }
+  if (f.pieI && o.relieve > 0) f.relieve = Math.round(Math.min(1, o.relieve) * 4) / 4;
+  if (o.etiqueta) f.etiqueta = 1; if (o.mofletes) f.mofletes = 1; if (o.papel === false) f.papel = 0; else if (o.papel) f.papel = 1;
+  const id = c4 ? 'ski4' : 'ski', dir = o.dir === -1 ? -1 : 1, extra = (o.burbuja ?? 0) > 0 || o.agua;
+  let oo = c4 ? { ...o, quien: o.quien || 'ski' } : o;
+  if (extra) { const prev = o.despues; oo = { ...oo, despues: (R_, q) => { repSkiAguaSK(t, elencoCanvas(id, f), ELENCO[id], o, q, dir); if (prev) prev(R_, q); } }; }
+  const R = repPintaSK(put_, id, f, x, z, oo, tumb ? 8 : sent ? 26 : 47);
   R.tumbado = tumb;
-  const An = SKI.ANCLA && SKI.ANCLA[anim]; if (An) { const cm = SKI.cell * (o.k ?? 1), d = o.dir === -1 ? -1 : 1, y = o.y ?? 0, X = (fr.dx || 0) * (anim === 'colgar' ? 1 : 0);
-    R.mano = [x + d * (An.mano[0] + X) * cm, y + An.mano[1] * cm, z]; R.punta = [x + d * (An.punta[0] + X) * cm, y + An.punta[1] * cm, z]; }
+  const cm = SKI.cell * (o.k ?? 1), y = o.y ?? 0;
+  const An = SKI.ANCLA && SKI.ANCLA[anim]; if (An) { const X = (fr.dx || 0) * (anim === 'colgar' ? 1 : 0);
+    R.mano = [x + dir * (An.mano[0] + X) * cm, y + An.mano[1] * cm, z]; R.punta = [x + dir * (An.punta[0] + X) * cm, y + An.punta[1] * cm, z]; }
+  if (c4 && typeof elencoCanvas === 'function') { const c = elencoCanvas(id, f), G = c.grid, E = ELENCO[id], M = p => [x + dir * (p[0] - 22) * cm, y + (60 - p[1]) * cm, z];
+    if (!An) { if (G.mano) R.mano = M(G.mano); if (G.punta) R.punta = M(G.punta); }
+    const [mx, my] = repSkiCaraSK(c); R.cara = [x + dir * (mx - E.foot - .5) * cm, y + (E.suelo + 1 - my) * cm, z];
+    const B = repBurbujaSK(o.burbuja, t, o.pop); if (B) R.burbuja = { centro: [R.cara[0] + dir * B.cx * cm, R.cara[1] - B.cy * cm, z], r: B.r * cm };
+    const lj = fr.lejos || [[25, 47], [25, 56]]; if (vista === 'tres4' && !tumb) R.pieI = M([lj[1][0] + (fr.dx || 0) + 1.5, lj[1][1] + 2]);
+    if (anim === 'giraRueda') R.rueda = [x + dir * 15 * cm, y + 29 * cm, z]; }
   return R; }
+/* ---------- capítulo 4 · el pie de éter de cerca: la suela, la huella y el empeine con el relieve ----------
+   · suelaSK(put_, t, o) · la suela de la bota izquierda, de éter, con DENEGADO en relieve y del revés. o.pantalla: [cx, cy, alto en px], o.rot, o.relieve (0…1), o.a
+   · huellaSK(put_, t, x, z, o) · la huella que deja en el polvo del suelo, en (x, o.y, z): o.ang (0 = la puntera hacia la derecha; radianes en el plano del suelo),
+       o.largo (cm; 34 es su pie, súbelo si hay que leerla), o.pantalla: [cx, cy, largo en px] (de inserto, vista desde arriba), o.col ([r,g,b] del polvo; de serie claro), o.a, o.t0 (aparece en .15 s), o.espejo: false (para que DENEGADO se lea al derecho)
+   · pieEterSK(put_, t, o) · el pie izquierdo de lado, de cerca (inserto): o.pantalla: [cx, cy, px por píxel], o.eter (0…1: el éter cubriendo la bota), o.relieve (0…1: DENEGADO del
+       revés en bultos, que Grímr alisa), o.dir, o.a */
+const REP_SUELA_SK = {};
+function repSuelaAnchoSK(v) { const P = [[0, 5], [.05, 12], [.16, 17], [.36, 19], [.56, 14.5], [.68, 14], [.78, 15.5], [.93, 15], [1, 9]]; let i = 0; while (i < P.length - 2 && v > P[i + 1][0]) i++; const k = sm(clamp((v - P[i][0]) / (P[i + 1][0] - P[i][0]))); return lerp(P[i][1], P[i + 1][1], k); }
+function repSuelaLzSK(modo, rel = 1, espejo = true) { const key = modo + '|' + rel + '|' + (espejo ? 1 : 0); if (REP_SUELA_SK[key]) return REP_SUELA_SK[key];
+  const w = 44, h = 110, c = mk(w, h), g = c.getContext('2d'), huella = modo === 'huella';
+  /* las letras, a lo largo del pie */
+  const L = mk(h, w), lg = L.getContext('2d'); if (typeof pxText === 'function') { lg.save(); if (espejo) { lg.translate(h, 0); lg.scale(-1, 1); } pxText(lg, 'DENEGADO', 8, 11, 2, '#fff'); lg.restore(); }
+  const ld = lg.getImageData(0, 0, h, w).data, letra = (x, y) => { const lx = y, ly = w - 1 - x; return lx >= 0 && ly >= 0 && lx < h && ly < w && ld[(ly * h + lx) * 4 + 3] > 0; };
+  const im = g.createImageData(w, h), d = im.data, set = (x, y, col, a = 255) => { const k = (y * w + x) * 4; d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = a; };
+  for (let y = 0; y < h; y++) { const v = y / (h - 1), hw = repSuelaAnchoSK(v), cx = 21.5 + (v < .5 ? -1.5 * Math.sin(v * PI * 2) : 0); for (let x = 0; x < w; x++) { const dq = hw - Math.abs(x + .5 - cx); if (dq < 0) continue;
+      const tacon = v > .655 && v < .675, le = letra(x, y) && rel > 0;
+      if (huella) { if (tacon) continue; const roto = hsh(x * 3 + 1, y * 7 + 2) < .1 + (dq < 2 ? .3 : 0); if (roto) continue; set(x, y, [255, 255, 255], le ? 255 : dq < 1.6 ? 150 : 84 + Math.floor(hsh(x, y) * 30)); continue; }
+      let col = [18, 12, 30]; if (dq < 1.2) col = [44, 30, 82]; else if (dq < 2.4 && x + .5 < cx) col = [70, 46, 124]; else if (tacon) col = [6, 4, 12];
+      if (le) { const arr = letra(x - 1, y - 1), ab = letra(x + 1, y + 1); col = !arr ? [178 * rel + 18 * (1 - rel), 160 * rel + 12 * (1 - rel), 255 * rel + 30 * (1 - rel)] : !ab ? [56, 36, 104] : [84 * rel + 18 * (1 - rel), 52 * rel + 12 * (1 - rel), 150 * rel + 30 * (1 - rel)]; }
+      else if (rel > 0 && letra(x - 1, y - 1)) col = [6, 4, 12];
+      set(x, y, col); } }
+  g.putImageData(im, 0, 0); return REP_SUELA_SK[key] = c; }
+function suelaSK(put_, t, o = {}) { const pinta = () => { const [cx, cy, alto] = o.pantalla || [W / 2, H / 2, H * .8], c = repSuelaLzSK('suela', Math.round(clamp(o.relieve ?? 1) * 4) / 4, o.espejo !== false), s = alto / c.height;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = o.a ?? 1; ctx.translate(cx, cy); ctx.rotate(o.rot || 0);
+    ctx.fillStyle = 'rgba(110,80,200,.16)'; ctx.beginPath(); ctx.ellipse(0, 0, c.width * s * .78, c.height * s * .56, 0, 0, TAU); ctx.fill();
+    ctx.drawImage(c, -c.width * s / 2, -c.height * s / 2, c.width * s, c.height * s);
+    /* un brillo que cruza el éter */ const k = (t * .25) % 1; ctx.globalAlpha = (o.a ?? 1) * .5 * Math.sin(k * PI); ctx.fillStyle = '#b6a6ff'; for (let j = 0; j < 3; j++) ctx.fillRect(Math.round((-c.width / 2 + 6 + j * 2) * s), Math.round((-c.height / 2 + 8 + k * (c.height - 30) + j * 3) * s), Math.round(3 * s), Math.round(s)); ctx.restore(); T0(); };
+  if (put_) put_(o.zs ?? 0, pinta); else pinta(); }
+function huellaSK(put_, t, x, z, o = {}) { const e = o.t0 === undefined ? 1 : clamp((t - o.t0) / .15); if (e <= 0) return; const largo = o.largo ?? 34, ang = o.ang || 0, y = o.y ?? 0, col = o.col || [214, 204, 180];
+  const pinta = () => { if (!o.pantalla && z - CAM.z < 15) return; const c0 = repSuelaLzSK('huella', 1, o.espejo !== false), key = 'tinte' + col.join(','); let c = c0[key]; if (!c) { c = c0[key] = mk(c0.width, c0.height); const g = c.getContext('2d'); g.drawImage(c0, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; g.fillRect(0, 0, c.width, c.height); }
+    if (o.pantalla) { const [cx, cy, lp] = o.pantalla, s = lp / c.height; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = (o.a ?? .9) * e; ctx.translate(cx, cy); ctx.rotate(PI / 2 - ang); ctx.drawImage(c, -c.width * s / 2, -c.height * s / 2, c.width * s, c.height * s); ctx.restore(); T0(); return; }
+    const ancho = largo * c.width / c.height, ca = Math.cos(ang), sa = Math.sin(ang), O = toPx(PJ(x, -y, z)), Lp = toPx(PJ(x + ca * largo / 2, -y, z + sa * largo / 2)), Wp = toPx(PJ(x + sa * ancho / 2, -y, z - ca * ancho / 2));
+    /* lienzo (u hacia la derecha = ancho, v hacia abajo = del talón… la puntera está en v = 0) → suelo */
+    const ax = (Wp[0] - O[0]) / (c.width / 2), ay = (Wp[1] - O[1]) / (c.width / 2), bx = -(Lp[0] - O[0]) / (c.height / 2), by = -(Lp[1] - O[1]) / (c.height / 2);
+    ctx.save(); ctx.setTransform(ax, ay, bx, by, O[0] - ax * c.width / 2 - bx * c.height / 2, O[1] - ay * c.width / 2 - by * c.height / 2); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = (o.a ?? .9) * e; ctx.drawImage(c, 0, 0); ctx.restore(); T0(); };
+  if (put_) put_(o.zs ?? z + 2, pinta); else pinta(); }
+const REP_PIE_SK = {};
+function repPieLzSK(eter, rel) { const key = eter + '|' + rel; if (REP_PIE_SK[key]) return REP_PIE_SK[key]; const w = 132, h = 78, c = mk(w, h), g = c.getContext('2d');
+  const L = mk(100, 24), lg = L.getContext('2d'); if (typeof pxText === 'function') { lg.save(); lg.translate(100, 0); lg.scale(-1, 1); pxText(lg, 'DENEGADO', 2, 1, 2, '#fff'); lg.restore(); }
+  const ld = lg.getImageData(0, 0, 100, 24).data, letra = (x, y) => { const lx = x - 17, ly = y - 46; return lx >= 0 && ly >= 0 && lx < 100 && ly < 24 && ld[(ly * 100 + lx) * 4 + 3] > 0; };
+  const im = g.createImageData(w, h), d = im.data, set = (x, y, col) => { const k = (y * w + x) * 4; d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255; };
+  /* la bota de lado, la puntera a la derecha: la caña (x 8…58), el empeine que baja y la puntera redonda; la suela, debajo */
+  const techo = x => x < 46 ? 2 : x < 54 ? 2 + 28 * sm((x - 46) / 8) : x < 96 ? 30 + 15 * sm((x - 54) / 42) : 45 + 21 * (1 - Math.sqrt(Math.max(0, 1 - Math.pow((x - 96) / 30, 2))));
+  for (let x = 6; x < 128; x++) for (let y = 0; y < h; y++) { const yt = techo(x), x0 = 8 + (y > 50 ? 0 : 2 * Math.sin(y * .12)); if (y < yt || x < x0 || y > (x < 40 ? 76 : 72)) continue; if (x > 126) continue;
+      const suela = y >= 67, borde = y - yt < 1.5 || x - x0 < 1.5, cubre = eter >= 1 || (x - 6) / 122 + hsh(Math.floor(x / 3), Math.floor(y / 3)) * .16 + Math.sin(y * .3) * .03 > 1 - eter * 1.16;
+      let col;
+      if (!cubre) { col = suela ? [22, 20, 28] : borde ? [20, 18, 26] : y < 12 && x < 58 ? [118, 122, 138] : (x + y * 2) % 23 === 0 ? [58, 54, 68] : y - yt < 5 ? [62, 58, 74] : [46, 44, 54]; if (!suela && y > 12 && y < 15 && x < 58) col = [182, 186, 200]; }
+      else { col = suela ? [10, 6, 18] : borde ? [44, 30, 82] : y - yt < 4 ? [84, 52, 150] : [18, 12, 30];
+        if (!suela && !borde) { const br = Math.abs((x - 30) - (y - yt) * 1.4); if (y - yt > 4 && y - yt < 7 && x > 58 && x < 118) col = [120, 96, 210]; if (x > 14 && x < 18 && y > 8 && y < 42) col = [70, 46, 124]; if (x > 100 && x < 112 && y - yt > 8 && y - yt < 10) col = [178, 160, 255];
+          if (rel > 0 && letra(x, y)) { const arr = letra(x - 1, y - 1), ab = letra(x + 1, y + 1), q = rel; col = !arr ? [18 + 160 * q, 12 + 148 * q, 30 + 225 * q] : !ab ? [18 + 20 * q, 12 + 12 * q, 30 + 40 * q] : [18 + 66 * q, 12 + 40 * q, 30 + 120 * q]; }
+          else if (rel > 0 && letra(x - 1, y - 1)) col = [18 - 10 * rel, 12 - 7 * rel, 30 - 16 * rel]; } }
+      set(x, y, col); }
+  g.putImageData(im, 0, 0); return REP_PIE_SK[key] = c; }
+function pieEterSK(put_, t, o = {}) { const pinta = () => { const [cx, cy, s] = o.pantalla || [W / 2, H / 2, 6], c = repPieLzSK(Math.round(clamp(o.eter ?? 1) * 16) / 16, Math.round(clamp(o.relieve ?? 1) * 8) / 8), dir = o.dir === -1 ? -1 : 1;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = o.a ?? 1; ctx.translate(Math.round(cx), Math.round(cy)); ctx.scale(dir, 1);
+    ctx.fillStyle = 'rgba(8,10,20,.35)'; ctx.fillRect(Math.round(-62 * s), Math.round(34 * s), Math.round(126 * s), Math.round(4 * s));
+    ctx.drawImage(c, Math.round(-c.width / 2 * s), Math.round(-c.height / 2 * s), Math.round(c.width * s), Math.round(c.height * s));
+    if ((o.eter ?? 1) > 0) { /* el brillo morado que recorre el éter recién puesto */ const k = (t * .3) % 1; ctx.globalAlpha = (o.a ?? 1) * .6 * Math.sin(k * PI); ctx.fillStyle = '#b6a6ff'; ctx.fillRect(Math.round((-40 + k * 80) * s), Math.round((-2 + k * 22) * s), Math.round(5 * s), Math.round(s)); ctx.fillRect(Math.round((-38 + k * 80) * s), Math.round((-1 + k * 22) * s), Math.round(2 * s), Math.round(s)); }
+    ctx.restore(); T0(); };
+  if (put_) put_(o.zs ?? 0, pinta); else pinta(); }
 /* un monstruo en el mundo */
 const REP_EXTRA_SK = { brusca: ['papel', 'mira'], brann: [], ogro: ['cuchara'], escarchero: [], pim: ['sudor'] };
 function monstruoSK(put_, t, id, x, z, o = {}) {
@@ -1013,5 +1135,5 @@ if (typeof BOCADILLO_NOMBRES !== 'undefined') Object.assign(BOCADILLO_NOMBRES, {
 
 /* en la carga: los cuadros que más se usan, para que el primer cuadro de cada uno no cueste */
 LOAD_SERIE_SK.push(['Despertando a la Compañía Gris…', () => { if (typeof elencoCanvas !== 'function') return;
-  for (const id of Object.keys(REP_ANIM_SK)) for (const anim of Object.keys(REP_ANIM_SK[id])) for (let i = 0; i < REP_ANIM_SK[id][anim].length; i++) elencoCanvas(id, { anim, i });
+  for (const id of Object.keys(REP_ANIM_SK)) for (const anim of Object.keys(REP_ANIM_SK[id])) { if (typeof SKBAJ === 'undefined' && typeof REP_CAP4_SK !== 'undefined' && (REP_CAP4_SK[id] || []).includes(anim)) continue; for (let i = 0; i < REP_ANIM_SK[id][anim].length; i++) elencoCanvas(id, { anim, i }); }
   for (const anim of ['reposo', 'andar', 'correr', 'caida', 'arrastrarse']) for (let i = 0; i < SKI.ANIM.tres4[anim].length; i++) elencoCanvas('ski', { vista: 'tres4', anim, i, casco: 1 }); }]);

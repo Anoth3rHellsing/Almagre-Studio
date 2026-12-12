@@ -22,6 +22,9 @@
    · LOS INSTRUMENTOS: sonMarcoSK, sonTamborSK, sonTimbalSK, sonPlatoSK, sonRedobleSK, sonPizzSK, sonMetalesSK, sonTubaSK, sonCuerdasSK, sonCoroSK
      (VOCALES_SK), sonCampanaSK, sonSilbaSK, sonKanteleSK, sonZanfonaSK, sonChienSK, sonCuernoSK, sonCajitaSK
    · LOS DEL DESIERTO (capítulo 3): sonOudSK, sonDarbukaSK, sonCrotalosSK, sonPalmasSK, sonAcordeonSK y sonBallenaSK (el canto de ballena)
+   · LOS DEL MAR (capítulo 4, al final del archivo): sonArpaPedalSK, sonArpaGlisSK, sonVibrafonoSK, sonCelestaSK, sonTubaLigadaSK, sonClaveSK, sonCastanuelasSK,
+     sonMaquinaSK (la máquina de escribir: tecla, espacio, campanilla y retorno de carro) y sonTimbreMostradorSK · LA RECOLECTORA (de toda la serie):
+     TEMA_RECOLECTORA_SK, VERSION_SK.viscosa, sonBabosaSK y sonFrascosSK · VERSION_SK.arpa (el tema en arpa sola)
    · LAS FIRMAS DE LA SERIE
        TEMA_SK (A, B, I = la armonía íntima, Am = en menor: la caja de música)
        sonGrimrSK(at, v, dur) · sonGrimrTodoSK(E, at, peso)    el acorde de Grímr medio segundo antes de cada línea suya (peso(d) → v o null)
@@ -400,3 +403,100 @@ function sonMezclaSK(t, n, X, C) { const M = MUS_SK; if (!M.M) return null; cons
 function sonParonesSK(at, parones, g = .14) { for (const [t, d] of parones || []) if (d >= .08) at(Math.max(0, t - g), a => { const P = MUS_SK.paron; if (!P) return; P.gain.cancelScheduledValues(a); P.gain.setTargetAtTime(0, a, .012); P.gain.setTargetAtTime(1, a + g + d, .06); }); }
 /* un pulso 0…1 que salta en cada golpe de la lista ([t] o [[t, peso]]) y se apaga con tau */
 function golpeSK(t, lista, tau = .22) { let m = 0; for (const x of lista) { const a = Array.isArray(x) ? x[0] : x, w = Array.isArray(x) ? x[1] : 1; if (a > t) continue; const y = w * Math.exp(-(t - a) / tau); if (y > m) m = y; } return m; }
+/* ===================================================================== LOS INSTRUMENTOS DEL MAR (capítulo 4; para toda la serie) =====================================================================
+   sonArpaPedalSK(n, at, dur, v, o)      el arpa de concierto (la del capítulo 2, sonArpaSK, es la del bosque y vive allí): triángulo con parciales un pelo altos por un
+                                         paso bajo que se cierra, el pellizco del dedo y la caja; cae en dos tiempos (el golpe y la cola). o.apagada (étouffé), o.armonico
+                                         (el armónico: suena una octava arriba, casi un seno), o.cents, o.dest
+   sonArpaGlisSK(n0, n1, at, dur, v, o)  un glissando de arpa de n0 a n1 por las notas de o.escala (clases de nota 0…11; si no, re mixolidio); o.curva, o.dur, o.dest
+   sonVibrafonoSK(n, at, dur, v, o)      el vibráfono: el parcial de la lámina (×4) y el de la baqueta (×10), una gemela que bate y el motor (o.motor Hz; 0 = parado);
+                                         o.seco (con el pedal quitado: corto), o.cents, o.dest
+   sonCelestaSK(n, at, v, o)             la celesta: una campanita de fieltro (seno con su octava y su duodécima, la gemela y el macillo); o.dur, o.cents, o.dest
+   sonTubaLigadaSK(n, at, dur, v, o)     la tuba que canta ligado: llega a la nota resbalando desde o.desde (otra nota; si no, desde un pelo abajo) en o.porta s, con
+                                         vibrato tardío; o.cae (semitonos que se cae al final), o.atk, o.vib, o.dest
+   sonClaveSK(n, at, dur, v, o)          el clave (el del capítulo 2, sonClavecinSK, es el de Pliego y vive allí): dos registros (8' de sierra y de pulso estrecho, y 4'),
+                                         la púa, el brillo nasal y el martinete que cae al soltar; o.laud (el registro de laúd: apagado), o.cents, o.dest
+   sonCastanuelasSK(at, v, golpe, o)     las castañuelas: 'ta' (la mano derecha), 'pi' (la izquierda, más aguda) y 'ria' (el redoble de cuatro dedos); o.lento 0…1 las pasa
+                                         a cámara lenta (más graves, más largas y con el aire que llega antes); o.pan, o.dest
+   sonMaquinaSK(at, v, tipo, o)          LA MÁQUINA DE ESCRIBIR como percusión: 'tecla' (el tipo contra el rodillo y el rebote), 'espacio' (la barra), 'campanilla' (el
+                                         margen: ¡tin!) y 'carro' (el retorno: la carraca que sube y el tope; o.dur = cuánto tarda, el tope cae en at + o.dur); o.s
+                                         (semilla), o.pan, o.dest
+   sonTimbreMostradorSK(at, v, o)        el timbre de mostrador (¡tin!): el émbolo y la campana, afinada en o.n (nota MIDI; re7 si no); o.apagado (una mano encima),
+                                         o.dur, o.pan, o.dest
+   LA RECOLECTORA (aparece en cualquier mundo: su música es de la serie)
+     TEMA_RECOLECTORA_SK (A y B)         su vals, lento y viscoso, educadísimo: re menor con el mi♭ napolitano (re y mi♭ son las dos notas del éter). 3/4 escrito en
+                                         corcheas (6 por compás), como todo: | re5·4 fa5·2 | la5·6 | si♭5·2 la5·2 sol5·2 | mi5·4 do#5·2 | re5·4 fa5·2 | si♭5·4 la5·2 |
+                                         sol5·2 mi♭5·2 do#5·2 | re5·6 | sobre Dm | Dm | E♭ | A7 | Dm | Gm | E♭,A7 | Dm. B baja por semitonos (fa mi mi♭ re).
+     VERSION_SK.viscosa                  la tuba ligada (cada bajo resbala desde el anterior) y la celesta, que llega siempre un pelo tarde. o.nivel(b) → 0 (ese compás
+                                         calla), 1 (solo la tuba) o 2 (todo); o.cuerdas (un colchón grave). La melodía, con o.mel(b), como siempre.
+     sonBabosaSK(at, dur, v, o)          se desliza: el roce húmedo que ondula (o.onda Hz), lo pegajoso y el brillo del rastro; o.acerca, o.aleja, o.s, o.dest
+     sonFrascosSK(at, v, n, s, dest)     los frascos que le tintinean dentro: n toques de cristal grueso, apagados por la gelatina, con un hilo del brillo del éter
+   VERSION_SK.arpa                       EL TEMA DE SKI EN ARPA SOLA (o cualquier tema): el bajo, dos notas de arpegio y la melodía una octava arriba; o.sinArp,
+                                         o.armonicos(b) (la melodía de ese compás, en armónicos) */
+function sonArpaPedalSK(n, at, dur = 2.6, v = 1, o = {}) { const ac = AU.ac, f = NT(n) * (o.armonico ? 2 : 1) * Math.pow(2, (o.cents ?? 0) / 1200), d = Math.max(.25, o.apagada ? Math.min(dur, .32) : dur), lp = ac.createBiquadFilter(), g = ac.createGain(), dd = sonDestSK(o.dest), pk = .036 * v * (o.armonico ? .8 : 1), fin = at + d + .08;
+  lp.type = 'lowpass'; lp.Q.value = .8; lp.frequency.setValueAtTime(Math.min(9500, f * (o.armonico ? 4 : 11)), at); lp.frequency.exponentialRampToValueAtTime(Math.max(380, f * 1.8), at + Math.min(d * .4, 1.1));
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(pk, at + .004); g.gain.exponentialRampToValueAtTime(pk * .42, at + Math.min(.14, d * .3)); g.gain.exponentialRampToValueAtTime(.0003, at + d); lp.connect(g); g.connect(dd);
+  for (const [tp, m, a, dt] of o.armonico ? [['sine', 1, 1, 0], ['sine', 2, .12, 2]] : [['triangle', 1, 1, -2], ['sine', 2, .42, 1], ['sine', 3.004, .2, 0], ['sine', 4.01, .09, 3], ['sawtooth', 1, .1, 3]]) { const os = ac.createOscillator(), og = ac.createGain(); os.type = tp; os.frequency.value = f * m; os.detune.value = dt; og.gain.value = a; os.connect(og); og.connect(lp); os.start(at); os.stop(fin); }
+  noiseHit(at, .012, { type: 'bandpass', f: Math.min(5500, f * 3.5), q: 1.8, vol: .009 * v, dest: dd }); tone(Math.min(220, f * .5), at, .09, .01 * v, 'sine', 110, dd, .003); }
+function sonArpaGlisSK(n0, n1, at, dur = .9, v = 1, o = {}) { const esc = o.escala || [2, 4, 6, 7, 9, 11, 0], up = n1 >= n0, N = []; for (let n = n0; up ? n <= n1 : n >= n1; n += up ? 1 : -1) if (esc.includes(((n % 12) + 12) % 12)) N.push(n);
+  N.forEach((n, i) => { const u = N.length > 1 ? i / (N.length - 1) : 0; sonArpaPedalSK(n, at + dur * Math.pow(u, o.curva ?? .85), o.dur ?? 1.8, v * (.55 + .45 * u), { dest: o.dest }); }); }
+function sonVibrafonoSK(n, at, dur = 2.4, v = 1, o = {}) { const ac = AU.ac, f = NT(n) * Math.pow(2, (o.cents ?? 0) / 1200), d = Math.max(.12, o.seco ? Math.min(dur, .3) : dur), dd = sonDestSK(o.dest), g = ac.createGain(), am = ac.createGain(), pk = .042 * v, fin = at + d + .1, mot = o.motor ?? 4.6;
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(pk, at + .003); g.gain.exponentialRampToValueAtTime(pk * .55, at + Math.min(.09, d * .4)); g.gain.exponentialRampToValueAtTime(.0003, at + d); g.connect(am); am.connect(dd);
+  if (mot && !o.seco) { const l = ac.createOscillator(), lg = ac.createGain(); am.gain.value = .72; l.frequency.value = mot; lg.gain.value = .28; l.connect(lg); lg.connect(am.gain); l.start(at); l.stop(fin); }
+  for (const [m, a, k] of [[1, 1, 1], [1.0016, .3, .8], [4, .2, .3], [10.02, .05, .05]]) { const os = ac.createOscillator(), og = ac.createGain(); os.frequency.value = Math.min(f * m, 20000); og.gain.setValueAtTime(a, at); og.gain.exponentialRampToValueAtTime(a * .02 + 1e-4, at + Math.max(.03, d * k)); os.connect(og); og.connect(g); os.start(at); os.stop(fin); }
+  noiseHit(at, .014, { type: 'lowpass', f: Math.min(4000, f * 3), vol: .012 * v, dest: dd }); }
+function sonCelestaSK(n, at, v = 1, o = {}) { const f = NT(n) * Math.pow(2, (o.cents ?? 0) / 1200), d = sonDestSK(o.dest), du = o.dur ?? 1.3;
+  tone(f, at, du, .034 * v, 'sine', f * .9995, d, .002); tone(f * 1.002, at, du * .8, .012 * v, 'sine', null, d, .002); tone(f * 2, at, du * .45, .011 * v, 'sine', null, d, .002); tone(Math.min(f * 3.01, 20000), at, du * .2, .004 * v, 'sine', null, d, .002); tone(Math.min(f * 5.4, 20000), at, .06, .004 * v, 'sine', null, d, .001);
+  noiseHit(at, .008, { type: 'bandpass', f: Math.min(5000, f * 2.5), q: 1.5, vol: .007 * v, dest: d }); tone(Math.max(180, f * .25), at, .05, .008 * v, 'triangle', null, d, .002); }
+function sonTubaLigadaSK(n, at, dur, v = 1, o = {}) { const ac = AU.ac, f = NT(n), f0 = o.desde != null ? NT(o.desde) : f * .94, d = Math.max(.15, dur), po = Math.min(o.porta ?? .22, d * .6), lp = ac.createBiquadFilter(), g = ac.createGain(), dd = sonDestSK(o.dest), pk = .05 * v, atk = Math.min(o.atk ?? .07, d * .4), fin = at + d + .3;
+  lp.type = 'lowpass'; lp.Q.value = 1; lp.frequency.setValueAtTime(200, at); lp.frequency.linearRampToValueAtTime(Math.min(700, f * 6), at + atk + .05); lp.frequency.linearRampToValueAtTime(Math.min(480, f * 4), at + d);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(pk, at + atk); g.gain.setValueAtTime(pk * .85, at + d * .75); g.gain.linearRampToValueAtTime(0, at + d + .12); lp.connect(g); g.connect(dd);
+  const vib = ac.createOscillator(), vg = ac.createGain(); vib.frequency.value = 4.4; vg.gain.setValueAtTime(0, at); vg.gain.linearRampToValueAtTime(o.vib ?? 7, at + d); vib.connect(vg); vib.start(at); vib.stop(fin);
+  for (const [tp, k] of [['sawtooth', 1], ['square', .45], ['sine', .6]]) { const os = ac.createOscillator(), og = ac.createGain(); os.type = tp; os.frequency.setValueAtTime(f0, at); os.frequency.exponentialRampToValueAtTime(f, at + po);
+    if (o.cae) { os.frequency.setValueAtTime(f, at + d * .6); os.frequency.exponentialRampToValueAtTime(f * Math.pow(2, o.cae / 12), at + d + .1); } vg.connect(os.detune); og.gain.value = k; os.connect(og); og.connect(tp === 'sine' ? g : lp); os.start(at); os.stop(fin); } }
+function sonClaveSK(n, at, dur = .5, v = 1, o = {}) { const ac = AU.ac, f = NT(n) * Math.pow(2, (o.cents ?? 0) / 1200), d = Math.max(.1, o.laud ? Math.min(dur, .16) : dur), hp = ac.createBiquadFilter(), pf = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), g = ac.createGain(), dd = sonDestSK(o.dest), pk = .016 * v, cola = Math.min(d, o.laud ? .12 : 1.1);
+  hp.type = 'highpass'; hp.frequency.value = 150; pf.type = 'peaking'; pf.frequency.value = 2400; pf.Q.value = 1.2; pf.gain.value = 5; lp.type = 'lowpass'; lp.Q.value = 1; lp.frequency.setValueAtTime(Math.min(10500, f * 16), at); lp.frequency.exponentialRampToValueAtTime(Math.max(900, f * 3.5), at + Math.min(.5, d));
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(pk, at + .002); g.gain.exponentialRampToValueAtTime(pk * .5, at + Math.min(.06, cola * .4)); g.gain.exponentialRampToValueAtTime(pk * .06, at + cola); g.gain.setValueAtTime(pk * .06, at + d + .001); g.gain.linearRampToValueAtTime(0, at + d + .04);
+  hp.connect(pf); pf.connect(lp); lp.connect(g); g.connect(dd);
+  for (const [m, a, dt, tp] of [[1, 1, -4, 'sawtooth'], [1, .6, 5, 'pulse12'], [2, .5, 2, 'sawtooth']]) { const os = ac.createOscillator(), og = ac.createGain(); oscW(os, tp); os.frequency.value = f * m; os.detune.value = dt; og.gain.value = a; os.connect(og); og.connect(hp); os.start(at); os.stop(at + d + .1); }
+  noiseHit(at, .005, { type: 'highpass', f: 4000, vol: .014 * v, dest: dd }); if (!o.laud && d > .2) noiseHit(at + d, .012, { type: 'bandpass', f: 1500, q: 2, vol: .004 * v, dest: dd }); }
+function sonCastanuelasSK(at, v = 1, golpe = 'ta', o = {}) { const L = clamp(o.lento ?? 0), D = o.pan ? sonPanSK(sonDestSK(o.dest), o.pan) : sonDestSK(o.dest), kf = 1 - .5 * L, kd = 1 + 5 * L;
+  if (golpe === 'ria') { for (let j = 0; j < 4; j++) sonCastanuelasSK(at + j * .045 * kd, v * (.45 + .14 * j), j === 3 ? 'ta' : 'pi', { lento: L, dest: D }); return; }
+  const f = (golpe === 'pi' ? 2350 : 1750) * kf, k = golpe === 'pi' ? .7 : 1;
+  if (L > .05) noiseHit(Math.max(0, at - .09 * kd), .09 * kd, { type: 'bandpass', f: f * .8, f2: f, q: 2, vol: .02 * v * k * L, atk: .085 * kd, dest: D });
+  noiseHit(at, .02 * kd, { type: 'bandpass', f: f * 1.3, q: 2.2, vol: .13 * v * k, dest: D }); tone(f, at, .035 * kd, .04 * v * k, 'triangle', f * .82, D, .001); tone(f * 1.52, at, .02 * kd, .014 * v * k, 'sine', null, D, .001); tone(f * .5, at, .05 * kd, .02 * v * k, 'sine', f * .42, D, .002); }
+function sonMaquinaSK(at, v = 1, tipo = 'tecla', o = {}) { const d = o.pan ? sonPanSK(sonDestSK(o.dest), o.pan) : sonDestSK(o.dest), h = hsh(o.s ?? 0, 517), k = 1 + .12 * (h - .5);
+  if (tipo === 'campanilla') { const f = 2093 * (o.k ?? 1); [[1, 1, 1.1], [2.76, .35, .5], [5.4, .12, .2]].forEach(([m, a, du]) => tone(Math.min(f * m, 20000), at, du, .03 * v * a, 'sine', Math.min(f * m, 20000) * .9992, d, .001)); tone(f * 1.004, at, .8, .01 * v, 'sine', null, d, .001); noiseHit(at, .008, { type: 'bandpass', f: 3000, q: 3, vol: .03 * v, dest: d }); return; }
+  if (tipo === 'carro') { const du = o.dur ?? .34, nn = 13; noiseHit(at, du, { type: 'bandpass', f: 1300, f2: 3600, q: 1.4, vol: .05 * v, atk: du * .7, dest: d });
+    for (let j = 0; j < nn; j++) { const u = j / nn; noiseHit(at + du * Math.pow(u, .8), .012, { type: 'bandpass', f: 2200 + 1600 * u, q: 4, vol: .05 * v * (.5 + .5 * u), dest: d }); }
+    noiseHit(at + du, .05, { type: 'bandpass', f: 900, q: 1.2, vol: .16 * v, dest: d }); tone(170, at + du, .1, .09 * v, 'triangle', 110, d, .001); tone(2600, at + du + .01, .05, .008 * v, 'square', null, d, .001); return; }
+  if (tipo === 'espacio') { noiseHit(at, .03, { type: 'bandpass', f: 750 * k, q: 1.5, vol: .11 * v, dest: d }); tone(210 * k, at, .06, .05 * v, 'triangle', 150, d, .001); return; }
+  noiseHit(at, .006, { type: 'highpass', f: 4200, vol: .07 * v, dest: d }); noiseHit(at, .022, { type: 'bandpass', f: 1900 * k, q: 2.4, vol: .12 * v, dest: d }); tone(340 * k, at, .045, .05 * v, 'triangle', 210 * k, d, .001); tone(1250 * k, at, .02, .012 * v, 'square', null, d, .001);
+  noiseHit(at + .034 + .01 * h, .012, { type: 'bandpass', f: 2900 * k, q: 3, vol: .035 * v, dest: d }); }
+function sonTimbreMostradorSK(at, v = 1, o = {}) { const d = o.pan ? sonPanSK(sonDestSK(o.dest), o.pan) : sonDestSK(o.dest), f = NT(o.n ?? 98), du = o.apagado ? .22 : (o.dur ?? 1.7);
+  noiseHit(at, .012, { type: 'bandpass', f: 1100, q: 2, vol: .07 * v, dest: d }); tone(300, at, .03, .03 * v, 'triangle', 200, d, .001);
+  [[1, 1, 1], [2.41, .45, .55], [3.93, .22, .3], [5.6, .1, .15]].forEach(([m, a, x]) => { const ff = Math.min(f * m, 20000); tone(ff, at + .004, du * x, .03 * v * a, 'sine', ff * .9994, d, .001); tone(ff * 1.0035, at + .004, du * x * .8, .014 * v * a, 'sine', null, d, .001); });
+  if (o.apagado) noiseHit(at + du, .03, { type: 'lowpass', f: 500, vol: .02 * v, brown: true, dest: d }); }
+/* ---------- LA RECOLECTORA ---------- */
+const TEMA_RECOLECTORA_SK = {
+  A: sonParteSK('d5:4 f5:2 | a5:6 | bb5:2 a5:2 g5:2 | e5:4 c#5:2 | d5:4 f5:2 | bb5:4 a5:2 | g5:2 eb5:2 c#5:2 | d5:6', 'Dm | Dm | Eb | A7 | Dm | Gm | Eb,A7 | Dm'),
+  B: sonParteSK('f5:4 e5:2 | eb5:4 d5:2 | c#5:2 d5:2 e5:2 | a4:6 | f5:4 e5:2 | eb5:2 d5:2 bb4:2 | a4:2 c#5:2 e5:2 | d5:6', 'Dm | Eb | A7 | A7 | Dm | Eb | A7 | Dm') };
+function sonBabosaSK(at, dur, v = 1, o = {}) { const ac = AU.ac, d = o.dest || sonBusSK('sfxSala'), D = Math.max(.5, dur), s = ac.createBufferSource(), bp = ac.createBiquadFilter(), am = ac.createGain(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), lf = ac.createGain(), fin = at + D + .1, v0 = o.acerca ? .25 : 1, v1 = o.aleja ? .15 : 1;
+  s.buffer = AU.brown; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = 380; bp.Q.value = 1.1; l.frequency.value = o.onda ?? 1.1; lg.gain.value = .42; am.gain.value = .58; l.connect(lg); lg.connect(am.gain); lf.gain.value = 130; l.connect(lf); lf.connect(bp.frequency);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.3 * v * v0, at + Math.min(.4, D * .3)); g.gain.linearRampToValueAtTime(.3 * v * v1, at + D * .8); g.gain.linearRampToValueAtTime(0, at + D); s.connect(bp); bp.connect(am); am.connect(g); g.connect(d); s.start(at, 1.3); l.start(at); s.stop(fin); l.stop(fin);
+  const n = Math.round(D * 3.2); for (let k = 0; k < n; k++) { const h = hsh(k + (o.s ?? 0) * 7, 941), u = (k + h) / n, a = at + u * D, f = 130 + 160 * hsh(k, 943), w = v0 + (v1 - v0) * u; tone(f, a, .1 + .08 * h, .05 * v * w, 'sine', f * .55, d, .012); if (h > .6) noiseHit(a + .05, .03, { type: 'bandpass', f: 900 + 500 * h, q: 3, vol: .018 * v * w, dest: d }); }
+  sonRuidoSK(at, D, { type: 'highpass', f: 6200, vol: .004 * v * v0, vol2: .004 * v * v1, atk: D * .3, rel: D * .3, dest: d }); }
+function sonFrascosSK(at, v = 1, n = 3, s = 0, dest) { const d = dest || sonBusSK('sfxSala'); let a = at;
+  for (let k = 0; k < n; k++) { const h = hsh(k + s * 13, 951), kf = 1 + .16 * (h - .5), dd = sonPanSK(d, (hsh(k, s + 953) - .5) * .9), w = v * (1 - .12 * k);
+    [[1480, 1, .5], [2210, .55, .35], [3460, .25, .2]].forEach(([f, x, du]) => tone(f * kf, a, du, .02 * w * x, 'sine', f * kf * .997, dd, .003)); noiseHit(a, .012, { type: 'bandpass', f: 1800, q: 2, vol: .012 * w, dest: dd });
+    tone(NT([87, 93, 98][(k + s) % 3]), a + .03, .9, .0045 * w, 'sine', null, dd, .08); a += .11 + .2 * hsh(k, s + 955); } }
+Object.assign(VERSION_SK, {
+  viscosa: { bus: 'sala', paso(s, A, t, v, I, put) { const o = I.o, e8 = I.e8, niv = o.nivel ? o.nivel(I.b) : 2; if (!niv) { if (s === 0) o._r = null; return; }
+      if (s === 0 || (s === 4 && I.split)) { const desde = o._r ?? A.r - 1, du = s ? e8 * 1.7 : e8 * (I.split ? 3.6 : 4.4); o._r = A.r; put(t, a => sonTubaLigadaSK(A.r, a, du, (niv > 1 ? .9 : .6) * v, { desde, porta: Math.min(.32, e8 * .9) })); }
+      if (niv > 1 && (s === 2 || (s === 4 && !I.split))) put(t + .035, a => A.n.forEach((n, i) => sonCelestaSK(n + 12, a + i * .022, (s === 2 ? .42 : .34) * v, { dur: .9 })));
+      if (niv > 1 && s === 0 && o.cuerdas) put(t, a => sonCuerdasSK([A.r + 12, A.r + 19], a, 6 * e8, .4 * v * o.cuerdas, { atk: .6, rel: .7, f: 700 })); },
+    mel(n, a, d, v) { const t = a + .045; sonCelestaSK(n + 12, t, .95 * v, { dur: Math.max(1.1, d + .5) }); sonCelestaSK(n, t + .012, .4 * v, { dur: Math.max(.9, d + .3) }); } },
+  arpa: { bus: 'sala', paso(s, A, t, v, I, put) { const e8 = I.e8;
+      if (s === 0 || (s === 3 && I.split)) put(t, a => { sonArpaPedalSK(A.r + 12, a, e8 * 7, .8 * v); if (s === 0) sonArpaPedalSK(A.r, a + .012, e8 * 7, .35 * v); });
+      if (I.o.sinArp) return;
+      if (s === 2) put(t, a => sonArpaPedalSK(A.n[1], a, e8 * 5, .5 * v)); if (s === 4) put(t, a => sonArpaPedalSK(A.n[2], a, e8 * 4, .45 * v)); if (s === 5 && !I.split) put(t, a => sonArpaPedalSK(A.n[0] + 12, a, e8 * 4, .36 * v)); },
+    mel(n, a, d, v, I) { const arm = !!(I.o.armonicos && I.o.armonicos(I.b)); sonArpaPedalSK(arm ? n : n + 12, a, Math.max(1.8, d + 1.2), .95 * v, { armonico: arm }); } } });
