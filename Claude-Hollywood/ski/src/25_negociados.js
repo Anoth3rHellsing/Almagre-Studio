@@ -816,7 +816,7 @@ function negSelloPintaSK() {
   const caras = [placa('DENEGADO', [[90, 14, 20], [140, 26, 30], [186, 46, 44], [220, 84, 70]]), goma('APROBADO'), placa('APROBADO', T), goma('DENEGADO')].map(c => decTexSK(c, 2));
   /* el acta (2 cm por píxel): un impreso con sus casillas; y la misma con cada palabra estampada en azul, enorme y un poco torcida */
   const acta = marca => decLienzoSK(230, 130, g => { g.imageSmoothingEnabled = false; const Pp = P.papel; g.fillStyle = cssc(Pp[5]); g.fillRect(0, 0, 230, 130); g.fillStyle = cssc(Pp[3]); g.fillRect(0, 128, 230, 2); g.fillRect(228, 0, 2, 130);
-    g.fillStyle = cssc(T[1]); g.fillRect(8, 6, 214, 2); negTextoSK(g, 'IMPRESO 31-B · DEVOLUCIÓN DE LOTE', 115, 9, 1, cssc(T[1])); g.fillRect(8, 21, 214, 1);
+    g.fillStyle = cssc(T[1]); g.fillRect(8, 6, 214, 2); negTextoSK(g, 'ACTA · JUICIO POR ESGRIMA · LOTE 31', 115, 9, 1, cssc(T[1])); g.fillRect(8, 21, 214, 1);
     for (let i = 0; i < 9; i++) { g.fillStyle = cssc(mixc(Pp[5], T[1], .5)); g.fillRect(12, 30 + i * 10, 150 - hsh(i, 5) * 60, 1); g.strokeStyle = cssc(T[1]); g.lineWidth = 1; g.strokeRect(190.5, 26.5 + i * 10, 6, 6); } g.fillStyle = 'rgb(190,60,56)'; g.fillRect(12, 118, 60, 1);
     if (marca) { const c2 = decLienzoSK(230, 60, g2 => { negTextoSK(g2, marca, 115, 8, 4, cssc(T[2])); g2.strokeStyle = cssc(T[2]); g2.lineWidth = 3; g2.strokeRect(12.5, 6.5, 205, 47); g2.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 260; i++) g2.fillRect(Math.floor(hsh(i, 11) * 230), Math.floor(hsh(i, 12) * 60), 2, 1 + (i % 2)); });
       g.save(); g.translate(115, 70); g.rotate(-.07); g.globalAlpha = .92; g.drawImage(c2, -115, -30); g.restore(); } });
