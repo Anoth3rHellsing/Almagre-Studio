@@ -1,0 +1,61 @@
+LO QUE EL MÚSICO (agente C, src/65_musica.js) ESPERA DE LOS DIRECTORES · tiempos publicados
+
+El músico lee TODA función global <prefijo>TiemposSK() (ateTiemposSK, basTiemposSK, dueTiemposSK, selTiemposSK, queTiemposSK), con guarda.
+FORMA OBLIGATORIA: devuelve un objeto con una clave por escena: { SKMAR: { clave: …, … }, SKBAJ: { … } }. Un objeto plano sin la clave de escena NO se lee.
+Formas de cada clave: nu = un segundo (tiempo de película) · par = [a, b…] · li = lista de segundos · cam = objeto.
+OJO con las listas: [] significa «no suena». Si una clave no está lista, NO la publiques (el músico usa entonces su reserva, que va entre paréntesis, relativa a la marca
+del mismo nombre salvo que se diga otra). Publica solo lo que tu imagen fija de verdad: el instante exacto en que se ve el golpe.
+Claves que no estén en esta lista no suenan: si tu escena tiene un golpe que no encaja en ninguna, dilo en el informe (clave propuesta, instante y qué es).
+
+SKMAR (D1)
+ chof nu (chof): SKI toca el agua; desde aquí entra el filtro · chofs li (chof+.25, +.5): Brusca y Pliego · mofletes nu (+.3)
+ brusca li (brusca+.4, +.9, +1.4): burbujas de su nariz · pliego par (pliego+.2, +2.2): [empieza a caer a plomo, toca fondo]
+ fondo li (fondo+.3, +.9, +1.5): cada uno que se posa · pop nu (pop+.05): abre el filtro · respira nu (+.2)
+ mira li (mira+.5, +1.5, +2.5): las tres miradas · cangrejito nu (+.6) · pif li (encoge+.5): la burbuja encoge un punto
+SKBAJ (D1)
+ numero nu (+.9): sale el papel · marcador nu (+.5): pasa al 18; la música se para aquí · suspiro nu (+.9): el de toda la cola · pif li ([])
+SKBAS (D2)
+ brusca nu (+.6) y pliego nu (+.5): cada uno pisa el plato · sube nu (+1.2): SKI pisa el plato
+ aguja par (aguja+.2, +1.2, +2.1): [empieza a subir, tiembla, salta] · campana par (campana+.1, eter−.5): [empieza la alarma, calla] · giran nu (+.5)
+ tasacion par (tasacion+.3, +1.9, +2.4): [empieza a teclear, retorno de carro, enseña el papel] · etiqueta nu (+1.4): se la cuelga · pif li (calla+1.4)
+SKREC (D2)
+ entra par (entra, chistera−.2): [aparece deslizándose, se para] · chistera nu (+.5) · tarjeta nu (+1.0): la tarjeta en la mano
+ examina par (examina+.2, oncemil−.3) · tarro par (tarro+.4, +2.0): [lo saca, lo posa] · inclina nu (+.4)
+ frascos li ([]): tintineos sueltos · seva par (seva+.2, END−.3) · pif li ([])
+ Música: la tuba de su tema entra sola en SKREC.sombra, dos compases antes del resto. Compases en SON_SK.SKREC.vals {t0, compas, n} por si quieres cortar a compás.
+SKVEN (D3)
+ sello3 nu (v3+2.2) · timbre li (bien+.1) · marcador nu (+.5) y suspiro nu (marcador+1.1) · hincha li (hincha1+.3, hincha2+.4) · atasca nu (hincha2+1.7): ya no cabe
+ sellos8 li (331,78 · 332,62 · 333,46 · 334,30): los cuatro golpes de doña Octavia. MEJOR: lee SON_SK.SKVEN.sellos8 (dentro de la función de escena, con
+ typeof SON_SK !== 'undefined') y haz caer los sellos ahí, en vez de publicar otros tiempos: caen en el 1 de cuatro compases.
+ come par (come+.2, traga−.2) y traga nu (traga+1.2) · numero nu (otro+1.0) · pif li (balda+1.4)
+ puerta par (puerta+.3, +1.2, +2.6): [se abre, asoma la espada, entra don Estoque]
+ Música: vals de máquinas de escribir en 9 tramos que aceleran (galope) y se para en seco en SKVEN.letra. SON_SK.SKVEN.tramos, .compases, .galope para cortar a compás.
+SKDUE (D3)
+ saludo nu (+.8) · estocada1 par (+.3, +2.3) · tajo par (tajo+.3, +2.6): [arranca, lo para] · desarma par (+.4, +2.2): [el giro, no suelta]
+ rampa par (+.3, +2.0, +3.6): [arranca, choca con Ganga, deja de resbalar] · clava nu (+.5)
+ combo cam {tajo: combo+.8, parada: +2.0, estocada: +3.2} · tic nu (+.2) · deshincha par (silencio+.5, +2.1) · desclava nu (+.9)
+ sirena par (sirena, +2.4) y levantan nu (sirena+1.0) · sevan par (sevan, cafe−.3) · pif li (vacia+.8)
+ parones [[t, d]…] ([]): hit-stops; la música calla en los de d ≥ 0,08
+ Música: desde SKDUE.estocada1 el tema de SKI a 1,85 s el compás (cámara lenta), 12 compases; el remate acelera; hueco, «tic» solo, y el tema a tempo normal 0,28 s después,
+ que se corta en SKDUE.silencio. SON_SK.SKDUE.tema, .remate, .golpes.
+SKSEL (D4)
+ ronca li (cada 3,1 s desde octavia+.4, saltándose las líneas) · pasos li (cada .55 s de puntillas+.3 a acta−.2) · acta nu (+.5) y cuadra li (acta+1.2, +1.7, +2.2)
+ muerde nu (+.5) y tira par (muerde+.8, plom−.1) · plom nu (+.25) · levanta par (+.2, +2.4): al final se ve DENEGADO · eter cam {t0: eter, dur: 2.4} · alisa nu (+.4)
+ pif li (sinaire−.25, pompa+.4) · rueda par (+.2, +3.0) y clacs li (6 dientes repartidos) · copia nu (+.6) y tira2 par (tira+.2, plom2−.1) · plom2 nu (+.25)
+ aprobado nu (+.9): se ve APROBADO, entra la fanfarria · ojo par (+.3, +.9, +1.4, +1.9): [abre, mirada 1, 2, 3] · duerme nu (+.5)
+ SON_SK.SKSEL.golpes y .clacs por si quieres leerlos.
+SKPER (D4)
+ campanadas li (4, cada .95 s desde doce+.1) · planta nu (+.4) · sella nu (sella+1.7), descuelga nu (sella+2.6), martillo nu (sella+2.95) · golpes li ([]): más martillazos
+ tasas li (tasas+1.0, +2.2, +3.4, +4.7) · desliza par (+.2, +2.2): la tarjeta · burbuja nu (+.05): el ¡POP! grande · respira nu (burbuja+1.5)
+ lapiz par (+.3, +.9, +1.5, +3.2): [tacha desde, hasta, escribe desde, hasta] · chistera nu (+.8) · rastro par (rastro+.1, END−.2)
+ Música: el vals de la Recolectora vuelve desde SKPER.desliza. SON_SK.SKPER.vals.
+SKQUE (D5)
+ ronca li (cada 5,4 s desde borde+1.2): el ronquido de la farola (ojo: el ciclo del dibujo es bajRonquidoSK, per 3,8 s: publica los instantes reales en que inhala)
+ masca li (cada .8 s de borde+.6 a ofendida−.3) · dobla nu (silencio+2.8) y guarda nu (silencio+4.0)
+ Música: el tema en arpa sola; se queda sin resolver antes del silencio; el «sol mi re» final llega en SKQUE.ondea.
+SKSAL (D5)
+ brilla par (brilla, cae) · cierra nu (+.25) y traga nu (cierra+.7) · cae par (cae, almacen): [empiezan a caer, ya se ve el almacén] · frasco nu (almacen+1.2)
+ aterriza li (aterriza, +.25, +.5): SKI, Brusca, Pliego · paso nu (paso+1.2)
+ En el almacén no hay música: un rumor grave, el acorde de Grímr (SKSAL.nocontesta + 0,3; es SON_SK.SKSAL.grimr) y un paso en el polvo. Después, nada.
+SKFIN (D5)
+ losa nu (piedra)

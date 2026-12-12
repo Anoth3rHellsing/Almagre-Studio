@@ -21,8 +21,9 @@
    · LA INFRAESTRUCTURA: filmAudioInitSK (sonMasterSK + lechos: mar, corriente, hondo, sala y el gentío de peces + el eco de piscina),
      filmBedsSK (sonMezclaSK con MEZCLA4_SK) y filmEventsSK. LA INTRO (SKINT): sonCabeceraSK con INT_OPC_SK.
    · LO QUE PUBLICA: SON_SK (los tiempos por escena: SON_SK.SKMAR.pop, SON_SK.SKSEL.plom…; los compases de cada música: SON_SK.SKVEN.compases, SON_SK.SKREC.vals,
-     SON_SK.SKDUE.tema; y golpes para golpeSK: SON_SK.SKDUE.golpes, SON_SK.SKSEL.golpes). LO QUE LEE: aduTiemposSK() (D1, 50_aduana.js) y selTiemposSK() (D2,
-     60_sello.js), con guarda, en la forma {SKMAR: {clave: segundo, …}, SKBAJ: {…}, …}; lo que falte sale de las marcas de 07_dialogos.js. Las claves, su forma
+     SON_SK.SKDUE.tema; y golpes para golpeSK: SON_SK.SKDUE.golpes, SON_SK.SKSEL.golpes). LO QUE LEE: lo que publiquen las escenas en sus
+     <prefijo>TiemposSK() (ateTiemposSK, queTiemposSK…: todas, con guarda), en la forma {SKMAR: {clave: segundo, …}, SKBAJ: {…}, …}; lo que falte sale de las
+     marcas de 07_dialogos.js. Las claves, su forma
      y su reserva están en m4TiemposSK (nu = un instante; par = [desde, hasta…]; li = una lista de instantes, y [] = «no suena»).
    NADA DE ESTO SE HA ESCUCHADO: está medido (LUFS por escena, picos, la voz frente al resto) con pruebas/audio.js y __renderSong, no oído.
    ===================================================================== */
@@ -235,15 +236,18 @@ function m4FraseSK(at, P, k0, n, t0, compas, f) { for (let i = 0; i < n; i++) fo
 /* ¿está libre de diálogo el compás b? (para la melodía: solo donde no se habla) */
 function m4LibreSK(t0, compas, umbral = .2, f) { return b => m4HablanSK(t0 + b * compas, t0 + (b + 1) * compas, f) < umbral; }
 /* ===================================================================== LOS TIEMPOS ===================================================================== */
-/* Por escena (SON_SK.SKMAR…), para que los lean 50_aduana.js y 60_sello.js. Lo que dibujan D1 y D2 manda: aduTiemposSK() y selTiemposSK(), con guarda, en la
-   forma {SKMAR: {clave: segundo, …}, …}. Cada clave se lee con su forma: nu (un instante; si llega una lista, el primero), par ([desde, hasta…]: si llega un
+/* Por escena (SON_SK.SKMAR…), para que los lean las escenas. Lo que dibujan los directores manda: cada módulo de escenas publica <prefijo>TiemposSK() en la
+   forma {SKMAR: {clave: segundo, …}, …} (se leen todas, con guarda). Cada clave se lee con su forma: nu (un instante; si llega una lista, el primero), par ([desde, hasta…]: si llega un
    número, se desplaza la reserva; si llegan menos, el resto sale de la reserva), li (una lista de instantes: un número vale por [número] y [] es «no suena») y
    cam ({campo: segundo}). Lo que falte sale de las marcas de 07_dialogos.js. Se calcula al cargar y otra vez al montar el sonido (filmEventsSK).
    LOS COMPASES DE CADA MÚSICA salen de las marcas (no de D1/D2): la imagen puede leerlos de aquí (SON_SK.SKVEN.compases, SON_SK.SKREC.vals…). */
 function m4TiemposSK(soloMarcas) { const M = SKMAR, B = SKBAJ, S = SKBAS, R = SKREC, V = SKVEN, U = SKDUE, L = SKSEL, P = SKPER, Q = SKQUE, Z = SKSAL, F = SKFIN;
   const lee = f => { try { const r = f(); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } }, ob = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
-  const D1 = !soloMarcas && typeof aduTiemposSK === 'function' ? lee(aduTiemposSK) : {}, D2 = !soloMarcas && typeof selTiemposSK === 'function' ? lee(selTiemposSK) : {};
-  const dM = ob(D1.SKMAR), dB = ob(D1.SKBAJ), dS = ob(D1.SKBAS), dR = ob(D1.SKREC), dV = ob(D1.SKVEN), dU = ob(D2.SKDUE), dL = ob(D2.SKSEL), dP = ob(D2.SKPER), dQ = ob(D2.SKQUE), dZ = ob(D2.SKSAL), dF = ob(D2.SKFIN);
+  /* quién publica: cualquier función global <prefijo>TiemposSK() de las escenas (ateTiemposSK, queTiemposSK, aduTiemposSK, selTiemposSK…); de lo que devuelva
+     solo se leen las claves de escena (SKMAR…SKFIN); si dos publican la misma escena, se suman (manda la última) */
+  const D = {}; if (!soloMarcas) for (const k of Object.keys(globalThis)) { if (!/^[a-z][a-z0-9]*TiemposSK$/.test(k) || /^(m4|cab|son)TiemposSK$/.test(k) || typeof globalThis[k] !== 'function') continue;
+    const r = lee(globalThis[k]); for (const q in r) if (/^SK[A-Z]{3}$/.test(q) && ob(r[q]) === r[q]) D[q] = Object.assign(D[q] || {}, r[q]); }
+  const dM = ob(D.SKMAR), dB = ob(D.SKBAJ), dS = ob(D.SKBAS), dR = ob(D.SKREC), dV = ob(D.SKVEN), dU = ob(D.SKDUE), dL = ob(D.SKSEL), dP = ob(D.SKPER), dQ = ob(D.SKQUE), dZ = ob(D.SKSAL), dF = ob(D.SKFIN);
   const num = x => typeof x === 'number' && isFinite(x);
   const nu = (o, k, def) => { const x = Array.isArray(o[k]) ? o[k][0] : o[k]; return num(x) ? x : def; };
   const par = (o, k, def) => { let x = o[k]; if (num(x)) x = [x]; if (!Array.isArray(x) || !x.length || !x.every(num)) return def; const r = def.map((d, i) => i < x.length ? x[i] : d + x[x.length - 1] - def[x.length - 1]); for (let i = 1; i < r.length; i++) r[i] = Math.max(r[i], r[i - 1] + .05); return r; };
@@ -251,7 +255,7 @@ function m4TiemposSK(soloMarcas) { const M = SKMAR, B = SKBAJ, S = SKBAS, R = SK
   const cam = (o, k, def) => { const x = ob(o[k]), r = { ...def }; for (const c in def) if (num(x[c])) r[c] = x[c]; return r; };
   const cada = (t0, t1, p, f = t => t) => { const o = []; for (let t = t0, k = 0; t < t1 - 1e-6; t += p, k++) o.push(f(t, k)); return o; };
   /* ---------- 1 · MAR ABIERTO ---------- */
-  const chof = nu(dM, 'chof', M.chof + .1), pop = nu(dM, 'pop', M.pop + .05);
+  const chof = nu(dM, 'chof', M.chof), pop = nu(dM, 'pop', M.pop + .05);
   /* ---------- 5 · EL MONTAJE DE VENTANILLAS: [desde, hasta, compases, parte del vals, compás de la parte]; entre marcador y manana, el parón del marcador ---------- */
   const tramos = [[V.sale, V.v3, 2, 'A', 0], [V.v3, V.poliza, 4, 'A', 2], [V.poliza, V.marcador, 4, 'B', 0], [V.manana, V.octavia, 10, 'A', 0], [V.octavia, V.come, 5, 'B', 0], [V.come, V.traga, 3, 'B', 5],
     [V.traga, V.otro, 3, 'A', 0], [V.otro, V.balda, 4, 'A', 3], [V.balda, V.letra, 6, 'B', 2]];
@@ -272,8 +276,8 @@ function m4TiemposSK(soloMarcas) { const M = SKMAR, B = SKBAJ, S = SKBAS, R = SK
     /* LOS SILENCIOS: [desde, hasta, cuánto ambiente queda]; la música se calla del todo (los efectos siguen) */
     mudos: [[S.anteriorE + .05, S.sinnombre - .05, .7], [R.silencio, R.intranquila - .05, .8], [V.marcador + .1, V.manana - .05, 1], [V.letra + .1, V.disposicion - .05, .8], [U.silencio, U.tocado - .05, .6],
       [plom + .06, L.levanta, .5], [Q.silencio - .2, Q.tenazas - .1, 1], [Z.aterriza + .8, Z.END, 1]],
-    /* agaches especiales (la música que tiene que oírse debajo de la voz): [desde, hasta, nivel] */
-    agacheEsp: [[U.lento, U.tic, .34]],
+    /* agaches especiales: [desde, hasta, nivel]. A cámara lenta el tema se oye bajo las voces; en «No la sueltes.» (Aguijón, un segundo) casi calla */
+    agacheEsp: [[U.nosueltes - .15, U.nosueltesE + .1, .14], [U.lento, U.tic, .34]],
     grimr: DLG.filter(d => d.who === 'grimr').map(d => d.t),
     SKMAR: { tunel: [M.tunel, chof], chof, chofs: li(dM, 'chofs', [chof + .25, chof + .5]), hunde: M.hunde, mofletes: nu(dM, 'mofletes', M.mofletes + .3), brusca: li(dM, 'brusca', [M.brusca + .4, M.brusca + .9, M.brusca + 1.4]),
       pliego: par(dM, 'pliego', [M.pliego + .2, M.pliego + 2.2]), fondo: li(dM, 'fondo', [M.fondo + .3, M.fondo + .9, M.fondo + 1.5]), pop, respira: nu(dM, 'respira', M.respira + .2),
@@ -298,9 +302,9 @@ function m4TiemposSK(soloMarcas) { const M = SKMAR, B = SKBAJ, S = SKBAS, R = SK
       desclava: nu(dU, 'desclava', U.desclava + .9), sirena: par(dU, 'sirena', [U.sirena, U.sirena + 2.4]), levantan: nu(dU, 'levantan', U.sirena + 1.0), sevan: par(dU, 'sevan', [U.sevan, U.cafe - .3]), hilo,
       pif: li(dU, 'pif', [U.vacia + .8]), ella: U.comido - .6, parones: Array.isArray(dU.parones) ? dU.parones.filter(x => Array.isArray(x) && num(x[0]) && num(x[1])) : [],
       golpes: [[tajo[1], .7], [desarma[0], .6], [rampa[1], .8], [clava, 1], [combo.tajo, .6], [combo.parada, .8], [tic, 1]] },
-    SKSEL: { hilo: { t0: L.A, compas: hilo.compas }, ronca: li(dL, 'ronca', cada(L.octavia + .4, L.muerde - 2, 3.1)), pasos: li(dL, 'pasos', cada(L.puntillas + .3, L.acta - .2, .55)), acta: nu(dL, 'acta', L.acta + .5),
+    SKSEL: { hilo: { t0: L.A, compas: hilo.compas }, ronca: li(dL, 'ronca', cada(L.octavia + .4, L.muerde - 2, 3.1).filter(t => m4HablanSK(t, t + 2.4) < .3)), pasos: li(dL, 'pasos', cada(L.puntillas + .3, L.acta - .2, .55)), acta: nu(dL, 'acta', L.acta + .5),
       cuadra: li(dL, 'cuadra', [L.acta + 1.2, L.acta + 1.7, L.acta + 2.2]), muerde: nu(dL, 'muerde', L.muerde + .5), tira: par(dL, 'tira', [L.muerde + .8, plom - .1]), plom, levanta: par(dL, 'levanta', [L.levanta + .2, L.levanta + 2.4]),
-      eter: cam(dL, 'eter', { t0: L.eter, dur: 2.4 }), alisa: nu(dL, 'alisa', L.alisa + .4), pompa: L.pompa, pif: li(dL, 'pif', [L.pompa + .4]), rueda, clacs: li(dL, 'clacs', cada(rueda[0], rueda[1] + .01, (rueda[1] - rueda[0]) / 5)),
+      eter: cam(dL, 'eter', { t0: L.eter, dur: 2.4 }), alisa: nu(dL, 'alisa', L.alisa + .4), pompa: L.pompa, pif: li(dL, 'pif', [L.sinaire - .25, L.pompa + .4]), rueda, clacs: li(dL, 'clacs', cada(rueda[0], rueda[1] + .01, (rueda[1] - rueda[0]) / 5)),
       copia: nu(dL, 'copia', L.copia + .6), tira2: par(dL, 'tira2', [L.tira + .2, plom2 - .1]), plom2, aprobado: nu(dL, 'aprobado', L.aprobado + .9), ojo: par(dL, 'ojo', [L.ojo + .3, L.ojo + .9, L.ojo + 1.4, L.ojo + 1.9]),
       duerme: nu(dL, 'duerme', L.duerme + .5), golpes: [[plom, 1], [plom2, 1]] },
     SKPER: { campanadas: li(dP, 'campanadas', cada(P.doce + .1, P.lote - .2, .95)), planta: nu(dP, 'planta', P.planta + .4), sella: nu(dP, 'sella', P.sella + 1.7), descuelga: nu(dP, 'descuelga', P.sella + 2.6),
@@ -406,7 +410,7 @@ function m4VenSK(E, at) { const V = SKVEN, X = SON_SK.SKVEN, T = TEMA_BAJAMAR_SK
 /* 6 · JUICIO POR ESGRIMA: la ceremonia (la cabeza del tema en clave y castañuelas), las castañuelas que cuentan bajo las palabras, y A CÁMARA LENTA (desde
    SKDUE.lento: el tiempo que se estira) EL TEMA DE SKI A MITAD DE TEMPO: A y media B en doce compases de 1,85 s, con el clave desgranado, las castañuelas
    graves, el colchón y el timbal; cada tajo, el agua que se aparta y su estela; cada choque, acero apagado; el tambor de Aguijón («No la sueltes.»), el éter
-   que no suelta, la rampa (el acero que resbala), la espada en los expedientes; el remate (tajo, parada, estocada) acelera… «TIC», y EL TEMA A TEMPO NORMAL
+   que no suelta, la rampa (el acero que resbala), la espada en los expedientes; el remate (tajo, parada, estocada) acelera, un hueco… «TIC» (solo) y, un cuarto de segundo después, EL TEMA A TEMPO NORMAL
    un compás y medio, hasta el silencio. El globo se deshincha, don Estoque se desclava, el tema en arpa bajo «Es usted una persona», LA SIRENA, todos se
    levantan y se van, EL HILO MUSICAL y, sobre él, dos compases de la Recolectora: «Yo ya he comido.» */
 function m4DueSK(E, at) { const U = SKDUE, X = SON_SK.SKDUE;
@@ -415,8 +419,8 @@ function m4DueSK(E, at) { const U = SKDUE, X = SON_SK.SKDUE;
   for (let t = U.enguardia + .5, k = 0; t < X.lento - .3; t += 1, k++) { const kk = k; at(t, a => sonCastanuelasSK(a, .3, kk % 2 ? 'pi' : 'ta', { dest: sonBusSK('sfx'), pan: kk % 2 ? .3 : -.3 })); }
   at(X.lento, a => { const d = sonBusSK('sfxSala'); tone(520, a, 1.5, .05, 'sine', 120, d, .05); sonRuidoSK(a, 1.6, { type: 'lowpass', f: 2400, f2: 300, vol: .1, vol2: .03, atk: .1, rel: 1, brown: true, dest: d }); });
   sonTocaSK(E, { ver: 'esgrima', t0: X.tema.t0, compas: X.tema.compas, forma: [['A', 0, 8], ['B', 0, 4]], lento: 1, hasta: X.remate.t0 - .02 });
-  sonTocaSK(E, { ver: 'esgrima', t0: X.remate.t0, compas: X.remate.compas, forma: [['B', 4, 4]], lento: .35, hasta: X.tic - .02, v: 1.05 });
-  sonTocaSK(E, { ver: 'huida', heroico: true, t0: X.tic + .06, compas: .952, forma: [['A', 0, 2]], hasta: U.silencio - .02 });
+  sonTocaSK(E, { ver: 'esgrima', t0: X.remate.t0, compas: X.remate.compas, forma: [['B', 4, 4]], lento: .35, hasta: X.tic - .12, v: 1.05 });
+  sonTocaSK(E, { ver: 'huida', heroico: true, t0: X.tic + .28, compas: .952, forma: [['A', 0, 2]], hasta: U.silencio - .02 });
   at(X.estocada1[0], a => m4TajoAguaSK(a, X.estocada1[1] - X.estocada1[0], 1, 1, .3));
   at(X.tajo[0], a => m4TajoAguaSK(a, X.tajo[1] - X.tajo[0], .9, 2, -.3)); at(X.tajo[1], a => m4EspadaAguaSK(a, 1, 1));
   at(X.tambor, a => m4TamborAguijonSK(a, .8));
