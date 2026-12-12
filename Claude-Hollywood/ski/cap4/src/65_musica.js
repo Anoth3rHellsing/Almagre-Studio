@@ -70,7 +70,11 @@ function m4DispensadorSK(at, v = 1) { const d = sonBusSK('sfx'); noiseHit(at, .0
   for (let k = 0; k < 9; k++) noiseHit(at + .1 + k * .03, .018, { type: 'bandpass', f: 2600 + 150 * k, q: 3, vol: .05 * v, dest: d });
   noiseHit(at + .42, .16, { type: 'highpass', f: 3000, f2: 5500, vol: .07 * v, atk: .01, dest: d }); tone(2637, at + .62, .5, .012 * v, 'sine', null, d, .002); }
 /* EL MARCADOR de turno: las paletas que caen (flap-flap-flap-clac) y el «din-don» de sala de espera */
-function m4MarcadorSK(at, v = 1) { const d = sonBusSK('sfxSala'); for (let k = 0; k < 4; k++) noiseHit(at + k * .055, .03, { type: 'highpass', f: 2400 + 300 * k, vol: .06 * v, dest: d });
+function m4MarcadorSK(at, v = 1, amago) { const d = sonBusSK('sfxSala');
+  /* amago (Bajamar): la paleta gira medio giro, destella y vuelve a salir el mismo número (0,42 s): el clac y un golpecito de chasco; sin carillón */
+  if (amago) { for (let k = 0; k < 6; k++) noiseHit(at + k * .065, .03, { type: 'highpass', f: 2400 + 250 * k, vol: .06 * v, dest: d }); noiseHit(at + .42, .03, { type: 'bandpass', f: 1200, q: 2, vol: .13 * v, dest: d }); tone(300, at + .42, .05, .04 * v, 'triangle', 220, d, .001);
+    tone(233, at + .56, .2, .05 * v, 'triangle', 160, d, .006); tone(466, at + .56, .12, .012 * v, 'sine', 320, d, .006); return; }
+  for (let k = 0; k < 4; k++) noiseHit(at + k * .055, .03, { type: 'highpass', f: 2400 + 300 * k, vol: .06 * v, dest: d });
   noiseHit(at + .24, .03, { type: 'bandpass', f: 1200, q: 2, vol: .12 * v, dest: d }); tone(300, at + .24, .05, .04 * v, 'triangle', 220, d, .001);
   [[88, 0], [84, .42]].forEach(([n, dt]) => { const f = NT(n), a = at + .34 + dt; tone(f, a, 1.1, .03 * v, 'sine', null, d, .004); tone(f * 2, a, .5, .008 * v, 'sine', null, d, .004); tone(f * 1.003, a, .9, .012 * v, 'sine', null, d, .004); }); }
 /* EL PLATO DE LA BÁSCULA al pisarlo: latón del tamaño de una plaza (parciales graves que baten) y el muelle */
@@ -287,7 +291,8 @@ function m4TiemposSK(soloMarcas) { const M = SKMAR, B = SKBAJ, S = SKBAS, R = SK
       /* lo que la imagen propone (sin reserva: si no se publica, no suena) */
       glub: li(dM, 'glub', []), pasa: li(dM, 'pasa', []), blubs: li(dM, 'blubs', []), vuelve: li(dM, 'vuelve', []), gotas: li(dM, 'gotas', []),
       bajamar: { t0: M.cortesia, compas: (M.tresdiasE - M.cortesia) / 8 } },
-    SKBAJ: { ciudad: { t0: B.ciudad, compas: (B.colas - B.ciudad) / 2 }, vals: { t0: B.colas, compas: (B.marcador - B.colas) / 10 }, numero: nu(dB, 'numero', B.numero + .9), marcador: nu(dB, 'marcador', B.marcador + .5), cambia: num(nu(dB, 'marcador', NaN)),
+    SKBAJ: { ciudad: (v => { const n = Math.max(1, Math.round((B.colas - v) / 2.6)); return { t0: v, n, compas: (B.colas - v) / n }; })(nu(dB, 'vuela', typeof ATE_BAJ_SK !== 'undefined' && num(ATE_BAJ_SK.tVuela) && ATE_BAJ_SK.tVuela < B.colas - 1 ? ATE_BAJ_SK.tVuela : B.ciudad)),   /* la ciudad se revela en el corte a la grúa */
+      vals: { t0: B.colas, compas: (B.marcador - B.colas) / 10 }, numero: nu(dB, 'numero', B.numero + .9), marcador: nu(dB, 'marcador', B.marcador + .5), cambia: num(nu(dB, 'marcador', NaN)),
       suspiro: nu(dB, 'suspiro', B.suspiro + .9), minueto: [B.lee, B.b12], fondo: { t0: B.b12, compas: (B.megusta - B.b12) / 8 }, margen: B.megustaE + .15, pif: li(dB, 'pif', []), algas: li(dB, 'algas', []), coge: li(dB, 'coge', []), alga: li(dB, 'alga', []), corre: li(dB, 'corre', []),
       aduana: { t0: B.aduana, compas: (S.sala - B.aduana) / 3 } },
     SKBAS: { vals: { t0: S.sala, compas: (S.sube - S.sala) / 16 }, brusca: nu(dS, 'brusca', S.brusca + .6), pliego: nu(dS, 'pliego', S.pliego + .5), timbre: S.companeroE + .12, sube: nu(dS, 'sube', S.sube + 1.2),
@@ -357,15 +362,15 @@ function m4MarSK(E, at) { const M = SKMAR, X = SON_SK.SKMAR;
   X.mira.forEach((t, k) => at(t, a => sonConBusSK('sala', () => sonVibrafonoSK([77, 74, 70][k % 3], a, .4, .7, { seco: true }))));
   at(X.cangrejito, a => m4CangrejoSK(a, 1)); X.pif.forEach((t, k) => at(t, a => m4PifSK(a, 1, k)));
   m4AmbBurbujasSK(at, X.chof + 2.5, M.END, 1, 1); }
-/* 2 · BAJAMAR: la ciudad se abre (arpa, vibráfono, colchón y burbujas; con el si natural, que es el frío), las colas (entra EL VALS DE MÁQUINAS DE ESCRIBIR,
+/* 2 · BAJAMAR: el telón de algas y, en el corte a la grúa, la ciudad se abre (arpa, vibráfono, colchón y burbujas; con el si natural, que es el frío), las colas (entra EL VALS DE MÁQUINAS DE ESCRIBIR,
    con las oficinas de al lado), el dispensador de números, el marcador que NO cambia (y la música se para a esperarlo), el suspiro del pez del alga, EL SUSPIRO COLECTIVO, el minueto de Pliego en el clave (lee el
    cartel y es feliz), Bajamar muy quieta bajo las voces, la campanilla del margen tras «Me gusta.» y el vals hacia la aduana */
 function m4BajSK(E, at) { const B = SKBAJ, X = SON_SK.SKBAJ, T = TEMA_BAJAMAR_SK;
   [72, 76, 79, 82].forEach((n, i) => at(X.ciudad.t0 - 1.2 + i * .3, a => sonConBusSK('sala', () => sonArpaPedalSK(n, a, 2, .5 + .1 * i))));
-  at(X.ciudad.t0, a => sonConBusSK('sala', () => { sonArpaGlisSK(53, 89, a, 1.2, .5, { escala: M4_FA_SK }); sonCuerdasSK([29, 41, 48], a, 2 * X.ciudad.compas, .9, { atk: 1, rel: 1.5, f: 420 }); }));
-  sonTocaSK(E, { ver: 'bajamar', tema: T, t0: X.ciudad.t0, compas: X.ciudad.compas, forma: [['A', 0, 2]], lidio: true, burbujas: .7 });
+  at(X.ciudad.t0, a => sonConBusSK('sala', () => { sonArpaGlisSK(53, 89, a, 1.2, .5, { escala: M4_FA_SK }); sonCuerdasSK([29, 41, 48], a, Math.max(3.2, X.ciudad.n * X.ciudad.compas), .9, { atk: .6, rel: 1.5, f: 420 }); }));
+  sonTocaSK(E, { ver: 'bajamar', tema: T, t0: X.ciudad.t0, compas: X.ciudad.compas, forma: [['A', 0, X.ciudad.n]], lidio: true, burbujas: .7 });
   sonTocaSK(E, { ver: 'oficina', tema: T, t0: X.vals.t0, compas: X.vals.compas, forma: [['A', 0, 8], ['A', 0, 2]], mel: b => b < 8, vamp: b => b >= 8, timbre: true, hasta: X.marcador });
-  at(X.numero, a => m4DispensadorSK(a, 1)); if (X.cambia) at(X.marcador, a => m4MarcadorSK(a, 1)); at(X.suspiro, a => m4SuspiroSK(a, 1.1, 9, 1));
+  at(X.numero, a => m4DispensadorSK(a, 1)); if (X.cambia) at(X.marcador, a => m4MarcadorSK(a, 1, !(typeof ATE_BAJ_SK !== 'undefined' && ATE_BAJ_SK.pasa18))); at(X.suspiro, a => m4SuspiroSK(a, 1.1, 9, 1));
   if (X.algas.length) at(X.algas[0], a => { const du = Math.max(.6, (X.algas[1] ?? X.algas[0] + 2) - X.algas[0]); sonRuidoSK(a, du, { type: 'bandpass', f: 500, f2: 1300, q: .8, vol: .07, vol2: .015, atk: .3, rel: du * .5, dest: sonBusSK('sfxSala') }); m4BurbujasSK(a, du, .5, 22, { n: 5, sube: 1, pan: .7 }); });
   X.coge.forEach(t => at(t, a => paperFlip(a, .5))); X.alga.forEach(t => at(t, a => m4SuspiroSK(a, .5, 1, 5)));
   if (X.corre.length > 1) for (let t = X.corre[0], k = 0; t < X.corre[1] - .03; t += .14, k++) { const kk = k; at(t, a => { const d = sonBusSK('sfx'); tone(240 + 30 * (kk % 2), a, .05, .035, 'triangle', 150, d, .002); noiseHit(a, .03, { type: 'bandpass', f: 1100, q: 2, vol: .035, dest: d }); }); }
@@ -482,14 +487,14 @@ function m4SelSK(E, at) { const L = SKSEL, X = SON_SK.SKSEL, T = TEMA_BAJAMAR_SK
   at(X.ojo[0], a => m4BurbujaSK(a, .9, 900)); [1, 2, 3].forEach(i => at(X.ojo[i], a => sonConBusSK('sala', () => { sonPizzSK([65, 64, 62][i - 1], a, .7, .2); sonVibrafonoSK([77, 76, 74][i - 1], a, .4, .5, { seco: true }); })));
   at(X.duerme, a => m4RonquidoSK(a, .8, { agudo: true, s: 9 })); sonTocaSK(E, { ver: 'hilo', tema: T, t0: L.duerme, compas: H.compas, forma: [['H', 6, 2]], v: .55, hasta: SKPER.doce });
   m4AmbBurbujasSK(at, L.A, L.END, .4, 7, .5); }
-/* 8 · PERSONA: las doce (campanadas), Pliego planta el acta, don Lenguado sella y descuelga la etiqueta, EL MARTILLO, las tasas (un timbre apagado por cada
+/* 8 · PERSONA: las doce (el reloj está parado: dos toques lejanos, sin contar la hora), Pliego planta el acta, don Lenguado sella y descuelga la etiqueta, EL MARTILLO, las tasas (un timbre pegado en el tablero, con su campanita apagada, por cada
    una y la campanilla del margen en «Cuarenta sellos.»), la tarjeta húmeda que se desliza: EL VALS DE LA RECOLECTORA entra antes de que hable, LA BURBUJA
    NUEVA (¡POP! grande: el oído se abre del todo, un glissando de arpa y el acorde de fa), respirar, EL LÁPIZ (tacha y escribe), la chistera y el rastro */
 function m4PerSK(E, at) { const P = SKPER, X = SON_SK.SKPER, W = X.vals;
   X.campanadas.forEach((t, k) => at(t, a => m4CampanadaSK(a, .8 - .12 * k)));
   at(X.planta, a => { m4CofreSK(a, 1); thump(a, .5, 120); paperFlip(a + .05, .8); }); at(X.sella, a => m4SelloSK(a, 1, 6)); at(X.descuelga, a => { noiseHit(a, .02, { type: 'bandpass', f: 2600, q: 3, vol: .08, dest: sonBusSK('sfx') }); paperFlip(a + .03, .7); });
   at(X.martillo, a => m4MartilloSK(a, 1)); X.golpes.forEach(t => at(t, a => m4MartilloSK(a, .8)));
-  X.tasas.forEach((t, k) => at(t, a => sonTimbreMostradorSK(a, .5, { apagado: true, n: 93 + 2 * (k % 3), dest: sonBusSK('sfx') }))); at(X.cuarenta, a => sonMaquinaSK(a, .9, 'campanilla', { dest: sonBusSK('sfx') }));
+  X.tasas.forEach((t, k) => at(t, a => { m4PlapSK(a, .55); sonTimbreMostradorSK(a + .03, .3, { apagado: true, n: 93 + 2 * (k % 3), dest: sonBusSK('sfx') }); }));   /* cada tasa, un timbre (de los de pegar) en el tablero: el papel mojado y, debajo, la campanita */ at(X.cuarenta, a => sonMaquinaSK(a, .9, 'campanilla', { dest: sonBusSK('sfx') }));
   m4ValsRecSK(E, W.t0, W.compas, W.n, { nivel: (b, a) => b < 1 ? 1 : a >= X.rastro[0] - W.compas * .5 ? (b >= W.n - 1 ? 1 : 2) : null, hasta: P.END + W.compas });
   at(X.desliza[0], a => sonBabosaSK(a, X.desliza[1] - X.desliza[0], .5, { acerca: true, s: 5 })); at(X.desliza[1], a => { m4PlapSK(a, .9); sonFrascosSK(a + .1, .5, 2, 7); });
   at(X.burbuja, a => { m4PopSK(a, 1.2, true); sonConBusSK('sala', () => { sonArpaGlisSK(60, 96, a + .1, .9, .6, { escala: M4_FA_SK }); [65, 69, 72, 77].forEach((n, i) => sonVibrafonoSK(n + 12, a + 1 + i * .03, 3.5, .55, { motor: 4.2 })); }); });
@@ -508,7 +513,7 @@ function m4QueSK(E, at) { const Q = SKQUE, X = SON_SK.SKQUE, tm = X.tema;
 /* 10 · EL SIGUIENTE SALTO: el fondo que brilla, Pliego se cierra, Brusca traga, la caída (el túnel y, ya en el almacén, el aire y el reloj: tres tics), el
    frasco nuevo, y esta vez ATERRIZAN. Desde ahí, nada: ni reloj, ni sala. «…¿Y el siguiente?» EL ACORDE DE GRÍMR, largo, solo. Y un paso en el polvo */
 function m4SalSK(E, at) { const X = SON_SK.SKSAL, t1 = X.aterriza[0] ?? SKSAL.aterriza;
-  at(X.brilla[0], a => sonBrillaSK(a, X.brilla[1] - X.brilla[0] + .5, .8)); at(X.cierra, a => m4CofreSK(a, 1.1)); at(X.traga, a => m4TragaSK(a, .8));
+  at(X.brilla[0], a => sonBrillaSK(a, X.brilla[1] - X.brilla[0] + .5, .6)); if (X.tiembla[0] < X.brilla[1] - .5) at(X.tiembla[0], a => sonBrillaSK(a, X.brilla[1] - X.tiembla[0] + .3, .8));   /* sube despacio y solo llega a tope al final */ at(X.cierra, a => m4CofreSK(a, 1.1)); at(X.traga, a => m4TragaSK(a, .8));
   at(X.cae[0], a => sonTunelSK(a, Math.max(.6, X.cae[1] - X.cae[0]), .9)); at(X.cae[1], a => sonCaeVacioSK(a, Math.max(.4, t1 - X.cae[1]), .8));
   sonTictacSK(at, X.cae[1] + .3, t1 - .1, 1, 1); at(X.frasco, a => sonFrascoSK(a, 1));
   X.aterriza.forEach((t, k) => at(t, a => { sonAterrizaSK(a, 1 - .25 * Math.min(k, 2)); if (k === 2) m4CofreSK(a + .03, .7); }));
