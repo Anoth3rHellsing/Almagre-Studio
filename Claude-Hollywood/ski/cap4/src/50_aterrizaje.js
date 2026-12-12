@@ -129,6 +129,8 @@ function ateFondoSK(t) { const S = SKMAR, F = ATE_FONDO_SK, [xs, zs] = F.SKI, [x
     pop: tt => cEnc(xs + 34, zs, lerp(2.3, 2.6, sm(ateTSK(tt, S.pop - .5, S.pop + .2))), -96, 20, zs - 460, -100),
     cortesia: [205, 1440, 1.32, -168, 30, 590, -130],
     respira: [xs + 6, zs, 3.3, -98, 10, zs - 330, -100],
+    cabra: [xb + 14, zb, 3.3, -30, 20, zb - 330, -36],
+    papel: [xl + 8, zl, 4.4, -30, 110, zl - 180, -45],
     pago: [232, 1470, 2.0, -122, 30, 920, -140],
     frasco: [268, 1490, 4.0, -112, 20, 1228, -170],
     elmar: tt => cEnc(lerp(120, 180, ateTSK(tt, m1, m2)), 1500, .3, -700, 185, -2100, -70),
@@ -137,7 +139,7 @@ function ateFondoSK(t) { const S = SKMAR, F = ATE_FONDO_SK, [xs, zs] = F.SKI, [x
     tresdias: [34, 1385, 1.62, -84, 40, 700, -100],
     nolodigas: tt => cEnc(xs - 8, zs, lerp(2.9, 3.7, sm(ateTSK(tt, S.encoge - .3, S.encoge + .5))), lerp(-98, -108, sm(ateTSK(tt, S.encoge - .3, S.encoge + .5))), 10, zs - 360, -104),
   };
-  const P = atePlanoSK(t, [[S.fondo, 'llegan', 1.03], [S.pop - .5, 'pop', 1], [S.cortesia - .12, 'cortesia', 1.03], [S.respira, 'respira', 1.05], [S.pago - .12, 'pago', 1.03], [m0, 'frasco', 1.04], [m1, 'elmar', 1], [m2, 'burb', 1.04],
+  const P = atePlanoSK(t, [[S.fondo, 'llegan', 1.03], [S.pop - .5, 'pop', 1], [S.cortesia - .12, 'cortesia', 1.03], [S.respira, 'respira', 1.05], [S.yellos - .12, 'pago', 1.02], [S.cabra - .1, 'cabra', 1.04], [S.papel - .1, 'papel', 1.04], [S.pago - .12, 'pago', 1.03], [m0, 'frasco', 1.04], [m1, 'elmar', 1], [m2, 'burb', 1.04],
     [S.agua - .12, 'pago', 1.03], [S.cangrejito, 'pliego', 1.04], [S.tresdias - .12, 'tresdias', 1.03], [S.nolodigas - .12, 'nolodigas', 1]]);
   camSet(ateCamSK(t, P, C)); fill('#06223a');
   const fuera = t < S.respira, vaU = ateTSK(t, F.tVa, F.tVa + 1.6), gotas = t >= F.tGotas && t < S.cangrejito, kSube = 1 - ateTSK(t, S.aguaE - .2, S.aguaE + .1);
@@ -149,6 +151,7 @@ function ateFondoSK(t) { const S = SKMAR, F = ATE_FONDO_SK, [xs, zs] = F.SKI, [x
       const R = corto ? null : ateSkiSK(put_, t, xs, zs, D.opcSK(xs, zs, { ...(bEnc !== undefined ? { burbuja: bEnc } : {}), y: hS, sombra: hS < 60, anim, t0: !posado ? S.chof : anim === 'sinAire' ? F.tS : anim === 'respira' ? (t < S.respira ? S.pop + .12 : S.respira) : 0, mofletes: t < S.pop ? 1 : undefined, dir: mp })); POS.grimr = POS.ski; ATE_FONDO_SK._b = bEnc;
       /* Brusca: se posa de pie sin dejar de masticar */
       if (!corto) ateMonSK(put_, t, 'brusca', xb, zb, D.opcSK(xb, zb, { y: hB, sombra: hB < 60, anim: hB > 1 ? 'hundirse' : 'masticar', t0: S.chof, dir: 1 }));
+      if (t >= S.cabraE + .1 && t < S.cabraE + 2.4) bajBurbujasSK(put_, t, xb + 50, -96, zb - 2, { t0: S.cabraE + .1, dur: .18, n: 2, r: 6, alto: 240, ancho: 10, sem: 5 });   /* «respira cuando quiere»: ahora quiere, una vez */
       /* Pliego: llegó hace rato; el cangrejito y la cuenta */
       { const can = t >= S.cangrejito && t < S.cangrejito + .9, ha = ateHablaSK('pliego', t), tc = t - (S.cangrejito + .9), cx = Math.min(52, 34 + Math.max(0, tc) * 3.2);
         ateMonSK(put_, t, 'pliego', xl, zl, D.opcSK(xl, zl, { anim: can ? 'cangrejito' : ha ? 'hablar' : 'reposo', t0: can ? S.cangrejito : 0, dir: 1, cangrejo: !can && tc >= 0 ? [cx, 1, cx < 52 ? Math.floor(t * 7) : 0] : undefined, burb: .5 })); }
@@ -172,6 +175,7 @@ function ateFondoSK(t) { const S = SKMAR, F = ATE_FONDO_SK, [xs, zs] = F.SKI, [x
         if (a > .01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = `rgba(236,255,252,${.85 * a})`; ctx.lineWidth = Math.max(2, H / 300); ctx.setLineDash([H / 90, H / 110]); ctx.beginPath(); ctx.arc(c[0], c[1], r + H / 200, 0, TAU); ctx.stroke(); ctx.restore(); T0(); } }
     } });
   if (P.n === 'frasco' || P.n === 'elmar') POS.burbujero = H * .3;
+  if (P.n === 'cabra' || P.n === 'papel') POS.burbujero = 0;   /* habla fuera de cuadro: el bocadillo, abajo */
 }
 function sceneMarSK(t) { const S = SKMAR;
   if (t < S.chof) return ateTunelSK(t);

@@ -48,13 +48,16 @@ SCENES = [
  # ============================== 1 · ATERRIZAJE EN EL MAR ==============================
  # tunel · chof: caen a mar abierto · hunde: azul cada vez más oscuro, rayos de sol · mofletes: SKI aguanta el aire · brusca: se hunde de pie, masticando
  # pliego: baja a plomo, dos peces lo miran pasar · fondo: tocan fondo junto al quiosco · pop: el burbujero le encaja la burbuja
- # respira · mira: el burbujero mira el frasco, el mar, a SKI · cangrejito: Pliego escupe uno · encoge: la burbuja ya es algo más pequeña
+ # respira · yellos, cabra, papel: por qué Brusca y Pliego no llevan burbuja · mira: el burbujero mira el frasco, el mar, a SKI · cangrejito: Pliego escupe uno · encoge: la burbuja ya es algo más pequeña
  ('SKMAR', 0.0, [P(3.4, 'tunel'), P(1.6, 'chof'), P(4.4, 'hunde'), P(2.6, 'mofletes'), P(2.4, 'brusca'), P(3.2, 'pliego'),
    S('¡Blub! ¡BLUB!', 'grito', ALR, k='blub', hold=.3),
    G('Ahogarse no es una herida. No se anota.', k='ahogarse'),
    S('¿¡Blub!?', 'grito', ALR, k='blub2', hold=.3),
    G('Es una observación.', k='observacion', hold=.8), P(2.8, 'fondo'), P(1.4, 'pop'),
    BU('Burbuja de cortesía. Quince minutos. Luego, tarifa.', k='cortesia'), P(1.6, 'respira'),
+   S('¿Y ellos? ¿No respiran?', 'normal', {}, k='yellos'),
+   BU('La cabra respira cuando quiere.', k='cabra', hold=.9),
+   BU('Y el cofre tiene tanto papel que no ha respirado en décadas.', k='papel', hold=.7),
    S('Pago ahora. Tengo diecisiete gotas.', 'normal', {}, k='pago'), P(3.4, 'mira'),
    BU('Caballero. Me ofrece agua.', k='agua', hold=.9), P(1.6, 'cangrejito'),
    PL('Diecisiete gotas. Tres días de caravana.', k='tresdias', mood='bajito'),
@@ -107,7 +110,7 @@ SCENES = [
  # ============================== 4 · LA RECOLECTORA ==============================
  # deposito: estanterías con cosas con etiqueta · balda: SKI sentado entre el lote 30 y el 32 · sombra: llena la puerta (entra su tema)
  # entra: deslizándose · chistera: se la quita · tarjeta: húmeda · examina: da la vuelta a la estantería · tarro: del tamaño de SKI, «SKI (aprox.)»
- # inclina: hacia la máscara · silencio: Grímr no contesta · seva: a coger número; la cola se aparta sola
+ # inclina: hacia la máscara · hombre: SKI cree que le hablan a él · nousted: no, a la máscara · silencio: Grímr no contesta · seva: a coger número; la cola se aparta sola
  ('SKREC', 0.2, [P(4.4, 'deposito'), P(2.6, 'balda'), P(3.4, 'sombra'), P(3.6, 'entra'), P(1.6, 'chistera'),
    RE('Buenos días. No se levante. Bueno: no puede.', k='buenosdias'),
    S('¿Y usted es...?', 'normal', ALR, k='usted'), P(2.8, 'tarjeta'),
@@ -120,8 +123,10 @@ SCENES = [
    RE('No se ofenda. La merma es usted.', k='ofenda', hold=1.0), P(3.2, 'tarro'),
    S('¿Por qué pone aprox.?', 'normal', ALR, k='aprox'),
    RE('Porque aún le queda merma. Pero no hay prisa. Yo soy muy de esperar.', k='esperar', hold=1.0), P(2.4, 'inclina'),
-   RE('Y usted, tranquila. Yo solo quiero lo negro.', k='tranquila', hold=1.0), P(2.2, 'silencio'),
-   S('¿Tranquila? ¿Por qué ibas a estar intranquila?', 'normal', {}, k='intranquila'),
+   RE('Y usted, tranquila. Yo solo quiero lo negro.', k='tranquila', hold=1.0),
+   S('¿Tranquila? ¡Soy un hombre!', 'grito', ALR, k='hombre', hold=.5),
+   RE('No hablaba con usted.', k='nousted', hold=.9), P(2.2, 'silencio'),
+   S('¿Grímr? ¿Por qué ibas a estar intranquila?', 'normal', {}, k='intranquila'),
    G('Peligro.', k='peligro'),
    S('Eso no es una respuesta.', 'normal', SAR, k='respuesta'),
    G('Es un criterio.', k='criterio', hold=.9), P(4.0, 'seva')]),

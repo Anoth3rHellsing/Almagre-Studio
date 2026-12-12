@@ -5,7 +5,9 @@
 #   · sola, al subir a `main` o a una rama `claude/**` un cambio en el Exportador o en este archivo;
 #   · Actions → «Exportador · release» → Run workflow (el workflow tiene que estar en la rama principal);
 #   · subiendo una etiqueta:  git tag exportador-v1.0 && git push origin exportador-v1.0
-# Si la release ya existe, se reemplazan sus archivos. Los instaladores quedan además como artefacto de la ejecución.
+# Si la release ya existe, se reemplazan sus archivos.
+# Los instaladores pasan de un trabajo a otro por la propia release (marcada «en pruebas» hasta que el instalador
+# supera la prueba en Windows), no por artefactos de Actions: la cuenta tiene llena la cuota de artefactos.
 name: Exportador · release
 
 on:
@@ -47,14 +49,23 @@ jobs:
         run: |
           python Claude-Hollywood/exportador/empaquetar_mac.py
           python Claude-Hollywood/exportador/empaquetar_windows.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: exportador
-          path: |
-            Claude-Hollywood/exportador/dist/*.dmg
-            Claude-Hollywood/exportador/dist/*.zip
-            Claude-Hollywood/exportador/dist/*.exe
-          if-no-files-found: error
+      - name: Subir a la release, en pruebas
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          TAG="exportador-v$V"
+          D=Claude-Hollywood/exportador/dist
+          ls -la $D
+          sed "s/__V__/$V/g" Claude-Hollywood/exportador/NOTAS-RELEASE.md > notas.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # la etiqueta acompaña al commit que se construye (salvo que la ejecución venga de la propia etiqueta)
+            if [ "${GITHUB_REF_TYPE}" != tag ]; then gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true >/dev/null; fi
+            gh release upload "$TAG" $D/*.dmg $D/*.zip $D/*.exe --clobber
+            gh release edit "$TAG" --prerelease --title "Exportador $V · Mac y Windows (en pruebas)" --notes-file notas.md
+          else
+            gh release create "$TAG" $D/*.dmg $D/*.zip $D/*.exe --target "$GITHUB_SHA" --prerelease --title "Exportador $V · Mac y Windows (en pruebas)" --notes-file notas.md
+          fi
 
   probar-windows:
     needs: construir
@@ -63,9 +74,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@v4
-        with:
-          name: exportador
+      - name: Bajar el instalador de la release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: ${{ needs.construir.outputs.version }}
+        run: |
+          gh release download "exportador-v$env:V" --repo $env:GITHUB_REPOSITORY --pattern '*-setup.exe'
+          Get-ChildItem *-setup.exe
       - name: Instalar en silencio
         shell: pwsh
         run: |
@@ -102,22 +118,11 @@ jobs:
     needs: [construir, probar-windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: exportador
-          path: dist
-      - name: Crear o actualizar la release
+      - name: Dar la release por buena
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           V: ${{ needs.construir.outputs.version }}
         run: |
           TAG="exportador-v$V"
-          sed "s/__V__/$V/g" Claude-Hollywood/exportador/NOTAS-RELEASE.md > notas.md
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
-            gh release edit "$TAG" --notes-file notas.md
-          else
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Exportador $V · Mac y Windows" --notes-file notas.md
-          fi
-          gh release view "$TAG" --json url --jq .url
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest --title "Exportador $V · Mac y Windows"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '.url, (.assets[] | "\(.name) · \(.size) bytes")'

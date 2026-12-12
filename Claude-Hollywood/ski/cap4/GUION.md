@@ -46,7 +46,10 @@ SKI baja aguantando la respiración, con los mofletes hinchados. Brusca se hunde
 
 Tocan fondo junto a un quiosco. El burbujero le encaja una burbuja en la cabeza, como una escafandra: **POP**.
 - El burbujero: «Burbuja de cortesía. Quince minutos. Luego, tarifa.»
-- SKI (respirando por fin): «Pago ahora. Tengo diecisiete gotas.»
+- SKI (respirando por fin): «¿Y ellos? ¿No respiran?»
+- El burbujero: «La cabra respira cuando quiere.» (Brusca mastica y suelta una burbuja, una sola.)
+- El burbujero: «Y el cofre tiene tanto papel que no ha respirado en décadas.»
+- SKI: «Pago ahora. Tengo diecisiete gotas.»
 - El burbujero mira el frasco de agua. Mira el mar alrededor. Mira a SKI.
 - El burbujero: «Caballero. Me ofrece agua.»
 - Pliego (escupiendo un cangrejito): «Diecisiete gotas. Tres días de caravana.»
@@ -136,8 +139,10 @@ Saca un tarro de cristal del tamaño de SKI. La etiqueta ya está escrita: **SKI
 
 Antes de irse se inclina hacia la máscara, muy cortés.
 - La Recolectora: «Y usted, tranquila. Yo solo quiero lo negro.»
+- SKI: «¿Tranquila? ¡Soy un hombre!»
+- La Recolectora: «No hablaba con usted.»
 - Grímr no contesta.
-- SKI: «¿"Tranquila"? ¿Por qué ibas a estar intranquila?»
+- SKI: «¿Grímr? ¿Por qué ibas a estar intranquila?»
 - Grímr: «Peligro.»
 - SKI: «Eso no es una respuesta.»
 - Grímr: «Es un criterio.»
