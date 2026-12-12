@@ -199,7 +199,7 @@ function sceneSelloSK(t) { const L = SKSEL, T = selSelloTSK(), P = selPlanoSK(t,
    etiqueta baja de un salto al estrado, junto a SKI, y vuelve de otro al taburete (TAB: 25 cm más arriba, para que el mazo pegue EN el tablero).
    El mazo solo existe en su mano (subastasSK va con mazo: false): cuando no lo blande lo tiene bajo el mostrador.
    ===================================================================== */
-const SEL_PER_SK = { SKI: [-320, 1575], LEN: [-104, 1640, 153], TAB: 178, LEN2: [-216, 1580, 90], PLI: [40, 1530], PLI0: [-235, 1548], BRU: [-520, 1452], REC0: [420, 1330], REC1: [450, 1440], SONDA: null };
+const SEL_PER_SK = { SKI: [-320, 1575], LEN: [-104, 1640, 153], TAB: 178, LEN2: [-216, 1580, 90], PLI: [40, 1530], PLI0: [-235, 1548], BRU: [-600, 1452], REC0: [420, 1330], REC1: [450, 1440], SONDA: null };
 function selPersonaTSK() { if (SEL_SK.TP) return SEL_SK.TP; const L = SKPER, T = {};
   T.mart = L.doce + .5; T.planta = L.planta; T.reojo = L.constaE + .15; T.sella0 = L.sella + .75; T.sella = T.sella0 + .27; T.desc0 = L.sella + 1.75; T.descuelga = T.desc0 + .24; T.mart0 = L.sella + 2.72; T.martillo = T.mart0 + .14;
   T.tasas = [1.0, 2.2, 3.4, 4.7].map(d => L.tasas + d); T.rec0 = L.agua - .3; T.paga0 = L.desliza + .2; T.paga1 = L.desliza + 2.2; T.encaja = L.burbuja - .4; T.respira0 = L.burbuja + 1.0;
