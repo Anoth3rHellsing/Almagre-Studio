@@ -79,7 +79,7 @@ const SEL_CAM_SK = {
   octavia: [640, 2075, 2.15, -200, 10, 1420, -180], octaviaB: [650, 2075, 2.7, -205, 10, 1480, -190],
   puntillas: (t) => { const u = selTSK(t, SKSEL.puntillas, SKSEL.acta); return cEnc(-640 + 70 * u, 2220, 1.4, -150, 20, 1230, -120); },
   mesa: [0, 2250, 1.02, -300, 10, 1000, -190], estatuas: [0, 2250, 1.1, -250, 0, 1050, -180],
-  skiA: [-340, 2262, 3.0, -165, 70, 1650, -150], skiB: [-300, 2262, 2.5, -160, 0, 1620, -150], skiC: [-330, 2262, 4.0, -168, -10, 1760, -160], pompa: [-318, 2262, 5.2, -176, 0, 1820, -170],
+  skiA: [-340, 2262, 3.0, -165, 70, 1650, -150], skiB: [-300, 2262, 2.5, -160, 0, 1620, -150], skiC: [-330, 2262, 4.0, -168, -10, 1760, -160], pompa: [-280, 2262, 5.2, -176, 0, 1820, -170],
   pliegoA: [215, 2128, 3.3, -95, 10, 1560, -120], soga: [-470, 2181, 2.5, -150, 10, 1560, -140],
   golpe: [-70, 2250, .95, -330, 0, 1050, -230], acta: [-40, 2250, 1.5, -70, 40, 1500, -720],
   rueda: [400, 2192, 2.3, -130, 20, 1500, -150], dado: [60, 2250, .88, -520, -60, 1400, -60], copia: [110, 2250, 1.55, -150, 30, 1300, -470],
@@ -183,7 +183,7 @@ function selPersonaTSK() { if (SEL_SK.TP) return SEL_SK.TP; const L = SKPER, T =
   return SEL_SK.TP = T; }
 const SEL_CAMP_SK = {
   doce: (t) => { const L = SKPER, a = cEnc(0, 2298, 2.0, -650, 0, 1100, -420), b = cEnc(0, 1000, .62, -330, -20, -840, -260); return selMezclaSK(a, b, eio(selTSK(t, L.doce + 1.0, L.lote - .5))); },
-  general: [0, 1000, .62, -330, -20, -840, -260], estrado: [-40, 1560, 1.35, -330, 10, 520, -280], mostrador: [-30, 1530, 2.3, -265, 10, 950, -250], mostrador2: [10, 1560, 2.7, -262, 20, 1010, -250],
+  general: [0, 1000, .62, -330, -20, -840, -260], estrado: [-40, 1560, 1.35, -330, 10, 520, -280], mostrador: [-30, 1530, 2.3, -265, 10, 950, -250], mostrador2: [56, 1560, 2.7, -262, 20, 1010, -250],
   etiqueta: [-262, 1578, 3.6, -195, 0, 1100, -200], skiP: [-320, 1575, 3.4, -200, 70, 1080, -190], skiP2: [-300, 1575, 3.4, -185, 0, 1080, -190], lenP: [30, 1640, 3.2, -238, 0, 1120, -240],
   recA: [120, 1480, 1.4, -230, 10, 520, -230], burbuja: [-345, 1575, 3.2, -182, 0, 1080, -186], recP: [330, 1440, 2.0, -205, 0, 760, -200], recB: [300, 1440, 1.7, -175, 0, 700, -190], pieP: [-320, 1575, 3.0, -210, 30, 1050, -170],
   sale: (t) => { const u = selTSK(t, SKPER.rastro - .1, SKPER.END); return cEnc(lerp(420, 700, sm(u)), 1300, .95, -215, -10, 60, -230); } };
@@ -286,7 +286,7 @@ function scenePersonaSK(t) { const L = SKPER, T = selPersonaTSK(), P = selPlanoS
    ===================================================================== */
 function selTiemposSK() { const L = SKSEL, P = SKPER, T = selSelloTSK(), Q = selPersonaTSK();
   return { SKSEL: { ronca: T.ronca.slice(), pasos: T.pasos.slice(), acta: T.sube + .5, cuadra: [T.cuadra + .14, T.cuadra + .42, T.cuadra + .7], muerde: T.muerde + .36, tira: [T.tira, T.plom - .1], plom: T.plom, levanta: [T.sube0, T.sube1],
-      eter: { t0: L.eter + .15, dur: 1.85 }, alisa: L.alisa, pif: [L.pompa + .4], rueda: [T.rueda0, T.rueda1], clacs: T.clacs.slice(), copia: T.copia0, tira2: [T.tira2, T.plom2 - .1], plom2: T.plom2, aprobado: T.plom2 + 1.5,
+      eter: { t0: L.eter + .15, dur: 1.85 }, alisa: L.alisa, pif: [L.pompa + .4], rueda: [T.rueda0, T.rueda1], clacs: T.clacs.slice(), copia: T.copia0, tira2: [T.tira2, T.plom2 - .1], plom2: T.plom2, aprobado: L.aprobado - .05,
       ojo: [T.ojo, L.ojo + .6, L.ojo + 1.0, L.ojo + 1.6], duerme: L.duerme + .5 },
     SKPER: { planta: Q.planta + .38, sella: Q.sella, descuelga: Q.descuelga, martillo: Q.martillo, tasas: Q.tasas.slice(), desliza: [Q.paga0, Q.paga1 - .5], burbuja: P.burbuja, respira: Q.respira0 + .3,
       lapiz: [Q.tacha0, Q.tacha1, Q.escribe0, Q.escribe1], chistera: Q.chis0 + (Q.chis1 - Q.chis0) * .68, rastro: [Q.va0, P.END - 1.5] } }; }

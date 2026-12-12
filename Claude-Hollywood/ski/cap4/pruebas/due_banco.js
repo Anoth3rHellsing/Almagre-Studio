@@ -5,7 +5,7 @@
      h:nombre:t0:t1:paso[:cols[:tw]]   hoja de contacto            → pruebas/out/hoja_due_<nombre>.png
      l:nombre:t1,t2,…[:cols[:tw]]      hoja de contacto de una lista de instantes
      b:t0:t1:paso      barrido de errores de página
-     p:T[:T2:paso]     ms de JS por cuadro (mediana de 14 cuadros seguidos, con rasterizado forzado) y MB de lienzos distintos dibujados
+     p:T[:T2:paso]     ms de JS por cuadro (12 cuadros seguidos, cuatro pasadas: el mínimo de cada cuadro y de ahí la mediana; con rasterizado forzado) y MB de lienzos distintos dibujados
      d:1 | d:0         cruces de las puntas (depuración del duelo)
      e:archivo.js      evalúa ese archivo en la página y escribe lo que devuelva (JSON)
    Mira free -m (más de 3000 libres) antes de abrir el navegador. */
@@ -34,7 +34,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
         console.log(`barrido ${ta}–${tb} cada ${paso}: ${n} instantes · con errores: ${malos.length}`, malos.slice(0, 20).join(' ')); }
       else if (q[0] === 'p') { const ts = []; if (q[2]) for (let t = +q[1]; t <= +q[2] + 1e-6; t += +(q[3] || 1)) ts.push(+t.toFixed(2)); else ts.push(+q[1]);
         const r = await p.evaluate(ts => ts.map(t => { window.__seek(t, 2); const P = CanvasRenderingContext2D.prototype, old = P.drawImage, vistos = new Set(); P.drawImage = function (img) { if (img && img.width) vistos.add(img); return old.apply(this, arguments); }; window.__seek(t, 0); P.drawImage = old; let mb = 0; for (const c of vistos) mb += c.width * c.height * 4 / 1048576;
-          const a = []; for (let k = 0; k < 18; k++) { const t0 = performance.now(); window.__seek(t + k / 60, 0); ctx.getImageData(0, 0, 1, 1); if (k > 3) a.push(performance.now() - t0); } a.sort((x, y) => x - y); return [t, a[a.length >> 1], a[a.length - 1], mb]; }), ts);
+          const N = 12, a = new Array(N).fill(1e9); for (let r = 0; r < 4; r++) for (let k = 0; k < N; k++) { const t0 = performance.now(); window.__seek(t + k / 60, 0); ctx.getImageData(0, 0, 1, 1); a[k] = Math.min(a[k], performance.now() - t0); } a.sort((x, y) => x - y); return [t, a[N >> 1], a[N - 1], mb]; }), ts);
         for (const [t, med, max, mb] of r) console.log(`  ${t.toFixed(2).padStart(7)}  ${med.toFixed(1).padStart(5)} ms (máx ${max.toFixed(0)})  ${mb.toFixed(1).padStart(5)} MB${med > 16 ? '  <<<' : ''}`);
         const m = r.map(x => x[1]).sort((x, y) => x - y); console.log(`  mediana ${m[m.length >> 1].toFixed(1)} ms · peor ${m[m.length - 1].toFixed(1)} ms · MB peor ${Math.max(...r.map(x => x[3])).toFixed(1)}`); }
       else if (q[0] === 'd') await p.evaluate(v => { window.__dueDbg = v; }, +q[1]);
