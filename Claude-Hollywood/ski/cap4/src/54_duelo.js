@@ -295,7 +295,7 @@ function sceneDueloSK(t) { const S = SKDUE, G = DUE_SK, tr = t, td = dueLentoSK(
   const sinFar = ['dosL', 'dosE', 'dosT', 'reloj', 'bind', 'dosD', 'dosR', 'dosC', 'dosK', 'ticC', 'dosB2', 'skiC', 'skiG', 'vacia', 'recC', 'skiF'].includes(n), lenta = ['dosL', 'dosE', 'dosT', 'reloj', 'bind', 'dosD', 'dosR', 'dosC', 'dosK', 'ticC'].includes(n), calido = lenta || ['dosB2', 'skiC', 'skiG'].includes(n);
   DUE_LUZ_SK.sinBorde = ['general', 'general2', 'vacia', 'pista', 'pistaS', 'bind', 'reloj', 'ticC'].includes(n);
   let RS = null, RE = null; const zs = tr >= S.combo ? G.Z + 3 : G.ZS;   // desde el combo SKI pasa por DETRÁS de don Estoque: en el «tic» no le tapa las patas (el cambio se hace con dos metros entre los dos)
-  subastasSK(put, td, { hora: 11.75 + (tr - S.A) / 3600 * 9, clava: tC, sirena: dueLentoSK(S.sirena), sirenaFin: dueLentoSK(S.queeseso - .8) /* calla justo en el corte: su luz (dos capas a pantalla entera) no cabe en el plano corto */, mazo: false, causticas: n === 'vacia' ? undefined : 0, rayos: abierto ? undefined : 0, luces: sinFar ? 0 : undefined, tono: calido ? [232, 236, 206] : undefined, agua: abierto ? .7 : .5, temblor: [[tC, G.CX - 90, 1000, .5], [tP, G.CX - 90, 1000, .25]],
+  subastasSK(put, td, { hora: 11.75 + (tr - S.A) / 3600 * 9, clava: tC, sirena: dueLentoSK(S.sirena), sirenaFin: dueLentoSK(S.queeseso - .8) /* calla justo en el corte: su luz (dos capas a pantalla entera) no cabe en el plano corto */, mazo: false, causticas: n === 'vacia' ? undefined : 0, rayos: abierto ? undefined : 0, luces: sinFar ? 0 : undefined, tono: calido ? [232, 236, 206] : undefined, ...(n === 'general' || n === 'general2' ? { vig: .55 } : {}), agua: abierto ? .7 : .5, temblor: [[tC, G.CX - 90, 1000, .5], [tP, G.CX - 90, 1000, .25]],
     items: (put_, td, D) => {
       if ((!cerca || n === 'arb' || n === 'arbC')) duePublicoSK(put_, td, tr, D);
       if (n !== 'bind' && n !== 'ticC' && n !== 'reloj') { recolectoraSK(put_, td, D.recolectora[0] - 40, D.recolectora[1], { anim: dueHablaSK('recolectora', tr) ? 'hablar' : 'sentada', dir: -1, habla: dueHablaSK('recolectora', tr), mira: [-.8, tr > S.vacia ? .1 : -.1] });
@@ -305,7 +305,7 @@ function sceneDueloSK(t) { const S = SKDUE, G = DUE_SK, tr = t, td = dueLentoSK(
       /* don Estoque */
       if (!e.fuera) { const q = { dir: e.dir, anim: e.anim, y: e.y, habla: dueHablaSK('estoque', tr) }; if (e.u !== undefined) q.u = e.u; if (e.rot) q.rot = e.rot; if (e.muro !== undefined) q.muro = e.muro;
         /* en el aire (el vuelo, y luego colgado del pico a 40 cm del suelo): la sombra se queda en el suelo, suelta de los pies, y patalea despacio */
-        if (e.y > 2) { q.sombra = false; const ka = .34 * (1 - .55 * clamp(e.y / 120)); put_(G.Z + .6, () => sombraContacto(e.x - 30, e.x + 34, G.Z - 9, G.Z + 9, { round: true, a: ka, r: 12 })); }
+        if (e.y > 2) { q.sombra = false; const cl = !e.rot && e.anim !== 'estocada', ka = cl ? .5 : .34 * (1 - .55 * clamp(e.y / 120)); put_(G.Z + .6, () => sombraContacto(e.x - (cl ? 66 : 30), e.x + (cl ? 92 : 34), G.Z - 11, G.Z + 11, { round: true, a: ka, r: 13 })); }
         if (e.anim === 'clavado' && tr >= tT) q.lento = 2.3;
         RE = dueMonSK(put_, td, D, 'estoque', e.x, G.Z, q); }
       /* SKI */
