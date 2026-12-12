@@ -74,7 +74,7 @@ function dueColasSK(put_, t, D, o = {}) { const q = k => ({ dir: 1, anim: o.anim
 function dueSalaSK(t, P) { DUE_LUZ_SK.sinBorde = P.n === 'puerta' || P.n === 'sale' || P.n === 'corre' || P.n === 'suspiro'; const S = SKVEN, n = P.n, ON = [], tm = S.marcador + .5, tPop = S.hincha2 + 1.7, tPu = S.puerta + .3, Y = 102, ZM = 884;
   camSet(dueCamSK(t, P, DUE_VEN_CAM_SK));
   const cerca = !['sale', 'corre', 'suspiro', 'puerta', 'marcador'].includes(n);
-  ventanillasSK(put, t, { turno: t >= tm ? 18 : 17, turnoT: t >= tm ? tm : undefined, puerta: n === 'puerta' ? tPu : 0, temblor: [[tPop, 0, 900, .45], [tPu, 1500, 620, .5]], causticas: cerca ? 0 : undefined,
+  ventanillasSK(put, t, { turno: t >= tm ? 18 : 17, turnoT: t >= tm ? tm : undefined, puerta: n === 'puerta' ? tPu : 0, temblor: [[tPop, 0, 900, .45], [tPu, 1500, 620, .5]], causticas: cerca || n === 'puerta' ? 0 : undefined,
     items: (put_, t, D) => { const V = D.vent, mon = (id, x, z, o) => dueMonSK(put_, t, D, id, x, z, o);
       if (n === 'sale') { const xp = lerp(-1560, -1085, dueTSK(t, S.A, S.v3 + .25)); dueColasSK(put_, t, D);
         mon('pliego', xp, 772, { anim: 'andar', dir: 1 }); mon('brusca', xp - 140, 812, { anim: 'andar', dir: 1 });
@@ -151,14 +151,18 @@ function dueLetraSK(t, P) { const S = SKVEN, c = dueReglaSK(), e = Math.max(1, M
   const u = sm(dueTSK(t, P.a + .15, tl)), lx = x0 + (88 + 50 * Math.sin(u * 9.4) * (1 - u)) * e, ly = y0 + lerp(60, 42 + 42 * 3, u) * e, r = Math.round(H * .215);
   ctx.save(); ctx.beginPath(); ctx.arc(lx, ly, r, 0, TAU); ctx.clip(); ctx.fillStyle = '#f2e8d0'; ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
   const k = e * 4, sx = lx - (lx - x0) / e * 4 * e, sy = ly - (ly - y0) / e * 4 * e; ctx.globalAlpha = 1 - sm(dueTSK(t, tl - .1, tl + .15)); ctx.drawImage(c, sx, sy, c.width * k, c.height * k); ctx.globalAlpha = sm(dueTSK(t, tl - .05, tl + .2));
-  const p = Math.max(2, Math.round(2 * H / 720)), L = ['DISPOSICIÓN', 'TRANSITORIA CUARTA', '', 'EN DEFECTO DE NOMBRE,', 'LA CONDICIÓN DE PERSONA', 'PODRÁ ACREDITARSE', 'EN DUELO.'];
-  L.forEach((s, i) => pxText(ctx, s, Math.round(lx - s.length * 3 * p), Math.round(ly - 46 * p + i * 13 * p), p, i < 2 ? '#8a3a2c' : '#2a2020')); ctx.restore();
+  const p = Math.max(2, Math.round(2 * H / 720)), cl = dueLupaSK(p); ctx.drawImage(cl, Math.round(lx - cl.width / 2), Math.round(ly - 46 * p)); ctx.restore();
   ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = Math.max(3, H / 110); ctx.beginPath(); ctx.arc(lx, ly, r, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#6b4a22'; ctx.lineWidth = Math.max(6, H / 60); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lx + r * .74, ly + r * .74); ctx.lineTo(lx + r * 1.35, ly + r * 1.35); ctx.stroke();
   ctx.restore(); T0(); }
+/* el texto de la lupa, pintado una vez (bajo el recorte redondo, letra a letra, costaba 8 ms por cuadro) */
+let DUE_LUPA_SK = null;
+function dueLupaSK(p) { if (DUE_LUPA_SK && DUE_LUPA_SK.p === p) return DUE_LUPA_SK.c; const L = ['DISPOSICIÓN', 'TRANSITORIA CUARTA', '', 'EN DEFECTO DE NOMBRE,', 'LA CONDICIÓN DE PERSONA', 'PODRÁ ACREDITARSE', 'EN DUELO.'];
+  const c = mk(140 * p, 92 * p), g = c.getContext('2d'); L.forEach((s, i) => pxText(g, s, Math.round(c.width / 2 - s.length * 3 * p), i * 13 * p, p, i < 2 ? '#8a3a2c' : '#2a2020')); DUE_LUPA_SK = { p, c }; return c; }
 /* el depósito: SKI en su balda, con la etiqueta; Pliego sube a leerle el reglamento */
 function dueDepositoSK(t, P) { DUE_LUZ_SK.sinBorde = false; const S = SKVEN, n = P.n, ON = [], PZ = S.pezespada, tg = PZ + 3.45; camSet(dueCamSK(t, P, DUE_DEP_CAM_SK));
-  depositoSK(put, t, { causticas: 0, rayos: n === 'balda' ? undefined : 0, agua: .5, items: (put_, t, D) => { const B = D.balda, xs = -46, xp = 58, zb = B.borde ?? 1000, solo = n === 'balda' || n === 'letra';
-    const R = dueSkiSK(put_, t, D, xs, zb, { anim: 'sentadoBalda', y: B.alto, dir: 1, expr: n === 'dos2' && t > PZ + 1.9 ? 'alarma' : undefined });
+  depositoSK(put, t, { causticas: 0, rayos: n === 'balda' ? undefined : 0, luces: n === 'balda' ? undefined : 0, agua: .5,   /* luces: 0 en los planos cortos: los halos de los farolillos apenas entran en cuadro y cuestan 5 ms */
+    items: (put_, t, D) => { const B = D.balda, xs = -46, xp = 58, zb = B.borde ?? 1000, solo = n === 'balda' || n === 'letra';
+    const R = n === 'letra' ? {} : dueSkiSK(put_, t, D, xs, zb, { anim: 'sentadoBalda', y: B.alto, dir: 1, expr: n === 'dos2' && t > PZ + 1.9 ? 'alarma' : undefined });   // en el inserto lo tapa la página
     if (solo && R.burbuja) bajBurbujasSK(put_, t, R.burbuja.centro[0], -(R.burbuja.centro[1] + R.burbuja.r), zb, { t0: S.balda + 1.4, dur: .12, n: 5, alto: 130, ancho: 8, r: 2.6, v: 55, sem: 3 });
     if (!solo) { const gira = n === 'dos2' && t >= tg, hp = dueHablaSK('pliego', t);
       dueMonSK(put_, t, D, 'pliego', xp, zb + 12, { y: B.alto, dir: gira ? 1 : -1, anim: gira ? (t < tg + .4 ? 'asustado' : t < tg + .85 ? 'golpe' : 'cerrado') : hp ? 'hablar' : 'reposo', t0: tg + .4, una: gira && t >= tg + .4 && t < tg + .85 });
@@ -242,8 +246,9 @@ function dueArbitroSK(put_, td, tr, D) { const S = SKDUE, CO = D.columna, q = { 
   if (dueEnSK(tr, S.lento + .1, S.lento + .65)) { q.anim = 'arbitra'; q.t0 = dueLentoSK(S.lento + .1); q.una = true; } else if (dueEnSK(tr, S.lento - 8.3, tI)) q.anim = 'arbitro';
   if (tr >= tI) hin = rep4HinchaSK(tr, tI + .04, 0, 1.3, .6);
   if (tr >= td0 + 1.6) { hin = 0; q.anim = q.habla ? 'hablar' : 'reposo'; } else if (tr >= td0) { q.anim = 'deshincha'; q.desde = 1.3; q.t0 = dueLentoSK(td0); q.una = true; q.lento = 1.45; hin = 1.3 * (1 - dueTSK(tr, td0, td0 + 1.6)); }
-  const r = hin < 1 ? 29 + 23 * hin : 52 + 29 * (hin - 1), y = CO.alto + r - 3; if (q.anim !== 'deshincha') q.hinchado = hin;
-  return dueMonSK(put_, td, D, 'globo', CO.x + (CO.cimbreo || 0) * CO.alto, CO.z - 1, { y, ...q }); }
+  const r = hin < 1 ? 29 + 23 * hin : 52 + 29 * (hin - 1), y = CO.alto + r - 3, x = CO.x + (CO.cimbreo || 0) * CO.alto; if (q.anim !== 'deshincha' && hin > 0) q.hinchado = hin;
+  const pa = toPx(PJ(x, -(y - 30), CO.z - 1)), mg = (r + 40) * PS(CO.z) * U; if (pa[1] < 0 || pa[0] < -mg || pa[0] > W + mg) return null;   // fuera de cuadro: 3–5 ms que no se ven
+  return dueMonSK(put_, td, D, 'globo', x, CO.z - 1, { y, ...q }); }
 let DUE_DUE_K_SK = null;
 function dueDuePlanosSK() { const S = SKDUE; return DUE_DUE_K_SK || (DUE_DUE_K_SK = [[S.A, 'general', 1.06], [S.sala + 2.6, 'rec', 1.03], [S.saludo, 'dos', 1.03], [S.enguardia, 'estC', 1.04], [S.persona31, 'skiC', 1.03], [S.vamosaver, 'estC', 1.03],
   [S.lento, 'arb', 1.02], [S.lento + .8, 'dosL', 1.02], [S.estocada1, 'dosE', 1], [S.tajo, 'dosT', 1], [S.tajo + 3.5, 'reloj', 1.05], [S.nosueltes, 'bind', 1.06], [S.desarma, 'dosD', 1.03], [S.rampa, 'dosR', 1], [S.clava + DUE_SK.IMP + 1, 'dosC', 1.03],
@@ -266,10 +271,12 @@ const DUE_DUE_CAM_SK = {
 function sceneDueloSK(t) { const S = SKDUE, G = DUE_SK, tr = t, td = dueLentoSK(t), P = duePlanoSK(t, dueDuePlanosSK()), n = P.n, ON = [], st = dueDueloSK(tr), s = st.s, e = st.e;
   camSet(dueCamSK(t, P, DUE_DUE_CAM_SK));
   const cerca = ['estC', 'skiC', 'arb', 'bind', 'reloj', 'ticC', 'arbC', 'skiG', 'col', 'skiF'].includes(n), tI = S.clava + G.IMP, tT = S.tic + G.TIC, tC = dueLentoSK(tI), tP = dueLentoSK(S.desclava + .9);
-  const abierto = ['general', 'general2', 'rec', 'pista', 'pistaS', 'vacia', 'recC'].includes(n);   // solo los planos abiertos llevan cáusticas y haces: el resto no llega a 16 ms con ellas
+  const abierto = ['general', 'general2', 'rec', 'pista', 'pistaS', 'vacia', 'recC'].includes(n);   // los planos abiertos llevan haces (1 ms); las cáusticas (3,5 ms) solo caben en la sala vacía, ya con los farolillos apagados (se acabó la subasta)
+  /* farolillos (5 ms: dos pasadas de luz a pantalla entera): fuera en la cámara lenta (las bandas tapan la zona de los halos y no se nota), en los planos cortos sin farolillo en cuadro (ahí el tono del postFx más cálido, fijo en el plano: gratis) y, apagados de verdad, desde que la sala se vacía */
+  const sinFar = ['dosL', 'dosE', 'dosT', 'reloj', 'bind', 'dosD', 'dosR', 'dosC', 'dosK', 'ticC', 'dosB2', 'skiC', 'skiG', 'vacia', 'recC', 'skiF'].includes(n), calido = ['dosB2', 'skiC', 'skiG'].includes(n);
   DUE_LUZ_SK.sinBorde = ['general', 'general2', 'vacia', 'pista', 'pistaS', 'bind', 'reloj', 'ticC'].includes(n);
   let RS = null, RE = null;
-  subastasSK(put, td, { hora: 11.75 + (tr - S.A) / 3600 * 9, clava: tC, sirena: dueLentoSK(S.sirena), mazo: false, causticas: abierto && n !== 'rec' && n !== 'recC' ? undefined : 0, rayos: abierto && n !== 'general' && n !== 'general2' ? undefined : 0, agua: abierto ? .7 : .5, temblor: [[tC, G.CX - 90, 1000, .5], [tP, G.CX - 90, 1000, .25]],
+  subastasSK(put, td, { hora: 11.75 + (tr - S.A) / 3600 * 9, clava: tC, sirena: dueLentoSK(S.sirena), sirenaFin: dueLentoSK(S.queeseso - .8) /* calla justo en el corte: su luz (dos capas a pantalla entera) no cabe en el plano corto */, mazo: false, causticas: n === 'vacia' ? undefined : 0, rayos: abierto ? undefined : 0, luces: sinFar ? 0 : undefined, tono: calido ? [232, 236, 206] : undefined, agua: abierto ? .7 : .5, temblor: [[tC, G.CX - 90, 1000, .5], [tP, G.CX - 90, 1000, .25]],
     items: (put_, td, D) => {
       if ((!cerca || n === 'arb' || n === 'arbC')) duePublicoSK(put_, td, tr, D);
       if (n !== 'bind' && n !== 'ticC' && n !== 'reloj') { recolectoraSK(put_, td, D.recolectora[0] - 40, D.recolectora[1], { anim: dueHablaSK('recolectora', tr) ? 'hablar' : 'sentada', dir: -1, habla: dueHablaSK('recolectora', tr), mira: [-.8, tr > S.vacia ? .1 : -.1] });
