@@ -34,12 +34,11 @@ function dueBandasSK(k) { if (k < .005) return; const h = Math.round(H * .072 * 
 function dueOpcSK(D, x, z) { if (!D || !D.opcSK) return {}; const q = { ...D.opcSK(x, z, {}) }; if (Array.isArray(q.luz)) q.luz = q.luz.filter(l => typeof l === 'number' || (l && (l.a ?? .4) > .12)); if (DUE_LUZ_SK.sinBorde) delete q.borde; return q; }
 const DUE_LUZ_SK = { sinBorde: false };   // se fija al empezar cada cuadro (por plano): en los planos muy abiertos el borde no se ve y en los muy cerrados cuesta otra pasada a pantalla casi entera
 /* SKI y los demás, ya con el suelo y la luz del decorado. o.tr: el reloj de la película cuando t es el del agua */
-function dueSkiSK(put_, t, D, x, z, o = {}) { const tr = o.tr ?? t, q = dueOpcSK(D, x, z), w = { ...skiEstadoSK(tr), ...q, ...o }; delete w.tr; { const X = (typeof window !== 'undefined' && window.__dueSin) || {}; if (X.luz) delete w.luz; if (X.borde) delete w.borde; if (X.burb) { w.burbuja = 0; w.agua = false; } }
+function dueSkiSK(put_, t, D, x, z, o = {}) { const tr = o.tr ?? t, q = dueOpcSK(D, x, z), w = { ...skiEstadoSK(tr), ...q, ...o }; delete w.tr;
   if (w.expr === undefined) { const d = dueLineaSK('ski', tr, .3); if (d && d.face && d.face.expr) w.expr = d.face.expr; } if (!w.expr) delete w.expr;
   return skiSK(put_, t, x, z, w); }
 const DUE_K1_SK = /^(lenguado|estoque|globo|octavia|burbujero|pez\d|miron\d|funcionario\d?)$/;
 function dueMonSK(put_, t, D, id, x, z, o = {}) { const q = dueOpcSK(D, x, z), f = DUE_K1_SK.test(id) ? rep4SerSK : monstruoSK;
-  { const X = (typeof window !== 'undefined' && window.__dueSin) || {}; if (X.luz) delete q.luz; if (X.borde) delete q.borde; }
   return f(put_, t, id, x, z, { ...q, ...o }) || { cabeza: [x, 80, z], pies: [x, 0, z] }; }
 /* un papel legible que cae de golpe en pantalla (x, y en fracciones del cuadro) */
 function duePapelSK(que, t, t0, x, y, esc, q, o = {}) { const a = t - t0; if (a < 0) return; const e = 1 - Math.exp(-a * 16);
@@ -232,7 +231,7 @@ function duePublicoSK(put_, td, tr, D, o = {}) { const S = SKDUE, tS = dueLentoS
     const q = { y, dir: x < -60 ? 1 : -1, pos: false, habla: false, sombra: false, n: String(10 + (k * 7) % 89), anim: 'sienta', t0: -h * 9 }, ts = tV + h * 1.9 + (k % 7) * .12;
     if (td >= ts) { x += (td - ts) * (230 + 90 * h); if (x > 1470) return; q.dir = 1; q.anim = 'andar'; q.t0 = -h; }
     else if (q.dir < 0) q.n = '';                      // en espejo el número de la aleta saldría del revés
-    if (td >= ts) { }
+    if (td >= ts) { /* ya se va */ }
     else if (td >= tS) { q.anim = 'levanta'; q.t0 = tS + h * .06; q.una = true; }
     else if (tr >= S.clava + DUE_SK.IMP && mir) q.anim = 'emocion'; else if (tr >= S.lento - 6 && h > .35) q.anim = 'atiende';
     const px = toPx(PJ(x, -y - 40, z))[0]; if (px < -W * .06 || px > W * 1.06) return;
@@ -269,18 +268,18 @@ function sceneDueloSK(t) { const S = SKDUE, G = DUE_SK, tr = t, td = dueLentoSK(
   const cerca = ['estC', 'skiC', 'arb', 'bind', 'reloj', 'ticC', 'arbC', 'skiG', 'col', 'skiF'].includes(n), tI = S.clava + G.IMP, tT = S.tic + G.TIC, tC = dueLentoSK(tI), tP = dueLentoSK(S.desclava + .9);
   const abierto = ['general', 'general2', 'rec', 'pista', 'pistaS', 'vacia', 'recC'].includes(n);   // solo los planos abiertos llevan cáusticas y haces: el resto no llega a 16 ms con ellas
   DUE_LUZ_SK.sinBorde = ['general', 'general2', 'vacia', 'pista', 'pistaS', 'bind', 'reloj', 'ticC'].includes(n);
-  let RS = null, RE = null; const X = (typeof window !== 'undefined' && window.__dueSin) || {};
-  subastasSK(put, td, { hora: 11.75 + (tr - S.A) / 3600 * 9, clava: tC, sirena: dueLentoSK(S.sirena), mazo: false, causticas: abierto && n !== 'rec' && n !== 'recC' ? undefined : 0, rayos: abierto ? undefined : 0, agua: abierto ? .7 : .5, temblor: [[tC, G.CX - 90, 1000, .5], [tP, G.CX - 90, 1000, .25]], ...(X.deco || {}),
+  let RS = null, RE = null;
+  subastasSK(put, td, { hora: 11.75 + (tr - S.A) / 3600 * 9, clava: tC, sirena: dueLentoSK(S.sirena), mazo: false, causticas: abierto && n !== 'rec' && n !== 'recC' ? undefined : 0, rayos: abierto && n !== 'general' && n !== 'general2' ? undefined : 0, agua: abierto ? .7 : .5, temblor: [[tC, G.CX - 90, 1000, .5], [tP, G.CX - 90, 1000, .25]],
     items: (put_, td, D) => {
-      if ((!cerca || n === 'arb' || n === 'arbC') && !X.pub) duePublicoSK(put_, td, tr, D);
-      if (n !== 'bind' && n !== 'ticC' && n !== 'reloj' && !X.rec) { recolectoraSK(put_, td, D.recolectora[0] - 40, D.recolectora[1], { anim: dueHablaSK('recolectora', tr) ? 'hablar' : 'sentada', dir: -1, habla: dueHablaSK('recolectora', tr), mira: [-.8, tr > S.vacia ? .1 : -.1] });
+      if ((!cerca || n === 'arb' || n === 'arbC')) duePublicoSK(put_, td, tr, D);
+      if (n !== 'bind' && n !== 'ticC' && n !== 'reloj') { recolectoraSK(put_, td, D.recolectora[0] - 40, D.recolectora[1], { anim: dueHablaSK('recolectora', tr) ? 'hablar' : 'sentada', dir: -1, habla: dueHablaSK('recolectora', tr), mira: [-.8, tr > S.vacia ? .1 : -.1] });
         recTarroSK(put_, td, D.tarro[0], D.tarro[2], { kg: '4,9 kg', y: D.tarro[1] }); }
-      if (!X.arb) dueArbitroSK(put_, td, tr, D);
+      dueArbitroSK(put_, td, tr, D);
       /* don Estoque */
-      if (!e.fuera && !X.est) { const q = { dir: e.dir, anim: e.anim, y: e.y, habla: dueHablaSK('estoque', tr) }; if (e.u !== undefined) q.u = e.u; if (e.rot) q.rot = e.rot; if (e.muro !== undefined) q.muro = e.muro;
+      if (!e.fuera) { const q = { dir: e.dir, anim: e.anim, y: e.y, habla: dueHablaSK('estoque', tr) }; if (e.u !== undefined) q.u = e.u; if (e.rot) q.rot = e.rot; if (e.muro !== undefined) q.muro = e.muro;
         RE = dueMonSK(put_, td, D, 'estoque', e.x, G.Z, q); }
       /* SKI */
-      if (!X.ski) { const q = { tr, anim: s.anim, dir: s.dir, y: s.y, onda: s.onda }; if (s.u !== undefined) q.u = s.u; if (s.i !== undefined) q.i = s.i;
+      { const q = { tr, anim: s.anim, dir: s.dir, y: s.y, onda: s.onda }; if (s.u !== undefined) q.u = s.u; if (s.i !== undefined) q.i = s.i;
         if (n === 'skiF') q.expr = 'alarma'; if (dueEnSK(tr, tI, tI + 2.1) || dueEnSK(tr, tT, S.tocado)) q.expr = 'alarma';
         RS = dueSkiSK(put_, td, D, s.x, G.ZS, q); }
       if (RS && RS.burbuja) bajBurbujasSK(put_, td, RS.burbuja.centro[0], -(RS.burbuja.centro[1] + RS.burbuja.r), G.ZS, { t0: dueLentoSK(S.vacia + .8), dur: .12, n: 5, alto: 130, ancho: 8, r: 2.6, v: 55, sem: 33 });

@@ -45,7 +45,7 @@ function basInsPxSK(que, o, px, py, w, h, col) { const [iw, ih] = REP4_INS_MED_S
 /* =====================================================================
    LA BÁSCULA: quién está dónde (todo sale de aquí, función de t)
    ===================================================================== */
-const BAS_SK = { PL: [0, 1150, 376], W1: [-80, 764], W2: [-200, 760], W3: [-320, 756], WE: [-60, 768], WS: [60, 850], WB: [110, 850], WP: [60, 840], L0: [370, 862], L1: [-67, 850], RB: [217, 775], RP: [118, 745], _: null };
+const BAS_SK = { PL: [0, 1150, 376], W1: [-80, 764], W2: [-200, 760], W3: [-320, 756], WE: [-60, 768], WS: [60, 850], WB: [110, 850], WP: [60, 840], L0: [370, 862], L1: [-67, 850], RB: [198, 775], RP: [150, 745], _: null };
 function basBasSK() { if (BAS_SK._) return BAS_SK._; const S = SKBAS, B = BAS_SK;
   const brusca = [[S.brusca - .5, ...B.W1], [S.brusca + 2.8, ...B.WB], [S.malmira + 1.4, ...B.WB], [S.malmira + 3.7, ...B.RB]];
   const pliego = [[S.brusca - .3, ...B.W2], [S.brusca + 3.6, ...B.W1], [S.malmira + .7, ...B.W1], [S.cofre + .4, ...B.WP], [S.companeroE + .1, ...B.WP], [S.companeroE + 3.5, ...B.RP]];
@@ -75,11 +75,11 @@ function sceneBasculaSK(t) { const S = SKBAS, B = BAS_SK, Z = basBasSK(), T = Z.
     [S.casilla, 'pliegoC', 1.04], [S.buscaotra, 'skiB', 1.04], [S.buscaotraE + .15, 'final', 1]];
   const P = basPlanoSK(t, K), n = P.n, yP = 30, yS = 119 + yP;
   const C = { gen: [[0, 1150, .6, -600, -40, -1250, -300], [20, 880, 1.15, -220, 120, -560, -200]], sube1: [[-25, 800, 4.2, -40, 170, 420, -50], [35, 815, 4.2, -40, 170, 420, -50]], esfera: [0, 1720, .9, -1010, 0, 300, -800], dos: [140, 852, 2.5, 0, 395, 155, -130],
-    brusca: [110, 850, 5.5, -55 - yP, 10, 470, -65 - yP], sube2: [30, 822, 4.4, -25 - yP, 170, 400, -45 - yP], dosP: [225, 852, 2.9, 0, 390, 200, -105], pliego: [60, 840, 7, -30 - yP, 30, 520, -50 - yP], leng: [395, 862, 5, -85, 0, 420, -100],
-    pliego2: [60, 840, 8.5, -30 - yP, 20, 560, -45 - yP], dosP2: [264, 852, 2.6, 0, 395, 155, -130], sube3: [-20, 815, 4, -30, 250, 380, -45], esfera2: [0, 1720, .9, -1010, 0, 300, -800], skiArriba: [60, 850, 1.7, -30, 440, 230, -40],
-    esfera3: [0, 1720, .95, -1010, 0, 300, -800], genRojo: [0, 1150, .62, -560, -40, -1250, -300], cola: [-780, 860, 2.6, -40, 100, 330, -90], todos: [-100, 850, 1.5, -100, 250, -150, -160], leng2: [375, 862, 4.2, -80, 30, 400, -100],
-    skiG: [66, 850, 6, -yS, -30, 500, -yS], leng3: [375, 862, 5, -85, 0, 420, -100], placa: [0, 1720, 1.6, -700, 0, 520, -700], skiG2: [66, 850, 7.5, -yS, -20, 540, -yS], dosS: [215, 855, 2.6, 0, 395, 155, -130],
-    escribe: [355, 862, 4.2, -75, 40, 420, -95], insTas: [355, 862, 4.2, -75, 40, 420, -95], pliegoV: [100, 850, 3.4, -199, -492, 330, -40], skiP: [66, 850, 6, -yS, -30, 500, -yS], lengL: [375, 862, 5.5, -85, 0, 440, -95],
+    brusca: [110, 850, 5.5, -55 - yP, 10, 470, -65 - yP], sube2: [30, 822, 4.4, -25 - yP, 170, 400, -45 - yP], dosP: [225, 852, 2.9, 0, 390, 200, -105], pliego: [60, 840, 7, -30 - yP, 30, 520, -50 - yP], leng: [400, 862, 5, -85, 0, 690, -100],
+    pliego2: [60, 840, 8.5, -30 - yP, 20, 560, -45 - yP], dosP2: [264, 852, 2.6, 0, 395, 155, -130], sube3: [[-115, 815, 4, -30, 250, 380, -45], [-95, 815, 4, -30, 250, 380, -45]], esfera2: [0, 1720, .9, -1010, 0, 300, -800], skiArriba: [60, 850, 1.7, -30, 440, 230, -40],
+    esfera3: [0, 1720, .95, -1010, 0, 300, -800], genRojo: [0, 1150, .62, -560, -40, -1250, -300], cola: [-780, 860, 2.6, -40, 100, 330, -90], todos: [-100, 850, 1.5, -100, 250, -150, -160], leng2: [400, 862, 4.2, -80, 30, 700, -100],
+    skiG: [66, 850, 6, -yS, -30, 500, -yS], leng3: [395, 862, 5, -85, 0, 690, -100], placa: [0, 1720, 1.6, -700, 0, 520, -700], skiG2: [66, 850, 7.5, -yS, -20, 540, -yS], dosS: [215, 855, 2.6, 0, 395, 155, -130],
+    escribe: [388, 862, 4.2, -75, 40, 700, -95], insTas: [388, 862, 4.2, -75, 40, 700, -95], pliegoV: [170, 850, 3.4, -199, -492, 330, -40], skiP: [66, 850, 6, -yS, -30, 500, -yS], lengL: [388, 862, 5.5, -85, 0, 690, -95],
     skiPer: [-70, 840, 2, -100, 230, 60, -150], ronda: [150, 880, 2.2, 0, 400, 80, -180], capucha: [0, 850, 5, -120 - yP, 0, 480, -120 - yP], insEti: [0, 850, 5, -120 - yP, 0, 480, -120 - yP], dosF: [-5, 850, 4.4, -105 - yP, 50, 420, -115 - yP],
     lengN: [-35, 850, 5, -90 - yP, -10, 470, -100 - yP], skiN: [55, 850, 6, -yS, -30, 500, -yS], insFe: [-5, 850, 4.4, -105 - yP, 50, 420, -115 - yP], insFe2: [-5, 850, 4.4, -105 - yP, 50, 420, -115 - yP], skiCalla: [56, 850, 8, -yS - 3, -10, 560, -yS - 3],
     lengS: [-35, 850, 5, -90 - yP, -10, 470, -100 - yP], mascara: [53, 850, 11, -yS, 0, 620, -yS], skiNi: [55, 850, 7, -yS, -20, 540, -yS], pliegoC: [105, 800, 3.4, -70, 130, 330, -110], skiB: [66, 850, 6, -yS, -30, 500, -yS],
@@ -87,8 +87,9 @@ function sceneBasculaSK(t) { const S = SKBAS, B = BAS_SK, Z = basBasSK(), T = Z.
   camSet(basCamSK(t, P, C));
   const cerca = !['gen', 'genRojo', 'final', 'cola', 'todos', 'esfera', 'esfera2', 'esfera3', 'placa', 'skiArriba'].includes(n), ancho = n === 'gen' || n === 'genRojo' || n === 'final' || n === 'todos';
   const adv = sm(basTSK(t, S.brusca + 2.8, S.brusca + 3.7)) + sm(basTSK(t, S.pliego + 5.2, S.pliego + 6.1)), avanza = (t > S.brusca + 2.8 && t < S.brusca + 3.7) || (t > S.pliego + 5.2 && t < S.pliego + 6.1);
+  const barato = ['mascara', 'skiCalla', 'skiG2', 'skiNi', 'insTas', 'insEti', 'insFe', 'insFe2'].includes(n);   /* primerísimos planos e insertos: sin cáusticas ni rayos (no se ven y cuestan) */
   const opt = { aguja: basAgujaSK(t), tiembla: t >= S.aguja && t < S.campana ? basTSK(t, S.aguja + .8, S.campana) : 0, alarma: S.campana + .12, alarmaFin: S.eter - .4, peso: basPesoSK(t),
-    causticas: ['mascara', 'skiCalla', 'skiG2', 'skiNi'].includes(n) ? 0 : 1, agua: 0, rayos: 1, ...(globalThis.__basOpt || {}),
+    causticas: barato ? 0 : 1, agua: 0, rayos: barato ? 0 : 1,
     items: (put_, tt, D) => {
       const O = (x, z, y) => { const q = { ...D.opcSK(x, z) }; if (y !== undefined) q.y = y; return q; };
       /* ---- don Lenguado ---- */
@@ -105,7 +106,7 @@ function sceneBasculaSK(t) { const S = SKBAS, B = BAS_SK, Z = basBasSK(), T = Z.
         if (t >= S.companero && t < S.sube) q.expr = 'respeto';
         basMonSK(put_, t, 'lenguado', r.x, r.z, { ...q, anim, dir }); }
       /* ---- Brusca ---- */
-      { const r = basRutaSK(t, Z.brusca), q = O(r.x, r.z, basPisoSK(D, r.x, r.z)); let anim = 'masticar', dir = t >= S.campana + .3 && t < S.eter + 1 ? -1 : 1;
+      { const r = basRutaSK(t, Z.brusca), q = O(r.x, r.z, basPisoSK(D, r.x, r.z)); let anim = 'masticar', dir = t >= S.campana + .3 && t < S.eter ? -1 : 1;
         if (r.mueve) { anim = 'andar'; dir = r.dir || 1; q.t0 = r.t0; q.lento = t < S.cabra + 1 ? .62 : .7; } else if (t >= S.malmira - .15 && t < S.malmira + 1.4) anim = 'ofendida'; else if (t >= S.cabra && t < S.malmira) anim = 'mirar';
         else if (t >= S.campana && t < S.eter + 1) anim = 'mirar';
         basMonSK(put_, t, 'brusca', r.x, r.z, { ...q, anim, dir }); }
@@ -179,7 +180,7 @@ function sceneRecolectoraSK(t) { const R = SKREC, SX = 0, SY = 125, SZ = 1000;
   const kSil = sale ? 0 : 1 - basTSK(t, R.entra - .05, R.entra + .55);
   const so = sale ? 0 : t < R.entra ? .28 * sm(basTSK(t, R.sombra, R.sombra + 1.9)) + .52 * sm(basTSK(t, R.sombra + 1.9, R.entra - .2)) : .8 * (1 - sm(basTSK(t, R.entra + .1, R.entra + 2.2)));
   
-  const opt = { sombra: t < R.sombra ? 0 : so, causticas: 1, agua: 1, rayos: 1, ...(globalThis.__basOpt || {}),
+  const opt = { sombra: t < R.sombra ? 0 : so, causticas: 1, agua: 1, rayos: 1,
     items: (put_, tt, D) => {
       /* SKI en su balda */
       { const hx = p.x + dir * 110; let sd = t < R.sombra + 2.4 ? 1 : t < R.entra + 5 ? -1 : hx < SX ? -1 : 1; if (t >= R.ofenda && t < R.seva - 2.6) sd = 1; if (t >= R.intranquila + 2.6 && t < R.criterio) sd = 1;
