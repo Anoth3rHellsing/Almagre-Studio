@@ -131,7 +131,7 @@ function ateFondoSK(t) { const S = SKMAR, F = ATE_FONDO_SK, [xs, zs] = F.SKI, [x
     respira: [xs + 6, zs, 3.3, -98, 10, zs - 330, -100],
     pago: [232, 1470, 2.0, -122, 30, 920, -140],
     frasco: [268, 1490, 4.0, -112, 20, 1228, -170],
-    elmar: tt => cEnc(lerp(120, 180, ateTSK(tt, m1, m2)), 1500, .3, -560, 185, -2100, -70),
+    elmar: tt => cEnc(lerp(120, 180, ateTSK(tt, m1, m2)), 1500, .3, -700, 185, -2100, -70),
     burb: [xd - 34, zd, 3.3, -150, 10, zd - 330, -150],
     pliego: [xl + 8, zl, 4.4, -30, 110, zl - 180, -45],
     tresdias: [34, 1385, 1.62, -84, 40, 700, -100],
