@@ -17,4 +17,7 @@ Object.assign(MOODS, Object.fromEntries(Object.entries({
   feriante: { cps: 28, every: 2, pitch: 1.32, wave: 'square', vol: .035, dur: .035, glide: 1.06 },   // Tenazas: rápido y chillón, de mercadillo
   seco: { cps: 18, every: 2, pitch: .9, wave: 'pulse', vol: .042, dur: .05 },                     // la Patrona: medio, plano, sin subidas
   aguijon: { cps: 9, every: 3, pitch: .5, wave: 'triangle', vol: .055, dur: .12 },               // Aguijón: muy grave y corto, dos o tres bleeps por frase
+  viscoso: { cps: 14, every: 2, pitch: .56, wave: 'sine', vol: .06, dur: .13, glide: .88 },           // la Recolectora: grave, suave y lento, con un deslizamiento viscoso
+  impreso: { cps: 19, every: 2, pitch: 1.0, wave: 'pulse', vol: .038, dur: .03 },                     // los funcionarios de Bajamar: monótono, de máquina de escribir
+  estoque: { cps: 24, every: 2, pitch: 1.5, wave: 'square', vol: .034, dur: .025 },                   // don Estoque: agudo y cortante, en staccato
 }).filter(([k]) => !MOODS[k])));
