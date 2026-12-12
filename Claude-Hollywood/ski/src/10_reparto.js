@@ -710,7 +710,7 @@ REP_AVANCE_SK.brusca = { andar: 1.5 };
    de Brusca); el cabo que le asoma por debajo de la boca lo pinta el cuadro.
    ===================================================================== */
 Object.assign(REP_PAL_BRUSCA_SK, { o: [150, 214, 236, 215], O: [244, 252, 255], g: [112, 168, 120], G: [58, 112, 90], S: [200, 174, 124], s: [138, 110, 76] });
-const REP_BRUSCA_SOGA_SK = [27, -50];
+const REP_BRUSCA_SOGA_SK = [27.7, -50.8];
 function repBrusca4SK(o = {}) {
   const PEL = 'PABCD', BAR = 'FFfBC', CUE = 'HHhjj', m = [0, 1, 0, -1][(o.masca || 0) % 4];
   const ag = o.agua === undefined ? 1 : +o.agua, w = (o.ondea || 0) * REP_TAU_SK, sw = Math.sin(w), sw2 = Math.sin(w + 1.4);

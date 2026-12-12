@@ -1,6 +1,47 @@
 /* =====================================================================
-   LAS DESVENTURAS DE SKI · 24 · BAJAMAR (capítulo 4, agente E1) · prefijo baj, sufijo SK
-   (cabecera provisional)
+   LAS DESVENTURAS DE SKI · 24 · BAJAMAR (capítulo 4, «Precio por kilo») · prefijo baj, sufijo SK
+   El agua de todo el capítulo y los exteriores bajo el mar: la caída por mar abierto, el fondo con el quiosco de burbujas, la ciudad de
+   Bajamar y el borde del abismo. Mundos 2.5D del motor: 1 = 1 cm, y hacia abajo (suelo en y 0, negativo = arriba), la cámara mira a +z.
+   En los sitios publicados, «alto» son cm sobre el suelo, hacia ARRIBA (el o.y de skiSK / monstruoSK); una «y» es la del motor.
+
+   EL CONTRATO (como 22_dunas.js y 23_varadero.js): fn(put_, t, o) → D = { fin, luz, luzSK, opcSK, …sitios }; o.items(put_, t, D) mete a los
+   personajes; D.opcSK(x, z, extra) da sus opciones (pie en el suelo o extra.y, luz del sitio, filo de luz de arriba, color de la sombra).
+   Todo es función de t y de la cámara. Los suelos son LLANOS (y 0): lo pintado y lo pisado coinciden.
+
+   EL AGUA (la usan también los interiores y las escenas)
+     bajAguaSK(t, o) → A        por capas: cáusticas en el suelo (en el acto), rayos de detrás (a 3200 cm de la cámara), motas y burbujas
+                                en seis capas de distancia (190 … 5200 cm), rayos de delante (en la capa de luz) y A.velo() (el tinte final,
+                                en antesLuz). Con o.put cada capa entra en la lista de profundidad: queda detrás o delante de cada personaje.
+                                Sin o.put: o.capas 'detras' | 'delante' | 'todas' (corte en o.corte, 600 cm). Opciones, en su cabecera.
+     bajBurbujasSK(put_, t, x, y, z, o)   un chorro o una ráfaga de burbujas en un punto (estelas con o.camino, golpes con o.t0 y o.dir).
+     bajArenaSK(put_, t, x, z, o)         la nube de arena de algo que se posa (o.t0).
+     bajColSK(prof) → {arriba, niebla, abajo, tinte} · BAJ_PROF_SK (.72: Bajamar) · bajNieSK(z): cuánto se pierde algo a esa distancia.
+     bajSprSK / bajBillSK: un sprite con su silueta de niebla y su capa de luces (lo encendido atraviesa la niebla), para atrezo propio.
+   LOS SITIOS
+     marAbiertoSK   BAJ_MAR_SK     la superficie es y 0 y la y es la profundidad. D.opcSK(x, z, p, extra). o.chof, o.prof.
+     fondoSK        BAJ_FONDO_SK   la arena y el QUIOSCO (mostrador y −96; burbujero [260, 1552]; cliente [150, 1385]). o.polvo, o.globos.
+     bajamarSK      BAJ_CIUDAD_SK  la avenida (x ±450, z 150…5000), la PUERTA (z 300), DISPENSADOR, TABLON, MARCADOR, VENTANILLA, ADUANA
+                    BAJ_COLAS_SK   (z 5200), FAROLAS (la 0 ronca), TUBOS, CUERDAS; las colas: numero, ventanilla, vertical, calle, diagonal,
+                                   tubo → bajColaSK(nombre, n, sep, desde) o D.cola(…) = [{x, alto, z, mira, i}]. o.turno, o.ticket, o.hora.
+     bordeSK        BAJ_BORDE_SK   la meseta y el acantilado; la farola-rape grande en [190, 1480]; D.asiento [x, alto, z] (se mueve con el
+                                   ronquido); BRUSCA [−270, 1240], PLIEGO [−50, 1370]. o.brilla t0.
+     bajRonquidoSK(t) → {a, k, inhala, sopla, per}: el ronquido (ciclo de 3,8 s: BAJ_RONCA_SK), el mismo para el dibujo y para el sonido.
+   ENCUADRES: BAJ_ENC_SK[sitio][plano] = argumentos de cEnc (copiados en DEC_ENC_SK):
+     mar: chof, bajo, medio, hondo, fila (y bajMarEncSK(p, ps, dx, sy) para seguir la caída a la profundidad p)
+     fondo: general, llegan, quiosco, cartel, ciudad, ras
+     bajamar: revelacion, puerta, entrada, cartel, general, numero, calle, colas, vertical, dispensador, marcador, tablon, papel,
+              ventanilla, farola, aduana
+     borde: general, ski, abismo, ciudad, brusca, alto
+   BANCO DE PRUEBAS: bajPruebaSK(sitio, t, o) (o.plano, o.ski, o.brusca, o.pliego, o.puestos, o.sentado) → cap4/pruebas/bajamar.js
+
+   RENDIMIENTO (1280 × 720, ms de JS por cuadro con window.__perf; hoja pruebas/out/hoja_bajamar.png):
+     mar 2–4 ms · fondo 5–8 · bajamar 7–11 (13 con el tablón en primer término) · borde 4–8.
+   Y UN TOPE QUE NO ES DE JS: cada lienzo DISTINTO que se dibuja en un cuadro cuenta (ancho × alto × 4 bytes: texturas, sprites y sus capas
+   de niebla y de luces, los búferes de luz, el propio cuadro). Por encima de ~30 MB por cuadro el navegador se pasa de su caché y el cuadro
+   salta de ~8 a ~40 ms de golpe (medido: 29 MB → 10 ms; 33 MB → 42 ms). Estos decorados gastan, solos: mar 7 MB · fondo 14 · bajamar 12–18 ·
+   borde 12. Lo que queda hasta ~28 es para el reparto de la escena. Por eso los edificios llevan la niebla y las luces a media resolución,
+   la segunda fila va a 8 cm por píxel y el telón lejano a 12 (pruebas/bajamar.js da los MB de cada encuadre).
+   LA CARGA: en el capítulo 4 (existe SKBAJ) se pinta todo en la carga (~1,5 s); en otro capítulo nada: cada sitio se pinta al usarlo.
    ===================================================================== */
 const BAJ_SK = {};                                    /* lo pintado (cada cosa la primera vez que se usa, o en la carga del capítulo 4) */
 const PAL_BAJ_SK = {
@@ -145,8 +186,8 @@ function bajVeloSK(C, prof, k = 1) { if (k > .01) tint(C.tinte, (.1 + .1 * prof)
      o.zRayos     distancia a la cámara de los rayos de detrás (3200). o.suelo0 / o.techo: la y por debajo / por encima de la cual no hay motas
                   ni burbujas (el suelo: 0; el techo de una sala: −820…). o.fuentes: [[x, y, z, {…}], …] chorros continuos (bajBurbujasSK).
      A = { prof, col {arriba, niebla, abajo, tinte}, velo(k): el tinte final (llámalo en antesLuz, o después de flush) }
-     Coste (1280 × 720, CPU): cáusticas 1,2 ms · rayos de detrás 1,5 · rayos de delante 0,4 (van en la capa de luz) · motas y burbujas 0,8 ·
-     velo 0,9 · fondo 0,6.
+     Coste (1280 × 720): todo junto, 2–4 ms por cuadro (fondoSK: 9 ms con el agua, 5,5 sin ella); la mitad son las cáusticas y los
+     rayos de detrás. En MB de lienzos (ver la cabecera): 1,5 (la red de cáusticas, el rayo y las burbujas).
    ===================================================================== */
 function bajAguaSK(t, o = {}) {
   const prof = clamp(o.prof ?? BAJ_PROF_SK), C = bajColSK(prof), put_ = o.put, capas = o.capas || 'todas', corte = o.corte ?? 600, kr = (o.rayos ?? 1) * (1 - prof * .5), kp = o.particulas ?? 1, kb = o.burbujas ?? 1, det = capas !== 'delante', del = capas !== 'detras';
@@ -1054,6 +1095,7 @@ function bajPruebaSK(sitio, t, o = {}) {
   fn(put, t, { ...o, items: (put_, tt, D) => { if (o.extra) o.extra(put_, tt, D);
     if (o.puestos && D.cola && typeof bajCiudadPintaSK === 'function') { const Pz = bajCiudadPintaSK().peces, Nq = o.puestos === true ? { numero: 14, ventanilla: 9, vertical: 12, calle: 12, diagonal: 11, tubo: 9 } : o.puestos; let q = 0;   /* figurantes de prueba en los puestos de las colas */
       for (const nom in Nq) for (const c of D.cola(nom, Nq[nom])) { const S = Pz[(q++) % Math.max(1, Pz.length)]; if (S) put_(c.z, () => { if (c.alto < 50) sombraContacto(c.x - 26, c.x + 26, c.z - 9, c.z + 9, { r: 12, a: .4, col: [8, 24, 44], round: true }); decBillSK(S, c.x, -c.alto - 22 + Math.sin(tt * 1.3 + c.i) * 4, c.z, { sx: c.mira, k: 1.15 }); }); } }
+    if (o.sentado && D.asiento && typeof skiSK === 'function') skiSK(put_, tt, D.asiento[0], D.asiento[2], D.opcSK(0, 0, { y: D.asiento[1], parches: ['pecho', 'brazo', 'hombro', 'manoD'], espada: 'ganga', ...(o.sentado === true ? {} : o.sentado) }));
     for (const [x, z, so = {}] of sk) if (typeof skiSK === 'function') skiSK(put_, tt, x, z, { parches: ['pecho', 'brazo', 'hombro', 'manoD'], espada: 'ganga', ...op(D, x, z, so) });
     for (const [x, z, so = {}] of o.brusca || []) if (typeof monstruoSK === 'function') monstruoSK(put_, tt, 'brusca', x, z, { anim: 'masticar', ...op(D, x, z, so) });
     for (const [x, z, so = {}] of o.pliego || []) if (typeof monstruoSK === 'function') monstruoSK(put_, tt, 'pliego', x, z, op(D, x, z, so)); } });
