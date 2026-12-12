@@ -82,7 +82,7 @@ function ateCaidaSK(t) { const S = SKMAR, M = ATE_MAR_SK, Pf = ateMarProfSK(t), 
     plArriba: tt => { const q = ateMarProfSK(tt).pliego; return cEnc(xl - 30, zl, 1.7, Math.min(q, 250) - 70, 40, zl - 650, Math.min(q, 250) + 40); },
     plPasa: tt => cEnc(...bajMarEncSK(ateMarProfSK(tt).ski, 1.08, 330, 40)),
     blub: tt => cEnc(...bajMarEncSK(ateMarProfSK(tt).ski, 2.2, 10, 50)),
-    mascara: tt => { const q = ateMarProfSK(Math.min(tt, tSal)).ski; return cEnc(xs + 10, zs, 4.6, q - 100, -10, zs - 240, q - 100); },
+    mascara: tt => { const q = ateMarProfSK(Math.min(tt, tSal)).ski; return cEnc(xs + 10, zs, 4.6, q - 100, 45, zs - 240, q - 100); },
     inmenso: tt => { const q = ateMarProfSK(tt).ski; return cEnc(xs + 120, zs, .56, q - 250, 0, zs - 1960, q - 90); },
     blub2: tt => cEnc(...bajMarEncSK(ateMarProfSK(tt).ski, 2.4, -6, 50)),
   };
@@ -133,7 +133,7 @@ function ateFondoSK(t) { const S = SKMAR, F = ATE_FONDO_SK, [xs, zs] = F.SKI, [x
     frasco: [268, 1490, 4.0, -112, 20, 1228, -170],
     elmar: tt => cEnc(lerp(120, 180, ateTSK(tt, m1, m2)), 1500, .3, -560, 185, -2100, -70),
     burb: [xd - 34, zd, 3.3, -150, 10, zd - 330, -150],
-    pliego: [xl - 75, zl, 5, -30, 60, zl - 300, -52],
+    pliego: [xl + 30, zl, 6.5, -28, 40, zl - 300, -50],
     tresdias: [34, 1385, 1.62, -84, 40, 700, -100],
     nolodigas: tt => cEnc(xs + 8, zs, lerp(2.9, 3.7, sm(ateTSK(tt, S.encoge - .3, S.encoge + .5))), lerp(-98, -108, sm(ateTSK(tt, S.encoge - .3, S.encoge + .5))), 10, zs - 360, -104),
   };
@@ -148,7 +148,7 @@ function ateFondoSK(t) { const S = SKMAR, F = ATE_FONDO_SK, [xs, zs] = F.SKI, [x
       const corto = P.n === 'pliego', bEnc = t >= S.encoge ? burbujaSK(t) - .16 * ateTSK(t, S.encoge, S.encoge + .07) * Math.exp(-(t - S.encoge) * 2.6) : undefined;
       const R = corto ? null : ateSkiSK(put_, t, xs, zs, D.opcSK(xs, zs, { ...(bEnc !== undefined ? { burbuja: bEnc } : {}), y: hS, sombra: hS < 60, anim, t0: !posado ? S.chof : anim === 'sinAire' ? F.tS : anim === 'respira' ? (t < S.respira ? S.pop + .12 : S.respira) : 0, mofletes: t < S.pop ? 1 : undefined, dir: 1 })); POS.grimr = POS.ski; ATE_FONDO_SK._b = bEnc;
       /* Brusca: se posa de pie sin dejar de masticar */
-      ateMonSK(put_, t, 'brusca', xb, zb, D.opcSK(xb, zb, { y: hB, sombra: hB < 60, anim: hB > 1 ? 'hundirse' : 'masticar', t0: S.chof, dir: 1 }));
+      if (!corto) ateMonSK(put_, t, 'brusca', xb, zb, D.opcSK(xb, zb, { y: hB, sombra: hB < 60, anim: hB > 1 ? 'hundirse' : 'masticar', t0: S.chof, dir: 1 }));
       /* Pliego: llegó hace rato; el cangrejito y la cuenta */
       { const can = t >= S.cangrejito && t < S.cangrejito + .9, ha = ateHablaSK('pliego', t), tc = t - (S.cangrejito + .9), cx = Math.min(52, 34 + Math.max(0, tc) * 3.2);
         ateMonSK(put_, t, 'pliego', xl, zl, D.opcSK(xl, zl, { anim: can ? 'cangrejito' : ha ? 'hablar' : 'reposo', t0: can ? S.cangrejito : 0, dir: 1, cangrejo: !can && tc >= 0 ? [cx, 1, cx < 52 ? Math.floor(t * 7) : 0] : undefined, burb: .5 })); }
@@ -183,7 +183,7 @@ function sceneMarSK(t) { const S = SKMAR;
    ATE_BAJ_SK.pasa18: el marcador pasa del 17 al 18 justo antes del suspiro (así lo pide el encargo). El GUION guarda el 18 para la escena 5
    (SKVEN.marcador): si allí vuelve a pasar del 17 al 18, basta poner aquí pasa18 a false y el marcador se queda en el 17.
    ===================================================================== */
-const ATE_BAJ_SK = { pasa18: true, MIRAN: [[0, -850], [-175, -800], [150, -880]], DISP: [-185, 838], BRUSCA: [-40, 850], PLIEGO: [50, 800], TABLON: [290, 815], SKI2: [110, 800], ALGA: 4,
+const ATE_BAJ_SK = { pasa18: false, MIRAN: [[0, -850], [-175, -800], [150, -880]], DISP: [-185, 838], BRUSCA: [-40, 850], PLIEGO: [50, 800], TABLON: [290, 815], SKI2: [110, 800], ALGA: 4,
   get tSale() { return SKBAJ.numero + .3; }, get tCoge() { return SKBAJ.numero + 1.1; }, get tInserto() { return SKBAJ.numero + 1.32; }, get t18() { return SKBAJ.suspiro - .95; },
   get tAlga() { return SKBAJ.suspiro + .08; }, get tTodos() { return SKBAJ.suspiro + 1.66; }, get tCorre() { return SKBAJ.lee - .1; }, get tLlega() { return SKBAJ.lee + 1.0; }, get tPapel() { return SKBAJ.b12 + .9; } };
 /* una cola de K1 en los puestos de E1: bajColaSK(nombre…) → rep4SerSK en cada puesto, con la luz del sitio. o.anim 'suspira' van todos a la vez desde o.t0 */
@@ -237,7 +237,7 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
     ciudad: tt => { const u = ateTSK(tt, T.anota - .12, T.megusta - .15); return cEnc(lerp(-150, 150, u), 2900, .4, -400, 60, lerp(500, 760, u), -760); },
     mascara: [x2 + 10, z2, 4.6, -100, -10, z2 - 240, -100],
     claro: [150, zt, 1.9, -80, 30, zt - 560, -95],
-    aduana: tt => cEnc(40, 5200, .55, -440, 40, lerp(3420, 3560, sm(ateTSK(tt, T.aduana, T.END))), -200),
+    aduana: tt => cEnc(40, 5200, .55, -440, 40, lerp(3620, 3780, sm(ateTSK(tt, T.aduana, T.END))), -200),
   };
   const P = atePlanoSK(t, [[T.A, 'revela', 1], [T.colas, 'colas', 1.02], [T.colas + 1.4, 'vertical', 1], [T.cartel, 'cartel', 1], [T.numero, 'disp', 1.03], [T.marcador, 'marc', 1.03], [T.suspiro - .08, 'alga', 1.04], [T.suspiro + 1.45, 'todos', 1.02],
     [T.aire - .12, 'aire', 1.04], [T.lee - .15, 'tablon', 1.03], [B.tPapel, 'papel', 1.03], [T.b12 + 2.9, 'tablon2', 1.04], [T.llorando - .12, 'dos', 1.03], [T.aguademar - .12, 'pliegoC', 1.04], [T.todos - .12, 'ancho', 1],
@@ -251,7 +251,7 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
       ateColasSK(put_, t, D, susp ? { anim: 'suspira', t0: B.tTodos } : {}, t >= B.tAlga && t < B.tAlga + 1.44 ? { [B.ALGA]: { anim: 'suspira', t0: B.tAlga } } : null, n === 'alga' ? 420 : 0);
       if (susp) for (const [nom, k] of [['numero', 1], ['ventanilla', 2], ['vertical', 2], ['tubo', 2], ['diagonal', 2], ['calle', 3]]) for (const c of bajColaSK(nom, 14, 100 * k, 150)) if (c.z - CAM.z > 100) bajBurbujasSK(put_, t, c.x + c.mira * 20, -c.alto - 46, c.z - 1, { t0: B.tTodos + .5, dur: .35, n: 7, r: 7, alto: 300, ancho: 26, sem: c.z + c.alto });
       /* gente que cruza la avenida con sus papeles */
-      for (let i = 0; i < 3; i++) { const per = 23 + i * 8, u = (((t + i * 9) % per) + per) % per / per, dir = i % 2 ? -1 : 1, x = dir * (-760 + u * 1520), z = [1760, 3080, 4260][i]; if (z - CAM.z > 80) rep4SerSK(put_, t, 'pez' + (3 + i * 2), x, z, { sombraCol: '8,28,50', sombraA: .34, anim: 'andar', t0: i, dir, pos: false, habla: false }); }
+      for (let i = 0; i < 3; i++) { const per = 23 + i * 8, u = (((t + i * 9) % per) + per) % per / per, dir = i % 2 ? -1 : 1, x = dir * (-760 + u * 1520), z = [1760, 3080, 4660][i]; if (z - CAM.z > 80) rep4SerSK(put_, t, 'pez' + (3 + i * 2), x, z, { sombraCol: '8,28,50', sombraA: .34, anim: 'andar', t0: i, dir, pos: false, habla: false }); }
       /* LOS TRES */
       let s = null, b = null, p = null; const lag = t >= T.b12 + 2 && t < T.triplicadoE + .4 ? (t >= T.llorando ? 2 : 1) : undefined, plH = ateHablaSK('pliego', t);
       if (n === 'revela') { const M = B.MIRAN; s = { x: M[0][0], z: M[0][1], vista: 'espalda', anim: 'reposo' }; b = { x: M[1][0], z: M[1][1], anim: 'mirar', dir: 1 }; p = { x: M[2][0], z: M[2][1], anim: 'reposo', dir: -1 }; }

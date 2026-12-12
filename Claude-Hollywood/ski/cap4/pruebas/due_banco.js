@@ -3,8 +3,10 @@
      f:T               foto a tamaño real del instante T            → pruebas/out/due_f_<T>.png
      z:T:cx:cy:w       recorte ampliado ×2 centrado en (cx, cy) (fracciones del cuadro) de ancho w (fracción) → pruebas/out/due_z_<T>.png
      h:nombre:t0:t1:paso[:cols[:tw]]   hoja de contacto            → pruebas/out/hoja_due_<nombre>.png
+     l:nombre:t1,t2,…[:cols[:tw]]      hoja de contacto de una lista de instantes
      b:t0:t1:paso      barrido de errores de página
      p:T[:T2:paso]     ms de JS por cuadro (mediana de 14 cuadros seguidos, con rasterizado forzado) y MB de lienzos distintos dibujados
+     d:1 | d:0         cruces de las puntas (depuración del duelo)
      e:archivo.js      evalúa ese archivo en la página y escribe lo que devuelva (JSON)
    Mira free -m (más de 3000 libres) antes de abrir el navegador. */
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
@@ -24,7 +26,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
       else if (q[0] === 'z') { const t = +q[1], cx = +q[2], cy = +q[3], w = +q[4];
         guarda(`due_z_${t.toFixed(2)}.png`, await p.evaluate(({ t, cx, cy, w }) => { window.__seek(t, 2); const cv = document.getElementById('cv'), sw = cv.width * w, sh = sw * 9 / 16, S = document.createElement('canvas'); S.width = 1280; S.height = 720; const g = S.getContext('2d'); g.imageSmoothingEnabled = false;
           g.drawImage(cv, Math.max(0, Math.min(cv.width - sw, cv.width * cx - sw / 2)), Math.max(0, Math.min(cv.height - sh, cv.height * cy - sh / 2)), sw, sh, 0, 0, 1280, 720); return S.toDataURL('image/png'); }, { t, cx, cy, w })); }
-      else if (q[0] === 'h') { const nombre = q[1], ta = +q[2], tb = +q[3], paso = +(q[4] || .5), cols = +(q[5] || 6), tw = +(q[6] || 320), th = Math.round(tw * 9 / 16), ts = []; for (let t = ta; t <= tb + 1e-6; t += paso) ts.push(+t.toFixed(2));
+      else if (q[0] === 'h' || q[0] === 'l') { const nombre = q[1], lista = q[0] === 'l', ta = +q[2], tb = +q[3], paso = +(q[4] || .5), cols = +((lista ? q[3] : q[5]) || 6), tw = +((lista ? q[4] : q[6]) || 320), th = Math.round(tw * 9 / 16), ts = lista ? q[2].split(',').map(Number) : []; if (!lista) for (let t = ta; t <= tb + 1e-6; t += paso) ts.push(+t.toFixed(2));
         guarda(`hoja_due_${nombre}.png`, await p.evaluate(({ ts, cols, tw, th }) => { const rows = Math.ceil(ts.length / cols), S = document.createElement('canvas'); S.width = cols * tw; S.height = rows * (th + 16); const g = S.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, S.width, S.height); g.font = '12px monospace';
           ts.forEach((t, i) => { window.__seek(t, 1); const x = (i % cols) * tw, y = Math.floor(i / cols) * (th + 16); g.drawImage(document.getElementById('cv'), x, y + 16, tw, th); g.fillStyle = '#ddd'; g.fillText(t.toFixed(2), x + 4, y + 12); }); return S.toDataURL('image/png'); }, { ts, cols, tw, th })); console.log('hoja', nombre, ts.length, 'cuadros'); }
       else if (q[0] === 'b') { const ta = +q[1], tb = +q[2], paso = +(q[3] || .5); let n = 0; const malos = [];
@@ -35,6 +37,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
           const a = []; for (let k = 0; k < 18; k++) { const t0 = performance.now(); window.__seek(t + k / 60, 0); ctx.getImageData(0, 0, 1, 1); if (k > 3) a.push(performance.now() - t0); } a.sort((x, y) => x - y); return [t, a[a.length >> 1], a[a.length - 1], mb]; }), ts);
         for (const [t, med, max, mb] of r) console.log(`  ${t.toFixed(2).padStart(7)}  ${med.toFixed(1).padStart(5)} ms (máx ${max.toFixed(0)})  ${mb.toFixed(1).padStart(5)} MB${med > 16 ? '  <<<' : ''}`);
         const m = r.map(x => x[1]).sort((x, y) => x - y); console.log(`  mediana ${m[m.length >> 1].toFixed(1)} ms · peor ${m[m.length - 1].toFixed(1)} ms · MB peor ${Math.max(...r.map(x => x[3])).toFixed(1)}`); }
+      else if (q[0] === 'd') await p.evaluate(v => { window.__dueDbg = v; }, +q[1]);
       else if (q[0] === 'e') { const src = fs.readFileSync(q.slice(1).join(':'), 'utf8'); console.log(JSON.stringify(await p.evaluate(src), null, 1)); }
       if (errs.length > e0) console.log('  errores en', a, ':', [...new Set(errs.slice(e0))].slice(0, 5).join('\n    '));
     }

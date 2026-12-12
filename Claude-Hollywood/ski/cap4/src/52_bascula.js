@@ -34,6 +34,8 @@ function basSkiSK(put_, t, x, z, o = {}) { const q = skiEstadoSK(t, o); if (q.ex
   return R; }
 /* los demás: Brusca (monstruoSK), Pliego (seresSK) y los del capítulo (rep4SerSK) */
 function basMonSK(put_, t, id, x, z, o = {}) { const f = id === 'brusca' ? monstruoSK : id === 'pliego' && typeof seresSK === 'function' ? seresSK : rep4SerSK; return f(put_, t, id, x, z, o) || { cabeza: [x, 60, z], pies: [x, 0, z] }; }
+/* dónde va el bocadillo de cada uno: arriba (H) o abajo (0) según el plano en el que EMPIEZA su línea (así no salta en un corte) */
+function basBocSK(t, K, arriba, quienes) { const na = basPlanoSK(t, K).n; for (const w of quienes) { let n = na; for (const d of DLG) if (d.who === w && t >= d.t - .45 && t < (d.end ?? d.t + 1) + .7) { n = basPlanoSK(d.t + .02, K).n; break; } POS[w] = arriba.includes(n) ? H : 0; } }
 /* un inserto de K1 centrado en (x, y) del cuadro, con un velo detrás; a: 0…1 (entra en dos cuadros para no cortar en seco) */
 function basInsertoSK(que, opc, o = {}) { const a = o.a ?? 1; if (a <= .01) return; basVeloSK((o.velo ?? .55) * a); rep4InsertoPintaSK(que, { que: opc, x: o.x ?? .5, y: o.y ?? .4, esc: o.esc ?? 3, rot: o.rot || 0, a }); }
 /* un rectángulo en píxeles del inserto (para el cursor): (px, py) en píxeles del papel, con el inserto centrado en (x, y) a escala esc */
@@ -43,18 +45,18 @@ function basInsPxSK(que, o, px, py, w, h, col) { const [iw, ih] = REP4_INS_MED_S
 /* =====================================================================
    LA BÁSCULA: quién está dónde (todo sale de aquí, función de t)
    ===================================================================== */
-const BAS_SK = { PL: [0, 1150, 376], W1: [-80, 764], W2: [-200, 760], W3: [-320, 756], WE: [-60, 768], WS: [60, 850], WB: [110, 850], WP: [60, 840], L0: [370, 862], L1: [-67, 850], RB: [240, 690], RP: [125, 745], _: null };
+const BAS_SK = { PL: [0, 1150, 376], W1: [-80, 764], W2: [-200, 760], W3: [-320, 756], WE: [-60, 768], WS: [60, 850], WB: [110, 850], WP: [60, 840], L0: [370, 862], L1: [-67, 850], RB: [232, 690], RP: [118, 745], _: null };
 function basBasSK() { if (BAS_SK._) return BAS_SK._; const S = SKBAS, B = BAS_SK;
   const brusca = [[S.brusca - 2.7, ...B.W1], [S.brusca + 1.6, ...B.WB], [S.malmira + 1.4, ...B.WB], [S.malmira + 5.1, ...B.RB]];
-  const pliego = [[S.brusca - 2.2, ...B.W2], [S.brusca + 1.7, ...B.W1], [S.cabraE - .2, ...B.W1], [S.cofre + .1, ...B.WP], [S.companeroE + .1, ...B.WP], [S.companeroE + 3.5, ...B.RP]];
+  const pliego = [[S.brusca - 2.2, ...B.W2], [S.brusca + 1.7, ...B.W1], [S.malmira + .7, ...B.W1], [S.cofre + .4, ...B.WP], [S.companeroE + .1, ...B.WP], [S.companeroE + 3.5, ...B.RP]];
   const ski = [[S.brusca - 2, ...B.W3], [S.brusca + 2.6, ...B.W2], [S.pliego + .3, ...B.W2], [S.pliego + 4.9, ...B.W1], [S.pliego + 5.3, ...B.W1], [S.pliego + 6.1, ...B.WE], [S.sube - .6, ...B.WE], [S.aguja + .4, ...B.WS]];
   const leng = [[S.decide + .05, ...B.L0], [S.decide + .72, 220, 935], [S.decide + 1.45, 60, 960], [S.etiqueta - .12, ...B.L1]];
   const dentro = (x, z) => Math.hypot(x - B.PL[0], z - B.PL[1]) < B.PL[2];
   const cruce = (K, a, b) => { const d0 = dentro(basRutaSK(a, K).x, basRutaSK(a, K).z); for (let t = a; t < b; t += .02) { const p = basRutaSK(t, K); if (dentro(p.x, p.z) !== d0) return t; } return b; };
-  const T = { bOn: cruce(brusca, S.brusca - 2.7, S.brusca + 1.6), bOff: cruce(brusca, S.malmira + 1.4, S.malmira + 5.1), pOn: cruce(pliego, S.cabraE - .2, S.cofre + .1), pOff: cruce(pliego, S.companeroE + .1, S.companeroE + 3.5),
+  const T = { bOn: cruce(brusca, S.brusca - 2.7, S.brusca + 1.6), bOff: cruce(brusca, S.malmira + 1.4, S.malmira + 5.1), pOn: cruce(pliego, S.malmira + .7, S.cofre + .4), pOff: cruce(pliego, S.companeroE + .1, S.companeroE + 3.5),
     sOn: cruce(ski, S.sube - .6, S.aguja + .4), lOn: cruce(leng, S.decide, S.etiqueta) };
   return BAS_SK._ = { brusca, pliego, ski, leng, T }; }
-/* la aguja: una pesada corriente para la cabra y otra (casi nada) para el cofre; con SKI duda y salta justo en la campana */
+/* la aguja: una pesada corriente para la cabra y otra (casi nada) para el cofre; con SKI duda y salta en SKBAS.campana (la campana, 0,12 s después) */
 function basAgujaSK(t) { const S = SKBAS, T = basBasSK().T;
   if (t < T.bOn) return 0; if (t < T.bOff) return negPesaSK(t, T.bOn + .25, .21, 0) + (t > T.pOn ? .05 * basTSK(t, T.pOn, T.pOn + .3) : 0); if (t < T.bOff + 1.6) return negPesaSK(t, T.bOff, t > T.pOn ? .06 : 0, .21 + (t > T.pOn ? .05 : 0));
   if (t < T.pOn) return 0; if (t < T.pOff) return .06 + Math.sin(t * 2.1) * .003; if (t < T.sOn) return negPesaSK(t, T.pOff, 0, .06);
@@ -74,10 +76,10 @@ function sceneBasculaSK(t) { const S = SKBAS, B = BAS_SK, Z = basBasSK(), T = Z.
   const P = basPlanoSK(t, K), n = P.n, yP = 30, yS = 119 + yP;
   const C = { gen: [[0, 1150, .6, -600, -40, -1250, -300], [20, 880, 1.15, -220, 120, -560, -200]], sube1: [90, 835, 4.2, -40, 170, 420, -50], esfera: [0, 1720, .9, -1010, 0, 300, -800], dos: [140, 852, 2.5, 0, 395, 155, -130],
     brusca: [110, 850, 5.5, -55 - yP, 10, 470, -65 - yP], sube2: [30, 822, 4.4, -25 - yP, 170, 400, -45 - yP], dosP: [225, 852, 2.9, 0, 390, 200, -105], pliego: [60, 840, 7, -30 - yP, 30, 520, -50 - yP], leng: [395, 862, 5, -85, 0, 420, -100],
-    pliego2: [60, 840, 8.5, -30 - yP, 20, 560, -45 - yP], dosP2: [215, 852, 2.6, 0, 395, 155, -130], sube3: [20, 815, 3.4, -30, 230, 320, -45], esfera2: [0, 1720, .9, -1010, 0, 300, -800], skiArriba: [60, 850, 1.7, -30, 440, 230, -40],
+    pliego2: [60, 840, 8.5, -30 - yP, 20, 560, -45 - yP], dosP2: [215, 852, 2.6, 0, 395, 155, -130], sube3: [-20, 815, 4, -30, 250, 380, -45], esfera2: [0, 1720, .9, -1010, 0, 300, -800], skiArriba: [60, 850, 1.7, -30, 440, 230, -40],
     esfera3: [0, 1720, .95, -1010, 0, 300, -800], genRojo: [0, 1150, .62, -560, -40, -1250, -300], cola: [-780, 860, 2.6, -40, 100, 330, -90], todos: [-100, 850, 1.5, -100, 250, -150, -160], leng2: [375, 862, 4.2, -80, 30, 400, -100],
     skiG: [66, 850, 6, -yS, -30, 500, -yS], leng3: [375, 862, 5, -85, 0, 420, -100], placa: [0, 1720, 1.6, -700, 0, 520, -700], skiG2: [66, 850, 7.5, -yS, -20, 540, -yS], dosS: [215, 855, 2.6, 0, 395, 155, -130],
-    escribe: [355, 862, 4.2, -75, 40, 420, -95], insTas: [355, 862, 4.2, -75, 40, 420, -95], pliegoV: [150, 740, 6.5, -30, 40, 420, -50], skiP: [66, 850, 6, -yS, -30, 500, -yS], lengL: [375, 862, 5.5, -85, 0, 440, -95],
+    escribe: [355, 862, 4.2, -75, 40, 420, -95], insTas: [355, 862, 4.2, -75, 40, 420, -95], pliegoV: [100, 850, 3.4, -199, -492, 330, -40], skiP: [66, 850, 6, -yS, -30, 500, -yS], lengL: [375, 862, 5.5, -85, 0, 440, -95],
     skiPer: [-70, 840, 2, -100, 230, 60, -150], ronda: [150, 880, 2.2, 0, 400, 80, -180], capucha: [0, 850, 5, -120 - yP, 0, 480, -120 - yP], insEti: [0, 850, 5, -120 - yP, 0, 480, -120 - yP], dosF: [-5, 850, 4.4, -105 - yP, 50, 420, -115 - yP],
     lengN: [-35, 850, 5, -90 - yP, -10, 470, -100 - yP], skiN: [55, 850, 6, -yS, -30, 500, -yS], insFe: [-5, 850, 4.4, -105 - yP, 50, 420, -115 - yP], insFe2: [-5, 850, 4.4, -105 - yP, 50, 420, -115 - yP], skiCalla: [56, 850, 8, -yS - 3, -10, 560, -yS - 3],
     lengS: [-35, 850, 5, -90 - yP, -10, 470, -100 - yP], mascara: [53, 850, 11, -yS, 0, 620, -yS], skiNi: [55, 850, 7, -yS, -20, 540, -yS], pliegoC: [105, 800, 3.4, -70, 130, 330, -110], skiB: [66, 850, 6, -yS, -30, 500, -yS],
@@ -85,8 +87,8 @@ function sceneBasculaSK(t) { const S = SKBAS, B = BAS_SK, Z = basBasSK(), T = Z.
   camSet(basCamSK(t, P, C));
   const cerca = !['gen', 'genRojo', 'final', 'cola', 'todos', 'esfera', 'esfera2', 'esfera3', 'placa', 'skiArriba'].includes(n), ancho = n === 'gen' || n === 'genRojo' || n === 'final' || n === 'todos';
   const adv = sm(basTSK(t, S.brusca + 2.8, S.brusca + 3.7)) + sm(basTSK(t, S.pliego + 5.2, S.pliego + 6.1)), avanza = (t > S.brusca + 2.8 && t < S.brusca + 3.7) || (t > S.pliego + 5.2 && t < S.pliego + 6.1);
-  const opt = { aguja: basAgujaSK(t), tiembla: t >= S.aguja && t < S.campana ? basTSK(t, S.aguja + .8, S.campana) : 0, alarma: S.campana, alarmaFin: S.eter - .4, peso: basPesoSK(t),
-    causticas: 1, agua: ancho ? 0 : 1, rayos: 1, ...(globalThis.__basOpt || {}),
+  const opt = { aguja: basAgujaSK(t), tiembla: t >= S.aguja && t < S.campana ? basTSK(t, S.aguja + .8, S.campana) : 0, alarma: S.campana + .12, alarmaFin: S.eter - .4, peso: basPesoSK(t),
+    causticas: ['mascara', 'skiCalla', 'skiG2', 'skiNi'].includes(n) ? 0 : 1, agua: 0, rayos: 1, ...(globalThis.__basOpt || {}),
     items: (put_, tt, D) => {
       const O = (x, z, y) => { const q = { ...D.opcSK(x, z) }; if (y !== undefined) q.y = y; return q; };
       /* ---- don Lenguado ---- */
@@ -109,7 +111,7 @@ function sceneBasculaSK(t) { const S = SKBAS, B = BAS_SK, Z = basBasSK(), T = Z.
         basMonSK(put_, t, 'brusca', r.x, r.z, { ...q, anim, dir }); }
       /* ---- Pliego ---- */
       { const r = basRutaSK(t, Z.pliego), hab = basHablaSK('pliego', t), q = O(r.x, r.z, basPisoSK(D, r.x, r.z)); let anim = 'reposo', dir = t < S.companeroE + 3.5 ? 1 : -1;
-        if (r.mueve) { anim = 'andar'; dir = r.dir || 1; q.t0 = r.t0; if (t > S.cabraE - .3) q.lento = .8; } else if (hab) anim = 'hablar'; else if (t >= S.autonomoE && t < S.companero) anim = 'cerrado';
+        if (r.mueve) { anim = 'andar'; dir = r.dir || 1; q.t0 = r.t0; if (t > S.cabraE - .3) q.lento = t < S.cofre + 1 ? .6 : .8; } else if (hab) anim = 'hablar'; else if (t >= S.autonomoE && t < S.companero) anim = 'cerrado';
         else if (t >= S.companero + .5 && t < S.companeroE + .1) anim = 'emocionado'; else if ((t >= S.campana && t < S.eter) || (t >= S.tasacion + 2.4 && t < S.varadero)) anim = 'asustado';
         basMonSK(put_, t, 'pliego', r.x, r.z, { ...q, anim, dir }); }
       /* ---- SKI ---- */
@@ -130,7 +132,7 @@ function sceneBasculaSK(t) { const S = SKBAS, B = BAS_SK, Z = basBasSK(), T = Z.
     } };
   aduanaSK(put, t, opt);
   /* ---- los bocadillos: arriba en los planos de conjunto (nadie tapado), abajo en los primeros planos y los insertos ---- */
-  { const arriba = ['dos', 'dosP', 'dosP2', 'dosS', 'ronda', 'todos', 'skiPer', 'pliegoC', 'sube1', 'sube2', 'sube3', 'gen', 'final'].includes(n); for (const w of ['ski', 'lenguado', 'pliego', 'grimr', 'brusca']) POS[w] = arriba ? H : 0; }
+  basBocSK(t, K, ['dos', 'dosP', 'dosP2', 'dosS', 'ronda', 'todos', 'skiPer', 'pliegoC', 'sube1', 'sube2', 'sube3', 'gen', 'final'], ['ski', 'lenguado', 'pliego', 'grimr', 'brusca']);
   /* ---- los insertos ---- */
   if (n === 'insTas') basInsertoSK('tasacion', {}, { y: .385, esc: 3, a: basTSK(t, P.a, P.a + .1) });
   if (n === 'insEti') { const a = t - P.a; basInsertoSK('etiqueta', { lote: 31 }, { y: .4, esc: 5, a: basTSK(t, P.a, P.a + .1), rot: .09 * Math.exp(-a * 1.6) * Math.cos(a * 6.5) }); }
@@ -149,9 +151,9 @@ function sceneBasculaSK(t) { const S = SKBAS, B = BAS_SK, Z = basBasSK(), T = Z.
    ===================================================================== */
 const BAS_REC_SK = { _: null };
 function basRecRutaSK() { if (BAS_REC_SK._) return BAS_REC_SK._; const R = SKREC;
-  return BAS_REC_SK._ = [[R.sombra, -560, 2880], [R.entra, -550, 2060], [R.entra + 1.5, -600, 1700], [R.entra + 4, -600, 1130], [R.entra + 4.8, -520, 965], [R.entra + 5.8, -270, 930],
+  return BAS_REC_SK._ = [[R.sombra, -560, 2880], [R.entra, -550, 2060], [R.entra + 1.5, -600, 1700], [R.entra + 2.2, -600, 1540], [R.entra + 3, -600, 1060], [R.entra + 3.4, -520, 965], [R.chistera + .65, -270, 930],
     [R.examina, -270, 930], [R.examina + 1.94, -700, 950], [R.examina + 3.34, -700, 1240], [R.examina + 5.04, -300, 1240], [R.merma + .04, 100, 1240], [R.merma + 2.64, 700, 1240], [R.merma + 3.94, 700, 950], [R.ofenda + .04, 430, 940],
-    [R.inclina, 430, 940], [R.inclina + 1.2, 285, 935], [R.intranquila - .2, 285, 935], [R.intranquila + 1.7, 700, 950], [R.intranquila + 3.1, 700, 1240], [R.peligro + .6, 700, 1240], [R.seva - .1, -630, 1640], [R.seva + 1.5, -630, 2000], [R.END + 1.4, -600, 2900]]; }
+    [R.inclina, 430, 940], [R.inclina + 1.2, 338, 935], [R.intranquila - .2, 338, 935], [R.intranquila + 1.7, 700, 950], [R.intranquila + 3.1, 700, 1240], [R.peligro + .6, 700, 1240], [R.seva, -200, 1600], [R.seva + 2.9, -630, 2000], [R.END + 1.5, -600, 2500]]; }
 /* la posición, redondeando esquinas y arrancadas (media de tres instantes) */
 function basRecPosSK(t) { const K = basRecRutaSK(), a = basRutaSK(t - .28, K), b = basRutaSK(t, K), c = basRutaSK(t + .28, K); return { x: (a.x + b.x + c.x) / 3, z: (a.z + b.z + c.z) / 3, mueve: a.mueve || b.mueve || c.mueve }; }
 function basRecDirSK(t) { const R = SKREC; return t < R.examina ? 1 : t < R.oncemil ? -1 : t < R.ofenda ? 1 : t < R.intranquila ? -1 : t < R.peligro + .9 ? 1 : -1; }
@@ -161,21 +163,21 @@ function sceneRecolectoraSK(t) { const R = SKREC, SX = 0, SY = 125, SZ = 1000;
     [R.usted, 'skiA', 1.04], [R.tarjeta, 'dosA2', 1.03], [R.tarjeta + 1.0, 'insTar', 1.02], [R.salta + .9, 'skiA2', 1.04], [R.viajo, 'ellaA', 1.05], [R.examina, 'vuelta', 1.03], [R.oncemil, 'traves', 1.05],
     [R.oncemil + 3.64, 'traves2', 1.05], [R.oncemil + 5.5, 'traves3', 1.04], [R.demi, 'skiC', 1.04], [R.merma, 'traves4', 1.03], [R.lodemas, 'skiC2', 1.04], [R.ofenda, 'dosB', 1.04], [R.tarro, 'tarro', 1.04],
     [R.tarro + 2.2, 'insTarro', 1.02], [R.aprox + .9, 'skiD', 1.04], [R.esperar, 'ellaB', 1.05], [R.esperar + 3.35, 'dosB2', 1.04], [R.inclina, 'inclina', 1.06], [R.tranquila, 'mascaraR', 1.05], [R.silencio, 'mascaraS', 1.08],
-    [R.intranquila, 'skiE1', 1.04], [R.peligro, 'mascara2', 1.05], [R.respuesta, 'skiE2', 1.03], [R.criterio, 'skiE3', 1.05], [R.seva, 'puertaF', 1.03], [R.seva + 2.5, 'solo', 1.04]];
+    [R.intranquila, 'skiE1', 1.04], [R.peligro, 'mascara2', 1.05], [R.respuesta, 'skiE2', 1.03], [R.criterio, 'skiE3', 1.05], [R.seva, 'puertaF', 1.03]];
   const P = basPlanoSK(t, K), n = P.n, yC = SY + 66;
   const C = { gen: [[-220, 1040, .8, -300, 0, -620, -240], [-60, 1040, 1, -270, 20, -380, -220]], balda: [0, 1000, 3.2, -190, 0, 560, -185], sombraG: [-230, 1040, 1, -280, 10, -380, -220], puerta0: [-590, 2000, 1.15, -270, 20, 200, -190], puerta: [[-590, 2000, 1.2, -265, 25, 260, -180], [-570, 2000, 1.5, -235, 60, 520, -140]],
     skiMira: [-10, 1000, 6, -yC, -30, 640, -yC], genEntra: [[-260, 1040, .95, -260, 30, -380, -230], [-200, 1000, 1.25, -210, 40, -150, -200]], dosA: [-225, 950, 2.3, -175, -10, 250, -170], skiA: [-10, 1000, 6, -yC, -30, 640, -yC],
     dosA2: [-110, 960, 3.3, -170, 0, 380, -170], insTar: [-110, 960, 3.3, -170, 0, 380, -170], skiA2: [-10, 1000, 6, -yC, -30, 640, -yC], ellaA: [-180, 930, 3.3, -245, 0, 440, -230], vuelta: [-200, 1040, .95, -260, 30, -420, -330],
-    traves: [-40, 1000, 2.4, -205, 0, 480, -195], traves2: [20, 1000, 4.2, -yC - 6, 0, 600, -yC - 6], traves3: [0, 1000, 2.2, -210, 0, 440, -200], skiC: [10, 1000, 6, -yC, -30, 640, -yC], traves4: [120, 1040, 1.7, -225, 0, 280, -205],
+    traves: [-40, 1000, 2.4, -205, 0, 480, -195], traves2: [20, 1000, 4.2, -yC - 6, 0, 600, -yC - 6], traves3: [0, 1000, 2.2, -210, 0, 440, -200], skiC: [10, 1000, 6, -yC, -30, 640, -yC], traves4: [[90, 1040, 1.7, -225, 0, 280, -205], [330, 1040, 1.45, -225, 0, 150, -205]],
     skiC2: [10, 1000, 6, -yC, -30, 640, -yC], dosB: [300, 960, 1.9, -175, -10, 150, -175], tarro: [220, 950, 2.5, -125, 40, 280, -140], insTarro: [220, 950, 2.5, -125, 40, 280, -140], skiD: [10, 1000, 6, -yC, -30, 640, -yC],
     ellaB: [320, 940, 3.3, -245, 0, 450, -230], dosB2: [215, 960, 2.3, -150, 10, 260, -160], inclina: [[215, 960, 2.3, -170, 0, 260, -170], [130, 970, 3.2, -185, 0, 400, -185]], mascaraR: [40, 990, 5.2, -yC + 2, -10, 600, -yC + 2],
     mascaraS: [7, 1000, 10, -yC - 1, 0, 700, -yC - 1], skiE1: [10, 1000, 5.2, -yC, -30, 620, -yC], mascara2: [7, 1000, 10, -yC - 1, 0, 700, -yC - 1], skiE2: [10, 1000, 6, -yC, -30, 640, -yC], skiE3: [-40, 1010, 2.6, -200, 10, 480, -195],
-    puertaF: [[-560, 2000, 1.1, -260, 30, 150, -200], [-590, 2000, 1.25, -260, 30, 300, -190]], solo: [[-60, 1040, 1, -270, 20, -380, -220], [-140, 1040, .8, -300, 0, -620, -240]] };
+    puertaF: [-590, 2000, 2, -215, 40, 600, -170] };
   camSet(basCamSK(t, P, C));
   /* ---- ella ---- */
   const p = basRecPosSK(t), dir = basRecDirSK(t), fuera = p.z > 2003, sale = t > R.seva;
-  const kSil = sale ? basTSK(t, R.seva + 1.25, R.seva + 1.75) : 1 - basTSK(t, R.entra - .05, R.entra + .55);
-  const so = sale ? .55 * basTSK(t, R.seva + .9, R.seva + 1.6) : t < R.entra ? .28 * sm(basTSK(t, R.sombra, R.sombra + 1.9)) + .52 * sm(basTSK(t, R.sombra + 1.9, R.entra - .2)) : .8 * (1 - sm(basTSK(t, R.entra + .1, R.entra + 2.2)));
+  const kSil = sale ? 0 : 1 - basTSK(t, R.entra - .05, R.entra + .55);
+  const so = sale ? 0 : t < R.entra ? .28 * sm(basTSK(t, R.sombra, R.sombra + 1.9)) + .52 * sm(basTSK(t, R.sombra + 1.9, R.entra - .2)) : .8 * (1 - sm(basTSK(t, R.entra + .1, R.entra + 2.2)));
   
   const opt = { sombra: t < R.sombra ? 0 : so, causticas: 1, agua: 1, rayos: 1, ...(globalThis.__basOpt || {}),
     items: (put_, tt, D) => {
@@ -188,28 +190,28 @@ function sceneRecolectoraSK(t) { const R = SKREC, SX = 0, SY = 125, SZ = 1000;
       /* el rastro: lo de los últimos segundos (se va secando) */
       { const pts = [], cor = []; for (let u = Math.max(R.entra - 1.2, t - 15); u < t - .15; u += .5) { const q = basRecPosSK(u), L = (q.z > 2003 ? cor : pts), l = L[L.length - 1]; if (!l || Math.hypot(l[0] - q.x, l[1] - q.z) > 30) L.push([q.x, q.z]); }
         (fuera ? cor : pts).push([p.x, p.z]);
-        if (pts.length > 1) recRastroSK(put_, t, pts, { ancho: 150, a: .8, zs: 1999 }); if (cor.length > 1 && (n === 'puerta' || n === 'puerta0' || n === 'puertaF')) recRastroSK(put_, t, cor, { ancho: 150, a: .6, zs: 2890 }); }
-      /* la cola del pasillo: se aparta sola cuando ella sale */
-      if (n === 'puertaF' || n === 'solo') { const ta = R.seva + .5; rep4ColaSK(put_, t, -745, 2090, -700, 2480, 5, { anim: t < ta ? 'cola' : 'aparta', t0: ta, ola: .14, dir: 1, semilla: 5, luz: .75, sombra: false, cada: () => ({ zs: 2002.3 }) });
-        rep4ColaSK(put_, t, -435, 2130, -470, 2520, 4, { anim: t < ta ? 'cola' : 'aparta', t0: ta + .1, ola: .16, dir: -1, semilla: 14, luz: .75, sombra: false, cada: () => ({ zs: 2002.3 }) }); }
+        if (pts.length > 1) recRastroSK(put_, t, pts, { ancho: 150, a: .8, zs: 1999 }); if (cor.length > 1 && (n === 'puerta' || n === 'puerta0' || n === 'puertaF')) recRastroSK(put_, t, cor, { ancho: 150, a: .6, zs: 2002.45 }); }
+      /* la cola del pasillo: se aparta sola (a las paredes) antes de que ella llegue a la puerta */
+      if (n === 'puertaF') for (let k = 0; k < 5; k++) { const ta = R.seva + .55 + k * .1, u = sm(basTSK(t, ta, ta + .4)), zf = 2070 + k * 80, lado = k % 2 ? 1 : -1, x0 = -655 + k * 42, x = lerp(x0, lado > 0 ? -425 - k * 6 : -690 + k * 8, u);
+        rep4SerSK(put_, t, 'pez' + (1 + (k * 3 + 2) % 8), x, zf, { anim: t < ta ? 'cola' : t < ta + .5 ? 'andar' : 'aparta', t0: t < ta ? -k * 1.7 : ta + .5, dir: t < ta ? -1 : -lado, luz: .8, sombra: false, pos: false, habla: false, n: String(31 + k), zs: 2002.1 + .3 * clamp((zf - 2000) / 600) }); }
       /* ella: silueta en el pasillo (contra la luz de fuera) y, al cruzar la puerta, ella */
       { const hab = basHablaSK('recolectora', t); let anim = p.mueve ? 'desliza' : 'reposo', u, hacia, tarro, mira = [dir * (SX - p.x) > 0 ? 1 : -1, -.3];
-        if (t >= R.chistera && t < R.buenosdias + 3.5) { anim = 'chistera'; u = t < R.buenosdias + 2.4 ? .5 * sm(basTSK(t, R.chistera, R.chistera + .9)) : .5 + .5 * sm(basTSK(t, R.buenosdias + 2.4, R.buenosdias + 3.4)); }
+        if (t >= R.chistera + .93 && t < R.buenosdias + 3.5) { anim = 'chistera'; u = t < R.buenosdias + 2.4 ? .5 * sm(basTSK(t, R.chistera + .95, R.chistera + 1.6)) : .5 + .5 * sm(basTSK(t, R.buenosdias + 2.4, R.buenosdias + 3.4)); }
         else if (t >= R.tarjeta && t < R.viajo + 1) { anim = 'tarjeta'; u = sm(basTSK(t, R.tarjeta, R.tarjeta + 1)) * (1 - sm(basTSK(t, R.viajo + .1, R.viajo + 1))); hacia = [225, 152]; }
         else if (t >= R.oncemil && t < R.merma && p.x < -90) { anim = 'examina'; u = sm(basTSK(t, R.oncemil, R.oncemil + .8)); hacia = [Math.max(110, Math.min(300, SX - p.x)), 160]; }
         else if (t >= R.tarro && t < R.inclina + .3) { anim = 'tarro'; u = sm(basTSK(t, R.tarro, R.tarro + .4)); }
-        else if (t >= R.inclina + .3 && t < R.silencio + .05) { anim = 'inclina'; u = sm(basTSK(t, R.inclina + .4, R.inclina + 2)) * (1 - sm(basTSK(t, R.tranquilaE - .15, R.silencio))); hacia = [p.x - SX - 12, SY + 66]; }
+        else if (t >= R.inclina + .3 && t < R.silencio + .05) { anim = 'inclina'; u = sm(basTSK(t, R.inclina + .4, R.inclina + 2)) * (1 - sm(basTSK(t, R.tranquilaE - .15, R.silencio))); hacia = [p.x - SX - 66, SY + 74]; }
         if (t >= R.tarro && t < R.inclina + .3) tarro = sm(basTSK(t, R.tarro + .4, R.tarro + 2)) * (1 - sm(basTSK(t, R.esperarE - .9, R.inclina + .25)));
         const q = { anim, dir, mira, habla: hab }; if (u !== undefined) q.u = u; if (hacia) q.hacia = hacia; if (tarro !== undefined) { q.tarro = tarro; q.kg = '4,9 kg'; }
         if (kSil > .02) { /* la sombra en la puerta: crece hasta llenarla (teatro de sombras contra la luz del pasillo) y, al salir, se aleja */
           const ks = sale ? 1 : lerp(.5, 1.7, sm(basTSK(t, R.sombra, R.entra - .1))), xs = sale ? p.x : lerp(Math.min(-590 + 70 * ks, -385 - 185 * ks), p.x, basTSK(t, R.entra - .05, R.entra + .55)), zs_ = sale ? p.z : lerp(2012, p.z, basTSK(t, R.entra - .05, R.entra + .3));
-          for (let j = 0; j < 2; j++) recSombraSK(put_, t, xs, zs_, { anim: 'desliza', dir, k: sale ? 1 : lerp(ks, 1, basTSK(t, R.entra - .05, R.entra + .55)), a: .96 * kSil, col: [3, 8, 16], zs: fuera ? 2002.2 : p.z }); }
-        if (kSil < .98) recolectoraSK(put_, t, p.x, fuera ? 2001 : p.z, { ...q, a: 1 - kSil, zs: fuera ? 2002.1 : undefined }); else { const h = recolectoraSK(() => { }, t, p.x, p.z, { ...q, pos: false }); }
+          for (let j = 0; j < 2; j++) recSombraSK(put_, t, xs, zs_, { anim: 'desliza', dir, k: sale ? 1 : lerp(ks, 1, basTSK(t, R.entra - .05, R.entra + .55)), a: .96 * kSil, col: [3, 8, 16], zs: fuera ? (sale ? 2002.1 + .3 * clamp((p.z - 2000) / 600) : 2002.2) : p.z }); }
+        if (kSil < .98) recolectoraSK(put_, t, p.x, fuera ? 2001 : p.z, { ...q, a: 1 - kSil, zs: fuera ? (sale ? 2002.1 + .3 * clamp((p.z - 2000) / 600) : 2002.1) : undefined }); else { const h = recolectoraSK(() => { }, t, p.x, p.z, { ...q, pos: false }); }
       }
     } };
   depositoSK(put, t, opt);
   /* ---- bocadillos: abajo siempre (ella es alta y SKI está en su balda), salvo en los generales ---- */
-  { const arriba = ['genEntra', 'vuelta', 'skiE3'].includes(n); for (const w of ['ski', 'recolectora', 'grimr']) POS[w] = arriba ? H : 0; }
+  basBocSK(t, K, ['genEntra', 'vuelta', 'skiE3'], ['ski', 'recolectora', 'grimr']);
   /* ---- insertos: la tarjeta y la etiqueta del tarro ---- */
   if (n === 'insTar') { const a = basTSK(t, P.a, P.a + .1), b = t - P.a; basVeloSK(.6 * a); recTarjetaSK(null, t, 0, 0, 0, { pantalla: [W * .5, H * .37, W * .56], rot: -.03 + .05 * Math.exp(-b * 2) * Math.cos(b * 5), a, moja: .5 + .5 * Math.sin(t * 1.3) }); }
   if (n === 'insTarro') { const a = basTSK(t, P.a, P.a + .1); basVeloSK(.62 * a); recTarroSK(null, t, 0, 0, { pantalla: [Math.round(W * .5), Math.round(H * .8), Math.max(6, Math.round(12 * H / 720))], kg: '4,9 kg', a }); }
@@ -219,5 +221,6 @@ function sceneRecolectoraSK(t) { const R = SKREC, SX = 0, SY = 125, SZ = 1000;
 }
 
 function basTiemposSK() { const S = SKBAS, R = SKREC, T = basBasSK().T;
-  return { SKBAS: { brusca: T.bOn + .25, pliego: T.pOn + .2, sube: T.sOn + .2, aguja: [S.aguja + .1, S.aguja + 1.3, S.campana - .5], campana: [S.campana, S.eter - .4], giran: S.giran + .3, tasacion: [S.tasacion + .3, S.tasacion + 1.9, S.tasacion + 2.4],
-      etiqueta: S.etiqueta + .65, pif: [S.calla + 1.4] }, SKREC: {} }; }
+  return { SKBAS: { brusca: T.bOn + .25, pliego: T.pOn + .2, sube: T.sOn + .2, aguja: [S.aguja + .05, S.aguja + 1.55, S.campana], campana: [S.campana + .12, S.eter - .4], giran: S.giran + .3, tasacion: [S.tasacion + .3, S.tasacion + 1.9, S.tasacion + 2.4],
+      etiqueta: S.etiqueta + .65, pif: [S.calla + 1.4] },
+    SKREC: { entra: [R.entra, R.chistera + .9], chistera: R.chistera + 1.1, tarjeta: R.tarjeta + 1, examina: [R.examina + .15, R.examina + 5.3], tarro: [R.tarro + .4, R.tarro + 2], inclina: R.inclina + .4, seva: [R.seva, R.END - .2] } }; }
