@@ -1,0 +1,65 @@
+API DEL REPARTO DEL CAPÍTULO 4 (informe del agente K1) · ski/src/14_reparto4.js, prefijo rep4
+Hoja para mirar: ski/cap4/pruebas/out/reparto4_mundo.png (se regenera con SK_TAG=<tag> node pruebas/reparto4.js mundo)
+
+ALTURAS (1 px = 2,6 cm; SKI = 50 px = 130 cm): Estoque 57 px (148 cm; pico 31 px = 80 cm) · Lenguado 48 (125 cm) · Octavia 47 (122 cm; ancha ≈ 60 px) ·
+burbujero 46 (120 cm) · peces y funcionarios 23–38 px (60–100 cm) · Negociado 14: bola de 22 px (57 cm) → 40 px (104 cm) → 62 px (161 cm) con hinchado 0/1/2.
+
+EN ESCENA: rep4SerSK(put_, t, id, x, z, o) = monstruoSK con todas sus opciones (anim, t0, i, dir, k, y, una/loop, lento, luz, borde, sil, expr, habla, quien,
+pos, sombra, zs, a, rot). Devuelve los puntos de enganche del cuadro ya en el mundo, como [x, alto cm, z]:
+  todos: R.mano, R.manoF, R.boca, R.ojo, R.cabeza3 · Lenguado: R.papel, R.etiqueta, R.sello, R.martillo, R.lapiz ·
+  Estoque: R.punta, R.pico0, R.fajin, R.reloj, R.taza, R.muro · globo: R.centro, R.radio ([rx, ry] cm), R.corbata, R.bandera ·
+  Octavia: R.mesa, R.palanca, R.sellos[] · burbujero: R.burbuja
+Ids: lenguado, estoque, globo, octavia, burbujero, pez1…pez8, miron1, miron2, funcionario, funcionario2, funcionario3 (fichas normales de ELENCO: valen con monstruoSK).
+Los `quien` de los diálogos deben ser esos ids.
+
+DON LENGUADO (s por cuadro × cuadros). Bucle: reposo .4×8, hablar .13×6, andar .12×6, pesa .3×8, escribe .14×8, reojo .3×8.
+  De una vez: gira .11×6, cuelga .13×7, descuelga .12×6, sella .09×6, martillo .1×5, martillazo .07×5.
+  cuelga suelta la etiqueta en el cuadro 5 (0,65 s); hasta entonces va en R.etiqueta (último punto: 33 px al frente, 41 arriba). descuelga la coge en el cuadro 2.
+  sella pega en el cuadro 3 (0,27 s). martillazo pega en el cuadro 2 (0,14 s), 31 px al frente y 9 de alto.
+  gira enseña la hoja entera (R.papel acaba 33 px al frente y 30 arriba); reojo la sostiene enseñada.
+  Extras: o.hoja ('impreso' | 'tasacion' | 'acta' | 'fedevida' | 'poliza' | 'numero' | 'etiqueta'), o.hojaSello ('denegado' | 'aprobado'), o.copias (1…3).
+
+DON ESTOQUE (todo por fase): o.u (0…1) lleva cualquier animación suya a cámara lenta (48 pasos); sin o.u corre sola por tiempo.
+  Bucle: reposo .3×8, hablar .12×8, andar .1×8, guardia .16×8, clavado .1×8, seva .1×8 (reloj en mano; sentido con dir), cafe .3×6 (taza).
+  De una vez: saluda .11×20, estocada .05×24 (1,2 s), para .08×16, giro .07×24, ceja .1×10, tocado .12×12, desclava .08×24, tocadoPie .11×12.
+  estocada: 0 guardia · .16 recoge · .56 a fondo · .72 aguanta · 1 guardia.
+  Punta del pico desde su pie [al frente, alto] cm: guardia [82,124] · estocada u.16 [68,126] · u.3 [135,116] · u.45 [181,94] · u.56 [187,90] · u.72 [191,89] ·
+  reposo [96,149] · para u.5 [47,180] · cafe [154,122]. rep4EstPuntaSK(anim, u, k) da esa punta sin pintar.
+  tocado = clavado (respingo, mira atrás, levanta un dedo); tocadoPie = la misma reacción de pie, con el «tic» en el fajín (R.fajin).
+  desclava: el POP es en u ≈ .5 y acaba de pie sobre su mismo origen.
+  Columna: en clavado, tocado y el principio de desclava el pico se corta en REP4_EST_MURO_SK = 36 px (94 cm) por delante del pie. La cara de la columna va en
+  x + dir·94 cm·k (R.muro), con la columna a z + 1 o más. o.muro (px) cambia el corte. Ojo: el pie adelantado pisa por delante de la cara de la columna; mirarlo en plano.
+
+NEGOCIADO 14 (pez globo): flota: x, o.y (cm) y z son su CENTRO; sombra apagada de serie. o.hinchado 0…2 (por octavos): radio 29 / 52 / 81 cm.
+  rep4HinchaSK(t, t0, a, b, dur = .5) da el tamaño con rebote. Anims: reposo .22×8, hablar .12×6, niega .14×6, arbitro .22×8 (banderín en alto),
+  arbitra .09×6 (una: lo levanta), deshincha .11×10 (una; o.desde = tamaño de partida, acaba en 0). El bocadillo se ancla a su coronilla real.
+  En la ventanilla cabe con hinchado 0 (65 × 57 cm) y no con 2 (161 cm): al hincharse se sale (es el gag).
+
+DOÑA OCTAVIA: reposo .24×8, hablar .13×6, andar .11×8, sella8 .06×8, duerme .45×8, ojo .3×6.
+  sella8: cuatro sellos caen por turno (cuadros 0, 2, 4, 6: un «pam» cada 0,12 s), a 34, 52, 70, 88 cm del pie, sobre un mostrador a o.mesa px (de serie 18 = 47 cm).
+  Dormida: rep4OctaviaDuermeSK(put_, t, x, z, { anim: 'duerme' | 'ojo', mira, fondo = 3, frente = 3 }): dos capas alrededor del eje de la palanca, que va a
+  REP4_OCT_PALANCA_SK = 15 px (39 cm) por delante de su pie, en su misma z (R.palanca). o.mira en 'ojo': 0 el acta, 1 el sello, 2 los márgenes.
+
+BURBUJERO: reposo .24×8, hablar .13×6, andar .12×6, encaja .1×8 (una), mira .3×4 con o.mira 0 frasco / 1 mar / 2 SKI.
+  encaja: la burbuja (radio 10 px) va en R.burbuja en los cuadros 0–3; el POP es en el cuadro 4 (0,4 s). La burbuja ya puesta en SKI no la pinta él (o.burbuja de SKI).
+
+PECES (pez1…pez8, miron1, miron2): reposo, hablar, cola .34×14, suspira .16×9 (una, con burbujas), gira .09×5 (una), vuelve .1×3 (una), aparta .08×5 (una),
+  andar, seva, sienta .3×8, atiende .2×8, levanta .09×5 (una), emocion .09×6 (mirones). Opciones: o.n (número de la aleta, dos cifras), o.alga: 1, o.esp: 1.
+FUNCIONARIOS: reposo, hablar, niega .14×6, senala .11×4 (una), sella .09×5 (una; pega en el cuadro 2), impreso .3×4 (enseña el B-12).
+rep4ColaSK(put_, t, x0, z0, x1, z1, n, o) pone una cola entera y devuelve [R…]. Opciones: anim (de serie 'cola'; 'suspira', 'gira', 'vuelve', 'aparta', 'levanta'
+  van todos a la vez desde o.t0, con o.ola s de desfase por pez), dir, k, semilla, alga (índice), n0 (número del primero), salvo ([índices]), cada (k → opciones),
+  y0/y1 (cola en vertical), baile, sombra, luz. Son baratos (61 × 60 px, sin luz propia salvo o.luz).
+
+UTILERÍA. Sprites: rep4UtilSK(put_, t, que, x, y, z, o), que = impreso, tasacion, acta, fedevida, poliza, numero, etiqueta, timbres (o.n 1…6), martillo (o.ang),
+  taza (o.fase), sello, reloj, marcador (o.turno). Opciones: o.ancho (−1…1, giro), o.copias, o.sello, o.n, o.k.
+Papeles legibles (px 1:1, en caché): rep4InsertoSK(que, o) → lienzo. Medidas en REP4_INS_MED_SK: numero 104×52 (o.n: '8.412') · marcador 70×46 (o.turno) ·
+  impreso 148×160 (o.copia 1…3, o.sellos 0…8; mejor ≤ 7) · poliza 52×62 · timbres 124×38 · tasacion 140×160 · etiqueta 168×78 (o.lote) ·
+  fedevida 148×160 (o.nombre, o.anterior vacía de serie, o.persona, o.sello) · acta 124×150 (o.sello: 'denegado' | 'aprobado', o.sa 0…1).
+  En pantalla: rep4InsertoPintaSK(que, { que: {…}, x, y, esc = 3, rot, a, sombra }) (x, y en fracciones del cuadro; esc entero; con rot la letra pequeña se emborrona).
+  En el mundo: rep4InsertoMundoSK(put_, que, x, y, z, { que, cm = .5, rot, a, zs }).
+  La tasación dice «PESO: 4,9 KG» y «VALOR, EN SELLOS: 1.000.000.000.000.000.000… (SIGUE AL DORSO)».
+
+BOCADILLOS: familias impreso (lenguado, globo, octavia, funcionario, burbujero) y bando (estoque); además pez y miron. Timbres de voz: ventanilla y florete.
+
+PENDIENTE O FLOJO (K1): el número de la aleta solo enseña dos cifras (el 8.412 entero va en el inserto numero) · bigotillo y perilla de Estoque se leen poco de lejos ·
+  en 'arbitra' un cuadro cruza el brazo por la cara · no hay gag de Lenguado «de canto».

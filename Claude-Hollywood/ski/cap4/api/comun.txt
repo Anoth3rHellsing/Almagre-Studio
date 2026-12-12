@@ -1,0 +1,15 @@
+Trabajas en la producción del capítulo 4 «Precio por kilo» de la serie animada «Las desventuras de SKI», de Almagre Studios: películas hechas solo con código (un HTML, Canvas 2D y WebAudio, sin librerías). El repositorio está en /home/user/Claude-Hollywood; la serie en /home/user/Claude-Hollywood/Claude-Hollywood/ski y este capítulo en .../ski/cap4.
+
+Antes de nada lee, enteros: ski/cap4/PRODUCCION.md (tu contrato: reglas, reparto, qué hace falta y el formato del informe), ski/cap4/GUION.md, ski/cap4/dialogos.py (y la tabla que imprime `python dialogos.py`), ski/BIBLIA.md y /home/user/Claude-Hollywood/CLAUDE.md. Lee también las secciones de SKI al final de Claude-Hollywood/LECCIONES.md (busca «Las desventuras de SKI»; sobre todo «Pulido tras la revisión del director (cap. 3)»). Luego estudia el código de la serie y del capítulo 3 que se parezca a lo tuyo: es el nivel mínimo de calidad.
+
+Reglas que no se negocian:
+- Solo editas tus archivos (los de tu fila en la tabla de reparto) y las pruebas nuevas que crees en ski/cap4/pruebas. Nada de git ni commits.
+- Sufijo SK y tu prefijo en todo nombre de nivel superior; grep en ski/src, ski/cap4/src, escenarios/src, laboratorio/src, personajes/src y marcas/src antes de declarar.
+- Guarda tu archivo solo cuando pase `node --check` (los demás agentes construyen a la vez con él). Para cambios grandes, prepara aparte y copia de una vez.
+- Construye con tu etiqueta (`cd ski/cap4 && python build.py --tag TU_TAG`) y prueba con `SK_TAG=TU_TAG node pruebas/fotos.js …` / `pruebas/hojas.js`. Si el build falla por culpa de otro módulo (nombre repetido o sintaxis), espera un minuto y vuelve a intentarlo; si persiste, dilo en el informe.
+- Hay otros cuatro agentes trabajando a la vez en una máquina de 4 núcleos. Un solo navegador tuyo a la vez; antes de abrirlo, `free -m` con más de 3000 MB libres (si no, espera). Ciérralo siempre. Las cargas tardan: esperas de 900 s. No mates procesos que no sean tuyos.
+- Lo que pintes al cargar va condicionado a este capítulo (`typeof SKBAJ !== 'undefined'`) o perezoso al primer uso. Si tocas algo de ski/src que usan los capítulos 1 a 3, comprueba que `cd ski/cap3 && python build.py --tag TU_TAG` sigue construyendo (y bórralo después).
+- Al terminar borra tus dist/ski-cap4-TU_TAG*.html (y los de otros capítulos) y las capturas que no cites.
+- Sin ctx.filter por cuadro; todo función de t; sin gore.
+- Mira tus propias capturas (con la herramienta Read sobre el PNG) y corrige hasta que esté a la altura de los capítulos 1 a 3: el director los aprobó. Itera: dibujar, capturar, mirar, mejorar. Mira también de cerca (recortes ampliados), no solo hojas pequeñas.
+- Responde en español. Tu respuesta final es el informe del contrato (API exacta de lo que exportas con opciones, coordenadas y anclajes; hojas a mirar; pedidos; pendientes): se lo pasaré tal cual a los agentes que ruedan las escenas, así que sé preciso y completo en la API y breve en lo demás.

@@ -186,7 +186,7 @@ function bajVeloSK(C, prof, k = 1) { if (k > .01) tint(C.tinte, (.1 + .1 * prof)
      o.zRayos     distancia a la cámara de los rayos de detrás (3200). o.suelo0 / o.techo: la y por debajo / por encima de la cual no hay motas
                   ni burbujas (el suelo: 0; el techo de una sala: −820…). o.fuentes: [[x, y, z, {…}], …] chorros continuos (bajBurbujasSK).
      A = { prof, col {arriba, niebla, abajo, tinte}, velo(k): el tinte final (llámalo en antesLuz, o después de flush) }
-     Coste (1280 × 720): todo junto, 2–4 ms por cuadro (fondoSK: 9 ms con el agua, 5,5 sin ella); la mitad son las cáusticas y los
+     Coste (1280 × 720): todo junto, 2–4 ms por cuadro; la mitad son las cáusticas y los
      rayos de detrás. En MB de lienzos (ver la cabecera): 1,5 (la red de cáusticas, el rayo y las burbujas).
    ===================================================================== */
 function bajAguaSK(t, o = {}) {
@@ -330,7 +330,8 @@ function marAbiertoSK(put_, t, o = {}) {
   for (const e of chofs) bajChofSK(put_, t, e);
   /* las motas y las burbujas sueltas (nada por encima de la superficie) */
   bajAguaSK(t, { put: put_, prof, rayos: 0, techo: 2, particulas: o.particulas, burbujas: o.burbujas, sem: 5 });
-  const fin = decCierreSK(o, { tono: mixc([214, 246, 240], [176, 214, 240], prof), vig: .62 + .2 * prof, antesLuz: () => { bajVeloSK(C, prof, o.tinte ?? 1); if (o.antesLuz) o.antesLuz(); } });
+  const fin = decCierreSK(o, { tono: mixc([214, 246, 240], [176, 214, 240], Math.round(prof * 8) / 8).map(Math.round), vig: .62 + .2 * Math.round(prof * 8) / 8,   /* a escalones: postFx rehace su viñeta (~10 ms) cada vez que cambia el tono */
+     antesLuz: () => { bajVeloSK(C, prof, o.tinte ?? 1); if (o.antesLuz) o.antesLuz(); } });
   const kd = p => clamp(p / Q.HONDO), luz = (x, y, z) => ({ k: .5 - .25 * kd(y), col: mixc([170, 240, 236], [70, 130, 200], kd(y)) });
   const D = { fin, luz, prof, sup: Q.SUP, hondo: Q.HONDO, chofs };
   D.opcSK = (x, z, p = 0, ex = {}) => { const u = kd(p); return { y: -p, sombra: false, luz: [1 - .26 * u, { col: mixc([90, 200, 214], [40, 100, 190], u), a: .1 + .12 * u, modo: 'screen' }], borde: { col: [200, 250, 240], a: .6 * (1 - .65 * u), lado: 'arriba' }, ...ex }; };
@@ -1067,7 +1068,8 @@ function bordeSK(put_, t, o = {}) {
   const asiento = [F.x + F.lado * P.rapeG.asiento[0] * kk, F.pedestal - 8 + P.rapeG.asiento[1] * kk, F.z - 2];
   /* el agua */
   const A = bajAguaSK(t, { put: put_, prof, rayos: (o.rayos ?? 1) * 1.2, causticas: 0, particulas: o.particulas, burbujas: (o.burbujas ?? 1) * .6, origen: [-W * .1, -H * 1.2], sem: 17 });
-  const fin = decCierreSK(o, { tono: mixc([170, 214, 236], bc, kb * .5), vig: .8, antesLuz: () => { A.velo(); if (o.antesLuz) o.antesLuz(); } });
+  /* el tono del postFx NO se anima (cada tono nuevo cuesta ~10 ms: se recalcula): el resplandor va con un tinte */
+  const fin = decCierreSK(o, { tono: [170, 214, 236], vig: .8, antesLuz: () => { A.velo(); if (kb > .01) tint(bc, .17 * kb * late, 'screen'); if (o.antesLuz) o.antesLuz(); } });
   const luz = (x, y, z) => { const d = Math.hypot(x - farol[0], z - farol[2]) / 520, m = d < 1 ? 1 - d : 0; return { k: .3 + m * .3 + kb * .34, col: mixc(mixc([104, 196, 226], [255, 206, 130], m), bc, kb * .8) }; };
   const D = { fin, luz, suelo: 0, sitios: Q, asiento, farol, brilla: kb, ronquido: R, dentro: bajBordeDentroSK, agua: A };
   D.opcSK = (x, z, ex = {}) => ({ y: 0, luz: D.luzSK ? D.luzSK(x, -80, z) : undefined, borde: kb > .05 ? { col: bc, a: .3 + .5 * kb, lado: 'abajo' } : { col: [176, 236, 240], a: .4, lado: 'arriba' }, sombraCol: '6,22,44', sombraA: .34, ...ex });

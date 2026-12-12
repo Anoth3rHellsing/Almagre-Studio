@@ -19,3 +19,16 @@ function burbujaSK(t) {
   const [t0, v0] = pasos[i], [t1, v1] = pasos[i + 1], u = Math.max(0, Math.min(1, (t - t0) / Math.max(.01, t1 - t0)));
   return v0 + (v1 - v0) * u;
 }
+/* LA CONTINUIDAD DE SKI en este capítulo: las opciones de skiSK que no dependen del plano sino del momento de la película. Todas las escenas pintan a SKI con
+   skiSK(put_, t, x, z, { ...skiEstadoSK(t), anim, dir, luz… }) para que lleve lo mismo en todas partes:
+   la máscara (sin casco), Ganga, los parches de los capítulos 1 a 3 (pecho, antebrazo, hombro, mano e índice derechos) y, desde SKSEL.eter, el PIE IZQUIERDO
+   (con DENEGADO en relieve hasta que Grímr lo alisa en SKSEL.alisa); la burbuja (burbujaSK) y su POP; la ropa flotando mientras está bajo el agua (desde el ¡chof!
+   hasta que cierra los ojos en SKSAL.cierra); y la etiqueta del LOTE 31 colgada de la capucha desde que don Lenguado se la cuelga hasta que se la descuelga. */
+function skiEstadoSK(t, extra) {
+  const pie = t >= SKSEL.eter, q = { casco: false, espada: 'ganga', parches: ['pecho', 'brazo', 'hombro', 'manoD', 'indiceD'].concat(pie ? ['pieI'] : []),
+    burbuja: burbujaSK(t), agua: t >= SKMAR.chof && t < SKSAL.cierra };
+  if (pie) q.relieve = Math.round(Math.max(0, Math.min(1, 1 - (t - SKSEL.alisa) / 1.6)) * 8) / 8;
+  if (t < SKMAR.END) q.pop = SKMAR.pop;
+  if (t >= SKBAS.etiqueta + .65 && t < SKPER.sella + .6) q.etiqueta = 1;
+  return extra ? { ...q, ...extra } : q;
+}
