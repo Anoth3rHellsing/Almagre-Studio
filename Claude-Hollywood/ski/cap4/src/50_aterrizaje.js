@@ -222,8 +222,8 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
     cartel: tt => cEnc(0, 300, lerp(1.0, 1.08, ateTSK(tt, T.cartel, T.numero)), -593, -255, -1100, -260),
     disp: [-225, 850, 2.3, -105, 20, 330, -110],
     marc: [0, 1500, 1.8, -470, 0, 500, -330],
-    alga: [AL.x + 6, AL.z, 3.8, -40, 20, 880, -55],
-    todos: [-120, 2000, .5, -330, 60, 400, -170],
+    alga: [AL.x - 16, AL.z, 5, -42, 40, 880, -55],
+    todos: [-230, 1250, 1.3, -40, 20, 870, -520],
     aire: [xd + 26, zd, 2.5, -95, 20, zd - 420, -100],
     tablon: [335, 900, 1.7, -125, 20, 100, -100],
     papel: [290, 896, 3.4, -122, -110, 416, -122],
@@ -273,8 +273,8 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
   /* los insertos: el 8.412 recién cogido; el 8.412 frente al marcador */
   if (n === 'disp' && t >= B.tInserto && typeof rep4InsertoPintaSK === 'function') { const u = ateTSK(t, B.tInserto, B.tInserto + .12); rep4InsertoPintaSK('numero', { que: { n: '8.412' }, x: .77, y: lerp(.4, .34, sm(u)), esc: u < .5 ? 4 : 5, a: u }); }
   if (n === 'marc' && typeof rep4InsertoPintaSK === 'function') rep4InsertoPintaSK('numero', { que: { n: '8.412' }, x: .21, y: .74, esc: 3 });
-  if (n === 'alga') ateOnoSK('uf.', t, B.tAlga + .45, AL.x + 70, 78, AL.z - 5, { k: .7, max: .8, dur: .9, rot: .05, sube: 30 });
-  if (n === 'todos') ateOnoSK('UFFF.', t, B.tTodos + .45, -150, 330, 1300, { k: 1.6, max: 2.2, dur: 1.25, rot: -.04, sube: 46 });
+  if (n === 'alga') ateOnoSK('uf.', t, B.tAlga + .45, AL.x + 46, 62, AL.z - 5, { k: .45, max: .8, dur: .9, rot: .05, sube: 30 });
+  if (n === 'todos') ateOnoSK('UFFF.', t, B.tTodos + .45, -285, 150, 1250, { k: 1.6, max: 2.2, dur: 1.25, rot: -.04, sube: 46 });
   if (n === 'revela') ateAlgasVeloSK(t, ateTSK(t, T.A + .25, T.A + 2.5));
   if (n === 'papel') POS.pliego = H * .3;
   if (n === 'ciudad') POS.grimr = POS.ski = H * .7;
