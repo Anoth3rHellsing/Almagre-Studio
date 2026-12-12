@@ -70,6 +70,7 @@ jobs:
   probar-windows:
     needs: construir
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/setup-python@v5
         with:
@@ -96,7 +97,13 @@ jobs:
         run: |
           $exe = "$env:LOCALAPPDATA\Programs\Exportador Claude Hollywood\Exportador Claude Hollywood.exe"
           $datos = "$env:USERPROFILE\.claude-hollywood\exportador"
-          Start-Process -Wait -FilePath $exe -ArgumentList '--sin-ventana', '--puerto', '47199'
+          # sin -Wait: PowerShell esperaría también a pythonw, que el lanzador deja abierto, y el paso no acabaría nunca
+          $p = Start-Process -PassThru -FilePath $exe -ArgumentList '--sin-ventana', '--puerto', '47199'
+          if (-not $p.WaitForExit(180000)) {
+            Get-Content "$datos\arranque.log" -ErrorAction SilentlyContinue
+            $p | Stop-Process -Force
+            throw 'El lanzador no terminó en 3 minutos (¿una ventana esperando respuesta?)'
+          }
           if (-not (Test-Path "$datos\venv\Scripts\pythonw.exe")) { Get-Content "$datos\arranque.log" -ErrorAction SilentlyContinue; throw 'El lanzador no creó su entorno de Python' }
           $ok = $false
           for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
