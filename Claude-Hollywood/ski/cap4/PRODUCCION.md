@@ -2,7 +2,7 @@
 
 Las mismas reglas y la misma forma de trabajar que en los capítulos 1 a 3 (`../cap3/PRODUCCION.md`). Antes de escribir una línea, léete:
 - `GUION.md`, el guion aprobado por el director;
-- `dialogos.py` → `src/07_dialogos.js`, los tiempos y las marcas (`python dialogos.py` imprime la línea de tiempo). Dura **11:32** (tabla al final);
+- `dialogos.py` → `src/07_dialogos.js`, los tiempos y las marcas (`python dialogos.py` imprime la línea de tiempo). Dura **11:46** (tabla al final);
 - `../BIBLIA.md`, la biblia de la serie (el éter, Grímr, la Recolectora, el tono);
 - el código del capítulo 3 que se parezca a lo tuyo (`../src/12_reparto3.js`, `13_vieja.js`, `22_dunas.js`, `23_varadero.js`, `../cap3/src/50_mercado.js`, `60_ballena.js`, `65_musica.js`): es el nivel mínimo;
 - el final de `../../LECCIONES.md` (las secciones de SKI, sobre todo «Pulido tras la revisión del director (cap. 3)»): el director devolvió el capítulo 3 por fallos que aquí no se repiten.
@@ -163,14 +163,14 @@ Al terminar, en tu respuesta final:
 | Escena | De | A |
 |---|---|---|
 | SKINT · Intro | 0,0 | 16,8 |
-| SKMAR · Aterrizaje | 16,8 | 73,4 |
-| SKBAJ · Bajamar | 73,4 | 124,0 |
-| SKBAS · La báscula | 124,0 | 217,5 |
-| SKREC · La Recolectora | 217,5 | 306,7 |
-| SKVEN · Vuelva usted mañana | 306,7 | 374,1 |
-| SKDUE · Juicio por esgrima | 374,1 | 459,9 |
-| SKSEL · La hora del desayuno | 459,9 | 527,0 |
-| SKPER · Persona | 527,0 | 591,5 |
-| SKQUE · Lo que queda | 591,5 | 633,0 |
-| SKSAL · El siguiente salto | 633,0 | 675,4 |
-| SKFIN · Se anota | 675,4 | 691,6 |
+| SKMAR · Aterrizaje | 16,8 | 82,7 |
+| SKBAJ · Bajamar | 82,7 | 133,3 |
+| SKBAS · La báscula | 133,3 | 226,8 |
+| SKREC · La Recolectora | 226,8 | 320,9 |
+| SKVEN · Vuelva usted mañana | 320,9 | 388,4 |
+| SKDUE · Juicio por esgrima | 388,4 | 474,1 |
+| SKSEL · La hora del desayuno | 474,1 | 541,2 |
+| SKPER · Persona | 541,2 | 605,8 |
+| SKQUE · Lo que queda | 605,8 | 647,2 |
+| SKSAL · El siguiente salto | 647,2 | 689,7 |
+| SKFIN · Se anota | 689,7 | 705,9 |

@@ -2011,7 +2011,7 @@ Tercer capítulo, el primero con siete agentes a la vez: dos de reparto (los mon
 - **Una calle sin vecinos se nota más que una textura.** Medio centenar de figurantes en bucle función de t cuestan ~10 ms si no llevan luz por sprite (con ella, ~90 ms).
 - **Un tinte `screen` complementario al color del personaje lo deja gris**; y espejar una imagen ya girada invierte el giro (no multiplicar además por `dir`).
 
-## Las desventuras de SKI · capítulo 4 «Precio por kilo» (11:32, Bajamar, 2026)
+## Las desventuras de SKI · capítulo 4 «Precio por kilo» (11:46, Bajamar, 2026)
 Cuarto capítulo, bajo el agua, con diez agentes en dos tandas: primero reparto, decorados y música (cinco); después cinco directores, cada uno con dos o tres escenas.
 - **Hay un tope de unos 30 MB de lienzos distintos por cuadro.** Por encima, el cuadro pasa de ~10 ms a ~40 ms sin que cambie el JS: la GPU empieza a subir y bajar texturas. Se mide sumando `ancho × alto × 4` de cada lienzo que se dibuja en el cuadro; un decorado grande se parte en zonas y cada plano dibuja solo las suyas.
 - **El `tono` y la `vig` de `postFx` no se animan.** Cada valor nuevo rehace su capa. Un resplandor que crece es un ítem del mundo en modo `screen` detrás de los personajes, o un nivel que se le pasa al decorado; el tono por plano es fijo.
@@ -2028,3 +2028,10 @@ Cuarto capítulo, bajo el agua, con diez agentes en dos tandas: primero reparto,
 - **El bocadillo se coloca contra lo que tapa en ese plano**, no en un sitio fijo: abajo si lo que importa es un cartel o una talla arriba, arriba si es el suelo.
 - **La prueba de audio con voz tarda unos 25 minutos** y solo enseña los ocho primeros avisos; `trim` por encima de 1,8 apenas sube los LUFS (lo frena el limitador): una frase enterrada se arregla bajando la música debajo de ella. Antes de nombrar un instrumento se busca en los `65_musica.js` de los capítulos anteriores.
 - **Con la máquina cargada, los milisegundos no se pueden comparar.** La misma medida baila ±4 ms con otros navegadores abiertos. El coste se mide intercalando A y B en la misma pasada, o al final con la máquina libre.
+
+### Notas del director tras la primera proyección (cap. 4)
+- **Una frase dicha a algo que el protagonista lleva puesto se entiende dicha a él.** La Recolectora le hablaba a la máscara («Y usted, tranquila») y se leyó como un error de género con SKI. Si el interlocutor es un objeto en la cara de otro, alguien lo dice en voz alta: aquí SKI protesta («¡Soy un hombre!») y ella aclara «No hablaba con usted».
+- **Si el mundo impone una regla al protagonista, hay que decir por qué no se la impone a los demás.** SKI necesita burbuja para respirar y sus dos compañeros no llevaban: bastaron dos frases del burbujero y un plano de cada uno.
+- **Añadir frases mueve todo lo que viene detrás, y no pasa nada si nadie escribió instantes a mano.** Catorce segundos más en dos escenas: las cámaras, los gestos y la música siguieron solos porque todo cuelga de las marcas de `dialogos.py`. Antes de regenerar, se buscan números absolutos en las escenas (`grep -E "[1-6][0-9]{2}\.[0-9]"`).
+- **Los artefactos de GitHub Actions tienen una cuota por cuenta, no por repositorio.** El flujo del Exportador falló al subir sus instaladores porque la cuota de la cuenta estaba llena. Los archivos que hay que entregar pasan de un trabajo a otro por la propia release (marcada «en pruebas» hasta que el instalador supera su prueba), que no cuenta para esa cuota.
+
