@@ -208,7 +208,7 @@ function ateAlgasVeloSK(t, u) { if (u >= 1) return; const N = 13, e = u * u * (3
     const x = x0 + lado * e * W * (.55 + .9 * (1 - lej) + h2 * .3) * (pas ? 1.25 : 1), w = W * (.05 + .05 * h2) * (1 + e * .8) * (pas ? 1.5 : 1), am = W * .016 * (1 + h1), k = 5 + 3 * h2, f = t * (1 + .4 * h1) + i * 1.9;
     const col = pas ? '3,20,28' : '7,40,46', L = [], Rr = []; for (let j = 0; j <= 14; j++) { const v = j / 14, y = H * (1.06 - 1.14 * v), d = Math.sin(v * k + f) * am * (.3 + v) + Math.sin(v * 2.1 + f * .6) * am, ww = w * (.55 + .45 * Math.sin(v * PI * .9 + .3)) * (1 - .5 * v * v); L.push([x + d - ww / 2, y]); Rr.push([x + d + ww / 2 + Math.sin(v * k * 2.3 + f) * w * .12, y]); }
     ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]); for (const q of L) ctx.lineTo(q[0], q[1]); for (let j = Rr.length - 1; j >= 0; j--) ctx.lineTo(Rr[j][0], Rr[j][1]); ctx.closePath();
-    ctx.lineJoin = 'round'; for (const [lw, al] of [[H / 22, .16], [H / 40, .22], [H / 90, .3]]) { ctx.strokeStyle = `rgba(${col},${al})`; ctx.lineWidth = lw; ctx.stroke(); } ctx.fillStyle = `rgba(${col},${pas ? .94 : .86})`; ctx.fill(); }
+    ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(${col},.3)`; ctx.lineWidth = H / 36; ctx.stroke(); ctx.fillStyle = `rgba(${col},${pas ? .94 : .86})`; ctx.fill(); }
   ctx.restore(); T0(); }
 /* lo que anda cada uno en dt (cm), al paso de su animación */
 function atePasoSK(id, anim, dt, vista, def) { const d = typeof pasoSK === 'function' ? pasoSK(id, anim, dt, vista ? { vista } : {}) : 0; return d > 0 ? d : def * dt; }
