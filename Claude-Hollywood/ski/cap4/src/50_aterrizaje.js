@@ -133,9 +133,9 @@ function ateFondoSK(t) { const S = SKMAR, F = ATE_FONDO_SK, [xs, zs] = F.SKI, [x
     frasco: [268, 1490, 4.0, -112, 20, 1228, -170],
     elmar: tt => cEnc(lerp(120, 180, ateTSK(tt, m1, m2)), 1500, .3, -560, 185, -2100, -70),
     burb: [xd - 34, zd, 3.3, -150, 10, zd - 330, -150],
-    pliego: [xl + 30, zl, 6.5, -28, 40, zl - 300, -50],
+    pliego: [xl + 8, zl, 4.4, -30, 110, zl - 180, -45],
     tresdias: [34, 1385, 1.62, -84, 40, 700, -100],
-    nolodigas: tt => cEnc(xs + 8, zs, lerp(2.9, 3.7, sm(ateTSK(tt, S.encoge - .3, S.encoge + .5))), lerp(-98, -108, sm(ateTSK(tt, S.encoge - .3, S.encoge + .5))), 10, zs - 360, -104),
+    nolodigas: tt => cEnc(xs - 8, zs, lerp(2.9, 3.7, sm(ateTSK(tt, S.encoge - .3, S.encoge + .5))), lerp(-98, -108, sm(ateTSK(tt, S.encoge - .3, S.encoge + .5))), 10, zs - 360, -104),
   };
   const P = atePlanoSK(t, [[S.fondo, 'llegan', 1.03], [S.pop - .5, 'pop', 1], [S.cortesia - .12, 'cortesia', 1.03], [S.respira, 'respira', 1.05], [S.pago - .12, 'pago', 1.03], [m0, 'frasco', 1.04], [m1, 'elmar', 1], [m2, 'burb', 1.04],
     [S.agua - .12, 'pago', 1.03], [S.cangrejito, 'pliego', 1.04], [S.tresdias - .12, 'tresdias', 1.03], [S.nolodigas - .12, 'nolodigas', 1]]);
@@ -145,8 +145,8 @@ function ateFondoSK(t) { const S = SKMAR, F = ATE_FONDO_SK, [xs, zs] = F.SKI, [x
     items: (put_, tt, D) => {
       /* SKI */
       const posado = t >= F.tS, anim = !posado ? 'hundirse' : t < S.pop + .12 ? 'sinAire' : t < S.pop + 1.2 ? 'respira' : t >= S.respira && t < S.respira + 1.1 ? 'respira' : 'reposo';
-      const corto = P.n === 'pliego', bEnc = t >= S.encoge ? burbujaSK(t) - .16 * ateTSK(t, S.encoge, S.encoge + .07) * Math.exp(-(t - S.encoge) * 2.6) : undefined;
-      const R = corto ? null : ateSkiSK(put_, t, xs, zs, D.opcSK(xs, zs, { ...(bEnc !== undefined ? { burbuja: bEnc } : {}), y: hS, sombra: hS < 60, anim, t0: !posado ? S.chof : anim === 'sinAire' ? F.tS : anim === 'respira' ? (t < S.respira ? S.pop + .12 : S.respira) : 0, mofletes: t < S.pop ? 1 : undefined, dir: 1 })); POS.grimr = POS.ski; ATE_FONDO_SK._b = bEnc;
+      const corto = false, mp = t >= S.cangrejito ? -1 : 1, bEnc = t >= S.encoge ? burbujaSK(t) - .16 * ateTSK(t, S.encoge, S.encoge + .07) * Math.exp(-(t - S.encoge) * 2.6) : undefined;
+      const R = corto ? null : ateSkiSK(put_, t, xs, zs, D.opcSK(xs, zs, { ...(bEnc !== undefined ? { burbuja: bEnc } : {}), y: hS, sombra: hS < 60, anim, t0: !posado ? S.chof : anim === 'sinAire' ? F.tS : anim === 'respira' ? (t < S.respira ? S.pop + .12 : S.respira) : 0, mofletes: t < S.pop ? 1 : undefined, dir: mp })); POS.grimr = POS.ski; ATE_FONDO_SK._b = bEnc;
       /* Brusca: se posa de pie sin dejar de masticar */
       if (!corto) ateMonSK(put_, t, 'brusca', xb, zb, D.opcSK(xb, zb, { y: hB, sombra: hB < 60, anim: hB > 1 ? 'hundirse' : 'masticar', t0: S.chof, dir: 1 }));
       /* Pliego: llegó hace rato; el cangrejito y la cuenta */
@@ -180,11 +180,12 @@ function sceneMarSK(t) { const S = SKMAR;
 }
 /* =====================================================================
    2 · BAJAMAR (SKBAJ) · bajamarSK de E1, con los peces de K1 en los puestos de sus colas
-   ATE_BAJ_SK.pasa18: el marcador pasa del 17 al 18 justo antes del suspiro (así lo pide el encargo). El GUION guarda el 18 para la escena 5
-   (SKVEN.marcador): si allí vuelve a pasar del 17 al 18, basta poner aquí pasa18 a false y el marcador se queda en el 17.
+   ATE_BAJ_SK.pasa18 (false): aquí el marcador se queda en el 17; el 18 es de la escena de las ventanillas (SKVEN.marcador).
+   ATE_BAJ_SK.amaga (true): justo antes del suspiro el marcador AMAGA (medio giro, destello) y vuelve a salir el 17: por eso suspiran. Con amaga
+   a false el marcador no se mueve.
    ===================================================================== */
-const ATE_BAJ_SK = { pasa18: false, MIRAN: [[0, -850], [-175, -800], [150, -880]], DISP: [-185, 838], BRUSCA: [-40, 850], PLIEGO: [50, 800], TABLON: [290, 815], SKI2: [110, 800], ALGA: 4,
-  get tSale() { return SKBAJ.numero + .3; }, get tCoge() { return SKBAJ.numero + 1.1; }, get tInserto() { return SKBAJ.numero + 1.32; }, get t18() { return SKBAJ.suspiro - .95; },
+const ATE_BAJ_SK = { pasa18: false, amaga: true, MIRAN: [[0, -850], [-175, -800], [150, -880]], DISP: [-185, 838], BRUSCA: [-70, 850], PLIEGO: [50, 800], TABLON: [290, 815], SKI2: [110, 800], ALGA: 2,
+  get tVuela() { return SKBAJ.A + 3.3; }, get tSale() { return SKBAJ.numero + .3; }, get tCoge() { return SKBAJ.numero + 1.1; }, get tInserto() { return SKBAJ.numero + 1.32; }, get t18() { return SKBAJ.suspiro - .95; },
   get tAlga() { return SKBAJ.suspiro + .08; }, get tTodos() { return SKBAJ.suspiro + 1.66; }, get tCorre() { return SKBAJ.lee - .1; }, get tLlega() { return SKBAJ.lee + 1.0; }, get tPapel() { return SKBAJ.b12 + .9; } };
 /* una cola de K1 en los puestos de E1: bajColaSK(nombre…) → rep4SerSK en cada puesto, con la luz del sitio. o.anim 'suspira' van todos a la vez desde o.t0 */
 function ateColaSK(put_, t, D, nombre, n, o = {}) { const Q = bajColaSK(nombre, n, o.sep ?? 100, o.desde ?? 0), s0 = o.semilla ?? 0, juntos = o.anim && o.anim !== 'cola', out = [];
@@ -195,61 +196,71 @@ function ateColaSK(put_, t, D, nombre, n, o = {}) { const Q = bajColaSK(nombre, 
     out.push(rep4SerSK(put_, t, 'pez' + (1 + ((s * 5 + (s >> 2) * 3) % 8)), c.x, c.z, d < (o.cerca ?? 330) ? D.opcSK(c.x, c.z, q) : { sombraCol: '8,28,50', sombraA: .34, ...q })); }
   return out; }
 /* todas las colas (lo de muy lejos ya viene pintado por E1: o.lejanos). A = { anim, t0 } si suspiran a la vez; solo = { k: { anim, t0 } } en la del número */
-function ateColasSK(put_, t, D, A = {}, solo, cerca) { if (cerca) A = { ...A, cerca };
-  ateColaSK(put_, t, D, 'numero', 13, { sep: 95, desde: 190, n0: 18, alga: ATE_BAJ_SK.ALGA, semilla: 0, ...A, solo });
-  ateColaSK(put_, t, D, 'ventanilla', 9, { n0: 31, semilla: 20, ...A });
+function ateColasSK(put_, t, D, A = {}, solo, cerca, dMin = 0) { if (cerca) A = { ...A, cerca };
+  ateColaSK(put_, t, D, 'numero', 11, { sep: 95, desde: 380, n0: 18, alga: ATE_BAJ_SK.ALGA, semilla: 0, ...A, solo });
+  ateColaSK(put_, t, D, 'ventanilla', 5, { n0: 31, semilla: 20, ...A });
   ateColaSK(put_, t, D, 'vertical', 12, { n0: 40, semilla: 40, dir: 1, ...A });
   ateColaSK(put_, t, D, 'tubo', 9, { n0: 52, semilla: 60, ...A });
   ateColaSK(put_, t, D, 'diagonal', 11, { n0: 61, semilla: 80, ...A });
-  ateColaSK(put_, t, D, 'calle', 22, { sep: 112, n0: 72, semilla: 100, ...A, ver: (c, d) => c.z < 3740 || d < 1560 }); }
+  ateColaSK(put_, t, D, 'calle', 22, { sep: 112, n0: 72, semilla: 100, ...A, ver: (c, d) => (c.z < 3740 || d < 1560) && d > dMin }); }
 /* el telón de algas de la revelación: frondas desenfocadas de primerísimo término que se abren hacia los lados (u 0…1); en píxeles de pantalla */
-function ateAlgasVeloSK(t, u) { if (u >= 1) return; const N = 13, e = u * u * (3 - 2 * u); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  for (let pas = 0; pas < 2; pas++) for (let i = 0; i < N; i++) { if ((i % 2) !== pas) continue; const h1 = hsh(i, 31), h2 = hsh(i, 47), x0 = W * ((i + .5) / N + (h1 - .5) * .05), lado = x0 < W / 2 ? -1 : 1, lej = .25 + Math.abs(x0 - W / 2) / W;
-    const x = x0 + lado * e * W * (.55 + .9 * (1 - lej) + h2 * .3) * (pas ? 1.25 : 1), w = W * (.05 + .05 * h2) * (1 + e * .8) * (pas ? 1.5 : 1), am = W * .016 * (1 + h1), k = 5 + 3 * h2, f = t * (1 + .4 * h1) + i * 1.9;
-    const col = pas ? '3,20,28' : '7,40,46', L = [], Rr = []; for (let j = 0; j <= 14; j++) { const v = j / 14, y = H * (1.06 - 1.14 * v), d = Math.sin(v * k + f) * am * (.3 + v) + Math.sin(v * 2.1 + f * .6) * am, ww = w * (.55 + .45 * Math.sin(v * PI * .9 + .3)) * (1 - .5 * v * v); L.push([x + d - ww / 2, y]); Rr.push([x + d + ww / 2 + Math.sin(v * k * 2.3 + f) * w * .12, y]); }
-    ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]); for (const q of L) ctx.lineTo(q[0], q[1]); for (let j = Rr.length - 1; j >= 0; j--) ctx.lineTo(Rr[j][0], Rr[j][1]); ctx.closePath();
-    ctx.lineJoin = 'round'; ctx.strokeStyle = `rgba(${col},.3)`; ctx.lineWidth = H / 36; ctx.stroke(); ctx.fillStyle = `rgba(${col},${pas ? .94 : .86})`; ctx.fill(); }
+function ateAlgasVeloSK(t, u) { if (u >= 1) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.lineJoin = ctx.lineCap = 'round';
+  /* tres capas que se abren a distinta velocidad: la del fondo (clara, azulada por el agua), la de en medio y la de primerísimo término (oscura y grande: la que antes se aparta).
+     Cada fronda: tallo con degradado, hojas a un lado y a otro, y la luz de canto de arriba a la izquierda. [n, velocidad, ancho, color abajo, color arriba, alfa, canto] */
+  const CAPAS = [[7, .8, .03, [30, 108, 110], [78, 176, 166], .82, .6], [6, 1.05, .046, [12, 66, 68], [36, 118, 104], .94, .5], [5, 1.5, .075, [4, 26, 34], [12, 58, 60], .97, .32]];
+  CAPAS.forEach(([N, vel, wk, c0, c1, al, rim], ci) => { const e = sm(clamp(u * vel)), esc = 1 + e * (.25 + ci * .3);
+    for (let i = 0; i < N; i++) { const h1 = hsh(i + ci * 20, 31), h2 = hsh(i + ci * 20, 47), x0 = W * ((i + .5 + (ci % 2) * .5 - .25) / N + (h1 - .5) * .06), lado = x0 < W / 2 ? -1 : 1, cen = 1 - Math.abs(x0 - W / 2) / (W / 2);
+      const x = x0 + lado * e * e * W * (.5 + .75 * cen + .25 * h2) * (1 + ci * .25), w = W * wk * (.8 + .5 * h2) * esc, am = W * .014 * (1 + h1) * esc, k = 4.5 + 3 * h2, f = t * (.9 + .4 * h1) + i * 1.9 + ci;
+      if (x < -W * .3 || x > W * 1.3) continue;
+      const sp = []; for (let j = 0; j <= 16; j++) { const v = j / 16; sp.push([x + Math.sin(v * k + f) * am * (.3 + v) + Math.sin(v * 2.1 + f * .6) * am, H * (1.06 - 1.14 * v), w * (.5 + .5 * Math.sin(v * PI * .9 + .3)) * (1 - .55 * v * v) * .5]); }
+      const g = ctx.createLinearGradient(0, H, 0, 0); g.addColorStop(0, `rgba(${c0},${al})`); g.addColorStop(1, `rgba(${c1},${al})`); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(sp[0][0] - sp[0][2], sp[0][1]); for (const q of sp) ctx.lineTo(q[0] - q[2], q[1]); for (let j = 16; j >= 0; j--) ctx.lineTo(sp[j][0] + sp[j][2], sp[j][1]); ctx.closePath(); ctx.fill();
+      for (let j = 2; j < 16; j++) { const q = sp[j], sd = j % 2 ? 1 : -1, L = w * (1.5 + .9 * hsh(i * 7 + j, ci + 3)) * (1 - .45 * j / 16), bal = Math.sin(f * 1.3 + j) * L * .12;
+        ctx.beginPath(); ctx.moveTo(q[0], q[1] + L * .22); ctx.quadraticCurveTo(q[0] + sd * L * .55, q[1] - L * .1 + bal, q[0] + sd * L, q[1] - L * .55 + bal); ctx.quadraticCurveTo(q[0] + sd * L * .4, q[1] - L * .5, q[0], q[1] - L * .2); ctx.closePath(); ctx.fill();
+        if (sd < 0) { ctx.strokeStyle = `rgba(176,244,228,${rim * .7})`; ctx.lineWidth = Math.max(1, H / 420 * esc); ctx.beginPath(); ctx.moveTo(q[0], q[1] - L * .2); ctx.quadraticCurveTo(q[0] + sd * L * .4, q[1] - L * .5, q[0] + sd * L, q[1] - L * .55 + bal); ctx.stroke(); } }
+      ctx.strokeStyle = `rgba(176,244,228,${rim})`; ctx.lineWidth = Math.max(1.5, H / 300 * esc); ctx.beginPath(); for (let j = 3; j <= 16; j++) { const q = sp[j]; j === 3 ? ctx.moveTo(q[0] - q[2], q[1]) : ctx.lineTo(q[0] - q[2], q[1]); } ctx.stroke(); }
+    /* el agua entre capa y capa */
+    if (ci < 2) { ctx.fillStyle = `rgba(22,104,122,${.2 * (1 - e)})`; ctx.fillRect(0, 0, W, H); } });
   ctx.restore(); T0(); }
 /* lo que anda cada uno en dt (cm), al paso de su animación */
 function atePasoSK(id, anim, dt, vista, def) { const d = typeof pasoSK === 'function' ? pasoSK(id, anim, dt, vista ? { vista } : {}) : 0; return d > 0 ? d : def * dt; }
 function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP, [xb, zb] = B.BRUSCA, [xp, zp] = B.PLIEGO, [xt, zt] = B.TABLON, [x2, z2] = B.SKI2, Q = BAJ_CIUDAD_SK;
-  const AL = bajColaSK('numero', 13, 95, 190)[B.ALGA] || { x: -404, z: 1150 };
+  const AL = bajColaSK('numero', 11, 95, 380)[B.ALGA] || { x: -404, z: 1150 };
   const C = {
-    revela: tt => { const c0 = cEnc(0, -850, .56, -110, 140, -2600, -120), c1 = cEnc(0, 1500, .36, -560, 40, -1500, -150), c2 = cEnc(0, 2600, .4, -380, 60, 620, -720), u = ateTSK(tt, T.A + .15, T.colas - .12);
-      if (u < .5) return ateMezclaSK(c0, c1, eio(u / .5));
-      /* la grúa: primero sube y luego entra, para pasar por ENCIMA del cartel de la puerta */
-      const v = (u - .5) / .5, e = eio(v), c = ateMezclaSK(c1, c2, e); c.y = lerp(c1.y, c2.y, sm(clamp(v * 1.7))) - 170 * Math.sin(PI * clamp((v - .4) / .6)); c.z = lerp(c1.z, c2.z, Math.pow(e, 2.2)); return c; },
+    revela: tt => { const c0 = cEnc(0, -850, .56, -110, 140, -2600, -120), c1 = cEnc(0, 1500, .36, -560, 40, -1470, -155), u = ateTSK(tt, T.A + .1, B.tVuela + .5); return ateMezclaSK(c0, c1, 1 - Math.pow(1 - u, 2.4)); },
+    /* por corte, ya pasada la puerta (los tres y el cartel quedan detrás de la cámara): la grúa baja sobre la avenida */
+    vuela: tt => { const v = ateTSK(tt, B.tVuela, T.colas - .05), e = 1 - Math.pow(1 - v, 1.8); return cEnc(0, 2600, .4, -380, 60, lerp(330, 640, e), lerp(-1060, -720, e)); },
     colas: tt => cEnc(lerp(-140, -40, ateTSK(tt, T.colas, T.colas + 1.4)), 2600, .45, -470, 40, 950, -230),
     vertical: tt => { const yc = lerp(-190, -1150, sm(ateTSK(tt, T.colas + 1.6, T.cartel - .35))); return cEnc(-600, 1940, 1.45, yc, 0, 1290, yc + 70); },
     cartel: tt => cEnc(0, 300, lerp(1.0, 1.08, ateTSK(tt, T.cartel, T.numero)), -593, -255, -1100, -260),
     disp: [-225, 850, 2.3, -105, 20, 330, -110],
     marc: [0, 1500, 1.8, -470, 0, 500, -330],
     alga: [AL.x - 16, AL.z, 5, -42, 40, 880, -55],
-    todos: [-200, 1250, 1.6, -50, -10, 870, -440],
+    todos: [-200, 1250, 2.368, -40, -52, 870, -340],
     aire: [xd + 26, zd, 2.5, -95, 20, zd - 420, -100],
-    tablon: [335, 900, 1.7, -125, 20, 100, -100],
-    papel: [290, 896, 3.4, -122, -110, 416, -122],
-    tablon2: [365, zt, 3.0, -70, 30, zt - 400, -85],
+    tablon: [335, 900, 1.7, -125, -75, 100, -100],
+    papel: [290, 896, 3.4, -135, -160, 416, -135],
+    tablon2: [350, zt, 2.9, 0, 180, zt - 420, -100],
     dos: [240, zt, 2.2, -75, 30, zt - 450, -95],
     pliegoC: [340, zt, 4.4, -40, 20, zt - 300, -52],
     ancho: tt => cEnc(lerp(90, 130, ateTSK(tt, T.todos, T.triplicado)), 2000, .44, -400, -110, 330, -330),
-    pliegoC2: [330, zt, 3.6, -52, 20, zt - 340, -60],
+    pliegoC2: [345, zt, 3.2, 0, 195, zt - 400, -95],
     ciudad: tt => { const u = ateTSK(tt, T.anota - .12, T.megusta - .15); return cEnc(lerp(-150, 150, u), 2900, .4, -400, 60, lerp(500, 760, u), -760); },
     mascara: [x2 + 10, z2, 4.6, -100, -10, z2 - 240, -100],
     claro: [150, zt, 1.9, -80, 30, zt - 560, -95],
-    aduana: tt => cEnc(40, 5200, .55, -440, 40, lerp(3620, 3780, sm(ateTSK(tt, T.aduana, T.END))), -200),
+    aduana: tt => cEnc(60, 5200, .55, -440, 0, lerp(3640, 3710, sm(ateTSK(tt, T.aduana, T.END))), -130),
   };
-  const P = atePlanoSK(t, [[T.A, 'revela', 1], [T.colas, 'colas', 1.02], [T.colas + 1.4, 'vertical', 1], [T.cartel, 'cartel', 1], [T.numero, 'disp', 1.03], [T.marcador, 'marc', 1.03], [T.suspiro - .08, 'alga', 1.04], [T.suspiro + 1.45, 'todos', 1.02],
+  const P = atePlanoSK(t, [[T.A, 'revela', 1], [B.tVuela, 'vuela', 1], [T.colas, 'colas', 1.02], [T.colas + 1.4, 'vertical', 1], [T.cartel, 'cartel', 1], [T.numero, 'disp', 1.03], [T.marcador, 'marc', 1.03], [T.suspiro - .08, 'alga', 1.04], [T.suspiro + 1.45, 'todos', 1.02],
     [T.aire - .12, 'aire', 1.04], [T.lee - .15, 'tablon', 1.03], [B.tPapel, 'papel', 1.03], [T.b12 + 2.9, 'tablon2', 1.04], [T.llorando - .12, 'dos', 1.03], [T.aguademar - .12, 'pliegoC', 1.04], [T.todos - .12, 'ancho', 1],
     [T.triplicado - .12, 'pliegoC2', 1.05], [T.anota - .12, 'ciudad', 1], [T.megusta - .15, 'mascara', 1.06], [T.claro - .12, 'claro', 1.03], [T.aduana, 'aduana', 1]]);
   camSet(ateCamSK(t, P, C)); fill('#06223a');
   const n = P.n, a = t - P.a, susp = t >= B.tTodos && t < B.tTodos + 1.44, tk = t < B.tSale ? .15 : t < B.tCoge ? .15 + .85 * ateTSK(t, B.tSale, B.tSale + .55) : .15 * ateTSK(t, B.tCoge + 1.4, B.tCoge + 2);
   let RS = null;
-  bajamarSK(put, t, { turno: B.pasa18 ? { n: 18, de: 17, t0: B.t18 } : 17, ticket: tk,
+  bajamarSK(put, t, { turno: B.pasa18 ? { n: 18, de: 17, t0: B.t18 } : B.amaga ? { n: 17, de: 17, t0: B.t18 } : 17, ticket: tk,
     items: (put_, tt, D) => {
       /* las colas: el del alga suspira solo; luego, todos a la vez */
-      ateColasSK(put_, t, D, susp ? { anim: 'suspira', t0: B.tTodos } : {}, t >= B.tAlga && t < B.tAlga + 1.44 ? { [B.ALGA]: { anim: 'suspira', t0: B.tAlga } } : null, n === 'alga' ? 420 : 0);
-      if (susp) for (const [nom, k] of [['numero', 1], ['ventanilla', 2], ['vertical', 2], ['tubo', 2], ['diagonal', 2], ['calle', 3]]) for (const c of bajColaSK(nom, 14, 100 * k, 150)) if (c.z - CAM.z > 100) bajBurbujasSK(put_, t, c.x + c.mira * 20, -c.alto - 46, c.z - 1, { t0: B.tTodos + .5, dur: .35, n: 7, r: 7, alto: 300, ancho: 26, sem: c.z + c.alto });
+      ateColasSK(put_, t, D, susp ? { anim: 'suspira', t0: B.tTodos } : {}, t >= B.tAlga && t < B.tAlga + 1.44 ? { [B.ALGA]: { anim: 'suspira', t0: B.tAlga } } : null, n === 'alga' ? 420 : 0, n === 'aduana' ? 600 : 0);
+      if (susp) for (const [nom, k] of [['numero', 1], ['ventanilla', 2], ['vertical', 2], ['tubo', 2], ['diagonal', 2], ['calle', 3]]) for (const c of (nom === 'numero' ? bajColaSK(nom, 11, 95, 380) : bajColaSK(nom, 14, 100 * k, 150))) if (c.z - CAM.z > 100) bajBurbujasSK(put_, t, c.x + c.mira * 20, -c.alto - 46, c.z - 1, { t0: B.tTodos + .5, dur: .35, n: 7, r: 7, alto: 300, ancho: 26, sem: c.z + c.alto });
       /* gente que cruza la avenida con sus papeles */
       for (let i = 0; i < 3; i++) { const per = 23 + i * 8, u = (((t + i * 9) % per) + per) % per / per, dir = i % 2 ? -1 : 1, x = dir * (-760 + u * 1520), z = [1760, 3080, 4660][i]; if (z - CAM.z > 80) rep4SerSK(put_, t, 'pez' + (3 + i * 2), x, z, { sombraCol: '8,28,50', sombraA: .34, anim: 'andar', t0: i, dir, pos: false, habla: false }); }
       /* LOS TRES */
@@ -263,8 +274,9 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
       else if (n === 'tablon2' || n === 'pliegoC' || n === 'pliegoC2') p = { x: xt, z: zt, anim: 'emocionado', dir: 1 };
       else if (n === 'dos' || n === 'ancho' || n === 'ciudad' || n === 'claro') { s = { x: x2, z: z2, anim: 'reposo', dir: 1 }; b = { x: xb, z: zb, anim: 'masticar', dir: 1 }; p = { x: xt, z: zt, anim: n === 'claro' ? (plH ? 'hablar' : 'reposo') : 'emocionado', dir: n === 'dos' || n === 'claro' ? -1 : 1 }; }
       else if (n === 'mascara') s = { x: x2, z: z2, anim: 'reposo', dir: 1 };
-      else if (n === 'aduana') { const ds = atePasoSK('ski', 'andarAgua', a, 'tres4', 26), db = atePasoSK('brusca', 'andar', a, 0, 60), dp = Math.min(250, atePasoSK('pliego', 'andar', a, 0, 80));
-        s = { x: 330 - ds, z: 4250 + ds * .5, anim: 'andarAgua', dir: -1, t0: P.a }; b = { x: 240 - db, z: 4330 + db * .5, anim: 'andar', dir: -1, t0: P.a }; p = { x: 110 - dp, z: 4420 + dp * .45, anim: dp < 250 ? 'andar' : 'emocionado', dir: -1, t0: dp < 250 ? P.a : 0 }; }
+      else if (n === 'aduana') { const ds = atePasoSK('ski', 'andarAgua', a, 'tres4', 26), db = Math.min(110, atePasoSK('brusca', 'andar', a, 0, 60)), dp = Math.min(90, atePasoSK('pliego', 'andar', a, 0, 80));   /* Pliego y Brusca llegan antes y esperan al que vadea */
+        s = { x: 330 - ds, z: 4100 + ds * .5, anim: 'andarAgua', dir: -1, t0: P.a }; b = { x: 250 - db, z: 4180 + db * .5, anim: db < 110 ? 'andar' : 'mirar', dir: db < 110 ? -1 : 1, t0: db < 110 ? P.a : 0 };
+        p = { x: 110 - dp, z: 4270 + dp * .45, anim: dp < 90 ? 'andar' : 'emocionado', dir: dp < 90 ? -1 : 1, t0: dp < 90 ? P.a : 0 }; }
       if (b) ateMonSK(put_, t, 'brusca', b.x, b.z, D.opcSK(b.x, b.z, { anim: b.anim, t0: b.t0 ?? 0, dir: b.dir }));
       if (p) { const o = { anim: p.anim, t0: p.t0 ?? 0, dir: p.dir, burb: .5 }; if (lag) o.lagrima = lag; ateMonSK(put_, t, 'pliego', p.x, p.z, D.opcSK(p.x, p.z, o)); }
       if (s) { RS = ateSkiSK(put_, t, s.x, s.z, D.opcSK(s.x, s.z, { anim: s.anim, t0: s.t0 ?? 0, dir: s.dir ?? 1, ...(s.vista ? { vista: s.vista } : {}) })); POS.grimr = POS.ski;
@@ -276,9 +288,9 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
   if (n === 'disp' && t >= B.tInserto && typeof rep4InsertoPintaSK === 'function') { const u = ateTSK(t, B.tInserto, B.tInserto + .12); rep4InsertoPintaSK('numero', { que: { n: '8.412' }, x: .77, y: lerp(.4, .34, sm(u)), esc: u < .5 ? 4 : 5, a: u }); }
   if (n === 'marc' && typeof rep4InsertoPintaSK === 'function') rep4InsertoPintaSK('numero', { que: { n: '8.412' }, x: .21, y: .74, esc: 3 });
   if (n === 'alga') ateOnoSK('uf.', t, B.tAlga + .45, AL.x + 46, 62, AL.z - 5, { k: .45, max: .8, dur: .9, rot: .05, sube: 30 });
-  if (n === 'todos') ateOnoSK('UFFF.', t, B.tTodos + .45, -285, 150, 1250, { k: 1.6, max: 2.2, dur: 1.25, rot: -.04, sube: 46 });
+  if (n === 'todos') ateOnoSK('UFFF.', t, B.tTodos + .45, -300, 190, 1350, { k: 1.1, max: 2.2, dur: 1.25, rot: -.04, sube: 30 });
   if (n === 'revela') ateAlgasVeloSK(t, ateTSK(t, T.A + .25, T.A + 2.5));
-  if (n === 'papel') POS.pliego = H * .3;
+  if (n === 'papel' || n === 'tablon' || n === 'tablon2' || n === 'pliegoC2') POS.pliego = H * .3;
   if (n === 'ciudad') POS.grimr = POS.ski = H * .7;
   POS.grimr = POS.grimr ?? POS.ski;
 }
@@ -289,13 +301,13 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
           fondo: [se posa Brusca, se posa SKI] · pop · respira · mira: los tres cortes (el frasco, el mar, SKI) · cangrejito: lo escupe · pif
           (sin clave en api_c, propuestas) glub: Pliego se llena y se abre · pasa: Pliego pasa a plomo por delante de SKI y de los mirones
           blubs: las burbujas de «¡Blub!», «blub» y «¡Blub!» · vuelve: [el burbujero echa a andar a su mostrador, llega] · gotas: las 17 gotas en el mostrador
-   SKBAJ  numero: sale el papel del dispensador · marcador: pasa al 18 (solo si ATE_BAJ_SK.pasa18) · suspiro: el de TODA la cola
+   SKBAJ  numero: sale el papel del dispensador · marcador: el marcador gira (amaga y vuelve al 17; o pasa al 18 si ATE_BAJ_SK.pasa18) · suspiro: el de TODA la cola
           (propuestas) algas: [se abre el telón de algas, abierto] · coge: SKI coge el papel · alga: el suspiro del pez del alga, solo
           corre: [Pliego sale corriendo al tablón, llega]
    ===================================================================== */
 function ateTiemposSK() { const S = SKMAR, T = SKBAJ, M = ATE_MAR_SK, F = ATE_FONDO_SK, B = ATE_BAJ_SK, r = v => +(+v).toFixed(2);
   let tf = M.cae; for (; tf < S.blub; tf += .02) { const p = ateMarProfSK(tf); if (p.pliego > p.ski + 400) break; }
-  const baj = { numero: r(B.tSale), suspiro: r(B.tTodos), algas: [r(T.A + .25), r(T.A + 2.5)], coge: r(B.tCoge), alga: r(B.tAlga), corre: [r(B.tCorre), r(B.tLlega)] }; if (B.pasa18) baj.marcador = r(B.t18);
+  const baj = { numero: r(B.tSale), suspiro: r(B.tTodos), algas: [r(T.A + .25), r(T.A + 2.5)], coge: r(B.tCoge), alga: r(B.tAlga), corre: [r(B.tCorre), r(B.tLlega)] }; if (B.pasa18 || B.amaga) baj.marcador = r(B.t18);
   return { SKMAR: { chof: r(S.chof), chofs: [r(S.chof + M.dB), r(S.chof + M.dP)], mofletes: r(S.mofletes + .1), brusca: M.nariz.map(d => r(S.brusca + d)), pliego: [r(M.cae), r(tf)],
       fondo: [r(F.tB), r(F.tS)], pop: r(S.pop), respira: r(S.respira + .1), mira: F.miras.map(r), cangrejito: r(S.cangrejito + F.dCan), pif: [r(S.encoge + .05)],
       glub: r(M.glub), pasa: r(ateMarPasaSK()), blubs: [r(S.blub + .05), r(S.blub + .55), r(S.blub2 + .1)], vuelve: [r(F.tVa), r(F.tVa + 1.6)], gotas: r(F.tGotas) },

@@ -57,7 +57,7 @@ function selRoncaSK(put_, t, x, alto, z, lista) { for (const t0 of lista) { cons
    El Sello Mayor cae 0,45 s después de o.cae: SEL_T.plom es el golpe. Para que se quede ENCIMA del pie hasta la marca levanta, el reloj del
    sello (lo que se le pasa en o.cae) se para en la prensa y luego corre más despacio: selCaeSK(t).
    ===================================================================== */
-const SEL_SK = { B: [-572, 2181], P: [262, 2128], O: [645, 2070, 1], ENT: { ski: [-40, 1060], pliego: [104, 1012], brusca: [-205, 992] }, T: null, TP: null };
+const SEL_SK = { B: [-640, 2181], P: [262, 2128], O: [645, 2070, 1], ENT: { ski: [-40, 1060], pliego: [104, 1012], brusca: [-205, 992] }, T: null, TP: null };
 function selSelloTSK() { if (SEL_SK.T) return SEL_SK.T; const L = SKSEL, G = typeof NEG_SELLO_SK !== 'undefined' ? NEG_SELLO_SK.GOLPE : .45, T = {};
   T.plom = L.plom; T.cae = T.plom - G; T.sube0 = L.levanta + .2; T.sube1 = L.levanta + 2.4; T.plom2 = L.plom2; T.cae2 = T.plom2 - G;
   T.muerde = L.muerde; T.tira = T.cae - .5; T.suelta = L.polvo + .5; T.muerde2 = L.tira - .5; T.tira2 = T.cae2 - .5; T.suelta2 = L.aprobado + .4;
@@ -80,7 +80,7 @@ const SEL_CAM_SK = {
   puntillas: (t) => { const u = selTSK(t, SKSEL.puntillas, SKSEL.acta); return cEnc(-640 + 70 * u, 2220, 1.4, -150, 20, 1230, -120); },
   mesa: [0, 2250, 1.02, -300, 10, 1000, -190], estatuas: [0, 2250, 1.1, -250, 0, 1050, -180],
   skiA: [-340, 2262, 3.0, -165, 70, 1650, -150], skiB: [-300, 2262, 2.5, -160, 0, 1620, -150], skiC: [-330, 2262, 4.0, -168, -10, 1760, -160], pompa: [-280, 2262, 5.2, -176, 0, 1820, -170],
-  pliegoA: [215, 2128, 3.3, -95, 10, 1560, -120], soga: [-470, 2181, 2.5, -150, 10, 1560, -140],
+  pliegoA: [215, 2128, 3.3, -95, 10, 1560, -120], soga: [-505, 2181, 2.3, -150, 10, 1560, -140],
   golpe: [-70, 2250, .95, -330, 0, 1050, -230], acta: [-40, 2250, 1.5, -70, 40, 1500, -720],
   rueda: [400, 2192, 2.3, -130, 20, 1500, -150], dado: [60, 2250, .88, -520, -60, 1400, -60], copia: [110, 2250, 1.55, -150, 30, 1300, -470],
   final: (t) => { const u = eio(selTSK(t, SKSEL.duerme + .9, SKSEL.END)); return selMezclaSK(cEnc(0, 2250, .62, -520, -20, 200, -300), cEnc(0, 2250, .43, -640, -30, -850, -300), u); } };
@@ -91,7 +91,9 @@ function selSelloEstadoSK(t) { const L = SKSEL, T = selSelloTSK(), [xB, zB] = SE
   if (t >= T.muerde && t < T.tira) { ba = 'muerdeSoga'; bt0 = T.muerde; } else if (t >= T.tira && t < T.suelta) { ba = 'tiraSoga'; bt0 = T.tira; }
   else if (t >= T.muerde2 && t < T.tira2) { ba = 'muerdeSoga'; bt0 = T.muerde2; } else if (t >= T.tira2 && t < T.suelta2) { ba = 'tiraSoga'; bt0 = T.tira2; }
   const bo = { anim: ba, t0: bt0, dir: 1, agua: 0 }; let cabo = [xB + 72, 132, zB - 1];
-  if (ba !== 'hundirse') { const R = monstruoSK(() => { }, t, 'brusca', xB, zB, { ...bo, pos: false }); if (R && R.boca) cabo = R.boca; }
+  if (ba !== 'hundirse') { const R = monstruoSK(() => { }, t, 'brusca', xB, zB, { ...bo, pos: false }); if (R && R.boca) { cabo = R.boca;
+      /* mordida, la soga baja por DETRÁS del hocico (el pomo del decorado lo tapaba): el cabo que asoma lo pinta el cuadro de Brusca */
+      if (ba === 'tiraSoga' || t >= bt0 + .36) cabo = [cabo[0], cabo[1], zB + 1.2]; } }
   return { cara, cae: f2 ? T.cae2 : selCaeSK(t), marca: f2 && t < T.copia1 ? 'DENEGADO' : null, bo, cabo }; }
 function selSelloItemsSK(put_, t, D, P, E) { const L = SKSEL, T = selSelloTSK(), Q = NEG_SELLO_SK, [xB, zB] = SEL_SK.B, [xP, zP] = SEL_SK.P, [xO, zO, dO] = SEL_SK.O, op = (x, z, ex) => ({ ...D.opcSK(x, z), ...ex });
   /* doña Octavia y sus ronquidos */
@@ -106,6 +108,12 @@ function selSelloItemsSK(put_, t, D, P, E) { const L = SKSEL, T = selSelloTSK(),
     s = { x: Q.PISOTON.ski[0], z: Q.PISOTON.ski[1], anim: an, t0: an === 'pisado' ? T.plom : L.A, dir: 1, zs: Q.EJE[1] - 2 }; if (an === 'reposo' && t >= L.muerde - .1 && t < T.plom) s.expr = 'alarma'; }
   else { const an = t >= T.rueda0 && t < T.rueda1 ? 'giraRueda' : t < T.plom2 + .2 ? 'sinAire' : 'reposo'; s = { x: D.rueda.ski[0], z: D.rueda.ski[1], anim: an, t0: an === 'giraRueda' ? T.rueda0 : L.A, dir: 1, espada: 'envainada' }; if (t >= T.ojo && t < L.duerme + .6) { s.anim = 'reposo'; s.i = 0; s.expr = 'alarma'; } }
   selSkiSK(put_, t, s.x, s.z, op(s.x, s.z, s));
+  /* la nube de tinta del decorado se pinta por delante de todo (z 2120) y le tapaba la cara: mientras cuelga, SKI se repinta encima de ella,
+     recortado a lo que queda a la izquierda del dado (lo que el dado tapa, sigue tapado) */
+  if (t >= T.plom && t < T.sube1 + 4 && t < L.rueda) { const e = Math.min(toPx(PJ(Q.DADO.x0, -80, Q.DADO.z0))[0], toPx(PJ(Q.DADO.x0, -80, s.z))[0]);
+    const putC = (z, f) => put_(Q.DADO.z0 - 31, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, Math.max(0, e), H); ctx.clip(); T0(); f(); ctx.restore(); T0(); });
+    const pg = POS.ski; selSkiSK(putC, t, s.x, s.z, op(s.x, s.z, { ...s, pos: false, sombra: false })); POS.ski = pg; }
+  selVolutasSK(put_, t);
   /* Pliego: el acta es la hoja de la platina (acta: 0: no pinta la suya) */
   let p;
   if (t < L.puntillas) p = { x: SEL_SK.ENT.pliego[0], z: SEL_SK.ENT.pliego[1], anim: 'emocionado', dir: -1 };
@@ -120,7 +128,7 @@ function selSelloItemsSK(put_, t, D, P, E) { const L = SKSEL, T = selSelloTSK(),
   /* Brusca y la soga (la soga la pinta el decorado hasta E.cabo) */
   let b;
   if (t < L.puntillas) b = { x: SEL_SK.ENT.brusca[0], z: SEL_SK.ENT.brusca[1], anim: 'hundirse', dir: 1, agua: 0 };
-  else if (t < L.acta) b = { x: -1010 + pasoSK('brusca', 'andar', t - L.puntillas, { lento: 1.4 }), z: zB, anim: 'andar', lento: 1.4, t0: L.puntillas, dir: 1 };
+  else if (t < L.acta) b = { x: -1078 + pasoSK('brusca', 'andar', t - L.puntillas, { lento: 1.4 }), z: zB, anim: 'andar', lento: 1.4, t0: L.puntillas, dir: 1 };
   else b = { x: xB, z: zB, ...E.bo };
   selMonSK(put_, t, 'brusca', b.x, b.z, op(b.x, b.z, b));
   /* la copia: una hoja en blanco que baja planeando desde Pliego y tapa la denegada */
@@ -128,6 +136,18 @@ function selSelloItemsSK(put_, t, D, P, E) { const L = SKSEL, T = selSelloTSK(),
     put_(Q.MESA.z1 + .5, () => { if (!A || !A.actas || !A.actas['']) return; const sh = poly3([[PA.x0 + dx * .4, -PA.alto - .6, PA.z0], [PA.x1 + dx * .4, -PA.alto - .6, PA.z0], [PA.x1 + dx * .4, -PA.alto - .6, PA.z1], [PA.x0 + dx * .4, -PA.alto - .6, PA.z1]]); if (sh) { ctx.fillStyle = `rgba(4,8,16,${.3 * u})`; ctx.fill(sh); }
       decNitSK(() => hplane(A.actas[''], PA.x0 + dx, PA.x1 + dx, PA.z0, PA.z1, -alto)); }); }
 }
+/* la tinta, viva durante la prensa (el reloj del sello está parado y la nube del decorado se queda quieta): volutas que nacen en los
+   cantos del dado, suben, se abren y se van. Ninguna nace encima de SKI (x −318): a su izquierda o por el frente */
+function selVolutasSK(put_, t) { const T = selSelloTSK(), Q = NEG_SELLO_SK, t0 = T.plom + .15, t1 = T.sube1 + 1.6; if (t < t0 || t > t1) return;
+  const env = clamp((t - t0) / .5) * clamp((t1 - t) / 1.6);
+  put_(Q.DADO.z0 - 34, () => { ctx.save();
+    for (let i = 0; i < 11; i++) { const h = q => hsh(i, q + 520), per = 2.2 + h(1) * 1.6, u = ((t - t0) / per + h(2)) % 1, lado = i % 3;   /* 0: izquierda, 1: frente, 2: derecha */
+      const x0 = lado === 0 ? -400 - h(3) * 90 : lado === 2 ? 300 + h(3) * 120 : -240 + h(3) * 470, z = lado === 1 ? Q.DADO.z0 - 20 - h(4) * 50 : Q.EJE[1] - 60 + h(4) * 120;
+      const x = x0 + (lado === 0 ? -1 : lado === 2 ? 1 : h(5) - .5) * 90 * u + Math.sin(t * (.9 + h(6)) + i * 2.1) * 22 * u, alto = 44 + (60 + h(7) * 150) * u + Math.sin(t * 1.3 + i) * 8, r = (34 + 70 * u) * (.7 + h(8) * .6);
+      const zz = Math.max(z, CAM.z + 50), p = PJ(x, -alto, zz), k = PS(zz), a = env * Math.sin(u * PI) * (.2 + .16 * h(9)) * (lado === 1 ? 1 - .7 * selTSK(t, T.sube0, T.sube0 + .8) : 1); if (a < .01) continue;
+      for (const [ox, oy, rr] of [[0, 0, 1], [.55 * Math.cos(t * .8 + i), -.4, .6], [-.5 * Math.sin(t * .7 + i * 3), -.75, .42]]) { const cx = p[0] + ox * r * k, cy = p[1] + oy * r * k, R = r * rr * k, g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+        g.addColorStop(0, `rgba(44,84,206,${a})`); g.addColorStop(.55, `rgba(40,76,196,${a * .5})`); g.addColorStop(1, 'rgba(40,76,196,0)'); ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2); } }
+    ctx.restore(); }); }
 /* los insertos del pie: la bota de lado en la platina (el éter la cubre; Grímr alisa el relieve) y la suela */
 function selInsertoPieSK(t, n) { const L = SKSEL, e = H / 720, R = v => Math.round(v * e);
   selDegradadoSK('rgb(5,14,28)', 'rgb(14,40,62)', 'rgb(10,28,46)');
@@ -170,21 +190,25 @@ function sceneSelloSK(t) { const L = SKSEL, T = selSelloTSK(), P = selPlanoSK(t,
 /* =====================================================================
    8 · PERSONA (SKPER)
    SKI está de lote en el estrado, junto al caballete, de espaldas al mostrador (la etiqueta le cuelga por detrás: así se la descuelgan).
-   Don Lenguado va subido a su tarima detrás del mostrador (y 153: el sello le cae justo en el tablero) y baja al estrado para la etiqueta.
+   Don Lenguado va subido a su tarima detrás del mostrador, en el extremo que da al lote (y 153: el sello le cae justo en el tablero). Para la
+   etiqueta baja de un salto al estrado, junto a SKI, y vuelve de otro al taburete (TAB: 25 cm más arriba, para que el mazo pegue EN el tablero).
+   El mazo solo existe en su mano (subastasSK va con mazo: false): cuando no lo blande lo tiene bajo el mostrador.
    ===================================================================== */
-const SEL_PER_SK = { SKI: [-320, 1575], LEN: [40, 1640, 153], LEN2: [-216, 1580, 90], PLI: [-110, 1530], PLI0: [-235, 1548], BRU: [-520, 1452], REC0: [420, 1330], REC1: [450, 1440], SONDA: null };
+const SEL_PER_SK = { SKI: [-320, 1575], LEN: [-104, 1640, 153], TAB: 178, LEN2: [-216, 1580, 90], PLI: [40, 1530], PLI0: [-235, 1548], BRU: [-520, 1452], REC0: [420, 1330], REC1: [450, 1440], SONDA: null };
 function selPersonaTSK() { if (SEL_SK.TP) return SEL_SK.TP; const L = SKPER, T = {};
   T.mart = L.doce + .5; T.planta = L.planta; T.reojo = L.constaE + .15; T.sella0 = L.sella + .75; T.sella = T.sella0 + .27; T.desc0 = L.sella + 1.75; T.descuelga = T.desc0 + .24; T.mart0 = L.sella + 2.72; T.martillo = T.mart0 + .14;
   T.tasas = [1.0, 2.2, 3.4, 4.7].map(d => L.tasas + d); T.rec0 = L.agua - .3; T.paga0 = L.desliza + .2; T.paga1 = L.desliza + 2.2; T.encaja = L.burbuja - .4; T.respira0 = L.burbuja + 1.0;
   T.tarro0 = L.esodije + .1; T.tarro1 = L.lapiz - .1; T.tacha0 = L.lapiz + .3; T.tacha1 = L.lapiz + .9; T.escribe0 = L.lapiz + 1.5; T.escribe1 = L.lapiz + 3.2; T.chis0 = L.chistera + .25; T.chis1 = L.chistera + 1.45; T.va0 = L.rastro + .1;
-  T.K = [[L.A, 'doce', 1], [L.lote - .3, 'estrado', 1.04], [L.planta - .15, 'mostrador', 1.04], [L.sella - .1, 'actaIns', 1], [T.sella0 - .2, 'mostrador', 1.02], [T.desc0 - .35, 'etiqueta', 1.03], [T.mart0 - .25, 'estrado', 1.02], [L.tasas + .7, 'mostrador2', 1.05],
+  T.baja0 = T.sella0 + .57; T.baja1 = T.desc0 - .03; T.sube0 = T.mart0 - .34; T.sube1 = T.mart0 - .06; T.fin = L.rastro + 2.4;
+  T.K = [[L.A, 'doce', 1], [L.lote - .3, 'estrado', 1.04], [L.planta - .15, 'mostrador', 1.04], [L.sella - .1, 'actaIns', 1], [T.sella0 - .2, 'mostrador', 1.02], [T.baja0 - .03, 'etiqueta', 1.03], [T.sube0 + .02, 'estrado', 1.02], [L.tasas + .7, 'mostrador2', 1.05],
     [L.gotas - .25, 'skiP', 1.04], [L.agua - .2, 'lenP', 1.03], [L.desliza - .1, 'tarjeta', 1], [L.inversion - .35, 'recA', 1.03], [L.burbuja - .5, 'burbuja', 1.04], [L.ahogado - .25, 'recP', 1.04], [L.esodije - .2, 'skiP2', 1.04],
-    [L.esodijeE + .1, 'recB', 1.02], [L.lapiz + .25, 'tarroIns', 1], [L.quehace - .25, 'skiP2', 1.03], [L.revaloriza - .2, 'recB', 1.04], [L.revaloriza + 3.0, 'pieP', 1.04], [L.chistera - .1, 'recB', 1.03], [L.cuidese - .2, 'recA', 1.03], [L.rastro - .1, 'sale', 1]];
+    [L.esodijeE + .1, 'recB', 1.02], [L.lapiz + .25, 'tarroIns', 1], [L.quehace - .25, 'skiP2', 1.03], [L.revaloriza - .2, 'recB', 1.04], [L.revaloriza + 3.0, 'pieP', 1.04], [L.chistera - .1, 'recB', 1.03], [L.cuidese - .2, 'recA', 1.03], [L.rastro - .1, 'sale', 1], [T.fin, 'skiFin', 1]];
   return SEL_SK.TP = T; }
 const SEL_CAMP_SK = {
   doce: (t) => { const L = SKPER, a = cEnc(0, 2298, 2.0, -650, 0, 1100, -420), b = cEnc(0, 1000, .62, -330, -20, -840, -260); return selMezclaSK(a, b, eio(selTSK(t, L.doce + 1.0, L.lote - .5))); },
-  general: [0, 1000, .62, -330, -20, -840, -260], estrado: [-40, 1560, 1.35, -330, 10, 520, -280], mostrador: [-30, 1530, 2.3, -265, 10, 950, -250], mostrador2: [56, 1560, 2.7, -262, 20, 1010, -250],
-  etiqueta: [-262, 1578, 3.6, -195, 0, 1100, -200], skiP: [-320, 1575, 3.4, -200, 70, 1080, -190], skiP2: [-300, 1575, 3.4, -185, 0, 1080, -190], lenP: [30, 1640, 3.2, -238, 0, 1120, -240],
+  general: [0, 1000, .62, -330, -20, -840, -260], estrado: [-235, 1560, 1.35, -330, 10, 520, -280], mostrador: [-40, 1530, 2.3, -265, 10, 950, -250], mostrador2: [22, 1560, 2.9, -276, 20, 1010, -260],
+  skiFin: (t) => { const u = eio(selTSK(t, selPersonaTSK().fin, SKPER.END)); return selMezclaSK(cEnc(0, 1560, 1.45, -250, 10, 560, -270), cEnc(-200, 1572, 2.35, -205, 10, 860, -215), u); },
+  etiqueta: [-215, 1590, 3.1, -205, 0, 1100, -205], skiP: [-320, 1575, 3.4, -200, 70, 1080, -190], skiP2: [-300, 1575, 3.4, -185, 0, 1080, -190], lenP: [-55, 1640, 3.2, -262, 0, 1120, -250],
   recA: [120, 1480, 1.4, -230, 10, 520, -230], burbuja: [-345, 1575, 3.2, -182, 0, 1080, -186], recP: [330, 1440, 2.0, -205, 0, 760, -200], recB: [300, 1440, 1.7, -175, 0, 700, -190], pieP: [-320, 1575, 3.0, -210, 30, 1050, -170],
   sale: (t) => { const u = selTSK(t, SKPER.rastro - .1, SKPER.END); return cEnc(lerp(420, 700, sm(u)), 1300, .95, -215, -10, 60, -230); } };
 /* dónde le queda la burbuja al burbujero y dónde el centro de la escafandra de SKI, desde sus pies (sin pintar) */
@@ -222,38 +246,42 @@ function selPersonaItemsSK(put_, t, D, P) { const L = SKPER, T = selPersonaTSK()
   (D.butacas || []).forEach((g, k) => { const [x, alto, z] = g; if (x >= 700 || x > -400) return; rep4SerSK(put_, t, 'pez' + (1 + (k * 3 + 2) % 8), x, z, { y: alto, anim: at ? 'atiende' : 'sienta', t0: -hsh(k, 4) * 5, dir: 1, pos: false, habla: false, sombra: false }); });
   /* la Recolectora: en su hueco de primera fila (con el tarro en la butaca de al lado) y luego junto al mostrador */
   const [x0, z0] = SEL_PER_SK.REC0, [x1, z1] = SEL_PER_SK.REC1, uR = eio(selTSK(t, T.rec0, T.paga0)), va = selTSK(t, T.va0, L.END - 1.5), SAL = [[x1, z1], [x1 + 70, z1 - 110], [800, 1170], [1200, 1080], [1750, 1040]], fS = (va < .3 ? va * va / .6 : va - .15) / .85, pS = selCurvaSK(SAL, fS), xR = va > 0 ? pS[0] : lerp(x0, x1, uR), zR = va > 0 ? pS[1] : lerp(z0, z1, uR);
-  const r = { dir: t >= L.rastro - .1 ? 1 : -1, chistera: t >= L.chistera - .1 ? undefined : false, anim: 'sentada' };
+  const r = { dir: t >= L.rastro - .1 ? 1 : -1, anim: 'sentada' };
   if (t >= T.rec0) { r.tarro = 0; r.anim = uR < 1 ? 'desliza' : 'reposo';
     if (t >= T.paga0 && t < L.burbuja - .5) { r.anim = 'paga'; r.u = selTSK(t, T.paga0, T.paga1 - .4) * (1 - selTSK(t, L.inversionE - .2, L.burbuja - .6)); r.sellos = 40; r.hacia = [xR - 150, 204]; }
     else if (t >= T.tarro0 && t < T.tarro1) { r.anim = 'tarro'; r.u = selTSK(t, T.tarro0, T.tarro1); }
     else if (t >= T.tarro1 && t < L.chistera - .1) { r.tarro = 1; r.kg = '4,9 kg'; r.kg2 = '6,3 kg'; r.tacha = selTSK(t, T.tacha0, T.tacha1); r.escribe = selTSK(t, T.escribe0, T.escribe1); if (t < T.escribe1 + .4) { r.anim = 'lapiz'; r.u = selTSK(t, T.tarro1, T.tarro1 + .35) * (1 - selTSK(t, T.escribe1, T.escribe1 + .4)); } }
-    else if (t >= L.chistera - .1) { r.tarro = t < L.rastro - .1 ? 1 : 0; if (r.tarro) { r.kg = '4,9 kg'; r.kg2 = '6,3 kg'; r.tacha = 1; r.escribe = 1; } if (t < T.chis1 + .2) { r.anim = 'chistera'; r.u = lerp(.5, 1, selTSK(t, T.chis0, T.chis1)); } else if (t >= T.va0) r.anim = 'desliza'; } }
+    else if (t >= L.chistera - .1) { r.tarro = t < L.rastro - .1 ? 1 : 0; if (r.tarro) { r.kg = '4,9 kg'; r.kg2 = '6,3 kg'; r.tacha = 1; r.escribe = 1; } /* el saludo entero: se la quita (u .5, en alto) y se la encaja (u .9 en SKPER.chistera) */
+      if (t < T.chis1 + .2) { r.anim = 'chistera'; r.u = selTSK(t, T.chis0 - .2, T.chis0 + .95); } else if (t >= T.va0) r.anim = 'desliza'; } }
   else recTarroSK(put_, t, D.tarro[0], D.tarro[2], { y: D.tarro[1], kg: '4,9 kg' });
   if (va > 0) recRastroSK(put_, t, SAL, { hasta: fS, a: .9 });
   else if (uR > 0) recRastroSK(put_, t, [[x0 + 40, z0], [(x0 + x1) / 2, (z0 + z1) / 2 + 20], [x1 + 40, z1]], { hasta: uR, a: .7 });
   if (va > 0 && uR >= 1) recRastroSK(put_, t, [[x0 + 40, z0], [(x0 + x1) / 2, (z0 + z1) / 2 + 20], [x1 + 40, z1]], { hasta: 1, a: .7 });
   if (xR < 1740) recolectoraSK(put_, t, xR, zR, r);
-  /* don Lenguado: en su tarima, o al lado de SKI para descolgarle la etiqueta */
-  const conSki = n === 'etiqueta', [xl, zl, yl] = conSki ? SEL_PER_SK.LEN2 : SEL_PER_SK.LEN, l = { y: yl, dir: -1, anim: 'reposo' }; let mazo = true;
-  if (conSki) { l.anim = 'descuelga'; l.t0 = T.desc0; if (t < T.desc0) { l.anim = 'reposo'; l.i = 0; } }
-  else if (t >= T.mart && t < L.planta + .3) { l.anim = 'martillo'; l.t0 = T.mart; mazo = false; }
-  else if (t >= T.reojo && t < T.sella0) { l.anim = 'reojo'; l.hoja = 'acta'; l.hojaSello = 'aprobado'; }
-  else if (t >= T.sella0 && t < T.sella0 + .56) { l.anim = 'sella'; l.t0 = T.sella0; }
-  else if (t >= T.mart0 - .25 && t < T.mart0 + .5) { l.anim = 'martillazo'; l.t0 = T.mart0; mazo = false; if (t < T.mart0) { l.anim = 'martillo'; l.i = 4; l.t0 = undefined; } }
-  else if (selHablaSK('lenguado', t)) l.anim = 'hablar';
-  else if (t >= T.paga1 - .6 && t < L.burbuja) l.anim = 'reojo';
-  for (const k in l) if (l[k] === undefined) delete l[k];
-  selMonSK(put_, t, 'lenguado', xl, zl, { ...D.opcSK(xl, zl), ...l });
+  /* don Lenguado: en su tarima; baja de un salto junto a SKI, le descuelga la etiqueta y vuelve de otro salto al taburete, a dar el martillazo */
+  { const [xa, za, ya] = SEL_PER_SK.LEN, [xc, zc, yc] = SEL_PER_SK.LEN2, yT = SEL_PER_SK.TAB; let xl = xa, zl = za, yl = t >= T.sube1 ? yT : ya;
+    const l = { dir: t < L.planta - .15 || (t >= L.gotas - .3 && t < L.desliza) ? -1 : 1, anim: 'reposo' };
+    if (t >= T.baja0 && t < T.baja1) { const u = selTSK(t, T.baja0, T.baja1); xl = lerp(xa, xc, u); zl = lerp(za, zc, u); yl = lerp(ya, yc, u) + 46 * Math.sin(u * PI); l.dir = -1; l.anim = 'andar'; l.t0 = T.baja0; l.sombra = false; }
+    else if (t >= T.baja1 && t < T.sube0) { xl = xc; zl = zc; yl = yc; l.dir = -1; if (t < T.desc0) l.i = 0; else { l.anim = 'descuelga'; l.t0 = T.desc0; } }
+    else if (t >= T.sube0 && t < T.sube1) { const u = selTSK(t, T.sube0, T.sube1); xl = lerp(xc, xa, u); zl = lerp(zc, za, u); yl = lerp(yc, yT, u) + 52 * Math.sin(u * PI); l.dir = 1; l.anim = 'reojo'; l.hoja = 'etiqueta'; l.sombra = false; }
+    else if (t >= T.mart && t < L.planta + .3) { l.anim = 'martillo'; l.t0 = T.mart; }
+    else if (t >= T.reojo && t < T.sella0) { l.anim = 'reojo'; l.hoja = 'acta'; l.hojaSello = 'aprobado'; }
+    else if (t >= T.sella0 && t < T.baja0) { l.anim = 'sella'; l.t0 = T.sella0; }
+    else if (t >= T.sube1 && t < T.mart0) { l.anim = 'martillo'; l.i = 4; }
+    else if (t >= T.mart0 && t < T.mart0 + .5) { l.anim = 'martillazo'; l.t0 = T.mart0; }
+    else if (selHablaSK('lenguado', t)) l.anim = 'hablar';
+    else if (t >= T.paga1 - .6 && t < L.burbuja) l.anim = 'reojo';
+    selMonSK(put_, t, 'lenguado', xl, zl, { ...D.opcSK(xl, zl), ...l, y: yl }); }
   /* un timbre por tasa, en el tablero */
-  { const nt = T.tasas.filter(q => t >= q).length; if (nt > 0 && t < L.END) rep4UtilSK(put_, t, 'timbres', 146, D.mostrador.alto + 1, 1526, { n: nt, sombra: false }); }
+  { const nt = T.tasas.filter(q => t >= q).length; if (nt > 0 && t < L.END) rep4UtilSK(put_, t, 'timbres', 132, D.mostrador.alto + 1, 1526, { n: nt, sombra: false }); }
   /* Pliego: al pie del mostrador y, de un salto, encima */
-  { const [xp, zp] = SEL_PER_SK.PLI, [xq, zq] = SEL_PER_SK.PLI0, enc = t >= L.planta - .15, p = enc ? { x: xp, z: zp, y: D.mostrador.alto, dir: 1, anim: 'reposo', acta: 1, actaSello: 1, sombra: false } : { x: xq, z: zq, y: D.estrado.alto, dir: 1, anim: 'reposo' };
+  { const [xp, zp] = SEL_PER_SK.PLI, [xq, zq] = SEL_PER_SK.PLI0, enc = t >= L.planta - .15, p = enc ? { x: xp, z: zp, y: D.mostrador.alto, dir: -1, anim: 'reposo', acta: 1, actaSello: 1, sombra: false } : { x: xq, z: zq, y: D.estrado.alto, dir: 1, anim: 'reposo' };
     if (enc) { if (t < L.planta + .66) { p.anim = 'planta'; p.t0 = L.planta; delete p.acta; delete p.actaSello; if (t < L.planta) p.i = 0; } else if (t >= T.reojo && t < T.sella0) p.acta = 0; if (p.anim === 'reposo') { if (selHablaSK('pliego', t)) p.anim = 'hablar'; else if (t >= L.tasas + .6 && t < L.tasasE + .3) p.anim = 'cuentas'; else if (t >= L.gotas && t < L.desliza) p.anim = 'emocionado'; } }
     selMonSK(put_, t, 'pliego', p.x, p.z, { ...D.opcSK(p.x, p.z), ...p }); }
   /* SKI, de lote */
   { const izq = t < T.desc0 + .9 || (t >= L.burbuja - .9 && t < L.porque - .7), s = { y: D.estrado.alto, dir: izq ? -1 : 1, anim: 'sinAire', t0: L.A, etiqueta: t < T.descuelga ? 1 : 0 };
     if (t >= T.desc0 - .5 && t < T.desc0 + .9) { s.anim = 'reposo'; s.expr = 'alarma'; }
-    if (t >= L.burbuja - .9) { s.anim = 'reposo'; if (t >= L.burbuja && t < L.burbuja + .8) s.pop = L.burbuja; if (t >= T.respira0 && t < T.respira0 + 1.2) { s.anim = 'respira'; s.t0 = T.respira0; } if (n === 'pieP') s.anim = 'miraPie'; }
+    if (t >= L.burbuja - .9) { s.anim = 'reposo'; if (t >= L.burbuja && t < L.burbuja + .8) s.pop = L.burbuja; if (t >= T.respira0 && t < T.respira0 + 1.2) { s.anim = 'respira'; s.t0 = T.respira0; } if (n === 'pieP' || t >= L.END - 1.7) s.anim = 'miraPie'; }
     selSkiSK(put_, t, xs, zs, { ...D.opcSK(xs, zs), ...s });
     /* el burbujero: llega por la izquierda con la burbuja nueva y se la encaja */
     if (t >= L.inversion && t < L.lapiz) { const Z = selSondaSK(), xb = xs + Z.ski[0] - Z.burb[0], yb = D.estrado.alto + Math.max(0, Z.ski[1] - Z.burb[1]), cerca = t >= L.burbuja - .5, uv = selTSK(t, L.inversion, L.burbuja - .6);
@@ -262,12 +290,12 @@ function selPersonaItemsSK(put_, t, D, P) { const L = SKPER, T = selPersonaTSK()
       const zb = cerca ? zs + 2 : 1470; selMonSK(put_, t, 'burbujero', b.x, zb, { ...D.opcSK(b.x, zb), ...b, pos: false, habla: false }); } }
   /* Brusca, a lo suyo */
   { const [xb, zb] = SEL_PER_SK.BRU; selMonSK(put_, t, 'brusca', xb, zb, { ...D.opcSK(xb, zb), anim: 'hundirse', dir: 1, agua: 0 }); }
-  return mazo; }
+}
 function scenePersonaSK(t) { const L = SKPER, T = selPersonaTSK(), P = selPlanoSK(t, T.K), n = P.n;
   if (n === 'actaIns' || n === 'tarjeta' || n === 'tarroIns') selInsertoPerSK(t, n, P);
-  else { camSet(selCamSK(t, P, SEL_CAMP_SK)); const cerca = !['doce', 'general', 'recA', 'estrado', 'sale'].includes(n), gala = n === 'doce' || n === 'general', conMazo = !((t >= T.mart && t < L.planta + .3) || (t >= T.mart0 - .25 && t < T.mart0 + .5 && n !== 'etiqueta'));
-    subastasSK(put, t, { hora: 12, lote: 31, mazo: conMazo, causticas: gala ? undefined : 0, agua: cerca ? 0 : undefined, rayos: gala ? undefined : 0, items: (put_, tt, D) => { selPersonaItemsSK(put_, t, D, P); } });
-    selOnoSK('¡PAM!', t, T.sella, -12, 250, 1600, { dur: .5, k: .8 }); selOnoSK('¡TOC!', t, T.martillo, 0, 0, 0, { pantalla: [.66, .5], dur: .6, k: 1.6, sube: 8 }); selOnoSK('POP', t, L.burbuja, SEL_PER_SK.SKI[0] - 10, 250, 1570, { dur: .5, k: .7 });
+  else { camSet(selCamSK(t, P, SEL_CAMP_SK)); const cerca = !['doce', 'general', 'recA', 'estrado', 'sale', 'skiFin'].includes(n), gala = n === 'doce' || n === 'general';
+    subastasSK(put, t, { hora: 12, lote: 31, mazo: false, causticas: gala ? undefined : 0, agua: cerca ? 0 : undefined, rayos: gala ? undefined : 0, items: (put_, tt, D) => { selPersonaItemsSK(put_, t, D, P); } });
+    selOnoSK('¡PAM!', t, T.sella, -60, 262, 1600, { dur: .3, k: .8 }); selOnoSK('¡TOC!', t, T.martillo, 30, 330, 1600, { dur: .6, k: 1.5, sube: 8, rot: .05 }); selOnoSK('POP', t, L.burbuja, SEL_PER_SK.SKI[0] - 10, 250, 1570, { dur: .5, k: .7 });
     if (n === 'pieP') POS.recolectora = H * .8;
     if (POS.ski !== undefined) POS.grimr = POS.ski; }
   fadeTo('#000', Math.max(1 - selTSK(t, L.A, L.A + .35), selTSK(t, L.END - .9, L.END - .05))); }
