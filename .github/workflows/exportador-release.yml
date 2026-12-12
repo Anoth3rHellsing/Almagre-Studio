@@ -1,16 +1,21 @@
 # El Exportador · construye la app para Mac (.dmg) y Windows (.exe), prueba el instalador en un Windows de verdad
 # y publica la release «exportador-v<VERSION>» (la versión sale de VERSION en exportador/exportador.py).
 #
-# Se lanza de dos formas:
+# Se lanza de tres formas:
+#   · sola, al subir a `main` o a una rama `claude/**` un cambio en el Exportador o en este archivo;
 #   · Actions → «Exportador · release» → Run workflow (el workflow tiene que estar en la rama principal);
 #   · subiendo una etiqueta:  git tag exportador-v1.0 && git push origin exportador-v1.0
-# Si la release ya existe, se reemplazan sus archivos.
+# Si la release ya existe, se reemplazan sus archivos. Los instaladores quedan además como artefacto de la ejecución.
 name: Exportador · release
 
 on:
   workflow_dispatch:
   push:
     tags: ['exportador-v*']
+    branches: ['main', 'claude/**']
+    paths:
+      - 'Claude-Hollywood/exportador/**'
+      - '.github/workflows/exportador-release.yml'
 
 permissions:
   contents: write
