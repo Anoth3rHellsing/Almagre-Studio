@@ -23,10 +23,10 @@ function burbujaSK(t) {
    skiSK(put_, t, x, z, { ...skiEstadoSK(t), anim, dir, luz… }) para que lleve lo mismo en todas partes:
    la máscara (sin casco), Ganga, los parches de los capítulos 1 a 3 (pecho, antebrazo, hombro, mano e índice derechos) y, desde SKSEL.eter, el PIE IZQUIERDO
    (con DENEGADO en relieve hasta que Grímr lo alisa en SKSEL.alisa); la burbuja (burbujaSK) y su POP; la ropa flotando mientras está bajo el agua (desde el ¡chof!
-   hasta que cierra los ojos en SKSAL.cierra); y la etiqueta del LOTE 31 colgada de la capucha desde que don Lenguado se la cuelga hasta que se la descuelga. */
+   hasta que cae al almacén en SKSAL.cae; allí ya no hay burbuja); y la etiqueta del LOTE 31 colgada de la capucha desde que don Lenguado se la cuelga hasta que se la descuelga. */
 function skiEstadoSK(t, extra) {
   const pie = t >= SKSEL.eter, q = { casco: false, espada: 'ganga', parches: ['pecho', 'brazo', 'hombro', 'manoD', 'indiceD'].concat(pie ? ['pieI'] : []),
-    burbuja: burbujaSK(t), agua: t >= SKMAR.chof && t < SKSAL.cierra };
+    burbuja: t < SKSAL.cae ? burbujaSK(t) : 0, agua: t >= SKMAR.chof && t < SKSAL.cae };
   if (pie) q.relieve = Math.round(Math.max(0, Math.min(1, 1 - (t - SKSEL.alisa) / 1.6)) * 8) / 8;
   if (t < SKMAR.END) q.pop = SKMAR.pop;
   if (t >= SKBAS.etiqueta + .65 && t < SKPER.sella + .6) q.etiqueta = 1;

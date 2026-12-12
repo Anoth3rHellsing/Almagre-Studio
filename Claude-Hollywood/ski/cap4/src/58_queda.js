@@ -25,7 +25,7 @@ const QUE_X_SK = {};
 let QUE_QUET_SK = null;
 function queQueTSK() { if (QUE_QUET_SK) return QUE_QUET_SK; const S = SKQUE, T = {};
   T.mira = S.etiqueta - 1.5; T.inserto = S.etiqueta - .3; T.ski = S.cuanto - .2; T.pliego = S.consulta - .15; T.tres = S.brusca - .15; T.para = S.bruscaE + .1; T.ofendida = S.ofendida - .1;
-  T.caro = S.caro - .15; T.mascara = S.correcto - .2; T.silencio = S.silencio; T.pasta2 = S.silencio + 1.6; T.dobla0 = S.silencio + 2.9; T.dobla1 = T.dobla0 + .45; T.dobla2 = T.dobla1 + .6; T.guarda = T.dobla2 + .55; T.guardado = T.guarda + .4; T.ondea = S.ondea - .1;
+  T.caro = S.caro - .15; T.mascara = S.correcto - .2; T.silencio = S.silencio; T.pasta2 = S.silencio + 1.6; T.dobla0 = S.silencio + 2.9; T.dobla1 = T.dobla0 + .45; T.dobla2 = T.dobla1 + .35; T.guarda = T.dobla2 + .75; T.pasta0 = T.para - 7 * .18 - 14 * 1.44; T.guardado = T.guarda + .4; T.ondea = S.ondea - .1;
   return (QUE_QUET_SK = T); }
 /* el papel en la mano de SKI cuando lo dobla: (x, alto, z) es el centro del papel abierto (7 × 8 celdas de SKI); d1 y d2 (0…1) son los dos dobleces y g (0…1) el viaje
    al pecho (dx, dy en celdas), donde desaparece bajo la capa */
@@ -44,13 +44,13 @@ function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKQUE, T = queQ
   const P = quePlanoSK(t, [[S.A, 'abismo'], [T.mira, 'mira'], [T.inserto, 'inserto'], [T.ski, 'ski'], [T.pliego, 'pliego'], [T.tres, 'tres'], [T.ofendida, 'ofendida'], [T.caro, 'caro'], [T.mascara, 'mascara'], [T.silencio, 'silencio'], [T.dobla0, 'dobla'], [T.ondea, 'ondea']]);
   const ya = -ay0, yk = -(ay0 + 64), zc = az - 580;   /* el asiento, la cara y la cámara de los planos medios */
   const C = {
-    abismo: [[540, az, .7, -110, 0, -300, -560], [500, az, .78, -130, 0, -300, -560]],
+    abismo: [[430, az, .7, -110, 0, -300, -560], [390, az, .76, -130, 0, -300, -560]],
     mira: [[ax0 + 20, az, 4.2, ya - 20, 60, zc, ya - 60], [ax0 + 20, az, 4.5, ya - 20, 60, zc, ya - 60]],
     inserto: [[ax0 + 20, az, 4.5, ya - 20, 60, zc, ya - 60], [ax0 + 20, az, 4.6, ya - 20, 60, zc, ya - 60]],
     ski: [[ax0 + 50, az, 2.9, ya, 120, zc - 120, ya - 30], [ax0 + 40, az, 3.3, ya, 130, zc - 120, ya - 30]],
     pliego: [[-150, lz, 2.8, -60, 150, 930, -80], [-146, lz, 3.0, -60, 150, 930, -80]],
     tres: [[-130, az, 1.4, -230, 0, 930, -90], [-126, az, 1.44, -230, 0, 930, -90]],
-    ofendida: [[bx + 6, bz, 4.2, -66, 30, bz - 420, -70], [bx + 6, bz, 5.2, -66, 30, bz - 420, -70]],
+    ofendida: [[bx + 52, bz, 4.2, -66, 30, bz - 170, -70], [bx + 46, bz, 4.9, -66, 30, bz - 170, -70]],
     caro: [[ax0 + 30, az, 5.0, ya, 230, zc + 100, ya - 50], [ax0 + 26, az, 5.5, ya, 240, zc + 100, ya - 50]],
     mascara: [[ax0 + 10, az, 8.0, yk, -60, zc + 200, yk], [ax0 + 10, az, 8.6, yk, -60, zc + 200, yk]],
     silencio: [[800, az, .5, 240, 0, -300, -500], [840, az, .45, 300, 0, -300, -500], x => x],
@@ -64,7 +64,7 @@ function sceneQuedaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKQUE, T = queQ
     skiSK(put_, t, ax, azz, { ...skiEstadoSK(t), agua: true, ...D.opcSK(ax, azz), y: ay, anim: 'sentadoBalda', dir: 1, expr, papel: dobla ? false : 1, onda: P.n === 'ondea' ? lerp(.5, 1, queSegSK(t, T.ondea, T.ondea + 1.2)) : .25 });
     if (P.n === 'dobla') quePapelSK(put_, ax + 14 * SKI.cell, ay + 9.5 * SKI.cell, azz, queSegSK(t, T.dobla1, T.dobla1 + .3), queSegSK(t, T.dobla2, T.dobla2 + .3), queSegSK(t, T.guarda, T.guardado), -10, 5);
     const ofe = t >= T.para && t < T.pasta2;
-    monstruoSK(put_, t, 'brusca', bx, bz, { ...D.opcSK(bx, bz), anim: ofe ? 'ofendida' : 'pasta', alga: 1, t0: T.para, dir: 1 });
+    monstruoSK(put_, t, 'brusca', bx, bz, { ...D.opcSK(bx, bz), anim: ofe ? 'ofendida' : 'pasta', alga: 1, t0: ofe ? T.para : t < T.para ? T.pasta0 : T.pasta2, dir: 1 });
     monstruoSK(put_, t, 'pliego', lx, lz, { ...D.opcSK(lx, lz), anim: t >= S.dossellos - .1 && t < S.dossellosE + .15 ? 'hablar' : 'cuentas', dir: 1 });
     if (general) { quePecesSK(put_, t, { fase: 11 }); quePecesSK(put_, t, { fase: 31, z: 5200, y: 900, n: 7, per: 70, a: .35 }); } };
   bordeSK(put, t, { items });
@@ -119,8 +119,8 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL, T = queS
     const expr = grimr ? 'brillo' : t < S.cierra ? undefined : t < S.playa ? 'parpadeo' : t < S.broma ? 'alarma' : 'sarcasmo';
     const items = (put_, tt, D) => { const [ax, ay, azz] = D.asiento;
       skiSK(put_, t, ax, azz, { ...skiEstadoSK(t), agua: true, ...D.opcSK(ax, azz), y: ay, anim: 'sentadoBalda', dir: 1, expr, papel: false, onda: .6 });
-      monstruoSK(put_, t, 'brusca', bx, bz, { ...D.opcSK(bx, bz), anim: t < T.traga ? 'pasta' : t < T.traga + .9 ? 'traga' : 'mirar', alga: t < T.traga + .5 ? 1 : 0, t0: T.traga, dir: 1 });
-      monstruoSK(put_, t, 'pliego', lx, lz, { ...D.opcSK(lx, lz), anim: t < T.clac ? 'cuentas' : t < T.clac + .3 ? 'cerrar' : 'cerrado', t0: T.clac, dir: 1 });
+      monstruoSK(put_, t, 'brusca', bx, bz, { ...D.opcSK(bx, bz), anim: t < T.traga ? 'pasta' : t < T.traga + .9 ? 'traga' : 'mirar', alga: t < T.traga + .5 ? 1 : 0, t0: t < T.traga ? T.traga - 6.5 * .18 - 12 * 1.44 : T.traga, dir: 1 });
+      monstruoSK(put_, t, 'pliego', lx, lz, { ...D.opcSK(lx, lz), anim: t < T.clac - .18 ? 'cuentas' : t < T.clac + .06 ? 'cerrar' : 'cerrado', t0: t < T.clac - .18 ? 0 : T.clac - .18, dir: 1 });
       if (t >= T.clac && t < T.clac + 1) put_(lz - 30, () => queOnoSK('¡CLAC!', t, T.clac, lx + 10, 86, lz - 30, { dur: .9, k: 1.3 }));
       if (P.n === 'brilla' || P.n === 'broma2') quePecesSK(put_, t, { fase: 11, x0: 300, x1: 3600, per: 9, a: .6 * sm(queSegSK(t, S.brilla, S.brilla + 2)) }); };
     const D = bordeSK(put, t, { items, brilla: S.brilla });
@@ -214,16 +214,25 @@ function sceneFinSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKFIN, L = queLos
   fadeTo('#000', 1 - queSegSK(t, S.A, S.piedra + .2)); }
 
 /* ===================================================================== LOS TIEMPOS PARA EL SONIDO =====================================================================
-   queTiemposSK(): lo que suena en mis escenas y no está ya en una marca de 07_dialogos.js (cortes de montaje, golpes, pasos). Segundos de película. */
+   queTiemposSK(): con la forma y las claves que el músico lee (api/api_c.txt): una clave por escena y, dentro, solo lo que la imagen fija de verdad.
+   SKQUE  ronca [t…]  cada inhalación de la farola (el ciclo de bajRonquidoSK: empieza a inhalar cuando su fase vuelve a 0)
+          masca [t…]  Brusca: el tirón al alga y el primer mordisco de cada vuelta de «pasta», hasta que se para ofendida
+          dobla t     el primer doblez de la etiqueta (el segundo, +0,35) · guarda t  se la mete en la túnica
+   SKSAL  brilla [t0, t1]  el fondo brilla · cierra t  la tapa de Pliego (¡CLAC!) · traga t  el trago de Brusca · cae [t0, t1]  el túnel y el primer cuadro del almacén
+          frasco t  el «Pie izq.» en el centro del cuadro · aterriza [SKI, Brusca, Pliego] · paso t  el pie izquierdo en el polvo
+   SKFIN  losa t
+   (cortes: los cortes de montaje, por si alguien quiere cortar con ellos; no suena) */
 function queTiemposSK() { const Q = queQueTSK(), Z = queSalTSK(), S = SKSAL, r = x => +x.toFixed(2);
+  const per = typeof BAJ_RONCA_SK !== 'undefined' ? BAJ_RONCA_SK.per : 3.8, ronca = [], masca = [];
+  for (let k = Math.ceil((SKQUE.borde + .2) / per); k * per < SKQUE.END - .6; k++) ronca.push(r(k * per));
+  for (let k = 0; k < 16; k++) for (const f of [1, 5]) { const x = Q.pasta0 + k * 1.44 + f * .18; if (x > SKQUE.borde + .3 && x < Q.para - .1) masca.push(r(x)); }
   return {
-    SKQUE: { cortes: [Q.mira, Q.inserto, Q.ski, Q.pliego, Q.tres, Q.ofendida, Q.caro, Q.mascara, Q.silencio, Q.dobla0, Q.ondea].map(r), inserto: [r(Q.inserto), r(Q.ski)], bruscaPara: r(Q.para), bruscaPasta: r(Q.pasta2),
-      silencio: [r(Q.silencio), r(Q.dobla0)], dobla: [r(Q.dobla1), r(Q.dobla2)], guarda: r(Q.guarda), ondea: r(Q.ondea), ronquido: typeof BAJ_RONCA_SK !== 'undefined' ? BAJ_RONCA_SK.per : 3.8 },
-    SKSAL: { cortes: [Z.tres, Z.cerca, Z.playa, Z.enserio, Z.broma, Z.broma2, Z.nobien, Z.seanota, Z.tunel, Z.frasco, Z.pasillo, Z.siguiente, Z.nocontesta, Z.alto, Z.paso, Z.huella, Z.rastro].map(r),
-      brilla: r(S.brilla), clac: r(Z.clac), traga: r(Z.traga), tiembla: [[r(S.seanota), .5, r(S.cae - S.seanota + .3)]], blanco: r(S.cae - .3), cae: r(Z.tunel), frasco: [r(Z.frasco), r(Z.pasillo)],
-      golpes: [[r(Z.pies), 'madera', 1], [r(Z.brusca), 'madera', .6], [r(Z.pliego), 'madera', .35]], pies: r(Z.pies), abre: r(Z.abre), mira: [r(Z.mira1), r(Z.mira2)], pasos: [r(Z.pisa), r(Z.quieto)], pisa: r(Z.pisa), huella: [r(Z.huella), r(Z.rastro)],
-      travelling: [r(Z.rastro), r(S.END)], hueco: [r(S.hueco + .9), r(S.END - .15)], negro: [r(S.END - 1.0), r(S.END - .15)] },
-    SKFIN: { losa: SKFIN.piedra, eter: SKFIN.eter9, seanota: SKFIN.seanota, creditos: SKFIN.creditos, reparto: r(SKFIN.creditos + 2.3) } }; }
+    SKQUE: { ronca, masca, dobla: r(Q.dobla1), guarda: r(Q.guarda + .15),
+      cortes: [Q.mira, Q.inserto, Q.ski, Q.pliego, Q.tres, Q.ofendida, Q.caro, Q.mascara, Q.silencio, Q.dobla0, Q.ondea].map(r) },
+    SKSAL: { brilla: [r(S.brilla), r(S.cae)], cierra: r(Z.clac), traga: r(Z.traga + .3), cae: [r(Z.tunel), r(Z.frasco)], frasco: r(Z.frasco + .34 * (Z.pasillo - Z.frasco)),
+      aterriza: [r(Z.pies), r(Z.brusca), r(Z.pliego)], paso: r(Z.pisa),
+      cortes: [Z.tres, Z.cerca, Z.playa, Z.enserio, Z.broma, Z.broma2, Z.nobien, Z.seanota, Z.tunel, Z.frasco, Z.pasillo, Z.siguiente, Z.nocontesta, Z.alto, Z.paso, Z.huella, Z.rastro].map(r) },
+    SKFIN: { losa: r(SKFIN.piedra) } }; }
 
 /* ===================================================================== LA CARGA =====================================================================
    Se pintan una vez la losa y el suelo del inserto, y se calienta un cuadro de cada decorado (lo demás se pinta al pasar) */
