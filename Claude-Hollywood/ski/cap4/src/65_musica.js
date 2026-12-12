@@ -273,7 +273,7 @@ function m4TiemposSK(soloMarcas) { const M = SKMAR, B = SKBAJ, S = SKBAS, R = SK
     mudos: [[S.anteriorE + .05, S.sinnombre - .05, .7], [R.silencio, R.intranquila - .05, .8], [V.marcador + .1, V.manana - .05, 1], [V.letra + .1, V.disposicion - .05, .8], [U.silencio, U.tocado - .05, .6],
       [plom + .06, L.levanta, .5], [Q.silencio - .2, Q.tenazas - .1, 1], [Z.aterriza + .8, Z.END, 1]],
     /* agaches especiales (la música que tiene que oírse debajo de la voz): [desde, hasta, nivel] */
-    agacheEsp: [[U.lento, U.tic, .5]],
+    agacheEsp: [[U.lento, U.tic, .34]],
     grimr: DLG.filter(d => d.who === 'grimr').map(d => d.t),
     SKMAR: { tunel: [M.tunel, chof], chof, chofs: li(dM, 'chofs', [chof + .25, chof + .5]), hunde: M.hunde, mofletes: nu(dM, 'mofletes', M.mofletes + .3), brusca: li(dM, 'brusca', [M.brusca + .4, M.brusca + .9, M.brusca + 1.4]),
       pliego: par(dM, 'pliego', [M.pliego + .2, M.pliego + 2.2]), fondo: li(dM, 'fondo', [M.fondo + .3, M.fondo + .9, M.fondo + 1.5]), pop, respira: nu(dM, 'respira', M.respira + .2),
@@ -294,7 +294,7 @@ function m4TiemposSK(soloMarcas) { const M = SKMAR, B = SKBAJ, S = SKBAS, R = SK
       come: par(dV, 'come', [V.come + .2, V.traga - .2]), traga: nu(dV, 'traga', V.traga + 1.2), numero: nu(dV, 'numero', V.otro + 1.0), pif: li(dV, 'pif', [V.balda + 1.4]), para: V.letra,
       puerta: par(dV, 'puerta', [V.puerta + .3, V.puerta + 1.2, V.puerta + 2.6]), floreo: V.pezespadaE + .1 },
     SKDUE: { ceremonia: { t0: U.sala, compas: (U.enguardia - U.sala) / 4 }, saludo: nu(dU, 'saludo', U.saludo + .8), lento: U.lento, tema: { t0: U.estocada1, compas: cLento, n: 12 }, remate: { t0: U.combo, compas: (U.tic - U.combo) / 4 },
-      estocada1: par(dU, 'estocada1', [U.estocada1 + .3, U.estocada1 + 2.3]), tajo, tambor: U.nosueltes - .05, desarma, rampa, clava, combo, tic, deshincha: par(dU, 'deshincha', [U.silencio + .5, U.silencio + 2.1]),
+      estocada1: par(dU, 'estocada1', [U.estocada1 + .3, U.estocada1 + 2.3]), tajo, tambor: U.nosueltes - .4, desarma, rampa, clava, combo, tic, deshincha: par(dU, 'deshincha', [U.silencio + .5, U.silencio + 2.1]),
       desclava: nu(dU, 'desclava', U.desclava + .9), sirena: par(dU, 'sirena', [U.sirena, U.sirena + 2.4]), levantan: nu(dU, 'levantan', U.sirena + 1.0), sevan: par(dU, 'sevan', [U.sevan, U.cafe - .3]), hilo,
       pif: li(dU, 'pif', [U.vacia + .8]), ella: U.comido - .6, parones: Array.isArray(dU.parones) ? dU.parones.filter(x => Array.isArray(x) && num(x[0]) && num(x[1])) : [],
       golpes: [[tajo[1], .7], [desarma[0], .6], [rampa[1], .8], [clava, 1], [combo.tajo, .6], [combo.parada, .8], [tic, 1]] },
@@ -362,7 +362,7 @@ function m4BasSK(E, at) { const S = SKBAS, X = SON_SK.SKBAS, T = TEMA_BAJAMAR_SK
   sonTocaSK(E, { ver: 'oficina', tema: T, t0: X.vals.t0, compas: c, forma: [['A', 0, 8], ['B', 0, 8]], mel: libre, vamp: b => !libre(b), timbre: true, hasta: S.sube });
   at(X.brusca, a => m4PlatoSK(a, .9, 1)); at(X.pliego, a => { m4PlatoSK(a, .5, 2); m4CofreSK(a + .02, .8); }); at(X.timbre, a => sonTimbreMostradorSK(a, .8, { dest: sonBusSK('sfxSala') }));
   at(X.sube, a => m4PlatoSK(a, 1.1, 3)); m4AgujaSK(at, X.aguja[0], X.aguja[1], X.aguja[2], 1);
-  at(X.campana[0], a => m4AlarmaSK(a, X.campana[1] - X.campana[0], .8)); at(X.giran, a => { cloth(a, .3, .8); cloth(a + .08, .3, .6); m4BurbujasSK(a, .6, .6, 21, { n: 10, pan: .8 }); });
+  at(X.campana[0], a => m4AlarmaSK(a, X.campana[1] - X.campana[0], .62)); at(X.giran, a => { cloth(a, .3, .8); cloth(a + .08, .3, .6); m4BurbujasSK(a, .6, .6, 21, { n: 10, pan: .8 }); });
   m4TecleoSK(at, X.tasacion[0], X.tasacion[1], 1, 5); at(X.tasacion[1], a => { const d = sonBusSK('sfx'); sonMaquinaSK(a, .9, 'campanilla', { dest: d }); sonMaquinaSK(a + .12, .9, 'carro', { dur: .25, dest: d }); }); at(X.tasacion[2], a => paperFlip(a, .9));
   [62, 63, 66, 67, 69].forEach((n, i) => at(X.varadero + i * .32, a => sonConBusSK('sala', () => sonArpaPedalSK(n + 12, a, 1.6, .5))));
   at(X.etiqueta, a => { m4PlapSK(a, .8); paperFlip(a + .04, .8); });
@@ -419,7 +419,7 @@ function m4DueSK(E, at) { const U = SKDUE, X = SON_SK.SKDUE;
   sonTocaSK(E, { ver: 'huida', heroico: true, t0: X.tic + .06, compas: .952, forma: [['A', 0, 2]], hasta: U.silencio - .02 });
   at(X.estocada1[0], a => m4TajoAguaSK(a, X.estocada1[1] - X.estocada1[0], 1, 1, .3));
   at(X.tajo[0], a => m4TajoAguaSK(a, X.tajo[1] - X.tajo[0], .9, 2, -.3)); at(X.tajo[1], a => m4EspadaAguaSK(a, 1, 1));
-  at(X.tambor, a => m4TamborAguijonSK(a, .9));
+  at(X.tambor, a => m4TamborAguijonSK(a, .8));
   at(X.desarma[0], a => { m4EspadaAguaSK(a, .9, 2, .2); m4TajoAguaSK(a + .1, Math.max(.4, X.desarma[1] - X.desarma[0] - .1), .7, 3); }); at(X.desarma[1], a => { sonBrilloEterSK(a, .5); thump(a, .4, 80); });
   at(X.rampa[0], a => m4TajoAguaSK(a, X.rampa[1] - X.rampa[0], 1, 4, .3));
   at(X.rampa[1], a => { m4EspadaAguaSK(a, 1.1, 5); sonRuidoSK(a, Math.max(.3, X.rampa[2] - X.rampa[1]), { type: 'bandpass', f: 900, f2: 2400, q: 7, vol: .05, vol2: .1, atk: .05, rel: .1, dest: sonBusSK('sfxSala') }); });
@@ -430,7 +430,7 @@ function m4DueSK(E, at) { const U = SKDUE, X = SON_SK.SKDUE;
   sonTocaSK(E, { ver: 'arpa', t0: U.buenalid, compas: (U.sirena - U.buenalid) / 2, forma: [['I', 0, 2]], mel: () => false, v: .7, hasta: U.sirena - .1 });
   at(X.sirena[0], a => m4SirenaSK(a, X.sirena[1] - X.sirena[0], 1)); at(X.levantan, a => { m4BurbujasSK(a, 1.2, .8, 50, { n: 14, sube: 1, pan: .8 }); cloth(a, .5, .8); cloth(a + .15, .5, .6); });
   at(X.sevan[0], a => { const du = Math.max(.5, X.sevan[1] - X.sevan[0]); sonRuidoSK(a, du, { type: 'lowpass', f: 320, vol: .12, vol2: .02, atk: .2, rel: du * .5, brown: true, dest: sonBusSK('sfxSala') }); m4BurbujasSK(a, du, .7, 51, { n: 9, mengua: true, pan: .8 }); });
-  sonTocaSK(E, { ver: 'hilo', tema: TEMA_BAJAMAR_SK, t0: X.hilo.t0, compas: X.hilo.compas, forma: [['H', 0, 8]], v: .9 });
+  sonTocaSK(E, { ver: 'hilo', tema: TEMA_BAJAMAR_SK, t0: X.hilo.t0, compas: X.hilo.compas, forma: [['H', 0, 8]], v: .75 });
   X.pif.forEach((t, k) => at(t, a => m4PifSK(a, 1, k + 10)));
   at(X.ella, a => sonConBusSK('sala', () => { sonTubaLigadaSK(38, a, 2.4, .9, { desde: 39 }); [62, 65, 69].forEach((n, i) => sonCelestaSK(n + 12, a + .7 + i * .03, .4, { dur: .9 })); [74, 77, 81].forEach((n, i) => sonCelestaSK(n + 12, a + 3.1 + i * .22, .7, { dur: 1.4 })); })); }
 /* 7 · LA HORA DEL DESAYUNO: el hilo musical sigue en la catedral (y doña Octavia ronca encima), de puntillas (pizzicato), el acta y los tres toques de lengua,
@@ -439,15 +439,15 @@ function m4DueSK(E, at) { const U = SKDUE, X = SON_SK.SKDUE;
    APROBADO (la fanfarria), el ojo de doña Octavia (tres miradas, tres notas que bajan) y, cuando se duerme, el hilo otra vez */
 function m4SelSK(E, at) { const L = SKSEL, X = SON_SK.SKSEL, T = TEMA_BAJAMAR_SK, H = X.hilo;
   sonTocaSK(E, { ver: 'hilo', tema: T, t0: H.t0, compas: H.compas, forma: [['H', 0, Math.max(1, Math.ceil((X.plom - H.t0) / H.compas))]], v: .65, hasta: X.plom - .03 });
-  X.ronca.forEach((t, k) => at(t, a => m4RonquidoSK(a, .7, { agudo: true, s: k })));
+  X.ronca.forEach((t, k) => at(t, a => m4RonquidoSK(a, .45, { agudo: true, s: k })));
   X.pasos.forEach((t, k) => at(t, a => { sonConBusSK('sala', () => sonPizzSK([62, 65, 62, 69][k % 4], a, .55, .16)); m4BurbujaSK(a + .05, .4, 600 + 80 * (k % 3)); }));
   at(X.acta, a => { paperFlip(a, .8); tone(180, a + .06, .08, .05, 'sine', 120, sonBusSK('sfx'), .003); }); X.cuadra.forEach(t => at(t, a => m4PlapSK(a, .4)));
-  at(X.muerde, a => { sonMasticaSK(a, 1.5, 3); creak(a + .05, .5); }); at(X.tira[0], a => m4SogaSK(a, X.tira[1] - X.tira[0], 1)); at(X.plom, a => m4PlomSK(a, 1, 1));
+  at(X.muerde, a => { sonMasticaSK(a, 1.5, 3); creak(a + .05, .5); }); at(X.tira[0], a => m4SogaSK(a, X.tira[1] - X.tira[0], 1)); at(X.plom, a => m4PlomSK(a, .85, 1));
   at(X.levanta[0], a => m4DespegaSK(a, X.levanta[1] - X.levanta[0], 1)); at(X.levanta[1] + .15, a => m4TristeSK(a, 1));
   at(X.eter.t0, a => sonEterSK(a, X.eter.dur, 1)); at(X.alisa, a => { const d = sonBusSK('sfx'); sonBrilloEterSK(a, .6, d); noiseHit(a, .7, { type: 'bandpass', f: 2600, f2: 500, q: 1.5, vol: .04, atk: .05, dest: d }); });
   at(X.pompa, a => { sonConBusSK('sala', () => sonCuerdasSK([38, 39], a, Math.max(1, X.plom2 - X.pompa), .8, { atk: 3, rel: .15, f: 700, vib: 6 })); m4RespiraSK(a + 1, .8, 'ahogo'); }); X.pif.forEach((t, k) => at(t, a => m4PifSK(a, 1.1, k + 12)));
   X.clacs.forEach((t, k) => at(t, a => { m4RuedaClacSK(a, 1, k); sonConBusSK('sala', () => { const n = [62, 69, 71, 74, 78, 81][Math.min(k, 5)]; sonPizzSK(n, a, .8, .3); sonArpaPedalSK(n + 12, a, 1.5, .5); }); }));
-  at(X.copia, a => { m4CofreSK(a, .8); paperFlip(a + .1, .9); }); at(X.tira2[0], a => m4SogaSK(a, X.tira2[1] - X.tira2[0], 1)); at(X.plom2, a => m4PlomSK(a, 1.1, 2));
+  at(X.copia, a => { m4CofreSK(a, .8); paperFlip(a + .1, .9); }); at(X.tira2[0], a => m4SogaSK(a, X.tira2[1] - X.tira2[0], 1)); at(X.plom2, a => m4PlomSK(a, .95, 2));
   at(X.aprobado, a => sonConBusSK('epica', () => { sonMetalesSK([57, 62, 66], a, .16, 1, { sfz: true }); sonMetalesSK([57, 62, 66], a + .2, .14, .9, { sfz: true }); sonMetalesSK([62, 66, 69, 74], a + .4, 1.4, 1.1, { brillo: 2600 }); sonTimbalSK(50, a + .4, .9); sonPlatoSK(a + .4, .5, 1.6);
     sonArpaGlisSK(62, 98, a + .4, .7, .5); }));
   at(X.ojo[0], a => m4BurbujaSK(a, .9, 900)); [1, 2, 3].forEach(i => at(X.ojo[i], a => sonConBusSK('sala', () => { sonPizzSK([65, 64, 62][i - 1], a, .7, .2); sonVibrafonoSK([77, 76, 74][i - 1], a, .4, .5, { seco: true }); })));
@@ -503,7 +503,7 @@ const MEZCLA4_SK = { vol: 3.0, voz: 1.5,
     room: { aduana: .008, ventanillas: .006, subastas: .008, vacia: .01, sello: .012, almacen: .011, fin: .007 },
     peces: { ciudad: .02, aduana: .012, ventanillas: .016, subastas: .022 } },
   racha: ['corriente'],
-  agache: { def: .3, ciudad: .28, aduana: .28, ventanillas: .26, borde: .35, almacen: .2, grimr: .16, quien: { recolectora: .36 }, sfx: .6, amb: .55, piedra: .45 },
+  agache: { def: .3, ciudad: .28, aduana: .28, ventanillas: .2, borde: .35, almacen: .2, grimr: .16, quien: { recolectora: .32 }, sfx: .6, amb: .55, piedra: .45 },
   trim: { SKINT: .92, SKMAR: 1.85, SKBAJ: 1.7, SKBAS: 1.95, SKREC: 1.38, SKVEN: 1.8, SKDUE: 1.5, SKSEL: 1.8, SKPER: 1.45, SKQUE: 2.5, SKSAL: 1.65, SKFIN: 1 },
   post: { SKMAR: 1.1, SKBAJ: 1.12, SKBAS: 1.16, SKREC: .92, SKVEN: 1.2, SKDUE: 1.08, SKSEL: 1.18, SKQUE: 1.17, SKSAL: 1.08 },
   agua: { seco: 1150, pompa: 2600, llena: 6000, lento: 2400 },

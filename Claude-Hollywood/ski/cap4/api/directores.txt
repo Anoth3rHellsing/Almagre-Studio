@@ -1,0 +1,53 @@
+SEGUNDA TANDA · LOS DIRECTORES DE ESCENAS DEL CAPÍTULO 4 (léelo entero; completa a api/comun.txt y a PRODUCCION.md)
+
+La primera tanda ya está hecha y construye: el reparto (api/api_k1.txt), SKI, Brusca, Pliego y la Recolectora (api/api_k2.txt), el agua, el mar, el fondo, Bajamar y el borde
+(api/api_e1.txt), los interiores y el almacén del final (api/api_e2.txt). Esos cuatro archivos son la API exacta que vas a usar: léelos enteros antes de rodar y mira sus hojas
+en pruebas/out/ (hoja_bajamar.png, hoja_negociados.png, hoja_recolectora.png, hoja_ski4.png, reparto4_mundo.png; si faltan, se regeneran con los bancos que citan). La música
+(src/65_musica.js) la lleva otro agente: no la toques.
+
+El reparto cambia respecto a PRODUCCION.md: en vez de dos directores sois CINCO, cada uno con menos escenas para que podáis mirarlas cuadro a cuadro:
+  D1 · src/50_aterrizaje.js · prefijo ate · sceneMarSK (SKMAR) y sceneBajamarSK (SKBAJ) · publica ateTiemposSK()
+  D2 · src/52_bascula.js    · prefijo bas · sceneBasculaSK (SKBAS) y sceneRecolectoraSK (SKREC) · publica basTiemposSK()
+  D3 · src/54_duelo.js      · prefijo due · sceneVentanillasSK (SKVEN) y sceneDueloSK (SKDUE) · publica dueTiemposSK()
+  D4 · src/56_sello.js      · prefijo sel · sceneSelloSK (SKSEL) y scenePersonaSK (SKPER) · publica selTiemposSK()
+  D5 · src/58_queda.js      · prefijo que · sceneQuedaSK (SKQUE), sceneSaltoSK (SKSAL) y sceneFinSK (SKFIN) · publica queTiemposSK()
+Los nombres de las funciones de escena son exactamente esos (están en src/99_pelicula.js: mientras no existen sale una tarjeta negra). Entre escenas hay corte: no tienes que
+casar posiciones con el director de al lado, pero sí la continuidad de SKI (abajo). Solo editas TU archivo y las pruebas nuevas que crees en pruebas/ (con tu prefijo en el nombre).
+
+CÓMO SE RUEDA (igual que los capítulos 1 a 3; tu modelo son ../cap3/src/50_mercado.js y ../cap3/src/60_ballena.js: léelos, sobre todo cómo arman una escena por planos,
+cómo usan camSet(cEnc(...)), los decorados con o.items, POS[who] para los bocadillos y las marcas de 07_dialogos.js):
+- Cada escena es function sceneXxxSK(t) (t es el tiempo de la película). Todo sale de las marcas de src/07_dialogos.js (SKMAR.pop, SKDUE.clava…): ni un segundo escrito a mano
+  que no sea relativo a una marca. Si te falta una marca, usa una relativa (SKXXX.marca + 1.2) y dilo en el informe.
+- SKI se pinta SIEMPRE con skiSK(put_, t, x, z, { ...skiEstadoSK(t), anim, dir, luz, … }) (skiEstadoSK está en src/05_base.js: máscara, Ganga, parches, pie izquierdo desde
+  SKSEL.eter, burbuja, ropa flotando, etiqueta del lote 31). Encima pones lo del plano (anim, espada: 'envainada', papel…). No inventes otra continuidad.
+- Los personajes pisan el suelo del decorado: usa D.opcSK(x, z) / D.altoSK(x, z) y los sitios publicados (plato, balda, butacas, mostradores, asiento…). Nadie flota si no es a
+  propósito (con pose de flotar y burbujas), nadie se hunde, nadie queda tapado por un poste, un mostrador o un bocadillo, nadie cortado por el borde del cuadro.
+- Lo que se nombra se ve entero y se lee: los papeles con los insertos de K1 (rep4InsertoPintaSK / rep4InsertoMundoSK), la tarjeta y el tarro con los de K2, la suela y la huella.
+  Un inserto dura lo que se tarda en leerlo dos veces.
+- Vida: Bajamar es una ciudad de colas. En cada plano general hay figurantes en bucle función de t (rep4ColaSK, peces que pasan, cápsulas por los tubos, burbujas), en varios
+  planos de profundidad. Pero baratos: mira el tope de lienzos de abajo.
+- Comedia en los tiempos: las pausas son parte del chiste; un gesto por frase; reacciones de los que escuchan (Brusca mastica y mira mal; Pliego se emociona con los impresos).
+- Los bocadillos los pinta el sistema de diálogos (DLG); tú rellenas POS[who] en cada plano para que vayan arriba o abajo sin tapar a quien habla ni lo que se nombra, y
+  pasas quien/habla a los personajes para que muevan la boca. Mira cómo lo hace el capítulo 3.
+- Cámara con oficio: planos con intención, al menos un plano memorable por escena, cortes en las marcas, movimientos suaves (nada de cámara parada 20 segundos, nada de
+  mareo). Los encuadres publicados (BAJ_ENC_SK, NEG_ENC_SK) son puntos de partida: ajusta los tuyos.
+- Rendimiento: ≤ 16 ms de JS por cuadro a 1280×720 en tus planos (mídelo como hacen pruebas/bajamar.js y pruebas/negociados.js). Dos hallazgos de E1 que te afectan:
+  (1) hay un tope de ~30 MB de lienzos DISTINTOS dibujados por cuadro (ancho × alto × 4): por encima, el cuadro salta de ~10 a ~40 ms. Los decorados gastan 12–18 MB: te quedan
+  ~10 MB para el reparto del plano; (2) no animes tono ni vig de postFx (rehace una viñeta entera: +8–10 ms): usa tint(col, a, 'screen') o tonos en pocos pasos.
+  En los interiores puedes bajar el coste por plano con causticas: 0, agua: 0 o rayos: 0 donde no se note.
+- Publica tus tiempos para la música: function xxxTiemposSK() { return { clave: segundos, … } } con todo golpe que deba sonar y no esté ya en una marca (pasos, golpes,
+  estocadas, sellos, cuándo entra o sale alguien, cortes de montaje). Documenta cada clave en el informe: se lo paso al músico.
+- Sonido: no lo haces tú. Imagen sola.
+
+PRUEBAS (obligatorias antes de informar)
+- cd ski/cap4 && python build.py --tag TU_TAG (d1…d5). SK_TAG=TU_TAG node pruebas/fotos.js … para fotos sueltas; lee pruebas/fotos.js y pruebas/hojas.js para ver qué admiten
+  (instantes, BARRIDO=0.5 para el barrido de errores). Barre TUS escenas enteras cada 0,5 s: 0 errores de página.
+- Hojas de contacto de cada escena tuya (una foto cada 2–3 s, y cada 0,5 s en los momentos clave) en pruebas/out/hoja_<tu prefijo>_<escena>.png. MÍRALAS con Read, y mira
+  también fotos a tamaño completo de los momentos importantes. Corrige y repite hasta que no haya nadie flotando, tapado, cortado o un plano vacío. Esto es lo que el director
+  devolvió del capítulo 3: aquí no pasa.
+- Un navegador a la vez, free -m > 3000 MB antes de abrirlo, esperas de 900 s (sois cinco directores y un músico en 4 núcleos: las cargas tardan minutos; ten paciencia y no
+  mates procesos ajenos). Borra tus dist/ski-cap4-TU_TAG*.html al terminar.
+
+INFORME FINAL (breve): qué has rodado plano a plano (una línea por plano), las claves de xxxTiemposSK() con su significado, las hojas que hay que mirar, lo que queda flojo
+(con el segundo exacto) y lo que pides a otros (marcas, arreglos de API). Si algo de la API de la primera tanda no funciona como dice su informe, NO edites su archivo:
+rodea el problema en el tuyo y dilo en el informe con el detalle (función, opción, qué pasa).
