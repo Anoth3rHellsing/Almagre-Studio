@@ -235,7 +235,8 @@ function duePublicoSK(put_, td, tr, D, o = {}) { const S = SKDUE, tS = dueLentoS
   (D.gradas || []).forEach(g => L.push(g)); (D.butacas || []).forEach(b => { if (Math.abs(b[0] - D.tarro[0]) > 30) L.push(b); });
   L.forEach((g, k) => { let [x, y, z] = g; const h = hsh(k, 7), mir = h < .14, id = mir ? (k & 1 ? 'miron1' : 'miron2') : 'pez' + (1 + (k * 5 + (k >> 2) * 3) % 8);
     const q = { y, dir: x < -60 ? 1 : -1, pos: false, habla: false, sombra: false, n: String(10 + (k * 7) % 89), anim: 'sienta', t0: -h * 9 }, ts = tV + h * 1.9 + (k % 7) * .12;
-    if (td >= ts) { x += (td - ts) * (230 + 90 * h); if (x > 1470) return; q.dir = 1; q.anim = 'andar'; q.t0 = -h; }
+    if (td >= ts) { const sd = x < 0 ? -1 : 1; x += sd * (td - ts) * (230 + 90 * h); if (Math.abs(x) > 1470) return; q.dir = sd; q.anim = 'andar'; q.t0 = -h; if (sd < 0) q.n = '';   // cada uno sale por su lado, a lo largo de su grada (antes cruzaban por el aire por delante del estrado)
+      if (z < 1400) q.y = y * (1 - clamp((td - ts) / .3)); }
     else if (q.dir < 0) q.n = '';                      // en espejo el número de la aleta saldría del revés
     if (td >= ts) { /* ya se va */ }
     else if (td >= tS) { q.anim = 'levanta'; q.t0 = tS + h * .06; q.una = true; }
@@ -247,8 +248,10 @@ function duePublicoSK(put_, td, tr, D, o = {}) { const S = SKDUE, tS = dueLentoS
    «Consta en acta», Pliego llora y lacra el acta */
 function dueNuestrosSK(put_, td, tr, D) { const S = SKDUE, G = DUE_SK, MO = D.mostrador, ES = D.estrado, tI = S.clava + G.IMP, tT = S.tic + G.TIC, tQ = S.silencio + 1.2, tL = S.ganado + .7;
   const xb = MO.x0 - 86, zb = ES.z0 + 16, xp = MO.x0 + 104, zp = MO.z0 + 10, visto = (x, h, z) => { const q = toPx(PJ(x, -h, z)), m = 110 * PS(z) * U; return q[0] > -m && q[0] < W + m && q[1] > -m && q[1] < H + m; };
-  if (visto(xb, ES.alto + 50, zb)) dueMonSK(put_, tr, D, 'brusca', xb, zb, { y: ES.alto, dir: 1, pos: false, habla: false, borde: undefined,
-    anim: dueEnSK(tr, tT + .1, S.silencio + 1.5) || dueEnSK(tr, S.sirena + .3, S.sirena + 1.7) ? 'mirar' : 'masticar' });
+  if (visto(xb, ES.alto + 50, zb)) { const mira = dueEnSK(tr, tT + .1, S.silencio + 1.5) || dueEnSK(tr, S.sirena + .3, S.sirena + 1.7);
+    dueMonSK(put_, tr, D, 'brusca', xb, zb, { y: ES.alto, dir: 1, pos: false, habla: false, borde: undefined, anim: mira ? 'mirar' : 'masticar' });
+    /* y resopla por la nariz, también a su ritmo: sus burbujas suben deprisa entre las de todos los demás, que van lentas */
+    if (!mira) for (let j = 0; j < 2; j++) { const k = Math.floor(tr / 1.25) - j; bajBurbujasSK(put_, tr, xb + 62, -(ES.alto + 84), zb - 1, { t0: k * 1.25 + .2, dur: .14, n: 3, alto: 80, ancho: 10, r: 2.6, v: 62, sem: 50 + (k % 7) }); } }
   if (!visto(xp, MO.alto + 30, zp)) return; const o = { y: MO.alto, dir: -1, pos: false, habla: false, borde: undefined, acta: 1, anim: 'cuentas' };
   if (tr < S.enguardia) o.anim = 'reposo';
   else if (dueEnSK(tr, tI, tI + 1.7)) o.anim = 'asustado';
@@ -301,7 +304,7 @@ function sceneDueloSK(t) { const S = SKDUE, G = DUE_SK, tr = t, td = dueLentoSK(
       if (n !== 'bind' && n !== 'ticC' && n !== 'reloj') { recolectoraSK(put_, td, D.recolectora[0] - 40, D.recolectora[1], { anim: dueHablaSK('recolectora', tr) ? 'hablar' : 'sentada', dir: -1, habla: dueHablaSK('recolectora', tr), mira: [-.8, tr > S.vacia ? .1 : -.1] });
         recTarroSK(put_, td, D.tarro[0], D.tarro[2], { kg: '4,9 kg', y: D.tarro[1] }); }
       dueArbitroSK(put_, td, tr, D);
-      if (n !== 'ticC' && n !== 'reloj' && n !== 'bind' && n !== 'arb' && n !== 'arbC' && n !== 'recC') dueNuestrosSK(put_, td, tr, D);
+      if (n !== 'ticC' && n !== 'bind' && n !== 'arb' && n !== 'arbC' && n !== 'recC') dueNuestrosSK(put_, td, tr, D);
       /* don Estoque */
       if (!e.fuera) { const q = { dir: e.dir, anim: e.anim, y: e.y, habla: dueHablaSK('estoque', tr) }; if (e.u !== undefined) q.u = e.u; if (e.rot) q.rot = e.rot; if (e.muro !== undefined) q.muro = e.muro;
         /* en el aire (el vuelo, y luego colgado del pico a 40 cm del suelo): la sombra se queda en el suelo, suelta de los pies, y patalea despacio */

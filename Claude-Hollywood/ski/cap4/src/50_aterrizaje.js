@@ -193,7 +193,7 @@ function ateColaSK(put_, t, D, nombre, n, o = {}) { const Q = bajColaSK(nombre, 
     const q = { y: c.alto + (flota ? Math.sin(t * 1.3 + s * 1.7) * 4 : 0), sombra: !flota, anim: solo ? solo.anim : o.anim || 'cola', t0: solo ? solo.t0 : juntos ? (o.t0 || 0) : -hsh(s * 3 + 1, 5) * 9, dir, pos: false, habla: false, n: dir > 0 ? String(((o.n0 ?? 18) + k) % 100).padStart(2, '0') : '' };
     if (o.alga === k) q.alga = 1;
     /* la luz del sitio (un tinte por sprite, ~1 ms cada uno) solo a los de muy cerca: con setenta peces no cabe en el cuadro */
-    out.push(rep4SerSK(put_, t, 'pez' + (1 + ((s * 5 + (s >> 2) * 3) % 8)), c.x, c.z, d < (o.cerca ?? 330) ? D.opcSK(c.x, c.z, q) : { sombraCol: '8,28,50', sombraA: .34, ...q })); }
+    out.push(rep4SerSK(put_, t, 'pez' + (1 + ((s * 5 + (s >> 2) * 3) % 8)), c.x, c.z, d < (o.cerca ?? 0) ? D.opcSK(c.x, c.z, q) : { sombraCol: '8,28,50', sombraA: .34, ...q })); }
   return out; }
 /* todas las colas (lo de muy lejos ya viene pintado por E1: o.lejanos). A = { anim, t0 } si suspiran a la vez; solo = { k: { anim, t0 } } en la del número */
 function ateColasSK(put_, t, D, A = {}, solo, cerca, dMin = 0) { if (cerca) A = { ...A, cerca };
@@ -236,7 +236,7 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
     disp: [-225, 850, 2.3, -105, 20, 330, -110],
     marc: [0, 1500, 1.8, -470, 0, 500, -330],
     alga: [AL.x - 16, AL.z, 5, -42, 40, 880, -55],
-    todos: [-200, 1250, 2.368, -40, -52, 870, -340],
+    todos: [-207, 1250, 2.368, -40, -52, 870, -340],
     aire: [xd + 26, zd, 2.5, -95, 20, zd - 420, -100],
     tablon: [335, 900, 1.7, -125, -75, 100, -100],
     papel: [290, 896, 3.4, -135, -160, 416, -135],
@@ -250,7 +250,7 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
     claro: [150, zt, 1.9, -80, 30, zt - 560, -95],
     aduana: tt => cEnc(60, 5200, .55, -440, 0, lerp(3640, 3710, sm(ateTSK(tt, T.aduana, T.END))), -130),
   };
-  const P = atePlanoSK(t, [[T.A, 'revela', 1], [B.tVuela, 'vuela', 1], [T.colas, 'colas', 1.02], [T.colas + 1.4, 'vertical', 1], [T.cartel, 'cartel', 1], [T.numero, 'disp', 1.03], [T.marcador, 'marc', 1.03], [T.suspiro - .08, 'alga', 1.04], [T.suspiro + 1.45, 'todos', 1.02],
+  const P = atePlanoSK(t, [[T.A, 'revela', 1], [B.tVuela, 'vuela', 1], [T.colas, 'colas', 1.02], [T.colas + 1.4, 'vertical', 1], [T.cartel, 'cartel', 1], [T.numero, 'disp', 1.03], [T.marcador, 'marc', 1.03], [T.suspiro - .08, 'alga', 1.04], [T.suspiro + 1.45, 'todos', 1],
     [T.aire - .12, 'aire', 1.04], [T.lee - .15, 'tablon', 1.03], [B.tPapel, 'papel', 1.03], [T.b12 + 2.9, 'tablon2', 1.04], [T.llorando - .12, 'dos', 1.03], [T.aguademar - .12, 'pliegoC', 1.04], [T.todos - .12, 'ancho', 1],
     [T.triplicado - .12, 'pliegoC2', 1.05], [T.anota - .12, 'ciudad', 1], [T.megusta - .15, 'mascara', 1.06], [T.claro - .12, 'claro', 1.03], [T.aduana, 'aduana', 1]]);
   camSet(ateCamSK(t, P, C)); fill('#06223a');
@@ -259,7 +259,7 @@ function sceneBajamarSK(t) { const T = SKBAJ, B = ATE_BAJ_SK, [xd, zd] = B.DISP,
   bajamarSK(put, t, { turno: B.pasa18 ? { n: 18, de: 17, t0: B.t18 } : B.amaga ? { n: 17, de: 17, t0: B.t18 } : 17, ticket: tk,
     items: (put_, tt, D) => {
       /* las colas: el del alga suspira solo; luego, todos a la vez */
-      ateColasSK(put_, t, D, susp ? { anim: 'suspira', t0: B.tTodos } : {}, t >= B.tAlga && t < B.tAlga + 1.44 ? { [B.ALGA]: { anim: 'suspira', t0: B.tAlga } } : null, n === 'alga' ? 420 : 0, n === 'aduana' ? 600 : 0);
+      ateColasSK(put_, t, D, susp ? { anim: 'suspira', t0: B.tTodos } : {}, t >= B.tAlga && t < B.tAlga + 1.44 ? { [B.ALGA]: { anim: 'suspira', t0: B.tAlga } } : null, 0, n === 'aduana' ? 600 : 0);
       if (susp) for (const [nom, k] of [['numero', 1], ['ventanilla', 2], ['vertical', 2], ['tubo', 2], ['diagonal', 2], ['calle', 3]]) for (const c of (nom === 'numero' ? bajColaSK(nom, 11, 95, 380) : bajColaSK(nom, 14, 100 * k, 150))) if (c.z - CAM.z > 100) bajBurbujasSK(put_, t, c.x + c.mira * 20, -c.alto - 46, c.z - 1, { t0: B.tTodos + .5, dur: .35, n: 7, r: 7, alto: 300, ancho: 26, sem: c.z + c.alto });
       /* gente que cruza la avenida con sus papeles */
       for (let i = 0; i < 3; i++) { const per = 23 + i * 8, u = (((t + i * 9) % per) + per) % per / per, dir = i % 2 ? -1 : 1, x = dir * (-760 + u * 1520), z = [1760, 3080, 4660][i]; if (z - CAM.z > 80) rep4SerSK(put_, t, 'pez' + (3 + i * 2), x, z, { sombraCol: '8,28,50', sombraA: .34, anim: 'andar', t0: i, dir, pos: false, habla: false }); }

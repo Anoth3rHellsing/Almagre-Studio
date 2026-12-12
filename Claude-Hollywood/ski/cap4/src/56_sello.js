@@ -39,14 +39,18 @@ function selOnoSK(s, t, t0, x, h, z, o = {}) { const a = t - t0, dur = o.dur ?? 
   for (let pas = 0; pas < 2; pas++) for (let i = 0; i < s.length; i++) { if (s[i] === ' ') continue; const by = Math.round((hsh(i, Math.floor(t * 20)) - .5) * 1.4) * px * (a < .25 ? 1 : 0), xx = -w / 2 + i * 6 * px, yy = by - 7 * px;
     if (!pas) for (const [dx, dy] of [[1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]]) pxText(ctx, s[i], xx + dx * px, yy + dy * px, px, o.sombra ?? '#06223a'); else pxText(ctx, s[i], xx, yy, px, o.col ?? '#eaffff'); }
   ctx.restore(); T0(); }
+/* el coste: la luz del decorado (D.opcSK) son tres pasadas por sprite (oscurecer, tinte y borde); en los planos cortos, con los sprites
+   grandes, se llevan 4–8 ms. En ellos (SEL_SK.ligero, que pone cada escena según el plano) queda solo la de oscurecer, que es la que casa
+   al personaje con la sala; el tinte y el borde se quedan para los planos generales */
+function selLuzSK(o) { if (!SEL_SK.ligero) return o; if (o.luz != null) o.luz = [].concat(o.luz).filter(l => typeof l === 'number'); o.borde = undefined; return o; }
 /* SKI, siempre con la continuidad del capítulo (skiEstadoSK): la cara de su línea y los ojos de Grímr encendidos cuando habla la máscara */
 function selSkiSK(put_, t, x, z, o = {}) { const q = skiEstadoSK(t, o); if (q.expr === undefined) { const d = selLineaSK('ski', t, .3); if (d && d.face && d.face.expr) q.expr = d.face.expr; } if (!q.expr) delete q.expr;
-  const R = skiSK(put_, t, x, z, q), g = o.sinGrimr ? 0 : selGrimrSK(t);
+  const R = skiSK(put_, t, x, z, selLuzSK(q)), g = o.sinGrimr ? 0 : selGrimrSK(t);
   if (g > .01 && R && R.cara && z - CAM.z > 15 && (q.vista || 'tres4') !== 'espalda') { const s = PS(z), pul = g * (.75 + .25 * Math.sin(t * 17)), p = PJ(R.cara[0], -R.cara[1], z); LGF(p[0], p[1], Math.max(14, 36 * s), '255,170,70', .5 * pul); LGF(p[0], p[1], Math.max(6, 12 * s), '255,236,170', .5 * pul); }
   if (POS.ski !== undefined) POS.grimr = POS.ski;
   return R; }
 /* un monstruo de la serie */
-function selMonSK(put_, t, id, x, z, o = {}) { const f = /^(pez\d|miron\d|burbujero|lenguado|octavia|funcionario\d?)$/.test(id) ? rep4SerSK : (typeof seresSK === 'function' && id === 'pliego' ? seresSK : monstruoSK); return f(put_, t, id, x, z, o) || { cabeza: [x, 60, z], pies: [x, 0, z] }; }
+function selMonSK(put_, t, id, x, z, o = {}) { const f = /^(pez\d|miron\d|burbujero|lenguado|octavia|funcionario\d?)$/.test(id) ? rep4SerSK : (typeof seresSK === 'function' && id === 'pliego' ? seresSK : monstruoSK); return f(put_, t, id, x, z, selLuzSK(o)) || { cabeza: [x, 60, z], pies: [x, 0, z] }; }
 /* los ronquidos de doña Octavia: tres pompas que suben desde (x, alto, z) en cada instante de la lista */
 function selRoncaSK(put_, t, x, alto, z, lista) { for (const t0 of lista) { const a = t - t0; if (a < 0 || a > 2.6) continue;
     put_(z - 6, () => { if (z - CAM.z < 20) return; ctx.save(); const s = PS(z); for (let k = 0; k < 3; k++) { const b = a - k * .28; if (b < 0) continue; const p = PJ(x + Math.sin(b * 3 + k * 2) * 9 + k * 7, -(alto + b * 62 + k * 4), z), r = (5 + k * 3.5 + b * 2.2) * s;
@@ -57,7 +61,7 @@ function selRoncaSK(put_, t, x, alto, z, lista) { for (const t0 of lista) { cons
    El Sello Mayor cae 0,45 s después de o.cae: SEL_T.plom es el golpe. Para que se quede ENCIMA del pie hasta la marca levanta, el reloj del
    sello (lo que se le pasa en o.cae) se para en la prensa y luego corre más despacio: selCaeSK(t).
    ===================================================================== */
-const SEL_SK = { B: [-640, 2181], P: [262, 2128], O: [645, 2070, 1], ENT: { ski: [-40, 1060], pliego: [104, 1012], brusca: [-205, 992] }, T: null, TP: null };
+const SEL_SK = { B: [-640, 2181], P: [262, 2128], O: [645, 2070, 1], ENT: { ski: [-40, 1060], pliego: [104, 1012], brusca: [-205, 992] }, T: null, TP: null, ligero: false };
 function selSelloTSK() { if (SEL_SK.T) return SEL_SK.T; const L = SKSEL, G = typeof NEG_SELLO_SK !== 'undefined' ? NEG_SELLO_SK.GOLPE : .45, T = {};
   T.plom = L.plom; T.cae = T.plom - G; T.sube0 = L.levanta + .2; T.sube1 = L.levanta + 2.4; T.plom2 = L.plom2; T.cae2 = T.plom2 - G;
   T.muerde = L.muerde; T.tira = T.cae - .5; T.suelta = L.polvo + .5; T.muerde2 = L.tira - .5; T.tira2 = T.cae2 - .5; T.suelta2 = L.aprobado + .4;
@@ -98,7 +102,7 @@ function selSelloEstadoSK(t) { const L = SKSEL, T = selSelloTSK(), [xB, zB] = SE
 function selSelloItemsSK(put_, t, D, P, E) { const L = SKSEL, T = selSelloTSK(), Q = NEG_SELLO_SK, [xB, zB] = SEL_SK.B, [xP, zP] = SEL_SK.P, [xO, zO, dO] = SEL_SK.O, op = (x, z, ex) => ({ ...D.opcSK(x, z), ...ex });
   /* doña Octavia y sus ronquidos */
   const ojo = t >= T.ojo && t < L.duerme;
-  rep4OctaviaDuermeSK(put_, t, xO, zO, op(xO, zO, { y: D.palanca.alto, dir: dO, anim: ojo ? 'ojo' : 'duerme', t0: ojo ? T.ojo : L.A, mira: t < L.ojo + 1.0 ? 0 : t < L.ojo + 1.6 ? 1 : 2, una: ojo ? true : undefined }));
+  rep4OctaviaDuermeSK(put_, t, xO, zO, selLuzSK(op(xO, zO, { y: D.palanca.alto, dir: dO, anim: ojo ? 'ojo' : 'duerme', t0: ojo ? T.ojo : L.A, mira: t < L.ojo + 1.0 ? 0 : t < L.ojo + 1.6 ? 1 : 2, una: ojo ? true : undefined })));
   selRoncaSK(put_, t, xO + dO * 60, D.palanca.alto + 96, zO, T.ronca);
   /* SKI */
   let s;
@@ -180,7 +184,8 @@ function selInsertoPieSK(t, n) { const L = SKSEL, e = H / 720, R = v => Math.rou
 function sceneSelloSK(t) { const L = SKSEL, T = selSelloTSK(), P = selPlanoSK(t, T.K), n = P.n;
   if (n === 'pie' || n === 'pie2' || n === 'suela') selInsertoPieSK(t, n);
   else { camSet(selCamSK(t, P, SEL_CAM_SK)); const E = selSelloEstadoSK(t), cerca = ['octavia', 'octaviaB', 'skiA', 'skiB', 'skiC', 'pompa', 'pliegoA', 'soga', 'rueda', 'acta', 'copia', 'puntillas'].includes(n), gala = n === 'boveda' || n === 'final';   /* el coste: las tres capas del agua, solo en la presentación y en la despedida */
-    selloSK(put, t, { cara: E.cara, cae: E.cae, marca: E.marca, cabo: E.cabo, causticas: gala ? undefined : 0, agua: cerca ? 0 : undefined, rayos: gala || (cerca && n !== 'acta' && n !== 'pompa' && n !== 'skiC') ? undefined : 0, items: (put_, tt, D) => selSelloItemsSK(put_, t, D, P, E) });
+    SEL_SK.ligero = cerca;
+    selloSK(put, t, { cara: E.cara, cae: E.cae, marca: E.marca, cabo: E.cabo, causticas: gala ? undefined : 0, agua: cerca ? 0 : undefined, rayos: gala || ['octavia', 'octaviaB', 'skiA', 'pliegoA', 'soga', 'puntillas'].includes(n) ? undefined : 0, items: (put_, tt, D) => selSelloItemsSK(put_, t, D, P, E) });
     selOnoSK('¡PLOM!', t, T.plom, 0, 0, 0, { pantalla: [.5, .3], dur: 1.2, k: 3.2, max: 2.6, sube: 8, rot: -.05 }); selOnoSK('¡PLOM!', t, T.plom2, 0, 0, 0, { pantalla: [.5, .3], dur: 1.2, k: 3.2, max: 2.6, sube: 8, rot: .04 });
     if (n === 'rueda' || n === 'dado') for (const c of T.clacs) selOnoSK('clac', t, c, 470, 190, 2180, { dur: .4, k: .9, rot: .06 });
     if (n === 'pompa') selOnoSK('pif', t, L.pompa + .4, -290, 190, 2255, { dur: .6, k: .5, rot: .05 });
@@ -293,7 +298,7 @@ function selPersonaItemsSK(put_, t, D, P) { const L = SKPER, T = selPersonaTSK()
 }
 function scenePersonaSK(t) { const L = SKPER, T = selPersonaTSK(), P = selPlanoSK(t, T.K), n = P.n;
   if (n === 'actaIns' || n === 'tarjeta' || n === 'tarroIns') selInsertoPerSK(t, n, P);
-  else { camSet(selCamSK(t, P, SEL_CAMP_SK)); const cerca = !['doce', 'general', 'recA', 'estrado', 'sale', 'skiFin'].includes(n), gala = n === 'doce' || n === 'general';
+  else { camSet(selCamSK(t, P, SEL_CAMP_SK)); const cerca = !['doce', 'general', 'recA', 'estrado', 'sale', 'skiFin'].includes(n), gala = n === 'doce' || n === 'general'; SEL_SK.ligero = cerca;
     subastasSK(put, t, { hora: 12, lote: 31, mazo: false, causticas: gala ? undefined : 0, agua: cerca ? 0 : undefined, rayos: gala ? undefined : 0, items: (put_, tt, D) => { selPersonaItemsSK(put_, t, D, P); } });
     selOnoSK('¡PAM!', t, T.sella, -60, 262, 1600, { dur: .3, k: .8 }); selOnoSK('¡TOC!', t, T.martillo, 30, 330, 1600, { dur: .6, k: 1.5, sube: 8, rot: .05 }); selOnoSK('POP', t, L.burbuja, SEL_PER_SK.SKI[0] - 10, 250, 1570, { dur: .5, k: .7 });
     if (n === 'pieP') POS.recolectora = H * .8;

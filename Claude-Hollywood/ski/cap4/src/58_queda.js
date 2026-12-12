@@ -21,7 +21,8 @@ const QUE_X_SK = {};
    mano y Ganga tumbada detrás, ondeando; Brusca pasta en la pradera de cintas y Pliego hace cuentas.
    abismo (el borde, de lejos) · mira · inserto (la etiqueta y la tasación con sus ceros) · ski («¿Cuánto vale un mercenario?») · pliego («Dos sellos.») ·
    tres («Como Brusca.») · ofendida · caro («lo único caro que tengo es lo que no es mío») · mascara («Correcto.» / «No era una pregunta.») ·
-   silencio (SKI pequeño contra el abismo: el plano que se queda) · dobla (la dobla y se la guarda; «Que no se entere Tenazas.») · ondea (Ganga, sola). */
+   silencio (SKI pequeño contra el abismo: el plano que se queda) · dobla (plano corto: la dobla en dos y se la mete bajo la esclavina; el brazo es el de queAnimSK) ·
+   tenazas («Que no se entere Tenazas.») · ondea (Ganga, sola). */
 let QUE_QUET_SK = null;
 function queQueTSK() { if (QUE_QUET_SK) return QUE_QUET_SK; const S = SKQUE, T = {};
   T.mira = S.etiqueta - 1.5; T.inserto = S.etiqueta - .3; T.ski = S.cuanto - .2; T.pliego = S.consulta - .15; T.tres = S.brusca - .15; T.para = S.bruscaE + .1; T.ofendida = S.ofendida - .1;
@@ -113,7 +114,7 @@ function queBrillaT0SK(t, K) { K = clamp(K); return t - 3.5 * (.5 - Math.sin(Mat
 /* y la luz que sube de lo hondo va DETRÁS de los personajes: un ítem del mundo (z: detrás de la farola), pintado en pantalla y en modo screen.
    k 0…1 · cx, cy: el centro, en fracciones de la pantalla (debajo del cuadro, del lado del vacío) · r: el radio en altos de pantalla */
 function queFondoBrillaSK(put_, t, z, k, cx, cy, r) { if (k <= .01) return; put_(z, () => { const late = .9 + .1 * Math.sin(t * 2.3) * Math.sin(t * .9 + 1), X = W * cx, Y = H * cy, R = H * r; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen';
-    const g = ctx.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, `rgba(240,255,255,${.95 * k * late})`); g.addColorStop(.35, `rgba(206,248,255,${.7 * k * late})`); g.addColorStop(.7, `rgba(150,224,246,${.28 * k * late})`); g.addColorStop(1, 'rgba(120,200,240,0)');
+    const g = ctx.createRadialGradient(X, Y, 0, X, Y, R); const a = Math.min(1, k * 1.7) * late; g.addColorStop(0, `rgba(244,255,255,${a})`); g.addColorStop(.28, `rgba(214,250,255,${.85 * a})`); g.addColorStop(.55, `rgba(150,226,248,${.42 * a})`); g.addColorStop(.8, `rgba(110,196,240,${.12 * a})`); g.addColorStop(1, 'rgba(100,180,236,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }); }
 /* el resplandor que sube del abismo (en pantalla, modo screen): k 0…1; x0 es desde dónde, en fracción del ancho (a la derecha está el vacío) */
 function queResplandorSK(t, k, o = {}) { k *= o.k ?? 1; if (k <= .01) return; const late = .88 + .12 * Math.sin(t * 2.3) * Math.sin(t * .9 + 1), y0 = H * (o.y ?? .3); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen';
@@ -149,7 +150,7 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL, T = queS
       if (t >= T.clac && t < T.clac + 1) put_(lz - 30, () => queOnoSK('¡CLAC!', t, T.clac, lx + 10, 86, lz - 30, { dur: .9, k: 1.3 }));
       if (general) quePecesSK(put_, t, { fase: 11, x0: 300, x1: 3600, per: 9, a: .6 * sm(queSegSK(t, S.brilla, S.brilla + 2)) });
       /* la luz de lo hondo, detrás de todos: en los generales llena el vacío de la derecha; en los planos cortos asoma por debajo, detrás de SKI y de la farola */
-      if (general) queFondoBrillaSK(put_, t, 1560, sube, .74, 1.3, .7 + .75 * sube); else if (P.n === 'tres') queFondoBrillaSK(put_, t, 1900, sube * .8, .95, 1.0, .5 + .5 * sube); else queFondoBrillaSK(put_, t, 1560, sube * .9, .78, 1.35, .75 + .7 * sube); };
+      if (general) queFondoBrillaSK(put_, t, 1560, sube, .8, 1.0, .65 + .8 * sube); else if (P.n === 'tres') queFondoBrillaSK(put_, t, 1900, sube, 1.0, .62, .3 + .45 * sube); else queFondoBrillaSK(put_, t, 1560, sube, .86, 1.05, .6 + .7 * sube); };
     const D = bordeSK(put, t, { items, brilla: queBrillaT0SK(t, K) });
     queResplandorSK(t, empuje, general ? { y: .1 } : { y: .3, k: .8 }); tint([196, 246, 255], .22 * empuje, 'screen');
     if (general) POS.ski = H * .2; if (P.n === 'tres') POS.ski = H * .9;
@@ -189,7 +190,7 @@ function sceneSaltoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKSAL, T = queS
     monstruoSK(put_, t, 'brusca', bx, bz, { ...luzA(D, bx, bz), y: cae(T.brusca), anim: t < T.brusca + .5 ? 'reposo' : 'mirar', dir: 1, alga: 0, sombra: t >= T.brusca - .12 });
     monstruoSK(put_, t, 'pliego', lx, lz, { ...luzA(D, lx, lz), y: cae(T.pliego) + (t >= T.pliego ? 26 * Math.abs(Math.sin((t - T.pliego) * 9)) * Math.exp(-(t - T.pliego) * 5) : 0), anim: t < T.abre ? 'cerrado' : t < T.abre + .5 ? 'abrir' : 'reposo', t0: T.abre, dir: 1, sombra: t >= T.pliego - .12 });
     if (t >= T.pisa) huellaSK(put_, t, hx, hz, { largo: 46, ang: 0, t0: T.pisa, a: .85 }); };
-  almacenSK(put, t, { dePie: true, polvo: 1, pieIzq: T.frasco, hueco: P.n === 'rastro' ? { a: .85 } : undefined, aterriza: [T.pies, sx, sz], items });
+  almacenSK(put, t, { dePie: true, polvo: 1, pieIzq: T.frasco, hueco: P.n === 'rastro' ? { a: .85, frio: 1.6 } : undefined, aterriza: [T.pies, sx, sz], items });
   if (P.n === 'frasco') { POS.ski = H * .8; fadeTo('#fff', 1 - queSegSK(t, P.a, P.a + .25)); }
   if (P.n === 'alto' || (P.n === 'pasillo' && t < S.pasillo)) POS.ski = H * .2;
   queGrimrSK(); fadeTo('#000', queSegSK(t, S.END - .95, S.END - .15)); }
