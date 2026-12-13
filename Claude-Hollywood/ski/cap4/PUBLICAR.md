@@ -4,7 +4,7 @@ Un vídeo (el short) y cuatro miniaturas. Los MP4 y los PNG viven en `Claude-Hol
 
 | Qué | Archivo | Formato |
 |---|---|---|
-| El short | `ski-cap4-short.mp4` | 1080×1920 a 60 fps, 0:58 |
+| El short | `ski-cap4-short.mp4` | 1080×1920 a 60 fps, 0:58 (93 MB) |
 | Miniatura del capítulo · A (la recomendada) | `ski-cap4-miniatura-a-la-merma-es-usted.png` | 1280×720 |
 | Miniatura del capítulo · B | `ski-cap4-miniatura-b-vuelva-usted-manana.png` | 1280×720 |
 | Miniatura del capítulo · C | `ski-cap4-miniatura-c-eso-es-mucho.png` | 1280×720 |
@@ -97,4 +97,11 @@ Sigue al del capítulo 3 (martes 5 de enero, 20:00): un capítulo cada dos seman
 | Sábado 23, ~12:00 | Si la A rinde por debajo de lo habitual a las 72 h, se prueba la B | YouTube |
 
 ## Cómo salió el short
-El MP4 se está exportando; aquí van su tamaño, su volumen y su pico en cuanto termine. Antes de exportar: barrido sin errores (234 instantes y unos 3000 cuadros seguidos alrededor de los cortes), 306 eventos de audio sin errores y −13,9 LUFS con pico de −2,5 dBTP en el render sin conexión. Los tramos se igualaron con `NIVEL_SKS = [.93, .98, 1.03, .96]`.
+| Vídeo | Duración | Fotogramas | Tamaño | LUFS integrados | Pico verdadero | Audio |
+|---|---|---|---|---|---|---|
+| El short | 0:58,34 | 3500 (todos) | 93 MB | −13,9 (LRA 5,4 LU) | −2,5 dBTP | AAC 48 kHz estéreo, 261 kb/s |
+
+- Salió del Exportador (6 bloques de 10 s, dos navegadores de imagen y uno de sonido, x264) en unos cinco minutos, de una copia fija del HTML (`short/dist/ski-cap4-short-pub.html`). ffprobe: 60/1 fps, 1080×1920, los 3500 fotogramas esperados.
+- Antes de exportar: barrido sin errores (234 instantes y unos 3000 cuadros seguidos alrededor de los cortes) y 306 eventos de audio sin errores. Los tramos se igualaron con `NIVEL_SKS = [.93, .98, 1.03, .96]` (sin eso salían a −13,3, −13,8 y −14,2 LUFS, y el cartel a −13,6).
+- Se miraron veinte cuadros sacados del MP4, del gancho al cartel. El volumen se midió con `ffmpeg -af ebur128=peak=true`. Pendiente de oído humano.
+- Un detalle que se dejó: durante «¿Eso es mucho?» el bocadillo tapa la cabecera del papel de la tasación (el peso y la cifra se leen enteros; la cabecera se ve entera los 0,8 s anteriores).
