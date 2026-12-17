@@ -1,6 +1,6 @@
 # Las desventuras de SKI · Capítulo 5 · «Los Huecos» (guion, borrador 1)
 
-Duración prevista: unos 11 minutos. Mismo formato que los capítulos 1 a 4 (ver `../BIBLIA.md`). Todos los personajes son monstruos menos SKI. Empieza con la cabecera de la serie («5 · Los Huecos»).
+Duración prevista: unos 12 minutos y medio (unos 8 de diálogo y 4 de acción, con el mismo cálculo que usa `dialogos.py`). Es el capítulo más hablado de la serie; si hay que bajar de 12, lo primero que se recorta es el recuento de la escena 2. Mismo formato que los capítulos 1 a 4 (ver `../BIBLIA.md`). Todos los personajes son monstruos menos SKI. Empieza con la cabecera de la serie («5 · Los Huecos»).
 
 **El mundo:** el almacén. Es el primer capítulo que no sale de él. Hasta ahora era un pasillo que se veía de pasada, entre un salto y otro; hoy se pisa, se recorre y tiene secciones: los frascos, las baldas vacías, las cajas con runas y, al fondo, la nave de los Huecos. Madera de pino, polvo, niebla al final de cada pasillo y ninguna ventana. No hay día ni noche: hay luz de almacén.
 
@@ -32,14 +32,13 @@ En el almacén las voces suenan secas, con un eco largo y lejano. No hay filtro 
 ### 0 · Cabecera (0:00–0:17)
 La cabecera de la serie, con el rótulo **5 · LOS HUECOS**.
 
-### 1 · Cerrado por inventario (0:17–1:30)
+### 1 · Cerrado por inventario (0:17–1:33)
 Donde lo dejamos. SKI, de pie en el pasillo, con la huella **DENEGADO** recién puesta. Brusca y Pliego detrás. Nada brilla. Nada se abre.
 
 - SKI: «Grímr. El siguiente. El suelo que brilla. Mi "oh, no".»
 - Grímr: «No hay siguiente.»
 - SKI: «¿Cómo que no hay?»
 - Grímr: «Cerrado por inventario.»
-- SKI: «...¿Perdón?»
 - Grímr: «Alguien ha entrado. Hasta que cuadre, no sale nadie.»
 - Pliego (abriendo la tapa, encantado): «Es lo correcto.»
 - SKI: «¡Tú no la animes!»
@@ -52,11 +51,7 @@ SKI mira alrededor. Es la primera vez que mira.
 
 Detrás de SKI, enfocados solo para el público, los frascos de siempre, en fila: **«Pierna izq. (parcial)»**, **«Hombro izq.»**, **«Mano dcha.»**, la caja de **«Índice dcho.»** y el más nuevo, **«Pie izq.»**. Él mira hacia el otro lado, donde las baldas están vacías y todas las etiquetas, en blanco. Brusca arranca una y se la come.
 
-- SKI: «¿Y qué se guarda aquí?»
-- Grímr: «Cosas.»
-- SKI: «¿De quién?»
-- Grímr: «Anotadas.»
-- SKI: «Eso no es un "de quién". ¿Y estas, vacías?»
+- SKI: «¿Y estas, vacías?»
 - Grímr: «Es sitio.»
 - SKI: «¿Para qué?»
 - Grímr: «Para lo que falta.»
@@ -68,21 +63,15 @@ Se apoya en una estantería vacía, con toda la chulería del que ya no tiene na
 **CLAC.** La estantería se vence contra la siguiente. Y esa contra la otra. Y la otra. Caen en fila hacia la niebla, una detrás de otra, cada vez más lejos. Los cuatro las miran irse. El ruido no se acaba: se aleja.
 
 - SKI: «...Ya parará.»
-- Grímr: «No.»
-- SKI: «¿Cómo que no?»
-- Grímr: «El pasillo no se acaba.»
-- SKI (a Pliego): «Eso no lo apuntes.»
-- Pliego: «Ya consta.»
+- Grímr: «No. El pasillo no se acaba.»
 - Grímr: «Estanterías: varias. Se anota.»
 
 Muy lejos: clac... clac... clac... Seguirá sonando todo el capítulo.
 
-### 2 · Partida doble (1:30–2:40)
+### 2 · Partida doble (1:33–2:47)
 El inventario. SKI, de pie con los brazos en cruz, como en el sastre. Grímr canta las partidas y Pliego las comprueba tocando cada una con la punta de la lengua de pergamino, como con una cinta métrica.
 
 - Grímr: «Pierna izquierda, parcial.»
-- Pliego: «Presente.»
-- Grímr: «Hombro izquierdo.»
 - Pliego: «Presente.»
 - Grímr: «Índice derecho.»
 - Pliego: «Presente.»
@@ -101,37 +90,31 @@ SKI levanta la bota para mirarse la suela: **DENEGADO**. La baja. Otra huella.
 - Pliego: «Lo negro cuadra. Ahora, la otra columna.»
 - Grímr: «No hay otra columna.»
 - Pliego: «Partida doble. Todo lo que entra sale de algún sitio. Aquí entra éter. ¿Qué sale?»
-- Grímr no contesta.
-- Pliego: «¿Y adónde va?»
+- Grímr no contesta. Pliego espera, con la pluma en alto.
 - Grímr: «Hace frío.»
 
 SKI no ha oído la pregunta: lleva un rato agachado, mirando algo en el suelo. Solo levanta la cabeza con lo último.
-- SKI: «¿Frío? Tú no tienes frío. No tienes ni cuello.»
-- Grímr: «Es una observación.»
+- SKI: «¿Frío? Tú no tienes ni cuello.»
 - Pliego (escribiendo en la lengua): «"No contesta." Consta.»
 
 - SKI: «Eh, contables. Vuestro "alguien" ha dejado baba.»
 
 En el suelo, el rastro brillante, que se va por el pasillo en dirección contraria a las estanterías caídas.
 - Grímr: «Síguelo.»
-- SKI: «¿Eso es un encargo?»
-- Grímr: «Es una dirección.»
 - SKI: «¿Pagas?»
 - Grímr: «No.»
 - SKI: «Entonces es un paseo.»
 
 Echa a andar. Brusca lo sigue. Pliego recoge la lengua y va detrás, a saltitos.
 
-### 3 · El paseo (2:40–3:45)
+### 3 · El paseo (2:47–3:57)
 El almacén, andando. SKI delante, con el rastro a un lado y sus huellas detrás: DENEGADO, DENEGADO, DENEGADO.
 - Pliego: «Va usted denegando el pasillo entero.»
 - SKI: «Así sabremos volver.»
 
 Debajo de las baldas, ojos. Las pelusas se asoman, lo ven pasar y se esconden. Una sale a oler una huella, lee el sello y la rodea con mucho cuidado.
 
-Cambia la sección: ahora son cajas de madera con las etiquetas en runas.
-- SKI: «¿Qué pone?»
-- Pliego: «No es letra de contrato. Es más vieja.»
+Cambia la sección: ahora son cajas de madera con las etiquetas en runas, una letra más vieja que la de los contratos. Pliego las mira con respeto.
 
 SKI abre una. Dentro hay una bota, una cuchara y un papel doblado. Pliego lo prueba con la punta de la lengua.
 - Pliego: «Contrato de mercenario. Antiguo.»
@@ -154,15 +137,15 @@ Siguen. Al fondo, en una balda alta, la figura negra del final del capítulo 4.
 - SKI: «Qué pesada estás hoy con el tiempo.»
 
 SKI se para. Escucha. El clac, clac, clac suena ahora por delante.
-- SKI: «¿Eso no se había ido por allí?» (señala atrás) «¿Por qué suena por allí?» (señala adelante)
-- Pliego: «Ha dado la vuelta.»
-- SKI: «Has dicho que el pasillo no se acababa.»
+- SKI: «¿Eso no se había ido por allí?» (señala atrás) «¿Por qué suena por delante?»
+- Grímr: «El pasillo es redondo.»
+- SKI: «Has dicho que no se acababa.»
 - Grímr: «Los redondos no se acaban.»
 - Pliego (echando cuentas): «Entonces lo que se cae... vuelve.»
-- SKI: «¿Y cuánto tarda?»
+- SKI: «¿Cuánto tarda?»
 - Grímr: «Se está anotando.»
 
-### 4 · La visita (3:45–5:10)
+### 4 · La visita (3:57–5:32)
 El pasillo se abre en una nave más ancha. En medio, donde termina el rastro, una mesa plegable con mantel, una tetera humeante, dos tazas y una romana de bolsillo. La Recolectora se quita la chistera.
 
 - La Recolectora: «Caballero. Qué puntualidad. No le esperaba hasta dentro de dos o tres mundos.»
@@ -170,13 +153,10 @@ El pasillo se abre en una nave más ancha. En medio, donde termina el rastro, un
 - La Recolectora: «Por debajo de la puerta.»
 - SKI: «¿Hay puerta?» (hacia arriba) «¿Hay PUERTA?»
 - Grímr: «Hace frío.»
-- La Recolectora (a la máscara, muy cortés): «Y usted, disculpe que no avisara. Vi la luz encendida.»
-- SKI: «Aquí no hay luz.»
-- La Recolectora: «Es una manera de hablar. Los que saltan son ustedes muy literales.»
 
-Dentro de su cuerpo, entre los frascos, flota de pie una figura negra pequeña, como en gelatina. SKI todavía no la mira bien.
+Dentro de su cuerpo, entre los frascos, flota de pie una figura negra pequeña, como en gelatina. SKI todavía no la mira bien. Ella se inclina hacia la máscara, muy cortés, como en Bajamar.
 
-- La Recolectora: «He venido por las cáscaras. A usted no le hacen falta. Usted se queda con lo blan...»
+- La Recolectora: «Disculpe que no avisara. He venido por las cáscaras. A usted no le hacen falta. Usted se queda con lo blan...»
 - Grímr (todas las runas encendidas, enorme): «**HACE FRÍO.**»
 
 Silencio. Las pelusas se esconden. Una taza tiembla en su plato.
@@ -184,7 +164,6 @@ Silencio. Las pelusas se esconden. Una taza tiembla en su plato.
 - La Recolectora: «...Ah. No lo sabe.»
 - SKI: «¿Qué no sé?»
 - La Recolectora: «Qué torpeza la mía. Hace un frío espantoso.»
-- SKI: «¿QUÉ no sé?»
 - Los dos, a la vez, por encima de su cabeza: «Hace frío.»
 - SKI: «¡Dejad de hablar por encima de mi cabeza! ¡Es MI cabeza!»
 - Grímr: «Es compartida.»
@@ -192,19 +171,19 @@ Silencio. Las pelusas se esconden. Una taza tiembla en su plato.
 La Recolectora sirve una taza que nadie va a beber.
 - La Recolectora: «A lo nuestro. Me debe usted cuarenta sellos.»
 - SKI: «Dijo que era una inversión.»
-- La Recolectora: «Y las inversiones rinden. Necesito un mozo. Nueve bultos, de aquella balda. El pequeño me cabía; los demás hay que bajarlos, y yo no tengo con qué.»
+- La Recolectora: «Y las inversiones rinden. Necesito un mozo. Nueve bultos, de aquella balda. Yo no tengo con qué.»
 
-Enseña los costados. Efectivamente: no tiene con qué.
+Enseña los costados. Efectivamente: no tiene con qué. El pequeño le cabía dentro; los demás hay que bajarlos.
 - SKI: «¿Bultos de qué?»
 - La Recolectora: «Negros. Rígidos. No se quejan.»
 - SKI: «Como los clientes que a mí me gustan.»
-- Pliego (la lengua ya desenrollada): «Porte de nueve bultos. Precio: cuarenta sellos, ya entregados en Bajamar. Firme.»
+- Pliego (la lengua ya desenrollada): «Porte de nueve bultos. Cuarenta sellos, ya cobrados. Firme.»
 
 SKI firma sin leer. Pliego lo mira firmar.
 - Pliego (bajito): «...No lo ha leído.»
-- SKI: «Si cobro, cumplo. Y ya he cobrado. Es casi peor.»
+- SKI: «Si cobro, cumplo. Y ya he cobrado.»
 
-### 5 · Los bultos (5:10–6:50)
+### 5 · Los bultos (5:32–7:07)
 SKI trepa a la balda. Es larga, de pino, con nichos, como la pared de la cueva puesta en fila. Ocho figuras negras y, en el polvo, la silueta limpia de la novena, que falta. Cada una tiene una etiqueta de frasco recién pegada en la frente: **LOTE 1**, **LOTE 2**, **LOTE 3**...
 
 Se carga la primera a la espalda.
@@ -220,17 +199,13 @@ El brazo de la figura le cuelga junto al suyo. La mano negra, al lado de su mano
 
 - SKI: «...Se parece a mí.»
 - Grímr: «Te pareces tú. Él estaba antes.»
-- SKI: «Yo os conozco. La cueva. Erais las estatuas.»
-- Grímr: «No son estatuas.»
-- SKI: «¿Y qué son?»
+- SKI: «Yo os conozco. La cueva. Si no sois estatuas, ¿qué sois?»
 - Grímr: «Hace fr...»
 - SKI: «No. Frío, no.»
 
 La música se para. Solo queda el clac, clac, lejos.
 
 - Grímr: «Portadores.»
-- SKI: «¿Tuyos?»
-- Grímr: «Míos.»
 - SKI: «¿Antes que yo?»
 - Grímr: «Antes.»
 - SKI: «¿Y qué les pasó?»
@@ -241,7 +216,7 @@ La música se para. Solo queda el clac, clac, lejos.
 SKI se mira la mano de éter. La pone junto a la del Hueco. No dice nada. (Seis segundos. Es el silencio más largo de la serie hasta ahora.)
 
 Luego ve la etiqueta de la muñeca, la de runas. La coge.
-- SKI: «Esto sí lo sé leer. Es lo único que sé leer en esto. Me lo dijiste en la cueva.»
+- SKI: «Esto sí lo sé leer. Me lo dijiste en la cueva.»
 
 La gira hacia la luz: **skuggi**.
 Mira la del segundo: **skuggi**. La del tercero. La del cuarto. Va cada vez más deprisa, hasta el último.
@@ -255,7 +230,7 @@ Mira la del segundo: **skuggi**. La del tercero. La del cuarto. Va cada vez más
 Desde abajo:
 - La Recolectora: «¿Baja ya el primero, caballero? Se enfría el té.»
 
-### 6 · Documentación (6:50–7:50)
+### 6 · Documentación (7:07–8:15)
 SKI baja con las manos vacías.
 
 - SKI: «No los llevo.»
@@ -291,7 +266,7 @@ Un chillido. Dos. De debajo de todas las baldas salen las pelusas en estampida, 
 La Recolectora le pone la tapa a la tetera.
 - La Recolectora: «Yo no corro, caballero. No tengo con qué.»
 
-### 7 · La vuelta (7:50–9:15)
+### 7 · La vuelta (8:15–9:46)
 Por el otro lado de la nave, de la niebla, llegan las estanterías: caen una sobre otra, hacia ellos, cada una más grande en cuadro que la anterior. Entre la última que queda en pie y la balda de los Huecos no hay nada más que SKI.
 
 Se planta contra ella. La estantería de detrás le cae encima: **CLAC**. Aguanta con la espalda. Clava a Ganga en el suelo, de puntal: la espada se dobla hacia el otro lado y, durante un segundo, está recta.
@@ -343,16 +318,14 @@ Silencio en todo el almacén, por primera vez en el capítulo.
 - SKI: «¿Ves? Ya ha parado.»
 Muy lejos, uno solo: clac.
 
-### 8 · Nueve bultos (9:15–10:15)
-Montaje. SKI devuelve los Huecos a su balda, cada uno a su silueta de polvo. Con los dos hombros de éter los sube de dos en dos, uno en cada lado.
-- SKI: «Ventajas del oficio.»
+### 8 · Nueve bultos (9:46–10:43)
+Montaje. SKI devuelve los Huecos a su balda, cada uno a su silueta de polvo. Con los dos hombros de éter los sube de dos en dos, uno en cada lado, y no le pesa.
 
 Al fondo, sin que nadie se lo pida, las pelusas van levantando las estanterías caídas, una a una, empujando en cuadrilla.
 
 SKI coloca al último, el pequeño, todavía pegajoso. Le quita el polvo con la manga. La familia de pelusas vuelve a su pecho. Baja y se planta delante de la mesa.
 
 - SKI: «Nueve bultos. Llevados.»
-- La Recolectora: «A su balda.»
 - Pliego (leyendo la lengua): «"Porte de nueve bultos." No dice adónde. Cumplido.»
 
 La Recolectora tarda en contestar.
@@ -376,7 +349,7 @@ SKI va a la puerta. La palpa.
 - SKI: «No tiene pomo.»
 - Grímr: «Por dentro, no.»
 
-### 9 · El décimo sitio (10:15–11:00)
+### 9 · El décimo sitio (10:43–11:31)
 La balda, con los nueve en su sitio. Y a la derecha del último, un hueco más: limpio, sin polvo, con un clavo y una etiqueta de runas ya colgada. **skuggi.**
 
 SKI la ve. La descuelga. Le da la vuelta y escribe por detrás con el índice derecho, que es de éter y pinta negro: **SKI**. Se lo piensa. Añade debajo: **NO HAY PRISA**. La vuelve a colgar.
@@ -402,7 +375,7 @@ Abajo, Pliego escribe. El público ve la página: dos columnas. **ENTRA: éter, 
 - SKI: «¿Qué apuntas tú?»
 - Pliego: «Gastos.»
 
-### 10 · El siguiente salto (11:00–11:30)
+### 10 · El siguiente salto (11:31–12:10)
 - Grímr: «Nueve. Cuadra. Abierto.»
 
 El suelo empieza a brillar. Pliego se cierra. Brusca traga.
@@ -412,8 +385,6 @@ El suelo empieza a brillar. Pliego se cierra. Brusca traga.
 - SKI: «¿Y ahora de qué lado estás?»
 - Pliego: «Del papel.»
 - Grímr: «...Una casa de muñecas.»
-- SKI: «¿En serio?»
-- Grímr: «En serio.»
 - SKI: «¿Y dónde está la trampa?»
 - Grímr: «Es grande.»
 - SKI: «¿Cómo de gr...?»
@@ -423,7 +394,7 @@ El suelo se abre. Antes de caer, SKI mira atrás: la balda, los nueve, y el déc
 
 Grímr no contesta. Caen. Por un instante se ve una cara de porcelana del tamaño de una luna, que abre un ojo de cristal: clic.
 
-### Tarjeta final (11:30–11:45)
+### Tarjeta final (12:10–12:25)
 Piedra tallada: **ÉTER: 11 %** · **Se anota.**
 
 Es la primera vez que la tarjeta contesta a una pregunta. Debajo, muy lejos, un último clac.
