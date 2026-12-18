@@ -37,9 +37,11 @@ Global único `T3D`; cada archivo es un `(function (T) { … })(T3D)`, así no c
 | `src/03_sombreadores.js` | Todo el GLSL. Iluminación media lambert con luz de rebote, sombra PCF, niebla doble (aérea por distancia + bruma baja por altura), agua con reflejo planar, cielo de papel con sol-sello rojo y nubes a pincel, y **el pase de tinta**. |
 | `src/04_escena.js` | Grafo de escena (nodos con hijos, `anima(t, n)`, luces puntuales, instancias), partículas sin estado (pétalos), materiales y `T3D.render`. |
 | `src/05_figura.js` | Figura sin rostro de piezas rígidas con andar procedural, bufanda como cadena en el mundo (cae, ondea con el viento), `T3D.ruta` (Catmull-Rom con tabla de longitud para caminar a velocidad constante). |
+| `src/07_humano.js` | **Personaje humano con huesos**: el cuerpo es una suma suave de formas (elipsoides, conos redondeados, cajas) que se convierte en **una sola malla** (~43 k vértices, ~8 s al cargar); cada vértice lleva 4 huesos y pesos. 19 huesos + 8 de bufanda, IK de dos huesos para piernas y brazos, `T3D.andar` (caminar sobre una ruta con los pies clavados donde pisan, talón y punta), cola de bufanda en cadena. Cara esculpida sin rasgos pintados. |
 | `src/06_director.js` | Lista de planos con corte seco: `fijo`, `dolly`, `orbita`, `grua`, `sigue`; curvas, cámara en mano, zoom. |
 | `demo/escena.js`, `demo/pelicula.js` | La demo: mundo, ruta del caminante, luz del atardecer, planos, sonido y `FILM`. |
-| `pruebas/` | Verificación sin navegador (abajo). |
+| `corto/` | **«El mirador»** (23 s, seis planos): corto de prueba del personaje con huesos. `python build.py` → `dist/el-mirador.html`. |
+| `pruebas/` | Verificación sin navegador (abajo). `pruebas/humano/` es la vuelta completa del personaje y su paso de lado. |
 
 **Pases de `T3D.render`** (todo función de `t`): sombra (sol ortográfico) → reflejo del agua (la escena espejada a media resolución, con plano de recorte) → G-buffer (color + normal en vista + peso de tinta) → **tinta** directo al lienzo.
 
@@ -69,11 +71,14 @@ cd tinta3d/pruebas
 python fotogramas.py --t 2.5,7.5,11,14,17,22 --w 640 --h 360 --out out/   # --estilo acuarela | lowpoly | natural | cuadros
 ```
 
+Sin PyOpenGL ni libEGL, `fotogramas.py` usa `pruebas/gl_ctypes.py` (OpenGL 3.3 por ctypes con GLX sobre Xvfb, sin instalar nada). Otras películas: `--peli corto` (o `--peli pruebas/humano`); la carpeta debe definir `PELI = { construir(), cuadroGL(t, o) }`. Vídeo directo: `--video salida.mp4 --t 0:23:24` (el motor manda cada cuadro por una tubería y ffmpeg lo codifica al vuelo; sin sonido). «El mirador» a 960×540 sale a ~0,35 s por cuadro en CPU, en tres trozos en paralelo.
+
 Los sombreadores se validaron además con `glslangValidator` como GLSL ES 3.00. Rendimiento medido: ~100 llamadas de dibujo y ~700 k triángulos por fotograma; 0,3 s por fotograma a 640×360 **en CPU**. **No se ha visto en un navegador con GPU real**: es lo primero que hay que mirar.
 
 ## Límites de este prototipo (y por dónde seguir)
 
-- El personaje es de **piezas rígidas** con cinemática directa; no hay piel con huesos (skinning) ni IK de pies. El lobo de `la-ultima-tarde` ya tenía esqueleto: unir los dos sería el siguiente paso.
+- Hay dos personajes: `T3D.figura` (piezas rígidas, la demo) y `T3D.humano` (con huesos, el corto). El con huesos se ve mucho mejor; el rígido carga al instante. Falta decidir cuál queda por defecto.
+- Al pararse, `T3D.andar` lleva los pies a su sitio mezclando: pueden deslizarse un poco. Faltan dedos, ropa que se mueva aparte del cuerpo y caras con expresión (la serie las quiere sin rasgos).
 - Una sola luz con sombra (el sol); las puntuales (el farol) iluminan sin sombra.
 - El tejado del pabellón tiene un pliegue en las esquinas que conviene suavizar.
 - No está en el skill público ni en `sync.py`: es un módulo nuevo y aparte del motor 2D. Si se adopta, habría que añadirlo y subir la versión del plugin.

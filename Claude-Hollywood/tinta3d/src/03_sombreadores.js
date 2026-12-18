@@ -32,12 +32,20 @@ layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2)
 #ifdef INST
 layout(location=4) in mat4 aI;
 #endif
+#ifdef PIEL
+layout(location=8) in vec4 aJ; layout(location=9) in vec4 aW;
+uniform mat4 uHueso[32];
+#endif
 uniform mat4 uM, uVP; uniform float uT, uMece;
 out vec3 vW; out vec3 vN; out vec3 vC; out vec3 vL;
 void main(){
   mat4 M=uM;
 #ifdef INST
   M=uM*aI;
+#endif
+#ifdef PIEL
+  /* piel: cada vértice sigue a sus cuatro huesos, mezclados por peso (la malla es una sola pieza, sin juntas) */
+  M=M*(uHueso[int(aJ.x)]*aW.x+uHueso[int(aJ.y)]*aW.y+uHueso[int(aJ.z)]*aW.z+uHueso[int(aJ.w)]*aW.w);
 #endif
   vec4 w=M*vec4(aP,1.);
   /* viento: lo alto de la pieza se mece (copas, hierba, farolillos); la base queda quieta */

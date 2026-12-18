@@ -5,7 +5,10 @@ Graba el motor con grabar.js (Node, WebGL2 de mentira) y reproduce cada llamada 
 (un servidor, la nube) y para revisar cambios del motor sin abrir la película. En casa basta con abrir el HTML.
 
 uso:  python fotogramas.py [--t 0,4.5,8,12,17,22] [--w 960 --h 540] [--estilo tinta|acuarela|lowpoly|natural|cuadros] [--out capturas]
-Requiere: node, pip install PyOpenGL numpy pillow, y en Linux libegl1 + libgl1-mesa-dri (EGL_PLATFORM=surfaceless).
+      [--peli demo|corto]                     qué película de tinta3d (carpeta con escena.js)
+      [--video corto.mp4 --t 0:23:24]         todos los cuadros de un tramo (ini:fin:fps) a un MP4 (ffmpeg), sin sonido
+Requiere: node, numpy, pillow y una de dos: PyOpenGL con libegl1 + libgl1-mesa-dri (EGL_PLATFORM=surfaceless),
+o, sin instalar nada más, libGL + Xvfb de Mesa (lo hace gl_ctypes.py, que se usa solo si falta PyOpenGL).
 Los sombreadores son GLSL ES 3.00 (WebGL2); aquí se cambian a #version 330 core solo para reproducirlos.
 """
 import os, sys, json, base64, subprocess, tempfile, time
@@ -13,20 +16,27 @@ os.environ.setdefault('EGL_PLATFORM', 'surfaceless')
 os.environ.setdefault('PYOPENGL_PLATFORM', 'egl')
 import numpy as np
 from PIL import Image
-from OpenGL import EGL
-import OpenGL.GL as G
 import ctypes
+try:
+    from OpenGL import EGL
+    import OpenGL.GL as G
+    CTYPES = False
+except ImportError:                      # sin PyOpenGL: OpenGL de Mesa por ctypes sobre un X virtual
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gl_ctypes as G
+    CTYPES = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def args():
-    a = {'t': '0,4.5,8,12,17,22', 'w': 960, 'h': 540, 'estilo': 'tinta', 'out': os.path.join(HERE, 'capturas')}
+    a = {'t': '0,4.5,8,12,17,22', 'w': 960, 'h': 540, 'estilo': 'tinta', 'out': os.path.join(HERE, 'capturas'), 'peli': 'demo', 'video': '', 'cada': 12}
     v = sys.argv[1:]
     for i in range(0, len(v) - 1, 2):
         k = v[i].lstrip('-'); a[k] = type(a[k])(v[i + 1]) if k in a else v[i + 1]
     return a
 
 def contexto():
+    if CTYPES: return G.contexto()
     d = EGL.eglGetDisplay(EGL.EGL_DEFAULT_DISPLAY)
     if not EGL.eglInitialize(d, None, None): raise SystemExit('EGL no arranca (¿falta libegl1 / libgl1-mesa-dri?)')
     cfg = EGL.EGLConfig(); n = EGL.EGLint()
@@ -46,9 +56,9 @@ def dato(a):
     return a
 
 class Reproductor:
-    def __init__(self, out):
+    def __init__(self, out, video=None, cada=1):
         self.obj = {}; self.loc = {}; self.out = out; self.def_fbo = None; self.def_size = (0, 0); self.prog_of_loc = {}; self.vao0 = None
-        self.fotos = []
+        self.fotos = []; self.video = video; self.cada = cada; self.n = 0
     def o(self, a):
         if a is None: return 0
         if isinstance(a, dict) and 'id' in a: return self.obj[a['id']]
@@ -63,7 +73,8 @@ class Reproductor:
         G.glFramebufferRenderbuffer(G.GL_FRAMEBUFFER, G.GL_DEPTH_ATTACHMENT, G.GL_RENDERBUFFER, dr)
         self.def_fbo, self.def_size = f, (w, h)
     def run(self, log):
-        for e in log:
+        for e in log: self.uno(e)
+    def uno(self, e):
             k, a = e[0], [dato(x) for x in e[1]]
             h = getattr(self, 'c_' + k, None)
             if h: h(a, e)
@@ -115,9 +126,12 @@ class Reproductor:
         t, w, h = a; G.glBindFramebuffer(G.GL_FRAMEBUFFER, self.def_fbo); G.glFinish()
         px = G.glReadPixels(0, 0, w, h, G.GL_RGBA, G.GL_UNSIGNED_BYTE)
         img = Image.frombytes('RGBA', (w, h), px).transpose(Image.FLIP_TOP_BOTTOM).convert('RGB')
-        p = os.path.join(self.out, f't{float(t):05.1f}.png'); img.save(p); self.fotos.append(p)
-        err = G.glGetError()
-        print(f'  t={t} → {os.path.basename(p)}' + (f'  (glGetError {err})' if err else ''))
+        err = G.glGetError(); self.n += 1
+        if self.video:                       # vídeo: el cuadro va a ffmpeg; uno de cada «cada» se guarda para la hoja
+            self.video.stdin.write(img.tobytes())
+            if (self.n - 1) % self.cada: return
+        p = os.path.join(self.out, f't{float(t):06.2f}.png'); img.save(p); self.fotos.append(p)
+        print(f'  t={t} → {os.path.basename(p)}' + (f'  (glGetError {err})' if err else ''), flush=True)
 
 def hoja(fotos, out, cols=3):
     ims = [Image.open(p) for p in fotos]; w, h = ims[0].size; s = 1 if w <= 640 else 640 / w
@@ -129,18 +143,32 @@ def hoja(fotos, out, cols=3):
 def main():
     a = args(); os.makedirs(a['out'], exist_ok=True)
     tmp = tempfile.mkdtemp()
-    fc, fl = os.path.join(tmp, 'k.json'), os.path.join(tmp, 'log.json')
-    K = {k[3:]: int(getattr(G, k)) for k in dir(G) if k.startswith('GL_') and isinstance(getattr(G, k), int)}
+    fc = os.path.join(tmp, 'k.json')
+    K = G.K if CTYPES else {k[3:]: int(getattr(G, k)) for k in dir(G) if k.startswith('GL_') and isinstance(getattr(G, k), int)}
     json.dump(K, open(fc, 'w'))
-    t0 = time.time()
-    r = subprocess.run(['node', os.path.join(HERE, 'grabar.js'), fc, fl, a['t'], str(a['w']), str(a['h']), a['estilo']], capture_output=True, text=True)
-    sys.stderr.write(r.stderr)
-    if r.returncode: raise SystemExit('grabar.js falló')
-    log = json.load(open(fl)); print(f'grabado en {time.time() - t0:.1f} s · {len(log)} llamadas')
-    contexto(); t1 = time.time()
-    R = Reproductor(a['out']); R.run(log)
-    print(f'reproducido en {time.time() - t1:.1f} s ({(time.time() - t1) / max(1, len(R.fotos)):.1f} s por cuadro en la CPU)')
-    print('hoja de contactos:', hoja(R.fotos, a['out']))
+    contexto(); t0 = time.time()
+    vid = None
+    if a['video']:
+        fps = a['t'].split(':')[2] if a['t'].count(':') == 2 else '24'
+        vid = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f"{a['w']}x{a['h']}", '-r', fps, '-i', '-',
+                                '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', a['video']], stdin=subprocess.PIPE)
+    # el motor corre en Node y manda cada llamada por una tubería (una línea JSON); aquí se reproduce al vuelo
+    pr = subprocess.Popen(['node', os.path.join(HERE, 'grabar.js'), fc, '-', a['t'], str(a['w']), str(a['h']), a['estilo'], a['peli']],
+                          stdout=subprocess.PIPE, stderr=open(os.path.join(tmp, 'grabar.log'), 'w'), text=True, bufsize=1 << 20)
+    R = Reproductor(a['out'], vid, a['cada'] if vid else 1)
+    log = os.path.join(tmp, 'grabar.log')
+    try:
+        for linea in pr.stdout:
+            if linea.strip(): R.uno(json.loads(linea))
+    except json.JSONDecodeError:
+        pass                                    # el motor cayó a medio cuadro: abajo se muestra por qué
+    if pr.wait():
+        sys.stderr.write(open(log).read()[-4000:]); sys.exit('el motor falló (arriba, el final de su registro)')
+    if pr.wait():
+        sys.stderr.write(open(os.path.join(tmp, 'grabar.log')).read()[-3000:]); raise SystemExit('grabar.js falló')
+    print(f'{R.n} cuadros en {time.time() - t0:.1f} s ({(time.time() - t0) / max(1, R.n):.2f} s por cuadro en la CPU)')
+    if vid: vid.stdin.close(); vid.wait(); print('vídeo:', a['video'])
+    if R.fotos: print('hoja de contactos:', hoja(R.fotos, a['out']))
 
 if __name__ == '__main__':
     main()
