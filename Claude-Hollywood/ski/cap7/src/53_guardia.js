@@ -32,7 +32,7 @@ function guaPySK(x, alto, z) { if (!(z - CAM.z > 10) || !isFinite(alto)) return 
 const GUA_SK = {
   rueda: { ski: [-50, 664], pim: [62, 662], manos: { pim: [-9, 0, 650] } },
   suelo: { baja: [-2000, -1840, 430], llega: [-400, 570], para: [-300, 570], asiento: [-380, 600], trabajo: [-70, 752], escalon: 12, recibe: [-215, 615],
-    fragua: [-173, 835], pila: [-290, 676], hombro: [-432, 592], lee: [-322, 584], devuelve: [-332, 586], chispa: [-462, 872], chispaPelea: [-300, 548], brusca: [430, 615], bruscaSki: [-540, 672],
+    fragua: [-173, 835], pila: [-290, 676], hombro: [-432, 592], lee: [-322, 584], devuelve: [-332, 586], chispa: [-462, 872], chispaPelea: [-300, 548], brusca: [430, 615], bruscaSki: [-488, 668],
     palero: [[-110, 548], [-650, 560]], pozo: [-780, 700] },
   sube: { u0: .44, u1: .62 },
 };

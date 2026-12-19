@@ -296,7 +296,7 @@ function m7TiemposSK(soloMarcas) { const T = SKTPD, E = SKENC, G = SKGUA, R = SK
       [R.crac, 'pasarela'], [R.alba, 'alba'], [C.A, 'pasarela'], [A.A, 'cornisa'], [Z.A, 'caida'], [Z.aterrizan - .001, 'almacen'], [F.A, 'fin']],
     /* LOS SILENCIOS: [desde, hasta, cuánto ambiente queda]; la música calla del todo (los efectos y el ambiente siguen) */
     mudos: [[G.fuelle, G.devuelve, 1], [R.silencio, R.crac, 1], [C.losiento - .12, C.recibo - .1, 1], [A.brilla, A.agujero, 1], [Z.A, Z.END, 1], [F.A, F.creditos - .05, 1]],
-    agacheEsp: [[tema.t0, tema.fin, .42], [R.alba, R.albavoz - .1, .5]],
+    agacheEsp: [[T.encima, T.tarros, .18], [tema.t0, tema.fin, .42], [R.alba, R.albavoz - .1, .5], [vals0, C.END, .2], [A.tapa, A.brilla, .2]],   /* la Compañía que suena a casa (SKTPD), el vals y el motivo de Hvítmark: más abajo cuando habla alguien */
     SKTPD: { desenvaina: nu(dT, 'desenvaina', T.desenvaina + .3), gira: nu(dT, 'gira', T.gira + .2), cuaderno: nu(dT, 'cuaderno', T.cuaderno + .15), paginas: li(dT, 'paginas', [T.paginas + .1, T.paginas + .55, T.paginas + 1.0]), linea: T.linea + .3,
       bolsa: nu(dT, 'bolsa', T.bolsa + .6), saca: T.saca + .2, pesa: li(dT, 'pesa', [T.pesa + .3, T.pesa + 1.1]), ojos: T.ojos, encima: nu(dT, 'encima', T.encima + .1), salen: li(dT, 'salen', [T.muchos + .65, T.muchos + 1.4, T.esski + 1.3]), copias: li(dT, 'copias', []), ogro: nu(dT, 'ogro', T.ogro + .3), abrazo: nu(dT, 'abrazo', T.abrazo + .3),
       casa: { t0: m7AlGolpeSK(T.encima), compas: 2 * P }, tarros: nu(dT, 'tarros', T.tarros + .3), etiqueta: nu(dT, 'etiqueta', T.etiqueta + .2), callado: m7AlGolpeSK(T.callado + .1) },
@@ -329,7 +329,7 @@ const SON_SK = m7TiemposSK(true);   /* y otra vez, con lo que publiquen las esce
 /* LOS MARTILLOS, todo el capítulo: un golpe por pulso que suena (m7GolpesSK), lejos o cerca según el sitio; en SKENC.martillos (1,5 s: hasta que SKI contesta), más presentes y
    más fuertes; y la ola de las filas a contratiempo cuando se está a ras de suelo */
 function m7MartillosTodoSK(E, at) { const P = m7PulsoBaseSK().P, M = SKENC.martillos;
-  m7GolpesSK(SKTPD.A, SKTAR.END).forEach((t, k) => { const L = m7LejosSK(t), v = (t >= M && t < M + 1.5 ? 1.15 : 1) * (m7HablanSK(t - .1, t + .35) > .3 ? (L < .45 ? .55 : .7) : 1);   /* bajan cuando alguien habla */ at(t, a => m7MartillosSK(a, v, L, k)); if (L < .3 && k % 2) at(t + P / 2, a => m7MartillosSK(a, .35, L + .2, k + 500)); }); }
+  m7GolpesSK(SKTPD.A, SKTAR.END).forEach((t, k) => { const L = m7LejosSK(t), v = (t >= M && t < M + 1.5 ? 1.15 : 1) * (m7HablanSK(t - .1, t + .35) > .3 ? (L < .45 ? .38 : .32) : 1);   /* bajan cuando alguien habla (integración: eran ×0,55 y ×0,7, y los golpes lejanos tapaban las líneas sueltas) */ at(t, a => m7MartillosSK(a, v, L, k)); if (L < .3 && k % 2) at(t + P / 2, a => m7MartillosSK(a, .35, L + .2, k + 500)); }); }
 /* LA LAVA Y EL FUEGO (el fondo de todo el capítulo): glops lejos en la cornisa y en la pasarela, el chisporroteo a ras de suelo; colgando, la lava cerca y que respira */
 function m7FondoSK(E, at) { const G = SKGUA, R = SKRUE;
   m7LavaAmbSK(at, SKTPD.A, G.baja, .6, 1, { n: .35 }); m7LavaAmbSK(at, G.sube, R.silencio, .8, 2, { n: .5 }); m7LavaAmbSK(at, R.crac, SKTAR.END, .7, 4, { n: .4 });
@@ -348,7 +348,7 @@ function m7TpdSK(E, at) { const T = SKTPD, X = SON_SK.SKTPD;
   X.salen.forEach((t, k) => at(t, a => { m7PasoHierroSK(a, .3, k + 20, (k - 1) * .6); cloth(a + .05, .15, .3); })); X.copias.forEach((t, k) => at(t, a => paperFlip(a, .6)));
   at(X.encima, a => m7TrasgosSK(a, 1.6, 1, 'celebra', 1)); at(X.ogro, a => m7OgroSK(a, 1, 'alegria')); at(X.abrazo, a => { cloth(a, .4, .7); m7PasoHierroSK(a + .1, .4, 3); });
   const W = X.casa, nC = Math.max(4, Math.floor((T.tarros - W.t0) / W.compas));
-  sonTocaSK(E, { ver: 'm7casa', tema: M7_HVIT_SK, t0: W.t0, compas: W.compas, forma: [['A', 0, nC]], mel: m7LibreSK(W.t0, W.compas, .25), v: .85, hasta: T.tarros - .1 });
+  sonTocaSK(E, { ver: 'm7casa', tema: M7_HVIT_SK, t0: W.t0, compas: W.compas, forma: [['A', 0, nC]], mel: m7LibreSK(W.t0, W.compas, .1), v: .85, hasta: T.tarros - .1 });   /* la melodía, solo en los compases sin nadie hablando (con .25 tapaba el «Pim.» de SKI) */
   at(X.tarros, a => m7TarroSK(a, 1, 'vacios')); at(X.etiqueta, a => sonConBusSK('sala', () => { [[74, 0, 2], [77, 2, 1], [81, 3, 3]].forEach(([n, p, d]) => sonCelestaSK(n + 12, a + p * .35, .45, { dur: d * .5 + .6 })); sonTubaLigadaSK(38, a, 1.6, .45, { desde: 37 }); }));
   sonTocaSK(E, { ver: 'm7lejos', tema: M7_HVIT_SK, t0: X.callado, compas: 2 * m7PulsoBaseSK().P, forma: [['A', 0, 2]], v: 1.1, hasta: T.END + .4 }); }
 /* 2 · EL ENCARGO: la cornisa y LA FRAGUA ABAJO (el coro de los Tiznes sube, los martillos se acercan, un pedal grave), la compuerta que suda, la rueda; las notas de
@@ -409,7 +409,7 @@ function m7RueSK(E, at) { const R = SKRUE, X = SON_SK.SKRUE, P = m7PulsoBaseSK()
   /* el silencio: solo lo imprescindible */
   at(X.suelta, a => { noiseHit(a, .03, { type: 'bandpass', f: 1800, q: 1.5, vol: .12, dest: sonBusSK('sfxSala') }); m7NotaGangaSK(a, .55, 6); m7NotaGangaSK(a + .32, .2, 3); });
   at(X.manos, a => cloth(a, .25, .5)); at(X.resbala[0], a => sonRuidoSK(a, Math.max(.4, X.resbala[1] - X.resbala[0]), { type: 'bandpass', f: 700, f2: 1500, q: 1.2, vol: .03, vol2: .06, atk: .2, rel: .2, dest: sonBusSK('sfxSala') }));
-  at(X.apoya[0], a => m7TsssSK(a, X.apoya[1] - X.apoya[0], 1)); at(X.crac, a => m7CracSK(a, 1)); at(X.eter, a => sonEterSK(a, 2.6, .55));
+  at(X.apoya[0], a => m7TsssSK(a, X.apoya[1] - X.apoya[0], 1)); at(X.crac, a => m7CracSK(a, 1)); at(X.crac + .25, a => sonEterSK(a, .9, .5)); at(X.eter, a => sonEterSK(a, 2.6, .2));   /* el éter brota con el crac y se queda debajo de Grímr («Pierna derecha…») */
   at(X.palanca[0], a => { m7OgroSK(a, .35, 'aprieta'); sonConBusSK('sala', () => sonCuerdasSK([38, 45], a, R.alba - X.palanca[0] + .3, .55, { atk: R.alba - X.palanca[0], rel: .3, f: 900 })); });
   X.caen.forEach((t, k) => at(t, a => { thump(a, .7 - .2 * k, 75); m7PasoHierroSK(a, .6, k + 9); }));
   /* EL ALBA */
@@ -471,4 +471,9 @@ const MEZCLA7_SK = { vol: 3.0, voz: 1.5,
   post: { SKCAI: 1.25 } };
 function filmAudioInitSK() { sonMasterSK(MEZCLA7_SK);
   auBed('lava', AU.brown, 'lowpass', 140, .8); auBed('hondo', AU.brown, 'lowpass', 90, .7); auBed('room', AU.brown, 'lowpass', 260, .5); auBed('aire', AU.white, 'bandpass', 700, .4); auBed('fuego', AU.white, 'bandpass', 1500, .4); }
-function filmBedsSK(t, n) { sonMezclaSK(t, n, SON_SK, MEZCLA7_SK); }
+/* EL REALCE (integración): la cola del alba (de la palanca al final de SKRUE) se quedaba en −17 LUFS; se sube tras el compresor, solo ahí */
+function m7RealceSK(t) { const R = SKRUE; return t >= R.planta - .6 && t < R.END ? 1.45 : 1; }
+function filmBedsSK(t, n) { const r = sonMezclaSK(t, n, SON_SK, MEZCLA7_SK), M = MUS_SK, k = m7RealceSK(t);
+  if (r && k !== 1 && M.post && !M.solo) M.post.gain.setTargetAtTime((MEZCLA7_SK.post[sonEscenaSK(t)] ?? 1) * k, n, .3);
+  if (r && r.ha && !r.mudo && t >= SKGUA.A && t < SKGUA.baja && M.A) M.A.duck.gain.setTargetAtTime(.32, n, .1);   /* la guardia de noche: el lecho (lava, lo hondo, el aire) tapaba a Pim («¿Duele?»); bajo la voz, más abajo */
+  return r; }

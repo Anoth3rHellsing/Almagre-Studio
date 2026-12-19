@@ -31,6 +31,7 @@ Las mismas reglas y la misma forma de trabajar que en el capítulo 5. **Léete p
 | 2 | **D11** | `src/56_rueda.js` | `rue` | `sceneRuedaSK` (SKRUE) |
 | 2 | **D12** | `src/58_cuentas.js` | `cue` | `sceneContabilidadSK` (SKCUE) y `sceneTarroSK` (SKTAR) |
 | 2 | **D13** | `src/59_caida.js` | `cai` | `sceneCaidaSK` (SKCAI) y `sceneFinSK` (SKFIN) |
+| 3 | integración | `src/97_integracion.js` | `ig7` | Lo que se arregla al juntar las piezas (las luces de los sprites en una sola copia) |
 
 **Todo lo de este capítulo va en `cap7/src/`.** Nadie edita `../src/` (lo están tocando otros capítulos): si necesitas un cambio allí, descríbelo exacto en tu informe y deja un respaldo. Busca cada nombre con grep antes de declararlo en `ski/src`, `ski/cap7/src`, `laboratorio/src`, `escenarios/src`, `personajes/src` y `marcas/src`.
 

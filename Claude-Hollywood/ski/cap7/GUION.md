@@ -1,6 +1,6 @@
-# Las desventuras de SKI · Capítulo 7 · «La Compañía Gris» (guion, borrador 1)
+# Las desventuras de SKI · Capítulo 7 · «La Compañía Gris» (guion de la película rodada)
 
-Duración prevista: unos 12 minutos. Mismo formato que los anteriores (ver `../BIBLIA.md`). Es el capítulo más serio de la temporada: hay menos chistes por minuto y casi todos son de contabilidad. Empieza con la cabecera de la serie («7 · La Compañía Gris»).
+Dura 12:12 (los tiempos de cada línea están en `dialogos.py`: `python3 dialogos.py` imprime la línea de tiempo). Mismo formato que los anteriores (ver `../BIBLIA.md`). Es el capítulo más serio de la temporada: hay menos chistes por minuto y casi todos son de contabilidad. Empieza con la cabecera de la serie («7 · La Compañía Gris»).
 
 **El mundo:** la Fragua Honda. El interior de un volcán, con una ciudad de yunques en el fondo del cráter. Encima de la ciudad, una compuerta de bronce del tamaño de una muralla aguanta un lago de lava. La boca del cráter, arriba del todo, hace de cielo: por su color se sabe la hora.
 
@@ -34,7 +34,7 @@ Siguen **Pliego**, **Brusca** y **Grímr**. SKI lleva a **Ganga** y casi todo el
 ### 0 · Cabecera (0:00–0:17)
 La cabecera de la serie, con el rótulo **7 · LA COMPAÑÍA GRIS**.
 
-### 1 · Tres pagas y una disculpa (0:17–2:00)
+### 1 · Tres pagas y una disculpa (0:17–1:51)
 Donde lo dejamos: piedra negra, luz roja, martillos. La silueta con cuernos, de espaldas.
 
 SKI desenvaina a Ganga. Se nota que lleva seis mundos ensayándolo.
@@ -84,7 +84,7 @@ Al fondo hay una fila de tarros enormes, vacíos, con tapa de rosca y agujeros p
 
 SKI se queda callado. Es la primera vez en toda la serie que alguien dice que se puede volver.
 
-### 2 · El encargo (2:00–3:20)
+### 2 · El encargo (1:51–2:58)
 El borde de una cornisa. Abajo, la Fragua Honda: cientos de yunques pequeños, cientos de ascuas, martillos a compás. Arriba, la compuerta de bronce, que suda. Junto a ella, en una pasarela, una rueda como un timón.
 
 - Brann: «Buenas noticias, Compañía. El encargo es sencillo: desalojar la fragua.»
@@ -109,7 +109,7 @@ Abajo suenan los martillos.
 
 Lo dice más bajo que nunca. Firma. Brann firma en sus tres copias.
 
-### 3 · La guardia (3:20–6:00)
+### 3 · La guardia (2:58–6:01)
 De noche. La boca del cráter, negra, con dos estrellas. SKI y Pim, sentados al pie de la rueda. En el tubo de vidrio, la lava va por la primera marca.
 
 Pim le mira el brazo derecho, negro del hombro a los dedos.
@@ -188,7 +188,7 @@ Rescoldo saca a Ganga del agua. Sigue siendo curva. Le da con la uña: suena una
 
 SKI sube a la rueda, con la cabra y con la espada. No dice nada en toda la subida. En el tubo, la lava va por la tercera marca. La boca del cráter ya no es negra: es azul.
 
-### 4 · Que nadie la toque (6:00–8:30)
+### 4 · Que nadie la toque (6:01–8:19)
 Un cuerno. La Compañía sube a la pasarela en fila, con Brann delante.
 - Brann: «Hora.»
 
@@ -260,7 +260,7 @@ Por la boca del cráter entra un rayo rosa. Abajo suena la campana de la fragua.
 - Rescoldo (lejos): «Alba.»
 - Pliego: «Rueda: intacta. Cumplido.»
 
-### 5 · Contabilidad (8:30–10:00)
+### 5 · Contabilidad (8:19–10:07)
 Brann, sentado, resoplando. Mira la pierna negra de SKI, que todavía humea. Mira la suya, entera. Abre el cuaderno.
 
 - Brann: «Malas noticias, Compañía. La compuerta no se ha abierto. Hay penalización.»
@@ -308,7 +308,7 @@ Ella pasa junto a SKI. Le mira la pierna. Saca el tarro y el lápiz.
 - SKI: «No estoy en venta.»
 - La Recolectora: «No hay prisa.»
 
-### 6 · El tarro de vuelta (10:00–11:15)
+### 6 · El tarro de vuelta (10:07–11:04)
 La Compañía se mete en los tarros, de cuatro en cuatro. El ogro no cabe: va en dos. Los Tiznes cargan escoria en la caravana, encantados. Chispa le enseña el martillo a un trasgo, y el trasgo se aparta.
 
 Pim sujeta una tapa abierta. La etiqueta del tarro dice **Hvítmark**.
@@ -338,7 +338,7 @@ La mano negra se le escurre. SKI cae. Brusca salta del tarro detrás de él, con
 Pim se queda con la tapa en la mano, mirando el agujero. Brann, a su lado, apunta.
 - Brann: «SKI. Plaza de vuelta: sin usar. Se le guarda.»
 
-### 7 · La caída (11:15–11:50)
+### 7 · La caída (11:04–11:53)
 Cae en silencio. No hay música. No hay chiste.
 
 - SKI: «Has sido tú.»
@@ -353,14 +353,18 @@ Mucho rato.
 - Grímr: «...No era el siguiente.»
 - SKI: «¿El siguiente qué?»
 
-Aterrizan. Polvo. Estanterías. El almacén. Delante de ellos, la ventanilla, con la persiana subida y el cartel limpio: **PEDIDOS · ABIERTO**. En el mostrador hay un timbre.
+Aterrizan. Polvo. Estanterías. El almacén. Delante de ellos, la ventanilla, con la persiana subida y el cartel limpio: **PEDIDOS · ABIERTO**. En el mostrador hay un timbre (se ve, pero no suena: lo toca SKI en el capítulo 8).
 
 - Grímr: «Tengo una petición.»
 
 Negro.
 
-### Tarjeta final (11:50–12:05)
+### Tarjeta final (11:53–12:12)
 Piedra tallada: **ÉTER: 17 %** · **Se anota.**
+- Grímr: «Éter: diecisiete por ciento.»
+- Grímr: «Se anota.»
+
+Un silencio, sin martillazo, y los créditos.
 
 ## Cómo crece SKI en este capítulo
 - **El combate:** por primera vez gana una pelea de verdad, contra la gente que le conocía como el peor. La gana con un truco de cada mundo: se ve de golpe todo lo que ha aprendido.
@@ -416,8 +420,9 @@ Piedra tallada: **ÉTER: 17 %** · **Se anota.**
   - el parche de la pierna derecha entera;
   - un pie en el tarro y la mano que se escurre.
 
-## Para decidir antes de producir
+## Decidido al producir
 1. **La parte de este capítulo:** la pierna derecha entera, del 13 % al 17 %.
-2. **La disculpa de Brann:** la da, y pide recibo. Si prefieres que no la dé nunca, se queda en «No hay partida».
+2. **La disculpa de Brann:** la da, y pide recibo.
 3. **Que SKI casi vuelva a casa** y Grímr se lo impida. Es el golpe más duro de la temporada, y lo que arranca el capítulo 8.
-4. **Lo que dice Rescoldo** sobre el molde: es la pista más clara hasta ahora. Si te parece demasiado pronto, se suaviza.
+4. **Lo que dice Rescoldo** sobre el molde, tal cual.
+5. **La caída va sin música** y **el timbre del mostrador no suena** (es el chiste del capítulo 8). Los créditos llevan el tema en folk, como toda la serie.
