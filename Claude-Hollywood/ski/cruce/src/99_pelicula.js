@@ -27,6 +27,6 @@ const FILM = {
   audioInit: () => { if (typeof filmAudioInitSK === 'function') filmAudioInitSK(); else AU.vol = 3.8; }, beds: (t, n) => { if (typeof filmBedsSK === 'function') filmBedsSK(t, n); },
   fade: t => (t < 1.1 ? 1 / Math.min(1, t / 1.2 + .1) : 1) * (1 - sm((t - (SKFIN.END - 2.4)) / 2.4)),   // la intro arranca con un golpe: se compensa la rampa del máster en directo
   draw(t) { POS = {}; T_TP = t; if (window.__prueba) { window.__prueba(t); return; }   /* pruebas/prestamos.js: un dibujo de prueba en lugar de la película */
-    drawSeqSK(t); bocDraw(DLG, t, { anchor: d => POS[d.who] ?? 0 }); bocDraw(DLG2, t, { anchor: d => (POS[d.con] ?? 0) > H * .5 ? 0 : H });   /* DLG2: quien habla a la vez que otro, en el lado contrario */ for (const L of LABELS) labelDraw(L, t); if (typeof hudSK === 'function') hudSK(t); },
+    drawSeqSK(t); bocDraw(DLG, t, { anchor: d => POS[d.who] ?? 0 }); bocDraw(DLG2, t, { anchor: d => (POS[d.con] ?? 0) > H * .5 ? 0 : H }); if (typeof cuacCR === 'function') cuacCR(DLG, t);   /* el «Cuac» traducido de Grímr, bajo el bocadillo del pato (KC3) */   /* DLG2: quien habla a la vez que otro, en el lado contrario */ for (const L of LABELS) labelDraw(L, t); if (typeof hudSK === 'function') hudSK(t); },
 };
 bootFilm();
