@@ -1,6 +1,6 @@
 # Las desventuras de SKI · Capítulo 5 · «Los Huecos» (guion, borrador 1)
 
-Duración prevista: unos 12 minutos y medio (unos 8 de diálogo y 4 de acción, con el mismo cálculo que usa `dialogos.py`). Es el capítulo más hablado de la serie; si hay que bajar de 12, lo primero que se recorta es el recuento de la escena 2. Mismo formato que los capítulos 1 a 4 (ver `../BIBLIA.md`). Todos los personajes son monstruos menos SKI. Empieza con la cabecera de la serie («5 · Los Huecos»).
+Duración: **13:11** una vez pasado a tiempos en `dialogos.py`, que es lo que manda: ahí se recortaron algunas frases de este borrador (el pie en el recuento, «Qué previsora», «Va usted denegando el pasillo», «¿Antes que yo?», la glicerina, «Ya ha parado»…). Es el capítulo más hablado de la serie. Mismo formato que los capítulos 1 a 4 (ver `../BIBLIA.md`). Todos los personajes son monstruos menos SKI. Empieza con la cabecera de la serie («5 · Los Huecos»).
 
 **El mundo:** el almacén. Es el primer capítulo que no sale de él. Hasta ahora era un pasillo que se veía de pasada, entre un salto y otro; hoy se pisa, se recorre y tiene secciones: los frascos, las baldas vacías, las cajas con runas y, al fondo, la nave de los Huecos. Madera de pino, polvo, niebla al final de cada pasillo y ninguna ventana. No hay día ni noche: hay luz de almacén.
 
