@@ -297,13 +297,13 @@ function treBancoSK(t) { const S = SKTRE, T = treTSKT(), Q = TRE_BANCO_SK, tf = 
     br = { x: R.x, z: R.z, anim: R.mueve && R.u < 1 ? 'andar' : 'reposo', dir: -1, a: fuera('brusca') }; }
   const pat = treRutaSK(tf, [[S.banco + .3, Q.PAT0[0] + 200, Q.PAT0[1] + 8], [S.banco + 2.6, ...Q.PAT0], [T.patitos0, ...Q.PAT0], [T.patitos1, ...Q.PAT, 0, 'lin']]), patAnda = pat.mueve && pat.u < 1;
   /* --- LOS PLANOS --- */
-  const C = { llega: [1380, 590, 3.0, -80, 40, 0, -120], dos: [1300, 566, 4.0, -60, 40, 150, -110], skiA: [1340, 566, 6.5, -85, 0, 260, -126], ramB: [1265, 566, 8.5, -60, 20, 300, -55],
+  const C = { llega: [1380, 590, 3.0, -80, 40, 0, -120], dos: [1300, 566, 4.0, -60, 40, 150, -110], skiA: [1340, 566, 6.5, -85, 0, 260, -126], /* SKI ya de pie («Si no lo canjeo…»): el skiA cortaba la cabeza y el bocadillo tapaba la cara (integración) */ skiP: [1330, 566, 4.6, -122, 0, 220, -140], ramB: [1265, 566, 8.5, -60, 20, 300, -55],
     patitos: [1570, 645, 5.5, -55, 40, 300, -66], pliego: [1410, 578, 5.0, -80, 20, 240, -104], todos: [1360, 590, 3.0, -75, 40, 60, -115], grande: [1250, 610, 1.8, -115, 40, -260, -140],
     bus: [1150, 650, 2.6, -100, 40, -100, -130] };
   const K = [[T.C, 'llega', 1.03], [S.retiras - .1, 'dos', 1.02], [S.pension - .05, 'skiA', 1.04], [S.tengo - .05, 'ramB', 1.04], [S.tengo + 1.05, 'patitos', 1.03], [S.yaesta - .05, 'dos', 1.0],
     [S.caso - .05, 'ramB', 1.03], [S.cual - .05, 'skiA', 1.03], [S.tu - .05, 'ramB', 1.09], [S.senala - .05, 'dos', 1.02], [S.unvale - .05, 'skiA', 1.03], [S.leelo - .05, 'ramB', 1.03],
     [S.vuelta - .05, 'pliego', 1.03], [S.originalE - .2, 'pliego', 1.02], [S.queoriginal - .05, 'skiA', 1.02], [S.tu2 - .05, 'ramB', 1.1], [S.cae - .05, 'skiA', 1.14], [S.trampa + .9, 'skiA', 1.02],
-    [S.porque - .05, 'dos', 1.02], [S.tresveces - .05, 'todos', 1.03], [S.levanta - .05, 'llega', 1.0], [S.nosalto - .05, 'skiA', 1.03], [S.llueve - .05, 'ramB', 1.04], [S.ya - .05, 'grande', 1.03], [S.nopegado - .05, 'bus', 1.03],
+    [S.porque - .05, 'dos', 1.02], [S.tresveces - .05, 'todos', 1.03], [S.levanta - .05, 'llega', 1.0], [S.nosalto - .05, 'skiP', 1.03], [S.llueve - .05, 'ramB', 1.04], [S.ya - .05, 'grande', 1.03], [S.nopegado - .05, 'bus', 1.03],
     [S.cuenta - .05, 'grande', 1.04]];
   const P = trePlanoSK(t, K);
   camSet(treCamSK(t, P, C)); fill('#bcd');

@@ -314,4 +314,7 @@ function estTiemposSK() { const S = SKEST, T = EST_SK.T, P = EST_PZ_SK.T, r2 = x
     chofs: [S.chof1, S.chof2, S.chof3], flota: r2(T.surgeP), sale: r2(T.surgeS), desenvaina: r2(T.desenvaina), gira: [r2(T.gira[0]), r2(T.gira[1])], pato: r2(S.pato),
     cuac: r2(S.cuac + .05), orilla: [r2(T.sale[0] + .55), r2(T.sale[0] + 1.0), r2(T.sale[1] - .05), r2(T.bruSale[1] - .6), r2(T.bruSale[1] - .2)], nenufar: r2(S.nenufar + .55),
     pios: [S.pio, r2(S.orilla + 1.2), r2(S.saludan + .5)], plaza: S.plaza, saludan: S.saludan, tetera: r2((P.tetera[0] + P.tetera[1]) / 2),
-    torrija: r2(P.da[1]), come: [r2(P.come[0] + .29 * 1.6), r2(P.come[0] + .55 * 1.6)], clavel: r2(P.clavel + 3 * .14) } }; }
+    torrija: r2(P.da[1]), come: [r2(P.come[0] + .29 * 1.6), r2(P.come[0] + .55 * 1.6)], clavel: r2(P.clavel + 3 * .14),
+    /* los escobazos de Teo (integración): cada paso de la escoba por el centro (sin(t·7,5) = 0, como estEscobaSK) mientras barre: en el general y el
+       saludo (plaza … saludan − 0,1) y otra vez desde saludan + 1,3, ya fuera de cuadro, unos segundos */
+    barre: (() => { const o = [], w = Math.PI / 7.5; for (let k = Math.ceil((S.plaza + .3) / w); k * w < S.monstruos + 2.6; k++) { const t = k * w; if (t < S.saludan - .1 || t > S.saludan + 1.3) o.push(r2(t)); } return o; })() } }; }

@@ -269,6 +269,41 @@ function mcVasoCR(at, dur = 1, v = 1) { const d = sonBusSK('sfx'), D = Math.max(
   sonRuidoSK(at, D, { type: 'lowpass', f: 300, brown: true, vol: .03 * v, atk: .1, rel: .05, dest: d }); }
 function mcVasoParaCR(at, v = 1) { const d = sonBusSK('sfx'); noiseHit(at, .02, { type: 'bandpass', f: 1600, q: 2, vol: .1 * v, dest: d }); tone(2200, at, .4, .012 * v, 'sine', 2190, d, .002);
   for (let k = 0; k < 3; k++) tone(3000 + 1100 * hsh(k, 801), at + .04 + k * .05, .12, .008 * v, 'sine', null, d, .002); sonRuidoSK(at + .05, .9, { type: 'highpass', f: 5500, vol: .006 * v, vol2: .001 * v, atk: .05, rel: .6, dest: d }); }
+/* EL VASO QUE RODEA EL CLAVEL (SKDIE, integración): el mismo deslizar que mcVasoCR, pero siguiendo el carril de 58_diez.js (dieCarrilCR): frena solo
+   (p = 1 − (1 − u)^2,3), el roce baja con la velocidad, el cristal se tuerce arriba y abajo en los dos giros de la curva y el sonido va de Tequila (derecha) al pico */
+function mcVasoCurvaCR(at, dur = 1.2, v = 1) { const ac = AU.ac, d = sonBusSK('sfx'), D = Math.max(.4, dur), N = 64, s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner(), o = ac.createOscillator(), og = ac.createGain();
+  const F = new Float32Array(N), G = new Float32Array(N), P = new Float32Array(N), FO = new Float32Array(N), GO = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const u = i / (N - 1), p = 1 - Math.pow(1 - u, 2.3), vel = Math.pow(1 - u, 1.3), b = Math.sin(Math.PI * p), lat = 4 * b * (1 - b) * Math.cos(Math.PI * p), ent = Math.min(1, u / .06), sal = Math.min(1, (1 - u) / .04);
+    F[i] = 1250 + 950 * vel + 520 * lat * vel; G[i] = (.012 + .05 * vel) * ent * sal * v; P[i] = .45 - .6 * p; FO[i] = 1240 * (1 + .05 * lat); GO[i] = .005 * v * ent * sal * (.4 + .6 * vel); }
+  s.buffer = AU.white; s.loop = true; bp.type = 'bandpass'; bp.Q.value = 2.4; o.type = 'sine';
+  bp.frequency.setValueCurveAtTime(F, at, D); g.gain.setValueAtTime(0, Math.max(0, at - .01)); g.gain.setValueCurveAtTime(G, at, D); pan.pan.setValueCurveAtTime(P, at, D);
+  o.frequency.setValueCurveAtTime(FO, at, D); og.gain.setValueAtTime(0, Math.max(0, at - .01)); og.gain.setValueCurveAtTime(GO, at, D);
+  s.connect(bp); bp.connect(g); g.connect(pan); o.connect(og); og.connect(pan); pan.connect(d); s.start(at, hsh(at, 7) * 2); o.start(at); s.stop(at + D + .05); o.stop(at + D + .05);
+  sonRuidoSK(at, D, { type: 'lowpass', f: 300, brown: true, vol: .03 * v, vol2: .008 * v, atk: .1, rel: .05, dest: d }); }
+/* LA PUERTA DEL BAR SE ABRE DE UNA PATADA (SKTRE, integración): tras el portazo, la calle que entra con la luz: el aire, el rumor de la plaza y un brillo
+   alto, como de luz que se cuela; se apaga en dos segundos */
+function mcLuzPuertaCR(at, v = 1) { const d = sonBusSK('sfx'); whoosh(at + .02, .35, .5 * v, 300, 1800);
+  sonRuidoSK(at + .05, 2.4, { type: 'bandpass', f: 700, q: 1.1, vol: .03 * v, vol2: .006 * v, atk: .12, rel: 1.4, dest: d });
+  [84, 88, 91, 96].forEach((n, i) => tone(NT(n), at + .08 + i * .05, 1.9, .0035 * v, 'sine', NT(n) * 1.004, d, .12)); }
+/* EL IRIS DE ESPÍA que se cierra antes del platillo (SKTRE, integración): un siseo que sube y se estrecha hasta el clic del cierre, justo en el golpe */
+function mcIrisCR(at, dur = .55, v = 1) { const d = sonBusSK('sfx'), D = Math.max(.2, dur);
+  sonRuidoSK(at, D, { type: 'bandpass', f: 7200, f2: 2400, q: 1.3, vol: .012 * v, vol2: .05 * v, atk: .08, rel: .03, dest: d });
+  tone(5200, at, D, .002 * v, 'sine', 1900, d, D * .8); noiseHit(at + D - .02, .03, { type: 'bandpass', f: 3200, q: 3, vol: .06 * v, dest: d }); tone(2600, at + D - .02, .06, .012 * v, 'triangle', 2100, d, .001); }
+/* EL SIETE EN LA PARADA DEL BANCO (SKTRE, integración): llega (el motor que baja, el chirrido del freno y el freno de aire), el «pfff» de la puerta
+   al abrirse y al cerrarse, el ralentí (bajísimo: no rompe el silencio de antes del platillo 3) y el arranque */
+function mcBusLlegaCR(at, dur = 3, v = 1) { const ac = AU.ac, d = sonBusSK('sfx'), lp = ac.createBiquadFilter(), g = ac.createGain(), o = ac.createOscillator(), o2 = ac.createOscillator(), D = Math.max(1, dur), fin = at + D + .4;
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(380, at); lp.frequency.linearRampToValueAtTime(200, at + D); o.type = 'sawtooth'; o.frequency.setValueAtTime(58, at); o.frequency.linearRampToValueAtTime(34, at + D); o2.type = 'square'; o2.frequency.setValueAtTime(29, at); o2.frequency.linearRampToValueAtTime(17, at + D);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.055 * v, at + .6); g.gain.linearRampToValueAtTime(.03 * v, at + D); g.gain.linearRampToValueAtTime(0, fin); o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(d); o.start(at); o2.start(at); o.stop(fin); o2.stop(fin);
+  tone(1650, at + D - .9, .55, .008 * v, 'sawtooth', 1480, d, .12); noiseHit(at + D - .4, .45, { type: 'highpass', f: 2600, f2: 1800, vol: .03 * v, atk: .02, dest: d }); thump(at + D - .1, .2 * v, 120); }
+function mcPfffCR(at, v = 1, abre = true) { const d = sonBusSK('sfx'); noiseHit(at, .6, { type: 'highpass', f: 2800, f2: 1700, vol: .075 * v, atk: .015, dest: d });
+  noiseHit(at + .18, .32, { type: 'bandpass', f: abre ? 900 : 1500, f2: abre ? 1500 : 900, q: 1, vol: .05 * v, atk: .05, dest: d }); thump(at + (abre ? .5 : .45), (abre ? .2 : .32) * v, abre ? 140 : 110); if (!abre) noiseHit(at + .45, .03, { type: 'bandpass', f: 1200, q: 2, vol: .06 * v, dest: d }); }
+function mcRalentiCR(at, dur = 4, v = 1) { const ac = AU.ac, d = sonBusSK('sfx'), lp = ac.createBiquadFilter(), g = ac.createGain(), o = ac.createOscillator(), D = Math.max(.6, dur);
+  lp.type = 'lowpass'; lp.frequency.value = 170; o.type = 'sawtooth'; o.frequency.value = 31; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.016 * v, at + .3); g.gain.setValueAtTime(.016 * v, at + D - .4); g.gain.linearRampToValueAtTime(0, at + D);
+  o.connect(lp); lp.connect(g); g.connect(d); o.start(at); o.stop(at + D + .05); }
+function mcArrancaCR(at, dur = 3, v = 1) { const ac = AU.ac, d = sonBusSK('sfx'), lp = ac.createBiquadFilter(), g = ac.createGain(), o = ac.createOscillator(), o2 = ac.createOscillator(), D = Math.max(1, dur);
+  thump(at, .35 * v, 90); lp.type = 'lowpass'; lp.frequency.setValueAtTime(220, at); lp.frequency.linearRampToValueAtTime(650, at + D * .55); lp.frequency.linearRampToValueAtTime(300, at + D);
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(30, at); o.frequency.exponentialRampToValueAtTime(74, at + D * .55); o.frequency.linearRampToValueAtTime(52, at + D); o2.type = 'square'; o2.frequency.setValueAtTime(15, at); o2.frequency.exponentialRampToValueAtTime(37, at + D * .55);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.06 * v, at + D * .4); g.gain.linearRampToValueAtTime(0, at + D); o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(d); o.start(at); o2.start(at); o.stop(at + D + .05); o2.stop(at + D + .05); }
 /* ¡TOC!: el ala de Ramiro (seco, de madera) */
 function mcTocCR(at, v = 1) { const d = sonBusSK('sfxSala'); whoosh(at - .14, .14, .4 * v, 900, 3000); noiseHit(at, .03, { type: 'bandpass', f: 1500, q: 2, vol: .26 * v, dest: d }); tone(520, at, .1, .14 * v, 'triangle', 380, d, .001); tone(1040, at, .05, .03 * v, 'sine', null, d, .001); thump(at, .3 * v, 140); }
 /* el cuerpo al suelo (y, si lleva vaso, el vaso no suena: no se derrama ni una gota) */
@@ -405,7 +440,7 @@ function mcTiemposCR(soloMarcas) { const E = SKEST, N = SKNOV, T = SKTRE, O = SK
   X.SKEST = { chofs: li(dE, 'chofs', [E.chof1, E.chof2, E.chof3]), flota: nu(dE, 'flota', E.flota), sale: nu(dE, 'sale', E.sale), desenvaina: nu(dE, 'desenvaina', E.gira - .45), gira: par(dE, 'gira', [E.gira, E.gira + 1.8]),
     pato: nu(dE, 'pato', E.pato), banda: ba(dE, 'banda', E.esunpato, E.plaza, 2.35), cuac: nu(dE, 'cuac', NaN), orilla: li(dE, 'orilla', [E.orilla, E.orilla + .45, E.orilla + .9, E.orilla + 1.35]), nenufar: nu(dE, 'nenufar', E.nenufar),
     pios: li(dE, 'pios', [E.orilla + .6, E.orilla + 2.2, E.debe + .3]), plaza: nu(dE, 'plaza', E.plaza), saludan: nu(dE, 'saludan', E.saludan), tetera: nu(dE, 'tetera', E.saludan + 2.4), destiempo: ba(dE, 'destiempo', E.plaza, E.END, 2.2),
-    torrija: nu(dE, 'torrija', E.torrija + .3), come: li(dE, 'come', [E.come, E.come + .5]), clavel: nu(dE, 'clavel', E.clavel) };
+    torrija: nu(dE, 'torrija', E.torrija + .3), come: li(dE, 'come', [E.come, E.come + .5]), clavel: nu(dE, 'clavel', E.clavel), barre: li(dE, 'barre', [0, 1, 2, 3].map(k => E.plaza + 1 + k * 6.5)) };
   X.SKNOV = { tele: nu(dN, 'tele', N.tele), dingdong: nu(dN, 'dingdong', un(uN.dingdong, N.dingdong)),
     paneles: li(dN, 'paneles', ['espada', 'nomina', 'busca', 'tarea', 'planta', 'llueve'].map(k => uN[k]).filter(num)), hiloTele: par(dN, 'hiloTele', [N.dingdong + 1.3, N.llueveE]), destiempo: ba(dN, 'destiempo', N.llueveE, N.siete, 2.15),
     siete: par(dN, 'siete', [N.siete, N.rejilla]), cien: nu(dN, 'cien', N.cien), dingdong2: nu(dN, 'dingdong2', N.visita - 1.3), hilo: par(dN, 'hilo', [N.cien + 1.4, N.ding1]), hilo2: par(dN, 'hilo2', [N.vuelve + .5, N.END]),
@@ -415,7 +450,8 @@ function mcTiemposCR(soloMarcas) { const E = SKEST, N = SKNOV, T = SKTRE, O = SK
     toc: nu(dT, 'toc', T.toc), suelo: nu(dT, 'suelo', T.suelo), vuelta1: ba(dT, 'vuelta1', T.suelo + .8, T.platillo1, 2.6), platillos: li(dT, 'platillos', [T.platillo1, T.platillo2, T.platillo3]),
     plaza: ba(dT, 'plaza', T.acecha, T.patada, 2.2), tajo: par(dT, 'tajo', [T.tajo, T.rodea + .6]), patada: nu(dT, 'patada', T.patada), vuela: par(dT, 'vuela', [T.vuela, T.chof]), chof: nu(dT, 'chof', T.chof),
     banco: ba(dT, 'banco', T.banco, T.cae, 2.5), sienta: nu(dT, 'sienta', T.banco + .4), vuelta: nu(dT, 'vuelta', T.vuelta), cae: nu(dT, 'cae', T.cae), levanta: nu(dT, 'levanta', T.levanta),
-    banco2: ba(dT, 'banco2', T.levanta + .3, T.tres, 2.6), llueve: nu(dT, 'llueve', T.llueve), cala: nu(dT, 'cala', T.cala), tres: nu(dT, 'tres', T.tres) };
+    banco2: ba(dT, 'banco2', T.levanta + .3, T.tres, 2.6), llueve: nu(dT, 'llueve', T.llueve), cala: nu(dT, 'cala', T.cala), tres: nu(dT, 'tres', T.tres),
+    bus: par(dT, 'bus', [T.levanta + 1.6, T.llueve - .2]), abre: nu(dT, 'abre', T.llueve + .1), cierra: nu(dT, 'cierra', T.platillo3 - .55), arranca: nu(dT, 'arranca', T.platillo3 - .1) };
   const chA = O.chuc, fin1 = O.silencio, ch2 = O.solucion + 1, ch3 = O.espaldas;
   X.SKORI = { pone: nu(dO, 'pone', O.pone), barra: par(dO, 'barra', [O.barra, O.chuc]), chucs: li(dO, 'chucs', [...(() => { const o = []; for (let t = chA; t < fin1 - .2; t += 1.1) o.push(t); for (let t = ch2; t < ch3 - .2; t += .9) o.push(t); return o; })()]),
     bandejas: li(dO, 'bandejas', [O.copia1, O.copia2, O.copia3]), coja: nu(dO, 'coja', O.coja), vamp: ba(dO, 'vamp', O.copia1, O.silencio, 2.2), giran: nu(dO, 'giran', O.giran), oscuro: ba(dO, 'oscuro', O.giran, O.espaldas, 2.25),
@@ -453,7 +489,7 @@ function mcEstCR(E, at) { const X = SON_SK.SKEST, S = SKEST;
   at(X.nenufar, a => mcNenufarCR(a, 1));
   /* la plaza: el tema de SKI tocado por la banda de Ramiro, a destiempo; los vecinos, la escoba, la tetera; la torrija y el clavel */
   const D = X.destiempo; mcBandaCR(E, { bars: D, ver: 'destiempo', partes: ['A', 'B'], nivel: mcNivelCR(D, .35), mel: mcLibreCR(D, .35), v: .85 });
-  at(X.saludan, a => mcSaludanCR(a, 1)); at(X.tetera, a => mcTeteraCR(a, 1)); for (let k = 0; k < 4; k++) at(X.plaza + 1 + k * 6.5, a => mcBarreCR(a, .8, k));
+  at(X.saludan, a => mcSaludanCR(a, 1)); at(X.tetera, a => mcTeteraCR(a, 1)); X.barre.forEach((t, k) => { const lejos = t > X.saludan ? Math.max(.25, 1 - (t - X.saludan - 1.3) / 3.5) : 1; at(t, a => mcBarreCR(a, (k % 2 ? .45 : .65) * lejos, k)); });
   at(X.torrija, a => mcTorrijaCR(a, 1, false)); X.come.forEach((t, i) => at(t, a => mcTorrijaCR(a, 1 - i * .2, true))); at(X.clavel, a => mcClavelCR(a, 1)); }
 /* 2 · EL ANUNCIO: la tele, el ding-dong, el hilo gris por la tele, el siete, Rejilla, la planta cien, la lengua y el atasco */
 function mcNovCR(E, at) { const X = SON_SK.SKNOV, S = SKNOV;
@@ -472,21 +508,25 @@ function mcTreCR(E, at) { const X = SON_SK.SKTRE, S = SKTRE, [p1, p2, p3] = X.pl
   /* 1 · el bar: el tema de Ramiro como blues lento, piano y saxo; bajo Tequila, el acorde del narrador; la banda se calla con el vaso */
   const B1 = X.bar; mcBandaCR(E, { bars: B1, ver: 'espias', tim: 'bar', nivel: b => mcHablanCR(B1[b], B1[b + 1], d => d.who === 'tequila') > .3 ? 1 : 2, mel: mcLibreCR(B1, .3), v: .9 });
   for (const d of DLG) if (d.who === 'tequila' && d.t >= S.A && d.t < S.vaso) { const du = d.tw ?? d.txt.length / 15; at(d.t - .1, a => mcNarraCR(a, du + .6, 'm', .8)); }
-  at(X.puerta, a => mcPuertaCR(a, 1)); at(X.carga[0], a => mcCargaCR(a, X.carga[1] - X.carga[0], 1));
+  at(X.puerta, a => { mcPuertaCR(a, 1); mcLuzPuertaCR(a + .12, 1); }); at(X.carga[0], a => mcCargaCR(a, X.carga[1] - X.carga[0], 1));
   at(X.vaso[0], a => mcVasoCR(a, X.vaso[1] - X.vaso[0], 1)); at(X.vaso[1], a => mcVasoParaCR(a, 1)); at(X.toc, a => mcTocCR(a, 1)); at(X.suelo, a => { mcCuerpoCR(a, 1); mcVasoParaCR(a + .05, .35); });
   const B1b = X.vuelta1; mcBandaCR(E, { bars: B1b, ver: 'espias', tim: 'bar', nivel: () => 1, k0: 2, v: .85, hasta: p1 - .95 });
-  at(p1 - .95, mus(a => sonRedobleSK(a, .9, .2, .9))); at(p1, a => mcPlatilloCR(a, 1));
+  at(p1 - .95, mus(a => sonRedobleSK(a, .9, .2, .9))); at(p1 - .55, a => mcIrisCR(a, .55, 1)); at(p1, a => mcPlatilloCR(a, 1));
   /* 2 · la plaza: la banda entera, con el tema de SKI tropezando por debajo; el tajo que rodea, la patada, la fuente */
   const B2 = X.plaza; mcBandaCR(E, { bars: B2, ver: 'espias', tim: 'banda', ski: true, nivel: mcNivelCR(B2, .3), v: .9 });
   at(X.tajo[0], a => mcTajoCR(a, X.tajo[1] - X.tajo[0], 1)); at(X.patada, a => mcPatadaCR(a, 1)); at(X.vuela[0], a => mcVuelaCR(a, X.vuela[1] - X.vuela[0], 1)); at(X.chof, a => mcChofCR(a, 1.1, 'fuente', 7));
   at(X.patada, mus(a => sonMetalesSK([52, 59, 63, 66], a, .25, 1, { mute: true, sfz: true })));
-  at(p2 - .95, mus(a => sonRedobleSK(a, .9, .2, .9))); at(p2, a => mcPlatilloCR(a, 1));
+  at(p2 - .95, mus(a => sonRedobleSK(a, .9, .2, .9))); at(p2 - .55, a => mcIrisCR(a, .55, 1)); at(p2, a => mcPlatilloCR(a, 1));
   /* 3 · el banco: contrabajo, escobillas y vibráfono; se calla en «Es una trampa», vuelve al levantarse; la lluvia; y el platillo sin redoble */
   const B3 = X.banco; mcBandaCR(E, { bars: B3, ver: 'espias', tim: 'vibes', nivel: mcNivelCR(B3, .3), v: .85, hasta: X.cae });
   at(X.sienta, a => mcBancoCR(a, 1)); at(X.vuelta, a => paperFlip(a, .8)); at(X.cae, mus(a => mcEspiasCR(a, .75, 2)));
   at(X.levanta, a => { mcChorreaCR(a, 1, .9, 11); creak(a, .4); });
   const B4 = X.banco2; mcBandaCR(E, { bars: B4, ver: 'espias', tim: 'vibes', nivel: () => 1, k0: 1, v: .8, hasta: X.tres - .05 });
   at(X.cala, a => { cloth(a, .4, .5); MC_RIFF_CR.slice(0, 5).forEach(([s, n, d]) => sonConBusSK('mus', () => mcTrompetaCR(n, a + s * .2, d * .2, .8))); });
+  /* el siete: llega por detrás durante «Si no lo canjeo…», abre, espera al ralentí (bajísimo, dentro del silencio), cierra tras «Cuenta.» y arranca con el platillo */
+  /* el freno de aire y el pfff de la puerta se apartan del «Llueve.» de Ramiro (311,85–312,2), que es corto y caía debajo: 7,5 dB de voz */
+  at(X.bus[0], a => mcBusLlegaCR(a, X.bus[1] - X.bus[0], .9)); at(X.abre + .3, a => mcPfffCR(a, .85, true)); at(X.abre + .6, a => mcRalentiCR(a, Math.max(.6, X.arranca - X.abre - .6), .8));
+  at(X.cierra, a => mcPfffCR(a, .9, false)); at(X.arranca, a => mcArrancaCR(a, 3, 1));
   at(p3, a => mcPlatilloCR(a, 1)); }
 /* 4 · EL ORIGINAL: el escáner, las copias, el silencio, la pelea con los dos temas a la vez, la mano en el cristal y la máquina que se ahoga */
 function mcOriCR(E, at) { const X = SON_SK.SKORI, mus = f => a => sonConBusSK('mus', () => f(a));
@@ -527,7 +567,7 @@ function mcRetCR(E, at) { const X = SON_SK.SKRET, mus = f => a => sonConBusSK('m
 function mcDieCR(E, at) { const X = SON_SK.SKDIE, S = SKDIE;
   const B = X.blues; mcBandaCR(E, { bars: B, ver: 'blues', de: 0, nivel: b => mcHablanCR(B[b], B[b + 1], d => d.who === 'tequila') > .35 ? 1 : 2, mel: mcLibreCR(B, .3), piano: b => b % 2 === 1, v: .9 });
   for (const d of DLG) if (d.who === 'tequila' && d.t >= S.A && d.t < S.desliza) { const du = d.tw ?? d.txt.length / 15, ix = Math.floor((d.t - B[0]) / (B[1] - B[0])) % 12; at(d.t - .1, a => mcNarraCR(a, du + .6, MC_BLUES_CR.acordes[Math.max(0, ix)], .8)); }
-  at(X.desliza[0], a => mcVasoCR(a, X.desliza[1] - X.desliza[0], 1)); at(X.desliza[1], a => { mcVasoParaCR(a, 1); sonConBusSK('mus', () => sonMetalesSK([55, 58, 62, 65], a, .25, .8, { mute: true, sfz: true })); });
+  at(X.desliza[0], a => mcVasoCurvaCR(a, X.desliza[1] - X.desliza[0], 1)); at(X.desliza[1], a => { mcVasoParaCR(a, 1); sonConBusSK('mus', () => sonMetalesSK([55, 58, 62, 65], a, .25, .8, { mute: true, sfz: true })); });
   at(X.sonrie, a => mcFinalBarCR(a, .9, 72, 2));
   mcHiloCR(E, X.hilo[0], X.hilo[1], { bocina: 'pared', v: .4, c: 2.4 });
   at(X.ficha - .22, a => mcFicharCR(a, 1)); at(X.cafe[0], a => mcCafeCR(a, X.cafe[1] - X.cafe[0], 1));
