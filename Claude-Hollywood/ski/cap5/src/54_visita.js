@@ -118,8 +118,8 @@ function visEstVisSK(t) { const S = SKVIS, N = VIS_N_SK, st = { mesa: {}, pelusa
   return st; }
 let VIS_VIS_K_SK = null;
 function visVisPlanosSK() { const S = SKVIS; return VIS_VIS_K_SK || (VIS_VIS_K_SK = [[S.A, 'entra', 1.04], [S.chistera, 'rec', 1.03], [S.entrado, 'ski', 1.03], [S.puerta, 'rec', 1.02], [S.puerta + 1.2, 'puerta', 1.06],
-  [S.haypuerta, 'skiArriba', 1.02], [S.frio3, 'skiC', 1.04], [S.dentro, 'dentro', 1.08], [S.inclina, 'dos', 1.04], [S.FRIO, 'FRIO', 1.12], [S.silencio, 'esconden', 1.03], [S.silencio + 1.3, 'taza', 1.05],
-  [S.nolosabe, 'recC', 1.04], [S.quenose, 'ski', 1.03], [S.torpeza, 'recC', 1.03], [S.frio4, 'frio4', 1.02], [S.cabeza, 'skiGrita', 1.04], [S.compartida, 'skiC', 1.05], [S.sirve, 'sirve', 1.03],
+  [S.haypuerta - .13, 'skiArriba', 1.02], [S.frio3, 'skiC', 1.04], [S.dentro, 'dentro', 1.08], [S.inclina, 'dos', 1.04], [S.FRIO, 'FRIO', 1.12], [S.silencio, 'esconden', 1.03], [S.silencio + 1.3, 'taza', 1.05],
+  [S.nolosabe - .14, 'recC', 1.04], [S.quenose, 'ski', 1.03], [S.torpeza, 'recC', 1.03], [S.frio4, 'frio4', 1.02], [S.cabeza, 'skiGrita', 1.04], [S.compartida, 'skiC', 1.05], [S.sirve, 'sirve', 1.03],
   [S.inversion, 'ski', 1.03], [S.mozo, 'rec', 1.02], [S.mozo + 2.9, 'balda', 1.03], [S.costados - .3, 'costados', 1.03], [S.bultos, 'ski', 1.03], [S.rigidos, 'recC', 1.03], [S.clientes, 'tres', 1.02],
   [S.lengua, 'contrato', 1.03], [S.porte + 1.6, 'insContrato', 1], [S.firma, 'firma', 1.04], [S.firma + 1.1, 'insFirma', 1], [S.noleido, 'pliC', 1.05], [S.cumplo, 'tres', 1.02]]); }
 const VIS_VIS_CAM_SK = {
@@ -139,7 +139,7 @@ const VIS_VIS_CAM_SK = {
   tres: [410, 1000, 2.2, -110, 20, 350, -110],
   contrato: [350, 990, 3.2, -85, 0, 470, -95], firma: [335, 990, 3.6, -85, 0, 520, -95], insContrato: [350, 990, 3.2, -85, 0, 470, -95], insFirma: [335, 990, 3.6, -85, 0, 520, -95],
   pliC: [380, 950, 4.6, -45, 40, 640, -55] };
-const VIS_VIS_POS_SK = { entra: .3, rec: .3, recC: .3, ski: .3, skiC: .3, skiGrita: .3, skiArriba: .7, puerta: .3, dentro: .3, dos: .3, FRIO: .3, esconden: .3, taza: .7, frio4: .7, sirve: .3, balda: .3, costados: .3, tres: .3, contrato: .3, firma: .3, insContrato: .3, insFirma: .3, pliC: .3 };
+const VIS_VIS_POS_SK = { entra: .3, rec: .3, recC: .3, ski: .3, skiC: .3, skiGrita: .3, skiArriba: .7, puerta: .3, dentro: .3, dos: .3, FRIO: .3, esconden: .3, taza: .7, frio4: .3, sirve: .3, balda: .3, costados: .3, tres: .3, contrato: .3, firma: .3, insContrato: .3, insFirma: .3, pliC: .3 };
 function sceneVisitaSK(t) { const S = SKVIS, P = visPlanoSK(t, visVisPlanosSK()), n = P.n, st = visEstVisSK(t), ru = runasFrioSK(t);
   const cam = visCamSK(t, P, VIS_VIS_CAM_SK, { tiembla: n === 'FRIO' ? 6 * Math.exp(-(t - S.FRIO) * 2.2) : 0 });
   const pl = st.pliego; if (pl.lenguaSK) st.pliego = null;
@@ -149,6 +149,8 @@ function sceneVisitaSK(t) { const S = SKVIS, P = visPlanoSK(t, visVisPlanosSK())
   });
   const pos = VIS_VIS_POS_SK[n] ?? .3; POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * pos;
   if (n === 'frio4') { POS.grimr = H * .7; }
+  /* integración: en skiArriba solo SKI va arriba (la salida de la Recolectora y la entrada del «Hace frío» de Grímr siguen abajo, como en los planos de al lado) */
+  if (n === 'skiArriba') POS.grimr = POS.recolectora = POS.pliego = H * .3;
   /* el golpe de luz de las runas en la sala (FRIO: enorme) */
   if (ru > .02 && R.ski) visFrioLuzSK(t, ru, R.ski.cara);
   if (n === 'FRIO') visFrioLuzSK(t, 1.2 * Math.exp(-Math.max(0, t - S.FRIO - .8) * 1.4) * visTSK(t, S.FRIO, S.FRIO + .1), null);
@@ -213,7 +215,7 @@ const VIS_BUL_CAM_SK = {
   limpia: [-905, 1600, 3.2, -225, 0, 1020, -220], limpia2: [-905, 1600, 3.8, -235, -20, 1060, -230],
   abajo: (t, P) => [lerp(-520, -600, sm(P.u)), 520, 1.75, -80, -30, -420, -470],
   skiMira: [-950, 1595, 3.3, -230, -10, 1000, -232] };
-const VIS_BUL_POS_SK = { abajo: .7, para: .3, paraB: .3 };
+const VIS_BUL_POS_SK = { abajo: .3, para: .3, paraB: .3 };
 function sceneBultosSK(t) { const B = SKBUL, P = visPlanoSK(t, visBulPlanosSK()), n = P.n, st = visEstBulSK(t);
   const vB = n === 'abajo', solo = ['nido', 'manos', 'manos2', 'skuggi'].includes(n);
   if (!solo) { const cam = visCamSK(t, P, VIS_BUL_CAM_SK);

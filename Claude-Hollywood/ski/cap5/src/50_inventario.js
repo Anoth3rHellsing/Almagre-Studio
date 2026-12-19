@@ -166,8 +166,8 @@ function invVaciasSK(t) { const S = SKINV, V = INV_VA_SK, s = invVaSkiSK(t), b =
       if (n !== 'mask' && n !== 'ski' && n !== 'etiq') invMonSK(put_, t, 'pliego', V.pliego[0], V.pliego[1], D, { anim: invHablaSK('pliego', t) ? 'hablar' : 'reposo', dir: -1 });
       /* la etiqueta en blanco, de la balda a la boca de Brusca (y masticada) */
       if (t >= V.arranca && t < V.arranca + .5 && typeof hueUtilSK === 'function') { const u = invTSK(t, V.arranca, V.arranca + .35); hueUtilSK(put_, t, 'blanca', lerp(-480, b.x + 75, u), lerp(100, 112, u), lerp(731, 711, u), { rot: u * .6, sombra: false }); }
-      /* la nube de polvo del dominó, que llega hasta ellos */
-      if (t >= V.polvo && typeof almPolvoSK === 'function') { almPolvoSK(put_, t, -60, 780, { t0: V.polvo, r: 230, n: 12, dur: 4.2, largo: 360, a: .42, sem: 7 }); almPolvoSK(put_, t, -20, 1300, { t0: V.polvo - 1.2, r: 300, n: 10, dur: 4.6, a: .35, sem: 8 }); }
+      /* la nube de polvo del dominó, que llega hasta ellos (integración: la mitad de bocanadas y más densas; cada una es un drawImage grande y doce + diez costaban ~20 ms por cuadro sin GPU) */
+      if (t >= V.polvo && typeof almPolvoSK === 'function') { almPolvoSK(put_, t, -60, 780, { t0: V.polvo, r: 230, n: 6, dur: 4.2, largo: 360, a: .6, sem: 7 }); almPolvoSK(put_, t, -20, 1300, { t0: V.polvo - 1.2, r: 300, n: 5, dur: 4.6, a: .5, sem: 8 }); }
     } });
   if (n === 'apoyo' || n === 'domino') invOnoSK('CLAC.', t, S.clac, 40, 210, 900, { k: 1.4, max: 1.6, dur: .9, rot: -.06 });
   if (n === 'fin') invOnoSK('clac...', t, S.lejos + .5, 120, 80, 2300, { k: .5, max: .55, dur: 1.2, rot: .03, a: .7 });
@@ -214,7 +214,7 @@ function invPaInsertoSueloSK(t) { const e = H / 720;
   const k = ctx.createRadialGradient(W * .5, H * .58, 0, W * .5, H * .58, H * .6); k.addColorStop(0, 'rgba(120,96,220,.22)'); k.addColorStop(1, 'rgba(120,96,220,0)'); ctx.fillStyle = k; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
   if (typeof suelaSK === 'function') suelaSK(null, t, { pantalla: [W * .5, H * .6, H * .9], rot: -1.36 + Math.sin(t * .9) * .012, relieve: 1 });
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const v = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .95); v.addColorStop(0, 'rgba(10,10,16,0)'); v.addColorStop(1, 'rgba(10,10,16,.6)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
-  POS.ski = POS.grimr = H * .8; POS.pliego = H * .2; }
+  POS.ski = POS.grimr = H * .8; POS.pliego = H * .8; }   /* Pliego, arriba como en los planos de antes y de después del inserto */
 function scenePartidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKPAR, Q = INV_PA_SK, [xs, zs] = Q.ski, [xp, zp] = Q.pliego, [xb, zb] = Q.brusca, A = Q.anda, [, p1, p2] = Q.pie;
   if (t >= p1 && t < p2) { invPaInsertoSueloSK(t); return; }
   const C = {
@@ -253,6 +253,7 @@ function scenePartidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKPAR, Q = IN
     } });
   if (n === 'pli') POS.ski = POS.grimr = H * .78;
   if (n === 'grim' || n === 'grimA' || n === 'dedos') POS.pliego = H * .2;
+  if (n === 'grim' && t < S.alto) POS.grimr = H * .3;   /* integración: «Pierna izquierda…» e «Índice derecho…» siguen en el plano de la lengua: su caja va abajo desde el principio */
   if (n === 'rastro') POS.ski = POS.grimr = H * .22;
 }
 
