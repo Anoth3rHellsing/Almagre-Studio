@@ -215,7 +215,7 @@ Desenvaina a Ganga. Por una vez, la curva sirve: desde lejos, engancha la anilla
 
 Un ojo negro, del tamaño de SKI, se abre.
 
-Persecución por dentro del tabique: SKI arrastrando una llave tan grande como él, Brusca delante, Pliego detrás soltando botones por la tapa, y el Ratón llenando el hueco entero, con los bigotes rozando los dos lados. SKI tropieza. El Ratón muerde. SKI pone el brazo derecho.
+Persecución por dentro del tabique: SKI arrastrando una llave tan grande como él, Brusca delante, Pliego detrás soltando botones por la tapa, y el Ratón llenando el hueco entero, con los bigotes rozando los dos lados. Pliego, que va el último y pesa el doble con tanto botón, se queda atrás. El Ratón abre la boca encima de él. SKI vuelve y mete el brazo derecho.
 
 **Crac.**
 
@@ -319,7 +319,7 @@ Piedra tallada: **ÉTER: 13 %** · **Se anota.**
 - **El combate:** contra el Ratón no gana peleando. Usa la curva de Ganga para robar desde lejos (la espada mala ya es una herramienta), y lo salva lo que más le asusta: está tan lleno de éter que ya no se le puede comer.
 - **El oficio:** descubre que «si cobro, cumplo» también funciona en contra: con dos clientes enemigos, cumplir con los dos es más difícil que traicionar a uno. Lo resuelve, y se queda sin la paga a medio contar.
 - **El carácter:** viene de los Huecos y se encuentra con gente hueca a la que no le importa. La Marquesa le hace las dos preguntas que no sabe contestar: quién le arregló, y de qué está lleno.
-- **El parche nuevo:** el antebrazo derecho. Con la mano y el hombro, el brazo derecho ya es casi todo de éter.
+- **El parche nuevo:** el antebrazo derecho, por Pliego. Con la mano y el hombro, el brazo derecho ya es casi todo de éter.
 - **Las pistas del hilo largo:**
   - «a mí me arregló alguien que me quería»: es la primera vez que alguien le pregunta a SKI por las intenciones de Grímr;
   - «llena de algo que no he elegido»;

@@ -1,6 +1,6 @@
 # Las desventuras de SKI · Especial · «El hombre de la espada barata» (guion, borrador 1)
 
-**El cruce con Ramiro Lagos.** Fuera de canon de las dos series, hecho por las risas. Unos 7 minutos y medio. Formato de SKI (cabecera, bocadillos, tarjeta final), rodado en los mapas de Almagre y de Rejilla.
+**El cruce con Ramiro Lagos.** Fuera de canon de las dos series, hecho por las risas. Unos 9 minutos (casi 6 de diálogo). Formato de SKI (cabecera, bocadillos, tarjeta final), rodado en los mapas de Almagre y de Rejilla.
 
 **Dónde cae en cada serie:**
 - En la de SKI, entre los capítulos 5 y 6: lleva a Ganga y los parches hasta el hombro derecho. Lo que pasa aquí no se anota: el contador no se mueve.
