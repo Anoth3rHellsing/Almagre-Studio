@@ -139,6 +139,12 @@ function relRutasRelSK() { const L = SKREL, Q = REL_SK, P = Q.pared;
     pliego: [[L.A + .6, ...Q.agujero], [L.ejercitos + .6, -1200, 1520], [L.ven + .2, ...Q.pliego], [L.vuelta1, ...Q.pliego], [L.papel + .8, ...P.pliego], [L.gira + .4, ...P.pliego], [L.END - 2.6, ...Q.monton.pliego]],
     brusca: [[L.A + 1.0, ...Q.agujero], [L.ejercitos + 1.0, -1250, 1550], [L.ven + .6, ...Q.brusca], [L.vuelta1, ...Q.brusca], [L.papel - 1.2, ...P.brusca], [L.gira + .9, ...P.brusca], [L.END - 2.2, ...Q.monton.brusca]] }); }
 const REL_X_SK = {};
+/* EL COSTE DEL DISCO QUE GIRA (integración): las seis columnas de luz dorada que suben del mecanismo (tabGloSK de E4, aditivas, de 360 cm) llenan
+   la pantalla en los planos cortos y cuestan ~10 ms por cuadro sin leerse: lavan de oro a los que bailan. Mientras se pinta el rellano se apagan las
+   que quedan cerca de la cámara (fundido de 500 a 1200 cm); en los generales siguen ahí. (El arreglo de fondo sería en 29_tabique.js.) */
+const relGloOrigSK = typeof tabGloSK === 'function' ? tabGloSK : null;
+function relGloLejosSK(x, y, z, r, col, a, ky) { const k = a * clamp((z - CAM.z - 500) / 700); if (k >= .035) relGloOrigSK(x, y, z, r, col, k, ky); }
+function relConGloSK(f) { if (!relGloOrigSK) return f(); tabGloSK = relGloLejosSK; try { return f(); } finally { tabGloSK = relGloOrigSK; } }
 function relEstSkiRelSK(t) { const L = SKREL, Q = REL_SK, Rt = relRutasRelSK(); let [x, z, mov, hacia] = relRutaSK(t, Rt.ski); const s = { x, z, dir: 1, anim: 'reposo' }; let llave = 'suelo';
   if (t < L.ven - .6) { s.anim = 'arrastra'; llave = 'mano'; }
   else if (t < L.mira) { s.dir = 1; if (relEnSK(t, L.lomiran, L.lomiran + 1.2)) s.expr = 'alarma'; }
@@ -200,7 +206,7 @@ function sceneRellanoSK(t) { const L = SKREL, P = relPlanoSK(t, relRelPlanosSK()
   const golpe = (a, k, d = 6) => t >= a && t < a + 1 ? k * Math.exp(-(t - a) * d) : 0, imp = L.ariete + 1.4;
   const cam = relCamSK(t, P, REL_REL_CAM_SK, { tiembla: golpe(imp, 7) + golpe(L.gira1 + 1.1, 1.5) + golpe(L.gira2 + 1.1, 2) + golpe(L.gira3 + 1.1, 3) + golpe(L.musica, 2.5, 3) });
   camSet(cam); REL_X_SK.cull = REL_CULL_SK[n] || null; const lz = typeof jugPlacaLienzoSK === 'function' ? jugPlacaLienzoSK(noche) : undefined; const out = {};
-  tabRellanoSK(put, t, { giro, mec, dia, papel, boca: relBocaSK(br), placaLz: lz, motas: n === 'cenital' || n === 'gira' || n === 'general' ? 1 : .5,
+  relConGloSK(() => tabRellanoSK(put, t, { giro, mec, dia, papel, boca: relBocaSK(br), placaLz: lz, motas: n === 'cenital' || n === 'gira' || n === 'general' ? 1 : .5,
     items: (put_, tt, D) => {
       relEjercitosSK(put_, tt, D, dia); out.J = relJefesSK(put_, tt, D, dia);
       out.taza = relTazaSK(put_, tt, noche);
@@ -210,7 +216,7 @@ function sceneRellanoSK(t) { const L = SKREL, P = relPlanoSK(t, relRelPlanosSK()
       else if (Es.llave === 'espalda' && out.J) { const marq = s.dir < 0, J = marq ? out.J.m : out.J.c, A = marq ? REL_SK.marquesaLlave : REL_SK.coronelLlave, jd = marq ? -1 : 1;
         relLlaveEspaldaSK(put_, tt, [J.x + jd * A[0], A[1], J.z - .5], s.dir, R && R.llave ? R.llave.giro : 0, noche, R && R.llave ? R.llave.zs : undefined); }
       if (Es.llave === 'cerradura') { const enMano = s.anim === 'gira', g = enMano && R && R.llave ? R.llave.giro : 6 * PI + Math.max(0, tt - L.musica) * .6; relLlaveCerraduraSK(put_, tt, g, noche); }
-      out.pli = relMonSK(put_, tt, D, 'pliego', pl, dia); out.bru = relMonSK(put_, tt, D, 'brusca', br, dia); } });
+      out.pli = relMonSK(put_, tt, D, 'pliego', pl, dia); out.bru = relMonSK(put_, tt, D, 'brusca', br, dia); } }));
   /* las onomatopeyas */
   relOnoSK('¡CLONC!', t, imp, -700, 180, 1745, { k: 1.1, max: 1.2 });
   for (const [g, s] of [[L.gira1, 'CRIC'], [L.gira2, 'CRIC'], [L.gira3, '¡CRAC!']]) relOnoSK(s, t, g + 1.1, -640, 230, 1745, { k: .7, rot: .08, dur: .6 });
@@ -270,7 +276,7 @@ function scenePagaSK(t) { const C = SKCOB, P = relPlanoSK(t, relCobPlanosSK()), 
   else { const giro = relGiroSK(t), st = relEstCobSK(t), cae = C.caen + .45, out = {};
     const cam = relCamSK(t, P, REL_COB_CAM_SK, { tiembla: relEnSK(t, C.caen, C.caen + 1.1) ? 3 : relEnSK(t, C.brilla, C.durmiente) ? .6 : 0 }); camSet(cam); REL_X_SK.cull = REL_CULL_SK[n] || null;
     const lz = typeof jugPlacaLienzoSK === 'function' ? jugPlacaLienzoSK(0) : undefined;
-    tabRellanoSK(put, t, { giro, mec: 1, dia: 1, papel: 2, placaLz: lz, items: (put_, tt, D) => {
+    relConGloSK(() => tabRellanoSK(put, t, { giro, mec: 1, dia: 1, papel: 2, placaLz: lz, items: (put_, tt, D) => {
       const B = tabBrillaSK(put_, tt, { x: M[0] - 20, z: M[1] - 50, R: 260, brilla: C.brilla, abre: C.caen, durAbre: .6, cae, quedan: [[Q.ski[0], Q.ski[1], 40], [Q.pliego[0], Q.pliego[1], 30], [Q.brusca[0], Q.brusca[1], 46]] }); out.B = B;
       const yc = tt > cae ? -.5 * 1500 * (tt - cae) * (tt - cae) : 0, ycM = tt > C.caen + .2 ? -.5 * 1500 * Math.pow(tt - C.caen - .2, 2) : 0;
       relEjercitosSK(put_, tt, D, 1); relJefesSK(put_, tt, D, 1); relLlaveCerraduraSK(put_, tt, 6 * PI + (tt - SKREL.musica) * .6, 0);
@@ -279,7 +285,7 @@ function scenePagaSK(t) { const C = SKCOB, P = relPlanoSK(t, relCobPlanosSK()), 
       const sk = { ...st.ski }; if (yc) { sk.y = yc; sk.anim = 'caida'; sk.i = Math.floor(tt * 6) % 2; sk.sombra = false; } out.ski = relSkiSK(put_, tt, D, sk);
       const pq = { ...st.pliego }; if (yc) { pq.y = yc; pq.anim = 'cerrado'; pq.sombra = false; } out.pli = relMonSK(put_, tt, D, 'pliego', pq);
       const bq = { ...st.brusca }; if (yc) { bq.y = yc * 1.05; bq.sombra = false; } relMonSK(put_, tt, D, 'brusca', bq);
-      if (typeof tabLluviaSK === 'function') tabLluviaSK(put_, tt, { t0: C.caen - .2, x0: -1400, x1: -400, z0: 250, z1: 750, techo: 900, n: 60, suelo: null, sem: 3 }); } });
+      if (typeof tabLluviaSK === 'function') tabLluviaSK(put_, tt, { t0: C.caen - .2, x0: -1400, x1: -400, z0: 250, z1: 750, techo: 900, n: 60, suelo: null, sem: 3 }); } }));
     /* la luz verde de abajo, en la cara (barato: un degradado) */
     const kb = out.B ? out.B.k : 0; if (kb > .02) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(0, H, 0, H * .35); g.addColorStop(0, `rgba(120,255,170,${.22 * kb})`); g.addColorStop(1, 'rgba(120,255,170,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
     if (n === 'skiC' && t >= C.pujando && out.ski) relFocoSK(out.ski.cara, .3, .6); }
@@ -319,12 +325,19 @@ const REL_SAL_CAM_SK = { frascos: (t, P) => { const c = TAB_ENC_SK.pasada.frasco
 function relCenizaSK(put_, t, t0) { const a = t - t0; if (a < 0 || a >= 1.6) return; const Q = REL_SAL_SK;
   for (const [sx, sz] of [Q.ski, Q.brusca, Q.pliego]) put_(sz - 30, () => { for (let i = 0; i < 14; i++) { const h = q => hsh(i + sx * .01, q + 3), an = h(1) * PI, v = 140 + h(2) * 160, d = v * (1 - Math.exp(-a * 3)) / 3 * 2.2, p = PJ(sx + Math.cos(an) * d * 1.6 * (h(3) < .5 ? -1 : 1), -10 - Math.sin(an) * d * .5 - a * 30, sz + (h(4) - .5) * 80), r = (16 + a * 30) * PS(sz);
     ctx.fillStyle = `rgba(70,58,56,${.5 * (1 - a / 1.6)})`; ctx.fillRect(p[0] - r / 2, p[1] - r / 2, r, r); } }); }
+/* LOS MARTINETES EMPIEZAN EN `martillos` (petición de los directores; integración): tabForjaSK cuenta los golpes desde o.t0 hacia los dos lados, así que
+   antes de t0 ya golpeaban. Hasta 0,132 s antes de t0 se quedan QUIETOS en la fase que tendrán entonces (los pares arriba del todo, a punto de caer; con un
+   bpm de 1e-4 la fase no se mueve y no hay fogonazo); desde ahí, el compás de verdad: el primer golpe cae en t0, sin salto. Los golpes del sonido
+   (relTiemposSK) también empiezan en t0 */
+const REL_FORJA_BPM_SK = 100;
+function relForjaSK(t) { const t0 = SKSAL.martillos, bpm = REL_FORJA_BPM_SK, tc = t0 - .22 * 60 / bpm; if (t >= tc) return { t0, bpm };
+  const b = 1e-4; return { t0: t + .22 * 60 / b, bpm: b }; }
 function sceneSaltoSK(t) { const Z = SKSAL, P = relPlanoSK(t, relSalPlanosSK()), n = P.n; SHX = 0; SHY = 0;
   const cam = relCamSK(t, P, REL_SAL_CAM_SK, { tiembla: relEnSK(t, relSalAterrizaSK(t), relSalAterrizaSK(t) + .5) ? 4 * Math.exp(-(t - relSalAterrizaSK(t)) * 6) : 0 }); camSet(cam);
   if (n === 'frascos' || n === 'antebrazo') { tabPasadaSK(put, t, { sitio: 'frascos', llena: Z.frasco - .1, escribe: Z.frasco + .5, items: () => { } }); tabLluviaPlanoSK(t, Z.A - 1.2, { n: 16, vel: 1.3, a: .9 }); }
   else if (n === 'vacias' || n === 'pelusa') { tabPasadaSK(put, t, { sitio: 'vacias', pasa: [Z.pelusa + .2, Z.aterrizan - .2], items: () => { } }); if (n === 'vacias') relCaenSK(t, Z.pelusa + .05, .9); else tabLluviaPlanoSK(t, Z.pelusa + .9, { n: 8, vel: 1.6, a: .7 }); }
   else { const st = relEstSalSK(t), kB = sm(relTSK(t, Z.silueta - .2, Z.silueta + 1.3)), ta = relSalAterrizaSK(t);
-    tabForjaSK(put, t, { t0: Z.martillos, bpm: 100, brann: kB, calor: .72 + .28 * kB, items: (put_, tt, D) => { relCenizaSK(put_, tt, ta);
+    tabForjaSK(put, t, { ...relForjaSK(t), brann: kB, calor: .72 + .28 * kB, items: (put_, tt, D) => { relCenizaSK(put_, tt, ta);
       const R = relSkiSK(put_, tt, D, st.ski); relMonSK(put_, tt, D, 'brusca', st.brusca); relMonSK(put_, tt, D, 'pliego', st.pliego);
       if (R && n === 'skiCara') REL_X_SK.cara = R.cara; } });
     if (n === 'skiCara' && REL_X_SK.cara) relFocoSK(REL_X_SK.cara, .3, .55); }
@@ -386,8 +399,8 @@ function sceneFinSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKFIN, L = relLos
    LOS INSTANTES PARA LA MÚSICA Y EL SONIDO (léelos con guarda: typeof relTiemposSK === 'function')
    ===================================================================== */
 function relTiemposSK() { const L = SKREL, C = SKCOB, Z = SKSAL, F = SKFIN, r = v => +(+v).toFixed(2);
-  let golpes = []; try { if (typeof tabForjaSK === 'function') { const Q = TAB_FORJA_SK, t0 = Z.martillos, bpm = 100, R = [];
-      Q.YUNQUES.forEach(([x, z], k) => { const off = (k % 2 ? .5 : 0) + (k === 4 ? .25 : 0); for (let nn = Math.ceil((Z.aterrizan - t0) * bpm / 60 + off); ; nn++) { const tg = t0 + (nn - off) * 60 / bpm; if (tg >= Z.END) break; if (tg >= Z.aterrizan) R.push([r(tg), k]); } });
+  let golpes = []; try { if (typeof tabForjaSK === 'function') { const Q = TAB_FORJA_SK, t0 = Z.martillos, bpm = REL_FORJA_BPM_SK, R = [];   /* desde t0: antes, los martinetes están quietos (relForjaSK) */
+      Q.YUNQUES.forEach(([x, z], k) => { const off = (k % 2 ? .5 : 0) + (k === 4 ? .25 : 0); for (let nn = Math.ceil((t0 - t0) * bpm / 60 + off); ; nn++) { const tg = t0 + (nn - off) * 60 / bpm; if (tg >= Z.END) break; if (tg >= t0 - 1e-6) R.push([r(tg), k]); } });
       golpes = R.sort((a, b) => a[0] - b[0]); } } catch (e) { }
   const tz0 = L.giran + 1.0;
   return {

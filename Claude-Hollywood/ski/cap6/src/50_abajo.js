@@ -156,7 +156,7 @@ function sceneGrandeSK(t) { t = Math.max(t, SKGRA.A); T_TP = t; SHX = 0; SHY = 0
   else if (tiembla > .05) SHX = Math.round(Math.sin(t * 53) * tiembla * H / 720);
   const ap = [], cae = A.cae; for (const q of ['ski', 'brusca', 'pliego']) if (t >= cae[q]) ap.push({ x: G[q][0], z: G[q][1], r: q === 'pliego' ? 70 : 110, t0: cae[q] });
   const s = abaGraSkiSK(t), b = abaGraBruscaSK(t), p = abaGraPliegoSK(t), lejos = n === 'cara' || n === 'cielo' || n === 'durm' || n === 'ojo' || n === 'lampara';
-  casPraderaSK(put, t, { dia: 0, clic: A.luz, ojo: 1, mira: n === 'cara' ? [lerp(.65, .3, abaTSK(t, A.motas[0], A.motas[1])), lerp(-.25, .95, abaTSK(t, A.motas[0], A.motas[1]))] : [.42, .9],
+  casPraderaSK(put, t, { grado: GRADO6_SK, dia: 0, clic: A.luz, ojo: 1, mira: n === 'cara' ? [lerp(.65, .3, abaTSK(t, A.motas[0], A.motas[1])), lerp(-.25, .95, abaTSK(t, A.motas[0], A.motas[1]))] : [.42, .9],
     canica, tiembla, aplasta: ap, pisan: t >= cae.ski ? [[s.x, s.z + 4], [G.brusca[0], G.brusca[1] + 4]] : [],
     items: (put_, tt, D) => {
       if (n === 'cara') { abaGraMotasSK(put_, t, D); return; }
@@ -305,7 +305,7 @@ function sceneRegimientoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKREG, R =
       if (!enPradera) {
         if (typeof jugCarroSK === 'function') jugCarroSK(put_, t, xc, zc, { ...D.opcSK(xc, zc), n: t >= R.echado ? 11 : 10, dir: -1 });
         abaColumnaSK(put_, t, D); abaOrdenanzasSK(put_, t, D);
-        abaFilaSK(put_, t, D);
+        abaFilaSK(put_, t, D); abaVentanasSK(put_);
       }
       if (n === 'nomiran' || n === 'coge' || n === 'carro' || n === 'ultimo' || n === 'sigue' || n === 'durm') return;
       const zSki = s.z + (s.anim === 'girado' ? 6 : 0);
@@ -349,6 +349,15 @@ function sceneRegimientoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKREG, R =
           el sello] · gorro: [el Coronel lo levanta, lo deja en la cabeza de SKI] · bolsa: [la saca, la suelta en la mano de SKI] · cuadra: el
           Coronel se cuadra · sube: [la cámara empieza a subir, corte a la claraboya (hasta el final)]
    ===================================================================== */
+/* LAS VENTANAS DEL CUARTEL (integración): en el sprite de E3 (K.caja, 28_casa.js) son dos recortes negros en la caja de zapatos y de día se leían como
+   agujeros. Aquí se pinta, encima de la cara de la caja, lo de dentro (cartón en penumbra, con la luz de la puerta abajo) y el marco en cruz. Las medidas
+   salen de CAS_PRA_SK.CAMP.CAJA y del sprite (ventanas en x = 120 y 1450 del sprite, y = 390 desde abajo, 98 de hueco). Arreglo de fondo: en el sprite. */
+function abaVentanasSK(put_) { const Cj = CAS_PRA_SK.CAMP.CAJA, z = Cj.z0, k = (Cj.x1 - Cj.x0) / 1600, ky = Cj.alto / 640, C = CAS_CARTON_SK;
+  put_(z - .5, () => { if (z - CAM.z < 30) return;
+    for (const vx of [120, 1450]) { const x0 = Cj.x0 + (vx - 49) * k, x1 = Cj.x0 + (vx + 49) * k, y0 = -(390 + 49) * ky, y1 = -(390 - 49) * ky, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2, q = (a, b, c, d, col) => decPolySK([[a, b, z], [c, b, z], [c, d, z], [a, d, z]], col);
+      q(x0, y0, x1, y1, 'rgb(52,34,26)'); q(x0, ym + 10 * ky, x1, y1, 'rgb(84,56,38)');   /* dentro: penumbra, y abajo la luz que entra por la puerta */
+      q(x0, y0, x1, y0 + 10 * ky, cssc(C[0]));   /* el canto de arriba, en sombra */
+      q(xm - 5 * k, y0, xm + 5 * k, y1, cssc(C[3])); q(x0, ym - 5 * ky, x1, ym + 5 * ky, cssc(C[3])); } }); }   /* el marco en cruz */
 function abaTiemposSK() { const G = SKGRA, A = ABA_GRA_SK, S = SKREG, R = ABA_REG_SK, O = R.ord, r = v => +(+v).toFixed(2), [f0, f1] = R.firma, m = (f0 + f1) / 2;
   const pasos = []; { const vel = typeof JUG_SOL_VEL_SK !== 'undefined' ? JUG_SOL_VEL_SK.desfila : .8; let tt = S.desfile; while (pasos.length < 10 && tt < S.undosP) { pasos.push(r(tt)); tt += .5 / vel / (typeof cuerdaSK === 'function' ? Math.max(.5, cuerdaSK(tt)) : 1); } }
   return {

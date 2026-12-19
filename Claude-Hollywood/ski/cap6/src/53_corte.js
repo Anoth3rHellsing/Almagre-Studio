@@ -130,7 +130,7 @@ const COR_ESC_POS_SK = { pared: .7, general: .7, pie: .3, skiPie: .3, oso: .3, z
 function corEscaleraSK(t) { const S = SKCOR, P = corPlanoSK(t, corEscPlanosSK()), n = P.n, st = corEstEscSK(t), [g1, g2] = corGolpesSK();
   const tiembla = n === 'golpe' ? 5 * Math.exp(-Math.max(0, t - (t > g2 - .5 ? g2 : g1)) * 7) * (t > (t > g2 - .5 ? g2 : g1) ? 1 : 0) : 0;
   camSet(corCamSK(t, P, COR_ESC_CAM_SK, { tiembla })); let R = {};
-  casEscaleraSK(put, t, { u: st.u, dir: 1, serrin: false, items: (put_, tt, D) => {
+  casEscaleraSK(put, t, { grado: GRADO6_SK, u: st.u, dir: 1, serrin: false, items: (put_, tt, D) => {
     const ce = D.cesta; R.serrin = jugSerrinSK(put_, tt, ce.serrin[0], ce.serrin[1], { ...D.opcSK(ce.serrin[0], ce.serrin[1]), dir: -1, ...st.serrin });
     R.ski = corSkiSK(put_, tt, D, st.ski); R.brusca = corMonSK(put_, tt, D, 'brusca', st.brusca); R.pliego = corMonSK(put_, tt, D, 'pliego', st.pliego);
     if (st.tente) { const [x, z] = COR_ESC_SK.TENTE; R.tente = jugTentetiesoSK(put_, tt, x, z, { ...D.opcSK(x, z), ...st.tente }); }
@@ -222,6 +222,13 @@ function corEstSalSK(t) { const S = SKCOR, Q = COR_SAL_SK, st = {}, asiento = CA
   /* la vecina: mira a SKI; en los nudillos no se mueve (es lo que tiene la porcelana); en «Están huecas» mueve los ojos hacia él, despacio */
   st.vecina = { mira: corEnSK(t, S.huecas, S.porcelanaE) ? -1 : st.corte.mira };
   return st; }
+/* EL TECHO DEL SALÓN (integración): casSalonSK (28_casa.js) no pinta nada por encima de la pared (ALTO 760) y en el plano general, que mira desde abajo,
+   quedaba una franja negra encima de la cornisa. Aquí, un techo liso de yeso a 760 (el velo de la noche lo tiñe como a lo demás), con una sombra junto a la
+   pared. También lo usa el enredo (55_enredo.js) en el mismo salón. Arreglo de fondo: el techo en casSalonSK */
+function corTechoSK(put_) { const Q = CAS_SAL_SK, y = -Q.ALTO, z1 = Q.ZW, z0 = Math.max(Q.Z0, CAM.z + 80);
+  if (CAM.y < y || z1 - z0 < 10) return;   /* desde encima del techo no se ve */
+  put_(z1 + 2, () => { decPolySK([[Q.X0, y, z0], [Q.X1, y, z0], [Q.X1, y, z1], [Q.X0, y, z1]], 'rgb(118,96,84)');
+    const zs = Math.max(z0, z1 - 180); decPolySK([[Q.X0, y, zs], [Q.X1, y, zs], [Q.X1, y, z1], [Q.X0, y, z1]], 'rgb(92,74,66)'); }); }
 /* los planos del salón */
 let COR_SAL_K_SK = null;
 function corSalPlanosSK() { const S = SKCOR; return COR_SAL_K_SK || (COR_SAL_K_SK = [[S.salon, 'ojos', 1.04], [S.salon + 1.7, 'puerta', 1.03], [S.puerta, 'marquesa', 1.03], [S.puertaE - .3, 'puerta', 1.02],
@@ -249,7 +256,7 @@ const COR_SAL_POS_SK = { mesa: .7, general: .7, ojos: .7, tetera: .7, brusca: .3
 function corSalonSK(t) { const S = SKCOR, Q = COR_SAL_SK, P = corPlanoSK(t, corSalPlanosSK()), n = P.n, st = corEstSalSK(t), asiento = CAS_SAL_SK.ASIENTO;
   camSet(corCamSK(t, P, COR_SAL_CAM_SK)); let R = {};
   const pl = st.pliego, lengua = pl.lengua;
-  casSalonSK(put, t, { clic: S.clic + .25, dia: 1, tazaSki: false, servilleta: st.servilleta, velas: 1, puerta: 1, items: (put_, tt, D) => {
+  casSalonSK(put, t, { grado: GRADO6_SK, clic: S.clic + .25, dia: 1, tazaSki: false, servilleta: st.servilleta, velas: 1, puerta: 1, items: (put_, tt, D) => { corTechoSK(put_);
     /* mi silla de invitado para SKI (el sprite de la de E3) y la de la vecina, en la esquina */
     const K = typeof CAS_SK !== 'undefined' && CAS_SK.sal; if (K && K.sillaSki) put_(Q.silla[1] + 10, () => decBillSK(K.sillaSki, Q.silla[0] - 34, 0, Q.silla[1] + 10));
     if (K && K.silla) put_(Q.vecina[1] + 30, () => decBillSK(K.silla, Q.vecina[0], 0, Q.vecina[1] + 30));

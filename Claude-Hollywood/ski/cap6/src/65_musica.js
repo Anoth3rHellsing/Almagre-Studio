@@ -43,6 +43,12 @@ function m6RejSK(t0, t1, e8, o = {}) { const G = [], fac = o.fac || m6FacSK, T =
 function m6HablanSK(t0, t1, f) { let s = 0; for (const L of [DLG, typeof DLG2 !== 'undefined' ? DLG2 : []]) for (const d of L) { if (f && !f(d)) continue; const a = d.t - .1, b = d.t + (d.tw ?? d.txt.length / 15) + .15; s += Math.max(0, Math.min(t1, b) - Math.max(t0, a)); } return clamp(s / Math.max(.01, t1 - t0)); }
 /* lo que suena bajo una voz cede: 1 sin nadie, `k` si alguien habla en [t − 0,1, t + 0,15] */
 function m6CedeSK(t, k = .3) { return m6HablanSK(t - .1, t + .15) > .05 ? k : 1; }
+/* un destino que CEDE bajo las voces (integración): una ganancia hacia d que baja a k mientras alguien habla entre t y t + du (a = el instante de t en el
+   contexto; f filtra las líneas). Para los sonidos largos (un tono tenso, un arrastre) que, si no, atraviesan una línea bajita */
+function m6BajoVozSK(d, a, t, du, k = .2, f) { const g = AU.ac.createGain(), W = []; g.gain.setValueAtTime(1, a); g.connect(d);
+  for (const L of [DLG, typeof DLG2 !== 'undefined' ? DLG2 : []]) for (const x of L) { if (f && !f(x)) continue; const v0 = x.t - .2, v1 = x.t + (x.tw ?? x.txt.length / 15) + .15; if (v1 > t && v0 < t + du) W.push([v0, v1]); }
+  W.sort((p, q) => p[0] - q[0]); const U = []; for (const w of W) { const u = U[U.length - 1]; if (u && w[0] <= u[1] + .3) u[1] = Math.max(u[1], w[1]); else U.push(w.slice()); }
+  for (const [v0, v1] of U) { g.gain.setTargetAtTime(k, a + Math.max(0, v0 - t), .06); g.gain.setTargetAtTime(1, a + Math.max(0, v1 - t), .2); } return g; }
 /* el nivel de cada compás según quién habla: 2 = todo · 1 = el acompañamiento (o.habla) · 0 = nada (mudos y Grímr) */
 function m6NivSK(o = {}) { return (a, z) => { const m = (a + z) / 2; if (((typeof SON_SK !== 'undefined' && SON_SK.mudos) || []).some(([m0, m1]) => m >= m0 && m < m1)) return 0; if (o.calla && o.calla(a, z)) return 0;
   if (m6HablanSK(a, z, d => d.who === 'grimr') > .3) return o.grimr ?? 0; if (o.siempre && o.siempre(a, z)) return 2; return m6HablanSK(a, z) > (o.umbral ?? .3) ? (o.habla ?? 1) : 2; }; }
@@ -176,11 +182,11 @@ function m6FrotaSK(at, dur, v = 1) { const ac = AU.ac, d = sonBusSK('sfxSala'), 
   s.buffer = AU.white; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 1.2; l.frequency.value = 5.5; lg.gain.value = .5; am.gain.value = .5; l.connect(lg); lg.connect(am.gain); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.08 * v, at + .1); g.gain.linearRampToValueAtTime(0, at + dur);
   s.connect(bp); bp.connect(am); am.connect(g); g.connect(d); s.start(at, .9); l.start(at); s.stop(fin); l.stop(fin); }
 /* LA LLAVE: arrastrada (latón por la madera, con sus tumbos), metida en la cerradura como un ariete, y el brillo de la placa de latón */
-function m6ArrastraSK(at, dur, v = 1) { const d = sonBusSK('sfxSala'), D = Math.max(.4, dur); sonRuidoSK(at, D, { type: 'bandpass', f: 720, q: 1.3, vol: .05 * v, atk: .1, rel: .2, dest: d }); sonRuidoSK(at, D, { type: 'lowpass', f: 200, brown: true, vol: .1 * v, atk: .1, rel: .2, dest: d });
+function m6ArrastraSK(at, dur, v = 1, dest) { const d = dest || sonBusSK('sfxSala'), D = Math.max(.4, dur); sonRuidoSK(at, D, { type: 'bandpass', f: 720, q: 1.3, vol: .05 * v, atk: .1, rel: .2, dest: d }); sonRuidoSK(at, D, { type: 'lowpass', f: 200, brown: true, vol: .1 * v, atk: .1, rel: .2, dest: d });
   const n = Math.max(1, Math.round(D / .34)); for (let k = 0; k < n; k++) { const a = at + D * (k + .5 * hsh(k, 751)) / n; tone(410 + 30 * hsh(k, 753), a, .25, .02 * v, 'triangle', 400, d, .002); noiseHit(a, .04, { type: 'bandpass', f: 1100, q: 1.5, vol: .05 * v, dest: d }); } }
 function m6CerraduraSK(at, v = 1) { const d = sonBusSK('sfxSala'), G = sonBusSK('cuevaFx'); thump(at, .9 * v, 60); noiseHit(at, .06, { type: 'bandpass', f: 700, q: 1.2, vol: .3 * v, dest: d }); noiseHit(at + .05, .4, { type: 'bandpass', f: 1500, f2: 2600, q: 2, vol: .06 * v, atk: .05, dest: d });
   [[310, 1, 1.4], [820, .5, .9], [1370, .3, .6]].forEach(([f, a, du]) => tone(f, at, du, .05 * v * a, 'triangle', f * .995, G, .002)); noiseHit(at + .48, .03, { type: 'bandpass', f: 1000, q: 2, vol: .15 * v, dest: d }); tone(180, at + .48, .1, .1 * v, 'triangle', 120, d, .001); }
-function m6LatonSK(at, v = 1) { const d = sonBusSK('cuevaFx'); [[1568, 1], [2349, .7], [3136, .5], [4699, .3]].forEach(([f, a], k) => { tone(f, at + k * .07, 2.2, .012 * v * a, 'sine', f * 1.004, d, .3); tone(f * 1.003, at + k * .07, 1.8, .006 * v * a, 'sine', null, d, .3); }); tone(NT(50), at, 2.4, .02 * v, 'sine', null, d, .5); }
+function m6LatonSK(at, v = 1, dest) { const d = dest || sonBusSK('cuevaFx'); [[1568, 1], [2349, .7], [3136, .5], [4699, .3]].forEach(([f, a], k) => { tone(f, at + k * .07, 2.2, .012 * v * a, 'sine', f * 1.004, d, .3); tone(f * 1.003, at + k * .07, 1.8, .006 * v * a, 'sine', null, d, .3); }); tone(NT(50), at, 2.4, .02 * v, 'sine', null, d, .5); }
 /* LA CUERDA GENERAL: una vuelta de llave enorme (la carraca grande, el muelle que gime) que sube un escalón (k: 0, 1, 2) · EL MECANISMO QUE ARRANCA */
 function m6GiraSK(at, dur, v = 1, k = 0) { m6CarracaSK(at, 9, dur * .85, v, { grande: true }); const n = [50, 54, 57][k % 3], d = sonBusSK('cueva');
   at += dur * .85; sonConBusSK('cueva', () => { sonTimbalSK([38, 42, 45][k % 3], at, .9 + .2 * k); sonCampanaSK(n + 12, at, 1.2 + .3 * k, d); sonCampanaSK(n + 24, at + .01, .6, d); }); m6TamborJugSK(at, .8 + .2 * k, { dest: sonBusSK('sala') }); }
@@ -264,25 +270,28 @@ function m6GolpesSK(ta, tb, t0, bpm) { const R = []; M6_YUNQUES_SK.forEach((x, k
    LAS CLAVES QUE SE LEEN (entre paréntesis, la reserva):
      SKGRA (abaTiemposSK)  fumf {ski, brusca, pliego} (caen + 1,3 / 1,55 / 1,75) · botes [3] · silla [sube, llega] · hilo · tiembla [empieza, máximo, calma] ·
             canica {entra, pasa, sale} · susto · clic (la luz: clic + 0,32) · pasta
-     SKREG (abaTiemposSK)  tambor · pasos [10] · ordenanzas {coge [2], lleva [2], echan, clac} · coronel [entra, se planta] · vuelta [2] · busca [2] · vuelve ·
+     SKREG (abaTiemposSK)  tambor · pasos [10] · ordenanzas {llegan [2], coge [2], lleva [2], echan, clac} · coronel [entra, se planta] · vuelta [2] · busca [2] · vuelve ·
             oooh [2] · tapa · sacude [paso, sacude, suelta] · saltitos [2] · firma [firma, inserto, sello] · gorro [2] · bolsa [saca, suelta] · cuadra · sube [2] ·
-            lengua (la marca)
+            lengua (la marca) · para (= el primer tirón) · sepaP (el segundo) · repasa · senala · aparte [echan a andar, corte] · inserto [entra, sale]
+     SKGRA (abaTiemposSK)  motas [2] (el polvo en el haz) · corte (el fin de las motas) · fumf · botes · silla · hilo · tiembla · canica · susto · clic · pasta
      SKCOR (corTiemposSK)  pasos [2] · boton · tira · viaje [sale, llega] · gorro · cesta · empuja [2] · cabezazo [2] (el BONG: el golpe del Tentetieso) · pasa [2] ·
             puerta · ojosPuerta · tetera [2] · taza · bebe · servilleta · toctoc [2] · toc · ojos · grieta · nudillos · manonegra · lengua [sale, firma] ·
             tapete [2] · botones · clic · noche
-     SKENR (enrTiemposSK)  (los viajes: viajesSK()) · revistas [3] · fogonazos [[t, 'revista'|'merienda']…] · parte · cuadra · silla · terrones [2] · recoge ·
+     SKENR (enrTiemposSK)  viajes [[n, sale, llega, dir]…] (mandan sobre viajesSK(): la ráfaga es más corta) · rafaga [empieza, acaba] · gorroBrusca · revistas [3] · fogonazos [[t, 'revista'|'merienda']…] · parte · cuadra · silla · terrones [2] · recoge ·
             ojos (el primer error) · desmayo · clavo · cojin · roidos [3]
-     SKROD (enrTiemposSK)  olfateo [2] · llegan · entran [2]
+     SKROD (enrTiemposSK)  olfateo [2] · llegan · pared (el corte de «La pared, sí.») · entran [2]
+     SKTES                 llegan (salen del agujero; cae aún en SKROD)
      SKTES (tesTiemposSK)  montana · llave · raton · brazo · frio · puntillas · sentado · desenvaina · gancho · tira · clac · eco [4] (los rebotes del clac) · ojo ·
             persecucion · nave · vuelta · frena · boca · vuelve · mete · crac · mastica · pfff · retrocede · botonesPliego [n] · bolsa · echa [12] · ordena
-     SKREL (relTiemposSK)  arrastra [[desde, hasta]…] · cargan (la marca) · taza [empieza a girar, se para, se cae] · cuentaBotones [2] · vueltas [3] (la carraca: 1,1 s) ·
+     SKREL (relTiemposSK)  salen · seParan [3] (= los tres últimos tirones) · arrastra [[desde, hasta]…] · cargan (la marca) · taza [empieza a girar, se para, se cae] · cuentaBotones [2] · vueltas [3] (la carraca: 1,1 s) ·
             papel [2] · gurruno · placa · carrera [2] · clonc · giras [3] (cada vuelta de la cuerda general acaba: ahí el escalón) · tapas [2] · musica · clic ·
             gira (el rellano gira) · parejas [2] · bailan
      SKCOB (relTiemposSK)  senas [2] · sacos [n] (o cada saco nuevo de sacosSK) · brilla · ojo (el clic del ojo de la Durmiente: ahí acaba el vals) · abre · caen · tunel [2]
      SKSAL (relTiemposSK)  llena · escribe [2] · pasan [2] · aterriza · compas {bpm, t0} (o forja) · golpes [[t, yunque]…] (los martinetes) · silueta [2] · brann
      SKFIN (relTiemposSK)  losa · martillo
    LO QUE SE PUBLICA PARA LA IMAGEN: SON_SK.SKREL.vals {t0, e8, compas} (el vals de la casa: compás de 6 corcheas), SON_SK.SKSAL.forja {t0, bpm} (que la forja
-   se dibuje con ese t0 y ese bpm: así los martillazos caen con los fogonazos), SON_SK.tirones (los instantes en que la música da el tirón). */
+   se dibuje con ese t0 y ese bpm: así los martillazos caen con los fogonazos), SON_SK.tirones (los instantes en que la música da el tirón).
+   LOS CORTES (SKGRA.cortes, SKENR.cortes, SKROD.cortes): se leen (SON_SK.cortes) y NO SUENAN: un corte de plano no lleva golpe; están para quien los quiera. */
 function m6TiemposSK(soloMarcas) { const G = SKGRA, R = SKREG, C = SKCOR, N = SKENR, O = SKROD, S = SKTES, L = SKREL, P = SKCOB, Z = SKSAL, F = SKFIN;
   const lee = f => { try { const r = f(); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } }, ob = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
   const Dd = {}; if (!soloMarcas) for (const k of Object.keys(globalThis)) { if (!/^[a-z][a-z0-9]*TiemposSK$/.test(k) || /^(m6|m5|cab|son)TiemposSK$/.test(k) || typeof globalThis[k] !== 'function') continue;
@@ -295,27 +304,31 @@ function m6TiemposSK(soloMarcas) { const G = SKGRA, R = SKREG, C = SKCOR, N = SK
   const pares = (o, k, def) => { const x = o[k]; if (!Array.isArray(x)) return def; const r = x.filter(p => Array.isArray(p) && p.length > 1 && num(p[0]) && num(p[1])); if (r.length) return r; return x.length > 1 && x.every(num) ? [x.slice(0, 2)] : def; };
   const obj = (o, k, ks, def) => { const q = ob(o[k]); return ks.map((kk, i) => num(q[kk]) ? q[kk] : def[i]); };
   const cada = m6CadaSK;
-  const V = typeof viajesSK === 'function' ? viajesSK() : [];
+  const V = (() => { const V0 = typeof viajesSK === 'function' ? viajesSK() : [], P0 = Array.isArray(dN.viajes) ? dN.viajes.filter(v => Array.isArray(v) && num(v[1]) && num(v[2])) : [];
+    return V0.map(v => { const q = P0.find(w => w[0] === v.n); return q ? { ...v, t: q[1], dur: Math.max(.2, q[2] - q[1]), dir: q[3] ?? v.dir } : v; }); })();   /* los viajes que dibuja enrTiemposSK mandan */
   /* los sacos de la paga: cada vez que sacosSK sube */
   const sacos = []; if (typeof sacosSK === 'function') { let n0 = 0; for (let t = P.saco1 - .05; t < P.caen; t += .02) { const n = sacosSK(t); if (n > n0) { sacos.push(t); n0 = n; } } }
   const forja = (() => { const x = dZ.forja ?? dZ.compas ?? dZ.martillos; if (num(x)) return { t0: x, bpm: 100 }; const q = ob(x); return { t0: num(q.t0) ? q.t0 : Z.martillos, bpm: num(q.bpm) ? q.bpm : 100 }; })();
   const valsE8 = .19, valsT0 = nu(dL, 'musica', L.musica) + .9;
-  const tir = [R.undosP, R.sepaP, N.desmayo + .3, L.rindaseP, L.rompP, L.rompasP];
+  const tir = [nu(dR, 'para', R.undosP), nu(dR, 'sepaP', R.sepaP), N.desmayo + .3, ...par(dL, 'seParan', [L.rindaseP, L.rompP, L.rompasP])];
   const fog = Array.isArray(dN.fogonazos) ? dN.fogonazos.filter(f => Array.isArray(f) && num(f[0])) : V.filter(v => v.n > 5 && v.n < 23).map(v => [v.t + .55 * v.dur, v.dir < 0 ? 'revista' : 'merienda']);
   return {
     lugares: [[0, 'negro'], [G.A, 'pradera'], [C.A, 'escalera'], [C.salon, 'salon'], [N.A, 'casa'], [O.A, 'pasillo'], [S.A, 'tabique'], [L.A, 'rellano'], [P.caen, 'nada'], [Z.A, 'almacen'], [Z.aterrizan, 'forja'], [F.A, 'fin']],
     /* LOS SILENCIOS: [desde, hasta, ambiente que queda] · el de la casa parada, sin nada */
-    mudos: [[C.ojos, C.grieta + .3, .7], [N.error1 + .05, N.desmayo + .2, .8], [N.error2 + .05, N.yeso - .15, .8], [S.quieto, S.pfff - .05, .6], [L.silencio - .02, L.irnos - .08, 0], [L.pausa + .1, L.comunitaria - .15, .7]],
+    mudos: [[C.ojos, C.grieta + .3, .7], [N.error1 + .05, N.desmayo + .2, .8], [N.error2 + .05, N.yeso - .15, .8], [S.quieto, S.pfff - .05, .6], [L.silencio - .02, L.irnos - .08, 0], [L.pausa + .1, L.comunitaria - .15, .7], [P.bonito - .12, P.bonitoE + .1, .75]],   /* «No acaba nunca…»: el vals calla y quedan los sacos */
+    cortes: [...li(dG, 'cortes', []), ...li(dN, 'cortes', []), ...li(dO, 'cortes', [])],   /* no suenan */
     agacheEsp: [[N.A, N.END, .26], [Z.aterrizan, Z.END, .1]],   /* en la forja, bajo una voz, la música casi se va */
     tirones: tir,
     sinTic: [[L.paran, L.musica], [C.ojos, C.grieta + .3], [N.error1, N.desmayo + .2], [S.quieto, S.pfff], [L.pausa, L.comunitaria]],
     SKGRA: { fumf: obj(dG, 'fumf', ['ski', 'brusca', 'pliego'], [G.caen + 1.3, G.caen + 1.55, G.caen + 1.75]), botes: li(dG, 'botes', []), silla: par(dG, 'silla', [G.silla + .15, G.dedal - .1]), hilo: nu(dG, 'hilo', G.hilo + .3),
-      tiembla: par(dG, 'tiembla', [G.rumor, G.canica + 1, G.canica + 3.2]), canica: obj(dG, 'canica', ['entra', 'pasa', 'sale'], [G.canica, G.canica + 1.5, G.canica + 3.2]), susto: nu(dG, 'susto', G.canica + 1.7), clic: nu(dG, 'clic', G.clic + .32), pasta: nu(dG, 'pasta', G.dia + .2) },
+      tiembla: par(dG, 'tiembla', [G.rumor, G.canica + 1, G.canica + 3.2]), canica: obj(dG, 'canica', ['entra', 'pasa', 'sale'], [G.canica, G.canica + 1.5, G.canica + 3.2]), susto: nu(dG, 'susto', G.canica + 1.7), clic: nu(dG, 'clic', G.clic + .32), pasta: nu(dG, 'pasta', G.dia + .2),
+      motas: par(dG, 'motas', [G.A + .1, G.A + 1.1]), corte: nu(dG, 'corte', G.A + 1.1) },
     SKREG: { marcha: m6RejSK(R.desfile, R.END + 3, .42, { tirones: tir }), tambor: nu(dR, 'tambor', R.tambor + .45), pasos: li(dR, 'pasos', []),
-      coge: par(oR, 'coge', [R.ordenanzas + .9, R.ordenanzas + 1.5]), lleva: par(oR, 'lleva', [R.ordenanzas + 1.5, R.carro + .3]), echan: nu(oR, 'echan', R.carro + .4), clac: nu(oR, 'clac', R.carro + .8),
+      llegan: par(oR, 'llegan', [R.ordenanzas, R.ordenanzas + .9]), coge: par(oR, 'coge', [R.ordenanzas + .9, R.ordenanzas + 1.5]), lleva: par(oR, 'lleva', [R.ordenanzas + 1.5, R.carro + .3]), echan: nu(oR, 'echan', R.carro + .4), clac: nu(oR, 'clac', R.carro + .8),
       coronel: par(dR, 'coronel', [R.coronel, R.repasa]), vuelta: par(dR, 'vuelta', [R.vuelta, R.vuelta + .6]), busca: par(dR, 'busca', [R.busca, R.busca + 1.4]), vuelve: nu(dR, 'vuelve', R.oooh - 1), oooh: par(dR, 'oooh', [R.oooh + .2, R.oooh + 2]),
       tapa: nu(dR, 'tapa', R.tapa), sacude: par(dR, 'sacude', [R.sacude, R.sacude + .3, R.sacude + 2]), saltitos: li(dR, 'saltitos', []), lengua: nu(dR, 'lengua', R.lengua), firma: par(dR, 'firma', [R.firma + .1, R.firma + .8, R.firma + 1.4]),
-      gorro: par(dR, 'gorro', [R.gorro, R.gorro + .6]), bolsa: par(dR, 'bolsa', [R.anticipo, R.anticipo + .6]), cuadra: nu(dR, 'cuadra', R.vive + 4), sube: par(dR, 'sube', [R.arriba - .6, R.arriba]) },
+      gorro: par(dR, 'gorro', [R.gorro, R.gorro + .6]), bolsa: par(dR, 'bolsa', [R.anticipo, R.anticipo + .6]), cuadra: nu(dR, 'cuadra', R.vive + 4), sube: par(dR, 'sube', [R.arriba - .6, R.arriba]),
+      repasa: nu(dR, 'repasa', R.repasa), senala: nu(dR, 'senala', R.autonomo), aparte: par(dR, 'aparte', [R.autonomo + 1, R.autonomo + 2.5]), inserto: par(dR, 'inserto', [R.firma, R.firma + 4]) },
     SKCOR: { minue: m6RejSK(C.salon + .4, C.toctoc + 1, .3), minue2: m6RejSK(C.llave - .4, C.clic + 1, .3), cestaAbajo: C.cesta + .3, pasos: par(dC, 'pasos', [C.A, C.A + 2.9]), boton: nu(dC, 'boton', C.paga + .55), tira: nu(dC, 'tira', C.tira),
       viaje: par(dC, 'viaje', [C.tira + .25, C.llegan]), gorro: nu(dC, 'gorro', C.quita + .4), cesta: nu(dC, 'cesta', C.llegan), empuja: li(dC, 'empuja', [C.empujon1 + .3, C.empujon2 + .3]), cabezazo: li(dC, 'cabezazo', [C.vuelve1 + .45, C.vuelve2 + .45]),
       pasa: par(dC, 'pasa', [C.brusca + .1, C.debajo + .35]), puerta: nu(dC, 'puerta', C.salon), ojosPuerta: nu(dC, 'ojosPuerta', C.salon + .7), sienta: C.sienta + .4, tetera: par(dC, 'tetera', [C.sirven + .7, C.mirataza - .2]), taza: nu(dC, 'taza', C.mirataza),
@@ -324,18 +337,19 @@ function m6TiemposSK(soloMarcas) { const G = SKGRA, R = SKREG, C = SKCOR, N = SK
       clic: nu(dC, 'clic', C.clic + .25), noche: nu(dC, 'noche', C.noche) },
     SKENR: { viajes: V, revistas: li(dN, 'revistas', [N.revista1 + 1, N.revista2 + .35, N.revistacabra + .9]), fogonazos: fog, cabra: N.cabra + .5, parte: nu(dN, 'parte', N.parte + .28), cuadra: nu(dN, 'cuadra', N.cuadra), silla: nu(dN, 'silla', N.silla + .5),
       terrones: li(dN, 'terrones', [N.terrones, N.terrones + .4]), recoge: nu(dN, 'recoge', N.recoge), ojos: nu(dN, 'ojos', N.error1 + .75), ojos2: N.error2 + .3, desmayo: nu(dN, 'desmayo', N.desmayo), clavo: nu(dN, 'clavo', N.clavo + .1), cojin: nu(dN, 'cojin', N.cojin + .1),
-      roidos: li(dN, 'roidos', [N.roido, N.roido2]) },
-    SKROD: { olfateo: par(dO, 'olfateo', [O.A, O.agujero]), llegan: nu(dO, 'llegan', O.agujero + 1.9), entran: par(dO, 'entran', [O.entran, O.END - .2]), pasos0: O.pasillo },
+      roidos: li(dN, 'roidos', [N.roido, N.roido2]),
+      rafaga: par(dN, 'rafaga', [N.rafaga, N.rafaga + 6]), gorroBrusca: nu(dN, 'gorroBrusca', N.cabra) },
+    SKROD: { olfateo: par(dO, 'olfateo', [O.A, O.agujero]), llegan: nu(dO, 'llegan', O.agujero + 1.9), entran: par(dO, 'entran', [O.entran, O.END - .2]), pasos0: O.pasillo, pared: nu(dO, 'pared', O.pared + 3.4) },
     SKTES: { grave: m6RejSK(S.tabique + .3, S.cepo + 2, .36), montana: nu(dS, 'montana', S.montana), llave: nu(dS, 'llave', S.llave + 1.6), raton: nu(dS, 'raton', S.raton), brazo: nu(dS, 'brazo', S.brazo + .9), frio: nu(dS, 'frio', S.frio),
       puntillas: nu(dS, 'puntillas', S.puntillas), sentado: nu(dS, 'sentado', S.sentado + .5), desenvaina: nu(dS, 'desenvaina', S.desenvaina + .6), gancho: nu(dS, 'gancho', S.engancha + 1.6), tira: nu(dS, 'tira', S.tira), clac: nu(dS, 'clac', S.clac),
       eco: li(dS, 'eco', [0, 1, 2, 3].map(k => S.clac + .72 + k * .2)), ojo: nu(dS, 'ojo', S.ojo + .25), persecucion: nu(dS, 'persecucion', S.persecucion), nave: nu(dS, 'nave', S.persecucion + 2.55), vuelta: nu(dS, 'vuelta', S.persecucion + 4.75),
       frena: nu(dS, 'frena', S.atras - .8), boca: nu(dS, 'boca', S.boca), vuelve: nu(dS, 'vuelve', S.vuelve + .3), mete: nu(dS, 'mete', S.crac - .3), crac: nu(dS, 'crac', S.crac), mastica: nu(dS, 'mastica', S.mastica), pfff: nu(dS, 'pfff', S.pfff + .35),
       retrocede: nu(dS, 'retrocede', S.retrocede), botonesPliego: li(dS, 'botonesPliego', cada(S.persecucion + .38, S.boca - .1, .19)), bolsa: nu(dS, 'bolsa', S.bolsa), echa: li(dS, 'echa', cada(S.echa + 1.05, S.echa + 1.9, .07)),
-      ordena: nu(dS, 'ordena', S.ordena + .15), cuenta: cada(S.cuenta + .3, S.cuenta + 2.3, .33), asiente: S.asiente + .3 },
+      ordena: nu(dS, 'ordena', S.ordena + .15), cuenta: cada(S.cuenta + .3, S.cuenta + 2.3, .33), asiente: S.asiente + .3, llegan: nu(dS, 'llegan', S.A - .2) },
     SKREL: { vals: { t0: valsT0, e8: valsE8, compas: valsE8 * 6 }, arrastra: pares(dL, 'arrastra', [[L.salen, L.ejercitos]]), cargan: nu(dL, 'cargan', L.cargan), taza: par(dL, 'taza', [L.giran + 1, L.paran, L.musica + 1.6]),
       cuentaBotones: par(dL, 'cuentaBotones', [L.bolsa, L.bolsa + 1.6]), vueltas: li(dL, 'vueltas', [L.vuelta1 + .1, L.vuelta2 + .1, L.vuelta3 + .1]), papel: par(dL, 'papel', [L.papel + .5, L.papel + 2]), gurruno: nu(dL, 'gurruno', L.papel + 3.3),
       placa: nu(dL, 'placa', L.papel + 2), carrera: par(dL, 'carrera', [L.ariete, L.ariete + 1.4]), clonc: nu(dL, 'clonc', L.ariete + 1.4), gira: [L.gira1, L.gira2, L.gira3], giras: par(dL, 'giras', [L.gira1 + 1.1, L.gira2 + 1.1, L.gira3 + 1.1]),
-      tapas: par(dL, 'tapas', [L.musica, L.musica + 1.4]), musica: nu(dL, 'musica', L.musica), clic: nu(dL, 'clic', L.clic), giraRellano: nu(dL, 'gira', L.gira), parejas: par(dL, 'parejas', [L.gira + .1, L.gira + 2.1]), bailan: nu(dL, 'bailan', L.bailan) },
+      tapas: par(dL, 'tapas', [L.musica, L.musica + 1.4]), musica: nu(dL, 'musica', L.musica), clic: nu(dL, 'clic', L.clic), giraRellano: nu(dL, 'gira', L.gira), parejas: par(dL, 'parejas', [L.gira + .1, L.gira + 2.1]), bailan: nu(dL, 'bailan', L.bailan), salen: nu(dL, 'salen', L.A + .2) },
     SKCOB: { senas: li(dP, 'senas', [P.sena]), sacos: li(dP, 'sacos', sacos), brilla: nu(dP, 'brilla', P.brilla), ojo: nu(dP, 'ojo', P.durmiente + .9), abre: nu(dP, 'abre', P.caen), caen: nu(dP, 'caen', P.caen + .45), tunel: par(dP, 'tunel', [P.caen + 1.1, P.END]) },
     SKSAL: { llena: nu(dZ, 'llena', Z.frasco - .1), escribe: par(dZ, 'escribe', [Z.frasco + .5, Z.frasco + 2.7]), pasan: par(dZ, 'pasan', [Z.pelusa + .05, Z.pelusa + .95]), aterriza: nu(dZ, 'aterriza', Z.aterrizan + .45), forja,
       golpes: Array.isArray(dZ.golpes) && dZ.golpes.some(g => Array.isArray(g) && num(g[0])) ? dZ.golpes.filter(g => Array.isArray(g) && num(g[0])).map(([t, k]) => ({ t, k: k | 0, x: M6_YUNQUES_SK[k | 0] ?? 0 })) : m6GolpesSK(Z.aterrizan, Z.END, forja.t0, forja.bpm),
@@ -375,7 +389,8 @@ function m6GraSK(E, at) { const G = SKGRA, X = SON_SK.SKGRA, [ce, cp, cs] = X.ca
   at(X.susto, a => { whoosh(a, .25, .35, 700, 1800); cloth(a, .2, .4); m6PuaSK(93, a + .02, .5, { dest: sonBusSK('caja'), cents: 30 }); });
   at(G.clic, a => m6LamparaSK(a, 1, true, X.clic - G.clic));
   [62, 66, 69, 74, 78, 81, 86].forEach((n, i) => at(G.dia + .1 + i * .08, a => sonConBusSK('caja', () => m6PuaSK(n + 12, a, .8 - i * .05)))); at(G.dia + .7, a => sonConBusSK('caja', () => [62, 66, 69].forEach(n => sonCelestaSK(n + 12, a, .4))));
-  m6CadaSK(X.pasta + .3, G.END - .1, .45).forEach((t, k) => at(t, a => sonMasticaSK(a, .7, k))); }
+  m6CadaSK(X.pasta + .3, G.END - .1, .45).forEach((t, k) => at(t, a => sonMasticaSK(a, .7, k)));
+  { const [m0, m1] = X.motas; m6CadaSK(m0 + .05, Math.min(m1, X.corte) - .05, .23).forEach((t, k) => at(t, a => m6PuaSK([93, 98, 95, 100][k % 4], a, .22, { dest: sonBusSK('lejos'), cents: 20 }))); } }   /* las motas en el haz: brillitos hasta el corte */
 /* 2 · EL REGIMIENTO: un tambor de hojalata lejos, a la izquierda; LA MARCHA A CÁMARA LENTA (tambor, corneta de juguete y caja) sobre la rejilla que se estira
    con la cuerda, con los pasos de hojalata de la columna; el que se para (la llave y el tirón: m6TironesSK); los ordenanzas lo agarran, lo llevan, lo echan
    y ¡clac! sobre los otros diez; el Coronel (una llamada de corneta, sus pasos rígidos y la cuerda que le chirría); la vuelta, la búsqueda de la llave en la
@@ -387,6 +402,7 @@ function m6RegSK(E, at) { const R = SKREG, X = SON_SK.SKREG, Gm = X.marcha;
   m6TocaSK(E, Gm, { ver: 'marcha', forma: [['A', 0, 8], ['A', 0, 8], ['A', 0, 8], ['A', 0, 8]], corneta: I => I.b < 7 ? 1 : 0, tambor: I => I.b < 7 ? 1 : .45, v: .95, cae: m6CaeSK, niv: m6NivSK({ habla: 1 }), hasta: R.END - .4 });
   const pasos = X.pasos.length ? X.pasos : Gm.filter((t, j) => j % 3 === 0 && t < R.undosP);
   pasos.forEach((t, kk) => at(t + .02, a => { for (let i = 0; i < 3; i++) m6PasoLataSK(a + .025 * i + .02 * hsh(kk, i), .35, kk * 3 + i, { pan: -.4 + .4 * i }); }));
+  m6CadaSK(X.llegan[0] + .1, X.llegan[1], .34).forEach((t, k) => at(t, a => m6PasoLataSK(a, .4, 80 + k, { pan: .3 })));   /* los ordenanzas llegan */
   at(X.coge[0], a => { m6HojalataSK(a, .7, 3); cloth(a + .05, .25, .4); }); at(X.coge[1], a => m6HojalataSK(a, .5, 4, { dur: .6 }));
   m6CadaSK(X.lleva[0], X.lleva[1], .34).forEach((t, k) => at(t, a => m6PasoLataSK(a, .45, 90 + k, { pan: .2 })));
   at(X.echan, a => whoosh(a, .3, .4, 500, 1400)); at(X.clac, a => { [0, .1, .17, .3].forEach((dt, i) => m6HojalataSK(a + dt, .8 - i * .15, 10 + i, { pan: .3 })); m6CrujeSK(a + .2, .6, 9, { dur: .5 }); });
@@ -396,6 +412,10 @@ function m6RegSK(E, at) { const R = SKREG, X = SON_SK.SKREG, Gm = X.marcha;
   m6CadaSK(X.busca[0] + .15, X.busca[1], .4).forEach((t, k) => at(t, a => { m6HojalataSK(a, .25, 40 + k, { dur: .3 }); cloth(a, .12, .3); })); at(X.vuelve, a => cloth(a, .3, .4));
   { const [o0, o1] = X.oooh, n = Math.max(4, Math.round((o1 - o0) / .12)); for (let k = 0; k < n; k++) at(o0 + (o1 - o0) * (k + hsh(k, 611)) / n, a => m6HojalataSK(a, .18, 120 + k, { dur: .25, pan: (hsh(k, 613) - .5) * 1.6 }));
     [69, 71, 73, 74, 76, 78].forEach((nn, i) => at(o0 + i * (o1 - o0) / 6, a => m6PuaSK(nn + 12, a, .45, { dest: sonBusSK('caja') }))); }
+  at(X.repasa, a => { m6HojalataSK(a, .3, 36, { dur: .5 }); m6CarracaSK(a + .15, 3, .3, .35); });   /* el Coronel repasa: le chirría la cuerda */
+  at(X.senala, a => sonConBusSK('caja', () => m6CornetaSK(74, a + .05, .14, .5)));   /* «¡Un autónomo!» */
+  m6CadaSK(X.aparte[0] + .1, X.aparte[1], .48).forEach((t, k) => at(t, a => m6PasoLataSK(a, .3, 170 + k, { pan: -.2 })));   /* se lo llevan aparte */
+  at(X.inserto[0], a => paperFlip(a, .5)); at(X.inserto[1] - .1, a => paperFlip(a, .3));   /* el contrato entra y sale */
   at(X.tapa, a => m6TapaSK(a, 1)); at(X.sacude[0], a => m6PasoLataSK(a, .7, 140)); at(X.sacude[1], a => m6TraqueteoSK(a, Math.max(.6, X.sacude[2] - X.sacude[1]), 1)); at(X.sacude[2], a => m6HojalataSK(a, .7, 150));
   if (X.saltitos.length > 1) m6CadaSK(X.saltitos[0] + .1, X.saltitos[1], .3).forEach((t, k) => at(t, a => { m6PasoSK(a, .3, k + 160); paperFlip(a + .03, .15); }));
   at(X.lengua, a => m6LenguaSK(a, .8, 'saca'));
@@ -451,6 +471,8 @@ function m6EnrSK(E, at) { const N = SKENR, X = SON_SK.SKENR, V = X.viajes, seg =
   seg.forEach(([t0, t1, p]) => m6TocaSK(E, m6RejSK(t0 + .04, t1 + 2, .15), { ver: p === 'A' ? 'marcha' : 'minue', forma: [[p, 0, 8], [p, 0, 8]], corneta: .8, tambor: .8, tazas: .7, v: .85, cae: m6CaeSK, niv, hasta: t1 - .03 }));
   X.fogonazos.forEach(([t, q], k) => at(t, a => q === 'revista' ? m6TamborJugSK(a, .5, { aro: true }) : m6PorcelanaSK(a, .35, k + 60, { f: 2000 })));
   X.revistas.forEach((t, k) => at(t, a => { m6TamborJugSK(a - .3, .5, { redoble: .3 }); sonConBusSK('caja', () => m6CornetaSK(69, a, .3, .6)); }));
+  at(X.rafaga[0], a => whoosh(a, .35, .18, 900, 2200)); at(X.rafaga[1], a => m6TamborJugSK(a, .35, { aro: true }));   /* la ráfaga de viajes: entra y acaba */
+  at(X.gorroBrusca, a => paperFlip(a, .45));   /* el gorro de papel, en la cabeza de Brusca */
   at(X.cabra, a => sonBalidoSK(a, .5, .6)); at(X.parte, a => { m6ArrancaSK(a, 1, 4); [0, 1, 2].forEach(k => sonMasticaSK(a + .35 + k * .3, .9, k + 7)); });
   at(X.cuadra, a => { m6HojalataSK(a, 1, 50); m6TamborJugSK(a + .05, .9, { dest: sonBusSK('sfxSala') }); m6TamborJugSK(a + .2, .7, { dest: sonBusSK('sfxSala') }); });
   at(X.silla, a => m6CrujeSK(a, .7, 13, { dur: .35, f: 90, bp: 1200 })); X.terrones.forEach((t, k) => { at(t, a => m6TerronSK(a, .9, 2 * k)); at(t + .17, a => m6TerronSK(a, .6, 2 * k + 1)); }); at(X.recoge, a => paperFlip(a, .8));
@@ -462,6 +484,7 @@ function m6EnrSK(E, at) { const N = SKENR, X = SON_SK.SKENR, V = X.viajes, seg =
    mi♭ en «Peligro. Dentro.»); el tema en menor, en grave, en los huecos del diálogo; entran (los pasos se van) */
 function m6RodSK(E, at) { const O = SKROD, X = SON_SK.SKROD, [e0, e1] = X.entran;
   m6CadaSK(X.olfateo[0] + .3, X.olfateo[1], 1.3).forEach((t, k) => at(t, a => m6OlfateaSK(a, .9, 3, k)));
+  at(X.pared, a => thump(a, .18, 70));   /* «La pared, sí.»: el contrapicado; un golpe sordo, por debajo de Grímr */
   for (let t = X.pasos0, k = 0; t < e1; t += .42, k++) { if (t > X.llegan && t < e0) continue;   /* en el agujero, hablando, no se anda */ const u = clamp((t - e0) / Math.max(.3, e1 - e0)); at(t, a => { m6PasoSK(a, .65 * (1 - .8 * u), k, { dest: u > 0 ? sonBusSK('lejos') : null }); m6PezunaSK(a + .2, .5 * (1 - .8 * u), k); }); }
   at(O.agujero, a => sonRuidoSK(a, O.END - O.agujero + .5, { type: 'bandpass', f: 230, f2: 380, q: .7, vol: .025, atk: 1.5, rel: 1, dest: sonBusSK('sfxSala') }));
   at(O.agujero + .4, a => sonConBusSK('sala', () => m6ArcoSK(38, a, O.dentro - O.agujero - .2, .7, { atk: 1.2 }))); at(O.dentro - .1, a => sonConBusSK('sala', () => m6ArcoSK(39, a, 2.6, .45, { atk: .3, trem: 6, f: 380 })));
@@ -475,6 +498,7 @@ function m6RodSK(E, at) { const O = SKROD, X = SON_SK.SKROD, [e0, e1] = X.entran
    pezuñas); Pliego se queda atrás, la boca encima, el brazo dentro, el CRAC y el éter. Masticar una vez, LA CARA (silencio y una púa), el pfff, frotarse y
    huir; Brusca asiente; contar los botones, echárselos (doce), y ordenarlos por colores (el tema de la casa, por fin en mayor) */
 function m6TesSK(E, at) { const S = SKTES, X = SON_SK.SKTES, niv = m6NivSK({ habla: 1 });
+  [0, .4, .8].forEach((dt, k) => at(X.llegan + dt, a => m6PasoSK(a, .35, k + 40, { dest: sonBusSK('cuevaFx') })));   /* salen del agujero */
   for (let t = S.A + .7, k = 0; t < X.clac; t += 1.1 + .9 * hsh(k, 801), k++) at(t, a => noiseHit(a, .02, { type: 'bandpass', f: 3000 + 2000 * hsh(k, 803), q: 4, vol: .012, dest: sonBusSK('cuevaFx') }));
   m6TocaSK(E, X.grave, { ver: 'grave', forma: [['Am', 0, 8], ['Am', 0, 8], ['Am', 0, 8]], bus: 'cueva', v: .9, cae: m6CaeSK, niv, hasta: S.cepo - .2 });
   at(X.montana + .3, a => sonConBusSK('caja', () => { [62, 66, 69, 74, 78, 81, 86, 90, 93].forEach((n, i) => m6PuaSK(n + 12, a + i * .07, .55)); [74, 81, 86].forEach((n, i) => sonCelestaSK(n + 12, a + .7 + i * .1, .35)); }));
@@ -485,7 +509,7 @@ function m6TesSK(E, at) { const S = SKTES, X = SON_SK.SKTES, niv = m6NivSK({ hab
   at(X.frio - .3, a => m6CarambanoSK(a, .5)); at(S.polvo - .2, a => m6PolvoSK(a, .8));
   { const ESC = [50, 52, 53, 55, 57, 58, 60, 62]; for (let t = X.puntillas + .1, k = 0; t < X.sentado - .1; t += .38, k++) at(t, a => { m6BotonSK(a, .45, k + 80, { dest: sonBusSK('sfxSala') }); sonConBusSK('cueva', () => m6PuaSK(ESC[k % ESC.length] + 12, a, .5)); }); }
   at(X.sentado, a => m6BotonesSK(a, 10, .6, .7, 3, { dest: sonBusSK('sfxSala') }));
-  at(S.cepo, a => { const du = Math.max(.5, X.clac - S.cepo - .15), d = sonBusSK('sfx'); tone(1318.5, a, du, .01, 'sine', 1400, d, du * .7); tone(2637, a, du, .003, 'sine', 2800, d, du * .8); m6CrujeSK(a + .3, .6, 21, { dur: .7, f: 120, bp: 1500 }); m6CrujeSK(a + 1.6, .5, 22, { dur: .6, f: 140, bp: 1600 }); });
+  at(S.cepo, a => { const du = Math.max(.5, X.clac - S.cepo - .15), d = m6BajoVozSK(sonBusSK('sfx'), a, S.cepo, du, .12); tone(1318.5, a, du, .01, 'sine', 1400, d, du * .7); tone(2637, a, du, .003, 'sine', 2800, d, du * .8); m6CrujeSK(a + .3, .6, 21, { dur: .7, f: 120, bp: 1500 }); m6CrujeSK(a + 1.6, .5, 22, { dur: .6, f: 140, bp: 1600 }); });
   at(X.desenvaina, a => { noiseHit(a, .4, { type: 'bandpass', f: 3000, f2: 6000, q: 2, vol: .06, atk: .05, dest: sonBusSK('sfx') }); tone(2400, a + .35, .7, .012, 'sine', 2390, sonBusSK('sfx'), .002); });
   at(X.gancho, a => { m6HojalataSK(a, .3, 70, { dur: .3 }); tone(3100, a, .3, .01, 'sine', null, sonBusSK('sfx'), .001); }); at(X.tira, a => noiseHit(a, Math.max(.3, X.clac - X.tira - .05), { type: 'bandpass', f: 900, f2: 1400, q: 1.5, vol: .06, atk: .1, dest: sonBusSK('sfxSala') }));
   at(X.clac, a => m6CepoSK(a, .8, X.eco.map(t => t - X.clac)));
@@ -497,7 +521,7 @@ function m6TesSK(E, at) { const S = SKTES, X = SON_SK.SKTES, niv = m6NivSK({ hab
   at(S.atras + .3, a => m6BotonesSK(a, 8, .8, .7, 5, { dest: sonBusSK('sfxSala') }));
   at(X.boca, a => { const du = Math.max(.4, X.crac - X.boca); m6BocaSK(a, du, 1); sonConBusSK('sala', () => m6ArcoSK(39, a, du, .6, { trem: 9, atk: .3, rel: .05 })); });
   at(X.vuelve, a => whoosh(a, .3, .6, 600, 2000)); at(X.mete, a => { cloth(a, .2, .4); noiseHit(a, .15, { type: 'lowpass', f: 600, vol: .08, brown: true, dest: sonBusSK('sfxSala') }); });
-  at(X.crac, a => m6CracSK(a, .65)); at(S.eter, a => sonEterSK(a, 2.2, .2));
+  at(X.crac, a => m6CracSK(a, .65)); at(S.eter, a => sonEterSK(a, 2.2, .2, { dest: m6BajoVozSK(sonBusSK('sfx'), a, S.eter, 2.4, .45) }));   /* bajo «Antebrazo derecho. Se anota.», el éter cede */
   at(X.mastica, a => m6MasticaGrandeSK(a, 1)); at(S.quieto + .5, a => m6PuaSK(81, a, .7, { dest: sonBusSK('cuevaFx'), cents: 30 })); at(X.pfff, a => m6PfffSK(a, 1, .7));
   at(X.retrocede, a => { m6FrotaSK(a, 1.8, 1); m6UnasSK(a + .3, 1.8, .8, 2, { rate: 10, pan: [0, .9], fade: true }); });
   at(X.asiente, a => sonBalidoSK(a, .35, .4));
@@ -513,7 +537,8 @@ function m6TesSK(E, at) { const S = SKTES, X = SON_SK.SKTES, niv = m6NivSK({ hab
    MECANISMO QUE ARRANCA y EL VALS ENTERO, por primera vez, con todo (hasta el ojo de la Durmiente); la taza que se cae; el clic de la lámpara; el rellano
    que gira; las parejas */
 function m6RelSK(E, at) { const L = SKREL, X = SON_SK.SKREL, niv = m6NivSK({ habla: 1 }), ojo = SON_SK.SKCOB.ojo;
-  X.arrastra.forEach(([a0, a1], k) => at(a0, a => m6ArrastraSK(a, Math.max(.4, a1 - a0), k === 1 ? .5 : .6)));
+  at(X.salen, a => cloth(a, .2, .3));   /* salen */
+  X.arrastra.forEach(([a0, a1], k) => at(a0, a => m6ArrastraSK(a, Math.max(.4, a1 - a0), k === 1 ? .5 : .6, m6BajoVozSK(sonBusSK('sfxSala'), a, a0, a1 - a0, .3))));   /* el arrastre cede bajo las voces («Cuerda general…») */
   m6TocaSK(E, m6RejSK(L.ejercitos, L.paran + 6, .42), { ver: 'marcha', forma: [['A', 0, 8], ['A', 0, 8]], corneta: .7, tambor: .8, v: .8, pan: -.55, cae: m6CaeSK, niv, hasta: L.paran });
   m6TocaSK(E, m6RejSK(L.ejercitos + 1.3, L.paran + 6, .3), { ver: 'minue', forma: [['B', 0, 8], ['B', 0, 8], ['B', 0, 8]], tazas: .6, v: .8, pan: .55, cae: m6CaeSK, niv, hasta: L.paran });
   { const [z0, z1] = X.taza; let t = z0, g = .07, k = 0; while (t < z1 - .02 && k < 300) { const kk = k; at(t, a => m6PorcelanaSK(a, .18 + .1 * hsh(kk, 831), kk + 500, { f: 2300, dur: .4, pan: .35 })); t += g; g *= 1.045; k++; } }
@@ -525,7 +550,7 @@ function m6RelSK(E, at) { const L = SKREL, X = SON_SK.SKREL, niv = m6NivSK({ hab
   X.vueltas.forEach(t => at(t, a => m6CarracaSK(a, 7, 1.1, .9)));
   tres.forEach(([t0, t1, p], k) => { const ns = p === 'A' ? [74, 69, 74] : [78, 79, 81], du = t1 - t0, T = [0, .3, .68].map(u => t0 + .05 + u * du);
     T.forEach((t, i) => at(t, a => sonConBusSK('caja', () => { const n = ns[i] - 1.3 - .5 * i - .3 * k; m6PuaSK(n + 12, a, .8); if (p === 'A') { m6CornetaSK(n, a, Math.min(.5, du * .3), .6); m6TamborJugSK(a, .5); } else sonCelestaSK(n + 12, a, .5, { dur: 1 }); }))); });
-  at(X.papel[0], a => m6PapelSK(a, X.papel[1] - X.papel[0], 1)); at(X.placa, a => m6LatonSK(a, .7));
+  at(X.papel[0], a => m6PapelSK(a, X.papel[1] - X.papel[0], 1)); at(X.placa, a => m6LatonSK(a, .7, m6BajoVozSK(sonBusSK('cuevaFx'), a, X.placa, 2.5, .3)));
   at(X.gurruno, a => { for (let k = 0; k < 9; k++) noiseHit(a + k * .05 + .03 * hsh(k, 841), .05, { type: 'bandpass', f: 1800 + 2400 * hsh(k, 843), q: 1, vol: .035, dest: sonBusSK('sfx') }); });
   at(X.carrera[0], a => { const du = X.carrera[1] - X.carrera[0]; m6ArrastraSK(a, du, .8); for (let k = 0; k < du / .2; k++) m6PasoSK(a + k * .2, .5, k + 60); }); at(X.clonc, a => m6CerraduraSK(a, 1));
   X.gira.forEach((t, k) => { const du = Math.max(.4, X.giras[k] - t); at(t, a => m6GiraSK(a, du / .85, 1, k)); });
@@ -538,7 +563,7 @@ function m6RelSK(E, at) { const L = SKREL, X = SON_SK.SKREL, niv = m6NivSK({ hab
    deprisa); el suelo que brilla; EL CLIC del ojo de la Durmiente (el vals se acaba ahí); el suelo que se abre, la caída y el túnel, entre una lluvia de botones */
 function m6CobSK(E, at) { const X = SON_SK.SKCOB;
   X.senas.forEach(t => at(t, a => { whoosh(a, .3, .2, 600, 1400); cloth(a, .2, .3); }));
-  X.sacos.forEach((t, k) => { const v = (k < 4 ? 1 : .5) * m6CedeSK(t, .4); at(t, a => m6SacoSK(a, v, k)); });
+  X.sacos.forEach((t, k) => { const v = (k < 4 ? 1 : .5) * m6CedeSK(t, .25); at(t, a => m6SacoSK(a, v, k)); });
   at(X.brilla, a => sonBrillaSK(a, Math.max(1, X.ojo - X.brilla), 1)); at(X.ojo, a => m6OjoSK(a, 1.1, true));
   at(X.abre, a => { m6CrujeSK(a, .8, 31, { dur: .4, f: 60, bp: 600 }); thump(a + .2, .5, 90); noiseHit(a + .2, .1, { type: 'lowpass', f: 500, vol: .12, brown: true, dest: sonBusSK('sfxSala') }); });
   at(X.caen, a => { sonCaeVacioSK(a, Math.max(.6, X.tunel[1] - X.caen), 1); m6LluviaSK(a, Math.max(.6, X.tunel[1] - X.caen), .8, 1); }); at(X.tunel[0], a => sonTunelSK(a, Math.max(.6, X.tunel[1] - X.tunel[0]) + .4, .5)); }

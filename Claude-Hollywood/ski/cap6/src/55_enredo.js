@@ -58,7 +58,7 @@ const enrPliegoCestaSK = t => t < SKENR.silla || t >= SKENR.baja5;
 const ENR_PLI_CESTA_SK = { x: -2585, dz: -205, alto: 110 };    /* Pliego, sentado en el borde de delante de la cesta (dentro lo tapa el mimbre) */
 function enrEscaleraSK(t, cam) { const u = enrCestaSK(t), v = enrViajeSK(t), top = enrTopSK();
   camSet(cam);
-  casEscaleraSK(put, t, { dia: 0, u, dir: v ? v.dir : 1, serrin: false, items: (put_, tt, D) => { const C = D.cesta, B = C.alto;
+  casEscaleraSK(put, t, { grado: GRADO6_SK, dia: 0, u, dir: v ? v.dir : 1, serrin: false, items: (put_, tt, D) => { const C = D.cesta, B = C.alto;
     jugSerrinSK(put_, t, C.serrin[0], C.serrin[1], { ...D.opcSK(C.serrin[0], C.serrin[1]), dir: C.serrinDir, serrin: enrSerrinCantSK(t), ...enrSerrinSK(t) });
     skiSK(put_, t, C.ski[0], C.ski[1], { ...skiEstadoSK(t), ...D.opcSK(C.ski[0], C.ski[1]), dir: 1, bolsa: botonesSK(t), ...enrSkiCestaSK(t) });
     if (enrBruscaCestaSK(t)) monstruoSK(put_, t, 'brusca', C.brusca[0], C.brusca[1], { ...D.opcSK(C.brusca[0], C.brusca[1]), dir: 1, anim: 'masticar' });
@@ -97,7 +97,7 @@ function enrSkiCampSK(t) { const S = SKENR, x6 = 3645, z6 = 2080, xa = 3555;
   if (t < S.clavo) { const ta = S.error2 + .9; return t < ta ? { x: x6 - (ta - t) * 450, z: z6, o: { anim: 'correr', dir: 1 } } : { x: x6, z: z6, o: { anim: t < S.ingenioso ? 'firme' : 'reposo', dir: 1 } }; }
   return { x: 3420, z: 1965, o: { anim: 'miraArriba', dir: -1 } }; }
 function enrCampSK(t, cam) { camSet(cam);
-  casCampamentoSK(put, t, { dia: 0, items: (put_, tt, D) => { const F = D.fila, L = D.opcSK(3600, 2080);
+  casCampamentoSK(put, t, { grado: GRADO6_SK, dia: 0, items: (put_, tt, D) => { const F = D.fila, L = D.opcSK(3600, 2080);
     jugTropaSK(put_, t, F[0][0], F[0][1], F.length, { ...L, dx: F[1][0] - F[0][0], anim: 'firme', dir: 1, pos: false, cada: i => i === 6 ? null : {} });
     const co = enrCoronelSK(t), Rc = jugCoronelSK(put_, t, co.x, co.z, { ...D.opcSK(co.x, co.z), ...co.o });
     if (co.parte && Rc.mano) jugUtilSK(put_, 'parte', Rc.mano[0], Rc.mano[2] - 2, { ...D.opcSK(co.x, co.z), y: Rc.mano[1] - 30, dir: -1, sombra: false });
@@ -131,7 +131,7 @@ function enrPliegoSalSK(t, D) { const S = SKENR; if (!enrEnSK(t, S.silla, S.baja
   if (t >= S.precioso) { o.anim = 'encantado'; o.t0 = S.precioso; }
   return { x: lerp(px - 110, px, h), z: pz, o }; }
 function enrSalonSK(t, cam) { camSet(cam); const S = SKENR;
-  casSalonSK(put, t, { dia: 0, velas: 1, tazaSki: false, items: (put_, tt, D) => { const L = D.opcSK(0, 1130);
+  casSalonSK(put, t, { grado: GRADO6_SK, dia: 0, velas: 1, tazaSki: false, items: (put_, tt, D) => { const L = D.opcSK(0, 1130); if (typeof corTechoSK === 'function') corTechoSK(put_);
     jugCorteSK(put_, t, D.sillas, { ...L, vista: 'frente', anim: 'sentada', asiento: D.asiento, cada: i => enrMunecaSK(t, i) });
     const [mx, mz, md] = D.marquesa; jugMarquesaSK(put_, t, mx, mz, { ...D.opcSK(mx, mz), dir: md, ...(enrEnSK(t, S.cojin, S.ellos) ? { anim: 'senala', ang: 1.5, t0: S.cojin + .1 } : { anim: 'sentada' }) });
     const sk = enrSkiSalSK(t); if (sk) skiSK(put_, t, sk.x, sk.z, { ...skiEstadoSK(t), ...D.opcSK(sk.x, sk.z), bolsa: botonesSK(t), dir: sk.dir, ...(sk.sentado ? { y: D.asiento } : {}), ...sk.o });
@@ -213,7 +213,7 @@ function enrRodEstSK(t, D) { const R = SKROD, I = ENR_ROD_SK.ini, A = ENR_ROD_SK
     st[id] = { x, z, anda, a: t >= R.entran ? 1 - enrTSK(z, D.agujero.z - 400, D.agujero.z - 30) : enrEnSK(t, R.agujero, R.agujero + 1.0) ? 0 : 1 }; }   /* en el plano de la boca aún no han llegado */
   return st; }
 function enrPasilloSK(t, cam) { const R = SKROD; camSet(cam);
-  casPasilloSK(put, t, { dia: 0, items: (put_, tt, D) => { const st = enrRodEstSK(t, D), pared = enrParedSK();
+  casPasilloSK(put, t, { grado: GRADO6_SK, dia: 0, items: (put_, tt, D) => { const st = enrRodEstSK(t, D), pared = enrParedSK();
     const b = st.brusca, s = st.ski, p = st.pliego, olf = Math.floor(t * 6) % 4;
     monstruoSK(put_, t, 'brusca', b.x, b.z, { ...D.opcSK(b.x, b.z), dir: t < R.agujero ? 1 : -1, anim: b.anda ? (t < R.agujero ? 'olfatea' : 'andar') : 'reposo', olfato: t < R.dentro ? olf : undefined, a: b.a });
     const so = { anim: s.anda ? 'andar' : 'reposo', dir: 1 };

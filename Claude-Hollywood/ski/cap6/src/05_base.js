@@ -73,6 +73,9 @@ function atuendoSK(t) {
   return q;
 }
 function gorroBruscaSK(t) { return t >= SKENR.cabra && t < SKENR.recoge; }
+/* EL VELO DE LA NOCHE de la casa (o.grado de los decorados de E3, 28_casa.js; 1 por defecto): a 1 la noche salía muy azul y oscura y aplanaba a SKI (D4).
+   Todas las escenas de la casa de este capítulo lo pasan (integración) */
+const GRADO6_SK = .7;
 /* LA CONTINUIDAD DE SKI en este capítulo: las opciones de skiSK que no dependen del plano sino del momento de la película. Todas las escenas pintan a SKI con
    skiSK(put_, t, x, z, { ...skiEstadoSK(t), anim, dir, luz… }) para que lleve lo mismo en todas partes: la máscara (sin casco), Ganga, los parches de los
    capítulos 1 a 5 (pecho, antebrazo y hombro izquierdos, mano e índice derechos, pie izquierdo, hombro derecho) y, desde SKTES.crac, el ANTEBRAZO DERECHO
