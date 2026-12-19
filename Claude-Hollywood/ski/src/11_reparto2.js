@@ -243,6 +243,7 @@ function rep2PliegoSK(o = {}) {
     repPonSK(g, xl + 3, ey + 1, 'P'); repPonSK(g, xl + 4, ey + 1, 'P'); }, undefined, null); };
   if (abierta) C.capa(g => { repPolSK(g, [P(x0 + 1, 0, 0), P(x1 - 1, 0, 0), P(x1 - 1, 10, 0), P(x0 + 1, 10, 0)], 'mmmns', { rim: false, borde: false });
     repPolSK(g, [P(x0 + 1, 0, 0), P(x1 - 1, 0, 0), lidF[1], lidF[0]], 'nnnnn', { rim: false, borde: false }); }, undefined, null);
+  if (abierta && o.botones) rep2Pliego6SK(C, o, 'dentro', { x0, x1, xm, dx, rimY, P });
   if (abierta) C.capa(g => { for (let x = x0 + 2; x <= x1 - 2; x++) { const q = (x - x0) % 3, X = x + dx; if (q === 1) { repPonSK(g, X, rimY - 1, 's'); continue; }
     repPonSK(g, X, rimY - 1, q ? 't' : 'T'); repPonSK(g, X, rimY - 2, 'T'); } }, undefined, null);
   /* capítulo 4 · el acta tendida delante de él, en su mismo suelo (el mostrador o la mesa donde está subido): torcida (actaSesgo px) o cuadrada, y con su lacre */
@@ -315,9 +316,25 @@ function rep2PliegoSK(o = {}) {
   if (o.burb !== undefined) C.capa(g => { const B0 = [x1 - 1 + dx, rimY - 3]; for (let i = 0; i < 4; i++) { const u = ((o.burb + i / 4) % 1 + 1) % 1, y = B0[1] - u * (B0[1] + 56), x = B0[0] - i * 3.4 + Math.sin(u * 7 + i * 2.2) * 1.8;
     if (u < .18) repPonSK(g, x, y, 'G'); else if (u < .92) repFilasSK(g, Math.round(x), Math.round(y), i % 2 ? ['GZ', 'GG'] : ['.G.', 'GZG', '.G.']); else repPonSK(g, x, y, 'Z'); } }, undefined, null);
   if (o.lagrima && abierta && fi > .3) C.capa(g => { const ey = Math.round(OJ[1]) - 1, xl = Math.round(OJ[0]) - 4; repPonSK(g, xl, ey + 2, 'W'); repPonSK(g, xl - 1, ey + 3 + (o.lagrima > 1 ? 1 : 0), 'W'); if (o.lagrima > 1) { repPonSK(g, xl + 7, ey + 2, 'W'); repPonSK(g, xl + 8, ey + 3, 'W'); } }, undefined, null);
+  if (o.suelta !== undefined || o.terrones !== undefined || (o.hilo && punta) || o.huele !== undefined || (o.botones && fi < 1.2)) rep2Pliego6SK(C, o, 'fuera', { x0, x1, xm, dx, rimY, P, punta });
   C.out.punta = punta; C.out.aro = aro;
   return C.out;
 }
+/* capítulo 6 · lo nuevo de Pliego: los botones de dentro (o.botones 0…1: el montón asoma por encima del borde), los que suelta al correr (o.suelta: fase),
+   los terrones que le caen dentro (o.terrones: fase), el hilo con que se mide (o.hilo 0…1: de la punta de la lengua al suelo) y el olfateo (o.huele 0…3) */
+Object.assign(REP2_PAL_PLIEGO_SK, { A: [214, 72, 64], C: [74, 128, 210], E: [236, 200, 64], H: [96, 176, 104], J: [240, 238, 226], U: [252, 252, 248], V: [206, 206, 198] });
+function rep2Pliego6SK(C, o, cual, q) { const { x0, x1, xm, dx, rimY } = q, BOT = 'ACEHJ', bot = (g, x, y, n) => { repPonSK(g, x, y, BOT[n % 5]); };
+  if (cual === 'dentro') { C.capa(g => { const b = repClampSK(o.botones); for (let x = x0 + 2; x <= x1 - 2; x++) { const u = (x - xm) / ((x1 - x0) / 2 - 1), hgt = Math.max(0, Math.round(b * 4.5 * (1 - u * u))) + (b > 0 ? 1 : 0);
+      for (let j = 0; j < hgt; j++) { const n = Math.floor(hsh(x * 1.7 + j * 3.1, 11) * 5); bot(g, x + dx, rimY - 1 - j, n); if (hsh(x + j * 2.3, 12) < .18) repPonSK(g, x + dx, rimY - 1 - j, 'k'); } } }, undefined, null); return; }
+  C.capa(g => {
+    if (o.botones && (o.tapa ?? 40) < 69) { /* con la tapa entornada: los que rebosan por el canto y alguno por delante */ const b = repClampSK(o.botones);
+      for (let x = x0 + 1; x <= x1 - 1; x++) { const n = Math.floor(hsh(x * 2.3, 13) * 5); bot(g, x + dx, rimY - 1, n); if (b > .5 && Math.abs(x - xm) < 5 && hsh(x, 14) < .7) bot(g, x + dx, rimY - 2, n + 2); }
+      if (b > .8) for (const [a, h] of [[-3, 1], [2, 2], [5, 1]]) bot(g, Math.round(xm + a + dx), rimY + h, a + 7); }
+    if (o.suelta !== undefined) for (let i = 0; i < 4; i++) { const u = ((o.suelta + i / 4) % 1 + 1) % 1, x = x0 + 1 + dx - u * 16 - i, y = Math.min(-1, rimY - 3 - u * 10 + u * u * 26); bot(g, x, y, i * 2); if (u < .5) bot(g, x + 1, y, i * 2); }
+    if (o.terrones !== undefined) for (let i = 0; i < 3; i++) { const u = ((o.terrones + i / 3) % 1 + 1) % 1; if (u > .88) continue; const x = Math.round(xm + dx + (i - 1) * 3.5), y = Math.round(rimY - 22 + u * 20); repFilasSK(g, x, y, ['UV', 'VV']); }
+    if (o.hilo && q.punta) { const tp = q.punta, n = Math.round(repClampSK(o.hilo) * Math.max(0, -tp[1])); for (let j = 1; j <= n; j++) repPonSK(g, tp[0] + (j % 7 === 3 ? 1 : 0), tp[1] + j, j % 3 ? 'R' : 'r'); if (n > 2) repFilasSK(g, Math.round(tp[0]) - 1, Math.round(tp[1]), ['RrR']); }
+    if (o.huele !== undefined) { const N = [x1 + 2 + dx, rimY - 2], k = o.huele % 4; for (let i = 0; i < 2; i++) { const u = (k + i * 2) % 4; repPonSK(g, N[0] + u, N[1] - 1 - (u >> 1) - i * 2, u < 2 ? 'G' : 'Z'); } }
+  }, undefined, null); }
 
 /* =====================================================================
    LA SETA MAYOR · colmenilla anciana: el sombrero alto de panal (crestas claras, alvéolos hondos), el pie color crema
@@ -878,6 +895,31 @@ Object.assign(REP_ANIM_T_SK.pliego, { encantado: .07, mide: .3, pluma: .28, escr
 REP_UNA_SK.pliego.push('encantado', 'prueba', 'contrato', 'cierra'); REP_AVANCE_SK.pliego.saltitos = 2.1;
 REP_EXTRA_SK.pliego.push('lenguaA', 'toque', 'pluma', 'libro', 'libroEsc', 'libroP');
 if (typeof REP_CAP5_SK !== 'undefined') REP_CAP5_SK.pliego = ['encantado', 'mide', 'pluma', 'escribe', 'saltitos', 'prueba', 'contrato', 'calzo', 'leeLengua', 'cierra'];
+/* Pliego · capítulo 6 (la Casa). Opciones nuevas: botones (0…1), suelta (fase), terrones (fase), hilo (0…1), huele (0…3).
+     mideHilo (8, una)      saca un hilo rojo con la punta de la lengua y se mide de arriba abajo, muy serio (el cabo llega al suelo en el cuadro 5)
+     huele (6, bucle)       olfatea hacia delante (a otro contable), con la tapa entornada y desconfiado (capítulo 7)
+     silla (6, bucle)       sentado en una silla de muñeca (súbelo con o.y), la tapa abierta de par en par y los terrones cayéndole dentro; encantado
+     tesoro (6, bucle)      en lo alto del montón, la tapa entreabierta y lleno de botones hasta el borde («Es vocacional»)
+     sueltaBotones (6, bucle, avanza)   corriendo, la tapa que bota y los botones que se le escapan por detrás
+     pesado (6, bucle, avanza poco)     se queda atrás, cargado: andar lento, bajo, sudando
+     desmayo (6, una)       de felicidad: se abre del todo, pone los ojos en blanco y se cae (la lengua colgando; gíralo con o.rot si hace falta)
+     llora (4, bucle)       llora de alegría: la tapa que tiembla, los ojos contentos y lágrimas */
+Object.assign(REP_ANIM_SK.pliego, {
+  mideHilo: [{ tapa: 50, lengua: .5, lenguaModo: 'ofrece', expr0: 'neutro' }, { tapa: 54, lengua: 1, lenguaModo: 'colgando', hilo: .2, expr0: 'abajo' }, { tapa: 54, lengua: 1, lenguaModo: 'colgando', hilo: .45, expr0: 'abajo' },
+    { tapa: 54, lengua: 1, lenguaModo: 'colgando', hilo: .7, expr0: 'abajo' }, { tapa: 54, lengua: 1, lenguaModo: 'colgando', hilo: .9, expr0: 'abajo' }, { tapa: 54, lengua: 1, lenguaModo: 'colgando', hilo: 1, expr0: 'abajo' },
+    { tapa: 56, lengua: 1, lenguaModo: 'colgando', hilo: 1, expr0: 'pedante' }, { tapa: 58, lengua: 1, lenguaModo: 'colgando', hilo: 1, expr0: 'parpadeo' }],
+  huele: repN8(6, i => ({ tapa: 18 + (i % 2) * 4, huele: i % 4, dx: i % 3 === 1 ? 1 : 0, expr0: i === 4 ? 'parpadeo' : 'enfado' })),
+  silla: repN8(6, i => ({ tapa: 100 + (i % 2) * 6, terrones: i / 6, expr0: i === 3 ? 'parpadeo' : 'contento', ...(i === 5 ? { mov: 1 } : {}) })),
+  tesoro: repN8(6, i => ({ tapa: 26 + (i % 3 === 2 ? 2 : 0), botones: 1, expr0: i === 4 ? 'parpadeo' : 'contento' })),
+  sueltaBotones: repN8(6, i => ({ fase: i / 6, tapa: [20, 44, 30, 50, 24, 40][i], botones: .7, suelta: i / 6, dy: rep2CorreSK[i], expr0: 'miedo' })),
+  pesado: repN8(6, i => ({ fase: i / 6, tapa: 22 + (i % 2) * 2, dy: 1, sudor: i % 3 === 0 ? 1 + (i % 2) : undefined, expr0: i === 4 ? 'parpadeo' : 'triste' })),
+  desmayo: [{ tapa: 96, expr0: 'contento', mov: 1 }, { tapa: 116, dy: -2, expr0: 'contento' }, { tapa: 104, expr0: 'parpadeo', lengua: .5, lenguaModo: 'colgando' }, { tapa: 70, dx: 1, expr0: 'parpadeo', lengua: 1, lenguaModo: 'colgando', onda: .3 },
+    { tapa: 36, dy: 1, expr0: 'parpadeo', lengua: 1, lenguaModo: 'colgando', onda: .6, polvo: 1 }, { tapa: 30, expr0: 'parpadeo', lengua: 1, lenguaModo: 'colgando', onda: .8 }],
+  llora: repN8(4, i => ({ tapa: 60 + (i % 2) * 4, lengua: 1, lenguaModo: 'colgando', onda: i / 4, expr0: 'contento', lagrima: i % 2 ? 2 : 1, ...(i === 2 ? { mov: 1 } : {}) })) });
+Object.assign(REP_ANIM_T_SK.pliego, { mideHilo: .2, huele: .14, silla: .16, tesoro: .3, sueltaBotones: .07, pesado: .16, desmayo: .14, llora: .12 });
+REP_UNA_SK.pliego.push('mideHilo', 'desmayo'); Object.assign(REP_AVANCE_SK.pliego, { sueltaBotones: 3.2, pesado: .6 });
+REP_EXTRA_SK.pliego.push('botones', 'suelta', 'terrones', 'hilo', 'huele');
+if (typeof REP_CAP6_SK !== 'undefined') REP_CAP6_SK.pliego = ['mideHilo', 'huele', 'silla', 'tesoro', 'sueltaBotones', 'pesado', 'desmayo', 'llora'];
 /* la Seta Mayor */
 rep2FichaSK('mayor', 'La Seta Mayor', 'Colmenilla anciana, dulcísima; es la que manda (y la que pone la mesa)', { base: 300, paso: 1.02, onda: 'triangle' }, REP2_PAL_MAYOR_SK, 36, 66, 44, 14, [24, 20, 54, 52], rep2MayorSK, {
   reposo: [{}, { inclina: 1 }, { inclina: 1, dy: 1 }, { inclina: 0 }],
