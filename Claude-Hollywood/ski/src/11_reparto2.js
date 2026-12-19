@@ -148,6 +148,49 @@ const REP2_OJOS_PLIEGO_SK = {   /* 3×3 en la oscuridad (Z blanco, k pupila, d p
   enfado: [['d..', 'Zdd', 'Zkk'], ['..d', 'ddZ', 'Zkk']], parpadeo: [['...', '...', 'ddd']], abajo: [['ddd', 'ddd', 'Zkk'], ['ddd', 'ddd', 'Zkk']],
   triste: [['..d', 'Zdd', 'Zkk'], ['d..', 'ddZ', 'Zkk']] };
 const REP2_PDX_SK = -5, REP2_PDY_SK = -3, REP2_PDZ_SK = 10;
+/* ---------- capítulo 5 · la lengua de Pliego que va a un punto y lo que sostiene.
+   lenguaModo 'mide' (cinta métrica con rayas y uña de latón) | 'punta' (la lengua tal cual) | 'contrato' (la hoja bajo la mano que firma), los tres hacia
+   o.lenguaA = [x, alto] en px de su cuadro (x hacia delante desde su centro, alto sobre su suelo; hasta 54 × 56); 'lee' (se la pone delante de los ojos);
+   'pluma' (sostiene la pluma: o.pluma = [x, alto] del plumín); 'libro' (lleva el libro cerrado: o.libroP = [x, alto]). o.toque (1 · 2): chispa en la punta. */
+function rep2Lengua5SK(o, modo, b, rimY, dx) {
+  const cur = (P1, A, comba) => { const c = [(P1[0] + A[0]) / 2, (P1[1] + A[1]) / 2 + comba], out = []; for (let i = 0; i <= 8; i++) { const u = i / 8, v = 1 - u; out.push([v * v * P1[0] + 2 * u * v * c[0] + u * u * A[0], v * v * P1[1] + 2 * u * v * c[1] + u * u * A[1]]); } return out; };
+  const pt = (q, def) => { const a = Array.isArray(q) ? q : def; return [Math.max(-40, Math.min(54, a[0])) + dx, -Math.max(-4, Math.min(56, a[1]))]; };
+  if (modo === 'mide' || modo === 'punta' || modo === 'contrato') { let A = pt(o.lenguaA, modo === 'mide' ? [36, 34] : modo === 'punta' ? [30, 22] : [32, 28]); if (modo === 'contrato') A = [A[0] - 3, A[1] + 3];
+    const P1 = [b[0] + 3, b[1] - 1.5]; return [b, ...cur(P1, A, modo === 'mide' ? 1.5 : 3)]; }
+  if (modo === 'lee') return [b, [b[0] + 5, rimY - 1.5], [b[0] + 10, rimY - 4], [b[0] + 12, rimY - 9], [b[0] + 11, rimY - 15]];
+  if (modo === 'pluma') { const N = pt(o.pluma, [22, 20]), H = [N[0] + 1, N[1] - 3], P1 = [b[0] + 4, rimY - 3]; return [b, ...cur(P1, H, H[1] < P1[1] - 6 ? -6 : -4)]; }
+  if (modo === 'libro') { const B = pt(o.libroP, [16, 8]), P1 = [b[0] + 3, rimY - 3]; return [b, ...cur(P1, B, -5)]; }
+  return null; }
+function rep2Pliego5SK(g, o, modo, pts, tip, lk, b, rimY) {
+  const PAP = 'YYyXx', x = Math.round(tip[0]), y = Math.round(tip[1]);
+  if (modo === 'mide') { rep2PorSK(pts, (px, py, d) => { const q = Math.round(d); if (Math.abs(d - q) < .26 && q > 3 && q % 3 === 0) repSobreSK(g, px, py, q % 9 === 0 ? 'k' : 'x', 'YyX'); });
+    repFilasSK(g, x - 1, y - 1, ['oP', 'Pp']); }
+  if (modo === 'contrato' && lk > .75) { /* la hoja: el renglón de la firma queda en lenguaA (donde llega la mano que firma) */
+    const ax = x + 3, ay = y - 3; repPolSK(g, [[ax - 8, ay - 9], [ax + 4, ay - 10], [ax + 5, ay + 3], [ax - 7, ay + 4]], PAP, { cur: .3, l: .3 });
+    for (let j = 0; j < 4; j++) repLineaSK(g, ax - 6, ay - 8 + j * 2, ax + 2 - (j === 3 ? 4 : 0), ay - 8.3 + j * 2, j ? 'x' : 'k', 'YyX');
+    repLineaSK(g, ax - 5, ay + 1, ax + 2, ay + 1, 'X', 'Yy');
+    const fi = o.firma || 0; if (fi > 0) { const F = ['.v.vv.v', 'v.vv.v.'], n = Math.ceil(fi * 7); F.forEach((r, j) => { for (let i = 0; i < n; i++) if (r[i] !== '.') repPonSK(g, ax - 5 + i, ay - 1 + j, 'v'); }); }
+    const se = o.sello || 0; if (se > 0) { const c = [ax + 2, ay + 1]; if (se < .5) repElSK(g, c[0], c[1] - (1 - se * 2) * 4, 1.2, 1.2, 'SRRrr'); else { repElSK(g, c[0], c[1], 2, 1.7, 'SRRrr', { l: .2 }); repPonSK(g, c[0], c[1], 'r'); } } }
+  if (modo === 'lee' && lk > .8) { /* la hoja delante de los ojos; los renglones corren con o.onda */
+    const ax = b[0] + 8, ay = rimY - 20, w = Math.round(((o.onda || 0) % 1) * 4); repPolSK(g, [[ax, ay], [ax + 8, ay + 1], [ax + 9, ay + 13], [ax + 1, ay + 12]], PAP, { cur: .25, l: .3 });
+    for (let j = 0; j < 6; j++) { const yy = ay + 2 + j * 2 - (w % 2); if (yy > ay + 11 || yy < ay + 1) continue; repLineaSK(g, ax + 2, yy, ax + 7 - ((j + w) % 3 === 0 ? 3 : 0), yy + .2, (j + w) % 4 === 0 ? 'k' : 'x', 'YyX'); } }
+  if (modo === 'pluma') { /* la pluma: el plumín abajo y la barba hacia arriba y atrás; la punta de la lengua la abraza */
+    const N = [x - 1, y + 3]; repTuboSK(g, [N, [N[0] + .6, N[1] - 4], [N[0] + 1.6, N[1] - 8], [N[0] + 2.6, N[1] - 12]], [.5, 1.3, 2, .7], 'FFffx', { l: .3 }); repLineaSK(g, N[0], N[1], N[0] + 2.6, N[1] - 12, 'f', 'F'); repPonSK(g, N[0] + 3, N[1] - 7, 'x');
+    repPonSK(g, N[0], N[1], 'k'); repPonSK(g, x, y, 'X'); repPonSK(g, x + 1, y - 1, 'y'); if (o.gota) repPonSK(g, N[0], N[1] + 1 + (o.gota > 1 ? 1 : 0), 'k'); }
+  if (modo === 'libro') rep2TomoSK(g, x, y, 1); }
+/* el libro cerrado (tapas de cuero granate, el canto de las hojas y las cantoneras de latón) y el abierto */
+function rep2TomoSK(g, x, y, cinta) { repPolSK(g, [[x - 5, y - 2], [x + 5, y - 3], [x + 6, y + 2], [x - 4, y + 3]], 'SRrmn', { cur: .2, l: .1 });
+  repLineaSK(g, x - 4, y + 3, x + 6, y + 2, 'F'); repLineaSK(g, x - 3, y + 4, x + 6, y + 3, 'r'); repPonSK(g, x - 5, y - 2, 'P'); repPonSK(g, x + 5, y - 3, 'P'); repPonSK(g, x + 6, y + 3, 'P');
+  if (cinta) { repLineaSK(g, x, y - 3, x + 1, y + 3, 'Y'); repLineaSK(g, x + 1, y - 3, x + 2, y + 3, 'y'); } }
+function rep2LibroSK(g, o, dx) { const X = 13 + dx;
+  if (o.libro === 2) { rep2TomoSK(g, X + 10, -1, 0); return; }
+  repPolSK(g, [[X - 1, -5], [X + 20, -5.5], [X + 23, 3], [X + 2, 3.5]], 'SRrmn', { cur: .2, l: .1 });
+  repPolSK(g, [[X, -5], [X + 9.5, -5.5], [X + 11.5, 2], [X + 2, 2.5]], 'FFFfX', { cur: .15, l: .4 }); repPolSK(g, [[X + 10.5, -5.5], [X + 19, -5], [X + 22, 2.5], [X + 12.5, 2]], 'FFFfX', { cur: .15, l: .4 });
+  repLineaSK(g, X + 10, -5.5, X + 12, 2, 'X');
+  /* las dos columnas: el título de cada una, los renglones de ENTRA (libroEsc) y el hueco en blanco de SALE */
+  repLineaSK(g, X + 2, -4, X + 7, -4, 'k', 'Ff'); repLineaSK(g, X + 12.5, -4, X + 17, -4, 'k', 'Ff');
+  const n = Math.round(3 * repClampSK(o.libroEsc ?? 1)); for (let j = 0; j < n; j++) repLineaSK(g, X + 2.5 + j * .5, -2 + j * 1.5, X + 8 + j * .5 - (j === 2 ? 2 : 0), -2 + j * 1.5, j === n - 1 && (o.libroEsc ?? 1) < 1 ? 'v' : 'x', 'Ff'); }
+
 function rep2PliegoSK(o = {}) {
   const C = repCuadroSK(100, 64, 44, 58), MAD = 'abcde', LAT = 'OoPpq', PAP = 'YYyXx', HIE = 'hIijj', ex = o.expr || o.expr0 || 'pedante';
   const x0 = -8, x1 = 9, xm = .5, anda = o.fase !== undefined && !o.cuelga, alz = anda ? 3 : o.cuelga ? 2 : 0;
@@ -207,18 +250,22 @@ function rep2PliegoSK(o = {}) {
     repPolSK(g, Q, ACT, { cur: .15, l: .4 });
     for (const [y, a, b2] of [[-3, 15, 28], [-2, 16, 29], [-1, 16, 27], [0, 17, 30], [1, 18, 26]]) for (let x = a; x <= b2; x++) if ((x * 7 + y * 3) % 5 && (y & 1 || x % 3)) repSobreSK(g, x + dx + s * (y < -1 ? .8 : .3), y, y === -3 ? 'k' : 'x', 'Ff');
     const se = o.actaSello || 0; if (se > 0) { const c = [29.5 + dx, .4]; if (se < .5) repElSK(g, c[0], c[1] - (1 - se * 2) * 9 - 3, 1.3, 1.3, 'SRRrr'); else { repElSK(g, c[0], c[1], 2.3, 1.5, 'SRRrr', { l: .2 }); repPonSK(g, c[0], c[1], 'r'); repPonSK(g, c[0] - 1, c[1] - 1, 'S'); } } });
+  /* capítulo 5 · el libro de las dos columnas, delante de él y en su mismo suelo: 1 abierto (libroEsc 0…1: renglones de la columna de la izquierda) · 2 cerrado */
+  if (o.libro === 1 || o.libro === 2) C.capa(g => rep2LibroSK(g, o, dx));
   /* la lengua de pergamino */
   const lk = repClampSK(o.lengua || 0), modo = o.lenguaModo || 'suelo'; let punta = null;
   if (abierta && lk > .01) C.capa(g => { const b = [xm + 1.5 + dx, rimY - 1];
-    let Pth;
-    if (modo === 'ofrece') Pth = [b, [b[0] + 4, rimY - 2.6], [b[0] + 9, rimY - 4.2], [b[0] + 14, rimY - 4.4]];
+    let Pth; const C5 = rep2Lengua5SK(o, modo, b, rimY, dx);
+    if (C5) Pth = C5;
+    else if (modo === 'ofrece') Pth = [b, [b[0] + 4, rimY - 2.6], [b[0] + 9, rimY - 4.2], [b[0] + 14, rimY - 4.4]];
     else if (modo === 'colgando') { const w = Math.sin((o.onda || 0) * REP2_TAU_SK) * 1.4; Pth = [b, [b[0] + 1.4, rimY + 2], [b[0] + 1 + w, rimY + 5.5]]; }
     else if (modo === 'flota') { /* capítulo 4: bajo el agua, la lengua sube ondeando por un lado de la boca */ const w = Math.sin((o.onda || 0) * REP2_TAU_SK) * 1.6, v = Math.cos((o.onda || 0) * REP2_TAU_SK) * 1.6, c = [b[0] + 4.5, rimY - 1];
       Pth = [c, [c[0] + 3.5, rimY - 3], [c[0] + 5 + w, rimY - 8], [c[0] + 4.5 + v, rimY - 14], [c[0] + 6 - w, rimY - 20], [c[0] + 5.5 - v, rimY - 25]]; }
     else if (modo === 'dedos') { /* capítulo 4: la lengua baja hasta el papel que tiene delante */ Pth = [b, [b[0] + 5, rimY - 3], [b[0] + 11, rimY - 1.5], [b[0] + 15.5, rimY + 3]]; }
     else Pth = [b, [b[0] + 1.2, rimY + 1.5], [b[0] + 1.8, yb - .5], [b[0] + 3.2, 1.2], [b[0] + 6, 2], [b[0] + 38, 2]];
-    const T = rep2TramoSK(Pth, modo === 'suelo' ? lk : Math.min(1, lk * 1.4)), tip = T.pts[T.pts.length - 1]; punta = tip;
-    repTuboSK(g, T.pts, 1.7, PAP, { l: .2 });
+    const T = rep2TramoSK(Pth, modo === 'suelo' || C5 ? lk : Math.min(1, lk * 1.4)), tip = T.pts[T.pts.length - 1]; punta = tip;
+    repTuboSK(g, T.pts, C5 && modo !== 'lee' ? 1.25 : 1.7, PAP, { l: .2 });
+    if (C5) rep2Pliego5SK(g, o, modo, T.pts, tip, lk, b, rimY);
     if (modo === 'dedos' && lk > .9) { /* tres dedos de lengua sobre el acta: dan toquecitos a los bordes */ const d = o.dedos || 0, n = d === 4 ? 0 : [0, 1, 0, 1][d % 4], lev = d === 4 ? 0 : d < 2 ? 0 : 1;
       for (const [fx, fy, q] of [[13 + n, -1, 0], [17, 1 - (d % 2 ? lev : 0), 1], [21 - n, -1, 2]]) { const F = [fx + dx, fy - (d !== 4 && d % 2 === q % 2 ? 1 : 0)]; repTuboSK(g, [tip, [(tip[0] + F[0]) / 2 + (q - 1) * 1.2, (tip[1] + F[1]) / 2 - 1], F], [1.3, 1.1, .9], PAP, { l: .2 }); repPonSK(g, F[0], F[1], 'X'); } }
     /* la letra pequeña (en el suelo: dos renglones; la recién escrita, húmeda) */
@@ -233,9 +280,11 @@ function rep2PliegoSK(o = {}) {
       repPolSK(g, h, PAP, { cur: .3, l: .3 }); const n = Math.round(5 * repClampSK(esc || 1));
       for (let j = 0; j < 5; j++) if (j < n) repLineaSK(g, tip[0] + 1, rimY - 6 + j * 2, tip[0] + 7 - (j === 4 ? 3 : 0), rimY - 6 + j * 2 - .2, 'x', 'YyX');
       repLineaSK(g, tip[0] + 1, rimY + 3, tip[0] + 5, rimY + 3, 'k', 'YyX'); }
-    if ((o.sello || 0) > 0) { const c = modo === 'ofrece' ? [tip[0] + 7, rimY + 2] : [tip[0] - 2.5, 1.2], s = o.sello;
+    if ((o.sello || 0) > 0 && !C5) { const c = modo === 'ofrece' ? [tip[0] + 7, rimY + 2] : [tip[0] - 2.5, 1.2], s = o.sello;
       if (s < .5) repElSK(g, c[0], c[1] - (1 - s * 2) * 3, 1.2, 1.2, 'SRRrr'); else { repElSK(g, c[0], c[1], 2.2, 1.8, 'SRRrr', { l: .2 }); repPonSK(g, c[0], c[1], 'r'); repPonSK(g, c[0] - 1, c[1] - 1, 'S');
         if (s > .7) repPonSK(g, c[0] + 1, c[1] + 2, 'R'); } } });
+  /* capítulo 5 · el toque de la punta (una chispa, sin contorno) */
+  if (o.toque && punta && lk > .9) { const tp = punta; C.capa(g => { for (const [a, b2] of o.toque > 1 ? [[2, -3], [4, 0], [2, 3], [-1, -4]] : [[2, -2], [3, 1], [0, -3]]) repPonSK(g, tp[0] + a, tp[1] + b2, 'Z'); }, undefined, null); }
   /* la tapa de tonel: casco, testero, duelas, flejes, el canto de latón, la pluma y el pasador */
   const tapa = () => {
     C.capa(g => { const Q = [...TH.map(th => cap(x1, th)), ...TH.slice().reverse().map(th => cap(x0, th))]; repPolSK(g, Q, MAD, { cur: .7, l: .22 });
@@ -251,8 +300,8 @@ function rep2PliegoSK(o = {}) {
     C.capa(g => { for (const x of [x0 + 1, x0 + 2, x1 - 2, x1 - 1]) { const A = LP(x, .3, -.2), B = LP(x, .3, -1.9); repPonSK(g, A[0], A[1], 'T'); repPonSK(g, B[0], B[1], (x === x0 + 2 || x === x1 - 2) ? 't' : 'T'); } }, undefined, null);
     /* el pasador del cierre, colgando del canto */
     if (fi <= .3) C.capa(g => { const Q = [LP(xm - 1.6, -.1, .6), LP(xm + 1.6, -.1, .6), LP(xm + 1.6, -.1, -3), LP(xm - 1.6, -.1, -3)]; repPolSK(g, Q, LAT, { cur: .5 }); const c = LP(xm, -.2, -2); repPonSK(g, c[0], c[1], 'q'); });
-    /* la pluma metida en el fleje lejano */
-    C.capa(g => { const A = cap(x1 - 2.5, 1.35), B = [A[0] + 3, A[1] - 7], M = [A[0] + 1.6, A[1] - 3.6]; repTuboSK(g, [A, M, B], [.6, 1.4, .5], 'FFffx', { l: .3 }); repLineaSK(g, A[0], A[1], B[0], B[1], 'f', 'F'); });
+    /* la pluma metida en el fleje lejano (si no la lleva en la lengua: o.pluma) */
+    if (!o.pluma) C.capa(g => { const A = cap(x1 - 2.5, 1.35), B = [A[0] + 3, A[1] - 7], M = [A[0] + 1.6, A[1] - 3.6]; repTuboSK(g, [A, M, B], [.6, 1.4, .5], 'FFffx', { l: .3 }); repLineaSK(g, A[0], A[1], B[0], B[1], 'f', 'F'); });
   };
   tapa();
   /* las manos de SKI que lo llevan (guante cercano abajo a la izquierda; el lejano agarra la tapa por la derecha) */
@@ -801,6 +850,34 @@ Object.assign(REP_ANIM_SK.pliego, {
 Object.assign(REP_ANIM_T_SK.pliego, { plomo: .16, cangrejito: .11, emocionado: .07, cuadra: .14, planta: .11, cuentas: .16 });
 REP_UNA_SK.pliego.push('cangrejito', 'cuadra', 'planta'); REP_EXTRA_SK.pliego.push('acta', 'actaSesgo', 'actaSello', 'cangrejo', 'burb', 'lagrima');
 if (typeof REP_CAP4_SK !== 'undefined') REP_CAP4_SK.pliego = ['plomo', 'cangrejito', 'emocionado', 'cuadra', 'planta', 'cuentas'];
+/* Pliego · capítulo 5 (Los Huecos, el almacén). La lengua que va a un punto se pide con pliegoLenguaSK (más abajo), que calcula o.lenguaA.
+     encantado (6, una)     abre la tapa de golpe, de puro gusto («Es lo correcto.»)
+     mide (4, bucle)        la lengua como cinta métrica hasta o.lenguaA (la punta: R.lengua); o.lengua 0…1 la saca; o.toque 1 · 2: «Presente.»
+     pluma (4, bucle)       el libro abierto delante y la pluma en alto, esperando · escribe (8, bucle): escribe en el libro (o.libroEsc 0…1)
+     saltitos (6, bucle)    anda a saltitos, con las patitas colgando en el aire (avanza)
+     prueba (8, una)        prueba un papel (o.lenguaA) con la punta de la lengua, dos toques, y lo saborea
+     contrato (6, una)      desenrolla la lengua hasta o.lenguaA con la hoja del contrato; o.firma 0…1 (la firma de SKI, en éter), o.sello
+     calzo (4, bucle)       metido debajo de una pata, aguantando: aplastado, tiembla y suda; asoma los ojos
+     leeLengua (6, bucle)   se pone la lengua delante de los ojos y la lee
+     cierra (8, una)        guarda la pluma, cierra el libro, se lo traga y cierra la tapa
+   Opciones de cuadro nuevas: lenguaModo 'mide' | 'punta' | 'contrato' | 'lee' | 'pluma' | 'libro', lenguaA, toque, pluma [x, alto] (+ gota), libro (1 · 2),
+   libroEsc, libroP [x, alto]. El libro abierto queda de 12 a 36 px de su centro. */
+Object.assign(REP_ANIM_SK.pliego, {
+  encantado: [{ tapa: 0 }, { tapa: 16, dy: 1 }, { tapa: 100, dy: -3, mov: 1, expr0: 'contento' }, { tapa: 114, dy: -1, expr0: 'contento' }, { tapa: 84, expr0: 'contento' }, { tapa: 92, expr0: 'contento' }],
+  mide: repN8(4, i => ({ tapa: 52 + (i % 2) * 2, lengua: 1, lenguaModo: 'mide', expr0: i === 3 ? 'parpadeo' : 'neutro' })),
+  pluma: repN8(4, i => ({ tapa: 50, libro: 1, lengua: 1, lenguaModo: 'pluma', pluma: [19, 27 + [0, 1, 0, -1][i]], expr0: i === 3 ? 'parpadeo' : 'pedante' })),
+  escribe: repN8(8, i => ({ tapa: 46 + (i % 2) * 2, libro: 1, libroEsc: (i + 1) / 8, lengua: 1, lenguaModo: 'pluma', pluma: [16 + [0, 2, 4, 5, 1, 3, 5, 6][i], 1 + (i % 2) - (i > 3 ? 1 : 0)], expr0: 'abajo' })),
+  saltitos: [{ tapa: 28, dy: 1 }, { cuelga: 1, tapa: 38, dy: -1 }, { cuelga: 1, tapa: 48, dy: -4, expr0: 'neutro' }, { cuelga: 1, tapa: 42, dy: -2, expr0: 'neutro' }, { tapa: 24, dy: 1, polvo: 1 }, { tapa: 34 }],
+  prueba: [.35, .7, 1, .9, 1, .5, 0, 0].map((k, i) => ({ tapa: i === 6 ? 12 : i === 7 ? 44 : 50, lengua: k, lenguaModo: 'punta', expr0: i === 6 ? 'parpadeo' : i === 7 ? 'neutro' : 'abajo', ...(i === 2 ? { toque: 1 } : i === 4 ? { toque: 2 } : {}) })),
+  contrato: repN8(6, i => ({ tapa: 58 + (i % 2) * 2, lengua: (i + 1) / 6, lenguaModo: 'contrato', expr0: i === 5 ? 'contento' : 'neutro' })),
+  calzo: [{ tapa: 0, dy: 2 }, { tapa: 0, dy: 2, dx: 1, sudor: 1 }, { tapa: 20, dy: 2, expr0: 'miedo' }, { tapa: 20, dy: 2, dx: -1, expr0: 'miedo', sudor: 2 }],
+  leeLengua: repN8(6, i => ({ tapa: 56, lengua: 1, lenguaModo: 'lee', onda: i / 6, expr0: i === 5 ? 'parpadeo' : i % 2 ? 'neutro' : 'pedante' })),
+  cierra: [{ tapa: 50, libro: 1, lengua: 1, lenguaModo: 'pluma', pluma: [22, 20] }, { tapa: 50, libro: 1 }, { tapa: 54, libro: 2, expr0: 'abajo' }, { tapa: 58, lengua: 1, lenguaModo: 'libro', libroP: [22, 2], expr0: 'abajo' },
+    { tapa: 64, lengua: 1, lenguaModo: 'libro', libroP: [14, 12] }, { tapa: 70, lengua: 1, lenguaModo: 'libro', libroP: [7, 16], expr0: 'parpadeo' }, { tapa: 22, expr0: 'parpadeo', mov: 1 }, { tapa: 0, polvo: 1 }] });
+Object.assign(REP_ANIM_T_SK.pliego, { encantado: .07, mide: .3, pluma: .28, escribe: .13, saltitos: .08, prueba: .11, contrato: .09, calzo: .1, leeLengua: .3, cierra: .13 });
+REP_UNA_SK.pliego.push('encantado', 'prueba', 'contrato', 'cierra'); REP_AVANCE_SK.pliego.saltitos = 2.1;
+REP_EXTRA_SK.pliego.push('lenguaA', 'toque', 'pluma', 'libro', 'libroEsc', 'libroP');
+if (typeof REP_CAP5_SK !== 'undefined') REP_CAP5_SK.pliego = ['encantado', 'mide', 'pluma', 'escribe', 'saltitos', 'prueba', 'contrato', 'calzo', 'leeLengua', 'cierra'];
 /* la Seta Mayor */
 rep2FichaSK('mayor', 'La Seta Mayor', 'Colmenilla anciana, dulcísima; es la que manda (y la que pone la mesa)', { base: 300, paso: 1.02, onda: 'triangle' }, REP2_PAL_MAYOR_SK, 36, 66, 44, 14, [24, 20, 54, 52], rep2MayorSK, {
   reposo: [{}, { inclina: 1 }, { inclina: 1, dy: 1 }, { inclina: 0 }],
@@ -1086,6 +1163,12 @@ function seresSK(put_, t, id, x, z, o = {}) {
     ctx.restore(); T0(); }); }
   return R; }
 /* SKI con Pliego en brazos: los brazos de SKI lo sujetan (el cercano por debajo, con la espada hacia atrás; el lejano por encima) */
+/* capítulo 5 · Pliego con la lengua hasta un punto del mundo B = [x, y, z] (la mano de SKI, su hombro, un papel…): calcula o.lenguaA con la cámara de ahora,
+   para que la punta caiga en B aunque estén a distinto fondo. o.anim: 'mide' (de serie) | 'prueba' | 'contrato'; lo demás, como seresSK. Devuelve R (R.lengua: la punta). */
+function pliegoLenguaSK(put_, t, x, z, B, o = {}) { const k = o.k ?? 1, dir = o.dir === -1 ? -1 : 1, q = { anim: 'mide', ...o };
+  if (B && typeof pxFoot === 'function' && z - CAM.z > 15) { const cell = pxCell('pliego', z, k), P0 = pxFoot(x, o.y || 0, z), P1 = pxFoot(B[0], B[1] || 0, B[2] ?? z);
+    q.lenguaA = [Math.round(dir * (P1[0] - P0[0]) / cell), Math.round((P0[1] - P1[1]) / cell)]; }
+  return seresSK(put_, t, 'pliego', x, z, q); }
 function llevaPliegoSK(put_, t, x, z, o = {}) {
   const v = 'tres4', anim = SKI.ANIM[v][o.anim] ? o.anim : 'correr', L = SKI.ANIM[v][anim], T = SKI.ANIM_T[v][anim] * (o.lento || 1), i = ((Math.floor(Math.max(0, t - (o.t0 || 0)) / T) % L.length) + L.length) % L.length;
   const F = L[i] || {}, X = F.dx || 0, dy = F.dy || 0, dir = o.dir === -1 ? -1 : 1, k = o.k ?? 1, cm = REP_CELL_SK * k, y = o.y ?? 0;

@@ -77,6 +77,7 @@ const SKI_PAL = {
   '~': [232, 112, 156], '^': [255, 178, 208], '<': [160, 56, 104],                                // lazo rosa
   '+': [240, 214, 160], '-': [206, 162, 104],                                                     // arena
   '|': [246, 240, 220], '!': [204, 194, 168], '$': [48, 36, 52], ':': [196, 178, 140],              // capítulo 4: papel, su sombra, tinta y cordel
+  F: [255, 246, 222], I: [252, 226, 178],                                                        // capítulo 5: la máscara encendida (runas a 3)
 };
 /* el estilo del cuadro que se está componiendo (lo pone SKI.frame; null = el de siempre):
    { espada: 'normal' | 'ganga' | 'ninguna', doblez 0…1, lazo 0…1 (fase), viento (-1: el lazo vuela a la izquierda), manoD, indiceD, vaina } */
@@ -233,8 +234,8 @@ function skiEspada(g, ha, tip, est = skiEstilo) {
 function skiGanga(g, ha, tip, est = {}) {
   const [hx, hy] = [ha[0] + 0.5, ha[1] + 1], L = Math.max(4, Math.hypot(tip[0] - hx, tip[1] - hy)), ux = (tip[0] - hx) / L, uy = (tip[1] - hy) / L, px = -uy, py = ux;
   const D = Math.max(0, Math.min(1, est.doblez || 0));
-  const on = est.onda || 0, onF = (est.ondaF || 0) * 2 * Math.PI;
-  const bend = d => { const k = Math.max(0, d - 2) / Math.max(1, L - 2); return L * (0.03 * k + (0.04 + 0.5 * D) * k * k) + (k > 0.5 ? 0.6 : 0) + (on ? Math.sin(onF + k * 3.6) * on * 3 * k : 0); };
+  const on = est.onda || 0, onF = (est.ondaF || 0) * 2 * Math.PI, RC = 1 - (est.recta || 0);   /* capítulo 5 · recta: 0 = su curva, 1 = RECTA (más de 1, hacia el otro lado) */
+  const bend = d => { const k = Math.max(0, d - 2) / Math.max(1, L - 2); return (L * (0.03 * k + (0.04 + 0.5 * D) * k * k) + (k > 0.5 ? 0.6 : 0)) * RC + (on ? Math.sin(onF + k * 3.6) * on * 3 * k : 0); };
   const at = (d, s) => { const b = d > 2 ? bend(d) : 0; return [Math.round(hx + ux * d + px * (s + b)), Math.round(hy + uy * d + py * (s + b))]; };
   const mella = L * 0.6;
   for (let d = 2; d <= L; d += 0.34) { const w = d > L - 3 ? 1 : 2;
@@ -542,6 +543,7 @@ function skiEspalda(o = {}) {
   { const g = skiBlank(); for (let y = 19; y <= 28; y++) { const x0 = Math.max(10, 16 - (y - 19) * 2), x1 = Math.min(35, 29 + (y - 19) * 2);
       for (let x = x0; x <= x1; x++) skiSet(g, x, y, x === x0 ? 'J' : x - x0 <= 2 ? 'j' : x === 18 || x === 27 || x1 - x <= 1 ? 'h' : 'H'); }
     for (const x of [10, 12, 15, 17, 20, 25, 28, 30, 33, 35]) skiSet(g, x, 29, 'H'); lay(g, bx, by); }
+  if (o.manos) { const g = skiBlank(); for (const [x, y] of o.manos) { skiPut(g, x - 1, y, ['bBb', 'BBb', 'sSs', 'AAa', 'AAa']); const sx = x < 22 ? 10 : 33, n = Math.max(1, 26 - (y + 5)); for (let k = y + 5; k <= 26; k++) skiPut(g, Math.round(x + (sx - x) * (k - y - 5) / n) - 1, k, ['AAa']); } lay(g, bx, by); }
   lay(skiCapuchaEspalda(), bx, by);
   return out;
 }
@@ -757,12 +759,13 @@ function ski34(o = {}) {
   const out = skiBlank(), X = o.dx || 0, by = o.dy || 0, lay = (g, dx = 0, dy = 0, ring) => { let r = skiOutline(skiShift(g, dx, dy));
     if (ring) r = r.map(row => row.map(c => c === 'K' ? ring : c)); skiStamp(out, r); };
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]], abs = p => [p[0] + X, p[1]];
-  const hs = o.hombros || 0, shC = [16 + X, 25 + by + hs], shL = [29 + X, 24 + by + hs], hC = [20 + X, 37 + by], hL = [25 + X, 36 + by];
+  const hs = o.hombros || 0, shC = [16 + X, 25 + by + hs + (o.hC || 0)], shL = [29 + X, 24 + by + hs + (o.hL || 0)], hC = [20 + X, 37 + by], hL = [25 + X, 36 + by];
   const cer = o.cerca || [[20, 48], [19, 57], 'plano'], lej = o.lejos || [[25, 47], [25, 56], 'plano'];
   const bC = o.bC || { el: [0, 6], ha: [1, 11], tip: [6, 60] }, bL = o.bL || { el: [1, 6], ha: [1, 11] };
   if (o.agua !== undefined || o.capaSube) lay(ski34CapaAgua(o.capa || 0, o.agua || 0, o.capaSube || 0, by > 3 ? by : 0), X, by);
   else lay(ski34Capa(o.capa || 0, o.vuelo || 0, by > 3 ? by : 0), X, by);
-  { const g = skiBlank(); skiBrazoLado(g, shL, add(shL, bL.el), add(shL, bL.ha), false); if (o.papel) ski34Papel(g, add(shL, bL.ha)); lay(g); }
+  { const g = skiBlank(); skiBrazoLado(g, shL, add(shL, bL.el), add(shL, bL.ha), false); if (o.papel) ski34Papel(g, add(shL, bL.ha)); ski5Lejos(g, add(shL, bL.ha), add(shL, bL.el), o); lay(g); }
+  out.manoI = add(shL, bL.ha); out.hombroC = shC;
   { const g = skiBlank(); skiPiernaLado(g, hL, abs(lej[0]), abs(lej[1]), lej[2], false); lay(g); }
   { const g = skiBlank(); skiPiernaLado(g, hC, abs(cer[0]), abs(cer[1]), cer[2], true); lay(g); }
   lay(ski34Faldon(o.capa || 0, o.abre || 0), X, by);
@@ -772,17 +775,17 @@ function ski34(o = {}) {
     if (o.espadaClavada) skiEspada(g, o.espadaClavada.ha, o.espadaClavada.tip);
     else if (bC.tip !== null && !o.manosLibres) { const tip = bC.tip ? [bC.tip[0] + X, bC.tip[1]] : [ha[0] - 10, Math.min(60, ha[1] + 23)]; out.punta = skiEspada(g, ha, tip) || null; }
     out.mano = [ha[0], ha[1] + 1];
-    skiBrazoLado(g, shC, el, ha, true);
+    skiBrazoLado(g, shC, el, ha, true); ski5Cerca(g, ha, el, o);
     if (o.eter) skiEter(g, o.eter, 0, 0, Math.round(el[0] + (ha[0] - el[0]) * 0.72), Math.round(el[1] + (ha[1] - el[1]) * 0.72));
     lay(g); };
   const bolsa = () => { const g = skiBlank(); skiPut(g, 10, 36, SKI_BOLSA); lay(g, X, by, 'w'); };
   if (skiEstilo && skiEstilo.vaina) { const g = skiBlank(); skiVaina(g); if (skiEstilo.envainada) skiEnvainada(g, skiEstilo); lay(g, X, by); }
   if (!o.brazoDelante) { brazo(); bolsa(); }
   if (o.mofletes) lay(ski34Mofletes(), X + (o.hx || 0), by + (o.hy || 0));
-  lay(ski34Cabeza(o.ojos), X + (o.hx || 0), by + (o.hy || 0));
+  lay(o.cabezaAtras ? ski5Vuelta(ski34Cabeza(o.ojos)) : ski34Cabeza(o.ojos), X + (o.hx || 0), by + (o.hy || 0));
   if (o.etiqueta) { const g = skiBlank(); ski34Etiqueta(g, o.capa || 0); lay(g, X + (o.hx || 0), by + (o.hy || 0)); }
   if (o.brazoDelante) { bolsa(); brazo(); }
-  skiFx(out, o.fx, o);
+  skiFx(out, o.fx, o); ski5Fx(out, o);
   /* nada por debajo del suelo (la punta clavada, sentado) */
   if (!o.bajoSuelo) for (let y = SKI_OY + 62; y < SKI_H; y++) out[y].fill('.');
   return out;
@@ -1157,6 +1160,198 @@ function skiInter4(keys, n = 16) { const D = SKI_DEF4, num = (a, b, k) => a + (b
   SKI_ANIM_LADO.andarAgua = SKI_ANIM_LADO.andar.map((f, i) => { const d = -r(4 * Math.abs(sin(i * Math.PI / 4))); return { ...f, dy: (f.dy || 0) + d, cerca: sube(f.cerca, d), lejos: sube(f.lejos, d), vuelo: 0.4 }; });
   SKI_ANIM_T_LADO.andarAgua = 0.2;
 }
+/* =====================================================================
+   CAPÍTULO 5 · «Los Huecos» (K2). Todo con las manos libres (Ganga va en la vaina) salvo donde se dice.
+   · el parche del hombro DERECHO (hombroD + hombroU 0…1: el éter sube por la tela y se cierra) y las runas de la máscara (runas: 1 · 2 · 3);
+   · en el almacén: cruz (+ cuenta 1…5), apoyado, apoyadoSusto, agachado, agachadoSenala, abreCaja, guardaPapel, mano, senala, senalaAtras, escucha, firma;
+   · la balda: trepa, bajaBalda, carga, cargaAnda, carga2, carga2Anda, miraPecho, ponePie, miraMano, leeEtiqueta, leeRapido, limpia;
+   · la vuelta: aguanta, aguantaClava, aguantaPuntal (+ recta), aguantaCrac, aguantaHombros, aguantaRespira (+ resbala en todas);
+   · el décimo sitio: palpa, descuelga, escribeDedo (+ tinta), piensa, cuelga, rasca (sentado), miraAtras.
+   Las que van por fase (o.u 0…1 → cuadro; también valen por tiempo, de una vez) están en SKI.FASE.
+   SKI.carga(anim, i) → dónde va la figura que carga (px desde el punto entre sus pies; x hacia delante, y hacia arriba) y cuánto se vuelca.
+   ===================================================================== */
+const ski5Dir = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; };
+/* lo que lleva o hace la mano LEJANA (su izquierda): contar con los dedos, la palma de «ese no», el índice que señala, la etiqueta */
+function ski5Lejos(g, ha, el, o) {
+  if (!o.dedos && !o.palma && !o.indiceL && !o.tag) return;
+  const x = Math.round(ha[0]), y = Math.round(ha[1]);
+  if (o.dedos) { skiPut(g, x - 2, y, ['bBBBb', 'bBBBb', '.bbb.']); const n = Math.min(5, o.dedos), alt = [2, 3, 4, 3, 2];
+    for (let j = 0; j < n; j++) for (let k = 1; k <= alt[j]; k++) skiSet(g, x - 2 + j, y - k, k === alt[j] ? 'B' : j % 2 ? 'b' : 'B'); }
+  if (o.palma) skiPut(g, x - 1, y - 3, ['b.b.', 'bBbB', 'BBBB', 'BBBb', '.bb.']);
+  if (o.indiceL) { const d = ski5Dir(el, ha); for (const k of [2, 3, 4]) skiSet(g, Math.round(x + d[0] * k), Math.round(y + 1 + d[1] * k), k === 4 ? 'B' : 'b'); }
+  if (o.tag) { let T = o.tag === 2 ? ['.:.', '.|.', '.|.', '.!.', '.|.', '.!.'] : o.tag === 1 ? ['..:..', '|||||', '|$|$|', '||$||', '|$|$!', '||||!'] : ['..:..', '|||||', '|||||', '|||||', '||||!', '||||!'];
+    if (o.tag === 3 && o.tinta) { T = T.slice(); T[2] = '|$$$|'; if (o.tinta > 1) T[4] = '|$$|!'; }
+    skiPut(g, x - (o.tag === 2 ? 1 : 2), y - 6, T); }
+}
+/* lo de la mano CERCANA (su derecha, la de éter): el índice estirado (señala, escribe: pinta negro) y la pluma de Pliego */
+function ski5Cerca(g, ha, el, o) {
+  if (!o.indiceC && !o.pluma) return;
+  const x = Math.round(ha[0]), y = Math.round(ha[1]);
+  if (o.indiceC) { const d = ski5Dir(el, ha); for (const k of [2, 3, 4]) skiSet(g, Math.round(x + d[0] * k), Math.round(y + 1 + d[1] * k), k === 4 ? 'q' : 'E'); }
+  if (o.pluma) { for (const [a, b, c] of [[0, 3, '$'], [1, 0, '!'], [2, -1, '|'], [2, -2, 'W'], [3, -3, 'W'], [3, -4, '|'], [4, -5, 'W'], [2, -3, '|'], [4, -4, '!']]) skiSet(g, x + a, y + b, c); }
+}
+/* la cabeza vuelta hacia atrás (espejo de la capucha sobre su eje) */
+function ski5Vuelta(g) { const o = skiBlank(); for (let y = 0; y < SKI_H; y++) for (let x = 0; x < SKI_W; x++) { const c = g[y][x]; if (c === '.') continue; const x2 = 2 * SKI_OX + 43 - x; if (o[y][x2] !== undefined) o[y][x2] = c; } return o; }
+/* un destello sobre la hoja cuando Ganga está RECTA */
+function ski5Fx(out, o) {
+  if (skiEstilo && skiEstilo.recta >= 1 && out.punta && out.mano) { const mx = Math.round((out.mano[0] + out.punta[0]) / 2), my = Math.round((out.mano[1] + out.punta[1]) / 2);
+    for (const [a, b, c] of [[0, 0, 'Z'], [-1, 0, 'W'], [1, 0, 'W'], [0, -1, 'W'], [0, 1, 'W'], [-2, 0, 'Z'], [2, 0, 'Z'], [0, -2, 'Z'], [0, 2, 'Z'], [out.punta[0] - mx - 2, out.punta[1] - my - 5, 'Z'], [out.mano[0] - mx + 4, out.mano[1] - my + 1, 'W']]) skiSet(out, mx + a + 1, my + b - 2, c); }
+}
+/* el parche del hombro derecho: el éter sube por la manga y la hombrera (U 0…1) y se cierra con su reflejo morado; a U = 0, la hombrera partida */
+function ski5HombroD(g, vista, op) {
+  const U = op.hombroU === undefined ? 1 : Math.max(0, Math.min(1, op.hombroU)), X = op.dx || 0;
+  let c, x0, x1, y0, y1, tela;
+  if (vista === 'tres4') { if (op.tumbado || op.bola || op.croqueta || !g.hombroC) return; c = g.hombroC; x0 = -2; x1 = 1; y0 = -2; y1 = 3; tela = 'sSWJAa'; }
+  else if (vista === 'lado') { if (op.tumbado) return; c = [21 + X, 25 + (op.dy || 0)]; x0 = -2; x1 = 1; y0 = -2; y1 = 3; tela = 'sSWJAa'; }
+  else if (vista === 'frente') { c = [13 + X, 24 + (op.bob || 0)]; x0 = -2; x1 = 2; y0 = -3; y1 = 2; tela = 'sSWJAajHh'; }
+  else { c = [32 + X, 24 + (op.bob || 0)]; x0 = -2; x1 = 2; y0 = -2; y1 = 2; tela = 'HhjJ'; }
+  const top = c[1] + y0, bot = c[1] + y1, n = bot - top + 1, lim = bot - U * n;
+  for (let y = top; y <= bot; y++) for (let x = c[0] + x0; x <= c[0] + x1; x++) { const r = g[SKI_OY + y], gx = SKI_OX + x; if (!r || !tela.includes(r[gx])) continue;
+    if (y <= lim) { if (U < 1 && (x - c[0] === y - c[1] - 1 || (x - c[0] === -1 && y - c[1] === -2))) r[gx] = 'K'; continue; }   /* la grieta */
+    let ch = 'E'; if (x === c[0] + x0) ch = 'e'; if (y === bot || x === c[0] + x1) ch = 'u';
+    if (U < 1 && y - lim <= 1) ch = (x + y) % 2 ? 'q' : 'e';
+    if (U >= 1 && ((x === c[0] - 1 && y === top + 1) || (x === c[0] && y === top))) ch = 'q';
+    r[gx] = ch; }
+}
+/* las runas de Grímr sobre la máscara puesta: 1 = un destello en la frente; 2 = frente y mejillas; 3 = todas, y la máscara casi blanca de ámbar */
+function ski5Runas(g, nivel) {
+  let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x] === 'M' || g[y][x] === 'm') { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return; const w = x1 - x0 + 1, h = y1 - y0 + 1, P = (fx, dy, c) => { const x = x0 + Math.round(fx * (w - 1)), y = y0 + dy, r = g[y]; if (r && (r[x] === 'M' || r[x] === 'm' || r[x] === 'F' || r[x] === 'I')) r[x] = c; };
+  if (nivel >= 3) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = g[y][x]; if (c === 'M') g[y][x] = 'F'; else if (c === 'm') g[y][x] = 'I'; else if (c === 'n') g[y][x] = 'z'; else if (c === 'R') g[y][x] = 'O'; else if (c === 'O') g[y][x] = 'G'; }
+  const a = nivel >= 3 ? 'R' : nivel >= 2 ? 'O' : 'R', b = nivel >= 3 ? 'O' : nivel >= 2 ? 'R' : null;
+  /* la frente: tres runas */
+  for (const [fx, pts] of [[.28, [[0, 1], [0, 2], [1, 1]]], [.5, [[0, 0], [0, 1], [0, 2], [-1, 1]]], [.74, [[0, 1], [0, 2], [-1, 2]]]]) for (const [dx, dy] of pts) P(fx + dx / (w - 1), dy, a);
+  if (nivel >= 2) { const ym = Math.round(h * .62), yb = Math.round(h * .82);
+    for (const [fx, dx, dy] of [[.1, 0, ym], [.1, 1, ym + 1], [.9, 0, ym], [.9, -1, ym + 1], [.5, 0, yb], [.5, -1, yb + 1], [.5, 1, yb + 1]]) P(fx + dx / (w - 1), dy, b || a); }
+  if (nivel >= 3) for (const [fx, dy] of [[.2, Math.round(h * .5)], [.8, Math.round(h * .5)], [.34, h - 3], [.66, h - 3], [.04, 4], [.96, 4]]) P(fx, dy, 'R');
+}
+/* opciones del capítulo 5 que cambian la pose (contarse los dedos, resbalar) */
+function ski5Opciones(op) {
+  if (op.cuenta) op = { ...op, bL: { el: [6, 2], ha: [10, -4] }, hx: (op.hx || 0) + 1, dedos: op.cuenta, ojos: op.expr || (op.ojos === "parpadeo" ? "parpadeo" : "neutro") };
+  if (op.resbala) op = { ...op, ojos: op.expr || "alarma", fx: [...(op.fx || []), 'polvo'], polvo: [[30 + (op.dx || 0), 58], [37 + (op.dx || 0), 57]] };
+  return op;
+}
+/* un brazo hacia un punto (absoluto): { el, ha } relativos al hombro, con el alcance del brazo */
+function ski5Brazo(sh, obj, largo = 13) { const dx = obj[0] - sh[0], dy = obj[1] - sh[1], L = Math.hypot(dx, dy) || 1, k = Math.min(1, largo / L), ha = [Math.round(dx * k), Math.round(dy * k)];
+  return { el: [Math.round(ha[0] * .5 - (dy > 0 ? 1 : -1)), Math.round(ha[1] * .5 + 2)], ha }; }
+/* un anclaje que va de clave en clave: [[u, x, y, ang], …] → { pies: [x, y], ang } */
+function ski5Ancla(keys, u) { let j = 0; while (j < keys.length - 2 && u > keys[j + 1][0]) j++; const A = keys[j], B = keys[j + 1], k0 = Math.max(0, Math.min(1, (u - A[0]) / (B[0] - A[0]))), k = k0 * k0 * (3 - 2 * k0);
+  return { pies: [A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k], ang: A[3] + (B[3] - A[3]) * k }; }
+const SKI5_CARGA = [[0, -11, 0, 0], [.3, -11, 0, 0], [.6, -15, 3, .4], [1, -19, 7, .62]];
+const SKI5_PONE = [[0, -19, 7, .62], [.2, -12, 22, .25], [.45, 0, 44, 0], [.65, 14, 36, 0], [.87, 20, 6, 0], [1, 20, 0, 0]];
+{ const r = Math.round, sin = Math.sin, cos = Math.cos, PI2 = Math.PI * 2, ML = { manosLibres: true };
+  const SQ = { ...ML, dy: 12, hx: 2, hy: 2, cerca: [[28, 51], [23, 57], 'plano'], lejos: [[33, 50], [29, 56], 'plano'], brazoDelante: true, bC: { el: [4, 5], ha: [10, 6] }, bL: { el: [2, 5], ha: [4, 10] } };
+  const CARGA = { ...ML, dy: 2, dx: 1, hx: 2, hy: 2, bC: { el: [-3, -3], ha: [-6, -8] }, bL: { el: [-2, -4], ha: [-5, -9] }, cerca: [[21, 49], [19, 57], 'plano'], lejos: [[27, 48], [26, 56], 'plano'], ojos: 'sarcasmo' };
+  const DOS = { ...ML, dy: 1, brazoDelante: true, bC: ski5Brazo([16, 26], [25, 36]), bL: ski5Brazo([29, 25], [31, 33]), ojos: 'sarcasmo' };
+  /* aguantar: las caderas atrás, los pies por delante, la cabeza hundida, las manos contra lo que se le viene encima por detrás */
+  const AG = { ...ML, dx: -3, dy: 6, hx: 1, hy: 3, vuelo: -.25, cerca: [[25, 51], [30, 57], 'plano'], lejos: [[31, 50], [37, 56], 'plano'], bC: { el: [-5, -2], ha: [-8, -9] }, bL: { el: [5, -3], ha: [8, -9] }, ojos: 'dolor' };
+  /* con Ganga clavada de puntal: la punta en el suelo por delante, el pomo contra la estantería a la altura de la cadera; la mano de éter la sujeta */
+  const PUN = { ...AG, manosLibres: false, doblez0: .45, bC: { el: [-2, 5], ha: [0, 10], esp: -43 } };
+  const tiembla = (B, i) => skiPunta4({ ...B, capa: i / 4, dx: B.dx - (i % 2), hy: B.hy + (i === 2 ? 1 : 0), ojos: i === 3 ? 'alarma' : 'dolor', fx: i % 2 ? ['sudor'] : [] });
+  const SENT = SKI_ANIM_34.sentadoBalda;
+  Object.assign(SKI_ANIM_34, {
+    /* en el sastre: los brazos en cruz, aburrido; se le van cayendo y los vuelve a subir */
+    cruz: [0, 0, 1, 1, 2, 3, 4, 0].map((d, i) => ({ ...ML, capa: i / 8, ojos: i === 5 ? 'parpadeo' : 'sarcasmo', hy: d > 2 ? 1 : 0, bC: { el: [-6, 1 + (d >> 1)], ha: [-12, 1 + d] }, bL: { el: [6, 1 + (d >> 1)], ha: [12, 2 + d] } })),
+    /* apoyado con chulería: el codo lejano en la balda (SKI.SITIO.apoyado.codo), las piernas cruzadas, la otra mano en la cadera */
+    apoyado: [0, 0, 1, 0].map((s, i) => ({ ...ML, capa: i / 4, dx: 2, hx: 1, ojos: i === 3 ? 'parpadeo' : 'sarcasmo', cerca: [[24, 48], [29, 57 - s], 'punta'], lejos: [[27, 47], [25, 56], 'plano'], bC: { el: [-4, 5], ha: [0, 9] }, bL: { el: [8, 3], ha: [13, 1 + s] } })),
+    /* la balda cede: el codo se le va, manotea, da un salto atrás y se queda mirando */
+    apoyadoSusto: [{ dx: 4, dy: 1, hx: 3, hy: 2, bC: { el: [-4, 5], ha: [0, 9] }, bL: { el: [8, 7], ha: [13, 11] }, cerca: [[23, 48], [25, 57], 'plano'], lejos: [[27, 47], [25, 56], 'plano'] },
+      { dx: 5, dy: 2, hx: 3, hy: 2, bC: { el: [-5, -2], ha: [-9, -7] }, bL: { el: [7, 8], ha: [11, 13] }, cerca: [[22, 48], [23, 57], 'plano'], lejos: [[28, 47], [29, 56], 'plano'], fx: ['sudor'], vuelo: .2 },
+      { dx: 3, dy: 0, hx: 1, bC: { el: [-6, -1], ha: [-10, -5] }, bL: { el: [6, -1], ha: [10, -5] }, vuelo: .3 },
+      { dx: 0, dy: -3, hx: -1, hy: -1, bC: { el: [-6, 0], ha: [-10, -3] }, bL: { el: [6, 0], ha: [10, -3] }, cerca: [[21, 45], [20, 53], 'aire'], lejos: [[26, 44], [27, 52], 'aire'], vuelo: .4 },
+      { dx: -2, dy: 2, bC: { el: [-5, 3], ha: [-8, 6] }, bL: { el: [5, 3], ha: [8, 6] }, cerca: [[19, 49], [17, 57], 'plano'], lejos: [[26, 48], [27, 56], 'plano'] },
+      { dx: -2, hx: 1, bC: { el: [-3, 5], ha: [-4, 10] }, bL: { el: [3, 5], ha: [4, 10] } }].map((f, i) => ({ ...ML, capa: i / 6, ojos: 'alarma', ...f })),
+    /* en cuclillas, mirando algo en el suelo; y señalándolo */
+    agachado: [0, 0, 1, 0].map((s, i) => ({ ...SQ, capa: i / 4, hy: 2 + s, ojos: i === 3 ? 'parpadeo' : 'neutro' })),
+    agachadoSenala: [0, 1].map((s, i) => ({ ...SQ, capa: i / 2, hx: 3, hy: 3, bL: { el: [6, 5], ha: [10 + s, 10 + s] }, indiceL: true })),
+    /* abre una caja que tiene delante (SKI.SITIO.abreCaja.caja), mete la mano y saca un papel, que se queda mirando; guardaPapel lo devuelve y cierra */
+    abreCaja: skiInter4([[0, SQ], [.2, { ...SQ, bC: { el: [5, 6], ha: [11, 9] }, bL: { el: [6, 6], ha: [12, 10] } }], [.4, { ...SQ, bC: { el: [6, 3], ha: [11, 3] }, bL: { el: [7, 3], ha: [12, 4] } }],
+      [.58, { ...SQ, hx: 3, hy: 3, bC: { el: [6, 3], ha: [11, 3] }, bL: { el: [6, 7], ha: [11, 12] } }], [.8, { ...SQ, hx: 2, hy: 1, papel: true, bC: { el: [5, 5], ha: [10, 7] }, bL: { el: [6, 3], ha: [9, -1] } }],
+      [1, { ...SQ, hx: 2, hy: 1, papel: true, bC: { el: [4, 5], ha: [10, 6] }, bL: { el: [6, 3], ha: [9, -1] }, ojos: 'alarma' }]]),
+    guardaPapel: skiInter4([[0, { ...SQ, hx: 2, hy: 1, papel: true, bL: { el: [6, 3], ha: [9, -1] } }], [.4, { ...SQ, hx: 3, hy: 3, papel: true, bC: { el: [6, 3], ha: [11, 3] }, bL: { el: [6, 7], ha: [11, 12] } }],
+      [.6, { ...SQ, bC: { el: [6, 3], ha: [11, 3] }, bL: { el: [7, 3], ha: [12, 4] } }], [.85, { ...SQ, bC: { el: [5, 6], ha: [11, 9] }, bL: { el: [6, 6], ha: [12, 10] } }], [1, SQ]], 12),
+    /* «Ese no.»: la palma delante del hocico de Brusca, sin mirarla */
+    mano: [{ bL: { el: [3, 6], ha: [5, 10] } }, { bL: { el: [5, 5], ha: [9, 9] } }, { bL: { el: [6, 5], ha: [12, 9] }, palma: true }, { bL: { el: [6, 5], ha: [13, 9] }, palma: true }].map((f, i) => ({ ...ML, capa: i / 4, ojos: 'sarcasmo', ...f })),
+    /* señalar hacia delante (con la izquierda) y hacia atrás (con el índice de éter) */
+    senala: [{ bL: { el: [4, 5], ha: [7, 7] } }, { bL: { el: [5, 2], ha: [10, 2] }, indiceL: true }, { hx: 1, bL: { el: [6, 0], ha: [12, 0] }, indiceL: true }].map((f, i) => ({ ...ML, capa: i / 3, ...f })),
+    senalaAtras: [{ bC: { el: [-3, 5], ha: [-6, 7] } }, { bC: { el: [-5, 2], ha: [-10, 1] }, indiceC: true }, { hx: -1, bC: { el: [-6, 0], ha: [-12, -1] }, indiceC: true }].map((f, i) => ({ ...ML, capa: i / 3, ...f })),
+    /* escucha: quieto, la cabeza ladeada y la mano en la capucha */
+    escucha: [0, 0, 1, 0].map((s, i) => ({ ...ML, capa: i / 4, hx: -1 - s, hy: 1, ojos: i === 1 ? 'parpadeo' : 'neutro', bL: { el: [4, -1], ha: [5, -8 - s] } })),
+    /* firma sin leer (la pluma, en la mano de éter; la lengua de Pliego va a R.mano): mira a otra parte */
+    firma: [[0, 0], [2, -1], [1, 0], [3, -1]].map(([a, b], i) => ({ ...ML, capa: i / 4, brazoDelante: true, pluma: true, hx: -2, ojos: 'sarcasmo', bC: { el: [5, 5], ha: [10 + a, 8 + b] }, bL: { el: [-2, 5], ha: [1, 9] } })),
+    /* trepa a una balda alta: alcanza el canto, salta, se cuelga, sube a pulso, echa la rodilla y se pone de pie (la altura la pone la escena: skiTrepaYSK) */
+    trepa: skiInter4([[0, { ...ML, brazoDelante: true, hy: -1, bC: { el: [3, -5], ha: [6, -11] }, bL: { el: [4, -5], ha: [7, -11] } }],
+      [.2, { ...ML, brazoDelante: true, dy: 4, hy: -1, bC: { el: [3, -5], ha: [6, -11] }, bL: { el: [4, -5], ha: [7, -11] }, cerca: [[23, 50], [20, 57], 'plano'], lejos: [[28, 49], [26, 56], 'plano'] }],
+      [.38, { ...ML, brazoDelante: true, dy: -3, hy: -1, vuelo: .15, bC: { el: [2, -6], ha: [4, -12] }, bL: { el: [3, -6], ha: [5, -12] }, cerca: [[21, 46], [20, 54], 'aire'], lejos: [[26, 45], [27, 53], 'aire'], ojos: 'dolor' }],
+      [.56, { ...ML, brazoDelante: true, dy: -3, hy: -1, bC: { el: [6, -1], ha: [6, -7] }, bL: { el: [7, -1], ha: [7, -7] }, cerca: [[24, 44], [21, 51], 'aire'], lejos: [[29, 45], [31, 52], 'aire'], ojos: 'dolor' }],
+      [.72, { ...ML, brazoDelante: true, dx: 2, hx: 3, hy: 2, bC: { el: [4, 4], ha: [8, 8] }, bL: { el: [5, 4], ha: [9, 8] }, cerca: [[27, 43], [23, 49], 'aire'], lejos: [[27, 47], [29, 55], 'aire'], ojos: 'dolor' }],
+      [.87, { ...SQ, dx: 2, bC: { el: [4, 6], ha: [9, 10] }, bL: { el: [3, 6], ha: [7, 10] } }], [1, { ...ML }]], 16),
+    /* baja de la balda: se agacha, se sienta en el canto, se deja caer y aterriza (skiBajaYSK) */
+    bajaBalda: skiInter4([[0, { ...ML }], [.2, { ...SQ }], [.42, { ...ML, dy: 21, bajoSuelo: true, sentado: 1, cerca: [[29, 59], [30, 70], 'aire'], lejos: [[33, 58], [34, 69], 'aire'], bC: { el: [-2, 6], ha: [-1, 11] }, bL: { el: [2, 6], ha: [3, 11] } }],
+      [.52, { ...ML, dy: 21, bajoSuelo: true, sentado: 1, hx: 2, hy: 2, cerca: [[29, 59], [31, 70], 'aire'], lejos: [[33, 58], [35, 69], 'aire'], bC: { el: [-2, 6], ha: [-1, 11] }, bL: { el: [2, 6], ha: [3, 11] } }],
+      [.6, { ...ML, dy: -1, vuelo: -.3, bC: { el: [-5, -1], ha: [-9, -6] }, bL: { el: [5, -1], ha: [9, -6] }, cerca: [[21, 46], [20, 54], 'aire'], lejos: [[26, 45], [27, 53], 'aire'], ojos: 'alarma' }],
+      [.8, { ...ML, dy: -1, vuelo: -.3, bC: { el: [-6, -2], ha: [-10, -7] }, bL: { el: [6, -2], ha: [10, -7] }, cerca: [[21, 46], [20, 54], 'aire'], lejos: [[26, 45], [27, 53], 'aire'], ojos: 'alarma' }],
+      [.88, { ...SQ, hx: 1, hy: 1, dy: 9, bC: { el: [-4, 4], ha: [-7, 7] }, bL: { el: [5, 4], ha: [8, 7] }, brazoDelante: false }], [1, { ...ML }]], 16),
+    /* se carga una figura rígida a la espalda: recula, se agacha, la agarra por encima de los hombros y se la echa encima (SKI.carga) */
+    carga: skiInter4([[0, { ...ML }], [.3, { ...ML, dy: 6, hx: 1, hy: 1, cerca: [[23, 50], [20, 57], 'plano'], lejos: [[29, 49], [27, 56], 'plano'], bC: { el: [-4, -2], ha: [-7, -7] }, bL: { el: [-3, -3], ha: [-6, -8] } }],
+      [.6, { ...ML, dy: 5, dx: 1, hx: 3, hy: 3, cerca: [[23, 50], [20, 57], 'plano'], lejos: [[29, 49], [27, 56], 'plano'], bC: { el: [-4, -2], ha: [-7, -7] }, bL: { el: [-3, -3], ha: [-6, -8] }, ojos: 'dolor' }], [1, CARGA]], 16),
+    cargaAnda: SKI_ANIM_34.andar.map((f, i) => ({ ...f, ...ML, dy: (f.dy || 0) + 2, dx: 1, hx: 2, hy: 2, bC: CARGA.bC, bL: CARGA.bL, ojos: 'sarcasmo' })),
+    /* una en cada hombro, como dos tablones: los pies por delante, en las manos, y las cabezas hacia atrás */
+    carga2: [0, 0, 1, 0].map((s, i) => ({ ...DOS, capa: i / 4, dy: 1 + s, ojos: i === 3 ? 'parpadeo' : 'sarcasmo' })),
+    carga2Anda: SKI_ANIM_34.andar.map((f, i) => ({ ...f, ...ML, dy: (f.dy || 0) + 1, brazoDelante: true, bC: DOS.bC, bL: DOS.bL, ojos: 'sarcasmo' })),
+    /* se asoma al agujero del pecho de la figura que tiene delante */
+    miraPecho: [0, 1, 1, 0].map((s, i) => ({ ...ML, capa: i / 4, dx: 1, dy: 3, hx: 5 + s, hy: 4, cerca: [[21, 49], [19, 57], 'plano'], lejos: [[27, 48], [26, 56], 'plano'], bC: { el: [2, 6], ha: [6, 10] }, bL: { el: [3, 6], ha: [7, 10] }, ojos: i === 2 ? 'parpadeo' : s ? 'brillo' : 'neutro' })),
+    /* se la baja de la espalda y la planta de pie delante de él (no pesa nada): SKI.carga da el camino */
+    ponePie: Array.from({ length: 16 }, (_, i) => { const u = i / 15, A = ski5Ancla(SKI5_PONE, u), ag = Math.max(3, Math.min(24, 47 - A.pies[1])), W = [22 + A.pies[0] + sin(A.ang) * ag, 60 - A.pies[1] - cos(A.ang) * ag], k = u * u * (3 - 2 * u), dx = r(1 - k), dy = r(2 * (1 - k));
+      const suelta = u > .93, f = { ...ML, capa: (i % 8) / 8, dx, dy, hx: r(2 - k), hy: u > .2 && u < .75 ? -1 : r(2 * (1 - k)), brazoDelante: u > .3, ojos: u > .85 ? 'neutro' : 'sarcasmo' };
+      if (!suelta) { f.bC = ski5Brazo([16 + dx, 25 + dy], W); f.bL = ski5Brazo([29 + dx, 24 + dy], [W[0] + 3, W[1] - 1]); }
+      return f; }),
+    /* se mira la mano de éter… y la pone junto a la del otro (R.mano) */
+    miraMano: skiInter4([[0, { ...ML }], [.3, { ...ML, brazoDelante: true, hx: 1, hy: 2, bC: { el: [5, 4], ha: [11, 0] } }], [.55, { ...ML, brazoDelante: true, hx: 2, hy: 3, bC: { el: [5, 4], ha: [11, -1] }, ojos: 'triste' }],
+      [1, { ...ML, brazoDelante: true, dx: 3, hx: 1, hy: 3, bC: { el: [6, 5], ha: [13, 10] }, ojos: 'triste' }]], 16),
+    /* coge la etiqueta de la muñeca del que tiene delante y la gira hacia la luz */
+    leeEtiqueta: skiInter4([[0, { ...ML }], [.3, { ...ML, dx: 1, hx: 1, hy: 2, bL: { el: [4, 6], ha: [8, 11] } }], [.5, { ...ML, dx: 1, hx: 1, hy: 2, bL: { el: [4, 6], ha: [8, 11] }, tag: 1 }],
+      [.75, { ...ML, dx: 1, hx: 1, bL: { el: [6, 3], ha: [9, 1] }, tag: 2 }], [1, { ...ML, dx: 1, hx: 1, hy: -1, bL: { el: [6, 1], ha: [9, -5] }, tag: 1 }]], 16),
+    /* lo mismo, de corrido (para ir de una en una cada vez más deprisa: o.lento < 1) */
+    leeRapido: [{ dx: 1, hx: 1, hy: 2, bL: { el: [4, 6], ha: [8, 11] } }, { dx: 1, hx: 1, hy: 1, bL: { el: [5, 4], ha: [9, 5] }, tag: 2 }, { dx: 1, hx: 1, hy: -1, bL: { el: [6, 1], ha: [9, -5] }, tag: 1 }, { dx: 1, hx: 1, hy: -1, bL: { el: [6, 1], ha: [9, -5] }, tag: 1, ojos: 'alarma' }].map((f, i) => ({ ...ML, capa: i / 4, ...f })),
+    /* le quita el polvo con la manga a la figura que tiene delante */
+    limpia: Array.from({ length: 6 }, (_, i) => { const a = i / 6 * PI2, c = r(2.4 * cos(a)), s = r(3 * sin(a)); return { ...ML, capa: i / 6, dx: 1, hx: 1, hy: 1, bL: { el: [5, 2], ha: [10 + c, 2 + s] }, fx: i % 3 === 0 ? ['polvo'] : [], polvo: [[41 + c, 20 + s]] }; }),
+    /* AGUANTA: de espaldas contra la estantería que se le viene encima */
+    aguanta: [0, 1, 2, 3].map(i => tiembla(AG, i)),
+    aguantaClava: skiInter4([[0, AG], [.25, { ...AG, manosLibres: false, bC: { el: [-3, 4], ha: [-5, 8], esp: 205 } }], [.55, { ...AG, manosLibres: false, bC: { el: [-4, -3], ha: [-5, -9], esp: -75 }, ojos: 'alarma' }],
+      [.8, { ...PUN, bC: { el: [-2, 3], ha: [-1, 7], esp: -47 } }], [1, PUN]], 12),
+    aguantaPuntal: [0, 1, 2, 3].map(i => tiembla(PUN, i)),
+    /* el CRAC del hombro derecho */
+    aguantaCrac: [{}, { dy: 8, hC: 2, hx: 2, hy: 4, fx: ['chispa'], chispa: [7, 29], ojos: 'alarma' }, { dy: 8, hC: 3, hx: 2, hy: 5, fx: ['chispa', 'sudor'], chispa: [5, 27], ojos: 'dolor' }, { dy: 7, hC: 2, hx: 2, hy: 4, ojos: 'dolor' }, { dy: 7, hC: 1, hx: 1, hy: 4, ojos: 'dolor' }, { dy: 6, hC: 1, hx: 1, hy: 3, ojos: 'triste' }].map((f, i) => skiPunta4({ ...PUN, capa: i / 6, ...f })),
+    /* mueve un hombro; mueve el otro */
+    aguantaHombros: [[0, 0, 0], [-2, 0, -1], [-3, 0, -1], [-1, 0, 0], [0, 0, 0], [0, -2, 1], [0, -3, 1], [0, -1, 0], [0, 0, 0]].map(([hC, hL, hx], i) => skiPunta4({ ...PUN, capa: i / 9, hC, hL, hx: 1 + hx, ojos: i === 4 || i === 8 ? 'parpadeo' : 'neutro' })),
+    /* sigue aguantando, ya sin temblar: respira */
+    aguantaRespira: [0, -1, -1, 0].map((d, i) => skiPunta4({ ...PUN, capa: i / 4, dy: 6 + d, hombros: d, ojos: i === 3 ? 'parpadeo' : 'triste', fx: i === 1 ? ['sudor'] : [] })),
+    /* palpa una puerta buscando el pomo: las dos manos, arriba y abajo */
+    palpa: [[-4, 8], [0, 4], [5, -1], [9, -5], [5, -1], [0, 4]].map(([a, b], i) => ({ ...ML, capa: i / 6, brazoDelante: true, dx: 1, hx: 1, hy: [0, 1, 2, 1, 0, -1][i], ojos: i === 4 ? 'parpadeo' : 'sarcasmo', bC: { el: [5, 2 + (a >> 1)], ha: [10, a] }, bL: { el: [6, 2 + (b >> 1)], ha: [11, b] }, palma: true })),
+    /* descuelga la etiqueta de su clavo (SKI.SITIO.descuelga.clavo) y le da la vuelta */
+    descuelga: skiInter4([[0, { ...ML }], [.4, { ...ML, hx: 1, hy: -1, bL: { el: [5, -3], ha: [9, -8] } }], [.6, { ...ML, hx: 1, hy: -1, bL: { el: [5, -3], ha: [9, -8] }, tag: 1 }],
+      [.78, { ...ML, hx: 1, hy: 1, bL: { el: [5, 2], ha: [8, 0] }, tag: 2 }], [1, { ...ML, hx: 1, hy: 2, bL: { el: [4, 5], ha: [6, 5] }, tag: 3 }]], 12),
+    /* escribe en el reverso con el índice derecho, que es de éter y pinta negro (o.tinta: 0 · 1 · 2 renglones) */
+    escribeDedo: [[0, 0], [1, 1], [2, 0], [3, 1], [1, 2], [2, 1]].map(([a, b], i) => ({ ...ML, capa: i / 6, brazoDelante: true, hx: 1, hy: 2, bL: { el: [4, 5], ha: [6, 5] }, tag: 3, bC: { el: [6, 5], ha: [12 + a, 0 + b] }, indiceC: true, ojos: i === 5 ? 'parpadeo' : 'neutro' })),
+    /* se lo piensa: el índice en la barbilla de la máscara, mirando arriba */
+    piensa: [0, 1].map((s, i) => ({ ...ML, capa: i / 2, brazoDelante: true, hx: 1, hy: -1, bL: { el: [4, 5], ha: [6, 5] }, tag: 3, bC: { el: [5, 3], ha: [9, -4 - s] }, indiceC: true, ojos: s ? 'sarcasmo' : 'neutro' })),
+    cuelga: skiInter4([[0, { ...ML, hx: 1, hy: 2, bL: { el: [4, 5], ha: [6, 5] }, tag: 3 }], [.5, { ...ML, hx: 1, hy: -1, bL: { el: [5, -3], ha: [9, -8] }, tag: 3 }], [.7, { ...ML, hx: 1, hy: -1, bL: { el: [5, -3], ha: [9, -8] } }], [1, { ...ML }]], 12),
+    /* sentado en la balda (como sentadoBalda), rascándole la cabeza a Brusca con la izquierda, sin mirar (R.manoI) */
+    rasca: [0, 1, 0, -1].map((s, i) => ({ ...SENT[i], bL: { el: [4, 4], ha: [9 + s, 7 + (i % 2)] } })),
+    /* mira atrás por encima del hombro */
+    miraAtras: [{ hx: -1 }, { hx: -1, cabezaAtras: true }, { hx: -2, cabezaAtras: true, ojos: 'neutro' }, { hx: -2, cabezaAtras: true, ojos: 'parpadeo' }, { hx: -2, cabezaAtras: true, ojos: 'neutro' }].map((f, i) => ({ capa: i / 5, ...f })),
+  });
+  Object.assign(SKI_ANIM_T_34, { cruz: .5, apoyado: .5, apoyadoSusto: .09, agachado: .5, agachadoSenala: .5, abreCaja: .14, guardaPapel: .12, mano: .08, senala: .09, senalaAtras: .09, escucha: .6, firma: .1, trepa: .12, bajaBalda: .11,
+    carga: .12, cargaAnda: .13, carga2: .45, carga2Anda: .13, miraPecho: .5, ponePie: .12, miraMano: .16, leeEtiqueta: .1, leeRapido: .12, limpia: .1, aguanta: .12, aguantaClava: .09, aguantaPuntal: .12, aguantaCrac: .1, aguantaHombros: .2,
+    aguantaRespira: .5, palpa: .16, descuelga: .12, escribeDedo: .11, piensa: .8, cuelga: .12, rasca: .16, miraAtras: .14 });
+  /* de frente (el plano general de las diez figuras): aguanta con las manos por encima de los hombros */
+  SKI_ANIM_FRENTE.aguanta = [0, 1, 0, -1].map((s, i) => ({ capa: i / 4, bob: 3 + (i === 2 ? 1 : 0), dx: s, hy: 1, pI: { dx: -2 }, pD: { dx: 2 }, bI: { sh: [13, 26], el: [8, 22], ha: [10, 15] }, bD: { sh: [32, 26], el: [37, 22], ha: [35, 15] }, ojos: i === 3 ? 'alarma' : 'dolor', fx: i % 2 ? ['sudor'] : [] }));
+  SKI_ANIM_T_FRENTE.aguanta = .12;
+  /* de espaldas: palpa la puerta del fondo (las manos asoman a los lados de la capucha) */
+  SKI_ANIM_ESPALDA.palpa = [[8, 20], [14, 12], [20, 4], [14, 12]].map(([a, b], i) => ({ capa: i / 4, bob: i % 2, manos: [[7, a], [36, b]] }));
+  SKI_ANIM_T_ESPALDA.palpa = .16;
+}
 /* ---------- la ficha completa y su API */
 SKI.ANIM = { tres4: SKI_ANIM_34, frente: SKI_ANIM_FRENTE, lado: SKI_ANIM_LADO, espalda: SKI_ANIM_ESPALDA };
 SKI.ANIM_T = { tres4: SKI_ANIM_T_34, frente: SKI_ANIM_T_FRENTE, lado: SKI_ANIM_T_LADO, espalda: SKI_ANIM_T_ESPALDA };
@@ -1172,6 +1367,24 @@ SKI.UNA = ['enderezar', 'alzar', 'flotarAtras', 'guardiaLenta', 'tajoLento', 'pa
 /* las del capítulo 4 que van por fase (o.u) y las de sentado (el asiento es el suelo del sprite) */
 SKI.FASE = ['guardiaLenta', 'tajoLento', 'paradaRampa', 'estocadaLenta', 'noSuelta'];
 SKI.SENTADO = ['sentadoBalda', 'sentadoBorde'];
+/* capítulo 5 */
+SKI.UNA.push('apoyadoSusto', 'abreCaja', 'guardaPapel', 'mano', 'senala', 'senalaAtras', 'trepa', 'bajaBalda', 'carga', 'ponePie', 'miraMano', 'leeEtiqueta', 'aguantaClava', 'aguantaCrac', 'aguantaHombros', 'descuelga', 'cuelga', 'miraAtras');
+SKI.FASE.push('abreCaja', 'guardaPapel', 'trepa', 'bajaBalda', 'carga', 'ponePie', 'miraMano', 'leeEtiqueta', 'aguantaClava', 'aguantaHombros', 'descuelga', 'cuelga');
+SKI.SENTADO.push('rasca');
+Object.assign(SKI.AVANCE.tres4, { cargaAnda: 3.25, carga2Anda: 3.25 }); SKI.DESPLAZA.tres4.apoyadoSusto = -2;
+/* la figura que carga (un Hueco, rígido): [{ pies: [x, y] (px desde el punto entre los pies de SKI; x hacia donde mira, y hacia arriba), ang (rad; 0 = de pie,
+   + = volcada hacia donde mira SKI; gira sobre sus pies), delante (se pinta por delante de SKI) }] · carga2: [la del hombro cercano, la del lejano] */
+SKI.carga = function (anim, i = 0) { const L = SKI_ANIM_34[anim]; if (!L) return null; const n = L.length, f = L[((i % n) + n) % n] || {}, u = n > 1 ? Math.max(0, Math.min(1, i / (n - 1))) : 0, dy = f.dy || 0;
+  if (anim === 'carga') return [{ ...ski5Ancla(SKI5_CARGA, u), delante: false }];
+  if (anim === 'cargaAnda') return [{ pies: [-19, 9 - dy], ang: .62, delante: false }];
+  if (anim === 'ponePie') return [{ ...ski5Ancla(SKI5_PONE, u), delante: u >= .55 }];
+  if (anim === 'carga2' || anim === 'carga2Anda') return [{ pies: [4, 20 - dy], ang: -.95, delante: false }, { pies: [8, 26 - dy], ang: -.55, delante: false }];
+  return null; };
+/* los sitios de las cosas que toca (px desde el punto entre sus pies; x hacia donde mira, y hacia arriba) */
+SKI.SITIO = { apoyado: { codo: [17, 33] }, abreCaja: { caja: [16, 0], tapa: [16, 14] }, guardaPapel: { caja: [16, 0], tapa: [16, 14] }, miraPecho: { figura: [20, 0] }, ponePie: { figura: [20, 0] }, miraMano: { figura: [20, 0] },
+  leeEtiqueta: { figura: [20, 0], muneca: [16, 24] }, leeRapido: { figura: [20, 0], muneca: [16, 24] }, limpia: { figura: [22, 0] }, palpa: { puerta: [15, 0] }, descuelga: { clavo: [17, 45] }, cuelga: { clavo: [17, 45] },
+  trepa: { canto: [8, 48] }, aguanta: { espalda: [-12, 32], puntal: [11, 0], pomo: [-9, 19] } };
+for (const q of ['aguantaClava', 'aguantaPuntal', 'aguantaCrac', 'aguantaHombros', 'aguantaRespira']) SKI.SITIO[q] = SKI.SITIO.aguanta;
 SKI.PIES = [SKI_OX + 22, SKI_OY + 60];   // columna del centro y fila del suelo dentro de la cuadrícula
 /* el estilo de un cuadro (null si es el de siempre, para que los capítulos 1 y 2 salgan idénticos) */
 function skiEstiloDe(op) {
@@ -1179,7 +1392,7 @@ function skiEstiloDe(op) {
   const vaina = op.vaina ?? esp === 'ninguna', ag = op.agua;
   if (esp === 'normal' && !op.manoD && !op.indiceD && !vaina && !op.pieI && ag === undefined) return null;
   return { espada: esp, doblez: (op.doblez ?? op.doblez0 ?? 0) * (op.dobK ?? 1), lazo: op.lazo || 0, viento: op.viento ?? -1, manoD: !!op.manoD, indiceD: !!op.indiceD, vaina,
-    envainada: env, pieI: !!op.pieI, relieve: op.relieve || 0, agua: ag, onda: op.onda || 0, ondaF: op.ondaF ?? ag ?? 0 };
+    envainada: env, pieI: !!op.pieI, relieve: op.relieve || 0, agua: ag, onda: op.onda || 0, ondaF: op.ondaF ?? ag ?? 0, recta: op.recta || 0 };
 }
 /* SKI.frame({ vista: 'tres4' | 'lado' | 'frente' | 'espalda', anim, i, t, expr, dir, ...opciones sueltas })
    · anim + i (o t en segundos) eligen el cuadro de SKI.ANIM[vista][anim]; expr sobrescribe los ojos;
@@ -1190,6 +1403,7 @@ SKI.frame = function (o = {}) {
   if (o.anim) { const L = SKI.ANIM[vista][o.anim], i = o.i !== undefined ? o.i : Math.floor((o.t || 0) / SKI.ANIM_T[vista][o.anim]);
     op = { ...L[((i % L.length) + L.length) % L.length], ...o }; delete op.anim; }
   if (o.expr) op = { ...op, ojos: o.expr };
+  if (op.cuenta || op.resbala) op = ski5Opciones(op);
   const prev = skiEstilo; skiEstilo = skiEstiloDe(op); let g;
   try { g = vista === 'frente' ? SKI.frente(op) : vista === 'espalda' ? skiEspalda(op) : vista === 'lado' ? skiLado(op) : op.croqueta ? ski34Croqueta(op) : op.tumbado ? ski34Tumbado(op) : op.bola ? ski34Bola(op) : ski34(op); }
   finally { skiEstilo = prev; }
@@ -1197,6 +1411,9 @@ SKI.frame = function (o = {}) {
   if (op.hombro && vista === 'tres4' && !op.tumbado && !op.bola && !op.croqueta) { const X = op.dx || 0, Y = op.dy || 0;
     ['.Ee.', 'EqEE', 'EEuE', '.eE.'].forEach((row, j) => { for (let a = 0; a < 4; a++) { const r = g[SKI_OY + 23 + Y + j], x = SKI_OX + 27 + X + a;
       if (row[a] !== '.' && r && r[x] !== undefined && r[x] !== '.' && r[x] !== 'K') r[x] = row[a]; } }); }
+  /* capítulo 5: el hombro derecho y las runas de la máscara */
+  if (op.hombroD) ski5HombroD(g, vista, op);
+  if (op.runas) ski5Runas(g, op.runas);
   if (o.dir === -1 || o.espejo) g.forEach(r => r.reverse());
   return g;
 };

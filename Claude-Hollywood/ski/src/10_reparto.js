@@ -15,6 +15,12 @@
        o.loop / o.una (las de una vez —tajo, golpe, eter, caida, levantarse— se quedan en su último cuadro), o.lento (× segundos por cuadro), o.i (cuadro fijo),
        capítulo 3: o.espada ('normal' | 'ganga' | 'ninguna'), o.doblez, o.lazo, o.viento, o.vaina; o.parches también 'hombro' | 'manoD' | 'indiceD',
        o.luz / o.borde / o.sil (la luz de la escena, ver repLucesSK), o.sombra (false la quita), o.zs (z de orden).
+       capítulo 5 (con SKBUL sale el sprite grande, como en el 4): o.parches también 'hombroD' (+ o.hombroU 0…1: el éter sube y se cierra) ·
+       o.runas 0…2 (las runas de Grímr y su resplandor: hasta 1 un destello; 2, todas y la máscara casi blanca) · o.cuenta 1…5 (los dedos, con 'cruz') ·
+       o.tinta 1 | 2 (escribeDedo) · o.recta 0…1 (Ganga RECTA) · o.resbala (los pies se le van: cada unidad, 21 cm hacia donde mira) ·
+       o.carga: i | [i, j] | 'bulto' (pinta el Hueco que lleva con huecoSK en R.carga; o.cargaOp: opciones para él) · o.u (fase 0…1 de las de SKI.FASE).
+       Devuelve además R.manoI (la mano izquierda), R.hombroD, R.sitio (los de SKI.SITIO[anim], en el mundo) y R.carga ([{ pies, rot, delante, zs }]).
+       skiTrepaYSK(u, alto) / skiBajaYSK(u, alto): el o.y de SKI al trepar a una balda o bajar de ella · skiBultoSK: la silueta de respaldo.
        Anota POS.ski (y en pantalla de la cabeza).
    · monstruoSK(put_, t, id, x, z, o) → { cabeza, pies, mano?, farol?, lanza? } · id: brann | pim | ogro | trasgo1 | trasgo2 |
        trasgo3 | escarchero | brusca. Las mismas opciones (anim, t0, dir, expr, k, y, a, luz, borde, sil, sombra, loop, i),
@@ -723,10 +729,11 @@ function repBrusca4SK(o = {}) {
     repEstampaSK(g, h); return g; }
   const C = repCuadroSK(70, 56, 30, 55), b = o.dy || 0, rc = o.recula || 0;
   const f = o.fase, L = (ph, x0) => { if (f === undefined) return [x0, 0]; const p = repPasoSK(f + ph, 3, 2); return [x0 + p[0], p[1]]; };
-  const pata = (cad, pie, lejos) => C.capa(g => { const kn = repEntreSK(cad, pie, .5); repTuboSK(g, [cad, [kn[0] + (lejos ? -1 : 1), kn[1]], pie], [2.4, 1.6, 1.3], lejos ? 'ABCDD' : PEL);
+  const pata = (cad, pie, lejos) => C.capa(g => { if (o.echada) { const d = cad[0] > bx ? 5 : 4; repTuboSK(g, [[cad[0], -4], [cad[0] + d, -2.5]], [2, 1.5], lejos ? 'ABCDD' : PEL); repFilasSK(g, cad[0] + d, -4, ['Xx', 'xX']); return; }
+    const kn = repEntreSK(cad, pie, .5); repTuboSK(g, [cad, [kn[0] + (lejos ? -1 : 1), kn[1]], pie], [2.4, 1.6, 1.3], lejos ? 'ABCDD' : PEL);
     repFilasSK(g, pie[0] - 1, pie[1] - 1, ['XXx', 'xXx']); });
   const bx = -Math.round(rc * 2), by = Math.round(rc * 2) + b, e = Math.round(rc * 2);
-  const dF = L(.5, 11 + e), dT = L(0, -10 - e), cF = L(0, 7 + e), cT = L(.5, -14 - e);
+  const jn = 1 - .6 * (o.junta || 0), dF = L(.5, (11 + e) * jn), dT = L(0, (-10 - e) * jn), cF = L(0, (7 + e) * jn), cT = L(.5, (-14 - e) * jn);
   pata([11 + bx, -16 + by], dF, true); pata([-9 + bx, -17 + by], dT, true);
   /* el cuerpo lanudo, el rabo (que flota) y la tripa clara */
   C.capa(g => { if (ag) repTuboSK(g, [[-19 + bx, -24 + by], [-22 + bx, -28 + by], [-21.5 + bx + sw * 1.4, -32 + by]], [1.8, 1.2, .7], PEL); else repTuboSK(g, [[-19 + bx, -24 + by], [-21 + bx, -29 + by]], [1.8, .8], PEL);
@@ -752,13 +759,20 @@ function repBrusca4SK(o = {}) {
   /* el cráneo, el hocico, la nariz y el ojo */
   C.capa(g => { repElSK(g, S[0], S[1], 5.5, 4.8, PEL); repTuboSK(g, TP([[15, -34], [20.5, -27.5]]), [4, 2.6], PEL);
     const n1 = Tr([21, -28]), n2 = Tr([22, -27]), n3 = Tr([20, -29]); repPonSK(g, n1[0], n1[1], 'N'); repPonSK(g, n2[0], n2[1], 'N'); repPonSK(g, n3[0], n3[1], 'D');
-    const ey = Tr([13.5, -36]); repFilasSK(g, Math.round(ey[0] - 1.5), Math.round(ey[1] - 1), o.expr === 'parpadeo' ? ['DDDD', 'DDDD'] : o.aprieta ? ['DDDD', 'kkkk'] : ['CCCC', 'Ykkk', 'yYYy']); });
+    const ey = Tr([13.5, -36]); repFilasSK(g, Math.round(ey[0] - 1.5), Math.round(ey[1] - 1), o.expr === 'fijo' ? ['kkkk', 'YYkY', 'YYkY', 'kyyk'] : o.expr === 'asco' ? ['kkAA', 'AAkk', 'kkAA'] : o.expr === 'parpadeo' ? ['DDDD', 'DDDD'] : o.aprieta ? ['DDDD', 'kkkk'] : ['CCCC', 'Ykkk', 'yYYy']);
+    if (o.expr === 'asco') { const q = Tr([17, -31]); repFilasSK(g, Math.round(q[0]), Math.round(q[1]), ['gG', 'Gg']); } });
   /* la quijada (que se abre), la barba (que cuelga o flota) y lo que lleve en la boca */
   C.capa(g => { const ab = o.abre || 0, J = Tr([19 - ab * .5, -26 + ab]); J[0] += m;
     if (ab) { const q = Tr([19.5, -26.5 + ab * .5]); repPonSK(g, q[0], q[1], 'N'); repPonSK(g, q[0] + 1, q[1], 'N'); const d = Tr([21, -26.6]); repPonSK(g, d[0], d[1], 'F'); }
     repFilasSK(g, Math.round(J[0]) - 1, Math.round(J[1]), ['DDD']);
     const x0 = Math.round(J[0]), y0 = Math.round(J[1]) + 1, suelo = y0 + 7 > 0, lar = suelo ? Math.max(2, -y0) : ag ? 6 : 7, dx = ag && !suelo ? sw * 1.5 - .8 : 0;
     repPolSK(g, [[x0 - 3, y0], [x0 + 2, y0], [x0 + m + dx + (suelo ? 2 : 0), y0 + lar], [x0 - 2 + dx + (suelo ? 1 : 0), y0 + lar - 1]], BAR, { cur: .6 });
+    if (o.lengua) { /* capítulo 5: la lengua (1 asoma · 2 el lametón, larga y hacia arriba · 3 colgando, de asco) */
+      const L3 = o.lengua === 3, t0 = Tr([21.5, -26.3]), n = o.lengua === 2 ? 7 : L3 ? 7 : 2, ux = L3 ? .1 : .8, uy = L3 ? 1 : -.6, wv = o.lenguaW || 0;
+      for (let i = 0; i < n; i++) { const x = t0[0] + ux * i + (L3 && i > 2 ? wv : 0), y = t0[1] + uy * i; repPonSK(g, x, y, i < 2 ? 'R' : 'E'); if (o.lengua !== 1 && i < n - 1) repPonSK(g, x + (L3 ? 1 : 0), y + (L3 ? 0 : 1), i < 1 ? 'R' : 'E'); } }
+    if (o.etq !== undefined && o.etq < 1) { /* capítulo 5: la etiqueta que arranca, de lado en la boca, que se acorta al masticar */
+      const k = repClampSK(o.etq), n = Math.max(2, Math.round(8 * (1 - k))), px = Math.round(Mo[0]) + m, py = Math.round(Mo[1]) - 2, R = ['LLLLLLLl', 'LkLkkLLl', 'LLkLkLLl', 'Llllllll'];
+      R.forEach((r, j) => { for (let i = 0; i < n; i++) repPonSK(g, px + i, py + j + (k > .3 && i === n - 1 ? 1 : 0), r[8 - n + i]); }); }
     if (o.numero !== undefined && o.numero < 1) { /* el papelito del turno: entra por el lado de la boca y se acorta */
       const k = repClampSK(o.numero), n = Math.max(2, Math.round(9 * (1 - k))), px = Math.round(Mo[0]) + m, py = Math.round(Mo[1]) - 3, R = ['LLLLLLLLl', 'LkkLkLkkl', 'LLLLLLLLl', 'LRRRRRLLl', 'Lllllllll'];
       R.forEach((r, j) => { for (let i = 0; i < n; i++) repPonSK(g, px + i, py + j + (k > .3 && i === n - 1 ? 1 : 0), r[9 - n + i]); }); }
@@ -769,7 +783,12 @@ function repBrusca4SK(o = {}) {
   /* las burbujas de la nariz: suben en fila, sin contorno */
   if (o.burb !== undefined) C.capa(g => { const N = Tr([23, -28]); for (let i = 0; i < 3; i++) { const u = ((o.burb + i / 3) % 1 + 1) % 1, y = N[1] - 1 - u * (N[1] + 52), x = N[0] + 1 + Math.sin(u * 8 + i * 2) * 1.6 + u * 2;
     if (u < .22) repPonSK(g, x, y, 'o'); else if (u < .9) { repFilasSK(g, Math.round(x), Math.round(y), i === 1 ? ['oO', 'oo'] : ['.o.', 'oOo', '.o.']); } else repPonSK(g, x, y, 'O'); } }, null, null);
-  if (boca) C.out.boca = boca;
+  /* capítulo 5: las estrellas del topetazo y el polvo de la carrerilla (sin contorno); la boca y la testuz, para anclar */
+  if (o.golpe) C.capa(g => { const p = Tr([21, -37]); for (const [a, b2] of o.golpe > 1 ? [[4, -3], [6, 1], [2, 4], [7, -6]] : [[3, -1], [5, 3], [1, -4]]) { repFilasSK(g, Math.round(p[0] + a) - 1, Math.round(p[1] + b2) - 1, ['.Y.', 'YFY', '.Y.']); } }, null, null);
+  if (o.frio) C.capa(g => { for (const [a, b2] of [[-9, -9], [-1, -14], [9, -11], [12, -2]]) repFilasSK(g, Math.round(S[0] + a), Math.round(S[1] + b2), o.frio > 1 ? ['F.', '.F', 'F.'] : ['.F', 'F.', '.F']); }, null, null);
+  if (o.polvo !== undefined) C.capa(g => { for (let i = 0; i < 3; i++) { const u = ((o.polvo + i / 3) % 1 + 1) % 1, x = -18 + bx - u * 9 - i * 2, y = -2 - u * 5 - (i % 2); repFilasSK(g, Math.round(x), Math.round(y), u < .5 ? ['.f.', 'fAf', '.f.'] : ['f.', '.f']); } }, null, null);
+  if (boca) C.out.boca = boca; else if (o.pose4 === 'c5') C.out.boca = [Mo[0] + 1, Mo[1]];
+  if (o.pose4 === 'c5') C.out.testa = Tr([19, -35]);
   return C.out;
 }
 const REP_CAP4_SK = { brusca: ['hundirse', 'comeNumero', 'traga', 'muerdeSoga', 'tiraSoga', 'ofendida', 'pasta'] };
@@ -789,6 +808,51 @@ Object.assign(REP_ANIM_SK.brusca, {
     .map((q, i) => ({ pose4: 'pasta', ondea: i / 8, ...q })) });
 Object.assign(REP_ANIM_T_SK.brusca, { hundirse: .16, comeNumero: .15, traga: .15, muerdeSoga: .12, tiraSoga: .1, ofendida: .5, pasta: .18 });
 REP_UNA_SK.brusca = (REP_UNA_SK.brusca || []).concat(['comeNumero', 'traga', 'muerdeSoga', 'tiraSoga']);
+/* =====================================================================
+   BRUSCA · capítulo 5 (el almacén, en seco). Los cuadros llevan pose4: 'c5' y agua: 0 (repBrusca4SK); opciones nuevas de cuadro: junta (0…1: las cuatro
+   patas juntas, de cabra subida a algo), echada (tumbada con las patas recogidas; con dy: 11), expr 'fijo' | 'asco', lengua (1 · 2 · 3) + lenguaW, frio (1 · 2), etq (0…1 comida),
+   golpe (1 · 2: estrellas), polvo (fase). monstruoSK devuelve R.boca (el hocico) y R.testa (la testuz, con lo que empuja y se apoya).
+     comeEtiqueta (10, una)      estira el cuello hacia arriba (una balda, una frente), la arranca (cuadro 3: R.boca) y se la come
+     comeEtiquetaBaja (10, una)  lo mismo hacia abajo (la de una caja)
+     estira (5, una)             el cuello hacia un papel que tiene delante, olisqueando
+     digna (4, bucle)            el hocico alto, el ojo entornado, sin masticar
+     subida (8, bucle)           subida a una balda, las cuatro patas juntas, mirando abajo y masticando
+     masticaMira (8, bucle)      mastica despacio sin parpadear, mirando fijamente
+     lameton (8, una) + asco (4, bucle)   el lametón de prueba (cuadros 2…4: R.boca) y la CARA DE ASCO (la lengua colgando, el ojo apretado, la mejilla verde, un escalofrío)
+     carrerilla (6, bucle)       recula, baja los cuernos y escarba · embiste (8, bucle, avanza) · topetazo (6, una)
+     empuja (8, bucle, avanza)   a saltos por la balda, empujando con la testuz
+     echa (4, una) · levanta (5, una)   se tumba con las patas recogidas y se levanta
+     apoyaHombro (6, una) + duermeHombro (4, bucle)   se tumba al lado de SKI sentado y le pone el hocico en el hombro (R.boca a unas 16 celdas, 42 cm, sobre el asiento; va DETRÁS de él, z + 2, a su izquierda y mirándole)
+     apoyaPierna (4, una) + duermePierna (4, bucle) + gusto (4, bucle)   de pie, la testuz contra su pierna (R.testa); gusto: mientras él la rasca
+   ===================================================================== */
+const REP_CAP5_SK = { brusca: ['comeEtiqueta', 'comeEtiquetaBaja', 'estira', 'digna', 'subida', 'masticaMira', 'lameton', 'asco', 'carrerilla', 'embiste', 'topetazo', 'empuja', 'echa', 'levanta', 'apoyaHombro', 'duermeHombro', 'apoyaPierna', 'duermePierna', 'gusto'] };
+{ const B5 = (L, n) => L.map((q, i) => ({ pose4: 'c5', agua: 0, ...q })), come = [{ cab: [0, 0], giro: -.2, etq: .2, masca: 1 }, { etq: .45, masca: 2 }, { etq: .7, masca: 3 }, { etq: .9, masca: 0 }, { masca: 1 }];
+  const ECH = { echada: 1, dy: 11 };
+  Object.assign(REP_ANIM_SK.brusca, {
+    comeEtiqueta: B5([{ cab: [1, -2], giro: -.4 }, { cab: [2, -5], giro: -.85, abre: 1 }, { cab: [3, -7], giro: -1.2, abre: 2 }, { cab: [3, -7], giro: -1.2, aprieta: 1, etq: 0 }, { cab: [2, -4], giro: -.8, aprieta: 1, etq: 0, recula: .3 }, ...come]),
+    comeEtiquetaBaja: B5([{ cab: [3, 8], giro: .2 }, { cab: [5, 16], giro: .35, abre: 1 }, { cab: [5, 19], giro: .4, abre: 2 }, { cab: [5, 19], giro: .4, aprieta: 1, etq: 0 }, { cab: [3, 10], giro: .1, aprieta: 1, etq: 0 }, ...come]),
+    estira: B5([{ cab: [2, 0] }, { cab: [5, -1], giro: -.1 }, { cab: [8, -2], giro: -.15, abre: 1 }, { cab: [9, -2], giro: -.15, masca: 1 }, { cab: [9, -2], giro: -.15, abre: 1 }]),
+    digna: B5([{}, {}, { expr: 'parpadeo' }, {}].map(q => ({ cab: [-1, -4], giro: -.45, aprieta: 1, ...q }))),
+    subida: B5(repN8(8, i => ({ junta: 1, cab: [2, 3], giro: .3, masca: i % 4, ...(i === 5 ? { expr: 'parpadeo' } : {}) }))),
+    masticaMira: B5(repN8(8, i => ({ cab: [2, 1], giro: .12, expr: 'fijo', masca: i % 4 }))),
+    lameton: B5([{ cab: [3, -1], giro: -.1 }, { cab: [6, 0], giro: .1, abre: 1, lengua: 1 }, { cab: [7, -1], giro: -.2, abre: 1, lengua: 2 }, { cab: [7, -5], giro: -.5, abre: 1, lengua: 2 }, { cab: [5, -7], giro: -.7, abre: 1, lengua: 2 },
+      { cab: [2, -3], giro: -.2, lengua: 1, masca: 1 }, { cab: [0, -1], masca: 2, expr: 'parpadeo' }, { cab: [-2, -3], giro: -.3, expr: 'asco', lengua: 3, abre: 2, recula: .3, frio: 1 }]),
+    asco: B5([0, 1, 0, -1].map((s2, i) => ({ cab: [-2 + s2, -3], giro: -.3, expr: 'asco', lengua: 3, lenguaW: s2, abre: 2, recula: .3, frio: 1 + i % 2 }))),
+    carrerilla: B5(repN8(6, i => ({ recula: 1, cab: [-1, 4], giro: .55, dy: i % 3 === 1 ? -1 : 0, polvo: i / 6, aprieta: 1 }))),
+    embiste: B5(repN8(8, i => ({ fase: i / 8, cab: [4, 6], giro: .75, dy: [0, -1, -2, -1, 0, -1, -2, -1][i], aprieta: 1 }))),
+    topetazo: B5([{ cab: [6, 6], giro: .8, golpe: 1, aprieta: 1 }, { cab: [4, 5], giro: .7, golpe: 2, recula: .3, aprieta: 1 }, { cab: [1, 2], giro: .3, recula: .8, aprieta: 1 }, { cab: [-1, 0], recula: 1, expr: 'asco' }, { cab: [-1, -1], recula: .6, expr: 'parpadeo' }, { masca: 1 }]),
+    empuja: B5(repN8(8, i => ({ fase: i / 8, cab: [5, 5], giro: .65, dy: [0, -2, -3, -2, 0, -1, -2, -1][i], ...(i === 4 ? { golpe: 1 } : {}) }))),
+    echa: B5([{ dy: 3, recula: .3 }, { ...ECH, dy: 7, cab: [0, 4] }, { ...ECH, cab: [0, 8] }, { ...ECH, cab: [0, 8], masca: 1 }]),
+    levanta: B5([{ ...ECH, cab: [0, 8] }, { ...ECH, cab: [0, 5] }, { ...ECH, dy: 7, cab: [0, 3] }, { dy: 3, recula: .3 }, {}]),
+    apoyaHombro: B5([{ dy: 3, recula: .3 }, { ...ECH, dy: 7, cab: [0, 4] }, { ...ECH, cab: [2, 5] }, { ...ECH, cab: [4, 4], giro: .1 }, { ...ECH, cab: [7, 7], giro: .3, aprieta: 1 }, { ...ECH, cab: [7, 7], giro: .3, expr: 'parpadeo' }]),
+    duermeHombro: B5([0, 0, 1, 1].map((d, i) => ({ ...ECH, cab: [7, 7 + d], giro: .3, ...(i === 1 ? {} : { expr: 'parpadeo' }), ...(i === 1 ? { aprieta: 1 } : {}) }))),
+    apoyaPierna: B5([{ cab: [2, 1], giro: .1 }, { cab: [4, 2], giro: .25 }, { cab: [5, 1], giro: .35, aprieta: 1 }, { cab: [5, 1], giro: .35, expr: 'parpadeo' }]),
+    duermePierna: B5([0, 0, 1, 1].map(d => ({ cab: [5, 1 + d], giro: .35, expr: 'parpadeo' }))),
+    gusto: B5([0, 1, 0, -1].map((s2, i) => ({ cab: [5 + s2, 1 + (i % 2)], giro: .35 + s2 * .06, expr: 'parpadeo' }))) });
+  Object.assign(REP_ANIM_T_SK.brusca, { comeEtiqueta: .14, comeEtiquetaBaja: .14, estira: .14, digna: .6, subida: .18, masticaMira: .24, lameton: .13, asco: .09, carrerilla: .12, embiste: .07, topetazo: .09, empuja: .09, echa: .18,
+    levanta: .16, apoyaHombro: .2, duermeHombro: .7, apoyaPierna: .22, duermePierna: .7, gusto: .16 });
+  Object.assign(REP_AVANCE_SK.brusca, { embiste: 4, empuja: 2.5 });
+  REP_UNA_SK.brusca = REP_UNA_SK.brusca.concat(['comeEtiqueta', 'comeEtiquetaBaja', 'estira', 'lameton', 'topetazo', 'echa', 'levanta', 'apoyaHombro', 'apoyaPierna']); }
 if (typeof ELENCO !== 'undefined') {
   const ficha = (id, nombre, rol, voz, pal, foot, suelo, cab, sombraW, faceRect, fn) => { ELENCO[id] = { nombre, rol, pelicula: 'Las desventuras de SKI', voz, pal, cell: REP_CELL_SK, foot, suelo, cab, sombraW, faceRect,
     frame(o = {}) { return repDesdeAnimSK(id, o, fn); } }; };
@@ -886,7 +950,7 @@ function repBurbujaLzSK(r2) { if (REP_BURB_SK[r2]) return REP_BURB_SK[r2]; const
     set(x, y, col, a); }
   g.putImageData(im, 0, 0); c.R = R; return REP_BURB_SK[r2] = c; }
 /* el centro de la máscara en la rejilla de un cuadro (se guarda en el lienzo) */
-function repSkiCaraSK(c) { if (c._caraSK) return c._caraSK; const G = c.grid; let sx = 0, sy = 0, n = 0; for (let y = 0; y < G.length; y++) { const r = G[y]; for (let x = 0; x < r.length; x++) if (r[x] === 'M' || r[x] === 'm') { sx += x; sy += y; n++; } }
+function repSkiCaraSK(c) { if (c._caraSK) return c._caraSK; const G = c.grid; let sx = 0, sy = 0, n = 0; for (let y = 0; y < G.length; y++) { const r = G[y]; for (let x = 0; x < r.length; x++) if (r[x] === 'M' || r[x] === 'm' || r[x] === 'F' || r[x] === 'I') { sx += x; sy += y; n++; } }
   return c._caraSK = n ? [sx / n + .5, sy / n + .5] : [(c.foot ?? G[0].length / 2) + 2.5, G.length - 64]; }
 /* la burbuja: radio y centro (en px del sprite, desde el centro de la máscara) según cuánto aire queda */
 function repBurbujaSK(b, t, pop) { let e = 1; if (pop !== undefined && pop !== null) { e = (t - pop) / .5; if (e < 0) return null; }
@@ -908,20 +972,26 @@ function repSkiAguaSK(t, c, E, o, q, dir) { const [mx, my] = repSkiCaraSK(c), ce
     ctx.globalAlpha = al * (p < .08 ? p / .08 : 1 - p) * .9; ctx.fillStyle = '#b4e6f4'; ctx.fillRect(px, py, s, s); ctx.fillStyle = '#ffffff'; ctx.fillRect(px, py, Math.max(1, s >> 1), Math.max(1, s >> 1)); }
   ctx.restore(); T0(); }
 function skiSK(put_, t, x, z, o = {}) {
+  if (o.resbala) x += (o.dir === -1 ? -1 : 1) * o.resbala * 21;   /* capítulo 5: cada unidad, un palmo */
   const vista = SKI.ANIM[o.vista] ? o.vista : 'tres4', A = SKI.ANIM[vista], an0 = o.anim === 'guardia' && o.u !== undefined && A.guardiaLenta ? 'guardiaLenta' : o.anim, anim = A[an0] ? an0 : 'reposo', L = A[anim], T = SKI.ANIM_T[vista][anim] * (o.lento || 1), n = L.length;
   const una = o.loop === false || o.una === true || (o.loop !== true && o.una !== false && (REP_UNA_SKI_SK.includes(anim) || (SKI.UNA || []).includes(anim)));
   let i = o.i ?? (o.u !== undefined && (SKI.FASE || []).includes(anim) ? Math.round(Math.max(0, Math.min(1, o.u)) * (n - 1)) : Math.floor(Math.max(0, t - (o.t0 || 0)) / T)); i = una ? Math.min(Math.max(0, i), n - 1) : ((i % n) + n) % n;
-  const f = { vista, anim, i }, SUELTOS = ['hombro', 'manoD', 'indiceD', 'pieI'];
+  const f = { vista, anim, i }, SUELTOS = ['hombro', 'manoD', 'indiceD', 'pieI', 'hombroD'];
   if (o.expr) f.expr = o.expr; if (o.casco) f.casco = o.casco === true ? 1 : o.casco; if (o.ojosCasco) f.ojosCasco = o.ojosCasco;
   if (o.parches) { const P = [].concat(o.parches), resto = P.filter(p => !SUELTOS.includes(p));
     if (resto.length) f.parches = resto.join(','); for (const p of SUELTOS) if (P.includes(p)) f[p] = 1; }
   if (o.sinEspada) f.sinEspada = 1;
+  /* capítulo 5 */
+  if (f.hombroD && o.hombroU !== undefined && o.hombroU < 1) f.hombroU = Math.round(Math.max(0, o.hombroU) * 8) / 8;
+  if (o.runas > 0) f.runas = o.runas > 1 ? 3 : o.runas > .5 ? 2 : 1;
+  if (o.cuenta > 0) f.cuenta = Math.min(5, Math.round(o.cuenta)); if (o.tinta > 0) f.tinta = o.tinta >= 2 ? 2 : 1; if (o.recta) f.recta = Math.round(o.recta * 8) / 8;
+  if (o.resbala && Math.abs(o.resbala - Math.round(o.resbala)) > .02) f.resbala = 1;
   if (o.espada && o.espada !== 'normal') f.espada = o.espada;
   if (o.espada === 'ganga' || o.espada === 'envainada') { if (o.doblez !== undefined) f.doblez = Math.round(Math.max(0, Math.min(1, o.doblez)) * 10) / 10;
     f.lazo = o.lazo !== undefined ? Math.round((((o.lazo % 1) + 1) % 1) * 6) % 6 / 6 : Math.floor(Math.max(0, t) * (o.agua ? 3 : 7)) % 6 / 6; if (o.viento !== undefined) f.viento = o.viento; }
   if (o.vaina !== undefined) f.vaina = !!o.vaina;
   /* capítulo 4 */
-  const c4 = o.grande ?? (typeof SKBAJ !== 'undefined'), fr = L[i] || {}, tumb = !!(fr.tumbado || fr.croqueta), sent = (SKI.SENTADO || []).includes(anim);
+  const c4 = o.grande ?? (typeof SKBAJ !== 'undefined' || typeof SKBUL !== 'undefined'), fr = L[i] || {}, tumb = !!(fr.tumbado || fr.croqueta), sent = (SKI.SENTADO || []).includes(anim);
   if (o.agua) f.agua = (Math.floor(Math.max(0, t) * 4) % 8) / 8;
   if (o.espada === 'ganga') { const on = o.onda ?? (o.agua ? .25 : 0); if (on > 0) { f.onda = Math.round(Math.min(1, on) * 4) / 4; if (!o.agua) f.ondaF = (Math.floor(Math.max(0, t) * 4) % 8) / 8; } }
   if (f.pieI && o.relieve > 0) f.relieve = Math.round(Math.min(1, o.relieve) * 4) / 4;
@@ -929,6 +999,7 @@ function skiSK(put_, t, x, z, o = {}) {
   const id = c4 ? 'ski4' : 'ski', dir = o.dir === -1 ? -1 : 1, extra = (o.burbuja ?? 0) > 0 || o.agua;
   let oo = c4 ? { ...o, quien: o.quien || 'ski' } : o;
   if (extra) { const prev = o.despues; oo = { ...oo, despues: (R_, q) => { repSkiAguaSK(t, elencoCanvas(id, f), ELENCO[id], o, q, dir); if (prev) prev(R_, q); } }; }
+  if (o.runas > 0) { const prev = oo.despues; oo = { ...oo, despues: (R_, q) => { repSkiRunasSK(t, elencoCanvas(id, f), ELENCO[id], o.runas, q, dir, o.a ?? 1); if (prev) prev(R_, q); } }; }
   const R = repPintaSK(put_, id, f, x, z, oo, tumb ? 8 : sent ? 26 : 47);
   R.tumbado = tumb;
   const cm = SKI.cell * (o.k ?? 1), y = o.y ?? 0;
@@ -939,8 +1010,39 @@ function skiSK(put_, t, x, z, o = {}) {
     const [mx, my] = repSkiCaraSK(c); R.cara = [x + dir * (mx - E.foot - .5) * cm, y + (E.suelo + 1 - my) * cm, z];
     const B = repBurbujaSK(o.burbuja, t, o.pop); if (B) R.burbuja = { centro: [R.cara[0] + dir * B.cx * cm, R.cara[1] - B.cy * cm, z], r: B.r * cm };
     const lj = fr.lejos || [[25, 47], [25, 56]]; if (vista === 'tres4' && !tumb) R.pieI = M([lj[1][0] + (fr.dx || 0) + 1.5, lj[1][1] + 2]);
-    if (anim === 'giraRueda') R.rueda = [x + dir * 15 * cm, y + 29 * cm, z]; }
+    if (anim === 'giraRueda') R.rueda = [x + dir * 15 * cm, y + 29 * cm, z];
+    /* capítulo 5: la otra mano, el hombro derecho, los sitios de lo que toca y la figura que carga */
+    if (G.manoI) R.manoI = M([G.manoI[0], G.manoI[1] + 1]); if (G.hombroC) R.hombroD = M(G.hombroC);
+    const St = SKI.SITIO && SKI.SITIO[anim]; if (St) { R.sitio = {}; for (const q in St) R.sitio[q] = [x + dir * St[q][0] * cm, y + St[q][1] * cm, z]; }
+    const Cg = SKI.carga && vista === 'tres4' ? SKI.carga(anim, i) : null;
+    if (Cg) { const zs0 = o.zs ?? z - .3; R.carga = Cg.map(A => ({ pies: [x + dir * A.pies[0] * cm, y + A.pies[1] * cm, z], rot: A.ang, delante: A.delante, zs: zs0 + (A.delante ? -.12 : .12) }));
+      if (o.carga !== undefined && o.carga !== false) { const cuales = [].concat(o.carga === true ? 0 : o.carga);
+        R.carga.forEach((A, n) => { const cual = cuales[n] ?? cuales[0]; if (cual === null || cual === false) return;
+          if (typeof huecoSK === 'function' && o.carga !== 'bulto') A.R = huecoSK(put_, t, cual, A.pies[0], z, { sombra: false, luz: o.luz, ...(o.cargaOp || {}), y: A.pies[1], dir, rot: A.rot, k: o.k, zs: A.zs, a: o.a });
+          else skiBultoSK(put_, t, A.pies[0], A.pies[1], z, A.rot, { dir, k: o.k, zs: A.zs, a: o.a }); }); } } }
   return R; }
+/* capítulo 5 · las runas de la máscara encendidas: el resplandor ámbar alrededor de la cara (runas 0…1: un destello; hasta 2: enorme) */
+function repSkiRunasSK(t, c, E, runas, q, dir, al) { const [mx, my] = repSkiCaraSK(c), cell = q.cell, X0 = q.fx + dir * (mx - E.foot - .5) * cell, Y0 = q.fy + (my - E.suelo - 1) * cell;
+  const k1 = Math.min(1, runas), k2 = Math.max(0, Math.min(1, runas - 1)), R = cell * (9 + 13 * k1 + 62 * k2) * (1 + .04 * Math.sin(t * 23)), a = (.3 * k1 + .5 * k2) * al;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter';
+  const gr = ctx.createRadialGradient(X0, Y0, 0, X0, Y0, R); gr.addColorStop(0, `rgba(255,226,150,${a})`); gr.addColorStop(.25, `rgba(255,180,80,${a * .6})`); gr.addColorStop(1, 'rgba(255,140,40,0)');
+  ctx.fillStyle = gr; ctx.fillRect(X0 - R, Y0 - R, R * 2, R * 2);
+  if (k2 > 0) { /* los rayos: ocho cuñas de píxeles que giran despacio */ ctx.globalAlpha = .22 * k2 * al; ctx.fillStyle = '#ffd890';
+    for (let n = 0; n < 8; n++) { const an = n / 8 * TAU + t * .35, L = R * (.55 + .3 * hsh(n, 7)); for (let d = cell * 12; d < L; d += cell * 2) { const s = Math.max(1, Math.round(cell * (1 + 2 * (1 - d / L)))); ctx.fillRect(Math.round(X0 + Math.cos(an) * d - s / 2), Math.round(Y0 + Math.sin(an) * d - s / 2), s, s); } } }
+  ctx.restore(); T0(); }
+/* capítulo 5 · la silueta de respaldo de un Hueco (si K1 no está): SKI en negro de éter, rígido, girado sobre sus pies */
+const REP_BULTO_SK = {};
+function skiBultoSK(put_, t, x, y, z, rot, o = {}) { const dir = o.dir === -1 ? -1 : 1, k = o.k ?? 1;
+  put_(o.zs ?? z - .3, () => { if (z - CAM.z < 15) return; let c = REP_BULTO_SK.c; const E = ELENCO.ski4;
+    if (!c) { const G = E.frame({ vista: 'tres4', manosLibres: true, espada: 'ninguna', vaina: false }), h = G.length, w = G[0].length; c = REP_BULTO_SK.c = mk(w, h); const g = c.getContext('2d'), im = g.createImageData(w, h);
+      for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) { const ch = G[yy][xx]; if (ch === '.') continue; const col = ch === 'K' ? [44, 30, 82] : 'MmGORzn'.includes(ch) ? [50, 40, 86] : [18, 12, 30], q = (yy * w + xx) * 4; im.data[q] = col[0]; im.data[q + 1] = col[1]; im.data[q + 2] = col[2]; im.data[q + 3] = 255; }
+      g.putImageData(im, 0, 0); }
+    const cell = pxCell('ski4', z, k), P = pxFoot(x, y, z); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = o.a ?? 1;
+    ctx.translate(Math.round(P[0]), Math.round(P[1])); ctx.rotate(dir * rot); ctx.scale(dir, 1); ctx.drawImage(c, 0, 0, c.width, c.height, -Math.round((E.foot + .5) * cell), -Math.round((E.suelo + 1) * cell), c.width * cell, c.height * cell); ctx.restore(); T0(); }); }
+/* capítulo 5 · trepar y bajar: el alto de los pies de SKI (o.y) para una balda a 'alto' cm, según la fase u de trepa / bajaBalda */
+function skiTrepaYSK(u, alto) { const n = SKI.ANIM.tres4.trepa.length, i = Math.round(Math.max(0, Math.min(1, u)) * (n - 1)), v = i / (n - 1), k = Math.max(0, Math.min(1, (v - .3) / .5)); return alto * k * k * (3 - 2 * k); }
+function skiBajaYSK(u, alto) { const L = SKI.ANIM.tres4.bajaBalda, n = L.length, i = Math.round(Math.max(0, Math.min(1, u)) * (n - 1)), v = i / (n - 1); if (L[i].sentado || v < .5) return alto;
+  const cae = Math.max(0, Math.min(1, (v - .55) / .3)); return Math.max(0, (alto - 21 * SKI.cell) * (1 - cae * cae)); }
 /* ---------- capítulo 4 · el pie de éter de cerca: la suela, la huella y el empeine con el relieve ----------
    · suelaSK(put_, t, o) · la suela de la bota izquierda, de éter, con DENEGADO en relieve y del revés. o.pantalla: [cx, cy, alto en px], o.rot, o.relieve (0…1), o.a
    · huellaSK(put_, t, x, z, o) · la huella que deja en el polvo del suelo, en (x, o.y, z): o.ang (0 = la puntera hacia la derecha; radianes en el plano del suelo),
@@ -1020,6 +1122,8 @@ function monstruoSK(put_, t, id, x, z, o = {}) {
   if (id === 'trasgo2') R.farol = [x - dir * 6 * cm, y + 8 * cm, z - 1];
   /* capítulo 4: dónde muerde Brusca la soga (el cabo de arriba) */
   if (id === 'brusca' && (anim === 'muerdeSoga' || anim === 'tiraSoga') && typeof elencoCanvas === 'function') { const G = elencoCanvas(id, f).grid, p = (G && G.boca) || REP_BRUSCA_SOGA_SK; R.boca = [x + dir * p[0] * cm, y - p[1] * cm, z - 1]; }
+  /* capítulo 5: el hocico y la testuz de Brusca */
+  if (id === 'brusca' && REP_CAP5_SK.brusca.includes(anim) && typeof elencoCanvas === 'function') { const G = elencoCanvas(id, f).grid; if (G && G.boca) R.boca = [x + dir * G.boca[0] * cm, y - G.boca[1] * cm, z - 1]; if (G && G.testa) R.testa = [x + dir * G.testa[0] * cm, y - G.testa[1] * cm, z - 1]; }
   return R; }
 /* cuánto avanza (cm) en dt segundos con una animación, para que los pies no patinen (multiplícalo por dir) */
 function pasoSK(id, anim, dt, o = {}) { const k = (o.k ?? 1) / (o.lento || 1);
@@ -1235,5 +1339,5 @@ if (typeof BOCADILLO_NOMBRES !== 'undefined') Object.assign(BOCADILLO_NOMBRES, {
 
 /* en la carga: los cuadros que más se usan, para que el primer cuadro de cada uno no cueste */
 LOAD_SERIE_SK.push(['Despertando a la Compañía Gris…', () => { if (typeof elencoCanvas !== 'function') return;
-  for (const id of Object.keys(REP_ANIM_SK)) for (const anim of Object.keys(REP_ANIM_SK[id])) { if (typeof SKBAJ === 'undefined' && typeof REP_CAP4_SK !== 'undefined' && (REP_CAP4_SK[id] || []).includes(anim)) continue; for (let i = 0; i < REP_ANIM_SK[id][anim].length; i++) elencoCanvas(id, { anim, i }); }
+  for (const id of Object.keys(REP_ANIM_SK)) for (const anim of Object.keys(REP_ANIM_SK[id])) { if (typeof SKBAJ === 'undefined' && typeof REP_CAP4_SK !== 'undefined' && (REP_CAP4_SK[id] || []).includes(anim)) continue; if (typeof SKBUL === 'undefined' && (REP_CAP5_SK[id] || []).includes(anim)) continue; for (let i = 0; i < REP_ANIM_SK[id][anim].length; i++) elencoCanvas(id, { anim, i }); }
   for (const anim of ['reposo', 'andar', 'correr', 'caida', 'arrastrarse']) for (let i = 0; i < SKI.ANIM.tres4[anim].length; i++) elencoCanvas('ski', { vista: 'tres4', anim, i, casco: 1 }); }]);

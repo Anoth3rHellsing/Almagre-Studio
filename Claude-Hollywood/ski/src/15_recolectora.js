@@ -23,6 +23,30 @@
    · recTarroSK(put_, t, x, z, o) · el tarro de pie en (x, o.y, z): 78 cm de ancho y 120 de alto (como SKI); o.kg ('4,9 kg'), o.tacha (0…1), o.kg2 ('6,3 kg'),
        o.escribe (0…1), o.k, o.a, o.dir; o.pantalla: [px, py, escala] (la base; con escala ≥ 3 px por píxel, la etiqueta se lee entera)
    · ELENCO.recolectora (retrato para el bocadillo), BOCADILLOS.recolectora (familia 'frasco': etiqueta de frasco, letra inglesa) y su nombre.
+
+   CAPÍTULO 5 («Los Huecos», K2) · prefijo rec5 / REC5_. Sin las opciones nuevas, todo lo del capítulo 4 sale igual, píxel a píxel.
+   · o.dentro: true · lleva dentro una figura: el Hueco pequeño (el 8 de 16_huecos.js; si no está ese archivo, una silueta), de pie entre los frascos, como en gelatina.
+   · o.copia: true · uno de los frascos del pecho (el grande de delante) no lleva éter: lleva un papel enrollado con su cinta (la «copia»).
+   · o.mesa: true · la mesa plegada, dentro (después de 'pliega').
+   · o.haciaM / o.hacia2M: [x, alto, z] del MUNDO, en vez de o.hacia / o.hacia2 (se calculan con la cámara de ahora, aunque el punto esté a otro fondo).
+   · o.anim nuevos (todos con o.u 0…1, como los de antes):
+       'sirve'         alarga un seudópodo a la tetera (o.hacia: su base), la levanta, la inclina sobre la taza (o.hacia2: la base de la taza; de serie, 10 px
+                       más allá), sirve, la devuelve a su sitio y recoge el seudópodo. De u = .2 a .9 la tetera la pinta ELLA (con la de 16_huecos.js; o.conTapa:
+                       true si lleva la tapa puesta): quítala de la mesa ese rato. R.tetera (la base), R.vierte (true mientras cae el chorro, u .5 … .7).
+       'tapa'          se saca la tapa de dentro y se la pone a la tetera (o.hacia: donde queda la tapa). La pinta ella hasta u = .7; desde ahí, puesta (R.puesta).
+       'costados'      enseña los costados: dos muñones que se abren y se encogen de hombros («No tengo con qué.»). Reversible (baja o.u).
+       'senalaFrasco'  se señala desde fuera el frasco de la copia, con dos toquecitos (pone o.copia sola). R.frasco (el frasco), R.costado (su flanco).
+       'blup'          expulsa la figura: toma aire (u < .3), la figura va al costado de delante y abulta (u .3 … .55), ¡blup! (u = .55) y sale volando, de pie y
+                       brillante de baba, hasta o.hacia ([dx, alto] de sus pies; de serie [118, 30] px → 307 × 78 cm). La figura la pinta ELLA todo el gesto;
+                       en u = 1 suéltala tú (huePuntalSK con desde: R.figura). R.figura (los pies), R.fuera (0…1), R.rot.
+       'verguenza'     se quita la chistera y la baja hasta el pecho, la cabeza gacha y las antenas caídas. Reversible (baja o.u y se la pone).
+       'pliega'        pliega la mesa (o.hacia: el centro del tablero): alarga el seudópodo (u < .3), la aplasta (u .3 … .45: en u = .45 cambia tú a la mesa
+                       plegada), la agarra y, desde u = .6, la pinta ELLA: se la lleva dentro (en u = 1, pásale o.mesa: true). R.plegada, R.llevaMesa.
+       'aplana'        se aplana (u < .3), el charco se escurre por la rendija (u .3 … .8) y, cuando ya no queda nada, un seudópodo fino vuelve por la chistera,
+                       la aplasta y se la lleva (u .84 … 1). Ponla CENTRADA delante de la puerta: o.hacia = [media anchura de la rendija, alto de la rendija sobre
+                       su suelo en pantalla] en cm (de serie [52, 10]). En u = 1 no queda nada.
+     R (además): figura, fuera, rot, tetera, vierte, puesta, frasco, costado, plegada, llevaMesa.
+   · el tarro del capítulo 5: recTarroSK(put_, t, x, z, { kg: '6,3 kg', kg2: '7,1 kg', tacha: 0…1, escribe: 0…1 }) (y lo mismo en o.kg… de recolectoraSK).
    ===================================================================== */
 const REC_W_SK = 330, REC_H_SK = 206, REC_AX_SK = 140, REC_AY_SK = 190, REC_CM_SK = 2.6, REC_T_SK = .3;
 const REC_GEL_SK = [[34, 56, 60], [62, 96, 92], [98, 134, 122], [138, 172, 152], [182, 208, 182], [222, 238, 214]];
@@ -105,6 +129,107 @@ function recTarjetaPixSK(sellos) { return recCacheSK('tarjetaPix' + (sellos ? 1 
   if (sellos) { R(2, 2, 4, 4, '#b84a4a'); R(6, 3, 4, 4, '#3f7a8c'); R(9, 1, 4, 4, '#c89a3c'); R(4, 5, 4, 3, '#6a8a52'); R(3, 3, 2, 1, '#f6f1de'); R(10, 2, 2, 1, '#f6f1de'); }
   c.pix = g.getImageData(0, 0, 15, 13).data; return c; }); }
 
+/* =====================================================================
+   CAPÍTULO 5 · la figura de dentro, la copia, la tetera, la tapa, la mesa y los ocho gestos nuevos (px suyos: x hacia donde mira, y hacia arriba)
+   ===================================================================== */
+const REC5_ANIM_SK = ['sirve', 'costados', 'senalaFrasco', 'tapa', 'blup', 'verguenza', 'pliega', 'aplana'];
+const REC5_COPIA_SK = { pat: ['..cccc..', '..cCCc..', '.gGGGGg.', 'gG....Gg', 'g..PP..g', 'g.PPpP.g', 'g.PRRP.g', 'g.PRRP.g', 'g.PPpP.g', 'g..Pp..g', 'g......g', '.gggggg.'],
+  pal: { ...REC_FRASCO_SK.pal, P: [246, 238, 212], p: [198, 184, 150], R: [196, 56, 60] } };
+const REC5_SK = {};
+/* los píxeles de un lienzo (RGBA) con su pie: { d, w, h, ax, ay, caja } */
+function rec5PixSK(c, ax, ay) { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 127) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return { d, w, h, ax, ay, caja: [x0, y0, x1, y1] }; }
+/* la figura: el Hueco pequeño de K1 (16_huecos.js), seco o con baba; si no está, una silueta de respaldo */
+function rec5FigPixSK(baba) { const key = baba ? 'figB' : 'fig'; if (REC5_SK[key]) return REC5_SK[key];
+  if (typeof hueLienzoSK === 'function') { try { const c = hueLienzoSK(8, baba ? { baba: 1 } : {}); return (REC5_SK[key] = rec5PixSK(c, 72.5, 94.5)); } catch (err) { /* respaldo */ } }
+  const c = mk(40, 46), g = c.getContext('2d'), R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, N = '#0e091a', V = '#603eaa';
+  for (let y = 0; y < 46; y++) { const hw = y < 4 ? 3 + y : y < 12 ? 7 : y < 15 ? 5 : Math.min(11, 6 + (y - 15) * .22), x0 = Math.round(20 - hw), x1 = Math.round(20 + hw); R(x0, y, x1 - x0, 1, N); R(x0, y, 1, 1, V); if (y % 3 === 0) R(x1 - 1, y, 1, 1, V); }
+  R(17, 5, 7, 6, '#2a2440'); R(18, 7, 2, 2, N); R(22, 7, 2, 2, N); R(16, 22, 8, 9, '#04020a'); if (baba) for (let x = 12; x < 28; x += 3) R(x, 1 + (x % 5), 1, 3 + (x % 4), '#b6d0b6');
+  return (REC5_SK[key] = rec5PixSK(c, 20.5, 45.5)); }
+/* la mesa plegada: la de K1 si está; si no, un tablero con el mantel doblado */
+function rec5MesaPixSK() { if (REC5_SK.mesa) return REC5_SK.mesa;
+  if (typeof hueUtilIdSK === 'function' && typeof elencoCanvas === 'function') { try { const c = elencoCanvas(hueUtilIdSK('mesaPlegada', {}), {}); return (REC5_SK.mesa = rec5PixSK(c, 25.5, 6)); } catch (err) { /* respaldo */ } }
+  const c = mk(44, 8), g = c.getContext('2d'); g.fillStyle = '#2a1b19'; g.fillRect(0, 2, 44, 6); g.fillStyle = '#64402c'; g.fillRect(1, 3, 42, 4); g.fillStyle = '#f0ead2'; g.fillRect(8, 0, 26, 3); g.fillStyle = '#a89468'; g.fillRect(8, 2, 26, 1);
+  return (REC5_SK.mesa = rec5PixSK(c, 22.5, 4)); }
+/* estampa unos píxeles girados (ang + = hacia donde mira) con su pie en (cx, cy) del búfer */
+function rec5EstampaSK(d, w, h, F, cx, cy, ang, alfa = 255) { const ca = Math.cos(ang || 0), sa = Math.sin(ang || 0), [x0, y0, x1, y1] = F.caja; if (x1 < x0) return;
+  const R = Math.ceil(Math.hypot(Math.max(F.ax - x0, x1 - F.ax), Math.max(F.ay - y0, y1 - F.ay))) + 2;
+  for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.min(h - 1, Math.ceil(cy + R)); y++) for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(w - 1, Math.ceil(cx + R)); x++) {
+    const dx = x + .5 - cx, dy = y + .5 - cy, sx = Math.floor(F.ax + dx * ca + dy * sa), sy = Math.floor(F.ay - dx * sa + dy * ca); if (sx < x0 || sx > x1 || sy < y0 || sy > y1) continue;
+    const q = (sy * F.w + sx) * 4; if (F.d[q + 3] < 128) continue; const k = (y * w + x) * 4; d[k] = F.d[q]; d[k + 1] = F.d[q + 1]; d[k + 2] = F.d[q + 2]; d[k + 3] = alfa; } }
+/* la cabeza en cada gesto: [lx, ly, la] */
+function rec5CabezaSK(an, u, e, t) { const sm = recSmSK;
+  if (an === 'verguenza') return [10 * e, -15 * e, -.36 * e];
+  if (an === 'costados') return [-2 * e, 3 * e + Math.sin(t * 3) * .8 * e, .14 * e];
+  if (an === 'senalaFrasco') return [3 * e, -5 * e, -.16 * e];
+  if (an === 'blup') { const toma = sm(u / .28) * (1 - sm((u - .5) / .06)), d = Math.max(0, u - .55), rec = d > 0 ? Math.exp(-d * 7) * Math.cos(d * 26) : 0; return [-5 * toma + 9 * rec, 4 * toma - 5 * rec, .1 * toma - .22 * rec]; }
+  if (an === 'aplana') return [0, 0, 0];
+  const ex = an === 'sirve' ? sm(u / .2) * (1 - sm((u - .9) / .1)) : an === 'tapa' ? sm(u / .18) * (1 - sm((u - .86) / .14)) : sm(u / .25) * (1 - sm((u - .9) / .1));
+  return [6 * ex, -4 * ex, -.1 * ex]; }
+/* la figura: flotando de pie en el pecho; en 'blup', toma aire, va al costado, abulta, sale y vuela hasta o.hacia */
+function rec5FiguraSK(S, P, G, B, an, u, t) { const sm = recSmSK, c5 = S.c5 = S.c5 || {};
+  let x = G.c[0] - 3 + Math.sin(t * .27) * 1.6, y = G.c[1] - 25 + Math.sin(t * .36) * 1.8, ang = Math.sin(t * .22) * .07, fuera = 0;
+  if (an === 'blup') { const H = P.hacia || [118, 30], toma = sm(u / .28), va = sm((u - .3) / .25), k = sm((u - .55) / .45), xb = 58, yb = 27;
+    x += -7 * toma * (1 - va) + (xb - x) * va; y += 2 * toma * (1 - va) + (yb - y) * va; ang = ang * (1 - va) + .16 * va;
+    if (u > .55) { const q = (u - .55) / .45; x = xb + (H[0] - xb) * q; y = yb + (H[1] - yb) * q + Math.sin(q * Math.PI) * 22; ang = .16 * (1 - k) + Math.sin(q * Math.PI) * .2; }
+    fuera = sm((u - .5) / .1);
+    /* el bulto del costado mientras empuja, y la gota que se despide con ella */
+    const env = va * (1 - sm((u - .55) / .1)); if (env > .02) B(x + 2, y + 22, 13 * env + 2, 25 * env + 2);
+    const got = sm((u - .55) / .05) * (1 - sm((u - .62) / .16)); if (got > .02) { const q = (u - .55) / .45; for (let i = 1; i <= 3; i++) B(xb + (x - xb) * (i / 4) * .8, yb + 22 + Math.sin(q * 3) * 4 - i * 2, 6 * got * (1 - i / 5), 6 * got * (1 - i / 5)); }
+    c5.fuera = fuera; c5.rot = ang; }
+  S.figura = { x, y, ang, fuera }; S.anc.figura = [x, y]; }
+/* los gestos del seudópodo */
+function rec5GestosSK(S, P, K) { const { an, u, e, t, pecho, pod, B, G } = K, sm = recSmSK, hac = P.hacia, c5 = S.c5 = S.c5 || {}; S.anc.costado = [G.c[0] + 49, G.c[1] - 6];
+  if (an === 'sirve') { const T0 = hac || [70, 30], T2 = P.hacia2 || [T0[0] + 10, T0[1]], ex = sm(u / .2) * (1 - sm((u - .9) / .1)), lev = sm((u - .22) / .18) * (1 - sm((u - .76) / .14)), inc = sm((u - .42) / .1) * (1 - sm((u - .66) / .1));
+    const bx = T0[0] + (T2[0] - 5 - T0[0]) * lev, by = T0[1] + (T2[1] + 5 - T0[1]) * lev + Math.sin(lev * Math.PI) * 2, rotT = .62 * inc;
+    S.anc.mano = pod(pecho[0], pecho[1] - 2, bx - 6, by + 8 + 2 * inc, ex, 7, 3.6, -6); S.anc.tetera = [bx, by];
+    if (u > .2 && u < .9) (S.util = S.util || []).push({ que: 'tetera', x: bx, y: by, rot: rotT, f: P.conTapa ? {} : { tapa: false } });
+    if (inc > .7) S.chorro = { x: bx + 5, y0: by + 4, y1: T2[1] + 4 }; c5.vierte = inc > .7; }
+  else if (an === 'tapa') { const T0 = hac || [70, 44], ex = sm(u / .18) * (1 - sm((u - .86) / .14)), q = sm((u - .14) / .5), A = [pecho[0] + 6, pecho[1] - 4];
+    const x = A[0] + (T0[0] - A[0]) * q, y = A[1] + (T0[1] - A[1]) * q + Math.sin(q * Math.PI) * 10, suelta = u >= .7;
+    S.anc.mano = suelta ? pod(pecho[0], pecho[1] + 6, T0[0] - 1, T0[1] + 6 + 4 * sm((u - .7) / .1), ex, 6.5, 3.2, -8) : pod(pecho[0], pecho[1] + 6, x - 1, y + 5, ex, 6.5, 3.2, -8);
+    if (!suelta && ex > .35) (S.util = S.util || []).push({ que: 'tapa', x, y, rot: 0, f: {} }); c5.puesta = suelta; }
+  else if (an === 'costados') { const w1 = Math.sin(t * 5) * 1.6 * e, w2 = Math.sin(t * 5 + 1.3) * 1.6 * e, alza = Math.sin(sm(u) * Math.PI * .5);
+    pod(pecho[0] - 4, pecho[1] + 2, pecho[0] + 30, pecho[1] + 4 + 20 * alza + w1, e, 8.5, 5.4, -9);
+    pod(G.r[0] - 34, G.r[1] + 10, G.r[0] - 66, G.r[1] + 14 + 22 * alza + w2, e, 8.5, 5.4, -9); }
+  else if (an === 'senalaFrasco') { const J = S.frascos[4], toque = u > .62 ? Math.max(0, Math.sin((u - .62) / .38 * Math.PI * 4)) * 3 : 0, tx = Math.max(J.x + 30, G.c[0] + 58) - toque, ty = J.y + 6, ox = pecho[0] - 2, oy = pecho[1] + 20, cx = tx + 16, cy = oy + 6;
+    const n = 14; let px = ox, py = oy; for (let i = 0; i <= n; i++) { const q = i / n * e, a = 1 - q; px = a * a * ox + 2 * a * q * cx + q * q * tx; py = a * a * oy + 2 * a * q * cy + q * q * ty; B(px, py, 7 - 3.6 * (i / n), 7 - 3.6 * (i / n)); }
+    if (e > .9) B(px - 3.5, py - .5, 2.4, 2.4); S.anc.mano = [px, py]; S.anc.frasco = [J.x, J.y]; }
+  else if (an === 'pliega') { const T0 = hac || [84, 28], ap = sm((u - .3) / .15), lleva = sm((u - .6) / .36), ex = sm(u / .25) * (1 - sm((lleva - .55) / .45));
+    if (u < .6) { const y = T0[1] + 2 - ap * (T0[1] - 5); S.anc.mano = pod(pecho[0], pecho[1] - 2, T0[0] - 2, y, ex, 7.5, 4, u < .3 ? -8 : 4); }
+    else { const dx = G.c[0] + 6, x = T0[0] + (dx - T0[0]) * lleva, y = 3 + (18 - 3) * lleva + Math.sin(lleva * Math.PI) * 7; S.mesa = { x, y, ang: -.3 * Math.sin(lleva * Math.PI), dentro: lleva > .93 ? 1 : 0 };
+      if (ex > .02) S.anc.mano = pod(pecho[0], pecho[1] - 8, x + 14, y + 4, ex, 7.5, 4, 5); }
+    c5.plegada = u >= .45; c5.llevaMesa = u >= .6; }
+  else if (an === 'blup' && u > .5 && u < .82) { const b = S.frente.find(q => q.q === 'boca'); if (b) b.abre = 1; } }
+/* se aplana, se escurre por la rendija y vuelve por la chistera (transforma la pose ya hecha) */
+function rec5AplanaSK(S, P, u, t) { const sm = recSmSK, f = 1 - .9 * sm(u / .3), dr = sm((u - .3) / .5), H = P.hacia || [20, 4], hw = Math.max(6, H[0]), ys = H[1], ex = 1 + .32 * (1 - f), kx = ex * (1 - dr * (1 - hw / 150));
+  const tx = x => x * kx, ty = y => { const q = y * f; return q + (ys + 1.5 - q) * dr; };
+  S.blobs = dr > .985 ? [] : S.blobs.map(([x, y, rx, ry, a]) => [tx(x), ty(y), Math.max(2.2, rx * (1 + .2 * (1 - f)) * (1 - .8 * dr)), Math.max(1.3, ry * f * (1 - .75 * dr)), (a || 0) * f]);
+  if (f < .55) { S.frascos = []; S.figura = null; S.mesa = null; S.tarro = null; }
+  else for (const j of S.frascos) { j.x = tx(j.x); j.y = Math.max(7, ty(j.y)); }
+  const hat = S.frente.find(q => q.q === 'chistera'), out = [];
+  for (const q of S.frente) { if (q.q === 'chistera') continue; if (q.q === 'ojo') { if (dr > .3) continue; q.x = tx(q.x); q.y = Math.max(6, ty(q.y)); out.push(q); } else if (f > .6) { q.x = tx(q.x); q.y = ty(q.y); if (q.a) q.a *= f; out.push(q); } }
+  S.frente = out;
+  if (hat) { /* la chistera baja con ella, se queda en el suelo cuando el charco se va y un seudópodo fino vuelve a por ella */
+    const pesca = sm((u - .84) / .06), tira = sm((u - .9) / .08), x0 = tx(hat.x) * (1 - .7 * dr), y0 = Math.max(ys + 1 + 4 * (1 - dr), ty(hat.y - 2));
+    if (u < .985) { const x = x0 * (1 - tira), sy = 1 - .86 * tira; S.frente.push({ q: 'chistera', x, y: y0 + (ys - y0) * tira, a: hat.a * f * (1 - tira), ...(sy < 1 ? { sy } : {}) }); S.anc.chistera = [x, y0 + 11 * f];
+      if (pesca > .02 && dr > .98) { const n = 7; for (let i = 0; i <= n; i++) { const q = i / n * pesca * (1 - tira * .2); S.blobs.push([x * q - 5 * q, ys + 1 + (y0 - ys) * q * (1 - tira), 2.3, 2.1, 0]); } } } }
+  S.hx = 0; S.hy = 10 * f; S.anc.cabeza = [0, 12 * f]; }
+/* o.haciaM / o.hacia2M (puntos del mundo) → o.hacia / o.hacia2 (cm en su plano), con la cámara de ahora */
+function rec5HaciaSK(x, z, o) { if (o.pantalla || typeof PJ !== 'function') return o; const q = { ...o }, dir = o.dir === -1 ? -1 : 1, cell = recCeldaSK(z, o), P0 = toPx(PJ(x, -(o.y ?? 0), z));
+  const conv = M => { const P1 = toPx(PJ(M[0], -(M[1] || 0), M[2] ?? z)); return [dir * (P1[0] - P0[0]) / cell * REC_CM_SK, (P0[1] - P1[1]) / cell * REC_CM_SK]; };
+  if (o.haciaM) q.hacia = conv(o.haciaM); if (o.hacia2M) q.hacia2 = conv(o.hacia2M); return q; }
+/* lo que lleva en el seudópodo (la tetera, la tapa), pintado encima de ella con la utilería de K1, y el chorro del té */
+function rec5UtilSK(S, fx, fy, cell, dir, a, o) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a;
+  if (S.chorro) { const C = S.chorro, x = Math.round(fx + dir * C.x * cell), y0 = Math.round(fy - C.y0 * cell), y1 = Math.round(fy - C.y1 * cell); for (let y = y0, i = 0; y < y1; y += cell, i++) { ctx.fillStyle = i % 3 === 1 ? '#e0b070' : '#a8643a'; ctx.fillRect(x - (dir < 0 ? cell : 0), y, cell, cell); } }
+  ctx.restore(); T0();
+  for (const q of S.util || []) { const X = fx + dir * q.x * cell, Y = fy - q.y * cell;
+    if (typeof hueUtilIdSK === 'function' && typeof elencoCanvas === 'function' && typeof pxBlit === 'function') { const id = hueUtilIdSK(q.que, q.f), c = elencoCanvas(id, q.f), su = ELENCO[id].suelo ?? c.height - 1; pxBlit(c, X, Y + (c.height - 1 - su) * cell, cell, { flip: dir < 0, a, rot: q.rot ? dir * q.rot : 0 }); }
+    else { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.translate(Math.round(X), Math.round(Y)); if (q.rot) ctx.rotate(dir * q.rot); const R = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * cell, -y * cell, w * cell, h * cell); };
+      if (q.que === 'tetera') { R(-6, 10, 12, 10, '#181c2c'); R(-5, 9, 10, 8, '#eef0f4'); R(5 * 1, 7, 4, 2, '#eef0f4'); R(-8, 8, 2, 5, '#c8ccd8'); R(-5, 6, 10, 1, '#4a68b8'); } else { R(-4, 3, 8, 3, '#181c2c'); R(-3, 2, 6, 1, '#eef0f4'); R(-1, 4, 2, 1, '#eef0f4'); }
+      ctx.restore(); T0(); } } }
+
 /* ---------- la pose: de (animación, fase, tic) a gotas, frascos, objetos y anclas (en px suyos: x hacia donde mira, y hacia arriba, desde el centro de la base) ---------- */
 function recPoseSK(P) {
   const t = P.tk / 12, an = P.anim, u = P.u, S = { blobs: [], frascos: [], frente: [], anc: {}, suelo: 0, luz: P.luz, tarro: null }, B = (x, y, rx, ry, a) => { S.blobs.push([x, y, rx, ry, a || 0]); };
@@ -116,6 +241,9 @@ function recPoseSK(P) {
   else if (an === 'hablar') { ly = Math.sin(t * 2.4) * 1.2; la = Math.sin(t * 1.3) * .04; }
   const hs = an === 'chistera' ? recSmSK((u - .16) / .26) * recSmSK((.84 - u) / .26) : 0, he = an === 'chistera' ? recSmSK(u / .16) * recSmSK((1 - u) / .16) : 0;
   if (an === 'chistera') { lx = 6 * hs; ly = -5 * hs; la = -.16 * hs; }
+  /* capítulo 5: la cabeza en los gestos nuevos */
+  const c5 = REC5_ANIM_SK.includes(an);
+  if (c5) { const q = rec5CabezaSK(an, u, e, t); lx = q[0]; ly = q[1]; la = q[2]; }
   let G = {}, hx, hy;
   if (!sent) {
     const w = f => Math.sin(t * (des ? 3.4 : .9) - f) * (des ? 1 : .25);
@@ -137,6 +265,9 @@ function recPoseSK(P) {
   /* los frascos, a la deriva en sus baldas */
   REC_DESPENSA_SK.forEach(([q, fx, fy, esc, ph], i) => { const g = G[q]; S.frascos.push({ x: g[0] + fx * g[2] * .66 + Math.sin(t * .23 + ph) * 3.4, y: g[1] + fy * g[3] * .62 + Math.sin(t * .31 + ph * 1.7) * 2.6, ang: Math.sin(t * .19 + ph * 2.3) * .17, esc }); });
   if (!sent) S.frascos.push({ x: -84 + Math.sin(t * .2) * 2, y: 13, ang: 1.2 + Math.sin(t * .15) * .2, esc: 1 });
+  if (P.copia || an === 'senalaFrasco') S.frascos[4].copia = 1;
+  if (P.dentro || an === 'blup') rec5FiguraSK(S, P, G, B, an, u, t);
+  if (P.mesa) S.mesa = { x: G.r[0] + 4 + Math.sin(t * .21) * 2, y: G.r[1] - 16 + Math.sin(t * .27) * 1.5, ang: .12 + Math.sin(t * .17) * .08, dentro: 1 };
   /* seudópodo: cadena de gotas por una curva; devuelve la punta */
   const pod = (ox, oy, tx, ty, ex, r0 = 7.5, r1 = 3.6, sag = 0) => { if (ex <= .01) return [ox, oy]; const L = Math.hypot(tx - ox, ty - oy), n = Math.max(2, Math.ceil(L / 3.2)), cx = (ox + tx) / 2, cy = (oy + ty) / 2 - sag; let px = ox, py = oy;
     for (let i = 0; i <= n; i++) { const s = i / n * ex, a = 1 - s; px = a * a * ox + 2 * a * s * cx + s * s * tx; py = a * a * oy + 2 * a * s * cy + s * s * ty; const r = r0 + (r1 - r0) * (i / n); B(px, py, r, r); }
@@ -144,17 +275,18 @@ function recPoseSK(P) {
   const pecho = sent ? [26, 50 + br] : [46 + lx * .3, 52 + br];
   /* la chistera */
   if (P.chistera !== false) { const b = rot(-5, 21.5); let cx = b[0] + hs * 24, cy = b[1] + hs * 15 - Math.sin(hs * Math.PI) * 2, a = la + .1 - hs * .8;
+    if (an === 'verguenza') { const q = recSmSK((u - .12) / .6); cx = b[0] + q * 25; cy = b[1] - q * 38 + Math.sin(q * Math.PI) * 10; a = la + .1 - q * .5 + la * -q; S.anc.mano = pod(pecho[0] - 4, pecho[1] + 14, cx - 3, cy + 4, recSmSK(u / .16), 6.5, 3.4, -5); }
     if (he > 0) { const ala = [cx + Math.cos(a) * 13, cy + Math.sin(a) * 13 + 1]; S.anc.mano = pod(pecho[0] - 4, pecho[1] + 20, ala[0], ala[1] - 1, he, 6.5, 3.4, -8 - 10 * hs); }
     S.frente.push({ q: 'chistera', x: cx, y: cy, a }); S.anc.chistera = [cx, cy + 11]; }
   /* las antenas-ojo */
   const mira = P.mira || [Math.min(1, Math.max(-1, (hac[0] - hx) / 60)), Math.min(1, Math.max(-1, (hac[1] - hy - 20) / 50))], ex = an === 'examina' ? e : 0, ojos = [];
-  [[10, 18, 23, .3, 0], [18, 13, 19, .52, 2.1]].forEach(([bx, by, len, a0, ph], i) => { const b = rot(bx, by), a = a0 - la * .5 + Math.sin(t * .55 + ph) * .16 + (an === 'inclina' ? .5 * e : 0) + (an === 'hablar' ? Math.sin(t * 1.9 + ph) * .08 : 0);
+  [[10, 18, 23, .3, 0], [18, 13, 19, .52, 2.1]].forEach(([bx, by, len, a0, ph], i) => { const b = rot(bx, by), a = a0 - la * .5 + Math.sin(t * .55 + ph) * .16 + (an === 'inclina' ? .5 * e : an === 'verguenza' ? .8 * e : 0) + (an === 'hablar' ? Math.sin(t * 1.9 + ph) * .08 : 0);
     let tx = b[0] + Math.sin(a) * len, ty = b[1] + Math.cos(a) * len;
     if (ex > 0) { const g = [hac[0] + (i ? 16 : -12) + Math.cos(t * .9 + i * 2.6) * 7, hac[1] + (i ? 4 : 24) + Math.sin(t * .9 + i * 2.6) * 5], q = ex * .82; tx += (g[0] - tx) * q; ty += (g[1] - ty) * q; }
     const L = Math.hypot(tx - b[0], ty - b[1]), n = Math.max(3, Math.ceil(L / 2.4)), cx = (b[0] + tx) / 2 - (ty - b[1]) * .16, cy = (b[1] + ty) / 2 + (tx - b[0]) * .16 + (ex > 0 ? 8 * ex : 0);
     for (let k = 0; k <= n; k++) { const s = k / n, q = 1 - s; B(q * q * b[0] + 2 * q * s * cx + s * s * tx, q * q * b[1] + 2 * q * s * cy + s * s * ty, 2.9 - s * .7, 2.9 - s * .7); }
     B(tx, ty, 5.4, 5.4); ojos.push([tx, ty]); const par = recHashSK(Math.floor((t + i * 1.7) / 3.1), 5 + i), cierra = (t + i * 1.7) % 3.1 < .14 && par < .75 ? 1 : 0;
-    S.frente.push({ q: 'ojo', x: tx, y: ty, mx: mira[0], my: mira[1], cierra, cortes: an === 'inclina' ? e : 0 }); });
+    S.frente.push({ q: 'ojo', x: tx, y: ty, mx: mira[0], my: mira[1], cierra, cortes: an === 'inclina' || an === 'verguenza' ? e : 0 }); });
   S.anc.ojos = [(ojos[0][0] + ojos[1][0]) / 2, (ojos[0][1] + ojos[1][1]) / 2];
   /* la boca y el lazo */
   { const b = rot(17, -6); S.frente.push({ q: 'boca', x: b[0], y: b[1], abre: P.habla ? 1 : 0, a: la }); S.anc.boca = b; const l = rot(9, -24); S.frente.push({ q: 'lazo', x: l[0], y: l[1] + (sent ? 0 : 0), a: la * .6 }); }
@@ -170,7 +302,9 @@ function recPoseSK(P) {
   if (an === 'lapiz') { const g = P.hacia ? hac : (S.anc.etiqueta || [104, 20]), tip = pod(pecho[0], pecho[1] + 4, g[0] - 12 + Math.sin(t * 9) * 1.2 * e, g[1] + 9 + Math.cos(t * 7) * 1 * e, e, 7, 3.6, -7); S.anc.mano = tip;
     if (e > .2) { S.frente.push({ q: 'lapiz', x: tip[0], y: tip[1], dx: 10, dy: -7 }); S.anc.lapiz = [tip[0] + 10, tip[1] - 7]; } }
   if (an === 'examina' && e > 0) { /* y rodea: un seudópodo curioso por debajo */ S.anc.mano = pod(pecho[0], pecho[1] - 14, hac[0] - 16 + Math.sin(t * .7) * 5, hac[1] - 18 + Math.cos(t * .7) * 3, e * .9, 7, 3.4, 10); }
+  if (c5) rec5GestosSK(S, P, { an, u, e, t, pecho, pod, B, G });
   S.anc.cabeza = [hx, hy + 24]; S.hx = hx; S.hy = hy;
+  if (an === 'aplana') rec5AplanaSK(S, P, u, t);
   return S;
 }
 
@@ -195,7 +329,10 @@ function recRenderSK(S, W_ = REC_W_SK, H_ = REC_H_SK, AX = REC_AX_SK, AY = REC_A
   for (let i = 0; i < n; i++) V[i] = F[i] > 1e-5 ? Math.cbrt(F[i]) : 0;
   if (ySuelo < h) for (let i = (ySuelo + 1) * w; i < n; i++) V[i] = 0;
   /* lo de dentro */
-  for (const f of S.frascos) recEstampaSK(In, w, h, REC_FRASCO_SK.pat, REC_FRASCO_SK.pal, AX + f.x, AY - f.y, -f.ang, f.esc, 255);
+  for (const f of S.frascos) { const q = f.copia ? REC5_COPIA_SK : REC_FRASCO_SK; recEstampaSK(In, w, h, q.pat, q.pal, AX + f.x, AY - f.y, -f.ang, f.esc, 255); }
+  /* capítulo 5: la figura (dentro: refractada con los frascos; saliendo: por delante) y la mesa plegada */
+  if (S.mesa) rec5EstampaSK(S.mesa.dentro ? In : Out, w, h, rec5MesaPixSK(), AX + S.mesa.x, AY - S.mesa.y, S.mesa.ang, 255);
+  if (S.figura) rec5EstampaSK(S.figura.fuera > 0 ? Out : In, w, h, rec5FigPixSK(S.figura.fuera > 0), AX + S.figura.x, AY - S.figura.y, S.figura.ang, 255);
   if (S.tarro) { const tc = recTarroLienzoSK(1, S.tarroOp || {}), p = tc.pix, x0 = Math.round(AX + S.tarro.x - 16), y0 = Math.round(AY - S.tarro.y - 48);
     for (let y = 0; y < 48; y++) for (let x = 0; x < 32; x++) { const a = p[(y * 32 + x) * 4 + 3]; if (!a) continue; const X = x0 + x, Y = y0 + y; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const k = (Y * w + X) * 4, s = (y * 32 + x) * 4; Out[k] = p[s]; Out[k + 1] = p[s + 1]; Out[k + 2] = p[s + 2]; Out[k + 3] = a; } }
   const c = mk(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), D = im.data, G = REC_GEL_SK;
@@ -233,7 +370,7 @@ function recRenderSK(S, W_ = REC_W_SK, H_ = REC_H_SK, AX = REC_AX_SK, AY = REC_A
   const caja = (cx, cy, a, u0, u1, v0, v1, fn) => { const ca = Math.cos(a), sa = Math.sin(a), Rm = Math.max(Math.abs(u0), Math.abs(u1), Math.abs(v0), Math.abs(v1)) * 1.5 + 2, bx = AX + cx, by = AY - cy;
     for (let y = Math.floor(by - Rm); y <= Math.ceil(by + Rm); y++) for (let x = Math.floor(bx - Rm); x <= Math.ceil(bx + Rm); x++) { const dx = x - bx, dy = by - y, uu = dx * ca + dy * sa, vv = dy * ca - dx * sa; if (uu < u0 || uu > u1 || vv < v0 || vv > v1) continue; const col = fn(uu, vv); if (col) set(x, y, col, col[3] ?? 255); } };
   for (const f of S.frente) {
-    if (f.q === 'chistera') { caja(f.x, f.y, f.a, -15, 15, -.5, 23.5, (u_, v_) => { const copa = 9.4 + Math.max(0, v_ - 4) * .085;
+    if (f.q === 'chistera') { caja(f.x, f.y, f.a, -15, 15, -.5, f.sy ? 23.5 * f.sy : 23.5, (u_, v_) => { if (f.sy) v_ /= f.sy; const copa = 9.4 + Math.max(0, v_ - 4) * .085;
         if (v_ < 2.6) return Math.abs(u_) > 14.4 || v_ < .4 ? [10, 9, 16] : v_ > 1.7 ? [78, 74, 98] : [28, 26, 38];
         if (Math.abs(u_) > copa) return null; if (Math.abs(u_) > copa - 1 || v_ > 22.4) return [10, 9, 16];
         if (v_ < 6.4) return v_ > 5.4 ? [168, 138, 220] : u_ < -5 ? [150, 118, 204] : u_ > 5 ? [78, 56, 122] : [116, 86, 168];
@@ -252,7 +389,7 @@ function recRenderSK(S, W_ = REC_W_SK, H_ = REC_H_SK, AX = REC_AX_SK, AY = REC_A
   g.putImageData(im, 0, 0); return c;
 }
 /* los parámetros que definen un estado (lo que entra en la clave de la caché) */
-function recParamSK(t, o = {}) { const an = ['reposo', 'desliza', 'hablar', 'chistera', 'tarjeta', 'examina', 'tarro', 'inclina', 'lapiz', 'sentada', 'paga'].includes(o.anim) ? o.anim : 'reposo';
+function recParamSK(t, o = {}) { const an = ['reposo', 'desliza', 'hablar', 'chistera', 'tarjeta', 'examina', 'tarro', 'inclina', 'lapiz', 'sentada', 'paga'].includes(o.anim) || REC5_ANIM_SK.includes(o.anim) ? o.anim : 'reposo';
   const u = o.u !== undefined ? o.u : o.t0 !== undefined ? (t - o.t0) / (o.dur || 1.6) : (an === 'reposo' || an === 'desliza' || an === 'hablar' || an === 'sentada' ? 0 : 1), cm = REC_CM_SK;
   const P = { anim: an, u: Math.round(Math.max(0, Math.min(1, u)) * 40) / 40, tk: Math.floor(Math.max(0, t) * 12) };
   if (o.hacia) P.hacia = [Math.round(o.hacia[0] / cm), Math.round(o.hacia[1] / cm)];
@@ -260,6 +397,8 @@ function recParamSK(t, o = {}) { const an = ['reposo', 'desliza', 'hablar', 'chi
   if (o.habla ?? (typeof repHablaSK === 'function' && repHablaSK('recolectora', t))) { if (Math.floor(t * 7) % 2 === 0) P.habla = 1; if (an === 'reposo') P.anim = 'hablar'; }
   if (o.mira) P.mira = [Math.round(o.mira[0] * 4) / 4, Math.round(o.mira[1] * 4) / 4]; if (o.sellos) P.sellos = 1;
   if (o.luz !== undefined && o.luz !== null) P.luz = typeof o.luz === 'number' ? Math.round(o.luz * 20) / 20 : o.luz;
+  if (o.hacia2) P.hacia2 = [Math.round(o.hacia2[0] / cm), Math.round(o.hacia2[1] / cm)];
+  for (const k of ['dentro', 'copia', 'mesa', 'conTapa']) if (o[k]) P[k] = 1;
   for (const k of ['kg', 'kg2', 'tacha', 'escribe']) if (o[k] !== undefined) (P.tarroOp = P.tarroOp || {})[k] = typeof o[k] === 'number' ? Math.round(o[k] * 8) / 8 : o[k];
   return P; }
 function recLienzoSK(P) { return recCacheSK('rec|' + JSON.stringify(P), () => { const S = recPoseSK(P); S.tk = P.tk; S.tarroOp = P.tarroOp; return recRenderSK(S); }); }
@@ -269,15 +408,19 @@ function recPonSK(c, ax, ay, fx, fy, cell, flip, a = 1) { ctx.save(); ctx.setTra
   if (flip) { ctx.translate(Math.round(fx + ax * cell), Math.round(fy - ay * cell)); ctx.scale(-1, 1); } else ctx.translate(Math.round(fx - ax * cell), Math.round(fy - ay * cell));
   ctx.drawImage(c, 0, 0, c.width, c.height, 0, 0, c.width * cell, c.height * cell); ctx.restore(); T0(); }
 function recolectoraSK(put_, t, x, z, o = {}) {
+  if (o.haciaM || o.hacia2M) o = rec5HaciaSK(x, z, o);
   const P = recParamSK(t, o), S = recPoseSK(P), k = o.k ?? 1, cm = REC_CM_SK * k, dir = o.dir === -1 ? -1 : 1, y = o.y ?? 0, A = S.anc, M = p => p ? [x + dir * p[0] * cm, y + p[1] * cm, z] : null;
   const con = P.chistera !== false, R = { cabeza: [x + dir * S.hx * cm, y + (S.hy + 24 + (con ? 22 : 0)) * cm, z], pies: [x, y, z], ojos: M(A.ojos), boca: M(A.boca), mano: M(A.mano), tarjeta: M(A.tarjeta), tarro: M(A.tarro), etiqueta: M(A.etiqueta), chistera: M(A.chistera), lapiz: M(A.lapiz),
     caja: [x + (dir > 0 ? -124 : -180) * cm, y, x + (dir > 0 ? 180 : 124) * cm, y + 130 * cm] };
+  R.costado = M(A.costado || [63, 41]);
+  if (S.c5) { const q = S.c5; for (const key of ['figura', 'tetera', 'frasco']) if (A[key]) R[key] = M(A[key]); for (const key of ['fuera', 'rot', 'vierte', 'puesta', 'plegada', 'llevaMesa']) if (q[key] !== undefined) R[key] = q[key]; }
   if (!o.pantalla && typeof POS !== 'undefined' && o.pos !== false && z - CAM.z > 15) POS[o.quien || 'recolectora'] = toPx(PJ(x + dir * S.hx * cm, -R.cabeza[1], z))[1];
   if (!o.pantalla && z - CAM.z < 15) return R;
   const pinta = () => { const cell = recCeldaSK(z, o), [fx, fy] = o.pantalla ? [o.pantalla[0], o.pantalla[1]] : toPx(PJ(x, -y, z)), a = o.a ?? 1;
-    if (o.sombra !== false && P.anim !== 'sentada') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(${o.sombraCol || '10,16,30'},${(o.sombraA ?? .3) * a})`;
+    if (o.sombra !== false && P.anim !== 'sentada' && !(P.anim === 'aplana' && P.u > .2)) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(${o.sombraCol || '10,16,30'},${(o.sombraA ?? .3) * a})`;
       for (const [x0, x1, j] of [[-118, 76, 0], [-104, 68, 1], [-80, 52, 2]]) ctx.fillRect(Math.round(fx + (dir > 0 ? x0 : -x1) * cell), Math.round(fy + (j - .5) * cell), (x1 - x0) * cell, cell); ctx.restore(); T0(); }
     recPonSK(recLienzoSK(P), REC_AX_SK + .5, REC_AY_SK + 1, fx, fy, cell, dir < 0, a);
+    if (S.util || S.chorro) rec5UtilSK(S, fx, fy, cell, dir, a, o);
     if (o.despues) o.despues(R, { fx, fy, cell }); };
   if (put_) put_(o.zs ?? z - .3, pinta); else pinta();
   return R; }
