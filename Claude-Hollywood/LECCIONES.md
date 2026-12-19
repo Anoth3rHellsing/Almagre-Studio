@@ -2041,3 +2041,39 @@ Cuarto capítulo, bajo el agua, con diez agentes en dos tandas: primero reparto,
 - **Para dejar sitio a un rótulo arriba, el zum de la miniatura puede ser menor que 1 y anclado al borde de abajo** (`[.7, 178, 500]`): la escena baja entera, la cabeza del personaje sale de debajo del texto y lo que se gana por arriba es techo. Anclar en la x de quien no debe moverse evita que acabe debajo del logo.
 - **El gancho del short es una pregunta que el primer plano contesta solo:** «¿CUÁNTO VALES AL PESO?» sobre SKI subiendo a una báscula. Los tramos se eligieron para que no haga falta haber visto la serie (se quedó fuera el cruce de Grímr con la báscula, que es mejor chiste pero pide saber quién es Grímr).
 
+
+## Las desventuras de SKI · capítulos 5–8 y el especial de cruce (temporada 1 completa, 2026)
+Cinco películas a la vez (*Los Huecos*, *El hombre de la espada barata*, *Paga doble*, *La Compañía Gris* y *La factura*) con unos cuarenta agentes: reparto, decorados y música; después directores de dos o tres escenas; y al final un **integrador por película** que verifica, arregla y deja el guion al día. El integrador encontró en todas algo que los directores no podían ver solos.
+
+### Producción con muchos agentes
+- **Hace falta un integrador por película.** Cada director ve sus escenas. Solo quien monta la película entera ve los bocadillos que saltan en un corte, las claves que la música no lee o un plano pensado para alguien sentado que ya se ha levantado.
+- **Lo que publican las escenas y no lee la música se pierde sin aviso.** Basta un Proxy sobre cada `xxxTiemposSK()` que apunte las claves leídas (`cap6/pruebas/claves.js`) para encontrarlo en un segundo. Se pasa antes de entregar.
+- **Las pruebas sin etiqueta abren la build vieja.** Antes de sacar conclusiones, se comprueba que la página probada es la recién construida (`typeof sceneXxx` o la hora del archivo).
+- **La máquina tiene unos 14 GB para todos.** Con varios agentes, el sistema mata a Chromium por memoria. La regla: un navegador por agente, `free -m` por encima de 3000 antes de abrirlo, `timeout` en todo y cerrarlo entre tandas.
+
+### Bocadillos
+- **Un corte en la entrada o la salida de un bocadillo lo hace saltar de lado.** El bocadillo entra 0,12 s antes de su línea y sale 0,15 s después. Si el plano nuevo tiene otro `POS`, la caja aparece tenue en un lado y salta al otro. Se corta al menos 0,15 s antes de la línea o se deja `POS[who]` igual en los dos planos (`cap5/pruebas/bocadillos.js` lista los casos).
+- **Dos voces a la vez en el mismo lado:** `bocDraw` usa `setTransform` absoluto, así que el desplazamiento se suma a esa llamada mientras pinta. Un `translate` previo no sirve.
+- **Un plano pensado para un personaje sentado no sirve cuando se levanta:** le corta la cabeza y el bocadillo, anclado con `POS`, le tapa la cara. En las hojas cada 2 s se ve enseguida.
+
+### Coste sin GPU
+- **Sin GPU, el coste está en el rasterizado, no en el JS.** Hubo planos con 5–6 ms de JS y más de 30 ms por cuadro. Medir funciones envueltas solo mide lo que se encola: hay que medir con el cuadro rasterizado (`PINTA=1`) y apagar piezas de una en una, alternando antes y después.
+- **Cada capa de luz de un sprite (`o.luz`, `o.borde`) es otra copia escalada a pantalla.** En los primeros planos eran 13 de 33 ms. Si las capas se componen al tamaño del sprite y se pega una sola copia, el resultado es idéntico píxel a píxel (`cap7/src/97_integracion.js`; queda llevarlo a `ski/src/10_reparto.js`).
+- **Nubes de polvo con muchas bocanadas grandes:** con la mitad de bocanadas y más alfa se ve igual y cuesta la mitad.
+- **Un brillo aditivo muy cerca de la cámara cuesta mucho y apenas se ve.** Fundir su alfa con la distancia (de 500 a 1200 cm) ahorró ~8 ms.
+- **Si detrás de un iris o una máscara va un cuadro quieto, se hornea una vez al cargar:** repintar la escena entera para verla por un agujero eran 30 ms.
+- **Lo largo que se pinta de una vez a una sola profundidad** (los cantos de las baldas) se monta encima de los personajes: va en tramos, cada uno con su profundidad.
+- **Las motas con tamaño `PS(z)` se vuelven cuadrados enormes con la cámara cerca:** se apagan por debajo de unos 4 m o se limita su tamaño en píxeles.
+- **Con la carga cerca del número de núcleos, el primer instante medido siempre sale inflado:** se mide en segunda pasada, después de `__seek`.
+
+### Sonido
+- **Para saber qué tapa una línea, se silencia cada bus o cada sonido por separado y se vuelve a medir** (`cap7/pruebas/tapa.js`, o reasignar la función global en el render sin conexión). Casi nunca era la música: eran martillos a compás, pasos sobre papel, el vidrio de un frasco o un tono largo que había empezado antes.
+- **Una percusión a compás que cae encima de las sílabas no se arregla con un agache suave:** tiene que bajar a ×0,3–0,4 bajo la voz.
+- **`agacheEsp` solo agacha la música.** Los pasos y efectos que coinciden con una voz se bajan en su propia partitura.
+- **En las líneas susurradas hay que callar la música:** agacharla no basta.
+- **El `trim` va antes del compresor y apenas mueve los LUFS.** El ajuste fino va en `post`. Para subir un tramo flojo dentro de una escena, la ganancia va después del compresor y solo en ese tramo.
+- **Un camino de audio que se salta `AU.master` pierde su ganancia** (×3, unos 9,5 dB). Si la mezcla le aplicó un filtro, se deshace antes de volver: un estante RBJ de −G y otro de +G en la misma frecuencia se anulan.
+- **El ataque del compresor (4 ms) deja pasar los picos de voz,** y bajar el `trim` no lo arregla. Lo que funciona es un limitador rápido antes del techo (1 ms, 20:1, −3 dB).
+- **Un efecto largo con nombre propio** (el éter, la campana) no empieza sobre la línea que lo nombra: el golpe va con la acción y la cola, floja, debajo de la voz.
+- **La voz se mide después de añadir efectos,** no solo antes: un freno de aire nuevo bajó un «Llueve.» a 7,5 dB.
+- **`__renderSong` usa la partitura que se calcula al cargar:** parchear en caliente una función de construcción no cambia nada al diagnosticar.
