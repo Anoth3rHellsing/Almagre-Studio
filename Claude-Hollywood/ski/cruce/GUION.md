@@ -29,7 +29,7 @@
 
 ## Quién sale
 - **De SKI:** SKI, Grímr, Pliego y Brusca.
-- **De Ramiro:** Ramiro Lagos, la Copia, la megafonía de Sinergia y Tequila. De fondo y con una frase: Doña Paz, Rosa y los patitos.
+- **De Ramiro:** Ramiro Lagos, la Copia, la megafonía de Sinergia y Tequila. De fondo y con una frase: Doña Paz, Carmen en su puesto de flores y los patitos.
 - **Nuevos:** los SKI grises, copias de papel a las que les faltan las piezas de éter. Andan a la pata coja.
 
 **Cómo habla cada uno.** Los de SKI, con sus bocadillos de siempre. Los de Ramiro, con los suyos de *Alta voz*: la megafonía, en su pantalla LED fría; Tequila, bajo y despacio. Ramiro habla lo justo («Lagos.») y a veces solo dice «Cuac». Grímr traduce los cuacs. Nadie se lo ha pedido.
@@ -69,7 +69,7 @@ Delante está el pato, despierto, mirándolo por debajo del ala del sombrero.
 SKI sale por su pie, que es la número catorce. Los patitos siguen a Brusca.
 - Pliego: «Me ha entrado agua en el debe.»
 
-La Plaza Mayor. Un cazo de cobre barre su puerta. Una tetera pasa con prisa. Una rosa atiende un puesto de flores. Todos saludan.
+La Plaza Mayor. Un cazo de cobre barre su puerta. Una tetera pasa con prisa. Carmen atiende su puesto de flores. Todos saludan.
 - SKI: «¿Son monstruos?»
 - Grímr: «Son vecinos.»
 - SKI: «¿Y la gente?»
@@ -290,7 +290,7 @@ Tequila desliza el vaso. Ramiro lo para. Lo mira un momento.
 
 Y casi sonríe.
 
-Rejilla, la planta cien. En una mesa de becario, con corbata, ficha un SKI gris, el único que no salió de la marquesina. Va a la máquina de café a la pata coja.
+Rejilla, la planta treinta. En una mesa de becario, con corbata, ficha un SKI gris, el único que no salió de la marquesina. Va a la máquina de café a la pata coja.
 - La megafonía: «Plantilla: uno. Rendimiento: bajo. Quejas: ninguna.»
 - La megafonía: «...Empleado del mes.»
 
@@ -324,7 +324,7 @@ Piedra tallada, con un sello de tinta encima, torcido, que dice COMPULSADO: **É
   - la planta cien;
   - el tejado con el Gran Escáner y la marquesina;
   - el siete y la calle de Rejilla, de pasada.
-- **Personajes prestados del elenco:** Ramiro (con sus poses de pelea), la Copia, Tequila, Paz, Rosa, los patitos, un becario.
+- **Personajes prestados del elenco:** Ramiro (con sus poses de pelea), la Copia, Tequila, Paz, Carmen, los patitos, un becario.
 - **Personajes nuevos:** los SKI grises (el rig de SKI en papel, sin las piezas de éter, a la pata coja) y el que acaba de becario.
 - **Utilería:** el anuncio de la tele, el vale de comedor (anverso y reverso), los folios negros, la tapa del escáner, la torrija, el nenúfar.
 - **Bocadillos:** los de las dos series en la misma pantalla. La megafonía, en su LED. Los cuacs de Ramiro, con la traducción de Grímr debajo.
