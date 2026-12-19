@@ -231,7 +231,7 @@ SCENES = [
  # lee: Pliego lee la lengua · tarda: la Recolectora tarda en contestar · verguenza: se quita la chistera, avergonzada · tarro: saca el tarro de SKI (aprox.), tacha 6,3 kg y escribe 7,1 kg
  # pliega: pliega la mesa y se pone la chistera · seva: se desliza hasta una puerta de madera que nadie había visto, se aplana y pasa por debajo
  # pedidos: al lado de la puerta, una ventanilla con la persiana echada y un cartel con polvo: PEDIDOS · CERRADO; la cámara se queda un segundo de más · palpa: SKI palpa la puerta
- ('SKNUE', 0.2, [P(5.0, 'montaje'), P(3.4, 'pequeno'), P(1.8, 'mesa'),
+ ('SKNUE', 0.2, [P(9.0, 'montaje'), P(3.4, 'pequeno'), P(1.8, 'mesa'),
    S('Nueve bultos. Llevados.', 'normal', {}, k='llevados', hold=.7), P(1.0, 'lee'),
    PL('Porte de nueve bultos. No dice adónde. Cumplido.', k='cumplido', hold=.9), P(2.8, 'tarda'),
    RE('...Lo redacté con prisa. Yo. Con prisa.', k='prisa', hold=.9), P(1.6, 'verguenza'),

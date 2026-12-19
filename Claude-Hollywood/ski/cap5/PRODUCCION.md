@@ -2,7 +2,7 @@
 
 Las mismas reglas y la misma forma de trabajar que en los capítulos 1 a 4 (`../cap4/PRODUCCION.md`). Antes de escribir una línea, léete:
 - `GUION.md`, el guion aprobado por el director (las frases exactas y los tiempos mandan en `dialogos.py`: al pasarlo a tiempos se recortaron algunas líneas);
-- `dialogos.py` → `src/07_dialogos.js`, los tiempos y las marcas (`python dialogos.py` imprime la línea de tiempo; cada escena lleva encima un comentario que explica sus marcas). Dura **13:11** (tabla al final);
+- `dialogos.py` → `src/07_dialogos.js`, los tiempos y las marcas (`python dialogos.py` imprime la línea de tiempo; cada escena lleva encima un comentario que explica sus marcas). Dura **13:16** (tabla al final);
 - `../BIBLIA.md`, la biblia de la serie (el éter, Grímr y su secreto, los Huecos, la Recolectora, el tono);
 - `src/05_base.js`: `skiEstadoSK(t)` (cómo va vestido SKI en cada momento) y **el dominó**, el reloj del capítulo (`dominoSK(t)`, `clacsSK()`);
 - el código del capítulo 4 que se parezca a lo tuyo (`../src/14_reparto4.js`, `15_recolectora.js`, `24_bajamar.js`, `25_negociados.js`, `../cap4/src/5*.js`, `65_musica.js`): es el nivel mínimo;
@@ -170,7 +170,8 @@ Ruedan como en los capítulos 1 a 4, con las piezas de la primera tanda ya hecha
 - SKI siempre con `skiEstadoSK(t)`; el golpe de runas en cada «Hace frío»;
 - vida: pelusas, motas, lámparas, el dominó oyéndose (y viéndose, cuando toca);
 - continuidad entre escenas y entre agentes: los sitios acordados están en `SKK` (`src/05_base.js`);
-- sus tiempos publicados para C: `invTiemposSK()`, `visTiemposSK()` y `vueTiemposSK()`.
+- sus tiempos publicados para C: `invTiemposSK()`, `visTiemposSK()` y `vueTiemposSK()`;
+- **lo acordado entre escenas** está en `src/05_base.js`: `SKK.nave` (dónde está cada uno alrededor de la mesa: así acaba `SKDOC` y así empieza `SKVUE`), `SKK.hueco` (quién es quién), `lotesSK(t)` (qué etiquetas LOTE quedan), `nidoSK(t)` (si la familia de pelusas está en el pecho del Hueco 0) y `runasFrioSK(t)` (el golpe de runas; `skiEstadoSK(t)` ya lo lleva). Al empezar `SKDOC` y `SKVUE`, los Huecos 0…7 están en sus nichos 0…7; el 8, dentro de la Recolectora.
 - **D1:** el primer cuadro de `sceneInventarioSK` casa con el final del capítulo 4 y con el iris de la cabecera (con `t < SKINV.A` pinta su primer cuadro, quieto). Los cinco recipientes detrás de SKI, enfocados para el público sin que él los mire. El dominó yéndose es el plano de la escena 1. El recuento, como en el sastre. El paseo es un travelling con secciones.
 - **D2:** la mesa de té en mitad de la nave. `SKVIS.FRIO`. Los dos bocadillos a la vez por encima de la cabeza de SKI. **`SKBUL` es el corazón del capítulo:** la balda, el Hueco a la espalda, las pelusas en el pecho, las dos manos, el silencio, las nueve etiquetas cada vez más deprisa. Brusca comiéndose los lotes mirando a la Recolectora. La estampida.
 - **D3:** `SKVUE` es la escena grande de acción: el dominó que llega, SKI aguantando, Ganga recta un segundo, los Huecos cayendo de puntales uno a uno, **el plano general de las diez figuras en fila** (nueve negras y una en color), el crac, y la cámara que se va sola hasta el frasco. El montaje de devolverlos de dos en dos. La Recolectora pasando por debajo de la puerta y **PEDIDOS · CERRADO** un segundo de más. El décimo sitio: la etiqueta, Brusca apoyada, la página de Pliego. El salto y la cara de porcelana. La tarjeta final de piedra (**ÉTER: 11 %** · Se anota) y los créditos («5 · Los Huecos») portando los del capítulo 4 (`../cap4/src/58_queda.js`, `sceneFinSK`), con el último clac.
@@ -193,7 +194,7 @@ Al terminar, en tu respuesta final:
 | SKBUL · Los bultos | 324,3 | 421,9 |
 | SKDOC · Documentación | 421,9 | 492,5 |
 | SKVUE · La vuelta | 492,5 | 595,9 |
-| SKNUE · Nueve bultos | 595,9 | 666,8 |
-| SKDEC · El décimo sitio | 666,8 | 730,2 |
-| SKSAL · El siguiente salto | 730,2 | 773,5 |
-| SKFIN · Se anota | 773,5 | 791,6 |
+| SKNUE · Nueve bultos | 595,9 | 670,8 |
+| SKDEC · El décimo sitio | 670,8 | 734,2 |
+| SKSAL · El siguiente salto | 734,2 | 777,5 |
+| SKFIN · Se anota | 777,5 | 795,6 |
