@@ -8,14 +8,7 @@
 const LOAD_SK = [];
 let POS = {}, T_TP = 0;
 const SKK = {};
-/* LOS ÁNIMOS NUEVOS (provisionales: quien haga las voces los pasa a ../../src/05_voces.js y los afina; el cps tiene que seguir siendo el de CPS de dialogos.py).
-   hojalata: el Coronel, marcial · biscuit: la Marquesa, medida · fieltro: Serrín, grave y blando · cuerda: un juguete al que le queda poca cuerda (la tropa, siempre). */
-for (const [k, v] of Object.entries({
-  hojalata: { cps: 19, every: 2, pitch: .8, wave: 'square', vol: .045, dur: .04 },
-  biscuit: { cps: 16, every: 3, pitch: 1.5, wave: 'triangle', vol: .045, dur: .09 },
-  fieltro: { cps: 13, every: 2, pitch: .55, wave: 'sine', vol: .06, dur: .12, glide: .92 },
-  cuerda: { cps: 9, every: 2, pitch: .7, wave: 'triangle', vol: .05, dur: .14, glide: .8 },
-})) if (!MOODS[k]) MOODS[k] = v;
+/* Los ánimos nuevos (hojalata: el Coronel · biscuit: la Marquesa · fieltro: Serrín · cuerda: la tropa) viven en ../../src/17_juguetes.js. */
 /* QUEDARSE SIN CUERDA (los campos `frena` y `para` de las líneas de DLG; ver la cabecera de dialogos.py).
    cuerdaFrenoSK(d, i) → cuántas veces más lenta que su ánimo va la letra i de la línea d: 1 + (frena − 1) · (i / (n − 1))²  (1 si la línea no se frena).
    cuerdaAfinaSK(D, BL): se llama UNA VEZ, después de bocPrep(D) (que ha puesto tiempos de velocidad constante). En cada línea con `frena` rehace d.rev
