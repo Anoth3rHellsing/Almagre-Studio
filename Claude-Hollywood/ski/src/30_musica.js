@@ -25,6 +25,8 @@
    · LOS DEL MAR (capítulo 4, al final del archivo): sonArpaPedalSK, sonArpaGlisSK, sonVibrafonoSK, sonCelestaSK, sonTubaLigadaSK, sonClaveSK, sonCastanuelasSK,
      sonMaquinaSK (la máquina de escribir: tecla, espacio, campanilla y retorno de carro) y sonTimbreMostradorSK · LA RECOLECTORA (de toda la serie):
      TEMA_RECOLECTORA_SK, VERSION_SK.viscosa, sonBabosaSK y sonFrascosSK · VERSION_SK.arpa (el tema en arpa sola)
+   · LOS DEL ALMACÉN (capítulo 5, al final del archivo): sonArmonioSK (el órgano de fuelle), sonBotellaSK (una botella soplada), sonMaderaSK (bloque, tronco y
+     claves) y sonRegistradoraSK (¡chin!)
    · LAS FIRMAS DE LA SERIE
        TEMA_SK (A, B, I = la armonía íntima, Am = en menor: la caja de música)
        sonGrimrSK(at, v, dur) · sonGrimrTodoSK(E, at, peso)    el acorde de Grímr medio segundo antes de cada línea suya (peso(d) → v o null)
@@ -500,3 +502,43 @@ Object.assign(VERSION_SK, {
       if (I.o.sinArp) return;
       if (s === 2) put(t, a => sonArpaPedalSK(A.n[1], a, e8 * 5, .5 * v)); if (s === 4) put(t, a => sonArpaPedalSK(A.n[2], a, e8 * 4, .45 * v)); if (s === 5 && !I.split) put(t, a => sonArpaPedalSK(A.n[0] + 12, a, e8 * 4, .36 * v)); },
     mel(n, a, d, v, I) { const arm = !!(I.o.armonicos && I.o.armonicos(I.b)); sonArpaPedalSK(arm ? n : n + 12, a, Math.max(1.8, d + 1.2), .95 * v, { armonico: arm }); } } });
+/* ===================================================================== LOS INSTRUMENTOS DEL ALMACÉN (capítulo 5; para toda la serie) =====================================================================
+   sonArmonioSK(ns, at, dur, v, o)   EL ÓRGANO DE FUELLE (un armonio viejo): por nota, dos lengüetas (sierra y pulso, a −6 y +5 cents) y la octava de 4', flojita, por la
+                                     caja (paso alto en 70 Hz, pico en 650 Hz) y un paso bajo (o.brillo Hz); el fuelle respira (el volumen sube y baja muy despacio:
+                                     o.fuelle Hz) y el aire se oye (o.aire 0…1). Entra despacio (o.atk) y suelta despacio (o.rel); o.crece (0…1: empieza flojo y
+                                     llega al final), o.dest
+   sonBotellaSK(n, at, dur, v, o)    UNA BOTELLA SOPLADA: el aire que roza la boca (ruido por un paso de banda estrecho en la nota, con el «ch» del principio), el
+                                     seno hueco que llega desde un pelo abajo y su duodécima, casi nada. Cada botella está un poco desafinada (según la nota; o.cents
+                                     la fija); o.aire (0…1: cuánto soplo), o.corta (un soplido: sin cola), o.vacia (solo el soplo: la nota no sale), o.pan, o.dest
+   sonMaderaSK(at, v, n, o)          PERCUSIÓN DE MADERA afinada en la nota n: el bloque (hueco y corto); o.tronco (el tambor de tronco: una octava abajo, con
+                                     cuerpo), o.claves (dos palos: seco y agudo); o.pan, o.dest
+   sonRegistradoraSK(at, v, o)       LA CAJA REGISTRADORA: la tecla (¡clac!), la campanilla (¡chin!, afinada en o.n; si6 si no) y el cajón que sale con sus monedas;
+                                     o.sinCajon (solo la tecla y la campanilla), o.pan, o.dest */
+function sonArmonioSK(ns, at, dur, v = 1, o = {}) { const ac = AU.ac, atk = Math.min(o.atk ?? .4, dur * .7), d = Math.max(atk + .05, dur), rel = o.rel ?? .7, dd = sonDestSK(o.dest), pk = .013 * v, fin = at + d + rel + .1;
+  const hp = ac.createBiquadFilter(), pf = ac.createBiquadFilter(), lp = ac.createBiquadFilter(), am = ac.createGain(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+  hp.type = 'highpass'; hp.frequency.value = 70; pf.type = 'peaking'; pf.frequency.value = 650; pf.Q.value = 1; pf.gain.value = 4; lp.type = 'lowpass'; lp.frequency.value = o.brillo ?? 1700; lp.Q.value = .6;
+  hp.connect(pf); pf.connect(lp); lp.connect(am); am.connect(g); g.connect(dd); l.frequency.value = o.fuelle ?? .42; lg.gain.value = .14; am.gain.value = .86; l.connect(lg); lg.connect(am.gain); l.start(at); l.stop(fin);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(pk * (1 - .6 * (o.crece ?? 0)), at + atk); g.gain.linearRampToValueAtTime(pk, at + d); g.gain.linearRampToValueAtTime(0, at + d + rel);
+  for (const n of ns) { const f = NT(n); for (const [tp, m, dt, a] of [['sawtooth', 1, -6, .55], ['pulse', 1, 5, .5], ['sawtooth', 2, 2, .12]]) { const os = ac.createOscillator(), og = ac.createGain(); oscW(os, tp); os.frequency.value = f * m; os.detune.value = dt; og.gain.value = a * (n < 45 ? 1.25 : 1); os.connect(og); og.connect(hp); os.start(at); os.stop(fin); } }
+  const ai = o.aire ?? .5; if (ai) sonRuidoSK(at, d + rel, { type: 'bandpass', f: 900, q: .6, vol: .0035 * v * ai, atk, rel, dest: dd }); }
+function sonBotellaSK(n, at, dur = 1.2, v = 1, o = {}) { const ac = AU.ac, c = o.cents ?? (hsh(n, 617) - .5) * 26, f = NT(n) * Math.pow(2, c / 1200), d = Math.max(.12, dur), dd = o.pan ? sonPanSK(sonDestSK(o.dest), o.pan) : sonDestSK(o.dest), ai = o.aire ?? 1, pk = .05 * v, tk = o.vacia ? 0 : pk, atk = Math.min(.07, d * .4), rel = o.corta ? .06 : Math.min(.35, d * .5), fin = at + d + rel + .05;
+  /* el soplo: el ruido por la boca de la botella (y el aire que se escapa por arriba) */
+  const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), bg = ac.createGain(); s.buffer = AU.white; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 14; bg.gain.value = 0;
+  bg.gain.setValueAtTime(0, at); bg.gain.linearRampToValueAtTime(pk * 20 * ai, at + .03); bg.gain.linearRampToValueAtTime(pk * 9 * ai, at + atk + .08); bg.gain.setValueAtTime(pk * 9 * ai, at + d); bg.gain.linearRampToValueAtTime(0, at + d + rel); s.connect(bp); bp.connect(bg); bg.connect(dd); s.start(at, hsh(n, 613) * 2); s.stop(fin);
+  if (ai) sonRuidoSK(at, d + rel * .5, { type: 'bandpass', f: Math.min(9000, f * 5.5), q: .8, vol: .004 * v * ai, atk: .02, rel, dest: dd });
+  /* el tono hueco */
+  const os = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); os.type = 'sine'; os.frequency.setValueAtTime(f * .965, at); os.frequency.exponentialRampToValueAtTime(f, at + .09); if (!o.corta) { os.frequency.setValueAtTime(f, at + d); os.frequency.exponentialRampToValueAtTime(f * .985, at + d + rel); }
+  l.frequency.value = 4.1 + hsh(n, 619); lg.gain.setValueAtTime(0, at); lg.gain.linearRampToValueAtTime(f * .004, at + Math.min(d, .7)); l.connect(lg); lg.connect(os.frequency);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(tk, at + atk); g.gain.setValueAtTime(tk * .9, at + d); g.gain.linearRampToValueAtTime(0, at + d + rel); os.connect(g); g.connect(dd); os.start(at); l.start(at); os.stop(fin); l.stop(fin);
+  if (!o.vacia) tone(f * 3, at + .01, Math.min(d, .5), .0035 * v, 'sine', null, dd, .03); }
+function sonMaderaSK(at, v = 1, n = 72, o = {}) { const d = o.pan ? sonPanSK(sonDestSK(o.dest), o.pan) : sonDestSK(o.dest), f = NT(n);
+  if (o.claves) { noiseHit(at, .008, { type: 'highpass', f: 3500, vol: .06 * v, dest: d }); tone(Math.min(f * 4, 9000), at, .06, .06 * v, 'sine', Math.min(f * 3.96, 8900), d, .001); tone(Math.min(f * 10.8, 9500), at, .025, .015 * v, 'sine', null, d, .001); return; }
+  if (o.tronco) { tone(f / 2, at, .32, .22 * v, 'sine', f / 2 * .93, d, .002); tone(f, at, .12, .07 * v, 'triangle', f * .9, d, .002); tone(f * 1.48, at, .08, .03 * v, 'sine', null, d, .002);
+    noiseHit(at, .025, { type: 'bandpass', f: Math.min(2400, f * 3), q: 1.5, vol: .1 * v, dest: d }); noiseHit(at, .08, { type: 'lowpass', f: 420, vol: .06 * v, brown: true, dest: d }); return; }
+  tone(f, at, .09, .1 * v, 'sine', f * .96, d, .001); tone(f * 2.42, at, .04, .03 * v, 'triangle', null, d, .001); tone(f * .5, at, .05, .03 * v, 'sine', null, d, .002); noiseHit(at, .014, { type: 'bandpass', f: Math.min(5000, f * 3.2), q: 2.5, vol: .1 * v, dest: d }); }
+function sonRegistradoraSK(at, v = 1, o = {}) { const d = o.pan ? sonPanSK(sonDestSK(o.dest), o.pan) : sonDestSK(o.dest), f = NT(o.n ?? 95), b = at + .07;
+  noiseHit(at, .03, { type: 'bandpass', f: 1100, q: 1.6, vol: .13 * v, dest: d }); tone(250, at, .06, .06 * v, 'triangle', 170, d, .001);   /* la tecla */
+  [[1, 1, 1.5], [2.76, .4, .7], [5.4, .16, .3]].forEach(([m, a, x]) => { const ff = f * m; if (ff < 10500) tone(ff, b, x, .034 * v * a, 'sine', ff * .9994, d, .001); }); tone(f * 1.0035, b, 1.1, .012 * v, 'sine', null, d, .001); noiseHit(b, .008, { type: 'bandpass', f: 3200, q: 3, vol: .035 * v, dest: d });   /* ¡chin! */
+  if (o.sinCajon) return;
+  const c = at + .16, t = c + .2; noiseHit(c, .2, { type: 'bandpass', f: 380, f2: 1100, q: 1.2, vol: .07 * v, atk: .15, dest: d }); noiseHit(t, .04, { type: 'bandpass', f: 700, q: 1.4, vol: .14 * v, dest: d }); tone(150, t, .1, .1 * v, 'sine', 95, d, .002);   /* el cajón y su tope */
+  for (let k = 0; k < 5; k++) { const h = hsh(k, 631), ff = 3400 + 2600 * h; tone(ff, t + .015 + k * .028 + .012 * h, .09, .008 * v * (1 - k / 7), 'sine', ff * .998, d, .001); } }
