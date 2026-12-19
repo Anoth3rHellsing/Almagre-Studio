@@ -9,12 +9,7 @@
 const LOAD_SK = [];
 let POS = {}, T_TP = 0;
 const SKK = {};
-/* LOS ÁNIMOS NUEVOS (provisionales: quien haga las voces los pasa a ../../src y los afina; el cps tiene que seguir siendo el de CPS de dialogos.py).
-   fragua: Maese Rescoldo, un golpe de martillo por sílaba, grave y con eco de fragua · tizne: Chispa, el martillo pequeño, agudo. */
-for (const [k, v] of Object.entries({
-  fragua: { cps: 13, every: 3, pitch: .5, wave: 'triangle', vol: .055, dur: .11, glide: .94 },
-  tizne: { cps: 24, every: 2, pitch: 1.5, wave: 'square', vol: .036, dur: .03 },
-})) if (!MOODS[k]) MOODS[k] = v;
+/* Los ánimos nuevos (fragua: Maese Rescoldo · tizne: Chispa) viven en src/14_tiznes.js. */
 /* GANGA, que en este capítulo cambia de manos. gangaSK(t) → quién la tiene:
      'ski' (la lleva él) · 'rescoldo' (de SKGUA.clonc a SKGUA.cuantoes: se la da en SKGUA.da, el viejo la mete en el fuego en SKGUA.fuego, la saca del agua en
      SKGUA.agua y se la devuelve en SKGUA.devuelve) · 'suelo' (desde SKRUE.suelta, cuando la suelta para agarrar a Brann, hasta el final de la escena: se
