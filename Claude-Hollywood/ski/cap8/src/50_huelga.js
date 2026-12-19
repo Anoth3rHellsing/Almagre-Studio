@@ -178,7 +178,8 @@ function hlgPelSolaSK(put_, t) { const Hh = SKHUE, [x, y, z] = HLG_SK.hoyo; if (
    ===================================================================== */
 function hlgRodajeSK(t, cam, o = {}) { camSet(cam); const vB = !!o.dentro, sin = o.sin || {}, M = SKMOS, T = HLG_T_SK, m = (x, z) => vB ? [-x, 1560 - z] : [x, z], R = {};
   if (typeof venVentanillaSK !== 'function') { fill('rgb(20,18,24)'); return R; }
-  venVentanillaSK(put, t, { vista: vB ? 'dentro' : 'fuera', nave: o.nave ?? .45, puerta: hlgPuertaSK(t), timbre: false, papel: vB, motas: 1,
+  /* las motas cálidas del haz (solo de fuera) son cuadraditos (almMotasSK): a menos de ~4 m del cristal salen enormes; se apagan */
+  venVentanillaSK(put, t, { vista: vB ? 'dentro' : 'fuera', nave: o.nave ?? .45, puerta: hlgPuertaSK(t), timbre: false, papel: vB, motas: vB ? 1 : clamp((1330 - CAM.z) / 250),
     items: (put_, tt, D) => { const putD = D.putDentro ? D.putDentro(put_) : put_; R.D = D;
       /* lo del mostrador (de fuera): el timbre con su polvo y sus dos toques, el papel «Vuelvo en un momento.», los manguitos doblados */
       if (typeof papTimbreSK === 'function' && D.timbre) papTimbreSK(put_, t, D.timbre[0], D.timbre[1], D.timbre[2], {});

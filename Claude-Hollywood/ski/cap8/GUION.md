@@ -393,6 +393,7 @@ Negro.
 - **Cotejar:** cada frasco trae cuatro compases del tema de su mundo, en caja de música: es el repaso de la temporada en sonido. El último, el de la Fragua, suena con martillos.
 - **El nombre:** el tema de SKI con una sola nota, la de Ganga.
 - **La oreja:** al perderla, la mezcla cambia. El lado izquierdo se queda un poco sordo y la voz de Grímr suena más cerca. Sigue así hasta el final.
+- **Verlo:** desde que aparece el frasco, el órgano del almacén muy bajo, debajo de las voces.
 - **La pregunta:** silencio.
 - **El décimo sitio:** el tema de SKI, despacio, con voces graves.
 - **El salto:** el tema entero, con todo.

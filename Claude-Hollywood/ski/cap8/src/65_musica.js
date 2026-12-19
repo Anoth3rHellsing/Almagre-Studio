@@ -18,7 +18,8 @@
      · LA OREJA (SKVER.oreja): el hilo negro que sube, un chasquido pequeño, casi educado, y el éter que se cierra. DESDE AHÍ LA MEZCLA CAMBIA (sordoSK(t)):
        el lado IZQUIERDO se queda un poco sordo (estante de agudos −10 dB en 1,6 kHz y −2,5 dB de nivel, solo en el canal izquierdo, antes del compresor) y
        LA VOZ DE GRÍMR SUENA MÁS CERCA: sus bleeps y su piedra van por un camino propio que no se ensordece, seco (sin reverb), con presencia (+3 dB en
-       2,5 kHz), un pelo más fuerte y un poco a la izquierda (−0,3). Sigue así hasta el final, tarjeta y espejo incluidos. Todo desde este archivo (m8VozCercaSK).
+       2,5 kHz) y un poco a la izquierda (−0,3). Sigue así hasta el final, tarjeta y espejo incluidos. Todo desde este archivo (m8BleepSK, m8VozCercaSK).
+     · VERLO (SKVER): desde el frasco, una cama de órgano muy baja (re la re fa#) debajo de las voces.
      · LA PREGUNTA (SKPRE): SILENCIO. Solo el aire del almacén y lo que se oye (pasos, la pluma, la grieta, la lengua, la firma, la runa).
      · EL DÉCIMO SITIO (SKSIT): el tema de SKI, despacio, con VOCES GRAVES (VERSION_SK.m8voces: boca cerrada y la melodía en «oo» una octava abajo), de
        SKSIT.decimo hasta un pelo antes del clac; luego el clac lejano, solo; y tras la sonrisa, un acorde de voces muy bajito.
@@ -28,6 +29,8 @@
      · LA TARJETA (SKFIN): la losa, la piedra de Grímr, el cincel que talla FIN DE LA PRIMERA TEMPORADA y los créditos (el tema en folk).
      · DESPUÉS DE LA TARJETA (SKESP): el pasillo vacío (aire), las ruedas del espejo, la sábana… y EL ACORDE GRAVE DE GRÍMR, POR PRIMERA VEZ CON DOS NOTAS (la1 y
        re2, las dos de piedra: la nota de Grímr y la de SKI), que crece con el aliento de los frascos y se corta en seco en SKESP.negro.
+   EL MÁSTER: el de la serie y, antes del techo, un limitador rápido (−3 dB, 20:1, 1 ms; filmAudioInitSK): el ataque del compresor (4 ms) dejaba pasar
+     los golpes de voz hasta 0,836 en Verlo y en el salto.
    LOS INSTANTES FINOS: los publican las escenas (hlgTiemposSK, cotTiemposSK, aboTiemposSK, preTiemposSK, sitTiemposSK) como {SKHUE: {clave: segundo…}…}; se leen
      con guarda en m8TiemposSK (que lista las claves); lo que falte sale de las marcas de 07_dialogos.js.
    EL NOMBRE DE ANTES DE SKI no aparece aquí: la música lo nombra con una nota.
@@ -42,7 +45,8 @@ function m8CrujeSK(at, v = 1, s = 0, o = {}) { const ac = AU.ac, d = o.dest || s
 function m8PasoSK(at, v = 1, s = 0, o = {}) { const d = sonPanSK(sonBusSK('sfxSala'), o.pan || 0), h = hsh(s, 1521); tone(105 + 30 * h, at, .1, .13 * v, 'sine', 62, d, .003); noiseHit(at, .03, { type: 'bandpass', f: 520 + 260 * h, q: 1.4, vol: .1 * v, dest: d });
   noiseHit(at + .01, .14, { type: 'highpass', f: 4200, vol: .012 * v, atk: .03, dest: d }); if (o.papel) noiseHit(at + .005, .09, { type: 'bandpass', f: 2600 + 900 * h, q: .9, vol: .04 * v, atk: .01, dest: d }); else if (h > .78) m8CrujeSK(at + .03, .35 * v, s, { dur: .22 }); }
 function m8SaltitoSK(at, v = 1, s = 0) { const d = sonBusSK('sfxSala'), h = hsh(s, 1523); noiseHit(at, .02, { type: 'bandpass', f: 1300 + 500 * h, q: 2, vol: .06 * v, dest: d }); tone(260 + 80 * h, at, .05, .04 * v, 'triangle', 180, d, .002); if (h > .6) noiseHit(at + .03, .015, { type: 'bandpass', f: 2800, q: 4, vol: .025 * v, dest: d }); }
-function m8PasosSK(at_, t0, t1, p, v, s, o) { for (let t = t0, k = 0; t < t1 - .05; t += p, k++) { const kk = k; at_(t, a => m8PasoSK(a, v, s + kk, o)); } }
+/* o.agacha (0…1): cuánto baja cada paso mientras alguien habla (en Cotejar, los de SKI sobre el papel tapaban a Pliego: 7 dB de voz; con .7, 10–13) */
+function m8PasosSK(at_, t0, t1, p, v, s, o) { for (let t = t0, k = 0; t < t1 - .05; t += p, k++) { const kk = k, vv = o && o.agacha ? v * (1 - o.agacha * m8HablanSK(t - .05, t + .15)) : v; at_(t, a => m8PasoSK(a, vv, s + kk, o)); } }
 /* el lápiz (o.tacha: una raya), la pluma y la lengua de Pliego ('saca', 'recoge', 'toca'; 'escribe' = la punta mojada que escribe, dur) */
 function m8LapizSK(at, dur, v = 1, o = {}) { const d = o.dest || sonBusSK('sfx'), s = o.s ?? 0; if (o.tacha) { sonRuidoSK(at, Math.max(.15, dur), { type: 'bandpass', f: 2500, f2: 3300, q: 1.2, vol: .05 * v, atk: .02, rel: .05, dest: d }); return; }
   const n = Math.max(1, Math.round(dur / .17)); for (let k = 0; k < n; k++) { const h = hsh(k + s * 11, 1531), a = at + k * dur / n + .03 * h, du = .06 + .08 * h; noiseHit(a, du, { type: 'bandpass', f: 2300 + 1500 * h, f2: 2000 + 1200 * hsh(k, s + 1533), q: 1.6, vol: .04 * v, atk: .012, dest: d }); } }
@@ -343,13 +347,14 @@ function m8MosSK(E, at) { const M = SKMOS, X = SON_SK.SKMOS, F = X.factura;
    la nota de Ganga, sola. Las otras dos vueltas, el dedo que pasa por las letras y la tapa, muy digna */
 function m8CotSK(E, at) { const C = SKCOT, X = SON_SK.SKCOT;
   m8OrganoSK(E, [C.pasillo + .2, C.fila + 1.2, C.costado - .2], .4, { seco: true, k0: 2, s: 30 });
-  X.pasos.forEach(([a0, a1], j) => m8PasosSK(at, a0 + .05, a1, .45, .6, 100 + j * 13, { papel: true }));
+  X.pasos.forEach(([a0, a1], j) => m8PasosSK(at, a0 + .05, a1, .45, .6, 100 + j * 13, { papel: true, agacha: .7 }));
   X.saltitos.forEach(([a0, a1]) => { for (let t = a0 + .05; t < a1; t += .3) { const tt = t; at(tt, a => m8SaltitoSK(a, .5, Math.round(tt * 10))); } });
   { const [b0, b1] = X.barren; for (let t = b0 + .3, k = 0; t < b1; t += .46, k++) { const kk = k; at(t + .04 * hsh(k, 1811), a => m8BarreSK(a, .8, kk, kk % 2 ? .45 : .15)); } }
   /* las líneas, los frascos y los recuerdos (las dos primeras se encienden a la vez: un recuerdo para las dos) */
   const L = X.lineas.slice().sort((a, b) => a.enciende - b.enciende), G = []; for (const l of L) { const g = G[G.length - 1]; if (g && Math.abs(g.t - l.enciende) < .3) g.ns.push(l.n); else G.push({ t: l.enciende, ns: [l.n] }); }
   X.lineas.forEach(l => { if (m8NumSK(l.lee)) at(l.lee, a => m8LuzSK(a, 1)); });
-  G.forEach((g, i) => { g.ns.forEach((n, j) => at(g.t + j * .18, a => m8VidrioSK(a, M8_FRASCOS_SK[(n - 1) % 10], .9, n % 2 ? -.25 : .25)));
+  /* el vidrio baja si cae sobre una línea (el de Brann tapaba «Por Brann.», que es corta: 7,9 dB de voz) */
+  G.forEach((g, i) => { g.ns.forEach((n, j) => { const tv = g.t + j * .18, vv = .9 * (1 - .5 * m8HablanSK(tv, tv + .6)); at(tv, a => m8VidrioSK(a, M8_FRASCOS_SK[(n - 1) % 10], vv, n % 2 ? -.25 : .25)); });
     const sig = G[i + 1] ? G[i + 1].t : null, t0 = g.t + .35, c = sig ? clamp((sig - .4 - t0) / 4, .95, 1.7) : 1.45, q = Math.max(...g.ns); m8RecuerdoSK(at, q, t0, c, q === 10 ? .9 : .8); });
   at(X.margen, a => m8LenguaSK(a, .7, 'escribe', 2, 1.6)); { const [r0, r1] = X.repasa; for (let t = r0, k = 0; t < r1; t += .45, k++) { const kk = k; at(t, a => m8LenguaSK(a, .6, 'toca', kk)); } }
   at(X.tapa[0], a => m8TapaPliegoSK(a, 1, true)); at(X.tapa[1], a => m8TapaPliegoSK(a, .8));
@@ -375,16 +380,18 @@ function m8AboSK(E, at) { const B = SKABO, X = SON_SK.SKABO;
 /* 5 · VERLO: sin música. El hilo negro, EL CHASQUIDO (pequeño, casi educado) y el éter que cierra; el frasco en el mostrador, lo rosa que llega (apenas nada), la
    tapa que se enrosca sola, la etiqueta que se escribe sola; cogerlo, darle la vuelta (la nota de Ganga, más flojita: el nombre) y dejarlo con mucho cuidado */
 function m8VerSK(E, at) { const V = SKVER, X = SON_SK.SKVER;
-  at(X.hilo[0], a => m8HiloSK(a, X.hilo[1] - X.hilo[0], .9)); at(X.chasquido, a => m8ChasquidoSK(a, .8)); at(X.chasquido + .1, a => sonEterSK(a, 1.2, .18, { corto: true }));
+  at(X.hilo[0], a => m8HiloSK(a, X.hilo[1] - X.hilo[0], .9)); at(X.chasquido, a => m8ChasquidoSK(a, .8)); at(X.chasquido + .1, a => sonEterSK(a, 1.2, .08, { corto: true }));   /* su grave (re1-re2) llevaba el techo a 0,836: flojo */
   at(X.frasco, a => m8FrascoPosaSK(a, .9)); at(X.rosa, a => m8LlenaSK(a, Math.max(1.2, X.tapa - X.rosa - .2), 1)); at(X.tapa, a => m8RoscaSK(a, 1.2, 1));
   at(X.etiqueta + .2, a => m8LapizSK(a, 1.8, .8, { s: 7 })); at(X.coge, a => m8FrascoPosaSK(a, .5, true)); at(X.vuelta[0], a => m8EtiquetaSK(a, .7, 50));
-  at(V.elnombre, a => m8NotaGangaSK(a, .32, 5, sonBusSK('sala'))); at(X.deja, a => m8FrascoPosaSK(a, .8, true)); }
+  at(V.elnombre, a => m8NotaGangaSK(a, .32, 5, sonBusSK('sala'))); at(X.deja, a => m8FrascoPosaSK(a, .8, true));
+  /* desde que el frasco toca el mostrador, el órgano del almacén muy bajito (re mayor, sin brillo): le da cuerpo a la escena sin empujar la voz contra el techo */
+  at(X.frasco - .2, a => sonConBusSK('sala', () => sonArmonioSK([38, 45, 50, 54], a, V.END - X.frasco + .2, .3, { atk: 1.6, rel: .5, aire: .3, brillo: 800 }))); }
 /* 6 · LA PREGUNTA: SILENCIO. Los pasos de SKI, el acta, la pluma, LA GRIETA QUE CRECE, la lengua que escribe el contrato nuevo y lo tiende, la firma y la runa,
    un poco más deprisa que antes */
 function m8PreSK(E, at) { const X = SON_SK.SKPRE;
   X.pasos.forEach(([a0, a1, r], j) => m8PasosSK(at, a0 + .05, a1, clamp(m8NumSK(r) ? r : .55, .35, 1.2), .6, 200 + j * 17));
   at(X.acta, a => m8TapaPliegoSK(a, .8)); X.pluma.forEach(([a0, a1], j) => at(a0, a => m8LapizSK(a, a1 - a0, .55, { s: 30 + j })));
-  at(X.grieta, a => m8GrietaSK(a, .75, 2));
+  at(X.grieta, a => m8GrietaSK(a, .4, 2));   /* cae encima de la voz de Grímr: floja (con .75 la voz quedaba a 4,6 dB) */
   at(X.lengua[0], a => m8LenguaSK(a, .7, 'saca', 4)); at(X.lengua[0] + .6, a => m8LenguaSK(a, .55, 'escribe', 5, Math.max(1, X.lengua[1] - X.lengua[0] - 1)));
   at(X.lenguaFuera, a => m8LenguaSK(a, .7, 'saca', 6));
   at(X.firma[0], a => m8LapizSK(a, Math.max(.4, X.firma[1] - X.firma[0]), 1, { s: 9 })); at(X.runa, a => m8RunaSK(a, 1, 1.5)); }
@@ -416,11 +423,11 @@ function m8SitSK(E, at) { const S = SKSIT, X = SON_SK.SKSIT, c = (X.clac - .8 - 
 function m8SalSK(E, at) { const X = SON_SK.SKSAL;
   m8PasosSK(at, X.baja[0], X.baja[1], .42, .7, 400); m8PasosSK(at, X.anda[0], X.anda[1], .5, .65, 410);
   at(X.lameton, a => m8LametonSK(a, .7)); at(X.lomo, a => { m8PelusaSK(a, .7, 90, { pan: .3 }); m8PelusaSK(a + .25, .5, 91, { pan: .3, baja: true }); });
-  at(X.contratos[0], a => paperFlip(a, .5)); at(X.contratos[0] + .6, a => paperFlip(a, .45)); at(X.contratos[1], a => m8TapaPliegoSK(a, .8, true));
-  at(X.desenvaina[0], a => m8DesenvainaSK(a, X.desenvaina[1] - X.desenvaina[0], 1)); at(X.nota, a => m8NotaGangaSK(a, .85, 8));
-  { const t0 = X.nota, fin = X.cae[1] - .2, c = (fin - t0) / 10; /* «Se anota.» de Grímr cae en medio: ahí la orquesta baja (la misma partitura, en tres tramos) */
+  at(X.contratos[0], a => paperFlip(a, .5)); at(X.contratos[0] + .6, a => paperFlip(a, .45)); at(X.contratos[1], a => m8TapaPliegoSK(a, .35, true));   /* su eco caía encima de «¿Listo?» */
+  at(X.desenvaina[0], a => m8DesenvainaSK(a, X.desenvaina[1] - X.desenvaina[0], 1)); at(X.nota, a => m8NotaGangaSK(a, .6, 4));   /* corta: con 8 s, su re5 seguía sonando bajo las dos líneas de después */
+  { const t0 = X.nota, fin = X.cae[1] - .2, c = (fin - t0) / 10; /* «Se anota.» de Grímr cae en medio: ahí la orquesta deja un agujero (la misma partitura, en tres tramos; a .5 la voz quedaba a 1,9 dB) */
     const an = m8AnotaSK(X.nota, fin), base = { ver: 'm8todo', t0, compas: c, forma: [['A', 0, 8], ['B', 6, 2]], ganga: true };
-    sonTocaSK(E, Object.assign({}, base, { v: 1, hasta: an ? an[0] : fin + .05 })); if (an) { sonTocaSK(E, Object.assign({}, base, { v: .5, desde: an[0], hasta: an[1] })); sonTocaSK(E, Object.assign({}, base, { v: 1, desde: an[1], hasta: fin + .05 })); }
+    sonTocaSK(E, Object.assign({}, base, { v: 1, hasta: an ? an[0] : fin + .05 })); if (an) { sonTocaSK(E, Object.assign({}, base, { v: .15, desde: an[0], hasta: an[1] })); sonTocaSK(E, Object.assign({}, base, { v: 1, desde: an[1], hasta: fin + .05 })); }
     at(t0 + 9 * c, a => sonConBusSK('epica', () => { sonPlatoSK(a, .8, 2.4); sonTimbalSK(50, a, .9); sonCoroSK([50, 57, 62, 66], a, 2, .8, { voc: 'aa', atk: .1, rel: .6 }); })); }
   at(X.brilla[0], a => sonBrillaSK(a, X.brilla[1] - X.brilla[0], 1));
   at(X.abre, a => { const d = sonBusSK('sfxSala'); sonRuidoSK(a, .9, { type: 'bandpass', f: 180, f2: 420, q: 1.4, brown: true, vol: .3, atk: .1, rel: .3, dest: d }); m8CrujeSK(a, 1.2, 61, { dur: .7 }); m8CrujeSK(a + .25, 1, 63, { dur: .6 }); thump(a + .8, .6, 60); sonBrilloEterSK(a + .3, .7); });
@@ -440,20 +447,22 @@ function m8EspSK(E, at) { const X = SON_SK.SKESP, Q = SKESP;
   const A = X.aliento, t0 = Math.min(Q.acorde, A[0] - .1); at(t0, a => m8DosNotasSK(a, A[1] - t0, X.negro - t0, 1));
   [74, 71, 69, 66, 62, 69, 66, 62, 57, 50, 45].forEach((n, k) => at(A[0] + k * (A[1] - A[0]) / 11, a => sonCajitaSK(n + 12, a, .22, -25, sonBusSK('sala')))); }
 /* ===================================================================== LA OREJA: LA VOZ DE GRÍMR, MÁS CERCA ===================================================================== */
-/* Desde SKVER.oreja los bleeps de Grímr (y su piedra) van por un camino que NO pasa por el lado sordo: seco, con presencia, un pelo más fuerte y un poco a la
-   izquierda (MUS_SK.m8.cv y .cp, montados en filmAudioInitSK). Los bleeps salen del motor por AU.bV (la ranura de las voces, que se rehace en cada salto); para
+/* Desde SKVER.oreja los bleeps de Grímr (y su piedra) van por un camino que NO pasa por el lado sordo: seco, con presencia y un poco a la izquierda
+   (MUS_SK.m8.cv y .cp, montados en filmAudioInitSK; entran en AU.master, con su ganancia, tras deshacer la oreja sorda). Los bleeps salen del motor por AU.bV (la ranura de las voces, que se rehace en cada salto); para
    desviarlos, m8VozCercaSK cambia AU.bV un instante por un nodo propio (por salto, en la caché de la serie) mientras se programa el bleep (y su timbre, si lo
-   trae). filmEventsSK marca esos bleeps con mute (así 99_pelicula.js no los repite) y los programa él. */
+   trae). Quién va por dónde lo decide m8BleepSK, que es la que llama FILM.events (99_pelicula.js) para cada bleep: nada se marca ni se programa dos veces. */
 function m8CercaSK(que) { const M8 = MUS_SK.m8, dest = M8 && (que === 'piedra' ? M8.cp : M8.cv); if (!dest || dest.context !== AU.ac) return que === 'piedra' ? sonBusSK('piedra') : AU.bV;
   return sonNodoSK('m8:cerca:' + que, () => { const g = AU.ac.createGain(); g.connect(dest); return { en: g, sal: [g] }; }).en; }
 function m8VozCercaSK(at, b) { const p = AU.bV; AU.bV = m8CercaSK('voz'); try { bleep(at, b); } finally { AU.bV = p; } }
+/* el reparto de los bleeps (lo llama FILM.events de 99_pelicula.js para cada uno): los de Grímr desde la oreja, por el camino cercano; los demás, como siempre */
+function m8BleepSK(at, b) { if (b.who === 'grimr' && b.t >= SKVER.oreja - .05) m8VozCercaSK(at, b); else bleep(at, b); }
 function filmEventsSK() { const E = [], at = (t, f) => E.push([t, f]);
   try { Object.assign(SON_SK, m8TiemposSK()); } catch (e) { console.warn('sonido · tiempos', e); }
+  /* el tema entero del salto va con todo: bajo las voces se agacha más que el resto de la película (con .3, SKI quedaba a 7 dB) */
+  try { const Z = SON_SK.SKSAL, S = SON_SK.SKSIT; SON_SK.agacheEsp = [[SKSIT.decimo, S.clac - .8, .15], [Z.nota, Z.cae[0], .14]]; } catch (e) { }   /* y las voces graves del décimo sitio (con .3, «No os acordáis.» quedaba a 4,7 dB) */
   const parte = (nombre, fn) => { try { fn(E, at); } catch (e) { console.warn('sonido · ' + nombre, e); } };
   parte('SKINT', E2 => sonCabeceraSK(E2, SKINT.A, INT_OPC_SK)); parte('Grímr', m8GrimrSK); parte('SKHUE', m8HueSK); parte('SKMOS', m8MosSK); parte('SKCOT', m8CotSK); parte('SKABO', m8AboSK);
   parte('SKVER', m8VerSK); parte('SKPRE', m8PreSK); parte('SKPED', m8PedSK); parte('SKSIT', m8SitSK); parte('SKSAL', m8SalSK); parte('SKFIN', m8FinSK); parte('SKESP', m8EspSK);
-  parte('la voz cercana', () => { if (typeof FILM === 'undefined' || !Array.isArray(FILM.bleeps)) return; const o = SKVER.oreja - .05;
-    for (const b of FILM.bleeps) if (b._m8 || (b.who === 'grimr' && b.t >= o)) { b._m8 = true; b.mute = true; at(b.t, a => m8VozCercaSK(a, b)); } });
   return E.filter(([t]) => m8NumSK(t) && t >= 0 && t < SKESP.END + 1); }
 /* ===================================================================== EL MÁSTER, LOS LECHOS, EL ECO Y LA OREJA ===================================================================== */
 /* la mezcla del capítulo: el volumen, la voz, los ambientes por sitio (el aire va a rachas), el agache, el recorte por escena (antes del compresor), la ganancia
@@ -461,11 +470,11 @@ function filmEventsSK() { const E = [], at = (t, f) => E.push([t, f]);
 const MEZCLA8_SK = { vol: 3.0, voz: 1.5,
   amb: { room: { ventanilla: .011, pasillo: .01, nave: .011, fin: .006, espejo: .008 }, hondo: { ventanilla: .008, pasillo: .011, nave: .01, nada: .008, espejo: .013 }, aire: { ventanilla: .003, pasillo: .003, nave: .004, espejo: .003 } },
   racha: ['aire'],
-  agache: { def: .3, grimr: .16, quien: { recolectora: .3 }, sfx: .6, amb: .55, piedra: .45 },
+  agache: { def: .3, grimr: .16, quien: { recolectora: .3 }, sfx: .6, amb: .55, piedra: .3 },
   trim: { SKINT: .85, SKHUE: 1.8, SKMOS: 1.6, SKCOT: 2.4, SKABO: 1.6, SKVER: 3.0, SKPRE: 2.5, SKPED: 2.6, SKSIT: 1.75, SKSAL: 1.4, SKFIN: 1.4, SKESP: 2.1 },
-  post: { SKHUE: 1.04, SKCOT: 1.19, SKVER: 1.75, SKPRE: 1.32, SKPED: 1.35, SKSIT: 1.05, SKSAL: 1.16, SKFIN: 1.2, SKESP: 1.19 },
+  post: { SKHUE: 1.04, SKCOT: 1.19, SKVER: 1.75, SKPRE: 1.25, SKPED: 1.25, SKSIT: 1.05, SKSAL: 1.16, SKFIN: 1.14, SKESP: 1.19 },   /* rehechos con la voz de Grímr ya por AU.master (antes sonaba 9 dB más baja desde la oreja) */
   eco: { ventanilla: .4, pasillo: .55, nave: .6, espejo: .65 },
-  sordo: { db: -10, f: 1600, nivel: .75 }, cerca: { voz: 1.12, pan: -.3, presencia: 3, piedra: .5 } };
+  sordo: { db: -10, f: 1600, nivel: .75 }, cerca: { voz: 1, pan: -.3, presencia: 3, piedra: .17, agache: .3 } };   /* piedra .17 por AU.master = el nivel que tenía (.5 sin el ×3) */
 function filmAudioInitSK() { const ac = AU.ac, M = sonMasterSK(MEZCLA8_SK), solo = M.solo, Z = MEZCLA8_SK;
   auBed('room', AU.brown, 'lowpass', 220, .5); auBed('hondo', AU.brown, 'lowpass', 120, .7); auBed('aire', AU.white, 'bandpass', 2400, .35);
   /* EL ECO LARGO Y LEJANO del almacén (el del capítulo 5): los efectos (tras su agache) y un hilo de las voces, por dos retardos largos en anillo, oscuros */
@@ -477,12 +486,27 @@ function filmAudioInitSK() { const ac = AU.ac, M = sonMasterSK(MEZCLA8_SK), solo
   const pre = ac.createGain(), sp = ac.createChannelSplitter(2), mg = ac.createChannelMerger(2), hs = ac.createBiquadFilter(), gL = ac.createGain();
   pre.channelCount = 2; pre.channelCountMode = 'explicit'; pre.channelInterpretation = 'speakers'; hs.type = 'highshelf'; hs.frequency.value = Z.sordo.f; hs.gain.value = 0; gL.gain.value = 1;
   try { AU.master.disconnect(); } catch (e) { } AU.master.connect(pre); pre.connect(sp); sp.connect(hs, 0); hs.connect(gL); gL.connect(mg, 0, 0); sp.connect(mg, 1, 1); mg.connect(M.trim);
-  /* LA VOZ DE GRÍMR, MÁS CERCA: los bleeps (cv) y la piedra (cp), sin pasar por la oreja ni por la reverb, con presencia y un poco a la izquierda */
-  const cv = ac.createGain(), cp = ac.createGain(), pk = ac.createBiquadFilter(), pn = ac.createStereoPanner();
+  /* LA VOZ DE GRÍMR, MÁS CERCA: los bleeps (cv) y la piedra (cp), sin pasar por la reverb ni por el eco, con presencia y un poco a la izquierda. Entran
+     por AU.master como todo (su volumen, el fundido, la pausa); el lado sordo se les deshace antes con la oreja al revés (ihs / igL: el estante de
+     agudos con la ganancia contraria es su inverso exacto), así la oreja no los toca. (Antes iban directos a M.trim y se saltaban el ×3 de AU.master:
+     Grímr sonaba 9 dB más bajo desde la oreja.) */
+  const cv = ac.createGain(), cp = ac.createGain(), pk = ac.createBiquadFilter(), pn = ac.createStereoPanner(), isp = ac.createChannelSplitter(2), img = ac.createChannelMerger(2), ihs = ac.createBiquadFilter(), igL = ac.createGain();
   pk.type = 'peaking'; pk.frequency.value = 2500; pk.Q.value = .9; pk.gain.value = Z.cerca.presencia; pn.pan.value = Z.cerca.pan;
   cv.gain.value = solo === 'resto' ? 0 : (Z.voz ?? 1.5) * Z.cerca.voz; cp.gain.value = solo === 'voz' ? 0 : Z.cerca.piedra;
-  cv.connect(pk); pk.connect(pn); cp.connect(pn); pn.connect(M.trim);
-  M.m8 = { hs, gL, cv, cp }; }
+  ihs.type = 'highshelf'; ihs.frequency.value = Z.sordo.f; ihs.gain.value = 0; igL.gain.value = 1;
+  cv.connect(pk); pk.connect(pn); cp.connect(pn); pn.connect(isp); isp.connect(ihs, 0); ihs.connect(igL); igL.connect(img, 0, 0); isp.connect(img, 1, 1); img.connect(AU.master);
+  M.m8 = { hs, gL, cv, cp, ihs, igL, solo };
+  /* EL LIMITADOR RÁPIDO, delante del techo suave de la serie: el compresor del máster (ataque de 4 ms) deja pasar el arranque de cada bleep, y en las
+     escenas casi sin nada (Verlo) o con todo (el salto) el techo trabajaba de limitador y el pico se quedaba en 0,836. Este (ataque de 1 ms, con la
+     anticipación de 6 ms del compresor del navegador) los coge antes: el pico queda en ~0,75 sin tocar lo que está por debajo de −3 dB. El navegador
+     le pone una ganancia de compensación (la curva en 0 dB, elevada a 0,6): la quita lc. */
+  if (!solo && M.post) { const lim = ac.createDynamicsCompressor(), lc = ac.createGain(), te = ac.createWaveShaper(), T = -3, R = 20;
+    lim.threshold.value = T; lim.knee.value = 0; lim.ratio.value = R; lim.attack.value = .001; lim.release.value = .12; lc.gain.value = Math.pow(10, T * (1 - 1 / R) * .6 / 20);
+    te.curve = sonCurvaSK('techo', x => { const m = Math.abs(x); return Math.sign(x) * (m <= .7 ? m : .7 + .14 * Math.tanh((m - .7) / .14)); });
+    try { M.post.disconnect(); } catch (e) { } M.post.connect(lim); lim.connect(lc); lc.connect(te); te.connect(ac.destination); M.m8.lim = lim; } }
 function filmBedsSK(t, n) { const r = sonMezclaSK(t, n, SON_SK, MEZCLA8_SK), M = MUS_SK; if (!r) return;
   if (M.m8eco) M.m8eco.gain.setTargetAtTime(MEZCLA8_SK.eco[r.P] ?? 0, n, r.corte ? .05 : .3);
-  if (M.m8) { const s = typeof sordoSK === 'function' ? clamp(sordoSK(t)) : 0, Z = MEZCLA8_SK.sordo; M.m8.hs.gain.setTargetAtTime(Z.db * s, n, .08); M.m8.gL.gain.setTargetAtTime(1 - (1 - Z.nivel) * s, n, .08); } }
+  if (M.m8) { const s = typeof sordoSK === 'function' ? clamp(sordoSK(t)) : 0, Z = MEZCLA8_SK.sordo; M.m8.hs.gain.setTargetAtTime(Z.db * s, n, .08); M.m8.gL.gain.setTargetAtTime(1 - (1 - Z.nivel) * s, n, .08);
+    M.m8.ihs.gain.setTargetAtTime(-Z.db * s, n, .08); M.m8.igL.gain.setTargetAtTime(1 / (1 - (1 - Z.nivel) * s), n, .08);
+    /* la piedra del camino cercano se asienta bajo la línea de Grímr, como la de la serie (agache.piedra): si no, su cola de 3 s tapa la voz */
+    if (M.m8.solo !== 'voz') M.m8.cp.gain.setTargetAtTime(MEZCLA8_SK.cerca.piedra * (r.ha === 'grimr' ? MEZCLA8_SK.cerca.agache : 1), n, r.ha ? .2 : .4); } }

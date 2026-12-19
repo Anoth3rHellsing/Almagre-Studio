@@ -21,7 +21,8 @@ const FILM = {
   load: [].concat(typeof LOAD_SERIE_SK !== 'undefined' ? LOAD_SERIE_SK : [], LOAD_SK,
     [['Afinando los bocadillos…', () => { const B = bocPrep(DLG), B2 = bocPrep(DLG2); for (let i = 0; i < DLG.length - 1; i++) DLG[i].end = Math.min(DLG[i].end, DLG[i + 1].t - .25); FILM.bleeps = B.concat(B2, ...LABELS.map(labelBleeps)); }]]),
   door: () => 0,
-  events: () => { const E = typeof filmEventsSK === 'function' ? filmEventsSK() : []; for (const b of FILM.bleeps) if (!b.mute) E.push([b.t, a => bleep(a, b)]); return E; },
+  events: () => { const E = typeof filmEventsSK === 'function' ? filmEventsSK() : [], bl = typeof m8BleepSK === 'function' ? m8BleepSK : bleep;   /* m8BleepSK (65_musica): desde la oreja, la voz de Grímr va por su camino cercano */
+    for (const b of FILM.bleeps) if (!b.mute) E.push([b.t, a => bl(a, b)]); return E; },
   audioInit: () => { if (typeof filmAudioInitSK === 'function') filmAudioInitSK(); else AU.vol = 3.8; }, beds: (t, n) => { if (typeof filmBedsSK === 'function') filmBedsSK(t, n); },
   fade: t => (t < 1.1 ? 1 / Math.min(1, t / 1.2 + .1) : 1) * (1 - sm((t - (SKESP.END - 2.4)) / 2.4)),   // la intro arranca con un golpe: se compensa la rampa del máster en directo
   draw(t) { POS = {}; T_TP = t; if (window.__prueba) { window.__prueba(t); return; }

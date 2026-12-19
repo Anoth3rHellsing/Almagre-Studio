@@ -82,7 +82,8 @@ function aboPelusasSK(put_, t, D, o) { if (typeof huePelusaSK !== 'function' || 
     if (u <= 0) return; huePelusaSK(put_, t, p[0], p[2], { anim: 'asoma', u, tam: 1 + (i % 2), sem: 30 + i, y: Math.max(0, p[1] - 70), mira: o.quietas ? (i % 2 ? -1 : 1) : Math.sin(t * .6 + i) > 0 ? 1 : -1, sale: 9 }); }); }
 /* la ventanilla con su reparto y la cámara del plano; dentro: el contraplano (vista 'dentro'); extra(p_, t, D, R) pinta además */
 function aboVentanaSK(t, cam, dentro, st, extra) { camSet(cam); let R = {};
-  venVentanillaSK(put, t, { vista: dentro ? 'dentro' : 'fuera', timbre: false, papel: !!dentro, items: (p_, tt, D) => { R = aboReparteSK(p_, tt, D, st); R.D = D; if (extra) extra(p_, tt, D, R); } });
+  /* las motas del haz se pintan en cuadraditos (almMotasSK): con la cámara a menos de ~4 m del cristal salen motas cálidas enormes; se apagan */
+  venVentanillaSK(put, t, { vista: dentro ? 'dentro' : 'fuera', timbre: false, papel: !!dentro, motas: dentro ? 1 : clamp((1330 - CAM.z) / 250), items: (p_, tt, D) => { R = aboReparteSK(p_, tt, D, st); R.D = D; if (extra) extra(p_, tt, D, R); } });
   return R; }
 
 /* =====================================================================

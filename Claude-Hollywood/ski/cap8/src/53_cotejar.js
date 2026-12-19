@@ -274,7 +274,8 @@ const COT_CAM_SK = {
   pliL: (t, P) => { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 90, 26, p.z - 150, p.x + 30, 50, p.z, 4.2, -40, 90); },
   final: (t, P) => venEncSK(-30, 140, lerp(1250, 1330, sm(P.u)), 90, 100, 1930, 1.7, 40, 20) };
 /* Pliego leyendo la línea j: bajo, a ras de la factura, con la línea encendida delante y SKI al fondo, en la balda */
-function cotCamPliSK(t, j) { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 120, 70, p.z - 200, p.x + 40, 34, p.z + 30, 3.3, -60, 60); }
+/* en el de la pierna izquierda (j 6) SKI se queda muy a la derecha y el borde lo cortaba: el encuadre se corre a la izquierda */
+function cotCamPliSK(t, j) { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 120, 70, p.z - 200, p.x + 40, 34, p.z + 30, 3.3, j === 6 ? -190 : -60, 60); }
 /* Pliego de cerca (habla) */
 function cotCamPliCSK(t) { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 70, 52, p.z - 140, p.x, 36, p.z, 6.2, -40, 40); }
 /* dónde va el bocadillo: .7 arriba (lo importante está abajo: Pliego, el suelo, un inserto), .3 abajo */
@@ -304,10 +305,19 @@ function cotInsertoSK(t, P, n) { const C = SKCOT, e = cotTSK(t, P.a, P.a + .18),
 /* =====================================================================
    LA ESCENA
    ===================================================================== */
+/* LOS CANTOS DE LAS BALDAS, por tramos. almacenSK (../src/20_decorados.js) pinta el canto de cada balda de una vez, del pie de la cámara hasta 64 m, y
+   lo apunta a CAM.z + 42: sale POR ENCIMA de todo lo que hay en el pasillo (una raya que le cruza la cara a SKI y el lomo a Brusca cuando están junto a
+   la balda). Aquí esa llamada se cambia por los mismos cantos en tramos de 180 cm, cada uno apuntado a su fondo: lo que está delante de un tramo (SKI,
+   Brusca, un frasco sobre la balda) se pinta después. Más allá de 15 m, un solo tramo. (El arreglo de fondo va en almacenSK: apuntar cada tramo a su z.) */
+function cotCantosPutSK(put_) { const zC = Math.max(CAM.z + 40, 0) + 2, Q = typeof ALMACEN_SK !== 'undefined' ? ALMACEN_SK : null; if (!Q) return put_;
+  return (z, f) => { if (z !== zC) { put_(z, f); return; }
+    const zA = Math.max(CAM.z + 14, 0), zB = CAM.z + 6400, zN = Math.min(zB, CAM.z + 1500), XS = Q.XS, P = Q.TRAMO || 180;
+    const tramo = (a, b) => put_(b, () => { for (const yb of Q.BALDAS) for (const sd of [-1, 1]) { const xa = sd * XS, xb = sd * (XS - 12); decPolySK([[xa, yb, a], [xb, yb, a], [xb, yb, b], [xa, yb, b]], CAM.y < yb ? 'rgb(84,60,42)' : 'rgb(20,14,12)'); } });
+    for (let a = zA; a < zN; a += P) tramo(a, Math.min(zN, a + P)); if (zN < zB) tramo(zN, zB); }; }
 function sceneCotejarSK(t) { const C = SKCOT, P = cotPlanoSK(t, cotPlanosSK()), n = P.n;
   if (COT_INS_SK.has(n)) cotInsertoSK(t, P, n);
   else { camSet(cotCamSK(t, P, COT_CAM_SK)); const st = cotEstadoSK(t);
-    venPasilloSK(put, t, { sinEtiqueta: st.sinE, items: (put_, tt, D) => { cotRepartoSK(put_, tt, D, st, n); } }); }
+    venPasilloSK(cotCantosPutSK(put), t, { sinEtiqueta: st.sinE, items: (put_, tt, D) => { cotRepartoSK(put_, tt, D, st, n); } }); }
   const pos = H * (COT_POS_SK[n] ?? .3); POS.ski = POS.grimr = POS.pliego = POS.recolectora = pos;
   fadeTo('#000', 1 - cotTSK(t, C.A, C.A + .4)); fadeTo('#000', cotTSK(t, C.END - .35, C.END)); }
 

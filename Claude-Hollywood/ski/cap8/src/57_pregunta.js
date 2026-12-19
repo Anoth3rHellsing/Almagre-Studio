@@ -4,7 +4,7 @@
                          dedos; la Recolectora se apoya, encantada; Pliego abre el acta. Se para ante el frasco de la oreja y pregunta. EL PLANO DE LA
                          ESCENA: desde dentro del despacho, a ras del mostrador, el frasco en la rendija y, encima, detrás del cristal, la máscara que
                          va a contestar (la pregunta se le hace a un frasco y contesta la cara de quien pregunta). Los silencios se sostienen quietos:
-                         las pelusas que no respiran (un plano a ras de suelo, las botas de SKI al borde), la espera en un primer plano vacío.
+                         las pelusas que no respiran (un plano a ras de suelo, solas), la espera en un primer plano vacío.
                          «...Es una respuesta.» queda por escrito en el acta (inserto). La boca abierta, mirar arriba, «Me ha hecho un SKI.».
                          LOS SIETE SEGUNDOS: un solo plano por encima del hombro de la Recolectora, SKI al fondo en la ventanilla con la cabeza baja;
                          en SKPRE.seria a ella se le caen los ojos. Luego el contrato nuevo, dictado andando (uno, dos, tres con los dedos) mientras
@@ -125,7 +125,8 @@ function prePelusasSK(put_, t, D, o) { if (typeof huePelusaSK !== 'function' || 
     huePelusaSK(put_, t, p[0], p[2], { anim: 'asoma', u, tam: 1 + (i % 2), sem: 30 + i, y: Math.max(0, p[1] - 70), mira: Math.sin(t * .6 + i) > 0 ? 1 : -1, sale: 9 }); }); }
 /* la ventanilla con su reparto y la cámara del plano; dentro: el contraplano (vista 'dentro'); extra(p_, t, D, R) pinta además */
 function preVentanaSK(t, cam, dentro, st, extra) { camSet(cam); let R = {};
-  venVentanillaSK(put, t, { vista: dentro ? 'dentro' : 'fuera', timbre: false, papel: !!dentro, items: (p_, tt, D) => { R = preReparteSK(p_, tt, D, st); R.D = D; if (extra) extra(p_, tt, D, R); } });
+  /* las motas del haz se pintan en cuadraditos (almMotasSK): con la cámara a menos de ~4 m del cristal salen motas cálidas enormes; se apagan */
+  venVentanillaSK(put, t, { vista: dentro ? 'dentro' : 'fuera', timbre: false, papel: !!dentro, motas: dentro ? 1 : clamp((1330 - CAM.z) / 250), items: (p_, tt, D) => { R = preReparteSK(p_, tt, D, st); R.D = D; if (extra) extra(p_, tt, D, R); } });
   return R; }
 /* la cara de SKI según su línea (si el estado no dice otra) */
 function preCaraSKI(t, k) { if (k.expr) return k; const d = preLineaSK('ski', t, .35); if (d && d.face && d.face.expr) k.expr = d.face.expr; return k; }
@@ -227,6 +228,8 @@ const PRE_CAMS_SK = (() => { const S = PRE_SK, F = S.frente, fr = S.frasco, pl =
     skiFin: { c: venEncSK(M[0] + 60, 140, 1400, M[0], 124, M[1], 6.2, -70, -10), pos: .3 } }; })();
 const PRE_PRE_CAM_SK = PRE_CAMS_SK, PRE_PED_CAM_SK = PRE_CAMS_SK;
 function scenePreguntaSK(t) { const S = SKPRE, P = prePlanoSK(t, prePrePlanosSK()), n = P.n, C = PRE_PRE_CAM_SK[n], st = preEstPreSK(t);
+  /* el plano de las pelusas, a ras de suelo: SKI queda a medio metro de la cámara y sale como un borrón marrón y gris arriba a la izquierda: fuera */
+  if (n === 'pelusas') st.ski = null;
   preVentanaSK(t, preCamSK(t, P, PRE_PRE_CAM_SK), !!C.dentro, st);
   POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * (C.pos ?? .3);
   const e = preTSK(t, P.a, P.a + .2);

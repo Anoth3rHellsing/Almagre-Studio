@@ -6,7 +6,7 @@
        compresor) y, en cada línea de diálogo, compara la energía (paso alto a 200 Hz) de las dos: dB de voz sobre el resto (mín. y mediana).
    (4) el veredicto de cada escena contra el contrato: −14 LUFS ±1, pico < 0,85 y (con VOZ=1) la voz ≥ 9 dB sobre el resto en la mediana; con
        VOZ=1 también se listan las tres líneas peor servidas (para saber a quién agachar).
-   uso: node pruebas/audio.js              (escenas = capítulos de la película)
+   uso: node pruebas/audio.js              (escenas = capítulos de la película; las de más de 120 s, en tramos iguales)
         node pruebas/audio.js 100 160      (un tramo)
         SK_TAG=c (dist/ski-cap8-c.html) · VOZ=1 · Antes de abrir el navegador, mira free -m (más de 3000 libres). */
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs'), { execSync } = require('child_process');
@@ -26,6 +26,8 @@ function energia(ch, i0, i1, sr) { const k = Math.exp(-2 * Math.PI * 200 / sr); 
   await p.goto('file://' + path.resolve(__dirname, `../dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });
   const test = await p.evaluate(() => window.__audioTest()); console.log('eventos', test.n, 'errores', test.errs.length, JSON.stringify(test.errs.slice(0, 6)));
   let secs; if (process.argv[2]) secs = [[+process.argv[2], +process.argv[3], 'tramo']]; else { const C = await p.evaluate(() => [FILM.CHAPTERS.map(c => c), FILM.DUR]); secs = C[0].map((c, i) => [c[0], (C[0][i + 1] || [C[1]])[0], c[1]]); if (process.env.ESC) { const k = process.env.ESC.split(',').map(Number); secs = secs.filter((_, i) => k.includes(i)); } }   /* ESC=0,3,5: solo esas escenas */
+  /* las escenas de más de 120 s, por tramos iguales (el render sin conexión no pasa de 120 s): así se mide todo, también el final de Cotejar */
+  secs = secs.flatMap(([a, z, n]) => { const k = Math.ceil((z - a) / 120 - 1e-9); if (k <= 1 || n === 'tramo') return [[a, z, n]]; return Array.from({ length: k }, (_, i) => [a + (z - a) * i / k, a + (z - a) * (i + 1) / k, `${n} ${i + 1}/${k}`]); });
   const DLG = await p.evaluate(() => DLG.filter(d => /[a-záéíóúüñ]/i.test(d.txt)).map(d => [d.t, d.tw ?? 1, d.who]));   /* las líneas sin letras («...») no tienen bleeps */
   for (const [a, bb, nombre] of secs) { const dur = Math.min(bb - a, 120); if (dur < 3) continue; const sr = 22050;
     const R = await render(p, a, dur, sr); let alto = 0; for (const ch of R.chans) for (let i = 0; i < ch.length; i++) if (Math.abs(ch[i]) > 22937) alto++;
