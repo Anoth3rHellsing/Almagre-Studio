@@ -99,9 +99,6 @@ function vinetas() {
     ['la Copia y el escáner', 30.4, t => { camCR('tejadoMedio'); fill('#99a'); const R = tejadoCR((put_, t, A) => {
         ski(put_, t, A.copia[0] - 150, A.copia[1], { anim: 'guardia' }); copiaCR(put_, t, A.copia[0], A.copia[1], { pose: 'guard', poseDe: 'stand', scan: (t % 1.6) / 1.6 }); ramiroCR(put_, t, 'guardia', A.copia[0] + 110, A.copia[1], { flip: true, mojado: 1 });
       }, t, { pct: 11 }); postFx(t, R.tono); }],
-    ['SKI gris (provisional)', 31.2, t => { camCR('tejadoMedio'); fill('#99a'); const R = tejadoCR((put_, t, A) => { const [x, z] = [A.copia[0], A.copia[1]];
-        ski(put_, t, x - 200, z, { anim: 'reposo' }); skiGrisCR(put_, t, x - 90, z, {}); skiGrisCR(put_, t, x + 10, z + 20, { nace: 30.3 }); skiGrisCR(put_, t, x + 110, z, { moja: 30.7 }); skiGrisCR(put_, t, x + 210, z + 20, { blanco: 30.6 });
-      }, t, { pct: 11 }); postFx(t, R.tono); }],
     ['pelea en la plaza', 30.12, t => { camCR('fuenteCerca'); fill('#bcd'); const R = plazaCR((put_, t, A) => {
         ramiroCR(put_, t, 'voladora', -150, 700, { y: 70, flip: false }); ski(put_, t, -30, 700, { anim: 'recibe', dir: -1, i: 1 }); put_(690, () => sombreroCR(-230, 120, 690, -.5));
       }, t, { gente: 0 }); impactoCR(t, 30, -75, 110, 700, 1.2, { txt: '¡PAF!' }); estelaCR(t, 29.8, [-330, 40, 700], [-150, 70, 700]); postFx(t, R.tono); }],

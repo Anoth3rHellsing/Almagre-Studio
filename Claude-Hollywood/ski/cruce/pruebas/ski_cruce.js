@@ -76,7 +76,7 @@ function cuerpo() {
     ['escudo (i) · tropieza (i)', 30, tira([...I('escudo', [0, 2, 5]), ...I('tropieza', [1, 3, 6, 9])], { sp: 100, ps: 1.9 })],
     ['tejado: escudo contra un gris, Ramiro detrás', 30, t => { camCR('tejadoMedio'); fill('#99a'); const R = tejadoCR((put_, t, A) => { const [x, z] = A.copia;
         ramiroCR(put_, t, 'guardia', x + 90, z + 6, { flip: true }); const S = sk(put_, t, x, z, { anim: 'escudo', i: 2, mojado: .3, dir: -1 }); if (S.sitio && S.sitio.escudo) marca(put_, S.sitio.escudo);
-        skiGrisCR(put_, t, x - 120, z - 4, { f: { vista: 'tres4', anim: 'guardia', i: 0 } });
+        grisCR(put_, t, x - 120, z - 4, { anim: 'quieto' });
       }, t, { pct: 11 }); postFx(t, R.tono); }],
     ['manoCristal (u)', 30, tira(U('manoCristal', [0, .3, .5, .75, 1]))],
     ['la mano en el escáner (R.mano)', 30, t => { camCR('escaner'); fill('#99a'); const R = tejadoCR((put_, t, A) => {

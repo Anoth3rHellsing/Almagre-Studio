@@ -241,17 +241,6 @@ function vecinoCR(put_, t, id, x, z, o = {}) { ALMAGRE.vecTP(put_, t, id, { ...(
 function patitosCR(put_, t, x, z, o = {}) { const n = o.n ?? 3, dir = o.flip ? 1 : -1;
   for (let i = n - 1; i >= 0; i--) ALMAGRE.vecTP(put_, t, 'patitoKF', { chick: true, ...(o.anda ? ALMAGRE.andarTP(t + i * .1, .22) : {}), ...(o.pio ? { quack: Math.floor(t * 8) % 2 === 0 } : {}), ...(o.f || {}) }, x + dir * i * (o.paso ?? 26), z + i * .2, { ...o, y: (o.y ?? 0) + (o.bob ? Math.sin(t * 2.2 + i * 1.3) : 0), noMark: i > 0 }); }
 
-/* UN SKI GRIS (PROVISIONAL): el cuadro de SKI pasado por la fotocopiadora de «Dr. No Consta» (grisDN): gris de tóner, con rayas y el borde
-   comido; nace de un folio que cae (o.nace: t0), se deshace con el agua (o.moja: t0: la tinta chorrea y queda un folio mojado) o se queda
-   en blanco y se dobla en un folio (o.blanco: t0). Sirve tal cual para probar el plano y los tiempos. LO QUE FALTA ES DEL RIG DE SKI: los
-   agujeros donde iban las piezas de éter (hombros, mano, pie, pecho) y el andar a la pata coja; cuando el rig tenga ese cuadro, se le pasa
-   en o.f (las opciones del cuadro de ELENCO.ski4) y esto no cambia.
-   o.f ({ vista, anim, i… }: el cuadro; de serie, de pie con Ganga) · o.flip · o.k (SKI_K_CR) · o.y · o.a · o.nace, o.moja, o.blanco.
-   Devuelve { x, y, cabeza, mano, folio, estado: 'antes' | 'nace' | 'de pie' | 'moja' | 'blanco' | 'folio' }. */
-function skiGrisCR(put_, t, x, z, o = {}) { const E = ELENCO.ski4, k = o.k ?? SKI_K_CR, f = { vista: 'tres4', anim: 'reposo', i: 0, espada: 'ganga', ...(o.f || {}) }, c = elencoCanvas('ski4', f);
-  const bajo = (c.grid ? c.grid.length : c.height) - 1 - (E.suelo ?? 0);   /* las filas que el cuadro grande deja por debajo de los pies */
-  return ALMAGRE.grisDN(put_, t, 'ski4', f, x, z, { ...o, k, y: (o.y ?? 0) - bajo * E.cell * k }); }
-
 /* LA MEGAFONÍA DE SINERGIA no tiene cuerpo: esto solo apunta de dónde sale su voz (para que su pantalla LED vaya arriba o abajo). */
 function megafoniaCR(x, y, z) { ALMAGRE.posMark('megafonia', x, y, z, 0); }
 
