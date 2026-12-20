@@ -2,6 +2,9 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.35.17] — Tinta 3D (prototipo de motor 3D)
+- Lecciones del prototipo *Tinta 3D* y su demo *La montaña de tinta* (`Claude-Hollywood/tinta3d/`): personajes dentro del mundo 3D, estilo de tinta como pase final, niebla en dos capas y verificación sin navegador. El motor 3D aún no forma parte del skill.
+
 ## [1.35.16] — *Panorama para mordisquear* (ep. 37)
 - Añadido el episodio 37 (*Panorama para mordisquear*, Ramiro 20), su short (*Hay un topo*) y sus miniaturas en la tabla de la temporada y en las lecciones.
 - Nuevo personaje Tequila, bar de cine negro con lamas en dos pasadas y pared de recortes.
