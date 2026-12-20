@@ -77,7 +77,7 @@ claude plugin install sumi-e-canvas-film@claude-hollywood
 
 ### Update
 
-> **Already have the skill? Update it.** Version 1.34 brings a lighter `SKILL.md` (with `REGLAS.md` to get started and `LEGADO.md` holding everything from before), the *¿Truco o pato?* special in the season table, and fixes to Almagre's shared zones (the beach, the riverbank and the greenhouse reserve). From this version on, Claude will tell you when a newer one is out.
+> **Already have the skill? Update it.** Current version: **1.35.16** ([changelog](CHANGELOG.md)). Since 1.34, `SKILL.md` is lighter (with `REGLAS.md` to get started and `LEGADO.md` holding everything from before) and Claude will automatically let you know when a newer version is out.
 
 In Claude Code (then restart Claude Code):
 

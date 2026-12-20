@@ -21,7 +21,8 @@ Este repositorio es un estudio de películas animadas hechas solo con código: u
 ```bash
 python Claude-Hollywood/vapor-y-bit/build.py            # construye una película → dist/*.html (+ -artifact.html)
 python Claude-Hollywood/mapa-almagre/build.py           # el mapa de Almagre en el datapad de Ramiro → dist/mapa-almagre.html; node pruebas/capturas.js saca capturas
-python plugins/sumi-e-canvas-film/sync.py               # copia motor y guías al skill público, prueba la plantilla y rehace dist/sumi-e-canvas-film.zip
+python plugins/sumi-e-canvas-film/sync.py               # copia motor y guías al skill público, sincroniza la versión en SKILL.md y READMEs, prueba la plantilla y rehace dist/sumi-e-canvas-film.zip
+python plugins/sumi-e-canvas-film/sync.py --check       # comprueba sin modificar archivos que el skill público, las versiones y el zip están al día (usado en CI)
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py   # cada película de la carpeta → .mp4 (YouTube); la carpeta es local: copia ahí los HTML del archivo o de dist/
 python Claude-Hollywood/herramientas/convertir-a-mp4.pyw          # lo mismo con ventana (o doble clic en «Claude-Hollywood/Convertir a MP4»)
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py --vertical   # en vertical 9:16 (Reels, Shorts, TikTok) → *-vertical.mp4
@@ -32,6 +33,7 @@ Modo prueba de cualquier película: abrir con `?t=SEG`. Funciones disponibles: `
 
 ## Reglas de la casa
 - **Busca un nombre antes de declararlo.** Los módulos se concatenan, así que una función repetida pisa a otra sin aviso (ya pasó con `paintShelf`).
+- **Para episodios nuevos que encadenan módulos de la temporada:** usa el constructor compartido `Claude-Hollywood/herramientas/construir.py` (`construir(..., desde=...)`) en vez de duplicar `PRESTADOS` y `PARCHES`.
 - **Nunca uses `ctx.filter` en cada cuadro.** Desenfoca una vez en la carga (`sprBlur`).
 - **Todo es función del tiempo `t`.** Nada de estado que dependa de los Hz de la pantalla.
 - **Verifica antes de entregar:**
@@ -41,7 +43,7 @@ Modo prueba de cualquier película: abrir con `?t=SEG`. Funciones disponibles: `
   - volumen medido en LUFS.
 - **Al tocar el motor o las guías:**
   - ejecuta `sync.py`;
-  - sube `version` en `plugins/sumi-e-canvas-film/.claude-plugin/plugin.json` (`sync.py` la copia al §0 del `SKILL.md`, que es como el skill sabe qué versión es).
+  - sube `version` en `plugins/sumi-e-canvas-film/.claude-plugin/plugin.json` (`sync.py` la copia al §0 del `SKILL.md` y a `README.md` / `README.en.md`, y actualiza `CHANGELOG.md`).
 - **Propón actualizar la skill.** Si el usuario tiene el skill instalado (plugin de Claude Code o zip en claude.ai) y su versión es menor que la de `plugin.json` en `main`, propónle actualizarlo una vez, en una frase. Los comandos están en el §0 del `SKILL.md` y en «Actualizar» del README. Nunca actualices sin su permiso.
 - **Cada película nueva deja sus lecciones** en `Claude-Hollywood/LECCIONES.md`.
 - **Al terminar una película:** su HTML completo va a `peliculas/` de AlmagreStudios-peliculas (y las capturas que valga la pena guardar, a `capturas/<película>/`). Aquí queda solo el código.

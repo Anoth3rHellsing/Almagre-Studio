@@ -78,7 +78,7 @@ claude plugin install sumi-e-canvas-film@claude-hollywood
 
 ### Actualizar
 
-> **¿Ya tenías la skill? Actualízala.** La versión 1.34 trae un `SKILL.md` más ligero (con `REGLAS.md` para arrancar y `LEGADO.md` con todo lo anterior), el especial *¿Truco o pato?* en la tabla de la temporada y arreglos en las zonas compartidas de Almagre (La Playa, La Ribera y La Reserva). Desde esta versión, Claude te avisará cuando haya una nueva.
+> **¿Ya tenías la skill? Actualízala.** Versión actual: **1.35.16** ([ver cambios](CHANGELOG.md)). Desde la 1.34 el `SKILL.md` es más ligero (con `REGLAS.md` para arrancar y `LEGADO.md` con lo anterior) y Claude te avisará automáticamente cuando haya una versión nueva.
 
 En Claude Code (después, reinicia Claude Code):
 
