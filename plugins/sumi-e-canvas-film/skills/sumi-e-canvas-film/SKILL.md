@@ -35,9 +35,9 @@ Produce una película, corto, short o intro animada de 0:30 a 18 min, autónoma 
 Si el usuario ya tiene una carpeta con películas anteriores (por ejemplo `Claude-Hollywood/`), esa es la referencia: reutiliza su código y añade ahí lo nuevo al terminar.
 
 ## 0. Antes de empezar
-- **¿Está al día este skill?** Esta copia es la versión **1.35.16** (`sync.py` escribe aquí la de `plugin.json`). Si tienes acceso a la red, lee el campo `version` de la versión publicada: https://raw.githubusercontent.com/Anoth3rHellsing/Claude-Hollywood/main/plugins/sumi-e-canvas-film/.claude-plugin/plugin.json. Si esa URL no responde y hay `gh` con sesión iniciada, prueba `gh api repos/Anoth3rHellsing/Claude-Hollywood/contents/plugins/sumi-e-canvas-film/.claude-plugin/plugin.json --jq .content | base64 -d`. Si la publicada es mayor, **propón al usuario actualizar**: una sola vez por conversación, en una frase y antes de empezar. Si dice que no o no contesta, sigue con la versión que tiene. Sin red, o si la consulta falla, no lo menciones. Nunca actualices sin su permiso. Cómo se actualiza:
-  - **Claude Code:** `claude plugin marketplace update claude-hollywood` y después `claude plugin update sumi-e-canvas-film@claude-hollywood` (o desde `/plugin`). Luego hay que reiniciar Claude Code.
-  - **claude.ai o Claude Desktop:** descargar el zip nuevo (https://github.com/Anoth3rHellsing/Claude-Hollywood/raw/main/dist/sumi-e-canvas-film.zip) y subirlo en **Customize → Skills** en lugar del anterior.
+- **¿Está al día este skill?** Esta copia es la versión **1.35.16** (`sync.py` escribe aquí la de `plugin.json`). Si tienes acceso a la red, lee el campo `version` de la versión publicada: https://raw.githubusercontent.com/Anoth3rHellsing/Almagre-Studio/main/plugins/sumi-e-canvas-film/.claude-plugin/plugin.json. Si esa URL no responde y hay `gh` con sesión iniciada, prueba `gh api repos/Anoth3rHellsing/Almagre-Studio/contents/plugins/sumi-e-canvas-film/.claude-plugin/plugin.json --jq .content | base64 -d`. Si la publicada es mayor, **propón al usuario actualizar**: una sola vez por conversación, en una frase y antes de empezar. Si dice que no o no contesta, sigue con la versión que tiene. Sin red, o si la consulta falla, no lo menciones. Nunca actualices sin su permiso. Cómo se actualiza:
+  - **Claude Code:** `claude plugin marketplace update almagre-studio` y después `claude plugin update sumi-e-canvas-film@almagre-studio` (o desde `/plugin`). Luego hay que reiniciar Claude Code.
+  - **claude.ai o Claude Desktop:** descargar el zip nuevo (https://github.com/Anoth3rHellsing/Almagre-Studio/raw/main/dist/sumi-e-canvas-film.zip) y subirlo en **Customize → Skills** en lugar del anterior.
 - Si el pedido incluye diseños o personajes protegidos de una franquicia (escudos/logos oficiales, mascotas, personajes conocidos), no se dibujan: avisa en una frase y sustitúyelos por diseños originales. La historia, nombres y hechizos pueden ir en la narración.
 - Violencia sensible: implícita y estilizada (una mancha, un corte de pantalla, alguien que sale despedido), nunca gráfica.
 - Idioma de narración y diálogos: el de la conversación salvo que pidan otro.
@@ -278,9 +278,9 @@ El skill mejora con lo que aprende cada película (`references/LECCIONES.md`). Q
    - el guion, los personajes o las marcas propias del usuario, salvo que los ofrezca él;
    - contenido con derechos de terceros.
 3. **Enséñale el texto exacto** y pregunta: «¿Lo comparto así?». Sin un sí explícito a ese texto, no se envía nada. Si lo cambia, se envía su versión.
-4. **Envíalo como issue** en `Anoth3rHellsing/Claude-Hollywood` con la plantilla «Aportar una lección»: título «Lección: …» y etiqueta `leccion`.
+4. **Envíalo como issue** en `Anoth3rHellsing/Almagre-Studio` con la plantilla «Aportar una lección»: título «Lección: …» y etiqueta `leccion`.
    - Con acceso a GitHub (herramientas de GitHub o `gh`), créalo tú.
-   - Sin acceso, dale este enlace para que lo abra él: `https://github.com/Anoth3rHellsing/Claude-Hollywood/issues/new?template=leccion.yml`
+   - Sin acceso, dale este enlace para que lo abra él: `https://github.com/Anoth3rHellsing/Almagre-Studio/issues/new?template=leccion.yml`
 5. **Confirma** con el enlace del issue y sigue con el trabajo. No propongas más de un aporte por entrega.
 
 El mantenedor revisa los issues y pasa a `LECCIONES.md` lo que sirve para todos.

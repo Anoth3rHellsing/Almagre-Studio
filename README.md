@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/claude-hollywood.png" alt="Claude Hollywood: un balde de palomitas en pixel art con la tacita Aguada delante" width="820">
+  <img src="assets/claude-hollywood.png" alt="Almagre Studio: un balde de palomitas en pixel art con la tacita Aguada delante" width="820">
 </p>
 
 <h3 align="center">Películas animadas hechas solo con código: dibujo, música y voces.</h3>
@@ -19,7 +19,7 @@
 
 ---
 
-**Claude Hollywood** es un skill para Claude que convierte una idea en una película animada de 1 a 10 minutos.
+**Almagre Studio** es un skill para Claude que convierte una idea en una película animada de 1 a 10 minutos.
 
 - **Un solo archivo HTML.** Se abre en el navegador y no necesita servidor, librerías ni imágenes externas.
 - **Todo sale del código:**
@@ -34,7 +34,7 @@
 ## ▶ Míralo en acción: *Claude Hollywood 101*
 
 <p align="center">
-  <a href="https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Claude-Hollywood/blob/main/claude-hollywood-101.html">
+  <a href="https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Almagre-Studio/blob/main/claude-hollywood-101.html">
     <img src="assets/claude-hollywood-101.gif" alt="Fragmentos de Claude Hollywood 101: Aguada en el invernadero, el mundo congelado en su esqueleto, la acuarela que se forma, la piedra en cámara lenta y la tarjeta final" width="720">
   </a>
 </p>
@@ -46,28 +46,28 @@ En este corto de 3:26, **Aguada**, una tacita con boina, explica cómo funciona 
 3. Lanza una piedra en cámara lenta.
 4. Toca los cristales como si fueran notas.
 
-**[Ver Claude Hollywood 101](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Claude-Hollywood/blob/main/claude-hollywood-101.html)** (con sonido, en Chrome o Edge). También puedes descargar [`claude-hollywood-101.html`](claude-hollywood-101.html) y abrirlo.
+**[Ver Claude Hollywood 101](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Almagre-Studio/blob/main/claude-hollywood-101.html)** (con sonido, en Chrome o Edge). También puedes descargar [`claude-hollywood-101.html`](claude-hollywood-101.html) y abrirlo.
 
 ## Instalar
 
 ### En Claude Code
 
 ```text
-/plugin marketplace add Anoth3rHellsing/Claude-Hollywood
-/plugin install sumi-e-canvas-film@claude-hollywood
+/plugin marketplace add Anoth3rHellsing/Almagre-Studio
+/plugin install sumi-e-canvas-film@almagre-studio
 ```
 
 En una sola línea (Claude Code 2.1.275 o posterior):
 
 ```text
-/plugin install sumi-e-canvas-film --marketplace Anoth3rHellsing/Claude-Hollywood
+/plugin install sumi-e-canvas-film --marketplace Anoth3rHellsing/Almagre-Studio
 ```
 
 Desde la terminal:
 
 ```bash
-claude plugin marketplace add Anoth3rHellsing/Claude-Hollywood
-claude plugin install sumi-e-canvas-film@claude-hollywood
+claude plugin marketplace add Anoth3rHellsing/Almagre-Studio
+claude plugin install sumi-e-canvas-film@almagre-studio
 ```
 
 ### En claude.ai o Claude Desktop
@@ -83,8 +83,8 @@ claude plugin install sumi-e-canvas-film@claude-hollywood
 En Claude Code (después, reinicia Claude Code):
 
 ```bash
-claude plugin marketplace update claude-hollywood
-claude plugin update sumi-e-canvas-film@claude-hollywood
+claude plugin marketplace update almagre-studio
+claude plugin update sumi-e-canvas-film@almagre-studio
 ```
 
 En claude.ai o Claude Desktop: descarga de nuevo [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) y súbelo en **Customize → Skills** en lugar del anterior.
@@ -159,8 +159,8 @@ Al terminar entrega el `.html` y, si estás en claude.ai, lo publica como artifa
 | Película | Duración | Qué tiene |
 |---|---|---|
 | **[Entre el Vapor y el Bit · Crónica de dos Estrellas](https://claude.ai/artifact/X2gP4MZQSCj5p5PDUGTahL)** ([html](entre-el-vapor-y-el-bit.html)) | 7:58 | Un día entero de Teo Cazorla, un cazo de cobre que es chef en un restaurante de dos estrellas: del despertar con prisa a medianoche. Seis mapas 3D, siete personajes, diálogos de 8 bits. |
-| **[Claude Hollywood 101](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Claude-Hollywood/blob/main/claude-hollywood-101.html)** ([html](claude-hollywood-101.html)) | 3:26 | La clase de introducción: Aguada explica el skill dentro de un invernadero en otoño. |
-| **[Lo-Fi Codes](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Claude-Hollywood/blob/main/lo-fi-codes.html)** ([html](lo-fi-codes.html)) | 3:36 | Fondos animados con música lo-fi sintetizada: invernadero, ciudad, café, auto, mar. |
+| **[Claude Hollywood 101](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Almagre-Studio/blob/main/claude-hollywood-101.html)** ([html](claude-hollywood-101.html)) | 3:26 | La clase de introducción: Aguada explica el skill dentro de un invernadero en otoño. |
+| **[Lo-Fi Codes](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Almagre-Studio/blob/main/lo-fi-codes.html)** ([html](lo-fi-codes.html)) | 3:36 | Fondos animados con música lo-fi sintetizada: invernadero, ciudad, café, auto, mar. |
 | «Kurenai», «El Juramento Roto» (3 episodios y tráiler), «El Invernadero de Cristal y Ceniza», «Atlas de ciudades» | 3–10 min | Acuarela, papel recortado, siluetas y magia de tinta. Están en [`Claude-Hollywood/peliculas/`](Claude-Hollywood/peliculas/). |
 
 ## Cómo funciona por dentro
@@ -188,7 +188,7 @@ flowchart LR
 | Ruta | Qué es |
 |---|---|
 | [`plugins/sumi-e-canvas-film/`](plugins/sumi-e-canvas-film/) | **El skill publicable**: instrucciones, guías, herramientas de prueba y una plantilla que funciona (motor Escenarios + una escena de 20 s). |
-| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | El marketplace `claude-hollywood` para Claude Code. |
+| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | El marketplace `almagre-studio` para Claude Code. |
 | [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) | El skill listo para subir a claude.ai. |
 | [`Claude-Hollywood/`](Claude-Hollywood/) | El estudio completo:<br>• los motores (acuarela, rig 2.5D, fondos, Escenarios);<br>• el código de cada película;<br>• las marcas ficticias y el elenco pixel;<br>• los manuales (`ESCENARIOS.md`, `FONDOS.md`, `RIG.md`) y las lecciones. |
 | `*.html` | Tres películas de muestra, listas para abrir. **Todas las demás** (la temporada de Almagre, los especiales y las de antes) están archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas); los juegos, en [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua). |
@@ -206,7 +206,7 @@ Cada película deja lo que aprendió en [`LECCIONES.md`](Claude-Hollywood/LECCIO
 
 - **Si haces algo con el skill**, tu experiencia también puede sumar: un error y su arreglo, o una técnica que funcionó.
 - **El propio Claude te lo preguntará una sola vez.** Si aceptas, te enseñará cada lección antes de enviarla, siempre sin datos personales. Si dices que no, no vuelve a preguntar.
-- **También puedes aportar a mano** con la plantilla [«Aportar una lección»](https://github.com/Anoth3rHellsing/Claude-Hollywood/issues/new?template=leccion.yml).
+- **También puedes aportar a mano** con la plantilla [«Aportar una lección»](https://github.com/Anoth3rHellsing/Almagre-Studio/issues/new?template=leccion.yml).
 
 Totalmente opcional, y muy agradecido. 🍿
 
@@ -219,4 +219,4 @@ Totalmente opcional, y muy agradecido. 🍿
 - **Los forks y derivados** se publican con esta misma licencia.
 - **Lo que crees con la skill es tuyo:** tus películas, videos e intros puedes usarlos y venderlos, también comercialmente. Los personajes y mundos de este proyecto (Aguada, Teo…) no entran en ese permiso. Los detalles están en [`LICENSE`](LICENSE).
 
-Los personajes, las marcas y los mundos de las películas son originales de este proyecto, salvo *El Juramento Roto*: un fan film no oficial y sin fines de lucro, ambientado en el mundo de Harry Potter, que no está afiliado a J.K. Rowling, Warner Bros. ni sus licenciatarios. Claude Hollywood tampoco es contenido oficial de Anthropic.
+Los personajes, las marcas y los mundos de las películas son originales de este proyecto, salvo *El Juramento Roto*: un fan film no oficial y sin fines de lucro, ambientado en el mundo de Harry Potter, que no está afiliado a J.K. Rowling, Warner Bros. ni sus licenciatarios. Almagre Studio tampoco es contenido oficial de Anthropic.

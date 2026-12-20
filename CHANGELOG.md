@@ -1,4 +1,4 @@
-# Changelog · Claude Hollywood (`sumi-e-canvas-film`)
+# Changelog · Almagre Studio (`sumi-e-canvas-film`)
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 

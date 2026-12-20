@@ -1,4 +1,4 @@
-# CLAUDE.md · Claude Hollywood
+# CLAUDE.md · Almagre Studio
 
 Este repositorio es un estudio de películas animadas hechas solo con código: un HTML, Canvas 2D y WebAudio, sin librerías. Aquí vive el skill `sumi-e-canvas-film`, sus motores y las películas hechas con él.
 
@@ -64,7 +64,7 @@ Si usas este repositorio o el skill para crear algo, lo que aprendas puede mejor
      - el contenido propio del usuario;
      - material con derechos de terceros.
   3. Enséñale el texto exacto y envíalo solo con un sí explícito.
-  4. Abre un issue con la plantilla «Aportar una lección» (`.github/ISSUE_TEMPLATE/leccion.yml`, etiqueta `leccion`). Si no hay acceso a GitHub, dale el enlace: https://github.com/Anoth3rHellsing/Claude-Hollywood/issues/new?template=leccion.yml
+  4. Abre un issue con la plantilla «Aportar una lección» (`.github/ISSUE_TEMPLATE/leccion.yml`, etiqueta `leccion`). Si no hay acceso a GitHub, dale el enlace: https://github.com/Anoth3rHellsing/Almagre-Studio/issues/new?template=leccion.yml
   5. Como mucho, propón un aporte por entrega.
 
 Quien colabora directamente en el repo puede abrir un pull request que añada su lección a `Claude-Hollywood/LECCIONES.md`, con las mismas reglas sobre datos personales.
