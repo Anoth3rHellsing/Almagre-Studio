@@ -2,8 +2,8 @@
    SOLO LAS PUNTAS · LA CALLE LOS RIZOS (Cerro Navia, Santiago de Chile)
    Planta en cm (la cámara mira hacia +z, hacia las casas; detrás, al oriente, la cordillera):
      · la calzada de z 300 a 800 (y 0) y la vereda de z 820 a 1000; las fachadas de las casas, de un piso, en z 1000
-     · la PELUQUERÍA NACK entre x 480 y 920 (puerta en x 700, el número 000 sobre la puerta, el poste de barbero en x 790)
-     · el paradero de la micro en x −500 (z 850), el letrero LOS RIZOS en la esquina (x 1080, z 850), postes de la luz con cables
+     · la PELUQUERÍA NACK entre x 480 y 920 (puerta en x 700, el número NK_DIR.num sobre la puerta, el poste de barbero en x 790)
+     · el paradero de la micro en x −500 (z 850), el letrero de la calle en la esquina (x 1080, z 850), postes de la luz con cables
    drawCalleCN(t, o): o.luz ('dia' | 'tarde'), o.door (0…1), o.cerrado, o.farol (0…1), o.items(put), o.fx(t)
    ===================================================================== */
 const CALLE = { ZF: 1000, ZV: 820, SHOP: { x0: 480, x1: 920, door: 700, h: 300 }, PARADERO: -500, LETRERO: 1080, POSTES: [-1500, -260, 1300, 2500] };
@@ -36,7 +36,7 @@ function npMicro(t, x, z, o = {}) { const L = 1100, Hh = 300, y0 = -Hh - 30, s =
   box3({ x0: x - L / 2, x1: x + L / 2, y0: y0 + bob, y1: -30 + bob, z0: z - 120, z1: z + 120 }, { front: [246, 244, 240], top: [220, 218, 214] });
   const P = (dx, y) => PJ(x + dx, y + bob, z - 121), band = [P(-L / 2, -120), P(L / 2, -90)]; ctx.fillStyle = 'rgb(214,40,52)'; ctx.fillRect(band[0][0], band[0][1], band[1][0] - band[0][0], band[1][1] - band[0][1]);
   for (let k = 0; k < 8; k++) { const a = P(-L / 2 + 40 + k * 130, -290), b = P(-L / 2 + 150 + k * 130, -160); ctx.fillStyle = 'rgb(60,80,100)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(a[0] + 4 * s, a[1] + 4 * s, 6 * s, b[1] - a[1] - 8 * s); }
-  { const a = P(-L / 2 + 30, -320), b = P(-L / 2 + 330, -296); ctx.fillStyle = 'rgb(20,20,24)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(255,190,60)'; ctx.font = `700 ${16 * s}px "Space Mono", monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('LOS RIZOS', a[0] + 6 * s, (a[1] + b[1]) / 2); }
+  { const a = P(-L / 2 + 30, -320), b = P(-L / 2 + 330, -296); ctx.fillStyle = 'rgb(20,20,24)'; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.fillStyle = 'rgb(255,190,60)'; ctx.font = `700 ${16 * s}px "Space Mono", monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(NK_DIR.calle.toUpperCase(), a[0] + 6 * s, (a[1] + b[1]) / 2); }
   for (const dx of [-L / 2 + 170, L / 2 - 200]) { const c = PJ(x + dx, -30, z - 122), r = 46 * s, sp = mov * t * 14; ctx.fillStyle = 'rgb(26,24,28)'; ctx.beginPath(); ctx.arc(c[0], c[1], r, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgb(160,160,170)'; ctx.lineWidth = Math.max(1, 4 * s); ctx.beginPath(); ctx.arc(c[0], c[1], r * .45, sp, sp + 4); ctx.stroke(); } }
 function drawCalleCN(t, o = {}) {
   lightsBegin(); T0(); const luz = o.luz || 'dia', T = NPX.vista[luz], ZF = CALLE.ZF;
