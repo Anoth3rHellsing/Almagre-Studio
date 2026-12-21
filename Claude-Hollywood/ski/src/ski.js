@@ -386,17 +386,21 @@ const SKI_BOTAS = {
   plano: ['sSSs..', 'BBBBB.', 'BBBBBb', 'bbbbbb'],
   punta: ['sSs..', 'BBBb.', '.BBBb', '..BBb', '...bb'],
   aire: ['sSSs.', 'BBBBb', '.BBBb', '..bbb'],
-  atras: ['.sSs', 'BBBB', 'bbbb'] };
+  atras: ['..bBs', 'bBBBS', 'BBBBs'] };   /* tumbado boca abajo o de rodillas: la espinilla va hacia atrás, el empeine en el suelo, la puntera detrás y el talón arriba */
+/* la rodilla nunca dobla al revés: si queda detrás de la recta cadera → tobillo, pasa al otro lado (el muslo y la espinilla miden lo mismo) */
+function skiRodillaBien(h, k, a) { const dx = a[0] - h[0], dy = a[1] - h[1], L2 = dx * dx + dy * dy || 1, c = (k[0] - h[0]) * dy - (k[1] - h[1]) * dx; if (c / Math.sqrt(L2) > -1.6) return k;
+  return [Math.round(k[0] - 2 * c * dy / L2), Math.round(k[1] + 2 * c * dx / L2)]; }
 /* capítulo 4 · el pie izquierdo, de éter (parche 'pieI'): la bota entera negra y lisa, con su brillo morado; relieve (0…1): las letras del sello, en bultos */
 function skiBotaEter(rows, rel = 0) { const o = rows.map((r, j) => r.replace(/[Ss]/g, 'e').replace(/B/g, 'E').replace(/b/g, j === rows.length - 1 ? 'u' : 'E').split('')); let q = 0;
   o.forEach((r, j) => { q = 0; r.forEach((c, i) => { if (c !== 'E') return; q++; if (j === 1 && q === 2) r[i] = 'q'; else if (rel > 0 && j >= 1 && j < o.length - 1 && (i + j) % 2 === 0 && skiHash(i, j) < 0.35 + rel * 0.6) r[i] = rel >= 0.6 ? 'q' : 'e'; }); });
   return o.map(r => r.join('')); }
 /* pierna de lado: cadera → rodilla → tobillo; cerca = más clara (con rodillera de plata), lejos = más oscura */
 function skiPiernaLado(g, hip, knee, ank, pie = 'plano', cerca = true) {
+  if (pie !== 'atras') knee = skiRodillaBien(hip, knee, ank);
   skiMiembro(g, [hip, knee], cerca ? ['g', 'D', 'D', 'd'] : ['d', 'd', 'f', 'f']);
   skiMiembro(g, [knee, ank], cerca ? ['g', 'D', 'd'] : ['d', 'f', 'f']);
   const B = SKI_BOTAS[pie] || SKI_BOTAS.plano, eterI = !cerca && skiEstilo && skiEstilo.pieI;
-  skiPut(g, ank[0] - 1, ank[1], cerca ? B : eterI ? skiBotaEter(B, skiEstilo.relieve) : B.map(r => r.replace(/B/g, 'b').replace(/S/g, 's')));
+  skiPut(g, ank[0] - (pie === 'atras' ? 4 : 1), ank[1], cerca ? B : eterI ? skiBotaEter(B, skiEstilo.relieve) : B.map(r => r.replace(/B/g, 'b').replace(/S/g, 's')));
   skiPut(g, knee[0], knee[1] - 1, cerca ? ['sSs', 'SWS', 'sSs'] : ['sss', 'sSs', 'sss']);
   if (cerca && skiEstilo && skiEstilo.piernaD) ski6Pierna(g, Math.round(Math.min(hip[0], knee[0], ank[0])) - 4, Math.round(Math.min(hip[1], knee[1], ank[1])) - 2, Math.round(Math.max(hip[0], knee[0], ank[0])) + 6, Math.round(Math.max(hip[1], knee[1], ank[1])) + 4, skiEstilo.piernaU);   /* capítulo 7 */
 }
