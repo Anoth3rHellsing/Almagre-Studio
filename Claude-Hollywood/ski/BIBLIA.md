@@ -107,4 +107,4 @@ El capítulo 1 engaña. Empieza como una epopeya bélica nórdica (Hvítmark, la
 ## Por decidir
 - La variante del diseño de SKI (ver `diseno/hoja-variantes.png`).
 - Decidido: voces con bleeps; contador de éter al final de cada capítulo; Grímr quiere armarse un cuerpo con las partes de SKI.
-- Pendiente: cuándo se revela el almacén (¿final de la temporada 1 o de la 2?), y qué hace SKI cuando lo sepa.
+- Decidido: el secreto de Grímr se revela en la temporada 2. Cómo, y qué hace SKI, está en `BIBLIA-T2.md` (destripa la temporada entera).
