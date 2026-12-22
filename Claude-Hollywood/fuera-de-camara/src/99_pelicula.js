@@ -10,12 +10,16 @@ function drawSeqFC(t) { let i = 0; while (i < SEQ_FC.length - 1 && t >= SEQ_FC[i
 /* ?solo=plaza,cocina: carga solo esos decorados (para probar rápido) */
 const SOLO_FC = new URLSearchParams(location.search).get('solo'), soloFC = (n, f) => () => { if (!SOLO_FC || SOLO_FC.split(',').includes(n)) f(); };
 DLG.sort((a, b) => a.t - b.t);
+/* equipos sin tarjeta gráfica: si al reproducir (nunca en capturas ni al exportar) la mitad de los últimos 90 cuadros tarda más de 42 ms, baja un escalón de calidad */
+const RITMO_FC = { u: 0, L: [] };
+function ritmoFC() { if (!PLAY || TEST || LIGERO_FC >= 2) { RITMO_FC.u = 0; return; } const n = performance.now(), d = n - RITMO_FC.u; if (RITMO_FC.u && d < 500) RITMO_FC.L.push(d); RITMO_FC.u = n; if (RITMO_FC.L.length < 90) return; const m = RITMO_FC.L.sort((a, b) => a - b)[45]; RITMO_FC.L = []; if (m > 42) LIGERO_FC++; }
+const resizeFC = resize, marcoFC = cv.getBoundingClientRect.bind(cv); resize = function () { if (LIGERO_FC < 2) return resizeFC(); cv.getBoundingClientRect = () => { const r = marcoFC(), k = Math.min(.67, 1280 / (r.width * Math.min(2, window.devicePixelRatio || 1))); return { width: r.width * k, height: r.height * k }; }; try { return resizeFC(); } finally { delete cv.getBoundingClientRect; } };
 const FILM = {
   DUR: FCULT.END, CHAPTERS: ESCENAS_FC.map(([q, , n]) => [Q_FC[q].A, n]),
   fonts: ['20px "Bebas Neue"', '20px "Limelight"', '20px "Space Mono"', '600 20px "Caveat"', '20px "Pacifico"', '700 20px "Playfair Display"', 'italic 20px "Playfair Display"', '700 20px "Josefin Sans"'],
   load: [['Afinando los bocadillos…', () => { const B = bocPrep(DLG); for (let i = 0; i < DLG.length - 1; i++) DLG[i].end = Math.min(DLG[i].end, DLG[i + 1].t - .02); FILM.bleeps = B.concat(...LABELS.map(labelBleeps)); }], ['Encendiendo el cine…', soloFC('cine', cargaCineFC)], ['Nevando en la plaza…', soloFC('plaza', cargaPlazaFC)], ['Encendiendo el horno…', soloFC('cocina', cargaCocinaFC)], ['Poniendo la mesa…', soloFC('comedor', cargaComedorFC)], ['Helando el estanque…', soloFC('estanque', cargaEstanqueFC)], ['Barriendo la calle…', soloFC('calle', cargaCalleFC)], ['Colgando la sábana…', soloFC('casita', cargaCasitaFC)], ...LOAD_FC],
   events: () => { const E = typeof eventosFC === 'function' ? eventosFC() : []; for (const b of FILM.bleeps) if (!b.mute) E.push([b.t, a => bleep(a, b)]); return E; },
   audioInit: () => { AU.vol = 3.8; if (typeof audioInitFC === 'function') audioInitFC(); }, beds: (t, n) => { if (typeof bedsFC === 'function') bedsFC(t, n); }, fade: t => 1 - sm((t - (FCULT.END - 1.6)) / 1.6),
-  draw(t) { POS = {}; T_FC = t; if (window.__prueba) { window.__prueba(t); return; } BOC_FC = 't'; OFF_FC = {}; drawSeqFC(t); quietoFC(); bocDraw(DLG, t, { anchor: () => BOC_FC === 'b' ? 0 : H }); etiqFueraFC(DLG, t); for (const L of LABELS) labelDraw(L, t); },
+  draw(t) { ritmoFC(); POS = {}; T_FC = t; if (window.__prueba) { window.__prueba(t); return; } BOC_FC = 't'; OFF_FC = {}; drawSeqFC(t); quietoFC(); bocDraw(DLG, t, { anchor: () => BOC_FC === 'b' ? 0 : H }); etiqFueraFC(DLG, t); for (const L of LABELS) labelDraw(L, t); },
 };
 bootFilm();

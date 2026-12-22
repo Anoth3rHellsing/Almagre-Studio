@@ -174,7 +174,7 @@ function supFC(s, c) {
 /* suelo o techo: una fila de textura por cada una o dos filas de pantalla (perspectiva exacta) */
 function sueloFC(s, c, SX, SY) {
   const y = s.en, dy = y - CAM.y; if (Math.abs(dy) < .3) return; const zn = Math.max(s.B[0], CAM.z + 12), zf = s.B[1]; if (zn >= zf) return; const F = FOC * CAM.zoom * U, Yf = dy * F / (zf - CAM.z) + CAM.ty * U + SY, Yn = dy * F / (zn - CAM.z) + CAM.ty * U + SY;
-  const Y0 = Math.max(0, Math.floor(Math.min(Yf, Yn))), Y1 = Math.min(H, Math.ceil(Math.max(Yf, Yn))), paso = H > 800 ? 2 : 1, x0 = s.A[0], w = s.w, D = s.h, Oy = CAM.ty * U + SY, Ox = CAM.tx * U + SX;
+  const Y0 = Math.max(0, Math.floor(Math.min(Yf, Yn))), Y1 = Math.min(H, Math.ceil(Math.max(Yf, Yn))), paso = H > 800 || LIGERO_FC ? 2 : 1, x0 = s.A[0], w = s.w, D = s.h, Oy = CAM.ty * U + SY, Ox = CAM.tx * U + SX;
   for (let Y = Y0; Y < Y1; Y += paso) { const q = Y + paso / 2 - Oy; if (Math.abs(q) < .01) continue; let z = CAM.z + dy * F / q; if (z < zn) z = zn; if (z > zf) z = zf; const k = F / (z - CAM.z), xa = (x0 - CAM.x) * k + Ox, ww = w * k; if (xa > W || xa + ww < 0) continue; const m = mipFC(c, ww / c.w1), v = clamp((zf - z) / D, 0, .9999), sy = Math.floor(v * m.height), u0 = clamp(-xa / ww), u1 = clamp((W - xa) / ww), sx = Math.floor(u0 * m.width), ex = Math.min(m.width, Math.ceil(u1 * m.width) + 1); if (ex <= sx) continue;
     ctx.drawImage(m, sx, sy, ex - sx, 1, xa + sx / m.width * ww, Y, (ex - sx) / m.width * ww, paso + .5); }
 }

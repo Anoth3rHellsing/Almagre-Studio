@@ -2,6 +2,12 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.35.23] — *Fuera de cámara* (especial de Navidad)
+- Añadido el especial de Navidad de Ramiro Lagos (*Fuera de cámara*, 22:48): decorados con luz horneada, personajes iluminados por píxel y modo ligero para equipos sin tarjeta gráfica.
+- Nuevo módulo del motor: bocadillos con carácter (`escenarios/src/17_bocadillos.js`).
+- El reparto de SKI (`ski/src/`, `ski/cruce/src/`), sin sus capítulos: lo usa el especial.
+- Los números 1.35.17–1.35.22 son de la rama de *Alta voz* y SKI, que todavía no está en `main`.
+
 ## [1.35.16] — *Panorama para mordisquear* (ep. 37)
 - Añadido el episodio 37 (*Panorama para mordisquear*, Ramiro 20), su short (*Hay un topo*) y sus miniaturas en la tabla de la temporada y en las lecciones.
 - Nuevo personaje Tequila, bar de cine negro con lamas en dos pasadas y pared de recortes.
