@@ -17,7 +17,7 @@
    Continuidad (TES_SKK_SK): al acabar, SKI tiene la Llave a rastras (anilla en la mano izquierda), Brusca y Pliego con él, la bolsa vacía
    (botonesSK = 0), el antebrazo derecho de éter entero; el Ratón, abajo a la derecha del montón, ordenando botones por colores.
    ===================================================================== */
-const TES_SK = { HUECO: 320, N: .45, V: 190, X0: 1000, ZS: 500, ZB: 530, ZP: 565, ZR: 640, CEPO: [0, 560, 1200], RATON: [0, 560, 1290], RFIN: [560, 620] };
+const TES_SK = { HUECO: 320, N: .3, V: 290, X0: 1000, ZS: 500, ZB: 530, ZP: 565, ZR: 640, CEPO: [0, 560, 1200], RATON: [0, 560, 1290], RFIN: [560, 620] };
 const TES_SKK_SK = { final: { ski: [-320, 440], brusca: [-610, 430], pliego: [-130, 465], llave: 'suelo', raton: [560, 620] } };
 const tesTSK = (t, a, b) => clamp((t - a) / Math.max(1e-3, b - a));
 const tesEnSK = (t, a, b) => t >= a && t < b;
@@ -58,10 +58,11 @@ function tesLlaveSueloSK(put_, t, x, z, o = {}) { if (typeof jugLlaveGrandeSK ==
 function tesRatonSK(put_, t, x, z, o) { if (typeof jugRatonSK !== 'function') return {}; return jugRatonSK(put_, t, x, z, { noche: TES_SK.N, ...o }) || {}; }
 function tesRatonVacioSK(t, x, z, o) { if (typeof jugRatonSK !== 'function') return {}; return jugRatonSK(tesNadaSK, t, x, z, o) || {}; }
 /* SKI con lo de siempre (skiEstadoSK) y la luz del sitio; la cara de la línea que dice */
+const z6SK = s => s.z - CAM.z;
 function tesSkiSK(put_, t, D, s) { if (!s) return null; const q = { ...s }; delete q.x; delete q.z; const ex = tesLineaSK('ski', t), w = { ...skiEstadoSK(t), ...(D.opcSK ? D.opcSK(s.x, s.z) : {}), ...q };
   if (w.bolsa === undefined && typeof botonesSK === 'function' && botonesSK(t) > 0) w.bolsa = botonesSK(t);   /* la bolsa de los 12 botones (la trae de SKROD; la vacía en SKTES.echa) */
-  if (w.expr === undefined && ex && ex.face && ex.face.expr) w.expr = ex.face.expr; if (!w.expr) delete w.expr; if (q.y !== undefined) w.y = q.y; return skiSK(put_, t, s.x, s.z, w); }
-function tesMonSK(put_, t, D, id, s) { if (!s || typeof monstruoSK !== 'function') return null; const q = { ...s }; delete q.x; delete q.z; const w = { ...(D.opcSK ? D.opcSK(s.x, s.z) : {}), ...q }; if (q.y !== undefined) w.y = q.y;
+  if (w.expr === undefined && ex && ex.face && ex.face.expr) w.expr = ex.face.expr; if (!w.expr) delete w.expr; if (q.y !== undefined) w.y = q.y; w.luz = 1; w.borde = { col: [255, 214, 150], a: .55, lado: 'arriba' }; if (s.halo !== false && z6SK(s) > 60) relHaloSK(put_, s.x, (w.y || 0) + 78, s.z + 5, .6); return skiSK(put_, t, s.x, s.z, w); }
+function tesMonSK(put_, t, D, id, s) { if (!s || typeof monstruoSK !== 'function') return null; const q = { ...s }; delete q.x; delete q.z; const w = { ...(D.opcSK ? D.opcSK(s.x, s.z) : {}), ...q }; if (q.y !== undefined) w.y = q.y; w.luz = Math.max(w.luz ?? 1, .94);
   return monstruoSK(put_, t, id, s.x, s.z, w) || { cabeza: [s.x, 80, s.z] }; }
 /* la y en pantalla de un punto del mundo (para POS) */
 const tesPantSK = p => p ? toPx(PJ(p[0], -p[1], p[2]))[1] : H * .3;
@@ -146,6 +147,7 @@ function tesBotonesEchaSK(t, ini) { const S = SKTES, L = [], CI = [0, 8, 3, 2, 1
     L.push({ x, y, z, ci: CI[c], u, ord, giro: a * 9 + i }); }
   return L; }
 /* EL TESORO pintado con su reparto (st) y la cámara (cam); extra(put_, t, D, R) se pinta además */
+let TES_N_SK = '';   /* el plano (para la luz) */
 function tesTesoroSK(t, cam, st, extra) { camSet(cam); const S = SKTES, Q = TES_SK, R = {};
   const resp = st.respira ? tabRespiraSK(t) : false;
   tabTesoroSK(put, t, { dia: 0, respira: resp === false ? false : resp, ordenado: st.ordenado, items: (put_, tt, D) => { R.D = D;
@@ -153,6 +155,8 @@ function tesTesoroSK(t, cam, st, extra) { camSet(cam); const S = SKTES, Q = TES_
     if (typeof jugCepoSK === 'function') R.cepo = jugCepoSK(put_, tt, Q.CEPO[0], Q.CEPO[2], { y: Q.CEPO[1], dir: -1, u: st.cepo.u, llave: st.cepo.llave, noche: Q.N });
     /* el Ratón */
     const r = st.raton; if (r) R.raton = tesRatonSK(put_, tt, r.x, r.z, { anim: r.anim, u: r.u, t0: r.t0, y: r.y ?? (D.altoSK ? D.altoSK(r.x, r.z) : 0), dir: r.dir, respira: resp === false ? undefined : resp, zs: r.zs });
+    /* detrás de SKI, el montón se apaga un poco: que se le vea */
+    { const k = { acaba: .3, miraSki: .42, lotuyo: .46, ahorano: .52, frio: .46, nofrio: .5, polvo: .5, puntillas: .3, poreso: .3, desenvaina: .4, engancha: .22, tira: .22, bolsa: .5, molestias: .46, cuenta: .2, echa: .2 }[TES_N_SK]; if (k && st.ski) put_(st.ski.z + 8, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(14,12,52,${k})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }); }
     /* los tres */
     R.ski = tesSkiSK(put_, tt, D, st.ski); R.brusca = tesMonSK(put_, tt, D, 'brusca', st.brusca); R.pliego = tesMonSK(put_, tt, D, 'pliego', st.pliego);
     /* la Llave cuando ya no está en la paleta: enganchada por la anilla (se levanta de canto y pivota sobre la punta), colgando de Ganga; o en el suelo, al final */
@@ -183,7 +187,7 @@ function tesXpSK(t) { const S = SKTES, V = TES_SK.V, ta = S.atras - .8, D = 1.3,
   return b + (tau <= D ? V * tau - (V - v1) * tau * tau / (2 * D) : V * D - (V - v1) * D / 2 + v1 * (tau - D)); }
 /* el Ratón (x del centro del lomo; el hocico va a +514 galopando): detrás de SKI a una distancia que se acorta; desde atras, frena hasta tener la boca
    encima de Pliego (abreBoca: la boca a +474) */
-const tesGapSK = t => lerp(820, 560, sm(tesTSK(t, SKTES.persecucion, SKTES.atras))) + 40 * Math.sin(t * 2.3);
+const tesGapSK = t => lerp(660, 430, sm(tesTSK(t, SKTES.persecucion, SKTES.atras))) + 40 * Math.sin(t * 2.3);
 function tesXrSK(t) { const S = SKTES, V = TES_SK.V, g = tesGapSK(t), xa = tesXsSK(S.atras) - tesGapSK(S.atras) - 514;
   if (t <= S.atras) return tesXsSK(t) - g - 514;
   const xf = tesXpSK(S.boca) - 474 + 10, T = S.boca - .25 - S.atras, u = clamp((t - S.atras) / T), d = xf - xa, v0 = V * T;
@@ -191,9 +195,18 @@ function tesXrSK(t) { const S = SKTES, V = TES_SK.V, g = tesGapSK(t), xa = tesXs
 const tesXsfSK = () => tesXrSK(SKTES.boca) + 458;            /* donde SKI mete el brazo (frente al Ratón, mirando a −x) */
 function tesVueltaSK() { const S = SKTES, xf = tesXsfSK(), tl = S.vuelve + .45, vR = tesPasoSK('ski', 'correr', 1), V = TES_SK.V;   /* cuándo se da la vuelta: donde su ida y su vuelta se cruzan */
   return { tv: (xf + vR * tl - TES_SK.X0 + V * S.persecucion) / (V + vR), tl, xf, vR }; }
+/* el salto: SKI pasa por encima de un botón de canto; [despega, cae]. El botón está en tesBotonSaltoSK (x, z), y se tumba cuando le pega la Llave */
+const tesSaltoSK = () => [SKTES.persecucion + 5.35, SKTES.persecucion + 6.05];
+function tesBotonSaltoSK(put_, t) { const [j0, j1] = tesSaltoSK(), m = (j0 + j1) / 2, x = tesXsSK(m) + 6, z = 506, u = tesTSK(t, m + .28, m + .5); if (t > j1 + 1.6) return;
+  if (u < 1) tabBotonSK(put_, x + 40 * u, 0, z, { ci: 1, k: 1.9, giro: u * 1.2 }); else put_(z, () => tabBotonDibSK(x + 44, 2, z, { ci: 1, tumbado: true, k: 2.4 })); }
+/* las chispas de la Llave contra las tablas */
+function tesChispasSK(put_, t, R) { if (!R.ski || !R.ski.llave || !R.ski.pies) return; const x = R.ski.pies[0] - 118, z = TES_SK.ZS - 3; put_(z, () => { const s = PS(z); if (z - CAM.z < 40) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 16; i++) { const f = ((t * 4.2 + i * .381) % 1), h = q => hsh(i + Math.floor(t * 4.2 + i * .381) * 7, q), p = PJ(x - f * (60 + 90 * h(1)), -(6 + (50 + 60 * h(2)) * f * (1 - f) * 2.4), z), r = (3.4 - 2.4 * f) * s; ctx.fillStyle = `rgba(255,${200 - 90 * f | 0},${110 - 80 * f | 0},${1 - f})`; ctx.fillRect(p[0] - r * 1.6, p[1] - r / 2, r * 3.2, r); } ctx.restore(); }); }
 function tesEstPerSK(t) { const S = SKTES, Q = TES_SK, st = {}, VU = tesVueltaSK();
   /* SKI */ const s = { z: Q.ZS, dir: 1, anim: 'correLlave', lento: tesPasoSK('ski', 'correLlave', 1) / Q.V };
-  if (t < VU.tv) s.x = tesXsSK(t);
+  if (t < VU.tv) { s.x = tesXsSK(t); const [j0, j1] = tesSaltoSK();
+    if (t >= j0 && t < j1) { const u = (t - j0) / (j1 - j0); s.anim = 'salta'; s.u = u; delete s.lento; s.y = 105 * Math.max(0, Math.sin(clamp((u - .12) / .74) * PI)); }
+    else if (tesEnSK(t, j1 + .35, S.atras - .1)) s.anim = 'huyeMira';
+    if (t > VU.tv - .42) { s.anim = 'derrapa'; s.u = tesTSK(t, VU.tv - .42, VU.tv); delete s.lento; delete s.y; } }
   else if (t < VU.tl) { s.x = VU.xf + VU.vR * (VU.tl - t); s.dir = -1; s.anim = 'correr'; s.z = lerp(Q.ZS, Q.ZR, sm(tesTSK(t, VU.tv, VU.tl))); delete s.lento; s.sinLlave = true; }
   else { s.x = VU.xf; s.z = Q.ZR; s.dir = -1; s.sinLlave = true; s.anim = 'meteBrazo'; s.u = 8 / 11 * sm(tesTSK(t, VU.tl, S.crac)); delete s.lento;
     if (t >= S.mastica) { s.u = lerp(8 / 11, 1, tesTSK(t, S.mastica, S.mastica + .35)); s.x = VU.xf + 70 * sm(tesTSK(t, S.mastica + .2, S.mastica + .7)); }
@@ -239,21 +252,21 @@ function tesDentroSK(t, cam, st, o = {}, extra) { camSet(cam); const S = SKTES, 
     if (st.ski && st.ski.sinLlave) { /* la Llave se queda donde la soltó, tumbada */ const VU = tesVueltaSK(); tesLlaveSueloSK(put_, tt, tesXsSK(VU.tv) - 90, Q.ZS + 6, { noche: Q.N }); }
     if (st.brusca && st.brusca.x < 1e8) R.brusca = tesMonSK(put_, tt, D, 'brusca', st.brusca);
     if (st.pliego) R.pliego = tesMonSK(put_, tt, D, 'pliego', st.pliego);
-    if (o.botones !== false) tesBotonesPliegoSK(put_, tt);
+    if (o.botones !== false) { tesBotonesPliegoSK(put_, tt); tesBotonSaltoSK(put_, tt); if (st.ski && !st.ski.y && !st.ski.sinLlave) tesChispasSK(put_, tt, R); }
     if (extra) extra(put_, tt, D, R); } });
   return R; }
 /* LA NAVE: el mismo hueco hacia el fondo; huyen hacia la cámara (−z) y el Ratón de frente, de pared a pared */
 function tesNaveSK(t, P) { const S = SKTES, Q = TES_SK, V = Q.V, t0 = P.a, zs = 900 - V * (t - t0), R = {};
-  const c = tabCamSK([0, 900, 1.7, -170, 70, 380, -150]); c.z += zs - 900; camSet(c);
-  tabDentroSK(put, t, { vista: 'nave', dia: 0, fondo: [70, 60, 90], items: (put_, tt, D) => {
-    const gap = lerp(560, 430, tesTSK(t, t0, P.b)) + 30 * Math.sin(t * 3);
+  const c = tabCamSK([10, 900, lerp(2.5, 3.0, sm(P.u)), -120, 96, 420, -92]); c.z += zs - 900; camSet(c);
+  tabDentroSK(put, t, { vista: 'nave', dia: 0, luz: 1.35, fondo: [112, 104, 168], items: (put_, tt, D) => {
+    const gap = lerp(470, 330, tesTSK(t, t0, P.b)) + 30 * Math.sin(t * 3);
     R.raton = tesRatonSK(put_, tt, 0, zs + gap, { anim: 'persigue', vista: 'frente', bigotes: Q.ZR * 0 + 280, boca: 1 + Math.round(Math.sin(t * 5) * .5 + .5) });
     const sk = { x: 0, z: zs, dir: -1, anim: 'correLlave', lento: tesPasoSK('ski', 'correLlave', 1) / V }; R.ski = tesSkiSK(put_, tt, D, sk); const L = R.ski && R.ski.llave; if (L) R.llave = tesLlaveSK(put_, tt, L.anilla, L.dir, { zs: L.zs, noche: Q.N });
-    R.brusca = tesMonSK(put_, tt, D, 'brusca', { x: 95, z: zs - 110, dir: -1, anim: 'embiste', lento: tesPasoSK('brusca', 'embiste', 1) / V });
-    R.pliego = tesMonSK(put_, tt, D, 'pliego', { x: -120, z: zs + 330, dir: 1, anim: 'sueltaBotones', botones: .7, lento: tesPasoSK('pliego', 'sueltaBotones', 1) / V });
+    R.brusca = tesMonSK(put_, tt, D, 'brusca', { x: 165, z: zs - 40, dir: -1, anim: 'embiste', lento: tesPasoSK('brusca', 'embiste', 1) / V });
+    R.pliego = tesMonSK(put_, tt, D, 'pliego', { x: -150, z: zs + 120, dir: 1, anim: 'sueltaBotones', botones: .7, lento: tesPasoSK('pliego', 'sueltaBotones', 1) / V });
     /* los botones de Pliego, por el suelo del hueco */
-    for (let i = 0; i < 30; i++) { const tb = t0 + i * .1; if (tb > t) break; const a = t - tb, h = q => hsh(i + 9.2, q + 5), zb = 900 - V * (tb - t0) + 330 + 20, u = clamp(a / .28), al = a < .28 ? 60 * (1 - u * u) : 0;
-      if (zb - CAM.z < 40) continue; put_(zb - .2, () => tabBotonDibSK(-120 + (h(1) - .5) * 90, al, zb + u * 20, { ci: Math.floor(h(3) * 11), tumbado: a > .4, giro: a * 12 + i, k: .95 })); } } });
+    for (let i = 0; i < 30; i++) { const tb = t0 + i * .1; if (tb > t) break; const a = t - tb, h = q => hsh(i + 9.2, q + 5), zb = 900 - V * (tb - t0) + 120 + 20, u = clamp(a / .28), al = a < .28 ? 60 * (1 - u * u) : 0;
+      if (zb - CAM.z < 40) continue; put_(zb - .2, () => tabBotonDibSK(-150 + (h(1) - .5) * 90, al, zb + u * 20, { ci: Math.floor(h(3) * 11), tumbado: a > .4, giro: a * 12 + i, k: .95 })); } } });
   return R; }
 
 /* =====================================================================
@@ -265,11 +278,11 @@ function tesPlanosSK() { const S = SKTES; return TES_K_SK || (TES_K_SK = [
   [S.brazo, 'miraSki', 1.03], [S.brazo + .9, 'brazo', 1.08], [S.lotuyo, 'lotuyo', 1.04], [S.ahorano, 'ahorano', 1.03], [S.frio, 'frio', 1.02], [S.nofrio, 'nofrio', 1.03], [S.polvo, 'polvo', 1.05],
   [S.puntillas, 'puntillas', 1.02], [S.sentado, 'sentado', 1.03], [S.quehaces, 'quehaces', 1.04], [S.vocacional, 'vocacional', 1.05], [S.cepo, 'cepo', 1], [S.poreso, 'poreso', 1.04],
   [S.desenvaina, 'desenvaina', 1.04], [S.engancha, 'engancha', 1.02], [S.tira, 'tira', 1.03], [S.clac, 'clac', 1], [S.clac + .7, 'eco', 1], [S.ojo, 'ojo', 1.06],
-  [S.persecucion, 'corre1', 1], [S.persecucion + 2.55, 'huyen', 1], [S.persecucion + 4.75, 'corre2', 1], [S.atras, 'atras', 1], [S.boca, 'boca', 1.04], [S.vuelve, 'vuelve', 1],
+  [S.persecucion, 'corre1', 1], [S.persecucion + 1.7, 'pies', 1], [S.persecucion + 2.55, 'huyen', 1], [S.persecucion + 4.75, 'corre2', 1], [S.persecucion + 6.35, 'miraAtras', 1.06], [S.atras - .55, 'atras', 1], [tesVueltaSK().tv - .62, 'frena', 1], [tesVueltaSK().tv + .42, 'atras', 1], [S.boca, 'boca', 1.04], [S.vuelve, 'vuelve', 1],
   [S.crac, 'crac', 1], [S.eter, 'eter', 1.05], [S.mastica, 'mastica', 1], [S.quieto, 'quieto', 1.05], [S.pfff, 'pfff', 1], [S.retrocede, 'retrocede', 1.02], [S.gusto, 'gusto', 1.03],
   [S.comer, 'comer', 1.04], [S.asiente, 'asiente', 1.03], [S.cuenta, 'cuenta', 1.02], [S.bolsa, 'bolsa', 1.03], [S.echa, 'echa', 1], [S.molestias, 'molestias', 1.03], [S.ordena, 'ordena', 1.03]]); }
 /* dónde va cada plano: 'tes' (el tesoro), 'den' (el hueco de lado), 'nave' */
-const TES_SITIO_SK = { llegan: 'den', catedral: 'den', eco: 'den', corre1: 'den', corre2: 'den', atras: 'den', boca: 'den', vuelve: 'den', crac: 'den', eter: 'den', mastica: 'den', quieto: 'den', pfff: 'den', retrocede: 'den', gusto: 'den', comer: 'den', asiente: 'den', huyen: 'nave' };
+const TES_SITIO_SK = { llegan: 'den', catedral: 'den', eco: 'den', corre1: 'den', pies: 'den', miraAtras: 'den', corre2: 'den', atras: 'den', frena: 'den', boca: 'den', vuelve: 'den', crac: 'den', eter: 'den', mastica: 'den', quieto: 'den', pfff: 'den', retrocede: 'den', gusto: 'den', comer: 'den', asiente: 'den', huyen: 'nave' };
 /* la cámara de cada plano en el tesoro (encuadres [x, z, ps, yc, sy, cz, cy] como los de TAB_ENC_SK.tesoro) */
 const tesSigueSK = (st, who, ps, dy = 105, d = 330, sy = 20) => { const s = st[who], y = s.y ?? tabTesoroAltoSK(s.x, s.z); return [s.x, s.z, ps, -(y + dy), sy, s.z - d, -(y + dy)]; };
 const TES_CAM_TES_SK = {
@@ -293,7 +306,7 @@ const TES_CAM_TES_SK = {
   desenvaina: [-235, 1150, 3.2, -650, 30, 680, -660],
   engancha: [-300, 1170, 1.35, -600, 40, 200, -660],
   tira: [-200, 1180, 2.1, -625, 40, 480, -650],
-  clac: [-120, 1200, 1.3, -600, 40, 200, -720],
+  clac: [-110, 1200, 2.9, -625, 60, 560, -668],
   ojo: null, cuenta: [-60, 600, .82, -170, 90, -500, -330], bolsa: [-300, 440, 3.2, -95, 40, 120, -100], echa: [20, 560, 1.0, -140, 80, -330, -260],
   molestias: [-330, 450, 2.4, -110, 70, 0, -120], ordena: [-200, 630, 1.2, -30, 40, -220, -500] };
 /* la cámara de cada plano en el hueco (lado) */
@@ -301,12 +314,15 @@ const TES_CAM_DEN_SK = {
   llegan: (t, P) => tabCamSK([420, 700, 1.5, -150, 40, 0, -110], [470, 680, 1.5, -190, 60, 0, -150], sm(P.u)),
   catedral: (t, P) => tabCamSK([420, 590, .9, -650, -160, 0, -40], [420, 590, .9, -950, -200, 0, -40], sm(P.u)),
   eco: (t, P) => tabCamSK([-200, 700, .8, -700, -140, 0, -40], [-200, 700, .8, -1250, -220, 0, -40], sm(P.u)),
-  corre1: t => ({ ...tabCamSK([0, 520, 1.35, -150, 60, -150, -110]), x: tesXsSK(t) - 280 }),
-  corre2: t => ({ ...tabCamSK([0, 520, 1.25, -170, 70, -200, -120]), x: tesXsSK(t) - 240 }),
-  atras: t => ({ ...tabCamSK([0, 560, 1.25, -170, 70, -200, -120]), x: lerp(tesXsSK(SKTES.atras) - 240, tesXpSK(SKTES.boca) - 60, sm(tesTSK(t, SKTES.atras, SKTES.boca))) }),
-  boca: () => tabCamSK([tesXpSK(SKTES.boca) - 60, 600, 1.55, -170, 60, 60, -70]),
-  vuelve: () => tabCamSK([tesXsfSK() + 40, 620, 1.55, -150, 80, -60, -110]),
-  crac: () => tabCamSK([tesXsfSK() - 40, 640, 3.2, -90, 30, 300, -95]),
+  corre1: t => ({ ...tabCamSK([0, 520, lerp(2.3, 1.75, sm(tesTSK(t, SKTES.persecucion, SKTES.persecucion + 1.5))), -100, 130, -80, -70]), x: tesXsSK(t) - lerp(60, 190, sm(tesTSK(t, SKTES.persecucion, SKTES.persecucion + 1.5))) }),
+  pies: t => ({ ...tabCamSK([0, 500, 4.6, -46, 40, 150, -42]), x: tesXsSK(t) - 72 }),
+  miraAtras: t => ({ ...tabCamSK([0, 520, 3.3, -96, 0, 60, -84]), x: tesXsSK(t) - 130 }),
+  corre2: t => ({ ...tabCamSK([0, 520, 1.7, -110, 120, -80, -66]), x: tesXsSK(t) - 170 }),
+  atras: t => ({ ...tabCamSK([0, 560, 1.6, -130, 120, -100, -80]), x: lerp(tesXsSK(SKTES.atras) - 240, tesXpSK(SKTES.boca) - 60, sm(tesTSK(t, SKTES.atras, SKTES.boca))) }),
+  frena: t => { const VU = tesVueltaSK(), x1 = tesXsSK(VU.tv); return { ...tabCamSK([0, 510, 3.6, -84, 40, 90, -72]), x: t < VU.tv ? lerp(tesXsSK(t) - 40, x1 - 30, sm(tesTSK(t, VU.tv - .4, VU.tv))) : x1 - 30 }; },   /* se da cuenta, clava los talones, suelta la Llave y vuelve */
+  boca: () => tabCamSK([tesXpSK(SKTES.boca) - 20, 600, 2.3, -130, 70, 120, -60]),
+  vuelve: () => tabCamSK([tesXsfSK() + 60, 620, 1.9, -130, 90, 0, -80]),
+  crac: () => tabCamSK([tesXsfSK() - 40, 640, 3.6, -110, 20, 300, -100]),
   eter: (t, P) => tabCamSK([tesXsfSK() - 10, 640, 4.6, -80, 10, 420, -85], [tesXsfSK() - 10, 640, 5.4, -95, 10, 460, -95], sm(P.u)),
   mastica: () => tabCamSK([tesXsfSK() - 160, 640, 1.7, -160, 50, -20, -130]),
   quieto: null,
@@ -318,12 +334,12 @@ const TES_CAM_DEN_SK = {
 /* dónde va el bocadillo en cada plano: H·.7 → arriba (lo que importa está abajo) · H·.25 → abajo */
 const TES_POS_SK = { acaba: .7, miraSki: .7, lotuyo: .7, ahorano: .25, frio: .25, nofrio: .25, polvo: .25, quehaces: .25, vocacional: .25, poreso: .25, eter: .25, gusto: .7, comer: .7, asiente: .25, molestias: .7, bolsa: .25 };
 
-function sceneTesoroSK(t) { const S = SKTES, Q = TES_SK, P = tesPlanoSK(t, tesPlanosSK()), n = P.n, sitio = TES_SITIO_SK[n] || 'tes'; let R = null;
+function sceneTesoroSK(t) { const S = SKTES, Q = TES_SK, P = tesPlanoSK(t, tesPlanosSK()), n = P.n, sitio = TES_SITIO_SK[n] || 'tes'; TES_N_SK = n; let R = null;
   if (sitio === 'tes') {
     const st = t >= S.cuenta ? tesEstFinSK(t) : tesEstTesSK(t);
     let cam;
     if (n === 'ojo') { /* de cerca, el ojo que se abre: SKI pequeño delante, de espaldas a la cámara no: a un lado, con la Llave colgando */ const oj = [-321, 662, 1290];   /* el ojo del Ratón dormido (R.ojo de abreOjo, constante: no salta cuando aún no lo devuelve) */
-      cam = tabCamSK([oj[0] - 50, oj[2], 2.4, -oj[1] + 10, 40, oj[2] - 560, -oj[1]]); }
+      cam = tabCamSK([oj[0] - 50, oj[2], 3.6, -oj[1] + 4, 10, oj[2] - 640, -oj[1]]); }
     else { const C = TES_CAM_TES_SK[n], c0 = typeof C === 'function' ? C(t, P, st) : C; cam = tesCamSK(t, { ...P, n: 'x' }, { x: c0 }, { tiembla: n === 'clac' ? 9 * Math.exp(-(t - S.clac) * 5) * (t >= S.clac ? 1 : 0) : 0 }); }
     R = tesTesoroSK(t, cam, st, (put_, tt, D, R2) => {
       /* el destello del filo de Ganga al desenvainar y el de la Llave al aparecer en la cima */
@@ -344,7 +360,7 @@ function sceneTesoroSK(t) { const S = SKTES, Q = TES_SK, P = tesPlanoSK(t, tesPl
       if (t >= S.crac && t < S.mastica + .4 && R2.ski && R2.ski.mano && typeof eterFxSK === 'function') put_(R2.ski.mano[2] - .5, () => eterFxSK(R2.ski.mano[0] + 14, R2.ski.mano[1] + 4, R2.ski.mano[2], S.crac + .05, { r: 9, dur: 2.6 }));
     });
     if (n === 'eco') { for (let k = 0; k < 4; k++) { const t0 = S.clac + .72 + k * .2; tesOnoSK('clac', t, t0, -200 + (k % 2 ? 160 : -120), 500 + k * 260, 720, { dur: .9, k: 1.2 - k * .2, sube: 90, a: 1 - k * .2, rot: k % 2 ? .08 : -.08, col: '#d8d0c0' }); } }
-    if (n === 'crac' && R && R.ski && R.ski.mano) tesOnoSK('CRAC', t, S.crac, R.ski.mano[0] - 10, R.ski.mano[1] + 70, R.ski.mano[2], { dur: .9, k: 2.6, max: 1.5, sube: 24, rot: .1, col: '#e6dcff', borde: '#120a1c' });
+    if (n === 'crac' && R && R.ski && R.ski.mano) tesOnoSK('CRAC', t, S.crac, R.ski.mano[0] - 90, R.ski.mano[1] + 122, R.ski.mano[2], { dur: .9, k: 2.4, max: 1.5, sube: 24, rot: .1, col: '#e6dcff', borde: '#120a1c' });
     if (n === 'pfff' && R && R.raton && R.raton.boca) tesOnoSK('pfff', t, S.pfff + .35, R.raton.boca[0] + 60, R.raton.boca[1] + 40, R.raton.boca[2], { dur: .9, k: .9, sube: 20, rot: -.15 });
     if (n === 'crac') tesVeloSK(.55 * Math.exp(-(t - S.crac) * 9) * (t >= S.crac ? 1 : 0), '235,225,255');
   }

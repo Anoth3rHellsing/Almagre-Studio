@@ -32,7 +32,7 @@ function corOnoSK(s, t, t0, x, h, z, o = {}) { const a = t - t0, dur = o.dur ?? 
   for (const [dx, dy] of [[1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]]) pxText(ctx, s, -w / 2 + dx * px, -7 * px + dy * px, px, o.borde ?? '#24140e'); pxText(ctx, s, -w / 2, -7 * px, px, o.col ?? '#fff6e0');
   ctx.restore(); T0(); }
 /* SKI con la continuidad del capítulo (skiEstadoSK) y la expresión de su línea; q: {x, z, dir, anim, …} */
-function corSkiSK(put_, t, D, q, extra) { const ex = corLineaSK('ski', t, .3), o = { ...skiEstadoSK(t), ...D.opcSK(q.x, q.z), ...q, ...(extra || {}) }; delete o.x; delete o.z;
+function corSkiSK(put_, t, D, q, extra) { if (!q) return null; const ex = corLineaSK('ski', t, .3), o = { ...skiEstadoSK(t), ...D.opcSK(q.x, q.z), ...q, ...(extra || {}) }; delete o.x; delete o.z;
   if (o.expr === undefined && ex && ex.face && ex.face.expr) o.expr = ex.face.expr; if (!o.expr) delete o.expr; return skiSK(put_, t, q.x, q.z, o); }
 function corMonSK(put_, t, D, id, q) { if (!q) return null; const o = { ...D.opcSK(q.x, q.z), ...q }; delete o.x; delete o.z; return monstruoSK(put_, t, id, q.x, q.z, o) || { cabeza: [q.x, 80, q.z] }; }
 
@@ -115,18 +115,18 @@ function corEscPlanosSK() { const S = SKCOR, [g1, g2] = corGolpesSK(); return CO
 const COR_ESC_CAM_SK = {
   pared: (t, P) => casSubeSK([-1200, 2600, .34, -260, 160, -1800, -200], 1900 * sm(P.u)),            /* «la escalera es una pared»: de los tres, chiquitos al pie, hasta arriba */
   general: CAS_ENC_SK.escalera.general,
-  pie: [-2000, 4800, 1.45, -110, 70, 3500, -330],
-  skiPie: [-1990, 4560, 2.7, -120, 40, 3500, -170], oso: [-2110, 5180, 2.6, -130, 40, 4200, -330],
+  pie: [-2030, 4700, 1.9, -120, 90, 3500, -150],
+  skiPie: [-1970, 4560, 4.4, -112, -10, 3600, -130], oso: [-2110, 5180, 3.6, -110, 20, 4000, -400],
   zarpa: [-2075, 5170, 4.6, -92, 10, 4500, -360],
-  cesta: (t, P) => casSubeSK([-2270, 5100, 1.7, -110, 60, 4000, -300], COR_ESC_SK.TOP * corViajeSK(t)),
+  cesta: (t, P) => casSubeSK([-2290, 5080, 2.8, -92, 30, 3700, -440], COR_ESC_SK.TOP * corViajeSK(t)),
   viaje: CAS_ENC_SK.escalera.viaje,
-  osoC: (t, P) => casSubeSK([-2120, 5180, 3.0, -135, 30, 4300, -300], COR_ESC_SK.TOP * corViajeSK(t)),
-  skiC: (t, P) => casSubeSK([-2450, 5070, 3.0, -128, 40, 4300, -300], COR_ESC_SK.TOP * corViajeSK(t)),
-  arriba: CAS_ENC_SK.escalera.arriba,
-  puerta: [-40, 7440, 1.55, -3740, 70, 6300, -3760],
-  golpe: [-60, 7420, 2.6, -3770, 30, 6700, -3780],
-  mira: [-140, 7400, 2.2, -3730, 40, 6600, -3760] };
-const COR_ESC_POS_SK = { pared: .7, general: .7, pie: .3, skiPie: .3, oso: .3, zarpa: .3, cesta: .3, viaje: .3, osoC: .3, skiC: .3, arriba: .3, puerta: .3, golpe: .3, mira: .3 };
+  osoC: (t, P) => casSubeSK([-2130, 5150, 4.4, -100, 0, 3900, -430], COR_ESC_SK.TOP * corViajeSK(t)),
+  skiC: (t, P) => casSubeSK([-2440, 5070, 4.7, -92, 40, 3900, -440], COR_ESC_SK.TOP * corViajeSK(t)),
+  arriba: [-1750, 5700, .95, -3740, 110, 4000, -3880],
+  puerta: [-60, 7440, 2.1, -3740, 60, 6400, -3752],
+  golpe: [-70, 7420, 3.6, -3760, 10, 6800, -3764],
+  mira: [-120, 7400, 3.0, -3726, 30, 6700, -3745] };
+const COR_ESC_POS_SK = { pared: .7, general: .7, pie: .75, skiPie: .3, oso: .3, zarpa: .3, cesta: .3, viaje: .3, osoC: .3, skiC: .3, arriba: .7, puerta: .3, golpe: .3, mira: .3 };
 function corEscaleraSK(t) { const S = SKCOR, P = corPlanoSK(t, corEscPlanosSK()), n = P.n, st = corEstEscSK(t), [g1, g2] = corGolpesSK();
   const tiembla = n === 'golpe' ? 5 * Math.exp(-Math.max(0, t - (t > g2 - .5 ? g2 : g1)) * 7) * (t > (t > g2 - .5 ? g2 : g1) ? 1 : 0) : 0;
   camSet(corCamSK(t, P, COR_ESC_CAM_SK, { tiembla })); let R = {};
@@ -231,44 +231,49 @@ function corTechoSK(put_) { const Q = CAS_SAL_SK, y = -Q.ALTO, z1 = Q.ZW, z0 = M
     const zs = Math.max(z0, z1 - 180); decPolySK([[Q.X0, y, zs], [Q.X1, y, zs], [Q.X1, y, z1], [Q.X0, y, z1]], 'rgb(92,74,66)'); }); }
 /* los planos del salón */
 let COR_SAL_K_SK = null;
-function corSalPlanosSK() { const S = SKCOR; return COR_SAL_K_SK || (COR_SAL_K_SK = [[S.salon, 'ojos', 1.04], [S.salon + 1.7, 'puerta', 1.03], [S.puerta, 'marquesa', 1.03], [S.puertaE - .3, 'puerta', 1.02],
-  [S.gesticule + 1.5, 'marquesaC', 1.04], [S.sienta, 'dos', 1.02], [S.sirven, 'tetera', 1.04], [S.mirataza, 'ski', 1.03], [S.visita, 'marquesa', 1.03], [S.bebe, 'ski', 1.02],
-  [S.servilleta, 'brusca', 1.05], [S.mano, 'mano', 1.05], [S.toctoc, 'toc', 1.03], [S.relleno, 'marquesaC', 1.03], [S.toc, 'toc2', 1.03], [S.juntas, 'marquesaC', 1.03],
-  [S.tambien, 'skiC', 1.03], [S.ojos, 'ojos', 1.05], [S.grieta, 'grieta', 1.06], [S.queria + 2.6, 'skiC', 1.03], [S.seanota, 'skiC2', 1.04],
-  [S.nudillos, 'nudillos', 1.02], [S.porcelana, 'marquesa', 1.03], [S.importa, 'skiC', 1.03], [S.elegido, 'marquesaC', 1.06], [S.manonegra, 'manonegra', 1.1],
-  [S.llave, 'dos', 1.04], [S.deque, 'skiC', 1.03], [S.ellos, 'marquesaC', 1.03], [S.semiran, 'pareja', 1.03], [S.redactaE - .2, 'lengua', 1.03], [S.peligro + 2.2, 'insContrato', 1],
-  [S.alegra, 'skiC', 1.03], [S.observacion + 1.4, 'lengua', 1.02], [S.firma, 'insFirma', 1], [S.tapete, 'tapete', 1.03], [S.anticipo, 'tapete', 1.02], [S.clic - .25, 'mesa', 1.02], [S.noche, 'general', 1.05]]); }
+/* cobertura de escena a dos: general de situación, plano y contraplano (marS: la Marquesa, con el hombro de SKI delante; skiS: SKI, con ella en primer
+   término) e insertos de lo que importa (la taza, el toc, la grieta, la mano negra). En los planos cortos no se pinta a la vecina, que se metía en medio. */
+function corSalPlanosSK() { const S = SKCOR; return COR_SAL_K_SK || (COR_SAL_K_SK = [[S.salon, 'ojosA', 1], [S.salon + 1.5, 'puerta', 1.05], [S.puerta, 'marquesa', 1.05], [S.puerta + 2.2, 'skiP', 1.04], [S.puertaE - .3, 'puerta', 1.03],
+  [S.gesticule + 1.3, 'marquesaL', 1.06], [S.sienta, 'dos', 1.04], [S.sirven, 'tetera', 1.04], [S.mirataza, 'skiS', 1.03], [S.visita - .1, 'marS', 1.03], [S.bebe, 'skiS', 1.05],
+  [S.servilleta, 'brusca', 1.05], [S.mano, 'mano', 1.05], [S.toctoc, 'toc', 1.03], [S.relleno - .1, 'marS', 1.03], [S.toc - .3, 'toc2', 1.03], [S.toc + .55, 'skiS', 1.04], [S.juntas - .1, 'marP', 1.05],
+  [S.tambien - .1, 'skiS', 1.03], [S.ojos, 'ojosB', 1.06], [S.grieta, 'grieta', 1.1], [S.queria + 2.6, 'marS', 1.03], [S.queriaE - .35, 'skiS', 1.05], [S.seanota - .1, 'skiS2', 1.05],
+  [S.nudillos, 'nudillos', 1.04], [S.porcelana - .1, 'marS', 1.03], [S.porcelana + 3.2, 'vecina', 1.05], [S.importa - .1, 'skiS', 1.03], [S.elegido - .1, 'marP', 1.12], [S.manonegra, 'manonegra', 1.1],
+  [S.llave - .1, 'dos', 1.04], [S.llave + 3.4, 'marP', 1.04], [S.deque - .1, 'skiS', 1.03], [S.ellos - .1, 'marS', 1.03], [S.semiran, 'pareja', 1.03], [S.redactaE - .2, 'lengua', 1.03], [S.peligro + 2.2, 'insContrato', 1],
+  [S.alegra - .1, 'skiS2', 1.03], [S.observacion + 1.4, 'lengua', 1.02], [S.firma, 'insFirma', 1], [S.tapete, 'tapete', 1.04], [S.anticipo, 'dos', 1.05], [S.clic - .25, 'mesa', 1.02], [S.noche, 'general', 1.05]]); }
 const COR_SAL_CAM_SK = {
-  mesa: CAS_ENC_SK.salon.mesa, general: CAS_ENC_SK.salon.general, ojos: CAS_ENC_SK.salon.ojos,
-  puerta: [-1400, 1280, 1.5, -90, 50, -200, -130],
-  marquesa: [-1150, 900, 3.0, -105, 40, 0, -120], marquesaC: [-1150, 900, 4.2, -112, 20, 200, -125],
-  grieta: (t, P) => [-1146, 900, lerp(4.4, 5.4, sm(P.u)), -116, 10, 300, -125],
-  dos: [-1100, 897, 2.4, -88, 40, -150, -115],
-  ski: [-1090, 893, 3.4, -86, 40, 0, -112], skiC: [-1092, 893, 4.4, -92, 20, 200, -118], skiC2: [-1094, 893, 5.2, -96, 10, 300, -120],
+  mesa: CAS_ENC_SK.salon.mesa, general: [-500, 1130, .82, -110, 90, -700, -120],
+  ojosA: (t, P) => [lerp(250, -350, sm(P.u)), 1130, 2.3, -112, 0, 0, -112], ojosB: [-560, 1130, 4.0, -110, 0, 400, -108],
+  puerta: [-1390, 1280, 2.1, -100, 50, 0, -112], skiP: [-1430, 1250, 4.2, -112, -10, 400, -112],
+  marquesa: [-1120, 900, 4.6, -100, -40, 200, -112], marquesaL: [-1140, 900, 5.4, -104, -50, 300, -112], marS: [-1122, 900, 6.8, -100, -60, 250, -110], vecina: [-1050, 908, 6.6, -104, -20, 300, -108],
+  grieta: (t, P) => [-1140, 900, lerp(6.4, 9.5, sm(P.u)), -98, lerp(-20, -70, sm(P.u)), 400, -108],
+  marP: [-1126, 900, 8.2, -98, -74, 350, -106],
+  dos: [-1085, 897, 3.4, -94, 0, -50, -108],
+  skiS: [-1085, 893, 6.0, -112, -44, 250, -114], skiS2: [-1092, 893, 8.0, -120, -34, 350, -118],
   tetera: [-985, 846, 8, -60, 40, 400, -110],
-  brusca: [-850, 720, 3.2, -60, 40, 0, -100],
-  mano: [-1120, 897, 3.4, -80, 30, 0, -110], tapete: [-1112, 897, 3.0, -86, 30, -50, -112], toc: [-1118, 897, 4.0, -84, 30, 200, -112], toc2: [-1115, 897, 4.0, -92, 30, 200, -115],
-  nudillos: [-1070, 900, 3.4, -80, 30, 100, -112],
-  manonegra: (t, P) => [-1100, 893, lerp(4.4, 5.6, sm(P.u)), -78, 0, 250, -112],
-  pareja: [-1025, 820, 2.9, -76, 40, 0, -110], lengua: [-1030, 820, 2.6, -74, 40, -50, -110],
+  brusca: [-850, 720, 3.8, -56, 30, 0, -92],
+  mano: [-1120, 897, 5.2, -92, 0, 200, -108], tapete: [-1112, 897, 4.4, -100, 10, 100, -110], toc: [-1112, 897, 8.0, -88, 0, 350, -104], toc2: [-1112, 897, 8.0, -106, 0, 350, -112],
+  nudillos: [-1070, 900, 5.6, -92, 0, 250, -108],
+  manonegra: (t, P) => [-1100, 893, lerp(6.0, 9, sm(P.u)), lerp(-92, -80, sm(P.u)), 0, 350, -108],
+  pareja: [-1025, 820, 3.6, -80, 20, 0, -104], lengua: [-1030, 820, 3.2, -80, 20, -50, -106],
   insContrato: [-1030, 820, 2.6, -74, 40, -50, -110], insFirma: [-1030, 820, 2.6, -74, 40, -50, -110] };
-const COR_SAL_POS_SK = { mesa: .7, general: .7, ojos: .7, tetera: .7, brusca: .3 };
+const COR_SAL_POS_SK = { mesa: .7, general: .7, ojosA: .7, ojosB: .7, tetera: .7, brusca: .3 };
 function corSalonSK(t) { const S = SKCOR, Q = COR_SAL_SK, P = corPlanoSK(t, corSalPlanosSK()), n = P.n, st = corEstSalSK(t), asiento = CAS_SAL_SK.ASIENTO;
   camSet(corCamSK(t, P, COR_SAL_CAM_SK)); let R = {};
   const pl = st.pliego, lengua = pl.lengua;
   casSalonSK(put, t, { grado: GRADO6_SK, clic: S.clic + .25, dia: 1, tazaSki: false, servilleta: st.servilleta, velas: 1, puerta: 1, items: (put_, tt, D) => { corTechoSK(put_);
     /* mi silla de invitado para SKI (el sprite de la de E3) y la de la vecina, en la esquina */
     const K = typeof CAS_SK !== 'undefined' && CAS_SK.sal; if (K && K.sillaSki) put_(Q.silla[1] + 10, () => decBillSK(K.sillaSki, Q.silla[0] - 34, 0, Q.silla[1] + 10));
-    if (K && K.silla) put_(Q.vecina[1] + 30, () => decBillSK(K.silla, Q.vecina[0], 0, Q.vecina[1] + 30));
+    if (K && K.silla && !['marS', 'skiS', 'skiS2', 'grieta', 'marP', 'manonegra'].includes(n)) put_(Q.vecina[1] + 30, () => decBillSK(K.silla, Q.vecina[0], 0, Q.vecina[1] + 30));
     /* la Marquesa */
     const m = st.marquesa; R.marq = jugMarquesaSK(put_, tt, D.marquesa[0], D.marquesa[1], { ...D.opcSK(D.marquesa[0], D.marquesa[1]), dir: 1, asiento: D.asiento, ...m, y: m.y || 0 });
     /* la Corte: la vecina en la esquina, las once en sus sillas (la silla 0 queda vacía) */
     R.corte = jugCorteSK(put_, tt, D.sillas, { vista: 'frente', anim: 'sentada', asiento: D.asiento, mira: st.corte.mira, parp: st.corte.parp, pos: false, cada: i => i === 0 ? null : { desfase: i * .37 } });
-    R.vecina = jugMunecaSK(put_, tt, Q.vecina[0], Q.vecina[1], { ...D.opcSK(Q.vecina[0], Q.vecina[1]), sem: 0, vista: 'frente', anim: 'sentada', asiento: D.asiento, mira: st.vecina.mira, pos: false });
+    const corto = { marS: 1, skiS: 1, skiS2: 1, grieta: 1, marP: 1, manonegra: 1 }[n], hombro = n === 'marS';
+    if (corto) R.vecina = null; else R.vecina = jugMunecaSK(put_, tt, Q.vecina[0], Q.vecina[1], { ...D.opcSK(Q.vecina[0], Q.vecina[1]), sem: 0, vista: 'frente', anim: 'sentada', asiento: D.asiento, mira: st.vecina.mira, pos: false });
     /* la taza de SKI, en la mesa (cuando no la tiene en la mano) */
     if (st.taza && K && K.taza) put_(Q.taza[2], () => decBillSK(K.taza, Q.taza[0], -Q.taza[1], Q.taza[2]));
     /* SKI, Brusca y Pliego */
-    R.ski = corSkiSK(put_, tt, D, st.ski, { tapete: t >= S.tapete + 1.15, ...(corEnSK(t, S.anticipo + .9, S.clic + .4) ? { bolsa: botonesSK(tt) } : {}) });
+    R.ski = corSkiSK(put_, tt, D, n === 'grieta' ? null : hombro ? { ...st.ski, x: Q.ski[0] + 32, z: Q.ski[1] - 90, y: -6, vista: 'espalda', anim: 'reposo', t0: undefined, taza: undefined, expr: undefined } : st.ski, { tapete: t >= S.tapete + 1.15, ...(corEnSK(t, S.anticipo + .9, S.clic + .4) ? { bolsa: botonesSK(tt) } : {}) });
     R.brusca = corMonSK(put_, tt, D, 'brusca', st.brusca);
     if (lengua && R.ski) { const mn = [Q.ski[0] + 22, asiento + 16, Q.ski[1] - 12];
       R.pliego = pliegoLenguaSK(put_, tt, pl.x, pl.z, mn, { ...D.opcSK(pl.x, pl.z), anim: 'contrato', t0: S.redactaE - .1, dir: -1, firma: pl.firma }); }

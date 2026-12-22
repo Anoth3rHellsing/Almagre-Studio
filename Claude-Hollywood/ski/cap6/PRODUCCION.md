@@ -96,7 +96,7 @@ Mundos 2.5D del motor, al nivel de `26_almacen.js`, con coordenadas, sitios, enc
 ### C6 · `src/65_musica.js` + `../src/30_musica.js`
 Mismo sistema que el capítulo 5 (`../cap5/src/65_musica.js`). Los capítulos 1 a 5 tienen que seguir sonando igual si tocas `30_musica.js`.
 - **La Casa:** una caja de música. Todo el capítulo suena a peine metálico y cilindro, con un tic de engranaje debajo.
-- **La cuerda:** la música también se queda sin ella. Lee `cuerdaSK(t)`: el tema pierde tempo y tono cuando baja, da un tirón cada vez que alguien se para (`undosP`, `sepaP`, `desmayo`...) y **en `SKREL.paran` se para del todo** (3,6 s de silencio: `SKREL.silencio`).
+- **La cuerda:** la música también se queda sin ella. Lee `cuerdaSK(t)`: el tema pierde tempo y tono cuando baja, da un tirón cada vez que alguien se para (`undosP`, `sepaP`, `desmayo`...) y **en `SKREL.paran` se para del todo** (5,6 s de silencio: `SKREL.silencio`).
 - **El Regimiento:** tambor y corneta de juguete, marcha a cámara lenta. **La Corte:** un minué de porcelana (celesta, cucharillas y tazas).
 - **El enredo:** el vals de la casa a doble velocidad, alternando la marcha y el minué con cada viaje del montaplatos (`viajesSK()` da cada viaje con su dirección: abajo marcha, arriba minué), cada vez más corto.
 - **La conversación de la Marquesa:** casi nada. Una nota de caja de música muy de vez en cuando.
@@ -117,10 +117,16 @@ Ruedan como en el capítulo 5, con las piezas de la primera tanda ya hechas (sus
 | SKGRA · Es grande | `sceneGrandeSK` | 16,8 | 60,1 |
 | SKREG · El Regimiento | `sceneRegimientoSK` | 60,1 | 154,9 |
 | SKCOR · Las de arriba | `sceneArribaSK` | 154,9 | 287,7 |
-| SKENR · El enredo | `sceneEnredoSK` | 287,7 | 381,1 |
-| SKROD · El rodapié | `sceneRodapieSK` | 381,1 | 406,3 |
-| SKTES · El tesoro | `sceneTesoroSK` | 406,3 | 496,8 |
-| SKREL · El rellano | `sceneRellanoSK` | 496,8 | 602,5 |
-| SKCOB · La paga | `scenePagaSK` | 602,5 | 649,2 |
-| SKSAL · El siguiente salto | `sceneSaltoSK` | 649,2 | 667,5 |
-| SKFIN · Se anota | `sceneFinSK` | 667,5 | 685,3 |
+| SKENR · El enredo | `sceneEnredoSK` | 287,7 | 383,5 |
+| SKROD · El rodapié | `sceneRodapieSK` | 383,5 | 408,7 |
+| SKTES · El tesoro | `sceneTesoroSK` | 408,7 | 499,2 |
+| SKREL · El rellano | `sceneRellanoSK` | 499,2 | 619,8 |
+| SKCOB · La paga | `scenePagaSK` | 619,8 | 666,5 |
+| SKSAL · El siguiente salto | `sceneSaltoSK` | 666,5 | 684,8 |
+| SKFIN · Se anota | `sceneFinSK` | 684,8 | 702,6 |
+
+## Segunda vuelta de dirección
+- `src/46_poses.js`: poses de SKI solo de este capítulo (encogido, dedo, forcejea, suspira, acapara, patalea, huyeMira, salta, derrapa) y la anilla del ariete más baja.
+- `src/54_seccion.js`: la casa en corte (`secCasaSK`), el plano maestro de la ráfaga del enredo. Las dos salas se hornean en la carga.
+- La noche: `grado` bajo y un velo azul que solo multiplica el fondo (`abaNocheSK`, `enrTinteSK`), más un halo detrás de SKI (`relHaloSK`). Los personajes conservan su color.
+- Tiempos cambiados en `dialogos.py`: la ráfaga del enredo (9,2 s) y el rellano (parada, silencio, vueltas y vals). Los textos no han cambiado.

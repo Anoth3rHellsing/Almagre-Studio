@@ -518,6 +518,9 @@ function m6TesSK(E, at) { const S = SKTES, X = SON_SK.SKTES, niv = m6NivSK({ hab
     at(t0, a => { m6ArrastraSK(a, du, 1); m6UnasSK(a, du, 1.1, 1, { rate: 16 }); }); for (let t = t0 + .1, k = 0; t < t1; t += .18, k++) at(t, a => m6PezunaSK(a, .5, k, { pan: .4 }));
     [X.nave, X.vuelta].forEach(t => at(t, a => { sonConBusSK('sala', () => sonTimbalSK(38, a, 1)); m6TamborJugSK(a, .6); }));
     X.botonesPliego.forEach((t, k) => { if (k % 3 === 0 || hsh(k, 861) > .8) at(t, a => m6BotonSK(a, .22 + .14 * hsh(k, 863), k + 200, { pan: -.4 + .2 * hsh(k, 865) })); });   /* textura: uno de cada tres, más alguno suelto */ at(X.frena, a => whoosh(a, .4, .25, 1200, 500)); }
+  /* los gestos de la carrera (tesSaltoSK, tesVueltaSK): el salto por encima del botón, la caída con la Llave, el botón que se tumba, el derrape y la Llave que suelta */
+  if (typeof tesSaltoSK === 'function') { const [j0, j1] = tesSaltoSK(), tv = tesVueltaSK().tv; at(j0 + .06, a => whoosh(a, .35, .22, 500, 1400)); at(j1 - .06, a => { thump(a, .4, 100); m6HojalataSK(a + .02, .45, 91, { dur: .3 }); m6BotonSK(a + .1, .5, 92, { dest: sonBusSK('sfxSala') }); });
+    at(tv - .42, a => noiseHit(a, .4, { type: 'bandpass', f: 1500, f2: 600, q: 2, vol: .08, atk: .03, dest: sonBusSK('sfxSala') })); at(tv - .02, a => { m6HojalataSK(a, .6, 93, { dur: .5 }); thump(a, .3, 90); }); }
   at(S.atras + .3, a => m6BotonesSK(a, 8, .8, .7, 5, { dest: sonBusSK('sfxSala') }));
   at(X.boca, a => { const du = Math.max(.4, X.crac - X.boca); m6BocaSK(a, du, 1); sonConBusSK('sala', () => m6ArcoSK(39, a, du, .6, { trem: 9, atk: .3, rel: .05 })); });
   at(X.vuelve, a => whoosh(a, .3, .6, 600, 2000)); at(X.mete, a => { cloth(a, .2, .4); noiseHit(a, .15, { type: 'lowpass', f: 600, vol: .08, brown: true, dest: sonBusSK('sfxSala') }); });

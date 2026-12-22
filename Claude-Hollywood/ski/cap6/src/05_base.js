@@ -31,14 +31,14 @@ function cuerdaAfinaSK(D, BL) {
 /* EL MONTAPLATOS. viajesSK() → [{ n, t, dur, dir, pago }]: TODOS los viajes del capítulo, en orden. n: su número (1…28); t: cuando Serrín tira de la cuerda;
    dur: lo que tarda; dir: +1 sube, −1 baja; pago: el instante en que SKI paga su botón (el de ese viaje).
      · 1: SKCOR.tira (sube hasta SKCOR.llegan; lo paga en SKCOR.paga) · 2–5: SKENR.baja1, sube1, baja2, sube2
-     · 6–22: la ráfaga de SKENR.rafaga: 17 viajes, cada uno más corto (de 0,60 a 0,15 s), baja, sube, baja… y acaba abajo
+     · 6–22: la ráfaga de SKENR.rafaga: 17 viajes, cada uno más corto (de 1,2 a 0,14 s), baja, sube, baja… y acaba abajo
      · 23–28: SKENR.sube3, baja3, sube4, baja4, sube5 y baja5. */
 let VIAJES_CACHE_SK = null;
 function viajesSK() {
   if (VIAJES_CACHE_SK) return VIAJES_CACHE_SK; const R = [], E = SKENR, v = (t, dur, dir, pago) => R.push({ n: R.length + 1, t: +t.toFixed(3), dur: +dur.toFixed(3), dir, pago: +(pago ?? t).toFixed(3) });
   v(SKCOR.tira, SKCOR.llegan - SKCOR.tira, 1, SKCOR.paga);
   v(E.baja1, E.revista1 - E.baja1, -1); v(E.sube1, E.merienda1 - E.sube1, 1); v(E.baja2, E.revista2 - E.baja2, -1); v(E.sube2, E.merienda2 - E.sube2, 1);
-  const N = 17, u = (E.gastados - E.rafaga - .4) / N; let t = E.rafaga; for (let i = 0; i < N; i++) { const w = (1.6 - 1.2 * i / (N - 1)) * u; v(t, w, i % 2 ? 1 : -1); t += w; }
+  const N = 17, q = .872, u = (E.gastados - E.rafaga - .4) * (1 - q) / (1 - Math.pow(q, N)); let t = E.rafaga; for (let i = 0; i < N; i++) { const w = u * Math.pow(q, i); v(t, w, i % 2 ? 1 : -1); t += w; }
   v(E.sube3, E.revistacabra - E.sube3, 1); v(E.baja3, E.recoge - E.baja3, -1); v(E.sube4, E.error1 - E.sube4, 1); v(E.baja4, E.error2 - E.baja4, -1); v(E.sube5, E.cojin - E.sube5, 1); v(E.baja5, E.END - E.baja5, -1);
   return (VIAJES_CACHE_SK = R);
 }

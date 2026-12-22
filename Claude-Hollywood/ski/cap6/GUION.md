@@ -1,6 +1,6 @@
 # Las desventuras de SKI · Capítulo 6 · «Paga doble» (guion, borrador 1)
 
-Duración prevista: unos 11 minutos. Mismo formato que los capítulos 1 a 5 (ver `../BIBLIA.md`). Todos los personajes son monstruos menos SKI: aquí, juguetes. Empieza con la cabecera de la serie («6 · Paga doble»).
+Duración: 11:43. Mismo formato que los capítulos 1 a 5 (ver `../BIBLIA.md`). Todos los personajes son monstruos menos SKI: aquí, juguetes. Empieza con la cabecera de la serie («6 · Paga doble»).
 
 **El mundo:** la Casa. Una casa de muñecas del tamaño de un mundo; SKI mide lo que un soldadito. La alfombra es una pradera de lana, la escalera es una cordillera y el cielo es papel pintado con florecitas. El sol es la lámpara del techo, que se enciende y se apaga con un clic. La luna es una cara de porcelana enorme que se ve por la claraboya del desván: una muñeca tumbada, la Durmiente, con ojos de los que se cierran solos.
 
@@ -35,7 +35,7 @@ Siguen **Pliego**, **Brusca** y **Grímr**. SKI lleva a **Ganga** y, desde el ca
 ### 0 · Cabecera (0:00–0:17)
 La cabecera de la serie, con el rótulo **6 · PAGA DOBLE**.
 
-### 1 · Es grande (0:17–1:20)
+### 1 · Es grande (0:17–1:00)
 Caen sobre algo blando y alto, que les llega por la cintura: hierba de lana roja. La alfombra. Encima, un cielo de florecitas repetidas. Muy arriba, por una claraboya, una cara de porcelana del tamaño de una luna, con un ojo abierto. Los mira. No hace nada más.
 
 - SKI: «Vale. ¿Dónde está el peligro?»
@@ -55,7 +55,9 @@ Un rumor. Una canica de cristal, grande como una casa, cruza la alfombra rodando
 
 Clic. La lámpara del techo se enciende sola: es de día. Brusca pasta alfombra.
 
-### 2 · El Regimiento (1:20–2:50)
+**Cómo se cuenta (segunda vuelta de dirección).** Noche azul de cuento, siempre a ras de lana: SKI, diminuto, y la casa como un paisaje. La lana se lo traga al caer y al rato asoma la capucha. «Es grande» se dice sobre SKI de espaldas mientras el cuadro se abre hasta que no se le encuentra. La canica cruza en primer término.
+
+### 2 · El Regimiento (1:00–2:35)
 Un tambor. Por la pradera de lana desfila una columna de soldaditos de hojalata, todos iguales, a cámara lenta. No es solemnidad: es que no pueden ir más deprisa.
 
 - La tropa: «Un... dos... Un... dos... Un... d...»
@@ -88,7 +90,9 @@ Firma. El Coronel le pone en la cabeza un gorro de papel de periódico y le da u
 - SKI: «Has dicho que no había.»
 - Grímr: «En la casa. De quien vive en ella no he dicho nada.»
 
-### 3 · Las de arriba (2:50–4:30)
+**Cómo se cuenta (segunda vuelta de dirección).** La marcha se ve desde dentro de la columna, a la altura de los fusiles. El diálogo va en plano y contraplano por encima del hombro: el Coronel desde abajo, SKI desde arriba. Cuando se le acaba la cuerda, la cámara se acerca y pasa a la llave de su espalda, que se para antes que la frase.
+
+### 3 · Las de arriba (2:35–4:48)
 La escalera es una pared. Al pie hay una cesta colgada de un cordel y, dentro, un oso de peluche viejo, con la mano en la cuerda.
 - Serrín: «¿Sube o baja?»
 - SKI: «Sube.»
@@ -141,7 +145,9 @@ SKI y Pliego se miran.
 
 Firma. La Marquesa le pone al cuello un tapete de ganchillo, de capa, y le da un anticipo: veinte botones. Fuera, clic: se apaga la lámpara. Es de noche.
 
-### 4 · El enredo (4:30–6:10)
+**Cómo se cuenta (segunda vuelta de dirección).** La merienda alterna el dos, la Marquesa por encima del hombro de SKI y el dos muy cerrado para lo que duele («Se le ven las juntas», «Me importaría estar llena de algo que no he elegido»). La grieta se dice en primerísimo plano de ella, sola.
+
+### 4 · El enredo (4:48–6:24)
 Montaje, con el vals a doble velocidad. A la misma hora, SKI tiene **revista de tropa** abajo y **merienda** arriba.
 
 - Montaplatos. «¿Sube o baja?» Un botón. Gorro de papel puesto. Abajo, el Coronel pasa revista: SKI firme en la fila, el único que respira.
@@ -178,7 +184,9 @@ El clavo está roído. El cojín, también. Los mismos dientes.
 - SKI: «O los dos se cumplen con la misma llave.»
 - Pliego: «...Eso es precioso.»
 
-### 5 · El rodapié (6:10–6:50)
+**Cómo se cuenta (segunda vuelta de dirección).** Abajo siempre es azul con la puerta del cuartel encendida; arriba siempre es rosa, con velas. Se sabe dónde estamos antes de leer nada. Los diecisiete viajes de la ráfaga se ven en **la casa en corte**, como una casa de muñecas abierta: el montaplatos a un lado, la Corte encima y el Regimiento debajo, el contador de botones bajando y SKI corriendo de una sala a otra, cada viaje más corto (de 1,2 a 0,14 s), hasta que confunde los gestos: saluda arriba y bebe abajo. Insertos de la zarpa de Serrín con el botón y del cambio de gorro a tapete.
+
+### 5 · El rodapié (6:24–6:49)
 Brusca olfatea un rastro de botones por el pasillo. Termina en el rodapié: un agujero en arco, roído, oscuro, con corriente.
 
 - Grímr: «Peligro. Dentro.»
@@ -189,7 +197,7 @@ Brusca olfatea un rastro de botones por el pasillo. Termina en el rodapié: un a
 
 Entran.
 
-### 6 · El tesoro (6:50–8:40)
+### 6 · El tesoro (6:49–8:19)
 Detrás de la pared. Los montantes suben como columnas de catedral; hay cables, telarañas y polvo. Y, en medio, una montaña de cosas perdidas: botones de todos los colores, dedales, lápices mordidos, un dado, piezas de puzle, un zapato de muñeca, un brazo de porcelana. Brilla como el tesoro de un dragón.
 
 Encima de todo, la Llave: de latón, tan grande como SKI. Alrededor, enroscado, dormido, el Ratón. Cada vez que respira se mueven los botones.
@@ -232,7 +240,9 @@ El Ratón vuelve a su montón, cuenta los botones, ve que falta la Llave y los m
 
 El Ratón los ordena por colores.
 
-### 7 · El rellano (8:40–10:15)
+**Cómo se cuenta (segunda vuelta de dirección).** El CLAC es de cerca, con el cepo vacío y la Llave colgando de Ganga; luego, el eco y el ojo, tan grande como SKI. La persecución tiene sus gestos: los pies y la Llave sacando chispas de las tablas, el Ratón de frente llenando el hueco, SKI saltando con la Llave por encima de un botón de canto, corriendo con la cabeza vuelta; ve a Pliego atrás, clava los talones, suelta la Llave y vuelve.
+
+### 7 · El rellano (8:19–10:20)
 Salen por el agujero al rellano de la escalera, a mitad de camino entre los dos pisos, con la Llave a rastras. Y allí están los dos ejércitos, que por fin han salido a darse la batalla: los soldaditos subiendo y las muñecas bajando, a la carga, a un centímetro por minuto.
 
 - La tropa: «A... la... caaar...»
@@ -283,7 +293,9 @@ El Coronel y la Marquesa bailan, furiosos, tiesos, insultándose a compás.
 
 Siguen bailando. Cada vuelta, un poco menos tiesos.
 
-### 8 · La paga (10:15–10:55)
+**Cómo se cuenta (segunda vuelta de dirección).** Es el centro emocional del capítulo. Cuando todos se paran no se mueve nada ni suena nada durante más de cinco segundos: SKI pequeño entre dos ejércitos quietos, aparta una bayoneta con un dedo, mira. Cada vuelta de llave cuesta un forcejeo. Con la tercera se enciende la casa: del azul al oro, el disco visto desde arriba, las parejas. Los jefes se acercan un poco en cada vuelta y SKI mira de espaldas, fuera del baile.
+
+### 8 · La paga (10:20–11:06)
 - SKI: «Entregada.»
 - Los dos: «¿A quién?»
 - SKI: «A la casa. Vivís los dos en ella.»
@@ -304,7 +316,9 @@ El suelo empieza a brillar debajo de los botones.
 
 Arriba, en la claraboya, la Durmiente cierra el ojo: clic. Caen, entre una lluvia de botones.
 
-### 9 · El siguiente salto (10:55–11:15)
+**Cómo se cuenta (segunda vuelta de dirección).** La montaña crece en cuadro hasta tapar a SKI, que recoge a brazadas mientras el suelo empieza a brillar.
+
+### 9 · El siguiente salto (11:06–11:25)
 El almacén, de pasada: un frasco nuevo, **«Antebrazo dcho.»**. Las estanterías del capítulo 5 vuelven a estar de pie; una pelusa los ve pasar.
 
 Aterrizan en piedra negra. Calor. Luz roja que sube de abajo. Golpes de martillo sobre yunque, muchos, a compás. Y, recortada contra el fuego, de espaldas, una silueta enorme con cuernos.
@@ -312,7 +326,7 @@ Aterrizan en piedra negra. Calor. Luz roja que sube de abajo. Golpes de martillo
 SKI la reconoce por los cuernos.
 - SKI: «...Brann.»
 
-### Tarjeta final (11:15–11:30)
+### Tarjeta final (11:25–11:43)
 Piedra tallada: **ÉTER: 13 %** · **Se anota.**
 
 ## Cómo crece SKI en este capítulo

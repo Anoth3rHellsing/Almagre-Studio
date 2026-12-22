@@ -48,6 +48,7 @@ function abaOnoSK(s, t, t0, x, h, z, o = {}) { const a = t - t0, dur = o.dur ?? 
    habla la máscara. o.est: lo que corrige al estado (el gorro antes de que llegue la mano). Anota POS.ski y POS.grimr. */
 function abaSkiSK(put_, t, x, z, D, o = {}) { if (typeof skiSK !== 'function') return null; const { est, sinGrimr, ...resto } = o, q = { ...skiEstadoSK(t, est), ...(D && D.opcSK ? D.opcSK(x, z) : {}), ...resto };
   if (q.expr === undefined) { const d = abaLineaSK('ski', t, .3); if (d && d.face && d.face.expr) q.expr = d.face.expr; } if (!q.expr) delete q.expr;
+  if (typeof relHaloSK === 'function' && q.halo !== false && D && z - CAM.z > 60) relHaloSK(put_, x, (q.y || 0) + 80, z + 4, t < SKGRA.clic + .32 ? 0 : 1);
   const R = skiSK(put_, t, x, z, q), g = sinGrimr ? 0 : abaGrimrSK(t);
   if (g > .01 && R && R.cara && z - CAM.z > 15 && (q.vista || 'tres4') !== 'espalda' && q.anim !== 'girado') { const s = PS(z), pul = g * (.75 + .25 * Math.sin(t * 17)), p = PJ(R.cara[0], -R.cara[1], z);
     put_(z - 1, () => { LGF(p[0], p[1], Math.max(14, 36 * s), '255,170,70', .45 * pul); LGF(p[0], p[1], Math.max(6, 12 * s), '255,236,170', .45 * pul); }); }
@@ -85,19 +86,21 @@ const ABA_SITIOS_SK = {
    ===================================================================== */
 const ABA_GRA_SK = {
   get cae() { return { ski: SKGRA.A + 1.52, brusca: SKGRA.A + 1.64, pliego: SKGRA.A + 1.74 }; },   /* cuando tocan la lana (FUMF) */
-  get motas() { return [SKGRA.A + .12, SKGRA.cielo - 2.1]; },                                      /* caen por delante de la cara */
-  get corte() { return SKGRA.cielo - 2.1; },                                                       /* corte a la lana */
+  get motas() { return [SKGRA.A + .12, SKGRA.cielo - 1.9]; },                                      /* caen por delante de la cara */
+  get corte() { return SKGRA.cielo - 1.9; },                                                       /* corte a la lana */
   get luz() { return SKGRA.clic + .32; },                                                          /* la lámpara se enciende */
   get susto() { return ABA_GRA_SK.canT(.455) - .12; },                                              /* la canica pasa por detrás de SKI */
   /* la canica: u (el de D.canica) en cada instante; entra en cuadro hacia u .25 y pasa por detrás de SKI en u .455 */
-  canU(t) { return .455 + (t - (SKGRA.canica + 1.75)) * .158; },
+  canU(t) { const a = t - (SKGRA.canica + 1.75); return .455 + (a < .5 ? a * .158 : .079 + (a - .5) * .062); },   /* al pasarlos, la lana la va frenando */
   canT(u) { return SKGRA.canica + 1.75 + (u - .455) / .158; } };
 /* la caída: altura (cm) de cada uno sobre la lana en t (de 800 cm al llegar, acelerando) y el bote de Pliego después */
 function abaGraCaidaSK(t, quien) { const tc = ABA_GRA_SK.cae[quien], dur = .46, u = abaTSK(t, tc - dur, tc); if (t < tc) return 800 * (1 - u * u);
+  if (quien === 'ski') { const a = t - tc; return a < .12 ? lerp(0, -118, a / .12) : a < .82 ? -118 : a < 1.0 ? lerp(-118, 9, sm((a - .82) / .18)) : a < 1.12 ? lerp(9, 0, (a - 1) / .12) : 0; }   /* la lana se lo traga y, al rato, asoma */
   if (quien !== 'pliego') return 0; const a = t - tc; return a < 1.2 ? Math.abs(Math.sin(a * 7.5)) * 46 * Math.exp(-a * 3.4) : 0; }
 function abaGraSkiSK(t) { const S = SKGRA, G = ABA_SITIOS_SK.caen, A = ABA_GRA_SK, [x, z] = G.ski, tc = A.cae.ski;
-  if (t < tc) return { x, z, y: abaGraCaidaSK(t, 'ski'), dir: 1, anim: 'caida', t0: tc - .5, rot: (1 - abaTSK(t, tc - .5, tc - .08)) * .5 };
-  if (t < S.cielo - .8) return { x, z, dir: 1, anim: 'reposo', expr: t < tc + .9 ? 'alarma' : undefined };
+  if (t < tc) return { x, z, y: abaGraCaidaSK(t, 'ski'), dir: 1, anim: 'patalea', rot: 1.2 - 1.2 * abaTSK(t, tc - .5, tc) };
+  if (t < S.cielo - .5) return { x, z, y: abaGraCaidaSK(t, 'ski'), dir: 1, anim: 'reposo', expr: 'alarma' };
+  if (t >= S.cielo && t < S.durmiente) return { x, z, dir: -1, vista: 'espalda', anim: 'reposo' };
   if (t < S.peligro - .3) return { x, z, dir: 1, anim: 'miraArriba' };
   if (t >= S.mira && t < S.silla + .2) { const k = t - S.mira; return { x, z, dir: k < .55 ? -1 : k < 1.15 ? 1 : -1, anim: k > 1.15 ? 'miraArriba' : 'reposo' }; }
   if (t >= S.silla + .2 && t < S.dedal + .2) return { x, z, dir: -1, anim: 'miraArriba' };
@@ -123,32 +126,34 @@ function abaGraMotasSK(put_, t, D) { const [t0, t1] = ABA_GRA_SK.motas, u = abaT
   [['ski', 0, 0], ['brusca', -170, .1], ['pliego', 150, .2]].forEach(([id, dx, d]) => { const v = clamp((u - d * .4) / (1 - .12)), y = 6400 - 5200 * v * v, x = x0 + dx + Math.sin(t * 2 + dx) * 20, rot = t * (3 + d * 6) + dx;
     if (id === 'ski') abaSkiSK(put_, t, x, z, null, { y, anim: 'caida', i: 2, dir: 1, rot, sombra: false, sinGrimr: true, pos: false });
     else abaMonSK(put_, t, id, x, z, null, { y, anim: id === 'brusca' ? 'mirar' : 'asustado', rot, sombra: false, pos: false }); }); }
+/* la noche de cuento: el papel pintado se tiñe de azul (solo el fondo: la lana y la gente conservan su color) */
+function abaNocheSK(put_, k) { put_(5001, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = k; ctx.fillStyle = 'rgb(112,134,232)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }); }
 function sceneGrandeSK(t) { t = Math.max(t, SKGRA.A); T_TP = t; SHX = 0; SHY = 0; const S = SKGRA, A = ABA_GRA_SK, G = ABA_SITIOS_SK.caen, E = CAS_ENC_SK.pradera;
   const C = {
     cara: E.durmiente,
-    caen: [150, 1330, 1.45, -100, 120, 60, -165],
-    arriba: [170, 1300, 2.3, -150, -60, 600, -100],
-    cielo: (tt, P) => casCamSK(E.cielo, [-700, 14000, .14, -3700, 0, -500, -200], sm(P.u)),
+    caen: [170, 1330, 2.1, -120, 110, 480, -118],
+    arriba: [165, 1300, 3.7, -112, 70, 860, -112],
+    cielo: (tt, P) => casCamSK([20, 1300, 1.7, -100, 232, 560, -104], [-420, 1300, .74, -100, 268, 80, -112], sm(P.u * 1.05)),   /* SKI, de espaldas, y lo que mira: todo, enorme */
     durm: E.durmiente,
     ojo: E.ojo,
-    grupo: [130, 1340, 2.0, -100, 80, 300, -150],
-    ski: [160, 1300, 3.7, -118, 30, 800, -126],
-    general: (tt, P) => casCamSK(E.general, [60, 1300, .5, -120, 190, -900, -230], sm(P.u) * .6),
-    mira: [150, 1305, 2.7, -112, 40, 600, -134],
-    silla: (tt, P) => casCamSK(E.sillaBajo, E.silla, sm(abaTSK(tt, P.a + .15, P.b - .1))),
-    dedal: E.dedal,
-    hilo: [382, 1340, 4.3, -96, 70, 1020, -112],
-    pli: [250, 1320, 2.5, -104, 70, 640, -132],
-    rumor: [140, 1330, 1.7, -100, 100, 150, -160],
-    canica: E.canica,
-    cerca: E.canicaCerca,
-    va: tt => { const c = A.canU(tt), x = lerp(2700, -2900, c); return [lerp(-400, x * .55, .7), 1450, .72, -150, 110, -500, -170]; },
+    grupo: [120, 1340, 2.1, -100, 120, 360, -108],
+    ski: [128, 1300, 3.6, -112, 60, 840, -108],
+    general: (tt, P) => casCamSK([110, 1300, 2.2, -100, 200, 500, -112], [-260, 1300, .42, -100, 262, -900, -128], sm(P.u * 1.02)),
+    mira: [150, 1305, 2.5, -110, 130, 620, -106],
+    silla: (tt, P) => casCamSK([-150, 1300, 1.05, -96, 236, 620, -100], [-420, 1300, .62, -96, 296, 250, -110], sm(abaTSK(tt, P.a + .1, P.b - .1))),
+    dedal: [560, 1330, 1.25, -100, 150, 560, -112],
+    hilo: [372, 1340, 4.6, -92, 70, 1040, -104],
+    pli: [250, 1320, 2.7, -104, 100, 760, -106],
+    rumor: [140, 1310, 2.4, -96, 150, 700, -104],
+    canica: [640, 1400, .92, -100, 190, 250, -118],
+    cerca: [120, 1300, 2.0, -100, 200, 420, -106],
+    va: [-215, 1300, 1.42, -100, 170, 350, -112],
     lampara: E.lampara,
-    dia: (tt, P) => casCamSK(E.general, [120, 1300, .78, -100, 140, -300, -190], sm(P.u) * .5),
+    dia: (tt, P) => casCamSK([-120, 1300, 1.0, -100, 250, 200, -110], [-420, 1300, .6, -100, 270, -100, -116], sm(P.u)),
   };
-  const P = abaPlanoSK(t, [[S.A, 'cara', 1.05], [A.corte, 'caen', 1.02], [A.cae.pliego + .85, 'arriba', 1.03], [S.cielo, 'cielo', 1], [S.durmiente, 'durm', 1.07], [S.durmiente + 1.55, 'ojo', 1.03],
+  const P = abaPlanoSK(t, [[S.A, 'cara', 1.05], [A.corte, 'caen', 1.02], [A.cae.ski + .76, 'arriba', 1.03], [S.cielo, 'cielo', 1], [S.durmiente, 'durm', 1.07], [S.durmiente + 1.55, 'ojo', 1.03],
     [S.peligro - .15, 'grupo', 1.02], [S.nohay - .1, 'ski', 1.05], [S.grande - .1, 'general', 1], [S.mira, 'mira', 1.02], [S.silla, 'silla', 1], [S.dedal, 'dedal', 1.04], [S.hilo, 'hilo', 1.04],
-    [S.boton + 1.1, 'pli', 1.02], [S.nolodigas - .1, 'ski', 1.05], [S.rumor, 'rumor', 1.03], [S.canica, 'canica', 1], [A.canT(.36), 'cerca', 1], [S.yeso - .05, 'va', 1], [S.juguete + .3, 'ski', 1.04],
+    [S.boton + 1.1, 'pli', 1.02], [S.nolodigas - .1, 'ski', 1.05], [S.rumor, 'rumor', 1.03], [S.canica, 'canica', 1], [A.canT(.4), 'cerca', 1], [S.yeso - .05, 'va', 1], [S.juguete + .3, 'ski', 1.04],
     [S.mata - .1, 'grupo', 1.03], [S.jugando - .1, 'ski', 1.06], [S.clic - .2, 'lampara', 1.02], [S.dia, 'dia', 1]]), n = P.n;
   camSet(abaCamSK(t, P, C)); fill('#1a1030');
   const cu = A.canU(t), canica = t >= S.canica - .5 && cu < 1.25 ? cu : null, tiembla = t >= S.rumor && t < S.yeso + 1 ? abaTSK(t, S.rumor, S.canica + 1) * (1 - abaTSK(t, S.yeso, S.yeso + 1)) : 0;
@@ -156,24 +161,27 @@ function sceneGrandeSK(t) { t = Math.max(t, SKGRA.A); T_TP = t; SHX = 0; SHY = 0
   else if (tiembla > .05) SHX = Math.round(Math.sin(t * 53) * tiembla * H / 720);
   const ap = [], cae = A.cae; for (const q of ['ski', 'brusca', 'pliego']) if (t >= cae[q]) ap.push({ x: G[q][0], z: G[q][1], r: q === 'pliego' ? 70 : 110, t0: cae[q] });
   const s = abaGraSkiSK(t), b = abaGraBruscaSK(t), p = abaGraPliegoSK(t), lejos = n === 'cara' || n === 'cielo' || n === 'durm' || n === 'ojo' || n === 'lampara';
-  casPraderaSK(put, t, { grado: GRADO6_SK, dia: 0, clic: A.luz, ojo: 1, mira: n === 'cara' ? [lerp(.65, .3, abaTSK(t, A.motas[0], A.motas[1])), lerp(-.25, .95, abaTSK(t, A.motas[0], A.motas[1]))] : [.42, .9],
+  const teloN = { caen: .5, arriba: .55, grupo: .55, ski: .6, mira: .5, dedal: .5, hilo: .55, pli: .55, rumor: .6, cerca: .4, va: .45, canica: .4, silla: .3, cielo: .2, general: .3 }[n] || 0;
+  casPraderaSK(put, t, { grado: t < A.luz ? .46 : GRADO6_SK, dia: 0, clic: A.luz, ojo: 1, mira: n === 'cara' ? [lerp(.65, .3, abaTSK(t, A.motas[0], A.motas[1])), lerp(-.25, .95, abaTSK(t, A.motas[0], A.motas[1]))] : [.42, .9],
     canica, tiembla, aplasta: ap, pisan: t >= cae.ski ? [[s.x, s.z + 4], [G.brusca[0], G.brusca[1] + 4]] : [],
     items: (put_, tt, D) => {
+      if (t < A.luz) abaNocheSK(put_, n === 'cara' || n === 'durm' || n === 'ojo' ? .35 : .85);
+      if (teloN && t < A.luz) relTelonSK(put_, [n === 'hilo' || n === 'pli' ? 320 : n === 'dedal' ? 700 : s.x, 110, 1300], n === 'silla' || n === 'cielo' || n === 'general' || n === 'canica' ? 1.5 : 1.05, teloN, '10,14,58');
       if (n === 'cara') { abaGraMotasSK(put_, t, D); return; }
-      if (lejos) return;
+      if (lejos && n !== 'cielo') return;
       if (canica != null && typeof jugCanicaSK === 'function') { const c = D.canica(clamp(canica, -.1, 1.25)); jugCanicaSK(put_, t, c.x, c.z, { d: c.d, giro: c.giro }); }
-      if (n !== 'dedal') {
-        const R = abaSkiSK(put_, t, s.x, s.z, D, { anim: s.anim, t0: s.t0 ?? 0, i: s.i, dir: s.dir, y: s.y, rot: s.rot, expr: s.expr, sinGrimr: n === 'general' || n === 'canica' || n === 'va' });
+      {
+        const R = abaSkiSK(put_, t, s.x, s.z, D, { anim: s.anim, t0: s.t0 ?? 0, i: s.i, dir: s.dir, y: s.y, ...(s.vista ? { vista: s.vista } : {}), rot: s.rot, expr: s.expr, sinGrimr: n === 'general' || n === 'canica' || n === 'va' });
         abaMonSK(put_, t, 'brusca', b.x, b.z, D, { anim: b.anim, t0: b.t0 ?? 0, dir: b.dir, y: b.y, rot: b.rot });
         abaMonSK(put_, t, 'pliego', p.x, p.z, D, { anim: p.anim, t0: p.t0 ?? 0, dir: p.dir, bote: p.bote, rot: p.rot });
         if (n === 'arriba' && R) POS.ski = POS.grimr = H * .8;
       }
     } });
   /* FUMF: la lana al recibirlos */
-  if (n === 'caen') { abaOnoSK('FUMF.', t, cae.ski, G.ski[0], 120, G.ski[1], { k: 1.2, max: 1.4, dur: .8 }); abaOnoSK('fumf', t, cae.brusca, G.brusca[0], 100, G.brusca[1], { k: .8, dur: .7, rot: .06 }); abaOnoSK('pof', t, cae.pliego, G.pliego[0], 110, G.pliego[1], { k: .7, dur: .6, rot: -.12 }); }
+  if (n === 'caen' || n === 'arriba') { abaOnoSK('FUMF.', t, cae.ski, G.ski[0], 120, G.ski[1], { k: 1.2, max: 1.4, dur: .8 }); abaOnoSK('fumf', t, cae.brusca, G.brusca[0], 100, G.brusca[1], { k: .8, dur: .7, rot: .06 }); abaOnoSK('pof', t, cae.pliego, G.pliego[0], 110, G.pliego[1], { k: .7, dur: .6, rot: -.12 }); }
   if (n === 'lampara') abaOnoSK('CLIC.', t, A.luz, 2500, 4100, 11000, { k: 1.1, max: 1.5, dur: 1 });
   if (n === 'canica' || n === 'cerca') { const c = clamp(cu, 0, 1.2), x = lerp(2700, -2900, c), z = lerp(2050, 1250, c); abaOnoSK('rrrrroooommm', t, A.canT(.33), x, 300, z, { k: .9, max: 1, dur: 1.2, rot: .04, a: .9 }); }
-  if (lejos || n === 'dedal' || n === 'silla') POS.ski = POS.grimr = POS.pliego = H * .8;
+  if (lejos || n === 'silla') POS.ski = POS.grimr = POS.pliego = H * .8;
   if (n === 'hilo' || n === 'pli') POS.ski = POS.grimr = H * .2;
   POS.grimr = POS.grimr ?? POS.ski; }
 
@@ -271,32 +279,36 @@ function sceneRegimientoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKREG, R =
     tambor: [60, 1330, 1.7, -104, 70, 200, -150],
     desfile: [3300, 1450, .82, -110, 130, 0, -175],
     sigue: tt => { const x = lerp(cola0(tt) + 280, colta(tt) - 120, abaTSK(tt, S.undos, S.undos + 4.6)); return [x, 1510, 1.25, -96, 80, 560, -150]; },
+    marcha: tt => [cola0(tt) + 210 + 260 * abaTSK(tt, S.undos + 1.7, S.undos + 4.7), 1510, 2.9, -100, 60, 1130, -176],   /* entre ellos, a la altura de los fusiles */
     ultimo: tt => [colta(tt) - 70, 1510, 2.0, -92, 60, 900, -132],
     nomiran: [xp - 420, 1520, 1.0, -96, 90, 300, -170],
     coge: [xp + 40, 1520, 1.9, -82, 70, 860, -128],
     carro: [xc - 70, 1560, 1.75, -86, 70, 880, -140],
     coronel: [3420, 1880, 1.6, -100, 90, 900, -150],
     dos: [3395, 1878, 2.4, -98, 60, 1200, -128],
-    skiC: [3365, 1880, 3.3, -116, 40, 1380, -124],
-    corC: [3420, 1874, 3.1, -120, 40, 1360, -128],
+    skiC: [3378, 1880, 4.5, -92, 72, 1500, -150],   /* SKI, por encima del hombro del Coronel: desde arriba, pequeño */
+    corC: [3398, 1874, 4.3, -128, -70, 1520, -88],   /* el Coronel, por encima del hombro de SKI: desde abajo, enorme */
     fila: (tt, P) => casCamSK([3480, 1990, 1.15, -110, 80, 700, -160], [3480, 1990, 1.45, -110, 80, 900, -160], sm(P.u)),
-    pli: [3262, 1830, 4.0, -64, 70, 1500, -82],
+    pli: [3262, 1830, 4.4, -84, 88, 1560, -168],
     vanse: tt => [lerp(3330, 3190, abaTSK(tt, R.aparte[0], R.aparte[1])), 1900, 1.5, -100, 80, 900, -150],
     aparte: [2770, 2000, 1.9, -100, 90, 1130, -145],
     dosA: [2726, 1998, 2.5, -100, 60, 1350, -128],
-    corA: [2770, 1996, 3.3, -120, 40, 1550, -128],
-    skiA: [2690, 2000, 3.4, -116, 40, 1600, -124],
+    corA: [2742, 1996, 4.3, -128, -70, 1640, -88],
+    corPP: [2746, 1996, 6.4, -134, -96, 1760, -120],
+    llaveC: [2796, 1996, 7.6, -108, -60, 1790, -126],   /* la llave de su espalda, que se va parando */
+    skiA: [2706, 2000, 4.6, -92, 88, 1630, -148],
+    skiPP: [2690, 2000, 6.2, -96, 104, 1760, -104],
     sacude: [2810, 2000, 2.6, -100, 60, 1380, -130],
     lengua: [2626, 1990, 3.0, -80, 70, 1500, -110],
     firma: [2668, 1995, 2.6, -92, 60, 1400, -122],
     sube: (tt, P) => casCamSK([2720, 2000, 1.6, -110, 110, 900, -160], [2700, 2000, 1.15, -330, 50, 900, -160], Math.pow(sm(abaTSK(tt, R.sube[0] + .3, R.sube[1] + .4)), 1.2)),
     durm: tt => casCamSK([-3100, 14000, .32, -4640, 0, -500, -200], Ep.durmiente, sm(abaTSK(tt, SKREG.viveE, SKREG.END - .15))),   /* la cara baja: el bocadillo de Grímr arriba no la tapa; al irse, el encuadre de SKGRA */
   };
-  const K = [[S.A, 'tambor', 1.03], [S.desfile, 'desfile', 1.02], [S.undos, 'sigue', 1], [S.undos + 4.7, 'ultimo', 1.04], [S.nomiran, 'nomiran', 1.02], [S.ordenanzas, 'coge', 1.03], [S.carro, 'carro', 1.03],
+  const K = [[S.A, 'tambor', 1.03], [S.desfile, 'desfile', 1.02], [S.undos, 'sigue', 1], [S.undos + 1.7, 'marcha', 1], [S.undos + 4.7, 'ultimo', 1.04], [S.nomiran, 'nomiran', 1.02], [S.ordenanzas, 'coge', 1.03], [S.carro, 'carro', 1.03],
     [S.coronel, 'coronel', 1.02], [S.repasa, 'dos', 1.03], [S.llave - .1, 'corC', 1.04], [S.nollevo - .1, 'skiC', 1.04], [S.cuerda - .1, 'corC', 1.04], [S.desayuno - .1, 'skiC', 1.05], [S.oooh, 'fila', 1],
-    [S.autonomo - .1, 'dos', 1.04], [S.tapa - .05, 'pli', 1.04], [S.aparte, 'vanse', 1], [R.aparte[1] + .05, 'aparte', 1.02], [S.robaron - .1, 'corA', 1.05], [S.sepaP + .1, 'dosA', 1.02], [S.sacude, 'sacude', 1.02],
+    [S.autonomo - .1, 'dos', 1.04], [S.tapa - .05, 'pli', 1.04], [S.aparte, 'vanse', 1], [R.aparte[1] + .05, 'aparte', 1.02], [S.robaron - .1, 'corA', 1.05], [S.sepa + 1.5, 'corPP', 1.06], [S.sepaP - 1.9, 'llaveC', 1.03], [S.sepaP + .1, 'dosA', 1.02], [S.sacude, 'sacude', 1.02],
     [S.doble + .4, 'corA', 1.03], [S.deque - .1, 'skiA', 1.04], [S.ellas - .1, 'corA', 1.04], [S.cuanto - .1, 'skiA', 1.04], [S.guerra - .1, 'dosA', 1.03], [S.lengua - .3, 'lengua', 1.03],
-    [S.tanto - .1, 'skiA', 1.05], [S.firma, 'firma', 1.02], [S.gorro, 'dosA', 1.02], [S.arriba - .1, 'skiA', 1.04], [S.nohabia - .1, 'dosA', 1.02], [S.vive - .1, 'skiA', 1.03], [R.sube[0], 'sube', 1], [R.sube[1], 'durm', 1]];
+    [S.tanto - .1, 'skiPP', 1.05], [S.firma, 'firma', 1.02], [S.gorro, 'dosA', 1.02], [S.arriba - .1, 'skiA', 1.04], [S.nohabia - .1, 'dosA', 1.02], [S.vive - .1, 'skiA', 1.03], [R.sube[0], 'sube', 1], [R.sube[1], 'durm', 1]];
   const P = abaPlanoSK(t, K), n = P.n; camSet(abaCamSK(t, P, C)); fill('#2a1410');
   const enPradera = n === 'tambor', s = abaRegSkiSK(t), b = abaRegBruscaSK(t), pl = abaRegPliegoSK(t), co = abaCoronelSK(t), patio = t >= S.coronel;
   const fn = enPradera ? casPraderaSK : casCampamentoSK;
@@ -308,16 +320,19 @@ function sceneRegimientoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKREG, R =
         abaFilaSK(put_, t, D); abaVentanasSK(put_);
       }
       if (n === 'nomiran' || n === 'coge' || n === 'carro' || n === 'ultimo' || n === 'sigue' || n === 'durm') return;
+      /* los hombros de delante: quien escucha, de espaldas, en primer término */
+      if (n === 'corC' || n === 'corA') abaSkiSK(put_, t, s.x - (n === 'corC' ? 34 : 24), s.z - 128, D, { vista: 'espalda', anim: 'reposo', dir: 1, y: -6, halo: false, sinGrimr: true, est: { gorro: t >= R.gorro && atuendoSK(t) === 'gorro' } });
+      if ((n === 'skiC' || n === 'skiA') && typeof jugCoronelSK === 'function') jugCoronelSK(put_, t, co.x + (n === 'skiC' ? 22 : 10), co.z - 190, { ...D.opcSK(co.x, co.z), anim: 'reposo', dir: -1, luz: .55, sombra: false, pos: false });
       const zSki = s.z + (s.anim === 'girado' ? 6 : 0);
-      if (n !== 'corC' && n !== 'corA') { const Rk = abaSkiSK(put_, t, s.x, zSki, D, { anim: s.anim, t0: s.t0 ?? 0, dir: s.dir, expr: s.expr, sinGrimr: n === 'desfile' || n === 'tambor' || n === 'sube' && P.u > .6 || n === 'durm',
+      if (n !== 'corC' && n !== 'corA' && n !== 'corPP' && n !== 'llaveC') { const Rk = abaSkiSK(put_, t, s.x, zSki, D, { anim: s.anim, t0: s.t0 ?? 0, dir: s.dir, expr: s.expr, sinGrimr: n === 'desfile' || n === 'tambor' || n === 'sube' && P.u > .6 || n === 'durm',
         est: { gorro: t >= R.gorro && atuendoSK(t) === 'gorro' }, bolsa: t >= R.bolsa && botonesSK(t) > 0 ? botonesSK(t) : undefined });
         /* SKI firma en la lengua de Pliego */
         if (s.anim === 'firma' && Rk && typeof pliegoLenguaSK === 'function') { const m = Rk.mano || [s.x + 30, 80, s.z]; R._lengua = [m[0] + 4, m[1] - 4, s.z - .5]; } else R._lengua = null; }
-      if (patio && typeof jugCoronelSK === 'function' && n !== 'skiC' && n !== 'skiA' && n !== 'pli') jugCoronelSK(put_, t, co.x, co.z, { ...D.opcSK(co.x, co.z), anim: co.anim, t0: co.t0, cuerda: co.cuerda, lev: co.lev, ang: co.ang, dir: co.dir });
+      if (patio && typeof jugCoronelSK === 'function' && n !== 'skiC' && n !== 'skiA' && n !== 'skiPP' && n !== 'pli') jugCoronelSK(put_, t, co.x, co.z, { ...D.opcSK(co.x, co.z), anim: co.anim, t0: co.t0, cuerda: co.cuerda, lev: co.lev, ang: co.ang, dir: co.dir });
       /* el ordenanza del Coronel en el aparte (pegado a su espalda; en el «sacude» da un paso y lo sacude) */
-      if (t >= R.aparte[1] && typeof jugOrdenanzaSK === 'function' && n !== 'skiA') { const [xo, zo] = Ap.ordenanza, sac = t >= S.sacude && t < S.doble, paso = abaTSK(t, S.sacude, S.sacude + .3) * (1 - abaTSK(t, S.doble, S.doble + .35));
+      if (t >= R.aparte[1] && typeof jugOrdenanzaSK === 'function' && n !== 'skiA' && n !== 'skiPP') { const [xo, zo] = Ap.ordenanza, sac = t >= S.sacude && t < S.doble, paso = abaTSK(t, S.sacude, S.sacude + .3) * (1 - abaTSK(t, S.doble, S.doble + .35));
         jugOrdenanzaSK(put_, t, lerp(xo, Ap.coronel[0] + 56, paso), lerp(zo, Ap.coronel[1] + 3, paso), { ...D.opcSK(xo, zo), anim: sac && paso > .9 ? 'sacude' : 'reposo', dir: -1, sem: 7 }); }
-      if (n !== 'skiC' && n !== 'corC' && n !== 'corA' && n !== 'skiA' && n !== 'sacude') {
+      if (n !== 'skiC' && n !== 'corC' && n !== 'corA' && n !== 'skiA' && n !== 'corPP' && n !== 'llaveC' && n !== 'skiPP' && n !== 'sacude') {
         if (!(patio && t >= S.aparte)) abaMonSK(put_, t, 'brusca', b.x, b.z, D, { anim: b.anim, t0: b.t0 ?? 0, dir: b.dir });
         if (R._lengua && t >= R.firma[0] && t < R.firma[1] && typeof pliegoLenguaSK === 'function') pliegoLenguaSK(put_, t, pl.x, pl.z, R._lengua, { ...D.opcSK(pl.x, pl.z), y: D.lana(pl.x, pl.z), anim: 'contrato', dir: 1 });
         else if (!(patio && t >= S.aparte && t < R.saltitos[0])) abaMonSK(put_, t, 'pliego', pl.x, pl.z, D, { anim: pl.anim, t0: pl.t0 ?? 0, dir: pl.dir });
@@ -325,8 +340,10 @@ function sceneRegimientoSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKREG, R =
     } });
   if (t >= R.inserto[0] && t < R.inserto[1]) abaContratoSK(t);
   if (t >= R.firma[0] && t < R.firma[1]) abaFirmaInsSK(t);
-  if (n === 'skiC' || n === 'skiA') { POS.coronel = H * .2; POS.pliego = H * .2; }
-  if (n === 'corC' || n === 'corA') POS.ski = POS.grimr = H * .8;
+  if (n === 'skiC' || n === 'skiA' || n === 'skiPP') { POS.coronel = H * .2; POS.pliego = H * .2; }
+  if (n === 'corC' || n === 'corA' || n === 'corPP' || n === 'llaveC') { POS.ski = POS.grimr = H * .8; POS.coronel = H * .2; }
+  if (n === 'skiC' || n === 'skiA' || n === 'skiPP') POS.ski = POS.grimr = H * .8;
+  if (n === 'pli') POS.pliego = H * .8;
   if (n === 'pli') POS.coronel = POS.ski = H * .8;
   if (t >= R.inserto[0] && t < R.inserto[1] + .6) POS.pliego = 0;   /* su bocadillo, debajo del inserto hasta que se apaga (no salta arriba) */
   if (n === 'sube' && P.u > .5 || n === 'durm') POS.ski = POS.grimr = H * .8;
