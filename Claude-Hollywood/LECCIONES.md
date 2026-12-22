@@ -2077,3 +2077,24 @@ Cinco películas a la vez (*Los Huecos*, *El hombre de la espada barata*, *Paga 
 - **Un efecto largo con nombre propio** (el éter, la campana) no empieza sobre la línea que lo nombra: el golpe va con la acción y la cola, floja, debajo de la voz.
 - **La voz se mide después de añadir efectos,** no solo antes: un freno de aire nuevo bajó un «Llueve.» a 7,5 dB.
 - **`__renderSong` usa la partitura que se calcula al cargar:** parchear en caliente una función de construcción no cambia nada al diagnosticar.
+
+### La segunda vuelta: revisión de dirección (caps. 5–8 y el especial)
+El director vio los capítulos y pidió otra pasada con libertad. Un agente por película, con el guion cerrado (salvo en el especial, que cambió de trama) y permiso para rodar de nuevo.
+- **Primero un diagnóstico escrito, y luego rodar.** Hojas de contacto de la película entera, lista de lo que no se entiende o no emociona y orden por peso. Lo que más subió cada capítulo fueron tres o cuatro escenas, no cien retoques.
+- **Los momentos que importan piden un primer plano dibujado aparte.** Ampliar el sprite de cuerpo entero solo enseña píxeles gordos. Una mano que aprieta el respaldo, una máscara con los ojos bajos o una bolsa que cambia de mano, dibujadas en su propia rejilla, cuentan más que cualquier línea de diálogo.
+- **Una pelea se escribe por fases, y cada golpe tiene su animación.** De uno a varios y de varios a un gigante; parada de impacto, reacción, trozos que quedan en el suelo y uso del decorado. Si dos golpes se pueden intercambiar sin que se note, sobra uno. Y en medio, un momento quieto que cumpla la promesa de la historia.
+- **El silencio también es partitura.** Las dos líneas que más pesan del especial van sin música.
+- **La rodilla de un sprite sentado o caído se comprueba de perfil.** El codo de la pierna salía al revés porque la rodilla se colocaba siempre hacia el mismo lado; ahora `skiRodillaBien` la pone del lado al que mira el personaje, y la bota la acompaña. Las caídas se miran en tiras a 8 cuadros por segundo, no en una foto.
+- **Si varios viajes seguidos cansan, se enseñan a la vez.** La casa en corte, con las dos salas y el montaplatos entre medias, cuenta en un plano lo que antes eran ocho.
+- **Para separar a un personaje oscuro de un fondo oscuro, el velo va solo en el fondo** y el halo, detrás del personaje. Aclararlo todo quita contraste.
+- **El bocadillo tampoco puede tapar a quien escucha.** Se mira el plano entero, no solo la cara de quien habla: en dos capítulos el bocadillo alto de un personaje bajito dejaba sin cabeza a SKI.
+- **Después del último retoque se repite el barrido entero.** Lo añadido al final es lo único que nadie ha probado.
+
+### Los shorts y las miniaturas de los capítulos 5–8
+- **Si el capítulo se vuelve a rodar, el short se vuelve a encuadrar.** Los tramos siguen a sus marcas, pero un corte se puede mover 0,3 s y colar un destello del plano anterior: se miran los cuadros pegados a cada corte, no solo uno por segundo.
+- **Un detalle dibujado en 16:9 no se recorta para el vertical: se dibuja otra vez en una rejilla alta** (`ALTO_SKS`). Basta trasladar el lienzo y prolongar el fondo; las tramas empiezan en la fila 0, porque con filas negativas el módulo sale mal.
+- **Lo que se pinta a tamaño de lienzo o mide con `SW` no lo arregla el reencuadre:** un mapa a pluma o una casa en corte necesitan sus medidas propias, y sus fondos horneados con ellas al cargar.
+- **Si la ventana vertical se va muy a un lado asoma el borde del suelo:** se mueve la cámara, no la ventana. Y si el bocadillo tapa la cabeza, se aleja anclando el borde de abajo.
+- **El cuadro 0 es la portada en el móvil:** limpio, sin parpadeo y con el primer bocadillo esperando unas décimas.
+- **El cartel hereda el estado de la hora que toma prestada,** y un sonido largo que empezó antes del corte hay que reponerlo.
+- **El gancho es una situación que cualquiera ha vivido** («¿Qué le dirías a tu exjefe?»), no un chiste interno.

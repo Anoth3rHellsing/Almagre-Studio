@@ -1932,3 +1932,169 @@ La caja de siempre (fondo negro, borde blanco, retrato y «*») se parecía dema
 - **Pensado para el inglés desde el principio:** el nombre va en una tabla `es`/`en`, el ancho de línea se mide con el avance de la letra (no con un número de letras) y una línea puede cambiar el nombre (`d.nombre`, para el Octavo que pasa a llamarse Piloto).
 - **Pendiente de oído humano:** los timbres (tecleo, chispa, burbuja…) van a ≤ 0,3 del bleep y no se han escuchado.
 
+
+## Las desventuras de SKI · capítulo 2 «Primer contrato» (9:01, mundo de setas, 2026)
+Segundo capítulo de la serie. Es el primero que comparte lo común de la serie (reparto, decorados y música) con el anterior.
+- **Lo que va a repetirse se saca a la serie antes de escribir el segundo capítulo.** El tema de SKI, el acorde de Grímr, el éter, el salto, el almacén y la mezcla pasaron de `cap1/src/65_musica.js` a `ski/src/30_musica.js`. El capítulo 1 se midió escena a escena antes y después del cambio: ninguna se movió más de 0,1 LU.
+- **Una mezcla día→noche a medias cuesta el doble.** Con `noche` entre 0 y 1 el decorado pinta los dos mundos (45–55 ms por cuadro). Un anochecer barato es `noche: 1` desde el principio, `grado` que sube y un degradado de ocaso encima: 2–5 ms.
+- **Los decorados publican sus sitios** (`ALDEA_SK`, `PUENTE_SK`, `SOTANO_SK`…) y los directores los leen en lugar de copiar números. Donde se copiaron, los personajes acabaron detrás de raíces y tocones.
+- **La noche bonita no se lee.** La primera versión de la huida y del puente era fiel al decorado y no se veía a nadie. Se arregló así:
+  - luz propia y contorno azul en los personajes (`o.luz`, `o.borde`);
+  - `grado` más bajo en el decorado;
+  - los personajes de los planos de acción ocupan al menos 1/4 del alto del cuadro;
+  - en las líneas de diálogo se ve siempre a quien habla.
+- **Un personaje de papel sobre un fondo de papel desaparece.** En el sótano de los contratos, a Pliego (lengua de pergamino) se le dio un velo oscuro detrás del escritorio y un filo cálido de vela. Después, ya se le veía.
+- **Una sola cadena.** Si el reparto y el decorado dibujan los dos el mismo objeto, se elige uno; el que llega a su ancla en el suelo es el del decorado.
+- **Un objeto en la boca tiene que verse antes de comérselo.** El chiste del contrato comido necesita un plano previo con el papel en la mano de la Mayor, y luego en la boca de Brusca.
+
+## Las desventuras de SKI · capítulo 1 · la publicación (MP4, short y miniaturas, 2026)
+- **Se exporta una copia fija del HTML, no `dist/<película>.html`.** El Exportador guarda en su plan la huella del HTML (tamaño y fecha): si otro agente reconstruye a mitad de render, la reanudación empezaría de cero. `python build.py --tag pub` y `cmp` contra el `dist/` aprobado; se exporta la copia.
+- **El reencuadre vertical del motor sirve para SKI sin tocar el capítulo,** pero se va al grupo más grande: en el primer plano de SKI tirado en la nieve elegía a Brann y los trasgos, y SKI hablaba cortado en el borde. Para esos planos el short envuelve `camSet` y, en sus tramos de la hora de la película, llama a `camSetH` (el `camSet` sin reencuadre) y pone la ventana en el centro del plano 16:9, que es donde la película puso al sujeto (`CENTRO_SKS` en `ski/cap1/short/src/50_short.js`).
+- **El guion de la película se queda como está; el short lleva el suyo.** Las escenas (la máscara que brilla al hablar), la música (`sonGrimrTodoSK`) y `sonEscenaSK` (que lee `ESCENAS_SK` y `Q_SK`) leen `DLG` a la hora de la película. El short no renombra nada: hace `DLG_SKS` con las líneas de sus tramos movidas a su hora, afina las dos listas con `bocPrep` y solo dibuja y hace sonar la suya.
+- **El motor de SKI no trae `seg`** (era de los módulos de Almagre): un short copiado de otro revienta en el primer fundido. Y en el calentamiento del Exportador se dibuja t < 0: el tramo que se busque tiene que aceptarlo.
+- **Las miniaturas salen de la misma página que el short** (`?mini=…`): la escena a pelo llamada con su hora, sin `bocDraw`, oscurecida donde va el texto, la frase en Cinzel con borde y el logo de la serie con la máscara. Un mismo navegador saca las cuatro (`window.__mini`). Ojo con el texto encima de la cabeza del protagonista: en la del short, «DE HVÍTMARK» tapaba el casco y bajó a la esquina.
+- **El scratchpad puede ser compartido con otros agentes:** se usan carpetas con nombre propio, nunca `c/`, `s/` o `out/`.
+- **Verificado:** el capítulo, 23 314 fotogramas en 47 min con dos navegadores, −14,6 LUFS y −1,1 dBTP; el short (0:56), −13,9 LUFS y −3,6 dBTP, barrido sin errores y 314 eventos de audio sin errores. Pendiente de oído humano.
+
+### Segunda vuelta del capítulo 2 (notas del director)
+- **Un capítulo empieza con la cabecera de la serie.** Sin intro, los primeros segundos parecían rotos: había silencio y no había título. La cabecera (`ski/src/40_cabecera.js` y `31_cabecera_musica.js`) toma el número y el título del capítulo como parámetros, y su música enlaza con la primera escena para no dejar ningún hueco.
+- **El motor sube el máster en rampa en el primer segundo** (`min(1, t/1.2 + .1)`) para que no haya chasquido. Si la película empieza con un golpe, `FILM.fade` lo compensa. Al exportar no hace falta.
+- **El suelo tiene que llegar a los bordes del cuadro en cualquier plano abierto.** Para que no flote nada, la bruma va por encima del horizonte, nunca por debajo. Una falda del color de la lejanía tapa lo que queda bajo el horizonte.
+- **Un camino curvo no se pinta dentro de las texturas del suelo,** porque `hplane` lo parte en tiras y sale en dientes de sierra. Va como una cinta propia con su proyección.
+- **Una escalera por la que baja alguien es geometría 3D, no un cartel.** El hueco del techo, el primer peldaño y la trayectoria de cada personaje salen de las mismas medidas, y el sonido pisa en cada peldaño, no a un ritmo fijo.
+- **Si una pose cambia el arma, el arma cambia en el sprite, no en una capa aparte.** Las amanitas llevan `o.arma` ('lanza', 'rota' o 'ninguna') en todas sus poses. Desde el desarme, eso se mantiene en todas las escenas que vienen después.
+- **Al interpolar fotogramas clave,** si a uno de los dos extremos le falta una clave, el valor no puede quedar `undefined`.
+- **Una pelea se coreografía en una tabla:** tiempo, golpe, respuesta y plano. Ningún golpe se repite, hay pausas de impacto en los choques buenos y el terreno participa (tablas que saltan, barandilla que se comba).
+
+## Las desventuras de SKI · capítulo 2 · la publicación (MP4, short y miniaturas, 2026)
+- **Un inserto pensado para 16:9 no se reencuadra: se compone otra vez para el vertical.** El contrato de las cuatro firmas se salía por los lados. En el short, `aldInsertoSK` se envuelve y, en vertical, dibuja su propio papel a pantalla completa (`insertoVSKS` en `ski/cap2/short/src/50_short.js`): las tres firmas una debajo de otra y la letra pequeña abajo, con los mismos tiempos y la misma pluma.
+- **El encuadre vertical por tramos necesita zum, no solo centro.** `ENCUADRE_SKS` lleva `[desde, hasta, c, k, ym]`: centro horizontal, zum y la altura de pantalla que se queda quieta (`CAM.zoom *= k; CAM.ty = ty0*k + ym*(1-k)`). Hay dos motivos:
+  - si se aleja la cámara sin fijar el suelo, sale negro por debajo;
+  - en vertical los bocadillos van siempre arriba, así que una cara que quede en el tercio superior se tapa (la tapa de Pliego).
+- **Una pelea en vertical va en un solo plano abierto** (`k = .6`, con el suelo fijo). Con los cortes de la película, el vertical enseñaba pared vacía en la mitad de los golpes.
+- **El nivel de cada tramo del short se iguala después del compresor** (`MUS_SK.post`, en `beds`, con un factor por tramo). Los tres tramos salieron a −16,9, −13,9 y −11,1 LUFS. `FILM.fade` no vale para esto, porque solo actúa en directo y no en el render del Exportador. Al subir un tramo, se vuelve a medir el pico verdadero: el ¡TONC! del bastón pasó a +0,2 dBTP.
+- **El logo nuevo de la serie en una miniatura es el de la cabecera, no una versión en Cinzel:**
+  - `entM` (la I mordida), con las dos mitades separadas por el tajo y la de arriba desplazada;
+  - «LAS DESVENTURAS DE» encima;
+  - celda de 10 px o más a 720 de alto, para que se lea a 160 px.
+  
+  Las frases van con la misma letra pixel (`cabTextoSK`). Con `alto` en `frasesMSK`, la frase no baja hasta el logo.
+- **Para rehacer una miniatura vieja con otro logo, primero se comprueba que la vieja sale igual píxel a píxel.** Así se sabe que lo único que cambia es el logo (`presNuevo` en `ski/cap1/short/src/60_miniaturas.js`).
+- **La cuenta atrás del Exportador miente cuando la CPU no da para todo.** Mientras x264 y los dos navegadores de imagen trabajaban, cada segmento de sonido de 30 s tardaba media hora y la estimación decía 28 min para el final. Al acabar la imagen, cada segmento tardó unos 40 s.
+- **El Exportador borra su carpeta `.partes` al terminar bien, `sonido.wav` incluido.** Si se piensa retocar el audio, hay que guardarlo antes. Aquí no se guardó, y el arreglo del pico se hizo sobre el AAC.
+- **Un chasquido de una sola muestra da +1,8 dBTP después del AAC.** Pasó con «¡Un forastero!» a 73,0 s, aunque el render anterior medía −1. El pico verdadero cambia de un render a otro, así que se mide siempre el MP4 final. El arreglo fue recodificar solo el audio, sin tocar la imagen:
+  ```
+  ffmpeg -i X.mp4 -map 0:v -map 0:a -c:v copy -af "aresample=192000,alimiter=limit=0.79:attack=1:release=30:level=false,aresample=48000" -c:a aac -b:a 256k X.limitado.mp4
+  ```
+  La imagen queda idéntica (mismo MD5 del flujo de vídeo) y el resultado medía −14,4 LUFS y −1,8 dBTP.
+- **Con poco disco, los bloques terminados se pueden mover a `/dev/shm` y dejar un enlace en su sitio.** El Exportador los sigue encontrando, y así cabe el último paso, la unión.
+- **Las partes de menos de 380 MiB se cortan en fotogramas clave con el muxer `segment`.** Se comprueban así:
+  - `framemd5` de las partes contra el original: los paquetes son iguales;
+  - la unión con `concat`, comparada con el original pasado por `h264_mp4toannexb`, porque el demuxer `concat` lo aplica y el `md5` de la unión no coincide con el del original aunque los fotogramas sean los mismos.
+
+## Las desventuras de SKI · capítulo 3 «La espada barata» (9:06, el Mar de Dunas, 2026)
+Tercer capítulo, el primero con siete agentes a la vez: dos de reparto (los monstruos nuevos; SKI y la ballena), dos de decorados, música y dos directores.
+- **Lo que pinta la carga de la serie se paga en todos los capítulos.** La tierra de nadie del capítulo 1 se pintaba en `LOAD_SERIE_SK` también en los capítulos 2 y 3, que no la usan: 58 de los 89 s de carga. Cada paso de carga que solo sirve a un capítulo pregunta antes por una marca de ese capítulo (`typeof SKNAD === 'undefined'`, como ya hacían las setas con `SKATE`); fuera de él, el decorado se pinta la primera vez que se usa. Para encontrar estos pasos: envolver `FILM.load` y medir cada uno (`scratchpad/pasos.js`: un `addInitScript` que, en `DOMContentLoaded`, cambia cada `[texto, fn]` por una versión cronometrada).
+- **Dentro de `at(t, a => …)`, `a` es tiempo de audio.** Las duraciones se calculan siempre con instantes de película (`X.fin − X.inicio`), nunca con `X.fin − a`: en directo casi coincide, pero al renderizar sin conexión o al exportar, las notas y los ruidos se quedan sonando cientos de segundos (una escena daba −11 LUFS con la voz enterrada).
+- **Al hornear por píxel, nada de `for (const … of [..])` ni funciones dentro del bucle.** La sombra del suelo de Varadero tardaba 24 s; con constantes, una caché de los toldos y un descarte por caja, 2,5 s.
+- **Leer el lienzo principal cuesta caro.** `drawImage(ctx.canvas)` para un reflejo o una calima son unos 40 ms por cuadro en CPU: el reflejo del oasis y la calima se pintan sin copiar la pantalla.
+- **Los decorados publican sitios y una función para poner gente encima.** En dunas con pendiente, `D.opcSK(x, z)` da la altura de la arena, la luz de la cara en sombra y quita la sombra plana (que siempre cae en y 0). Donde un director copió números de un respaldo (los arcos de Varadero cada 700 en vez de cada 480), hubo que rehacer el plano.
+- **Un personaje enorme no cabe en la rejilla.** La ballena de arena va por partes (aleta, lomo, ojo, boca, cola, salto, estornudo), con su propio dibujo y dos modos: en el mundo 2.5D, ordenada por z, o como capa de pantalla. El ojo y la boca en primer plano dan la escala; el lomo entero lejos se lee como una loma baja.
+- **Siete agentes a la vez cargan la máquina.** Con una carga media de 10 en 4 núcleos, la página tardaba hasta 3 minutos en estar lista: las pruebas esperan hasta 900 s, cada agente usa su etiqueta de build y solo guarda cuando su archivo pasa `node --check`, y los informes se reenvían a los directores en cuanto llegan (las API exactas en el mensaje, para que no copien números).
+
+### Pulido tras la revisión del director (cap. 3)
+- **Un suelo con relieve no se pinta con tiras y triángulos afines.** Tres `hplane` y una malla de 16 × 13 quads daban bandas, saltos de trama y parches de borde recto (los quads con un vértice tras el plano cercano se descartaban y asomaba el llano). El suelo entero se traza como campo de alturas en un lienzo pequeño, con mapas de luz horneados; además el cuadro sale más barato que con `drawImage` de tiras.
+- **Lo pintado y lo pisado salen de la misma función.** La cresta analítica era un filo que la malla no alcanzaba: los personajes «volaban» 17 px. Regla: redondear el filo en la función de altura y pintar con ella; nunca una `y` a ojo ni `y: 0` en una escena con relieve.
+- **Un decorado propio dibujado a otra z que quien lo pisa hace flotar al personaje** en cuanto se mueve la cámara.
+- **El lienzo del sprite corta lo que el personaje enseña.** La espada que presentaba el tendero se cortaba porque su lienzo medía 100 px: lo que un personaje sostiene y luce se dibuja aparte o el lienzo se dimensiona para ello.
+- **Un objeto compartido entre dos personajes se dibuja aparte**, anclado a los dos (mano y dientes), no como parte del sprite de uno.
+- **Una calle sin vecinos se nota más que una textura.** Medio centenar de figurantes en bucle función de t cuestan ~10 ms si no llevan luz por sprite (con ella, ~90 ms).
+- **Un tinte `screen` complementario al color del personaje lo deja gris**; y espejar una imagen ya girada invierte el giro (no multiplicar además por `dir`).
+
+## Las desventuras de SKI · capítulo 4 «Precio por kilo» (11:46, Bajamar, 2026)
+Cuarto capítulo, bajo el agua, con diez agentes en dos tandas: primero reparto, decorados y música (cinco); después cinco directores, cada uno con dos o tres escenas.
+- **Hay un tope de unos 30 MB de lienzos distintos por cuadro.** Por encima, el cuadro pasa de ~10 ms a ~40 ms sin que cambie el JS: la GPU empieza a subir y bajar texturas. Se mide sumando `ancho × alto × 4` de cada lienzo que se dibuja en el cuadro; un decorado grande se parte en zonas y cada plano dibuja solo las suyas.
+- **El `tono` y la `vig` de `postFx` no se animan.** Cada valor nuevo rehace su capa. Un resplandor que crece es un ítem del mundo en modo `screen` detrás de los personajes, o un nivel que se le pasa al decorado; el tono por plano es fijo.
+- **Con la cámara dentro de una sala, las tiras de `hplane` colocan mal el suelo horneado.** El suelo interior se pinta con su propio plano (aquí `negPlanoSK`), no con el del exterior.
+- **La luz por sprite cuesta 1–1,5 ms por personaje y pasada.** En un plano corto basta la pasada de oscurecer; tinte y borde se dejan para los generales. Una cola de veinte peces va sin luz propia. `luces: 0` y `rayos: 0` en interiores y planos cortos ahorran 4–6 ms.
+- **Un personaje que cambia de aspecto lleva una segunda ficha, no una ficha más grande.** SKI bajo el agua es `ELENCO.ski4`; la de los capítulos 1–3 no se toca. Se comprueba con fotos idénticas píxel a píxel y con un hash de cuadros de los capítulos anteriores, antes y después.
+- **La continuidad del protagonista es una sola función de `t`.** `skiEstadoSK(t)` dice qué lleva puesto SKI en cada instante (burbuja, agua, parches, etiqueta, pie). Los cinco directores la llaman igual; quien necesita otra cosa pasa un `extra`, no escribe su propia tabla.
+- **Cada director publica sus instantes y el músico los lee.** `<prefijo>TiemposSK()` devuelve `{ SKXXX: { clave: t } }`; la música recorre todas las que encuentra. Así un golpe que el director mueve en el pulido se mueve solo en el sonido. La forma se acuerda antes de rodar: cambiarla a mitad obligó a avisar a los cinco.
+- **Un dato mal dado en el encargo se rueda tal cual.** El encargo decía que el marcador de turno pasaba a 18 en la primera escena de Bajamar, y el guion lo deja para horas después (ese es el chiste). Los números y los gags que dependen de otra escena se copian del guion, no de memoria.
+- **Dos agentes escriben el mismo texto en dos sitios.** El acta del sello y la de la subasta decían cosas distintas. Los rótulos que salen en más de un decorado se fijan en el encargo común.
+- **Lo que un personaje hace entre dos planos se ve o no existe.** Aparecer por corte en otro sitio, un martillazo fuera de cuadro o un sombrero que cambia de mano sin gesto fueron las notas más repetidas del pulido: bajar, coger y volver ocupan medio segundo y van en plano.
+- **Un personaje a medias en el borde es peor que ninguno.** En los planos cortos, o entra entero como oyente o sale del cuadro; el plano se abre o el vecino se aparta medio metro.
+- **Los testigos van donde no los tapen los que pelean.** En el duelo, Brusca y Pliego no cabían a pie de pista: subidos al estrado quedan por encima de las cabezas en todos los planos que ya existían.
+- **El bocadillo se coloca contra lo que tapa en ese plano**, no en un sitio fijo: abajo si lo que importa es un cartel o una talla arriba, arriba si es el suelo.
+- **La prueba de audio con voz tarda unos 25 minutos** y solo enseña los ocho primeros avisos; `trim` por encima de 1,8 apenas sube los LUFS (lo frena el limitador): una frase enterrada se arregla bajando la música debajo de ella. Antes de nombrar un instrumento se busca en los `65_musica.js` de los capítulos anteriores.
+- **Con la máquina cargada, los milisegundos no se pueden comparar.** La misma medida baila ±4 ms con otros navegadores abiertos. El coste se mide intercalando A y B en la misma pasada, o al final con la máquina libre.
+
+### Notas del director tras la primera proyección (cap. 4)
+- **Una frase dicha a algo que el protagonista lleva puesto se entiende dicha a él.** La Recolectora le hablaba a la máscara («Y usted, tranquila») y se leyó como un error de género con SKI. Si el interlocutor es un objeto en la cara de otro, alguien lo dice en voz alta: aquí SKI protesta («¡Soy un hombre!») y ella aclara «No hablaba con usted».
+- **Si el mundo impone una regla al protagonista, hay que decir por qué no se la impone a los demás.** SKI necesita burbuja para respirar y sus dos compañeros no llevaban: bastaron dos frases del burbujero y un plano de cada uno.
+- **Añadir frases mueve todo lo que viene detrás, y no pasa nada si nadie escribió instantes a mano.** Catorce segundos más en dos escenas: las cámaras, los gestos y la música siguieron solos porque todo cuelga de las marcas de `dialogos.py`. Antes de regenerar, se buscan números absolutos en las escenas (`grep -E "[1-6][0-9]{2}\.[0-9]"`).
+- **Los artefactos de GitHub Actions tienen una cuota por cuenta, no por repositorio.** El flujo del Exportador falló al subir sus instaladores porque la cuota de la cuenta estaba llena. Los archivos que hay que entregar pasan de un trabajo a otro por la propia release (marcada «en pruebas» hasta que el instalador supera su prueba), que no cuenta para esa cuota.
+- **En PowerShell, `Start-Process -Wait` espera también a los procesos que deja abiertos el programa.** La prueba del instalador en Windows se quedó colgada veinticuatro minutos: el lanzador abre `pythonw` y termina, pero `-Wait` seguía esperando a `pythonw`, que es el servidor y no acaba. Para esperar solo al programa: `$p = Start-Process -PassThru …; $p.WaitForExit(ms)`. Y todo trabajo que abra un programa lleva `timeout-minutes`, porque sin tope son seis horas de minutos de Windows.
+
+### El short del capítulo 4 (0:58)
+- **En un plano con la cámara en marcha, el encuadre vertical a mano también se mueve.** `ENCUADRE_SKS` daba un centro fijo por tramo; en el plano en que la Recolectora sale de detrás de la estantería, cualquier centro fijo dejaba fuera a quien hablaba al principio o al final. Ahora `c` puede ser una función de la hora (`ft => lerp(90, 500, …)`) y la ventana la acompaña.
+- **Para dejar sitio a un rótulo arriba, el zum de la miniatura puede ser menor que 1 y anclado al borde de abajo** (`[.7, 178, 500]`): la escena baja entera, la cabeza del personaje sale de debajo del texto y lo que se gana por arriba es techo. Anclar en la x de quien no debe moverse evita que acabe debajo del logo.
+- **El gancho del short es una pregunta que el primer plano contesta solo:** «¿CUÁNTO VALES AL PESO?» sobre SKI subiendo a una báscula. Los tramos se eligieron para que no haga falta haber visto la serie (se quedó fuera el cruce de Grímr con la báscula, que es mejor chiste pero pide saber quién es Grímr).
+
+
+## Las desventuras de SKI · capítulos 5–8 y el especial de cruce (temporada 1 completa, 2026)
+Cinco películas a la vez (*Los Huecos*, *El hombre de la espada barata*, *Paga doble*, *La Compañía Gris* y *La factura*) con unos cuarenta agentes: reparto, decorados y música; después directores de dos o tres escenas; y al final un **integrador por película** que verifica, arregla y deja el guion al día. El integrador encontró en todas algo que los directores no podían ver solos.
+
+### Producción con muchos agentes
+- **Hace falta un integrador por película.** Cada director ve sus escenas. Solo quien monta la película entera ve los bocadillos que saltan en un corte, las claves que la música no lee o un plano pensado para alguien sentado que ya se ha levantado.
+- **Lo que publican las escenas y no lee la música se pierde sin aviso.** Basta un Proxy sobre cada `xxxTiemposSK()` que apunte las claves leídas (`cap6/pruebas/claves.js`) para encontrarlo en un segundo. Se pasa antes de entregar.
+- **Las pruebas sin etiqueta abren la build vieja.** Antes de sacar conclusiones, se comprueba que la página probada es la recién construida (`typeof sceneXxx` o la hora del archivo).
+- **La máquina tiene unos 14 GB para todos.** Con varios agentes, el sistema mata a Chromium por memoria. La regla: un navegador por agente, `free -m` por encima de 3000 antes de abrirlo, `timeout` en todo y cerrarlo entre tandas.
+
+### Bocadillos
+- **Un corte en la entrada o la salida de un bocadillo lo hace saltar de lado.** El bocadillo entra 0,12 s antes de su línea y sale 0,15 s después. Si el plano nuevo tiene otro `POS`, la caja aparece tenue en un lado y salta al otro. Se corta al menos 0,15 s antes de la línea o se deja `POS[who]` igual en los dos planos (`cap5/pruebas/bocadillos.js` lista los casos).
+- **Dos voces a la vez en el mismo lado:** `bocDraw` usa `setTransform` absoluto, así que el desplazamiento se suma a esa llamada mientras pinta. Un `translate` previo no sirve.
+- **Un plano pensado para un personaje sentado no sirve cuando se levanta:** le corta la cabeza y el bocadillo, anclado con `POS`, le tapa la cara. En las hojas cada 2 s se ve enseguida.
+
+### Coste sin GPU
+- **Sin GPU, el coste está en el rasterizado, no en el JS.** Hubo planos con 5–6 ms de JS y más de 30 ms por cuadro. Medir funciones envueltas solo mide lo que se encola: hay que medir con el cuadro rasterizado (`PINTA=1`) y apagar piezas de una en una, alternando antes y después.
+- **Cada capa de luz de un sprite (`o.luz`, `o.borde`) es otra copia escalada a pantalla.** En los primeros planos eran 13 de 33 ms. Si las capas se componen al tamaño del sprite y se pega una sola copia, el resultado es idéntico píxel a píxel (`cap7/src/97_integracion.js`; queda llevarlo a `ski/src/10_reparto.js`).
+- **Nubes de polvo con muchas bocanadas grandes:** con la mitad de bocanadas y más alfa se ve igual y cuesta la mitad.
+- **Un brillo aditivo muy cerca de la cámara cuesta mucho y apenas se ve.** Fundir su alfa con la distancia (de 500 a 1200 cm) ahorró ~8 ms.
+- **Si detrás de un iris o una máscara va un cuadro quieto, se hornea una vez al cargar:** repintar la escena entera para verla por un agujero eran 30 ms.
+- **Lo largo que se pinta de una vez a una sola profundidad** (los cantos de las baldas) se monta encima de los personajes: va en tramos, cada uno con su profundidad.
+- **Las motas con tamaño `PS(z)` se vuelven cuadrados enormes con la cámara cerca:** se apagan por debajo de unos 4 m o se limita su tamaño en píxeles.
+- **Con la carga cerca del número de núcleos, el primer instante medido siempre sale inflado:** se mide en segunda pasada, después de `__seek`.
+
+### Sonido
+- **Para saber qué tapa una línea, se silencia cada bus o cada sonido por separado y se vuelve a medir** (`cap7/pruebas/tapa.js`, o reasignar la función global en el render sin conexión). Casi nunca era la música: eran martillos a compás, pasos sobre papel, el vidrio de un frasco o un tono largo que había empezado antes.
+- **Una percusión a compás que cae encima de las sílabas no se arregla con un agache suave:** tiene que bajar a ×0,3–0,4 bajo la voz.
+- **`agacheEsp` solo agacha la música.** Los pasos y efectos que coinciden con una voz se bajan en su propia partitura.
+- **En las líneas susurradas hay que callar la música:** agacharla no basta.
+- **El `trim` va antes del compresor y apenas mueve los LUFS.** El ajuste fino va en `post`. Para subir un tramo flojo dentro de una escena, la ganancia va después del compresor y solo en ese tramo.
+- **Un camino de audio que se salta `AU.master` pierde su ganancia** (×3, unos 9,5 dB). Si la mezcla le aplicó un filtro, se deshace antes de volver: un estante RBJ de −G y otro de +G en la misma frecuencia se anulan.
+- **El ataque del compresor (4 ms) deja pasar los picos de voz,** y bajar el `trim` no lo arregla. Lo que funciona es un limitador rápido antes del techo (1 ms, 20:1, −3 dB).
+- **Un efecto largo con nombre propio** (el éter, la campana) no empieza sobre la línea que lo nombra: el golpe va con la acción y la cola, floja, debajo de la voz.
+- **La voz se mide después de añadir efectos,** no solo antes: un freno de aire nuevo bajó un «Llueve.» a 7,5 dB.
+- **`__renderSong` usa la partitura que se calcula al cargar:** parchear en caliente una función de construcción no cambia nada al diagnosticar.
+
+### La segunda vuelta: revisión de dirección (caps. 5–8 y el especial)
+El director vio los capítulos y pidió otra pasada con libertad. Un agente por película, con el guion cerrado (salvo en el especial, que cambió de trama) y permiso para rodar de nuevo.
+- **Primero un diagnóstico escrito, y luego rodar.** Hojas de contacto de la película entera, lista de lo que no se entiende o no emociona y orden por peso. Lo que más subió cada capítulo fueron tres o cuatro escenas, no cien retoques.
+- **Los momentos que importan piden un primer plano dibujado aparte.** Ampliar el sprite de cuerpo entero solo enseña píxeles gordos. Una mano que aprieta el respaldo, una máscara con los ojos bajos o una bolsa que cambia de mano, dibujadas en su propia rejilla, cuentan más que cualquier línea de diálogo.
+- **Una pelea se escribe por fases, y cada golpe tiene su animación.** De uno a varios y de varios a un gigante; parada de impacto, reacción, trozos que quedan en el suelo y uso del decorado. Si dos golpes se pueden intercambiar sin que se note, sobra uno. Y en medio, un momento quieto que cumpla la promesa de la historia.
+- **El silencio también es partitura.** Las dos líneas que más pesan del especial van sin música.
+- **La rodilla de un sprite sentado o caído se comprueba de perfil.** El codo de la pierna salía al revés porque la rodilla se colocaba siempre hacia el mismo lado; ahora `skiRodillaBien` la pone del lado al que mira el personaje, y la bota la acompaña. Las caídas se miran en tiras a 8 cuadros por segundo, no en una foto.
+- **Si varios viajes seguidos cansan, se enseñan a la vez.** La casa en corte, con las dos salas y el montaplatos entre medias, cuenta en un plano lo que antes eran ocho.
+- **Para separar a un personaje oscuro de un fondo oscuro, el velo va solo en el fondo** y el halo, detrás del personaje. Aclararlo todo quita contraste.
+- **El bocadillo tampoco puede tapar a quien escucha.** Se mira el plano entero, no solo la cara de quien habla: en dos capítulos el bocadillo alto de un personaje bajito dejaba sin cabeza a SKI.
+- **Después del último retoque se repite el barrido entero.** Lo añadido al final es lo único que nadie ha probado.
+
+### Los shorts y las miniaturas de los capítulos 5–8
+- **Si el capítulo se vuelve a rodar, el short se vuelve a encuadrar.** Los tramos siguen a sus marcas, pero un corte se puede mover 0,3 s y colar un destello del plano anterior: se miran los cuadros pegados a cada corte, no solo uno por segundo.
+- **Un detalle dibujado en 16:9 no se recorta para el vertical: se dibuja otra vez en una rejilla alta** (`ALTO_SKS`). Basta trasladar el lienzo y prolongar el fondo; las tramas empiezan en la fila 0, porque con filas negativas el módulo sale mal.
+- **Lo que se pinta a tamaño de lienzo o mide con `SW` no lo arregla el reencuadre:** un mapa a pluma o una casa en corte necesitan sus medidas propias, y sus fondos horneados con ellas al cargar.
+- **Si la ventana vertical se va muy a un lado asoma el borde del suelo:** se mueve la cámara, no la ventana. Y si el bocadillo tapa la cabeza, se aleja anclando el borde de abajo.
+- **El cuadro 0 es la portada en el móvil:** limpio, sin parpadeo y con el primer bocadillo esperando unas décimas.
+- **El cartel hereda el estado de la hora que toma prestada,** y un sonido largo que empezó antes del corte hay que reponerlo.
+- **El gancho es una situación que cualquiera ha vivido** («¿Qué le dirías a tu exjefe?»), no un chiste interno.
