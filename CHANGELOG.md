@@ -18,6 +18,12 @@ Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La v
 - `sync.py --check` compara el contenido del zip y no sus bytes, que cambian con la versión de zlib.
 - El motor Escenarios y las películas no cambian.
 
+## [1.35.23] — *Fuera de cámara* (especial de Navidad)
+- Añadido el especial de Navidad de Ramiro Lagos (*Fuera de cámara*, 22:48): decorados con luz horneada, personajes iluminados por píxel y modo ligero para equipos sin tarjeta gráfica.
+- Nuevo módulo del motor: bocadillos con carácter (`escenarios/src/17_bocadillos.js`).
+- El reparto de SKI (`ski/src/`, `ski/cruce/src/`), sin sus capítulos: lo usa el especial.
+- Los números 1.35.17–1.35.22 son de la rama de *Alta voz* y SKI, que todavía no está en `main`.
+
 ## [1.35.16] — *Panorama para mordisquear* (ep. 37)
 - Añadido el episodio 37 (*Panorama para mordisquear*, Ramiro 20), su short (*Hay un topo*) y sus miniaturas en la tabla de la temporada y en las lecciones.
 - Nuevo personaje Tequila, bar de cine negro con lamas en dos pasadas y pared de recortes.
