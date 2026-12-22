@@ -1,7 +1,7 @@
 /* =====================================================================
    TINTA 3D · 02 · la GPU (WebGL2 del navegador, sin librerías)
    Programas con atributos en sitio fijo (layout(location)), mallas en VAO, texturas de destino y búferes de cuadro.
-   Atributos: 0 posición · 1 normal · 2 color · 3 extra (partículas) · 4–7 matriz por instancia.
+   Atributos: 0 posición · 1 normal · 2 color · 3 extra (partículas) · 4–7 matriz por instancia · 8 huesos · 9 pesos (piel con esqueleto).
    ===================================================================== */
 (function (T) {
   const G = T.G = { c: null, g: null, ok: false, tried: false, P: {}, w: 0, h: 0, stats: { draws: 0, tris: 0 } };
@@ -40,6 +40,7 @@
     else if (v.i !== undefined) g.uniform1i(l, v.i);
     else if (v.v4) g.uniform4fv(l, v.v4);
     else if (v.f) g.uniform1fv(l, v.f);                                                // listas de float (radios de luz)                                              // listas de vec4 (estilos)
+    else if (v.m4) g.uniformMatrix4fv(l, false, v.m4);                               // listas de mat4 (huesos)
     else if (v.length === 16) g.uniformMatrix4fv(l, false, v);
     else if (v.length === 2) g.uniform2fv(l, v); else if (v.length === 3) g.uniform3fv(l, v); else if (v.length === 4) g.uniform4fv(l, v);
     else g.uniform3fv(l, v instanceof Float32Array ? v : new Float32Array(v));   // listas de vec3 (luces)
@@ -50,6 +51,7 @@
     const at = (loc, data, size) => { const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, data, g.STATIC_DRAW);
       g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, size, g.FLOAT, false, 0, 0); return b; };
     at(0, geo.p, 3); at(1, geo.n, 3); at(2, geo.c, 3); if (geo.x) at(3, geo.x, geo.xs || 4);
+    if (geo.j) { at(8, geo.j, 4); at(9, geo.w, 4); }                                 // piel: 4 huesos y 4 pesos por vértice
     let n = 1;
     if (inst) {
       const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, inst, g.STATIC_DRAW);

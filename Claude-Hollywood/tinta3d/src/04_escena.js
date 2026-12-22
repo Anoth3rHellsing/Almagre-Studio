@@ -10,6 +10,7 @@
      const lienzo = T3D.render(esc, cam, t, { w, h, estilo: 'tinta' });   // → el canvas WebGL, para pegarlo en el 2D
 
    Un nodo con luz = { c, r } es un farol: su posición en el mundo ilumina la escena (hasta 6).
+   Un nodo con huesos (Float32Array de 16 × n, hasta 32) es una malla con piel: se dibuja con los programas PIEL.
    ===================================================================== */
 (function (T) {
   const { M4, Q, G } = T;
@@ -62,7 +63,11 @@
     som: T.prog('som', T.SH.VS(''), T.SH.FS_SOMBRA), somI: T.prog('somI', T.SH.VS('#define INST'), T.SH.FS_SOMBRA),
     cielo: T.prog('cielo', T.SH.VS_PANT, T.SH.FS_CIELO), part: T.prog('part', T.SH.VS_PART, T.SH.FS_PART),
     tinta: T.prog('tinta', T.SH.VS_PANT, T.SH.FS_TINTA),
+    escP: T.prog('escP', T.SH.VS('#define PIEL'), T.SH.FS('#define PIEL')), somP: T.prog('somP', T.SH.VS('#define PIEL'), T.SH.FS_SOMBRA),
   });
+  /* qué programa toca a cada nodo: con instancias, con piel (huesos) o normal; los huesos van como lista de mat4 */
+  const progDe = (P, n, sombra) => n.huesos ? (sombra ? P.somP : P.escP) : n.inst ? (sombra ? P.somI : P.escI) : (sombra ? P.som : P.esc);
+  const huesosU = n => n.huesos ? { uHueso: { m4: n.huesos } } : {};
   const malla = n => n.M || (n.M = T.subir(n.geo, n.inst));
   const matU = m => ({ uColor: m.color, uTinta: m.tinta, uEmis: m.emis, uBrillo: m.brillo, uDoble: m.doble, uMece: m.mece, uAgua: m.agua });
 
@@ -104,8 +109,8 @@
     T.destino(R.s); g.enable(g.DEPTH_TEST); g.depthMask(true); g.disable(g.CULL_FACE); g.clear(g.DEPTH_BUFFER_BIT);
     if (conSol > 0) {
       g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(2, 4);
-      for (const n of solidos) { if (!n.mat.sombra) continue; const pr = n.inst ? P.somI : P.som;
-        T.use(pr, { uVP: shM, uM: n.W, uT: t, uMece: n.mat.mece }); T.dibuja(malla(n)); }
+      for (const n of solidos) { if (!n.mat.sombra) continue; const pr = progDe(P, n, true);
+        T.use(pr, Object.assign({ uVP: shM, uM: n.W, uT: t, uMece: n.mat.mece }, huesosU(n))); T.dibuja(malla(n)); }
       g.disable(g.POLYGON_OFFSET_FILL);
     }
 
@@ -117,8 +122,8 @@
     const cieloU = (VP, eye, res) => Object.assign({ uIVP: M4.inv(VP), uCam: eye, uSun: sun, uSunC: T.scl(amb.solC, conSol), uSky: amb.cielo, uHor: amb.hor,
       uFogC: amb.niebla.c, uDisco: amb.disco || [.7, .18, .12], uT: t, uNubes: amb.nubes ?? 1, uSol: amb.discoVis ?? (conSol > 0 ? 1 : 0), uRes: res }, E);
     const pinta = (lista, VP, V, eye, res, clip, refl) => {
-      for (const n of lista) { const pr = n.inst ? P.escI : P.esc;
-        T.use(pr, Object.assign({}, base, matU(n.mat), { uVP: VP, uV: V, uCam: eye, uM: n.W, uRes: res, uClip: clip, uRefl: refl, uConRefl: refl.tex === R.nada ? 0 : 1 }));
+      for (const n of lista) { const pr = progDe(P, n, false);
+        T.use(pr, Object.assign({}, base, matU(n.mat), huesosU(n), { uVP: VP, uV: V, uCam: eye, uM: n.W, uRes: res, uClip: clip, uRefl: refl, uConRefl: refl.tex === R.nada ? 0 : 1 }));
         T.dibuja(malla(n)); }
     };
     const sinClip = [0, 0, 0, 1], nada = { tex: R.nada, u: 4 };

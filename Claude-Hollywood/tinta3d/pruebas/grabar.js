@@ -3,13 +3,18 @@
    Corre el motor y la demo en Node con un WebGL2 de mentira que GRABA cada llamada (con sus datos) en un JSON.
    fotogramas.py lo reproduce después en un OpenGL real sin pantalla (Mesa llvmpipe por EGL) y guarda PNG.
    Así se pueden ver fotogramas de verdad sin navegador (en la nube no hay Chromium).
-   uso: node grabar.js constantes.json salida.json "0,4.5,8,12" [ancho alto] [estilo|cuadros]
+   uso: node grabar.js constantes.json salida.json "0,4.5,8,12" [ancho alto] [estilo|cuadros] [peli]
+     tiempos: "0,4.5,8" o un tramo "ini:fin:fps" (todos los cuadros de un vídeo) · salida "-": una línea JSON por llamada a stdout
+     peli: demo (por defecto) o la carpeta de otra película de tinta3d (p. ej. corto), cuyo escena.js define
+           PELI = { construir(), cuadroGL(t, { w, h, estilo, split }) }
    ===================================================================== */
 const fs = require('fs'), path = require('path');
-const [, , fConst, fOut, tiempos, ancho = '960', alto = '540', estilo = 'tinta'] = process.argv;
+const [, , fConst, fOut, tiempos, ancho = '960', alto = '540', estilo = 'tinta', peli = 'demo'] = process.argv;
 const K = JSON.parse(fs.readFileSync(fConst, 'utf8'));
 const HW = path.resolve(__dirname, '..');
-const log = []; let nid = 0;
+const flujo = fOut === '-';
+let log = []; let nid = 0;
+const vacia = () => { if (!flujo || !log.length) return; process.stdout.write(log.map(e => JSON.stringify(e)).join('\n') + '\n'); log = []; };
 const ser = a => {
   if (a === null || a === undefined) return null;
   if (ArrayBuffer.isView(a)) return { ta: a.constructor.name, b64: Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64') };
@@ -39,19 +44,28 @@ const lienzo = { _w: 2, _h: 2, get width() { return this._w; }, set width(v) { t
 globalThis.document = { createElement: () => lienzo };
 globalThis.location = { search: '' };
 const src = fs.readdirSync(path.join(HW, 'src')).filter(f => /^\d\d_.*\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(HW, 'src', f), 'utf8')).join('\n')
-  + '\n' + fs.readFileSync(path.join(HW, 'demo', 'escena.js'), 'utf8') + '\n;globalThis.T3D = T3D; globalThis.MT = MT;';
+  + '\n' + fs.readFileSync(path.join(HW, peli, 'escena.js'), 'utf8') + '\n;globalThis.T3D = T3D;'
+  + (peli === 'demo' ? 'globalThis.MT = MT;' : 'globalThis.PELI = PELI;');
 (0, eval)(src);
-const t0 = Date.now(), { esc, fig } = MT.construir();
+/* la demo de la montaña no trae PELI: se le pone aquí el mismo contrato */
+if (peli === 'demo') globalThis.PELI = (() => { let E; return {
+  construir() { E = MT.construir(); },
+  cuadroGL(t, o) { const cam = MT.CAM(t), w = MT.caminante(t);
+    E.fig.pon({ p: w.p, rumbo: w.rumbo, fase: w.fase, vel: w.vel, t, mira: t > 19.5 ? .12 * T3D.ss(19.5, 21, t) : 0 });
+    const fade = Math.max(1 - T3D.ss(0, .9, t), T3D.ss(22.6, 24, t));
+    T3D.render(E.esc, cam, t, { w: o.w, h: o.h, estilo: o.estilo, split: o.split, fade, fadeC: [.965, .935, .87], vig: .55,
+      foco: T3D.len(T3D.sub(w.p, cam.eye)), apert: cam.plano === 2 || cam.plano === 3 ? .9 : 0 });
+    return `plano ${cam.plano + 1} · caminante en ${w.p.map(v => v.toFixed(1))}`; } }; })();
+const t0 = Date.now(); PELI.construir();
 console.error('escena construida en', Date.now() - t0, 'ms');
 const W = +ancho, H = +alto, split = estilo === 'cuadros';
-for (const t of tiempos.split(',').map(Number)) {
-  const cam = MT.CAM(t), w = MT.caminante(t);
-  fig.pon({ p: w.p, rumbo: w.rumbo, fase: w.fase, vel: w.vel, t, mira: t > 19.5 ? .12 * T3D.ss(19.5, 21, t) : 0 });
-  const fade = Math.max(1 - T3D.ss(0, .9, t), T3D.ss(22.6, 24, t));
-  T3D.render(esc, cam, t, { w: W, h: H, estilo: split ? ['tinta', 'acuarela', 'lowpoly', 'natural'] : estilo, split, fade, fadeC: [.965, .935, .87], vig: .55,
-    foco: T3D.len(T3D.sub(w.p, cam.eye)), apert: cam.plano === 2 || cam.plano === 3 ? .9 : 0 });
+const lista = tiempos.includes(':') ? (() => { const [a, b, f] = tiempos.split(':').map(Number), r = []; for (let i = 0; a + i / f < b - 1e-9; i++) r.push(+(a + i / f).toFixed(5)); return r; })()
+  : tiempos.split(',').map(Number);
+for (const t of lista) {
+  const nota = PELI.cuadroGL(t, { w: W, h: H, estilo: split ? ['tinta', 'acuarela', 'lowpoly', 'natural'] : estilo, split });
   log.push(['__cuadro', [String(t), W, H]]);
-  console.error(`t=${t} plano ${cam.plano + 1} · ${T3D.G.stats.draws} llamadas · ${Math.round(T3D.G.stats.tris / 1000)} k triángulos · caminante en ${w.p.map(v => v.toFixed(1))}`);
+  console.error(`t=${t} · ${T3D.G.stats.draws} llamadas · ${Math.round(T3D.G.stats.tris / 1000)} k triángulos` + (nota ? ' · ' + nota : ''));
+  vacia();
 }
-fs.writeFileSync(fOut, JSON.stringify(log));
-console.error('grabadas', log.length, 'llamadas →', fOut);
+if (flujo) vacia(); else fs.writeFileSync(fOut, JSON.stringify(log));
+console.error('grabado →', flujo ? 'stdout' : fOut);
