@@ -1,0 +1,43 @@
+/* =====================================================================
+   FUERA DE CÁMARA · LA BOLA Y LA LATA
+   La bola: un espejo redondo de verdad. Lo que refleja del decorado se traza una vez, rayo a rayo, en la carga (S.ve); lo que se mueve (los
+   personajes que están FUERA del plano) se pone encima en su sitio exacto: el punto de una esfera que refleja A hacia la cámara tiene la normal
+   a medio camino entre los dos. Por eso en las cinco tomas la bola enseña, en directo, lo que pasa fuera de cámara.
+     espejoFC(S, ver, [x, y, z], cam, { n: px, cielo })            → el lienzo del reflejo quieto
+     bolaFC(put_, B, L, { R (cm), P, espejo, tinte, cuelga })       la cuelga en el mundo · L = [{ c (sprite), C (luz), x, y, z, cell, flip }] lo que refleja
+     bolaYaFC(px, py, r, espejo, B, cam, L, o)                      la dibuja en pantalla (px) a cualquier tamaño: la lupa
+   La lata: la cámara de Tito, una caja de galletas con una lupa. lataFC(t, { n: 'TOMA 1', k, rec }) enmarca el cuadro.
+   ===================================================================== */
+function espejoFC(S, ver, B, cam, o = {}) { const n = o.n ?? 160, c = mk(n, n), g = c.getContext('2d'), im = g.createImageData(n, n), D = im.data, d = [B[0] - cam[0], B[1] - cam[1], B[2] - cam[2]], m = Math.hypot(...d), v = d.map(q => q / m), q = [0, 0, 0], ci = o.cielo || (() => [30, 34, 60]);
+  /* dos ejes en el plano de la imagen */
+  const rx = [v[2], 0, -v[0]], rm = Math.hypot(rx[0], rx[2]) || 1; rx[0] /= rm; rx[2] /= rm; const uy = [v[1] * rx[2] - v[2] * rx[1], v[2] * rx[0] - v[0] * rx[2], v[0] * rx[1] - v[1] * rx[0]].map(a => -a), sg = uy[1] < 0 ? -1 : 1;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + .5) / n * 2 - 1, y = (j + .5) / n * 2 - 1, r2 = x * x + y * y, k = (j * n + i) * 4; if (r2 > 1) continue; const z = Math.sqrt(1 - r2), N = [0, 1, 2].map(h => rx[h] * x + uy[h] * sg * y - v[h] * z), dn = v[0] * N[0] + v[1] * N[1] + v[2] * N[2], R = [0, 1, 2].map(h => v[h] - 2 * dn * N[h]); S.ve(ver, B[0] + N[0] * 2, B[1] + N[1] * 2, B[2] + N[2] * 2, R[0], R[1], R[2], ci, q); D[k] = q[0]; D[k + 1] = q[1]; D[k + 2] = q[2]; D[k + 3] = 255; }
+  g.putImageData(im, 0, 0); c.base = { v, rx, uy: uy.map(a => a * sg) }; S.olvida(); return c; }
+/* dónde cae en la bola (−1…1) el reflejo de un punto del mundo */
+function enBolaFC(E, B, cam, A) { const b = E.base, a = [A[0] - B[0], A[1] - B[1], A[2] - B[2]], m = Math.hypot(...a) || 1, N = [0, 1, 2].map(h => a[h] / m - b.v[h]), q = Math.hypot(...N) || 1e-3; return [(N[0] * b.rx[0] + N[1] * b.rx[1] + N[2] * b.rx[2]) / q, (N[0] * b.uy[0] + N[1] * b.uy[1] + N[2] * b.uy[2]) / q, m]; }
+function bolaYaFC(px, py, r, E, B, cam, L, o = {}) {
+  if (r < 2) return; const x0 = px - r, y0 = py - r; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.save(); ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.clip(); ctx.imageSmoothingEnabled = r < 150; ctx.drawImage(E, x0, y0, r * 2, r * 2); if (o.sobre) o.sobre(px, py, r);
+  const Q = L.filter(Boolean).map(a => { const f = enBolaFC(E, B, cam, [a.x, -(a.y || 0), a.z]), h = a.alto ?? a.c.height * a.cell, k = enBolaFC(E, B, cam, [a.x, -(a.y || 0) - h, a.z]); return { a, f, k, d: f[2] }; }).sort((p, q) => q.d - p.d); ctx.imageSmoothingEnabled = false; const ex = o.exagera ?? 1.6;
+  for (const { a, f, k } of Q) { const fx = px + f[0] * r, fy = py + f[1] * r, dx = (k[0] - f[0]) * r, dy = (k[1] - f[1]) * r, hh = Math.hypot(dx, dy) * ex, s = hh / a.c.height, an = Math.atan2(dx, -dy), c = a.C ? litFC(a.c, a.C, { flip: a.flip }) : a.c; if (hh < 1.2) continue; ctx.save(); ctx.translate(fx, fy); ctx.rotate(an + (a.rot || 0)); ctx.scale((a.flip ? 1 : -1) * s, s); ctx.globalAlpha = a.a ?? 1; ctx.drawImage(c, -(a.c.foot ?? a.c.width / 2) - .5, -a.c.height); ctx.restore(); }
+  ctx.restore(); ctx.imageSmoothingEnabled = true;
+  /* el cristal: tinte, borde oscuro, brillo */
+  const t = o.tinte || [255, 214, 170]; ctx.save(); ctx.beginPath(); ctx.arc(px, py, r + .5, 0, TAU); ctx.clip(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cssc(t, o.tinteA ?? .5); ctx.fillRect(x0, y0, r * 2, r * 2); const g = ctx.createRadialGradient(px, py, r * .55, px, py, r); g.addColorStop(0, 'rgba(60,20,40,0)'); g.addColorStop(.8, 'rgba(50,16,40,.28)'); g.addColorStop(1, 'rgba(20,6,24,.85)'); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = g; ctx.fillRect(x0, y0, r * 2, r * 2); ctx.globalCompositeOperation = 'screen'; const h = ctx.createRadialGradient(px - r * .42, py - r * .48, 0, px - r * .42, py - r * .48, r * .42); h.addColorStop(0, `rgba(255,250,240,${o.brillo ?? .85})`); h.addColorStop(.25, `rgba(255,240,220,${(o.brillo ?? .85) * .32})`); h.addColorStop(1, 'rgba(255,230,210,0)'); ctx.fillStyle = h; ctx.fillRect(x0, y0, r * 2, r * 2); ctx.restore();
+  if (o.canto !== false) { const c = Math.max(1, r * .05); ctx.lineWidth = c; ctx.strokeStyle = 'rgba(38,14,26,.95)'; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.stroke(); }
+  if (o.casquillo !== false) { const c = Math.max(1, Math.round(r * .12)); ctx.fillStyle = 'rgb(38,22,20)'; ctx.fillRect(Math.round(px - c * 2.5), Math.round(py - r - c * 2.4), c * 5, c * 3); ctx.fillStyle = cssc(LATON_FC[2]); ctx.fillRect(Math.round(px - c * 2), Math.round(py - r - c * 2), c * 4, c * 2); ctx.fillStyle = cssc(LATON_FC[4]); ctx.fillRect(Math.round(px - c * 1.4), Math.round(py - r - c * 2), c, c * 2); ctx.lineWidth = Math.max(1, c * .5); ctx.strokeStyle = cssc(LATON_FC[1]); ctx.beginPath(); ctx.arc(px, py - r - c * 2.8, c * 1.1, 0, TAU); ctx.stroke(); }
+  ctx.restore(); T0();
+}
+function bolaFC(put_, B, E, L, o = {}) { const [x, y, z] = B; put_(o.zs ?? z, () => { if (z - CAM.z < 20) return; const p = toPx(PJ(x + (o.dx || 0), y, z)), r = (o.R ?? 15) * PS(z) * U; if (o.cuelga) { const q = toPx(PJ(x, y - o.cuelga, z)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = 'rgba(150,30,40,.95)'; ctx.lineWidth = Math.max(1, r * .06); ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(p[0], p[1] - r); ctx.stroke(); ctx.restore(); } bolaYaFC(p[0], p[1], r, E, B, o.cam || [CAM.x, CAM.y, CAM.z], L, o); if (o.destello) haloFC(p[0] - r * .4, p[1] - r * .45, r * 1.6, [255, 244, 220], o.destello); }); }
+/* ---------- la lata ---------- */
+let LATA_FC = null;
+function lataFC(t, o = {}) {
+  const k = o.k ?? 1; if (k < .003) return; const h = H * .94, w = h * 4 / 3, x = (W - w) / 2, y = (H - h) / 2, r = h * .085;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(255,186,96,${.2 * k})`; ctx.fillRect(x, y, w, h); ctx.globalCompositeOperation = 'source-over';
+  if (!LATA_FC || LATA_FC.width !== W || LATA_FC.height !== H) { LATA_FC = mk(W, H); const g = LATA_FC.getContext('2d'); g.fillStyle = 'rgb(9,8,12)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out'; const P = q => { g.beginPath(); g.roundRect(x + q, y + q, w - q * 2, h - q * 2, r); }; P(0); g.fill(); g.globalCompositeOperation = 'source-over'; /* el canto de la lata, y lo que ennegrece la lupa en las esquinas */ g.save(); P(0); g.clip(); const q = g.createRadialGradient(W / 2, H / 2, h * .5, W / 2, H / 2, h * .86); q.addColorStop(0, 'rgba(20,10,8,0)'); q.addColorStop(.7, 'rgba(20,10,8,.34)'); q.addColorStop(1, 'rgba(12,6,8,.9)'); g.fillStyle = q; g.fillRect(x, y, w, h); g.restore(); g.lineWidth = Math.max(2, h * .008); g.strokeStyle = 'rgb(58,46,40)'; P(-h * .004); g.stroke(); g.lineWidth = Math.max(1, h * .003); g.strokeStyle = 'rgb(140,112,70)'; P(-h * .009); g.stroke(); }
+  ctx.globalAlpha = k; ctx.drawImage(LATA_FC, 0, 0);
+  /* el paso de manivela: un parpadeo leve, motas y un pelo */
+  const f = Math.floor(t * 9); ctx.globalAlpha = k * (.03 + .035 * rFC(f, 1, 41)); ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); ctx.globalAlpha = .5 * k; ctx.fillStyle = 'rgb(30,20,18)'; for (let i = 0; i < 3; i++) if (rFC(f, i, 42) > .72) { const s = Math.max(1, h * .003 * (1 + rFC(f, i, 43))); ctx.fillRect(x + rFC(f, i, 44) * w, y + rFC(f, i, 45) * h, s, s); }
+  if (rFC(Math.floor(t * 2.2), 7, 46) > .8) { ctx.globalAlpha = .22 * k; const lx = x + rFC(Math.floor(t * 2.2), 8, 46) * w; ctx.fillStyle = '#fff4dc'; ctx.fillRect(lx, y, Math.max(1, h * .0014), h); }
+  ctx.globalAlpha = k; const p = Math.max(1, Math.round(H / 300)); if (o.n) pxText(ctx, o.n, x + h * .06, y + h * .045, p, 'rgba(255,240,206,.9)'); if (o.rec !== false && Math.floor(t * 1.6) % 2) { ctx.fillStyle = 'rgb(226,58,48)'; ctx.fillRect(x + w - h * .1, y + h * .062, p * 5, p * 5); ctx.fillRect(x + w - h * .1 - p, y + h * .062 + p, p * 7, p * 3); ctx.fillRect(x + w - h * .1 + p, y + h * .062 - p, p * 3, p * 7); }
+  ctx.restore(); T0();
+}

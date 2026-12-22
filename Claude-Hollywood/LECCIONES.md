@@ -1828,3 +1828,33 @@ Guion hablado antes que el código (95 líneas), contrato (`PRODUCCION.md`) y oc
 - **Un rótulo de hora y la primera caja de diálogo no pueden coincidir** si los dos van arriba: el rótulo se acorta para que acabe antes de la primera línea.
 - **El short: un plano descentrado engaña a la cámara vertical.** Los planos hechos con `cEncXCB` no miran de frente (`tx`): la cámara vertical que se va con un personaje tiene que medir dónde cae en el plano, no su distancia al eje de la cámara (`x − cam.x + tx / ps(z)`). Y en vertical también cuentan las cosas que son el chiste: la planta entre Ramiro y el conejo y el vaso que se desliza se anotan como un personaje más, y el encuadre de varios abarca de la primera a la última.
 - **Verificado:** 0 errores en el barrido de medio en medio segundo (828 instantes) y en la reproducción seguida de los cambios de escena; 2140 eventos de audio sin errores; de −15,1 a −17,5 LUFS por capítulos, picos por debajo de 0,65; hojas de contacto de toda la película cada 2 s, leídas enteras. Pendiente de oído humano: el audio está medido, no escuchado.
+
+## Fuera de cámara (especial de Navidad de Ramiro Lagos, 22:48, 2026)
+La película se ríe de que en la serie todo pase fuera de cámara, y luego lo enseña. Cinco tomas vacías con una bola espejo en cada una, el otro lado de cada toma, y una mesa que anda. Interiores rehechos desde cero con luz horneada.
+
+### El guion
+- **Un chiste sobre un defecto propio funciona si la película lo arregla.** La primera mitad promete («aquí no pasa nada») y la segunda paga cada promesa, una por una. Sin la segunda mitad sería solo una excusa.
+- **Lo que se oye fuera y lo que se ve después sale de la misma función y las mismas marcas.** Escrito dos veces, acaba contradiciéndose.
+- **El personaje invitado entra con un papel y una frase, no con una trama.** SKI viene contratado para sentarse: eso da su chiste, su emoción y su salida, y la película sigue siendo de Ramiro.
+
+### La luz horneada
+- **Una capa por luz y pesos por escena.** El mismo decorado hace de mañana, de tarde y de noche sin volver a hornear; apagar una lámpara es bajar su peso.
+- **El personaje se ilumina con lo que hay en su sitio, por píxel y sin tocar su dibujo.** Así entra en el decorado nuevo y sigue siendo su modelo de siempre.
+- **Muchas luces pequeñas queman las caras.** Veinte velas suman: se ajustan con todas encendidas, no con una (de .42 a .085 cada una).
+- **Un objeto suelto sin luz parece un fallo de imagen.** Las hojas del archivo, planas y sin girar, eran rayas blancas; con la luz del horno y dando vueltas, son hojas.
+
+### La mesa larga
+- **La comida tapa las caras.** Los primeros planos pasan la cámara al otro lado de la mesa y esta deja de dibujarse (`CAM.z > z - 24`); en los generales, los platos van bajos y hay un hueco delante de quien habla.
+- **Quien se sienta en una mesa se coloca por la altura de los ojos,** no por la de la silla.
+
+### La música y el sonido
+- **El tema de otra película se cita con sus notas, no de oído:** se busca en su módulo de música y se transforma (el tema de Ramiro en swing; el vals, partido en dos manos, una para cada uno).
+- **Si la imagen avanza (una llama de vela en vela), la partitura suma capas con la misma función que la enciende.**
+- **`__renderSong` solo toca lo que empieza dentro del tramo.** Un acorde largo que empezó antes no suena, así que un tramo corto puede medir −70 LUFS sin que falte nada.
+
+### Coste y pruebas
+- **`__seek(t)` dibuja 31 cuadros; para barrer errores, `__seek(t, 0)`.** El barrido pasó de más de un segundo por instante a 70 ms.
+- **Los resplandores se suman en un lienzo pequeño y van al cuadro de una vez.** «screen» es asociativo: sale lo mismo (0,2 de diferencia sobre 255) con un tercio de las pasadas a pantalla completa.
+- **Un modo ligero que solo mira el reloj al reproducir** ayuda a quien no tiene tarjeta gráfica y no cambia ni una captura ni un vídeo exportado.
+- **Una prueba que carga solo algunos decorados da errores en el corte con la escena vecina.** Son de la prueba: se confirma con el barrido completo antes de tocar nada.
+- **Si el límite de tiempo cierra el navegador, los «errores» no son de la película.** Se mira el primer mensaje, no el recuento.
