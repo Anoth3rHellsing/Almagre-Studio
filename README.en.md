@@ -77,7 +77,7 @@ claude plugin install sumi-e-canvas-film@almagre-studio
 
 ### Update
 
-> **Already have the skill? Update it.** Current version: **1.36.0** ([changelog](CHANGELOG.md)). Since 1.34, `SKILL.md` is lighter (with `REGLAS.md` to get started and `LEGADO.md` holding everything from before) and Claude will automatically let you know when a newer version is out.
+> **Already have the skill? Update it.** Current version: **1.36.1** ([changelog](CHANGELOG.md)). Since 1.34, `SKILL.md` is lighter (with `REGLAS.md` to get started and `LEGADO.md` holding everything from before) and Claude will automatically let you know when a newer version is out.
 
 In Claude Code (then restart Claude Code):
 
@@ -163,6 +163,8 @@ flowchart LR
 | [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) | Pre-packaged zip archive ready to upload to claude.ai. |
 | [`Claude-Hollywood/lienzo/`](Claude-Hollywood/lienzo/) | **The Lienzo engine**: painted 2D in watercolour, ink, cut paper or gouache, with jointed characters. Template and sample tale in `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla-2d/`. |
 | [`plugins/almagre-3d/`](plugins/almagre-3d/) | **The 3D variant** (`/plugin install almagre-3d@almagre-studio`): its own WebGL2 engine with a free camera, shadows, bounced light and water; short docs and one-command verification. Zip: [`dist/almagre-3d.zip`](dist/almagre-3d.zip). |
+| [`plugins/almagre-2d/`](plugins/almagre-2d/) | **Almagre 2D** (`/plugin install almagre-2d@almagre-studio`): 2D pixel art with real depth, in the style of the SKI and Ramiro Lagos series. Zip: [`dist/almagre-2d.zip`](dist/almagre-2d.zip). |
+| [`plugins/almagre-2-5d/`](plugins/almagre-2-5d/) | **Almagre 2.5D** (`/plugin install almagre-2-5d@almagre-studio`): the same characters as cardboard cutouts in a real 3D world (Paper Mario style). Zip: [`dist/almagre-2-5d.zip`](dist/almagre-2-5d.zip). |
 | [`Claude-Hollywood/`](Claude-Hollywood/) | The complete animation studio:<br>• Rendering engines (watercolor, 2.5D rig, backgrounds, Escenarios);<br>• Source code for each film;<br>• Fictional universe brands and pixel cast;<br>• Technical manuals (`ESCENARIOS.md`, `FONDOS.md`, `RIG.md`) and lessons. |
 | `*.html` | Three sample films, ready to double-click and watch in your browser. **All the others** (the Almagre season, specials and earlier films) are archived in [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas); the games live in [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua). |
 

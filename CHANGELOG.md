@@ -2,6 +2,11 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.36.1] — Almagre 2D y Almagre 2.5D
+- Dos skills nuevos, cada uno con su versión y su changelog: [`almagre-2d`](plugins/almagre-2d/) (pixel art en 2D con profundidad, series SKI y Ramiro Lagos) y [`almagre-2-5d`](plugins/almagre-2-5d/) (los mismos personajes como recortes de cartón en un mundo 3D). Un mismo archivo de escenas funciona en los dos.
+- `api.py` conoce los motores nuevos y `verifica.py --t` acepta los segundos separados por comas.
+- Los motores Escenarios y Lienzo no cambian.
+
 ## [1.36.0] — *Lienzo*: el 2D pintado tiene motor
 - **Motor Lienzo** (`Claude-Hollywood/lienzo/src/`, plantilla `assets/plantilla-2d/`): una escena se describe una vez, por capas con profundidad, y se pinta en acuarela, tinta sumi-e, papel recortado o gouache. Hasta ahora esas técnicas solo estaban explicadas; el skill no traía código que funcionara.
   - Personajes articulados que caminan sin patinar, con poses, caras, telas al viento y objetos en la mano; viento en las ramas, agua con reflejo, niebla, humo, pétalos, nieve, lluvia y luces.

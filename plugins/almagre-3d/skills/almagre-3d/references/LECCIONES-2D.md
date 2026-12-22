@@ -1839,3 +1839,14 @@ Guion hablado antes que el código (95 líneas), contrato (`PRODUCCION.md`) y oc
 - **Un primer plano se pinta aparte.** Una capa pintada para el plano general sale borrosa con zoom 3. Se vuelve a pintar solo lo que ve esa toma, con la misma semilla y los mismos límites, para que cada brizna quede en su sitio.
 - **Las partículas no crecen lo mismo que el zoom:** al acercarse, los copos parecían pelotas. Su tamaño se divide por zoom^0,6.
 - **Un aviso que falla siempre no es un aviso.** El verificador decía «habla y no sale en el plano» en películas de Escenarios que guardan sus sprites al cargar, donde no puede saberlo: se quitó ahí y se quedó en Lienzo, donde sí lo sabe.
+
+## Almagre 2D y 2.5D: un mismo mundo, plano o de cartón (demos de 22 s)
+- **Dos motores, una sola descripción.** La escena dice qué hay y dónde, en cm; cada motor decide cómo se ve. Así el mismo archivo da la película plana y la de papel, y una corrección en una pieza llega a las dos.
+- **Un personaje plano no necesita perspectiva propia: necesita canto.** Una lámina con 2 cm de grosor, borde claro y sombra real se lee como cartón; sin canto, como una pegatina flotando.
+- **El recorte mira a la cámara, pero con tope (38°).** Si la sigue del todo, parece un cartel que gira y su sombra baila; si no la sigue, desaparece de canto.
+- **Darse la vuelta es girar la lámina 180°,** no cambiar de dibujo: la cara de atrás ya es el dibujo en espejo.
+- **Los píxeles ampliados se suavizan mal en la gráfica.** Se amplía antes el dibujo sin suavizar (×2 a ×8) y luego se escala suave: quedan nítidos y el zoom no tiembla.
+- **La noche física es negra.** Con personajes de capa oscura, de noche hace falta más luz de cielo, más luna y un relleno propio mínimo en los recortes; el contraste lo da el fondo, no la oscuridad.
+- **«Apóyate en lo que haya debajo» necesita un techo.** Buscando la superficie más alta, un personaje acababa de pie sobre las vigas de la taberna. Se busca hasta 200 cm.
+- **Un fondo lejano se acaba.** Las siluetas de montes se repiten en espejo a los lados: la junta no se ve y la cámara puede correr.
+- **La luz de noche en 2D es un mapa que multiplica,** no un velo encima: se pinta pequeño, con el tono de la hora y manchas de los focos, y lo que brilla se dibuja después.

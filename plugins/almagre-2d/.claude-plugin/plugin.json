@@ -1,0 +1,10 @@
+{
+  "name": "almagre-2d",
+  "version": "1.0.0",
+  "description": "Películas de pixel art en 2D con profundidad, en un solo HTML y solo con código: el estilo de las series SKI y Ramiro Lagos, con sus personajes animados, decorados en perspectiva, noche, agua, bocadillos con carácter y sonido de 8 bits.",
+  "author": { "name": "Anoth3rHellsing", "url": "https://github.com/Anoth3rHellsing" },
+  "homepage": "https://github.com/Anoth3rHellsing/Almagre-Studio",
+  "repository": "https://github.com/Anoth3rHellsing/Almagre-Studio",
+  "license": "CC-BY-NC-SA-4.0",
+  "keywords": ["animation", "canvas", "2d", "pixel-art", "film", "retro", "procedural-audio"]
+}

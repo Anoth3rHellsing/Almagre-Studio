@@ -142,7 +142,7 @@ class Pieza {
   caja3() { const B = caja0(); for (const g of this.G.values()) if (g.i.length) { cajaMas(B, g.B.slice(0, 3)); cajaMas(B, g.B.slice(3)); } for (const [P, I, Mg] of this.siembras) { const b = P.caja3(); for (const o of I) { const q = cajaPor(b, m4.mul(Mg, m4.pon(o))); cajaMas(B, q.slice(0, 3)); cajaMas(B, q.slice(3)); } } return B; }
   /* altura de la superficie más alta bajo (x, z) sin pasar de yMax: apoya personajes y utilería. −1e9 si no hay nada */
   altura(x, z, yMax = 1e9) {
-    let best = -1e9; for (const [mat, g] of this.G) { if (mat.fantasma || mat.agua) continue; if (x < g.B[0] || x > g.B[3] || z < g.B[2] || z > g.B[5]) continue; const p = g.p, I = g.i;
+    let best = -1e9; for (const [mat, g] of this.G) { if (mat.fantasma || mat.agua || mat.canto) continue; if (x < g.B[0] || x > g.B[3] || z < g.B[2] || z > g.B[5]) continue; const p = g.p, I = g.i;
       for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3, x0 = p[a], z0 = p[a + 2], e1x = p[b] - x0, e1z = p[b + 2] - z0, e2x = p[c] - x0, e2z = p[c + 2] - z0, D = e1x * e2z - e2x * e1z; if (Math.abs(D) < 1e-6) continue; const px = x - x0, pz = z - z0, u = (px * e2z - e2x * pz) / D, v = (e1x * pz - px * e1z) / D; if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) continue; const y = p[a + 1] + u * (p[b + 1] - p[a + 1]) + v * (p[c + 1] - p[a + 1]); if (y <= yMax && y > best) best = y; } }
     return best;
   }

@@ -5,6 +5,8 @@
        events(): [[t, at => sonido]…], beds(t, now), audioInit(ac), fade(t) }
    Modo prueba: ?t=SEG (o &calidad=baja|media|alta, &ver=profundidad|sombra|haz). window.__seek, __perf, __audioTest, __renderSong, __inspecciona, __planta, __hoja.
    ===================================================================== */
+/* quién dibuja los diálogos (una variante puede poner otros) */
+const HABLA = { prep: dlgPrep, dibuja: dlgDraw };
 const btn = document.getElementById('play'), bar = document.getElementById('bar'), chap = document.getElementById('chap'), STAGE = document.getElementById('stage'), QS = new URLSearchParams(location.search);
 resize = function () {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); let w = Math.max(160, Math.round(r.width * dpr)), h = Math.max(90, Math.round(r.height * dpr)); const k = h > w ? Math.min(1, 1080 / w, 1920 / h) : Math.min(1, 1920 / w, 1080 / h); w = Math.round(w * k); h = Math.round(h * k);
@@ -22,7 +24,7 @@ function drawFrame(t) {
     else { if (q.entra === 'disolver' && i && s < d) { pintaToma(i - 1, t); pintaToma(i, t, sm(s / d)); } else pintaToma(i, t); if (q.entra === 'negro' && s < d) fadeTo('#000', 1 - sm(s / d)); const n = FILM.tomas[i + 1]; if (n && n.entra === 'negro' && n.t0 - t < (n.dur ?? .8)) fadeTo('#000', sm(1 - (n.t0 - t) / (n.dur ?? .8))); }
   }
   if (FILM.encima) FILM.encima(t);
-  if (FILM.dialogos) dlgDraw(FILM.dialogos, t, { anchor: d => { const a = ULT && ULT.R.actores.find(q => q.quien === d.who || q.id === d.who); return a ? aPantalla(v3.mez(a.B.slice(0, 3), a.B.slice(3), .5))[1] : 0; } });
+  if (FILM.dialogos) HABLA.dibuja(FILM.dialogos, t, { anchor: d => { const a = ULT && ULT.R.actores.find(q => q.quien === d.who || q.id === d.who); return a ? aPantalla(v3.mez(a.B.slice(0, 3), a.B.slice(3), .5))[1] : 0; } });
   for (const L of FILM.rotulos || []) labelDraw(L, t);
   if (CLIP) clipDraw(t);
 }
@@ -34,7 +36,7 @@ async function load() {
     if (document.fonts && FILM.fonts) await Promise.race([Promise.all(FILM.fonts.map(f => document.fonts.load(f).catch(() => 0))), new Promise(r => setTimeout(r, 2500))]);
     for (const [txt, f] of FILM.load || []) await step(txt, f);
     for (const id of new Set((FILM.tomas || []).map(q => q.escena))) if (ESCENAS[id]) await step(`Levantando ${ESCENAS[id].nombre || id}…`, () => montaEscena(ESCENAS[id]));
-    await step('Afinando los bleeps…', () => { if (!FILM.bleeps) { FILM.bleeps = (FILM.dialogos ? dlgPrep(FILM.dialogos) : []).concat(...(FILM.rotulos || []).map(labelBleeps)); const ev = FILM.events || (() => []); FILM.events = () => ev().concat(FILM.bleeps.map(b => [b.t, at => bleep(at, b)])); } if (FILM.tomas) for (let i = 0; i < FILM.tomas.length; i++) pintaToma(i, FILM.tomas[i].t0 + .01); });
+    await step('Afinando los bleeps…', () => { if (!FILM.bleeps) { FILM.bleeps = (FILM.dialogos ? HABLA.prep(FILM.dialogos) : []).concat(...(FILM.rotulos || []).map(labelBleeps)); const ev = FILM.events || (() => []); FILM.events = () => ev().concat(FILM.bleeps.map(b => [b.t, at => bleep(at, b)])); } if (FILM.tomas) for (let i = 0; i < FILM.tomas.length; i++) pintaToma(i, FILM.tomas[i].t0 + .01); });
     READY = true; btn.textContent = FILM.playLabel || '▶ Comenzar (con sonido)'; btn.disabled = false; window.__ready = true;
   } catch (e) { console.error(e); btn.textContent = e.message.slice(0, 160); window.__fallo = String(e.stack || e); window.__ready = true; }
 }

@@ -41,3 +41,5 @@ function ruta(t, P, o = {}) {
   let rec = 0; for (let k = 0; k < i; k++) rec += Math.hypot(P[k + 1][1] - P[k][1], P[k + 1][2] - P[k][2]); rec += L * u; const st = Math.floor(rec / (o.paso ?? 11)) % 4;
   return { en: [x, lerp(a[3] || 0, b[3] || 0, u) + (anda && st % 2 ? 1.2 : 0), z], giro: ant + d * sm(te / (o.gira ?? .25)), anda, f: anda ? [{ legL: 2 }, {}, { legR: 2 }, {}][st] : {} };
 }
+/* quien habla mueve la boca mientras salen las letras (f: {mouthO: false} para impedirlo) */
+function boca(id, nom, t, f) { if (f.mouthO !== undefined || typeof FILM === 'undefined' || !FILM.dialogos) return f; const d = FILM.dialogos.find(q => q.rev && (q.who === id || q.who === nom) && t >= q.t && t < q.t + q.rev[q.rev.length - 1]); return d && Math.floor((t - d.t) * 8) % 2 === 0 ? { ...f, mouthO: true } : f; }

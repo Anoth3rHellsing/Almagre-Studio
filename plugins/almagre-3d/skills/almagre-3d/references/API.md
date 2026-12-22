@@ -67,6 +67,7 @@ La espalda toma el color dominante de su fila (sin ojos ni boca). Una malla por 
 - `voxeles(grid, pal, o = {})` cuadrícula [[clave…]…] + paleta → Pieza. o.cell cm por píxel, o.foot columna del pie, o.grosor 0…1 (cuánto se infla; 0 = cartón)
 - `voxElenco(id, f = {})` personaje del elenco en una postura: caché por postura
 - `ruta(t, P, o = {})` recorrido por puntos [[t, x, z, y?]…]: devuelve {en, giro, f, anda}. Mira hacia donde va; parado, mira a o.mira [x,z] o a la cámara (0). Los giros duran o.gira s (0,25). Los pasos van con la distancia recorrida, no con el reloj: nunca patina
+- `boca(id, nom, t, f)` quien habla mueve la boca mientras salen las letras (f: {mouthO: false} para impedirlo)
 
 ## 3d/30_shaders.js
 ```
@@ -97,7 +98,6 @@ D en vivo: D.pon(pieza, {en, giro, esc, id}) · D.actor(id, {en:[x,y,z] o [x,z] 
   giro 0 = de frente a la cámara (−z), 90 = hacia la izquierda, −90 = hacia la derecha · f = postura del elenco {happy, blink, sleep, mouthO, wide, cup…}
   D.particulas({tipo: 'polvo'|'nieve'|'lluvia'|'hojas'|'chispas'|'humo'|'luciernagas'|'burbujas', x:[a,b], y:[a,b], z:[a,b], n, tam, col, cae, viento, vida})
 ```
-- `boca(id, nom, t, f)` quien habla mueve la boca mientras salen las letras (f: {mouthO: false} para impedirlo)
 - `D.luz(f)` D.luz: un foco que se mueve o depende de lo vivo: {en, col, k, radio, dir, cono, sombra, haz}
 - `D.particulas(o)` D.particulas: {tipo, x:[a,b], y:[a,b], z:[a,b], n cuántas, tam:[mín,máx] cm, a opacidad 0…1, col, col2, cae cm/s, viento, vida s, luz:false (brilla sola), brillo}. Lo que falte sale de PBASE (python api.py PBASE)
 - `aPantalla(p, c = CAMU)` punto del mundo → [x, y] en px del lienzo y profundidad en cm (última cámara dibujada)

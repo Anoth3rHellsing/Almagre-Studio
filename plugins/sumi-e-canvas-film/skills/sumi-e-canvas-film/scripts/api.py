@@ -41,13 +41,13 @@ def cabecera(L):
     B = re.findall(r'^/\*\s*=+\n(.*?)\n\s*=+ \*/', '\n'.join(L), re.S | re.M); return [re.sub(r'^ {3}', '', x) for q in B for x in q.split('\n')]
 def md():
     o = ['# API del motor ' + NOM, '', 'La genera `sync.py` a partir de los comentarios del código: no se edita. Para ver el código de una función: `python scripts/api.py NOMBRE`.', '']
-    for f, L in [q for d in MODS for q in leer(d)]:
+    for f, L in [q for d in MODS for q in leer(d) if 'bocadillos' not in q[0]]:
         h = cabecera(L); E = [(n, a, c, k) for n, a, c, _, k in entradas(L) if c and n not in INTERNO]
         if not h and not E: continue
         o.append(f'## {f}')
         if h: o += ['```', *h, '```']
         o += [f'- `{(("D" if k == "D" else k.lower()) + "." if k and k not in ("Pieza", "Pincel") else "p." if k else "") + n}{a}` {c}' for n, a, c, k in E] + ['']
-    if '3d' in MODS: o += ['## Recetas de material: `M3.nombre({c, w, h, relieve, rug, brillo…})`', '', ', '.join(f'`{n}`' for n in recetas()), '']
+    if '3d' in MODS and 'mundo' not in MODS: o += ['## Recetas de material: `M3.nombre({c, w, h, relieve, rug, brillo…})`', '', ', '.join(f'`{n}`' for n in recetas()), '']
     o += ['## De la casa 2D (motor/base): se usan igual', '']
     for f, q in (('02_acuarela.js', r'^wc\w+$'), ('21_audio.js', r'^(NT|auBed|bedSet|env|tone|noiseHit|bleep|[a-z]+[A-Z]?\w*)$')):
         L = dict(leer('base'))['base/' + f]; N = [f'`{n}{a}`' for n, a, _, _, k in entradas(L) if re.match(q, n) and n not in ('auInit', 'newBuses', 'auSeek', 'auUpdate', 'oscW')]
@@ -63,8 +63,8 @@ def main():
     if A[0] == '--md': return sys.stdout.write(md())
     if A[0] == '--elenco':
         L = dict(leer('base'))['base/30_elenco.js']
-        for _, S in leer('reparto'):
-            for n, q, r in re.findall(r"(?:ficha\('|ELENCO\.|\[')(\w+)(?:', |[^\n]{0,12}= \{ nombre: )'([^']+)'(?:, (?:rol: )?'([^']+)')?", '\n'.join(S)): print(f'{n:12} {q} · SKI' + (f' · {r[:90]}' if r else ''))
+        r = os.path.join(AQUI, '..', 'references', 'PERSONAJES.md')
+        if os.path.isfile(r): print(open(r, encoding='utf-8').read().split('<!-- elenco -->')[0])
         for i, l in enumerate(L):
             m = re.match(r'ELENCO\.(\w+) =', l); q = m and re.search(r"nombre: '([^']+)'(?:, rol: '([^']+)')?", ' '.join(L[i:i + 3]))
             if m: print(f'{m.group(1):12} {q.group(1) if q else ""}' + (f' · {q.group(2)[:90]}' if q and q.group(2) else ''))

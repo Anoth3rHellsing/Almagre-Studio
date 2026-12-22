@@ -19,7 +19,7 @@ window.__inspecciona = t => {
     if (!v.solo) { if (!a.cosa) AR.push({ id: a.id, fuera: 1 }); continue; } if (a.cosa) continue;
     AR.push({ id: a.id, en: a.en.map(r0), caja: [x0, y0, x1, y1].map(r0), ve: r1(v.ve * 100) / 100, alto: r0(y1 - y0) });
     if (dentro < .82) av.push(`${a.id} cortado por el borde (${r0(dentro * 100)} % del ancho dentro)`); if (y0 < -12) av.push(`${a.id} sin cabeza: sube la mira o aléjate`);
-    if (v.ve < .6) av.push(`${a.id} tapado (se ve el ${r0(v.ve * 100)} %)`); if (y1 - y0 < 6) av.push(`${a.id} muy pequeño (${r1(y1 - y0)} % del alto)`);
+    if (v.ve < .6) av.push(`${a.id} tapado (se ve el ${r0(v.ve * 100)} %)`); if (y1 - y0 < (a.alto < 60 ? 4 : 6)) av.push(`${a.id} muy pequeño (${r1(y1 - y0)} % del alto)`);
     if (!a.vuela) { const s = Math.max(...[[0, 0], [9, 7], [-9, -7], [7, -9], [-7, 9]].map(([x, z]) => E.q.altura(a.en[0] + x, a.en[2] + z, a.en[1] + 25))); if (s < -1e8) { av.push(`${a.id} no tiene suelo debajo`); } else if (a.en[1] - s > 4) av.push(`${a.id} flota ${r0(a.en[1] - s)} cm`); else if (s - a.en[1] > 4) av.push(`${a.id} hundido ${r0(s - a.en[1])} cm`); }
     for (const q of E.q.objs) { const c = [a.en[0], a.en[1] + a.alto / 2, a.en[2]]; if ([0, 1, 2].every(k => c[k] > q.B[k] && c[k] < q.B[k + 3]) && q.B[3] - q.B[0] < 400 && q.B[5] - q.B[2] < 400) av.push(`${a.id} está dentro de «${q.id}»`); }
   }

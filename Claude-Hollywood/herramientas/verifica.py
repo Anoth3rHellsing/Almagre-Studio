@@ -51,7 +51,7 @@ def main():
         if op('--js') >= 0: return print(json.dumps(p.evaluar(A[op('--js') + 1]), ensure_ascii=False, indent=1)[:6000])
         if op('--planta') >= 0: i = op('--planta'); return print(p.evaluar('([a, t]) => __planta(a, t)', [A[i + 1], float(A[i + 2]) if len(A) > i + 2 and not A[i + 2].startswith('--') else 0]))
         if suelto:
-            for x in A[op('--t') + 1:]:
+            for x in [y for a in A[op('--t') + 1:] for y in (a.split(',') if not a.startswith('--') else [a])]:
                 if x.startswith('--'): break
                 q = p.evaluar('t => __inspecciona(t)', float(x)); b = p.evaluar("t => { drawFrame(t); return cv.toDataURL('image/png').slice(22); }", float(x)); n = os.path.join(D, f't-{x}.png'); open(n, 'wb').write(base64.b64decode(b)); print(json.dumps(q, ensure_ascii=False), '→', os.path.relpath(n, os.getcwd() if hecho else C))
             return

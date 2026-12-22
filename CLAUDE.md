@@ -5,6 +5,7 @@ Este repositorio es un estudio de películas animadas hechas solo con código: u
 ## Por dónde empezar
 - **El skill (edición pública):** `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/SKILL.md`. Es el procedimiento completo: guion, mapas, personajes, sonido y verificación.
 - **La variante 3D:** `plugins/almagre-3d/skills/almagre-3d/SKILL.md` (motor WebGL2 propio, con su versión y su `sync.py`). `motor/base/` es copia de Claude-Hollywood; lo demás se edita allí.
+- **Almagre 2D y 2.5D (pixel art):** `plugins/almagre-2d/` (plano con profundidad, series SKI y Ramiro Lagos) y `plugins/almagre-2-5d/` (los mismos personajes como recortes en el mundo 3D). `motor/mundo` y `motor/reparto` se editan en almagre-2d y `motor/3d` en almagre-3d; la 2.5D solo tiene propio `motor/25d`.
 - **Manuales:**
   - `Claude-Hollywood/ESCENARIOS.md`: mapas 3D, el estándar actual;
   - `Claude-Hollywood/FONDOS.md`: acuarela y papel;
@@ -26,6 +27,7 @@ python plugins/sumi-e-canvas-film/sync.py               # copia motor y guías a
 python Claude-Hollywood/herramientas/verifica.py CARPETA|pelicula.html  # revisa una película entera (Lienzo, 3D o un HTML de Escenarios) y deja una hoja de contacto
 python plugins/sumi-e-canvas-film/sync.py --check       # comprueba sin modificar archivos que el skill público, las versiones y el zip están al día (usado en CI)
 python plugins/almagre-3d/sync.py                         # lo mismo para la variante 3D (también con --check); hay que pasarlo si cambia algo que copia de Claude-Hollywood
+python plugins/almagre-2d/sync.py && python plugins/almagre-2-5d/sync.py   # las variantes de pixel art, en este orden y después de almagre-3d (también con --check)
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py   # cada película de la carpeta → .mp4 (YouTube); la carpeta es local: copia ahí los HTML del archivo o de dist/
 python Claude-Hollywood/herramientas/convertir-a-mp4.pyw          # lo mismo con ventana (o doble clic en «Claude-Hollywood/Convertir a MP4»)
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py --vertical   # en vertical 9:16 (Reels, Shorts, TikTok) → *-vertical.mp4

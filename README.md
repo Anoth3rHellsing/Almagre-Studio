@@ -78,7 +78,7 @@ claude plugin install sumi-e-canvas-film@almagre-studio
 
 ### Actualizar
 
-> **¿Ya tenías la skill? Actualízala.** Versión actual: **1.36.0** ([ver cambios](CHANGELOG.md)). Desde la 1.34 el `SKILL.md` es más ligero (con `REGLAS.md` para arrancar y `LEGADO.md` con lo anterior) y Claude te avisará automáticamente cuando haya una versión nueva.
+> **¿Ya tenías la skill? Actualízala.** Versión actual: **1.36.1** ([ver cambios](CHANGELOG.md)). Desde la 1.34 el `SKILL.md` es más ligero (con `REGLAS.md` para arrancar y `LEGADO.md` con lo anterior) y Claude te avisará automáticamente cuando haya una versión nueva.
 
 En Claude Code (después, reinicia Claude Code):
 
@@ -192,6 +192,8 @@ flowchart LR
 | [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) | El skill listo para subir a claude.ai. |
 | [`Claude-Hollywood/lienzo/`](Claude-Hollywood/lienzo/) | **El motor Lienzo**: 2D pintado en acuarela, tinta, papel recortado o gouache, con personajes articulados. Plantilla y cuento de muestra en `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla-2d/`. |
 | [`plugins/almagre-3d/`](plugins/almagre-3d/) | **La variante 3D** (`/plugin install almagre-3d@almagre-studio`): motor WebGL2 propio con cámara libre, sombras, luz rebotada y agua; documentación corta y verificación con una orden. Zip: [`dist/almagre-3d.zip`](dist/almagre-3d.zip). |
+| [`plugins/almagre-2d/`](plugins/almagre-2d/) | **Almagre 2D** (`/plugin install almagre-2d@almagre-studio`): pixel art en 2D con profundidad, el estilo de las series SKI y Ramiro Lagos. Zip: [`dist/almagre-2d.zip`](dist/almagre-2d.zip). |
+| [`plugins/almagre-2-5d/`](plugins/almagre-2-5d/) | **Almagre 2.5D** (`/plugin install almagre-2-5d@almagre-studio`): los mismos personajes, como recortes de cartón en un mundo 3D de verdad (estilo Paper Mario). Zip: [`dist/almagre-2-5d.zip`](dist/almagre-2-5d.zip). |
 | [`Claude-Hollywood/`](Claude-Hollywood/) | El estudio completo:<br>• los motores (acuarela, rig 2.5D, fondos, Escenarios);<br>• el código de cada película;<br>• las marcas ficticias y el elenco pixel;<br>• los manuales (`ESCENARIOS.md`, `FONDOS.md`, `RIG.md`) y las lecciones. |
 | `*.html` | Tres películas de muestra, listas para abrir. **Todas las demás** (la temporada de Almagre, los especiales y las de antes) están archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas); los juegos, en [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua). |
 

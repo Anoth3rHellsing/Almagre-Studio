@@ -65,6 +65,7 @@ function preparaRT() {
   for (let i = 0, x = m[0], y = m[1]; i < 5 && y > 8; i++, x >>= 1, y >>= 1) RT.fl.push(fbo(x, y));
 }
 /* acabados: la «lente» de la película; se mezclan con o.post */
+let ACABADO0 = 'pintado';   // el que se usa si no se pide otro
 const ACABADOS = {
   pintado: { expo: 1, flor: .5, ao: .85, vin: .55, papel: .5, grano: .02, sat: 1.06, cont: .12, tinta: 0, tono: [1, 1, 1] },
   tinta: { expo: 1.05, flor: .3, ao: .8, vin: .5, papel: .9, grano: .02, sat: .72, cont: .15, tinta: .9, tono: [1.02, 1, .96] },
@@ -84,8 +85,8 @@ const ESCENAS = {};
 function escena(id, o) { const E = { id, vivo: () => { }, luz: () => horaLuz(11), ...o, q: null, lista: false }; ESCENAS[id] = E; return E; }
 /* construye y hornea (la carga lo hace sola con todas las escenas de FILM.tomas) */
 function montaEscena(E) { if (E.lista === GLK) return E; if (!E.q) { E.q = new Pieza(); E.monta(E.q, E); } E.caja = E.q.caja3(); E.GI = null; if (E.gi) { const q = CAL.sombra; CAL.sombra = 1024; horneaGI(E); CAL.sombra = q; } E.lista = GLK; return E; }
-/* quien habla mueve la boca mientras salen las letras (f: {mouthO: false} para impedirlo) */
-function boca(id, nom, t, f) { if (f.mouthO !== undefined || typeof FILM === 'undefined' || !FILM.dialogos) return f; const d = FILM.dialogos.find(q => q.rev && (q.who === id || q.who === nom) && t >= q.t && t < q.t + q.rev[q.rev.length - 1]); return d && Math.floor((t - d.t) * 8) % 2 === 0 ? { ...f, mouthO: true } : f; }
+/* las variantes añaden o cambian cosas de D aquí: EXTRA_D.push((E, t, R_, mete, D) => ({ actor(id, o) {…} })) */
+const EXTRA_D = [];
 /* recoge lo vivo de un instante (también lo usa el inspector) */
 function recoge(E, t) {
   const R_ = { items: [], actores: [], luces: [], part: [] };
@@ -98,7 +99,7 @@ function recoge(E, t) {
     /* D.particulas: {tipo, x:[a,b], y:[a,b], z:[a,b], n cuántas, tam:[mín,máx] cm, a opacidad 0…1, col, col2, cae cm/s, viento, vida s, luz:false (brilla sola), brillo}. Lo que falte sale de PBASE (python api.py PBASE) */
     particulas(o) { R_.part.push(o); return D; },
   };
-  E.vivo(t, D, E); return R_;
+  for (const f of EXTRA_D) Object.assign(D, f(E, t, R_, mete, D)); E.vivo(t, D, E); return R_;
 }
 /* cámara: {ojo, mira, fov (vertical en 16:9), alabeo, foco (cm; por defecto la distancia a mira), apertura (0 = todo nítido, 1 ≈ retrato)} */
 function camMat(c) {
@@ -109,7 +110,7 @@ function camMat(c) {
 function aPantalla(p, c = CAMU) { const q = m4.clip(c.VP, p); return [(q[0] / q[3] * .5 + .5) * W, (.5 - q[1] / q[3] * .5) * H, q[3]]; }
 let ULT = null;
 function pinta3D(E, t, c, o = {}) {
-  montaEscena(E); preparaRT(); EST.llamadas = EST.tris = 0; EST.cuadro++; const cam = CAMU = camMat(c), R_ = recoge(E, t), post = { ...(ACABADOS[o.acabado || 'pintado']), ...(o.post || {}) }, L = luzNorm(E.luz(t)); L.t = t; L.F.push(...luzNorm({ focos: R_.luces }).F); if (L.F.length > 8) L.F.sort((a, b) => v3.largo(v3.menos(a.en, cam.ojo)) / (1 + a.col[0]) - v3.largo(v3.menos(b.en, cam.ojo)) / (1 + b.col[0])).length = 8;
+  montaEscena(E); preparaRT(); EST.llamadas = EST.tris = 0; EST.cuadro++; const cam = CAMU = camMat(c), R_ = recoge(E, t), post = { ...(ACABADOS[o.acabado || ACABADO0]), ...(o.post || {}) }, L = luzNorm(E.luz(t)); L.t = t; L.F.push(...luzNorm({ focos: R_.luces }).F); if (L.F.length > 8) L.F.sort((a, b) => v3.largo(v3.menos(a.en, cam.ojo)) / (1 + a.col[0]) - v3.largo(v3.menos(b.en, cam.ojo)) / (1 + b.col[0])).length = 8;
   if (E.GI) mezclaGI(E.GI, L); cam.GI = E.GI; const items = E.q.sube().map(q => ({ ...q, m: M_ID })).concat(R_.items), op = items.filter(q => q.mat.alfa !== 'mezcla'), tr = items.filter(q => q.mat.alfa === 'mezcla'); for (const q of items) q.B = q.m === M_ID ? q.M.B : cajaPor(q.M.B, q.m); for (const q of tr) q.dist = v3.largo(v3.menos(v3.mez(q.B.slice(0, 3), q.B.slice(3), .5), cam.ojo));
   gl.frontFace(gl.CCW); gl.cullFace(gl.BACK); gl.colorMask(true, true, true, true); sombras(L, items, cam, E);
   /* reflejo plano: el primer material con espejo que se vea manda (un plano horizontal por escena) */

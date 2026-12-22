@@ -17,6 +17,20 @@
       "description": "Variante 3D: películas en un solo HTML con motor WebGL2 propio (cámara libre, sombras, luz rebotada, agua, personajes pixel con volumen), diálogos y sonido sintetizado. Documentación corta y verificación con una sola orden, pensadas para agentes.",
       "category": "creative",
       "tags": ["animation", "webgl2", "3d", "film", "voxel", "procedural-audio", "spanish"]
+    },
+    {
+      "name": "almagre-2d",
+      "source": "./plugins/almagre-2d",
+      "description": "Películas de pixel art en 2D con profundidad, en un solo HTML y solo con código: el estilo de las series SKI y Ramiro Lagos, con sus personajes animados, decorados en perspectiva, noche, agua, bocadillos con carácter y sonido de 8 bits.",
+      "category": "creative",
+      "tags": ["animation", "canvas", "2d", "pixel-art", "film", "retro", "procedural-audio", "spanish"]
+    },
+    {
+      "name": "almagre-2-5d",
+      "source": "./plugins/almagre-2-5d",
+      "description": "Personajes planos de pixel art en un mundo 3D de verdad, al estilo Paper Mario: recortes de cartón con canto y sombra, cámara libre, luz y agua, en un solo HTML. El puente entre Almagre 2D y Almagre 3D.",
+      "category": "creative",
+      "tags": ["animation", "webgl2", "2.5d", "paper", "pixel-art", "film", "procedural-audio", "spanish"]
     }
   ]
 }
