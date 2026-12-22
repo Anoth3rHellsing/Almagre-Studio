@@ -27,7 +27,7 @@ MATERIALES: M.ladrillo({c, w, h…}) → lo que entiende el motor (textura en 2D
 - `pixela(T, cm = cmPixel(), o = {})` textura pintada {c, w, h} → la misma en pixel art. o.n colores (12) · o.fuerza del tramado (18) · o.contraste (1.35)
 - `px.bola(cx, cy, rx, ry, R_, o = {})` volumen elíptico. o.y1: corta por abajo · o.mota(x, y): suma al valor de luz (hojas, vetas)
 - `px.rect(x0, y0, w, h, R_, v = .5)` v: luz 0…1, número o función (x, y)
-- `px.luce(x, y, c)` lo que da luz propia (cristal, bombilla, ventana): se ve encendido de noche
+- `px.luce(x, y, w, h, c)` lo que da luz propia (cristal, bombilla, ventana): se ve encendido de noche. luce(x, y, color) o luce(x, y, w, h, color)
 - `px.acaba(cell = 2.6, pie)` → pieza medida como un sprite. pie: [columna, fila] del apoyo (por defecto, centro abajo)
 
 ## mundo/30_cosas.js
@@ -36,6 +36,10 @@ MUNDO · COSAS. Piezas de decorado en pixel art, a la escala de los sprites: p.c
 En 2D son planos; en 2.5D, recortes de cartón que dan sombra. Se pintan una vez. Para una nueva: COSAS.boya = o => { const g = new Px(20, 30); …; return g.contorno().acaba(); }
 ```
 - `granoPx(x, y)` ancho en píxeles de un texto con la letra de la casa
+- `cosa.arbol(o)` copa redonda: {alto 300, color [r,g,b], tronco, sem, flor: [r,g,b]}
+- `cosa.seta(o)` {alto 220, color del sombrero, luz: true (brilla de noche)}
+- `cosa.farol(o)` {alto 260, apagado: true} · la luz va aparte: luz() → focos: [{ en: [x, 236, z − 6], k: 1.6 }]
+- `cosa.cartel(o)` {txt: 'PLAZA', ancho}
 - `cosaDe(nm, o = {})` la pieza pintada, en caché
 - `pintaFachada(o)` fachada en pixel art para la cara de una caja: M.fachada({w, h, pared: [r,g,b], filas, cols, puerta: columna o false, luz: true, zocalo})
 
@@ -74,7 +78,7 @@ La cámara mira siempre de frente ({ojo, mira, fov}): si «mira» no está delan
 - `aPantalla(p)` punto del mundo → [x, y] en px del lienzo y distancia en cm
 - `travel(t, K)` recorrido por claves [[t, {ojo, mira, fov}]…]: arranca y frena suave y pasa sin parar por las intermedias
 - `temblor(c, t, k = 1)` pulso de cámara en mano
-- `encuadra(esc, t, S, o = {})` encuadre automático: encuadra('plaza', t, ['ski', 'brusca'], {plano: 'general'|'entero'|'medio'|'primero', angulo: 0…30 (la cámara se aparta a un lado y se ven los costados), picado: 6, fov: 30, aire: 1, lado: −1…1 (sitio a un lado), techo: 0…0,4 (sitio arriba para el bocadillo; solo, si alguien habla)}). Sirve en horizontal y vertical. Los sujetos son ids de vivo(), ids de monta() o puntos [x, y, z]
+- `encuadra(esc, t, S, o = {})` encuadre automático: encuadra('plaza', t, ['ski', 'brusca'], {plano: 'general'|'entero'|'medio'|'primero', angulo: 0…30 (la cámara se aparta a un lado y se ven los costados), picado: 6, fov: 30, aire: 1, lado: −1…1 (sitio a un lado), techo: 0…0,4 (sitio arriba para el bocadillo; se pone solo si alguien habla)}). Sirve en horizontal y vertical. Los sujetos son ids de vivo(), ids de monta() o puntos [x, y, z]
 
 ## 2d/30_render.js
 ```

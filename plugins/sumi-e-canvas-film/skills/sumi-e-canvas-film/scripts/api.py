@@ -5,7 +5,8 @@
   python api.py --elenco        # personajes: id, nombre y papel
   python api.py --md            # la referencia entera (references/API.md; la genera sync.py)
 Vale con prefijo o sin él (p.cielo, D.pieza, M.ladrillo). Sirve para todos los motores de la casa: usa los que tenga el skill."""
-import os, re, sys
+import os, re, signal, sys
+if hasattr(signal, 'SIGPIPE'): signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # «| head» no es un error
 _AS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
 _CAPAS = ('lienzo', 'mundo', '2d', '25d', '3d')
 PL = next((p for p in (os.path.join(_AS, 'plantilla-2d', 'motor'), os.path.join(_AS, 'plantilla', 'motor'), 'motor') if any(os.path.isdir(os.path.join(p, d)) for d in _CAPAS)), 'motor')
@@ -24,7 +25,9 @@ def entradas(L):
         c = re.match(r'class (\w+)', l)
         if c: clase = c.group(1)
         elif re.match(r'function recoge', l): clase = 'D'
-        elif re.match(r'const Pieza2 =', l): clase = 'Pieza'
+        elif re.match(r'const Pieza2 =|Object\.assign\(Pieza\.prototype', l): clase = 'Pieza'
+        elif l.startswith('EXTRA_D.push('): clase = 'D'
+        elif 'COSAS = {' in l and l.rstrip().endswith('{'): clase = 'cosa'
         elif l.startswith('}'): clase = ''
         m = DEF.match(l)
         if not m: continue
@@ -63,7 +66,7 @@ def main():
     if A[0] == '--md': return sys.stdout.write(md())
     if A[0] == '--elenco':
         L = dict(leer('base'))['base/30_elenco.js']
-        r = os.path.join(AQUI, '..', 'references', 'PERSONAJES.md')
+        r = os.path.join(_AS, '..', 'references', 'PERSONAJES.md')
         if os.path.isfile(r): print(open(r, encoding='utf-8').read().split('<!-- elenco -->')[0])
         for i, l in enumerate(L):
             m = re.match(r'ELENCO\.(\w+) =', l); q = m and re.search(r"nombre: '([^']+)'(?:, rol: '([^']+)')?", ' '.join(L[i:i + 3]))
@@ -76,7 +79,8 @@ def main():
                 for i, l in enumerate(L):
                     if A[1].lower() in l.lower() and n < 25: p = l.lower().index(A[1].lower()); print(f'{f}:{i + 1}: …{l[max(0, p - 60):p + 120].strip()}…'); n += 1
         return
-    ok = False; A[0] = re.sub(r'^(?:p|D|M3?|COSAS)\.', '', A[0]).split('(')[0]
+    if '25d' in MODS: MODS.sort(key=lambda d: d != '25d')   # lo propio de la 2.5D manda sobre lo que copia de la 3D
+    ok = False; A[0] = re.sub(r'^(?:p|D|M3?|COSAS|plano|Px)\.', '', A[0]).split('(')[0]
     for d in (*MODS, 'base'):
         for f, L in leer(d):
             for n, a, c, i, k in entradas(L):

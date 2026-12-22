@@ -48,6 +48,7 @@ def main():
         if f or any(l.startswith('ERR') for l in logs): sys.exit('NO ARRANCA\n' + '\n'.join(([f] if f else []) + logs)[:2500])
         p.evaluar('s => (0, eval)(s)', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inspector-escenarios.js'), encoding='utf-8').read()); vieja = p.evaluar('() => !!window.__resumen')
         if not p.evaluar('() => !!window.__inspecciona'): sys.exit('Esta película no tiene modo prueba (drawFrame): usa capturas.py')
+        if op('--js') >= 0 and op('--t') >= 0: p.evaluar('t => drawFrame(t)', float(A[op('--t') + 1].split(',')[0]))
         if op('--js') >= 0: return print(json.dumps(p.evaluar(A[op('--js') + 1]), ensure_ascii=False, indent=1)[:6000])
         if op('--planta') >= 0: i = op('--planta'); return print(p.evaluar('([a, t]) => __planta(a, t)', [A[i + 1], float(A[i + 2]) if len(A) > i + 2 and not A[i + 2].startswith('--') else 0]))
         if suelto:

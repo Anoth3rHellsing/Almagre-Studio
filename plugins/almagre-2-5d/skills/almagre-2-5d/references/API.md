@@ -27,7 +27,7 @@ MATERIALES: M.ladrillo({c, w, h…}) → lo que entiende el motor (textura en 2D
 - `pixela(T, cm = cmPixel(), o = {})` textura pintada {c, w, h} → la misma en pixel art. o.n colores (12) · o.fuerza del tramado (18) · o.contraste (1.35)
 - `px.bola(cx, cy, rx, ry, R_, o = {})` volumen elíptico. o.y1: corta por abajo · o.mota(x, y): suma al valor de luz (hojas, vetas)
 - `px.rect(x0, y0, w, h, R_, v = .5)` v: luz 0…1, número o función (x, y)
-- `px.luce(x, y, c)` lo que da luz propia (cristal, bombilla, ventana): se ve encendido de noche
+- `px.luce(x, y, w, h, c)` lo que da luz propia (cristal, bombilla, ventana): se ve encendido de noche. luce(x, y, color) o luce(x, y, w, h, color)
 - `px.acaba(cell = 2.6, pie)` → pieza medida como un sprite. pie: [columna, fila] del apoyo (por defecto, centro abajo)
 
 ## mundo/30_cosas.js
@@ -36,6 +36,10 @@ MUNDO · COSAS. Piezas de decorado en pixel art, a la escala de los sprites: p.c
 En 2D son planos; en 2.5D, recortes de cartón que dan sombra. Se pintan una vez. Para una nueva: COSAS.boya = o => { const g = new Px(20, 30); …; return g.contorno().acaba(); }
 ```
 - `granoPx(x, y)` ancho en píxeles de un texto con la letra de la casa
+- `cosa.arbol(o)` copa redonda: {alto 300, color [r,g,b], tronco, sem, flor: [r,g,b]}
+- `cosa.seta(o)` {alto 220, color del sombrero, luz: true (brilla de noche)}
+- `cosa.farol(o)` {alto 260, apagado: true} · la luz va aparte: luz() → focos: [{ en: [x, 236, z − 6], k: 1.6 }]
+- `cosa.cartel(o)` {txt: 'PLAZA', ancho}
 - `cosaDe(nm, o = {})` la pieza pintada, en caché
 - `pintaFachada(o)` fachada en pixel art para la cara de una caja: M.fachada({w, h, pared: [r,g,b], filas, cols, puerta: columna o false, luz: true, zocalo})
 
@@ -48,7 +52,13 @@ En vivo(t, D): D.actor(id, {…ruta(…), f}) · D.cosa('farol', {en, giro, alab
 ```
 - `creaMat(T, o = {})` lo que M.* (20_pixel.js) entrega al motor: un material 3D
 - `lamina(q, o = {})` lámina de una pieza o cuadro medido {c, cell, pie, caja, brillo} → Pieza 3D (una vez). o.grosor cm · o.sombra
+- `p.cielo()` solo para compartir escenas con Almagre 2D: aquí el cielo se ajusta en luz(t)
+- `p.cosa(nm, o = {})` recorte de cartón quieto: nombre de COSAS o tu pieza (new Px…acaba()). {en:[x, z] o [x, y, z], giro, esc, id, cruz: true (dos láminas en cruz: se ve desde cualquier lado) + las opciones de la cosa}
+- `p.fondo(nm, o = {})` silueta de lejos: 'montes' | 'bosque' | 'ciudad'. {x: 0, z, y: 0, ancho, alto, color, cell, nieve, luces} No da sombra. Se repite en espejo a los lados (solo: true lo evita)
+- `p.casa(o)` casa: {en:[x, z] (centro de la FACHADA, al pie), ancho, alto, fondo, giro, pared, tejado:[r,g,b] (false: azotea), filas, cols, puerta: columna o false, luz, toldo, ladrillo, id}
 - `giroPapel(e, o)` hacia dónde mira la lámina para verse de frente, sin pasar de ±o.abanico grados (38): se nota que es papel y su sombra no se descoloca
+- `D.actor(id, o = {})` personaje: {en, giro, anda, rec, corre, vuelta (lo da ruta), f: postura, desde, esc, id, oculto, vuela, alabeo, fijo: true (no se orienta a la cámara), abanico, grosor}
+- `D.cosa(nm, o = {})` lámina que se mueve: D.cosa('nube', {en:[x, y, z], giro, alabeo, esc, id, …})
 - `usaBoc()` los diálogos, en el material de cada personaje (05_bocadillos.js). FILM.cajas: true → la caja clásica de Almagre
 
 ## 3d/00_puente.js

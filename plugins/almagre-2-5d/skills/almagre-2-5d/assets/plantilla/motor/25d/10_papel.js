@@ -32,7 +32,7 @@ Object.assign(Pieza.prototype, {
   /* silueta de lejos: 'montes' | 'bosque' | 'ciudad'. {x: 0, z, y: 0, ancho, alto, color, cell, nieve, luces} No da sombra. Se repite en espejo a los lados (solo: true lo evita) */
   fondo(nm, o = {}) { const { x = 0, y = 0, z = 4000, ...r } = o, q = cosaDe(nm, r), an = (q.c.width - 1) * q.cell; for (const k of o.solo ? [0] : [-1, 0, 1]) this.cosa(q, { en: [x + k * an, y, z + Math.abs(k)], giro: k * 180, grosor: 0, sombra: false }); return this; },
   /* casa: {en:[x, z] (centro de la FACHADA, al pie), ancho, alto, fondo, giro, pared, tejado:[r,g,b] (false: azotea), filas, cols, puerta: columna o false, luz, toldo, ladrillo, id} */
-  casa(o) { const { en, giro, id, tejado = [176, 84, 60], fondo = 260, ancho: w = 320, alto: h = 280, ...r } = o, F = M.fachada({ w, h, ...r }), lado = r.ladrillo ? M.ladrillo({ c: r.pared }) : M.yeso({ c: r.pared || [214, 178, 134] }), e = en3(en, o.y ?? 0);
+  casa(o) { const { en, giro, id, tejado = o.nieve ? [222, 230, 244] : [176, 84, 60], fondo = 260, ancho: w = 320, alto: h = 280, ...r } = o, F = M.fachada({ w, h, ...r }), lado = r.ladrillo ? M.ladrillo({ c: r.pared }) : M.yeso({ c: r.pared || [214, 178, 134] }), e = en3(en, o.y ?? 0);
     return this.en({ en: e, giro, id }, p => { p.caja({ x: [-w / 2, w / 2], y: [0, h], z: [0, fondo], mat: lado, bisel: 0, ajusta: false, caras: { frente: false, abajo: false } }); const Q = (z, m) => p.pinta({ mat: m }, g => g.quad([[-w / 2, h, z], [w / 2, h, z], [w / 2, 0, z], [-w / 2, 0, z]], [0, 0, -1], [[0, 0], [w, 0], [w, h], [0, h]])); Q(0, F);
       if (F.brilloC) { if (!F.mB) F.mB = material({ c: F.brilloC, w, h }, { alfa: 'corte', corte: .5, color: [0, 0, 0], emite: [255, 255, 255], emiteK: 1.6, sombra: false, repite: false }); Q(-.5, F.mB); }
       if (tejado) { const a = 22, hr = Math.min(fondo, w) * .42, zm = fondo / 2, t = M.teja({ c: tejado, doble: true }), l = Math.hypot(zm + a, hr); p.pinta({ mat: t }, g => { const N = v3.uni([0, zm, -hr]), M_ = v3.uni([0, zm, hr]), q = w / 2 + a, y = h - hr * a / zm, uv = [[0, 0], [q * 2, 0], [q * 2, l], [0, l]]; g.quad([[-q, h + hr, zm], [q, h + hr, zm], [q, y, -a], [-q, y, -a]], N, uv); g.quad([[-q, h + hr, zm], [q, h + hr, zm], [q, y, fondo + a], [-q, y, fondo + a]], M_, uv); });
@@ -41,7 +41,7 @@ Object.assign(Pieza.prototype, {
       else p.caja({ x: [-w / 2 - 4, w / 2 + 4], y: [h, h + 22], z: [-4, fondo], mat: lado, bisel: 0 }); }); },
 });
 /* la noche de cartón se ve: más luz de cielo y de luna que en Almagre 3D (o.ambiente la sigue multiplicando). La niebla, con la misma k que en Almagre 2D */
-const horaLuz3D = horaLuz; horaLuz = (h, o = {}) => { const L = horaLuz3D(h, o), n = cieloHora(h).night; L.ambiente = (o.ambiente ?? .75) * (1 + 4.6 * n); L.sol.k *= 1 + 2.6 * n; if (L.niebla) L.niebla = { ...L.niebla, k: (L.niebla.k ?? .3) * .4 }; return L; };
+const horaLuz3D = horaLuz; horaLuz = (h, o = {}) => { const L = horaLuz3D(h, o), n = cieloHora(h).night; L.ambiente = (o.ambiente ?? .75) * (1 + 6.4 * n); L.sol.k *= 1 + 4 * n; if (L.niebla) L.niebla = { ...L.niebla, k: (L.niebla.k ?? .3) * .4 }; return L; };
 const uv0 = [[0, 0], [1, 0], [1, 1], [0, 1]];
 /* hacia dónde mira la lámina para verse de frente, sin pasar de ±o.abanico grados (38): se nota que es papel y su sombra no se descoloca */
 function giroPapel(e, o) { const c = typeof CAMU !== 'undefined' && CAMU; if (!c || o.fijo) return 0; const a = Math.atan2(e[0] - c.ojo[0], e[2] - c.ojo[2]) / RAD, m = o.abanico ?? 38; return clamp(a, -m, m); }

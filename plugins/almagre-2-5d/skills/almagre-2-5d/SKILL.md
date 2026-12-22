@@ -43,7 +43,7 @@ bootFilm();
 
 ## Papel dentro de un mundo 3D
 - **Los personajes miran a la cámara hasta 38°** (`abanico` lo cambia; `fijo: true` lo quita). Más allá se ven de lado, como papel que son. No los rodees 90° salvo que sea el chiste.
-- **`D.cosa` y `D.actor` admiten `alabeo` e `inclina`** en los recortes: un cartel que cae, un árbol que se despliega del suelo (`inclina` de 90 a 0), un decorado de libro desplegable.
+- **`D.cosa` y `D.actor` admiten `alabeo` e `inclina`** en los recortes: un cartel que cae, un árbol que se despliega del suelo (`inclina` de 90, tendido hacia el fondo, a 0), un decorado de libro desplegable.
 - **`p.cosa(…, {cruz: true})`** cruza dos láminas: para árboles que la cámara rodea. `giro` orienta un recorte quieto.
 - **Mezcla con volumen real** todo lo del motor 3D: `p.torno`, `p.tubo`, `p.cilindro`, `p.siembra`, terreno con `alt`, `orbita()`. Suelos, muros y casas, sólidos; seres y plantas, de cartón.
 - **Acabado `recorte`** por defecto; `FILM.acabado: 'maqueta'` (con `apertura: .6–1.2` en la cámara) lo convierte en un diorama en miniatura.

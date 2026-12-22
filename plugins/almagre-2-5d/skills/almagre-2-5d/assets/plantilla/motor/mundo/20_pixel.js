@@ -29,8 +29,9 @@ class Px {
   /* v: luz 0…1, número o función (x, y) */
   rect(x0, y0, w, h, R_, v = .5) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) this.pon(x0 + x, y0 + y, Array.isArray(R_[0]) ? deRampa(R_, typeof v === 'function' ? v(x, y) : v, x0 + x, y0 + y) : R_); return this; }
   linea(x0, y0, x1, y1, c, g = 1) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)); for (let i = 0; i <= n; i++) for (let k = 0; k < g; k++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n); Math.abs(x1 - x0) > Math.abs(y1 - y0) ? this.pon(x, y + k, c) : this.pon(x + k, y, c); } return this; }
-  /* lo que da luz propia (cristal, bombilla, ventana): se ve encendido de noche */
-  luce(x, y, c) { this.pon(x, y, c); (this.b ||= []).push([Math.round(x), Math.round(y), c]); return this; }
+  /* lo que da luz propia (cristal, bombilla, ventana): se ve encendido de noche. luce(x, y, color) o luce(x, y, w, h, color) */
+  luce(x, y, w, h, c) { if (c === undefined) { c = w; w = h = 1; } for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.luz1(x + i, y + j, c); return this; }
+  luz1(x, y, c) { this.pon(x, y, c); (this.b ||= []).push([Math.round(x), Math.round(y), c]); return this; }
   contorno(c = [30, 24, 28]) { const o = this.d.slice(); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!this.lee(x, y) && ((x > 0 && this.lee(x - 1, y)) || (x < this.w - 1 && this.lee(x + 1, y)) || (y > 0 && this.lee(x, y - 1)) || (y < this.h - 1 && this.lee(x, y + 1)))) o[y * this.w + x] = c; this.d = o; return this; }
   lienzo(L) { const c = mk(this.w, this.h), g = c.getContext('2d'), im = g.createImageData(this.w, this.h); const p = (i, q) => { im.data[i * 4] = q[0]; im.data[i * 4 + 1] = q[1]; im.data[i * 4 + 2] = q[2]; im.data[i * 4 + 3] = q[3] ?? 255; }; if (L) for (const [x, y, q] of L) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) p(y * this.w + x, q); } else this.d.forEach((q, i) => q && p(i, q)); g.putImageData(im, 0, 0); return c; }
   /* → pieza medida como un sprite. pie: [columna, fila] del apoyo (por defecto, centro abajo) */
@@ -49,4 +50,6 @@ const MCACHE = new Map(), RECETAS = {
 };
 const M = Object.fromEntries(Object.entries(RECETAS).map(([nm, [f, w, h, base]]) => [nm, (o = {}) => { const k = nm + JSON.stringify(o) + cmPixel(); if (MCACHE.has(k)) return MCACHE.get(k); pigmentos(); const { w: w1 = w, h: h1 = h, ...r } = o, m = creaMat(pixela(f()(w1, h1, r)), { ...base, ...r }); m.nom = nm; MCACHE.set(k, m); return m; }]));
 /* tu propia textura en cm: M.pinta(w, h, (g, w, h) => …) y sale pixelada como las demás */
+/* nieve en el suelo: p.suelo({…, mat: M.nieve()}) */
+M.nieve = (o = {}) => M.arena({ c: [214, 224, 242], ...o });
 M.pinta = (w, h, f, o = {}) => { pigmentos(); const T = tex(w, h, 1.6); f(T.g, w, h); return creaMat(pixela(T, o.cm ?? cmPixel(), { fuerza: 10, contraste: 1, ...o }), { repite: false, ...o }); };
