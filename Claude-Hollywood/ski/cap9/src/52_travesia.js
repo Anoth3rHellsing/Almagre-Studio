@@ -12,7 +12,7 @@ const traU = (t, a, b) => clamp((t - a) / Math.max(1e-3, b - a)), traEn = (t, a,
 /* cuánto brillan los ojos de Grímr (0…1): también cuando cuenta */
 function traGrimrSK(t) { let h = 0; for (const d of DLG) if (d.who === 'grimr') { const z = d.end ?? d.t + 1; if (t >= d.t - .1 && t < z + .35) h = Math.max(h, traU(t, d.t - .1, d.t + .1) * (1 - traU(t, z, z + .35))); } return h; }
 /* el plano que toca; su cámara va de A a B durante todo el plano */
-function traPlanoSK(t, L) { let i = 0; while (i < L.length - 1 && t >= L[i + 1][0]) i++; const [a, n, A, B, lado] = L[i], b = i < L.length - 1 ? L[i + 1][0] : a + 4; return { n, a, b, A, B: B || A, lado: lado || 'arriba', i, u: clamp((t - a) / Math.max(.01, b - a)), e: t - a }; }
+function traPlanoSK(t, L) { let i = 0; while (i < L.length - 1 && t >= L[i + 1][0]) i++; const [a, n, A, B, lado] = L[i], b = i < L.length - 1 ? L[i + 1][0] : a + 4; return { n, a, b, A, B0: B, B: B || A, lado: lado || 'arriba', i, u: clamp((t - a) / Math.max(.01, b - a)), e: t - a }; }
 const traLadoSK = P => { const y = P.lado === 'arriba' ? H : 0; for (const w of ['ski', 'grimr', 'pliego', 'brusca', 'grimrbajo']) POS[w] = y; };
 const traMezSK = u => u * u * (3 - 2 * u) * .7 + u * .3;
 /* SKI: su estado, los ojos encendidos cuando habla la máscara */
@@ -110,38 +110,38 @@ let TRA_PL_SK = null;
 /* en los planos de la avenida, la x del encuadre es relativa a SKI (o fija, si el nombre está en TRA_FIJO_SK) */
 const TRA_S_SK = { pies: 420, nopuedes: 560, asiente: 600, interesante: 640, hablo: 0, calle: 520, nose: 960, sopaBajo: 1000, sopa: 1040, sopaCara: 1040, cocina: 1330, ronca: 1420, roncaSki: 1336, semaforo: 2120, sema1: 0, semaCruza: 2120, llena: 2600, llenaPiz: 0, taberna: 2760, para: 2840, sigue: 2840, terminado: 2840, senala: 2840, luego: 2840 };
 function traPlanosSK() { if (TRA_PL_SK) return TRA_PL_SK; const T = SKTRA, Q = TRA_T_SK; return TRA_PL_SK = [
-  [T.A, 'pies', [10, 450, 7.4, -18, 190], [26, 450, 6.4, -24, 180]],
+  [T.A, 'pies', [10, 450, 11, -18, 190], [24, 450, 10.4, -19, 190]],
   [T.A + 1.7, 'paseo', [-20, 450, 2.1, -150, 70, -420, -160], null],
-  [T.nopuedes - .16, 'nopuedes', [16, 450, 9.6, -104, -90, 0, -110], [16, 450, 10.2, -104, -90, 0, -110], 'abajo'],
+  [T.nopuedes - .16, 'nopuedes', [16, 450, 7.8, -117, -90, 0, -110], [16, 450, 8.2, -117, -90, 0, -110], 'abajo'],
   [T.asiente - .3, 'asiente', [-30, 450, 4.6, -84, 0, 0, -90], [-30, 450, 4.6, -84, 0, 0, -90], 'abajo'],
-  [T.interesante - .1, 'interesante', [8, 450, 7.4, -98, -60, 0, -70], [10, 450, 7.8, -98, -60, 0, -70], 'abajo'],
+  [T.interesante - .1, 'interesante', [8, 450, 7, -105, -60, 0, -70], [10, 450, 7.4, -107, -60, 0, -70], 'abajo'],
   [T.hablo - .12, 'hablo', null, null, 'arriba'],
   [T.calle, 'calle', [420, 450, 1.42, -230, 70, -560, -230], null],
-  [T.nose - .2, 'nose', [14, 450, 8.6, -102, -80, 0, -96], [14, 450, 9.4, -102, -80, 0, -96], 'abajo'],
+  [T.nose - .2, 'nose', [14, 450, 7.8, -116, -80, 0, -96], [14, 450, 8.2, -116, -80, 0, -96], 'abajo'],
   [T.sopa, 'sopaBajo', [0, 446, 11.5, -40, 60, 0, -44], null],
-  [Q.sopaSenala - .15, 'sopa', [50, 450, 5.7, -62, 50, 0, -72], [50, 450, 5.9, -62, 50, 0, -72]],
-  [Q.sopaBaja - .1, 'sopaCara', [14, 450, 7.4, -94, 20, 0, -90], [14, 450, 7.6, -94, 20, 0, -90]],
+  [Q.sopaSenala - .15, 'sopa', [50, 450, 5.8, -62, 50, 0, -72], null],
+  [Q.sopaBaja - .1, 'sopaCara', [14, 450, 7.5, -94, 20, 0, -90], null],
   [T.ronca, 'cocina', [170, 560, 2.2, -165, 20, -300, -150], [120, 560, 2.7, -120, 40, -300, -130]],
-  [T.ronca + 2.2, 'ronca', [6, 606, 9.4, -58, 20, 0, -60], [6, 606, 9.8, -58, 20, 0, -60]],
-  [T.ronca + 3.7, 'roncaSki', [34, 450, 5.2, -76, 20, 0, -70], [36, 450, 5.4, -76, 20, 0, -70]],
+  [T.ronca + 2.2, 'ronca', [6, 606, 9.6, -58, 20, 0, -60], null],
+  [T.ronca + 3.7, 'roncaSki', [35, 450, 5.3, -76, 20, 0, -70], null],
   [T.semaforo, 'semaforo', [70, 560, 2.0, -170, 40, -380, -150], [76, 560, 2.15, -165, 40, -360, -150]],
   [T.semaforo + 1.5, 'sema1', null],
-  [T.semaforo + 3.9, 'semaCruza', [30, 500, 3.6, -70, 70, 0, -60], [60, 500, 3.6, -70, 70, 0, -60]],
+  [T.semaforo + 3.9, 'semaCruza', [45, 500, 3.6, -70, 70, 0, -60], null],
   [T.llena, 'llena', [0, 450, 5.4, -82, 0, 0, -90], [2, 450, 6.6, -88, 0, 0, -90]],
   [T.llena + 2.2, 'llenaPiz', null],
   [T.llena + 3.15, 'llenaFin', [2, 450, 8, -92, 0, 0, -90], null],
-  [T.taberna - .16, 'taberna', [14, 450, 8, -100, -90, 0, -112], [14, 450, 8.8, -100, -90, 0, -112], 'abajo'],
-  [T.para - .1, 'para', [-20, 450, 3.4, -70, 60, 0, -80], [-20, 450, 3.55, -70, 60, 0, -80]],
-  [T.sigue - .16, 'sigue', [-20, 450, 5.6, -78, -40, 0, -50], [-16, 450, 5.9, -78, -40, 0, -50], 'abajo'],
-  [T.sigue + 2.4, 'terminado', [14, 450, 10.4, -104, -90, 0, -106], [14, 450, 11, -104, -90, 0, -106], 'abajo'],
-  [T.senala - .1, 'senala', [-6, 450, 5, -78, 10, 0, -96], [-4, 450, 5.4, -80, 10, 0, -96]],
-  [T.luego - .14, 'luego', [-50, 450, 5.4, -82, -60, 0, -50], [-50, 450, 5.4, -82, -60, 0, -50], 'abajo'],
+  [T.taberna - .16, 'taberna', [14, 450, 7.4, -119, -90, 0, -112], [14, 450, 7.9, -117, -90, 0, -112], 'abajo'],
+  [T.para - .1, 'para', [-20, 450, 3.5, -70, 60, 0, -80], null],
+  [T.sigue - .16, 'sigue', [-18, 450, 5.4, -86, -40, 0, -50], null, 'abajo'],
+  [T.sigue + 2.4, 'terminado', [14, 450, 8.6, -117, -90, 0, -106], null, 'abajo'],
+  [T.senala - .1, 'senala', [-5, 450, 5.2, -79, 10, 0, -96], null],
+  [T.luego - .14, 'luego', [-50, 450, 5.4, -88, -60, 0, -50], null, 'abajo'],
   /* el puente */
   [T.luegoE + .3, 'llega', [-560, 450, 1.35, -170, 90, -640, -240], [-600, 450, 1.55, -165, 90, -600, -230]],
   [T.ni - .1, 'ni', [-884, 440, 8.4, -28, 60], null],
-  [Q.cabezas - .32, 'cabezas', [-250, 900, 3.55, -44, 110, 560, -120], null],
+  [Q.cabezas - .32, 'cabezas', [-250, 900, 3.7, -44, -50, 560, -120], null],
   [T.quieto, 'aire', [-890, 450, 4.3, -72, 40, -300, -100], null],
-  [T.quieto + 3.1, 'aireBajo', [-136, 900, 4.4, -46, 60, 600, -80], null],
+  [T.quieto + 3.1, 'aireBajo', [-112, 900, 4.1, -46, 60, 600, -80], null],
   [T.quieto + 4.7, 'airePie', [-866, 440, 8.6, -34, 40], null],
   [T.cabra - .1, 'cabra', [-850, 450, 2.9, -92, 60, -300, -120], null],
   [T.pisa, 'pisa', [-760, 450, 3.0, -130, 60, -300, -170], [-640, 450, 3.0, -220, 60, -300, -240]],
@@ -168,7 +168,7 @@ function traPlanosSK() { if (TRA_PL_SK) return TRA_PL_SK; const T = SKTRA, Q = T
   [T.tapan, 'tapan', [60, 470, 3.5, -66, 50, 0, -80], null],
   [T.aspira, 'aspira', [60, 470, 2.4, -130, 40, -420, -130], [60, 470, 2.7, -130, 40, -400, -130]],
   [T.aspira2 - .05, 'estante', [190, 600, 3.4, -200, 0, -400, -190], null],
-  [T.aspira2 + 1.4, 'aspira2', [58, 470, 6.0, -72, 0, 0, -76], [58, 470, 7.0, -75, 0, 0, -79]],
+  [T.aspira2 + 1.4, 'aspira2', [58, 470, 6.0, -72, 0, 0, -76], [58, 470, 6.3, -84, 0, 0, -84]],
   [T.pasa, 'pasa', [58, 470, 3.5, -66, 50, 0, -80], null],
   [T.alivio, 'alivio', [60, 470, 2.3, -120, 60, -440, -140], null],
   [Q.techo, 'techo', null]]; }
@@ -179,6 +179,8 @@ function sceneTravesiaSK(t) { T_TP = t; SHX = 0; SHY = 0; t = Math.max(t, SKTRA.
   else if (n === 'oreja') utiOrejaPintaSK(t, {}); else if (n === 'ojos') utiOjosPintaSK(t, {}); else if (n === 'noquiero') utiOjosPintaSK(t, { aparta: traS(t, P.a + .1, P.a + .7), abre: (t - P.a) > .1 && (t - P.a) < .2 ? .15 : 1 });
   else if (t < T.luegoE + .3 || n === 'cuenta2') traAvenidaSK(t, P); else if (t < T.polvo) traPuenteSK(t, P); else traViejosSK(t, P);
   traLadoSK(P); if (n === 'oreja') { POS.oreja = [W * .66, H * .84]; POS.orejaLado = 1; } }
+/* con la cámara quieta, las fachadas y el suelo se pintan una vez y se guardan en una capa (sorCapaSK); lo de delante (z < zc) sigue vivo */
+function traCapaSK(id, mas, zc) { const L = []; let puesta = 0; return (z, f) => { if (z < zc) { put(z, f); return; } L.push([z, f]); if (!puesta) { puesta = 1; const k = sorClaveSK(0) + mas; put(2e6, () => sorCapaSK('tra_' + id, k, () => { L.sort((a, b) => b[0] - a[0]); for (const q of L) { q[1](); T0(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } })); } }; }
 /* ---------- la avenida ---------- */
 function traAvenidaSK(t, P) { const T = SKTRA, Q = TRA_T_SK, n = P.n, s0 = TRA_S_SK[n] ?? (n === 'paseo' ? 480 : n === 'llenaFin' ? 2600 : 0), paso = sk9PuntillasX(1), fondo = n === 'hablo' || n === 'cuenta2';
   if (fondo) { const s = (n === 'hablo' ? 420 : 3000) + paso * P.e, ps = n === 'hablo' ? 2.5 : 3.4; camSet(sorCamSK([18, s, ps, -120, 60, s - (n === 'hablo' ? 520 : 420), -150], [18, s, ps * .86, -125, 60, s - (n === 'hablo' ? 600 : 480), -165], P.u));
@@ -188,7 +190,10 @@ function traAvenidaSK(t, P) { const T = SKTRA, Q = TRA_T_SK, n = P.n, s0 = TRA_S
   /* lo que anda SKI en este plano */
   const anda = ['pies', 'paseo', 'nopuedes', 'calle', 'nose', 'sopaBajo', 'taberna'].includes(n), e = P.e, v = n === 'calle' ? 1.75 : 1, x = s0 + (n === 'semaCruza' ? 0 : anda ? paso * e * v : 0), sigueCam = n !== 'calle' && n !== 'cocina';
   const off = q => { const c = sorCamSK(q); return c; }, A = P.A.slice(), B = P.B.slice(); const bx = n === 'sopaBajo' ? s0 + 214 - 34 * P.e : sigueCam ? x : s0; A[0] += bx; B[0] += bx; camSet(sorCamSK(A, B, traMezSK(P.u)));
-  sorAvenidaSK(put, t, { gente: n.startsWith('sopa') || n === 'sema1' ? 0 : 1, cerca: ['calle', 'paseo'].includes(n) ? 1 : 0, semaforo: n === 'semaforo' ? { luz: e < .75 ? 2 : 0 } : n === 'semaCruza' ? { luz: 2 } : undefined, items: (put_, tt, D) => {
+  const quieta = !P.B0 && !anda && n !== 'cocina', pone = quieta ? traCapaSK('avenida', n + (n === 'semaforo' ? e < .75 : ''), t >= T.para - .1 && t < T.luegoE + .3 ? 606 : 685) : put;
+  /* ante la librería, un velo claro entre los libros y quien pasa: SKI se recorta */
+  if (t >= T.taberna - .16 && t < T.luegoE + .3) put(605, () => { T0(); const y0 = PJ(0, 0, 700)[1], y1 = PJ(0, 0, 590)[1], g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(250,216,154,.5)'); g.addColorStop(1, 'rgba(250,216,154,0)'); ctx.fillStyle = g; ctx.fillRect(-SW / 2 - 2, -502, SW + 4, 1004); });
+  sorAvenidaSK(pone, t, { gente: n.startsWith('sopa') || n === 'sema1' ? 0 : 1, cerca: ['calle', 'paseo'].includes(n) ? 1 : 0, semaforo: n === 'semaforo' ? { luz: e < .75 ? 2 : 0 } : n === 'semaCruza' ? { luz: 2 } : undefined, items: (put_, tt, D) => {
     let s = { anim: anda ? 'puntillas' : 'reposo', t0: P.a, lento: 1 / v }, b = { anim: anda ? 'sigilo' : 'quieta', t0: P.a }, p = { anim: anda ? 'saltitos' : 'reposo', t0: P.a };
     if (n === 'nopuedes') s.expr = t > T.nopuedes + .5 && t < T.nopuedes + 1.6 ? 'arriba9' : undefined;
     if (n === 'asiente') s = t < T.asiente ? { anim: 'reposo', expr: 'neutro' } : { anim: 'traAsiente', t0: T.asiente };
@@ -236,7 +241,7 @@ function traPuenteSK(t, P) { const T = SKTRA, Q = TRA_T_SK, n = P.n, e = P.e; co
     /* la cabra: espera, y cuando le parece sube, sin un ruido y masticando */
     if (!alto || n === 'baja2') { let bx, by, b; if (n === 'llega' || t < T.cabra) { bx = n === 'llega' ? sx - 150 : x0 - 128; by = 0; b = { anim: n === 'llega' ? 'sigilo' : 'quieta', recorrido: n === 'llega' ? sk9PuntillasX(e) : undefined }; } else if (n === 'baja2') { bx = sx + 150; by = D.altoSK(bx); b = { anim: 'sigilo', recorrido: sk9PuntillasX(e) * 1.4 }; } else { const d = sk9CabraX(t - Q.cabraA) * 1.45; bx = Math.min(-560, x0 - 128 + d); if (t > T.pisa) bx = Math.max(bx, x0 + 100 + 44 * (t - T.pisa)); by = clamp((bx + 902) / 396) * 226 - 15 * traU(bx, -890, -840); b = { anim: 'sigilo', recorrido: d }; }
       traBruSK(put_, t, bx, n === 'cabra' || n === 'pisa' ? 416 : 486, D, { dir: 1, ...b, y: by, suelo: by, rot: -.4 * traU(bx, -960, -870) * (1 - traU(bx, -540, -470)) }); }
-    if (n !== 'ni') { if (!alto) traPliSK(put_, t, n === 'llega' ? sx - 72 : x0 - 74, 414, D, { dir: 1, anim: n === 'llega' ? 'saltitos' : t > T.pisa ? 'saltitos' : 'asustado', y: 0, i: n === 'llega' || t > T.pisa ? undefined : 2 }); else if (n === 'baja' || n === 'calla' || n === 'ladea') traPliSK(put_, t, -104, 446, D, { dir: 1, anim: 'reposo' }); }
+    if (n !== 'ni') { if (!alto) traPliSK(put_, t, n === 'llega' ? sx - 72 : x0 - 74, 414, D, { dir: 1, anim: n === 'llega' ? 'saltitos' : t > T.pisa ? 'saltitos' : 'asustado', y: 0, i: n === 'llega' || t > T.pisa ? undefined : 2 }); else if (n === 'baja2') { const px = sx - 84; traPliSK(put_, t, px, 430, D, { dir: 1, anim: 'saltitos', y: D.altoSK(px) }); } else if (n === 'baja' || n === 'calla' || n === 'ladea') traPliSK(put_, t, -104, 446, D, { dir: 1, anim: 'reposo' }); }
     /* el anillo: el primero de Sordina */
     if (niE >= 0 && niE < 2.4) { const X = TRA_ESC_X(0) - 6; ondaSK(put_, t, Q.ni, X, 24, 440, { fuerza: 900, crestas: 3, modo: n === 'ni' ? 'cara' : 'suelo', vida: 2.3, ...(n === 'ni' ? { zs: 360 } : {}) }); if (n === 'ni') ondaSK(put_, t, Q.ni + .05, X, 24, 440, { fuerza: 520, crestas: 2, modo: 'cara', vida: 1.5, color: 'rojo', zs: 359 }); }
     traPatioSK(put_, t, P, D); } });
@@ -246,13 +251,16 @@ function traPuenteSK(t, P) { const T = SKTRA, Q = TRA_T_SK, n = P.n, e = P.e; co
 function traApagaSK(t, k) { if (k <= .01) return; const p = PJ(0, -340, 450), r = 60 * PS(450); ctx.save(); const g = ctx.createRadialGradient(p[0], p[1], r * .55, p[0], p[1], r * 2.4); g.addColorStop(0, 'rgba(18,16,44,0)'); g.addColorStop(1, `rgba(18,16,44,${.74 * k})`); ctx.fillStyle = g; ctx.fillRect(-SW / 2 - 2, -502, SW + 4, 1004); ctx.restore(); }
 /* el patio: ocho lectores en sus sillas. Con el ñi levantan la cabeza todos a la vez, y cada uno a su manera */
 const TRA_PATIO_SK = ['cabeza', 'gafas', 'atento', 'tiembla', 'cartel', 'mira', 'cabeza', 'atento', 'gafas', 'mira'];
+const TRA_CORRO_SK = [[3, -378, 770, 'lee', 'atento', 1], [6, -326, 742, 'lee', 'cabeza', 1], [7, -272, 772, 'lleva', 'mira', 1], [4, -226, 744, 'lee', 'atento', -1], [10, -182, 770, 'lee', 'tiembla', -1], [5, -141, 746, 'lee', 'cabeza', -1]];
 const TRA_CERCA_SK = [[1, -392, 850, 'lee', 'atento', 1], [9, -322, 830, 'lleva', 'tiembla', -1], [11, -20, 840, 'lee', 'gafas', -1], [2, 40, 870, 'anda', 'cartel', -1]], traCercaSK = P => P.n === 'cabezas' || P.n === 'aireBajo';
 function traPatioSK(put_, t, P, D) { const Q = TRA_T_SK, T = SKTRA, h = t - Q.cabezas, vuelve = T.pisa + 1.6; let j = 0;
+  /* con el ñi, un corro en primer término: todos los ojos a cámara */
+  if (P.n === 'cabezas') for (const [q, x, z, a0, a1, dir] of TRA_CORRO_SK) { const o = h < 0 ? { anim: a0, dir } : { anim: a1, dir, t0: Q.cabezas, mira: [0, 0], txt: 'SHHH' }; if (a1 === 'cabeza' && h >= 0) o.u = Math.min(1, h / .25); topPoneSK(put_, t, q, x, z, o); }
   /* unos cuantos más cerca, cada cual con lo suyo */
-  if (traCercaSK(P)) for (const [q, x, z, a0, a1, dir] of TRA_CERCA_SK) { const o = h < 0 ? { anim: a0, dir } : { anim: a1, dir: P.n === 'aireBajo' ? dir : -1, t0: Q.cabezas, mira: P.n === 'aireBajo' ? [0, -.1] : [1, -.5], txt: 'SHHH' }; if (a1 === 'cabeza' && h >= 0) o.u = Math.min(1, h / .25); topPoneSK(put_, t, q, x, z, o); }
+  if (traCercaSK(P)) for (const [q, x, z, a0, a1, dir] of TRA_CERCA_SK) { const o = h < 0 ? { anim: a0, dir } : { anim: a1, dir, t0: Q.cabezas, mira: [0, -.1], txt: 'SHHH' }; if (a1 === 'cabeza' && h >= 0) o.u = Math.min(1, h / .25); topPoneSK(put_, t, q, x, z, o); }
   D.mesas.forEach((m, i) => m.sillas.forEach(([x, z, al], k) => { const q = (i * 2 + k) % 12, r = TRA_PATIO_SK[(i * 2 + k) % TRA_PATIO_SK.length], dir = x > m.x ? -1 : 1, o = { y: Math.abs(al), dir, sombra: false }; j++;
     if (h < 0 || t > vuelve + (j % 5) * .3) Object.assign(o, { anim: 'leeSentado' });
-    else { const mx = x > -880 ? -1 : 1; Object.assign(o, { dir: P.n === 'aireBajo' ? dir : mx, t0: Q.cabezas, anim: r, mira: P.n === 'aireBajo' ? [0, -.1] : [1, -.6] }); if (r === 'cartel') o.txt = 'SHHH'; if (r === 'cabeza') { o.u = Math.min(1, h / .25); } } topPoneSK(put_, t, q, x, z, o); })); }
+    else { const mx = x > -880 ? -1 : 1; Object.assign(o, { dir: P.n === 'aireBajo' ? dir : mx, t0: Q.cabezas, anim: r, mira: traCercaSK(P) ? [0, -.1] : [1, -.6] }); if (r === 'cartel') o.txt = 'SHHH'; if (r === 'cabeza') { o.u = Math.min(1, h / .25); } } topPoneSK(put_, t, q, x, z, o); })); }
 /* ---------- los libros viejos ---------- */
 function traViejosSK(t, P) { const T = SKTRA, Q = TRA_T_SK, n = P.n, e = P.e; camSet(sorCamSK(P.A, P.B, n === 'aspira2' ? P.u * P.u : traMezSK(P.u)));
   /* cuánto aspira: dos tirones, y el alivio */
