@@ -139,29 +139,42 @@ function croSalaItemsSK(put_, t, D, P) { const C = SKCRO, T = croTcSK(), S = CRO
 const CRO_MIN_SK = { ski: [-560, 980, 62], jefa: [-384, 890], pliego: [-492, 884], fa: [-500, 896, 26], brusca: [-742, 960], director: [-664, 880] };
 const CRO_MULTA_SK = 'MULTA: 40 AÑOS. SE PAGA EN SILENCIO.';
 const croTmSK = () => { const M = SKMIN; return { sienta: M.corro + 1.7, boca: M.boca + .55, shhh: M.shhhs + .08, delante: M.jefa + 1.25, tacha: [M.tacha + .5, M.tacha + 1.5], escribe: [M.tacha + 1.9, M.sello - .9], sella: M.sello, pluma: [M.voces + 4.6, M.voces + 5.6], columna: M.columna + .1, cierra: M.regalo - .5, da: M.regalo + 1.2, coge: M.dedos - .2, frota: [M.dedos + 1, M.dedos + 3.4] }; };
+/* sentado en los almohadones, la mano del guante a la garganta de éter: levanta la barbilla, la mano sube (0–3), se queda al lado y dos dedos la buscan (4–6). La garganta, siempre a la vista */
+if (typeof SKI_ANIM_34 !== 'undefined') { const AL = (q = {}) => ({ manosLibres: true, dy: 21, brazoDelante: true, capa: 0, hx: 0, hy: 1, cerca: [[31, 44], [35, 56], 'aire'], lejos: [[36, 45], [42, 56], 'aire'], bC: { el: [-3, 7], ha: [-5, 12] }, bL: { el: [4, 7], ha: [7, 12] }, ojos: 'neutro', ...q, k9: { usaI: 1, piz: 'no', delI: 1, rodLibre: 1, mueve: [0, 2], ...(q.k9 || {}) } });
+  SKI_ANIM_34.croGarganta = [AL({}), AL({ hy: 0, ojos: 'abajo', bL: { el: [7, 5], ha: [6, 3] } }), AL({ hy: -2, bL: { el: [7, 6], ha: [0, 1] } }), AL({ hy: -4, ojos: 'punto', bL: { el: [7, 6], ha: [-6, 0] } }), AL({ hy: -5, ojos: 'punto', bL: { el: [7, 6], ha: [-7, 0] } }), AL({ hy: -5, ojos: 'abajo', bL: { el: [7, 6], ha: [-8, 1] } }), AL({ hy: -5, ojos: 'triste', bL: { el: [7, 6], ha: [-7, 0] } }), AL({ hy: -5, ojos: 'parpadeo', bL: { el: [7, 6], ha: [-7, 0] } })];
+  SKI_ANIM_T_34.croGarganta = .12; SKI.SENTADO.push('croGarganta'); }
+/* el guante es negro sobre una capa negra: aquí se pinta aparte, en la misma rejilla que SKI, con sus brillos, sobre la garganta encendida (se pasa como o.despues) */
+const CRO_GUANTE_SK = ['.........KKK....', '........KJDBK...', '..KKKKK.KJDBK...', '.KJgDDDKKJDBK...', 'KJgDDdddDDDdBK..', 'KBBBBBBKDDddBK..', '.KJgDDDDDddBBK..', 'KJgDDdddBddBBKK.', 'KBBBBBBKdBBBKWSK', '.KJgDDDDBBBKWSSK', '.KBBBBBKBBKSWSsK', '..KKKKKKKKKKSSsK'],
+  CRO_CUELLO_SK = ['KVqqVveK', 'KVqUqVveK', 'KVqUqVveK', 'KVqUUqVeK', 'KVqUUqVeK', 'KVqUUqVeK', 'KeVqUqVeK', 'KeVqqVveK', '.KeVqVeK', '..KeVeK', '...KKK'], CRO_MANO_XY_SK = [null, [9, 6], [5, 4], [1, 1], [0, 0], [-1, 1], [0, 0], [0, 0]];
+function croGuanteSK(i, luz) { return (R, { fx, fy, cell }) => { const c = elencoCanvas(SK9_SK.ultId, SK9_SK.ultF), pon = (L, gx, gy, a) => { ctx.globalAlpha = a; L.forEach((r, j) => { for (let k = 0; k < r.length; k++) if (r[k] !== '.') { const q = SKI_PAL[r[k]]; ctx.fillStyle = `rgb(${q[0]},${q[1]},${q[2]})`; ctx.fillRect(Math.round(fx + (gx + k - c.width / 2) * cell), Math.round(fy + (gy + j - 95) * cell), cell, cell); } }); ctx.globalAlpha = 1; };
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); if (i > 2) pon(CRO_CUELLO_SK, 62, 75, luz); const m = CRO_MANO_XY_SK[i]; if (m) pon(CRO_GUANTE_SK, 67 + m[0], 75 + m[1], 1); ctx.restore(); }; }
+/* el velo: una luz crema entre las estanterías y el corro (horneada una vez, en pequeño), para que él y los topillos se recorten */
+let CRO_VELO_SK = null;
+function croVeloSK(k = 1) { if (!CRO_VELO_SK) { const c = CRO_VELO_SK = mk(160, 90), g = c.getContext('2d'), q = g.createRadialGradient(80, 36, 6, 80, 40, 104); q.addColorStop(0, 'rgba(255,238,204,.8)'); q.addColorStop(.45, 'rgba(255,226,180,.66)'); q.addColorStop(1, 'rgba(244,200,146,.46)'); g.fillStyle = q; g.fillRect(0, 0, 160, 90); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = k; ctx.imageSmoothingEnabled = true; ctx.drawImage(CRO_VELO_SK, 0, 0, W, H); ctx.restore(); }
 let CRO_PM_SK = null;
 function croMinPlanosSK() { if (CRO_PM_SK) return CRO_PM_SK; const M = SKMIN, T = croTmSK(), c = 'contra'; return CRO_PM_SK = [
   [M.A, 'corro', [-560, 1000, 2.2, -80, 130, 260, -170], [-560, 1000, 3.0, -86, 120, 260, -170]],
-  [M.garganta - .2, 'garganta', [-552, 980, 7.92, -118.8, 80, 480, -130], null, { lado: 'arriba' }],
+  [M.garganta - .2, 'garganta', [-546, 980, 8.6, -110, -40, 480, -114], null, { lado: 'abajo' }],
   [M.boca - .1, 'boca', [-566, 940, 3.94, -88.4, 60, 420, -50], null],
   [M.hola - .18, 'hola', [-552, 980, 9.3, -138, 110, 480, -140], null],
   [M.raro - .18, 'raro', [558.4, 520, 4.08, -111.2, 110, -60, -130], null, { c }],
   [M.shhhs - .15, 'shhh', [-560, 1000, 2.99, -66, 40, 260, -260], null],
   [M.shhhs + 1.75, 'calla', [-552, 980, 7.24, -132, 60, 480, -130], null],
   [M.jefa - .1, 'abre', [-440, 890, 6.18, -48, 80, 500, -56], null],
-  [M.hablado - .18, 'susurra', [-464.4, 886, 8.96, -44, 150, 520, -50], null],
+  [M.hablado - .18, 'susurra', [-459, 886, 7, -58, 150, 500, -64], null],
   [M.lado - .18, 'lado', [562, 520, 7.44, -136, 140, -20, -130], null, { c }],
   [M.papel - .18, 'papel', [-510, 930, 4.62, -72, 120, 420, -90], null],
   [M.reloj - .1, 'reloj', [-388, 890, 10.48, -46, 40, 520, -56], null],
   [M.reloj + 1.3, 'relojIns', null, null],
-  [M.tacha - .1, 'tacha', [-401.6, 890, 8.04, -46, 50, 520, -76], null],
+  [M.tacha - .1, 'tacha', [-380, 890, 8.04, -46, 50, 520, -76], null],
   [M.tacha + .55, 'multaIns', null, null],
   [M.tacha + 2.9, 'asoman', [-563.6, 940, 5.08, -84, 60, 420, -110], null],
   [M.sello - .85, 'multaIns', null, null],
   [M.cumplido - .18, 'cumplido', [-552, 980, 8.3, -138, 140, 480, -136], null],
   [M.voces - .18, 'libro', [0, 850, 6.96, -62, 130, 420, -120], null],
-  [M.voces + 1.95, 'pagada', [-437.6, 890, 7.7, -50, 130, 500, -60], null],
-  [M.voces + 4.3, 'duda', [-471.2, 884, 10.4, -42, 150, 520, -50], null],
+  [M.voces + 1.95, 'pagada', [-454, 890, 6.9, -60, 150, 500, -66], null],
+  [M.voces + 4.3, 'duda', [-506, 930, 5.1, -74, 140, 420, -78], null],
   [M.vale - .18, 'vale', [562, 520, 8.12, -136, 140, -20, -130], null, { c }],
   [M.hoysi - .18, 'hoysi', [-520, 930, 5.08, -72, 130, 420, -70], null],
   [M.columna - .1, 'columnaIns', null, null],
@@ -178,12 +191,16 @@ function croMinInsSK(t, P) { if (P.n === 'relojIns') { utiFondoSK({}); utiRelojP
 /* el corro: los que rodean el montón. En 'contra' solo los de este lado, de espaldas */
 function croCorroSK(put_, t, D, contra, o = {}) { const M = SKMIN, L = topCorroSK(o.n ?? 40, CRO_MIN_SK.ski[0], 1000, 235, 118, { abre: 1.5, filas: 3, sep: .26 }); for (const g of L) { if (g.x > -290 || t >= M.jefa - .15 && g.z < 950 && g.x > -470 || g.z - CAM.z < 60 && !contra) continue; const [x, z] = D.m(g.x, g.z); if (z - CAM.z < 90) continue; if (contra && z > 520) continue; croTopSK(put_, t, g.q, x, z, D, { y: 0, sem: g.sem, dir: contra ? -g.dir : g.dir, ...(contra ? { da: 150 } : {}), ...o.come, ...(o.cada ? o.cada(g) : {}) }); } }
 function croMinSalaSK(t, P) { const M = SKMIN, T = croTmSK(), S = CRO_MIN_SK, n = P.n, contra = P.c === 'contra'; croCamSK(P);
-  sorCoroSK(put, t, { vista: contra ? 'contra' : 'escena', atril: { libro: 'abierto', pagina: 1 }, items: (put_, tt, D) => croMinItemsSK(put_, t, D, P) }); }
+  sorCoroSK(put, t, { vista: contra ? 'contra' : 'escena', atril: { libro: 'abierto', pagina: 1 }, almohadones: 0, items: (put_, tt, D) => { croMinItemsSK(put_, t, D, P); croMontonSK(put_, t, D, contra); } }); }
+/* el montón: con la cámara quieta, los almohadones de detrás de SKI van en una capa guardada (como la ciudad); los pocos de delante se pintan siempre */
+function croMontonSK(put_, t, D, contra) { const [ax, az] = D.m(-560, 1000), zs = D.m(...CRO_MIN_SK.ski)[1], L = [], p = (z, f) => { if (z > zs) L.push([z, f]); else put_(z, f); };
+  utiAlmohadonesSK(p, t, ax, 0, az + 46, { n: 16, ancho: 230, k: 1.5, sem: 5 }); utiAlmohadonesSK(p, t, ax, 0, az, { n: 40, ancho: 260, k: 1.7 }); utiAlmohadonesSK(p, t, ax + 6, 34, az - 6, { n: 13, ancho: 130, k: 1.7, sem: 9 });
+  if (L.length) put_(zs + 1, () => sorCapaSK('croMonton', sorClaveSK(0) + contra, () => { L.sort((a, b) => b[0] - a[0]); for (const [, f] of L) { f(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } })); }
 function croMinItemsSK(put_, t, D, P) { const M = SKMIN, T = croTmSK(), S = CRO_MIN_SK, n = P.n, contra = P.c === 'contra'; const W = q => D.m(q[0], q[1]), f = contra ? -1 : 1, sh = croEn(t, T.shhh, M.jefa + .5), pag = t > M.sello;
       /* SKI, en lo alto del montón */
-      { const [x, z] = W(S.ski), o = t < T.sienta + .6 ? { anim: 'almohadon', i: Math.min(9, Math.floor(croU(t, M.A, T.sienta + .6) * 10)) } : n === 'garganta' ? { anim: 'prueba', i: t < M.garganta + .3 ? 0 : 1 + Math.floor((t - M.garganta - .3) / .45) % 3 } : n === 'boca' ? { anim: 'prueba', i: t < T.boca ? 1 : t < T.boca + .5 ? 4 : t < T.boca + .9 ? 6 : 0 } : n === 'hola' ? { anim: 'prueba', i: croHablaSK('ski', t) ? 4 + Math.floor((t - M.hola) / .3) % 2 : 0 } : n === 'raro' ? { anim: 'prueba', i: t > M.raro + 1.6 ? 2 : croHablaSK('ski', t) ? 4 + Math.floor((t - M.raro) / .22) % 4 : 0 } : n === 'shhh' ? { anim: 'prueba', i: t < T.shhh ? 0 : 8 } : n === 'calla' ? { anim: 'prueba', i: 8 + Math.floor(P.e / .3) % 2 } : n === 'coge' ? { anim: 'coge', u: croU(t, P.a, P.a + 1), ...(P.e > .55 ? { pizarra9: { que: '(una nota)', n: 1 } } : {}) } : { anim: 'prueba', i: 0 };
-        const ex = { asoman: P.e < .9 ? 'abajo' : P.e < 1.05 ? 'parpadeo' : 'alarma', regalo: 'abajo', abre: 'neutro', papel: 'sarcasmo' }[n]; croSkiSK(put_, t, x, z, D, { y: S.ski[2], dir: n === 'garganta' || n === 'hola' || n === 'calla' ? 1 : f, sombra: false, ...(ex ? { expr: ex } : {}), ...o }); }
-      put_(1300, () => { if (!contra) sorLuzSK(S.ski[0], -(S.ski[2] + 62), 1300, 210, 190, [255, 214, 140], .6); });
+      { const [x, z] = W(S.ski), o = t < T.sienta + .6 ? { anim: 'almohadon', i: Math.min(9, Math.floor(croU(t, M.A, T.sienta + .6) * 10)) } : n === 'garganta' ? (i => ({ anim: 'croGarganta', i, despues: croGuanteSK(i, .72 + .28 * Math.exp(-Math.max(0, P.e - .95) * 1.6) + .12 * Math.sin(t * 5)) }))(P.e < .35 ? 0 : P.e < .95 ? 1 + Math.floor((P.e - .35) / .2) : P.e < 1.5 ? 4 : P.e < 2.1 ? 5 : P.e < 2.9 ? 6 : P.e < 3.02 ? 7 : 6) : n === 'boca' ? { anim: 'prueba', i: t < T.boca ? 1 : t < T.boca + .5 ? 4 : t < T.boca + .9 ? 6 : 0 } : n === 'hola' ? { anim: 'prueba', i: croHablaSK('ski', t) ? 4 + Math.floor((t - M.hola) / .3) % 2 : 0 } : n === 'raro' ? { anim: 'prueba', i: t > M.raro + 1.6 ? 2 : croHablaSK('ski', t) ? 4 + Math.floor((t - M.raro) / .22) % 4 : 0 } : n === 'shhh' ? { anim: 'prueba', i: t < T.shhh ? 0 : 8 } : n === 'calla' ? { anim: 'prueba', i: 8 + Math.floor(P.e / .3) % 2 } : n === 'coge' ? { anim: 'coge', u: croU(t, P.a, P.a + 1), ...(P.e > .55 ? { pizarra9: { que: '(una nota)', n: 1 } } : {}) } : { anim: 'prueba', i: 0 };
+        const ex = { duda: P.e < 1.5 ? 'abajo' : P.e < 1.62 ? 'parpadeo' : 'sarcasmo', asoman: P.e < .9 ? 'abajo' : P.e < 1.05 ? 'parpadeo' : 'alarma', regalo: 'abajo', abre: 'neutro', papel: 'sarcasmo' }[n]; croSkiSK(put_, t, x, z, D, { y: S.ski[2], dir: n === 'garganta' || n === 'hola' || n === 'calla' ? 1 : f, sombra: false, ...(ex ? { expr: ex } : {}), ...o }); }
+      put_(1300, () => croVeloSK(n === 'corro' ? lerp(.7, 1, P.u) : 1));
       if (n === 'libro') [['c0', -52, 866, 1], ['c4', 50, 872, -1], ['c1', -84, 890, 1]].forEach(([q, x, z, d], i) => croTopSK(put_, t, q, x, z, D, { anim: i === 1 ? 'mira' : 'lee', sin: true, sinLibro: true, dir: d, sem: i }));
       /* el corro y sus cuarenta carteles */
       croCorroSK(put_, t, D, contra, { come: sh ? { anim: t < T.shhh + .5 ? 'cartel' : 'muestra', t0: T.shhh, txt: 'SHHH' } : { anim: pag && t < M.cumplido + 1.4 ? 'aplaude' : t < M.garganta ? 'mira' : 'atento' }, cada: g => (sh ? {} : { mira: [.5, -.8] }) });
