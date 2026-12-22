@@ -30,7 +30,7 @@ function fadeTo(col, a) { if (a <= .003) return; ctx.save(); ctx.setTransform(1,
 async function load() {
   const step = async (txt, f) => { btn.textContent = txt; await new Promise(r => setTimeout(r, 0)); await f(); };
   try {
-    resize(); await step('Mezclando los pigmentos…', () => { if (!GRAIN) { GRAIN = makeGrain(); WASHTEX = makeWashTex(); BLOT = makeBlot(); } glInit(); calidad(CALIDADES[QS.get('calidad')] ? QS.get('calidad') : 'alta'); VER = { profundidad: 1, sombra: 2, haz: 3 }[QS.get('ver')] || 0; });
+    resize(); await step('Mezclando los pigmentos…', () => { pigmentos(); glInit(); calidad(CALIDADES[QS.get('calidad')] ? QS.get('calidad') : 'alta'); VER = { profundidad: 1, sombra: 2, haz: 3 }[QS.get('ver')] || 0; });
     if (document.fonts && FILM.fonts) await Promise.race([Promise.all(FILM.fonts.map(f => document.fonts.load(f).catch(() => 0))), new Promise(r => setTimeout(r, 2500))]);
     for (const [txt, f] of FILM.load || []) await step(txt, f);
     for (const id of new Set((FILM.tomas || []).map(q => q.escena))) if (ESCENAS[id]) await step(`Levantando ${ESCENAS[id].nombre || id}…`, () => montaEscena(ESCENAS[id]));

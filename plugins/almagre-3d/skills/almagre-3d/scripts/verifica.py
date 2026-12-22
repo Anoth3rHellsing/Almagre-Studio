@@ -36,7 +36,13 @@ def main():
     htm = max((os.path.join(D, f) for f in os.listdir(D) if f.endswith('.html') and not f.endswith('-artifact.html')), key=os.path.getmtime)
     suelto = op('--t') >= 0; cal = 'baja' if '--baja' in A else 'media' if '--media' in A or not suelto else 'alta'; w, h = (720, 1280) if '--vertical' in A else (1280, 720)
     with Pagina(w, h) as p:
-        t0 = time.time(); p.goto(url_de(htm, f'?t=0&calidad={cal}')); p.esperar(); carga = time.time() - t0; f = p.evaluar('() => window.__fallo || null'); logs = [l for l in p.registros() if 'GPU stall' not in l]
+        t0 = time.time(); p.goto(url_de(htm, f'?t=0&calidad={cal}')); logs = []
+        while True:   # corta al primer error de carga en vez de esperar al límite
+            logs += [l for l in p.registros() if 'GPU stall' not in l]
+            if p.evaluar('() => window.__ready === true') or any(l.startswith('ERR') for l in logs) or time.time() - t0 > 180: break
+            p.pausa(250)
+        carga = time.time() - t0; f = p.evaluar("() => window.__fallo || (window.__ready ? null : 'no terminó de cargar')")
+        logs += [l for l in p.registros() if 'GPU stall' not in l]
         if f or any(l.startswith('ERR') for l in logs): sys.exit('NO ARRANCA\n' + '\n'.join(([f] if f else []) + logs)[:2500])
         if op('--js') >= 0: return print(json.dumps(p.evaluar(A[op('--js') + 1]), ensure_ascii=False, indent=1)[:6000])
         if op('--planta') >= 0: i = op('--planta'); return print(p.evaluar('([a, t]) => __planta(a, t)', [A[i + 1], float(A[i + 2]) if len(A) > i + 2 and not A[i + 2].startswith('--') else 0]))

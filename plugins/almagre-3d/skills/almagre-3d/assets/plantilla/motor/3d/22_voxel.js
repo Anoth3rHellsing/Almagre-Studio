@@ -20,12 +20,14 @@ function voxeles(grid, pal, o = {}) {
   const G = o.grosor ?? .7, hz = (x, y) => { if (!col(x, y)) return -1; const u = 1 - Math.min(1, (D(x, y) - 1) / Math.max(1, mx - 1)); return Math.round(G * mx * Math.sqrt(Math.max(0, 1 - u * u))); };
   const Hh = []; for (let y = 0; y < h; y++) { Hh.push([]); for (let x = 0; x < w; x++) Hh[y].push(hz(x, y)); }
   const H_ = (x, y) => y >= 0 && y < h && x >= 0 && x < w ? Hh[y][x] : -1;
+  /* por delante la cara es una meseta: ojos y boca quedan en el mismo plano y se leen también de tres cuartos */
+  const tope = Math.max(1, Math.round(G * mx * .45)), Fr = a => Math.min(a, tope);
   const back = []; for (let y = 0; y < h; y++) { const n = {}; for (let x = 0; x < w; x++) if (H_(x, y) > 0 && D(x, y) > 2) { const k = grid[y][x]; n[k] = (n[k] || 0) + (k === 'K' ? .3 : 1); } back.push(Object.keys(n).sort((a, b) => n[b] - n[a])[0]); }
   return pieza(P => { const g = P.geo(matVoxel()), X = x => (x - cx) * c, Y = y => (h - y) * c, q = (A, n, k) => g.quad(A, n, [[0, 0], [0, 0], [0, 0], [0, 0]], [k[0], k[1], k[2], 255]);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = H_(x, y); if (a < 0) continue; const cf = col(x, y), cb = D(x, y) > 1.5 && back[y] ? pal[back[y]] : cf, z0 = -(a + .5) * c, z1 = (a + .5) * c, x0 = X(x), x1 = X(x + 1), y1 = Y(y), y0 = Y(y + 1);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = H_(x, y); if (a < 0) continue; const cf = col(x, y), cb = D(x, y) > 1.5 && back[y] ? pal[back[y]] : cf, z0 = -(Fr(a) + .5) * c, z1 = (a + .5) * c, x0 = X(x), x1 = X(x + 1), y1 = Y(y), y0 = Y(y + 1);
       q([[x0, y1, z0], [x1, y1, z0], [x1, y0, z0], [x0, y0, z0]], [0, 0, -1], cf); q([[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]], [0, 0, 1], cb);
       for (const [dx, dy, n, A] of [[-1, 0, [-1, 0, 0], [[x0, y0], [x0, y1]]], [1, 0, [1, 0, 0], [[x1, y0], [x1, y1]]], [0, -1, [0, 1, 0], [[x0, y1], [x1, y1]]], [0, 1, [0, -1, 0], [[x0, y0], [x1, y0]]]]) {
-        const b = H_(x + dx, y + dy); if (b >= a) continue; const zi = b < 0 ? 0 : (b + .5) * c, lado = (za, zb, k) => q([[...A[0], za], [...A[1], za], [...A[1], zb], [...A[0], zb]], n, k); lado(z0, -zi, cf); lado(zi, z1, cb); } } });
+        const b = H_(x + dx, y + dy); if (b >= a) continue; const zi = b < 0 ? 0 : (b + .5) * c, zf = b < 0 ? 0 : -(Fr(b) + .5) * c, lado = (za, zb, k) => q([[...A[0], za], [...A[1], za], [...A[1], zb], [...A[0], zb]], n, k); if (zf > z0) lado(z0, zf, cf); lado(zi, z1, cb); } } });
 }
 /* personaje del elenco en una postura: caché por postura */
 function voxElenco(id, f = {}) { const k = id + JSON.stringify(f); let P = VOXC.get(k); if (!P) { const E = ELENCO[id]; if (!E) throw new Error(`no hay personaje «${id}» en el elenco: ${Object.keys(ELENCO).slice(0, 12).join(', ')}…`); const g = E.frame(f); VOXC.set(k, P = voxeles(g, E.pal, { cell: E.cell, foot: E.foot, grosor: E.grosor })); P.alto = g.filter(r => r.some(q => E.pal[q])).length * E.cell; } return P; }

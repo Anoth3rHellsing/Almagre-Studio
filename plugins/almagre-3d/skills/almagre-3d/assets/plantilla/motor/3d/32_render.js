@@ -84,14 +84,19 @@ const ESCENAS = {};
 function escena(id, o) { const E = { id, vivo: () => { }, luz: () => horaLuz(11), ...o, q: null, lista: false }; ESCENAS[id] = E; return E; }
 /* construye y hornea (la carga lo hace sola con todas las escenas de FILM.tomas) */
 function montaEscena(E) { if (E.lista === GLK) return E; if (!E.q) { E.q = new Pieza(); E.monta(E.q, E); } E.caja = E.q.caja3(); E.GI = null; if (E.gi) { const q = CAL.sombra; CAL.sombra = 1024; horneaGI(E); CAL.sombra = q; } E.lista = GLK; return E; }
+/* quien habla mueve la boca mientras salen las letras (f: {mouthO: false} para impedirlo) */
+function boca(id, nom, t, f) { if (f.mouthO !== undefined || typeof FILM === 'undefined' || !FILM.dialogos) return f; const d = FILM.dialogos.find(q => q.rev && (q.who === id || q.who === nom) && t >= q.t && t < q.t + q.rev[q.rev.length - 1]); return d && Math.floor((t - d.t) * 8) % 2 === 0 ? { ...f, mouthO: true } : f; }
 /* recoge lo vivo de un instante (también lo usa el inspector) */
 function recoge(E, t) {
   const R_ = { items: [], actores: [], luces: [], part: [] };
   const mete = (P, m, id) => { for (const q of P.sube()) R_.items.push({ mat: q.mat, M: q.M, m, id }); };
   const D = {
     t, pon(P, o = {}) { const m = m4.pon(o); mete(P, m, o.id); if (o.id) R_.actores.push({ id: o.id, cosa: true, B: cajaPor(P.caja3(), m), en: o.en || [0, 0, 0] }); return D; },
-    actor(id, o = {}) { if (o.oculto) return D; let en = o.en || [0, 0, 0]; if (en.length === 2) en = [en[0], Math.max(0, E.q.altura(en[0], en[1], o.yMax)), en[1]]; const P = voxElenco(id, o.f || {}), esc = o.esc ?? 1, m = m4.pon({ ...o, en, esc }), nom = o.id || id; for (const q of P.sube()) R_.items.push({ mat: q.mat, M: q.M, m, id: nom }); R_.actores.push({ id: nom, quien: id, en, giro: o.giro || 0, alto: P.alto * (typeof esc === 'number' ? esc : esc[1]), B: cajaPor(P.caja3(), m), vuela: !!o.vuela }); return D; },
-    luz(f) { R_.luces.push(f); return D; }, particulas(o) { R_.part.push(o); return D; },
+    actor(id, o = {}) { if (o.oculto) return D; let en = o.en || [0, 0, 0]; if (en.length === 2) en = [en[0], Math.max(0, E.q.altura(en[0], en[1], o.yMax)), en[1]]; const P = voxElenco(id, boca(id, o.id, t, o.f || {})), esc = o.esc ?? 1, m = m4.pon({ ...o, en, esc }), nom = o.id || id; for (const q of P.sube()) R_.items.push({ mat: q.mat, M: q.M, m, id: nom }); R_.actores.push({ id: nom, quien: id, en, giro: o.giro || 0, alto: P.alto * (typeof esc === 'number' ? esc : esc[1]), B: cajaPor(P.caja3(), m), vuela: !!o.vuela }); return D; },
+    /* D.luz: un foco que se mueve o depende de lo vivo: {en, col, k, radio, dir, cono, sombra, haz} */
+    luz(f) { R_.luces.push(f); return D; },
+    /* D.particulas: {tipo, x:[a,b], y:[a,b], z:[a,b], n cuántas, tam:[mín,máx] cm, a opacidad 0…1, col, col2, cae cm/s, viento, vida s, luz:false (brilla sola), brillo}. Lo que falte sale de PBASE (python api.py PBASE) */
+    particulas(o) { R_.part.push(o); return D; },
   };
   E.vivo(t, D, E); return R_;
 }

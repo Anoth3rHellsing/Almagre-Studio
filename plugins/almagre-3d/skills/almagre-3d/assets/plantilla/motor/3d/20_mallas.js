@@ -27,13 +27,14 @@ function atribs() {
   gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 20); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 32, 28);
 }
 /* instancias: matrices 3×4 por filas + tinte. L = [{en, giro, inclina, alabeo, esc, tinte:[r,g,b]}] */
-function subeInst(M, L) {
+function subeInst(M, L, Mg) {
+  L = L.map(o => ({ m: m4.mul(Mg, m4.pon(o)), tinte: o.tinte }));
   const d = new Float32Array(L.length * 16), u = new Uint8Array(d.buffer);
-  L.forEach((o, i) => { const m = m4.pon(o); d.set([m[0], m[4], m[8], m[12], m[1], m[5], m[9], m[13], m[2], m[6], m[10], m[14]], i * 16); const c = o.tinte || [255, 255, 255]; u.set([c[0], c[1], c[2], 255], i * 64 + 48); });
+  L.forEach((o, i) => { const m = o.m; d.set([m[0], m[4], m[8], m[12], m[1], m[5], m[9], m[13], m[2], m[6], m[10], m[14]], i * 16); const c = o.tinte || [255, 255, 255]; u.set([c[0], c[1], c[2], 255], i * 64 + 48); });
   const vao = gl.createVertexArray(), ib = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, M.vb); atribs(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.ib);
   gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
   for (let k = 0; k < 4; k++) { const a = 4 + k; gl.enableVertexAttribArray(a); if (k < 3) gl.vertexAttribPointer(a, 4, gl.FLOAT, false, 64, k * 16); else gl.vertexAttribPointer(a, 4, gl.UNSIGNED_BYTE, true, 64, 48); gl.vertexAttribDivisor(a, 1); }
-  gl.bindVertexArray(null); return { ...M, vao, inst: L.length, B: L.reduce((B, o) => { const b = cajaPor(M.B, m4.pon(o)); cajaMas(B, b.slice(0, 3)); return cajaMas(B, b.slice(3)); }, caja0()) };
+  gl.bindVertexArray(null); return { ...M, vao, inst: L.length, B: L.reduce((B, o) => { const b = cajaPor(M.B, o.m); cajaMas(B, b.slice(0, 3)); return cajaMas(B, b.slice(3)); }, caja0()) };
 }
 /* polígono simple [[x,y]…] → índices de triángulos (recorte de orejas) */
 function orejas(P) {
@@ -128,17 +129,17 @@ class Pieza {
       c([u0, v0], [u0, v1], D3, v1 - v0); c([u1, v0], [u1, v1], v3.por(D3, -1), v1 - v0); c([u0, v1], [u1, v1], [0, -1, 0], u1 - u0); if (v0 > .5) c([u0, v0], [u1, v0], [0, 1, 0], u1 - u0); });
     return this;
   }
-  /* la misma pieza muchas veces en UNA llamada: siembra(pieza, [{en, giro, esc, tinte}…]) */
-  siembra(P, L) { if (L.length) this.siembras.push([P, L]); return this; }
+  /* la misma pieza muchas veces en UNA llamada: siembra(pieza, [{en, giro, esc, tinte}…]). No cuenta para altura() ni para el inspector: no apoyes personajes encima */
+  siembra(P, L) { if (L.length) this.siembras.push([P, L, this.M]); return this; }
   /* sube a la GPU (se llama sola la primera vez que se dibuja) */
   sube() {
     if (this.sub && this.sub.gl === GLK) return this.sub.L;
     const L = []; for (const [mat, g] of this.G) if (g.i.length) L.push({ mat, M: subeGeo(g) });
-    for (const [P, I] of this.siembras) for (const q of P.sube()) L.push({ mat: q.mat, M: subeInst(q.M, I) });
+    for (const [P, I, Mg] of this.siembras) for (const q of P.sube()) L.push({ mat: q.mat, M: subeInst(q.M, I, Mg) });
     this.sub = { gl: GLK, L }; return L;
   }
   /* caja envolvente de todo lo quieto */
-  caja3() { const B = caja0(); for (const g of this.G.values()) if (g.i.length) { cajaMas(B, g.B.slice(0, 3)); cajaMas(B, g.B.slice(3)); } return B; }
+  caja3() { const B = caja0(); for (const g of this.G.values()) if (g.i.length) { cajaMas(B, g.B.slice(0, 3)); cajaMas(B, g.B.slice(3)); } for (const [P, I, Mg] of this.siembras) { const b = P.caja3(); for (const o of I) { const q = cajaPor(b, m4.mul(Mg, m4.pon(o))); cajaMas(B, q.slice(0, 3)); cajaMas(B, q.slice(3)); } } return B; }
   /* altura de la superficie más alta bajo (x, z) sin pasar de yMax: apoya personajes y utilería. −1e9 si no hay nada */
   altura(x, z, yMax = 1e9) {
     let best = -1e9; for (const [mat, g] of this.G) { if (mat.fantasma || mat.agua) continue; if (x < g.B[0] || x > g.B[3] || z < g.B[2] || z > g.B[5]) continue; const p = g.p, I = g.i;

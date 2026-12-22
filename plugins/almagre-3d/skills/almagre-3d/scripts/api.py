@@ -75,5 +75,12 @@ def main():
                 if L[i].count('{') != L[i].count('}'):
                     while j < len(L) - 1 and not (j > i and L[j].startswith(ind + '}')): j += 1
                 ok = True; print(f'// motor/{f}:{i + 1}' + (f' · {c}' if c else '')); print('\n'.join(L[i:j + 1]))
+    for d in ('3d', 'base'):
+        for f, L in leer(d):
+            for i, l in enumerate(L):
+                if ok or not (re.match(r'(?:const|let) ' + re.escape(A[0]) + r'\b', l) or (A[0] in recetas() and re.search(r'\b' + A[0] + r': mk3\(', l))): continue
+                j = i
+                while l.rstrip().endswith('{') and not L[j].startswith('}'): j += 1
+                q = re.search(r'\b' + re.escape(A[0]) + r': mk3\([^\n]*?\}\)', l); ok = True; print(f'// motor/{f}:{i + 1}\n' + (f'M3.{q.group(0)}' if q else '\n'.join(L[i:j + 1])))
     if not ok: print(f'No hay «{A[0]}». Materiales: {", ".join(recetas())}. Prueba --busca {A[0]}')
 main()

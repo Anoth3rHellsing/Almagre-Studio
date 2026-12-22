@@ -40,7 +40,7 @@ PIEZA: el constructor. Todas las primitivas aceptan mat (material), color [r,g,b
 - `p.panel(o)` panel de una cara mirando a la cámara (−z): cuadro, cartel, pantalla. La textura se ajusta entera; giro/inclina lo orientan
 - `p.suelo(o)` suelo o techo: {x:[a,b], z:[a,b], y, abajo:true (mira hacia abajo: un techo), n (subdivisiones), alt:(x,z)=>altura (terreno)}
 - `p.muro(o)` muro de (x,z) a (x,z), con huecos de verdad: huecos = [{u:[desde,hasta] cm a lo largo, y:[abajo,arriba]}]. La cara buena mira a la DERECHA de quien camina de «de» a «a» (sala: fondo de izquierda a derecha). exterior: material de la cara de fuera
-- `p.siembra(P, L)` la misma pieza muchas veces en UNA llamada: siembra(pieza, [{en, giro, esc, tinte}…])
+- `p.siembra(P, L)` la misma pieza muchas veces en UNA llamada: siembra(pieza, [{en, giro, esc, tinte}…]). No cuenta para altura() ni para el inspector: no apoyes personajes encima
 - `p.altura(x, z, yMax = 1e9)` altura de la superficie más alta bajo (x, z) sin pasar de yMax: apoya personajes y utilería. −1e9 si no hay nada
 
 ## 3d/21_materiales3d.js
@@ -52,6 +52,7 @@ PIEZA: el constructor. Todas las primitivas aceptan mat (material), color [r,g,b
   viento   cm que se mece por cada metro de alto · espejo 0…1: reflejo plano de verdad (suelo pulido, agua)
 ```
 - `liso(c, o = {})` color liso: liso([r,g,b], {rug, brillo, doble, emite, emiteK…})
+- `pigmentos()` grano, aguada y secante de la acuarela: se mezclan una vez, en cuanto alguien pinta
 - `pintado(w, h, f, o = {})` pinta tu propia textura en cm: pintado(w, h, g => {...}, {relieve, rug…}); d = px por cm
 - `vidrio(o = {})` cristal: {c, op opacidad, rug}
 - `luzMat(c, k = 3, o = {})` algo que brilla: bombilla, pantalla, letrero. k = intensidad (3 ya hace halo). No ilumina: pon además un foco
@@ -96,6 +97,9 @@ D en vivo: D.pon(pieza, {en, giro, esc, id}) · D.actor(id, {en:[x,y,z] o [x,z] 
   giro 0 = de frente a la cámara (−z), 90 = hacia la izquierda, −90 = hacia la derecha · f = postura del elenco {happy, blink, sleep, mouthO, wide, cup…}
   D.particulas({tipo: 'polvo'|'nieve'|'lluvia'|'hojas'|'chispas'|'humo'|'luciernagas'|'burbujas', x:[a,b], y:[a,b], z:[a,b], n, tam, col, cae, viento, vida})
 ```
+- `boca(id, nom, t, f)` quien habla mueve la boca mientras salen las letras (f: {mouthO: false} para impedirlo)
+- `d.luz(f)` D.luz: un foco que se mueve o depende de lo vivo: {en, col, k, radio, dir, cono, sombra, haz}
+- `d.particulas(o)` D.particulas: {tipo, x:[a,b], y:[a,b], z:[a,b], n cuántas, tam:[mín,máx] cm, a opacidad 0…1, col, col2, cae cm/s, viento, vida s, luz:false (brilla sola), brillo}. Lo que falte sale de PBASE (python api.py PBASE)
 - `aPantalla(p, c = CAMU)` punto del mundo → [x, y] en px del lienzo y profundidad en cm (última cámara dibujada)
 
 ## 3d/40_camara.js
@@ -124,7 +128,7 @@ Modo prueba: ?t=SEG (o &calidad=baja|media|alta, &ver=profundidad|sombra|haz). w
 3D · INSPECTOR. Lo que un agente necesita saber de un cuadro sin mirar la imagen: quién sale, dónde, cuánto se le ve, si flota,
 si la luz está quemada y cuánto cuesta. Un cuadro entero cabe en ~150 tokens.
 ```
-- `__planta(id, t = 0, cols = 48)` plano de la escena visto desde arriba, en texto: # muro, = ventana, - puerta · letras = objetos con id · MAYÚSCULA con @ = actor · ^ cámara. Fondo arriba
+- `__planta(id, t = 0, cols = 48)` plano de la escena visto desde arriba, en texto: # muro, = ventana, - puerta · letras = objetos con id · MAYÚSCULA con @ = actor · ^ cámara. Fondo arriba. Encuadra los muros; otra zona: planta: [x0, 0, z0, x1, 1, z1] en la escena
 - `__hoja(ts, cols = 4, ancho = 1600)` hoja de contactos en un solo JPEG (base64): menos imágenes que mirar
 - `__huella(t)` huella del cuadro: dos llegadas distintas al mismo t deben dar la misma (nada depende del camino)
 

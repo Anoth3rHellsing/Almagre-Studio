@@ -44,9 +44,10 @@ bootFilm();
 
 ## Reglas que no se rompen
 - **Función de `t`.** Nada de contadores ni `Math.random()` al dibujar (`mulberry32(semilla)` sí). `verifica.py` lo comprueba.
-- **Lo quieto en `monta`, lo que se mueve en `vivo`.** Las piezas y materiales se crean fuera de `vivo`: crearlos en cada cuadro los sube a la gráfica cada vez.
+- **Lo quieto en `monta`, lo que se mueve en `vivo`.** Las piezas se crean fuera de `vivo`: crearlas en cada cuadro las sube a la gráfica cada vez.
 - **Lo repetido, con `siembra`** (una llamada para miles).
 - **El muro mira a la derecha de quien camina de `de` a `a`.** Si no se ve, invierte los puntos.
+- **Voz:** `mood` es normal, prisa, tecnico, sueno o agotado. Posturas (`f`): happy, blink, sleep, tired, wide, blush, legL/legR; no todos los personajes las tienen todas (`api.py --busca mouthO`). La boca se mueve sola al hablar.
 - **`motor/` no se edita** en una película: los nombres repetidos los caza `build.py`; cámbialos en `src/`.
 - **Nada de marcas, personas reales ni personajes ajenos.** El elenco de Almagre está en `api.py --elenco`; un personaje nuevo se hace con `voxeles(cuadrícula, paleta)`.
 - **Di lo que no has podido comprobar:** un navegador sin gráfica no mide los fotogramas por segundo reales, y nadie ha escuchado el sonido hasta que alguien lo escucha.

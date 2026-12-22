@@ -24,3 +24,7 @@ Síntoma → causa → regla. Se busca con `python scripts/lecciones.py síntoma
 - **«attempt to use a deleted object» y el rebote sale a cero.** Se guardaba el búfer activo después de crear otro. Guarda el estado **antes** de cambiar nada.
 - **Una textura cambia sola a mitad de un cuadro.** Subirla por la unidad 0 pisa la que está puesta. Todas las subidas van por la unidad 15.
 - **Tras perder el contexto, todo negro.** El objeto `gl` es el mismo pero lo que contenía no: las cachés llevan un número de generación (`GLK`).
+
+## Personajes
+- **Un personaje muy redondo parece una pelota de tres cuartos.** Los ojos se hundían en la curva. El frente va aplanado; aun así, no lo gires más de 30° respecto a la cámara en los diálogos.
+- **Gotas de lluvia en el cristal que parecen bolitas.** Esferas opacas: hazlas planas, pocas y pintadas en una tarjeta con `alfa: 'mezcla'`.

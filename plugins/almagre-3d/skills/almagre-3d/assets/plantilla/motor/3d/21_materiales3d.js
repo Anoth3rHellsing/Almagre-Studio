@@ -12,11 +12,13 @@ function material(T, o = {}) {
 }
 let MAT0_ = null; const MAT0 = () => MAT0_ || (MAT0_ = material(null, { color: [200, 196, 188] }));
 /* color liso: liso([r,g,b], {rug, brillo, doble, emite, emiteK…}) */
-const liso = (c, o = {}) => material(null, { color: c, ...o });
+const liso = (c, o = {}) => { const { c: _, ...r } = o; return material(null, { color: c, ...r }); };
 /* las recetas de la casa, con caché: M3.ladrillo(), M3.madera({c:[…]})… w/h en cm (más grande = menos repetición, más memoria) */
+/* grano, aguada y secante de la acuarela: se mezclan una vez, en cuanto alguien pinta */
+function pigmentos() { if (GRAIN) return; GRAIN = makeGrain(); WASHTEX = makeWashTex(); BLOT = makeBlot(); }
 const M3C = new Map();
 const M3 = (() => {
-  const mk3 = (nm, f, w, h, base) => (o = {}) => { const k = nm + JSON.stringify(o); if (M3C.has(k)) return M3C.get(k); const { w: w1 = w, h: h1 = h, ...r } = o, T = f(w1, h1, r); if (o.tono) texShade(T, o.tono, o.tonoA ?? .3);
+  const mk3 = (nm, f, w, h, base) => (o = {}) => { pigmentos(); const k = nm + JSON.stringify(o); if (M3C.has(k)) return M3C.get(k); const { w: w1 = w, h: h1 = h, ...r } = o, T = f(w1, h1, r); if (o.tono) texShade(T, o.tono, o.tonoA ?? .3);
     const m = material(T, { ...base, ...Object.fromEntries(['relieve', 'rug', 'brillo', 'espejo', 'doble', 'suave', 'emite', 'emiteK'].filter(q => q in o).map(q => [q, o[q]])) }); m.nom = nm; M3C.set(k, m); return m; };
   return {
     ladrillo: mk3('ladrillo', matBrick, 420, 300, { relieve: -.5, rug: .92 }), yeso: mk3('yeso', matPlaster, 420, 300, { relieve: .12, rug: .95 }),
@@ -31,7 +33,7 @@ const M3 = (() => {
   };
 })();
 /* pinta tu propia textura en cm: pintado(w, h, g => {...}, {relieve, rug…}); d = px por cm */
-function pintado(w, h, f, o = {}) { const T = tex(w, h, o.d ?? 2); f(T.g, w, h); return material(T, { repite: false, ...o }); }
+function pintado(w, h, f, o = {}) { pigmentos(); const T = tex(w, h, o.d ?? 2); f(T.g, w, h); return material(T, { repite: false, ...o }); }
 /* cristal: {c, op opacidad, rug} */
 const vidrio = (o = {}) => liso(o.c || [190, 214, 220], { alfa: 'mezcla', op: .16, rug: .06, brillo: 2, doble: true, sombra: false, ...o });
 /* algo que brilla: bombilla, pantalla, letrero. k = intensidad (3 ya hace halo). No ilumina: pon además un foco */
