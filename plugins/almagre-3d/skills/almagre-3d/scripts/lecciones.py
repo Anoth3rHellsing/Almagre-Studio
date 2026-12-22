@@ -1,10 +1,11 @@
-"""Busca en LECCIONES-2D.md (100 000 tokens de producción de Almagre) sin leerlo entero.
+"""Busca por síntoma en las lecciones de la casa (100 000 tokens de producción) sin leerlas enteras.
 
   python lecciones.py parpadea sombra      # los párrafos que mejor encajan (acentos y plurales dan igual)
   python lecciones.py --n 3 volumen lufs   # solo tres
   python lecciones.py --indice             # los apartados"""
 import os, re, sys, unicodedata
 F = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'references')
+if not os.path.isdir(F): F = os.path.normpath(os.path.join(F, '..'))   # en el repositorio, las lecciones están junto a herramientas/
 plano = lambda s: ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn')
 raiz = lambda w: w[:max(4, len(w) - 2)] if len(w) > 4 else w
 def main():
@@ -12,7 +13,7 @@ def main():
     A = sys.argv[1:]; n = 5
     if '--n' in A: i = A.index('--n'); n = int(A[i + 1]); del A[i:i + 2]
     P = []; sec = ''
-    for f in ('LECCIONES.md', 'LECCIONES-2D.md'):
+    for f in (x for x in ('LECCIONES.md', 'LECCIONES-2D.md') if os.path.isfile(os.path.join(F, x))):
         for l in open(os.path.join(F, f), encoding='utf-8').read().split('\n'):
             if l.startswith('#'): sec = l.strip('# ').strip(); P.append((f, sec, None)); continue
             if len(l.strip()) > 30: P.append((f, sec, l.strip()))

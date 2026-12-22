@@ -26,7 +26,10 @@ def main():
         with open(tmp, 'w', encoding='utf-8') as f: f.write(js)
         r = subprocess.run(['node', '--check', tmp], capture_output=True, text=True); os.remove(tmp)
         if r.returncode:
-            l = int((re.search(r'_all\.js:(\d+)', r.stderr) or [0, 1])[1]); ini, m = [x for x in mapa if x[0] <= l][-1]
+            l = int((re.search(r'_all\.js:(\d+)', r.stderr) or [0, 1])[1]); ini, m = [x for x in mapa if x[0] <= l][-1]; dup = re.search(r"Identifier '([\w$]+)' has already", r.stderr)
+            if dup:   # nombre repetido en una lista (let a, b = …): dice dónde está el otro
+                otros = [f'{mm}:{i + 1}' for a, mm in mapa for i, x in enumerate(lee(mm).split('\n')) if re.match(r'(?:const|let|var|function|class)\b', x) and re.search(r'[\s,(]' + re.escape(dup[1]) + r'\s*(?:=[^=>]|,|;|\()', x)][:4]
+                sys.exit(f'NOMBRE REPETIDO: «{dup[1]}» en {m}:{l - ini + 1}. También en: {", ".join(o for o in otros if o != f"{m}:{l - ini + 1}")}. Cámbialo en src/')
             sys.exit(f'SINTAXIS en {m}:{l - ini + 1}\n' + '\n'.join(r.stderr.split('\n')[1:5]))
     t = re.search(r"titulo:\s*(['\"])(.+?)\1", js); cuerpo = lee('shell.html').replace('/*__JS__*/', js.replace('</script', '<\\/script'))
     if t: cuerpo = re.sub(r'<title>.*?</title>', lambda _: f'<title>{t.group(2)}</title>', cuerpo)

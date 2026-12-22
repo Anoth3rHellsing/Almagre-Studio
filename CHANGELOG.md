@@ -2,6 +2,17 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.36.0] — *Lienzo*: el 2D pintado tiene motor
+- **Motor Lienzo** (`Claude-Hollywood/lienzo/src/`, plantilla `assets/plantilla-2d/`): una escena se describe una vez, por capas con profundidad, y se pinta en acuarela, tinta sumi-e, papel recortado o gouache. Hasta ahora esas técnicas solo estaban explicadas; el skill no traía código que funcionara.
+  - Personajes articulados que caminan sin patinar, con poses, caras, telas al viento y objetos en la mano; viento en las ramas, agua con reflejo, niebla, humo, pétalos, nieve, lluvia y luces.
+  - Cámara con encuadre automático (horizontal y vertical), escenas que se pintan solas, transiciones de tinta y de página, letra de cuento sobre tira de papel, instrumentos acústicos sintetizados y partitura en texto.
+  - Demo de 66 s: *La carta de las cuatro estaciones*, una estación por material.
+- **`verifica.py`**: una orden construye, revisa cada toma y diálogo (cortados, tapados, que flotan, confundidos con el fondo, letra sobre la cara), errores, determinismo y volumen, y deja una hoja de contacto. Sirve para Lienzo, para Almagre 3D y para cualquier HTML de Escenarios ya hecho, sin tocar su motor.
+- **`api.py` y `lecciones.py`**: la referencia sale de los comentarios del código, y las lecciones se buscan por síntoma en vez de leerse enteras (100 000 tokens).
+- **`SKILL.md` pasa de 33 KB a 8 KB:** lo largo se conserva en `GUIA-ESCENARIOS.md`, `ALMAGRE.md` y `PRODUCCION.md`, y se lee solo cuando toca.
+- `sync.py --check` compara el contenido del zip y no sus bytes, que cambian con la versión de zlib.
+- El motor Escenarios y las películas no cambian.
+
 ## [1.35.16] — *Panorama para mordisquear* (ep. 37)
 - Añadido el episodio 37 (*Panorama para mordisquear*, Ramiro 20), su short (*Hay un topo*) y sus miniaturas en la tabla de la temporada y en las lecciones.
 - Nuevo personaje Tequila, bar de cine negro con lamas en dos pasadas y pared de recortes.

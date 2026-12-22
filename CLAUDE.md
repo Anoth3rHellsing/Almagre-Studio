@@ -11,9 +11,9 @@ Este repositorio es un estudio de películas animadas hechas solo con código: u
   - `Claude-Hollywood/RIG.md`: personajes 2.5D;
   - `Claude-Hollywood/LEGADO.md`: acuarela, papel, siluetas, rig y magia de tinta (Almagre lo usa para árboles y entorno);
   - `Claude-Hollywood/REGLAS.md`: lo mínimo para arrancar una producción;
-  - `Claude-Hollywood/LECCIONES.md`: todo lo aprendido y el catálogo de errores. **Léelo completo si al verificar algo se ve raro.**
+  - `Claude-Hollywood/LECCIONES.md`: todo lo aprendido y el catálogo de errores. Son 100 000 tokens: búscalo por síntoma con `python Claude-Hollywood/herramientas/lecciones.py síntoma`.
 - **Película de referencia:** `Claude-Hollywood/vapor-y-bit/`, con su guion por tiempos en `GUION.md`.
-- **Plantilla mínima que funciona:** `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla/`.
+- **Plantillas que funcionan** (en `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/`): `plantilla/` (Escenarios) y `plantilla-2d/` (Lienzo: acuarela, tinta, papel y gouache). El motor Lienzo se edita en `Claude-Hollywood/lienzo/src/` y `sync.py` lo copia; su guía es `references/LIENZO.md`.
 - **Otros repositorios de Almagre Studios:**
   - [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas): el archivo. Películas terminadas (HTML), versión archivada de los juegos y capturas de revisión. Aquí no se versionan `dist/`, `peliculas/*.html` ni `capturas/`.
   - [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua): los juegos (*Archivos de A.G.U.A.* y el arcade de *Agua pasada*), con una copia de lo que toman de aquí en `vendor/` que se actualiza con su `traer.py`.
@@ -23,6 +23,7 @@ Este repositorio es un estudio de películas animadas hechas solo con código: u
 python Claude-Hollywood/vapor-y-bit/build.py            # construye una película → dist/*.html (+ -artifact.html)
 python Claude-Hollywood/mapa-almagre/build.py           # el mapa de Almagre en el datapad de Ramiro → dist/mapa-almagre.html; node pruebas/capturas.js saca capturas
 python plugins/sumi-e-canvas-film/sync.py               # copia motor y guías al skill público, sincroniza la versión en SKILL.md y READMEs, prueba la plantilla y rehace dist/sumi-e-canvas-film.zip
+python Claude-Hollywood/herramientas/verifica.py CARPETA|pelicula.html  # revisa una película entera (Lienzo, 3D o un HTML de Escenarios) y deja una hoja de contacto
 python plugins/sumi-e-canvas-film/sync.py --check       # comprueba sin modificar archivos que el skill público, las versiones y el zip están al día (usado en CI)
 python plugins/almagre-3d/sync.py                         # lo mismo para la variante 3D (también con --check); hay que pasarlo si cambia algo que copia de Claude-Hollywood
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py   # cada película de la carpeta → .mp4 (YouTube); la carpeta es local: copia ahí los HTML del archivo o de dist/
@@ -71,4 +72,4 @@ Si usas este repositorio o el skill para crear algo, lo que aprendas puede mejor
 
 Quien colabora directamente en el repo puede abrir un pull request que añada su lección a `Claude-Hollywood/LECCIONES.md`, con las mismas reglas sobre datos personales.
 
-El procedimiento detallado está en el §8 del `SKILL.md`.
+El procedimiento detallado está en `references/PRODUCCION.md` del skill.

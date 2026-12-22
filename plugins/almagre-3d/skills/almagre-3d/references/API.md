@@ -98,8 +98,8 @@ D en vivo: D.pon(pieza, {en, giro, esc, id}) · D.actor(id, {en:[x,y,z] o [x,z] 
   D.particulas({tipo: 'polvo'|'nieve'|'lluvia'|'hojas'|'chispas'|'humo'|'luciernagas'|'burbujas', x:[a,b], y:[a,b], z:[a,b], n, tam, col, cae, viento, vida})
 ```
 - `boca(id, nom, t, f)` quien habla mueve la boca mientras salen las letras (f: {mouthO: false} para impedirlo)
-- `d.luz(f)` D.luz: un foco que se mueve o depende de lo vivo: {en, col, k, radio, dir, cono, sombra, haz}
-- `d.particulas(o)` D.particulas: {tipo, x:[a,b], y:[a,b], z:[a,b], n cuántas, tam:[mín,máx] cm, a opacidad 0…1, col, col2, cae cm/s, viento, vida s, luz:false (brilla sola), brillo}. Lo que falte sale de PBASE (python api.py PBASE)
+- `D.luz(f)` D.luz: un foco que se mueve o depende de lo vivo: {en, col, k, radio, dir, cono, sombra, haz}
+- `D.particulas(o)` D.particulas: {tipo, x:[a,b], y:[a,b], z:[a,b], n cuántas, tam:[mín,máx] cm, a opacidad 0…1, col, col2, cae cm/s, viento, vida s, luz:false (brilla sola), brillo}. Lo que falte sale de PBASE (python api.py PBASE)
 - `aPantalla(p, c = CAMU)` punto del mundo → [x, y] en px del lienzo y profundidad en cm (última cámara dibujada)
 
 ## 3d/40_camara.js

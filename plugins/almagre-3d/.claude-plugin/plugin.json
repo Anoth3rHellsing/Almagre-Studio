@@ -1,6 +1,6 @@
 {
   "name": "almagre-3d",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Variante 3D de Almagre Studio: películas animadas en un solo HTML con un motor WebGL2 propio (cámara libre, sombras, luz rebotada, agua, personajes pixel con volumen) y sonido sintetizado. Pensada para que la lea y la verifique un agente gastando poco.",
   "author": { "name": "Anoth3rHellsing", "url": "https://github.com/Anoth3rHellsing" },
   "homepage": "https://github.com/Anoth3rHellsing/Almagre-Studio",

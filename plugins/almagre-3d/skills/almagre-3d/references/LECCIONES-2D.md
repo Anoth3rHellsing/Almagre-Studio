@@ -1828,3 +1828,14 @@ Guion hablado antes que el código (95 líneas), contrato (`PRODUCCION.md`) y oc
 - **Un rótulo de hora y la primera caja de diálogo no pueden coincidir** si los dos van arriba: el rótulo se acorta para que acabe antes de la primera línea.
 - **El short: un plano descentrado engaña a la cámara vertical.** Los planos hechos con `cEncXCB` no miran de frente (`tx`): la cámara vertical que se va con un personaje tiene que medir dónde cae en el plano, no su distancia al eje de la cámara (`x − cam.x + tx / ps(z)`). Y en vertical también cuentan las cosas que son el chiste: la planta entre Ramiro y el conejo y el vaso que se desliza se anotan como un personaje más, y el encuadre de varios abarca de la primera a la última.
 - **Verificado:** 0 errores en el barrido de medio en medio segundo (828 instantes) y en la reproducción seguida de los cambios de escena; 2140 eventos de audio sin errores; de −15,1 a −17,5 LUFS por capítulos, picos por debajo de 0,65; hojas de contacto de toda la película cada 2 s, leídas enteras. Pendiente de oído humano: el audio está medido, no escuchado.
+
+## Lienzo: el motor del 2D pintado (acuarela, tinta, papel y gouache; demo «La carta de las cuatro estaciones», 1:06)
+- **Un material es una forma de pintar, no un decorado.** Las piezas (árbol, casa, monte) se construyen con tres primitivas (`forma`, `trazo`, `velo`) y cada material sabe pintar esas tres: con una sola descripción salen los cuatro, y una pieza nueva también.
+- **El papel no se multiplica dos veces.** Rellenar con el crema del papel y encima multiplicar un color que ya lo lleva deja la acuarela sucia y gris. La reserva va en blanco casi puro.
+- **El granulado no puede oscurecer de media.** Una textura en `multiply` con valores de 185 a 255 baja toda la imagen un 15 %. La del pigmento lleva motas oscuras y claras que se compensan, en `source-atop`.
+- **Una banda de niebla por tiras enseña las costuras.** Se pinta en un lienzo pequeño, píxel a píxel, y se estira.
+- **El paso sale de la distancia recorrida, no del tiempo.** Fase = x / zancada, y el pie apoyado retrocede lo mismo que avanza el cuerpo: no patina a ninguna velocidad y se para donde se para la ruta.
+- **De pie, la cadera va casi a la altura de las piernas estiradas.** Con un 7 % de sobra ya parecen agachados.
+- **Un primer plano se pinta aparte.** Una capa pintada para el plano general sale borrosa con zoom 3. Se vuelve a pintar solo lo que ve esa toma, con la misma semilla y los mismos límites, para que cada brizna quede en su sitio.
+- **Las partículas no crecen lo mismo que el zoom:** al acercarse, los copos parecían pelotas. Su tamaño se divide por zoom^0,6.
+- **Un aviso que falla siempre no es un aviso.** El verificador decía «habla y no sale en el plano» en películas de Escenarios que guardan sus sprites al cargar, donde no puede saberlo: se quitó ahí y se quedó en Lienzo, donde sí lo sabe.

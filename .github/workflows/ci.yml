@@ -59,6 +59,8 @@ jobs:
           python3 Claude-Hollywood/herramientas/duplicados.py \
             plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla/dist/pelicula.html
           rm -rf plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla/dist
+          python3 plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla-2d/build.py
+          rm -rf plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla-2d/dist
 
       - name: Construir referencia (vapor-y-bit) y zonas compartidas (mapas)
         run: |

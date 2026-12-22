@@ -249,4 +249,4 @@ Base: compresor + reverb por convolución con impulso generado. **Lechos** conti
 
   A 960 px no se ven.
 - **Verifica lo que el usuario señala reproduciendo exactamente ese plano.** Sus capturas suelen venir de una pantalla de alta frecuencia y de reproducción real, no del modo prueba.
-- Entregar: publicar como artifact y enviar también el `.html` completo (tras la primera entrega, §8 del `SKILL.md`: preguntar una vez si quiere aportar lecciones); resumir actos y escenas y avisar de lo no verificable (balance de audio sin escuchar, FPS con GPU real, fuentes). Si existe la carpeta del usuario, copiar ahí película, código, biblia y lecciones nuevas (y añadir a su `LECCIONES.md` lo aprendido).
+- Entregar: publicar como artifact y enviar también el `.html` completo (tras la primera entrega, `PRODUCCION.md`: preguntar una vez si quiere aportar lecciones); resumir actos y escenas y avisar de lo no verificable (balance de audio sin escuchar, FPS con GPU real, fuentes). Si existe la carpeta del usuario, copiar ahí película, código, biblia y lecciones nuevas (y añadir a su `LECCIONES.md` lo aprendido).
