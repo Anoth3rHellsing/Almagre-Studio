@@ -146,29 +146,31 @@ function aboAboPlanosSK() { const S = SKABO; return ABO_ABO_K_SK || (ABO_ABO_K_S
   [S.sello - .9, 'recM', 1.02], [S.sello - .05, 'insPagado', 1], [S.alcorriente, 'dos', 1.03], [S.impreso + .3, 'impreso', 1.03], [S.dosporciento, 'recM', 1.03],
   [S.dosporciento + 2.2, 'insImpreso', 1], [S.deque, 'skiC', 1.03], [S.deusted, 'recC', 1.05], [S.silencio, 'tres', 1], [S.quelopague, 'ski', 1.03],
   [S.conque, 'skiC', 1.04], [S.principio, 'recC', 1.03], [S.principio + 4.3, 'dos', 1.04], [S.mira, 'insImpreso2', 1], [S.mirapasillo, 'pasillo', 1.02],
-  [S.miracontrato, 'insContrato', 1], [S.odio, 'skiC', 1.03], [S.elegir, 'dosPliego', 1.03], [S.elegir2, 'ski', 1.03], [S.manos, 'cuerpo', 1.05],
-  [S.oreja, 'skiC', 1.03], [S.porque, 'recM', 1.03], [S.eselado, 'skiC2', 1.04]]); }
+  [S.miracontrato, 'insContrato', 1], [S.odio, 'skiC', 1.03], [S.elegir, 'dosPliego', 1.03], [S.elegir2, 'ski', 1.03], [S.manos, 'manosC', 1.05], [S.cara - 1.05, 'pies', 1.03], [S.cara, 'caraC', 1.06], [S.baja, 'recC', 1.04],
+  [S.oreja - .15, 'skiC', 1.03], [S.porque, 'recM', 1.03], [S.eselado, 'skiC2', 1.04]]); }
 /* las cámaras, todas de fuera: SKI a la izquierda de la ventanilla mirando a la derecha y la Recolectora dentro, con la cara (x ≈ 1015…1050)
    en la mitad derecha del hueco; así nunca se tapan. pos: el ancla de los bocadillos (.3 abajo, .7 arriba) */
 const ABO_CAM_SK = {
   dos: venEncSK(1000, 140, 1300, 990, 140, 1660, 3.0, 0, 0),
-  dosC: venEncSK(1005, 145, 1370, 992, 140, 1650, 3.9, 0, 0),
-  recM: venEncSK(985, 145, 1420, 1035, 150, 1760, 3.4, 120, 10),
+  dosC: venEncSK(1005, 145, 1370, 992, 140, 1650, 3.9, 0, -36),
+  recM: venEncSK(985, 145, 1420, 1035, 150, 1760, 3.4, 130, -76),
   recC: venEncSK(1050, 150, 1480, 1030, 152, 1760, 5.0, 0, 10),
-  ski: venEncSK(1015, 130, 1280, 935, 120, 1598, 5.0, -120, 10),
-  skiC: venEncSK(995, 150, 1400, 935, 140, 1598, 6.0, -170, 10),
-  skiC2: venEncSK(990, 150, 1430, 935, 145, 1598, 7.4, -130, 10),
+  ski: venEncSK(1015, 130, 1280, 935, 120, 1598, 5.0, -120, -50),
+  skiC: venEncSK(995, 150, 1400, 935, 124, 1598, 6.4, -170, -58),
+  skiC2: venEncSK(990, 150, 1430, 935, 124, 1598, 8.0, -130, -56),
   cuerpo: venEncSK(995, 110, 1280, 935, 65, 1598, 4.4, -80, 10),
   vuelca: venEncSK(985, 125, 1450, 962, 105, 1610, 8, 40, 20),
-  cuenta: venEncSK(980, 170, 1470, 980, 97, 1626, 16, 40, 40),
+  cuenta: venEncSK(980, 170, 1470, 980, 97, 1626, 11.5, 215, 190),
   pliego: venEncSK(850, 60, 1380, 885, 40, 1562, 6.0, -40, 60),
+  /* elegir, a trozos: las manos (una de cada color), las botas (igual), la cara; y ella, que mira */
+  manosC: venEncSK(985, 100, 1330, 948, 102, 1598, 9.5, -30, -30), pies: venEncSK(985, 40, 1330, 938, 24, 1598, 9.5, 0, 90), caraC: venEncSK(985, 126, 1330, 938, 122, 1598, 10, -60, -10),
   dosPliego: venEncSK(860, 100, 1250, 912, 100, 1582, 2.7, 0, 20),
   tres: venEncSK(990, 130, 980, 1000, 110, 1600, 1.8, 0, 20),
   impreso: venEncSK(1040, 170, 1470, 1052, 97, 1640, 10, 0, 40),
   general: VEN_ENC_SK.ventanilla.general };
 const ABO_ABO_CAM_SK = {
   abaco: { c: ABO_CAM_SK.dos }, dos: { c: ABO_CAM_SK.dos }, dosC: { c: ABO_CAM_SK.dosC }, recM: { c: ABO_CAM_SK.recM }, recC: { c: ABO_CAM_SK.recC },
-  ski: { c: ABO_CAM_SK.ski }, skiC: { c: ABO_CAM_SK.skiC }, skiC2: { c: ABO_CAM_SK.skiC2 }, cuerpo: { c: ABO_CAM_SK.cuerpo },
+  ski: { c: ABO_CAM_SK.ski }, skiC: { c: ABO_CAM_SK.skiC }, skiC2: { c: ABO_CAM_SK.skiC2 }, cuerpo: { c: ABO_CAM_SK.cuerpo }, manosC: { c: ABO_CAM_SK.manosC }, pies: { c: ABO_CAM_SK.pies }, caraC: { c: ABO_CAM_SK.caraC },
   vuelca: { c: ABO_CAM_SK.vuelca, pos: .7 }, cuenta: { c: ABO_CAM_SK.cuenta, pos: .7 }, pliego: { c: ABO_CAM_SK.pliego, pos: .7 }, dosPliego: { c: ABO_CAM_SK.dosPliego, pos: .7 },
   impreso: { c: ABO_CAM_SK.impreso, pos: .7 }, tres: { c: ABO_CAM_SK.tres }, pasillo: { c: ABO_CAM_SK.general },
   insMoneda: { c: ABO_CAM_SK.recC, pos: .7 }, insPagado: { c: ABO_CAM_SK.recM, pos: .7 }, insImpreso: { c: ABO_CAM_SK.recM, pos: .7 },
@@ -189,7 +191,10 @@ function scenePagarSK(t) { const S = SKABO, P = aboPlanoSK(t, aboAboPlanosSK()),
    ===================================================================== */
 function aboEstVerSK(t) { const V = SKVER, A = ABO_SK, st = { monedas: null, moneda: false, pelusas: {} };
   const k = { anim: 'reposo', dir: 1 };
-  if (t < V.frasco) { k.anim = 'oreja'; k.t0 = V.gira; }
+  if (t < V.frasco) { k.anim = 'oreja'; k.t0 = V.gira;
+    /* se hace el valiente; el hilo sube y ya no; el chasquido; abre los ojos (¿ya está?); y Grímr le habla por la oreja nueva, desde dentro: el susto */
+    const T = V.oreja; k.expr = t < V.gira + .9 ? 'sarcasmo' : t < V.hilo + .3 ? 'neutro' : t < T - 1.1 ? 'alarma' : t < T + .55 ? 'dolor' : t < V.seanota + .12 ? 'punto' : t < V.seanota + 1.1 ? 'alarma' : t < V.seanota + 2.2 ? 'punto' : 'sarcasmo';
+    const tie = t < T ? clamp((t - V.hilo - .4) / 1.6) : Math.exp(-(t - T) * 5) * 2.4 + (t > V.seanota ? Math.exp(-(t - V.seanota) * 7) * 1.6 : 0); k.x = A.ski[0] + tie * .8 * Math.sin(t * 74); }
   else if (t < V.alarga) k.expr = t < V.rosa + .4 ? 'abajo' : t < V.etiqueta + 1 ? 'punto' : 'abajo';
   else if (t < V.deja) { k.anim = 'alarga'; k.u = aboTSK(t, V.alarga, V.alarga + 1.8); }
   else if (t < V.deja + 2.2) { k.anim = 'deja'; k.u = aboTSK(t, V.deja, V.deja + 2.0); }
@@ -211,15 +216,15 @@ function aboVerPlanosSK() { const V = SKVER; return ABO_VER_K_SK || (ABO_VER_K_S
   [V.A, 'oreja', 1.07], [V.seanota, 'skiC', 1.03], [V.frasco - .4, 'picado', 1.05], [V.tapa - .3, 'frascoC', 1.04], [V.etiqueta, 'insFrasco', 1],
   [V.alarga, 'alarga', 1.03], [V.elnombre, 'insNombre', 1], [V.deja, 'deja', 1.04], [V.nosepierden, 'dos', 1.03], [V.todas, 'tres', 1.02], [V.todas2, 'skiO', 1.05]]); }
 const ABO_VER_CAM_SK = {
-  oreja: { c: venEncSK(995, 150, 1430, 937, 150, 1598, 8.2, -60, 0) },
+  oreja: { c: venEncSK(995, 150, 1430, 937, 124, 1598, 9, -60, -40) },
   skiC: { c: ABO_CAM_SK.skiC }, dos: { c: ABO_CAM_SK.dos }, tres: { c: ABO_CAM_SK.tres },
-  picado: { c: venEncSK(1002, 140, 1480, 978, 100, 1622, 16, 70, 30), pos: .7 },
+  picado: { c: venEncSK(1002, 140, 1480, 978, 100, 1622, 11.5, 215, 190), pos: .7 },
   frascoC: { c: venEncSK(995, 112, 1490, 977, 108, 1619, 30, 0, 20), pos: .7 },
   insFrasco: { c: venEncSK(995, 112, 1490, 977, 108, 1619, 30, 0, 20), pos: .7 },
-  alarga: { c: venEncSK(1030, 125, 1380, 945, 110, 1600, 7, -40, 10) },
-  insNombre: { c: venEncSK(1030, 125, 1380, 945, 110, 1600, 7, -40, 10), pos: .7 },
+  alarga: { c: venEncSK(1030, 125, 1380, 945, 112, 1600, 7, -40, -30) },
+  insNombre: { c: venEncSK(1030, 125, 1380, 945, 112, 1600, 7, -40, -30), pos: .7 },
   deja: { c: venEncSK(985, 125, 1450, 965, 102, 1612, 7, 20, 30), pos: .7 },
-  skiO: { c: venEncSK(990, 150, 1430, 937, 150, 1598, 7.4, -100, 0) } };
+  skiO: { c: venEncSK(990, 150, 1430, 937, 124, 1598, 7.8, -100, -54) } };
 function sceneVerloSK(t) { const V = SKVER, P = aboPlanoSK(t, aboVerPlanosSK()), n = P.n, C = ABO_VER_CAM_SK[n], st = aboEstVerSK(t);
   /* el frasco en la mano: se ancla a las manos de SKI (lo que da skiSK este cuadro), así que se pinta después, con su propio put */
   const mano = st.frascoMano; if (mano) st.frasco = null;
@@ -231,6 +236,7 @@ function sceneVerloSK(t) { const V = SKVER, P = aboPlanoSK(t, aboVerPlanosSK()),
     R.frasco = papFrascoOrejaSK(p_, tt, lerp(ax, c[0], f), lerp(96, c[1], f), lerp(az, c[2], f), {}); });
   POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * (C.pos ?? .3);
   const e = aboTSK(t, P.a, P.a + .2);
+  if (t >= V.oreja && t < V.oreja + .7) tinte8SK([168, 112, 255], .75 * Math.exp(-(t - V.oreja) * 7), 1);   /* el chasquido */
   if (n === 'insFrasco') { aboVeloSK(.2 * e); papFrascoPintaSK(t, { esc: 3, a: e }); }
   if (n === 'insNombre') { aboVeloSK(.2 * e); papFrascoPintaSK(t, { esc: 3, vuelta: 1 }); aboPulgarSK(t, 3); }
   }

@@ -110,7 +110,7 @@ function preReparteSK(p_, t, D, st) {
   /* el impreso del pedido, tumbado en el mostrador (desde dentro, del revés) */
   if (st.pedido && typeof papInsertoPlanoSK === 'function') { const P = st.pedido, p = m3([P.x, P.alto ?? 96, P.z]); papInsertoPlanoSK(pon(P.z), 'pedido', p[0], p[1], p[2], { cm: .1, rot: B ? Math.PI : 0, que: P.que || { blanco: true } }); }
   /* el frasco de la oreja (K8): en el mostrador, donde lo dejó SKI; lleno, tapado y etiquetado (sus marcas son las de SKVER) */
-  if (st.frasco && typeof papFrascoOrejaSK === 'function') { const F = PRE_SK.frasco, p = m3(F); R.frasco = papFrascoOrejaSK(pon(F[2]), t, p[0], p[1], p[2], {}); }
+  if (st.frasco && typeof papFrascoOrejaSK === 'function') { const F = PRE_SK.frasco, p = m3(F); R.frasco = papFrascoOrejaSK(pon(F[2]), t, p[0], p[1], p[2], st.frasco === 'luz' ? { luz: 1, cm: .125 } : {}); }
   /* el lápiz de la Recolectora */
   if (st.lapiz && typeof papLapizSK === 'function') { const L = st.lapiz, p = m3([L.x, 96, L.z]); papLapizSK(pon(L.z), t, p[0], p[1] + .4, p[2], { rot: (L.rot ?? 0) + (B ? Math.PI : 0), dir: B ? -1 : 1 }); }
   if (st.pelusas !== false) prePelusasSK(p_, t, D, st.pelusas || {});
@@ -186,50 +186,52 @@ function prePrePlanosSK() { const S = SKPRE; return PRE_PRE_K_SK || (PRE_PRE_K_S
    centro, con «escala» unidades por cm a su profundidad); las de dentro, en las coordenadas espejadas (xB = −x, zB = 1560 − z). La cara de SKI está a
    unos 124 cm; el frasco, de 96 a 111. pos: dónde va el bocadillo (.3 abajo, .7 arriba: lo contrario de donde quede la cara) */
 const PRE_CAMS_SK = (() => { const S = PRE_SK, F = S.frente, fr = S.frasco, pl = S.pliego, Fi = S.firma, M = S.mostrador, R = S.rec, pe = S.pedido;
-  const skiC = (t, esc = 6.2, dx = 60, sx = -70) => { const P = preSkiPosSK(t); return venEncSK(P.x + dx, 140, 1400, P.x, 124, P.z, esc, sx, -10); };
+  const skiC = (t, esc = 6.2, dx = 60, sx = -70) => { const P = preSkiPosSK(t); return venEncSK(P.x + dx, 140, 1400, P.x, 124, P.z, esc, sx, -58); };
   return {
-    abre: { c: venEncSK(fr[0] + 40, 126, 1370, fr[0] + 6, 116, 1600, 4.3, -30, 10), pos: .3 },
-    llega: { c: venEncSK(fr[0] + 40, 126, 1370, fr[0] + 6, 116, 1600, 4.3, -30, 10), pos: .3 },
-    paseo: { c: t => { const x = preSkiXSuaveSK(t); return venEncSK(x + 40, 136, 1260, x, 116, 1598, 3.0, 0, 20); }, pos: .3 },
+    abre: { c: venEncSK(fr[0] + 40, 126, 1370, fr[0] + 6, 118, 1600, 4.3, -30, -50), pos: .3 },
+    llega: { c: venEncSK(fr[0] + 40, 126, 1370, fr[0] + 6, 118, 1600, 4.3, -30, -50), pos: .3 },
+    paseo: { c: t => { const x = preSkiXSuaveSK(t); return venEncSK(x + 40, 136, 1260, x, 116, 1598, 3.3, 0, -40); }, pos: .3 },
     pliego: { c: venEncSK(pl[0] - 20, 70, 1360, pl[0] + 20, 66, pl[1], 3.4, -40, 60), pos: .7 },
     skiC: { c: t => skiC(t), pos: .3 },
-    pregunta: { c: venEncSK(-fr[0] - 6, 152, -168, -fr[0] - 8, 118, 1560 - F[1] - 12, 7.4, 0, 30), dentro: true, pos: .7 },
-    pregunta2: { c: venEncSK(-fr[0] - 6, 152, -168, -fr[0] - 8, 120, 1560 - F[1] - 12, 8.2, 0, 30), dentro: true, pos: .7 },
+    /* a ras de la rendija: el frasco de la oreja, enorme, delante; detrás, la cara que va a contestar */
+    pregunta: { c: venEncSK(-F[0], 118, -88, -fr[0], 103, 1560 - fr[2], 15, 170, 232), dentro: true, pos: .7 },
+    pregunta2: { c: venEncSK(-F[0], 118, -88, -fr[0], 103, 1560 - fr[2], 16.5, 176, 246), dentro: true, pos: .7 },
     pelusas: { c: venEncSK(1096, 14, 1548, 1056, 9, 1634, 10.5, 20, 110), pos: .7 },
-    espera: { c: venEncSK(F[0], 136, 1420, F[0], 124, F[1], 7.6, 0, -20), pos: .3 },
+    espera: { c: venEncSK(F[0], 136, 1420, F[0], 124, F[1], 7.6, 0, -34), pos: .3 },
     insActa: { c: venEncSK(pl[0] - 20, 70, 1360, pl[0] + 20, 66, pl[1], 3.4, -40, 60), pos: .7 },
     dosPliego: { c: venEncSK((pl[0] + F[0]) / 2, 104, 1250, (pl[0] + F[0]) / 2, 96, 1585, 2.9, 0, 30), pos: .7 },
-    pliegoC: { c: venEncSK(pl[0] - 10, 64, 1410, pl[0] + 4, 56, pl[1], 5.2, -40, 40), pos: .7 },
+    pliegoC: { c: venEncSK(pl[0] - 10, 64, 1410, pl[0] + 4, 56, pl[1], 6.6, 84, 90), pos: .7 },
     mudo: { c: t => skiC(t, 6.4, 50, -60), pos: .3 },
     mascara: { c: venEncSK(F[0] + 16, 136, 1470, F[0], 124, F[1], 9.6, -10, 30), pos: .7 },
-    calla: { c: venEncSK(-F[0] + 45, 150, -330, -F[0], 124, 1560 - F[1], 4.2, 130, 10), dentro: true, pos: .3 },
-    contra: { c: venEncSK(-F[0] - 6, 150, -176, -F[0] - 8, 120, 1560 - F[1] - 12, 6.0, 0, 20), dentro: true, pos: .3 },
+    calla: { c: venEncSK(-F[0] + 74, 146, -330, -F[0], 124, 1560 - F[1], 5.0, 190, 0), dentro: true, pos: .3 },
+    contra: { c: venEncSK(-F[0] - 6, 150, -176, -F[0] - 8, 120, 1560 - F[1] - 12, 6.0, 0, -56), dentro: true, pos: .3 },
     tres: { c: venEncSK((pl[0] + S.brusca[0]) / 2, 128, 1120, (pl[0] + S.brusca[0]) / 2 - 10, 112, 1600, 2.3, 0, 30), pos: .7 },
-    dicta: { c: t => { const x = preSkiXSuaveSK(t, 2.2); return venEncSK(x + 10, 136, 1150, x, 108, 1594, 2.3, 0, 30); }, pos: .3 },
-    dicta2: { c: t => { const x = preSkiXSuaveSK(t, 1.6); return venEncSK(x + 40, 140, 1300, x, 120, 1594, 3.6, -10, 10); }, pos: .3 },
-    pliegoEscribe: { c: venEncSK(pl[0] - 10, 74, 1390, pl[0] + 20, 50, pl[1], 4.4, -60, 40), pos: .7 },
+    dicta: { c: t => { const x = preSkiXSuaveSK(t, 2.2); return venEncSK(x + 10, 136, 1150, x, 108, 1594, 2.6, 0, -40); }, pos: .3 },
+    dicta2: { c: t => { const x = preSkiXSuaveSK(t, 1.6); return venEncSK(x + 40, 140, 1300, x, 120, 1594, 3.8, -10, -58); }, pos: .3 },
+    pliegoEscribe: { c: venEncSK(pl[0] - 10, 74, 1390, pl[0] + 20, 50, pl[1], 3.1, -90, 170), pos: .7 },
     skiD: { c: t => skiC(t), pos: .3 },
-    contraD: { c: t => { const P = preSkiPosSK(t); return venEncSK(-P.x - 6, 152, -176, -P.x - 8, 120, 1560 - P.z - 12, 5.8, 0, 20); }, dentro: true, pos: .3 },
+    contraD: { c: t => { const P = preSkiPosSK(t); return venEncSK(-P.x - 6, 152, -176, -P.x - 8, 120, 1560 - P.z - 12, 5.8, 0, -56); }, dentro: true, pos: .3 },
     general: { c: venEncSK(1000, 175, 640, 1000, 120, 1600, 1.05, 0, -40), pos: .3 },
     mascaraD: { c: t => { const P = preSkiPosSK(t); return venEncSK(P.x + 16, 136, 1470, P.x, 124, P.z, 8.2, -10, 40); }, pos: .7 },
-    firma: { c: venEncSK(Fi[0] - 10, 100, 1320, Fi[0] - 12, 86, 1580, 3.6, -10, 30), pos: .3 },
+    firma: { c: venEncSK(Fi[0] - 10, 100, 1320, Fi[0] - 12, 86, 1580, 3.6, -10, -20), pos: .3 },
     insContrato: { c: venEncSK(Fi[0] - 10, 100, 1320, Fi[0] - 12, 86, 1580, 3.6, -10, 30), pos: .7 },
     /* el pedido */
     picado: { c: venEncSK(pe[0] - 10, 245, 1400, pe[0] - 34, 96, 1634, 4.6, 40, 120), pos: .7 },
-    contraP: { c: venEncSK(-M[0] - 6, 152, -180, -M[0] - 8, 120, 1560 - M[1] - 12, 5.2, 30, 20), dentro: true, pos: .3 },
-    contraP2: { c: venEncSK(-M[0] - 6, 152, -176, -M[0] - 8, 120, 1560 - M[1] - 12, 6.0, 0, 20), dentro: true, pos: .3 },
+    contraP: { c: venEncSK(-M[0] - 6, 152, -180, -M[0] - 8, 120, 1560 - M[1] - 12, 5.2, 30, -56), dentro: true, pos: .3 },
+    contraP2: { c: venEncSK(-M[0] - 6, 152, -176, -M[0] - 8, 120, 1560 - M[1] - 12, 6.0, 0, -56), dentro: true, pos: .3 },
     insPedido: { c: venEncSK(-M[0] - 26, 134, -180, -M[0] - 20, 116, 1560 - M[1], 5.0, 30, 0), dentro: true, pos: .7 },
-    skiP: { c: venEncSK(M[0] + 60, 140, 1400, M[0], 124, M[1], 6.2, -70, -10), pos: .3 },
+    skiP: { c: venEncSK(M[0] + 60, 140, 1400, M[0], 124, M[1], 6.2, -70, -58), pos: .3 },
     dosRec: { c: venEncSK(M[0] - 40, 132, 1270, M[0] + 40, 130, 1650, 2.9, 0, -10), pos: .7 },
+    rieC: { c: venEncSK(M[0] + 20, 138, 1390, M[0] + 34, 126, 1610, 5.6, 0, -30), pos: .7 },
     recSella: { c: venEncSK(-R[0] + 170, 180, -330, -pe[0] + 6, 100, -124, 4.4, 20, 70), dentro: true, pos: .3 },
     insSello: { c: venEncSK(-R[0] + 170, 180, -330, -pe[0] + 6, 100, -124, 4.4, 20, 70), dentro: true, pos: .7 },
     recMira: { c: venEncSK(R[0] - 80, 215, 1440, R[0] - 45, 140, R[1], 5.6, 0, -10), pos: .3 },
     fondo: { c: VEN_ENC_SK.fondo.general, pasillo: true, pos: .3 },
-    skiFin: { c: venEncSK(M[0] + 60, 140, 1400, M[0], 124, M[1], 6.2, -70, -10), pos: .3 } }; })();
+    skiFin: { c: venEncSK(M[0] + 60, 140, 1400, M[0], 124, M[1], 6.2, -70, -58), pos: .3 } }; })();
 const PRE_PRE_CAM_SK = PRE_CAMS_SK, PRE_PED_CAM_SK = PRE_CAMS_SK;
 function scenePreguntaSK(t) { const S = SKPRE, P = prePlanoSK(t, prePrePlanosSK()), n = P.n, C = PRE_PRE_CAM_SK[n], st = preEstPreSK(t);
   /* el plano de las pelusas, a ras de suelo: SKI queda a medio metro de la cámara y sale como un borrón marrón y gris arriba a la izquierda: fuera */
-  if (n === 'pelusas') st.ski = null;
+  if (n === 'pelusas') st.ski = null; if (n === 'pregunta' || n === 'pregunta2') st.frasco = 'luz';
   preVentanaSK(t, preCamSK(t, P, PRE_PRE_CAM_SK), !!C.dentro, st);
   POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * (C.pos ?? .3);
   const e = preTSK(t, P.a, P.a + .2);
@@ -279,7 +281,7 @@ function preEstPedSK(t) { const S = SKPED, A = PRE_SK, st = { frasco: true, pelu
 let PRE_PED_K_SK = null;
 function prePedPlanosSK() { const S = SKPED; return PRE_PED_K_SK || (PRE_PED_K_SK = [
   [S.A, 'picado', 1.04], [S.dicta, 'contraP', 1.03], [S.escribe + .1, 'insPedido', 1], [S.cabeza, 'skiP', 1.03], [S.nocuerpo, 'contraP2', 1.03],
-  [S.prisa, 'dosRec', 1.03], [S.escribe2 + .1, 'insPedido', 1], [S.sella - .5, 'recSella', 1.02], [S.sella + .25, 'insSello', 1], [S.mira, 'recMira', 1.12],
+  [S.prisa, 'dosRec', 1.03], [S.rie - .1, 'rieC', 1.04], [S.escribe2 + .1, 'insPedido', 1], [S.sella - .5, 'recSella', 1.02], [S.sella + .25, 'insSello', 1], [S.mira, 'recMira', 1.12],
   [S.alfondo, 'fondo', 1.07], [S.presumida - .25, 'skiFin', 1.04]]); }
 function scenePedidoSK(t) { const S = SKPED, P = prePlanoSK(t, prePedPlanosSK()), n = P.n, C = PRE_PED_CAM_SK[n];
   if (C.pasillo) { /* «Al fondo. Con los frascos.»: el fondo del pasillo, los once encendidos y, al final, el sitio (vacío) donde irá el espejo */

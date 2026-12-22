@@ -56,7 +56,7 @@ function cotRutasSK() { if (COT_RUTA_SK) return COT_RUTA_SK; const C = SKCOT, F 
   const ski = [[C.A, C.costado - .3, 90, 230, X, st(0), 1]], ws = [], we = [];
   for (let j = 2; j < 10; j++) { let b = j === 9 ? F[9].t + .9 : F[j].t2 - 1.1, a = Math.max(F[j - 1].t2 + .8, b - 3);
     if (j === 4) a = Math.max(a, C.muchoE - .1); if (j === 7) a = Math.max(a, C.margenesE - .2); ws.push(a); we.push(b); ski.push([a, b, X, st(j - 1), X, st(j), -1]); }
-  ski.push([C.diez + .4, C.diez + 2.0, X, st(9), 74, 2420, -1], [C.nocuenta2E - .7, C.lametones - .1, 74, 2420, 128, cotZSK(8) + 80, 1], [C.despega + .5, C.pulgar - .05, 128, cotZSK(8) + 80, X - 2, cotZSK(8) + 8, 1],
+  ski.push([C.diez + .4, C.diez + 2.0, X, st(9), 74, 2420, -1], [C.nocuenta2E - .7, C.lametones - .1, 74, 2420, 18, cotZSK(8) + 24, 1], [C.despega + .5, C.pulgar - .05, 18, cotZSK(8) + 24, X - 2, cotZSK(8) + 8, 1],
     [C.siguiente + .05, C.siguiente + 1.05, X - 2, cotZSK(8) + 8, X - 2, cotZSK(7) - 6, 1], [C.otro + .02, C.otro + .9, X - 2, cotZSK(7) - 6, X, cotZSK(6) - 6, 1]);
   /* Pliego: lee cada línea desde D.pliego(j) (80 cm antes de su frasco, en la factura); salta a la siguiente cuando ha acabado lo suyo */
   const pz = j => cotZSK(j) - 80, pp = j => [cotFacXSK(pz(j)) - 10, pz(j)], fin = tt => { let e = C.A; for (const d of DLG) if (d.who === 'pliego' && d.t < tt - .05 && d.t > C.A) e = Math.max(e, d.end ?? d.t + 1); return e; };
@@ -250,36 +250,37 @@ function cotPlanosSK() { if (COT_K_SK) return COT_K_SK; const C = SKCOT;
 /* la cámara de cada plano: venEncSK(cx, calto, cz, x, alto, z, ps, sx, sy) (cámara en (cx, calto, cz); el punto (x, alto, z) a ps px por cm, desplazado sx, sy) */
 const COT_CAM_SK = {
   entrada: (t, P) => venEncSK(0, 150, lerp(-320, -240, sm(P.u)), 30, 70, 800, 1.35, 0, 110),
-  fila: (t, P) => { const b = cotRutaPosSK(cotRutasSK().bru, t); return venEncSK(-120, 40, b.z - 360, -70, 26, b.z - 60, 2.6, 40, 80); },
+  fila: (t, P) => { const b = cotRutaPosSK(cotRutasSK().bru, t); return venEncSK(-120, 40, b.z - 400, -76, 24, b.z - 130, 4.3, 10, 120); },
   lee0: (t, P) => cotCamPliSK(t, 0), lee3: (t, P) => cotCamPliSK(t, 3), lee6: (t, P) => cotCamPliSK(t, 6), lee9: (t, P) => cotCamPliSK(t, 9),
-  fr01: venEncSK(-10, 132, 940 - 270, 160, 118, 940, 2.65, 150, 0),
-  trav: (t, P) => { const s = cotRutaPosSK(cotRutasSK().ski, t); return venEncSK(-40, 138, s.z - 300, 150, 108, s.z, 2.35, 190, 10); },
-  dos3: venEncSK(-70, 118, cotZSK(3) - 300, 70, 82, cotZSK(3) - 40, 2.5, 60, 20),
-  caja: venEncSK(90, 126, cotZSK(4) - 170, 182, 116, cotZSK(4), 3.4, 40, 0),
-  fr6: venEncSK(10, 130, cotZSK(6) - 240, 162, 122, cotZSK(6), 3.5, 140, 0),
+  fr01: venEncSK(-10, 132, 940 - 270, 160, 122, 940, 3.3, 130, -50),
+  trav: (t, P) => { const s = cotRutaPosSK(cotRutasSK().ski, t); return venEncSK(-40, 138, s.z - 300, 150, 122, s.z, 3.1, 120, -56); },
+  dos3: venEncSK(-70, 118, cotZSK(3) - 300, 104, 112, cotZSK(3) - 20, 3.4, 40, -50),
+  caja: venEncSK(90, 126, cotZSK(4) - 170, 172, 122, cotZSK(4), 4.2, 60, -56),
+  fr6: venEncSK(10, 130, cotZSK(6) - 240, 160, 124, cotZSK(6), 4.4, 110, -56),
   pliC6: (t, P) => cotCamPliCSK(t),
   gen: (t, P) => venEncSK(-40, 140, lerp(120, 300, sm(P.u)), 30, 120, 1500, 1.05, 60, -30),
-  fr7: venEncSK(10, 136, cotZSK(7) - 230, 160, 128, cotZSK(7), 3.3, 140, 10),
-  tarda: venEncSK(80, 122, cotZSK(9) - 190, 156, 100, cotZSK(9), 4.0, 60, 20),
-  dosF: venEncSK(-90, 112, 2150, 96, 76, 2440, 2.7, 0, 30), dosF2: venEncSK(-40, 100, 2230, 90, 68, 2440, 3.4, -10, 40),
-  skiF: venEncSK(40, 150, 2464 - 160, 145, 135, 2464, 6.4, -60, 10), pliF: (t, P) => cotCamPliCSK(t),
+  fr7: venEncSK(10, 136, cotZSK(7) - 230, 158, 126, cotZSK(7), 4.2, 110, -56),
+  tarda: venEncSK(80, 122, cotZSK(9) - 190, 156, 118, cotZSK(9), 4.6, 60, -56),
+  dosF: venEncSK(-90, 112, 2150, 96, 92, 2440, 3.4, 0, -30), dosF2: venEncSK(-40, 100, 2230, 100, 104, 2440, 4.0, 10, -50),
+  skiF: venEncSK(40, 150, 2464 - 160, 145, 124, 2464, 6.6, -60, -56), /* con SKI detrás, entero, y el bocadillo abajo: arriba le tapaba la cabeza */
+  pliF: (t, P) => { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 70, 60, p.z - 170, p.x, 50, p.z, 5.0, -110, 20); },
   diez: (t, P) => venEncSK(60, 116, lerp(520, 640, sm(P.u)), 140, 120, 2000, .86, 120, 10),
-  skiD: venEncSK(-10, 148, 2420 - 170, 74, 132, 2420, 6.0, 40, 10), skiD2: venEncSK(-10, 150, 2420 - 130, 74, 138, 2420, 7.6, 40, 10),
-  dosD: venEncSK(-60, 125, 2140, 80, 90, 2420, 2.8, 30, 20),
-  lame: venEncSK(60, 140, cotZSK(8) - 200, 176, 136, cotZSK(8), 5.6, -40, 0),
+  skiD: venEncSK(-10, 148, 2420 - 170, 74, 124, 2420, 6.0, 40, -56), skiD2: venEncSK(-10, 150, 2420 - 130, 74, 124, 2420, 7.8, 40, -56),
+  dosD: venEncSK(-60, 125, 2140, 90, 112, 2420, 3.6, 20, -50),
+  lame: venEncSK(70, 132, cotZSK(8) - 260, 100, 124, cotZSK(8), 5.2, 30, -10),
   pulg: venEncSK(120, 132, cotZSK(8) - 300, 176, 122, cotZSK(8), 4.2, 40, 10),
   sig: venEncSK(-50, 132, cotZSK(7) - 300, 150, 112, cotZSK(7) + 40, 2.5, 140, 10),
-  skiQ: venEncSK(30, 150, cotZSK(6) - 170, 145, 134, cotZSK(6), 6.2, -40, 10), skiQ2: venEncSK(40, 150, cotZSK(6) - 140, 145, 138, cotZSK(6), 7.4, -50, 10),
-  filaEt: venEncSK(30, 142, cotZSK(6) - 260, 180, 132, cotZSK(7), 2.6, 160, 10),
-  pliL: (t, P) => { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 90, 26, p.z - 150, p.x + 30, 50, p.z, 4.2, -40, 90); },
-  final: (t, P) => venEncSK(-30, 140, lerp(1250, 1330, sm(P.u)), 90, 100, 1930, 1.7, 40, 20) };
+  skiQ: venEncSK(30, 150, cotZSK(6) - 170, 145, 124, cotZSK(6), 6.4, -40, -56), skiQ2: venEncSK(40, 150, cotZSK(6) - 140, 145, 124, cotZSK(6), 7.8, -50, -58),
+  filaEt: venEncSK(30, 142, cotZSK(6) - 260, 172, 124, cotZSK(7), 3.4, 130, -60),
+  pliL: (t, P) => { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 90, 26, p.z - 150, p.x + 30, 50, p.z, 3.4, -40, 136); },
+  final: (t, P) => venEncSK(-30, 140, lerp(1250, 1330, sm(P.u)), 90, 100, 1930, 2.2, 40, -20) };
 /* Pliego leyendo la línea j: bajo, a ras de la factura, con la línea encendida delante y SKI al fondo, en la balda */
 /* en el de la pierna izquierda (j 6) SKI se queda muy a la derecha y el borde lo cortaba: el encuadre se corre a la izquierda */
-function cotCamPliSK(t, j) { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 120, 70, p.z - 200, p.x + 40, 34, p.z + 30, 3.3, j === 6 ? -190 : -60, 60); }
+function cotCamPliSK(t, j) { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 120, 70, p.z - 200, p.x + 40, 34, p.z + 30, j === 6 ? 3.3 : 3.0, j === 6 ? -190 : -170, j === 6 ? 70 : 124); }
 /* Pliego de cerca (habla) */
 function cotCamPliCSK(t) { const p = cotEstadoSK(t).pliego; return venEncSK(p.x - 70, 52, p.z - 140, p.x, 36, p.z, 6.2, -40, 40); }
 /* dónde va el bocadillo: .7 arriba (lo importante está abajo: Pliego, el suelo, un inserto), .3 abajo */
-const COT_POS_SK = { entrada: .3, fila: .7, lee0: .7, lee3: .7, lee6: .7, lee9: .7, insF: .7, insM: .7, insR: .7, pliC6: .7, pliF: .7, pliL: .7, dosF2: .7, lame: .3, insN: .3, insN2: .3, insN3: .3, insD: .3 };
+const COT_POS_SK = { entrada: .3, fila: .7, lee0: .7, lee3: .7, lee6: .7, lee9: .7, insF: .7, insM: .7, insR: .7, pliC6: .7, pliF: .3, pliL: .7, lame: .3, insN: .3, insN2: .3, insN3: .3, insD: .3 };
 
 /* =====================================================================
    LOS INSERTOS: el papel a pantalla, delante de la luz de los frascos desenfocada (barata: degradados)
@@ -297,10 +298,10 @@ function cotInsertoSK(t, P, n) { const C = SKCOT, e = cotTSK(t, P.a, P.a + .18),
   if (n === 'insF' || n === 'insM' || n === 'insR') { if (typeof papFacturaPintaSK === 'function') papFacturaPintaSK(t, { x: .5 + .005 * Math.sin(t * .5), y: .62 + dy, esc: 2, alto: 205, rot: -.012, a: e }); return; }
   if (typeof papEtiquetaPintaSK !== 'function') return; const V = cotVueltasSK();
   /* los reversos: el pulgar tapa el medio y el borde del plano corta el final (el nombre nunca se ve entero) */
-  if (n === 'insN') papEtiquetaPintaSK(t, { n: 9, x: .97, y: .5 + dy, esc: 7, rot: -.03, polvo: .8, a: e });
-  if (n === 'insN2') papEtiquetaPintaSK(t, { n: 8, giro: cotTSK(t, V[7][0], V[7][1]), pulgar: true, esquina: 0, dedo: 0, x: .96, y: .48 + dy, esc: 7, rot: .02, polvo: .8, a: e });
-  if (n === 'insN3') papEtiquetaPintaSK(t, { n: 7, giro: cotTSK(t, V[6][0], V[6][1]), pulgar: true, esquina: 0, dedo: 0, x: .98, y: .5 + dy, esc: 7, rot: -.02, polvo: .8, a: e });
-  if (n === 'insD') papEtiquetaPintaSK(t, { n: 7, giro: 1, pulgar: true, esquina: 0, x: .84, y: .47 + dy, esc: 5, rot: -.015, polvo: .8, a: e }); }
+  if (n === 'insN') papEtiquetaPintaSK(t, { n: 9, x: .76, y: .5 + dy, esc: 7, rot: -.03, polvo: .8, a: e });
+  if (n === 'insN2') papEtiquetaPintaSK(t, { n: 8, giro: cotTSK(t, V[7][0], V[7][1]), pulgar: true, esquina: 0, dedo: 0, x: .76, y: .48 + dy, esc: 7, rot: .02, polvo: .8, a: e });
+  if (n === 'insN3') papEtiquetaPintaSK(t, { n: 7, giro: cotTSK(t, V[6][0], V[6][1]), pulgar: true, esquina: 0, dedo: 0, x: .78, y: .5 + dy, esc: 7, rot: -.02, polvo: .8, a: e });
+  if (n === 'insD') papEtiquetaPintaSK(t, { n: 7, giro: 1, pulgar: true, esquina: 0, x: .7, y: .47 + dy, esc: 5, rot: -.015, polvo: .8, a: 1 }); }
 
 /* =====================================================================
    LA ESCENA

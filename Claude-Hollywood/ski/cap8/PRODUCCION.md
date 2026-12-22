@@ -2,7 +2,7 @@
 
 **Final de la primera temporada.** Las mismas reglas y la misma forma de trabajar que en el capítulo 5. **Léete primero `../cap5/PRODUCCION.md`**, las secciones «Lo que el director devolvió en los capítulos 3 y 4», «Las reglas de la casa», «Cómo está montado» e «Informe»: valen aquí palabra por palabra, cambiando `cap5` por `cap8` y la condición de carga por **`typeof SKCOT !== 'undefined'`** (el detector de este capítulo). Después:
 - `GUION.md`, el guion aprobado por el director;
-- `dialogos.py` → `src/07_dialogos.js`: los tiempos y las marcas (`python3 dialogos.py` imprime la línea de tiempo). Dura **12:34** con el plano del espejo. La lista completa de marcas, explicadas, está en `/tmp/claude-0/s/817139543542/scratchpad/informes/cap78-esqueletos.md`;
+- `dialogos.py` → `src/07_dialogos.js`: los tiempos y las marcas (`python3 dialogos.py` imprime la línea de tiempo). Dura **12:46** con el plano del espejo. La lista completa de marcas, explicadas, está en `/tmp/claude-0/s/817139543542/scratchpad/informes/cap78-esqueletos.md`;
 - `src/05_base.js`: `skiEstadoSK(t)` (parches hasta `piernaD`, y `orejaI` desde `SKVER.oreja`), `bolsasSK(t)`, **`facturaSK()`** (las diez líneas: texto, etiqueta, mundo, capítulo, motivo, cuándo la lee Pliego y cuándo la da SKI por buena), **`frascosSK(t)`** (cuántos frascos están encendidos: 0…11), **`grietaGrimrSK(t)`** (la grieta del bocadillo de Grímr: 0…2) y **`sordoSK(t)`** (el lado izquierdo, sordo desde la oreja);
 - `../BIBLIA.md` y **el capítulo 5**, de donde viene el almacén entero: `../cap5/GUION.md`, `../src/26_almacen.js`, `../src/16_huecos.js`, `../src/15_recolectora.js`, y sus informes (`/tmp/claude-0/s/817139543542/scratchpad/informes/cap5-E1.md`, `cap5-K1.md`, `cap5-K2.md`);
 - el final de `../../LECCIONES.md` (las secciones de SKI).
@@ -97,6 +97,12 @@ Ruedan como en el capítulo 5, con las piezas de la primera tanda ya hechas (sus
 | SKPRE · La pregunta | `scenePreguntaSK` | 499,8 | 606,4 |
 | SKPED · El pedido | `scenePedidoSK` | 606,4 | 642,0 |
 | SKSIT · El décimo sitio | `sceneSitioSK` | 642,0 | 684,0 |
-| SKSAL · El siguiente salto | `sceneSaltoSK` | 684,0 | 716,1 |
-| SKFIN · Se anota | `sceneFinSK` | 716,1 | 734,0 |
-| SKESP · El espejo | `sceneEspejoSK` | 734,0 | 753,6 |
+| SKSAL · El siguiente salto | `sceneSaltoSK` (`60_salto.js`) | 684,0 | 725,3 |
+| SKFIN · Se anota | `sceneFinSK` | 725,3 | 743,2 |
+| SKESP · El espejo | `sceneEspejoSK` | 743,2 | 765,6 |
+
+## Segunda vuelta (lo que cambió)
+- **`src/11_salto8.js`** (nuevo): las animaciones propias de la huelga y del salto; la luz (`aire8SK`, `rayos8SK`, `tinte8SK`); la ventanilla y el pasillo de la serie, envueltos con más contraste (`venVentanillaSK`, `venPasilloSK`); y el espejo rehecho (`venEspejoSK`, `venFiguraSK`). Todo se reasigna aquí: `../src` no se ha tocado.
+- **`src/60_salto.js`** (nuevo): la escena del salto entera, que antes estaba en `59_sitio.js`.
+- **Marcas nuevas:** `SKSAL.salta` (entre `abre` y `cae`). `SKSAL` dura 9,2 s más y `SKESP`, 2,8 s más; todo lo anterior a 684 s queda donde estaba.
+- **Los encuadres con bocadillo abajo** ponen la cara 50 o 60 unidades por encima del centro, para que el cuadro no la tape.

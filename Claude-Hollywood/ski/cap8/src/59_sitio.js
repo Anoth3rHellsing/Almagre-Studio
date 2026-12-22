@@ -5,15 +5,14 @@
                        K8) y la vuelve a colgar. Los mira uno por uno (paneo); al pequeño le quita la pelusa del hombro, la pelusa protesta y se la
                        devuelve. «No os acordáis.» Se sienta en la balda con las piernas colgando (una de cada color). La fila de los diez, de frente:
                        nueve negros y uno de color. El pato. «Eso no consta.» El clac lejano (la nave vacía en la niebla) y SKI que sonríe.
-   · sceneSaltoSK(t)   SKSAL 684,0–716,1  EL SIGUIENTE SALTO. Baja de la balda; Brusca se despide de las pelusas y se lleva una en el lomo sin
-                       enterarse; Pliego guarda los dos contratos. «¿Listo?» y SKI quieto (nadie se lo había preguntado). El diálogo corto, Ganga
-                       fuera de la vaina y su nota, el suelo que brilla, «Que Brann me guarda el sitio.», «Se anota.», el suelo que se abre y caen.
-   · sceneFinSK(t)     SKFIN 716,1–734,0  LA TARJETA. La losa tallada de siempre: ÉTER: 19 % · Se anota. y, debajo y más pequeño, FIN DE LA PRIMERA
+   · (El salto, SKSAL, vive en 60_salto.js.)
+   · sceneFinSK(t)     SKFIN  LA TARJETA. La losa tallada de siempre: ÉTER: 19 % · Se anota. y, debajo y más pequeño, FIN DE LA PRIMERA
                        TEMPORADA. Después, los créditos (8 · La factura).
-   · sceneEspejoSK(t)  SKESP 734,0–753,6  EL ESPEJO. El pasillo de los frascos, vacío. La Recolectora empuja el espejo tapado hasta el fondo, lo deja
-                       de cara a los frascos y se va (se aplana y se escurre bajo la balda). La sábana resbala por una esquina; en el trozo de luna se
-                       reflejan los once frascos casi con forma de alguien (E7). Con el acorde de Grímr, el reflejo respira una vez: los once se
-                       encienden de arriba abajo y se apagan. Negro, en seco.
+   · sceneEspejoSK(t)  SKESP  EL ESPEJO. El pasillo de los frascos, vacío. La Recolectora empuja el espejo tapado hasta el fondo, lo deja
+                       de cara a los frascos y se va (se aplana y se escurre bajo la balda). La sábana resbala por una esquina: luces sueltas en un cristal.
+                       Con el acorde de Grímr cae del todo, la cámara retrocede y los once frascos, cada uno en su sitio, son un hombre de
+                       cuerpo entero (venEspejoSK y venFiguraSK rehechos en 11_salto8.js). Delante no hay nadie. El cristal se empaña, por
+                       dentro, a la altura de la boca. Dos veces. Negro, en seco.
    · sitTiemposSK()    los instantes finos para la música: { SKSIT: {…}, SKSAL: {…}, SKFIN: {…}, SKESP: {…} } (la ficha, al final).
    · SIT_SK            los sitios (coordenadas de la nave, vista A de almNaveSK; y del pasillo de E7 para el espejo).
    Como en los capítulos 5 a 7: el ESTADO del mundo en t (dónde está cada uno y qué hace) y la LISTA DE PLANOS ([t0, plano, empuje]) con su cámara.
@@ -28,7 +27,7 @@ const SIT_SK = {
   peq: 8, peqDx: 8,                         /* el Hueco pequeño (nicho 8, x 70), un poco a la derecha de su nicho, hacia SKI */
   brusca: [330, 1400], pliego: [40, 1440],  /* abajo, en el suelo, mientras SKI está en la balda */
   pelusas: [[282, 1372, 1, -1], [372, 1366, 2, 1], [262, 1418, 1, 1], [398, 1424, 2, -1]],   /* [x, z, tam, mira] alrededor de Brusca */
-  salto: { c: [165, 1440], ski: [170, 1452], brusca: [300, 1446], pliego: [40, 1455] },     /* SKSAL: los tres, en el suelo que se abre */
+  salto: { c: [-110, 1440], ski: [-110, 1452], brusca: [38, 1448], pliego: [-236, 1456] },     /* SKSAL: los tres, en el suelo que se abre, delante de los nueve (el décimo hueco, vacío, a la derecha) */
   espejo: { x: -20, z0: 2250, z1: 2980 }, rec: { dx: 95, dz: -30, k: .5, sale: [-110, 2890] } };   /* la Recolectora, a la derecha del espejo y un poco delante, mirando a él (la cola hacia la derecha: el pasillo va de x −200 a 200) */
 const sitTSK = (t, a, b) => clamp((t - a) / Math.max(1e-3, b - a));
 const sitEnSK = (t, a, b) => t >= a && t < b;
@@ -52,8 +51,9 @@ function sitFocoSK(p3, k, r = .55) { if (!p3 || k < .01) return; const p = toPx(
    ===================================================================== */
 function sitOpcSK(D, x, z, sinLuz) { if (!D || !D.opcSK) return {}; const q = { ...D.opcSK(x, z, {}) }; if (sinLuz) delete q.luz; return q; }
 function sitSkiSK(put_, t, x, z, D, o = {}) { const f = typeof ski8SK === 'function' ? ski8SK : typeof skiSK === 'function' ? skiSK : null; if (!f) return null;
-  const w = { ...skiEstadoSK(t), ...sitOpcSK(D, x, z), ...o }; if (!w.expr) delete w.expr; if (o.y === undefined && D && D.altoSK) w.y = D.altoSK(x, z); return f(put_, t, x, z, w) || null; }
-function sitMonSK(put_, t, id, x, z, D, o = {}) { const w = { ...sitOpcSK(D, x, z), ...o }; if (o.y === undefined && D && D.altoSK) w.y = D.altoSK(x, z);
+  const lz = sitOpcSK(D, x, z); if (lz.luz !== undefined) { lz.luz = 1; lz.borde = { col: [196, 220, 255], a: .5, lado: 'arriba' }; }   /* SKI va de negro: con la luz entera y el canto claro, se despega del fondo */
+  const w = { ...skiEstadoSK(t), ...lz, ...o }; if (!w.expr) delete w.expr; if (o.y === undefined && D && D.altoSK) w.y = D.altoSK(x, z); return f(put_, t, x, z, w) || null; }
+function sitMonSK(put_, t, id, x, z, D, o = {}) { const lz = sitOpcSK(D, x, z); if (lz.luz !== undefined) lz.luz = Math.max(.92, lz.luz); const w = { ...lz, ...o }; if (o.y === undefined && D && D.altoSK) w.y = D.altoSK(x, z);
   if (id === 'brusca' && typeof sk8BruscaSK === 'function') return sk8BruscaSK(put_, t, x, z, w) || null;
   const f = id === 'pliego' && typeof seresSK === 'function' ? seresSK : typeof monstruoSK === 'function' ? monstruoSK : null; return f ? f(put_, t, id, x, z, w) || null : null; }
 /* las pelusas de debajo de la balda (D.bajos): se asoman, miran y se esconden, en bucle; o.quietas en los silencios */
@@ -71,6 +71,10 @@ function sitReparteSK(put_, t, D, st) { const R = { huecos: [] }, Q = SIT_SK;
   if (st.huecos && typeof huecoSK === 'function') for (let i = 0; i < 9; i++) { const p = D.nichos[i];
     if (typeof hueSiluetaSK === 'function') hueSiluetaSK(put_, t, i, p[0], p[1], 1648, { dir: 1, a: .35 });
     R.huecos[i] = huecoSK(put_, t, i, p[0] + (i === Q.peq ? Q.peqDx : 0), p[2], { y: p[1], dir: 1, ...sitOpcSK(D, p[0], p[2], true), sombra: false, nido: i === 0, ...(st.hueco && st.hueco[i] || {}) }); }
+  /* EL DÉCIMO: en la pared del nicho vacío, la forma del que falta (la de SKI), apenas marcada; si sube st.forma, se ve más */
+  if (st.forma > .01 && typeof elencoCanvas === 'function') { const p = D.nichos[9], c = elencoCanvas('ski4', { vista: 'tres4', anim: 'reposo', i: 0, espada: 'ninguna', vaina: false, manosLibres: true });
+    put_(1648.4, () => { const cell = pxCell('ski4', 1648, 1), [fx, fy0] = pxFoot(p[0], p[1], 1648), fy = fy0 + (c.height - 1 - ELENCO.ski4.suelo) * cell; repTintaSK(c, null, fx, fy, cell, false, [16, 14, 34], .5 * st.forma, 'source-over'); repTintaSK(c, repBordeSK(c, 'arriba', 1), fx, fy, cell, false, [170, 190, 240], .5 * st.forma, 'screen'); repTintaSK(c, repBordeSK(c, 'der', 1), fx, fy, cell, false, [150, 170, 230], .35 * st.forma, 'screen'); }); }
+  if (st.aire !== false && typeof aire8SK === 'function') { const xs = st.ski ? st.ski.x : 0; if (!st.extra) { aire8SK(put_, 1649, lerp(xs, -380, .3), 240, 560, [100, 128, 196], .5, 200); aire8SK(put_, 1649, 190, 235, 105, [255, 206, 140], .34, 135); aire8SK(put_, 1556, 60, 40, 520, [64, 86, 146], .34, 150); } }
   if (st.runa && st.runa.colgada !== false && D.clavo && typeof hueUtilSK === 'function') { const c = D.clavo; hueUtilSK(put_, t, 'runa', c[0], c[1] - 44, c[2] - 3, { vuelta: true, dir: 1, ...sitOpcSK(D, c[0], c[2], true), sombra: false }); }
   if (st.ski) { const q = { ...st.ski }, x = q.x, z = q.z; delete q.x; delete q.z; R.ski = sitSkiSK(put_, t, x, z, D, q); }
   for (const id of ['pliego', 'brusca']) if (st[id]) { const q = { ...st[id] }, x = q.x, z = q.z; delete q.x; delete q.z; R[id] = sitMonSK(put_, t, id, x, z, D, q); }
@@ -93,7 +97,7 @@ function sitNaveSK(t, cam, st, o = {}) { camSet(cam); let R = {}; if (typeof alm
    ===================================================================== */
 /* los instantes de la pelusa: la coge (quitaPelusa de .0 a .55), la sujeta mientras protesta, se la devuelve (.55 a 1) */
 const sitPelusaSK = () => { const C = SKSIT; return { coge: C.pelusa, cogida: C.pelusa + .8, protesta: C.protesta, devuelve: C.devuelve, suelta: C.devuelve + .8 }; };
-function sitEstSitSK(t) { const C = SKSIT, Q = SIT_SK, Y = Q.Y, Pz = sitPelusaSK(), st = { huecos: true, runa: { colgada: !sitEnSK(t, C.descuelga + .7, C.cuelga + .7) }, pelusas: { quietas: t >= C.clac - .4 }, corro: {} };
+function sitEstSitSK(t) { const C = SKSIT, Q = SIT_SK, Y = Q.Y, Pz = sitPelusaSK(), st = { huecos: true, runa: { colgada: !sitEnSK(t, C.descuelga + .7, C.cuelga + .7) }, pelusas: { quietas: t >= C.clac - .4 }, corro: {}, forma: 1 };
   const s = { x: Q.decimo[0], z: Q.decimo[1], y: Y, dir: 1, anim: 'reposo' };
   if (t < C.para - .2) { s.x = lerp(-430, Q.decimo[0], sitTSK(t, C.A + .1, C.para - .2)); s.anim = 'andar'; }
   else if (t < C.descuelga) s.expr = 'arriba';
@@ -108,96 +112,38 @@ function sitEstSitSK(t) { const C = SKSIT, Q = SIT_SK, Y = Q.Y, Pz = sitPelusaSK
   else { const u = sitTSK(t, C.sienta, C.sienta + .8); if (u < 1) { s.x = lerp(Q.junto[0], Q.borde[0], u); s.z = lerp(Q.junto[1], Q.borde[1], u); s.anim = 'andar'; s.dir = 1; }
     else { s.x = Q.borde[0]; s.z = Q.borde[1]; s.anim = 'sentadoBalda'; s.dir = -1;
       if (sitEnSK(t, C.vivo, C.vivoE)) s.expr = 'neutro'; else if (sitEnSK(t, C.pato, C.patoE)) s.expr = 'sarcasmo'; else if (sitEnSK(t, C.noconsta, C.igual)) s.expr = 'arriba'; else if (sitEnSK(t, C.igual, C.igualE)) s.expr = 'sarcasmo';
-      else if (sitEnSK(t, C.clac, C.sonrie)) s.expr = 'abajo'; else if (t >= C.sonrie) s.expr = 'risa'; } }
+      else if (sitEnSK(t, C.clac + .12, C.sonrie)) s.expr = 'arriba'; else if (t >= C.sonrie) s.expr = 'risa'; } }
   st.ski = s;
   /* la pelusa: en el hombro del pequeño, en la mano de SKI y de vuelta */
   st.pelusa = { mano: s.anim === 'quitaPelusa' ? Math.min(sitTSK(s.u, .28, .4), 1 - sitTSK(s.u, .84, .95)) : 0, protesta: Pz.protesta, ojos: t >= Pz.suelta && t < Pz.suelta + 1.2 ? 'c' : undefined };
   /* abajo: Brusca tumbada, con su corro de pelusas; Pliego, quieto (tiembla al oír «estar vivo») */
-  st.brusca = { x: Q.brusca[0], z: Q.brusca[1], y: 0, dir: -1, anim: 'tumbada' };
+  st.brusca = { x: Q.brusca[0], z: Q.brusca[1], y: 0, dir: -1, anim: 'tumbada', ...(t >= C.clac + .25 ? { i: 3 } : {}) };
   st.pliego = { x: Q.pliego[0], z: Q.pliego[1], y: 0, dir: 1, anim: sitEnSK(t, C.vivo + .4, C.vivoE + .4) ? 'tiembla' : 'reposo' };
   return st; }
 let SIT_SIT_K_SK = null;
 function sitSitPlanosSK() { const C = SKSIT; return SIT_SIT_K_SK || (SIT_SIT_K_SK = [
-  [C.A, 'general', 1.02], [C.nave + 1.5, 'balda', 1.02], [C.decimo + .4, 'decimo', 1.04], [C.descuelga - .2, 'decimoS', 1.03], [C.moja, 'skiE', 1.04],
-  [C.escribe + .25, 'insDecimo', 1], [C.cuelga - .1, 'decimoS', 1.03], [C.nueve, 'nueve', 1], [C.pelusa - .2, 'pelusa', 1.04], [C.acordais - .2, 'acordais', 1.03],
-  [C.sienta + 1.0, 'piernas', 1.04], [C.vivo, 'fila', 1.02], [C.pato, 'skiS', 1.03], [C.noconsta, 'mascara', 1.04], [C.igual, 'medio', 1.02],
-  [C.clac - .3, 'clac', 1.02], [C.clac + 1.6, 'mascaraS', 1.05]]); }
+  [C.A, 'general', 1.05], [C.nave + 1.3, 'sigue', 1], [C.decimo + .9, 'hueco', 1.08], [C.descuelga - .2, 'decimoS', 1.03], [C.moja - .05, 'dedo', 1.05],
+  [C.escribe + .25, 'insDecimo', 1], [C.cuelga - .1, 'decimoS', 1.05], [C.nueve, 'caras', 1], [C.nueve + 1.9, 'mira', 1.05], [C.pelusa - .1, 'pelusa', 1.03], [C.protesta - .05, 'pelusaC', 1.05], [C.devuelve + .1, 'pelusa', 1.03], [C.acordais - .2, 'solo', 1.06],
+  [C.acordaisE - .25, 'callan', 1.05], [C.sienta + 1.0, 'piernas', 1.05], [C.vivo - .25, 'fila', 1], [C.pato, 'skiS', 1.04], [C.noconsta, 'mascara', 1.05], [C.igual, 'medio', 1.06],
+  [C.clac - .15, 'oyen', 1.02], [C.clac + 1.7, 'mascaraS', 1]]); }
 const SIT_SIT_CAM_SK = {
-  general: [-260, 1650, .74, -300, -30, -380, -130],
-  balda: (t, P) => [lerp(-520, -40, sm(P.u)), 1600, 1.25, -200, 0, 350, -130],
-  decimo: [152, 1622, 3.4, -235, 0, 1100, -225], decimoS: [160, 1610, 3.8, -230, -10, 1150, -225], skiE: [146, 1595, 5.0, -245, -50, 1180, -245], insDecimo: [146, 1595, 5.0, -245, -50, 1180, -245],
-  nueve: (t, P) => [lerp(-860, 30, sm(P.u)), 1620, 2.2, -235, 0, 900, -205],
-  pelusa: [100, 1625, 4.6, -215, 10, 1150, -215], acordais: [10, 1600, 2.0, -215, 10, 900, -190],
-  piernas: [162, 1558, 3.8, -118, 30, 1150, -105], fila: [-350, 1610, 1.3, -205, 20, 320, -175],
-  skiS: [172, 1558, 3.8, -195, -40, 1150, -190], mascara: [160, 1558, 6.2, -212, -30, 1250, -212], mascaraS: (t, P) => [160, 1558, lerp(5.6, 6.4, sm(P.u)), -212, -30, 1250, -212],
-  medio: [70, 1570, 2.2, -200, 0, 950, -175], clac: (t, P) => { const e = ALM_ENC_SK.naveB.general; return [e[0] + 40 * sm(P.u), e[1], e[2], e[3], e[4], e[5], e[6], e[7]]; } };
+  general: [-330, 1650, 1.02, -262, 10, -250, -150],
+  sigue: (t, P) => { const C = SKSIT, x = lerp(-430, SIT_SK.decimo[0], sitTSK(t, C.A + .1, C.para - .2)); return [x + 40, 1600, 3.1, -215, 0, 900, -190]; },
+  hueco: (t, P) => [190, 1640, lerp(3.7, 4.2, sm(P.u)), -238, 0, 1100, -230], decimoS: [168, 1600, 4.1, -228, 0, 1150, -225], dedo: [168, 1595, 7.2, -236, 10, 1230, -236], insDecimo: [146, 1595, 5.0, -245, -50, 1180, -245],
+  caras: (t, P) => [lerp(-800, -120, sm(P.u)), 1622, 4.6, -246, 0, 1100, -238], mira: [104, 1630, 6.4, -240, 0, 1250, -238],
+  pelusa: [92, 1625, 5.6, -205, 0, 1200, -205], pelusaC: [88, 1625, 9.5, -222, 0, 1300, -222], solo: [112, 1636, 8.4, -243, -30, 1330, -238, 60], callan: [-230, 1622, 2.9, -225, -10, 1000, -215],
+  piernas: [136, 1558, 4.3, -150, 0, 1180, -110], fila: (t, P) => { const C = SKSIT, u = sm(sitTSK(t, C.vivo + .9, C.vivoE - .2)); const ps = lerp(6.6, 1.32, Math.pow(u, .55)); return [Math.min(160, 232 - 640 / ps), lerp(1558, 1610, u), ps, lerp(-208, -205, u), lerp(-30, 10, u), lerp(1100, 420, u), -178]; },
+  skiS: [172, 1558, 4.4, -194, -30, 1150, -176], mascara: [160, 1558, 7.4, -212, -30, 1250, -200, -60], mascaraS: (t, P) => [160, 1558, lerp(5.6, 8.2, sm(P.u)), -212, lerp(-30, -10, P.u), 1250, -206],
+  medio: [96, 1590, 4.2, -205, -10, 1080, -180], oyen: [130, 1520, 2.05, -130, 0, 780, -96] };
 /* el anclaje de los bocadillos por plano (.3: abajo; .7: arriba) */
-const SIT_SIT_POS_SK = { decimo: .3, decimoS: .3, skiE: .3, pelusa: .3, acordais: .3, piernas: .7, fila: .3, skiS: .3, mascara: .3, mascaraS: .3, medio: .3, clac: .3 };
+const SIT_SIT_POS_SK = { piernas: .7 };
 function sceneSitioSK(t) { const C = SKSIT, P = sitPlanoSK(t, sitSitPlanosSK()), n = P.n; SHX = 0; SHY = 0;
   if (n === 'insDecimo') { const e = sitTSK(t, P.a, P.a + .2); sitFondoSK(t);
     if (typeof papInsertoPintaSK === 'function') papInsertoPintaSK('decimo', { x: .5, y: .5 + .02 * (1 - e), esc: 3.6, rot: -.03 + .015 * Math.sin(t * .7), a: e, que: { u: typeof papTiemposSK === 'function' ? papTiemposSK(t).decimo.u : sitTSK(t, C.escribe, C.escribe + 2.4) } }); }
-  else if (n === 'clac') sitNaveSK(t, sitCamSK(t, P, SIT_SIT_CAM_SK), {}, { vista: 'domino', niebla: 1, haces: .7, lampara: 0, motas: .6 });
   else { const st = sitEstSitSK(t), R = sitNaveSK(t, sitCamSK(t, P, SIT_SIT_CAM_SK), st, { vista: 'balda', rendija: .4 });
-    if ((n === 'mascara' || n === 'mascaraS') && R.ski) sitFocoSK(R.ski.cara, n === 'mascaraS' ? .45 * sitTSK(t, P.a, P.a + 1.2) : .3, .6); }
+    if ((n === 'mascara' || n === 'mascaraS' || n === 'solo') && R.ski) sitFocoSK(R.ski.cara, n === 'mascaraS' ? .45 * sitTSK(t, P.a, P.a + 1.2) : .3, .7); }
   POS.ski = POS.grimr = POS.pliego = POS.recolectora = H * (SIT_SIT_POS_SK[n] ?? .3);
   fadeTo('#000', 1 - sitTSK(t, C.A, C.A + .5)); }
-
-/* =====================================================================
-   ESCENA 9 · EL SIGUIENTE SALTO (SKSAL) · el suelo delante de la balda brilla y se abre
-   ===================================================================== */
-const sitBajaSK = () => SKSAL.depie;
-function sitEstSalSK(t) { const Z = SKSAL, Q = SIT_SK, S = Q.salto, tb = sitBajaSK(), st = { huecos: true, runa: { colgada: true }, pelusas: { esconde: Z.brilla }, corro: {} };
-  /* SKI: sentado, baja, va a su sitio; ¿Listo? (quieto); el diálogo corto; desenvaina; Ganga en la mano */
-  const s = { x: Q.borde[0], z: Q.borde[1], y: Q.Y, dir: -1, anim: 'sentadoBalda', expr: 'risa' };
-  if (sitEnSK(t, tb, tb + 1.6)) { s.anim = 'bajaBalda'; s.u = sitTSK(t, tb, tb + 1.5); s.x = Q.baja[0]; s.z = Q.baja[1]; s.y = typeof skiBajaYSK === 'function' ? skiBajaYSK(s.u, Q.Y) : Q.Y * (1 - s.u); s.dir = 1; delete s.expr; }
-  else if (t >= tb + 1.6) { const u = sitTSK(t, tb + 1.6, tb + 2.8); s.y = 0; delete s.expr; s.x = lerp(Q.baja[0], S.ski[0], u); s.z = lerp(Q.baja[1], S.ski[1], u); s.dir = u < 1 ? -1 : 1; s.anim = u < 1 ? 'andar' : 'reposo';
-    if (sitEnSK(t, Z.quieto, Z.quehay)) { s.anim = 'listo'; s.t0 = Z.quieto; }
-    else if (sitEnSK(t, Z.quehay, Z.desenvaina)) s.expr = t < Z.peligro ? 'neutro' : t < Z.cual ? 'alarma' : t < Z.comoencasa ? 'neutro' : 'sarcasmo';
-    else if (sitEnSK(t, Z.desenvaina, Z.desenvaina + 1.3)) { s.anim = 'desenvaina'; s.u = sitTSK(t, Z.desenvaina, Z.desenvaina + 1.2); }
-    else if (t >= Z.desenvaina + 1.3) { s.anim = 'reposo'; s.expr = t < Z.deverdad ? 'brillo' : t < Z.seanota ? 'neutro' : t < Z.seanotaE + .3 ? 'arriba' : t < Z.abre ? 'risa' : 'alarma'; } }
-  st.ski = s;
-  /* Brusca: tumbada; se levanta y les da un lametón de despedida; una pelusa se le sube al lomo sin que se entere; va a su sitio */
-  const b = { x: Q.brusca[0], z: Q.brusca[1], y: 0, dir: -1, anim: 'tumbada' }, tb2 = Z.brusca;
-  if (sitEnSK(t, tb2, tb2 + 1.5)) { b.anim = 'lameton'; b.t0 = tb2; }
-  else if (t >= tb2 + 1.5) { const u = sitTSK(t, tb2 + 1.5, tb2 + 3.0); b.x = lerp(Q.brusca[0], S.brusca[0], u); b.z = lerp(Q.brusca[1], S.brusca[1], u); b.anim = u < 1 ? 'andar' : t > Z.abre ? 'mirar' : 'reposo'; }
-  if (t >= tb2 + 1.05) b.pelusa = { tam: 1, sem: 61 };
-  st.brusca = b;
-  st.corro = { adios: tb2 + .2, falta: t >= tb2 + 1.05 ? 0 : -1, esconde: Z.brilla - .4 };
-  /* Pliego: guarda los dos contratos, uno encima del otro; tiembla cuando se abre el suelo */
-  const p = { x: Q.pliego[0], z: Q.pliego[1], y: 0, dir: 1, anim: 'reposo' };
-  if (t >= tb + 1.6) { const u = sitTSK(t, tb + 1.6, tb + 2.6); p.x = lerp(Q.pliego[0], S.pliego[0], u); p.z = lerp(Q.pliego[1], S.pliego[1], u); }
-  if (sitEnSK(t, Z.contratos, Z.contratos + 1.5)) { p.anim = 'guardaDos'; p.t0 = Z.contratos; }
-  else if (sitEnSK(t, Z.contratos + 1.5, Z.listo)) p.anim = 'cerrado';
-  else if (t >= Z.abre) p.anim = 'tiembla';
-  st.pliego = p;
-  st.extra = (put_, tt, D, R) => { if (typeof domBrillaSK !== 'function') return; R.brilla = domBrillaSK(put_, tt, { x: S.c[0], z: S.c[1], R: 170, quedan: [[S.ski[0], S.ski[1], 32], [S.brusca[0], S.brusca[1], 46], [S.pliego[0], S.pliego[1], 30]] }); };
-  return st; }
-let SIT_SAL_K_SK = null;
-function sitSalPlanosSK() { const Z = SKSAL; return SIT_SAL_K_SK || (SIT_SAL_K_SK = [
-  [Z.A, 'baja', 1.02], [Z.brusca + .1, 'brusca', 1.03], [Z.contratos - .1, 'pliS', 1.04], [Z.listo - .3, 'tres', 1.02], [Z.quieto - .2, 'mascara', 1.08],
-  [Z.quehay - .05, 'skiS', 1.03], [Z.peligro - .05, 'mascaraC', 1.03], [Z.cual - .05, 'skiS', 1.03], [Z.todos - .05, 'mascaraC', 1.04], [Z.comoencasa - .05, 'tres', 1.02],
-  [Z.desenvaina - .2, 'desenv', 1.03], [Z.nota - .1, 'ganga', 1.05], [Z.brilla, 'brilla', 1.04], [Z.deverdad, 'skiS', 1.03], [Z.deverdad + 2.0, 'tres', 1.03],
-  [Z.seanota - .1, 'mascaraS', 1.06], [Z.abre, 'abre', 1.03], [Z.cae, 'tunel', 1]]); }
-const SIT_SAL_CAM_SK = {
-  baja: [188, 1520, 2.1, -112, 30, 800, -120], brusca: [318, 1410, 3.2, -36, 50, 1040, -48], pliS: [40, 1455, 3.6, -45, 30, 1100, -50],
-  tres: [160, 1450, 2.2, -100, 20, 850, -110], skiS: [170, 1452, 3.4, -110, -20, 900, -115], mascara: (t, P) => [170, 1452, lerp(5.0, 6.0, sm(P.u)), -125, -90, 1050, -125],
-  mascaraC: [170, 1452, 5.6, -125, -90, 1050, -125], mascaraS: (t, P) => [170, 1452, lerp(5.2, 6.2, sm(P.u)), -125, -90, 1050, -125],
-  desenv: [172, 1452, 2.8, -95, 0, 900, -100], ganga: [182, 1452, 4.2, -100, -10, 1000, -104],
-  brilla: [150, 1450, 1.45, -90, 40, 600, -140], abre: [165, 1440, 1.25, -60, 110, 470, -190] };
-const SIT_SAL_POS_SK = { brusca: .7, pliS: .7, mascara: .3, mascaraC: .3, mascaraS: .3, abre: .3 };
-function sitTunelSK(t, t0) { const Z = SKSAL; if (typeof domCaidaSK === 'function') domCaidaSK(t, t0, { dur: Math.max(.6, Z.END - t0), flores: false }); else fill('rgb(250,248,240)');
-  const a = t - t0, k = lerp(1.3, 2.6, clamp(a / 1.4)); camSet(cEnc(0, 1000, 1, 0, 0, 0, 0));
-  for (const [j, id] of [[0, 'pliego'], [1, 'brusca']]) { const ang = a * (2.4 + j) + j * 2; sitMonSK(put, t, id, 420 * Math.cos(ang), 1000 + j, null, { anim: id === 'pliego' ? 'cerrado' : 'reposo', i: 0, y: -200 * Math.sin(ang) - 40, k: k * .8, rot: -a * 1.6 + j, sombra: false, pos: false, pelusa: id === 'brusca' ? { tam: 1, sem: 61 } : undefined }); }
-  sitSkiSK(put, t, Math.sin(a * 2) * 90, 1002, null, { anim: 'caida', i: Math.floor(a * 6) % 2, expr: 'risa', y: -150 * k * .5 - 30, k, rot: a * 2.2, sombra: false, pos: false });
-  flush(); }
-function sceneSaltoSK(t) { const Z = SKSAL, P = sitPlanoSK(t, sitSalPlanosSK()), n = P.n; SHX = 0; SHY = 0;
-  if (n === 'tunel') sitTunelSK(t, Z.cae);
-  else { const st = sitEstSalSK(t), cam = sitCamSK(t, P, SIT_SAL_CAM_SK, { tiembla: sitEnSK(t, Z.abre, Z.abre + 1.6) ? 2.5 : 0 }), R = sitNaveSK(t, cam, st, { vista: 'balda', lampara: .5, rendija: .4 });
-    /* la luz verde de abajo, en la cara (barato: un degradado) */
-    const kb = R.brilla ? R.brilla.k : 0; if (kb > .02) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(0, H, 0, H * .35); g.addColorStop(0, `rgba(120,255,170,${.22 * kb})`); g.addColorStop(1, 'rgba(120,255,170,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
-    if (n === 'mascara' || n === 'mascaraS') sitFocoSK(R.ski && R.ski.cara, .45 * sitTSK(t, P.a, P.a + 1.4), .5); }
-  POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * (SIT_SAL_POS_SK[n] ?? .3);
-  if (n === 'tunel') fadeTo('#fff', 1 - sitTSK(t, Z.cae, Z.cae + .25)); }
 
 /* =====================================================================
    ESCENA 10 · SE ANOTA (SKFIN) · la losa tallada (la tarjeta de los capítulos anteriores, con nombres de aquí)
@@ -256,23 +202,25 @@ function sceneFinSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKFIN, L = sitLos
 /* el espejo: dónde está (rueda de empuja a deja, frenando), cuánto ha resbalado la sábana (dos tirones) y cuánto se ve el reflejo */
 function sitEspejoSK(t) { const E = SKESP, Q = SIT_SK.espejo, u = sitTSK(t, E.empuja, E.deja), v = u < .7 ? u / .7 * .82 : .82 + .18 * Math.sin((u - .7) / .3 * PI / 2);
   const sab = t < E.sabana ? 0 : t < E.sabana + .45 ? .14 * sm(sitTSK(t, E.sabana, E.sabana + .45)) : t < E.sabana + 1.05 ? .14 : .14 + .86 * sm(sitTSK(t, E.sabana + 1.05, E.reflejo - .35));
-  return { x: Q.x, z: lerp(Q.z0, Q.z1, v), sabana: sab, reflejo: sm(sitTSK(t, E.reflejo, E.reflejo + 1.5)), rueda: u > 0 && u < 1 }; }
-/* el aliento: con el acorde, los once del reflejo se encienden de arriba abajo y se apagan; una sola vez */
-const sitAlientoSK = (t, v) => { const a = SKESP.acorde + .1 + v * .5, e = t - a; return e < 0 ? 0 : e < 1.1 ? sm(e / 1.1) : Math.max(0, 1 - sm((e - 1.1) / 1.5)); };
+  return { x: Q.x, z: lerp(Q.z0, Q.z1, v), sabana: sab, reflejo: sitTSK(t, E.reflejo, E.reflejo + 1.7), rueda: u > 0 && u < 1 }; }
+/* el aliento: con el acorde, y con cada vaho, los once del reflejo se encienden de arriba abajo y se apagan */
+const sitAlientoSK = (t, v) => { let k = 0; for (const [d, w] of [[.1, 1], [2.3, .8], [3.9, 1]]) { const e = t - SKESP.acorde - d - v * .4; if (e > 0) k = Math.max(k, w * (e < .8 ? sm(e / .8) : Math.max(0, 1 - sm((e - .8) / 1.1)))); } return k; };
 function sitAlientoPintaSK(t, Dsp) { if (!Dsp || !Dsp.figura || Dsp.expuesto < .02 || typeof venFiguraSK !== 'function') return; const F = venFiguraSK(), [x0, a0, x1, a1] = Dsp.luna, z = Dsp.z - .5, sab = Dsp.expuesto;
-  const P = (u, v) => toPx(PJ(lerp(x0, x1, u), -lerp(a1, a0, v), z)), tri = [P(0, 0), P(1, 0), P(1, .36 * sab), P(0, .8 * sab)], s = PS(z) * U;
+  const P = (u, v) => toPx(PJ(lerp(x0, x1, u), -lerp(a1, a0, v), z)), [dl, dr] = Dsp.cae8 || [.8 * sab, .36 * sab], tri = [P(0, 0), P(1, 0), P(1, Math.min(1, dr)), P(0, Math.min(1, dl))], s = PS(z) * U;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); tri.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
   F.forEach((f, j) => { const k = sitAlientoSK(t, f.v); if (k < .01) return; const p = Dsp.figura[j], q = toPx(PJ(p[0], -(p[1] + 3), p[2])), col = typeof venColorSK === 'function' ? venColorSK(f.i, t) : [180, 150, 255], r = 9 * s;
     const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, `rgba(${col.join(',')},${.55 * k})`); g.addColorStop(.4, `rgba(${col.join(',')},${.18 * k})`); g.addColorStop(1, `rgba(${col.join(',')},0)`); ctx.fillStyle = g; ctx.fillRect(q[0] - r, q[1] - r, r * 2, r * 2); });
   ctx.restore(); T0(); }
 let SIT_ESP_K_SK = null;
 function sitEspPlanosSK() { const E = SKESP; return SIT_ESP_K_SK || (SIT_ESP_K_SK = [[E.A, 'pasillo', 1.02], [E.empuja, 'empuja', 1.02], [E.deja, 'general', 1.02], [E.sabana, 'espejo', 1.03], [E.reflejo, 'reflejo', 1], [E.negro, 'negro', 1]]); }
-const SIT_ESP_CAM_SK = { pasillo: 'general', empuja: 'empuja', general: 'general', espejo: 'espejo' };
+const SIT_ESP_CAM_SK = { pasillo: venEncSK(-30, 150, 1650, 0, 110, 2980, 1.4, 40, -30), empuja: venEncSK(-110, 130, 1700, 10, 100, 2500, 1.9, 60, 30), general: venEncSK(-90, 120, 2150, -30, 96, 2960, 2.4, 60, 10),
+  espejo: venEncSK(-30, 128, 2620, -20, 112, 2980, 3.4, 0, 0), alto: venEncSK(-24, 160, 2700, -20, 160, 2979, 6.4, 0, 20), entero: venEncSK(-20, 118, 2560, -20, 111, 2979, 3.65, 0, 0), final: venEncSK(-20, 150, 2700, -20, 164, 2979, 8.2, 0, -30) };
 function sceneEspejoSK(t) { const E = SKESP, P = sitPlanoSK(t, sitEspPlanosSK()), n = P.n; SHX = 0; SHY = 0; POS.recolectora = POS.grimr = POS.ski = H * .3;
   if (n === 'negro' || typeof venFondoSK !== 'function') { fill('#000'); return; }
   const V = typeof VEN_ENC_SK !== 'undefined' ? VEN_ENC_SK.fondo : null; let c;
-  if (n === 'reflejo') c = venCamSK(V.espejo, V.reflejo, sm(sitTSK(t, E.reflejo - .2, E.negro + .6)) * .85);
-  else { c = venCamSK(V[SIT_ESP_CAM_SK[n]]); const k = lerp(1, P.k, sm(P.u)); c = { ...c, zoom: c.zoom * k, ty: (c.ty ?? 0) * k, tx: (c.tx ?? 0) * k }; }
+  /* el reflejo empieza en la esquina de arriba (luces sueltas en un cristal); al caer la sábana, la cámara retrocede y las luces son alguien; luego se acerca muy despacio */
+  if (n === 'reflejo') { const Q = SIT_ESP_CAM_SK; c = t < E.acorde + 1.1 ? venCamSK(Q.alto, Q.entero, sm(sitTSK(t, E.acorde - .15, E.acorde + 1.1))) : venCamSK(Q.entero, Q.final, sm(sitTSK(t, E.acorde + 1.9, E.negro + .3))); }
+  else { c = venCamSK(SIT_ESP_CAM_SK[n]); const k = lerp(1, P.k, sm(P.u)); c = { ...c, zoom: c.zoom * k, ty: (c.ty ?? 0) * k, tx: (c.tx ?? 0) * k }; }
   camSet(c);
   const M = sitEspejoSK(t), R = SIT_SK.rec, con = n !== 'pasillo'; let Dsp = null;
   venFondoSK(put, t, { espejo: con ? { x: M.x, z: M.z, sabana: M.sabana, reflejo: M.reflejo } : false, items: (p_, tt, D) => { Dsp = D.espejo || null;
@@ -301,11 +249,11 @@ function sitTiemposSK() { const C = SKSIT, Z = SKSAL, F = SKFIN, E = SKESP, r = 
   return {
     SKSIT: { anda: [r(C.A + .1), r(C.para - .2)], descuelga: r(C.descuelga), moja: r(C.moja), escribe: [r(C.escribe), r(C.escribe + 2.4)], cuelga: r(C.cuelga),
       pelusa: { coge: r(Pz.coge + .4), protesta: [r(Pz.protesta), r(Pz.protesta + 1.2)], devuelve: r(Pz.suelta - .05) }, sienta: [r(C.sienta), r(C.sienta + .8)], clac: r(C.clac), sonrie: r(C.sonrie) },
-    SKSAL: { baja: [r(tb), r(tb + 1.5)], anda: [r(tb + 1.6), r(tb + 2.8)], lameton: r(Z.brusca), lomo: r(Z.brusca + 1.05), contratos: [r(Z.contratos), r(Z.contratos + 1.44)],
+    SKSAL: { baja: [r(tb), r(tb + 1.5)], anda: [r(tb + 1.6), r(tb + 1.6 + (SIT_SK.baja[0] - SIT_SK.salto.ski[0]) / 82)], lameton: r(Z.brusca), lomo: r(Z.brusca + 1.05), contratos: [r(Z.contratos), r(Z.contratos + 1.44)],
       desenvaina: [r(Z.desenvaina), r(Z.desenvaina + 1.2)], nota: r(Z.nota), brilla: [r(Z.brilla), r(Z.abre)], abre: r(Z.abre), cae: [r(Z.cae), r(Z.END)] },
     SKFIN: { losa: r(F.piedra), eter: r(F.eter19), seanota: r(F.seanota), temporada: r(F.temporada), creditos: r(F.creditos) },
     SKESP: { entra: r(E.A), rueda: [r(E.empuja), r(E.deja)], deja: r(E.deja), seva: r(ts), aplana: [r(ts + .7), r(ts + 2.4)], sabana: [r(E.sabana), r(E.sabana + 1.05), r(E.reflejo - .35)],
-      reflejo: [r(E.reflejo), r(E.reflejo + 1.5)], aliento: [r(E.acorde + .1), r(E.acorde + 1.45), r(E.acorde + 3.1)], negro: r(E.negro) } }; }
+      reflejo: [r(E.reflejo), r(E.reflejo + 1.5)], aliento: [r(E.acorde + .1), r(E.acorde + 3.6), r(E.negro)], negro: r(E.negro) } }; }
 
 LOAD_SK.push(['El décimo sitio…', () => { SIT_SIT_K_SK = SIT_SAL_K_SK = SIT_ESP_K_SK = null; try { sitLosaPintaSK(); } catch (e) { }
   const P0 = POS; for (const t of [SKSIT.vivo + 1, SKSAL.brilla + 1, SKFIN.piedra + .3, SKESP.reflejo + 1]) { try { POS = {}; drawSeqSK(t); } catch (e) { /* el barrido lo dirá */ } } POS = P0; }]);

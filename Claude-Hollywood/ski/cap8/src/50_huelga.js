@@ -81,13 +81,16 @@ function hlgSkiEstSK(t) { const T = HLG_T_SK, S = HLG_SK, Hh = SKHUE, M = SKMOS,
   if (t < T.sienta[0]) return q(S.ski, {});
   if (t < T.sienta[1]) return q(S.ski, { anim: 'levanta', u: 1 - sm(hlgTSK(t, T.sienta[0], T.sienta[1])) });
   if (t < T.levanta[0]) { if (t >= T.gracia[0] && t < T.gracia[1]) return q(S.ski, { anim: 'casiRie', t0: T.gracia[0] });
+    for (const [a, b, an, ciclo] of hlgGestosSK()) if (t >= a && t < b) { const n = 8, T8 = SKI_ANIM_T_34[an] || .1, k = Math.floor((t - a) / T8); return q(S.ski, { anim: an, i: k < n ? k : ciclo[Math.floor((t - a) / T8 / 1.6) % ciclo.length] }); }
     return q(S.ski, { anim: 'huelga', t0: T.sienta[1], expr: t >= Hh.piensa && t < Hh.levanta ? 'neutro' : undefined }); }
   if (t < T.levanta[1]) return q(S.ski, { anim: 'levanta', u: hlgTSK(t, T.levanta[0], T.levanta[1]) });
   if (t < T.sacude[1]) return q(S.ski, { anim: 'sacude', t0: T.sacude[0] });
   if (t < T.alTimbre[0]) {
     if (t >= T.boca[0] && t < T.boca[1]) return q(S.ski, { anim: 'bocaAbierta', t0: T.boca[0] });
     if (t >= T.firma[0] && t < T.firma[1]) return q(S.ski, { anim: 'firma', t0: T.firma[0] });
-    if (t >= T.cruz[0] && t < T.cruz[1]) return q(S.ski, { anim: 'cruz', t0: T.cruz[0] });
+    if (t >= T.cruz[0] && t < Hh.cliente + 1.5) return q(S.ski, { anim: 'cruz', t0: T.cruz[0] });
+    if (t >= Hh.cliente + 1.5 && t < Hh.clienteE + .4) { const k = Math.floor((t - Hh.cliente - 1.5) / .12); return q(S.ski, { anim: 'cobra', i: k < 6 ? k : 2 + (Math.floor(k / 1.5) % 4) }); }
+    if (t >= Hh.respuesta && t < Hh.respuestaE) { const k = Math.floor((t - Hh.respuesta) / .1); return q(S.ski, { anim: 'dedoUno', i: k < 6 ? k : Math.floor((t - Hh.respuesta) / .5) % 5 === 4 ? 4 : 5 }); }
     return q(S.ski, {}); }
   if (t < T.alTimbre[1]) { const u = hlgTSK(t, T.alTimbre[0], T.alTimbre[1]); return q(ln(S.ski, S.timbre, u), { dir: 1, anim: 'andar', t0: T.alTimbre[0] }); }
   if (t < T.timbre) return q(S.timbre, { dir: 1 });
@@ -101,6 +104,12 @@ function hlgSkiEstSK(t) { const T = HLG_T_SK, S = HLG_SK, Hh = SKHUE, M = SKMOS,
     return q(S.mostrador, { dir: aPli ? -1 : 1, vistaB: 'tres4', ...(mira ? { animB: 'miraAtras', t0: T.mira[0] } : {}) }); }
   const v = hlgVelSK('ski', 'andar', 95), e = t - T.vamos[0], L = Math.hypot(...S.vamos.ski), d = Math.min(e * v, 400);
   return q([S.mostrador[0] + S.vamos.ski[0] / L * d, S.mostrador[1] + S.vamos.ski[1] / L * d], { anim: 'andar', t0: T.vamos[0] }); }
+/* la huelga, un gesto por queja: [desde, hasta, animación, los cuadros en que se queda (después de los 8 primeros)] */
+let HLG_GES_SK = null;
+function hlgGestosSK() { const Hh = SKHUE; return HLG_GES_SK || (HLG_GES_SK = [
+  [Hh.no - .05, Hh.noE + .1, 'huelgaNo', [0, 0]], [Hh.huelga + .1, Hh.huelgaE - 1.75, 'huelgaNo', [1, 2, 3, 4, 5, 6, 7, 0]], [Hh.huelgaE - 1.7, Hh.huelgaE + .1, 'golpeaSuelo', [6, 7, 7]], [Hh.tumba - .2, Hh.pelusa + 1, 'huelgaTic', [0, 1, 2, 3, 4, 5, 6, 7]],
+  [Hh.pie - .05, Hh.pieE + .25, 'huelgaPie', [4, 5, 6, 7]], [Hh.casa - .05, Hh.casaE + .25, 'huelgaPulgar', [4, 5, 6, 7]], [Hh.agujero + .1, Hh.agujeroE + .25, 'huelgaAbajo', [6, 7]], [Hh.dejalo - .05, Hh.dejaloE + .2, 'huelgaHombros', [3, 4]], [Hh.pena - .05, Hh.penaE + .3, 'huelgaHombros', [3, 4, 5, 6]],
+  [Hh.larga, Hh.porfavor - .1, 'huelgaTic', [0, 1, 2, 3, 4, 5, 6, 7]], [Hh.siete, Hh.sieteE - 1.0, 'huelgaMascara', [4, 5, 6, 7]], [Hh.sieteE - 1.0, Hh.sieteE + .3, 'huelgaHombros', [3, 4]]]); }
 /* Pliego → { x, z, dir, anim, t0, lengua (true: contrato hasta la mano de SKI), firma } */
 function hlgPliEstSK(t) { const T = HLG_T_SK, S = HLG_SK, Hh = SKHUE, M = SKMOS;
   if (t < T.pliVa[0]) return { x: S.cap7.pliego[0], z: S.cap7.pliego[1], dir: 1, anim: hlgHablaSK('pliego', t) ? 'hablar' : 'reposo' };
@@ -190,7 +199,7 @@ function hlgRodajeSK(t, cam, o = {}) { camSet(cam); const vB = !!o.dentro, sin =
       if (t >= M.suelta && typeof papFacturaRuedaSK === 'function') R.factura = papFacturaRuedaSK(put_, t, vB ? { camino: HLG_CAMINO_B_SK } : { putDentro: putD });
       /* SKI */
       if (!sin.ski) { const s = hlgSkiEstSK(t), [x, z] = m(s.x, s.z), vista = vB ? s.vistaB : s.vista;
-        R.ski = hlgPintaSkiSK(put_, t, x, z, D, { dir: vB ? -s.dir : s.dir, anim: vB && s.animB ? s.animB : s.anim, t0: s.t0, ...(s.u !== undefined ? { u: s.u } : {}), ...(s.expr ? { expr: s.expr } : {}), ...(vista === 'espalda' ? { vista: 'espalda', anim: s.anim === 'andar' ? 'alejarse' : 'reposo' } : {}) }); }
+        R.ski = hlgPintaSkiSK(put_, t, x, z, D, { dir: vB ? -s.dir : s.dir, anim: vB && s.animB ? s.animB : s.anim, t0: s.t0, ...(s.i !== undefined ? { i: s.i } : {}), ...(s.u !== undefined ? { u: s.u } : {}), ...(s.expr ? { expr: s.expr } : {}), ...(vista === 'espalda' ? { vista: 'espalda', anim: s.anim === 'andar' ? 'alejarse' : 'reposo' } : {}) }); }
       /* Brusca y las pelusas */
       if (!sin.brusca) { const b = hlgBruEstSK(t), [x, z] = m(b.x, b.z); R.brusca = hlgPintaMonSK(put_, t, 'brusca', x, z, D, { dir: vB ? -b.dir : b.dir, anim: b.anim, t0: b.t0, pelusa: b.pelusa }); }
       if (!sin.pelusas) { hlgPelusasSK(put_, t, m, { dentro: vB }); if (!vB) hlgPelSolaSK(put_, t); }
@@ -210,11 +219,12 @@ function hlgRodajeSK(t, cam, o = {}) { camSet(cam); const vB = !!o.dentro, sin =
    1 · HUELGA (SKHUE, 16,8–132,4)
    ===================================================================== */
 const HLG_C_HUE_SK = {
-  general: VEN_ENC_SK.ventanilla.general,
-  contra: venEncSK(-984, 128, -330, -962, 96, 108, 3.1, 0, -10),
+  /* entra: del almacén entero, a lo hondo, a los tres delante de la única luz */
+  general: (t, P) => { const a = VEN_ENC_SK.ventanilla.general, b = venEncSK(990, 118, 760, 984, 84, 1500, 2.3, 0, 20), u = sm(clamp((P.u - .12) / .88)); return a.map((v, i) => i === 2 ? v * Math.pow(b[2] / v, u) : lerp(v, b[i], u)); },
+  contra: venEncSK(-974, 128, -270, -962, 100, 108, 4.4, 0, -40),
   huelga: VEN_ENC_SK.ventanilla.huelga,
-  skiS: venEncSK(950, 82, 1330, 985, 58, 1588, 4.4, 150, 40),
-  skiC: venEncSK(1010, 70, 1380, 985, 60, 1588, 5.6, 130, 20),
+  skiS: venEncSK(950, 82, 1330, 985, 58, 1588, 4.3, 110, -84),
+  skiC: venEncSK(1010, 70, 1380, 985, 60, 1588, 5.2, 90, -150),
   mask: venEncSK(972, 76, 1465, 985, 70, 1588, 9, 170, -10),
   maskC: venEncSK(978, 74, 1500, 985, 70, 1588, 13.5, 120, -20),
   pli: venEncSK(890, 40, 1360, 912, 26, 1530, 6.2, -150, 30),
@@ -246,10 +256,10 @@ const HLG_SIN_SK = {
   contra: { pliego: 1, brusca: 1, pelusas: 1 }, mask: { pliego: 1, brusca: 1 }, maskC: { pliego: 1, brusca: 1, pelusas: 1 }, maskDe: { pliego: 1, brusca: 1 },
   pli: { ski: 1, brusca: 1 }, skiS: { pliego: 1, brusca: 1 }, skiC: { pliego: 1, brusca: 1 }, skiDe: { pliego: 1, brusca: 1 }, pelusa: { pliego: 1 }, asoma: { ski: 1, pliego: 1, brusca: 1 },
   oficina: { ski: 1, pliego: 1, brusca: 1, pelusas: 1 }, timbre: { pliego: 1, brusca: 1, pelusas: 1 }, cartel: { ski: 1, pliego: 1, brusca: 1, pelusas: 1 },
-  calendario: { ski: 1, pliego: 1, brusca: 1, pelusas: 1 }, recV: { ski: 1, pliego: 1, brusca: 1, pelusas: 1 }, maskV: { pliego: 1, brusca: 1 }, skiV: { pliego: 1, brusca: 1 },
+  calendario: { ski: 1, pliego: 1, brusca: 1, pelusas: 1 }, recV: { ski: 1, pliego: 1, brusca: 1, pelusas: 1 }, recC: { ski: 1, pliego: 1, brusca: 1, pelusas: 1 }, maskV: { pliego: 1, brusca: 1 }, skiV: { pliego: 1, brusca: 1 },
   skiV2: { recolectora: 1, brusca: 1 }, pliM: { ski: 1, brusca: 1 }, campana: { pliego: 1, brusca: 1 }, pelOf: { ski: 1, pliego: 1 }, contraS: { pliego: 1, brusca: 1, pelusas: 1, recolectora: 1 }, sigue: { pliego: 1, brusca: 1 } };
 /* dónde va el bocadillo de quien habla sin salir (fracción de H: > .5, arriba) */
-const HLG_POS_SK = { general: .3, larga: .3, oficina: .8, timbre: .8, cartel: .2, calendario: .78, pelusa: .8, pelOf: .8, asoma: .8 };
+const HLG_POS_SK = { general: .3, larga: .3, oficina: .8, timbre: .8, cartel: .2, calendario: .78, pelusa: .8, pelOf: .8, asoma: .8, contraS: .3 };
 function hlgPosSK(n) { const f = HLG_POS_SK[n] ?? .8; for (const k of ['ski', 'grimr', 'pliego', 'recolectora']) POS[k] = H * f; }
 
 function sceneHuelgaSK(t) { t = Math.max(t, SKHUE.A); T_TP = t; SHX = 0; SHY = 0; const Hh = SKHUE, T = HLG_T_SK, P = hlgPlanoSK(t, hlgPlanosHueSK()), n = P.n;
@@ -278,13 +288,14 @@ const HLG_C_MOS_SK = {
   skiP: venEncSK(935, 108, 1350, 966, 96, 1590, 5.0, 160, 30),
   calendario: venEncSK(1000, 166, 1560, 1107, 167, 1909, 5.2, 0, 70),
   dos: venEncSK(1000, 100, 1050, 1010, 118, 1650, 2.4, 0, -10),
-  contraS: venEncSK(-990, 140, -330, -1000, 128, -90, 5.6, 0, 10),
+  contraS: venEncSK(-985, 138, -260, -966, 124, -30, 5.4, 20, -50),
+  recC: venEncSK(1035, 150, 1500, 1026, 146, 1750, 6.6, 0, -40),
   recV: venEncSK(1040, 150, 1430, 1009, 146, 1740, 4.8, 70, 10),
   maskV: venEncSK(945, 106, 1460, 966, 100, 1590, 8.6, -170, -10),
-  skiV: venEncSK(940, 104, 1320, 966, 92, 1590, 4.4, -150, 30),
+  skiV: venEncSK(940, 104, 1320, 966, 98, 1590, 4.8, -150, 0),
   skiV2: venEncSK(1000, 104, 1320, 966, 92, 1590, 4.4, 150, 30),
   rueda: venEncSK(1030, 60, 1330, 1000, 70, 1600, 4.2, -30, 0),
-  sigue: venEncSK(600, 70, -950, 900, 60, 1400, .62, 140, 40),
+  sigue: venEncSK(700, 78, -420, 960, 70, 1500, .95, 110, 10),
   pelOf: venEncSK(1100, 30, 1360, 1120, 25, 1555, 4.6, -40, 20),
   pliM: venEncSK(895, 42, 1340, 912, 28, 1530, 5.6, -150, 30),
   final: venEncSK(800, 140, 600, 980, 90, 1500, 1.9, 120, 20) };
@@ -293,8 +304,8 @@ function hlgPlanosMosSK() { const M = SKMOS, T = HLG_T_SK; return HLG_K_MOS_SK |
   [M.A, 'campana', 1.02], [M.nada1, 'oficina', 1.01], [M.timbre2 - .2, 'timbre', 1.0], [M.nada2, 'oficina', 1.01], [M.cartel - .07, 'cartel', 1.03],
   [M.puerta - .07, 'puerta', 1.0], [M.jueves - .12, 'recP', 1.03], [M.esjueves - .1, 'skiP', 1.02], [M.siempre - .1, 'calendario', 1.02], [M.mostrador - .1, 'puerta', 1.0],
   [T.dos, 'dos', 1.02], [M.vengo - .1, 'contraS', 1.02], [M.nombre - .12, 'recV', 1.02], [M.mio - .12, 'maskV', 1.02], [M.titular - .12, 'recV', 1.03],
-  [M.quetitular - .12, 'skiV', 1.02], [M.usted - .12, 'recV', 1.03], [M.rollo - .1, 'dos', 1.02], [M.corriente - .1, 'recV', 1.05], [M.deque - .12, 'skiV', 1.02],
-  [M.almacenaje - .12, 'recV', 1.02], [M.suelta - .3, 'rueda', 1.0], [M.cae + 1.0, 'sigue', 1.0], [M.factura - .12, 'recV', 1.02], [M.cobrando - .12, 'skiV', 1.03],
+  [M.quetitular - .12, 'skiV', 1.02], [M.usted - .12, 'recC', 1.05], [M.rollo - .1, 'dos', 1.02], [M.corriente - .1, 'recV', 1.05], [M.deque - .12, 'skiV', 1.02],
+  [M.almacenaje - .12, 'recC', 1.04], [M.suelta - .3, 'rueda', 1.0], [M.cae + 1.0, 'sigue', 1.0], [M.factura - .12, 'recC', 1.03], [M.cobrando - .12, 'skiV', 1.03],
   [M.polvo - .12, 'recV', 1.04], [M.ofendidas - .25, 'pelOf', 1.02], [M.nopago - .12, 'dos', 1.02], [M.coteja - .12, 'pliM', 1.03], [M.quees - .12, 'skiV2', 1.02],
   [M.linea - .12, 'pliM', 1.03], [M.vamos - .2, 'final', 1.0]]); }
 

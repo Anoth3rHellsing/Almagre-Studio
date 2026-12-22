@@ -276,16 +276,16 @@ SCENES = [
  # depie: SKI se pone de pie · brusca: Brusca se despide de las pelusas: se lleva una, sin querer, pegada al lomo
  # contratos: Pliego guarda los dos contratos, uno encima del otro · quieto: SKI se queda quieto: es la primera vez que se lo preguntan
  # desenvaina: desenvaina a Ganga · nota: suena su nota · brilla: el suelo empieza a brillar · seanota: la primera vez que esa frase es a favor de SKI
- # abre: el suelo se abre · cae: caen (el tema entero, con todo)
+ # abre: el suelo se abre alrededor de los tres · salta: SKI salta (por primera vez, porque quiere); Brusca y Pliego, detrás · cae: caen (el tema entero, con todo)
  ('SKSAL', 0.2, [P(1.4, 'depie'), P(2.4, 'brusca'), P(1.8, 'contratos'),
    G('¿Listo?', k='listo', hold=.9), P(2.2, 'quieto'),
    S('¿Qué hay?', 'normal', {}, k='quehay'),
    G('Peligro.', k='peligro'),
    S('¿Cuál?', 'normal', {}, k='cual'),
    G('Todos.', k='todos'),
-   S('Como en casa.', 'normal', RIS, k='comoencasa', hold=.7), P(1.2, 'desenvaina'), P(1.6, 'nota'), P(1.8, 'brilla'),
+   S('Como en casa.', 'normal', RIS, k='comoencasa', hold=.7), P(1.3, 'desenvaina'), P(2.6, 'nota'), P(2.2, 'brilla'),
    S('Y algún día, a casa de verdad. Que Brann me guarda el sitio.', 'normal', {}, k='deverdad'),
-   G('Se anota.', k='seanota', hold=1.2), P(1.0, 'abre'), P(2.4, 'cae')]),
+   G('Se anota.', k='seanota', hold=1.4), P(3.0, 'abre'), P(1.5, 'salta'), P(6.4, 'cae')]),
  # ============================== TARJETA FINAL ==============================
  # piedra: la losa: ÉTER: 19 % · temporada: debajo, más pequeño: FIN DE LA PRIMERA TEMPORADA · creditos
  ('SKFIN', 0.4, [P(.6, 'piedra'), G('Éter: diecinueve por ciento.', k='eter19', hold=.8), G('Se anota.', k='seanota', hold=1.2), P(2.6, 'temporada'), P(3.0, 'creditos'), P(4.6)]),
@@ -294,7 +294,7 @@ SCENES = [
  # deja: lo deja de cara a los frascos · seva: se va · sabana: la sábana resbala un poco por una esquina
  # reflejo: en el trozo de espejo que queda al aire se reflejan los once frascos, en fila; colocados por orden, de arriba abajo, casi tienen forma de alguien
  # acorde: el acorde grave de Grímr: por primera vez tiene dos notas · negro: corte a negro
- ('SKESP', 0.0, [P(2.4, 'pasillo'), P(4.0, 'empuja'), P(1.8, 'deja'), P(2.4, 'seva'), P(2.2, 'sabana'), P(1.6, 'reflejo'), P(3.2, 'acorde'), P(2.0, 'negro')]),
+ ('SKESP', 0.0, [P(2.4, 'pasillo'), P(4.0, 'empuja'), P(1.8, 'deja'), P(2.4, 'seva'), P(2.2, 'sabana'), P(2.0, 'reflejo'), P(5.6, 'acorde'), P(2.0, 'negro')]),
 ]
 PROHIBIDO = '«»"“”‘’…'
 def main():

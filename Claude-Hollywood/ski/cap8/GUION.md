@@ -336,7 +336,7 @@ Se sienta en la balda, delante de ellos, con las piernas colgando: una de cada c
 
 Lejos, en algún pasillo, un clac. Solo uno. SKI sonríe por debajo de la máscara.
 
-### 9 · El siguiente salto (11:35–12:05)
+### 9 · El siguiente salto (11:24–12:05)
 SKI se pone de pie. Brusca se despide de las pelusas: se lleva una, sin querer, pegada al lomo. Pliego guarda los dos contratos, uno encima del otro.
 
 - Grímr: «¿Listo?»
@@ -348,21 +348,27 @@ SKI se queda quieto. Es la primera vez que se lo preguntan.
 - Grímr: «Todos.»
 - SKI: «Como en casa.»
 
-Desenvaina a Ganga. Suena su nota. El suelo empieza a brillar.
+Desenvaina a Ganga y la levanta por encima de la cabeza. Suena su nota y la hoja destella. El suelo empieza a brillar en verde y le levanta la capa.
 - SKI: «Y algún día, a casa de verdad. Que Brann me guarda el sitio.»
 - Grímr: «Se anota.»
 
-Es la primera vez que esa frase es a favor de SKI. Caen.
+Es la primera vez que esa frase es a favor de SKI. Con ella, las runas de la máscara se encienden y la luz del suelo pasa de verde a oro.
 
-### Tarjeta final (12:05–12:20)
+El suelo se cae a trozos alrededor de los tres. Nadie los empuja. SKI mira abajo, sonríe, se agacha y **salta**: por primera vez, porque quiere. Brusca y Pliego van detrás. Los nueve los miran marcharse, con la luz de oro en la cara. Caen los tres, con el tema entero, y con la pelusa agarrada al lomo de Brusca.
+
+### Tarjeta final (12:05–12:23)
 Piedra tallada: **ÉTER: 19 %** · **Se anota.**
 
 Debajo, más pequeño: **FIN DE LA PRIMERA TEMPORADA**.
 
-### Después de la tarjeta (12:20–12:35)
+### Después de la tarjeta (12:23–12:46)
 El pasillo de los frascos, vacío y en silencio. La Recolectora empuja hasta el fondo algo alto y estrecho, tapado con una sábana. Lo deja de cara a los frascos. Se va.
 
-La sábana resbala un poco por una esquina. En el trozo de espejo que queda al aire se reflejan los once frascos, en fila. Colocados por orden, de arriba abajo, casi tienen forma de alguien.
+La sábana resbala un poco por una esquina. En el trozo de espejo que queda al aire se encienden unas luces sueltas: frascos.
+
+La sábana cae del todo. Los once frascos, cada uno en su sitio, son un cuerpo entero: la oreja, los hombros, los brazos, las piernas, el pie. Entre ellos se dibuja la sombra de un hombre. Delante del espejo no hay nadie.
+
+El cristal se empaña por dentro, a la altura de la boca. Una vez. Otra.
 
 Negro.
 
