@@ -88,8 +88,8 @@ function pagTpdSkiSK(t) { const S = SKTPD, Q = PAG_T_SK, [x, z] = Q.ski, [l0, l1
   if (t < S.discurso) return { ...s, anim: 'desenvaina', t0: Q.desenvaina };
   if (t < S.discursoE + .1) return { ...s, anim: 'discurso', t0: S.discurso };
   if (t < Q.recibe) return { ...s, anim: 'desenvaina', t0: Q.desenvaina };
-  const [p0, p1] = Q.pesa; if (t >= p0 && t < p1) return { ...s, anim: 'pesa', t0: p0, bolsas: 0 };
-  if (t < S.ojos) return { ...s, anim: 'bolsaMano', t0: Q.recibe, bolsas: 0 };
+  const [p0, p1] = Q.pesa; if (t >= p0 && t < p1) return { ...s, anim: 'pesa', t0: p0, bolsas: 1 };
+  if (t < S.ojos) return { ...s, anim: 'bolsaMano', t0: Q.recibe, bolsas: 1 };   /* desde SKTPD.ojos va colgada del cinto (bolsasSK), también en manos del ogro */
   /* el ogro: lo levanta (SKI pataleando, colgado de su anclaje) y lo vuelve a dejar */
   if (t >= l0 && t < l3) return { ...s, anim: 'levantado', t0: l0, lev: true, expr: 'alarma' };
   if (t >= S.migente && t < S.migenteE + .2) return { ...s, anim: 'reposo', dir: -1 };   /* mira a los suyos */
@@ -191,10 +191,10 @@ const PAG_TPD_CAM_SK = {
   huelen: [-180, 200, 2.3, -130, 60, -330, -50],            /* los dos contables, desde abajo */
   pli: [-190, 190, 2.4, -60, 300, -300, -40],                  /* Pliego, a ras de suelo */
   /* vista 'pared' (coordenadas de la vista) */
-  ojos: [-40, -212, .95, -120, 70, -920, -130],              /* detrás de ellos, la boca del campamento */
-  salen: [-430, 520, 1.45, -50, 90, -260, -90],              /* salen los tres a la luz */
-  encima: [340, -190, 1.35, -110, 70, -760, -150],           /* se le echan encima */
-  ogro: [330, -195, 1.5, -160, 60, -640, -100],              /* el ogro lo levanta */
+  ojos: [-560, 600, 1.5, -40, 30, -260, -90],              /* detrás de ellos, la boca del campamento */
+  salen: [-400, 520, 2.3, -50, 30, -40, -80],              /* salen los tres a la luz */
+  encima: [340, -190, 1.8, -95, 20, -600, -130],           /* se le echan encima */
+  ogro: [330, -195, 1.75, -165, 20, -560, -110],              /* el ogro lo levanta */
   abrazo: [330, -206, 4.0, -42, 70, -470, -40],              /* Pim se abraza a la pierna */
   pimDos: [318, -204, 2.5, -78, 60, -560, -64],              /* SKI y Pim */
   pimC: [326, -206, 3.2, -60, 150, -480, -30],               /* Pim agarrado a la pierna, desde abajo (SKI entero) */
@@ -206,15 +206,34 @@ const PAG_TPD_CAM_SK = {
 /* los planos de SKTPD: [t0, nombre, empuje] (el empuje solo en la vista 'pared') */
 let PAG_TPD_K_SK = null;
 function pagTpdPlanosSK() { const S = SKTPD; return PAG_TPD_K_SK || (PAG_TPD_K_SK = [[S.A, 'silueta'], [S.desenvaina - .05, 'des'], [S.gira, 'gira'], [S.discurso - .1, 'dos'],
-  [S.discurso + 3.8, 'skiC'], [S.cuaderno - .05, 'brannM'], [S.saca - .3, 'dos2'], [S.pesa - .05, 'bolsa'], [S.estropeado - .1, 'skiC'], [S.largo - .1, 'brannC'],
-  [S.partes - .1, 'skiC'], [S.partida - .1, 'brannC'], [S.ojos, 'ojos'], [S.esski - .4, 'salen'], [S.encima, 'encima', 1.03], [S.ogro - .25, 'ogro'], [S.abrazo + .1, 'abrazo', 1.03],
-  [S.pim - .1, 'pimDos', 1.02], [S.volvi - .1, 'pimC', 1.03], [S.setas - .1, 'skiP', 1.03], [S.bebido - .1, 'pimC', 1.05], [S.huelen, 'huelen'], [S.doble - .1, 'pli'],
+  [S.discurso + 3.8, 'skiC'], [S.cuaderno - .05, 'brannM'], [S.saca - .3, 'dos2'], [S.pesa - .05, 'dBolsa'], [S.pesa + 1.35, 'bolsa'], [S.estropeado - .1, 'skiC'], [S.largo - .1, 'dBrann'],
+  [S.partes - .1, 'skiC'], [S.disculpa - .1, 'dDisculpa'], [S.partida - .1, 'brannC'], [S.partida + 1.5, 'dPartida'], [S.ojos, 'ojos'], [S.esski - .4, 'salen'], [S.encima, 'encima', 1.03], [S.ogro - .25, 'ogro'], [S.abrazo + .1, 'abrazo', 1.03],
+  [S.pim - .1, 'pimDos', 1.02], [S.volvi - .1, 'dVolvi', 1.04], [S.setas - .1, 'dSetas', 1.03], [S.bebido - .1, 'dBebido'], [S.bebido + 1.1, 'pimC'], [S.huelen, 'huelen'], [S.doble - .1, 'pli'],
   [S.triple - .1, 'huelen'], [S.maestro - .1, 'pli'], [S.peligro - .1, 'mask'], [S.migente - .1, 'gente', 1.03], [S.poreso - .1, 'skiP', 1.04], [S.tarros, 'tarros'],
-  [S.babosa - .1, 'skiC'], [S.transporte - .1, 'brannC'], [S.vuelta - .1, 'mask'], [S.hvitmark - .1, 'brannC'], [S.callado - .1, 'callado', 1.12]]); }
+  [S.babosa - .1, 'skiC'], [S.transporte - .1, 'dBrann'], [S.transporte + 2.3, 'brannC'], [S.vuelta - .1, 'mask'], [S.hvitmark - .1, 'dBrann', 1.1], [S.callado - .1, 'callado', 1.12]]); }
+/* los primeros planos de las dos escenas (57_detalle2.js) */
+function pagDetSK(n, t, P) { const S = SKTPD, E = SKENC, z = lerp(1, P.k, sm(P.u)), hb = pagLineaSK('brann', t, 0) ? 1 : 0, hp = pagLineaSK('pim', t, 0) ? 1 : 0, B = o => ['brannCara', { fondo: 'puerta', puesto: true, habla: hb, zoom: z, ...o }], K = (ojos, o) => ['skiCara', { fondo: 'puerta', ojos, zoom: z, ...o }];
+  switch (n) {
+    case 'dBolsa': { const u = (t - S.pesa) / .62, q = u - Math.floor(u); return ['bolsa', { bote: u < 0 ? 0 : Math.sin(Math.PI * Math.min(1, q / .8)), aplasta: u > .8 && (q > .8 || q < .1) ? .8 : 0, zoom: 1.04 }]; }
+    case 'dDisculpa': return K('triste', { mira: [t < S.disculpa + .4 ? 0 : 3, 0], zoom: 1.05 });
+    case 'dPartida': return B({ ojos: t < S.partidaE - .1 ? 'abajo' : 'mira', baja: .5 });
+    case 'dVolvi': return ['pimPierna', { habla: hp, ojos: t > S.volvi + 1.1 ? 'platos' : undefined, mira: [2, -3], zoom: z }];
+    case 'dSetas': return K('sarcasmo', { mira: [t < S.setas + .8 ? 0 : -4, t < S.setas + .8 ? 0 : 1] });
+    case 'dBebido': return ['pimPierna', { habla: hp, ojos: 'platos', mira: [2, -3], zoom: 1.08 }];
+    case 'dMira': return K('neutro', { mira: [t < E.fragua + 2.0 ? 4 : t < E.fragua + 2.5 ? 0 : -4, 1] });
+    case 'dMalas': return B({ ojos: 'mira', baja: .3 });
+    case 'dLoma': return K(t < E.loma + 3.9 ? 'neutro' : 'alarma', { mira: [t < E.loma + 3.2 ? 3 : t < E.loma + 3.9 ? 0 : 3, 0], zoom: lerp(1, 1.14, sm(P.u)) });
+    case 'dErayo': return K('triste', { zoom: 1.16 });
+    case 'dLibre': return B({ ojos: t < E.libre + .7 ? 'abajo' : 'mira', baja: 1 - pagTSK(t, E.libre + .5, E.libre + .9) });
+    case 'dAviso': return K(t < E.metodo + 4.6 ? 'neutro' : 'sarcasmo', { mira: [3, 0] });
+    /* Brann de frente: cada vez desde un sitio (de cerca en «¿Era largo?», a un lado con sus noticias, y cada vez más cerca en «A Hvítmark») */
+    default: return t < S.transporte - .2 ? B({ ojos: 'mira', zoom: 1.12 }) : t < S.vuelta ? B({ x: 98, mira: [-2, 0] }) : t < E.A ? B({ zoom: lerp(1.06, 1.24, sm(P.u)), sy: 3 }) : B({ x: 64, mira: [2, 0] }); } }
+function pagDetPintaSK(n, t, P) { const [k, q] = pagDetSK(n, t, P); dt7SK(k, t, q); POS.ski = POS.brann = POS.pim = POS.grimr = H * .3; }
 const PAG_PARED_SK = ['ojos', 'salen', 'encima', 'ogro', 'abrazo', 'pimDos', 'pimC', 'gente', 'skiP', 'tarros', 'callado'];
 function scenePagasSK(t) { t = Math.max(t, SKTPD.A); T_TP = t; SHX = 0; SHY = 0; const S = SKTPD, Q = PAG_T_SK, P = pagPlanoSK(t, pagTpdPlanosSK()), n = P.n, v = PAG_PARED_SK.includes(n) ? 'pared' : 'abismo';
   const [i0, i1] = Q.inserto, [e0, e1] = Q.etiqueta;
   if (t >= e0 + .3 && t < e1 - .2 && typeof ciaInsertoSK === 'function') { pagInsertoSK(t, 'etiqueta', e0, e1, { y: .5, esc: .95 }); return; }
+  if (/^d[A-Z]/.test(n)) { pagDetPintaSK(n, t, P); return; }
   camSet(pagCamSK(t, P, PAG_TPD_CAM_SK));
   const ver = { silueta: { pim: false }, des: { pliego: false, brusca: false }, gira: { ski: false, pliego: false, brusca: false }, skiC: { brann: false, pliego: false, brusca: false },
     brannM: { pliego: false, brusca: false }, dos2: { brusca: false, pliego: false }, bolsa: { brann: false, pliego: false, brusca: false }, brannC: { ski: false, pliego: false, brusca: false, pim: false, trasgos: false, ogro: false },
@@ -268,28 +287,29 @@ function pagEncElencoSK(put_, t, D, v, ver = {}, o = {}) { const E = SKENC, Q = 
   if (sv('brusca')) pagMonSK(put_, t, 'brusca', { x: Q.brusca[0], z: Q.brusca[1], dir: 1, anim: 'masticar' }, D, v);
   return RS; }
 const PAG_ENC_CAM_SK = {
-  borde: [-110, 370, .75, -60, 230, -900, -900],             /* desde detrás y en alto: la Compañía al borde, la Fragua delante (fijo) */
+  borde: [-110, 370, 1.05, -60, 150, -700, -700],             /* desde detrás y en alto: la Compañía al borde, la Fragua delante (fijo) */
   general: FRA_ENC_SK.honda.general, compuerta: FRA_ENC_SK.honda.compuerta, pasarela: FRA_ENC_SK.honda.pasarela, ciudad: FRA_ENC_SK.honda.ciudad,
-  brannG: [-260, 330, 1.0, -120, 110, -720, -150],          /* Brann al borde y la Compañía: la Fragua detrás de él */
-  brannE: [70, 415, 1.7, -190, -10, -230, -90],              /* Brann de cerca, desde abajo, con el abismo detrás */
+  brannG: [-150, 340, 1.5, -120, 30, -440, -140],          /* Brann al borde y la Compañía: la Fragua detrás de él */
+  brannE: [70, 415, 2.3, -190, -10, -100, -110],              /* Brann de cerca, desde abajo, con el abismo detrás */
   skiE: [-226, 330, 3.9, -98, 10, -110, -108],
-  dosE: [-90, 372, 1.6, -150, 40, -470, -120],               /* SKI y Brann */
+  dosE: [-90, 372, 2.0, -140, 10, -320, -120],               /* SKI y Brann */
   pliE: [-156, 304, 6.0, -40, 150, -20, -40],
   pimE: [-336, 352, 5.0, -50, 40, 50, -50],
   firmaE: [-196, 318, 3.0, -72, 50, -190, -84],
   maskE: [-232, 330, 6.4, -118, 20, 30, -118],
   /* vista 'pared' */
-  gente: [260, -320, .95, -130, 90, -1150, -160],            /* «Custodiar la rueda…»: Brann en primer término, la Compañía de cara */
+  gente: [220, -320, 1.5, -125, 20, -780, -150], senala: [-60, -400, 1.5, -130, 20, -800, -150],            /* «Custodiar la rueda…»: Brann en primer término, la Compañía de cara */
   tarros: [-1520, 580, 1.15, -88, 70, -260, -110],           /* lo que mira SKI */
 };
 let PAG_ENC_K_SK = null;
-function pagEncPlanosSK() { const E = SKENC; return PAG_ENC_K_SK || (PAG_ENC_K_SK = [[E.A, 'borde'], [E.fragua, 'general'], [E.compuerta, 'compuerta'], [E.rueda, 'pasarela'], [E.buenas - .25, 'brannG'],
-  [E.metodo - .1, 'brannE'], [E.nosevan - .1, 'skiE'], [E.malas - .1, 'brannE'], [E.esouna - .1, 'skiE'], [E.contabilidad - .05, 'brannE'], [E.cierra + 1.0, 'dosE'],
-  [E.erayo - .1, 'skiE'], [E.libre - .1, 'brannE'], [E.custodiar - .1, 'gente', 1.04], [E.lengua, 'pliE'], [E.mira, 'tarros', 1.04], [E.pim, 'pimE'], [E.contrato - .1, 'firmaE'],
+function pagEncPlanosSK() { const E = SKENC; return PAG_ENC_K_SK || (PAG_ENC_K_SK = [[E.A, 'borde'], [E.fragua, 'general'], [E.fragua + 1.6, 'dMira'], [E.compuerta, 'compuerta'], [E.rueda, 'pasarela'], [E.buenas - .25, 'brannG'], [E.buenas + 2.6, 'dBrann'],
+  [E.metodo - .1, 'brannE'], [E.metodo + 3.2, 'dAviso', 1.06], [E.nosevan - .1, 'skiE'], [E.malas - .1, 'brannE'], [E.esouna - .1, 'skiE'], [E.contabilidad - .05, 'dMalas'], [E.cierra - .1, 'brannE'], [E.cierra + 1.3, 'dosE'], [E.loma + 2.4, 'dLoma'],
+  [E.erayo - .1, 'dErayo'], [E.libre - .1, 'dLibre'], [E.custodiar - .1, 'gente', 1.04], [PAG_E_SK.senala - .1, 'senala', 1.04], [E.lengua, 'pliE'], [E.mira, 'tarros', 1.04], [E.pim, 'pimE'], [E.contrato - .1, 'firmaE'],
   [E.martillos, 'ciudad'], [E.cumplo - .1, 'maskE'], [E.firma, 'firmaE']]); }
-const PAG_ENC_PARED_SK = ['gente', 'tarros'], PAG_ENC_HONDA_SK = ['general', 'compuerta', 'pasarela', 'ciudad'];
+const PAG_ENC_PARED_SK = ['gente', 'senala', 'tarros'], PAG_ENC_HONDA_SK = ['general', 'compuerta', 'pasarela', 'ciudad'];
 function sceneEncargoSK(t) { T_TP = t; SHX = 0; SHY = 0; const E = SKENC, Q = PAG_E_SK, P = pagPlanoSK(t, pagEncPlanosSK()), n = P.n, v = PAG_ENC_PARED_SK.includes(n) ? 'pared' : 'abismo', [c0, c1] = Q.copias;
   if (t >= c0 + .3 && typeof ciaInsertoSK === 'function') { const u = t - c0, cual = u < 1.0 ? 1 : u < 1.8 ? 2 : 3; pagInsertoSK(t, 'copias', c0, c1, { cual, y: .52, esc: .82, rot: -.02 }); return; }
+  if (/^d[A-Z]/.test(n)) { pagDetPintaSK(n, t, P); return; }
   camSet(pagCamSK(t, P, PAG_ENC_CAM_SK));
   if (PAG_ENC_HONDA_SK.includes(n)) { fraHondaSK(put, t, { alba: 0, lava: lavaSK(t), items: () => { } }); return; }
   const ver = { borde: { trasgos: false, ogro: false, brusca: false }, dosE: { ogro: false }, brannE: { ski: false, pim: false, pliego: false, brusca: false, trasgos: false, ogro: false }, skiE: { brann: false, trasgos: false, ogro: false, brusca: false },
@@ -306,7 +326,7 @@ function sceneEncargoSK(t) { T_TP = t; SHX = 0; SHY = 0; const E = SKENC, Q = PA
    LOS INSTANTES PARA LA MÚSICA Y EL SONIDO: { SKTPD: {…}, SKENC: {…} }, en segundos de película; solo lo que la imagen fija de verdad.
    SKTPD  desenvaina (Ganga sale de la vaina; desenvaina 10 × .09) · gira (Brann empieza a girarse) · anda [desde, hasta] (sus pasos, 70 cm/s, cascos
           en la piedra) · cuaderno (se abre: abre +0,28) · paginas (una hoja cada vuelta de paginas) · linea · inserto [entra, sale] (la página)
-          · saca (aparece la bolsa) · bolsa (las monedas en la mano de SKI: da +0,6) · pesa (las dos sacudidas de la bolsa) · ojos / muchos · salen
+          · saca (aparece la bolsa) · bolsa (las monedas en la mano de SKI: da +0,6) · pesa (la bolsa cae en la mano, dos veces: dBolsa) · ojos / muchos · salen
           (los tres trasgos a la luz) · encima · ogro [lo levanta, arriba, lo baja, en el suelo] · abrazo (Pim se agarra) · huele (los dos contables)
           · copias (Brann enseña las tres: copias 3 × 1 s) · tarros [empieza, acaba] (el travelling) · etiqueta [entra, sale] (el inserto) · callado
    SKENC  fragua · compuerta · rueda (los cortes a la Fragua desde arriba) · cierra (el golpe del cuaderno: cierra +1,14) · senala (Brann señala los
@@ -316,7 +336,7 @@ function sceneEncargoSK(t) { T_TP = t; SHX = 0; SHY = 0; const E = SKENC, Q = PA
 function pagTiemposSK() { const S = SKTPD, E = SKENC, Q = PAG_T_SK, R = PAG_E_SK, r = v => +(+v).toFixed(2), [l0, l1, l2, l3] = Q.levanta, [p0] = Q.pags, [c0] = R.copias;
   return {
     SKTPD: { desenvaina: r(Q.desenvaina + .3), gira: r(Q.gira), anda: Q.anda.map(r), cuaderno: r(Q.abre + .28), paginas: [r(p0 + .26), r(p0 + .78)], linea: r(S.linea + .3), inserto: Q.inserto.map(r),
-      saca: r(Q.saca + .3), bolsa: r(Q.recibe), pesa: [r(Q.pesa[0] + .3), r(Q.pesa[0] + 1.26)], ojos: r(S.ojos), muchos: r(S.muchos), salen: Q.salen.map(r), encima: r(S.encima + .1),
+      saca: r(Q.saca + .3), bolsa: r(Q.recibe), pesa: [r(Q.pesa[0] + .5), r(Q.pesa[0] + 1.12)], ojos: r(S.ojos), muchos: r(S.muchos), salen: Q.salen.map(r), encima: r(S.encima + .1),
       ogro: [r(l0), r(l1), r(l2), r(l3)], abrazo: r(Q.abraza[0]), huele: r(Q.huele[0]), copias: [r(S.triple + .1), r(S.triple + 1.1), r(S.triple + 2.1)],
       tarros: [r(S.tarros), r(S.etiqueta)], etiqueta: r(S.etiqueta + .15), callado: r(S.callado) },
     SKENC: { fragua: r(E.fragua), compuerta: r(E.compuerta), rueda: r(E.rueda), cierra: r(E.cierra + 1.14), senala: r(R.senala), lengua: r(E.lengua), martillos: r(E.martillos),

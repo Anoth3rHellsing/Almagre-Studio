@@ -389,13 +389,13 @@ function fraAlbaVeloSK(cie, k = 1) {
    LA LUZ PARA LOS PERSONAJES: el fuego desde abajo (cálido, de frente o por detrás según el plano) y, con el alba, el azul frío desde arriba
    ===================================================================== */
 function fraOpcSK(L, cie, contra, ex) {
-  const k = clamp(L.k), az = cie ? cie.azul : 0, rim = { col: [255, 150, 70], a: clamp(.3 + .45 * k) };
-  const borde = contra ? [{ ...rim, lado: 'izq' }, { ...rim, lado: 'der' }, { col: [255, 190, 120], a: .25 + .3 * k, lado: 'arriba' }] : [{ ...rim, a: rim.a * .7, lado: L.lado || 'der' }];
-  if (az > .05) borde.push({ col: [170, 200, 255], a: .35 * az, lado: 'arriba' });
-  const luz = contra ? [lerp(.28, .5, k) + .2 * az, { col: FRA_FUEGO_SK, a: .1 + .14 * k, modo: 'screen' }] : [lerp(.62, .95, k) + .05 * az, { col: FRA_FUEGO_SK, a: .1 + .22 * k, modo: 'screen' }];
+  /* segunda vuelta: SKI es negro, morado y blanco. El fuego recorta la silueta por UN lado, el frío de la boca por arriba, y casi nada de baño */
+  const k = clamp(L.k), az = cie ? cie.azul : 0, lado = L.lado || 'der', otro = lado === 'der' ? 'izq' : 'der';
+  const borde = [{ col: [255, 160, 78], a: clamp(.62 + .34 * k), lado }, { col: [255, 120, 60], a: contra ? .34 + .2 * k : .16, lado: otro }, { col: [156, 186, 246], a: .42 + .3 * az, lado: 'arriba' }];
+  const luz = [(contra ? lerp(.84, .92, k) : lerp(.9, 1, k)) + .04 * az, { col: FRA_FUEGO_SK, a: .03 + .05 * k, modo: 'screen' }];
   return { y: 0, luz, borde, sombraCol: '10,4,4', sombraA: contra ? .3 : .45, ...ex };
 }
-function fraFinSK(o, cie, def = {}) { return decCierreSK(o, { tono: [255, 206, 176], vig: .82, ...def, antesLuz: () => { if (def.antesLuz) def.antesLuz(); fraAlbaVeloSK(cie); } }); }
+function fraFinSK(o, cie, def = {}) { return decCierreSK(o, { tono: [255, 232, 214], vig: .74, ...def, antesLuz: () => { if (def.antesLuz) def.antesLuz(); fraAlbaVeloSK(cie); } }); }
 /* un rótulo de prueba (o.marcas) en un punto [x, alto, z] */
 function fraMarcaSK(p, s, c) { if (!p || p[2] - CAM.z < 20) return; const q = PJ(p[0], -(p[1] || 0), p[2]); ctx.fillStyle = c; ctx.fillRect(q[0] - 3, q[1] - 3, 6, 6); ctx.fillText(s, q[0], q[1] - 8); }
 
@@ -467,7 +467,7 @@ function fraCornisaSK(put_, t, o = {}) {
       tunel: vB ? [P.TUNEL.x, -C.z0 - 10] : [-P.TUNEL.x, C.z0 + 10], campo: vB ? [(P.CAMPO.x0 + P.CAMPO.x1) / 2, -C.z0 - 10] : [-(P.CAMPO.x0 + P.CAMPO.x1) / 2, C.z0 + 10] } };
   D.opcSK = (x, z, ex) => fraOpcSK(luz(x, -80, z), cie, !vB, ex);
   /* la luz del fuego: desde el borde (de cara en el contraplano), y un resplandor por la caída */
-  put_(CAM.z + 15, () => { const e = PJ(0, 0, vB ? -G.BORDE : G.BORDE); if (vB) LGT(0, 560, SW * .8, '255,120,50', .5); else LGT(e[0], e[1] - 40, SW * .55, '255,120,50', .35); });
+  put_(CAM.z + 15, () => { const e = PJ(0, 0, vB ? -G.BORDE : G.BORDE); if (vB) LGT(0, 560, SW * .8, '255,120,50', .2); else LGT(e[0], e[1] - 40, SW * .55, '255,120,50', .16); });
   return decConItemsSK(D, put_, t, o);
 }
 
@@ -484,7 +484,7 @@ function fraHondaSK(put_, t, o = {}) {
   const cie = fraCraterSK(put_, t, o);
   if (o.cornisa !== false && CAM.z < G.BORDE) { const Co = fraPintaCornisaSK(), Cc = G.CORNISA; put_(G.BORDE + 2, () => { const a = PJ(Cc.x0, -400, G.BORDE), b = PJ(Cc.x1, 30, G.BORDE); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .5; ctx.imageSmoothingEnabled = true; ctx.drawImage(fraTiraSK(FRA_FUEGO_SK, 0, .6), a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore(); });
     put_(G.BORDE, () => hplane(Co.suelo, Cc.x0, Cc.x1, Cc.z0, Cc.z1, 0)); }
-  put_(CAM.z + 15, () => { const p = PJ(0, G.FONDO, 6000); LGT(p[0], p[1], SW * .6, '255,110,40', .3); });
+  put_(CAM.z + 15, () => { const p = PJ(0, G.FONDO, 6000); LGT(p[0], p[1], SW * .6, '255,110,40', .16); });
   const luz = (x, y, z) => ({ k: z < G.BORDE + 10 ? clamp(.25 + .75 * Math.pow(clamp((z + 500) / 1000), 1.6)) : .7, col: FRA_FUEGO_SK });
   const D = { fin: fraFinSK(o, cie), luz, altoSK: (x, z) => z > G.BORDE ? -G.FONDO : 0, cie,
     compuerta: { x0: C.x0, x1: C.x1, z: C.z, y0: C.y0, y1: C.y1, cresta: [0, -C.y0, C.z] }, pasarela: { ...G.PASARELA }, rueda: G.RUEDA.slice(), tubo: G.TUBO.slice(), lago: G.LAGO,
@@ -546,7 +546,7 @@ function fraSueloSK(put_, t, o = {}) {
   fraCampanaSK(put_, t, o);
   /* chispas que suben del suelo */
   put_(2598, () => fraChispasCraterSK(t, 300, 2600, 0, 7, 50));
-  put_(CAM.z + 15, () => { const f = PJ(Pz.fragua.x, -90, Pz.fragua.z), k = clamp(o.fuego ?? 1); LGT(f[0], f[1], 700 * PS(Pz.fragua.z), '255,140,60', .55 * k * (.9 + .1 * Math.sin(t * 7))); });
+  put_(CAM.z + 15, () => { const f = PJ(Pz.fragua.x, -90, Pz.fragua.z), k = clamp(o.fuego ?? 1); LGT(f[0], f[1], 700 * PS(Pz.fragua.z), '255,140,60', .17 * k * (.9 + .1 * Math.sin(t * 7))); });
   /* la luz: la fragua más cercana del coro y la de Rescoldo */
   const luz = (x, y, z) => { let k = .3, lado = 'der'; const r = Q.FILAS.reduce((b, zr, i) => Math.abs(z - zr) < Math.abs(z - Q.FILAS[b]) ? i : b, 0), c0 = Math.round((x - (-3510 + (r % 2) * 90)) / Q.PASO);
     for (const c of [c0 - 1, c0, c0 + 1]) { const u = U_.M.get(r * 100 + c); if (!u) continue; const d = Math.hypot(x - u.x - Q.FORJA, (z - u.z) * 1.5), kk = .55 * Math.exp(-d * d / 40000); if (kk > k - .3) lado = x < u.x + Q.FORJA ? 'der' : 'izq'; k += kk; }

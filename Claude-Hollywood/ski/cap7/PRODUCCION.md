@@ -32,6 +32,11 @@ Las mismas reglas y la misma forma de trabajar que en el capítulo 5. **Léete p
 | 2 | **D12** | `src/58_cuentas.js` | `cue` | `sceneContabilidadSK` (SKCUE) y `sceneTarroSK` (SKTAR) |
 | 2 | **D13** | `src/59_caida.js` | `cai` | `sceneCaidaSK` (SKCAI) y `sceneFinSK` (SKFIN) |
 | 3 | integración | `src/97_integracion.js` | `ig7` | Lo que se arregla al juntar las piezas (las luces de los sprites en una sola copia) |
+| 4 | segunda vuelta | `src/54_pelea.js` | `pl7` | Las animaciones propias de la pelea (el salto, la carga con el mazo, el palo cortado, el ogro que carga y se atonta) y el parón de impacto `pl7TiempoSK` |
+| 4 | segunda vuelta | `src/55_detalle.js` | `dt7` | Los insertos en píxel (160 × 90) del rescate: `dt7SK(nombre, t, st)`, tabla `DT7_FN_SK` |
+| 4 | segunda vuelta | `src/57_detalle2.js` | `dt7` | Los primeros planos: SKI, Pim, Brann (con y sin casco), Rescoldo; el brazo, la uña en Ganga, la bolsa, la hoja que no se dobla |
+
+En las escenas, un plano cuyo nombre empieza por `d` y mayúscula (`dSki1`, `dUna`) es un inserto; lo que se ve en él lo decide `pagDetSK`, `guaRueDetSK`, `guaFraDetSK`, `rueDetalleSK` o la propia escena.
 
 **Todo lo de este capítulo va en `cap7/src/`.** Nadie edita `../src/` (lo están tocando otros capítulos): si necesitas un cambio allí, descríbelo exacto en tu informe y deja un respaldo. Busca cada nombre con grep antes de declararlo en `ski/src`, `ski/cap7/src`, `laboratorio/src`, `escenarios/src`, `personajes/src` y `marcas/src`.
 
@@ -113,8 +118,8 @@ Ruedan como en el capítulo 5, con las piezas de la primera tanda ya hechas (sus
 | SKTPD · Tres pagas y una disculpa | `scenePagasSK` | 16,8 | 111,4 |
 | SKENC · El encargo | `sceneEncargoSK` | 111,4 | 177,6 |
 | SKGUA · La guardia | `sceneGuardiaSK` | 177,6 | 361,1 |
-| SKRUE · Que nadie la toque | `sceneRuedaSK` | 361,1 | 499,5 |
-| SKCUE · Contabilidad | `sceneContabilidadSK` | 499,5 | 606,8 |
-| SKTAR · El tarro de vuelta | `sceneTarroSK` | 606,8 | 664,4 |
-| SKCAI · La caída | `sceneCaidaSK` | 664,4 | 713,5 |
-| SKFIN · Se anota | `sceneFinSK` | 713,5 | 731,8 |
+| SKRUE · Que nadie la toque | `sceneRuedaSK` | 361,1 | 501,4 |
+| SKCUE · Contabilidad | `sceneContabilidadSK` | 501,4 | 608,7 |
+| SKTAR · El tarro de vuelta | `sceneTarroSK` | 608,7 | 666,3 |
+| SKCAI · La caída | `sceneCaidaSK` | 666,3 | 715,4 |
+| SKFIN · Se anota | `sceneFinSK` | 715,4 | 733,7 |

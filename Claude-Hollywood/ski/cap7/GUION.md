@@ -1,6 +1,6 @@
 # Las desventuras de SKI · Capítulo 7 · «La Compañía Gris» (guion de la película rodada)
 
-Dura 12:12 (los tiempos de cada línea están en `dialogos.py`: `python3 dialogos.py` imprime la línea de tiempo). Mismo formato que los anteriores (ver `../BIBLIA.md`). Es el capítulo más serio de la temporada: hay menos chistes por minuto y casi todos son de contabilidad. Empieza con la cabecera de la serie («7 · La Compañía Gris»).
+Dura 12:14 (los tiempos de cada línea están en `dialogos.py`: `python3 dialogos.py` imprime la línea de tiempo). Mismo formato que los anteriores (ver `../BIBLIA.md`). Es el capítulo más serio de la temporada: hay menos chistes por minuto y casi todos son de contabilidad. Empieza con la cabecera de la serie («7 · La Compañía Gris»).
 
 **El mundo:** la Fragua Honda. El interior de un volcán, con una ciudad de yunques en el fondo del cráter. Encima de la ciudad, una compuerta de bronce del tamaño de una muralla aguanta un lago de lava. La boca del cráter, arriba del todo, hace de cielo: por su color se sabe la hora.
 
@@ -49,7 +49,8 @@ Brann abre el cuaderno. Pasa páginas. Encuentra la línea.
 Saca una bolsa y se la pone en la mano que no lleva espada.
 - Brann: «Tres pagas. Con intereses.»
 
-SKI, con la espada en alto y la bolsa en la otra mano. La pesa. Suena a moneda de verdad, de la de su mundo.
+SKI, con la espada en alto y la bolsa en la otra mano. La bolsa salta en la palma, de cerca, dos veces.
+SKI la pesa. Suena a moneda de verdad, de la de su mundo.
 - SKI: «...Me has estropeado el discurso.»
 - Brann: «¿Era largo?»
 - SKI: «Tenía tres partes.»
@@ -188,7 +189,7 @@ Rescoldo saca a Ganga del agua. Sigue siendo curva. Le da con la uña: suena una
 
 SKI sube a la rueda, con la cabra y con la espada. No dice nada en toda la subida. En el tubo, la lava va por la tercera marca. La boca del cráter ya no es negra: es azul.
 
-### 4 · Que nadie la toque (6:01–8:19)
+### 4 · Que nadie la toque (6:01–8:21)
 Un cuerno. La Compañía sube a la pasarela en fila, con Brann delante.
 - Brann: «Hora.»
 
@@ -217,12 +218,13 @@ Pero trae uno de cada mundo:
 - **Del desierto:** con la curva de Ganga le cala la olla al ogro hasta la barbilla.
 - **De Bajamar:** «¿Traéis la orden por escrito?» Tres trasgos se ponen en fila delante de Pliego. Pliego les da número.
 - **Del almacén:** empuja al primero de la fila. Caen los seis, uno detrás de otro: clac, clac, clac.
-- **De la Casa:** le dan un mazazo. Se va al suelo, y vuelve, como el Tentetieso.
+- **De la Casa:** le dan un mazazo por la espalda. Se va al suelo, y vuelve, como el Tentetieso.
+- **Y uno suyo:** otro trasgo viene a la carga con el mazo. SKI lo para con Ganga y le corta el mango. La cabeza del mazo sale volando. Los de detrás frenan.
 
 - Un trasgo: «¿Desde cuándo sabe pelear?»
 - Pim: «Ha estado fuera.»
 
-El ogro, a ciegas, lo agarra y aprieta. Ganga queda cruzada entre los dos. No se dobla. Suena la nota. El ogro la suelta: le zumban las manos.
+El ogro, a ciegas, lo agarra y aprieta. Ganga queda cruzada entre los dos: de cerca, los dedos del ogro contra la hoja. No se dobla. Suena la nota. El ogro la suelta: le zumban las manos.
 
 Brann no ha entrado. Hace cuentas. Levanta un dedo.
 - Brann: «Artillería.»
@@ -248,19 +250,19 @@ SKI levanta a Ganga. La mira. Mira a Brann.
 Pausa larga.
 - SKI: «Es que yo no sé hacer cuentas.»
 
-Suelta la espada y lo agarra con las dos manos. Brann pesa como una casa. SKI resbala hacia el borde. Para hacer fuerza tiene que apoyar la pierna en el marco de la compuerta, que está al rojo.
+Los dedos de Brann se van soltando del borde, uno a uno. SKI suelta la espada y lo agarra con las dos manos: dos manos negras en una muñeca de toro. Brann pesa como una casa. SKI está sentado en la piedra, tirando hacia atrás, y resbala hacia el hueco. Para hacer fuerza tiene que apoyar la bota en el marco de la compuerta, que está al rojo.
 
 Tssss. **Crac.**
 
 - Grímr: «Pierna derecha. Entera. Se anota.»
 
-El éter sube desde el pie hasta la cadera. Y la pierna nueva no siente el bronce: SKI la planta entera contra el marco, hace palanca y tira. Brann sube. Caen los dos de espaldas en la pasarela.
+El éter sube desde el pie hasta la cadera. Y la pierna nueva no siente el bronce: SKI la planta entera contra el marco, hace palanca y tira, de tirón en tirón. Brann sube: primero los cuernos, luego los hombros. Caen los dos de espaldas en la pasarela.
 
 Por la boca del cráter entra un rayo rosa. Abajo suena la campana de la fragua.
 - Rescoldo (lejos): «Alba.»
 - Pliego: «Rueda: intacta. Cumplido.»
 
-### 5 · Contabilidad (8:19–10:07)
+### 5 · Contabilidad (8:21–10:09)
 Brann, sentado, resoplando. Mira la pierna negra de SKI, que todavía humea. Mira la suya, entera. Abre el cuaderno.
 
 - Brann: «Malas noticias, Compañía. La compuerta no se ha abierto. Hay penalización.»
@@ -308,7 +310,7 @@ Ella pasa junto a SKI. Le mira la pierna. Saca el tarro y el lápiz.
 - SKI: «No estoy en venta.»
 - La Recolectora: «No hay prisa.»
 
-### 6 · El tarro de vuelta (10:07–11:04)
+### 6 · El tarro de vuelta (10:09–11:06)
 La Compañía se mete en los tarros, de cuatro en cuatro. El ogro no cabe: va en dos. Los Tiznes cargan escoria en la caravana, encantados. Chispa le enseña el martillo a un trasgo, y el trasgo se aparta.
 
 Pim sujeta una tapa abierta. La etiqueta del tarro dice **Hvítmark**.
@@ -338,7 +340,7 @@ La mano negra se le escurre. SKI cae. Brusca salta del tarro detrás de él, con
 Pim se queda con la tapa en la mano, mirando el agujero. Brann, a su lado, apunta.
 - Brann: «SKI. Plaza de vuelta: sin usar. Se le guarda.»
 
-### 7 · La caída (11:04–11:53)
+### 7 · La caída (11:06–11:55)
 Cae en silencio. No hay música. No hay chiste.
 
 - SKI: «Has sido tú.»
@@ -359,7 +361,7 @@ Aterrizan. Polvo. Estanterías. El almacén. Delante de ellos, la ventanilla, co
 
 Negro.
 
-### Tarjeta final (11:53–12:12)
+### Tarjeta final (11:55–12:14)
 Piedra tallada: **ÉTER: 17 %** · **Se anota.**
 - Grímr: «Éter: diecisiete por ciento.»
 - Grímr: «Se anota.»

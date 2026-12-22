@@ -307,7 +307,7 @@ function psrLagoPlanoSK(t, D, o) {
    pts: [[x, z]…] (o [x, alto, z] para un tramo torcido); o.f(p) transforma cada punto 3D (el tramo que cae) */
 function psrBarandaSK(put_, pts, o = {}) {
   const P = pts.map(p => p.length === 3 ? p : [p[0], 0, p[1]]), f = o.f || (q => q), zP = o.zPut;
-  for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 115)), zm = zP ?? (a[2] + b[2]) / 2 - 1;
+  for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; if (PSR_SK.sinBaranda && Math.min(a[2], b[2]) < 830) continue; const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 115)), zm = zP ?? (a[2] + b[2]) / 2 - 1;
     put_(zm, () => { const pt = (u, al) => f([lerp(a[0], b[0], u), lerp(a[1], b[1], u) - al, lerp(a[2], b[2], u)]), s = PS(f([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2])[2]), lw = Math.max(1 / U, 4.5 * s);
       const linea = (p, q, col, w) => { if (Math.min(p[2], q[2]) - CAM.z < 12) return; const A = PJ(p[0], p[1], p[2]), B = PJ(q[0], q[1], q[2]); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); };
       ctx.save(); ctx.lineCap = 'square';
@@ -471,9 +471,9 @@ function psrAscuasSK(put_, t, D, n = 70) {
 function psrRayoSK(t, D) {
   const k = D.rayo; if (k < .01) return; const RY = PSR_Q_SK.RAYO, A = RY.desde, B = RY.a, u = sm(k), Bx = [lerp(A[0], B[0], .25 + .75 * u), lerp(-A[1], B[1], .25 + .75 * u), lerp(A[2], B[2], .25 + .75 * u)];
   const pa = PJ(A[0], -A[1], A[2]), pb = PJ(...Bx), dx = pb[0] - pa[0], dy = pb[1] - pa[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, ra = RY.r0 * PS(A[2]), rb = RY.r1 * PS(Bx[2]);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(pa[0], pa[1], pb[0], pb[1]); g.addColorStop(0, `rgba(255,170,200,${.05 * k})`); g.addColorStop(.7, `rgba(255,180,206,${.2 * k})`); g.addColorStop(1, `rgba(255,200,214,${.32 * k})`);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(pa[0], pa[1], pb[0], pb[1]); g.addColorStop(0, `rgba(255,170,200,${.05 * k})`); g.addColorStop(.7, `rgba(255,180,206,${.2 * k})`); g.addColorStop(1, `rgba(255,200,214,${.2 * k * clamp((u - .8) / .2)})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(pa[0] + nx * ra, pa[1] + ny * ra); ctx.lineTo(pb[0] + nx * rb, pb[1] + ny * rb); ctx.lineTo(pb[0] - nx * rb, pb[1] - ny * rb); ctx.lineTo(pa[0] - nx * ra, pa[1] - ny * ra); ctx.closePath(); ctx.fill();
-  ctx.globalAlpha = .5 * k; ctx.beginPath(); ctx.moveTo(pa[0] + nx * ra * .4, pa[1] + ny * ra * .4); ctx.lineTo(pb[0] + nx * rb * .45, pb[1] + ny * rb * .45); ctx.lineTo(pb[0] - nx * rb * .45, pb[1] - ny * rb * .45); ctx.lineTo(pa[0] - nx * ra * .4, pa[1] - ny * ra * .4); ctx.closePath(); ctx.fillStyle = `rgba(255,190,210,${.18 * k})`; ctx.fill();
+  ctx.globalAlpha = .5 * k; ctx.beginPath(); ctx.moveTo(pa[0] + nx * ra * .4, pa[1] + ny * ra * .4); ctx.lineTo(pb[0] + nx * rb * .45, pb[1] + ny * rb * .45); ctx.lineTo(pb[0] - nx * rb * .45, pb[1] - ny * rb * .45); ctx.lineTo(pa[0] - nx * ra * .4, pa[1] - ny * ra * .4); ctx.closePath(); ctx.fillStyle = `rgba(255,190,210,${.12 * k * clamp((u - .7) / .3)})`; ctx.fill();
   ctx.globalAlpha = 1; if (u > .9) decCharcoSK(B[0], 0, B[2], 230, [255, 176, 200], .55 * k);
   /* el polvo en el rayo */
   for (let i = 0; i < 46; i++) { const v = (hsh(i, 101) + t * (.008 + hsh(i, 102) * .01)) % 1; if (v > .25 + .75 * u) continue; const w = (hsh(i, 103) - .5) * 1.6, p = [lerp(pa[0], pb[0], v) + nx * w * lerp(ra, rb, v) + Math.sin(t * .7 + i) * 3, lerp(pa[1], pb[1], v) + ny * w * lerp(ra, rb, v) + Math.cos(t * .5 + i) * 3];
@@ -539,10 +539,11 @@ function psrPasarelaSK(put_, t, o = {}) {
   const altoSK = (x, z) => { const E = Q.ESC; if (x < E.x0 && x > E.x0 - E.n * E.paso && z > E.z0 - 10) return -Math.ceil((E.x0 - x) / E.paso) * E.sube; return 0; };
   D.luz = luz; D.altoSK = altoSK;
   D.opcSK = (x, z, ex) => { const L = luz(x, -80, z), ka = clamp((alba - .35) / .3), roja = L.col === LC.rojo, rosa = L.col === LC.rosa;
-    const borde = [{ col: roja ? [255, 90, 40] : [255, 132, 60], a: roja ? .7 : .34 + .2 * respira, lado: x < Q.MARCO.x0 && roja ? 'der' : 'izq' }, { col: [255, 132, 60], a: .26 + .14 * respira, lado: x < Q.MARCO.x0 && roja ? 'izq' : 'der' }];
-    if (ka > .02) borde.push({ col: rosa || alba > .97 ? [255, 190, 214] : [176, 200, 255], a: .3 * ka + (rosa ? .3 : 0), lado: 'arriba' });
-    return { y: altoSK(x, z), luz: [clamp(.4 + .12 * alba + L.k * .12), { col: L.col, a: Math.min(.2, L.k * .22), modo: 'screen' }], borde, sombraCol: '12,4,2', sombraA: cab ? 0 : .5, ...ex }; };
-  D.fin = decCierreSK(o, { tono: alba > .9 ? [255, 222, 228] : alba > .4 ? [232, 228, 244] : [255, 214, 182], vig: .78 + .12 * clamp(1 - alba / .35), antesLuz: () => psrLucesSK(t, D) });
+    const ld = x < Q.MARCO.x0 && roja ? 'der' : 'izq', lo = ld === 'der' ? 'izq' : 'der';
+    const borde = [{ col: roja ? [255, 104, 48] : [255, 150, 74], a: roja ? .95 : .66 + .15 * respira, lado: ld }, { col: [255, 132, 60], a: .2, lado: lo },
+      { col: rosa || alba > .97 ? [255, 206, 222] : [160, 190, 250], a: .45 + .25 * ka + (rosa ? .2 : 0), lado: 'arriba' }];
+    return { y: altoSK(x, z), luz: [clamp(.86 + .1 * alba + L.k * .06), { col: L.col, a: Math.min(.07, L.k * .08), modo: 'screen' }], borde, sombraCol: '12,4,2', sombraA: cab ? 0 : .5, ...ex }; };
+  D.fin = decCierreSK(o, { tono: alba > .9 ? [255, 236, 238] : alba > .4 ? [240, 238, 250] : [255, 234, 216], vig: .7 + .1 * clamp(1 - alba / .35), antesLuz: () => psrLucesSK(t, D) });
   return decConItemsSK(D, put_, t, o);
 }
 /* lo que va encima de todo antes del postFx: la lava que alumbra desde abajo, la noche arriba (o el azul, o el rosa) y el rayo */

@@ -50,8 +50,8 @@ function guaSkiSK(put_, t, x, z, D, o = {}) { const { est, ...resto } = o, q = {
 function guaPimSK(put_, t, x, z, o = {}) { if (typeof ciaSK !== 'function') return null; return ciaSK(put_, t, 'pim', x, z, { alba: albaSK(t), ...o }); }
 const GUA_CANTO_SK = [255, 160, 70];
 function guaTizSK(put_, t, id, x, z, o = {}, D) { if (typeof tiznesSK !== 'function') return null; const L = D && D.opcSK ? D.opcSK(x, z) : {};
-  if (D && id !== 'tizne') { L.luz = [.78, { col: GUA_CANTO_SK, a: .12, modo: 'screen' }];
-    L.borde = [{ col: GUA_CANTO_SK, a: .5, lado: 'izq' }, { col: GUA_CANTO_SK, a: .5, lado: 'der' }, { col: [255, 205, 140], a: .45, lado: 'arriba' }]; }
+  if (D && id !== 'tizne') { L.luz = [.96, { col: GUA_CANTO_SK, a: .03, modo: 'screen' }];
+    L.borde = [{ col: GUA_CANTO_SK, a: .85, lado: 'der' }, { col: GUA_CANTO_SK, a: .22, lado: 'izq' }, { col: [168, 190, 236], a: .5, lado: 'arriba' }]; }
   return tiznesSK(put_, t, id, x, z, { ...L, ...o }); }
 /* un resplandor de fuego en la cara de alguien oscuro (Rescoldo se lee poco: oscuro sobre oscuro) */
 function guaLuzCaraSK(put_, p, k = 1, col = '255,150,70') { if (!p || p[2] - CAM.z < 15) return; put_(p[2] - 2, () => { const q = PJ(p[0], -p[1], p[2]), s = PS(p[2]); LGT(q[0], q[1], Math.max(30, 90 * s), col, .5 * k); }); }
@@ -74,12 +74,24 @@ function guaEstRuedaSK(t) { const S = SKGUA, P = GUA_SK.rueda, st = {};
   return st; }
 let GUA_RUE_K_SK = null;
 function guaRuePlanosSK() { const S = SKGUA; return GUA_RUE_K_SK || (GUA_RUE_K_SK = [[S.A, 'noche', 1.05], [S.sentados, 'ancho', 1.03], [S.tubo, 'tubo', 1.04], [S.brazo, 'dos', 1.03],
-  [S.duele, 'pim', 1.03], [S.problema, 'ski', 1.04], [S.toca, 'manos', 1.05], [S.fria, 'pim', 1.03], [S.temporada, 'ski', 1.03], [S.donde, 'dos', 1.02], [S.estado, 'dosL', 1.12],
-  [S.estado + 8.2, 'vertigo', 1.06], [S.pimcalla, 'pimC', 1.01], [S.orden, 'ski', 1.03], [S.trinchera, 'dos2', 1.02], [S.tiempo, 'pim', 1.03], [S.durar, 'ski', 1.03],
-  [S.rien, 'dos', 1.03], [S.falta, 'dos', 1.01], [S.cabra, 'ski', 1.04]]); }
+  [S.duele - .1, 'dPim', 1.02], [S.problema - .1, 'ski', 1.04], [S.toca, 'dDedo', 1.04], [S.fria - .1, 'pim', 1.03], [S.temporada - .1, 'dSki', 1.02], [S.donde - .1, 'dos', 1.02], [S.estado, 'dosL', 1.05],
+  [S.estado + 3.0, 'dSkiC', 1.03], [S.estado + 5.8, 'dPimO', 1.03], [S.estado + 8.2, 'vertigo', 1.06], [S.pimcalla, 'dPimC', 1.03], [S.orden - .1, 'ski', 1.03], [S.trinchera - .1, 'dos2', 1.02],
+  [S.tiempo - .1, 'dPimT', 1.02], [S.durar - .1, 'ski', 1.03], [S.rien - .1, 'dPimR', 1.02], [S.rien + 1.0, 'dos', 1.03], [S.falta, 'dos', 1.01], [S.cabra - .1, 'dSkiA', 1.02]]); }
+/* los primeros planos de la rueda (57_detalle2.js) */
+function guaRueDetSK(n, t) { const S = SKGUA, h = guaLineaSK('pim', t, 0) ? 1 : 0;
+  switch (n) {
+    case 'dPim': return ['pimCara', { habla: h }];
+    case 'dDedo': return ['brazo', { quien: 'pim', toca: t < S.toca + .45 ? -1 : t - S.toca - .45, zoom: 1.04 }];
+    case 'dSki': return ['skiCara', { ojos: 'sarcasmo', mira: [2, 0] }];
+    case 'dSkiC': return ['skiCara', { ojos: t < S.estado + 4.4 ? 'neutro' : 'alarma', mira: [t < S.estado + 3.8 ? -3 : t < S.estado + 4.9 ? 0 : 3, t < S.estado + 4.4 ? -1 : 0] }];
+    case 'dPimO': return ['pimCara', { ojos: 'platos', habla: 0 }];
+    case 'dPimC': return ['pimCara', { ojos: 'platos', triste: t > S.pimcalla + .7 ? 1 : 0, mira: [-1, 0] }];
+    case 'dPimT': return ['pimCara', { habla: h, triste: 1 }];
+    case 'dPimR': return ['pimCara', { risa: 1 }];
+    default: return ['skiCara', { ojos: 'alarma', mira: [t < S.cabra + .5 ? -4 : 4, 0] }]; } }
 const GUA_RUE_CAM_SK = {
   boca: { sitio: 'honda', e: [0, 6500, .18, -4300, -200, 1500, 1000] },
-  ancho: { e: [60, 700, 1.15, -100, 110, -300, -150] }, guardia: { e: [10, 664, 2.05, -60, 120, 60, -92] }, vertigo: { e: [100, 900, .21, 700, -40, -4200, -1400] },
+  ancho: { e: [40, 700, 1.9, -80, 50, 0, -130] }, guardia: { e: [10, 664, 2.05, -60, 120, 60, -92] }, vertigo: { e: [100, 900, .21, 700, -40, -4200, -1400] },
   tubo: { e: [-250, 978, 2.2, -130, 0, 500, -130] }, noche: { sitio: 'honda', e: [0, 6500, .18, -4300, -200, 1500, 1000] },
   dos: { e: [6, 663, 4.6, -85, 40, 300, -80] }, dos2: { e: [6, 663, 3.8, -85, 70, 250, -100] }, dosL: { e: [6, 663, 4.6, -85, 40, 300, -80] },
   pim: { e: [62, 662, 5.5, -70, 50, 400, -80, 210] }, pimC: { e: [62, 662, 6.2, -70, 40, 430, -78, 230] },
@@ -89,15 +101,16 @@ const GUA_RUE_CAM_SK = {
 function guaCamSK(t, P, C, fn) { let e = C.e; if (typeof e === 'function') e = e(t, P); const c = { ...fn(e) }, k = lerp(1, P.k, sm(P.u));
   return { ...c, zoom: c.zoom * k, ty: (c.ty ?? 0) * k, tx: (c.tx ?? 0) * k }; }
 function guaRuedaSK(t, P) { const S = SKGUA, C = GUA_RUE_CAM_SK[P.n], st = guaEstRuedaSK(t), n = P.n;
+  if (/^d[A-Z]/.test(n)) { const [k, q] = guaRueDetSK(n, t); dt7SK(k, t, { zoom: lerp(1, P.k, sm(P.u)), ...q }); POS.ski = POS.pim = POS.grimr = H * .3; return; }
   if (C.sitio === 'honda') { camSet(guaCamSK(t, P, C, e => fraCamSK(e))); fraHondaSK(put, t, { alba: albaSK(t), lava: lavaSK(t), items: () => { } }); POS.ski = POS.pim = POS.grimr = H * .7; return; }
-  camSet(guaCamSK(t, P, C, e => psrCamSK(e))); const R = {};
+  camSet(guaCamSK(t, P, C, e => psrCamSK(e))); const R = {}; PSR_SK.sinBaranda = !['vertigo', 'ancho', 'tubo'].includes(n);
   psrPasarelaSK(put, t, { items: (put_, tt, D) => {
     const s = st.ski, p = st.pim, man = n === 'manos';
     R.ski = guaSkiSK(put_, tt, s.x, s.z, D, { anim: s.anim, dir: s.dir, expr: s.expr, t0: s.t0 });
     const px = man ? GUA_SK.rueda.manos.pim : [p.x, 0, p.z];
     R.pim = guaPimSK(put_, tt, px[0], px[2], { anim: p.anim, t0: p.t0, dir: p.dir, y: px[1], fuego: .55, zs: man ? px[2] - 30 : undefined });
   } });
-  const s = st.ski, p = st.pim, hy = (Rr, x, z) => Rr && Rr.cabeza ? guaPySK(Rr.cabeza[0], Rr.cabeza[1], z) : null;
+  PSR_SK.sinBaranda = false; const s = st.ski, p = st.pim, hy = (Rr, x, z) => Rr && Rr.cabeza ? guaPySK(Rr.cabeza[0], Rr.cabeza[1], z) : null;
   POS.ski = (R.ski && R.ski.cara ? guaPySK(R.ski.cara[0], R.ski.cara[1], s.z) : null) ?? H * .3; POS.pim = hy(R.pim, p.x, p.z) ?? H * .3; POS.grimr = POS.ski;
   if (['vertigo', 'ancho', 'tubo', 'guardia'].includes(n)) POS.ski = POS.pim = POS.grimr = H * .7; }
 
@@ -158,13 +171,26 @@ function guaEstFraguaSK(t) { const S = SKGUA, Q = GUA_SK.suelo, st = {};
   if (guaEnSK(t, S.pozo, S.hombro)) { const u = guaTSK(t, S.pozo + .3, S.pozo + 6.2); st.palero = { x: lerp(Q.palero[0][0], Q.palero[1][0], u), z: lerp(Q.palero[0][1], Q.palero[1][1], u), anim: u < 1 ? 'anda' : 'cargan', llena: u < 1 }; }
   return st; }
 let GUA_FRA_K_SK = null;
-function guaFraPlanosSK() { const S = SKGUA; return GUA_FRA_K_SK || (GUA_FRA_K_SK = [[S.mandil, 'mandil'], [S.baja, 'baja'], [S.detiene, 'resc'], [S.para, 'llega'], [S.yo, 'skiP'], [S.mentira, 'rescW'],
-  [S.alarga, 'dosR'], [S.clonc - .25, 'clonc'], [S.pagaste, 'rescC'], [S.tres, 'skiP'], [S.deben, 'dosR'], [S.fuego, 'fuego'], [S.eh, 'skiP'], [S.hoja, 'rescF'],
-  [S.trabaja, 'puesto'], [S.abrir, 'skiS'], [S.papel, 'forja'], [S.noosvais, 'skiS'], [S.trescientos, 'general'], [S.trescientos + 3.4, 'forja'], [S.tambien, 'skiS'], [S.delante, 'forja'],
-  [S.delante + 2.2, 'skiChispa'], [S.pelear, 'chispa'], [S.martillito, 'martillito'], [S.izquierda, 'skiChispa'], [S.pozo, 'pozo'], [S.tiembla, 'tiembla'], [S.queeseso, 'skiS2'],
-  [S.escoria, 'rescW2'], [S.escoria + 4.2, 'skiPozo'], [S.gracias, 'skiH'], [S.hombro, 'hombro'], [S.bastante, 'skiH'], [S.lee, 'lee'], [S.sustituye, 'rescH'],
-  [S.forma, 'lee'], [S.lavieja, 'skiH'], [S.molde, 'rescH'], [S.fuelle, 'puesto'], [S.frio, 'skiH'], [S.agua, 'pila'], [S.nota, 'nota'], [S.curva, 'rescP'], [S.curva + 4.2, 'dosD'],
-  [S.cuantoes, 'skiH'], [S.nada, 'rescH'], [S.nadaE - .3, 'skiH']]); }
+function guaFraPlanosSK() { const S = SKGUA; return GUA_FRA_K_SK || (GUA_FRA_K_SK = [[S.mandil, 'mandil'], [S.baja, 'baja'], [S.detiene, 'resc'], [S.para - .1, 'dPara'], [S.yo - .1, 'skiP'], [S.mentira - .1, 'rescW'], [S.mentira + 1.9, 'dMentira'],
+  [S.alarga, 'dosR'], [S.clonc - .25, 'dUna'], [S.pagaste - .1, 'dPagaste'], [S.tres - .05, 'dTres'], [S.deben - .05, 'dDeben'], [S.fuego, 'fuego'], [S.eh, 'skiP'], [S.hoja, 'rescF'], [S.hoja + 3.7, 'dHoja'],
+  [S.trabaja, 'puesto'], [S.abrir, 'skiS'], [S.papel, 'forja'], [S.noosvais, 'skiS'], [S.trescientos, 'general'], [S.trescientos + 2.6, 'dTresc'], [S.tambien - .1, 'dTambien'], [S.delante - .1, 'dDelante'],
+  [S.pelear - 1.0, 'skiChispa'], [S.pelear, 'chispa'], [S.martillito, 'martillito'], [S.izquierda, 'skiChispa'], [S.pozo, 'pozo'], [S.tiembla, 'tiembla'], [S.queeseso, 'skiS2'],
+  [S.escoria, 'rescW2'], [S.escoria + 2.4, 'dEscoria'], [S.escoria + 4.6, 'skiPozo'], [S.escoria + 6.3, 'dSkiE'], [S.gracias - .1, 'dGracias'], [S.hombro, 'hombro'], [S.bastante - .1, 'dBastante'], [S.lee, 'dLee'], [S.sustituye - .1, 'dSustituye'], [S.sustituye + 3.3, 'lee'],
+  [S.forma - .1, 'dForma'], [S.forma + 3.2, 'dSkiForma'], [S.lavieja - .1, 'skiH'], [S.molde - .1, 'dMolde'], [S.molde + 3.2, 'dSkiMolde'], [S.fuelle, 'puesto'], [S.frio, 'skiH'], [S.agua, 'pila'], [S.nota, 'nota'], [S.curva, 'rescP'], [S.curva + 4.2, 'dosD'],
+  [S.cuantoes, 'skiH'], [S.nada - .1, 'dNada'], [S.nada + 1.9, 'dSkiNada'], [S.nadaE - .1, 'dNadaF']]); }
+/* los primeros planos de la fragua (57_detalle2.js): el viejo, su ojo, sus dedos; y la cara de SKI, que escucha */
+function guaFraDetSK(n, t) { const S = SKGUA, u = (a, b) => guaTSK(t, a, b), rh = guaLineaSK('rescoldo', t, 0) ? 1 : 0, R = (as, o) => ['rescoldoCara', { habla: rh, ascua: as, ...o }], K = (ojos, o) => ['skiCara', { fondo: 'fragua', ojos, ...o }];
+  switch (n) {
+    case 'dPara': return R(.2 + .6 * u(S.para, S.para + .3)); case 'dMentira': return R(.3, { ojos: t > S.mentira + 2.6 && t < S.mentira + 3.1 ? 'cerrados' : undefined });
+    case 'dUna': return ['una', { u: .02 + .98 * u(S.clonc + .08, S.clonc + .55), clonc: t < S.clonc + .55 ? t - S.clonc : t - (S.clonc + .55), sx: (t > S.clonc && t < S.clonc + .15) || (t > S.clonc + .55 && t < S.clonc + .8) ? Math.sin(t * 90) * .8 : 0 }];
+    case 'dPagaste': return R(.5, { x: 90 }); case 'dTres': return K('alarma', { mira: [-3, 1] }); case 'dDeben': return R(.7, { zoom: 1.12, sy: 3 });
+    case 'dHoja': return R(.4 + .5 * u(S.hoja + 3.7, S.hoja + 5.4), { zoom: lerp(1.2, 1.36, sm(u(S.hoja + 3.7, S.trabaja))), sx: 10, sy: 8 });
+    case 'dTresc': return R(.35 + .3 * Math.sin(t * 2) ** 2); case 'dTambien': return K('neutro', { mira: [3, 1] }); case 'dDelante': return R(.4 + .6 * u(S.delante + .6, S.delante + 1.6), { zoom: lerp(1.05, 1.6, sm(u(S.delante, S.pelear - 1))), sx: 12 * sm(u(S.delante, S.pelear - 1)), sy: 9 * sm(u(S.delante, S.pelear - 1)) });
+    case 'dGracias': return K('triste', { mira: [t < S.gracias + .5 ? -3 : 2, 2] }); case 'dBastante': return K('triste', { mira: [t < S.bastante + .9 ? 3 : 0, t < S.bastante + .9 ? 0 : 3], baja: 2 * u(S.bastante + .8, S.bastante + 1.4) });
+    case 'dLee': return ['brazo', { quien: 'rescoldo', u: u(S.lee + .1, S.lee + 2.2), zoom: 1.03 }];
+    case 'dSustituye': return R(.35, { ojos: t < S.sustituye + .5 ? 'cerrados' : undefined }); case 'dForma': return R(.45, { x: 92, zoom: 1.1, sy: 4 }); case 'dSkiForma': return K('neutro', { mira: [t < S.forma + 4.4 ? 2 : 0, 3], baja: 1, zoom: lerp(1, 1.1, sm(u(S.forma + 3.2, S.lavieja))) });
+    case 'dMolde': return R(.5, { zoom: lerp(1.25, 1.35, u(S.molde, S.molde + 3.2)), sx: 9, sy: 8 }); case 'dEscoria': return R(.4, { x: 88 }); case 'dSkiE': return K('neutro', { mira: [t < S.escoria + 7 ? -3 : 0, 3], zoom: 1.05 }); case 'dSkiMolde': return K(t < S.molde + 4.2 ? 'neutro' : 'triste', { mira: [2, 1], zoom: lerp(1, 1.1, sm(u(S.molde + 3.2, S.fuelle))) });
+    case 'dNada': return R(.6); case 'dSkiNada': return K(t < S.nada + 3 ? 'neutro' : 'triste', { mira: [3, 1] }); default: return R(.9 - .7 * u(S.nadaE, S.sube), { zoom: 1.1, sy: 3 }); } }
 /* encuadres de la fragua: las cabezas de quien habla por debajo del centro (el bocadillo va arriba, sobre el coro); SKI de pie 122 cm, sentado la cara a 85;
    Rescoldo 62; Chispa 37 */
 const GUA_FRA_CAM_SK = {
@@ -180,6 +206,7 @@ const GUA_FRA_CAM_SK = {
   dosD: [-350, 595, 5.5, -85, 40, 380, -80],
   pila: [-245, 690, 5.5, -50, 100, 470, -60], nota: [-262, 676, 8, -70, 40, 520, -75], rescP: [-335, 640, 4, -85, 40, 300, -90] };
 function guaFraguaSK(t, P) { const S = SKGUA, Q = GUA_SK.suelo, st = guaEstFraguaSK(t), n = P.n, R = {};
+  if (/^d[A-Z]/.test(n)) { const [k, q] = guaFraDetSK(n, t); dt7SK(k, t, q); POS.ski = POS.rescoldo = POS.chispa = POS.grimr = H * .3; if (n === 'dUna') ruePanOnoSK('clonc', t, S.clonc + .55, .3, .24, 1.3, .8); return; }
   camSet(fraCamSK(GUA_FRA_CAM_SK[n]));
   fraSueloSK(put, t, { alba: albaSK(t), lava: lavaSK(t), fuelle: tt => guaFuelleSK(tt, st), vapor: S.agua + .15, blup: t < S.tiembla ? S.pozo + .8 : S.escoria + 2.5,
     items: (put_, tt, D) => {
@@ -208,7 +235,7 @@ function guaFraguaSK(t, P) { const S = SKGUA, Q = GUA_SK.suelo, st = guaEstFragu
 /* =====================================================================
    PARTE 3 · LA SUBIDA (de SKGUA.sube al final): la escalera de la pasarela, el tubo en la tercera marca y la boca, azul
    ===================================================================== */
-const GUA_SUB_CAM_SK = { sube: { e: [-2850, 930, 1.5, 200, 80, 100, 50] }, tubo3: { e: [-250, 978, 2.2, -130, 0, 500, -130] }, azul: { sitio: 'honda', e: [0, 6500, .18, -4300, -200, 1500, 1000] } };
+const GUA_SUB_CAM_SK = { sube: { e: [-2850, 930, 2.1, 170, 40, 200, 50] }, tubo3: { e: [-250, 978, 2.2, -130, 0, 500, -130] }, azul: { sitio: 'honda', e: [0, 6500, .18, -4300, -200, 1500, 1000] } };
 function guaSubeSK(t, P) { const S = SKGUA, C = GUA_SUB_CAM_SK[P.n];
   if (C.sitio === 'honda') { camSet(guaCamSK(t, P, C, e => fraCamSK(e))); fraHondaSK(put, t, { alba: albaSK(t), lava: lavaSK(t), items: () => { } }); return; }
   camSet(guaCamSK(t, P, C, e => psrCamSK(e)));

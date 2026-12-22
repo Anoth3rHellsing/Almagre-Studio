@@ -6,7 +6,7 @@
                                                   piedra que brilla, la mano que se escurre, el agujero y la anotación
    · cueTiemposSK()          los instantes finos para la música ({ SKCUE: {…}, SKTAR: {…} }, con las claves que lee 65_musica.js)
    · CUE_SITIOS_SK           la continuidad: dónde queda cada uno al acabar SKTAR y dónde está el agujero (para SKCAI, D13)
-   DÓNDE: SKCUE entera en la PASARELA (psrPasarelaSK, E6; alba 1, lava 5, tramo roto), en la terraza (x 760…3000) con el marco al rojo entre
+   DÓNDE: SKCUE entera en la PASARELA (psrPasarelaSK, E6; alba 1, lava 5, tramo roto), en la terraza (x 760…3000), con el marco al rojo donde lo dejó SKRUE (rueMarcoSK), a la izquierda de
    SKI y Brann; la Compañía, al otro lado del hueco (x < 360). La Recolectora llega con su caravana por el extremo de la terraza (x 3000) y
    se para con la caravana detrás (x 2100…2900). El único recorte es el de «Mira abajo»: la compuerta cerrada y la ciudad trabajando
    (fraHondaSK, E5). SKTAR, en la CORNISA (fraCornisaSK, E5; casi siempre la vista 'pared': la cámara sobre el vacío, mirando a la pared):
@@ -57,7 +57,7 @@ if (typeof REP_ANIM_SK !== 'undefined' && REP_ANIM_SK.ciaBrann && typeof CIA_SEN
 
 /* =====================================================================
    1 · SKCUE EN LA PASARELA · los sitios (cm de E6: la cámara mira a +z, a la compuerta; el piso en alto 0)
-   SKI y Brann donde cayeron (psrSitiosSK().caen), ya sentados: el marco al rojo (x 920…1000, z 840…1000) queda ENTRE los dos.
+   SKI y Brann donde cayeron (psrSitiosSK().caen), ya sentados: el marco al rojo queda a la izquierda de SKI, al borde del hueco (rueMarcoSK).
    ===================================================================== */
 const CUE_A_SK = {
   ski: [840, 850], brann: [1062, 828], pliego: [1236, 862], brusca: [1324, 904], casco: [1150, 0, 860],
@@ -69,7 +69,7 @@ const CUE_A_SK = {
 function cueEstASK(t) { const C = SKCUE, P = CUE_A_SK, st = {};
   /* SKI: tumbado hasta que Brann abre el cuaderno; sentado (sentadoRueda) hasta el silencio; de pie para firmar */
   const s = { x: P.ski[0], z: P.ski[1], dir: 1, anim: 'sentadoRueda', t0: C.A, bolsas: t < C.paga + .95 ? 1 : 2 };
-  if (t < C.abre) s.anim = 'tumbado';
+  if (t < C.abre) { s.anim = 'tumbado'; s.dir = -1; s.x = 800; s.z = 832; }   /* como cayó en SKRUE: la cabeza hacia Brann */
   else if (cueEnSK(t, C.paga + .95, C.pagina + .5)) { s.anim = 'miraManoRueda'; s.t0 = C.paga + .95; }
   if (t >= C.nadie + 1.2) { s.anim = 'reposo'; s.t0 = 0;
     if (cueEnSK(t, C.rie, C.firma)) { s.anim = 'rie'; s.t0 = C.rie; }
@@ -141,8 +141,8 @@ function cueRepASK(put_, t, D, st) { const R = {}, P = CUE_A_SK, L = (x, z) => D
   const s = st.ski; R.ski = ski7SK(put_, t, s.x, s.z, { ...L(s.x, s.z), anim: s.anim, t0: s.t0, dir: s.dir, bolsas: s.bolsas, lento: s.lento });
   const b = st.brann, ob = { anim: b.anim, t0: b.t0, dir: b.dir, ...cia, fuego: .55 }; if (b.i !== undefined) ob.i = b.i; if (b.casco !== undefined) ob.casco = b.casco;
   R.brann = ciaSK(put_, t, 'brann', b.x, b.z, ob);
-  const pl = st.pliego; R.pliego = sk7PliegoSK(put_, t, pl.x, pl.z, { ...L(pl.x, pl.z), dir: pl.dir, anim: pl.anim, t0: pl.t0 });
-  const br = st.brusca; R.brusca = monstruoSK(put_, t, 'brusca', br.x, br.z, { ...L(br.x, br.z), dir: br.dir });
+  const pl = st.pliego; if (!st.solos) R.pliego = sk7PliegoSK(put_, t, pl.x, pl.z, { ...L(pl.x, pl.z), dir: pl.dir, anim: pl.anim, t0: pl.t0 });
+  const br = st.brusca; if (!st.solos) R.brusca = monstruoSK(put_, t, 'brusca', br.x, br.z, { ...L(br.x, br.z), dir: br.dir });
   if (st.casco) ciaUtilSK(put_, t, 'casco', P.casco[0], P.casco[1], P.casco[2], { ...cia });
   /* la bolsa de la paga: de la mano de Brann a la de SKI */
   if (st.bolsa >= 0 && R.brann && R.ski) { const A = (R.brann.an && R.brann.an.manoF) || [b.x - 100, 110, b.z], B = R.ski.mano || [s.x + 30, 50, s.z], u = sm(st.bolsa);
@@ -164,39 +164,39 @@ function cuePlanosASK() { const C = SKCUE; return [
   [C.A, 'abre0', 1.05], [C.mirapierna, 'mira', 1.04], [C.mirapierna + 1.0, 'pierna', 1.06], [C.lasuya, 'suya', 1.04], [C.abre, 'dos', 1.03],
   [C.malas, 'brann', 1.05], [C.malas + 2.9, 'compania', 1.04], [C.buenas, 'dos', 1.03], [C.buenas + 2.2, 'insPagina', 1], [C.buenasE - .3, 'dos', 1.02],
   [C.paga, 'manos', 1.05], [C.pagina, 'brann', 1.03], [C.miralarga, 'brannCerca', 1.1], [C.pendiente, 'insDisculpa', 1], [C.partida, 'skiCerca', 1.04],
-  [C.seabre, 'brannCerca', 1.04], [C.levanta, 'levanta', 1.02], [C.casco + .5, 'casco', 1.04], [C.losiento, 'losiento', 1.08], [C.nadie, 'pim', 1.06],
-  [C.nadie + 1.5, 'silencio', 1.03], [C.recibo, 'recibo', 1.04], [C.rie, 'skiRie', 1.05], [C.firma + .2, 'insRecibo', 1], [C.consta + 1.4, 'silencio', 1.02],
+  [C.seabre, 'brannCerca', 1.04], [C.levanta, 'levanta', 1.02], [C.casco + .5, 'casco', 1.04], [C.losiento - .35, 'dLosiento', 1.08], [C.nadie, 'pim', 1.06],
+  [C.nadie + 1.05, 'dNadie', 1.08], [C.recibo, 'recibo', 1.04], [C.rie, 'skiRie', 1.05], [C.firma + .2, 'insRecibo', 1], [C.consta + 1.4, 'silencio', 1.02],
   [C.blup, 'llega', 1.02], [C.chistera, 'rec', 1.03], [C.asoma + .7, 'ciudad', 1.04], [C.lava + .5, 'rec', 1.04], [C.incidencia, 'brannCar', 1.04],
-  [C.queria, 'pliego', 1.05], [C.escoria, 'recPliego', 1.04], [C.rescoldo, 'rescoldo', 1.05], [C.genero, 'recBaja', 1.03], [C.llevesela, 'rescoldo', 1.04],
+  [C.queria, 'pliego', 1.05], [C.escoria, 'recPliego', 1.04], [C.rescoldo, 'rescoldo', 1.05], [C.genero, 'recBaja', 1.03], [C.llevesela, 'rescoldo', 1.04], [C.llevesela + 2.3, 'dLleve', 1.04],
   [C.gratis, 'recBaja', 1.05], [C.porte, 'rescoldo', 1.04], [C.gira, 'gira', 1.03], [C.encargo, 'brannCar', 1.04], [C.desmayo, 'desmayo', 1.03],
   [C.pasa, 'pasa', 1.03], [C.nueve + .4, 'insTarro', 1], [C.venta, 'skiCerca', 1.04], [C.prisa, 'pasa', 1.02]]; }
 /* [x, z, ps, yc, sy, cz, cy (, tx)] como cEnc */
 const CUE_A_CAM_SK = {
-  abre0: [980, 850, .72, -150, 90, -900, -150],                /* la terraza al alba: los dos sentados, el marco entre ellos */
+  abre0: [950, 850, 1.55, -105, 20, 0, -120],                /* la terraza al alba: SKI tumbado y Brann sentado, el marco al borde del hueco */
   mira: [990, 845, 2.3, -105, 60, 393, -100],                 /* por encima de la pierna de SKI, hacia Brann */
   pierna: [946, 852, 4.4, -24, 50, 616, -40],                  /* la pierna negra que humea, junto al marco al rojo */
   suya: [1066, 828, 2.7, -150, 20, 443, -140],
   dos: [950, 845, 2.0, -112, 40, 325, -120],
   brann: [1040, 830, 3.0, -170, -40, 483, -150],
   brannCerca: [1052, 830, 3.6, -160, -20, 541, -160],
-  compania: [190, 860, 1.35, -100, 90, -320, -150],            /* al otro lado del hueco: la Compañía oye las cuentas */
+  compania: [170, 860, 2.1, -85, 10, 100, -130],            /* al otro lado del hueco: la Compañía oye las cuentas */
   manos: [925, 842, 3.8, -62, 60, 568, -70],
   skiCerca: [842, 850, 3.6, -92, 60, 561, -92],
   levanta: [990, 845, 1.6, -175, 0, 195, -100],              /* bajo: Brann se levanta, enorme */
   casco: [1062, 828, 2.8, -250, -120, 457, -210],
   losiento: [1046, 828, 2.7, -262, -120, 443, -200],              /* desde la altura de SKI: Brann sin casco */
-  pim: [262, 826, 3.2, -98, 70, 640, -100],                  /* dentro del balcón de la rueda: lo de delante de la pasarela (z < 762) no se pinta */
-  silencio: [960, 845, 1.35, -125, 60, 75, -130],
+  pim: [255, 826, 4.6, -70, 20, 680, -80],                  /* dentro del balcón de la rueda: lo de delante de la pasarela (z < 762) no se pinta */
+  silencio: [960, 845, 1.8, -135, 10, 180, -130],
   recibo: [975, 840, 2.1, -150, 40, 345, -140],
   skiRie: [842, 850, 3.1, -100, 60, 515, -100],
-  llega: [1520, 880, .62, -150, 80, -1150, -170],              /* la terraza entera: llega la caravana por el extremo */
-  rec: [1570, 880, 1.25, -165, 40, 48, -175],
-  brannCar: [2200, 846, 1.7, -205, 50, 234, -185],
+  llega: [1700, 880, 1.0, -170, 30, -500, -170],              /* la terraza entera: llega la caravana por el extremo */
+  rec: [1640, 880, 1.85, -170, 0, 180, -175],
+  brannCar: [2225, 846, 2.3, -205, 0, 300, -185],
   pliego: [1290, 860, 2.2, -105, 170, 387, -35],               /* bajo, desde Pliego: ella encima */
-  recPliego: [1390, 860, 1.4, -150, 80, 117, -140],
-  rescoldo: [1366, 850, 4.0, -42, 100, 590, -46],              /* el viejo, de cerca y con su lumbre */
+  recPliego: [1440, 860, 1.8, -165, 10, 180, -140],
+  rescoldo: [1366, 850, 6.0, -44, 40, 660, -46],              /* el viejo, de cerca y con su lumbre */
   recBaja: [1510, 870, 1.6, -225, 10, 220, -20],               /* ella, desde abajo (desde Rescoldo) */
-  gira: [1880, 870, 1.0, -170, 70, -170, -170],
+  gira: [1890, 870, 1.35, -180, 20, -50, -170],
   desmayo: [1240, 860, 3.2, -48, 90, 535, -58],
   pasa: [1010, 850, 1.65, -130, 80, 220, -130],
 };
@@ -207,20 +207,27 @@ function cuePutCercaSK(put_, baranda = true, zMin = -1e9) { return (z, fn) => { 
 /* los planos que conservan la barandilla de la terraza (z 764) delante; en los demás, la cámara está delante de ella y se quita (trampa de rodaje) */
 const CUE_BARANDA_SK = { abre0: 1, compania: 1, llega: 1, gira: 1, rec: 1, silencio: 1 };
 
-function sceneContabilidadSK(t) { const C = SKCUE, P = cuePlanoSK(t, cuePlanosASK()), n = P.n, st = cueEstASK(t);
+/* la pasarela con el marco al rojo donde lo dejó SKRUE (al otro lado del hueco): no salta en el corte y no queda nada entre SKI y Brann */
+function cuePasarelaSK(put_, t, o) { return rueMarcoSK(() => psrPasarelaSK(put_, t, o)); }
+function sceneContabilidadSK(t) { const C = SKCUE, P = cuePlanoSK(t, cuePlanosASK()), n = P.n, st = cueEstASK(t); st.solos = n === 'rescoldo';
   if (n === 'ciudad') { camSet(cueCamSK(t, P, { ciudad: CUE_CIUDAD_SK }, fraCamSK)); fraHondaSK(put, t, { alba: 1, lava: 5, items: () => { } }); POS.recolectora = H * .8; }
+  else if (/^d[A-Z]/.test(n)) { const z = lerp(1, P.k, sm(P.u));   /* primeros planos (57_detalle2.js) */
+    if (n === 'dLosiento') dt7SK('brannCara', t, { ojos: t < C.losiento + .95 ? 'abajo' : 'mira', baja: 1 - .8 * cueTSK(t, C.losiento + .8, C.losiento + 1.3), habla: cueHablaSK('brann', t), zoom: z });
+    else if (n === 'dNadie') dt7SK('skiCara', t, { fondo: 'alba', ojos: t < C.nadie + 1.5 ? 'alarma' : 'triste', mira: [t < C.nadie + 1.9 ? 2 : 0, t < C.nadie + 1.9 ? -2 : 2], zoom: z });
+    else dt7SK('rescoldoCara', t, { fondo: 'alba', habla: cueHablaSK('rescoldo', t), ascua: .5, zoom: z });
+    POS.brann = POS.ski = POS.rescoldo = H * .3; }
   else { const ins = /^ins/.test(n); let R = {};
-    if (!ins) { camSet(cueCamSK(t, P, CUE_A_CAM_SK, psrCamSK)); psrPasarelaSK(cuePutCercaSK(put, !!CUE_BARANDA_SK[n], n === 'pim' ? 762 : -1e9), t, { alba: 1, lava: 5, rota: 1, rayo: .4, items: (put_, tt, D) => { R = cueRepASK(put_, tt, D, st);
+    if (!ins) { camSet(cueCamSK(t, P, CUE_A_CAM_SK, psrCamSK)); cuePasarelaSK(cuePutCercaSK(put, !!CUE_BARANDA_SK[n], n === 'pim' ? 762 : -1e9), t, { alba: 1, lava: 5, rota: 1, rayo: 0, items: (put_, tt, D) => { R = cueRepASK(put_, tt, D, st);
       if (t >= C.blup && t < C.blup + .9) cueOnoSK('¡BLUP!', t, C.blup, 2900, 200, 880, { k: 1.2 });
       if (t >= C.casco + 1.2 && t < C.casco + 2.2) cueOnoSK('plop', t, C.casco + 1.28, CUE_A_SK.brann[0] - 40, 300, CUE_A_SK.brann[1], { k: .8 }); } }); }
     /* LOS INSERTOS: la página (lo que se debe), la disculpa pendiente, el recibo (la firma y el «Consta.») y el tarro */
-    if (ins) { camSet(cueCamSK(t, P, { [n]: CUE_A_CAM_SK.dos }, psrCamSK)); psrPasarelaSK(cuePutCercaSK(put), t, { alba: 1, lava: 5, rota: 1, rayo: .4, items: (put_, tt, D) => { R = cueRepASK(put_, tt, D, st); } });
+    if (ins) { camSet(cueCamSK(t, P, { [n]: CUE_A_CAM_SK.dos }, psrCamSK)); cuePasarelaSK(cuePutCercaSK(put), t, { alba: 1, lava: 5, rota: 1, rayo: 0, items: (put_, tt, D) => { R = cueRepASK(put_, tt, D, st); } });
       const e = cueTSK(t, P.a, P.a + .25); cueVeloSK(.6 * e);
       if (n === 'insPagina') ciaInsertoSK(t, 'pagina', { u: e, y: .42, esc: .8, rot: -.02, consta: false });
       if (n === 'insDisculpa') ciaInsertoSK(t, 'disculpa', { u: e, y: .42, esc: .8, rot: .015 });
       if (n === 'insRecibo') ciaInsertoSK(t, 'recibo', { u: e, y: .4, esc: .85, rot: -.03, firma: cueTSK(t, C.firma + .3, C.firma + 1.3), consta: t >= C.consta + .25 });
-      if (n === 'insTarro' && typeof recTarroSK === 'function') { const r = st.rec || {}; recTarroSK(null, t, 0, 0, { kg: '7,1 kg', kg2: '9,4 kg', tacha: r.tacha ?? 1, escribe: r.escribe ?? 1, pantalla: [W * .5, H * .78, Math.max(3, Math.round(H / 120))], a: e }); }
-      POS.brann = POS.ski = POS.recolectora = 0; }
+      if (n === 'insTarro' && typeof recTarroSK === 'function') { const r = st.rec || {}; recTarroSK(null, t, 0, 0, { kg: '7,1 kg', kg2: '9,4 kg', tacha: r.tacha ?? 1, escribe: r.escribe ?? 1, pantalla: [W * .5, H * .99, Math.max(3, Math.round(H / 78))], a: e }); }
+      POS.brann = POS.ski = 0; POS.recolectora = n === 'insTarro' ? H * .9 : 0; }
     else { /* el bocadillo, arriba (en el cielo del alba): nunca encima de las manos, la pierna, el cuaderno o la cara */
       for (const w of ['brann', 'ski', 'recolectora', 'pliego', 'rescoldo', 'pim']) POS[w] = H * .9; }
   }
@@ -355,8 +362,8 @@ function cuePlanosTSK() { const A = SKTAR, ab = cueTiempoAbreSK(); return [
   [A.agarra, 'manos', 1.06], [A.nonoto, 'nonoto', 1.05], [A.nonotoE - .1, 'manos', 1.05], [A.cae, 'cae', 1.03], [A.salta, 'salta', 1.02], [A.agujero, 'agujero', 1.04],
   [A.apunta, 'apunta', 1.03], [A.guarda + .3, 'insAnotacion', 1], [A.guardaE, 'final', 1.03]]; }
 const CUE_T_CAM_SK = {
-  general: [200, 400, .45, -300, 120, -2200, -400],             /* E5: la pared, el túnel, el campamento, la caravana; la Compañía a los tarros */
-  ogro: [1820, 430, .95, -170, 70, -380, -160],
+  general: [300, 400, .62, -210, 60, -1700, -330],             /* E5: la pared, el túnel, el campamento, la caravana; la Compañía a los tarros */
+  ogro: [1690, 430, 1.3, -150, 40, -330, -150],
   cargan: [1350, 320, 1.05, -110, 100, -260, -130],
   chispa: [1030, 186, 3.2, -30, 120, -100, -40],
   tapa: [-250, -110, 1.35, -90, 110, -900, -110],
@@ -365,10 +372,10 @@ const CUE_T_CAM_SK = {
   brusca: [-380, -110, 2.8, -45, 90, -660, -55],
   pliego: [-250, -140, 1.75, -80, 120, -780, -90],
   mira: [-322, -128, 3.0, -122, 60, -640, -120],
-  rescoldo: [86, -404, 5.0, -40, 100, -560, -45],
-  ganga: [-326, -128, 3.6, -84, 30, -600, -84],
+  rescoldo: [86, -404, 6.0, -44, 40, -540, -48],
+  ganga: [-326, -128, 3.3, -100, 0, -620, -96],
   pie: [-380, -120, 2.0, -50, 120, -740, -70],
-  negro: [-312, -128, 4.4, -10, 60, -590, -30],
+  negro: [-318, -128, 3.0, -66, 20, -640, -60],
   no: [-320, -128, 2.8, -110, 60, -650, -100],
   deuda: [-322, -128, 4.2, -135, 20, -600, -130],
   casa: [-300, -110, 1.5, -80, 110, -900, -100],

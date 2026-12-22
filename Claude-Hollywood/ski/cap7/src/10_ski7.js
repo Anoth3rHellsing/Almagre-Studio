@@ -237,11 +237,18 @@ REP_SKI4_SK.frame = function (o = {}) { return skiGrande(() => sk7FrameSK(o)); }
     palanca: Array.from({ length: 10 }, (_, i) => { const k = i / 9, e = k * k * (3 - 2 * k);
       return PRONO({ ...BRZ([r(35 - 4 * e), r(70 - 14 * e)], [r(37 - 4 * e), r(69 - 14 * e)], r(5 * e)), lejos: LEJ0, cerca: [[5, 56], [r(-2 - 2 * e), r(50 + 3 * e)], [-11, 52], 'atras'], cab: [0, -r(2 * e)] },
         { dx: 3, ojos: i < 3 ? 'dolor' : i < 8 ? 'alarma' : 'sarcasmo', fx: i % 3 === 1 ? ['sudor'] : [] }); }),
+    /* TIRA DE RODILLAS (bucle; segunda vuelta): clavado de rodillas en el borde, echado hacia delante, los dos brazos abajo; tiembla del peso */
+    tiraRodillas: [0, 1, 0, 2, 1, 0].map((s, i) => P4(GIRA({ ...ML, capa: i / 6, vuelo: .1, dy: 10, dx: s > 1 ? 1 : 0, hx: 1, hy: s ? 1 : 0, cerca: [[27, 57], [17, 57], 'atras'], lejos: [[31, 56], [21, 56], 'atras'], brazoDelante: true,
+      bC: { el: [9, 4 + (s > 0 ? 1 : 0)], ha: [19, 8 + s] }, bL: { el: [5, 6], ha: [11, 11 + s] }, ojos: i % 3 === 2 ? 'alarma' : 'dolor' }, -30, [22, 60]))),
+    /* EL TIRÓN (una; segunda vuelta): las dos botas contra la jamba, el cuerpo echado atrás: de encogido a estirado, tirando con todo */
+    tugMarco: Array.from({ length: 12 }, (_, i) => { const k = i / 11, e = k * k * (3 - 2 * k), tm = i % 2;
+      return P4(GIRA({ ...ML, capa: i / 12, dy: r(9 * (1 - e)), hx: 1, hy: tm, cerca: [[r(30 - 5 * e), r(50 - 2 * e)], [29, 57], 'plano'], lejos: [[r(34 - 5 * e), r(49 - 2 * e)], [33, 56], 'plano'], brazoDelante: true,
+        bC: { el: [8, 4], ha: [r(17 - e), r(9 + 4 * e)] }, bL: { el: [4, 6], ha: [r(7 + e), r(12 + 3 * e)] }, ojos: i > 9 ? 'alarma' : 'dolor' }, 14 + 34 * e, [32, 60])); }),
     /* CAE DE ESPALDAS (una): tirando, se le va el cuerpo atrás y cae boca arriba (acaba como tumbado) */
     caeEspalda: [-12, -4, 8, 26, 50, 74, 90, 90].map((a, i) => P4(GIRA({ ...ML, dy: 6, capa: i / 8, cerca: [[25, 50], [24, 57], 'plano'], lejos: [[29, 49], [29, 56], 'plano'], brazoDelante: true,
       bC: { el: [5, 0], ha: [10, -2] }, bL: { el: [5, -1], ha: [10, -3] }, vuelo: i > 2 ? -.4 : 0, ojos: i < 4 ? 'alarma' : i < 6 ? 'dolor' : 'parpadeo' }, a, [20, 60]))),
     /* TUMBADO (bucle): boca arriba en la pasarela, resoplando, mirando arriba */
-    tumbado: [0, 1, 1, 0].map((b, i) => P4(GIRA({ ...ML, dy: b, capa: i / 4, cerca: [[21, 48], [22, 57], 'plano'], lejos: [[26, 47], [27, 56], 'plano'], brazoDelante: true,
+    tumbado: [0, 1, 1, 0].map((b, i) => P4(GIRA({ ...ML, dy: b, capa: i / 4, cerca: [[31, 48], [23, 57], 'plano'], lejos: [[26, 47], [27, 57], 'plano'], brazoDelante: true,
       bC: { el: [-3, 4], ha: [-6, 8] }, bL: { el: [4, 4], ha: [8, 6] }, ojos: i === 2 ? 'parpadeo' : 'arriba' }, 90, [20, 60]))),
     /* FIRMA EL RECIBO (bucle): con la pluma en el cuaderno que le sujeta Brann (R.mano: el plumín) */
     firmaRecibo: (T.firma || T.reposo).map((f, i) => ({ ...f, hy: (f.hy || 0) + 1, ojos: i === 3 ? 'parpadeo' : 'neutro' })),
@@ -271,9 +278,9 @@ REP_SKI4_SK.frame = function (o = {}) { return skiGrande(() => sk7FrameSK(o)); }
   SKI_ANIM_34.miraManoSentadaRueda = SKI_ANIM_34.miraManoRueda;   /* alias */
   Object.assign(SKI_ANIM_T_34, { desenvaina: .09, discurso: .16, bolsaMano: .3, pesa: .12, levantado: .1, sentadoRueda: .5, miraManoRueda: .45, miraManoSentadaRueda: .45, bajaYunques: .15, daEspada: .14,
     sentadoYunque: .5, tiembla: .05, tiemblaSentado: .05, hombro: .6, brazoLeido: .5, sube: .14, planta: .35, corre: .08, frenaSeco: .07, calaOlla: .1, senalaPliego: .3, empujaFila: .1, tentetieso: .07,
-    gangaCruzada: .08, blanco: .12, borde: .14, alzaGanga: .15, suelta: .09, agarra: .07, resbalaBorde: .1, apoyaPierna: .1, crac: .09, palanca: .14, caeEspalda: .08, tumbado: .6, firmaRecibo: .2,
+    gangaCruzada: .08, blanco: .12, borde: .14, alzaGanga: .15, suelta: .09, agarra: .07, resbalaBorde: .1, apoyaPierna: .1, crac: .09, palanca: .14, caeEspalda: .08, tiraRodillas: .09, tugMarco: .13, tumbado: .6, firmaRecibo: .2,
     rie: .09, bolsasHombro: .12, pieTarro: .4, manoEscurre: .11, cae: .2, caeDeEspaldas: .3, aterriza: .08 });
-  SKI.UNA.push('desenvaina', 'daEspada', 'frenaSeco', 'calaOlla', 'empujaFila', 'tentetieso', 'blanco', 'borde', 'alzaGanga', 'suelta', 'agarra', 'resbalaBorde', 'apoyaPierna', 'crac', 'palanca',
+  SKI.UNA.push('desenvaina', 'daEspada', 'frenaSeco', 'calaOlla', 'empujaFila', 'tentetieso', 'blanco', 'borde', 'alzaGanga', 'suelta', 'agarra', 'resbalaBorde', 'apoyaPierna', 'crac', 'palanca', 'tugMarco',
     'caeEspalda', 'bolsasHombro', 'manoEscurre', 'aterriza');
   SKI.SENTADO.push('sentadoRueda', 'miraManoRueda', 'miraManoSentadaRueda', 'sentadoYunque', 'tiemblaSentado', 'hombro', 'brazoLeido');
   Object.assign(SKI.AVANCE.tres4, { bajaYunques: 3.25, sube: 3.25, corre: 6.5 });

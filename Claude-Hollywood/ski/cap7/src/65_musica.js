@@ -368,7 +368,8 @@ function m7GuaSK(E, at) { const G = SKGUA, X = SON_SK.SKGUA, P = m7PulsoBaseSK()
   { const du = Math.max(.6, X.mandil[1] - X.mandil[0]); for (let t = X.mandil[0], k = 0; t < X.mandil[0] + du; t += .32, k++) { const kk = k; at(t, a => sonMasticaSK(a, 1.1, kk + 40)); } }
   m7CoroSK(at, G.baja + .5, G.fuelle - .2, { v: .35 });
   for (const [a0, a1] of X.rescoldo) m7GolpesSK(a0, a1).forEach((t, k) => { const w = m7HablanSK(t - .1, t + .4) > .3 ? .45 : 1; at(t, a => m7RescoldoSK(a, w, t >= X.fuego)); });
-  at(X.clonc, a => m7CloncSK(a, 1.2)); at(X.fuego, a => m7FuegoSK(a, 1)); at(X.martillito, a => { m7MartillitoSK(a, 1); m7MartillitoSK(a + .35, .7); });
+  at(X.clonc, a => m7CloncSK(a, 1.2)); at(X.clonc + .1, a => sonRuidoSK(a, .42, { type: 'bandpass', f: 2600, f2: 4200, q: 5, vol: .02, vol2: .035, atk: .04, rel: .05, dest: sonBusSK('sfxSala') })); at(X.clonc + .55, a => m7CloncSK(a, .7));   /* la uña baja por la hoja y vuelve a sonar a lata */
+  at(G.toca + .45, a => sonEterSK(a, .7, .16));   /* el dedo de Pim en el brazo negro */ at(X.fuego, a => m7FuegoSK(a, 1)); at(X.martillito, a => { m7MartillitoSK(a, 1); m7MartillitoSK(a + .35, .7); });
   m7GolpesSK(X.fuelle[0], X.fuelle[1]).filter((t, k) => k % 2 === 0).forEach(t => { const w = t >= G.fuelle ? 1.3 : m7HablanSK(t, t + 1.3) > .3 ? .5 : .8; at(t, a => m7FuelleSK(a, 2 * P * .95, w)); });
   at(X.pozo[0], a => m7PozoSK(a, X.pozo[1] - X.pozo[0], .8, 1)); X.paladas.forEach((t, k) => at(t, a => m7PaladaSK(a, .9, k)));
   at(X.tiembla, a => sonBrilloEterSK(a, .15, sonBusSK('sfx')));
@@ -393,6 +394,9 @@ function m7RueSK(E, at) { const R = SKRUE, X = SON_SK.SKRUE, P = m7PulsoBaseSK()
   X.numeros.forEach((t, k) => at(t, a => m7LenguaSK(a, .7, k + 2))); at(X.empuja, a => tone(900, a, .05, .02, 'triangle', 700, sonBusSK('sfx'), .002));
   X.domino.forEach((t, k) => at(t, a => m7ClacTrasgoSK(a, .8 + .04 * k, k)));
   at(X.mazazo, a => { m7MazoSK(a, 1); [[1, 1, 1.4], [1.47, .5, .9], [2.09, .3, .6]].forEach(([m, w, du]) => tone(98 * m, a, du, .06 * w, 'sine', 98 * m * .996, sonBusSK('sfxSala'), .002)); });   /* ¡BONG! (el mazo en la olla calada) */ at(X.suelo, a => { thump(a, .6, 80); noiseHit(a, .05, { type: 'bandpass', f: 1400, q: 2, vol: .08, dest: sonBusSK('sfxSala') }); }); at(X.vuelve, a => m7BongSK(a, 1));
+  /* el del mazo (54_pelea.js): viene corriendo y gritando, Ganga lo para (la nota, corta) y le corta el mango (¡tac!); la cabeza del mazo cae lejos */
+  { const K = RUE_K_SK; at(K.para - .7, a => { m7TrasgosSK(a, .7, .8, 'persigue', 7); for (let j = 0; j < 4; j++) m7PasoHierroSK(a + j * .16, .5, j, -.5 + j * .1); });
+    at(K.para, a => { thump(a, .6, 85); m7NotaGangaSK(a, .6, 9); }); at(K.corta, a => { m7ClacTrasgoSK(a, .9, 3); noiseHit(a, .06, { type: 'bandpass', f: 2400, q: 1.2, vol: .12, dest: sonBusSK('sfxSala') }); }); at(K.corta + .6, a => m7HierroSK(a, .35, 'impacto')); }
   X.golpes.forEach(([t, w]) => at(t, a => sonConBusSK('epica', () => { sonTimbalSK(38, a, .6 * w); sonMetalesSK([50, 57, 62], a, .3, .6 * w, { sfz: true }); })));
   /* después del tema: los marcos de la Compañía, quietos, hasta el abrazo; el abrazo aprieta (cuerdas que se cierran) y LA NOTA, con el re mayor */
   m7GolpesSK(W.fin + 1.2, X.agarra).forEach((t, k) => at(t, a => sonConBusSK('mus', () => sonMarcoSK(a, k % 2 ? .3 : .5))));

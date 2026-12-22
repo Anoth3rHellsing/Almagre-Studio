@@ -174,7 +174,7 @@ SCENES = [
  #   olla (el desierto): con la curva de Ganga le cala la olla al ogro hasta la barbilla
  #   orden (Bajamar): «¿Traéis la orden por escrito?» · numeros: tres trasgos se ponen en fila delante de Pliego; Pliego les da número
  #   empuja (el almacén): empuja al primero de la fila · domino: caen los seis, uno detrás de otro: clac, clac, clac (clacsSK() da los seis instantes)
- #   mazazo (la Casa): le dan un mazazo · suelo: se va al suelo · vuelve: y vuelve, como el Tentetieso
+ #   mazazo (la Casa): le dan un mazazo · suelo: se va al suelo · vuelve: y vuelve, como el Tentetieso; y al del mazo que viene a la carga le para el golpe con Ganga y le corta el mango
  # agarra: el ogro, a ciegas, lo agarra y aprieta; Ganga queda cruzada entre los dos · nodobla: no se dobla; suena la nota · zumban: el ogro la suelta: le zumban las manos
  # cuentas: Brann no ha entrado: hace cuentas · dedo: levanta un dedo · canon: los trasgos destapan un cañón pequeño, de campaña · blanco: SKI se queda blanco
  # disparo: fuego · parte: la pasarela se parte por el lado de Brann, que no había hecho esa cuenta: pesa demasiado · cede: el tramo cede; Brann cae
@@ -199,7 +199,7 @@ SCENES = [
    S('¡Caída controlada!', 'grito', {}, k='caida', hold=.3, gap=.3),
    TG('¡Esa ya nos la sabemos!', k='sabemos', hold=.4, mood='pim'), P(2.8, 'setas'), P(1.6, 'frena'), P(2.4, 'olla'),
    S('¿Traéis la orden por escrito?', 'normal', SAR, k='orden', hold=.4), P(2.8, 'numeros'), P(.9, 'empuja'), P(2.4, 'domino'),
-   P(.9, 'mazazo'), P(.9, 'suelo'), P(1.3, 'vuelve'),
+   P(.9, 'mazazo'), P(.9, 'suelo'), P(3.2, 'vuelve'),
    TG('¿Desde cuándo sabe pelear?', k='desdecuando', hold=.4, mood='pim'),
    PI('Ha estado fuera.', k='fuera', hold=.8), P(2.2, 'agarra'), P(1.8, 'nodobla'), P(1.6, 'zumban'), P(1.6, 'cuentas'), P(.9, 'dedo'),
    BR('Artillería.', k='artilleria', hold=.8), P(2.0, 'canon'), P(1.0, 'blanco'),

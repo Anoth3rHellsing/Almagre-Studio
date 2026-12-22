@@ -30,3 +30,16 @@ if (IG7_LUZ_SK.base) repLucesSK = function (c, fx, fy, cell, flip, o) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.translate(Math.round(fx - cx * cell * sx), Math.round(fy - h * cell)); ctx.scale(sx, 1); ctx.drawImage(A, 0, 0, w, h, 0, 0, w * cell, h * cell);
   ctx.restore(); T0(); IG7_LUZ_SK.n++; };
+
+/* =====================================================================
+   SEGUNDA VUELTA · EL BORDE DE LUZ, SOLO EN LA SILUETA. repBordeSK tomaba por borde cualquier píxel pegado a una línea negra ('K'), y las piezas de SKI
+   (brazos, piernas, capa) se contornean por separado: cada línea de dentro se encendía y SKI parecía una cebra naranja. Aquí el borde es solo
+   lo que da al vacío: del píxel hacia fuera, a lo sumo una línea negra y después nada.
+   ===================================================================== */
+repBordeSK = function (c, lado, n = 1) { const key = lado + n; c._bordeSK = c._bordeSK || {}; if (c._bordeSK[key]) return c._bordeSK[key];
+  const G = c.grid, w = c.width, h = c.height, m = mk(w, h), g = m.getContext('2d'), im = g.createImageData(w, h), d = { izq: [-1, 0], der: [1, 0], arriba: [0, -1], abajo: [0, 1], arribaIzq: [-1, -1], arribaDer: [1, -1] }[lado] || [0, -1];
+  const en = (x, y) => { const r = G[y], ch = r && r[x]; return !ch || ch === '.' ? 0 : ch === 'K' ? 1 : 2; };   /* 0 vacío · 1 línea · 2 tinta */
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (en(x, y) !== 2) continue; let e = false;
+    for (let s = 1; s <= n && !e; s++) { const a = en(x + d[0] * s, y + d[1] * s); if (a === 0) e = true; else if (a === 1) e = en(x + d[0] * (s + 1), y + d[1] * (s + 1)) === 0 && en(x + d[0] * (s + 2), y + d[1] * (s + 2)) === 0; }
+    if (e) { const k = (y * w + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = im.data[k + 3] = 255; } }
+  g.putImageData(im, 0, 0); return c._bordeSK[key] = m; };

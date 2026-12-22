@@ -103,11 +103,11 @@ function caiCamTunelSK(p, ps, sx = 0, sy = 0) { const c = cEnc(p[0], p[2], ps, -
 /* SKI en el túnel: un vaivén lento; o.luz (0…1), o.borde (a del borde morado), o.runas, o.calido (0…1: la luz del almacén que sube) */
 function caiSkiTunelSK(put_, t, o = {}) {
   const a = t - SKCAI.cae, C = CAI_SK.tunel.ski, x = C[0] + Math.sin(a * .5) * 6, y = C[1] + Math.sin(a * .7) * 4, kc = o.calido || 0;
-  const luz = [o.luz ?? .55]; if (kc > .01) luz.push({ col: [255, 190, 120], a: .4 * kc, modo: 'screen' });
-  return ski7SK(put_, t, x, C[2], { anim: o.anim || 'cae', dir: o.dir ?? 1, y, sombra: false, luz, borde: [{ col: [150, 110, 220], a: o.borde ?? .45, lado: 'arriba' }].concat(kc > .01 ? [{ col: [255, 200, 140], a: .5 * kc, lado: 'izq' }] : []), runas: o.runas || 0, lento: 1.4 }); }
+  const luz = [o.luz ?? .92]; if (kc > .01) luz.push({ col: [255, 190, 120], a: .4 * kc, modo: 'screen' });
+  return ski7SK(put_, t, x, C[2], { anim: o.anim || 'cae', dir: o.dir ?? 1, y, sombra: false, luz, borde: [{ col: [150, 110, 220], a: o.borde ?? .85, lado: 'arriba' }].concat(kc > .01 ? [{ col: [255, 200, 140], a: .5 * kc, lado: 'izq' }] : []), runas: o.runas || 0, lento: 1.4 }); }
 /* Brusca y Pliego en el túnel (más cerca de la cámara: más arriba en la caída), quietos, a oscuras, con el borde morado */
 function caiCompaSK(put_, t, o = {}) {
-  const a = t - SKCAI.cae, B = CAI_SK.tunel.brusca, P = CAI_SK.tunel.pliego, L = { luz: o.luz ?? .32, borde: [{ col: [150, 110, 220], a: o.borde ?? .4, lado: 'arriba' }], sombra: false, pos: false };
+  const a = t - SKCAI.cae, B = CAI_SK.tunel.brusca, P = CAI_SK.tunel.pliego, L = { luz: o.luz ?? .62, borde: [{ col: [150, 110, 220], a: o.borde ?? .75, lado: 'arriba' }], sombra: false, pos: false };
   if (typeof monstruoSK === 'function') monstruoSK(put_, t, 'brusca', B[0] + Math.sin(a * .6 + 1) * 7, B[2], { ...L, anim: 'saltaTarro', i: 2 + (Math.floor(a * 1.6) % 2), y: B[1] + Math.sin(a * .8) * 5, dir: 1 });
   const fP = typeof seresSK === 'function' ? seresSK : typeof monstruoSK === 'function' ? monstruoSK : null;
   if (fP) fP(put_, t, 'pliego', P[0] + Math.cos(a * .5) * 6, P[2], { ...L, anim: 'cerrado', i: 0, y: P[1] + Math.cos(a * .9) * 4, dir: -1 }); }
@@ -158,28 +158,30 @@ function caiAlmCamSK(e, b, u) { return typeof almCamSK === 'function' ? almCamSK
 let CAI_K_SK = null;
 function caiPlanosSK() { const Z = SKCAI; return CAI_K_SK || (CAI_K_SK = [
   [Z.A, 'agujero', 1], [Z.cae + 2.8, 'medio', 1.05], [Z.deuda - .25, 'mascara', 1.03], [Z.creia - .25, 'tres', 1.03], [Z.calla - .2, 'mascara2', 1.02],
-  [Z.quieres - .25, 'medio2', 1.04], [Z.frio - .2, 'frio', 1.02], [Z.novale - .25, 'rato', 1], [Z.siguiente - .25, 'oscuro', 1.05],
+  [Z.quieres - .25, 'dQuieres', 1.06], [Z.quieres + 1.5, 'medio2', 1.04], [Z.frio - .2, 'frio', 1.02], [Z.novale - .25, 'rato', 1], [Z.siguiente - .25, 'oscuro', 1.05], [Z.que - .1, 'dQue', 1.08],
   [Z.aterrizan, 'aterrizan', 1.02], [Z.almacen, 'almacen', 1.02], [Z.ventanilla, 'ventanilla', 1.04], [Z.timbre, 'timbre', 1.03], [Z.peticion - .35, 'final', 1.03]]); }
 /* las cámaras de la llegada (coordenadas de la nave; los encuadres de E7 si están) */
 function caiCamLlegadaSK(n) { const V = (k, d) => caiVenEncSK(k, d);
   return { aterrizan: [972, 1450, 1.7, -78, 60, 560, -105], almacen: [900, 1500, .92, -110, 40, -350, -230, -60],
     ventanilla: [1010, 1650, 4.2, -150, 10, 1180, -150], timbre: V('timbre', [1042, 1630, 9, -100, 40, 1494, -112]), final: V('general', [1010, 1650, .78, -150, -60, -520, -170, 460]) }[n]; }
-const CAI_POS_SK = { agujero: .25, medio: .8, mascara: .2, tres: .2, mascara2: .2, medio2: .8, frio: .2, rato: .8, oscuro: .2, aterrizan: .3, almacen: .3, ventanilla: .3, timbre: .3, final: .3 };
+const CAI_POS_SK = { dQuieres: .3, dQue: .3, agujero: .25, medio: .8, mascara: .2, tres: .2, mascara2: .2, medio2: .8, frio: .2, rato: .8, oscuro: .2, aterrizan: .3, almacen: .3, ventanilla: .3, timbre: .3, final: .3 };
 
 function sceneCaidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const Z = SKCAI, P = caiPlanoSK(t, caiPlanosSK()), n = P.n, push = lerp(1, P.k, sm(P.u)), T = CAI_SK.tunel;
   if (n === 'agujero') caiAgujeroSK(t);
+  else if (n === 'dQuieres') dt7SK('skiCara', t, { fondo: 'pozo', ojos: t < Z.quieres + .5 ? 'neutro' : 'triste', mira: [0, t < Z.quieres + .5 ? 2 : 0], zoom: push });
+  else if (n === 'dQue') { dt7SK('skiCara', t, { fondo: 'pozo', ojos: 'alarma', mira: [t < Z.que + .9 ? 0 : 3, t < Z.que + .9 ? 0 : 3], zoom: push }); caiCalidoSK(sm(caiTSK(t, Z.que + .3, Z.aterrizan))); }
   else if (n === 'medio' || n === 'medio2' || n === 'tres') {
     const p = [T.ski[0], T.ski[1] + 42, T.ski[2]], cam = n === 'tres' ? caiCamTunelSK(p, 1.75 * push, 40, -30) : caiCamTunelSK(p, (n === 'medio' ? 2.5 : 2.9) * push, n === 'medio' ? -70 : 80, 40);
-    caiTunelSK(t, cam, { oscuro: n === 'tres' ? .84 : .82, dibuja: (put_, tt) => { const R = caiSkiTunelSK(put_, tt, { luz: .58, dir: n === 'medio2' ? -1 : 1 }); if (n === 'tres') caiCompaSK(put_, tt); return R; } }); }
+    caiTunelSK(t, cam, { oscuro: n === 'tres' ? .62 : .6, dibuja: (put_, tt) => { const R = caiSkiTunelSK(put_, tt, { luz: .95, dir: n === 'medio2' ? -1 : 1 }); if (n === 'tres') caiCompaSK(put_, tt); return R; } }); }
   else if (n === 'mascara' || n === 'mascara2' || n === 'frio') {
     const R0 = caiSkiTunelSK(() => { }, t, {}), c = (R0 && R0.cara) || [T.ski[0], T.ski[1] + 55, T.ski[2]];
-    caiTunelSK(t, caiCamTunelSK(c, 5.4 * push, n === 'mascara2' ? 60 : -40, -40), { oscuro: n === 'mascara2' ? .9 : .86, dibuja: (put_, tt) => caiSkiTunelSK(put_, tt, { luz: n === 'mascara2' ? .45 : .55, runas: caiRunasSK(tt) }) }); }
+    caiTunelSK(t, caiCamTunelSK(c, 5.4 * push, n === 'mascara2' ? 60 : -40, -40), { oscuro: n === 'mascara2' ? .72 : .66, dibuja: (put_, tt) => caiSkiTunelSK(put_, tt, { luz: n === 'mascara2' ? .8 : .92, runas: caiRunasSK(tt) }) }); }
   else if (n === 'rato') {   /* «No. Esa ya no vale.» y la cámara se va sola hacia arriba: los tres, cada vez más pequeños, en lo negro */
     const u = sm(caiTSK(t, Z.novaleE - .4, Z.siguiente - .6)), p = [T.ski[0], T.ski[1] + 42, T.ski[2]], ps = lerp(2.4, .3, u) * lerp(1, 1.04, P.u);
-    caiTunelSK(t, caiCamTunelSK(p, ps, lerp(-60, 0, u), lerp(40, 0, u)), { dibuja: (put_, tt) => { const R = caiSkiTunelSK(put_, tt, { luz: lerp(.55, .3, u), borde: lerp(.45, .3, u) }); caiCompaSK(put_, tt, { luz: lerp(.32, .22, u) }); return R; } }); }
+    caiTunelSK(t, caiCamTunelSK(p, ps, lerp(-60, 0, u), lerp(40, 0, u)), { dibuja: (put_, tt) => { const R = caiSkiTunelSK(put_, tt, { luz: lerp(.92, .4, u), borde: lerp(.85, .5, u) }); caiCompaSK(put_, tt, { luz: lerp(.62, .32, u) }); return R; } }); }
   else if (n === 'oscuro') {   /* la máscara a oscuras: «...No era el siguiente.» · «¿El siguiente qué?» · la luz cálida del almacén, que sube */
     const kc = sm(caiTSK(t, Z.que + .3, Z.aterrizan)), R0 = caiSkiTunelSK(() => { }, t, {}), c = (R0 && R0.cara) || [T.ski[0], T.ski[1] + 55, T.ski[2]];
-    caiTunelSK(t, caiCamTunelSK(c, 4.6 * push, 0, -10), { oscuro: lerp(.975, .93, kc), dibuja: (put_, tt) => caiSkiTunelSK(put_, tt, { luz: lerp(.2, .5, kc), borde: lerp(.22, .3, kc), runas: caiRunasSK(tt), calido: kc }) });
+    caiTunelSK(t, caiCamTunelSK(c, 4.6 * push, 0, -10), { oscuro: lerp(.94, .9, kc), dibuja: (put_, tt) => caiSkiTunelSK(put_, tt, { luz: lerp(.42, .6, kc), borde: lerp(.6, .5, kc), runas: caiRunasSK(tt), calido: kc }) });
     caiCalidoSK(kc); }
   else { const C = caiCamLlegadaSK(n), e = C.slice();
     if (n === 'almacen') { e[0] += lerp(-30, 30, P.u); }

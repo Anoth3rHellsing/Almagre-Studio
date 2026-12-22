@@ -31,8 +31,8 @@
    ===================================================================== */
 const CIA_CM_SK = REP_CELL_SK;
 /* la luz de la fragua: todo lo ilumina el fuego desde abajo (un tinte cálido y el borde de abajo al rojo); con el alba se enfría un poco */
-function ciaLuzSK(k = 1, alba = 0) { const a = 1 - .5 * repClampSK(alba); return { luz: [repLerpSK(1, .8, k), { col: [255, 110, 40], a: .2 * k * a, modo: 'screen' }],
-  borde: [{ col: [255, 150, 70], a: .8 * k * a, lado: 'abajo' }, ...(alba > .5 ? [{ col: [255, 190, 210], a: .5 * (alba - .5), lado: 'arriba' }] : [])] }; }
+function ciaLuzSK(k = 1, alba = 0) { const a = 1 - .5 * repClampSK(alba); return { luz: [repLerpSK(1, .92, k), { col: [255, 110, 40], a: .07 * k * a, modo: 'screen' }],
+  borde: [{ col: [255, 150, 70], a: .75 * k * a, lado: 'der' }, { col: [255, 130, 60], a: .5 * k * a, lado: 'abajo' }, { col: alba > .5 ? [255, 206, 222] : [150, 176, 236], a: .34 + .2 * alba, lado: 'arriba' }] }; }
 const CIA_FUEGO_SK = ciaLuzSK(1, 0);
 function ciaCascoSK(t) { return typeof SKCUE !== 'undefined' && t >= SKCUE.casco ? 0 : 1; }
 /* la rodilla doblada hacia delante o hacia arriba (sentado): la que queda a la izquierda del sentido cadera → tobillo */
@@ -296,6 +296,7 @@ function ciaTrasgoSK(o = {}, V = 'trasgo1') {
   if (V === 'trasgo3' && arma) C.capa(g => { const h = bF.h, a = repMasSK(h, 1, 3), z = repMasSK(h, -16, -22); repTuboSK(g, [a, z], .9, MAD);
     repPolSK(g, [repMasSK(z, -1, 2), repMasSK(z, -6, 1), repMasSK(z, -7, -5), repMasSK(z, -2, -5)], 'WSstt', { cur: .6 }); });
   /* el mazo (con las dos manos): el mango sale de entre las manos y la cabeza va hacia donde apunta el antebrazo cercano */
+  if (o.item === 'palo') C.capa(g => { const h = repEntreSK(bN.h, bF.h, .5); repTuboSK(g, [repMasSK(h, -2, 5), repMasSK(h, 3, -9)], .9, MAD); repPonSK(g, h[0] + 3, h[1] - 10, 'L'); repPonSK(g, h[0] + 4, h[1] - 10, 'L'); an.mazo = repMasSK(h, 3, -10); });
   if (o.item === 'mazo') C.capa(g => { const h = repEntreSK(bN.h, bF.h, .5), d = [bN.h[0] - bN.e[0], bN.h[1] - bN.e[1]], L = Math.hypot(...d) || 1, u = [d[0] / L, d[1] / L], n = [-u[1], u[0]], z = repMasSK(h, u[0] * 14, u[1] * 14);
     repTuboSK(g, [repMasSK(h, -u[0] * 3, -u[1] * 3), z], .9, MAD); repPolSK(g, [repMasSK(z, n[0] * 6 - u[0] * 1, n[1] * 6 - u[1] * 1), repMasSK(z, n[0] * 6 + u[0] * 5, n[1] * 6 + u[1] * 5), repMasSK(z, -n[0] * 6 + u[0] * 5, -n[1] * 6 + u[1] * 5), repMasSK(z, -n[0] * 6 - u[0] * 1, -n[1] * 6 - u[1] * 1)], 'LLllk', { cur: .5 });
     for (const q of [-4, 4]) { const r = repMasSK(z, n[0] * q + u[0] * 2, n[1] * q + u[1] * 2); repSobreSK(g, r[0], r[1], 's'); } an.mazo = repMasSK(z, u[0] * 2.5, u[1] * 2.5); });
