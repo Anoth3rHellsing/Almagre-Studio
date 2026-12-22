@@ -1,8 +1,8 @@
-# Las desventuras de SKI · biblia de la temporada 2 (borrador 1)
+# Las desventuras de SKI · biblia de la temporada 2 (borrador 2)
 
 Continúa `BIBLIA.md`, que sigue mandando en todo lo que aquí no se cambia. Son ocho capítulos (del 9 al 16) y un especial. **Este documento destripa la temporada entera.**
 
-La idea central es del director: SKI va entendiendo el éter; al llegar al 100 % descubre que lo hace la máscara; cuando Grímr se muda al cuerpo que se ha armado, SKI se queda con el éter por una trampa del contrato, Grímr pasa a ser humano y SKI, que iba a pelear con él, no lo hace. Después sigue viajando, vuelve a Almagre a pedir perdón y se da cuenta de que podría haberse tapado el éter con ropa.
+La idea central es del director: SKI va entendiendo el éter; al llegar al 100 % descubre que lo hace la máscara; cuando Grímr se muda al cuerpo que se ha armado, SKI se queda con el éter por una trampa del contrato, Grímr pasa a ser humano y SKI, que iba a pelear con él, no lo hace. Grímr se retira a vivir tranquilo y a morirse de viejo. SKI sigue viajando, vuelve a Almagre a pedir perdón y se da cuenta de que podría haberse tapado el éter con ropa.
 
 ## La temporada en una frase
 SKI se va gastando pieza a pieza hasta que no queda nada suyo, y entonces descubre que lo que sobra es lo que vale.
@@ -16,7 +16,8 @@ SKI se va gastando pieza a pieza hasta que no queda nada suyo, y entonces descub
 ## El secreto, entero
 Esto es lo que pasa de verdad. El público lo va reuniendo; SKI llega el último.
 
-1. **Grímr quiere vivir.** No mandar, ni vengarse, ni conquistar nada. Lleva siglos dentro de una piedra anotando lo que les pasa a otros, y quiere que le pase algo a él.
+1. **Grímr quiere retirarse.** No mandar, ni vengarse, ni conquistar nada. Lleva milenios dentro de una piedra anotando peligros ajenos. Quiere un cuerpo para vivir lo que le quede tranquilo y morirse de viejo, en un sitio donde no pase nada.
+   - Por eso el dúo se separa al final: SKI le cae bien, pero SKI es el peligro. Lo dijo él mismo en Almagre: «Peligro. Máximo. Tú.»
 2. **La máscara es una forja.** Rescoldo lo dijo en el capítulo 7: «No remienda. Sustituye.» Cuando Grímr saca una pieza, la máscara hace otra con su forma. El éter es la escoria de ese trabajo.
    - Cuadra con la primera biblia. Las refinerías tiran éter y la Fragua también, porque «sale de todo lo que se forja bien». La máscara hace el suyo, y no se le acaba.
 3. **Los nueve no murieron: se quedaron sin máscara.** Al acabar con cada uno, Grímr se la llevaba al siguiente. Sin ella, el éter se para. «No se anotó ninguna muerte. Se terminaron.» Era verdad, a la letra.
@@ -83,7 +84,7 @@ Pliego lo redacta y lo lee en voz alta. Está del lado del papel: no avisa a nad
 
 ## Los personajes
 - **SKI.** Empieza la temporada negociando y la termina regalando. Aprende a callarse, porque los chistes eran para no oír. Deja de preguntarse cuánto le queda y empieza a preguntarse para qué.
-- **Grímr.** Ensaya. Cada capítulo hace, mal, algo de persona: pide las cosas por favor, intenta un chiste, pregunta a qué sabe algo. Es entrañable y da miedo, porque el público sabe para qué ensaya. No es un villano: es alguien que quiere una cosa razonable y la ha pagado con lo de otros.
+- **Grímr.** Ensaya. Cada capítulo hace, mal, algo de persona: pide las cosas por favor, intenta un chiste, pregunta a qué sabe algo. Y en cada mundo pregunta por la parte aburrida: a qué hora se cena, si hay huerto, si aquí se jubila la gente. Parece un chiste hasta el capítulo 15. Es entrañable y da miedo, porque el público sabe para qué ensaya. No es un villano: es alguien que quiere una cosa razonable y la ha pagado con lo de otros.
 - **Pliego.** Lleva la columna «Motivo». Es el primero que lo entiende todo, en el capítulo 14, y se pasa uno entero intentando decirlo sin romper el secreto profesional.
 - **Brusca.** Salta entre los mundos porque **se comió una etiqueta**. En el capítulo 1 ya estaba mascando una. Para el almacén, Brusca es una pieza de SKI. Consta.
 - **La Recolectora.** En el capítulo 13 se ve su casa y se sabe para qué junta éter. No quiere un tesoro: quiere que su pantano no se seque.
@@ -142,6 +143,7 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 **El motor:** le confunden con otro portador, el que cobraba el triple y por adelantado. Le guardan la habitación desde hace doscientos años. SKI finge ser él, porque la cena es gratis. En la mesa falta una cuchara, y SKI la ha visto: estaba con una bota y un contrato, en una caja del almacén, en el capítulo 5.
 **La pieza seria:** aquel prometió volver. La mano negra de SKI se mueve sola y le hace a la posadera un gesto que él no conoce. Ella sí. SKI deja de fingir y se lo cuenta.
 **Lo que se sabe:** el otro llegó al 100 %. Aquí se despidió. «Me dijo que no dolía. Me dijo que era como irse quedando sin ruido.»
+**Grímr ensaya:** es el primer sitio que le gusta. «Aquí no pasa nada.» · SKI: «Ya. Qué horror.» · Grímr: «...No.»
 **El precio:** el brazo izquierdo, por ir a buscar lo que el otro dejó a medias.
 **El cierre:** SKI le trae la cuchara. Y aprende el primero de los nueve nombres.
 **Tarjeta:** 49 %. Es la primera en la que SKI se queda mirándola.
@@ -150,7 +152,7 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 **El mundo:** el sitio adonde va a parar el éter de todas partes. Un pantano negro y precioso, con su propia luz, y casi seco. Es la casa de la Recolectora.
 **El contrato:** ella le contrata a él, sin letra pequeña. Pliego no se fía de un contrato tan corto.
 **El motor:** aquí SKI no es raro. Hay crías de babosa que duermen en charcos de éter y lo mueven como quien canta. Se ríen de cómo lo hace él. «No se manda. Se acompaña.»
-**Lo que se sabe:** la Recolectora hizo un trato con la máscara hace siglos: Grímr se quedaba «lo blando» y a ella le tocaban las cáscaras, para el pantano. Nunca se las dio. Ella sabe lo que pretende Grímr y no puede decirlo, porque firmó. Pero sabe preguntar.
+**Lo que se sabe:** la Recolectora hizo un trato con la máscara hace muchísimo: Grímr se quedaba «lo blando» y a ella le tocaban las cáscaras, para el pantano. Nunca se las dio. Ella sabe lo que pretende Grímr y no puede decirlo, porque firmó. Pero sabe preguntar.
 - La Recolectora: «¿Y si un día no queda nada suyo, caballero, de quién será lo que quede?»
 
 **El precio:** los pulmones, buceando a por ella. Sí, a por ella.
@@ -168,6 +170,10 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 **El mundo:** el almacén. Brusca lleva a SKI de la manga hasta el fondo.
 **El motor:** el espejo, los frascos vacíos y, bajo la sábana, alguien de su altura. No hay bromas durante un minuto. SKI le tapa con la sábana los pies, que se habían quedado fuera.
 **La discusión:** es la escena de la temporada. Grímr no miente: contesta a todo.
+- SKI: «¿Para qué lo quieres?»
+- Grímr: «Para jubilarme.»
+- SKI: «...No tiene gracia.»
+- Grímr: «No es una broma.»
 - SKI: «¿Y yo?»
 - Grímr: «Tú terminas.»
 - SKI: «¿Me muero?»
@@ -192,8 +198,12 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 2. **El 100 %.** Las runas de la máscara se apagan. El cuerpo abre los ojos. SKI está quieto en el décimo sitio, en la postura de reposo, igual que los otros nueve. Silencio largo. Pliego cierra la tapa. Brusca apoya la cabeza en su pie.
 3. **La sobra.** Un clac. Un dedo negro se mueve.
    - SKI: «...Qué silencio. ¿Ahora quién lleva la cuenta?»
-4. **La trampa, leída.** Pliego lee la cláusula, encantado. Grímr busca la máscara: sin ella envejecerá, se romperá y se morirá, y nadie va a sustituirle nada.
-   - Grímr: «Era una broma.»
+4. **La trampa, leída.** Pliego lee la cláusula, encantado. Grímr quiere guardarla, y no por ambición: le da miedo que alguien se la ponga y vuelva a empezar todo.
+   - Grímr: «La máscara se queda aquí. Cerrada.»
+   - SKI: «Si se queda aquí, me termino.»
+   - Grímr: «Está en el contrato.»
+   - SKI: «Las sobras son mías. También está en el contrato.»
+   - Grímr: «Eso era una broma.»
    - SKI: «Te lo dije tres veces.»
 5. **La casi pelea.** SKI tiene todo el poder y nueve motivos detrás, en una balda. El éter le hace una espada enorme. Grímr no sabe ni ponerse de pie. Tropieza. Tiembla.
    - Grímr: «Hace frío.»
@@ -213,6 +223,11 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 8. **La pregunta tres.** SKI: «¿Puedo volver a casa?» · Grímr: «No quiero contestar.» · SKI: «Tienes que decirlo.» · Grímr: «...Sí. Desde el cuarto mundo.» Silencio. SKI se ríe el primero.
 9. **El salto.** Lo abre SKI. Sale torcido, como Ganga. En la cueva de Hvítmark recoge su casco abollado y se lo pone a Grímr. Se asoma a la loma: abajo, la Compañía Gris. Pim levanta la cabeza. SKI saluda con la mano y no baja todavía.
    - SKI: «Antes tengo que pedir perdón en un sitio.»
+   - Grímr: «¿Es peligroso?»
+   - SKI: «Hay un pato.»
+   - Grímr: «...¿Y lo demás?»
+   - SKI: «Lo demás es lo más aburrido que he visto en mi vida.»
+   - Grímr: «Voy.»
 
 **Tarjeta:** ya no es una piedra. Es un papel, con la letra de SKI, y Grímr dicta desde fuera de cuadro:
 **ÉTER: 100 %** · **No hay prisa.**
@@ -233,13 +248,28 @@ El primer especial avisaba en la cabecera de que «no consta». Este lo cambia: 
   - SKI: «¿Qué ha dicho?»
   - Grímr: «Cuac.»
   - SKI: «¿Solo?» · Grímr: «Creo que ya no traduzco.»
-- **Grímr y el pato.** Sin la máscara sigue sabiendo dónde está el peligro. No se sienta a menos de tres metros.
+- **Grímr se retira.** Va mirando Almagre como quien mira un piso. El reloj funciona, hay huerto, hay siesta, los vecinos preguntan por las rodillas. No pasa nada. Es perfecto. Solo tiene una pega, y lleva sombrero.
+  - Grímr: «Quiero quedarme.»
+  - SKI tarda en contestar. Es la primera vez que alguien se va de su lado sin dejarlo tirado.
+  - SKI: «¿Con el pato?»
+  - Grímr: «...Es un buen vecino. Desde lejos.»
+  - Pliego saca, sin que nadie se lo pida, el contrato del primer especial. «Retirar.» No pone a quién. Lo sella: **CUMPLIDO**. Dos temporadas después, SKI ha retirado a alguien en Almagre.
+- **Grímr y el pato.** Acaban compartiendo banco, uno en cada punta. Ninguno dice nada. Es el mejor día de Grímr en milenios.
 - **La silla.** Atardece. SKI va a quedarse de pie, como siempre. Doña Paz le señala la silla. En la placa sigue su vale. «Esa está cogida.» La habían guardado para él.
-- **El remate.** Se quita el abrigo. Se sienta. Le ponen un plato. Un patito se le duerme en la mano de éter. No lo nota, y aun así no la mueve.
+- **La cena.** Se quita el abrigo. Se sienta. Le ponen un plato. Al lado, Grímr se quema la lengua con la sopa y lo anota. Un patito se le duerme a SKI en la mano de éter. No lo nota, y aun así no la mueve.
+- **La despedida.** Al amanecer. SKI se va con Brusca, Pliego y la máscara, que ya no dice nada.
+  - Grímr: «Peligro.»
+  - SKI: «¿Cuál?»
+  - Grímr: «Todos. Ten cuidado.»
+  - Es lo mismo que le ha dicho siempre. Es la primera vez que suena así.
+  - SKI: «¿Y ahora quién me avisa?»
+  - Grímr le da la libreta. En la última página pone: **«No hay prisa. Vuelve a cenar.»**
 - **Tarjeta:** **ÉTER: 100 %** · **Una silla.** · **Consta.**
 
 ## Después: la temporada 3, en dos líneas
-Aventuras más tranquilas, porque ya no le obliga nadie a buscar el peligro. El hilo: SKI busca si se puede volver a notar una caricia, y Grímr hace todo por primera vez (el hambre, un resfriado, una deuda propia). Primer capítulo: la plaza de Brann.
+Aventuras más tranquilas, porque ya no le obliga nadie a buscar el peligro. El hilo: SKI busca si se puede volver a notar una caricia. Primer capítulo: la plaza de Brann.
+- **Grímr no viaja.** SKI sigue hablándole a la máscara por costumbre, y ahora el silencio es la respuesta. Es otro chiste, y un poco triste.
+- **Cada capítulo termina con una postal de Grímr desde Almagre**, en lugar de la tarjeta del éter: «Tomates: siete. Uno, malo. Se anota.» Va envejeciendo en las postales, despacio y contento. Se le puede ir a ver.
 
 ## Producción
 - **Duración:** de 10 a 13 minutos, salvo el 16.
@@ -253,9 +283,8 @@ Aventuras más tranquilas, porque ya no le obliga nadie a buscar el peligro. El 
 - **Primeros planos dibujados aparte**, desde el guion: la mano izquierda, la cuchara, la sábana, la capa, la silla.
 - **Orden de trabajo:** el mapa del éter → el 9 → del 10 al 13 (se pueden hacer a la vez) → el 14 → el 15 y el 16 seguidos, con el mismo equipo → el especial.
 
-## Por decidir
-Lo escrito arriba vale si no se dice otra cosa.
-1. **¿Grímr viaja con SKI después del 16?** Aquí, sí: el dúo es el corazón de la serie. La otra opción es que se quede a vivir en Almagre.
-2. **¿Se ve la cara?** Aquí, no.
-3. **Los nueve:** aquí descansan. Traerlos de vuelta quitaría peso a todo lo demás.
-4. **El primer especial pasa a ser canon.** Hace falta para que la silla funcione.
+## Decidido con el director
+1. **Grímr no sigue viajando.** Se retira a vivir tranquilo y a morirse de viejo.
+2. **La cara no se ve.** SKI sí la ve.
+3. **Los nueve descansan.** No vuelven.
+4. **El primer especial pasa a ser canon** en la serie de SKI.
