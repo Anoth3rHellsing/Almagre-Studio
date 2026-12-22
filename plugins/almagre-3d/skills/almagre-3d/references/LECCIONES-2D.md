@@ -1858,3 +1858,25 @@ La película se ríe de que en la serie todo pase fuera de cámara, y luego lo e
 - **Un modo ligero que solo mira el reloj al reproducir** ayuda a quien no tiene tarjeta gráfica y no cambia ni una captura ni un vídeo exportado.
 - **Una prueba que carga solo algunos decorados da errores en el corte con la escena vecina.** Son de la prueba: se confirma con el barrido completo antes de tocar nada.
 - **Si el límite de tiempo cierra el navegador, los «errores» no son de la película.** Se mira el primer mensaje, no el recuento.
+
+## Lienzo: el motor del 2D pintado (acuarela, tinta, papel y gouache; demo «La carta de las cuatro estaciones», 1:06)
+- **Un material es una forma de pintar, no un decorado.** Las piezas (árbol, casa, monte) se construyen con tres primitivas (`forma`, `trazo`, `velo`) y cada material sabe pintar esas tres: con una sola descripción salen los cuatro, y una pieza nueva también.
+- **El papel no se multiplica dos veces.** Rellenar con el crema del papel y encima multiplicar un color que ya lo lleva deja la acuarela sucia y gris. La reserva va en blanco casi puro.
+- **El granulado no puede oscurecer de media.** Una textura en `multiply` con valores de 185 a 255 baja toda la imagen un 15 %. La del pigmento lleva motas oscuras y claras que se compensan, en `source-atop`.
+- **Una banda de niebla por tiras enseña las costuras.** Se pinta en un lienzo pequeño, píxel a píxel, y se estira.
+- **El paso sale de la distancia recorrida, no del tiempo.** Fase = x / zancada, y el pie apoyado retrocede lo mismo que avanza el cuerpo: no patina a ninguna velocidad y se para donde se para la ruta.
+- **De pie, la cadera va casi a la altura de las piernas estiradas.** Con un 7 % de sobra ya parecen agachados.
+- **Un primer plano se pinta aparte.** Una capa pintada para el plano general sale borrosa con zoom 3. Se vuelve a pintar solo lo que ve esa toma, con la misma semilla y los mismos límites, para que cada brizna quede en su sitio.
+- **Las partículas no crecen lo mismo que el zoom:** al acercarse, los copos parecían pelotas. Su tamaño se divide por zoom^0,6.
+- **Un aviso que falla siempre no es un aviso.** El verificador decía «habla y no sale en el plano» en películas de Escenarios que guardan sus sprites al cargar, donde no puede saberlo: se quitó ahí y se quedó en Lienzo, donde sí lo sabe.
+
+## Almagre 2D y 2.5D: un mismo mundo, plano o de cartón (demos de 22 s)
+- **Dos motores, una sola descripción.** La escena dice qué hay y dónde, en cm; cada motor decide cómo se ve. Así el mismo archivo da la película plana y la de papel, y una corrección en una pieza llega a las dos.
+- **Un personaje plano no necesita perspectiva propia: necesita canto.** Una lámina con 2 cm de grosor, borde claro y sombra real se lee como cartón; sin canto, como una pegatina flotando.
+- **El recorte mira a la cámara, pero con tope (38°).** Si la sigue del todo, parece un cartel que gira y su sombra baila; si no la sigue, desaparece de canto.
+- **Darse la vuelta es girar la lámina 180°,** no cambiar de dibujo: la cara de atrás ya es el dibujo en espejo.
+- **Los píxeles ampliados se suavizan mal en la gráfica.** Se amplía antes el dibujo sin suavizar (×2 a ×8) y luego se escala suave: quedan nítidos y el zoom no tiembla.
+- **La noche física es negra.** Con personajes de capa oscura, de noche hace falta más luz de cielo, más luna y un relleno propio mínimo en los recortes; el contraste lo da el fondo, no la oscuridad.
+- **«Apóyate en lo que haya debajo» necesita un techo.** Buscando la superficie más alta, un personaje acababa de pie sobre las vigas de la taberna. Se busca hasta 200 cm.
+- **Un fondo lejano se acaba.** Las siluetas de montes se repiten en espejo a los lados: la junta no se ve y la cámara puede correr.
+- **La luz de noche en 2D es un mapa que multiplica,** no un velo encima: se pinta pequeño, con el tono de la hora y manchas de los focos, y lo que brilla se dibuja después.

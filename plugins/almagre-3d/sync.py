@@ -14,7 +14,7 @@ BASE = {'01_base.js': 'laboratorio/src/01_base.js', '02_acuarela.js': 'escenario
         '30_elenco.js': 'personajes/src/elenco.js', '31_marcas.js': 'marcas/src/marcas.js'}
 # funciones sueltas de módulos que mezclan pintura (sirve) y dibujo en 2D (no sirve aquí)
 TROZOS = {'11_materiales_extra.js': ('escenarios/src/27_calidad.js', r'^mat\w+$|^texDesgaste$|^cieloHora$'), '23_clips.js': ('escenarios/src/25_vertical.js', r'^clip(Box|Draw)$')}
-HERR = ['navegador.py', 'video.py', 'duplicados.py']
+HERR = ['navegador.py', 'video.py', 'duplicados.py', 'verifica.py', 'inspector-escenarios.js', 'api.py', 'lecciones.py']
 
 def rb(p):
     with open(p, 'rb') as f: return f.read()

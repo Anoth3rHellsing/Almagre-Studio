@@ -2,6 +2,22 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.36.1] — Almagre 2D y Almagre 2.5D
+- Dos skills nuevos, cada uno con su versión y su changelog: [`almagre-2d`](plugins/almagre-2d/) (pixel art en 2D con profundidad, series SKI y Ramiro Lagos) y [`almagre-2-5d`](plugins/almagre-2-5d/) (los mismos personajes como recortes de cartón en un mundo 3D). Un mismo archivo de escenas funciona en los dos.
+- `api.py` conoce los motores nuevos y `verifica.py --t` acepta los segundos separados por comas.
+- Los motores Escenarios y Lienzo no cambian.
+
+## [1.36.0] — *Lienzo*: el 2D pintado tiene motor
+- **Motor Lienzo** (`Claude-Hollywood/lienzo/src/`, plantilla `assets/plantilla-2d/`): una escena se describe una vez, por capas con profundidad, y se pinta en acuarela, tinta sumi-e, papel recortado o gouache. Hasta ahora esas técnicas solo estaban explicadas; el skill no traía código que funcionara.
+  - Personajes articulados que caminan sin patinar, con poses, caras, telas al viento y objetos en la mano; viento en las ramas, agua con reflejo, niebla, humo, pétalos, nieve, lluvia y luces.
+  - Cámara con encuadre automático (horizontal y vertical), escenas que se pintan solas, transiciones de tinta y de página, letra de cuento sobre tira de papel, instrumentos acústicos sintetizados y partitura en texto.
+  - Demo de 66 s: *La carta de las cuatro estaciones*, una estación por material.
+- **`verifica.py`**: una orden construye, revisa cada toma y diálogo (cortados, tapados, que flotan, confundidos con el fondo, letra sobre la cara), errores, determinismo y volumen, y deja una hoja de contacto. Sirve para Lienzo, para Almagre 3D y para cualquier HTML de Escenarios ya hecho, sin tocar su motor.
+- **`api.py` y `lecciones.py`**: la referencia sale de los comentarios del código, y las lecciones se buscan por síntoma en vez de leerse enteras (100 000 tokens).
+- **`SKILL.md` pasa de 33 KB a 8 KB:** lo largo se conserva en `GUIA-ESCENARIOS.md`, `ALMAGRE.md` y `PRODUCCION.md`, y se lee solo cuando toca.
+- `sync.py --check` compara el contenido del zip y no sus bytes, que cambian con la versión de zlib.
+- El motor Escenarios y las películas no cambian.
+
 ## [1.35.23] — *Fuera de cámara* (especial de Navidad)
 - Añadido el especial de Navidad de Ramiro Lagos (*Fuera de cámara*, 22:48): decorados con luz horneada, personajes iluminados por píxel y modo ligero para equipos sin tarjeta gráfica.
 - Nuevo módulo del motor: bocadillos con carácter (`escenarios/src/17_bocadillos.js`).

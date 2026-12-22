@@ -31,6 +31,8 @@ jobs:
               '.claude-plugin/marketplace.json',
               'plugins/sumi-e-canvas-film/.claude-plugin/plugin.json',
               'plugins/almagre-3d/.claude-plugin/plugin.json',
+              'plugins/almagre-2d/.claude-plugin/plugin.json',
+              'plugins/almagre-2-5d/.claude-plugin/plugin.json',
               'Claude-Hollywood/herramientas/clips.json',
           ]:
               with open(path, encoding='utf-8') as fh:
@@ -50,6 +52,8 @@ jobs:
       - name: Comprobar la variante 3D (copias, API, zip, plantilla y muestrario)
         run: |
           python3 plugins/almagre-3d/sync.py --check
+          python3 plugins/almagre-2d/sync.py --check
+          python3 plugins/almagre-2-5d/sync.py --check
           python3 plugins/almagre-3d/skills/almagre-3d/assets/plantilla/build.py --src plugins/almagre-3d/pruebas --nombre muestrario
           rm -rf plugins/almagre-3d/skills/almagre-3d/assets/plantilla/dist
 
@@ -59,6 +63,8 @@ jobs:
           python3 Claude-Hollywood/herramientas/duplicados.py \
             plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla/dist/pelicula.html
           rm -rf plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla/dist
+          python3 plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla-2d/build.py
+          rm -rf plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla-2d/dist
 
       - name: Construir referencia (vapor-y-bit) y zonas compartidas (mapas)
         run: |

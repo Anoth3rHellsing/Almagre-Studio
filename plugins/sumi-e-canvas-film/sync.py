@@ -27,7 +27,15 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 HW = os.path.join(ROOT, 'Claude-Hollywood')
 SK = os.path.join(HERE, 'skills', 'sumi-e-canvas-film')
 PL = os.path.join(SK, 'assets', 'plantilla')
+PL2 = os.path.join(SK, 'assets', 'plantilla-2d')
 ZIP_PATH = os.path.join(ROOT, 'dist', 'sumi-e-canvas-film.zip')
+
+# Motor Lienzo (2D pintado): lo propio vive en Claude-Hollywood/lienzo/src; lo demás se comparte con Escenarios
+LIENZO_BASE = {
+    '01_base.js': 'laboratorio/src/01_base.js', '02_acuarela.js': 'escenarios/src/00_wc.js', '20_dialogo.js': 'escenarios/src/16_dialogo.js',
+    '21_audio.js': 'escenarios/src/17_audio.js', '22_transiciones.js': 'escenarios/src/20_transiciones.js', '30_elenco.js': 'personajes/src/elenco.js',
+}
+LIENZO_CLIPS = ('23_clips.js', 'escenarios/src/25_vertical.js', r'clip(?:Box|Draw)')
 
 # Herramientas internas del monorepo que no se incluyen en el skill público
 EXCLUIR_SCRIPTS = {'construir.py'}
@@ -69,6 +77,16 @@ def _plan_archivos(ver):
     add_copy(os.path.join(HW, 'marcas', 'src', 'marcas.js'), os.path.join(PL, 'motor', 'marcas.js'))
     for f in sorted(glob.glob(os.path.join(HW, 'mapas', 'src', '*.js'))):
         add_copy(f, os.path.join(PL, 'motor', 'mapas', os.path.basename(f)))
+
+    # 1 bis. Motor Lienzo
+    for n, o in LIENZO_BASE.items():
+        add_copy(os.path.join(HW, *o.split('/')), os.path.join(PL2, 'motor', 'base', n))
+    n, o, patron = LIENZO_CLIPS
+    txt = open(os.path.join(HW, *o.split('/')), encoding='utf-8').read()
+    trozos = re.findall(r'^function ' + patron + r'\b.*?^\}$', txt, re.M | re.S)
+    esperados[os.path.join(PL2, 'motor', 'base', n)] = (f'/* COPIA parcial de Claude-Hollywood/{o} (la hace sync.py; no se edita aquí) */\n' + '\n'.join(trozos) + '\n').encode()
+    for f in sorted(glob.glob(os.path.join(HW, 'lienzo', 'src', '*.js'))):
+        add_copy(f, os.path.join(PL2, 'motor', 'lienzo', os.path.basename(f)))
 
     # 2. Guías de referencia
     for n in ['ESCENARIOS.md', 'LECCIONES.md', 'FONDOS.md', 'RIG.md', 'LEGADO.md', 'REGLAS.md']:
@@ -118,6 +136,12 @@ def _build_zip_bytes(skill_dir):
     return buf.getvalue()
 
 
+def _igual_zip(a, b):
+    """Compara contenidos y no bytes: zlib comprime distinto según la versión."""
+    lee = lambda x: {i.filename: i.CRC for i in zipfile.ZipFile(io.BytesIO(x)).infolist()}
+    return lee(a) == lee(b)
+
+
 def _verificar_changelog(ver):
     cl_path = os.path.join(ROOT, 'CHANGELOG.md')
     if not os.path.isfile(cl_path):
@@ -129,12 +153,21 @@ def _verificar_changelog(ver):
         sys.exit(1)
 
 
-def _probar_plantilla():
-    r = subprocess.run([sys.executable, os.path.join(PL, 'build.py')], capture_output=True, text=True)
-    print('plantilla:', (r.stdout + r.stderr).strip())
-    shutil.rmtree(os.path.join(PL, 'dist'), ignore_errors=True)
+def _api_lienzo():
+    """references/API-LIENZO.md: sale de los comentarios del motor, así no se queda vieja."""
+    r = subprocess.run([sys.executable, os.path.join(SK, 'scripts', 'api.py'), '--md'], capture_output=True, text=True, encoding='utf-8')
     if r.returncode:
-        sys.exit(1)
+        sys.exit(r.stderr)
+    return os.path.join(SK, 'references', 'API-LIENZO.md'), r.stdout.encode('utf-8')
+
+
+def _probar_plantilla():
+    for pl in (PL, PL2):
+        r = subprocess.run([sys.executable, os.path.join(pl, 'build.py')], capture_output=True, text=True)
+        print(os.path.basename(pl) + ':', (r.stdout + r.stderr).strip())
+        shutil.rmtree(os.path.join(pl, 'dist'), ignore_errors=True)
+        if r.returncode:
+            sys.exit(1)
 
 
 def main():
@@ -147,6 +180,8 @@ def main():
     carpetas_limpias = [
         os.path.join(PL, 'motor', 'escenarios'),
         os.path.join(PL, 'motor', 'mapas'),
+        os.path.join(PL2, 'motor', 'base'),
+        os.path.join(PL2, 'motor', 'lienzo'),
         os.path.join(SK, 'scripts'),
     ]
 
@@ -165,10 +200,14 @@ def main():
                     if os.path.isfile(p) and p not in esperados_set:
                         desfases.append(f'{os.path.relpath(p, ROOT)} (sobrante)')
 
+        api, contenido = _api_lienzo()
+        if not os.path.isfile(api) or _read_bytes(api) != contenido:
+            desfases.append(os.path.relpath(api, ROOT))
+
         _probar_plantilla()
 
         zip_esperado = _build_zip_bytes(SK)
-        if not os.path.isfile(ZIP_PATH) or _read_bytes(ZIP_PATH) != zip_esperado:
+        if not os.path.isfile(ZIP_PATH) or not _igual_zip(_read_bytes(ZIP_PATH), zip_esperado):
             desfases.append(os.path.relpath(ZIP_PATH, ROOT))
 
         if desfases:
@@ -186,6 +225,9 @@ def main():
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         with open(dst, 'wb') as fh:
             fh.write(contenido)
+    api, contenido = _api_lienzo()
+    with open(api, 'wb') as fh:
+        fh.write(contenido)
 
     _probar_plantilla()
 
