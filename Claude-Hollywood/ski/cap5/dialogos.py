@@ -25,11 +25,11 @@ def J(linea): return ('J',) + linea[1:]
 def P(s, k=None): return ('P', s, k)
 def M(k): return ('M', k)
 def R(big, small, col='#e8eef8', dur=3.0): return ('R', big, small, col, dur)
-def S(txt, mood='normal', face=None, k=None, hold=.35, gap=.4): return L('ski', txt, mood, face, hold=hold, gap=gap, k=k)
-def G(txt, k=None, hold=.6, gap=.5, mood='grimr'): return L('grimr', txt, mood, {}, hold=hold, gap=gap, k=k)
+def S(txt, mood='normal', face=None, k=None, hold=.35, gap=.33): return L('ski', txt, mood, face, hold=hold, gap=gap, k=k)
+def G(txt, k=None, hold=.55, gap=.4, mood='grimr'): return L('grimr', txt, mood, {}, hold=hold, gap=gap, k=k)
 SAR, ALR, RIS, TRI, DOL = {'expr': 'sarcasmo'}, {'expr': 'alarma'}, {'expr': 'risa'}, {'expr': 'triste'}, {'expr': 'dolor'}
-def PL(txt, mood='pedante', k=None, hold=.4, gap=.4): return L('pliego', txt, mood, {}, hold=hold, gap=gap, k=k)
-def RE(txt, k=None, hold=.6, gap=.5, mood='viscoso'): return L('recolectora', txt, mood, {}, hold=hold, gap=gap, k=k)
+def PL(txt, mood='pedante', k=None, hold=.4, gap=.33): return L('pliego', txt, mood, {}, hold=hold, gap=gap, k=k)
+def RE(txt, k=None, hold=.6, gap=.4, mood='viscoso'): return L('recolectora', txt, mood, {}, hold=hold, gap=gap, k=k)
 SCENES = [
  # ============================== 0 · INTRO (la cabecera de la serie) ==============================
  ('SKINT', 0.0, [P(1.2, 'golpe'), P(3.5, 'mascara'), P(3.5, 'frascos'), P(4.2, 'logo'), P(3.6, 'capitulo'), P(.8, 'funde')]),
@@ -64,7 +64,7 @@ SCENES = [
  # silencio (dos a la vez) · suela: SKI levanta la bota y se mira la suela (DENEGADO); la baja: otra huella · nocontesta: Pliego espera con la pluma en alto;
  #   SKI lleva un rato agachado mirando algo en el suelo · baba: SKI señala el suelo · rastro: el rastro brillante, que se va en dirección contraria a las estanterías caídas
  # andar: SKI echa a andar; Brusca lo sigue; Pliego recoge la lengua y va detrás, a saltitos
- ('SKPAR', 0.2, [P(2.0, 'cruz'),
+ ('SKPAR', 0.2, [P(1.5, 'cruz'),
    G('Pierna izquierda, parcial.', k='pierna'),
    PL('Presente.', k='presente1'),
    G('Índice derecho. Mano derecha.', k='indice'),
@@ -76,35 +76,35 @@ SCENES = [
    G('Silencio.', k='silencio', hold=.8), J(PL('Silencio.', k='silencio2', hold=.8)),
    PL('Lo negro cuadra. Ahora, la otra columna.', k='columna'),
    G('No hay otra columna.', k='nocolumna'),
-   PL('Partida doble. Todo lo que entra sale de algún sitio. Aquí entra éter. ¿Qué sale?', k='partida', hold=.8), P(2.4, 'nocontesta'),
+   PL('Partida doble. Todo lo que entra sale de algún sitio. Aquí entra éter. ¿Qué sale?', k='partida', hold=.8), P(1.7, 'nocontesta'),
    G('Hace frío.', k='frio1', hold=.9),
    S('¿Frío? Tú no tienes ni cuello.', 'normal', SAR, k='cuello'),
-   PL('No contesta. Consta.', 'bajito', k='consta'), P(1.0, 'baba'),
+   PL('No contesta. Consta.', 'bajito', k='consta'), P(.7, 'baba'),
    S('Eh, contables. Vuestro alguien ha dejado baba.', 'normal', {}, k='contables'), P(2.0, 'rastro'),
    G('Síguelo.', k='siguelo'),
    S('¿Pagas?', 'normal', {}, k='pagas'),
    G('No.', k='no', hold=.6),
-   S('Entonces es un paseo.', 'normal', SAR, k='paseo'), P(2.6, 'andar')]),
+   S('Entonces es un paseo.', 'normal', SAR, k='paseo'), P(2.3, 'andar')]),
  # ============================== 3 · EL PASEO ==============================
  # huellas: andando; el rastro a un lado y detrás DENEGADO, DENEGADO, DENEGADO · pelusas: ojos bajo las baldas; una sale, huele una huella, lee el sello y la rodea
  # cajas: cambia la sección: cajas de madera con etiquetas en runas · abre: SKI abre una: una bota, una cuchara y un papel doblado · prueba: Pliego lo prueba con la lengua
  # cuello: Brusca estira el cuello hacia el papel; SKI le pone la mano delante · sorpresa: se miran; él también se sorprende
  # guarda: guarda el contrato y cierra la caja; Brusca, digna, se come la etiqueta de la caja · estatua: siguen; al fondo, en una balda alta, la figura negra
  # escucha: SKI se para: el clac suena ahora por delante
- ('SKPAS', 0.2, [P(3.4, 'huellas'),
-   P(3.8, 'pelusas'), P(2.6, 'cajas'), P(2.8, 'abre'), P(1.2, 'prueba'),
+ ('SKPAS', 0.2, [P(2.6, 'huellas'),
+   P(3.4, 'pelusas'), P(2.1, 'cajas'), P(2.8, 'abre'), P(1.2, 'prueba'),
    PL('Contrato de mercenario. Antiguo.', k='contrato'),
    S('¿Otro mercenario? ¿Aquí?', 'normal', ALR, k='otro'),
    PL('Cobraba el triple que tú.', k='triple'),
    S('No lo digas.', 'normal', SAR, k='nolodigas'),
    PL('Y por adelantado.', k='adelantado', hold=.7), P(1.4, 'cuello'),
    S('Ese no.', 'normal', {}, k='eseno', hold=.5), P(1.6, 'sorpresa'),
-   S('...No sé por qué. Ese no.', 'bajito', {}, k='nose', hold=.7), P(2.8, 'guarda'), P(2.4, 'estatua'),
+   S('...No sé por qué. Ese no.', 'bajito', {}, k='nose', hold=.7), P(2.8, 'guarda'), P(1.8, 'estatua'),
    S('Mira. Una estatua. Por fin alguien con un poco de gusto.', 'normal', {}, k='gusto'),
    G('No es una estatua.', k='noestatua'),
    S('¿Y qué es?', 'normal', {}, k='quees'),
    G('Hace frío.', k='frio2', hold=.9),
-   P(2.4, 'escucha'),
+   P(2.0, 'escucha'),
    S('¿Eso no se había ido por allí? ¿Por qué suena por delante?', 'normal', ALR, k='pordelante'),
    G('El pasillo es redondo.', k='redondo'),
    S('Has dicho que no se acababa.', 'normal', {}, k='acababa'),
@@ -117,23 +117,23 @@ SCENES = [
  # dentro: dentro de su cuerpo, entre los frascos, flota de pie una figura negra pequeña · inclina: hacia la máscara, muy cortés · FRIO: todas las runas, enorme
  # silencio: las pelusas se esconden; una taza tiembla en su plato · frio4 (dos a la vez, por encima de la cabeza de SKI) · sirve: una taza que nadie va a beber
  # costados: enseña los costados: no tiene con qué · lengua: Pliego desenrolla la lengua · firma: SKI firma sin leer; Pliego lo mira firmar
- ('SKVIS', 0.2, [P(3.6, 'nave'), P(1.4, 'chistera'),
+ ('SKVIS', 0.2, [P(3.1, 'nave'), P(1.4, 'chistera'),
    RE('Caballero. Qué puntualidad. Le esperaba dentro de dos mundos.', k='puntualidad'),
    S('¿Cómo ha entrado?', 'normal', ALR, k='entrado'),
    RE('Por debajo de la puerta.', k='puerta', hold=.8),
    S('¿Hay puerta? ¿Hay PUERTA?', 'grito', ALR, k='haypuerta'),
    G('Hace frío.', k='frio3', hold=.8), P(2.2, 'dentro'), P(1.4, 'inclina'),
    RE('He venido por las cáscaras. A usted no le hacen falta. Usted se queda con lo blan...', k='cascaras', hold=.05, gap=.05),
-   G('HACE FRÍO.', k='FRIO', hold=1.0, mood='grito'), P(2.6, 'silencio'),
+   G('HACE FRÍO.', k='FRIO', hold=1.0, mood='grito'), P(2.2, 'silencio'),
    RE('...Ah. No lo sabe.', k='nolosabe', hold=.9),
    S('¿Qué no sé?', 'normal', ALR, k='quenose'),
    RE('Qué torpeza la mía. Hace un frío espantoso.', k='torpeza'),
    G('Hace frío.', k='frio4', hold=.9), J(RE('Hace frío.', k='frio4b', hold=.9)),
    S('¡Dejad de hablar por encima de mi cabeza! ¡Es MI cabeza!', 'grito', ALR, k='cabeza'),
-   G('Es compartida.', k='compartida', hold=1.0), P(2.2, 'sirve'),
+   G('Es compartida.', k='compartida', hold=1.0), P(1.9, 'sirve'),
    RE('A lo nuestro. Me debe usted cuarenta sellos.', k='cuarenta'),
    S('Dijo que era una inversión.', 'normal', {}, k='inversion'),
-   RE('Y las inversiones rinden. Necesito un mozo: nueve bultos. Yo no tengo con qué.', k='mozo'), P(2.0, 'costados'),
+   RE('Y las inversiones rinden. Necesito un mozo: nueve bultos. Yo no tengo con qué.', k='mozo'), P(1.7, 'costados'),
    S('¿Bultos de qué?', 'normal', {}, k='bultos'),
    RE('Negros. Rígidos. No se quejan.', k='rigidos', hold=.8),
    S('Como los clientes que a mí me gustan.', 'normal', SAR, k='clientes'), P(1.0, 'lengua'),
@@ -146,7 +146,7 @@ SCENES = [
  # depie: la pone de pie delante: la misma altura, los mismos hombros · para: LA MÚSICA SE PARA; solo queda el clac, lejos
  # silencio: SKI se mira la mano de éter y la pone junto a la del Hueco; no dice nada (el silencio más largo de la serie) · etiqueta: ve la etiqueta de runas de la muñeca
  # skuggi: la gira hacia la luz: skuggi · todos: la del segundo, la del tercero… cada vez más deprisa, hasta el último · abajo: plano desde abajo, la mesa
- ('SKBUL', 0.2, [P(3.2, 'trepa'), P(3.0, 'balda'), P(2.2, 'carga'),
+ ('SKBUL', 0.2, [P(2.8, 'trepa'), P(2.6, 'balda'), P(2.2, 'carga'),
    S('No pesa nada.', 'normal', {}, k='nopesa'),
    G('Está vacío.', k='vacio'),
    S('¿De qué?', 'normal', {}, k='deque'),
@@ -156,12 +156,12 @@ SCENES = [
    G('Te pareces tú. Él estaba antes.', k='estaba', hold=1.0),
    S('La cueva. Erais vosotros. ¿Qué sois?', 'normal', {}, k='conozco'),
    G('Hace fr...', k='frio5', hold=.05, gap=.05),
-   S('No. Frío, no.', 'normal', {}, k='friono', hold=.8), P(2.8, 'para'),
+   S('No. Frío, no.', 'normal', {}, k='friono', hold=.8), P(2.3, 'para'),
    G('Portadores.', k='portadores', hold=1.0),
    S('¿Y qué les pasó?', 'bajito', {}, k='paso'),
    G('Se terminaron.', k='terminaron', hold=1.0),
    S('¿Se murieron?', 'bajito', {}, k='murieron'),
-   G('No se anotó ninguna muerte. Se terminaron.', k='muerte', hold=1.2), P(6.0, 'silencio'), P(2.0, 'etiqueta'),
+   G('No se anotó ninguna muerte. Se terminaron.', k='muerte', hold=1.2), P(6.0, 'silencio'), P(1.7, 'etiqueta'),
    S('Esto sí lo sé leer. Me lo dijiste en la cueva.', 'bajito', {}, k='leer'), P(2.2, 'skuggi'), P(3.2, 'todos'),
    S('...¿A todos nos llamas igual?', 'normal', {}, k='igual'),
    G('Es más fácil de anotar.', k='facil', hold=1.0),
@@ -188,7 +188,7 @@ SCENES = [
    S('...¿Y quién los vac...?', 'bajito', ALR, k='quien', hold=.05, gap=.1), P(2.4, 'lote2'),
    RE('Señorita. Eso es documentación.', k='documentacion'), P(1.8, 'lote3'),
    RE('Tengo copia.', k='copia', hold=.8), P(4.4, 'lameton'),
-   P(1.0, 'chillido'), P(3.6, 'estampida'),
+   P(1.0, 'chillido'), P(3.9, 'estampida'),
    G('Peligro. Detrás.', k='peligro'),
    S('¿Para quién?', 'normal', ALR, k='paraquien'),
    G('Para el inventario.', k='inventario'),
@@ -206,25 +206,25 @@ SCENES = [
  # mueve: sigue aguantando; mueve un hombro, mueve el otro · momento · viaje: la cámara se va sola por el pasillo hasta los frascos del principio
  # plop: un frasco vacío se llena · escribe: la etiqueta se escribe sola: Hombro dcho. · pareja: junto a Hombro izq. · eco: de vuelta en la nave, el plop llega con eco
  # calla: silencio en todo el almacén, por primera vez · uno: muy lejos, uno solo: clac
- ('SKVUE', 0.2, [P(4.2, 'llegan'), P(1.8, 'planta'), P(1.2, 'clac1'), P(2.0, 'ganga'),
-   S('¡Mírala! ¡RECTA!', 'grito', RIS, k='recta', hold=.4), P(1.2, 'boing'), P(2.0, 'topetazo'), P(1.2, 'calzo'),
-   PL('Soy mobiliario. Sé estar.', k='mobiliario', hold=.7), P(2.4, 'nobasta'), P(2.8, 'guardia'), P(1.2, 'lomira'),
-   S('...Gracias.', 'bajito', {}, k='gracias', hold=.8), P(0.8, 'entiende'),
-   S('¡Brusca! ¡Los demás! ¡Tíralos!', 'grito', ALR, k='tiralos'), P(5.4, 'caen'), P(1.6, 'falta'),
-   RE('Permítame. El género no se golpea.', k='permitame', hold=.6), P(1.8, 'blup'), P(4.0, 'diez'), P(1.4, 'clac2'), P(2.0, 'polvo'),
+ ('SKVUE', 0.2, [P(4.4, 'llegan'), P(1.6, 'planta'), P(1.3, 'clac1'), P(1.9, 'ganga'),
+   S('¡Mírala! ¡RECTA!', 'grito', RIS, k='recta', hold=.4), P(1.2, 'boing'), P(1.9, 'topetazo'), P(1.0, 'calzo'),
+   PL('Soy mobiliario. Sé estar.', k='mobiliario', hold=.7), P(2.3, 'nobasta'), P(2.7, 'guardia'), P(1.5, 'lomira'),
+   S('...Gracias.', 'bajito', {}, k='gracias', hold=.9), P(1.1, 'entiende'),
+   S('¡Brusca! ¡Los demás! ¡Tíralos!', 'grito', ALR, k='tiralos'), P(5.4, 'caen'), P(1.5, 'falta'),
+   RE('Permítame. El género no se golpea.', k='permitame', hold=.6), P(1.8, 'blup'), P(4.8, 'diez'), P(1.5, 'clac2'), P(1.7, 'polvo'),
    S('Diez. Somos diez. Y cobramos todos lo mismo.', 'bajito', {}, k='somos'),
    G('Nada.', k='nada', hold=.7),
-   S('Eso.', 'bajito', {}, k='eso', hold=.7), P(1.0, 'crac'), P(2.4, 'eter'),
-   G('Hombro derecho. Se anota.', k='hombro', hold=1.0), P(2.2, 'mueve'),
-   S('...Ya no me duele ninguno de los dos.', 'bajito', {}, k='duele', hold=.9), P(1.8, 'momento'),
+   S('Eso.', 'bajito', {}, k='eso', hold=.7), P(1.0, 'crac'), P(2.2, 'eter'),
+   G('Hombro derecho. Se anota.', k='hombro', hold=.9), P(2.0, 'mueve'),
+   S('...Ya no me duele ninguno de los dos.', 'bajito', {}, k='duele', hold=.8), P(1.0, 'momento'),
    S('No sé si eso es bueno.', 'bajito', TRI, k='bueno', hold=.9),
-   G('Es simétrico.', k='simetrico', hold=1.0), P(3.4, 'viaje'), P(1.4, 'plop'), P(3.0, 'escribe'), P(1.8, 'pareja'), P(1.2, 'eco'),
+   G('Es simétrico.', k='simetrico', hold=1.0), P(3.0, 'viaje'), P(1.3, 'plop'), P(2.6, 'escribe'), P(1.6, 'pareja'), P(.8, 'eco'),
    S('¿Qué ha sido eso?', 'normal', ALR, k='quehasido'),
    G('Hace frío.', k='frio6', hold=.8),
    S('Siempre que dices eso, pasa algo.', 'normal', {}, k='siempre'),
    G('Correcto.', k='correcto', hold=.7),
    S('¿Y qué pasa?', 'normal', {}, k='quepasa'),
-   G('Frío.', k='frio7', hold=1.0), P(3.2, 'calla')]),
+   G('Frío.', k='frio7', hold=1.0), P(2.6, 'calla')]),
  # ============================== 8 · NUEVE BULTOS ==============================
  # montaje: SKI devuelve los Huecos a su balda, cada uno a su silueta de polvo, de dos en dos (uno en cada hombro); al fondo, las pelusas levantan las estanterías en cuadrilla
  # pequeno: coloca al último, el pequeño, todavía pegajoso; le quita el polvo con la manga; la familia de pelusas vuelve a su pecho · mesa: baja y se planta delante de la mesa
@@ -233,7 +233,7 @@ SCENES = [
  # pedidos: al lado de la puerta, una ventanilla con la persiana echada y un cartel con polvo: PEDIDOS · CERRADO; la cámara se queda un segundo de más · palpa: SKI palpa la puerta
  ('SKNUE', 0.2, [P(9.0, 'montaje'), P(3.4, 'pequeno'), P(1.8, 'mesa'),
    S('Nueve bultos. Llevados.', 'normal', {}, k='llevados', hold=.7), P(1.0, 'lee'),
-   PL('Porte de nueve bultos. No dice adónde. Cumplido.', k='cumplido', hold=.9), P(2.8, 'tarda'),
+   PL('Porte de nueve bultos. No dice adónde. Cumplido.', k='cumplido', hold=.9), P(2.4, 'tarda'),
    RE('...Lo redacté con prisa. Yo. Con prisa.', k='prisa', hold=.9), P(1.6, 'verguenza'),
    S('Estoy aprendiendo.', 'normal', SAR, k='aprendiendo'),
    G('Lo has hecho bien.', k='bien', hold=.9),
@@ -241,7 +241,7 @@ SCENES = [
    RE('El hombro. Enhorabuena otra vez. Se revaloriza usted solo.', k='revaloriza'),
    S('Usted está esperando al décimo.', 'normal', {}, k='decimo'),
    RE('Yo espero, caballero. A qué, lo decide usted.', k='espero', hold=1.1), P(2.6, 'pliega'),
-   RE('Cuídese poco.', k='cuidese', hold=1.2), P(4.0, 'seva'), P(3.0, 'pedidos'), P(2.0, 'palpa'),
+   RE('Cuídese poco.', k='cuidese', hold=1.2), P(3.6, 'seva'), P(2.4, 'pedidos'), P(2.0, 'palpa'),
    S('No tiene pomo.', 'normal', {}, k='pomo'),
    G('Por dentro, no.', k='pordentro', hold=1.2), P(1.0)]),
  # ============================== 9 · EL DÉCIMO SITIO ==============================
@@ -250,9 +250,9 @@ SCENES = [
  # sienta: se sienta en el borde de la balda, con los pies colgando, al lado de los nueve · hombro: Brusca se sube y le apoya la cabeza en el hombro derecho; él no lo nota
  # espera: ella espera un momento · pierna: se baja y se apoya en su pierna derecha; él le rasca la cabeza sin mirar, con la mano izquierda
  # anota: abajo, Pliego escribe · pagina: el público ve la página: ENTRA: éter, un hombro. / SALE: (en blanco) · cierra: cierra la tapa
- ('SKDEC', 0.2, [P(3.6, 'balda'), P(2.0, 've'), P(1.6, 'descuelga'), P(3.0, 'escribe'), P(1.4, 'piensa'), P(2.8, 'nohayprisa'), P(1.4, 'cuelga'),
+ ('SKDEC', 0.2, [P(3.1, 'balda'), P(2.0, 've'), P(1.6, 'descuelga'), P(3.0, 'escribe'), P(1.4, 'piensa'), P(2.8, 'nohayprisa'), P(1.4, 'cuelga'),
    G('Eso no es un asiento válido.', k='valido'),
-   S('Va en mayúsculas. Vale doble.', 'normal', SAR, k='doble', hold=.8), P(2.4, 'sienta'),
+   S('Va en mayúsculas. Vale doble.', 'normal', SAR, k='doble', hold=.8), P(2.0, 'sienta'),
    S('¿Te sabes sus nombres? Los de antes.', 'bajito', {}, k='nombres'),
    G('Sí.', k='si1', hold=.7),
    S('¿Y el mío?', 'bajito', {}, k='elmio'),
@@ -260,7 +260,7 @@ SCENES = [
    S('Pues ese no lo apuntes en ningún sitio.', 'normal', {}, k='noapuntes'),
    G('Ya está apuntado.', k='apuntado', hold=1.0),
    S('Entonces táchalo. Pon SKI. Con mayúsculas.', 'normal', {}, k='tachalo'),
-   G('...Se anota.', k='seanota', hold=1.2), P(3.0, 'hombro'), P(2.0, 'espera'), P(3.0, 'pierna'), P(1.2, 'anota'), P(3.6, 'pagina'), P(1.0, 'cierra'),
+   G('...Se anota.', k='seanota', hold=1.2), P(3.0, 'hombro'), P(2.0, 'espera'), P(3.0, 'pierna'), P(1.2, 'anota'), P(3.3, 'pagina'), P(1.0, 'cierra'),
    S('¿Qué apuntas tú?', 'normal', {}, k='apuntas'),
    PL('Gastos.', k='gastos', hold=1.2), P(1.2)]),
  # ============================== 10 · EL SIGUIENTE SALTO ==============================

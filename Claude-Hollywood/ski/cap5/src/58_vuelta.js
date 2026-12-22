@@ -1,15 +1,12 @@
 /* =====================================================================
    SKI · capítulo 5 «Los Huecos» · director D3 · 58_vuelta.js (prefijo vue)
-   · sceneVueltaSK(t)  SKVUE  492,5–595,9  la vuelta: llegan las estanterías, SKI aguanta, Ganga recta y ¡boing!, el topetazo, el calzo, los nueve
-                                           Huecos que caen de la balda y encajan de puntal, el ¡blup! del pequeño, los diez en fila, el crac del
-                                           hombro, el viaje de la cámara sola a los frascos, «Hace frío» y el silencio
-   · sceneNueveSK(t)   SKNUE  595,9–670,8  nueve bultos: el montaje (de dos en dos a sus nichos, las pelusas levantan las estanterías), el pequeño,
-                                           la mesa, el contrato, la vergüenza, el tarro (6,3 → 7,1 kg), la mesa plegada, se va por debajo de la puerta,
-                                           PEDIDOS · CERRADO, la puerta sin pomo
-   · sceneDecimoSK(t)  SKDEC  670,8–734,2  el décimo sitio: la etiqueta skuggi, SKI / NO HAY PRISA con el dedo, sentado en la balda, Brusca en el
-                                           hombro y en la pierna, la página de Pliego (ENTRA / SALE)
-   · sceneSaltoSK(t)   SKSAL  734,2–777,5  el siguiente salto: el suelo brilla, se abre, mirar atrás, la caída y la cara de porcelana (el CLIC)
-   · sceneFinSK(t)     SKFIN  777,5–795,6  la losa: ÉTER: 11 % · Se anota. · el último clac · los créditos (5 · Los Huecos)
+   · sceneVueltaSK(t)  SKVUE  está en 57_climax.js; aquí, el estado (vueEst…) y los puntales
+   · sceneNueveSK(t)   SKNUE  nueve bultos: el montaje (de dos en dos a sus nichos; entre medias, las pelusas levantan las estanterías, 59_regreso.js), el pequeño,
+                              la mesa, el contrato, la vergüenza, el tarro (6,3 → 7,1 kg), la mesa plegada, se va por debajo de la puerta, PEDIDOS · CERRADO
+   · sceneDecimoSK(t)  SKDEC  el décimo sitio: la etiqueta skuggi, SKI / NO HAY PRISA, sentado en la balda, Brusca en el hombro y en la pierna, ENTRA / SALE
+   · sceneSaltoSK(t)   SKSAL  el siguiente salto: el suelo brilla, se abre, mirar atrás, la caída y la cara de porcelana (el CLIC)
+   · sceneFinSK(t)     SKFIN  la losa: ÉTER: 11 % · Se anota. · el último clac · los créditos
+   Los planos de VUE_*_TE_SK van sobre el escenario a contraluz (regTeSK en el suelo, regBaldaSK en la balda); los demás, en la nave (vueNaveSK).
    · vueTiemposSK()    los instantes finos para la música ({ SKVUE: {…}, SKNUE: {…}, SKDEC: {…}, SKSAL: {…}, SKFIN: {…} })
    Todo es función de t y de las marcas de 07_dialogos.js. Cada escena: el ESTADO del mundo en t y la LISTA DE PLANOS ([t0, 'plano', empuje]).
    EL MONTÓN (vista B, 'domino', de E2): domLlegaSK / domLevantaSK con fila = VUE_FILA_SK (en qué sitio encaja cada Hueco por orden de llegada) y
@@ -82,12 +79,12 @@ function vueReparteSK(put_, t, D, st) {
   if (st.extra) st.extra(put_, t, D, R);
   return R; }
 /* la nave (E1) con el reparto y la cámara del plano; o: opciones de almNaveSK */
-function vueNaveSK(t, cam, st, o = {}) { camSet(cam); let R = {}; almNaveSK(put, t, { haces: 1, ...o, items: (put_, tt, D) => { R = vueReparteSK(put_, tt, D, st); R.D = D; } }); return R; }
+function vueNaveSK(t, cam, st, o = {}) { camSet(cam); let R = {}; almNaveSK(put, t, { haces: 1, ...o, items: (put_, tt, D) => { if (o.vista !== 'domino') teNaveLuzSK(put_, { ski: st.ski }, D); R = vueReparteSK(put_, tt, D, st); R.D = D; } }); return R; }
 
 /* =====================================================================
    EL MONTÓN (vista B): la fila de E2 con NUESTRA fila de llegadas; los Huecos de puntal, de pie (de frente se leen rectos)
    ===================================================================== */
-const VUE_FILA_SK = [1, 0, 2, 3, 9, 5, 6, 7, 8];     /* el sitio (0…9) de cada llegada */
+const VUE_FILA_SK = [5, 0, 2, 3, 1, 9, 6, 7, 8];     /* el sitio (0…9) de cada llegada */
 const VUE_ORDEN_SK = [1, 0, 2, 3, 4, 5, 6, 7, 8];    /* el Hueco de cada llegada */
 const VUE_SKKB_SK = k => [-SKK.nave[k][0], 1560 - SKK.nave[k][1]];
 const VUE_REC_B_SK = [-390, 120];                    /* donde se pone la Recolectora para el ¡blup! (vista B) */
@@ -166,48 +163,13 @@ function vueEstVueASK(t) { const U = SKVUE, K = SKK.nave, E = vueEncajesSK(), st
   for (let k = 0; k < 8; k++) { const id = VUE_ORDEN_SK[k], c = vueCaidaASK(t, id, E[k]); if (c && c.en) continue; st.nichos[id] = false; if (c) st.huecos.push(c); }
   if (vueEnSK(t, U.caen - .3, E[7] + .6)) st.brusca = { x: vueBruAXSK(t), z: 1592, y: 135, dir: 1, anim: 'empuja', t0: U.caen };
   return st; }
-let VUE_VUE_K_SK = null;
-function vueVuePlanosSK() { const U = SKVUE; return VUE_VUE_K_SK || (VUE_VUE_K_SK = [[U.A, 'reac', 1.03], [U.llegan + 1.6, 'llegan', 1.02], [U.planta - 1.75, 'corre', 1.02], [U.planta, 'sujeta', 1.03], [U.ganga, 'ganga', 1.04],
-  [U.boing, 'sujeta', 1.02], [U.topetazo, 'bru', 1.02], [U.calzo, 'pliC', 1.04], [U.nobasta, 'contra', 1.02], [U.guardia, 'guardia', 1.03], [U.guardia + .95, 'encaja', 1.03], [U.lomira, 'dos', 1.03],
-  [U.entiende, 'skiC', 1.04], [U.tiralos, 'skiC2', 1.03], [U.caen, 'caen', 1], [U.caen + 3.0, 'fila', 1.02], [U.falta, 'hueco', 1.05], [U.permitame, 'rec', 1.02], [U.blup - 1.2, 'blup', 1.03],
-  [U.diez, 'fila', 1.06], [U.clac2, 'contra', 1.02], [U.polvo, 'skiC', 1.04], [U.nada, 'fila', 1.02], [U.eso, 'skiC', 1.03], [U.crac, 'hombro', 1.05], [U.hombro + 1.2, 'skiC', 1.03], [U.mueve, 'sujeta', 1.03],
-  [U.duele, 'skiC', 1.03], [U.momento, 'fila', 1.02], [U.bueno, 'skiC', 1.04], [U.simetrico, 'dos', 1.02], [U.viaje, 'viaje', 1], [U.eco, 'contra', 1.02], [U.quehasido, 'skiC', 1.03], [U.frio6, 'skiC2', 1.05],
-  [U.siempre, 'skiC', 1.03], [U.correcto, 'fila', 1.02], [U.quepasa, 'skiC', 1.03], [U.frio7, 'skiC2', 1.05], [U.calla, 'alto', 1.03]]); }
-const VUE_VUE_A_SK = new Set(['reac', 'guardia', 'caen']);
-const VUE_VUE_CAM_SK = {
-  reac: [380, 1010, 1.5, -125, 30, 150, -110],
-  llegan: [-700, 520, .5, -150, 60, -420, -100, -500], corre: [100, 350, 1.0, -110, 40, -420, -110], sujeta: [380, 280, 2.1, -105, 50, -280, -115],
-  ganga: [395, 225, 2.8, -85, 30, -150, -90], bru: [-260, 280, 1.3, -90, 50, -380, -100], pliC: [-262, 326, 5.2, -25, 40, 120, -35], contra: [-560, 520, .78, -160, 40, -260, -40, -470],
-  guardia: [-770, 1620, 2.6, -220, 0, 1000, -200], encaja: [760, 170, 2.2, -100, 40, -200, -110], dos: [590, 190, 2.0, -100, 40, -250, -110],
-  skiC: [410, 205, 3.4, -115, -10, -120, -118], skiC2: [412, 205, 4.4, -118, -30, -60, -120], hombro: [418, 205, 5.4, -112, -40, -40, -114],
-  caen: (t, P) => [vueBruAXSK(t) + 130, 1610, 2.3, -215, 10, 1000, -205],
-  fila: [350, 160, 1.42, -90, 70, -470, -170], hueco: [-70, 170, 2.4, -110, 40, -200, -120], rec: [-400, 250, 1.2, -150, 20, -500, -140], blup: [-250, 200, 1.6, -110, 40, -350, -120],
-  alto: [350, 400, .7, -120, 20, -700, -560] };
-const VUE_VUE_POS_SK = { alto: .3, fila: .3 };
-function sceneVueltaSK(t) { const U = SKVUE, P = vuePlanoSK(t, vueVuePlanosSK()), n = P.n; SHX = 0; SHY = 0; let R = {};
-  if (n === 'viaje') { if (typeof almViajeSK === 'function') almViajeSK(put, t, { t0: U.viaje, dur: U.plop - U.viaje, llena: U.plop, escribe: U.escribe, items: () => { } }); else fill('#000'); }
-  else { const E = vueEncajesSK(), I = typeof domMontonTiemposSK === 'function' ? domMontonTiemposSK({ fila: VUE_FILA_SK }) : { tope: U.topetazo + 1.15, otra: U.nobasta + .9 };
-    const golpe = (a, k, d = 5) => t >= a && t < a + 1 ? k * Math.exp(-(t - a) * d) : 0;
-    const sh = (typeof domTiembleSK === 'function' ? domTiembleSK(t) * 9 : 0) + golpe(I.tope, 6) + golpe(U.crac, 4, 7) + golpe(U.boing, 3);
-    const cam = vueCamSK(t, P, VUE_VUE_CAM_SK, { tiembla: VUE_VUE_A_SK.has(n) ? sh * .5 : sh });
-    if (VUE_VUE_A_SK.has(n)) R = vueNaveSK(t, cam, vueEstVueASK(t), { vista: 'balda', tiembla: n === 'caen' ? 1.5 : 0 });
-    else { R = vueMontonBSK(t, cam);
-      const M = R.M; if (M) { const c = M.G.cima || [350, -250, 300], sk = R.skiP || [410, 205, 1];
-        vueOnoSK('¡CLAC!', t, U.clac1, c[0] + 120, -c[1] + 20, c[2], { k: 1.1 }); vueOnoSK('¡CLAC!', t, I.otra, c[0] - 200, -c[1] + 60, c[2], { k: 1.1, rot: .08 }); vueOnoSK('¡CLAC!', t, U.clac2, c[0] + 260, -c[1] + 60, c[2], { k: 1.2 });
-        vueOnoSK('¡BOING!', t, U.boing, M.ganga.punta[0], -M.ganga.punta[1] + 30, M.ganga.punta[2], { k: .8, rot: .12 }); vueOnoSK('¡PUM!', t, I.tope, M.embiste[0], -M.embiste[1] + 50, M.embiste[2], { k: .9 });
-        vueOnoSK('¡CRAC!', t, U.crac, sk[0] + 30, 150, sk[1] - 5, { k: .55, max: .9, rot: .08 });
-        if (R.recP) vueOnoSK('¡BLUP!', t, U.blup, R.recP[0] + 200, 150, R.recP[1], { k: .7 }); }
-      const ru = runasFrioSK(t); if (ru > .02 && R.ski) vueFrioLuzSK(t, ru, R.ski.cara);
-      if (n === 'fila' && vueEnSK(t, U.diez, U.clac2) && R.ski) vueFocoSK(R.ski.cabeza || R.ski.cara, .22 * vueTSK(t, U.diez, U.diez + 1.5), .9);
-      if (n === 'alto') vueVeloSK(.25 * vueTSK(t, U.calla, U.calla + 1.5), '6,8,20'); } }
-  const pos = VUE_VUE_POS_SK[n] ?? .3; POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * pos;
-  fadeTo('#000', 1 - vueTSK(t, U.A, U.A + .3)); fadeTo('#000', vueTSK(t, U.END - .4, U.END)); }
+/* los planos, las cámaras y sceneVueltaSK(t) están en 57_climax.js (la nave a contraluz y el montón girado de 56_ola.js) */
 
 /* =====================================================================
    ESCENA 8 · NUEVE BULTOS (SKNUE)
    ===================================================================== */
 const vueSubeSK = () => { const N = SKNUE; return [N.montaje + 2.2, N.montaje + 4.0, N.montaje + 5.8, N.montaje + 7.6]; };
-const vueLevantaOSK = () => ({ t0: SKNUE.montaje + 1.5, cada: 2.3, dur: 2.0, endereza: SKNUE.montaje, durE: 1.2, k: 1.5 });
+const vueLevantaOSK = () => ({ t0: SKNUE.montaje + 1.5, cada: 1.05, dur: .95, endereza: SKNUE.montaje + .25, durE: .8, k: 1.7 });
 const VUE_NUE_SK = { puerta: [830, 1600], skiP: [792, 1592], pliP: [940, 1530], bruP: [680, 1505] };
 function vueEstNueSK(t) { const N = SKNUE, K = SKK.nave, Q = VUE_NUE_SK, S = vueSubeSK(), Y = 135, st = { mesa: { servida: true }, pelusas: 'vida' };
   const tin = [S[0], S[0], S[1], S[1], S[2], S[2], S[3], S[3], N.pequeno + 1.9];
@@ -246,39 +208,30 @@ function vueEstNueSK(t) { const N = SKNUE, K = SKK.nave, Q = VUE_NUE_SK, S = vue
   st.rec = r.anim === 'aplana' && r.u >= 1 ? null : r;
   return st; }
 let VUE_NUE_K_SK = null;
-function vueNuePlanosSK() { const N = SKNUE, S = vueSubeSK(); return VUE_NUE_K_SK || (VUE_NUE_K_SK = [[N.A, 'mEnd', 1.02], [N.montaje + 1.2, 'mPar0', 1.02], [S[0], 'mLev', 1.02], [S[0] + .8, 'mPar1', 1.02], [S[1], 'mFila', 1.02],
-  [S[1] + .8, 'mPar2', 1.02], [S[2], 'mLev2', 1.02], [S[2] + .8, 'mPar3', 1.02], [S[3], 'mBal', 1.03], [N.pequeno, 'pequeno', 1.03], [N.pequeno + 2.4, 'nido', 1], [N.mesa, 'baja', 1.02], [N.mesa + 1.4, 'llega', 1.02],
-  [N.llevados + .8, 'skiB', 1.03], [N.lee, 'tres', 1.02], [N.lee + .5, 'insContrato', 1], [N.cumplido + 1.0, 'pliC', 1.04], [N.tarda, 'recC', 1.03], [N.verguenza, 'rec', 1.02], [N.aprendiendo, 'ski', 1.03],
-  [N.bien, 'skiC', 1.04], [N.seanota, 'ski', 1.02], [N.tarro, 'rec', 1.02], [N.tarro + .9, 'insTarro', 1], [N.tarro + 3.3, 'recC', 1.03], [N.decimo, 'skiB', 1.04], [N.espero, 'recC', 1.04], [N.pliega, 'dos', 1.02],
-  [N.cuidese, 'recC', 1.03], [N.seva, 'sale', 1.02], [N.seva + 1.8, 'puerta', 1.03], [N.pedidos, 'pedidos', 1.0], [N.palpa, 'palpa', 1.03], [N.pomo, 'palpaC', 1.04], [N.pordentro, 'puertaG', 1.03]]); }
-const VUE_NUE_B_SK = new Set(['mEnd', 'mLev', 'mLev2', 'mFila', 'skiB']);
+function vueNuePlanosSK() { const N = SKNUE, S = vueSubeSK(); return VUE_NUE_K_SK || (VUE_NUE_K_SK = [[N.A, 'mEnd', 1], [N.montaje + 1.35, 'mSube', 1], [S[0] + .55, 'mPar1', 1.03], [S[1] + .35, 'mSube', 1], [S[2] - .9, 'mPar2', 1.03], [S[2] + .35, 'mSube', 1], [S[3] - 1.0, 'mPar3', 1.02], [S[3] + .3, 'mBal', 1.03], [N.pequeno, 'pequeno', 1.03], [N.pequeno + 2.4, 'nido', 1], [N.mesa, 'baja', 1.02], [N.mesa + 1.4, 'llega', 1.02],
+  [N.llevados + .7, 'skiB', 1.04], [N.lee, 'tres', 1.02], [N.lee + .5, 'insContrato', 1], [N.cumplido + 1.0, 'pliC', 1.04], [N.tarda, 'recOjos', 1.08], [N.prisa - .05, 'recCC', 1.03], [N.verguenza, 'rec', 1.02], [N.aprendiendo, 'ski', 1.03],
+  [N.bien, 'skiC', 1.04], [N.seanota, 'ski', 1.02], [N.tarro, 'rec', 1.02], [N.tarro + .9, 'insTarro', 1], [N.tarro + 3.3, 'recBajo2', 1.03], [N.decimo, 'skiC', 1.04], [N.espero, 'recCC', 1.03], [N.espero + 2.6, 'recOjos', 1.06], [N.pliega, 'dos', 1.02],
+  [N.cuidese, 'recOjos', 1.05], [N.seva, 'sale', 1.02], [N.seva + 1.8, 'puerta', 1.03], [N.pedidos, 'pedidos', 1.0], [N.palpa, 'palpa', 1.03], [N.pomo, 'palpaC', 1.04], [N.pordentro - .16, 'puertaG', 1.03]]); }
+const VUE_NUE_TE_SK = new Set(['llega', 'skiB', 'tres', 'insContrato', 'pliC', 'recC', 'recCC', 'recOjos', 'rec', 'insTarro', 'ski', 'skiC', 'dos', 'recBajo2']);
 const vueParCamSK = j => [-830 + 240 * j + 110, 1600, 2.4, -225, 10, 1050, -215];
 const VUE_NUE_CAM_SK = {
-  mEnd: [350, 400, .7, -120, 20, -700, -560], mLev: [-700, 520, .5, -150, 60, -420, -100, -500], mLev2: [-560, 520, .78, -160, 40, -260, -40, -470], mFila: [350, 160, 1.42, -90, 70, -470, -170],
   mPar0: vueParCamSK(0), mPar1: vueParCamSK(1), mPar2: vueParCamSK(2), mPar3: vueParCamSK(3), mBal: [-350, 1600, 1.25, -200, 0, 300, -120], pequeno: [40, 1605, 3.2, -230, -10, 1050, -228],
   nido: [40, 1605, 3.2, -230, -10, 1050, -228], baja: [230, 1556, 2.6, -140, 30, 1200, -130], llega: [360, 1100, 1.5, -115, 40, 250, -110],
-  skiB: [-420, 540, 1.6, -120, 20, -380, -120], tres: [410, 1000, 2.2, -110, 20, 350, -110], insContrato: [410, 1000, 2.2, -110, 20, 350, -110], pliC: [380, 950, 4.6, -45, 40, 640, -55],
+  recBajo2: [560, 1080, 1.95, -178, 0, 230, -34], recCC: [600, 1080, 3.8, -248, -70, 470, -215], recOjos: [585, 1080, 5.6, -285, -60, 560, -270], skiB: [345, 1010, 3.7, -104, -50, 460, -104], tres: [410, 1000, 2.2, -110, 20, 350, -110], insContrato: [410, 1000, 2.2, -110, 20, 350, -110], pliC: [380, 950, 4.6, -45, 40, 640, -55],
   recC: [650, 1080, 3.0, -230, -60, 450, -210], rec: [740, 1080, 2.0, -175, -20, 250, -150], insTarro: [740, 1080, 2.0, -175, -20, 250, -150], ski: [370, 1010, 3.4, -110, -60, 450, -120],
   skiC: [300, 1010, 5.2, -125, -90, 560, -125], dos: [440, 1050, 2.0, -190, -40, 250, -170], sale: (t, P) => [lerp(640, 760, sm(P.u)), 1300, 1.05, -170, 10, -150, -150],
   puerta: [860, 1650, 2.4, -110, 20, 1250, -100], pedidos: [1010, 1650, 6.5, -190, 0, 1250, -170], palpa: [860, 1640, 2.3, -120, 20, 1150, -110], palpaC: [820, 1630, 3.6, -120, -10, 1300, -118],
   puertaG: (t, P) => [lerp(840, 700, sm(P.u)), 1600, lerp(1.9, 1.5, sm(P.u)), -150, 10, 900, -130] };
 function sceneNueveSK(t) { const N = SKNUE, P = vuePlanoSK(t, vueNuePlanosSK()), n = P.n, st = vueEstNueSK(t); SHX = 0; SHY = 0; let R = {};
   if (n === 'nido') { if (typeof hueNidoSK === 'function') hueNidoSK(t, { asoman: vueTSK(t, N.pequeno + 2.6, N.pequeno + 3.3), mira: t < N.pequeno + 3.4 ? 0 : 1 }); else fill('#000'); }
-  else { const cam = vueCamSK(t, P, VUE_NUE_CAM_SK), vB = VUE_NUE_B_SK.has(n);
-    if (vB) { /* la vista B: la fila que levantan las pelusas y, en el montaje, los Huecos que aún esperan */
-      const tin = st.tin; st.ski = n === 'skiB' ? st.ski : null;
-      st.extra = (put_, tt, D, RR) => { const dom = domLevantaSK(put_, tt, vueDomOSK(D, { levanta: vueLevantaOSK() })), M = dom.M; RR.M = M; if (n === 'skiB') return;
-        for (const s of M.sitios) { if (s.quien === 'ski') { if (n === 'mEnd') { RR.ski = vueSkiSK(put_, tt, s.pie[0], s.pie[2], D, { anim: 'aguanta', dir: -1, y: 0 }); } continue; }
-          const id = VUE_ORDEN_SK[s.quien]; if (tt >= tin[id] - (n === 'mEnd' ? 0 : 1.0)) continue;
-          if (n === 'mEnd') vuePuntalSK(put_, tt, id, s, D, { lote: false, baba: id === 8 ? .35 : undefined });
-          else if (typeof huecoSK === 'function') huecoSK(put_, tt, id, s.pie[0], s.pie[2] - 20, { dir: s.i < 4 ? -1 : 1, ...vueOpcSK(D, s.pie[0], s.pie[2], true), baba: id === 8 ? .35 : undefined }); } };
-      R = vueNaveSK(t, cam, st, { vista: 'domino', fila: 0 }); }
-    else R = vueNaveSK(t, cam, st, { vista: 'balda', rendija: ['puerta', 'palpa', 'palpaC', 'pedidos'].includes(n) ? .8 : .5 });
+  else if (n === 'mEnd') regBajanSK(t, P); else if (n === 'mSube') regSubeSK(t, P);
+  else { const cam = vueCamSK(t, P, VUE_NUE_CAM_SK);
+    if (VUE_NUE_TE_SK.has(n)) R = regTeSK(t, cam, st); else { const pu = ['puerta', 'palpa', 'palpaC', 'pedidos', 'puertaG'].includes(n); if (pu) st.extra = (put_, tt, D) => regPuertaSK(put_, tt, D, st); R = vueNaveSK(t, cam, st, { vista: 'balda', rendija: pu ? .9 : .5, ...(pu ? { haces: .3, lampara: 0 } : {}) }); }
     if (n === 'insContrato' && typeof hueInsertoPintaSK === 'function') { const e = vueTSK(t, P.a, P.a + .2); vueVeloSK(.55 * e); hueInsertoPintaSK('contrato', { x: .5, y: .38 + .02 * (1 - e), esc: 2.3, rot: -.03, a: e, que: { firma: 1 } }); }
     if (n === 'insTarro' && typeof recTarroSK === 'function') { const e = vueTSK(t, P.a, P.a + .2); vueVeloSK(.6 * e); const k = Math.max(3, Math.round(8 * H / 720));
       if (e > .02) { recTarroSK(put, t, 0, 1000, { kg: '6,3 kg', kg2: '7,1 kg', tacha: vueTSK(t, N.tarro + 1.1, N.tarro + 1.6), escribe: vueTSK(t, N.tarro + 1.6, N.tarro + 2.7), a: e, pantalla: [W * .5, H * .93, k] }); flush(); } }
   }
-  POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * .3;
+  POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * (n === 'puertaG' ? .72 : .3);
   fadeTo('#000', 1 - vueTSK(t, N.A, N.A + .25)); fadeTo('#000', vueTSK(t, N.END - .4, N.END)); }
 
 /* =====================================================================
@@ -309,12 +262,13 @@ function vueEstDecSK(t) { const C = SKDEC, Q = VUE_DEC_SK, Y = 135, st = { mesa:
 let VUE_DEC_K_SK = null;
 function vueDecPlanosSK() { const C = SKDEC; return VUE_DEC_K_SK || (VUE_DEC_K_SK = [[C.A, 'balda', 1.02], [C.ve, 'decimo', 1.04], [C.ve + 1.1, 'insSkuggi', 1], [C.descuelga, 'decimoS', 1.03], [C.escribe, 'skiE', 1.03],
   [C.escribe + 1.0, 'insRev', 1], [C.piensa, 'skiE', 1.04], [C.nohayprisa + .3, 'insRev', 1], [C.cuelga - .2, 'decimoS', 1.03], [C.valido, 'decimo', 1.03], [C.doble, 'skiE', 1.03], [C.sienta, 'contra', 1.03],
-  [C.nombres, 'skiS', 1.03], [C.si1, 'medio', 1.02], [C.elmio, 'skiS', 1.04], [C.si2, 'medio', 1.02], [C.noapuntes, 'skiS', 1.03], [C.apuntado, 'contra', 1.02], [C.tachalo, 'skiS', 1.04], [C.seanota, 'medio', 1.02],
+  [C.nombres, 'skiS', 1.03], [C.si1, 'medio', 1.02], [C.elmio, 'skiSC', 1.06], [C.si2, 'medio', 1.02], [C.noapuntes, 'skiS', 1.03], [C.apuntado, 'contra', 1.02], [C.tachalo, 'skiSC', 1.05], [C.seanota, 'medio', 1.02],
   [C.hombro, 'hombro', 1.03], [C.espera, 'contra', 1.02], [C.pierna, 'pierna', 1.03], [C.anota, 'anota', 1.02], [C.pagina, 'insLibro', 1], [C.cierra, 'anota', 1.02], [C.apuntas, 'skiS', 1.03], [C.gastos, 'pliD', 1.04]]); }
+const VUE_DEC_TE_SK = new Set(['skiS', 'skiSC', 'skiE', 'medio', 'hombro', 'pierna']);
 const VUE_DEC_CAM_SK = {
   balda: (t, P) => [lerp(-560, -40, sm(P.u)), 1600, 1.25, -200, 0, 350, -130], decimo: [150, 1622, 3.4, -235, 0, 1100, -225], decimoS: [160, 1610, 3.8, -230, -10, 1150, -225],
   insSkuggi: [150, 1622, 3.4, -235, 0, 1100, -225], insRev: [146, 1595, 5.0, -245, -50, 1180, -245], skiE: [146, 1595, 5.0, -245, -50, 1180, -245],
-  contra: (t, P) => [lerp(-330, -260, sm(P.u)), 1580, 1.0, -300, -60, 450, -25], skiS: [180, 1558, 3.8, -195, -40, 1150, -190], medio: [80, 1570, 2.2, -200, 0, 950, -175],
+  contra: (t, P) => [lerp(-330, -260, sm(P.u)), 1580, 1.0, -300, -60, 450, -25], skiS: [120, 1558, 3.8, -195, -20, 1150, -190], skiSC: [160, 1558, 6.4, -222, -70, 1200, -220], medio: [40, 1570, 2.4, -190, 0, 950, -175],
   hombro: [215, 1560, 3.2, -200, -20, 1150, -195], pierna: [230, 1545, 2.6, -130, -10, 1050, -115], anota: [140, 1500, 2.0, -120, 20, 950, -120], insLibro: [140, 1500, 2.0, -120, 20, 950, -120],
   pliD: [40, 1480, 3.8, -45, 30, 1200, -50] };
 function sceneDecimoSK(t) { const C = SKDEC, P = vuePlanoSK(t, vueDecPlanosSK()), n = P.n, st = vueEstDecSK(t); SHX = 0; SHY = 0;
@@ -322,9 +276,10 @@ function sceneDecimoSK(t) { const C = SKDEC, P = vuePlanoSK(t, vueDecPlanosSK())
     if (typeof hueInsertoPintaSK === 'function') { if (n === 'insSkuggi') hueInsertoPintaSK('skuggi', { x: .5, y: .5, esc: 4, rot: .04 * Math.sin(t * .8), a: e, que: { lee: vueTSK(t, P.a + .2, P.a + 1.0), sem: 9 } });
       else { const u = t < C.piensa ? .36 * vueTSK(t, C.escribe, C.piensa - .3) : t < C.nohayprisa ? .36 + .14 * vueTSK(t, C.piensa, C.nohayprisa) : .5 + .5 * vueTSK(t, C.nohayprisa, C.cuelga - .3);
         hueInsertoPintaSK('reverso', { x: .5, y: .5, esc: 4, rot: -.02 + .02 * Math.sin(t * .7), a: e, que: { u } }); } } }
-  else { const cam = vueCamSK(t, P, VUE_DEC_CAM_SK); const R = vueNaveSK(t, cam, st, { vista: 'balda', lampara: .6 });
+  else { const cam = vueCamSK(t, P, VUE_DEC_CAM_SK), te = VUE_DEC_TE_SK.has(n); if (te) { st.vecinos = regVecinosSK(); if (t < C.hombro) st.brusca = null; st.pliego = null; if (t >= C.pierna) st.brusca = { ...st.brusca }; }
+    const R = te ? regBaldaSK(t, cam, st, { calido: .16, calidoX: .7 }) : vueNaveSK(t, cam, st, { vista: 'balda', lampara: .6 });
     if (n === 'insLibro' && typeof hueInsertoPintaSK === 'function') { const e = vueTSK(t, P.a, P.a + .2); vueVeloSK(.55 * e); hueInsertoPintaSK('libro', { x: .5, y: .45, esc: 2.4, rot: .02, a: e, que: { u: vueTSK(t, C.pagina + .2, C.cierra - .4) } }); }
-    if (['skiS', 'skiE', 'decimoS'].includes(n) && R.ski) vueFocoSK(R.ski.cara, .35, .6); }
+    if (n === 'decimoS' && R.ski) vueFocoSK(R.ski.cara, .35, .6); }
   POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * .3;
   fadeTo('#000', 1 - vueTSK(t, C.A, C.A + .3)); fadeTo('#000', vueTSK(t, C.END - .2, C.END) * .6); }
 
@@ -340,16 +295,17 @@ function vueEstSalSK(t) { const Z = SKSAL, Q = VUE_SAL_SK, D_ = VUE_DEC_SK, tb =
   st.ski = s;
   st.brusca = t < tb + .4 ? { x: D_.bruP[0], z: D_.bruP[1], y: D_.cajon.a1, dir: -1, anim: 'duermePierna', t0: SKDEC.pierna + 1.6 } : { x: Q.brusca[0], z: Q.brusca[1], dir: -1, anim: t > Z.abre ? 'mirar' : 'reposo' };
   st.pliego = { x: Q.pliego[0], z: Q.pliego[1], dir: 1, anim: vueHablaSK('pliego', t) ? 'hablar' : 'reposo' };
-  st.extra = (put_, tt, D, R) => { if (typeof domBrillaSK !== 'function' || D.vista === 'domino') return; R.brilla = domBrillaSK(put_, tt, { x: Q.c[0], z: Q.c[1], R: 170, quedan: [[Q.ski[0], Q.ski[1], 32], [Q.brusca[0], Q.brusca[1], 46], [Q.pliego[0], Q.pliego[1], 30]] }); };
+  st.extra = (put_, tt, D, R) => { if (typeof domBrillaSK !== 'function' || D.vista === 'domino') return; R.brilla = domBrillaSK(put_, tt, { zPutHaz: Q.ski[1] + 60, col: [96, 190, 136], x: Q.c[0], z: Q.c[1], R: 170, quedan: [[Q.ski[0], Q.ski[1], 32], [Q.brusca[0], Q.brusca[1], 46], [Q.pliego[0], Q.pliego[1], 30]] }); };
   return st; }
 let VUE_SAL_K_SK = null;
 function vueSalPlanosSK() { const Z = SKSAL; return VUE_SAL_K_SK || (VUE_SAL_K_SK = [[Z.A, 'quieto', 1.02], [Z.cuadra, 'cuadra', 1], [Z.brilla, 'brilla', 1.04], [Z.espera, 'skiS', 1.03], [Z.nodeuda, 'tres', 1.02],
   [Z.deuda, 'pliS', 1.04], [Z.lado, 'skiS', 1.03], [Z.papel, 'pliS', 1.04], [Z.munecas, 'tres', 1.03], [Z.trampa, 'skiS', 1.03], [Z.grande, 'tres', 1.02], [Z.comode, 'skiS', 1.05], [Z.abre, 'abre', 1.03],
   [Z.atras, 'skiS', 1.03], [Z.atras + 1.1, 'pov', 1.03], [Z.cuanto, 'skiS', 1.03], [Z.nocontesta, 'mascara', 1.06], [Z.cae, 'tunel', 1], [Z.porcelana, 'porc', 1]]); }
+const VUE_SAL_TE_SK = new Set(['skiS', 'skiSC', 'tres', 'pliS', 'mascara', 'abre2']);
 const VUE_SAL_CAM_SK = {
   quieto: (t, P) => [lerp(-200, -120, sm(P.u)), 1580, 1.0, -300, -60, 450, -25], cuadra: (t, P) => [lerp(-800, -320, sm(P.u)), 1620, 2.2, -235, 0, 900, -200],
   brilla: [150, 1450, 1.45, -90, 40, 600, -140], skiS: [170, 1452, 3.4, -110, -20, 900, -115], tres: [160, 1450, 2.2, -100, 20, 850, -110], pliS: [40, 1455, 3.6, -45, 30, 1100, -50],
-  abre: [165, 1440, 1.25, -60, 110, 470, -190], pov: [-350, 1600, 1.15, -230, 0, 500, -170], mascara: (t, P) => [170, 1452, lerp(5.0, 6.0, sm(P.u)), -125, -90, 1050, -125] };
+  abre: [165, 1440, 1.25, -60, 110, 470, -190], pov: [-350, 1600, 1.15, -230, 0, 500, -170], mascara: (t, P) => [170, 1452, lerp(6.4, 8.6, sm(P.u)), -125, -60, 1050, -125] };
 function vueTunelSK(t, t0) { if (typeof domCaidaSK === 'function') domCaidaSK(t, t0, {}); else fill('rgb(250,248,240)'); const a = t - t0, k = lerp(1.3, 2.6, clamp(a / 1.4)); camSet(cEnc(0, 1000, 1, 0, 0, 0, 0));
   for (const [j, id] of [[0, 'pliego'], [1, 'brusca']]) { const ang = a * (2.4 + j) + j * 2; vueMonSK(put, t, id, 420 * Math.cos(ang), 1000 + j, null, { anim: id === 'pliego' ? 'cerrado' : 'reposo', i: 0, y: -200 * Math.sin(ang) - 40, k: k * .8, rot: -a * 1.6 + j, sombra: false, pos: false }); }
   vueSkiSK(put, t, Math.sin(a * 2) * 90, 1002, null, { anim: 'caida', i: Math.floor(a * 6) % 2, expr: 'alarma', y: -150 * k * .5 - 30, k, rot: a * 2.2, sombra: false, pos: false });
@@ -357,9 +313,9 @@ function vueTunelSK(t, t0) { if (typeof domCaidaSK === 'function') domCaidaSK(t,
 function sceneSaltoSK(t) { const Z = SKSAL, P = vuePlanoSK(t, vueSalPlanosSK()), n = P.n; SHX = 0; SHY = 0;
   if (n === 'porc') { if (typeof domPorcelanaSK === 'function') domPorcelanaSK(t, Z.porcelana, {}); else fill('#f4efe6'); }
   else if (n === 'tunel') vueTunelSK(t, Z.cae);
-  else { const st = vueEstSalSK(t), cam = vueCamSK(t, P, VUE_SAL_CAM_SK, { tiembla: vueEnSK(t, Z.abre, Z.abre + 1.6) ? 2.5 : 0 }), R = vueNaveSK(t, cam, st, { vista: 'balda', lampara: .5 });
+  else { const st = vueEstSalSK(t), cam = vueCamSK(t, P, VUE_SAL_CAM_SK, { tiembla: vueEnSK(t, Z.abre, Z.abre + 1.6) ? 2.5 : 0 }), te = VUE_SAL_TE_SK.has(n), ex = st.extra; if (te) st.extra = null; const R = te ? regTeSK(t, cam, st, ex, { calido: 0, sol: [.5, .4, .6] }) : vueNaveSK(t, cam, st, { vista: 'balda', lampara: .5 });
     /* la luz verde de abajo, en la cara (barato: un degradado) */
-    const kb = R.brilla ? R.brilla.k : 0; if (kb > .02) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(0, H, 0, H * .35); g.addColorStop(0, `rgba(120,255,170,${.22 * kb})`); g.addColorStop(1, 'rgba(120,255,170,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+    const kb = R.brilla ? R.brilla.k : 0; if (kb > .02) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; const g = ctx.createLinearGradient(0, H, 0, H * .35); g.addColorStop(0, `rgba(120,255,170,${.12 * kb})`); g.addColorStop(1, 'rgba(120,255,170,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
     if (n === 'mascara') vueFocoSK(R.ski && R.ski.cara, .5 * vueTSK(t, P.a, P.a + 1.5), .5); }
   POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * .3;
   if (n !== 'porc' && n !== 'tunel') fadeTo('#000', .6 * (1 - vueTSK(t, Z.A, Z.A + .25)));
@@ -434,5 +390,5 @@ function vueTiemposSK() { const U = SKVUE, N = SKNUE, C = SKDEC, Z = SKSAL, F = 
     SKSAL: { cuadra: r(Z.cuadra + 1.3), baja: [r(vueSalBajaSK()), r(vueSalBajaSK() + 1.5)], brilla: [r(Z.brilla), r(Z.abre)], abre: r(Z.abre), atras: r(Z.atras), cae: [r(Z.cae), r(Z.porcelana)], ojo: r(Z.porcelana + (typeof DOM_PORC_SK !== 'undefined' ? DOM_PORC_SK.CLIC : 1.7)) },
     SKFIN: { losa: r(F.piedra), clac: r(F.clac) } }; }
 
-LOAD_SK.push(['Volviendo a la balda…', () => { VUE_VUE_K_SK = VUE_NUE_K_SK = VUE_DEC_K_SK = VUE_SAL_K_SK = null; try { vueLosaPintaSK(); } catch (e) { }
+LOAD_SK.push(['Volviendo a la balda…', () => { VUE_NUE_K_SK = VUE_DEC_K_SK = VUE_SAL_K_SK = null; try { vueLosaPintaSK(); } catch (e) { }
   const P0 = POS; for (const t of [SKVUE.diez + 1, SKNUE.tarro + 1.5, SKDEC.pagina + 1, SKSAL.abre + .5, SKFIN.piedra + .2]) { try { POS = {}; drawSeqSK(t); } catch (e) { /* el barrido lo dirá */ } } POS = P0; }]);

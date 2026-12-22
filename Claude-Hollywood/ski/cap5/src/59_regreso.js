@@ -1,0 +1,40 @@
+/* =====================================================================
+   SKI · capítulo 5 «Los Huecos» · 59_regreso.js (prefijo reg) · la vuelta a la balda, a contraluz
+   El reparto de 58_vuelta.js (vueReparteSK) sobre el escenario de 56_ola.js: donde se habla (la mesa, la balda, el suelo que brilla) detrás hay almacén, niebla y luz.
+   · regTeSK(t, cam, st, extra, fondo)   en el suelo de la nave, con la mesa
+   · regBaldaSK(t, cam, st, fondo)       en la balda, mirando hacia fuera; st.vecinos: los Huecos que están al lado
+   · regSubeSK(t, P)                     el dominó al revés: las pelusas levantan las estanterías, de canto
+   · regBajanSK(t, P)                    los diez enderezan la suya de un empujón
+   ===================================================================== */
+function regTeSK(t, cam, st, extra, fondo = {}) { let R = {}; const N = SKK.nave, [mx, mz] = N.mesa; olaEscenaSK(t, cam, { sol: [.5, .42, .6], brillo: .28, haces: .8, tono: [222, 230, 244], cerca: 1, vig: .8, calido: .3, calidoX: .5, ...fondo }, (put_, tt, D) => { const D2 = { ...D, vista: 'te', mesa: [mx, mz], nichos: TE_SK.FUERA, bajos: null, clavo: null };
+    if (st.mesa) { olaAuraSK(put_, mx, 60, mz + 30, 330, 210, .36, OLA_COL_SK.AMBAR, 1300); decCharcoSK(mx, 0, mz, 210, [255, 200, 120], .3); } const s = st.ski; if (s) olaAuraSK(put_, s.x, (s.y || 0) + 92, s.z + 20, 130, 130, .26, [170, 214, 236], s.z + 90);
+    if (extra) extra(put_, tt, D2, R); R = Object.assign(R, vueReparteSK(put_, tt, D2, { ...st, nichos: null, pelusas: 'nada' })); R.D = D2; return R; }); return R; }
+function regBaldaSK(t, cam, st, fondo = {}) { let R = {}; const Y = 135; olaEscenaSK(t, cam, { sol: [.5, .46, .62], brillo: .3, cerca: 0, tono: [218, 228, 246], vig: .85, ...fondo }, (put_, tt, D) => { const D2 = { ...D, y: Y, altoSK: () => Y, opcSK: (x, z, ex) => { const q = olaOpcSK(ex); delete q.y; return q; }, vista: 'te', mesa: [1e6, 9e4], nichos: TE_SK.FUERA, bajos: null, clavo: [146, Y + 214, 1610] };
+    put_(1640, () => { const a = PJ(CAM.x, -Y, 1640), b = PJ(CAM.x, -Y, 1550), c = PJ(CAM.x, -Y + 16, 1550), d = PJ(205, -Y, 1550), x1 = d[0], x0 = -SW / 2 - 4, w = x1 - x0; if (w <= 0) return; ctx.fillStyle = 'rgb(112,92,82)'; ctx.fillRect(x0, a[1], w, b[1] - a[1] + 1); ctx.fillStyle = 'rgb(196,214,226)'; ctx.fillRect(x0, a[1], w, 1.4); ctx.fillStyle = 'rgb(58,46,48)'; ctx.fillRect(x0, b[1], w, c[1] - b[1]);
+      const g = ctx.createLinearGradient(0, c[1], 0, c[1] + 150 * PS(1550)); g.addColorStop(0, 'rgba(14,18,32,.96)'); g.addColorStop(1, 'rgba(14,18,32,.5)'); ctx.fillStyle = g; ctx.fillRect(x0, c[1], w, SH_OLA() * 2); });
+    olaAuraSK(put_, st.ski.x - 40, Y + 90, 1578, 230, 170, .3, [150, 200, 230], 1641);
+    for (const v of st.vecinos || []) olaHuecoSK(put_, tt, v.i, v.x, v.z ?? 1600, { y: Y, dir: v.dir ?? 1, lote: v.i + 1, luz: .92, sombra: false, ...(v.o || {}) });
+    R = vueReparteSK(put_, tt, D2, { ...st, nichos: null, mesa: false, rec: null, pelusas: 'nada' }); return R; }); return R; }
+const regVecinosSK = () => [{ i: 8, x: 40, z: 1600 }, { i: 7, x: -80, z: 1604 }, { i: 6, x: -200, z: 1604 }];
+/* los que aún están en la fila (la escena los va quitando) */
+function regSubeSK(t, P) { const L = vueLevantaOSK(), n = clacsSK().filter(c => c.t >= SKVUE.llegan + .3 && c.t <= SKVUE.clac1 + .01).length, x = 350 + 220 * (n - 1 - clamp((t - L.t0 + .3) / L.cada, 0, n - 1)), clac = [...Array(n)].map((_, i) => L.t0 + i * L.cada + L.dur * .92);
+  let s = 0; for (const c of clac) s += cliGolpeSK(t, c, 7, 8); return cliCantoSK(t, cliCamSK(t, P, 0, 0, 0, 2.05, -120, 70, 1000, -70, { dx: x - 60, tiembla: s }), { sinSki: true, dom: { levanta: L }, extra: (put_, tt) => { clac.forEach((c, i) => { const X = 350 + 220 * (n - 1 - i); olaPolvoSK(put_, tt, c, X, 260, { r: 90, n: 7, dur: 1.1, sem: i }); }); }, fondo: { sol: [.6, .42, .75], cerca: 1 } }); }
+function regBajanSK(t, P) { const tin = vueEstNueSK(t).tin, quedan = tin.map((a, i) => t < a - 1 ? i : -1).filter(i => i >= 0), u = sm(P.u); return cliEscorzoSK(t, cliCamSK(t, P, .3, 360, 205, lerp(1.7, 1.25, u), -118, 60, 800, lerp(-50, -80, u)), .3, { solo: quedan, sinSki: t > SKNUE.montaje + 1.4, dom: { levanta: vueLevantaOSK() }, fondo: { brillo: 1.2, haces: 1.3 } }); }
+
+/* =====================================================================
+   LA PUERTA SIN POMO · la nave a oscuras y una sola luz, la que entra por debajo: el charco que se alarga hacia la cámara, las sombras de quien se pone delante
+   (la Recolectora la tapa al escurrirse) y, en la ventanilla, alguien apaga la luz al otro lado de la persiana. Va en el `extra` de vueReparteSK.
+   ===================================================================== */
+function regPuertaSK(put_, t, D, st) { const P = D.puerta, V = D.ventanilla, N = SKNUE; if (!P) return; const zf = P.z, tapa = st.rec && st.rec.anim === 'aplana' ? .75 * Math.sin(clamp(st.rec.u) * PI) : 0, k = (1 - tapa) * (.93 + .07 * Math.sin(t * 2.3) * Math.sin(t * 5.1));
+  put_(zf - 1.5, () => { const p = toPx(PJ(P.x, -70, zf)), u = PS(zf) * U; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const g = ctx.createRadialGradient(p[0], p[1], 70 * u, p[0], p[1], 420 * u); g.addColorStop(0, 'rgba(5,9,22,.12)'); g.addColorStop(.45, 'rgba(5,9,22,.62)'); g.addColorStop(1, 'rgba(5,9,22,.82)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter'; /* el filo de abajo y lo que se cuela por los cantos */ const a = toPx(PJ(P.x - P.ancho / 2 + 1, -3.4, zf)), b = toPx(PJ(P.x + P.ancho / 2 - 1, 0, zf)); ctx.fillStyle = `rgba(210,236,255,${k})`; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    const q = toPx(PJ(P.x, 0, zf)), r = 150 * u; ctx.globalAlpha = .7 * k; ctx.drawImage(almBlobSK([150, 206, 244]), q[0] - r, q[1] - r * .5, r * 2, r); ctx.globalAlpha = 1;
+    if (V) { /* la luz de la ventanilla: se apaga */ const v = .5 * (1 - vueTSK(t, N.pedidos + 1.1, N.pedidos + 1.16)) + .3 * (vueEnSK(t, N.pedidos + 1.24, N.pedidos + 1.3) ? 1 : 0); if (v > .01) { const c = toPx(PJ(V.x, 0, zf)), y0 = toPx(PJ(V.x, -Math.max(V.y0, V.y1), zf))[1], y1 = toPx(PJ(V.x, -Math.min(V.y0, V.y1), zf))[1], w = V.ancho * u, n = 9;
+        for (let i = 0; i < n; i++) { const y = lerp(y0, y1, (i + .75) / n); ctx.fillStyle = `rgba(255,206,120,${v})`; ctx.fillRect(c[0] - w * .44, y, w * .88, Math.max(1, 1.5 * u)); } const rr = w * 1.1; ctx.globalAlpha = v * .8; ctx.drawImage(almBlobSK([255, 190, 110]), c[0] - rr, (y0 + y1) / 2 - rr, rr * 2, rr * 2); } }
+    ctx.restore(); T0(); });
+  /* el charco en el suelo, hacia la cámara, y las sombras que lo parten */
+  put_(zf - 4, () => { const L = P.x - P.ancho / 2 + 3, R = P.x + P.ancho / 2 - 3, z1 = zf - 3, z0 = Math.max(CAM.z + 30, zf - 560), tr = (xa, xb, fa) => poly3([[xa, 0, z1], [xb, 0, z1], [xb + fa, 0, z0], [xa - fa, 0, z0]]); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const ya = PJ(P.x, 0, z1)[1], yb = PJ(P.x, 0, z0)[1];
+    for (const [e, a] of [[0, .34], [70, .2], [170, .13]]) { const g = ctx.createLinearGradient(0, ya, 0, yb), Pq = tr(L, R, 60 + e); g.addColorStop(0, `rgba(170,214,248,${a * k * 1.6})`); g.addColorStop(.3, `rgba(130,180,232,${a * k * .8})`); g.addColorStop(1, 'rgba(90,140,220,0)'); if (Pq) { ctx.fillStyle = g; ctx.fill(Pq); } }
+    ctx.globalCompositeOperation = 'source-over'; for (const [q, w] of [[st.ski, 24], [st.brusca, 34], [st.pliego, 24]]) { if (!q || q.y) continue; const dx = q.x - P.x, dz = zf - q.z; if (dz < 4 || Math.abs(dx) > 330) continue; const f = 420, sx = dx / Math.max(dz, 40) * .5; const Pq = poly3([[q.x - w, 0, q.z + 4], [q.x + w, 0, q.z + 4], [q.x + w * 1.8 + sx * f, 0, Math.max(CAM.z + 30, q.z - f)], [q.x - w * 1.8 + sx * f, 0, Math.max(CAM.z + 30, q.z - f)]]); if (!Pq) continue; const g = ctx.createLinearGradient(0, PJ(0, 0, q.z)[1], 0, PJ(0, 0, Math.max(CAM.z + 30, q.z - f))[1]); g.addColorStop(0, 'rgba(4,6,16,.8)'); g.addColorStop(1, 'rgba(4,6,16,0)'); ctx.fillStyle = g; ctx.fill(Pq); }
+    ctx.restore(); });
+  if (st.ski && st.ski.vista === 'espalda') olaAuraSK(put_, st.ski.x + 14, 78, st.ski.z, 74, 96, .5 * k, [150, 206, 244], st.ski.z + 6); }

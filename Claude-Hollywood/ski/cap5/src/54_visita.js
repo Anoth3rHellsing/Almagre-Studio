@@ -75,7 +75,7 @@ function visPelusasSK(put_, t, D, escondeT) { if (typeof huePelusaSK !== 'functi
     if (u <= 0) return; huePelusaSK(put_, t, p[0], p[2], { anim: 'asoma', u, tam: 1 + (i % 3), sem: i, y: Math.max(0, p[1] - 70), mira: Math.sin(t * .7 + i) > 0 ? 1 : -1, sale: 10 }); }); }
 /* la nave con su reparto y la cámara del plano; o: opciones de almNaveSK; antes: (put_, t, D) se pinta además */
 function visNaveSK(t, cam, st, o = {}, extra) { camSet(cam); let R = {};
-  almNaveSK(put, t, { ...o, items: (put_, tt, D) => { R = visReparteSK(put_, tt, D, st, o); R.D = D; if (extra) extra(put_, tt, D, R); } }); return R; }
+  almNaveSK(put, t, { ...o, items: (put_, tt, D) => { if (D.vista !== 'domino') teNaveLuzSK(put_, st, D); R = visReparteSK(put_, tt, D, st, o); R.D = D; if (extra) extra(put_, tt, D, R); } }); return R; }
 
 /* =====================================================================
    ESCENA 4 · LA VISITA (SKVIS)
@@ -114,17 +114,21 @@ function visEstVisSK(t) { const S = SKVIS, N = VIS_N_SK, st = { mesa: {}, pelusa
   /* la mesa: la taza que tiembla en el silencio; servida desde que sirve */
   const sv = r.anim === 'sirve' ? r.u : t >= S.sirve + 3 ? 1 : 0;
   st.mesa = { tiembla: visEnSK(t, S.silencio + .4, S.nolosabe) ? 1 : 0, servida: sv > .7, tetera: !(sv > .2 && sv < .9) };
-  st.pelusas = t >= S.FRIO ? 'esconde' : 'vida'; st.escondeT = S.silencio + .1; if (t >= S.mozo) st.pelusas = 'vida';
+  st.pelusas = t >= S.FRIO ? 'esconde' : 'vida'; st.escondeT = S.silencio + .55; if (t >= S.mozo) st.pelusas = 'vida';
   return st; }
 let VIS_VIS_K_SK = null;
-function visVisPlanosSK() { const S = SKVIS; return VIS_VIS_K_SK || (VIS_VIS_K_SK = [[S.A, 'entra', 1.04], [S.chistera, 'rec', 1.03], [S.entrado, 'ski', 1.03], [S.puerta, 'rec', 1.02], [S.puerta + 1.2, 'puerta', 1.06],
-  [S.haypuerta - .13, 'skiArriba', 1.02], [S.frio3, 'skiC', 1.04], [S.dentro, 'dentro', 1.08], [S.inclina, 'dos', 1.04], [S.FRIO, 'FRIO', 1.12], [S.silencio, 'esconden', 1.03], [S.silencio + 1.3, 'taza', 1.05],
-  [S.nolosabe - .14, 'recC', 1.04], [S.quenose, 'ski', 1.03], [S.torpeza, 'recC', 1.03], [S.frio4, 'frio4', 1.02], [S.cabeza, 'skiGrita', 1.04], [S.compartida, 'skiC', 1.05], [S.sirve, 'sirve', 1.03],
-  [S.inversion, 'ski', 1.03], [S.mozo, 'rec', 1.02], [S.mozo + 2.9, 'balda', 1.03], [S.costados - .3, 'costados', 1.03], [S.bultos, 'ski', 1.03], [S.rigidos, 'recC', 1.03], [S.clientes, 'tres', 1.02],
-  [S.lengua, 'contrato', 1.03], [S.porte + 1.6, 'insContrato', 1], [S.firma, 'firma', 1.04], [S.firma + 1.1, 'insFirma', 1], [S.noleido, 'pliC', 1.05], [S.cumplo, 'tres', 1.02]]); }
+function visVisPlanosSK() { const S = SKVIS; return VIS_VIS_K_SK || (VIS_VIS_K_SK = [[S.A, 'entra', 1.04], [S.chistera, 'recBajo', 1.04], [S.puntualidad + 3.1, 'recC', 1.04], [S.entrado, 'ski', 1.03], [S.puerta, 'recC', 1.02], [S.puerta + 1.2, 'puerta', 1.06],
+  [S.haypuerta - .13, 'skiPuerta', 1.0], [S.frio3, 'skiC', 1.04], [S.dentro, 'dentro', 1.12], [S.inclina, 'dos', 1.05], [S.cascaras + 2.6, 'invade', 1.05], [S.FRIO, 'FRIO', 1.12], [S.silencio, 'esconden', 1.03], [S.silencio + 1.3, 'taza', 1.05],
+  [S.nolosabe - .14, 'ojo', 1], [S.quenose, 'skiC', 1.03], [S.torpeza, 'recC', 1.05], [S.frio4, 'frio4', 1.02], [S.cabeza, 'skiGrita', 1.05], [S.compartida, 'mascara', 1.05], [S.sirve, 'sirve', 1.03],
+  [S.inversion, 'ski', 1.03], [S.mozo, 'hombro', 1.03], [S.mozo + 2.9, 'balda', 1.03], [S.costados - .3, 'costados', 1.03], [S.bultos, 'ski', 1.03], [S.rigidos, 'recC', 1.05], [S.clientes, 'tres', 1.02],
+  [S.lengua, 'contrato', 1.03], [S.porte + 1.6, 'insContrato', 1], [S.firma, 'firma', 1.04], [S.firma + 1.1, 'insFirma', 1], [S.noleido, 'pliC', 1.05], [S.cumplo, 'tres', 1.04]]); }
+/* los planos que se pintan en la nave de verdad (la balda, la puerta); los demás, a contraluz (teNaveSK) */
+const VIS_VIS_NAVE_SK = new Set(['entra', 'puerta', 'esconden', 'balda']);
 const VIS_VIS_CAM_SK = {
   entra: (t, P) => { const u = sm(P.u); return [lerp(300, 420, u), 1650, lerp(.66, .78, u), lerp(-440, -380, u), -150, lerp(-620, -420, u), lerp(-22, -50, u)]; },
-  rec: [740, 1080, 2.0, -175, -20, 250, -150], recC: [650, 1080, 3.0, -230, -60, 450, -210],
+  recBajo: [610, 1080, 1.95, -178, 0, 230, -34], recC: [600, 1080, 3.6, -238, -90, 450, -200],
+  skiPuerta: (t, P) => [300, 1010, t < SKVIS.haypuerta + 1.05 ? 3.2 : 6.6, t < SKVIS.haypuerta + 1.05 ? -108 : -128, -60, 470, -120], mascara: [306, 1010, 9.6, -128, -90, 600, -128],
+  invade: [330, 1010, 4.4, -122, -70, 520, -118], hombro: [470, 1060, 2.7, -170, 0, 330, -150],
   ski: [370, 1010, 3.4, -110, -60, 450, -120], skiC: [300, 1010, 5.2, -125, -90, 560, -125], skiGrita: [320, 1010, 3.0, -105, -40, 400, -100],
   skiArriba: [300, 1010, 2.6, -90, 60, 760, -460],
   puerta: [880, 1650, 2.6, -110, 20, 1300, -100],
@@ -132,7 +136,7 @@ const VIS_VIS_CAM_SK = {
   dos: [440, 1050, 2.0, -190, -40, 250, -170],
   FRIO: (t, P) => [300, 1010, lerp(3.0, 4.0, sm(visTSK(t, P.a, P.a + .25))), -120, -40, 450, -70],
   esconden: [-430, 1600, 2.4, -60, 40, 900, -45], taza: [505, 1040, 7.4, -85, 10, 760, -85],
-  frio4: [300, 1010, 2.8, -150, -10, 560, -40],
+  frio4: [420, 1010, 2.05, -165, 0, 300, -60],
   sirve: [520, 1045, 3.0, -120, 0, 520, -120],
   balda: (t, P) => [lerp(-560, -380, sm(P.u)), 1600, 1.4, -220, -20, 400, -140],
   costados: [700, 1080, 1.7, -150, 10, 0, -120],
@@ -143,14 +147,16 @@ const VIS_VIS_POS_SK = { entra: .3, rec: .3, recC: .3, ski: .3, skiC: .3, skiGri
 function sceneVisitaSK(t) { const S = SKVIS, P = visPlanoSK(t, visVisPlanosSK()), n = P.n, st = visEstVisSK(t), ru = runasFrioSK(t);
   const cam = visCamSK(t, P, VIS_VIS_CAM_SK, { tiembla: n === 'FRIO' ? 6 * Math.exp(-(t - S.FRIO) * 2.2) : 0 });
   const pl = st.pliego; if (pl.lenguaSK) st.pliego = null;
-  const R = visNaveSK(t, cam, st, { haces: 1, rendija: n === 'puerta' ? .8 : .5 }, (put_, tt, D, R) => {
+  const extra = (put_, tt, D, R) => {
     /* la lengua del contrato, hasta la mano de SKI (se pinta con la cámara de ahora) */
     if (pl.lenguaSK && R.ski) { const m = R.ski.manoI || R.ski.mano || [VIS_N_SK.ski[0] + 30, 70, VIS_N_SK.ski[1]]; R.pliego = pliegoLenguaSK(put_, tt, pl.x, pl.z, [m[0], m[1] - 6, m[2]], { ...visOpcSK(D, pl.x, pl.z), anim: 'contrato', t0: S.lengua, dir: -1, firma: pl.firma, y: 0 }); }
-  });
+  };
+  if (n === 'ojo') { teOjoSK(t, P.a, P.b); POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * .3; return; }
+  /* la Recolectora se mete en su sitio: las antenas, una a cada lado de la cara de SKI */
+  if (n === 'invade') { st.rec = { ...st.rec, x: 640, z: 1035, anim: 'examina', u: sm(visTSK(t, P.a - .3, P.a + 1.1)), hacia: [250, 128], haciaM: null }; st.brusca = null; st.ski.expr = 'alarma'; }
+  const R = VIS_VIS_NAVE_SK.has(n) ? visNaveSK(t, cam, st, { haces: 1, rendija: n === 'puerta' ? .8 : .5 }, extra) : teNaveSK(t, cam, st, extra);
   const pos = VIS_VIS_POS_SK[n] ?? .3; POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * pos;
   if (n === 'frio4') { POS.grimr = H * .7; }
-  /* integración: en skiArriba solo SKI va arriba (la salida de la Recolectora y la entrada del «Hace frío» de Grímr siguen abajo, como en los planos de al lado) */
-  if (n === 'skiArriba') POS.grimr = POS.recolectora = POS.pliego = H * .3;
   /* el golpe de luz de las runas en la sala (FRIO: enorme) */
   if (ru > .02 && R.ski) visFrioLuzSK(t, ru, R.ski.cara);
   if (n === 'FRIO') visFrioLuzSK(t, 1.2 * Math.exp(-Math.max(0, t - S.FRIO - .8) * 1.4) * visTSK(t, S.FRIO, S.FRIO + .1), null);
@@ -195,10 +201,10 @@ function visEstBulSK(t) { const B = SKBUL, Q = VIS_BUL_SK, N = VIS_N_SK, Y = VIS
 const D_NICHO_X_SK = i => -890 + 120 * i;
 let VIS_BUL_K_SK = null;
 function visBulPlanosSK() { const B = SKBUL; return VIS_BUL_K_SK || (VIS_BUL_K_SK = [[B.A, 'trepa', 1.03], [B.balda, 'nichos', 1], [B.carga, 'carga', 1.04], [B.nopesa, 'skiB', 1.03], [B.vacio, 'skiBC', 1.04],
-  [B.deque, 'skiB', 1.03], [B.lodemas, 'skiBC', 1.05], [B.pecho, 'nido', 1], [B.vive, 'skiLado', 1.04], [B.mano, 'manos', 1], [B.depie, 'pone', 1.03], [B.parece, 'dosB', 1.04], [B.estaba, 'h0C', 1.04],
-  [B.conozco, 'skiBC', 1.03], [B.frio5, 'skiBC', 1.02], [B.friono, 'skiBC2', 1.03], [B.para, 'para', 1.03], [B.portadores, 'fila', 1], [B.paso, 'skiBC', 1.03], [B.terminaron, 'h0C', 1.04],
-  [B.murieron, 'skiBC', 1.03], [B.muerte, 'paraB', 1.03], [B.silencio, 'miraMano', 1.05], [B.silencio + 3.4, 'manos2', 1], [B.etiqueta, 'etiq', 1.04], [B.skuggi, 'skuggi', 1.02], [B.todos, 'todos', 1],
-  [B.igual, 'skiBC', 1.04], [B.facil, 'skiBC2', 1.03], [B.mio, 'limpia', 1.03], [B.nomio, 'skiBC', 1.02], [B.acorte, 'limpia2', 1.04], [B.abajo, 'abajo', 1.04], [B.teE - 1.2, 'skiMira', 1.03]]); }
+  [B.deque, 'skiB', 1.03], [B.lodemas, 'skiBC', 1.05], [B.pecho, 'nido', 1], [B.vive, 'skiLado', 1.04], [B.mano, 'manos', 1], [B.depie, 'pone', 1.03], [B.parece, 'frenteA', 1.06], [B.estaba, 'h0T', 1.08],
+  [B.conozco, 'skiT', 1.03], [B.frio5, 'masT', 1.02], [B.friono, 'skiT2', 1.04], [B.para, 'para', 1.03], [B.portadores, 'fila', 1], [B.paso, 'skiT', 1.03], [B.terminaron, 'h0TT', 1.08],
+  [B.murieron, 'skiT', 1.03], [B.muerte, 'paraB', 1.03], [B.silencio, 'frenteA', 1.06], [B.silencio + 3.0, 'manos2', 1], [B.etiqueta, 'etiqT', 1.04], [B.skuggi, 'skuggi', 1.02], [B.todos, 'todos', 1],
+  [B.igual, 'igual', 1.04], [B.facil, 'skiBC2', 1.03], [B.mio, 'limpia', 1.03], [B.nomio, 'skiBC', 1.02], [B.acorte, 'limpia2', 1.04], [B.abajo, 'abajo', 1.04], [B.teE - 1.2, 'skiMira', 1.03]]); }
 const VIS_BUL_CAM_SK = {
   trepa: (t, P) => [lerp(-1030, -950, sm(P.u)), 1580, 3.0, -115, 20, 1020, -105],
   nichos: (t, P) => [lerp(-700, -60, sm(P.u)), 1620, 2.3, -235, 10, 900, -205],
@@ -207,24 +213,28 @@ const VIS_BUL_CAM_SK = {
   skiLado: [-830, 1595, 3.4, -230, -20, 1000, -232],
   pone: [-830, 1595, 2.9, -215, 10, 960, -210],
   dosB: [-931, 1578, 3.4, -218, 0, 1010, -218], h0C: [-900, 1578, 5.0, -255, -60, 1130, -255],
+  frenteA: [-920, 1578, 3.5, -226, 0, 1010, -205], h0T: [-876, 1578, 5.6, -255, -70, 1130, -250], h0TT: [-866, 1578, 8.4, -262, -70, 1180, -262], skiT: [-944, 1578, 5.6, -255, -70, 1130, -250], skiT2: [-950, 1578, 7.0, -258, -80, 1160, -256], masT: [-952, 1578, 9.6, -262, -90, 1190, -262],
+  etiqT: [-905, 1578, 4.8, -222, -30, 1110, -220], igual: [-140, 1595, 4.2, -240, -50, 1080, -235],
   para: [-760, 1600, 1.3, -300, -60, 700, -25], paraB: [-700, 1600, 1.25, -280, -40, 600, -30],
-  fila: (t, P) => [lerp(-560, -320, P.u), 1620, 1.7, -230, 10, 700, -200],
+  fila: (t, P) => [lerp(-800, -420, sm(P.u)), 1620, 2.9, -240, 0, 960, -170],
   miraMano: (t, P) => [-931, 1578, lerp(3.6, 4.2, sm(P.u)), -225, -10, 1040, -225],
   etiq: [-915, 1578, 4.4, -215, -10, 1110, -215],
   todos: (t, P) => { const s = visEstBulSK(t).ski; return [s.x + 70, 1600, 2.6, -235, 10, 960, -215]; },
   limpia: [-905, 1600, 3.2, -225, 0, 1020, -220], limpia2: [-905, 1600, 3.8, -235, -20, 1060, -230],
   abajo: (t, P) => [lerp(-520, -600, sm(P.u)), 520, 1.75, -80, -30, -420, -470],
   skiMira: [-950, 1595, 3.3, -230, -10, 1000, -232] };
+/* en la balda, mirando hacia fuera: el almacén entero detrás de los dos */
+const VIS_BUL_TE_SK = new Set(['frenteA', 'h0T', 'h0TT', 'skiT', 'skiT2', 'masT', 'etiqT']);
 const VIS_BUL_POS_SK = { abajo: .3, para: .3, paraB: .3 };
 function sceneBultosSK(t) { const B = SKBUL, P = visPlanoSK(t, visBulPlanosSK()), n = P.n, st = visEstBulSK(t);
   const vB = n === 'abajo', solo = ['nido', 'manos', 'manos2', 'skuggi'].includes(n);
   if (!solo) { const cam = visCamSK(t, P, VIS_BUL_CAM_SK);
     /* el silencio: la luz baja un poco y se queda azul; la campana de la mesa, apenas */
     const sil = visEnSK(t, B.para, B.igual) ? 1 : 0;
-    const R = visNaveSK(t, cam, st, { vista: vB ? 'domino' : 'balda', balda: vB, lampara: sil ? .55 : 1, haces: 1 }, null);
+    const R = VIS_BUL_TE_SK.has(n) ? teBaldaSK(t, cam, st) : visNaveSK(t, cam, st, { vista: vB ? 'domino' : 'balda', balda: vB, lampara: sil ? .55 : 1, haces: 1 }, null);
     if (n === 'todos') visTodosSK(t);
     /* los dos de pie: la luz se cierra sobre ellos (los demás Huecos, detrás, se apagan un poco) */
-    if (R.ski && R.h0 && ['dosB', 'miraMano', 'h0C', 'etiq', 'skiBC', 'skiBC2'].includes(n)) visFocoSK(R.ski.cara, R.h0.cabeza, n === 'miraMano' ? .62 : .5);
+    if (R.ski && R.h0 && ['miraMano', 'skiBC', 'skiBC2'].includes(n) && !VIS_BUL_TE_SK.has(n)) visFocoSK(R.ski.cara, R.h0.cabeza, .4);
     if (R.ski) { const ru = runasFrioSK(t); if (ru > .02) visFrioLuzSK(t, ru, R.ski.cara); } }
   /* los insertos de pantalla entera */
   if (n === 'nido') hueNidoSK(t, { asoman: visTSK(t, B.pecho + .5, B.pecho + 2.2), mira: t < B.pecho + 1.6 ? 0 : 1 });
@@ -254,7 +264,7 @@ function visEstDocSK(t) { const D_ = SKDOC, N = VIS_N_SK, Y = VIS_NAVE_SK.YB, st
   if (t < D_.baja + 2.4) { const u = visTSK(t, D_.baja, D_.baja + 2.2); s.x = 230; s.z = 1556; s.anim = 'bajaBalda'; s.u = u; s.y = skiBajaYSK(u, Y); s.dir = 1; }
   else if (t < D_.nollevo) { const w = visTSK(t, D_.baja + 2.4, D_.nollevo); s.x = lerp(240, N.ski[0], w); s.z = lerp(1500, N.ski[1], w); s.anim = 'andar'; }
   if (visEnSK(t, D_.lado, D_.ladoE + .3)) { s.anim = 'senala'; s.t0 = D_.lado + .2; }
-  if (visEnSK(t, D_.peligro, D_.paraquien)) { s.anim = 'miraAtras'; s.t0 = D_.peligro + .3; }
+  if (visEnSK(t, D_.peligro + .45, D_.paraquien)) { s.anim = 'miraAtras'; s.t0 = D_.peligro + .3; }
   if (visEnSK(t, D_.parami, D_.paramiE + .5)) s.expr = 'alarma';
   st.ski = s;
   st.pliego = { x: N.pliego[0], z: N.pliego[1], dir: visEnSK(t, D_.lado, D_.genero) ? -1 : 1, anim: visHablaSK('pliego', t) ? 'hablar' : 'reposo' };
@@ -281,35 +291,45 @@ function visEstDocSK(t) { const D_ = SKDOC, N = VIS_N_SK, Y = VIS_NAVE_SK.YB, st
   if (t >= D_.chillido + .4) st.pelusas = 'nada';
   return st; }
 let VIS_DOC_K_SK = null;
-function visDocPlanosSK() { const D_ = SKDOC; return VIS_DOC_K_SK || (VIS_DOC_K_SK = [[D_.A, 'baja', 1.03], [D_.nollevo, 'mesaB', 1.03], [D_.firmado, 'recB', 1.03], [D_.firmado2, 'pliB', 1.04], [D_.lado, 'dosSP', 1.03],
-  [D_.gente, 'skiD', 1.04], [D_.genero, 'recB', 1.03], [D_.lote31, 'skiD', 1.03], [D_.sentaba, 'recB', 1.03], [D_.lote1, 'brusca', 1.03], [D_.lote1 + 1.45, 'brC', 1.04], [D_.vacie, 'recArr', 1.03],
-  [D_.quien, 'skiD', 1.02], [D_.lote2, 'brC', 1.04], [D_.lote2 + 1.6, 'recArr2', 1.02], [D_.lote3, 'brC', 1.03], [D_.copia, 'recArr', 1.03], [D_.lameton, 'baja2', 1.02], [D_.lameton + .9, 'lameton', 1.03],
-  [D_.lameton + 3.25, 'asco', 1.05], [D_.chillido, 'chillido', 1.03], [D_.estampida, 'estampida', 1.02], [D_.peligro, 'skiD', 1.03], [D_.peligro + 1.1, 'llega', 1.04], [D_.paraquien, 'skiD', 1.03],
-  [D_.inventario, 'llega', 1.03], [D_.parami, 'skiGrita', 1.04], [D_.anotaria, 'skiD', 1.03], [D_.tapa, 'tapa', 1.04], [D_.nocorro, 'general', 1.03]]); }
+function visDocPlanosSK() { const D_ = SKDOC, e = D_.estampida; return VIS_DOC_K_SK || (VIS_DOC_K_SK = [[D_.A, 'baja', 1.03], [D_.nollevo, 'mesaT', 1.03], [D_.firmado, 'recC', 1.03], [D_.firmado2, 'pliB', 1.04], [D_.lado, 'dosSP', 1.03],
+  [D_.gente, 'skiD', 1.04], [D_.genero, 'recC', 1.03], [D_.genero + 1.3, 'genero', 1.1], [D_.lote31, 'skiCC', 1.05], [D_.sentaba, 'recC', 1.05], [D_.lote1, 'brusca', 1.03], [D_.lote1 + 1.45, 'brC', 1.04], [D_.vacie, 'recBajo', 1.03],
+  [D_.quien, 'skiCC', 1.03], [D_.lote2, 'brC', 1.04], [D_.lote2 + 1.6, 'recArr2', 1.02], [D_.lote3, 'brC', 1.03], [D_.copia, 'recC', 1.03], [D_.lameton, 'lameton', 1.05],
+  [D_.lameton + 3.25, 'asco', 1.05], [D_.chillido, 'chillido', 1.04], [e, 'frente', 1], [e + 1.1, 'lado', 1], [e + 2.45, 'rio', 1.03], [D_.peligro, 'skiD', 1.03], [D_.peligro + 1.1, 'llega', 1.05], [D_.paraquien, 'skiCC', 1.04],
+  [D_.inventario, 'ojosD', 1.06], [D_.parami, 'skiGrita', 1.08], [D_.anotaria, 'ojosD', 1.06], [D_.tapa, 'tapa', 1.04], [D_.nocorro, 'recBajo', 1.03]]); }
 const VIS_DOC_CAM_SK = {
   baja: [230, 1556, 2.6, -140, 30, 1200, -130], baja2: [-560, 1580, 2.0, -200, 20, 800, -170],
-  mesaB: [-420, 540, 1.6, -120, 20, -380, -120], recB: [-690, 500, 2.4, -175, -20, -180, -160], pliB: [385, 940, 4.4, -50, 40, 640, -55],
-  dosSP: [-345, 580, 3.0, -90, 10, 80, -100], skiD: [-300, 550, 4.6, -120, -70, 180, -120], skiGrita: [-300, 550, 3.4, -105, -30, 120, -105],
+  mesaT: [440, 1010, 2.1, -160, 0, 300, -60], recC: [600, 1080, 3.6, -238, -90, 450, -200], recBajo: [560, 1080, 1.95, -178, 0, 230, -34], pliB: [385, 940, 4.4, -50, 40, 640, -55],
+  genero: [745, 1080, 5.0, -120, -40, 520, -120], dosSP: [345, 980, 3.6, -84, -10, 460, -84], skiD: [310, 1010, 4.6, -118, -70, 500, -110], skiCC: [306, 1010, 6.8, -126, -80, 560, -124], ojosD: [306, 1010, 9.8, -128, -90, 600, -128],
+  skiGrita: [310, 1010, 3.6, -108, -50, 440, -70],
   brusca: [-640, 1500, 1.7, -230, -40, 500, -80], brC: (t, P) => { const b = visEstDocSK(t).brusca; return [b.x + 40, 1586, 3.8, -205, 0, 1100, -200]; },
-  recArr: [650, 1080, 2.6, -200, -40, 380, -180], recArr2: [700, 1080, 3.7, -255, -70, 620, -250],
-  lameton: [560, 1066, 2.6, -105, 20, 520, -100], asco: [560, 1066, 4.4, -70, 20, 760, -70],
-  chillido: [-430, 1610, 4.2, -40, 40, 1100, -30],
-  estampida: [470, 1040, 1.9, -40, 120, 420, -18],
-  llega: [-380, 520, 1.7, -130, 40, -60, -90, 520],
-  tapa: [505, 1040, 6.0, -95, 20, 720, -95],
-  general: (t, P) => [lerp(520, 480, sm(P.u)), 1040, lerp(1.35, 1.15, sm(P.u)), -140, 10, -260, -120] };
-const VIS_DOC_B_SK = new Set(['mesaB', 'recB', 'dosSP', 'skiD', 'skiGrita', 'llega']);
-const VIS_DOC_POS_SK = { brusca: .3, recArr: .3, llega: .3 };
-function sceneDocumentacionSK(t) { const D_ = SKDOC, P = visPlanoSK(t, visDocPlanosSK()), n = P.n, st = visEstDocSK(t), vB = VIS_DOC_B_SK.has(n);
-  const est = visEnSK(t, D_.estampida, D_.peligro + 1.5), cam = visCamSK(t, P, VIS_DOC_CAM_SK, { tiembla: n === 'estampida' ? 2.2 : 0 }), ON = [];
-  const R = visNaveSK(t, cam, st, { vista: vB ? 'domino' : 'balda', haces: 1 }, (put_, tt, D, R) => {
-    if (est && typeof huePelEstampidaSK === 'function') { const pat = (R.mesa && R.mesa.patas) || []; huePelEstampidaSK(put_, tt, D_.estampida, { n: n === 'estampida' ? 420 : 260, x0: D.vista === 'domino' ? 300 : -300, x1: D.vista === 'domino' ? -1500 : 1500, z0: D.vista === 'domino' ? 300 : 900, z1: D.vista === 'domino' ? 760 : 1220, vel: 330, dur: 3.4, patas: pat, sem: 3 }); }
-    if (n === 'chillido' && typeof huePelusaSK === 'function') { const p = D.bajos[6]; huePelusaSK(put_, tt, p[0], p[2] - 30, { anim: 'susto', t0: D_.chillido, tam: 2, sem: 4, mira: 1 }); huePelusaSK(put_, tt, p[0] + 70, p[2] - 20, { anim: 'susto', t0: D_.chillido + .55, tam: 1, sem: 9, mira: -1 }); }
-  });
+  recArr2: [600, 1080, 4.4, -262, -90, 520, -240],
+  lameton: [560, 1066, 3.0, -110, 0, 480, -90], asco: [560, 1066, 5.4, -70, 20, 700, -70],
+  chillido: [470, 1000, 9.5, -20, 10, 700, -22],
+  frente: [470, 900, 2.0, -56, 40, 260, -26], lado: (t, P) => [600 + (t - P.a) * PEL_V_SK, 1000, 6.6, -34, 30, 600, -26], rio: [400, 1010, 2.4, -92, 60, 360, -56],
+  llega: [400, 1000, 2.5, -112, 0, 260, -80],
+  tapa: [505, 1040, 5.4, -95, 20, 680, -95] };
+/* los que se pintan en la nave de verdad (la balda); los demás, a contraluz */
+const VIS_DOC_NAVE_SK = new Set(['baja', 'brusca', 'brC']);
+const VIS_DOC_POS_SK = {};
+function sceneDocumentacionSK(t) { const D_ = SKDOC, P = visPlanoSK(t, visDocPlanosSK()), n = P.n, st = visEstDocSK(t);
+  const e = D_.estampida, cam = visCamSK(t, P, VIS_DOC_CAM_SK, { tiembla: ['frente', 'lado', 'rio'].includes(n) ? 2.4 : n === 'llega' ? 1.6 : 0 }), ON = [], ndA = VIS_DOC_NAVE_SK.has(n);
+  if (n === 'frente' || n === 'lado' || n === 'chillido') st.ski = st.pliego = st.brusca = st.rec = null, st.mesa = false;
+  if (n === 'rio') { st.ski = { ...st.ski, ...pelSkiSK(t, P.a) }; st.brusca = { x: lerp(120, 1050, visTSK(t, P.a, P.b + .25)), z: 965, y: 30 + 7 * Math.sin(t * 13), dir: -1, anim: 'digna', t0: P.a }; st.pliego = { ...st.pliego, y: 30 + 6 * Math.sin(t * 11 + 1), x: lerp(400, 520, P.u) }; }
+  if (n === 'llega') { st.ski.dir = 1; st.ski.anim = 'miraAtras'; st.ski.t0 = P.a; }
+  const R = ndA ? visNaveSK(t, cam, st, { vista: 'balda', haces: 1 }, null) : teNaveSK(t, cam, st, (put_, tt, D, R) => {
+    if (n === 'frente') pelFrenteSK(put_, tt, e); if (n === 'lado') pelLadoSK(put_, tt, P.a); if (n === 'rio') pelRioSK(put_, tt, P.a, {});
+    /* las últimas, pequeñas, que pasan corriendo por delante de SKI */
+    if (n === 'skiD' && t >= D_.peligro && t < D_.peligro + 1.1) for (let k = 0; k < 3; k++) { const b = pelBrincoSK(tt, k, 3); pelUnaSK(put_, tt, 210 + (tt - D_.peligro - .16 * k) * 330, 84 + b.y * 12, 985, k ? 1 : 2, { sem: k, sq: b.sq, sombra: false }); }
+    /* un chillido: una pelusa, tan tranquila; y de pronto, no */
+    if (n === 'chillido') { const a = tt - D_.chillido, w = a < .3, b = w ? 0 : Math.abs(Math.sin(a * 19)) * 5; pelUnaSK(put_, tt, 470, w ? 0 : b + 5 * Math.exp(-(a - .3) * 6), 1000, 4, { sem: 4, k: 1.35, fase: w ? Math.floor(tt * 2) % 3 : undefined, mira: w ? -1 : a < .62 ? 1 : 0, ojos: w ? 'a' : 's', sq: w ? 0 : a < .4 ? -1 : 0 }); if (a > .55) pelUnaSK(put_, tt, 436, Math.abs(Math.sin(a * 17)) * 4, 1015, 2, { sem: 1, ojos: 's', mira: 1 }); if (a > .68) pelUnaSK(put_, tt, 505, Math.abs(Math.sin(a * 15)) * 4, 1020, 3, { sem: 2, ojos: 's', mira: -1 }); }
+    /* lo que viene: al fondo, el polvo de cada clac, más cerca cada vez */
+    if (n === 'llega') for (let k = 0; k < 5; k++) { olaPolvoSK(put_, tt, P.a + .1 + .36 * k, 60 + 60 * k, 1960 - 120 * k, { y: 60, r: 190, n: 6, dur: 1.6, sem: 30 + k, a: .85 }); olaAstillasSK(put_, tt, P.a + .1 + .36 * k, 60 + 60 * k, 260, 1960 - 120 * k, { n: 14, sem: k }); }
+  }, n === 'frente' ? { sol: [.5, .4, .9], brillo: 1 } : n === 'genero' ? { calido: .5 } : {});
   /* las onomatopeyas */
   [D_.lote1, D_.lote2, D_.lote3].forEach((tl, k) => ON.push(['¡ÑAM!', tl + .42, D_NICHO_X_SK(k) - 30, 280, 1586, { k: .7 }]));
-  ON.push(['¡LAMP!', D_.lameton + 2.45, 580, 110, 1066, { k: .6 }], ['¡IIIK!', D_.chillido, -430, 60, 1580, { k: .8 }], ['¡IIK!', D_.chillido + .55, -360, 70, 1590, { k: .6, rot: .08 }]);
-  if (!vB) for (const [s, t0, x, h, z, o] of ON) visOnoSK(s, t, t0, x, h, z, o);
+  ON.push(['¡LAMP!', D_.lameton + 2.45, 580, 110, 1066, { k: .6 }], ['¡IIIK!', D_.chillido + .3, 470, 40, 1000, { k: 1 }], ['¡IIK!', D_.chillido + .62, 505, 32, 1000, { k: .7, rot: .08 }]);
+  if (n === 'llega') for (let k = 0; k < 5; k++) visOnoSK('clac', t, P.a + .1 + .36 * k, 80 + 40 * k, 190, 1700 - 100 * k, { k: .5 + .14 * k, dur: .4, rot: k % 2 ? .06 : -.06 });
+  for (const [s, t0, x, h, z, o] of ON) visOnoSK(s, t, t0, x, h, z, o);
   if (R.ski) { const ru = runasFrioSK(t); if (ru > .02) visFrioLuzSK(t, ru, R.ski.cara); }
   POS.ski = POS.grimr = POS.recolectora = POS.pliego = H * (VIS_DOC_POS_SK[n] ?? .3);
   fadeTo('#000', 1 - visTSK(t, D_.A, D_.A + .3)); fadeTo('#000', visTSK(t, D_.END - .25, D_.END)); }

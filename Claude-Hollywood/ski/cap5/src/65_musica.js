@@ -268,6 +268,7 @@ function m5DominoSK(E, at) { const C = typeof clacsSK === 'function' ? clacsSK()
    despliega el acorde de Grímr (siete acordes muy lentos, con la madera que cruje) y crece mientras él se apoya… ¡CLAC!: se corta en seco. Luego, solo el dominó,
    que se aleja por la izquierda */
 function m5InvSK(E, at) { const I = SKINV, X = SON_SK.SKINV;
+  /* el cartel CERRADO POR INVENTARIO: las cadenas que corren, el golpe y el vaivén */ for (let k = 0; k < 7; k++) at(I.cerrado + .02 + k * .045, a => tone(1500 + 420 * hsh(k, 91), a, .05, .035, 'triangle', 1100, sonBusSK('sfxSala'), .002)); at(I.cerrado + .34, a => { m5ClacSK(a, .02, 0, .8, { s: 555 }); [523, 1187, 1741].forEach((f, k) => tone(f, a, .7 - .15 * k, .05, 'triangle', f * .995, sonBusSK('sfxSala'), .002)); }); at(I.cerrado + .9, a => m5CrujeSK(a, .5, 91, { dur: .4 }));
   at(I.cerrado - .3, a => sonConBusSK('sala', () => sonArmonioSK([33, 45], a, 2.6, .7, { atk: 1.2, rel: 1.4, aire: 1 })));
   at(X.tapa, a => m5TapaPliegoSK(a, 1));
   m5OrganoSK(E, X.organo, .9, { crece: .5, seco: true });

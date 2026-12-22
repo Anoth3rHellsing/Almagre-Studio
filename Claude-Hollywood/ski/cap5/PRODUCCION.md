@@ -51,6 +51,15 @@ El director aprobó los capítulos 1 a 4. Este tiene que estar a la misma altura
 - `src/99_pelicula.js` (`ESCENAS_SK`): las funciones de cada escena. Mientras una no existe, sale una tarjeta negra con su nombre.
 - `src/45_intro.js`: la cabecera (ya está). Su iris se abre sobre `sceneInventarioSK` clavada en su primer cuadro.
 - `src/05_base.js`: `LOAD_SK`, `POS`, `SKK`, `skiEstadoSK(t)`, `dominoSK(t)` y `clacsSK()`.
+- **La segunda vuelta (dirección):** el escenario a contraluz y los planos nuevos viven en módulos propios, sobre las piezas de `../src/`:
+  - `src/51_apertura.js`: la luz de los frascos, el cartel **CERRADO POR INVENTARIO**, la sombra con chistera y la carrera del dominó (`apeCarreraSK`);
+  - `src/52_baldas.js`: la isla de luz de las baldas vacías y el plano del pasillo redondo (`balAnilloSK`);
+  - `src/53_estampida.js`: la estampida (de frente, de perfil, el río);
+  - `src/55_te.js`: la visita en la nave a contraluz (`teNaveSK`), la balda vista hacia fuera (`teBaldaSK`) y el ojo de la Recolectora (`teOjoSK`);
+  - `src/56_ola.js`: el escenario (`olaEscenaSK`, `olaMontonSK`) y sus piezas (halo, polvo, astillas, golpe);
+  - `src/57_climax.js`: los planos de `SKVUE` y `sceneVueltaSK`;
+  - `src/59_regreso.js`: `SKNUE`, `SKDEC` y `SKSAL` a contraluz, el dominó al revés (`regSubeSK`) y la luz por debajo de la puerta (`regPuertaSK`).
+  - Para que una silueta negra se lea: halo (`olaAuraSK`) pintado justo detrás de la figura. `LGT`/`LGF` se suman por encima de todo y la lavan.
 - Pruebas en `pruebas/`: `fotos.js` (fotos y `BARRIDO=0.5`), `hojas.js` (hojas de contacto), `audio.js` (LUFS, pico y voz) y `coste.js`.
 - Quién habla (`who` en los diálogos): `ski`, `grimr`, `pliego`, `recolectora`. Brusca, los Huecos y las pelusas no hablan.
 
@@ -187,14 +196,14 @@ Al terminar, en tu respuesta final:
 | Escena | De | A |
 |---|---|---|
 | SKINT · Intro | 0,0 | 16,8 |
-| SKINV · Cerrado por inventario | 16,8 | 91,8 |
-| SKPAR · Partida doble | 91,8 | 161,0 |
-| SKPAS · El paseo | 161,0 | 232,4 |
-| SKVIS · La visita | 232,4 | 324,3 |
-| SKBUL · Los bultos | 324,3 | 421,9 |
-| SKDOC · Documentación | 421,9 | 492,5 |
-| SKVUE · La vuelta | 492,5 | 595,9 |
-| SKNUE · Nueve bultos | 595,9 | 670,8 |
-| SKDEC · El décimo sitio | 670,8 | 734,2 |
-| SKSAL · El siguiente salto | 734,2 | 777,5 |
-| SKFIN · Se anota | 777,5 | 795,6 |
+| SKINV · Cerrado por inventario | 16,8 | 90,1 |
+| SKPAR · Partida doble | 90,1 | 155,6 |
+| SKPAS · El paseo | 155,6 | 222,7 |
+| SKVIS · La visita | 222,7 | 311,3 |
+| SKBUL · Los bultos | 311,3 | 405,6 |
+| SKDOC · Documentación | 405,6 | 474,8 |
+| SKVUE · La vuelta | 474,8 | 573,9 |
+| SKNUE · Nueve bultos | 573,9 | 646,4 |
+| SKDEC · El décimo sitio | 646,4 | 707,6 |
+| SKSAL · El siguiente salto | 707,6 | 750,0 |
+| SKFIN · Se anota | 750,0 | 767,9 |

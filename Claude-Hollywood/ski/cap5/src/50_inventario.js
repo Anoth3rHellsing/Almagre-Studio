@@ -125,18 +125,21 @@ function invFrascosSK(t) { const S = SKINV, F = INV_FR_SK, s = invFrSkiSK(t), xs
     mira: tt => cEnc(lerp(-20, 40, invTSK(tt, S.mira, S.mira + 2.4)), 1000, 1.0, -200, -80, 100, -64),
     cinco: [-170, 760, 3.7, -138, 0, 330, -175, -1225],
   };
-  const P = invPlanoSK(t, [[S.A, 'general', 1.04], [S.siguiente - .1, 'ski', 1.03], [S.nohay - .1, 'mask', 1.05], [S.alguien - .1, 'todos', 1.03], [S.tapa - .05, 'pliego', 1.04], [S.animes - .12, 'dos', 1.02],
-    [S.mira - .05, 'mira', 1], [S.sitio - .1, 'ski', 1.03], [S.almacen - .1, 'mask', 1.05], [S.sala - .1, 'ski', 1.03], [S.esperabas - .1, 'mask', 1.07], [S.frascos, 'cinco', 1.04]]), n = P.n;
+  Object.assign(C, apeCamsSK(t));
+  const P = invPlanoSK(t, apePlanosSK()), n = P.n, cerca = n === 'mask' || n === 'ojos' || n === 'ski' || n === 'bota' || n === 'perfil';
   camSet(invCamSK(t, P, C)); fill('#120c0a');
-  almFrascosSK(put, t, { polvo: 1,
+  almFrascosSK(put, t, { polvo: 1, tono: [255, 236, 214],
     items: (put_, tt, D) => {
+      apeLuzSK(put_, t, xs, s.z, n); if (t >= S.cerrado) apeCartelSK(put_, t, n); if (n === 'todos') apeAlguienSK(put_, t);
       if (typeof huellaSK === 'function') { huellaSK(put_, t, F.huella[0], F.huella[1], { largo: 46, ang: 0, a: .85 }); if (t >= INV_VA_SK.tHuella) huellaSK(put_, t, F.huella2[0], F.huella2[1], { largo: 46, ang: PI, a: .85, t0: INV_VA_SK.tHuella }); }
-      invSkiSK(put_, t, xs, s.z, D, { anim: s.anim, t0: s.t0, dir: s.dir, sinGrimr: n === 'general' || n === 'todos' || n === 'mira' });
-      if (n !== 'mask' && n !== 'dos' && n !== 'pliego' && n !== 'ski') invMonSK(put_, t, 'brusca', F.brusca[0], F.brusca[1], D, { anim: 'masticar', dir: 1 });
-      if (n !== 'mask' && n !== 'ski') { const enc = t >= S.tapa && t < S.tapa + .45, ha = invHablaSK('pliego', t);
+      invSkiSK(put_, t, xs, s.z, D, { anim: s.anim, t0: s.t0, dir: s.dir, sinGrimr: n === 'cartel' || n === 'todos' || n === 'mira' || n === 'alto', ...apeSkiSK(t) });
+      if (!cerca && n !== 'dos' && n !== 'pliego') invMonSK(put_, t, 'brusca', F.brusca[0], F.brusca[1], D, { anim: 'masticar', dir: 1 });
+      if (!cerca) { const enc = t >= S.tapa && t < S.tapa + .45, ha = invHablaSK('pliego', t);
         invMonSK(put_, t, 'pliego', F.pliego[0], F.pliego[1], D, { anim: enc ? 'encantado' : ha ? 'hablar' : t >= S.tapa && t < S.correctoE + .6 ? 'emocionado' : 'reposo', t0: enc ? S.tapa : 0, dir: 1 }); }
     } });
+  apeOnoSK(t, n);
   if (n === 'pliego') POS.ski = POS.grimr = H * .25;
+  if (n === 'cartel') POS.ski = POS.grimr = H * .25; if (n === 'alto') POS.ski = POS.grimr = H * .75;
   if (n === 'cinco') POS.ski = POS.grimr = H * .2;
 }
 function invVaciasSK(t) { const S = SKINV, V = INV_VA_SK, s = invVaSkiSK(t), b = invVaBruscaSK(t);
@@ -154,7 +157,8 @@ function invVaciasSK(t) { const S = SKINV, V = INV_VA_SK, s = invVaSkiSK(t), b =
     fin: ALM_ENC_SK.vacias.general,
   };
   const P = invPlanoSK(t, [[S.come, 'etiq', 1.04], [S.vacias - .1, 'gen', 1.02], [S.essitio - .1, 'mask', 1.05], [S.paraque - .1, 'ski', 1.03], [S.falta - .1, 'calle', 1], [S.apoya, 'apoyo', 1.03],
-    [S.clac + .4, 'domino', 1], [S.miran, 'caras', 1.02], [S.parara - .1, 'mask', 1.04], [S.noacaba - .1, 'lejos', 1], [S.varias - .1, 'alto', 1], [S.lejos, 'fin', 1.02]]), n = P.n;
+    [S.clac + .4, 'domino', 1], [S.domino + 1.35, 'carrera', 1], [S.miran, 'caras', 1.02], [S.parara - .1, 'mask', 1.04], [S.noacaba - .1, 'lejos', 1], [S.varias - .1, 'alto', 1], [S.lejos, 'fin', 1.02]]), n = P.n;
+  if (n === 'carrera') { apeCarreraSK(t, P.a, P.b); POS.ski = POS.grimr = H * .3; return; }
   camSet(invCamSK(t, P, C)); fill('#8a909c');
   let DC = null;
   almVaciasSK(put, t, { sinFila: 0, arrancada: V.arranca,
@@ -218,6 +222,7 @@ function invPaInsertoSueloSK(t) { const e = H / 720;
 function scenePartidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKPAR, Q = INV_PA_SK, [xs, zs] = Q.ski, [xp, zp] = Q.pliego, [xb, zb] = Q.brusca, A = Q.anda, [, p1, p2] = Q.pie;
   if (t >= p1 && t < p2) { invPaInsertoSueloSK(t); return; }
   const C = {
+    ojos: [xs + 6, zs, 10.5, -124, 24, zs - 260, -124], bajo: [30, 575, 2.7, -96, 30, 575 - 440, -18], perfil: [xs + 60, zs, 5.2, -92, 40, zs - 380, -96],
     gen: [-20, 590, 2.2, -82, 70, 590 - 640, -100],
     grim: [xs + 6, zs, 6.6, -122, 30, zs - 300, -122],
     lengua: [26, 575, 3.3, -72, 50, 575 - 470, -92],
@@ -231,27 +236,30 @@ function scenePartidaSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKPAR, Q = IN
     vanse: tt => { const c = almCamSK(ALM_ENC_SK.vacias.general); return { ...c, x: c.x + Math.max(0, tt - A.ski) * 40 }; },
   };
   const P = invPlanoSK(t, [[S.A, 'gen', 1.03], [S.pierna - .1, 'grim', 1.04], [S.presente1 - .55, 'lengua', 1.03], [S.indice - .1, 'grim', 1.04], [S.indice + 1.15, 'lengua', 1.03], [S.alto - .1, 'pli', 1.04],
-    [S.asientos - .1, 'grim', 1.04], [S.doble - .1, 'pli', 1.04], [S.orden - .1, 'grim', 1.06], [S.sobra - .1, 'dedos', 1.04], [S.silencio - .1, 'gen', 1.02], [S.columna - .1, 'pli', 1.03], [p2, 'pisa', 1.02],
-    [S.nocolumna - .1, 'grim', 1.04], [S.partida - .1, 'gen', 1.03], [S.partida + 3.4, 'pli', 1.03], [S.nocontesta - .05, 'pluma', 1.02], [S.frio1 - .1, 'grimA', 1.05], [S.cuello - .1, 'skiA', 1.03],
-    [S.consta - .1, 'pli', 1.03], [S.baba - .1, 'skiA', 1.03], [S.rastro - .1, 'rastro', 1], [S.siguelo - .1, 'grim', 1.04], [S.pagas - .1, 'dedos', 1.03], [S.no - .1, 'grim', 1.05], [S.paseo - .1, 'gen', 1.02],
+    [S.asientos - .1, 'grim', 1.04], [S.asientos + 1.7, 'bajo', 1.03], [S.doble - .1, 'pli', 1.04], [S.orden - .1, 'ojos', 1.06], [S.sobra - .1, 'dedos', 1.04], [S.silencio - .1, 'bajo', 1.03], [S.columna - .1, 'pli', 1.03], [p2, 'pisa', 1.02],
+    [S.nocolumna - .1, 'grim', 1.04], [S.partida - .1, 'pli', 1.08], [S.partida + 3.4, 'perfil', 1.05], [S.nocontesta - .05, 'pluma', 1.02], [S.frio1 - .1, 'grimA', 1.05], [S.cuello - .1, 'skiA', 1.03],
+    [S.consta - .1, 'pli', 1.03], [S.baba - .1, 'skiA', 1.03], [S.rastro - .1, 'rastro', 1], [S.siguelo - .1, 'ojos', 1.04], [S.pagas - .1, 'dedos', 1.03], [S.no - .1, 'ojos', 1.05], [S.paseo - .1, 'bajo', 1.02],
     [S.andar + .3, 'vanse', 1]]), n = P.n;
   camSet(invCamSK(t, P, C)); fill('#8a909c');
   const s = invPaSkiSK(t);
   almVaciasSK(put, t, { sinFila: 0, arrancada: true,
     items: (put_, tt, D) => {
-      invDominoSK(put_, t, D); invRastroSK(put_, t, n === 'rastro' ? .8 : .42); invPelusasSK(put_, t, D, { sin: x => Math.abs(x) < 170, cada: 2 });
+      balIslaSK(put_, n === 'vanse' || n === 'gen' ? s.x + 20 : n === 'pli' ? xp : n === 'rastro' ? 330 : s.x, n === 'rastro' ? 600 : zs, n === 'vanse' ? { a: .55, luz: .3 } : { a: .9 }); invDominoSK(put_, t, D); invRastroSK(put_, t, n === 'rastro' ? .8 : .42); invPelusasSK(put_, t, D, { sin: x => Math.abs(x) < 170, cada: 2 });
       if (t >= Q.pisa && t < Q.pisa + 1.6 && typeof almPolvoSK === 'function') almPolvoSK(put_, t, Q.huella[0], Q.huella[1], { t0: Q.pisa, r: 26, n: 5, dur: 1.1, a: .45, sem: 3 });
       if (typeof huellaSK === 'function') { huellaSK(put_, t, Q.huella[0] - 60, Q.huella[1] - 30, { largo: 46, ang: 0, a: .6, col: INV_HUELLA_COL_SK }); if (t >= Q.pisa) huellaSK(put_, t, Q.huella[0], Q.huella[1], { largo: 46, ang: 0, a: .9, t0: Q.pisa, col: INV_HUELLA_COL_SK }); }
       if (t >= A.ski) invHuellasSK(put_, t, xs + 40, zs + 6, A.ski + .4, invVelSK('ski', 'andar', 95), { col: INV_HUELLA_COL_SK });
       const R = invSkiSK(put_, t, s.x, s.z, D, { anim: s.anim, t0: s.t0 ?? 0, i: s.i, cuenta: s.cuenta, dir: s.dir, expr: s.expr, sinGrimr: n === 'gen' || n === 'vanse' });
-      if (n !== 'grim' && n !== 'grimA' && n !== 'dedos') {
+      if (n !== 'grim' && n !== 'grimA' && n !== 'dedos' && n !== 'ojos') {
         const L = invPaLenguaSK(t, R), xP = t >= A.pliego ? xp + (t - A.pliego) * invVelSK('pliego', 'saltitos', 68) : xp, plu = t >= S.partidaE - .1 && t < S.frio1E + .4, esc = t >= S.consta && t < S.consta + 1.8;
         if (L && typeof pliegoLenguaSK === 'function') pliegoLenguaSK(put_, t, xp, zp, L.B, { ...D.opcSK(xp, zp), anim: 'mide', dir: -1, toque: L.toque });
         else invMonSK(put_, t, 'pliego', xP, zp, D, { anim: t >= A.pliego ? 'saltitos' : esc ? 'escribir' : plu ? 'pluma' : invHablaSK('pliego', t) ? 'hablar' : 'reposo', t0: t >= A.pliego ? A.pliego : esc ? S.consta : 0, dir: t >= A.pliego ? 1 : -1 });
         const xB = t >= A.brusca ? xb + (t - A.brusca) * invVelSK('brusca', 'andar', 90) : xb;
         invMonSK(put_, t, 'brusca', xB, zb, D, { anim: t >= A.brusca ? 'andar' : 'masticar', t0: t >= A.brusca ? A.brusca : 0, dir: 1 }); }
     } });
-  if (n === 'pli') POS.ski = POS.grimr = H * .78;
+  if (n === 'bajo' && t < S.doble) POS.grimr = H * .78;
+  if (n === 'pli' || n === 'perfil') POS.ski = POS.grimr = H * .78;
+  if (n === 'perfil') POS.pliego = H * .78;
+  if (n === 'ojos') POS.ski = POS.grimr = POS.pliego = H * .3;
   if (n === 'grim' || n === 'grimA' || n === 'dedos') POS.pliego = H * .2;
   if (n === 'grim' && t < S.alto) POS.grimr = H * .3;   /* integración: «Pierna izquierda…» e «Índice derecho…» siguen en el plano de la lengua: su caja va abajo desde el principio */
   if (n === 'rastro') POS.ski = POS.grimr = H * .22;
@@ -278,14 +286,14 @@ function invPsAndaSK(t, id) { const Q = INV_PS_SK, v = id === 'pliego' ? invVelS
   return { x: x0 + (t - SKPAS.A) * v * (id === 'ski' ? 1 : id === 'brusca' ? 1 : 1.15), z: Q.z[id], v }; }
 function invPsVaciasSK(t) { const S = SKPAS, Q = INV_PS_SK, sk = invPsAndaSK(t, 'ski'), br = invPsAndaSK(t, 'brusca'), pl = invPsAndaSK(t, 'pliego'), HU = Q.huele;
   const C = {
-    sigue: tt => { const q = invPsAndaSK(tt, 'ski'); return [q.x - 150, 620, 1.55, -96, 50, 620 - 760, -108]; },
+    sigue: tt => { const q = invPsAndaSK(tt, 'ski'); return [q.x - 110, 520, 2.5, -88, 40, 520 - 560, -40]; },
     pies: [HU.H[0] + 20, HU.H[1] + 40, 5.6, -10, 170, HU.H[1] - 300, -120],
   };
   const P = invPlanoSK(t, [[S.A, 'sigue', 1], [S.pelusas, 'pies', 1.03]]), n = P.n;
   camSet(invCamSK(t, P, C)); fill('#8a909c');
   almVaciasSK(put, t, { sinFila: 0, arrancada: true,
     items: (put_, tt, D) => {
-      invDominoSK(put_, t, D); invRastroSK(put_, t, .42); invPelusasSK(put_, t, D, { sin: x => Math.abs(x) < 170 || Math.abs(x - HU.A[0]) < 60 });
+      balIslaSK(put_, n === 'pies' ? HU.H[0] + 20 : sk.x - 60, n === 'pies' ? HU.H[1] + 40 : sk.z, n === 'pies' ? { a: .75, zs: 640, alto: 20 } : { a: .85, rx: 260, zs: 560 }); invDominoSK(put_, t, D); invRastroSK(put_, t, .42); invPelusasSK(put_, t, D, { sin: x => Math.abs(x) < 170 || Math.abs(x - HU.A[0]) < 60 });
       invHuellasSK(put_, t, Q.x0.ski + 20, Q.z.ski + 6, S.A + .2, sk.v, { antes: 6, col: INV_HUELLA_COL_SK });
       if (typeof huePelHueleSK === 'function') huePelHueleSK(put_, t, HU.t0, HU.A, HU.H, HU.B, { lento: .62, tam: 1, sem: 5 });
       if (n === 'sigue') invSkiSK(put_, t, sk.x, sk.z, D, { anim: 'andar', t0: S.A, dir: 1, sinGrimr: true });
@@ -331,17 +339,19 @@ function invPsCajasSK(t) { const S = SKPAS, Q = INV_PS_SK, [xc, zc] = Q.caja, [x
     estatua: tt => { const c = almCamSK(ALM_ENC_SK.cajas.estatua), k = lerp(1, 1.08, invTSK(tt, S.gusto, S.quees)); return { ...c, zoom: c.zoom * k, ty: c.ty * k }; },
     mask: [xs + 6, zs, 6.6, -122, 30, zs - 300, -122],
     escucha: tt => cEnc(xs + 8, zs, lerp(5.6, 6.6, sm(invTSK(tt, S.escucha, S.pordelante))), -116, 20, zs - 300, -118),
-    pasillo: tt => cEnc(lerp(-30, 40, invTSK(tt, S.redondo, S.END)), 1400, .74, -110, 30, -60, -122),
+    pasillo: tt => cEnc(lerp(-300, -270, invTSK(tt, S.redondo, S.END)), 640, 1.75, -100, 50, -150, -60), trio: [-330, 596, 3.2, -90, 30, 596 - 420, -30],
   };
   const P = invPlanoSK(t, [[S.cajas, 'llegan', 1], [S.abre - .2, 'caja', 1.03], [S.prueba - .05, 'grupo', 1.02], [S.contrato + .1, 'pli', 1.03], [S.otro - .1, 'ski', 1.03], [S.triple - .1, 'pli', 1.04],
     [S.nolodigas - .1, 'ski', 1.04], [S.adelantado - .1, 'pli', 1.05], [S.cuello - .1, 'dos', 1.02], [S.sorpresa - .05, 'dos', 1.05], [S.nose - .1, 'ski', 1.04], [S.guarda - .1, 'grupo', 1.02], [Q.come - .2, 'come', 1.03],
     [S.estatua, 'hombro', 1.02], [S.gusto + 1.1, 'estatua', 1], [S.noestatua - .1, 'mask', 1.04], [S.quees - .1, 'ski', 1.03], [S.frio2 - .1, 'mask', 1.06], [S.frio2E + .1, 'ski', 1.02],
-    [S.escucha, 'escucha', 1], [S.pordelante + 1.2, 'grupo', 1.02], [S.redondo - .1, 'pasillo', 1], [S.acababa - .1, 'mask', 1.04], [S.redondos - .1, 'pasillo', 1], [S.vuelve - .1, 'pli', 1.04],
-    [S.tarda - .1, 'ski', 1.04], [S.anotando - .1, 'pasillo', 1]]), n = P.n;
+    [S.escucha, 'escucha', 1], [S.pordelante + 1.2, 'grupo', 1.02], [S.redondo - .1, 'pasillo', 1], [S.acababa - .1, 'mask', 1.04], [S.redondos - .1, 'anillo', 1], [S.vuelve - .1, 'anillo', 1],
+    [S.tarda - .1, 'ski', 1.04], [S.anotando - .1, 'pasillo', 1.04]]), n = P.n;
+  if (n === 'anillo') { balAnilloSK(t, S.redondos - .1, S.tarda - .1, .06, .9); POS.ski = POS.grimr = POS.pliego = H * .2; return; }
   camSet(invCamSK(t, P, C)); fill('#1a1210');
   const s = invPsSkiSK(t), b = invPsBruscaSK(t), etq = t < Q.come + .42, uA = invTSK(t, a0, a1), [g0, g1] = Q.guarda, abre = t < a0 ? 0 : t < g0 ? (uA > .45 ? 1 : uA > .25 ? .5 : 0) : t < g1 ? (invTSK(t, g0, g1) > .72 ? 0 : invTSK(t, g0, g1) > .55 ? .5 : 1) : 0, papel = !(t >= a0 + .62 * (a1 - a0) && t < g0 + .55 * (g1 - g0));
   almCajasSK(put, t, { hueco: true,
     items: (put_, tt, D) => {
+      if (n !== 'estatua') { const sx = n === 'pli' ? xp : n === 'pasillo' ? -340 : s.x - 20; olaAuraSK(put_, sx, 100, zs, 200, 160, n === 'llegan' ? .3 : .42, [226, 158, 88], zs + 40); olaAuraSK(put_, sx, 90, zs, 90, 100, .26, [255, 214, 160], zs + 39); decCharcoSK(sx, 0, zs, 220, [255, 190, 110], .34); }
       invPelusasSK(put_, t, D, { cada: 2 });
       invHuellasSK(put_, t, -1500, 612, S.cajas - 4.5, 150, { n: 16 });
       if (n === 'pasillo' || n === 'hombro') invClacLejosSK(put_, t, 930, 2500, { r: 120, a: .34, y: 230, col: [170, 130, 96] });
