@@ -45,7 +45,7 @@ function comedorFC() {
 }
 const COMV_FC = { tarde: { vela: 1, aplique: 1, azul: 1, cocina: 1 } };
 function cargaComedorFC() { const S = comedorFC(); S.hornea(); S.revela('tarde', COMV_FC.tarde); }
-function comedorPintaFC(put_, t, o = {}) { const S = SCOM_FC; S.pinta(put_, [['tarde', 1]]); const pesos = { ...COMV_FC.tarde, vela: llamaFC(t) }; for (const [x, y] of S.apl) put_(674, () => haloEnFC(x, y - 4, 676, 74, [255, 186, 104], .5)); put_(690, () => haloEnFC(398, -140, 692, 70, [255, 190, 100], .4));
+function comedorPintaFC(put_, t, o = {}) { const S = SCOM_FC; S.pinta(put_, [['tarde', 1]]); const pesos = { ...COMV_FC.tarde, vela: llamaFC(t) }; for (const [x, y] of S.apl) put_(674, () => haloEnFC(x, y - 4, 676, 70, [255, 186, 104], .3)); put_(690, () => haloEnFC(398, -140, 692, 70, [255, 190, 100], .4));
   if (!o.sinVela) { objFC(put_, S, velaArtFC(9), 0, 48, 476, { pesos }); put_(475, () => { const p = toPx(PJ(0, -48 - 28, 476)); llamaVelaFC(p[0], p[1], 2.6 * PS(476) * U, t, 1, 1); haloEnFC(0, -84, 476, 120, [255, 160, 74], .3 * llamaFC(t)); }); }
   return pesos; }
 /* una taza humeante sobre la mesa */
