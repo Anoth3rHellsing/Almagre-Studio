@@ -37,6 +37,7 @@ Toda superficie es una **textura pintada una vez** puesta en un **rectángulo 3D
 | `20_transiciones.js` | **`pxWipe`**: transición de mosaico pixel entre dos escenas (desde un borde o desde el centro, con ruido). |
 | `26_estructuras.js` | **Estructuras con volumen y luces con cuerpo:** `cil3` (barrote, tubo), `jaula3D`, `escalera3D`, `conoLuz`/`conoVol`/`volIn` (una lámpara colgada: su charco en el suelo, el cono en el aire y el polvo que brilla dentro), `vplaneSW` (pared en perspectiva exacta píxel a píxel). |
 | `27_calidad.js` | **El acabado compartido** (ver «La pasada de calidad» abajo): materiales nuevos (`matCobble`, `matSand`, `matBoardwalk`, `matRoofTiles`, `matWallpaper`, `matTile`, `matMetalPanel`, `matVelvet`, `matAshlar`), **`texDesgaste`** (oclusión en los bordes, mugre, polvo, regueros, rozaduras, manchas), **`sombraContacto`** y `mueble3D`, **`rinconSombra`**, `zocalo3D`, `cornisa3D`, **`lamparaColgante`**, `farola3D`, `parpadeo`, `reflejoVidrio`, `polvoSala`, `goteraCae`, `hojasPut`, `humoSube`, `hierbaViento`, `brumaSuelo`, `cieloHora` y `cieloVivo`. |
+| `28_gl.js` | **Entornos con GPU (WebGL2 nativo, sin librerías)** para lo que el Canvas 2D no alcanza (ver «Entornos GPU» abajo): **`glMar`** (mar abierto con oleaje, espuma, el sol en el agua e islas) y **`glBosque`** (pinos que se mecen, rocas con musgo, hierba al viento, niebla, rayos de luz y luciérnagas). Se dibujan en un lienzo aparte y se pegan en `ctx`; todo lo demás del motor va encima. |
 | `19_reproductor.js` | Carga por pasos (`FILM.load`), bucle, controles y modo prueba (`?t=`, `__seek`, `__perf`, `__audioTest`, `__renderSong`). La película llama a `bootFilm()` al final. |
 
 ## Cómo hacer un mapa nuevo
@@ -71,6 +72,26 @@ El almacén de A.L.M.A. y el cuartel de *Agua pasada* marcaron el nivel: cada su
 **Banco:** `escenarios/banco-calidad/` (`python build.py` → `dist/banco-calidad.html`): un interior con todos los materiales, molduras y lámparas (0–20 s) y un exterior con el cielo de las 5 a las 23, farolas, hierba, hojas y humo (20–40 s).
 
 **Herramientas:** `herramientas/nombres.py` repite la comprobación de nombres repetidos del juego leyendo de este árbol (lo que fallaría al hacer `traer.py`); `herramientas/duplicados.py pelicula.html` busca nombres declarados dos veces en una película ya construida.
+
+## Entornos GPU (`28_gl.js`): el mar y el bosque
+
+Hay paisajes que el Canvas 2D no puede dar: un mar abierto que se mueve de verdad hasta el horizonte o un bosque con miles de árboles, hierba y niebla. Para eso, `28_gl.js` usa **WebGL2 del navegador** (no es una librería: viene con el navegador, igual que el Canvas). Lo pinta en un lienzo aparte (`GLX.c`) y lo pega en el 2D con `drawImage`, así que encima siguen funcionando los personajes pixel, los diálogos, las luces, `postFx` y los fundidos. Todo es función de `t`, como siempre.
+
+- **`glMar(t, o)`:** cielo con sol y nubes; olas que avanzan con su velocidad real según su tamaño (la ola grande corre más), con crestas afiladas; espuma rota en encaje solo en las crestas; la luz que atraviesa la ola (turquesa en la cresta a contraluz); el camino del sol en el agua; islas con nieve al horizonte y bruma. Se dibuja por rayos en un solo *shader* de pantalla completa.
+  `o = {preset: 'tarde' | 'tormenta' | 'noche', cam, k, olas, espuma, nubes, islas}`. Sin `cam`, la cámara va en un bote que cabecea y avanza.
+- **`glBosque(t, o)`:** terreno con un sendero que serpentea (`GL_SENDA(z)`, `glAltura(x, z)`), unos 1700 pinos con pisos de ramas dentados que se mecen con rachas, rocas abolladas con musgo arriba, 26 000 matas de hierba al viento, niebla de altura que se enciende hacia el sol, **rayos de luz entre los troncos** (pasada final que muestrea lo que deja ver el cielo) y luciérnagas. Geometría instanciada, MSAA 4×.
+  `o = {preset: 'oscuro' | 'dia', cam, k, seed, viento}`. Sin `cam`, la cámara camina por el sendero. Llama a `glBosquePrep(seed)` en `FILM.load` para que el primer cuadro no se trabe sembrando el bosque.
+- **La cámara es propia, en metros y con y hacia arriba:** `o.cam = {p: [x, y, z], at: [x, y, z], fov, roll}`. No es el contrato en cm de `10_mundo.js`: un personaje pixel encima se coloca en pantalla, no en el mundo GPU.
+- **`k`** es la escala del lienzo GPU respecto a la pantalla (1 por defecto; .6–.75 si un equipo va justo).
+- **Sin WebGL2** (navegador muy viejo), las dos funciones pintan un degradado y avisan una vez por consola: la película no se rompe.
+- **Para hacer otro entorno** (un lago, una cueva, nieve): copia el patrón de `glBosque`. Programas con `glProg`, mallas instanciadas con `glMesh`, cielo primero con alfa 1, geometría con alfa 0 y la pasada final con los rayos. Comparte la luz y la niebla con `GL_COMUN` y `GL_LUZ`.
+
+- **Preset como objeto:** `preset` acepta también un objeto con los mismos campos que `GL_MAR_PRE` o `GL_BOSQUE_PRE` (`sun`, `sunC`, `skyA`, `skyB`, `fog`, `amb`, `gnd`, `fogK`…). Así la luz puede cambiar con `t` (un sol que baja): `{ ...GL_MAR_PRE.atardecer, sun: [-.1, y(t), -1] }`. Hay preset `atardecer` para el mar.
+- **Una playa:** `glMar(t, { playa: {z0, pend, curva} })` levanta la arena como un plano inclinado con dunas donde está seco. El agua la ve en el *shader* (`arena()`: aguas someras, espuma de la resaca) y la arena se pinta como malla (`glPlayaPrep(P)` en `FILM.load`) con arena mojada, ondas y destellos. `glArena(x, z, P)` da la altura del suelo en JS para apoyar cosas.
+- **Cosas tuyas dentro del 3D:** `o.extra(C, U)` en `glMar` y `glBosque` se llama con la cámara y los *uniforms* comunes después de pintar el entorno y antes de la pasada final. Lo que dibujes ahí (personajes en malla, utilería) comparte profundidad, niebla y rayos de luz. El mar escribe `gl_FragDepth`, así que lo tuyo queda delante o detrás del agua según donde esté. `o.rayos` (0–1) enciende los rayos de luz también en el mar. Si haces tu propia pasada, termina con `glResolve(C, sun, S, t, r)`.
+- **Claros en el bosque:** `glBosquePrep(seed, claros)` con `claros = [[x, z, radio], …]` deja sin árboles, rocas ni hierba los sitios donde pasa algo. La primera llamada fija el bosque: hazla en la carga.
+
+**Banco:** `escenarios/banco-gl/` (`python build.py` → `dist/banco-gl.html`): 0–5 s el mar a media tarde, 5–10 s el bosque oscuro, 10–15 s la playa al atardecer.
 
 ## Interiores detrás de las ventanas (`22_interiores.js`)
 
