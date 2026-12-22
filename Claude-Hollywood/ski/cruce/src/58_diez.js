@@ -1,20 +1,14 @@
 /* =====================================================================
    SKI · ESPECIAL «EL HOMBRE DE LA ESPADA BARATA» · 6 · LAS DIEZ (SKDIE) y LA TARJETA FINAL (SKFIN) · DC5 (prefijo die)
-   sceneDiezSK (SKDIE, 488,2–539,2):
-     EL BAR TEQUILA A LAS DIEZ (barCR, cine negro), rodado como el final de «Panorama para mordisquear»: el reloj parado a las diez; la barra
-       con Ramiro en su taburete, Tequila en la otra punta secando un vaso, y en el taburete de al lado, vacío, un charco que gotea. Mientras
-       Tequila narra («Dejó un charco, un clavel mordido y una torrija sin pagar…»), la cámara sube del charco a la barra: allí están, en fila,
-       como pruebas de A.G.U.A., el clavel mordido (lo único en color) y el plato de la torrija. «Un vaso. Con gas.»: Tequila desliza el vaso
-       por toda la barra, y el vaso, para no tocar el clavel, LO RODEA (una curva, como la hoja de Ganga en la plaza) y se para justo delante
-       del pico. El plano de arriba enseña el rastro mojado: una curva. «...Curva.» Ramiro, con el vaso, se baja el ala del sombrero y cierra
-       los ojos: es lo más cerca que está de sonreír.
-     REJILLA, LA PLANTA TREINTA (oficinaCR): la Torre de noche con una sola ventana encendida; dentro, el SKI gris con corbata (grisBecarioCR)
-       ficha en el reloj (CLAC), va a la máquina de café a la pata coja y vuelve con el vaso a su mesa de becario, a teclear con la mano que
-       tiene. «Plantilla: uno. Rendimiento: bajo. Quejas: ninguna.» «...Empleado del mes.»: su foto entra en el cartel de la pared, y el
-       inserto del cartel, con la estrella que se pega.
-     LA CAÍDA ENTRE DOS MUNDOS (tunelMundosSK): SKI cae dando vueltas, con Brusca y Pliego; «Tres palizas. Apúntalas.» «El orgullo no es una
-       pieza.» Y a negro.
-   sceneFinSK (SKFIN, 539,2–554,9): la tarjeta de KC2 (utiTarjetaCR: la piedra tallada, ÉTER: NO CONSTA · No se anota. y el sello COMPULSADO)
+   sceneDiezSK (SKDIE):
+     LA CAÍDA ENTRE MUNDOS (tunelMundosSK): «Que vuelvas cuando sepas pelear.» «No. Ha dicho cuac.»
+     EL BAR TEQUILA A LAS DIEZ Y PICO (barCR, cine negro), rodado como el final de «Panorama para mordisquear»: la barra con Ramiro en su taburete,
+       Tequila secando un vaso, y en el taburete de al lado, vacío, un charco que gotea; en la barra, el clavel mordido (lo único en color).
+       «Un vaso. Con gas.»: el vaso, para no tocar el clavel, LO RODEA (una curva, como la hoja de Ganga) y se para delante del pico. «...Curva.»
+       Ramiro se baja el ala: es lo más cerca que está de sonreír. Y la aguja del reloj, que ya anda, avanza un minuto.
+     LA PLAZA, DE NOCHE: el de papel, seco, con dos pinzas de tender, va a sentarse. «Esa no, mijo. Esa está cogida.» Se queda al lado de la silla vacía.
+     LA CAÍDA, OTRA VEZ: «Tres palizas.» «El orgullo no es una pieza.» «¿Y la silla?» «...Tampoco.»
+   sceneFinSK (SKFIN): la tarjeta de KC2 (utiTarjetaCR: la piedra tallada, ÉTER: NO CONSTA · No se anota. y el sello COMPULSADO)
      y los créditos, como los de la serie (../cap4/src/58_queda.js): la máscara, «Las desventuras de SKI», «Especial · El hombre de la espada
      barata», el reparto nuevo y, en los agradecimientos, a Ramiro Lagos y a los vecinos de Almagre (Ramiro se toca el ala del sombrero).
    dieTiemposSK(): los instantes para la música ({ SKDIE: {…}, SKFIN: {…} }, las claves `die` y `fin` de mcTiemposCR).
@@ -68,8 +62,8 @@ const DIE_BAR_CAM_CR = {
   curva: [86, 700, 4.6, -100, -50, 460, -250],
   ramiroC: [-12, 640, 8.6, -88, 30, 400, -100],
   final: [-30, 900, 2.1, -140, 30, -100, -130] };
-function diePlanosBarCR() { const S = SKDIE; return [[S.A, 'reloj', 1.05], [S.sefue - .25, 'general', 1.04], [S.charco - .2, 'charco', 1], [S.losiempre - .2, 'ramiro', 1.04], [S.congasE + .2, 'larga', 1.02],
-  [S.para - .55, 'vasoC', 1.03], [S.mira, 'curva', 1.04], [S.curva - .15, 'ramiroC', 1.05], [S.sonrie + 1.35, 'final', 1.03]]; }
+function diePlanosBarCR() { const S = SKDIE; return [[S.bar, 'reloj', 1.05], [S.sefue - .25, 'general', 1.04], [S.charco - .2, 'charco', 1], [S.congas - .2, 'ramiro', 1.04], [S.congasE + .1, 'larga', 1.02],
+  [S.para - .55, 'vasoC', 1.03], [S.mira, 'curva', 1.04], [S.curva - .15, 'ramiroC', 1.05], [S.sonrie + 1.5, 'final', 1.03], [S.aguja, 'reloj', 1.03]]; }
 function dieBarCR(t) { const S = SKDIE, Q = DIE_BAR_CR, P = dieCorteCR(t, diePlanosBarCR()), [rx, ry, rz] = Q.RAM, [tx, tz] = Q.TEQ, V = dieVasoCR(t);
   dieCamCR(P, DIE_BAR_CAM_CR); fill('#000');
   /* RAMIRO: en su taburete, de perfil hacia la barra (y hacia Tequila); el vaso, en la mano desde «Curva»; al sonreír, el ala baja y los ojos se cierran */
@@ -86,8 +80,7 @@ function dieBarCR(t) { const S = SKDIE, Q = DIE_BAR_CR, P = dieCorteCR(t, diePla
     tequilaCR(put_, t, tx, tz, teqO);
     /* el charco del taburete de al lado (gotea por el canto) */
     if (typeof utiCharcoCR === 'function') utiCharcoCR(put_, t, Q.TAB[0], Q.TAB[1], Q.TAB[2], { r: 13 });
-    /* el plato con la torrija a medias, en la barra */
-    put_(Q.PLATO[1] - 1, () => torrijaCR(Q.PLATO[0], Q.BY, Q.PLATO[1], { plato: true, mordida: 2, k: 1.1 }));
+    treRelojSK(put_, t, t < S.aguja + 1.0 ? 10 : 11 + .5 * Math.exp(-(t - S.aguja - 1) * 9) * Math.sin((t - S.aguja - 1) * 50));
     dieRastroCR(put_, t);
   }, t, { lampara: 0, lleno: 0, color: put_ => {
     const caja = [[rx - 16, rx + 17, ry - 2, ry + 52, rz]];
@@ -99,100 +92,44 @@ function dieBarCR(t) { const S = SKDIE, Q = DIE_BAR_CR, P = dieCorteCR(t, diePla
   postFx(t, R.tono);
   /* los bocadillos: Tequila narra desde la barra; cuando no se le ve (los planos de Ramiro y el del vaso), su neón va arriba */
   if (P.n === 'ramiro' || P.n === 'ramiroC' || P.n === 'vasoC' || P.n === 'curva' || P.n === 'reloj') POS.tequila = H;
-  fadeTo('#000', 1 - dieSegCR(t, S.A, S.A + .45)); }
+  fadeTo('#000', 1 - dieSegCR(t, S.bar, S.bar + .45)); }
 
 /* =====================================================================
-   2 · REJILLA, LA PLANTA TREINTA: el becario
+   2 · LA PLAZA, DE NOCHE: «Esa está cogida.»
    ===================================================================== */
-/* LA PUESTA (oficinaCR: el reloj de fichar en (−700, 985), contra la pared; la cafetera en (−830, 900); la mesa del becario en (−560, 930),
-   con su silla detrás, de cara a la cámara; el cartel del empleado del mes en la pared, encima): el becario llega a saltitos al reloj, ficha
-   (CLAC en ficha + 0,7), va a la cafetera a la pata coja, espera el vaso y vuelve con él, saltando, a su silla; se sienta y teclea. */
-/* OJO: la mesa de verdad más cercana a la pared es la de (−600, 840) (la de «Sin sustos»: 160 × 70, tablero a 56, con su pantalla en medio); en
-   (−560, 930), el ancla `mesa` de oficinaCR, no hay mesa (es el sitio de la Copia en su película). El becario se sienta detrás de la de verdad,
-   a la izquierda de la pantalla para que se le vea la cara: silla en (−655, 885), asiento a 45. */
-const DIE_OFI_CR = { RELOJ: [-700, 985], FICHA: [-652, 958], LLEGA: [-470, 958], CAFE: [-772, 918], MESA: [-600, 840], ASIENTO: [-655, 45, 885], VASO: [-622, 56.5, 836], BOCINA: [-400, 262, 999] };
-function dieOfiTiemposCR() { const S = SKDIE, o0 = S.cien + 1.25; return { oficina: o0, ficha: S.ficha, va: [S.cafe, S.cafe + .92], sirve: [S.cafe + 1.0, S.cafe + 1.9], vuelve: [S.cafe + 2.0, S.cafe + 4.3], sienta: S.cafe + 4.45, foto: [S.empleado + .1, S.empleado + .6], inserto: [S.empleado + .65, S.empleado + 1.95], estrella: S.empleado + 1.05 }; }
-/* dónde está y qué hace el becario en t → { x, z, o } (opciones de grisBecarioCR) */
-function dieBecarioCR(t) { const S = SKDIE, Q = DIE_OFI_CR, T = dieOfiTiemposCR(), asiento = Q.ASIENTO;
-  const reloj = [-700, 93, 975];   /* la boca de la ranura del reloj de verdad (la de UTI_ANCLAS_CR queda a la altura de la esfera) */
-  /* llega a saltitos al reloj (cuatro saltos) */
-  if (t < T.ficha) { const u = sm(dieSegCR(t, T.oficina - .2, T.ficha - .12)); return { x: lerp(Q.LLEGA[0], Q.FICHA[0], u), z: lerp(Q.LLEGA[1], Q.FICHA[1], u), o: { anim: u < 1 ? 'cojea' : 'quieto', t0: T.oficina - .2, dir: -1 } }; }
-  /* ficha */
-  if (t < T.va[0]) return { x: Q.FICHA[0], z: Q.FICHA[1], o: { anim: 'ficha', u: dieSegCR(t, T.ficha, T.ficha + 1.4), reloj, dir: -1 } };
-  /* a la cafetera, a la pata coja */
-  if (t < T.sirve[0]) { const u = sm(dieSegCR(t, T.va[0], T.va[1])); return { x: lerp(Q.FICHA[0], Q.CAFE[0], u), z: lerp(Q.FICHA[1], Q.CAFE[1], u), o: { anim: u < 1 ? 'cojea' : 'quieto', t0: T.va[0], dir: -1 } }; }
-  /* espera el vaso, mirando la máquina */
-  if (t < T.vuelve[0]) return { x: Q.CAFE[0], z: Q.CAFE[1], o: { anim: 'quieto', dir: -1 }, sirve: true };
-  /* vuelve con el vaso a su silla (por delante del reloj) */
-  if (t < T.sienta) { const u = dieSegCR(t, T.vuelve[0], T.vuelve[1]), x = lerp(Q.CAFE[0], asiento[0], u), z = lerp(Q.CAFE[1], asiento[2] - 2, sm(u)); return { x, z, o: { anim: 'cafe', t0: T.vuelve[0], dir: 1 } }; }
-  /* sentado, tecleando */
-  return { x: asiento[0], z: asiento[2], o: { anim: 'sentado', y: asiento[1] }, sentado: true }; }
-const DIE_OFI_CAM_CR = {
-  general: [-600, 940, 1.6, -96, 40, -450, -150],
-  ficha: [-680, 960, 4.2, -92, 30, 520, -110],
-  cafetera: [-790, 900, 4.0, -92, 0, -780, 520, -112],
-  vuelta: [-660, 940, 2.6, -90, 40, 200, -130],
-  mesa: [-620, 880, 3.5, -88, 40, 500, -122],
-  cartel: u => dieMezclaCR(cEnc(-610, 890, 4.0, -100, 50, 560, -122), cEnc(-526, 998, 4.6, -176, 0, 700, -165), u) };
-function diePlanosOfiCR() { const S = SKDIE, T = dieOfiTiemposCR(); return [[T.oficina, 'general', 1.04], [T.ficha - .1, 'ficha', 1.03], [T.va[0] + .05, 'cafetera', 1.03], [S.plantilla, 'vuelta', 1.02], [T.sienta - .05, 'mesa', 1.03],
-  [S.empleado, 'cartel', 1], [T.inserto[0], 'mesa', 1.02]]; }
-/* la mesa del becario: la de (−600, 840), que «Sin tiempo» quita (REJ_MT.LIBRES) y aquí se vuelve a poner, más sencilla, con su pantalla a la
-   derecha para que se le vea la cara al becario sentado detrás */
-function dieMesaCR(put_) { const [mx, mz] = DIE_OFI_CR.MESA, x0 = mx - 80, x1 = mx + 80, z0 = mz - 35, z1 = mz + 35;
-  const gris = { front: [150, 152, 160], top: [196, 198, 204], left: [124, 126, 134], right: [124, 126, 134] }, osc = { front: [58, 60, 68], top: [86, 88, 96], left: [70, 72, 80], right: [70, 72, 80] };
-  put_(z0, () => { if (z0 - CAM.z < 40) return;
-    sombraContacto(x0, x1, z0, z1, { r: 14, a: .3 });
-    box3({ x0, x1: x0 + 4, y0: -53, y1: 0, z0: z0 + 2, z1: z1 - 2 }, gris); box3({ x0: x1 - 4, x1, y0: -53, y1: 0, z0: z0 + 2, z1: z1 - 2 }, gris);
-    box3({ x0: x0 + 4, x1: x1 - 4, y0: -53, y1: -16, z0: z0 + 4, z1: z0 + 7 }, gris);
-    box3({ x0, x1, y0: -56.5, y1: -53, z0, z1 }, gris);
-    box3({ x0: mx + 34, x1: mx + 46, y0: -58, y1: -56.5, z0: mz + 6, z1: mz + 16 }, osc); box3({ x0: mx + 38, x1: mx + 42, y0: -66, y1: -58, z0: mz + 10, z1: mz + 13 }, osc);
-    box3({ x0: mx + 18, x1: mx + 62, y0: -96, y1: -64, z0: mz + 6, z1: mz + 9 }, osc); }); }
-function dieOficinaCR(t) { const S = SKDIE, Q = DIE_OFI_CR, T = dieOfiTiemposCR();
-  if (t < T.oficina) { const C0 = DIE_X_CR.torre, k = lerp(.42, .56, sm(dieSegCR(t, S.cien, T.oficina))), R = torreCR(t, { planta: 30, hora: 'noche', ...(C0 ? { cam: { ...C0, zoom: C0.zoom * k, tx: C0.tx * k, ty: C0.ty * k } } : {}) }); postFx(t, R.tono); fadeTo('#000', 1 - dieSegCR(t, S.cien, S.cien + .3)); POS.megafonia = H; return; }
-  const P = dieCorteCR(t, diePlanosOfiCR()); dieCamCR(P, DIE_OFI_CAM_CR); fill('#000');
-  const B = dieBecarioCR(t), habla = dieHablaCR('megafonia', t), foto = sm(dieSegCR(t, T.foto[0], T.foto[1]));
-  const R = oficinaCR((put_, t, A) => {
-    if (typeof utiRelojFicharCR === 'function') utiRelojFicharCR(put_, t, Q.RELOJ[0], Q.RELOJ[1], { ficha: T.ficha, hora: 9.5 });
-    dieMesaCR(put_); if (typeof utiMesaBecarioCR === 'function') { utiMesaBecarioCR(put_, t, { mesa: Q.MESA, taza: false, silla: false }); utiMesaBecarioCR(put_, t, { mesa: [Q.ASIENTO[0], Q.ASIENTO[2] - 34], taza: false, folios: false, placa: false, tarjeta: false }); }
-    if (typeof utiEmpleadoMesCR === 'function') utiEmpleadoMesCR(put_, t, { k: foto, estrella: t >= T.estrella });
-    /* su vaso de café, en la mesa, al lado del teclado, cuando se sienta */
-    if (B.sentado && typeof utiVasoCafeCR === 'function') utiVasoCafeCR(put_, t, Q.VASO[0], Q.VASO[1], Q.VASO[2], { k: 1.2 });
-    put_(Q.BOCINA[2] - .5, () => bocinaCR(t, Q.BOCINA[0], Q.BOCINA[1], Q.BOCINA[2], { suena: habla ? 1 : 0 }));
-    if (typeof grisBecarioCR === 'function') grisBecarioCR(put_, t, B.x, B.z, B.o);
-  }, t, { cafetera: { piloto: 1, sirve: B.sirve ? 1 : 0, vapor: .8 * (t >= T.sirve[0]) * (1 - sm(dieSegCR(t, T.sirve[1] + .8, T.sirve[1] + 2.4))) } });
-  postFx(t, R.tono);
-  megafoniaCR(Q.BOCINA[0], Q.BOCINA[1], Q.BOCINA[2]);
-  /* el inserto del cartel: EMPLEADO DEL MES, con su foto, y la estrella que se pega */
-  if (t >= T.inserto[0] - .2 && t < T.inserto[1] + .2 && typeof utiEmpleadoInsertoCR === 'function') { const a = clamp(Math.min((t - T.inserto[0] + .2) / .2, (T.inserto[1] + .2 - t) / .2));
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = .55 * a; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
-    utiEmpleadoInsertoCR(t, { a, k: sm(dieSegCR(t, T.estrella, T.estrella + .18)), y: .58, rot: .025 }); }
-  /* la megafonía: su pantalla arriba mientras el becario cruza y teclea; abajo en el plano del cartel (que está arriba) y después */
-  POS.megafonia = P.n === 'cartel' || t >= T.inserto[1] ? 0 : H; }
+const DIE_NOC = {};
+function diePistaNoche() { if (DIE_NOC.pap) return DIE_NOC; const S = SKDIE, x1 = 372, zf = 706; DIE_NOC.pap = [[S.noche, { x: 60, z: zf, y: 0, dir: 1, anim: 'andar', lento: 1.5, espada: false }], [S.vaasentarse + 1.0, { x: x1, z: zf }, 'lin'], [S.vaasentarse + 1.02, { anim: 'reposo', lento: null }], [S.vaasentarse + 1.5, { x: x1 }], [S.cogida - .05, { anim: 'agachado', y: 0 }], [S.cogida + .5, { anim: 'reposo', expr: 'alarma' }], [S.cogidaE, { anim: 'miraAbajoSin', expr: null, x: x1 }], [S.otra + .2, { dir: -1, anim: 'andar', lento: 1.4 }], [S.otra + 1.3, { x: 278, z: 716 }, 'lin'], [S.otra + 1.32, { dir: 1, anim: 'silla', lento: null, y: 0, sombra: false, z: 738 }], [S.otra + 1.8, { y: 33 }]]; return DIE_NOC; }
+/* dos pinzas de tender, en los hombros */
+function diePinzasCR(put_, x, y, z, dir, sentado) { put_(z - 40, () => { const s = PS(z) * U; for (const q of [-1, 1]) { const P = toPx(PJ(x + dir * (-3 + q * 17), -(y + 93 + (q > 0 ? 1 : 0) - (sentado ? 6 : 0)), z)), c = Math.max(1, Math.round(2.6 * s)); ctx.save(); ctx.setTransform(Math.cos(q * .3), Math.sin(q * .3), -Math.sin(q * .3), Math.cos(q * .3), P[0], P[1]); ctx.fillStyle = '#4a2c18'; ctx.fillRect(-1.5 * c, -4 * c, 3 * c, 6.5 * c); ctx.fillStyle = '#d9a566'; ctx.fillRect(-c, -3.5 * c, .9 * c, 5.5 * c); ctx.fillRect(.15 * c, -3.5 * c, .85 * c, 5.5 * c); ctx.fillStyle = '#c9ced8'; ctx.fillRect(-1.2 * c, -1.3 * c, 2.4 * c, .8 * c); ctx.restore(); } T0(); }); }
+function dieNocheCR(t) { const S = SKDIE, N = diePistaNoche(), q = pelPistaCR(N.pap, t), sent = t >= S.otra + 1.32;
+  const K = [[S.noche, 'entra', 1.06], [S.vaasentarse - .1, 'silla', 1.03], [S.cogida - .1, 'paz', 1.04], [S.cogida + 1.5, 'cara', 1.05], [S.otra - .05, 'dos', 1.03], [S.lado, 'lado', 1.05], [S.lado + 2.3, 'lejos', 1.07]];
+  const C = { entra: [250, 720, 2.6, -90, 90, -20, -90], silla: [356, 720, 5.0, -88, 60, 180, -80], paz: [462, 760, 7.6, -74, 60, 340, -80], cara: [368, 706, 9.4, -116, 70, 290, -112], dos: [330, 730, 4.0, -80, 60, 110, -76], lado: [338, 738, 6.4, -82, 50, 260, -84], lejos: [330, 740, 1.7, -130, 130, -120, -110] };
+  const P = trePlanoSK(t, K); camSet(treCamSK(t, P, C)); fill('#123');
+  const R = silSinBancoCR(() => plazaCR(put_ => { silFondoCR(put_, t, { copia: P.n !== 'lado' }); silMesaCR(put_, t, { serv: 2 }); silLibreCR(put_, t, {}); silPlacaCR(put_, t, { vale: 1 });
+    const u = silU(t, S.otra - .1, S.otra + 1.0), pz = t >= S.otra - .1; silSillitaCR(put_, pz ? lerp(420, 270, sm(u)) : 560, pz ? 752 : 760, 1);
+    const { x, z, ...o } = q; papelCR(put_, t, x, z, { ...o, ...(sent ? { zs: 700 } : {}) }); if (o.anim !== 'agachado') diePinzasCR(put_, x, o.y || 0, sent ? 738 : z, o.dir, sent);
+    const px = t < S.otra - .1 ? 470 : t < S.lado ? lerp(452, 226, sm(u)) : lerp(226, 478, silU(t, S.lado + .2, S.lado + 1.8)); vecinoCR(put_, t, 'paz', px, t < S.otra - .1 ? 772 : 780, { flip: t < S.lado, y: t < S.otra - .1 ? 14 : 0, anda: (pz && u < 1) || (t > S.lado + .2 && t < S.lado + 1.8), f: { talk: treHablaSK('paz', t), happy: t > S.cogidaE } });
+    patitosCR(put_, t, 372, 676, { flip: true, bob: true }); }, t, { hora: 21.2, gente: 0, puesto: true }));
+  postFx(t, R.tono); silFarolasCR(t, [0]); silCalorCR(.8, 440); POS.paz = H * .8; fadeTo('#000', Math.max(1 - dieSegCR(t, S.noche, S.noche + .5), sm(dieSegCR(t, S.tunel2 - .5, S.tunel2)))); }
 
 /* =====================================================================
    3 · LA CAÍDA ENTRE DOS MUNDOS
    ===================================================================== */
-function dieCaidaCR(t) { const S = SKDIE, a = Math.max(0, t - S.caida); SHX = 0; SHY = 0;
-  if (typeof tunelMundosSK === 'function') tunelMundosSK(t, S.caida, { dur: 99, vel: .8 }); else fill('rgb(250,248,240)');
-  camSet(cEnc(0, 1000, 1.5, -40, 0, 0, -40));
-  /* Brusca y Pliego dan vueltas alrededor, lejos */
-  for (const [j, id] of [[0, 'pliego'], [1, 'brusca']]) { const ang = a * (.9 + .35 * j) + j * 2.6 + 1, f = id === 'pliego' && typeof seresSK === 'function' ? seresSK : monstruoSK;
-    try { f(put, t, id, 330 * Math.cos(ang), 1006 + j, { k: SKI_K_CR * .85, anim: id === 'pliego' ? 'cerrado' : 'reposo', i: 0, y: -120 * Math.sin(ang) - 10, rot: -a * 1.1 + j, sombra: false, pos: false }); } catch (e) { /* sin ellos */ } }
-  /* SKI, en medio: da vueltas despacio (mientras habla, casi derecho, para que se le lea la cara) */
-  const habla = t >= S.palizas - .3 && t < S.orgulloE, rot = habla ? Math.sin(a * 1.3) * .35 : a * 2.2;
-  skiCR(put, t, Math.sin(a * 1.1) * 60, 1000, { anim: 'cae', t0: S.caida, rot, y: 40 + Math.sin(a * .9) * 18, expr: t >= S.orgullo ? 'triste' : t >= S.palizas ? 'sarcasmo' : 'alarma', mojado: .5, charco: false });
-  flush();
-  POS.ski = POS.grimr = H * .3;
-  fadeTo('#fff', 1 - dieSegCR(t, S.caida, S.caida + .25));
-  fadeTo('#000', sm(dieSegCR(t, S.funde, S.END - .08))); }
+function dieCaidaCR(t) { const S = SKDIE, dos = t >= S.tunel2, t0 = dos ? S.tunel2 : S.A, t1 = dos ? S.END : S.bar, a = Math.max(0, t - t0); SHX = 0; SHY = 0;
+  if (typeof tunelMundosSK === 'function') tunelMundosSK(t, t0 - (dos ? 0 : 1.2), { dur: 99, vel: .8 }); else fill('rgb(250,248,240)');
+  const K = dos ? [[t0, 'medio', 1.05], [S.orgullo - .1, 'mask', 1.05], [S.pausaF + .1, 'medio', 1.04], [S.ylasilla - .15, 'cara', 1.05], [S.pausaG, 'mask', 1.1], [S.funde - .2, 'lejos', .8]] : [[t0, 'medio', 1.03], [S.vuelvas - .1, 'mask', 1.04], [S.hadichoeso - .1, 'cara', 1.04], [S.hadichocuac - .1, 'mask', 1.06]];
+  /* casi derecho mientras hablan, para que se le lea la cara; al principio y al final, dando vueltas */
+  const rec = dos ? 1 - sm(dieSegCR(t, S.funde, S.END)) : 1, x = Math.sin(a * 1.1) * 16, y = 40 + Math.sin(a * .9) * 10, rot = Math.sin(a * 1.3) * .22 + (1 - rec) * a * .5, h = y + 116;
+  const C = { medio: [x * .5, 1000, 4.0, -(y + 80), 80, 500, -(y + 80)], cara: [x + 8, 1000, 8.6, -h, 80, 640, -h], mask: [x + 8, 1000, 13, -h, 90, 700, -h], lejos: [0, 1000, 1.7, -(y + 70), 40, 200, -(y + 70)] }, P = dieCorteCR(t, K); dieCamCR(P, C);
+  for (const [j, id] of [[0, 'pliego'], [1, 'brusca']]) { const ang = a * (.5 + .2 * j) + j * 2.6 + 1; try { (id === 'pliego' && typeof seresSK === 'function' ? seresSK : monstruoSK)(put, t, id, (P.n === 'lejos' ? 300 : 170) * Math.cos(ang), 1006 + j, { k: SKI_K_CR * .85, anim: id === 'pliego' ? 'cerrado' : 'reposo', i: 0, y: 60 - 60 * Math.sin(ang), rot: -a * .7 + j, sombra: false, pos: false }); } catch (e) { /* sin ellos */ } }
+  const cae = !dos && t < S.quehadicho + .2; skiCR(put, t, x, 1000, { anim: cae ? 'cae' : 'volandas', t0, rot, y, dir: 1, sombra: false, expr: dos ? (t >= S.ylasilla - .2 ? 'triste' : t >= S.palizas ? 'sarcasmo' : 'neutro') : t < S.vuelvas ? 'alarma' : 'sarcasmo', mojado: .3, charco: false });
+  flush(); POS.ski = POS.grimr = H * .8; fadeTo('#fff', 1 - dieSegCR(t, t0, t0 + .25)); fadeTo('#000', dos ? sm(dieSegCR(t, S.funde, S.END - .08)) : dieSegCR(t, t1 - .35, t1)); }
 
-/* la cámara de la Torre con la planta treinta (la de torreMT, que encuadra la ventana muy de cerca): se apunta al cargar y se abre */
-LOAD_SK.push(['Encendiendo una ventana en la planta treinta…', () => { try { torreCR(0, { planta: 30, hora: 'noche' }); DIE_X_CR.torre = { x: CAM.x, y: CAM.y, z: CAM.z, zoom: CAM.zoom, tx: CAM.tx, ty: CAM.ty }; } catch (e) { DIE_X_CR.torre = null; } }]);
 /* =====================================================================
    LA ESCENA SKDIE
    ===================================================================== */
 function sceneDiezSK(t) { T_TP = t; SHX = 0; SHY = 0; if (typeof SOL !== 'undefined') SOL.on = 0; const S = SKDIE;
-  if (t < S.cien) dieBarCR(t); else if (t < S.caida) dieOficinaCR(t); else dieCaidaCR(t); }
+  if (t < S.bar || t >= S.tunel2) dieCaidaCR(t); else if (t < S.noche) dieBarCR(t); else dieNocheCR(t); }
 
 /* =====================================================================
    4 · LA TARJETA FINAL Y LOS CRÉDITOS (SKFIN)
@@ -208,7 +145,7 @@ function dieRamiroPantCR(px, py, cell, u, a = 1) { let c = null; const k = u > .
   try { c = DIE_X_CR['ram' + k] || (DIE_X_CR['ram' + k] = elencoCanvas('ramiroMQ', { p: 'stand', coat: 1, hat: 1, eye: k ? 's' : 'o', ...(k ? { baja: 1 } : {}) })); } catch (e) { c = null; }
   if (!c) return; const cols = c.grid ? c.grid[0].length : c.width, rows = c.grid ? c.grid.length : c.height, w = cols * cell, h = rows * cell;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(px - w / 2), Math.round(py - h), w, h); ctx.restore(); T0(); }
-const DIE_REPARTO_CR = [['la Copia', 'Tequila', 'los SKI grises'], ['la megafonía de Sinergia']];
+const DIE_REPARTO_CR = [['el de papel', 'Tequila', 'Doña Paz'], ['Carmen', 'Rosa', 'la Copia']];
 function dieCreditosCR(t, c0) { const T = (a, b) => sm(dieSegCR(t, c0 + a, c0 + b)), a1 = T(.3, 1.3), a2 = T(1.2, 2.2), a3 = T(3.7, 4.5), a4 = T(4.0, 4.8), a5 = T(4.9, 5.8);
   if (a1 > 0) dieMascaraCR(W / 2, H * .13, Math.max(2, Math.round(H / 720 * 4)), .55 + .45 * Math.sin(t * 2.4) ** 2, a1);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -233,12 +170,9 @@ function sceneFinSK(t) { T_TP = t; SHX = 0; SHY = 0; const S = SKFIN, cred = die
 
 /* =====================================================================
    LOS INSTANTES PARA LA MÚSICA (mcTiemposCR, de 65_musica.js, lee { SKDIE: {…}, SKFIN: {…} }: las claves `die` y `fin`)
-   SKDIE  desliza [t0, t1]  el vaso, de que sale de la mano de Tequila a que se para delante del pico (frena solo)
-          mira t            el plano de arriba: el rastro curvo · sonrie t  el ala que baja (lo más parecido a una sonrisa)
-          hilo [t0, t1]     dentro de la planta treinta (la Torre, antes, va con la lluvia) · ficha t  EL CLAC del reloj de fichar
-          cafe [t0, t1]     la máquina sirve el vaso · caida [t0, t1]  el túnel, hasta que empieza el fundido a negro
+   SKDIE  tunel1, bar, desliza [t0, t1], mira, sonrie, aguja (el tac del minuto), noche [t0, t1], sienta, tunel2 [t0, t1]
    SKFIN  losa, sello (el COMPULSADO), creditos (el primer compás)
    ===================================================================== */
-function dieTiemposSK() { const S = SKDIE, F = SKFIN, T = dieOfiTiemposCR(), r = v => +(+v).toFixed(2);
-  return { SKDIE: { desliza: [r(S.desliza), r(S.para)], mira: r(S.mira), sonrie: r(S.sonrie), hilo: [r(T.oficina), r(S.caida)], ficha: r(T.ficha + .7), cafe: [r(T.sirve[0]), r(T.sirve[1])], caida: [r(S.caida), r(S.funde)] },
+function dieTiemposSK() { const S = SKDIE, F = SKFIN, r = v => +(+v).toFixed(2);
+  return { SKDIE: { tunel1: [S.A, S.bar], bar: [S.bar, S.noche], desliza: [r(S.desliza), r(S.para)], mira: r(S.mira), sonrie: r(S.sonrie), aguja: r(S.aguja + 1), noche: [S.noche, S.tunel2], sienta: r(S.otra + 1.8), tunel2: [r(S.tunel2), r(S.funde)] },
     SKFIN: { losa: r(F.piedra), sello: r(F.sello), creditos: r(F.creditos) } }; }

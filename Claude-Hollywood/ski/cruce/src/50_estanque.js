@@ -61,10 +61,10 @@ function estOnoSK(s, t, t0, x, h, z, o = {}) { const a = t - t0, dur = o.dur ?? 
    dos; Pliego en (2955, 935). La orilla: SKI sale a (3000, 742), Brusca a (2870, 722), Pliego salta a (2925, 706). El banco del parque más
    cercano, en (2500, 700). Los patitos: en fila detrás de Ramiro (3330 + 44·i, 930); se van detrás de Brusca mientras Grímr traduce.
    ===================================================================== */
-const EST_SK = { RAM: [3200, 900], SKI: [3040, 880], BRU: [2955, 1005], PLI: [2870, 925], SKI_O: [3060, 748], BRU_O: [2900, 735], PLI_O: [2800, 712], BANCO: [2500, 700],
+const EST_SK = { RAM: [3200, 900], SKI: [3118, 884], BRU: [2955, 1005], PLI: [2870, 925], SKI_O: [3060, 748], BRU_O: [2900, 735], PLI_O: [2800, 712], BANCO: [2500, 700],
   Y_DUERME: -24, Y_FLOTA: -16, ROT: .72, HONDO: 80,
   /* los instantes que no son marcas (todas las cuentas desde SKEST; los lee estTiemposSK) */
-  get T() { if (this._T) return this._T; const S = SKEST; return this._T = { caida: .42, surgeB: S.chof2 + .75, surgeP: S.flota + .05, surgeS: S.sale, desenvaina: S.gira + .05, gira: [S.gira + .3, S.pio - .05],
+  get T() { if (this._T) return this._T; const S = SKEST; return this._T = { caida: .42, surgeB: S.chof2 + .75, surgeP: S.flota + .05, surgeS: S.sale, vuelve: S.pato + .75, cae: S.chof1 - .5,
     peek: S.pato - .25, incorpora: S.lagos - .45, duerme: S.orilla + 1.6, patitosVan: [S.catorce + 2.2, S.catorce + 8.2],
     sale: [S.orilla, S.nenufar - .15], bruSale: [S.orilla + .3, S.orilla + 2.6], pliSalta: [S.orilla + .55, S.orilla + 1.3], escupe: S.debe - .08 }; } };
 /* Ramiro en el estanque: dormido recostado (la fedora sobre la cara) → asoma un ojo por debajo del ala (desde T.peek) → se incorpora (T.incorpora)
@@ -121,14 +121,14 @@ function estBruscaSK(t) { const Q = EST_SK, T = Q.T, S = SKEST, [b0, b1] = T.bru
   if (u >= 1) return { x, z, y: 0, agua: false, dir: -1, anim: t < S.debe - .5 ? 'masticar' : 'mirar' };
   return { x, z, y: lerp(-91, 0, sm(sube)), agua: sube < 1, dir: -1, anim: 'andar', t0: b0 }; }
 /* los patitos (i = 0, 1, 2): detrás de Ramiro → detrás de Brusca (en el agua) → en tierra, detrás de ella. → { x, z, agua, dir } */
-function estPatitoSK(t, i) { const Q = EST_SK, T = Q.T, [v0, v1] = T.patitosVan, d = .45 + i * .35;
+function estPatitoSK(t, i) { const Q = EST_SK, T = Q.T; if (i === 2 && t < T.cae) return { x: 2926, z: 748, agua: false, dir: 1 }; const [v0, v1] = T.patitosVan, d = .45 + i * .35;
   const P0 = [3330 + i * 44 + Math.sin(t * .5 + i * .7) * 5, 930 + i * 6], P1 = [Q.BRU[0] + 96 + i * 30 + Math.sin(t * .6 + i) * 3, Q.BRU[1] + 4 + i * 2];
   if (t < T.bruSale[0] + d) { const u = sm(estTSK(t, v0 + i * .6, v1 + i * .6)); return { x: lerp(P0[0], P1[0], u), z: lerp(P0[1], P1[1], u), agua: true, dir: -1 }; }
   /* siguen a Brusca por donde ha ido, con retraso */
   const B = estBruscaSK(t - d), off = 70 + i * 28; return { x: B.x + off, z: B.z + 4 + i * 2, agua: B.z > 785, dir: -1, anda: !B.agua && t - d < T.bruSale[1] + .1 }; }
 /* PLIEGO: cae (chof3), sale a flote de golpe como una barca, flota; salta a la orilla y escupe agua. */
 function estPliegoSK(put_, t, A) { const Q = EST_SK, T = Q.T, S = SKEST, ag = A.agua, [p0, p1] = T.pliSalta;
-  if (t < S.chof3) { if (t > S.chof3 - T.caida) { const u = estTSK(t, S.chof3 - T.caida, S.chof3), y = lerp(560, -30, u * u); skcPliegoCR(A.enAgua(put_, Q.PLI[1]), t, Q.PLI[0], Q.PLI[1], { y, anim: 'reposo', sombra: false, dir: 1 }); } return; }
+  if (t < S.chof3) { const u = estTSK(t, S.chof3 - .4, S.chof3), v = estTSK(t, S.A - .4, S.pato1 - .1); if (u > 0) skcPliegoCR(put_, t, lerp(2790, Q.PLI[0], u), lerp(748, Q.PLI[1], u), { y: 4 * 70 * u * (1 - u) - 30 * u, anim: 'reposo', sombra: false, dir: 1 }); else skcPliegoCR(put_, t, lerp(2430, 2790, v), 748, { anim: v < 1 ? 'saltitos' : 'reposo', t0: S.A, dir: 1 }); return; }
   if (t < T.surgeP) return;
   if (t < p0) { const e = t - T.surgeP, y = ag - 9 - 26 * Math.exp(-e * 5) * Math.cos(e * 14);   /* sale de golpe y cabecea */
     skcPliegoCR(A.enAgua(put_, Q.PLI[1]), t, Q.PLI[0], Q.PLI[1], { superficie: ag, y, dir: 1, anim: estHablaSK('pliego', t) ? 'hablar' : 'flota' }); return; }
@@ -139,43 +139,44 @@ function estPliegoSK(put_, t, A) { const Q = EST_SK, T = Q.T, S = SKEST, ag = A.
 /* SKI en el estanque: cae, bucea (burbujas), sale con el nenúfar, desenvaina, gira, mira al pato; sale por su pie a la orilla */
 function estSkiEstSK(put_, t, A, n) { const Q = EST_SK, T = Q.T, S = SKEST, ag = A.agua, [x0, z0] = Q.SKI, W_ = A.enAgua(put_, z0), yF = typeof skcFlotaYCR === 'function' ? skcFlotaYCR(ag) : ag - 76;
   const sinG = n === 'gen' || n === 'chofs' || n === 'dosAncho' || n === 'tres';
-  if (t < S.chof1) { if (t > S.chof1 - T.caida) { const u = estTSK(t, S.chof1 - T.caida, S.chof1); estSkiSK(W_, t, x0, z0, { anim: 'cae', t0: S.chof1 - T.caida, y: lerp(620, -40, u * u), dir: -1, sinGrimr: true }); } return null; }
+  if (t < S.chof1) { let q;
+    if (t < S.pato1) { const u = estTSK(t, S.A - .2, S.pato1 - .1); q = { x: lerp(2700, 2960, u), z: 752, dir: 1, anim: u < 1 ? 'andar' : 'compara', t0: S.A }; }
+    else if (t < S.atras) q = { x: t < S.pato3 ? 2960 : 3010, z: 752, dir: t < S.pato3 ? 1 : -1, anim: t > S.bajo + .5 ? 'miraAbajo' : 'compara', expr: t > S.bajo + .5 ? 'neutro' : undefined };
+    else if (t < T.cae) { const u = estTSK(t, S.atras + .1, T.cae); q = { x: lerp(3010, 3062, u), z: lerp(752, 776, u), dir: -1, anim: u > 0 ? 'retrocede' : 'compara', espada: 'envainada', t0: S.atras, expr: u > .7 ? 'alarma' : 'sarcasmo' }; }
+    else { const u = estTSK(t, T.cae, S.chof1); return estSkiSK(put_, t, lerp(3062, x0, u), lerp(776, z0, u), { anim: 'caeEspaldas', u: .1 + .45 * u, dir: -1, y: 60 * u * (1 - u) * 2 - 46 * u * u, sombra: false, expr: 'alarma', sinGrimr: true }); }
+    const R = estSkiSK(put_, t, q.x, q.z, { ...q, sinGrimr: true }); if (R && q.anim === 'compara' && R.manoI) put_(q.z - 3, () => ruiFotoMundoCR(R.manoI[0] + q.dir * 4, R.manoI[1] + 7, q.z - 3, 1, .08 * q.dir)); return R; }
   if (t < T.surgeS) return null;
   const sale = t >= T.sale[0];
-  if (!sale) { const e = t - T.surgeS, y = yF - Q.HONDO * (1 - sm(clamp(e / .7))) + (e < 1.2 ? 6 * Math.exp(-e * 4) * Math.sin(e * 12) : 0), esp = t >= T.desenvaina ? 'ganga' : 'envainada';
-    /* la dirección: sale de espaldas al pato (mirando a la izquierda); gira de T.gira[0] a T.gira[1]; en «Delante.» queda mirando al pato */
-    const [g0, g1] = T.gira, girando = t >= g0 && t < g1, dir = t < g0 ? -1 : 1;
-    const R = estSkiSK(W_, t, x0, z0, { anim: 'flota', y, superficie: ag, dir: girando ? -1 : dir, espada: esp, gira: girando ? .4 : 0, t0: g0, expr: t >= S.pato && t < S.esunpato ? 'alarma' : undefined, sinGrimr: sinG });
-    if (R && R.punta && t >= T.desenvaina) put_(z0 - 2, () => estDestelloSK(t, T.desenvaina + .08, R.punta, z0 - 2));
+  if (!sale) { const e = t - T.surgeS, y = yF - Q.HONDO * (1 - sm(clamp(e / .7))) + (e < 1.2 ? 6 * Math.exp(-e * 4) * Math.sin(e * 12) : 0), esp = 'envainada';
+    /* sale de espaldas al pato (mirando a la izquierda) y se da la vuelta despacio: lo tiene a un palmo */
+    const R = estSkiSK(W_, t, x0, z0, { anim: 'flota', y, superficie: ag, dir: t < T.vuelve ? -1 : 1, espada: esp, expr: t >= T.vuelve && t < S.sombrero ? 'alarma' : undefined, sinGrimr: sinG });
     return R; }
   const [s0, s1] = T.sale, u = estTSK(t, s0, s1);
   if (u < 1) { const x = lerp(x0, Q.SKI_O[0], u), z = lerp(z0, Q.SKI_O[1], u), y = typeof skcSaleYCR === 'function' ? skcSaleYCR(u, Q.HONDO + 2) : lerp(yF, 0, u);
     return estSkiSK(A.enAgua(put_, z), t, x, z, { anim: 'saleAgua', u, y, dir: -1, sinGrimr: sinG }); }
   return estSkiSK(put_, t, Q.SKI_O[0], Q.SKI_O[1], { anim: 'reposo', dir: -1, sinGrimr: sinG, expr: t < S.nenufar + 1.2 && t > S.nenufar + .2 ? 'sarcasmo' : undefined }); }
 function estEstanqueSK(t) { const S = SKEST, Q = EST_SK, T = Q.T, tc = Math.max(t, S.A);
-  const C = {
-    gen: [3130, 1000, 1.35, -120, 40, 300, -130],
-    chofs: [3150, 930, 1.75, -60, 40, 300, -110],
-    agua: [3060, 900, 2.6, -30, 120, 360, -90],
-    ski: [3040, 880, 4.6, -60, 60, 500, -80],
-    mask: [3054, 880, 8.0, -70, 30, 620, -82],
-    giraSki: [3040, 880, 3.6, -50, 80, 420, -80],
-    povArboles: tt => [lerp(2380, 2780, estTSK(tt, S.gira + .9, S.gira + 1.4)), 1950, 1.1, -260, -20, 300, -70],
-    povBanco: [Q.BANCO[0] - 60, Q.BANCO[1], 3.4, -40, 40, 420, -40],
-    povPatitos: tt => { const p = estPatitoSK(tt, 1); return [p.x + 30, p.z, 7.5, -2, 10, p.z - 300, -40]; },
-    pato: [3200, 900, 12, -12, 60, 700, -20],
-    ram: [3200, 900, 9, -14, 90, 660, -24],
-    dosBajo: [3110, 890, 3.0, -20, 150, 520, -18],
-    dos: [3115, 890, 2.9, -30, 140, 400, -80],
-    dosAncho: [3125, 900, 3.0, -30, 150, 450, -60],
-    tres: tt => [lerp(3130, 3170, estTSK(tt, 54.6, S.todoeso)), 910, 2.7, -30, 160, 420, -60],
+  const [X, Z] = Q.SKI, C = {
+    llega: tt => [lerp(2800, 2990, estTSK(tt, S.A, S.pato1)), 860, 1.9, -90, 60, 240, -120],
+    pat1: [2700, 1020, 7, -14, -30, 700, -26], pat2: [2560, 1060, 7, -14, -30, 740, -26], pat3: [2926, 748, 9, -8, 40, 480, -22],
+    alto: [3012, 752, 6.6, -112, 60, 380, -40], atras: [3020, 780, 3.0, -78, 70, 380, -70],
+    chofs: tt => { const k = estTSK(tt, S.chof1 + .35, S.chof2 - .1), q = estTSK(tt, S.chof2 + .3, S.chof3 - .05), x = lerp(lerp(3096, 2965, sm(k)), 2880, sm(q)); return [x, 860, 3.3, -58, 80, 330, -84]; },
+    agua: tt => [lerp(2905, 3075, sm(estTSK(tt, S.flota + .5, S.sale - .2))), 890, 3.9, -34, 110, 400, -70],
+    ski: [X, Z, 6.4, -58, 80, 480, -70],
+    mask: [X + 10, Z, 9.0, -70, 40, 620, -82],
+    palmo: tt => [lerp(X - 10, X + 46, sm(estTSK(tt, S.pato, S.pato + .8))), 890, 5.6, -46, 60, 560, -40],
+    skiL: [X + 14, Z, 7.0, -46, 185, 540, -52], ram2: [3192, 900, 13.5, -8, 190, 730, -20],
+    pato: [3200, 900, 13, -8, 60, 700, -20],
+    ram: [3200, 900, 11, -10, 118, 660, -24],
+    dos: [3162, 890, 5.0, -44, 70, 480, -60],
+    dosAncho: [3150, 900, 3.6, -36, 110, 440, -60],
+    tres: tt => [lerp(3130, 3170, estTSK(tt, S.catorce + 2.4, S.todoeso)), 910, 2.9, -36, 130, 420, -60],
     orilla: [2980, 800, 2.3, -60, 90, 300, -100],
-    pliego: [2880, 725, 3.4, -50, 90, 380, -80],
+    pliego: [2820, 720, 4.6, -44, 80, 380, -70],
   };
-  const P = estPlanoSK(tc, [[S.A, 'gen', 1.05], [S.chof1 - .55, 'chofs', 1.02], [S.flota - .1, 'agua', 1.03], [S.peligro - .15, 'ski', 1.04], [S.maximo - .1, 'mask', 1.05],
-    [S.gira - .1, 'giraSki', 1.0], [S.gira + .9, 'povArboles', 1], [S.gira + 1.4, 'povBanco', 1.02], [S.pio - .25, 'povPatitos', 1.04], [S.donde - .1, 'ski', 1.03], [S.delante - .1, 'mask', 1.05],
-    [S.pato, 'pato', 1.07], [S.esunpato - .1, 'dosBajo', 1.02], [S.maximo2 - .1, 'mask', 1.05], [S.sombrero - .1, 'ski', 1.03], [S.poreso - .1, 'pato', 1.04], [S.lagos - .55, 'ram', 1.03],
-    [S.quelagos - .1, 'ski', 1.03], [S.ramiro - .1, 'ram', 1.04], [S.ski - .1, 'dos', 1.02], [S.cuac - .15, 'ram', 1.05], [S.catorce - .1, 'dosAncho', 1.03], [S.catorce + 4.6, 'tres', 1.03],
+  const P = estPlanoSK(tc, [[S.A, 'llega', 1.03], [S.pato1, 'pat1', 1.03], [S.pato2 - .05, 'pat2', 1.03], [S.pato3 - .05, 'pat3', 1.05], [S.bajo + .55, 'alto', 1.03], [S.atras + .05, 'atras', 1.02], [S.chof1 - .05, 'chofs', 1.04], [S.flota - .1, 'agua', 1.03], [S.sale - .05, 'ski', 1.04],
+    [S.pato - .05, 'palmo', 1.03], [S.maximo - .1, 'mask', 1.05], [S.sombrero - .1, 'dos', 1.03], [S.poreso - .1, 'pato', 1.04], [S.lagos - .55, 'ram', 1.03],
+    [S.quelagos - .1, 'ski', 1.03], [S.ramiro - .1, 'ram', 1.04], [S.ski - .1, 'dos', 1.02], [S.cuac - .15, 'ram', 1.05], [S.catorce + 1.5, 'skiL', 1.03], [S.catorce + 3.3, 'tres', 1.03], [S.catorce + 6.3, 'ram2', 1.04], [S.catorce + 8.1, 'skiL', 1.05],
     [S.todoeso - .1, 'ski', 1.03], [S.eficiente - .1, 'dos', 1.02], [S.orilla - .2, 'orilla', 1.02], [S.debe - .25, 'pliego', 1.04]]), n = P.n;
   camSet(estCamSK(tc, P, C)); fill('#a8b4bc');
   /* el amanecer avanza: la bruma se levanta y el sol sube un poco */
@@ -183,37 +184,35 @@ function estEstanqueSK(t) { const S = SKEST, Q = EST_SK, T = Q.T, tc = Math.max(
   if (t < Q.T.incorpora + 2 || t > Q.T.duerme) { const k0 = Math.floor(t / 1.6) * 1.6; ondas.push({ x: rx, z: rz, t0: k0, k: .5 }); }
   ondas.push({ x: rx, z: rz, t0: Q.T.incorpora, k: 1.2 }, { x: rx, z: rz, t0: Q.T.duerme, k: .9 });
   S.chof1 && [[S.chof1, ...Q.SKI, 2.2], [S.chof2, ...Q.BRU, 1.9], [S.chof3, ...Q.PLI, 2.4]].forEach(([t0, x, z, k]) => { if (t >= t0) ondas.push({ x, z, t0, k }, { x, z, t0: t0 + .45, k: k * .7 }); });
-  ondas.push({ x: Q.PLI[0], z: Q.PLI[1], t0: Q.T.surgeP, k: 1.3 }, { x: Q.SKI[0], z: Q.SKI[1], t0: Q.T.surgeS, k: 1.4 }, { x: Q.SKI[0], z: Q.SKI[1], t0: Q.T.gira[0], k: 1 });
+  ondas.push({ x: Q.PLI[0], z: Q.PLI[1], t0: Q.T.surgeP, k: 1.3 }, { x: Q.SKI[0], z: Q.SKI[1], t0: Q.T.surgeS, k: 1.4 }, { x: Q.SKI[0], z: Q.SKI[1], t0: Q.T.vuelve, k: 1 });
   /* los patitos: mientras están en el agua, los nada el parque (con su recorte); «¿Pío?» abre el pico */
-  const pio = t >= S.pio && t < S.pioE + .1, patos = [], tierra = [];
+  const patos = [{ x: 2700, z: 1020, dir: 1, cuac: t > S.nulo1 + .1 && t < S.nulo1 + .5 }, { x: 2560, z: 1060, dir: 1, cuac: t > S.nulo2 + .1 && t < S.nulo2 + .5 }], tierra = [], pio = t > S.este3 + .3 && t < S.bajo;
   for (let i = 0; i < 3; i++) { const p = estPatitoSK(t, i); if (p.agua) patos.push({ x: p.x, z: p.z, dir: p.dir, cria: true, cuac: pio && Math.floor(t * 8 + i) % 2 === 0 }); else tierra.push([i, p]); }
   let A0 = null, RS = null, cab = null;
   const R = estanqueCR((put_, tt, A) => { A0 = A;
     cab = estRamiroSK(put_, t, A);
     RS = estSkiEstSK(put_, t, A, n);
     /* Brusca: cae, sale nadando, sale a la orilla */
-    if (typeof skcBruscaCR === 'function') { if (t < S.chof2) { if (t > S.chof2 - T.caida) { const u = estTSK(t, S.chof2 - T.caida, S.chof2); skcBruscaCR(A.enAgua(put_, Q.BRU[1]), t, Q.BRU[0], Q.BRU[1], { y: lerp(600, -60, u * u), anim: 'mirar', dir: -1, sombra: false }); } }
+    if (typeof skcBruscaCR === 'function') { if (t < S.chof2) { const u = estTSK(t, S.chof2 - .4, S.chof2), v = estTSK(t, S.A - .4, S.pato1 - .25); if (u > 0) skcBruscaCR(put_, t, lerp(2870, Q.BRU[0], u), lerp(756, Q.BRU[1], u), { y: 4 * 90 * u * (1 - u) - 60 * u, anim: 'andar', dir: 1, sombra: false }); else skcBruscaCR(put_, t, lerp(2540, 2870, v), 756, { anim: v < 1 ? 'andar' : 'mirar', dir: 1, t0: S.A }); }
       else if (t >= T.surgeB) { const b = estBruscaSK(t), e = t - T.surgeB;
         if (b.agua && b.anim === 'nada') skcBruscaCR(A.enAgua(put_, b.z), t, b.x, b.z, { superficie: A.agua, y: A.agua - 85 - 30 * Math.exp(-e * 6), dir: b.dir });
         else skcBruscaCR(b.agua ? A.enAgua(put_, b.z) : put_, t, b.x, b.z, { y: b.y, anim: b.anim, t0: b.t0 || 0, dir: b.dir, sombra: !b.agua }); } }
     estPliegoSK(put_, t, A);
     /* los patitos en tierra */
-    for (const [i, p] of tierra) if (typeof patitosCR === 'function') patitosCR(put_, t, p.x, p.z, { n: 1, flip: true, anda: p.anda, noMark: i > 0, pio: t >= S.orilla + 1.2 && t < S.orilla + 1.6 });
+    for (const [i, p] of tierra) if (typeof patitosCR === 'function') patitosCR(put_, t, p.x, p.z, { n: 1, flip: p.dir < 0, anda: p.anda, noMark: i > 0, pio: (i === 2 && pio) || (t >= S.orilla + 1.2 && t < S.orilla + 1.6) });
     /* lo que cae: la sombra en el agua, el chof */
-    put_(800, () => { [[S.chof1, ...Q.SKI, 1, 1], [S.chof2, ...Q.BRU, .85, 2], [S.chof3, ...Q.PLI, 1.15, 3]].forEach(([t0, x, z, k, s]) => { estSombraCaeSK(t, t0, x, z, k); estChofSK(t, t0, x, z - 2, k, s); });
+    [[S.chof1, Q.SKI, 90], [S.chof2, Q.BRU, 60], [S.chof3, Q.PLI, 110]].forEach(([t0, p, m]) => pelAguaCR(put_, t, t0, p[0], 0, p[1], { n: m, v: 540, dur: 1.5, alto: 1.15 }));
+    put_(800, () => { [[S.chof1, ...Q.SKI, 1.9, 1], [S.chof2, ...Q.BRU, 1.5, 2], [S.chof3, ...Q.PLI, 2.1, 3]].forEach(([t0, x, z, k, s]) => { estSombraCaeSK(t, t0, x, z, k * .6); estChofSK(t, t0, x, z - 2, k, s); });
       estBurbujasSK(t, S.chof1 + .6, Q.T.surgeS + .1, ...Q.SKI); estBurbujasSK(t, S.chof2 + .3, Q.T.surgeB, Q.BRU[0], Q.BRU[1]); });
-  }, t, { niebla: lerp(.45, .22, dia), amanece: lerp(1, .65, dia), patos, ondas });
-  /* el patito que dice «¿Pío?» (el del medio) y Ramiro cuando no se le ve */
-  if (n === 'povPatitos' || n === 'gen' || n === 'chofs' || n === 'tres' || n === 'dosAncho') { const p = estPatitoSK(t, 0); POS.patitoKF = pxFoot(p.x, 8, p.z)[1]; }
-  if (n === 'povPatitos') POS.patitoKF = H * .62;
+  }, t, { niebla: lerp(.26, .12, dia), amanece: lerp(1, .65, dia), patos, ondas });
   /* onomatopeyas: los tres chofs */
   [['¡CHOF!', S.chof1, Q.SKI, 1.2], ['¡CHOF!', S.chof2, Q.BRU, 1], ['¡CHOF!', S.chof3, Q.PLI, 1.3]].forEach(([s, t0, p, k]) => { if (n === 'chofs') estOnoSK(s, t, t0, p[0], 150 * k, p[1], { k, max: 1.4, dur: .7, rot: -.06 + hsh(t0, 1) * .12 }); });
-  if (n === 'giraSki' && RS) estOnoSK('SHING', t, T.desenvaina + .05, Q.SKI[0] - 30, 170, Q.SKI[1], { k: .8, max: 1, dur: .6, col: '#fff6d8' });
   postFx(t, R.tono);
   /* los bocadillos: en los planos donde SKI va metido en el agua su cabeza queda alta; en el ancho, las cabezas bajas (el subtítulo del cuac va arriba) */
   if (n === 'dosAncho' || n === 'tres') { POS.ramiro = H * .72; POS.ski = POS.grimr = H * .72; }
   if (n === 'pato' || n === 'ram') POS.ski = POS.grimr = H * .8;
-  if (n === 'povArboles' || n === 'povBanco' || n === 'povPatitos') POS.ski = POS.grimr = H * .75;
+  /* la foto, delante de la cara, para comparar: el pato de verdad detrás */
+  if (n === 'pat1' || n === 'pat2' || n === 'pat3') { const e = t - (n === 'pat1' ? S.pato1 : n === 'pat2' ? S.pato2 : S.pato3), v = sm(clamp(e / .35)); ruiFotoPantallaCR(t, W * (.27 + .008 * Math.sin(t * 1.7)), H * lerp(1.35, .68, v), H * .6, -.05 + .02 * Math.sin(t * 2.1)); POS.ski = POS.grimr = H * .8; }
 }
 
 /* =====================================================================
@@ -252,15 +251,15 @@ function estPlazaSK(t) { const S = SKEST, Q = EST_PZ_SK, T = Q.T, s = estPzSkiSK
     pgen: [-260, 1000, .7, -300, 60, -700, -230],
     saludo: [-380, 900, 1.25, -110, 40, -150, -120],
     pski: tt => { const q = estPzSkiSK(tt); return [q.x + 60, 650, 3.0, -90, 50, 650 - 460, -110]; },
-    pski2: [-440, 650, 3.6, -96, 40, 650 - 460, -112],
-    raro: tt => [-430, 640, lerp(3.0, 3.25, estTSK(tt, S.raro, S.raroE)), -70, 150, 640 - 520, -18],
+    pski2: [-440, 650, 4.6, -100, 30, 650 - 460, -112],
+    raro: tt => [-430, 640, lerp(3.0, 3.25, estTSK(tt, S.raro, S.raroE)), -70, 235, 640 - 520, -18],
     puesto: [-470, 660, 2.6, -70, 70, 660 - 560, -100],
     pazBaja: [-380, 640, 5.2, -36, 60, 640 - 340, -38],
-    skiAlto: [-420, 645, 4.4, -112, 30, 645 - 420, -125],
+    skiAlto: [-420, 645, 5.4, -112, 110, 645 - 420, -125],
     mira: [-420, 650, 3.8, -100, 30, 650 - 470, -115],
     pmask: [-428, 650, 7.4, -128, 20, 650 - 330, -128],
-    come: [-430, 650, 4.2, -100, 30, 650 - 450, -112],
-    clavel: [-560, 670, 2.6, -70, 70, 670 - 560, -95],
+    come: [-416, 650, 8.6, -116, 50, 650 - 330, -118],
+    clavel: [Q.bruP[0] - 62, 670, 4.0, -66, 90, 670 - 420, -70],
   };
   const P = estPlanoSK(t, [[S.plaza, 'pgen', 1.04], [S.saludan, 'saludo', 1.03], [S.monstruos - .1, 'pski', 1.0], [S.gente - .1, 'pski2', 1.03], [S.raro - .1, 'raro', 1.0],
     [S.torrija - .25, 'puesto', 1.02], [S.huesos - .1, 'pazBaja', 1.03], [S.cuanto - .1, 'skiAlto', 1.03], [S.nada - .1, 'pazBaja', 1.03], [S.mira - .1, 'mira', 1.02],
@@ -277,7 +276,7 @@ function estPlazaSK(t) { const S = SKEST, Q = EST_PZ_SK, T = Q.T, s = estPzSkiSK
     { const px = t < T.para ? s.x - 95 : Q.pli[0], anda = t < T.para; if (typeof skcPliegoCR === 'function') skcPliegoCR(put_, t, Math.min(px, Q.pli[0]), Q.pli[1], { anim: anda ? 'saltitos' : estHablaSK('pliego', t) ? 'hablar' : 'reposo', t0: T.ski0, dir: anda ? 1 : -1 }); }
     if (typeof vecinoCR !== 'function') return;
     /* Carmen en su puesto (mira a la derecha, a SKI); con el clavel, los ojos como platos */
-    { const g = estSaludoSK(t, sal, 1), f = t >= T.clavel + .3 ? { wide: true } : g.f; vecinoCR(put_, t, 'carmen', A.carmen[0], A.carmen[1], { flip: false, y: g.y, f }); }
+    { const g = estSaludoSK(t, sal, 1), f = t >= T.clavel + .3 ? { wide: true } : g.f; if (t >= T.clavel + .3 && t < T.clavel + .7) g.y = 10 * Math.sin((t - T.clavel - .3) / .4 * PI); const cv = t > T.clavel - .9; vecinoCR(put_, t, 'carmen', cv ? Q.bruP[0] - 176 : A.carmen[0], cv ? 648 : A.carmen[1], { flip: false, y: g.y, f }); }
     /* Teo Cazorla barre su puerta; para para saludar */
     { const g = estSaludoSK(t, sal, 2), barre = t > sal - .1 && t < sal + 1.3 ? 0 : 1, [tx, tz] = Q.teo; vecinoCR(put_, t, 'teo', tx, tz, { flip: true, y: g.y, f: g.f }); put_(tz - 1, () => estEscobaSK(t, tx, tz, -1, barre)); }
     /* la tetera, con prisa (anda deprisa de izquierda a derecha y saluda al pasar sin pararse) */
@@ -298,8 +297,8 @@ function estPlazaSK(t) { const S = SKEST, Q = EST_PZ_SK, T = Q.T, s = estPzSkiSK
   /* el ¡ÑAM! del clavel */
   if (n === 'clavel') estOnoSK('ÑAM', t, T.clavel + .45, Q.bruP[0] - 70, 120, Q.bruP[1], { k: .8, max: 1, dur: .7 });
   postFx(t, R.tono);
-  if (n === 'pazBaja') { POS.paz = H * .66; POS.ski = POS.grimr = H * .2; }
-  if (n === 'skiAlto') { POS.ski = POS.grimr = H * .3; POS.paz = H * .9; }
+  if (n === 'pazBaja') { POS.paz = H * .2; /* abajo: arriba le taparía la cara a SKI */ POS.ski = POS.grimr = H * .2; }
+  if (n === 'skiAlto') { POS.ski = POS.grimr = H * .8; POS.paz = H * .9; }
   if (n === 'raro') POS.ski = POS.grimr = H * .78;
 }
 function sceneEstanqueSK(t) { T_TP = t; SHX = 0; SHY = 0;
@@ -311,9 +310,9 @@ function sceneEstanqueSK(t) { T_TP = t; SHX = 0; SHY = 0;
    ===================================================================== */
 function estTiemposSK() { const S = SKEST, T = EST_SK.T, P = EST_PZ_SK.T, r2 = x => Math.round(x * 100) / 100;
   return { SKEST: {
-    chofs: [S.chof1, S.chof2, S.chof3], flota: r2(T.surgeP), sale: r2(T.surgeS), desenvaina: r2(T.desenvaina), gira: [r2(T.gira[0]), r2(T.gira[1])], pato: r2(S.pato),
+    chofs: [S.chof1, S.chof2, S.chof3], flota: r2(T.surgeP), sale: r2(T.surgeS), pato: r2(S.pato),
     cuac: r2(S.cuac + .05), orilla: [r2(T.sale[0] + .55), r2(T.sale[0] + 1.0), r2(T.sale[1] - .05), r2(T.bruSale[1] - .6), r2(T.bruSale[1] - .2)], nenufar: r2(S.nenufar + .55),
-    pios: [S.pio, r2(S.orilla + 1.2), r2(S.saludan + .5)], plaza: S.plaza, saludan: S.saludan, tetera: r2((P.tetera[0] + P.tetera[1]) / 2),
+    pios: [r2(S.este3 + .3), r2(S.orilla + 1.2), r2(S.saludan + .5)], plaza: S.plaza, saludan: S.saludan, tetera: r2((P.tetera[0] + P.tetera[1]) / 2),
     torrija: r2(P.da[1]), come: [r2(P.come[0] + .29 * 1.6), r2(P.come[0] + .55 * 1.6)], clavel: r2(P.clavel + 3 * .14),
     /* los escobazos de Teo (integración): cada paso de la escoba por el centro (sin(t·7,5) = 0, como estEscobaSK) mientras barre: en el general y el
        saludo (plaza … saludan − 0,1) y otra vez desde saludan + 1,3, ya fuera de cuadro, unos segundos */

@@ -1,0 +1,11 @@
+/* SKI · especial de cruce · hoja de poses: cada cuadro de las animaciones que se pidan, en fila, sobre un gris medio con la línea del suelo.
+   uso: SK_TAG=x node pruebas/poses.js nombre [ski|papel|ramiro] anim1 anim2 …  → pruebas/out/poses_<nombre>.png */
+const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
+(async () => { const tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '', [nombre, quien, ...L] = process.argv.slice(2);
+  let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); }
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n')[1]));
+  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-cruce${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });
+  const url = await p.evaluate(({ quien, L }) => { const K = 3, cw = 100 * K, ch = 92 * K, filas = L.map(a => { const F = quien === 'ramiro' ? [0] : SKI.ANIM.tres4[a]; return F ? F.length : 0; }), n = Math.min(12, Math.max(...filas)), S = document.createElement('canvas'); S.width = n * cw * .62; S.height = L.length * ch; const g = S.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#8fa3b0'; g.fillRect(0, 0, S.width, S.height); g.font = '14px monospace';
+    L.forEach((a, j) => { g.fillStyle = '#5b6b75'; g.fillRect(0, j * ch + 74 * K, S.width, 2); g.fillStyle = '#111'; g.fillText(a, 4, j * ch + 14); const paso = Math.max(1, Math.ceil(filas[j] / n)); for (let i = 0, q = 0; i < filas[j]; i += paso, q++) { const c = quien === 'papel' ? elencoCanvas('papelCR', { vista: 'tres4', anim: a, i }) : elencoCanvas('ski4', { vista: 'tres4', anim: a, i, parches: 'pecho,brazo', hombro: 1, manoD: 1, indiceD: 1, pieI: 1, hombroD: 1, espada: 'ganga', lazo: 0 });
+        g.drawImage(c, 0, 0, c.width, c.height, q * cw * .62 + 30 * K - ELENCO.ski4.foot * K, j * ch + 74 * K - (ELENCO.ski4.suelo + 1) * K, c.width * K, c.height * K); } }); return S.toDataURL(); }, { quien, L });
+  fs.writeFileSync(path.resolve(__dirname, `out/poses_${nombre}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log('ok', nombre); await b.close(); })();

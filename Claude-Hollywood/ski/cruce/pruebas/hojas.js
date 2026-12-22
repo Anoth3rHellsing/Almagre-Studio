@@ -5,15 +5,15 @@
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
 (async () => {
   const tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '', paso = +(process.env.PASO || .5), cols = +(process.env.COLS || 6), tw = +(process.env.TW || 320), th = Math.round(tw * 9 / 16);
-  const a = process.argv.slice(2), grupos = []; for (let i = 0; i + 2 < a.length; i += 3) grupos.push([a[i], +a[i + 1], +a[i + 2]]);
+  const a = process.argv.slice(2), grupos = []; for (let i = 0; i + 2 < a.length; i += 3) grupos.push([a[i], a[i + 1], a[i + 2]]);
   let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); }
   const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }); const errs = [];
   p.on('pageerror', e => errs.push(e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
   const cap = path.basename(path.resolve(__dirname, '..'));
-  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });
+  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForTimeout(800); if (errs.length) { console.log(errs); await b.close(); process.exit(1); } await p.waitForFunction(() => window.__ready, null, { timeout: 300000 });
   await p.addStyleTag({ content: '#play,.prog,.hint{display:none!important}' });
   const out = path.resolve(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
-  for (const [nombre, t0, t1] of grupos) {
+  for (const [nombre, x0, x1] of grupos) { const [t0, t1] = await p.evaluate(([a, b]) => [eval(a), eval(b)], [x0, x1]);   /* t0 y t1 pueden ser marcas: SKPEL.p2-.1 */
     const ts = []; for (let t = t0; t <= t1 + 1e-6; t += paso) ts.push(+t.toFixed(2));
     const url = await p.evaluate(({ ts, cols, tw, th }) => { const rows = Math.ceil(ts.length / cols), S = document.createElement('canvas'); S.width = cols * tw; S.height = rows * (th + 16);
       const g = S.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, S.width, S.height); g.font = '12px monospace';

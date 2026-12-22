@@ -57,6 +57,7 @@ EXPORTA = '''LOAD_MO
   plazaMQ tonoPlazaMQ barMQ BAR_MQ MQV tequilaMQ ramiroMQ vasoBarMQ
   cienMT treintaMT paradaMT torreMT TONO_MT MTV copiaMT torrijaMT
   ramDueloTN sombreroTN impactoTN estelaTN boingTN lluviaTN
+  sillaRR placaSillaRR
   ramiroCV vecTP andarTP KFPOSE bocinaMN posMark PZ CLB BUS_MN busBoteMN relojFicharMN
   hotelFachadaCR plazaPaint parquePaint ciudadPaint callePaint rejillaFSPaint oficinaPaint tejadoPaint ssBusPaint'''.split()
 

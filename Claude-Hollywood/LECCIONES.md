@@ -2098,3 +2098,5 @@ El director vio los capítulos y pidió otra pasada con libertad. Un agente por 
 - **El cuadro 0 es la portada en el móvil:** limpio, sin parpadeo y con el primer bocadillo esperando unas décimas.
 - **El cartel hereda el estado de la hora que toma prestada,** y un sonido largo que empezó antes del corte hay que reponerlo.
 - **El gancho es una situación que cualquiera ha vivido** («¿Qué le dirías a tu exjefe?»), no un chiste interno.
+- **Al igualar tramos, subir uno casi en silencio dispara el pico de sus golpes.** Un respiro de un cuarto de segundo en cada golpe lo arregla sin bajar el tramo entero (`GOLPES_SKS`: de −0,3 a −2,6 dBTP).
+- **Los insertos que miden por el alto del cuadro se salen en vertical:** se miden por el lado corto.

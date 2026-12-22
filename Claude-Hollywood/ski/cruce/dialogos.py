@@ -13,7 +13,7 @@ están en el estándar, escenarios/src/17_bocadillos.js, tal cual los estrenó �
 DOS A LA VEZ: J(...) es una línea que suena A LA VEZ que la anterior. Va a una segunda pista, DLG2, que 99_pelicula.js pinta en el lado
 contrario de la pantalla. No adelanta el reloj. (Aquí no hay ninguna todavía; se deja el mecanismo del capítulo 5.)
 Los puntos suspensivos van como «...» (la fuente pixel no tiene «…»), y sin comillas de ninguna clase: lo que Pliego lee va sin ellas.
-LAS FRASES RECORTADAS respecto a GUION.md (para caber entre 8:30 y 9:20) están apuntadas al final de este archivo, en RECORTES."""
+"""
 import os, json
 here = os.path.dirname(os.path.abspath(__file__))
 # letras por segundo de cada ánimo: tiene que coincidir con MOODS (escenarios/src/16_dialogo.js, ski/src/05_voces.js; `megafonia` lo pone
@@ -46,25 +46,40 @@ def TQ(txt, k=None, hold=.5, gap=.4, mood='lento'): return L('tequila', txt, moo
 def PZ(txt, k=None, mood='normal', face=None, hold=.35, gap=.35): return L('paz', txt, mood, face, hold=hold, gap=gap, k=k)            # Doña Paz
 def PT(txt, k=None, hold=.3, gap=.3, mood='prisa'): return L('patitoKF', txt, mood, {'chick': True}, hold=hold, gap=gap, k=k)       # los patitos
 SCENES = [
- # ============================== 0 · CABECERA (la de la serie, con ESPECIAL en lugar del número) ==============================
+ # ============================== 0 · CABECERA ==============================
  ('SKINT', 0.0, [P(1.2, 'golpe'), P(3.5, 'mascara'), P(3.5, 'frascos'), P(4.2, 'logo'), P(3.6, 'capitulo'), P(.8, 'funde')]),
- # ============================== 1 · PELIGRO MÁXIMO (el estanque y la plaza) ==============================
- # estanque: Almagre, el estanque del parque, al amanecer; un pato con sombrero flota dormido; tres patitos en fila
- # chof1, chof2, chof3: caen al agua SKI, la cabra y el cofre, por ese orden (cada marca es EL CHOF) · flota: Pliego flota como una barca
- # sale: SKI sale a la superficie con un nenúfar en la cabeza · gira: desenvaina a Ganga y gira sobre sí mismo (árboles, un banco)
- # pato: delante está el pato, despierto, mirándolo por debajo del ala del sombrero
- # orilla: SKI sale por su pie (la manera número catorce); los patitos siguen a Brusca · nenufar: se le cae el nenúfar (desde aquí, sin él)
- # plaza: la Plaza Mayor: un cazo de cobre barre su puerta, una tetera pasa con prisa, el puesto de flores · saludan: todos saludan
- # torrija: Doña Paz le pone una torrija en la mano · mira: SKI mira la torrija, a Paz y alrededor
- # come: se la come (le gusta) · clavel: Brusca se come un clavel del puesto
- ('SKEST', 0.0, [P(3.0, 'estanque'), P(.7, 'chof1'), P(.7, 'chof2'), P(1.0, 'chof3'), P(1.4, 'flota'), P(1.4, 'sale'),
-   S('¿Peligro?', k='peligro'),
-   G('Máximo.', k='maximo'), P(2.0, 'gira'),
-   PT('¿Pío?', k='pio'),
-   S('¿Dónde?', k='donde'),
-   G('Delante.', k='delante'), P(1.6, 'pato'),
-   S('Es un pato.', k='esunpato'),
-   G('Peligro. Máximo.', k='maximo2'),
+ # ============================== 1 · NO HAY NADIE (las ruinas de la torre) ==============================
+ # avion: un avión de papel cruza el vestíbulo sin techo y se posa · plof1/2/3: caen SKI (de espaldas), la cabra y el cofre · gotas: unas gotas negras en el papel
+ # sale: sale del montón · torno: el torno no le deja pasar · empuja: empuja más · rodea: Brusca lo rodea (no hay pared) · cajon: el archivador, las margaritas y el papel
+ # contrato: inserto del contrato con la foto · desenvaina: gira sobre sí mismo · mariposa · foto: inserto, la foto · cartel: se van por la carretera, ALMAGRE
+ # vacio: el vestíbulo solo · junta: las gotas se juntan · mano: se levanta una mano de papel · entero: un SKI entero, con agujeros · paso: da un paso y cojea
+ ('SKRUI', 0.0, [P(4.0, 'avion'), P(.8, 'plof1'), P(.6, 'plof2'), P(1.3, 'plof3'), P(2.0, 'gotas'), P(1.3, 'sale'),
+   S('¿Hola?', k='hola'), P(1.5, 'eco'),
+   S('¿A quién le cobro?', k='cobro'),
+   G('No hay nadie.', k='nadie'),
+   S('Siempre hay alguien.', 'normal', SAR, k='alguien'), P(1.3, 'torno'), P(1.5, 'empuja'), P(1.8, 'rodea'), P(1.3, 'archivo'),
+   PL('Por triplicado...', 'lento', k='derretido', hold=.7), P(1.5, 'cajon'), P(3.2, 'contrato'),
+   PL('Un contrato. Firmado. Sellado. Sin cancelar.', k='firmado'),
+   S('¿Qué es un ánade?', k='anade'),
+   PL('Un pato.', k='unpato'),
+   S('Por fin uno fácil.', 'normal', RIS, k='facil'),
+   G('Peligro.', k='peligro'), P(1.7, 'desenvaina'), P(1.3, 'mariposa'),
+   S('¿Dónde?', 'normal', ALR, k='donde'),
+   G('En la foto.', k='enlafoto'), P(1.4, 'foto'),
+   S('...Es un pato.', 'normal', SAR, k='esunpato'),
+   G('Máximo.', k='maximo', hold=.8),
+   S('Tú lo que tienes es miedo a los patos.', 'normal', SAR, k='miedo'),
+   G('...Respeto.', k='respeto', hold=.8), P(2.6, 'cartel'), P(2.0, 'vacio'), P(2.2, 'junta'), P(2.2, 'mano'), P(2.4, 'entero'), P(2.4, 'paso')]),
+ # ============================== 2 · PELIGRO MÁXIMO (el estanque y la plaza) ==============================
+ # pato1, pato2, pato3: compara la foto con cada pato · atras: da un paso atrás y no hay suelo · chof1/2/3 · sale: con el nenúfar · pato: a un palmo, el del sombrero
+ ('SKEST', 0.0, [P(3.0, 'estanque'), P(.8, 'pato1'),
+   S('¿Este?', k='este1'),
+   G('Nulo.', k='nulo1', hold=.35, gap=.2), P(.6, 'pato2'),
+   S('¿Este?', k='este2'),
+   G('Nulo.', k='nulo2', hold=.35, gap=.2), P(.7, 'pato3'),
+   S('¿Y este?', k='este3'),
+   G('...Bajo.', k='bajo', hold=.6), P(1.3, 'atras'), P(.8, 'chof1'), P(.7, 'chof2'), P(1.2, 'chof3'), P(1.7, 'flota'), P(1.5, 'sale'), P(1.9, 'pato'),
+   G('Máximo.', k='maximo', hold=.8),
    S('Lleva sombrero.', k='sombrero'),
    G('Por eso.', k='poreso', hold=.8),
    RA('Lagos.', k='lagos'),
@@ -75,7 +90,7 @@ SCENES = [
    G('Dice que estás en su estanque. Y que conoce catorce maneras de sacarte. Trece duelen.', k='catorce'),
    S('¿Todo eso con un cuac?', 'normal', ALR, k='todoeso'),
    G('Es un idioma eficiente.', k='eficiente', hold=.8), P(1.5, 'orilla'), P(1.0, 'nenufar'),
-   PL('Me ha entrado agua en el debe.', k='debe'), P(2.2, 'plaza'), P(1.4, 'saludan'),
+   PL('Me ha entrado agua en el debe.', k='debe'), P(2.4, 'plaza'), P(1.8, 'saludan'),
    S('¿Son monstruos?', k='monstruos'),
    G('Son vecinos.', k='vecinos'),
    S('¿Y la gente?', k='gente'),
@@ -85,64 +100,16 @@ SCENES = [
    PZ('Nada.', k='nada', hold=.7), P(2.0, 'mira'),
    S('¿Dónde está la trampa?', 'bajito', {}, k='trampa'),
    G('No hay.', k='nohay'),
-   S('No me gusta este sitio.', 'normal', {}, k='nomegusta'), P(1.6, 'come'), P(1.5, 'clavel')]),
- # ============================== 2 · A NOVENTA DÍAS (el anuncio, el siete, la planta cien) ==============================
- # tele: en el escaparate de una tienda, una tele · dingdong: el ding-dong de Sinergia y empieza el anuncio
- # siete: el siete por dentro, con la lluvia en el cristal · rejilla: la calle de Rejilla: gris, recta, con lluvia · cien: la planta cien
- # cartulina: detrás de la mesa de Dirección, una cartulina gris plastificada con un pato impreso · salto: SKI da un salto
- # (cada línea de la Copia: la barra del escáner la recorre de buenasC a buenasCE, etc.)
- # lengua: Pliego saca la lengua, larga, y carraspea · ding1, ding2, ding3: la megafonía se atasca (cada marca, un ding) · vuelve: vuelve
- # vale: sale el vale de comedor · firma: SKI firma · firmacopia: la Copia firma con el boli que lleva pegado con celo a una esquina
- ('SKNOV', 0.3, [P(2.0, 'tele'), P(1.2, 'dingdong'),
-   MG('¿Tiene usted espada? ¿Carece de nómina?', k='anuncio'),
-   MG('Sinergia busca autónomo. Tarea: retirar un ánade.', k='tarea'),
-   MG('Interesados: planta cien. Llueve.', k='llueve', hold=.7),
-   S('Retirar un pato. Por fin un contrato fácil.', 'normal', RIS, k='facil'),
-   G('Peligro. Máximo.', k='maximo3'),
-   S('Tú lo que tienes es miedo a los patos.', 'normal', SAR, k='miedo'),
-   G('...Respeto.', k='respeto', hold=.8), P(2.6, 'siete'), P(2.4, 'rejilla'), P(2.0, 'cien'),
-   MG('Visita: una. Especie: no consta.', k='visita'),
-   S('Humano.', k='humano'),
-   MG('Humano: no consta. Cabra: consta. Baúl: consta.', k='baul'),
-   PL('Notario.', k='notario'),
-   MG('...Notario. Consta. Por triplicado.', k='triplicado'),
-   PL('Por triplicado...', 'lento', k='derretido', hold=.7), P(1.4, 'cartulina'), P(.5, 'salto'),
-   S('¡El pato!', 'grito', ALR, k='elpato'),
-   G('Sin peligro.', k='sinpeligro'),
-   S('¡Es el mismo!', 'grito', ALR, k='elmismo'),
-   G('Es una copia.', k='esunacopia', hold=.8),
-   S('Buenas.', k='buenas'),
-   CP('...Buenas.', k='buenasC'),
-   S('Vengo por el anuncio.', k='vengo'),
-   CP('...Vengo por el anuncio.', k='vengoC'),
-   S('¿Se está riendo de mí?', 'normal', SAR, k='riendo'),
-   CP('...¿Se está riendo de mí?', k='riendoC'),
-   PL('No le digas el precio, que te lo devuelve.', k='precio'),
-   MG('Plazo: hoy. Honorarios: a noventa días.', k='noventa'),
-   S('¿Noventa días? Yo me voy de un mundo cuando cobro.', 'normal', ALR, k='cobro'),
-   MG('Entonces se irá dentro de noventa días.', k='seira'),
-   PL('...Qué bien redactado está.', k='redactado'),
-   S('¿Tú de parte de quién estás?', 'normal', SAR, k='departe'),
-   PL('Del contrato. Siempre.', k='siempre'), P(1.4, 'lengua'),
-   PL('Pago al contado o no hay firma. Lo traigo por cuadruplicado.', k='cuadruplicado'),
-   MG('Cuadruplicado... Cuadrup...', k='cuadrup', hold=.1, gap=.1), P(.7, 'ding1'), P(.7, 'ding2'), P(1.1, 'ding3'), P(.8, 'vuelve'),
-   MG('...Al contado. Un vale de comedor.', k='alcontado'), P(1.2, 'vale'),
-   S('Hecho.', k='hecho'), P(1.3, 'firma'), P(2.0, 'firmacopia')]),
- # ============================== 3 · TRES MANERAS (el bar, la plaza, el banco) ==============================
- # musica: la música de espías, con el tema de SKI por debajo, tropezando
- # UNA · bar: el Bar Tequila; el reloj marca las diez; Ramiro en la barra, de espaldas · puerta: SKI abre la puerta de una patada
- #   nogira: Ramiro no se gira · carga: SKI carga · vaso: Ramiro desliza su vaso por la barra · coge: SKI lo coge al vuelo, por reflejo, y se queda
- #   mirándolo · toc: un ala: toc (EL GOLPE) · suelo: SKI en el suelo, con el vaso en alto y sin derramar una gota · platillo1: el golpe de platillo
- # DOS · acecha: la plaza; SKI sale de detrás de la fuente · tajo: descarga a Ganga con las dos manos · rodea: la hoja, que es curva, rodea a
- #   Ramiro sin tocarlo; Ramiro mira la espada · patada: la patada voladora (EL IMPACTO) · vuela: SKI por el aire · chof: cae dentro de la fuente
- #   (desde aquí, mojado otra vez) · platillo2
- # TRES · banco: SKI, chorreando, se sienta en el banco al lado de Ramiro · senala: Ramiro señala el vale con el pico
- #   vuelta: Pliego le da la vuelta al vale (el reverso, en inserto) · cae: SKI cae en la cuenta · levanta: SKI se levanta
- #   cala: Ramiro se cala el sombrero y va detrás · platillo3
- ('SKTRE', 0.2, [P(1.6, 'musica'), P(2.2, 'bar'), P(.8, 'puerta'),
+   S('No me gusta este sitio.', 'normal', {}, k='nomegusta'), P(1.6, 'come'), P(1.8, 'clavel')]),
+ # ============================== 3 · TRES MANERAS ==============================
+ # UNA (el bar): U1 carga · U2 coge · U3 tajo · U4 sube, ojo · U5 toc · U6 cae, taburete, resbala · U7 vuelve
+ # DOS (la fuente): D1 tajo/rodea · D2 estocada · D3 barre · D4 alto · D5 pisa · D6 suelta/equilibrio · D7 logra · D8 patada/vuela/chof
+ # TRES (el banco): baja, anda, espera, detras
+ ('SKTRE', 0.2, [P(1.4, 'musica'), P(2.0, 'bar'), P(.9, 'puerta'),
    S('Ramiro Lagos. Vengo a retirarte.', k='retirarte'), P(1.2, 'nogira'),
-   TQ('Entró a las diez. En mi bar siempre son las diez.', k='lasdiez'),
-   TQ('Traía una espada torcida y una cabra. He visto cosas peores. Pocas.', k='pocas', hold=.8), P(1.0, 'carga'), P(.9, 'vaso'), P(1.2, 'coge'), P(.5, 'toc'), P(1.8, 'suelo'),
+   TQ('En mi bar siempre eran las diez. Ahora el tiempo pasa. Y pasan cosas.', k='lasdiez'),
+   TQ('Traía una espada torcida y una cabra. He visto cosas peores. Pocas.', k='pocas', hold=.8),
+   P(1.1, 'carga'), P(.7, 'vaso'), P(1.1, 'coge'), P(.45, 'tajoU'), P(1.3, 'clava'), P(1.5, 'sube'), P(1.7, 'ojo'), P(.8, 'toc'), P(.7, 'caeU'), P(.6, 'taburete'), P(1.3, 'resbala'), P(1.8, 'vuelveU'),
    TQ('Un vaso. Con gas. Invita la casa.', k='invita'),
    G('Una. Se anota.', k='una', hold=.8), P(1.0, 'platillo1'), P(1.8, 'acecha'), P(.9, 'tajo'), P(1.6, 'rodea'),
    RA('Está torcida.', k='torcida'),
@@ -150,7 +117,7 @@ SCENES = [
    RA('...Cuac.', k='cuac2', mood='lento', hold=.7),
    G('Dice que lo siente.', k='losiente'),
    S('¿Por lo que me va a hacer?', 'normal', ALR, k='hacer'),
-   G('Por la espada.', k='porlaespada', hold=.7), P(.6, 'patada'), P(1.0, 'vuela'), P(1.6, 'chof'),
+   G('Por la espada.', k='porlaespada', hold=.7), P(1.0, 'estocada'), P(1.1, 'barre'), P(1.5, 'alto'), P(.9, 'pisa'), P(2.2, 'tira'), P(.6, 'sueltaD'), P(2.2, 'equilibrio'), P(1.9, 'logra'), P(.6, 'patada'), P(1.0, 'vuela'), P(1.8, 'chof'),
    G('Dos.', k='dos', hold=.8), P(1.0, 'platillo2'), P(2.0, 'banco'),
    S('Mira. A mí me pagan por retirarte. ¿Y si te retiras tú?', k='retiras'),
    S('Una pensión. Un estanque. Patitos.', k='pension'),
@@ -158,114 +125,105 @@ SCENES = [
    S('Pues ya está. Retirado.', 'normal', RIS, k='yaesta'),
    RA('Y un caso.', k='caso'),
    S('¿Cuál?', k='cual'),
-   RA('Tú.', k='tu', hold=.8), P(1.2, 'senala'),
-   RA('Sinergia no paga al contado. Nunca.', k='nunca'),
-   S('Pues a mí me han dado un vale.', k='unvale'),
-   RA('Léelo.', k='leelo'), P(1.4, 'vuelta'),
-   PL('Vale por un menú. Canjeable en la planta cien. Presentar original.', k='original', hold=.7),
-   S('¿Qué original?', k='queoriginal'),
-   RA('Tú.', k='tu2', hold=.8), P(1.2, 'cae'),
-   S('...Es una trampa.', 'bajito', {}, k='trampa'),
-   G('Sí.', k='si'),
-   S('¿Y por qué no has dicho peligro?', 'normal', ALR, k='porque'),
-   G('Lo he dicho tres veces. Era el pato.', k='tresveces', hold=.8), P(1.2, 'levanta'),
-   S('Si no lo canjeo, no cobro. Y si no cobro, no salto.', k='nosalto'),
-   RA('Llueve.', k='llueve'),
-   S('Ya.', k='ya'), P(1.6, 'cala'),
+   RA('Tú.', k='tu', hold=.9), P(1.0, 'calla1'),
+   RA('¿Quién te paga?', k='quien'), P(1.2, 'ensena'),
+   S('El del papel.', k='delpapel'),
+   RA('Ya no está.', k='yano'),
+   S('¿Quién?', k='quien2'),
+   RA('Nadie.', k='nadie', hold=.9), P(2.0, 'mirapapel'),
+   S('Si no hay cliente, no cobro. Y si no cobro, no salto.', k='nosalto'),
+   RA('Te quedas.', k='tequedas', hold=.8), P(.7, 'calla2'),
+   S('...¿Dónde?', 'bajito', {}, k='dondeB', hold=.7), P(1.2, 'baja'), P(1.9, 'anda'), P(1.8, 'espera'), P(1.8, 'detras'),
    G('Tres.', k='tres'),
    S('¡En esta no me ha pegado!', 'grito', ALR, k='nopegado'),
-   G('Te ha convencido. Cuenta.', k='cuenta', hold=.8), P(1.0, 'platillo3')]),
- # ============================== 4 · PRESENTAR ORIGINAL (el tejado) ==============================
- # tejado: el tejado de la torre, bajo la marquesina del Gran Escáner; llueve fuera · pone: SKI pone el vale en el cristal
- # barra: la barra de luz no pasa por el vale: pasa por SKI · chuc: chuc-chuc: de la bandeja sale un folio · copia1: del folio se levanta un SKI gris
- #   (le falta un hombro, y el otro, y una mano, y un pie, y tiene un agujero en el pecho) · coja: da un salto a la pata coja y se cae
- # copia2, copia3: sale otro, y otro (cada marca: su folio sale de la bandeja)
- # silencio: la lluvia; SKI se mira la mano negra · nocontesta: Grímr no contesta
- # giran: doce SKI grises giran la cabeza a la vez · vienen: vienen a la pata coja, con las manos por delante · agarra: uno le agarra el brazo bueno
- # ascensor: se abre el ascensor · espaldas: espalda con espalda · ala: Ramiro, un ala (EL GOLPE) · patadaR: una patada (EL GOLPE) · chof1: esa copia
- #   sale de la marquesina a la lluvia y se deshace · escudo: SKI empuja a una con el escudo · tropieza: tropieza con otra y se lleva a tres por
- #   delante · chof2, chof3, chof4: las tres, a la lluvia
- # bandeja: la bandeja saca folios cada vez más deprisa · mano: SKI levanta la mano negra y pone la planta entera sobre el cristal del escáner
- # barra2: la barra de luz pasa: la máquina intenta copiar el éter · negro1, negro2, negro3: sale un folio negro, y otro, y otro (cada marca, uno)
- # escupe: la bandeja escupe negro sin parar; en la consola parpadea una luz roja · para: se para
- # blanco: los SKI grises que quedaban se quedan en blanco · doblan: se doblan, folio a folio · hojas: vuelan hojas negras por todo el tejado
- ('SKORI', 0.2, [P(2.6, 'tejado'), P(1.4, 'pone'),
-   MG('Original: presentado. Copiando.', k='copiando'), P(1.5, 'barra'), P(1.0, 'chuc'), P(2.2, 'copia1'), P(1.5, 'coja'), P(.9, 'copia2'), P(.9, 'copia3'),
-   MG('Copia: defectuosa. Faltan: pecho. Un brazo. Dos hombros. Una mano. Un pie.', k='faltan'),
-   MG('El original no está completo.', k='completo'),
-   S('¡El original está perfectamente!', 'grito', ALR, k='perfectamente'),
-   MG('El once por ciento del original: no consta.', k='once', hold=.9), P(2.8, 'silencio'),
-   G('El éter no se copia.', k='nosecopia'),
-   S('...Menos mal. Algo tenía que ser solo mío.', 'bajito', {}, k='solomio', hold=.8), P(1.8, 'nocontesta'),
-   MG('Solución: completar las copias. Con el original.', k='solucion'), P(1.6, 'giran'), P(2.2, 'vienen'), P(.8, 'agarra'),
-   S('¡Eh! ¡Que ese es de los míos!', 'grito', ALR, k='delosmios'), P(1.2, 'ascensor'),
-   RA('Lagos.', k='lagos2'), P(1.0, 'espaldas'), P(.7, 'ala'), P(.7, 'patadaR'), P(.9, 'chof1'), P(.9, 'escudo'), P(.8, 'tropieza'), P(.5, 'chof2'), P(.4, 'chof3'), P(.9, 'chof4'),
+   G('Te ha convencido. Cuenta.', k='cuenta', hold=.8), P(1.2, 'platillo3')]),
+ # ============================== 4 · LA SILLA LIBRE ==============================
+ ('SKSIL', 0.3, [P(3.4, 'tarde'), P(1.4, 'placa'),
+   PZ('Siéntate, mijo.', k='sientate'),
+   S('¿Cuánto es?', k='cuanto'),
+   PZ('Nada.', k='nada', hold=.6), P(1.6, 'prueba'), P(2.0, 'sienta'), P(3.0, 'patitos'), P(2.4, 'farolas'),
+   L('rosa', '¿Le has pegado?', 'normal', None, k='pegado', hold=.4),
+   RA('Dos veces.', k='dosveces'),
+   L('rosa', 'Y lo traes a cenar.', 'normal', None, k='cenar', hold=.4),
+   RA('...Cuac.', k='cuac', mood='lento', hold=.7), P(2.6, 'calla'),
+   S('Sigo sin ver la trampa.', 'bajito', {}, k='trampa', hold=.7),
+   G('No me gusta este sitio.', k='nomegusta', hold=.7),
+   S('¿Por?', 'bajito', {}, k='por'),
+   G('Aquí no te rompes.', k='norompes', hold=1.0), P(3.0, 'silencio'), P(1.6, 'servilleta'), P(2.0, 'carteles'),
+   S('¿Peligro?', 'bajito', {}, k='peligro'),
+   G('Máximo.', k='maximo'),
+   S('¿El pato?', 'bajito', {}, k='elpato'),
+   G('...No.', k='no', hold=.8), P(3.8, 'silueta')]),
+ # ============================== 5 · LA PELEA ============================== (cada marca es el instante de un golpe o de un cambio de plano: ver src/57_pelea.js)
+ ('SKPEL', 0.0, [P(1.8, 'frente'),
+   S('Oye. Ese soy yo.', 'normal', SAR, k='soyyo'),
+   G('Sin ti.', k='sinti', hold=.8), P(1.5, 'p1'), P(.8, 'corre'), P(1.3, 'p2'), P(.9, 'canto'), P(1.4, 'p3'), P(1.9, 'p3b'), P(2.0, 'p4'), P(.8, 'resbala'), P(.7, 'p5'), P(1.8, 'suelo'),
+   S('Pelea como yo.', 'normal', DOL, k='comoyo'),
+   G('Mejor.', k='mejor', hold=.7), P(2.6, 'p6'), P(.5, 'arma'), P(.8, 'cabezazo'), P(1.7, 'poncho'), P(1.0, 'giraP'), P(.7, 'vuelaP'), P(1.5, 'rasga'), P(1.7, 'tresP'),
+   # B · Ramiro (entra con un plano para él; luego habla)
+   P(1.5, 'entraR'),
+   RA('Lagos.', k='lagos'),
+   S('Ya sé cómo te llamas.', 'normal', SAR, k='yase'), P(.8, 'p8'), P(1.6, 'agujero'), P(.5, 'p9'), P(1.3, 'doblez'), P(.7, 'p10'), P(1.5, 'vuelve'), P(1.2, 'p11'), P(1.1, 'barco'), P(2.7, 'deshace'), P(1.6, 'p12'),
+   # C · los vecinos
+   P(1.3, 'p13'), P(1.3, 'p14'), P(1.6, 'p15'), P(.8, 'p16'), P(1.6, 'bolos'), P(1.0, 'calma'),
+   # D · casi pierden
+   P(2.0, 'papeles'), P(3.1, 'gigante'), P(.9, 'p17'), P(1.8, 'claveles'), P(2.2, 'ramtres'), P(1.2, 'sombra'), P(.6, 'tiraS'), P(1.2, 'empujon'),
+   S('Retirado.', 'bajito', DOL, k='retirado', hold=.7), P(.7, 'coge'), P(1.8, 'alza'), P(1.5, 'p18'), P(.7, 'manotazo'), P(1.8, 'entierra'), P(2.4, 'mano'), P(1.0, 'sombrero'),
+   S('¡Lagos!', 'grito', ALR, k='lagosS', hold=.3, gap=.1), P(.8, 'lanza'), P(.9, 'cogeS'), P(.9, 'estalla'), P(1.6, 'p21'), P(1.0, 'corta'), P(2.0, 'toldo'),
+   # E · a dúo
+   P(1.8, 'rodean'),
    RA('¿Sabes pelear?', k='pelear'),
    S('Cobro por ello.', k='cobroporello'),
-   RA('No he preguntado eso.', k='eso', hold=.7), P(1.4, 'bandeja'),
-   MG('Copias: treinta. Copias: cuarenta.', k='cuarenta'),
-   RA('Hay que pararla.', k='pararla'),
-   S('¿Cómo?', k='como'),
-   RA('Con un espejo.', k='espejo'),
-   S('No tengo espejo. Tengo esto.', k='esto'), P(1.4, 'mano'), P(1.6, 'barra2'), P(.8, 'negro1'), P(.7, 'negro2'), P(.6, 'negro3'), P(2.0, 'escupe'),
-   MG('Tóner: bajo. Tóner: muy bajo.', k='tonerbajo'), P(1.2, 'para'),
-   MG('Tóner: ninguno.', k='ninguno', hold=.8), P(1.4, 'blanco'), P(2.2, 'doblan'), P(2.0, 'hojas')]),
- # ============================== 5 · RETIRAR UN ÁNADE ==============================
- # cruje: el Gran Escáner, vacío, cruje · suelta: la tapa, del tamaño de una puerta, se suelta de la bisagra (Ramiro remata debajo a la última copia)
- # tira: SKI se tira · placaje: se lo lleva por delante (EL CHOQUE; desde aquí los dos están bajo la lluvia) · tapa: la tapa cae donde estaba el
- #   pato (EL GOLPE) · lluvia: los dos, en el suelo, bajo la lluvia · mira: Ramiro lo mira · lee: Pliego se acerca, abre la tapa y lee
- # ding1, ding2, ding3: la megafonía se atasca otra vez · copia: la Copia, que ha subido detrás, mira a Pliego · escanea: le pasa la barra del
- #   escáner por la cartulina · sello: sella el vale (EL GOLPE DEL SELLO) · brillo: el suelo del tejado empieza a brillar debajo de SKI
- # come: Brusca se come el vale · sacude: Ramiro se pone de pie y se sacude la gabardina · caen: caen · tunel: ya en el túnel entre mundos
- ('SKRET', 0.2, [P(1.6, 'cruje'), P(1.2, 'suelta'), P(.6, 'tira'), P(.5, 'placaje'), P(1.6, 'tapa'), P(1.6, 'lluvia'),
-   S('Retirado.', k='retirado', hold=.8), P(1.4, 'mira'), P(1.4, 'lee'),
-   PL('Retirar un ánade. Retirar: apartar a alguien de un sitio.', k='retirar'),
-   PL('Un metro y veinte. Cumplido.', k='cumplido', hold=.6),
-   MG('El contrato decía: definitivamente.', k='definitivamente'),
-   PL('No lo decía. Lo he leído por cuadruplicado.', k='leido'),
-   MG('Cuadrup...', k='cuadrup', hold=.1, gap=.1), P(.7, 'ding1'), P(.7, 'ding2'), P(1.1, 'ding3'), P(1.6, 'copia'), P(1.5, 'escanea'),
-   CP('...Cumplido.', k='cumplidoC', hold=.7), P(1.2, 'sello'),
-   MG('...Abonar. Un menú.', k='abonar'), P(1.2, 'brillo'),
-   S('¡¿Por un menú?! ¡Si no me lo he comido!', 'grito', ALR, k='menu'), P(1.5, 'come'),
-   G('Deuda pagada.', k='pagada', hold=.8), P(1.6, 'sacude'),
-   RA('Mercenario.', k='mercenario'),
-   S('Pato.', k='pato'),
-   RA('La espada. No la enderece.', k='enderece'),
-   S('...¿Por?', k='por'),
-   RA('...Cuac.', k='cuac3', mood='lento', hold=.7), P(1.0, 'caen'),
+   RA('No he preguntado eso.', k='eso', hold=.7), P(.8, 'molinoA'), P(2.8, 'molino'), P(1.6, 'mareo'), P(1.6, 'clava'), P(1.0, 'carrera'), P(.8, 'dispara'), P(1.1, 'cabeza'), P(1.6, 'tambalea'),
+   P(1.5, 'patitos'), P(2.0, 'canos'), P(1.2, 'mirapie'),
+   S('Cojea del mío.', 'bajito', {}, k='delmio', hold=.7), P(1.0, 'lanzaG'), P(.8, 'falla'), P(.8, 'patadaG'), P(1.7, 'vueltaG'), P(.8, 'siega'), P(1.3, 'atrapa'), P(1.8, 'mirada'), P(1.4, 'cae'), P(3.0, 'chooof')]),
+ # ============================== 6 · LO QUE FALTA (sin música; planos cortos; silencios) ==============================
+ ('SKFAL', 0.0, [P(4.0, 'llueve'), P(3.0, 'mano'), P(3.4, 'sale'), P(2.6, 'viene'), P(2.4, 'levanta'), P(2.4, 'suelta'), P(2.4, 'cara'), P(2.6, 'brazo'), P(2.8, 'pone'), P(3.2, 'encaja'), P(3.0, 'ramiro'), P(2.0, 'baja'),
+   S('¿Qué quiere?', 'bajito', {}, k='quequiere', hold=.6),
+   G('Lo que le falta.', k='lefalta', hold=1.0), P(1.4, 'calla'),
+   S('...Ya.', 'bajito', TRI, k='ya', hold=1.0), P(1.4, 'retira'),
+   S('Se puede andar así. Mira. Yo ando.', 'bajito', {}, k='andar', hold=.7), P(2.4, 'pasos'), P(2.8, 'detras'), P(1.4, 'para'),
+   S('Grímr. ¿A mí cuánto me falta?', 'bajito', {}, k='cuanto', hold=.9), P(4.2, 'nocontesta'), P(1.2, 'paz'),
+   PZ('Está en los huesos, mijo.', k='huesos', hold=.6), P(1.6, 'torrija'), P(1.4, 'come'), P(1.4, 'cae'), P(2.0, 'brusca')]),
+ # ============================== 7 · VALE POR UNA SILLA ==============================
+ ('SKVAL', 0.0, [P(1.6, 'corro'),
+   PL('Retirar: apartar a alguien de un sitio. Con el puño encima. Un metro y veinte. Cumplido.', k='retirar', hold=.6),
+   S('¿Y quién me paga?', k='quien'),
+   PL('...Nadie.', k='nadie', hold=.8), P(2.6, 'cara'),
+   S('Pues me quedo.', 'normal', {}, k='mequedo', hold=.9), P(2.4, 'silla'), P(2.2, 'va'), P(2.0, 've1'), P(1.8, 've2'), P(2.0, 've3'), P(2.4, 'respaldo'),
+   S('¿Peligro?', 'bajito', {}, k='peligro', hold=.6),
+   G('Máximo.', k='maximo', hold=.8),
+   S('¿El pato?', 'bajito', {}, k='elpato', hold=.6), P(2.0, 'antes'),
+   G('Tú.', k='tu', hold=1.6), P(5.0, 'despues'), P(2.4, 'suelta'), P(1.6, 'ramiro'),
+   PL('Facturas. Nóminas. Actas. Es todo el papel de la empresa. En pie.', k='facturas', hold=.5),
+   S('¿Y?', k='y'),
+   PL('Que es el cliente.', k='cliente', hold=.9), P(2.0, 'semira'), P(1.4, 'ras'), P(2.0, 'da'), P(2.0, 'boli'), P(3.6, 'vale'),
+   S('¿Dónde está la trampa?', 'bajito', {}, k='trampa'), P(1.6, 'vuelta1'), P(1.4, 'vuelta2'),
+   PL('...No hay.', 'bajito', k='nohay', hold=1.0), P(3.4, 'deja'), P(1.4, 'brillo'),
+   G('Deuda pagada.', k='pagada', hold=.8),
+   S('...¿Ya?', 'bajito', {}, k='yaS', hold=.8), P(1.6, 'despide'),
+   RA('Mercenario.', k='mercenario', hold=.6),
+   S('Pato.', k='pato', hold=.6), P(1.0, 'pausa'),
+   RA('La espada. No la enderece.', k='enderece', hold=.6),
+   S('¿Por?', k='por'),
+   RA('...Cuac.', k='cuac', mood='lento', hold=.9), P(1.8, 'caen')]),
+ # ============================== 8 · LAS DIEZ Y PICO ==============================
+ ('SKDIE', 0.0, [P(1.2, 'tunel1'),
    S('¿Qué ha dicho?', 'grito', ALR, k='quehadicho'),
    G('Que vuelvas cuando sepas pelear.', k='vuelvas'),
    S('¿Ha dicho eso?', k='hadichoeso'),
-   G('No. Ha dicho cuac.', k='hadichocuac', hold=.9), P(1.4, 'tunel')]),
- # ============================== 6 · LAS DIEZ (el bar, la planta cien, la caída) ==============================
- # bar: el Bar Tequila, las diez; Ramiro en la barra; en el taburete de al lado, vacío, queda un charco
- # desliza: Tequila desliza el vaso · para: Ramiro lo para · mira: lo mira un momento · sonrie: y casi sonríe
- # cien: Rejilla, la planta cien: en una mesa de becario, con corbata, un SKI gris, el único que no salió de la marquesina
- # ficha: ficha (el reloj de fichar) · cafe: va a la máquina de café a la pata coja
- # caida: la caída, entre dos mundos · funde: funde a la tarjeta
- ('SKDIE', 0.3, [P(2.4, 'bar'),
+   G('No. Ha dicho cuac.', k='hadichocuac', hold=.9), P(2.4, 'bar'),
    TQ('Se fue como vino. Cayéndose.', k='sefue'),
-   TQ('Dejó un charco, un clavel mordido y una torrija sin pagar, que nadie le iba a cobrar.', k='charco'),
-   TQ('El pato no dijo nada. Pidió lo de siempre.', k='losiempre', hold=.8),
-   RA('Un vaso. Con gas.', k='congas'), P(1.2, 'desliza'), P(.8, 'para'), P(1.8, 'mira'),
-   RA('...Curva.', k='curva', mood='lento', hold=.9), P(2.2, 'sonrie'), P(2.4, 'cien'), P(1.0, 'ficha'), P(2.2, 'cafe'),
-   MG('Plantilla: uno. Rendimiento: bajo. Quejas: ninguna.', k='plantilla'),
-   MG('...Empleado del mes.', k='empleado', hold=.9), P(1.6, 'caida'),
+   TQ('Dejó un charco, un clavel mordido y una silla ocupada.', k='charco', hold=.8),
+   RA('Un vaso. Con gas.', k='congas'), P(1.4, 'desliza'), P(.8, 'para'), P(1.8, 'mira'),
+   RA('...Curva.', k='curva', mood='lento', hold=.9), P(2.2, 'sonrie'), P(1.8, 'aguja'), P(2.7, 'noche'), P(2.0, 'vaasentarse'),
+   PZ('Esa no, mijo. Esa está cogida.', k='cogida', hold=.7), P(2.4, 'otra'), P(3.9, 'lado'), P(1.6, 'tunel2'),
    S('Tres palizas. Apúntalas.', 'normal', {}, k='palizas'),
-   G('El orgullo no es una pieza.', k='orgullo', hold=1.0), P(1.6, 'funde')]),
+   G('El orgullo no es una pieza.', k='orgullo', hold=.9), P(.8, 'pausaF'),
+   S('¿Y la silla?', 'bajito', {}, k='ylasilla', hold=.7), P(1.4, 'pausaG'),
+   G('...Tampoco.', k='tampoco', hold=1.2), P(2.2, 'funde')]),
  # ============================== TARJETA FINAL ==============================
- # piedra: la piedra tallada · sello: cae encima, torcido, el sello de tinta COMPULSADO (EL GOLPE) · creditos
- ('SKFIN', 0.4, [P(.8, 'piedra'), P(.9, 'sello'), G('Éter: no consta.', k='noconsta', hold=.8), G('No se anota.', k='noseanota', hold=1.2), P(3.0, 'creditos'), P(5.0)]),
-]
-# Lo que se ha quitado o cambiado respecto a GUION.md (borrador 1) al pasarlo a tiempos. Se imprime al final.
-RECORTES = [
- 'SKNOV: «Tarea: retirar un ánade. Plazo: hoy. Honorarios: a noventa días.» se queda en «Plazo: hoy. Honorarios: a noventa días.» (la tarea ya la ha dicho el anuncio; ahorra 2,4 s). Es la única frase recortada: lo demás se ha ganado en pausas y en esperas entre líneas (más cortas que en el capítulo 5: S .3/.35, G .5/.4, PL .35/.35).',
- 'Las comillas de lo que Pliego lee en voz alta (el reverso del vale; «Retirar un ánade») se han quitado: la fuente pixel no las tiene.',
- 'SKEST: «(bajito)» de «¿Dónde está la trampa?» va como ánimo `bajito`. SKNOV: «(derretido)» de «Por triplicado...» va como ánimo `lento`.',
- 'SKTRE: «Mira. A mí me pagan por retirarte. ¿Y si te retiras tú? Una pensión. Un estanque. Patitos.» va en dos bocadillos (cabe mejor).',
- 'SKRET: lo que lee Pliego va en dos bocadillos («...de un sitio.» / «Un metro y veinte. Cumplido.»).',
- 'SKDIE: la narración de Tequila «Se fue como vino. Cayéndose. Dejó un charco...» va en dos bocadillos.',
- 'SKRET: «(cayendo)» de «¿Qué ha dicho?» va como ánimo `grito`.',
+ ('SKFIN', 0.4, [P(.6, 'piedra'), P(.9, 'sello'), G('Éter: no consta.', k='noconsta', hold=.8), G('No se anota.', k='noseanota', hold=1.2), P(3.0, 'creditos'), P(5.0)]),
 ]
 def main():
     t, out, dl, dl2, lab, rows = 0.0, [], [], [], [], []
@@ -313,5 +271,4 @@ def main():
     if '-q' not in os.sys.argv: print('\n'.join(rows))
     m, s = divmod(t, 60); print(f'duración: {int(m)}:{s:05.2f} · {len(dl) + len(dl2)} líneas')
     for name, S_ in out: print(f'  {name:6} {S_["A"]:8.2f} → {S_["END"]:8.2f}  ({(S_["END"] - S_["A"]):6.1f} s)  {int(S_["A"] // 60)}:{S_["A"] % 60:04.1f}')
-    if '-q' not in os.sys.argv: print('recortes y cambios:\n  · ' + '\n  · '.join(RECORTES))
 if __name__ == '__main__': main()

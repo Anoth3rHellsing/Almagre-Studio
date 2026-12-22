@@ -8,9 +8,9 @@
    propia entrada) y los bocadillos.
    ===================================================================== */
 const ESCENAS_SK = [
-  ['SKINT', 'sceneIntroSK', 'Cabecera'], ['SKEST', 'sceneEstanqueSK', 'Peligro máximo'], ['SKNOV', 'sceneNoventaSK', 'A noventa días'], ['SKTRE', 'sceneTresSK', 'Tres maneras'],
-  ['SKORI', 'sceneOriginalSK', 'Presentar original'], ['SKRET', 'sceneRetirarSK', 'Retirar un ánade'], ['SKDIE', 'sceneDiezSK', 'Las diez'], ['SKFIN', 'sceneFinSK', 'No se anota']];
-const Q_SK = { SKINT, SKEST, SKNOV, SKTRE, SKORI, SKRET, SKDIE, SKFIN };
+  ['SKINT', 'sceneIntroSK', 'Cabecera'], ['SKRUI', 'sceneRuinasSK', 'No hay nadie'], ['SKEST', 'sceneEstanqueSK', 'Peligro máximo'], ['SKTRE', 'sceneTresSK', 'Tres maneras'],
+  ['SKSIL', 'sceneSillaSK', 'La silla libre'], ['SKPEL', 'scenePeleaSK', 'La pelea'], ['SKFAL', 'sceneFaltaSK', 'Lo que falta'], ['SKVAL', 'sceneValeSK', 'Vale por una silla'], ['SKDIE', 'sceneDiezSK', 'Las diez y pico'], ['SKFIN', 'sceneFinSK', 'No se anota']];
+const Q_SK = { SKINT, SKRUI, SKEST, SKTRE, SKSIL, SKPEL, SKFAL, SKVAL, SKDIE, SKFIN };
 function sinEscenaSK(nombre, S) { return t => { fill('#000'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(120,130,140)'; ctx.font = `${H / 22}px "Space Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(`[${nombre} · ${S.A.toFixed(1)}–${S.END.toFixed(1)} s · sin escena todavía]`, W / 2, H / 2); ctx.restore(); T0(); }; }
 const SEQ_SK = ESCENAS_SK.map(([q, fn, nombre]) => [Q_SK[q].A, typeof globalThis[fn] === 'function' ? globalThis[fn] : sinEscenaSK(nombre, Q_SK[q])]);

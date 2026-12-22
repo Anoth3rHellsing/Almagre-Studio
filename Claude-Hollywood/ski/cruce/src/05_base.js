@@ -17,9 +17,8 @@ const SKK = {};
    5 y 6: la máscara (sin casco), Ganga y los parches hasta el hombro derecho, que NO cambian en todo el especial (lo que pasa aquí no se anota).
    Lo que sí cambia:
    · mojado (0…1, en pasos de 1/16): 1 desde el primer chof del estanque (SKEST.chof1) hasta que pisa la orilla (SKEST.orilla); se seca en ~40 s.
-       Un poco (.5) bajo la lluvia de Rejilla (SKNOV.rejilla), que se seca en la planta cien. Otra vez 1 al caer en la fuente (SKTRE.chof): en
-       el banco sigue chorreando (≈.8) y llega al tejado húmedo (≈.3: la marquesina lo tapa). Y 1 desde el placaje (SKRET.placaje), que lo
-       saca a la lluvia, hasta el final.
+       Otra vez 1 al caer en la fuente (SKTRE.chof): en el banco sigue chorreando y llega seco a la silla libre (SKSIL). Y un poco desde que el
+       gigante cae en la fuente (SKPEL.chooof), que salpica a toda la plaza.
    · nenufar (true | false): lo lleva en la cabeza desde que sale a la superficie (SKEST.sale) hasta que se le cae (SKEST.nenufar).
    skiSK todavía no dibuja ni `mojado` ni `nenufar` (las ignora): es trabajo del agente del rig. Las marcas se leen dentro de la función
    (07_dialogos.js se carga después de este archivo). */
@@ -27,9 +26,8 @@ const SKI_PARCHES_CR = ['pecho', 'brazo', 'hombro', 'manoD', 'indiceD', 'pieI', 
 function skiMojadoSK(t) {
   const seca = (t0, v0, tau) => v0 * Math.exp(-Math.max(0, t - t0) / tau); let m = 0;
   if (t >= SKEST.chof1) m = t < SKEST.orilla ? 1 : seca(SKEST.orilla, 1, 16);
-  if (t >= SKNOV.rejilla) m = Math.max(m, t < SKNOV.cien ? .5 : seca(SKNOV.cien, .5, 14));
-  if (t >= SKTRE.chof) m = Math.max(m, t < SKTRE.banco ? 1 : seca(SKTRE.banco, 1, 150));
-  if (t >= SKRET.placaje) m = 1;
+  if (t >= SKTRE.chof) m = Math.max(m, t < SKTRE.banco ? 1 : seca(SKTRE.banco, 1, 34));
+  if (t >= SKPEL.chooof + .6) m = Math.max(m, seca(SKPEL.chooof + .6, .75, 40));
   return Math.round(Math.max(0, Math.min(1, m)) * 16) / 16;
 }
 function skiEstadoSK(t, extra) {

@@ -52,38 +52,12 @@ function treOnoSK(s, t, t0, x, h, z, o = {}) { const a = t - t0, dur = o.dur ?? 
    LOS TIEMPOS (de las marcas de SKTRE; los instantes de lo que se ve)
    ===================================================================== */
 function treTSKT() { const S = SKTRE, r = v => Math.round(v * 100) / 100;
-  const T = { A: S.A, p1: S.platillo1, p2: S.platillo2, p3: S.platillo3,
-    /* UNA */ kick: r(S.puerta + .2), carga0: r(S.carga), corre: r(S.carga + .55), vaso: r(S.vaso), coge: r(S.coge), sube: r(S.coge + .45), barra: r(S.coge + .75), toc: S.toc, cae: r(S.toc + .13), suelo: S.suelo,
-      baja: r(S.toc + .5), sienta: r(S.toc + .95), entra: r(S.pocas - .6), anda1: r(S.pocas + .05),
-    /* DOS */ B: r(S.platillo1 + 1), sale: r(S.tajo - .7), tajo: S.tajo, tajoF: r(S.tajo + 1.1), quita: r(S.porlaespada + .05), pone: r(S.porlaespadaE - .25), patada: S.patada, golpe: r(S.patada + .3),
-      vuela: r(S.patada + .43), chof: S.chof, rama: r(S.dos + .7),
-    /* TRES */ C: r(S.platillo2 + 1), sentado: r(S.banco + 1.35), vale: r(S.senala - .25), lengua: S.vuelta, gira: r(S.vuelta + .9), levanta: S.levanta, de_pie: r(S.levanta + .45),
-      bus0: r(S.levanta + 1.6), bus1: r(S.llueve - .2), abre: r(S.llueve + .1), va: r(S.ya + .2), cala: S.cala, salta: r(S.cala + .75), sube1: r(S.cuenta - .6), cierra: r(S.platillo3 - .55), arranca: r(S.platillo3 - .1),
-      patitos0: r(S.yaesta - .2), patitos1: r(S.yaestaE + .3) };
-  return T; }
-
-/* LO QUE ESPERA LA MÚSICA (65_musica.js, mcTiemposCR: nu = número, par = [desde, hasta], li = lista, compases = { t0, t1, compas }) */
-function treTiemposSK() { const S = SKTRE, T = treTSKT();
-  return { SKTRE: {
-    musica: S.musica,
-    bar: { t0: S.bar, t1: T.vaso, compas: 2.44 },              /* el blues del bar, hasta que Ramiro suelta el vaso */
-    puerta: T.kick,                                             /* la patada a la puerta: el golpe y la luz */
-    carga: [T.carga0, T.coge],                                  /* SKI levanta a Ganga y corre */
-    vaso: [T.vaso, T.coge],                                     /* el vaso resbala por la barra … y se para en su mano */
-    toc: T.toc, suelo: T.suelo,
-    vuelta1: { t0: T.suelo + .8, t1: T.p1, compas: 2.6 },
-    platillos: [T.p1, T.p2, T.p3],
-    plaza: { t0: S.acecha, t1: S.patada, compas: 2.2 },
-    tajo: [T.tajo, T.tajoF],                                    /* la hoja que rodea al pato sin tocarlo */
-    patada: T.golpe,                                            /* la patada voladora: el impacto (la imagen se para ahí) */
-    vuela: [T.vuela, T.chof], chof: T.chof,
-    banco: { t0: S.banco, t1: S.cae, compas: 2.5 },
-    sienta: T.sentado,                                          /* el banco mojado: SKI se sienta */
-    vuelta: T.gira,                                             /* Pliego le da la vuelta al vale (el papel) */
-    cae: S.cae, levanta: S.levanta,
-    banco2: { t0: S.levanta + .3, t1: S.tres, compas: 2.6 },
-    llueve: S.llueve, cala: S.cala, tres: S.tres,
-    bus: [T.bus0, T.bus1], abre: T.abre, cierra: T.cierra, arranca: T.arranca } }; }   /* el siete (por si se quiere oír: no lo lee nadie todavía) */
+  return { A: S.A, p1: S.platillo1, p2: S.platillo2, p3: S.platillo3, kick: r(S.puerta + .2), entra: r(S.pocas - .6), anda1: r(S.pocas + .05), B: r(S.platillo1 + 1), vuela: r(S.patada + .32), chof: S.chof, C: r(S.platillo2 + 1), sentado: r(S.banco + 1.35), patitos0: r(S.yaesta - .2), patitos1: r(S.yaestaE + .3) }; }
+/* LO QUE ESPERA LA MÚSICA (65_musica.js) */
+function treTiemposSK() { const S = SKTRE, T = treTSKT(), U_ = treUnaPistas(), D = treDosPistas();
+  return { SKTRE: { musica: S.musica, bar: { t0: S.bar, t1: S.vaso, compas: 2.44 }, puerta: T.kick, carga: [S.carga, S.coge], vaso: [S.vaso, S.coge], clava: S.clava, tac: U_.tac, toc: S.toc, taburete: U_.tb, resbala: [S.resbala, U_.fin], vuelve: S.vuelveU, vuelta1: { t0: S.vuelveU + .5, t1: T.p1, compas: 2.6 }, platillos: [T.p1, T.p2, T.p3],
+    plaza: { t0: S.acecha, t1: S.patada, compas: 2.2 }, tajo: [S.tajo, S.tajo + 1.1], estocada: D.est, barre: D.bar, alto: D.alt, pisa: S.pisa, tira: [S.tira, S.sueltaD], pretil: D.alPretil, equilibrio: [S.equilibrio, S.logra], patada: D.golpe, vuela: [T.vuela, T.chof], chof: T.chof,
+    banco: { t0: S.banco, t1: S.tu, compas: 2.5 }, sienta: T.sentado, banco2: { t0: S.baja, t1: S.tres, compas: 2.6 }, tres: S.tres } }; }
 
 /* =====================================================================
    LOS PLATILLOS: el iris de espía que se cierra sobre SKI y el marcador
@@ -114,63 +88,58 @@ function treMarcadorSK(t, t0, n) { const a = t - t0; if (a < 0 || a > 1.05) retu
    RAMIRO SOBRE LA BARRA: sube (de su taburete a la barra), se desliza hasta GOLPE y vuelve. BRUSCA entra detrás de SKI y se queda junto a la puerta. */
 const TRE_BAR_SK = { RAM: [-20, 62, 640], TEQ: [40, 84, 790], BARRA_Y: 100, VASO_Z: 692, VASO_DE: 14, VASO_A: 180, PUERTA: [500, 392], ESPERA: [372, 520], CARGA0: [380, 505],
   COGE: [200, 612], SUELO: [262, 592], SUBE: [12, 100, 700], GOLPE: [160, 100, 700], BRUSCA: [[0, 560, 330], [1.4, 490, 400]], BRUSCA2: [500, 575] };
-function treBarSK(t) { const S = SKTRE, T = treTSKT(), Q = TRE_BAR_SK, tf = treParadaSK(t, [T.toc]);
+/* la primera paliza (U1–U7), golpe a golpe: pistas de pelPistaCR */
+const TRE_U = {};
+function treUnaPistas() { if (TRE_U.ok) return TRE_U; const S = SKTRE, U_ = TRE_U; U_.ok = 1; const llega = S.coge, tac = [S.sube + .32, S.sube + .62, S.sube + .92], ala = S.toc, tb = S.taburete, fin = S.resbala + 1.05; Object.assign(U_, { tac, ala, tb, fin });
+  U_.ski = [[S.carga, { x: 380, z: 505, y: 0, dir: -1, anim: 'tajoDos', u: 0 }], [S.carga + .5, { u: .38 }], [S.carga + .55, { anim: 'correr', u: null }], [llega - .14, { x: 236, z: 590 }, 'lin'], [llega - .13, { anim: 'cogeVaso' }], [llega + .35, { x: 206, z: 612 }, 'out'], [llega + .45, { anim: 'miraVaso' }], [S.tajoU - .02, { x: 206 }], [S.tajoU, { anim: 'tajoVaso', u: 0 }], [S.clava - .12, { u: .3 }], [S.clava, { x: 164, u: 1 }, 'in'], [S.clava + .1, { anim: 'clavada', u: null }], [S.sube, { anim: 'clavadaMira', x: 164 }], [ala, { x: 164 }], [ala + .01, { anim: 'tiesoVaso', rot: 0 }], [ala + .5, { rot: -.05 }], [S.caeU + .1, { rot: -.1 }], [tb, { rot: -.62, x: 214 }, 'in'], [tb + .01, { anim: 'sueloVaso', rot: 0, y: 48, x: 232 }], [S.resbala, { x: 262, y: 0, salto: 20 }], [fin, { x: 400, z: 585 }, 'out']];
+  U_.ram = [[S.carga, { x: -20, z: 640, y: 62, dir: -1, pose: 'vaso' }], [S.vaso, { pose: 'taburete' }], [S.clava - .1, { pose: 'taburete' }], [S.clava, { pose: 'crouch' }], [S.clava + .5, { pose: 'taburete', eye: 's' }], [S.sube - .12, { pose: 'crouch', dir: 1 }], [S.sube, { pose: 'salto' }], [S.sube + .22, { x: 50, z: 611, y: 88, pose: 'anda', salto: 16 }, 'lin'], [tac[2] + .16, { x: 98, y: 90 }, 'lin'], [tac[2] + .17, { pose: 'pie', eye: 'o' }], [ala - .3, { pose: 'pie' }], [ala - .28, { pose: 'alaArriba' }], [ala, { pose: 'ala', x: 104 }], [ala + .45, { pose: 'pie', x: 98 }], [S.caeU + .05, { x: 98, z: 611, y: 90 }], [S.caeU + .06, { pose: 'salto' }], [S.caeU + .4, { x: 60, z: 700, y: 100, salto: 26, pose: 'pie' }, 'lin'], [S.vuelveU, { x: 60, z: 700, y: 100 }], [S.vuelveU + .02, { pose: 'salto', dir: -1, hat: 0 }], [S.vuelveU + .42, { x: -20, z: 640, y: 62, salto: 34 }, 'lin'], [S.vuelveU + .43, { pose: 'taburete' }], [S.vuelveU + .85, { hat: 1 }]];
+  return U_; }
+function treBarSK(t) { const S = SKTRE, T = treTSKT(), Q = TRE_BAR_SK, P0 = treUnaPistas(), tf = pelParadaCR(t, [[S.clava, .08], [P0.ala, .16], [P0.tb, .06]]);
   if (t < S.bar) { treFachadaSK(t, tf); return; }
-  /* --- SKI --- */
-  let sk;
+  let sk, ram;
   if (tf < S.retirarteE + .2) sk = { x: Q.PUERTA[0], z: Q.PUERTA[1], anim: tf < T.kick + .5 ? 'patadaPuerta' : 'reposo', t0: T.kick - .16, dir: -1 };
-  else if (tf < T.carga0) { const R = treRutaSK(tf, [[T.anda1, ...Q.PUERTA], [T.anda1 + 2.6, ...Q.CARGA0]]); sk = { x: R.x, z: R.z, anim: R.mueve && R.u < 1 ? 'andar' : 'reposo', dir: -1 }; }
-  else if (tf < T.coge) { const R = treRutaSK(tf, [[T.corre, ...Q.CARGA0], [T.coge, ...Q.COGE, 0, 'lin']]); sk = { x: R.x, z: R.z, anim: tf < T.corre ? 'guardia' : 'correr', dir: -1, t0: T.corre }; }
-  else if (tf < T.toc) sk = { x: Q.COGE[0], z: Q.COGE[1], anim: tf < T.coge + .5 ? 'cogeVaso' : 'miraVaso', t0: T.coge - .14, dir: -1 };
-  else if (tf < T.suelo) { const u = treSmSK(tf, T.cae, T.suelo); sk = { x: lerp(Q.COGE[0], Q.SUELO[0], u), z: lerp(Q.COGE[1], Q.SUELO[1], u), anim: 'recibe', t0: T.cae, dir: -1, vaso: false }; }
-  else sk = { x: Q.SUELO[0], z: Q.SUELO[1], anim: 'sueloVaso', t0: T.suelo, dir: -1 };
-  const enPuerta = tf < S.retirarteE + .2;
+  else if (tf < S.carga) { const R = treRutaSK(tf, [[T.anda1, ...Q.PUERTA], [T.anda1 + 2.6, ...Q.CARGA0]]); sk = { x: R.x, z: R.z, anim: R.mueve && R.u < 1 ? 'andar' : 'reposo', dir: -1 }; }
+  else { sk = pelPistaCR(P0.ski, tf); for (const k in sk) if (sk[k] === null) delete sk[k]; }
+  if (tf < S.vaso) ram = { pose: 'vaso', x: Q.RAM[0], z: Q.RAM[2], y: 62, dir: -1, bebe: tf > S.nogira && tf < S.nogira + 1.1 ? Math.sin(treTSK(tf, S.nogira, S.nogira + 1.1) * PI) * .8 : 0 };
+  else ram = pelPistaCR(P0.ram, tf);
   /* --- Brusca: entra detrás, se queda mascando junto a la puerta y mira --- */
   const bR = treRutaSK(tf, Q.BRUSCA.map(([d, x, z]) => [S.retirarteE + d, x, z])), bAnda = tf >= S.retirarteE && tf < S.retirarteE + 1.4, b2 = tf >= T.anda1 + .6 ? treRutaSK(tf, [[T.anda1 + .6, bR.x, bR.z], [T.anda1 + 3, ...Q.BRUSCA2]]) : null;
-  const brusca = tf < S.retirarteE ? null : b2 ? { x: b2.x, z: b2.z, anim: b2.mueve && b2.u < 1 ? 'andar' : (tf >= T.toc ? 'masticaMira' : 'masticar'), dir: -1 } : { x: bR.x, z: bR.z, anim: bAnda ? 'andar' : 'masticar', dir: -1 };
-  /* --- Ramiro: con su vaso; lo suelta sin mirar; sube a la barra, se desliza, el ala, vuelve a su taburete --- */
-  let ram;
-  if (tf < T.vaso) ram = { pose: 'vaso', x: Q.RAM[0], z: Q.RAM[2], o: { flip: true, bebe: tf > S.nogira && tf < S.nogira + 1.1 ? Math.sin(treTSK(tf, S.nogira, S.nogira + 1.1) * PI) * .8 : 0 } };
-  else if (tf < T.sube) ram = { pose: 'taburete', x: Q.RAM[0], z: Q.RAM[2], o: { flip: true } };
-  else if (tf < T.barra) { const u = treSmSK(tf, T.sube, T.barra); ram = { pose: 'salto', x: lerp(Q.RAM[0], Q.SUBE[0], u), z: lerp(Q.RAM[2], Q.SUBE[2], u), o: { y: lerp(62, 100, u) + Math.sin(u * PI) * 26, flip: false } }; }
-  else if (tf < T.toc - .14) { const u = treSmSK(tf, T.barra, T.toc - .14); ram = { pose: 'guardia', x: lerp(Q.SUBE[0], Q.GOLPE[0], u), z: Q.SUBE[2], o: { y: 100, flip: false } }; }
-  else if (tf < T.baja) ram = { pose: tf < T.toc + .25 ? 'ala' : 'pie', x: Q.GOLPE[0], z: Q.GOLPE[2], o: { y: 100, flip: false } };
-  else if (tf < T.sienta) { const u = treSmSK(tf, T.baja, T.sienta); ram = { pose: 'salto', x: lerp(Q.GOLPE[0], Q.RAM[0], u), z: lerp(Q.GOLPE[2], Q.RAM[2], u), o: { y: lerp(100, 62, u) + Math.sin(u * PI) * 30, flip: true } }; }
-  else ram = { pose: 'taburete', x: Q.RAM[0], z: Q.RAM[2], o: { flip: true } };
-  /* --- Tequila: seca un vaso; narra con la boca cerrada; «Invita la casa», de pie en la tarima y hablando --- */
+  const brusca = tf < S.retirarteE ? null : b2 ? { x: b2.x, z: b2.z, anim: b2.mueve && b2.u < 1 ? 'andar' : (tf >= S.toc ? 'masticaMira' : 'masticar'), dir: -1 } : { x: bR.x, z: bR.z, anim: bAnda ? 'andar' : 'masticar', dir: -1 };
   const narra = (tf >= S.lasdiez - .1 && tf < S.lasdiezE + .1) || (tf >= S.pocas - .1 && tf < S.pocasE + .1), invita = tf >= S.invita - .3 && tf < S.invitaE + .3;
   const teqO = { y: Q.TEQ[1], f: narra ? { talk: false } : {}, ...(invita ? { erguido: true } : { seca: 1 }) };
-  /* --- el vaso por la barra: desde que lo suelta hasta que SKI lo coge --- */
-  const hayVaso = tf >= T.vaso && tf < T.coge + .02, vasoD = { t0: T.vaso, de: [Q.VASO_DE, Q.BARRA_Y, Q.VASO_Z], a: [Q.VASO_A, Q.BARRA_Y, Q.VASO_Z], dur: Math.max(.5, T.coge - T.vaso) };
-  /* --- la puerta: se abre de golpe (rebota) y se queda abierta; la luz de la plaza entra --- */
+  /* el vaso por la barra: desde que lo suelta hasta que SKI lo coge */
+  const hayVaso = tf >= S.vaso && tf < S.coge + .02, vasoD = { t0: S.vaso, de: [Q.VASO_DE, Q.BARRA_Y, Q.VASO_Z], a: [Q.VASO_A, Q.BARRA_Y, Q.VASO_Z], dur: Math.max(.5, S.coge - S.vaso) };
   const ab = tf < T.kick ? 0 : Math.min(1.12, 1.12 * sm((tf - T.kick) / .12)) - .12 * sm((tf - T.kick - .12) / .4);
-  /* --- LOS PLANOS --- */
   const C = { reloj: CAM_CR.barReloj, general: CAM_CR.barGeneral, puerta: CAM_CR.barPuerta, ramiro: CAM_CR.barRamiro, tequila: CAM_CR.barTequila,
-    entra: [300, 520, 2.4, -110, 40, -200, -130], larga: [110, 690, 3.3, -105, 60, 120, -125], coge: [185, 615, 7, -112, 0, 380, -125],
-    suelo: [175, 600, 4.2, -62, 60, 150, -60], unaSK: [250, 592, 6.5, -62, 20, 330, -55], ramVaso: [-30, 640, 5.4, -92, 40, 350, -108], toc: [175, 650, 5.6, -122, 0, 330, -125] };
-  const K = [[S.bar, 'reloj', 1.04], [S.bar + 1.1, 'general', 1.05], [S.puerta - .02, 'puerta', 1.02], [S.nogira, 'ramiro', 1.05], [S.lasdiez, 'tequila', 1.05], [S.pocas - .6, 'entra', 1.04],
-    [S.pocasE - 2.6, 'ramVaso', 1.04], [S.carga, 'larga', 1.0], [S.coge - .05, 'coge', 1.04], [T.sube - .1, 'larga', 1.0], [T.toc - .32, 'toc', 1.03], [T.suelo + .1, 'suelo', 1.03], [S.invita - .05, 'tequila', 1.04], [S.una - .05, 'unaSK', 1.05]];
-  const P = trePlanoSK(t, K), golpe = t >= T.toc && t < T.toc + .3;
-  camSet(treCamSK(t, P, C, { tiembla: golpe ? 5 * (1 - (t - T.toc) / .3) : 0 })); fill('#000');
-  let RR = null, SK = null;
+    entra: [300, 520, 2.4, -110, 40, -200, -130], ramVaso: [-30, 640, 5.4, -92, 40, 350, -108],
+    alza: [372, 505, 6.4, -112, 60, 60, -40], botas: tt => [sk.x - 40, sk.z, 5.2, -70, 40, sk.z - 330, -16], desliza: tt => { const u = treTSK(tt, S.vaso, S.coge); return [lerp(0, 170, sm(u)), 692, 9.5, -108, 60, 330, -120]; },
+    coge: [185, 615, 6.6, -112, 40, 380, -125], largo: [84, 620, 4.5, -104, 40, 110, -112], filo: [30, 620, 8.4, -98, 40, 300, -104], anda: [92, 611, 7.6, -116, 40, 260, -104], ojos: [122, 611, 13, -122, 30, 380, -120], cae: [170, 600, 4.3, -86, 50, 110, -64], resb: [300, 590, 4.2, -66, 60, 90, -44], vuelve: [-4, 640, 7, -98, 40, 300, -100], unaSK: [400, 585, 7.4, -62, 60, 250, -52] };
+  const K = [[S.bar, 'reloj', 1.04], [S.bar + 1.1, 'general', 1.05], [S.puerta - .02, 'puerta', 1.02], [S.nogira, 'ramiro', 1.05], [S.lasdiez, 'tequila', 1.05], [S.lasdiez + 3.0, 'reloj', 1.06], [S.lasdiez + 4.9, 'ramiro', 1.03], [S.pocas - .6, 'entra', 1.04],
+    [S.pocasE - 2.6, 'ramVaso', 1.04], [S.carga, 'alza', 1.05], [S.carga + .58, 'botas', 1.0], [S.vaso - .08, 'desliza', 1.0], [S.coge - .12, 'coge', 1.04], [S.tajoU - .05, 'largo', 1.0], [S.clava + .35, 'filo', 1.05], [S.sube - .15, 'anda', 1.02], [S.ojo - .05, 'ojos', 1.05], [S.toc + .42, 'cae', 1.0], [S.resbala - .02, 'resb', 1.0], [S.vuelveU - .05, 'vuelve', 1.03], [S.vuelveU + 1.05, 'unaSK', 1.04], [S.invita - .05, 'tequila', 1.04], [S.una - .05, 'unaSK', 1.05]];
+  const P = trePlanoSK(t, K); camSet(treCamSK(t, P, C, { tiembla: pelTiembla(t, [[S.clava, 4], [S.toc, 3], [P0.tb, 4]]) })); fill('#000');
+  let RR = null, SK = null; const { pose, x: rx, z: rz, dir: rd, ...ro } = ram, rO = { flip: rd === -1, ...ro }; for (const k in rO) if (rO[k] === null) delete rO[k]; const suelta = tf >= S.sube + .2 && tf < S.caeU + .2;
   const pinta = (put_, color) => {
-    if (!color) { treLuzPuertaSK(put_, tf, ab); RR = ramiroCR(put_, tf, ram.pose, ram.x, ram.z, ram.o); tequilaCR(put_, tf, Q.TEQ[0], Q.TEQ[2], teqO); }
+    if (!color) { treLuzPuertaSK(put_, tf, ab); RR = ramiroCR(put_, tf, pose, rx, rz, rO); tequilaCR(put_, tf, Q.TEQ[0], Q.TEQ[2], teqO); }
     if (brusca) monstruoSK(put_, tf, 'brusca', brusca.x, brusca.z, { k: SKI_K_CR, anim: brusca.anim, dir: brusca.dir, t0: S.retirarteE, ...(color ? { pos: false } : {}) });
-    const R = treSkiSK(put_, tf, sk.x, sk.z, { ...sk, ...(color ? { pos: false } : {}) }); if (!color) SK = R; };
-  const R = barCR((put_, tt) => pinta(put_, false), tf, { lampara: 0, color: (put_, tt) => {
-    /* en color: el vaso que resbala (por detrás de SKI, que se repinta después), el de Ramiro en la mano, SKI y Brusca */
+    const { x, z, ...so } = sk; if (tf >= S.clava && tf < S.clava + .6) so.rot = .02 * Math.sin((tf - S.clava) * 60) * (1 - (tf - S.clava) / .6); const R = treSkiSK(put_, tf, x, z, { ...so, ...(so.anim && /Vaso|clavada/.test(so.anim) ? { vaso: true } : {}), ...(color ? { pos: false } : {}) }); if (!color) SK = R;
+    if (color && R && /clavada|tajoVaso|tiesoVaso/.test(so.anim) && R.manoI) put_(z - 3, () => vasoCR(R.manoI[0], R.manoI[1] - 2, z - 3, { gas: true, t: tf }));
+    /* subido a Ganga, el pato coge color: es lo único del bar que no es suyo */
+    if (color && suelta) ramiroCR((zz, f) => put_(rz - 4, f), tf, pose, rx, rz, { ...rO, shadow: false });
+    if (color) { pelChispaCR(put_, tf, S.clava, 62, 96, z, 1.1, 'seco'); P0.tac.forEach((c, i) => pelPolvoCR(put_, tf, c, 62 + i * 14, rz, { n: 0 })); pelChispaCR(put_, tf, S.toc, 133, 134, z - 6, .42, 'seco'); pelArcoCR(put_, tf, S.tajoU + .28, 150, 96, z, 92, 1.9, -.05, { dir: -1, w: 20 }); pelPolvoCR(put_, tf, P0.tb, 236, z, { n: 14 }); for (let i = 0; i < 6; i++) pelPolvoCR(put_, tf, S.resbala + .1 + i * .15, 280 + i * 22, z, { n: 8, k: .8 }); } };
+  /* el taburete que gira (el de la espalda) */
+  const tabu = put_ => put_(596, () => { const g = tf - P0.tb, a = g > 0 ? g * 22 * Math.exp(-g * .9) : 0, s = PS(596) * U, x = 246 + (g > 0 ? 16 * (1 - Math.exp(-g * 4)) : 0), P1 = toPx(PJ(x, 0, 600)); ctx.save(); ctx.setTransform(s, 0, 0, s, P1[0], P1[1]); ctx.fillStyle = '#2a2826'; ctx.fillRect(-3, -56, 6, 56); ctx.fillRect(-16, -4, 32, 4); ctx.fillStyle = '#6a6660'; ctx.beginPath(); ctx.ellipse(0, -58, 18, 5, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#a8a298'; for (let i = 0; i < 4; i++) { const b = a + i * PI / 2; if (Math.sin(b) > -.2) ctx.fillRect(Math.cos(b) * 15 - 1.5, -60 + Math.sin(b) * 3, 4, 5); } ctx.restore(); T0(); });
+  const R = barCR((put_, tt) => { treRelojSK(put_, tf, 15 + (tf - S.bar) / 60); tabu(put_); pinta(put_, false); }, tf, { lampara: 0, color: (put_, tt) => {
     if (hayVaso) vasoCR(0, Q.BARRA_Y, Q.VASO_Z, { desliza: vasoD, gas: true, t: tf });
-    if (RR && RR.vaso && ram.pose === 'vaso') vasoCR(RR.vaso[0], RR.vaso[1], RR.vaso[2], { gas: true, t: tf, rot: .5 * (ram.o.bebe || 0) });
+    if (RR && RR.vaso && pose === 'vaso') vasoCR(RR.vaso[0], RR.vaso[1], RR.vaso[2], { gas: true, t: tf, rot: .5 * (ram.bebe || 0) });
     pinta(put_, true); } });
   postFx(t, R.tono);
-  impactoCR(tf, T.toc, Q.GOLPE[0] + 24, 132, Q.GOLPE[2] - 40, 1, { txt: '¡TOC!' });
-  if (SK && SK.cara) POS.ski = POS.grimr = toPx(PJ(SK.cara[0], -SK.cara[1], sk.z))[1];
-  if (P.n === 'tequila') POS.tequila = H * .3;
-  if (P.n === 'unaSK' || P.n === 'suelo') POS.ski = POS.grimr = H * .8;
-  if (POS.tequila === undefined) POS.tequila = H * .8;
-  /* el iris del primer platillo */
+  treOnoSK('¡TOC!', t, S.clava, 70, 122, 600, { k: 1.1, dur: .6 }); P0.tac.forEach((c, i) => treOnoSK('tac', t, c, 60 + i * 22, 74, 600, { k: .6, dur: .4, sube: -8 })); treOnoSK('toc', t, S.toc, 150, 154, 600, { k: .9, dur: .6 }); treOnoSK('¡CLONC!', t, P0.tb, 262, 100, 600, { k: 1, dur: .6 });
+  POS.ski = POS.grimr = H * .8; POS.ramiro = H * .8; POS.tequila = P.n === 'tequila' || P.n === 'reloj' ? H * .3 : H * .8; if (P.n === 'puerta') POS.ski = H * .2;
   if (t >= T.p1 - .55) { const c = SK && SK.cara ? toPx(PJ(SK.cara[0], -SK.cara[1] + 10, sk.z)) : [W * .6, H * .7]; treIrisSK(c, Math.hypot(W, H) * (1 - sm(treTSK(t, T.p1 - .55, T.p1)))); }
   fadeTo('#000', 1 - treSmSK(t, S.bar, S.bar + .25)); }
+/* el reloj del bar, que ya anda (el decorado prestado lo lleva parado a las diez): esfera nueva encima, con su segundero. min: minutos pasados las diez */
+function treRelojSK(put_, t, min) { put_(958, () => { const c = toPx(PJ(20, -262, 959)), s = PS(959) * U, r = 15.5 * s; ctx.save(); ctx.setTransform(1, 0, 0, 1, c[0], c[1]); ctx.fillStyle = '#efe9da'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.fillStyle = '#2a2620'; for (let i = 0; i < 12; i++) { const a = i * PI / 6; ctx.save(); ctx.rotate(a); ctx.fillRect(-r * .025, -r * .93, r * .05 * (i % 3 ? 1 : 2), r * (i % 3 ? .1 : .18)); ctx.restore(); }
+    const m = (a, l, w, col) => { ctx.save(); ctx.rotate(a); ctx.fillStyle = col; ctx.fillRect(-w * r / 2, -l * r, w * r, l * r * 1.12); ctx.restore(); }; m((10 + min / 60) * PI / 6, .5, .09, '#2a2620'); m(min * PI / 30, .76, .06, '#2a2620'); const q = Math.floor(t), f = t - q; m((q + Math.min(1, f * 9) + (f < .2 ? .12 * Math.sin(f * 60) : 0)) * PI / 30, .84, .025, '#8a2420'); ctx.fillStyle = '#2a2620'; ctx.beginPath(); ctx.arc(0, 0, r * .07, 0, TAU); ctx.fill(); ctx.restore(); T0(); }); }
 /* la puerta de la calle (pared derecha, x 560, z 300…420): el hueco con la luz de la plaza, la hoja que gira hacia dentro (bisagra en z 420) y la
    cuña de luz en el suelo. Dentro de `pon` (sale en gris, como el bar). ab 0…1(+) */
 function treLuzPuertaSK(put_, t, ab) { if (ab <= .002) return; const X = 560, Z0 = 300, Z1 = 420, HT = 230, P = (x, y, z) => toPx(PJ(x, -y, z));
@@ -200,46 +169,34 @@ function treFachadaSK(t, tf) { const S = SKTRE; camSet(treCamSK(t, { n: 'f', u: 
    S.sitio.pato, 62 cm por delante) y descarga. La patada lo lanza a la fuente (FUENTE: sentado en el pilón, bajo el caño). Brusca y Pliego,
    «escondidos» con él; los patitos detrás de Brusca. */
 const TRE_PLAZA_SK = { RAM0: [-380, 692], RAM: [-100, 700], ESCONDE: [236, 1018], SKI: [-38, 706], FUENTE: [26, 950, 12], BRUSCA: [340, 1075], PLIEGO: [168, 1096], RAMV: [-74, 700] };
-function trePlazaSK(t) { const S = SKTRE, T = treTSKT(), Q = TRE_PLAZA_SK, tf = treParadaSK(t, [T.golpe], .15);
-  /* --- Ramiro --- */
-  let ram;
-  if (tf < S.tajo) { const R = treRutaSK(tf, [[T.B, ...Q.RAM0], [S.tajo - .35, ...Q.RAM]]); ram = { pose: R.mueve && R.u < 1 ? 'anda' : 'pie', x: R.x, z: R.z, o: { flip: false } }; }
-  else if (tf < T.quita) ram = { pose: 'pie', x: Q.RAM[0], z: Q.RAM[1], o: { flip: false, eye: tf < S.torcida ? 'w' : 'o' } };
-  else if (tf < T.patada) { const u = tf < T.pone ? treSmSK(tf, T.quita, T.quita + .6) : 1 - treSmSK(tf, T.pone, T.patada - .05); ram = { pose: u > .02 ? 'sombrero' : 'pie', x: Q.RAM[0], z: Q.RAM[1], o: { flip: false, u, eye: 's' } }; }
-  else if (tf < T.golpe + .3) { const u = treTSK(tf, T.patada, T.golpe + .3); ram = { pose: 'voladora', x: lerp(Q.RAM[0], Q.RAMV[0], Math.min(1, u * 1.6)), z: Q.RAM[1], o: { y: Math.sin(u * PI) * 92, flip: false } }; }
-  else if (tf < S.dos + .9) ram = { pose: 'pie', x: Q.RAM[0] + 8, z: Q.RAM[1], o: { flip: false, eye: 'o' } };
-  else { const R = treRutaSK(tf, [[S.dos + .9, Q.RAM[0] + 8, Q.RAM[1]], [S.dos + 3.2, 170, 690, 0, 'lin']]); ram = { pose: 'anda', x: R.x, z: R.z, o: { flip: false } }; }
-  /* --- SKI --- */
-  let sk;
-  if (tf < T.sale) sk = { x: Q.ESCONDE[0], z: Q.ESCONDE[1], anim: 'agachado', dir: -1 };
-  else if (tf < S.tajo) { const R = treRutaSK(tf, [[T.sale, ...Q.ESCONDE], [S.tajo - .05, ...Q.SKI, 0, 'lin']]); sk = { x: R.x, z: R.z, anim: 'correr', dir: -1, t0: T.sale }; }
-  else if (tf < T.vuela) sk = { x: Q.SKI[0], z: Q.SKI[1], anim: 'tajoDos', u: treTSK(tf, S.tajo, T.tajoF), dir: -1 };
-  else if (tf < T.chof) { const u = treTSK(tf, T.vuela, T.chof), P = skcParabolaCR(u, [Q.SKI[0], 0, Q.SKI[1]], [Q.FUENTE[0], Q.FUENTE[2], Q.FUENTE[1]], 150); sk = { x: P[0], z: P[2], y: P[1], anim: 'vuela', t0: T.vuela, dir: -1, sombra: false }; }
-  else sk = { x: Q.FUENTE[0], z: Q.FUENTE[1], y: Q.FUENTE[2], anim: 'fuente', chorro: true, dir: -1 };
-  /* --- LOS PLANOS --- */
-  const C = { acecha: [-10, 860, 2.4, -90, 60, -300, -140], tajo: [-60, 706, 5.0, -95, 0, -60, -120], ramBajo: [-85, 700, 9, -48, 30, 250, -38], skiAlto: [-55, 706, 5.6, -102, 0, 150, -150],
-    dos: [-64, 706, 4.2, -90, 20, -40, -120], fuente: [10, 1000, 1.05, -160, 60, -420, -190], fuenteDos: [-40, 880, 3.6, -80, 30, -50, -120] };
-  const K = [[T.B, 'acecha', 1.04], [S.tajo - .1, 'tajo', 1.03], [S.torcida, 'ramBajo', 1.04], [S.curva, 'skiAlto', 1.04], [S.cuac2, 'dos', 1.03], [S.hacer, 'skiAlto', 1.04], [S.porlaespada, 'ramBajo', 1.05],
-    [T.pone - .25, 'dos', 1.0], [T.vuela, 'fuente', 1.02], [S.dos - .4, 'fuenteDos', 1.04]];
-  const P = trePlanoSK(t, K), golpe = t >= T.golpe && t < T.golpe + .35, splash = t >= T.chof && t < T.chof + .4;
-  camSet(treCamSK(t, P, C, { tiembla: golpe ? 6 * (1 - (t - T.golpe) / .35) : splash ? 3 * (1 - (t - T.chof) / .4) : 0 })); fill('#bcd');
-  let SK = null, RA = null;
-  const R = plazaCR((put_, tt, A) => {
-    RA = ramiroCR(put_, tf, ram.pose, ram.x, ram.z, ram.o);
-    SK = treSkiSK(put_, tf, sk.x, sk.z, sk);
-    const esc = tf < S.porlaespadaE;   /* los dos «escondidos» se quedan detrás de la fuente mirando */
-    skcBruscaCR(put_, tf, Q.BRUSCA[0], Q.BRUSCA[1], { anim: esc ? 'masticar' : 'masticaMira', dir: -1, patitos: true, patitosOp: { flip: false } });
-    monstruoSK(put_, tf, 'pliego', Q.PLIEGO[0], Q.PLIEGO[1], { k: SKI_K_CR, anim: 'reposo', dir: -1 });
-    treChofSK(put_, tf, T.chof, Q.FUENTE[0], Q.FUENTE[1]); }, tf, { gente: .35 });
+/* la segunda paliza (D1–D8): pistas. El pretil: borde z 770, alto 50 */
+const TRE_D = {};
+function treDosPistas() { if (TRE_D.ok) return TRE_D; const S = SKTRE, D = TRE_D, z = 700; D.ok = 1; const lib = S.sueltaD, alPretil = lib + .42, arriba = S.logra, golpe = S.patada + .3, chof = S.chof; Object.assign(D, { golpe, alPretil, est: S.estocada + .42, bar: S.barre + .36, alt: S.alto + .62, chof });
+  D.ski = [[S.platillo1, { x: 236, z: 1018, y: 0, dir: -1, anim: 'agachado' }], [S.tajo - .7, { anim: 'correr' }], [S.tajo - .05, { x: -38, z: 706 }, 'lin'], [S.tajo, { anim: 'tajoDos', u: 0 }], [S.tajo + 1.1, { u: 1 }, 'lin'], [S.estocada - .3, { u: 1 }],
+    [S.estocada - .28, { anim: 'avanza', u: null, x: -20 }], [S.estocada + .2, { anim: 'estocada', x: -14 }], [D.est, { x: -46 }, 'in'], [S.barre - .06, { x: -46 }], [S.barre, { anim: 'tajoBajo', x: -34, sx: 1 }], [S.barre + .7, { x: -40 }], [S.alto, { anim: 'tajoDos', u: 0, x: -34 }], [S.alto + .45, { u: .38 }], [D.alt, { u: .8, x: -40 }, 'in'], [S.pisa, { anim: 'tira', u: 0 }], [S.tira, { u: .2 }], [S.sueltaD - .05, { u: 1, x: -26 }],
+    [lib, { anim: 'retrocede', u: null, dir: -1, x: -26 }], [alPretil, { x: 44, z: 752 }, 'lin'], [alPretil + .01, { anim: 'susto' }], [S.equilibrio, { x: 52, z: 786, y: 50, salto: 18 }, 'lin'], [S.equilibrio + .01, { anim: 'equilibrio' }], [arriba, { x: 52 }], [arriba + .01, { anim: 'conseguido' }], [golpe, { x: 52, z: 786, y: 50 }], [golpe + .01, { anim: 'vuela', u: 0, sombra: false }], [chof, { x: 40, z: 950, y: 12, salto: 150, u: 1 }, 'lin'], [chof + .01, { anim: 'fuente', u: null, y: 12 }]];
+  D.ram = [[S.platillo1, { x: -380, z: 692, y: 0, dir: 1, pose: 'anda' }], [S.tajo - .35, { x: -100, z }, 'lin'], [S.tajo - .34, { pose: 'pie', eye: 'w' }], [S.torcida, { eye: 'o' }], [S.porlaespada, { pose: 'sombrero', u: 0, eye: 's' }], [S.porlaespada + .6, { u: 1 }], [S.porlaespadaE - .1, { u: 1 }], [S.estocada - .05, { u: 0 }], [S.estocada, { pose: 'pie', u: null, eye: 'o' }],
+    [D.est - .1, { pose: 'grulla', y: 0 }], [D.est + .4, { pose: 'grulla' }], [S.barre - .02, { pose: 'pie' }], [D.bar - .14, { pose: 'crouch', y: 0 }], [D.bar, { pose: 'salto', y: 30 }, 'out'], [D.bar + .22, { y: 0 }, 'in'], [D.bar + .23, { pose: 'pie' }], [S.alto + .2, { pose: 'sombrero', u: 0 }], [S.alto + .5, { u: 1 }], [D.alt + .3, { u: 1 }], [D.alt + .62, { u: 0 }], [D.alt + .63, { pose: 'pie', u: null }],
+    [S.pisa - .1, { x: -100 }], [S.pisa + .06, { x: -92, y: 8, pose: 'pie', eye: 'o' }], [S.sueltaD - .12, { y: 8 }], [S.sueltaD, { pose: 'grulla', y: 12 }], [S.sueltaD + .35, { y: 0 }], [S.sueltaD + .36, { pose: 'pie', eye: 'o' }], [arriba + .7, { x: -92 }], [arriba + .72, { eye: 'f' }], [S.patada - .3, { pose: 'crouch' }], [S.patada, { x: -92, y: 0, z, pose: 'voladora' }], [golpe, { x: 24, y: 134, z: 780 }, 'lin'], [golpe + .02, { pose: 'giro' }], [golpe + .6, { x: -30, y: 0, z: 704, salto: 40 }, 'lin'], [golpe + .61, { pose: 'pie', dir: 1, eye: 'o' }], [S.dos + .9, { x: -30 }], [S.dos + .92, { pose: 'anda' }], [S.dos + 3.2, { x: 190, z: 690 }, 'lin']];
+  return D; }
+function trePlazaSK(t) { const S = SKTRE, T = treTSKT(), Q = TRE_PLAZA_SK, D = treDosPistas(), tf = pelParadaCR(t, [[D.golpe, .18]]);
+  const sk = pelPistaCR(D.ski, tf), ram = pelPistaCR(D.ram, tf); for (const o of [sk, ram]) for (const k in o) if (o[k] === null) delete o[k]; if (sk.anim === 'fuente') sk.chorro = true;
+  const tirando = tf >= S.tira && tf < S.sueltaD; if (tirando) sk.x += Math.sin(tf * 43) * 1.6 * treTSK(tf, S.tira, S.sueltaD);
+  const C = { acecha: [-10, 860, 2.4, -90, 60, -300, -140], asoma: [236, 1018, 4.6, -92, 60, 500, -70], tajo: [-60, 706, 5.0, -95, 40, -60, -120], ramBajo: [-85, 700, 9, -48, 60, 250, -38], skiAlto: [-52, 706, 6.6, -112, 60, 150, -112],
+    hombro: [-60, 706, 6.2, -84, 60, 230, -30], sombrero: [-100, 700, 11, -36, 60, 330, -34], esq: [-72, 704, 5.8, -72, 60, 180, -22], ala: [-92, 702, 9.5, -54, 40, 300, -46], pisa: [-74, 702, 10.5, -30, 60, 330, -20], tira: [-50, 704, 5.4, -80, 50, 60, -70], equi: [42, 786, 4.2, -122, 50, 200, -70], logra: [54, 786, 7.6, -164, 50, 300, -150], logRam: [-60, 716, 4.4, -96, 60, 60, -20], ramM: [-92, 700, 13, -38, 40, 400, -34], pata: [0, 760, 3.8, -110, 50, 60, -44], vuela: [16, 850, 2.9, -140, 60, 30, -70], fuente: [36, 950, 5.2, -72, 60, 330, -90], fuenteDos: [-10, 900, 3.4, -80, 40, 40, -80] };
+  const K = [[T.B, 'acecha', 1.04], [S.acecha + .75, 'asoma', 1.03], [S.tajo - .45, 'tajo', 1.03], [S.rodea + .5, 'hombro', 1.03], [S.torcida - .05, 'ramBajo', 1.04], [S.curva - .05, 'skiAlto', 1.04], [S.cuac2 - .05, 'ramBajo', 1.03], [S.losiente - .05, 'skiAlto', 1.03], [S.hacer - .05, 'skiAlto', 1.06], [S.porlaespada - .05, 'sombrero', 1.05],
+    [S.estocada - .3, 'esq', 1.02], [S.alto - .05, 'tajo', 1.0], [S.alto + .4, 'ala', 1.02], [S.pisa - .08, 'pisa', 1.03], [S.tira - .05, 'tira', 1.06], [S.sueltaD - .22, 'pisa', 1.0], [S.sueltaD + .06, 'equi', 1.0], [S.logra - .02, 'logra', 1.04], [S.logra + .85, 'ramM', 1.05], [S.patada - .3, 'pata', 1.0], [D.golpe + .3, 'vuela', 1.0], [S.chof + .75, 'fuente', 1.03], [S.dos - .4, 'fuenteDos', 1.04]];
+  const P = trePlanoSK(t, K); camSet(treCamSK(t, P, C, { tiembla: pelTiembla(t, [[D.alt, 4], [D.golpe, 7], [S.chof, 4], [D.alPretil, 3], [S.pisa + .04, 2]]) })); fill('#bcd');
+  let SK = null, RA = null; const z = 700;
+  const R = plazaCR((put_, tt, A) => { const { pose, x: rx, z: rz, dir: rd, ...ro } = ram; RA = ramiroCR(put_, tf, pose, rx, rz, { flip: rd === -1, ...ro }); const { x, z: sz, ...so } = sk; SK = treSkiSK(put_, tf, x, sz, so); const esc = tf < S.porlaespadaE;
+    skcBruscaCR(put_, tf, Q.BRUSCA[0], Q.BRUSCA[1], { anim: esc ? 'masticar' : 'masticaMira', dir: -1, patitos: true, patitosOp: { flip: false } }); monstruoSK(put_, tf, 'pliego', Q.PLIEGO[0], Q.PLIEGO[1], { k: SKI_K_CR, anim: 'reposo', dir: -1 });
+    treChofSK(put_, tf, T.chof, Q.FUENTE[0] + 14, Q.FUENTE[1]); pelAguaCR(put_, tf, T.chof, Q.FUENTE[0] + 14, 50, Q.FUENTE[1] - 20, { n: 80, v: 480, dur: 1.4 });
+    pelArcoCR(put_, tf, S.barre + .2, -44, 14, z, 82, -.25, .5, { dir: -1, w: 16 }); pelPolvoCR(put_, tf, D.bar - .06, -96, z, { n: 14 }); pelArcoCR(put_, tf, D.alt - .1, -44, 70, z, 96, 1.7, -.6, { dir: -1, w: 24 }); pelPolvoCR(put_, tf, D.alt + .02, -112, z, { n: 14 }); pelChispaCR(put_, tf, D.alt, -118, 6, z, .7, 'polvo'); pelPolvoCR(put_, tf, S.pisa + .06, -96, z, { n: 8 }); for (let i = 0; i < 5; i++) pelPolvoCR(put_, tf, S.tira + .4 + i * .36, -20, z, { n: 6, k: .7 }); for (let i = 0; i < 4; i++) pelPolvoCR(put_, tf, S.sueltaD + .05 + i * .1, -10 + i * 16, z + i * 12, { n: 7 }); pelChispaCR(put_, tf, D.golpe, 46, 158, 780, 1.5, 'seco'); }, tf, { gente: .35 });
   postFx(t, R.tono);
-  impactoCR(tf, T.golpe, Q.RAMV[0] + 30, 98, Q.RAM[1] - 8, 1.15, { txt: '¡PAF!' });
-  if (sk.anim === 'vuela') estelaCR(tf, T.vuela, [Q.SKI[0], 60, Q.SKI[1]], [Q.FUENTE[0], 60, Q.FUENTE[1]], { dur: T.chof - T.vuela, h: 150 });
-  treOnoSK('CHOF', t, T.chof, Q.FUENTE[0], 150, Q.FUENTE[1], { dur: 1.1, k: .85, col: '#dff4ff' });
-  if (SK && SK.cara) POS.ski = POS.grimr = toPx(PJ(SK.cara[0], -SK.cara[1], sk.z))[1];
-  /* SKI y Grímr hablan desde arriba (el pato está abajo); solo en el plano general de la fuente el bocadillo sigue a SKI */
-  if (P.n !== 'fuente') POS.ski = POS.grimr = H * .8;
-  if (P.n === 'skiAlto') POS.ramiro = H * .95;
-  /* el iris que se abre (viene del negro del platillo) y el del segundo platillo */
+  if (t >= D.golpe && t < D.golpe + .1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,255,255,${.4 * (1 - (t - D.golpe) / .1)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }
+  if (tf >= T.vuela && tf < T.chof) estelaCR(tf, T.vuela, [52, 110, 786], [40, 60, 950], { dur: T.chof - T.vuela, h: 150 });
+  treOnoSK('¡PAF!', t, D.golpe, 90, 214, 780, { k: 1.2, dur: .6 }); treOnoSK('¡CHOF!', t, T.chof, -70, 150, 950, { dur: .9, k: .9, col: '#dff4ff' }); treOnoSK('ñec', t, S.tira + .5, 10, 128, z, { k: .6, dur: .5 }); treOnoSK('ÑEC', t, S.tira + 1.1, 14, 132, z, { k: .8, dur: .5 }); treOnoSK('¡ÑEEEC!', t, S.tira + 1.65, 10, 136, z, { k: 1, dur: .5 });
+  POS.ski = POS.grimr = H * .8; POS.ramiro = H * .8;
   if (t < T.B + .5) treIrisSK([W * .45, H * .55], Math.hypot(W, H) * sm(treTSK(t, T.B, T.B + .5)));
   if (t >= T.p2 - .55) { const c = SK && SK.cara ? toPx(PJ(SK.cara[0], -SK.cara[1] + 10, sk.z)) : [W * .5, H * .5]; treIrisSK(c, Math.hypot(W, H) * (1 - sm(treTSK(t, T.p2 - .55, T.p2)))); } }
 /* el ¡chof! de la fuente: una corona de agua que sube y cae, gotas y un anillo en el pilón (dentro de `pon`, delante de SKI) */
@@ -260,70 +217,30 @@ function treChofSK(put_, t, t0, x, z) { const a = t - t0; if (a < 0 || a > 1.6) 
 const TRE_BANCO_SK = { RAM: [1260, 566], SKI: [1340, 566], LLEGA: [1600, 600], PLIEGO: [1442, 584], PLIEGO0: [1700, 610], BRUSCA: [1560, 650], BRUSCA0: [1760, 660], PAT0: [1610, 652], PAT: [1196, 534],
   PUERTA: [1052, 660], BUS: [1500, 700], BUS0: 3300 };
 function treBancoSK(t) { const S = SKTRE, T = treTSKT(), Q = TRE_BANCO_SK, tf = t;
-  /* --- el siete: llega, abre, cierra y arranca --- */
-  const busX = tf < T.bus0 ? null : tf < T.arranca ? lerp(Q.BUS0, Q.BUS[0], sm(Math.min(1, treTSK(tf, T.bus0, T.bus1) * 1.0))) : Q.BUS[0] - 900 * Math.pow(treTSK(tf, T.arranca, T.arranca + 3), 2);
-  const puertaBus = treSmSK(tf, T.abre, T.abre + .5) * (1 - treSmSK(tf, T.cierra, T.cierra + .45)), bus = busX == null ? false : { x: busX, z: Q.BUS[1], puerta: puertaBus, dir: -1 };
-  /* quién sube cuándo (y se desvanece al cruzar la puerta) */
-  const subeT = { ski: T.sube1 - 1.6, pliego: T.sube1 - .9, brusca: T.sube1 - .3, ramiro: T.sube1 + .4 }, fuera = (k) => 1 - treSmSK(tf, subeT[k], subeT[k] + .45);
-  /* --- SKI --- */
-  const habla = treHablaSK('ski', tf), conVale = tf >= T.vale && tf < T.lengua;
-  let sk;
+  /* SKI llega chorreando, se sienta; enseña la foto del contrato; al final baja, mira a los lados y va detrás */
+  const habla = treHablaSK('ski', tf), foto = tf >= S.ensena && tf < S.nosalto - .2; let sk;
   if (tf < S.banco + 1.0) { const R = treRutaSK(tf, [[S.banco - .4, ...Q.LLEGA], [S.banco + 1.0, ...Q.SKI]]); sk = { x: R.x, z: R.z, anim: 'andar', dir: -1, mojado: 1 }; }
   else if (tf < T.sentado) { const u = treSmSK(tf, S.banco + 1.0, T.sentado); sk = { x: Q.SKI[0], z: Q.SKI[1], y: 34 * u, anim: u < .5 ? 'reposo' : 'banco', i: 0, dir: -1 }; }
-  else if (tf < T.levanta) sk = { x: Q.SKI[0], z: Q.SKI[1], y: 34, anim: conVale ? 'bancoVale' : 'banco', ...(habla || conVale ? {} : { i: 0 }), dir: -1 };
-  else if (tf < T.va) { const u = treSmSK(tf, T.levanta, T.de_pie); sk = { x: Q.SKI[0] + 6 * u, z: Q.SKI[1], y: 34 * (1 - u), anim: u < .6 ? 'banco' : 'reposo', i: 0, dir: -1 }; }
-  else if (tf < S.nopegado - .3) { const R = treRutaSK(tf, [[T.va, Q.SKI[0] + 6, Q.SKI[1]], [T.va + 2.4, ...Q.PUERTA]]); sk = { x: R.x, z: R.z, anim: R.mueve && R.u < 1 ? 'andar' : 'reposo', dir: -1 }; }
-  else { const R = treRutaSK(tf, [[subeT.ski, ...Q.PUERTA], [subeT.ski + .45, Q.PUERTA[0] - 20, Q.PUERTA[1] + 34]]); sk = { x: R.x, z: R.z, anim: tf < subeT.ski ? 'reposo' : 'andar', dir: tf < subeT.ski ? 1 : -1, a: fuera('ski') }; }
-  /* --- Ramiro --- */
-  let ram;
-  if (tf < T.cala) ram = { pose: 'banco', x: Q.RAM[0], z: Q.RAM[1], o: { flip: false, eye: tf >= S.tu - .1 && tf < S.tuE ? 'f' : 'o', rot: tf >= S.senala && tf < S.senala + 1.1 ? -.18 * Math.sin(treTSK(tf, S.senala, S.senala + 1.1) * PI) : 0 } };
-  else if (tf < T.salta) { const u = treTSK(tf, T.cala, T.salta); ram = { pose: 'banco', x: Q.RAM[0], z: Q.RAM[1], o: { flip: false, eye: u > .3 && u < .8 ? 's' : 'f' } }; }
-  else if (tf < T.salta + .35) { const u = treSmSK(tf, T.salta, T.salta + .35); ram = { pose: 'salto', x: Q.RAM[0] - 10 * u, z: lerp(Q.RAM[1], Q.RAM[1] - 20, u), o: { y: 34 * (1 - u) + Math.sin(u * PI) * 14, flip: true } }; }
-  else { const R = treRutaSK(tf, [[T.salta + .35, Q.RAM[0] - 10, Q.RAM[1] - 20], [S.cuenta - .4, Q.PUERTA[0] + 60, Q.PUERTA[1] - 4], [subeT.ramiro, Q.PUERTA[0] + 60, Q.PUERTA[1] - 4], [subeT.ramiro + .45, Q.PUERTA[0] + 10, Q.PUERTA[1] + 30]]);
-    ram = { pose: R.mueve && R.u < 1 ? 'anda' : 'pie', x: R.x, z: R.z, o: { flip: true, a: fuera('ramiro') } }; }
-  /* el sombrero calado: la mano al ala un instante (sombrero, u .25) */
-  if (tf >= T.cala && tf < T.cala + .6) ram = { ...ram, pose: 'sombrero', o: { ...ram.o, u: .3 * Math.sin(treTSK(tf, T.cala, T.cala + .6) * PI) } };
-  /* --- Pliego: llega a saltitos; lee el vale; sube --- */
-  let pl;
-  if (tf < S.banco + 1.8) { const R = treRutaSK(tf, [[S.banco, ...Q.PLIEGO0], [S.banco + 1.8, ...Q.PLIEGO]]); pl = { x: R.x, z: R.z, anim: 'saltitos', dir: -1 }; }
-  else if (tf < T.va + .4) pl = { x: Q.PLIEGO[0], z: Q.PLIEGO[1], anim: tf >= T.lengua && tf < S.originalE + .3 ? 'leeVale' : 'reposo', t0: T.lengua, dir: -1, habla: treHablaSK('pliego', tf) };
-  else { const R = treRutaSK(tf, [[T.va + .4, ...Q.PLIEGO], [T.va + 3.2, Q.PUERTA[0] + 120, Q.PUERTA[1] + 6], [subeT.pliego, Q.PUERTA[0] + 120, Q.PUERTA[1] + 6], [subeT.pliego + .45, Q.PUERTA[0] + 40, Q.PUERTA[1] + 36]]);
-    pl = { x: R.x, z: R.z, anim: R.mueve && R.u < 1 ? 'saltitos' : 'reposo', dir: -1, a: fuera('pliego') }; }
-  /* --- Brusca y los patitos --- */
-  let br;
-  if (tf < S.banco + 2.4) { const R = treRutaSK(tf, [[S.banco + .3, ...Q.BRUSCA0], [S.banco + 2.4, ...Q.BRUSCA]]); br = { x: R.x, z: R.z, anim: 'andar', dir: -1 }; }
-  else if (tf < T.va + .8) br = { x: Q.BRUSCA[0], z: Q.BRUSCA[1], anim: tf >= S.tengo && tf < S.tengoE + 2 ? 'masticaMira' : 'masticar', dir: -1 };
-  else { const R = treRutaSK(tf, [[T.va + .8, ...Q.BRUSCA], [T.va + 3.8, Q.PUERTA[0] + 220, Q.PUERTA[1] + 14], [subeT.brusca, Q.PUERTA[0] + 220, Q.PUERTA[1] + 14], [subeT.brusca + .45, Q.PUERTA[0] + 120, Q.PUERTA[1] + 40]]);
-    br = { x: R.x, z: R.z, anim: R.mueve && R.u < 1 ? 'andar' : 'reposo', dir: -1, a: fuera('brusca') }; }
-  const pat = treRutaSK(tf, [[S.banco + .3, Q.PAT0[0] + 200, Q.PAT0[1] + 8], [S.banco + 2.6, ...Q.PAT0], [T.patitos0, ...Q.PAT0], [T.patitos1, ...Q.PAT, 0, 'lin']]), patAnda = pat.mueve && pat.u < 1;
-  /* --- LOS PLANOS --- */
-  const C = { llega: [1380, 590, 3.0, -80, 40, 0, -120], dos: [1300, 566, 4.0, -60, 40, 150, -110], skiA: [1340, 566, 6.5, -85, 0, 260, -126], /* SKI ya de pie («Si no lo canjeo…»): el skiA cortaba la cabeza y el bocadillo tapaba la cara (integración) */ skiP: [1330, 566, 4.6, -122, 0, 220, -140], ramB: [1265, 566, 8.5, -60, 20, 300, -55],
-    patitos: [1570, 645, 5.5, -55, 40, 300, -66], pliego: [1410, 578, 5.0, -80, 20, 240, -104], todos: [1360, 590, 3.0, -75, 40, 60, -115], grande: [1250, 610, 1.8, -115, 40, -260, -140],
-    bus: [1150, 650, 2.6, -100, 40, -100, -130] };
-  const K = [[T.C, 'llega', 1.03], [S.retiras - .1, 'dos', 1.02], [S.pension - .05, 'skiA', 1.04], [S.tengo - .05, 'ramB', 1.04], [S.tengo + 1.05, 'patitos', 1.03], [S.yaesta - .05, 'dos', 1.0],
-    [S.caso - .05, 'ramB', 1.03], [S.cual - .05, 'skiA', 1.03], [S.tu - .05, 'ramB', 1.09], [S.senala - .05, 'dos', 1.02], [S.unvale - .05, 'skiA', 1.03], [S.leelo - .05, 'ramB', 1.03],
-    [S.vuelta - .05, 'pliego', 1.03], [S.originalE - .2, 'pliego', 1.02], [S.queoriginal - .05, 'skiA', 1.02], [S.tu2 - .05, 'ramB', 1.1], [S.cae - .05, 'skiA', 1.14], [S.trampa + .9, 'skiA', 1.02],
-    [S.porque - .05, 'dos', 1.02], [S.tresveces - .05, 'todos', 1.03], [S.levanta - .05, 'llega', 1.0], [S.nosalto - .05, 'skiP', 1.03], [S.llueve - .05, 'ramB', 1.04], [S.ya - .05, 'grande', 1.03], [S.nopegado - .05, 'bus', 1.03],
-    [S.cuenta - .05, 'grande', 1.04]];
-  const P = trePlanoSK(t, K);
-  camSet(treCamSK(t, P, C)); fill('#bcd');
-  let SK = null;
-  const R = plazaCR((put_, tt, A) => {
-    ramiroCR(put_, tf, ram.pose, ram.x, ram.z, ram.o);
-    if (sk.a === undefined || sk.a > .01) SK = treSkiSK(put_, tf, sk.x, sk.z, sk);
-    if (pl.a === undefined || pl.a > .01) monstruoSK(put_, tf, 'pliego', pl.x, pl.z, { k: SKI_K_CR, ...pl });
-    if (br.a === undefined || br.a > .01) monstruoSK(put_, tf, 'brusca', br.x, br.z, { k: SKI_K_CR, ...br });
-    patitosCR(put_, tf, pat.x, pat.z, { flip: true, anda: patAnda, bob: !patAnda, pio: tf >= T.patitos1 && tf < T.patitos1 + .5 }); }, tf, { gente: .35, bus });
-  postFx(t, R.tono);
-  if (SK && SK.cara) POS.ski = POS.grimr = toPx(PJ(SK.cara[0], -SK.cara[1], sk.z))[1];
-  POS.ski = POS.grimr = H * .8;   /* en el banco SKI y Grímr hablan siempre desde arriba: abajo están el pato y los patitos */
-  if (P.n === 'skiA') POS.ramiro = H * .95;
-  if (P.n === 'pliego' || P.n === 'patitos') POS.ramiro = H * .9;
-  /* el reverso del vale, en inserto, mientras Pliego lo lee */
-  const i0 = S.original - .15, i1 = S.originalE - .25;
-  if (t >= i0 && t < i1) { const a = treSmSK(t, i0, i0 + .25) * (1 - treSmSK(t, i1 - .25, i1)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(8,10,16,${.55 * a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
-    utiValeInsertoCR(t, { cara: 'reverso', a, y: .44, w: 900, rot: -.05 + .01 * Math.sin(t * 1.3) }); POS.pliego = H * .9; }
-  /* el iris que se abre (desde el negro del platillo 2) */
+  else if (tf < S.detras - .5) sk = { x: Q.SKI[0], z: Q.SKI[1], y: 34, anim: foto ? 'bancoVale' : 'banco', vale: false, ...(habla || foto ? {} : { i: tf > S.dondeBE ? 4 : 0 }), dir: tf > S.anda + .4 && tf < S.espera ? (Math.floor((tf - S.anda) / .5) % 2 ? -1 : 1) : -1 };
+  else { const R = treRutaSK(tf, [[S.detras - .2, Q.SKI[0] + 4, Q.SKI[1] - 6], [S.cuenta + 3.6, 1100, 610]]), u = treSmSK(tf, S.detras - .5, S.detras - .2); sk = { x: R.x, z: R.z, y: 34 * (1 - u), anim: u < .6 ? 'banco' : R.mueve && tf > S.detras + .1 ? 'andar' : 'reposo', dir: -1, ...(u < .6 ? { i: 0 } : {}), expr: tf > S.nopegado - .1 && tf < S.nopegadoE + .2 ? 'alarma' : undefined }; }
+  /* Ramiro: baja de un salto, tres pasos, se para y espera sin volverse */
+  let ram; const pasos = [[S.baja + .35, 1240, 546], [S.anda, 1240, 546], [S.anda + 1.5, 1150, 560], [S.detras + .5, 1150, 560], [S.cuenta + 3.6, 920, 606]];
+  if (tf < S.baja) ram = { pose: 'banco', x: Q.RAM[0], z: Q.RAM[1], o: { flip: false, eye: tf >= S.tu - .1 && tf < S.calla1 + .8 ? 'f' : 'o' } };
+  else if (tf < S.baja + .35) { const u = treSmSK(tf, S.baja, S.baja + .35); ram = { pose: 'salto', x: lerp(Q.RAM[0], 1240, u), z: lerp(Q.RAM[1], 546, u), o: { y: 34 * (1 - u) + Math.sin(u * PI) * 14, flip: true } }; }
+  else { const R = treRutaSK(tf, pasos); ram = { pose: R.mueve && R.u > 0 && R.u < 1 ? 'anda' : 'pie', x: R.x, z: R.z, o: { flip: true, eye: 'o' } }; }
+  if (tf >= S.espera + .5 && tf < S.espera + 1.1) ram = { ...ram, pose: 'sombrero', o: { ...ram.o, u: .3 * Math.sin(treTSK(tf, S.espera + .5, S.espera + 1.1) * PI) } };
+  let pl; if (tf < S.banco + 1.8) { const R = treRutaSK(tf, [[S.banco, ...Q.PLIEGO0], [S.banco + 1.8, ...Q.PLIEGO]]); pl = { x: R.x, z: R.z, anim: 'saltitos', dir: -1 }; } else { const R = treRutaSK(tf, [[S.tres, ...Q.PLIEGO], [S.cuenta + 3.6, 1220, 640]]); pl = { x: R.x, z: R.z, anim: R.mueve && tf > S.tres ? 'saltitos' : 'reposo', dir: -1 }; }
+  let br; if (tf < S.banco + 2.4) { const R = treRutaSK(tf, [[S.banco + .3, ...Q.BRUSCA0], [S.banco + 2.4, ...Q.BRUSCA]]); br = { x: R.x, z: R.z, anim: 'andar', dir: -1 }; } else { const R = treRutaSK(tf, [[S.tres + .4, ...Q.BRUSCA], [S.cuenta + 3.6, 1340, 650]]); br = { x: R.x, z: R.z, anim: R.mueve && tf > S.tres + .4 ? 'andar' : tf >= S.tengo && tf < S.tengoE + 2 ? 'masticaMira' : 'masticar', dir: -1 }; }
+  const pat = treRutaSK(tf, [[S.banco + .3, Q.PAT0[0] + 200, Q.PAT0[1] + 8], [S.banco + 2.6, ...Q.PAT0], [T.patitos0, ...Q.PAT0], [T.patitos1, ...Q.PAT, 0, 'lin'], [S.anda + .6, ...Q.PAT], [S.anda + 1.9, 1196, 566], [S.detras + .7, 1196, 566], [S.cuenta + 3.6, 968, 612]]), patAnda = pat.mueve && pat.u < 1;
+  const C = { llega: [1380, 590, 3.0, -80, 60, 0, -120], dos: [1300, 566, 4.8, -66, 60, 150, -84], skiA: [1332, 566, 8.0, -112, 60, 200, -112], skiCerca: [1334, 566, 11.5, -116, 60, 300, -114], ramB: [1262, 566, 11, -66, 60, 330, -64], ramC: [1262, 566, 16, -72, 60, 400, -70], ramHom: [1292, 566, 7.6, -84, 60, 260, -92],
+    patitos: [1570, 645, 5.5, -55, 60, 300, -40], patR: [1220, 550, 7, -46, 60, 280, -30], anda: [1200, 560, 3.6, -70, 60, 60, -34], espera: [1150, 560, 9, -32, 60, 280, -26], detras: [1240, 566, 3.8, -84, 60, 60, -80], todos: tt => { const x = lerp(1290, 1180, treSmSK(tt, S.tres, S.cuenta + 3)); return [x, 590, 3.2, -80, 60, 30, -90]; } };
+  const K = [[T.C, 'llega', 1.03], [S.retiras - .1, 'dos', 1.02], [S.pension - .05, 'skiA', 1.04], [S.tengo - .05, 'ramB', 1.04], [S.tengo + 1.05, 'patitos', 1.03], [S.yaesta - .05, 'skiA', 1.03], [S.caso - .05, 'ramB', 1.03], [S.cual - .05, 'skiA', 1.03], [S.tu - .05, 'ramC', 1.04], [S.calla1 - .1, 'skiCerca', 1.05], [S.quien - .05, 'ramB', 1.03],
+    [S.ensena - .05, 'ramHom', 1.04], [S.delpapel - .05, 'skiA', 1.03], [S.yano - .05, 'ramB', 1.04], [S.quien2 - .05, 'skiA', 1.03], [S.nadie - .05, 'ramC', 1.05], [S.mirapapel - .1, 'skiCerca', 1.05], [S.nosalto - .05, 'skiA', 1.05], [S.tequedas - .05, 'ramB', 1.04], [S.calla2 - .1, 'skiCerca', 1.05], [S.baja - .05, 'anda', 1.02], [S.espera - .05, 'espera', 1.04], [S.espera + 1.15, 'skiCerca', 1.03], [S.detras - .55, 'detras', 1.02], [S.tres - .05, 'todos', 1.0]];
+  const P = trePlanoSK(t, K); camSet(treCamSK(t, P, C)); fill('#bcd'); let SK = null;
+  const R = plazaCR((put_, tt, A) => { ramiroCR(put_, tf, ram.pose, ram.x, ram.z, ram.o); SK = treSkiSK(put_, tf, sk.x, sk.z, sk); if (foto && SK && SK.manoI) put_(sk.z - 4, () => ruiFotoMundoCR(SK.manoI[0] - 4, SK.manoI[1] + 6, sk.z - 4, 1, -.08)); monstruoSK(put_, tf, 'pliego', pl.x, pl.z, { k: SKI_K_CR, ...pl }); monstruoSK(put_, tf, 'brusca', br.x, br.z, { k: SKI_K_CR, ...br });
+    patitosCR(put_, tf, pat.x, pat.z, { flip: tf < S.anda, anda: patAnda, bob: !patAnda, pio: tf >= T.patitos1 && tf < T.patitos1 + .5 }); }, tf, { gente: .35, bus: false });
+  postFx(t, R.tono); POS.ski = POS.grimr = H * .8; POS.ramiro = H * .8; POS.pliego = H * .8;
+  if (t >= S.ensena + .25 && t < S.delpapel - .1) { const e = 1 - Math.pow(1 - treTSK(t, S.ensena + .25, S.ensena + .55), 3); ruiFotoPantallaCR(t, W * .5, H * lerp(1.6, .52, e), H * .86, -.04 + .012 * Math.sin(t * 2)); }
   if (t < T.C + .5) treIrisSK([W * .55, H * .55], Math.hypot(W, H) * sm(treTSK(t, T.C, T.C + .5))); }
 
 /* =====================================================================
