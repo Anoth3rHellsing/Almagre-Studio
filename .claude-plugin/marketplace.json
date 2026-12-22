@@ -10,6 +10,13 @@
       "description": "Películas, cortos e intros animadas en un solo HTML: acuarela/sumi-e, papel recortado y mapas 3D detallados con personajes pixel, diálogos con bleeps de 8 bits y música procedural. Incluye el motor Escenarios y una plantilla que funciona.",
       "category": "creative",
       "tags": ["animation", "canvas", "film", "watercolor", "pixel-art", "procedural-audio", "spanish"]
+    },
+    {
+      "name": "almagre-3d",
+      "source": "./plugins/almagre-3d",
+      "description": "Variante 3D: películas en un solo HTML con motor WebGL2 propio (cámara libre, sombras, luz rebotada, agua, personajes pixel con volumen), diálogos y sonido sintetizado. Documentación corta y verificación con una sola orden, pensadas para agentes.",
+      "category": "creative",
+      "tags": ["animation", "webgl2", "3d", "film", "voxel", "procedural-audio", "spanish"]
     }
   ]
 }

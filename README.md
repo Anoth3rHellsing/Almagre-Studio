@@ -190,6 +190,7 @@ flowchart LR
 | [`plugins/sumi-e-canvas-film/`](plugins/sumi-e-canvas-film/) | **El skill publicable**: instrucciones, guías, herramientas de prueba y una plantilla que funciona (motor Escenarios + una escena de 20 s). |
 | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | El marketplace `almagre-studio` para Claude Code. |
 | [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) | El skill listo para subir a claude.ai. |
+| [`plugins/almagre-3d/`](plugins/almagre-3d/) | **La variante 3D** (`/plugin install almagre-3d@almagre-studio`): motor WebGL2 propio con cámara libre, sombras, luz rebotada y agua; documentación corta y verificación con una orden. Zip: [`dist/almagre-3d.zip`](dist/almagre-3d.zip). |
 | [`Claude-Hollywood/`](Claude-Hollywood/) | El estudio completo:<br>• los motores (acuarela, rig 2.5D, fondos, Escenarios);<br>• el código de cada película;<br>• las marcas ficticias y el elenco pixel;<br>• los manuales (`ESCENARIOS.md`, `FONDOS.md`, `RIG.md`) y las lecciones. |
 | `*.html` | Tres películas de muestra, listas para abrir. **Todas las demás** (la temporada de Almagre, los especiales y las de antes) están archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas); los juegos, en [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua). |
 
