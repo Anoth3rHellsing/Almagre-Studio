@@ -68,7 +68,7 @@ function traPlanosPtaSK() { if (TRA_PL_PTA_SK) return TRA_PL_PTA_SK; const P = S
   [P.escribe + 1.7, 'tiza', null],
   [P.ensena - .15, 'ensena', [34, 690, 4.2, -52, 70, 0, -70], null],
   [P.ensena + .75, 'inserto', null],
-  [P.ensena + 1.8, 'nada', [72, 690, 6.4, -40, 70, 0, -40], null]]; }
+  [P.ensena + 1.8, 'nada', [72, 690, 5.3, -50, 70, 0, -56], null]]; }
 function scenePuertaSK(t) { T_TP = t; SHX = 0; SHY = 0; t = Math.max(t, SKPTA.A); const P = traPlanoSK(t, traPlanosPtaSK()), n = P.n;
   if (n === 'suela') traSuelaSK(t, P); else if (n === 'sube') traSubeSK(t); else if (n === 'techo') dirTechoSK(null, t, { vista: 'cenital', luz: 'ambar', revela: 0, zoom: 1.05 });
   else if (n === 'tiza' || n === 'inserto') traInsertoSK(t, () => utiPizarraPintaSK(t, n === 'tiza' ? { esc: 7, x: .5, y: .52, rot: -.05 } : { esc: 7, x: .5, y: .5, rot: .03, tiza: false, polvo: false }));

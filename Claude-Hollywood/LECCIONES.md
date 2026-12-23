@@ -2100,3 +2100,28 @@ El director vio los capítulos y pidió otra pasada con libertad. Un agente por 
 - **El gancho es una situación que cualquiera ha vivido** («¿Qué le dirías a tu exjefe?»), no un chiste interno.
 - **Al igualar tramos, subir uno casi en silencio dispara el pico de sus golpes.** Un respiro de un cuarto de segundo en cada golpe lo arregla sin bajar el tramo entero (`GOLPES_SKS`: de −0,3 a −2,6 dBTP).
 - **Los insertos que miden por el alto del cuadro se salen en vertical:** se miden por el lado corto.
+
+## Las desventuras de SKI · capítulo 9 «El mundo callado» (11:50, Sordina, 2026)
+Primero de la segunda temporada: una ciudad biblioteca donde no se puede hacer ruido, tres minutos y medio casi sin palabras y un búho enorme que resulta ser el techo. Doce agentes en dos tandas (piezas y escenas), un integrador y dos rondas de revisión de dirección sobre hojas de contacto.
+
+### Contar sin sonido
+- **En un mundo mudo, el ruido se dibuja.** Cada golpe suelta un anillo; así se entiende quién ha hecho ruido y hasta dónde llega aunque se vea sin volumen.
+- **El silencio necesita un suelo.** Un tramo callado no va a cero: un ronquido muy grave y el roce de la ropa hacen que se note la quietud. El silencio de verdad se guarda para un solo momento.
+- **Si algo tapa una frase, se mira primero el ambiente.** En la caída lo que la tapaba era el viento del túnel, no la música: bajarlo al 30 % bajo cada voz subió las líneas de 4–6 a 12–14 dB.
+- **Un chiste físico tiene que leerse en un cuadro.** «Le caen los libros en la cara» no se veía con libros de canto, del color del fondo: hicieron falta siete, grandes y claros, y uno que se queda de sombrero.
+
+### Encuadre
+- **Un personaje gigante se comprueba con lo que cuelga delante.** Farolas, lámparas y puentes lejanos le cruzaban los ojos en cuatro planos. El decorado admite quitar piezas por plano (`sinFarola`, `sinPuente`, `sinSol`).
+- **El píxel de un sprite se redondea a entero (`pxCell`), y una cámara lenta cruza el umbral a mitad de plano:** el personaje cambia de tamaño de golpe. `cap9/pruebas/celdas.js` los lista; se arregla fijando la celda en ese plano, salvo si el zoom es grande.
+- **Si la cámara mira muy arriba, la pintura del cielo se acaba.** El relleno lleva el color de su borde y las mismas estrellas; un azul parecido deja una raya.
+- **Un fundido entre dos rótulos centrados en el mismo sitio se lee como una errata.** Primero se apaga uno y luego asoma el otro.
+
+### Coste y carga
+- **Con la cámara en marcha y sin GPU, trazar la ciudad por píxeles con profundidad cuesta la mitad que cientos de `drawImage` inclinados,** y ya no depende de cuántas casas se tapen. Se calcula a menor resolución y, al parar, entra la capa nítida con un fundido de 0,3 s.
+- **Una animación suelta multiplica los sprites que hay que hornear.** El lazo de la espada giraba con su propio reloj y salían seis copias de cada pose: atado al cuadro del cuerpo, la escena pasó de 22 a 13 s de carga.
+- **El coste se compara con una película ya entregada, medida el mismo día en la misma máquina.** «57 ms» asusta; «el capítulo 8 da 57 y este 22» se entiende. Una cifra de «máquina libre» sin haberla medido es inventada.
+- **Las poses nuevas se ensayan en la carga, no en el primer cuadro que las usa.** Se comprueba saltando con `__seek` en una página recién abierta.
+
+### Pruebas
+- **Una prueba que tarda más de un minuto se parte en tramos que se puedan reanudar** (`audio.js` por trozos de 20 s; `fotos.js` con `T0` y `T1`). El barrido entero de una vez nunca llegó a terminar.
+- **La prueba de voz lista todas las líneas flojas, no las tres peores:** la cuarta también se tiene que entender.

@@ -245,7 +245,7 @@ function nanTalladoSK(txt, cx, cy, size, k, a = 1, pul = 1, peso = 700) { ctx.sa
   if (k > 0) { const w = ctx.measureText(txt).width, x0 = cx - w / 2; ctx.save(); ctx.beginPath(); ctx.rect(x0 - 4, cy - size, (w + 8) * k, size * 2); ctx.clip(); ctx.globalAlpha = a * lerp(.55, 1, pul); ctx.shadowColor = `rgba(255,150,50,${.9 * pul})`; ctx.shadowBlur = size * .5 * pul; ctx.fillStyle = 'rgb(255,186,84)'; ctx.fillText(txt, cx, cy); ctx.shadowBlur = 0; ctx.fillStyle = `rgba(255,240,200,${.6 * pul})`; ctx.fillText(txt, cx, cy - size * .03); ctx.restore(); }
   ctx.restore(); T0(); }
 function sceneFinSK(t) { T_TP = t; SHX = 0; SHY = 0; t = clamp(t, SKFIN.A, SKFIN.END); const S = SKFIN, L = nanLosaSK(), la = clamp(latidoSK(t)), pul = .42 + .58 * la; fill('#000');
-  const cred = nanU(t, S.creditos - .2, S.creditos + .6);
+  const cred = nanU(t, S.creditos - .2, S.creditos + .25); /* la losa se apaga antes de que asome el reparto: los dos títulos caen en el mismo sitio */
   if (cred < 1) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; const z = lerp(1.04, 1, nanS(t, S.A, S.creditos)); ctx.globalAlpha = 1 - cred; ctx.drawImage(L, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z);
     const n = 22, u = nanU(t, S.piedra, S.eter24 + .3);
     for (let i = 0; i < n; i++) { const kk = clamp(u * n * 1.2 - i) * lerp(.55, 1, la), side = i < n / 2, j = side ? i : i - n / 2, x = W * (.1 + .8 * (j + .5) / (n / 2)), y = side ? H * .1 : H * .7, R = nanRunaSK(910 + i), s = H * .03;
@@ -253,7 +253,7 @@ function sceneFinSK(t) { T_TP = t; SHX = 0; SHY = 0; t = clamp(t, SKFIN.A, SKFIN
     ctx.restore(); T0();
     nanTalladoSK('ÉTER: 24 %', W / 2, H * .31, H * .13, nanS(t, S.eter24, S.eter24 + 1.4), 1 - cred, pul); nanTalladoSK('Se anota.', W / 2, H * .5, H * .08, nanS(t, S.seanota, S.seanota + .9), 1 - cred, pul);
     lightsBegin(); T0(); LGF(0, -H * .1 / U, H * .9 / U, '255,160,60', (.08 + .22 * la) * nanS(t, S.eter24, S.eter24 + 1.4) * (1 - cred)); lightsComp(1); }
-  if (cred > 0) { const c0 = S.creditos, a1 = nanS(t, c0 + .1, c0 + .6), a2 = nanS(t, c0 + .4, c0 + .9), a3 = nanS(t, c0 + 1.5, c0 + 2);
+  if (cred > 0) { const c0 = S.creditos, a1 = nanS(t, c0 + .25, c0 + .75), a2 = nanS(t, c0 + .4, c0 + .9), a3 = nanS(t, c0 + 1.5, c0 + 2);
     nanMascaraSK(W / 2, H * .17, Math.max(2, Math.round(H / 720 * 5)), .3 + .7 * la, { a: a1 });
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.globalAlpha = a1; ctx.fillStyle = 'rgb(236,232,226)'; ctx.font = `700 ${H * .075}px "Cinzel", serif`; ctx.fillText('Las desventuras de SKI', W / 2, H * .34);
