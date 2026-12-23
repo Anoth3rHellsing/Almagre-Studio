@@ -2,6 +2,11 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.37.0] — El mar y el bosque con GPU
+- Nuevo módulo de Escenarios, `28_gl.js` (WebGL2 del navegador, sin librerías): **`glMar`** (mar abierto con oleaje, espuma, islas y presets de tarde, atardecer, tormenta y noche; con `playa`, también la orilla) y **`glBosque`** (unos 1700 pinos, rocas, hierba al viento, niebla, rayos de luz y luciérnagas). Se pegan en el lienzo 2D y todo lo demás del motor va encima.
+- Banco de pruebas en `Claude-Hollywood/escenarios/banco-gl/`: mar, bosque y playa, cinco segundos de cada uno.
+- Guía «Entornos GPU» en `ESCENARIOS.md`. Las películas que no los usan no cambian.
+
 ## [1.36.1] — Almagre 2D y Almagre 2.5D
 - Dos skills nuevos, cada uno con su versión y su changelog: [`almagre-2d`](plugins/almagre-2d/) (pixel art en 2D con profundidad, series SKI y Ramiro Lagos) y [`almagre-2-5d`](plugins/almagre-2-5d/) (los mismos personajes como recortes de cartón en un mundo 3D). Un mismo archivo de escenas funciona en los dos.
 - `api.py` conoce los motores nuevos y `verifica.py --t` acepta los segundos separados por comas.
