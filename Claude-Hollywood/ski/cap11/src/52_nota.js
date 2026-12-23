@@ -39,7 +39,7 @@ function notPlanosSK() { const G = SKGRD; return [
   [G.estira - .02, 'estira', [545, 700, 3.5, -92, 60, 0, -112]],
   [G.siempre - .2, 'siempre', [610, 720, 4.8, -104, 40, 0, -120]],
   [G.dentro - .2, 'dentro', [476, 700, 4.5, -72, 30, 0, -100]],
-  [G.pordentro - .2, 'pordentro', [610, 720, 4.8, -104, 40, 0, -120]],
+  [G.pordentro - .2, 'pordentro', [30, 880, 4.2, -108, 40, 0, -122]],
   [G.siento - .2, 'lejos', [330, 800, 1.7, -180, 50, 0, -150]],
   [G.ati - .2, 'ati', [590, 700, 4.3, -98, 50, 0, -115]],
   [G.educacion - .2, 'educacion', [470, 720, 2.5, -132, 50, 0, -135]],
