@@ -1,20 +1,21 @@
-/* SKI · capítulo 6 · LAS CLAVES: lo que publica cada <prefijo>TiemposSK() (las escenas) y no lee m6TiemposSK (la música). Un Proxy apunta cada clave que se
-   lee; sale con error si alguna se queda sin leer. Una clave de corte que no suena también se lee (SON_SK.cortes).
-   uso: SK_TAG=x node pruebas/claves.js */
+/* SKI · capítulo 9 · LAS CLAVES: lo que publica cada <prefijo>TiemposSK() (las escenas) contra lo que hace la música con ello (m9TiemposSK, en 65_musica.js). Tres cosas:
+     sin leer      una clave que nadie mira (un Proxy apunta cada una que se lee): sale con error
+     descartada    se lee, pero la música se queda con otro instante (cae fuera de su escena o no tiene una forma que valga): sale con error
+     sin sonido    un instante sin ningún evento de la partitura cerca (0,6 s antes a 0,2 s después): solo se avisa; puede ser a propósito (los que bajan la mezcla)
+   uso: SK_TAG=x node pruebas/claves.js      (o AUDIO_HTML=ruta de otra página; ESCENA=SKLUN: lista esa escena clave a clave) */
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '';
   let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); }
-  let malas = []; try { const p = await b.newPage(); const cap = process.env.CAP || path.basename(path.resolve(__dirname, '..'));
-    await p.goto('file://' + path.resolve(__dirname, `../../${cap}/dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });
-    malas = await p.evaluate(() => { const usadas = new Set(), pub = new Set(), orig = {};
-      const envuelve = (o, ruta) => new Proxy(o, { get(t, k) { if (typeof k === 'string') usadas.add(ruta + '.' + k); const v = t[k]; return v && typeof v === 'object' && !Array.isArray(v) ? envuelve(v, ruta + '.' + k) : v; } });
-      for (const k of Object.keys(globalThis)) { if (!/^[a-z][a-z0-9]*TiemposSK$/.test(k) || /^(m6|m5|cab|son)TiemposSK$/.test(k) || typeof globalThis[k] !== 'function') continue;
-        const f = globalThis[k]; orig[k] = f; const r0 = f();
-        for (const q in r0) for (const kk in r0[q]) { pub.add(q + '.' + kk); const v = r0[q][kk]; if (v && typeof v === 'object' && !Array.isArray(v)) for (const k3 in v) pub.add(q + '.' + kk + '.' + k3); }
-        globalThis[k] = () => { const r = f(), o = {}; for (const q in r) o[q] = envuelve(r[q], q); return o; }; }
-      try { m6TiemposSK(); } finally { for (const k in orig) globalThis[k] = orig[k]; }
-      return [...pub].filter(x => !usadas.has(x)); });
+  let R; try { const p = await b.newPage(); await p.goto('file://' + (process.env.AUDIO_HTML || path.resolve(__dirname, `../dist/ski-cap9${tag}.html`)) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });
+    R = await p.evaluate(() => { const usadas = new Set(), pub = {}, orig = {}, fns = [], num = v => [].concat(v).flat(3).map(x => x && typeof x === 'object' ? x.t : x).filter(x => typeof x === 'number');
+      for (const k of Object.keys(globalThis)) { if (!/^[a-z][a-z0-9]*TiemposSK$/.test(k) || /^(m\d+|cab|son)TiemposSK$/.test(k) || typeof globalThis[k] !== 'function') continue; const f = globalThis[k]; orig[k] = f; fns.push(k); const r0 = f(); for (const q in r0) for (const kk in r0[q]) pub[q + '.' + kk] = r0[q][kk];
+        globalThis[k] = () => { const r = f(), o = {}; for (const q in r) o[q] = new Proxy(r[q], { get(t, kk) { if (typeof kk === 'string') usadas.add(q + '.' + kk); return t[kk]; } }); return o; }; }
+      let T; try { T = m9TiemposSK(); } finally { for (const k in orig) globalThis[k] = orig[k]; }
+      const EV = filmEventsSK().map(([t]) => t), cerca = x => EV.filter(t => t > x - .6 && t < x + .2).length, sinLeer = [], fuera = [], mudas = [], lista = [];
+      for (const c in pub) { const [q, k] = c.split('.'), n = num(pub[c]), m = num((T[q] && T[q][k]) ?? T[k]); if (!usadas.has(c)) { sinLeer.push(c); continue; } const f = n.length && n.some(x => !m.some(y => Math.abs(x - y) < .001)); if (f) fuera.push(`${c} (${n.map(x => x.toFixed(2))} → ${m.map(x => x.toFixed(2))})`); const s = n.filter(x => !cerca(x)); if (s.length) mudas.push(`${c} ${s.map(x => x.toFixed(2))}`); lista.push([c, n.map(x => +x.toFixed(2)), n.map(cerca)]); }
+      return { fns, n: Object.keys(pub).length, sinLeer, fuera, mudas, lista }; });
   } finally { await b.close(); }
-  if (malas.length) { console.log('claves sin leer:', malas.join(' · ')); process.exit(1); } console.log('claves: todas leídas');
-})();
+  console.log(`${R.fns.join(', ')}: ${R.n} claves`); if (process.env.ESCENA) for (const [c, n, e] of R.lista) if (c.startsWith(process.env.ESCENA + '.')) console.log(' ', c.padEnd(18), n.map((x, i) => `${x} [${e[i]}]`).join('  '));
+  if (R.mudas.length) console.log('sin sonido cerca (aviso):', R.mudas.join(' · ')); if (R.sinLeer.length) console.log('SIN LEER:', R.sinLeer.join(' · ')); if (R.fuera.length) console.log('DESCARTADAS:', R.fuera.join(' · '));
+  if (R.sinLeer.length || R.fuera.length) process.exit(1); console.log('claves: todas leídas y usadas'); })();
