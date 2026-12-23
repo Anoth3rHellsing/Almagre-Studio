@@ -29,7 +29,8 @@
        D.coro (12 sitios en las gradas), D.rodea (12 alrededor del atril), D.sitios: ski, pliego, brusca, atril, hueco, frenteAtril, director, jefa, almohadones, encima, puerta ([x, z, alto]; hueco [x, alto, z]).
        o.atril: 0 | opciones de utiAtrilSK, o.almohadones: 0, o.puf 0…1 (alguien cae en ellos), o.foco 0…1.
    Con guarda y respaldo propio: dirTechoSK (K12), topPoneSK (K11), utiSemaforoSK, utiAtrilSK y utiAlmohadonesSK (K13).
-   COSTE: con la cámara quieta, la cúpula y la ciudad se guardan (sorCapaSK) y solo se pinta lo vivo. Las cifras, en el informe cap9-E8.md.
+   COSTE: con la cámara quieta, la cúpula y la ciudad se guardan (sorCapaSK) y solo se pinta lo vivo.
+   Con la cámara en marcha, la vista, la avenida de fondo y el puente (con o.lectores: 0) se trazan por píxeles con profundidad (SOR_Z_SK); SOR_SK.traza = 0 lo apaga. Las cifras, en el informe cap9-E8.md.
    Prueba: sorPruebaSK(sitio, t, o) · hoja: ../pruebas/sordina.js
    ===================================================================== */
 const SOR_SK = { basto: 1, vista: 2, aveBasto: 2, hor: 1, traza: 1 };   /* basto: 2 mientras la cámara de la vista se mueve (columnas de dos píxeles) */
