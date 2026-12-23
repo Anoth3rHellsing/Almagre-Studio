@@ -140,6 +140,12 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 **El motor:** farsa de puertas. A SKI le chorrea el éter cuando se pone nervioso, y se pone nervioso todo el rato. Mil maneras de esconderlo, menos ponerse un abrigo de los cientos que cuelgan de fondo.
 **La pieza seria:** una polilla joven quiere ver la lámpara grande de cerca. Todos saben cómo acaba eso, y nadie lo dice, porque sería de mala educación. SKI lo dice.
 **El precio:** el resto de la pierna izquierda, bailando. No se para hasta que acaba el vals.
+**Al escribirlo** (`cap11/GUION.md`):
+- La marquesa es ahora la Condesa viuda de Entretela: en el capítulo 6 ya hay una marquesa.
+- La polilla joven es su nieta, Gasa. No sube sin más: SKI la saca a bailar, la acompaña a ver la luz y la trae de vuelta. La luz es una bombilla, y dentro hay un hilo.
+- Se le notaba desde el principio. La condesa le eligió por maleducado: ella no podía decirlo.
+- Grímr usa la cláusula, «No quiero contestar», cuando SKI le pregunta si le diría algo que supieran todos menos él.
+- La pierna derecha sabe bailar sin que nadie le haya enseñado (capítulo 12) y Brusca se come las etiquetas (capítulo 14).
 **Tarjeta:** 40 %.
 
 ### 12 · El anterior
@@ -295,6 +301,7 @@ Aventuras más tranquilas, porque ya no le obliga nadie a buscar el peligro. El 
 - **Música:** al tema de SKI se le cae una nota en cada capítulo. En el 100 % es silencio, y vuelve entero con la voz de Ganga.
 - **Decorado recurrente:** el almacén, con una balda menos vacía cada vez.
 - **Primeros planos dibujados aparte**, desde el guion: la mano izquierda, la cuchara, la sábana, la capa, la silla.
+- **La cara de SKI dibujada de cerca, casi nunca** (del director, al ver el capítulo 10: se ve rara). Como mucho dos por capítulo, y solo si la escena no se entiende sin ella; el guion dice cuáles. El capítulo 10, que lleva quince, se queda como está. En su lugar: acercarse al muñeco (eso funciona), las manos, la nuca, un reflejo pequeño o la cara de quien le escucha. Los primeros planos de los demás personajes gustan y siguen igual.
 - **Orden de trabajo:** el mapa del éter → el 9 → del 10 al 13 (se pueden hacer a la vez) → el 14 → el 15 y el 16 seguidos, con el mismo equipo → el especial.
 
 ## Decidido con el director
@@ -304,3 +311,4 @@ Aventuras más tranquilas, porque ya no le obliga nadie a buscar el peligro. El 
 4. **El primer especial pasa a ser canon** en la serie de SKI.
 5. **El mundo de cartón tiene su capítulo:** el 12 ½, «Papel mojado».
 6. **Se pueden usar piezas de los motores nuevos en la serie normal.** El capítulo 10 estrena la luz de noche de Almagre 2D: un mapa que multiplica el cuadro y deja color solo donde hay lumbre.
+7. **La cara de SKI de cerca, casi nunca.** Dos planos por capítulo como mucho (ver «Producción»).
