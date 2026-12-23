@@ -5,7 +5,7 @@ license: CC-BY-NC-SA-4.0
 ---
 # Almagre 2D
 
-Versión **1.0.0** · Una película = un objeto `FILM` + escenas. Todo es función de `t`. 1 unidad = 1 cm, **x** derecha, **y** arriba (suelo 0), **z** hacia el fondo. Las escenas se escriben igual que en Almagre 2.5D: un mismo archivo sirve en las dos.
+Versión **1.0.1** · Una película = un objeto `FILM` + escenas. Todo es función de `t`. 1 unidad = 1 cm, **x** derecha, **y** arriba (suelo 0), **z** hacia el fondo. Las escenas se escriben igual que en Almagre 2.5D: un mismo archivo sirve en las dos.
 
 ## Qué leer (y qué no)
 | Vas a… | Lee | ≈ tokens |

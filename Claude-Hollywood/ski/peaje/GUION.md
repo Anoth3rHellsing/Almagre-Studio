@@ -17,4 +17,4 @@ No toca el argumento de la serie: es una aventura suelta.
 ## Archivos
 - `comun/`: piezas, decorados, acción y música que comparten las dos.
 - `2d/` y `25d/`: tiempos, escenas y montaje de cada una.
-- `python3 build.py` construye las dos en `dist/`. `pruebas/fotos.sh 2d "7 38 57"` saca cuadros sueltos y `pruebas/mide.js` mide la carga y los ms por cuadro.
+- Necesita Almagre 2D 1.0.1 y 2.5D 1.0.1 o posteriores. `python3 build.py` construye las dos en `dist/`. `pruebas/fotos.sh 2d "7 38 57"` saca cuadros sueltos y `pruebas/mide.js` mide la carga y los ms por cuadro.

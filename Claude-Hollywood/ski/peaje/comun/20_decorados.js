@@ -3,8 +3,7 @@
 function montaEntrada(p) {
   const ces = M.cesped({ c: CESPED }), roc = rocaMat(), tab = M.tablones({ c: [164, 116, 76] });
   p.suelo({ x: [-3600, 3600], z: [-700, 360], mat: ces }).suelo({ x: [-3600, 80], z: [150, 300], y: .4, mat: M.arena({ c: CAMINO }) }).suelo({ x: [-80, 80], z: [150, 360], y: .5, mat: M.arena({ c: CAMINO }) });
-  if (K.hondo2D) p.suelo({ x: [-3600, 3600], z: [360, 540], y: -K.hondo, mat: M.arena({ c: [122, 96, 74] }) });   /* en 2D el agua se pinta después de TODOS los suelos: si empieza pegada a la orilla, la tapa. Se separa con una franja de barro */
-  p.suelo({ x: [-3600, 3600], z: [K.hondo2D ? 530 : 360, 1060], y: -K.hondo, mat: M.agua() }).en({ en: [0, -K.hondo, 0] }, q => q.muro({ de: [-3600, 1060], a: [3600, 1060], alto: K.hondo, mat: roc }));   /* K.hondo: en 2D todos los suelos van detrás de todos los muros, y un muro más hondo de lo que se ve taparía la hierba de delante · el muro, dentro de un grupo bajado: en 2.5D la base de p.muro es «y0» y «y» se ignora */
+  p.suelo({ x: [-3600, 3600], z: [360, 1060], y: -300, mat: M.agua() }).muro({ de: [-3600, 1060], a: [3600, 1060], y: -300, alto: 300, mat: roc });
   p.suelo({ x: [-3600, 3600], z: [1060, 3000], mat: M.cesped({ c: [140, 148, 82] }) }).suelo({ x: [-80, 80], z: [1060, 2600], y: .5, mat: M.arena({ c: CAMINO }) });
   p.fondo('montes', { z: 4300, alto: 1250, ancho: 9000, color: [104, 96, 158], nieve: true }).fondo('bosque', { z: 2950, alto: 430, ancho: 6000, color: [112, 118, 96] });
   p.caja({ x: [-78, 78], y: [-16, 5], z: [352, 1066], mat: M.madera({ c: [120, 82, 58] }), caras: { arriba: tab }, id: 'puente' });
@@ -33,7 +32,7 @@ function montaPuente(p) {
   p.suelo({ x: [-4200, -W1], z: [-900, 3400], mat: ces }).suelo({ x: [W1, 5200], z: [-900, 3400], mat: ces }).suelo({ x: [-4200, -W1], z: [190, 350], y: .4, mat: M.arena({ c: CAMINO }) }).suelo({ x: [W1, 5200], z: [190, 350], y: .4, mat: M.arena({ c: CAMINO }) });
   p.fondo('montes', { z: 4600, alto: 1350, ancho: 9600, color: [104, 84, 150], nieve: true }).fondo('bosque', { z: 3380, alto: 360, ancho: 7000, color: [128, 106, 92] });
   p.caja({ x: [-W1 - 20, W1 + 20], y: [-14, 5], z: [200, 340], mat: M.madera({ c: [122, 82, 58] }), caras: { arriba: tab }, id: 'puente' });
-  for (const x of [-400, 0, 400]) p.cosa(caballete(), { en: [x, -14, 268], sombra: false }); if (!K.hondo2D) for (let i = 0; i < 8; i++) p.cosa(cuerda(), { en: [-W1 + i * 190, 5, 334], sombra: false });
+  for (const x of [-400, 0, 400]) p.cosa(caballete(), { en: [x, -14, 268], sombra: false }); for (let i = 0; i < 8; i++) p.cosa(cuerda(), { en: [-W1 + i * 190, 5, 334], sombra: false });
   const r = mulberry32(5); for (let i = 0; i < 30; i++) { const s = i % 2 ? 1 : -1, z = 430 + r() * 2200, x = s * (W1 + 90 + r() * 1700); p.cosa(r() < .45 ? 'pino' : 'arbol', { en: [x, z], alto: 300 + (i % 4) * 45, sem: i % 4 + 1, mece: .5, color: i % 3 ? [190, 122, 60] : [96, 104, 84] }); }
   for (let i = 0; i < 22; i++) p.cosa(i % 5 ? 'hierba' : 'mata', { en: [W1 + 60 + i * 74, i % 2 ? 372 : 384], sem: i % 4 + 1, mece: 1, color: [164, 142, 74] }).cosa('hierba', { en: [-W1 - 60 - i * 90, 380], sem: i % 3 + 1, mece: 1, color: [164, 142, 74] }); for (let i = 0; i < 9; i++) p.cosa('hierba', { en: [W1 + 90 + i * 190, 150 - i % 2 * 18], sem: i % 4 + 1, mece: 1, color: [150, 132, 68] });
   p.cosa('cartel', { en: [850, 366], txt: 'SALIDA\nSE COBRA\nPOR EL ALTO', alto: 186, id: 'letrero2' }).cosa('farol', { en: [1010, 372] }).cosa('roca', { en: [1420, 380], ancho: 120 }).cosa('banco', { en: [1560, 372] });

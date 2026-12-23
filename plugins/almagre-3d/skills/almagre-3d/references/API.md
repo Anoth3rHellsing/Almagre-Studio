@@ -39,7 +39,7 @@ PIEZA: el constructor. Todas las primitivas aceptan mat (material), color [r,g,b
 - `p.extruye(o)` extruye un contorno [[x,y]…] (y arriba) de z a z+fondo: letras, siluetas, hastiales, arcos
 - `p.panel(o)` panel de una cara mirando a la cámara (−z): cuadro, cartel, pantalla. La textura se ajusta entera; giro/inclina lo orientan
 - `p.suelo(o)` suelo o techo: {x:[a,b], z:[a,b], y, abajo:true (mira hacia abajo: un techo), n (subdivisiones), alt:(x,z)=>altura (terreno)}
-- `p.muro(o)` muro de (x,z) a (x,z), con huecos de verdad: huecos = [{u:[desde,hasta] cm a lo largo, y:[abajo,arriba]}]. La cara buena mira a la DERECHA de quien camina de «de» a «a» (sala: fondo de izquierda a derecha). exterior: material de la cara de fuera
+- `p.muro(o)` muro de (x,z) a (x,z), con huecos de verdad: huecos = [{u:[desde,hasta] cm a lo largo, y:[abajo,arriba]}]. La cara buena mira a la DERECHA de quien camina de «de» a «a» (sala: fondo de izquierda a derecha). exterior: material de la cara de fuera. y: altura de la base (0; vale también y0)
 - `p.siembra(P, L)` la misma pieza muchas veces en UNA llamada: siembra(pieza, [{en, giro, esc, tinte}…]). No cuenta para altura() ni para el inspector: no apoyes personajes encima
 - `p.altura(x, z, yMax = 1e9)` altura de la superficie más alta bajo (x, z) sin pasar de yMax: apoya personajes y utilería. −1e9 si no hay nada
 

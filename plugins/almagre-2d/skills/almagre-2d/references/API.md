@@ -69,6 +69,7 @@ La cámara mira siempre de frente ({ojo, mira, fov}): si «mira» no está delan
 - `plano.panel(o)` cuadro, cartel o ventana pegados a un plano que mira a la cámara: p.panel({en:[x, yBase, z], tam:[w, h], mat})
 - `plano.casa(o)` casa: {en:[x, z] (centro de la fachada, al pie), ancho, alto, fondo, pared, tejado:[r, g, b] o false, filas, cols, puerta, luz, toldo, ladrillo, id}
 - `plano.altura(x, z, yMax = 1e9)` altura del suelo o del mueble más alto bajo (x, z) sin pasar de yMax; −1e9 si no hay
+- `plano.encima_(c, z)` orden de lo que está encima de una caja: después de ella y, entre lo que comparte caja, de lejos a cerca
 - `cara(q, k, m, w, h, H_, tono = 0, lado = false)` textura repetida de una cara, una vez
 
 ## 2d/20_camara.js
@@ -90,6 +91,7 @@ recoge lo vivo de un instante (también lo usan encuadra y el inspector)
 - `mips(T)` ---------- una superficie que baja de A:[y, z] a B:[y, z] a todo lo ancho x0…x1 (suelo, tejado): fila a fila, exacta ----------
 - `frontal(g, T, x0, x1, y0, y1, z)` rectángulo que mira a la cámara
 - `estampa(g, c, q, en, o = {})` sprite medido {c, cell, pie}: sx = −1…1 (espejo o a medio girar)
+- `baseDe(q)` ---------- lo hundido no tapa la orilla: los suelos se dibujan antes que lo demás, así que el agua, un muro o una pieza por debajo de un suelo MÁS CERCANO se recortan con su silueta ----------
 - `pintaAgua(q, t, V)` ---------- agua: refleja lo ya dibujado detrás ----------
 - `D.actor(id, o = {})` personaje: {en:[x, z] (se apoya en lo que haya debajo hasta yMax: 200 cm) o [x, y, z], giro (90 izquierda, −90 derecha), anda, rec, corre (los da ruta), f: postura, desde, esc, id, oculto, vuela, alabeo, a: opacidad, sombra: false}
 - `D.cosa(nm, o = {})` cosa que se mueve: nombre de COSAS o pieza de Px. {en, esc, alabeo (grados), espejo, a, id (la nombra para encuadra y el inspector), …opciones de la cosa}

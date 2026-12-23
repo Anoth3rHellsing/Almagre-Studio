@@ -43,8 +43,10 @@ class Plano {
     return this.mete({ tipo: 'caja', x, y, z3: z, m: r.ladrillo ? M.ladrillo({ c: r.pared }) : M.yeso({ c: r.pared || [214, 178, 134] }), frente: M.fachada({ w, h, ...r }), tejado: tejado && M.teja({ c: tejado }), tejC: tejado, capa: 2, z: z[0], id }); }
   /* altura del suelo o del mueble más alto bajo (x, z) sin pasar de yMax; −1e9 si no hay */
   altura(x, z, yMax = 1e9) { let b = -1e9; for (const s of this.suelos) if (x >= s.x[0] && x <= s.x[1] && z >= s.z[0] && z <= s.z[1] && s.y <= yMax && s.y > b) b = s.y; return b; }
+  /* orden de lo que está encima de una caja: después de ella y, entre lo que comparte caja, de lejos a cerca */
+  encima_(c, z) { return c.z[0] - 3 + 2.8 * (z - c.z[0]) / Math.max(1, c.z[1] - c.z[0]); }
   caja_(x, z, y) { return this.suelos.find(s => s.caja && x >= s.x[0] && x <= s.x[1] && z >= s.z[0] && z <= s.z[1] && y >= s.y - 1); }
 }
-function montaEscena(E) { if (!E.q) { pigmentos(); E.q = new Plano(p => E.monta(p, E)); } return E; }
+function montaEscena(E) { if (!E.q) { pigmentos(); E.q = new Plano(p => E.monta(p, E)); /* lo quieto que se apoya en una caja (una barandilla en su puente) se dibuja después de ella */ for (const q of E.q.L) if (q.tipo === 'cosa' && q.capa === 2 && q.en[1] > 4) { const c = E.q.suelos.find(s => s.caja && Math.abs(q.en[1] - s.y) < 8 && q.en[0] >= s.x[0] && q.en[0] <= s.x[1] && q.en[2] >= s.z[0] && q.en[2] <= s.z[1]); if (c) q.z = E.q.encima_(c, q.en[2]); } } return E; }
 /* textura repetida de una cara, una vez */
 function cara(q, k, m, w, h, H_, tono = 0, lado = false) { const C_ = q.T || (q.T = {}); if (C_[k]) return C_[k]; const T = plano3(cubre(m, w, h, H_), tono); if (lado && !T.fino) T.c = grande(T.c, T.c.width * T.c.height < 2e5 ? 4 : 2); return C_[k] = T; }

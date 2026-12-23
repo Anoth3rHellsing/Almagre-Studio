@@ -2195,10 +2195,10 @@ El punto de partida fue una presentación hecha con three.js: agua y bosque en t
 La misma historia de SKI rodada con los dos motores, para compararlos con Escenarios.
 - **Cada motor pide su chiste.** En el plano, la broma es la distancia (con una regla delante, SKI mide dos dedos); en el de papel, el canto (de lado mide cero). Si la escena se cuenta igual en los dos, no hacía falta el segundo.
 - **Se comparte más de lo que parece:** piezas, decorados, música y la mitad de la acción salen de un solo archivo. Lo propio de cada versión son los tiempos, las cámaras y el truco.
-- **2D: el agua se pinta después de todos los suelos.** Un río hundido y pegado a la orilla tapa la tierra de delante, y los personajes parecen andar sobre el agua. Poca hondura (24 cm) y una franja de barro de metro y medio entre la orilla y el agua. Los muros hacen lo mismo: un barranco hondo se come la hierba del borde.
-- **2D: lo que se apoya en una tabla se dibuja bien solo si está en `vivo()`.** Una barandilla puesta en `monta()` queda detrás del tablero.
-- **La base de un muro es `y0` en 2.5D; `y` se ignora sin avisar.** Si la escena se comparte con el 2D, lo que vale en los dos es bajar un grupo: `p.en({ en: [0, -300, 0] }, q => q.muro(…))`.
-- **2.5D: `D.actor` no tumba, aunque la guía lo diga.** `inclina` solo funciona en `D.cosa`; un personaje caído se hace con `D.cosa(cuadro('ski', { anim: 'reposo', i: 0 }), { inclina: 90 })`.
-- **Los puntos suspensivos se escriben con tres puntos en estos dos motores.** La letra de los diálogos no tiene «…» y pinta «?».
+- **Pintar por capas pide recortar lo que queda debajo.** En 2D los suelos van antes que lo demás, y un río hundido tapaba la orilla: los personajes parecían andar sobre el agua. Lo que está más bajo y más lejos que un suelo se recorta ahora con su silueta (2D 1.0.1). Antes de esa versión: poca hondura y una franja de barro.
+- **Lo que se apoya en algo se ordena con ese algo,** no con su propia profundidad: una barandilla fija quedaba detrás de su puente (arreglado en 2D 1.0.1).
+- **El mismo dato se llama igual en los motores que comparten escenas.** La base de un muro era `y` en 2D e `y0` en 2.5D, y lo que no se conocía se ignoraba sin avisar. Desde 2.5D 1.0.1 valen las dos.
+- **Lo que promete la guía se prueba.** Decía que `D.actor` se podía tumbar con `inclina`, y no hacía nada (arreglado en 2.5D 1.0.1).
+- **Un signo que falta en la letra sale como «?».** Pasaba con «…», que ya está; siguen faltando «º», «ª», «°», «&» y «=».
 - **El verificador no ve si una escena está mal, solo si está rota.** Dio cero fallos con los personajes de pie sobre el río. Hay que mirar los cuadros en grande.
 - **Para comparar motores se mide igual en todos:** dibujar un cuadro y leer un píxel. `__seek` dibuja 31 cuadros en Escenarios, y su `__perf` no espera a que el cuadro se pinte. Sin tarjeta gráfica, a 1080p: Escenarios (capítulo 9) 26 ms, 2D 99 ms, 2.5D 702 ms. Carga: 26 s, 3 s y 16 s.

@@ -5,7 +5,7 @@ license: CC-BY-NC-SA-4.0
 ---
 # Almagre 2.5D
 
-Versión **1.0.0** · El puente entre Almagre 2D y 3D: los sprites originales de SKI y Ramiro Lagos, el mundo del motor 3D. Una película = un objeto `FILM` + escenas; todo es función de `t`. 1 unidad = 1 cm, **x** derecha, **y** arriba (suelo 0), **z** hacia el fondo, grados. Un archivo de escenas de Almagre 2D funciona aquí sin cambios.
+Versión **1.0.1** · El puente entre Almagre 2D y 3D: los sprites originales de SKI y Ramiro Lagos, el mundo del motor 3D. Una película = un objeto `FILM` + escenas; todo es función de `t`. 1 unidad = 1 cm, **x** derecha, **y** arriba (suelo 0), **z** hacia el fondo, grados. Un archivo de escenas de Almagre 2D funciona aquí sin cambios.
 
 ## Qué leer (y qué no)
 | Vas a… | Lee | ≈ tokens |

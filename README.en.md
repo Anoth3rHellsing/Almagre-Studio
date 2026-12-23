@@ -77,7 +77,7 @@ claude plugin install sumi-e-canvas-film@almagre-studio
 
 ### Update
 
-> **Already have the skill? Update it.** Current version: **1.37.2** ([changelog](CHANGELOG.md)). Since 1.34, `SKILL.md` is lighter (with `REGLAS.md` to get started and `LEGADO.md` holding everything from before) and Claude will automatically let you know when a newer version is out.
+> **Already have the skill? Update it.** Current version: **1.37.3** ([changelog](CHANGELOG.md)). Since 1.34, `SKILL.md` is lighter (with `REGLAS.md` to get started and `LEGADO.md` holding everything from before) and Claude will automatically let you know when a newer version is out.
 
 In Claude Code (then restart Claude Code):
 

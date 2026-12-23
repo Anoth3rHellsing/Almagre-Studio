@@ -15,7 +15,6 @@ function accionInicio(t, D) {
 /* Brusca se lleva la regla: s segundos desde que alarga el cuello */
 /* el cruce del puente y el ogro. c = segundos desde que empieza */
 function accionPuente(t, D, c, fin, emp) {
-  if (K.hondo2D) for (let i = 0; i < 8; i++) D.cosa(cuerda(), { en: [-760 + i * 190, 5, 334], sombra: false });   /* en 2D, solo lo de vivo() se dibuja delante de la tabla que pisa */
   const s = t - c, r = ruta(t, [[c - 1, -900, 262], [c + 6.6, 390, 262]], { giro: -90 });
   if (!fin || s < fin) D.actor('ski', { ...r, f: entre(s, 14.2, 16.8) ? { anim: 'miraArriba' } : {}, desde: c + 14.2 });
   if (!emp || s < emp) D.actor('brusca', { ...ruta(t, [[c - 1, -1090, 290], [c + 7.4, 210, 290]], { giro: -90 }), f: s > 7.4 ? { anim: 'mirar' } : {} });

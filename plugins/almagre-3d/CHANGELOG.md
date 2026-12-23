@@ -1,5 +1,9 @@
 # Changelog · `almagre-3d`
 
+## [1.0.3]
+- `p.muro` admite `y` (la altura de la base), además de `y0`: así la misma escena vale en 2D y en 2.5D.
+- La letra de los diálogos tiene «…» (antes salía «?»).
+
 ## [1.0.2]
 - Puntos de extensión para las variantes: `EXTRA_D` (añadir o cambiar funciones de `D`), `HABLA` (quién dibuja los diálogos) y `ACABADO0` (acabado por defecto). Las películas existentes se ven igual.
 - El inspector ya no llama «muy pequeño» a un personaje que mide menos de 60 cm (Ramiro).
