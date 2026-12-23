@@ -1,9 +1,9 @@
 /* El tamaño de cada personaje, plano a plano. pxCell redondea a píxeles enteros: con una cámara que avanza despacio, el sprite da un salto de tamaño a mitad de plano. Esta prueba recorre la película
-   sin pintar, busca los planos en los que pasa y propone un tamaño fijo para cada uno (la tabla de IG9_CELDA_SK en ../src/97_integracion.js). Solo se fija si el plano cambia menos de un 26 % en total.
+   sin pintar, busca los planos en los que pasa y propone un tamaño fijo para cada uno (la tabla de IG10_CELDA_SK en ../src/97_integracion.js). Solo se fija si el plano cambia menos de un 26 % en total.
    SK_TAG=int node pruebas/celdas.js            → los saltos que quedan (con la tabla puesta)
    SK_TAG=int node pruebas/celdas.js tabla      → la tabla, para pegarla (se mide con la tabla quitada) */
-const F = async ([a, z, d, modo]) => { const f0 = flush, p0 = repPintaSK, R = {}, tabla = typeof IG9_CELDA_SK !== 'undefined' ? IG9_CELDA_SK : null, on0 = tabla && tabla.on; let L = null;
-  flush = () => { DLIST = []; }; repPintaSK = function (put_, id, f, x, z, o, c) { const k = o.k ?? 1; if (z - CAM.z > 15 && !(o.a <= .02)) (L[id] ||= []).push([ELENCO[id].cell * k * PS(z) * U, pxCell(id, z, typeof ig9EscalaSK === 'function' ? ig9EscalaSK(id, z, k) : k)]); return p0(put_, id, f, x, z, o, c); };
+const F = async ([a, z, d, modo]) => { const f0 = flush, p0 = repPintaSK, R = {}, tabla = typeof IG10_CELDA_SK !== 'undefined' ? IG10_CELDA_SK : null, on0 = tabla && tabla.on; let L = null;
+  flush = () => { DLIST = []; }; repPintaSK = function (put_, id, f, x, z, o, c) { const k = o.k ?? 1; if (z - CAM.z > 15 && !(o.a <= .02)) (L[id] ||= []).push([ELENCO[id].cell * k * PS(z) * U, pxCell(id, z, typeof ig10EscalaSK === 'function' ? ig10EscalaSK(id, z, k) : k)]); return p0(put_, id, f, x, z, o, c); };
   if (tabla && modo === 'tabla') tabla.on = 0; const ve = t => { T = t; POS = {}; DLIST = []; L = {}; drawSeqSK(t); return L; }, lejos = (p, q) => Math.abs(p - q) > .035 * p, sal = [], S = [];
   try { let k = 0; const N = Math.round((z - a) / d); for (let i = 0; i <= N; i++) { const t = a + i * d, l = ve(t); for (const id in l) (R[id] ||= []).push([t, l[id][0][0], l[id][0][1]]); if (++k % 40 === 0) await new Promise(r => setTimeout(r)); }
     for (const id in R) { const Q = R[id]; let i0 = 0; for (let i = 1; i <= Q.length; i++) { const p = Q[i - 1], q = Q[i]; if (q && q[0] - p[0] < d * 1.5 && !lejos(p[1], q[1])) continue;

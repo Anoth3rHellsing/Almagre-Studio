@@ -28,3 +28,11 @@ ig10CargaSK('Despertando a la Compañía Gris…', () => {});
 ig10CargaSK('Nevando en Hvítmark…', () => { decNieveBokehSK(); decPuffSK(); });
 ig10CargaSK('Subiendo a la loma…', () => { decTunelPaintSK(); });
 ig10CargaSK('Etiquetando frascos…', () => {});
+
+/* ---------- 3 · SKI, LA CABRA Y EL COFRE NO CAMBIAN DE TAMAÑO A MITAD DE PLANO (como en el 9). pxCell redondea a píxeles enteros: con una cámara que avanza despacio, el sprite daba un salto.
+   La tabla la saca pruebas/celdas.js («id desde hasta tamaño»); si alguien mueve una cámara y ya no cuadra (más de un 20 %), manda la cámara ---------- */
+const IG10_CELDA_SK = { on: 1, L: {} };
+for (const q of `pliego 285.57 292.18 17.614|pliego 536.16 536.59 10.868|ski4 537.16 540.099 5.018|ski4 591.36 598.949 7.951|ski4 626.62 630.72 11.077`.split('|')) { const [id, a, z, c] = q.split(' '); (IG10_CELDA_SK.L[id] || (IG10_CELDA_SK.L[id] = [])).push([+a, +z, +c]); }
+function ig10EscalaSK(id, z, k) { const L = IG10_CELDA_SK.on && IG10_CELDA_SK.L[id]; if (!L || z - CAM.z <= 15) return k;
+  for (const q of L) { if (T < q[0]) break; if (T >= q[1]) continue; const r = ELENCO[id].cell * k * PS(z) / q[2]; if (r > .8 && r < 1.25) return k / r; } return k; }
+{ const p0 = repPintaSK; repPintaSK = function (put_, id, f, x, z, o, cabPx) { const k = o.k ?? 1, k1 = ig10EscalaSK(id, z, k); return p0(put_, id, f, x, z, k1 === k ? o : { ...o, k: k1 }, cabPx); }; }
