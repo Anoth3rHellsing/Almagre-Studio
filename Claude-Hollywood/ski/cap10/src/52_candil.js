@@ -39,7 +39,7 @@ function canPlanosFaroSK() { const C = SKCAN; return [
   [C.duerme1 - .5, 'pp1', null],
   [C.duerme1 + 1.15, 'mengua', [16, 706, 7.0, -84, 40, 0, -100]],
   [C.oiga, 'oiga', [-34, 700, 4.7, -106, 0, 0, -112]],
-  [C.aburra - .06, 'pp2', null],
+  [C.aburra - .18, 'pp2', null],
   [C.aburra + 1.05, 'candil', [26, 690, 6.6, -74, 60, 0, -92]],
   [C.quecome, 'oiga', [-34, 700, 4.7, -106, 0, 0, -112]],
   [C.conversacion, 'candil', [26, 690, 6.6, -74, 60, 0, -92]],
