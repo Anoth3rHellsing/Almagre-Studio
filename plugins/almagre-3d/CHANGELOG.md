@@ -1,5 +1,8 @@
 # Changelog · `almagre-3d`
 
+## [1.0.5]
+- `LECCIONES-2D.md` al día, con las lecciones de «Papel mojado».
+
 ## [1.0.4]
 - La letra de los diálogos tiene los signos que faltaban («º», «ª», «°», «&», «=», «€», «#», «@», corchetes…).
 

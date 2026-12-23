@@ -5,7 +5,7 @@ license: CC-BY-NC-SA-4.0
 ---
 # Almagre 3D
 
-Versión **1.0.4** · Una película = un objeto `FILM` + escenas. Todo es función de `t`. 1 unidad = 1 cm, **x** derecha, **y** arriba (suelo 0), **z** hacia el fondo, grados.
+Versión **1.0.5** · Una película = un objeto `FILM` + escenas. Todo es función de `t`. 1 unidad = 1 cm, **x** derecha, **y** arriba (suelo 0), **z** hacia el fondo, grados.
 
 ## Qué leer (y qué no)
 | Vas a… | Lee | ≈ tokens |

@@ -2,6 +2,9 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.37.5] — Lecciones de «Papel mojado»
+- `LECCIONES.md`: cómo contar una historia que aproveche el cartón de Almagre 2.5D (piezas desplegables, planos de lado, manchas en el suelo, colores claros).
+
 ## [1.37.4] — Los signos que faltaban
 - La letra de píxel de los diálogos tiene «º», «ª», «°», «&», «=», «€», «$», «#», «@», corchetes, «<», «>» y comillas inglesas: antes salían como «?».
 

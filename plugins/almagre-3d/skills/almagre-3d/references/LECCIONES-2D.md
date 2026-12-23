@@ -2202,3 +2202,11 @@ La misma historia de SKI rodada con los dos motores, para compararlos con Escena
 - **Un signo que falta en la letra sale como «?», sin avisar.** Pasaba con «…», «º», «&», «€» y otros, que ya están. Si un diálogo lleva un signo raro, se mira en pantalla.
 - **El verificador no ve si una escena está mal, solo si está rota.** Dio cero fallos con los personajes de pie sobre el río. Hay que mirar los cuadros en grande.
 - **Para comparar motores se mide igual en todos:** dibujar un cuadro y leer un píxel. `__seek` dibuja 31 cuadros en Escenarios, y su `__perf` no espera a que el cuadro se pinte. Sin tarjeta gráfica, a 1080p: Escenarios (capítulo 9) 26 ms, 2D 99 ms, 2.5D 702 ms. Carga: 26 s, 3 s y 16 s.
+
+## «Papel mojado»: un corto pensado para el cartón (Almagre 2.5D, 1:51)
+- **El cartón luce cuando es parte de la historia.** En «Peaje» era un acabado; aquí el mundo es un libro desplegable y cada chiste usa el material: ponerse de canto, plegarse, mojarse, hacer de techo. Si el guion funciona igual en otro motor, el cartón sobra.
+- **Un gesto de papel hay que enseñarlo de lado.** SKI inclinado 41° hacia la cámara parecía estar de pie detrás de la grulla. Con un plano a unos 65° de lado se ve la lámina en cuesta y se entiende que es un tejado. `fijo: true`, o la lámina se vuelve hacia la cámara.
+- **Pueblo desplegable:** `D.cosa(pieza, { inclina: 90 * (1 - u) })` con `u` de muelle (se pasa un poco y vuelve) y 0,15 s entre piezas. Con `u` casi 0 no se dibuja: tumbada, se vería el dibujo en el suelo.
+- **Manchas y calcomanías en el suelo:** `inclina: 90` y `grosor: 0`. Con el grosor normal, el canto claro las convierte en losas.
+- **Colores claros y sol:** el blanco y el amarillo se queman con `k` de 1,1. Con `k: .8` y `ambiente: .62` vuelve el color del papel.
+- **Si la cámara rodea el decorado, la habitación necesita la pared de ese lado**, o aparece el cielo detrás.
