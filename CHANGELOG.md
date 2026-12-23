@@ -2,6 +2,9 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.37.2] — «Peaje», el mismo corto en 2D y en 2.5D
+- Lecciones de rodar una historia de SKI con Almagre 2D y con Almagre 2.5D, y medidas de los tres motores con el mismo método. El motor no cambia.
+
 ## [1.37.1] — *Las desventuras de SKI*, hasta el capítulo 9
 - Lecciones de las temporadas 1 y 2 de SKI, de *Alta voz* y del Exportador (los números 1.35.17–1.35.23 de su rama). El motor no cambia.
 

@@ -2190,3 +2190,15 @@ El punto de partida fue una presentación hecha con three.js: agua y bosque en t
 - **En las pruebas sin GPU (SwiftShader) el bosque tarda unos 20 s por cuadro a 960×540 y el mar unos 2–3 s.** Para capturas, `__seek(t, 0)` (sin calentar 30 cuadros, porque no hay estado que calentar). `video.py` lanza Chromium con `--use-gl=swiftshader`: una película larga con estos entornos se exporta muy despacio; en un equipo con GPU conviene probar sin esa opción.
 - **La arena mojada no es un espejo:** reflejaba el disco del sol entero y salía un segundo sol bajo el horizonte. Se recorta el cielo reflejado y el brillo es ancho y suave.
 - **Lo propio que se mete en el entorno (`o.extra`) necesita sombra de contacto,** porque no hay mapa de sombras. Mezcla solo el color (`blendFuncSeparate(…, ZERO, ONE)`): el alfa lo usan los rayos de luz.
+
+## «Peaje»: el mismo corto en Almagre 2D y en 2.5D (1:30 y 1:28)
+La misma historia de SKI rodada con los dos motores, para compararlos con Escenarios.
+- **Cada motor pide su chiste.** En el plano, la broma es la distancia (con una regla delante, SKI mide dos dedos); en el de papel, el canto (de lado mide cero). Si la escena se cuenta igual en los dos, no hacía falta el segundo.
+- **Se comparte más de lo que parece:** piezas, decorados, música y la mitad de la acción salen de un solo archivo. Lo propio de cada versión son los tiempos, las cámaras y el truco.
+- **2D: el agua se pinta después de todos los suelos.** Un río hundido y pegado a la orilla tapa la tierra de delante, y los personajes parecen andar sobre el agua. Poca hondura (24 cm) y una franja de barro de metro y medio entre la orilla y el agua. Los muros hacen lo mismo: un barranco hondo se come la hierba del borde.
+- **2D: lo que se apoya en una tabla se dibuja bien solo si está en `vivo()`.** Una barandilla puesta en `monta()` queda detrás del tablero.
+- **La base de un muro es `y0` en 2.5D; `y` se ignora sin avisar.** Si la escena se comparte con el 2D, lo que vale en los dos es bajar un grupo: `p.en({ en: [0, -300, 0] }, q => q.muro(…))`.
+- **2.5D: `D.actor` no tumba, aunque la guía lo diga.** `inclina` solo funciona en `D.cosa`; un personaje caído se hace con `D.cosa(cuadro('ski', { anim: 'reposo', i: 0 }), { inclina: 90 })`.
+- **Los puntos suspensivos se escriben con tres puntos en estos dos motores.** La letra de los diálogos no tiene «…» y pinta «?».
+- **El verificador no ve si una escena está mal, solo si está rota.** Dio cero fallos con los personajes de pie sobre el río. Hay que mirar los cuadros en grande.
+- **Para comparar motores se mide igual en todos:** dibujar un cuadro y leer un píxel. `__seek` dibuja 31 cuadros en Escenarios, y su `__perf` no espera a que el cuadro se pinte. Sin tarjeta gráfica, a 1080p: Escenarios (capítulo 9) 26 ms, 2D 99 ms, 2.5D 702 ms. Carga: 26 s, 3 s y 16 s.
