@@ -50,7 +50,7 @@ function espGenteSK() { if (ESP_GENTE_SK) return ESP_GENTE_SK; const T = espTcSK
   { q: 5, voz: 10, x: 446, dz: -70, t0: T.todos[1], de: 640, lado: true }, { q: 8, voz: 11, x: -146, dz: -118, t0: T.cria, de: -640, k: .5 }]; }
 /* uno del pueblo en t. Antes del clonc empujan; luego miran a SKI; en agachan se agachan; en su t0 se levantan y ponen la espalda */
 function espVecinoSK(put_, t, i, D, o = {}) { const G = espGenteSK()[i], L = SKLOM, T = espTcSK(), z0 = D.sitios.puerta(clamp(G.x, -290, 290)) - 16, lado = G.x > 0 ? 1 : -1, lejos = Math.abs(G.dz) > 1; let x = G.x, z = z0 + G.dz, q = { sem: i, ...o };
-  if (t < L.clonc + .25) { q = { ...q, anim: 'empuja', fase: i * .37 }; if (lejos) z = z0 - 84; }
+  if (t < L.clonc + .25) { q = { ...q, anim: 'empuja', fase: i * .37 }; if (lejos) z = z0 - 84; const e = t - L.A - ESP_CRUZA_SK, a = espS(espU(e, -.06, .14)) * (1 - espU(e, .95, 1.65)); if (a > 0) { x += lado * 62 * a; if (e < .95) q = { ...q, anim: 'reposo', dir: -lado, mira: [e < .3 ? .2 : lado > 0 ? -.5 : .8, .1] }; else q = { ...q, anim: 'anda', dir: -lado, paso: 62 * (1 - a) }; } }
   else if (t < T.agachan + .03 * i) { q = { ...q, anim: 'reposo', dir: -lado, mira: [.4, -.35] }; if (lejos) { x = G.de; z = z0 - 130; } }
   else if (t < G.t0 - (lejos ? Math.abs(G.de - G.x) / 120 + .85 : .95)) { q = { ...q, anim: 'agacha', t0: T.agachan + .06 * i, luego: 'agachada', dir: -lado }; if (lejos) { x = G.de; z = z0 - 130; } }
   else if (lejos) { const v = G.k ? 120 : 150, x1 = G.de, d = Math.abs(x1 - G.x), sale = G.t0 - d / v; if (t < sale) { x = x1; z = z0 - 130; q = { ...q, anim: 'levanta', t0: sale - .8, dir: -lado, luego: 'reposo', antes: 'agachada' }; } else if (t < G.t0) { const u = espU(t, sale, G.t0); x = espMz(x1, G.x, u); z = espMz(z0 - 130, z, u); q = { ...q, anim: 'corre', dir: -lado, paso: d * u }; } else q = { ...q, anim: G.lado ? 'empujaLado' : 'espalda', ...(G.lado ? { dir: -lado } : {}) }; }
@@ -62,6 +62,29 @@ function espVecinoSK(put_, t, i, D, o = {}) { const G = espGenteSK()[i], L = SKL
 /* Borrego (sin abrigo) y Candil (dormido) llegan los últimos y se meten en los huecos, a los lados de SKI */
 function espChicosSK(put_, t, D, o = {}) { const T = espTcSK(), z = D.sitios.ski[1] - 56; if (t >= T.borrego - 5) { const x1 = -76, tl = T.borrego, v = vecVelSK('borrego', 'anda'), x = t < tl ? x1 - (tl - t) * v : x1; vecBorregoSK(put_, t, x, z, { y: D.alto(x, z), ...espLuzSK(x, z), anim: t < tl ? 'anda' : 'empuja', dir: 1, habla: espHablaSK('borrego', t) || espCantaSK(7, t) > 0, ...(t < tl ? { paso: (t - tl) * v + 900 } : {}), ...(o.borrego || {}) }); }
   if (t >= T.candil - 9) { const x1 = 74, tl = T.candil, v = vecVelSK('candil', 'anda'), x = t < tl ? x1 + (tl - t) * v : x1; vecCandilSK(put_, t, x, z - 10, { y: D.alto(x, z), ...espLuzSK(x, z), anim: t < tl ? 'anda' : 'empujaDormido', dir: -1, ojos: 0, ...(t < tl ? { paso: (tl - t) * v } : {}), ...(o.candil || {}) }); } }
+
+/* LA LLEGADA: el trineo (Pliego, con SKI sentado encima, y Brusca detrás) abre de golpe los portones y entra. e: segundos desde el principio. ESP_CRUZA_SK: cuándo pasa por la rendija; ESP_BAJA_SK: cuándo salta SKI */
+const ESP_CRUZA_SK = .8, ESP_BAJA_SK = 1.06, ESP_LADO_SK = { pliego: [236, 524], brusca: [334, 536], empuja: [160, 566] };
+const espTrineoSK = e => { const K = [[0, -4, 1500], [ESP_CRUZA_SK, -8, 712], [ESP_BAJA_SK, 14, 566], [1.4, 130, 455], [1.95, 360, 350]]; let i = 0; while (i < K.length - 2 && e >= K[i + 1][0]) i++; const [a, x0, z0] = K[i], [b, x1, z1] = K[i + 1], u = (e - a) / (b - a); return [espMz(x0, x1, u), espMz(z0, z1, u)]; };
+const espAbreSK = (t, auto) => { const e = t - SKLOM.A - ESP_CRUZA_SK, k = espS(espU(e, -.1, .04)) * (1 - espS(espU(e, .5, 1.25))); return Math.max(auto, 62 * (1 - espU(e, .5, 1))) * (1 - k) + 250 * k; };
+/* la nieve que levanta algo que va por pos(e) entre e0 y e1: cada copo nace donde estaba, sale hacia los lados y cae */
+function espNieveSK(put_, e, pos, e0, e1, D, o = {}) { const n = o.n ?? 90, L = []; for (let i = 0; i < n; i++) { const h = j => hsh(i * 3.7 + (o.sem ?? 0), j), b = e0 + (e1 - e0) * (i + h(1)) / n, a = e - b, vida = .4 + .45 * h(2); if (a < 0 || a > vida) continue; const [x, z] = pos(b), sg = h(3) < .5 ? -1 : 1, X = x + sg * (16 + (60 + 190 * h(4)) * a) * (o.ancho ?? 1), Y = D.alto(x, z) + Math.max(0, (90 + 260 * h(5)) * (o.alto ?? 1) * a - 420 * a * a), Z = z - 26 * h(6); L.push([X, Y, Z, a / vida, 5 + 10 * h(7), i % 4 === 0, a]); }
+  /* lo recién levantado, por delante; las nubes que va dejando, por detrás */ const [, z1] = pos(clamp(e, e0, e1)), de = q => o.zs !== undefined || (q[5] ? !o.limpio && q[6] < .07 : q[6] < .22);
+  for (const [zz, F] of [[o.zs ?? z1 - 3, L.filter(de)], [z1 + (o.atras ?? 60), L.filter(q => !de(q))]]) if (F.length) put_(zz, () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const px = Math.max(1, Math.round(H / 240)); const N = senBocasSK(); ctx.imageSmoothingEnabled = false; F.forEach(([X, Y, Z, u, d, nube], i) => { if (Z - CAM.z < 40) return; const q = toPx(PJ(X, -Y, Z)); if (nube) { const R = (16 + 44 * u) * (.7 + d / 20) * (o.alto ?? 1) * PS(Z) * U; ctx.globalAlpha = .8 * (1 - u); ctx.drawImage(N[i % 8], Math.round(q[0] - R), Math.round(q[1] - R), Math.round(2 * R), Math.round(2 * R)); return; } const r = Math.max(px, Math.round(d * (1 - .5 * u) * PS(Z) * U / px) * px); ctx.globalAlpha = 1 - u * u; ctx.fillStyle = i % 3 ? '#ffffff' : '#cfdefa'; ctx.fillRect(Math.round(q[0] / px) * px - (r >> 1), Math.round(q[1] / px) * px - (r >> 1), r, r); }); ctx.restore(); T0(); }); }
+function espLlegaSK(put_, t, D, xf, zf) { const L = SKLOM, e = t - L.A, C = ESP_CRUZA_SK, B = ESP_BAJA_SK, bote = 7 * Math.abs(Math.sin(e * 15)) * (e < B ? 1 : .5), y = (x, z) => D.alto(x, z) + (z > 700 ? 0 : 26 * Math.sin(PI * espU(e, C, B + .1))) + bote; let R = null;
+  if (e < 1.95) { const [x, z] = espTrineoSK(e), R0 = pliego10SK(put_, t, x, z, { ...D.opcSK(x, z), y: y(x, z), k: 1.5, anim: 'trineoGrita', dir: 1 });
+    const [bx, bz] = espTrineoSK(Math.max(0, e - .1)); brusca10SK(put_, t, bx - 58, bz + (e < .1 ? 150 * (1 - e * 10) + 1 : 1), { ...D.opcSK(bx, bz), y: D.alto(bx, bz) + bote * .7, anim: 'trineo10', dir: 1 });
+    if (e < B) R = espSinCeldaSK(() => espSkiSK(put_, t, R0.asiento[0], z - .5, D, { y: R0.asiento[1], anim: 'trineo', dir: 1, expr: 'alarma', sombra: false })); }
+  if (e >= B) { /* salta de la tapa, cae de pie y frena patinando hasta su sitio */ const [x0, z0] = espTrineoSK(B), u = espU(e, B, B + .3), f = 1 - Math.pow(1 - espU(e, B + .3, 2.05), 2), xa = -78, za = 616, x = u < 1 ? espMz(x0 - 14, xa, u) : espMz(xa, xf, f), z = u < 1 ? espMz(z0, za, u) : espMz(za, zf, f);
+    R = espSkiSK(put_, t, x, z, D, u < 1 ? { y: D.alto(x, z) + 82 * (1 - u) + 46 * Math.sin(PI * u), anim: 'susto', i: Math.min(5, 1 + Math.floor(u * 4)), dir: 1 } : e < 2.05 ? { anim: 'enderezar', i: Math.min(5, Math.floor(espU(e, B + .3, 2.05) * 6)), dir: 1 } : { anim: 'miraArriba', t0: L.A + 2.05, dir: 1 });
+    espNieveSK(put_, e, b => { const f = 1 - Math.pow(1 - espU(b, B + .3, 2.05), 2); return [espMz(xa, xf, f) + 14, espMz(za, zf, f)]; }, B + .28, 1.85, D, { n: 60, sem: 40, ancho: .5, alto: .6, atras: 6, limpio: true }); }
+  espNieveSK(put_, e, espTrineoSK, 0, 1.8, D, { n: 220, ...(e > B ? { atras: 660 - espTrineoSK(e)[1] } : {}) })   /* cuando SKI ya ha saltado, la estela queda detrás de él */; espNieveSK(put_, e, () => [0, 690], C - .03, C + .1, D, { n: 80, sem: 90, ancho: 1.7, alto: 1.5, zs: e < B ? 600 : 662 });
+  return R; }
+/* la tabla de tamaños fijos (97_integracion.js) es para cuando está de pie: en el trineo viene de lejos y crece */
+function espSinCeldaSK(f) { const C = typeof IG10_CELDA_SK !== 'undefined' ? IG10_CELDA_SK : null, on = C && C.on; if (C) C.on = 0; try { return f(); } finally { if (C) C.on = on; } }
+/* y luego se quedan ahí, a la derecha, donde pararon. Cuando empuja el pueblo, Brusca se levanta, va y empuja con la cabeza */
+function espLadoTrineoSK(put_, t, D, n) { const L = SKLOM, S = ESP_LADO_SK, op = (x, z) => ({ y: D.alto(x, z), ...espLuzSK(x, z) }), T = espTcSK(); { const [x, z] = S.pliego; pliego10SK(put_, t, x, z, { ...op(x, z), anim: t < L.golpe - 1 ? 'reposo' : t < L.ojos ? 'asustado' : 'reposo', dir: -1 }); }
+  const [x0, z0] = S.brusca, [x1, z1] = S.empuja, d = x0 - x1, v = 62, tl = T.borrego + .3, u = espU(t, tl - d / v, tl), x = espMz(x0, x1, u) + (n === 'candil' ? 36 : 0) /* en el plano de Candil, que no lo tape */, z = espMz(z0, z1, u); brusca10SK(put_, t, x, z, { ...op(x, z), dir: -1, ...(u <= 0 ? { anim: 'masticar' } : u < 1 ? { anim: 'andar', paso: d * u } : t < T.toc ? { anim: 'empuja' } : { anim: 'masticaMira' }) }); }
 
 /* encuadres del paso: cEnc(x, z, zum, alto que se mira (−, arriba), a qué altura del cuadro cae, z de la cámara, alto de la cámara) */
 const ESP_ENC_SK = {
@@ -80,14 +103,14 @@ function sceneEspaldaSK(t) { T_TP = t; SHX = 0; SHY = 0; t = Math.max(t, SKLOM.A
   if (n === 'abanicoIns') { utdAbanicoSK(t); espLadoSK(P); return; }
   if (n === 'gorraPp') { morGorraPpSK(t, { t0: L.gorra, dur: 4.1 }); espLadoSK(P); return; }
   if (n === 'puertaPp') { morPuertaPpSK(t, { q: [4, 'amarra', 1], golpe: .12, habla: espHablaSK('morsa', t) ? 0 : espHablaSK('morsa2', t) ? 2 : undefined }); espLadoSK(P); return; }
-  camSet(P.B ? casCamSK(P.A, P.B, espS(P.u)) : { ...P.A }); lightsBegin(); T0(); tiembleSK(t, [[T.clonc, .35], [T.golpe, 1.1]]); luzNocheSK({ amb: 'ventisca', faro: n === 'calma' ? .95 : n === 'bahia' ? .2 : .3, faroAng: faroSK(L.calma + 1.6).ang });
+  camSet(P.B ? casCamSK(P.A, P.B, espS(P.u)) : { ...P.A }); lightsBegin(); T0(); tiembleSK(t, [[L.A + ESP_CRUZA_SK - .04, .55], [T.clonc, .35], [T.golpe, 1.1]]); luzNocheSK({ amb: 'ventisca', faro: n === 'calma' ? .95 : n === 'bahia' ? .2 : .3, faroAng: faroSK(L.calma + 1.6).ang });
   if (n === 'pueblo' || n === 'boya' || n === 'bahia') { senPuebloSK(put, t, { items: () => {} }); espLadoSK(P); return; }
-  senPasoSK(put, t, { items: (put_, t_, D) => espItemsSK(put_, t, P, D) }); espLadoSK(P); }
+  senPasoSK(put, t, { ...(n === 'llega' ? { abre: espAbreSK(t, senPasoAutoSK(t).abre) } : {}), items: (put_, t_, D) => espItemsSK(put_, t, P, D) }); espLadoSK(P); }
 function espItemsSK(put_, t, P, D) { const L = SKLOM, T = espTcSK(), n = P.n, zS = D.sitios.ski[1], cerca = !/^(nube|nada|llega|agachan|calma|todos|dosMas|baja)$/.test(n); luzVentiscaSK(put_, t, { ...(cerca ? { cerca: 0 } : {}), k: t < L.baja ? 1 : espMz(1, .35, espU(t, L.baja, L.toc)) });
   if (t >= L.grimr - .1) luzFocoSK(0, 105, zS + 6, 150, { col: [206, 222, 255], k: .34, aire: .05, color: .5, actor: 0 });   /* él es oscuro: algo claro detrás */
   /* la avalancha asoma por encima de los portones: la ve el público, y él no */ if (n === 'nube' || n === 'nada') { const a = n === 'nube' ? espMz(980, 1500, P.u) : espMz(1120, 1720, P.u * P.u); put_(1185, () => senAvalanchaSK(null, t, { put: false, z: 1560, y: 180, ancho: 3400, alto: a, n: 64, restos: .5 })); }
   /* SKI */ let R, o = {}, x = 0, z = zS;
-  if (n === 'llega') { const v = 205, tl = L.A + 2.25, u = Math.max(0, tl - t); x = -34 - u * v; z = 640 - u * 28; o = t < tl ? { anim: 'correr', recorrido: (t - L.A) * v } : { anim: 'miraArriba', t0: tl }; }
+  if (n === 'llega') R = espLlegaSK(put_, t, D, -34, 640);
   else if (t < L.mevoy - .06) { x = -34; z = 640; o = { anim: n === 'grita' ? 'grita2' : 'reposo', dir: 1, t0: L.podian, dur: L.podianE - L.podian }; }
   else if (t < L.conque - .1) o = { anim: 'contraPuerta', vista: 'frente' };
   else if (t < L.brazos) o = { anim: 'contraPuerta', vista: 'frente', i: t < L.donde ? 4 : 0 };
@@ -98,7 +121,8 @@ function espItemsSK(put_, t, P, D) { const L = SKLOM, T = espTcSK(), n = P.n, zS
   else if (t < T.resbala) o = { anim: 'trancaOjos', t0: L.ojos + .3, dur: 1.5 };
   else if (t < T.resbala + 1) o = { anim: 'trancaResbala', t0: T.resbala, dur: 1 };
   else o = { anim: 'trancaAguanta', ...(espEn(t, L.h1 + .5, L.uno) || espEn(t, L.baja, L.baja + 1.7) || espEn(t, L.toc + .1, L.calma + 1) ? { expr: 'lado' } : {}) };
-  R = espSkiSK(put_, t, x, z, D, o); if (R) luzCaraSK(R, t);
+  if (n !== 'llega') R = espSkiSK(put_, t, x, z, D, o); if (R) luzCaraSK(R, t);
+  /* los del trineo, a un lado */ if (/^(clonc|nube|agachan|nada|golpe|dosMas|todos|candil|baja|toc|calma)$/.test(n)) espLadoTrineoSK(put_, t, D, n);
   /* el pueblo */ const quien = n === 'cara' || n === 'piernas' ? [] : n === 'grita' ? [0] : n === 'mevoy' ? [0, 1] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; for (const i of quien) { const G = {}; if (i === 0 && t < L.clonc) G.fijo = t < L.todavia - .1 ? {} : { anim: espHablaSK('amarra', t) ? 'habla' : 'empujaLado', dir: -1 }; if (i === 0 && t >= L.clonc + .25 && t < L.agachan) G.fijo = { anim: espHablaSK('amarra', t) ? 'habla' : 'reposo', dir: -1, mira: [.5, -.4] }; espVecinoSK(put_, t, i, D, G); }
   if (t >= L.dos - .1) espChicosSK(put_, t, D); }
 
@@ -129,13 +153,14 @@ function espDentroSK(put_, t, P, S) { const D = SKDSH, T = espTdSK(), n = P.n, A
   /* SKI, apoyado en la pared */ const [xs, zs] = A.ski, hab = espLineaSK('ski', t, 0), de = n === 'espalda', q = de ? { anim: 'gotea', vista: 'espalda' } : t < T.apoya + .4 ? { anim: 'tablaApoya', t0: T.apoya - .4, dur: .8 } : { anim: hab || n === 'busca' ? 'goteaHabla' : 'gotea' }; if (n === 'busca' && t > D.busca + .9) q.expr = 'abajo';
   const R = espSkiSK(put_, t, xs, zs, S, q);
   if (t >= T.arenque && R && R.brazos) utdArenqueSK(put_, ...R.brazos.centro, { zs: zs - 3, rot: R.brazos.ang });
-  if (n === 'tabla' || n === 'arenque') { const e = n === 'tabla' ? t - T.apoya - .3 : 0, x = n === 'tabla' ? -34 - Math.max(0, e) * 60 : -62, z = 912; morPoneSK(put_, t, n === 'tabla' ? 1 : 'padre', x, z, op(x, z, n === 'tabla' ? { anim: e > 0 ? 'anda' : 'sostiene', dir: e > 0 ? -1 : 1, paso: e * 60 } : { anim: t < T.arenque ? 'ofrece' : 'asiente', t0: t < T.arenque ? D.arenque : T.arenque, dir: 1 })); }
+  if (n === 'tabla' || n === 'arenque') { const e = n === 'tabla' ? t - T.apoya - .3 : 0, x = n === 'tabla' ? -34 - Math.max(0, e) * 60 : -84, z = n === 'tabla' ? 912 : 868; morPoneSK(put_, t, n === 'tabla' ? 1 : 'padre', x, z, op(x, z, n === 'tabla' ? { anim: e > 0 ? 'anda' : 'sostiene', dir: e > 0 ? -1 : 1, paso: e * 60 } : { anim: t < T.arenque ? 'ofrece' : 'asiente', t0: t < T.arenque ? D.arenque : T.arenque, dir: 1 })); }
   if (/cumplido|porque|asiente/.test(n)) { const [x, z] = A.amarra; morAmarraSK(put_, t, x, z, op(x, z, n === 'asiente' ? { anim: 'asienteLento', t0: D.asiente + .2, dir: 1, gorra: false } : { anim: espHablaSK('amarra', t) ? 'habla' : 'reposo', dir: 1, gorra: false })); }
   if (!/duerme|candil|cerca|entra|lumbre|espalda|busca|boya|haciafrio|respuesta|cumplido|porque|asiente/.test(n)) { const [x0, z] = A.pliego, x = n === 'nueve' ? -112 : x0; pliego10SK(put_, t, x, z, op(x, z, { anim: espHablaSK('pliego', t) ? 'hablar' : 'reposo', dir: n === 'nueve' ? -1 : 1 })); }
   /* Boya y su padre: entran de la mano; ella mira la lumbre; luego se mete debajo del brazo de SKI; al final, a contarle cosas al fuego */
   if (n === 'entra' || n === 'lumbre') { const u = espU(t, T.entra[0] - .2, D.entra + 2.6), x = espMz(-172, -196, u), z = n === 'lumbre' ? 880 : espMz(1030, 900, u); morDeLaManoSK(put_, t, x, z, { ...op(x, z, {}), anda: n === 'entra', paso: u * 150, dir: -1, ...(n === 'lumbre' ? { boya: { mira: [t < D.entra + 3.5 ? -.9 : .9, .1] } } : {}) }); }
   else if (t >= D.cumplido - .1) { const fin = n === 'duerme' || n === 'candil', [x, z] = fin ? A.boyaFin : A.boya; if (n !== 'nueve' && n !== 'asiente') morBoyaSK(put_, t, x, z, op(x, z, fin ? { anim: 'hablaLumbre', dir: 1 } : { anim: 'mira', dir: 1, mira: [.5, .9] })); }
-  if (t >= D.entra) utdLumbreSK(put_, t, S.sitios.estufa ? S.sitios.estufa.x : -62, 37, 858, { nivel: 1, k: 1.15, zs: 878, luz: false, humo: false, ...(n === 'duerme' ? { hacia: A.boyaFin[0] } : {}) });
+  /* la lumbre vive en la boca de la estufa: de su tamaño, pintada justo después de la estufa (el que pase por delante la tapa). Solo asoma cuando Boya le habla, al final */
+  if (t >= D.entra) { const as = n === 'duerme' ? espS(espU(t, D.duerme + 1.5, D.duerme + 2.3)) : 0; utdLumbreSK(put_, t, S.sitios.estufa.x, 35, 883, { nivel: 1, k: .46 + .22 * as, zs: 911.5, luz: false, humo: false, chispas: as > 0, ...(as > 0 ? { inclina: -.75 * as } : {}) }); }
   { const [x, z] = A.candil; vecCandilSK(put_, t, x, z, op(x, z, { y: 0, anim: 'silla', dir: -1 })); } }
 
 /* =====================================================================
