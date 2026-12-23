@@ -28,3 +28,7 @@ ig11CargaSK('Despertando a la Compañía Gris…', () => {});
 ig11CargaSK('Nevando en Hvítmark…', () => { decNieveBokehSK(); decPuffSK(); });
 ig11CargaSK('Subiendo a la loma…', () => { decTunelPaintSK(); });
 ig11CargaSK('Etiquetando frascos…', () => {});
+
+/* ---------- ENSAYO GENERAL: los cuadros sueltos que tardaban más de 80 ms la primera vez (tirones.js, con la máquina libre). Se pintan una vez en la carga ---------- */
+const IG11_LENTOS_SK = [97, 149.333, 175.917, 278.667, 403.917, 489.5, 505.667, 527.75, 553.833, 600.833, 676.667, 709.333];
+LOAD_SK.push(['Repasando la etiqueta…', () => { ctx.save(); for (const t of IG11_LENTOS_SK) try { T = t; POS = {}; luzEmpiezaSK(t); drawSeqSK(t); } catch (e) { console.warn('ensayo ' + t + ': ' + e.message); } ctx.restore(); T0(); POS = {}; }]);

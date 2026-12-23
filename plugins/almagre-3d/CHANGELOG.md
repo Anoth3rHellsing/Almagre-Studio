@@ -1,5 +1,8 @@
 # Changelog · `almagre-3d`
 
+## [1.0.8]
+- `LECCIONES-2D.md` al día, con las lecciones de «Etiqueta».
+
 ## [1.0.7]
 - `LECCIONES-2D.md` al día, con las lecciones de los primeros planos de SKI.
 

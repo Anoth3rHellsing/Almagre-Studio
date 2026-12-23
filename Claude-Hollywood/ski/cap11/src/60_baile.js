@@ -67,7 +67,7 @@ function baiPlanosSK() { if (BAI_PL_SK) return BAI_PL_SK; const B = SKBRR, R = b
   [B.mira + .35, 'mira', baiEnSK(1060, 130, 800, 70)],
   [B.precioso - .17, 'precioso', null, { arriba: 1 }],
   [B.tiraun - .1, 'tira', baiEnSK(1110, 98, 480, 90), { arriba: 1 }],
-  [R.otra, 'vuelven', { x: 0, y: -185, z: 780, zoom: 1, tx: 0, ty: 30 }],
+  [R.otra, 'vuelven', { x: 0, y: -185, z: 780, zoom: 1, tx: 0, ty: 30 }, { arriba: 1 }],
   [R.otra + 2 * R.c, 'vuelta', baiEnSK(X(R.otra + 2.6 * R.c), 105, 620, 60)],
   [B.ocho, 'ocho', baiEnSK(880, 160, 1240, 70)],
   [B.ocho + 3 * R.c, 'ultima', null],

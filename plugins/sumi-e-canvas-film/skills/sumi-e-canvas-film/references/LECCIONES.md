@@ -2227,3 +2227,16 @@ La misma historia de SKI rodada con los dos motores, para compararlos con Escena
 - **Girar la cabeza en el parpadeo.** Dos posturas y un parpadeo entre ellas se leen como un giro; no hacen falta intermedios. Para seguir a alguien que cruza, tres posturas (un lado, de frente, el otro) y los ojos moviéndose entre medias.
 - **Volúmenes calculados en la carga, en hilos aparte.** Trazar una cabeza por píxel cuesta medio segundo por postura. En `Worker` se hacen mientras carga lo demás, y si el navegador los prohíbe se hacen en la propia página: hay que comprobar que las dos vías dan los mismos píxeles.
 - **La luz de un plano cercano respeta la historia.** Antes de que SKI lleve el farol no puede haber luz cálida en su máscara.
+
+## «Etiqueta»: un baile, mucha gente y la misma sala (SKI, capítulo 11, 13:26)
+- **De muy cerca, la ropa negra es una mancha.** Ampliar el sprite para enseñar una pierna daba un bulto oscuro sobre otros bultos. Si el plano cuenta un cambio en un detalle, se dibuja aparte, de lado y sobre un fondo claro, con el cambio ocurriendo (el cuero que se va en virutas).
+- **Si el chiste es un objeto parado, primero el objeto.** La orquesta callándose no se entendía hasta ver, 0,8 s, la cremallera a medio subir. Después ya vale el plano general.
+- **En una conversación larga, un plano para quien escucha.** Varios medios seguidos del que habla cansan. La frase sigue y se ve al que la oye sin querer.
+- **Bailar en la misma sala no obliga a repetir el fondo.** La pareja se mueve de sitio entre plano y plano (la pista, los retratos, la orquesta) y cada frase tiene el suyo.
+- **En penumbra, quien hace algo lleva más luz que quien mira.** Los nobles que se desmayaban tenían la misma luz que el resto y no se veían caer. Basta subirles el filo y bajarles la sombra.
+- **Lo que un personaje lleva encima sigue a la postura.** La sombra hacía la reverencia y los frascos que la forman se quedaban de pie. Cada pieza guarda cuánto se corre con la inclinación entera.
+- **Un bocadillo no cambia de lado en un corte.** Si la frase cruza un corte, el plano nuevo hereda el lado del anterior. Lo busca `pruebas/bocadillos.js`; suele ser un actor de fondo que fija su propia posición (`pos: false`).
+- **Cámara quieta en los decorados caros.** El fondo se pinta una vez por corte y no en cada cuadro. Los acercamientos lentos costaban mucho y no añadían nada.
+- **Los cuadros lentos se ensayan en la carga.** `tirones.js` da la lista de los que tardan la primera vez; se pintan una vez al cargar. En los tramos vueltos a medir, los de más de 60 ms bajaron de diez a seis, y el peor de 124 a 101.
+- **Los tiempos se miden con la máquina libre.** Con varios trabajos a la vez la carga parecía de 110–147 s; sola, unos 50. No se recorta nada por una medida hecha con prisa.
+- **El sonido se mide a trozos.** Trozos de 20 s, cada uno en su proceso y con 6 s de colchón, que se guardan: si se corta, sigue por donde iba.

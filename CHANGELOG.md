@@ -2,6 +2,9 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.37.8] — Lecciones de «Etiqueta»
+- `LECCIONES.md`: insertos en vez de ampliar ropa negra, un plano para quien escucha, luz para quien actúa en penumbra, bocadillos que no saltan en un corte y ensayar en la carga los cuadros lentos.
+
 ## [1.37.7] — Primeros planos de SKI
 - `LECCIONES.md`: posturas en vez de caras repetidas, girar la cabeza en el parpadeo y volúmenes calculados en hilos aparte durante la carga.
 

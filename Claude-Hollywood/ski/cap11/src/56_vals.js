@@ -68,7 +68,7 @@ function valPlanosValsSK() { const V = SKVLS, P = valPSK; return [
   [P(81), 'ret2', [375, 1400, 6.4, -558, 0, 300, -558]],
   [P(84), 'ret3', [210, 1400, 6.4, -356, 0, 300, -356]],
   [P(87), 'quienes', [120, 760, 2.3, -150, 20, -300, -170]],
-  [V.presentado - .08, 'presentado', null],
+  [V.presentado - .16, 'presentado', null],
   [V.dondeestan - .08, 'donde', [-60, 760, 2.7, -130, 30, -200, -150]],
   [V.alto - .08, 'alto', null],
   [P(108), 'aprieta', null],
@@ -203,10 +203,11 @@ function sceneBalconSK(t) { T_TP = t; SHX = 0; SHY = 0; t = b11Cl(t, SKBLC.A, SK
   /* lo que mira cuando lo entiende: la pared, y la puerta que nadie ha cerrado bien */
   if (n === 'retratos') { salRetratosSK(put, t, { items: () => {} }); return; }
   if (n === 'puerta') { salSalonSK(put, t, { items: put_ => { valPublicoSK(put_, t, 0, 40); } }); return; }
+  if (n === 'alli') POS.gasa = 0; /* sigue la frase del plano anterior: el bocadillo no cambia de sitio */
   if (n === 'dentro' || n === 'alli' || n === 'seva') { salBalconSK(put, t, { vista: 'dentro', items: (put_, tt, D) => {
       const xs = -VAL_SKI_X_SK, xg = -VAL_GASA_X_SK; ski11SK(put_, t, xs, 660, { ...skiEstadoSK(t), gotea: n === 'seva' ? 1 : .05, anim: 'reposo', vista: 'espalda', ...(n === 'seva' ? { i: 0, lazo: .33 } : {}), y: 0, ...luzSkiSK(xs, 660, t), pos: false, suelo: 0 });
       if (n === 'seva') { const e = Math.max(0, t - P.a - .15), v = damVelSK('anda', 'gasa'), av = v * e, z = 600 - av * .92, x = xg - 20 + av * .42; damGasaSK(put_, t, x, z, { y: -90, anim: 'anda', vista: 'frente', dir: 1, da: 14, ant: -.9, ojos: 'triste', gesto: 'triste', ...luzActorSK(x, z, t) }); }
-      else damGasaSK(put_, t, xg, 652, { y: 0, anim: 'sentadaBalcon', vista: 'espaldaTres', dir: 1, ant: n === 'alli' ? 1 : .6, ...luzActorSK(xg, 652, t) });
+      else damGasaSK(put_, t, xg, 652, { y: 0, anim: 'sentadaBalcon', vista: 'espaldaTres', dir: 1, ant: n === 'alli' ? 1 : .6, ...luzActorSK(xg, 652, t), pos: n === 'alli' ? false : undefined });
     } }); return; }
   /* por fuera */
   salBalconSK(put, t, { vista: 'fuera', items: (put_, tt, D) => { const sola = n === 'solo' || n === 'nadie' || n === 'solo2' || n === 'final'; valFueraSK(put_, t, n, sola ? null : valGasaSK(t, n));
