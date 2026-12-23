@@ -208,8 +208,8 @@ SCENES = [
    GA('...No se puede dejar a nadie a medio baile.', k='medio', hold=.6),
    S('Ya. Es de muy mala educación.', k='mala', hold=.5), P(4.0, 'damano'),
    CO('¿No han oído al caballero? Música.', k='musica', hold=.5, gap=.2), P(9.0, 'vals'),
-   G('Quema.', k='quema', hold=.5),
-   S('Ya.', 'bajito', {}, k='ya'),
+   G('Quema.', k='quema', hold=.5, gap=.8),   # el «Ya.» va .3 s detrás del primer destello
+   S('Ya.', 'bajito', {}, k='ya', gap=.1),
    G('Puedes parar. Por favor.', k='parar', hold=.6),
    S('Si paro, se va.', 'bajito', {}, k='siparo', hold=.7), P(6.0, 'vueltas'),
    S('¿Viene usted mucho por aquí?', k='mucho'),

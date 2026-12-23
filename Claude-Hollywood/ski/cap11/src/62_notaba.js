@@ -139,8 +139,19 @@ function ntbClavoSK(t, P) { const N = SKNTB, n = P.n; camSet(salCamSK(n === 'vue
   if (n === 'dos') { ntbHiloSK(put, t, 705, 398, 1395); damCondesaSK(put, t, 540, 1240, { ...luzActorSK(540, 1240, t), vista: 'espalda', anim: 'dePie', boton: false }); } else ntbHiloSK(put, t, x - 34, y + 118, z - 2); flush(); lightsComp(1); }
 function ntbHiloSK(put_, t, x, y, z) { put_(z, () => { const p = PJ(x, -y, z), s = PS(z), b = .75 + .25 * Math.sin(t * 2.3); ctx.save(); ctx.strokeStyle = `rgba(255,226,150,${b})`; ctx.lineWidth = Math.max(2 / U, 3 * s); ctx.lineCap = 'round'; ctx.lineJoin = 'miter'; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(p[0] - 14 * s, p[1] + 30 * s, p[0] - 6 * s, p[1] + 84 * s); ctx.moveTo(p[0], p[1]); ctx.quadraticCurveTo(p[0] + 12 * s, p[1] + 14 * s, p[0] + 4 * s, p[1] + 48 * s); ctx.stroke(); ctx.restore(); LGF(p[0], p[1] + 26 * s, 95 * s, '255,214,130', .55 * b); }); }
 
+/* «PIERNA IZQUIERDA»: las dos botas, de lado sobre los abrigos. La derecha es negra desde hace mucho; de la izquierda se van las últimas virutas de cuero y ya son iguales */
+function ntbPiernasPintaSK(t) { const A = SKNTB.pierna - .2, e = t - A, cu = ntbU(e, .4, 2.3);
+  uteInsertoSK(t, {}, q => { const g = q.g; q.D(uteFondoLzSK('salon')); uteGloSK(g, 268, 40, 150, .55 + .06 * Math.sin(t * 8) + .03 * Math.sin(t * 19), '255,176,92');
+    q.D(uteCacheSK('ntbRopa', () => { const [c, G] = uteLzSK(320, 180), T = [[[70, 30, 24], [120, 58, 34], [172, 100, 50], [214, 146, 78], [244, 192, 118]], [[44, 14, 24], [84, 24, 36], [128, 40, 46], [170, 66, 60], [210, 110, 90]], [[24, 26, 46], [40, 46, 78], [60, 72, 112], [92, 108, 148], [140, 156, 188]]], L = [[0, 92, .021, 8], [1, 112, .027, 8], [2, 140, .019, 7]]; L.forEach(([k, y0, w, a]) => utePixSK(G, 0, 0, 320, 180, (x, y) => { const h = y0 + a * Math.sin(x * w + k * 2.1) + 3 * Math.sin(x * .08 + k); if (y < h) return null; const d = y - h; let l = .62 - d * .012 + .2 * Math.sin(x * .055 + d * .09 + k * 3) + .08 * Math.sin(x * .17 - d * .2) + ((x + y) % 3 === 0 ? -.05 : 0); if (d < 1.4) l = .05; else if (d < 4) l += .22; return uteRampaSK(T[k], l, x, y, .9); })); return c; }));
+    const bota = (neg) => uteBotaLzSK('ntb|' + neg, { x: 190, y: 104, esc: 1.06, w: 290, h: 250, rot: -1.42 }, neg ? { negra: true, filoEter: .5 } : {}), De = bota(1), Iz = bota(0);
+    /* la derecha, detrás */ q.D(De, -8, -56);
+    /* la izquierda, delante: el cuero se le va de la caña a la puntera */ const X = -70, Y = -22, by = Math.round(Math.max(0, e < .3 ? 5 * Math.sin(e / .3 * PI) : 0)), corte = y => 30 + 262 * cu + 6 * Math.sin(y * .13 + t * 2.4) + 4 * Math.sin(y * .31 - t * 3.1); q.D(De, X, Y - by);
+    if (cu < 1) for (let y = 0; y < 250; y += 2) { const x = Math.round(Math.max(0, Math.min(290, corte(y)))); if (x < 290) g.drawImage(Iz, x, y, 290 - x, 2, X + x, Y - by + y, 290 - x, 2); }
+    /* las virutas suben y se hacen humo */ const k = ntbU(e, .3, .6) * (1 - ntbU(e, 2.2, 3)); for (let j = 0; j < 34; j++) { const v = .8 + .7 * hsh(j, 71), u = ((t + hsh(j, 72) * 5) % v) / v; if (hsh(j, 73) > k) continue; const x = X + 30 + 262 * cu + 34 * (hsh(j, 74) - .5) + 10 * Math.sin(u * 5 + j), y = 74 + 30 * hsh(j, 75) - 74 * u, r = u < .3 ? 2 : 2 + Math.round(4 * u); g.globalAlpha = .8 * Math.sin(PI * Math.min(1, u + .1)); q.R(x, y, r, r, u < .3 ? '#7a5644' : j % 3 ? '#8c82a8' : '#d4cbe8'); } g.globalAlpha = 1; }); }
+
 function sceneNotabaSK(t) { T_TP = t; SHX = 0; SHY = 0; const N = SKNTB; t = clamp(t, N.A, N.END - 1e-3); const P = ntbPlanoSK(t, ntbPlanosSK(), N.END), n = P.n;
-  if (n === 'boton') nobBaronBotonPpSK(t, { t0: N.boton - .15 });
+  if (n === 'piernas') ntbPiernasPintaSK(t);
+  else if (n === 'boton') nobBaronBotonPpSK(t, { t0: N.boton - .15 });
   else if (n === 'popelin') nobAbanicosPpSK(t, { t0: N.abanico + 1.35, miran: t > N.novia + .2 });
   else if (n === 'desde') damEstePpSK(t, { t0: P.a + .1, fondo: 'salon' });
   else if (n === 'nopodia') damDecirloPpSK(t, { t0: P.a });

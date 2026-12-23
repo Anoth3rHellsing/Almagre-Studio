@@ -109,11 +109,22 @@ function quePlanosQuemanSK() { const Q = SKQEM, U_ = queDominoSK().ultimo; retur
   [Q.retirado - .2, 'retirado', QUE_CAMQ_SK.retirado], [Q.perdido - .2, 'perdido', null], [Q.pues - .2, 'pues', QUE_CAMQ_SK.pues], [Q.seca - .1, 'seca', QUE_CAMQ_SK.pues], [Q.seca + 1.9, 'manga', QUE_CAMQ_SK.manga],
   [Q.sientan, 'sientan', null], [Q.quierover - .2, 'quierover', null], [Q.alas - .1, 'alas', null]]; }
 /* los que están en el salón mientras SKI habla: la gente vuelta hacia él, la Condesa, las Popelín y el Barón. o: { anim, con, pop, bar } */
+/* LA CREMALLERA SE QUEDA A LA MITAD: el cursor sube, se para en seco y tiembla */
+function queZiPintaSK(t) { const e = t - SKQEM.zi, u = queCl1SK(e / .3), y = Math.round(150 - 66 * (1 - Math.pow(1 - u, 2.2)) + (e > .3 ? 2.2 * Math.exp(-(e - .3) * 7) * Math.sin(e * 90) : 0));
+  uteInsertoSK(t, {}, q => { const g = q.g; q.D(uteFondoLzSK('noche')); uteGloSK(g, 20, 70, 170, .55, '206,214,255');
+    const ab = Y => Y > y ? Math.min(34, (Y - y) * .55) : 0; for (let Y = 0; Y < 180; Y++) { const a = Math.round(ab(Y)), R = (x, w, c) => q.R(x, Y, w, 1, c); for (const s of [-1, 1]) { const x0 = 160 + s * a, L = s < 0 ? x0 - 40 : x0 + 6; R(L, 34, (Y >> 1) % 2 ? '#7c1f34' : '#8c2a3e'); R(s < 0 ? L : L + 32, 2, '#c8566a'); R(s < 0 ? L + 25 : L + 8, 1, '#5a1426'); if ((Y + (s > 0 ? 3 : 0)) % 6 < 3) { R(s < 0 ? x0 - 8 : x0 - (a ? 0 : 2), a ? 8 : 10, (Y + (s > 0 ? 3 : 0)) % 6 ? '#b98a3c' : '#ffe6a0'); } } }
+    /* el cursor y su tirador, que se queda colgando */ const w = e > .3 ? .5 * Math.exp(-(e - .3) * 3.2) * Math.sin((e - .3) * 19) : -.25; q.R(147, y - 13, 26, 24, '#4a3014'); q.R(148, y - 12, 24, 22, '#c8963c'); q.R(150, y - 11, 20, 3, '#fff0b4'); q.R(150, y + 4, 20, 4, '#8a5e24'); q.R(155, y - 5, 10, 7, '#6a4418');
+    for (let k = 0; k < 34; k++) { const x = 160 + Math.sin(w) * k, Y = y + k * Math.cos(w), an = k < 6 ? 3 : k < 28 ? 7 : 5; q.R(x - an, Y, 2 * an, 2, '#4a3014'); q.R(x - an + 1, Y, 2 * an - 2, 2, k > 14 && k < 24 ? '#8a5e24' : '#e0b050'); q.R(x - an + 1, Y, 2, 2, '#fff0b4'); }
+    if (e > .3 && e < .62) { g.globalAlpha = 1 - (e - .3) / .32; for (const [a, b] of [[-30, -16], [-34, 0], [-28, 14], [30, -16], [34, 0], [28, 14]]) q.R(160 + a * (1 + (e - .3) * 1.6) - 3, y + b, 7, 2, '#fff6d8'); g.globalAlpha = 1; } }); }
+/* los que se caen, un punto más claros que el resto: se tienen que ver */
+const queClaraSK = (t, D) => (x, z) => luzActorSK(x, z, t, { alto: 90 + D.suelo(x, z), sombra: .3, filo: .8 });
+const queCl1SK = x => x < 0 ? 0 : x > 1 ? 1 : x;
 function queCorteSK(t, A, o = {}) { const Q = SKQEM, h = { actor: A, hacia: QUE_SKI1_SK }; nobGenteSK(put, t, t >= Q.domino ? queDominoSK() : nobTodosSK(queGenteSK(300), 'vuelto', Q.vuelto + .12, { antes: 'sinRespirar', esc: .06 }), h);
   if (o.con !== false) queCondesaSK(t, A, { anim: 'dePie', pos: false, ...(o.con || {}) }); if (o.pop !== false) nobPopelinSK(put, t, 420, 1330, { ...A(420, 1330), pos: false, hacia: QUE_SKI1_SK, anim: t < Q.perdon ? 'reposo' : 'seMiran' }); if (o.bar !== false) nobBaronSK(put, t, QUE_BAR_SK[0], QUE_BAR_SK[1], { ...A(...QUE_BAR_SK), dir: -1, pos: false, ...(o.bar || {}) }); }
 function queQuemanSK(t) { T_TP = t; t = Math.max(t, SKQEM.A); const Q = SKQEM, P = quePlanoSK(t, quePlanosQuemanSK()), n = P.n, [sx, sz] = QUE_SKI1_SK;
   const ski = (o = {}) => { luzSombraSK(put, sx, sz, t); return queSkiSK(t, sx, sz, { anim: 'brazoCaido', dir: 1, ...o }); };
   if (n === 'dice') { queSalaSK(t, P.q, (D, A) => { ski({ anim: 'discurso' }); queCondesaSK(t, A, { anim: t < Q.sequemanE - .5 ? 'aplaude' : 'dePie', pos: false }); nobBaronSK(put, t, 250, 1440, { ...A(250, 1440), dir: -1, pos: false }); nobGenteSK(put, t, queGenteSK(300).filter(g => g.z > 1500), { actor: A, anim: 'panueloQ' }); queRegueroSK(t); }); return; }
+  if (n === 'zi' && t < Q.zi + .8) { queZiPintaSK(t); return; }
   if (n === 'zi') { queSalaSK(t, P.q, (D, A) => { nobOrquestaSK(put, t, D.sitios.grillos, { actor: A, anim: 'media', t0: Q.zi, hacia: QUE_SKI1_SK }); }); return; }
   if (n === 'vuelto') { queSalaSK(t, P.q, (D, A) => { ski(); queCorteSK(t, A); }); return; }
   if (n === 'perdon') { nobAbanicosPpSK(t, { t0: P.a - .1, sube: -40, luz: 'penumbra' }); return; }
@@ -126,8 +137,8 @@ function queQuemanSK(t) { T_TP = t; t = Math.max(t, SKQEM.A); const Q = SKQEM, P
   if (n === 'baron') { queSalaSK(t, P.q, (D, A) => { ski({ anim: 'brazoCaido' }); queCorteSK(t, A, { pop: false, con: false, bar: { habla: t > Q.nosedice && t < Q.nosediceE - .5 } }); }); return; }
   if (n === 'cortinas' || n === 'comen') { const pi = queFraseSK(Q.cortinas, 'cortinas') - .1; queSalaSK(t, P.q, (D, A) => { ski({ anim: 'discurso', dir: -1 }); nobGenteSK(put, t, QUE_CORRO_SK.map((g, i) => t < pi + i * .06 ? { ...g, anim: 'comeCortina' } : i === 1 ? { ...g, anim: t < Q.suelta + .1 ? 'pillado' : 'suelta', t0: t < Q.suelta + .1 ? pi : Q.suelta + .1 } : { ...g, anim: 'pillado', t0: pi + i * .06 }), { actor: A, hacia: QUE_SKI1_SK }); }); return; }
   if (n === 'naftalina') { queSalaSK(t, P.q, (D, A) => { ski({ anim: 'discurso' }); queCorteSK(t, A, { pop: false, con: false }); }); return; }
-  if (n === 'domino') { queSalaSK(t, P.q, (D, A) => { ski({ dir: t < P.a + 1.2 ? 1 : -1 }); queCorteSK(t, A); }); return; }
-  if (n === 'ultimo') { queSalaSK(t, P.q, (D, A) => { queCorteSK(t, A, { con: false, pop: false, bar: false }); }); return; }
+  if (n === 'domino') { queSalaSK(t, P.q, (D, A) => { ski({ dir: t < P.a + 1.2 ? 1 : -1 }); queCorteSK(t, queClaraSK(t, D)); }); return; }
+  if (n === 'ultimo') { queSalaSK(t, P.q, (D, A) => { queCorteSK(t, queClaraSK(t, D), { con: false, pop: false, bar: false }); }); return; }
   if (n === 'retirado') { queSalaSK(t, P.q, (D, A) => { const x = -262, z = 1340; queCorteSK(t, A, { con: false, pop: false, bar: false }); ski({ dir: -1 }); nobPoneSK(put, t, 'dobladillo', x, z, { ...A(x, z), dir: 1 }); }); return; }
   if (n === 'perdido') { camSet(salCamSK(QUE_CAMQ_SK.pliego)); salRetratosSK(put, t, { items: (p, q, D) => { const [x, z] = D.sitios.pliego; pliego11SK(put, t, x, z, { ...D.opcSK(x, z), dir: 1, jarron: 1, anim: t < Q.perdidoE - .6 && t > Q.perdido ? 'jarronHabla' : 'jarron' }); } }); return; }
   if (n === 'pues') { queSalaSK(t, P.q, (D, A) => { ski({ anim: t < Q.puesE - .5 ? 'discurso' : 'brazoCaido' }); queCorteSK(t, A, { pop: false, con: false, bar: false }); }); return; }

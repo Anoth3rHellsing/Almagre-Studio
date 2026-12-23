@@ -268,7 +268,7 @@ function salRetratoSK(n) { return salHazSK('retrato' + n, () => { const cm = 1.3
     /* la fecha (y el nombre) */
     const s = org ? 'ORGANZA DE ENTRETELA' : '' + SAL_FECHAS_SK[n], lw = s.length * 4 - 1; const pw = Math.min(w, lw + 12), p0 = (w - pw) / 2 | 0; B.r(p0, H1 + 2, pw, 12, (i, j) => i < 1 || j < 1 || i > pw - 2 || j > 10 ? [120, 72, 34] : decRampaSK(O, .82 - j * .03, i, j)); salLetrasSK(B, s, (w - lw) / 2 | 0, H1 + 5, [84, 40, 30]); return salTexSK(B.lienzo(), cm, { ay: .5 }); }); }
 /* un clavo, y la sombra más clara donde iba algo */
-function salClavoSK() { return salHazSK('clavo', () => { const B = salBufSK(12, 16); B.r(4, 3, 4, 3, (i, j) => [[255, 232, 170], [214, 160, 84], [160, 104, 56]][Math.min(2, i + j)]); B.lin(5, 5, 7, 11, 2, (q, u) => u > .5 ? [150, 100, 70] : [226, 176, 104]); B.contorno([64, 14, 28]); return salTexSK(B.lienzo(), 2.4, { ay: .5 }); }); }
+function salClavoSK() { return salHazSK('clavo', () => { const B = salBufSK(12, 16); B.r(4, 3, 4, 3, (i, j) => [[255, 232, 170], [214, 160, 84], [160, 104, 56]][Math.min(2, i + j)]); B.lin(5, 5, 7, 11, 2, (q, u) => u > .5 ? [150, 100, 70] : [226, 176, 104]); B.contorno([64, 14, 28]); return salTexSK(B.lienzo(), 4.6, { ay: .5 }); }); }
 
 /* =====================================================================
    LA SALA. Tres primitivas en px del lienzo: de frente, de lado (en fuga) y en planta. `al`: el alto del suelo de la vista (el balcón mira desde 7 m)

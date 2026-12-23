@@ -58,7 +58,7 @@ function valPlanosValsSK() { const V = SKVLS, P = valPSK; return [
   [P(18), 'pie', null],
   [P(24), 'perfecto', [0, 1500, 2.9, -104, 40, 380, -140]],
   [P(30), 'ensenado', [0, 1500, 3.3, -100, 40, 420, -126]],
-  [P(37), 'aprendido', [0, 1500, 2.6, -112, 40, 350, -140]],
+  [P(37), 'aprendido', [600, 1440, 2.5, -112, 40, 350, -140]],
   [P(42), 'parpadea', [-10, 1500, 3.9, -112, 20, 500, -126]],
   [P(48), 'cuenta', [0, 1500, 5.4, -42, 130, 560, -40]],
   [P(57), 'todos', [0, 1560, 1.05, -60, 60, -100, -760]],
@@ -81,7 +81,7 @@ function valBaileSK(t, n) { const P = valPSK, V = SKVLS, av = valPasosSK(t), [p1
   else if (n === 'pisa2') { B.ang = 0; B.cx = valKSK(t, [[9, 22], [10, 8], [11, -14], [13, -10]]); if (t > p2 + .1) B.ski.expr = 'alarma'; }
   else if (n === 'pisa3') { B.ang = 0; B.cx = valKSK(t, [[13, -10], [14, -4], [18, 0]]); B.ski.y = salto(p3, 16, .36) + salto(p3 + .4, 7, .3); if (t > p3 && t < p3 + 1.1) B.ski.expr = 'dolor'; if (t > p3 + .3) B.ella = { ojos: 'arriba' }; }
   else if (n === 'ensenado') { B.ang = valVaivenSK(t, 0, .22); B.ski.expr = t < V.no + .2 ? 'abajo' : 'arriba'; }
-  else if (n === 'aprendido') { B.ang = valVaivenSK(t, 0, .22); B.ski.expr = 'arriba'; }
+  else if (n === 'aprendido') { /* han llegado bailando hasta la orquesta */ B.cx = 560; B.cz = 1400; B.ang = valVaivenSK(t, 0, .22); B.ski.expr = 'arriba'; }
   else if (n === 'parpadea') { B.ang = valVaivenSK(t, 0, .22); B.ski.expr = 'arriba'; }
   else if (n === 'bien') B.cx = -70 + 24 * (av - 66); else if (n === 'cuenta') { B.ang = valVaivenSK(t, 0, .3); B.ski.expr = 'abajo'; }
   else if (n === 'quienes') { B.cz = 760; B.cx = 90; B.ang = valVaivenSK(t, PI, .22); B.ella = { mira: [1, 1] }; }
@@ -130,6 +130,7 @@ function sceneValsSK(t) { T_TP = t; SHX = 0; SHY = 0; t = b11Cl(t, SKVLS.A, SKVL
     if (n === 'todos') { nobBaileSK(put_, t, { cx: 0, cz: 1500, rx: 430, rz: 420, n: 8, actor: (x, z) => luzActorSK(x, z, t) }); valPublicoSK(put_, t, 0, 40); valGrillosSK(put_, t); }
     else if (n === 'vals') { nobBaileSK(put_, t, { cx: 0, cz: 1560, rx: 470, rz: 420, n: 6, actor: (x, z) => luzActorSK(x, z, t) }); valPublicoSK(put_, t, 16, 40); valGrillosSK(put_, t); }
     else if (n === 'bien') { nobBaileSK(put_, t, { cx: 0, cz: 2010, rx: 560, rz: 260, n: 6, fase: 1.1, actor: (x, z) => luzActorSK(x, z, t) }); valPublicoSK(put_, t, 16, 40); }
+    else if (n === 'aprendido') { valGrillosSK(put_, t); nobParejaSK(put_, t, 3, 330 + 10 * (valPasosSK(t) - 37), 1640, { des: 2, ...luzActorSK(330, 1640, t) }); }
     else valPublicoSK(put_, t, 16, 40);
   } }); }
 
