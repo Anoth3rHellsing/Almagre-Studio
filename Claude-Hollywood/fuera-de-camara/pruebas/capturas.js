@@ -1,0 +1,5 @@
+/* Fotogramas sueltos a 1080p. uso: node pruebas/capturas.js CARPETA DECORADOS nombre=t nombre=t …   (DECORADOS: plaza,cocina… o «todos») */
+const { chromium } = require('playwright'), path = require('path');
+(async () => { const [dir, solo, ...L] = process.argv.slice(2), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 2 }); let n = 0; p.on('pageerror', e => { n++; console.log('ERR', e.message); });
+  await p.goto('file://' + path.resolve(__dirname, '../dist/fuera-de-camara.html') + '?t=1' + (solo === 'todos' ? '' : '&solo=' + solo)); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  for (const q of L) { const [k, t] = q.split('='); await p.evaluate(t => window.__seek(t, 2), +t); const d = await p.evaluate(() => cv.toDataURL('image/jpeg', .9)); require('fs').writeFileSync(path.join(dir, k + '.jpg'), Buffer.from(d.split(',')[1], 'base64')); } console.log(L.length, 'capturas · errores', n); await b.close(); })();

@@ -1,6 +1,6 @@
 # REGLAS · lo mínimo para arrancar una producción
 
-Resumen de `LECCIONES.md` para empezar sin leer sus 1400 líneas. Son las reglas que más veces se rompieron.
+Resumen de `LECCIONES.md` para empezar sin tener que leerlo entero. Son las reglas que más veces se rompieron.
 
 > **Si al verificar algo se ve raro** (un plano lavado, un personaje que flota, un pico de ms, un sonido que falta, un texto que no se lee), **lee `LECCIONES.md` completo**: busca el síntoma en su catálogo de errores (§10) y en la sección de la película más parecida. Casi todo lo raro ya pasó una vez y tiene su arreglo escrito.
 

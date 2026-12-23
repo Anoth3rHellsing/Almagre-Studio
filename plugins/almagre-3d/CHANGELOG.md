@@ -1,0 +1,13 @@
+# Changelog · `almagre-3d`
+
+## [1.0.2]
+- Puntos de extensión para las variantes: `EXTRA_D` (añadir o cambiar funciones de `D`), `HABLA` (quién dibuja los diálogos) y `ACABADO0` (acabado por defecto). Las películas existentes se ven igual.
+- El inspector ya no llama «muy pequeño» a un personaje que mide menos de 60 cm (Ramiro).
+- `verifica.py --t` acepta también los segundos separados por comas.
+
+## [1.0.1]
+- `verifica.py`, `api.py` y `lecciones.py` son ahora los compartidos por todos los motores de la casa (viven en `Claude-Hollywood/herramientas/`). `api.py` acepta el prefijo: `D.actor`, `p.suelo`, `M3.ladrillo`.
+- `build.py` dice en qué archivo está el otro cuando se repite un nombre declarado en una lista (`let a, b`).
+
+## [1.0.0]
+- Primera versión: motor WebGL2 propio, plantilla «La hora dorada», inspector en texto, `verifica.py`, `api.py` y `lecciones.py`. Comparte con `sumi-e-canvas-film` el elenco, los materiales pintados, los diálogos, el sonido y el vídeo.

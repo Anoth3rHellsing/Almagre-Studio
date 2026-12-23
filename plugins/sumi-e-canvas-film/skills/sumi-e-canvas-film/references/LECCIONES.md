@@ -2125,3 +2125,68 @@ Primero de la segunda temporada: una ciudad biblioteca donde no se puede hacer r
 ### Pruebas
 - **Una prueba que tarda más de un minuto se parte en tramos que se puedan reanudar** (`audio.js` por trozos de 20 s; `fotos.js` con `T0` y `T1`). El barrido entero de una vez nunca llegó a terminar.
 - **La prueba de voz lista todas las líneas flojas, no las tres peores:** la cuarta también se tiene que entender.
+
+## Fuera de cámara (especial de Navidad de Ramiro Lagos, 22:48, 2026)
+La película se ríe de que en la serie todo pase fuera de cámara, y luego lo enseña. Cinco tomas vacías con una bola espejo en cada una, el otro lado de cada toma, y una mesa que anda. Interiores rehechos desde cero con luz horneada.
+
+### El guion
+- **Un chiste sobre un defecto propio funciona si la película lo arregla.** La primera mitad promete («aquí no pasa nada») y la segunda paga cada promesa, una por una. Sin la segunda mitad sería solo una excusa.
+- **Lo que se oye fuera y lo que se ve después sale de la misma función y las mismas marcas.** Escrito dos veces, acaba contradiciéndose.
+- **El personaje invitado entra con un papel y una frase, no con una trama.** SKI viene contratado para sentarse: eso da su chiste, su emoción y su salida, y la película sigue siendo de Ramiro.
+
+### La luz horneada
+- **Una capa por luz y pesos por escena.** El mismo decorado hace de mañana, de tarde y de noche sin volver a hornear; apagar una lámpara es bajar su peso.
+- **El personaje se ilumina con lo que hay en su sitio, por píxel y sin tocar su dibujo.** Así entra en el decorado nuevo y sigue siendo su modelo de siempre.
+- **Muchas luces pequeñas queman las caras.** Veinte velas suman: se ajustan con todas encendidas, no con una (de .42 a .085 cada una).
+- **Un objeto suelto sin luz parece un fallo de imagen.** Las hojas del archivo, planas y sin girar, eran rayas blancas; con la luz del horno y dando vueltas, son hojas.
+
+### La mesa larga
+- **La comida tapa las caras.** Los primeros planos pasan la cámara al otro lado de la mesa y esta deja de dibujarse (`CAM.z > z - 24`); en los generales, los platos van bajos y hay un hueco delante de quien habla.
+- **Quien se sienta en una mesa se coloca por la altura de los ojos,** no por la de la silla.
+
+### La música y el sonido
+- **El tema de otra película se cita con sus notas, no de oído:** se busca en su módulo de música y se transforma (el tema de Ramiro en swing; el vals, partido en dos manos, una para cada uno).
+- **Si la imagen avanza (una llama de vela en vela), la partitura suma capas con la misma función que la enciende.**
+- **`__renderSong` solo toca lo que empieza dentro del tramo.** Un acorde largo que empezó antes no suena, así que un tramo corto puede medir −70 LUFS sin que falte nada.
+
+### Coste y pruebas
+- **`__seek(t)` dibuja 31 cuadros; para barrer errores, `__seek(t, 0)`.** El barrido pasó de más de un segundo por instante a 70 ms.
+- **Los resplandores se suman en un lienzo pequeño y van al cuadro de una vez.** «screen» es asociativo: sale lo mismo (0,2 de diferencia sobre 255) con un tercio de las pasadas a pantalla completa.
+- **Un modo ligero que solo mira el reloj al reproducir** ayuda a quien no tiene tarjeta gráfica y no cambia ni una captura ni un vídeo exportado.
+- **Una prueba que carga solo algunos decorados da errores en el corte con la escena vecina.** Son de la prueba: se confirma con el barrido completo antes de tocar nada.
+- **Si el límite de tiempo cierra el navegador, los «errores» no son de la película.** Se mira el primer mensaje, no el recuento.
+
+## Lienzo: el motor del 2D pintado (acuarela, tinta, papel y gouache; demo «La carta de las cuatro estaciones», 1:06)
+- **Un material es una forma de pintar, no un decorado.** Las piezas (árbol, casa, monte) se construyen con tres primitivas (`forma`, `trazo`, `velo`) y cada material sabe pintar esas tres: con una sola descripción salen los cuatro, y una pieza nueva también.
+- **El papel no se multiplica dos veces.** Rellenar con el crema del papel y encima multiplicar un color que ya lo lleva deja la acuarela sucia y gris. La reserva va en blanco casi puro.
+- **El granulado no puede oscurecer de media.** Una textura en `multiply` con valores de 185 a 255 baja toda la imagen un 15 %. La del pigmento lleva motas oscuras y claras que se compensan, en `source-atop`.
+- **Una banda de niebla por tiras enseña las costuras.** Se pinta en un lienzo pequeño, píxel a píxel, y se estira.
+- **El paso sale de la distancia recorrida, no del tiempo.** Fase = x / zancada, y el pie apoyado retrocede lo mismo que avanza el cuerpo: no patina a ninguna velocidad y se para donde se para la ruta.
+- **De pie, la cadera va casi a la altura de las piernas estiradas.** Con un 7 % de sobra ya parecen agachados.
+- **Un primer plano se pinta aparte.** Una capa pintada para el plano general sale borrosa con zoom 3. Se vuelve a pintar solo lo que ve esa toma, con la misma semilla y los mismos límites, para que cada brizna quede en su sitio.
+- **Las partículas no crecen lo mismo que el zoom:** al acercarse, los copos parecían pelotas. Su tamaño se divide por zoom^0,6.
+- **Un aviso que falla siempre no es un aviso.** El verificador decía «habla y no sale en el plano» en películas de Escenarios que guardan sus sprites al cargar, donde no puede saberlo: se quitó ahí y se quedó en Lienzo, donde sí lo sabe.
+
+## Almagre 2D y 2.5D: un mismo mundo, plano o de cartón (demos de 22 s)
+- **Dos motores, una sola descripción.** La escena dice qué hay y dónde, en cm; cada motor decide cómo se ve. Así el mismo archivo da la película plana y la de papel, y una corrección en una pieza llega a las dos.
+- **Un personaje plano no necesita perspectiva propia: necesita canto.** Una lámina con 2 cm de grosor, borde claro y sombra real se lee como cartón; sin canto, como una pegatina flotando.
+- **El recorte mira a la cámara, pero con tope (38°).** Si la sigue del todo, parece un cartel que gira y su sombra baila; si no la sigue, desaparece de canto.
+- **Darse la vuelta es girar la lámina 180°,** no cambiar de dibujo: la cara de atrás ya es el dibujo en espejo.
+- **Los píxeles ampliados se suavizan mal en la gráfica.** Se amplía antes el dibujo sin suavizar (×2 a ×8) y luego se escala suave: quedan nítidos y el zoom no tiembla.
+- **La noche física es negra.** Con personajes de capa oscura, de noche hace falta más luz de cielo, más luna y un relleno propio mínimo en los recortes; el contraste lo da el fondo, no la oscuridad.
+- **«Apóyate en lo que haya debajo» necesita un techo.** Buscando la superficie más alta, un personaje acababa de pie sobre las vigas de la taberna. Se busca hasta 200 cm.
+- **Un fondo lejano se acaba.** Las siluetas de montes se repiten en espejo a los lados: la junta no se ve y la cámara puede correr.
+- **La luz de noche en 2D es un mapa que multiplica,** no un velo encima: se pinta pequeño, con el tono de la hora y manchas de los focos, y lo que brilla se dibuja después.
+
+## Entornos GPU (noviembre de 2026: el mar y el bosque con WebGL2, `28_gl.js`)
+El punto de partida fue una presentación hecha con three.js: agua y bosque en tiempo real que el Canvas 2D no puede igualar. Se rehizo lo esencial con WebGL2 del navegador, sin librerías, como un módulo más del motor.
+- **WebGL2 dentro del motor 2D: un lienzo aparte y `drawImage`.** La GPU pinta en su propio lienzo (`preserveDrawingBuffer: true`) y el 2D lo pega a pantalla completa en el mismo cuadro; después siguen `postFx`, fundidos, personajes y diálogos. No hace falta tocar el reproductor ni el modo prueba.
+- **El agua se lee como agua por tres cosas, no por la forma de las olas:** el reflejo del cielo según el ángulo (Fresnel), el camino del sol (un brillo muy estrecho más uno ancho y suave) y la luz que atraviesa la cresta a contraluz. Las crestas con `1 − |sin|` dejaron arrugas en pico que se veían como facetas: mejor `pow(sin·½ + ½, 1 + 2·chop)`.
+- **La espuma tiene que ser poca.** Repartida por toda la ola, de cerca se lee como manchas blancas de leche. Solo en lo más alto de la cresta y rota por un ruido.
+- **El cielo cerca del horizonte manda en el agua.** El agua de cerca refleja el horizonte, que es lo más claro del cielo; si no se baja ese reflejo, el mar sale lechoso. El reflejo se oscurece cuanto más rasante es (`mix(.55, 1., smoothstep(0, .35, rf.y))`).
+- **Un bosque oscuro es niebla oscura, no luz baja.** La niebla clara lo convierte en sepia; con la niebla casi negra (verde azulada) y el sol solo en la dispersión hacia él y en los rayos, se lee de noche sin perder el sendero.
+- **Rayos entre los troncos sin volumen:** el cielo se pinta con alfa 1 y la geometría con alfa 0; la pasada final camina 48 muestras hacia el sol en pantalla sumando ese alfa. Las luciérnagas se pintan con `colorMask` sin alfa para no encender rayos falsos.
+- **Sembrar un bosque: una rejilla, no comparar con todos.** Oscurecer el suelo bajo las copas comparando cada vértice con los 1700 árboles eran 60 millones de cuentas en la carga; con una rejilla de celdas de 8 m, unas décimas de segundo.
+- **En las pruebas sin GPU (SwiftShader) el bosque tarda unos 20 s por cuadro a 960×540 y el mar unos 2–3 s.** Para capturas, `__seek(t, 0)` (sin calentar 30 cuadros, porque no hay estado que calentar). `video.py` lanza Chromium con `--use-gl=swiftshader`: una película larga con estos entornos se exporta muy despacio; en un equipo con GPU conviene probar sin esa opción.
+- **La arena mojada no es un espejo:** reflejaba el disco del sol entero y salía un segundo sol bajo el horizonte. Se recorta el cielo reflejado y el brillo es ancho y suave.
+- **Lo propio que se mete en el entorno (`o.extra`) necesita sombra de contacto,** porque no hay mapa de sombras. Mezcla solo el color (`blendFuncSeparate(…, ZERO, ONE)`): el alfa lo usan los rayos de luz.

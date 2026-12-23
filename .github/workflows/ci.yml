@@ -1,0 +1,100 @@
+name: CI · Almagre Studio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validar manifiestos JSON del plugin y herramientas
+        run: |
+          python3 - << 'EOF'
+          import json, os
+
+          for path in [
+              '.claude-plugin/marketplace.json',
+              'plugins/sumi-e-canvas-film/.claude-plugin/plugin.json',
+              'plugins/almagre-3d/.claude-plugin/plugin.json',
+              'plugins/almagre-2d/.claude-plugin/plugin.json',
+              'plugins/almagre-2-5d/.claude-plugin/plugin.json',
+              'Claude-Hollywood/herramientas/clips.json',
+          ]:
+              with open(path, encoding='utf-8') as fh:
+                  json.load(fh)
+              print('JSON ok:', path)
+
+          mp = json.load(open('.claude-plugin/marketplace.json', encoding='utf-8'))
+          pj = json.load(open('plugins/sumi-e-canvas-film/.claude-plugin/plugin.json', encoding='utf-8'))
+          assert any(p.get('name') == pj['name'] for p in mp.get('plugins', [])), 'Plugin no listado en marketplace.json'
+          assert pj.get('version'), 'Falta version en plugin.json'
+          print('Manifiestos del plugin consistentes:', pj['name'], pj['version'])
+          EOF
+
+      - name: Comprobar sincronización del skill, versiones, CHANGELOG y zip
+        run: python3 plugins/sumi-e-canvas-film/sync.py --check
+
+      - name: Comprobar la variante 3D (copias, API, zip, plantilla y muestrario)
+        run: |
+          python3 plugins/almagre-3d/sync.py --check
+          python3 plugins/almagre-2d/sync.py --check
+          python3 plugins/almagre-2-5d/sync.py --check
+          python3 plugins/almagre-3d/skills/almagre-3d/assets/plantilla/build.py --src plugins/almagre-3d/pruebas --nombre muestrario
+          rm -rf plugins/almagre-3d/skills/almagre-3d/assets/plantilla/dist
+
+      - name: Comprobar plantilla y duplicados de nombres
+        run: |
+          python3 plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla/build.py
+          python3 Claude-Hollywood/herramientas/duplicados.py \
+            plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla/dist/pelicula.html
+          rm -rf plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla/dist
+          python3 plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla-2d/build.py
+          rm -rf plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla-2d/dist
+
+      - name: Construir referencia (vapor-y-bit) y zonas compartidas (mapas)
+        run: |
+          python3 Claude-Hollywood/vapor-y-bit/build.py
+          python3 Claude-Hollywood/herramientas/duplicados.py \
+            Claude-Hollywood/vapor-y-bit/dist/entre-el-vapor-y-el-bit.html
+          python3 Claude-Hollywood/mapas/build.py
+
+      - name: Construir y validar episodios que usan herramientas/construir.py
+        run: |
+          python3 - << 'EOF'
+          import glob, os, subprocess, sys
+
+          builds = [
+              p for p in sorted(glob.glob('Claude-Hollywood/**/build.py', recursive=True))
+              if 'from construir import' in open(p, encoding='utf-8').read()
+          ]
+          print(f'Verificando {len(builds)} proyectos con construir.py...')
+          errores = []
+          for p in builds:
+              d = os.path.dirname(p)
+              r = subprocess.run([sys.executable, 'build.py'], cwd=d, capture_output=True, text=True)
+              if r.returncode != 0:
+                  errores.append((p, r.stdout + r.stderr))
+                  print('FAIL:', p)
+              else:
+                  print('OK:', os.path.basename(d), '->', r.stdout.strip())
+          if errores:
+              for p, msg in errores:
+                  print(f'\n=== ERROR en {p} ===\n{msg[:2000]}')
+              sys.exit(1)
+          print(f'Todos los {len(builds)} builds pasaron (duplicados + node --check).')
+          EOF

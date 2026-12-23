@@ -1,0 +1,10 @@
+{
+  "name": "almagre-2-5d",
+  "version": "1.0.0",
+  "description": "Personajes planos de pixel art en un mundo 3D de verdad, al estilo Paper Mario: recortes de cartón con canto y sombra, cámara libre, luz y agua, en un solo HTML. El puente entre Almagre 2D y Almagre 3D.",
+  "author": { "name": "Anoth3rHellsing", "url": "https://github.com/Anoth3rHellsing" },
+  "homepage": "https://github.com/Anoth3rHellsing/Almagre-Studio",
+  "repository": "https://github.com/Anoth3rHellsing/Almagre-Studio",
+  "license": "CC-BY-NC-SA-4.0",
+  "keywords": ["animation", "webgl2", "2.5d", "paper", "pixel-art", "film", "procedural-audio"]
+}

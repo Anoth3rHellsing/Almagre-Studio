@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/claude-hollywood.png" alt="Claude Hollywood: pixel art popcorn bucket with the little cup character Aguada in front" width="820">
+  <img src="assets/claude-hollywood.png" alt="Almagre Studio: pixel art popcorn bucket with the little cup character Aguada in front" width="820">
 </p>
 
 <h3 align="center">Animated films made purely with code: art, music, and voices.</h3>
@@ -18,7 +18,7 @@
 
 ---
 
-**Claude Hollywood** is a skill for Claude that turns an idea into an animated short film from 1 to 10 minutes long.
+**Almagre Studio** is a skill for Claude that turns an idea into an animated short film from 1 to 10 minutes long.
 
 - **A single HTML file.** Opens directly in any browser and requires no server, external libraries, or external image assets.
 - **Everything stems from code:**
@@ -33,7 +33,7 @@
 ## ▶ Watch it in action: *Claude Hollywood 101*
 
 <p align="center">
-  <a href="https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Claude-Hollywood/blob/main/claude-hollywood-101.html">
+  <a href="https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Almagre-Studio/blob/main/claude-hollywood-101.html">
     <img src="assets/claude-hollywood-101.gif" alt="Clips from Claude Hollywood 101: Aguada in the greenhouse, world frozen into wireframe, watercolor layering, slow motion stone, and title card" width="720">
   </a>
 </p>
@@ -45,28 +45,28 @@ In this 3:26 short, **Aguada**, a little pixel-art cup with an artist's beret, e
 3. Throws a stone in slow motion.
 4. Strikes the greenhouse glass panels like musical notes.
 
-**[Watch Claude Hollywood 101](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Claude-Hollywood/blob/main/claude-hollywood-101.html)** (with audio, in Chrome or Edge). You can also download [`claude-hollywood-101.html`](claude-hollywood-101.html) and open it locally.
+**[Watch Claude Hollywood 101](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Almagre-Studio/blob/main/claude-hollywood-101.html)** (with audio, in Chrome or Edge). You can also download [`claude-hollywood-101.html`](claude-hollywood-101.html) and open it locally.
 
 ## Install
 
 ### In Claude Code
 
 ```text
-/plugin marketplace add Anoth3rHellsing/Claude-Hollywood
-/plugin install sumi-e-canvas-film@claude-hollywood
+/plugin marketplace add Anoth3rHellsing/Almagre-Studio
+/plugin install sumi-e-canvas-film@almagre-studio
 ```
 
 In a single line (Claude Code 2.1.275 or newer):
 
 ```text
-/plugin install sumi-e-canvas-film --marketplace Anoth3rHellsing/Claude-Hollywood
+/plugin install sumi-e-canvas-film --marketplace Anoth3rHellsing/Almagre-Studio
 ```
 
 From your terminal:
 
 ```bash
-claude plugin marketplace add Anoth3rHellsing/Claude-Hollywood
-claude plugin install sumi-e-canvas-film@claude-hollywood
+claude plugin marketplace add Anoth3rHellsing/Almagre-Studio
+claude plugin install sumi-e-canvas-film@almagre-studio
 ```
 
 ### In claude.ai or Claude Desktop
@@ -77,13 +77,13 @@ claude plugin install sumi-e-canvas-film@claude-hollywood
 
 ### Update
 
-> **Already have the skill? Update it.** Version 1.34 brings a lighter `SKILL.md` (with `REGLAS.md` to get started and `LEGADO.md` holding everything from before), the *¿Truco o pato?* special in the season table, and fixes to Almagre's shared zones (the beach, the riverbank and the greenhouse reserve). From this version on, Claude will tell you when a newer one is out.
+> **Already have the skill? Update it.** Current version: **1.37.1** ([changelog](CHANGELOG.md)). Since 1.34, `SKILL.md` is lighter (with `REGLAS.md` to get started and `LEGADO.md` holding everything from before) and Claude will automatically let you know when a newer version is out.
 
 In Claude Code (then restart Claude Code):
 
 ```bash
-claude plugin marketplace update claude-hollywood
-claude plugin update sumi-e-canvas-film@claude-hollywood
+claude plugin marketplace update almagre-studio
+claude plugin update sumi-e-canvas-film@almagre-studio
 ```
 
 In claude.ai or Claude Desktop: download [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) again and upload it under **Customize → Skills** in place of the old one.
@@ -130,8 +130,8 @@ Upon completion, it outputs the standalone `.html` file and, if you are in claud
 | Film | Runtime | Highlights |
 |---|---|---|
 | **[Entre el Vapor y el Bit · Crónica de dos Estrellas](https://claude.ai/artifact/X2gP4MZQSCj5p5PDUGTahL)** ([html](entre-el-vapor-y-el-bit.html)) | 7:58 | A full day with Teo Cazorla, a copper saucepan who works as chef at a two-star restaurant: from rushing awake at dawn to midnight calm. Six 3D environments, seven characters, 8-bit dialogues. |
-| **[Claude Hollywood 101](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Claude-Hollywood/blob/main/claude-hollywood-101.html)** ([html](claude-hollywood-101.html)) | 3:26 | The introductory lesson: Aguada explains the skill from inside a sunlit Victorian greenhouse in autumn. |
-| **[Lo-Fi Codes](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Claude-Hollywood/blob/main/lo-fi-codes.html)** ([html](lo-fi-codes.html)) | 3:36 | Animated backgrounds set to synthesized lo-fi music: greenhouse, city, cafe, drive, open sea. |
+| **[Claude Hollywood 101](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Almagre-Studio/blob/main/claude-hollywood-101.html)** ([html](claude-hollywood-101.html)) | 3:26 | The introductory lesson: Aguada explains the skill from inside a sunlit Victorian greenhouse in autumn. |
+| **[Lo-Fi Codes](https://htmlpreview.github.io/?https://github.com/Anoth3rHellsing/Almagre-Studio/blob/main/lo-fi-codes.html)** ([html](lo-fi-codes.html)) | 3:36 | Animated backgrounds set to synthesized lo-fi music: greenhouse, city, cafe, drive, open sea. |
 | “Kurenai”, “El Juramento Roto” (3 episodes & trailer), “El Invernadero de Cristal y Ceniza”, “Atlas de ciudades” | 3–10 min | Watercolor, cut-out paper, silhouettes, and ink magic. Found in [`Claude-Hollywood/peliculas/`](Claude-Hollywood/peliculas/). |
 
 ## Under the hood
@@ -159,8 +159,12 @@ flowchart LR
 | Path | Description |
 |---|---|
 | [`plugins/sumi-e-canvas-film/`](plugins/sumi-e-canvas-film/) | **The publishable skill**: instructions, guides, QA testing scripts, and a ready-to-run template (Escenarios engine + a 20-second demo scene). |
-| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The `claude-hollywood` marketplace registry for Claude Code. |
+| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | The `almagre-studio` marketplace registry for Claude Code. |
 | [`dist/sumi-e-canvas-film.zip`](dist/sumi-e-canvas-film.zip) | Pre-packaged zip archive ready to upload to claude.ai. |
+| [`Claude-Hollywood/lienzo/`](Claude-Hollywood/lienzo/) | **The Lienzo engine**: painted 2D in watercolour, ink, cut paper or gouache, with jointed characters. Template and sample tale in `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/assets/plantilla-2d/`. |
+| [`plugins/almagre-3d/`](plugins/almagre-3d/) | **The 3D variant** (`/plugin install almagre-3d@almagre-studio`): its own WebGL2 engine with a free camera, shadows, bounced light and water; short docs and one-command verification. Zip: [`dist/almagre-3d.zip`](dist/almagre-3d.zip). |
+| [`plugins/almagre-2d/`](plugins/almagre-2d/) | **Almagre 2D** (`/plugin install almagre-2d@almagre-studio`): 2D pixel art with real depth, in the style of the SKI and Ramiro Lagos series. Zip: [`dist/almagre-2d.zip`](dist/almagre-2d.zip). |
+| [`plugins/almagre-2-5d/`](plugins/almagre-2-5d/) | **Almagre 2.5D** (`/plugin install almagre-2-5d@almagre-studio`): the same characters as cardboard cutouts in a real 3D world (Paper Mario style). Zip: [`dist/almagre-2-5d.zip`](dist/almagre-2-5d.zip). |
 | [`Claude-Hollywood/`](Claude-Hollywood/) | The complete animation studio:<br>• Rendering engines (watercolor, 2.5D rig, backgrounds, Escenarios);<br>• Source code for each film;<br>• Fictional universe brands and pixel cast;<br>• Technical manuals (`ESCENARIOS.md`, `FONDOS.md`, `RIG.md`) and lessons. |
 | `*.html` | Three sample films, ready to double-click and watch in your browser. **All the others** (the Almagre season, specials and earlier films) are archived in [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas); the games live in [AlmagreStudios-ArchivosdeAgua](https://github.com/Anoth3rHellsing/AlmagreStudios-ArchivosdeAgua). |
 
@@ -177,7 +181,7 @@ Every film records what it learned in [`LECCIONES.md`](Claude-Hollywood/LECCIONE
 
 - **If you build something with the skill**, your experience can help: a bug and its fix, or a visual technique that looked great.
 - **Claude will ask you once at the end.** If you agree, it will show you the lesson draft before submitting, never including personal data. If you decline, it won't ask again.
-- **You can also contribute manually** using the [«Submit a lesson» issue template](https://github.com/Anoth3rHellsing/Claude-Hollywood/issues/new?template=leccion.yml).
+- **You can also contribute manually** using the [«Submit a lesson» issue template](https://github.com/Anoth3rHellsing/Almagre-Studio/issues/new?template=leccion.yml).
 
 Completely optional, and hugely appreciated! 🍿
 
@@ -190,4 +194,4 @@ Completely optional, and hugely appreciated! 🍿
 - **Forks and derivatives** must be released under this same license.
 - **What you make with the skill is yours:** you may use and sell your films, videos and intros, including commercially. This project's own characters and worlds (Aguada, Teo…) are not covered by that permission. See [`LICENSE`](LICENSE) for the details.
 
-The characters, fictional brands, and film worlds are original creations of this project, except *El Juramento Roto*: an unofficial, non-profit fan film set in the Harry Potter universe, not affiliated with J.K. Rowling, Warner Bros., or their licensees. Claude Hollywood is not official Anthropic content.
+The characters, fictional brands, and film worlds are original creations of this project, except *El Juramento Roto*: an unofficial, non-profit fan film set in the Harry Potter universe, not affiliated with J.K. Rowling, Warner Bros., or their licensees. Almagre Studio is not official Anthropic content.
