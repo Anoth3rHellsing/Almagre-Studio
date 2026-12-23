@@ -155,7 +155,7 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 **Tarjeta:** 49 %. Es la primera en la que SKI se queda mirándola.
 
 ### 12 ½ · Papel mojado
-Aprobado por el director después de ver el corto (`papel-mojado/`). El sitio y el número son una propuesta: así no se mueve ningún capítulo ni el reloj del éter.
+Aprobado por el director después de ver el corto (`papel-mojado/`), con este sitio y este número: así no se mueve ningún capítulo ni el reloj del éter.
 **El mundo:** un libro desplegable. Es el único capítulo hecho en cartón (Almagre 2.5D), y tiene su razón: en ese mundo todo es de papel, SKI incluido. El resto de la temporada sigue con el aspecto de siempre.
 **Los vecinos:** Doña Doblez, la grulla, y su pueblo de cartón. Es de este mundo y se queda en él.
 **El motor:** aquí el éter es **tinta**. Nadie mira raro a SKI: un papel con manchas es un papel que se ha usado. Pliego, que es «del papel», está en casa por primera vez y no sabe qué hacer con tanta familia.
@@ -302,5 +302,5 @@ Aventuras más tranquilas, porque ya no le obliga nadie a buscar el peligro. El 
 2. **La cara no se ve.** SKI sí la ve.
 3. **Los nueve descansan.** No vuelven.
 4. **El primer especial pasa a ser canon** en la serie de SKI.
-5. **El mundo de cartón tiene su capítulo.** Dónde va está propuesto arriba (12 ½) y falta que lo confirme.
+5. **El mundo de cartón tiene su capítulo:** el 12 ½, «Papel mojado».
 6. **Se pueden usar piezas de los motores nuevos en la serie normal.** El capítulo 10 estrena la luz de noche de Almagre 2D: un mapa que multiplica el cuadro y deja color solo donde hay lumbre.
