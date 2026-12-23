@@ -45,7 +45,7 @@ function canPlanosFaroSK() { const C = SKCAN; return [
   [C.conversacion, 'candil', [26, 690, 6.6, -74, 60, 0, -92]],
   [C.mirada, 'mirada', [-86, 690, 4.9, -96, 40, 0, -112]],
   [C.pagan, 'ski', [-66, 690, 5.6, -113, 0, 0, -112]],
-  [C.pasar - .1, 'pliego', [-158, 640, 6.4, -58, 60, 0, -84]],
+  [C.pasar - .1, 'pliego', [-102, 640, 6.4, -58, 60, 0, -84]],
   [C.diecinueve - .05, 'candil2', [16, 700, 5.6, -84, 60, 0, -92]],
   [C.duerme2 - 1.5, 'mengua2', [-10, 706, 5.5, -106, 0, 0, -112]],
   [C.duerme2 + .2, 'agacha', [-36, 700, 5.8, -84, 0, 0, -100]],
