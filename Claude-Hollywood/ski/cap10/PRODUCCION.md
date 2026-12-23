@@ -138,3 +138,25 @@ Parte de `../cap9/src/65_musica.js` (máster, limitador, la voz cercana de Grím
 - Sin `git`. Sin identificadores de modelos de IA ni datos personales en los archivos.
 - **Mira tus hojas** con la herramienta de leer imágenes antes de dar nada por bueno, y corrige: lo que no has visto no está hecho. Una hoja fea se rehace; no se entrega con una disculpa. Mira también a 320 px de ancho: ¿se entiende?
 - Al acabar, borra tus builds con etiqueta y tus capturas sueltas, y deja tu informe (menos de 6 KB) en `/tmp/claude-0/s/817139543542/scratchpad/informes/cap10-<agente>.md`: la API exacta (nombres, firmas, opciones, anclajes en cm, encuadres), coste en ms, qué hojas mirar, qué pides y qué queda flojo. Lo que no hayas comprobado, dilo.
+
+## Segunda tanda: dirección (D24–D29)
+Cada uno rueda dos escenas seguidas en su archivo. Lee, además del contrato: tu tramo de `GUION.md` y de `dialogos.py` (cada marca), los informes `/tmp/claude-0/s/817139543542/scratchpad/informes/cap10-*.md` de lo que uses (si uno aún no está, lee la cabecera de su archivo en `src/`), y como modelo de escena `../cap9/src/54_piedras.js` y `../cap9/src/58_garganta.js`.
+
+**Lo que se entrega**
+- Las dos `scene…SK(t)` y `treTiemposSK` / `canTiemposSK` / `abrTiemposSK` / `fnuTiemposSK` / `espTiemposSK` / `friTiemposSK` (la que te toque): un objeto con los instantes finos que la música y el sonido necesitan (pasos, golpes, puertas, gotas), con nombres claros y comentados. C10 los leerá.
+- Las escenas llenan su tramo exacto y encajan por los dos lados: mira en `dialogos.py` qué hay antes y después. El último plano y el primero de escenas vecinas no pueden ser el mismo encuadre.
+- `pruebas/<prefijo>.js` y tu hoja de contacto, un cuadro cada segundo o segundo y medio, más las tiras de los momentos clave (6 cuadros en 1 s).
+
+**Cómo se dirige este capítulo**
+1. **Cada plano tiene una sola idea** y dura lo que tarda en entenderse. Corte nuevo cada 3–6 s; más largo solo si algo cambia dentro. Nada de medio minuto de dos figuras quietas hablando: los que escuchan actúan (mastican, miran, tiemblan, se duermen).
+2. **El público ve lo que SKI no ve**: la reacción que importa va en cuadro, grande y en el lado hacia el que se está mirando. Compruébalo a 320 px.
+3. **SKI es oscuro**: detrás, algo claro. La máscara siempre se lee (`luzCaraSK` por fuera).
+4. **La línea de cada uno se dice en plano.** Quien habla se ve, o se ve a quien le afecta. Los bocadillos ocupan la parte de abajo: nada importante ahí mientras hay texto.
+5. **Los silencios se ruedan.** Donde `dialogos.py` deja aire, pasa algo pequeño y claro.
+6. **Los pies pisan el suelo** y no patinan: la velocidad del paso cuadra con la de avance. Nadie se teletransporta entre planos: lleva un plano de sitios.
+7. **La cámara se mueve por algo.** Con zoom lento, usa el arreglo de `pxCell` del capítulo 9 (LECCIONES, «capítulo 9») o fija el tamaño por tramos: el sprite no puede dar saltos de tamaño.
+8. **La lumbre:** una sola fuente de luz. Con `foco: true` en el farol de K17, no llames además a `luzLumbreSK`. En los interiores de E11, `D.opcSK(x, z)` ya trae la luz y no se repite `luzNocheSK`.
+9. **El filo de luz de los personajes, siempre con `fuera: true`** (si no, SKI sale en pijama de rayas). El tinte sobre SKI, ≤ .15.
+10. **Hornea en `LOAD_SK`** las poses y decorados que vayan a aparecer en un corte (`sk10HornoSK`…). Objetivo: mediana ≤ 25 ms y ningún cuadro por encima de 60 después de cargar.
+11. No toques los archivos de otros. Si algo de otro está mal, arréglalo en tu archivo si puedes y pídelo en tu informe.
+12. Antes de entregar, mira **tu** hoja entera y hazte estas preguntas: ¿se entiende sin leer?, ¿me río donde toca?, ¿qué tres planos son los más flojos? Rehaz esos tres.
