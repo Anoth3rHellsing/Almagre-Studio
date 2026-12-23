@@ -24,6 +24,7 @@ const fnuLadoSK = P => { const y = P.lado === 'arriba' ? H : 0; for (const w of 
 function fnuSkiSK(put_, t, x, z, D, o = {}) { const q = D.opcSK(x, z, { ...skiEstadoSK(t), ...o }); if (q.expr === undefined) { const d = fnuLineaSK('ski', t, .25); if (d && d.face && d.face.expr) q.expr = d.face.expr; } if (!q.expr) delete q.expr;
   const R = ski10SK(put_, t, x, z, q), g = fnuGrimrSK(t);
   if (g > .01 && R && R.cara && o.vista !== 'espalda' && z - CAM.z > 15) { const s = PS(z), pul = g * (.75 + .25 * Math.sin(t * 17)), p = PJ(R.cara[0], -R.cara[1], z); put_(z - 1, () => { LGF(p[0], p[1], Math.max(14, Math.min(300, 36 * s)), '255,170,70', .34 * pul); LGF(p[0], p[1], Math.max(6, Math.min(110, 12 * s)), '255,236,170', .3 * pul); }); }
+  /* hay poses que sueltan el farol (bizquea): si lo lleva, cuelga de la mano izquierda igual */ if (q.farol && R && !R.farol && R.manoI) R.farol = [R.manoI[0], R.manoI[1] - 3, R.manoI[2]];
   if (q.farol && R && R.farol && o.pintaFarol !== false) R.fl = utdFarolSK(put_, t, ...R.farol, { rot: (R.farolG || 0) * PI / 180, zs: (o.zs ?? z) - .5, foco: !!o.foco, ...(o.fl || {}) });
   return R; }
 
@@ -58,7 +59,7 @@ function fnuPlanosSK() { if (FNU_PL_SK) return FNU_PL_SK; const F = SKFAR, T = f
   [F.vuelca + 1.05, 'chispa', [-20, 740, 4.1, -158, 20, 0, -140], null],
   [T.sale, 'barreIns'],
   [T.ojos, 'ojosIns'],
-  [F.entregada - .17, 'entregada', [66, 650, 4.7, 0, 236, 0, -112], null],
+  [F.entregada - .17, 'entregada', [48, 650, 4.1, 0, 240, 0, -112], null],
   [F.sello - .15, 'selloIns'],
   [F.rescoldo - .1, 'rescoldo', [-104, 690, 5.7, 0, 446, 0, -100], null],
   [F.pueblo - .15, 'puebloSitio'],
@@ -108,6 +109,9 @@ function fnuSitioSK(t, P) { const F = SKFAR;
     senTejadosSK(put, t, { items: (put_, tt, D) => { luzRayoSK(put_, t, [1180, 1330, 3300], [x, 30, z], { on: 1, r0: 40, r1: 260, mancha: false }); luzVentiscaSK(put_, t, { cerca: .5 }); } }); }
   else { camSet({ x: 60, y: -760, z: -900, zoom: 1.6, tx: 0, ty: -420 }); lightsBegin(); T0(); luzNocheSK('ventisca'); const c = t - P.a, r = Math.max(0, Math.sin((c + .35) * 2.35)), ab = 26 + 120 * r;
     senPasoSK(put, t, { abre: ab, nube: 0, items: (put_, tt, D) => { luzVentiscaSK(put_, t); const Q = [1, 4, 'amarra', 7, 2, 9]; Q.forEach((q, i) => { const x = [-215, -150, -70, 78, 150, 220][i], z = D.sitios.puerta(x) - 46 - (i % 2) * 14; morPoneSK(put_, t, q, x, z, { anim: 'empuja', dir: x < 0 ? 1 : -1, sem: i, pos: false, ...luzActorSK(x, z, t) }); }); } }); } }
+/* por dónde coge Boya el farol de SKI, y el farol en sus aletas: el mismo de siempre (el de K17), no el sencillo de K15 */
+const fnuAsaBoyaSK = R => [R.farol[0], R.farol[1] + 6, R.farol[2]];
+const fnuFarolBoyaSK = (put_, t, R) => { const p = fnuAsaBoyaSK(R); return utdFarolSK(put_, t, p[0], p[1], p[2], { zs: p[2] - 1, foco: true, mece: .25 }); };
 /* ---------- la linterna ---------- */
 const FNU_S_SK = { ski: [-132, 690], boya: [-60, 652], pliego: [112, 640], brusca: [-262, 720] };
 function fnuLinternaSK(t, P) { camSet(farCamSK(P.A, P.B, P.rap ? fnuS(P.e / P.rap) : fnuS(P.u))); farLinternaSK(put, t, { ...(P.sx ? { senoraX: P.sx } : {}), items: (put_, tt, D) => fnuLinItemsSK(put_, t, D, P) }); }
@@ -120,11 +124,11 @@ function fnuLinItemsSK(put_, t, D, P) { const F = SKFAR, T = fnuTfSK(), S = FNU_
   else if (n === 'aire') { ski({ dir: 1, anim: 'sinAire10' }); bru({ anim: 'quieta' }); boya({ x: 14, anim: 'mira', mira: [-.4, -.1] }); }
   else if (n === 'callan') { ski({ dir: 1, anim: 'miraFarol', expr: 'triste' }); bru({ anim: 'notaFarol' }); boya({ x: 8, anim: 'seCalla', t0: P.a - .2 }); }
   else if (n === 'frio') { ski({ dir: 1, anim: 'miraFarol', expr: 'triste' }); }
-  else if (n === 'casi') { const m = t > P.a + .55; ski({ dir: 1, anim: m ? 'bizquea' : 'miraFarol' }); bru({ x: -250, anim: 'notaLumbre', dur: 1.3, t0: P.a }); }
+  else if (n === 'casi') { const m = t > P.a + .55; ski({ dir: 1, anim: m ? 'bizquea' : 'miraFarol', ...(m ? { t0: P.a + .55 } : {}) }); bru({ x: -250, anim: 'notaLumbre', dur: 1.3, t0: P.a }); }
   else if (n === 'ahora') { const R = ski({ x: -112, dir: 1, anim: 'vuelca', u: fnuU(t, F.vuelca - .1, F.vuelca + .8), fl: { vacio: t > F.vuelca + .3 } }); boya({ x: -8, z: 646, dir: -1, anim: 'salta' }); bru({ x: -276 }); if (R && R.farol) utdChispaLenteSK(put_, t, [R.farol[0], R.farol[1] - 20, 680], [D.mecha[0], D.mecha[1], 680], { foco: false, R: 20 }); }
   else if (n === 'chispa') { ski({ x: -124, dir: 1, anim: 'miraFarol', expr: t < F.luz ? 'neutro' : 'alarma', fl: { vacio: t < F.luz } }); boya({ x: -84, dir: 1, anim: t < F.luz ? 'mira' : 'muda' }); if (t < F.luz) { D.pesos && 0; utdChispaLenteSK(put_, t, D.lente, D.lente, { foco: true, R: 60, zs: 640 }); } }
-  else if (n === 'entregada') { pli({ x: 116, dir: -1, anim: 'habla' }); ski({ x: -60, z: 720, dir: 1, anim: 'miraFarol', expr: 'neutro' }); boya({ x: 24, z: 700, dir: -1, anim: 'muda' }); }
-  else if (n === 'rescoldo') { const R = ski({ dir: 1, anim: 'calienta' }), p = (R && R.rescoldo) || [-90, 70, 690]; bru({ x: -256 }); /* el farol, en la única mesa que hay: Pliego */ const Q = pli({ x: p[0] + 4, z: 684, k: 1.15, anim: 'reposo' }), a = Q && Q.asiento ? Q.asiento[1] : 38; utdFarolSK(put_, t, p[0] + 2, a, 683, { ancla: 'pie', foco: true }); }
+  else if (n === 'entregada') { pli({ x: 116, dir: -1, anim: 'habla' }); ski({ x: -112, z: 672, dir: 1, anim: 'miraFarol', expr: 'neutro' }); boya({ x: 6, z: 660, dir: -1, anim: 'muda' }); }
+  else if (n === 'rescoldo') { const R = ski({ dir: 1, anim: 'calienta', pintaFarol: false }), p = (R && R.rescoldo) || [-90, 70, 690]; bru({ x: -256 }); /* el farol, en la única mesa que hay: Pliego */ const Q = pli({ x: p[0] + 4, z: 684, k: 1.15, anim: 'reposo' }), a = Q && Q.asiento ? Q.asiento[1] : 38; utdFarolSK(put_, t, p[0] + 2, a, 683, { ancla: 'pie', foco: true }); }
   else if (n === 'detras' || n === 'frioque') { const r = n === 'frioque'; ski({ dir: 1, anim: r ? 'sarcasmo10' : 'sarcasmo10' }); boya({ x: -40, dir: 1, anim: r ? 'seTapa' : 'muda', ...(r ? { t0: P.a + .3 } : {}) }); bru({ x: -262, dir: 1 }); }
   else if (n === 'grupo') { ski({ dir: 1, anim: 'sarcasmo10' }); boya({ x: -50, dir: 1, anim: 'muda' }); bru({ x: -250 }); pli({ x: 112, dir: 1, anim: 'mira10', t0: P.a, dur: 2 }); }
   else if (/^(noCerca|avalancha|debajo|saltar)$/.test(n)) { ski({ dir: 1, anim: 'quieto10', expr: n === 'debajo' ? (t < P.a + 2.1 ? 'sarcasmo' : 'parpadeo') : 'neutro' }); }
@@ -136,9 +140,10 @@ function fnuLinItemsSK(put_, t, D, P) { const F = SKFAR, T = fnuTfSK(), S = FNU_
   else if (n === 'pierde') { boya({ x: -70, dir: -1, anim: 'habla' }); ski({ x: -160, dir: 1, anim: 'miraFarol' }); }
   else if (n === 'mirafarol') { ski({ dir: 1, anim: 'miraFarol', expr: 'abajo' }); }
   else if (n === 'piensa') { ski({ dir: 1, anim: 'miraFarol', expr: t < P.a + .8 ? 'abajo' : 'neutro' }); boya({ x: -34, anim: 'mira' }); }
-  else if (n === 'da') { const u = fnuU(t, F.da, F.da + 1.55), R = ski({ x: -146, dir: 1, anim: 'daFarol', u, farol: t < T.cede ? 'I' : null }); boya({ x: -58, dir: -1, anim: t < T.cede ? 'coge' : t < T.cede + .5 ? 'coge' : 'conFarol', t0: T.cede - .5, farol: t >= T.cede }); }
-  else if (n === 'quedar') { boya({ x: -66, dir: -1, anim: 'conFarol', farol: true }); }
-  else if (n === 'deeso') { ski({ dir: 1, anim: 'manoAbierta' }); boya({ x: -40, dir: -1, anim: 'conFarol', farol: true }); } }
+  else if (n === 'da') { const u = fnuU(t, F.da, F.da + 1.55), R = ski({ x: -146, dir: 1, anim: 'daFarol', u, farol: 'I', pintaFarol: false }), B = boya({ x: -58, dir: -1, anim: t < T.cede + .5 ? 'coge' : 'conFarol', t0: T.cede - .5, farol: false });
+    /* UN solo farol, siempre: cuelga de la mano de SKI, pasa y se queda en las aletas de Boya */ const k = fnuTr(t, T.cede - .04, T.cede + .26), a = R.farol, b = fnuAsaBoyaSK(B), q = [0, 1, 2].map(m => lerp(a[m], b[m], k)); utdFarolSK(put_, t, q[0], q[1], q[2], { rot: (R.farolG || 0) * PI / 180 * (1 - k), zs: Math.min(a[2], b[2]) - 1, foco: true, mece: .5 - .25 * k }); }
+  else if (n === 'quedar') { fnuFarolBoyaSK(put_, t, boya({ x: -66, dir: -1, anim: 'conFarol', farol: false })); }
+  else if (n === 'deeso') { ski({ dir: 1, anim: 'manoAbierta' }); fnuFarolBoyaSK(put_, t, boya({ x: -40, dir: -1, anim: 'conFarol', farol: false })); } }
 
 /* =====================================================================
    8 · NO SOY UN TRINEO

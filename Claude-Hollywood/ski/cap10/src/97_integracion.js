@@ -36,3 +36,7 @@ for (const q of `pliego 285.57 292.18 17.614|pliego 536.16 536.59 10.868|ski4 53
 function ig10EscalaSK(id, z, k) { const L = IG10_CELDA_SK.on && IG10_CELDA_SK.L[id]; if (!L || z - CAM.z <= 15) return k;
   for (const q of L) { if (T < q[0]) break; if (T >= q[1]) continue; const r = ELENCO[id].cell * k * PS(z) / q[2]; if (r > .8 && r < 1.25) return k / r; } return k; }
 { const p0 = repPintaSK; repPintaSK = function (put_, id, f, x, z, o, cabPx) { const k = o.k ?? 1, k1 = ig10EscalaSK(id, z, k); return p0(put_, id, f, x, z, k1 === k ? o : { ...o, k: k1 }, cabPx); }; }
+
+/* ---------- 4 · LOS GRITOS SE QUEDAN UN POCO MÁS EN PANTALLA. En la bajada y en el portón se contestan tan seguidos que la frase completa duraba tres décimas. No cambia ningún tiempo: solo se van
+   más tarde, y nunca pisan a la siguiente (lo recorta el montaje) ---------- */
+for (const d of DLG) if (d.mood === 'grito' && d.t > SKTIN.A && d.t < SKLOM.clonc) d.hold += .3;
