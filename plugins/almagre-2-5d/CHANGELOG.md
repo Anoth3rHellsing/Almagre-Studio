@@ -1,5 +1,8 @@
 # Changelog · `almagre-2-5d`
 
+## 1.0.2
+- La letra de los diálogos tiene los signos que faltaban («º», «ª», «°», «&», «=», «€», «#», «@», corchetes…).
+
 ## 1.0.1
 - `D.actor` admite `inclina`, como decía la guía: 90 lo deja tendido hacia el fondo.
 - `p.muro` admite `y` (la altura de la base), igual que en Almagre 2D; `y0` sigue valiendo.

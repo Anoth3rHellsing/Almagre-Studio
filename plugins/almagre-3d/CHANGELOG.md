@@ -1,5 +1,8 @@
 # Changelog · `almagre-3d`
 
+## [1.0.4]
+- La letra de los diálogos tiene los signos que faltaban («º», «ª», «°», «&», «=», «€», «#», «@», corchetes…).
+
 ## [1.0.3]
 - `p.muro` admite `y` (la altura de la base), además de `y0`: así la misma escena vale en 2D y en 2.5D.
 - La letra de los diálogos tiene «…» (antes salía «?»).

@@ -2199,6 +2199,6 @@ La misma historia de SKI rodada con los dos motores, para compararlos con Escena
 - **Lo que se apoya en algo se ordena con ese algo,** no con su propia profundidad: una barandilla fija quedaba detrás de su puente (arreglado en 2D 1.0.1).
 - **El mismo dato se llama igual en los motores que comparten escenas.** La base de un muro era `y` en 2D e `y0` en 2.5D, y lo que no se conocía se ignoraba sin avisar. Desde 2.5D 1.0.1 valen las dos.
 - **Lo que promete la guía se prueba.** Decía que `D.actor` se podía tumbar con `inclina`, y no hacía nada (arreglado en 2.5D 1.0.1).
-- **Un signo que falta en la letra sale como «?».** Pasaba con «…», que ya está; siguen faltando «º», «ª», «°», «&» y «=».
+- **Un signo que falta en la letra sale como «?», sin avisar.** Pasaba con «…», «º», «&», «€» y otros, que ya están. Si un diálogo lleva un signo raro, se mira en pantalla.
 - **El verificador no ve si una escena está mal, solo si está rota.** Dio cero fallos con los personajes de pie sobre el río. Hay que mirar los cuadros en grande.
 - **Para comparar motores se mide igual en todos:** dibujar un cuadro y leer un píxel. `__seek` dibuja 31 cuadros en Escenarios, y su `__perf` no espera a que el cuadro se pinte. Sin tarjeta gráfica, a 1080p: Escenarios (capítulo 9) 26 ms, 2D 99 ms, 2.5D 702 ms. Carga: 26 s, 3 s y 16 s.

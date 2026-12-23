@@ -1,5 +1,8 @@
 # Changelog · `almagre-2d`
 
+## 1.0.2
+- La letra de los diálogos tiene los signos que faltaban («º», «ª», «°», «&», «=», «€», «#», «@», corchetes…).
+
 ## 1.0.1
 - Lo hundido ya no tapa la orilla: el agua, los muros y las piezas que están por debajo de un suelo más cercano se recortan con su silueta. Un río pegado al borde del camino o un barranco hondo se ven bien sin trucos.
 - Lo quieto que se apoya en una caja (una barandilla en su puente, una taza en su mesa) se dibuja después de ella también desde `monta()`, y de lejos a cerca.
