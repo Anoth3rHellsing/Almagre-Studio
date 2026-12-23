@@ -143,7 +143,7 @@ const ABR_TJ_FN_SK = {
   quefrio(t, P) { abrTejadoSK(t, cEnc(114, 450, 6.6, -56, 10, 130, -84), { ski: false, boya: { anim: 'claraboyaHabla', mira: [-.7, .1] } }); },
   ojos(t, P) { abrTejadoSK(t, cEnc(-46, 450, 6.3, -96, 20, 0, -106), { ski: { anim: 'levantaOjos', u: abrU(t, P.a + .3, P.a + 2) } }); },
   nina(t, P) { abrTejadoSK(t, cEnc(20, 450, 3.7, -78, 20, 20, -100), { boya: { anim: 'claraboyaHabla', mira: [-.8, -.4] }, ski: { anim: 'levantaOjos', u: 1 } }); },
-  no(t, P) { utdMascaraPintaSK(t, { runas: 0, tac: false }); abrPosSK('abajo'); },
+  no(t, P) { utdMascaraPintaSK(t, { n: 'no', runas: 0, tac: false }); abrPosSK('abajo'); },
 };
 function sceneTejadosSK(t) { const P = abrPlanoSK(ABR_TJ_PL_SK, t, SKTJD.END); ABR_TJ_FN_SK[P.n](t, P); }
 

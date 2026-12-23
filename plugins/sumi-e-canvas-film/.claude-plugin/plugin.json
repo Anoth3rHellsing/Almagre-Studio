@@ -1,6 +1,6 @@
 {
   "name": "sumi-e-canvas-film",
-  "version": "1.37.6",
+  "version": "1.37.7",
   "description": "Películas animadas en un solo HTML con Canvas 2D: acuarela, tinta sumi-e, papel recortado y gouache con personajes articulados (motor Lienzo), y mapas con profundidad (motor Escenarios) con personajes pixel, diálogos con bleeps y sonido 100 % sintetizado.",
   "author": { "name": "Anoth3rHellsing", "url": "https://github.com/Anoth3rHellsing" },
   "homepage": "https://github.com/Anoth3rHellsing/Almagre-Studio",

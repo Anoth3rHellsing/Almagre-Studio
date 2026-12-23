@@ -121,7 +121,7 @@ const FRI_PLANOS_SK = [
   [SKFRI.tac1 + .15, friInsertoSK(t => utdMascaraPintaSK(t, { runas: 1 }))],
   [SKFRI.tac2 + .1, friPerfilSK(FRI_ENC_SK.dos)],
   [SKFRI.seguido - .15, friContraSK(FRI_ENC_SK.frente)],
-  [SKFRI.tac3 - .05, friInsertoSK(t => utdMascaraPintaSK(t, { runas: 1, ab: 1 }))],
+  [SKFRI.tac3 - .05, friInsertoSK(t => utdMascaraPintaSK(t, { n: 'tac', runas: 1, ab: 1 }))],
   [SKFRI.tac3 + 1.45, friPerfilSK(FRI_ENC_SK.primerDos)],
   [SKFRI.asi - .1, friContraSK(FRI_ENC_SK.frenteMedio)],
   [SKFRI.nogusta - .12, friPerfilSK(FRI_ENC_SK.solo)],

@@ -98,7 +98,7 @@ function fnuInsSK(t, P) { const F = SKFAR, T = fnuTfSK(), n = P.n;
   else if (n === 'selloIns') { utdFondoSK({ t }); utdSelloPintaSK({ t }); }
   else if (n === 'senoraIns') { lightsBegin(); T0(); senSenoraSK(put, t, { zoom: lerp(1.12, 1, fnuTr(t, F.senora + .4, P.b)), items: () => {} }); }
   else if (n === 'gotaIns') { const g2 = t > F.gota + 4, a = g2 ? T.gota2 : T.gota, u = t < a ? fnuU(t, P.a - .3, a) * .999 : 1 + (t - a) / 1.5; lightsBegin(); T0(); senGotaSK(put, t, { u, gorda: g2 ? 1.55 : 1.1, zoom: g2 ? 1.7 : 1.25, items: () => {} }); }
-  else if (n === 'skiIns') utdMascaraPintaSK(t, { runas: 0, tac: false });
+  else if (n === 'skiIns') utdMascaraPintaSK(t, { n: 'nombre', runas: 0, tac: false });
   else if (n === 'vieneIns') { camSet({ ...PUE_ENC_SK.barre.negro }); pueBarreSK(put, t, { luces: 1 - .72 * fnuU(t, P.a + .1, P.a + .8), negro: .25, viene: .03 + .62 * fnuU(t, P.a + .1, P.b + .6), items: () => {} });   /* las demás luces bajan: solo se mira la que viene */ }
   else if (n === 'nudillosIns') utdNudillosPintaSK(t, { blanda: true, golpes: T.nudillos });
   else if (n === 'abiertaIns') utdManoAbiertaPintaSK(t); }

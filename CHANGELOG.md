@@ -2,6 +2,9 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.37.7] — Primeros planos de SKI
+- `LECCIONES.md`: posturas en vez de caras repetidas, girar la cabeza en el parpadeo y volúmenes calculados en hilos aparte durante la carga.
+
 ## [1.37.6] — Lecciones de «Hace frío»
 - `LECCIONES.md`: decorados de noche pintados de día, una sola fuente por luz, multitudes que crecen con el coro, paredes en corte y cómo bajar la carga y los tirones de una película larga.
 
