@@ -126,6 +126,12 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 **Lo que aprende:** el éter se endurece. Se pone de espaldas a la avalancha y aguanta, con el pueblo detrás.
 **El precio:** la espalda.
 **La siembra:** Grímr pregunta: «¿Cómo es?» · SKI: «¿El qué?» · Grímr: «El frío.» SKI le enseña a tiritar.
+**Al escribirlo** (`cap10/GUION.md`):
+- En el puerto, «Hace frío» es un saludo y se contesta «Frío hace». Grímr se ha dado cuenta e intenta conversar. Los que callan algo son los vecinos.
+- La lumbre vive de conversación, y crece cuando habla Grímr.
+- SKI contesta «Hacía frío» cuando le preguntan por qué no se fue. No gasta la frase del capítulo 16.
+- Grímr le llama «SKI» por primera vez. Antes solo había dicho «Skuggi», en la cueva.
+- Los frascos del almacén tiritan.
 **Tarjeta:** 33 %.
 
 ### 11 · Etiqueta
@@ -147,6 +153,14 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 **El precio:** el brazo izquierdo, por ir a buscar lo que el otro dejó a medias.
 **El cierre:** SKI le trae la cuchara. Y aprende el primero de los nueve nombres.
 **Tarjeta:** 49 %. Es la primera en la que SKI se queda mirándola.
+
+### 12 ½ · Papel mojado
+Aprobado por el director después de ver el corto (`papel-mojado/`). El sitio y el número son una propuesta: así no se mueve ningún capítulo ni el reloj del éter.
+**El mundo:** un libro desplegable. Es el único capítulo hecho en cartón (Almagre 2.5D), y tiene su razón: en ese mundo todo es de papel, SKI incluido. El resto de la temporada sigue con el aspecto de siempre.
+**Los vecinos:** Doña Doblez, la grulla, y su pueblo de cartón. Es de este mundo y se queda en él.
+**El motor:** aquí el éter es **tinta**. Nadie mira raro a SKI: un papel con manchas es un papel que se ha usado. Pliego, que es «del papel», está en casa por primera vez y no sabe qué hacer con tanta familia.
+**El precio:** ninguno. Es el descanso entre el 49 % y el pantano, y el único capítulo en que SKI ayuda a alguien y no pierde nada. Él no se fía.
+**Tarjeta:** **ÉTER: 49 %** · **Igual.** · **Se anota.** Grímr mira dos veces la cuenta.
 
 ### 13 · El desagüe
 **El mundo:** el sitio adonde va a parar el éter de todas partes. Un pantano negro y precioso, con su propia luz, y casi seco. Es la casa de la Recolectora.
@@ -288,3 +302,5 @@ Aventuras más tranquilas, porque ya no le obliga nadie a buscar el peligro. El 
 2. **La cara no se ve.** SKI sí la ve.
 3. **Los nueve descansan.** No vuelven.
 4. **El primer especial pasa a ser canon** en la serie de SKI.
+5. **El mundo de cartón tiene su capítulo.** Dónde va está propuesto arriba (12 ½) y falta que lo confirme.
+6. **Se pueden usar piezas de los motores nuevos en la serie normal.** El capítulo 10 estrena la luz de noche de Almagre 2D: un mapa que multiplica el cuadro y deja color solo donde hay lumbre.
