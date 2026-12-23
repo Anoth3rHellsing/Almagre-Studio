@@ -2,6 +2,9 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.37.6] — Lecciones de «Hace frío»
+- `LECCIONES.md`: decorados de noche pintados de día, una sola fuente por luz, multitudes que crecen con el coro, paredes en corte y cómo bajar la carga y los tirones de una película larga.
+
 ## [1.37.5] — Lecciones de «Papel mojado»
 - `LECCIONES.md`: cómo contar una historia que aproveche el cartón de Almagre 2.5D (piezas desplegables, planos de lado, manchas en el suelo, colores claros).
 

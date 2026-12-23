@@ -1,5 +1,8 @@
 # Changelog · `almagre-3d`
 
+## [1.0.6]
+- `LECCIONES-2D.md` al día, con las lecciones de «Hace frío».
+
 ## [1.0.5]
 - `LECCIONES-2D.md` al día, con las lecciones de «Papel mojado».
 

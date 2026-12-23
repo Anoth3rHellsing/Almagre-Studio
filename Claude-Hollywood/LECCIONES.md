@@ -2210,3 +2210,15 @@ La misma historia de SKI rodada con los dos motores, para compararlos con Escena
 - **Manchas y calcomanías en el suelo:** `inclina: 90` y `grosor: 0`. Con el grosor normal, el canto claro las convierte en losas.
 - **Colores claros y sol:** el blanco y el amarillo se queman con `k` de 1,1. Con `k: .8` y `ambiente: .62` vuelve el color del papel.
 - **Si la cámara rodea el decorado, la habitación necesita la pared de ese lado**, o aparece el cielo detrás.
+
+## «Hace frío»: noche, nieve y mucha gente (SKI, capítulo 10, 13:44)
+- **Un decorado de noche se pinta de día.** Se dibuja claro y con todos sus colores, y la noche la pone una sola capa de luz al final (multiplicar el cuadro y sumar los focos). Así el mismo pueblo sirve apagado, con un farol o barrido por un faro, y la lumbre devuelve el color a lo que toca.
+- **Una sola fuente por luz.** El farol traía su propio foco y la escena ponía otro encima: la nieve se quemaba. O lo pone el objeto, o lo pone la escena.
+- **Filo de luz solo por fuera.** Un filo que se pinta en todos los contornos de un sprite enciende cada pliegue de la ropa: SKI parecía ir en pijama de rayas. El borde se calcula contra la silueta entera.
+- **Un punto de luz importante no compite con otros iguales.** Entre quince lucecitas, la que venía andando no se veía. Las demás bajan al 28 %, y la que cuenta lleva figura, charco en el suelo y un camino despejado.
+- **Para que una multitud crezca, cada uno entra con su voz.** Los vecinos llegan a empujar justo antes de su primera nota del coro. El crecimiento se mide: la primera versión solo subía 4 LU de principio a fin; la buena, 11 (medido, no oído).
+- **Un golpe de luz se oye si antes se vacía el sonido.** Segundo y medio casi en silencio, y el acorde 10 LU por encima, valen más que subir el volumen.
+- **Quien está detrás de una pared se recorta por el hueco de la puerta.** Los decorados en corte tienen rendijas entre piezas, y por ahí asomaban brazos y gorros. La máscara se quita cuando el personaje pasa el plano de la pared.
+- **Un sprite con la cámara en marcha: ampliar una vez y pegar suavizado.** Rehacer el lienzo a cada tamaño costaba la mitad del cuadro. Se guarda ampliado al entero de arriba y se pega reducido: no se distingue.
+- **Lo que no cambia en una fila, fuera del bucle.** El cielo calculaba la columna de la textura en cada píxel; con una tabla por columna, y copiando las filas repetidas, el plano pasó de 70 a 10 ms, idéntico píxel a píxel.
+- **Cada capítulo revisa la carga de la serie.** Los módulos comunes preparan a personajes y sitios que quizá no salen. Quitarlos y usar los contornos rápidos del capítulo 9 la bajó de 68 a 35 s. Dos pruebas nuevas: `pruebas/carga.js` (cuánto tarda cada paso) y `pruebas/tirones.js` (la película seguida, cada cuadro por primera vez).
