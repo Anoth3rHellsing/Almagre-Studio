@@ -30,6 +30,13 @@ Siguen **Pliego**, **Brusca** y **la pelusa**, que viaja en el lomo de la cabra.
 
 **La norma de sonido:** desde que se cierra la puerta (3:50) hasta que Fa canta (7:05) no hay música. Pasos en fieltro, respiraciones y, muy arriba, un ronquido enorme y lento. El silencio tiene que dar gusto y miedo.
 
+**El ruido se ve.** En Sordina hay polvo de libro en el aire, y cada ruido abre en él un anillo. Uno pequeño si es pequeño; tres seguidos, y grandes, si es una farola o un grito.
+- Antes del primer *ñi* no sale ninguno, y por eso el del puente se nota tanto.
+- El de la nota de Fa es dorado, y sube hasta el techo. Es el que despierta a la Directora.
+- En la huida, cada golpe y cada grito dejan el suyo, y ella va de anillo en anillo.
+- Cuando SKI pierde la voz abre la boca y no sale anillo: así se ve que no se oye.
+- La nana los devuelve, dorados y a compás. Con el primer «¿Hola?» de la garganta nueva vuelve también el de SKI.
+
 ## Escenas
 
 ### 0 · Cabecera (0:00–0:17)
@@ -154,7 +161,7 @@ SKI se señala la boca, desesperado.
 
 - Grímr: «Luego.»
 
-**La escalera.** Un puente de madera sobre un patio de lectura. Primer escalón: *ñi*. Todos los topillos del patio levantan la cabeza a la vez. SKI se queda con un pie en el aire. Pasan diez segundos. Sigue con el pie en el aire. Brusca sube por su lado sin un ruido, masticando.
+**La escalera.** Un puente de madera sobre un patio de lectura. Primer escalón: *ñi*. Se abre el primer anillo en el polvo. Todos los topillos del patio levantan la cabeza a la vez. SKI se queda con un pie en el aire. Pasan diez segundos. Sigue con el pie en el aire. Brusca sube por su lado sin un ruido, masticando.
 
 SKI pisa donde pisa la cabra.
 
@@ -356,9 +363,12 @@ El tarareo se acaba. Un silencio. Y luego, al compás de algo que por fin tambi�
 
 SKI se pone la mano izquierda en el pecho. **Es su corazón.**
 
-La deja ahí.
+La deja ahí. Grímr se calla, pero el latido sigue: *pum, pum, pum, pum.* Los cuenta quien mira.
 
-- Grímr: «Tres.»
+*Pum.*
+- Grímr: «Siete.»
+
+(Uno por latido: del segundo al séptimo no dice nada, y no se ha perdido.)
 
 ### Tarjeta final (12:00–12:20)
 Piedra tallada, sin música, solo el latido: **ÉTER: 24 %** · **Se anota.**

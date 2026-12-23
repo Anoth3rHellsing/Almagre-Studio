@@ -459,14 +459,16 @@ function sorMarcoSK(put_, t, n, k) { if (k <= .01) return; const F = sorPintaFac
 /* las capas quietas (la cúpula; la ciudad) se guardan mientras la cámara no se mueva: en un plano fijo solo se pinta lo que vive */
 function sorCapaSK(id, clave, fn, traza, pon) { SOR_SK.yv = 1e9; const t = SOR_SK.t, K = SOR_SK.capas || (SOR_SK.capas = {}), q = K[id] || (K[id] = { c: null, clave: '', ult: '' }), otra = t === q.tu, sigue = q.sit === (SOR_SK.sitio || '') && t >= q.tu && t - q.tu < .5 && !sorCorteSK(q.cu, t - q.tu); q.cu = [CAM.x, CAM.y, CAM.z, CAM.zoom]; q.tu = t; q.sit = (SOR_SK.sitio || ''); const pega = a => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(q.c, 0, 0); ctx.restore(); T0(); };
   /* al parar, lo trazado se queda puesto: ni salto ni tirón. La capa del lienzo se pinta al llegar a un plano por corte (o si se pide dos veces el mismo cuadro) */
-  if (pon && SOR_SK.traza && q.clave !== clave && q.ult === clave && SOR_Z_SK.sal[id] && SOR_Z_SK.sal[id].hecha === clave && !otra && sigue) { pon(1); return 0; }
+  if (pon && SOR_SK.traza && q.clave !== clave && q.ult === clave && SOR_Z_SK.sal[id] && SOR_Z_SK.sal[id].hecha === clave && !otra && sigue) {
+    /* si lo trazado va a menos resolución (reproduciendo en grande), al rato de estar quieta entra la capa nítida, fundida: cúpula y ciudad en cuadros distintos */
+    if (q.pk !== clave) { q.pk = clave; q.tp = t; q.zesc = SOR_Z_SK.esc; } if (!(q.zesc > 1.05 && t - q.tp > (id === 'cupula' ? .08 : .16))) { pon(1); return 0; } q.tf = t; }
   if (q.clave !== clave && q.ult !== clave && !(pon && SOR_SK.traza && !sigue)) { q.ult = clave; SOR_SK.basto = q.pinto ? SOR_SK.vista : 1; q.pinto = 1;
     if (traza && SOR_SK.traza) { SOR_SK.basto = 1; try { traza(); pon(1); } finally { SOR_Z_SK.on = SOR_Z_SK.fondo = 0; } /* al arrancar: la capa quieta se va en un cuarto de segundo (solo si la cámara acaba de echar a andar) */ const k = 1 - (t - q.tq) / SOR_FUNDE_SK, d = q.cam && q.c.width === W && q.c.height === H ? sorCamQuietaSK().map((v, i) => Math.abs(v - q.cam[i])) : [9]; if (k > 0 && k <= 1 && d[0] < 6 && d[1] < 6 && d[2] < 14 && d[3] < .01 && d[4] < 3 && d[5] < 3 && d[6] < .06) pega(k); return 0; }
     try { fn(); } finally { SOR_SK.basto = 1; } return 0; }
   if (q.clave !== clave || !q.c || q.c.width !== W || q.c.height !== H) { if (!q.c || q.c.width !== W || q.c.height !== H) { q.c = mk(W, H); q.f = mk(W, H); } const cr = (c, modo = 'copy') => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = modo; g.drawImage(cv, 0, 0); }, limpia = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.restore(); };
     /* una sola vez por plano: se aparta lo pintado, se pinta la capa en limpio, se copia y se devuelve lo de antes */
     cr(q.f); limpia(); T0(); fn(); cr(q.c); limpia(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(q.f, 0, 0); ctx.restore(); q.clave = q.ult = clave; T0(); }
-  q.tq = t; q.cam = sorCamQuietaSK(); pega(1); return 1; }
+  q.tq = t; q.cam = sorCamQuietaSK(); const kf = (t - q.tf) / .3; if (pon && kf >= 0 && kf < 1 && q.pk === clave && SOR_Z_SK.sal[id] && SOR_Z_SK.sal[id].hecha === clave) { pon(1); pega(kf); return 1; } pega(1); return 1; }
 /* un corte de plano dentro del mismo sitio: la cámara salta más de lo que corre nadie */
 function sorCorteSK(c, dt) { if (!c) return true; const d = Math.hypot(CAM.x - c[0], CAM.y - c[1], CAM.z - c[2]), z = Math.abs(Math.log(CAM.zoom / c[3])); return (d > 50 && d > 2200 * dt) || (z > .1 && z > 3 * dt); }
 const SOR_FUNDE_SK = .25, sorCamQuietaSK = () => [CAM.x, CAM.y, CAM.z, CAM.zoom, CAM.tx + SHX / U, CAM.ty + SHY / U, SOR_SK.n];
@@ -497,7 +499,7 @@ function sorVistaSK(put_, t, o = {}) { const n = clamp(o.noche ?? 0), G = SOR_GE
   sorTechoPonSK((z, f) => put_(1.9e6, f), t, n, o); if (o.soles !== 0) sorSolesSK((z, f) => put_(9e5 + z, f), t, n, o);
   put_(8e5, () => sorCapaSK('ciudad', clave, ciudad, traza, sorZPonSK));
   /* lo que vive: farolas, puentes de la avenida y topillos (encima de la ciudad; se los come la bruma según lo lejos que estén) */
-  for (const q of F) if (Math.abs(q.x) < 250) { const a = sorBrumaSK(q.z); sorFarolaSK(put_, q.x, q.z, 1 - sorApagaSK(o, q), n, { rot: sorGolpeSK(o, q.i, t), a }); }
+  for (const q of F) if (Math.abs(q.x) < 250 && !(o.sinFarola && o.sinFarola(q))) { const a = sorBrumaSK(q.z); sorFarolaSK(put_, q.x, q.z, 1 - sorApagaSK(o, q), n, { rot: sorGolpeSK(o, q.i, t), a }); }
   G.PUENTES.forEach(([z, y], i) => { const c0 = sorCasaEnSK(z, -1), c1 = sorCasaEnSK(z, 1), ya = Math.min(y, (c0 ? c0.h : y) - 60), yb = Math.min(y + (i % 2 ? 60 : -40), (c1 ? c1.h : y) - 60), si = {}; sorCuerdaSK(put_, t, -250, ya, 250, yb, z, n, { sitio: si, apaga: n > .5 ? 1 : 0 }); if (si.x && o.gente !== 0) for (let k = 0; k < 2; k++) { const u = sorModSK(hsh(i, k) + t * .035 * (k ? -1 : 1), 1); sorTopiSK(put_, t, i * 2 + k, si.x(u), -si.y(u), z + 30, k ? -1 : 1, n); } });
   if (o.gente !== 0) sorGenteCalleSK(put_, t, n, { n: o.n ?? 70, z0: 120, z1: 6900 });
   const D = { sitios: { ski: [0, 200], coro: [G.CORO.x, G.CORO.z], directora: [G.DIRECTORA.x, G.DIRECTORA.y, G.DIRECTORA.z] }, farolas: F, casas: () => nc, noche: n, altoSK: () => 0, luz: () => ({ k: .6 * (1 - n), col: [255, 196, 110] }), opcSK: (x, z, ex) => sorOpcSK(n, { ...ex }) };

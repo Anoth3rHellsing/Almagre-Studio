@@ -155,7 +155,7 @@ function croVeloSK(k = 1) { if (!CRO_VELO_SK) { const c = CRO_VELO_SK = mk(160, 
 let CRO_PM_SK = null;
 function croMinPlanosSK() { if (CRO_PM_SK) return CRO_PM_SK; const M = SKMIN, T = croTmSK(), c = 'contra'; return CRO_PM_SK = [
   [M.A, 'corro', [-560, 1000, 2.2, -80, 130, 260, -170], [-560, 1000, 3.0, -86, 120, 260, -170]],
-  [M.garganta - .2, 'garganta', [-546, 980, 8.6, -110, -40, 480, -114], null, { lado: 'abajo' }],
+  [M.garganta - .2, 'garganta', [-546, 980, 8.6, -110, -40, 480, -114], [-546, 980, 9, -110.5, -40, 480, -114], { lado: 'abajo' }],
   [M.boca - .1, 'boca', [-566, 940, 3.94, -88.4, 60, 420, -50], null],
   [M.hola - .18, 'hola', [-552, 980, 9.3, -138, 110, 480, -140], null],
   [M.raro - .18, 'raro', [558.4, 520, 4.08, -111.2, 110, -60, -130], null, { c }],

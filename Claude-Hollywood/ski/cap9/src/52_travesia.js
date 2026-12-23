@@ -132,8 +132,8 @@ function traPlanosSK() { if (TRA_PL_SK) return TRA_PL_SK; const T = SKTRA, Q = T
   [T.llena + 3.15, 'llenaFin', [2, 450, 8, -92, 0, 0, -90], null],
   [T.taberna - .16, 'taberna', [14, 450, 7.4, -119, -90, 0, -112], [14, 450, 7.9, -117, -90, 0, -112], 'abajo'],
   [T.para - .1, 'para', [-20, 450, 3.5, -70, 60, 0, -80], null],
-  [T.sigue - .16, 'sigue', [-18, 450, 5.4, -86, -40, 0, -50], null, 'abajo'],
-  [T.sigue + 2.4, 'terminado', [14, 450, 8.6, -117, -90, 0, -106], null, 'abajo'],
+  [T.sigue - .16, 'sigue', [-18, 450, 5.4, -86, -40, 0, -50], [-16, 450, 5.66, -87, -40, 0, -52], 'abajo'],
+  [T.sigue + 2.4, 'terminado', [14, 450, 8.6, -117, -90, 0, -106], [14, 450, 9, -117, -90, 0, -106], 'abajo'],
   [T.senala - .1, 'senala', [-5, 450, 5.2, -79, 10, 0, -96], null],
   [T.luego - .14, 'luego', [-50, 450, 5.4, -88, -60, 0, -50], null, 'abajo'],
   /* el puente */
