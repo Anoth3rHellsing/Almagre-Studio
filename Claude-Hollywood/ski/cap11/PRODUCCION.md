@@ -137,3 +137,13 @@ Lee, además del contrato: tu tramo de `GUION.md` y de `dialogos.py` (cada marca
 10. **Hornea en `LOAD_SK`** las poses y decorados que vayan a aparecer en un corte. Objetivo: mediana ≤ 25 ms y ningún cuadro por encima de 60 después de cargar.
 11. No toques los archivos de otros. Si algo está mal, arréglalo en el tuyo si puedes y pídelo en tu informe.
 12. Antes de entregar, mira **tu** hoja entera: ¿se entiende sin leer?, ¿me río donde toca?, ¿qué tres planos son los más flojos? Rehaz esos tres.
+
+## Notas de dirección tras ver las hojas de la primera tanda (mandan sobre lo de arriba)
+- **La capucha por detrás, de cerca, no.** El inserto de la espalda de SKI (`uteCapa…`, la palmada y el bocado) enseña una bola negra: es justo lo que el director no quiere. El bocado se cuenta con un encuadre que recorte **solo el borde de la capa** (sin cabeza) o con el muñeco. Lo mismo en cualquier plano de espaldas: la cámara no se acerca a la cabeza.
+- **Repetidos: se usa uno.** La gota que vuelve: el inserto de K21 (`uteGotaPintaSK`) para verla de cerca, y la de K18 solo si en el mismo plano se ve a SKI entero. El retrato de Organza: el de la pared de E14 en plano medio y el inserto de K21 para leer el nombre, pero que no se corte de uno a otro (hay otro plano en medio). La bombilla: la de E15 (`renFueraSK`), con su habitación.
+- **El salón, con la cámara quieta** en los generales (en marcha, caro). El movimiento lo ponen los personajes.
+- **El techo y los desmayos, en plano medio**: en el general no se leen.
+- **El velo de K18 va detrás de los dos y delante de la luz.** Decidido: así se queda.
+- **El borde de los muñecos, el tamaño:** los nobles tienen el píxel algo más grueso que las damas; en un mismo plano medio, no los pongas pegados a la cámara.
+- La Rendija y las velas del salón ya las pinta el decorado: no se repiten en la escena.
+- El vals de la barra tarda en hornearse: solo lo hornea quien lo usa, en `LOAD_SK`, y una vez.
