@@ -31,6 +31,13 @@
       "description": "Personajes planos de pixel art en un mundo 3D de verdad, al estilo Paper Mario: recortes de cartón con canto y sombra, cámara libre, luz y agua, en un solo HTML. El puente entre Almagre 2D y Almagre 3D.",
       "category": "creative",
       "tags": ["animation", "webgl2", "2.5d", "paper", "pixel-art", "film", "procedural-audio", "spanish"]
+    },
+    {
+      "name": "almagre-musica",
+      "source": "./plugins/almagre-musica",
+      "description": "Música original para juegos y películas, solo con código: canciones con tema, forma y bucle sin costura, 55 instrumentos sintetizados, capas de peligro y combate, cambios al compás, remates y exportación a WAV/OGG. Mide y dibuja cada canción antes de entregarla.",
+      "category": "creative",
+      "tags": ["music", "game-audio", "soundtrack", "adaptive-music", "webaudio", "procedural-audio", "spanish"]
     }
   ]
 }

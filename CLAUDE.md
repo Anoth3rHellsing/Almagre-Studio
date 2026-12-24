@@ -6,6 +6,7 @@ Este repositorio es un estudio de películas animadas hechas solo con código: u
 - **El skill (edición pública):** `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/SKILL.md`. Es el procedimiento completo: guion, mapas, personajes, sonido y verificación.
 - **La variante 3D:** `plugins/almagre-3d/skills/almagre-3d/SKILL.md` (motor WebGL2 propio, con su versión y su `sync.py`). `motor/base/` es copia de Claude-Hollywood; lo demás se edita allí.
 - **Almagre 2D y 2.5D (pixel art):** `plugins/almagre-2d/` (plano con profundidad, series SKI y Ramiro Lagos) y `plugins/almagre-2-5d/` (los mismos personajes como recortes en el mundo 3D). `motor/mundo` y `motor/reparto` se editan en almagre-2d y `motor/3d` en almagre-3d; la 2.5D solo tiene propio `motor/25d`.
+- **Almagre Música (canciones para juegos y películas):** `plugins/almagre-musica/skills/almagre-musica/SKILL.md`. Motor propio en `assets/plantilla/motor`, que se edita ahí; `scripts/verifica.py` mide y dibuja cada canción.
 - **Manuales:**
   - `Claude-Hollywood/ESCENARIOS.md`: mapas 3D, el estándar actual;
   - `Claude-Hollywood/FONDOS.md`: acuarela y papel;
@@ -28,6 +29,7 @@ python Claude-Hollywood/herramientas/verifica.py CARPETA|pelicula.html  # revisa
 python plugins/sumi-e-canvas-film/sync.py --check       # comprueba sin modificar archivos que el skill público, las versiones y el zip están al día (usado en CI)
 python plugins/almagre-3d/sync.py                         # lo mismo para la variante 3D (también con --check); hay que pasarlo si cambia algo que copia de Claude-Hollywood
 python plugins/almagre-2d/sync.py && python plugins/almagre-2-5d/sync.py   # las variantes de pixel art, en este orden y después de almagre-3d (también con --check)
+python plugins/almagre-musica/sync.py                      # el skill de música (también con --check)
 cd Claude-Hollywood/peliculas && python ../herramientas/video.py   # cada película de la carpeta → .mp4 (YouTube); la carpeta es local: copia ahí los HTML del archivo o de dist/
 python Claude-Hollywood/herramientas/convertir-a-mp4.pyw          # lo mismo con ventana (o doble clic en «Claude-Hollywood/Convertir a MP4»)
 python Claude-Hollywood/exportador/exportador.py                 # el Exportador: vista previa, cola, progreso, 1080p60/1440p/4K/vertical y reanudación si se corta (o doble clic en «Claude-Hollywood/Exportador»)

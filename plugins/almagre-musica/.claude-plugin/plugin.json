@@ -1,0 +1,10 @@
+{
+  "name": "almagre-musica",
+  "version": "1.0.0",
+  "description": "Música original para juegos y películas, solo con código: canciones con tema, forma y bucle sin costura, 55 instrumentos sintetizados, capas de peligro y combate, cambios al compás, remates y exportación a WAV/OGG. Mide y dibuja cada canción antes de entregarla.",
+  "author": { "name": "Anoth3rHellsing", "url": "https://github.com/Anoth3rHellsing" },
+  "homepage": "https://github.com/Anoth3rHellsing/Almagre-Studio",
+  "repository": "https://github.com/Anoth3rHellsing/Almagre-Studio",
+  "license": "CC-BY-NC-SA-4.0",
+  "keywords": ["music", "game-audio", "soundtrack", "adaptive-music", "webaudio", "procedural-audio", "chiptune"]
+}

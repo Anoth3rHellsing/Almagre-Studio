@@ -33,6 +33,7 @@ jobs:
               'plugins/almagre-3d/.claude-plugin/plugin.json',
               'plugins/almagre-2d/.claude-plugin/plugin.json',
               'plugins/almagre-2-5d/.claude-plugin/plugin.json',
+              'plugins/almagre-musica/.claude-plugin/plugin.json',
               'Claude-Hollywood/herramientas/clips.json',
           ]:
               with open(path, encoding='utf-8') as fh:
@@ -54,6 +55,7 @@ jobs:
           python3 plugins/almagre-3d/sync.py --check
           python3 plugins/almagre-2d/sync.py --check
           python3 plugins/almagre-2-5d/sync.py --check
+          python3 plugins/almagre-musica/sync.py --check
           python3 plugins/almagre-3d/skills/almagre-3d/assets/plantilla/build.py --src plugins/almagre-3d/pruebas --nombre muestrario
           rm -rf plugins/almagre-3d/skills/almagre-3d/assets/plantilla/dist
 
