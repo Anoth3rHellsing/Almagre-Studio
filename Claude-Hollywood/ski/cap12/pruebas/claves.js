@@ -5,7 +5,9 @@
    uso: SK_TAG=x node pruebas/claves.js      (o AUDIO_HTML=ruta de otra página; ESCENA=SKSOP: lista esa escena clave a clave) */
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
 /* instantes que no llevan un golpe propio porque no les toca: se explican aquí, y el que no esté en la lista da error */
-const MOTIVO = {};
+const MOTIVO = { 'SKPAS.silencio': 'es el silencio: ahí no suena nada' };
+/* tramos que la música cambia a propósito */
+const AJUSTE = { 'SKPAS.silencio': 'acaba cuando se cierra «Aquí se terminó.», que cae dentro' };
 /* claves que publican las escenas y que la música no lee a propósito */
 const SIN = {};
 (async () => {
@@ -24,5 +26,5 @@ const SIN = {};
       return { fns, n: Object.keys(pub).length, sinLeer, fuera, mudas, finales, lista }; });
   } finally { await b.close(); fs.rmSync(path.join(__dirname, 'out', `claves${tag}.html`), { force: true }); }
   if (!R.fns.length) { console.log('todavía no hay ninguna escena que publique sus tiempos: la música va con las marcas de 07_dialogos.js'); return; } console.log(`${R.fns.join(', ')}: ${R.n} claves`); if (process.env.ESCENA) for (const [c, n, e] of R.lista) if (c.startsWith(process.env.ESCENA + '.')) console.log(' ', c.padEnd(18), n.map((x, i) => `${x} [${e[i]}]`).join('  '));
-  const sinMotivo = R.mudas.filter(([c]) => !MOTIVO[c]); if (R.finales.length) console.log('acaba un sonido que ya venía sonando:', R.finales.join(' · ')); for (const [c, x] of R.mudas) if (MOTIVO[c]) console.log(`callado a propósito: ${c} ${x}, ${MOTIVO[c]}`); if (sinMotivo.length) console.log('SIN SONIDO CERCA Y SIN MOTIVO:', sinMotivo.map(x => x.join(' ')).join(' · ')); if (R.sinLeer.some(c => SIN[c])) console.log('sin leer a propósito:', R.sinLeer.filter(c => SIN[c]).join(' · ')); R.sinLeer = R.sinLeer.filter(c => !SIN[c]); if (R.sinLeer.length) console.log('SIN LEER:', R.sinLeer.join(' · ')); if (R.fuera.length) console.log('DESCARTADAS:', R.fuera.join(' · '));
+  const sinMotivo = R.mudas.filter(([c]) => !MOTIVO[c]); if (R.finales.length) console.log('acaba un sonido que ya venía sonando:', R.finales.join(' · ')); for (const [c, x] of R.mudas) if (MOTIVO[c]) console.log(`callado a propósito: ${c} ${x}, ${MOTIVO[c]}`); if (sinMotivo.length) console.log('SIN SONIDO CERCA Y SIN MOTIVO:', sinMotivo.map(x => x.join(' ')).join(' · ')); if (R.sinLeer.some(c => SIN[c])) console.log('sin leer a propósito:', R.sinLeer.filter(c => SIN[c]).join(' · ')); R.sinLeer = R.sinLeer.filter(c => !SIN[c]); if (R.sinLeer.length) console.log('SIN LEER:', R.sinLeer.join(' · ')); for (const x of R.fuera) if (AJUSTE[x.split(' ')[0]]) console.log(`ajustada a propósito: ${x}, ${AJUSTE[x.split(' ')[0]]}`); R.fuera = R.fuera.filter(x => !AJUSTE[x.split(' ')[0]]); if (R.fuera.length) console.log('DESCARTADAS:', R.fuera.join(' · '));
   if (R.sinLeer.length || R.fuera.length || sinMotivo.length) process.exit(1); console.log('claves: todas leídas y usadas'); })();

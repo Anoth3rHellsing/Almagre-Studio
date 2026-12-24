@@ -171,3 +171,8 @@ D37 (`SKPRE`, `SKOTR`) y D41 (`SKPAS`) tienen ya todas sus piezas. Los demás es
 - **Vapor de la cena:** en `SKSOP`, refuérzalo en los planos medios. En los generales da igual.
 - **Primer corte a `comedor.general` y `blanca.lejos`:** ~105 ms. Que cada escena hornee en `LOAD_SK` los encuadres que use.
 - **Continuidad de sitios en la mesa:** cabecera de la puerta, Doña Calma; SKI enfrente, en `SKTOC`. El sitio vacío con hueco de cuchara es el mismo en `SKFAL`, `SKTOC` y `SKSOP`.
+
+## Para el montaje (se va llenando con los informes)
+- D37: `plaFijoSK` guarda el fondo a medias si se pinta por primera vez dentro de un recorte (iris). Quien use un fondo fijo tras un recorte, que lo hornee antes. Picos en 16.0, 16.7 (iris) y 39.1 (túnel). Bocadillo de «Me gusta» (60.2): mirar si tapa demasiado a SKI.
+- D41: los pies de la cuenta ya alternan en `pasosSK` (base). Medir con la máquina libre los planos del umbral con toda la casa. Mirar por qué `mesa` (SKPAS+23.7), `mitad` (100.6, 105.5) y `crac` (134.3) no repiten el mismo cuadro. Recortar carga si hace falta: el cuadro del medio de `pasPintaCargaSK`.
+- D40: en los primeros planos de Doña Calma el bocadillo tapa la boca (sobre todo en «Está abierto»). En el montaje, correr ese bocadillo a la izquierda, sobre la concha, y dejar la cara libre. Medir los picos (peor 188 ms, con la máquina cargada). Mirar la unión 54→56 y 56→58.

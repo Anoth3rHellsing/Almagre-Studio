@@ -55,7 +55,7 @@ let PASOS_CACHE_SK = null;
 function pasosSK() { if (PASOS_CACHE_SK) return PASOS_CACHE_SK; const P = SKPAS, B = SKBLA, L = [], pon = (t, n, modo) => L.push({ t, n, pie: n % 2 ? 'D' : 'I', modo });
   let n = 7; for (let t = P.saltos + .5; t < P.anda - .1; t += .82) pon(t, n++, 'salto');
   n = 41; for (let t = P.anda; t < P.cuenta; t += .66) pon(t, n++, 'anda');
-  const q0 = P.cuenta + .3, q1 = P.n310 - .3, m = Math.floor((q1 - q0) / .7), num = t => Math.round(b12Lin([[q0, 286], [P.n290, 290], [P.n300, 300], [q1, 309]], t)); for (let i = 0; i < m; i++) { const t = q0 + i * .7; pon(t, num(t), 'anda'); }
+  const q0 = P.cuenta + .3, q1 = P.n310 - .3, m = Math.floor((q1 - q0) / .7), num = t => Math.round(b12Lin([[q0, 286], [P.n290, 290], [P.n300, 300], [q1, 309]], t)); for (let i = 0; i < m; i++) { const t = q0 + i * .7; pon(t, num(t), 'anda'); L[L.length - 1].pie = (m - 1 - i) % 2 ? 'I' : 'D'; /* un pie y otro, aunque el número que lleva Grímr salte */ }
   const w = P.n310E - .4 - P.n310; pon(P.n310 + w * .52, 310, 'anda'); pon(P.n310 + w * .8, 311, 'anda'); pon(P.doce + .35, 312, 'anda');
   pon(P.crac + 1.3, 313, 'crac'); pon(P.otro + .5, 314, 'crac'); pon(P.otro + 1.6, 315, 'crac'); n = 316; for (let t = P.n313E + .3; t < P.END; t += .8) pon(t, n++, 'crac');
   n = 610; for (let t = B.carga + .6; t < B.nove + 1.6; t += .74) pon(t, Math.max(330, n--), 'vuelta');
