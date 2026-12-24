@@ -2240,3 +2240,12 @@ La misma historia de SKI rodada con los dos motores, para compararlos con Escena
 - **Los cuadros lentos se ensayan en la carga.** `tirones.js` da la lista de los que tardan la primera vez; se pintan una vez al cargar. En los tramos vueltos a medir, los de más de 60 ms bajaron de diez a seis, y el peor de 124 a 101.
 - **Los tiempos se miden con la máquina libre.** Con varios trabajos a la vez la carga parecía de 110–147 s; sola, unos 50. No se recorta nada por una medida hecha con prisa.
 - **El sonido se mide a trozos.** Trozos de 20 s, cada uno en su proceso y con 6 s de colchón, que se guardan: si se corta, sigue por donde iba.
+
+## «El anterior»: una posada, un comedor que se repite y un salar vacío (SKI, capítulo 12, 15:20)
+- **Un decorado se presta con su luz.** Quien monta una escena dentro del decorado de otro tiene que abrir y componer las luces en la suya. Si no, los focos no se ven, o se ven con el ambiente de la sala equivocada (una balda salió parda y tenía que ser azul).
+- **Un hueco en la pared se deshace en rachas, no en puntos.** La trama ordenada va bien en un degradado pequeño. En una pared entera parece un error de la pantalla. Un ruido alargado parece nieve o cal que se lleva el viento.
+- **En un primer plano, el bocadillo se aparta de la boca.** La caja centrada tapaba justo lo que se movía. Con el personaje al centro, la caja se arrima a un lado y se estrecha, en vez de encoger la letra.
+- **Y se aparta de lo que nombra.** «Trescientos diez. Once. Doce.» salía encima de las pisadas. Que la caja no cambie de sitio no basta: hay que mirar qué tapa.
+- **Un cuerpo cortado se termina con algo del sitio.** El busto de primer plano acababa en una línea recta sobre el fondo. Un borde de mantel, de barra o de libro lo cierra y dice dónde está.
+- **Si la carga es larga, primero se mira qué la llena.** Quitar ensayos no la acortó: lo caro era pintar por primera vez dibujos que sí salen. En cambio, donde se quitaron de más (la cena) volvieron los tirones, de 100 a 132 ms.
+- **Una orden colgada falsea las medidas.** Un `rev` esperando entrada se comió un núcleo entero durante diez minutos. Antes de medir, `uptime` y `ps`; se cierra solo lo que uno ha lanzado.
