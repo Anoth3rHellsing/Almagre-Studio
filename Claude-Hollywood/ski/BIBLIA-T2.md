@@ -158,6 +158,12 @@ Es un chiste, y es el tema: tenía remedio taparse, y al final no le hace falta.
 **Grímr ensaya:** es el primer sitio que le gusta. «Aquí no pasa nada.» · SKI: «Ya. Qué horror.» · Grímr: «...No.»
 **El precio:** el brazo izquierdo, por ir a buscar lo que el otro dejó a medias.
 **El cierre:** SKI le trae la cuchara. Y aprende el primero de los nueve nombres.
+**Al escribirlo** (`cap12/GUION.md`, borrador):
+- El anterior se llamaba **Eyvind**. Es el cuarto Hueco de la balda, el de la postura de «golpe» del capítulo 5: no pegaba, estaba llamando a una puerta. No baja el brazo hasta el 16.
+- El gesto son dos toques en la concha. Se contesta «Está abierto».
+- Lo que dejó a medias es la mitad de un camino por la sal, para traer a Prisa, la hija de la posadera. SKI va pisando sus huellas hasta que se acaban.
+- SKI no promete volver. Se lleva una cuchara con su nombre.
+- Grímr tenía a los nueve medidos, pero no sabía cómo era ninguno. Pregunta por primera vez.
 **Tarjeta:** 49 %. Es la primera en la que SKI se queda mirándola.
 
 ### 12 ½ · Papel mojado
