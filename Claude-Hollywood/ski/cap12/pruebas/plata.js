@@ -1,0 +1,49 @@
+/* SKI · capítulo 12 · hojas del dibujo de plata y del almacén (agente K26, ../src/17_plata.js).
+   uso: SK_TAG=k26 node pruebas/plata.js [plata,almacen]   (por defecto, las dos)
+        SOLO=a,b  solo esas viñetas · GRANDE=1  a 1280 × 720 · MINI=1  a 320 × 180 · COSTE=1  ms por cuadro y carga · FIJO=1  el mismo segundo da el mismo cuadro
+        LIGERO=1  con la carga de este módulo y nada más (deja dist/ski-cap12-<tag>-ligero.html: bórralo luego)
+   Salida en pruebas/out/: hoja_plata.png · hoja_almacen12.png. Mira free -m (más de 3000 libres) antes de abrir el navegador. */
+const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
+/* las viñetas: window.__ESC12P[hoja] = [[rótulo, clave, t => { pinta }, t]…] (se ejecuta dentro de la página) */
+function viñetas() {
+  const S = (r, k, f, t) => [r, k, f, t], E = window.__ESC12P = {}, T = SKTOC, li = o => t => { fill('#000'); plaLienzoSK(t, o); };
+  const mundo = (fn, enc, col = ['#5a3826', '#2a1812']) => t => { lightsBegin(); T0(); fill(col[0]); camSet(enc); put(1400, () => { const a = PJ(-900, 0, 1010), b = PJ(900, 0, 1010); ctx.fillStyle = col[1]; ctx.fillRect(a[0], a[1] - 330 * PS(1010), b[0] - a[0], 330 * PS(1010)); ctx.fillStyle = '#8a6040'; ctx.fillRect(a[0], a[1], b[0] - a[0], 900); }); fn(t); flush(); lightsComp(1); };
+  E.plata = [S('el prado', 'prado', li(), T.plata + 1.6), S('la posada y la niña', 'nina', li(), T.plata + 2.9), S('cruza', 'cruza1', li(), T.lamande + 1.6), S('se seca por detrás de ella', 'cruza2', li(), T.lamande + 4.4), S('la otra orilla: se vuelve', 'otra', li(), T.cuantotiempo + 1.6), S('las dos orillas', 'todo', li(), T.orillas + 2.9),
+    S('el hombre: se traza', 'hombre1', li(), T.alto + 1.5), S('el hombre', 'hombre2', li(), T.alto + 3.4), S('la mesa', 'mesa1', li(), T.noquiso + 3), S('nadie empieza', 'mesa2', li(), T.mesaplata + 2), S('los dos toques', 'toca1', li(), T.seva + .78), S('…', 'toca2', li(), T.seva + 1.2),
+    S('se va', 'marcha1', li(), T.seva + 2.6), S('anda', 'marcha2', li(), T.acaba - .5), S('por el salar', 'punta1', li(), T.acaba + .8), S('la línea se acaba', 'punta2', li(), T.acaba + 3.9), S('la punta se apaga', 'punta3', li(), T.acaba + 5.6), S('el hombre que se ríe', 'rie1', t => { fill('#000'); plaRieSK(null, t, { lienzo: true }); }, SKCOM.sigue + 1),
+    S('…', 'rie2', t => { fill('#000'); plaRieSK(null, t, { lienzo: true }); }, SKCOM.sigue + 5.75), S('en el mundo, en la pared', 'mural', mundo(t => { plaMuralSK(put, t, { x: 0, alto: 150, z: 1000, ancho: 400 }); (typeof ski12SK === 'function' ? ski12SK : ski9SK)(put, t, 130, 900, { ...skiEstadoSK(t), anim: 'reposo', dir: -1 }); }, cEnc(0, 1000, 2.6, -120, 60)), T.mesaplata + 2),
+    S('en el escalón', 'rieM', mundo(t => { plaRieSK(put, t, { x: 0, alto: 20, z: 999, k: .5 }); }, cEnc(0, 1000, 5, -50, 60)), SKCOM.sigue + 5.8)];
+  { const P = SKPRE, F = SKFIN, K = (o, f) => (typeof ski12SK === 'function' ? ski12SK : ski9SK)(...f, { ...skiEstadoSK(T_TP), sinGrimr: true, ...o }), Br = (o, f) => (typeof brusca12SK === 'function' ? brusca12SK : brusca9SK)(...f, o);
+    const caja = o => t => plaCajaSitioSK(put, t, { ...o, items: (p_, tt, D) => { const [x, z] = D.sitio.ski, [xb, zb] = D.sitio.brusca; K({ ...D.opcSK(x, z), anim: 'reposo', dir: -1 }, [p_, tt, x, z]); Br({ ...D.opcSK(xb, zb), anim: 'reposo', dir: 1 }, [p_, tt, xb, zb]); } });
+    const balda = (plano, sk, o) => t => plaBaldaSK(put, t, { plano, ...o, items: (p_, tt, D) => { if (!sk) return; const [x, z] = D.cuarto.ski; K({ ...D.opcSK(x, z), y: 135, anim: 'reposo', dir: -1, ...sk }, [p_, tt, x + (sk.dx || 0), z]); } }), es = o => t => plaEspejoFrascosSK(t, o);
+    E.almacen = [S('la caja en su sitio', 'caja1', caja({ plano: 'cajaLejos' }), P.sentado + 2), S('la caja', 'caja2', caja({ plano: 'caja' }), P.tripas + 1), S('abierta, sin la cuchara', 'caja3', caja({ plano: 'cajaCerca' }), P.guarda + .3),
+      S('la balda de los nueve', 'fila', balda('fila', { dx: 230 }), F.balda + 2), S('el cuarto', 'cuarto', balda('cuarto', {}), F.cuarto + 2), S('los nudillos', 'medio', balda('medio', {}), F.cuarto + 3), S('la bota', 'pies', balda('pies', null), F.bota + 2.5), S('se queda solo, con el perejil', 'sola', balda('sola', null), F.seva + 3),
+      S('el puño', 'puno1', t => plaPunoSK(t), F.nudillos + 1.5), S('la mano izquierda trae la ramita', 'puno2', t => plaPunoSK(t), F.ramita + 1.1), S('se la deja', 'puno3', t => plaPunoSK(t), F.ramita + 1.95), S('la ramita', 'puno4', t => plaPunoSK(t), F.ramita + 3.4),
+      S('la tiza: una E', 'tiza1', t => plaTizaSK(t), F.tiza + 1.5), S('una Y', 'tiza2', t => plaTizaSK(t), F.tiza + 2.8), S('y no se ve más', 'tiza3', t => plaTizaSK(t), F.tiza + 3.7),
+      S('el espejo: se llena', 'esp1', es(), F.espejo + .8), S('se cierra', 'esp2', es(), F.espejo + 1.75), S('Brazo izquierdo', 'esp3', es(), F.espejo + 3), S('toc', 'esp4', es(), F.toc + .53), S('toc', 'esp5', es(), F.toc + 1.25), S('la palma', 'esp6', es(), F.toc + 3), S('no contesta nadie', 'esp7', es(), F.nadie + 1),
+      S('la losa', 'losa1', t => plaLosaSK(t), F.piedra + .9), S('ÉTER: 49 %', 'losa2', t => plaLosaSK(t), F.eter49 + 2), S('Se anota.', 'losa3', t => plaLosaSK(t), F.seanota + 1.6), S('se va', 'losa4', t => plaLosaSK(t), F.queda + 2.5)]; }
+  if (window.__masESC12P) window.__masESC12P(E, { S, mundo });
+}
+(async () => {
+  const tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '', partes = (process.argv[2] || 'plata,almacen').split(','), solo = (process.env.SOLO || '').split(',').filter(Boolean), grande = !!process.env.GRANDE, mini = !!process.env.MINI;
+  let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); }
+  try {
+    const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }); const errs = [];
+    p.on('pageerror', e => errs.push(e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
+    p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/willReadFrequently|ERR_/.test(m.text())) errs.push('console: ' + m.text()); });
+    let html = path.resolve(__dirname, `../dist/ski-cap12${tag}.html`); if (process.env.LIGERO) { const q = html.replace('.html', '-ligero.html'); fs.writeFileSync(q, fs.readFileSync(html, 'utf8').replace(/LOAD_SERIE_SK : \[\], LOAD_SK,/, 'LOAD_SERIE_SK : [], LOAD_SK.filter(c => PLA_SK.carga.some(k => k[0] === c[0])),')); html = q; }
+    const t0 = Date.now(); await p.goto('file://' + html + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 150000 }); console.log('carga:', ((Date.now() - t0) / 1000).toFixed(1), 's');
+    await p.addStyleTag({ content: '#play,.prog,.hint{display:none!important}' }); await p.evaluate(viñetas);
+    const out = path.resolve(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
+    for (const parte of partes) {
+      const r = await p.evaluate(({ parte, solo, grande, mini }) => { const ESC = (window.__ESC12P[parte] || []).filter(e => !solo.length || solo.includes(e[1])); if (!ESC.length) return null; const fallos = [];
+        const cols = mini ? 6 : grande ? 1 : ESC.length > 4 ? 3 : 2, tw = mini ? 320 : grande ? 1280 : 640, th = tw * 9 / 16, rows = Math.ceil(ESC.length / cols), S = document.createElement('canvas'); S.width = cols * tw; S.height = rows * (th + 20); const g = S.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, S.width, S.height); g.font = '13px monospace';
+        ESC.forEach(([rot, , fn, t], i) => { const T = typeof t === 'function' ? t() : t ?? 1; window.__prueba = q => { try { fn(q); } catch (e) { fallos.push(rot + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } }; window.__seek(T, 1); const x = (i % cols) * tw, y = Math.floor(i / cols) * (th + 20), c = document.getElementById('cv'); g.imageSmoothingEnabled = !grande; g.drawImage(c, x, y + 20, tw, th); g.fillStyle = '#ddd'; g.fillText(rot, x + 4, y + 14); });
+        window.__prueba = null; return { u: S.toDataURL('image/png'), fallos }; }, { parte, solo, grande, mini });
+      if (!r) continue; errs.push(...r.fallos); const n = `hoja_${parte === 'almacen' ? 'almacen12' : parte}${solo.length ? '_' + solo.slice(0, 2).join('_') : ''}${grande ? '_g' : mini ? '_m' : ''}.png`; fs.writeFileSync(path.join(out, n), Buffer.from(r.u.split(',')[1], 'base64')); console.log('→', n); }
+    if (process.env.COSTE) { const r = await p.evaluate(partes => { const R = {}, mide = (fn, T) => { fn(T); fn(T + .01); const v = []; for (let i = 0; i < 15; i++) { const t0 = performance.now(); fn(T + i * .02); ctx.getImageData(0, 0, 1, 1); v.push(performance.now() - t0); } v.sort((a, b) => a - b); return [+v[7].toFixed(1), +v[14].toFixed(1)]; };
+        for (const parte of partes) for (const [, k, fn, t] of window.__ESC12P[parte] || []) try { R[k] = mide(fn, t); } catch (e) { R[k] = e.message; } let b = 0; for (const c of PLA_SK.fijo.values()) if (c && c.width) b += c.width * c.height * 4; R.cargaMB = +(b / 1e6).toFixed(1); R.fijos = PLA_SK.fijo.size; R.cargaMs = Math.round(PLA_SK.ms || 0); R.partes = PLA_SK.partes; return R; }, partes); console.log('COSTE (ms: mediana, peor)', JSON.stringify(r)); }
+    if (process.env.FIJO) { const r = await p.evaluate(partes => { const cv = document.getElementById('cv'), mal = []; for (const parte of partes) for (const [, k, fn, T] of window.__ESC12P[parte] || []) { const foto = () => { window.__prueba = fn; window.__seek(T, 1); return cv.toDataURL(); }; const a = foto(); window.__prueba = fn; window.__seek(T + .37, 1); if (foto() !== a) mal.push(parte + '.' + k); } window.__prueba = null; return mal; }, partes); console.log('mismo segundo, mismo cuadro:', r.length ? 'NO en ' + r.join(' ') : 'sí'); }
+    console.log('errores:', errs.length); [...new Set(errs)].slice(0, 10).forEach(e => console.log('  ', e));
+  } finally { await b.close(); }
+})();

@@ -146,3 +146,20 @@ Lee, además del contrato: tu tramo de `GUION.md` y de `dialogos.py` (cada marca
 11. No toques los archivos de otros. Si algo está mal, arréglalo en el tuyo si puedes y pídelo en tu informe.
 12. Antes de entregar, mira **tu** hoja entera: ¿se entiende sin leer?, ¿me río donde toca?, ¿qué tres planos son los más flojos? Rehaz esos tres.
 
+
+## Notas de dirección tras ver las hojas de la primera tanda (mandan sobre lo de arriba)
+- **Don Sosiego trae su butaca** (K24): `psdZaguanSK(…, { silla: false })`, o saldrán dos.
+- **Prisa a la espalda de SKI, de frente:** `lado: -1, dx: -10`. Desde el final de `tapaPrisa`, SKI con `sinCapa: 1` (la capa la lleva ella).
+- **La sombra del otro** (`SKBLA.sombra`): la de K22 en la pared de sal (`sombraPared`), grande y clara: cabeza, hombros y abrigo. Las demás no se usan.
+- **El toque de `SKCOM`:** SKI va a la DERECHA de Doña Calma, para casar con el inserto de K25.
+- **El dibujo de plata se cuenta con `plaLienzoSK`** (a pantalla completa). El mural en la pared, solo para situar y para ver a Doña Calma dibujando.
+- **La escalera:** entre los peldaños 24 y 28 a SKI lo tapa el tramo de delante: ahí se corta.
+- **La tiza la lleva la mano negra**; la ramita, la izquierda, la de carne (guante pardo). Así queda.
+- **Del salar azul a la orilla rosa:** el último plano de `SKPAS` ya va tirando a rosa por el horizonte (`horaSK`), para que el corte sea una alegría y no un salto.
+- **Doña Calma en «Está abierto» (K23):** el primer plano sigue solo a `SKTOC`. No se corta desde antes del primer toque hasta que se cierra su bocadillo, salvo el inserto de los nudillos: manda la cara.
+- **Coste:** cámara quieta en el almacén, en la mitad exacta, en la orilla y en los generales de fuera. En la Blanca, un solo velo.
+- **La caja del 5 y la bota:** la de los insertos de K25 (caña marrón, borde de pelo, cordones claros). En los planos del mundo donde se vea dentro la bota antigua, encuadra para que no se lea.
+- **Los nombres de las cucharas son de tiempo:** a los lados de EYVIND van JUNIO y ENERO (ya cambiado en K25).
+
+## Límite de esta tanda: qué se puede empezar ya
+D37 (`SKPRE`, `SKOTR`) y D41 (`SKPAS`) tienen ya todas sus piezas. Los demás esperan al comedor (E17).

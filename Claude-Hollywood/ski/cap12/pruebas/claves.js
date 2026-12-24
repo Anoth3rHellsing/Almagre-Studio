@@ -1,13 +1,13 @@
-/* SKI · capítulo 11 · LAS CLAVES: lo que publica cada <prefijo>TiemposSK() (las escenas) contra lo que hace la música con ello (m11TiemposSK, en 65_musica.js). Tres cosas:
+/* SKI · capítulo 12 · LAS CLAVES: lo que publica cada <prefijo>TiemposSK() (las escenas) contra lo que hace la música con ello (m12TiemposSK, en 65_musica.js). Tres cosas:
      sin leer      una clave que nadie mira (un Proxy apunta cada una que se lee): sale con error
      descartada    se lee, pero la música se queda con otro instante (cae fuera de su escena o no tiene una forma que valga): sale con error
      sin sonido    un instante sin ningún evento de la partitura cerca (0,6 s antes a 0,2 s después): si es el final de un trazo que ya sonaba, se dice; si no, tiene que estar explicado en MOTIVO o sale con error
-   uso: SK_TAG=x node pruebas/claves.js      (o AUDIO_HTML=ruta de otra página; ESCENA=SKBRR: lista esa escena clave a clave) */
+   uso: SK_TAG=x node pruebas/claves.js      (o AUDIO_HTML=ruta de otra página; ESCENA=SKSOP: lista esa escena clave a clave) */
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
 /* instantes que no llevan un golpe propio porque no les toca: se explican aquí, y el que no esté en la lista da error */
 const MOTIVO = {};
 /* claves que publican las escenas y que la música no lee a propósito */
-const SIN = { 'SKSPR.ojo': 'ahí solo suena el vals de abajo', 'SKBLC.mira': 'gesto: Gasa levanta los ojos y nadie dice nada' };
+const SIN = {};
 (async () => {
   const tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '';
   let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); }
@@ -18,8 +18,8 @@ const SIN = { 'SKSPR.ojo': 'ahí solo suena el vals de abajo', 'SKBLC.mira': 'ge
       for (const k of Object.keys(globalThis)) { if (!/^[a-z][a-z0-9]*TiemposSK$/.test(k) || /^(m\d+|cab|son)TiemposSK$/.test(k) || typeof globalThis[k] !== 'function') continue; const f = globalThis[k]; orig[k] = f; fns.push(k); const r0 = f(), suelto = Object.keys(r0).some(q => !/^SK[A-Z]{3}$/.test(q)), pre = k.replace('TiemposSK', '') + '.';   /* las claves sueltas, sin escena, no se traducen: salen como «sin leer» */
         if (suelto) { for (const kk in r0) pub[pre + kk] = r0[kk]; globalThis[k] = () => new Proxy(f(), { get(t, kk) { if (typeof kk === 'string') usadas.add(pre + kk); return t[kk]; } }); continue; } for (const q in r0) for (const kk in r0[q]) pub[q + '.' + kk] = r0[q][kk];
         globalThis[k] = () => { const r = f(), o = {}; for (const q in r) o[q] = new Proxy(r[q], { get(t, kk) { if (typeof kk === 'string') usadas.add(q + '.' + kk); return t[kk]; } }); return o; }; }
-      const m11TiemposSK_ = m11TiemposSK.toString(); let T; try { T = m11TiemposSK(); } finally { for (const k in orig) globalThis[k] = orig[k]; }
-      const PAR = new Set([...m11TiemposSK_.matchAll(/(\w+): \w+\.(?:par|tr)\('/g)].map(m => m[1])), EV = filmEventsSK().map(([t]) => t), cerca = x => EV.filter(t => t > x - .6 && t < x + .2).length, sinLeer = [], fuera = [], mudas = [], finales = [], lista = [];
+      const mTiemposTxt = m12TiemposSK.toString(); let T; try { T = m12TiemposSK(); } finally { for (const k in orig) globalThis[k] = orig[k]; }
+      const PAR = new Set([...mTiemposTxt.matchAll(/(\w+): \w+\.(?:par|prs)\('/g)].map(m => m[1])), EV = filmEventsSK().map(([t]) => t), cerca = x => EV.filter(t => t > x - .6 && t < x + .2).length, sinLeer = [], fuera = [], mudas = [], finales = [], lista = [];
       for (const c in pub) { const [q, k] = c.split('.'), n = num(pub[c]), m = /^SK/.test(q) ? num((T[q] && T[q][k]) ?? T[k]) : []; if (!usadas.has(c)) { sinLeer.push(c); continue; } const f = n.length && n.some(x => !m.some(y => Math.abs(x - y) < .001)); if (f) fuera.push(`${c} (${n.map(x => x.toFixed(2))} → ${m.map(x => x.toFixed(2))})`); const s = n.filter(x => !cerca(x)), v = pub[c], tramos = !PAR.has(k) ? [] : Array.isArray(v[0]) ? v : [v], fin = x => tramos.some(([a, b]) => b === x && cerca(a)), f2 = s.filter(fin), s2 = s.filter(x => !fin(x)); if (f2.length) finales.push(`${c} ${f2.map(x => x.toFixed(2))}`); if (s2.length) mudas.push([c, s2.map(x => x.toFixed(2)).join()]); lista.push([c, n.map(x => +x.toFixed(2)), n.map(cerca)]); }
       return { fns, n: Object.keys(pub).length, sinLeer, fuera, mudas, finales, lista }; });
   } finally { await b.close(); fs.rmSync(path.join(__dirname, 'out', `claves${tag}.html`), { force: true }); }
