@@ -187,7 +187,8 @@ if (typeof hspAnSK === 'function') hspAnSK('sieSusto', [.1, .16, .5, .1], 0, (u,
 /* los ojos de Grímr en el cristal: los de siempre, muy poco, y solo mientras contesta */
 function sieCristalSK(put_, t, a) { const g = sieGrimrSK(t); if (g < .01) return; const z = a[1] + 34; put_(z, () => { const s = PS(z), k = g * (.8 + .2 * Math.sin(t * 7)); ctx.save(); for (const d of [0, 13]) { const p = PJ(a[0] + 40 + d, -132, z), w = 5.2 * s; ctx.globalAlpha = .8 * k; ctx.fillStyle = 'rgb(214,92,14)'; ctx.fillRect(p[0] - w * .8, p[1] - w * .8, w * 1.6, w * 1.6); ctx.fillStyle = 'rgb(255,214,120)'; ctx.fillRect(p[0] - w / 2, p[1] - w / 2, w, w); LGF(p[0], p[1], 20 * s, '255,130,40', .4 * k); } ctx.restore(); }); }
 const sieV = (D, g, r) => D.v(...cmdPolarSK(g, r));
-function sieComedorSK(P, t) { const S = SKSIE, n = P.n; camSet(cmdCamSK(P.A)); cmdComedorSK(put, t, { mesa: false, items: (Q, t, D) => { const op = (x, z, e) => D.opcSK(x, z, e), hsp = (q, p, o) => hspPoneSK(Q, t, q, p[0], p[1], { ...op(p[0], p[1]), ...o }), ski = (p, o) => sieSkiSK(Q, t, p[0], p[1], D, o);
+/* el comedor no abre ni cierra la capa de los brillos (los LGF: los ojos de Grímr): lo hace la escena */
+function sieComedorSK(P, t) { const S = SKSIE, n = P.n; lightsBegin(); T0(); camSet(cmdCamSK(P.A)); cmdComedorSK(put, t, { mesa: false, items: (Q, t, D) => { const op = (x, z, e) => D.opcSK(x, z, e), hsp = (q, p, o) => hspPoneSK(Q, t, q, p[0], p[1], { ...op(p[0], p[1]), ...o }), ski = (p, o) => sieSkiSK(Q, t, p[0], p[1], D, o);
     /* 2 · LA DE SIEMPRE */
     if (n === 'pide' || n === 'susto' || n === 'lloran') { const p = sieV(D, -126, 420), an = n === 'pide' ? 'pide' : n === 'susto' ? 'sieSusto' : 'emociona'; hspTresSK(Q, t, p[0], p[1], { sep: 118, anim: an, dir: 1, actor: (x, z) => op(x, z) }); }
     if (n === 'canta1' || n === 'canta2') { const p = sieV(D, -78, 392); ski(p, { anim: 'canta', i: sieCantaISK(t) }); }
@@ -198,7 +199,7 @@ function sieComedorSK(P, t) { const S = SKSIE, n = P.n; camSet(cmdCamSK(P.A)); c
     /* 4 · LA VENTANA */
     if (['ventana', 'huerto', 'detras', 'quepasa', 'nada', 'nunca', 'nopasa', 'no'].includes(n)) { const a = sieV(D, 69, 455), b = sieV(D, 86, 455), g = sieLineaSK('grimr', t);
       if (n === 'no') { sieCristalSK(Q, t, a); ski(a, { vista: 'espalda', anim: 'quieto12' }); hsp('huesped', b, { anim: 'mira', vista: 'espalda4', dir: -1 }); }
-      else { ski(a, { anim: n === 'ventana' ? 'finge' : 'quieto12', dir: 1, ...(g && n !== 'nopasa' ? { expr: 'alarma' } : {}) }); hsp('huesped', b, { dir: -1, anim: sieLineaSK('huesped', t) ? 'habla' : 'mira' }); } } } }); }
+      else { ski(a, { anim: n === 'ventana' ? 'finge' : 'quieto12', dir: 1, ...(g && n !== 'nopasa' ? { expr: 'alarma' } : {}) }); hsp('huesped', b, { dir: -1, anim: sieLineaSK('huesped', t) ? 'habla' : 'mira' }); } } } }); lightsComp(1); T0(); }
 
 /* =====================================================================
    LA ESCENA
@@ -215,7 +216,7 @@ function sceneSiempreSK(t) { const S = SKSIE, P = siePlanoSK(t);
    ===================================================================== */
 /* pinta cada plano en la carga, para que no se note el corte: el decorado quieto y las posturas, ya con su luz. Donde hay acción, a menudo */
 const SIE_ACCION_SK = { sube: .5, puntillas: .11, cuarto: .3, abrigo: .13, cuelga: .16, cama: .3, registro: .3, InsLibro: .25, InsMismo: .5, rie: .17, montaje: .2, rodilla: .3, ahiva: .11, laotra: .2, cambia: .08, pide: .22, canta1: .13, susto: .16, canta2: .13, lloran: .34, PpNino: .16, coge: .13, PpPiensa: .16 };
-function sieCargaSK(a, b) { if (!lcb) lightsInit(); /* en una pestaña de fondo aún no ha corrido el primer cuadro, que es quien hace el lienzo de luces */ const pos = POS, cam = { ...CAM }, L = siePlanosSK(); POS = {}; try { for (let i = a; i < Math.min(b, L.length); i++) { const t0 = L[i][0] + .02, t1 = i + 1 < L.length ? L[i + 1][0] : SKSIE.END, d = SIE_ACCION_SK[L[i][1]] || 9, T = [t0 + .9 * (t1 - t0)]; for (let t = t0; t < t1 - .01; t += d) T.push(t); for (const t of T) { luzEmpiezaSK(t); sceneSiempreSK(t); luzCierraSK(t); } } } finally { POS = pos; Object.assign(CAM, cam); luzEmpiezaSK(0); } }
+function sieCargaSK(a, b) { const pos = POS, cam = { ...CAM }, L = siePlanosSK(); POS = {}; try { for (let i = a; i < Math.min(b, L.length); i++) { const t0 = L[i][0] + .02, t1 = i + 1 < L.length ? L[i + 1][0] : SKSIE.END, d = SIE_ACCION_SK[L[i][1]] || 9, T = [t0 + .9 * (t1 - t0)]; for (let t = t0; t < t1 - .01; t += d) T.push(t); if (L[i][2] === 'comedor') for (let k = 0; k < 13; k++) T.push(t0); /* al cortar, la sala sale a media resolución y se afina en doce cuadros: que llegue ya afinada */ for (const t of T) { luzEmpiezaSK(t); sceneSiempreSK(t); luzCierraSK(t); } } } finally { POS = pos; Object.assign(CAM, cam); luzEmpiezaSK(0); } }
 LOAD_SK.push(['Es de caracol…', () => sieCargaSK(0, 10)], ['Buscando a alguien dentro del abrigo…', () => sieCargaSK(10, 27)], ['Cojeando de la otra…', () => sieCargaSK(27, 41)], ['Aquí no pasa nada…', () => sieCargaSK(41, 99)]);
 /* los instantes en que un recorrido r(t) pisa (cada `cm`) */
 function siePisaSK(r, a, b, cm) { const L = []; let k = Math.floor(r(a) / cm); for (let t = a; t < b; t += .02) { const q = Math.floor(r(t) / cm); if (q !== k) { L.push(+t.toFixed(2)); k = q; } } return L; }

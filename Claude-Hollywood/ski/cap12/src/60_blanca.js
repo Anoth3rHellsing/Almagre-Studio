@@ -43,12 +43,12 @@ const BLC_TOMA_SK = {
   pica: { e: { ps: 3.2, hc: 150, pie: 470 }, s: 560, v: 'tres4', x: 10, anim: 'cargaQuieto', prisa: 'pica' },
   gira: { e: { ps: 3.2, hc: 150, pie: 450 }, s: 556, v: 'tres4', x: 34, anim: 'tapaPrisa' },
   brazo: { e: { ps: 2.67, hc: 160, pie: 430 }, s: 540, v: 'frente', anim: 'carga', hu: 1, tx: 150 },
-  avisando: { e: { ps: 1.33, hc: 200, pie: 260 }, s: 520, v: 'tres4', x: 0, anim: 'carga' },
+  avisando: { e: { ps: 2.14, hc: 165, pie: 380 }, s: 520, v: 'tres4', x: 0, anim: 'carga', tx: 290 },
   sopa: { e: 'vueltaCerca', s: 500, v: 'frente', anim: 'carga' },
   sigue: { e: { ps: 2.67, hc: 160, pie: 430 }, s: 480, v: 'tres4', x: 0, anim: 'carga' },
   manga: { e: { ps: 8.53, hc: 90, pie: 284 }, s: 470, v: 'frente', anim: 'carga', dx: 18, cu: 90 },
   negro: { e: 'vueltaCerca', s: 460, v: 'frente', anim: 'carga' },
-  nove: { e: { ps: 1.07, hc: 230, pie: 210 }, s: 430, v: 'tres4', x: 40, anim: 'ciego' },
+  nove: { e: { ps: 1.6, hc: 190, pie: 330 }, s: 430, v: 'tres4', x: 0, anim: 'ciego', tx: -330 },
   pordonde: { e: 'vuelta', s: 420, v: 'frente', anim: 'cargaQuieto', tx: 170 },
   nolose: { e: { ps: .8, hc: 260, pie: 190 }, s: 420, v: 'frente', anim: 'cargaQuieto', cl: .8 },
   ojos: { e: { ps: 2.67, hc: 160, pie: 430 }, s: 420, v: 'frente', anim: 'flojo' },
@@ -87,6 +87,10 @@ function blcCalidoSK(P, t, S, z) { const u = .35 + .65 * blcTrSK(puertaSK(t), 0,
 /* un primer plano, un poco más arriba, para que el bocadillo no le tape la boca a quien habla. Lo que se descubre por debajo se rellena con la última fila */
 function blcSubePpSK(dy, f) { luzAmbSK('horneado'); f({ sube: dy }); const e = Math.max(1, Math.ceil(Math.max(H / 180, W / 320) - .01)), y = Math.round(H / 2) + 90 * e + Math.round(dy / 4) * e - e; if (y >= H) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(ctx.canvas, 0, y - e, Math.round(W * .62), e, 0, y, Math.round(W * .62), H - y); ctx.restore(); T0(); }
 
+/* el borde del cesto de perejil, desenfocado y por delante, en los dos primeros planos que suben */
+function blcMataSK() { const e = Math.max(1, Math.ceil(Math.max(H / 180, W / 320) - .01)), w = Math.ceil(W / e), h = 34; if (!BLC_SK.mata || BLC_SK.mata.width !== w) { const c = BLC_SK.mata = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), C = ['#1f5a2c', '#2f7a38', '#469444', '#62ac50']; for (let k = 0; k < 4; k++) for (let i = 0; i < 70; i++) { const x = hsh(i, 60 + k) * w, R = 5 + 5 * hsh(i, 70 + k), y = 13 + k * 5 + 4 * Math.sin(x * .07 + k) + 5 * hsh(i, 80 + k), K = C[3 - k]; g.fillStyle = K; for (let b = -R; b <= R; b++) { const m = Math.round(Math.sqrt(R * R - b * b)); g.fillRect(Math.round(x - m), Math.round(y + b), 2 * m, 1); } } }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(BLC_SK.mata, 0, H - h * e + 4 * e, w * e, h * e); ctx.restore(); T0(); }
+
 /* =====================================================================
    4 · SKPER · EL PEREJIL
    ===================================================================== */
@@ -95,6 +99,8 @@ function blcPerSK(t) { const P = SKPER, Q = blcPlanoSK(t), n = Q.n, orilla = (e,
   const ski = (D, s, o) => ski12SK(put, t, s[0], s[1], { ...blcEstSK(t), bota: 1, ...D.opcSK(s[0], s[1]), dir: 1, ...o }), ella = (D, s, o) => calPrisaSK(put, t, s[0], s[1], { cesto: true, dir: -1, ...D.opcSK(s[0], s[1]), ...o }), cabra = (D, s, o) => brusca12SK(put, t, s[0], s[1], { anim: 'comePerejil', dir: 1, ...D.opcSK(s[0], s[1]), ...o });
   /* cuatro granos de sal que se le caen al hablar */
   const granos = (R, t0) => { const e = t - t0; if (!R || !R.cabeza || e < 0 || e > 1.6) return; const c = R.cabeza; put(c[2] - 10, () => { const s = PS(c[2]) * U, q = Math.max(1, Math.round(2.6 * s)); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 26; i++) { const f = e - .25 * hsh(i, 4); if (f < 0) continue; const y = c[1] + 14 - 90 * f - 260 * f * f; if (y < 4) continue; const p = toPx(PJ(c[0] - 18 + 40 * hsh(i, 1) + (hsh(i, 2) - .5) * 26 * f, -y, c[2])); ctx.fillStyle = i % 4 ? '#ffffff' : '#c4cee6'; ctx.fillRect(Math.round(p[0]), Math.round(p[1]), q * (i % 5 ? 1 : 2), q); } ctx.restore(); T0(); }); };
+  /* los dos toques en el aire, sin ruido: tres rayitas donde pegarían los nudillos */
+  const toques = m => { if (!m) return; for (const q of toquesMudosSK()) { const e = t - q.t; if (q.t < P.asi || e < 0 || e > .36) continue; put(m[2] - 20, () => { const p = toPx(PJ(m[0] - 9, -m[1], m[2])), c = Math.max(2, Math.round(1.7 * PS(m[2]) * U)), v = Math.floor(e / .09); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (const k of [-1, 0, 1]) for (let i = v; i < Math.min(5, v + 3); i++) { const X = Math.round(p[0] - (2 + i) * c), Y = Math.round(p[1] + k * (3 + i) * c); ctx.fillStyle = '#4a3a34'; ctx.fillRect(X - c, Y, c * 3, c); ctx.fillRect(X, Y - c, c, c * 3); } for (const k of [-1, 0, 1]) for (let i = v; i < Math.min(5, v + 3); i++) { ctx.fillStyle = '#fffbe6'; ctx.fillRect(Math.round(p[0] - (2 + i) * c), Math.round(p[1] + k * (3 + i) * c), c, c); } ctx.restore(); T0(); }); } };
   const pp = f => { luzAmbSK('horneado'); f(); };
 
   if (n === 'verde') { orilla('general', (D, s) => { ella(D, s.prisa, { anim: 'mira' }); const x = -760 + 90 * Q.e, z = 830; ski12SK(put, t, x, z, { ...blcEstSK(t), bota: 1, ...D.opcSK(x, z), anim: 'andar', vista: 'lado', dir: 1, recorrido: 90 * Q.e }); cabra(D, [x - 170, z + 30], { anim: 'andar6', recorrido: 90 * Q.e }); }); return; }
@@ -102,11 +108,11 @@ function blcPerSK(t) { const P = SKPER, Q = blcPlanoSK(t), n = Q.n, orilla = (e,
   if (['llega', 'unpoco', 'norecogido', 'quieto'].includes(n)) { const cerca = n !== 'llega', c = { llega: { x: -110, y: -190, z: 482, ty: 90 }, unpoco: { x: -90, y: -170, z: 700, ty: 30 }, norecogido: { x: -250, y: -165, z: 740, ty: 10 }, quieto: { x: -76, y: -170, z: 700, ty: 30 } }[n];
     orilla('dos', (D, s) => { let S = s.ski, o = { anim: 'sinAire' }; if (n === 'llega') { const u = blcClSK((t - Q.a) / 1.5), x = -420 + 245 * u; if (u < 1) { S = [x, 1190]; o = { anim: 'andar', vista: 'lado', recorrido: 245 * u }; } } else if (n === 'quieto') o = { anim: t > P.quietoE ? 'miraBota' : 'reposo', t0: P.quietoE }; else if (n === 'norecogido') o = { anim: 'reposo' };
       const R = ski(D, S, o); ella(D, s.prisa, { anim: 'cesto', mira: [-.8, .3], ...(n === 'quieto' ? { habla: true, anim: 'habla' } : {}) }); cabra(D, cerca ? [-470, 1240] : [-520, 1150]); luzCaraSK(R, t, { k: .25 }); if (n === 'unpoco') granos(R, P.unpoco + .3); }, { cam: c }); return; }
-  if (n === 'tardado') { blcSubePpSK(-68, k => calTardadoPpSK(t, k)); return; }
-  if (['lasal', 'enfadada', 'asi'].includes(n)) { const c = { lasal: { x: -10, y: -125, z: 850, ty: -20 }, enfadada: { x: -62, y: -145, z: 760, ty: 10 }, asi: { x: 26, y: -112, z: 890, ty: -20 } }[n]; orilla('prisa', (D, s) => { ella(D, s.prisa, n === 'asi' ? { anim: 'asi', t0: P.asi } : { anim: 'habla', mira: [-.8, .4], ojos: n === 'enfadada' ? 'triste' : undefined }); if (n === 'enfadada') ski(D, [-150, 1200], { anim: 'reposo' }); }, { cam: c }); return; }
+  if (n === 'tardado') { blcSubePpSK(-68, k => calTardadoPpSK(t, k)); blcMataSK(); return; }
+  if (['lasal', 'enfadada', 'asi'].includes(n)) { const c = { lasal: { x: -10, y: -125, z: 850, ty: -20 }, enfadada: { x: -62, y: -145, z: 760, ty: 10 }, asi: { x: 6, y: -96, z: 980, ty: -118 } }[n]; orilla('prisa', (D, s) => { const N = ella(D, s.prisa, n === 'asi' ? { anim: 'asi', t0: P.asi } : { anim: 'habla', mira: [-.8, .4], ojos: n === 'enfadada' ? 'triste' : undefined }); if (n === 'asi') toques(N && N.manoI); if (n === 'enfadada') ski(D, [-150, 1200], { anim: 'reposo' }); }, { cam: c }); return; }
   if (n === 'ya') { orilla('dos', (D, s) => { const R = ski(D, s.ski, { anim: 'reposo' }); granos(R, P.ya + .15); luzCaraSK(R, t, { k: .25 }); cabra(D, [-470, 1240]); }, { cam: { x: -215, y: -150, z: 800, ty: -10 } }); return; }
   if (n === 'antenas') { pp(() => calNinaPpSK(t, { animo: 'tequieren' })); return; }
-  if (n === 'eyvind') { blcSubePpSK(-68, k => calEyvindPpSK(t, k)); return; }
+  if (n === 'eyvind') { blcSubePpSK(-68, k => calEyvindPpSK(t, k)); blcMataSK(); return; }
   if (['bota', 'sellamaba', 'runas'].includes(n)) { const c = { bota: { x: -140, y: -140, z: 830, ty: -20 }, sellamaba: { x: -84, y: -160, z: 730, ty: 15 }, runas: { x: -205, y: -140, z: 860, ty: -20 } }[n]; orilla('dos', (D, s) => { const r = n === 'runas' ? blcTrSK(t, P.runas + .1, P.runas + 1) : 0, R = ski(D, s.ski, { anim: n === 'sellamaba' ? 'reposo' : 'miraBota', t0: n === 'bota' ? P.quietoE : P.runas - 9, ...(r > 0 ? { runas: 1 } : {}) }); luzCaraSK(R, t, { k: .25 }); if (r > 0 && R && R.cara) luzFocoSK(R.cara[0], R.cara[1], R.cara[2], 46, { col: LUZ_COL_SK.ambar, k: .3 * r, aire: .1 * r }); if (n === 'sellamaba') ella(D, s.prisa, { anim: 'mira', mira: [-.8, .4] }); if (n === 'bota') cabra(D, [-470, 1240]); }, { cam: c }); return; }
   /* hacia atrás: la sal, y lo que viene */
   const fin = n === 'horizonte', muro = fin ? .3 + .62 * blcTrSK(t, P.horizonte + .3, P.END - .2) : .22; slrOrillaSK(put, t, { plano: fin ? 'mar.horizonte' : 'mar.espaldas', muro: Math.round(muro * 50) / 50, items: (p, tt, D) => { const s = D.sitios; ski(D, s.ski, { anim: 'quieto12', vista: 'espalda', bota: 0 }); utlBotaSK(put, s.bota[0] + 4, 0, s.bota[1], { sal: .5, k: .9 }); ella(D, s.prisa, { anim: fin ? 'mira' : 'habla', vista: 'espalda', dir: 1 }); if (fin) cabra(D, s.brusca, { anim: 'comePerejil' }); } }); }
@@ -126,7 +132,7 @@ function blcBlaSK(t) { const B = SKBLA, Q = blcPlanoSK(t), n = Q.n; if (BLC_TOMA
   const calma = (D, o) => { const [x, z] = D.sitios.calma; return calmaSK(put, t, x, z, { anim: 'deEspaldas', dir: -1, ...luzActorSK(x, z, t), ...o }); };
   if (n === 'dentro') { blcSalaSK(t, 'comedor.quietos', D => { blcGenteSK(t, D); calma(D); }); return; }
   if (n === 'cuchara') { blcSalaSK(t, 'comedor.calma', D => { blcGenteSK(t, D); calma(D); }); return; }
-  if (n === 'nosevuelve') { blcSubePpSK(-60, k => calSinVolversePpSK(t, { t0: B.nosevuelve + .2, luz: .25, ...k })); return; }
+  if (n === 'nosevuelve') { blcSubePpSK(-28, k => calSinVolversePpSK(t, { t0: B.nosevuelve + .2, luz: .25, ...k })); return; }
   if (n === 'enseguida') { blcSalaSK(t, 'comedor.calma', D => { blcGenteSK(t, D); calma(D, { habla: true }); }); return; }
   if (n === 'bandeja') { blcSalaSK(t, 'comedor.mesa', D => { blcGenteSK(t, D); calma(D); const [x, z] = D.v(-10, -118), t0 = B.bandeja - .35; hspEnseguidaSK(put, t, x, z, { anim: t < t0 + 2.5 ? 'dejaBandeja' : 'sePone', t0: t < t0 + 2.5 ? t0 : t0 + 2.5, dir: 1, ...luzActorSK(x, z, t) }); if (t >= t0 + 1.1) { const [bx, bz] = D.v(66, -52); utlBandejaSK(put, t, bx, D.altoMesa, bz, { k: 1.25, zs: Math.min(bz, D.zMesa) - .4, tiembla: 1 - blcTrSK(t, t0 + 1.1, t0 + 1.8) }); } }); return; }
   /* --- la puerta, en mitad del blanco --- */

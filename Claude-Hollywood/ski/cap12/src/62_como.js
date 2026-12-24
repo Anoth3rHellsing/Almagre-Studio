@@ -98,26 +98,33 @@ function sceneComoSK(t) { const P = comPlanoEnSK(t, comPlanosSK(), SKCOM.END); l
 /* =====================================================================
    11 · EL CUARTO DE LA FILA, EL ESPEJO Y LA LOSA
    ===================================================================== */
-const COM_FT_SK = { get llega() { return SKFIN.cuarto - .1; }, get suelta() { return SKFIN.bota + 1.4; }, get seva() { return SKFIN.seva + .15; } };
+const COM_FT_SK = { get llega() { return SKFIN.cuarto - .1; }, get suelta() { return SKFIN.bota + 1.4; }, get seva() { return SKFIN.seva - .1; } };
 const COM_PASO_CM = 3.25 * 2.6, COM_VEL_SK = COM_PASO_CM / .13;   /* cm/s con el pie quieto */
 /* mis encuadres de la nave: con nombre, para que plaBaldaSK los pinte una sola vez */
-Object.assign(PLA_ENC_SK, { comFila: [-352, 1600, 2.05, -205, 60, 700, -205], comCuarto: [-446, 1610, 3.7, -236, -50, 1080, -228], comPunos: [-424, 1610, 4.7, -232, -70, 1140, -232] });
-/* la luz que lleva SKI por la nave: fría, desde arriba; si no, es un hueco más */
-const comNaveLuzSK = (x, z, k = 1) => { luzFocoSK(x + 6, 215, z - 6, 118, { col: [196, 208, 255], k: .62 * k, aire: 0, actor: 0 }); return { borde: [{ col: [190, 206, 255], a: .7, lado: 'arriba', fuera: true }, { col: [150, 168, 235], a: .55, lado: 'der', fuera: true }] }; };
-const comBaldaSK = (t, plano, ski, o = {}) => plaBaldaSK(put, t, { plano, ...o, items: (p_, t, D) => { const q = ski && ski(t, D), M = D.cuarto.puno; if (M && plano !== 'comFila') luzFocoSK(M[0], M[1] + 4, M[2], 46, { col: [206, 214, 255], k: .55, aire: 0, actor: 0 }); if (o.items2) o.items2(p_, D); if (!q) return; const { x: X, ...e } = q, z = D.cuarto.ski[1], xx = X ?? -420; const R = comSkiSK(p_, t, xx, z, D, { y: D.cuarto.alto, dir: -1, ...comNaveLuzSK(xx, z), ...e }); if (e.anim === 'toca12' && R && R.toque) luzFocoSK(R.toque[0] - 4, R.toque[1], R.toque[2], 40, { col: [206, 214, 255], k: .8, aire: 0, actor: 0 }); } });
+Object.assign(PLA_ENC_SK, { comFila: [-352, 1600, 2.05, -205, 60, 700, -205], comCuarto: [-446, 1610, 3.7, -236, -50, 1080, -228], comPunos: [-424, 1610, 4.7, -232, -70, 1140, -232], comSola: [-560, 1610, 4.1, -236, -30, 1080, -228] });
+const COM_SALE_X = -285;   /* por ahí sale de cuadro en «sola» */
+/* LA LUZ DE LA NAVE ES LA SUYA: fría y ya pintada (plaBaldaSK). Aquí ni un luzFocoSK ni luzCaraSK: con un solo foco y sin ambiente, luzCierraSK pone el del comedor y lo deja todo pardo y a oscuras.
+   En tres capas: la balda · un baño azul que le quita el color (azul 0…1) · y encima lo que lo conserva: SKI, la bota mientras es suya y el perejil */
+const COM_FILO_SK = [{ col: [206, 220, 255], a: .8, lado: 'arriba', fuera: true }, { col: [168, 186, 245], a: .6, lado: 'der', fuera: true }];
+const comAzulSK = k => { if (k <= .01) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = k; ctx.fillStyle = 'rgb(116,130,176)'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); };
+const comBaldaSK = (t, plano, ski, o = {}) => { let D = null; plaBaldaSK(put, t, { plano, post: false, ramita: false, ...(o.suya ? { bota: false } : {}), ...o, items: (p_, t_, D_) => { D = D_; } }); comAzulSK(o.azul ?? .36); if (!D || !D.cuarto) return; const q = ski && ski(t), M = D.cuarto.puno;
+  if (M && t >= SKFIN.ramita + 2) plaRamitaSK(put, t, M[0] + 1, M[1] - 3, M[2] - 4, { zs: M[2] - 6, k: 1.95, brillo: o.brillo ?? 1.5 });
+  if (o.suya && botaSK(t) === 'hueco') { const P = D.cuarto.pie; plaBotaSK((z, f) => put(D.cuarto.ski[1] - 2, f), t, P[0] + 24, D.cuarto.alto, D.nichos[3][2] - 20, {}); }
+  if (q) { const { x = -420, ...e } = q; comSkiSK(put, t, x, D.cuarto.ski[1], D, { y: D.cuarto.alto, dir: -1, sinCara: 1, borde: COM_FILO_SK, ...e }); } flush(); postFx(t, { tone: [208, 226, 255], vig: .7, paper: .03 }); };
+/* la bota, siempre con él: debajo del brazo o, cuando necesita la mano negra, en la otra */
+{ const A = SKI.ANIM.tres4, T = SKI.ANIM_T.tres4 ; for (const [n, de] of [['comMira', 'miraNudillos'], ['comPuno', 'toca12']]) if (!A[n]) { A[n] = A[de].map(f => ({ ...f, bL: { ...f.bL, el: [0, 7], ha: [2, 14] }, k9: { ...(f.k9 || {}), obj: [...((f.k9 || {}).obj || []), ['bota12', 'I', -3, 0, 1]] } })); T[n] = T[de]; } }
 let COM_FP_SK = null;
 function comFinPlanosSK() { if (COM_FP_SK) return COM_FP_SK; const F = SKFIN, T = COM_FT_SK, X = -420;
-  const luzVerde = (t, D) => { if (typeof luzFocoSK !== 'function' || !D || !D.cuarto || !D.cuarto.puno) return; const M = D.cuarto.puno; luzFocoSK(M[0], M[1] + 14, M[2], 34, { col: [230, 255, 214], k: .9, aire: .1, actor: 0 }); };
   return COM_FP_SK = [
   [F.A, 'fila', t => comBaldaSK(t, 'comFila', () => { const e = Math.max(0, T.llega - t), rec = COM_VEL_SK * Math.max(0, t - F.A); return e > 0 ? { x: X + COM_VEL_SK * e, anim: 'andar', bota: 'mano', recorrido: rec } : { anim: 'reposo', bota: true }; })],
   [F.cuarto, 'cuarto', t => comBaldaSK(t, 'comCuarto', () => ({ anim: 'reposo', bota: true }))],
   [F.nudillos - .1, 'puno', t => plaPunoSK(t, { ramita: 0 })],
-  [F.nudillos + 1.7, 'nudillos', t => comBaldaSK(t, 'comPunos', () => t < F.pegando - .55 ? { anim: 'miraNudillos' } : { dir: 1, anim: 'toca12', i: t < F.pegando - .42 ? 0 : 3 }, { items2: (p_, D) => utlBotaSK(p_, -372, D.cuarto.alto, D.cuarto.ski[1] - 14, { amb: 'calido' }) })],
-  [F.bota - .1, 'bota', t => comBaldaSK(t, 'pies', () => ({ anim: 'dejaBota', t0: T.suelta - .68 }))],
+  [F.nudillos + 1.7, 'nudillos', (t, P) => comBaldaSK(t, 'comPunos', () => t < F.pegando - .55 ? { anim: 'comMira', i: Math.min(5, Math.floor((t - P.a) / .3)) } : { dir: 1, anim: 'comPuno', i: t < F.pegando - .42 ? 0 : 3 })],
+  [F.bota - .1, 'bota', t => comBaldaSK(t, 'pies', () => ({ x: X - 20, anim: 'dejaBota', t0: T.suelta - .7 }), { suya: 1 })],
   [F.ramita - .1, 'ramita', t => plaPunoSK(t)],
   [F.tiza - .1, 'tiza', t => plaTizaSK(t)],
   [F.yahancenado - .2, 'cenado', t => comBaldaSK(t, 'comCuarto', () => ({ anim: 'reposo' }))],
-  [F.seva - .15, 'sola', t => { const D = comBaldaSK(t, 'sola', (t, D) => { luzVerde(t, D); const e = t - T.seva, x = X + COM_VEL_SK * Math.max(0, e); return x > -230 ? null : e < 0 ? { anim: 'reposo' } : { x, dir: 1, anim: 'andar', recorrido: COM_VEL_SK * e }; }); return D; }],
+  [F.seva - .15, 'sola', t => comBaldaSK(t, 'comSola', () => { const e = t - T.seva, x = X + COM_VEL_SK * Math.max(0, e); return x > COM_SALE_X ? null : e < 0 ? { anim: 'reposo' } : { x, dir: 1, anim: 'andar', recorrido: COM_VEL_SK * e }; }, { azul: 1, brillo: 2 })],
   [F.espejo, 'espejo', t => plaEspejoFrascosSK(t), { espejo: 1 }],
   [F.piedra, 'losa', t => { plaLosaSK(t); fadeTo('#000', 1 - comU(t, F.piedra, F.piedra + .5)); fadeTo('#000', comS(t, F.negro - .7, F.negro - .05)); }, { arriba: 1 }],
   [F.negro, 'negro', () => fill('#000')],
