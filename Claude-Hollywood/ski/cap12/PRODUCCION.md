@@ -163,3 +163,11 @@ Lee, además del contrato: tu tramo de `GUION.md` y de `dialogos.py` (cada marca
 
 ## Límite de esta tanda: qué se puede empezar ya
 D37 (`SKPRE`, `SKOTR`) y D41 (`SKPAS`) tienen ya todas sus piezas. Los demás esperan al comedor (E17).
+
+## El comedor ya está (E17): manda sobre el «Límite de esta tanda»
+- Todas las escenas pueden empezar. `cmdCamSK` va siempre ANTES del decorado; la gente se coloca con `D.sitios` o `D.v(x, z)`.
+- **La mesa no se tapa.** Con todos de pie o cenando, los caracoles grandes van detrás y en las cabeceras; en el lado de cámara, solo los bajitos (conchas pequeñas, niños) o nadie. El mantel, los platos y el hueco de la cuchara tienen que verse.
+- **Puerta que se abre en la Blanca:** la rendija de luz miel es lo único cálido del cuadro. Es uno de los dos planos del capítulo.
+- **Vapor de la cena:** en `SKSOP`, refuérzalo en los planos medios. En los generales da igual.
+- **Primer corte a `comedor.general` y `blanca.lejos`:** ~105 ms. Que cada escena hornee en `LOAD_SK` los encuadres que use.
+- **Continuidad de sitios en la mesa:** cabecera de la puerta, Doña Calma; SKI enfrente, en `SKTOC`. El sitio vacío con hueco de cuchara es el mismo en `SKFAL`, `SKTOC` y `SKSOP`.

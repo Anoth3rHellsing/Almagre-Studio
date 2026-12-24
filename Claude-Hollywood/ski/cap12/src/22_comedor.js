@@ -71,7 +71,7 @@ function cmdTablaSK(R, u, v, an, k = 0, h = 0, s = 0) { const f = Math.floor(v /
 /* =====================================================================
    LAS CUCHARAS. Veintisiete, cada una distinta, con su nombre a fuego. La de EYVIND, en medio (sus vecinas, las del inserto de K25: Martes, Luisa, EYVIND, Berta, Abril)
    ===================================================================== */
-const CMD_NOMBRES_SK = ['Mañana', 'Rato', 'Lunes', 'Pausa', 'Todavía', 'Luego', 'Siempre', 'Ahora', 'Paz', 'Despacio', 'Quizá', 'Martes', 'Luisa', 'EYVIND', 'Berta', 'Abril', 'Ayer', 'Tarde', 'Domingo', 'Durante', 'Otoño', 'Casi', 'Siesta', 'Jueves', 'Nunca', 'Verano', 'Ya'], CMD_EYVIND_SK = 13;
+const CMD_NOMBRES_SK = ['Mañana', 'Rato', 'Lunes', 'Pausa', 'Todavía', 'Luego', 'Siempre', 'Ahora', 'Paz', 'Despacio', 'Quizá', 'Martes', 'Junio', 'EYVIND', 'Enero', 'Abril', 'Ayer', 'Tarde', 'Domingo', 'Durante', 'Otoño', 'Casi', 'Siesta', 'Jueves', 'Nunca', 'Verano', 'Ya'], CMD_EYVIND_SK = 13;
 const CMD_CREP_SK = { an: 316, al: 192, paso: 33, fila: 60, x0: -132, top: 176, cm: .55 };
 /* la madera de cada una y su forma: [rampa, largo, pala (ancho, alto), tipo de pala, tipo de mango] */
 const cmdCuFormaSK = i => { if (i === CMD_EYVIND_SK) return ['miel', 34, 3.7, 5.6, 0, 9]; const r = k => hsh(i * 3.7 + k, 11); return [['madera', 'miel', 'oscura', 'lino', 'madera', 'teja', 'miel'][Math.floor(r(1) * 7)], 25 + r(2) * 10, 3.6 + r(3) * 2.6, 4.8 + r(4) * 3, Math.floor(r(5) * 5), i % 8]; };
