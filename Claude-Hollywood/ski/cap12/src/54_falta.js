@@ -106,7 +106,7 @@ const FAL_PRISA_SK = [.575, .605, .29, .115];   /* dónde cae PRISA. en el inser
 let FAL_PON_SK = null;   /* en la carga: un «put» que no pinta, para hornear solo los dibujos */
 function sceneFaltaSK(t) { const P = falPlanoSK(t, falPlanosSK(), SKFAL.END);
   if (P.n === 'InsPolvo') utlPolvoPintaSK(t, { mano: 'I' }); else if (P.n === 'InsGancho') utlGanchoPintaSK(t); else if (P.n === 'InsCinto') utlCintoPintaSK(t); else if (P.n === 'InsLengua') utlLenguaPintaSK(t - FAL_LENGUA_SK);
-  else if (P.n === 'PpTrae') calLaTraePpSK(t, { sube: -70, brilla: falS(falU(t, SKFAL.latrae, SKFAL.latrae + 1.6)) }); else if (P.n === 'letrero') falLetreroSK(t);
+  else if (P.n === 'PpTrae') { calLaTraePpSK(t, { sube: -52, brilla: falS(falU(t, SKFAL.latrae, SKFAL.latrae + 1.6)) }); tocMantelSK(); /* sin el mantel se veía dónde acaba el dibujo */ } else if (P.n === 'letrero') falLetreroSK(t);
   else if (typeof P.A === 'string') falMostradorSK(t, P);
   else { camSet(cmdCamSK(P.A)); cmdComedorSK(FAL_PON_SK || put, t, { sinTaburete: [7, 15], items: (Q, t, D) => falTardeSK(Q, t, D, P.n) }); }
   falLadoSK(P); }
