@@ -124,7 +124,7 @@ function sceneTocSK(t) { const T = SKTOC, P = tocPlanoSK(t), g = tocGolpesSK();
 /* ---- la carga y los tiempos ---- */
 /* tres cuadros de cada plano (decorado, posturas y luz) para que el corte no se note; en los que se mueven, uno cada poco */
 function tocCargaSK(de, a) { const pos = POS, cam = { ...CAM }, L = tocPlanosSK(); POS = {}; try { L.forEach((P, i) => { if (i < de || i >= a) return; const b = i + 1 < L.length ? L[i + 1][0] : SKTOC.END, d = b - P[0], n = TOC_MUEVE_SK[P[1]] || 0, F = [.02, .55 * d, .92 * d]; for (let k = 1; k < n; k++) F.push(k / n * d); for (const e of F) { luzEmpiezaSK(P[0] + e); sceneTocSK(P[0] + e); luzCierraSK(P[0] + e); } }); } finally { POS = pos; Object.assign(CAM, cam); luzEmpiezaSK(0); } }
-const TOC_MUEVE_SK = { sube: 8, cruza: 7, Nudillos: 8, Abierto: 12, Recoge: 14, Cuchara: 12, Endereza: 8, saca: 5, garganta: 6, plata: 6 };
+const TOC_MUEVE_SK = { sube: 6, cruza: 5, Nudillos: 6, Abierto: 8, Recoge: 9, Cuchara: 8, Endereza: 6, saca: 4, garganta: 4, plata: 4 };
 LOAD_SK.push(['Dejando la cuchara en la mesa…', () => tocCargaSK(0, 14)], ['Limpiando la plata…', () => tocCargaSK(14, 99)]);
 /* para 65_musica.js */
 function tocTiemposSK() { const T = SKTOC; return { SKTOC: { cuchara: T.cuchara + 1, endereza: T.endereza + .3, mano: [T.plata, T.plata + 2.4] } }; }

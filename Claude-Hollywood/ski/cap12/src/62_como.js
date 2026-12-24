@@ -155,8 +155,8 @@ function comTiemposSK() { const C = SKCOM, F = SKFIN, T = COM_FT_SK, paso = 4 * 
 
 /* ---- LA CARGA: cada plano, al empezar, en medio y al acabar; y un cuadro cada .22 s, sin pintar, para que las posturas queden horneadas ---- */
 function comEnsayaSK(ts) { ctx.save(); for (const t of ts) { try { luzEmpiezaSK(t); (t >= SKFIN.A ? sceneFinSK : sceneComoSK)(t); } catch (e) { console.warn('com · carga ' + t.toFixed(2) + ': ' + e.message); } } ctx.restore(); T0(); POS = {}; }
-const comCortesSK = (L, fin) => L.flatMap(([a], i) => { const b = i < L.length - 1 ? L[i + 1][0] : fin; return [a + .05, (a + b) / 2, b - .08]; });
-function comHorneaSK(L, fin) { const f0 = flush, l0 = lightsComp, d0 = DLIST, cam = { ...CAM }, ts = []; L.forEach(([a, n], i) => { if (/^(cuchara|inserto|aprieta|toc|plata|puno|ramita|tiza|espejo|losa|negro|creditos)$/.test(n)) return; for (let t = a + .02, b = i + 1 < L.length ? L[i + 1][0] : fin; t < b; t += .22) ts.push(t); });
+const comCortesSK = (L, fin) => L.flatMap(([a], i) => { const b = i < L.length - 1 ? L[i + 1][0] : fin; return [a + .05, (a + b) / 2]; });
+function comHorneaSK(L, fin) { const f0 = flush, l0 = lightsComp, d0 = DLIST, cam = { ...CAM }, ts = []; L.forEach(([a, n], i) => { if (/^(cuchara|inserto|aprieta|toc|plata|puno|ramita|tiza|espejo|losa|negro|creditos)$/.test(n)) return; for (let t = a + .02, b = i + 1 < L.length ? L[i + 1][0] : fin; t < b; t += .4) ts.push(t); });
   flush = () => { DLIST = []; }; lightsComp = () => { }; try { comEnsayaSK(ts); } finally { flush = f0; lightsComp = l0; DLIST = d0; Object.assign(CAM, cam); } }
 LOAD_SK.push(['Sentándose en el escalón…', () => { const L = comPlanosSK(); comHorneaSK(L, SKCOM.END); comEnsayaSK(comCortesSK(L, SKCOM.END)); }],
   ['Volviendo a la fila…', () => { const L = comFinPlanosSK(); comHorneaSK(L, SKFIN.END); comEnsayaSK(comCortesSK(L, SKFIN.END).filter(t => t < SKFIN.negro || t > SKFIN.creditos + 2)); }]);

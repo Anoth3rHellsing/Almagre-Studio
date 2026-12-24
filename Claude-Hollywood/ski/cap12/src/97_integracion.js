@@ -32,3 +32,22 @@ bocDraw = function (D, t, o) { const d = portrait() ? null : D.find(q => q.estre
   g.setTransform = function (a, b, c, e, x, y) { return typeof a === 'number' ? s.call(g, a, b, c, e, x + dx, y) : s.apply(g, arguments); };
   try { ig12ConAnchoSK(d.estrecho, () => ig12BocSK(D, t, o)); } finally { delete g.setTransform; T0(); } };
 LOAD_SK.push(['Apartando los bocadillos…', () => { for (const an of [170, 190]) ig12ConAnchoSK(an, () => bocPrecalienta(DLG.filter(d => d.estrecho === an))); }]);
+
+/* ---------- 3 · LA CARGA, SOLO CON LO QUE SALE (como en el 11). La serie prepara a la Compañía Gris, la trinchera y la loma, que aquí no salen. Se pintan solos si alguien los pide, así que quitarlos no puede dejar un hueco ---------- */
+function ig12CargaSK(txt, fn) { const e = LOAD_SERIE_SK.find(q => q[0] === txt) || LOAD_SK.find(q => q[0] === txt); if (e) e[1] = fn; else console.warn('integración: no está la carga «' + txt + '»'); }
+ig12CargaSK('Despertando a la Compañía Gris…', () => {});
+ig12CargaSK('Nevando en Hvítmark…', () => { decNieveBokehSK(); decPuffSK(); });
+ig12CargaSK('Subiendo a la loma…', () => { decTunelPaintSK(); });
+ig12CargaSK('Etiquetando frascos…', () => {});
+
+/* ---------- 4 · NADIE CAMBIA DE TAMAÑO A MITAD DE PLANO (como en el 10). pxCell redondea a píxeles enteros: con una cámara que avanza despacio, el dibujo daba un salto.
+   La tabla la saca pruebas/celdas.js («id desde hasta tamaño»); si alguien mueve una cámara y ya no cuadra (más de un 20 %), manda la cámara. Los nombres son los del 10 porque la prueba los busca así ---------- */
+const IG10_CELDA_SK = { on: 1, L: {} };
+for (const q of `pliego 74.56 76.184 23.494|brusca 74.56 76.184 20.883|pliego 76.813 78.009 14.802|brusca 76.813 78.009 13.158|ski4 111.791 114.99 7.093|pliego 111.791 114.99 6.832|brusca 111.791 114.99 6.219|ski4 217.991 221.09 6.671|ski4 410.46 413.359 6.9`.split('|')) { const [id, a, z, c] = q.split(' '); (IG10_CELDA_SK.L[id] || (IG10_CELDA_SK.L[id] = [])).push([+a, +z, +c]); }
+function ig10EscalaSK(id, z, k) { const L = IG10_CELDA_SK.on && IG10_CELDA_SK.L[id]; if (!L || z - CAM.z <= 15) return k;
+  for (const q of L) { if (T < q[0]) break; if (T >= q[1]) continue; const r = ELENCO[id].cell * k * PS(z) / q[2]; if (r > .8 && r < 1.25) return k / r; } return k; }
+{ const p0 = repPintaSK; repPintaSK = function (put_, id, f, x, z, o, cabPx) { const k = o.k ?? 1, k1 = ig10EscalaSK(id, z, k); return p0(put_, id, f, x, z, k1 === k ? o : { ...o, k: k1 }, cabPx); }; }
+
+/* ---------- 5 · DOS BOCADILLOS QUE SALTABAN DE ARRIBA ABAJO porque el plano cambia a media frase: el de Grímr, abajo (arriba tapaba las pisadas que cuenta); el de Prisa, arriba ---------- */
+for (const [seg, f] of [[496.68, 0], [580.65, 1]]) { const d = DLG.find(q => Math.abs(q.t - seg) < .02); if (d) d.fijo = f; else console.warn('integración: no hay línea en ' + seg); }
+{ const b0 = bocDraw; bocDraw = function (D, t, o) { const a = o && o.anchor; return b0(D, t, a ? { ...o, anchor: d => d.fijo !== undefined ? d.fijo * H : a(d) } : o); }; }
