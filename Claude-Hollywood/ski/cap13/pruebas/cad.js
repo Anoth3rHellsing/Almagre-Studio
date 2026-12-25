@@ -28,7 +28,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
       fs.writeFileSync(path.join(out, `hoja_${nombre}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log('hoja', nombre, ts.length, 'cuadros'); };
     for (const o of process.argv.slice(2)) { const [q, ...r] = o.startsWith('js:') ? ['js', o.slice(3)] : o.split(':'), c1 = Date.now(), n = q === 'js' ? [] : await p.evaluate(r => r.map(x => /^SK/.test(x) ? eval(x) : Number(x)), r);
       if (q === 'hoja') { const ts = [], paso = n[3] || 1.2; for (let t = n[1]; t < n[2] - 1e-6; t += paso) ts.push(+t.toFixed(3)); await hoja(r[0], ts, n[4] || 5, n[5] || 380); }
-      else if (q === 'tira') { const d = n[2] || 1, k = n[3] || 6; await hoja(r[0], Array.from({ length: k }, (_, i) => +(n[1] + d * i / (k - 1)).toFixed(3)), n[4] || Math.min(k, 6), n[5] || 320); }
+      else if (q === 'tira') { const d = n[2] || 1, k = n[3] || 6; await hoja(r[0], Array.from({ length: k }, (_, i) => +(n[1] + d * i / Math.max(1, k - 1)).toFixed(3)), n[4] || Math.min(k, 6), n[5] || 320); }
       else if (q === 'mira') await hoja(r[0], n.slice(1), Math.min(3, n.length - 1), 640);
       else if (q === 'planos') { const ts = await p.evaluate(f => cadPlanosSK('has').concat(cadPlanosSK('cad')).map(([a], i, L) => +(a + ((L[i + 1] ? L[i + 1][0] : SKCAD.END) - a) * f).toFixed(3)), n[1] || .5); await hoja(r[0], ts, n[2] || 6, n[3] || 320); }
       else if (q === 'foto') for (const t of n) { const url = await p.evaluate(t => { window.__seek(t, 0); return document.getElementById('cv').toDataURL('image/png'); }, t); fs.writeFileSync(path.join(out, `cad_${t.toFixed(2)}.png`), Buffer.from(url.split(',')[1], 'base64')); }

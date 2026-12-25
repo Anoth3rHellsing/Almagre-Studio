@@ -22,7 +22,7 @@ repEstampaSK = function (dst, src) { const w = src[0].length; for (let y = 0; y 
 
 /* ---------- 2 · LOS BOCADILLOS DE LOS PRIMEROS PLANOS DE LA RECOLECTORA (como en el 12; esto sí se ve): se arriman a la izquierda y se estrechan, para dejar libre la boca.
    [quién, cómo empieza la línea, ancho en unidades (el de siempre: 205)]. Va por texto: si cambian los tiempos, sigue valiendo. En vertical no se toca ---------- */
-const IG13_LADO_SK = [['recolectora', '...Igual.', 170], ['recolectora', 'Muy amable.', 170], ['recolectora', 'Si un día no queda nada', 205], ['recolectora', 'Qué broma tan bien', 170], ['recolectora', 'Cuídese.', 170]];
+const IG13_LADO_SK = [['recolectora', '...Igual.', 170], ['recolectora', 'Muy amable.', 170], ['recolectora', 'Si un día no queda nada', 205], ['recolectora', 'Qué broma tan bien', 170], ['recolectora', 'Cuídese.', 170], ['recolectora', 'No, caballero.', 170], ['recolectora', '¿Se lo ha dicho', 170]];
 for (const [who, txt, an] of IG13_LADO_SK) { const L = DLG.filter(q => q.who === who && q.txt.startsWith(txt)); if (L.length === 1) L[0].estrecho = an; else console.warn('integración: «' + txt + '» sale ' + L.length + ' veces'); }
 /* bocDraw centra siempre: aquí se corre entero, sumando el desplazamiento a cada setTransform mientras dura el dibujo */
 const ig13BocSK = bocDraw, ig13MedidaSK = bocMedida;
@@ -48,3 +48,8 @@ function ig10EscalaSK(id, z, k) { const L = IG10_CELDA_SK.on && IG10_CELDA_SK.L[
   for (const q of L) { if (T < q[0]) break; if (T >= q[1]) continue; const r = ELENCO[id].cell * k * PS(z) / q[2]; if (r > .8 && r < 1.25) return k / r; } return k; }
 { const p0 = repPintaSK; repPintaSK = function (put_, id, f, x, z, o, cabPx) { const k = o.k ?? 1, k1 = ig10EscalaSK(id, z, k); return p0(put_, id, f, x, z, k1 === k ? o : { ...o, k: k1 }, cabPx); }; }
 
+
+/* ---------- 5 · BOCADILLOS QUE SALTABAN DE ARRIBA ABAJO porque el plano cambia a media frase o justo al entrar (los encuentra pruebas/bocadillos.js). [quién, cómo empieza, lado]. Va por texto ---------- */
+const IG13_FIJA_SK = [['ski', '¿Has visto eso?', 'arriba'], ['ski', 'Es mío.', 'arriba'], ['grimr', 'Llevas veinte segundos', 'abajo'], ['grimr', 'No pone cuándo.', 'arriba'], ['recolectora', 'No, caballero.', 'abajo']];
+for (const [who, txt, lado] of IG13_FIJA_SK) { const L = DLG.filter(q => q.who === who && q.txt.startsWith(txt)); if (L.length === 1) L[0].ladoSK = lado; else console.warn('integración: «' + txt + '» sale ' + L.length + ' veces'); }
+{ const p0 = drawSeqSK; drawSeqSK = function (t) { const r = p0(t), d = DLG.find(q => q.ladoSK && t >= q.t - .13 && t < q.end + .16); if (d) POS[d.who] = d.ladoSK === 'arriba' ? H * .9 : H * .1; return r; }; }

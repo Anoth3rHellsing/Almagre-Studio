@@ -118,8 +118,8 @@ function sceneHastaSK(t) { const H = SKHAS, Q = cadPlanoSK(t), n = Q.n, e = Q.e,
   if (n === 'acuesta') { cadOriSK(t, [172, 120, 3.9, 86, 370, 6], {}, D => { const R = cadSkiSK(t, D, CAD_TARRO_SK[0] - 47, 126, { anim: 'acuesta', t0: cadSueltaMSK() - 7 * .17 }); if (t < cadSueltaMSK()) cadMermaSK(t, R, 126, { zs: 121 }); cadTarroSK(t, { giro: CAD_GIRO_SK }); }); return; }
   if (n === 'cojin') { cadOriSK(t, [190, 120, 8.2, 40, 300, 0], {}, D => { cadTarroSK(t, { giro: CAD_GIRO_SK }); }); return; }
   if (n === 'notoca') { cadOriSK(t, [196, 120, 3.3, 88, 380, 10], {}, D => { cadTarroSK(t); cadSkiSK(t, D, 92, 126, { anim: 'reposo13' }); cadPliegoSK(t, D, { x: 304, z: 116, anim: t < H.notocaE + .1 ? 'reposo' : 'quieto' }); }); abajo('ski'); return; }
-  if (n === 'capa') { const q0 = Q.a - .08, ec = cadEchaSK() - .6; cadOriSK(t, [160, 120, 4.3, 82, 372, 0], {}, D => { cadTarroSK(t); cadSkiSK(t, D, 128, 126, t < ec ? { anim: 'quitaCapa', t0: q0 } : { anim: 'echaCapa', t0: ec }); }); return; }
-  if (n === 'ganga') { const t0 = H.capa + 2.6 - .9; cadOriSK(t, [70, 116, 3.1, 92, 380, 12], {}, D => { cadTarroSK(t); cadSkiSK(t, D, 116, 118, { anim: 'daGanga', t0, dir: -1 }); cadBruscaSK(t, D, { x: -6, z: 112, dir: 1 }); }); return; }
+  if (n === 'capa') { const q0 = Q.a - .08, ec = cadEchaSK() - .6; cadOriSK(t, [154, 120, 4.3, 82, 372, 0], {}, D => { cadTarroSK(t); cadSkiSK(t, D, 116, 126, t < ec ? { anim: 'quitaCapa', t0: q0 } : { anim: 'echaCapa', t0: ec }); }); return; }
+  if (n === 'ganga') { const t0 = H.capa + 2.6 - .9; cadOriSK(t, [70, 116, 3.1, 92, 380, 12], {}, D => { cadTarroSK(t); cadSkiSK(t, D, 104, 118, { anim: 'daGanga', t0, dir: -1 }); cadBruscaSK(t, D, { x: -18, z: 112, dir: 1 }); }); return; }
   if (n === 'aeso') { cadOriSK(t, [92, 116, 4.3, 82, 372, 0], {}, D => { cadTarroSK(t); cadSkiSK(t, D, 96, 128, { anim: 'reposo13' }); cadBruscaSK(t, D, { x: -52, z: 120 }); }); arriba('ski'); return; }
   if (n === 'cuide') { cadOriSK(t, [200, 116, 2.9, 92, 380, -14], {}, D => { cadTarroSK(t); cadSkiSK(t, D, 96, 128, { anim: 'reposo13' }); cadPliegoSK(t, D, { x: 304, z: 116, anim: 'reposo' }); cadBruscaSK(t, D, { x: -52, z: 120 }); }); return; }
   /* la última respiración grande: un solo plano, al borde del agua */
@@ -142,12 +142,7 @@ function cadPulsoSK(t, k) { const l = latidoSK(t) * k; if (l < .03) return; luzB
 /* mientras habla Grímr se le encienden las runas; al entenderlo, se quedan encendidas y quietas */
 function cadRunasSK(t) { const C = SKCAD; if (t > C.entiende && t < C.masabajo + .1) return 1; let v = 0; for (const d of DLG) if (d.who === 'grimr' && d.t > C.A && d.t < C.END) v = Math.max(v, Math.min(cadTrSK(t, d.t - .15, d.t + .1), 1 - cadTrSK(t, d.end, d.end + .4))); return v; }
 
-/* LA PIEDRA de los encuadres del embudo. La memoria de honEmbudoGSK guarda 27 y entre todos preparamos 33: los del embudo, que son los primeros, se perdían antes de llegar aquí y cada corte costaba 130–180 ms. Se guardan aparte, fuera de esa cuenta, y se devuelven al entrar en la escena */
-const CAD_PIEDRA_SK = new Map();
-function cadPiedraSK(plano, o) { const M = HON_SK.G; honPreparaSK(plano, SKCAD.ella, o); const k = [...M.keys()].pop(); if (k !== undefined) { CAD_PIEDRA_SK.set(k, M.get(k)); M.delete(k); } }
-function cadPonPiedraSK() { const M = HON_SK.G; for (const [k, G] of CAD_PIEDRA_SK) if (!M.has(k)) M.set(k, G); }
-
-function sceneCadenaSK(t) { cadPonPiedraSK(); const C = SKCAD, Q = cadPlanoSK(t), n = Q.n, e = Q.e, u = Q.u, ru = cadRunasSK(t), S = o => ({ ...(ru > .05 ? { runas: ru } : {}), ...o }), arriba = w => { POS[w] = H * .1; }, abajo = w => { POS[w] = H * .9; };
+function sceneCadenaSK(t) { const C = SKCAD, Q = cadPlanoSK(t), n = Q.n, e = Q.e, u = Q.u, ru = cadRunasSK(t), S = o => ({ ...(ru > .05 ? { runas: ru } : {}), ...o }), arriba = w => { POS[w] = H * .1; }, abajo = w => { POS[w] = H * .9; };
   const baja = (p, o = {}) => cadAguaSK(t, 'baja.' + p, o, S({ anim: 'bajaCadena' }));
   /* ---------- bajar ---------- */
   if (n === 'entra') { baja('entra'); return; }
@@ -224,4 +219,4 @@ function cadTiemposSK() { const H = SKHAS, C = SKCAD, P = n => cadPlanosSK('cad'
     burbuja: C.burbuja + .4,                /* sale */
     pasa: { piano: C.burbuja + 5.4, zapato: C.burbuja + 7.5, corona: C.burbuja + 8.2 },      /* junto a qué va pasando (es silencio: por si hace falta) */
     llega: C.quieta + 1.2, pop: popSK(), orilla: P('orilla') } }; }
-LOAD_SK.push(['Quitándose la capa…', () => { cadRastroTexSK(); cadCapaTexSK(0); cadCapaTexSK(1); for (const k in HON_ENC_SK.embudo) if (HON_ENC_SK.embudo[k].piedra) cadPiedraSK('embudo.' + k); for (const k in CAD_ENC_SK) cadPiedraSK('embudo.aro', CAD_ENC_SK[k]); for (let i = 0; i < 13; i++) { const L = []; ctx.save(); utiTarroSK((z, f) => L.push(f), SKHAS.cuna + .5, 'ski', 0, 0, 120, { giro: cadGiroSK(-122 * i / 12), a: 1e-6, sombra: false }); L.forEach(f => f()); ctx.restore(); } }]);
+LOAD_SK.push(['Quitándose la capa…', () => { cadRastroTexSK(); cadCapaTexSK(0); cadCapaTexSK(1); for (const k in CAD_ENC_SK) honPreparaSK('embudo.aro', SKCAD.ella, CAD_ENC_SK[k]); for (let i = 0; i < 13; i++) { const L = []; ctx.save(); utiTarroSK((z, f) => L.push(f), SKHAS.cuna + .5, 'ski', 0, 0, 120, { giro: cadGiroSK(-122 * i / 12), a: 1e-6, sombra: false }); L.forEach(f => f()); ctx.restore(); } }]);

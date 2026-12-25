@@ -151,7 +151,7 @@ function sceneSentadoSK(t) { const P = cnfPlanoBSK(t), [a, b] = P.A; camSet(b ? 
    LA CARGA Y LOS TIEMPOS
    ===================================================================== */
 /* un cuadro de los planos que estrenan algo (una postura, un inserto, una vista del tubo); los demás, en su primer cuadro, cuestan como cualquier otro */
-const CNF_ENSAYA_SK = ['general', 'coge', 'Dorso', 'abre', 'enventa', 'Sellos', 'nosvamos', 'tuberia', 'sentado', 'sesube'];
+const CNF_ENSAYA_SK = ['general', 'coge', 'Dorso', 'abre', 'enventa', 'Sellos', 'tuberia', 'sentado', 'sesube'];
 function cnfCargaSK(L, fin, f) { const pos = POS, cam = { ...CAM }; POS = {}; try { L.forEach((P, i) => { if (!CNF_ENSAYA_SK.includes(P[1])) return; const t = (P[0] + (i + 1 < L.length ? L[i + 1][0] : fin)) / 2; luzEmpiezaSK(t); f(t); luzCierraSK(t); }); } finally { POS = pos; Object.assign(CAM, cam); luzEmpiezaSK(0); } }
 LOAD_SK.push(['Pasando una tarjeta por debajo de la puerta…', () => cnfCargaSK(cnfPlanosASK(), SKCNF.END, sceneConfianzaSK)], ['Sentándose en un tarro…', () => { cnoCargaSK(() => { CNO_SK.guarda = true; for (const k of ['cnfCola', 'cola']) { camSet(cnoCamSK('tuberia.' + k)); cnoMiraTablaSK(CNO_SK.vista); } });   /* las dos vistas que 20_canos.js no trae hechas: sin su tabla, el tubo sale a media resolución y se rehace en cada cuadro */
   cnfCargaSK(cnfPlanosBSK(), SKSEN.END, sceneSentadoSK); }]);

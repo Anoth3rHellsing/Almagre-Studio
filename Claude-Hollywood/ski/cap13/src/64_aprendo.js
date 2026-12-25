@@ -97,10 +97,8 @@ const aprAlcobaSK = (t, enc, items, o = {}) => { camSet(typeof enc === 'string' 
   return frsAlcobaSK(put, t, { ...q, girados: aprGiradosSK(t), agua: 0, ...o, items: (P, tt, D) => { aprHacesSK(P, t); for (const id of ['bruto', 'neto', 'tara']) { const s = D.sitios[id]; if (s) luzPequeSK(s[0], s[2] + 16, s[1], t, id, { duerme: true }); } if (me) luzPequeSK(-560, 196, 922, t, 'merma', { duerme: true, k: 1.2 }); if (items) items(P, D); } }); };
 /* los nueve se giran entre planos: al volver del inserto queda el último, y es el que vemos */
 const aprGiradosSK = t => { const M = SKMEL; return t < M.giran ? 0 : t < M.nueve ? 2 : 8 + aprTrSK(t, M.nueve - .06, M.nueve + .55); };
-/* LA CAPA, encima del tarro grande: le cuelga por delante de la balda hasta 112 cm; al cogerla se escurre hacia la mano. u 0…1 */
-function aprCapaLzSK() { return APR_SK.lz.capa || (APR_SK.lz.capa = (() => { const w = 40, h = 62, C = k => SKI_PAL[k], c = decPixSK(w, h, (x, y) => { const X = x + .5 - w / 2, v = y / (h - 1), am = y < 5 ? 9 + y * 1.6 : 15.6 + 1.1 * Math.sin(y * .22 + 1) + (v > .45 ? (v - .45) * 5 : 0), fin = h - 3 - Math.abs(Math.round(3.2 * Math.sin(x * .55) + 2 * Math.sin(x * 1.3 + 1))) - (x > 27 && x < 32 ? 6 : 0); if (Math.abs(X) > am || y > fin) return null; if (Math.abs(X) > am - 1 || y > fin - 1 || y === 0) return C('K');
-    const pl = Math.sin(X * (.42 + .1 * v) + Math.sin(y * .06 + X * .05) * 1.4) * (.35 + .65 * v) + (y < 9 ? .75 : 0) + (X < -am * .6 ? .4 : 0) + (hsh(x, y) - .5) * .24; return C(pl > .82 ? 'j' : pl > .1 ? 'h' : pl > -.6 ? 'H' : 'J') || C('H'); }); return c; })()); }
-function aprCapaTarroSK(P, t, x) { const t0 = aprCapaT0SK(), u = aprTrSK(t, t0 + .26, t0 + .56); if (u >= .98) return; P(880, () => { const z = 880, s = PS(z), c = aprCapaLzSK(), k = 1 - .5 * u, alto = lerp(278, 128, u), xx = lerp(x, x + 34, u), p = PJ(xx, -alto, z), cel = Math.max(1, Math.round(2.6 * s * U)) / U, w = c.width * cel * k, h = c.height * cel * (1 - .45 * u); ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, p[0] - w / 2, p[1], w, h); ctx.restore(); }); }
+/* LA CAPA, encima del tarro grande: la misma que echó SKI en la orilla (cadCapaTexSK, de 58_cadena.js). al: el alto de la balda. Al cogerla se escurre hacia la mano. u 0…1 */
+function aprCapaTarroSK(P, t, x, al) { const t0 = aprCapaT0SK(), u = aprTrSK(t, t0 + .26, t0 + .56); if (u >= .98) return; P(880, () => { const z = 880, c = cadCapaTexSK(0), e = 2.6 * PS(z) * U, k = 1 - .5 * u, p = toPx(PJ(lerp(x, x + 34, u), -lerp(al + 120 + CAD_CAPA_SK.yt * 2.6, 140, u), z)), w = c.width * e * k, h = c.height * e * (1 - .45 * u); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, Math.round(p[0] - w * CAD_CAPA_SK.cx / CAD_CAPA_SK.w), Math.round(p[1]), w, h); ctx.restore(); }); }
 /* la gente de la orilla, para los planos abiertos */
 function aprPequeSK(P, t, id, x, z, o = {}) { const r = peqSK(P, t, id, x, z, { ...luzActorSK(x, z, t, { alto: 14 }), dir: -1, vista: 'tres4', anim: 'reposo', ...o }); luzPequeSK(x, 14, z, t, id); return r; }
 const APR_FILA_SK = { tara: [104, 92], neto: [144, 78], bruto: [192, 90] };
@@ -133,7 +131,7 @@ const aprOrillaSK = (t, enc, f, o = {}) => { lightsBegin(); T0(); const q = Arra
 function sceneAprendoSK(t) { const M = SKMEL, S = APR_SITIO_SK, Q = aprPlanoSK(t), n = Q.n, e = Q.e, u = Q.u; lightsBegin(); T0(); aprAprendoSK(t, M, S, n, e, u, Q); T0(); if (t > M.END - .35) fadeTo('#000', aprTrSK(t, M.END - .34, M.END - .03)); aprLadosSK(Q); }
 function aprAprendoSK(t, M, S, n, e, u, Q) { const alc = (enc, f, o) => aprAlcobaSK(t, enc, f, o), pone = (P, D, s, o) => aprSkiSK(P, t, s[0], s[1], D, { dir: -1, ...o });
   /* ---------- los nueve ---------- */
-  if (n === 'capa') { alc([-440, 860, 3, -146, 0, 60, -130], (P, D) => { const t0 = aprCapaT0SK(), an = 65 * Math.max(0, 1.2 - e), [x, z] = S.capa; aprCapaTarroSK(P, t, -560); aprSkiSK(P, t, x + an, z, D, { dir: -1, ...(an > 0 ? { anim: 'andar', recorrido: 65 * e } : t < t0 ? { anim: 'reposo13' } : t < t0 + 1.35 ? { anim: 'recogeCapa', t0 } : { anim: 'reposo13' }) }); }); return; }
+  if (n === 'capa') { alc([-440, 860, 3, -146, 0, 60, -130], (P, D) => { const t0 = aprCapaT0SK(), an = 65 * Math.max(0, 1.2 - e), [x, z] = S.capa; aprCapaTarroSK(P, t, -560, D.sitios.grande[2]); aprSkiSK(P, t, x + an, z, D, { dir: -1, ...(an > 0 ? { anim: 'andar', recorrido: 65 * e } : t < t0 ? { anim: 'reposo13' } : t < t0 + 1.35 ? { anim: 'recogeCapa', t0 } : { anim: 'reposo13' }) }); }); return; }
   if (n === 'mira') { const ag = M.lavueltaE - .1; alc([[-470, 870, 5.12, -100, 0, 150, -92], [-486, 870, 5.56, -86, 0, 150, -80], u], (P, D) => { pone(P, D, S.capa, t < ag ? { anim: 'reposo13' } : { anim: 'giraTarros', i: 0 }); }); return; }
   if (n === 'giran') { luzAmbSK('horneado'); utiGiranPintaSK(t); return; }
   if (n === 'nueve') { alc([-500, 880, 4.9, -76, 10, 160, -56], (P, D) => { aprReflejosSK(P, t); pone(P, D, S.ultimo, { anim: 'giraTarros', i: e < 1.1 ? Math.min(7, 4 + Math.floor(e / .17)) : 7, cara: .9 }); }); return; }
@@ -198,7 +196,7 @@ function aprAroAndaSK(P, t, D, z, o = {}) { const an = aprAndadoSK(t), quieto = 
 function sceneAroSK(t) { const O = SKARO, Q = aprPlanoSK(t), n = Q.n, e = Q.e, u = Q.u, X = aprXSK(t); lightsBegin(); T0(); aprAroSK(t, O, n, e, u, X, Q); T0(); if (t < O.A + .5) fadeTo('#000', 1 - aprTrSK(t, O.A + .05, O.A + .5)); aprLadosSK(Q); }
 function aprAroSK(t, O, n, e, u, X, Q) {
   if (n === 'nave') { luzAmbSK('horneado'); camSet(almCamSK([-240, 1500, .82, -300, 0, -420, -110])); almNaveSK(put, t, { lampara: .5, items: (P, tt, D) => { for (let i = 0; i < 9; i++) { const [hx, hy, hz] = D.nichos[i]; huecoSK(P, 60, i, hx, hz, { ...D.opcSK(hx, hz), y: hy, dir: 1, sombra: false }); } const x = -420 + aprAndadoSK(t), z = 760; aprSkiSK(P, t, x, z, D, { halo: false, cara: 0, dir: 1, anim: 'andar', recorrido: aprAndadoSK(t) }); } }); return; }
-  if (n === 'pies') { aprVaciasSK(t, [X + 10, 540, 8.4, -26, 170, 120, -18], (P, D) => aprAroAndaSK(P, t, D, 540)); return; }
+  if (n === 'pies') { aprVaciasSK(t, [X + 10, 540, 9.6, -13, 170, 120, -18], (P, D) => aprAroAndaSK(P, t, D, 540)); return; }
   if (n === 'teoido') { aprVaciasSK(t, [X + 34, 540, 4.6, -104, 20, 0, -104], (P, D) => aprAroAndaSK(P, t, D, 540)); return; }
   if (n === 'porti') { aprVaciasSK(t, [X + 60, 540, 3, -118, 40, -120, -96], (P, D) => aprAroAndaSK(P, t, D, 540)); return; }
   if (n === 'anotando') { aprVaciasSK(t, [X + 26, 540, 5.6, -116, 20, 60, -116], (P, D) => aprAroAndaSK(P, t, D, 540)); return; }
@@ -227,6 +225,6 @@ const aprNombreSK = t => aprPlanoSK(t).n;
 /* =====================================================================
    7 · LA CARGA: las posturas de SKI que más cuesta plegar en estas dos escenas, y las texturas propias
    ===================================================================== */
-const APR_CARGA_SK = [['Aprendiéndose nueve nombres…', () => { const M = SKMEL; aprCapaLzSK(); for (let i = 0; i < 4; i++) aprHazLzSK(i);
+const APR_CARGA_SK = [['Aprendiéndose nueve nombres…', () => { const M = SKMEL; cadCapaTexSK(0); for (let i = 0; i < 4; i++) aprHazLzSK(i);
   sk13HornoSK(M.nueve + 1, ['giraTarros']); sk13HornoSK(M.sopla + 1, ['agachado13', 'soplaNada', 'quietoVaho']); sk13HornoSK(SKARO.suspiro + 1, ['suspira', 'saludo']); }]];
 LOAD_SK.push(...APR_CARGA_SK);

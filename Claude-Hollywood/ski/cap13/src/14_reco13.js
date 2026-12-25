@@ -114,8 +114,8 @@ function rc13RenderSK(S, w, h, AX, AY, e) {
    3 · LO DE DELANTE: la chistera, el dedal, los ojos, la boca, el lazo y lo que lleva en la mano
    ===================================================================== */
 /* el latón del dedal: el de Neto (PEQ_COL_SK.laton, en 12_peques.js) */
-const RC13_LATON_SK = { K: [92, 52, 40], d: [150, 92, 48], h: [150, 92, 48], s: [204, 142, 64], S: [240, 192, 96], W: [255, 238, 172] };
-const RC13_DEDAL_SK = ['..KKK..', '.KWSsK.', '.KShsK.', '.KWSsK.', 'KWSShdK', 'KKKKKKK'];
+const RC13_LATON_SK = { K: [92, 52, 40], d: [150, 92, 48], h: [188, 126, 58], s: [204, 142, 64], S: [240, 192, 96], W: [255, 238, 172] };
+const RC13_DEDAL_SK = ['..KKK..', '.KWSsK.', '.KWhsK.', '.KWSsK.', 'KWWShsK', 'KKKKKKK'];
 const RC13_FRENTE_SK = {
   /* la chistera. a: ladeo · k: tamaño · pelo 0…1 (el pelo, sin peinar) · vuelta (copa abajo: a = π) · piso: por debajo de ahí no se ve (dentro del agujero) */
   chistera(Z, f) { const k = f.k || 1, B = Z.e >= 2, pel = f.pelo || 0; Z.caja(f.x, f.y, f.a, -16.5 * k, 16.5 * k, -1.6 * k, 24.5 * k, (u, v) => { u /= k; v /= k;
@@ -131,7 +131,7 @@ const RC13_FRENTE_SK = {
     if (f.cose) { } },
   /* el dedal de Neto: chiquito, de plata, con sus hoyitos */
   dedal(Z, f) { const k = f.k || 1; if (f.posa) { const X = Math.round(Z.AX + f.x * Z.e); for (let y = 1; y < Z.h; y++) if (Z.V[y * Z.w + X] >= Z.T) { f = { ...f, y: (Z.AY - y) / Z.e - f.posa }; break; } } if (Z.e < 2) { const N = RC13_DEDAL_SK, an = f.a || 0; if (Math.abs(an) > .75) { Z.pat(N, RC13_LATON_SK, f.x, f.y + 2.5, an, k); return; }
-      /* ladeado, se corre fila a fila: girado, a seis píxeles, se deshace */ const X = Math.round(Z.AX + f.x), Y = Math.round(Z.AY - f.y), G = k > 1.4 ? 2 : 1; for (let j = 0; j < 6 * G; j++) for (let i = 0; i < 7 * G; i++) { const c = RC13_LATON_SK[N[5 - Math.floor(j / G)][Math.floor(i / G)]]; if (c) Z.set(X - Math.round(3.5 * G - .5) + i - Math.round(Math.sin(an) * j), Y - j, c); } return; }
+      /* ladeado, se corre fila a fila: girado, a seis píxeles, se deshace */ const X = Math.round(Z.AX + f.x), Y = Math.round(Z.AY - f.y), G = k > 1.4 ? 2 : 1; for (let j = 0; j < 6 * G; j++) for (let i = 0; i < 7 * G; i++) { const c = RC13_LATON_SK[N[5 - Math.floor(j / G)][Math.floor(i / G)]]; if (c) Z.set(X - Math.round(3.5 * G - .5) + i - Math.round(Math.sin(an) * j * .6), Y - j, c); } return; }
     Z.caja(f.x, f.y, f.a || 0, -3.4 * k, 3.4 * k, -.2, 5.4 * k, (u, v) => { u /= k; v /= k; const hw = v < .95 ? 2.95 : 2.62 - .13 * v - (v > 4 ? (v - 4) * (v - 4) * .8 : 0), s = u / hw; if (Math.abs(s) > 1 || v > 5) return null; if (Math.abs(s) > 1 - .3 / hw || v > 4.82 || v < .14) return RC13_LATON_SK.K;
       const L = RC13_LATON_SK, base = s < -.62 ? L.S : s < -.24 ? L.W : s < .22 ? L.S : s < .68 ? L.s : L.d; if (v < .95) return v > .78 ? L.d : base; const a = Math.asin(rc13ClSK(s, -1, 1)) * 3.1, r = (v - 1.15) / .72, ho = Math.hypot((a + (Math.floor(r) & 1 ? .5 : 0)) - Math.round(a + (Math.floor(r) & 1 ? .5 : 0)), (r - Math.floor(r) - .5) * .9); return ho < .27 ? rc13MzSK(base, L.K, .66) : base; }); },
   /* el ojo. mx, my: adónde mira · lid 0…1: el párpado de arriba · lid2: el de abajo · ce: ladeo del párpado · de cerca: iris, pup (tamaños), refl(u, v) → lo que se refleja en la pupila · nuca: visto por detrás */
