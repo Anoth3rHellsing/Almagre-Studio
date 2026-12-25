@@ -1,6 +1,7 @@
 /* El tamaño de cada personaje, plano a plano. pxCell redondea a píxeles enteros: con una cámara que avanza despacio, el sprite da un salto de tamaño a mitad de plano. Esta prueba recorre la película
    sin pintar, busca los planos en los que pasa y propone un tamaño fijo para cada uno (la tabla de IG10_CELDA_SK en ../src/97_integracion.js). Solo se fija si el plano cambia menos de un 26 % en total.
    SK_TAG=int node pruebas/celdas.js            → los saltos que quedan (con la tabla puesta)
+   T0= T1= para un tramo suelto
    SK_TAG=int node pruebas/celdas.js tabla      → la tabla, para pegarla (se mide con la tabla quitada) */
 const F = async ([a, z, d, modo]) => { const f0 = flush, p0 = repPintaSK, R = {}, tabla = typeof IG10_CELDA_SK !== 'undefined' ? IG10_CELDA_SK : null, on0 = tabla && tabla.on; let L = null;
   flush = () => { DLIST = []; }; repPintaSK = function (put_, id, f, x, z, o, c) { const k = o.k ?? 1; if (z - CAM.z > 15 && !(o.a <= .02)) (L[id] ||= []).push([ELENCO[id].cell * k * PS(z) * U, pxCell(id, z, typeof ig10EscalaSK === 'function' ? ig10EscalaSK(id, z, k) : k)]); return p0(put_, id, f, x, z, o, c); };
@@ -13,5 +14,5 @@ const F = async ([a, z, d, modo]) => { const f0 = flush, p0 = repPintaSK, R = {}
   S.sort((p, q) => p[1] - q[1]); return { tabla: S.filter(q => q[4] / q[3] < 1.26).map(q => `${q[0]} ${q[1]} ${q[2]} ${q[5]}`).join('|'), quedan: S.filter(q => q[6].length).map(q => `${q[0]} ${q[1]}–${q[2]} ${q[3].toFixed(2)}–${q[4].toFixed(2)} en ${q[6].slice(0, 6).join(' ')}`) }; };
 if (typeof module !== 'undefined') module.exports = F;
 if (require.main === module) (async () => { const { chromium } = require('playwright'), path = require('path'); let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); } const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
-  await p.goto('file://' + path.join(__dirname, '..', 'dist', `ski-cap12${process.env.SK_TAG ? '-' + process.env.SK_TAG : ''}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 400000, polling: 500 }); await p.evaluate(() => { READY = false; });
-  const r = await p.evaluate(`(${F})(${JSON.stringify([0, 710.7, .1, process.argv[2] || ''])})`); console.log(process.argv[2] === 'tabla' ? r.tabla : r.quedan.join('\n')); console.log(r.quedan.length, 'planos con saltos'); await b.close(); })();
+  await p.goto('file://' + path.join(__dirname, '..', 'dist', `ski-${path.basename(path.resolve(__dirname, '..'))}${process.env.SK_TAG ? '-' + process.env.SK_TAG : ''}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 400000, polling: 500 }); await p.evaluate(() => { READY = false; });
+  const r = await p.evaluate(`(${F})(${JSON.stringify([+(process.env.T0 || 0), +(process.env.T1 || await p.evaluate(() => FILM.DUR)), .1, process.argv[2] || ''])})`); console.log(process.argv[2] === 'tabla' ? r.tabla : r.quedan.join('\n')); console.log(r.quedan.length, 'planos con saltos'); await b.close(); })();
