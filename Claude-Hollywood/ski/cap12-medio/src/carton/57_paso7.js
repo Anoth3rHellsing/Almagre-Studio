@@ -158,10 +158,8 @@ actua(PA7.pueblo, PA7.crac, (t, D) => { pa7Pueblo(t, D); pa7Doblez(t, D); pa7Pie
 actua(PA7.crac, PA7.END + .1, (t, D) => { pa7Pueblo(t, D); pa7Doblez(t, D); pa7Hoja(t, D); pa7Circulo(t, D); if (t > PA7.caen + .9) blaHuella(D, { en: PA7_HUE, giro: 14, esc: 1.6 }); });
 
 /* ---------- 7 · LAS TOMAS ---------- */
-const pa7Va = (a, b, f = u => u) => (t, u) => { const k = f(clamp(u)); return { ojo: a.ojo.map((v, i) => lerp(v, b.ojo[i], k)), mira: a.mira.map((v, i) => lerp(v, b.mira[i], k)), fov: lerp(a.fov, b.fov, k), apertura: a.apertura, foco: a.foco, cerca: a.cerca }; };
+const pa7Va = (a, b, f = u => u) => (t, u) => { const k = f(clamp(u)); return { ojo: a.ojo.map((v, i) => lerp(v, b.ojo[i], k)), mira: a.mira.map((v, i) => lerp(v, b.mira[i], k)), fov: lerp(a.fov, b.fov, k), apertura: a.apertura, foco: a.foco }; };
 const pa7C = (ojo, mira, fov, apertura) => ({ ojo, mira, fov, ...(apertura ? { apertura } : {}) });
-/* desde lejos y con el suelo comido: sin lo cercano, para que las capas del agujero no se peleen */
-const pa7L = (...a) => ({ ...pa7C(...a), cerca: 170 });
 const PA7_PATO = pa7C([8, 106, -262], [8, 105, 170], 36, .35), PA7_DOS = pa7C([46, 152, -200], [46, 144, 172], 36, .25);
 PA7_PATO.foco = PA7_DOS.foco = 370;
 const pa7Toma = (t0, cam, nombre, o = {}) => toma(t0, 'libro', cam, { nombre: 'pa7 · ' + nombre, ...o });
@@ -202,10 +200,10 @@ pa7Toma(PA7.espera, pa7Va(pa7C([20, 124, -360], [14, 88, 180], 34), pa7C([20, 11
 pa7Toma(PA7.precio - .1, PA7_DOS, '¿y el precio?');
 pa7Toma(PA7.grimrQ - .1, pa7Va(pa7C([-62, 154, -160], [-58, 150, 172], 35), pa7C([-60, 154, -142], [-57, 151, 172], 35)), 'míralo otra vez');
 pa7Toma(PA7.miradodos - .05, PA7_DOS, 'ya lo he mirado dos');
-pa7Toma(PA7.nosequehacer - .1, pa7L([-44, 430, -400], [-44, 0, 114], 35.6), 'no sé qué hacer con eso');
+pa7Toma(PA7.nosequehacer - .1, pa7C([-44, 430, -400], [-44, 0, 114], 35.6), 'no sé qué hacer con eso');
 pa7Toma(PA7.darlas - .3, pa7Va(pa7C([190, 66, -144], [190, 45, 120], 33, .85), pa7C([188, 66, -126], [188, 47, 120], 33, .85)), 'gracias');
-pa7Toma(PA7.crac, pa7L([-50, 420, -270], [-46, 14, 150], 39), 'crac');
-pa7Toma(PA7.hassido - .3, pa7L([16, 310, -400], [16, 0, 112], 40), '¿has sido tú? · caen');
+pa7Toma(PA7.crac, pa7C([-50, 420, -270], [-46, 14, 150], 39), 'crac');
+pa7Toma(PA7.hassido - .3, pa7C([16, 310, -400], [16, 0, 112], 40), '¿has sido tú? · caen');
 insToma(PA7.huella, 'pulgar', { hasta: PA7.huella + 1.45, confeti: t => lin01(t, PA7.huella + .35, PA7.huella + 1.3), ala: t => lin01(t, PA7.huella + 1.0, PA7.huella + 1.45) });
-pa7Toma(PA7.huella + 1.45, pa7Va(pa7L([98, 214, -196], [98, 84, 104], 37), pa7L([98, 206, -178], [98, 80, 104], 36), u => en01(u, 0, .6)), 'ya no está en blanco', { encima: t => { const a = en01(t, PA7.END - .42, PA7.END - .04); if (a <= .003) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.fillStyle = 'rgb(240,232,212)'; ctx.fillRect(0, 0, W, H); ctx.restore(); } });
+pa7Toma(PA7.huella + 1.45, pa7Va(pa7C([98, 214, -196], [98, 84, 104], 37), pa7C([98, 206, -178], [98, 80, 104], 36), u => en01(u, 0, .6)), 'ya no está en blanco', { encima: t => { const a = en01(t, PA7.END - .42, PA7.END - .04); if (a <= .003) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.fillStyle = 'rgb(240,232,212)'; ctx.fillRect(0, 0, W, H); ctx.restore(); } });
 const PA7_ESTRENO = [PA7.A, PA7.pato - .12, PA7_T.dePie, PA7.paratanto - .95, PA7.pueblo + 2, PA7.fsss + .1, PA7.darlas, PA7.gracias + 2.2, PA7.crac + .3, PA7_T.cae + .5, PA7.huella + .8, PA7.dejala];
