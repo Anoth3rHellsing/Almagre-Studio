@@ -134,6 +134,12 @@ function bcoVuelta(t, D) {
 }
 
 /* =====================================================================  LOS ACTOS  ===================================================================== */
+/* el vacío, con algo dentro: la pelusa lo cruza rodando como una planta del desierto, se para en medio, mira a un lado, mira al otro… y SKI le pasa por detrás y se la lleva de un soplo */
+const BCO_PEL = { a: BCO_T.nada + .3, para: BCO_T.nada + 2.1, huye: BCO_T.corre + 1.5, x0: 470, x1: 46, z: 322, vuelta: 2 * PI * 15 };
+const bcoPelusaX = t => { const P = BCO_PEL; if (t < P.huye) return lerp(P.x0, P.x1, 1 - Math.pow(1 - lin01(t, P.a, P.para), 1.7)); const s = t - P.huye; return P.x1 + 150 * s + 260 * s * s; };
+const BCO_RUEDA_P = (() => { const L = []; let n = null; for (let t = BCO_PEL.a; t < BCO_PEL.para; t += .01) { const k = Math.floor((bcoPelusaX(t) - BCO_PEL.x1) / BCO_PEL.vuelta * 2); if (n !== null && k !== n && bcoPelusaX(t) < 400) L.push(+t.toFixed(2)); n = k; } return L; })(); TMK.bco.rueda = BCO_RUEDA_P; TMK.bco.sopla = BCO_PEL.huye;
+actua(BCO_PEL.a, BCO_T.c26 - BCO_K, (t, D) => { const P = BCO_PEL, x = bcoPelusaX(t), d = (x - P.x1) / P.vuelta, va = t < P.para, fin = t >= P.huye, s = t - P.para, as = t > BCO_T.corre + .42;
+  D.viaPelusa({ en: [x, P.z], y: va || fin ? Math.abs(Math.sin(d * 2 * PI)) * 7 : 0, rueda: va ? -360 * d % 360 : fin ? -360 * d : 0, sq: va || fin ? -.1 : s < .5 ? .8 * Math.exp(-7 * s) * Math.cos(s * 22) : as ? -.35 : undefined, ojos: as ? 's' : s > 0 && s < .16 ? 'c' : undefined, mira: va ? -1 : as ? -1 : s < .45 ? 0 : s < 1 ? 1 : -1, sopla: va ? 1 : fin ? -1 : undefined }); });
 actua(BCO_T.A, BCO_T.dobla, (t, D) => { const B = BCO_T; if (t < B.corre - .02) return; const r = t < B.c26 - BCO_K ? ruta(t, BCO_CARRERA, { corre: true }) : ruta(t, BCO_VIENE, { corre: true, giro: 0 }); viaSki(t, D, 'corre', { ...r, anda: true, ...(t >= B.c26 - BCO_K ? { vista: 'frente', giro: 0, vuelta: undefined } : {}) }); });
 actua(BCO_T.dobla, BCO_T.cucurucho, (t, D) => { const B = BCO_T, cerca = t >= B.brazo && t < B.silencio + 1.9; bcoSki(t, D, { cerca }); if (t < B.silencio + 1.9) bcoGrupo(t, D); });
 actua(BCO_T.c26 + .4, BCO_T.dobla, (t, D) => bcoGrupo(t, D));
