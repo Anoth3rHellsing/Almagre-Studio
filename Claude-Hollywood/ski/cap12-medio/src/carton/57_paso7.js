@@ -35,7 +35,7 @@ function pa7Papel(t, D) {
 }
 /* SKI, de rodillas: manos a la hoja cuando toca */
 function pa7Rodillas(t, D) {
-  /* en los planos cercanos de ella, él se aparta: que no haya otra cara al lado */ const M_ = PA7, o = { en: t > M_.paratanto - .95 ? [-158, 150] : t > M_.abreala + .3 ? [-136, 150] : entre(t, M_.pato + 1.62, M_.patono - .12) ? [-98, 152] : PA7_SKI, giro: -90 }; let p = 'rodillas';
+  /* en los planos cercanos de ella, él se aparta: que no haya otra cara al lado */ const M_ = PA7, o = { en: t > M_.paratanto - .95 ? [-158, 150] : t > M_.abreala + .3 ? [-136, 150] : PA7_SKI, giro: -90 }; let p = 'rodillas';
   if (t < M_.pasos + .1) p = 'rodillasMira'; else if (t < M_.busca) p = 'dobla'; else if (t < M_.brusca + .35) p = 'rodillas';
   else if (t < M_.dobla) { p = 'rodillasMira'; Object.assign(o, pa7Mira(t, o.en[0], [[M_.brusca, 100], [M_.brusca + .55, -300], [M_.invento - .3, 100]])); }
   else if (t < M_.pato - .12) p = 'dobla'; else if (t < M_.patono - .1) p = 'rodillas'; else if (t < M_.gira) p = 'rodillasMira';
@@ -43,6 +43,7 @@ function pa7Rodillas(t, D) {
   else if (t < M_.deshace - .05) { p = 'rodillasMira'; const u = sm(lin01(t, M_.gira + .45, M_.gira + 2.2)); o.giro = 90; o.vuelta = { de: -90, a: 90, u }; if (t > M_.deshace - .4) { o.giro = -90; o.vuelta = { de: 90, a: -90, u: lin01(t, M_.deshace - .4, M_.deshace - .1) }; } o.runas = viaRunas(t, M_.losido - .15, M_.losido + 3.2) || viaRunas(t, M_.cuac, M_.cuac + .6); }
   else if (t < M_.yema + .35) p = t < M_.deshace + 2 ? 'dobla' : 'rodillas'; else if (t < M_.vuela) { p = 'yema'; o.t0 = M_.yema + .35; if (t > M_.aqui) o.t0 = 0; } else if (t < PA7_T.aletea - .1) p = 'dobla'; else p = 'rodillasMira';
   if (entre(t, M_.cuac - .1, M_.gira)) o.runas = viaRunas(t, M_.cuac - .05, M_.cuac + 1.1);
+  /* el primer plano del pato es del pato: SKI, fuera de cuadro */ if (entre(t, M_.pato + 1.62, M_.patono - .12)) return;
   return viaSki(t, D, p, o);
 }
 /* ---------- 2 · EL CORRO: todos miran por encima del hombro ---------- */
@@ -94,13 +95,13 @@ const PA7_FIESTA = [['panadero', -104, 440], ['vecina', -196, 372], ['alcalde', 
 function pa7Pueblo(t, D) {
   const M_ = PA7, ap = entre(t, M_.aplauden + .05, M_.espera + .2), s = t - M_.pueblo; blaFiesta(t, D, pa7U(t), { hamacaEn: [352, 480], fuente: false, barcoEn: [-75, 236, 684] }); { const e = muelle((s - 1.3) / .8); if (e > .02) pueFuente(t, D, { en: [-20, 548], u: e }); }
   PA7_FIESTA.forEach(([id, x, z], i) => { const d = hsh(i, 33) * .5, a = s < 2.6; const K = [[M_.pueblo, i % 2 ? 300 : -300], [M_.pueblo + 1.5, i % 2 ? -300 : 300], [M_.escribe, 40], [M_.crac + .2, -60]]; let p = a ? 'aplaude' : pa7Post(t, [[M_.pueblo, 'mira'], [M_.aplauden + .1, 'aplaude'], [M_.espera + .3, 'reposo'], [M_.crac + .3, 'susto'], [PA7_T.hundido, 'mira']], d); D.vecino(id, { en: [x, z], ...pa7Mira(t, x, K, d), postura: p, y: a ? Math.abs(Math.sin((t + d) * 6)) * 7 : 0, alabeo: Math.sin(t * 1.3 + i * 2) * .8 }); });
-  PA7_CONF2.forEach(([x, z], k) => { if (k === 6 && t < PA7.huella) return; const f = k === 6, d = hsh(k, 5) * .4, sa = s < 3.4 || ap; if (f) return pa7Corre(t, D); D.vecConfeti({ fase: k, col: [0, 1, 3, 4, 5, 0][k], en: [x, z], ...pa7Mira(t, x, [[M_.pueblo, 0], [M_.crac + .2, -60]], d), postura: sa ? (k % 2 ? 'salta' : 'aplaude') : t > M_.crac ? 'senala' : 'reposo', ...(sa && k % 2 ? { i: Math.floor(t * 5 + k) % 2 } : {}), y: sa && k % 2 ? Math.abs(Math.sin(t * 7 + k)) * 18 : 0 }); });
-  if (t < M_.crac) D.vecPergamino({ en: [-306, 224], abre: t < M_.espera ? 1 : .18, fsss: t < M_.espera ? M_.fsss : undefined, con: ['viejo', 'cartero'] }); casCaballero(D, t, { en: [-330, 520], mira: 1, pose: 'mira', ...(ap ? { aplaude: true, parp: 'contento' } : {}) });
+  PA7_CONF2.forEach(([x, z], k) => { if (k === 6 && t < PA7.huella || pa7Cara(t) === 2 && (k === 3 || k === 4)) return; const f = k === 6, d = hsh(k, 5) * .4, sa = s < 3.4 || ap; if (f) return pa7Corre(t, D); D.vecConfeti({ fase: k, col: [0, 1, 3, 4, 5, 0][k], en: [x, z], ...pa7Mira(t, x, [[M_.pueblo, 0], [M_.crac + .2, -60]], d), postura: sa ? (k % 2 ? 'salta' : 'aplaude') : t > M_.crac ? 'senala' : 'reposo', ...(sa && k % 2 ? { i: Math.floor(t * 5 + k) % 2 } : {}), y: sa && k % 2 ? Math.abs(Math.sin(t * 7 + k)) * 18 : 0 }); });
+  if (t < M_.nosequehacer - .1) D.vecPergamino({ en: [-306, 224], abre: t < M_.espera ? 1 : .18, fsss: t < M_.espera ? M_.fsss : undefined, con: ['viejo', 'cartero'] }); casCaballero(D, t, { en: [-330, 520], mira: 1, pose: 'mira', ...(ap ? { aplaude: true, parp: 'contento' } : {}) });
 }
 /* la tía Factura: aconseja, pone el sello y luego pasa por detrás de SKI (que se cree que trae la cuenta) */
-function pa7Tia(t, D) { const M_ = PA7, r = ruta(t, [[M_.igualito2, -44, 196], [M_.igualito2 + 1.6, 74, 232], [M_.espera + .35, 74, 232], [M_.espera + 2.9, -214, 248]]); D.vecTia({ ...r, ...(r.anda ? {} : { giro: t < M_.igualito2 + 1 ? -90 : 90 }), postura: r.anda ? undefined : t < M_.escribe - .1 ? 'emociona' : t < M_.sobreque ? 'habla' : t < M_.sello ? 'inclina' : entre(t, M_.sello + .35, M_.sello + .8) ? 'coge' : t < M_.fsss ? 'emociona' : t < M_.aplauden ? 'mira' : t < M_.espera + .4 ? 'aplaude' : 'mira' }); }
+function pa7Tia(t, D) { const M_ = PA7, r = ruta(t, [[M_.igualito2, -44, 196], [M_.igualito2 + 1.6, -52, 256], [M_.aplauden + .84, -52, 256], [M_.aplauden + .85, 74, 232], [M_.espera + .35, 74, 232], [M_.espera + 2.9, -214, 248]]); D.vecTia({ ...r, ...(r.anda ? {} : { giro: t < M_.igualito2 + 1 ? -90 : 90 }), postura: r.anda ? undefined : t < M_.escribe - .1 ? 'emociona' : t < M_.sobreque ? 'habla' : t < M_.sello ? 'inclina' : entre(t, M_.sello + .35, M_.sello + .8) ? 'coge' : t < M_.fsss ? 'emociona' : t < M_.aplauden ? 'mira' : t < M_.espera + .4 ? 'aplaude' : 'mira' }); }
 /* Pliego */
-const pa7PliegoEn = t => [claves(t, [[PA7.igualito2, 26], [PA7.hojablanca - .1, 40]]), 152];
+const pa7PliegoEn = t => t > PA7.nosequehacer - .1 ? [32, 146] : [claves(t, [[PA7.igualito2, 26], [PA7.hojablanca - .1, 40]]), 152];
 function pa7Pliego(t, D) {
   const M_ = PA7, h = M_.hojablanca, le = claves(t, [[h - .05, 0], [h + .8, 1], [h + 1.12, 1], [h + 1.2, 0]]), pal = entre(t, M_.palabra - .25, M_.aplauden + .1);
   const oj = t < M_.escribe ? 'feliz' : t < M_.sobreque ? 'izq' : t < M_.sello + .4 ? 'neutro' : t < M_.sello + .75 ? 'cierra' : t < M_.igualito2 ? 'neutro' : t < h ? 'izq' : t < h + 1.3 ? 'der' : t < M_.palabra + 1.55 ? 'pedante' : t < M_.aplauden + .1 ? 'susto' : t < M_.aplauden + .5 ? 'cierra' : t < M_.aplauden + .95 ? 'arriba' : t < M_.espera + 1 ? 'feliz' : t < M_.crac ? (t > M_.miradodos && t < M_.miradodos + 2 ? 'arriba' : 'der') : t < M_.caen ? 'abajo' : 'susto';
@@ -120,19 +121,26 @@ function pa7Doblez(t, D) {
 const PA7_PIE = [-54, 172];
 function pa7Pie(t, D) {
   const M_ = PA7, o = { en: PA7_PIE, giro: -90 }; let p = 'quieto';
-  if (pa7Cara(t) === 2) { /* de espaldas, en la esquina: se sabe que está, y la cara que se ve es la de ella */ return viaSki(t, D, 'quieto', { en: [PA7_DOB[0] - 82, 6], vista: 'espalda', giro: 180, alabeo: claves(t, [[M_.abreboca, 0], [M_.abreboca + .5, -1.6], [M_.gracias, -1.6], [M_.gracias + .5, 1.4]]) }); }
+  if (pa7Cara(t) === 2) { /* de espaldas, en la esquina: se sabe que está, y la cara que se ve es la de ella */ return viaSki(t, D, 'quieto', { en: [PA7_DOB[0] - 56, -26, 6], /* un poco hundido: así el rabo de la capa no asoma suelto por abajo */ vista: 'espalda', giro: 180, alabeo: claves(t, [[M_.abreboca, 0], [M_.abreboca + .5, -1.6], [M_.gracias, -1.6], [M_.gracias + .5, 1.4]]) }); }
   if (t < M_.espera) { const q = ruta(t, [[M_.aplauden + .5, ...PA7_PIE0], [M_.aplauden + 2.15, ...PA7_PIE]]); if (q.anda) return viaSki(t, D, 'anda', q); o.en = t < M_.aplauden + 1 ? PA7_PIE0 : PA7_PIE; /* en la despedida de Pliego, fuera de cuadro del todo: ni una tira en el borde */ if (entre(t, M_.escribe - .2, M_.igualito2 - .12)) o.en = [-250, -20]; else if (entre(t, M_.igualito2 - .12, M_.hojablanca - .1)) o.en = [-70, 12]; }
   if (t < M_.pueblo + 1.2 || entre(t, M_.escribe - .2, M_.aplauden + .6)) o.vista = 'espalda', o.giro = 180; else if (t < M_.escribe) { p = 'senala'; o.t0 = M_.pueblo + 1.2; } else if (t < M_.aplauden) p = 'quieto'; else if (t < M_.espera) { p = 'quieto'; }
   else if (t < M_.precio - .2) { p = 'espera'; Object.assign(o, pa7Mira(t, o.en[0], [[M_.espera, 400], [M_.espera + .5, -400], [M_.espera + 1.0, 400], [M_.espera + 1.75, -400], [M_.espera + 2.55, 400]])); } else if (t < M_.grimrQ - .1) p = 'quieto';
-  else if (t < M_.miradodos + 2.6) { p = t < M_.otravez ? 'mira' : 'quieto'; if (t < M_.ninguno) p = 'miraArriba'; o.runas = viaRunas(t, M_.ninguno - .1, M_.ninguno + 1.1) || viaRunas(t, M_.miradodos - .1, M_.miradodos + 2.3); } else if (t < M_.darlas) p = 'nosabe';
+  else if (t < M_.miradodos + 2.6) { p = t < M_.otravez ? 'mira' : 'quieto'; if (t < M_.ninguno) p = 'miraArriba'; o.runas = viaRunas(t, M_.ninguno - .1, M_.ninguno + 1.1) || viaRunas(t, M_.miradodos - .1, M_.miradodos + 2.3); } else if (t < M_.darlas) { p = 'nosabe'; if (t > M_.nosequehacer - .1) o.en = [-72, 172]; }
   return viaSki(t, D, p, o);
 }
 /* ---------- 5 · EL CÍRCULO. Brusca acaba de darle la vuelta: llega con el último bocado ---------- */
 /* con el hocico en la raya, comiendo suelo a la carrera */
-function pa7Come(t, D, u) { const [x, z, r] = PA7_CIR, a = -PI / 2 + u * TAU, fin = t >= PA7_T.corte; D.viaBrusca({ en: [x + Math.cos(a) * r - 62, z + Math.sin(a) * r + 4], giro: -90, pos: fin ? 'mastica' : 'come', i: fin ? undefined : Math.floor(t * 12) % 3, y: fin ? 0 : Math.abs(Math.sin(t * 15)) * 3 }); }
+function pa7Come(t, D, u) { const [x, z, r] = PA7_CIR, a = -PI / 2 + u * TAU, fin = t >= PA7_T.corte; if (t < PA7.crac) { /* despacio: hocico a la raya, bocado, hocico a la raya */ const c = (t - PA7.nosequehacer + .1) / .8 % 1; D.viaBrusca({ en: [x + Math.cos(a) * r - 62, z + Math.sin(a) * r + 4], giro: -90, pos: c < .62 ? 'huele' : 'come', i: c < .62 ? undefined : 1 }); return; } D.viaBrusca({ en: [x + Math.cos(a) * r - 62, z + Math.sin(a) * r + 4], giro: -90, pos: fin ? 'mastica' : 'come', i: fin ? undefined : Math.floor(t * 12) % 3, y: fin ? 0 : Math.abs(Math.sin(t * 15)) * 3 }); }
+/* la raya, con cuerpo: un surco oscuro a mordiscos y su labio de papel, para que se lea desde arriba */
+const PA7_RAYA_N = 96, pa7RayaMalla = unaVez(() => pueMalla(liso([255, 255, 255], { rug: 1, doble: true, sombra: false }), PA7_RAYA_N * 2));
+function pa7Raya(D, u) {
+  const [x, z, r] = PA7_CIR, N = PA7_RAYA_N, n = Math.round(N * clamp(u)), L = [], q = (a, d, y) => [x + Math.cos(a) * d, y, z + Math.sin(a) * d], uv = [[0, 0], [1, 0], [1, 1], [0, 1]], di = i => r - 3.4 - Math.abs(Math.sin(i * 1.9)) * 2.4;
+  for (let i = 0; i < n; i++) { const a = -PI / 2 + i / N * TAU, b = -PI / 2 + (i + 1) / N * TAU; L.push([[q(a, di(i), 1.9), q(b, di(i + 1), 1.9), q(b, r + 2.4, 1.9), q(a, r + 2.4, 1.9)], [0, 1, 0], uv, [92, 58, 62]], [[q(a, r + 2.4, 1.8), q(b, r + 2.4, 1.8), q(b, r + 5, 1.8), q(a, r + 5, 1.8)], [0, 1, 0], uv, [214, 192, 164]]); }
+  if (n) D.pon(pa7RayaMalla().pon(L), {});
+}
 function pa7Circulo(t, D) {
   const M_ = PA7, [x, z, r] = PA7_CIR, u = t < PA7_T.corte ? lerp(.77, 1, lin01(t, M_.crac, PA7_T.corte)) : t < PA7_T.cae ? 1 : 1 + lin01(t, PA7_T.cae, PA7_T.hundido), C = blaCirculo(D, x, z, r, u);
-  if (u >= 2) return; const hunde = u > 1.001, BR = [-120, 188], PL = [16, 140];
+  if (u <= 1.001) pa7Raya(D, u); if (u >= 2) return; const hunde = u > 1.001, BR = [-120, 188], PL = [16, 140];
   /* Brusca corre por la raya hasta el final; luego se mete dentro, tan digna */
   const bx = en01(t, PA7_T.corte + .25, PA7_T.corte + 1.1);
   if (t < PA7_T.corte + .12) pa7Come(t, D, u);
@@ -144,16 +152,16 @@ function pa7Circulo(t, D) {
 /* ---------- 6 · LA HUELLA ---------- */
 function pa7Corre(t, D) { const M_ = PA7, r = ruta(t, [[M_.huella + .2, -250, 6], [M_.huella + 1.5, PA7_CONF[0], PA7_CONF[1]]], { corre: true }); if (t < M_.huella + 1.5) return D.vecConfeti({ id: 'cucu', fase: 2, col: 2, ...r, postura: 'vacio' }); const s = t - M_.huella - 1.5; D.vecConfeti({ id: 'cucu', fase: 2, col: 2, en: PA7_CONF, giro: -90, postura: t < M_.dejala + 3.0 ? 'vacio' : 'sentado', alabeo: t < M_.dejala ? 14 * Math.exp(-s * 4) * Math.cos(s * 16) : claves(t, [[M_.dejala + .3, 0], [M_.dejala + .8, -10], [M_.dejala + 2, -10], [M_.dejala + 2.6, 4], [M_.queda, 0]]) }); }
 
-actua(PA7.pueblo, PA7.crac, (t, D) => { pa7Pueblo(t, D); pa7Doblez(t, D); pa7Pie(t, D); if (pa7Cara(t) === 2) { return; } pa7Tia(t, D); pa7Pliego(t, D); pa7Hoja(t, D); 
-  /* mientras SKI no sabe qué hacer, Brusca ha empezado a comer suelo por delante de él: el crac ya se está viendo venir */
-  if (t < PA7.nosequehacer - .2) D.viaBrusca({ en: [318, 116], giro: 90, pos: t < PA7.escribe ? 'mira' : t < PA7.aplauden ? 'huele' : 'mastica' }); else { const u = lerp(.05, .18, lin01(t, PA7.nosequehacer - .1, PA7.darlas - .3)); blaCirculo(D, ...PA7_CIR, u); pa7Come(t, D, u); } });
+actua(PA7.pueblo, PA7.crac, (t, D) => { pa7Pueblo(t, D); pa7Doblez(t, D); pa7Pie(t, D); if (pa7Cara(t) === 2) { return; } if (t < PA7.nosequehacer - .1) pa7Tia(t, D); pa7Pliego(t, D); pa7Hoja(t, D); 
+  /* mientras SKI no sabe qué hacer, Brusca ya lleva comidas tres cuartas partes de la raya, por la izquierda y sin cruzarse con nadie: el crac se está viendo venir */
+  if (t < PA7.nosequehacer - .2) D.viaBrusca({ en: [318, 116], giro: 90, pos: t < PA7.escribe ? 'mira' : t < PA7.aplauden ? 'huele' : 'mastica' }); else { const u = lerp(.70, .765, lin01(t, PA7.nosequehacer - .1, PA7.darlas - .3)); pa7Raya(D, u); pa7Come(t, D, u); } });
 actua(PA7.crac, PA7.END + .1, (t, D) => { pa7Pueblo(t, D); pa7Doblez(t, D); pa7Hoja(t, D); pa7Circulo(t, D); if (t > PA7.caen + .9) blaHuella(D, { en: PA7_HUE, giro: 14, esc: 1.6 }); });
 
 /* ---------- 7 · LAS TOMAS ---------- */
 const pa7Va = (a, b, f = u => u) => (t, u) => { const k = f(clamp(u)); return { ojo: a.ojo.map((v, i) => lerp(v, b.ojo[i], k)), mira: a.mira.map((v, i) => lerp(v, b.mira[i], k)), fov: lerp(a.fov, b.fov, k), apertura: a.apertura, foco: a.foco, cerca: a.cerca }; };
 const pa7C = (ojo, mira, fov, apertura) => ({ ojo, mira, fov, ...(apertura ? { apertura } : {}) });
 /* desde lejos y con el suelo comido: sin lo cercano, para que las capas del agujero no se peleen */
-const pa7L = (...a) => ({ ...pa7C(...a), cerca: 70 });
+const pa7L = (...a) => ({ ...pa7C(...a), cerca: 170 });
 const PA7_PATO = pa7C([8, 106, -262], [8, 105, 170], 36, .35), PA7_DOS = pa7C([46, 152, -200], [46, 144, 172], 36, .25);
 PA7_PATO.foco = PA7_DOS.foco = 370;
 const pa7Toma = (t0, cam, nombre, o = {}) => toma(t0, 'libro', cam, { nombre: 'pa7 · ' + nombre, ...o });
@@ -167,7 +175,8 @@ pa7Toma(PA7.brusca, pa7Va(pa7C([-176, 104, -196], [-172, 76, 170], 34), pa7C([-1
 pa7Toma(PA7.invento - .1, pa7Va(pa7C([-24, 114, -222], [-26, 111, 150], 34), pa7C([-24, 114, -204], [-26, 111, 150], 34)), 'me lo invento');
 pa7Toma(PA7.dobla, pa7Va(pa7C([8, 188, -120], [-4, 34, 114], 32), pa7C([8, 172, -96], [-2, 38, 114], 31)), 'dobla y aprieta');
 pa7Toma(PA7.pato - .12, PA7_PATO, 'es un pato');
-pa7Toma(PA7.pato + 1.62, pa7Va(pa7C([46, 90, -160], [36, 75, 108], 33, .5), pa7C([44, 89, -142], [36, 75, 108], 33, .5)), 'el pato, con toda su dignidad');
+/* a ras de suelo, como una estatua: él en la mitad de arriba (el bocadillo cae en el suelo) y la careta de SKI, por encima del cuadro */
+pa7Toma(PA7.pato + 1.62, pa7Va(pa7C([34, 24, -150], [30, 13, 108], 30, .5), pa7C([32, 23, -132], [29, 13, 108], 30, .5)), 'el pato, con toda su dignidad');
 pa7Toma(PA7.patono - .12, pa7C([-14, 114, -206], [-14, 112, 140], 34), 'cualquier cosa menos un pato');
 pa7Toma(PA7.cuac - .42, PA7_PATO, 'cuac');
 pa7Toma(PA7.gira, pa7Va(pa7C([-34, 114, -186], [-30, 111, 150], 35), pa7C([-40, 114, -164], [-36, 111, 150], 35)), 'gira la cabeza, muy despacio');
@@ -179,20 +188,22 @@ pa7Toma(PA7.vuela, pa7C([8, 176, -100], [-2, 36, 114], 31), 'el siete');
 pa7Toma(PA7_T.aletea, pa7C([10, 128, -170], [6, 138, 200], 33), 'se oye antes de verla');
 pa7Toma(PA7_T.dePie, pa7Va(pa7C([6, 104, -210], [4, 60, 112], 33, .5), pa7C([6, 100, -176], [6, 60, 112], 32, .5)), 'de pie, entera');
 pa7Toma(PA7.abreala + .3, pa7Va(pa7C([26, 92, -104], [18, 60, 112], 32, .4), pa7C([26, 86, -80], [20, 58, 112], 31, .4)), 'la abre ella');
-pa7Toma(PA7.paratanto - .95, pa7Va(pa7C([4, 92, -96], [6, 66, 112], 34, .6), pa7C([4, 91, -80], [6, 66, 112], 33, .6)), 'no era para tanto');
+/* su cara va en el tercio izquierdo y arriba: en 320 px el bocadillo empieza al 40 % del alto y su pestaña, al 32 % y del 37 % del ancho en adelante. Ojos y pico, siempre fuera */
+pa7Toma(PA7.paratanto - .95, pa7Va(pa7C([58, 66, -148], [58, 45, 112], 33, .6), pa7C([56, 66, -134], [56, 47, 112], 33, .6)), 'no era para tanto');
 pa7Toma(PA7.pueblo, pa7Va(pa7C([20, 300, -780], [10, 190, 420], 40), pa7C([10, 330, -900], [6, 205, 420], 40), u => en01(u, 0, .9)), 'el pueblo, donde cada uno quiere');
 pa7Toma(PA7.pueblo + 2.55, pa7Va(pa7C([256, 236, 92], [350, 210, 480], 49), pa7C([264, 236, 114], [354, 214, 480], 49)), 'el dragón ha puesto una hamaca');
 pa7Toma(PA7.escribe - .1, pa7C([-6, 146, -206], [-6, 138, 180], 34), 'sobre y sello');
 pa7Toma(PA7.igualito2 - .12, pa7C([-296, 112, -170], [-290, 88, 224], 35), 'igualito que tu…');
 pa7Toma(PA7.hojablanca - .1, pa7C([98, 104, -170], [98, 62, 140], 34), 'la hoja blanca');
-pa7Toma(PA7.palabra - .15, pa7Va(pa7C([48, 98, -96], [42, 91, 152], 34), pa7C([46, 97, -72], [42, 91, 152], 34)), 'de palabra');
+/* como el pato: cámara baja, él entero en la mitad de arriba y el bocadillo en el suelo; así no tapa ni su tapa ni la frente de la tía Factura. Con el portazo, se acerca */
+pa7Toma(PA7.palabra - .15, pa7Va(pa7C([42, 32, -150], [42, 19.5, 152], 37), pa7C([42, 44, -118], [42, 41, 152], 36), u => en01(u, .79, .95)), 'de palabra');
 pa7Toma(PA7.aplauden + .85, pa7C([-30, 190, -520], [0, 110, 240], 38), 'le aplauden');
 pa7Toma(PA7.espera, pa7Va(pa7C([20, 124, -360], [14, 88, 180], 34), pa7C([20, 118, -320], [14, 86, 180], 34)), 'espera el precio');
 pa7Toma(PA7.precio - .1, PA7_DOS, '¿y el precio?');
 pa7Toma(PA7.grimrQ - .1, pa7Va(pa7C([-62, 154, -160], [-58, 150, 172], 35), pa7C([-60, 154, -142], [-57, 151, 172], 35)), 'míralo otra vez');
 pa7Toma(PA7.miradodos - .05, PA7_DOS, 'ya lo he mirado dos');
-pa7Toma(PA7.nosequehacer - .1, pa7L([10, 300, -480], [6, 17, 100], 40), 'no sé qué hacer con eso');
-pa7Toma(PA7.darlas - .3, pa7Va(pa7C([140, 96, -84], [138, 69, 120], 35, .6), pa7C([146, 94, -60], [143, 70, 120], 33, .6)), 'gracias');
+pa7Toma(PA7.nosequehacer - .1, pa7L([-44, 430, -400], [-44, 0, 114], 35.6), 'no sé qué hacer con eso');
+pa7Toma(PA7.darlas - .3, pa7Va(pa7C([190, 66, -144], [190, 45, 120], 33, .85), pa7C([188, 66, -126], [188, 47, 120], 33, .85)), 'gracias');
 pa7Toma(PA7.crac, pa7L([-50, 420, -270], [-46, 14, 150], 39), 'crac');
 pa7Toma(PA7.hassido - .3, pa7L([16, 310, -400], [16, 0, 112], 40), '¿has sido tú? · caen');
 insToma(PA7.huella, 'pulgar', { hasta: PA7.huella + 1.45, confeti: t => lin01(t, PA7.huella + .35, PA7.huella + 1.3), ala: t => lin01(t, PA7.huella + 1.0, PA7.huella + 1.45) });

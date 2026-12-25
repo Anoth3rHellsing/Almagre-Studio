@@ -33,7 +33,7 @@ const RET_SALTA = unaVez(() => { const L = []; let n = 0; for (let t = RET.visit
 /* doblado un poco a lo largo, como un librillo que se cierra: así se encoge alguien de papel. ang: grados de cada mitad */
 const RET_CANTO = [72, 64, 90];
 function retLibrillo(t, D, nombre, o, ang) {
-  if (ang < 3) return viaSki(t, D, nombre, o); const { en, giro, i, t0, alabeo, ...r } = o, [a, b] = viaMitades(viaPieza(t, nombre, { i, t0, ...r })); D.persona('ski_b', b, { en, giro: -90, gira: -ang, alabeo, quien: 'ski', canto: RET_CANTO }); return D.persona('ski', a, { en, giro: -90, gira: ang, alabeo, quien: 'ski', canto: RET_CANTO });
+  if (ang < 3) return viaSki(t, D, nombre, o); const { en, giro, i, t0, alabeo, ...r } = o, [a, b] = viaMitades(viaPieza(t, nombre, { i, t0, ...r })); D.persona('ski_b', b, { en, giro: -90, gira: -ang, alabeo, quien: 'ski', grosor: .1, canto: RET_CANTO }); return D.persona('ski', a, { en, giro: -90, gira: ang, alabeo, quien: 'ski', grosor: .1, canto: RET_CANTO });
 }
 function retSki(t, D) {
   const R = RET, C = RET_CORTE;

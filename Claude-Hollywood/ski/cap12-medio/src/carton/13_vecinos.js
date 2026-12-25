@@ -376,7 +376,7 @@ function vecCara(id, voz, f, rec, extra) { const pal = {}, cod = new Map(); ELEN
 vecCara('factura', { base: 520, onda: 'square', paso: 2 }, o => vecQ('factura', 'cabeza', 0, { ojos: o.ojos, boca: o.boca }), P => [0, 0, P.w, P.h]);
 vecCara('pergamino', { base: 150, onda: 'triangle', paso: 1 }, o => vecQ('pergamino', 'reposo', 0, { abre: 1, boca: o.boca }), P => [Math.round(P.w / 2) - 14, 5, Math.round(P.w / 2) + 14, P.h - 6]);
 vecCara('avion', { base: 640, onda: 'sawtooth', paso: 4 }, o => vecQ('avion', 'frente', 0, { boca: o.boca }), P => [Math.round(P.w / 2) - 17, 0, Math.round(P.w / 2) + 17, P.h]);
-vecCara('confeti', { base: 880, onda: 'square', paso: 3 }, o => vecQ('confeti', 'reposo', 0, { fino: true, col: o.col ?? 0, boca: o.boca }), P => [0, 0, P.w, P.h]);
+vecCara('confeti', { base: 880, onda: 'square', paso: 3 }, o => vecQ('confeti', 'reposo', 0, { fino: true, col: o.col ?? 2, boca: o.boca }), P => [0, 0, P.w, P.h]);
 vecCara('vecina', { base: 470, onda: 'triangle', paso: 2 }, o => vecQ('vecina', 'reposo', 0, { boca: o.boca }), P => [Math.round(P.w / 2) - 13, 0, Math.round(P.w / 2) + 14, 32]);
 vecCara('secante', { base: 210, onda: 'sine', paso: 1 }, o => vecQ('secante', 'reposo', 0, { boca: o.boca, ...(o.tinta ? { tinta: o.tinta, hinchado: o.tinta } : {}) }), P => [Math.round(P.w / 2) - 17, 5, Math.round(P.w / 2) + 17, 39]);
 const vecPorBoca = f => { const M = []; return k => M[k] || (M[k] = f(k)); };

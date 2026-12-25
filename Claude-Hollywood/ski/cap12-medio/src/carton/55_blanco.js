@@ -2,16 +2,16 @@
    CARTÓN · SKBCO · EN BLANCO (la escena central). Sin mapa, sin nubes: papel. SKI corre casi borrado, se le doblan las piernas y el brazo no pesa.
    Luego, un plic: un confeti con un cucurucho; la cola que da la vuelta a la página; las veintiuna gotas (vuelvenSK), cada una de alguien y cada una a su sitio; Don Secante.
    Todo es función de t. BCO_S es donde se sienta SKI; lo demás se mide desde ahí.
-   La gente: bcoGrupo (los cuatro que viajan con él) · bcoAnillo (la cola alrededor de la página) · bcoCorro (los que echan) · bcoVuelta (los que se van de espaldas) · bcoGotas (la tinta que corre y se bebe el papel)
+   La gente: bcoGrupo (los cuatro que viajan con él) · bcoAnillo (la cola alrededor de la página) · bcoCorro (los que echan) · bcoVuelta (los que ya han echado y se quedan mirándolo) · bcoGotas (la tinta que corre y se bebe el papel)
    ===================================================================== */
 const BCO_T = SKBCO, BCO_S = [0, 170], bcoEntre = (a, z, n) => Array.from({ length: n }, (_, i) => a + (z - a) * i / (n - 1));
 /* ---------- los instantes ----------
    los bocadillos asoman .12 s antes de su marca: los planos que empiezan hablando se cortan BCO_K antes, y lo que cambia de sitio con el corte, también */
 const BCO_K = .14, BCO_QP = BCO_T.quepasa - BCO_K, BCO_QE = BCO_T.queporella - BCO_K, BCO_PQ = BCO_T.porque - BCO_K;
-const BCO_CARRERA = [[BCO_T.corre - .02, -600, 300], [BCO_T.corre + .85, -300, 420], [BCO_T.c26 - .5, 30, 640], [BCO_T.c26 - .1, 120, 700]], BCO_VIENE = [[BCO_T.c26 - BCO_K, 160, 740], [BCO_T.c26 + 1.0, 190, 560], [BCO_T.c26 + 2.1, 90, 360], [BCO_T.dobla, BCO_S[0], BCO_S[1]]];
+const BCO_CARRERA = [[BCO_T.corre - .02, -520, 190], [BCO_T.corre + .8, -230, 250], [BCO_T.c26 - .55, 80, 430], [BCO_T.c26 - .1, 210, 560]], BCO_VIENE = [[BCO_T.c26 - BCO_K, 160, 740], [BCO_T.c26 + 1.0, 190, 560], [BCO_T.c26 + 2.1, 90, 360], [BCO_T.dobla, BCO_S[0], BCO_S[1]]];
 const BCO_PASITO = [BCO_T.plic + .35, ...bcoEntre(BCO_T.cucurucho + .1, BCO_T.caidoesto - .15, 10)], BCO_AVANZA = bcoEntre(BCO_T.cola + .7, BCO_T.queporella - .5, 5), BCO_CHOF = [.35, .95, 1.55, 2.15].map(s => BCO_T.secante + s);
 TMK.bco = { plic: BCO_T.plic + .35, cucurucho: BCO_PASITO.slice(1), cola: BCO_AVANZA, chof: BCO_CHOF, mano: BCO_T.aprieta + .45, tinta: BCO_T.aprieta + 1.7 };
-{ /* los pasos de SKI, por la distancia: una zancada cada 68 cm */ const L = []; let r0 = 0; for (let t = BCO_T.corre; t < BCO_T.dobla; t += .01) { const P = t < BCO_T.c26 - BCO_K ? BCO_CARRERA : BCO_VIENE, r = Math.floor(ruta(t, P).rec / 68); if (r !== r0) { L.push(t); r0 = r; } } TMK.bco.pasos = L; }
+{ /* los pasos de SKI, por la distancia: una zancada cada 68 cm */ const L = []; let r0 = 0; for (let t = BCO_T.corre; t < BCO_T.dobla; t += .01) { const P = t < BCO_T.c26 - BCO_K ? BCO_CARRERA : BCO_VIENE, r = Math.floor(ruta(t, P).rec / 68); if (r !== r0) { if (!L.length || t - L[L.length - 1] > .12) L.push(t); r0 = r; } } TMK.bco.pasos = L; }
 
 /* ---------- LA TINTA: cuadriláteros sueltos en una sola malla ---------- */
 const BCO_NEGRO = [40, 27, 62], BCO_BRILLO = [150, 128, 206], bcoMalla = unaVez(() => pueMalla(liso([255, 255, 255], { rug: .8, doble: true, sombra: false }), 420)), BCO_UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -55,7 +55,7 @@ function bcoGrupo(t, D, o = {}) {
     else if (t < B.brazo) D.doblez({ en: [t < B.noherida - BCO_K ? -250 : -196, 128], giro: -90, guion: [[B.quepasa, 'asombro'], [B.noherida + .5, 'mira', .5], [B.noherida + 2.9, 'miraAla', .7], [B.noherida + 4.1, 'disimula', .35]] });
     else if (t < B.secante) D.doblez({ en: o.doblez || [-205, 250], giro: -90, guion: [[B.brazo, 'mira'], [B.plic + .5, 'alza', .4], [B.cola + 2, 'reposo', .6], [B.essuya, 'mira', .5], [B.grimrcalla, 'alza', .5]] });
     else if (t < BCO_PQ) D.doblez({ en: o.doblez || [-215, 262], giro: -90, guion: [[B.secante, 'asombro'], [B.estono, 'mira', .5], [B.dedos + 1.2, 'aletea', .2], [B.dedos + 1.5, 'alza', .25], [B.dedos + 2.4, 'reposo', .5], [B.c49 + 3.6, 'aletea', .2], [B.c49 + 3.9, 'alza', .3], [B.c49 + 5, 'reposo', .6]] });
-    else D.doblez({ en: [-150, 150], giro: -90, postura: t < B.callan - .4 ? 'mira' : dobCuello(t, B.callan - .4, 2.6) });
+    else D.doblez({ en: [-150, 150], giro: -90, guion: [[B.porque - 1, 'mira'], [B.callan - .5, 'reposo', .5], [B.END - 1.05, 'cuello', .5]] });
   }
 }
 
@@ -122,9 +122,12 @@ const bcoSecTinta = t => 1 - en01(t, BCO_T.aprieta + .7, BCO_T.aprieta + 2.1);
 function bcoSecante(t, D, L, o = {}) { const B = BCO_T, r = bcoSecRuta(t), c = BCO_CHOF.reduce((a, q) => Math.max(a, t >= q ? Math.exp(-7 * (t - q)) * Math.cos(16 * (t - q)) : 0), 0); if (L) BCO_CHOF.forEach((q, k) => { const e = bcoSecRuta(q).en; bcoPisada(L, e[0] + 8, e[1] - 6, t - q, k); });
   return D.vecSecante({ ...r, tinta: bcoSecTinta(t), postura: t < B.aprieta - .5 ? 'reposo' : t < B.aprieta + 2.3 ? 'aprieta' : t < B.c49 ? 'mira' : 'reposo', i: t < B.aprieta ? 0 : 2, esc: [1 + .05 * c, 1 - .07 * c, 1], ...o }); }
 
-/* ---------- LOS QUE SE VAN: la cola, de vuelta, con los cucuruchos vacíos; se paran de espaldas ---------- */
-const BCO_LEJOS = [['panadero', 470, 560], ['nina', 402, 520], ['viejo', 322, 600], ['confeti', 268, 566, 0], ['sombrilla', 216, 640], ['cartero', -196, 640], ['confeti', -128, 610, 4], ['nino', -262, 560], ['vieja', -330, 640], ['alcalde', -398, 660], ['florista', 520, 440], ['vecina', 128, 660], ['confeti', 76, 640, 1], ['confeti', 340, 500, 5], ['confeti', -300, 520, 3], ['confeti', 24, 660, 2]];
-function bcoVuelta(t, D) { const s0 = BCO_T.porque; BCO_LEJOS.forEach(([id, x, z, col], k) => { const q = k * .11, r = ruta(t, [[s0 - 1.5, x * .72, z - 190], [s0 + 1.7 + q % .6, x, z]], { giro: 180 }), o = { id: 'lejos' + k, quien: 'lejos' + k, en: r.en, giro: x > 0 ? -90 : 90, anda: r.anda, rec: r.rec, postura: r.anda ? 'vacio' : 'espalda', col, fase: k * 4, grosor: .8 }; id === 'confeti' ? D.vecConfeti(o) : D.vecino(id, o); }); }
+/* ---------- LOS QUE YA HAN ECHADO: le hacen sitio, se vuelven y se quedan mirándolo con el cucurucho vacío. Nadie contesta ---------- */
+const BCO_LEJOS = [['panadero', 452, 540], ['nina', 382, 500], ['viejo', 316, 590], ['confeti', 262, 556, 0], ['sombrilla', 206, 630], ['cartero', -196, 632], ['confeti', -136, 600, 4], ['nino', -262, 556], ['vieja', -330, 632], ['alcalde', -402, 600], ['florista', 520, 440], ['vecina', 122, 650], ['confeti', 72, 630, 1], ['confeti', 330, 470, 5], ['confeti', -312, 500, 3], ['confeti', -474, 520, 2]];
+function bcoVuelta(t, D) {
+  const s0 = BCO_T.porque; BCO_LEJOS.forEach(([id, x, z, col], k) => { const r = ruta(t, [[s0 - 1.3, x * .6, z - 175], [s0 + 1.25 + k * .37 % .6, x, z]], { mira: BCO_S, gira: .45 }), o = { id: 'lejos' + k, quien: 'lejos' + k, ...r, postura: r.anda || k % 3 ? 'vacio' : 'reposo', col, fase: k * 4, grosor: .8 }; id === 'confeti' ? D.vecConfeti(o) : D.vecino(id, o); });
+  { const r = ruta(t, [[s0 - 1.9, -170, 330], [s0 + .9, 222, 352]], { mira: BCO_S, gira: .5 }); D.vecSecante({ ...r, tinta: 0, postura: 'mira' }); } casDragon(D, t, { en: [470, 0, 694], mira: -1, pose: 'aliviado', esc: .6 }); bcoTia(t, D, { en: [-510, 610], giro: -90, postura: 'reposo' });
+}
 
 /* =====================================================================  LOS ACTOS  ===================================================================== */
 actua(BCO_T.A, BCO_T.dobla, (t, D) => { const B = BCO_T; if (t < B.corre - .02) return; const r = t < B.c26 - BCO_K ? ruta(t, BCO_CARRERA, { corre: true }) : ruta(t, BCO_VIENE, { corre: true, giro: 0 }); viaSki(t, D, 'corre', { ...r, anda: true, ...(t >= B.c26 - BCO_K ? { vista: 'frente', giro: 0, vuelta: undefined } : {}) }); });
@@ -135,14 +138,14 @@ actua(BCO_T.silencio + 1.9, BCO_T.cucurucho, (t, D) => { bcoGrupo(t, D, { doblez
 actua(BCO_T.cucurucho, BCO_T.caidoesto - .14, (t, D) => { bcoSki(t, D, { cerca: true }); const r = ruta(t, [[BCO_T.cucurucho - .1, 262, 380], [BCO_T.caidoesto - .15, BCO_1[0], BCO_1[1]]], { giro: 90 }), f = (r.rec / 21) % 1; D.vecConfeti({ id: 'confeti0', quien: 'confeti', col: 2, fino: true, postura: 'lleva', ...r, en: [r.en[0], r.anda ? Math.sin(f * PI) * 3.4 : 0, r.en[1]], alabeo: r.anda ? Math.sin(r.rec / 21 * PI) * 6 : 0 }); });
 actua(BCO_T.cola, BCO_T.echan, (t, D) => { const B = BCO_T; bcoSki(t, D); if (t < BCO_QE) bcoTarde(t, D); bcoAnillo(t, D, { n: t < BCO_QE ? 99 : 13, asienten: t < B.aEl ? B.essuya + .5 : B.aEl + .7 }); bcoTia(t, D, t >= B.grimrcalla ? { postura: 'mira' } : t > B.eseter + 1.4 && t < B.aEl ? { postura: 'mira' } : {}); bcoGrupo(t, D); });
 actua(BCO_T.echan, BCO_PQ, (t, D) => { const B = BCO_T, dedos = t >= B.dedos - .3 && t < B.c49 - BCO_K, S = bcoSki(t, D, { cerca: dedos || t < B.echan + 2.5 }), se = t >= B.secante - .1, fi = t >= B.c49 ? en01(t, B.c49, B.c49 + .5) * (1 - .6 * en01(t, B.c49 + 5, B.porque)) : 0, L = bcoCorro(t, D, S, { abre: se ? 1 : 0, fiesta: fi, mira: se && t < B.c49 }); if (se) bcoSecante(t, D, L); bcoPinta(D, L); if (!dedos) { bcoTia(t, D, { en: [212, 280], postura: t < B.c49 ? 'lista' : 'aplaude' }); bcoGrupo(t, D, { doblez: [-250, 250], brusca: [-330, 340], pliego: [-430, 330], pelusa: t < B.secante ? [-300, 190] : [-150, 118] }); } });
-actua(BCO_PQ, BCO_T.END, (t, D) => { bcoSki(t, D); bcoVuelta(t, D); bcoGrupo(t, D, { brusca: [-486, 404], pliego: [-334, 232], pelusa: [-250, 190] }); { const r = ruta(t, [[BCO_T.porque - 1.5, -170, 380], [BCO_T.porque + 2.1, -500, 640]], { giro: 90 }); D.vecSecante({ ...r, giro: 90, vuelta: undefined, tinta: 0, postura: r.anda ? 'reposo' : 'espalda' }); casDragon(D, t, { en: [lerp(330, 420, en01(t, BCO_T.porque - 1, BCO_T.porque + 3)), 0, 690], mira: 1, pose: 'aliviado', esc: .62, anda: t < BCO_T.porque + 3, rec: (t - BCO_T.porque) * 26 }); } });
+actua(BCO_PQ, BCO_T.END, (t, D) => { bcoSki(t, D); bcoVuelta(t, D); bcoGrupo(t, D, { brusca: [-486, 404], pliego: [-334, 232], pelusa: [-250, 190] }); });
 /* de qué lado sale cada bocadillo: arriba, si lo que importa está en el suelo; abajo, si está en una cara. Se dice con una voz puesta en el eje de la cámara */
 const BCO_BOCA = [[BCO_T.c26, -1], [BCO_T.caidoesto, 0], [BCO_T.queporella, -1], [BCO_T.essuya, 1], [BCO_T.eseter, -1], [BCO_T.aEl, 1], [BCO_T.grimrcalla, -1], [BCO_T.caracter, 1], [BCO_T.estono, -1], [BCO_T.aprieta, 0], [BCO_T.c49, -1]];
 actua(BCO_T.c26 - BCO_K, BCO_T.END, (t, D) => { let l = 0; for (const [a, v] of BCO_BOCA) if (t >= a - BCO_K) l = v; if (l && CAMU) { const c = CAMU, e = v3.mas(c.ojo, v3.uni(v3.menos(c.mira, c.ojo)), 100); D.insVoz([e[0], e[1] + l * 9, e[2]], 0); } });
 
 /* =====================================================================  LAS TOMAS  ===================================================================== */
 { const B = BCO_T, S = ([x, y, z]) => [x + BCO_S[0], y, z + BCO_S[1]], cam = (o, m, fov, r) => ({ ojo: S(o), mira: S(m), fov, ...r });
-  toma(B.A, 'libro', t => { const u = lin01(t, B.A, B.c26); return { ojo: [0, 128, lerp(-226, -240, u)], mira: [0, 168, 500], fov: 38 }; }, { nombre: 'nada', entra: 'corte' });
+  toma(B.A, 'libro', t => { const u = lin01(t, B.A, B.c26); return { ojo: [-70, 372, lerp(-330, -342, u)], mira: [-34, 44, 400], fov: 34 }; }, { nombre: 'nada', entra: 'corte' });
   toma(B.c26 - BCO_K, 'libro', cam([-16, 92, -350], [-16, 117, 0], 41), { nombre: 'viene corriendo' });
   toma(B.quepasa - BCO_K, 'libro', cam([-40, 104, -330], [4, 78, 0], 31), { nombre: 'las piernas' });
   toma(B.noherida - BCO_K, 'libro', t => travel(t, [[B.noherida, cam([-20, 96, -400], [-70, 84, 10], 32)], [B.noherida + 2.7, cam([-22, 95, -388], [-70, 84, 10], 32)]]), { nombre: 'no es una herida' });
@@ -152,7 +155,7 @@ actua(BCO_T.c26 - BCO_K, BCO_T.END, (t, D) => { let l = 0; for (const [a, v] of 
   toma(B.silencio + 1.9, 'libro', { ojo: [24, 660, -330], mira: [24, 0, 238], fov: 37 }, { nombre: 'silencio' });
   toma(B.cucurucho, 'libro', cam([58, 17, -132], [74, 32, 20], 34), { nombre: 'un confeti' });
   insToma(B.caidoesto - .14, 'cucurucho', { hasta: B.cola });
-  toma(B.cola, 'libro', t => { const u = en01(t, B.cola + .25, B.cola + 3.4), v = Math.pow(u, .8); return { ojo: [lerp(36, 0, v), lerp(46, 720, u), lerp(20, -800, v)], mira: [lerp(100, 0, u), lerp(44, 0, u), lerp(190, 322, u)], fov: lerp(34, 35.5, u) }; }, { nombre: 'LA COLA' });
+  toma(B.cola, 'libro', t => { const u = en01(t, B.cola + .25, B.cola + 3.4), v = Math.pow(u, .8), b = Math.sin(PI * clamp(u / .56)); /* b: primero mira a la derecha, por la cola; SKI no entra en cuadro hasta que la cámara está lejos (su cara, de cerca, nunca) */ return { ojo: [lerp(36, 0, v) + 100 * b, lerp(46, 720, u), lerp(20, -800, v)], mira: [lerp(104, 0, u) + 135 * b, lerp(44, 0, u), lerp(190, 322, u)], fov: lerp(34, 35.5, u) }; }, { nombre: 'LA COLA' });
   toma(B.queporella - BCO_K, 'libro', cam([60, 86, -340], [34, 76, 0], 31), { nombre: '¿qué queréis por ella?' });
   toma(B.essuya - BCO_K, 'libro', { ojo: [58, 32, 46], mira: [72, 25, 160], fov: 24 }, { nombre: 'es suya' });
   toma(B.eseter - BCO_K, 'libro', cam([-24, 112, -370], [46, 92, 10], 32), { nombre: 'es éter' });
@@ -170,4 +173,4 @@ actua(BCO_T.c26 - BCO_K, BCO_T.END, (t, D) => { let l = 0; for (const [a, v] of 
   toma(B.c49 + 3.4, 'libro', { ojo: [96, 92, -190], mira: [120, 98, 250], fov: 35 }, { nombre: 'los demás' });
   toma(B.porque - BCO_K, 'libro', { ojo: [0, 190, -760], mira: [0, 138, 360], fov: 27.5 }, { nombre: '¿por qué lo devuelven?' });
 }
-const BCO_ESTRENO = [];
+const BCO_ESTRENO = (() => { const B = BCO_T; return [B.corre + .5, B.corre + 1.2, B.c26 + .4, B.dobla + .5, B.dobla + 1.2, B.quepasa + .5, B.noherida + .8, B.noherida + 3.4, B.brazo + .4, B.levanta + 1, B.levanta + 2.4, B.silencio + .5, B.plic + .7, B.cucurucho + 1, B.caidoesto + .6, B.cola + .8, B.cola + 3.5, B.queporella + .6, B.essuya + 1, B.eseter + 1, B.aEl + 1.2, B.echan + .5, B.echan + 1.4, B.echan + 3.1, B.echan + 6, B.secante + .8, B.secante + 2, B.caracter + 1.5, B.estono + 1, B.aprieta + .3, B.aprieta + 1.4, B.dedos + .3, B.c49 + 1, B.c49 + 4.6, B.porque + .5, B.porque + 2.4, B.END - .2]; })();

@@ -143,3 +143,4 @@ const PA1_GEN = { ojo: [-22, 104, -344], mira: [-6, 242, 500], fov: 58, apertura
 { const M_ = SKPA1, S = SKSOL, g = dobGolpes(M_.abre, M_.hoja - M_.abre, true), B_ = viaMordida.L();
   Object.assign(TMK, { pa1: { golpe: M_.golpe + .42, sienta: M_.sienta + .9, ala: M_.piensa + 1.35, pliegues: g, hoja: M_.hoja + .1, vuelta: [M_.vuelta + .25, M_.vuelta + 1.75] }, sol: { cruje: [.6, 4.4, 8.1, 12.4, 14.9, 22, 27.6, 33.4, 38.2, 43.4, 47].map(a => S.A + a), muerde: S.muerde + .5, masca: B_.flatMap(a => [a + .9, a + 1.5]).filter(a => a < S.END - .3).sort((a, b) => a - b) } }); }
 const PA1_ESTRENO = [SKPA1.golpe + .5, SKPA1.abrirla + 1, SKPA1.abre + .8, SKPA1.abre + 4, SKPA1.vuelta + 1.2, SKPA1.pone + .1, SKPA1.nollore + 1.2, SKSOL.A + .4, SKSOL.A + 6, SKSOL.muerde + .5];
+window.__ev = s => eval(s);

@@ -6,7 +6,7 @@
    ===================================================================== */
 const famF = SKFAM, famP = SKPAL, FAM_TIA = famF.cae - .5, FAM_LLANO = [-110, 480], FAM_GOTA = famP.gota + .8, FAM_C = [0, 170];
 Object.assign(TMK, {
-  fam: { giros: [famF.lee + .1, famF.lee + 1, famF.arribaE + .1], cae: [famF.cae, famF.delpapel + .3], tapa: [famF.abretapa + .4, famF.abretapa + 1.5], rodean: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => famF.rodean + .02 + k * .2), fsss: famF.fsss, tose: famF.silencio + 1, tiembla: [famF.tiembla + .3, famF.END - .25] },
+  fam: { giros: [famF.lee + .1, famF.lee + 1, famF.arribaE + .1], cae: [famF.cae, famF.delpapel + .3], tapa: [famF.abretapa + .4, famF.abretapa + 1.5], rodean: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => famF.rodean + .02 + k * .2), fsss: famF.fsss, tose: famF.silencio + 1.12, tiembla: [famF.tiembla + .3, famF.END - .25] },
   pal: { trueno: famP.trueno + .5, mano: famP.mano + .3, redacta: [famP.redacta + .35, famP.redacta + 1.9], firma: [famP.firma + .3, famP.firma + 1.2] },
 });
 /* lo que sale por primera vez, para que el montaje lo pinte en la carga */
@@ -27,7 +27,7 @@ const famPestana = unaVez(() => { const w = 34, h = 16, P = new Px(w, h); for (l
    SKFAM
    ===================================================================== */
 /* el silencio: ni parpadean */
-const famCalla = t => t >= famF.silencio - .14 && t < famF.porescrito - .2, FAM_TOSE = famF.silencio + 1;
+const famCalla = t => t >= famF.silencio - .14 && t < famF.porescrito - .2, FAM_TOSE = famF.silencio + 1.12;
 function famPliegoF(t, D) {
   const F = famF, L = F.lee, T = FAM_TIA, o = { en: [0, 170] };
   const gi = claves(t, [[L + .1, 0], [L + .42, 48], [L + 1, 48], [L + 1.38, -52], [T + 1.1, -52], [T + 1.7, 8], [F.madera - .1, 8], [F.madera + .2, 0], [F.igualito - .3, 0], [F.igualito + .1, 34], [F.fsss + .5, 34], [F.mique - .1, 0], [F.dedicas, 0], [F.dedicas + .35, -26], [F.contratos - .15, -26], [F.contratos + .15, 0]]);
@@ -95,22 +95,19 @@ actua(famF.A, famF.END, (t, D) => { famViajerosF(t, D); famPliegoF(t, D); famTia
 
 /* ---------- las tomas ---------- */
 const famMez = (A, B, u) => { const k = sm(clamp(u)); return { ...A, ojo: v3.mez(A.ojo, B.ojo, k), mira: v3.mez(A.mira, B.mira, k), fov: lerp(A.fov, B.fov ?? A.fov, k) }; }, famT = (t0, nombre, A, B, o = {}) => toma(t0, 'libro', B ? (t, u) => famMez(A, B, u) : A, { nombre, ...o });
-famT(famF.A, 'fam: Pliego solo', { ojo: [-110, 190, -560], mira: [60, 66, 200], fov: 36 }, { ojo: [-80, 170, -500], mira: [50, 62, 200], fov: 36 });
-famT(famF.lee - .15, 'fam: lee sus letreros', { ojo: [-14, 92, -150], mira: [0, 40, 170], fov: 34 }, { ojo: [-20, 84, -110], mira: [0, 38, 170], fov: 34 });
-toma(famF.cae - .2, 'libro', t => ({ ojo: claves(t, [[famF.cae, [24, 126, -430]], [famF.delpapel + 1.1, [34, 120, -390]]]), mira: claves(t, [[famF.cae + .45, [40, 96, 170]], [famF.delpapel - .1, [38, 48, 170]]]), fov: 34 }), { nombre: 'fam: le cae la tía' });
-famT(famF.delpapel + 1.15, 'fam: es de los nuestros', { ojo: [52, 112, -180], mira: [36, 60, 150], fov: 34 }, { ojo: [44, 108, -150], mira: [34, 62, 150], fov: 34 });
-famT(famF.madera - .12, 'fam: yo soy de madera', { ojo: [-40, 128, -210], mira: [24, 108, 165], fov: 35 });
-famT(famF.quees - .1, 'fam: la madera', { ojo: [110, 122, -130], mira: [46, 68, 150], fov: 35 });
+/* la que se mueve entre varios encuadres: [[t, [ojo, mira, fov]]…] */
+const famV = (t0, nombre, K) => { const Q = K.map(([t, [ojo, mira, fov]]) => [t, { ojo, mira, fov }]); toma(t0, 'libro', t => travel(t, Q), { nombre }); };
+famV(famF.A, 'fam: Pliego solo, y lee sus letreros', [[famF.A, [[-110, 190, -560], [60, 62, 200], 36]], [famF.lee - .5, [[-96, 178, -520], [48, 58, 195], 36]], [famF.lee + .95, [[-16, 88, -140], [0, 32, 170], 34]], [famF.cae - .2, [[-20, 80, -108], [0, 29, 170], 34]]]);
+famV(famF.cae - .2, 'fam: le cae la tía', [[famF.cae, [[24, 126, -430], [40, 92, 170], 34]], [famF.delpapel - .1, [[28, 124, -415], [38, 48, 170], 34]], [famF.delpapel + .75, [[32, 120, -390], [38, 48, 170], 34]], [famF.delpapel + 1.75, [[46, 110, -180], [35, 60, 150], 34]], [famF.madera, [[42, 107, -150], [34, 62, 150], 34]]]);
+famV(famF.madera - .14, 'fam: la madera', [[famF.maderaE - .3, [[-40, 128, -210], [24, 108, 165], 35]], [famF.quees + .25, [[96, 122, -140], [44, 68, 150], 35]], [famF.abretapa, [[102, 121, -130], [44, 68, 150], 35]]]);
 famT(famF.abretapa - .15, 'fam: abre la tapa', { ojo: [-26, 96, -86], mira: [6, 62, 150], fov: 33 }, { ojo: [-20, 92, -72], mira: [6, 62, 150], fov: 33 });
 famT(famF.rodean - .05, 'fam: le rodean', { ojo: [-70, 250, -560], mira: [-20, 66, 210], fov: 40 }, { ojo: [-50, 206, -470], mira: [-30, 66, 210], fov: 40 });
 famT(famF.igualito - .12, 'fam: el abuelo', { ojo: [-196, 112, -140], mira: [-186, 72, 214], fov: 35 }, { ojo: [-192, 108, -118], mira: [-186, 72, 214], fov: 35 });
 famT(famF.mique - .14, 'fam: que mi QUÉ', { ojo: [4, 92, -170], mira: [6, 40, 150], fov: 34 }, { ojo: [2, 80, -118], mira: [4, 44, 150], fov: 36 });
-famT(famF.dedicas - .12, 'fam: a qué te dedicas', { ojo: [196, 132, -210], mira: [16, 82, 186], fov: 36 }, { ojo: [184, 130, -190], mira: [18, 82, 186], fov: 36 });
-famT(famF.contratos - .1, 'fam: contratos', { ojo: [-6, 84, -120], mira: [4, 40, 150], fov: 34 });
-famT(famF.silencio - .1, 'fam: el silencio', { ojo: [-4, 100, -330], mira: [-6, 74, 180], fov: 38 });
+famV(famF.dedicas - .14, 'fam: a qué te dedicas', [[famF.dedicasE - .5, [[190, 131, -200], [16, 74, 186], 36]], [famF.contratos - .02, [[8, 88, -140], [6, 41, 152], 34]], [famF.contratosE, [[2, 84, -116], [4, 41, 150], 34]]]);
+famT(famF.contratosE + .16, 'fam: el silencio', { ojo: [-4, 100, -330], mira: [-6, 74, 180], fov: 38 });
 famT(FAM_TOSE - .3, 'fam: alguien tose confeti', { ojo: [-52, 34, -96], mira: [-56, 25, 14], fov: 38 });
-famT(famF.porescrito - .14, 'fam: por escrito', { ojo: [88, 122, -110], mira: [62, 96, 130], fov: 33 });
-famT(famF.naturalmente - .12, 'fam: naturalmente', { ojo: [-36, 82, -96], mira: [2, 40, 150], fov: 33 });
+famT(famF.porescrito - .14, 'fam: por escrito', { ojo: [66, 110, -200], mira: [32, 44, 150], fov: 36 }, { ojo: [56, 104, -150], mira: [30, 46, 150], fov: 36 });
 famT(famF.aguanta - .12, 'fam: lo aguanta todo', { ojo: [30, 124, -240], mira: [34, 64, 160], fov: 34 }, { ojo: [38, 116, -170], mira: [36, 66, 160], fov: 35 });
 famT(famF.tiembla - .1, 'fam: le tiembla la tapa', { ojo: [-14, 86, -84], mira: [2, 60, 142], fov: 30 }, { ojo: [-8, 82, -44], mira: [2, 61, 142], fov: 30 });
 
@@ -148,10 +145,10 @@ function famSkiP(t, D) {
   if (t < P.trueno + .62) p = 'rie'; else if (t < P.nube) { p = 'miraArriba'; } else if (t < P.dequees - .1) { p = 'quieto'; o.vista = 'espalda'; o.giro = 180; } else if (t < P.dequees + .75) p = 'miraArriba'; else if (t < P.dia) { p = t < P.llueve ? 'mira' : 'quieto'; }
   else if (q) { const llu = q.u > .2 && q.u < .6; if (q.n < 2) { p = llu ? 'tapado' : 'miraArriba'; if (q.n) o.giro = -90; } else p = llu ? 'espera' : 'mira'; }
   else if (t < P.nosevan + .2) p = 'mira'; else if (t < P.pegados) p = 'nosabe'; else if (t < P.soloeso - .1) p = 'mira'; else if (t < P.dificil) { p = 'mira'; o.giro = -90; } else if (t < P.mano) p = 'mira';
-  else if (t < P.nada1 - .14) { o.giro = -90; if (t < P.mano + .28) p = 'mira'; else { p = 'estira'; o.t0 = P.mano + .3; } } else if (t < P.cuesta - .14) p = 'mira'; else if (t < P.nada2) p = 'palpa'; else if (t < P.siempre - .14) p = 'mira';
+  else if (t < P.nada1 + .45) { o.giro = -90; if (t < P.mano + .28) p = 'mira'; else { p = 'estira'; o.t0 = P.mano + .3; } } else if (t < P.cuesta - .14) p = 'mira'; else if (t < P.nada2) p = 'palpa'; else if (t < P.siempre - .14) p = 'mira';
   else if (t < P.noconsta - .3) { p = 'miraMano'; o.t0 = P.siempre + .1; o.giro = -90; } else if (t < P.redacta) { o.giro = -90; p = 'miraBrazo'; o.t0 = P.noconsta - .25; o.runas = viaRunas(t, P.noconsta - .15, P.noconstaE - .3); }
   else if (t < P.firma + .05) { o.giro = -90; p = 'mira'; } else if (t < P.firma + 1.2) { o.giro = -90; p = 'firma'; o.i = Math.min(12, 1 + Math.floor((t - P.firma - .05) * 11)); } else if (t < FAM_GOTA + .06) { o.giro = -90; if (t < P.gota) { p = 'rie'; o.i = 0; } else p = 'espera'; }
-  else if (t < P.doblarse) { o.giro = -90; p = t < FAM_GOTA + .9 ? 'alarma' : 'miraArriba'; } else if (t < P.doblan + .3) p = 'mira'; else if (t < P.nosedobla - .15) p = t < P.doblan + 1.6 ? 'alarma' : 'mira'; else if (t < P.yadoblada - .1) { p = 'quieto'; o.vista = 'espalda'; o.giro = 180; } else p = 'quieto', o.vista = 'tres4';
+  else if (t < P.doblarse) { o.giro = -90; p = t < FAM_GOTA + .9 ? 'alarma' : 'miraArriba'; } else if (t < P.doblan + .3) p = 'mira'; else if (t < P.llano) p = t < P.doblan + 1.6 ? 'alarma' : 'mira'; else if (t < P.yadoblada - .1) { p = 'quieto'; o.vista = 'espalda'; o.giro = 180; } else p = 'quieto', o.vista = 'tres4';
   return viaSki(t, D, p, o);
 }
 function famPliegoP(t, D, ski) {
@@ -171,7 +168,6 @@ function famDoblezP(t, D) {
   const P = famP, C = [-110, 130], cara = (gesto, x = {}) => D.dobCara({ en: C, gesto, mojada: 0, ...x });
   if (entre(t, P.deagua - .14, P.llueve - .14)) return cara(dobGesto('lado', 'neutra', en01(t, P.deagua + .2, P.deagua + .6)));
   if (entre(t, P.dificil - .14, P.mano - .14)) return cara(dobGesto('neutra', 'lado', en01(t, P.dificil + 1.1, P.dificil + 1.6)));
-  if (entre(t, P.nada1 - .14, P.cuesta - .14)) return cara('dulce');
   if (entre(t, P.nada2 - .14, P.siempre - .14)) return cara(dobGesto('dulce', 'sonrisa', en01(t, P.nada2 + .55, P.nada2 + .85)));
   const w = P.doblan;
   if (t < w) return D.doblez({ en: C, giro: -90, mojada: 0, guion: [[P.A, 'reposo'], [P.trueno + .55, 'mira', .25], [P.nube + 2.2, 'disimula', .4], [P.llueve - .05, 'habla', .3], [P.llueve + 1.7, 'mira', .5], [P.dia, 'tapa', .3], [P.dia + 1, 'reposo', .2], [P.dia + 1.45, 'tapa', .2], [P.dia + 2.2, 'mira', .2], [P.dia + 2.7, 'tapa', .2], [P.nosevan - .3, 'reposo', .3], [P.pegados + .2, 'habla', .3], [P.pegados + 2, 'ala', .4], [P.dificil - .3, 'reposo', .4], [P.redacta + .6, 'lado', .5], [P.firma + .4, 'reposo', .5], [FAM_GOTA - .5, 'mira', .2], [FAM_GOTA + .05, 'asombro', .12], [P.doblarse - .42, 'gacha', .16], [P.doblarse - .2, 'alza', .1]] });
@@ -196,25 +192,20 @@ famT(famP.deagua - .14, 'pal: de agua', { ojo: [-104, 96, -84], mira: [-108, 64,
 famT(famP.llueve - .14, 'pal: todos los días', { ojo: [-230, 124, -180], mira: [-46, 54, 190], fov: 38 }, { ojo: [-205, 120, -150], mira: [-50, 56, 190], fov: 38 });
 famT(famP.dia - .03, 'pal: tres días', { ojo: [0, 262, -880], mira: [0, 182, 400], fov: 40 }, { ojo: [0, 222, -770], mira: [0, 168, 400], fov: 40 });
 famT(famP.nosevan - .12, 'pal: por qué no se van', { ojo: [150, 122, -200], mira: [6, 88, 160], fov: 36 });
-famT(famP.pegados - .15, 'pal: pegados', { ojo: [-30, 92, 40], mira: [-22, -12, 276], fov: 34 }, { ojo: [-30, 86, 56], mira: [-23, -10, 276], fov: 34 });
-famT(famP.pegados + 1.95, 'pal: alguien de fuera', { ojo: [-190, 108, -200], mira: [-66, 50, 150], fov: 35 });
-famT(famP.soloeso - .12, 'pal: la esquina de la hoja', { ojo: [800, 96, -380], mira: [230, 62, 130], fov: 38 }, { ojo: [780, 92, -365], mira: [230, 62, 130], fov: 38 });
+famV(famP.pegados - .14, 'pal: pegados', [[famP.pegados, [[-30, 90, 46], [-23, -11, 276], 34]], [famP.pegados + 1.4, [[-30, 86, 56], [-23, -10, 276], 34]], [famP.pegados + 2.6, [[-150, 116, -190], [-64, 46, 170], 36]], [famP.pegadosE, [[-160, 116, -205], [-62, 46, 170], 36]]]);
+famT(famP.soloeso - .12, 'pal: la esquina de la hoja', { ojo: [800, 62, -380], mira: [250, 142, 130], fov: 42 }, { ojo: [782, 60, -366], mira: [250, 140, 130], fov: 42 });
 famT(famP.dificil - .14, 'pal: es más difícil', { ojo: [-116, 94, -76], mira: [-108, 64, 130], fov: 34 }, { ojo: [-114, 92, -44], mira: [-108, 68, 130], fov: 34 });
-famT(famP.mano - .14, 'pal: la mano', { ojo: [104, 112, -210], mira: [112, 72, 145], fov: 36 }, { ojo: [106, 108, -180], mira: [112, 72, 145], fov: 36 });
-famT(famP.nada1 - .14, 'pal: nada', { ojo: [-106, 94, -70], mira: [-108, 65, 130], fov: 34 });
+famT(famP.mano - .14, 'pal: la mano', { ojo: [92, 112, -220], mira: [96, 66, 145], fov: 37 }, { ojo: [98, 106, -180], mira: [104, 62, 145], fov: 37 });
 famT(famP.cuesta - .14, 'pal: cuánto me cuesta', { ojo: [-70, 122, -190], mira: [40, 86, 150], fov: 35 });
 famT(famP.nada2 - .14, 'pal: nada (2)', { ojo: [-107, 92, -44], mira: [-108, 69, 130], fov: 33 });
 famT(famP.siempre - .14, 'pal: siempre cuesta algo', { ojo: [120, 126, -170], mira: [52, 88, 145], fov: 36 }, { ojo: [110, 124, -150], mira: [52, 88, 145], fov: 36 });
-famT(famP.noconsta - .1, 'pal: no consta', { ojo: [30, 116, -240], mira: [96, 84, 150], fov: 36 }, { ojo: [38, 114, -210], mira: [94, 84, 150], fov: 36 });
-famT(famP.otravez - .1, 'pal: míralo otra vez', { ojo: [290, 128, -150], mira: [70, 80, 160], fov: 36 });
-famT(famP.redacta - .1, 'pal: redacta', { ojo: [150, 92, -90], mira: [178, 50, 140], fov: 34 }, { ojo: [156, 84, -66], mira: [178, 50, 140], fov: 34 });
-famT(famP.firma - .1, 'pal: firma', { ojo: [70, 126, -230], mira: [104, 88, 190], fov: 36 }, { ojo: [76, 124, -200], mira: [102, 88, 190], fov: 36 });
-famT(famP.firma + 1.7, 'pal: qué pena', { ojo: [262, 146, -70], mira: [226, 104, 280], fov: 34 }, { ojo: [258, 142, -46], mira: [228, 106, 280], fov: 34 });
+famT(famP.noconsta - .1, 'pal: no consta', { ojo: [20, 116, -250], mira: [92, 78, 150], fov: 36 }, { ojo: [44, 112, -180], mira: [90, 80, 150], fov: 36 });
+famV(famP.redacta - .14, 'pal: redacta y firma', [[famP.redacta, [[150, 92, -90], [178, 50, 140], 34]], [famP.firma - .45, [[154, 86, -72], [178, 50, 140], 34]], [famP.firma + .2, [[72, 124, -225], [104, 86, 190], 36]], [famP.firma + 1.7, [[78, 122, -190], [100, 88, 190], 36]]]);
+famT(famP.firma + 1.62, 'pal: qué pena', { ojo: [262, 146, -70], mira: [226, 104, 280], fov: 34 }, { ojo: [258, 142, -46], mira: [228, 106, 280], fov: 34 });
 famT(famP.gota + .12, 'pal: la primera gota', { ojo: [100, 40, -84], mira: [98, 20, 130], fov: 38 }, { ojo: [100, 78, -56], mira: [98, 6, 130], fov: 38 });
 famT(famP.doblarse - .14, 'pal: a doblarse', { ojo: [-150, 74, -80], mira: [-104, 58, 130], fov: 40 });
 famT(famP.doblan - .06, 'pal: se pliegan', { ojo: [0, 290, -900], mira: [0, 168, 400], fov: 40 });
-famT(famP.llano, 'pal: el llano', { ojo: [120, 520, -470], mira: [0, 10, 320], fov: 42 });
-famT(famP.nosedobla - .12, 'pal: y usted', { ojo: [-20, 150, -220], mira: [-6, 44, 460], fov: 36 });
+famV(famP.llano, 'pal: el llano', [[famP.llano + .25, [[120, 520, -470], [0, 10, 320], 42]], [famP.nosedobla + .1, [[-16, 156, -232], [-6, 46, 460], 36]], [famP.nosedoblaE, [[-20, 150, -218], [-6, 44, 460], 36]]]);
 famT(famP.yadoblada - .1, 'pal: ya estoy doblada', { ojo: [-50, 88, 246], mira: [-104, 48, 480], fov: 36 });
 famT(famP.tumbese - .1, 'pal: túmbese', { ojo: [-10, 124, -240], mira: [56, 82, 150], fov: 38 });
-famT(famP.nosevolver - .2, 'pal: no sé volver', { ojo: [-80, 126, -290], mira: [-66, 104, 480], fov: 36 }, { ojo: [-74, 142, -480], mira: [-60, 116, 480], fov: 36 });
+famT(famP.nosevolver - .2, 'pal: no sé volver', { ojo: [-80, 126, -290], mira: [-66, 126, 480], fov: 36 }, { ojo: [-74, 142, -480], mira: [-60, 142, 480], fov: 36 });
