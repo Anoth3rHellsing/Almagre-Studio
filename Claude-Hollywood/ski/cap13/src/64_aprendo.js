@@ -83,12 +83,7 @@ function aprSkiSK(P, t, x, z, D, o = {}) { const { halo, cara, brillo, ...q } = 
 /* quién duerme en cada tarro de la alcoba: los tres, y Merma en el grande, encima del cojín */
 function aprDentroSK(t) { const f = {}, L = (x, z, a) => luzActorSK(x, z, t, { y: a, alto: 14 }); for (const id of ['bruto', 'neto', 'tara']) f[id] = (P, R) => { const [x, a, z] = R.fondo; peqSK(P, t, id, x, z, { y: a, anim: 'duerme', vista: 'tres4', dir: 1, ...L(x, z, a), sombra: false }); };
   return { dentro: f, grande: { giro: .3, ...(mermaSK(t) !== 'cojin' ? {} : { dentro: (P, R) => { const [x, a, z] = R.fondo; peqSK(P, t, 'merma', x - 11, z, { y: a, anim: 'duerme', vista: 'tres4', dir: 1, ...L(x, z, a), sombra: false }); } }) } }; }
-/* LOS HACES DE LUZ DE LA ALCOBA, horneados: frsHacesSK pinta cada cuadro veinte degradados grandes en «lighter», que es lo más caro de estos planos tan cerrados. Como cada haz está de pie
-   en z = 850, basta una textura por haz (en cm del mundo, un píxel cada 3): aquí solo se mece y late, con los mismos números. La mancha del suelo, igual que la suya */
-const APR_HAZ_SK = { x: [-470, -270, -40, 150], w: [34, 58, 46, 30], a: [.26, .4, .36, .22], c: -96, z: 850, alto: 470, cm: 3 };
-function aprHazLzSK(i) { const k = 'haz' + i; return APR_SK.lz[k] || (APR_SK.lz[k] = (() => { const Q = APR_HAZ_SK, w = Q.w[i], x0 = Q.c - w * 1.875 - 6, x1 = w * .75 + 6, c = mk(Math.ceil((x1 - x0) / Q.cm), Math.ceil(Q.alto / Q.cm)), g = c.getContext('2d'); g.scale(1 / Q.cm, 1 / Q.cm); g.translate(-x0, 0); g.globalCompositeOperation = 'lighter';
-  for (const [e, al] of [[1.25, .16], [1.05, .2], [.85, .22], [.62, .22], [.38, .2]]) { const q = g.createLinearGradient(0, 0, 0, Q.alto); q.addColorStop(0, `rgba(130,164,255,${al})`); q.addColorStop(.55, `rgba(120,170,255,${al * .7})`); q.addColorStop(1, `rgba(120,190,255,${al * .25})`); g.fillStyle = q; g.beginPath(); g.moveTo(-w * e * .6, 0); g.lineTo(w * e * .6, 0); g.lineTo(Q.c + w * e * 1.5, Q.alto); g.lineTo(Q.c - w * e * 1.5, Q.alto); g.fill(); }
-  c.x0 = x0; return c; })()); }
+/* LOS HACES DE LUZ DE LA ALCOBA: horneados en 24_frasco.js (frsHacesSK), los mismos para la 6 y la 11 */
 function aprHacesSK(P, t) { frsLuzAguaSK(P, t, FRS_ALC_SK.x0, FRS_ALC_SK.x1, .5, .36); frsHacesSK(P, t, 1); } /* esta misma versión horneada vive ya en 24_frasco: la usan las dos escenas */
 const aprAlcobaSK = (t, enc, items, o = {}) => { camSet(typeof enc === 'string' ? frsCamSK('alcoba.' + enc) : Array.isArray(enc[0]) ? frsCamSK(enc[0], enc[1], aprSuSK(enc[2])) : frsCamSK(enc)); const me = mermaSK(t) === 'cojin', q = aprDentroSK(t);
   return frsAlcobaSK(put, t, { ...q, girados: aprGiradosSK(t), agua: 0, ...o, items: (P, tt, D) => { aprHacesSK(P, t); for (const id of ['bruto', 'neto', 'tara']) { const s = D.sitios[id]; if (s) luzPequeSK(s[0], s[2] + 16, s[1], t, id, { duerme: true }); } if (me) luzPequeSK(-560, 196, 922, t, 'merma', { duerme: true, k: 1.2 }); if (items) items(P, D); } }); };
@@ -222,6 +217,6 @@ const aprNombreSK = t => aprPlanoSK(t).n;
 /* =====================================================================
    7 · LA CARGA: las posturas de SKI que más cuesta plegar en estas dos escenas, y las texturas propias
    ===================================================================== */
-const APR_CARGA_SK = [['Aprendiéndose nueve nombres…', () => { const M = SKMEL; cadCapaTexSK(0); for (let i = 0; i < 4; i++) aprHazLzSK(i);
+const APR_CARGA_SK = [['Aprendiéndose nueve nombres…', () => { const M = SKMEL; cadCapaTexSK(0);
   sk13HornoSK(M.nueve + 1, ['giraTarros']); sk13HornoSK(M.sopla + 1, ['agachado13', 'soplaNada', 'quietoVaho']); sk13HornoSK(SKARO.suspiro + 1, ['suspira', 'saludo']); }]];
 LOAD_SK.push(...APR_CARGA_SK);

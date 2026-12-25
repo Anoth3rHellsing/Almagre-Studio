@@ -50,6 +50,12 @@ function ig10EscalaSK(id, z, k) { const L = IG10_CELDA_SK.on && IG10_CELDA_SK.L[
 
 
 /* ---------- 5 · BOCADILLOS QUE SALTABAN DE ARRIBA ABAJO porque el plano cambia a media frase o justo al entrar (los encuentra pruebas/bocadillos.js). [quién, cómo empieza, lado]. Va por texto ---------- */
-const IG13_FIJA_SK = [['ski', '¿Has visto eso?', 'arriba'], ['ski', 'Es mío.', 'arriba'], ['grimr', 'Llevas veinte segundos', 'abajo'], ['grimr', 'No pone cuándo.', 'arriba'], ['recolectora', 'No, caballero.', 'abajo']];
+const IG13_FIJA_SK = [['ski', '¿Y preguntar?', 'arriba'], ['recolectora', 'Le voy a hacer', 'arriba'], ['ski', '¿Has visto eso?', 'arriba'], ['ski', 'Es mío.', 'arriba'], ['grimr', 'Llevas veinte segundos', 'abajo'], ['grimr', 'No pone cuándo.', 'arriba'], ['recolectora', 'No, caballero.', 'abajo']];
 for (const [who, txt, lado] of IG13_FIJA_SK) { const L = DLG.filter(q => q.who === who && q.txt.startsWith(txt)); if (L.length === 1) L[0].ladoSK = lado; else console.warn('integración: «' + txt + '» sale ' + L.length + ' veces'); }
-{ const p0 = drawSeqSK; drawSeqSK = function (t) { const r = p0(t), d = DLG.find(q => q.ladoSK && t >= q.t - .13 && t < q.end + .16); if (d) POS[d.who] = d.ladoSK === 'arriba' ? H * .9 : H * .1; return r; }; }
+{ const p0 = drawSeqSK; drawSeqSK = function (t) { const r = p0(t), d = DLG.find((q, i) => q.ladoSK && t >= q.t - .13 && t < (q._bn ? DLG[i + 1].t - .12 : q.end + .16)); if (d) POS[d.who] = d.ladoSK === 'arriba' ? H * .9 : H * .1; return r; }; }
+
+/* ---------- 6 · ENSAYO GENERAL (como en el 11): los cuadros que tardaban más de 60 ms la primera vez (los da pruebas/tirones.js con la máquina libre). Se pintan una vez en la carga ---------- */
+const IG13_LENTOS_SK = [223.92, 4.75, 65.13, 110.5, 112.38, 115.75, 158.5, 159.13, 159.38, 199.13, 227.25, 245.5, 245.63, 248.5, 248.75, 281.75, 313.88, 334.13, 378.75, 388.25, 388.38, 388.5, 395.75, 397.75, 399.63, 444.0, 445.25, 447.88, 508.75, 676.75, 716.38, 747.13, 764.88, 786.25, 851.63, 861.38, 881.13, 903.25, 935.38, 967.25, 967.75, 967.88, 982.25, 1008.0];
+/* el primer plano de Bruto a punto de llorar cambia de postura casi en cada cuadro, y cada postura nueva cuesta 33 ms */
+const IG13_LLORA_SK = Array.from({ length: 92 }, (_, i) => 245 + i / 24);
+LOAD_SK.push(['Repasando la lección…', () => { const pos = POS, cam = { ...CAM }; ctx.save(); for (const t of [...IG13_LENTOS_SK, ...IG13_LLORA_SK]) try { T = t; POS = {}; luzEmpiezaSK(t); drawSeqSK(t); luzCierraSK(t); } catch (e) { console.warn('ensayo ' + t + ': ' + e.message); } ctx.restore(); T0(); POS = pos; Object.assign(CAM, cam); luzEmpiezaSK(0); }]);
