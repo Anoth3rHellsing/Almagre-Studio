@@ -23,6 +23,8 @@ def repetidos(parts, que):
             seen.setdefault(n, p)
     if dup: print(f'nombres repetidos ({que}):\n  ' + '\n  '.join(dup)); sys.exit(1)
 def main():
+    raras = [x for x in sys.argv[1:] if x.startswith('-') and x not in ('--tag', '--keep', '--solo')]
+    if raras: print('no conozco', ' '.join(raras)); print(__doc__ or 'uso: python build.py [--tag X] [--keep] [--solo a,b]'); sys.exit(2)
     dn, en_obras = '--solo' in sys.argv and sys.argv[sys.argv.index('--solo') + 1].split(','), set()
     if dn is not False and os.path.exists(J(here, 'tanda.txt')): en_obras = {x.strip() for x in open(J(here, 'tanda.txt'), encoding='utf-8') if x.strip() and x.strip() not in dn}
     mios = lambda d: [p for p in mods(d) if os.path.basename(p)[:-3] not in en_obras]

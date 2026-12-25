@@ -99,7 +99,7 @@ function pa7Pueblo(t, D) {
   if (t < M_.nosequehacer - .1) D.vecPergamino({ en: [-306, 224], abre: t < M_.espera ? 1 : .18, fsss: t < M_.espera ? M_.fsss : undefined, con: ['viejo', 'cartero'] }); casCaballero(D, t, { en: [-330, 520], mira: 1, pose: 'mira', ...(ap ? { aplaude: true, parp: 'contento' } : {}) });
 }
 /* la tía Factura: aconseja, pone el sello y luego pasa por detrás de SKI (que se cree que trae la cuenta) */
-function pa7Tia(t, D) { const M_ = PA7, r = ruta(t, [[M_.igualito2, -44, 196], [M_.igualito2 + 1.6, -52, 256], [M_.aplauden + .84, -52, 256], [M_.aplauden + .85, 74, 232], [M_.espera + .35, 74, 232], [M_.espera + 2.9, -214, 248]]); D.vecTia({ ...r, ...(r.anda ? {} : { giro: t < M_.igualito2 + 1 ? -90 : 90 }), postura: r.anda ? undefined : t < M_.escribe - .1 ? 'emociona' : t < M_.sobreque ? 'habla' : t < M_.sello ? 'inclina' : entre(t, M_.sello + .35, M_.sello + .8) ? 'coge' : t < M_.fsss ? 'emociona' : t < M_.aplauden ? 'mira' : t < M_.espera + .4 ? 'aplaude' : 'mira' }); }
+function pa7Tia(t, D) { const M_ = PA7, r = ruta(t, [[M_.hojablanca - .11, -44, 196], [M_.hojablanca - .1, -52, 256], [M_.aplauden + .84, -52, 256], [M_.aplauden + .85, 74, 232], [M_.espera + .35, 74, 232], [M_.espera + 2.9, -214, 248]]); D.vecTia({ ...r, ...(r.anda ? {} : { giro: t < M_.igualito2 + 1 ? -90 : 90 }), postura: r.anda ? undefined : t < M_.escribe - .1 ? 'emociona' : t < M_.sobreque ? 'habla' : t < M_.sello ? 'inclina' : entre(t, M_.sello + .35, M_.sello + .8) ? 'coge' : t < M_.fsss ? 'emociona' : t < M_.aplauden ? 'mira' : t < M_.espera + .4 ? 'aplaude' : 'mira' }); }
 /* Pliego */
 const pa7PliegoEn = t => t > PA7.nosequehacer - .1 ? [32, 146] : [claves(t, [[PA7.igualito2, 26], [PA7.hojablanca - .1, 40]]), 152];
 function pa7Pliego(t, D) {

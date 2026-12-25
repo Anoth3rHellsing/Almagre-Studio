@@ -31,7 +31,7 @@ const RET_SALTA = unaVez(() => { const L = []; let n = 0; for (let t = RET.visit
 
 /* ---------- SKI ---------- */
 /* doblado un poco a lo largo, como un librillo que se cierra: así se encoge alguien de papel. ang: grados de cada mitad */
-const RET_CANTO = [72, 64, 90];
+const RET_CANTO = [72, 64, 90], RET_ASOMA = [-52, 424];
 function retLibrillo(t, D, nombre, o, ang) {
   if (ang < 3) return viaSki(t, D, nombre, o); const { en, giro, i, t0, alabeo, ...r } = o, [a, b] = viaMitades(viaPieza(t, nombre, { i, t0, ...r })); D.persona('ski_b', b, { en, giro: -90, gira: -ang, alabeo, quien: 'ski', grosor: .1, canto: RET_CANTO }); return D.persona('ski', a, { en, giro: -90, gira: ang, alabeo, quien: 'ski', grosor: .1, canto: RET_CANTO });
 }
@@ -52,6 +52,7 @@ function retSki(t, D) {
   if (t < C.fuente) return viaSki(t, D, 'quieto', { en: e, vista: 'frente' });
   /* --- en la fuente --- */
   const f = RET_F;
+  if (entre(t, C.reflejo, C.bien)) { /* se asoma, cada vez más */ const S = viaSki(t, D, 'quieto', { en: RET_ASOMA, vista: 'lado', giro: -90, alabeo: -claves(t, [[C.reflejo, 13], [C.reflejo + .9, 24]]) }); D.viaGoma(S, { vista: 'lado', u: 0 }); return S; }
   if (t < C.goma) { const r = ruta(t, [[C.fuente - .1, f[0] - 150, f[1] - 26], [R.fuente + 1.35, ...f]]), an = r.anda, S = viaSki(t, D, an ? 'anda' : 'quieto', { ...r, giro: -90, vista: 'lado', alabeo: an ? 0 : -claves(t, [[R.fuente + 1.4, 0], [R.fuente + 1.9, 9], [C.bien, 9], [C.bien + .5, 3]]) }); D.viaGoma(S, { vista: 'lado', u: 0 }); return S; }
   if (t < C.peligro) { const u = viaGomaU(t), tira = u > 0 ? u : 0, S = viaSki(t, D, 'quieto', { en: f, vista: 'espalda', giro: 180, alabeo: 7 * tira + 9 * retTiembla(t, R.plas, 7, 30), inclina: -5 * tira + 6 * retTiembla(t, R.plas, 7, 24) }); return S; }
   if (t < C.caras) { const S = viaSki(t, D, 'quieto', { en: f, giro: -90, vista: 'lado' }); D.viaGoma(S, { vista: 'lado', u: 0 }); return S; }
@@ -123,10 +124,12 @@ function retConfetis(t, D) {
 }
 actua(RET.A, RET.END, (t, D) => { const codo = entre(t, RET_CORTE.codo, RET_CORTE.nosabe); if (codo) retCodo(t, D); else RET_S = retSki(t, D); retDoblez(t, D); retOtros(t, D); retPlaza(t, D); retCorro(t, D); retConfetis(t, D); });
 
-/* el reflejo: en papel de plata, un reflejo también es un recorte. La cabeza boca abajo, con su goma, ondulada; ni pisa la columna ni se sale del agua. f: 0…3, la onda */
-const RET_RE = { cell: 1.7, n: 72, cx: -22, cz: -18 }, retReflejoQ = [0, 1, 2, 3].map(f => unaVez(() => {
-  const { cell, n, cx, cz } = RET_RE, q = viaPieza(SKRET.tengogoma, 'quieto', { vista: 'lado', i: 0 }), w = q.c.width, h = q.c.height, d = q.c.getContext('2d').getImageData(0, 0, w, h).data, G = new Px(n, n), lee = (x, y) => { const i = (y * w + x) * 4; return x >= 0 && y >= 0 && x < w && y < h && d[i + 3] > 99 ? [d[i], d[i + 1], d[i + 2]] : null; }, X0 = q.pie[0] - 8, Y0 = q.pie[1] - 45;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = (x + .5 - n / 2) * cell, v = (n / 2 - y - .5) * cell, r = Math.hypot(u, v); if (r > 50 || r < 10) continue; const a = (u - cx) / cell, b = (v - cz) / cell + Math.sin((v + f * 6.3) * .25) * 0, o = Math.round(Math.sin(v * .34 + f * PI / 2) * 1.3), sx = Math.round(X0 + a + o), sy = Math.round(Y0 + b); if (sy > q.pie[1] - 32) continue; let c = lee(sx, sy); if (!c) continue; const gx = (sx - q.pie[0]) * q.cell, gy = (q.pie[1] - sy) * q.cell, ly = lerp(111, 114, clamp((gx + 35) / 39)); if (gx > -36 && gx < 5 && Math.abs(gy - ly) < 2.7) c = [250, 240, 214]; G.pon(x, y, mixc(c, [168, 206, 222], .24).map(Math.round)); }
+/* el reflejo: en papel de plata, un reflejo también es un recorte. Él se asoma y en el agua, justo debajo, está él boca abajo: la cabeza hacia la cámara, inclinada como la suya al revés, y la goma bien clara de la careta a la nuca. f: 0…3, la onda */
+const RET_RE = { cell: 1.2, n: 88, esc: 1.12, x: -16, z: -27, rot: 14 }, retReflejoQ = [0, 1, 2, 3].map(f => unaVez(() => {
+  const { cell, n, esc, x: cx, z: cz, rot } = RET_RE, q = viaPieza(SKRET.tengogoma, 'quieto', { vista: 'lado', i: 0 }), w = q.c.width, h = q.c.height, d = q.c.getContext('2d').getImageData(0, 0, w, h).data, G = new Px(n, n), ca = Math.cos(rot * RAD), sa = Math.sin(rot * RAD), lee = (x, y) => { const i = (y * w + x) * 4; return x >= 0 && y >= 0 && x < w && y < h && d[i + 3] > 99 ? [d[i], d[i + 1], d[i + 2]] : null; };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = (x + .5 - n / 2) * cell, v = (n / 2 - y - .5) * cell; if (Math.max(Math.abs(u), Math.abs(v), (Math.abs(u) + Math.abs(v)) * .7071) > 47) continue;
+    const a = (u + Math.round(Math.sin(v * .3 + f * PI / 2) * .9) * cell - cx) / esc, b = (v - cz) / esc, gx = -14 + a * ca + b * sa, gy = 106 - (b * ca - a * sa); if (gy < 40) continue; let c = lee(Math.floor(q.pie[0] + gx / q.cell), Math.floor(q.pie[1] - gy / q.cell)); if (!c) continue; c = mixc(c, [168, 206, 222], .2);
+    const ly = lerp(111, 114, clamp((gx + 35) / 39)); if (gx > -37 && gx < 5) { const e = Math.abs(gy - ly); if (e < 3) c = [255, 246, 218]; else if (e < 4.4) c = [38, 40, 52]; } G.pon(x, y, c.map(Math.round)); }
   return G.acaba(cell, [n / 2, n / 2]); }));
 EXTRA_D.push((E, t, R_, mete, D) => ({
   retReflejo() { D.matriz(lamina(retReflejoQ[Math.floor(t * 5) % 4](), { grosor: .2, sombra: false }), m4.pon({ en: [FUENTE_EN[0], 24.2 + Math.sin(t * 2) * .2, FUENTE_EN[1]], inclina: 90, alabeo: 0 }), 'retReflejo'); },

@@ -197,7 +197,7 @@ insToma(tecT.hilo + .02, 'gota', { hasta: tecT.c48 });
 tecToma(tecT.c48 - .16, 'cuarenta y ocho', () => ({ ojo: [226, 40, -300], mira: [116, 43, -24], fov: 37 }));
 tecToma(tecT.c48que - .08, '¿cuarenta y ocho qué?', () => ({ ojo: [50, 74, -540], mira: [50, 50, 0], fov: 36 }));
 tecToma(TEC_ALZA - .08, '¿está bajando?', tecVa(TEC_ALZA, tecT.noposible, { ojo: [120, 90, -360], mira: [96, 54, -20], fov: 39 }, { ojo: [108, 88, -334], mira: [92, 54, -20], fov: 39 }));
-tecToma(tecT.noposible - .08, 'no es posible (ella)', tecVa(tecT.noposible, tecT.plic2, { ojo: [190, 54, -240], mira: [146, 50, -20], fov: 32 }, { ojo: [184, 54, -228], mira: [144, 50, -20], fov: 32 }));
+tecToma(tecT.noposible - .08, 'no es posible (ella)', tecVa(tecT.noposible, tecT.plic2, { ojo: [206, 54, -240], mira: [166, 50, -20], fov: 32 }, { ojo: [200, 54, -228], mira: [163, 50, -20], fov: 32 }));
 tecToma(tecT.plic2 - .02, 'otra gota', () => ({ ojo: [104, 62, -210], mira: [100, 28, -30], fov: 36 }));
 tecToma(tecT.c47 - .04, 'cuarenta y siete', tecVa(tecT.c47, tecT.esquina, { ojo: [30, 130, -560], mira: [10, 44, 60], fov: 40 }, { ojo: [20, 120, -520], mira: [10, 42, 60], fov: 40 }));
 tecToma(tecT.esquina, 'no sale', () => ({ ojo: [150, 56, -430], mira: [112, 40, -90], fov: 37 }));
