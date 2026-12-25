@@ -26,7 +26,7 @@ PUE.techo = t => {
   if (t < tecT.A) return null; const R = [[-660, 660, -140, -71, TEC_CY]], c = (x, z, r, y, y0 = 0) => R.unshift([x - r, x + r, z - 40, z + 40, y0 + y]);
   if (t < tecT.techo + .3) { c(-110, 130, 52, 88); return R; }
   if (t < TEC_ALZA + .1) { const { x, z } = tecAnda(t), T = (a, b, y) => R.unshift([x + a, x + b, z - 40, z + 46, y]); T(-30, 14, 40); T(14, 48, 86); T(48, 112, 132); T(112, 206, 92); T(206, 240, 120); if (t > tecT.clausula) c(-200, 66, 37, 72); return R; }
-  if (t < tecT.esquina) { c(55, -28, 24, 156); c(173, -23, 40, 72); c(210, -14, 40, 92); return R; } c(60, TEC_CZ, 26, 120, TEC_CY); c(190, TEC_CZ, 50, 80, TEC_CY); c(-260, TEC_CZ, 38, 72, TEC_CY); return R; };
+  if (t < tecT.esquina) { c(55, -28, 24, 156); c(187, -23, 40, 72); c(210, -14, 40, 92); return R; } c(60, TEC_CZ, 26, 120, TEC_CY); c(190, TEC_CZ, 50, 80, TEC_CY); c(-260, TEC_CZ, 38, 72, TEC_CY); return R; };
 
 /* LA LUZ DE TORMENTA, para quien la quiera (SKPAL también): tormentaSK(k, x, z) → { post, foco }. post va en la toma ({ post: tormentaSK(1).post }); foco, en lo que se ve (D.luz(tormentaSK(1, x, z).foco)): el claro frío que cae sobre quien esté en [x, z]. k: 0 el buen tiempo de siempre … 1 lo peor */
 function tormentaSK(k = 1, x = 0, z = 100) { const m = (a, b) => a + (b - a) * k; return { post: { expo: m(.94, .47), cont: m(.1, .34), sat: m(1.1, 1.3), tono: [m(1, .92), m(1, .97), m(1, 1.08)], vin: m(.3, 1), flor: m(.35, .7) }, foco: { en: [x - 80, 150, z - 620], col: [232, 238, 255], k: 17 * k, radio: 1500, dir: [.13, -.13, 1], cono: 60 } }; }
@@ -37,9 +37,9 @@ const TEC_CHA_N = 520, tecChaMalla = unaVez(() => { const P = new Px(64, 26), a 
   [[[5, 5], [8, 5], [4, 4], [9, 4], [6, 6], [7, 6]], [[3, 3], [10, 3], [6, 1], [1, 5], [12, 5], [5, 6], [8, 6], [7, 4]], [[1, 2], [12, 3], [5, 0], [9, 1], [0, 6], [13, 6]]].forEach((L, k) => L.forEach(([x, y], i) => { P.pon(16 + k * 16 + x, y, a[3 - (i & 1)]); if (k < 2) P.pon(16 + k * 16 + x, y + 1, a[1]); }));   // cómo rompe, en tres cuadros
   const q = P.acaba(1); return pueMalla(material({ c: q.c, w: q.c.width, h: q.c.height }, { alfa: 'mezcla', op: .9, rug: 1, brillo: 0, doble: true, sombra: false, repite: false, pixel: true, emite: [150, 176, 204], emiteK: .3 }), TEC_CHA_N); });
 function chaparronSK(t, D, k = 1) {
-  const R = (PUE.techo && PUE.techo(t)) || [], q = FILM.tomas[tomaEn(t)], c = q && q.escena === 'libro' ? (typeof q.camara === 'function' ? q.camara(t, clamp((t - q.t0) / 3), t - q.t0) : q.camara).ojo : [0, 0, -9999], L = [], N = [0, .3, -1], B = 560, [xg, zg] = tecClaro(t);
+  const R = (PUE.techo && PUE.techo(t)) || [], q = FILM.tomas[tomaEn(t)], c = q && q.escena === 'libro' ? (typeof q.camara === 'function' ? q.camara(t, clamp((t - q.t0) / 3), t - q.t0) : q.camara).ojo : [0, 0, -9999], L = [], N = [0, .3, -1], B = 560, [xg, zg] = tecClaro(t), alza = t < tecT.clac && uHoja(t, 1) > 0;
   for (let i = 0; i < TEC_CHA_N; i++) { const g = i % 7 === 0, v = g ? 800 : 1300, T = B / v + .2, s0 = t / T + hsh(i, 701), n = Math.floor(s0), s = (s0 - n) * T, j = i + (n % 4096) * 613, K = typeof k === 'function' ? k(t - s) : k; if (hsh(j, 702) >= K) continue;
-    const x = lerp(-650, 650, hsh(j, 703)), z = lerp(-132, 700, Math.pow(hsh(j, 704), 1.25)); if (Math.hypot(x - c[0], z - c[2]) < 150 || (z < zg + 12 && (hsh(j, 706) < .6 || Math.abs(x - xg - 20) < 170))) continue; let y0 = z < PZ0[0] ? TEC_CY : 0; for (const r of R) if (x > r[0] && x < r[1] && z > r[2] && z < r[3]) { y0 = r[4]; break; }
+    const x = lerp(-650, 650, hsh(j, 703)), z = lerp(-132, 700, Math.pow(hsh(j, 704), 1.25)); if (Math.hypot(x - c[0], z - c[2]) < 150 || (z < zg + 12 && (hsh(j, 706) < .6 || Math.abs(x - xg - 20) < 170))) continue; let y0 = z < PZ0[0] ? TEC_CY : alza ? puntoHoja(t, 1, LOMO - z).y : 0; for (const r of R) if (x > r[0] && x < r[1] && z > r[2] && z < r[3]) { y0 = r[4]; break; }
     const cae = (B - y0) / v; let w, h, y, x1 = x, U;
     if (s < cae) { y = B - s * v; x1 = x + (y - y0) * .1; const e = 1.5 + hsh(j, 705) * .6; if (g) { w = 6.6 * e / 1.7; h = 11 * e * 1.05; U = [6, 0, 13, 11]; } else { w = 1.5 * e; h = 26 * e * 1.3; U = [0, 0, 3, 26]; } }
     else { const f = Math.floor((s - cae) / .055); if (f > 2) continue; const e = g ? 1.5 : 1; y = y0; w = 13 * e; h = 14 * e; U = [16 + f * 16, 0, 30 + f * 16, 8]; }
@@ -47,7 +47,7 @@ function chaparronSK(t, D, k = 1) {
   if (L.length) D.pon(tecChaMalla().pon(L), {});
 }
 /* cuánta cae: arrecia mientras corren a taparla, y para cuando la hoja se levanta */
-const tecLlueve = t => lerp(.45, 1, clamp((t - tecT.A) / 2.6)) * (t < tecT.sube - .2 ? 1 : 0);
+const tecLlueve = t => lerp(.45, 1, clamp((t - tecT.A) / 2.6)) * (1 - sm((t - tecT.sube - .3) / .8));
 
 /* ---------- 3 · PIEZAS SUYAS ---------- */
 /* el contrato: 56 × 43 cm, cuelga del labio de Pliego (el pie está arriba). k 0 recién escrito … 10 en blanco: la letra baja corrida y se destiñe */
@@ -76,7 +76,7 @@ const tecCara = t => { const r = Math.max(viaRunas(t, tecT.c48 - .1, tecT.c48E),
 function tecSki(t, D) {
   const T = tecT, u = tecU(t), w = tecAnda(t), c = tecCara(t);
   if (t < T.techo) { const a = T.A + .75, r = ruta(t, [[a, 400, 112], [a + 1.4, -60, 60], [a + 1.95, ...TEC_A]], { giro: -90 }); return viaSki(t, D, 'corre', { ...r, expr: 'alarma' }); }   // llega corriendo por la derecha, pasa por delante de ella y se pone detrás
-  if (u > .001) { const r = D.viaTecho({ en: [w.x, w.z], modo: 'lado', u, anda: w.mueve, rec: w.n * 24, brusca: false, vence: 1.6 * Math.sin(t * 1.3), cara: c, ...(w.mueve ? {} : { i: Math.floor(t / .7) % 6 }) }); return r; }
+  if (u > .001 || t < TEC_ALZA) { const r = D.viaTecho({ en: [w.x, w.z], modo: 'lado', u, anda: w.mueve, rec: w.n * 24, brusca: false, vence: 1.6 * Math.sin(t * 1.3), cara: c, ...(w.mueve ? {} : { i: Math.floor(t / .7) % 6 }) }); return r; }
   if (t < T.esquina) { const v = T.c47 + 1.5, z = T.esquina - .5; if (t < T.c47 + 1.1) return viaSki(t, D, 'miraBrazo', { en: TEC_B, giro: -90, t0: TEC_ALZA + .4, ...c }); if (t < z) return viaSki(t, D, t < v + .5 ? 'miraArriba' : 'rie', { en: TEC_B, giro: -90, ...c }); return viaSki(t, D, 'anda', { ...ruta(t, [[z, ...TEC_B], [z + .5, 62, -86]], { giro: 0 }), ...c }); }
   return tecSkiBorde(t, D);
 }
@@ -105,7 +105,7 @@ function tecSkiBorde(t, D) {
 }
 /* el pico de papel, en t: { p (dónde está su punta), k (0 suelto … 1 en la mano) } */
 function tecPunta(t, S) {
-  const R = [104, 9, -69]; let p = R, k = 0; for (const [a, z] of TEC_COGE) { if (t < a) break; if (t < z) { k = sm((t - a) / .08); p = v3.mez(p, S && S.punto ? S.punto('manoI') : tecManoSki(t), k); } else { const s = t - z, m = z < TEC_CORTE ? tecManoSki(z - .02) : R, e = Math.exp(-s * 7) * Math.cos(s * 21); k = 0; p = [lerp(R[0], m[0], e), Math.max(1.5, lerp(R[1], m[1], e)), lerp(R[2], m[2], Math.abs(e))]; } }
+  const R = [104, 9, -69]; let p = R, k = 0; for (const [a, z] of TEC_COGE) { if (t < a) break; if (t < z) { k = sm((t - a) / .08); p = v3.mez(p, S && S.punto ? S.punto('manoI') : tecManoSki(t), k); p[2] += 2.6 * k; } else { const s = t - z, m = z < TEC_CORTE ? tecManoSki(z - .02) : R, e = Math.exp(-s * 7) * Math.cos(s * 21); k = 0; p = [lerp(R[0], m[0], e), Math.max(1.5, lerp(R[1], m[1], e)), lerp(R[2], m[2], Math.abs(e))]; } }
   return { p, k };
 }
 /* un pellizco de la hoja estirado hasta un punto: base [x0, x1] en la hoja, a l cm de su borde (r0: dónde está ese borde), y la punta en p. tensa 0…1. k: con la punta doblada por encima de quien la agarra */
@@ -114,13 +114,13 @@ function tecPico(t, L, p, { x: [x0, x1], l = 82, w = 11, r0 = ALTO, tensa = 0, k
   const n = 9, xb = (x0 + x1) / 2, dz = Math.sqrt(Math.max(100, l * l - (p[1] - 2) ** 2 - ((p[0] - xb) * .6) ** 2)), zh = clamp(p[2] + dz, LOMO - r0 + 5, LOMO - r0 + l), P0 = z => { const h = puntoHoja(t, 1, LOMO - z); return [xb, h.y + .9, h.z]; }, a = P0(zh), b0 = P0(lerp(zh, LOMO - r0, .7)), b = v3.mez([lerp(xb, p[0], .25), b0[1], b0[2]], v3.mez(a, p, .5), tensa * .7), Q = u => [0, 1, 2].map(e => (1 - u) * (1 - u) * a[e] + 2 * u * (1 - u) * b[e] + u * u * p[e]), an = u => lerp((x1 - x0) / 2, w / 2, Math.pow(u, .8)), N = [0, .35, -1], T4 = [[0, 0], [1, 0], [1, 1], [0, 1]], cinta = (A, B, wa, wb, c, da = 0, db = 0) => L.push([[[A[0] - wa + da, A[1], A[2]], [A[0] + wa + da, A[1], A[2]], [B[0] + wb + db, B[1], B[2]], [B[0] - wb + db, B[1], B[2]]], N, T4, c]);
   const h1 = P0(LOMO - r0 + .5); if (p[1] - h1[1] > 14) cinta([xb, h1[1] + .3, h1[2]], [xb, a[1] + .2, a[2]], (x1 - x0) * .34, (x1 - x0) / 2, [120, 108, 104]);   // lo que deja debajo
   for (let i = 0; i < n; i++) { const u = i / n, v = (i + 1) / n, A = Q(u), B = Q(v), g = Math.round(206 + 49 * Math.min(1, v * 1.5)); cinta(A, B, an(u), an(v), [g, g - 3, g - 10]); for (const s of [-1, 1]) cinta([A[0], A[1], A[2] - .5], [B[0], B[1], B[2] - .5], .9, .9, [112, 92, 88], s * an(u), s * an(v)); }
-  if (k > .5) { const c = [p[0] - 1, p[1] + 5, p[2] - 2.2], d = [p[0] - 5, p[1] - 6, p[2] - 2.6]; cinta(c, d, w * .55, 1.6, [255, 252, 244]); }   // la punta, doblada sobre el puño
+  if (k > .5) { const c = [p[0] - .5, p[1] + 3.6, p[2] - 5], d = [p[0] - 3, p[1] + 15, p[2] - 5]; cinta(c, d, 4.6, 1, [255, 252, 244]); for (const s of [-1, 1]) cinta([c[0], c[1], c[2] - .3], [d[0], d[1], d[2] - .3], .7, .7, [112, 92, 88], s * 4.6, s); }   // la hoja entra por detrás del puño y la punta le asoma por arriba
 }
 function tecDoblez(t, D, techo) {
   const T = tecT, w = tecAnda(t), sac = w.mueve ? Math.sin(((t * 1) % 1) * PI) : 0;
   if (t < T.techo) return D.doblez({ en: [-110, 124], giro: -90, guion: [[0, 'plegada'], [T.A + .3, 'tapa', .22], [T.A + 1.2, 'mira', .25], [T.A + 2.05, 'tapa', .25]] });
-  if (t < T.esquina) { const n = w.n % 1, h = w.mueve ? Math.sin(n * PI) : 0, vaA = ruta(t, [[TEC_ALZA + 3.2, w.x + 118, w.z - 5], [T.c47 + .2, w.x + 118, w.z - 5], [T.c47 + 1.1, 138, -34], [T.esquina - .1, 205, -56]], { giro: -90 }), suelta = t > T.c47 + .2;
-    return D.doblez({ ...(suelta ? vaA : { en: [w.x + 70 + 48 * sm((t - TEC_ALZA - .9) / .3), h * 2.6 + (t > TEC_ALZA + .9 ? Math.sin(clamp((t - TEC_ALZA - .9) / .3) * PI) * 9 : 0), w.z - 5], giro: t > TEC_ALZA + .9 ? lerp(-90, 90, sm((t - TEC_ALZA - .9) / .3)) : -90, alabeo: h * -3 }), guion: [[0, 'tapa'], [T.techo + .55, 'gacha', .45], [T.quehace - .15, 'tecArriba', .4], [T.detechoE, 'gacha', .5], [T.nadiepormi - .3, 'tecArriba', .5], [T.nadiepormi + .9, 'tecCobijo', .6], [T.unpoco + .7, 'tecArriba', .5], [T.clausula + .5, 'gacha', .6], [T.mojado + 1.2, 'tecAtras', .5], [T.novale + .5, 'gacha', .5], [T.novale + 2, 'tecArriba', .7], [T.oye + 1, 'disimulaT', .5], [T.yaque + 1.5, 'tecArriba', .6], [T.guarda + .6, 'gacha', .5], [T.hilo + 2.3, 'tecArriba', .25], [T.c48 + 1.5, 'tecCobijo', .5], [T.c48que + .5, 'gacha', .5], [TEC_ALZA + .3, 'tecArriba', .3], [TEC_ALZA + .8, 'tapa', .2], [T.noposible + .25, 'mira', .4], [T.noposible + 1.05, 'tecArriba', .35], [T.plic2 + .5, 'asombro', .15], [T.c47 + .3, 'mira', .3]].map(([a, p, d]) => [a, TEC_POSES[p] || p, d]) }); }
+  if (t < T.esquina) { const n = w.n % 1, h = w.mueve ? Math.sin(n * PI) : 0, vaA = ruta(t, [[TEC_ALZA + 3.2, w.x + 132, w.z - 5], [T.c47 + .2, w.x + 132, w.z - 5], [T.c47 + 1.1, 138, -34], [T.esquina - .1, 205, -56]], { giro: -90 }), suelta = t > T.c47 + .2;
+    return D.doblez({ ...(suelta ? vaA : { en: [w.x + 70 + 62 * sm((t - TEC_ALZA - .9) / .3), h * 2.6 + (t > TEC_ALZA + .9 ? Math.sin(clamp((t - TEC_ALZA - .9) / .3) * PI) * 9 : 0), w.z - 5], giro: t > TEC_ALZA + .9 ? lerp(-90, 90, sm((t - TEC_ALZA - .9) / .3)) : -90, alabeo: h * -3 }), guion: [[0, 'tapa'], [T.techo + .55, 'gacha', .45], [T.quehace - .15, 'tecArriba', .4], [T.detechoE, 'gacha', .5], [T.nadiepormi - .3, 'tecArriba', .5], [T.nadiepormi + .9, 'tecCobijo', .6], [T.unpoco + .7, 'tecArriba', .5], [T.clausula + .5, 'gacha', .6], [T.mojado + 1.2, 'tecAtras', .5], [T.novale + .5, 'gacha', .5], [T.novale + 2, 'tecArriba', .7], [T.oye + 1, 'disimulaT', .5], [T.yaque + 1.5, 'tecArriba', .6], [T.guarda + .6, 'gacha', .5], [T.hilo + 2.3, 'tecArriba', .25], [T.c48 + 1.5, 'tecCobijo', .5], [T.c48que + .5, 'gacha', .5], [TEC_ALZA + .3, 'tecArriba', .3], [TEC_ALZA + .8, 'tapa', .2], [T.noposible + .25, 'mira', .4], [T.noposible + 1.05, 'tecArriba', .35], [T.plic2 + .5, 'asombro', .15], [T.c47 + .3, 'mira', .3]].map(([a, p, d]) => [a, TEC_POSES[p] || p, d]) }); }
   if (t < T.agarra + .5) return D.doblez({ en: [lerp(222, TEC_BORDE.doblez, sm((t - T.agarra - .15) / .3)), TEC_CY, TEC_CZ], giro: lerp(90, -90, sm((t - T.agarra - .15) / .3)), guion: [[0, 'mira'], [T.esquina + .95, 'lado', .2], [T.esquina + 1.35, 'mira', .2], [TEC_CULO + .1, 'asombro', .15], [T.muerde + .3, 'gacha', .3], [T.agarra - .3, 'reposo', .3]] });
   return tecDibuja(t, D, 'doblez');
 }
@@ -233,13 +233,13 @@ const tecClaro = t => { const w = tecAnda(t), k = 1 - sm((t - tecT.sube) / 2.2);
 
 /* ---------- 7 · LO QUE PASA ---------- */
 actua(tecT.A, tecT.END, (t, D) => {
-  const S = tecSki(t, D); tecDoblez(t, D); const B = tecBrusca(t, D), P = tecPliego(t, D); tecPelusa(t, D, B, P); tecTinta(t, D); tecMigas(t, D); if (t < tecT.sube + .6) chaparronSK(t, D, tecLlueve); { const [x, z, k] = tecClaro(t); if (k > .02) D.luz(tormentaSK(k, x, z).foco); }
+  const S = tecSki(t, D); tecDoblez(t, D); const B = tecBrusca(t, D), P = tecPliego(t, D); tecPelusa(t, D, B, P); tecTinta(t, D); tecMigas(t, D); if (t < tecT.sube + 1.7) chaparronSK(t, D, tecLlueve); { const [x, z, k] = tecClaro(t); if (k > .02) D.luz(tormentaSK(k, x, z).foco); }
   if (t > tecT.oye && t < TEC_E) tecLabio(D, claves(t, [[tecT.guarda, 19], [tecT.guarda + .5, 0], [TEC_E - .5, 0], [TEC_E - .1, 7]]) * muelle((t - tecT.oye - .25) / .8) * (1 + .12 * Math.sin(t * 2.3)));
   else if (t >= TEC_E && t < TEC_CORTE) { const L = [], e = Math.max(0, tecTiron(t)), q = tecPunta(t, S); tecPico(t, L, q.p, { x: [94, 188], tensa: q.k * clamp((q.p[1] - 20) / 40), k: q.k }); if (t > TEC_TODOS) for (const o of tecPellizcos(t)) tecPico(t, L, o.p, o); D.pon(tecPicoP().pon(L), {}); }
 });
 
 /* ---------- 8 · LAS TOMAS ---------- */
-const tecToma = (t0, nombre, cam, o) => toma(t0, 'libro', cam, { nombre, ...(t0 < tecT.sube ? { post: tormentaSK(1).post } : {}), ...o }), tecVa = (t0, t1, a, b) => t => { const u = en01(t, t0, t1); return { ojo: v3.mez(a.ojo, b.ojo, u), mira: v3.mez(a.mira, b.mira, u), fov: lerp(a.fov, b.fov, u), alabeo: lerp(a.alabeo || 0, b.alabeo || 0, u) }; };
+const tecToma = (t0, nombre, cam, o) => toma(t0, 'libro', cam, { nombre, ...(t0 < tecT.sube ? { post: tormentaSK(1).post } : {}), ...o }), tecVa = (t0, t1, a, b, abre = 1) => t => { const u = en01(t, t0, t1); return { expo: lerp(1, abre, u), ojo: v3.mez(a.ojo, b.ojo, u), mira: v3.mez(a.mira, b.mira, u), fov: lerp(a.fov, b.fov, u), alabeo: lerp(a.alabeo || 0, b.alabeo || 0, u) }; };
 tecToma(tecT.A, 'ella sola, y vienen a taparla', t => travel(t, [[tecT.A, { ojo: [-112, 34, -84], mira: [-108, 60, 130], fov: 36 }], [tecT.A + .8, { ojo: [-112, 36, -98], mira: [-107, 62, 130], fov: 36 }], [tecT.A + 1.75, { ojo: [-78, 116, -385], mira: [-80, 80, 150], fov: 38 }], [tecT.techo + .12, { ojo: [-84, 110, -350], mira: [-88, 78, 150], fov: 38 }]]));
 tecToma(tecT.techo + .12, '¿qué hace?', tecVa(tecT.techo, tecT.detecho, { ojo: [-140, 44, -176], mira: [-88, 45, 130], fov: 37 }, { ojo: [-128, 42, -160], mira: [-90, 45, 130], fov: 37 }));
 tecToma(tecT.detecho - .06, 'de techo', () => ({ ojo: [-74, 52, -270], mira: [-74, 42, 130], fov: 34 }));
@@ -254,18 +254,21 @@ tecToma(tecT.novale - .06, 'ya no nos obliga nada', tecVa(tecT.novale, tecT.oye,
 tecToma(tecT.oye, 'la esquina', tecVa(tecT.oye, tecT.oye + 1.2, { ojo: [316, 32, -280], mira: [104, 52, -30], fov: 38 }, { ojo: [290, 28, -254], mira: [106, 48, -34], fov: 38 }));
 tecToma(tecT.oye + 1.15, 'mira para otro lado', tecVa(tecT.oye + 1.15, tecT.guarda, { ojo: [56, 62, -310], mira: [92, 45, 0], fov: 37 }, { ojo: [66, 60, -290], mira: [94, 45, 0], fov: 37 }));
 tecToma(tecT.guarda, 'se la guarda', tecVa(tecT.guarda, tecT.hilo, { ojo: [-236, 60, -140], mira: [-186, 48, 66], fov: 38 }, { ojo: [-240, 66, -160], mira: [-176, 48, 66], fov: 38 }));
-insToma(tecT.hilo + .02, 'gota', { hasta: tecT.c48 });
+/* el inserto de la gota pasa en el llano y lloviendo: ni casas detrás (ya se han plegado) ni adoquines debajo */
+INS.gota.telon = () => insGuarda('gota.llano', () => insHoja(insPixel(460, 400, (x, y) => { const n = insRuido(x, y, 60, 2), v = y / 400; let c = mixc([112, 124, 138], [188, 190, 184], clamp(v * 1.2 + (n - .5) * .5)); for (const f of [150, 262, 330]) if (Math.abs(y - f - (n - .5) * 3) < 1.6 && x % 11 < 6) c = mixc(c, [120, 98, 90], .5); if (insPunto(x, y, .1 + .26 * (1 - v))) c = shc(c, -.05); const r = (x * 4 + y) % 71, k = Math.floor((x * 4 + y) / 71); if (r < 4 && hsh(k, (y + 37 * k) >> 6) > .38) c = mixc(c, r < 2 ? [214, 230, 240] : [150, 172, 192], .62); return shc(c, insBy(x, y) * .035); }), { cell: .8, pie: [230, 372], grosor: 0, sombra: false }));
+INS.gota.suelo = () => insGuarda('gota.mojado', () => insHoja(insPixel(480, 300, (x, y) => { const n = insRuido(x, y, 40, 3), n2 = insRuido(x, y, 9, 6); let c = mixc([170, 170, 162], [200, 196, 182], clamp(n * 1.3 - .2)); for (const [a, b, r] of [[96, 90, 44], [150, 214, 62], [352, 96, 56], [408, 226, 40], [236, 40, 30], [300, 246, 34]]) { const d = Math.hypot(x - a, y - b) - r * (1 + (n2 - .5) * .12); if (d < 0) c = d > -2.4 ? mixc(c, [112, 88, 80], .6) : d > -5 ? mixc(c, [120, 98, 90], .3) : shc(c, -.07); } if (insPunto(x, y, .1 + .2 * n2, 6)) c = shc(c, -.05); return shc(c, insBy(x, y) * .04); }), { cell: .7, pie: [240, 190], grosor: 0 }));
+insToma(tecT.hilo + .02, 'gota', { hasta: tecT.c48, post: tormentaSK(.5).post });
 tecToma(tecT.c48 - .16, 'cuarenta y ocho', () => ({ ojo: [226, 40, -300], mira: [116, 43, -24], fov: 37 }));
 tecToma(tecT.c48que - .08, '¿cuarenta y ocho qué?', () => ({ ojo: [50, 74, -540], mira: [50, 50, 0], fov: 36 }));
 tecToma(TEC_ALZA - .08, '¿está bajando?', tecVa(TEC_ALZA, tecT.noposible, { ojo: [120, 90, -360], mira: [96, 54, -20], fov: 39 }, { ojo: [108, 88, -334], mira: [92, 54, -20], fov: 39 }));
-tecToma(tecT.noposible - .08, 'no es posible (ella)', tecVa(tecT.noposible, tecT.plic2, { ojo: [286, 53, -246], mira: [223, 49, -20], fov: 32 }, { ojo: [280, 53, -234], mira: [220, 49, -20], fov: 32 }));
+tecToma(tecT.noposible - .08, 'no es posible (ella)', tecVa(tecT.noposible, tecT.plic2, { ojo: [286, 52, -246], mira: [223, 46, -20], fov: 32 }, { ojo: [282, 52, -236], mira: [221, 46, -20], fov: 32 }));
 tecToma(tecT.plic2 - .02, 'otra gota', () => ({ ojo: [104, 62, -210], mira: [100, 28, -30], fov: 36 }));
 tecToma(tecT.c47 - .04, 'cuarenta y siete', tecVa(tecT.c47, tecT.esquina, { ojo: [30, 130, -560], mira: [10, 44, 60], fov: 40 }, { ojo: [20, 120, -520], mira: [10, 42, 60], fov: 40 }));
-tecToma(tecT.esquina, 'no sale', tecVa(TEC_E, TEC_NAM, { ojo: [150, 48, -372], mira: [116, 44, -84], fov: 36 }, { ojo: [146, 46, -350], mira: [112, 42, -84], fov: 36 }));
+tecToma(tecT.esquina, 'no sale', tecVa(TEC_E, TEC_NAM, { ojo: [150, 50, -376], mira: [116, 51, -84], fov: 36 }, { ojo: [146, 48, -354], mira: [112, 47, -84], fov: 36 }));
 tecToma(TEC_NAM, 'el mordisco', tecVa(TEC_NAM, tecT.agarra + .6, { ojo: [-90, 190, -350], mira: [-60, 16, -60], fov: 38 }, { ojo: [-70, 200, -370], mira: [-50, 18, -60], fov: 38 }));
-tecToma(TEC_TODOS, 'todos a una', tecVa(TEC_TODOS, TEC_CORTE, { ojo: [0, 34, -560], mira: [-18, 46, -60], fov: 38 }, { ojo: [-6, 24, -520], mira: [-22, 62, -60], fov: 40 }));
-tecToma(TEC_CORTE, 'el mundo entero se levanta', tecVa(tecT.sube + 1.3, tecT.sube + 2.6, { ojo: [-520, 60, -980], mira: [-20, 200, 120], fov: 40 }, { ojo: [-400, 150, -1080], mira: [-10, 300, 300], fov: 42 }));
-tecToma(tecT.sube + 2.5, 'cuelgan', t => { const e = puntoHoja(t, 1, 830); return { ojo: [-120, e.y - 150, e.z - 560], mira: [-24, e.y - 84, e.z], fov: 38, alabeo: 2 * Math.sin(t * 1.7) }; });
+tecToma(TEC_TODOS, 'todos a una', tecVa(TEC_TODOS, TEC_CORTE, { ojo: [-42, 40, -580], mira: [-38, 80, -60], fov: 39 }, { ojo: [-46, 26, -560], mira: [-40, 96, -60], fov: 41 }));
+tecToma(TEC_CORTE, 'el mundo entero se levanta', tecVa(tecT.sube + 1.3, tecT.sube + 2.6, { ojo: [-520, 60, -980], mira: [-20, 200, 120], fov: 40 }, { ojo: [-400, 150, -1080], mira: [-10, 300, 300], fov: 42 }, 1.24), { post: tormentaSK(.6).post });
+tecToma(tecT.sube + 2.5, 'cuelgan', t => { const e = puntoHoja(t, 1, 830); return { ojo: [-120, e.y - 150, e.z - 560], mira: [-24, e.y - 84, e.z], fov: 38, alabeo: 2 * Math.sin(t * 1.7), expo: lerp(1, 1.18, clamp((t - tecT.sube - 2.5) / 1.25)) }; }, { post: tormentaSK(.3).post });
 tecToma(tecT.sube + 3.75, 'cuatro hormigas', tecVa(tecT.sube + 3.75, tecP.t1 + .1, { ojo: [-160, 420, -1240], mira: [0, 420, 600], fov: 42 }, { ojo: [-120, 430, -1180], mira: [0, 430, 600], fov: 42 }));
 tecToma(tecP.t1 + .06, 'la grulla, la primera', t => { const a = tecP.t1; return travel(t, [[a + .06, { ojo: [70, 780, 20], mira: [0, 690, 760], fov: 42 }], [a + .95, { ojo: [90, 640, -20], mira: [40, 470, 760], fov: 42 }], [a + 1.5, { ojo: [80, 600, -90], mira: [40, 190, 700], fov: 43 }], [a + 2.2, { ojo: [50, 560, -200], mira: [20, 0, 330], fov: 43 }], [tecP.cae + .1, { ojo: [-30, 450, -240], mira: [-30, 0, 70], fov: 40 }], [tecT.clac, { ojo: [-30, 420, -215], mira: [-30, 0, 66], fov: 40 }]]); });
 tecToma(tecT.clac - .1, '¡clac!', tecVa(tecT.clac - .1, tecT.END, { ojo: [-40, 190, -760], mira: [-20, 150, 240], fov: 42 }, { ojo: [-40, 180, -720], mira: [-20, 146, 240], fov: 42 }));

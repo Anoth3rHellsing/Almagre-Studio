@@ -119,7 +119,7 @@ actua(SKPA1.A, SKPA1.END, pa1Escena);
   insToma(M_.pone, 'instrucciones', { hasta: M_.calla, u: t => claves(t, [[M_.pone, 0], [M_.pasouno - .5, .35], [M_.pasouno + .5, .8], [M_.calla, 1]]) });
   toma(M_.calla, 'libro', lento(fija([-112, 72, -62], [-150, -7, 120], 34, A8), fija([-116, 70, -48], [-150, -9, 120], 33, A8)), { nombre: '¿lo llevaba puesto?' });
   toma(M_.todoelrato - .1, 'libro', lento(fija([-172, 84, -186], [-152, 28, 180], 36, A8), fija([-170, 84, -174], [-152, 28, 180], 36, A8)), { nombre: 'todo el rato' });
-  toma(M_.puntos - .1, 'libro', t => { const u = en01(t, M_.nollore - .5, M_.nollore + .4); return fija([X + 6, lerp(150, 176, u), lerp(-30, -58, u)], [X + 4, 4, lerp(Z + 2, Z - 26, u)], 32, { apertura: .1 }); }, { nombre: 'dos gotas' });
+  toma(M_.puntos - .1, 'libro', t => { const u = en01(t, M_.nollore - .5, M_.nollore + .4); return fija([X + 6, lerp(150, 176, u), lerp(-30, -58, u)], [X + 4, 4, lerp(Z - 15, Z - 26, u)], 32, { apertura: .1 }); }, { nombre: 'dos gotas' });
   toma(M_.nollore + 1.7, 'pa1hoja', t => { const u = en01(t, M_.nollore + 1.7, M_.END - .5); return fija([X, lerp(262, 306, u), lerp(Z - 90, Z - 4.5, u)], [X, 4, lerp(Z - 22, Z, u)], 34, { apertura: 0 }); }, { nombre: 'no llore, que se moja' });
 }
 /* el último plano de cada escena va en un escenario aparte, el mismo libro parado en su último instante: así, si lo siguiente entra disolviendo, lo que se deshace sigue siendo lo de antes */
