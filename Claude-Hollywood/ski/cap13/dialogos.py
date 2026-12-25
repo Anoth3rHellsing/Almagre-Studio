@@ -235,7 +235,7 @@ SCENES = [
    S('Que lo use.', 'bajito', {}, k='quelouse', hold=.5), P(2.2, 'anilla'), P(2.8, 'cadena'),
    BR('¡Hay que tirar!', k='tirar', hold=.4, gap=.3),
    NE('¡Pone que no!', k='ponequeno', hold=.4, gap=.3), P(2.1, 'come'),
-   NE('...Ya no lo pone.', k='yanopone', hold=.5), P(4.5, 'tiran'), P(2.2, 'blup')]),
+   NE('...Ya no lo pone.', k='yanopone', hold=.5), P(4.5, 'tiran'), P(3.0, 'blup')]),
  # ============================== 10 · UNA DE LAS CARAS ==============================
  # orilla: la Recolectora, sin sombrero: los pequeños no la habían visto nunca así · dedal: Neto se quita el dedal y se lo pone en lo alto de la cabeza: le queda ridículo · altura: SKI está al lado: mide lo mismo que Merma; se miran, por primera vez, a la misma altura
  # gota: tin: una gota; Neto comprueba la vara · calla: la Recolectora mira la raya; mira a SKI, que ha subido con más éter del que bajó; mira a la máscara, un segundo de más; se calla

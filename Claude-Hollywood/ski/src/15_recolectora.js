@@ -509,7 +509,7 @@ if (typeof BOCADILLO_FAMILIAS !== 'undefined' && typeof BOCADILLO_KIT !== 'undef
         for (const [m, col] of [[3, C.borde], [5, C.filete]]) { R(u, m + 6, m, w - 2 * m - 12, 1, col); R(u, m + 6, h - 1 - m, w - 2 * m - 12, 1, col); R(u, m, m + 6, 1, h - 2 * m - 12, col); R(u, w - 1 - m, m + 6, 1, h - 2 * m - 12, col);
           for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const x = sx ? w - 1 - m : m, y = sy ? h - 1 - m : m, dx = sx ? -1 : 1, dy = sy ? -1 : 1; for (let k = 1; k <= 5; k++) P(u, x + dx * k, y + dy * (6 - k), col); } }
         /* la rúbrica de abajo: una voluta de pluma y la gota de éter */
-        for (let x = 0; x < 46; x++) P(u, w - 62 + x, h - 8 + Math.round(Math.sin(x * .32) * 1.6 * (1 - x / 46)), mix(C.tinta, C.papel, .45));
+        for (let x = 0; x < 20; x++) P(u, w - 36 + x, h - 8 + Math.round(Math.sin(x * .55) * 1.6 * (1 - x / 20)), mix(C.tinta, C.papel, .45));
         const gx = w - 12, gy = h - 9; for (let j = 0; j < 7; j++) { const r = j < 3 ? j * .6 : 2.4 * Math.sqrt(Math.max(0, 1 - Math.pow((j - 4.2) / 2.8, 2))); for (let i = -Math.round(r); i <= Math.round(r); i++) P(u, gx + i, gy + j - 3, i === -1 && j > 2 && j < 5 ? C.lila : C.eter); } });
       /* húmeda: la baba que rebosa por abajo */
       for (let x = 14; x < 44; x++) { const hh = Math.round(1.5 + Math.sin(x * .5) + Math.sin(x * .21)); if (hh > 0) R(u, x, h, 1, hh, mix(C.baba, C.papel, .2)); } },

@@ -20,6 +20,19 @@ repContornoSK = function (g, ring = 'K') { const h = g.length, w = g[0].length, 
   return o; };
 repEstampaSK = function (dst, src) { const w = src[0].length; for (let y = 0; y < src.length; y++) { const r = src[y], q = dst[y]; if (!q) continue; for (let x = 0; x < w; x++) { const c = r[x]; if (c !== '.' && q[x] !== undefined) q[x] = c; } } };
 
+/* ---------- 2 · LOS BOCADILLOS DE LOS PRIMEROS PLANOS DE LA RECOLECTORA (como en el 12; esto sí se ve): se arriman a la izquierda y se estrechan, para dejar libre la boca.
+   [quién, cómo empieza la línea, ancho en unidades (el de siempre: 205)]. Va por texto: si cambian los tiempos, sigue valiendo. En vertical no se toca ---------- */
+const IG13_LADO_SK = [['recolectora', '...Igual.', 170], ['recolectora', 'Muy amable.', 170], ['recolectora', 'Si un día no queda nada', 205], ['recolectora', 'Qué broma tan bien', 170], ['recolectora', 'Cuídese.', 170]];
+for (const [who, txt, an] of IG13_LADO_SK) { const L = DLG.filter(q => q.who === who && q.txt.startsWith(txt)); if (L.length === 1) L[0].estrecho = an; else console.warn('integración: «' + txt + '» sale ' + L.length + ' veces'); }
+/* bocDraw centra siempre: aquí se corre entero, sumando el desplazamiento a cada setTransform mientras dura el dibujo */
+const ig13BocSK = bocDraw, ig13MedidaSK = bocMedida;
+function ig13ConAnchoSK(an, f) { bocMedida = () => { const M = ig13MedidaSK(); return { ...M, wu: Math.min(M.wu, an) }; }; try { return f(); } finally { bocMedida = ig13MedidaSK; } }
+bocDraw = function (D, t, o) { const d = portrait() ? null : D.find(q => q.estrecho && t >= q.t - .12 && t < q.end + .15); if (!d) return ig13BocSK(D, t, o);
+  const { p, wu } = ig13MedidaSK(), dx = Math.round(W * .025 - (W - Math.min(wu, d.estrecho) * p) / 2), g = ctx, s = g.setTransform;
+  g.setTransform = function (a, b, c, e, x, y) { return typeof a === 'number' ? s.call(g, a, b, c, e, x + dx, y) : s.apply(g, arguments); };
+  try { ig13ConAnchoSK(d.estrecho, () => ig13BocSK(D, t, o)); } finally { delete g.setTransform; T0(); } };
+LOAD_SK.push(['Apartando los bocadillos…', () => { for (const an of [170, 205]) ig13ConAnchoSK(an, () => bocPrecalienta(DLG.filter(d => d.estrecho === an))); }]);
+
 /* ---------- 3 · LA CARGA, SOLO CON LO QUE SALE (como en el 11). La serie prepara a la Compañía Gris, la trinchera y la loma, que aquí no salen. Se pintan solos si alguien los pide, así que quitarlos no puede dejar un hueco ---------- */
 function ig13CargaSK(txt, fn) { const e = LOAD_SERIE_SK.find(q => q[0] === txt) || LOAD_SK.find(q => q[0] === txt); if (e) e[1] = fn; else console.warn('integración: no está la carga «' + txt + '»'); }
 ig13CargaSK('Despertando a la Compañía Gris…', () => {});
