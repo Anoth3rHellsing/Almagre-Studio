@@ -1,0 +1,37 @@
+/* =====================================================================
+   SKI · CAPÍTULO 13 · LA INTEGRACIÓN: lo que se arregla al juntar las piezas (prefijo ig13 / IG13_). Va después de todas las escenas y antes del montaje.
+   Nada de esto cambia un dibujo, salvo donde se dice.
+   ===================================================================== */
+
+/* ---------- 1 · EL CONTORNO DE LOS SPRITES (como en el 11): las mismas funciones de ../../src/ski.js y ../../src/10_reparto.js, sin crear listas en cada celda ---------- */
+const IG13_A_SK = new Int16Array(256), IG13_Z_SK = new Int16Array(256);   /* de cada fila, la primera y la última celda pintadas (vacía: 999, -1) */
+skiOutline = function (g) { const o = new Array(SKI_H), A = IG13_A_SK, Z = IG13_Z_SK, w = SKI_W;
+  for (let y = 0; y < SKI_H; y++) { const r = g[y]; let x = 0; while (x < w && r[x] === '.') x++; if (x === w) { A[y] = 999; Z[y] = -1; } else { A[y] = x; x = w - 1; while (r[x] === '.') x--; Z[y] = x; } }
+  for (let y = 0; y < SKI_H; y++) { const r = g[y], a = g[y - 1], b = g[y + 1], q = o[y] = r.slice(); let x0 = A[y] - 1, x1 = Z[y] + 1; if (a) { x0 = Math.min(x0, A[y - 1]); x1 = Math.max(x1, Z[y - 1]); } if (b) { x0 = Math.min(x0, A[y + 1]); x1 = Math.max(x1, Z[y + 1]); }
+    if (x0 < 0) x0 = 0; if (x1 > w - 1) x1 = w - 1;
+    for (let x = x0; x <= x1; x++) { if (r[x] !== '.') continue; let c = r[x + 1]; if (c && c !== '.' && c !== 'K') { q[x] = 'K'; continue; } c = r[x - 1]; if (c && c !== '.' && c !== 'K') { q[x] = 'K'; continue; }
+      if (b) { c = b[x]; if (c && c !== '.' && c !== 'K') { q[x] = 'K'; continue; } } if (a) { c = a[x]; if (c && c !== '.' && c !== 'K') q[x] = 'K'; } } }
+  return o; };
+skiStamp = function (dst, src, dx = 0, dy = 0) { for (let y = 0; y < SKI_H; y++) { const r = src[y], q = dst[y + dy]; if (!q) continue; for (let x = 0; x < SKI_W; x++) { const c = r[x]; if (c !== '.' && q[x + dx] !== undefined) q[x + dx] = c; } } };
+repContornoSK = function (g, ring = 'K') { const h = g.length, w = g[0].length, o = new Array(h); o.ox = g.ox; o.oy = g.oy;
+  for (let y = 0; y < h; y++) { const r = g[y], a = g[y - 1], b = g[y + 1], q = o[y] = r.slice();
+    for (let x = 0; x < w; x++) { if (r[x] !== '.') continue; let c = r[x + 1]; if (c && c !== '.' && c !== ring) { q[x] = ring; continue; } c = r[x - 1]; if (c && c !== '.' && c !== ring) { q[x] = ring; continue; }
+      if (b) { c = b[x]; if (c && c !== '.' && c !== ring) { q[x] = ring; continue; } } if (a) { c = a[x]; if (c && c !== '.' && c !== ring) q[x] = ring; } } }
+  return o; };
+repEstampaSK = function (dst, src) { const w = src[0].length; for (let y = 0; y < src.length; y++) { const r = src[y], q = dst[y]; if (!q) continue; for (let x = 0; x < w; x++) { const c = r[x]; if (c !== '.' && q[x] !== undefined) q[x] = c; } } };
+
+/* ---------- 3 · LA CARGA, SOLO CON LO QUE SALE (como en el 11). La serie prepara a la Compañía Gris, la trinchera y la loma, que aquí no salen. Se pintan solos si alguien los pide, así que quitarlos no puede dejar un hueco ---------- */
+function ig13CargaSK(txt, fn) { const e = LOAD_SERIE_SK.find(q => q[0] === txt) || LOAD_SK.find(q => q[0] === txt); if (e) e[1] = fn; else console.warn('integración: no está la carga «' + txt + '»'); }
+ig13CargaSK('Despertando a la Compañía Gris…', () => {});
+ig13CargaSK('Nevando en Hvítmark…', () => { decNieveBokehSK(); decPuffSK(); });
+ig13CargaSK('Subiendo a la loma…', () => { decTunelPaintSK(); });
+ig13CargaSK('Etiquetando frascos…', () => {});
+
+/* ---------- 4 · NADIE CAMBIA DE TAMAÑO A MITAD DE PLANO (como en el 10). pxCell redondea a píxeles enteros: con una cámara que avanza despacio, el dibujo daba un salto.
+   La tabla la saca pruebas/celdas.js («id desde hasta tamaño»); si alguien mueve una cámara y ya no cuadra (más de un 20 %), manda la cámara. Los nombres son los del 10 porque la prueba los busca así ---------- */
+const IG10_CELDA_SK = { on: 1, L: {} };
+for (const q of ``.split('|')) { const [id, a, z, c] = q.split(' '); if (!id) continue; (IG10_CELDA_SK.L[id] || (IG10_CELDA_SK.L[id] = [])).push([+a, +z, +c]); }
+function ig10EscalaSK(id, z, k) { const L = IG10_CELDA_SK.on && IG10_CELDA_SK.L[id]; if (!L || z - CAM.z <= 15) return k;
+  for (const q of L) { if (T < q[0]) break; if (T >= q[1]) continue; const r = ELENCO[id].cell * k * PS(z) / q[2]; if (r > .8 && r < 1.25) return k / r; } return k; }
+{ const p0 = repPintaSK; repPintaSK = function (put_, id, f, x, z, o, cabPx) { const k = o.k ?? 1, k1 = ig10EscalaSK(id, z, k); return p0(put_, id, f, x, z, k1 === k ? o : { ...o, k: k1 }, cabPx); }; }
+

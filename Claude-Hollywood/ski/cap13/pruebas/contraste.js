@@ -1,0 +1,15 @@
+/* SKI · capítulo 13 · CONTRASTE: SKI (medio negro) sobre los fondos del Poso, antes de dibujar nada. Seis fondos planos con la paleta del contrato; debajo, los mismos en gris y a tamaño de móvil.
+   uso: SK_TAG=x node pruebas/contraste.js → pruebas/out/hoja_contraste.png */
+const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
+(async () => { const tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : ''; const b = await chromium.launch(); try { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.route('**/ski-cap13*.html*', r => { let h = fs.readFileSync(path.resolve(__dirname, `../dist/ski-cap13${tag}.html`), 'utf8'); const i = h.lastIndexOf('bootFilm();'); h = h.slice(0, i) + 'FILM.load=[];' + h.slice(i); r.fulfill({ body: h, contentType: 'text/html' }); });
+  await p.goto('file://' + path.resolve(__dirname, `../dist/ski-cap13${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  const url = await p.evaluate(() => { const F = [['agua a oscuras', [[8, 7, 18], [10, 8, 22]], 0], ['agua con luces', [[14, 12, 34], [40, 34, 86]], 1], ['bruma del Poso', [[34, 36, 66], [78, 82, 124]], 1], ['barro seco', [[62, 58, 84], [128, 118, 140]], 1], ['bajo el agua, arriba', [[70, 96, 150], [24, 28, 66]], 1], ['bajo el agua, abajo', [[22, 20, 48], [8, 7, 20]], 1]];
+    const S = document.createElement('canvas'); S.width = 1290; S.height = 1000; const g = S.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, S.width, S.height); g.font = '14px monospace'; const cv = document.getElementById('cv');
+    F.forEach(([n, [c0, c1], filo], i) => { window.__prueba = t => { const G = ctx.createLinearGradient(0, 0, 0, H); ctx.setTransform(1, 0, 0, 1, 0, 0); G.addColorStop(0, `rgb(${c0})`); G.addColorStop(1, `rgb(${c1})`); ctx.fillStyle = G; ctx.fillRect(0, 0, W, H); T0();
+        camSet({ x: 0, y: -90, z: -420 }); DLIST = []; const e = skiEstadoSK(700), o = { ...e, sombra: false }; if (filo) o.borde = { col: [168, 150, 255], a: .8, fuera: true, dir: 1 };
+        ski9SK(put, t, -90, 0, { ...o, vista: 'tres4', anim: 'reposo' }); ski9SK(put, t, 10, 0, { ...o, vista: 'frente', anim: 'reposo' }); ski9SK(put, t, 100, 0, { ...o, vista: 'espalda', anim: 'reposo' }); flush(); };
+      window.__seek(5); const x = (i % 3) * 430, y = Math.floor(i / 3) * 262; g.drawImage(cv, x, y + 18, 420, 236); g.fillStyle = '#ddd'; g.fillText(n, x + 4, y + 13);
+      g.filter = 'grayscale(1)'; g.drawImage(cv, x, 540 + Math.floor(i / 3) * 190, 160, 90); g.drawImage(cv, x + 170, 540 + Math.floor(i / 3) * 190, 240, 135); g.filter = 'none'; });
+    window.__prueba = null; return S.toDataURL('image/png'); });
+  fs.mkdirSync(path.resolve(__dirname, 'out'), { recursive: true }); fs.writeFileSync(path.resolve(__dirname, 'out/hoja_contraste.png'), Buffer.from(url.split(',')[1], 'base64')); console.log('errores', errs.length, errs.slice(0, 3)); } finally { await b.close(); } })();
