@@ -209,7 +209,7 @@ SCENES = [
    G('Pulmones. Los dos.', k='pulmones', hold=.7),
    RC('Caballero. ¿Qué ha hecho?', k='quehecho', hold=.6),
    S('Ahogarse no es una herida.', k='noherida', hold=.7), P(2.2, 'antenas'),
-   S('Que no pone hasta cuándo y Pliego dice que así no vale y la pequeña no se duerme y el mayor llora', 'prisa', {}, k='tiron', hold=.05, gap=.05),
+   S('Que no pone hasta cuándo y Pliego dice que así no vale y la pequeña no se duerme y el mayor llora', 'prisa', {}, k='tiron', hold=.42, gap=.05),
    S('y hay una raya para dentro de diez años y otra que pone sombrero nuevo y yo no sé hacer sombreros y...', 'prisa', {}, k='tiron2', hold=.4), P(2.2, 'separa'),
    S('...Y ya.', 'bajito', {}, k='yya', hold=.6), P(2.1, 'silencio'),
    RC('He probado con todo. Corcho. Cera. Un piano. Solo quepo yo.', k='probado'),
