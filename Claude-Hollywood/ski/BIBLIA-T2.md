@@ -191,6 +191,17 @@ Aprobado por el director después de ver el corto (`papel-mojado/`), con este si
 - La Recolectora: «¿Y si un día no queda nada suyo, caballero, de quién será lo que quede?»
 
 **El precio:** los pulmones, buceando a por ella. Sí, a por ella.
+**Al escribirlo** (`cap13/GUION.md`, aprobado tal cual):
+- El mundo se llama **el Poso**. Los pequeños: **Bruto, Neto, Tara y Merma**. Lo que la Recolectora le decía a SKI desde el capítulo 4 («ha engordado», «se revaloriza», «aprox.», «merma») es lo que les dice a sus hijos.
+- El contrato es «Cuidar de los pequeños.» y no tiene letra pequeña. Le falta la fecha: ella no pensaba volver. Tapaba el desagüe con el cuerpo.
+- Tenía preparado un tarro con cojín para SKI, y nueve más, lavados cada jueves, para los otros. SKI le deja el suyo a Merma.
+- Los pulmones los rompe SKI a propósito, porque ahogarse no es una herida y romperse sí. Grímr le pide que no lo haga por él. Desde aquí SKI no respira.
+- **Lo que pone por un lado lo quita del otro:** el éter que alarga un brazo encoge el cuerpo. Es la regla que hace falta en el 16.
+- La chistera era de **Sixten**, el sexto, que era sombrerero y saluda desde el capítulo 5. Se queda de tapón. En el 16, la Recolectora lleva **el dedal**.
+- Grímr lee los nueve nombres y no los anota: se los aprende. En el 16 los dice. El público solo ha leído Eyvind y Sixten.
+- La broma de las sobras va por la tercera vez, y Grímr dice que empieza a hacerle gracia.
+- El nivel sube un dedo cuando a SKI se le rompen los pulmones. Solo lo ve ella.
+- En el espejo, el cuerpo respira con la respiración de SKI y hace un aro.
 **Tarjeta:** 60 %. Sin música.
 
 ### 14 · La cabra
@@ -254,7 +265,7 @@ Aprobado por el director después de ver el corto (`papel-mojado/`), con este si
    - SKI: «Llevo dos temporadas buscando algo mejor. No hay.»
 
    Es la frase que dejó a medias con Pim en el capítulo 1: «Porque alguien tiene que... no sé. Ya se me ocurrirá algo mejor.»
-7. **La cuenta de Grímr.** No sale gratis. SKI le lleva delante de la balda. Grímr dice los nueve nombres en voz alta, uno por uno, con una voz que se le rompe. A cada nombre, un Hueco afloja la postura y se sienta. No vuelven: descansan. La Recolectora se los lleva al pantano, con permiso, y con la chistera en la mano.
+7. **La cuenta de Grímr.** No sale gratis. SKI le lleva delante de la balda. Grímr dice los nueve nombres en voz alta, uno por uno, con una voz que se le rompe. A cada nombre, un Hueco afloja la postura y se sienta. No vuelven: descansan. La Recolectora se los lleva al pantano, con permiso, y con el dedal en la mano (la chistera se quedó de tapón en el 13). Los tarros están lavados.
 8. **La pregunta tres.** SKI: «¿Puedo volver a casa?» · Grímr: «No quiero contestar.» · SKI: «Tienes que decirlo.» · Grímr: «...Sí. Desde el cuarto mundo.» Silencio. SKI se ríe el primero.
 9. **El salto.** Lo abre SKI. Sale torcido, como Ganga. En la cueva de Hvítmark recoge su casco abollado y se lo pone a Grímr. Se asoma a la loma: abajo, la Compañía Gris. Pim levanta la cabeza. SKI saluda con la mano y no baja todavía.
    - SKI: «Antes tengo que pedir perdón en un sitio.»
