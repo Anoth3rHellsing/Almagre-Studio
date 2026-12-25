@@ -175,3 +175,38 @@ Lee, además del contrato: tu tramo de `GUION.md` y de `dialogos.py` (cada marca
 10. **Hornea en `LOAD_SK`** las poses, los decorados y los encuadres que vayan a aparecer en un corte. Objetivo: mediana ≤ 25 ms y ningún cuadro por encima de 60 después de cargar.
 11. No toques los archivos de otros. Si algo está mal, arréglalo en el tuyo si puedes y pídelo en tu informe.
 12. Antes de entregar, mira **tu** hoja entera: ¿se entiende sin leer?, ¿me río donde toca?, ¿qué tres planos son los más flojos? Rehaz esos tres.
+
+## Notas de dirección tras la primera tanda (léelas antes de rodar)
+Los once módulos construyen juntos, sin errores. Lo que ya está hecho no se vuelve a dibujar en las escenas. La API exacta está en la cabecera de cada módulo y en `/tmp/claude-0/s/817139543542/scratchpad/informes/cap13-<agente>.md`.
+
+**Quién pone qué**
+| Para… | Se usa | Y no se repite |
+|---|---|---|
+| El almacén, los nueve, el espejo y la losa | `esjPuertaSK`, `esjNueveSK`, `esjEspejoSK`, `esjLosaSK` (17) | la luz: ya va dentro |
+| El cielo de caños y la tubería | `cnoCieloSK`, `cnoTuberiaSK` (20), con `camSet(cnoCamSK(…))` **antes** | las velas y la luz de las bocas |
+| La orilla | `oriOrillaSK(put, t, { plano })` (22): `D.sitios`, `D.opcSK(x, z)` | farol, motas, gotas, nieve al revés, `BLUP`, `luzAmbSK` |
+| La casa y la alcoba | `frsCasaSK`, `frsAlcobaSK` con `frsCamSK('alcoba.brazo')` (24) | vela, farol y el tarro de Tara (lo mueve el decorado) |
+| Bajo el agua | `honBajaSK`, `honEmbudoSK`, `honFondoSK`, `honBurbujaSK`, `honSuperficieSK` (26); los personajes, con `D.en` | la luz, el tapón y las luces que suben |
+| Los insertos | `uti…PintaSK(t, { a })` (16), a pantalla completa y en vez de la escena | — |
+| La letra de los caños, los tarros, los carros, la mesa | `utiCanoSK`, `utiTarroSK`, `utiCarroSK` (`vista: 'frente'` en las vistas `frente` y `detras`), `utiTazaSK`… | — |
+| Primeros planos | `peqCaraSK(t, cual)` (12) y `rc13CaraSK(t, cual)` (14) | — |
+| SKI | `ski13SK(put, t, x, z, { ...skiEstadoSK(t), ...D.opcSK(x, z), anim, vista, dir })` (10) | — |
+| El brazo | `estBrazoSK` (18_estira) con `luzManoSK` | — |
+
+**Reglas que han salido de mirar las hojas**
+1. **`luzHaloSK` detrás de SKI** en la orilla, el agua, el fondo y el té. Donde menos despega: `embudo.aro` y los generales del fondo.
+2. **`reco13SK`, nunca `recolectoraSK`.** En la puerta va por delante del marco: `reco13SK(put, t, -150, 896, { ...D.opcSK(-144, 944), anim: 'llenaPuerta' })`. A z 944 el hueco la recorta y parece un bloque.
+3. **Para que hable la Recolectora encajada, primer plano** (`rc13CaraSK`: encajada, dieron, quita). De lejos no se le ve la boca.
+4. **Cámara quieta en la tubería, en el embudo y en el fondo**: solo zum y `tx`/`ty`. En `baja` y en la burbuja es libre. En la tubería, quieta quiere decir que se corta entre `lado`, `dos`, `ski`, `boca`, `detras` y `frente`.
+5. **El remolino solo se ve en `gira`, `gira.alto` y `gira.cerca`.** Para mirar los caños desde el suelo, `cielo.arriba`.
+6. **La burbuja no se toca**: ni bocadillo, ni rótulo, ni nada más en el cuadro.
+7. **`neto` en `peqCaraSK`** arranca en «¿Cuántos años tiene usted?»; en `hilito` el vaho sale hacia la izquierda, así que en el plano general de antes y de después SKI está a la izquierda de Merma.
+8. **La escalera y el cubo de éter se hacen en medio segundo o menos**: a medio hacer no se entienden.
+9. **Los dedos de `cuentaDedos` no se cuentan de lejos**: plano medio o corto, sin acercarse a la cara.
+10. **Continuidad**: Ganga se queda con Brusca desde el final de `SKHAS` hasta el té; la capa, sobre el tarro grande desde `SKHAS` hasta que SKI la recoge en `SKMEL`; la chistera se queda en el agujero para siempre; el dedal es de la Recolectora desde `SKCAR`; la pelusa, en la cabeza de Merma siempre. SKI no respira desde la burbuja: ni pecho, ni vaho, ni hombros, salvo el suspiro mudo de `SKARO`.
+11. **`SKTAL.tiron` dura ahora 0,37 s más.** Todo se cuelga de las marcas; no escribas segundos a mano.
+12. Los planos cuelgan de las marcas de `dialogos.py`. Entre la última palabra de una frase y el corte, deja al menos 0,3 s.
+
+**La carga.** Hoy son 22,5 s sin GPU y con la máquina a medias, con 77 pasos: es mucho. Cada escena hornea solo lo suyo y con medida: **como mucho 1,5 s**, por filas y animaciones concretas (`sk13HornoSK(t, [{ anim, vista, filas }])`), nunca «todo por si acaso». Si un corte da un tirón, hornea ese cuadro, no la escena.
+
+**Cómo probar deprisa.** Un solo navegador por agente; quita las cargas que no uses, como hacen `pruebas/orilla.js` y `pruebas/espejo13.js`. Copia el esqueleto de una de esas y cambia lo que haga falta. Antes de entregar, una pasada con la carga entera.
