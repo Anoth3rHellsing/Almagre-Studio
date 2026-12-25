@@ -288,11 +288,10 @@ const pueGente = (t, D) => { D.ski({ en: [-60, 120], vista: 'frente', anim: 'qui
 const pueMirate = (t, D) => { D.ski({ en: [112, 440], vista: 'frente', anim: 'quieto', alabeo: 24 }); };
 /* pueblo: un encuadre por segundo (0…14) con el pueblo abierto; 20 + s: la película desde SKRET.clac − 0,5 */
 const PUE_ORDEN = Object.keys(PUE_ENC);
-banco('pueblo', { t0: SKRET.clac + 6, pagina: 1, popups: true, camara: t => PUE_ENC[PUE_ORDEN[clamp(Math.floor(t - SKRET.clac - 6), 0, PUE_ORDEN.length - 1)]], vivo: (t, D) => { pueVida(t, D); (Math.floor(t - SKRET.clac - 6) === 7 ? pueMirate : pueGente)(t, D); } });
+banco('pueblo', { t0: SKRET.clac + 6, pagina: 1, popups: true, camara: t => PUE_ENC[PUE_ORDEN[clamp(Math.floor(t - SKRET.clac - 6), 0, PUE_ORDEN.length - 1)]], vivo: (t, D) => { pueVida(t, D); { const n = Math.floor(t - SKRET.clac - 6); if (n !== 8) (n === 7 ? pueMirate : pueGente)(t, D); } } });
 banco('abre', { t0: SKRET.clac - .4, pagina: 1, popups: true, camara: PUE_ENC.general, vivo: (t, D) => { pueVida(t, D); if (t < SKRET.clac + 20) D.ski({ en: [-40, 90], vista: 'espalda', anim: 'quieto' }); } });
 banco('pliega', { t0: SKPAL.doblan - .4, pagina: 1, popups: true, camara: PUE_ENC.general, vivo: (t, D) => { pueVida(t, D); pueGente(t, D); } });
 banco('dias', { t0: SKPAL.dia, pagina: 1, popups: true, camara: PUE_ENC.general, vivo: (t, D) => { pueVida(t, D); pueGente(t, D); } });
-banco('suelo1', { t0: SKRET.clac - 1, pagina: 1, popups: false, camara: { ojo: [-260, 420, -200], mira: [-300, 0, 220], fov: 40 }, vivo: () => { } });
 banco('nube', { t0: SKPAL.nube, pagina: 1, popups: true, camara: t => Math.floor((t - SKPAL.nube) * 2) & 1 ? PUE_ENC.arriba : PUE_ENC.general, vivo: (t, D) => { pueVida(t, D); pueGente(t, D); } });
 banco('lluvia', { t0: SKPAL.gota, pagina: 1, popups: true, camara: { ojo: [0, 240, -640], mira: [20, 130, 200], fov: 44 }, vivo: (t, D) => { pueVida(t, D); pueGente(t, D); } });
 muestra('pueblo', () => [casaAzul, casaMalva, casaLibro, casaVerde, casaRosa, panaderia, paragueria, casaCoral, correos, casaMostaza].map((q, i) => ['casa ' + i, q()]).concat([['torre', torre()], ['muelle', torreQ(26, 2)]]));

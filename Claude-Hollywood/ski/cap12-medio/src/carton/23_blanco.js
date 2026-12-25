@@ -10,8 +10,6 @@ const papelB = (g, w, h, c) => { g.fillStyle = c; g.fillRect(0, 0, w, h); for (l
 /* el doblez de una hoja que ha estado plegada en cuatro: la arista clara y su sombra */
 const blaDoblez = (g, w, h) => { for (const [x, y, a, b] of [[w / 2, 0, 0, h], [0, h / 2, w, 0]]) { g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x - (a ? 0 : 3), y - (b ? 0 : 3), a || 3, b || 3); g.fillStyle = 'rgba(196,170,146,.42)'; g.fillRect(x, y, a || 3, b || 3); } };
 PAGS[4] = { suelo: unaVez(() => M.pinta(1320, 830, (g, w, h) => { papelB(g, w, h, '#fcf5e6'); blaDoblez(g, w, h); g.fillStyle = 'rgba(190,164,138,.3)'; g.fillRect(0, 0, w, 10); })), fondo: unaVez(() => M.pinta(1320, 830, (g, w, h) => { papelB(g, w, h, '#fbf4e6'); blaDoblez(g, w, h); })) };
-/* las paredes del cuarto no dan sombra: si no, el sol bajo no llega a la página */
-MESA_C.sombra = false;
 /* sol alto y blanco; al atardecer (tardeSK) baja por la izquierda, se pone naranja y las sombras cruzan la página */
 LUCES[4] = t => { const u = clamp(tardeSK(t)), L = horaLuz(lerp(11, 16.4, u), { az: lerp(222, 243, sm(u)), el: lerp(47, 17, sm(u)), ambiente: lerp(.66, .58, u), nubes: 0, niebla: { k: .02, col: mixc([226, 218, 206], [240, 190, 160], u) } });
   L.sol.col = mixc([255, 246, 228], [255, 194, 124], u); L.sol.k = lerp(1.4, 1.95, u); L.cielo.arriba = mixc([220, 218, 214], [220, 192, 200], u); L.cielo.horizonte = mixc([238, 232, 220], [250, 206, 176], u); L.cielo.suelo = mixc([206, 190, 172], [210, 172, 156], u); return L; };
@@ -65,7 +63,7 @@ function blaCirculo(D, x, z, r, u = 1, o = {}) {
   const ojo = CAMU ? CAMU.ojo : [0, 200, -600], hondo = o.hondo ?? 460, w = clamp(u), v = clamp(u - 1), d = v <= 0 ? 0 : hondo * (v < .16 ? .035 * sm(v / .16) : .035 + .965 * Math.pow((v - .16) / .84, 2.1)), N = CIRCULO_N, L = [], bo = a => r + Math.abs(Math.sin(a * 24)) * 1.8;
   const en = (a, q, y) => [x + Math.cos(a) * q, y, z + Math.sin(a) * q], baja = (dd, a) => { const s = ojo[1] / (ojo[1] + dd); let X = ojo[0] + (x + Math.cos(a) * bo(a) - ojo[0]) * s - x, Z = ojo[2] + (z + Math.sin(a) * bo(a) - ojo[2]) * s - z; const q = Math.hypot(X, Z), m = bo(Math.atan2(Z, X)) - .1; if (q > m) { X *= m / q; Z *= m / q; } return [X, Z]; };
   const disco = (dd, col, y) => { const s = ojo[1] / (ojo[1] + dd), cx = (ojo[0] + (x - ojo[0]) * s - x) * .999, cz = (ojo[2] + (z - ojo[2]) * s - z) * .999, q = Math.hypot(cx, cz), k = q > r * .97 ? r * .97 / q : 1, C = [x + cx * k, y, z + cz * k]; for (let i = 0; i < N; i++) { const a = baja(dd, i / N * TAU), b = baja(dd, (i + 1) / N * TAU); L.push([[C, [x + a[0], y, z + a[1]], [x + b[0], y, z + b[1]], C], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], col]); } };
-  if (d > .3) { let y = .5; const K = HONDO_C.filter(q => q[0] < d); K.forEach(([, c], i) => { disco(i ? K[i][0] : 0, c, y += .07); }); disco(d, d > 150 ? NIEVE_ : mixc([247, 238, 220], [190, 166, 158], clamp(d / 150)).map(Math.round), y += .07); D.pon(circuloMalla().pon(L), {}); }
+  if (d > .3) { let y = .5; const K = HONDO_C.filter(q => q[0] < d); K.forEach(([, c], i) => { disco(i ? K[i][0] : 0, c, y += .07); }); disco(d, d > 150 ? NIEVE_ : mixc([233, 224, 206], [190, 166, 158], clamp(d / 150)).map(Math.round), y += .07); D.pon(circuloMalla().pon(L), {}); }
   /* el corte: una línea de mordisquitos que da la vuelta */
   const Q = [], n = Math.round(CIRCULO_N * w); for (let i = 0; i < n; i++) { const a = -PI / 2 + i / N * TAU, b = -PI / 2 + (i + 1) / N * TAU, g = d > .3 ? 1.6 : 2.6; Q.push([[en(a, bo(a) - g * .5, 1.4), en(b, bo(b) - g * .5, 1.4), en(b, bo(b) + g * .5, 1.4), en(a, bo(a) + g * .5, 1.4)], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], d > .3 ? [236, 218, 192] : [150, 120, 108]]); if (d <= .3) Q.push([[en(a, bo(a) + 1.3, 1.3), en(b, bo(b) + 1.3, 1.3), en(b, bo(b) + 3, 1.3), en(a, bo(a) + 3, 1.3)], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [255, 252, 242]]); } if (n) D.pon(cantoMalla().pon(Q), {});
   /* lo de dentro: homotecia desde el ojo, para que quede por delante del dibujo sin cambiar de sitio en pantalla */
@@ -90,7 +88,7 @@ const BLA_ENC = {
   plaza: { ojo: [0, 150, -430], mira: [0, 135, 420], fov: 42 },
   circulo: { ojo: [40, 330, -430], mira: [0, 30, 170], fov: 40 },
   cenital: { ojo: [0, 560, -160], mira: [0, 0, 150], fov: 40 },
-  huella: { ojo: [0, 62, 18], mira: [0, 0, 104], fov: 34 },
+  huella: { ojo: [0, 78, 74], mira: [0, 0, 101], fov: 32 },
 };
 /* ---------- bancos y muestras ---------- */
 const blaDos = (t, D) => { if (D.dobColgada && D.viaTendido) { const C = blaCuerda(t, D, { carga: [-150, -70, 78], pinzas: false }); D.dobColgada({ en: C.punto(-110) }); const r = D.viaTendido({ en: C.punto(78) }); D.viaBrusca({ pos: t > SKSOL.rato ? 'muerdeCapa' : 'quieta', en: [r.muerde[0] - 70, C.z + 8] }); return C; } const C = blaCuerda(t, D, { carga: [-95, 85] }), h = typeof dobHoja === 'function' ? dobHoja() : blaHojaQ(); D.persona('doblez', h, { base: C.base(-95), en: [0, -118, 0], fijo: true, vuela: true }); D.persona('ski', skiQ(t, { anim: 'quieto', vista: 'frente' }), { base: C.base(85), en: [0, -150, 0], fijo: true, vuela: true }); return C; };

@@ -11,31 +11,31 @@
      giro 90 lo ESPEJA: la mano del guante parece la otra. Donde importe qué mano es, que mire a la derecha o de frente.
      de frente: la derecha, a la izquierda de la pantalla. De espaldas: la derecha, a la derecha. (De frente y de espaldas viaSki no espeja nunca.)
 
-   CATÁLOGO: postura (vistas; una = se hace una vez) · dónde quedan las manos, en cm desde los pies, mirando a la derecha: I guante, D tinta · marcas de dialogos.py
+   CATÁLOGO: postura (vistas; una = se hace una vez) · dónde quedan las manos, en cm desde los pies, mirando a la derecha: I guante, D tinta (→ camino, … margen; para poner algo en la mano, siempre punto('manoI'): banco manos lo comprueba) · marcas de dialogos.py
      quieto (3/4, frente, espalda, lado)  I 25,56 · D −14,51          en cualquier sitio
      anda (3/4, frente, espalda, lado)                                 SKRET.nada · SKTEC.andan · SKBCO.nada
      corre (3/4, frente) brazos abiertos  I 61,103 · D −46,95          SKBCO.corre (de frente es la buena: blanca y enorme)
      rie · alarma (I 43,72 · D −32,64) · mira (a los dos lados) · miraArriba (la nube, la pared: SKPAL.nube, SKTEC.sube)
      silba (los ojos cerrados)                                         SKCAE.silba
      espera (mira alrededor; 18 cuadros)                               SKPA7.espera · SKRET.mira
-     nosabe (cambia de pie, no sabe dónde poner las manos)             SKRET.nosabe · SKPA7.nosequehacer
+     nosabe (cambia de pie, se rasca la capucha, I 33,126)             SKRET.nosabe · SKPA7.nosequehacer
      abreBoca (una) va a hablar y la cierra                            SKPA7.abreboca · SKPA1.promete
      tapa (una) · tapado · destapa (una) el brazo con la capa          SKRET.enblanco · SKRET.destapa
      miraBrazo (una) se mira el DERECHO, D 30,82                       SKTEC.hilo · SKTEC.bajando
      miraMano (una) se mira la IZQUIERDA, I 38,82                      SKPAL.mano
      tocaBrazo se toca el derecho con la izquierda, I −1,69            SKRET.trazo · SKMAR.cerco
-     sacude el brazo derecho, D 29…34,82…92                            SKCAS.sacude
-     palpa se busca por la ropa, I −17,72 → 33,59                      SKCAE.palpa
-     estira (una) da la IZQUIERDA, I 55,85                             SKPAL.mano · SKPAL.cuesta
+     sacude el brazo derecho, D 29…43,51…92                            SKCAS.sacude
+     palpa se busca por la ropa, I −17,72 → 35,59 → 9,69               SKCAE.palpa
+     estira (una) da la IZQUIERDA, I 59,87                             SKPAL.mano · SKPAL.cuesta
      senala (una) con la izquierda, I 51,90                            SKPA7.pueblo
-     firma (I 25,56: la hoja va ahí)                                   SKPAL.firma
-     tira (bucle) y tiraContento, hacia atrás con todo el cuerpo: I 39,77 → 32,77; lo que tira va ahí, a su derecha   SKMAR.tira · SKCAS.tira1, tira2 · SKTEC.esquina
-     agarra (una; 3/4 y espalda) el borde del suelo, I 45,12 · D 32,9  SKTEC.agarra · alza (una; 3/4 y espalda) lo sube a la cintura, I 39,61
+     firma (una) con la DERECHA y una pluma blanca, D 18…47,61…82; la hoja, en la izquierda: I 46,66 fija mientras firma (cuadros 1 a 12)   SKPAL.firma
+     tira (bucle) y tiraContento, hacia atrás con todo el cuerpo: I va y viene de 39,77 a 8,72; lo que tira va en punto('manoI')   SKMAR.tira · SKCAS.tira1, tira2 · SKTEC.esquina
+     agarra (una; 3/4 y espalda) el borde del suelo, I 45,12 · D 32,9  SKTEC.agarra · alza (una) lo sube: en 3/4, hasta la cintura (I 39,61); de espaldas, hasta por encima de la cabeza (I −22,171)
      cuelga (3/4, espalda) de las manos: I 20,165 · D −14,163          SKTEC.sube (con D.cuelga, agarre 164)
      resbala (brazos arriba, la capa volando)                          SKTEC.resbalan · SKMAR.pasa (con D.resbala)
      sienta (una) → sentado (I 40,25 · D −27,17) · sentadoAbajo · junto (manos en las rodillas) · pensativo (la barbilla en la izquierda) · sentadoMiraBrazo · dedos (mueve los de la derecha, D 12,40)     SKPA1.sienta, novolver, piensa · SKPA7.miradodos
      lee (sentado, una hoja en la izquierda, I 53,43)                  SKPA1.lee
-     dobla (de rodillas; alisa con la IZQUIERDA, I 54,22) · rodillas · rodillasMira    SKPA7.dobla, busca · abre (una) levanta un pliegue, I 45…60,35     SKPA1.abre
+     dobla (de rodillas; alisa con la IZQUIERDA, I 36…56,22…33) · rodillas · rodillasMira    SKPA7.dobla, busca · abre (una) levanta un pliegue, I 45 → 60,35…48     SKPA1.abre
      yema (una) la yema del índice izquierdo por el doblez: I 34,9 → 60,9 con los ojos cerrados    SKPA7.yema
      plano (frente, brazos abiertos) lo usa viaHoja · techo (frente, 3/4) lo usa D.viaTecho
 
@@ -45,11 +45,11 @@
      D.viaTecho({ en, modo })       de techo, con Brusca (SKTEC.techo; modo 'lado' para SKTEC.lado y andan)
      D.viaTendido({ en })           de la cuerda, con dos pinzas y la capa cada vez más mordida (SKSOL)
      D.viaMuneco({ … })             SKI de frente ARTICULADO: cada brazo y cada pierna son tiras con sus bisagras
-     D.viaBlanco({ en, cerca })     el muñeco haciendo SKBCO entero, de la pierna que se dobla a los dedos. viaCamBco('medio' | 'cerca' | 'brazo' | 'mano' | 'planta', en) da el encuadre
+     D.viaBlanco({ en, cerca })     el muñeco haciendo SKBCO entero, de la pierna que se dobla a los dedos. viaCamBco('medio' | 'cerca' | 'brazo' | 'mano' | 'dedos' | 'planta', en) da el encuadre
      viaBrazo({ tinta, cell })      el brazo solo, estirado, colgando del hombro
    LA CARETA: D.viaGoma(R, { vista, u, hacia }) · viaGomaU(t) · viaRunas(t, a, z) para la opción runas
    LOS DEMÁS: D.viaBrusca({ pos, … }) · D.viaPelusa({ … }) · D.viaPliego({ … }) · viaContrato(mojado): cada uno, documentado en lo suyo.
-   Muestras: ski, brusca, pliego, viabrazo. Bancos: hoja, techo, techo_lado, dobla, brazo (y brazo_medio, _brazo, _mano, _planta), pliego, pliego_gira, goma, tendido, pasea.
+   Muestras: ski, brusca, pliego, viabrazo. Bancos: hoja, techo, techo_lado, dobla, brazo (y brazo_medio, _brazo, _mano, _dedos, _planta), pliego, pliego_gira, goma, tendido, pasea, otros (runas, pelusa, Brusca cuelga), manos (el catálogo con una marca en el guante), bocas (Brusca con una marca en los dientes).
    ===================================================================== */
 /* ---------- 1 · LAS POSTURAS NUEVAS DE SKI (se suman a SKI.ANIM con nombre via…; las piezas son las de siempre). Ninguna lleva la espada en la mano ---------- */
 { const r = Math.round, sin = Math.sin, N = (n, f) => Array.from({ length: n }, (_, i) => f(i, i / n)), ev = (i, ...v) => v[i % v.length], AN = SKI.ANIM, TI = SKI.ANIM_T, AV = SKI.AVANCE;
@@ -99,7 +99,7 @@
   p4('viaSienta', sk9Inter([[0, QU({ hy: 2, ojos: 'abajo', k9: { capaA: 2, capaAn: .85 } })], [.4, P({ dy: 7, hx: 2, hy: 3, ojos: 'abajo', cerca: pC(24, 57, 'plano', 7), lejos: pL(32, 57, 'plano', 7), bC: c_(-6, 6, -8, 12), bL: c_(6, 5, 9, 8), k9: { skew: 5, capaA: 14, capaAn: .85 } })], [.75, SU({ dy: 13, hy: 1, ojos: 'parpadeo', bC: c_(-6, 6, -9, 10), bL: c_(6, 6, 9, 10), cerca: [[30, 47], [35, 57], 'plano'], lejos: [[33, 46], [39, 56], 'plano'] })], [1, SU()]], 9), .07);
   p4('viaSentado', N(6, i => SU({ hx: ev(i, 1, 1, 2, 2, 2, 1), hy: i > 2 ? 1 : 2, ojos: i === 4 ? 'parpadeo' : 'neutro' })), .55);
   p4('viaSentadoAbajo', N(6, i => SU({ hx: 2, hy: i > 2 ? 4 : 3, ojos: i === 4 ? 'parpadeo' : 'abajo' })), .55);
-  p4('viaPensativo', N(6, i => RO({ hx: 2, hy: 3, ojos: ev(i, 'lado', 'lado', 'arriba9', 'arriba9', 'parpadeo', 'abajo'), bC: c_(7, 6, 14, 5), bL: c_(9, 6, 5, 0), k9: { capaA: 18 } })), .5);
+  p4('viaPensativo', N(6, i => RO({ hx: 2, hy: 3, ojos: ev(i, 'lado', 'lado', 'arriba9', 'arriba9', 'parpadeo', 'abajo'), bC: c_(7, 6, 14, 5), bL: c_(12, 7, 8, -1), k9: { capaA: 18 } })), .5);
   p4('viaJunto', N(6, i => RO({ hx: 1, hy: i > 2 ? 2 : 3, ojos: ev(i, 'neutro', 'abajo', 'abajo', 'neutro', 'parpadeo', 'lado'), bC: c_(7, 6, 15, 7), bL: c_(6, 6, 7, 7), k9: { capaA: 18 } })), .6);
   p4('viaSentadoMiraBrazo', N(6, i => SU({ hx: 0, hy: 3, ojos: i === 4 ? 'parpadeo' : 'abajo', bC: c_(1, 7, 9, 5 + (i > 2 ? 1 : 0)), bL: c_(5, 7, 8, 11) })), .4);
   p4('viaDedos', N(4, i => SU({ hx: 0, hy: 3, ojos: ev(i, 'abajo', 'abajo', 'neutro', 'abajo'), bC: c_(2, 7, 10, 3), k9: { obj: [[i & 1 ? 'puno' : 'abierta', 'D', 0, 0, 1]] } })), .26);
@@ -151,7 +151,7 @@ function viaPieza(t, nombre, o = {}) {
   const { vista, u, i: i0, t0, rec, anda, ...r } = o; if (F.pasos && !anda && i0 === undefined && u === undefined) F = VIA_SKI.quieto; const v = vista && vista !== 'auto' ? vista : Object.keys(F.v)[0], a = F.v[v]; if (!a) throw new Error(`viaSki: «${nombre}» no tiene vista «${vista}» (tiene: ${Object.keys(F.v).join(', ')})`);
   const N_ = SKI.ANIM[v][a].length, L = F.L || null, n = L ? L.length : N_, s = F.s || SKI.ANIM_T[v][a] || .2, k = Math.floor(Math.max(0, t - (t0 ?? 0)) / s + 1e-4);
   let i = i0 !== undefined ? i0 : u !== undefined ? Math.round(clamp(u) * (n - 1)) : F.pasos ? Math.floor((rec || 0) / (F.pasos * SKI.cell)) % n : F.una ? (t0 === undefined ? n - 1 : k < n ? k : F.fin ? F.fin + (k - F.fin) % (n - F.fin) : n - 1) : k % n; i = ((i % n) + n) % n;
-  const q = skiQ(t, { lazo: 0, ...r, vista: v, anim: a, i: L ? L[i] : i }); if (v === 'espalda' && !q.p.manoI) { const [x, y] = nombre === 'cuelga' ? [22, 171] : nombre === 'agarra' ? [20, 18] : nombre === 'alza' ? [20, 60] : [30, 52]; q.p.manoI = [-x, y]; q.p.manoD = q.p.mano = [x, y]; } return q;
+  const q = skiQ(t, { lazo: 0, ...r, vista: v, anim: a, i: L ? L[i] : i }); if (v === 'espalda' && !q.p.manoI) { const F_ = SKI.ANIM.espalda[a][i], [x, y] = F_.manos ? [22, (61 - F_.manos[0][1]) * SKI.cell] : nombre === 'agarra' ? [20, 18] : [30, 52]; q.p.manoI = [-x, y]; q.p.manoD = q.p.mano = [x, y]; } return q;
 }
 /* → lo mismo que D.persona: { q, m, punto('manoI') }. Con …ruta(t, …), «anda» y «corre» eligen solos la vista (de frente si viene, de espaldas si se va) y llevan los pies con la distancia */
 function viaSki(t, D, nombre, o = {}) {
@@ -216,7 +216,7 @@ EXTRA_D.push((E, t, R_, mete, D) => ({
 }));
 /* ---------- 3 · EL PINCEL EN CENTÍMETROS: la misma forma vale a 2,6 (la de siempre) y a 1 (de cerca). Cada píxel guarda de qué es, su luz y por dónde se le va la tinta ---------- */
 const VIA_TONOS = {
-  bl: [[178, 168, 156], [208, 199, 184], [232, 225, 210], [247, 243, 232], [255, 252, 244]], gr: [[88, 85, 99], [110, 107, 121], [132, 129, 142], [154, 151, 164], [176, 173, 186]], ti: [[9, 6, 17], [13, 9, 23], [18, 12, 30], [31, 21, 57], [74, 48, 134]],
+  bl: [[164, 155, 146], [190, 181, 169], [211, 204, 191], [225, 220, 209], [235, 231, 222]], gr: [[88, 85, 99], [110, 107, 121], [132, 129, 142], [154, 151, 164], [176, 173, 186]], ti: [[9, 6, 17], [13, 9, 23], [18, 12, 30], [31, 21, 57], [74, 48, 134]],
   cu: [[70, 47, 44], [98, 69, 60], [128, 94, 76], [158, 120, 95], [186, 148, 118], [210, 176, 144]], az: [[22, 20, 28], [34, 33, 43], [46, 45, 57], [60, 58, 73], [82, 81, 100]], ma: [[30, 32, 50], [42, 44, 70], [54, 58, 90], [70, 76, 112], [92, 98, 136]],
   co: [[62, 40, 30], [90, 60, 40], [122, 82, 50], [150, 106, 66], [180, 136, 90]], mo: [[58, 38, 98], [82, 56, 136], [110, 76, 172], [138, 98, 206], [186, 152, 244]], pl: [[92, 96, 112], [134, 138, 154], [178, 182, 196], [216, 220, 230], [246, 248, 252]] };
 const VIA_FILO = { bl: [136, 127, 120], gr: [66, 62, 76], ti: [7, 5, 14], cu: [52, 32, 34], az: [18, 15, 24], ma: [20, 20, 34], co: [44, 28, 26], mo: [40, 24, 72], pl: [58, 60, 76] };
@@ -316,7 +316,7 @@ EXTRA_D.push((E, t, R_, mete, D) => ({
     /* los brazos */
     for (const [k, s, x] of [['D', -1, -21.5], ['I', 1, 21.5]]) { const S = enC([x, 53, -3.2]), W0 = o['m' + k] || [s * 24, 18, -9], [co, mu] = viaIK(S, W0, VIA_L.alto, VIA_L.bajo, o['polo' + k] || [s * .7, -.6, -.25]), fr = [s * -.1, .3, -1], di = v3.uni(o['d' + k] || v3.menos(mu, co)), T1 = T_['br' + k], g = o['g' + k] || 'suelta', dz = k === 'I' ? -1.2 : 0;
       const alto = viaParte('alto' + k, { cell, tinta: T1 }), bajo = viaParte('bajo' + k, { cell, tinta: T1 }), mano = viaParte('mano', { cell, tinta: T1, lado: k, gesto: g, esp: o['e' + k] });
-      pon(alto, viaEje(S, co, fr), 'al', 1.3); pon(bajo, m4.mul(viaEje(co, mu, fr), m4.pon({ en: [0, 0, -1.1 + dz * .4] })), 'ba', 1.3); pon(mano, m4.mul(viaEje(mu, v3.mas(mu, di, 12), o['f' + k] || fr), m4.pon({ en: [0, 0, -1.7 + dz] })), 'ma', 1.2);
+      pon(alto, viaEje(S, co, fr), 'al', 1.3); pon(bajo, m4.mul(viaEje(co, mu, fr), m4.pon({ en: [0, 0, -1.1 + dz * .4] })), 'ba', 1.3); pon(mano, m4.mul(viaEje(mu, v3.mas(mu, di, 12), o['f' + k] || fr), m4.pon({ en: [0, 0, -2.3 + dz] })), 'ma', 1.2);
       P['hombro' + k] = S; P['codo' + k] = co; P['muneca' + k] = mu; P['mano' + k] = v3.mas(mu, di, 7); P['dedos' + k] = v3.mas(mu, di, 14); }
     P.mano = P.manoD; P.pecho = enC([0, 46, -2]); P.asiento = enC([0, 0, 0]); const alto = o.cerca ? 60 : 118, Bx = cajaPor([-34, 0, -36, 34, y + alto - 14, 6], B0); R_.actores.push({ id, quien: 'ski', en: e, giro: 0, alto: y + alto, B: Bx, vuela: true });
     return { m: B0, p: P, punto: n => m4.pto(B0, Array.isArray(n) ? n : P[n] || [0, 40, 0]) };
@@ -338,24 +338,24 @@ function viaPoseBco(t) {
   let gD = 'suelta';
   /* LA IZQUIERDA: es suya, y es la única que hace algo */
   const [codo, mu] = viaIK([-21.5, 53, -10], mD, VIA_L.alto, VIA_L.bajo, [-.7, -.6, -.25]), sobre = c => c <= 1 ? v3.mez(codo, mu, c) : mu;
-  const roce = claves(t, [[Q.toca - .3, .12], [Q.toca, .12], [Q.toca + 1.5, .86], [B.nolonoto - .15, .5], [B.nolonoto + 1.2, .42], [Q.coge - .1, .97]]), dI = claves(t, [[Q.sentado, [.1, -.5, -.86]], [Q.toca - 1, [.1, -.5, -.86]], [Q.toca - .2, [-.93, -.3, -.18]], [Q.coge, [-.93, -.22, -.18]], [Q.arriba, [-.94, -.02, -.12]], [Q.suelta, [-.94, -.02, -.12]], [Q.suelta + .3, [-.8, .5, -.2]], [Q.bajaIzq, [-.78, .5, -.2]], [Q.bajaIzq + 1.3, [.1, -.5, -.86]]]);
+  const roce = claves(t, [[Q.toca - .3, .12], [Q.toca, .12], [Q.toca + 1.5, .86], [B.nolonoto - .15, .5], [B.nolonoto + 1.2, .42], [Q.coge - .1, .97]]), dI = claves(t, [[Q.sentado, [.1, -.5, -.86]], [Q.toca - 1, [.1, -.5, -.86]], [Q.toca - .2, [-.93, -.3, -.18]], [Q.coge, [-.93, -.22, -.18]], [Q.arriba, [-.94, -.02, -.12]], [Q.suelta, [-.94, -.02, -.12]], [Q.suelta + .3, [-.8, .5, -.62]], [Q.bajaIzq, [-.78, .5, -.62]], [Q.bajaIzq + 1.3, [.1, -.5, -.86]]]);
   const en = v3.mas(v3.mas(sobre(roce), v3.uni(dI), -8.6), [0, 1.6, -4.6]), L0_ = VIA_RL, k1 = en01(t, Q.toca - 1.1, Q.toca); let mI = claves(t, [[Q.dobla1 - .05, [55, 100, -5]], [Q.dobla1 + .3, [52, 104, -7]], [Q.dobla2, [50, 92, -7]], [Q.dobla2 + .45, [40, 26, -10]], [Q.dobla2 + .9, L0_]]);
   if (t > Q.toca - 1.1) { mI = v3.mez(L0_, en, k1); mI[1] += 7 * Math.sin(PI * k1); } if (t > Q.suelta) { const A = [mI, [21, 45, -27], L0_], a = clamp((t - Q.suelta) / .34), b = en01(t, Q.bajaIzq, Q.bajaIzq + 1.4), H = v3.mas(v3.mas(U, v3.uni(dI), -8.6), [0, 1.6, -4.6]); mI = v3.mez(v3.mez(H, A[1], 1 - Math.pow(1 - a, 3)), L0_, b); }
   const gI = t < Q.dobla2 + .5 ? 'abierta' : t < Q.toca - .7 ? 'suelta' : t < Q.coge ? 'toca' : t < Q.suelta ? 'coge' : t < Q.bajaIzq + .8 ? 'abierta' : 'suelta'; if (t < Q.dobla2 + .3) gD = 'abierta';
   /* con la tinta de vuelta: lo levanta él, y los dedos, de uno en uno */
-  if (t > Q.solo) { const a = en01(t, Q.solo, Q.solo + .7), b = en01(t, B.c49E, B.c49E + 1); mD = v3.mez(v3.mez(R1, [-13, 43, -25], a), R0, b); dD = v3.uni(v3.mez(v3.mez([.2, -.5, -.84], [.1, 1, -.25], a), [.2, -.5, -.84], b)); const s = t - Q.dedos, n = Math.floor(s / .19); gD = a < .5 ? 'suelta' : b > .5 ? 'suelta' : s < 0 ? 'abierta' : n < 8 ? ['dedo3', 'abierta', 'dedo2', 'abierta', 'dedo1', 'abierta', 'dedo0', 'abierta'][n] : (n - 8) % 6 < 2 && n < 20 ? 'cerrada' : 'abierta'; }
+  if (t > Q.solo) { const a = en01(t, Q.solo, Q.solo + .7), b = en01(t, B.c49E, B.c49E + 1); mD = v3.mez(v3.mez(R1, [-37, 41, -21], a), R0, b); mD[2] -= 8 * Math.sin(PI * a); dD = v3.uni(v3.mez(v3.mez([.2, -.5, -.84], [-.2, 1, -.3], a), [.2, -.5, -.84], b)); const s = t - Q.dedos, n = Math.floor(s / .19); gD = a < .5 ? 'suelta' : b > .5 ? 'suelta' : s < 0 ? 'abierta' : n < 8 ? ['dedo3', 'abierta', 'dedo2', 'abierta', 'dedo1', 'abierta', 'dedo0', 'abierta'][n] : (n - 8) % 6 < 2 && n < 20 ? 'cerrada' : 'abierta'; }
   /* la cara (el cuadro de viaSinBrazos): alarma · se mira · parpadea · triste … */
   const c = o.cara, parp = (t * .31) % 1 < .045; c.i = t < Q.dobla1 ? 6 : t < Q.sentado + .4 ? 0 : t < B.noherida ? 1 : t < B.noheridaE ? 5 : t < B.nadaescrito + 1.6 ? 2 : t < B.nadaescritoE ? 4 : t < B.plic + .3 ? 2 : t < B.echan ? 5 : t < B.secante ? 1 : t < Q.solo ? 5 : t < B.c49 ? 2 : 7; if (parp && c.i && c.i !== 6) c.i = 3;
   return { ...o, mD, mI, dD, dI, gD, gI };
 }
-/* los encuadres probados del momento, para un SKI sentado en [x, z]: viaCamBco('medio' | 'cerca' | 'brazo' | 'mano' | 'planta', [x, z], u). Con cerca, brazo y mano hay que pedir D.viaBlanco({ cerca: true }): no hay cabeza que enseñar */
-function viaCamBco(n, [x, z] = [0, 200], u = 0) { const c = { medio: { ojo: [-46, 96, -330], mira: [2, 50, 0], fov: 25 }, cerca: { ojo: [-30 + 6 * u, 70 - 4 * u, -192 + 12 * u], mira: [1, 33, -12], fov: 19 }, brazo: { ojo: [-58, 76 - 6 * u, -150], mira: [-3, 24, -16], fov: 17 }, mano: { ojo: [-34, 88, -92 + 8 * u], mira: [-3, 9, -22], fov: 21 }, planta: { ojo: [-30, 310, -190], mira: [0, 10, -10], fov: 25 } }[n]; return { ojo: [c.ojo[0] + x, c.ojo[1], c.ojo[2] + z], mira: [c.mira[0] + x, c.mira[1], c.mira[2] + z], fov: c.fov }; }
+/* los encuadres probados del momento, para un SKI sentado en [x, z]: viaCamBco('medio' | 'cerca' | 'brazo' | 'mano' | 'dedos' | 'planta', [x, z], u). Con cerca, brazo, mano y dedos hay que pedir D.viaBlanco({ cerca: true }): no hay cabeza que enseñar */
+function viaCamBco(n, [x, z] = [0, 200], u = 0) { const c = { medio: { ojo: [-46, 96, -330], mira: [2, 50, 0], fov: 25 }, cerca: { ojo: [-30 + 6 * u, 70 - 4 * u, -192 + 12 * u], mira: [1, 33, -12], fov: 19 }, brazo: { ojo: [-58, 76 - 6 * u, -150], mira: [-3, 24, -16], fov: 17 }, mano: { ojo: [-34, 88, -92 + 8 * u], mira: [-3, 9, -22], fov: 21 }, dedos: { ojo: [-50, 78, -188], mira: [-16, 38, -14], fov: 19 }, planta: { ojo: [-30, 310, -190], mira: [0, 10, -10], fov: 25 } }[n]; return { ojo: [c.ojo[0] + x, c.ojo[1], c.ojo[2] + z], mira: [c.mira[0] + x, c.mira[1], c.mira[2] + z], fov: c.fov }; }
 EXTRA_D.push((E, t, R_, mete, D) => ({ viaBlanco(o = {}) { return D.viaMuneco({ ...viaPoseBco(t), ...o }); } }));
 /* ---------- 5 · LA CARETA Y SU GOMA ----------
    D.viaGoma(R, { vista, u, hacia }): la goma de la careta, por detrás. R: lo que devuelve viaSki (vista 'espalda' o 'lado'). u: 0 en su sitio … 1 estirada hasta hacia [x, y, z] (de serie, viaGomaU(t): un confeti tira en SKRET.goma y la suelta en SKRET.plas). hacia: el punto del mundo donde está quien tira. → [x, y, z] del pellizco (para ponerle la mano) */
 const viaGomaU = (t, a = SKRET.goma + .25, b = SKRET.plas) => t < a ? 0 : t < b ? sm(clamp((t - a) / (b - a - .35))) * (1 - .04 * Math.max(0, Math.sin(t * 9))) : -.3 * Math.exp(-6.5 * (t - b)) * Math.sin(46 * (t - b) + .5);
-/* las runas de la frente, para la opción runas de viaSki: viaRunas(t, a, z) → se encienden en a (parpadean y suben) y se apagan en z. 0…1,2 */
-const viaRunas = (t, a, z = a + 3) => { if (t < a || t > z + .5) return 0; const s = t - a, f = z + .5 - t; return clamp(s < .5 ? (Math.floor(s * 14) % 2 ? .3 : .75) * clamp(s * 5) : 1.05 + Math.sin(s * 5) * .16) * (f < .5 ? clamp(f * 2) : 1) * (s < .5 ? 1 : 1.12); };
+/* las runas de la careta, para la opción runas de viaSki: viaRunas(t, a, z) → se encienden en a (parpadean y suben) y se apagan en z. 0…1, a octavos (cada valor es un recorte guardado): hasta .4 solo la frente; de .5 a 1, frente y mejillas. MÁS DE 1 enciende la careta entera (es lo del capítulo 5): aquí no */
+const viaRunas = (t, a, z = a + 3) => { if (t < a || t > z + .6) return 0; const s = t - a, f = z + .6 - t, v = s < .5 ? (Math.floor(s * 14) % 2 ? .25 : .5) : s < .7 ? .4 : f < .3 ? .15 : f < .6 ? .35 : .85 + .1 * Math.sin(s * 5); return Math.round(v * 8) / 8; };
 const viaCinta = unaVez(() => { const P = new Px(3, 12); for (let y = 0; y < 12; y++) for (let x = 0; x < 3; x++) P.pon(x, y, [[236, 226, 206], [206, 192, 168], [160, 142, 122]][x]); return P.acaba(1, [1.5, 0]); });
 const viaPuntoGoma = { espalda: { a: [-25, 116], b: [27, 116], c: [1, 112] }, lado: { a: [-35, 111], b: [4, 114], c: [-35, 111] } };
 EXTRA_D.push((E, t, R_, mete, D) => ({
@@ -374,16 +374,18 @@ EXTRA_D.push((E, t, R_, mete, D) => ({
 const VIA_BRUSCA = { quieta: ['reposo'], anda: ['andar'], mira: ['mirar', [2]], huele: ['olfatea'], mastica: ['masticar'], digna: ['digna'], ofendida: ['ofendida'], asiente: ['asiente'], tumbada: ['lumbre', [8, 9, 10, 11, 12, 11, 10, 9]], sentada: ['lumbre', [0, 1, 2, 3, 4, 5, 6, 7]], empuja: ['empuja'], come: ['comeParte'], muerdeBorde: ['tira'], cuelga: ['muerdeSoga', [2]], muerdeCapa: ['estira', [0, 1, 2, 3, 2]], techo: ['reposo', [0]] };
 /* la pieza y su boca (en cm desde los pies, como está dibujada: mirando a la derecha) */
 const VIA_BOCAB = new Map();
+/* si el cuadro no dice dónde tiene la boca: la punta del hocico (lo más a la derecha del dibujo por encima de las pezuñas), un poco hacia dentro */
+function viaHocico(q) { const w = q.c.width, h = q.c.height, d = q.c.getContext('2d').getImageData(0, 0, w, h).data; let X = 0, Y = 0, n = 0; for (let x = w - 1; x >= 0 && !n; x--) for (let y = 0; y < h; y++) if (d[(y * w + x) * 4 + 3] > 99) { X = x; Y += y; n++; } return [(X - 1 - q.pie[0]) * q.cell, (q.pie[1] - Y / Math.max(1, n) - 1) * q.cell]; }
 function viaBruscaQ(t, pos, o = {}) {
   const F = VIA_BRUSCA[pos]; if (!F) throw new Error(`viaBrusca: no hay postura «${pos}» (hay: ${Object.keys(VIA_BRUSCA).join(', ')})`); const [an, fijos] = F, L = REP_ANIM_SK.brusca[an], n = fijos ? fijos.length : L.length, T_ = o.s || REP_ANIM_T_SK.brusca[an] || .2, av = (REP_AVANCE_SK.brusca || {})[an], una = pos === 'come' && o.t0 !== undefined;
   let k = o.i !== undefined ? o.i : o.anda && av ? Math.floor((o.rec || 0) / (av * ELENCO.brusca.cell)) : Math.floor(Math.max(0, t - (o.t0 ?? 0)) / T_ + 1e-4); k = una ? Math.min(n - 1, k) : ((k % n) + n) % n; const f = { anim: an, i: fijos ? fijos[k] : k }, q = cuadro('brusca', f), key = an + f.i;
-  if (!VIA_BOCAB.has(key)) { const g = ELENCO.brusca.frame(f), b = g.boca || [40, 18]; VIA_BOCAB.set(key, [(b[0] + (g.ox || 0) + 1 - q.pie[0]) * q.cell, (q.pie[1] - b[1] - (g.oy || 0) - 1) * q.cell]); } if (!q.p) q.p = { boca: VIA_BOCAB.get(key), lomo: [-20, 88] }; return q;
+  if (!VIA_BOCAB.has(key)) { const g = ELENCO.brusca.frame(f), b = g.boca; VIA_BOCAB.set(key, b ? [(b[0] + (g.ox || 0) + 1 - q.pie[0]) * q.cell, (q.pie[1] - b[1] - (g.oy || 0) - 1) * q.cell] : viaHocico(q)); } if (!q.p) q.p = { boca: VIA_BOCAB.get(key), lomo: [-20, 88] }; return q;
 }
 EXTRA_D.push((E, t, R_, mete, D) => ({
   viaBrusca(o = {}) {
     const { pos: p1, i, t0, s, ...r } = o, bo = p1 === 'muerdeCapa' ? viaMordida.L().find(a => t < a + .25) : 0, p0 = p1 === 'muerdeCapa' && !(bo && t > bo - .7) ? 'mastica' : p1, pos = o.anda ? 'anda' : p0 || 'quieta', q = viaBruscaQ(t, pos, pos === 'muerdeCapa' ? { i: t < bo - .5 ? 0 : t < bo - .35 ? 1 : t < bo ? 2 : 3 } : o), h = Math.sin((r.giro ?? -90) * RAD) > .2 ? -1 : 1, id = o.id || 'brusca'; let x = 0, al = 0;
     if (pos === 'muerdeBorde') { const f = (t - (t0 ?? 0)) * 5.2; x = -3.2 * Math.max(0, Math.sin(f)) * h; al = -1.6 * Math.max(0, Math.sin(f)); } else if (pos === 'muerdeCapa') x = (t < bo ? 4 * sm(clamp((t - bo + .5) / .4)) : 4 - 9 * clamp((t - bo) / .1)) * h;
-    if (pos === 'cuelga') { /* en: lo que muerde; el cuerpo cae y se balancea */ const b = q.p.boca, B = m4.mul(m4.mul(m4.pon({ en: o.en, alabeo: h * ((o.cae ?? 58) + Math.sin(t * 2.6) * 5) + (o.alabeo || 0), inclina: o.inclina }), m4.pon({ esc: [h, 1, 1] })), m4.pon({ en: [-b[0], -b[1], 0] })), P = D.persona(id, q, { en: [0, 0, 0], fijo: true, base: B, vuela: true, quien: 'brusca' }); return { ...P, boca: o.en }; }
+    if (pos === 'cuelga') { /* en: lo que muerde; el cuerpo cae y se balancea */ const A = o.en.length === 2 ? [o.en[0], o.y ?? 150, o.en[1]] : o.en, b = q.p.boca, B = m4.mul(m4.mul(m4.pon({ en: A, alabeo: h * ((o.cae ?? 58) + Math.sin(t * 2.6) * 5) + (o.alabeo || 0), inclina: o.inclina }), m4.pon({ esc: [h, 1, 1] })), m4.pon({ en: [-b[0], -b[1], 0] })), P = D.persona(id, q, { en: [0, 0, 0], fijo: true, base: B, vuela: true, quien: 'brusca' }); return { ...P, boca: A }; }
     const e = r.en.length === 2 ? [r.en[0] + x, r.en[1]] : [r.en[0] + x, r.en[1], r.en[2]], P = D.persona(id, q, { giro: -90, ...r, en: e, alabeo: (r.alabeo || 0) + al * h, quien: 'brusca' }); return { ...P, boca: P.punto('boca') };
   },
   /* LA PELUSA (30 cm): tres capas de pelo una detrás de otra, con el borde deshecho: es lo único blando de la película. o: en, tam (1 = 30 cm de alto), mira (−1 | 0 | 1), ojos ('a' | 'c' | 's' de susto; parpadea sola), pos: 'quieta' | 'anda' (a botes: da tú el camino) | 'susto' (o.t0), sq (−1 estirada … 1 aplastada), sopla (el viento le peina el pelo, −1…1) → { punto: [x, y, z] (la coronilla) } */
@@ -491,7 +493,7 @@ muestra('viabrazo', () => [['blanco', viaBrazo({ tinta: 0, cell: 1 })], ['.3', v
 banco('hoja', { t0: SKRET.hoja, pagina: 1, camara: t => ({ ojo: [0, 150, -620], mira: [0, t < SKRET.alza - .5 ? 120 : 96, 200], fov: 34 }), vivo: (t, D) => t > SKRET.gira - 1 ? viaCanto(t, D, { en: [0, 180] }) : viaHoja(t, D, { en: [0, 160] }) });
 banco('dobla', { t0: SKBCO.dobla - 1, pagina: 4, camara: t => viaCamBco('medio'), vivo: (t, D) => { if (t < SKBCO.dobla) viaSki(t, D, 'corre', { en: [0, 200 + 260 * (SKBCO.dobla - t)], giro: 0, anda: true, rec: 1000 - 260 * (SKBCO.dobla - t) }); else D.viaBlanco({ en: [0, 200] }); } });
 banco('brazo', { t0: SKBCO.levanta - 1, pagina: 4, camara: t => viaCamBco('cerca'), vivo: (t, D) => D.viaBlanco({ en: [0, 200], cerca: true }) });
-for (const n of ['brazo', 'mano', 'planta', 'medio']) banco('brazo_' + n, { ...BANCOS.brazo, camara: t => viaCamBco(n), vivo: (t, D) => D.viaBlanco({ en: [0, 200], cerca: n === 'brazo' || n === 'mano' }) });
+for (const n of ['brazo', 'mano', 'dedos', 'planta', 'medio']) banco('brazo_' + n, { ...BANCOS.brazo, camara: t => viaCamBco(n), vivo: (t, D) => D.viaBlanco({ en: [0, 200], cerca: n !== 'planta' && n !== 'medio' }) });
 const viaBancoDoblez = (t, D, en, giro = 90, o = {}) => { if (D.doblez) D.doblez({ en, postura: 'gacha', giro, ...o }); };
 banco('techo', { t0: SKTEC.techo - .5, pagina: 1, camara: { ojo: [-150, 190, -210], mira: [-6, 58, 270], fov: 30 }, vivo: (t, D) => { const r = D.viaTecho({ en: [0, 320] }); viaBancoDoblez(t, D, r.doblez); D.luz({ en: [20, 30, 226], col: [255, 196, 120], k: .07, radio: 190 }); } });
 banco('techo_lado', { t0: SKTEC.andan, pagina: 1, camara: { ojo: [20, 120, -300], mira: [40, 66, 260], fov: 32 }, vivo: (t, D) => { const s = t - SKTEC.andan, r = D.viaTecho({ en: [-80 + s * 22, 260], modo: 'lado', anda: s > .5, rec: s * 22 }); viaBancoDoblez(t, D, r.doblez, -90, { anda: s > .5, rec: s * 22, paso: 22 }); } });
@@ -499,3 +501,9 @@ banco('tendido', { t0: SKSOL.A, pagina: 4, camara: { ojo: [-40, 120, -330], mira
 banco('goma', { t0: SKRET.goma, pagina: 1, camara: { ojo: [30, 130, -140], mira: [0, 112, 260], fov: 26 }, vivo: (t, D) => { const R = viaSki(t, D, 'quieto', { en: [-26, 260], vista: 'espalda', giro: 180 }); D.viaGoma(R, {}); const L = viaSki(t, D, 'quieto', { id: 'ski2', en: [60, 260], vista: 'lado', giro: -90 }); D.viaGoma(L, { vista: 'lado', hacia: [10, 108, 236] }); } });
 /* el catálogo en movimiento: con ruta, viaSki elige la vista y no resbala */
 banco('pasea', { t0: SKRET.A, pagina: 1, camara: { ojo: [0, 150, -520], mira: [0, 80, 200], fov: 34 }, vivo: (t, D) => { const s = t - SKRET.A, r = ruta(s, [[0, -160, 240], [3, 60, 240], [5, 60, 90], [7, -80, 260], [9, -80, 460]]); viaSki(t, D, 'anda', { ...r, tinta: false }); const a = Object.keys(VIA_SKI).slice(8), n = a[Math.floor(s) % a.length], P = viaSki(t, D, n, { en: [190, 200], t0: SKRET.A + Math.floor(s), tinta: false, id: 'ski2' }); D.viaPelusa({ en: P.punto('manoI'), tam: .25 }); } });
+/* lo suelto: Brusca colgando de los dientes, la pelusa y las runas de la careta */
+banco('otros', { t0: SKRET.A, pagina: 1, camara: { ojo: [0, 130, -330], mira: [0, 80, 240], fov: 34 }, vivo: (t, D) => { const s = t - SKRET.A; D.viaBrusca({ pos: 'cuelga', en: [-150, 150, 240] }); D.viaPelusa({ en: [-70 + s * 20, 200], pos: 'anda', rec: s * 20 }); D.viaPelusa({ en: [0, 200], pos: 'susto', t0: SKRET.A + .5 }); viaSki(t, D, 'quieto', { en: [90, 240], vista: 'frente', giro: 0, runas: viaRunas(t, SKRET.A + .2, SKRET.A + 2) }); } });
+/* las posturas de Brusca con una marca en la boca (r.boca): si la marca no está en los dientes, el anclaje está mal */
+banco('bocas', { t0: SKRET.A, pagina: 1, camara: { ojo: [0, 150, -560], mira: [0, 95, 240], fov: 36 }, vivo: (t, D) => { ['quieta', 'huele', 'muerdeBorde', 'come', 'muerdeCapa', 'digna', 'cuelga', 'cuelga'].forEach((pos, i) => { const x = (i % 4 - 1.5) * 150, z = i > 3 ? 420 : 200, y = i > 3 ? 130 : 0, col = i === 7 ? 90 : -90, r = D.viaBrusca({ id: 'b' + i, pos, giro: col, en: pos === 'cuelga' ? [x, y + 90, z] : [x, y, z], t0: SKRET.A }), b = r.boca; D.viaPelusa({ id: 'm' + i, en: [b[0], b[1] - 4, b[2] - 6], tam: .24 }); }); } });
+/* el catálogo entero con una marca en la mano del guante (punto('manoI')): 14 posturas por segundo */
+banco('manos', { t0: SKRET.A, pagina: 1, camara: { ojo: [0, 165, -640], mira: [0, 125, 240], fov: 38 }, vivo: (t, D) => { const n0 = Math.floor(t - SKRET.A + 1e-3) * 14; Object.keys(VIA_SKI).slice(n0, n0 + 14).forEach((n, i) => { const x = (i % 7 - 3) * 92, y = i > 6 ? 176 : 0, z = i > 6 ? 420 : 200, r = viaSki(t, D, n, { id: 's' + i, en: [x, y, z], abanico: 0, giro: 0, fijo: true, tinta: false }), b = r.punto('manoI'); D.viaPelusa({ id: 'm' + i, en: [b[0], b[1] - 4, b[2] - 5], tam: .26 }); }); } });

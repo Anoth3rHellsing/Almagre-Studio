@@ -67,7 +67,7 @@ const tapaFondo = unaVez(() => pieza(p => { p.caja({ x: PX0, y: [-4, .5], z: [LO
 const hojaQuieta = unaVez(() => pieza(p => p.caja({ x: PX0, y: [-3.6, -.3], z: PZ0, mat: liso([244, 238, 222], { rug: 1 }), bisel: 0, caras: { arriba: false } })));   // el canto de la hoja que se pisa
 escena('libro', { nombre: 'el libro',
   monta(p) {
-    p.suelo({ x: [-3600, 3600], z: [-2200, 2600], y: -22, mat: M.tablones({ c: [112, 78, 66] }) }).muro({ de: [-7000, 2600], a: [7000, 2600], y: -22, alto: 6500, mat: MESA_C }).muro({ de: [-3600, -2200], a: [-3600, 2600], y: -22, alto: 6500, mat: MESA_C });
+    p.suelo({ x: [-9000, 9000], z: [-5000, 2600], y: -22, mat: M.tablones({ c: [112, 78, 66] }) }).muro({ de: [-9000, 2600], a: [9000, 2600], y: -22, alto: 9000, mat: MESA_C }); for (const x of [-9000, 9000]) p.muro({ de: [x, x < 0 ? -5000 : 2600], a: [x, x < 0 ? 2600 : -5000], y: -22, alto: 9000, mat: MESA_C });   // el cuarto: grande, y sin dar sombra
     p.caja({ x: [PX0[0] - 16, PX0[1] + 16], y: [-22, -15], z: [PZ0[0] - REBORDE, LOMO + 14], mat: liso(TELA_, { rug: .9 }) }); p.caja({ x: PX0, y: [-15, -3.6], z: PZ0, mat: liso([236, 226, 204], { rug: 1 }), bisel: 0 }); for (let i = 0; i < 3; i++) p.caja({ x: [PX0[0] - .6, PX0[1] + .6], y: [-13 + i * 3.4, -12.2 + i * 3.4], z: [PZ0[0] - .6, PZ0[1]], mat: liso([176, 160, 138], { rug: 1 }), bisel: 0 });
   },
   luz: t => LUCES[BANCO ? BANCO.pagina : paginaLuz(t)](t),

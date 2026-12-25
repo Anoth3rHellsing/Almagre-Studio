@@ -162,6 +162,8 @@ Lee, además de todo lo de arriba: tu tramo de `GUION.md` y de `dialogos.py` mar
 ## Las costuras (el último plano de uno y el primero del siguiente no pueden ser el mismo encuadre)
 SKMIT acaba en crema limpio → **RET** empieza en la página vacía, clara. RET acaba con SKI sin saber dónde ponerse, entre vecinos → **FAM** empieza en Pliego solo, en general. SKPAL acaba en el llano con la grulla de pie, sola → **TEC** empieza ya con lluvia y un plano cerrado. TEC acaba en el *clac* con el mar levantándose → **OTR** empieza en el gris de SKI y las olas. SKCAS acaba al pasar la última hoja → **BCO** empieza en la página vacía, enorme, en silencio. SKBCO acaba con SKI, que oye a Grímr y no contesta → **PA1** empieza con el golpe blando. SKPA1 acaba en la hoja → SKSOL abre en el atardecer, disolviendo. SKSOL acaba en el plano quieto → **PA7** empieza con luz de mañana. PA7 acaba en la huella → almacén. La primera imagen de RET sale de un fundido desde el crema del almacén (`AMC_CREMA`, en `src/50_almacen.js`), y PA7 acaba deshaciéndose en ese mismo crema (0,3–0,4 s al final): SKCAE abre con él.
 
+**El castillo (OTR):** llama a `casPelea(t, D)` desde `SKMAR.clac` hasta `SKCAS.pasa + 1.4`; sin eso, el dragón y el caballero no salen. SKI, con `casTiraSki(n, u)`. **El cuarto** ya es grande y no da sombra: la cámara puede girar lo que quiera alrededor del libro.
+
 **Sitio de los bocadillos:** los insertos `yema` y `pulgar` tienen el dibujo donde suele ir el bocadillo; ponlo abajo o arriba según el plano y comprueba que se ve la marca y la huella.
 
 ## Notas por escena

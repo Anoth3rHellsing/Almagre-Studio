@@ -381,7 +381,7 @@ function casHamaca(D, t, o = {}) { const [x, z] = o.en || [0, 400], b = Math.sin
 
 /* ---------- LAS CARAS DE LOS BOCADILLOS Y LAS VOCES: grave y ancha la del dragón, de trompeta vieja la del caballero ---------- */
 function casRetrato(id, nombre, voz, rig) { const pal = {}, cod = new Map(), G_ = new Map(); ELENCO[id] = { nombre, pal, voz, faceRect: null, frame(o = {}) { const ab = o.boca || o.atascado, k0 = (ab ? 1 : 0) + (o.atascado ? 2 : 0); let g = G_.get(k0); if (!g) { const { c } = rig(o), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; g = []; for (let y = 0; y < c.height; y++) { const r = []; for (let x = 0; x < c.width; x++) { const i = (y * c.width + x) * 4; if (d[i + 3] < 40) { r.push('.'); continue; } const k = [d[i], d[i + 1], d[i + 2]].join(); let h = cod.get(k); if (!h) { h = String.fromCharCode(0x4e00 + cod.size); cod.set(k, h); pal[h] = k.split(',').map(Number); } r.push(h); } g.push(r); } G_.set(k0, g); } ELENCO[id].faceRect = [0, 0, g[0].length, g.length]; return g; } }; }
-const CAS_E = .62;
+const CAS_E = .58;
 casRetrato('dragon', 'el dragón', { base: 92, onda: 'sawtooth', paso: 1 }, o => { const r = casDragonRig({ ...CAS_DR0, ojo: [-.5, .2], cab: 0, c1: 60, c2: 60, boca: o.atascado ? .8 : o.boca ? .5 : 0, ceja: [-8, 1] }, CAS_E), c = r.P.cabeza; return casPlano(r.L.filter(l => l[1][13] > c[1] - 90), [c[0] - 72, c[1] - 78, c[0] + 74, c[1] + 62], FILM.pixel / CAS_E); });
 casRetrato('caballero', 'el caballero', { base: 232, onda: 'square', paso: 3 }, o => { const r = casCaballeroRig({ ...CAS_CB0, boca: o.atascado ? 1 : o.boca ? .7 : 0, espada: null, escudo: null, visera: 1, ceja: [-8, 1] }, CAS_E), c = r.P.cabeza; return casPlano(r.L, [c[0] - 72, c[1] - 74, c[0] + 74, c[1] + 62], FILM.pixel / CAS_E); });
 
