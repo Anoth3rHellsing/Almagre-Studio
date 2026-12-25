@@ -132,7 +132,7 @@ function crepitaOC(at, dur, v = 1) { const n = Math.ceil(dur * 16), sd = 7.3 + n
 /* el rugido del Incendio: ruido marrón grave que respira (un LFO lento en la ganancia) */
 function rugidoOC(at, dur, v = 1) { const ac = AU.ac, s = ac.createBufferSource(); s.buffer = AU.brown; s.loop = true; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 360; lp.Q.value = 1.4;
   const g = ac.createGain(), br = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = .33; lg.gain.value = .42; br.gain.value = .6; l.connect(lg); lg.connect(br.gain);
-  const ra = Math.min(1, dur * .3); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.24 * v, at + ra); g.gain.setValueAtTime(.24 * v, at + Math.max(ra + .01, dur - 1)); g.gain.linearRampToValueAtTime(0, at + dur);
+  const ra = Math.min(1, dur * .3); g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.24 * v, at + ra); g.gain.setValueAtTime(.24 * v, at + Math.max(ra + .01, dur - 1)); g.gain.linearRampToValueAtTime(0, at + dur);
   s.connect(lp); lp.connect(br); br.connect(g); g.connect(AU.bS); s.start(at, hsh(dur, 3) * 2); s.stop(at + dur + .1); l.start(at); l.stop(at + dur + .1); }
 /* la llamarada: un whoosh que sube y un golpe de aire caliente */
 function llamaradaOC(at, v = 1) { noiseHit(at, 1.0, { type: 'bandpass', f: 250, f2: 2200, q: .8, vol: .2 * v, atk: .35 }); noiseHit(at + .1, 1.4, { type: 'lowpass', f: 700, f2: 300, vol: .2 * v, brown: true, atk: .3 });
@@ -170,7 +170,7 @@ function chimeneaOC(at, v = 1, apaga = false) { if (apaga) { noiseHit(at, .9, { 
 /* el viento de nieve: ruido blanco por un paso de banda que se mueve despacio, en el bus de ambiente */
 function vientoNieveOC(at, dur, v = 1) { const ac = AU.ac, s = ac.createBufferSource(); s.buffer = AU.white; s.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.6; const g = ac.createGain();
   bp.frequency.setValueAtTime(500, at); for (let k = 1; k * 1.3 < dur; k++) bp.frequency.linearRampToValueAtTime(380 + hsh(k, 9.2) * 900, at + k * 1.3);
-  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.05 * v, at + Math.min(1.5, dur * .3)); for (let k = 1; k * 1.7 < dur - 1; k++) g.gain.linearRampToValueAtTime((.025 + .04 * hsh(k, 4.6)) * v, at + k * 1.7);
+  g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.05 * v, at + Math.min(1.5, dur * .3)); for (let k = 1; k * 1.7 < dur - 1; k++) g.gain.linearRampToValueAtTime((.025 + .04 * hsh(k, 4.6)) * v, at + k * 1.7);
   g.gain.linearRampToValueAtTime(0, at + dur); s.connect(bp); bp.connect(g); g.connect(AU.bA); s.start(at, hsh(dur, 1.1) * 2); s.stop(at + dur + .1); }
 /* la nieve que cae: casi nada, unos granos muy agudos */
 function nieveCaeOC(at, dur, v = 1) { for (let k = 0; k < dur * 5; k++) noiseHit(at + k / 5 + hsh(k, 3.7) * .18, .02, { type: 'highpass', f: 6000 + hsh(k, 1.9) * 3000, vol: .006 * v, dest: AU.bA }); }

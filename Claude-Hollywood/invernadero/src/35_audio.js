@@ -36,7 +36,7 @@ function auInit() {
 function nz(at, dur, o = {}) {
   const ac = AU.ac, s = ac.createBufferSource(); s.buffer = o.brown ? AU.brown : AU.white; s.loop = true;
   const f = ac.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1000, at); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, at + dur); f.Q.value = o.q ?? 1;
-  const g = ac.createGain(), v = o.vol ?? .2, atk = o.atk ?? .005; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + atk); g.gain.exponentialRampToValueAtTime(.0005, at + Math.max(dur, atk + .01));
+  const g = ac.createGain(), v = o.vol ?? .2, atk = o.atk ?? .005; g.gain.value = 0; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + atk); g.gain.exponentialRampToValueAtTime(.0005, at + Math.max(dur, atk + .01));
   s.connect(f); f.connect(g); g.connect(AU.master); if (o.rev) { const r = ac.createGain(); r.gain.value = o.rev; g.connect(r); r.connect(AU.rev); }
   s.start(at, Math.random() * 2); s.stop(at + dur + .05);
 }
