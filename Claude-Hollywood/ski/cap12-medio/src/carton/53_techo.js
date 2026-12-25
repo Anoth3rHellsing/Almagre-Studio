@@ -3,7 +3,8 @@
    La lluvia · el tejado (SKI, Brusca y la grulla debajo) · la letra del contrato que se corre · la hoja en blanco que Pliego dobla y se guarda · la primera gota de tinta ·
    la esquina que no sale, el mordisco, y el mundo entero que se levanta con todos colgando del borde · resbalan por la página nueva, la grulla la primera · ¡CLAC!
    Todo es función de t. SITIOS: el tejado anda de TEC_A a TEC_B (los pies de SKI); en el borde, Pliego −260, Brusca −88, SKI 60, Doblez 190, de pie en la cubierta (y −15).
-   TMK.tec: lo que la música espera (apoya, pasos, corre, dobla, tira, muerde, agarra, posan) y lo demás con su nombre (gotas, resbalon, flap, colgados, sueltan, pop).
+   TMK.tec: lo que la música espera (apoya, pasos, corre, dobla, tira, muerde, agarra, posan) y lo demás con su nombre (resbalon, flap, sueltan, pop, tirones: los tres de «todos a una»).
+   PARA LOS DEMÁS (SKPAL): tormentaSK(k, x, z), la luz · chaparronSK(t, D, k), la lluvia fina · tecClaro(t), a quién alumbra el claro. Son de aquí, pero se pueden llamar desde cualquier módulo cuando ya se está pintando.
    ===================================================================== */
 const tecT = SKTEC, tecP = PASAN_SK()[0], TEC_A = [-180, 125], TEC_B = [55, -28], TEC_BORDE = { pliego: -260, brusca: -88, ski: 60, doblez: 190 }, TEC_CY = -15, TEC_CZ = -102;
 /* ---------- 1 · CUÁNDO ---------- */
@@ -75,7 +76,7 @@ const tecCara = t => { const r = Math.max(viaRunas(t, tecT.c48 - .1, tecT.c48E),
 /* SKI y el tejado. Da { doblez: [x, z] } mientras está de techo */
 function tecSki(t, D) {
   const T = tecT, u = tecU(t), w = tecAnda(t), c = tecCara(t);
-  if (t < T.techo) { const a = T.A + .75, r = ruta(t, [[a, 400, 112], [a + 1.4, -60, 60], [a + 1.95, ...TEC_A]], { giro: -90 }); return viaSki(t, D, 'corre', { ...r, expr: 'alarma' }); }   // llega corriendo por la derecha, pasa por delante de ella y se pone detrás
+  if (t < T.techo) { const a = T.A + .75, r = ruta(t, [[a, 400, 112], [a + 1.28, -60, 60], [a + 1.74, ...TEC_A]], { giro: -90 }); return viaSki(t, D, 'corre', { ...r, expr: 'alarma' }); }   // llega corriendo por la derecha, pasa por delante de ella y se pone detrás
   if (u > .001 || t < TEC_ALZA) { const r = D.viaTecho({ en: [w.x, w.z], modo: 'lado', u, anda: w.mueve, rec: w.n * 24, brusca: false, vence: 1.6 * Math.sin(t * 1.3), cara: c, ...(w.mueve ? {} : { i: Math.floor(t / .7) % 6 }) }); return r; }
   if (t < T.esquina) { const v = T.c47 + 1.5, z = T.esquina - .5; if (t < T.c47 + 1.1) return viaSki(t, D, 'miraBrazo', { en: TEC_B, giro: -90, t0: TEC_ALZA + .4, ...c }); if (t < z) return viaSki(t, D, t < v + .5 ? 'miraArriba' : 'rie', { en: TEC_B, giro: -90, ...c }); return viaSki(t, D, 'anda', { ...ruta(t, [[z, ...TEC_B], [z + .5, 62, -86]], { giro: 0 }), ...c }); }
   return tecSkiBorde(t, D);
@@ -238,8 +239,8 @@ actua(tecT.A, tecT.END, (t, D) => {
   else if (t >= TEC_E && t < TEC_CORTE) { const L = [], e = Math.max(0, tecTiron(t)), q = tecPunta(t, S); tecPico(t, L, q.p, { x: [94, 188], tensa: q.k * clamp((q.p[1] - 20) / 40), k: q.k }); if (t > TEC_TODOS) for (const o of tecPellizcos(t)) tecPico(t, L, o.p, o); D.pon(tecPicoP().pon(L), {}); }
 });
 
-/* ---------- 8 · LAS TOMAS ---------- */
-const tecToma = (t0, nombre, cam, o) => toma(t0, 'libro', cam, { nombre, ...(t0 < tecT.sube ? { post: tormentaSK(1).post } : {}), ...o }), tecVa = (t0, t1, a, b, abre = 1) => t => { const u = en01(t, t0, t1); return { expo: lerp(1, abre, u), ojo: v3.mez(a.ojo, b.ojo, u), mira: v3.mez(a.mira, b.mira, u), fov: lerp(a.fov, b.fov, u), alabeo: lerp(a.alabeo || 0, b.alabeo || 0, u) }; };
+/* ---------- 8 · LAS TOMAS ---------- (de muy lejos, el plano cercano se aleja: si no, el suelo nuevo y el bloque de hojas, a 3 mm, se pelean y parpadean en blanco) */
+const tecToma = (t0, nombre, cam, o) => toma(t0, 'libro', cam, { nombre, ...(t0 < tecT.sube ? { post: tormentaSK(1).post } : {}), ...o }), tecVa = (t0, t1, a, b, abre = 1) => t => { const u = en01(t, t0, t1), z = a.ojo[2]; return { ...(z < -700 ? { cerca: z < -1100 ? 500 : 250 } : {}), expo: lerp(1, abre, u), ojo: v3.mez(a.ojo, b.ojo, u), mira: v3.mez(a.mira, b.mira, u), fov: lerp(a.fov, b.fov, u), alabeo: lerp(a.alabeo || 0, b.alabeo || 0, u) }; };
 tecToma(tecT.A, 'ella sola, y vienen a taparla', t => travel(t, [[tecT.A, { ojo: [-112, 34, -84], mira: [-108, 60, 130], fov: 36 }], [tecT.A + .8, { ojo: [-112, 36, -98], mira: [-107, 62, 130], fov: 36 }], [tecT.A + 1.75, { ojo: [-78, 116, -385], mira: [-80, 80, 150], fov: 38 }], [tecT.techo + .12, { ojo: [-84, 110, -350], mira: [-88, 78, 150], fov: 38 }]]));
 tecToma(tecT.techo + .12, '¿qué hace?', tecVa(tecT.techo, tecT.detecho, { ojo: [-140, 44, -176], mira: [-88, 45, 130], fov: 37 }, { ojo: [-128, 42, -160], mira: [-90, 45, 130], fov: 37 }));
 tecToma(tecT.detecho - .06, 'de techo', () => ({ ojo: [-74, 52, -270], mira: [-74, 42, 130], fov: 34 }));
@@ -264,7 +265,7 @@ tecToma(TEC_ALZA - .08, '¿está bajando?', tecVa(TEC_ALZA, tecT.noposible, { oj
 tecToma(tecT.noposible - .08, 'no es posible (ella)', tecVa(tecT.noposible, tecT.plic2, { ojo: [286, 52, -246], mira: [223, 46, -20], fov: 32 }, { ojo: [282, 52, -236], mira: [221, 46, -20], fov: 32 }));
 tecToma(tecT.plic2 - .02, 'otra gota', () => ({ ojo: [104, 62, -210], mira: [100, 28, -30], fov: 36 }));
 tecToma(tecT.c47 - .04, 'cuarenta y siete', tecVa(tecT.c47, tecT.esquina, { ojo: [30, 130, -560], mira: [10, 44, 60], fov: 40 }, { ojo: [20, 120, -520], mira: [10, 42, 60], fov: 40 }));
-tecToma(tecT.esquina, 'no sale', tecVa(TEC_E, TEC_NAM, { ojo: [150, 50, -376], mira: [116, 51, -84], fov: 36 }, { ojo: [146, 48, -354], mira: [112, 47, -84], fov: 36 }));
+tecToma(tecT.esquina, 'no sale', tecVa(TEC_E, TEC_NAM, { ojo: [150, 50, -376], mira: [116, 55, -84], fov: 36.5 }, { ojo: [146, 48, -354], mira: [112, 50, -84], fov: 36.5 }));
 tecToma(TEC_NAM, 'el mordisco', tecVa(TEC_NAM, tecT.agarra + .6, { ojo: [-90, 190, -350], mira: [-60, 16, -60], fov: 38 }, { ojo: [-70, 200, -370], mira: [-50, 18, -60], fov: 38 }));
 tecToma(TEC_TODOS, 'todos a una', tecVa(TEC_TODOS, TEC_CORTE, { ojo: [-42, 40, -580], mira: [-38, 80, -60], fov: 39 }, { ojo: [-46, 26, -560], mira: [-40, 96, -60], fov: 41 }));
 tecToma(TEC_CORTE, 'el mundo entero se levanta', tecVa(tecT.sube + 1.3, tecT.sube + 2.6, { ojo: [-520, 60, -980], mira: [-20, 200, 120], fov: 40 }, { ojo: [-400, 150, -1080], mira: [-10, 300, 300], fov: 42 }, 1.24), { post: tormentaSK(.6).post });

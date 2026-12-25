@@ -103,7 +103,7 @@ actua(SKPA1.A, SKPA1.END, pa1Escena);
   toma(M_.abrirla, 'libro', lento(fija([-96, 124, -224], [-72, 21, 176], 41), fija([-104, 124, -214], [-78, 22, 176], 40)), { nombre: 'hay que abrirla' });
   toma(M_.abrirla + 4.1, 'libro', lento(fija([-122, 58, -66], [-126, 12, 150], 34, A8), fija([-118, 58, -52], [-124, 13, 150], 33, A8)), { nombre: 'muchas gracias, no' });
   toma(M_.sienta, 'libro', lento(fija([-214, 92, -236], [-212, 24, 170], 35, A8), fija([-214, 86, -212], [-212, 24, 170], 34, A8)), { nombre: 'se le sienta al lado' });
-  toma(M_.yotampoco - .1, 'libro', lento(fija([-22, 104, -116], [-196, 18, 166], 33, A8), fija([-30, 100, -104], [-198, 18, 166], 33, A8)), { nombre: 'yo tampoco' });
+  toma(M_.yotampoco - .1, 'libro', lento(fija([-22, 104, -122], [-196, 25, 166], 34, A8), fija([-30, 100, -112], [-198, 25, 166], 34, A8)), { nombre: 'yo tampoco' });
   toma(M_.sabehacer - .75, 'libro', lento(fija([-206, 800, -520], [-194, 0, 84], 33, { apertura: 0 }), fija([-206, 830, -526], [-194, 0, 84], 33, { apertura: 0 })), { nombre: 'dos en medio de nada' });
   toma(M_.promete - .1, 'libro', lento(fija([-218, 78, -62], [-128, 42, 150], 40, A8), fija([-214, 78, -48], [-128, 43, 150], 39.5, A8)), { nombre: '¿me lo promete?' });
   toma(M_.nomevoy - .15, 'libro', lento(fija([-150, 84, -190], [-246, 26, 180], 36, A8), fija([-154, 82, -172], [-246, 28, 180], 35, A8)), { nombre: 'no me voy hasta que salga' });
