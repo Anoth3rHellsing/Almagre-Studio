@@ -2266,4 +2266,5 @@ La misma historia de SKI rodada con los dos motores, para compararlos con Escena
 - **Un personaje sin retrato deja su bocadillo en blanco y no da error.** La prueba de voces tiene que comprobar también que cada uno que habla tiene cara.
 - **Un módulo no puede pedirle nada a otro que se carga después.** Los datos de la música se piden al pintar, no al cargar, y se piden otra vez si aún no están.
 - **Los guiones de construir y de generar rechazan lo que no conocen.** Un `--help` en uno que no lo tenía reconstruyó la versión buena con el trabajo a medias de otro. Ahora enseña el uso y no toca nada.
-- **Si los números de la música son la escena, que salgan de la escena.** Veintiuna gotas vuelven a SKI y las veintiuna son las negras del vals, en su instante. Las dos leen la misma lista, y una prueba comprueba que cuadran.
+- **Si los números de la música son la escena, que salgan de la escena.** En una escena llegan veintiuna gotas y las veintiuna son las negras del vals, en su instante. Las dos leen la misma lista, y una prueba comprueba que cuadran.
+- **Una película con WebGL se exporta con la gráfica.** El exportador dibuja con el procesador si no se le dice otra cosa; con el cartón a 1080p son varios segundos por fotograma. En «Dibujar con» se elige «Gráfica», y «Probar la gráfica» dice si de verdad se usa. El vertical 9:16 sale bien sin tocar nada.

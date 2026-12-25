@@ -2,6 +2,9 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.37.10] — Lecciones de «Papel mojado»
+- `LECCIONES.md`: un motor dentro de otro, recortar todo al cargar, el mismo papel en el primer plano y en el general, esfuerzos que fallan antes de salir, vacíos con algo pequeño dentro y exportar con la gráfica las películas con WebGL.
+
 ## [1.37.9] — Lecciones de «El anterior»
 - `LECCIONES.md`: decorados prestados con su luz, bocadillos que se apartan de la boca y de lo que nombran, huecos que se deshacen en rachas y cómo mirar una carga larga antes de recortarla.
 
