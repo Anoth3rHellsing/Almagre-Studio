@@ -61,7 +61,7 @@ EXTRA_D.push((E, t, R_, mete, D) => ({
 }));
 
 /* ---------- LA ESCENA ---------- */
-const MESA_C = liso([88, 104, 118], { rug: 1 }), TELA_ = [150, 52, 62];
+const MESA_C = liso([88, 104, 118], { rug: 1, sombra: false }), TELA_ = [150, 52, 62];
 /* la tapa de detrás y el bloque de hojas */
 const tapaFondo = unaVez(() => pieza(p => { p.caja({ x: PX0, y: [-4, .5], z: [LOMO - 5, LOMO], mat: liso([232, 222, 200], { rug: 1 }), bisel: 0 }); p.caja({ x: [PX0[0], PX0[1]], y: [0, ALTO], z: [LOMO, LOMO + 7], mat: liso([244, 238, 222], { rug: 1 }) }); p.caja({ x: [PX0[0] - 16, PX0[1] + 16], y: [-2, ALTO + 16], z: [LOMO + 7, LOMO + 15], mat: liso(TELA_, { rug: .9 }) }); }));
 const hojaQuieta = unaVez(() => pieza(p => p.caja({ x: PX0, y: [-3.6, -.3], z: PZ0, mat: liso([244, 238, 222], { rug: 1 }), bisel: 0, caras: { arriba: false } })));   // el canto de la hoja que se pisa

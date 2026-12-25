@@ -1,12 +1,5 @@
 12_doblez
-13_vecinos
 14_viajeros
-16_bocadillos
-17_insertos
-60_mesa
-45_intro
-62_tarjeta
-50_almacen
 65_musica
 50_retiro
 51_familia

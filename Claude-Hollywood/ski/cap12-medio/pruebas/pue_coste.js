@@ -1,0 +1,5 @@
+/* PUE · coste de mis bancos: node pruebas/pue_coste.js [calidad]  → ms de JS, llamadas y triángulos por cuadro (aquí la gráfica es por software: solo valen js, llamadas y tris) */
+const lanza = require('./_lanza.js');
+(async () => { const { b, p, errs } = await lanza({ w: 640, h: 360 }); await p.evaluate(c => CARTON.calidad(c), process.argv[2] || 'baja');
+  for (const [n, L] of [['pueblo', [.5, 2.5, 6.5, 7.5]], ['nube', [3.1]], ['lluvia', [3, 9, 30, 60]], ['pliega', [2]], ['cuerda', [.5, 1.5]], ['fiesta', [1, 3.5]], ['circulo', [1.8]]]) { await p.evaluate(n => { window.__n = n; CARTON.banco(n); }, n); for (const t of L) { await p.evaluate(t => CARTON.pinta(t), t); const r = await p.evaluate(t => CARTON.perf(t, 5), t); r.montar = await p.evaluate(t => { const A = CARTON.api(), a = performance.now(); for (let i = 0; i < 20; i++) A.recoge(A.ESCENAS.libro, CARTON.banco(window.__n) + t + i / 60); return +((performance.now() - a) / 20).toFixed(2); }, t); console.log(n.padEnd(8), String(t).padStart(5), JSON.stringify(r)); } }
+  console.log('errores', errs.length, errs.slice(0, 3)); await b.close(); })();
