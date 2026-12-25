@@ -186,13 +186,11 @@ actua(famP.A, famP.END, (t, D) => {
 });
 
 /* ---------- la tormenta se cierra: desde que el pueblo se pliega hasta el último cuadro ---------- */
-/* 0 cuando empieza a plegarse … 1 en el último plano. Acaba en la luz con la que abre SKTEC, sea la que sea: se lee de LUCES[1], que 53_techo.js envuelve después */
-const famTorm = t => clamp(.34 * en01(t, famP.doblan + .6, famP.llano + .4) + .3 * en01(t, famP.nosedobla, famP.tumbese + .4) + .36 * en01(t, famP.tumbese + .4, famP.nosevolver + 1.8));
-const famMezLuz = (a, b, u) => typeof a === 'number' && typeof b === 'number' ? lerp(a, b, u) : Array.isArray(a) && Array.isArray(b) && a.length === b.length ? a.map((v, i) => famMezLuz(v, b[i], u)) : a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, k in a && k in b ? famMezLuz(a[k], b[k], u) : a[k] ?? b[k]])) : b ?? a;
-const famLuz0 = LUCES[1], famLuzMia = LUCES[1] = t => { const u = t < famP.END ? famTorm(t) : 0; if (u <= 0) return famLuz0(t); const L = famLuz0(t), Q = LUCES[1] !== famLuzMia ? LUCES[1](SKTEC.A + .01) : { ...L, sol: { ...L.sol, k: L.sol.k * .38, col: [206, 214, 232] }, cielo: { ...L.cielo, arriba: [150, 158, 178], horizonte: [152, 156, 170], suelo: [104, 104, 116] }, ambiente: .4, niebla: { k: .05, col: [140, 146, 162] } }; return famMezLuz(L, Q, u); };
-/* la lluvia de lejos: rayas finas pegadas a la página de detrás, sin corona */
-function famLlueve(t, D) { const u = famTorm(t); if (u > .02) D.particulas({ tipo: 'lluvia', x: [-650, 650], y: [0, 700], z: [560, 748], n: Math.round(850 * u), tam: [.8, 1.35], a: .4 + .3 * u, cae: 620, col: [146, 190, 228], luz: false, brillo: .9 }); }
-actua(famP.doblan, famP.END, famLlueve);
+/* 0 cuando empieza a plegarse … 1 en el último plano: la lente, el claro y el chaparrón son los de SKTEC (tormentaSK y chaparronSK, en 53_techo.js), y en 212,35 están justo donde los coge él */
+const famTorm = t => clamp(.34 * en01(t, famP.doblan + .6, famP.llano + .4) + .3 * en01(t, famP.nosedobla, famP.tumbese + .4) + .36 * en01(t, famP.tumbese + .4, famP.nosevolver + 1.8)), famHayTorm = () => typeof tormentaSK === 'function' && typeof chaparronSK === 'function';
+actua(famP.doblan, famP.END, (t, D) => { const u = famTorm(t); if (u < .02 || !famHayTorm()) return; const [x, z] = typeof tecClaro === 'function' ? tecClaro(SKTEC.A) : [-100, 126]; D.luz(tormentaSK(u, x, z).foco); chaparronSK(t, D, q => .45 * famTorm(q)); });
+/* la lente cambia dentro de la toma: la cámara se calcula justo antes que ella y le deja apuntada la hora */
+let famHora = 0; const famLente = {}; for (const k of ['expo', 'cont', 'sat', 'tono', 'vin', 'flor']) Object.defineProperty(famLente, k, { enumerable: true, get: () => tormentaSK(famTorm(famHora)).post[k] });
 
 /* ---------- las tomas ---------- */
 famT(famP.A, 'pal: un trueno pequeño', { ojo: [20, 150, -470], mira: [22, 100, 250], fov: 40 }, { ojo: [20, 144, -440], mira: [22, 112, 250], fov: 40 });
@@ -219,3 +217,4 @@ famV(famP.llano, 'pal: el llano', [[famP.llano + .25, [[120, 520, -470], [0, 10,
 famT(famP.yadoblada - .1, 'pal: ya estoy doblada', { ojo: [-50, 88, 246], mira: [-104, 48, 480], fov: 36 });
 famT(famP.tumbese - .1, 'pal: túmbese', { ojo: [34, 142, -240], mira: [-78, 82, 140], fov: 36 });
 famT(famP.nosevolver - .2, 'pal: no sé volver', { ojo: [-80, 126, -290], mira: [-66, 126, 480], fov: 36 }, { ojo: [-74, 142, -480], mira: [-60, 142, 480], fov: 36 });
+if (famHayTorm()) for (const q of FILM.tomas) if (q.nombre && q.nombre.startsWith('pal: ') && q.t0 > famP.doblan - .1) { const c = q.camara; q.camara = (t, ...r) => { famHora = t; return typeof c === 'function' ? c(t, ...r) : c; }; q.post = famLente; }
