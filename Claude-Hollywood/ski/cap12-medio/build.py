@@ -1,5 +1,5 @@
 """Las desventuras de SKI · capítulo 12 ½ «Papel mojado» · construye el capítulo en un solo HTML.
-uso:  python build.py [--tag X] [--keep]  → dist/ski-cap12-medio[-X].html (+ -artifact.html)
+uso:  python build.py [--tag X] [--keep] [--solo 12_doblez,50_retiro]   (--solo: de los módulos que se están escribiendo (tanda.txt) mete solo esos: así no te rompe lo que otro tiene a medias)  → dist/ski-cap12-medio[-X].html (+ -artifact.html)
 DOS MOTORES EN UN HTML. El anfitrión es el de la serie (como en los demás capítulos: reproductor, bocadillos, sonido, el almacén y los personajes).
 Dentro lleva encerrado el de cartón (Almagre 2.5D, del plugin): const CARTON = (() => { motor/3d + motor/mundo + motor/25d + src/carton/*.js; return {…} })();
 Lo de dentro VE los nombres del anfitrión (cv, ctx, W, H, ELENCO, SKI, elencoCanvas, SK*…) y puede repetir los suyos sin pisarlos. Lo de fuera solo ve CARTON.
@@ -23,11 +23,14 @@ def repetidos(parts, que):
             seen.setdefault(n, p)
     if dup: print(f'nombres repetidos ({que}):\n  ' + '\n  '.join(dup)); sys.exit(1)
 def main():
+    dn, en_obras = '--solo' in sys.argv and sys.argv[sys.argv.index('--solo') + 1].split(','), set()
+    if dn is not False and os.path.exists(J(here, 'tanda.txt')): en_obras = {x.strip() for x in open(J(here, 'tanda.txt'), encoding='utf-8') if x.strip() and x.strip() not in dn}
+    mios = lambda d: [p for p in mods(d) if os.path.basename(p)[:-3] not in en_obras]
     tag = ('-' + sys.argv[sys.argv.index('--tag') + 1]) if '--tag' in sys.argv else ''
-    dentro_src = mods(J(here, 'src', 'carton')); prim = [p for p in dentro_src if os.path.basename(p)[:2] == '00']; resto = [p for p in dentro_src if p not in prim]
+    dentro_src = mios(J(here, 'src', 'carton')); prim = [p for p in dentro_src if os.path.basename(p)[:2] == '00']; resto = [p for p in dentro_src if p not in prim]
     dentro = prim + [p for d in ('3d', 'mundo', '25d') for p in mods(J(MOTOR, d)) if os.path.basename(p) not in FUERA] + resto
     repetidos(dentro, 'dentro del cartón')
-    propios = mods(J(here, 'src')); i = next(k for k, p in enumerate(propios) if os.path.basename(p)[:2] >= '08'); propios[i:i] = PRESTADOS
+    propios = mios(J(here, 'src')); i = next(k for k, p in enumerate(propios) if os.path.basename(p)[:2] >= '08'); propios[i:i] = PRESTADOS
     j = next((k for k, p in enumerate(propios) if os.path.basename(p)[:2] >= '30' and p not in PRESTADOS), len(propios))   # el cartón va detrás de los módulos 08–29 y delante de las escenas
     base = [J(HW, 'laboratorio', 'src', '01_base.js')] + mods(J(HW, 'escenarios', 'src')) + [J(HW, 'personajes', 'src', 'elenco.js'), J(HW, 'marcas', 'src', 'marcas.js'), J(SERIE, 'ski.js')] + mods(SERIE)
     fuera = base + propios; repetidos(fuera, 'anfitrión')

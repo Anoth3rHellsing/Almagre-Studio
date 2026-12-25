@@ -70,8 +70,9 @@ escena('libro', { nombre: 'el libro',
     p.suelo({ x: [-3600, 3600], z: [-2200, 2600], y: -22, mat: M.tablones({ c: [112, 78, 66] }) }).muro({ de: [-7000, 2600], a: [7000, 2600], y: -22, alto: 6500, mat: MESA_C }).muro({ de: [-3600, -2200], a: [-3600, 2600], y: -22, alto: 6500, mat: MESA_C });
     p.caja({ x: [PX0[0] - 16, PX0[1] + 16], y: [-22, -15], z: [PZ0[0] - REBORDE, LOMO + 14], mat: liso(TELA_, { rug: .9 }) }); p.caja({ x: PX0, y: [-15, -3.6], z: PZ0, mat: liso([236, 226, 204], { rug: 1 }), bisel: 0 }); for (let i = 0; i < 3; i++) p.caja({ x: [PX0[0] - .6, PX0[1] + .6], y: [-13 + i * 3.4, -12.2 + i * 3.4], z: [PZ0[0] - .6, PZ0[1]], mat: liso([176, 160, 138], { rug: 1 }), bisel: 0 });
   },
-  luz: t => LUCES[paginaLuz(t)](t),
+  luz: t => LUCES[BANCO ? BANCO.pagina : paginaLuz(t)](t),
   vivo(t, D) {
+    if (BANCO) { D.pon(tapaFondo(), {}); D.pon(hojaQuieta(), {}); D.pon(sueloDe(BANCO.pagina), {}); D.pon(fondoDe(BANCO.pagina), {}); if (BANCO.popups) popups(t, D, BANCO.pagina, false); BANCO.vivo(t, D); return; }
     const n = paginaSK(t), Ps = PASAN_SK(), P = Ps[n - 1], v = P && t >= P.t0 ? n : n > 1 && t < Ps[n - 2].clac ? n - 1 : 0;   // v: la hoja que está en el aire (o recién puesta de pie)
     const sube = v === n, muerde_ = n === 1 && t >= SKTEC.muerde + .5; D.pon(tapaFondo(), {});
     if (v || muerde_) { const h = v || 1; D.pon(hojaViva(h, h === 1).mueve(perfil(uHoja(t, h), tiemblaHoja(t, h))), {}); D.pon(sueloDe(h + 1), { en: [0, -GROSOR - .15, 0] }); D.pon(fondoDe(h), {}); if ((sube || !v) && uHoja(t, h) < .3) popups(t, D, h, true); } else { D.pon(hojaQuieta(), {}); D.pon(sueloDe(n), {}); D.pon(fondoDe(n), {}); }

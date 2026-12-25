@@ -15,11 +15,13 @@ const FN_SK = { cartonSK, sceneIntroSK: typeof sceneIntroSK === 'function' && sc
 const SEQ_SK = ESCENAS_SK.map(([q, fn, nombre]) => { const S = Q_SK[q], hay = fn === 'cartonSK' ? CARTON.hay(S.A, S.END) : FN_SK[fn]; return [S.A, hay ? FN_SK[fn] : sinEscenaSK(nombre, S)]; });
 function drawSeqSK(t) { let i = 0; while (i < SEQ_SK.length - 1 && t >= SEQ_SK[i + 1][0]) i++; SEQ_SK[i][1](t); }
 DLG.sort((a, b) => a.t - b.t); DLG2.sort((a, b) => a.t - b.t);
+/* cargas de la serie que aquí no salen (la nieve y la loma del 1, la compañía de los primeros capítulos): 14 s menos por software */
+const SIN_CARGA_SK = ['Despertando a la Compañía Gris…', 'Nevando en Hvítmark…', 'Subiendo a la loma…'];
 const FILM = {
   DUR: SKTAR.END,
   CHAPTERS: ESCENAS_SK.map(([q, , nombre]) => [Q_SK[q].A, nombre]),
   fonts: ['700 20px "Cinzel"', '20px "Cinzel"', '20px "Bebas Neue"', '20px "Space Mono"', '700 20px "Space Mono"', '600 20px "Caveat"', '700 20px "Caveat"', '700 20px "Playfair Display"'],
-  load: [].concat(typeof LOAD_SERIE_SK !== 'undefined' ? LOAD_SERIE_SK : [], LOAD_SK,
+  load: [].concat(LOAD_SERIE_SK.filter(([n]) => !SIN_CARGA_SK.includes(n)), LOAD_SK,
     [['Afinando los bocadillos…', () => { const B = bocPrep(DLG), B2 = bocPrep(DLG2); for (let i = 0; i < DLG.length - 1; i++) DLG[i].end = Math.min(DLG[i].end, DLG[i + 1].t - .25); FILM.bleeps = B.concat(B2, ...LABELS.map(labelBleeps)); }]], CARTON.carga),
   door: () => 0,
   events: () => { const E = typeof filmEventsSK === 'function' ? filmEventsSK() : [], bl = typeof m13BleepSK === 'function' ? m13BleepSK : bleep; for (const b of FILM.bleeps) if (!b.mute) E.push([b.t, a => bl(a, b)]); return E; },
@@ -30,4 +32,6 @@ const FILM = {
 };
 /* la verificación sin ver la pantalla: medir un cuadro de cartón con la gráfica terminada (lee un píxel) */
 window.__perfC = (t, n = 6) => CARTON.perf(t, n);
+/* ?tiempos: cuánto tarda cada paso de la carga → window.__pasos */
+if (/[?&]tiempos/.test(location.search)) { window.__pasos = []; FILM.load = FILM.load.map(([n, f]) => [n, () => { const a = performance.now(), r = f(); window.__pasos.push([Math.round(performance.now() - a), n]); return r; }]); }
 bootFilm();

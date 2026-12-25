@@ -7,7 +7,8 @@
    ===================================================================== */
 const LOAD_SK = [];
 let POS = {}, T_TP = 0;
-const SKK = {};
+/* TMK: los instantes finos que publican las escenas para la música, por escena: Object.assign(TMK, { ret: { pasosDoblez: [t…], … } }) */
+const TMK = {};
 /* las voces nuevas (cps: igual que CPS de dialogos.py) */
 for (const [k, v] of Object.entries({
   seda: { cps: 19, every: 2, pitch: 1.12, wave: 'triangle', vol: .045, dur: .06, glide: 1.05 },        // Doña Doblez: aguda y cortés

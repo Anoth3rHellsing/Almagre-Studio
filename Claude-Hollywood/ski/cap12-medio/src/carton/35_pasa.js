@@ -11,3 +11,4 @@ toma(SKRET.A, 'libro', { ojo: [0, 300, -1150], mira: [0, 150, 380], fov: 36 });
 toma(T5.esquina, 'libro', { ojo: [-20, 90, -620], mira: [-20, 60, 0], fov: 34 }, { nombre: 'la esquina' });
 toma(T5.sube + .5, 'libro', t => { const u = en01(t, T5.sube + .3, T5.resbalan); return { ojo: [60, lerp(120, 420, u), lerp(-760, -1000, u)], mira: [0, lerp(80, 430, u), lerp(100, 500, u)], fov: 40 }; }, { nombre: 'el mundo entero se levanta' });
 toma(T5.resbalan + .4, 'libro', t => { const u = en01(t, T5.resbalan + .6, T5.resbalan + 3); return { ojo: [220, lerp(520, 210, u), lerp(-700, -640, u)], mira: [0, lerp(480, 60, u), lerp(640, 260, u)], fov: 40 }; }, { nombre: 'resbalan' });
+banco('prueba', { pagina: 4, vivo: (t, D) => { D.ski({ en: [0, 100] }); } }); muestra('prueba', () => [['casa', casaAzul()], ['ski', skiQ(1, { tinta: false })]]);

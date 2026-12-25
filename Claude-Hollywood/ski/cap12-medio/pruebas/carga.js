@@ -1,10 +1,5 @@
-/* SKI · capítulo · qué tarda cada paso de la carga (segundos), de mayor a menor.
-   uso: SK_TAG=x node pruebas/carga.js [N pasos que enseñar] · CAP=cap9 mide otro capítulo. Con la máquina libre. */
-const { chromium } = require('playwright'); const path = require('path');
-(async () => { const cap = process.env.CAP || path.basename(path.resolve(__dirname, '..')), tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '';
-  const f = path.resolve(__dirname, `../../${cap}/dist/ski-${cap}${tag}.html`), b = await chromium.launch(); try { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
-    await p.route('**/ski-*.html*', async r => { let h = require('fs').readFileSync(f, 'utf8'); const i = h.lastIndexOf('bootFilm();'); if (i < 0) throw new Error('no encuentro bootFilm();');
-      h = h.slice(0, i) + 'window.__carga=[];FILM.load=FILM.load.map(([s,g])=>[s,async()=>{const a=performance.now();await g();ctx.getImageData(0,0,1,1);window.__carga.push([s,(performance.now()-a)/1000]);}]);' + h.slice(i); r.fulfill({ body: h, contentType: 'text/html; charset=utf-8' }); });
-    const t0 = Date.now(); await p.goto('file://' + f + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 }); const c = await p.evaluate(() => window.__carga);
-    console.log(cap + tag, '· total', ((Date.now() - t0) / 1000).toFixed(1), 's ·', c.length, 'pasos · montón de JS', await p.evaluate(() => Math.round((performance.memory || {}).usedJSHeapSize / 1e6)), 'MB'); c.sort((x, y) => y[1] - x[1]); for (const [s, v] of c.slice(0, +(process.argv[2] || 14))) console.log(v.toFixed(2).padStart(7), s);
-  } finally { await b.close(); } })();
+/* SKI · 12 ½ · cuánto tarda la carga, paso a paso (por software: en un ordenador con gráfica es mucho menos). uso: node pruebas/carga.js [completa]  (completa: también recorta por adelantado, como al verla de verdad) */
+const { chromium } = require('playwright'), path = require('path');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
+  const a = Date.now(); await p.goto('file://' + path.resolve(__dirname, `../dist/ski-cap12-medio${process.env.SK_TAG ? '-' + process.env.SK_TAG : ''}.html`) + (process.argv[2] ? '?tiempos' : '?t=1&tiempos')); while (!await p.evaluate(() => window.__ready) && !errs.length && Date.now() - a < 170000) await p.waitForTimeout(200);
+  const L = await p.evaluate(() => window.__pasos); console.log('total', ((Date.now() - a) / 1000).toFixed(1), 's · suma de los pasos', L.reduce((s, q) => s + q[0], 0), 'ms · errores', errs.slice(0, 3)); L.sort((x, y) => y[0] - x[0]).slice(0, 26).forEach(q => console.log(String(q[0]).padStart(6), q[1])); await b.close(); })();

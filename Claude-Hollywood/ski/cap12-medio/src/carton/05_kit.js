@@ -6,6 +6,10 @@ const unaVez = f => { let q; return () => q || (q = f()); }, en01 = (t, a, b) =>
 const muelle = s => s <= 0 ? 0 : s > 1.6 ? 1 : 1 - Math.exp(-4.6 * s) * Math.cos(10.5 * s);
 /* valor por claves [[t, v]…] con arranque y frenada suaves; v número o lista */
 function claves(t, K) { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const u = sm((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])), a = K[i - 1][1], b = K[i][1]; return Array.isArray(a) ? a.map((v, j) => lerp(v, b[j], u)) : lerp(a, b, u); } return K[K.length - 1][1]; }
+/* ¿tiene la boca abierta en t quien habla? (se mueve sola mientras salen sus letras) */
+function bocaC(quien, t) { const d = DLG.find(q => q.rev && q.who === quien && t >= q.t && t < q.t + q.rev[q.rev.length - 1]); return !!d && Math.floor((t - d.t) * 8) % 2 === 0; }
+/* ¿está hablando (o acaba de hablar) quien sea? → 0…1 */
+const hablandoC = (quien, t) => DLG.some(q => q.who === quien && t >= q.t - .1 && t < q.end + .1);
 /* quita bocados a una pieza ya pintada: L = [[columna, fila, radio]…] */
 function muerde(q, L) { if (!L) return q; const c = mk(q.c.width, q.c.height), g = c.getContext('2d'); g.drawImage(q.c, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (L.some(([a, b, r]) => Math.hypot(x - a, y - b) < r)) d.data[(y * c.width + x) * 4 + 3] = 0; g.putImageData(d, 0, 0); return { ...q, c }; }
 /* triángulo de píxeles: tri((x, y) => pinta, [a, b, c]) */
@@ -58,11 +62,22 @@ EXTRA_D.push((E, t, R_, mete, D) => {
   };
 });
 
+/* ---------- EL BANCO DE PRUEBAS (no sale en la película): cada módulo enseña lo suyo sin esperar a las escenas ----------
+   banco('factura', { t0: SKFAM.A, pagina: 1, popups: true, camara: {ojo, mira, fov} | t => {…}, vivo: (t, D) => … })    → BANCO=factura node pruebas/hoja.js nombre 0:6:0.5   (segundos desde t0)
+   muestra('grulla', () => [['de pie', pieza], ['ala abierta', pieza2], …])                                                → MUESTRA=grulla node pruebas/hoja.js nombre      (los recortes planos, ampliados) */
+const BANCOS = {}, MUESTRAS = {}; let BANCO = null;
+function banco(n, o) { BANCOS[n] = { t0: 0, pagina: 1, camara: { ojo: [0, 170, -760], mira: [0, 90, 260], fov: 34 }, ...o }; }
+function muestra(n, f) { MUESTRAS[n] = f; }
+function pintaMuestra(n, k = 4) { const L = MUESTRAS[n]().filter(q => q && q[1]); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.fillStyle = '#8f97a3'; ctx.fillRect(0, 0, W, H); ctx.font = '12px monospace'; let x = 8, y = 8, f = 0; for (const [e, q] of L) { const w = q.c.width * k, h = q.c.height * k; if (x + w > W - 8 && x > 8) { x = 8; y += f + 26; f = 0; } ctx.fillStyle = '#a3abb6'; ctx.fillRect(x, y, w, h); ctx.drawImage(q.c, x, y, w, h); if (q.pie) { ctx.fillStyle = '#e02060'; ctx.fillRect(x + q.pie[0] * k - 3, y + q.pie[1] * k - 1, 7, 2); } ctx.fillStyle = '#101418'; ctx.fillText(`${e} · ${q.c.width}×${q.c.height}`, x, y + h + 13); x += w + 12; f = Math.max(f, h); } ctx.restore(); return L.length; }
+
+/* si el ordenador no llega a 24 cuadros por segundo, baja la calidad (alta → media → baja) */
+let VIG = { a: 0, L: [], n: 0 };
+function vigila() { const h = performance.now(), dt = h - VIG.a; VIG.a = h; if (/[?&](t|calidad)=/.test(location.search) || dt > 400 || dt < 2) return; VIG.L.push(dt); if (VIG.L.length < 90) return; const m = VIG.L.sort((a, b) => a - b)[45]; VIG.L = []; if (m > 26 && ++VIG.n > 1 && CAL.nombre !== 'baja') { calidad(CAL.nombre === 'alta' ? 'media' : 'baja'); VIG.n = 0; } else if (m <= 26) VIG.n = 0; }
 /* ---------- lo que ve el anfitrión ---------- */
 function pintaTomaC(i, t, a) { const q = FILM.tomas[i], E = ESCENAS[q.escena]; if (!E) throw new Error(`la toma ${i} pide la escena «${q.escena}» y no existe (hay: ${Object.keys(ESCENAS).join(', ')})`); const f = finToma(i), c = typeof q.camara === 'function' ? q.camara(t, clamp((t - q.t0) / Math.max(.01, f - q.t0)), t - q.t0) : q.camara; const r = pinta3D(E, t, c, { acabado: q.acabado, post: q.post, a }); if (q.encima) q.encima(t); return r; }
 function negroC(a) { if (a <= .003) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = clamp(a); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
 function pintaC(t) {
-  if (!gl) glInit(); if (gl.isContextLost()) return; const i = tomaEn(t), q = FILM.tomas[i], d = q.dur ?? .8, s = t - q.t0;
+  if (!gl) glInit(); if (gl.isContextLost()) return; vigila(); if (BANCO) { pinta3D(ESCENAS.libro, BANCO.t0 + t, typeof BANCO.camara === 'function' ? BANCO.camara(BANCO.t0 + t) : BANCO.camara, { post: BANCO.post }); T0(); return; } const i = tomaEn(t), q = FILM.tomas[i], d = q.dur ?? .8, s = t - q.t0;
   if (q.entra === 'disolver' && i && s < d) { pintaTomaC(i - 1, t); pintaTomaC(i, t, sm(s / d)); } else pintaTomaC(i, t); if (q.entra === 'negro' && s < d) negroC(1 - sm(s / d)); const n = FILM.tomas[i + 1]; if (n && n.entra === 'negro' && n.t0 - t < (n.dur ?? .8)) negroC(sm(1 - (n.t0 - t) / (n.dur ?? .8)));
   /* la altura de la cabeza de cada uno, para los bocadillos */
   for (const a of ULT.R.actores) { if (!a.quien || a.cosa) continue; const p = aPantalla([(a.B[0] + a.B[3]) / 2, lerp(a.B[1], a.B[4], .72), (a.B[2] + a.B[5]) / 2]); if (p[2] > 0) { POS[a.quien] = p[1]; if (a.quien === 'ski') POS.grimr = p[1]; } }
@@ -72,7 +87,7 @@ function pintaC(t) {
 const recorta = (a, z, paso = .1) => { for (let t = a; t < z; t += paso) { const q = FILM.tomas[tomaEn(t)], E = ESCENAS[q.escena]; if (t >= FILM.tomas[0].t0 && E) { const R_ = recoge(E, t); for (const it of R_.items) if (it.mat.c) texMat(it.mat); } } };
 const CARTON_FUERA = {
   pinta: pintaC, calidad: c => calidad(c), hay: (a, z) => FILM.tomas.some((q, i) => q.t0 >= a - .01 && q.t0 < z), tomas: FILM.tomas, escenas: ESCENAS, api: () => ({ gl, EST, ULT, ESCENAS, recoge, aPantalla, GLINFO }),
-  prueba: { skiQ, lamina, texMat },
+  banco(n) { if (n && !BANCOS[n]) throw new Error(`no hay banco «${n}» (hay: ${Object.keys(BANCOS).join(', ')})`); BANCO = n ? BANCOS[n] : null; return BANCO && BANCO.t0; }, muestra: pintaMuestra, prueba: { skiQ, lamina, texMat },
   perf(t, n = 6) { const a = [], px = new Uint8Array(4); for (let i = 0; i < n; i++) { const t0 = performance.now(); pintaC(t + i / 60); const t1 = performance.now(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); a.push([performance.now() - t0, t1 - t0]); } a.sort((x, y) => x[0] - y[0]); return { med: a[n >> 1][0], js: a.map(x => x[1]).sort((x, y) => x - y)[n >> 1], max: a[n - 1][0], llamadas: EST.llamadas, tris: EST.tris }; },
   carga: [
     ['Cortando el cartón…', () => { FILM.tomas.sort((a, b) => a.t0 - b.t0); if (!FILM.tomas.length) return; if (!gl) glInit(); calidad('alta'); for (const id of new Set(FILM.tomas.map(q => q.escena))) if (ESCENAS[id]) montaEscena(ESCENAS[id]); }],
