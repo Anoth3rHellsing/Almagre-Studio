@@ -11,7 +11,7 @@ const MOTIVO = { 'mar.chorros': 'el cuarto cae con el cerco ya abierto: el mar s
 const DESCARTA = { 'cas.sube': 'el primero es SKMAR.clac, y ya suena con el clac' };
 /* claves que publican las escenas y que la música no lee a propósito */
 const SIN = { 'mit.para': 'dejan de sonar las pisadas, y ya', 'mit.dentro': 'el pozo viene sonando', 'mit.crema': 'se apaga solo', 'int.nota': 'sale con SKINT.nota', 'int.losa': 'SKINT.capitulo', 'int.cierra': 'SKINT.cierra', 'int.fin': 'SKINT.END', 'cae.vuelan': 'lo que suena es la caída', 'cae.palpa': 'suenan las palmadas', 'cae.notas': 'son las que se dibujan; las que suenan, m13NotasSilbaSK()', 'tar.clac': 'SKTAR.piedra', 'tar.oscurece': 'se apaga solo',
-  'via.mira': 'silencio', 'via.coge': 'silencio: el brazo que no se mueve', 'via.arriba': 'silencio', 'via.suelta': 'silencio', 'via.cae': 'silencio', 'via.bajaIzq': 'silencio' };
+  'mar.canto': 'SKI de canto no suena: no está', 'via.mira': 'silencio', 'via.coge': 'silencio: el brazo que no se mueve', 'via.arriba': 'silencio', 'via.suelta': 'silencio', 'via.cae': 'silencio', 'via.bajaIzq': 'silencio' };
 /* claves que solo acortan lo que ya sonaba (no mueven ningún ataque) */
 const ACORTA = { 'cae.calla': 1 };
 (async () => { await require('./_lanza.js').turno();
