@@ -138,6 +138,17 @@ Lee, además de todo lo de arriba: tu tramo de `GUION.md` y de `dialogos.py` mar
 
 **Lo que se entrega:** tu archivo, que cubre su tramo exacto con `actua(…)` y `toma(…)`; `TMK.<escena>` con los instantes finos que la música espera (los pide `cap125-mus.md`); una hoja con un cuadro cada segundo y medio de todo el tramo y tiras (6–8 cuadros por segundo) de los momentos clave.
 
+## Lo que ya hay (léelo antes de dibujar nada: casi todo lo que necesitas existe)
+Los informes `cap125-{dob,vec,via,pue,mar,cas}.md` traen la API completa. Lo que se olvida con facilidad:
+- **El decorado de cada página sale solo** (pueblo, nube, lluvia, mar, castillo, y también cuando se pliegan y cuando gira la hoja). No llames a `pueVida`. El barco, si no lo llamas, se mueve solo.
+- **SKI**, con `viaSki(t, D, 'postura', {…})` (catálogo en la cabecera de `14_viajeros.js`); **la mano**, con `punto('manoI')`, nunca a ojo. `giro: 90` lo espeja y el guante parece la derecha: donde importe la mano, mirando a la derecha o de frente.
+- **Pliego**, siempre `D.viaPliego`; **Brusca**, `D.viaBrusca`; **la pelusa**, `D.viaPelusa`. En ninguna escena faltan los tres sin motivo.
+- **Doblez**, `D.doblez` de lado y `D.dobCara` de frente; el papel que se dobla, `D.dobPapel` / `D.dobPA7`.
+- **Encuadres probados:** `PUE_ENC`, `BLA_ENC`, `CAS_ENC`, los de MAR, `viaCamBco`, `insToma`. Son un punto de partida: tu escena necesita los suyos.
+- **La prueba de la página que se pasa** está ahora en `53_techo.js`; `35_pasa.js` ya no existe.
+- **Lo que tarda es estrenar una postura** (crear su recorte): escribe `carga(…)` o una lista `<PREFIJO>_ESTRENO = [t, t, …]` con los instantes de tu tramo en los que aparece algo nuevo. El montaje los pinta durante la carga.
+- Construye con `python3 build.py --tag X --solo <tu archivo>` y prueba con `SK_TAG=X`. Los tuyos entran; los de los demás de tu tanda, no.
+
 ## Cómo se dirige el cartón
 1. **Cada plano tiene una idea.** Corte cada 3–6 s; más largo solo si algo cambia dentro. Alterna generales (se ve el libro, la mesa, el canto de la página: es un juguete), medios y cercanos. Ningún tramo de 15 s sin un plano cercano de alguien que no sea SKI.
 2. **La cámara se acerca al muñeco, no al dibujo:** SKI en plano medio o entero. Primeros planos: los demás y los insertos.

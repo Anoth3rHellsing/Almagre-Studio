@@ -1,4 +1,3 @@
-14_viajeros
 65_musica
 50_retiro
 51_familia
