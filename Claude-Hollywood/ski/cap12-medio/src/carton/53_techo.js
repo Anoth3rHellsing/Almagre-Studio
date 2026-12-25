@@ -245,13 +245,13 @@ tecToma(tecT.A, 'ella sola, y vienen a taparla', t => travel(t, [[tecT.A, { ojo:
 tecToma(tecT.techo + .12, '¿qué hace?', tecVa(tecT.techo, tecT.detecho, { ojo: [-140, 44, -176], mira: [-88, 45, 130], fov: 37 }, { ojo: [-128, 42, -160], mira: [-90, 45, 130], fov: 37 }));
 tecToma(tecT.detecho - .06, 'de techo', () => ({ ojo: [-74, 52, -270], mira: [-74, 42, 130], fov: 34 }));
 tecToma(tecT.lado, 'de lado es un tejado', tecVa(tecT.lado, tecT.nadiepormi, { ojo: [-80, 120, -640], mira: [-60, 118, 160], fov: 38 }, { ojo: [-50, 112, -590], mira: [-40, 112, 160], fov: 38 }));
-tecToma(tecT.nadiepormi - .08, 'nadie por mí', t => { const w = tecAnda(t); return { ojo: [w.x + 112, 30, w.z - 168], mira: [w.x + 100, 31, w.z + 5], fov: 34 }; });
+tecToma(tecT.nadiepormi - .14, 'nadie por mí', t => { const w = tecAnda(t); return { ojo: [w.x + 112, 30, w.z - 168], mira: [w.x + 100, 31, w.z + 5], fov: 34 }; });
 tecToma(tecT.unpoco - .08, 'me he tumbado un poco', t => { const w = tecAnda(t); return { ojo: [w.x + 250, 74, w.z - 330], mira: [w.x + 26, 50, w.z + 20], fov: 40 }; });
 tecToma(tecT.clausula, 'una cláusula', tecVa(tecT.clausula, tecT.mojado, { ojo: [-236, 74, -150], mira: [-176, 52, 66], fov: 40 }, { ojo: [-224, 70, -120], mira: [-184, 48, 66], fov: 40 }));
 tecToma(tecT.clausula + 1.16, 'la letra se corre', tecVa(tecT.clausula + 1.16, tecT.mojado, { ojo: [-200, 44, -52], mira: [-200, 34, 36], fov: 40 }, { ojo: [-200, 40, -40], mira: [-200, 30, 36], fov: 40 }));
-tecToma(tecT.mojado - .06, 'papel mojado', tecVa(tecT.mojado, tecT.quieredecir, { ojo: [-150, 60, -190], mira: [-176, 72, 66], fov: 36 }, { ojo: [-156, 58, -166], mira: [-180, 70, 66], fov: 36 }));
+tecToma(tecT.mojado - .14, 'papel mojado', tecVa(tecT.mojado, tecT.quieredecir, { ojo: [-150, 60, -190], mira: [-176, 72, 66], fov: 36 }, { ojo: [-156, 58, -166], mira: [-180, 70, 66], fov: 36 }));
 tecToma(tecT.quieredecir - .08, '¿y eso qué quiere decir?', () => ({ ojo: [150, 84, -330], mira: [40, 48, 10], fov: 36 }));
-tecToma(tecT.novale - .06, 'ya no nos obliga nada', tecVa(tecT.novale, tecT.oye, { ojo: [-360, 92, -230], mira: [-90, 102, 40], fov: 38 }, { ojo: [-350, 90, -212], mira: [-90, 100, 40], fov: 38 }));
+tecToma(tecT.novale - .14, 'ya no nos obliga nada', tecVa(tecT.novale, tecT.oye, { ojo: [-360, 92, -230], mira: [-90, 102, 40], fov: 38 }, { ojo: [-350, 90, -212], mira: [-90, 100, 40], fov: 38 }));
 tecToma(tecT.oye, 'la esquina', tecVa(tecT.oye, tecT.oye + 1.2, { ojo: [316, 32, -280], mira: [104, 52, -30], fov: 38 }, { ojo: [290, 28, -254], mira: [106, 48, -34], fov: 38 }));
 tecToma(tecT.oye + 1.15, 'mira para otro lado', tecVa(tecT.oye + 1.15, tecT.guarda, { ojo: [56, 62, -310], mira: [92, 45, 0], fov: 37 }, { ojo: [66, 60, -290], mira: [94, 45, 0], fov: 37 }));
 tecToma(tecT.guarda, 'se la guarda', tecVa(tecT.guarda, tecT.hilo, { ojo: [-236, 60, -140], mira: [-186, 48, 66], fov: 38 }, { ojo: [-240, 66, -160], mira: [-176, 48, 66], fov: 38 }));

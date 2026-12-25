@@ -212,7 +212,7 @@ famV(famP.redacta - .14, 'pal: redacta y firma', [[famP.redacta, [[150, 92, -90]
 famT(famP.firma + 1.3, 'pal: qué pena', { ojo: [326, 122, 74], mira: [196, 88, 296], fov: 34 }, { ojo: [320, 120, 90], mira: [196, 90, 296], fov: 34 });
 famT(famP.gota + .36, 'pal: la primera gota', { ojo: [100, 40, -84], mira: [98, 20, 130], fov: 38 }, { ojo: [100, 78, -56], mira: [98, 6, 130], fov: 38 });
 famT(famP.doblarse - .14, 'pal: a doblarse', { ojo: [-150, 74, -80], mira: [-104, 58, 130], fov: 40 });
-famT(famP.doblan - .06, 'pal: se pliegan', { ojo: [0, 290, -900], mira: [0, 168, 400], fov: 40 });
+famT(famP.doblan, 'pal: se pliegan', { ojo: [0, 290, -900], mira: [0, 168, 400], fov: 40 });
 famV(famP.llano, 'pal: el llano', [[famP.llano + .25, [[120, 520, -470], [0, 10, 320], 42]], [famP.nosedobla + .1, [[-16, 156, -232], [-6, 46, 460], 36]], [famP.nosedoblaE, [[-20, 150, -218], [-6, 44, 460], 36]]]);
 famT(famP.yadoblada - .1, 'pal: ya estoy doblada', { ojo: [-50, 88, 246], mira: [-104, 48, 480], fov: 36 });
 famT(famP.tumbese - .1, 'pal: túmbese', { ojo: [34, 142, -240], mira: [-78, 82, 140], fov: 36 });
