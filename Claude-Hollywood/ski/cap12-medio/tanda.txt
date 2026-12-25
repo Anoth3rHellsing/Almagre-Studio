@@ -1,8 +1,0 @@
-65_musica
-50_retiro
-51_familia
-53_techo
-54_otras
-55_blanco
-56_paso1
-57_paso7
