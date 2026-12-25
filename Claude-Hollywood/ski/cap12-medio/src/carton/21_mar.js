@@ -1,0 +1,4 @@
+/* CARTÓN · PÁGINA 2: EL MAR (esbozo para la prueba) */
+PAGS[2] = { dibujaFondo(g, w, h) { ['#ffd9a0', '#ffc48e', '#f8a98a', '#e08f92'].reverse().forEach((c, i) => { g.fillStyle = c; g.fillRect(0, h * i * .2, w, h); }); g.fillStyle = '#fff1c8'; g.beginPath(); g.arc(w * .62, h * .62, 90, 0, TAU); g.fill(); g.fillStyle = '#2f8fa6'; g.fillRect(0, h * .74, w, h); },
+  suelo: unaVez(() => M.pinta(1320, 830, (g, w, h) => { g.fillStyle = '#3fa3b4'; g.fillRect(0, 0, w, h); g.fillStyle = '#8fd6d2'; for (let j = 0; j < 14; j++) for (let i = 0; i < 16; i++) g.fillRect(i * 86 + (j % 2) * 40, j * 62 + 20, 46, 6); })), fondo: unaVez(() => M.pinta(1320, 830, (g, w, h) => PAGS[2].dibujaFondo(g, w, h))) };
+LUCES[2] = () => horaLuz(10.5, { az: 222, el: 44, k: .85, ambiente: .62, nubes: 0, niebla: { k: .02, col: [200, 206, 214] } });
