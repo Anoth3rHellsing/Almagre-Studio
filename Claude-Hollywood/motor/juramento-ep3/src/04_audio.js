@@ -43,7 +43,7 @@ function auInit() {
 }
 function send(node, wet = .35) { node.connect(AU.dry); if (wet > 0) { const s = AU.ac.createGain(); s.gain.value = wet; node.connect(s); s.connect(AU.rev); } }
 const now = (d = 0) => AU.ac.currentTime + .02 + d;
-function envG(g, t, a, peak, hold, rel) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(.0001, t + a + hold + rel); }
+function envG(g, t, a, peak, hold, rel) { g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(.0001, t + a + hold + rel); }
 function nsrc(t, dur, white) { const s = AU.ac.createBufferSource(); s.buffer = white ? AU.white : AU.noise; s.loop = true; s.start(t, Math.random() * 1.5); s.stop(t + dur + .1); return s; }
 
 /* shakuhachi: seno + armónico + soplo, con meri (ataque desde abajo) y vibrato */
@@ -56,7 +56,7 @@ function shaku(d, f, dur, v = .16) {
   const g = ac.createGain(), g2 = ac.createGain(); g2.gain.value = .09; o2.connect(g2); g2.connect(g); o.connect(g);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .22); g.gain.linearRampToValueAtTime(v * .82, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur + .35);
   const n = nsrc(t, dur + .5), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 2.1; bp.Q.value = 2.2; const ng = ac.createGain();
-  ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(v * .9, t + .05); ng.gain.linearRampToValueAtTime(v * .16, t + .35); ng.gain.linearRampToValueAtTime(0, t + dur + .3);
+  ng.gain.value = 0; ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(v * .9, t + .05); ng.gain.linearRampToValueAtTime(v * .16, t + .35); ng.gain.linearRampToValueAtTime(0, t + dur + .3);
   n.connect(bp); bp.connect(ng);
   const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; g.connect(lp); ng.connect(lp); send(lp, .7);
   for (const x of [o, o2, lfo]) { x.start(t); x.stop(t + dur + .6); }
