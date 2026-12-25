@@ -172,6 +172,15 @@ Aprobado por el director después de ver el corto (`papel-mojado/`), con este si
 **Los vecinos:** Doña Doblez, la grulla, y su pueblo de cartón. Es de este mundo y se queda en él.
 **El motor:** aquí el éter es **tinta**. Nadie mira raro a SKI: un papel con manchas es un papel que se ha usado. Pliego, que es «del papel», está en casa por primera vez y no sabe qué hacer con tanta familia.
 **El precio:** ninguno. Es el descanso entre el 49 % y el pantano, y el único capítulo en que SKI ayuda a alguien y no pierde nada. Él no se fía.
+**Al escribirlo** (`cap12-medio/GUION.md`; producido, 12:30):
+- La tinta se va con el agua: por primera vez la cuenta **baja**, del 49 al 26 %. Y con ella se va lo que SKI nota. Debajo del éter no hay un brazo suyo esperando: hay papel en blanco. «Es que ahí no hay nada escrito.»
+- Los vecinos le devuelven la tinta gota a gota, sin cobrarle. Un confeti le dice a Grímr que es de quien se le ha caído. Grímr pregunta, muy bajo: «¿Por qué lo devuelven?». Lo oye SKI y no sabe contestarle.
+- Doña Doblez temía abrirse por si no sabía volver. Llevaba escrito por dentro cómo se hace una grulla. «Todo el rato.»
+- «¿Y cuando ya no quede blanco?» · «Pues no lo sé. Yo me acabo de enterar de que tenía otra cara.» Es la primera vez que alguien le habla del 100 % sin miedo.
+- Es la primera vez que SKI da las gracias porque sí, sin que haya nada que pagar.
+- Grímr hace un chiste («Cuac.») y no sabe si lo es. Al final le pregunta a SKI si querría de vuelta algo que se le cayera: «Pues claro. Es mío.» Grímr no quiere contestar por qué lo pregunta.
+- Pliego tiene familia y no sabe a quién es igualito. El abuelo Pergamino no llega a decirlo nunca. Vuelve sin contrato y con una pegatina de FRÁGIL que no se quita.
+- Queda una huella de SKI en la última página. Y un pato de papel en el pasillo del espejo, delante de los frascos: el cuerpo sigue practicando (en el 12 llamaba a la puerta).
 **Tarjeta:** **ÉTER: 49 %** · **Igual.** · **Se anota.** Grímr mira dos veces la cuenta.
 
 ### 13 · El desagüe
