@@ -1,10 +1,11 @@
-/* SKI · capítulo · TIRONES: pasa la película seguida, rasterizando cada cuadro una sola vez (como quien la ve por primera vez), y anota los que pasan de TOPE ms.
-   uso: SK_TAG=x FPS=12 TOPE=45 node pruebas/tirones.js [t0 t1] · Con la máquina libre. El primer cuadro tras un salto (t0) no cuenta. */
-const { chromium } = require('playwright'); const path = require('path');
-(async () => { const cap = process.env.CAP || path.basename(path.resolve(__dirname, '..')), tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '', fps = +(process.env.FPS || 12), tope = +(process.env.TOPE || 45);
-  const b = await chromium.launch(); try { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + path.resolve(__dirname, `../../${cap}/dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });
-    const dur = await p.evaluate(() => FILM.DUR), t0 = +(process.argv[2] || 0), t1 = Math.min(+(process.argv[3] || dur), dur), R = [];
-    for (let a = t0; a < t1; a += 10) R.push(...await p.evaluate(([a, z, f]) => { const cx = document.getElementById('cv').getContext('2d'), v = []; for (let i = Math.ceil(a * f); i / f < z; i++) { const q = performance.now(); window.__seek(i / f, 0); cx.getImageData(0, 0, 1, 1); v.push([i / f, performance.now() - q]); } return v; }, [a, Math.min(a + 10, t1), fps]));
+/* SKI · 12 ½ · TIRONES: después de la carga completa, recorre el cartón a FPS cuadros por segundo y mide lo que cuesta preparar cada cuadro en la CPU (colocar y recortar), que es donde salen los tirones la primera vez que aparece algo.
+   Lo que tarda en dibujar la gráfica no se puede medir aquí: todo va por software. uso: SK_TAG=x FPS=24 TOPE=25 node pruebas/tirones.js [t0 t1] · Con la máquina libre.
+   RAPIDA=1: sin recortar por adelantado (solo sirve para ver qué se estrena y cuándo) */
+const { chromium } = require('playwright'), path = require('path');
+(async () => { await require('./_lanza.js').turno(); const tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '', fps = +(process.env.FPS || 24), tope = +(process.env.TOPE || 25);
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); try { const p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = []; p.on('pageerror', e => errs.push(e.message)); const c0 = Date.now();
+    await p.goto('file://' + path.resolve(__dirname, `../dist/ski-cap12-medio${tag}.html`) + (process.env.RAPIDA ? '?t=1' : '')); while (!await p.evaluate(() => window.__ready) && !errs.length) await p.waitForTimeout(300); console.log('carga', ((Date.now() - c0) / 1000).toFixed(1), 's');
+    const [d0, d1] = await p.evaluate(() => [SKRET.A, SKPA7.END]), t0 = +(process.argv[2] || d0), t1 = +(process.argv[3] || d1), R = [];
+    for (let a = t0; a < t1; a += 10) R.push(...await p.evaluate(([a, z, f]) => { const { ESCENAS, recoge } = CARTON.api(), L = CARTON.tomas, v = []; for (let i = Math.ceil(a * f); i / f < z; i++) { const t = i / f; let k = 0; while (k < L.length - 1 && L[k + 1].t0 <= t) k++; const q = performance.now(), R_ = recoge(ESCENAS[L[k].escena], t); for (const it of R_.items) if (it.mat.c) CARTON.prueba.texMat(it.mat); v.push([t, performance.now() - q]); } return v; }, [a, Math.min(a + 10, t1), fps]));
     R.shift(); const s = R.map(x => x[1]).sort((x, y) => x - y), q = k => s[Math.min(s.length - 1, Math.floor(s.length * k))].toFixed(1); console.log(R.length, 'cuadros · mediana', q(.5), '· p95', q(.95), '· p99', q(.99), '· peor', q(1), '· >' + tope + ':', R.filter(x => x[1] > tope).length, '· errores', errs.length, errs[0] || '');
     console.log(R.filter(x => x[1] > tope).map(x => x[0].toFixed(2) + '=' + x[1].toFixed(0)).join(' ')); } finally { await b.close(); } })();

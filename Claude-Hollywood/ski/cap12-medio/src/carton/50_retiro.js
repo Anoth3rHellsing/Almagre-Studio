@@ -20,7 +20,7 @@ const retDedoQ = unaVez(() => { const c = .8, X = x => 104 + x / c, Y = y => 26 
   vecCapa(G, op, P => vecMie(P, pt([-17, -1.8], [-11, -1.6]), [6.6, 7.4], pi)); for (const [y, x] of [[-7.6, -7.6], [-5, -6.4], [-2.2, -5.8]]) vecCapa(G, op, P => vecMie(P, pt([-11, y + 1.4], [x, y]), 2.1, pi, .6)); vecCapa(G, op, P => vecMie(P, pt([-13, 3], [-7.6, 5.4], [-4.8, 4.4]), 1.9, pi, .7));
   vecCapa(G, op, P => { vecMie(P, pt([-11, 1], [-4.6, 1], [-1.4, .2]), [2.7, 1.9], pi, .68); }); P2(G, Math.round(X(-1.6)), Math.round(Y(.9)), [255, 236, 224]); return vecAcaba(G, [X(0), Y(0)], c); });
 function retCodo(t, D) {
-  const u = en01(t, RET_CORTE.codo - .1, RET_CORTE.nosabe - .1), res = Math.sin(t * 2.2) * .5, M_ = D.viaMuneco({ en: RET_F, cerca: true, cell: .8, tinta: false, pD: 0, pI: 0, giro: -6, mD: [2 + 1.5 * u, 60 + res + 4 * u, -15], poloD: [-1, -.55, 0], dD: [.85, .2 + .2 * u, -.4], gD: 'suelta', mI: [25, 19, -8] }), q = M_.punto('codoD');
+  const u = en01(t, RET_CORTE.codo - .1, RET_CORTE.nosabe - .1), res = Math.sin(t * 2.2) * .5, M_ = D.viaMuneco({ en: RET_F, cerca: true, cell: .8, tinta: false, pD: 0, pI: 0, giro: -6, mD: [11 + 1.5 * u, 77 + res + 3 * u, -17], poloD: [-.6, -1, .1], dD: [.8, .45 + .15 * u, -.35], gD: 'suelta', mI: [25, 19, -8] }), q = M_.punto('codoD');
   /* el dedo va por el codo, sin tocarlo */ const k = claves(t, [[RET_CORTE.codo - .1, 0], [RET_CORTE.codo + .35, .15], [RET_CORTE.nosabe - .15, 1]]); D.matriz(lamina(retDedoQ(), { grosor: 1.4 }), m4.pon({ en: [q[0] - 8.5 + 3.5 * k, q[1] + 7 - 13 * k, q[2] - 5], alabeo: -7 + 13 * k }), 'retDedo');
 }
 
@@ -32,8 +32,20 @@ const RET_SALTA = unaVez(() => { const L = []; let n = 0; for (let t = RET.visit
 /* ---------- SKI ---------- */
 /* doblado un poco a lo largo, como un librillo que se cierra: así se encoge alguien de papel. ang: grados de cada mitad */
 const RET_CANTO = [72, 64, 90], RET_ASOMA = [-54, 420];
+/* la capa a medio bajar: los cuadros del 12 pasan de tapado del todo a destapado de golpe, así que aquí la capa es una hoja aparte que resbala b píxeles por delante de él. Primero suelta el hombro del brazo negro (el borde va al sesgo), luego el codo, y acaba hecha un montón en los pies. La mano la suelta al primer tirón */
+const RET_CAPA = new Map();
+function retCapaQ(t, b) {
+  let q = RET_CAPA.get(b); if (q) return q; const A = viaPieza(t, 'destapa', { vista: 'tres4', i: 3 }), T = viaPieza(t, 'destapa', { vista: 'tres4', i: 0 }), w = A.c.width, h = A.c.height, lee = z => z.c.getContext('2d').getImageData(0, 0, w, h), a = lee(A), c = lee(T), S = new ImageData(new Uint8ClampedArray(a.data), w, h), [px, py] = A.pie, k = A.cell, cuello = Math.round(py - 82 / k), suelo = Math.round(py - 1 / k), x0 = Math.round(px - 27 / k), x1 = Math.round(px + 24 / k);
+  for (let x = x0; x <= x1; x++) { const bx = Math.round(b * (1 - .28 * (x - px) * k / 24)); if (bx < 1) continue; let borde = 0;
+    for (let y = cuello + bx; y <= suelo; y++) { const j = ((y - bx) * w + x) * 4, i = (y * w + x) * 4; if (c.data[j + 3] < 99) continue; let C = [c.data[j], c.data[j + 1], c.data[j + 2]]; if (C[0] > C[2] + 24 || C[2] > C[0] + 34 || C[1] > 118) C = [38, 37, 48]; if (borde < 2) C = borde ? [30, 29, 40] : [104, 102, 126]; borde++; S.data.set([...C, 255], i); } }
+  const z = mk(w, h); z.getContext('2d').putImageData(S, 0, 0); q = { ...A, c: z }; RET_CAPA.set(b, q); return q;
+}
+/* cuánto ha bajado, en píxeles: cuatro tirones, y entre tirón y tirón se queda donde está, a ver qué dicen */
+const RET_BAJA = [[RET.tinta + .55, 4], [RET.enblanco + 1.6, 12], [RET.destapa + .4, 24], [RET.destapa + 1, 40]], retBaja = t => { let b = 0; for (const [t0, a] of RET_BAJA) if (t >= t0) b = lerp(b, a, Math.min(1, (1 + Math.floor((t - t0) * 12)) / 4)); return Math.round(b); };
+/* las dos mitades, montadas un pelo una sobre otra: a tope se colaba el fondo por la raya, a puntitos */
+const RET_MITAD = new WeakMap(), retMitades = q => { let r = RET_MITAD.get(q); if (!r) { const [a, b] = viaMitades(q); r = [a, { ...b, pie: [.14, b.pie[1]] }]; RET_MITAD.set(q, r); } return r; };
 function retLibrillo(t, D, nombre, o, ang) {
-  if (ang < 3) return viaSki(t, D, nombre, o); const { en, giro, i, t0, alabeo, ...r } = o, [a, b] = viaMitades(viaPieza(t, nombre, { i, t0, ...r })); D.persona('ski_b', b, { en, giro: -90, gira: -ang, alabeo, quien: 'ski', grosor: .1, canto: RET_CANTO }); return D.persona('ski', a, { en, giro: -90, gira: ang, alabeo, quien: 'ski', grosor: .1, canto: RET_CANTO });
+  const { en, giro, i, t0, alabeo, baja, ...r } = o, q0 = baja ? retCapaQ(t, baja) : null; if (ang < 3) return q0 ? D.persona('ski', q0, { en, giro, alabeo, quien: 'ski' }) : viaSki(t, D, nombre, { en, giro, i, t0, alabeo, ...r }); const [a, b] = retMitades(q0 || viaPieza(t, nombre, { i, t0, ...r })); D.persona('ski_b', b, { en, giro: -90, gira: -ang, alabeo, quien: 'ski', grosor: .1, canto: RET_CANTO }); return D.persona('ski', a, { en, giro: -90, gira: ang, alabeo, quien: 'ski', grosor: .1, canto: RET_CANTO });
 }
 function retSki(t, D) {
   const R = RET, C = RET_CORTE;
@@ -56,16 +68,16 @@ function retSki(t, D) {
   if (t < C.goma) { const r = ruta(t, [[C.fuente - .1, f[0] - 150, f[1] - 26], [R.fuente + 1.35, ...f]]), an = r.anda, S = viaSki(t, D, an ? 'anda' : 'quieto', { ...r, giro: -90, vista: 'lado', alabeo: an ? 0 : -claves(t, [[R.fuente + 1.4, 0], [R.fuente + 1.9, 9], [C.bien, 9], [C.bien + .5, 3]]) }); D.viaGoma(S, { vista: 'lado', u: 0 }); return S; }
   if (t < C.peligro) { const u = viaGomaU(t), tira = u > 0 ? u : 0, S = viaSki(t, D, 'quieto', { en: f, vista: 'espalda', giro: 180, alabeo: 7 * tira + 9 * retTiembla(t, R.plas, 7, 30), inclina: -5 * tira + 6 * retTiembla(t, R.plas, 7, 24) }); return S; }
   if (t < C.caras) { const S = viaSki(t, D, 'quieto', { en: f, giro: -90, vista: 'lado' }); D.viaGoma(S, { vista: 'lado', u: 0 }); return S; }
-  const capa = C.tapa + .1, a0 = claves(t, [[capa, 0], [capa + .5, 16], [R.larga, 22], [R.larga + 1.6, 30], [R.tinta + .2, 30], [R.tinta + 1, 20], [R.destapa + .1, 20], [R.destapa + 1.6, 0]]), al = claves(t, [[capa, 0], [capa + .5, 2], [R.larga + 1.2, 5], [R.tinta, 4], [R.destapa + 1.5, 0]]);
+  const capa = C.tapa + .1, a0 = claves(t, [[capa, 0], [capa + .5, 16], [R.larga, 22], [R.larga + 1.6, 30], [R.tinta + .2, 30], [R.tinta + 1, 20], [R.destapa + .1, 20], [R.destapa + 1.35, 0]]), al = claves(t, [[capa, 0], [capa + .5, 2], [R.larga + 1.2, 5], [R.tinta, 4], [R.destapa + 1.5, 0]]);
   if (t < capa) return viaSki(t, D, 'quieto', { en: f, giro: -90, vista: 'tres4' });
   if (t < R.tinta + .55) return retLibrillo(t, D, t < capa + .6 ? 'tapa' : 'tapado', { en: f, giro: -90, vista: 'tres4', t0: capa, alabeo: al }, a0);
-  /* la capa se le va bajando sola: un poco con «¿Tinta?», un poco mientras ella habla, y del todo cuando ve que no se aparta nadie */
-  { const L = [R.tinta + .55, R.enblanco + 1.9, R.destapa + .5, R.destapa + 1], i = L.filter(q => t >= q).length - 1; if (t < R.destapa + 1.45) return retLibrillo(t, D, 'destapa', { en: f, giro: -90, vista: 'tres4', i, alabeo: al }, a0); }
-  if (t < R.trazo + 1) return viaSki(t, D, 'quieto', { en: f, giro: -90, vista: 'tres4' });
-  if (t < C.nosabe) return viaSki(t, D, 'miraBrazo', { en: f, giro: -90, t0: R.trazo + 1 });
+  /* la capa se le va bajando: el hombro con «¿Tinta?», el codo mientras ella habla, y del todo cuando ve que no se aparta nadie */
+  if (t < R.destapa + 1.35) { const b = retBaja(t); return retLibrillo(t, D, 'destapa', { en: f, giro: -90, vista: 'tres4', i: 3, baja: b < 40 ? b : 0, alabeo: al }, a0); }
+  /* y se lo mira él también. En esta postura (el brazo doblado, el codo hacia ella) está a los dos lados del inserto */
+  if (t < R.nosabe + .3) return viaSki(t, D, 'miraBrazo', { en: f, giro: -90, t0: R.destapa + 1.35 });
   /* no sabe dónde ponerse: empieza a ponerse de canto, que es como se esconde uno aquí… y no hace falta */
-  const am = 64 * (en01(t, R.nosabe + .5, R.nosabe + .95) - en01(t, R.nosabe + 1.2, R.nosabe + 1.6)); if (t < R.nosabe + 1.6) return viaSki(t, D, t < R.nosabe + .5 ? 'nosabe' : 'quieto', { en: f, giro: -90, vista: 'tres4', t0: C.nosabe, gira: am });
-  return viaSki(t, D, 'miraBrazo', { en: f, giro: -90, t0: R.nosabe + 1.6 });
+  const am = 64 * (en01(t, R.nosabe + .75, R.nosabe + 1.15) - en01(t, R.nosabe + 1.35, R.nosabe + 1.75)); if (t < R.nosabe + 1.75) return viaSki(t, D, t < R.nosabe + .75 ? 'nosabe' : 'quieto', { en: f, giro: -90, vista: 'tres4', t0: R.nosabe + .3, gira: am });
+  return viaSki(t, D, 'miraBrazo', { en: f, giro: -90, t0: R.nosabe + 1.75 });
 }
 
 /* ---------- DOÑA DOBLEZ ---------- */
@@ -128,7 +140,7 @@ actua(RET.A, RET.END, (t, D) => { const codo = entre(t, RET_CORTE.codo, RET_CORT
 const RET_RE = { cell: 1.2, n: 88, esc: 1.12, x: -20, z: -24, rot: 12 }, retReflejoQ = [0, 1, 2, 3].map(f => unaVez(() => {
   const { cell, n, esc, x: cx, z: cz, rot } = RET_RE, q = viaPieza(SKRET.tengogoma, 'quieto', { vista: 'lado', i: 0 }), w = q.c.width, h = q.c.height, d = q.c.getContext('2d').getImageData(0, 0, w, h).data, G = new Px(n, n), ca = Math.cos(rot * RAD), sa = Math.sin(rot * RAD), lee = (x, y) => { const i = (y * w + x) * 4; return x >= 0 && y >= 0 && x < w && y < h && d[i + 3] > 99 ? [d[i], d[i + 1], d[i + 2]] : null; };
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = (x + .5 - n / 2) * cell, v = (n / 2 - y - .5) * cell; if (Math.max(Math.abs(u), Math.abs(v), (Math.abs(u) + Math.abs(v)) * .7071) > 47) continue;
-    const a = (u + Math.round(Math.sin(v * .3 + f * PI / 2) * .9) * cell - cx) / esc, b = (v - cz) / esc, gx = -14 + a * ca + b * sa, gy = 106 - (b * ca - a * sa); if (gy < 40) continue; let c = lee(Math.floor(q.pie[0] + gx / q.cell), Math.floor(q.pie[1] - gy / q.cell)); if (!c) continue; c = mixc(c, [168, 206, 222], .2);
+    const a = (u + Math.round(Math.sin(v * .3 + f * PI / 2) * .9) * cell - cx) / esc, b = (v - cz) / esc, gx = -14 + a * ca + b * sa, gy = 106 - (b * ca - a * sa); if (gy < 40) continue; let c = lee(Math.floor(q.pie[0] + gx / q.cell), Math.floor(q.pie[1] - gy / q.cell)); if (!c) continue; c = mixc(c, [168, 206, 222], .12);
     const ly = lerp(111, 114, clamp((gx + 35) / 39)); if (gx > -37 && gx < 5) { const e = Math.abs(gy - ly); if (e < 3) c = [255, 246, 218]; else if (e < 4.4) c = [38, 40, 52]; } G.pon(x, y, c.map(Math.round)); }
   return G.acaba(cell, [n / 2, n / 2]); }));
 EXTRA_D.push((E, t, R_, mete, D) => ({
@@ -155,7 +167,7 @@ retToma('papel', t => ({ ojo: [-40 + 14 * lin01(t, RET_CORTE.papel, RET_CORTE.us
 retToma('usted', { ojo: [-112, 106, -70], mira: [-130, 92, 130], fov: 31 }, 'usted también');
 retToma('canto', { ojo: [-68, 96, -296], mira: [-68, 86, 140], fov: 31 }, 'de canto');
 retToma('fuente', t => ({ ojo: [-10, 132, 0], mira: [-10, 82, 430], fov: 37 }), 'la fuente de papel de plata');
-retToma('reflejo', t => ({ ojo: [52 - 10 * lin01(t, RET_CORTE.reflejo, RET_CORTE.bien), 192, 308], mira: [2, 10, 420], fov: 26 }), 'el reflejo');
+retToma('reflejo', t => ({ ojo: [-50, 240, 330], mira: [-14, lerp(58, 49, en01(t, RET_CORTE.reflejo + .1, RET_CORTE.reflejo + 1.2)), 412], fov: 34 }), 'el reflejo');
 retToma('bien', t => ({ ojo: [-112, 92, 130], mira: [-106, 84, 440], fov: 32 }), 'suben por detrás');
 retToma('goma', t => ({ ojo: [-196, 108, 212], mira: [-94, 86, 440], fov: 35 }), 'la goma');
 retToma('peligro', { ojo: [-150, 30, 262], mira: [-140, 12, 430], fov: 34 }, 'peligro');
@@ -163,12 +175,12 @@ retToma('caras', t => { const u = lin01(t, RET_CORTE.caras, RET_CORTE.tapa); ret
 retToma('tapa', t => ({ ojo: [-44, 112, lerp(-10, 14, en01(t, RET_CORTE.tapa, RET_CORTE.cuanta))], mira: [-44, 86, 440], fov: 34 }), 'se tapa');
 retToma('cuanta', { ojo: [112, 104, 150], mira: [120, 88, 378], fov: 33 }, 'cuánta tinta');
 retToma('tinta', { ojo: [-60, 104, 60], mira: [-60, 84, 430], fov: 33 }, 'tinta');
-retToma('enblanco', t => ({ ojo: [64, 100, lerp(168, 178, lin01(t, RET_CORTE.enblanco, RET_CORTE.destapa))], mira: [72, 90, 380], fov: 30 }), 'en blanco');
+retToma('enblanco', t => ({ ojo: [-150, 112, lerp(112, 124, lin01(t, RET_CORTE.enblanco, RET_CORTE.destapa))], mira: [6, 101, 420], fov: 36 }), 'en blanco');
 retToma('destapa', t => ({ ojo: [-70, 92, lerp(96, 112, lin01(t, RET_CORTE.destapa, RET_CORTE.trazo))], mira: [-70, 82, 440], fov: 33 }), 'se destapa');
 retToma('trazo', t => { const u = en01(t, RET.trazo + .2, RET.nosabe); return { ojo: [-116 + 4 * u, 78, 150 + 34 * u], mira: [-112 + 6 * u, 70, 440], fov: 31 }; }, 'ese trazo');
-retToma('codo', t => ({ ojo: [RET_F[0] - 22, 76, 288], mira: [RET_F[0] - 20, 58, 436], fov: 25, apertura: 1.2 }), 'el codo');
+retToma('codo', t => ({ ojo: [RET_F[0] - 20, 84, 288], mira: [RET_F[0] - 18, 68, 436], fov: 25, apertura: 1.2 }), 'el codo');
 retToma('nosabe', t => ({ ojo: [-52, 118, lerp(-6, -30, en01(t, RET_CORTE.nosabe, RET.END))], mira: [-46, 88, 440], fov: 35 }), 'no sabe dónde ponerse');
 
 /* ---------- LO QUE SE PUBLICA ---------- */
 { const R = RET, i = [1, 3, 4, 5, 6, 7, 8, 14, 15, 25, 26, 34]; Object.assign(TMK, { ret: { cae: RET_T.cae, pliego: RET_T.pliego, brusca: RET_T.brusca, alza: R.alza, casas: i.map(k => R.clac + k * PASO_ABRE + .08), salta: RET_SALTA(), gira: R.gira, vuelve: R.vuelve, estira: [R.goma + .25, R.plas], plas: R.plas, capa: RET_CORTE.tapa + .1, destapa: R.destapa + .55 } }); }
-const RET_ESTRENO = [RET.A + .4, ...Object.values(RET_CORTE).map(t => t + .05), RET_T.pliego, RET_T.brusca, RET.clac + .4, RET.clac + 1, RET.clac + 1.7, RET.visita + .4, RET.gira + .9, RET.plas + .2, RET.miran + 1.2, RET.destapa + .9].sort((a, b) => a - b);
+const RET_ESTRENO = [RET.A + .4, ...Object.values(RET_CORTE).map(t => t + .05), RET_T.pliego, RET_T.brusca, RET.clac + .4, RET.clac + 1, RET.clac + 1.7, RET.visita + .4, RET.gira + .9, RET.plas + .2, RET.miran + 1.2, ...RET_BAJA.flatMap(([a]) => [.01, .1, .18, .27].map(d => a + d))].sort((a, b) => a - b);

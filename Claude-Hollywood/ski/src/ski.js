@@ -43,10 +43,9 @@ const skiBlank = () => Array.from({ length: SKI_H }, () => Array(SKI_W).fill('.'
 function skiSet(g, x, y, c) { x += SKI_OX; y += SKI_OY; if (g[y] && g[y][x] !== undefined) g[y][x] = c; }
 function skiGet(g, x, y) { x += SKI_OX; y += SKI_OY; return g[y] && g[y][x] !== undefined ? g[y][x] : '.'; }
 function skiPut(g, x, y, rows) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') skiSet(g, x + i, y + j, c); })); }
-function skiOutline(g) {
-  const o = g.map(r => r.slice());
-  for (let y = 0; y < SKI_H; y++) for (let x = 0; x < SKI_W; x++) if (g[y][x] === '.' &&
-    [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx] && g[y + dy][x + dx] !== '.' && g[y + dy][x + dx] !== 'K')) o[y][x] = 'K';
+function skiOutline(g) {   // mira los cuatro vecinos a mano: es lo que más se llama al recortar a SKI (la mitad de la carga del 12 ½)
+  const o = g.map(r => r.slice()), hay = c => c !== undefined && c !== '.' && c !== 'K';
+  for (let y = 0; y < SKI_H; y++) { const r = g[y], a = g[y - 1], b = g[y + 1]; for (let x = 0; x < SKI_W; x++) if (r[x] === '.' && (hay(r[x + 1]) || hay(r[x - 1]) || (b && hay(b[x])) || (a && hay(a[x])))) o[y][x] = 'K'; }
   return o;
 }
 function skiStamp(dst, src, dx = 0, dy = 0) { for (let y = 0; y < SKI_H; y++) for (let x = 0; x < SKI_W; x++) { const c = src[y][x];

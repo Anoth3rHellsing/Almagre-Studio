@@ -30,7 +30,7 @@ const famPestana = unaVez(() => { const w = 34, h = 16, P = new Px(w, h); for (l
 const famCalla = t => t >= famF.silencio - .14 && t < famF.porescrito - .2, FAM_TOSE = famF.silencio + 1.12;
 function famPliegoF(t, D) {
   const F = famF, L = F.lee, T = FAM_TIA, o = { en: [0, 170] };
-  const gi = claves(t, [[L + .1, 0], [L + .42, 48], [L + 1, 48], [L + 1.38, -52], [T + 1.1, -52], [T + 1.7, 8], [F.madera - .1, 8], [F.madera + .2, 0], [F.igualito - .3, 0], [F.igualito + .1, 34], [F.fsss + .5, 34], [F.mique - .1, 0], [F.dedicas, 0], [F.dedicas + .35, -26], [F.contratos - .15, -26], [F.contratos + .15, 0]]);
+  const gi = claves(t, [[L + .1, 0], [L + .42, 48], [L + 1, 48], [L + 1.38, -62], [T + 1.1, -62], [T + 1.7, 8], [F.madera - .1, 8], [F.madera + .2, 0], [F.igualito - .3, 0], [F.igualito + .1, 34], [F.fsss + .5, 34], [F.mique - .1, 0], [F.dedicas, 0], [F.dedicas + .35, -26], [F.contratos - .15, -26], [F.contratos + .15, 0]]);
   /* bota en cada giro */
   let y = 0; for (const a of [L + .1, L + 1]) y += Math.sin(lin01(t, a, a + .36) * PI) * 7;
   /* la flecha señala al suelo: pues habrá que ponerse así */
@@ -91,15 +91,16 @@ function famViajerosF(t, D) {
   const bp = famDe(t, [[0, 'huele'], [T + 1, 'quieta'], [F.madera, 'huele'], [F.quees, 'mastica'], [F.fsss, 'quieta'], [F.dedicas, 'mastica'], [F.contratosE + .1, 'quieta'], [F.porescrito, 'mastica']]);
   D.viaBrusca({ pos: bp, en: [-372, 96], giro: -90, ...(famCalla(t) ? { i: 0 } : {}) }); D.viaPelusa({ en: [-300, 74], mira: 1, ...(t > F.fsss ? { pos: 'susto', t0: F.fsss } : {}), ...(famCalla(t) ? { sq: 0, ojos: 'a' } : {}) });
 }
-actua(famF.A, famF.END, (t, D) => { famViajerosF(t, D); famPliegoF(t, D); famTiaF(t, D); famVecinosF(t, D); });
+/* hasta que le cae la tía, el plano es suyo: ni SKI, ni la grulla, ni los vecinos (así no se nota que han cambiado de lado de la fuente) */
+actua(famF.A, famF.END, (t, D) => { famPliegoF(t, D); famTiaF(t, D); if (t < famF.cae - .2) return; famViajerosF(t, D); famVecinosF(t, D); });
 
 /* ---------- las tomas ---------- */
 const famMez = (A, B, u) => { const k = sm(clamp(u)); return { ...A, ojo: v3.mez(A.ojo, B.ojo, k), mira: v3.mez(A.mira, B.mira, k), fov: lerp(A.fov, B.fov ?? A.fov, k) }; }, famT = (t0, nombre, A, B, o = {}) => toma(t0, 'libro', B ? (t, u) => famMez(A, B, u) : A, { nombre, ...o });
 /* la que se mueve entre varios encuadres: [[t, [ojo, mira, fov]]…] */
 const famV = (t0, nombre, K) => { const Q = K.map(([t, [ojo, mira, fov]]) => [t, { ojo, mira, fov }]); toma(t0, 'libro', t => travel(t, Q), { nombre }); };
-famV(famF.A, 'fam: Pliego solo, y lee sus letreros', [[famF.A, [[-110, 190, -560], [60, 62, 200], 36]], [famF.lee - .5, [[-96, 178, -520], [48, 58, 195], 36]], [famF.lee + .95, [[-16, 88, -140], [0, 32, 170], 34]], [famF.cae - .2, [[-20, 80, -108], [0, 29, 170], 34]]]);
+famV(famF.A, 'fam: Pliego solo, y lee sus letreros', [[famF.A, [[44, 104, -200], [-30, 52, 170], 27.5]], [famF.lee - .4, [[45, 102, -192], [-30, 50, 170], 27.5]], [famF.lee + .95, [[50, 90, -160], [-20, 14, 170], 27.5]], [famF.cae - .2, [[50, 86, -146], [-20, 12, 170], 27.5]]]);
 famV(famF.cae - .2, 'fam: le cae la tía', [[famF.cae, [[24, 126, -430], [40, 92, 170], 34]], [famF.delpapel - .1, [[28, 124, -415], [38, 48, 170], 34]], [famF.delpapel + .75, [[32, 120, -390], [38, 48, 170], 34]], [famF.delpapel + 1.75, [[46, 110, -180], [35, 60, 150], 34]], [famF.madera, [[42, 107, -150], [34, 62, 150], 34]]]);
-famV(famF.madera - .14, 'fam: la madera', [[famF.maderaE - .3, [[-40, 128, -210], [24, 108, 165], 35]], [famF.quees + .25, [[96, 122, -140], [44, 68, 150], 35]], [famF.abretapa, [[102, 121, -130], [44, 68, 150], 35]]]);
+famV(famF.madera - .14, 'fam: la madera', [[famF.maderaE - .3, [[-44, 130, -240], [24, 132, 165], 38]], [famF.quees + .25, [[96, 122, -140], [44, 68, 150], 35]], [famF.abretapa, [[102, 121, -130], [44, 68, 150], 35]]]);
 famT(famF.abretapa - .15, 'fam: abre la tapa', { ojo: [-26, 96, -86], mira: [6, 62, 150], fov: 33 }, { ojo: [-20, 92, -72], mira: [6, 62, 150], fov: 33 });
 famT(famF.rodean - .05, 'fam: le rodean', { ojo: [-70, 250, -560], mira: [-20, 66, 210], fov: 40 }, { ojo: [-50, 206, -470], mira: [-30, 66, 210], fov: 40 });
 famT(famF.igualito - .12, 'fam: el abuelo', { ojo: [-196, 112, -140], mira: [-186, 72, 214], fov: 35 }, { ojo: [-192, 108, -118], mira: [-186, 72, 214], fov: 35 });
@@ -131,14 +132,14 @@ function famVecinosP(t, D) {
     if (t < P.deagua) return k % 2 ? 'reposo' : 'mira';
     if (t < P.dia) return k % 3 === 1 ? 'asiente' : 'reposo';                     // lo de todos los días
     if (t < P.soloeso) return k % 3 ? 'reposo' : 'asiente';
-    if (t < P.firma + .55 + (k % 4) * .16) return ['reposo', 'mira', 'reposo'][k % 3] && (entre(t, P.dificil, P.sepaga) && k % 4 === 1 ? 'pena' : 'reposo');
+    if (t < P.firma + 1.55 + (k % 4) * .13) return ['reposo', 'mira', 'reposo'][k % 3] && (entre(t, P.dificil, P.sepaga) && k % 4 === 1 ? 'pena' : 'reposo');
     if (t < FAM_GOTA + .1) return 'pena';
     if (t < FAM_GOTA + .9) return 'susto'; return 'mira'; };
   FAM_SEMI.forEach(([id, x, z], k) => {
     if (id === 'nino' && entre(t, P.pegados - .15, P.pegados + 1.95)) { /* tira de un pie, tira del otro, y nada: la pestaña no le suelta */ const s = t - P.pegados - .15, f = s < 0 || s > 1.62 ? 0 : (s % .54) / .54, n = Math.floor(s / .54), e = f < .62 ? sm(f / .62) : 1 - sm((f - .62) / .2); return D.vecino(id, { en: [x, z], y: e * 7, giro: n % 2 ? 90 : -90, alabeo: (n % 2 ? 1 : -1) * e * 9, postura: s < 0 || s > 1.62 ? 'reposo' : 'anda', i: n % 2 ? 1 : 3 }); }
     uno(id, k, [x, z], pose(k)); });
-  uno('factura', 9, [292, 226], t < T + .2 ? 'habla' : t < P.dequees ? 'mira' : t < P.firma + .5 ? 'reposo' : t < FAM_GOTA ? 'emociona' : 'mira');
-  FAM_SEMIC.forEach(([x, z, col], k) => { const o = { en: [x, z], col, id: 'famd' + k, fase: k, giro: x > 30 ? 90 : -90 }; let s = q ? 1 - famPlDia(q.u) : t >= P.doblan ? 1 - en01(t, famCae(k * 2), famCae(k * 2) + .25) : 1; if (s < .03) return; o.postura = t < T ? 'salta' : t < P.dequees || (t > FAM_GOTA && t < P.doblan) ? 'mira' : t > P.firma + .7 && t < FAM_GOTA ? 'reposo' : k % 2 ? 'mira' : 'reposo'; if (o.postura === 'salta') o.i = Math.floor(t * 3 + k) % 2; if (s < 1) o.inclina = -86 * (1 - s); D.vecConfeti(o); });
+  uno('factura', 9, [292, 226], t < T + .2 ? 'habla' : t < P.dequees ? 'mira' : t < P.firma + 1.5 ? 'reposo' : t < FAM_GOTA ? 'emociona' : 'mira');
+  FAM_SEMIC.forEach(([x, z, col], k) => { const o = { en: [x, z], col, id: 'famd' + k, fase: k, giro: x > 30 ? 90 : -90 }; let s = q ? 1 - famPlDia(q.u) : t >= P.doblan ? 1 - en01(t, famCae(k * 2), famCae(k * 2) + .25) : 1; if (s < .03) return; o.postura = t < T ? 'salta' : t < P.dequees || (t > FAM_GOTA && t < P.doblan) ? 'mira' : t > P.firma + 1.6 && t < FAM_GOTA ? 'reposo' : k % 2 ? 'mira' : 'reposo'; if (o.postura === 'salta') o.i = Math.floor(t * 3 + k) % 2; if (s < 1) o.inclina = -86 * (1 - s); D.vecConfeti(o); });
 }
 function famSkiP(t, D) {
   const P = famP, q = famDia(t), o = { en: [40, 140], giro: 90 }; let p = 'quieto';
@@ -157,9 +158,9 @@ function famPliegoP(t, D, ski) {
   if (q) { const l = q.u > .18 && q.u < .6; if (l) o.cierra = true, o.ojos = 'cierra'; }
   if (t > P.mano + .35 && t < P.nada1 + .5) { o.giro = lerp(20, 48, en01(t, P.mano + .35, P.mano + .7)); o.tapa = .32 * en01(t, P.mano + .5, P.mano + .8) * (1 - en01(t, P.nada1 + .3, P.nada1 + .5)); }
   if (t > R - .1 && t < P.gota) {
-    o.giro = claves(t, [[R, 20], [R + .3, 6], [P.firma - .3, 6], [P.firma, 50], [P.gota - .3, 50], [P.gota, 20]]); const S = P.firma + 1.1;
+    o.giro = claves(t, [[R, 20], [R + .3, 6], [P.firma - .3, 6], [P.firma, 50], [P.gota - .3, 50], [P.gota, 20]]); const S = P.firma + .96;
     if (t < P.firma - .1) { o.lengua = .3 * en01(t, R + .25, R + .7); if (t > R + .3 && t < R + 1.95) { const u = lin01(t, R + .45, R + 1.8), f = (u * 5) % 1, en = en01(t, R + .3, R + .5) * (1 - en01(t, R + 1.75, R + 1.95)); o.pluma = { en: [lerp(24, -8 + f * 17, en), lerp(72, 40 - Math.floor(u * 5) * 4.4, en), lerp(-6, -37, en)], alabeo: lerp(-12, -24 + Math.sin(t * 38) * 7, en) }; } }
-    else if (t < S + .4) { const m = ski.punto('manoI'); o.hacia = [m[0] + 1, m[1] + 3, m[2] - 4]; o.lengua = en01(t, P.firma - .1, P.firma + .25) * (1 - en01(t, S, S + .4)); }
+    else if (t < S + .32) { const m = ski.punto('manoI'); o.hacia = [m[0] + 1, m[1] + 3, m[2] - 4]; o.lengua = en01(t, P.firma - .1, P.firma + .25) * (1 - en01(t, S, S + .32)); }
   }
   const g = t - FAM_GOTA; if (g > 0 && g < 1) { o.aplasta = .7 * Math.exp(-g * 5) * Math.cos(g * 20); o.y = g < .3 ? Math.sin(g / .3 * PI) * 9 : 0; }
   return D.viaPliego(o);
@@ -177,12 +178,21 @@ function famDoblezP(t, D) {
 }
 actua(famP.A, famP.END, (t, D) => {
   const P = famP, solo = t >= P.nosevolver - .2, ll = t > P.doblan; famDoblezP(t, D); if (solo) return;   // el último plano: el llano y ella
-  const s = famSkiP(t, D); famPliegoP(t, D, s); famVecinosP(t, D);
+  const s = famSkiP(t, D); if (!entre(t, P.firma + 1.3, P.gota + .36)) famPliegoP(t, D, s); famVecinosP(t, D);   // en «qué pena», fuera: solo asomaba una esquina
   const q = famDia(t), bp = q ? (q.u > .15 && q.u < .62 ? 'tumbada' : 'mastica') : famDe(t, [[0, 'mastica'], [P.trueno + .5, 'quieta'], [P.llueve, 'mastica'], [P.pegados, 'huele'], [P.soloeso, 'quieta'], [P.mano, 'mastica'], [P.otravez, 'ofendida'], [P.redacta + .5, 'quieta'], [FAM_GOTA, 'quieta'], [P.llano, 'quieta']]);
   D.viaBrusca({ pos: bp, en: [-260, 220], giro: -90 }); D.viaPelusa({ en: [-206, 176], mira: 1, ...(t > FAM_GOTA ? { pos: 'susto', t0: FAM_GOTA + .1 } : t > P.trueno + .5 ? { pos: 'susto', t0: P.trueno + .52 } : {}) });
   /* pegados: la pestaña, y la vecina que lo intenta */
   if (entre(t, P.pegados - .2, P.dificil)) for (const [x, z] of [[-30, 274], [-88, 326], [2, 342], [82, 288]]) D.pon(lamina(famPestana(), { grosor: .5 }), { en: [x, .7, z - 21], inclina: 88 });
 });
+
+/* ---------- la tormenta se cierra: desde que el pueblo se pliega hasta el último cuadro ---------- */
+/* 0 cuando empieza a plegarse … 1 en el último plano. Acaba en la luz con la que abre SKTEC, sea la que sea: se lee de LUCES[1], que 53_techo.js envuelve después */
+const famTorm = t => clamp(.34 * en01(t, famP.doblan + .6, famP.llano + .4) + .3 * en01(t, famP.nosedobla, famP.tumbese + .4) + .36 * en01(t, famP.tumbese + .4, famP.nosevolver + 1.8));
+const famMezLuz = (a, b, u) => typeof a === 'number' && typeof b === 'number' ? lerp(a, b, u) : Array.isArray(a) && Array.isArray(b) && a.length === b.length ? a.map((v, i) => famMezLuz(v, b[i], u)) : a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, k in a && k in b ? famMezLuz(a[k], b[k], u) : a[k] ?? b[k]])) : b ?? a;
+const famLuz0 = LUCES[1], famLuzMia = LUCES[1] = t => { const u = t < famP.END ? famTorm(t) : 0; if (u <= 0) return famLuz0(t); const L = famLuz0(t), Q = LUCES[1] !== famLuzMia ? LUCES[1](SKTEC.A + .01) : { ...L, sol: { ...L.sol, k: L.sol.k * .38, col: [206, 214, 232] }, cielo: { ...L.cielo, arriba: [150, 158, 178], horizonte: [152, 156, 170], suelo: [104, 104, 116] }, ambiente: .4, niebla: { k: .05, col: [140, 146, 162] } }; return famMezLuz(L, Q, u); };
+/* la lluvia de lejos: rayas finas pegadas a la página de detrás, sin corona */
+function famLlueve(t, D) { const u = famTorm(t); if (u > .02) D.particulas({ tipo: 'lluvia', x: [-650, 650], y: [0, 700], z: [560, 748], n: Math.round(850 * u), tam: [.8, 1.35], a: .4 + .3 * u, cae: 620, col: [146, 190, 228], luz: false, brillo: .9 }); }
+actua(famP.doblan, famP.END, famLlueve);
 
 /* ---------- las tomas ---------- */
 famT(famP.A, 'pal: un trueno pequeño', { ojo: [20, 150, -470], mira: [22, 100, 250], fov: 40 }, { ojo: [20, 144, -440], mira: [22, 112, 250], fov: 40 });
@@ -201,11 +211,11 @@ famT(famP.nada2 - .14, 'pal: nada (2)', { ojo: [-107, 92, -44], mira: [-108, 69,
 famT(famP.siempre - .14, 'pal: siempre cuesta algo', { ojo: [120, 126, -170], mira: [52, 88, 145], fov: 36 }, { ojo: [110, 124, -150], mira: [52, 88, 145], fov: 36 });
 famT(famP.noconsta - .1, 'pal: no consta', { ojo: [20, 116, -250], mira: [92, 78, 150], fov: 36 }, { ojo: [44, 112, -180], mira: [90, 80, 150], fov: 36 });
 famV(famP.redacta - .14, 'pal: redacta y firma', [[famP.redacta, [[150, 92, -90], [178, 50, 140], 34]], [famP.firma - .45, [[154, 86, -72], [178, 50, 140], 34]], [famP.firma + .2, [[72, 124, -225], [104, 86, 190], 36]], [famP.firma + 1.7, [[78, 122, -190], [100, 88, 190], 36]]]);
-famT(famP.firma + 1.62, 'pal: qué pena', { ojo: [262, 146, -70], mira: [226, 104, 280], fov: 34 }, { ojo: [258, 142, -46], mira: [228, 106, 280], fov: 34 });
-famT(famP.gota + .12, 'pal: la primera gota', { ojo: [100, 40, -84], mira: [98, 20, 130], fov: 38 }, { ojo: [100, 78, -56], mira: [98, 6, 130], fov: 38 });
+famT(famP.firma + 1.3, 'pal: qué pena', { ojo: [326, 122, 74], mira: [196, 88, 296], fov: 34 }, { ojo: [320, 120, 90], mira: [196, 90, 296], fov: 34 });
+famT(famP.gota + .36, 'pal: la primera gota', { ojo: [100, 40, -84], mira: [98, 20, 130], fov: 38 }, { ojo: [100, 78, -56], mira: [98, 6, 130], fov: 38 });
 famT(famP.doblarse - .14, 'pal: a doblarse', { ojo: [-150, 74, -80], mira: [-104, 58, 130], fov: 40 });
 famT(famP.doblan - .06, 'pal: se pliegan', { ojo: [0, 290, -900], mira: [0, 168, 400], fov: 40 });
 famV(famP.llano, 'pal: el llano', [[famP.llano + .25, [[120, 520, -470], [0, 10, 320], 42]], [famP.nosedobla + .1, [[-16, 156, -232], [-6, 46, 460], 36]], [famP.nosedoblaE, [[-20, 150, -218], [-6, 44, 460], 36]]]);
 famT(famP.yadoblada - .1, 'pal: ya estoy doblada', { ojo: [-50, 88, 246], mira: [-104, 48, 480], fov: 36 });
-famT(famP.tumbese - .1, 'pal: túmbese', { ojo: [-10, 124, -240], mira: [56, 82, 150], fov: 38 });
+famT(famP.tumbese - .1, 'pal: túmbese', { ojo: [34, 142, -240], mira: [-78, 82, 140], fov: 36 });
 famT(famP.nosevolver - .2, 'pal: no sé volver', { ojo: [-80, 126, -290], mira: [-66, 126, 480], fov: 36 }, { ojo: [-74, 142, -480], mira: [-60, 142, 480], fov: 36 });

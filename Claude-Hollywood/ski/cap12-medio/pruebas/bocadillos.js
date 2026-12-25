@@ -2,13 +2,8 @@
    si su caja va arriba o abajo (POS[who] > H/2 → arriba). Si cambia mientras se ve, sale en la lista: casi siempre es un corte de plano
    que cae en la entrada o en la salida del bocadillo (la caja entra tenue en un lado y salta al otro), o un plano con otro POS a media frase.
    uso: SK_TAG=x node pruebas/bocadillos.js [t0 t1]   (mira free -m antes: más de 3000 libres) */
-const { chromium } = require('playwright'); const path = require('path');
 (async () => {
-  const tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '', cap = path.basename(path.resolve(__dirname, '..'));
-  let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); }
-  try { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }); const errs = [];
-    p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + path.resolve(__dirname, `../dist/ski-${cap}${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });
+  const { b, p, errs } = await require('./_lanza.js')({ w: 320, h: 180 }); try { await p.evaluate(() => CARTON.calidad('baja'));
     const t0 = +(process.argv[2] || 0), t1 = +(process.argv[3] || 1e9);
     const malos = await p.evaluate(([t0, t1]) => { const out = [];
       const lado = (d, dos) => { if (dos) { if (typeof DOBLE_SK !== 'undefined' && d === DOBLE_SK.b) return 'arriba'; return (POS[d.con] ?? 0) > H * .5 ? 'abajo' : 'arriba'; }

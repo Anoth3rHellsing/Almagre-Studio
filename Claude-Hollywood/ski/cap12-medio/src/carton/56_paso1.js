@@ -11,30 +11,32 @@ const PA1_P = [-150, 128], PA1_ELLA = [-150, 150], PA1_SKI = [-292, 170];
 /* ---------- quién está y dónde. [id, x, z, cuándo se vuelve (s desde pa1Vuelven)] ---------- */
 const PA1_CORRO = [['alcalde', -475, 250, .5], ['vieja', -425, 335, .3], ['cartero', -330, 400, .12], ['vecina', -232, 428, 0], ['viejo', -128, 436, .22], ['panadero', -30, 418, .36], ['florista', 62, 372, .55], ['nina', 10, 352, 1.5]];
 const PA1_DELANTE = [['sastre', -438, -14, .62], ['nino', -372, -34, .95], ['sombrilla', 112, -22, .8], ['musico', 200, -40, 1.05]];
-const PA1_CONF = [[-275, 366, 3, .3], [-190, 372, 1, .1], [-78, 372, 4, .4], [95, 322, 0, .7], [-395, 268, 2, .5], [48, -44, 5, .7], [-330, -44, 1, 1.05]];
+const PA1_CONF = [[-292, 366, 3, .3], [-244, 380, 1, .1], [-78, 372, 4, .4], [95, 322, 0, .7], [-395, 268, 2, .5], [48, -44, 5, .7], [-330, -44, 1, 1.05]];
 /* de dónde vienen: el sitio (y si llevan el cucurucho vacío) en el que los deja BCO_LEJOS, de 55_blanco.js */
 const PA1_LEJOS = { panadero: [452, 540], nina: [382, 500, 1], viejo: [316, 590, 1], sombrilla: [206, 630, 1], cartero: [-196, 632, 1], nino: [-262, 556, 1], vieja: [-330, 632, 1], alcalde: [-402, 600], florista: [520, 440, 1], vecina: [122, 650, 1], conf: [[-312, 500, 1], [72, 630], [-136, 600], [262, 556], [-474, 520], [330, 470, 1]] };
 /* acuden corriendo al oír el golpe. q: su sitio de antes · [x, z]: el del corro */
 const pa1Acude = (t, q, x, z, k, giro) => { const s0 = SKPA1.golpe + .78 + k * .37 % .3, P = [[s0, q[0], q[1]], [s0 + Math.hypot(x - q[0], z - q[1]) / 310, x, z]]; return t < s0 ? { ...ruta(t, P, { mira: [0, 170] }), postura: q[2] ? 'vacio' : 'reposo' } : ruta(t, P, { giro, corre: true }); };
 const pa1Vuelven = () => SKPA1.abre + .15;
+/* en «dos en medio de nada» el corro se ha apartado: queda la página en blanco alrededor de los dos */
+const pa1Aparta = (t, x, z) => entre(t, SKPA1.sabehacer - .75, SKPA1.promete - .1) ? [clamp(-150 + (x + 150) * 1.62, -610, 600), z < 60 ? z - 26 : z + (z - 150) * .95 + 40] : [x, z];
 /* darse la vuelta en papel: gira hasta quedarse en una línea y sale por el otro lado. s: segundos desde que empieza → [grados de más, ¿ya está vuelto?] */
 const pa1Gira = (s, d = .5) => s <= 0 ? [0, false] : s >= d ? [0, true] : s < d / 2 ? [90 * sm(s / d * 2), false] : [-90 * (1 - sm(s / d * 2 - 1)), true];
 function pa1Vecinos(t, D) {
   const v0 = pa1Vuelven(), M_ = SKPA1, pe = t > M_.golpe + .5 && t < M_.sienta, antes = t < M_.abrirla;
   PA1_CORRO.forEach(([id, x, z, d], k) => { const lado = x > -150 ? 90 : -90, r = t < M_.sienta ? pa1Acude(t, PA1_LEJOS[id], x, z, k, lado) : null; if (r && (r.anda || r.postura)) return D.vecino(id, { ...r, fase: k * 4 });
     const [g, ya] = pa1Gira(t - v0 - d), as = (t * .5 + k * .37) % 3 < .35 ? 1 : 0, post = ya ? 'espalda' : pe ? 'pena' : k % 4 === 1 ? 'mejilla' : 'reposo';
-    D.vecino(id, { en: [x, z], giro: lado, gira: g, postura: post, i: ya ? as : 0 }); });
+    D.vecino(id, { en: pa1Aparta(t, x, z), giro: lado, gira: g, postura: post, i: ya ? as : 0 }); });
   if (antes) { for (const [id, k] of [['nino', 2], ['sombrilla', 5]]) D.vecino(id, { ...pa1Acude(t, PA1_LEJOS[id], id === 'nino' ? -620 : 420, 260, k, 90), fase: k }); casDragon(D, t, { en: [470, 0, 694], mira: -1, pose: 'aliviado', esc: .6 }); }
-  else PA1_DELANTE.forEach(([id, x, z, d], k) => { const [g, ya] = pa1Gira(t - v0 - d), as = (t * .6 + k * .41) % 2.4 < .5 ? 1 : 0; D.vecino(id, { en: [x, z], giro: x > -150 ? -90 : 90, gira: g, postura: ya ? 'asiente' : 'espalda', i: ya ? 1 - (as && k === 1 ? 1 : 0) : as }); });
+  else PA1_DELANTE.forEach(([id, x, z, d], k) => { const [g, ya] = pa1Gira(t - v0 - d), as = (t * .6 + k * .41) % 2.4 < .5 ? 1 : 0; D.vecino(id, { en: pa1Aparta(t, x, z), giro: x > -150 ? -90 : 90, gira: g, postura: ya ? 'asiente' : 'espalda', i: ya ? 1 - (as && k === 1 ? 1 : 0) : as }); });
   D.vecConfetis(PA1_CONF.filter((_, k) => !antes || k < 6).map(([x, z, col, d], k) => { if (t < M_.sienta && k < 5 || antes) { const r = pa1Acude(t, PA1_LEJOS.conf[k], k === 5 ? 420 : x, k === 5 ? 300 : z, k + 1, x > -150 ? 90 : -90); if (r.anda || r.postura) return { ...r, col }; }
-    let [g, ya] = pa1Gira(t - v0 - d, .36); const del = z < 60; if (k === 5 && t > v0 + 5.9 && t < v0 + 7.8) { const [g2, y2] = pa1Gira(t - v0 - 6, .36), [g3, y3] = pa1Gira(t - v0 - 7.2, .22); g = g2 + g3; ya = !y2 || y3; }   // el rosa no puede evitarlo: mira… y se arrepiente
-    return { en: [x, z], col, giro: x > -150 ? 90 : -90, gira: g, postura: ya !== del ? 'espalda' : pe ? 'mira' : 'reposo', i: Math.floor(t * 1.3 + k * .6) & 1 }; }));
+    let [g, ya] = pa1Gira(t - v0 - d, .36); const del = z < 60; if (k === 5 && t > v0 + 6.4 && t < v0 + 7.9) { const [g2, y2] = pa1Gira(t - v0 - 6.5, .36), [g3, y3] = pa1Gira(t - v0 - 7.5, .22); g = g2 + g3; ya = !y2 || y3; }   // el rosa no puede evitarlo: mira… y se arrepiente
+    return { en: pa1Aparta(t, x, z), col, giro: x > -150 ? 90 : -90, gira: g, postura: ya !== del ? 'espalda' : pe ? 'mira' : 'reposo', i: Math.floor(t * 1.3 + k * .6) & 1 }; }));
 }
 /* ---------- Don Secante: es médico de papeles. Señala, insiste con los ojos, y es el primero que se vuelve ---------- */
 function pa1Secante(t, D) {
   const M_ = SKPA1, r = ruta(t, [[M_.golpe + .72, 222, 352], [M_.golpe + 2.2, 24, 186], [M_.sienta + .3, 24, 186], [M_.sienta + 1.5, 92, 214]]), [g, ya] = pa1Gira(t - pa1Vuelven() + .3); if (t < M_.golpe + .72) return D.vecSecante({ ...ruta(t, [[M_.golpe + .72, 222, 352], [M_.golpe + 2.2, 24, 186]], { mira: [0, 170] }), tinta: 0, postura: 'mira' });
   const post = r.anda ? undefined : ya ? 'espalda' : entre(t, M_.abrirla - .1, M_.abrirla + 2.9) ? 'senala' : entre(t, M_.abrirla, M_.abrirlaE + .2) ? 'habla' : entre(t, M_.nosabe, M_.nosabe + 1) ? 'mira' : entre(t, M_.piensa, M_.abre) ? 'asiente' : 'reposo';
-  D.vecSecante({ en: [24, 186], ...r, ...(r.anda ? {} : { giro: 90, postura: post, i: Math.floor(t * 1.8) & 1 }), gira: g, tinta: 0 });
+  D.vecSecante({ ...r, en: pa1Aparta(t, ...r.en), ...(r.anda ? {} : { giro: 90, postura: post, i: Math.floor(t * 1.8) & 1 }), gira: g, tinta: 0 });
 }
 /* ---------- ella: se cae, se niega de espaldas, se vuelve, lo piensa, tiende el ala ---------- */
 function pa1Ella(t, D) {
@@ -52,15 +54,15 @@ const pa1K = t => dobTramos(t - SKPA1.abre, 0, 1, 7, PA1_PLI.map((q, i) => [q[0]
 /* cuánto lo tiene girado (grados) */
 const pa1Giro = t => { const s = t - SKPA1.abre; return s < PA1_CERCA ? -claves(s, [[.8, 60], [1.14, 120], [1.7, 180], [2.1, 270]]) : -claves(s, [[3.85, 60], [4.35, 120], [4.55, 120], [5.3, 180], [5.5, 180], [6.2, 225], [6.5, 225], [7.6, 180]]); };
 /* darle la vuelta: la levanta por la esquina que tiene a mano; en el corte ha dado la vuelta, y la posa sin haberla soltado */
-const PA1_VUELTA = [.3, 1.08, 1.8], pa1Papel = t => { const M_ = SKPA1, s = t - M_.vuelta, [a, c, z] = PA1_VUELTA, ya = s >= c; return { ...dobPapelPA1(t), k: pa1K(t), giro: ya ? 0 : pa1Giro(t), voltea: ya ? 1 - .25 * Math.pow(1 - clamp((s - c) / (z - c)), 1.7) : .25 * Math.pow(clamp((s - a) / (c - a)), 1.7) }; };
+const PA1_VUELTA = [.3, 1.08, 1.8], pa1Papel = t => { const M_ = SKPA1, s = t - M_.vuelta, [a, c, z] = PA1_VUELTA, ya = s >= c; return { ...dobPapelPA1(t), k: pa1K(t), giro: ya ? 0 : pa1Giro(t), voltea: ya ? 1 - .15 * Math.pow(1 - clamp((s - c) / (z - c)), 1.7) : .148 * Math.pow(clamp((s - a) / (c - a)), 1.5) }; };
 /* el brazo izquierdo de D.viaMuneco: se inclina lo justo para llegar con los dedos a q (cm del mundo) → { inclina, ladea, mI, dI } */
 function pa1Brazo(en, q, l0 = 14, la = 0) {
-  const p = [q[0] - en[0], q[1], q[2] - en[1]], ladea = la - 10 * clamp((p[0] - 21.5) / 25, -1, 1), S = l => m4.pto(m4.mul(m4.pon({ en: [0, 1.2, 0], alabeo: ladea }), m4.pon({ inclina: -l })), [21.5, 53, -3.2]), lejos = l => v3.largo(v3.menos(p, S(l))) - 50; let a = l0, b = 46;
-  if (lejos(a) > 0) { for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (lejos(m) > 0) a = m; else b = m; } a = b; } const d = v3.uni(v3.mas(v3.uni(v3.menos(p, S(a))), [0, -.22, 0])); return { inclina: -a, ladea, mI: v3.mas(p, d, -12.5), dI: d };
+  const p = [q[0] - en[0], q[1], q[2] - en[1]], ladea = la - 10 * clamp((p[0] - 21.5) / 25, -1, 1), S = l => m4.pto(m4.mul(m4.pon({ en: [0, 1.2, 0], alabeo: ladea }), m4.pon({ inclina: -l })), [21.5, 53, -3.2]), lejos = l => v3.largo(v3.menos(p, S(l))) - 50; let a = l0, b = l0;
+  if (lejos(a) > 0) { while (b < 46 && lejos(b) > 0 && lejos(b + 2) < lejos(b)) b += 2; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (lejos(m) > 0) a = m; else b = m; } a = b; } const d = v3.uni(v3.mas(v3.uni(v3.menos(p, S(a))), [0, -.22, 0])); return { inclina: -a, ladea, mI: v3.mas(p, d, -12.5), dI: d, fI: v3.mez([-.1, .3, -1], [.1, 1, -.3], clamp((-d[2] - .45) / .3)) };
 }
 /* dónde tiene los dedos de la izquierda en cada momento, y con qué gesto */
 function pa1Mano(t, papel, en) {
-  const M_ = SKPA1, s = t - M_.abre, u = t - M_.vuelta, enc = n => { const p = papel.punto(n); return [p[0], p[1] + 2.2, p[2]]; }, esq = () => v3.mez(enc('c1'), enc('O'), .13), reposo = [en[0] + 27, 7, en[1] - 27], go = pa1Gotas()[1], gota = [PA1_P[0] + go[1] + 2, 5 + 1.6 * Math.sin(t * 5), PA1_P[1] + go[2] + 3];
+  const M_ = SKPA1, s = t - M_.abre, u = t - M_.vuelta, enc = n => { const p = papel.punto(n); return [p[0], p[1] + 2.2, p[2]]; }, esq = () => { const c = enc('c1'), e = enc('r121'), ad = v3.uni(v3.menos(e, c)), f = clamp((c[1] - 8) / 20), n = v3.uni(v3.cruz(ad, v3.menos(enc('r120'), enc('r122')))), s = n[2] > 0 ? -1 : 1; return v3.mas(v3.mas(c, ad, 7), n, 4 * f * s); }, reposo = [en[0] + 27, 7, en[1] - 27], go = pa1Gotas()[1], gota = [PA1_P[0] + go[1] + 2, 5 + 1.6 * Math.sin(t * 5), PA1_P[1] + go[2] + 3];
   if (t < M_.hoja) { let i = 0; while (i < PA1_PLI.length - 1 && s >= PA1_PLI[i + 1][0]) i++; const [, z, n] = PA1_PLI[i], sig = PA1_PLI[i + 1], a = enc(n), b = sig ? enc(sig[2]) : esq(), k = sm(clamp((s - z) / ((sig ? sig[0] : z + .5) - z))), q = v3.mez(a, b, k); q[1] += Math.min(9, v3.largo(v3.menos(a, b)) * .25) * Math.sin(PI * k); return [q, k > 0 && n !== (sig || [])[2] ? 'toca' : 'coge']; }
   const kR = en01(u, PA1_VUELTA[2] + .15, PA1_VUELTA[2] + .75), kG = en01(t, M_.nollore - .1, M_.nollore + .6) * (1 - en01(t, M_.nollore + 1.3, M_.nollore + 1.68)); return [v3.mez(v3.mez(esq(), reposo, kR), gota, kG), kG > .3 ? 'toca' : kR > .3 ? 'suelta' : u > .1 ? 'coge' : 'toca'];
 }
@@ -77,6 +79,7 @@ function pa1Ski(t, D, papel) {
   const [X, Z] = PA1_P, q = t - M_.abre, k = en01(q, 7.1, 8.1), en = q < PA1_CERCA ? [X - 40, Z + 56] : [lerp(X - 20, X, k), lerp(Z + 74, Z + 101, k)], [dedos, gI] = pa1Mano(t, papel, en);
   /* está del revés para él: tuerce el cuerpo entero para leerlo */
   const lee = en01(t, M_.lee - .1, M_.lee + .8) * (1 - en01(t, M_.calla, M_.calla + .1)), ha = bocaC('ski', t), mira = t > M_.puesto && t < M_.puntos ? 5 : 2;
+  /*DBG*/if (window.__pl) window.__pl.push([t - M_.vuelta, papel.punto('c1').map((v, i) => v - [X, 0, Z][i]), dedos.map((v, i) => v - [X, 0, Z][i]), pa1Brazo(en, dedos, 14)]);
   return D.viaMuneco({ en, fijo: true, ...pa1Brazo(en, dedos, 14, 17 * lee * (1 - .25 * en01(t, M_.lee + 1.5, M_.lee + 1.9))), gI, mD: [-25, 15, -20], gD: 'suelta', cara: { anim: 'viaSinBrazos', i: (t * .31) % 1 < .05 ? 3 : ha ? 1 : mira } });
 }
 /* ---------- las dos gotas de «...»: cada una deja su cerco en la hoja ---------- */
@@ -88,8 +91,8 @@ const pa1Escena = (t, D) => {
   pa1Ski(t, D, papel);
   for (const [t0, x, z, e] of pa1Gotas()) if (t > t0) { const u = clamp((t - t0) / .9), s = 1.35 * e * (.2 + .8 * Math.sqrt(u)); D.pon(pa1GotaM(), { en: [PA1_P[0] + x, 2.6, PA1_P[1] + z], esc: [s, 1, s], giro: x * 9 }); }
   /* los de siempre: Pliego se tapa los ojos con la tapa; Brusca se hace la que no; la pelusa no puede evitarlo */
-  const [gp, yp] = pa1Gira(t - pa1Vuelven() - .7, .7), rp = ruta(t, [[M_.golpe + .9, -334, 232], [M_.golpe + 1.7, -250, 310], [M_.golpe + 3.7, 120, 290], [M_.golpe + 4.6, 168, 128]], { giro: 44 }), lp = ruta(t, [[M_.golpe + .7, -250, 190], [M_.golpe + 1.6, -388, 84]], { giro: -90 }); D.viaPliego({ en: rp.en, anda: rp.anda, rec: rp.rec, giro: rp.anda ? -30 : t < M_.golpe + 1 ? -36 : yp ? -150 : 44, real: true, gira: 0, tapa: t > M_.golpe + .4 && t < M_.golpe + 1.2 ? .5 : entre(t, M_.piensa, M_.abre) ? .14 : .04, ojos: entre(t, M_.golpe + .4, M_.nogracias) ? 'susto' : entre(t, M_.sienta, M_.abre) ? 'triste' : 'izq' });
-  D.viaBrusca({ pos: t < M_.golpe + 2.2 ? 'mira' : t < M_.abre + 1 ? 'tumbada' : t < M_.hoja + 1 ? 'digna' : 'tumbada', en: [-452, 104], giro: t > M_.abre + 1 && t < M_.hoja + 1 ? 90 : -90 }); D.viaPelusa({ en: lp.en, pos: lp.anda ? 'anda' : 'quieta', rec: lp.rec, tam: t < M_.abrirla ? .85 : 1, mira: t > M_.abre + 1 && t < M_.hoja ? (Math.floor(t * .7) & 1 ? 1 : -1) : 1 });
+  const [gp, yp] = pa1Gira(t - pa1Vuelven() - .7, .7), rp = ruta(t, [[M_.golpe + .9, -334, 232], [M_.golpe + 1.7, -250, 310], [M_.golpe + 3.7, 120, 290], [M_.golpe + 4.6, 168, 128]], { giro: 44 }), lp = ruta(t, [[M_.golpe + .7, -250, 190], [M_.golpe + 1.6, -388, 84]], { giro: -90 }); D.viaPliego({ en: pa1Aparta(t, ...rp.en), anda: rp.anda, rec: rp.rec, giro: rp.anda ? -30 : t < M_.golpe + 1 ? -36 : yp ? -150 : 44, real: true, gira: 0, tapa: t > M_.golpe + .4 && t < M_.golpe + 1.2 ? .5 : entre(t, M_.piensa, M_.abre) ? .14 : .04, ojos: entre(t, M_.golpe + .4, M_.nogracias) ? 'susto' : entre(t, M_.sienta, M_.abre) ? 'triste' : 'izq' });
+  D.viaBrusca({ pos: t < M_.golpe + 2.2 ? 'mira' : t < M_.abre + 1 ? 'tumbada' : t < M_.hoja + 1 ? 'digna' : 'tumbada', en: pa1Aparta(t, -452, 104), giro: t > M_.abre + 1 && t < M_.hoja + 1 ? 90 : -90 }); D.viaPelusa({ en: lp.en, pos: lp.anda ? 'anda' : 'quieta', rec: lp.rec, tam: t < M_.abrirla ? .85 : 1, mira: t > M_.abre + 1 && t < M_.hoja ? (Math.floor(t * .7) & 1 ? 1 : -1) : 1 });
 };
 actua(SKPA1.A, SKPA1.END, pa1Escena);
 
@@ -100,19 +103,20 @@ actua(SKPA1.A, SKPA1.END, pa1Escena);
   toma(M_.abrirla + 4.1, 'libro', lento(fija([-122, 58, -66], [-126, 12, 150], 34, A8), fija([-118, 58, -52], [-124, 13, 150], 33, A8)), { nombre: 'muchas gracias, no' });
   toma(M_.sienta, 'libro', lento(fija([-214, 92, -236], [-212, 24, 170], 35, A8), fija([-214, 86, -212], [-212, 24, 170], 34, A8)), { nombre: 'se le sienta al lado' });
   toma(M_.yotampoco - .1, 'libro', lento(fija([-22, 104, -116], [-196, 18, 166], 33, A8), fija([-30, 100, -104], [-198, 18, 166], 33, A8)), { nombre: 'yo tampoco' });
-  toma(M_.sabehacer - .75, 'libro', fija([-190, 150, -640], [-172, 158, 200], 34, { apertura: .1 }), { nombre: 'dos en medio de nada' });
+  toma(M_.sabehacer - .75, 'libro', lento(fija([-206, 800, -520], [-194, 0, 84], 33, { apertura: 0 }), fija([-206, 830, -526], [-194, 0, 84], 33, { apertura: 0 })), { nombre: 'dos en medio de nada' });
   toma(M_.promete - .1, 'libro', lento(fija([-226, 78, -44], [-158, 36, 150], 40, A8), fija([-222, 78, -28], [-158, 38, 150], 39, A8)), { nombre: '¿me lo promete?' });
   toma(M_.nomevoy - .15, 'libro', lento(fija([-150, 84, -190], [-246, 26, 180], 36, A8), fija([-154, 82, -172], [-246, 28, 180], 35, A8)), { nombre: 'no me voy hasta que salga' });
   toma(M_.piensa, 'libro', lento(fija([-176, 46, -24], [-180, 38, 160], 24, A8), fija([-182, 44, -20], [-186, 36, 160], 23, A8)), { nombre: 'la punta de un ala' });
   toma(M_.abre, 'libro', lento(fija([-160, 236, -520], [-150, 50, 210], 38, { apertura: .12 }), fija([-160, 226, -480], [-150, 48, 210], 37, { apertura: .12 })), { nombre: 'todos se vuelven' });
-  toma(M_.abre + 2.7, 'libro', lento(fija([X + 4, 168, -98], [X, 6, Z - 4], 30, { apertura: .25 }), fija([X + 6, 176, -88], [X, 4, Z - 6], 29, { apertura: .25 })), { nombre: 'pliegue a pliegue' });
-  toma(M_.abre + 5.6, 'libro', lento(fija([146, 88, -286], [22, 62, 120], 36, { foco: 290, apertura: .55 }), fija([136, 88, -286], [16, 62, 120], 36, { foco: 290, apertura: .55 })), { nombre: 'nadie mira' });
+  toma(M_.abre + PA1_CERCA, 'libro', lento(fija([X + 4, 196, -196], [X + 1, 28, Z + 30], 28, { apertura: .2 }), fija([X + 6, 202, -184], [X + 1, 28, Z + 30], 27.4, { apertura: .2 })), { nombre: 'pliegue a pliegue' });
+  toma(M_.abre + PA1_NADIE, 'libro', lento(fija([146, 88, -286], [22, 62, 120], 36, { foco: 290, apertura: .55 }), fija([136, 88, -286], [16, 62, 120], 36, { foco: 290, apertura: .55 })), { nombre: 'nadie mira' });
   toma(M_.hoja - .35, 'libro', lento(fija([X, 250, -112], [X, 4, Z - 12], 29, { apertura: 0 }), fija([X, 262, -108], [X, 4, Z - 14], 29, { apertura: 0 })), { nombre: 'una hoja cuadrada' });
   toma(M_.pordentro - .1, 'libro', lento(fija([-150, 92, -262], [-150, 100, 180], 36, A8), fija([-150, 92, -240], [-150, 98, 180], 36, A8)), { nombre: 'qué hay por dentro' });
-  toma(M_.vuelta - .05, 'libro', t => { const u = en01(t, M_.vuelta + .8, M_.vuelta + 2.4); return fija([X, lerp(214, 286, u), lerp(-136, -150, u)], [X, lerp(16, 6, u), Z + lerp(16, -2, u)], 30, { apertura: 0 }); }, { nombre: 'le da la vuelta' });
+  toma(M_.vuelta - .05, 'libro', t => { const u = en01(t, M_.vuelta + .3, M_.vuelta + PA1_VUELTA[1]); return fija([X + 104, 84, lerp(-58, -68, u)], [X + 34, lerp(32, 42, u), Z + 62], 38, { apertura: .3 }); }, { nombre: 'la coge por una esquina' });
+  toma(M_.vuelta + PA1_VUELTA[1], 'libro', t => { const u = en01(t, M_.vuelta + PA1_VUELTA[1], M_.lee); return fija([X + 6, lerp(210, 224, u), lerp(-196, -186, u)], [X, 26, Z + 44], 37, { apertura: .1 }); }, { nombre: 'le da la vuelta' });
   toma(M_.lee, 'libro', lento(fija([-144, 96, -196], [-150, 50, 180], 36, A8), fija([-146, 94, -180], [-150, 50, 180], 36, A8)), { nombre: 'tarda en leerlo' });
   insToma(M_.pone, 'instrucciones', { hasta: M_.calla, u: t => claves(t, [[M_.pone, 0], [M_.pasouno - .5, .35], [M_.pasouno + .5, .8], [M_.calla, 1]]) });
-  toma(M_.calla, 'libro', lento(fija([-112, 66, -62], [-150, 8, 140], 35, A8), fija([-116, 62, -48], [-150, 6, 140], 34, A8)), { nombre: '¿lo llevaba puesto?' });
+  toma(M_.calla, 'libro', lento(fija([-112, 72, -62], [-150, -7, 120], 34, A8), fija([-116, 70, -48], [-150, -9, 120], 33, A8)), { nombre: '¿lo llevaba puesto?' });
   toma(M_.todoelrato - .1, 'libro', lento(fija([-172, 84, -186], [-152, 28, 180], 36, A8), fija([-170, 84, -174], [-152, 28, 180], 36, A8)), { nombre: 'todo el rato' });
   toma(M_.puntos - .1, 'libro', t => { const u = en01(t, M_.nollore - .5, M_.nollore + .4); return fija([X + 6, lerp(150, 176, u), lerp(-30, -58, u)], [X + 4, 4, lerp(Z + 2, Z - 26, u)], 32, { apertura: .1 }); }, { nombre: 'dos gotas' });
   toma(M_.nollore + 1.7, 'pa1hoja', t => { const u = en01(t, M_.nollore + 1.7, M_.END - .5); return fija([X, lerp(262, 306, u), lerp(Z - 90, Z - 4.5, u)], [X, 4, lerp(Z - 22, Z, u)], 34, { apertura: 0 }); }, { nombre: 'no llore, que se moja' });
@@ -168,7 +172,7 @@ const PA1_GEN = { ojo: [-22, 104, -344], mira: [-6, 242, 500], fov: 58, apertura
   toma(S.otracara - .15, 'pa1cuerda', t => { const u = en01(t, S.muerde, S.END); return { ojo: [lerp(-18, -24, u), lerp(100, 106, u), lerp(-352, -384, u)], mira: PA1_GEN.mira, fov: 58, apertura: 0 }; }, { nombre: 'el plano se queda', post: P });
 }
 /* ---------- lo que se oye y lo que se estrena ---------- */
-{ const M_ = SKPA1, S = SKSOL, g = dobGolpes(M_.abre, M_.hoja - M_.abre, true), B_ = viaMordida.L();
-  Object.assign(TMK, { pa1: { golpe: M_.golpe + .42, sienta: M_.sienta + .9, ala: M_.piensa + 1.35, pliegues: g, hoja: M_.hoja + .1, vuelta: [M_.vuelta + .25, M_.vuelta + 1.75] }, sol: { cruje: [.6, 4.4, 8.1, 12.4, 14.9, 22, 27.6, 33.4, 38.2, 43.4, 47].map(a => S.A + a), muerde: S.muerde + .5, masca: B_.flatMap(a => [a + .9, a + 1.5]).filter(a => a < S.END - .3).sort((a, b) => a - b) } }); }
+{ const M_ = SKPA1, S = SKSOL, B_ = viaMordida.L();
+  Object.assign(TMK, { pa1: { golpe: M_.golpe + .42, sienta: M_.sienta + .9, ala: M_.piensa + 1.35, pliegues: PA1_PLI.map(q => M_.abre + q[1] - .04), hoja: M_.hoja + .1, vuelta: [M_.vuelta + PA1_VUELTA[0], M_.vuelta + PA1_VUELTA[2]] }, sol: { cruje: [.6, 4.4, 8.1, 12.4, 14.9, 22, 27.6, 33.4, 38.2, 43.4, 47].map(a => S.A + a), muerde: S.muerde + .5, masca: B_.flatMap(a => [a + .9, a + 1.5]).filter(a => a < S.END - .3).sort((a, b) => a - b) } }); }
 const PA1_ESTRENO = [SKPA1.golpe + .5, SKPA1.abrirla + 1, SKPA1.abre + .8, SKPA1.abre + 4, SKPA1.vuelta + 1.2, SKPA1.pone + .1, SKPA1.nollore + 1.2, SKSOL.A + .4, SKSOL.A + 6, SKSOL.muerde + .5];
 window.__ev = s => eval(s);

@@ -325,7 +325,8 @@ EXTRA_D.push((E, t, R_, mete, D) => ({
 /* ---------- 4 · EN BLANCO: la pierna, la otra, y el brazo. Todo sigue las marcas de SKBCO ----------
    D.viaBlanco({ en, cerca }): desde SKBCO.dobla hasta el final. Hace solo: se le dobla la pierna derecha, luego la izquierda, se queda sentado (dobla) · se mira el brazo y lo toca (brazo, musica, nolonoto) · lo coge por la muñeca, lo levanta y lo suelta (levanta)
    · quieto (silencio, cola, echan) · con la tinta de vuelta lo levanta él solo y mueve los dedos (dedos). Los instantes finos, en viaTiemposBco() (y en TMK.via) */
-const viaTiemposBco = unaVez(() => { const B = SKBCO, L = B.levanta, T_ = { dobla1: B.dobla, dobla2: B.dobla + .8, sentado: B.dobla + 1.35, mira: B.brazo + .3, toca: B.brazo + 1.9, coge: L + .5, arriba: L + 1.55, suelta: L + 2.02, cae: L + 2.66, bajaIzq: B.nadaescrito + 2.6, solo: B.dedos - .75, dedos: B.dedos + .25 }; TMK.via = { ...(TMK.via || {}), ...T_ }; return T_; });
+const viaTiemposBco = unaVez(() => { const B = SKBCO, L = B.levanta, T_ = { dobla1: B.dobla, dobla2: B.dobla + .8, sentado: B.dobla + 1.35, mira: B.brazo + .3, toca: B.brazo + 1.9, coge: L + .5, arriba: L + 1.55, suelta: L + 2.02, cae: L + 2.66, bajaIzq: B.nadaescrito + 2.6, solo: B.dedos - .75, dedos: B.dedos + .25 }; return T_; });
+TMK.via = viaTiemposBco();   // la música los lee al cargar
 const VIA_R0 = [-9.5, 15.6, -19], VIA_RL = [23, 15.5, -19];
 function viaPoseBco(t) {
   const Q = viaTiemposBco(), B = SKBCO, s1 = t - Q.dobla1, s2 = t - Q.dobla2, pD = s1 < 0 ? 0 : sm(clamp(s1 / .3)), pI = s2 < 0 ? 0 : clamp(Math.pow(clamp(s2 / .42), 1.7));
