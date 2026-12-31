@@ -2287,3 +2287,24 @@ La misma historia de SKI rodada con los dos motores, para compararlos con Escena
 - **Un tirón que sale siempre en el mismo segundo se arregla; el que cambia de sitio es el navegador limpiando memoria.** Pasa la prueba de tirones dos veces y quédate con los que se repiten. De 28 en la primera mitad, eran de verdad cinco seguidos en un solo primer plano, que hacía una postura nueva en cada cuadro: ensayado entero en la carga, de 67 a menos de 15 ms casi siempre.
 - **Cuando se rehace un objeto, busca todas las escenas que lo pintan.** La capa nueva estaba en la orilla y la alcoba seguía con la vieja, porque cada escena tenía su función. Se ve mirando el corte entre dos escenas, no cada escena por su lado.
 - **Un mismo segundo tiene que salir igual se llegue como se llegue.** La cadena guardaba el primer paso que le tocaba, y la alcoba pintaba con menos detalle el cuadro que sigue a un corte. Al exportar o al saltar, cambiaba la imagen. La prueba: hacia atrás, barajado y de un salto.
+
+## Tinta 3D y «La montaña de tinta» (prototipo de motor 3D, diciembre de 2026, 24 s)
+Un motor 3D aparte (`tinta3d/`, WebGL2 sin librerías, global `T3D`) con una demo de cinco planos. Lo que se aprendió:
+- **El personaje dentro del mundo, no encima.** Los intentos anteriores pegaban fondos GL bajo personajes 2D; con todo en el mismo mundo la figura proyecta sombra, se refleja en el lago y la tapa el puente sin trucos.
+- **El estilo es un pase, no un modelo.** Toda la escena se dibuja con iluminación sencilla a un G-buffer (color, normal, peso de tinta) y el aspecto sale del pase de tinta: contornos por profundidad y normal, trazo que hierve a 12 fps, borde de acuarela, monocromo que deja pasar el almagre. Cada estilo es una tabla de cuatro vec4 (`T3D.ESTILOS`).
+- **La niebla en dos capas hace la tinta.** Una aérea por distancia y una bruma baja por altura (`exp(-max(y-h,0)·k)`) dan las cordilleras en bandas de sumi-e; con una sola, o todo se lava o las montañas salen negras.
+- **El ojo del puente de media luna es un círculo con su reflejo.** El intradós tiene que bajar hasta el agua (`1.5 − r + √(r² − dz²)`); si no, el reflejo no cierra el círculo y el puente se lee como una losa.
+- **Sin navegador en la nube, grabar y reproducir.** `pruebas/grabar.js` corre el motor en Node con un WebGL2 simulado que graba las llamadas; `pruebas/fotogramas.py` las reproduce con OpenGL por software (Mesa llvmpipe, EGL sin superficie) y saca hojas de contacto. Así se encontraron la cámara del primer plano bajo tierra, la bufanda tiesa como un palo y las cañas delante del puente.
+- **Pendiente:** verlo en un navegador con GPU real; piel con huesos e IK (el lobo de `la-ultima-tarde` ya tenía esqueleto); suavizar el pliegue del tejado.
+
+## «El mirador» (corto de prueba de personaje con huesos para Tinta 3D, diciembre de 2026, 23 s)
+
+- **Un cuerpo de formas suaves da una malla de una pieza.** Sumar elipsoides y conos con unión suave (`smin`) y sacar la superficie con *surface nets* da hombros, codos y cadera sin costuras; los pesos de piel salen de la misma suma: cada vértice se reparte entre los huesos de las formas más cercanas, **solo entre huesos emparentados** (si no, el muslo arrastra la mano que pasa cerca).
+- **Tres centímetros deciden si camina o se agacha.** La pelvis baja «lo justo para que las piernas lleguen»; con un largo de pierna de 0,80 en vez de 0,82 la rodilla de apoyo se dobla 27° y parece que va en cuclillas. Con 0,814 y una zancada de 1,12 m queda natural.
+- **En el estilo tinta el color se lava: separa por valor.** Chaqueta y pantalón de tonos parecidos salen grises iguales; una chaqueta índigo clara sobre pantalón casi negro se lee a cualquier distancia, y el rojo de la bufanda pasa entero.
+- **Una tela vista de canto desaparece.** La cola de la bufanda, recta y plana, se veía como un palo; torcerla a lo largo (y con la brisa) la hace tela.
+- **Gestos con IK en dos pasadas.** Para la mano de visera: primero se posa todo sin la mano, se lee dónde quedó la cabeza, y luego se apunta la muñeca a la ceja (en el marco de la cabeza) y se orienta la palma hacia abajo; la mano sube en arco, no en línea recta.
+- **Un pino delante de la cámara es una losa negra.** Al poner instancias al azar, reservar un hueco alrededor de cada cámara; el síntoma es una placa oscura enorme con borde de tinta.
+- **Sin navegador ni instalar nada.** `pruebas/gl_ctypes.py` (OpenGL por ctypes + GLX en Xvfb) y la grabación en tubería permiten sacar el vídeo entero en CPU: 552 cuadros en ~3 minutos en tres trozos.
+- **Pendiente:** verlo en un navegador con GPU real; elegir personaje por defecto (rígido o con huesos); pies que se deslizan al pararse.
+
