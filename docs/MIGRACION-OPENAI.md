@@ -5,5 +5,6 @@ Cinco adaptadores de proyecto en `.agents/skills/` y reglas en `AGENTS.md`, sin 
 ## Control de integración
 - Base: main 4bdd02ed8ced9d3daa58f27fe6c13c5a5f13b144.
 - Integrado: optimistic-wozniak (SKI y 1.37.10), por PR #35 con historial conservado.
-- Pendientes de conciliación y validación: tinta3d-motor, tinta3d-humano, la-ultima-tarde, escenarios-gpu-mar-bosque, eager-euler, vigilant-noether y zen-feynman. Conservar sus referencias; comparar contra esta integración, no asumir que los cambios antiguos sean únicos.
+- Integrado: eager-euler (guía de publicación de los 22 shorts de Risas).
+- Pendientes de conciliación y validación: tinta3d-motor, tinta3d-humano, la-ultima-tarde, escenarios-gpu-mar-bosque, vigilant-noether y zen-feynman. Conservar sus referencias; comparar contra esta integración, no asumir que los cambios antiguos sean únicos.
 - No borrar ramas, ni actualizar main hasta pasar sincronizaciones, builds y pruebas de película (incluidas audio, captura y determinismo). Los PR existentes #28 y #29 siguen siendo independientes.
