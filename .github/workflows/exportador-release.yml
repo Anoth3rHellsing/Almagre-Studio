@@ -1,0 +1,135 @@
+# El Exportador · construye la app para Mac (.dmg) y Windows (.exe), prueba el instalador en un Windows de verdad
+# y publica la release «exportador-v<VERSION>» (la versión sale de VERSION en exportador/exportador.py).
+#
+# Se lanza de tres formas:
+#   · sola, al subir a `main` o a una rama `claude/**` un cambio en el Exportador o en este archivo;
+#   · Actions → «Exportador · release» → Run workflow (el workflow tiene que estar en la rama principal);
+#   · subiendo una etiqueta:  git tag exportador-v1.0 && git push origin exportador-v1.0
+# Si la release ya existe, se reemplazan sus archivos.
+# Los instaladores pasan de un trabajo a otro por la propia release (marcada «en pruebas» hasta que el instalador
+# supera la prueba en Windows), no por artefactos de Actions: la cuenta tiene llena la cuota de artefactos.
+name: Exportador · release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['exportador-v*']
+    branches: ['main', 'claude/**']
+    paths:
+      - 'Claude-Hollywood/exportador/**'
+      - '.github/workflows/exportador-release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Herramientas (NSIS, xorriso, Pillow)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q nsis xorriso
+          pip install pillow
+      - id: v
+        name: Versión
+        run: |
+          V=$(python -c "import re; print(re.search(r\"VERSION = '([^']+)'\", open('Claude-Hollywood/exportador/exportador.py', encoding='utf-8').read()).group(1))")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = tag ] && [ "${GITHUB_REF_NAME}" != "exportador-v$V" ]; then
+            echo "::error::La etiqueta ${GITHUB_REF_NAME} no coincide con VERSION = '$V' de exportador.py"; exit 1
+          fi
+      - name: Empaquetar
+        run: |
+          python Claude-Hollywood/exportador/empaquetar_mac.py
+          python Claude-Hollywood/exportador/empaquetar_windows.py
+      - name: Subir a la release, en pruebas
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          TAG="exportador-v$V"
+          D=Claude-Hollywood/exportador/dist
+          ls -la $D
+          sed "s/__V__/$V/g" Claude-Hollywood/exportador/NOTAS-RELEASE.md > notas.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # la etiqueta acompaña al commit que se construye (salvo que la ejecución venga de la propia etiqueta)
+            if [ "${GITHUB_REF_TYPE}" != tag ]; then gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true >/dev/null; fi
+            gh release upload "$TAG" $D/*.dmg $D/*.zip $D/*.exe --clobber
+            gh release edit "$TAG" --prerelease --title "Exportador $V · Mac y Windows (en pruebas)" --notes-file notas.md
+          else
+            gh release create "$TAG" $D/*.dmg $D/*.zip $D/*.exe --target "$GITHUB_SHA" --prerelease --title "Exportador $V · Mac y Windows (en pruebas)" --notes-file notas.md
+          fi
+
+  probar-windows:
+    needs: construir
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bajar el instalador de la release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: ${{ needs.construir.outputs.version }}
+        run: |
+          gh release download "exportador-v$env:V" --repo $env:GITHUB_REPOSITORY --pattern '*-setup.exe'
+          Get-ChildItem *-setup.exe
+      - name: Instalar en silencio
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem *-setup.exe | Select-Object -First 1
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList '/S'
+          $exe = "$env:LOCALAPPDATA\Programs\Exportador Claude Hollywood\Exportador Claude Hollywood.exe"
+          if (-not (Test-Path $exe)) { throw "No se instaló: falta $exe" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Exportador Claude Hollywood\app\exportador\exportador.py")) { throw 'Faltan los archivos de la app' }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Exportador Claude Hollywood.lnk")) { throw 'Falta el acceso directo del menú Inicio' }
+      - name: Abrir el Exportador (sin ventana) y comprobar que arranca
+        shell: pwsh
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\Exportador Claude Hollywood\Exportador Claude Hollywood.exe"
+          $datos = "$env:USERPROFILE\.claude-hollywood\exportador"
+          # sin -Wait: PowerShell esperaría también a pythonw, que el lanzador deja abierto, y el paso no acabaría nunca
+          $p = Start-Process -PassThru -FilePath $exe -ArgumentList '--sin-ventana', '--puerto', '47199'
+          if (-not $p.WaitForExit(180000)) {
+            Get-Content "$datos\arranque.log" -ErrorAction SilentlyContinue
+            $p | Stop-Process -Force
+            throw 'El lanzador no terminó en 3 minutos (¿una ventana esperando respuesta?)'
+          }
+          if (-not (Test-Path "$datos\venv\Scripts\pythonw.exe")) { Get-Content "$datos\arranque.log" -ErrorAction SilentlyContinue; throw 'El lanzador no creó su entorno de Python' }
+          $ok = $false
+          for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
+            Start-Sleep -Seconds 1
+            try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 'http://127.0.0.1:47199/'; $ok = $true } catch { if ($_.Exception.Response) { $ok = $true } }
+          }
+          Get-Content "$datos\exportador.log" -ErrorAction SilentlyContinue
+          if (-not $ok) { throw 'El Exportador no respondió en el puerto 47199' }
+          if (Select-String -Path "$datos\exportador.log" -Pattern 'Traceback' -Quiet -ErrorAction SilentlyContinue) { throw 'Hay errores en exportador.log' }
+          Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
+      - name: Desinstalar en silencio
+        shell: pwsh
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\Exportador Claude Hollywood"
+          Start-Process -Wait -FilePath "$dir\Desinstalar.exe" -ArgumentList '/S', "_?=$dir"
+          if (Test-Path "$dir\Exportador Claude Hollywood.exe") { throw 'No se desinstaló' }
+
+  publicar:
+    needs: [construir, probar-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dar la release por buena
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: ${{ needs.construir.outputs.version }}
+        run: |
+          TAG="exportador-v$V"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest --title "Exportador $V · Mac y Windows"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '.url, (.assets[] | "\(.name) · \(.size) bytes")'

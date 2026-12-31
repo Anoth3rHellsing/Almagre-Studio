@@ -1,0 +1,5 @@
+/* SKPA7: lo que publica TMK.pa7, las tomas y lo que cuesta un cuadro. uso: SK_TAG=pa7 node pruebas/pa7_datos.js */
+const lanza = require('./_lanza.js');
+(async () => { const { b, p, errs } = await lanza({ w: 1280, h: 720 });
+  console.log(await p.evaluate(() => { const r = q => Array.isArray(q) ? q.map(r) : +(+q).toFixed(2), M = SKPA7; const T = CARTON.tomas.filter(q => q.t0 >= M.A - .01 && q.t0 < M.END).map(q => [r(q.t0), q.nombre]), O = {}; for (const k in TMK.pa7) O[k] = r(TMK.pa7[k]); CARTON.calidad('media'); const c = [M.A + 1, M.pato + 1, M.pueblo + 2.4, M.precio + 1, M.nosequehacer + 1, M.queda].map(t => { const q = CARTON.perf(t, 4); return [r(t), Math.round(q.js) + ' ms js', q.llamadas + ' llamadas', q.tris + ' tri']; }); return JSON.stringify(O) + '\n' + T.map((q, i) => q[0] + ' (' + r((T[i + 1] ? T[i + 1][0] : M.END) - q[0]) + ') ' + q[1]).join('\n') + '\n' + c.map(q => q.join(' · ')).join('\n'); }));
+  console.log('errores:', errs.length, errs.slice(0, 3)); await b.close(); })();

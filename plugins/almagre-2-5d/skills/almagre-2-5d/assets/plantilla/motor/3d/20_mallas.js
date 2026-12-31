@@ -118,9 +118,9 @@ class Pieza {
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; g.tri(a, a + 1, a + nx + 2); g.tri(a, a + nx + 2, a + nx + 1); } });
   }
   /* muro de (x,z) a (x,z), con huecos de verdad: huecos = [{u:[desde,hasta] cm a lo largo, y:[abajo,arriba]}].
-     La cara buena mira a la DERECHA de quien camina de «de» a «a» (sala: fondo de izquierda a derecha). exterior: material de la cara de fuera */
+     La cara buena mira a la DERECHA de quien camina de «de» a «a» (sala: fondo de izquierda a derecha). exterior: material de la cara de fuera. y: altura de la base (0; vale también y0) */
   muro(o) { { const q = [o.de, o.a].map(p => m4.pto(this.M, [p[0], 0, p[1]])); this.muros.push({ de: [q[0][0], q[0][2]], a: [q[1][0], q[1][2]], huecos: o.huecos || [] }); }
-    const [ax, az] = o.de, [bx, bz] = o.a, L = Math.hypot(bx - ax, bz - az), g0 = o.grosor ?? 16, h = o.alto, d = [(bx - ax) / L, (bz - az) / L], n = [d[1], 0, -d[0]], H_ = o.huecos || [], y0 = o.y0 ?? 0;
+    const [ax, az] = o.de, [bx, bz] = o.a, L = Math.hypot(bx - ax, bz - az), g0 = o.grosor ?? 16, h = o.alto, d = [(bx - ax) / L, (bz - az) / L], n = [d[1], 0, -d[0]], H_ = o.huecos || [], y0 = o.y0 ?? o.y ?? 0;
     const at = (u, y, w) => [ax + d[0] * u - n[0] * w, y0 + y, az + d[1] * u - n[2] * w], U_ = [...new Set([0, L, ...H_.flatMap(q => q.u)])].filter(u => u >= 0 && u <= L).sort((a, b) => a - b), Y_ = [...new Set([0, h, ...H_.flatMap(q => q.y)])].filter(y => y >= 0 && y <= h).sort((a, b) => a - b);
     const libre = (u, y) => H_.some(q => u > q.u[0] && u < q.u[1] && y > q.y[0] && y < q.y[1]);
     this.pinta(o, g => { for (let i = 0; i < U_.length - 1; i++) for (let j = 0; j < Y_.length - 1; j++) { const [u0, u1] = [U_[i], U_[i + 1]], [v0, v1] = [Y_[j], Y_[j + 1]]; if (libre((u0 + u1) / 2, (v0 + v1) / 2)) continue; g.quad([at(u0, v1, 0), at(u1, v1, 0), at(u1, v0, 0), at(u0, v0, 0)], n, [[u0, h - v1], [u1, h - v1], [u1, h - v0], [u0, h - v0]]); } });

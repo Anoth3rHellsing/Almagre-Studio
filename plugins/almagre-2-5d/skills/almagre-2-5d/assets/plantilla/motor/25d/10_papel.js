@@ -46,10 +46,10 @@ const uv0 = [[0, 0], [1, 0], [1, 1], [0, 1]];
 /* hacia dónde mira la lámina para verse de frente, sin pasar de ±o.abanico grados (38): se nota que es papel y su sombra no se descoloca */
 function giroPapel(e, o) { const c = typeof CAMU !== 'undefined' && CAMU; if (!c || o.fijo) return 0; const a = Math.atan2(e[0] - c.ojo[0], e[2] - c.ojo[2]) / RAD, m = o.abanico ?? 38; return clamp(a, -m, m); }
 EXTRA_D.push((E, t, R_, mete, D) => ({
-  /* personaje: {en, giro, anda, rec, corre, vuelta (lo da ruta), f: postura, desde, esc, id, oculto, vuela, alabeo, fijo: true (no se orienta a la cámara), abanico, grosor} */
+  /* personaje: {en, giro, anda, rec, corre, vuelta (lo da ruta), f: postura, desde, esc, id, oculto, vuela, alabeo, inclina (90: tendido hacia el fondo), fijo: true (no se orienta a la cámara), abanico, grosor} */
   actor(id, o = {}) {
     if (o.oculto) return D; let e = o.en || [0, 0, 0]; const nom = o.id || id, esc = o.esc ?? 1; if (e.length === 2) e = [e[0], Math.max(0, E.q.altura(e[0], e[1], o.yMax ?? 200)), e[1]]; const f = boca(id, nom, t, postura(id, o, t)), q = cuadro(id, f), P = lamina(q, o), g0 = giroPapel(e, o), v = vuelta(o, 0), an = o.anda && !o.vuela, pa = (o.rec || 0) / (altoDe(id) * .42), y = e[1] - q.caja[1] * 0 + (an ? Math.abs(Math.sin(pa * PI)) * 1.6 : 0);
-    mete(P, m4.pon({ en: [e[0], y, e[2]], giro: g0 + Math.acos(clamp(v, -1, 1)) / RAD, alabeo: (o.alabeo || 0) + (an ? Math.sin(pa * PI) * 1.6 : 0), esc }), nom); const b = q.caja, w = Math.max(Math.abs(b[0]), Math.abs(b[2])) * esc;
+    mete(P, m4.pon({ en: [e[0], y, e[2]], giro: g0 + Math.acos(clamp(v, -1, 1)) / RAD, alabeo: (o.alabeo || 0) + (an ? Math.sin(pa * PI) * 1.6 : 0), inclina: o.inclina, esc }), nom); const b = q.caja, w = Math.max(Math.abs(b[0]), Math.abs(b[2])) * esc;
     R_.actores.push({ id: nom, quien: id, en: e, giro: o.giro || 0, alto: b[3] * esc, B: [e[0] - w, e[1] + Math.max(0, b[1]) * esc, e[2] - 3, e[0] + w, e[1] + b[3] * esc, e[2] + 3], vuela: !!o.vuela }); return D; },
   /* lámina que se mueve: D.cosa('nube', {en:[x, y, z], giro, alabeo, esc, id, …}) */
   cosa(nm, o = {}) { const e = en3(o.en || [0, 0, 0], o.y ?? 0); return D.pon(lamina(cosaODe(nm, o), o), { en: e, giro: o.giro, alabeo: o.alabeo, inclina: o.inclina, esc: o.esc, id: o.id }); },

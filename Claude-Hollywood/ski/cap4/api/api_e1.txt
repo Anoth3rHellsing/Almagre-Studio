@@ -1,0 +1,74 @@
+API DEL AGUA, EL MAR, EL FONDO, BAJAMAR Y EL BORDE (informe del agente E1) · ski/src/24_bajamar.js, prefijo baj (la cabecera del archivo documenta el contrato completo)
+Banco: SK_TAG=<tag> node pruebas/bajamar.js [filtro] (da ms y MB por encuadre). Hoja: pruebas/out/hoja_bajamar.png.
+
+CONVENCIONES: 1 = 1 cm, y hacia abajo, la cámara mira a +z. El suelo es llano en y 0 en fondo, bajamar y borde. En los sitios, «alto» son cm hacia arriba (el o.y de
+skiSK/monstruoSK); una «y» es la del motor (negativa = arriba).
+Contrato de los cuatro sitios: fn(put_, t, o) → D; o.items(put_, t, D) mete a los personajes; D.opcSK(x, z, extra) da sus opciones (luz, filo de arriba, color de sombra;
+extra.y para flotar). Aceptan también o.post, o.tono, o.temblor, o.rayos, o.causticas, o.particulas, o.burbujas (0…1).
+
+EL AGUA: bajAguaSK(t, o) → A = { prof, col {arriba, niebla, abajo, tinte}, velo(k) }
+ o.put: con la lista, cada capa entra a su distancia y queda detrás o delante de cada personaje. Sin ella pinta en el acto según o.capas 'todas' | 'detras' | 'delante' (corte en o.corte, 600 cm).
+ o.prof 0…1 (BAJ_PROF_SK = .72 es Bajamar). o.fondo: true pinta la columna de agua a pantalla completa (un interior no lo quiere). o.brillo: el temblor de arriba.
+ o.suelo {x0, x1, z0, z1, y} (o lista): cáusticas sobre ese plano; se pintan en el acto (llamar con el suelo ya pintado).
+ o.rayos, o.causticas, o.particulas, o.burbujas, o.tinte: 0…1. o.origen [px, py] de los rayos; o.zRayos (3200). o.suelo0 / o.techo: la y por debajo / por encima de la cual no hay motas ni burbujas.
+ o.fuentes [[x, y, z, {…}]]: chorros continuos. o.sem. A.velo() es el tinte final: se llama en antesLuz o tras flush. Coste: 2–4 ms todo junto.
+bajBurbujasSK(put_, t, x, y, z, o) (y del motor): o.t0 hace una ráfaga; sin él es un chorro continuo (o.per 2,4 s). o.dur .5, o.n 14, o.alto 260, o.ancho 30, o.r 5, o.v 110, o.a, o.sem.
+ o.dir [vx, vy]: empujón inicial. o.camino [[t, x, y, z], …]: estela (la punta de la espada). put_ null lo pinta en el acto. ~0,02 ms por burbuja viva.
+bajArenaSK(put_, t, x, z, { t0, r 70, n 9, col, y 0, dura 3, sem }): la nube de arena de algo que se posa.
+Utilidades: bajColSK(prof), bajNieSK(z, k), BAJ_NIEBLA_SK, bajSprSK, bajBillSK, bajMedioSK, bajTextoSK, PAL_BAJ_SK, BAJ_TINTA_SK, BAJ_AMBAR_SK, BAJ_ROJO_SK.
+
+marAbiertoSK(put_, t, o) · BAJ_MAR_SK. La superficie es y 0 y la y es la profundidad.
+ Opciones: o.chof t0 o [{t, x, z, k}]; o.prof 0…1 (si no, sale de la cámara); o.bancos, o.medusas.
+ D = { fin, luz, prof, sup, hondo, chofs, opcSK(x, z, p, extra) }, con p = profundidad en cm.
+ BAJ_MAR_SK: SUP 0, HONDO 4200, FONDO 4800, CHOF [0, 1500], SKI [0, 1500], BRUSCA [-300, 1650], PLIEGO [330, 1560], MIRONES [[620, 1640], [700, 1700]].
+ Cámara de la caída: cEnc(...bajMarEncSK(p, ps = .9, dx = 0, sy = 0)). Encuadres BAJ_ENC_SK.mar: chof, bajo (p 700), medio (1900), hondo (3700), fila.
+ Ojo: marAbiertoSK no enseña el fondo acercándose al final de la caída (el cambio a fondoSK es por corte).
+
+fondoSK(put_, t, o) · BAJ_FONDO_SK (prof .6). Opciones: o.polvo [{t, x, z, r}], o.globos, o.ciudad. D = { fin, luz, quiosco, suelo 0, sitios, agua, opcSK }.
+ QUIOSCO: x 260, z 1540; mostrador {x0 110, x1 410, z0 1470, z1 1516, y -96}; burbujero [260, 1552]; cliente [150, 1385]; techo -250, toldo -214; rotulo [260, -329, 1468];
+ cartel [260, -198, 1466]; bomba [470, 1545]. SKI [150, 1385], BRUSCA [-330, 1450], PLIEGO [-90, 1330].
+ SENAL [-760, 2300] (BAJAMAR / COLA 200 M), CIUDAD {x -900, z 10500}, CAMINO {x0 -900, x1 -500, z0 2600}. Rótulos pintados: BURBUJAS, CORTESÍA 15 MIN, AIRE.
+ Encuadres fondo: general, llegan, quiosco, cartel, ciudad, ras.
+
+bajamarSK(put_, t, o) · BAJ_CIUDAD_SK · BAJ_COLAS_SK
+ Opciones: o.turno: 17 o { n: 18, de: 17, t0 } (el marcador pasa de número en t0); o.ticket 0…1 (el papel saliendo del dispensador); o.hora (11.67), o.ronca, o.lejanos, o.algas, o.capsulas.
+ D = { fin, luz, luzSK, opcSK, suelo 0, sitios, colas, cola, ronquido, agua }.
+ CALLE {x0 -450, x1 450, z0 150, z1 5000}; ACERA 620
+ PUERTA {x 0, z 300, x0 -470, x1 470, alto 484, cartel [0, -593, 300], coja [0, -430, 297]}
+ DISPENSADOR {x -270, z 860, boca [-270, -112, 852], cliente [-185, 838], rotulo [-270, -255, 858]}
+ TABLON {x 290, z 900, papel [290, -122, 896], lector [290, 815]}
+ MARCADOR {x 0, y -420, z 1500, w 312, h 146, numero [0, -433, 1499]} (cuelga del tubo que cruza)
+ VENTANILLA {x 950, z 1500, boca [950, -120, 1494]}
+ ADUANA {x 0, z 5200, puerta {x0 -150, x1 150, alto 400}, rotulo [0, -690, 5200]}
+ RELOJ {x 1750, z 3200} · SILENCIO [-410, 812]
+ FAROLAS [x, z, lado]: [-520, 760, 1] (la 0, RONCA, es la que ronca), [520, 1650, -1], [-520, 2200, 1], [520, 2850, -1], [-520, 3400, 1], [520, 4050, -1], [-520, 4500, 1], [520, 4800, -1]; FAROL_ALTO 307
+ TUBOS: maestros en x ±630, y −600, z 420…4900; cruces en z 1500, 2300 y 3600; TUBO_R 19. Otros: EDIFICIOS (24), CUERDAS.
+ Rótulos pintados: BAJAMAR · CAPITAL ADMINISTRATIVA DEL FONDO · COJA NÚMERO; NEGOCIADO n; VENTANILLA; SILENCIO; FILA ÚNICA; DECLARE SU EQUIPAJE / ADUANA.
+ Tablón: AVISOS · PERMISO DE RESPIRACIÓN DE FORASTERO · IMPRESO B-12 · POR TRIPLICADO.
+ Colas (BAJ_COLAS_SK[nombre].pts, puntos [x, alto, z] desde la cabeza):
+  numero (zigzag entre cuerdas): [-185,0,838] [-150,0,1000] [-150,0,1150] [-420,0,1150] [-420,0,1250] [-150,0,1250] [-150,0,1350] [-420,0,1350]
+  ventanilla: [860,0,1450] [300,0,1450] [300,0,1180] · vertical: [-640,40,1940] → [-640,1240,1940] · calle: [-110,0,2500] → [-110,0,4900]
+  diagonal: [-640,720,3390] → [260,30,2700] · tubo (sobre el tubo que cruza): [-430,622,2300] → [430,622,2300]
+ bajColaSK(nombre, n = 8, sep = 95, desde = 0) (o D.cola(…)) → [{x, alto, z, mira, i}]; el puesto 0 es la cabeza. (Los peces de la hoja de E1 son figurantes de prueba: los
+ definitivos son los de rep4ColaSK / rep4SerSK de K1, colocados en estos puestos.)
+ Encuadres bajamar: revelacion, puerta, entrada, cartel, general, numero, calle, colas, vertical, dispensador, marcador, tablon, papel, ventanilla, farola, aduana.
+
+bordeSK(put_, t, o) · BAJ_BORDE_SK (prof .8). Opciones: o.brilla t0 (lo lejano se enciende en 3,5 s), o.brillaCol ([196, 246, 255]), o.ronca.
+ D = { fin, luz, suelo 0, sitios, asiento [x, alto, z], farol [x, y, z], brilla 0…1, ronquido, dentro(X, Z), agua, opcSK }.
+ FAROLA {x 190, z 1480, lado 1, pedestal 150}. ASIENTO nominal [208, 306, 1480]; hay que usar D.asiento, que sube y baja con el ronquido (SKI: anim sentadoBorde, o.y = D.asiento[1], mirando a +x).
+ BRUSCA [-270, 1240], PLIEGO [-50, 1370]. ROTULO [-390, 1060] («NO ASOMARSE»; «FIN DE BAJAMAR» en (−80, 1830)). BRILLO [2500, 2300, 7000].
+ bajBordeDentroSK(X, Z) dice si un punto pisa la meseta. Encuadres borde: general, ski, abismo, ciudad, brusca, alto.
+
+RONQUIDO: bajRonquidoSK(t, fase) → { a, k, inhala, sopla, per }; BAJ_RONCA_SK { per 3.8, inhala 1.7, sopla 1.9 }. El mismo ciclo para dibujo y sonido.
+ENCUADRES: BAJ_ENC_SK[sitio][plano] son argumentos de cEnc(...), copiados también en DEC_ENC_SK.
+Banco: bajPruebaSK(sitio, t, { plano, ski [[x, z, {…, p}]], brusca, pliego, extra, puestos true | {cola: n}, sentado }).
+
+COSTE (1280×720): mar 2–4 ms / 7–8 MB · fondo 5–6 ms / 14 MB · bajamar 6–14 ms / 12–18,5 MB · borde 5–8 ms / 12 MB.
+
+DOS HALLAZGOS QUE AFECTAN A TODOS
+1. Tope de ~30 MB de lienzos distintos por cuadro. Cada lienzo distinto que se dibuja cuenta ancho × alto × 4. Por encima, el cuadro salta de ~8 a ~40 ms de golpe (29 MB → 10 ms;
+   33 MB → 42 ms). Bajamar sola gasta hasta 18,5 MB: quedan unos 10 MB para el reparto de la escena. Conviene medir las escenas con figurantes.
+2. No animar tono ni vig de postFx: rehace un lienzo de viñeta a tamaño completo cada vez que cambian (+8–10 ms). Usar tint(col, a, 'screen') o tonos cuantizados en pocos pasos.
+
+FLOJO (E1): los edificios son carteles frontales (el contrapicado 'vertical' queda algo vacío); las cuerdas del zigzag cruzan por delante de las calles 2 y 3 de la cola;
+el tablón se lee bien solo en el inserto 'papel'; en 'calle' el rótulo FILA ÚNICA queda grande en primer término.

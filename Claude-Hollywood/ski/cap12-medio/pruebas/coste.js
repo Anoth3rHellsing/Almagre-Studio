@@ -1,0 +1,8 @@
+/* SKI · 12 ½ · coste por cuadro del cartón cada PASO segundos: ms de CPU, llamadas y miles de triángulos (los ms de la gráfica, aquí, son por software y no dicen nada).
+   uso: SK_TAG=x PASO=2 node pruebas/coste.js [t0 t1]  → lo más caro y la mediana por escena */
+(async () => { const { b, p, errs } = await require('./_lanza.js')({ w: 320, h: 180 }); try { await p.evaluate(() => CARTON.calidad('baja'));
+    const [d0, d1] = await p.evaluate(() => [SKRET.A, SKPA7.END - .1]), t0 = +(process.argv[2] || d0), t1 = +(process.argv[3] || d1), paso = +(process.env.PASO || 2), R = [];
+    for (let t = t0; t < t1; t += paso) R.push([t, ...await p.evaluate(t => { CARTON.pinta(t); const q = CARTON.perf(t, 3); return [q.js, q.llamadas, q.tris / 1000]; }, t)]);
+    const esc = await p.evaluate(() => FILM.CHAPTERS.map((c, i, a) => [c[1], c[0], i + 1 < a.length ? a[i + 1][0] : FILM.DUR])), med = v => v.sort((x, y) => x - y)[v.length >> 1] || 0;
+    for (const [n, a, z] of esc) { const v = R.filter(x => x[0] >= a && x[0] < z); if (v.length) console.log(String(n).padEnd(16), 'CPU', med(v.map(x => x[1])).toFixed(1).padStart(6), 'ms · llamadas', String(med(v.map(x => x[2]))).padStart(4), 'máx', String(Math.max(...v.map(x => x[2]))).padStart(4), '· miles de triángulos', med(v.map(x => x[3])).toFixed(0).padStart(4), 'máx', Math.max(...v.map(x => x[3])).toFixed(0).padStart(4)); }
+    console.log('lo más caro:', R.sort((x, y) => y[3] - x[3]).slice(0, 8).map(x => `${x[0].toFixed(1)} (${x[3].toFixed(0)}k, ${x[2]} llamadas)`).join(' · '), '· errores', errs.length, errs[0] || ''); } finally { await b.close(); } })();

@@ -1,0 +1,14 @@
+/* SKI · short del capítulo 12 ½ · barrido de errores en vertical, en HILOS páginas a la vez (aquí el cartón se dibuja por software):
+   el short entero cada PASO s, y todos los cuadros a 60 fps desde MARGEN s antes hasta MARGEN s después de cada corte entre tramos.
+   También avisa de los cuadros negros o lisos que no tocan. uso: PASO=.25 MARGEN=.4 HILOS=3 node pruebas/barrido.js */
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const paso = +(process.env.PASO || .25), mg = +(process.env.MARGEN || .4), hilos = +(process.env.HILOS || 3), c0 = Date.now(), b = await chromium.launch(), errs = [], malos = new Set(), lisos = [];
+  const abre = async () => { const p = await b.newPage({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1 }); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (/error|warning/.test(m.type()) && !/GPU stall|GL Driver|willReadFrequently/.test(m.text())) errs.push(m.text()); });
+    await p.goto('file://' + path.resolve(__dirname, '../dist/ski-cap12-medio-short.html') + '?t=0'); await Promise.race([p.waitForFunction(() => window.__ready === true, null, { timeout: 90000 }), p.waitForEvent('pageerror', { timeout: 90000 }).then(e => { throw new Error('al cargar: ' + e.message); })]);
+    await p.evaluate(() => { READY = false; CARTON.calidad('baja'); }); return p; };
+  const P = await Promise.all(Array.from({ length: hilos }, abre)), [dur, cortes] = await P[0].evaluate(() => [FILM.DUR, FILM.CHAPTERS.map(c => c[0]).slice(1)]);
+  const Q = []; for (let a = 0; a <= dur; a += paso * 8) Q.push(Array.from({ length: 8 }, (_, i) => a + i * paso).filter(t => t <= dur)); const n1 = Q.flat().length;
+  for (const c of cortes) for (let k = 0; k < 4; k++) { const L = []; for (let t = c - mg + mg / 2 * k; t < c - mg + mg / 2 * (k + 1); t += 1 / 60) L.push(t); Q.push(L); } const n = Q.flat().length; let q = 0;
+  await Promise.all(P.map(async p => { while (q < Q.length) for (const t of Q[q++]) { const e0 = errs.length, v = await p.evaluate(t => { drawFrame(t, 0); const c = document.createElement('canvas'); c.width = 9; c.height = 16; const g = c.getContext('2d'); g.drawImage(cv, 0, 0, 9, 16); const d = g.getImageData(0, 0, 9, 16).data; let a = 255, z = 0; for (let i = 0; i < d.length; i += 4) { a = Math.min(a, d[i + 1]); z = Math.max(z, d[i + 1]); } return z - a; }, t); if (errs.length > e0) malos.add(t.toFixed(2)); if (v < 12) lisos.push(t.toFixed(2)); } }));
+  console.log(`barrido: ${n1} instantes de 0 a ${dur.toFixed(2)} s y ${n - n1} cuadros seguidos en los cortes (${cortes.map(c => c.toFixed(2)).join(' ')}) · con errores: ${malos.size}`, [...malos].slice(0, 10).join(' '), [...new Set(errs)].slice(0, 4).join(' | '), `· lisos: ${lisos.sort((a, b) => a - b).join(' ') || 'ninguno'} · ${((Date.now() - c0) / 1000).toFixed(0)} s`);
+  await b.close(); })();

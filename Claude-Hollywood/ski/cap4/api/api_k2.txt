@@ -1,0 +1,65 @@
+API DE SKI, BRUSCA, PLIEGO Y LA RECOLECTORA EN EL CAPÍTULO 4 (informe del agente K2)
+Archivos: ski/src/ski.js, 10_reparto.js, 11_reparto2.js, 15_recolectora.js. Hojas: pruebas/out/hoja_ski4.png (SK_TAG=<tag> node pruebas/ski4.js [cuadros|mundo|reparto])
+y pruebas/out/hoja_recolectora.png (SK_TAG=<tag> node pruebas/recolectora.js [filtro]; GRANDE=1 → 1280×720).
+
+SKI: skiSK(put_, t, x, z, o). En el capítulo 4 usa la rejilla grande ELENCO.ski4 (132×112 px, pie en la columna 72, suelo en la fila 94): nada se corta.
+Opciones nuevas:
+ o.burbuja (0…1,15): la escafandra. 1 holgada, .36 justa, .1 pompa en la nariz, 1,15 la de después. Pásale burbujaSK(t) en TODOS los SKI bajo el agua.
+ o.pop = t0 del POP (elástico de .5 s, con gotas y anillo); antes de t0 no hay burbuja. En la escena del POP: o.pop: SKMAR.pop.
+ o.agua: true: capa, capucha y lazo flotan y ondean, y salen burbujitas (o.burbujitas: n | false).
+ o.onda (0…1): Ganga ondea como un alga (de serie .25 bajo el agua). o.doblez sigue valiendo.
+ o.parches admite 'pieI'; o.relieve (0…1) son los bultos de DENEGADO sobre el éter del pie.
+ o.espada: 'envainada': Ganga en la vaina (úsala en giraRueda y siempre que use las dos manos).
+ o.etiqueta: 1 (la del lote, colgada de la capucha), o.papel: false (sentadoBorde sin papel), o.mofletes: 1.
+ o.u (0…1): la fase elige el cuadro en las animaciones de SKI.FASE. Con anim: 'guardia' y o.u pasa a guardiaLenta.
+Animaciones nuevas, vista tres4 (cuadros · s por cuadro):
+ hundirse 8·.16 (bucle; mofletes, la capa sube) · andarAgua 8·.2 (bucle; avance 2 px por cuadro: pasoSK('ski','andarAgua',dt); también en vista lado) ·
+ flotarAtras 6·.14 (una; se desplaza −14 px, SKI.DESPLAZA) · guardiaLenta, tajoLento, paradaRampa, estocadaLenta, noSuelta 16·.08 (una; por fase o.u; hoja de 27 px) ·
+ sentadoBalda 4·.45 (bucle; (x, o.y, z) es el asiento, las piernas cuelgan por debajo) · sentadoBorde 4·.5 (bucle; con papel en la mano y Ganga envainada sola) ·
+ pisado 6·.12 (una) · miraPie 2·.6 (bucle) · giraRueda 8·.12 (bucle; manos libres, radio de giro 6 px) · sinAire 6·.13 (bucle) · respira 6·.16 (una)
+R (mundo, [x, alto, z]): R.mano, R.punta (punta real de la hoja torcida), R.cara, R.burbuja = { centro, r } (cm), R.pieI, R.rueda (solo en giraRueda: el eje, 39 cm por
+delante y 75 de alto), R.cabeza, R.pies.
+Insertos del pie:
+ suelaSK(put_, t, o): la suela con DENEGADO del revés. o.pantalla: [cx, cy, alto_px], o.rot, o.relieve, o.espejo, o.a.
+ huellaSK(put_, t, x, z, o): la huella en el polvo. o.ang (0 = puntera a la derecha), o.largo (cm; 34 es su pie, súbelo para que se lea), o.pantalla: [cx, cy, largo_px]
+ (inserto desde arriba), o.col ([214,204,180]), o.a, o.t0, o.espejo: false (se lee al derecho), o.y, o.zs.
+ pieEterSK(put_, t, o): el pie de lado, de cerca. o.pantalla: [cx, cy, px_por_píxel], o.eter (0…1 cubriendo la bota), o.relieve (1 → 0 cuando Grímr alisa), o.dir, o.a.
+
+BRUSCA: monstruoSK(put_, t, 'brusca', x, z, o). Rejilla 70×56.
+ hundirse 8·.16 (bucle; masticando, barba y orejas flotando, burbujas por la nariz) · comeNumero 10·.15 (una; el papelito le asoma y se acorta) ·
+ traga 6·.15 (una; el bulto baja por el cuello) · muerdeSoga 5·.12 (una; la muerde desde el cuadro 3) · tiraSoga 8·.1 (una; tira abajo y atrás, reculando; aguanta en el último) ·
+ ofendida 4·.5 (bucle; de frente, a cámara, sin masticar, ojos entornados) · pasta 8·.18 (bucle; arranca algas del suelo)
+ Extras: agua: 0 (sin flotar; de serie flota en estas poses), alga: 1 (manojo colgando de la boca; sirve en ofendida).
+ LA SOGA: en muerdeSoga y tiraSoga, R.boca es el punto del mundo donde agarra. La escena pinta la soga desde arriba hasta R.boca; el cabo bajo la boca lo pinta el cuadro.
+ En los cuadros 0–2 de muerdeSoga, R.boca ya es el punto final: 72 cm por delante y 132 cm de alto (k = 1). Cuelga ahí la soga suelta.
+ Color de la soga: [200,174,124] y sombra [138,110,76], 2 px de los de Brusca de ancho. Si la altura real de la soga del decorado no coincide con R.boca, mover a Brusca en x.
+
+PLIEGO: monstruoSK / seresSK(put_, t, 'pliego', x, z, o)
+ plomo 6·.16 (bucle; patas colgando, lengua hacia arriba, burbujas; baja con o.y y sombra: false) · cangrejito 8·.11 (una; escupe un cangrejo rojo que acaba a 34 px delante, en el suelo) ·
+ emocionado 4·.07 (bucle; la lengua le tiembla, lágrima) · cuadra 8·.14 (una; cuadra el acta con tres dedos de lengua) · planta 6·.11 (una; planta el acta de un lengüetazo, salta y la lacra) ·
+ cuentas 8·.16 (bucle) · golpe (ya existía: cerrarse de golpe)
+ El acta la pinta el propio cuadro: tendida delante, de 31 a 88 cm del centro, a la altura de sus patas. Pliego va subido a la mesa o al mostrador (o.y = alto de la mesa).
+ Extras: acta: 1, actaSesgo (px), actaSello (0…1), cangrejo: [x, y, cuadro] (px; la escena puede dejar el cangrejo junto a él en 'hablar' y hacerlo andar hasta x ≤ 52 px),
+ burb (0…1), lagrima (1 | 2). lenguaModo nuevos: 'flota' y 'dedos'.
+
+LA RECOLECTORA (15_recolectora.js): recolectoraSK(put_, t, x, z, o) → R. El centro de su base está en (x, o.y, z) y mira a la derecha (o.dir: -1 la gira).
+ Medidas: 285 cm a la coronilla, 335 con chistera (SKI ≈ 120–130). De x−320 (cola) a x+180 (morro); el seudópodo alcanza hasta ≈ x+470. La cabeza queda ≈ 100 cm por delante del centro.
+ o.anim: 'reposo' (pasa sola a hablar cuando su línea de DLG se escribe), 'desliza', 'hablar', 'chistera', 'tarjeta', 'examina', 'tarro', 'inclina', 'lapiz', 'sentada', 'paga'.
+ o.u (0…1): fase del gesto (0 sin empezar, 1 hecho y sostenido). En chistera: 0 puesta → .5 en alto → 1 puesta. Sin o.u usa (t − o.t0) / (o.dur || 1.6).
+ o.hacia: [dx, alto] cm desde su base: adónde alarga el seudópodo o las antenas (de serie [250, 105], un SKI a 2,5 m). Pásale la posición de SKI (la máscara en inclina, el punto
+ del mostrador en paga). En 'examina', si o.hacia queda a menos de 2 m las antenas se amontonan: deja a SKI a ≥ 2 m.
+ o.tarro (0…1): 0 dentro del cuerpo, deformado → 1 fuera, de pie delante. Etiqueta: o.kg ('4,9 kg'), o.tacha (0…1), o.kg2 ('6,3 kg'), o.escribe (0…1).
+ o.sellos: n (en paga), o.chistera: false, o.habla, o.mira: [mx, my] (−1…1), o.k, o.a, o.luz (0…1 o [r,g,b]), o.sombra: false, o.pantalla: [px, py, escala], o.zs, o.despues.
+ R: cabeza, pies, ojos, boca, mano (punta del seudópodo), tarjeta, tarro, etiqueta, chistera, lapiz, caja ([x0, alto0, x1, alto1]). Pone POS.recolectora.
+ ES TRANSLÚCIDA DE VERDAD: lo que haya detrás se ve a través. Pintad antes lo que deba verse dentro.
+ Utilería:
+  recSombraSK(put_, t, x, z, o): su silueta para el cristal de la puerta. o.col, o.a, o.k, o.dir, o.anim, o.u, o.pantalla, o.sesgo, o.estira.
+  recRastroSK(put_, t, pts, o): el rastro brillante. pts = [[x, z], …], o.ancho (cm, 150), o.hasta (0…1), o.a, o.y, o.col, o.zs. Devuelve { fin, zmin }.
+  recTarjetaSK(put_, t, x, alto, z, o): la tarjeta, 39×26 cm. Se lee «LA RECOLECTORA · Compro éter · Todos los mundos · Pago al peso» con o.pantalla: [cx, cy, ancho_px]
+  o cuando mide ≥ 110 px en pantalla. o.rot, o.sellos, o.moja, o.a.
+  recTarroSK(put_, t, x, z, o): el tarro de pie, 83×125 cm, «SKI (aprox.)» legible desde 3 px por píxel. o.kg, o.kg2, o.tacha, o.escribe, o.k, o.y, o.a, o.pantalla: [px, py, escala].
+  Devuelve { pies, etiqueta, boca, caja }.
+ Bocadillo: BOCADILLOS.recolectora (familia frasco, timbre viscosa), nombre LA RECOLECTORA.
+ Coste: 2–17 ms el primer cuadro de cada estado (12 estados por segundo, caché de 28), < 1 ms después.
+
+FLOJO (K2): Brusca 'pasta' se junta con las patas; 'ofendida' es solo de frente; el papelito de comeNumero y el acta de Pliego no tienen texto legible (el «8.412» pide inserto: rep4InsertoSK('numero')).
