@@ -2,6 +2,12 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.37.11] — Integración de ramas históricas
+- La última tarde (lobo 3D low poly), conservando el motor GPU y el banco de tres planos vigentes.
+- Exportación MP4 reanudable, con bloques y firma de ajustes.
+- Protecciones de ganancia inicial de koto y ruido, conservando las protecciones actuales.
+- Lecciones anteriores conciliadas sin degradar versiones.
+
 ## [1.37.10] — Lecciones de «Papel mojado»
 - `LECCIONES.md`: un motor dentro de otro, recortar todo al cargar, el mismo papel en el primer plano y en el general, esfuerzos que fallan antes de salir, vacíos con algo pequeño dentro y exportar con la gráfica las películas con WebGL.
 

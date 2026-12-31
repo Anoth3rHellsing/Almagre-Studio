@@ -92,6 +92,8 @@ Hay paisajes que el Canvas 2D no puede dar: un mar abierto que se mueve de verda
 - **Cosas tuyas dentro del 3D:** `o.extra(C, U)` en `glMar` y `glBosque` se llama con la cámara y los *uniforms* comunes después de pintar el entorno y antes de la pasada final. Lo que dibujes ahí (personajes en malla, utilería) comparte profundidad, niebla y rayos de luz. El mar escribe `gl_FragDepth`, así que lo tuyo queda delante o detrás del agua según donde esté. `o.rayos` (0–1) enciende los rayos de luz también en el mar. Si haces tu propia pasada, termina con `glResolve(C, sun, S, t, r)`.
 - **Claros en el bosque:** `glBosquePrep(seed, claros)` con `claros = [[x, z, radio], …]` deja sin árboles, rocas ni hierba los sitios donde pasa algo. La primera llamada fija el bosque: hazla en la carga.
 
+- **Ejemplo completo:** `la-ultima-tarde/` (un lobo en malla con pelo y huesos, una tela que se ata, la playa al atardecer). El lobo, la tela y las sombras de contacto son de la película, no del motor: cópialos de ahí.
+
 **Banco:** `escenarios/banco-gl/` (`python build.py` → `dist/banco-gl.html`): 0–5 s el mar a media tarde, 5–10 s el bosque oscuro, 10–15 s la playa al atardecer.
 
 ## Interiores detrás de las ventanas (`22_interiores.js`)
