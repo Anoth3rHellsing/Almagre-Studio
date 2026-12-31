@@ -1,0 +1,79 @@
+API DE LOS INTERIORES DE BAJAMAR Y EL ALMACÉN DEL FINAL (informe del agente E2) · ski/src/25_negociados.js, prefijo neg / NEG_
+Banco: SK_TAG=<tag> node pruebas/negociados.js [filtro] (46 planos; FULL=1 guarda out/neg_NN.png). Hoja: pruebas/out/hoja_negociados.png.
+
+CONTRATO COMÚN (igual que 23_varadero.js)
+camSet(cEnc(...NEG_ENC_SK.sitio.plano)) → D = xxxSK(put, t, o) → personajes → flush(); D.fin(). O bien o.items: (put_, t, D) => {…} y lo hace todo el decorado.
+D siempre trae: fin(), luz(x,y,z) → {k, col}, luzSK(x,y,z) (para o.luz de skiSK/monstruoSK), altoSK(x,z) (alto del suelo ahí, cm), opcSK(x,z,extra) →
+{y, luz, borde:{col:[200,255,240], a:.38, lado:'arriba'}, sombraCol:'4,16,26', sombraA:.34} listo para skiSK/monstruoSK, y los sitios de la sala.
+Coordenadas: [x, z] en el suelo, o [x, alto, z] con alto en cm hacia arriba (y del motor = −alto). 1 unidad = 1 cm.
+Opciones comunes de los cinco interiores: luces (0…1 farolillos), rayos (0…1 haces de las vidrieras), causticas (0…1), agua (0…1 motas y burbujas),
+grado (0…1 tinte verde botella), velo (0…1, de serie 0: el velo de E1), aguaPropia, temblor ([[t0,x,z,k]…]), items, tono.
+COSTE: generales 14–28 ms; se puede bajar por plano con causticas: 0, agua: 0 o rayos: 0 (aduana general con todo apagado: 11 ms).
+
+1) aduanaSK(put, t, o) · tabla NEG_ADUANA_SK · sala X −1200…1200, Z −1200…2400, techo 1500
+ PLATO {x:0, z:1150, r:380, alto:34} (D.plato; altoSK da 34 encima) · ESFERA {x:0, y:-880, z:1720, r:330} · CAMPANA [0,-1350,1720]
+ PUPITRE {x0:540,x1:800,z0:850,z1:930, alto:104} · LENGUADO [670,1000] · DECLARA [440,800] · PASO [[-330,520],[-460,490],[-580,540]]
+ COLA 14 sitios: [-480-i·100, 700] ×7 y [-1080+i·100, 860] ×7 · GALERIA 12 sitios [±(520+i·122), 430, 2310] · MIRONES [[980,1500],[1090,1370],[900,1720],[1050,1840]]
+ Opciones: aguja (0…1; zona roja «ÉTER» desde .8), tiembla, alarma (t0), alarmaFin (de serie t0+8), peso (0…1: el plato cede 6 cm).
+ Ayudas: negAgujaSK(t, t0, {de, duda:.34, hasta:.93, dur:2.6}) (duda y salta en t0+dur), negPesaSK(t, t0, v, de).
+ D: plato, esfera, pupitre, lenguado, declara, paso, cola, galeria, mirones, faroles, alarma.
+
+2) depositoSK(put, t, o) · tabla NEG_DEPOSITO_SK · sala X −900…900, Z −900…2000, techo 700
+ ISLA {x0:-366,x1:366,z0:1000,z1:1080, baldas:[125,265,405], tope:530}
+ BALDA {x:0, alto:125, z:1040, borde:1000, techo:257} (el sitio de SKI, con etiqueta «LOTE 31»; altoSK = 125 en la huella de la isla; para piernas colgando, z 1000)
+ LOTES {30:[-240,125,1040], 32:[240,125,1040]} (dentadura y timón)
+ PUERTA {x:-590, z:2000, ancho:440, alto:560, fondo:2900, fuera:[-590,2320], umbral:[-590,1880]} · RONDA [[-560,880],[560,880],[560,1220],[-560,1220]] · FRENTE [0,800]
+ Opciones: sombra (0…1: oscurece el umbral, apaga la luz de la puerta y alarga en el suelo una sombra con chistera, 820·sombra cm), silueta:false.
+ D: balda, lotes, puerta, ronda, frente, isla, faroles.
+
+3) ventanillasSK(put, t, o) · tabla NEG_VENT_SK · sala X −2000…1500, Z −900…900, techo 620; trastienda hasta z 1150 sobre tarima de 60
+ Ventanillas (x): 1 (−1500, «CERRADO»), 3 (−1000, 180 de ancho), 9 (−500), 14 (0, 220×152, rótulo «NEGOCIADO 14»), 8 (600, 340 de ancho), 5 (1150, «VUELVA AYER»).
+ Los huecos son agujeros de verdad en el muro. D.vent[n] = {x, n, ancho, hueco{x0,x1,y0,y1}, dentro:[x,60,990], cliente:[x,800], mostrador} para 3, 9, 14 y 8.
+ La 14 mide 220×152: el pez globo hinchado al 2 (161 cm) no cabe.
+ MARCADOR {x:-250, y:-505, z:720} · DISPENSADOR {x:-1560, z:770, boca:[-1560,104,768]}
+ PUERTA (la de Estoque, pared derecha) {x:1500, z:620, z0:490, z1:750, ancho:260, alto:330, fuera:[1720,620], dentro:[1280,620]}; quien espera fuera queda tapado por la pared.
+ Opciones: turno (de serie 17), turnoT (t0 del cambio, tablilla .42 s), puerta (0…1 o t0: abre en .25 s con rebote, hacia fuera).
+ D: vent, funcionarios, cola, marcador, dispensador, puerta (con abierta), faroles. altoSK = 60 detrás del muro.
+
+4) subastasSK(put, t, o) · tabla NEG_SUB_SK (subasta y duelo) · sala X −1500…1500, Z −900…2300, techo 900
+ PISTA {x0:-560,x1:560,z0:880,z1:1120, z:1000, guardia:[-200,200]}
+ COLUMNA {x:-650, z:1000, ancho:124, alto:330, cima:[-650,330,1000], clava:[-588,112,1000]}
+ ESTRADO {x0:-380,x1:380,z0:1500,z1:1820, alto:90} · MOSTRADOR {x0:-170,x1:170,z0:1500,z1:1560, alto:200} · SUBASTADOR [0,90,1640] · MAZO [84,200,1530] · CABALLETE [-285,90,1600]
+ GRADAS 56 sitios [±(500+i·134+(k&1)·50), 70(k+1), 1590+190k]
+ BUTACAS [x,46,1326] para x −940, −790, −640, −490, −340, 800, 950 · RECOLECTORA [520,1330] (hueco de primera fila para sus 500 cm) · TARRO [800,46,1326]
+ RELOJ {x:0, y:-650, z:2298, r:120} · SIRENA [330,-690,2296]
+ Opciones: hora (horas decimales), sirena (t0; sirenaFin de serie t0+6), clava (t0: la columna cimbrea y sueltan 11 hojas), lote (número del caballete), mazo:false.
+ D: pista, columna (con cimbreo), estrado, mostrador, subastador, mazo, caballete, gradas, butacas, recolectora, tarro, reloj, sirena (0…1), faroles.
+ altoSK resuelve estrado (90) y gradas (70 por escalón).
+
+5) selloSK(put, t, o) · tabla NEG_SELLO_SK (la catedral) · sala X −1100…1100, Z −900…3000, techo 1700 · EJE [0,2250]
+ MESA {x0:-330,x1:330,z0:2070,z1:2430, alto:40} · PAPEL {x0:-230,x1:230,z0:2120,z1:2380, alto:41} · DADO {x0:-280,x1:280,z0:2150,z1:2350, lado:200} · REPOSO 520 · VIGA 1150 · GOLPE .45
+ PISOTON {ski:[-318,2262], pie:[-276,40,2262]} (la máquina se pinta en put 2255: a SKI en z 2262 el dado le tapa el pie)
+ RUEDA {x:430, alto:115, z:2192, r:58, ski:[352,2170]} · PALANCA {x:640, alto:100, z:2080, x0:560,x1:720,z0:2040,z1:2120} (doña Octavia)
+ SOGA [-500,1150,2180] · CABO [-560,90,2120] (Brusca) · FRENTE [0,1960] · NAVE [[-120,1500],[130,1300],[-60,1000],[100,700]]
+ Opciones: cara (0 = DENEGADO abajo … 1 = APROBADO abajo; el dado gira sobre x, cuatro caras), cae (t0: ¡PLOM! en t0+.45, con temblor, aro, nube de tinta 6 s y burbujas;
+ el papel muestra la palabra de la cara que estaba abajo desde .5 s tras el golpe), marca (palabra que ya estaba en el papel), cabo:[x,alto,z] (mueve el cabo), palanca (0…1).
+ Ayuda: negSelloCaeSK(a) (0…1: anticipación .1 s, caída hasta .45, prensa .5, sube 1.6).
+ D: eje, mesa, papel, dado (con bajo, abajo), golpe, pisoton, rueda, palanca (con pomo), cabo, soga, frente, nave, palabra, faroles. altoSK = 40 sobre la mesa.
+
+6) almacenSK (envuelto) · tabla NEG_ALMACEN_SK. Sin pieIzq, dePie, polvo ni hueco devuelve el original tal cual.
+ SKI [-30,760], BRUSCA [80,700], PLIEGO [-110,690], LAMPARA 810 · PIE [180,-200,700], HUELLA [-6,690],
+ RASTRO [[70,600],[104,900],[30,1250],[110,1600],[150,2100],[120,2900]], HUECO [188,-470,1500]
+ Opciones: pieIzq (true | t0 | {x,y,z,t0,sub}): añade el frasco «Pie izq.» a o.frascos (sub de serie 'skuggi · n.º 5') ·
+ dePie: una sola lámpara, sin luz al fondo, niebla negra propia · polvo (0…1) · hueco (true | {x,y,z,k,a,frio}): negHuecoSK(put, t, x, y, z, {k,a,frio,zPut}),
+ figura negra sentada en una balda alta, sin cara, grieta violeta en el pecho, vaho frío detrás.
+ D añade: suelo {ski, brusca, pliego}, lampara, pie, huella, rastro, hueco, opcSK.
+
+ENCUADRES · NEG_ENC_SK (también en DEC_ENC_SK), formato de cEnc
+ aduana: general, plato, aguja, pupitre, cola, galeria, contra, sube · deposito: general, balda, puerta, lotes, vuelta ·
+ ventanillas: general, v3, v9, v14, v8, marcador, puerta, dispensador · subastas: general, pista, columna, estrado, butacas, vacia, mostrador ·
+ sello: catedral, sello, acta, rueda, palanca, contra, vidrieras, pisoton · almacen: pie, dePie, huella, hueco, huecoCerca
+Banco: negPruebaSK(sitio, t, {plano, ski, brusca, pliego, sitios…}).
+
+PEDIDOS de E2 a los directores: SKI con sentadoBalda en D.balda; pisado en D.pisoton; giraRueda en D.rueda.ski. La Recolectora por la puerta del depósito (440×560) y D.ronda;
+recRastroSK(put, t, D.rastro) y huellaSK en D.huella. Pez globo en D.vent[14].dentro. Estoque desde D.puerta.fuera con o.puerta = t de la marca SKVEN.puerta.
+Los t0 de alarma, sirena, clava y cae salen de las marcas de 07_dialogos.js (SKBAS.campana, SKDUE.clava, SKDUE.sirena, SKSEL.plom, SKSEL.plom2).
+
+FLOJO (E2): la bocina de la sirena queda pequeña; la puerta de Estoque se ve muy de canto; la chistera de la sombra del depósito se lee poco; los figurantes de la galería
+de la aduana casi los tapa la barandilla; «Mano dcha.» sale justo detrás de «Pie izq.»; en el almacén sin dePie los cantos lejanos de las baldas se pintan por delante de los personajes.
+Lección: con la cámara dentro de una sala, hplane reparte sus 140 tiras hasta 12 cm delante de la cámara y lo horneado en el suelo sale desplazado; lo resuelve negPlanoSK (tiras de 8 unidades de pantalla).

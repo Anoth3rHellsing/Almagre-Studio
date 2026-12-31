@@ -51,7 +51,7 @@ const MOTIFD = [[0, 74, 1], [1, 78, 1], [2, 81, 1], [3, 83, 1.5], [4.5, 81, .5],
 const FILM = {
   DUR: 20, CHAPTERS: [[0, 'La mañana'], [8.6, 'Hola']],
   fonts: ['20px "Space Mono"'],
-  load: [['Pintando la habitación…', () => demoPaint()], ['Afinando los bleeps…', () => { FILM.bleeps = dlgPrep(DLGD).concat(...LABELSD.map(labelBleeps)); }]],
+  load: [['Pintando la habitación…', () => demoPaint()], ['Afinando los bleeps…', () => { FILM.bleeps = bocPrep(DLGD).concat(...LABELSD.map(labelBleeps)); }]],
   events: () => { const E = [], q = 60 / 84; for (const [b, n, d] of MOTIFD) E.push([1.2 + b * q, at => tone(NT(n), at, d * q, .05, 'triangle', null, AU.bM)]); for (const b of FILM.bleeps) E.push([b.t, at => bleep(at, b)]);
     for (let t = 3; t < 8; t += .28) E.push([t, at => stepTap(at, .6, 1900)]); for (let t = .8; t < 19; t += 1.6 + hsh(t, 3) * 2) E.push([t, at => chirp(at, .7)]); return E; },
   audioInit: () => auBed('room', AU.brown, 'lowpass', 180, .5), beds: (t, n) => bedSet('room', .05, n), fade: t => 1 - sm((t - 18) / 2),
@@ -60,7 +60,7 @@ const FILM = {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#120d10'; ctx.fillRect(0, 0, W, H); ctx.restore(); T0();
     drawRoom(t); postFx(t, { tone: [255, 240, 222], vig: .6 });
     fadeTo('#000', 1 - sm(t / 2)); fadeTo('#000', sm((t - 18.4) / 1.6));
-    dlgDraw(DLGD, t, { anchor: () => H * .7 }); for (const L of LABELSD) labelDraw(L, t);
+    bocDraw(DLGD, t, { anchor: () => H * .7 }); for (const L of LABELSD) labelDraw(L, t);
   },
 };
 bootFilm();

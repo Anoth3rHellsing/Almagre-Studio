@@ -1,0 +1,39 @@
+<title>Música de Almagre</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#17131d;color:#f3ead7;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#roll{display:block;width:100%;height:clamp(230px,42vh,440px)}
+main{max-width:1120px;margin:0 auto;padding:18px max(5vw,16px) 48px;display:grid;gap:26px}
+.pie{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.pie>div:first-child{flex:1 1 260px;min-width:0}
+h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:18px;margin:0 0 10px}
+p{margin:4px 0 0;color:#c3b7cf}
+.fila{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit;background:#2a2234;border:1px solid #453a56;border-radius:9px;padding:9px 14px;cursor:pointer;min-height:44px}
+button:hover{background:#372c45}
+button:focus-visible,input:focus-visible{outline:3px solid #8f7bd6;outline-offset:2px}
+button[aria-pressed=true]{background:#f2a03d;border-color:#f2a03d;color:#1d1509}
+#largas{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+#largas button{text-align:left;display:grid;gap:2px}
+#largas span{font-size:13px;color:#b5a8c4}
+#largas button[aria-pressed=true] span{color:#4a3513}
+#para{background:#f3ead7;color:#1d1509;border-color:#f3ead7;font-weight:600;min-width:104px}
+.capa::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#6d607d;margin-right:8px}
+.capa[aria-pressed=true]::before{background:#1d1509}
+label{display:flex;align-items:center;gap:10px}
+input[type=range]{accent-color:#f2a03d;width:150px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
+</style>
+<!--BODY-->
+<canvas id="roll" role="img" aria-label="La partitura de lo que suena, pasando de derecha a izquierda"></canvas>
+<main>
+<div class="pie"><div><h1 id="ahora"></h1><p id="datos"></p></div><div class="fila" id="capas" aria-label="Capas"></div><button id="para">Tocar</button><label>Volumen <input id="vol" type="range" min="0" max="10" value="8" step="1"></label></div>
+<section><h2>Canciones</h2><div id="largas"></div></section>
+<div class="dos"><section id="juego"><h2>Como en el juego</h2><div class="fila" id="lugares"></div><div class="fila" id="estados" style="margin-top:8px"></div><p>Los cambios de sitio esperan al compás; la pelea entra en el pulso siguiente y tarda cinco segundos en irse.</p></section>
+<section><h2>Remates</h2><div class="fila" id="cortas"></div><p>Suenan encima de la canción y se afinan a su tono.</p></section></div>
+</main>
+<script>
+/*__JS__*/
+Reproductor.monta();
+</script>

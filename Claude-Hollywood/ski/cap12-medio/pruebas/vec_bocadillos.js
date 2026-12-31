@@ -1,0 +1,10 @@
+/* SKI · 12 ½ · los bocadillos: una hoja con el de cada uno, a media frase, entrando y saliendo.   uso: SK_TAG=vec node pruebas/vec_bocadillos.js nombre [quien…]   → pruebas/out/hoja_<nombre>.png
+   MOMENTOS='-.05,.3,fin,sale'  (segundos desde que empieza; fin: ya escrito; sale: yéndose) */
+const lanza = require('./_lanza.js'), path = require('path'), fs = require('fs');
+(async () => {
+  const w = +(process.env.W || 960), h = +(process.env.H || 540), cols = +(process.env.COLS || 2), [nombre, ...Q] = process.argv.slice(2), M = (process.env.MOMENTOS || 'fin').split(','), { b, p, errs } = await lanza({ w, h });
+  const n = await p.evaluate(([w, h, cols, Q, M]) => {
+    const L = (Q.length ? Q : ['doblez', 'factura', 'pergamino', 'avion', 'confeti', 'vecina', 'secante', 'dragon', 'caballero', 'ski', 'grimr', 'pliego']).flatMap(q => { const D = DLG.filter(d => d.who === q && d.rev), d = D.sort((a, b) => b.txt.length - a.txt.length)[0]; return d ? M.map(m => [d, m]) : []; }), hh = Math.round(h * .3), c = document.createElement('canvas'); c.width = w * cols; c.height = hh * Math.ceil(L.length / cols); window.__h = c; const g = c.getContext('2d');
+    L.forEach(([d, m], i) => { const e = d.t + d.rev[d.rev.length - 1], t = m === 'fin' ? Math.min(d.end - .16, e + .5) : m === 'sale' ? d.end + .05 : d.t + +m; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = i % 2 ? '#b9c4bd' : '#d9d2c0'; ctx.fillRect(0, 0, W, H); bocDraw(DLG, t, {}); g.drawImage(cv, 0, cv.height - cv.height * .3, cv.width, cv.height * .3, i % cols * w, (i / cols | 0) * hh, w, hh); }); return L.length; }, [w, h, cols, Q, M]);
+  const url = await p.evaluate(() => window.__h.toDataURL('image/png')), out = path.resolve(__dirname, 'out', `hoja_${nombre}.png`); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); console.log(`${nombre}: ${n} bocadillos · errores: ${errs.length}`); [...new Set(errs)].slice(0, 8).forEach(e => console.log('  ', e)); await b.close();
+})();

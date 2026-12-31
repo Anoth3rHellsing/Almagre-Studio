@@ -69,6 +69,9 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `panorama-para-mordisquear/` | **Panorama para mordisquear** (episodio 37, Ramiro 20, 6:54): entra **Tequila**, un conejo cabeza de león expulsado de Rejilla «por exceso de pelo». Doce horas en el banco de la parada del siete; a cada hora, al esqueje de clavel le falta una hoja, y Ramiro busca al topo por todas partes. A las seis se enciende el neón del Bar Tequila, en cine negro: dentro siempre son las diez de la noche, y en la pared están, recortados del Eco, todos los casos de Ramiro. Guion hablado (`dialogos.py`, 95 líneas), contrato (`PRODUCCION.md`) y ocho agentes en dos tandas. |
 | `panorama-para-mordisquear-short/` | **Hay un topo** (short vertical de *Panorama para mordisquear*, 0:57): el gancho (un conejo se come una planta hoja a hoja: «ALGUIEN SE ESTÁ COMIENDO SU PLANTA… Y ÉL ES DETECTIVE») y cinco tramos de la película en 9:16 con su sonido exacto: las once («Los conejos comemos mucho», «...Faltan dos hojas»), las dos («...Hay un topo.» «Ramiro. Es un palito.»), el bar («Lagos. Ramiro Lagos.» «Ya lo sé. Tequila.»; el vaso deslizado) y «Fui yo». En el banco, la cámara vertical encuadra a los dos y la planta. |
 | `panorama-para-mordisquear-miniaturas/` | Las **miniaturas** del episodio (16:9: «HAY UN TOPO… …Y SE LLAMA TEQUILA», el segundo mordisco con Ramiro dormido) y del short (9:16: «ALGUIEN SE COME SU PLANTA… Y ÉL ES DETECTIVE»), dibujadas con el motor y exportadas desde el lienzo (`node pruebas/exportar.js`). |
+| `dr-no-consta/` | **Dr. No Consta** (episodio 38, Ramiro 21, 8:49): el primer final de la saga de Rejilla; **lo sustituye *Alta voz* como final de la segunda temporada** (su código se queda: *Alta voz* lo usa como biblioteca). Dirección de Reserva firma la orden «Operación Tóner: copiar Almagre»: a las ocho, una luz de fotocopiadora barre el pueblo, los vecinos de verdad van en cajas de ARCHIVO a un camión y en su lugar se levantan copias grises. Ramiro y la Copia (expulsada «por duplicado») pelean juntos: en la plaza, en el camión en marcha para recuperar a Rosa («...Con Rosa, no.») y en el vestíbulo de Rejilla, mientras Almagre se refugia en la bóveda de A.L.M.A. Cuando la Reserva quiere copiar Almagre «para que nada cambie», los becarios se acuerdan de los aviones de papel, rompen las esquinas del plástico, entra la lluvia y pelean con Ramiro. En el tejado, el espejo: «Yo me atasco». Rejilla se queda sin proyectos, sin plantilla y sin presupuesto; los becarios construyen en la calle de la imprenta y la Copia se queda en Almagre. Kit de peleas común (`12_pelea.js`), guion hablado (`dialogos.py`, 114 líneas), contrato (`PRODUCCION.md`) y diecisiete agentes en dos versiones. |
+| `alta-voz/` | **Alta voz** (la película final de la serie, 32:30): **la voz de los altavoces de Rejilla era una máquina**. Un viernes a las ocho, la Copia 3 (la Reserva, de papel) ordena copiar Almagre: los vecinos van en cajas a un camión. La Copia de Ramiro abre la llave del pilón como el León del Caño, el Barón lanza a Ramiro al camión en marcha y el Capitán Niebla da la alarma. En la bóveda de Don Caudal suena «Buenos días, Almagre» por los altavoces: la voz no es la Dirección, es el Sistema de Notificaciones de 1962, escondido detrás del espejo del Club, con una sola orden: «QUE NADA CAMBIE · A.». El espejo ya no sirve (Dúplex hizo tres copias), así que hay que quemar la copiadora: Piloto, la llama que no se apaga. El Conde reparte sifones como pistolas y Ramiro y la Copia entran en Sinergia a lo John Wick hasta quedarse sin agua; los becarios se rebelan con tres mil aviones de papel, Monsieur Botones los baja planta a planta y Ramiro sube solo a la planta 100. La pelea final contra la Copia 3, «Un pato mojado no se quema», la tinta que arde, la cúpula que estalla, la máquina que pregunta por primera vez «¿por qué?» y Rejilla entera que se apaga, manzana a manzana. Epílogo: el abrazo con Rosa, la Copia en A.L.M.A., los becarios abren negocios, las vacaciones de Severino, Artabán en el Bar Tequila («No se controla.» «Se cuida.») y el reloj que por fin da las diez y uno. Canción final, «Lo que no se apaga». Primera película con los bocadillos con carácter (`escenarios/src/17_bocadillos.js`); cuatro bloques con contrato (`PRODUCCION.md`), guion hablado (`dialogos.py`) y veinte agentes. |
+
 | `fuera-de-camara/` | **Fuera de cámara** (especial de Navidad de Ramiro Lagos, 22:48; después de *Alta voz* y del cruce con SKI): Almagre sale del cine de ver una de superhéroes en la que todo pasa fuera de plano, y Pipa Copete decide rodar un especial en el que no se quede nada fuera. En las cinco tomas «no pasa nada»; Tito cuelga una bola de Navidad en cada una «porque queda bonito». En las bolas está el resto: quién sujetó a Fermín, qué quemó el Doctor Beige para que Piloto no se apagara, para quién era la silla LIBRE. En la Noche de las Velas faltan dos, y como cada uno le ha dado su silla al otro, va la mesa. Los interiores (cine, cocina, comedor, casita) están hechos de cero con **luz horneada** y los personajes de siempre iluminados por píxel; música nueva («La primera vela») con el tema de Ramiro y el vals de Rosa y Ramiro. SKI, de secundario. Guion por escenas (`GUION.md`), guion hablado (`dialogos.py`, 351 líneas) y cómo está hecha (`PRODUCCION.md`). |
 | `capitan-niebla/` | **Capitán Niebla** (octava aventura de Ramiro Lagos y la primera de A.L.M.A., 11:12; sin número de episodio todavía: se hizo en paralelo a *Gotea otro día* y *El pato que me amó*, que ya llevan Ramiro 8 y 9): una niebla que no deja ver ni a un metro y una silueta que se lleva todo lo que suena. La sirena del puerto cerrado hace veinte años quiere volver a tener voz. Con su short vertical (`build_short.py`). |
 | `expedientes/` | **Los Expedientes de Ramiro Lagos**: ocho shorts verticales (9:16, 43–46 s) para promocionar la serie, uno por villano, con escenas de las películas reencuadradas, el gancho en los tres primeros segundos y la tarjeta del archivo al final. `GUION.md` (los ocho) y `PRODUCCION.md` (calendario y cómo programarlos). |
@@ -77,7 +80,9 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 | `juramento-roto/BIBLIA.md` | Biblia de la serie: personajes y guiones por tiempos de los tres episodios. |
 | `motor/` | Código fuente de cada película y `build.py` para reconstruirlas. |
 | `herramientas/` | Constructor compartido (`construir.py`), scripts de prueba (capturas, hojas de contacto, rendimiento, audio, duplicados, notas), `video.py` (película → MP4 para YouTube) y su ventana `convertir-a-mp4.pyw`. |
-| `Convertir a MP4` (`.bat`, `.command`, `.sh`) | Doble clic para abrir la ventana que pasa las películas a MP4. |
+| `exportador/` | **El Exportador**: película → MP4 con vista previa, cola, barra de progreso, pausa y reanudación (si se corta, sigue donde iba). `exportador.py` es la ventana; `motor.py`, el trabajo por bloques. |
+| `Exportador` (`.bat`, `.command`, `.sh`) | Doble clic para abrir el Exportador. |
+| `Convertir a MP4` (`.bat`, `.command`, `.sh`) | Doble clic para abrir la ventana sencilla de antes, que pasa las películas a MP4. |
 | `canal/` | **Almagre Studios**: el banner (2560×1440) y la foto de perfil (800×800) del canal de YouTube, dibujados con el motor Escenarios sobre la calle Almagre (`python build.py && python render.py`). |
 | `capturas/` | Hojas de contacto y capturas de revisión: **archivadas en [AlmagreStudios-peliculas](https://github.com/Anoth3rHellsing/AlmagreStudios-peliculas)** (`capturas/`). Las que se hagan aquí no se versionan. |
 | `skill/SKILL.md` | Copia de la skill `sumi-e-canvas-film` (la fuente es `plugins/sumi-e-canvas-film/skills/sumi-e-canvas-film/SKILL.md`; `sync.py` la mantiene igual). |
@@ -149,14 +154,62 @@ Cortometrajes en tinta y acuarela hechos con código: un solo archivo HTML por p
 - `sin-tiempo-para-marchitarse-short.html` — **Una fotocopia no se moja** (1:03, vertical): el short de *Sin tiempo para marchitarse*.
 - `panorama-para-mordisquear.html` — **Panorama para mordisquear** (6:54): Martes, diez de la mañana. Ramiro espera el siete de las diez de la noche en el banco de la parada, con la maceta del esqueje. Del siete de la mañana baja un conejo de melena con una maleta, expulsado de Rejilla «por exceso de pelo». Se sienta en la otra punta. «Tierna.» A cada hora, una hoja menos. «...Hay un topo.» «Ramiro. Es un palito.» A las seis se enciende el neón: BAR TEQUILA. «Lagos. Ramiro Lagos.» «Ya lo sé. Tequila.» En la pared, todos sus casos. «En mi bar siempre son las diez de la noche. Para los que esperan el siete.» «Fui yo.» Y un agave para Rejilla: «Se riega cuando llueve.»
 - `panorama-para-mordisquear-short.html` — **Hay un topo** (0:57, vertical): el short de *Panorama para mordisquear*.
+- `dr-no-consta.html` — **Dr. No Consta** (8:49, el primer final de la segunda temporada; lo sustituye *Alta voz*): Jueves, seis de la mañana. Del ascensor de la planta 100 sale Dirección de Reserva, impresa «por si acaso», y firma la orden: «Operación Tóner: copiar Almagre». A la Copia, «Duplicado. Expulsada.» A las ocho, en Almagre, los vecinos van en cajas a un camión y en su lugar se levantan copias grises. Ramiro y la Copia se abren paso a patadas dobles y a regadera («...Esta sí.»), saltan al camión en marcha («...Con Rosa, no.» «¡Deja de copiarme!»), y Don Próspero declara el toque de queda: todo el pueblo a la bóveda de A.L.M.A. En Rejilla, el arco imprime Ramiros grises de ataque; espalda con espalda, son demasiados. Entonces los becarios se acuerdan de los aviones de papel: tres mil aviones, las esquinas del plástico, la lluvia, y bajan a pelear. En el tejado, el espejo: «Yo me atasco». «...Cuac.» «Casi.» Rejilla: «Proyectos: ninguno. Plantilla: ninguna. Presupuesto: ninguno. ...Dirección: ninguna.» En Almagre: «Bienvenida a Almagre.»
+- `alta-voz.html` — **Alta voz** (32:30, la película final de la serie): Viernes, ocho de la mañana. La Copia 3, la Reserva, ordena copiar Almagre. Los vecinos van en cajas a un camión; la Copia abre la llave del pilón («como el León»), el Barón lanza a Ramiro al camión en marcha y el sensor funciona por primera vez. En la bóveda: «Buenos días, Almagre». La voz no consta en ningún organigrama: es una máquina de 1962 detrás del espejo del Club. «Para que nada cambie.» «Todo cambia.» Piloto quema la tinta, los becarios dejan de ser plantilla, la cúpula estalla y Rejilla se apaga entera. Por la mañana, Ramiro va directo a Rosa. «Copia. Con ce.» «...Cuac.» «Casi.» Y en el Bar Tequila, por primera vez, las once. FIN.
+
 - `fuera-de-camara.html` — **Fuera de cámara** (22:48, especial de Navidad de Ramiro Lagos): «Cuatro horas y doce minutos. No ha pasado nada.» Pipa rueda un especial en el que no se quede nada fuera de cámara, y en las cinco tomas no pasa nada: un «¡CATACRAC!», un «¡FUUUM!», tres «¡PLOF!» y una cabra que no estaba en el guion. «Pues sin nada.» Pero Tito ha colgado una bola en cada decorado, y en las bolas sale todo. A las diez, en la Noche de las Velas, faltan dos: Ramiro está haciendo la cena de Rosa, para que se siente, y Rosa la ronda de Ramiro, para que se siente. «Pues si ellos no vienen a la mesa… ¡que vaya la MESA!» «Una llama no se gasta por encender otra.» Y una foto en la que salen todos.
 - `juramento-roto-trailer-v2.html` — **Tráiler v2** (1:49): escenas de las tres películas con personajes nuevos + primeros planos de manos (juramento de los niños, el hilo rojo, el perdón).
 
 Controles: espacio pausa, ← → salta 10 s, M silencia, F pantalla completa. Las fuentes se cargan de Google Fonts: sin internet se ve con las de reserva.
 
-## Pasar una película a vídeo (para YouTube)
+## Exportar a vídeo: el Exportador
 
-Sin consola y sin saber programar:
+La forma recomendada de pasar las películas a MP4, con vista previa, cola de trabajos y barra de progreso.
+
+**Sin clonar el repositorio:** descarga la app desde [Releases](https://github.com/Anoth3rHellsing/Claude-Hollywood/releases/latest): el `.dmg` para Mac o el instalador `-setup.exe` para Windows (y un `.zip` de cada uno, por si acaso). Se rehacen con `python exportador/empaquetar_mac.py` (necesita `xorriso`) y `python exportador/empaquetar_windows.py` (necesita NSIS). No van firmados: la primera vez, macOS pide «Abrir igualmente» en Privacidad y seguridad, y Windows SmartScreen, «Más información» → «Ejecutar de todas formas».
+
+1. Haz doble clic en **«Exportador»**, en esta misma carpeta:
+   - Windows: `Exportador.bat`;
+   - Mac: `Exportador.command` (la primera vez, clic derecho → *Abrir*);
+   - Linux: `exportador.sh`.
+
+   Se abre una ventana propia (Edge o Chrome en modo aplicación; si no hay ninguno, el Chromium de Playwright). Si arrastras películas `.html` sobre el lanzador, aparecen en la lista.
+2. Si arriba pone **«Falta: …»**, pulsa **«Instalar lo necesario»**. Se hace una sola vez.
+3. **Elige la película** a la izquierda: salen las del archivo (`AlmagreStudios-peliculas/peliculas/`, si está al lado de este repositorio), las de `peliculas/` y las construidas en cada `dist/`. «Añadir» busca en cualquier carpeta.
+   Verás su duración, sus capítulos y una vista previa; arrastra la barra de tiempo para ver cualquier momento.
+4. **Elige el formato** a la derecha:
+   - **YouTube 1080p · 60 fps**, el de la casa;
+   - 1080p a 30 fps;
+   - 1440p;
+   - 4K;
+   - **vertical 9:16** (Shorts, Reels, TikTok);
+   - un borrador a 720p.
+
+   Las películas hechas en vertical salen en vertical solas.
+   En *Ajustes avanzados* se cambian la resolución, los fotogramas por segundo, la calidad, la compresión, el sonido, los intermedios en PNG sin pérdida y cuántos navegadores dibujan a la vez.
+
+   **La gráfica.** Si el ordenador tiene una gráfica que codifica vídeo (NVIDIA con NVENC, AMD, Intel Quick Sync o Apple), el Exportador la usa sola para comprimir el MP4. *Codificar con* → «Automático». Así la CPU queda libre para los navegadores que dibujan. Si la gráfica falla con esos ajustes, vuelve a x264 sin hacer nada.
+   - *Dibujar con* → «Gráfica» hace que también Chromium dibuje con ella. Es experimental: en unas películas gana y en otras no.
+   - **«Probar la gráfica»** mide en unos 2 minutos, con la película elegida, el procesador, la gráfica y la gráfica dibujando. Con «Usar lo más rápido» se queda con lo que gane de verdad (más de un 5 %).
+   - Desde la consola: `python exportador/motor.py película.html /dev/null --probar`, y `--codificador cpu|h264_nvenc|…` y `--dibujo grafica` al exportar.
+5. **Qué exportar**: toda la película, un capítulo o un tramo. Las teclas **I** y **O** marcan el inicio y el final en la posición de la vista previa.
+6. Pulsa **«Exportar ahora»**, o **«+ Cola»** para encadenar varias y dejarlas trabajando.
+   Abajo se ven el porcentaje, los fotogramas, la velocidad, cuánto queda, a qué hora termina y, en directo, lo que se está dibujando. Se puede pausar, detener y reanudar.
+
+**Al terminar**, el Exportador comprueba que están todos los fotogramas y mide el volumen (LUFS, como YouTube) y el pico real. Lo enseña en verde si está bien; el botón ⓘ abre el informe completo.
+
+**Si se corta** (cierras la ventana, se va la luz o falta memoria), no se pierde lo hecho:
+- la imagen se hace en bloques de 10 a 30 segundos y el sonido en tramos de 30, guardados en la carpeta `<vídeo>.partes`, junto al vídeo;
+- al volver a abrir el Exportador, el trabajo sale como «Interrumpido», y «Reanudar» sigue donde iba;
+- al terminar, esa carpeta se borra sola.
+
+Los ajustes y la cola se guardan en `~/.claude-hollywood/exportador/`. Desde la consola:
+- `python exportador/exportador.py` abre la ventana;
+- `python exportador/motor.py película.html salida.mp4 --fps 60` exporta sin ventana.
+
+## Pasar una película a vídeo con la ventana sencilla
+
+La ventana de antes sigue funcionando. Sin consola y sin saber programar:
 
 1. Haz doble clic en **«Convertir a MP4»**, en esta misma carpeta:
    - Windows: `Convertir a MP4.bat`;

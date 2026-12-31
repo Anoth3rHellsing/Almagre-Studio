@@ -2,6 +2,37 @@
 
 Registro de versiones del skill `sumi-e-canvas-film` y mejoras del estudio. La versión vigente vive en [`plugins/sumi-e-canvas-film/.claude-plugin/plugin.json`](plugins/sumi-e-canvas-film/.claude-plugin/plugin.json) y `plugins/sumi-e-canvas-film/sync.py` la propaga automáticamente a `SKILL.md`, `README.md` y `README.en.md`.
 
+## [1.37.10] — Lecciones de «Papel mojado»
+- `LECCIONES.md`: un motor dentro de otro, recortar todo al cargar, el mismo papel en el primer plano y en el general, esfuerzos que fallan antes de salir, vacíos con algo pequeño dentro y exportar con la gráfica las películas con WebGL.
+
+## [1.37.9] — Lecciones de «El anterior»
+- `LECCIONES.md`: decorados prestados con su luz, bocadillos que se apartan de la boca y de lo que nombran, huecos que se deshacen en rachas y cómo mirar una carga larga antes de recortarla.
+
+## [1.37.8] — Lecciones de «Etiqueta»
+- `LECCIONES.md`: insertos en vez de ampliar ropa negra, un plano para quien escucha, luz para quien actúa en penumbra, bocadillos que no saltan en un corte y ensayar en la carga los cuadros lentos.
+
+## [1.37.7] — Primeros planos de SKI
+- `LECCIONES.md`: posturas en vez de caras repetidas, girar la cabeza en el parpadeo y volúmenes calculados en hilos aparte durante la carga.
+
+## [1.37.6] — Lecciones de «Hace frío»
+- `LECCIONES.md`: decorados de noche pintados de día, una sola fuente por luz, multitudes que crecen con el coro, paredes en corte y cómo bajar la carga y los tirones de una película larga.
+
+## [1.37.5] — Lecciones de «Papel mojado»
+- `LECCIONES.md`: cómo contar una historia que aproveche el cartón de Almagre 2.5D (piezas desplegables, planos de lado, manchas en el suelo, colores claros).
+
+## [1.37.4] — Los signos que faltaban
+- La letra de píxel de los diálogos tiene «º», «ª», «°», «&», «=», «€», «$», «#», «@», corchetes, «<», «>» y comillas inglesas: antes salían como «?».
+
+## [1.37.3] — Los puntos suspensivos
+- La letra de píxel de los diálogos tiene «…»: antes salía «?». Las películas hechas no lo usaban y no cambian.
+- Almagre 2D 1.0.1, 2.5D 1.0.1 y 3D 1.0.3: arreglados los fallos encontrados al rodar «Peaje» (cada uno en su changelog).
+
+## [1.37.2] — «Peaje», el mismo corto en 2D y en 2.5D
+- Lecciones de rodar una historia de SKI con Almagre 2D y con Almagre 2.5D, y medidas de los tres motores con el mismo método. El motor no cambia.
+
+## [1.37.1] — *Las desventuras de SKI*, hasta el capítulo 9
+- Lecciones de las temporadas 1 y 2 de SKI, de *Alta voz* y del Exportador (los números 1.35.17–1.35.23 de su rama). El motor no cambia.
+
 ## [1.37.0] — El mar y el bosque con GPU
 - Nuevo módulo de Escenarios, `28_gl.js` (WebGL2 del navegador, sin librerías): **`glMar`** (mar abierto con oleaje, espuma, islas y presets de tarde, atardecer, tormenta y noche; con `playa`, también la orilla) y **`glBosque`** (unos 1700 pinos, rocas, hierba al viento, niebla, rayos de luz y luciérnagas). Se pegan en el lienzo 2D y todo lo demás del motor va encima.
 - Banco de pruebas en `Claude-Hollywood/escenarios/banco-gl/`: mar, bosque y playa, cinco segundos de cada uno.

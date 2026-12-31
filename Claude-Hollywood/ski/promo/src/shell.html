@@ -1,0 +1,21 @@
+<title>Las desventuras de SKI · cartel</title>
+<meta name="description" content="La imagen promocional de Las desventuras de SKI, la serie de Almagre Studios: el peor mercenario de todos los mundos, su máscara, su cabra y su cofre escribano. Dibujada solo con código.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root { color-scheme: dark; --bg: #07080d; --fg: #f3ead6; }
+html, body { height: 100%; background: var(--bg); color: var(--fg); margin: 0; overflow: hidden; }
+body { display: grid; place-items: center; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box; font-family: "Space Mono", ui-monospace, monospace; background: var(--bg); }
+.stage { position: relative; width: min(100%, calc(100vh * var(--ar, 1.7778))); aspect-ratio: var(--ar, 1.7778); max-width: 100%; }
+canvas { display: block; width: 100%; height: 100%; background: #000; }
+#play { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); font: 700 13px "Space Mono", ui-monospace, monospace; color: #fff; background: rgba(0,0,0,.6); border: 2px solid rgba(255,255,255,.6); padding: 6px 14px; }
+#play:not(:disabled) { display: none; }
+.prog { display: none; }
+</style>
+<!--BODY-->
+<div class="stage" id="stage"><canvas id="cv" aria-label="Las desventuras de SKI: el cartel de la serie"></canvas><button id="play" type="button">Preparando…</button><div class="prog"><div id="bar"></div><div id="chap"></div></div></div>
+<script>
+{ const f = new URLSearchParams(location.search).get('f') || '16x9', ar = { '16x9': 16 / 9, '4x5': 4 / 5, '9x16': 9 / 16, banner: 16 / 9 }[f] || 16 / 9; document.getElementById('stage').style.setProperty('--ar', ar); }
+/*__JS__*/
+</script>

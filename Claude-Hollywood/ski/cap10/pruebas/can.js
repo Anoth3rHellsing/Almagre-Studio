@@ -1,0 +1,24 @@
+/* SKI · capítulo 10 · D25 · las dos escenas de 52_candil.js: hojas de contacto, tiras de los momentos clave, coste y errores.
+   uso: SK_TAG=d25 node pruebas/can.js [faro1 faro2 faro3 hielo1 hielo2 hielo3 claves coste coste=desde-hasta sueltos=t,t,t]   (sin nada: todo menos los sueltos; tarda varios minutos: mejor por partes)
+   → pruebas/out/hoja_can-<grupo>.png. Las viñetas van a 320 px: es también la prueba de «se lee pequeño». */
+const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
+(async () => {
+  const tag = process.env.SK_TAG ? '-' + process.env.SK_TAG : '', todo = ['faro1', 'faro2', 'faro3', 'hielo1', 'hielo2', 'hielo3', 'claves', 'coste'], pide = process.argv.slice(2).length ? process.argv.slice(2) : todo;
+  let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome' }); }
+  try { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }), errs = [];
+    p.on('pageerror', e => errs.push(e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).join(' '))); p.on('console', m => { if (/readback/.test(m.text())) return; if (m.type() === 'warning' || m.type() === 'error') errs.push('consola: ' + m.text().slice(0, 200)); });
+    await p.goto('file://' + path.resolve(__dirname, `../dist/ski-cap10${tag}.html`) + '?t=1'); await p.waitForFunction(() => window.__ready, null, { timeout: 112000 }); await p.addStyleTag({ content: '#play,.prog,.hint{display:none!important}' });
+    const M = await p.evaluate(() => ({ C: SKCAN, H: SKHIE })), C = M.C, H = M.H, tira = (a, n = 6, paso = .167) => Array.from({ length: n }, (_, i) => a + i * paso), ra = (a, z, s) => { const r = []; for (let t = a; t < z; t += s) r.push(t); return r; };
+    const G = { faro1: ra(C.A + .1, C.duerme2, 1.2), faro2: ra(C.duerme2, C.yosigo, 1), faro3: ra(C.yosigo, C.END, 1.3), hielo1: ra(H.A + .1, H.apaga, 1.1), hielo2: ra(H.apaga, H.nudillos, 1), hielo3: ra(H.nudillos, H.END, 1),
+      claves: [...tira(C.duerme1 - .9, 6, .5), ...tira(C.sube - .15), ...tira(C.empieza - .1), ...tira(C.cambia + .1, 6, .45), ...tira(H.frio3 + .3), ...tira(H.salta, 6, .3), ...tira(H.carambano + .1), ...tira(H.frio4 + .3), ...tira(H.arrima + .3, 12, .42)] };
+    const out = path.resolve(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
+    const hoja = async (nombre, ts, cols, tw) => { const url = await p.evaluate(({ ts, cols, tw }) => { const th = Math.round(tw * 9 / 16), S = document.createElement('canvas'); S.width = cols * tw; S.height = Math.ceil(ts.length / cols) * (th + 14); const g = S.getContext('2d'); g.fillStyle = '#222'; g.fillRect(0, 0, S.width, S.height); g.font = '11px monospace';
+        ts.forEach((t, i) => { window.__seek(t, 2); const x = (i % cols) * tw, y = Math.floor(i / cols) * (th + 14); g.drawImage(document.getElementById('cv'), x, y + 14, tw, th); g.fillStyle = '#ddd'; g.fillText(t.toFixed(2), x + 4, y + 11); }); return S.toDataURL('image/png'); }, { ts, cols, tw });
+      fs.writeFileSync(path.join(out, `hoja_can-${nombre}.png`), Buffer.from(url.split(',')[1], 'base64')); console.log('hoja', nombre, ts.length); };
+    for (const q of pide) { if (G[q]) await hoja(q, G[q], q === 'claves' ? 6 : 5, 320); else if (q.startsWith('sueltos=')) { const ts = q.slice(8).split(',').map(Number); await hoja('sueltos', ts, Math.min(2, ts.length), 800); }
+      else if (q.startsWith('coste')) { /* cada 1/6 s, obligando a pintar: la primera vez (con lo que haya que hornear) y el mejor de otras cuatro (lo que cuesta de verdad, aunque la máquina esté ocupada) */
+        const r = await p.evaluate(([a, z]) => { const cx = document.getElementById('cv').getContext('2d', { willReadFrequently: false }), v = [], m = t => { const h = performance.now(); window.__seek(t, 0); cx.getImageData(0, 0, 1, 1); return performance.now() - h; }; for (let t = a; t < z; t += 1 / 6) { const f = m(t); v.push([t, f, Math.min(m(t + .001), m(t + .002), m(t + .003), m(t + .004))]); } return v; }, q.includes('=') ? q.slice(6).split('-').map(Number) : [C.A, H.END]);
+        const e = k => { const s = r.map(x => x[k]).sort((x, y) => x - y); return `mediana ${s[s.length >> 1].toFixed(1)} · p95 ${s[Math.floor(s.length * .95)].toFixed(1)} · peor ${s[s.length - 1].toFixed(1)}`; }; console.log('coste', q, r.length, 'cuadros\n  en régimen:', e(2), '\n  la primera vez:', e(1)); console.log('  en régimen > 30:', r.filter(x => x[2] > 30).map(x => x[0].toFixed(1) + '=' + x[2].toFixed(0)).join(' ') || 'ninguno', '\n  de más la primera vez (> 40):', r.filter(x => x[1] - x[2] > 40).map(x => x[0].toFixed(1) + '=+' + (x[1] - x[2]).toFixed(0)).join(' ') || 'ninguno'); } }
+    console.log('errores:', errs.length); [...new Set(errs)].slice(0, 8).forEach(e => console.log('  ', e));
+  } finally { await b.close(); }
+})();

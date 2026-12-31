@@ -1,0 +1,129 @@
+/* =====================================================================
+   SKI · CAPÍTULO 3 · EL SHORT VERTICAL (9:16) · «Nunca compres la más barata»
+   Tres tramos de la película, uno detrás de otro, cortados en sus cortes de plano y con sus diálogos y su sonido exactos:
+     1. Tres gotas (el puesto de Tenazas): «Partecielos. Mil gotas.» · «Lamento de las Viudas. Ochocientas.» · «Esta no tiene nombre, pero ha
+        matado a tres reyes. Seiscientas.» · «¿Y la más barata?», la rebusca (vuelan los trastos) y sale Ganga: «Tres gotas.» · «¿Por qué tan
+        barata?» · «Porque es esta.» (el gancho, con su rótulo desde el cuadro 0);
+     2. La garantía: SKI alza a Ganga al sol y la hoja se dobla sola (boing). «...¿Tiene garantía?» · «Tiene un papelito.», Brusca se lo
+        come (¡ÑAM!) · «Tenía.»;
+     3. La grande: «¡Eh! ¡Tú! ¡La grande!», el ojo de la Vieja, «...Hola.», el tajo contra la aleta (CLONK: Ganga rebota y se dobla) y SKI
+        la endereza contra la rodilla.
+   Y el cartel (la máscara, el logo de la serie, el título y «episodio completo en el canal»). Nada de la tragada ni de después: ni la boca,
+   ni la barriga, ni el estornudo, ni las cuentas.
+   El motor reencuadra cada plano en vertical por su cuenta (25_vertical.js); donde no acierta, ENCUADRE_SKS lo pone a mano.
+   Sufijo de todo lo de aquí: SKS.
+   ===================================================================== */
+/* el montaje de la película, igual que en ../src/99_pelicula.js (lo lee sonEscenaSK, para saber qué escena suena) */
+const ESCENAS_SK = [
+  ['SKINT', 'sceneIntroSK', 'Intro'], ['SKDUN', 'sceneDunasSK', 'Aterrizaje'], ['SKVAR', 'sceneVaraderoSK', 'Varadero'], ['SKPAT', 'scenePatronaSK', 'La Patrona'],
+  ['SKGAN', 'sceneGangaSK', 'La espada barata'], ['SKENT', 'sceneEntrenaSK', 'Entrenar a golpes'], ['SKVIE', 'sceneViejaSK', 'La Vieja'],
+  ['SKDEN', 'sceneDentroSK', 'Dentro de la ballena'], ['SKMED', 'sceneMediasSK', 'A medias'], ['SKQUE', 'sceneQuedaSK', 'Lo que queda'],
+  ['SKSAL', 'sceneSaltoSK', 'El siguiente salto'], ['SKFIN', 'sceneFinSK', 'Se anota']];
+const Q_SK = { SKINT, SKDUN, SKVAR, SKPAT, SKGAN, SKENT, SKVIE, SKDEN, SKMED, SKQUE, SKSAL, SKFIN };
+const SEQ_SK = ESCENAS_SK.map(([q, fn]) => [Q_SK[q].A, globalThis[fn]]);
+function drawSeqSK(t) { let i = 0; while (i < SEQ_SK.length - 1 && t >= SEQ_SK[i + 1][0]) i++; SEQ_SK[i][1](t); }
+DLG.sort((a, b) => a.t - b.t);
+const kSKS = () => W / 1080;
+const CARTEL_SKS = 5.2;
+/* los tramos: [desde, hasta] en la hora de la película, cortados en cortes de plano (ver las listas de merPlanoSK / balPlanoSK de cada escena) */
+const TRAMOS_SKS = (() => { const V = SKVAR, G = SKGAN, B = SKVIE;
+  const L = [[V.saca1 - .15, V.bolsillos - .04, sceneVaraderoSK, 'Tres gotas'],        // plano «ancho» (saca la Partecielos) → hasta el plano de los bolsillos
+    [G.alza - .1, G.END - .55, sceneGangaSK, 'La garantía'],                             // plano «alza» → «Tenía.» (antes del fundido de la escena)
+    [B.eh - .15, B.cola - .02, sceneViejaSK, 'La grande']];                              // «¡Eh! ¡Tú! ¡La grande!» → hasta el plano de la cola
+  let s = 0; return L.map(([a, b, fn, nombre]) => { const T_ = { a, b, fn, nombre, s0: s, s1: s + (b - a) }; s = T_.s1; return T_; }); })();
+const DUR_SKS = TRAMOS_SKS[TRAMOS_SKS.length - 1].s1 + CARTEL_SKS;
+const tramoSKS = t => t < 0 ? TRAMOS_SKS[0] : TRAMOS_SKS.find(T => t >= T.s0 && t < T.s1) || null;
+const segSKS = (t, a, b) => clamp((t - a) / (b - a));
+/* la hora de la película que corresponde a la del short (en el cartel, la de los créditos: su sala y su mezcla) */
+const horaSKS = t => { const T = tramoSKS(t); return T ? t - T.s0 + T.a : SKFIN.creditos + 1 + (t - (DUR_SKS - CARTEL_SKS)); };
+/* el guion del short: las líneas de la película que empiezan dentro de cada tramo, movidas a la hora del short (tr: su tramo, para que
+   ningún bocadillo se quede puesto al otro lado de un corte: 99_film.js les recorta el final) */
+const DLG_SKS = [].concat(...TRAMOS_SKS.map((T, tr) => DLG.filter(d => d.t >= T.a && d.t < T.b - .3).map(d => ({ ...d, face: { ...d.face }, t: Math.round((d.t - T.a + T.s0) * 100) / 100, tr }))));
+DLG_SKS.sort((a, b) => a.t - b.t);
+
+/* EL ENCUADRE A MANO: [desde, hasta, c, k, ym] en la hora de la película. c = centro de la ventana vertical dentro del plano 16:9 (unidades de
+   pantalla, + a la derecha); k = acercarse (> 1) o alejarse (< 1); ym = la altura que se queda quieta al cambiar k (500 = el borde de abajo:
+   lo que se gana al alejarse sale por arriba, donde hay cielo, y no por debajo del suelo). */
+const ENCUADRE_SKS = (() => { const V = SKVAR, G = SKGAN, B = SKVIE;
+  return [/* el puesto de Tenazas: el plano «ancho» (SKI a la izquierda, el puesto a la derecha) se queda con Tenazas y su olla; el de la espada, con la hoja entera y los ojos de Tenazas */
+    [V.saca1 - .2, V.partecielos - .1, 420, .8, 200], [V.partecielos - .1, V.saca2 - .05, -140, .55, 0], [V.saca2 - .05, V.lamento - .1, 420, .8, 200], [V.lamento - .1, V.saca3 - .05, -140, .55, 0],
+    [V.saca3 - .05, V.reyes - .1, 420, .8, 200], [V.reyes - .1, V.barata - .1, -140, .55, 0],
+    /* «¿Y la más barata?»: Tenazas se lo piensa, rebusca (vuelan los trastos) y saca a Ganga; «Tres gotas.»; «Porque es esta.» */
+    [V.barataE - .1, V.rebusca, 190, .8, 200], [V.rebusca, V.saca - .2, 250, .8, 200], [V.saca - .2, V.tres - .05, -20, .75, 0], [V.tres - .05, V.porque - .1, 190, .8, 200], [V.esesta - .1, V.bolsillos, -120, .85, 100],
+    /* la garantía: Tenazas («Tiene un papelito.»), los tres con Brusca comiéndoselo (el automático dejaba fuera a Brusca) y Tenazas («Tenía.») */
+    [G.papelito - .1, G.recibo - .05, 0, .8, 200], [G.recibo - .05, G.tenia - .1, -50, .7, -100], [G.tenia - .1, G.END, -130, .85, 100],
+    /* el tajo contra la aleta: la aleta (que entra por la izquierda) y SKI en el mismo encuadre, sin que la ventana salte */
+    [B.hola - .2, B.clonk, -40, .58, 0], [B.clonk, B.endereza, -235, .7, 200]]; })();
+{ const camSetV = camSet; camSet = function (o) { const ft = T_TP, F = ENCUADRE_SKS.find(([a, b]) => ft >= a && ft < b);
+    if (!F || !vertOn() || MINI_MSK) return camSetV(o);
+    camSetH(o); if (!VERT.cam0) VERT.cam0 = [CAM.x, CAM.z, CAM.zoom]; VERT.ci++;
+    const [, , c0, k = 1, ym = 0] = F, hw = SW / 2, HW = 1000 * 16 / 9 / 2, L = Math.max(0, HW - hw / k), c = clamp(c0, -L, L);
+    VERT.tx0 = CAM.tx; VERT.ty0 = CAM.ty; VERT.k = k;
+    if (k !== 1) { CAM.zoom *= k; CAM.ty = VERT.ty0 * k + ym * (1 - k); }
+    VERT.TY = CAM.ty; CAM.tx = -(c - VERT.tx0) * k; VERT.T = CAM.tx; }; }
+
+/* LA LETRA DE LA SERIE (la de la cabecera, ../../src/40_cabecera.js): una línea en pixel, centrada (o.izq / o.der: x es el borde), con resplandor */
+function letraSKS(txt, x, cy, cell, estilo = 'ambar', o = {}) { const w = cabAnchoSK(txt, estilo) * cell, cx = o.izq ? x + w / 2 : o.der ? x - w / 2 : x;
+  cabTextoSK(txt, cx, cy, cell, estilo, { a: o.a ?? 1, brillo: o.brillo ? [o.brillo, cell * 2.2] : null }); return w; }
+/* la celda más grande (entera) para que la línea más ancha quepa en ancho px */
+const celdaSKS = (lineas, ancho, max = 99, estilo = 'ambar') => Math.max(2, Math.min(max, Math.floor(ancho / Math.max(...lineas.map(s => cabAnchoSK(s, estilo))))));
+/* EL LOGO DE LA SERIE, como queda al final de la cabecera: «LAS DESVENTURAS DE» en ámbar y «SKI» en pixel (la I es una espada, mordida
+   por Brusca), con el tajo en diagonal que deja la mitad de arriba un pelo corrida y el filo violeta. cell = la celda del logo; (x, cy) es el
+   centro del SKI (o.izq / o.der: x es su borde). Devuelve { w, h, arriba } (ancho y alto del SKI en px y la y de lo más alto del rótulo). */
+function logoSKS(x, cy, cell, o = {}) { const Lg = cabLogoPintaSK(), img = o.entero ? Lg.ent : Lg.entM, lw = img.width * cell, lh = img.height * cell, m = Lg.ent.m;
+  const x0 = Math.round(o.izq ? x : o.der ? x - lw : x - lw / 2), y0 = Math.round(cy - lh / 2), [c0, p] = CAB_LOGO_SK.corte, dl = Math.hypot(1, p), d = .6;
+  const dx = Math.round(d / dl * cell), dy = Math.round(d * p / dl * cell), YL = X => y0 + (c0 + p * ((X - x0) / cell - m) + m) * cell, a = o.a ?? 1;
+  cabPxSK(() => { ctx.globalAlpha = a; if (o.brillo !== false) cabBrilloSK(x0 + lw / 2, cy, lw * .75, '255,150,60', .35);
+    const X0 = x0 - W, X1 = x0 + lw + W, media = (abajo, ox, oy) => { ctx.save(); ctx.beginPath(); ctx.moveTo(X0, YL(X0)); ctx.lineTo(X1, YL(X1)); ctx.lineTo(X1, abajo ? H * 3 : -H * 3); ctx.lineTo(X0, abajo ? H * 3 : -H * 3); ctx.closePath(); ctx.clip(); ctx.drawImage(img, x0 + ox, y0 + oy, lw, lh); ctx.restore(); };
+    media(true, 0, 0); media(false, dx, dy);
+    const X = i => x0 + (i + m) * cell, Y = i => y0 + (c0 + p * i + m) * cell; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(190,130,255,.3)'; ctx.lineWidth = Math.max(2, cell * .35);
+    ctx.beginPath(); ctx.moveTo(X(-1), Y(-1)); ctx.lineTo(X(Lg.w + 1), Y(Lg.w + 1)); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; });
+  const sc = Math.max(2, Math.round(cell * .3)), ty = y0 - sc * 4; cabTextoSK('LAS DESVENTURAS DE', x0 + lw / 2, ty, sc, 'ambar', { a, brillo: ['rgba(255,140,40,.6)', sc * 2] });
+  return { w: lw, h: lh, arriba: ty - sc * 7, x0 }; }
+
+/* EL GANCHO: el rótulo sobre el plano, puesto desde el cuadro 0 (es lo que se ve al pasar el dedo), y se va cuando Tenazas canta el primer precio */
+const GANCHO_SKS = 3.2;
+function ganchoSKS(t) { const a = 1 - sm(clamp((t - GANCHO_SKS) / .35)); if (a <= 0) return;
+  const c1 = celdaSKS(['NUNCA COMPRES'], W * .88, 16, 'hueso'), c2 = Math.min(Math.round(c1 * 1.3), celdaSKS(['LA MÁS BARATA'], W * .9)), y0 = H * .78, h1 = 10 * c1, h2 = 10 * c2;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const top = y0 - h1 * 1.4, bot = y0 + h1 * .6 + h2 * 1.6, g = ctx.createLinearGradient(0, top - h1, 0, bot + h1 * .5);
+  g.addColorStop(0, 'rgba(6,6,12,0)'); g.addColorStop(.25, `rgba(6,6,12,${.66 * a})`); g.addColorStop(.85, `rgba(6,6,12,${.66 * a})`); g.addColorStop(1, 'rgba(6,6,12,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, top - h1, W, bot - top + h1 * 1.5); ctx.restore(); T0();
+  letraSKS('NUNCA COMPRES', W / 2, y0 - h1 * .55, c1, 'hueso', { a }); letraSKS('LA MÁS BARATA', W / 2, y0 + h1 * .55 + h2 * .5, c2, 'ambar', { a, brillo: 'rgba(255,140,40,.75)' }); }
+
+/* EL CARTEL: la losa de fondo, arena dorada que cruza con el viento, la máscara que se enciende, el logo de la serie, el capítulo y la llamada al episodio */
+function cartelSKS(t) { const a = t - (DUR_SKS - CARTEL_SKS), k = kSKS(); fill('#05060a');
+  const L = balLosaPintaSK(), s = Math.max(W / L.width, H / L.height); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.globalAlpha = .55; ctx.drawImage(L, (W - L.width * s) / 2, (H - L.height * s) / 2, L.width * s, L.height * s); ctx.globalAlpha = 1;
+  const v = ctx.createRadialGradient(W / 2, H * .42, H * .1, W / 2, H * .45, H * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.8)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  /* la arena del Mar de Dunas: granos dorados que cruzan con el viento, en rachas */ for (let i = 0; i < 90; i++) { const P = 3.5 + hsh(i, 1) * 4, ph = (t / P + hsh(i, 2)) % 1, x = -W * .05 + ph * W * 1.1, y = (hsh(i, 3) * H + ph * H * .12 + Math.sin(t * 1.3 + i) * 14 * k) % H, r = Math.round((2 + hsh(i, 4) * 4) * k);
+    ctx.fillStyle = `rgba(255,${190 + 50 * hsh(i, 6) | 0},110,${(.2 + .5 * hsh(i, 5)) * Math.sin(ph * PI)})`; ctx.fillRect(Math.round(x), Math.round(y), r * 2, r); } ctx.restore(); T0();
+  const u1 = sm(clamp(a / .5)), u2 = sm(clamp((a - .4) / .6)), u3 = sm(clamp((a - 1.2) / .5)), u4 = sm(clamp((a - 1.9) / .5));
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = u1; ctx.font = `${30 * k}px "Space Mono", monospace`; ctx.fillStyle = 'rgb(170,166,176)'; ctx.fillText('ALMAGRE STUDIOS', W / 2, H * .07); ctx.restore(); T0();
+  /* la máscara, que se enciende */
+  if (u1 > 0) { cabMascaraSK(W / 2, H * .19, Math.max(4, Math.round(15 * k)), .7 + .3 * u2, (.55 + .45 * Math.sin(a * 2.4 + 1) ** 2) * u2, 'neutro', { a: u1 });
+    lightsBegin(); T0(); LGF(0, (H * .19 - H / 2) / U, H * .28 / U, '255,160,60', .22 * u2); lightsComp(1); }
+  const cl = Math.floor(W * .8 / cabLogoPintaSK().ent.width); logoSKS(W / 2, H * .42, cl, { a: u2 });
+  const ct = celdaSKS(['3 · LA ESPADA BARATA'], W * .86, 9, 'tallado'); letraSKS('3 · LA ESPADA BARATA', W / 2, H * .565, ct, 'luz', { a: u3, brillo: 'rgba(255,140,40,.8)' });
+  rotuloSKS('EPISODIO COMPLETO', W / 2, H * .72, 104 * k, 'rgb(122,240,208)', { a: u4 });
+  rotuloSKS('EN EL CANAL', W / 2, H * .72 + 100 * k, 104 * k, 'rgb(122,240,208)', { a: u4 });
+  fadeTo('#000', 1 - segSKS(a, 0, .3)); }
+/* un texto grande con borde (px de dispositivo), centrado en cx; devuelve el ancho (Bebas Neue: la llamada de los shorts) */
+function rotuloSKS(txt, cx, cy, px, col, o = {}) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = o.a ?? 1; ctx.font = `${o.peso ?? 400} ${px}px ${o.fuente || '"Bebas Neue", sans-serif'}`;
+  ctx.textAlign = o.align || 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillText(txt, cx + px * .05, cy + px * .07);
+  ctx.lineWidth = o.borde ?? px * .14; ctx.strokeStyle = 'rgb(8,8,14)'; ctx.strokeText(txt, cx, cy); ctx.fillStyle = col; ctx.fillText(txt, cx, cy); const w = ctx.measureText(txt).width; ctx.restore(); T0(); return w; }
+
+
+/* el short entero: el tramo de la película a su hora (o el cartel), el gancho encima del primer tramo y un pestañeo a negro en los cortes */
+function drawSKS(t) { const T = tramoSKS(t); if (!T) { POS = {}; cartelSKS(t); return; }
+  const ft = t - T.s0 + T.a; T_TP = ft; T.fn(ft);
+  const i = TRAMOS_SKS.indexOf(T); fadeTo('#000', Math.max(i ? 1 - segSKS(t, T.s0, T.s0 + .22) : 0, segSKS(t, T.s1 - .18, T.s1))); }
+/* el sonido: los eventos de la película que caen dentro de cada tramo, movidos a la hora del short; y la música del cartel */
+function eventsSKS() { const E = [], P = filmEventsSK(); for (const T of TRAMOS_SKS) for (const [ft, fn] of P) if (ft >= T.a - .05 && ft < T.b) E.push([ft - T.a + T.s0, fn]);
+  const c0 = DUR_SKS - CARTEL_SKS, at = (t, f) => E.push([t, f]);
+  at(c0 + .05, a => sonGrimrSK(a, .8, 2.6)); sonCreditosSK(E, at, c0 + .35, .952, 4); return E; }
+/* EL NIVEL POR TRAMO: cada tramo lleva una ganancia detrás del compresor (la de MEZCLA3_SK.post de su escena × la suya), que cambia en el
+   corte, con su pestañeo a negro. Se mide con pruebas/audio.js: sin esto salían a −13,9, −15,3 y −15,0 LUFS (y el cartel a −13,7). */
+const NIVEL_SKS = [1, 1.16, 1.12, .97];   // los tres tramos y el cartel
+function nivelSKS(t, n) { const M = MUS_SK; if (!M.post) return; const T = tramoSKS(t), g = T ? NIVEL_SKS[TRAMOS_SKS.indexOf(T)] ?? 1 : (NIVEL_SKS[TRAMOS_SKS.length] ?? 1);
+  M.post.gain.setTargetAtTime((MEZCLA3_SK.post[sonEscenaSK(horaSKS(t))] ?? 1) * g, n, .05); }

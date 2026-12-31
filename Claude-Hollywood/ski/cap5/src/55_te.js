@@ -1,0 +1,34 @@
+/* =====================================================================
+   SKI · capítulo 5 «Los Huecos» · 55_te.js (prefijo te) · la visita, a contraluz
+   La nave (almNaveSK) sirve para la balda, la puerta y los generales; cuando se habla, la cámara mira hacia el fondo del almacén (el escenario de 56_ola.js, mismas
+   coordenadas): niebla encendida detrás, la lámpara de la mesa en ámbar, y SKI, de negro, y la Recolectora, translúcida, se leen.
+   · teNaveSK(t, cam, st, extra, fondo) → R   el reparto de la visita (visReparteSK) sobre ese fondo
+   · teOjoSK(t, a, b)                         el ojo de la Recolectora, enorme, con SKI dentro
+   ===================================================================== */
+const TE_SK = { FUERA: Array.from({ length: 9 }, () => [1e6, 0, 9e4]) };
+function teNaveSK(t, cam, st, extra, fondo = {}) { let R = {}; const N = SKK.nave, [mx, mz] = N.mesa;
+  olaEscenaSK(t, cam, { sol: [.5, .42, .6], brillo: .28, haces: .8, tono: [222, 230, 244], cerca: 1, vig: .8, calido: .3, calidoX: .5, ...fondo }, (put_, tt, D) => { const D2 = { ...D, vista: 'te', mesa: [mx, mz], nichos: TE_SK.FUERA, rastro: [], huellas: [], bajos: null };
+    recRastroSK(put_, tt, [[1500, 1500], [1150, 1260], [900, 1130], [N.rec[0], N.rec[1]]], { ancho: 90, a: .5, col: [190, 232, 220] });
+    /* la lámpara de la mesa: el charco y el halo en ámbar, por detrás de todos */
+    olaAuraSK(put_, mx, 60, mz + 30, 330, 210, .36, OLA_COL_SK.AMBAR, 1300); olaAuraSK(put_, N.ski[0], 92, N.ski[1] + 20, 120, 125, .24, [170, 214, 236], 1299); decCharcoSK(mx, 0, mz, 210, [255, 200, 120], .3);
+    R = visReparteSK(put_, tt, D2, st, { huecos: false, suelo: false }); R.D = D2; if (extra) extra(put_, tt, D2, R); return R; }); return R; }
+/* en la balda, con el almacén abierto detrás: el tablón bajo los pies y la niebla encendida al fondo */
+function teBaldaSK(t, cam, st) { let R = {}; const Y = 135; olaEscenaSK(t, cam, { sol: [.5, .46, .62], brillo: .32, cerca: 0, tono: [218, 228, 246], vig: .85 }, (put_, tt, D) => { const D2 = { ...D, y: Y, altoSK: () => Y, opcSK: (x, z, ex) => { const q = olaOpcSK(ex); delete q.y; return q; }, vista: 'te', mesa: [1e6, 9e4], nichos: TE_SK.FUERA, rastro: [], huellas: [], bajos: null };
+    put_(1640, () => { const a = PJ(CAM.x, -Y, 1640), b = PJ(CAM.x, -Y, 1550), c = PJ(CAM.x, -Y + 16, 1550), w = SW + 8; ctx.fillStyle = 'rgb(112,92,82)'; ctx.fillRect(-w / 2, a[1], w, b[1] - a[1] + 1); ctx.fillStyle = 'rgb(196,214,226)'; ctx.fillRect(-w / 2, a[1], w, 1.4); ctx.fillStyle = 'rgb(58,46,48)'; ctx.fillRect(-w / 2, b[1], w, c[1] - b[1]); ctx.fillStyle = 'rgb(14,18,32)'; ctx.fillRect(-w / 2, c[1], w, SH_OLA() * 2); });
+    if (st.h0 && st.h0 !== 'carga') { olaAuraSK(put_, (st.ski.x + st.h0.x) / 2, Y + 104, 1578, 230, 170, .34, [150, 200, 230], 1641); }
+    R = visReparteSK(put_, tt, D2, { ...st, mesa: false, rec: null, pliego: null, brusca: null, pelusas: 'nada' }, { huecos: false, suelo: false }); return R; }); return R; }
+/* la nave, con más luz: hielo detrás de los nichos y del que esté en la balda, ámbar en la mesa (halos, por detrás de las figuras) */
+function teNaveLuzSK(put_, st, D) { const I = [120, 176, 224], M = D.mesa || SKK.nave.mesa; olaAuraSK(put_, -760, 250, 1650, 420, 230, .34, I, 1630); olaAuraSK(put_, -330, 250, 1650, 420, 230, .3, I, 1630); olaAuraSK(put_, M[0] + 90, 150, M[1], 520, 300, .34, OLA_COL_SK.AMBAR, 1555); olaAuraSK(put_, 200, 620, 1650, 1500, 560, .2, I, 1700);
+  if (st.ski) { const y = st.ski.y || 0; olaAuraSK(put_, st.ski.x, y + 92, st.ski.z, 130, 140, .36, y > 60 ? I : [214, 190, 150], Math.min(1629, st.ski.z + 40)); } if (st.h0 && st.h0 !== 'carga') olaAuraSK(put_, st.h0.x, 135 + 95, st.h0.z, 130, 140, .3, I, 1629); }
+/* el ojo: la bola blanca con su filo de gelatina, el iris, la pupila y, dentro, SKI, pequeño */
+function teOjoPintaSK() { return TE_SK.ojo || (TE_SK.ojo = decPixSK(320, 180, (x, y) => { const dx = x - 168, dy = (y - 88) * 1.02, r = Math.hypot(dx, dy), n = N2(x * .06, y * .06), g = (Math.sin(x * .05 + n * 4) + Math.cos(y * .07)) * .12;
+    if (r > 82) { const e = clamp((r - 82) / 90), c = mixc([112, 152, 138], [30, 54, 58], clamp(e + g)); if (r < 87) return [22, 38, 42]; if (Math.hypot(x - 40, y - 22) < 14 + n * 6) return mixc(c, [222, 240, 220], .5); return hsh(x, y) < .02 ? mixc(c, [220, 240, 214], .35) : c; }
+    const s = clamp(1 - Math.hypot(dx + 20, dy + 26) / 130), b = mixc([150, 170, 170], [250, 250, 240], s); if (r > 76) return mixc(b, [70, 104, 104], .6); const pr = Math.hypot(x - 160, y - 88);
+    if (pr < 53) { if (pr > 47) return [46, 34, 82]; if (pr > 41) return mixc([120, 88, 200], [190, 160, 250], n); return mixc([26, 34, 58], [84, 128, 150], clamp((y - 48) / 84) * .9); }
+    const ve = Math.abs(Math.sin(Math.atan2(dy, dx) * 9 + n * 3)); return ve < .05 && r > 62 ? mixc(b, [196, 120, 130], .5) : b; })); }
+function teOjoSK(t, a, b) { const I = teOjoPintaSK(), u = clamp((t - a) / (b - a)), z = lerp(1.0, 1.12, sm(u)), w = W * z, h = H * z, x = W / 2 - w * .5 - (z - 1) * 0, y = H / 2 - h * .49, dx = Math.round(Math.sin(t * 1.1) * 3) * H / 180; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(I, x + dx, y, w, h); ctx.restore(); T0();
+  /* el reflejo */ const cx = x + dx + w * .5, cy = y + h * (88 / 180), r = h * (40 / 180); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip(); T0();
+  camSet({ ...almCamSK([0, 1000, 2.6 * z, -66, 0, 500, -70]) }); skiSK(put, t, 0, 1000, { ...skiEstadoSK(t), anim: 'reposo', dir: 1, luz: .9, expr: 'alarma', borde: { col: OLA_COL_SK.FILO, a: .6, lado: 'arriba' } }); flush(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(120,196,190,.16)'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(255,255,255,.95)'; const e = h / 180; for (const [px, py, pw, ph] of [[132, 56, 12, 8], [128, 62, 6, 10], [186, 114, 7, 5]]) ctx.fillRect(Math.round(x + dx + px * e), Math.round(y + py * e), Math.round(pw * e), Math.round(ph * e));
+  /* el párpado de gelatina: un parpadeo lento, y otro para cortar */ const pa = (t0, d) => { const q = (t - t0) / d; return q < 0 || q > 1 ? 0 : Math.sin(q * PI); }, l = Math.max(pa(a + .75, .34), clamp((t - b + .12) / .12)); if (l > .01) { const yy = Math.round(h * .56 * l / e) * e; ctx.fillStyle = 'rgb(84,124,114)'; ctx.fillRect(0, 0, W, yy); ctx.fillRect(0, H - yy, W, yy); ctx.fillStyle = 'rgb(24,42,46)'; ctx.fillRect(0, yy, W, 3 * e); ctx.fillRect(0, H - yy - 3 * e, W, 3 * e); }
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H); g.addColorStop(0, 'rgba(4,10,14,0)'); g.addColorStop(1, 'rgba(4,10,14,.75)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); T0(); }

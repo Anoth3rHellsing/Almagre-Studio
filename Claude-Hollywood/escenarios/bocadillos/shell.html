@@ -1,0 +1,43 @@
+<title>Bocadillos con carácter</title>
+<meta name="description" content="Catálogo del estándar de diálogo de Almagre Studios: el bocadillo de cada personaje, con su material, su pestaña, su retrato, su entrada y su letra, en horizontal y en vertical.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root { color-scheme: dark; --bg: #15120f; --fg: #f1e8d6; --dim: #a89a86; --card: #211c18; --line: #3a322b; --accent: #e0a458; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { color-scheme: light; --bg: #f3ecdc; --fg: #2a211c; --dim: #6f6252; --card: #fbf7ee; --line: #d9ccb2; --accent: #a8541e; } }
+:root[data-theme="light"] { color-scheme: light; --bg: #f3ecdc; --fg: #2a211c; --dim: #6f6252; --card: #fbf7ee; --line: #d9ccb2; --accent: #a8541e; }
+html, body { background: var(--bg); color: var(--fg); margin: 0; }
+body { font: 15px/1.45 Georgia, serif; padding: 16px 16px 48px; box-sizing: border-box; }
+h1 { font-size: 26px; margin: 4px 0 2px; } p.sub { color: var(--dim); margin: 0 0 14px; max-width: 74ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; font: 13px ui-monospace, monospace; }
+.bar button, .bar select { font: inherit; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.bar button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.stage { position: relative; width: min(100%, calc(78vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto 8px; }
+.stage.vertical { width: min(100%, calc(78vh * 9 / 16)); aspect-ratio: 9 / 16; }
+canvas#cv { display: block; width: 100%; height: 100%; cursor: pointer; background: #000; border-radius: 6px; }
+#play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 16px ui-monospace, monospace; color: #fff; background: #000; border: 3px solid #fff; padding: 12px 22px; cursor: pointer; max-width: 86%; }
+#play:disabled { cursor: progress; opacity: .92; }
+.prog { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255,255,255,.12); cursor: pointer; }
+#bar { height: 100%; width: 0; background: var(--accent); }
+#chap span { position: absolute; top: -2px; width: 2px; height: 10px; background: rgba(255,255,255,.45); }
+.hint { position: absolute; right: 10px; top: 8px; font: 12px ui-monospace, monospace; color: #fff; opacity: .55; }
+.stage.playing .hint { opacity: 0; }
+#quien { text-align: center; color: var(--dim); font: 13px ui-monospace, monospace; min-height: 1.4em; margin-bottom: 18px; }
+h2 { font-size: 19px; margin: 22px 0 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; cursor: pointer; }
+.card img { display: block; width: 100%; height: auto; border-radius: 4px; background: #000; }
+.card .pair { display: grid; grid-template-columns: 1fr 34%; gap: 6px; align-items: start; }
+.card b { display: block; font-size: 15px; margin: 6px 0 0; } .card span { color: var(--dim); font: 12px ui-monospace, monospace; }
+@media (max-width: 640px) { .hint { display: none; } }
+</style>
+<!--BODY-->
+<h1>Bocadillos con carácter</h1>
+<p class="sub">El estándar de diálogo de Almagre Studios desde 2026: cada personaje habla en su propio material. La película de arriba pasa por todo el reparto (una línea en castellano y otra en inglés); abajo, la galería en horizontal y en vertical. Pulsa una ficha para verla en movimiento.</p>
+<div class="bar"><button id="bH" aria-pressed="true" type="button">Horizontal 16:9</button><button id="bV" aria-pressed="false" type="button">Vertical 9:16</button><select id="sel" aria-label="Ir al personaje"></select></div>
+<div class="stage" id="stage"><canvas id="cv" aria-label="Catálogo animado de bocadillos de diálogo"></canvas><button id="play" type="button">Preparando…</button><div class="prog"><div id="bar"></div><div id="chap"></div></div><div class="hint">espacio: pausa · ← →: 5 s</div></div>
+<div id="quien"></div>
+<h2>Galería</h2>
+<div class="grid" id="gal"></div>
+<script>
+/*__JS__*/
+</script>

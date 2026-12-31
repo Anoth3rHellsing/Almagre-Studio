@@ -57,7 +57,7 @@ En vivo(t, D): D.actor(id, {…ruta(…), f}) · D.cosa('farol', {en, giro, alab
 - `p.fondo(nm, o = {})` silueta de lejos: 'montes' | 'bosque' | 'ciudad'. {x: 0, z, y: 0, ancho, alto, color, cell, nieve, luces} No da sombra. Se repite en espejo a los lados (solo: true lo evita)
 - `p.casa(o)` casa: {en:[x, z] (centro de la FACHADA, al pie), ancho, alto, fondo, giro, pared, tejado:[r,g,b] (false: azotea), filas, cols, puerta: columna o false, luz, toldo, ladrillo, id}
 - `giroPapel(e, o)` hacia dónde mira la lámina para verse de frente, sin pasar de ±o.abanico grados (38): se nota que es papel y su sombra no se descoloca
-- `D.actor(id, o = {})` personaje: {en, giro, anda, rec, corre, vuelta (lo da ruta), f: postura, desde, esc, id, oculto, vuela, alabeo, fijo: true (no se orienta a la cámara), abanico, grosor}
+- `D.actor(id, o = {})` personaje: {en, giro, anda, rec, corre, vuelta (lo da ruta), f: postura, desde, esc, id, oculto, vuela, alabeo, inclina (90: tendido hacia el fondo), fijo: true (no se orienta a la cámara), abanico, grosor}
 - `D.cosa(nm, o = {})` lámina que se mueve: D.cosa('nube', {en:[x, y, z], giro, alabeo, esc, id, …})
 - `usaBoc()` los diálogos, en el material de cada personaje (05_bocadillos.js). FILM.cajas: true → la caja clásica de Almagre
 
@@ -98,7 +98,7 @@ PIEZA: el constructor. Todas las primitivas aceptan mat (material), color [r,g,b
 - `p.extruye(o)` extruye un contorno [[x,y]…] (y arriba) de z a z+fondo: letras, siluetas, hastiales, arcos
 - `p.panel(o)` panel de una cara mirando a la cámara (−z): cuadro, cartel, pantalla. La textura se ajusta entera; giro/inclina lo orientan
 - `p.suelo(o)` suelo o techo: {x:[a,b], z:[a,b], y, abajo:true (mira hacia abajo: un techo), n (subdivisiones), alt:(x,z)=>altura (terreno)}
-- `p.muro(o)` muro de (x,z) a (x,z), con huecos de verdad: huecos = [{u:[desde,hasta] cm a lo largo, y:[abajo,arriba]}]. La cara buena mira a la DERECHA de quien camina de «de» a «a» (sala: fondo de izquierda a derecha). exterior: material de la cara de fuera
+- `p.muro(o)` muro de (x,z) a (x,z), con huecos de verdad: huecos = [{u:[desde,hasta] cm a lo largo, y:[abajo,arriba]}]. La cara buena mira a la DERECHA de quien camina de «de» a «a» (sala: fondo de izquierda a derecha). exterior: material de la cara de fuera. y: altura de la base (0; vale también y0)
 - `p.siembra(P, L)` la misma pieza muchas veces en UNA llamada: siembra(pieza, [{en, giro, esc, tinte}…]). No cuenta para altura() ni para el inspector: no apoyes personajes encima
 - `p.altura(x, z, yMax = 1e9)` altura de la superficie más alta bajo (x, z) sin pasar de yMax: apoya personajes y utilería. −1e9 si no hay nada
 
